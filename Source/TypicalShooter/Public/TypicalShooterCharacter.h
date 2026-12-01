@@ -16,6 +16,7 @@ class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
 class UWeaponKickComponent;
 class UReceiverCooldownsComponent;
+class UShieldComponent;
 class UGameplayAbility;
 class UGameplayEffect;
 class UGasDamageReceiverComponent;
@@ -144,6 +145,10 @@ protected:
 	/** Cooldowns of the grenade / shield slots (receiver abilities R16). */
 	UPROPERTY(VisibleAnywhere, Category = "Power Grid")
 	TObjectPtr<UReceiverCooldownsComponent> ReceiverCooldowns;
+
+	/** Raised by the shield ability, stops damage before armor (receiver abilities R17, R18). */
+	UPROPERTY(VisibleAnywhere, Category = "Shield")
+	TObjectPtr<UShieldComponent> Shield;
 
 	/** Applied once on the server at BeginPlay: starting reserve ammo (attack attributes stay neutral). */
 	UPROPERTY(EditDefaultsOnly, Category ="Attack")

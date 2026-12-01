@@ -35,6 +35,7 @@ void UAttackInputComponent::BindInput(UEnhancedInputComponent& Input)
 	};
 	Bind(PrimaryAction, EAttackInputID::PrimaryAttack);
 	Bind(GrenadeAction, EAttackInputID::Grenade);
+	Bind(ShieldAction, EAttackInputID::Shield);
 	AddMappingContext();
 }
 
@@ -47,12 +48,16 @@ void UAttackInputComponent::CreateInput()
 	}
 	PrimaryAction = MakeAction(this, TEXT("IA_PrimaryAttack_Generated"));
 	GrenadeAction = MakeAction(this, TEXT("IA_Grenade_Generated"));
+	ShieldAction = MakeAction(this, TEXT("IA_Shield_Generated"));
 
 	MappingContext = NewObject<UInputMappingContext>(this, TEXT("IMC_Attack_Generated"), RF_Transient);
 	MappingContext->MapKey(PrimaryAction, EKeys::LeftMouseButton);
 	MappingContext->MapKey(PrimaryAction, EKeys::Gamepad_RightTrigger);
 	MappingContext->MapKey(GrenadeAction, EKeys::RightMouseButton);
 	MappingContext->MapKey(GrenadeAction, EKeys::Gamepad_LeftTrigger);
+	// Q / LB rotate / switch grids in the inventory: its context has a higher priority and consumes them there.
+	MappingContext->MapKey(ShieldAction, EKeys::Q);
+	MappingContext->MapKey(ShieldAction, EKeys::Gamepad_LeftShoulder);
 }
 
 void UAttackInputComponent::AddMappingContext() const

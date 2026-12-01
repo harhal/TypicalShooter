@@ -24,6 +24,7 @@ EAttackInputID UReceiverAbilitiesComponent::GetInput(const EReceiverSlot Slot)
 	{
 	case EReceiverSlot::Weapon:  return EAttackInputID::PrimaryAttack;
 	case EReceiverSlot::Grenade: return EAttackInputID::Grenade;
+	case EReceiverSlot::Shield:  return EAttackInputID::Shield;
 	default:                     return EAttackInputID::None;
 	}
 }

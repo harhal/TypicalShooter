@@ -1,5 +1,5 @@
 // Receiver abilities: the active weapon receiver grants its attack on the primary button, only in the weapon slot;
-// a grenade receiver grants its ability on the grenade button, a shield one nothing yet (power grid R5, R6a; receiver
+// grenade and shield receivers grant theirs on the grenade / shield buttons (power grid R5, R6a; receiver
 // abilities R1-R3, R5).
 
 #include "Misc/AutomationTest.h"
@@ -34,7 +34,7 @@ bool FReceiverGrantsAbilityTest::RunTest(const FString& Parameters)
 	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Grenade), ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
 	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Shield), ReceiverSlots::GetLocation(EReceiverSlot::Shield));
 	TestNotNull(TEXT("A grenade receiver grants its ability on the grenade button (receiver abilities R5)"), A.FindSpec(EAttackInputID::Grenade));
-	TestEqual(TEXT("A shield receiver grants nothing yet"), A.Asc->GetActivatableAbilities().Num(), 1);
+	TestNotNull(TEXT("A shield receiver grants its ability on the shield button (receiver abilities R5)"), A.FindSpec(EAttackInputID::Shield));
 
 	A.Inventory->MoveItem(Receiver, ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
 	TestNotNull(TEXT("Back in the weapon slot: the primary attack again"), A.FindSpec(EAttackInputID::PrimaryAttack));

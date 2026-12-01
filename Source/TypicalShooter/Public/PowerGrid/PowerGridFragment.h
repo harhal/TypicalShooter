@@ -9,6 +9,7 @@
 #include "Abilities/GameplayAbility.h"
 #include "PowerGrid/ReceiverSlots.h"
 #include "Grenade/GrenadeTypes.h"
+#include "Shield/ShieldTypes.h"
 #include "Shooting/ShotModifier.h"
 #include "PowerGridFragment.generated.h"
 
@@ -79,6 +80,10 @@ struct TYPICALSHOOTER_API FPowerReceiverParams
 	/** Base of a grenade receiver (receiver abilities R13-R16). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (EditCondition = "Type == EReceiverSlot::Grenade", EditConditionHides))
 	FGrenadeParams Grenade;
+
+	/** Base of a shield receiver (receiver abilities R17, R18). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (EditCondition = "Type == EReceiverSlot::Shield", EditConditionHides))
+	FShieldParams Shield;
 };
 
 USTRUCT(BlueprintType)

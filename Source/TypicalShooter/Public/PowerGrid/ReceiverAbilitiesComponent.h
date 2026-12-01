@@ -23,10 +23,10 @@ class TYPICALSHOOTER_API UReceiverAbilitiesComponent : public UActorComponent
 public:
 	UReceiverAbilitiesComponent();
 
-	/** Attack attributes a receiver slot drives: only the weapon slot (the primary attack); the grenade reads its base
-	 *  from the receiver item, the shield has no ability yet. */
+	/** Attack attributes a receiver slot drives: only the weapon slot (the primary attack); the grenade
+	 *  and the shield read their bases from the receiver item. */
 	static TOptional<EAttackSlot> ToAttackSlot(EReceiverSlot Slot);
-	/** Input of a receiver slot's ability: weapon - primary attack, grenade - grenade button, shield - none yet. */
+	/** Input of a receiver slot's ability: weapon - primary attack, grenade - grenade button, shield - shield button. */
 	static EAttackInputID GetInput(EReceiverSlot Slot);
 
 protected:

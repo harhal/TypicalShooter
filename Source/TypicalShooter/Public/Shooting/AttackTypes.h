@@ -59,6 +59,8 @@ enum class EAttackInputID : uint8
 	Grenade = 2,
 	/** Ground jump (power grid R6c); bound to the character's JumpAction. */
 	Jump = 3,
+	/** Shield activation (receiver abilities R5): Q / LB. */
+	Shield = 4,
 };
 
 /** All parameters of one attack slot, resolved and clamped (R3) — what the attack ability works with. */
