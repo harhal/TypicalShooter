@@ -23,6 +23,7 @@
 #include "Shooting/DefaultAttackSetup.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
+#include "Stats/CharacterStatsAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -65,6 +66,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter()
 	Gas->SetIsReplicated(true);
 	Gas->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
 	AttackAttributes = CreateDefaultSubobject<UAttackAttributeSet>(TEXT("Attack Attributes"));
+	StatsAttributes = CreateDefaultSubobject<UCharacterStatsAttributeSet>(TEXT("Character Stats"));
 	AmmoAttributes = CreateDefaultSubobject<UAmmoAttributeSet>(TEXT("Ammo Attributes"));
 	HealthAttributes = CreateDefaultSubobject<UHealthAttributeSet>(TEXT("Health Attributes"));
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));

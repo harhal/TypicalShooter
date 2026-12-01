@@ -1,0 +1,29 @@
+// Formulas that combine a receiver's base value with a character stat (receiver abilities R7, R9, R10), and reading a
+// stat from an ability system component.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Stats/CharacterStatsAttributeSet.h"
+
+class UAbilitySystemComponent;
+
+namespace CharacterStats
+{
+	/** Current value of Stat; 0 if Asc has no stats set (enemies have no bonuses, R24). */
+	TYPICALSHOOTER_API float Get(const UAbilitySystemComponent& Asc, ECharacterStat Stat);
+
+	/** Base x (1 + BonusPercent / 100), never negative ("x" stats: damage, radius, shield strength / duration). */
+	TYPICALSHOOTER_API float Scale(float Base, float BonusPercent);
+	/** Base / (1 + BonusPercent / 100) ("divide" stats: fire rate on intervals, accuracy on recoil). */
+	TYPICALSHOOTER_API float Divide(float Base, float BonusPercent);
+	/** Base x (1 - BonusPercent / 100), never below 20 % of the base. */
+	TYPICALSHOOTER_API float Cooldown(float Base, float BonusPercent);
+
+	/** Crit probability 0..1 from percentage points. */
+	TYPICALSHOOTER_API float CritChance(float ChancePercent);
+	/** Damage multiplier of a crit: 1.5 + CritDamagePercent / 100. */
+	TYPICALSHOOTER_API float CritMultiplier(float CritDamagePercent);
+	/** Share of incoming damage armor removes: Armor / (Armor + 100), 0 for no or negative armor. */
+	TYPICALSHOOTER_API float ArmorReduction(float Armor);
+}

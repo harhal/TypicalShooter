@@ -1,6 +1,6 @@
 # Приёмники: оружие, граната, щит; характеристики персонажа; проклятья
 
-**Статус:** 🟡 В работе (ветка `feature/receiver-abilities`): типы приёмников и слоты; воздушная атака, двойной прыжок и отдача-толчок удалены.
+**Статус:** 🟡 В работе (ветка `feature/receiver-abilities`): типы приёмников и слоты; воздушная атака, двойной прыжок и отдача-толчок удалены; атрибуты характеристик и формулы.
 
 ## Что это
 Переработка того, что дают персонажу предметы [энергосети](ItemPowerGrid.md). Три слота приёмников
@@ -123,7 +123,7 @@
   слоте (R1, R2) — тест: `TypicalShooter.PowerGrid.Slots.*`, `TypicalShooter.PowerGrid.ReceiverAbilities.*`
 - [x] 2. Удалить воздушный слот, воздушную атаку, двойной прыжок, отдачу-толчок; альтернативный слот → граната
   (пока без абилки) (R3) — тесты: правка `Shooting.*`, `PowerGrid.*`, `Inventory.UIFlow`
-- [ ] 3. Набор атрибутов характеристик персонажа + формулы итога (R6, R7) — тест: `TypicalShooter.Stats.*`
+- [x] 3. Набор атрибутов характеристик персонажа + формулы итога (R6, R7) — тест: `TypicalShooter.Stats.*`
 - [ ] 4. Эффекты по порогу → только GE на персонажа; удалить `AttackBonuses` / `UAttackBonusEffect` /
   правило подключённости (R8) — тест: `TypicalShooter.PowerGrid.Effects.*`
 - [ ] 5. Оружие читает базу приёмника × характеристики (урон, скорострельность) (R11) — тест: `TypicalShooter.Shooting.*`
@@ -156,6 +156,12 @@
   `UDoubleJumpAbility` / приёмник двойного прыжка, `bSpawnsProjectiles`. 7 дробин — `UShotgunAttackAbility` (бывшая
   `UAlternateAttackAbility`, теперь оружие). Стартовый набор (`DefaultLoadout`): ядро `(0,0)`, винтовка в слоте оружия,
   запасной дробовик `(1,-1)`.
+- **Характеристики** (`Stats/CharacterStatsAttributeSet.h`, R6): `UCharacterStatsAttributeSet` — по атрибуту на
+  `ECharacterStat` (имя свойства = имя значения enum, `GetAttribute(Stat)`), все 0 по умолчанию; проценты, `Armor` —
+  в очках. Есть у `ATypicalShooterCharacter` (подобъект «Character Stats»), у врагов нет. Формулы
+  (`Stats/CharacterStats.h`, R7, R9, R10): `Get(Asc, Stat)` (0 без набора), `Scale` = база × (1 + б/100) (не < 0),
+  `Divide` = база / (1 + б/100) (делитель ≥ 0.1), `Cooldown` = база × (1 − б/100), не меньше 20 % базы;
+  `CritChance` (0..1), `CritMultiplier` = 1.5 + б/100, `ArmorReduction` = A / (A + 100).
 
 ## Тесты
 - `TypicalShooter.PowerGrid.Slots.*` — клетки слотов оружия / гранаты / щита.
@@ -165,6 +171,8 @@
 - Удалены: `Shooting.Ability.Recoil` / `.NoRecoilByDefault` / `.DoubleJumpRecoilOnly`, `Shooting.Attributes.AirSlot` /
   `.Recoil`, `PowerGrid.Receivers.AirAttackOnlyAirborne`; `PowerGrid.Flow` и `Shooting.Flow` проверяют новый стартовый
   набор (ПКМ ничего не делает).
+- `TypicalShooter.Stats.Attributes` — атрибут на каждую характеристику, 0 по умолчанию, бонусы складываются, без
+  набора — 0, набор есть у персонажа; `TypicalShooter.Stats.Formulas` — формулы R7, R9, R10.
 
 ## Ограничения и грабли
 - В уровне один из контейнеров докладывает случайный лут (`LootSeed = 0`): PIE-тесты ищут нужный контейнер по
@@ -175,4 +183,4 @@
 - [ ] Экран листа персонажа.
 
 ---
-_Сверено с кодом: 2026-12-01 (итерация 2)_
+_Сверено с кодом: 2026-12-01 (итерация 3)_

@@ -12,6 +12,7 @@
 
 class UAmmoAttributeSet;
 class UAttackAttributeSet;
+class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
 class UGameplayAbility;
 class UGameplayEffect;
@@ -91,6 +92,10 @@ protected:
 
 	UPROPERTY()
 	TObjectPtr<UAttackAttributeSet> AttackAttributes;
+
+	/** Character stats: bonuses of items (receiver abilities R6). */
+	UPROPERTY()
+	TObjectPtr<UCharacterStatsAttributeSet> StatsAttributes;
 
 	/** Reserve ammo per kind. */
 	UPROPERTY()
