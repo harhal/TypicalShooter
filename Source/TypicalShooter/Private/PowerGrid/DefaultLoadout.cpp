@@ -2,7 +2,10 @@
 
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/ReceiverSlots.h"
+#include "Grenade/GrenadeGameplayAbility.h"
+#include "Shield/ShieldGameplayAbility.h"
 #include "Shooting/DefaultAttackSetup.h"
+#include "Shooting/ShootingTags.h"
 
 #define LOCTEXT_NAMESPACE "DefaultLoadout"
 
@@ -62,11 +65,37 @@ namespace DefaultLoadout
 			LOCTEXT("ShotgunDescription", "Weapon receiver: seven pellets per shot. Needs 1 power."));
 	}
 
+	FInventoryItemManifest MakeGrenadeReceiver()
+	{
+		FPowerGrid_ItemFragment Power = Private::MakeReceiver(UGrenadeGameplayAbility::StaticClass(), {}, EReceiverSlot::Grenade);
+		FGrenadeParams& Grenade = Power.Receiver.Grenade;
+		Grenade.ThrowSpeed = 1500.f;
+		Grenade.FuseTime = 1.5f;
+		Grenade.Radius = 400.f;
+		Grenade.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 40.f);
+		Grenade.Cooldown = 6.f;
+		return Private::MakeManifest(Power, LOCTEXT("GrenadeName", "Grenade Receiver"),
+			LOCTEXT("GrenadeDescription", "Grenade receiver: RMB / LT throws a bouncing grenade (40 damage, 4 m). Needs 1 power."));
+	}
+
+	FInventoryItemManifest MakeShieldReceiver()
+	{
+		FPowerGrid_ItemFragment Power = Private::MakeReceiver(UShieldGameplayAbility::StaticClass(), {}, EReceiverSlot::Shield);
+		FShieldParams& Shield = Power.Receiver.Shield;
+		Shield.Capacity = 60.f;
+		Shield.Duration = 4.f;
+		Shield.Cooldown = 8.f;
+		return Private::MakeManifest(Power, LOCTEXT("ShieldName", "Shield Receiver"),
+			LOCTEXT("ShieldDescription", "Shield receiver: Q / LB raises a shield that blocks 60 damage for 4 s. Needs 1 power."));
+	}
+
 	TArray<FStartingInventoryItem> MakeStartingItems()
 	{
 		return {
 			{ MakeStarterSource(), FHhAxialCoord(0, 0) },
 			{ MakeRifleReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Weapon) },
+			{ MakeGrenadeReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Grenade) },
+			{ MakeShieldReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Shield) },
 			// A spare weapon next to the core: swap it into the weapon slot to change the gun.
 			{ MakeShotgunReceiver(), FHhAxialCoord(1, -1) } };
 	}

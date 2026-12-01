@@ -256,6 +256,15 @@ feature's doc and updated as they change; finished features are merged into `mai
   up to `Capacity` from the ammo reserve when a source enters the character's inventory and returns it on leaving;
   each attack shot calls `ReportUse(receiver)`: every ammo source feeding the receiver pays `CostPerUse`; after
   `RechargeDelay` without uses a looping timer refills the clip from the reserve until full.
+- **Receiver abilities** (doc `Docs/Features/ReceiverAbilities.md`, code ready, assets not re-authored): the three
+  slots are weapon / grenade / shield; `UCharacterStatsAttributeSet` (`Stats/`, percent stats + armor points, formulas
+  in `CharacterStats.h`) is fed by item `StatBonuses`. Weapon = `UAttackGameplayAbility` reading `WeaponStats::Read`
+  (base x Weapon Damage / Fire Rate, per-projectile crit, spread `FWeaponSpread` + client aim kick
+  `UWeaponKickComponent`). Grenade (`Grenade/`): `UGrenadeGameplayAbility` throws `AGrenadeProjectile` with a
+  `FGrenadeSnapshot`, explosion behavior `FRadialDamageExplosion`. Shield (`Shield/`): `UShieldGameplayAbility` raises
+  `UShieldComponent` (block behavior), `IncomingDamage::Mitigate` = shield then armor. Slot cooldowns:
+  `UReceiverCooldownsComponent`. Curses (`Curses/ReceiverCurse.h`): `FKnockbackCurse`, `FStickyCurse` on
+  `FPowerReceiverParams::Curse`, passed to projectiles / grenade snapshots / shields.
 - **Loot generation** (`Public|Private/Loot/`, doc `Docs/Features/LootGeneration.md`): data assets `ULootItemTemplate`
   (fixed power type, weighted face shapes + random rotation applied to the mask, `FLootIntRange`/`FLootFloatRange`
   numbers, modifier pool, name / description format / icon per rarity), `ULootModifier` (one threshold step: tier,
@@ -326,8 +335,8 @@ Open work:
   projectile visuals, multiplayer check (see `Docs/Features/Shooting.md`).
 
 Shooting works in PIE: the player fires at three `ATargetDummy` on `Lvl_FirstPerson` (LMB rifle; the shotgun is a spare
-weapon receiver, RMB is free until the grenade), `BP_HUD.AmmoCounter` shows the ammo reserve; covered by
-`TypicalShooter.Shooting.Flow`.
+weapon receiver), throws grenades (RMB / LT) and raises the shield (Q / LB); `BP_HUD.AmmoCounter` shows the ammo
+reserve and the grenade / shield state; covered by `TypicalShooter.Shooting.Flow`.
 
 Verify blueprints headlessly with:
 `UnrealEditor-Cmd.exe <uproject> -run=CompileAllBlueprints -unattended -nopause -NullRHI -stdout`

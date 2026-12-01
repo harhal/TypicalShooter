@@ -1,6 +1,6 @@
-// End-to-end power grid check in Play In Editor: the starting set puts a working rifle into the weapon slot (a spare
-// shotgun lies next to the core), the player's inventory grid draws the power grid with slot marks; a level container
-// shows its power grid items.
+// End-to-end power grid check in Play In Editor: the starting set puts a working rifle, grenade and shield into their
+// slots (a spare shotgun lies next to the core), the player's inventory grid draws the power grid with slot marks; a
+// level container shows its power grid items.
 
 #include "Misc/AutomationTest.h"
 
@@ -130,14 +130,14 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		return false;
 	}));
 
-	// 1. The starting set: a working rifle in the weapon slot, the grenade and shield slots are empty.
+	// 1. The starting set: a working rifle, grenade and shield in their slots, a spare shotgun.
 	Step([this, State]()
 	{
 		const UPowerGridComponent* Grid = State->Grid();
-		TestEqual(TEXT("Starting set: core + rifle + spare shotgun"), Grid->GetNodeItems().Num(), DefaultLoadout::MakeStartingItems().Num());
+		TestEqual(TEXT("Starting set: core, rifle, grenade, shield, spare shotgun"), Grid->GetNodeItems().Num(), DefaultLoadout::MakeStartingItems().Num());
 		TestNotNull(TEXT("Weapon slot works"), Grid->GetActiveReceiver(EReceiverSlot::Weapon));
-		TestNull(TEXT("No grenade yet"), Grid->GetSlotReceiver(EReceiverSlot::Grenade));
-		TestNull(TEXT("No shield yet"), Grid->GetSlotReceiver(EReceiverSlot::Shield));
+		TestNotNull(TEXT("Grenade slot works"), Grid->GetActiveReceiver(EReceiverSlot::Grenade));
+		TestNotNull(TEXT("Shield slot works"), Grid->GetActiveReceiver(EReceiverSlot::Shield));
 	}, 0.5f);
 
 	// 2. The inventory grid draws the player's power grid with the receiver slot marks.
@@ -149,7 +149,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 			const FPowerGridDisplay& Display = Widget->GetSlateGrid()->GetPowerGrid();
 			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), DefaultLoadout::MakeStartingItems().Num());
 			TestTrue(TEXT("Grid marks the receiver slots"), Display.bShowSlots);
-			TestEqual(TEXT("Grid draws the core's links to both receivers"), Display.Links.Num(), 2);
+			TestEqual(TEXT("Grid draws the core's links to the four receivers"), Display.Links.Num(), 4);
 		}
 	}, 1.f);
 

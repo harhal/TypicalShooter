@@ -1,5 +1,5 @@
-// End-to-end shooting check in Play In Editor: the player fires primary / alternate attacks at a target dummy
-// with real key events (UGameViewportClient::InputKey) and can't fire with the inventory open. Attacks have no clips.
+// End-to-end shooting check in Play In Editor: the player fires the weapon at a target dummy, throws a grenade, raises
+// the shield, with real key events (UGameViewportClient::InputKey), and can't fire with the inventory open.
 
 #include "Misc/AutomationTest.h"
 
@@ -13,6 +13,10 @@
 #include "GameFramework/Pawn.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "InputKeyEventArgs.h"
+#include "Grenade/GrenadeProjectile.h"
+#include "PowerGrid/ReceiverCooldownsComponent.h"
+#include "PowerGrid/ReceiverStatusDisplay.h"
+#include "Shield/ShieldComponent.h"
 #include "Shooting/AmmoAttributeSet.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/ShootingTags.h"
@@ -36,6 +40,8 @@ namespace ShootingFlowTest
 		/** Projectiles spawned in the PIE world since the pawn was resolved. */
 		int32 Projectiles = 0;
 		int32 SavedProjectiles = 0;
+		/** Grenades thrown in the PIE world since the pawn was resolved. */
+		int32 Grenades = 0;
 		float SavedBulletReserve = 0.f;
 
 		bool TryResolve()
@@ -81,10 +87,13 @@ namespace ShootingFlowTest
 			State->World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([State](AActor* Spawned)
 			{
 				State->Projectiles += Spawned && Spawned->IsA<AShotProjectile>() ? 1 : 0;
+				State->Grenades += Spawned && Spawned->IsA<AGrenadeProjectile>() ? 1 : 0;
 			}));
 		}
 
 		float Damage() const { return Dummy.IsValid() ? Dummy->GetTotalDamageTaken() : 0.f; }
+
+		APawn* PlayerPawn() const { return Controller->GetPawn(); }
 
 		void SendKey(const FKey& Key, const EInputEvent Event) const
 		{
@@ -149,7 +158,6 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	Step([this, State]()
 	{
 		TestEqual(TEXT("Primary damage from the starting rifle receiver"), State->Attribute(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 10.f);
-		TestEqual(TEXT("No alternate attack: the grenade slot is empty"), State->Attribute(EAttackSlot::Alternate, EAttackAttribute::DamagePhysical), 0.f);
 		State->SpawnDummyInFront();
 	}, 0.5f);
 
@@ -162,14 +170,35 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("Primary projectile hits the dummy (damage %.1f)"), State->Damage()), State->Damage() > 0.f);
 	}, 0.4f);
 
-	// 3. RMB fires nothing: the starting set has no grenade (receiver abilities R3).
+	// 3. RMB throws the starting grenade (receiver abilities R5, R13) at the floor before the dummy; it explodes there
+	//    after its fuse. The view is lowered for the throw and levelled again afterwards.
 	Save();
+	Step([State]() { State->Controller->SetControlRotation(State->Controller->GetControlRotation() + FRotator(-25.f, 0.f, 0.f)); }, 0.0f);
 	Tap(EKeys::RightMouseButton);
+	Step([State]() { State->Controller->SetControlRotation(State->Controller->GetControlRotation() + FRotator(25.f, 0.f, 0.f)); }, 0.0f);
 	Step([this, State]()
 	{
-		TestEqual(TEXT("RMB fires nothing"), State->Projectiles, State->SavedProjectiles);
+		TestEqual(TEXT("RMB throws one grenade"), State->Grenades, 1);
+		TestEqual(TEXT("... and fires no bullet"), State->Projectiles, State->SavedProjectiles);
+		const UReceiverCooldownsComponent* Cooldowns = State->PlayerPawn()->FindComponentByClass<UReceiverCooldownsComponent>();
+		TestTrue(TEXT("The grenade slot cools down (R16)"), Cooldowns && !Cooldowns->IsReady(EReceiverSlot::Grenade));
+	}, 0.2f);
+	Step([this, State]()
+	{
+		TestTrue(FString::Printf(TEXT("The grenade explosion hurts the dummy (%.1f -> %.1f)"), State->SavedDamage, State->Damage()),
+			State->Damage() > State->SavedDamage);
+	}, 1.8f);
+
+	// 3a. Q raises the shield (R5, R17); the HUD counter shows it (R19).
+	Tap(EKeys::Q);
+	Step([this, State]()
+	{
+		const UShieldComponent* Shield = State->PlayerPawn()->FindComponentByClass<UShieldComponent>();
+		TestTrue(TEXT("Q raises the starting shield"), Shield && Shield->IsUp());
+		const FString Hud = ReceiverStatusDisplay::GetText(*State->PlayerPawn()).ToString();
+		TestTrue(FString::Printf(TEXT("The HUD shows the shield (%s)"), *Hud), Hud.Contains(TEXT("Shield: 60/60")));
 		State->SavedBulletReserve = State->BulletReserve();
-	}, 0.4f);
+	}, 0.2f);
 
 	// 4. R no longer reloads anything (clips and reloads were removed, power grid R9a).
 	Save();

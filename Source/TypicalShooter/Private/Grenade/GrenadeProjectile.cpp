@@ -38,8 +38,8 @@ AGrenadeProjectile::AGrenadeProjectile()
 	Movement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("Movement"));
 	Movement->SetUpdatedComponent(Collision);
 	Movement->bShouldBounce = true;
-	Movement->Bounciness = 0.4f;
-	Movement->Friction = 0.3f;
+	Movement->Bounciness = 0.3f;
+	Movement->Friction = 0.6f;
 	Movement->BounceVelocityStopSimulatingThreshold = 20.f;
 	Movement->ProjectileGravityScale = 1.f;
 	Movement->InitialSpeed = 0.f;
