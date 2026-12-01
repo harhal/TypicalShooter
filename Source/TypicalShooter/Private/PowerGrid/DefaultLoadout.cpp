@@ -49,7 +49,9 @@ namespace DefaultLoadout
 	{
 		using A = EAttackAttribute;
 		return Private::MakeManifest(Private::MakeReceiver(UPrimaryAttackAbility::StaticClass(), {
-				{ A::FireEndDistance, 8000.f }, { A::BurstInterval, 0.12f }, { A::ProjectileSpeed, 8000.f }, { A::DamagePhysical, 10.f } },
+				{ A::FireEndDistance, 8000.f }, { A::BurstInterval, 0.12f }, { A::ProjectileSpeed, 8000.f }, { A::DamagePhysical, 10.f },
+				{ A::RecoilPitch, 0.35f }, { A::RecoilYaw, 0.15f }, { A::SpreadPerShot, 0.25f }, { A::SpreadMax, 2.5f },
+				{ A::SpreadRecovery, 6.f } },
 				EReceiverSlot::Weapon),
 			LOCTEXT("RifleName", "Rifle Receiver"),
 			LOCTEXT("RifleDescription", "Weapon receiver: automatic fire while held. Needs 1 power."));
@@ -60,7 +62,8 @@ namespace DefaultLoadout
 		using A = EAttackAttribute;
 		return Private::MakeManifest(Private::MakeReceiver(UShotgunAttackAbility::StaticClass(), {
 				{ A::FireEndDistance, 3000.f }, { A::BurstInterval, 0.8f }, { A::ProjectileSpeed, 6000.f },
-				{ A::GravityScale, 0.2f }, { A::DamagePhysical, 6.f } }, EReceiverSlot::Weapon),
+				{ A::GravityScale, 0.2f }, { A::DamagePhysical, 6.f }, { A::RecoilPitch, 2.5f }, { A::RecoilYaw, 0.6f },
+				{ A::SpreadPerShot, 1.f }, { A::SpreadMax, 3.f }, { A::SpreadRecovery, 4.f } }, EReceiverSlot::Weapon),
 			LOCTEXT("ShotgunName", "Shotgun Receiver"),
 			LOCTEXT("ShotgunDescription", "Weapon receiver: seven pellets per shot. Needs 1 power."));
 	}

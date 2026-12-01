@@ -149,12 +149,14 @@ UI редкости и подложки; тестовый лут в контей
 - Тестовый контент в `Content/Inventory/Loot` (иконки — заглушка `T_UE_Logo_M`):
   - редкости `DA_Rarity_Common` (серая, слот тир 1), `DA_Rarity_Rare` (синяя, 2 слота тир 1), `DA_Rarity_Epic`
     (фиолетовая, тир 2 + тир 1); все слоты — `Loot.Modifier.Attack`;
-  - модификаторы `DA_Mod_Physical_T1`, `DA_Mod_Acid_T1`, `DA_Mod_Speed_T1`, `DA_Mod_Physical_T2`, `DA_Mod_Electric_T2`
-    (бонусы атаки, урон масштабируется от уровня);
+  - модификаторы — бонусы характеристик персонажа (`DA_Mod_WeaponDamage_T1/T2`, `FireRate_T1`, `GrenadeRadius_T1`,
+    `ShieldStrength_T1`, `Armor_T1`, `Crit_T2`, `Grenadier_T2`, `Bulwark_T2`), подробно — в
+    [Приёмниках](ReceiverAbilities.md#настройка-контента);
   - шаблоны `DA_Loot_ParticleCore` (источник на `Ammo.Particle`, все грани или тройник), `DA_Loot_Conduit`
     (коннектор: прямой / изогнутый / угол / тройник, без модификаторов), `DA_Loot_Amplifier` (коннектор с пулом
-    модификаторов), `DA_Loot_RifleReceiver` (приёмник основной атаки, урон от уровня, пул модификаторов);
-  - таблица `DA_LootTable_TestCrate`: 3–5 предметов, Conduit 3 : Amplifier 2 : Core 1 : Rifle 1; веса редкостей от
+    модификаторов), `DA_Loot_RifleReceiver` / `DA_Loot_GrenadeReceiver` / `DA_Loot_ShieldReceiver` (приёмники оружия,
+    гранаты, щита со своими пулами и шансом проклятья 25 %);
+  - таблица `DA_LootTable_TestCrate`: 3–5 предметов, Conduit 3 : Amplifier 2 : Core 1 : Rifle 1 : Grenade 1 : Shield 1; веса редкостей от
     уровня: Common 6→1, Rare 2→4, Epic 0.5→3.
 - На `Lvl_FirstPerson` первый контейнер (3 ручных тестовых предмета) получил `DA_LootTable_TestCrate`, уровень 10,
   `LootSeed = 0`: при каждом запуске PIE в нём новые 3–5 случайных предметов.
@@ -190,4 +192,4 @@ UI редкости и подложки; тестовый лут в контей
 - [ ] Уровень лута из прогресса забега.
 
 ---
-_Сверено с кодом: 2026-11-26_
+_Сверено с кодом: 2026-12-01_
