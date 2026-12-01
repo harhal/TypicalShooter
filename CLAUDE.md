@@ -299,7 +299,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   Project Settings → Game → Enemy Coordination (`UEnemyCoordinationSettings`); debug draw:
   `TypicalShooter.Enemies.Debug.Coordination 1`.
 
-## Current state (as of 2026-11-27)
+## Current state (as of 2026-12-01)
 
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has
@@ -341,7 +341,6 @@ Open work:
 - Gameplay effects of item adjacency on top of the layout event (design not started).
 - Move the generated inventory input into IMC/IA assets (rebinding, on-screen button prompts).
 - Multiplayer check of transfers and of the client-side layout event (dedicated server / client PIE).
-- Leftover debug output outside the inventory: `BP_ItemsContainer` prints "Open / That's All" on interact.
 - Shooting: hitscan / collider attacks, on-hit effects, resistances, power grid items in the level containers,
   projectile visuals, multiplayer check (see `Docs/Features/Shooting.md`).
 
@@ -356,7 +355,6 @@ Enemies work in PIE: `EnemyWaveSpawner_Back` on `Lvl_FirstPerson` sends waves of
 coordinated as a group: roles 2 : 1 : 1, spread around the player (flanker out of his view, going around along an arc),
 at most `GetTokenCount(N)` firing at once; covered by `TypicalShooter.Enemies.Flow` and
 `TypicalShooter.Enemies.Coordination.Flow`. The template NPC AI was removed; unused template content is listed in
-`Docs/ContentCleanup.md`. `TypicalShooter.PowerGrid.Flow` is flaky (picks a random-loot container instead of the one with
-the damage amplifier); its fix is tracked separately.
+`Docs/ContentCleanup.md`.
 
 Game design (roguelike arena loop) has not been started.
