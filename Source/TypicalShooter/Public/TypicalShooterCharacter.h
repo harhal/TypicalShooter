@@ -15,6 +15,7 @@ class UAttackAttributeSet;
 class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
 class UWeaponKickComponent;
+class UReceiverCooldownsComponent;
 class UGameplayAbility;
 class UGameplayEffect;
 class UGasDamageReceiverComponent;
@@ -139,6 +140,10 @@ protected:
 	/** Clips of the ammo-fed power sources in the inventory (power grid R9, R9d). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<USourceAmmoComponent> SourceAmmo;
+
+	/** Cooldowns of the grenade / shield slots (receiver abilities R16). */
+	UPROPERTY(VisibleAnywhere, Category = "Power Grid")
+	TObjectPtr<UReceiverCooldownsComponent> ReceiverCooldowns;
 
 	/** Applied once on the server at BeginPlay: starting reserve ammo (attack attributes stay neutral). */
 	UPROPERTY(EditDefaultsOnly, Category ="Attack")

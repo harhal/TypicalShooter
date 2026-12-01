@@ -34,7 +34,7 @@ void UAttackInputComponent::BindInput(UEnhancedInputComponent& Input)
 		Input.BindAction(Action, ETriggerEvent::Completed, this, &UAttackInputComponent::HandleReleased, Id);
 	};
 	Bind(PrimaryAction, EAttackInputID::PrimaryAttack);
-	Bind(AlternateAction, EAttackInputID::AlternateAttack);
+	Bind(GrenadeAction, EAttackInputID::Grenade);
 	AddMappingContext();
 }
 
@@ -46,13 +46,13 @@ void UAttackInputComponent::CreateInput()
 		return;
 	}
 	PrimaryAction = MakeAction(this, TEXT("IA_PrimaryAttack_Generated"));
-	AlternateAction = MakeAction(this, TEXT("IA_AlternateAttack_Generated"));
+	GrenadeAction = MakeAction(this, TEXT("IA_Grenade_Generated"));
 
 	MappingContext = NewObject<UInputMappingContext>(this, TEXT("IMC_Attack_Generated"), RF_Transient);
 	MappingContext->MapKey(PrimaryAction, EKeys::LeftMouseButton);
 	MappingContext->MapKey(PrimaryAction, EKeys::Gamepad_RightTrigger);
-	MappingContext->MapKey(AlternateAction, EKeys::RightMouseButton);
-	MappingContext->MapKey(AlternateAction, EKeys::Gamepad_LeftTrigger);
+	MappingContext->MapKey(GrenadeAction, EKeys::RightMouseButton);
+	MappingContext->MapKey(GrenadeAction, EKeys::Gamepad_LeftTrigger);
 }
 
 void UAttackInputComponent::AddMappingContext() const

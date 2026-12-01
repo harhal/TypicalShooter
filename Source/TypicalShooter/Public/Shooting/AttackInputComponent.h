@@ -1,4 +1,4 @@
-// Attack controls of a player pawn, built in code (no assets yet): LMB / RT primary, RMB / LT alternate.
+// Attack controls of a player pawn, built in code (no assets yet): LMB / RT weapon, RMB / LT grenade.
 // Presses go to the pawn's ASC as ability input ids (EAttackInputID); ignored while the inventory screen is open.
 
 #pragma once
@@ -42,5 +42,5 @@ private:
 	TObjectPtr<UInputAction> PrimaryAction;
 
 	UPROPERTY(Transient)
-	TObjectPtr<UInputAction> AlternateAction;
+	TObjectPtr<UInputAction> GrenadeAction;
 };

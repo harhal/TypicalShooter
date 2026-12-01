@@ -234,7 +234,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   gets its attacks only from power grid receivers (`UReceiverAbilitiesComponent`; the receiver's `BaseStats` become
   the slot attributes' base values) and places `StartingItems` (`DefaultLoadout`: source + rifle in the weapon slot + spare shotgun)
   plus `UDefaultAttackStatsEffect` (reserve ammo only) at BeginPlay; input is generated in
-  `UAttackInputComponent` (LMB / RT, RMB / LT → ability InputIDs, ignored while the inventory is open).
+  `UAttackInputComponent` (LMB / RT weapon, RMB / LT grenade → ability InputIDs, ignored while the inventory is open).
   Items change attacks only through the power grid (threshold effects, receiver ability pattern, source clips). `ATargetDummy` is a refilling GAS target;
   `UAmmoCounterWidget` (in `BP_HUD`) shows the reserve per ammo kind.
 - **Movement** (`Public|Private/Movement/`): the ground jump is `UJumpGameplayAbility` (LocalPredicted, only when

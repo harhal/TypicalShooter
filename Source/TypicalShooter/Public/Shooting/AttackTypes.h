@@ -55,7 +55,8 @@ enum class EAttackInputID : uint8
 {
 	None = 0,
 	PrimaryAttack = 1,
-	AlternateAttack = 2,
+	/** Grenade throw (receiver abilities R5): RMB / LT. */
+	Grenade = 2,
 	/** Ground jump (power grid R6c); bound to the character's JumpAction. */
 	Jump = 3,
 };

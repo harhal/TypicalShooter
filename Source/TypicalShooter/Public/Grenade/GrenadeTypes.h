@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Shooting/ShotDamage.h"
+#include "Shooting/ShotPattern.h"
 #include "StructUtils/InstancedStruct.h"
 #include "GrenadeTypes.generated.h"
 
@@ -73,6 +74,24 @@ struct TYPICALSHOOTER_API FGrenadeParams
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grenade", meta = (ExcludeBaseStruct))
 	TInstancedStruct<FGrenadeExplosion> Explosion;
+
+	/** One grenade per point of a throw, offsets in degrees around the aim (R13). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Throw")
+	FShotPattern Pattern;
+
+	/** Throws in a series per button press (R13). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Throw", meta = (ClampMin = 1))
+	int32 ThrowsPerSeries = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Throw", meta = (ClampMin = 0, Units = "s"))
+	float ThrowInterval = 0.2f;
+
+	/** Time after the series before the next one, seconds (R16). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Throw", meta = (ClampMin = 0, Units = "s"))
+	float Cooldown = 6.f;
+
+	/** Time from the first throw to the end of the series. */
+	float GetSeriesDuration() const { return FMath::Max(ThrowsPerSeries - 1, 0) * ThrowInterval; }
 };
 
 /** Everything a thrown grenade's explosion needs, fixed at the throw (R14). */

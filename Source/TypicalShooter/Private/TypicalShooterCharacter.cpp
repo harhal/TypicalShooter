@@ -23,6 +23,7 @@
 #include "Shooting/DefaultAttackSetup.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
+#include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "Shooting/WeaponKickComponent.h"
 #include "Stats/CharacterStatsAttributeSet.h"
 #include "Shooting/HealthComponent.h"
@@ -93,6 +94,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter()
 	ReceiverAbilities = CreateDefaultSubobject<UReceiverAbilitiesComponent>(TEXT("Receiver Abilities"));
 	PowerEffects = CreateDefaultSubobject<UPowerEffectsComponent>(TEXT("Power Effects"));
 	SourceAmmo = CreateDefaultSubobject<USourceAmmoComponent>(TEXT("Source Ammo"));
+	ReceiverCooldowns = CreateDefaultSubobject<UReceiverCooldownsComponent>(TEXT("Receiver Cooldowns"));
 	StartingItems = DefaultLoadout::MakeStartingItems();
 }
 

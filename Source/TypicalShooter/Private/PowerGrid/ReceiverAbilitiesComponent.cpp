@@ -20,7 +20,12 @@ TOptional<EAttackSlot> UReceiverAbilitiesComponent::ToAttackSlot(const EReceiver
 
 EAttackInputID UReceiverAbilitiesComponent::GetInput(const EReceiverSlot Slot)
 {
-	return Slot == EReceiverSlot::Weapon ? EAttackInputID::PrimaryAttack : EAttackInputID::None;
+	switch (Slot)
+	{
+	case EReceiverSlot::Weapon:  return EAttackInputID::PrimaryAttack;
+	case EReceiverSlot::Grenade: return EAttackInputID::Grenade;
+	default:                     return EAttackInputID::None;
+	}
 }
 
 void UReceiverAbilitiesComponent::BeginPlay()
@@ -105,20 +110,25 @@ void UReceiverAbilitiesComponent::Grant(const EReceiverSlot Slot, UInventoryItem
 	UAbilitySystemComponent* AscPtr = Asc.Get();
 	const FInventoryItemManifest* Manifest = Receiver.GetItemManifest();
 	const FPowerGrid_ItemFragment* Fragment = Manifest ? Manifest->GetFragmentOfType<FPowerGrid_ItemFragment>() : nullptr;
+	if (!AscPtr || !Fragment)
+	{
+		return;
+	}
 	const TOptional<EAttackSlot> AttackSlot = ToAttackSlot(Slot);
-	if (!AscPtr || !Fragment || !AttackSlot.IsSet())
+	if (AttackSlot.IsSet())
+	{
+		SetSlotBase(*AscPtr, AttackSlot.GetValue(), Fragment->Receiver.BaseStats);
+	}
+	const EAttackInputID Input = GetInput(Slot);
+	if (!Fragment->Receiver.Ability || Input == EAttackInputID::None)
 	{
 		return;
 	}
-	SetSlotBase(*AscPtr, AttackSlot.GetValue(), Fragment->Receiver.BaseStats);
-	if (!Fragment->Receiver.Ability)
-	{
-		return;
-	}
-	SlotGrant.Handle = AscPtr->GiveAbility(FGameplayAbilitySpec(Fragment->Receiver.Ability, 1, static_cast<int32>(GetInput(Slot)), &Receiver));
-	// The slot picks the attributes the ability reads.
+	SlotGrant.Handle = AscPtr->GiveAbility(FGameplayAbilitySpec(Fragment->Receiver.Ability, 1, static_cast<int32>(Input), &Receiver));
+	// The weapon slot picks the attributes the attack reads.
 	const FGameplayAbilitySpec* Spec = AscPtr->FindAbilitySpecFromHandle(SlotGrant.Handle);
-	if (UAttackGameplayAbility* Attack = Spec ? Cast<UAttackGameplayAbility>(Spec->GetPrimaryInstance()) : nullptr)
+	UAttackGameplayAbility* Attack = Spec ? Cast<UAttackGameplayAbility>(Spec->GetPrimaryInstance()) : nullptr;
+	if (Attack && AttackSlot.IsSet())
 	{
 		Attack->Slot = AttackSlot.GetValue();
 	}

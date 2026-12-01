@@ -8,6 +8,7 @@
 #include "PowerGrid/HexFaces.h"
 #include "Abilities/GameplayAbility.h"
 #include "PowerGrid/ReceiverSlots.h"
+#include "Grenade/GrenadeTypes.h"
 #include "Shooting/ShotModifier.h"
 #include "PowerGridFragment.generated.h"
 
@@ -74,6 +75,10 @@ struct TYPICALSHOOTER_API FPowerReceiverParams
 	 *  that slot's attack attributes; unset parameters keep the neutral defaults (R5a). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver")
 	TArray<FAttackStatBonus> BaseStats;
+
+	/** Base of a grenade receiver (receiver abilities R13-R16). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (EditCondition = "Type == EReceiverSlot::Grenade", EditConditionHides))
+	FGrenadeParams Grenade;
 };
 
 USTRUCT(BlueprintType)

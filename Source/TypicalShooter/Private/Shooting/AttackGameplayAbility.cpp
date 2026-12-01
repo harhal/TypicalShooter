@@ -105,12 +105,7 @@ void UAttackGameplayAbility::KickAim(const FAttackStats& Stats) const
 void UAttackGameplayAbility::ReportUse() const
 {
 	// The receiver item granting this ability is the spec's source object; its sources pay for the shot (R9b).
-	const AActor* Avatar = GetAvatarActorFromActorInfo();
-	USourceAmmoComponent* SourceAmmo = Avatar ? Avatar->FindComponentByClass<USourceAmmoComponent>() : nullptr;
-	if (const UInventoryItem* Receiver = Cast<UInventoryItem>(GetCurrentSourceObject()); SourceAmmo && Receiver)
-	{
-		SourceAmmo->ReportUse(Receiver);
-	}
+	USourceAmmoComponent::ReportUseOf(GetAvatarActorFromActorInfo(), GetCurrentSourceObject());
 }
 
 void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const float SpreadDegrees) const
