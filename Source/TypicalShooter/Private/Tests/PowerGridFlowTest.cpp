@@ -17,6 +17,7 @@
 #include "Engine/LocalPlayer.h"
 #include "InventoryItem.h"
 #include "ItemsContainer.h"
+#include "Loot/LootOriginFragment.h"
 #include "UnrealClient.h"
 #include "UI/InventoryUISubsystem.h"
 #include "PowerGrid/DefaultLoadout.h"
@@ -30,12 +31,15 @@
 
 namespace PowerGridFlowTest
 {
-	/** The hand-made damage amplifier in Grid (containers may also hold rolled loot), nullptr if none. */
+	/** The hand-made damage amplifier in Grid, nullptr if none. Containers may also hold rolled loot, and the test loot
+	 *  table rolls amplifiers too: those carry a loot origin and are skipped. */
 	UInventoryItem* FindAmplifier(const UPowerGridComponent* Grid)
 	{
 		for (UInventoryItem* Item : Grid ? Grid->GetNodeItems() : TArray<UInventoryItem*>())
 		{
-			if (Item && Item->GetItemName().ToString().Contains(TEXT("Amplifier")))
+			const FInventoryItemManifest* Manifest = Item ? Item->GetItemManifest() : nullptr;
+			const bool bHandMade = Manifest && !Manifest->GetFragmentOfType<FLootOrigin_ItemFragment>();
+			if (bHandMade && Item->GetItemName().ToString().Equals(TEXT("Damage Amplifier")))
 			{
 				return Item;
 			}
@@ -192,7 +196,8 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 				DrawnContainerCells = FMath::Max(DrawnContainerCells, It->GetSlateGrid()->GetPowerGrid().Cells.Num());
 			}
 		}
-		TestEqual(TEXT("The container grid draws its power items"), DrawnContainerCells, Grid->GetNodeItems().Num());		if (UInventoryUISubsystem* UI = State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>())
+		TestEqual(TEXT("The container grid draws its power items"), DrawnContainerCells, Grid->GetNodeItems().Num());
+		if (UInventoryUISubsystem* UI = State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>())
 		{
 			UI->SelectItem(Amplifier);
 		}
