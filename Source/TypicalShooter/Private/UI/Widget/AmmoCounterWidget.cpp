@@ -2,7 +2,9 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "PowerGrid/ReceiverStatusDisplay.h"
 #include "Shooting/AmmoDisplay.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Text/STextBlock.h"
@@ -31,7 +33,14 @@ TSharedRef<SWidget> UAmmoCounterWidget::RebuildWidget()
 FText UAmmoCounterWidget::GetText() const
 {
 	const APlayerController* Player = GetOwningPlayer();
-	const UAbilitySystemComponent* Asc = Player
-		? UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Player->GetPawn()) : nullptr;
-	return Asc ? AmmoDisplay::GetReserveText(*Asc) : FText::GetEmpty();
+	const APawn* Pawn = Player ? Player->GetPawn() : nullptr;
+	const UAbilitySystemComponent* Asc = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Pawn);
+	if (!Asc)
+	{
+		return FText::GetEmpty();
+	}
+	// Grenade / shield state under the reserve (receiver abilities R19).
+	TArray<FText> Parts = { AmmoDisplay::GetReserveText(*Asc), ReceiverStatusDisplay::GetText(*Pawn) };
+	Parts.RemoveAll([](const FText& Part) { return Part.IsEmpty(); });
+	return FText::Join(FText::FromString(TEXT("\n")), Parts);
 }
