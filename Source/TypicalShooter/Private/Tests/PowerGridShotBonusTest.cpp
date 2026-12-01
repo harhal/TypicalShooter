@@ -1,6 +1,4 @@
-// Shots through the power grid (R14b, replacing the old item attack modifiers): item bonuses by power thresholds reach
-// the shot, an ammo source feeding a booster makes a bonus that lasts while its clip does, and the shot pattern comes
-// from the receiver's ability.
+// Shots through the power grid: the shot pattern comes from the receiver's ability (power grid R14b).
 
 #include "Misc/AutomationTest.h"
 
@@ -37,55 +35,6 @@ namespace PowerGridShotBonusTest
 			return Damage;
 		}
 	};
-
-	FInventoryItemManifest Booster()
-	{
-		FPowerEffects_ItemFragment Effects;
-		FPowerThresholdEffect& Physical = Effects.Effects.AddDefaulted_GetRef();
-		Physical.Threshold = 1;
-		Physical.AttackBonuses.Add({ EAttackAttribute::DamagePhysical, 5.f });
-		FPowerThresholdEffect& Acid = Effects.Effects.AddDefaulted_GetRef();
-		Acid.Threshold = 2;
-		Acid.AttackBonuses.Add({ EAttackAttribute::DamageAcid, 7.f });
-		FInventoryItemManifest Result = PowerGridTest::Manifest(EPowerItemType::Connector);
-		Result.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FPowerEffects_ItemFragment>(Effects));
-		return Result;
-	}
-
-	FInventoryItemManifest Battery()
-	{
-		FInventoryItemManifest Result = PowerGridTest::Manifest(EPowerItemType::Source);
-		FPowerSourceParams& Source = Result.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Source;
-		Source.AmmoType = ShootingTags::Ammo_Battery;
-		Source.Capacity = 1;
-		return Result;
-	}
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerGridShotBonusTest, "TypicalShooter.PowerGrid.Effects.ShotUsesBonuses", ShootingTest::Flags)
-bool FPowerGridShotBonusTest::RunTest(const FString& Parameters)
-{
-	using namespace PowerGridShotBonusTest;
-	const ShootingTest::FWorldFixture F(true);
-	FShooter A(F);
-	const TArray<FAttackStatBonus> Base = { { EAttackAttribute::DamagePhysical, 10.f }, { EAttackAttribute::BurstInterval, 0.1f } };
-
-	// Core -> receiver directly; the booster (1,-1) touches the core and the receiver, the battery (2,-2) only the booster.
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
-	A.Inventory->AddItem(Booster(), FHhAxialCoord(1, -1));
-	A.Inventory->AddItem(Battery(), FHhAxialCoord(2, -2));
-	F.Tick(1.f / 60.f);
-
-	TestEqual(TEXT("The shot carries the receiver base plus the booster's bonus"), A.Shoot(F, ShootingTags::Damage_Type_Physical), 15.f);
-	TestEqual(TEXT("Next shot: the battery spent its clip on the previous one, the power-2 step is off"),
-		A.Shoot(F, ShootingTags::Damage_Type_Acid), 0.f);
-
-	A.Projectiles.Reset();
-	A.Asc->SetNumericAttributeBase(UAmmoAttributeSet::GetReserveAttribute(ShootingTags::Ammo_Battery), 5.f);
-	F.Tick(1.1f);
-	TestEqual(TEXT("A recharged battery brings the ammo-paid bonus back (R14b)"), A.Shoot(F, ShootingTags::Damage_Type_Acid), 7.f);
-	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerGridReceiverPatternTest, "TypicalShooter.PowerGrid.Receivers.AbilityPattern", ShootingTest::Flags)

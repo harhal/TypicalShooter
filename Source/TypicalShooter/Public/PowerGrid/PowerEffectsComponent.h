@@ -1,6 +1,6 @@
-// Applies the threshold effects of the owner's items (power grid R13-R14a, R13a): on every power grid change, each
-// reached step's character effect is active, and the attack bonuses of the items connected to each active receiver
-// are added to that receiver slot's attributes (one UAttackBonusEffect). Server only; needs an ASC on the owner.
+// Applies the threshold effects of the owner's items (power grid R13, R13a; receiver abilities R8): on every power grid
+// change, each reached step's character effect is active, and the stat bonuses of all reached steps are summed into the
+// character stats (one UStatBonusEffect). Receivers and slots play no part. Server only; needs an ASC on the owner.
 
 #pragma once
 
@@ -28,23 +28,23 @@ protected:
 private:
 	/** A reached step of an item: the item and the index of the step in its fragment. */
 	using FStepKey = TPair<TObjectKey<UInventoryItem>, int32>;
-	/** Bonus per [slot * attribute count + attack parameter]. */
+	/** Bonus per character stat. */
 	using FBonusTable = TArray<float>;
 
 	void Sync();
 	void SyncCharacterEffects(UAbilitySystemComponent& InAsc, const UPowerGridComponent& Grid);
-	void SyncAttackBonuses(UAbilitySystemComponent& InAsc, const UPowerGridComponent& Grid);
-	void ApplyAttackBonuses(UAbilitySystemComponent& InAsc);
+	void SyncStatBonuses(UAbilitySystemComponent& InAsc, const UPowerGridComponent& Grid);
+	void ApplyStatBonuses(UAbilitySystemComponent& InAsc);
 	void RemoveAll();
 	void HandleGridChanged(UPowerGridComponent* Grid);
 
-	static FBonusTable CollectAttackBonuses(const UPowerGridComponent& Grid);
+	static FBonusTable CollectStatBonuses(const UPowerGridComponent& Grid);
 
 	TWeakObjectPtr<UPowerGridComponent> PowerGrid;
 	TWeakObjectPtr<UAbilitySystemComponent> Asc;
 	FDelegateHandle GridChangedHandle;
 
 	TMap<FStepKey, FActiveGameplayEffectHandle> CharacterEffects;
-	FActiveGameplayEffectHandle AttackBonusHandle;
+	FActiveGameplayEffectHandle StatBonusHandle;
 	FBonusTable AppliedBonuses;
 };

@@ -14,29 +14,29 @@ UENUM(BlueprintType)
 enum class ECharacterStat : uint8
 {
 	/** % to the damage of weapon projectiles, every type. */
-	WeaponDamage,
+	WeaponDamage UMETA(DisplayName = "Weapon Damage"),
 	/** % fire rate: divides shot and burst intervals. */
-	FireRate,
+	FireRate UMETA(DisplayName = "Fire Rate"),
 	/** Percentage points of crit chance per projectile / grenade. */
-	CritChance,
+	CritChance UMETA(DisplayName = "Crit Chance"),
 	/** % accuracy: divides the aim kick and the spread growth. */
-	Accuracy,
+	Accuracy UMETA(DisplayName = "Accuracy"),
 	/** % to the grenade explosion damage. */
-	GrenadeDamage,
+	GrenadeDamage UMETA(DisplayName = "Grenade Damage"),
 	/** % to the grenade explosion radius. */
-	GrenadeRadius,
+	GrenadeRadius UMETA(DisplayName = "Grenade Radius"),
 	/** % less grenade cooldown (never below 20 % of the base). */
-	GrenadeCooldown,
+	GrenadeCooldown UMETA(DisplayName = "Grenade Cooldown"),
 	/** % to the shield capacity. */
-	ShieldStrength,
+	ShieldStrength UMETA(DisplayName = "Shield Strength"),
 	/** % to the shield duration. */
-	ShieldDuration,
+	ShieldDuration UMETA(DisplayName = "Shield Duration"),
 	/** % less shield cooldown (never below 20 % of the base). */
-	ShieldCooldown,
+	ShieldCooldown UMETA(DisplayName = "Shield Cooldown"),
 	/** % added to the crit multiplier (base x1.5). */
-	CritDamage,
+	CritDamage UMETA(DisplayName = "Crit Damage"),
 	/** Points of passive damage reduction: Armor / (Armor + 100). */
-	Armor,
+	Armor UMETA(DisplayName = "Armor"),
 	Count UMETA(Hidden),
 };
 

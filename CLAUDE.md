@@ -246,9 +246,10 @@ feature's doc and updated as they change; finished features are merged into `mai
   form a grid solved by `PowerGridSolver::Solve`; `UPowerGridComponent` (character and containers) re-solves on
   every layout event. Receiver slots: `ReceiverSlots` (weapon (0,-1) / grenade (-1,1) / shield (1,0)); a receiver works
   only in the slot of its `FPowerReceiverParams::Type` (feature in progress: `Docs/Features/ReceiverAbilities.md`).
-  Item threshold effects: `FPowerEffects_ItemFragment` (steps: `Threshold`, `CharacterEffect` GE, slot-agnostic
-  `AttackBonuses`) applied by `UPowerEffectsComponent` (server) — character GEs for reached steps, attack bonuses of
-  items connected to each active receiver summed into one `UAttackBonusEffect` (SetByCaller per slot attribute).
+  Item threshold effects: `FPowerEffects_ItemFragment` (steps: `Threshold`, `CharacterEffect` GE, `StatBonuses` =
+  `FCharacterStatBonus` {`ECharacterStat`, value}) applied by `UPowerEffectsComponent` (server) — character GEs for
+  reached steps, stat bonuses of all reached steps summed into one `UStatBonusEffect` (SetByCaller per stat) on
+  `UCharacterStatsAttributeSet` (`Stats/`; formulas in `CharacterStats.h`). Receivers / connectivity play no part.
   Source clips: `UInventoryItem::Clip` (replicated, not carried by `CloneFor`; changes fire
   `UInventoryComponent::GetItemStateChangedDelegate()`, the grid re-solves); `USourceAmmoComponent` (server) reserves
   up to `Capacity` from the ammo reserve when a source enters the character's inventory and returns it on leaving;

@@ -35,7 +35,7 @@ namespace PowerGridDisplayTest
 		FPowerEffects_ItemFragment Effects;
 		FPowerThresholdEffect& Bonus = Effects.Effects.AddDefaulted_GetRef();
 		Bonus.Threshold = 1;
-		Bonus.AttackBonuses.Add({ EAttackAttribute::DamagePhysical, 5.f });
+		Bonus.StatBonuses.Add({ ECharacterStat::WeaponDamage, 5.f });
 		FPowerThresholdEffect& Character = Effects.Effects.AddDefaulted_GetRef();
 		Character.Threshold = 3;
 		Character.CharacterEffect = UPowerGridTestEffect::StaticClass();
@@ -126,7 +126,8 @@ bool FPowerItemInfoTest::RunTest(const FString& Parameters)
 	if (TestEqual(TEXT("One line per effect step"), BoosterInfo.Steps.Num(), 2))
 	{
 		TestTrue(TEXT("Step 1 reached at power 2"), BoosterInfo.Steps[0].bReached);
-		TestTrue(TEXT("Step 1 names its bonus"), BoosterInfo.Steps[0].Text.ToString().Contains(TEXT("+5")));
+		TestTrue(FString::Printf(TEXT("Step 1 names its stat bonus (%s)"), *BoosterInfo.Steps[0].Text.ToString()),
+			BoosterInfo.Steps[0].Text.ToString().Contains(TEXT("Weapon Damage +5%")));
 		TestFalse(TEXT("Step 3 not reached"), BoosterInfo.Steps[1].bReached);
 		TestTrue(TEXT("Step 3 names its threshold"), BoosterInfo.Steps[1].Text.ToString().Contains(TEXT("3")));
 	}

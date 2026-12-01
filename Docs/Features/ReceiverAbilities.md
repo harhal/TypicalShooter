@@ -1,6 +1,6 @@
 # Приёмники: оружие, граната, щит; характеристики персонажа; проклятья
 
-**Статус:** 🟡 В работе (ветка `feature/receiver-abilities`): типы приёмников и слоты; воздушная атака, двойной прыжок и отдача-толчок удалены; атрибуты характеристик и формулы.
+**Статус:** 🟡 В работе (ветка `feature/receiver-abilities`): типы приёмников и слоты; воздушная атака, двойной прыжок и отдача-толчок удалены; атрибуты характеристик и формулы; бонусы предметов — характеристики персонажа.
 
 ## Что это
 Переработка того, что дают персонажу предметы [энергосети](ItemPowerGrid.md). Три слота приёмников
@@ -124,7 +124,7 @@
 - [x] 2. Удалить воздушный слот, воздушную атаку, двойной прыжок, отдачу-толчок; альтернативный слот → граната
   (пока без абилки) (R3) — тесты: правка `Shooting.*`, `PowerGrid.*`, `Inventory.UIFlow`
 - [x] 3. Набор атрибутов характеристик персонажа + формулы итога (R6, R7) — тест: `TypicalShooter.Stats.*`
-- [ ] 4. Эффекты по порогу → только GE на персонажа; удалить `AttackBonuses` / `UAttackBonusEffect` /
+- [x] 4. Эффекты по порогу → только GE на персонажа; удалить `AttackBonuses` / `UAttackBonusEffect` /
   правило подключённости (R8) — тест: `TypicalShooter.PowerGrid.Effects.*`
 - [ ] 5. Оружие читает базу приёмника × характеристики (урон, скорострельность) (R11) — тест: `TypicalShooter.Shooting.*`
 - [ ] 6. Крит и крит. урон (R10) — тест: `TypicalShooter.Shooting.Crit*`
@@ -162,6 +162,12 @@
   (`Stats/CharacterStats.h`, R7, R9, R10): `Get(Asc, Stat)` (0 без набора), `Scale` = база × (1 + б/100) (не < 0),
   `Divide` = база / (1 + б/100) (делитель ≥ 0.1), `Cooldown` = база × (1 − б/100), не меньше 20 % базы;
   `CritChance` (0..1), `CritMultiplier` = 1.5 + б/100, `ArmorReduction` = A / (A + 100).
+- **Бонусы предметов** (R8): шаг `FPowerThresholdEffect` = `CharacterEffect` GE + `StatBonuses`
+  (`FCharacterStatBonus` {`Stat`, `Value`}, `Describe()` → «Weapon Damage +5%», броня — без «%»). `UPowerEffectsComponent`
+  суммирует бонусы всех достигнутых шагов всех предметов инвентаря в один `UStatBonusEffect` (SetByCaller на
+  характеристику) — приёмники и слоты не участвуют. Удалены `AttackBonuses`, `UAttackBonusEffect`,
+  `UPowerGridComponent::GetConnectedItems` и `FPowerGridNodeResult::Connected` решателя. Лут: модификатор —
+  `StatBonuses` (`FLootStatRange`), `{Bonus0}` в строке описания — значение бонуса характеристики.
 
 ## Тесты
 - `TypicalShooter.PowerGrid.Slots.*` — клетки слотов оружия / гранаты / щита.
@@ -173,14 +179,20 @@
   набор (ПКМ ничего не делает).
 - `TypicalShooter.Stats.Attributes` — атрибут на каждую характеристику, 0 по умолчанию, бонусы складываются, без
   набора — 0, набор есть у персонажа; `TypicalShooter.Stats.Formulas` — формулы R7, R9, R10.
+- `TypicalShooter.PowerGrid.Effects.StatBonuses` — бонусы шагов идут в характеристики без приёмников, складываются,
+  уходят вместе с мощностью (R8); `Loot.Modifiers.RollStep`, `Inventory.UI.PowerItemInfo` — бонусы характеристик.
+  Удалены `PowerGrid.Effects.AttackBonusesToConnectedReceivers`, `.ShotUsesBonuses`, `PowerGrid.Solver.ConnectedToReceiver`.
 
 ## Ограничения и грабли
 - В уровне один из контейнеров докладывает случайный лут (`LootSeed = 0`): PIE-тесты ищут нужный контейнер по
   содержимому, а не «первый с предметами сети».
+- **Контент без бонусов:** `AttackBonuses` в ассетах (`DA_Mod_*` в `Content/Inventory/Loot`, «Damage Amplifier» в
+  контейнере уровня) при загрузке теряются — модификаторы лута и усилитель пока ничего не дают. Перенастроить на
+  `StatBonuses` в итерациях 15 / 17 (нужен открытый редактор / Unreal MCP).
 
 ## Открытые задачи
 - [ ] Остальные поведения взрыва и щита, остальные проклятья (см. «Вне рамок»).
 - [ ] Экран листа персонажа.
 
 ---
-_Сверено с кодом: 2026-12-01 (итерация 3)_
+_Сверено с кодом: 2026-12-01 (итерация 4)_

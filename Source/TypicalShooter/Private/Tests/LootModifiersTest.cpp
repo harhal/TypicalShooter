@@ -128,8 +128,8 @@ bool FLootModifiersRollTest::RunTest(const FString& Parameters)
 	using namespace LootTestFixture;
 	ULootModifier* Modifier = MakeModifier(1, LootTags::Loot_Modifier_Attack);
 	Modifier->Threshold = FLootIntRange(2, 4);
-	FLootAttackStatRange& Bonus = Modifier->AttackBonuses.AddDefaulted_GetRef();
-	Bonus.Attribute = EAttackAttribute::DamageAcid;
+	FLootStatRange& Bonus = Modifier->StatBonuses.AddDefaulted_GetRef();
+	Bonus.Stat = ECharacterStat::GrenadeRadius;
 	Bonus.Value = FLootFloatRange(5.f, 5.f, true);
 	Modifier->CharacterEffect = UGameplayEffect::StaticClass();
 
@@ -137,10 +137,10 @@ bool FLootModifiersRollTest::RunTest(const FString& Parameters)
 	const FPowerThresholdEffect Step = Modifier->Roll(Stream, 3.f);
 	TestTrue(FString::Printf(TEXT("Threshold %d in [2, 4]"), Step.Threshold), Step.Threshold >= 2 && Step.Threshold <= 4);
 	TestEqual(TEXT("Character effect is copied"), Step.CharacterEffect.Get(), UGameplayEffect::StaticClass());
-	if (TestEqual(TEXT("Every bonus is rolled"), Step.AttackBonuses.Num(), 1))
+	if (TestEqual(TEXT("Every bonus is rolled"), Step.StatBonuses.Num(), 1))
 	{
-		TestEqual(TEXT("Bonus attribute"), Step.AttackBonuses[0].Attribute, EAttackAttribute::DamageAcid);
-		TestEqual(TEXT("Bonus scales with level"), Step.AttackBonuses[0].Value, 15.f);
+		TestEqual(TEXT("Bonus stat (receiver abilities R8)"), Step.StatBonuses[0].Stat, ECharacterStat::GrenadeRadius);
+		TestEqual(TEXT("Bonus scales with level"), Step.StatBonuses[0].Value, 15.f);
 	}
 	return true;
 }

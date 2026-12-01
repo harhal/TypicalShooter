@@ -87,21 +87,6 @@ namespace PowerGridSolver
 				}
 			}
 		}
-
-		/** Receiver + powered nodes it can be reached from = nodes on powered paths to it (R14). */
-		TArray<int32> ConnectedTo(const int32 Receiver, const FAdjacency& In, const FPowerGridSolution& Solution)
-		{
-			const TArray<bool> Upstream = Reach(Receiver, In);
-			TArray<int32> Connected;
-			for (int32 Index = 0; Index < Upstream.Num(); ++Index)
-			{
-				if (Index == Receiver || (Upstream[Index] && Solution.Nodes[Index].bPowered))
-				{
-					Connected.Add(Index);
-				}
-			}
-			return Connected;
-		}
 	}
 
 	FPowerGridSolution Solve(TConstArrayView<FPowerGridNode> Nodes)
@@ -111,26 +96,17 @@ namespace PowerGridSolver
 		Solution.Nodes.SetNum(Nodes.Num());
 		Solution.Edges = BuildEdges(Nodes);
 
-		FAdjacency Out, In;
+		FAdjacency Out;
 		Out.SetNum(Nodes.Num());
-		In.SetNum(Nodes.Num());
 		for (const FPowerGridEdge& Edge : Solution.Edges)
 		{
 			Out[Edge.From].Add(Edge.To);
-			In[Edge.To].Add(Edge.From);
 		}
 
 		AccumulateSources(Nodes, Out, Solution);
 		for (FPowerGridEdge& Edge : Solution.Edges)
 		{
 			Edge.bPowered = Solution.Nodes[Edge.From].bPowered;
-		}
-		for (int32 Index = 0; Index < Nodes.Num(); ++Index)
-		{
-			if (Nodes[Index].Type == EPowerItemType::Receiver)
-			{
-				Solution.Nodes[Index].Connected = ConnectedTo(Index, In, Solution);
-			}
 		}
 		return Solution;
 	}

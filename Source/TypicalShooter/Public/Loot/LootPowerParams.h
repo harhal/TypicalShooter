@@ -7,6 +7,7 @@
 #include "Loot/LootRange.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "Shooting/AttackTypes.h"
+#include "Stats/CharacterStatBonus.h"
 #include "LootPowerParams.generated.h"
 
 /** Attack attribute with a random value; rolls into FAttackStatBonus. */
@@ -19,6 +20,21 @@ struct TYPICALSHOOTER_API FLootAttackStatRange
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 	EAttackAttribute Attribute = EAttackAttribute::DamagePhysical;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
+	FLootFloatRange Value;
+};
+
+/** Character stat bonus with a random value; rolls into FCharacterStatBonus (receiver abilities R8). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLootStatRange
+{
+	GENERATED_BODY()
+
+	FCharacterStatBonus Roll(FRandomStream& Stream, float LevelMultiplier) const;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
+	ECharacterStat Stat = ECharacterStat::WeaponDamage;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 	FLootFloatRange Value;

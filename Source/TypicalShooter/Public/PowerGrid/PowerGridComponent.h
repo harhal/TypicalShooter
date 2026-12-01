@@ -33,8 +33,6 @@ public:
 	/** Incoming power (a source: its own power if it works); 0 outside the grid. */
 	int32 GetItemPower(const UInventoryItem* Item) const;
 	bool IsItemPowered(const UInventoryItem* Item) const;
-	/** Receiver + items on powered paths to it (R14); empty for non-receivers. */
-	TArray<UInventoryItem*> GetConnectedItems(const UInventoryItem* Receiver) const;
 	/** Distinct working sources whose power reaches Item (R12a); empty if none or Item is not in the grid. */
 	TArray<UInventoryItem*> GetFeedingSources(const UInventoryItem* Item) const;
 

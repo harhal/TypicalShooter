@@ -55,11 +55,9 @@ namespace PowerGridDisplayPrivate
 	FText DescribeStep(const FPowerThresholdEffect& Step)
 	{
 		TArray<FText> Parts;
-		for (const FAttackStatBonus& Bonus : Step.AttackBonuses)
+		for (const FCharacterStatBonus& Bonus : Step.StatBonuses)
 		{
-			const FText Name = StaticEnum<EAttackAttribute>()->GetDisplayNameTextByValue(static_cast<int64>(Bonus.Attribute));
-			const FText Sign = Bonus.Value >= 0.f ? FText::FromString(TEXT("+")) : FText::GetEmpty();
-			Parts.Add(FText::Format(LOCTEXT("Bonus", "{0} {1}{2}"), Name, Sign, FText::AsNumber(Bonus.Value)));
+			Parts.Add(Bonus.Describe());
 		}
 		if (Step.CharacterEffect)
 		{

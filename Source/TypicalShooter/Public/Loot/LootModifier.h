@@ -31,8 +31,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect")
 	FLootIntRange Threshold = FLootIntRange(1, 1);
 
+	/** Character stat bonuses of the step (receiver abilities R8). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect")
-	TArray<FLootAttackStatRange> AttackBonuses;
+	TArray<FLootStatRange> StatBonuses;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect")
 	TSubclassOf<UGameplayEffect> CharacterEffect;

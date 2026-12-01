@@ -5,9 +5,9 @@ FPowerThresholdEffect ULootModifier::Roll(FRandomStream& Stream, const float Lev
 	FPowerThresholdEffect Step;
 	Step.Threshold = Threshold.Roll(Stream, LevelMultiplier);
 	Step.CharacterEffect = CharacterEffect;
-	for (const FLootAttackStatRange& Bonus : AttackBonuses)
+	for (const FLootStatRange& Bonus : StatBonuses)
 	{
-		Step.AttackBonuses.Add(Bonus.Roll(Stream, LevelMultiplier));
+		Step.StatBonuses.Add(Bonus.Roll(Stream, LevelMultiplier));
 	}
 	return Step;
 }

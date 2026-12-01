@@ -105,23 +105,6 @@ bool UPowerGridComponent::IsItemPowered(const UInventoryItem* Item) const
 	return Node != INDEX_NONE && Solution.Nodes[Node].bPowered;
 }
 
-TArray<UInventoryItem*> UPowerGridComponent::GetConnectedItems(const UInventoryItem* Receiver) const
-{
-	TArray<UInventoryItem*> Items;
-	const int32 Node = FindNode(Receiver);
-	if (Node != INDEX_NONE)
-	{
-		for (const int32 Connected : Solution.Nodes[Node].Connected)
-		{
-			if (UInventoryItem* Item = NodeItems[Connected].Get())
-			{
-				Items.Add(Item);
-			}
-		}
-	}
-	return Items;
-}
-
 TArray<UInventoryItem*> UPowerGridComponent::GetFeedingSources(const UInventoryItem* Item) const
 {
 	TArray<UInventoryItem*> Items;
