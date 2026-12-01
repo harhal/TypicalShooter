@@ -1,4 +1,5 @@
-// Damage receiver for actors with an ability system: applies the shot damage effect to the owner's ASC.
+// Damage receiver for actors with an ability system: applies the shot damage effect to the owner's ASC, after the
+// owner's defences (IncomingDamage: armor, receiver abilities R9).
 
 #pragma once
 
