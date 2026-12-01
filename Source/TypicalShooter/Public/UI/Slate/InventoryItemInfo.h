@@ -59,5 +59,6 @@ private:
 	int32 NumPowerLines = 0;
 	TSharedPtr<SVerticalBox> PowerLines;
 	FLinearColor ReachedStepColor = FLinearColor(1.f, 0.8f, 0.15f, 1.f);
+	FLinearColor CurseColor = FLinearColor(0.75f, 0.35f, 1.f, 1.f);
 	FLinearColor PendingStepColor = FLinearColor(0.6f, 0.6f, 0.65f, 1.f);
 };

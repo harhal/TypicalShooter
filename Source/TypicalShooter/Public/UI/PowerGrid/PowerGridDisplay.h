@@ -56,11 +56,14 @@ struct TYPICALSHOOTER_API FPowerStepInfo
 /** Power grid part of the item info panel; empty when the item has neither a power role nor effects. */
 struct TYPICALSHOOTER_API FItemPowerInfo
 {
-	/** "Source" / "Receiver" / "Connector", empty without a power role. */
+	/** "Source" / "Receiver: Grenade" / "Connector", empty without a power role. */
 	FText TypeText;
 	/** Power line: fed power, required power, clip. */
 	FText PowerText;
 	TArray<FPowerStepInfo> Steps;
+	/** Curse of a receiver and what it does for its type (receiver abilities R20); empty if not cursed. */
+	FText CurseName;
+	FText CurseText;
 
 	bool IsEmpty() const { return TypeText.IsEmpty() && Steps.IsEmpty(); }
 };

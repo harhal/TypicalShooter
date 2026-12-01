@@ -52,6 +52,18 @@ namespace PowerGridDisplayPrivate
 		return Text;
 	}
 
+	/** Receiver type in the type line, the curse lines (receiver abilities R1, R20). */
+	void DescribeReceiver(const FPowerReceiverParams& Receiver, FItemPowerInfo& Info)
+	{
+		const FText Type = StaticEnum<EReceiverSlot>()->GetDisplayNameTextByValue(static_cast<int64>(Receiver.Type));
+		Info.TypeText = FText::Format(LOCTEXT("ReceiverType", "{0}: {1}"), Info.TypeText, Type);
+		if (const FReceiverCurse* Curse = Receiver.Curse.GetPtr<FReceiverCurse>())
+		{
+			Info.CurseName = Curse->GetDisplayName();
+			Info.CurseText = Curse->GetDescription(Receiver.Type);
+		}
+	}
+
 	FText DescribeStep(const FPowerThresholdEffect& Step)
 	{
 		TArray<FText> Parts;
@@ -135,6 +147,10 @@ namespace PowerGridDisplay
 		{
 			Info.TypeText = StaticEnum<EPowerItemType>()->GetDisplayNameTextByValue(static_cast<int64>(Fragment->ItemType));
 			Info.PowerText = DescribePower(Item, *Fragment, Power);
+			if (Fragment->ItemType == EPowerItemType::Receiver)
+			{
+				DescribeReceiver(Fragment->Receiver, Info);
+			}
 		}
 		if (const FPowerEffects_ItemFragment* Effects = FindFragment<FPowerEffects_ItemFragment>(Item))
 		{

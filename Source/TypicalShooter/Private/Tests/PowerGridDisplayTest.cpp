@@ -173,4 +173,36 @@ bool FPowerItemInfoPanelTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FReceiverInfoTest, "TypicalShooter.Inventory.UI.ReceiverInfo", InventoryCoreTest::Flags)
+bool FReceiverInfoTest::RunTest(const FString& Parameters)
+{
+	using namespace PowerGridDisplayTest;
+	InventoryCoreTest::FFixture F;
+	FInventoryItemManifest Grenade = Power(EPowerItemType::Receiver);
+	FPowerReceiverParams& Receiver = Grenade.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver;
+	Receiver.Type = EReceiverSlot::Grenade;
+	Receiver.Curse = TInstancedStruct<FReceiverCurse>::Make<FKnockbackCurse>();
+	UInventoryItem* Cursed = F.Inventory->AddItem(Grenade, FHhAxialCoord(1, 0));
+	UInventoryItem* Plain = F.Inventory->AddItem(Power(EPowerItemType::Receiver), FHhAxialCoord(0, 1));
+
+	const FItemPowerInfo CursedInfo = PowerGridDisplay::DescribeItem(*Cursed, nullptr);
+	TestEqual(TEXT("A receiver names its type (R1)"), CursedInfo.TypeText.ToString(), FString(TEXT("Receiver: Grenade")));
+	TestEqual(TEXT("A cursed receiver is marked (R20)"), CursedInfo.CurseName.ToString(), FKnockbackCurse().GetDisplayName().ToString());
+	TestEqual(TEXT("... with what the curse does for its type"), CursedInfo.CurseText.ToString(),
+		FKnockbackCurse().GetDescription(EReceiverSlot::Grenade).ToString());
+	const FItemPowerInfo PlainInfo = PowerGridDisplay::DescribeItem(*Plain, nullptr);
+	TestEqual(TEXT("A weapon receiver"), PlainInfo.TypeText.ToString(), FString(TEXT("Receiver: Weapon")));
+	TestTrue(TEXT("... without a curse"), PlainInfo.CurseName.IsEmpty());
+
+	const TSharedRef<SInventoryItemInfo> Info = SNew(SInventoryItemInfo);
+	const TStrongObjectPtr<UInventoryItem_Presenter> Presenter(NewObject<UInventoryItem_Presenter>());
+	Presenter->SetView(Info);
+	Presenter->SetModel(Cursed);
+	TestEqual(TEXT("The panel shows the curse under the power lines"), Info->GetNumPowerLines(), 4); // type, power, curse, its text
+	Presenter->SetModel(Plain);
+	TestEqual(TEXT("... and nothing for an uncursed receiver"), Info->GetNumPowerLines(), 2);
+	Presenter->SetView(nullptr);
+	return true;
+}
+
 #endif

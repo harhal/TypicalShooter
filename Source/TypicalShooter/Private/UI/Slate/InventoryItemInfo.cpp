@@ -134,6 +134,12 @@ void SInventoryItemInfo::RebuildPowerLines()
 		AddLine(PowerInfo.TypeText, FCoreStyle::GetDefaultFontStyle("Bold", 11), FLinearColor::White);
 		AddLine(PowerInfo.PowerText, FCoreStyle::GetDefaultFontStyle("Regular", 11), FLinearColor::White);
 	}
+	if (!PowerInfo.CurseName.IsEmpty())
+	{
+		// A cursed receiver is marked (receiver abilities R20).
+		AddLine(PowerInfo.CurseName, FCoreStyle::GetDefaultFontStyle("Bold", 11), CurseColor);
+		AddLine(PowerInfo.CurseText, FCoreStyle::GetDefaultFontStyle("Italic", 10), CurseColor);
+	}
 	for (int32 Index = 0; Index < PowerInfo.Steps.Num(); ++Index)
 	{
 		// Reached steps stand out; the rest are dimmed (R16).
