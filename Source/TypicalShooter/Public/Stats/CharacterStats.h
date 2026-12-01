@@ -24,6 +24,8 @@ namespace CharacterStats
 	TYPICALSHOOTER_API float CritChance(float ChancePercent);
 	/** Damage multiplier of a crit: 1.5 + CritDamagePercent / 100. */
 	TYPICALSHOOTER_API float CritMultiplier(float CritDamagePercent);
+	/** Damage multiplier of one crit roll: CritMultiplier if Random01 (uniform 0..1) < CritChance, else 1 (R10). */
+	TYPICALSHOOTER_API float RollCritMultiplier(float ChancePercent, float CritDamagePercent, float Random01);
 	/** Share of incoming damage armor removes: Armor / (Armor + 100), 0 for no or negative armor. */
 	TYPICALSHOOTER_API float ArmorReduction(float Armor);
 }

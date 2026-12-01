@@ -7,6 +7,7 @@
 #include "Shooting/ShotAim.h"
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/WeaponStats.h"
+#include "Stats/CharacterStats.h"
 #include "TimerManager.h"
 
 UAttackGameplayAbility::UAttackGameplayAbility()
@@ -113,10 +114,16 @@ void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats) const
 	Params.DamageLossPerHit = Stats.DamageLoss;
 
 	APawn* Instigator = Cast<APawn>(Avatar);
+	const UAbilitySystemComponent& Asc = *GetAbilitySystemComponentFromActorInfo();
+	const float CritChance = CharacterStats::Get(Asc, ECharacterStat::CritChance);
+	const float CritDamage = CharacterStats::Get(Asc, ECharacterStat::CritDamage);
 	for (const FVector& Direction : ShotMath::ProjectileDirections(AimDirection, Pattern, Stats.PatternScale))
 	{
+		// Every projectile rolls its own crit (receiver abilities R10).
+		FProjectileShotParams ProjectileParams = Params;
+		ProjectileParams.Damage.Scale(CharacterStats::RollCritMultiplier(CritChance, CritDamage, FMath::FRand()));
 		AShotProjectile::SpawnShot(Avatar->GetWorld(), ProjectileClass,
-			ShotMath::SpawnTransform(Aim.Muzzle, Direction, Stats.FireStartDistance), Params, Avatar, Instigator);
+			ShotMath::SpawnTransform(Aim.Muzzle, Direction, Stats.FireStartDistance), ProjectileParams, Avatar, Instigator);
 	}
 }
 

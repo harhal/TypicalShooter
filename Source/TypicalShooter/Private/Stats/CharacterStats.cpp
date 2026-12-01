@@ -48,3 +48,8 @@ namespace CharacterStats
 		return Armor > 0.f ? Armor / (Armor + 100.f) : 0.f;
 	}
 }
+
+float CharacterStats::RollCritMultiplier(const float ChancePercent, const float CritDamagePercent, const float Random01)
+{
+	return Random01 < CritChance(ChancePercent) ? CritMultiplier(CritDamagePercent) : 1.f;
+}
