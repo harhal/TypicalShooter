@@ -1,5 +1,5 @@
-// Primary / alternate attack: fires bursts of projectile shots using the slot's attack attributes.
-// Runs on the server; stays active through the burst interval and repeats bursts while input is held.
+// Weapon attack: fires bursts of projectile shots using the slot's attack attributes (the receiver base) changed by
+// the character stats (WeaponStats). Runs on the server; stays active through the burst interval and repeats bursts while input is held.
 
 #pragma once
 

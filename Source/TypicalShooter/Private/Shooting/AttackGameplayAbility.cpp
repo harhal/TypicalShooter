@@ -4,9 +4,9 @@
 #include "Engine/World.h"
 #include "InventoryItem.h"
 #include "PowerGrid/SourceAmmoComponent.h"
-#include "Shooting/AttackAttributeSet.h"
 #include "Shooting/ShotAim.h"
 #include "Shooting/ShotProjectile.h"
+#include "Shooting/WeaponStats.h"
 #include "TimerManager.h"
 
 UAttackGameplayAbility::UAttackGameplayAbility()
@@ -42,13 +42,13 @@ void UAttackGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle,
 
 void UAttackGameplayAbility::StartBurst()
 {
-	ShotsLeftInBurst = UAttackAttributeSet::ReadStats(*GetAbilitySystemComponentFromActorInfo(), Slot).ShotsPerBurst;
+	ShotsLeftInBurst = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot).ShotsPerBurst;
 	FireNextShot();
 }
 
 void UAttackGameplayAbility::FireNextShot()
 {
-	const FAttackStats Stats = UAttackAttributeSet::ReadStats(*GetAbilitySystemComponentFromActorInfo(), Slot);
+	const FAttackStats Stats = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot);
 	// Shots with no interval go out in the same frame.
 	while (ShotsLeftInBurst > 0)
 	{
@@ -83,7 +83,7 @@ void UAttackGameplayAbility::OnBurstIntervalElapsed()
 void UAttackGameplayAbility::FireShot()
 {
 	UAbilitySystemComponent* Asc = GetAbilitySystemComponentFromActorInfo();
-	SpawnProjectiles(UAttackAttributeSet::ReadStats(*Asc, Slot));
+	SpawnProjectiles(WeaponStats::Read(*Asc, Slot));
 	ReportUse();
 }
 
