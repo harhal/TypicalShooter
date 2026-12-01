@@ -80,7 +80,26 @@ void AGrenadeProjectile::BeginPlay()
 	if (HasAuthority())
 	{
 		GetWorldTimerManager().SetTimer(FuseTimer, this, &ThisClass::Explode, FMath::Max(Snapshot.FuseTime, KINDA_SMALL_NUMBER));
+		Movement->OnProjectileBounce.AddDynamic(this, &ThisClass::OnBounce);
 	}
+}
+
+void AGrenadeProjectile::OnBounce(const FHitResult& Hit, const FVector& ImpactVelocity)
+{
+	if (!bStuck && ReceiverCurse::IsSticky(Snapshot.Curse) && Hit.GetComponent())
+	{
+		StickTo(*Hit.GetComponent());
+	}
+}
+
+void AGrenadeProjectile::StickTo(USceneComponent& Parent)
+{
+	// Stops bouncing and stays on what it touched, following it until the fuse ends (R22).
+	bStuck = true;
+	Movement->StopMovementImmediately();
+	Movement->Deactivate();
+	Collision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	AttachToComponent(&Parent, FAttachmentTransformRules::KeepWorldTransform);
 }
 
 void AGrenadeProjectile::Explode()

@@ -49,6 +49,10 @@ class TYPICALSHOOTER_API AShotProjectile : public AActor
 public:
 	AShotProjectile();
 
+	/** Seconds a projectile stuck by the sticky curse stays before it is removed (R22). */
+	UPROPERTY(EditDefaultsOnly, Category = "Shot", meta = (ClampMin = 0, Units = "s"))
+	float StuckLifetime = 5.f;
+
 	/** Spawns a projectile flying along SpawnTransform's forward axis. Call on the server. */
 	static AShotProjectile* SpawnShot(UWorld* World, TSubclassOf<AShotProjectile> Class, const FTransform& SpawnTransform,
 		const FProjectileShotParams& Params, AActor* Owner = nullptr, APawn* Instigator = nullptr);
@@ -72,6 +76,9 @@ private:
 
 	UFUNCTION()
 	void OnStopped(const FHitResult& Hit);
+
+	/** Sticky curse: attaches to Parent, stops colliding and lives StuckLifetime more seconds. */
+	void StickTo(USceneComponent& Parent);
 
 	UFUNCTION()
 	void OnRep_Flight();

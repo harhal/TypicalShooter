@@ -77,4 +77,25 @@ FText FKnockbackCurse::GetDescription(const EReceiverSlot Type) const
 	return FText::GetEmpty();
 }
 
+FText FStickyCurse::GetDisplayName() const
+{
+	return LOCTEXT("StickyName", "Cursed: Sticky");
+}
+
+FText FStickyCurse::GetDescription(const EReceiverSlot Type) const
+{
+	switch (Type)
+	{
+	case EReceiverSlot::Weapon:  return LOCTEXT("StickyWeapon", "Shots stick into the first thing they hit: no piercing.");
+	case EReceiverSlot::Grenade: return LOCTEXT("StickyGrenade", "Grenades stick to the first thing they touch and explode there.");
+	default:                     return FText::GetEmpty();
+	}
+}
+
+bool ReceiverCurse::IsSticky(const TInstancedStruct<FReceiverCurse>& Curse)
+{
+	const FReceiverCurse* Ptr = Curse.GetPtr<FReceiverCurse>();
+	return Ptr && Ptr->IsSticky();
+}
+
 #undef LOCTEXT_NAMESPACE

@@ -83,7 +83,8 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 		}
 	}
 	Params.Damage.Scale(1.f - Params.DamageLossPerHit);
-	return Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();
+	// A sticky shot stops in its first hit (R22).
+	return !ReceiverCurse::IsSticky(Params.Curse) && Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();
 }
 
 void AShotProjectile::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -139,7 +140,21 @@ void AShotProjectile::Expire()
 
 void AShotProjectile::OnStopped(const FHitResult& Hit)
 {
+	if (HasAuthority() && ReceiverCurse::IsSticky(Params.Curse) && Hit.GetComponent())
+	{
+		StickTo(*Hit.GetComponent());
+		return;
+	}
 	Expire();
+}
+
+void AShotProjectile::StickTo(USceneComponent& Parent)
+{
+	// Stays in what it hit and moves with it (R22).
+	SetActorTickEnabled(false);
+	Collision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	AttachToComponent(&Parent, FAttachmentTransformRules::KeepWorldTransform);
+	SetLifeSpan(StuckLifetime);
 }
 
 void AShotProjectile::OnRep_Flight()

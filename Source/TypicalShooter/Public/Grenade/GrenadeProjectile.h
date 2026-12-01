@@ -25,6 +25,7 @@ public:
 		const FGrenadeSnapshot& Snapshot, AActor* Thrower, TSubclassOf<AGrenadeProjectile> Class = nullptr);
 
 	const FGrenadeSnapshot& GetSnapshot() const { return Snapshot; }
+	bool IsStuck() const { return bStuck; }
 
 	/** Runs the explosion behavior here and removes the grenade (server). */
 	void Explode();
@@ -42,8 +43,15 @@ protected:
 	TObjectPtr<UProjectileMovementComponent> Movement;
 
 private:
+	/** Sticky curse: the first contact attaches the grenade (server). */
+	UFUNCTION()
+	void OnBounce(const FHitResult& Hit, const FVector& ImpactVelocity);
+	void StickTo(USceneComponent& Parent);
+
 	UPROPERTY()
 	FGrenadeSnapshot Snapshot;
+
+	bool bStuck = false;
 
 	FTimerHandle FuseTimer;
 };
