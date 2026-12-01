@@ -72,12 +72,25 @@ struct TYPICALSHOOTER_API FLootReceiverParams
 
 	FPowerReceiverParams Roll(FRandomStream& Stream, float LevelMultiplier) const;
 
+	/** Weapon / grenade / shield: the slot it works in (receiver abilities R1); never random. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
+	EReceiverSlot Type = EReceiverSlot::Weapon;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 	TSubclassOf<UGameplayAbility> Ability;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 	FLootIntRange RequiredPower = FLootIntRange(1, 1);
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
+	/** Weapon base (attack parameters). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (EditCondition = "Type == EReceiverSlot::Weapon", EditConditionHides))
 	TArray<FLootAttackStatRange> BaseStats;
+
+	/** Grenade base, copied as is. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (EditCondition = "Type == EReceiverSlot::Grenade", EditConditionHides))
+	FGrenadeParams Grenade;
+
+	/** Shield base, copied as is. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (EditCondition = "Type == EReceiverSlot::Shield", EditConditionHides))
+	FShieldParams Shield;
 };
