@@ -224,7 +224,7 @@ feature's doc and updated as they change; finished features are merged into `mai
 - Custom content lives in `Content/Inventory` (note the folder typo `Bllueprints`).
 - **Shooting** (`Public|Private/Shooting/`, doc `Docs/Features/Shooting.md`): primary / alternate attacks are
   server-only GAS abilities (`UAttackGameplayAbility`, slot = `EAttackSlot`) driven by
-  attributes: `UAttackAttributeSet` (`Primary_*` / `Alternate_*` / `Air_*`, incl. `Recoil`, read via `GetAttribute(Slot, EAttackAttribute)` /
+  attributes: `UAttackAttributeSet` (`Primary_*` / `Alternate_*`; only the weapon slot drives `Primary_*` for now, read via `GetAttribute(Slot, EAttackAttribute)` /
   `ReadStats`) and `UAmmoAttributeSet` (reserve per `Ammo.*` kind). Attacks have no clip / reload (moved to power
   grid sources, `Docs/Features/ItemPowerGrid.md`). A shot spawns one
   `AShotProjectile` per `FShotPattern` point from the `Muzzle`-tagged component towards the camera aim point;
@@ -232,9 +232,10 @@ feature's doc and updated as they change; finished features are merged into `mai
   through `IShotDamageReceiver` components (`UGasDamageReceiverComponent` → `UShotDamageEffect` SetByCaller per
   `Damage.Type.*` → `UHealthAttributeSet`; `USimpleDamageReceiverComponent` for plain durability). The character
   gets its attacks only from power grid receivers (`UReceiverAbilitiesComponent`; the receiver's `BaseStats` become
-  the slot attributes' base values) and places `StartingItems` (`DefaultLoadout`: source + rifle / shotgun / double jump receivers)
+  the slot attributes' base values) and places `StartingItems` (`DefaultLoadout`: source + rifle in the weapon slot + spare shotgun)
   plus `UDefaultAttackStatsEffect` (reserve ammo only) at BeginPlay; input is generated in
-  `UAttackInputComponent` (LMB / RT, RMB / LT → ability InputIDs, ignored while the inventory is open).
+  `UAttackInputComponent` (LMB / RT weapon, RMB / LT grenade, Q / LB shield → ability InputIDs, ignored while the
+  inventory is open).
   Items change attacks only through the power grid (threshold effects, receiver ability pattern, source clips). `ATargetDummy` is a refilling GAS target;
   `UAmmoCounterWidget` (in `BP_HUD`) shows the reserve per ammo kind.
 - **Movement** (`Public|Private/Movement/`): the ground jump is `UJumpGameplayAbility` (LocalPredicted, only when
@@ -244,15 +245,26 @@ feature's doc and updated as they change; finished features are merged into `mai
 - **Power grid** (`Public|Private/PowerGrid/`, doc `Docs/Features/ItemPowerGrid.md`, in progress): items with
   `FPowerGrid_ItemFragment` (source / receiver / connector, open hex faces, rotated by `UInventoryItem::Rotation`)
   form a grid solved by `PowerGridSolver::Solve`; `UPowerGridComponent` (character and containers) re-solves on
-  every layout event. Receiver slots: `ReceiverSlots` (cells (0,-1) / (-1,1) / (1,0)).
-  Item threshold effects: `FPowerEffects_ItemFragment` (steps: `Threshold`, `CharacterEffect` GE, slot-agnostic
-  `AttackBonuses`) applied by `UPowerEffectsComponent` (server) — character GEs for reached steps, attack bonuses of
-  items connected to each active receiver summed into one `UAttackBonusEffect` (SetByCaller per slot attribute).
+  every layout event. Receiver slots: `ReceiverSlots` (weapon (0,-1) / grenade (-1,1) / shield (1,0)); a receiver works
+  only in the slot of its `FPowerReceiverParams::Type` (feature in progress: `Docs/Features/ReceiverAbilities.md`).
+  Item threshold effects: `FPowerEffects_ItemFragment` (steps: `Threshold`, `CharacterEffect` GE, `StatBonuses` =
+  `FCharacterStatBonus` {`ECharacterStat`, value}) applied by `UPowerEffectsComponent` (server) — character GEs for
+  reached steps, stat bonuses of all reached steps summed into one `UStatBonusEffect` (SetByCaller per stat) on
+  `UCharacterStatsAttributeSet` (`Stats/`; formulas in `CharacterStats.h`). Receivers / connectivity play no part.
   Source clips: `UInventoryItem::Clip` (replicated, not carried by `CloneFor`; changes fire
   `UInventoryComponent::GetItemStateChangedDelegate()`, the grid re-solves); `USourceAmmoComponent` (server) reserves
   up to `Capacity` from the ammo reserve when a source enters the character's inventory and returns it on leaving;
   each attack shot calls `ReportUse(receiver)`: every ammo source feeding the receiver pays `CostPerUse`; after
   `RechargeDelay` without uses a looping timer refills the clip from the reserve until full.
+- **Receiver abilities** (doc `Docs/Features/ReceiverAbilities.md`, code ready, assets not re-authored): the three
+  slots are weapon / grenade / shield; `UCharacterStatsAttributeSet` (`Stats/`, percent stats + armor points, formulas
+  in `CharacterStats.h`) is fed by item `StatBonuses`. Weapon = `UAttackGameplayAbility` reading `WeaponStats::Read`
+  (base x Weapon Damage / Fire Rate, per-projectile crit, spread `FWeaponSpread` + client aim kick
+  `UWeaponKickComponent`). Grenade (`Grenade/`): `UGrenadeGameplayAbility` throws `AGrenadeProjectile` with a
+  `FGrenadeSnapshot`, explosion behavior `FRadialDamageExplosion`. Shield (`Shield/`): `UShieldGameplayAbility` raises
+  `UShieldComponent` (block behavior), `IncomingDamage::Mitigate` = shield then armor. Slot cooldowns:
+  `UReceiverCooldownsComponent`. Curses (`Curses/ReceiverCurse.h`): `FKnockbackCurse`, `FStickyCurse` on
+  `FPowerReceiverParams::Curse`, passed to projectiles / grenade snapshots / shields.
 - **Loot generation** (`Public|Private/Loot/`, doc `Docs/Features/LootGeneration.md`): data assets `ULootItemTemplate`
   (fixed power type, weighted face shapes + random rotation applied to the mask, `FLootIntRange`/`FLootFloatRange`
   numbers, modifier pool, name / description format / icon per rarity), `ULootModifier` (one threshold step: tier,
@@ -333,9 +345,9 @@ Open work:
 - Shooting: hitscan / collider attacks, on-hit effects, resistances, power grid items in the level containers,
   projectile visuals, multiplayer check (see `Docs/Features/Shooting.md`).
 
-Shooting works in PIE: the player fires at three `ATargetDummy` on `Lvl_FirstPerson` (LMB rifle-like, RMB
-7-pellet spread), `BP_HUD.AmmoCounter` shows the ammo reserve; covered by
-`TypicalShooter.Shooting.Flow`.
+Shooting works in PIE: the player fires at three `ATargetDummy` on `Lvl_FirstPerson` (LMB rifle; the shotgun is a spare
+weapon receiver), throws grenades (RMB / LT) and raises the shield (Q / LB); `BP_HUD.AmmoCounter` shows the ammo
+reserve and the grenade / shield state; covered by `TypicalShooter.Shooting.Flow`.
 
 Verify blueprints headlessly with:
 `UnrealEditor-Cmd.exe <uproject> -run=CompileAllBlueprints -unattended -nopause -NullRHI -stdout`

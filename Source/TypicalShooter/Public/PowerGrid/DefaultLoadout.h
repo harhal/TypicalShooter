@@ -26,12 +26,15 @@ namespace DefaultLoadout
 {
 	/** Source (power 1, all faces, no ammo) at the centre. */
 	TYPICALSHOOTER_API FInventoryItemManifest MakeStarterSource();
-	/** Receiver repeating the old primary attack: automatic rifle, 10 physical, 8000 cm. */
+	/** Weapon receiver: automatic rifle, 10 physical, 8000 cm. */
 	TYPICALSHOOTER_API FInventoryItemManifest MakeRifleReceiver();
-	/** Receiver repeating the old alternate attack: 7-pellet shotgun, 6 physical per pellet, 3000 cm. */
+	/** Weapon receiver: 7-pellet shotgun, 6 physical per pellet, 3000 cm. */
 	TYPICALSHOOTER_API FInventoryItemManifest MakeShotgunReceiver();
-	/** Recoil-only receiver (no projectile, 900 cm/s away from the aim): in the air slot it is a double jump. */
-	TYPICALSHOOTER_API FInventoryItemManifest MakeDoubleJumpReceiver();
+	/** Grenade receiver: one grenade per throw, 40 physical in 400 cm, 1.5 s fuse, 6 s cooldown. */
+	TYPICALSHOOTER_API FInventoryItemManifest MakeGrenadeReceiver();
+	/** Shield receiver: block, 60 capacity, 4 s, 8 s cooldown. */
+	TYPICALSHOOTER_API FInventoryItemManifest MakeShieldReceiver();
 
+	/** Core in the centre, rifle / grenade / shield in their slots, a spare shotgun next to the core. */
 	TYPICALSHOOTER_API TArray<FStartingInventoryItem> MakeStartingItems();
 }

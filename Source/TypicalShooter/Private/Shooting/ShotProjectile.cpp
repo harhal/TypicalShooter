@@ -74,9 +74,17 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 		{
 			Receiver->ReceiveShotDamage(Params.Damage, Hit);
 		}
+		if (const FReceiverCurse* Curse = Params.Curse.GetPtr<FReceiverCurse>(); Curse && Hit.GetActor())
+		{
+			// Away from the shooter (R21); the flight direction if the shooter is gone.
+			const AActor* Shooter = Params.Damage.Instigator.Get();
+			const FVector Away = Shooter ? Hit.GetActor()->GetActorLocation() - Shooter->GetActorLocation() : GetVelocity();
+			Curse->OnProjectileHit({ Hit.GetActor(), Away.GetSafeNormal(), Params.Damage.Instigator.Get() });
+		}
 	}
 	Params.Damage.Scale(1.f - Params.DamageLossPerHit);
-	return Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();
+	// A sticky shot stops in its first hit (R22).
+	return !ReceiverCurse::IsSticky(Params.Curse) && Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();
 }
 
 void AShotProjectile::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -132,7 +140,21 @@ void AShotProjectile::Expire()
 
 void AShotProjectile::OnStopped(const FHitResult& Hit)
 {
+	if (HasAuthority() && ReceiverCurse::IsSticky(Params.Curse) && Hit.GetComponent())
+	{
+		StickTo(*Hit.GetComponent());
+		return;
+	}
 	Expire();
+}
+
+void AShotProjectile::StickTo(USceneComponent& Parent)
+{
+	// Stays in what it hit and moves with it (R22).
+	SetActorTickEnabled(false);
+	Collision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	AttachToComponent(&Parent, FAttachmentTransformRules::KeepWorldTransform);
+	SetLifeSpan(StuckLifetime);
 }
 
 void AShotProjectile::OnRep_Flight()

@@ -67,13 +67,11 @@ bool FPowerGridComponentLayoutTest::RunTest(const FString& Parameters)
 	UInventoryItem* Receiver = F.Inventory->AddItem(PowerManifest(EPowerItemType::Receiver), FHhAxialCoord(2, 0));
 	TestEqual(TEXT("Every addition recalculates"), NumChanges, 3);
 	TestEqual(TEXT("Receiver fed through the connector"), Grid->GetItemPower(Receiver), 1);
-	TestEqual(TEXT("Receiver is connected to the source and the connector"), Grid->GetConnectedItems(Receiver).Num(), 3);
 
 	TestTrue(TEXT("Rotate the connector"), F.Inventory->RotateItem(Connector));
 	TestEqual(TEXT("Rotation recalculates"), NumChanges, 4);
 	TestEqual(TEXT("Rotated connector no longer faces the source (rotation is applied)"), Grid->GetItemPower(Connector), 0);
 	TestEqual(TEXT("Receiver lost power"), Grid->GetItemPower(Receiver), 0);
-	TestEqual(TEXT("Unfed receiver is connected only to itself"), Grid->GetConnectedItems(Receiver).Num(), 1);
 
 	TestTrue(TEXT("Rotate back (5 more steps)"), F.Inventory->RotateItem(Connector, 5));
 	TestEqual(TEXT("Receiver fed again"), Grid->GetItemPower(Receiver), 1);

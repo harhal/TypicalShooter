@@ -1,4 +1,5 @@
-// Receiver slots: three fixed inventory cells where a powered receiver grants its ability (power grid R4, R4a).
+// Receiver slots: three fixed inventory cells where a powered receiver of the slot's type grants its ability
+// (power grid R4, R4a; receiver abilities R1, R2).
 
 #pragma once
 
@@ -6,16 +7,16 @@
 #include "HhAxialCoord.h"
 #include "ReceiverSlots.generated.h"
 
-/** Which action a receiver slot triggers (R5). */
+/** Receiver slot, and the receiver type that works in it (receiver abilities R1). */
 UENUM(BlueprintType)
 enum class EReceiverSlot : uint8
 {
-	/** Top-left (0,-1): primary attack button, fires at the aim point. */
-	Primary,
-	/** Bottom-left (-1,1): alternate attack button, fires at the aim point. */
-	Alternate,
-	/** Right (1,0): jump button while airborne, fires downwards. */
-	Air,
+	/** Top-left (0,-1). */
+	Weapon,
+	/** Bottom-left (-1,1). */
+	Grenade,
+	/** Right (1,0). */
+	Shield,
 };
 
 namespace ReceiverSlots

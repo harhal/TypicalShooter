@@ -1,5 +1,5 @@
-// Threshold effects of items (power grid R13-R14a, R13a): every reached step (power fed to the item >= threshold) is
-// active; character effects act on the whole character, attack bonuses only on the slots of connected active receivers.
+// Threshold effects of items (power grid R13, R13a; receiver abilities R8): every reached step (power fed to the item
+// >= threshold) is active; character effects and stat bonuses act on the whole character, whatever receivers the item feeds.
 
 #include "Misc/AutomationTest.h"
 
@@ -7,20 +7,21 @@
 
 #include "PowerGrid/PowerEffectsComponent.h"
 #include "PowerGrid/PowerEffectsFragment.h"
+#include "Stats/CharacterStats.h"
 #include "Tests/PowerGridTestEffect.h"
 #include "Tests/PowerGridTestFixture.h"
 #include "TypicalShooterCharacter.h"
 
 namespace PowerGridEffectsTest
 {
-	/** One step at Threshold: the test character effect, or an attack bonus when Bonus is set. */
-	FPowerThresholdEffect Step(const int32 Threshold, const TOptional<FAttackStatBonus> Bonus = {})
+	/** One step at Threshold: the test character effect, or a stat bonus when Bonus is set. */
+	FPowerThresholdEffect Step(const int32 Threshold, const TOptional<FCharacterStatBonus> Bonus = {})
 	{
 		FPowerThresholdEffect Result;
 		Result.Threshold = Threshold;
 		if (Bonus)
 		{
-			Result.AttackBonuses.Add(*Bonus);
+			Result.StatBonuses.Add(*Bonus);
 		}
 		else
 		{
@@ -49,6 +50,7 @@ namespace PowerGridEffectsTest
 	{
 		explicit FEffectsFixture(const ShootingTest::FWorldFixture& F) : FArmed(F)
 		{
+			Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Character));
 			NewObject<UPowerEffectsComponent>(Character)->RegisterComponent();
 		}
 
@@ -57,13 +59,13 @@ namespace PowerGridEffectsTest
 			return Asc->GetGameplayEffectCount(UPowerGridTestEffect::StaticClass(), nullptr);
 		}
 
-		float Damage(const EAttackSlot Slot) const
+		float Stat(const ECharacterStat Stat) const
 		{
-			return Asc->GetNumericAttribute(UAttackAttributeSet::GetAttribute(Slot, EAttackAttribute::DamagePhysical));
+			return CharacterStats::Get(*Asc, Stat);
 		}
 	};
 
-	const FAttackStatBonus PlusFiveDamage = { EAttackAttribute::DamagePhysical, 5.f };
+	const FCharacterStatBonus PlusFiveDamage = { ECharacterStat::WeaponDamage, 5.f };
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerGridEffectThresholdsTest, "TypicalShooter.PowerGrid.Effects.CharacterThresholds", ShootingTest::Flags)
@@ -118,35 +120,34 @@ bool FPowerGridEffectLevelTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerGridEffectAttackBonusTest, "TypicalShooter.PowerGrid.Effects.AttackBonusesToConnectedReceivers", ShootingTest::Flags)
-bool FPowerGridEffectAttackBonusTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerGridEffectStatBonusTest, "TypicalShooter.PowerGrid.Effects.StatBonuses", ShootingTest::Flags)
+bool FPowerGridEffectStatBonusTest::RunTest(const FString& Parameters)
 {
 	using namespace PowerGridEffectsTest;
 	const ShootingTest::FWorldFixture F(true);
 	const FEffectsFixture A(F);
-	const TArray<FAttackStatBonus> Base = { { EAttackAttribute::DamagePhysical, 10.f } };
+	const FCharacterStatBonus PlusRadius = { ECharacterStat::GrenadeRadius, 20.f };
 
+	// No receivers at all: the booster (1,-1) only touches the source.
 	A.Inventory->AddItem(Source(1), FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base), ReceiverSlots::GetLocation(EReceiverSlot::Primary));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base), ReceiverSlots::GetLocation(EReceiverSlot::Alternate));
-
-	// (1,-1) touches the source and the primary receiver only.
 	UInventoryItem* Booster = A.Inventory->AddItem(
 		WithEffects(PowerGridTest::Manifest(EPowerItemType::Connector), { Step(1, PlusFiveDamage), Step(2, PlusFiveDamage) }), FHhAxialCoord(1, -1));
-	TestEqual(TEXT("Connected primary receiver gets the reached bonus (R14, R14a)"), A.Damage(EAttackSlot::Primary), 15.f);
-	TestEqual(TEXT("The bonus stacks on the receiver base"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 10.f);
-	TestEqual(TEXT("Unconnected alternate receiver is untouched"), A.Damage(EAttackSlot::Alternate), 10.f);
+	TestEqual(TEXT("A reached step adds its bonus to the character stat, no receiver needed (R8)"), A.Stat(ECharacterStat::WeaponDamage), 5.f);
+	TestEqual(TEXT("Other stats are untouched"), A.Stat(ECharacterStat::GrenadeRadius), 0.f);
 
-	A.Inventory->AddItem(WithEffects(FInventoryItemManifest(), { Step(0, PlusFiveDamage) }), FHhAxialCoord(2, -2));
-	TestEqual(TEXT("A bonus of an unconnected item does nothing"), A.Damage(EAttackSlot::Primary), 15.f);
+	A.Inventory->AddItem(WithEffects(FInventoryItemManifest(), { Step(0, PlusRadius) }), FHhAxialCoord(2, -2));
+	TestEqual(TEXT("A threshold-0 step works even outside the grid (R13)"), A.Stat(ECharacterStat::GrenadeRadius), 20.f);
+
+	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
+	TestEqual(TEXT("A receiver changes nothing (R8)"), A.Stat(ECharacterStat::WeaponDamage), 5.f);
 
 	A.Inventory->RemoveItem(A.Inventory->GetItemAt(FHhAxialCoord(0, 0)));
 	A.Inventory->AddItem(WithEffects(Source(2), { Step(1, PlusFiveDamage) }), FHhAxialCoord(0, 0));
-	TestEqual(TEXT("Both steps of the booster at power 2, plus the source's own bonus"), A.Damage(EAttackSlot::Primary), 25.f);
-	TestEqual(TEXT("The source feeds both receivers: its bonus reaches the alternate too"), A.Damage(EAttackSlot::Alternate), 15.f);
+	TestEqual(TEXT("Both steps of the booster at power 2, plus the source's own bonus: bonuses stack (R7)"),
+		A.Stat(ECharacterStat::WeaponDamage), 15.f);
 
 	A.Inventory->MoveItem(Booster, FHhAxialCoord(-2, 0));
-	TestEqual(TEXT("Moving the booster away removes its bonuses (R13a)"), A.Damage(EAttackSlot::Primary), 15.f);
+	TestEqual(TEXT("Moving the booster away removes its bonuses (R13a)"), A.Stat(ECharacterStat::WeaponDamage), 5.f);
 	return true;
 }
 

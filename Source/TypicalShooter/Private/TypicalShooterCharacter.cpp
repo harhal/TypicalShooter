@@ -23,6 +23,10 @@
 #include "Shooting/DefaultAttackSetup.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
+#include "PowerGrid/ReceiverCooldownsComponent.h"
+#include "Shield/ShieldComponent.h"
+#include "Shooting/WeaponKickComponent.h"
+#include "Stats/CharacterStatsAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -65,6 +69,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter()
 	Gas->SetIsReplicated(true);
 	Gas->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
 	AttackAttributes = CreateDefaultSubobject<UAttackAttributeSet>(TEXT("Attack Attributes"));
+	StatsAttributes = CreateDefaultSubobject<UCharacterStatsAttributeSet>(TEXT("Character Stats"));
 	AmmoAttributes = CreateDefaultSubobject<UAmmoAttributeSet>(TEXT("Ammo Attributes"));
 	HealthAttributes = CreateDefaultSubobject<UHealthAttributeSet>(TEXT("Health Attributes"));
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
@@ -80,6 +85,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter()
 	Muzzle->ComponentTags.Add(FShotAim::MuzzleTag);
 
 	AttackInput = CreateDefaultSubobject<UAttackInputComponent>(TEXT("Attack Input"));
+	WeaponKick = CreateDefaultSubobject<UWeaponKickComponent>(TEXT("Weapon Kick"));
 	AttackDefaultsEffect = UDefaultAttackStatsEffect::StaticClass();
 
 	InteractionComponent = CreateDefaultSubobject<UInteractionComponent>(TEXT("Interaction Component"));
@@ -89,6 +95,8 @@ ATypicalShooterCharacter::ATypicalShooterCharacter()
 	ReceiverAbilities = CreateDefaultSubobject<UReceiverAbilitiesComponent>(TEXT("Receiver Abilities"));
 	PowerEffects = CreateDefaultSubobject<UPowerEffectsComponent>(TEXT("Power Effects"));
 	SourceAmmo = CreateDefaultSubobject<USourceAmmoComponent>(TEXT("Source Ammo"));
+	ReceiverCooldowns = CreateDefaultSubobject<UReceiverCooldownsComponent>(TEXT("Receiver Cooldowns"));
+	Shield = CreateDefaultSubobject<UShieldComponent>(TEXT("Shield"));
 	StartingItems = DefaultLoadout::MakeStartingItems();
 }
 

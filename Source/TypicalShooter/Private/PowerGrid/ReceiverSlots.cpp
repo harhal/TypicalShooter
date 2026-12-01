@@ -2,7 +2,7 @@
 
 namespace ReceiverSlots
 {
-	static const EReceiverSlot AllSlots[] = { EReceiverSlot::Primary, EReceiverSlot::Alternate, EReceiverSlot::Air };
+	static const EReceiverSlot AllSlots[] = { EReceiverSlot::Weapon, EReceiverSlot::Grenade, EReceiverSlot::Shield };
 
 	TConstArrayView<EReceiverSlot> GetAll()
 	{
@@ -13,9 +13,9 @@ namespace ReceiverSlots
 	{
 		switch (Slot)
 		{
-		case EReceiverSlot::Primary:   return FHhAxialCoord(0, -1);
-		case EReceiverSlot::Alternate: return FHhAxialCoord(-1, 1);
-		case EReceiverSlot::Air:       return FHhAxialCoord(1, 0);
+		case EReceiverSlot::Weapon:   return FHhAxialCoord(0, -1);
+		case EReceiverSlot::Grenade: return FHhAxialCoord(-1, 1);
+		case EReceiverSlot::Shield:       return FHhAxialCoord(1, 0);
 		}
 		checkNoEntry();
 		return FHhAxialCoord(0, 0);

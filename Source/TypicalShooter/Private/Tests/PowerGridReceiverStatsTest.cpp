@@ -19,7 +19,7 @@ bool FReceiverBaseStatsTest::RunTest(const FString& Parameters)
 	const float NeutralRange = UAttackAttributeSet::GetDefaultValue(EAttackAttribute::FireEndDistance);
 
 	UInventoryItem* Source = A.Inventory->AddItem(Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
-	UInventoryItem* Receiver = A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, Rifle), ReceiverSlots::GetLocation(EReceiverSlot::Primary));
+	UInventoryItem* Receiver = A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, Rifle), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
 	TestEqual(TEXT("Receiver damage is the primary base (R5a)"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 12.f);
 	TestEqual(TEXT("Receiver burst is the primary base"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::ShotsPerBurst), 3.f);
 	TestEqual(TEXT("Receiver range is the primary base"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::FireEndDistance), 4000.f);
@@ -29,14 +29,17 @@ bool FReceiverBaseStatsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Shot stats read the receiver base"),
 		UAttackAttributeSet::ReadStats(*A.Asc, EAttackSlot::Primary).Damage.Get(ShootingTags::Damage_Type_Physical), 12.f);
 
-	A.Inventory->MoveItem(Receiver, ReceiverSlots::GetLocation(EReceiverSlot::Alternate));
+	A.Inventory->MoveItem(Receiver, ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
 	TestEqual(TEXT("Primary falls back to neutral damage"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 0.f);
 	TestEqual(TEXT("Primary falls back to a neutral burst"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::ShotsPerBurst), 1.f);
 	TestEqual(TEXT("Primary falls back to the neutral range"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::FireEndDistance), NeutralRange);
-	TestEqual(TEXT("The same base now drives the alternate slot"), A.BaseOf(EAttackSlot::Alternate, EAttackAttribute::DamagePhysical), 12.f);
+	TestEqual(TEXT("A weapon in the grenade slot does not drive it (receiver abilities R2)"), A.BaseOf(EAttackSlot::Alternate, EAttackAttribute::DamagePhysical), 0.f);
+
+	A.Inventory->MoveItem(Receiver, ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
+	TestEqual(TEXT("Back in the weapon slot it is the base again"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 12.f);
 
 	A.Inventory->RemoveItem(Source);
-	TestEqual(TEXT("An unpowered receiver gives no base"), A.BaseOf(EAttackSlot::Alternate, EAttackAttribute::DamagePhysical), 0.f);
+	TestEqual(TEXT("An unpowered receiver gives no base"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 0.f);
 	return true;
 }
 

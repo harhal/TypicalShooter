@@ -8,6 +8,14 @@ FAttackStatBonus FLootAttackStatRange::Roll(FRandomStream& Stream, const float L
 	return Bonus;
 }
 
+FCharacterStatBonus FLootStatRange::Roll(FRandomStream& Stream, const float LevelMultiplier) const
+{
+	FCharacterStatBonus Bonus;
+	Bonus.Stat = Stat;
+	Bonus.Value = Value.Roll(Stream, LevelMultiplier);
+	return Bonus;
+}
+
 FPowerSourceParams FLootSourceParams::Roll(FRandomStream& Stream, const float LevelMultiplier) const
 {
 	FPowerSourceParams Params;
@@ -22,7 +30,10 @@ FPowerSourceParams FLootSourceParams::Roll(FRandomStream& Stream, const float Le
 FPowerReceiverParams FLootReceiverParams::Roll(FRandomStream& Stream, const float LevelMultiplier) const
 {
 	FPowerReceiverParams Params;
+	Params.Type = Type;
 	Params.Ability = Ability;
+	Params.Grenade = Grenade;
+	Params.Shield = Shield;
 	Params.RequiredPower = RequiredPower.Roll(Stream, LevelMultiplier);
 	for (const FLootAttackStatRange& Stat : BaseStats)
 	{

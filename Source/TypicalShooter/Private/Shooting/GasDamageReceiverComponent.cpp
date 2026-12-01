@@ -2,6 +2,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
+#include "Shooting/IncomingDamage.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageEffect.h"
@@ -30,9 +31,10 @@ void UGasDamageReceiverComponent::ReceiveShotDamage(const FShotDamage& Damage, c
 	{
 		return;
 	}
+	const FShotDamage Taken = IncomingDamage::Mitigate(Damage, *Asc);
 	for (const FGameplayTag& Type : ShootingTags::GetDamageTypes())
 	{
-		Spec.Data->SetSetByCallerMagnitude(Type, FMath::Max(0.f, Damage.Get(Type)));
+		Spec.Data->SetSetByCallerMagnitude(Type, FMath::Max(0.f, Taken.Get(Type)));
 	}
 	Asc->ApplyGameplayEffectSpecToSelf(*Spec.Data);
 }

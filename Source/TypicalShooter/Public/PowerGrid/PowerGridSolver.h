@@ -1,5 +1,5 @@
-// Power grid solver: a pure function from placed power items to connections, incoming power and receiver
-// connectivity (power grid R2a, R2b, R7, R8, R10-R12a, R14). Nodes are referred to by their index in the input.
+// Power grid solver: a pure function from placed power items to connections and incoming power
+// (power grid R2a, R2b, R7, R8, R10-R12a). Nodes are referred to by their index in the input.
 
 #pragma once
 
@@ -37,8 +37,6 @@ struct FPowerGridNodeResult
 	TArray<int32> Sources;
 	/** A working source or fed by one. */
 	bool bPowered = false;
-	/** Receivers only: itself + nodes on powered paths from a working source to this receiver (R14). */
-	TArray<int32> Connected;
 };
 
 struct TYPICALSHOOTER_API FPowerGridSolution

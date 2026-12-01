@@ -32,7 +32,7 @@ namespace LootInfoTest
 	ULootModifier* TextModifier(const int32 Tier, const int32 Threshold, const float Bonus, const TCHAR* Line)
 	{
 		ULootModifier* Modifier = MakeModifier(Tier, LootTags::Loot_Modifier_Attack, Threshold);
-		FLootAttackStatRange& Range = Modifier->AttackBonuses.AddDefaulted_GetRef();
+		FLootStatRange& Range = Modifier->StatBonuses.AddDefaulted_GetRef();
 		Range.Value = FLootFloatRange(Bonus, Bonus);
 		Modifier->DescriptionLine = FText::FromString(Line);
 		return Modifier;

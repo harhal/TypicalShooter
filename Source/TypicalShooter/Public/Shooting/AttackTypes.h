@@ -7,13 +7,12 @@
 #include "Templates/SubclassOf.h"
 #include "AttackTypes.generated.h"
 
-/** Which attack: primary (LMB / RT), alternate (RMB / LT) or air (jump while airborne, fires down; power grid R5). */
+/** Which attack attributes: primary (the weapon slot, LMB / RT) or alternate (RMB / LT; no receiver grants it until the grenade ability). */
 UENUM(BlueprintType)
 enum class EAttackSlot : uint8
 {
 	Primary,
 	Alternate,
-	Air,
 };
 
 /** Numeric parameter of an attack. Every slot has one attribute per value (UAttackAttributeSet). */
@@ -29,8 +28,16 @@ enum class EAttackAttribute : uint8
 	ProjectileSpeed,
 	GravityScale,
 	DamageLoss,
-	/** Push of the shooter opposite to the shot per shot (power grid R5c). Keep before the damage block. */
-	Recoil,
+	/** Aim kick up per shot, degrees (receiver abilities R12). Keep the recoil block before the damage block. */
+	RecoilPitch,
+	/** Largest random sideways aim kick per shot, degrees. */
+	RecoilYaw,
+	/** Spread added per shot, degrees of random deviation of the shot direction. */
+	SpreadPerShot,
+	/** Largest spread, degrees. */
+	SpreadMax,
+	/** Spread lost per second. */
+	SpreadRecovery,
 	DamagePhysical,
 	DamageAcid,
 	DamageElectric,
@@ -48,9 +55,12 @@ enum class EAttackInputID : uint8
 {
 	None = 0,
 	PrimaryAttack = 1,
-	AlternateAttack = 2,
+	/** Grenade throw (receiver abilities R5): RMB / LT. */
+	Grenade = 2,
 	/** Ground jump (power grid R6c); bound to the character's JumpAction. */
 	Jump = 3,
+	/** Shield activation (receiver abilities R5): Q / LB. */
+	Shield = 4,
 };
 
 /** All parameters of one attack slot, resolved and clamped (R3) — what the attack ability works with. */
@@ -69,8 +79,13 @@ struct TYPICALSHOOTER_API FAttackStats
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float ProjectileSpeed = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float GravityScale = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float DamageLoss = 1.f;
-	/** Speed change of the shooter opposite to the shot, cm/s. */
-	UPROPERTY(BlueprintReadOnly, Category = "Attack") float Recoil = 0.f;
+	/** Aim kick per shot: pitch up and largest random yaw, degrees (receiver abilities R12). */
+	UPROPERTY(BlueprintReadOnly, Category = "Attack") float RecoilPitch = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Attack") float RecoilYaw = 0.f;
+	/** Spread growth per shot, its maximum (degrees) and recovery (degrees per second). */
+	UPROPERTY(BlueprintReadOnly, Category = "Attack") float SpreadPerShot = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Attack") float SpreadMax = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Attack") float SpreadRecovery = 0.f;
 	/** Damage per hit by type (Damage.Type.* tags). */
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") FShotDamage Damage;
 };

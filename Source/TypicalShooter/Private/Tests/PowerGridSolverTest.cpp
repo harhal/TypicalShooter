@@ -1,5 +1,5 @@
-// Power grid solver: connections through open faces, power of distinct sources, cycles, powered paths to receivers
-// (power grid R2a, R2b, R7, R8, R10-R12a, R14). Pure logic, no world.
+// Power grid solver: connections through open faces, power of distinct sources, cycles
+// (power grid R2a, R2b, R7, R8, R10-R12a). Pure logic, no world.
 
 #include "Misc/AutomationTest.h"
 
@@ -149,24 +149,6 @@ bool FPowerGridSolverReceiverBlocksTest::RunTest(const FString& Parameters)
 	const FPowerGridSolution S = PowerGridSolver::Solve({ Source(0, 0, 4), Receiver(1, 0), Connector(2, 0) });
 	TestEqual(TEXT("Receiver is fed"), S.Nodes[1].Power, 4);
 	TestEqual(TEXT("Connector behind a receiver gets nothing (R2b)"), S.Nodes[2].Power, 0);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerGridSolverConnectedTest, "TypicalShooter.PowerGrid.Solver.ConnectedToReceiver", PowerGridSolverTest::Flags)
-bool FPowerGridSolverConnectedTest::RunTest(const FString& Parameters)
-{
-	using namespace PowerGridSolverTest;
-	// 0 S(0,0) - 1 C1(1,0) - 2 R1(2,0); 3 C2(0,-1): powered dead end; 4 C4(3,-1): unpowered, feeds R1;
-	// 5 R2(1,1): fed by C1 too; 6 S-stopped(-1,0) next to the working source only.
-	const FPowerGridSolution S = PowerGridSolver::Solve({
-		Source(0, 0), Connector(1, 0), Receiver(2, 0), Connector(0, -1), Connector(3, -1), Receiver(1, 1), Source(-1, 1, 1, false) });
-
-	TestEqual(TEXT("R1: source, connector and itself (R14)"), Sorted(S.Nodes[2].Connected), TArray<int32>{ 0, 1, 2 });
-	TestEqual(TEXT("R2 shares the source and the connector"), Sorted(S.Nodes[5].Connected), TArray<int32>{ 0, 1, 5 });
-	TestTrue(TEXT("Non-receivers list no connected items"), S.Nodes[1].Connected.IsEmpty());
-
-	const FPowerGridSolution Unfed = PowerGridSolver::Solve({ Receiver(0, 0), Connector(1, 0), Source(2, 0, 1, false) });
-	TestEqual(TEXT("Unfed receiver: only itself"), Unfed.Nodes[0].Connected, TArray<int32>{ 0 });
 	return true;
 }
 

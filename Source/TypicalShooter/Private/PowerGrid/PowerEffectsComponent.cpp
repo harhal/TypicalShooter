@@ -4,15 +4,13 @@
 #include "AbilitySystemGlobals.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
-#include "PowerGrid/AttackBonusEffect.h"
 #include "PowerGrid/PowerEffectsFragment.h"
 #include "PowerGrid/PowerGridComponent.h"
-#include "PowerGrid/ReceiverAbilitiesComponent.h"
+#include "Stats/StatBonusEffect.h"
 
 namespace PowerEffectsPrivate
 {
-	constexpr int32 NumSlots = static_cast<int32>(EAttackSlot::Air) + 1;
-	constexpr int32 NumAttributes = static_cast<int32>(EAttackAttribute::Count);
+	constexpr int32 NumStats = static_cast<int32>(ECharacterStat::Count);
 
 	const FPowerEffects_ItemFragment* FindFragment(const UInventoryItem* Item)
 	{
@@ -83,7 +81,7 @@ void UPowerEffectsComponent::Sync()
 	if (AscPtr && Grid)
 	{
 		SyncCharacterEffects(*AscPtr, *Grid);
-		SyncAttackBonuses(*AscPtr, *Grid);
+		SyncStatBonuses(*AscPtr, *Grid);
 	}
 }
 
@@ -120,66 +118,58 @@ void UPowerEffectsComponent::SyncCharacterEffects(UAbilitySystemComponent& InAsc
 	CharacterEffects = MoveTemp(Next);
 }
 
-UPowerEffectsComponent::FBonusTable UPowerEffectsComponent::CollectAttackBonuses(const UPowerGridComponent& Grid)
+UPowerEffectsComponent::FBonusTable UPowerEffectsComponent::CollectStatBonuses(const UPowerGridComponent& Grid)
 {
 	using namespace PowerEffectsPrivate;
 	FBonusTable Bonuses;
-	Bonuses.SetNumZeroed(NumSlots * NumAttributes);
-	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
+	Bonuses.SetNumZeroed(NumStats);
+	const UInventoryComponent* Inventory = Grid.GetInventory();
+	for (const TPair<UInventoryItem*, FHhAxialCoord>& Entry : Inventory ? Inventory->GetPlacedItems() : TArray<TPair<UInventoryItem*, FHhAxialCoord>>())
 	{
-		const UInventoryItem* Receiver = Grid.GetActiveReceiver(Slot);
-		if (!Receiver)
+		// Only the power fed to the item itself counts, not the receivers it feeds (R8).
+		ForEachReachedStep(Grid, Entry.Key, [&Bonuses](int32, const FPowerThresholdEffect& Step)
 		{
-			continue;
-		}
-		const int32 SlotOffset = static_cast<int32>(UReceiverAbilitiesComponent::ToAttackSlot(Slot)) * NumAttributes;
-		for (const UInventoryItem* Item : Grid.GetConnectedItems(Receiver))
-		{
-			ForEachReachedStep(Grid, Item, [&](int32, const FPowerThresholdEffect& Step)
+			for (const FCharacterStatBonus& Bonus : Step.StatBonuses)
 			{
-				for (const FAttackStatBonus& Bonus : Step.AttackBonuses)
-				{
-					Bonuses[SlotOffset + static_cast<int32>(Bonus.Attribute)] += Bonus.Value;
-				}
-			});
-		}
+				Bonuses[static_cast<int32>(Bonus.Stat)] += Bonus.Value;
+			}
+		});
 	}
 	return Bonuses;
 }
 
-void UPowerEffectsComponent::SyncAttackBonuses(UAbilitySystemComponent& InAsc, const UPowerGridComponent& Grid)
+void UPowerEffectsComponent::SyncStatBonuses(UAbilitySystemComponent& InAsc, const UPowerGridComponent& Grid)
 {
-	FBonusTable Bonuses = CollectAttackBonuses(Grid);
+	if (!InAsc.HasAttributeSetForAttribute(UCharacterStatsAttributeSet::GetAttribute(ECharacterStat::WeaponDamage)))
+	{
+		return;
+	}
+	FBonusTable Bonuses = CollectStatBonuses(Grid);
 	if (Bonuses == AppliedBonuses)
 	{
 		return;
 	}
-	if (AttackBonusHandle.IsValid())
+	if (StatBonusHandle.IsValid())
 	{
-		InAsc.RemoveActiveGameplayEffect(AttackBonusHandle);
-		AttackBonusHandle.Invalidate();
+		InAsc.RemoveActiveGameplayEffect(StatBonusHandle);
+		StatBonusHandle.Invalidate();
 	}
 	AppliedBonuses = MoveTemp(Bonuses);
 	if (AppliedBonuses.ContainsByPredicate([](const float Value) { return Value != 0.f; }))
 	{
-		ApplyAttackBonuses(InAsc);
+		ApplyStatBonuses(InAsc);
 	}
 }
 
-void UPowerEffectsComponent::ApplyAttackBonuses(UAbilitySystemComponent& InAsc)
+void UPowerEffectsComponent::ApplyStatBonuses(UAbilitySystemComponent& InAsc)
 {
-	using namespace PowerEffectsPrivate;
-	const FGameplayEffectSpecHandle Spec = InAsc.MakeOutgoingSpec(UAttackBonusEffect::StaticClass(), 1.f, InAsc.MakeEffectContext());
+	const FGameplayEffectSpecHandle Spec = InAsc.MakeOutgoingSpec(UStatBonusEffect::StaticClass(), 1.f, InAsc.MakeEffectContext());
 	// Every magnitude is set (zeros included): an unset SetByCaller logs an error.
-	for (int32 Slot = 0; Slot < NumSlots; ++Slot)
+	for (int32 Index = 0; Index < PowerEffectsPrivate::NumStats; ++Index)
 	{
-		for (int32 Index = 0; Index < NumAttributes; ++Index)
-		{
-			const FName Name = UAttackBonusEffect::GetMagnitudeName(static_cast<EAttackSlot>(Slot), static_cast<EAttackAttribute>(Index));
-			Spec.Data->SetSetByCallerMagnitude(Name, AppliedBonuses[Slot * NumAttributes + Index]);
-		}
+		Spec.Data->SetSetByCallerMagnitude(UStatBonusEffect::GetMagnitudeName(static_cast<ECharacterStat>(Index)), AppliedBonuses[Index]);
 	}
-	AttackBonusHandle = InAsc.ApplyGameplayEffectSpecToSelf(*Spec.Data);
+	StatBonusHandle = InAsc.ApplyGameplayEffectSpecToSelf(*Spec.Data);
 }
 
 void UPowerEffectsComponent::RemoveAll()
@@ -194,10 +184,10 @@ void UPowerEffectsComponent::RemoveAll()
 		AscPtr->RemoveActiveGameplayEffect(Applied.Value);
 	}
 	CharacterEffects.Reset();
-	if (AttackBonusHandle.IsValid())
+	if (StatBonusHandle.IsValid())
 	{
-		AscPtr->RemoveActiveGameplayEffect(AttackBonusHandle);
-		AttackBonusHandle.Invalidate();
+		AscPtr->RemoveActiveGameplayEffect(StatBonusHandle);
+		StatBonusHandle.Invalidate();
 	}
 	AppliedBonuses.Reset();
 }

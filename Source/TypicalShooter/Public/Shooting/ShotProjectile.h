@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Curses/ReceiverCurse.h"
 #include "Shooting/ShotDamage.h"
 #include "ShotProjectile.generated.h"
 
@@ -34,6 +35,10 @@ struct TYPICALSHOOTER_API FProjectileShotParams
 	/** Share of the remaining damage lost on every hit; 1 = stops at the first hit. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, ClampMax = 1))
 	float DamageLossPerHit = 1.f;
+
+	/** Curse of the weapon receiver that fired the shot (receiver abilities R21, R22); empty = none. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ExcludeBaseStruct))
+	TInstancedStruct<FReceiverCurse> Curse;
 };
 
 UCLASS()
@@ -43,6 +48,10 @@ class TYPICALSHOOTER_API AShotProjectile : public AActor
 
 public:
 	AShotProjectile();
+
+	/** Seconds a projectile stuck by the sticky curse stays before it is removed (R22). */
+	UPROPERTY(EditDefaultsOnly, Category = "Shot", meta = (ClampMin = 0, Units = "s"))
+	float StuckLifetime = 5.f;
 
 	/** Spawns a projectile flying along SpawnTransform's forward axis. Call on the server. */
 	static AShotProjectile* SpawnShot(UWorld* World, TSubclassOf<AShotProjectile> Class, const FTransform& SpawnTransform,
@@ -67,6 +76,9 @@ private:
 
 	UFUNCTION()
 	void OnStopped(const FHitResult& Hit);
+
+	/** Sticky curse: attaches to Parent, stops colliding and lives StuckLifetime more seconds. */
+	void StickTo(USceneComponent& Parent);
 
 	UFUNCTION()
 	void OnRep_Flight();

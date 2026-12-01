@@ -1,11 +1,11 @@
-// Item effects switched on by the power fed to the item (power grid R13-R15).
+// Item effects switched on by the power fed to the item (power grid R13; receiver abilities R8).
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameplayEffect.h"
 #include "ItemFragment.h"
-#include "Shooting/ShotModifier.h"
+#include "Stats/CharacterStatBonus.h"
 #include "PowerEffectsFragment.generated.h"
 
 /** One step: active while the item gets at least Threshold power (0 = always, even unconnected). */
@@ -25,9 +25,9 @@ struct TYPICALSHOOTER_API FPowerThresholdEffect
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Grid", meta = (ClampMin = 1))
 	float CharacterEffectLevel = 1.f;
 
-	/** Added to the slot attributes of every receiver the item is connected to (R14, R14a). */
+	/** Added to the character stats while the step is reached, whatever receivers the item feeds (receiver abilities R8). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Grid")
-	TArray<FAttackStatBonus> AttackBonuses;
+	TArray<FCharacterStatBonus> StatBonuses;
 };
 
 /** Threshold effects of an item; all reached steps are active at once (R13). */

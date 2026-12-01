@@ -39,6 +39,28 @@ namespace LootGeneratorPrivate
 		return PowerGrid;
 	}
 
+	/** With the template's chance, one curse by weight among those allowed for Type; none otherwise (R20, R23).
+	 *  Draws nothing from Stream when nothing can be rolled, so templates without curses roll as before. */
+	TInstancedStruct<FReceiverCurse> RollCurse(const ULootItemTemplate& Template, const EReceiverSlot Type, FRandomStream& Stream)
+	{
+		TArray<float> Weights;
+		bool bAnyAllowed = false;
+		for (const FLootCurseOption& Option : Template.Curses)
+		{
+			const FReceiverCurse* Curse = Option.Curse.GetPtr<FReceiverCurse>();
+			const bool bAllowed = Curse && Curse->AllowsType(Type);
+			Weights.Add(bAllowed ? Option.Weight : 0.f);
+			bAnyAllowed |= bAllowed && Option.Weight > 0.f;
+		}
+		if (Template.ItemType != EPowerItemType::Receiver || Template.CurseChance <= 0.f || !bAnyAllowed
+			|| Stream.FRand() >= Template.CurseChance)
+		{
+			return {};
+		}
+		const int32 Picked = LootRandom::PickWeightedIndex(Stream, Weights);
+		return Picked != INDEX_NONE ? Template.Curses[Picked].Curse : TInstancedStruct<FReceiverCurse>();
+	}
+
 	/** Rolled steps sorted by threshold; character effects get the item level. */
 	TArray<FLootRolledModifier> RollModifiers(TConstArrayView<const ULootModifier*> Modifiers, FRandomStream& Stream, const float LevelMultiplier, const int32 Level)
 	{
@@ -87,9 +109,10 @@ FInventoryItemManifest LootGenerator::Generate(const ULootItemTemplate& Template
 	const int32 Level = ULootSettings::ClampLevel(Params.Level);
 	const float LevelMultiplier = GetDefault<ULootSettings>()->GetLevelMultiplier(Level);
 
-	const FPowerGrid_ItemFragment PowerGrid = MakePowerGrid(Template, Stream, LevelMultiplier);
+	FPowerGrid_ItemFragment PowerGrid = MakePowerGrid(Template, Stream, LevelMultiplier);
 	const TArray<const ULootModifier*> Modifiers = LootModifierPicker::Pick(Template.ModifierPool, Params.Rarity, Stream);
 	const TArray<FLootRolledModifier> Rolled = RollModifiers(Modifiers, Stream, LevelMultiplier, Level);
+	PowerGrid.Receiver.Curse = RollCurse(Template, PowerGrid.Receiver.Type, Stream);
 
 	FInventoryItemManifest Manifest;
 	Manifest.Fragments = Template.FixedFragments;

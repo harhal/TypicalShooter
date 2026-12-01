@@ -1,5 +1,5 @@
-// HUD ammo counter: the owning player's reserve per ammo kind, read every frame from the pawn's ASC
-// (text from AmmoDisplay::GetReserveText).
+// HUD ammo counter: the owning player's reserve per ammo kind (AmmoDisplay::GetReserveText) and, under it, the state of
+// the grenade / shield slots (ReceiverStatusDisplay, receiver abilities R19), read every frame from the pawn.
 
 #pragma once
 

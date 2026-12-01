@@ -31,9 +31,9 @@ namespace LootItemTextPrivate
 	{
 		FFormatNamedArguments Args;
 		Args.Add(TEXT("Threshold"), Rolled.Step.Threshold);
-		for (int32 Index = 0; Index < Rolled.Step.AttackBonuses.Num(); ++Index)
+		for (int32 Index = 0; Index < Rolled.Step.StatBonuses.Num(); ++Index)
 		{
-			Args.Add(FString::Printf(TEXT("Bonus%d"), Index), Number(Rolled.Step.AttackBonuses[Index].Value));
+			Args.Add(FString::Printf(TEXT("Bonus%d"), Index), Number(Rolled.Step.StatBonuses[Index].Value));
 		}
 		return FText::Format(Rolled.Modifier->DescriptionLine, Args);
 	}

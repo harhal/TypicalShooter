@@ -105,23 +105,6 @@ bool UPowerGridComponent::IsItemPowered(const UInventoryItem* Item) const
 	return Node != INDEX_NONE && Solution.Nodes[Node].bPowered;
 }
 
-TArray<UInventoryItem*> UPowerGridComponent::GetConnectedItems(const UInventoryItem* Receiver) const
-{
-	TArray<UInventoryItem*> Items;
-	const int32 Node = FindNode(Receiver);
-	if (Node != INDEX_NONE)
-	{
-		for (const int32 Connected : Solution.Nodes[Node].Connected)
-		{
-			if (UInventoryItem* Item = NodeItems[Connected].Get())
-			{
-				Items.Add(Item);
-			}
-		}
-	}
-	return Items;
-}
-
 TArray<UInventoryItem*> UPowerGridComponent::GetFeedingSources(const UInventoryItem* Item) const
 {
 	TArray<UInventoryItem*> Items;
@@ -153,7 +136,9 @@ UInventoryItem* UPowerGridComponent::GetActiveReceiver(const EReceiverSlot Slot)
 {
 	UInventoryItem* Receiver = GetSlotReceiver(Slot);
 	const FPowerGrid_ItemFragment* Fragment = PowerGridComponentPrivate::GetPowerFragment(Receiver);
-	return Fragment && GetItemPower(Receiver) >= Fragment->Receiver.RequiredPower ? Receiver : nullptr;
+	// Only a receiver of the slot's type works there (receiver abilities R2).
+	const bool bWorks = Fragment && Fragment->Receiver.Type == Slot && GetItemPower(Receiver) >= Fragment->Receiver.RequiredPower;
+	return bWorks ? Receiver : nullptr;
 }
 
 TOptional<EReceiverSlot> UPowerGridComponent::GetItemSlot(const UInventoryItem* Item) const

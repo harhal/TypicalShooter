@@ -19,13 +19,15 @@
 
 namespace PowerGridTest
 {
-	/** Power item of Type; receivers use the plain attack ability. */
-	inline FInventoryItemManifest Manifest(const EPowerItemType Type, const TArray<FAttackStatBonus>& BaseStats = {})
+	/** Power item of Type; receivers use the plain attack ability and work in the slot ReceiverType. */
+	inline FInventoryItemManifest Manifest(const EPowerItemType Type, const TArray<FAttackStatBonus>& BaseStats = {},
+		const EReceiverSlot ReceiverType = EReceiverSlot::Weapon)
 	{
 		FPowerGrid_ItemFragment Fragment;
 		Fragment.ItemType = Type;
 		Fragment.Receiver.Ability = UAttackGameplayAbility::StaticClass();
 		Fragment.Receiver.BaseStats = BaseStats;
+		Fragment.Receiver.Type = ReceiverType;
 		FInventoryItemManifest Result;
 		Result.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FPowerGrid_ItemFragment>(Fragment));
 		return Result;

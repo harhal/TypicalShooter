@@ -35,7 +35,7 @@ namespace PowerGridDisplayTest
 		FPowerEffects_ItemFragment Effects;
 		FPowerThresholdEffect& Bonus = Effects.Effects.AddDefaulted_GetRef();
 		Bonus.Threshold = 1;
-		Bonus.AttackBonuses.Add({ EAttackAttribute::DamagePhysical, 5.f });
+		Bonus.StatBonuses.Add({ ECharacterStat::WeaponDamage, 5.f });
 		FPowerThresholdEffect& Character = Effects.Effects.AddDefaulted_GetRef();
 		Character.Threshold = 3;
 		Character.CharacterEffect = UPowerGridTestEffect::StaticClass();
@@ -126,7 +126,8 @@ bool FPowerItemInfoTest::RunTest(const FString& Parameters)
 	if (TestEqual(TEXT("One line per effect step"), BoosterInfo.Steps.Num(), 2))
 	{
 		TestTrue(TEXT("Step 1 reached at power 2"), BoosterInfo.Steps[0].bReached);
-		TestTrue(TEXT("Step 1 names its bonus"), BoosterInfo.Steps[0].Text.ToString().Contains(TEXT("+5")));
+		TestTrue(FString::Printf(TEXT("Step 1 names its stat bonus (%s)"), *BoosterInfo.Steps[0].Text.ToString()),
+			BoosterInfo.Steps[0].Text.ToString().Contains(TEXT("Weapon Damage +5%")));
 		TestFalse(TEXT("Step 3 not reached"), BoosterInfo.Steps[1].bReached);
 		TestTrue(TEXT("Step 3 names its threshold"), BoosterInfo.Steps[1].Text.ToString().Contains(TEXT("3")));
 	}
@@ -168,6 +169,38 @@ bool FPowerItemInfoPanelTest::RunTest(const FString& Parameters)
 
 	Presenter->SetModel(Plain);
 	TestEqual(TEXT("A plain item shows no power lines"), Info->GetNumPowerLines(), 0);
+	Presenter->SetView(nullptr);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FReceiverInfoTest, "TypicalShooter.Inventory.UI.ReceiverInfo", InventoryCoreTest::Flags)
+bool FReceiverInfoTest::RunTest(const FString& Parameters)
+{
+	using namespace PowerGridDisplayTest;
+	InventoryCoreTest::FFixture F;
+	FInventoryItemManifest Grenade = Power(EPowerItemType::Receiver);
+	FPowerReceiverParams& Receiver = Grenade.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver;
+	Receiver.Type = EReceiverSlot::Grenade;
+	Receiver.Curse = TInstancedStruct<FReceiverCurse>::Make<FKnockbackCurse>();
+	UInventoryItem* Cursed = F.Inventory->AddItem(Grenade, FHhAxialCoord(1, 0));
+	UInventoryItem* Plain = F.Inventory->AddItem(Power(EPowerItemType::Receiver), FHhAxialCoord(0, 1));
+
+	const FItemPowerInfo CursedInfo = PowerGridDisplay::DescribeItem(*Cursed, nullptr);
+	TestEqual(TEXT("A receiver names its type (R1)"), CursedInfo.TypeText.ToString(), FString(TEXT("Receiver: Grenade")));
+	TestEqual(TEXT("A cursed receiver is marked (R20)"), CursedInfo.CurseName.ToString(), FKnockbackCurse().GetDisplayName().ToString());
+	TestEqual(TEXT("... with what the curse does for its type"), CursedInfo.CurseText.ToString(),
+		FKnockbackCurse().GetDescription(EReceiverSlot::Grenade).ToString());
+	const FItemPowerInfo PlainInfo = PowerGridDisplay::DescribeItem(*Plain, nullptr);
+	TestEqual(TEXT("A weapon receiver"), PlainInfo.TypeText.ToString(), FString(TEXT("Receiver: Weapon")));
+	TestTrue(TEXT("... without a curse"), PlainInfo.CurseName.IsEmpty());
+
+	const TSharedRef<SInventoryItemInfo> Info = SNew(SInventoryItemInfo);
+	const TStrongObjectPtr<UInventoryItem_Presenter> Presenter(NewObject<UInventoryItem_Presenter>());
+	Presenter->SetView(Info);
+	Presenter->SetModel(Cursed);
+	TestEqual(TEXT("The panel shows the curse under the power lines"), Info->GetNumPowerLines(), 4); // type, power, curse, its text
+	Presenter->SetModel(Plain);
+	TestEqual(TEXT("... and nothing for an uncursed receiver"), Info->GetNumPowerLines(), 2);
 	Presenter->SetView(nullptr);
 	return true;
 }

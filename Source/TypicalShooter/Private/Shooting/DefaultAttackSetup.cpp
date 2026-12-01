@@ -8,19 +8,13 @@ UPrimaryAttackAbility::UPrimaryAttackAbility()
 	Slot = EAttackSlot::Primary;
 }
 
-UAlternateAttackAbility::UAlternateAttackAbility()
+UShotgunAttackAbility::UShotgunAttackAbility()
 {
-	Slot = EAttackSlot::Alternate;
+	Slot = EAttackSlot::Primary;
 	Pattern.Offsets = {
 		FVector2D(0.f, 0.f),
 		FVector2D(3.f, 0.f), FVector2D(1.5f, 2.6f), FVector2D(-1.5f, 2.6f),
 		FVector2D(-3.f, 0.f), FVector2D(-1.5f, -2.6f), FVector2D(1.5f, -2.6f) };
-}
-
-UDoubleJumpAbility::UDoubleJumpAbility()
-{
-	Slot = EAttackSlot::Air;
-	bSpawnsProjectiles = false;
 }
 
 UDefaultAttackStatsEffect::UDefaultAttackStatsEffect()

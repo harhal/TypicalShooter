@@ -26,6 +26,9 @@ public:
 	/** A receiver was used (one shot of its ability): every working ammo source feeding it pays its cost (R9b). */
 	void ReportUse(const UInventoryItem* Receiver);
 
+	/** ReportUse on Avatar's component, if any, for the receiver item granting an ability (its spec's source object). */
+	static void ReportUseOf(const AActor* Avatar, const UObject* ReceiverItem);
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(EEndPlayReason::Type EndPlayReason) override;

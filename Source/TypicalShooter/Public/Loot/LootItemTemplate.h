@@ -41,6 +41,19 @@ struct TYPICALSHOOTER_API FLootModifierEntry
 	float Weight = 1.f;
 };
 
+/** A curse a receiver template can roll, with its pick weight (receiver abilities R20). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLootCurseOption
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (ExcludeBaseStruct))
+	TInstancedStruct<FReceiverCurse> Curse;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (ClampMin = 0))
+	float Weight = 1.f;
+};
+
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API ULootItemTemplate : public UPrimaryDataAsset
 {
@@ -64,6 +77,14 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Power Grid", meta = (EditCondition = "ItemType == EPowerItemType::Receiver", EditConditionHides))
 	FLootReceiverParams Receiver;
+
+	/** Chance that a rolled receiver is cursed (receiver abilities R20). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curse", meta = (ClampMin = 0, ClampMax = 1, EditCondition = "ItemType == EPowerItemType::Receiver", EditConditionHides))
+	float CurseChance = 0.f;
+
+	/** Curses to pick from by weight; those not allowed for the receiver type are skipped (R23). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Curse", meta = (EditCondition = "ItemType == EPowerItemType::Receiver", EditConditionHides))
+	TArray<FLootCurseOption> Curses;
 
 	/** Modifiers the rarity slots pick from. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Modifiers")

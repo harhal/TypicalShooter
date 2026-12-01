@@ -156,3 +156,12 @@ void USourceAmmoComponent::StopRecharge(const UInventoryItem* Item)
 		World->GetTimerManager().ClearTimer(Timer);
 	}
 }
+
+void USourceAmmoComponent::ReportUseOf(const AActor* Avatar, const UObject* ReceiverItem)
+{
+	USourceAmmoComponent* SourceAmmo = Avatar ? Avatar->FindComponentByClass<USourceAmmoComponent>() : nullptr;
+	if (const UInventoryItem* Receiver = Cast<UInventoryItem>(ReceiverItem); SourceAmmo && Receiver)
+	{
+		SourceAmmo->ReportUse(Receiver);
+	}
+}

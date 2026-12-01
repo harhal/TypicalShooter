@@ -2,13 +2,14 @@
 
 #include "AbilitySystemComponent.h"
 #include "Engine/World.h"
-#include "GameFramework/Character.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "InventoryItem.h"
+#include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/SourceAmmoComponent.h"
-#include "Shooting/AttackAttributeSet.h"
 #include "Shooting/ShotAim.h"
 #include "Shooting/ShotProjectile.h"
+#include "Shooting/WeaponKickComponent.h"
+#include "Shooting/WeaponStats.h"
+#include "Stats/CharacterStats.h"
 #include "TimerManager.h"
 
 UAttackGameplayAbility::UAttackGameplayAbility()
@@ -17,21 +18,6 @@ UAttackGameplayAbility::UAttackGameplayAbility()
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
 	bReplicateInputDirectly = true; // the server checks the held button to repeat bursts
 	ProjectileClass = AShotProjectile::StaticClass();
-}
-
-bool UAttackGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
-	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
-{
-	if (Slot == EAttackSlot::Air)
-	{
-		const ACharacter* Character = ActorInfo ? Cast<ACharacter>(ActorInfo->AvatarActor.Get()) : nullptr;
-		const UCharacterMovementComponent* Movement = Character ? Character->GetCharacterMovement() : nullptr;
-		if (!Movement || !Movement->IsFalling())
-		{
-			return false;
-		}
-	}
-	return Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
 }
 
 void UAttackGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -59,13 +45,13 @@ void UAttackGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle,
 
 void UAttackGameplayAbility::StartBurst()
 {
-	ShotsLeftInBurst = UAttackAttributeSet::ReadStats(*GetAbilitySystemComponentFromActorInfo(), Slot).ShotsPerBurst;
+	ShotsLeftInBurst = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot).ShotsPerBurst;
 	FireNextShot();
 }
 
 void UAttackGameplayAbility::FireNextShot()
 {
-	const FAttackStats Stats = UAttackAttributeSet::ReadStats(*GetAbilitySystemComponentFromActorInfo(), Slot);
+	const FAttackStats Stats = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot);
 	// Shots with no interval go out in the same frame.
 	while (ShotsLeftInBurst > 0)
 	{
@@ -99,41 +85,36 @@ void UAttackGameplayAbility::OnBurstIntervalElapsed()
 
 void UAttackGameplayAbility::FireShot()
 {
-	UAbilitySystemComponent* Asc = GetAbilitySystemComponentFromActorInfo();
-	const FAttackStats ShotStats = UAttackAttributeSet::ReadStats(*Asc, Slot);
-	const FVector Direction = SpawnProjectiles(ShotStats);
-	ApplyRecoil(Direction, ShotStats.Recoil);
+	const FAttackStats Stats = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot);
+	// The shot uses the spread reached so far, then grows it and kicks the aim (R12).
+	const double Now = GetWorld()->GetTimeSeconds();
+	SpawnProjectiles(Stats, Spread.Get(Now, Stats.SpreadRecovery));
+	Spread.AddShot(Now, Stats.SpreadRecovery, Stats.SpreadPerShot, Stats.SpreadMax);
+	KickAim(Stats);
 	ReportUse();
+}
+
+void UAttackGameplayAbility::KickAim(const FAttackStats& Stats) const
+{
+	const AActor* Avatar = GetAvatarActorFromActorInfo();
+	if (UWeaponKickComponent* Kick = Avatar ? Avatar->FindComponentByClass<UWeaponKickComponent>() : nullptr)
+	{
+		Kick->Kick(Stats.RecoilPitch, Stats.RecoilYaw);
+	}
 }
 
 void UAttackGameplayAbility::ReportUse() const
 {
 	// The receiver item granting this ability is the spec's source object; its sources pay for the shot (R9b).
-	const AActor* Avatar = GetAvatarActorFromActorInfo();
-	USourceAmmoComponent* SourceAmmo = Avatar ? Avatar->FindComponentByClass<USourceAmmoComponent>() : nullptr;
-	if (const UInventoryItem* Receiver = Cast<UInventoryItem>(GetCurrentSourceObject()); SourceAmmo && Receiver)
-	{
-		SourceAmmo->ReportUse(Receiver);
-	}
+	USourceAmmoComponent::ReportUseOf(GetAvatarActorFromActorInfo(), GetCurrentSourceObject());
 }
 
-void UAttackGameplayAbility::ApplyRecoil(const FVector& ShotDirection, const float Recoil) const
-{
-	ACharacter* Character = Cast<ACharacter>(GetAvatarActorFromActorInfo());
-	if (Character && Recoil > 0.f)
-	{
-		// Added to the current velocity, once per shot whatever the projectile count (power grid R5c).
-		Character->LaunchCharacter(-ShotDirection * Recoil, false, false);
-	}
-}
-
-FVector UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats) const
+void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const float SpreadDegrees) const
 {
 	AActor* Avatar = GetAvatarActorFromActorInfo();
 	const FShotAim Aim = FShotAim::Compute(*Avatar, Stats.FireEndDistance);
-	// The air attack fires straight down whatever the view (power grid R5).
-	const FVector AimDirection = Slot == EAttackSlot::Air
-		? FVector::DownVector : ShotMath::AimDirection(Aim.Muzzle, Aim.AimPoint, Aim.ViewDirection);
+	const FVector AimDirection = FWeaponSpread::Deviate(
+		ShotMath::AimDirection(Aim.Muzzle, Aim.AimPoint, Aim.ViewDirection), SpreadDegrees);
 
 	FProjectileShotParams Params;
 	Params.Damage = Stats.Damage;
@@ -142,18 +123,23 @@ FVector UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats) cons
 	Params.GravityScale = Stats.GravityScale;
 	Params.MaxTravelDistance = Stats.FireEndDistance - Stats.FireStartDistance;
 	Params.DamageLossPerHit = Stats.DamageLoss;
-
-	if (!bSpawnsProjectiles)
+	if (const FPowerReceiverParams* Receiver = FPowerReceiverParams::Find(GetCurrentSourceObject()))
 	{
-		return AimDirection;
+		Params.Curse = Receiver->Curse; // R21, R22
 	}
+
 	APawn* Instigator = Cast<APawn>(Avatar);
+	const UAbilitySystemComponent& Asc = *GetAbilitySystemComponentFromActorInfo();
+	const float CritChance = CharacterStats::Get(Asc, ECharacterStat::CritChance);
+	const float CritDamage = CharacterStats::Get(Asc, ECharacterStat::CritDamage);
 	for (const FVector& Direction : ShotMath::ProjectileDirections(AimDirection, Pattern, Stats.PatternScale))
 	{
+		// Every projectile rolls its own crit (receiver abilities R10).
+		FProjectileShotParams ProjectileParams = Params;
+		ProjectileParams.Damage.Scale(CharacterStats::RollCritMultiplier(CritChance, CritDamage, FMath::FRand()));
 		AShotProjectile::SpawnShot(Avatar->GetWorld(), ProjectileClass,
-			ShotMath::SpawnTransform(Aim.Muzzle, Direction, Stats.FireStartDistance), Params, Avatar, Instigator);
+			ShotMath::SpawnTransform(Aim.Muzzle, Direction, Stats.FireStartDistance), ProjectileParams, Avatar, Instigator);
 	}
-	return AimDirection;
 }
 
 void UAttackGameplayAbility::Finish()

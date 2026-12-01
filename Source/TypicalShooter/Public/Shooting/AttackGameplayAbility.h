@@ -1,5 +1,5 @@
-// Primary / alternate attack: fires bursts of projectile shots using the slot's attack attributes.
-// Runs on the server; stays active through the burst interval and repeats bursts while input is held.
+// Weapon attack: fires bursts of projectile shots using the slot's attack attributes (the receiver base) changed by
+// the character stats (WeaponStats). Runs on the server; stays active through the burst interval and repeats bursts while input is held.
 
 #pragma once
 
@@ -7,6 +7,7 @@
 #include "Abilities/GameplayAbility.h"
 #include "Shooting/AttackTypes.h"
 #include "Shooting/ShotPattern.h"
+#include "Shooting/WeaponSpread.h"
 #include "AttackGameplayAbility.generated.h"
 
 class AShotProjectile;
@@ -30,15 +31,6 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
 	TSubclassOf<AShotProjectile> ProjectileClass;
 
-	/** False = a shot spawns nothing and only applies recoil (the double jump receiver's ability). */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
-	bool bSpawnsProjectiles = true;
-
-	/** The air slot works only while the avatar character is airborne (power grid R5). */
-	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
-		const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags,
-		FGameplayTagContainer* OptionalRelevantTags) const override;
-
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -51,10 +43,10 @@ private:
 
 	/** Spawns the pattern's projectiles (attacks have no clip, power grid R9a). */
 	void FireShot();
-	/** Spawns the shot's projectiles; returns the shot direction (centre of the pattern). */
-	FVector SpawnProjectiles(const FAttackStats& Stats) const;
-	/** Pushes the avatar character opposite to the shot by Recoil cm/s (power grid R5c). */
-	void ApplyRecoil(const FVector& ShotDirection, float Recoil) const;
+	/** Spawns the shot's projectiles towards the aim point, the whole pattern deviated by up to SpreadDegrees. */
+	void SpawnProjectiles(const FAttackStats& Stats, float SpreadDegrees) const;
+	/** Asks the avatar's kick component to kick the aim (R12). */
+	void KickAim(const FAttackStats& Stats) const;
 	/** Tells the power sources feeding this ability's receiver that it was used once (power grid R9b). */
 	void ReportUse() const;
 
@@ -62,5 +54,7 @@ private:
 	void SetTimer(float Delay, void (UAttackGameplayAbility::*Callback)());
 
 	int32 ShotsLeftInBurst = 0;
+	/** Spread of this weapon (one ability instance per actor). */
+	FWeaponSpread Spread;
 	FTimerHandle Timer;
 };

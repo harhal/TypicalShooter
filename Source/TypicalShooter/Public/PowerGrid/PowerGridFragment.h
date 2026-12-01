@@ -7,6 +7,9 @@
 #include "ItemFragment.h"
 #include "PowerGrid/HexFaces.h"
 #include "Abilities/GameplayAbility.h"
+#include "PowerGrid/ReceiverSlots.h"
+#include "Grenade/GrenadeTypes.h"
+#include "Shield/ShieldTypes.h"
 #include "Shooting/ShotModifier.h"
 #include "PowerGridFragment.generated.h"
 
@@ -57,7 +60,11 @@ struct TYPICALSHOOTER_API FPowerReceiverParams
 {
 	GENERATED_BODY()
 
-	/** Ability granted while the receiver is powered in a slot. */
+	/** Receiver type: the only slot the receiver works in; elsewhere it is just stored (receiver abilities R1, R2). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver")
+	EReceiverSlot Type = EReceiverSlot::Weapon;
+
+	/** Ability granted while the receiver is powered in its slot. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver")
 	TSubclassOf<UGameplayAbility> Ability;
 
@@ -69,6 +76,21 @@ struct TYPICALSHOOTER_API FPowerReceiverParams
 	 *  that slot's attack attributes; unset parameters keep the neutral defaults (R5a). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver")
 	TArray<FAttackStatBonus> BaseStats;
+
+	/** Base of a grenade receiver (receiver abilities R13-R16). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (EditCondition = "Type == EReceiverSlot::Grenade", EditConditionHides))
+	FGrenadeParams Grenade;
+
+	/** Base of a shield receiver (receiver abilities R17, R18). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (EditCondition = "Type == EReceiverSlot::Shield", EditConditionHides))
+	FShieldParams Shield;
+
+	/** At most one curse, kept whatever the stats (receiver abilities R20); empty = not cursed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (ExcludeBaseStruct))
+	TInstancedStruct<FReceiverCurse> Curse;
+
+	/** Receiver parameters of the item granting an ability (its spec's source object); null if it is no power item. */
+	static const FPowerReceiverParams* Find(const UObject* ReceiverItem);
 };
 
 USTRUCT(BlueprintType)
