@@ -54,7 +54,13 @@ FShotDamage UShieldComponent::Absorb(const FShotDamage& Damage)
 	{
 		return Passed;
 	}
+	const float Before = Capacity;
 	Behavior->Absorb(Passed, Capacity);
+	const FReceiverCurse* Curse = Raised.Curse.GetPtr<FReceiverCurse>();
+	if (Curse && Capacity < Before && GetOwner())
+	{
+		Curse->OnShieldBlock(*GetOwner()); // R21
+	}
 	if (Capacity <= 0.f)
 	{
 		Lower();

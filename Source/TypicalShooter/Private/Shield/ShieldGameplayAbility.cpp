@@ -1,7 +1,6 @@
 #include "Shield/ShieldGameplayAbility.h"
 
 #include "AbilitySystemComponent.h"
-#include "InventoryItem.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "PowerGrid/SourceAmmoComponent.h"
@@ -15,10 +14,8 @@ UShieldGameplayAbility::UShieldGameplayAbility()
 
 const FShieldParams* UShieldGameplayAbility::FindParams(const UObject* ReceiverItem)
 {
-	const UInventoryItem* Item = Cast<UInventoryItem>(ReceiverItem);
-	const FInventoryItemManifest* Manifest = Item ? Item->GetItemManifest() : nullptr;
-	const FPowerGrid_ItemFragment* Fragment = Manifest ? Manifest->GetFragmentOfType<FPowerGrid_ItemFragment>() : nullptr;
-	return Fragment ? &Fragment->Receiver.Shield : nullptr;
+	const FPowerReceiverParams* Receiver = FPowerReceiverParams::Find(ReceiverItem);
+	return Receiver ? &Receiver->Shield : nullptr;
 }
 
 bool UShieldGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -42,7 +39,9 @@ void UShieldGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 	const UAbilitySystemComponent* Asc = GetAbilitySystemComponentFromActorInfo();
 	if (HasAuthority(&ActivationInfo) && Shield && Params && Asc)
 	{
-		Shield->Raise(FShieldSnapshot::Make(*Params, *Asc));
+		FShieldSnapshot Snapshot = FShieldSnapshot::Make(*Params, *Asc);
+		Snapshot.Curse = FPowerReceiverParams::Find(GetCurrentSourceObject())->Curse;
+		Shield->Raise(Snapshot);
 		USourceAmmoComponent::ReportUseOf(Avatar, GetCurrentSourceObject());
 	}
 	EndAbility(Handle, ActorInfo, ActivationInfo, true, false);

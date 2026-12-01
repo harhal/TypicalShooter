@@ -74,6 +74,13 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 		{
 			Receiver->ReceiveShotDamage(Params.Damage, Hit);
 		}
+		if (const FReceiverCurse* Curse = Params.Curse.GetPtr<FReceiverCurse>(); Curse && Hit.GetActor())
+		{
+			// Away from the shooter (R21); the flight direction if the shooter is gone.
+			const AActor* Shooter = Params.Damage.Instigator.Get();
+			const FVector Away = Shooter ? Hit.GetActor()->GetActorLocation() - Shooter->GetActorLocation() : GetVelocity();
+			Curse->OnProjectileHit({ Hit.GetActor(), Away.GetSafeNormal(), Params.Damage.Instigator.Get() });
+		}
 	}
 	Params.Damage.Scale(1.f - Params.DamageLossPerHit);
 	return Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();

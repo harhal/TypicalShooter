@@ -4,7 +4,6 @@
 #include "Engine/World.h"
 #include "Grenade/GrenadeProjectile.h"
 #include "Grenade/GrenadeStats.h"
-#include "InventoryItem.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "PowerGrid/SourceAmmoComponent.h"
@@ -29,10 +28,8 @@ UGrenadeGameplayAbility::UGrenadeGameplayAbility()
 
 const FGrenadeParams* UGrenadeGameplayAbility::FindParams(const UObject* ReceiverItem)
 {
-	const UInventoryItem* Item = Cast<UInventoryItem>(ReceiverItem);
-	const FInventoryItemManifest* Manifest = Item ? Item->GetItemManifest() : nullptr;
-	const FPowerGrid_ItemFragment* Fragment = Manifest ? Manifest->GetFragmentOfType<FPowerGrid_ItemFragment>() : nullptr;
-	return Fragment ? &Fragment->Receiver.Grenade : nullptr;
+	const FPowerReceiverParams* Receiver = FPowerReceiverParams::Find(ReceiverItem);
+	return Receiver ? &Receiver->Grenade : nullptr;
 }
 
 bool UGrenadeGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -102,10 +99,12 @@ void UGrenadeGameplayAbility::ThrowOnce(const FGrenadeParams& Params)
 	const UAbilitySystemComponent& Asc = *GetAbilitySystemComponentFromActorInfo();
 	const FShotAim Aim = FShotAim::Compute(*Avatar, 2000.f);
 	const FVector AimDirection = ShotMath::AimDirection(Aim.Muzzle, Aim.AimPoint, Aim.ViewDirection);
+	const FPowerReceiverParams* Receiver = FPowerReceiverParams::Find(GetCurrentSourceObject());
 	for (const FVector& Direction : ShotMath::ProjectileDirections(AimDirection, Params.Pattern, 1.f))
 	{
-		// Each grenade remembers its own snapshot with its own crit roll (R10, R14).
-		const FGrenadeSnapshot Snapshot = GrenadeStats::MakeSnapshot(Params, Asc, FMath::FRand());
+		// Each grenade remembers its own snapshot with its own crit roll and the receiver's curse (R10, R14).
+		FGrenadeSnapshot Snapshot = GrenadeStats::MakeSnapshot(Params, Asc, FMath::FRand());
+		Snapshot.Curse = Receiver ? Receiver->Curse : TInstancedStruct<FReceiverCurse>();
 		AGrenadeProjectile::Throw(Avatar->GetWorld(), Aim.Muzzle + Direction * SpawnDistance,
 			Direction * Params.ThrowSpeed + Avatar->GetVelocity(), Snapshot, Avatar, GrenadeClass);
 	}

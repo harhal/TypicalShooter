@@ -3,6 +3,7 @@
 #include "AbilitySystemComponent.h"
 #include "Engine/World.h"
 #include "InventoryItem.h"
+#include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/SourceAmmoComponent.h"
 #include "Shooting/ShotAim.h"
 #include "Shooting/ShotProjectile.h"
@@ -122,6 +123,10 @@ void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const f
 	Params.GravityScale = Stats.GravityScale;
 	Params.MaxTravelDistance = Stats.FireEndDistance - Stats.FireStartDistance;
 	Params.DamageLossPerHit = Stats.DamageLoss;
+	if (const FPowerReceiverParams* Receiver = FPowerReceiverParams::Find(GetCurrentSourceObject()))
+	{
+		Params.Curse = Receiver->Curse; // R21, R22
+	}
 
 	APawn* Instigator = Cast<APawn>(Avatar);
 	const UAbilitySystemComponent& Asc = *GetAbilitySystemComponentFromActorInfo();

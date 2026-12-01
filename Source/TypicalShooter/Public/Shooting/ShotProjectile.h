@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Curses/ReceiverCurse.h"
 #include "Shooting/ShotDamage.h"
 #include "ShotProjectile.generated.h"
 
@@ -34,6 +35,10 @@ struct TYPICALSHOOTER_API FProjectileShotParams
 	/** Share of the remaining damage lost on every hit; 1 = stops at the first hit. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, ClampMax = 1))
 	float DamageLossPerHit = 1.f;
+
+	/** Curse of the weapon receiver that fired the shot (receiver abilities R21, R22); empty = none. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ExcludeBaseStruct))
+	TInstancedStruct<FReceiverCurse> Curse;
 };
 
 UCLASS()

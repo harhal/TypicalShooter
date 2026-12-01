@@ -69,5 +69,9 @@ void FRadialDamageExplosion::Explode(const FGrenadeExplosionContext& Context) co
 		Damage.Scale(Share);
 		Hit = FHitResult(Target, nullptr, Target->GetActorLocation(), (Target->GetActorLocation() - Context.Center).GetSafeNormal());
 		IShotDamageReceiver::FindOnActor(Target)->ReceiveShotDamage(Damage, Hit);
+		if (const FReceiverCurse* Curse = Context.Snapshot.Curse.GetPtr<FReceiverCurse>())
+		{
+			Curse->OnExplosionHit({ Target, Hit.ImpactNormal, Context.Snapshot.Damage.Instigator.Get() }); // R21
+		}
 	}
 }

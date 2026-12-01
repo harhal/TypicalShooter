@@ -4,6 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Curses/ReceiverCurse.h"
 #include "Shooting/ShotDamage.h"
 #include "StructUtils/InstancedStruct.h"
 #include "ShieldTypes.generated.h"
@@ -72,6 +73,10 @@ struct TYPICALSHOOTER_API FShieldSnapshot
 
 	UPROPERTY(BlueprintReadOnly, Category = "Shield")
 	TInstancedStruct<FShieldBehavior> Behavior;
+
+	/** Curse of the shield receiver (R21); empty = none. */
+	UPROPERTY(BlueprintReadOnly, Category = "Shield")
+	TInstancedStruct<FReceiverCurse> Curse;
 
 	/** Shield Strength scales the capacity, Shield Duration the duration, Shield Cooldown shortens the cooldown. */
 	static FShieldSnapshot Make(const FShieldParams& Params, const UAbilitySystemComponent& Owner);

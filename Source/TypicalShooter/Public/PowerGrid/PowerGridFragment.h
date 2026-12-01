@@ -84,6 +84,13 @@ struct TYPICALSHOOTER_API FPowerReceiverParams
 	/** Base of a shield receiver (receiver abilities R17, R18). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (EditCondition = "Type == EReceiverSlot::Shield", EditConditionHides))
 	FShieldParams Shield;
+
+	/** At most one curse, kept whatever the stats (receiver abilities R20); empty = not cursed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (ExcludeBaseStruct))
+	TInstancedStruct<FReceiverCurse> Curse;
+
+	/** Receiver parameters of the item granting an ability (its spec's source object); null if it is no power item. */
+	static const FPowerReceiverParams* Find(const UObject* ReceiverItem);
 };
 
 USTRUCT(BlueprintType)

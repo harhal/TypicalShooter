@@ -4,6 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Curses/ReceiverCurse.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotPattern.h"
 #include "StructUtils/InstancedStruct.h"
@@ -112,4 +113,8 @@ struct TYPICALSHOOTER_API FGrenadeSnapshot
 
 	UPROPERTY(BlueprintReadOnly, Category = "Grenade")
 	TInstancedStruct<FGrenadeExplosion> Explosion;
+
+	/** Curse of the grenade receiver (R14, R21, R22); empty = none. */
+	UPROPERTY(BlueprintReadOnly, Category = "Grenade")
+	TInstancedStruct<FReceiverCurse> Curse;
 };
