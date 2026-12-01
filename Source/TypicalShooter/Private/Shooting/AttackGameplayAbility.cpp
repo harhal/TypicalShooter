@@ -2,8 +2,6 @@
 
 #include "AbilitySystemComponent.h"
 #include "Engine/World.h"
-#include "GameFramework/Character.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "InventoryItem.h"
 #include "PowerGrid/SourceAmmoComponent.h"
 #include "Shooting/AttackAttributeSet.h"
@@ -17,21 +15,6 @@ UAttackGameplayAbility::UAttackGameplayAbility()
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
 	bReplicateInputDirectly = true; // the server checks the held button to repeat bursts
 	ProjectileClass = AShotProjectile::StaticClass();
-}
-
-bool UAttackGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
-	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
-{
-	if (Slot == EAttackSlot::Air)
-	{
-		const ACharacter* Character = ActorInfo ? Cast<ACharacter>(ActorInfo->AvatarActor.Get()) : nullptr;
-		const UCharacterMovementComponent* Movement = Character ? Character->GetCharacterMovement() : nullptr;
-		if (!Movement || !Movement->IsFalling())
-		{
-			return false;
-		}
-	}
-	return Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
 }
 
 void UAttackGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -100,9 +83,7 @@ void UAttackGameplayAbility::OnBurstIntervalElapsed()
 void UAttackGameplayAbility::FireShot()
 {
 	UAbilitySystemComponent* Asc = GetAbilitySystemComponentFromActorInfo();
-	const FAttackStats ShotStats = UAttackAttributeSet::ReadStats(*Asc, Slot);
-	const FVector Direction = SpawnProjectiles(ShotStats);
-	ApplyRecoil(Direction, ShotStats.Recoil);
+	SpawnProjectiles(UAttackAttributeSet::ReadStats(*Asc, Slot));
 	ReportUse();
 }
 
@@ -117,23 +98,11 @@ void UAttackGameplayAbility::ReportUse() const
 	}
 }
 
-void UAttackGameplayAbility::ApplyRecoil(const FVector& ShotDirection, const float Recoil) const
-{
-	ACharacter* Character = Cast<ACharacter>(GetAvatarActorFromActorInfo());
-	if (Character && Recoil > 0.f)
-	{
-		// Added to the current velocity, once per shot whatever the projectile count (power grid R5c).
-		Character->LaunchCharacter(-ShotDirection * Recoil, false, false);
-	}
-}
-
-FVector UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats) const
+void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats) const
 {
 	AActor* Avatar = GetAvatarActorFromActorInfo();
 	const FShotAim Aim = FShotAim::Compute(*Avatar, Stats.FireEndDistance);
-	// The air attack fires straight down whatever the view (power grid R5).
-	const FVector AimDirection = Slot == EAttackSlot::Air
-		? FVector::DownVector : ShotMath::AimDirection(Aim.Muzzle, Aim.AimPoint, Aim.ViewDirection);
+	const FVector AimDirection = ShotMath::AimDirection(Aim.Muzzle, Aim.AimPoint, Aim.ViewDirection);
 
 	FProjectileShotParams Params;
 	Params.Damage = Stats.Damage;
@@ -143,17 +112,12 @@ FVector UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats) cons
 	Params.MaxTravelDistance = Stats.FireEndDistance - Stats.FireStartDistance;
 	Params.DamageLossPerHit = Stats.DamageLoss;
 
-	if (!bSpawnsProjectiles)
-	{
-		return AimDirection;
-	}
 	APawn* Instigator = Cast<APawn>(Avatar);
 	for (const FVector& Direction : ShotMath::ProjectileDirections(AimDirection, Pattern, Stats.PatternScale))
 	{
 		AShotProjectile::SpawnShot(Avatar->GetWorld(), ProjectileClass,
 			ShotMath::SpawnTransform(Aim.Muzzle, Direction, Stats.FireStartDistance), Params, Avatar, Instigator);
 	}
-	return AimDirection;
 }
 
 void UAttackGameplayAbility::Finish()

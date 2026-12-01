@@ -13,28 +13,14 @@ UReceiverAbilitiesComponent::UReceiverAbilitiesComponent()
 	PrimaryComponentTick.bCanEverTick = false;
 }
 
-EAttackSlot UReceiverAbilitiesComponent::ToAttackSlot(const EReceiverSlot Slot)
+TOptional<EAttackSlot> UReceiverAbilitiesComponent::ToAttackSlot(const EReceiverSlot Slot)
 {
-	switch (Slot)
-	{
-	case EReceiverSlot::Weapon:   return EAttackSlot::Primary;
-	case EReceiverSlot::Grenade: return EAttackSlot::Alternate;
-	case EReceiverSlot::Shield:       return EAttackSlot::Air;
-	}
-	checkNoEntry();
-	return EAttackSlot::Primary;
+	return Slot == EReceiverSlot::Weapon ? EAttackSlot::Primary : TOptional<EAttackSlot>();
 }
 
 EAttackInputID UReceiverAbilitiesComponent::GetInput(const EReceiverSlot Slot)
 {
-	switch (Slot)
-	{
-	case EReceiverSlot::Weapon:   return EAttackInputID::PrimaryAttack;
-	case EReceiverSlot::Grenade: return EAttackInputID::AlternateAttack;
-	case EReceiverSlot::Shield:       return EAttackInputID::Jump;
-	}
-	checkNoEntry();
-	return EAttackInputID::None;
+	return Slot == EReceiverSlot::Weapon ? EAttackInputID::PrimaryAttack : EAttackInputID::None;
 }
 
 void UReceiverAbilitiesComponent::BeginPlay()
@@ -103,9 +89,10 @@ void UReceiverAbilitiesComponent::Revoke(const EReceiverSlot Slot)
 	{
 		AscPtr->ClearAbility(SlotGrant.Handle);
 	}
-	if (AscPtr && SlotGrant.bGranted)
+	const TOptional<EAttackSlot> AttackSlot = ToAttackSlot(Slot);
+	if (AscPtr && SlotGrant.bGranted && AttackSlot.IsSet())
 	{
-		SetSlotBase(*AscPtr, ToAttackSlot(Slot), {});
+		SetSlotBase(*AscPtr, AttackSlot.GetValue(), {});
 	}
 	SlotGrant = FSlotGrant();
 }
@@ -118,21 +105,22 @@ void UReceiverAbilitiesComponent::Grant(const EReceiverSlot Slot, UInventoryItem
 	UAbilitySystemComponent* AscPtr = Asc.Get();
 	const FInventoryItemManifest* Manifest = Receiver.GetItemManifest();
 	const FPowerGrid_ItemFragment* Fragment = Manifest ? Manifest->GetFragmentOfType<FPowerGrid_ItemFragment>() : nullptr;
-	if (!AscPtr || !Fragment)
+	const TOptional<EAttackSlot> AttackSlot = ToAttackSlot(Slot);
+	if (!AscPtr || !Fragment || !AttackSlot.IsSet())
 	{
 		return;
 	}
-	SetSlotBase(*AscPtr, ToAttackSlot(Slot), Fragment->Receiver.BaseStats);
+	SetSlotBase(*AscPtr, AttackSlot.GetValue(), Fragment->Receiver.BaseStats);
 	if (!Fragment->Receiver.Ability)
 	{
 		return;
 	}
 	SlotGrant.Handle = AscPtr->GiveAbility(FGameplayAbilitySpec(Fragment->Receiver.Ability, 1, static_cast<int32>(GetInput(Slot)), &Receiver));
-	// One ability class serves every slot: the slot only picks the attributes, trigger and direction (R5b).
+	// The slot picks the attributes the ability reads.
 	const FGameplayAbilitySpec* Spec = AscPtr->FindAbilitySpecFromHandle(SlotGrant.Handle);
 	if (UAttackGameplayAbility* Attack = Spec ? Cast<UAttackGameplayAbility>(Spec->GetPrimaryInstance()) : nullptr)
 	{
-		Attack->Slot = ToAttackSlot(Slot);
+		Attack->Slot = AttackSlot.GetValue();
 	}
 }
 

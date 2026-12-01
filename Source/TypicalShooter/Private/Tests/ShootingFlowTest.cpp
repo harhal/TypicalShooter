@@ -149,7 +149,7 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	Step([this, State]()
 	{
 		TestEqual(TEXT("Primary damage from the starting rifle receiver"), State->Attribute(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 10.f);
-		TestEqual(TEXT("Alternate damage from the starting shotgun receiver"), State->Attribute(EAttackSlot::Alternate, EAttackAttribute::DamagePhysical), 6.f);
+		TestEqual(TEXT("No alternate attack: the grenade slot is empty"), State->Attribute(EAttackSlot::Alternate, EAttackAttribute::DamagePhysical), 0.f);
 		State->SpawnDummyInFront();
 	}, 0.5f);
 
@@ -162,13 +162,12 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("Primary projectile hits the dummy (damage %.1f)"), State->Damage()), State->Damage() > 0.f);
 	}, 0.4f);
 
-	// 3. RMB fires the alternate attack (spread of projectiles).
+	// 3. RMB fires nothing: the starting set has no grenade (receiver abilities R3).
 	Save();
 	Tap(EKeys::RightMouseButton);
 	Step([this, State]()
 	{
-		TestEqual(TEXT("RMB fires the seven-pellet alternate attack"), State->Projectiles - State->SavedProjectiles, 7);
-		TestTrue(TEXT("Alternate projectiles hit the dummy"), State->Damage() > State->SavedDamage);
+		TestEqual(TEXT("RMB fires nothing"), State->Projectiles, State->SavedProjectiles);
 		State->SavedBulletReserve = State->BulletReserve();
 	}, 0.4f);
 

@@ -30,15 +30,6 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
 	TSubclassOf<AShotProjectile> ProjectileClass;
 
-	/** False = a shot spawns nothing and only applies recoil (the double jump receiver's ability). */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
-	bool bSpawnsProjectiles = true;
-
-	/** The air slot works only while the avatar character is airborne (power grid R5). */
-	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
-		const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags,
-		FGameplayTagContainer* OptionalRelevantTags) const override;
-
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -51,10 +42,8 @@ private:
 
 	/** Spawns the pattern's projectiles (attacks have no clip, power grid R9a). */
 	void FireShot();
-	/** Spawns the shot's projectiles; returns the shot direction (centre of the pattern). */
-	FVector SpawnProjectiles(const FAttackStats& Stats) const;
-	/** Pushes the avatar character opposite to the shot by Recoil cm/s (power grid R5c). */
-	void ApplyRecoil(const FVector& ShotDirection, float Recoil) const;
+	/** Spawns the shot's projectiles towards the aim point. */
+	void SpawnProjectiles(const FAttackStats& Stats) const;
 	/** Tells the power sources feeding this ability's receiver that it was used once (power grid R9b). */
 	void ReportUse() const;
 

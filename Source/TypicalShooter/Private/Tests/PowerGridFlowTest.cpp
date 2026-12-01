@@ -1,6 +1,6 @@
-// End-to-end power grid check in Play In Editor: the starting set fills all three receiver slots, Space jumps and
-// Space in the air fires the air receiver straight down (its recoil is a double jump), and the player's inventory
-// grid draws the power grid with slot marks; a level container shows its power grid items.
+// End-to-end power grid check in Play In Editor: the starting set puts a working rifle into the weapon slot (a spare
+// shotgun lies next to the core), the player's inventory grid draws the power grid with slot marks; a level container
+// shows its power grid items.
 
 #include "Misc/AutomationTest.h"
 
@@ -30,6 +30,19 @@
 
 namespace PowerGridFlowTest
 {
+	/** The hand-made damage amplifier in Grid (containers may also hold rolled loot), nullptr if none. */
+	UInventoryItem* FindAmplifier(const UPowerGridComponent* Grid)
+	{
+		for (UInventoryItem* Item : Grid ? Grid->GetNodeItems() : TArray<UInventoryItem*>())
+		{
+			if (Item && Item->GetItemName().ToString().Contains(TEXT("Amplifier")))
+			{
+				return Item;
+			}
+		}
+		return nullptr;
+	}
+
 	struct FState
 	{
 		bool bReady = false;
@@ -38,7 +51,6 @@ namespace PowerGridFlowTest
 		TWeakObjectPtr<ATypicalShooterPlayerController> Controller;
 		TWeakObjectPtr<ACharacter> Character;
 		TWeakObjectPtr<AItemsContainer> Container;
-		float SavedVelocityZ = 0.f;
 
 		bool TryResolve()
 		{
@@ -56,7 +68,6 @@ namespace PowerGridFlowTest
 		}
 
 		const UPowerGridComponent* Grid() const { return Character->FindComponentByClass<UPowerGridComponent>(); }
-		float VelocityZ() const { return Character->GetCharacterMovement()->Velocity.Z; }
 
 		const UInventoryGridWidget* FindPawnGrid() const
 		{
@@ -119,33 +130,17 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		return false;
 	}));
 
-	// 1. The starting set: every receiver slot has a working receiver.
+	// 1. The starting set: a working rifle in the weapon slot, the grenade and shield slots are empty.
 	Step([this, State]()
 	{
 		const UPowerGridComponent* Grid = State->Grid();
-		TestEqual(TEXT("Starting set: core + three receivers"), Grid->GetNodeItems().Num(), DefaultLoadout::MakeStartingItems().Num());
+		TestEqual(TEXT("Starting set: core + rifle + spare shotgun"), Grid->GetNodeItems().Num(), DefaultLoadout::MakeStartingItems().Num());
 		TestNotNull(TEXT("Weapon slot works"), Grid->GetActiveReceiver(EReceiverSlot::Weapon));
-		TestNotNull(TEXT("Grenade slot works (shotgun until the grenade ability)"), Grid->GetActiveReceiver(EReceiverSlot::Grenade));
-		TestNotNull(TEXT("Shield slot works (double jump receiver until the shield)"), Grid->GetActiveReceiver(EReceiverSlot::Shield));
+		TestNull(TEXT("No grenade yet"), Grid->GetSlotReceiver(EReceiverSlot::Grenade));
+		TestNull(TEXT("No shield yet"), Grid->GetSlotReceiver(EReceiverSlot::Shield));
 	}, 0.5f);
 
-	// 2. Space jumps; Space in the air fires down and the recoil pushes the character up.
-	Step([State]() { State->SendKey(EKeys::SpaceBar, IE_Pressed); }, 0.0f);
-	Step([State]() { State->SendKey(EKeys::SpaceBar, IE_Released); }, 0.1f);
-	Step([this, State]()
-	{
-		TestTrue(TEXT("Space jumped"), State->Character->GetCharacterMovement()->IsFalling());
-		State->SavedVelocityZ = State->VelocityZ();
-		State->SendKey(EKeys::SpaceBar, IE_Pressed);
-	}, 0.25f);
-	Step([this, State]()
-	{
-		State->SendKey(EKeys::SpaceBar, IE_Released);
-		TestTrue(FString::Printf(TEXT("Space in the air: the air shot's recoil is a double jump (vz %.0f -> %.0f)"), State->SavedVelocityZ, State->VelocityZ()),
-			State->VelocityZ() > State->SavedVelocityZ + 400.f);
-	}, 0.05f);
-
-	// 3. The inventory grid draws the player's power grid with the receiver slot marks.
+	// 2. The inventory grid draws the player's power grid with the receiver slot marks.
 	Step([this, State]()
 	{
 		const UInventoryGridWidget* Widget = State->FindPawnGrid();
@@ -154,18 +149,17 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 			const FPowerGridDisplay& Display = Widget->GetSlateGrid()->GetPowerGrid();
 			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), DefaultLoadout::MakeStartingItems().Num());
 			TestTrue(TEXT("Grid marks the receiver slots"), Display.bShowSlots);
-			TestEqual(TEXT("Grid draws the core's links to the three receivers"), Display.Links.Num(), 3);
+			TestEqual(TEXT("Grid draws the core's links to both receivers"), Display.Links.Num(), 2);
 		}
 	}, 1.f);
 
-	// 4. The level container with power grid test items: walk up, E opens it, its grid draws its own power grid; the
+	// 3. The level container with power grid test items: walk up, E opens it, its grid draws its own power grid; the
 	//    damage amplifier is shown in the info panel. A screenshot is saved for a visual check (rendering editors only).
 	Step([this, State]()
 	{
 		for (TActorIterator<AItemsContainer> It(State->World.Get()); It; ++It)
 		{
-			const UPowerGridComponent* Grid = It->FindComponentByClass<UPowerGridComponent>();
-			if (Grid && Grid->GetNodeItems().Num() > 0)
+			if (FindAmplifier(It->FindComponentByClass<UPowerGridComponent>()))
 			{
 				State->Container = *It;
 				break;
@@ -188,11 +182,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		}
 		TestTrue(TEXT("E opens the power grid container"), State->Controller->GetOpenedItemsContainer() == State->Container.Get());
 		const UPowerGridComponent* Grid = State->Container->FindComponentByClass<UPowerGridComponent>();
-		UInventoryItem* Amplifier = nullptr;
-		for (UInventoryItem* Item : Grid->GetNodeItems())
-		{
-			Amplifier = Item && Item->GetItemName().ToString().Contains(TEXT("Amplifier")) ? Item : Amplifier;
-		}
+		UInventoryItem* Amplifier = FindAmplifier(Grid);
 		TestNotNull(TEXT("The container holds the damage amplifier"), Amplifier);
 		int32 DrawnContainerCells = 0;
 		for (TObjectIterator<UInventoryGridWidget> It; It; ++It)

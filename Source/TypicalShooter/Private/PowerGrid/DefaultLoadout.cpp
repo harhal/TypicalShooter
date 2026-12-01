@@ -49,26 +49,17 @@ namespace DefaultLoadout
 				{ A::FireEndDistance, 8000.f }, { A::BurstInterval, 0.12f }, { A::ProjectileSpeed, 8000.f }, { A::DamagePhysical, 10.f } },
 				EReceiverSlot::Weapon),
 			LOCTEXT("RifleName", "Rifle Receiver"),
-			LOCTEXT("RifleDescription", "Receiver: automatic fire while held. Needs 1 power."));
+			LOCTEXT("RifleDescription", "Weapon receiver: automatic fire while held. Needs 1 power."));
 	}
 
 	FInventoryItemManifest MakeShotgunReceiver()
 	{
 		using A = EAttackAttribute;
-		return Private::MakeManifest(Private::MakeReceiver(UAlternateAttackAbility::StaticClass(), {
+		return Private::MakeManifest(Private::MakeReceiver(UShotgunAttackAbility::StaticClass(), {
 				{ A::FireEndDistance, 3000.f }, { A::BurstInterval, 0.8f }, { A::ProjectileSpeed, 6000.f },
-				{ A::GravityScale, 0.2f }, { A::DamagePhysical, 6.f } }, EReceiverSlot::Grenade),
+				{ A::GravityScale, 0.2f }, { A::DamagePhysical, 6.f } }, EReceiverSlot::Weapon),
 			LOCTEXT("ShotgunName", "Shotgun Receiver"),
-			LOCTEXT("ShotgunDescription", "Receiver: seven pellets per shot. Needs 1 power."));
-	}
-
-	FInventoryItemManifest MakeDoubleJumpReceiver()
-	{
-		using A = EAttackAttribute;
-		return Private::MakeManifest(Private::MakeReceiver(UDoubleJumpAbility::StaticClass(), {
-				{ A::BurstInterval, 0.5f }, { A::Recoil, 900.f } }, EReceiverSlot::Shield),
-			LOCTEXT("DoubleJumpName", "Double Jump Receiver"),
-			LOCTEXT("DoubleJumpDescription", "Receiver: no projectile, only a push away from the aim. In the air slot, jumping in the air throws you up. Needs 1 power."));
+			LOCTEXT("ShotgunDescription", "Weapon receiver: seven pellets per shot. Needs 1 power."));
 	}
 
 	TArray<FStartingInventoryItem> MakeStartingItems()
@@ -76,8 +67,8 @@ namespace DefaultLoadout
 		return {
 			{ MakeStarterSource(), FHhAxialCoord(0, 0) },
 			{ MakeRifleReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Weapon) },
-			{ MakeShotgunReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Grenade) },
-			{ MakeDoubleJumpReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Shield) } };
+			// A spare weapon next to the core: swap it into the weapon slot to change the gun.
+			{ MakeShotgunReceiver(), FHhAxialCoord(1, -1) } };
 	}
 }
 

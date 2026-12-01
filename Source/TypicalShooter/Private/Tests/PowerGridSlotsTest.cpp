@@ -15,9 +15,9 @@ namespace PowerGridSlotsTest
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerGridSlotsLocationsTest, "TypicalShooter.PowerGrid.Slots.Locations", PowerGridSlotsTest::Flags)
 bool FPowerGridSlotsLocationsTest::RunTest(const FString& Parameters)
 {
-	TestEqual(TEXT("Primary attack: top-left (0,-1)"), ReceiverSlots::GetLocation(EReceiverSlot::Weapon), FHhAxialCoord(0, -1));
-	TestEqual(TEXT("Alternate attack: bottom-left (-1,1)"), ReceiverSlots::GetLocation(EReceiverSlot::Grenade), FHhAxialCoord(-1, 1));
-	TestEqual(TEXT("Air attack: right (1,0)"), ReceiverSlots::GetLocation(EReceiverSlot::Shield), FHhAxialCoord(1, 0));
+	TestEqual(TEXT("Weapon: top-left (0,-1) (receiver abilities R1)"), ReceiverSlots::GetLocation(EReceiverSlot::Weapon), FHhAxialCoord(0, -1));
+	TestEqual(TEXT("Grenade: bottom-left (-1,1)"), ReceiverSlots::GetLocation(EReceiverSlot::Grenade), FHhAxialCoord(-1, 1));
+	TestEqual(TEXT("Shield: right (1,0)"), ReceiverSlots::GetLocation(EReceiverSlot::Shield), FHhAxialCoord(1, 0));
 
 	const TConstArrayView<EReceiverSlot> All = ReceiverSlots::GetAll();
 	TestEqual(TEXT("Three slots"), All.Num(), 3);

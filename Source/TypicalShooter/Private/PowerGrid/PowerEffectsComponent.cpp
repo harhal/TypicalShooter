@@ -11,7 +11,7 @@
 
 namespace PowerEffectsPrivate
 {
-	constexpr int32 NumSlots = static_cast<int32>(EAttackSlot::Air) + 1;
+	constexpr int32 NumSlots = static_cast<int32>(EAttackSlot::Alternate) + 1;
 	constexpr int32 NumAttributes = static_cast<int32>(EAttackAttribute::Count);
 
 	const FPowerEffects_ItemFragment* FindFragment(const UInventoryItem* Item)
@@ -128,11 +128,12 @@ UPowerEffectsComponent::FBonusTable UPowerEffectsComponent::CollectAttackBonuses
 	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
 	{
 		const UInventoryItem* Receiver = Grid.GetActiveReceiver(Slot);
-		if (!Receiver)
+		const TOptional<EAttackSlot> AttackSlot = UReceiverAbilitiesComponent::ToAttackSlot(Slot);
+		if (!Receiver || !AttackSlot.IsSet())
 		{
 			continue;
 		}
-		const int32 SlotOffset = static_cast<int32>(UReceiverAbilitiesComponent::ToAttackSlot(Slot)) * NumAttributes;
+		const int32 SlotOffset = static_cast<int32>(AttackSlot.GetValue()) * NumAttributes;
 		for (const UInventoryItem* Item : Grid.GetConnectedItems(Receiver))
 		{
 			ForEachReachedStep(Grid, Item, [&](int32, const FPowerThresholdEffect& Step)

@@ -5,7 +5,7 @@
 UAttackBonusEffect::UAttackBonusEffect()
 {
 	DurationPolicy = EGameplayEffectDurationType::Infinite;
-	for (int32 SlotIndex = 0; SlotIndex <= static_cast<int32>(EAttackSlot::Air); ++SlotIndex)
+	for (int32 SlotIndex = 0; SlotIndex <= static_cast<int32>(EAttackSlot::Alternate); ++SlotIndex)
 	{
 		for (int32 Index = 0; Index < static_cast<int32>(EAttackAttribute::Count); ++Index)
 		{

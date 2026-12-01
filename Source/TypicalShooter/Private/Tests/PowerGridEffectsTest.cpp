@@ -128,14 +128,12 @@ bool FPowerGridEffectAttackBonusTest::RunTest(const FString& Parameters)
 
 	A.Inventory->AddItem(Source(1), FHhAxialCoord(0, 0));
 	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base, EReceiverSlot::Grenade), ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
 
 	// (1,-1) touches the source and the primary receiver only.
 	UInventoryItem* Booster = A.Inventory->AddItem(
 		WithEffects(PowerGridTest::Manifest(EPowerItemType::Connector), { Step(1, PlusFiveDamage), Step(2, PlusFiveDamage) }), FHhAxialCoord(1, -1));
 	TestEqual(TEXT("Connected primary receiver gets the reached bonus (R14, R14a)"), A.Damage(EAttackSlot::Primary), 15.f);
 	TestEqual(TEXT("The bonus stacks on the receiver base"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 10.f);
-	TestEqual(TEXT("Unconnected alternate receiver is untouched"), A.Damage(EAttackSlot::Alternate), 10.f);
 
 	A.Inventory->AddItem(WithEffects(FInventoryItemManifest(), { Step(0, PlusFiveDamage) }), FHhAxialCoord(2, -2));
 	TestEqual(TEXT("A bonus of an unconnected item does nothing"), A.Damage(EAttackSlot::Primary), 15.f);
@@ -143,7 +141,6 @@ bool FPowerGridEffectAttackBonusTest::RunTest(const FString& Parameters)
 	A.Inventory->RemoveItem(A.Inventory->GetItemAt(FHhAxialCoord(0, 0)));
 	A.Inventory->AddItem(WithEffects(Source(2), { Step(1, PlusFiveDamage) }), FHhAxialCoord(0, 0));
 	TestEqual(TEXT("Both steps of the booster at power 2, plus the source's own bonus"), A.Damage(EAttackSlot::Primary), 25.f);
-	TestEqual(TEXT("The source feeds both receivers: its bonus reaches the alternate too"), A.Damage(EAttackSlot::Alternate), 15.f);
 
 	A.Inventory->MoveItem(Booster, FHhAxialCoord(-2, 0));
 	TestEqual(TEXT("Moving the booster away removes its bonuses (R13a)"), A.Damage(EAttackSlot::Primary), 15.f);

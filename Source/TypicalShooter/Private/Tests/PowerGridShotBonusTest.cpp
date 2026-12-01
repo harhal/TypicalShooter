@@ -95,7 +95,7 @@ bool FPowerGridReceiverPatternTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	FShooter A(F);
 	FInventoryItemManifest Shotgun = PowerGridTest::Manifest(EPowerItemType::Receiver);
-	Shotgun.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver.Ability = UAlternateAttackAbility::StaticClass();
+	Shotgun.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver.Ability = UShotgunAttackAbility::StaticClass();
 	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
 	A.Inventory->AddItem(Shotgun, ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
 	F.Tick(1.f / 60.f);
