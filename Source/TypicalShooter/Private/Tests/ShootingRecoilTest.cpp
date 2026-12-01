@@ -70,7 +70,9 @@ bool FShootingRecoilOnlyTest::RunTest(const FString& Parameters)
 	PowerGridTest::FArmed A(F);
 	// The double jump receiver placed in the primary slot: a shot is a pure push back, no projectile.
 	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(DefaultLoadout::MakeDoubleJumpReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Primary));
+	FInventoryItemManifest DoubleJump = DefaultLoadout::MakeDoubleJumpReceiver();
+	const_cast<FPowerGrid_ItemFragment*>(DoubleJump.GetFragmentOfType<FPowerGrid_ItemFragment>())->Receiver.Type = EReceiverSlot::Weapon;
+	A.Inventory->AddItem(DoubleJump, ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
 	F.Tick(1.f);
 
 	const FGameplayAbilitySpec* Spec = A.FindSpec(EAttackInputID::PrimaryAttack);

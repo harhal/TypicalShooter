@@ -7,6 +7,7 @@
 #include "ItemFragment.h"
 #include "PowerGrid/HexFaces.h"
 #include "Abilities/GameplayAbility.h"
+#include "PowerGrid/ReceiverSlots.h"
 #include "Shooting/ShotModifier.h"
 #include "PowerGridFragment.generated.h"
 
@@ -57,7 +58,11 @@ struct TYPICALSHOOTER_API FPowerReceiverParams
 {
 	GENERATED_BODY()
 
-	/** Ability granted while the receiver is powered in a slot. */
+	/** Receiver type: the only slot the receiver works in; elsewhere it is just stored (receiver abilities R1, R2). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver")
+	EReceiverSlot Type = EReceiverSlot::Weapon;
+
+	/** Ability granted while the receiver is powered in its slot. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver")
 	TSubclassOf<UGameplayAbility> Ability;
 

@@ -109,7 +109,7 @@ bool FPowerGridClipSpendTest::RunTest(const FString& Parameters)
 	UInventoryItem* Heavy = A.Inventory->AddItem(AmmoSource(4, 1, 2), FHhAxialCoord(0, 0));
 	UInventoryItem* Light = A.Inventory->AddItem(AmmoSource(2), FHhAxialCoord(1, -1));
 	UInventoryItem* Aside = A.Inventory->AddItem(AmmoSource(5), FHhAxialCoord(-2, 2));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Stats), ReceiverSlots::GetLocation(EReceiverSlot::Primary));
+	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Stats), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
 	F.Tick(1.f / 60.f);
 
 	const FGameplayAbilitySpec* Spec = A.FindSpec(EAttackInputID::PrimaryAttack);
@@ -139,7 +139,7 @@ bool FPowerGridClipRechargeTest::RunTest(const FString& Parameters)
 	const FAmmoFixture A(F, 10.f);
 	const TArray<FAttackStatBonus> Stats = { { EAttackAttribute::BurstInterval, 0.1f } };
 	UInventoryItem* Source = A.Inventory->AddItem(AmmoSource(3, 1, 1, 1.f), FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Stats), ReceiverSlots::GetLocation(EReceiverSlot::Primary));
+	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Stats), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
 	auto Shoot = [&A, &F]
 	{
 		const FGameplayAbilitySpec* Spec = A.FindSpec(EAttackInputID::PrimaryAttack);

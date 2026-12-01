@@ -40,9 +40,9 @@ namespace PowerGridOverlay
 		}
 		switch (Slot.GetValue())
 		{
-		case EReceiverSlot::Primary:   return LOCTEXT("PrimarySlot", "LMB");
-		case EReceiverSlot::Alternate: return LOCTEXT("AlternateSlot", "RMB");
-		case EReceiverSlot::Air:       return LOCTEXT("AirSlot", "AIR");
+		case EReceiverSlot::Weapon:  return LOCTEXT("WeaponSlot", "WPN");
+		case EReceiverSlot::Grenade: return LOCTEXT("GrenadeSlot", "GRN");
+		case EReceiverSlot::Shield:  return LOCTEXT("ShieldSlot", "SHD");
 		}
 		return FText::GetEmpty();
 	}

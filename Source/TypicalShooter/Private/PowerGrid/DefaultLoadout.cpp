@@ -21,10 +21,12 @@ namespace DefaultLoadout
 			return Manifest;
 		}
 
-		FPowerGrid_ItemFragment MakeReceiver(const TSubclassOf<UGameplayAbility> Ability, const TArray<FAttackStatBonus>& BaseStats)
+		FPowerGrid_ItemFragment MakeReceiver(const TSubclassOf<UGameplayAbility> Ability, const TArray<FAttackStatBonus>& BaseStats,
+			const EReceiverSlot Type)
 		{
 			FPowerGrid_ItemFragment Power;
 			Power.ItemType = EPowerItemType::Receiver;
+			Power.Receiver.Type = Type;
 			Power.Receiver.Ability = Ability;
 			Power.Receiver.BaseStats = BaseStats;
 			return Power;
@@ -44,7 +46,8 @@ namespace DefaultLoadout
 	{
 		using A = EAttackAttribute;
 		return Private::MakeManifest(Private::MakeReceiver(UPrimaryAttackAbility::StaticClass(), {
-				{ A::FireEndDistance, 8000.f }, { A::BurstInterval, 0.12f }, { A::ProjectileSpeed, 8000.f }, { A::DamagePhysical, 10.f } }),
+				{ A::FireEndDistance, 8000.f }, { A::BurstInterval, 0.12f }, { A::ProjectileSpeed, 8000.f }, { A::DamagePhysical, 10.f } },
+				EReceiverSlot::Weapon),
 			LOCTEXT("RifleName", "Rifle Receiver"),
 			LOCTEXT("RifleDescription", "Receiver: automatic fire while held. Needs 1 power."));
 	}
@@ -54,7 +57,7 @@ namespace DefaultLoadout
 		using A = EAttackAttribute;
 		return Private::MakeManifest(Private::MakeReceiver(UAlternateAttackAbility::StaticClass(), {
 				{ A::FireEndDistance, 3000.f }, { A::BurstInterval, 0.8f }, { A::ProjectileSpeed, 6000.f },
-				{ A::GravityScale, 0.2f }, { A::DamagePhysical, 6.f } }),
+				{ A::GravityScale, 0.2f }, { A::DamagePhysical, 6.f } }, EReceiverSlot::Grenade),
 			LOCTEXT("ShotgunName", "Shotgun Receiver"),
 			LOCTEXT("ShotgunDescription", "Receiver: seven pellets per shot. Needs 1 power."));
 	}
@@ -63,7 +66,7 @@ namespace DefaultLoadout
 	{
 		using A = EAttackAttribute;
 		return Private::MakeManifest(Private::MakeReceiver(UDoubleJumpAbility::StaticClass(), {
-				{ A::BurstInterval, 0.5f }, { A::Recoil, 900.f } }),
+				{ A::BurstInterval, 0.5f }, { A::Recoil, 900.f } }, EReceiverSlot::Shield),
 			LOCTEXT("DoubleJumpName", "Double Jump Receiver"),
 			LOCTEXT("DoubleJumpDescription", "Receiver: no projectile, only a push away from the aim. In the air slot, jumping in the air throws you up. Needs 1 power."));
 	}
@@ -72,9 +75,9 @@ namespace DefaultLoadout
 	{
 		return {
 			{ MakeStarterSource(), FHhAxialCoord(0, 0) },
-			{ MakeRifleReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Primary) },
-			{ MakeShotgunReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Alternate) },
-			{ MakeDoubleJumpReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Air) } };
+			{ MakeRifleReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Weapon) },
+			{ MakeShotgunReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Grenade) },
+			{ MakeDoubleJumpReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Shield) } };
 	}
 }
 

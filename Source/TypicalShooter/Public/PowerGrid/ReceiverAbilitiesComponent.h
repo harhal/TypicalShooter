@@ -23,9 +23,9 @@ class TYPICALSHOOTER_API UReceiverAbilitiesComponent : public UActorComponent
 public:
 	UReceiverAbilitiesComponent();
 
-	/** Attack slot whose attributes a receiver slot uses (same order). */
+	/** Attack slot whose attributes a receiver slot uses (weapon = primary, grenade = alternate, shield = air for now). */
 	static EAttackSlot ToAttackSlot(EReceiverSlot Slot);
-	/** Input of a receiver slot: attack buttons; the air slot uses the jump button (only works while airborne). */
+	/** Input of a receiver slot: attack buttons; the shield slot still uses the air attack's jump button. */
 	static EAttackInputID GetInput(EReceiverSlot Slot);
 
 protected:

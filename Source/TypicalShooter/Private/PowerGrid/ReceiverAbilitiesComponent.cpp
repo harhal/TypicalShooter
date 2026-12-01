@@ -17,9 +17,9 @@ EAttackSlot UReceiverAbilitiesComponent::ToAttackSlot(const EReceiverSlot Slot)
 {
 	switch (Slot)
 	{
-	case EReceiverSlot::Primary:   return EAttackSlot::Primary;
-	case EReceiverSlot::Alternate: return EAttackSlot::Alternate;
-	case EReceiverSlot::Air:       return EAttackSlot::Air;
+	case EReceiverSlot::Weapon:   return EAttackSlot::Primary;
+	case EReceiverSlot::Grenade: return EAttackSlot::Alternate;
+	case EReceiverSlot::Shield:       return EAttackSlot::Air;
 	}
 	checkNoEntry();
 	return EAttackSlot::Primary;
@@ -29,9 +29,9 @@ EAttackInputID UReceiverAbilitiesComponent::GetInput(const EReceiverSlot Slot)
 {
 	switch (Slot)
 	{
-	case EReceiverSlot::Primary:   return EAttackInputID::PrimaryAttack;
-	case EReceiverSlot::Alternate: return EAttackInputID::AlternateAttack;
-	case EReceiverSlot::Air:       return EAttackInputID::Jump;
+	case EReceiverSlot::Weapon:   return EAttackInputID::PrimaryAttack;
+	case EReceiverSlot::Grenade: return EAttackInputID::AlternateAttack;
+	case EReceiverSlot::Shield:       return EAttackInputID::Jump;
 	}
 	checkNoEntry();
 	return EAttackInputID::None;

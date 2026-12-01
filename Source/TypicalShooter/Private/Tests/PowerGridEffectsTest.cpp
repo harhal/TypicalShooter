@@ -127,8 +127,8 @@ bool FPowerGridEffectAttackBonusTest::RunTest(const FString& Parameters)
 	const TArray<FAttackStatBonus> Base = { { EAttackAttribute::DamagePhysical, 10.f } };
 
 	A.Inventory->AddItem(Source(1), FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base), ReceiverSlots::GetLocation(EReceiverSlot::Primary));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base), ReceiverSlots::GetLocation(EReceiverSlot::Alternate));
+	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
+	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base, EReceiverSlot::Grenade), ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
 
 	// (1,-1) touches the source and the primary receiver only.
 	UInventoryItem* Booster = A.Inventory->AddItem(

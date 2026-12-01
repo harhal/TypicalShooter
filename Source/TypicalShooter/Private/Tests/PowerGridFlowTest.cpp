@@ -124,9 +124,9 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 	{
 		const UPowerGridComponent* Grid = State->Grid();
 		TestEqual(TEXT("Starting set: core + three receivers"), Grid->GetNodeItems().Num(), DefaultLoadout::MakeStartingItems().Num());
-		TestNotNull(TEXT("Primary slot works"), Grid->GetActiveReceiver(EReceiverSlot::Primary));
-		TestNotNull(TEXT("Alternate slot works"), Grid->GetActiveReceiver(EReceiverSlot::Alternate));
-		TestNotNull(TEXT("Air slot works (double jump receiver)"), Grid->GetActiveReceiver(EReceiverSlot::Air));
+		TestNotNull(TEXT("Weapon slot works"), Grid->GetActiveReceiver(EReceiverSlot::Weapon));
+		TestNotNull(TEXT("Grenade slot works (shotgun until the grenade ability)"), Grid->GetActiveReceiver(EReceiverSlot::Grenade));
+		TestNotNull(TEXT("Shield slot works (double jump receiver until the shield)"), Grid->GetActiveReceiver(EReceiverSlot::Shield));
 	}, 0.5f);
 
 	// 2. Space jumps; Space in the air fires down and the recoil pushes the character up.

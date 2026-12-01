@@ -1,5 +1,5 @@
-// Receiver abilities: the active receiver of a slot grants its ability with the slot's input; the air attack works
-// only while airborne and fires down (power grid R5, R5b, R6a). Ticking world with a floor and an AI character.
+// Receiver abilities: the active receiver of a slot grants its ability with the slot's input, only in the slot of its
+// type; the air attack works only while airborne and fires down (power grid R5, R6a; receiver abilities R1, R2).
 
 #include "Misc/AutomationTest.h"
 
@@ -17,7 +17,7 @@ bool FReceiverGrantsAbilityTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("No receivers: no abilities (R6a)"), A.Asc->GetActivatableAbilities().Num(), 0);
 
 	UInventoryItem* Source = A.Inventory->AddItem(Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
-	UInventoryItem* Receiver = A.Inventory->AddItem(Manifest(EPowerItemType::Receiver), ReceiverSlots::GetLocation(EReceiverSlot::Primary));
+	UInventoryItem* Receiver = A.Inventory->AddItem(Manifest(EPowerItemType::Receiver), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
 	const FGameplayAbilitySpec* Primary = A.FindSpec(EAttackInputID::PrimaryAttack);
 	if (TestNotNull(TEXT("Powered receiver in the primary slot grants its ability on the primary button (R5)"), Primary))
 	{
@@ -26,17 +26,21 @@ bool FReceiverGrantsAbilityTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("Exactly one ability"), A.Asc->GetActivatableAbilities().Num(), 1);
 
-	A.Inventory->MoveItem(Receiver, ReceiverSlots::GetLocation(EReceiverSlot::Alternate));
+	A.Inventory->MoveItem(Receiver, ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
 	TestNull(TEXT("Leaving the slot takes the primary ability away"), A.FindSpec(EAttackInputID::PrimaryAttack));
+	TestEqual(TEXT("A weapon in the grenade slot grants nothing (receiver abilities R2)"), A.Asc->GetActivatableAbilities().Num(), 0);
+
+	A.Inventory->MoveItem(Receiver, FHhAxialCoord(0, 1));
+	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Grenade), ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
 	const FGameplayAbilitySpec* Alternate = A.FindSpec(EAttackInputID::AlternateAttack);
-	if (TestNotNull(TEXT("The same receiver works in the alternate slot (R5b)"), Alternate))
+	if (TestNotNull(TEXT("A grenade receiver works in the grenade slot (R1)"), Alternate))
 	{
-		TestTrue(TEXT("... as the alternate attack"), A.SlotOf(Alternate) == TOptional<EAttackSlot>(EAttackSlot::Alternate));
+		TestTrue(TEXT("... on the alternate attack"), A.SlotOf(Alternate) == TOptional<EAttackSlot>(EAttackSlot::Alternate));
 	}
 
-	A.Inventory->MoveItem(Receiver, ReceiverSlots::GetLocation(EReceiverSlot::Air));
+	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Shield), ReceiverSlots::GetLocation(EReceiverSlot::Shield));
 	const FGameplayAbilitySpec* Air = A.FindSpec(EAttackInputID::Jump);
-	if (TestNotNull(TEXT("In the air slot it is bound to the jump button (R5)"), Air))
+	if (TestNotNull(TEXT("A shield receiver in the shield slot is bound to the jump button (until the air attack goes)"), Air))
 	{
 		TestTrue(TEXT("... as the air attack"), A.SlotOf(Air) == TOptional<EAttackSlot>(EAttackSlot::Air));
 	}
@@ -53,7 +57,7 @@ bool FReceiverAirAttackTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	FArmed A(F);
 	A.Inventory->AddItem(Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver), ReceiverSlots::GetLocation(EReceiverSlot::Air));
+	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Shield), ReceiverSlots::GetLocation(EReceiverSlot::Shield));
 	constexpr int32 JumpInput = static_cast<int32>(EAttackInputID::Jump);
 
 	F.Tick(1.f);

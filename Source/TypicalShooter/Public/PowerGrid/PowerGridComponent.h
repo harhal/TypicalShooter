@@ -40,7 +40,8 @@ public:
 
 	/** Receiver lying in Slot's cell, powered or not; nullptr if the cell is empty or holds another item (R4a). */
 	UInventoryItem* GetSlotReceiver(EReceiverSlot Slot) const;
-	/** GetSlotReceiver if fed with at least its required power: the receiver whose ability Slot grants (R5, R6). */
+	/** GetSlotReceiver if it is of the slot's type and fed with at least its required power: the receiver whose ability
+	 *  Slot grants (R5, R6; receiver abilities R2). */
 	UInventoryItem* GetActiveReceiver(EReceiverSlot Slot) const;
 	/** Slot of a receiver lying in a slot cell; unset for other items and cells. */
 	TOptional<EReceiverSlot> GetItemSlot(const UInventoryItem* Item) const;

@@ -72,7 +72,7 @@ bool FPowerGridShotBonusTest::RunTest(const FString& Parameters)
 
 	// Core -> receiver directly; the booster (1,-1) touches the core and the receiver, the battery (2,-2) only the booster.
 	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base), ReceiverSlots::GetLocation(EReceiverSlot::Primary));
+	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Base), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
 	A.Inventory->AddItem(Booster(), FHhAxialCoord(1, -1));
 	A.Inventory->AddItem(Battery(), FHhAxialCoord(2, -2));
 	F.Tick(1.f / 60.f);
@@ -97,7 +97,7 @@ bool FPowerGridReceiverPatternTest::RunTest(const FString& Parameters)
 	FInventoryItemManifest Shotgun = PowerGridTest::Manifest(EPowerItemType::Receiver);
 	Shotgun.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver.Ability = UAlternateAttackAbility::StaticClass();
 	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(Shotgun, ReceiverSlots::GetLocation(EReceiverSlot::Primary));
+	A.Inventory->AddItem(Shotgun, ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
 	F.Tick(1.f / 60.f);
 
 	A.Shoot(F, ShootingTags::Damage_Type_Physical);

@@ -48,7 +48,7 @@ bool FPowerGridOverlayGeometryTest::RunTest(const FString& Parameters)
 	Cell.Type = EPowerItemType::Source;
 	Cell.Clip = FIntPoint(1, 4);
 	TestEqual(TEXT("Ammo source label: power and clip"), PowerGridOverlay::GetPowerLabel(Cell).ToString(), FString(TEXT("2 [1/4]")));
-	TestFalse(TEXT("Slot cells are labelled"), PowerGridOverlay::GetSlotLabel(ReceiverSlots::GetLocation(EReceiverSlot::Air)).IsEmpty());
+	TestFalse(TEXT("Slot cells are labelled"), PowerGridOverlay::GetSlotLabel(ReceiverSlots::GetLocation(EReceiverSlot::Shield)).IsEmpty());
 	TestTrue(TEXT("Other cells are not"), PowerGridOverlay::GetSlotLabel(FHhAxialCoord(0, 0)).IsEmpty());
 	return true;
 }
