@@ -14,6 +14,7 @@ class UAmmoAttributeSet;
 class UAttackAttributeSet;
 class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
+class UWeaponKickComponent;
 class UGameplayAbility;
 class UGameplayEffect;
 class UGasDamageReceiverComponent;
@@ -89,6 +90,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UAttackInputComponent> AttackInput;
+
+	/** Aim kick of weapon recoil on the owning client (receiver abilities R12). */
+	UPROPERTY(VisibleAnywhere, Category = "Shooting")
+	TObjectPtr<UWeaponKickComponent> WeaponKick;
 
 	UPROPERTY()
 	TObjectPtr<UAttackAttributeSet> AttackAttributes;

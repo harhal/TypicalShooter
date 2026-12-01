@@ -24,8 +24,6 @@ public:
 	/** Reads all parameters of Slot from Asc, clamped (R3). */
 	static FAttackStats ReadStats(const UAbilitySystemComponent& Asc, EAttackSlot Slot);
 
-	/** Adds Value to one parameter of resolved stats (damage parameters go to Stats.Damage), re-clamped. */
-	static void AddToStats(FAttackStats& Stats, EAttackAttribute Attribute, float Value);
 
 	/** Clamps a parameter value. */
 	static float ClampValue(EAttackAttribute Attribute, float Value);
@@ -47,6 +45,11 @@ public:
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_ProjectileSpeed;
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_GravityScale;
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_DamageLoss;
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_RecoilPitch;
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_RecoilYaw;
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_SpreadPerShot;
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_SpreadMax;
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_SpreadRecovery;
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_DamagePhysical;
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_DamageAcid;
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Primary") FGameplayAttributeData Primary_DamageElectric;
@@ -64,6 +67,11 @@ public:
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_ProjectileSpeed;
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_GravityScale;
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_DamageLoss;
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_RecoilPitch;
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_RecoilYaw;
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_SpreadPerShot;
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_SpreadMax;
+	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_SpreadRecovery;
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_DamagePhysical;
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_DamageAcid;
 	UPROPERTY(BlueprintReadOnly, Replicated, Category = "Alternate") FGameplayAttributeData Alternate_DamageElectric;

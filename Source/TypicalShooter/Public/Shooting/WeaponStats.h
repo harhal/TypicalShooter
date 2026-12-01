@@ -10,7 +10,8 @@ class UAbilitySystemComponent;
 
 namespace WeaponStats
 {
-	/** Weapon Damage scales every damage type, Fire Rate divides the shot and burst intervals. */
+	/** Weapon Damage scales every damage type, Fire Rate divides the shot and burst intervals, Accuracy divides the aim
+	 *  kick and the spread growth (R12). */
 	TYPICALSHOOTER_API void Apply(FAttackStats& Stats, const UAbilitySystemComponent& Asc);
 
 	/** ReadStats of Slot with Apply on top: what a shot of the weapon uses. */

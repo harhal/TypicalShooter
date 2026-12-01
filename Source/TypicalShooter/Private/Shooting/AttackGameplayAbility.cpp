@@ -6,6 +6,7 @@
 #include "PowerGrid/SourceAmmoComponent.h"
 #include "Shooting/ShotAim.h"
 #include "Shooting/ShotProjectile.h"
+#include "Shooting/WeaponKickComponent.h"
 #include "Shooting/WeaponStats.h"
 #include "Stats/CharacterStats.h"
 #include "TimerManager.h"
@@ -83,9 +84,22 @@ void UAttackGameplayAbility::OnBurstIntervalElapsed()
 
 void UAttackGameplayAbility::FireShot()
 {
-	UAbilitySystemComponent* Asc = GetAbilitySystemComponentFromActorInfo();
-	SpawnProjectiles(WeaponStats::Read(*Asc, Slot));
+	const FAttackStats Stats = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot);
+	// The shot uses the spread reached so far, then grows it and kicks the aim (R12).
+	const double Now = GetWorld()->GetTimeSeconds();
+	SpawnProjectiles(Stats, Spread.Get(Now, Stats.SpreadRecovery));
+	Spread.AddShot(Now, Stats.SpreadRecovery, Stats.SpreadPerShot, Stats.SpreadMax);
+	KickAim(Stats);
 	ReportUse();
+}
+
+void UAttackGameplayAbility::KickAim(const FAttackStats& Stats) const
+{
+	const AActor* Avatar = GetAvatarActorFromActorInfo();
+	if (UWeaponKickComponent* Kick = Avatar ? Avatar->FindComponentByClass<UWeaponKickComponent>() : nullptr)
+	{
+		Kick->Kick(Stats.RecoilPitch, Stats.RecoilYaw);
+	}
 }
 
 void UAttackGameplayAbility::ReportUse() const
@@ -99,11 +113,12 @@ void UAttackGameplayAbility::ReportUse() const
 	}
 }
 
-void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats) const
+void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const float SpreadDegrees) const
 {
 	AActor* Avatar = GetAvatarActorFromActorInfo();
 	const FShotAim Aim = FShotAim::Compute(*Avatar, Stats.FireEndDistance);
-	const FVector AimDirection = ShotMath::AimDirection(Aim.Muzzle, Aim.AimPoint, Aim.ViewDirection);
+	const FVector AimDirection = FWeaponSpread::Deviate(
+		ShotMath::AimDirection(Aim.Muzzle, Aim.AimPoint, Aim.ViewDirection), SpreadDegrees);
 
 	FProjectileShotParams Params;
 	Params.Damage = Stats.Damage;

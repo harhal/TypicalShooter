@@ -113,6 +113,11 @@ FAttackStats UAttackAttributeSet::ReadStats(const UAbilitySystemComponent& Asc, 
 	Stats.ProjectileSpeed = Read(EAttackAttribute::ProjectileSpeed);
 	Stats.GravityScale = Read(EAttackAttribute::GravityScale);
 	Stats.DamageLoss = Read(EAttackAttribute::DamageLoss);
+	Stats.RecoilPitch = Read(EAttackAttribute::RecoilPitch);
+	Stats.RecoilYaw = Read(EAttackAttribute::RecoilYaw);
+	Stats.SpreadPerShot = Read(EAttackAttribute::SpreadPerShot);
+	Stats.SpreadMax = Read(EAttackAttribute::SpreadMax);
+	Stats.SpreadRecovery = Read(EAttackAttribute::SpreadRecovery);
 
 	// Damage attributes follow the order of ShootingTags::GetDamageTypes().
 	const TConstArrayView<FGameplayTag> DamageTypes = ShootingTags::GetDamageTypes();
@@ -125,34 +130,6 @@ FAttackStats UAttackAttributeSet::ReadStats(const UAbilitySystemComponent& Asc, 
 		}
 	}
 	return Stats;
-}
-
-void UAttackAttributeSet::AddToStats(FAttackStats& Stats, const EAttackAttribute Attribute, const float Value)
-{
-	auto Add = [Attribute, Value](float& Field) { Field = ClampValue(Attribute, Field + Value); };
-	switch (Attribute)
-	{
-	case EAttackAttribute::FireStartDistance: Add(Stats.FireStartDistance); break;
-	case EAttackAttribute::FireEndDistance: Add(Stats.FireEndDistance); break;
-	case EAttackAttribute::PatternScale: Add(Stats.PatternScale); break;
-	case EAttackAttribute::ShotInterval: Add(Stats.ShotInterval); break;
-	case EAttackAttribute::BurstInterval: Add(Stats.BurstInterval); break;
-	case EAttackAttribute::ProjectileSpeed: Add(Stats.ProjectileSpeed); break;
-	case EAttackAttribute::GravityScale: Add(Stats.GravityScale); break;
-	case EAttackAttribute::DamageLoss: Add(Stats.DamageLoss); break;
-	case EAttackAttribute::ShotsPerBurst:
-	case EAttackAttribute::Count:
-		break; // not per-shot parameters
-	default:
-	{
-		const int32 TypeIndex = static_cast<int32>(Attribute) - static_cast<int32>(EAttackAttribute::DamagePhysical);
-		const FGameplayTag Type = ShootingTags::GetDamageTypes()[TypeIndex];
-		float& Amount = Stats.Damage.Amounts.FindOrAdd(Type);
-		Amount = FMath::Max(Amount + Value, 0.f);
-		break;
-	}
-	}
-	Stats.FireEndDistance = FMath::Max(Stats.FireEndDistance, Stats.FireStartDistance);
 }
 
 float UAttackAttributeSet::ClampValue(const EAttackAttribute Attribute, const float Value)
@@ -209,6 +186,11 @@ void UAttackAttributeSet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	TS_REP_ATTACK_ATTRIBUTE(ProjectileSpeed)
 	TS_REP_ATTACK_ATTRIBUTE(GravityScale)
 	TS_REP_ATTACK_ATTRIBUTE(DamageLoss)
+	TS_REP_ATTACK_ATTRIBUTE(RecoilPitch)
+	TS_REP_ATTACK_ATTRIBUTE(RecoilYaw)
+	TS_REP_ATTACK_ATTRIBUTE(SpreadPerShot)
+	TS_REP_ATTACK_ATTRIBUTE(SpreadMax)
+	TS_REP_ATTACK_ATTRIBUTE(SpreadRecovery)
 	TS_REP_ATTACK_ATTRIBUTE(DamagePhysical)
 	TS_REP_ATTACK_ATTRIBUTE(DamageAcid)
 	TS_REP_ATTACK_ATTRIBUTE(DamageElectric)

@@ -28,6 +28,16 @@ enum class EAttackAttribute : uint8
 	ProjectileSpeed,
 	GravityScale,
 	DamageLoss,
+	/** Aim kick up per shot, degrees (receiver abilities R12). Keep the recoil block before the damage block. */
+	RecoilPitch,
+	/** Largest random sideways aim kick per shot, degrees. */
+	RecoilYaw,
+	/** Spread added per shot, degrees of random deviation of the shot direction. */
+	SpreadPerShot,
+	/** Largest spread, degrees. */
+	SpreadMax,
+	/** Spread lost per second. */
+	SpreadRecovery,
 	DamagePhysical,
 	DamageAcid,
 	DamageElectric,
@@ -66,6 +76,13 @@ struct TYPICALSHOOTER_API FAttackStats
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float ProjectileSpeed = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float GravityScale = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float DamageLoss = 1.f;
+	/** Aim kick per shot: pitch up and largest random yaw, degrees (receiver abilities R12). */
+	UPROPERTY(BlueprintReadOnly, Category = "Attack") float RecoilPitch = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Attack") float RecoilYaw = 0.f;
+	/** Spread growth per shot, its maximum (degrees) and recovery (degrees per second). */
+	UPROPERTY(BlueprintReadOnly, Category = "Attack") float SpreadPerShot = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Attack") float SpreadMax = 0.f;
+	UPROPERTY(BlueprintReadOnly, Category = "Attack") float SpreadRecovery = 0.f;
 	/** Damage per hit by type (Damage.Type.* tags). */
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") FShotDamage Damage;
 };

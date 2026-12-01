@@ -7,6 +7,7 @@
 #include "Abilities/GameplayAbility.h"
 #include "Shooting/AttackTypes.h"
 #include "Shooting/ShotPattern.h"
+#include "Shooting/WeaponSpread.h"
 #include "AttackGameplayAbility.generated.h"
 
 class AShotProjectile;
@@ -42,8 +43,10 @@ private:
 
 	/** Spawns the pattern's projectiles (attacks have no clip, power grid R9a). */
 	void FireShot();
-	/** Spawns the shot's projectiles towards the aim point. */
-	void SpawnProjectiles(const FAttackStats& Stats) const;
+	/** Spawns the shot's projectiles towards the aim point, the whole pattern deviated by up to SpreadDegrees. */
+	void SpawnProjectiles(const FAttackStats& Stats, float SpreadDegrees) const;
+	/** Asks the avatar's kick component to kick the aim (R12). */
+	void KickAim(const FAttackStats& Stats) const;
 	/** Tells the power sources feeding this ability's receiver that it was used once (power grid R9b). */
 	void ReportUse() const;
 
@@ -51,5 +54,7 @@ private:
 	void SetTimer(float Delay, void (UAttackGameplayAbility::*Callback)());
 
 	int32 ShotsLeftInBurst = 0;
+	/** Spread of this weapon (one ability instance per actor). */
+	FWeaponSpread Spread;
 	FTimerHandle Timer;
 };
