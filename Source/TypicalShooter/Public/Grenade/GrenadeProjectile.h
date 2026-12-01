@@ -1,0 +1,49 @@
+// Thrown grenade (receiver abilities R13-R15): bounces and rolls (projectile movement with bounce and friction), keeps
+// the snapshot it was thrown with and explodes with its explosion behavior when the fuse ends (server).
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "Grenade/GrenadeTypes.h"
+#include "GrenadeProjectile.generated.h"
+
+class UProjectileMovementComponent;
+class USphereComponent;
+class UStaticMeshComponent;
+
+UCLASS()
+class TYPICALSHOOTER_API AGrenadeProjectile : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AGrenadeProjectile();
+
+	/** Spawns a grenade at Location flying with Velocity; the fuse starts now. Owner / instigator: the thrower. */
+	static AGrenadeProjectile* Throw(UWorld* World, const FVector& Location, const FVector& Velocity,
+		const FGrenadeSnapshot& Snapshot, AActor* Thrower, TSubclassOf<AGrenadeProjectile> Class = nullptr);
+
+	const FGrenadeSnapshot& GetSnapshot() const { return Snapshot; }
+
+	/** Runs the explosion behavior here and removes the grenade (server). */
+	void Explode();
+
+protected:
+	virtual void BeginPlay() override;
+
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<USphereComponent> Collision;
+
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> Mesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UProjectileMovementComponent> Movement;
+
+private:
+	UPROPERTY()
+	FGrenadeSnapshot Snapshot;
+
+	FTimerHandle FuseTimer;
+};
