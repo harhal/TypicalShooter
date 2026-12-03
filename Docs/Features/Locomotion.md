@@ -175,7 +175,14 @@
   Активные состояния — `FGameplayTagContainer` тегов `Movement.State.*` (`SetStateActive` / `IsStateActive`);
   `GetMaxSpeed` / `GetMaxAcceleration` умножают базовые значения на произведение `StateModifiers` активных состояний
   (`FMovementStateModifiers`: множители скорости и ускорения). По умолчанию `Movement.State.Sprinting` → скорость × 1.5.
-  Предсказания состояний пока нет — оно приходит вместе со спринтом (итерация 2).
+  Состояния **запрашивают** (`SetStateRequested`, это делают абилки): перед каждым шагом движения
+  (`UpdateCharacterStateBeforeMovement`) состояние активно, пока запрошено и выполнены его условия (`CanEnterState`;
+  спринт — на земле, ввод не дальше `SprintMaxInputAngle` = 45° от направления корпуса). Снятый запрос выключает
+  состояние; `SetStateActive` — прямое включение без условий (тесты, будущие косметические состояния).
+- Предсказание: `FTSSavedMove` (`Private/Movement/TSSavedMove.h`) хранит запрошенные состояния; на проводе это биты
+  compressed flags по таблице `MovementStateFlags` (спринт — `FLAG_Custom_0`, `FLAG_Custom_1..3` свободны под
+  присед / подкат / стену). Сервер восстанавливает запросы в `UpdateFromCompressedFlags`, клиент — при повторе ходов
+  (`PrepMoveFor`). Новое предсказываемое состояние — строка в таблице `MovementStateFlags.cpp`.
 - Теги — `Movement/MovementTags.h` (`Movement.State`, `Movement.State.Sprinting`).
 - `UMovementAttributeSet::MaxWalkSpeed` — базовая скорость ходьбы; `UMovementAttributesComponent` засевает её из
   движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
@@ -432,6 +439,9 @@ Game Animation Sample (Epic) — локомоушн и переходы на Man
 Есть: `TypicalShooter.Locomotion.Movement.*` (`Private/Tests/LocomotionMovementTest.cpp`) — модификаторы активных
 состояний (скорость, ускорение, состояние без записи ничего не меняет), атрибут `MaxWalkSpeed` засевается и управляет
 движением, игрок и враги используют `UTSCharacterMovementComponent`.
+`TypicalShooter.Locomotion.Sprint.*` (`LocomotionSprintTest.cpp`, тестовый персонаж `Tests/LocomotionTestCharacter.h`
+на полу в мире без PIE) — запрошенный спринт активен только на земле и при вводе в конусе вперёд, ускоряет бег,
+снятие запроса его выключает; биты compressed flags для предсказываемых состояний.
 
 План:
 
@@ -450,8 +460,11 @@ Game Animation Sample (Epic) — локомоушн и переходы на Man
 - [x] 1. Каркас движения: `UTSCharacterMovementComponent` у игрока и врагов; состояния движения — теги
   `Movement.State.*` с таблицей модификаторов скорости / ускорения; атрибут `MaxWalkSpeed` — тест:
   `TypicalShooter.Locomotion.Movement.*`
-- [ ] 2. Спринт (R2): абилка + состояние `Movement.State.Sprinting` + флаг предсказания в `FSavedMove`, ввод
-  (клавиатура / геймпад), только вперёд, атака отменяет спринт — тест: `TypicalShooter.Locomotion.Sprint.*`
+- [x] 2a. Спринт, движение (R2): запрос состояний (`SetStateRequested`) + условия входа (спринт — на земле, ввод в
+  конусе вперёд), флаг предсказания в `FSavedMove` — тест: `TypicalShooter.Locomotion.Sprint.Conditions`,
+  `.PredictionFlags`
+- [ ] 2b. Спринт, действие (R2): абилка `Ability.Movement.Sprint` (запрашивает состояние), ввод (клавиатура /
+  геймпад), атака отменяет спринт — тест: `TypicalShooter.Locomotion.Sprint.*`
 - [ ] 3. Анимационное состояние (R9): `UTSLocomotionAnimInstance` + `FLocomotionAnimState` (скорость, направление
   относительно корпуса, на земле, aim, теги состояний) — тест: `TypicalShooter.Locomotion.Anim.*`
 - [ ] 4. `ABP_Humanoid_Base` (слоты `UpperBody` / `Additive` / `FullBody`), интерфейс `ALI_Stance`, `ABP_Layer_Rifle`
