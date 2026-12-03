@@ -43,6 +43,8 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	Movement->bUseRVOAvoidance = true;
 	Movement->AvoidanceConsiderationRadius = 400.f;
 	Movement->AvoidanceWeight = 0.5f;
+	Movement->RotationRate = FRotator(0.f, 540.f, 0.f);
+	ApplyOrientationMode(EEnemyOrientationMode::OrientToMovement);
 
 	AIControllerClass = AEnemyAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
@@ -52,6 +54,21 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	AttackStats = {
 		{ A::FireEndDistance, 5000.f }, { A::ShotsPerBurst, 3.f }, { A::ShotInterval, 0.15f }, { A::BurstInterval, 1.5f },
 		{ A::ProjectileSpeed, 2500.f }, { A::DamagePhysical, 4.f } };
+}
+
+void AEnemyCharacter::SetHasTarget(const bool bHasTarget)
+{
+	ApplyOrientationMode(bHasTarget ? CombatOrientation : EEnemyOrientationMode::OrientToMovement);
+}
+
+void AEnemyCharacter::ApplyOrientationMode(const EEnemyOrientationMode Mode)
+{
+	OrientationMode = Mode;
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	// The movement component turns the body at RotationRate in both modes: no snapping to the controller.
+	bUseControllerRotationYaw = false;
+	Movement->bUseControllerDesiredRotation = Mode == EEnemyOrientationMode::Strafe;
+	Movement->bOrientRotationToMovement = Mode == EEnemyOrientationMode::OrientToMovement;
 }
 
 UAbilitySystemComponent* AEnemyCharacter::GetAbilitySystemComponent() const

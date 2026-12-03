@@ -18,6 +18,16 @@ class UHealthAttributeSet;
 class UHealthComponent;
 class AEnemyCharacter;
 
+/** How an enemy turns while moving (locomotion R14). */
+UENUM(BlueprintType)
+enum class EEnemyOrientationMode : uint8
+{
+	/** Faces the controller's focus (the target) and moves sideways / backwards: directional animations. */
+	Strafe,
+	/** Turns towards where it moves. */
+	OrientToMovement,
+};
+
 DECLARE_MULTICAST_DELEGATE_OneParam(FEnemyDiedNative, AEnemyCharacter*);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEnemyDiedDynamic, AEnemyCharacter*, Enemy);
 
@@ -77,6 +87,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Attack")
 	void UpdateFiring(const AActor* Target);
 
+	/** Orientation while the enemy has a target; without one it always turns to its movement. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Movement")
+	EEnemyOrientationMode CombatOrientation = EEnemyOrientationMode::Strafe;
+
+	/** Called by the AI controller when it gains / loses a target: switches the orientation mode. */
+	void SetHasTarget(bool bHasTarget);
+
+	UFUNCTION(BlueprintPure, Category = "Enemy|Movement")
+	EEnemyOrientationMode GetOrientationMode() const { return OrientationMode; }
+
 	/** Seconds the dead body stays before it is destroyed. */
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01))
 	float DeathLifeSpan = 0.1f;
@@ -98,8 +118,11 @@ private:
 	void GrantAttack();
 	void Die();
 
+	void ApplyOrientationMode(EEnemyOrientationMode Mode);
+
 	FEnemyDiedNative DiedDelegate;
 	bool bDead = false;
+	EEnemyOrientationMode OrientationMode = EEnemyOrientationMode::OrientToMovement;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UAbilitySystemComponent> Gas;

@@ -197,6 +197,11 @@
   `Movement.State.*`. `LocomotionAnimState::Gather` снимает входы с персонажа, `Compute` — чистая функция.
   `UTSLocomotionAnimInstance` (abstract) — база будущих ABP: снимок в `NativeUpdateAnimation`, расчёт в
   `NativeThreadSafeUpdateAnimation`; в ABP — `GetLocomotionState()` и `HasMovementState(Tag)` (thread-safe).
+- Ориентация врагов: `EEnemyOrientationMode` (`Strafe` / `OrientToMovement`) у `AEnemyCharacter`;
+  `CombatOrientation` (по умолчанию `Strafe`) — режим, пока есть цель; без цели — всегда по движению.
+  `AEnemyAIController` вызывает `SetHasTarget` при смене цели и в `StopCombat`. Корпус поворачивает компонент движения
+  (`RotationRate` 540°/с, `bUseControllerDesiredRotation` к фокусу контроллера), рывков к цели больше нет
+  (раньше враг мгновенно разворачивался через `bUseControllerRotationYaw`).
 - `UMovementAttributeSet::MaxWalkSpeed` — базовая скорость ходьбы; `UMovementAttributesComponent` засевает её из
   движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
   `GetMirroredAttributes`). Есть только у игрока (у врагов нет набора атрибутов движения).
@@ -459,6 +464,8 @@ Game Animation Sample (Epic) — локомоушн и переходы на Man
 `LocomotionSprintAbilityTest.cpp`). Общий фикстур — `Tests/LocomotionTestFixture.h`.
 `TypicalShooter.Locomotion.Anim.*` (`LocomotionAnimTest.cpp`) — направление относительно корпуса и гистерезис,
 aim / воздух, снятие входов с бегущего персонажа.
+`TypicalShooter.Locomotion.Enemy.*` (`LocomotionEnemyTest.cpp`) — без цели по движению, с целью стрейф и плавный
+поворот к ней, режим боя задаётся классом.
 
 План:
 
@@ -472,7 +479,8 @@ aim / воздух, снятие входов с бегущего персона
 
 ## План итераций
 
-**Этап 1 (сейчас), ветка `feature/locomotion`:**
+**Этап 1 (сейчас), ветка `feature/locomotion`.** Порядок: C++-итерации (5–7) идут раньше итерации 4 — ассеты ABP
+собираются одним заходом с открытым редактором.
 
 - [x] 1. Каркас движения: `UTSCharacterMovementComponent` у игрока и врагов; состояния движения — теги
   `Movement.State.*` с таблицей модификаторов скорости / ускорения; атрибут `MaxWalkSpeed` — тест:
@@ -487,8 +495,8 @@ aim / воздух, снятие входов с бегущего персона
 - [ ] 4. `ABP_Humanoid_Base` (слоты `UpperBody` / `Additive` / `FullBody`), интерфейс `ALI_Stance`, `ABP_Layer_Rifle`
   на имеющихся анимациях винтовки; TP-тело игрока и `BP_Enemy` переводятся на него — ручная проверка в PIE +
   `TypicalShooter.Locomotion.Anim.OnCharacters`
-- [ ] 5. Враги (R14): режим ориентации `Strafe` лицом к цели, aim offset на цель, оружие в руках — тест:
-  `TypicalShooter.Locomotion.Enemy.*`
+- [x] 5. Враги (R14): режим ориентации `Strafe` лицом к цели (плавный поворот), без цели — по движению — тест:
+  `TypicalShooter.Locomotion.Enemy.*`. Aim offset на цель и оружие в руках — в итерации 4 (ассеты).
 - [ ] 6. Действия (R8a, R8b): `UCharacterAnimSet` + `PlayAction(Tag)` — выстрел (TP игрока и врагов, FP-руки),
   интеракция (аддитив, TP + FP) — тест: `TypicalShooter.Locomotion.Actions.*`
 - [ ] 7. FP-руки и камера (R13, R7): процедурные bob / sway, поза спринта, FOV спринта через компонент эффектов
