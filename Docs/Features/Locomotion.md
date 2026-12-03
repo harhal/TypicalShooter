@@ -214,6 +214,12 @@
   тег `Movement.State.*` → `FCameraStateEffect` (пока смещение FOV; по умолчанию спринт +8°). Каждый кадр FOV
   первой камеры владельца плавно (`BlendSpeed`) идёт к базе (FOV на `BeginPlay`) + сумме смещений активных
   состояний; `bEnabled = false` — без эффектов (под будущую настройку комфорта).
+- FP-руки: `FirstPersonArmsMotion::Step` (`Animation/FirstPersonArmsMotion.h`, чистая функция) — покачивание от
+  скорости (цикл на `BobStride` пройденного пути, амплитуда ∝ скорости, плавно гаснет), отставание (sway) от скорости
+  поворота взгляда (ограничено `SwayMax`, возвращается), поза спринта (опущено / повёрнуто, плавно). Результат —
+  `FFirstPersonArmsPose` (смещение и поворот в пространстве камеры). `UTSFirstPersonArmsAnimInstance` (наследник
+  `UTSLocomotionAnimInstance`) считает его каждый кадр; ABP рук применяет к костям рук (не к мешу: на нём висит камера)
+  — в итерации 4. Настройки — `ArmsSettings` в ABP.
 - `UMovementAttributeSet::MaxWalkSpeed` — базовая скорость ходьбы; `UMovementAttributesComponent` засевает её из
   движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
   `GetMirroredAttributes`). Есть только у игрока (у врагов нет набора атрибутов движения).
@@ -482,6 +488,8 @@ aim / воздух, снятие входов с бегущего персона
 `PlayLocalAction` играют действие, выстрел играет `Action.Fire`, компонент есть у игрока и врагов.
 `TypicalShooter.Locomotion.Camera.*` (`LocomotionCameraTest.cpp`) — целевой FOV по активным состояниям и выключатель,
 плавное расширение FOV при спринте и возврат, компонент у игрока.
+`TypicalShooter.Locomotion.Arms.*` (`LocomotionArmsTest.cpp`) — покачивание растёт со скоростью и гаснет, sway
+отстаёт от поворота и возвращается, поза спринта входит и выходит.
 
 План:
 
@@ -517,7 +525,7 @@ aim / воздух, снятие входов с бегущего персона
   интеракция (аддитив, TP + FP) — тест: `TypicalShooter.Locomotion.Actions.*`
 - [x] 7a. Камера (R7): FOV спринта через компонент эффектов камеры по тегам состояний, отключаемый — тест:
   `TypicalShooter.Locomotion.Camera.*`
-- [ ] 7b. FP-руки (R13): процедурные bob / sway / поза спринта (расчёт в C++, применение в ABP рук) — тест:
+- [x] 7b. FP-руки (R13): процедурные bob / sway / поза спринта (расчёт в C++, применение в ABP рук) — тест:
   `TypicalShooter.Locomotion.Arms.*`
 - [ ] 8. Спринт на TP-теле (R12): ускоренный цикл бега / stride warping до появления анимации спринта — ручная проверка
 - [ ] 9. По желанию: хит-реакции и рэгдолл врагов (R19, R20) — тест: `TypicalShooter.Locomotion.Enemy.HitReact` / ручная

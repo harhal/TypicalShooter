@@ -28,6 +28,6 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Locomotion")
 	FLocomotionAnimState Locomotion;
 
-private:
+	/** Game-thread snapshot of the owner (worker-thread input of the derived instances too). */
 	FLocomotionAnimInputs Inputs;
 };
