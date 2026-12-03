@@ -85,6 +85,10 @@ included by bare filename.
   tasks, update that feature's doc (status, sections, "Сверено с кодом" date) in the same commit.
   A new feature gets a new doc from the template plus a row in the index.
 
+- Art direction (`Docs/ArtDirection.md`, in Russian): low poly styled as retro pixel art, high-contrast colours for
+  readability, setting = demons / hell / occultism × cyberpunk / corporate futurism. Check any new visual asset against
+  it (realistic meshes are out; their animations are fine).
+
 ## Feature workflow
 
 Features are built on a `feature/<name>` branch in small test-first iterations (one focused commit
