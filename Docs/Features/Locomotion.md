@@ -191,6 +191,12 @@
   `EAttackInputID::Sprint`). Ввод — в `UAttackInputComponent`: **Left Shift** удержанием, **L3** переключением
   (нажатие включает, повторное выключает; если спринт отменила атака, следующее нажатие снова включает). Пока открыт
   инвентарь, включить спринт нельзя.
+- Анимационное состояние — `FLocomotionAnimState` (`Animation/LocomotionAnimState.h`): скорость на земле, вертикальная
+  скорость, угол движения относительно корпуса и кардинальное направление (F / B / L / R, гистерезис 15° у границ,
+  стоя сохраняется последнее), движется / ускоряется / на земле, aim pitch / yaw относительно корпуса, активные теги
+  `Movement.State.*`. `LocomotionAnimState::Gather` снимает входы с персонажа, `Compute` — чистая функция.
+  `UTSLocomotionAnimInstance` (abstract) — база будущих ABP: снимок в `NativeUpdateAnimation`, расчёт в
+  `NativeThreadSafeUpdateAnimation`; в ABP — `GetLocomotionState()` и `HasMovementState(Tag)` (thread-safe).
 - `UMovementAttributeSet::MaxWalkSpeed` — базовая скорость ходьбы; `UMovementAttributesComponent` засевает её из
   движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
   `GetMirroredAttributes`). Есть только у игрока (у врагов нет набора атрибутов движения).
@@ -451,6 +457,8 @@ Game Animation Sample (Epic) — локомоушн и переходы на Man
 снятие запроса его выключает; биты compressed flags для предсказываемых состояний; абилка спринта запрашивает
 состояние, пока кнопка зажата (`Sprint.Ability`); атака отменяет спринт (`Sprint.AttackCancels`,
 `LocomotionSprintAbilityTest.cpp`). Общий фикстур — `Tests/LocomotionTestFixture.h`.
+`TypicalShooter.Locomotion.Anim.*` (`LocomotionAnimTest.cpp`) — направление относительно корпуса и гистерезис,
+aim / воздух, снятие входов с бегущего персонажа.
 
 План:
 
@@ -474,7 +482,7 @@ Game Animation Sample (Epic) — локомоушн и переходы на Man
   `.PredictionFlags`
 - [x] 2b. Спринт, действие (R2): абилка `Ability.Movement.Sprint` (запрашивает состояние), ввод (клавиатура /
   геймпад), атака отменяет спринт — тест: `TypicalShooter.Locomotion.Sprint.*`
-- [ ] 3. Анимационное состояние (R9): `UTSLocomotionAnimInstance` + `FLocomotionAnimState` (скорость, направление
+- [x] 3. Анимационное состояние (R9): `UTSLocomotionAnimInstance` + `FLocomotionAnimState` (скорость, направление
   относительно корпуса, на земле, aim, теги состояний) — тест: `TypicalShooter.Locomotion.Anim.*`
 - [ ] 4. `ABP_Humanoid_Base` (слоты `UpperBody` / `Additive` / `FullBody`), интерфейс `ALI_Stance`, `ABP_Layer_Rifle`
   на имеющихся анимациях винтовки; TP-тело игрока и `BP_Enemy` переводятся на него — ручная проверка в PIE +
