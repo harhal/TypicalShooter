@@ -12,6 +12,7 @@
 
 class UAmmoAttributeSet;
 class UCharacterActionAnimComponent;
+class UCameraStateEffectsComponent;
 class UAttackAttributeSet;
 class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
@@ -130,6 +131,10 @@ protected:
 	/** One-shot animations (fire, interact) from the character's anim set (locomotion). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Animation", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UCharacterActionAnimComponent> ActionAnims;
+
+	/** First person camera reactions to movement states (sprint field of view; locomotion R7). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Camera", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UCameraStateEffectsComponent> CameraEffects;
 
 	/** Ground jump, granted on the server at BeginPlay and bound to the jump button (EAttackInputID::Jump). */
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")

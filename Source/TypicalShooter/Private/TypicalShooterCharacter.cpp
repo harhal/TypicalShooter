@@ -12,6 +12,7 @@
 #include "InventoryComponent.h"
 #include "Movement/JumpGameplayAbility.h"
 #include "Movement/MovementAttributeSet.h"
+#include "Movement/CameraStateEffectsComponent.h"
 #include "Movement/MovementAttributesComponent.h"
 #include "Movement/SprintGameplayAbility.h"
 #include "Movement/TSCharacterMovementComponent.h"
@@ -82,6 +83,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	MovementAttributeSet = CreateDefaultSubobject<UMovementAttributeSet>(TEXT("Movement Attribute Set"));
 	MovementAttributes = CreateDefaultSubobject<UMovementAttributesComponent>(TEXT("Movement Attributes"));
 	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
+	CameraEffects = CreateDefaultSubobject<UCameraStateEffectsComponent>(TEXT("Camera Effects"));
 	JumpAbility = UJumpGameplayAbility::StaticClass();
 	SprintAbility = USprintGameplayAbility::StaticClass();
 
