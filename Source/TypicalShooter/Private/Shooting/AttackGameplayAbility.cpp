@@ -1,6 +1,8 @@
 #include "Shooting/AttackGameplayAbility.h"
 
 #include "AbilitySystemComponent.h"
+#include "Animation/CharacterActionAnimComponent.h"
+#include "Animation/CharacterActionTags.h"
 #include "Movement/MovementTags.h"
 #include "Engine/World.h"
 #include "InventoryItem.h"
@@ -94,6 +96,16 @@ void UAttackGameplayAbility::FireShot()
 	Spread.AddShot(Now, Stats.SpreadRecovery, Stats.SpreadPerShot, Stats.SpreadMax);
 	KickAim(Stats);
 	ReportUse();
+	PlayFireAction();
+}
+
+void UAttackGameplayAbility::PlayFireAction() const
+{
+	const AActor* Avatar = GetAvatarActorFromActorInfo();
+	if (UCharacterActionAnimComponent* Actions = Avatar ? Avatar->FindComponentByClass<UCharacterActionAnimComponent>() : nullptr)
+	{
+		Actions->PlayAction(CharacterActionTags::Action_Fire);
+	}
 }
 
 void UAttackGameplayAbility::KickAim(const FAttackStats& Stats) const

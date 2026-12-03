@@ -202,6 +202,14 @@
   `AEnemyAIController` вызывает `SetHasTarget` при смене цели и в `StopCombat`. Корпус поворачивает компонент движения
   (`RotationRate` 540°/с, `bUseControllerDesiredRotation` к фокусу контроллера), рывков к цели больше нет
   (раньше враг мгновенно разворачивался через `bUseControllerRotationYaw`).
+- Разовые анимации: теги `Action.*` (`Animation/CharacterActionTags.h`: `Action.Fire`, `Action.Interact`);
+  `UCharacterAnimSet` (data asset на тип персонажа) — тег → монтаж отдельно для полного тела (`ThirdPersonActions`) и
+  FP-рук (`FirstPersonActions`). `UCharacterActionAnimComponent` (у игрока и врагов, поле `AnimSet`):
+  `PlayAction(Tag)` — на сервере, unreliable multicast всем; `PlayLocalAction(Tag)` — у владельца сразу, остальным
+  через сервер (владельцу второй раз не играет). Монтаж ставится на `GetMesh()` (вид от 3-го лица) и на меши с
+  `FirstPersonPrimitiveType::FirstPerson` (руки). Подключено: каждый выстрел `UAttackGameplayAbility` →
+  `Action.Fire` (`PlayFireAction`); `PrimaryInteract` контроллера после взаимодействия → `Action.Interact`
+  (`PlayInteractAction`). Пока у персонажей нет `AnimSet` — анимаций нет, только событие (итерация 4 / ассеты).
 - `UMovementAttributeSet::MaxWalkSpeed` — базовая скорость ходьбы; `UMovementAttributesComponent` засевает её из
   движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
   `GetMirroredAttributes`). Есть только у игрока (у врагов нет набора атрибутов движения).
@@ -466,6 +474,8 @@ Game Animation Sample (Epic) — локомоушн и переходы на Man
 aim / воздух, снятие входов с бегущего персонажа.
 `TypicalShooter.Locomotion.Enemy.*` (`LocomotionEnemyTest.cpp`) — без цели по движению, с целью стрейф и плавный
 поворот к ней, режим боя задаётся классом.
+`TypicalShooter.Locomotion.Actions.*` (`LocomotionActionsTest.cpp`) — поиск монтажа в наборе по виду, `PlayAction` /
+`PlayLocalAction` играют действие, выстрел играет `Action.Fire`, компонент есть у игрока и врагов.
 
 План:
 
@@ -497,7 +507,7 @@ aim / воздух, снятие входов с бегущего персона
   `TypicalShooter.Locomotion.Anim.OnCharacters`
 - [x] 5. Враги (R14): режим ориентации `Strafe` лицом к цели (плавный поворот), без цели — по движению — тест:
   `TypicalShooter.Locomotion.Enemy.*`. Aim offset на цель и оружие в руках — в итерации 4 (ассеты).
-- [ ] 6. Действия (R8a, R8b): `UCharacterAnimSet` + `PlayAction(Tag)` — выстрел (TP игрока и врагов, FP-руки),
+- [x] 6. Действия (R8a, R8b): `UCharacterAnimSet` + `PlayAction(Tag)` — выстрел (TP игрока и врагов, FP-руки),
   интеракция (аддитив, TP + FP) — тест: `TypicalShooter.Locomotion.Actions.*`
 - [ ] 7. FP-руки и камера (R13, R7): процедурные bob / sway, поза спринта, FOV спринта через компонент эффектов
   камеры — тест: `TypicalShooter.Locomotion.Camera.*`

@@ -12,6 +12,7 @@
 #include "EnemyCharacter.generated.h"
 
 class UAttackAttributeSet;
+class UCharacterActionAnimComponent;
 class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
@@ -132,6 +133,10 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UGasDamageReceiverComponent> DamageReceiver;
+
+	/** One-shot animations (fire) from this enemy type's anim set (locomotion). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UCharacterActionAnimComponent> ActionAnims;
 
 	/** Projectiles start here (tagged "Muzzle"). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")

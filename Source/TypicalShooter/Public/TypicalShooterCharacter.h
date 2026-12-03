@@ -11,6 +11,7 @@
 #include "TypicalShooterCharacter.generated.h"
 
 class UAmmoAttributeSet;
+class UCharacterActionAnimComponent;
 class UAttackAttributeSet;
 class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
@@ -125,6 +126,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category ="Movement")
 	TObjectPtr<UMovementAttributesComponent> MovementAttributes;
+
+	/** One-shot animations (fire, interact) from the character's anim set (locomotion). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Animation", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UCharacterActionAnimComponent> ActionAnims;
 
 	/** Ground jump, granted on the server at BeginPlay and bound to the jump button (EAttackInputID::Jump). */
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")
