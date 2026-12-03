@@ -36,6 +36,8 @@ void UAttackInputComponent::BindInput(UEnhancedInputComponent& Input)
 	Bind(PrimaryAction, EAttackInputID::PrimaryAttack);
 	Bind(GrenadeAction, EAttackInputID::Grenade);
 	Bind(ShieldAction, EAttackInputID::Shield);
+	Bind(SprintAction, EAttackInputID::Sprint);
+	Input.BindAction(SprintToggleAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleSprintToggle);
 	AddMappingContext();
 }
 
@@ -49,6 +51,8 @@ void UAttackInputComponent::CreateInput()
 	PrimaryAction = MakeAction(this, TEXT("IA_PrimaryAttack_Generated"));
 	GrenadeAction = MakeAction(this, TEXT("IA_Grenade_Generated"));
 	ShieldAction = MakeAction(this, TEXT("IA_Shield_Generated"));
+	SprintAction = MakeAction(this, TEXT("IA_Sprint_Generated"));
+	SprintToggleAction = MakeAction(this, TEXT("IA_SprintToggle_Generated"));
 
 	MappingContext = NewObject<UInputMappingContext>(this, TEXT("IMC_Attack_Generated"), RF_Transient);
 	MappingContext->MapKey(PrimaryAction, EKeys::LeftMouseButton);
@@ -58,6 +62,8 @@ void UAttackInputComponent::CreateInput()
 	// Q / LB rotate / switch grids in the inventory: its context has a higher priority and consumes them there.
 	MappingContext->MapKey(ShieldAction, EKeys::Q);
 	MappingContext->MapKey(ShieldAction, EKeys::Gamepad_LeftShoulder);
+	MappingContext->MapKey(SprintAction, EKeys::LeftShift);
+	MappingContext->MapKey(SprintToggleAction, EKeys::Gamepad_LeftThumbstick);
 }
 
 void UAttackInputComponent::AddMappingContext() const
@@ -86,6 +92,20 @@ void UAttackInputComponent::HandleReleased(const EAttackInputID Id)
 	if (UAbilitySystemComponent* Asc = GetAbilitySystem())
 	{
 		Asc->AbilityLocalInputReleased(static_cast<int32>(Id));
+	}
+}
+
+void UAttackInputComponent::HandleSprintToggle()
+{
+	UAbilitySystemComponent* Asc = GetAbilitySystem();
+	const FGameplayAbilitySpec* Spec = Asc ? Asc->FindAbilitySpecFromInputID(static_cast<int32>(EAttackInputID::Sprint)) : nullptr;
+	if (Spec && Spec->IsActive())
+	{
+		HandleReleased(EAttackInputID::Sprint);
+	}
+	else
+	{
+		HandlePressed(EAttackInputID::Sprint);
 	}
 }
 

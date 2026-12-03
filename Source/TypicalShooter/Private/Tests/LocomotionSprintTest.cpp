@@ -6,57 +6,14 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "Components/BoxComponent.h"
 #include "Movement/MovementStateFlags.h"
-#include "Movement/MovementTags.h"
-#include "Tests/LocomotionTestCharacter.h"
-#include "Tests/ShootingTestFixture.h"
-
-namespace LocomotionSprintTest
-{
-	/** AI-controlled test character standing on a large floor, facing +X. */
-	struct FRunner
-	{
-		const ShootingTest::FWorldFixture& F;
-		ALocomotionTestCharacter* Character = nullptr;
-
-		explicit FRunner(const ShootingTest::FWorldFixture& InF) : F(InF)
-		{
-			AActor* Floor = F.World->SpawnActor<AActor>();
-			UBoxComponent* Box = NewObject<UBoxComponent>(Floor);
-			Box->SetBoxExtent(FVector(20000.f, 20000.f, 10.f));
-			Box->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
-			Floor->SetRootComponent(Box);
-			Box->RegisterComponent();
-			Box->SetWorldLocation(FVector(0.f, 0.f, -10.f));
-
-			Character = F.World->SpawnActor<ALocomotionTestCharacter>(FVector(0.f, 0.f, 120.f), FRotator::ZeroRotator);
-			Character->SpawnDefaultController();
-			Movement()->MaxWalkSpeed = 600.f;
-			F.Tick(0.5f);
-		}
-
-		UTSCharacterMovementComponent* Movement() const { return Character->GetTSMovement(); }
-		bool IsSprinting() const { return Movement()->IsStateActive(MovementTags::Movement_State_Sprinting); }
-
-		/** Moves with input at YawDegrees from the character's forward for Seconds. */
-		void Run(const float YawDegrees, const float Seconds) const
-		{
-			const FVector Direction = FRotator(0.f, YawDegrees, 0.f).Vector();
-			for (float Elapsed = 0.f; Elapsed < Seconds; Elapsed += 1.f / 60.f)
-			{
-				Character->AddMovementInput(Direction, 1.f);
-				F.Tick(1.f / 60.f);
-			}
-		}
-	};
-}
+#include "Tests/LocomotionTestFixture.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionSprintConditionsTest, "TypicalShooter.Locomotion.Sprint.Conditions", ShootingTest::Flags)
 bool FLocomotionSprintConditionsTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
-	const LocomotionSprintTest::FRunner R(F);
+	const LocomotionTest::FRunner R(F);
 	if (!TestTrue(TEXT("Character stands on the floor"), R.Movement()->IsMovingOnGround()))
 	{
 		return false;

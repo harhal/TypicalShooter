@@ -12,6 +12,7 @@
 #include "Movement/JumpGameplayAbility.h"
 #include "Movement/MovementAttributeSet.h"
 #include "Movement/MovementAttributesComponent.h"
+#include "Movement/SprintGameplayAbility.h"
 #include "Movement/TSCharacterMovementComponent.h"
 #include "PowerGrid/PowerEffectsComponent.h"
 #include "PowerGrid/PowerGridComponent.h"
@@ -80,6 +81,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	MovementAttributeSet = CreateDefaultSubobject<UMovementAttributeSet>(TEXT("Movement Attribute Set"));
 	MovementAttributes = CreateDefaultSubobject<UMovementAttributesComponent>(TEXT("Movement Attributes"));
 	JumpAbility = UJumpGameplayAbility::StaticClass();
+	SprintAbility = USprintGameplayAbility::StaticClass();
 
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
 	Muzzle->SetupAttachment(FirstPersonCameraComponent);
@@ -150,6 +152,10 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 	if (JumpAbility)
 	{
 		Gas->GiveAbility(FGameplayAbilitySpec(JumpAbility, 1, static_cast<int32>(EAttackInputID::Jump), this));
+	}
+	if (SprintAbility)
+	{
+		Gas->GiveAbility(FGameplayAbilitySpec(SprintAbility, 1, static_cast<int32>(EAttackInputID::Sprint), this));
 	}
 	if (AttackDefaultsEffect)
 	{

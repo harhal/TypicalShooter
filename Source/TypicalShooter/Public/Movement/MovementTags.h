@@ -9,4 +9,7 @@ namespace MovementTags
 	/** Parent of the movement states: active states live on UTSCharacterMovementComponent and drive its modifiers. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Movement_State);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Movement_State_Sprinting);
+
+	/** Movement abilities; attacks cancel Ability.Movement.Sprint. */
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Movement_Sprint);
 }

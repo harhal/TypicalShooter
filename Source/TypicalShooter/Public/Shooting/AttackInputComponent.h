@@ -1,4 +1,5 @@
-// Attack controls of a player pawn, built in code (no assets yet): LMB / RT weapon, RMB / LT grenade, Q / LB shield.
+// Attack controls of a player pawn, built in code (no assets yet): LMB / RT weapon, RMB / LT grenade, Q / LB shield,
+// Left Shift (held) / L3 (toggle) sprint.
 // Presses go to the pawn's ASC as ability input ids (EAttackInputID); ignored while the inventory screen is open.
 
 #pragma once
@@ -32,6 +33,8 @@ private:
 	void AddMappingContext() const;
 	void HandlePressed(EAttackInputID Id);
 	void HandleReleased(EAttackInputID Id);
+	/** Gamepad toggle: presses the sprint input when the sprint ability is inactive, releases it when active. */
+	void HandleSprintToggle();
 	UAbilitySystemComponent* GetAbilitySystem() const;
 	bool IsInventoryOpen() const;
 
@@ -46,4 +49,10 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> ShieldAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> SprintAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> SprintToggleAction;
 };

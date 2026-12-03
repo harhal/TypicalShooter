@@ -130,6 +130,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")
 	TSubclassOf<UGameplayAbility> JumpAbility;
 
+	/** Sprint (locomotion R2), granted on the server at BeginPlay, bound to EAttackInputID::Sprint (Shift / L3). */
+	UPROPERTY(EditDefaultsOnly, Category ="Movement")
+	TSubclassOf<UGameplayAbility> SprintAbility;
+
 	/** Grants the abilities of the receivers working in the power grid's slots (attacks come only from them). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UReceiverAbilitiesComponent> ReceiverAbilities;

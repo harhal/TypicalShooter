@@ -183,7 +183,14 @@
   compressed flags по таблице `MovementStateFlags` (спринт — `FLAG_Custom_0`, `FLAG_Custom_1..3` свободны под
   присед / подкат / стену). Сервер восстанавливает запросы в `UpdateFromCompressedFlags`, клиент — при повторе ходов
   (`PrepMoveFor`). Новое предсказываемое состояние — строка в таблице `MovementStateFlags.cpp`.
-- Теги — `Movement/MovementTags.h` (`Movement.State`, `Movement.State.Sprinting`).
+- Теги — `Movement/MovementTags.h` (`Movement.State`, `Movement.State.Sprinting`, `Ability.Movement.Sprint`).
+- Спринт — `USprintGameplayAbility` (`Movement/SprintGameplayAbility.h`): local predicted, пока активна — запрашивает
+  `Movement.State.Sprinting`; отпускание кнопки завершает. Тег абилки `Ability.Movement.Sprint`; атаки
+  (`UAttackGameplayAbility`, граната, щит) отменяют его через `CancelAbilitiesWithTag` — так же будущие действия
+  задают свои правила. Игрок получает абилку на сервере в `GrantStartingLoadout` (`SprintAbility`,
+  `EAttackInputID::Sprint`). Ввод — в `UAttackInputComponent`: **Left Shift** удержанием, **L3** переключением
+  (нажатие включает, повторное выключает; если спринт отменила атака, следующее нажатие снова включает). Пока открыт
+  инвентарь, включить спринт нельзя.
 - `UMovementAttributeSet::MaxWalkSpeed` — базовая скорость ходьбы; `UMovementAttributesComponent` засевает её из
   движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
   `GetMirroredAttributes`). Есть только у игрока (у врагов нет набора атрибутов движения).
@@ -441,7 +448,9 @@ Game Animation Sample (Epic) — локомоушн и переходы на Man
 движением, игрок и враги используют `UTSCharacterMovementComponent`.
 `TypicalShooter.Locomotion.Sprint.*` (`LocomotionSprintTest.cpp`, тестовый персонаж `Tests/LocomotionTestCharacter.h`
 на полу в мире без PIE) — запрошенный спринт активен только на земле и при вводе в конусе вперёд, ускоряет бег,
-снятие запроса его выключает; биты compressed flags для предсказываемых состояний.
+снятие запроса его выключает; биты compressed flags для предсказываемых состояний; абилка спринта запрашивает
+состояние, пока кнопка зажата (`Sprint.Ability`); атака отменяет спринт (`Sprint.AttackCancels`,
+`LocomotionSprintAbilityTest.cpp`). Общий фикстур — `Tests/LocomotionTestFixture.h`.
 
 План:
 
@@ -463,7 +472,7 @@ Game Animation Sample (Epic) — локомоушн и переходы на Man
 - [x] 2a. Спринт, движение (R2): запрос состояний (`SetStateRequested`) + условия входа (спринт — на земле, ввод в
   конусе вперёд), флаг предсказания в `FSavedMove` — тест: `TypicalShooter.Locomotion.Sprint.Conditions`,
   `.PredictionFlags`
-- [ ] 2b. Спринт, действие (R2): абилка `Ability.Movement.Sprint` (запрашивает состояние), ввод (клавиатура /
+- [x] 2b. Спринт, действие (R2): абилка `Ability.Movement.Sprint` (запрашивает состояние), ввод (клавиатура /
   геймпад), атака отменяет спринт — тест: `TypicalShooter.Locomotion.Sprint.*`
 - [ ] 3. Анимационное состояние (R9): `UTSLocomotionAnimInstance` + `FLocomotionAnimState` (скорость, направление
   относительно корпуса, на земле, aim, теги состояний) — тест: `TypicalShooter.Locomotion.Anim.*`
@@ -496,6 +505,7 @@ NavLink, укрытие, спавн (R15–R18), не-гуманоиды (R21–
 
 ## Открытые задачи
 
+- [ ] Спринт по L3 (переключение) не выключается сам при остановке — решить, нужно ли (сейчас только повторным L3 или атакой).
 - [ ] Навигация дронов (летающий путь без навмеша) — отдельная фича.
 - [ ] Неуязвимость во время спавн-анимации — решить в `Enemies.md`.
 - [ ] Ближний бой игрока: приёмник / абилка, хитбокс удара, урон — описать в `ReceiverAbilities.md`; окончательно
