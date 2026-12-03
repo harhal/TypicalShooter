@@ -167,6 +167,20 @@
 | **Ориентация NPC** | `EEnemyOrientationMode` (`Strafe` / `OrientToMovement`) у `AEnemyCharacter`, переключается из StateTree | Новые типы врагов выбирают режим в классе |
 | **Камера FP** | Компонент эффектов камеры с наборами «тег → FOV / наклон / смещение»; этап 1 — FOV спринта | Наклон на стене, опускание в подкате — новые записи |
 
+### Что уже сделано
+
+- `UTSCharacterMovementComponent` (`Movement/TSCharacterMovementComponent.h`) — движение игрока
+  (`ATypicalShooterCharacter`) и врагов (`AEnemyCharacter`), подставлено через `FObjectInitializer` (конструкторы с
+  аргументом по умолчанию, поэтому шаблонные наследники `AShooterCharacter` / `AHorrorCharacter` не менялись).
+  Активные состояния — `FGameplayTagContainer` тегов `Movement.State.*` (`SetStateActive` / `IsStateActive`);
+  `GetMaxSpeed` / `GetMaxAcceleration` умножают базовые значения на произведение `StateModifiers` активных состояний
+  (`FMovementStateModifiers`: множители скорости и ускорения). По умолчанию `Movement.State.Sprinting` → скорость × 1.5.
+  Предсказания состояний пока нет — оно приходит вместе со спринтом (итерация 2).
+- Теги — `Movement/MovementTags.h` (`Movement.State`, `Movement.State.Sprinting`).
+- `UMovementAttributeSet::MaxWalkSpeed` — базовая скорость ходьбы; `UMovementAttributesComponent` засевает её из
+  движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
+  `GetMirroredAttributes`). Есть только у игрока (у врагов нет набора атрибутов движения).
+
 - **Где:** `Source/TypicalShooter/Public|Private/Movement/` (движение), `.../Animation/` (anim instance, состояние,
   чистая математика: выбор направления с гистерезисом, детект стены, кривые подката).
 - **Атрибуты:** расширяем `UMovementAttributeSet` (`MaxWalkSpeed`, `SprintSpeed`, `CrouchSpeed`, `DashDistance`,
@@ -413,7 +427,13 @@ Game Animation Sample (Epic) — локомоушн и переходы на Man
   Минус: in-place / root motion выбирать при скачивании, качество ниже.
 - Платные паки (позже, точечно): стрейф-локомоушн с тяжёлым оружием, паркур (wall run / slide), монстры.
 
-## Тесты (план)
+## Тесты
+
+Есть: `TypicalShooter.Locomotion.Movement.*` (`Private/Tests/LocomotionMovementTest.cpp`) — модификаторы активных
+состояний (скорость, ускорение, состояние без записи ничего не меняет), атрибут `MaxWalkSpeed` засевается и управляет
+движением, игрок и враги используют `UTSCharacterMovementComponent`.
+
+План:
 
 - Чистая логика, `IMPLEMENT_SIMPLE_AUTOMATION_TEST`: `TypicalShooter.Locomotion.Math.*` — направление относительно корпуса
   с гистерезисом, условия входа в бег по стене, кривая сползания, расчёт подката на склоне.
@@ -427,7 +447,7 @@ Game Animation Sample (Epic) — локомоушн и переходы на Man
 
 **Этап 1 (сейчас), ветка `feature/locomotion`:**
 
-- [ ] 1. Каркас движения: `UTSCharacterMovementComponent` у игрока и врагов; состояния движения — теги
+- [x] 1. Каркас движения: `UTSCharacterMovementComponent` у игрока и врагов; состояния движения — теги
   `Movement.State.*` с таблицей модификаторов скорости / ускорения; атрибут `MaxWalkSpeed` — тест:
   `TypicalShooter.Locomotion.Movement.*`
 - [ ] 2. Спринт (R2): абилка + состояние `Movement.State.Sprinting` + флаг предсказания в `FSavedMove`, ввод
@@ -471,4 +491,4 @@ NavLink, укрытие, спавн (R15–R18), не-гуманоиды (R21–
 - [ ] Подтвердить источники анимаций после просмотра паков, обновить таблицы «Сейчас».
 
 ---
-_Сверено с кодом: 2026-12-01_
+_Сверено с кодом: 2026-12-04_

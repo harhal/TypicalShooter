@@ -12,6 +12,7 @@
 #include "Movement/JumpGameplayAbility.h"
 #include "Movement/MovementAttributeSet.h"
 #include "Movement/MovementAttributesComponent.h"
+#include "Movement/TSCharacterMovementComponent.h"
 #include "PowerGrid/PowerEffectsComponent.h"
 #include "PowerGrid/PowerGridComponent.h"
 #include "PowerGrid/ReceiverAbilitiesComponent.h"
@@ -32,7 +33,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "TypicalShooter.h"
 
-ATypicalShooterCharacter::ATypicalShooterCharacter()
+ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UTSCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
 {
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(55.f, 96.0f);

@@ -159,7 +159,8 @@ protected:
 	TArray<FStartingInventoryItem> StartingItems;
 
 public:
-	ATypicalShooterCharacter();
+	/** Uses UTSCharacterMovementComponent (locomotion); the default argument keeps subclasses' default constructors. */
+	ATypicalShooterCharacter(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 protected:
 	virtual void BeginPlay() override;

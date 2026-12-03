@@ -21,10 +21,11 @@ void UMovementAttributesComponent::BeginPlay()
 		return;
 	}
 	Asc = AscPtr;
-	JumpVelocityHandle = AscPtr->GetGameplayAttributeValueChangeDelegate(UMovementAttributeSet::GetJumpVelocityAttribute())
-		.AddUObject(this, &ThisClass::HandleAttributeChanged);
-	AirControlHandle = AscPtr->GetGameplayAttributeValueChangeDelegate(UMovementAttributeSet::GetAirControlAttribute())
-		.AddUObject(this, &ThisClass::HandleAttributeChanged);
+	for (const FGameplayAttribute& Attribute : GetMirroredAttributes())
+	{
+		AttributeHandles.Emplace(Attribute,
+			AscPtr->GetGameplayAttributeValueChangeDelegate(Attribute).AddUObject(this, &ThisClass::HandleAttributeChanged));
+	}
 
 	// Clients wait for the replicated values (OnRep fires the change delegate) instead of applying zeros.
 	if (GetOwner()->HasAuthority())
@@ -37,16 +38,28 @@ void UMovementAttributesComponent::EndPlay(const EEndPlayReason::Type EndPlayRea
 {
 	if (UAbilitySystemComponent* AscPtr = Asc.Get())
 	{
-		AscPtr->GetGameplayAttributeValueChangeDelegate(UMovementAttributeSet::GetJumpVelocityAttribute()).Remove(JumpVelocityHandle);
-		AscPtr->GetGameplayAttributeValueChangeDelegate(UMovementAttributeSet::GetAirControlAttribute()).Remove(AirControlHandle);
+		for (const TPair<FGameplayAttribute, FDelegateHandle>& Handle : AttributeHandles)
+		{
+			AscPtr->GetGameplayAttributeValueChangeDelegate(Handle.Key).Remove(Handle.Value);
+		}
 	}
+	AttributeHandles.Reset();
 	Super::EndPlay(EndPlayReason);
+}
+
+TArray<FGameplayAttribute> UMovementAttributesComponent::GetMirroredAttributes()
+{
+	return {
+		UMovementAttributeSet::GetJumpVelocityAttribute(),
+		UMovementAttributeSet::GetAirControlAttribute(),
+		UMovementAttributeSet::GetMaxWalkSpeedAttribute() };
 }
 
 void UMovementAttributesComponent::SeedFromMovement(UAbilitySystemComponent& InAsc, const UCharacterMovementComponent& Movement) const
 {
 	InAsc.SetNumericAttributeBase(UMovementAttributeSet::GetJumpVelocityAttribute(), Movement.JumpZVelocity);
 	InAsc.SetNumericAttributeBase(UMovementAttributeSet::GetAirControlAttribute(), Movement.AirControl);
+	InAsc.SetNumericAttributeBase(UMovementAttributeSet::GetMaxWalkSpeedAttribute(), Movement.MaxWalkSpeed);
 }
 
 void UMovementAttributesComponent::ApplyToMovement(const FGameplayAttribute& Attribute, const float Value) const
@@ -63,6 +76,10 @@ void UMovementAttributesComponent::ApplyToMovement(const FGameplayAttribute& Att
 	else if (Attribute == UMovementAttributeSet::GetAirControlAttribute())
 	{
 		Movement->AirControl = Value;
+	}
+	else if (Attribute == UMovementAttributeSet::GetMaxWalkSpeedAttribute())
+	{
+		Movement->MaxWalkSpeed = Value;
 	}
 }
 

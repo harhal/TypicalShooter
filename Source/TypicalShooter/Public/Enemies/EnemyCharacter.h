@@ -27,7 +27,8 @@ class TYPICALSHOOTER_API AEnemyCharacter : public ACharacter, public IAbilitySys
 	GENERATED_BODY()
 
 public:
-	AEnemyCharacter();
+	/** Uses UTSCharacterMovementComponent (locomotion). */
+	AEnemyCharacter(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 	/** Attack ability granted on the server (primary slot). */
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy|Attack")
