@@ -34,6 +34,10 @@ void AEnemyAIController::UpdateTarget()
 		{
 			ClearFocus(EAIFocusPriority::Gameplay);
 		}
+		if (AEnemyCharacter* Enemy = GetEnemy())
+		{
+			Enemy->SetHasTarget(Target != nullptr);
+		}
 	}
 }
 
@@ -232,6 +236,7 @@ void AEnemyAIController::StopCombat()
 	if (AEnemyCharacter* Enemy = GetEnemy())
 	{
 		Enemy->SetFiring(false);
+		Enemy->SetHasTarget(false);
 	}
 	StopMovement();
 	ClearFocus(EAIFocusPriority::Gameplay);

@@ -61,6 +61,8 @@ enum class EAttackInputID : uint8
 	Jump = 3,
 	/** Shield activation (receiver abilities R5): Q / LB. */
 	Shield = 4,
+	/** Sprint (locomotion R2): Left Shift held / L3 toggles. */
+	Sprint = 5,
 };
 
 /** All parameters of one attack slot, resolved and clamped (R3) — what the attack ability works with. */

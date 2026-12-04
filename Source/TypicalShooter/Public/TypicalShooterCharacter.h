@@ -8,9 +8,12 @@
 #include "Logging/LogMacros.h"
 #include "PowerGrid/DefaultLoadout.h"
 #include "Shooting/AttackTypes.h"
+#include "Shooting/ShotMuzzle.h"
 #include "TypicalShooterCharacter.generated.h"
 
 class UAmmoAttributeSet;
+class UCharacterActionAnimComponent;
+class UCameraStateEffectsComponent;
 class UAttackAttributeSet;
 class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
@@ -42,7 +45,7 @@ DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
  *  A basic first person character
  */
 UCLASS(abstract)
-class ATypicalShooterCharacter : public ACharacter, public IAbilitySystemInterface
+class ATypicalShooterCharacter : public ACharacter, public IAbilitySystemInterface, public IShotMuzzle
 {
 	GENERATED_BODY()
 
@@ -86,7 +89,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UPowerGridComponent> PowerGrid;
 
-	/** Projectiles start here (tagged "Muzzle"); follows the first person camera. */
+	/** Projectiles start here (tagged "Muzzle") when the first person arms hold no weapon; follows the camera. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Attack", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<USceneComponent> Muzzle;
 
@@ -126,9 +129,21 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category ="Movement")
 	TObjectPtr<UMovementAttributesComponent> MovementAttributes;
 
+	/** One-shot animations (fire, interact) from the character's anim set (locomotion). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Animation", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UCharacterActionAnimComponent> ActionAnims;
+
+	/** First person camera reactions to movement states (sprint field of view; locomotion R7). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Camera", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UCameraStateEffectsComponent> CameraEffects;
+
 	/** Ground jump, granted on the server at BeginPlay and bound to the jump button (EAttackInputID::Jump). */
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")
 	TSubclassOf<UGameplayAbility> JumpAbility;
+
+	/** Sprint (locomotion R2), granted on the server at BeginPlay, bound to EAttackInputID::Sprint (Shift / L3). */
+	UPROPERTY(EditDefaultsOnly, Category ="Movement")
+	TSubclassOf<UGameplayAbility> SprintAbility;
 
 	/** Grants the abilities of the receivers working in the power grid's slots (attacks come only from them). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
@@ -159,7 +174,8 @@ protected:
 	TArray<FStartingInventoryItem> StartingItems;
 
 public:
-	ATypicalShooterCharacter();
+	/** Uses UTSCharacterMovementComponent (locomotion); the default argument keeps subclasses' default constructors. */
+	ATypicalShooterCharacter(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 protected:
 	virtual void BeginPlay() override;
@@ -198,6 +214,9 @@ public:
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+
+	/** The muzzle of the weapon in the first person arms, where it is on screen (falls back to Muzzle without one). */
+	virtual bool FindShotMuzzle(FVector& OutLocation) const override;
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	UInteractionComponent* GetInteractionComponent() const { return InteractionComponent; }

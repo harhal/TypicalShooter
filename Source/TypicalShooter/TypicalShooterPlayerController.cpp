@@ -1,5 +1,7 @@
 #include "TypicalShooterPlayerController.h"
 
+#include "Animation/CharacterActionAnimComponent.h"
+#include "Animation/CharacterActionTags.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
@@ -345,6 +347,7 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 	}
 
 	IPlayerInteractive::Execute_Interact(Target, IPlayerInteractive::Execute_GetInteractionType(Target));
+	PlayInteractAction();
 
 	if (AItemsContainer* Container = Cast<AItemsContainer>(Target))
 	{
@@ -354,6 +357,15 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		UpdateNavigableContainers();
 		UE_LOG(LogTypicalShooter, Log, TEXT("Opened items container %s"), *Container->GetName());
 		OnItemsContainerOpened(Container);
+	}
+}
+
+void ATypicalShooterPlayerController::PlayInteractAction() const
+{
+	const APawn* ControlledPawn = GetPawn();
+	if (UCharacterActionAnimComponent* Actions = ControlledPawn ? ControlledPawn->FindComponentByClass<UCharacterActionAnimComponent>() : nullptr)
+	{
+		Actions->PlayLocalAction(CharacterActionTags::Action_Interact);
 	}
 }
 

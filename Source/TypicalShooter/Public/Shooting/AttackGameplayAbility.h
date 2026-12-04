@@ -49,6 +49,8 @@ private:
 	void KickAim(const FAttackStats& Stats) const;
 	/** Tells the power sources feeding this ability's receiver that it was used once (power grid R9b). */
 	void ReportUse() const;
+	/** Plays Action.Fire on the avatar's UCharacterActionAnimComponent (locomotion: shot animation). */
+	void PlayFireAction() const;
 
 	void Finish();
 	void SetTimer(float Delay, void (UAttackGameplayAbility::*Callback)());

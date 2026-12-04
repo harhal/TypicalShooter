@@ -1,12 +1,15 @@
 #include "Enemies/EnemyCharacter.h"
 
 #include "TS_GAS.h"
+#include "Animation/CharacterActionAnimComponent.h"
+#include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
+#include "Movement/TSCharacterMovementComponent.h"
 #include "TypicalShooter.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/DefaultAttackSetup.h"
@@ -15,7 +18,8 @@
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
 
-AEnemyCharacter::AEnemyCharacter()
+AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UTSCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
 {
 	// Block Visibility (the Pawn profile ignores it): aim traces stop on enemies and enemies block each other's line of sight.
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
@@ -29,6 +33,8 @@ AEnemyCharacter::AEnemyCharacter()
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
 	Health->MaxHealth = 60.f;
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
+	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
+	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
 
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
 	Muzzle->SetupAttachment(GetCapsuleComponent());
@@ -41,6 +47,8 @@ AEnemyCharacter::AEnemyCharacter()
 	Movement->bUseRVOAvoidance = true;
 	Movement->AvoidanceConsiderationRadius = 400.f;
 	Movement->AvoidanceWeight = 0.5f;
+	Movement->RotationRate = FRotator(0.f, 540.f, 0.f);
+	ApplyOrientationMode(EEnemyOrientationMode::OrientToMovement);
 
 	AIControllerClass = AEnemyAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
@@ -50,6 +58,21 @@ AEnemyCharacter::AEnemyCharacter()
 	AttackStats = {
 		{ A::FireEndDistance, 5000.f }, { A::ShotsPerBurst, 3.f }, { A::ShotInterval, 0.15f }, { A::BurstInterval, 1.5f },
 		{ A::ProjectileSpeed, 2500.f }, { A::DamagePhysical, 4.f } };
+}
+
+void AEnemyCharacter::SetHasTarget(const bool bHasTarget)
+{
+	ApplyOrientationMode(bHasTarget ? CombatOrientation : EEnemyOrientationMode::OrientToMovement);
+}
+
+void AEnemyCharacter::ApplyOrientationMode(const EEnemyOrientationMode Mode)
+{
+	OrientationMode = Mode;
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	// The movement component turns the body at RotationRate in both modes: no snapping to the controller.
+	bUseControllerRotationYaw = false;
+	Movement->bUseControllerDesiredRotation = Mode == EEnemyOrientationMode::Strafe;
+	Movement->bOrientRotationToMovement = Mode == EEnemyOrientationMode::OrientToMovement;
 }
 
 UAbilitySystemComponent* AEnemyCharacter::GetAbilitySystemComponent() const

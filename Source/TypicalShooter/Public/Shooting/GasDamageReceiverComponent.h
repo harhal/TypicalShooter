@@ -10,6 +10,8 @@
 
 class UGameplayEffect;
 
+DECLARE_MULTICAST_DELEGATE_TwoParams(FShotDamageReceived, const FShotDamage&, const FHitResult&);
+
 UCLASS(ClassGroup = (Shooting), meta = (BlueprintSpawnableComponent))
 class TYPICALSHOOTER_API UGasDamageReceiverComponent : public UActorComponent, public IShotDamageReceiver
 {
@@ -23,4 +25,10 @@ public:
 	TSubclassOf<UGameplayEffect> DamageEffect;
 
 	virtual void ReceiveShotDamage(const FShotDamage& Damage, const FHitResult& Hit) override;
+
+	/** Server: a hit arrived, fired before its damage is applied (so before a depletion it causes). */
+	FShotDamageReceived& GetDamageReceivedDelegate() { return DamageReceived; }
+
+private:
+	FShotDamageReceived DamageReceived;
 };

@@ -184,6 +184,9 @@ private:
 
 	/** Nearest actor implementing IPlayerInteractive among the pawn's interaction overlaps. */
 	AActor* FindInteractionTarget() const;
+
+	/** Plays the interaction animation (Action.Interact) on the pawn, locally first (locomotion R8b). */
+	void PlayInteractAction() const;
 	bool IsInInteractionRange(const AActor* Actor) const;
 
 	/** Game-only input with hidden cursor, or game + UI input with visible cursor. */

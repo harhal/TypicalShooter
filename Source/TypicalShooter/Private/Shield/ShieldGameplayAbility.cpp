@@ -1,6 +1,7 @@
 #include "Shield/ShieldGameplayAbility.h"
 
 #include "AbilitySystemComponent.h"
+#include "Movement/MovementTags.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "PowerGrid/SourceAmmoComponent.h"
@@ -10,6 +11,7 @@ UShieldGameplayAbility::UShieldGameplayAbility()
 {
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
+	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Sprint); // locomotion R2: attacking ends a sprint
 }
 
 const FShieldParams* UShieldGameplayAbility::FindParams(const UObject* ReceiverItem)

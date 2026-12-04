@@ -21,6 +21,7 @@ void UGasDamageReceiverComponent::ReceiveShotDamage(const FShotDamage& Damage, c
 	{
 		return;
 	}
+	DamageReceived.Broadcast(Damage, Hit);
 
 	FGameplayEffectContextHandle Context = Asc->MakeEffectContext();
 	Context.AddInstigator(Damage.Instigator.Get(), Damage.Instigator.Get());

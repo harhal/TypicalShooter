@@ -1,4 +1,5 @@
-// Attack controls of a player pawn, built in code (no assets yet): LMB / RT weapon, RMB / LT grenade, Q / LB shield.
+// Attack controls of a player pawn, built in code (no assets yet): LMB / RT weapon, RMB / LT grenade, Q / LB shield,
+// Left Shift (held) / L3 (toggle) sprint.
 // Presses go to the pawn's ASC as ability input ids (EAttackInputID); ignored while the inventory screen is open.
 
 #pragma once
@@ -24,14 +25,19 @@ public:
 	/** Binds the attack actions and adds their mapping context for the pawn's local player. Call from SetupPlayerInputComponent. */
 	void BindInput(UEnhancedInputComponent& Input);
 
+	/** What the bound actions call: presses / releases the ability input Id on the pawn's ASC (also on the server when the
+	 * pawn is a client's). */
+	void HandlePressed(EAttackInputID Id);
+	void HandleReleased(EAttackInputID Id);
+
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	int32 MappingPriority = 0;
 
 private:
 	void CreateInput();
 	void AddMappingContext() const;
-	void HandlePressed(EAttackInputID Id);
-	void HandleReleased(EAttackInputID Id);
+	/** Gamepad toggle: presses the sprint input when the sprint ability is inactive, releases it when active. */
+	void HandleSprintToggle();
 	UAbilitySystemComponent* GetAbilitySystem() const;
 	bool IsInventoryOpen() const;
 
@@ -46,4 +52,10 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> ShieldAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> SprintAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> SprintToggleAction;
 };

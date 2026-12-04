@@ -12,11 +12,23 @@
 #include "EnemyCharacter.generated.h"
 
 class UAttackAttributeSet;
+class UCharacterActionAnimComponent;
+class UDeathRagdollComponent;
 class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
 class UHealthComponent;
 class AEnemyCharacter;
+
+/** How an enemy turns while moving (locomotion R14). */
+UENUM(BlueprintType)
+enum class EEnemyOrientationMode : uint8
+{
+	/** Faces the controller's focus (the target) and moves sideways / backwards: directional animations. */
+	Strafe,
+	/** Turns towards where it moves. */
+	OrientToMovement,
+};
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FEnemyDiedNative, AEnemyCharacter*);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEnemyDiedDynamic, AEnemyCharacter*, Enemy);
@@ -27,7 +39,8 @@ class TYPICALSHOOTER_API AEnemyCharacter : public ACharacter, public IAbilitySys
 	GENERATED_BODY()
 
 public:
-	AEnemyCharacter();
+	/** Uses UTSCharacterMovementComponent (locomotion). */
+	AEnemyCharacter(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 	/** Attack ability granted on the server (primary slot). */
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy|Attack")
@@ -76,6 +89,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Attack")
 	void UpdateFiring(const AActor* Target);
 
+	/** Orientation while the enemy has a target; without one it always turns to its movement. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Movement")
+	EEnemyOrientationMode CombatOrientation = EEnemyOrientationMode::Strafe;
+
+	/** Called by the AI controller when it gains / loses a target: switches the orientation mode. */
+	void SetHasTarget(bool bHasTarget);
+
+	UFUNCTION(BlueprintPure, Category = "Enemy|Movement")
+	EEnemyOrientationMode GetOrientationMode() const { return OrientationMode; }
+
 	/** Seconds the dead body stays before it is destroyed. */
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01))
 	float DeathLifeSpan = 0.1f;
@@ -97,8 +120,11 @@ private:
 	void GrantAttack();
 	void Die();
 
+	void ApplyOrientationMode(EEnemyOrientationMode Mode);
+
 	FEnemyDiedNative DiedDelegate;
 	bool bDead = false;
+	EEnemyOrientationMode OrientationMode = EEnemyOrientationMode::OrientToMovement;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UAbilitySystemComponent> Gas;
@@ -108,6 +134,14 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UGasDamageReceiverComponent> DamageReceiver;
+
+	/** One-shot animations (fire) from this enemy type's anim set (locomotion). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UCharacterActionAnimComponent> ActionAnims;
+
+	/** Ragdoll of the body on death, pushed along the killing hit (locomotion R20). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UDeathRagdollComponent> DeathRagdoll;
 
 	/** Projectiles start here (tagged "Muzzle"). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")

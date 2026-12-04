@@ -16,6 +16,7 @@ class TYPICALSHOOTER_API UMovementAttributeSet : public UAttributeSet
 public:
 	ATTRIBUTE_ACCESSORS_BASIC(UMovementAttributeSet, JumpVelocity)
 	ATTRIBUTE_ACCESSORS_BASIC(UMovementAttributeSet, AirControl)
+	ATTRIBUTE_ACCESSORS_BASIC(UMovementAttributeSet, MaxWalkSpeed)
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void PreAttributeBaseChange(const FGameplayAttribute& Attribute, float& NewValue) const override;
@@ -29,8 +30,13 @@ public:
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_AirControl, Category = "Movement")
 	FGameplayAttributeData AirControl;
 
+	/** Base ground speed, cm/s (UCharacterMovementComponent::MaxWalkSpeed); movement states scale it (locomotion). */
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_MaxWalkSpeed, Category = "Movement")
+	FGameplayAttributeData MaxWalkSpeed;
+
 protected:
 	// Clients mirror the values into their movement component (prediction uses them too).
 	UFUNCTION() void OnRep_JumpVelocity(const FGameplayAttributeData& OldValue);
 	UFUNCTION() void OnRep_AirControl(const FGameplayAttributeData& OldValue);
+	UFUNCTION() void OnRep_MaxWalkSpeed(const FGameplayAttributeData& OldValue);
 };

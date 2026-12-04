@@ -85,6 +85,10 @@ included by bare filename.
   tasks, update that feature's doc (status, sections, "Сверено с кодом" date) in the same commit.
   A new feature gets a new doc from the template plus a row in the index.
 
+- Art direction (`Docs/ArtDirection.md`, in Russian): low poly styled as retro pixel art, high-contrast colours for
+  readability, setting = demons / hell / occultism × cyberpunk / corporate futurism. Check any new visual asset against
+  it (realistic meshes are out; their animations are fine).
+
 ## Feature workflow
 
 Features are built on a `feature/<name>` branch in small test-first iterations (one focused commit
@@ -235,7 +239,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   attributes: `UAttackAttributeSet` (`Primary_*` / `Alternate_*`; only the weapon slot drives `Primary_*` for now, read via `GetAttribute(Slot, EAttackAttribute)` /
   `ReadStats`) and `UAmmoAttributeSet` (reserve per `Ammo.*` kind). Attacks have no clip / reload (moved to power
   grid sources, `Docs/Features/ItemPowerGrid.md`). A shot spawns one
-  `AShotProjectile` per `FShotPattern` point from the `Muzzle`-tagged component towards the camera aim point;
+  `AShotProjectile` per `FShotPattern` point from the muzzle (`IShotMuzzle`: the player's first person weapon socket where it is drawn on screen, the arms are posed on the server too; else the `Muzzle`-tagged component) towards the camera aim point;
   projectiles pierce (`UShotProjectileMovementComponent::HandleBlockingHit`) losing damage per hit. Damage goes
   through `IShotDamageReceiver` components (`UGasDamageReceiverComponent` → `UShotDamageEffect` SetByCaller per
   `Damage.Type.*` → `UHealthAttributeSet`; `USimpleDamageReceiverComponent` for plain durability). The character
@@ -307,7 +311,16 @@ feature's doc and updated as they change; finished features are merged into `mai
   Project Settings → Game → Enemy Coordination (`UEnemyCoordinationSettings`); debug draw:
   `TypicalShooter.Enemies.Debug.Coordination 1`.
 
-## Current state (as of 2026-12-01)
+- **Locomotion** (`Public|Private/Animation/`, `Movement/`, doc `Docs/Features/Locomotion.md`, stage 1): body ABP
+  `ABP_Humanoid_Base` (parent `UTSLocomotionAnimInstance`: `FLocomotionAnimState`, left hand two bone IK onto the held weapon's
+  `GripPoint_002`) for the player and NPCs; first person arms `ABP_FP_Arms` (`UTSFirstPersonArmsAnimInstance`: bob / sway /
+  sprint pose, weapon aim IK, posed on the server too). Shots leave the first person muzzle where it is drawn
+  (`IShotMuzzle`, `FirstPersonWeaponAim::OnScreenMuzzle`). Sprint = GAS ability; actions / held weapon via
+  `UCharacterActionAnimComponent` + `UCharacterAnimSet`; death ragdoll `UDeathRagdollComponent`.
+- Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
+  `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
+
+## Current state (as of 2026-12-05)
 
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has
@@ -364,5 +377,9 @@ coordinated as a group: roles 2 : 1 : 1, spread around the player (flanker out o
 at most `GetTokenCount(N)` firing at once; covered by `TypicalShooter.Enemies.Flow` and
 `TypicalShooter.Enemies.Coordination.Flow`. The template NPC AI was removed; unused template content is listed in
 `Docs/ContentCleanup.md`.
+
+Locomotion stage 1 is merged (sprint, first person arms with weapon aim IK, humanoid body / NPC ABP, death ragdoll);
+networked PIE tests (`Shooting.MuzzleFlow`, `Shooting.ClientFire`) switch the play settings to a listen server with a client
+(`Tests/NetPIETestSettings.h`) and restore them.
 
 Game design (roguelike arena loop) has not been started.

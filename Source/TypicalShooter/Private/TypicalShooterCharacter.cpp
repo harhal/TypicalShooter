@@ -2,6 +2,8 @@
 
 #include "TypicalShooterCharacter.h"
 #include "Animation/AnimInstance.h"
+#include "Animation/CharacterActionAnimComponent.h"
+#include "Animation/FirstPersonWeaponAim.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -11,7 +13,10 @@
 #include "InventoryComponent.h"
 #include "Movement/JumpGameplayAbility.h"
 #include "Movement/MovementAttributeSet.h"
+#include "Movement/CameraStateEffectsComponent.h"
 #include "Movement/MovementAttributesComponent.h"
+#include "Movement/SprintGameplayAbility.h"
+#include "Movement/TSCharacterMovementComponent.h"
 #include "PowerGrid/PowerEffectsComponent.h"
 #include "PowerGrid/PowerGridComponent.h"
 #include "PowerGrid/ReceiverAbilitiesComponent.h"
@@ -32,7 +37,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "TypicalShooter.h"
 
-ATypicalShooterCharacter::ATypicalShooterCharacter()
+ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UTSCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
 {
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(55.f, 96.0f);
@@ -44,6 +50,8 @@ ATypicalShooterCharacter::ATypicalShooterCharacter()
 	FirstPersonMesh->SetOnlyOwnerSee(true);
 	FirstPersonMesh->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
 	FirstPersonMesh->SetCollisionProfileName(FName("NoCollision"));
+	// Posed even where it is not drawn (server, other clients): shots start at its weapon's muzzle.
+	FirstPersonMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 
 	// Create the Camera Component	
 	FirstPersonCameraComponent = CreateDefaultSubobject<UCameraComponent>(TEXT("First Person Camera"));
@@ -77,7 +85,10 @@ ATypicalShooterCharacter::ATypicalShooterCharacter()
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	MovementAttributeSet = CreateDefaultSubobject<UMovementAttributeSet>(TEXT("Movement Attribute Set"));
 	MovementAttributes = CreateDefaultSubobject<UMovementAttributesComponent>(TEXT("Movement Attributes"));
+	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
+	CameraEffects = CreateDefaultSubobject<UCameraStateEffectsComponent>(TEXT("Camera Effects"));
 	JumpAbility = UJumpGameplayAbility::StaticClass();
+	SprintAbility = USprintGameplayAbility::StaticClass();
 
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
 	Muzzle->SetupAttachment(FirstPersonCameraComponent);
@@ -149,6 +160,10 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 	{
 		Gas->GiveAbility(FGameplayAbilitySpec(JumpAbility, 1, static_cast<int32>(EAttackInputID::Jump), this));
 	}
+	if (SprintAbility)
+	{
+		Gas->GiveAbility(FGameplayAbilitySpec(SprintAbility, 1, static_cast<int32>(EAttackInputID::Sprint), this));
+	}
 	if (AttackDefaultsEffect)
 	{
 		Gas->ApplyGameplayEffectToSelf(AttackDefaultsEffect.GetDefaultObject(), 1.f, Gas->MakeEffectContext());
@@ -215,4 +230,17 @@ void ATypicalShooterCharacter::DoJumpStart()
 void ATypicalShooterCharacter::DoJumpEnd()
 {
 	Gas->AbilityLocalInputReleased(static_cast<int32>(EAttackInputID::Jump));
+}
+
+bool ATypicalShooterCharacter::FindShotMuzzle(FVector& OutLocation) const
+{
+	const USceneComponent* Weapon = FirstPersonWeaponAim::FindHeldWeapon(*FirstPersonMesh, FShotAim::MuzzleTag);
+	if (!Weapon)
+	{
+		return false;
+	}
+	// The first person arms are posed on every machine (the server too), so the server shoots from the same point.
+	OutLocation = FirstPersonWeaponAim::OnScreenMuzzle(*FirstPersonCameraComponent, GetViewRotation(),
+		Weapon->GetSocketLocation(FShotAim::MuzzleTag));
+	return true;
 }

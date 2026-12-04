@@ -1,6 +1,9 @@
 #include "Shooting/AttackGameplayAbility.h"
 
 #include "AbilitySystemComponent.h"
+#include "Animation/CharacterActionAnimComponent.h"
+#include "Animation/CharacterActionTags.h"
+#include "Movement/MovementTags.h"
 #include "Engine/World.h"
 #include "InventoryItem.h"
 #include "PowerGrid/PowerGridFragment.h"
@@ -18,6 +21,7 @@ UAttackGameplayAbility::UAttackGameplayAbility()
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
 	bReplicateInputDirectly = true; // the server checks the held button to repeat bursts
 	ProjectileClass = AShotProjectile::StaticClass();
+	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Sprint); // locomotion R2: attacking ends a sprint
 }
 
 void UAttackGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -92,6 +96,16 @@ void UAttackGameplayAbility::FireShot()
 	Spread.AddShot(Now, Stats.SpreadRecovery, Stats.SpreadPerShot, Stats.SpreadMax);
 	KickAim(Stats);
 	ReportUse();
+	PlayFireAction();
+}
+
+void UAttackGameplayAbility::PlayFireAction() const
+{
+	const AActor* Avatar = GetAvatarActorFromActorInfo();
+	if (UCharacterActionAnimComponent* Actions = Avatar ? Avatar->FindComponentByClass<UCharacterActionAnimComponent>() : nullptr)
+	{
+		Actions->PlayAction(CharacterActionTags::Action_Fire);
+	}
 }
 
 void UAttackGameplayAbility::KickAim(const FAttackStats& Stats) const

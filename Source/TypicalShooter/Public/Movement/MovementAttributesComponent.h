@@ -5,12 +5,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "AttributeSet.h"
 #include "Components/ActorComponent.h"
 #include "MovementAttributesComponent.generated.h"
 
 class UAbilitySystemComponent;
 class UCharacterMovementComponent;
-struct FGameplayAttribute;
 struct FOnAttributeChangeData;
 
 UCLASS(ClassGroup = (Movement), meta = (BlueprintSpawnableComponent))
@@ -32,7 +32,9 @@ private:
 	void HandleAttributeChanged(const FOnAttributeChangeData& Data) const;
 	UCharacterMovementComponent* GetMovement() const;
 
+	/** Attributes mirrored into the movement component. */
+	static TArray<FGameplayAttribute> GetMirroredAttributes();
+
 	TWeakObjectPtr<UAbilitySystemComponent> Asc;
-	FDelegateHandle JumpVelocityHandle;
-	FDelegateHandle AirControlHandle;
+	TArray<TPair<FGameplayAttribute, FDelegateHandle>> AttributeHandles;
 };
