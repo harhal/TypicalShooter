@@ -22,6 +22,7 @@
 #include "UI/InventoryUISubsystem.h"
 #include "PowerGrid/DefaultLoadout.h"
 #include "PowerGrid/PowerGridComponent.h"
+#include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "TypicalShooterPlayerController.h"
@@ -58,13 +59,7 @@ namespace PowerGridFlowTest
 
 		bool TryResolve()
 		{
-			for (const FWorldContext& Context : GEngine->GetWorldContexts())
-			{
-				if (Context.WorldType == EWorldType::PIE && Context.World())
-				{
-					World = Context.World();
-				}
-			}
+			World = PIETestWorld::FindAuthority();
 			Controller = World.IsValid() ? Cast<ATypicalShooterPlayerController>(World->GetFirstPlayerController()) : nullptr;
 			Character = Controller.IsValid() ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
 			const UPowerGridComponent* Grid = Character.IsValid() ? Character->FindComponentByClass<UPowerGridComponent>() : nullptr;

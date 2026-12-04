@@ -53,6 +53,10 @@ UI вызывает `IItemsContainer_Model::RequestTransferItem` → `UInventory
 - На клиенте запись может прийти раньше, чем разрешится объект предмета: флаг `bAddNotified` гарантирует,
   что «added» уйдёт один раз, когда предмет станет доступен. `LastKnownLocation` нужен, чтобы сообщить
   предыдущую клетку в «moved».
+- Манифест предмета (`FInstancedStruct` с фрагментами) сериализуется по сети свойство за свойством: `TMap` / `TSet`
+  внутри фрагментов там не поддерживаются (ошибка `Replicated TMaps are not supported.` на каждый предмет, данные
+  теряются). Структуре с картой нужен свой `NetSerialize` (как у `FShotDamage`); страж —
+  `TypicalShooter.Replication.NoReplicatedMaps`.
 - В реальном мультиплеере не проверено.
 
 ## Тесты
@@ -77,4 +81,4 @@ UI вызывает `IItemsContainer_Model::RequestTransferItem` → `UInventory
 - [ ] Проверка репликации в listen/dedicated server (включая событие раскладки на клиенте).
 
 ---
-_Сверено с кодом: 2026-11-25_
+_Сверено с кодом: 2026-12-04 (карты во фрагментах и репликация)_

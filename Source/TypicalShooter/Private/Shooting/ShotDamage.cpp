@@ -1,5 +1,8 @@
 #include "Shooting/ShotDamage.h"
 
+#include "GameFramework/Actor.h"
+#include "UObject/CoreNet.h"
+
 float FShotDamage::Get(const FGameplayTag& Type) const
 {
 	const float* Amount = Amounts.Find(Type);
@@ -35,4 +38,56 @@ void FShotDamage::Scale(const float Factor)
 	{
 		Pair.Value *= SafeFactor;
 	}
+}
+
+bool FShotDamage::NetSerialize(FArchive& Ar, UPackageMap* Map, bool& bOutSuccess)
+{
+	// Far more than there are damage types; guards against a corrupt stream.
+	constexpr uint32 MaxTypes = 64;
+
+	bOutSuccess = true;
+	uint32 Num = Ar.IsSaving() ? static_cast<uint32>(Amounts.Num()) : 0;
+	Ar.SerializeIntPacked(Num);
+	if (Ar.IsLoading())
+	{
+		Amounts.Reset();
+		if (Num > MaxTypes)
+		{
+			Ar.SetError();
+			bOutSuccess = false;
+			return true;
+		}
+		for (uint32 Index = 0; Index < Num && !Ar.IsError(); ++Index)
+		{
+			FGameplayTag Type;
+			bool bTagSuccess = true;
+			Type.NetSerialize(Ar, Map, bTagSuccess);
+			float Amount = 0.f;
+			Ar << Amount;
+			bOutSuccess &= bTagSuccess;
+			Amounts.Add(Type, Amount);
+		}
+	}
+	else
+	{
+		for (TPair<FGameplayTag, float>& Pair : Amounts)
+		{
+			bool bTagSuccess = true;
+			Pair.Key.NetSerialize(Ar, Map, bTagSuccess);
+			Ar << Pair.Value;
+			bOutSuccess &= bTagSuccess;
+		}
+	}
+
+	if (Map)
+	{
+		UObject* InstigatorObject = Ar.IsSaving() ? Instigator.Get() : nullptr;
+		bOutSuccess &= Map->SerializeObject(Ar, AActor::StaticClass(), InstigatorObject);
+		if (Ar.IsLoading())
+		{
+			Instigator = Cast<AActor>(InstigatorObject);
+		}
+	}
+	bOutSuccess &= !Ar.IsError();
+	return true;
 }

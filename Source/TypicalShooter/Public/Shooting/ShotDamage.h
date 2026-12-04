@@ -1,4 +1,6 @@
 // Damage carried by one projectile hit: an amount per damage type tag.
+// Replicates through its own NetSerialize: the generic net serialization does not support TMap (it logs
+// "Replicated TMaps are not supported." and drops the map), and FShotDamage sits in replicated item fragments.
 
 #pragma once
 
@@ -30,4 +32,16 @@ struct TYPICALSHOOTER_API FShotDamage
 
 	/** Multiplies every amount by Factor (clamped to >= 0). */
 	void Scale(float Factor);
+
+	/** Amounts as {tag, value} pairs, then Instigator (only with a package map). */
+	bool NetSerialize(FArchive& Ar, UPackageMap* Map, bool& bOutSuccess);
+};
+
+template<>
+struct TStructOpsTypeTraits<FShotDamage> : public TStructOpsTypeTraitsBase2<FShotDamage>
+{
+	enum
+	{
+		WithNetSerializer = true,
+	};
 };

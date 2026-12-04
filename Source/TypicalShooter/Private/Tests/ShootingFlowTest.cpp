@@ -22,6 +22,7 @@
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/TargetDummy.h"
+#include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "TypicalShooterPlayerController.h"
@@ -46,13 +47,7 @@ namespace ShootingFlowTest
 
 		bool TryResolve()
 		{
-			for (const FWorldContext& Context : GEngine->GetWorldContexts())
-			{
-				if (Context.WorldType == EWorldType::PIE && Context.World())
-				{
-					World = Context.World();
-				}
-			}
+			World = PIETestWorld::FindAuthority();
 			Controller = World.IsValid() ? Cast<ATypicalShooterPlayerController>(World->GetFirstPlayerController()) : nullptr;
 			APawn* Pawn = Controller.IsValid() ? Controller->GetPawn() : nullptr;
 			Asc = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Pawn);
