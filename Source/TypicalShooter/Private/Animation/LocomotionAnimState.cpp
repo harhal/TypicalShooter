@@ -75,5 +75,7 @@ FLocomotionAnimState LocomotionAnimState::Compute(const FLocomotionAnimInputs& I
 
 	State.AimPitch = FRotator::NormalizeAxis(Inputs.AimRotation.Pitch);
 	State.AimYaw = FRotator::NormalizeAxis(Inputs.AimRotation.Yaw - Inputs.ActorRotation.Yaw);
+	State.AimPitchAlpha = FMath::Clamp(State.AimPitch / AimAlphaDegrees, -1.f, 1.f);
+	State.AimYawAlpha = FMath::Clamp(State.AimYaw / AimAlphaDegrees, -1.f, 1.f);
 	return State;
 }

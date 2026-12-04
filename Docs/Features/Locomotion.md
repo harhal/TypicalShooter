@@ -245,7 +245,7 @@
 - `ABP_Humanoid_Base` (родитель `UTSLocomotionAnimInstance`, скелет Manny) — полное тело игрока и `BP_Enemy`:
   `BS_Rifle_Locomotion` (X = `DirectionAngle`, Y = `GroundSpeed`) и `MM_Rifle_Jump_Fall_Loop` через «Blend Poses by
   bool» (`bOnGround`) → кэш `Locomotion` → «Layered blend per bone» от `spine_01` (меш-пространство поворотов) со
-  слотом `UpperBody` → `AO_Rifle` (X = `AimYaw`, Y = `AimPitch`) → слот `DefaultSlot` (всё тело) → выход.
+  слотом `UpperBody` → `AO_Rifle` (X = `AimYawAlpha`, Y = `AimPitchAlpha`: оси шаблонных aim offset — −1…1, 90° = 1) → слот `DefaultSlot` (всё тело) → выход.
 - `Rifle/BS_Rifle_Locomotion` — копия `BS_Idle_Walk_Run` с анимациями винтовки: idle (0), walk 8 направлений (300),
   jog 8 направлений (600); `AxisToScaleAnimation = Y` — выше 600 бег ускоряется (плейсхолдер спринта).
 - `ABP_FP_Arms` (родитель `UTSFirstPersonArmsAnimInstance`) — копия шаблонного `ABP_FP_Copy`: поза копируется с тела
@@ -572,6 +572,8 @@ NavLink, укрытие, спавн (R15–R18), не-гуманоиды (R21–
   одновременной игре с клавиатуры и геймпада; во флоу-тесте события разнесены по времени).
 - Выстрел — серверная абилка: монтаж `Action.Fire` у владельца приходит с задержкой сети (в одиночной игре задержки
   нет); предсказание на клиенте — позже, если понадобится.
+- Оси шаблонных aim offset (`AO_Rifle`) — −1…1, не градусы: подавать `AimPitchAlpha` / `AimYawAlpha`. С градусами
+  поза всегда в крайнем положении, а на сервере FP-руки (копия позы тела, камера на кости `head`) уходят из кадра.
 - Рывок через `LaunchCharacter` на сервере даёт рывки коррекции на клиенте (см. `ItemPowerGrid.md`) — поэтому root motion source.
 
 ## Открытые задачи

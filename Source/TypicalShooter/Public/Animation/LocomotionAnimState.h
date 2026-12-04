@@ -71,6 +71,13 @@ struct TYPICALSHOOTER_API FLocomotionAnimState
 	UPROPERTY(BlueprintReadOnly, Category = "Locomotion")
 	float AimYaw = 0.f;
 
+	/** AimPitch / AimYaw scaled to -1..1 (90 degrees = 1, clamped): the axes of the aim offset assets. */
+	UPROPERTY(BlueprintReadOnly, Category = "Locomotion")
+	float AimPitchAlpha = 0.f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Locomotion")
+	float AimYawAlpha = 0.f;
+
 	/** Active Movement.State.* tags (sprinting; later crouching, sliding...). */
 	UPROPERTY(BlueprintReadOnly, Category = "Locomotion")
 	FGameplayTagContainer MovementStates;
@@ -83,6 +90,9 @@ namespace LocomotionAnimState
 
 	/** Half-width of the band around a direction border in which the previous direction is kept, degrees. */
 	constexpr float DirectionHysteresis = 15.f;
+
+	/** Aim angle that maps to 1 on an aim offset axis, degrees. */
+	constexpr float AimAlphaDegrees = 90.f;
 
 	TYPICALSHOOTER_API FLocomotionAnimInputs Gather(const ACharacter& Character);
 	TYPICALSHOOTER_API FLocomotionAnimState Compute(const FLocomotionAnimInputs& Inputs, const FLocomotionAnimState& Previous);
