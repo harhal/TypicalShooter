@@ -19,6 +19,7 @@
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
+#include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
 
 namespace EnemiesFlowTest
@@ -37,13 +38,7 @@ namespace EnemiesFlowTest
 
 		bool TryResolve()
 		{
-			for (const FWorldContext& Context : GEngine->GetWorldContexts())
-			{
-				if (Context.WorldType == EWorldType::PIE && Context.World())
-				{
-					World = Context.World();
-				}
-			}
+			World = PIETestWorld::FindAuthority();
 			if (!World.IsValid())
 			{
 				return false;

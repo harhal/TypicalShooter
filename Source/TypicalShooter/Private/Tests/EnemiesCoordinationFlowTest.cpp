@@ -25,6 +25,7 @@
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
+#include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
 
 namespace EnemiesCoordinationFlowTest
@@ -40,14 +41,13 @@ namespace EnemiesCoordinationFlowTest
 
 		bool TryResolve()
 		{
-			for (const FWorldContext& Context : GEngine->GetWorldContexts())
-			{
-				World = Context.WorldType == EWorldType::PIE && Context.World() ? Context.World() : World.Get();
-			}
+			World = PIETestWorld::FindAuthority();
 			if (!World.IsValid())
 			{
 				return false;
 			}
+			// One group around one player: other listen server clients would split the enemies between them.
+			PIETestWorld::RemoveOtherPlayerPawns(*World);
 			const APlayerController* Controller = World->GetFirstPlayerController();
 			Player = Controller ? Controller->GetPawn() : nullptr;
 			for (TActorIterator<AEnemyWaveSpawner> It(World.Get()); It; ++It)
@@ -261,7 +261,11 @@ bool FEnemiesCoordinationFlowTest::RunTest(const FString& Parameters)
 
 	WaitUntil(this, State, TEXT("One enemy dies: roles and tokens are recomputed for three at once"), 1.0, [State, Settings]()
 	{
-		State->Kill(State->Enemies()[0]);
+		// Polled every frame until it holds: kill only once.
+		if (State->Enemies().Num() == 4)
+		{
+			State->Kill(State->Enemies()[0]);
+		}
 		return State->Enemies().Num() == 3 && State->CountRole(EEnemyRole::Pressure) == 1 && State->CountRole(EEnemyRole::Flank) == 1
 			&& State->CountRole(EEnemyRole::Cover) == 1 && State->CountTokens() <= Settings->GetTokenCount(3);
 	});

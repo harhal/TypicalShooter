@@ -20,6 +20,7 @@
 #include "InputKeyEventArgs.h"
 #include "InventoryComponent.h"
 #include "ItemsContainer.h"
+#include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Engine/LocalPlayer.h"
@@ -36,14 +37,7 @@ namespace InventoryUIFlowTest
 {
 	UWorld* FindPIEWorld()
 	{
-		for (const FWorldContext& Context : GEngine->GetWorldContexts())
-		{
-			if (Context.WorldType == EWorldType::PIE && Context.World())
-			{
-				return Context.World();
-			}
-		}
-		return nullptr;
+		return PIETestWorld::FindAuthority();
 	}
 
 	/** Reads a UObject property by name (used for Blueprint-defined widget variables). */

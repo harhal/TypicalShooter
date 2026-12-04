@@ -108,10 +108,17 @@ feature's doc and updated as they change; finished features are merged into `mai
   info view without a window), `TypicalShooter.Inventory.UIFlow` (PIE), `HarhalHexagonalGrid.*` (pure math),
   `TypicalShooter.Shooting.*` (bare world, `Private/Tests/ShootingTestFixture.h`; `FWorldFixture(true)` marks
   the world as playing and `Tick` steps it — bumps `GFrameCounter`, since tick functions run once per engine
-  frame; attack tests share `ShootingAbilityFixture.h`, which counts shots by spawned projectiles), `TypicalShooter.Shooting.Flow` (PIE).
+  frame; attack tests share `ShootingAbilityFixture.h`, which counts shots by spawned projectiles), `TypicalShooter.Shooting.Flow` (PIE),
+  `TypicalShooter.Replication.*` (reflection guard: nothing replicated — incl. `FInstancedStruct` contents such as
+  item fragments — may reach a `TMap` / `TSet` without a native `NetSerialize`; generic net serialization logs
+  `Replicated TMaps are not supported.` and drops it — see `FShotDamage::NetSerialize`).
 - Headless alternative (editor closed, also runs the PIE test):
   `UnrealEditor-Cmd.exe <uproject> "-ExecCmds=Automation RunTests TypicalShooter.+HarhalHexagonalGrid.;Quit" -unattended -nopause -NullRHI -abslog=<file>`
-  and grep the log for `Test Completed. Result=`.
+  and grep the log for `Test Completed. Result=`. PIE tests use the editor play settings; to run them as listen
+  server without touching the user's settings add
+  `"-ini:EditorPerProjectUserSettings:[/Script/UnrealEd.LevelEditorPlaySettings]:PlayNetMode=PIE_ListenServer,[/Script/UnrealEd.LevelEditorPlaySettings]:PlayNumberOfClients=2"`.
+  PIE tests take their world from `Tests/PIETestWorld.h` (`FindAuthority` = first non-client PIE world; with listen
+  server there are several PIE worlds). Known listen-server failure: `Enemies.Coordination.Flow` (see its doc).
 - Building while *any* editor with Live Coding runs fails ("Unable to build while Live Coding is
   active"), even for another checkout/worktree. Copying a file back with `Copy-Item` keeps its old
   timestamp, so UBT may skip it — touch it first.
