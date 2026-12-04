@@ -118,7 +118,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   server without touching the user's settings add
   `"-ini:EditorPerProjectUserSettings:[/Script/UnrealEd.LevelEditorPlaySettings]:PlayNetMode=PIE_ListenServer,[/Script/UnrealEd.LevelEditorPlaySettings]:PlayNumberOfClients=2"`.
   PIE tests take their world from `Tests/PIETestWorld.h` (`FindAuthority` = first non-client PIE world; with listen
-  server there are several PIE worlds). Known listen-server failure: `Enemies.Coordination.Flow` (see its doc).
+  server there are several PIE worlds). Single-player scenarios remove the other clients' pawns on every poll
+  (`RemoveOtherPlayerPawns`; clients join after PIE starts), see `Enemies.Coordination.Flow`.
 - Building while *any* editor with Live Coding runs fails ("Unable to build while Live Coding is
   active"), even for another checkout/worktree. Copying a file back with `Copy-Item` keeps its old
   timestamp, so UBT may skip it — touch it first.

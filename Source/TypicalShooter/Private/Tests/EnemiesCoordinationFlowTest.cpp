@@ -39,6 +39,16 @@ namespace EnemiesCoordinationFlowTest
 		bool bFailed = false;
 		int32 MaxFiring = 0;
 
+		/** One group around one player: the pawns of other listen server clients would split the enemies between them.
+		 *  Clients join asynchronously, so this runs on every poll. */
+		void KeepSinglePlayer() const
+		{
+			if (World.IsValid())
+			{
+				PIETestWorld::RemoveOtherPlayerPawns(*World);
+			}
+		}
+
 		bool TryResolve()
 		{
 			World = PIETestWorld::FindAuthority();
@@ -46,8 +56,7 @@ namespace EnemiesCoordinationFlowTest
 			{
 				return false;
 			}
-			// One group around one player: other listen server clients would split the enemies between them.
-			PIETestWorld::RemoveOtherPlayerPawns(*World);
+			KeepSinglePlayer();
 			const APlayerController* Controller = World->GetFirstPlayerController();
 			Player = Controller ? Controller->GetPawn() : nullptr;
 			for (TActorIterator<AEnemyWaveSpawner> It(World.Get()); It; ++It)
@@ -171,6 +180,7 @@ namespace EnemiesCoordinationFlowTest
 			{
 				return true;
 			}
+			State->KeepSinglePlayer();
 			const double Now = FPlatformTime::Seconds();
 			State->StepStarted = State->StepStarted == 0.0 ? Now : State->StepStarted;
 			if (Condition())
@@ -200,6 +210,7 @@ namespace EnemiesCoordinationFlowTest
 			}
 			const double Now = FPlatformTime::Seconds();
 			State->StepStarted = State->StepStarted == 0.0 ? Now : State->StepStarted;
+			State->KeepSinglePlayer();
 			Sample();
 			const bool bDone = Now - State->StepStarted >= Seconds;
 			State->StepStarted = bDone ? 0.0 : State->StepStarted;
