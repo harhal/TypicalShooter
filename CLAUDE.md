@@ -311,7 +311,16 @@ feature's doc and updated as they change; finished features are merged into `mai
   Project Settings → Game → Enemy Coordination (`UEnemyCoordinationSettings`); debug draw:
   `TypicalShooter.Enemies.Debug.Coordination 1`.
 
-## Current state (as of 2026-12-01)
+- **Locomotion** (`Public|Private/Animation/`, `Movement/`, doc `Docs/Features/Locomotion.md`, stage 1): body ABP
+  `ABP_Humanoid_Base` (parent `UTSLocomotionAnimInstance`: `FLocomotionAnimState`, left hand two bone IK onto the held weapon's
+  `GripPoint_002`) for the player and NPCs; first person arms `ABP_FP_Arms` (`UTSFirstPersonArmsAnimInstance`: bob / sway /
+  sprint pose, weapon aim IK, posed on the server too). Shots leave the first person muzzle where it is drawn
+  (`IShotMuzzle`, `FirstPersonWeaponAim::OnScreenMuzzle`). Sprint = GAS ability; actions / held weapon via
+  `UCharacterActionAnimComponent` + `UCharacterAnimSet`; death ragdoll `UDeathRagdollComponent`.
+- Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
+  `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
+
+## Current state (as of 2026-12-05)
 
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has
@@ -368,5 +377,9 @@ coordinated as a group: roles 2 : 1 : 1, spread around the player (flanker out o
 at most `GetTokenCount(N)` firing at once; covered by `TypicalShooter.Enemies.Flow` and
 `TypicalShooter.Enemies.Coordination.Flow`. The template NPC AI was removed; unused template content is listed in
 `Docs/ContentCleanup.md`.
+
+Locomotion stage 1 is merged (sprint, first person arms with weapon aim IK, humanoid body / NPC ABP, death ragdoll);
+networked PIE tests (`Shooting.MuzzleFlow`, `Shooting.ClientFire`) switch the play settings to a listen server with a client
+(`Tests/NetPIETestSettings.h`) and restore them.
 
 Game design (roguelike arena loop) has not been started.
