@@ -253,7 +253,12 @@
 - `ABP_Humanoid_Base` (родитель `UTSLocomotionAnimInstance`, скелет Manny) — полное тело игрока и `BP_Enemy`:
   `BS_Rifle_Locomotion` (X = `DirectionAngle`, Y = `GroundSpeed`) и `MM_Rifle_Jump_Fall_Loop` через «Blend Poses by
   bool» (`bOnGround`) → кэш `Locomotion` → «Layered blend per bone» от `spine_01` (меш-пространство поворотов) со
-  слотом `UpperBody` → `AO_Rifle` (X = `AimYawAlpha`, Y = `AimPitchAlpha`: оси шаблонных aim offset — −1…1, 90° = 1) → слот `DefaultSlot` (всё тело) → выход.
+  слотом `UpperBody` → `AO_Rifle` (X = `AimYawAlpha`, Y = `AimPitchAlpha`: оси шаблонных aim offset — −1…1, 90° = 1) → слот `DefaultSlot` (всё тело) → «Two Bone IK» `hand_l` в пространстве компонента (левая рука на цевье, см. ниже) → выход.
+- Левая рука на цевье (R11): анимации винтовки держат оружие в `HandGrip_R`, а левую руку — лишь примерно у цевья (5–9 см
+  мимо). `UTSLocomotionAnimInstance` (тело игрока и NPC) по последней позе считает `LeftHandGripEffector` — куда встать
+  `hand_l` (в Bone Space `hand_r`), чтобы сокет ладони `HandGrip_L` лёг на сокет `GripPoint_002` оружия
+  (`WeaponGripIK::LeftHandEffector`, рука сохраняет поворот); `LeftHandGripAlpha` = 1, пока на меше висит оружие с этим
+  сокетом. Растяжение выключено, joint target — `lowerarm_l`. FP-руки берут хват с тела, поэтому получают его же.
 - `Rifle/BS_Rifle_Locomotion` — копия `BS_Idle_Walk_Run` с анимациями винтовки: idle (0), walk 8 направлений (300),
   jog 8 направлений (600); `AxisToScaleAnimation = Y` — выше 600 бег ускоряется (плейсхолдер спринта).
 - `ABP_FP_Arms` (родитель `UTSFirstPersonArmsAnimInstance`) — копия шаблонного `ABP_FP_Copy`: поза копируется с тела
@@ -542,6 +547,8 @@ aim / воздух, снятие входов с бегущего персона
 `TypicalShooter.Shooting.MuzzleFlow` (PIE listen server + клиент, `ShootingMuzzleFlowTest.cpp`; режим PIE включается на
 время теста и восстанавливается) — при взгляде 0 / +25 / −25° точка выстрела клиента = нарисованное дуло (< 1 см), а
 серверная точка выстрела той же пешки совпадает с клиентской в пространстве взгляда (< 2 см).
+`TypicalShooter.Locomotion.Body.LeftHandEffector` — расчёт эффектора левой кисти; `.Body.LeftHandOnGrip` (PIE,
+`LocomotionBodyGripTest.cpp`) — при взгляде 0 / +35 / −35° ладонь тела (`HandGrip_L`) на `GripPoint_002` винтовки (< 3 см).
 `TypicalShooter.Locomotion.Flow` (PIE, `LocomotionFlowTest.cpp`, настоящие клавиши через `InputKey`): W + Shift —
 спринт, растёт макс. скорость и FOV; выстрел (ЛКМ) обрывает спринт при зажатом Shift; L3 включает и выключает спринт.
 
@@ -594,6 +601,8 @@ aim / воздух, снятие входов с бегущего персона
   проверка в PIE
 - [x] 12. Пули и гранаты вылетают из FP-дула (R13), сервер считает ту же точку — тест:
   `TypicalShooter.Locomotion.Arms.MuzzleOnScreen`, `TypicalShooter.Shooting.MuzzleFlow`
+- [x] 13. Левая рука тела на цевье оружия (R11): Two Bone IK `hand_l` в `ABP_Humanoid_Base` — тесты:
+  `TypicalShooter.Locomotion.Body.LeftHandEffector`, `.Body.LeftHandOnGrip`
 
 **Позже (каждый пункт — отдельная итерация по точкам расширения):** хит-реакции (R19, через `PlayAction`), присед / подкат (R4, R5), рывок (R3), бег по
 стене (R6, R7), ближний бой (R8c), стойки пистолета / тяжёлого, старты / стопы / distance matching, NPC — уклонение,

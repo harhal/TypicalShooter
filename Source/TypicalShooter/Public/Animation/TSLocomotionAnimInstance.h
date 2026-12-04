@@ -30,4 +30,32 @@ protected:
 
 	/** Game-thread snapshot of the owner (worker-thread input of the derived instances too). */
 	FLocomotionAnimInputs Inputs;
+
+	/** Left hand grip socket of the weapon attached to this mesh; none = no left hand IK. */
+	UPROPERTY(EditDefaultsOnly, Category = "Locomotion|Weapon Grip")
+	FName WeaponLeftGripSocket = TEXT("GripPoint_002");
+
+	/** This mesh's socket at the left palm (mirror of the socket the weapon hangs on). */
+	UPROPERTY(EditDefaultsOnly, Category = "Locomotion|Weapon Grip")
+	FName LeftPalmSocket = TEXT("HandGrip_L");
+
+	UPROPERTY(EditDefaultsOnly, Category = "Locomotion|Weapon Grip")
+	FName GripRightHandBone = TEXT("hand_r");
+
+	UPROPERTY(EditDefaultsOnly, Category = "Locomotion|Weapon Grip")
+	FName GripLeftHandBone = TEXT("hand_l");
+
+	/** Left hand IK effector in the right hand's bone space (Two Bone IK on hand_l, Bone Space, target = hand_r). */
+	UPROPERTY(BlueprintReadOnly, Category = "Locomotion|Weapon Grip")
+	FVector LeftHandGripEffector = FVector::ZeroVector;
+
+	/** Weight of the left hand grip IK: 1 while the mesh holds a weapon with WeaponLeftGripSocket. */
+	UPROPERTY(BlueprintReadOnly, Category = "Locomotion|Weapon Grip")
+	float LeftHandGripAlpha = 0.f;
+
+private:
+	/** From the last evaluated pose: where the left hand bone goes so the palm is on the weapon's grip. */
+	bool UpdateLeftHandGrip();
+
+	TWeakObjectPtr<const USceneComponent> GripWeapon;
 };

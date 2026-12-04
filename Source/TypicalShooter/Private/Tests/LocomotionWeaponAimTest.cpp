@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Animation/FirstPersonWeaponAim.h"
+#include "Animation/WeaponGripIK.h"
 #include "Camera/CameraComponent.h"
 #include "Tests/ShootingTestFixture.h"
 
@@ -62,4 +63,17 @@ bool FLocomotionWeaponAimMuzzleOnScreenTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionWeaponGripEffectorTest, "TypicalShooter.Locomotion.Body.LeftHandEffector", ShootingTest::Flags)
+bool FLocomotionWeaponGripEffectorTest::RunTest(const FString& Parameters)
+{
+	// Left hand at (10, 0, 0) turned 90 degrees: its palm offset (5, 0, 0) points along world Y.
+	const FTransform LeftHand(FRotator(0.f, 90.f, 0.f), FVector(10.f, 0.f, 0.f));
+	const FVector Grip(20.f, 5.f, 0.f);
+	TestEqual(TEXT("The hand goes where its palm lands on the grip (right hand at the origin)"),
+		WeaponGripIK::LeftHandEffector(FTransform::Identity, LeftHand, FVector(5.f, 0.f, 0.f), Grip), FVector(20.f, 0.f, 0.f));
+	const FTransform RightHand(FRotator(0.f, 90.f, 0.f), FVector(0.f, 0.f, 10.f));
+	TestEqual(TEXT("... expressed in the right hand's space"),
+		WeaponGripIK::LeftHandEffector(RightHand, LeftHand, FVector(5.f, 0.f, 0.f), Grip), FVector(0.f, -20.f, -10.f));
+	return true;
+}
 #endif
