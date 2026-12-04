@@ -25,14 +25,17 @@ public:
 	/** Binds the attack actions and adds their mapping context for the pawn's local player. Call from SetupPlayerInputComponent. */
 	void BindInput(UEnhancedInputComponent& Input);
 
+	/** What the bound actions call: presses / releases the ability input Id on the pawn's ASC (also on the server when the
+	 * pawn is a client's). */
+	void HandlePressed(EAttackInputID Id);
+	void HandleReleased(EAttackInputID Id);
+
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	int32 MappingPriority = 0;
 
 private:
 	void CreateInput();
 	void AddMappingContext() const;
-	void HandlePressed(EAttackInputID Id);
-	void HandleReleased(EAttackInputID Id);
 	/** Gamepad toggle: presses the sprint input when the sprint ability is inactive, releases it when active. */
 	void HandleSprintToggle();
 	UAbilitySystemComponent* GetAbilitySystem() const;

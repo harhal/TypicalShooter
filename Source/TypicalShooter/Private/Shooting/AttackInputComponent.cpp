@@ -89,9 +89,24 @@ void UAttackInputComponent::HandlePressed(const EAttackInputID Id)
 
 void UAttackInputComponent::HandleReleased(const EAttackInputID Id)
 {
-	if (UAbilitySystemComponent* Asc = GetAbilitySystem())
+	UAbilitySystemComponent* Asc = GetAbilitySystem();
+	if (!Asc)
 	{
-		Asc->AbilityLocalInputReleased(static_cast<int32>(Id));
+		return;
+	}
+	Asc->AbilityLocalInputReleased(static_cast<int32>(Id));
+	if (Asc->IsOwnerActorAuthoritative())
+	{
+		return;
+	}
+	// GAS sends the release only for an ability active on this client; a server-only one (the attacks) never is, so
+	// the server would keep the input held and keep firing.
+	for (const FGameplayAbilitySpec& Spec : Asc->GetActivatableAbilities())
+	{
+		if (Spec.InputID == static_cast<int32>(Id) && Spec.Ability && Spec.Ability->bReplicateInputDirectly && !Spec.IsActive())
+		{
+			Asc->ServerSetInputReleased(Spec.Handle);
+		}
 	}
 }
 

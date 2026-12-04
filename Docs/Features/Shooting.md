@@ -180,6 +180,8 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   дуло — `IShotMuzzle` аватара (персонаж: FP-оружие), иначе компонент с тегом `Muzzle`, иначе глаза.
 - Атака — [`UAttackGameplayAbility`](../../Source/TypicalShooter/Public/Shooting/AttackGameplayAbility.h) (`Slot`, `Pattern`,
   `ProjectileClass`): `InstancedPerActor`, `ServerOnly`, `bReplicateInputDirectly` (сервер видит зажатую кнопку).
+  Отпускание с клиента `UAttackInputComponent::HandleReleased` шлёт сам (`ServerSetInputReleased`): GAS шлёт его только для
+  абилки, активной на клиенте, а серверная там не активна никогда — иначе сервер стрелял бы без конца.
   Активация → очередь: каждый выстрел читает `ReadStats` и спавнит по снаряду на точку паттерна
   (путь снаряда = конец − начало огня); выстрелы с нулевым интервалом — в том же кадре. После очереди абилка
   ждёт интервал между очередями (не реже раза в тик) и, если кнопка зажата, стреляет снова, иначе завершается —
@@ -254,10 +256,15 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
 [ShootingFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingFlowTest.cpp) — PIE `TypicalShooter.Shooting.Flow`:
 стартовый урон 10 / 6, ЛКМ (1 снаряд) и ПКМ (7 снарядов) попадают по манекену перед игроком, R ничего не делает, с
 открытым инвентарём ЛКМ не стреляет, RT стреляет.
+[ShootingClientFireTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingClientFireTest.cpp) — PIE listen server + клиент
+`TypicalShooter.Shooting.ClientFire`: клиент зажимает огонь — сервер стреляет; после отпускания сервер видит кнопку
+отпущенной и больше не стреляет. Настройки PIE переключаются на время теста (`Tests/NetPIETestSettings.h`).
 
 ## Ограничения и грабли
 - В тестовом мире `World->Tick` несколько раз за один кадр движка тикает акторов только в первый раз
   (защита по `GFrameCounter`) — `FWorldFixture::Tick` увеличивает `GFrameCounter` на каждом шаге.
+- Если прогон сетевого PIE-теста оборвётся (краш), настройки PIE остаются переключёнными (listen server, 2 игрока) —
+  проверить `Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini`.
 - `TMap` не реплицируется: урон снаряда (`FShotDamage`) живёт только на сервере, клиентам уходят лишь скорость
   и гравитация (`Flight`, один раз) и реплицируемое движение.
 - Пробитие игнорирует пробитого актора целиком до конца полёта: снаряд не может попасть в одну цель дважды.

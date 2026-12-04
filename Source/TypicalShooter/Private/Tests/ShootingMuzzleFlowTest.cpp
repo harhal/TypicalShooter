@@ -13,42 +13,17 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
-#include "Settings/LevelEditorPlaySettings.h"
 #include "Shooting/ShotAim.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
+#include "Tests/NetPIETestSettings.h"
 #include "TypicalShooterCharacter.h"
 
 namespace ShootingMuzzleFlowTest
 {
-	struct FPlaySettings
-	{
-		EPlayNetMode NetMode = PIE_Standalone;
-		int32 Clients = 1;
-		bool bOneProcess = true;
-
-		static FPlaySettings Read()
-		{
-			const ULevelEditorPlaySettings* Settings = GetDefault<ULevelEditorPlaySettings>();
-			FPlaySettings Result;
-			Settings->GetPlayNetMode(Result.NetMode);
-			Settings->GetPlayNumberOfClients(Result.Clients);
-			Settings->GetRunUnderOneProcess(Result.bOneProcess);
-			return Result;
-		}
-
-		void Apply() const
-		{
-			ULevelEditorPlaySettings* Settings = GetMutableDefault<ULevelEditorPlaySettings>();
-			Settings->SetPlayNetMode(NetMode);
-			Settings->SetPlayNumberOfClients(Clients);
-			Settings->SetRunUnderOneProcess(bOneProcess);
-		}
-	};
-
 	struct FState
 	{
-		FPlaySettings Saved;
+		NetPIETest::FPlaySettings Saved;
 		bool bReady = false;
 		double WaitStarted = 0.0;
 		TWeakObjectPtr<APlayerController> ClientController;
@@ -106,8 +81,8 @@ bool FShootingMuzzleFlowTest::RunTest(const FString& Parameters)
 {
 	using namespace ShootingMuzzleFlowTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
-	State->Saved = FPlaySettings::Read();
-	FPlaySettings{ PIE_ListenServer, 2, true }.Apply();
+	State->Saved = NetPIETest::FPlaySettings::Read();
+	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
 	// Logged by every networked PIE of this project, unrelated to the muzzle (a TMap in replicated data, still to fix).
 	AddExpectedError(TEXT("Replicated TMaps are not supported"), EAutomationExpectedErrorFlags::Contains, 0);
 
