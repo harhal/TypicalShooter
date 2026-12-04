@@ -13,6 +13,7 @@
 
 class UAttackAttributeSet;
 class UCharacterActionAnimComponent;
+class UDeathRagdollComponent;
 class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
@@ -137,6 +138,10 @@ private:
 	/** One-shot animations (fire) from this enemy type's anim set (locomotion). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UCharacterActionAnimComponent> ActionAnims;
+
+	/** Ragdoll of the body on death, pushed along the killing hit (locomotion R20). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UDeathRagdollComponent> DeathRagdoll;
 
 	/** Projectiles start here (tagged "Muzzle"). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")

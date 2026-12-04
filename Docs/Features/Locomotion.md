@@ -223,6 +223,12 @@
 - `UMovementAttributeSet::MaxWalkSpeed` — базовая скорость ходьбы; `UMovementAttributesComponent` засевает её из
   движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
   `GetMirroredAttributes`). Есть только у игрока (у врагов нет набора атрибутов движения).
+- Смерть — рэгдолл (R20): `UDeathRagdollComponent` (`Animation/DeathRagdollComponent.h`, у `AEnemyCharacter`)
+  запоминает направление последнего попадания (`UGasDamageReceiverComponent::GetDamageReceivedDelegate`, до урона;
+  `DeathRagdoll::PushDirection`: полёт снаряда, у взрыва — нормаль от центра) и при обнулении здоровья на сервере
+  переводит `GetMesh()` в физику (профиль `Ragdoll`, капсула без коллизии) с толчком `ImpulseSpeed` (смена скорости
+  всех тел, см/с). Состояние реплицируется (`OnRep`) — клиенты запускают тот же рэгдолл. Нужен Physics Asset на меше.
+  Сколько лежит тело — `DeathLifeSpan` врага.
 
 - **Где:** `Source/TypicalShooter/Public|Private/Movement/` (движение), `.../Animation/` (anim instance, состояние,
   чистая математика: выбор направления с гистерезисом, детект стены, кривые подката).
@@ -520,6 +526,7 @@ aim / воздух, снятие входов с бегущего персона
 - Bare world (по образцу `ShootingTestFixture`): `TypicalShooter.Locomotion.Movement.*` — спринт меняет скорость и
   обрывается атакой, присед / подкат / выход, рывок (заряды, перезарядка), бег по стене у тестовой стены, wall jump.
 - Anim instance: `TypicalShooter.Locomotion.Anim.*` — `FLocomotionAnimState` собирается правильно из движения.
+- Рэгдолл: `TypicalShooter.Locomotion.Ragdoll.*` — направление толчка, рэгдолл только при смерти, профиль коллизии.
 - PIE: `TypicalShooter.Locomotion.Flow` — клавиши спринта / приседа / рывка через `UGameViewportClient::InputKey`.
 - Предсказание (R24) — вручную на клиенте с лагом (`p.NetShowCorrections 1`), пока нет мультиплеер-тестов.
 
@@ -553,11 +560,11 @@ aim / воздух, снятие входов с бегущего персона
   `TypicalShooter.Locomotion.Arms.*`
 - [x] 8. Спринт на TP-теле (R12): плейсхолдер — `BS_Rifle_Locomotion` с `AxisToScaleAnimation = Y` ускоряет бег
   при скорости выше 600 (спринт 900 → ×1.5) — ручная проверка
-- [ ] 9. По желанию: хит-реакции и рэгдолл врагов (R19, R20) — тест: `TypicalShooter.Locomotion.Enemy.HitReact` / ручная
-  проверка
+- [x] 9. Рэгдолл врагов при смерти с толчком от попадания (R20) — тест: `TypicalShooter.Locomotion.Ragdoll.*` + ручная
+  проверка в PIE. Хит-реакции (R19) отложены — после ассетов (см. «Позже»)
 - [x] 10. Сквозной PIE-тест `TypicalShooter.Locomotion.Flow`: спринт с клавиатуры и геймпада, выстрел прерывает спринт
 
-**Позже (каждый пункт — отдельная итерация по точкам расширения):** присед / подкат (R4, R5), рывок (R3), бег по
+**Позже (каждый пункт — отдельная итерация по точкам расширения):** хит-реакции (R19, через `PlayAction`), присед / подкат (R4, R5), рывок (R3), бег по
 стене (R6, R7), ближний бой (R8c), стойки пистолета / тяжёлого, старты / стопы / distance matching, NPC — уклонение,
 NavLink, укрытие, спавн (R15–R18), не-гуманоиды (R21–R23).
 
