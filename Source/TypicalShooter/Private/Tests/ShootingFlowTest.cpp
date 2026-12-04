@@ -173,9 +173,9 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	// 3. RMB throws the starting grenade (receiver abilities R5, R13) at the floor before the dummy; it explodes there
 	//    after its fuse. The view is lowered for the throw and levelled again afterwards.
 	Save();
-	Step([State]() { State->Controller->SetControlRotation(State->Controller->GetControlRotation() + FRotator(-25.f, 0.f, 0.f)); }, 0.0f);
+	Step([State]() { State->Controller->SetControlRotation(State->Controller->GetControlRotation() + FRotator(-50.f, 0.f, 0.f)); }, 0.0f);
 	Tap(EKeys::RightMouseButton);
-	Step([State]() { State->Controller->SetControlRotation(State->Controller->GetControlRotation() + FRotator(25.f, 0.f, 0.f)); }, 0.0f);
+	Step([State]() { State->Controller->SetControlRotation(State->Controller->GetControlRotation() + FRotator(50.f, 0.f, 0.f)); }, 0.0f);
 	Step([this, State]()
 	{
 		TestEqual(TEXT("RMB throws one grenade"), State->Grenades, 1);

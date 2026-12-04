@@ -143,4 +143,23 @@ bool FGrenadeProjectileTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGrenadeThrowDirectionTest, "TypicalShooter.Grenade.ThrowDirection", ShootingTest::Flags)
+bool FGrenadeThrowDirectionTest::RunTest(const FString& Parameters)
+{
+	using namespace GrenadeTest;
+	const ShootingTest::FWorldFixture F(true);
+	// The throw velocity is a world velocity, whatever way the thrower faces (not turned again by the spawn rotation).
+	for (const FVector& Velocity : { FVector(0.f, 600.f, 300.f), FVector(-500.f, -500.f, 200.f), FVector(400.f, 0.f, 0.f) })
+	{
+		const AGrenadeProjectile* Grenade =
+			AGrenadeProjectile::Throw(F.World, FVector(0.f, 0.f, 1000.f), Velocity, Snapshot(30.f, 400.f, 1.f), nullptr);
+		if (TestNotNull(TEXT("The grenade is thrown"), Grenade))
+		{
+			TestTrue(FString::Printf(TEXT("Thrown with %s, flies with %s"), *Velocity.ToCompactString(),
+				*Grenade->GetVelocity().ToCompactString()), Grenade->GetVelocity().Equals(Velocity, 0.1f));
+		}
+	}
+	return true;
+}
+
 #endif

@@ -44,6 +44,8 @@ AGrenadeProjectile::AGrenadeProjectile()
 	Movement->ProjectileGravityScale = 1.f;
 	Movement->InitialSpeed = 0.f;
 	Movement->MaxSpeed = 0.f;
+	// Throw() sets a world velocity; by default it would be turned again by the spawn rotation (wrong once the thrower turns).
+	Movement->bInitialVelocityInLocalSpace = false;
 }
 
 AGrenadeProjectile* AGrenadeProjectile::Throw(UWorld* World, const FVector& Location, const FVector& Velocity,
