@@ -20,6 +20,7 @@
 #include "Shooting/AttackTypes.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
+#include "Tests/PIETestWorld.h"
 #include "TypicalShooterPlayerController.h"
 
 namespace LocomotionFlowTest
@@ -37,13 +38,7 @@ namespace LocomotionFlowTest
 
 		bool TryResolve()
 		{
-			for (const FWorldContext& Context : GEngine->GetWorldContexts())
-			{
-				if (Context.WorldType == EWorldType::PIE && Context.World())
-				{
-					World = Context.World();
-				}
-			}
+			World = PIETestWorld::FindAuthority();
 			Controller = World.IsValid() ? Cast<ATypicalShooterPlayerController>(World->GetFirstPlayerController()) : nullptr;
 			const ACharacter* Character = Controller.IsValid() ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
 			Asc = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Character);

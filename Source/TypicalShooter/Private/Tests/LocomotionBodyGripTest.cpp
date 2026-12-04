@@ -14,6 +14,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
+#include "Tests/PIETestWorld.h"
 
 namespace LocomotionBodyGripTest
 {
@@ -30,13 +31,8 @@ namespace LocomotionBodyGripTest
 
 		bool TryResolve()
 		{
-			for (const FWorldContext& Context : GEngine->GetWorldContexts())
-			{
-				if (Context.WorldType == EWorldType::PIE && Context.World())
-				{
-					Controller = Context.World()->GetFirstPlayerController();
-				}
-			}
+			UWorld* World = PIETestWorld::FindAuthority();
+			Controller = World ? World->GetFirstPlayerController() : nullptr;
 			Character = Controller.IsValid() ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
 			Weapon = Character.IsValid() ? FirstPersonWeaponAim::FindHeldWeapon(*Character->GetMesh(), WeaponGrip) : nullptr;
 			return Weapon.IsValid();

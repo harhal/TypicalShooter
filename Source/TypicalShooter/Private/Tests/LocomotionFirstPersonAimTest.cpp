@@ -15,6 +15,7 @@
 #include "Shooting/ShotAim.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
+#include "Tests/PIETestWorld.h"
 
 namespace LocomotionFirstPersonAimTest
 {
@@ -34,13 +35,8 @@ namespace LocomotionFirstPersonAimTest
 
 		bool TryResolve()
 		{
-			for (const FWorldContext& Context : GEngine->GetWorldContexts())
-			{
-				if (Context.WorldType == EWorldType::PIE && Context.World())
-				{
-					Controller = Context.World()->GetFirstPlayerController();
-				}
-			}
+			UWorld* World = PIETestWorld::FindAuthority();
+			Controller = World ? World->GetFirstPlayerController() : nullptr;
 			Character = Controller.IsValid() ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
 			Weapon = Character.IsValid() ? FindFirstPersonWeapon(*Character) : nullptr;
 			Arms = Weapon.IsValid() ? Cast<USkeletalMeshComponent>(Weapon->GetAttachParent()) : nullptr;

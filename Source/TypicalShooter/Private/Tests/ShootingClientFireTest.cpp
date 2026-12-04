@@ -88,8 +88,6 @@ bool FShootingClientFireTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	State->Saved = NetPIETest::FPlaySettings::Read();
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
-	// Logged by every networked PIE of this branch until main's FShotDamage NetSerialize is merged.
-	AddExpectedError(TEXT("Replicated TMaps are not supported"), EAutomationExpectedErrorFlags::Contains, 0);
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));

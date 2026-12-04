@@ -133,6 +133,9 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   [ShootingTags.h](../../Source/TypicalShooter/Public/Shooting/ShootingTags.h).
 - [`FShotDamage`](../../Source/TypicalShooter/Public/Shooting/ShotDamage.h) — урон одного попадания: `Amounts`
   (тег типа → величина) + `Instigator`; `GetTotal`, `HasDamage`, `Scale` (для потери урона при пробитии).
+  Реплицируется своим `NetSerialize` (пары {тег, величина}, `Instigator` — только с package map): общий путь
+  сетевой сериализации не умеет `TMap` (лог `Replicated TMaps are not supported.`, карта теряется), а `FShotDamage`
+  лежит во фрагментах предметов (`FGrenadeParams::Damage` в параметрах приёмника), которые реплицируются.
 - [`IShotDamageReceiver`](../../Source/TypicalShooter/Public/Shooting/ShotDamageReceiver.h) — C++-интерфейс
   на **компоненте** актора; `FindOnActor` ищет первый такой компонент. Урон применяется только на сервере.
 - [`USimpleDamageReceiverComponent`](../../Source/TypicalShooter/Public/Shooting/SimpleDamageReceiverComponent.h) —
@@ -235,6 +238,9 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
 [ShootingDamageTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingDamageTest.cpp) (игровой мир без PIE,
 фикстура [ShootingTestFixture.h](../../Source/TypicalShooter/Private/Tests/ShootingTestFixture.h)):
 `TypicalShooter.Shooting.Damage.ShotDamageAmounts`, `.SimpleReceiver`, `.SimpleReceiverDestroysOwner`.
+[ReplicationTest.cpp](../../Source/TypicalShooter/Private/Tests/ReplicationTest.cpp): `TypicalShooter.Replication.ShotDamageNetSerialize`
+(round trip через `FNetBitWriter` / `FNetBitReader`), `.NoReplicatedMaps` (ни одно реплицируемое свойство / параметр RPC
+игрового модуля, включая содержимое `FInstancedStruct`, не доходит до `TMap` / `TSet` без нативного `NetSerialize`).
 [ShootingGasDamageTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingGasDamageTest.cpp): `TypicalShooter.Shooting.Damage.HealthClamp`, `.GasReceiver`.
 [ShootingTargetDummyTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingTargetDummyTest.cpp) (мир с
 `SetBegunPlay(true)` и ручным тиком — `FWorldFixture(true)` / `Tick`): `TypicalShooter.Shooting.TargetDummy.TakesDamage`,
@@ -265,7 +271,7 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   (защита по `GFrameCounter`) — `FWorldFixture::Tick` увеличивает `GFrameCounter` на каждом шаге.
 - Если прогон сетевого PIE-теста оборвётся (краш), настройки PIE остаются переключёнными (listen server, 2 игрока) —
   проверить `Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini`.
-- `TMap` не реплицируется: урон снаряда (`FShotDamage`) живёт только на сервере, клиентам уходят лишь скорость
+- Урон снаряда (`FShotDamage`) живёт только на сервере (`Params` не реплицируется), клиентам уходят лишь скорость
   и гравитация (`Flight`, один раз) и реплицируемое движение.
 - Пробитие игнорирует пробитого актора целиком до конца полёта: снаряд не может попасть в одну цель дважды.
 
@@ -278,4 +284,4 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
 - [ ] Проверить стрельбу по сети (клиент → сервер, репликация снарядов).
 
 ---
-_Сверено с кодом: 2026-12-04_
+_Сверено с кодом: 2026-12-05 (репликация `FShotDamage`, отпускание огня клиентом)_

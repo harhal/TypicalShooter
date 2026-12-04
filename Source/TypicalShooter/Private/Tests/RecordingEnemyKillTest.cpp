@@ -20,6 +20,7 @@
 #include "InputKeyEventArgs.h"
 #include "Misc/App.h"
 #include "Misc/Paths.h"
+#include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "UnrealClient.h"
 
@@ -48,13 +49,7 @@ namespace RecordingEnemyKill
 
 		bool TryResolve()
 		{
-			for (const FWorldContext& Context : GEngine->GetWorldContexts())
-			{
-				if (Context.WorldType == EWorldType::PIE && Context.World())
-				{
-					World = Context.World();
-				}
-			}
+			World = PIETestWorld::FindAuthority();
 			Controller = World.IsValid() ? World->GetFirstPlayerController() : nullptr;
 			return Controller.IsValid() && Controller->GetPawn();
 		}
