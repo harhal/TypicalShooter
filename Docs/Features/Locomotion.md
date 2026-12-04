@@ -259,10 +259,6 @@
   добавляют `ArmsPose.Offset` / `Rotation` в пространстве компонента (не камеры: при сильном наклоне взгляда смещение
   чуть «уплывает» — допустимо для этапа 1). Монтажи верха тела тела видны и в руках через копию позы, поэтому
   `FirstPersonActions` пока не нужны.
-- Прицел FP-рук: копия позы держит ствол выше взгляда (тело ~12°, `CtrlRig_FPWarp` ещё 15–21°). `UTSFirstPersonArmsAnimInstance`
-  каждый кадр меряет наклон сокета `AimSocket` (`Muzzle`, ось X — ствол) у оружия на меше рук и копит поправку
-  (`FirstPersonAimCorrection::Step`, `AimCorrectionSpeed`, `MaxAimCorrection`), которая добавляется к повороту ключиц
-  вокруг поперечной оси камеры (`ToComponentSpace`). Работает для любой стойки / анимаций, только по наклону.
 - `Actions/AM_Rifle_Fire` (`MM_Rifle_Fire`, слот `UpperBody`), `Actions/AM_Interact_Placeholder` (первые 0.5 с
   `MM_Rifle_Equip`, слот `UpperBody`) — **плейсхолдер** интеракции вместо аддитива.
 - `DA_AnimSet_Player` (Fire, Interact, винтовка `SKM_Rifle` в `HandGrip_R`), `DA_AnimSet_RifleEnemy` (Fire, винтовка).
@@ -531,9 +527,6 @@ aim / воздух, снятие входов с бегущего персона
   обрывается атакой, присед / подкат / выход, рывок (заряды, перезарядка), бег по стене у тестовой стены, wall jump.
 - Anim instance: `TypicalShooter.Locomotion.Anim.*` — `FLocomotionAnimState` собирается правильно из движения.
 - Рэгдолл: `TypicalShooter.Locomotion.Ragdoll.*` — направление толчка, рэгдолл только при смерти, профиль коллизии.
-- Прицел FP: `TypicalShooter.Locomotion.Arms.AimCorrection*` (расчёт), PIE `TypicalShooter.Locomotion.FirstPersonAim` — ствол в
-  руках совпадает с камерой (±10°) при взгляде 0 / +30 / −30°. PIE-тесты в режиме listen-сервера падают от ошибок лога
-  «Replicated TMaps are not supported» (манифесты предметов с `TMap` во фрагментах) — гонять в Standalone.
 - PIE: `TypicalShooter.Locomotion.Flow` — клавиши спринта / приседа / рывка через `UGameViewportClient::InputKey`.
 - Предсказание (R24) — вручную на клиенте с лагом (`p.NetShowCorrections 1`), пока нет мультиплеер-тестов.
 
