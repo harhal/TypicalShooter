@@ -9,6 +9,7 @@
 #include "CharacterAnimSet.generated.h"
 
 class UAnimMontage;
+class USkeletalMesh;
 
 /** Which mesh a montage is for: the full body everyone else sees, or the owner's first person arms. */
 UENUM(BlueprintType)
@@ -31,6 +32,14 @@ public:
 	/** Action tag → montage on the first person arms (player only). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Actions", meta = (Categories = "Action"))
 	TMap<FGameplayTag, TObjectPtr<UAnimMontage>> FirstPersonActions;
+
+	/** Weapon mesh shown in the hands of this stance (none = empty hands). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	TObjectPtr<USkeletalMesh> HeldWeaponMesh;
+
+	/** Socket of the character's meshes the held weapon is attached to. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FName HeldWeaponSocket = TEXT("HandGrip_R");
 
 	/** Montage of Action for View, or null when the set has none. */
 	UAnimMontage* FindMontage(FGameplayTag Action, ECharacterView View) const;

@@ -37,6 +37,9 @@ public:
 	/** Fires on each machine where an action is played, before its montages start. */
 	FCharacterActionPlayed& GetActionPlayedDelegate() { return ActionPlayed; }
 
+protected:
+	virtual void BeginPlay() override;
+
 private:
 	UFUNCTION(Server, Unreliable)
 	void ServerPlayAction(FGameplayTag Action);
@@ -45,6 +48,8 @@ private:
 	UFUNCTION(NetMulticast, Unreliable)
 	void MulticastPlayAction(FGameplayTag Action, bool bSkipLocalOwner);
 
+	/** Attaches AnimSet's held weapon to the full body mesh and to the first person meshes. */
+	void AttachHeldWeapon();
 	void PlayActionHere(FGameplayTag Action);
 	void PlayOnMesh(USkeletalMeshComponent& Mesh, FGameplayTag Action, ECharacterView View) const;
 	bool IsLocallyControlledOwner() const;

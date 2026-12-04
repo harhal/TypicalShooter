@@ -240,9 +240,28 @@
 
 ## Настройка контента
 
-_Появится по ходу итераций._ Ожидаемо: `Content/Characters/<Skeleton>/Animation/ABP_*`, Linked Layer-ABP на стойку,
-Blend Space / анимационные последовательности с кривыми `Distance` / `DisableLegIK`, Physics Asset на каждый скелет,
-IK Rig + Retargeter для импортированных паков.
+Всё своё — в `Content/Locomotion` (собрано через Unreal MCP: копии шаблонных ассетов + правка графов и свойств).
+
+- `ABP_Humanoid_Base` (родитель `UTSLocomotionAnimInstance`, скелет Manny) — полное тело игрока и `BP_Enemy`:
+  `BS_Rifle_Locomotion` (X = `DirectionAngle`, Y = `GroundSpeed`) и `MM_Rifle_Jump_Fall_Loop` через «Blend Poses by
+  bool» (`bOnGround`) → кэш `Locomotion` → «Layered blend per bone» от `spine_01` (меш-пространство поворотов) со
+  слотом `UpperBody` → `AO_Rifle` (X = `AimYaw`, Y = `AimPitch`) → слот `DefaultSlot` (всё тело) → выход.
+- `Rifle/BS_Rifle_Locomotion` — копия `BS_Idle_Walk_Run` с анимациями винтовки: idle (0), walk 8 направлений (300),
+  jog 8 направлений (600); `AxisToScaleAnimation = Y` — выше 600 бег ускоряется (плейсхолдер спринта).
+- `ABP_FP_Arms` (родитель `UTSFirstPersonArmsAnimInstance`) — копия шаблонного `ABP_FP_Copy`: поза копируется с тела
+  (Copy Pose From Mesh → Control Rig FPWarp), затем «Transform (Modify) Bone» на `clavicle_r` / `clavicle_l`
+  добавляют `ArmsPose.Offset` / `Rotation` в пространстве компонента (не камеры: при сильном наклоне взгляда смещение
+  чуть «уплывает» — допустимо для этапа 1). Монтажи верха тела тела видны и в руках через копию позы, поэтому
+  `FirstPersonActions` пока не нужны.
+- `Actions/AM_Rifle_Fire` (`MM_Rifle_Fire`, слот `UpperBody`), `Actions/AM_Interact_Placeholder` (первые 0.5 с
+  `MM_Rifle_Equip`, слот `UpperBody`) — **плейсхолдер** интеракции вместо аддитива.
+- `DA_AnimSet_Player` (Fire, Interact, винтовка `SKM_Rifle` в `HandGrip_R`), `DA_AnimSet_RifleEnemy` (Fire, винтовка).
+- `BP_FirstPersonCharacter`: `CharacterMesh0.AnimClass = ABP_Humanoid_Base`, `First Person Mesh.AnimClass =
+  ABP_FP_Arms`, `Action Anims.AnimSet = DA_AnimSet_Player`. `BP_Enemy`: `ABP_Humanoid_Base`, `DA_AnimSet_RifleEnemy`.
+- Оружие в руках: `UCharacterAnimSet::HeldWeaponMesh` / `HeldWeaponSocket`; `UCharacterActionAnimComponent` на
+  `BeginPlay` вешает копию на полное тело (видимость как у тела) и на каждый FP-меш (только владелец).
+- Грабля MCP: «сохранить всё изменённое» после дублирования пересохраняет и исходник (`ABP_Unarmed`) — проверять
+  `git status` и откатывать лишнее.
 
 ## Список анимаций и ассетов, которые нужно найти
 
@@ -485,7 +504,8 @@ aim / воздух, снятие входов с бегущего персона
 `TypicalShooter.Locomotion.Enemy.*` (`LocomotionEnemyTest.cpp`) — без цели по движению, с целью стрейф и плавный
 поворот к ней, режим боя задаётся классом.
 `TypicalShooter.Locomotion.Actions.*` (`LocomotionActionsTest.cpp`) — поиск монтажа в наборе по виду, `PlayAction` /
-`PlayLocalAction` играют действие, выстрел играет `Action.Fire`, компонент есть у игрока и врагов.
+`PlayLocalAction` играют действие, выстрел играет `Action.Fire`, компонент есть у игрока и врагов; оружие из набора
+вешается на тело (скрыто от владельца, как тело) и на FP-руки (только владелец) — `Actions.HeldWeapon`.
 `TypicalShooter.Locomotion.Camera.*` (`LocomotionCameraTest.cpp`) — целевой FOV по активным состояниям и выключатель,
 плавное расширение FOV при спринте и возврат, компонент у игрока.
 `TypicalShooter.Locomotion.Arms.*` (`LocomotionArmsTest.cpp`) — покачивание растёт со скоростью и гаснет, sway
@@ -518,9 +538,11 @@ aim / воздух, снятие входов с бегущего персона
   геймпад), атака отменяет спринт — тест: `TypicalShooter.Locomotion.Sprint.*`
 - [x] 3. Анимационное состояние (R9): `UTSLocomotionAnimInstance` + `FLocomotionAnimState` (скорость, направление
   относительно корпуса, на земле, aim, теги состояний) — тест: `TypicalShooter.Locomotion.Anim.*`
-- [ ] 4. `ABP_Humanoid_Base` (слоты `UpperBody` / `Additive` / `FullBody`), интерфейс `ALI_Stance`, `ABP_Layer_Rifle`
-  на имеющихся анимациях винтовки; TP-тело игрока и `BP_Enemy` переводятся на него — ручная проверка в PIE +
-  `TypicalShooter.Locomotion.Anim.OnCharacters`
+- [x] 4. `ABP_Humanoid_Base`, `ABP_FP_Arms`, blend space и монтажи винтовки, наборы анимаций, винтовка в руках;
+  TP-тело игрока и `BP_Enemy` переведены на них (собрано через Unreal MCP) — тест:
+  `TypicalShooter.Locomotion.Actions.HeldWeapon` + ручная проверка в PIE. Отличия от плана: стойка винтовки пока
+  внутри базового ABP (Linked Layer `ALI_Stance` — при второй стойке), слот `Additive` не заведён (интеракция —
+  монтаж верха тела, см. «Настройка контента»).
 - [x] 5. Враги (R14): режим ориентации `Strafe` лицом к цели (плавный поворот), без цели — по движению — тест:
   `TypicalShooter.Locomotion.Enemy.*`. Aim offset на цель и оружие в руках — в итерации 4 (ассеты).
 - [x] 6. Действия (R8a, R8b): `UCharacterAnimSet` + `PlayAction(Tag)` — выстрел (TP игрока и врагов, FP-руки),
@@ -529,7 +551,8 @@ aim / воздух, снятие входов с бегущего персона
   `TypicalShooter.Locomotion.Camera.*`
 - [x] 7b. FP-руки (R13): процедурные bob / sway / поза спринта (расчёт в C++, применение в ABP рук) — тест:
   `TypicalShooter.Locomotion.Arms.*`
-- [ ] 8. Спринт на TP-теле (R12): ускоренный цикл бега / stride warping до появления анимации спринта — ручная проверка
+- [x] 8. Спринт на TP-теле (R12): плейсхолдер — `BS_Rifle_Locomotion` с `AxisToScaleAnimation = Y` ускоряет бег
+  при скорости выше 600 (спринт 900 → ×1.5) — ручная проверка
 - [ ] 9. По желанию: хит-реакции и рэгдолл врагов (R19, R20) — тест: `TypicalShooter.Locomotion.Enemy.HitReact` / ручная
   проверка
 - [x] 10. Сквозной PIE-тест `TypicalShooter.Locomotion.Flow`: спринт с клавиатуры и геймпада, выстрел прерывает спринт
