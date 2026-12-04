@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Animation/FirstPersonWeaponAim.h"
+#include "Camera/CameraComponent.h"
 #include "Tests/ShootingTestFixture.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionWeaponAimTargetTest, "TypicalShooter.Locomotion.Arms.WeaponAimTarget", ShootingTest::Flags)
@@ -33,6 +34,31 @@ bool FLocomotionWeaponAimHandTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Barrel points at the target"), Barrel.GetAxisX().Equals(Wanted, 1.e-4f));
 	TestTrue(TEXT("Barrel stays upright (no roll)"), FMath::IsNearlyZero(Barrel.GetAxisY().Z, 1.e-4f));
 	TestTrue(TEXT("Barrel top faces up"), Barrel.GetAxisZ().Z > 0.f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionWeaponAimMuzzleOnScreenTest, "TypicalShooter.Locomotion.Arms.MuzzleOnScreen", ShootingTest::Flags)
+bool FLocomotionWeaponAimMuzzleOnScreenTest::RunTest(const FString& Parameters)
+{
+	// First person primitives are drawn with their own field of view and scale: the shot starts where the muzzle is seen.
+	UCameraComponent* Camera = NewObject<UCameraComponent>();
+	Camera->SetFieldOfView(90.f);
+	Camera->SetEnableFirstPersonFieldOfView(true);
+	Camera->SetFirstPersonFieldOfView(70.f);
+	Camera->SetEnableFirstPersonScale(true);
+	Camera->SetFirstPersonScale(0.6f);
+	Camera->SetWorldLocation(FVector(0.f, 0.f, 100.f));
+
+	const FVector Socket(60.f, 15.f, 88.f);
+	const FVector Muzzle = FirstPersonWeaponAim::OnScreenMuzzle(*Camera, FRotator::ZeroRotator, Socket);
+	const FVector Local = Muzzle - Camera->GetComponentLocation();
+	const FVector SocketLocal = Socket - Camera->GetComponentLocation();
+	// Screen offset = lateral / depth / tan(half FOV): the scene FOV for the world point, the first person FOV for the muzzle.
+	const double Tan = FMath::Tan(FMath::DegreesToRadians(45.f));
+	const double FirstPersonTan = FMath::Tan(FMath::DegreesToRadians(35.f));
+	TestEqual(TEXT("Same depth (the first person scale is ignored)"), Local.X, SocketLocal.X, 0.01);
+	TestEqual(TEXT("Same horizontal screen offset"), Local.Y / Local.X / Tan, SocketLocal.Y / SocketLocal.X / FirstPersonTan, 1.e-4);
+	TestEqual(TEXT("Same vertical screen offset"), Local.Z / Local.X / Tan, SocketLocal.Z / SocketLocal.X / FirstPersonTan, 1.e-4);
 	return true;
 }
 

@@ -6,8 +6,21 @@
 
 #include "CoreMinimal.h"
 
+class UCameraComponent;
+class USceneComponent;
+
 namespace FirstPersonWeaponAim
 {
+	/** The weapon attached to Arms that has BarrelSocket, if any. */
+	TYPICALSHOOTER_API const USceneComponent* FindHeldWeapon(const USceneComponent& Arms, FName BarrelSocket);
+
+	/** World point that is on screen where the first person primitive point MuzzleSocket is drawn: first person
+	 * primitives are rendered with Camera's first person field of view (and scale). The scale is ignored, so a full size
+	 * projectile spawned there looks right (FMinimalViewInfo::TransformWorldToFirstPerson). View = Camera's location +
+	 * ViewRotation. */
+	TYPICALSHOOTER_API FVector OnScreenMuzzle(const UCameraComponent& Camera, const FRotator& ViewRotation,
+		const FVector& MuzzleSocket);
+
 	/** Where the barrel aims: AimPoint, or the point MinDistance along the view when AimPoint is closer than that
 	 * (keeps the weapon from turning sharply at a wall in front of the camera). */
 	TYPICALSHOOTER_API FVector AimTarget(const FVector& ViewLocation, const FVector& ViewDirection, const FVector& AimPoint,

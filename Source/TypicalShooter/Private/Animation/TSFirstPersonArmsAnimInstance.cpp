@@ -31,7 +31,8 @@ bool UTSFirstPersonArmsAnimInstance::UpdateWeaponAim()
 	const USkeletalMeshComponent* Arms = GetSkelMeshComponent();
 	const USkeletalMeshComponent* Body = Character ? Character->GetMesh() : nullptr;
 	const USceneComponent* Weapon = FindHeldWeapon();
-	if (!Character || !Character->IsLocallyControlled() || !Arms || !Body || Body == Arms || !Weapon)
+	// The server poses the arms too: its shots start at their weapon's muzzle (IShotMuzzle).
+	if (!Character || !(Character->IsLocallyControlled() || Character->HasAuthority()) || !Arms || !Body || Body == Arms || !Weapon)
 	{
 		return false;
 	}
@@ -64,20 +65,10 @@ bool UTSFirstPersonArmsAnimInstance::UpdateWeaponAim()
 
 const USceneComponent* UTSFirstPersonArmsAnimInstance::FindHeldWeapon()
 {
-	if (HeldWeapon.IsValid() || BarrelSocket.IsNone())
+	const USkeletalMeshComponent* Mesh = GetSkelMeshComponent();
+	if (!HeldWeapon.IsValid() && Mesh)
 	{
-		return HeldWeapon.Get();
-	}
-	if (const USkeletalMeshComponent* Mesh = GetSkelMeshComponent())
-	{
-		for (const USceneComponent* Child : Mesh->GetAttachChildren())
-		{
-			if (Child && Child->DoesSocketExist(BarrelSocket))
-			{
-				HeldWeapon = Child;
-				break;
-			}
-		}
+		HeldWeapon = FirstPersonWeaponAim::FindHeldWeapon(*Mesh, BarrelSocket);
 	}
 	return HeldWeapon.Get();
 }

@@ -1,5 +1,7 @@
 #include "Shooting/ShotAim.h"
 
+#include "Shooting/ShotMuzzle.h"
+
 #include "Components/SceneComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -15,8 +17,12 @@ FShotAim FShotAim::Compute(const AActor& Avatar, const float Range)
 
 	FShotAim Aim;
 	Aim.ViewDirection = EyeRotation.Vector();
-	const USceneComponent* MuzzleComponent = Avatar.FindComponentByTag<USceneComponent>(MuzzleTag);
-	Aim.Muzzle = MuzzleComponent ? MuzzleComponent->GetComponentLocation() : EyeLocation;
+	const IShotMuzzle* MuzzleSource = Cast<IShotMuzzle>(&Avatar);
+	if (!MuzzleSource || !MuzzleSource->FindShotMuzzle(Aim.Muzzle))
+	{
+		const USceneComponent* MuzzleComponent = Avatar.FindComponentByTag<USceneComponent>(MuzzleTag);
+		Aim.Muzzle = MuzzleComponent ? MuzzleComponent->GetComponentLocation() : EyeLocation;
+	}
 
 	const FVector TraceEnd = EyeLocation + Aim.ViewDirection * FMath::Max(Range, 1.f);
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(ShotAim), true, &Avatar);

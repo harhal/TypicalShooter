@@ -125,6 +125,7 @@ bool FLocomotionFirstPersonAimTest::RunTest(const FString& Parameters)
 		}, 0.6f));
 	}
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	EnemyWavesTestGuard::RestoreEnemyWaves();
 	return true;
 }
 

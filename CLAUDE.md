@@ -231,7 +231,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   attributes: `UAttackAttributeSet` (`Primary_*` / `Alternate_*`; only the weapon slot drives `Primary_*` for now, read via `GetAttribute(Slot, EAttackAttribute)` /
   `ReadStats`) and `UAmmoAttributeSet` (reserve per `Ammo.*` kind). Attacks have no clip / reload (moved to power
   grid sources, `Docs/Features/ItemPowerGrid.md`). A shot spawns one
-  `AShotProjectile` per `FShotPattern` point from the `Muzzle`-tagged component towards the camera aim point;
+  `AShotProjectile` per `FShotPattern` point from the muzzle (`IShotMuzzle`: the player's first person weapon socket where it is drawn on screen, the arms are posed on the server too; else the `Muzzle`-tagged component) towards the camera aim point;
   projectiles pierce (`UShotProjectileMovementComponent::HandleBlockingHit`) losing damage per hit. Damage goes
   through `IShotDamageReceiver` components (`UGasDamageReceiverComponent` → `UShotDamageEffect` SetByCaller per
   `Damage.Type.*` → `UHealthAttributeSet`; `USimpleDamageReceiverComponent` for plain durability). The character

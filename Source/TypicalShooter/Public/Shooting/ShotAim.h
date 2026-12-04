@@ -8,7 +8,7 @@ class AActor;
 
 struct TYPICALSHOOTER_API FShotAim
 {
-	/** Projectiles start here (the avatar's "Muzzle"-tagged component, else its eyes). */
+	/** Projectiles start here (IShotMuzzle of the avatar, else its "Muzzle"-tagged component, else its eyes). */
 	FVector Muzzle = FVector::ZeroVector;
 
 	/** First blocking point on the view line within the range, else the end of the range. */

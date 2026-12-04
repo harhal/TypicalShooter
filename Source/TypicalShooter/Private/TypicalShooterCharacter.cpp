@@ -3,6 +3,7 @@
 #include "TypicalShooterCharacter.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/CharacterActionAnimComponent.h"
+#include "Animation/FirstPersonWeaponAim.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -49,6 +50,8 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	FirstPersonMesh->SetOnlyOwnerSee(true);
 	FirstPersonMesh->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::FirstPerson;
 	FirstPersonMesh->SetCollisionProfileName(FName("NoCollision"));
+	// Posed even where it is not drawn (server, other clients): shots start at its weapon's muzzle.
+	FirstPersonMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
 
 	// Create the Camera Component	
 	FirstPersonCameraComponent = CreateDefaultSubobject<UCameraComponent>(TEXT("First Person Camera"));
@@ -227,4 +230,17 @@ void ATypicalShooterCharacter::DoJumpStart()
 void ATypicalShooterCharacter::DoJumpEnd()
 {
 	Gas->AbilityLocalInputReleased(static_cast<int32>(EAttackInputID::Jump));
+}
+
+bool ATypicalShooterCharacter::FindShotMuzzle(FVector& OutLocation) const
+{
+	const USceneComponent* Weapon = FirstPersonWeaponAim::FindHeldWeapon(*FirstPersonMesh, FShotAim::MuzzleTag);
+	if (!Weapon)
+	{
+		return false;
+	}
+	// The first person arms are posed on every machine (the server too), so the server shoots from the same point.
+	OutLocation = FirstPersonWeaponAim::OnScreenMuzzle(*FirstPersonCameraComponent, GetViewRotation(),
+		Weapon->GetSocketLocation(FShotAim::MuzzleTag));
+	return true;
 }

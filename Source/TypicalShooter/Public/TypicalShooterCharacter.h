@@ -8,6 +8,7 @@
 #include "Logging/LogMacros.h"
 #include "PowerGrid/DefaultLoadout.h"
 #include "Shooting/AttackTypes.h"
+#include "Shooting/ShotMuzzle.h"
 #include "TypicalShooterCharacter.generated.h"
 
 class UAmmoAttributeSet;
@@ -44,7 +45,7 @@ DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
  *  A basic first person character
  */
 UCLASS(abstract)
-class ATypicalShooterCharacter : public ACharacter, public IAbilitySystemInterface
+class ATypicalShooterCharacter : public ACharacter, public IAbilitySystemInterface, public IShotMuzzle
 {
 	GENERATED_BODY()
 
@@ -88,7 +89,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UPowerGridComponent> PowerGrid;
 
-	/** Projectiles start here (tagged "Muzzle"); follows the first person camera. */
+	/** Projectiles start here (tagged "Muzzle") when the first person arms hold no weapon; follows the camera. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Attack", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<USceneComponent> Muzzle;
 
@@ -213,6 +214,9 @@ public:
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+
+	/** The muzzle of the weapon in the first person arms, where it is on screen (falls back to Muzzle without one). */
+	virtual bool FindShotMuzzle(FVector& OutLocation) const override;
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	UInteractionComponent* GetInteractionComponent() const { return InteractionComponent; }
