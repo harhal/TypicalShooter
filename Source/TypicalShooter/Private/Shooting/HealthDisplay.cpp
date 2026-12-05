@@ -24,3 +24,8 @@ bool HealthDisplay::GetHealth(const UAbilitySystemComponent& Asc, float& OutHeal
 	OutMax = Asc.GetNumericAttribute(UHealthAttributeSet::GetMaxHealthAttribute());
 	return true;
 }
+
+float HealthDisplay::GetFraction(const float Health, const float Max)
+{
+	return Max > 0.f ? FMath::Clamp(Health / Max, 0.f, 1.f) : 0.f;
+}

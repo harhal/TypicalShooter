@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "SlateTreeTestUtils.h"
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
 #include "UI/Widget/AmmoCounterWidget.h"
@@ -15,8 +16,7 @@ namespace HudStyleCountersTest
 {
 	TSharedPtr<STextBlock> BuildText(UWidget& Widget)
 	{
-		const TSharedRef<SWidget> Slate = Widget.TakeWidget();
-		return Slate->GetType() == TEXT("STextBlock") ? StaticCastSharedRef<STextBlock>(Slate) : TSharedPtr<STextBlock>();
+		return SlateTreeTestUtils::FindFirst<STextBlock>(Widget.TakeWidget(), TEXT("STextBlock"));
 	}
 
 	void CheckCounterFont(FAutomationTestBase& Test, UWidget& Widget, const TCHAR* Name)

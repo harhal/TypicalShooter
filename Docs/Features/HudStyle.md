@@ -41,7 +41,7 @@
 - [x] 1. `UHudStyleSettings` + доступ `HudStyle::Get()`: палитра по умолчанию (R2) и шрифты-заглушки — тест: `TypicalShooter.HudStyle.Defaults`
 - [x] 2. Пиксельный шрифт: скачать выбранный OFL-шрифт, импортировать (`UFont`, лицензия рядом), прописать в настройках — тест: `TypicalShooter.HudStyle.Font`
 - [x] 3. Счётчики здоровья / боеприпасов: шрифт и цвета из стиля, цвет здоровья по доле (`HudColors::ForHealth`) — тест: `TypicalShooter.HudStyle.Counters`
-- [ ] 4. Полоса здоровья в `UHealthCounterWidget` — тест: `TypicalShooter.HudStyle.HealthBar`
+- [x] 4. Полоса здоровья в `UHealthCounterWidget` — тест: `TypicalShooter.HudStyle.HealthBar`
 - [ ] 5. Пиксельный прицел `UCrosshairWidget` (цвет игрока) в `BP_HUD` — тест: `TypicalShooter.HudStyle.Crosshair`
 - [ ] 6. Список целей и подсказка клавиши в стиле (строки, выделенная строка золотом) — тест: `TypicalShooter.HudStyle.InteractionList`
 - [ ] 7. Пиксельная рамка панелей (генерируемая 9-slice текстура), применена к панелям HUD и инвентаря — ручная проверка (скриншот)
@@ -66,6 +66,8 @@
 - Счётчики `UHealthCounterWidget` / `UAmmoCounterWidget`: вместо своих `Font` / `ColorAndOpacity` — `FontRole`
   (по умолчанию Counter) из стиля; здоровье красится `HudColors::ForHealth` каждый кадр (`HealthDisplay::GetHealth`),
   боеприпасы — цветом игрока.
+- Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
+  `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
 
 ## Настройка контента
 - Ассеты стиля генерируются коммандлетом
@@ -82,6 +84,8 @@
   Regular / Bold (Monochrome, Inline, с данными), `HudStyle::Font` отдаёт его с начертанием роли.
 - `TypicalShooter.HudStyle.Counters` (`HudStyleCountersTest.cpp`) — пороги `HudColors::ForHealth`; оба счётчика строят
   текст шрифтом роли Counter из стиля.
+- `TypicalShooter.HudStyle.HealthBar` (`HudStyleHealthBarTest.cpp`) — `GetFraction` (обрезка, нет максимума), в
+  счётчике есть полоса и текст, без пешки полоса пуста. Поиск по дереву Slate — `Tests/SlateTreeTestUtils.h`.
 
 ## Ограничения и грабли
 - Строки граната / щит под боеприпасами пока целиком цветом игрока; красный для кулдауна — вместе с полосой здоровья
