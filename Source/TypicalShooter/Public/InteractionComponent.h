@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Interaction/InteractionSelection.h"
 #include "InteractionComponent.generated.h"
 
 UENUM()
@@ -26,11 +27,15 @@ class IPlayerInteractive
 public:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	EInteractionType GetInteractionType() const;
-	
+
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	void Interact(EInteractionType InteractionType);
 };
 
+/**
+ * Finds interactive actors around the owner (async sphere overlap every tick) and keeps them as an ordered candidate
+ * list with a selection (Docs/Features/Interaction.md, R1-R3).
+ */
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class TYPICALSHOOTER_API UInteractionComponent : public UActorComponent
 {
@@ -43,25 +48,60 @@ public:
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
-	
+
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	void GetOverlapActors(TArray<AActor*>& OutOverlapActors);
-	
+
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	static TScriptInterface<IPlayerInteractive> GetInteractionAPI(AActor* Actor);
-	
+
+	/** Interactive actors in reach, best first (score from the owner's view point). */
+	const TArray<TWeakObjectPtr<AActor>>& GetCandidates() const { return Selection.GetCandidates(); }
+
+	/** INDEX_NONE when there are no candidates. */
+	int32 GetSelectedIndex() const { return Selection.GetSelectedIndex(); }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	AActor* GetSelectedCandidate() const;
+
+	/** Moves the selection by Delta rows (negative = up), clamped; pins it to that actor while it stays in reach. */
+	UFUNCTION(BlueprintCallable)
+	void StepSelection(int32 Delta);
+
+	/** Fires when the candidate order or the selection changed. */
+	DECLARE_MULTICAST_DELEGATE(FCandidatesChanged);
+	FCandidatesChanged& GetCandidatesChangedDelegate() { return CandidatesChanged; }
+
+	/** Overlap sphere radius; also normalizes the distance part of the candidate score. */
+	UPROPERTY(EditAnywhere, Category = "Interaction")
+	float TraceDistance = 100.0f;
+
+	/** Weight of camera distance / TraceDistance in the candidate score (lower score = earlier in the list). */
+	UPROPERTY(EditAnywhere, Category = "Interaction")
+	float DistanceWeight = 1.f;
+
+	/** Weight of the angle from the view direction / 180 degrees in the candidate score. */
+	UPROPERTY(EditAnywhere, Category = "Interaction")
+	float AngleWeight = 1.f;
+
 private:
 	UPROPERTY(EditAnywhere)
 	TEnumAsByte<ECollisionChannel> ItemTraceChannel = ECC_GameTraceChannel2;
-	
-	UPROPERTY(EditAnywhere)
-	float TraceDistance = 100.0f;
-	
+
 	UPROPERTY()
 	TArray<AActor*> OverlapActors;
-	
+
+	TInteractionSelection<TWeakObjectPtr<AActor>> Selection;
+	FCandidatesChanged CandidatesChanged;
+
 	FTraceHandle TraceHandle = FTraceHandle();
-	
-	FOverlapDelegate OnUpdateOverlapList = FOverlapDelegate::CreateUObject(this, &UInteractionComponent::UpdateOverlapList);		
+
+	FOverlapDelegate OnUpdateOverlapList = FOverlapDelegate::CreateUObject(this, &UInteractionComponent::UpdateOverlapList);
 	void UpdateOverlapList(const FTraceHandle& CompleteTraceHandle, FOverlapDatum& OverlapDatum);
+
+	/** Rebuilds the ordered candidates from OverlapActors and notifies when the order or the selection changed. */
+	void RefreshCandidates();
+
+	/** The owning player's camera, else the owner's eyes. */
+	void GetViewPoint(FVector& OutLocation, FVector& OutDirection) const;
 };

@@ -44,7 +44,7 @@ protected:
 	virtual void PlayerTick(float DeltaTime) override;
 
 	/**
-	 * Interacts with the nearest interactive actor in range. For a container this opens the inventory
+	 * Interacts with the selected interaction candidate. For a container this opens the inventory
 	 * together with the container; pressing again while a container is open closes the inventory.
 	 */
 	UFUNCTION(BlueprintNativeEvent)
@@ -182,7 +182,7 @@ private:
 	int32 NavigationSector = 0;
 	double NextNavigationRepeatTime = 0.0;
 
-	/** Nearest actor implementing IPlayerInteractive among the pawn's interaction overlaps. */
+	/** The interaction candidate selected in the pawn's UInteractionComponent (Docs/Features/Interaction.md, R4). */
 	AActor* FindInteractionTarget() const;
 
 	/** Plays the interaction animation (Action.Interact) on the pawn, locally first (locomotion R8b). */

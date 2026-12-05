@@ -43,7 +43,7 @@
   тест: `TypicalShooter.Interaction.Sort`
 - [x] 2. Модель выбора (`FInteractionSelection`: следование за первым, ручной шаг с упором в концы, закрепление за актором,
   сброс при выпадении) — тест: `TypicalShooter.Interaction.Selection`
-- [ ] 3. `UInteractionComponent` строит отсортированный список от камеры и хранит выбор; делегат изменения
+- [x] 3. `UInteractionComponent` строит отсортированный список от камеры и хранит выбор; делегат изменения
   списка/выбора; `PrimaryInteract` берёт выбранного — тест: `TypicalShooter.Interaction.Component` (голый мир)
 - [ ] 4. `IPlayerInteractive::GetInteractionName` + имя у `AItemsContainer` — тест: `TypicalShooter.Interaction.Name`
 - [ ] 5. Ввод: колесо мыши и D-pad (при закрытом инвентаре) → шаг выбора — тест: расширение
@@ -61,19 +61,21 @@
 - [`UInteractionComponent`](../../Source/TypicalShooter/Public/InteractionComponent.h) на
   `ATypicalShooterCharacter`: каждый тик запускает асинхронный sphere overlap (`TraceDistance`, по умолчанию 100)
   по каналу `ECC_GameTraceChannel2` («PlayerInteraction») и хранит список акторов в радиусе (кроме владельца).
+  По результату каждого overlap (`RefreshCandidates`) строит **кандидатов**: акторы с `IPlayerInteractive`,
+  упорядоченные от точки зрения (камера `PlayerCameraManager` владельца-игрока, иначе `GetActorEyesViewPoint`)
+  по [`InteractionCandidates`](../../Source/TypicalShooter/Public/Interaction/InteractionCandidates.h) (R2: `Score` =
+  `DistanceWeight` × расстояние / `TraceDistance` + `AngleWeight` × угол от взгляда / 180°, `SortOrder` стабилен).
+  Выбор — [`TInteractionSelection`](../../Source/TypicalShooter/Public/Interaction/InteractionSelection.h) (R3):
+  следует за первым, `StepSelection` упирается в концы и закрепляет выбор за актором, закрепление снимается, когда
+  актор выпал из списка. `GetCandidates` / `GetSelectedIndex` / `GetSelectedCandidate`;
+  `GetCandidatesChangedDelegate` срабатывает, только когда поменялись порядок или выбор.
 - Интерфейс `IPlayerInteractive` (`GetInteractionType`, `Interact`), BlueprintNativeEvent — можно
   реализовывать и в BP. `EInteractionType`: `None`, `Open`.
 - `ATypicalShooterPlayerController::PrimaryInteract` (на `IA_Interact`):
   1. если контейнер уже открыт — закрывает инвентарь и контейнер;
-  2. иначе берёт **ближайший** актор из overlap, реализующий `IPlayerInteractive`, и вызывает `Interact`;
+  2. иначе берёт **выбранного** кандидата (`FindInteractionTarget` → `GetSelectedCandidate`) и вызывает `Interact`;
   3. если это `AItemsContainer` — открывает экран инвентаря и контейнер ([InventoryUI.md](InventoryUI.md)).
 - `PlayerTick` закрывает контейнер (но не инвентарь), если игрок вышел из радиуса или контейнер уничтожен.
-- Список целей (в разработке): [`InteractionCandidates`](../../Source/TypicalShooter/Public/Interaction/InteractionCandidates.h)
-  — чистые функции порядка (R2): `Score` (взвешенные расстояние от камеры / `Range` и угол от направления взгляда / 180°)
-  и `SortOrder` (индексы по возрастанию оценки, стабильно);
-  [`TInteractionSelection`](../../Source/TypicalShooter/Public/Interaction/InteractionSelection.h) — выбор (R3):
-  следует за первым, `Step` упирается в концы и закрепляет выбор за ключом, закрепление снимается, когда ключ выпал
-  из списка. Пока нигде не используются.
 
 ## Настройка контента
 Чтобы объект стал интерактивным: коллизия с объектным каналом «PlayerInteraction» (Overlap) +
@@ -85,6 +87,9 @@
   стабильность при равных оценках.
 - `TypicalShooter.Interaction.Selection.*` (`InteractionSelectionTest.cpp`) — следование за первым, шаг с упором,
   закрепление и его сброс.
+- `TypicalShooter.Interaction.Component.*` (`InteractionComponentTest.cpp`, голый мир, настоящие async overlap) —
+  только интерактивные акторы в радиусе, порядок и пересортировка при повороте, шаг, закрепление при повороте,
+  сброс при уничтожении, делегат без лишних срабатываний.
 
 ## Ограничения и грабли
 - Взаимодействие клиентское (UI); для действий, меняющих состояние мира, нужен будет server RPC.

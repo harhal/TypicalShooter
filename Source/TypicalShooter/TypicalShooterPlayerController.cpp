@@ -387,32 +387,7 @@ AActor* ATypicalShooterPlayerController::FindInteractionTarget() const
 {
 	const ATypicalShooterCharacter* ShooterCharacter = Cast<ATypicalShooterCharacter>(GetPawn());
 	UInteractionComponent* Interaction = ShooterCharacter ? ShooterCharacter->GetInteractionComponent() : nullptr;
-	if (!Interaction)
-	{
-		return nullptr;
-	}
-
-	TArray<AActor*> Candidates;
-	Interaction->GetOverlapActors(Candidates);
-
-	const FVector PawnLocation = ShooterCharacter->GetActorLocation();
-	AActor* Best = nullptr;
-	double BestDistSq = TNumericLimits<double>::Max();
-	for (AActor* Candidate : Candidates)
-	{
-		if (!UInteractionComponent::GetInteractionAPI(Candidate))
-		{
-			continue;
-		}
-
-		const double DistSq = FVector::DistSquared(PawnLocation, Candidate->GetActorLocation());
-		if (DistSq < BestDistSq)
-		{
-			BestDistSq = DistSq;
-			Best = Candidate;
-		}
-	}
-	return Best;
+	return Interaction ? Interaction->GetSelectedCandidate() : nullptr;
 }
 
 bool ATypicalShooterPlayerController::IsInInteractionRange(const AActor* Actor) const

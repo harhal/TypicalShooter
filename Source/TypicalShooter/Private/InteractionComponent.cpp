@@ -3,6 +3,11 @@
 
 #include "InteractionComponent.h"
 #include "Engine/OverlapResult.h"
+#include "Algo/Transform.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "Interaction/InteractionCandidates.h"
 
 UInteractionComponent::UInteractionComponent()
 {
@@ -61,5 +66,68 @@ void UInteractionComponent::UpdateOverlapList(const FTraceHandle& CompleteTraceH
 			OverlapActors.AddUnique(Actor);
 		}
 	}
+
+	RefreshCandidates();
 }
+
+AActor* UInteractionComponent::GetSelectedCandidate() const
+{
+	const TWeakObjectPtr<AActor>* Selected = Selection.GetSelected();
+	return Selected ? Selected->Get() : nullptr;
+}
+
+void UInteractionComponent::StepSelection(const int32 Delta)
+{
+	const int32 PreviousIndex = Selection.GetSelectedIndex();
+	Selection.Step(Delta);
+	if (Selection.GetSelectedIndex() != PreviousIndex)
+	{
+		CandidatesChanged.Broadcast();
+	}
+}
+
+void UInteractionComponent::RefreshCandidates()
+{
+	TArray<AActor*> Interactive = OverlapActors.FilterByPredicate([](AActor* Actor) { return GetInteractionAPI(Actor) != nullptr; });
+
+	InteractionCandidates::FSortParams Params;
+	GetViewPoint(Params.ViewLocation, Params.ViewDirection);
+	Params.Range = TraceDistance;
+	Params.DistanceWeight = DistanceWeight;
+	Params.AngleWeight = AngleWeight;
+
+	TArray<FVector> Locations;
+	Algo::Transform(Interactive, Locations, [](const AActor* Actor) { return Actor->GetActorLocation(); });
+
+	TArray<TWeakObjectPtr<AActor>> Sorted;
+	for (const int32 Index : InteractionCandidates::SortOrder(Params, Locations))
+	{
+		Sorted.Add(Interactive[Index]);
+	}
+
+	const TArray<TWeakObjectPtr<AActor>> PreviousCandidates = Selection.GetCandidates();
+	const int32 PreviousIndex = Selection.GetSelectedIndex();
+	Selection.SetCandidates(Sorted);
+	if (PreviousCandidates != Sorted || PreviousIndex != Selection.GetSelectedIndex())
+	{
+		CandidatesChanged.Broadcast();
+	}
+}
+
+void UInteractionComponent::GetViewPoint(FVector& OutLocation, FVector& OutDirection) const
+{
+	const APawn* Pawn = Cast<APawn>(GetOwner());
+	const APlayerController* Controller = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
+	if (Controller && Controller->PlayerCameraManager)
+	{
+		OutLocation = Controller->PlayerCameraManager->GetCameraLocation();
+		OutDirection = Controller->PlayerCameraManager->GetCameraRotation().Vector();
+		return;
+	}
+
+	FRotator Rotation;
+	GetOwner()->GetActorEyesViewPoint(OutLocation, Rotation);
+	OutDirection = Rotation.Vector();
+}
+
 
