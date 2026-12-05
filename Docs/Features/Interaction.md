@@ -48,7 +48,7 @@
 - [x] 4. `IPlayerInteractive::GetInteractionName` + имя у `AItemsContainer` — тест: `TypicalShooter.Interaction.Name`
 - [x] 5. Ввод: колесо мыши и D-pad (при закрытом инвентаре) → шаг выбора — тест:
   `TypicalShooter.Interaction.Flow` (PIE)
-- [ ] 6. Раскладка барабана — чистая функция (`InteractionListLayout`: индекс элемента и прозрачность для каждого
+- [x] 6. Раскладка барабана — чистая функция (`InteractionListLayout`: индекс элемента и прозрачность для каждого
   слота по списку и выбору, R6 / R6a) — тест: `TypicalShooter.Interaction.ListLayout`
 - [ ] 7. C++ виджет списка `UInteractionListWidget` (слоты по раскладке, мгновенный сдвиг, скрытие при пустом списке /
   открытом инвентаре); `BP_InteractionHint` переводится на него, строки — `BP_InteractionItem` + `BP_KeyHint` —
@@ -80,6 +80,10 @@
 - Выбор цели: `IA_InteractionSelect_Generated` (Axis1D, +1 = вниз по списку) в `GamepadIMC` (собирается в
   `CreateInventoryInput`): D-pad вниз / вверх, колесо мыши вниз / вверх (`MouseScrollDown` / `MouseScrollUp`) →
   `HandleInteractionSelect` → `StepSelection`. При открытом инвентаре игнорируется (D-pad к тому же съедает `InventoryIMC`).
+- Раскладка списка-барабана — чистая функция [`InteractionListLayout::Build`](../../Source/TypicalShooter/Public/Interaction/InteractionListLayout.h)
+  (R6 / R6a): на каждый из `VisibleSlots` слотов — индекс элемента (`INDEX_NONE` = пусто), прозрачность и признак выбора;
+  выбранный элемент всегда в `SelectedSlot`, соседи вокруг, за концами списка слоты пусты, элементы в крайних слотах —
+  `EdgeSlotOpacity` (выбранный не тускнеет).
 
 ## Настройка контента
 Чтобы объект стал интерактивным: коллизия с объектным каналом «PlayerInteraction» (Overlap) +
@@ -99,6 +103,8 @@
   актора.
 - `TypicalShooter.Interaction.Flow` (`InteractionFlowTest.cpp`, PIE) — два контейнера рядом: D-pad вниз и колесо меняют
   выбор, при открытом инвентаре выбор не двигается, E открывает выбранный контейнер.
+- `TypicalShooter.Interaction.ListLayout.*` (`InteractionListLayoutTest.cpp`) — сдвиг вокруг фиксированного слота,
+  концы списка и короткий список, прозрачность краёв, параметры.
 
 ## Ограничения и грабли
 - Взаимодействие клиентское (UI); для действий, меняющих состояние мира, нужен будет server RPC.
