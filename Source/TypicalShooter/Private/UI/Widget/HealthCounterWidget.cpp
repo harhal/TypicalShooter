@@ -27,9 +27,15 @@ TSharedRef<SWidget> UHealthCounterWidget::RebuildWidget()
 		.ShadowOffset(FVector2D(1.f, 1.f))
 		.Text(TAttribute<FText>::Create(TAttribute<FText>::FGetter::CreateUObject(this, &UHealthCounterWidget::GetText)));
 
-	return SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[Text.ToSharedRef()]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[BuildBar()];
+	PanelBrush = HudStyle::FrameBrush(EHudColor::Frame);
+	return SNew(SBorder)
+		.BorderImage(&PanelBrush)
+		.Padding(HudStyle::FramePadding())
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Text.ToSharedRef()]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[BuildBar()]
+		];
 }
 
 TSharedRef<SWidget> UHealthCounterWidget::BuildBar()

@@ -46,5 +46,9 @@ private:
 
 	FProgressBarStyle BarStyle;
 	FSlateBrush FrameBrush;
+	/** Frame behind the counter; a property so its texture stays referenced. */
+	UPROPERTY(Transient)
+	FSlateBrush PanelBrush;
+
 	TSharedPtr<STextBlock> Text;
 };

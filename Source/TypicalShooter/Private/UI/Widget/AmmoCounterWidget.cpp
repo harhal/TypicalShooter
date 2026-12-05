@@ -7,6 +7,7 @@
 #include "PowerGrid/ReceiverStatusDisplay.h"
 #include "Shooting/AmmoDisplay.h"
 #include "UI/Style/HudStyle.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Text/STextBlock.h"
 
 void UAmmoCounterWidget::ReleaseSlateResources(const bool bReleaseChildren)
@@ -22,7 +23,8 @@ TSharedRef<SWidget> UAmmoCounterWidget::RebuildWidget()
 		.ColorAndOpacity(HudStyle::Color(EHudColor::Player))
 		.ShadowOffset(FVector2D(1.f, 1.f))
 		.Text(TAttribute<FText>::Create(TAttribute<FText>::FGetter::CreateUObject(this, &UAmmoCounterWidget::GetText)));
-	return Text.ToSharedRef();
+	PanelBrush = HudStyle::FrameBrush(EHudColor::Frame);
+	return SNew(SBorder).BorderImage(&PanelBrush).Padding(HudStyle::FramePadding())[Text.ToSharedRef()];
 }
 
 FText UAmmoCounterWidget::GetText() const

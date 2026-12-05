@@ -44,7 +44,7 @@
 - [x] 4. Полоса здоровья в `UHealthCounterWidget` — тест: `TypicalShooter.HudStyle.HealthBar`
 - [x] 5. Пиксельный прицел `UCrosshairWidget` (цвет игрока) в `BP_HUD` — тест: `TypicalShooter.HudStyle.Crosshair`
 - [x] 6. Список целей и подсказка клавиши в стиле (строки, выделенная строка золотом) — тест: `TypicalShooter.HudStyle.InteractionList`
-- [ ] 7. Пиксельная рамка панелей (генерируемая 9-slice текстура), применена к панелям HUD и инвентаря — ручная проверка (скриншот)
+- [x] 7. Пиксельная рамка панелей (генерируемая 9-slice текстура), применена к панелям HUD и инвентаря — тест: `TypicalShooter.HudStyle.Frame` + скриншот `PowerGrid.Flow`
 - [ ] 8. Сетка инвентаря: цвета подсветок из стиля, текстура ячейки-«печати» — тест: `TypicalShooter.HudStyle.GridColors`
 - [ ] 9. Связи энергосети как дорожки платы: геометрия ломаной между гексами (`PowerGridTrace`) + отрисовка — тест: `TypicalShooter.HudStyle.PowerTrace`
 - [ ] 10. Панель информации о предмете и цвета редкости в стиле — тест: `TypicalShooter.HudStyle.ItemInfo`
@@ -77,6 +77,14 @@
   (`HudTextStyle::Apply` = роль шрифта + цвет палитры): явные правила (заголовки панелей и `KeyText` — Heading, клавиша —
   золотом), текст внутри кнопки — Body / Interactive, остальное — Body / Text. После смены стиля — перезапустить
   коммандлет.
+- Рамка: `SourceArt/UI/T_UI_Frame.png` (12×12, рисует `SourceArt/UI/Generate-HudTextures.ps1`) — **в оттенках
+  серого**: белый бордюр 2 px со срезанными углами, тёмная линия, серая полупрозрачная заливка. Цвет даёт тинт кисти:
+  [`HudStyle::FrameBrush(EHudColor)`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h) — 9-slice (`FrameSlice` 4 из
+  `FrameSize` 12, масштаб `FrameScale` 2), с тинтом Frame заливка выходит близкой к Panel. Импорт — `T_UI_Frame`
+  (Nearest, без мипов, группа UI, UserInterface2D), путь — `UHudStyleSettings::FrameTexture`.
+- Где рамка: счётчики здоровья / боеприпасов (свой `SBorder`, `FramePadding`); корни `BP_InventoryGrid`,
+  `BP_ContainerGrid`, `BP_ItemInfo` обёрнуты коммандлетом в `UBorder` `HudFrame` (тинт Frame); все кнопки этих BP —
+  рамка Frame, при наведении / нажатии — Interactive; клавиша в `BP_KeyHint` — всегда Interactive.
 - Строка списка целей (`UInteractionListRowWidget::ShowEntry`) красит имя `HudColors::ForInteractionRow`: выбранная —
   золотом (Interactive), остальные — Text.
 
@@ -103,8 +111,15 @@
 - `TypicalShooter.HudStyle.InteractionList` (`HudStyleInteractionListTest.cpp`) — цвета строк, `HudTextStyle::Apply`, и
   что в ассетах `NameText` / `KeyText` уже в шрифте и цвете стиля (падает, если коммандлет не запускали после смены
   стиля).
+- `TypicalShooter.HudStyle.Frame` (`HudStyleFrameTest.cpp`) — текстура рамки (Nearest, без мипов, UI), `FrameBrush`
+  (9-slice, тинт), корни панелей инвентаря — `UBorder` с рамкой, кнопки — рамка и золото при наведении, счётчики в рамке.
+- Визуальная сверка: `TypicalShooter.PowerGrid.Flow` в рендерящем редакторе (без `-NullRHI`) сохраняет
+  `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` — экран инвентаря и счётчики.
 
 ## Ограничения и грабли
+- Новый виджет, добавленный в дерево UMG-блюпринта из кода, должен получить GUID
+  (`UWidgetBlueprint::OnVariableAdded`), иначе компилятор блюпринта падает в ensure.
+- Кисть с текстурой в UObject-виджете держать в `UPROPERTY(Transient)` — иначе текстуру может собрать GC.
 - Строки граната / щит под боеприпасами пока целиком цветом игрока; красный для кулдауна — вместе с полосой здоровья
   / раскладкой HUD (итерации 4, 7).
 

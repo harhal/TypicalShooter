@@ -70,6 +70,21 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Thresholds", meta = (ClampMin = "0", ClampMax = "1"))
 	float LowHealthFraction = 0.3f;
 
+	/** Greyscale pixel frame (UTexture2D, 9-slice), tinted per use with a palette colour (HudStyle::FrameBrush). */
+	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (AllowedClasses = "/Script/Engine.Texture2D"))
+	FSoftObjectPath FrameTexture;
+
+	/** Frame texture side and its 9-slice margin, texture pixels. */
+	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (ClampMin = "1"))
+	int32 FrameSize = 12;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (ClampMin = "0"))
+	int32 FrameSlice = 4;
+
+	/** Screen pixels per frame texture pixel. */
+	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (ClampMin = "1"))
+	int32 FrameScale = 2;
+
 	/** Pixel font (UFont). Unset or not loadable = the engine default font. */
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts", meta = (AllowedClasses = "/Script/Engine.Font"))
 	FSoftObjectPath FontFamily;

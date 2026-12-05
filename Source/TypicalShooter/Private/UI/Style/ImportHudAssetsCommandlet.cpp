@@ -4,9 +4,11 @@
 
 #if WITH_EDITOR
 #include "HudAssetPackages.h"
+#include "HudTextureImport.h"
 #include "HudWidgetRestyle.h"
 #include "Engine/Font.h"
 #include "Engine/FontFace.h"
+#include "Engine/Texture2D.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "UI/Style/HudStyleSettings.h"
@@ -69,13 +71,25 @@ bool UImportHudAssetsCommandlet::ImportFont()
 	Settings->FontFamily = FSoftObjectPath(Font);
 	return Settings->TryUpdateDefaultConfigFile();
 }
+
+bool UImportHudAssetsCommandlet::ImportFrame()
+{
+	UTexture2D* Texture = HudTextureImport::Import(TEXT("SourceArt/UI/T_UI_Frame.png"), FramePath);
+	if (!Texture)
+	{
+		return false;
+	}
+	UHudStyleSettings* Settings = GetMutableDefault<UHudStyleSettings>();
+	Settings->FrameTexture = FSoftObjectPath(Texture);
+	return Settings->TryUpdateDefaultConfigFile();
+}
 #endif
 
 int32 UImportHudAssetsCommandlet::Main(const FString& Params)
 {
 #if WITH_EDITOR
-	// The font first: the widget step styles text with it.
-	return ImportFont() && HudWidgetRestyle::RestyleAll() ? 0 : 1;
+	// Font and frame first: the widget step styles with them.
+	return ImportFont() && ImportFrame() && HudWidgetRestyle::RestyleAll() ? 0 : 1;
 #else
 	return 1;
 #endif

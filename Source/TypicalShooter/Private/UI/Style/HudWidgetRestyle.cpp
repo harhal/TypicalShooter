@@ -3,10 +3,13 @@
 #if WITH_EDITOR
 
 #include "TypicalShooter.h"
-#include "BaseWidgetBlueprint.h"
+#include "WidgetBlueprint.h"
 #include "HudAssetPackages.h"
 #include "Blueprint/WidgetTree.h"
+#include "Algo/Find.h"
+#include "Components/Border.h"
 #include "Components/Button.h"
+#include "UI/Style/HudStyle.h"
 #include "Components/TextBlock.h"
 #include "Kismet2/KismetEditorUtilities.h"
 #include "Misc/PackageName.h"
@@ -62,9 +65,44 @@ namespace HudWidgetRestyle
 		HudTextStyle::Apply(Text, EHudFont::Body, IsInsideButton(Text) ? EHudColor::Interactive : EHudColor::Text);
 	}
 
+	/** Panels whose root gets wrapped in the pixel frame (a UBorder named HudFrame). */
+	const TCHAR* const FramedPanels[] = {TEXT("BP_InventoryGrid"), TEXT("BP_ContainerGrid"), TEXT("BP_ItemInfo")};
+
+	const FName FrameName(TEXT("HudFrame"));
+
+	void FrameRoot(UWidgetBlueprint& Blueprint)
+	{
+		UWidgetTree& Tree = *Blueprint.WidgetTree;
+		UBorder* Frame = Cast<UBorder>(Tree.RootWidget);
+		if (!Frame || Frame->GetFName() != FrameName)
+		{
+			UWidget* OldRoot = Tree.RootWidget;
+			Frame = Tree.ConstructWidget<UBorder>(UBorder::StaticClass(), FrameName);
+			Tree.RootWidget = Frame;
+			Frame->SetContent(OldRoot);
+			Blueprint.OnVariableAdded(FrameName); // the compiler wants a GUID for every source widget
+		}
+		Frame->SetBrush(HudStyle::FrameBrush(EHudColor::Frame));
+		Frame->SetPadding(HudStyle::FramePadding() * 2.f);
+	}
+
+	/** Buttons: framed, gold on hover / press; the key hint's key cap is gold all the time. */
+	void StyleButton(const FString& BlueprintName, UButton& Button)
+	{
+		const bool bKeyCap = BlueprintName == TEXT("BP_KeyHint");
+		FButtonStyle Style = Button.GetStyle();
+		Style.SetNormal(HudStyle::FrameBrush(bKeyCap ? EHudColor::Interactive : EHudColor::Frame));
+		Style.SetHovered(HudStyle::FrameBrush(EHudColor::Interactive));
+		Style.SetPressed(HudStyle::FrameBrush(EHudColor::Interactive));
+		Style.SetDisabled(HudStyle::FrameBrush(EHudColor::TextDim));
+		Style.SetNormalPadding(HudStyle::FramePadding());
+		Style.SetPressedPadding(HudStyle::FramePadding());
+		Button.SetStyle(Style);
+	}
+
 	bool Restyle(const TCHAR* PackagePath)
 	{
-		UBaseWidgetBlueprint* Blueprint = LoadObject<UBaseWidgetBlueprint>(nullptr, *FString::Printf(TEXT("%s.%s"),
+		UWidgetBlueprint* Blueprint = LoadObject<UWidgetBlueprint>(nullptr, *FString::Printf(TEXT("%s.%s"),
 			PackagePath, *FPackageName::GetLongPackageAssetName(PackagePath)));
 		if (!Blueprint || !Blueprint->WidgetTree)
 		{
@@ -72,11 +110,19 @@ namespace HudWidgetRestyle
 			return false;
 		}
 		const FString Name = Blueprint->GetName();
+		if (Algo::Find(FramedPanels, Name))
+		{
+			FrameRoot(*Blueprint);
+		}
 		Blueprint->WidgetTree->ForEachWidget([&Name](UWidget* Widget)
 		{
 			if (UTextBlock* Text = Cast<UTextBlock>(Widget))
 			{
 				StyleText(Name, *Text);
+			}
+			else if (UButton* Button = Cast<UButton>(Widget))
+			{
+				StyleButton(Name, *Button);
 			}
 		});
 		FKismetEditorUtilities::CompileBlueprint(Blueprint);

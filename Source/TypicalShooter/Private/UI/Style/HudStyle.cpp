@@ -25,6 +25,28 @@ FSlateFontInfo HudStyle::Font(const EHudFont Role)
 	return FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", FontRole.Size);
 }
 
+FSlateBrush HudStyle::FrameBrush(const EHudColor Tint)
+{
+	const UHudStyleSettings& Settings = Get();
+	FSlateBrush Brush;
+	Brush.TintColor = FSlateColor(Color(Tint));
+	Brush.DrawAs = ESlateBrushDrawType::Box;
+	if (UObject* Texture = Settings.FrameTexture.TryLoad())
+	{
+		Brush.SetResourceObject(Texture);
+		const float Side = static_cast<float>(Settings.FrameSize * Settings.FrameScale);
+		Brush.ImageSize = FVector2D(Side, Side);
+		Brush.Margin = FMargin(static_cast<float>(Settings.FrameSlice) / static_cast<float>(Settings.FrameSize));
+	}
+	return Brush;
+}
+
+FMargin HudStyle::FramePadding()
+{
+	const UHudStyleSettings& Settings = Get();
+	return FMargin(static_cast<float>(Settings.FrameSlice * Settings.FrameScale));
+}
+
 FLinearColor HudStyle::FromHex(const TCHAR* Hex)
 {
 	return FLinearColor(FColor::FromHex(Hex));

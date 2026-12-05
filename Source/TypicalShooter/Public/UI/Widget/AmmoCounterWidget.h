@@ -6,6 +6,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/Widget.h"
+#include "Styling/SlateBrush.h"
 #include "UI/Style/HudStyleSettings.h"
 #include "AmmoCounterWidget.generated.h"
 
@@ -27,6 +28,10 @@ protected:
 
 private:
 	FText GetText() const;
+
+	/** Frame behind the counter; a property so its texture stays referenced. */
+	UPROPERTY(Transient)
+	FSlateBrush PanelBrush;
 
 	TSharedPtr<STextBlock> Text;
 };
