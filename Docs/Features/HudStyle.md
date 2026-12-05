@@ -1,6 +1,7 @@
 ﻿# Стиль HUD и инвентаря
 
-**Статус:** 🟡 в работе: настройки стиля (палитра, роли шрифтов) готовы.
+**Статус:** 🟡 в работе: настройки стиля (палитра, роли шрифтов) и пиксельный шрифт Handjet готовы; виджеты ещё не
+переведены на стиль.
 
 ## Что это
 Приводим весь интерфейс (боевой HUD, список целей, экран инвентаря, иконки предметов) к
@@ -34,12 +35,11 @@
 - ~~Какой шрифт~~ — **Handjet** (узкий матричный, кириллица; выбран по превью
   [Hellcorp HUD Fonts](https://claude.ai/artifact/Hs7Le7RAbkLZrqEpKgXCq4)). Шрифт вариативный — в проект кладём
   статические начертания (Regular / Bold).
-- Как импортировать шрифт и PNG-текстуры без ручной работы в редакторе: Unreal MCP (если у toolset'ов есть импорт)
-  или свой коммандлет по образцу `BuildEnemyStateTree`.
+- ~~Как импортировать без ручной работы в редакторе~~ — свой коммандлет `ImportHudAssets` (исходники в `SourceArt/`).
 
 ## План итераций
 - [x] 1. `UHudStyleSettings` + доступ `HudStyle::Get()`: палитра по умолчанию (R2) и шрифты-заглушки — тест: `TypicalShooter.HudStyle.Defaults`
-- [ ] 2. Пиксельный шрифт: скачать выбранный OFL-шрифт, импортировать (`UFont`, лицензия рядом), прописать в настройках — тест: `TypicalShooter.HudStyle.Font`
+- [x] 2. Пиксельный шрифт: скачать выбранный OFL-шрифт, импортировать (`UFont`, лицензия рядом), прописать в настройках — тест: `TypicalShooter.HudStyle.Font`
 - [ ] 3. Счётчики здоровья / боеприпасов: шрифт и цвета из стиля, цвет здоровья по доле (`HudColors::ForHealth`) — тест: `TypicalShooter.HudStyle.Counters`
 - [ ] 4. Полоса здоровья в `UHealthCounterWidget` — тест: `TypicalShooter.HudStyle.HealthBar`
 - [ ] 5. Пиксельный прицел `UCrosshairWidget` (цвет игрока) в `BP_HUD` — тест: `TypicalShooter.HudStyle.Crosshair`
@@ -58,13 +58,23 @@
   размер + начертание) поверх `FontFamily` (`UFont`).
 - Доступ из кода: [`HudStyle::Color` / `HudStyle::Font`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h);
   без `FontFamily` — шрифт движка того же размера.
+- Шрифт: Handjet (SIL OFL 1.1, статические Regular / Bold с Google Fonts) — исходники и лицензия в
+  `SourceArt/Fonts/Handjet/`; ассеты `Content/UI/Fonts/FF_Handjet_Regular|Bold` (`UFontFace`, хинтинг **Monochrome** —
+  растеризация без сглаживания, данные внутри ассета) и `F_Handjet` (`UFont`, Runtime, начертания Regular / Bold).
 
 ## Настройка контента
-_Заполняется по ходу итераций._
+- Ассеты стиля генерируются коммандлетом
+  [`UImportHudAssetsCommandlet`](../../Source/TypicalShooter/Public/UI/Style/ImportHudAssetsCommandlet.h) из
+  `SourceArt/` (редактор закрыт):
+  `UnrealEditor-Cmd.exe <uproject> -run=ImportHudAssets -unattended -nopause -NullRHI`. Он же прописывает
+  `FontFamily` в `DefaultGame.ini`. Править исходники, а не ассеты — повторный запуск перезаписывает ассеты.
+- Цвета и размеры шрифтов — Project Settings → Game → HUD Style.
 
 ## Тесты
 - `TypicalShooter.HudStyle.Defaults` (`HudStyleTest.cpp`) — палитра по арт-направлению, размеры ролей растут,
   `HudStyle::Font` даёт рабочий шрифт.
+- `TypicalShooter.HudStyle.Font` (`HudStyleFontTest.cpp`) — `FontFamily` = загружаемый `UFont` с начертаниями
+  Regular / Bold (Monochrome, Inline, с данными), `HudStyle::Font` отдаёт его с начертанием роли.
 
 ## Ограничения и грабли
 

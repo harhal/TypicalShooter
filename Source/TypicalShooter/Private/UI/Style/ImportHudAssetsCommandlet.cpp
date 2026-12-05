@@ -1,0 +1,79 @@
+#include "UI/Style/ImportHudAssetsCommandlet.h"
+
+#include "TypicalShooter.h"
+
+#if WITH_EDITOR
+#include "HudAssetPackages.h"
+#include "Engine/Font.h"
+#include "Engine/FontFace.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "UI/Style/HudStyleSettings.h"
+
+namespace ImportHudAssets
+{
+	struct FFaceSource
+	{
+		const TCHAR* Typeface;
+		const TCHAR* File;
+		const TCHAR* PackagePath;
+	};
+
+	constexpr FFaceSource FontFaces[] = {
+		{TEXT("Regular"), TEXT("SourceArt/Fonts/Handjet/Handjet-Regular.ttf"), TEXT("/Game/UI/Fonts/FF_Handjet_Regular")},
+		{TEXT("Bold"), TEXT("SourceArt/Fonts/Handjet/Handjet-Bold.ttf"), TEXT("/Game/UI/Fonts/FF_Handjet_Bold")},
+	};
+
+	UFontFace* ImportFace(const FFaceSource& Source)
+	{
+		const FString Filename = FPaths::Combine(FPaths::ProjectDir(), Source.File);
+		TArray<uint8> Data;
+		if (!FFileHelper::LoadFileToArray(Data, *Filename))
+		{
+			UE_LOG(LogTypicalShooter, Error, TEXT("ImportHudAssets: cannot read %s"), *Filename);
+			return nullptr;
+		}
+		UFontFace* Face = HudAssetPackages::FindOrCreate<UFontFace>(Source.PackagePath);
+		// Monochrome hinting rasterizes without anti-aliasing: the pixel font stays crisp.
+		Face->InitializeFromBulkData(FString(Source.File), EFontHinting::Monochrome, Data.GetData(), Data.Num());
+		Face->LoadingPolicy = EFontLoadingPolicy::Inline;
+		return HudAssetPackages::Save(*Face) ? Face : nullptr;
+	}
+}
+
+bool UImportHudAssetsCommandlet::ImportFont()
+{
+	using namespace ImportHudAssets;
+	UFont* Font = HudAssetPackages::FindOrCreate<UFont>(FontPath);
+	Font->FontCacheType = EFontCacheType::Runtime;
+	TArray<FTypefaceEntry>& Entries = Font->GetMutableInternalCompositeFont().DefaultTypeface.Fonts;
+	Entries.Reset();
+	for (const FFaceSource& Source : FontFaces)
+	{
+		UFontFace* Face = ImportFace(Source);
+		if (!Face)
+		{
+			return false;
+		}
+		FTypefaceEntry& Entry = Entries.Emplace_GetRef(Source.Typeface);
+		Entry.Font = FFontData(Face);
+	}
+	if (!HudAssetPackages::Save(*Font))
+	{
+		return false;
+	}
+
+	UHudStyleSettings* Settings = GetMutableDefault<UHudStyleSettings>();
+	Settings->FontFamily = FSoftObjectPath(Font);
+	return Settings->TryUpdateDefaultConfigFile();
+}
+#endif
+
+int32 UImportHudAssetsCommandlet::Main(const FString& Params)
+{
+#if WITH_EDITOR
+	return ImportFont() ? 0 : 1;
+#else
+	return 1;
+#endif
+}
