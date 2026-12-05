@@ -42,7 +42,7 @@
 - [x] 2. Пиксельный шрифт: скачать выбранный OFL-шрифт, импортировать (`UFont`, лицензия рядом), прописать в настройках — тест: `TypicalShooter.HudStyle.Font`
 - [x] 3. Счётчики здоровья / боеприпасов: шрифт и цвета из стиля, цвет здоровья по доле (`HudColors::ForHealth`) — тест: `TypicalShooter.HudStyle.Counters`
 - [x] 4. Полоса здоровья в `UHealthCounterWidget` — тест: `TypicalShooter.HudStyle.HealthBar`
-- [ ] 5. Пиксельный прицел `UCrosshairWidget` (цвет игрока) в `BP_HUD` — тест: `TypicalShooter.HudStyle.Crosshair`
+- [x] 5. Пиксельный прицел `UCrosshairWidget` (цвет игрока) в `BP_HUD` — тест: `TypicalShooter.HudStyle.Crosshair`
 - [ ] 6. Список целей и подсказка клавиши в стиле (строки, выделенная строка золотом) — тест: `TypicalShooter.HudStyle.InteractionList`
 - [ ] 7. Пиксельная рамка панелей (генерируемая 9-slice текстура), применена к панелям HUD и инвентаря — ручная проверка (скриншот)
 - [ ] 8. Сетка инвентаря: цвета подсветок из стиля, текстура ячейки-«печати» — тест: `TypicalShooter.HudStyle.GridColors`
@@ -68,6 +68,10 @@
   боеприпасы — цветом игрока.
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
+- Прицел: [`SPixelCrosshair`](../../Source/TypicalShooter/Public/UI/Slate/PixelCrosshair.h) рисует 4 штриха (+ точку в
+  центре) плоскими прямоугольниками в целых пикселях (`PixelCrosshair::Rects`, форма `FPixelCrosshairShape`: Gap /
+  Length / Thickness / bCenterDot); UMG-обёртка `UCrosshairWidget` (цвет игрока) стоит в `BP_HUD.Crosshair` —
+  первый ребёнок корневого канваса (под экраном инвентаря), якорь и выравнивание по центру, Auto Size.
 
 ## Настройка контента
 - Ассеты стиля генерируются коммандлетом
@@ -86,6 +90,8 @@
   текст шрифтом роли Counter из стиля.
 - `TypicalShooter.HudStyle.HealthBar` (`HudStyleHealthBarTest.cpp`) — `GetFraction` (обрезка, нет максимума), в
   счётчике есть полоса и текст, без пешки полоса пуста. Поиск по дереву Slate — `Tests/SlateTreeTestUtils.h`.
+- `TypicalShooter.HudStyle.Crosshair` (`HudStyleCrosshairTest.cpp`) — размер и прямоугольники штрихов / точки, цвет
+  игрока, желаемый размер виджета.
 
 ## Ограничения и грабли
 - Строки граната / щит под боеприпасами пока целиком цветом игрока; красный для кулдауна — вместе с полосой здоровья
