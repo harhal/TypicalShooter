@@ -2,6 +2,9 @@
 
 #include "UI/Slate/InventoryItemInfo.h"
 
+#include "UI/Style/HudColors.h"
+#include "UI/Style/HudStyle.h"
+
 #include "SlateOptMacros.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
@@ -40,7 +43,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 		.Padding(FMargin(0.f, 8.f, 0.f, 4.f))
 		[
 			SAssignNew(NameText, STextBlock)
-			.Font(FCoreStyle::GetDefaultFontStyle("Bold", 16))
+			.Font(HudStyle::Font(EHudFont::Heading))
 			.ColorAndOpacity_Lambda([this]() { return FSlateColor(GetNameColor()); })
 			.AutoWrapText(true)
 		]
@@ -50,7 +53,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 		.Padding(FMargin(0.f, 0.f, 0.f, 4.f))
 		[
 			SAssignNew(RarityText, STextBlock)
-			.Font(FCoreStyle::GetDefaultFontStyle("Italic", 11))
+			.Font(HudStyle::Font(EHudFont::Small))
 			.ColorAndOpacity_Lambda([this]() { return FSlateColor(GetNameColor()); })
 			.Visibility_Lambda([this]() { return Rarity ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		]
@@ -59,7 +62,8 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 		.AutoHeight()
 		[
 			SAssignNew(DescriptionText, STextBlock)
-			.Font(FCoreStyle::GetDefaultFontStyle("Regular", 11))
+			.Font(HudStyle::Font(EHudFont::Small))
+			.ColorAndOpacity(HudStyle::Color(EHudColor::Text))
 			.AutoWrapText(true)
 		]
 
@@ -131,21 +135,20 @@ void SInventoryItemInfo::RebuildPowerLines()
 	};
 	if (!PowerInfo.TypeText.IsEmpty())
 	{
-		AddLine(PowerInfo.TypeText, FCoreStyle::GetDefaultFontStyle("Bold", 11), FLinearColor::White);
-		AddLine(PowerInfo.PowerText, FCoreStyle::GetDefaultFontStyle("Regular", 11), FLinearColor::White);
+		AddLine(PowerInfo.TypeText, HudStyle::Font(EHudFont::Small), HudStyle::Color(EHudColor::Text));
+		AddLine(PowerInfo.PowerText, HudStyle::Font(EHudFont::Small), HudStyle::Color(EHudColor::Text));
 	}
 	if (!PowerInfo.CurseName.IsEmpty())
 	{
 		// A cursed receiver is marked (receiver abilities R20).
-		AddLine(PowerInfo.CurseName, FCoreStyle::GetDefaultFontStyle("Bold", 11), CurseColor);
-		AddLine(PowerInfo.CurseText, FCoreStyle::GetDefaultFontStyle("Italic", 10), CurseColor);
+		AddLine(PowerInfo.CurseName, HudStyle::Font(EHudFont::Small), HudColors::ForCurse());
+		AddLine(PowerInfo.CurseText, HudStyle::Font(EHudFont::Tiny), HudColors::ForCurse());
 	}
 	for (int32 Index = 0; Index < PowerInfo.Steps.Num(); ++Index)
 	{
 		// Reached steps stand out; the rest are dimmed (R16).
 		const bool bReached = IsPowerStepHighlighted(Index);
-		AddLine(PowerInfo.Steps[Index].Text, FCoreStyle::GetDefaultFontStyle(bReached ? "Bold" : "Regular", 10),
-			bReached ? ReachedStepColor : PendingStepColor);
+		AddLine(PowerInfo.Steps[Index].Text, HudStyle::Font(EHudFont::Tiny), HudColors::ForPowerStep(bReached));
 	}
 }
 
@@ -162,7 +165,7 @@ void SInventoryItemInfo::SetRarity(const TOptional<FItemRarityDisplay>& InRarity
 
 FLinearColor SInventoryItemInfo::GetNameColor() const
 {
-	return Rarity ? Rarity->Color : FLinearColor::White;
+	return Rarity ? Rarity->Color : HudStyle::Color(EHudColor::Text);
 }
 
 FText SInventoryItemInfo::GetDisplayedRarity() const

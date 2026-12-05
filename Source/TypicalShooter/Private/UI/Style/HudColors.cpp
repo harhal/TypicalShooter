@@ -23,6 +23,16 @@ FHudGridColors HudColors::ForGrid()
 	return Colors;
 }
 
+FLinearColor HudColors::ForPowerStep(const bool bReached)
+{
+	return HudStyle::Color(bReached ? EHudColor::Player : EHudColor::TextDim);
+}
+
+FLinearColor HudColors::ForCurse()
+{
+	return HudStyle::Color(EHudColor::Danger);
+}
+
 FLinearColor HudColors::ForInteractionRow(const bool bSelected)
 {
 	return HudStyle::Color(bSelected ? EHudColor::Interactive : EHudColor::Text);

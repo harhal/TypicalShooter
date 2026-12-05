@@ -47,7 +47,7 @@
 - [x] 7. Пиксельная рамка панелей (генерируемая 9-slice текстура), применена к панелям HUD и инвентаря — тест: `TypicalShooter.HudStyle.Frame` + скриншот `PowerGrid.Flow`
 - [x] 8. Сетка инвентаря: цвета подсветок из стиля, текстура ячейки-«печати» — тест: `TypicalShooter.HudStyle.GridColors`
 - [x] 9. Связи энергосети как дорожки платы: геометрия ломаной между гексами (`PowerGridTrace`) + отрисовка — тест: `TypicalShooter.HudStyle.PowerTrace`
-- [ ] 10. Панель информации о предмете и цвета редкости в стиле — тест: `TypicalShooter.HudStyle.ItemInfo`
+- [x] 10. Панель информации о предмете и цвета редкости в стиле — тест: `TypicalShooter.HudStyle.ItemInfo`
 - [ ] 11. Пиксельные иконки предметов (генерация 32×32, импорт, назначение тестовым предметам и шаблонам лута) — тест: `TypicalShooter.HudStyle.ItemIcons`
 - [ ] 12. Скриншот-тест HUD + инвентаря для визуальной сверки, документация — тест: `TypicalShooter.HudStyle.Flow`
 
@@ -97,6 +97,13 @@
   концах (`InventoryGridPowerPaint.cpp`). Спицы открытых граней предмета — тонкие (0.1 гекса, без сглаживания). Цвета —
   `PowerGridOverlay::PoweredColor()` (Player), `UnpoweredColor()` (TextDim), `SlotColor()` (метки слотов, Interactive);
   подписи мощности и слотов — шрифт Tiny.
+- Панель информации (`SInventoryItemInfo`): имя — Heading (цвет редкости, без неё — Text), редкость и описание —
+  Small, тип / мощность энергосети — Small / Text, ступени эффекта — Tiny, `HudColors::ForPowerStep` (достигнутая —
+  Player, как запитанные связи; иначе TextDim), проклятие — `HudColors::ForCurse` (Danger: фиолетового в палитре нет,
+  а проклятие — угроза).
+- Редкость: шкала палитры `Common B8BFCC`, `Rare 4F8CFF`, `Epic B45CFF` (в превью ещё `Uncommon 6FD36B`,
+  `Legendary FF8A1F` — ассетов пока нет); цвета `DA_Rarity_*` выставляет шаг коммандлета `ApplyRarityPalette` (сохраняет
+  только изменившиеся).
 - Строка списка целей (`UInteractionListRowWidget::ShowEntry`) красит имя `HudColors::ForInteractionRow`: выбранная —
   золотом (Interactive), остальные — Text.
 
@@ -130,6 +137,8 @@
   `UInventoryGridWidget`, шрифт подписи `SInventoryGridItem`.
 - `TypicalShooter.HudStyle.PowerTrace` (`HudStylePowerTraceTest.cpp`) — маршрут дорожки (прямая / 45° + ось, привязка к
   пикселям, обратное направление) и цвета энергосети из палитры.
+- `TypicalShooter.HudStyle.ItemInfo` (`HudStyleItemInfoTest.cpp`) — цвета ступеней / проклятия, шрифты имени,
+  редкости и описания в `SInventoryItemInfo`, цвет имени без редкости, цвета `DA_Rarity_*`.
 - Визуальная сверка: `TypicalShooter.PowerGrid.Flow` в рендерящем редакторе (без `-NullRHI`) сохраняет
   `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` — экран инвентаря и счётчики.
 

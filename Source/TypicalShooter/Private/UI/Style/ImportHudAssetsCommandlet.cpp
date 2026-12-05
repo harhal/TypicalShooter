@@ -11,6 +11,8 @@
 #include "Engine/Texture2D.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Loot/LootRarity.h"
+#include "UI/Style/HudStyle.h"
 #include "UI/Style/HudStyleSettings.h"
 
 namespace ImportHudAssets
@@ -72,6 +74,38 @@ bool UImportHudAssetsCommandlet::ImportFont()
 	return Settings->TryUpdateDefaultConfigFile();
 }
 
+bool UImportHudAssetsCommandlet::ApplyRarityPalette()
+{
+	struct FRarityColor
+	{
+		const TCHAR* AssetPath;
+		const TCHAR* Hex; // sRGB, Docs/Features/HudStyle.md (rarity scale of the palette)
+	};
+	static constexpr FRarityColor Rarities[] = {
+		{TEXT("/Game/Inventory/Loot/DA_Rarity_Common.DA_Rarity_Common"), TEXT("B8BFCC")},
+		{TEXT("/Game/Inventory/Loot/DA_Rarity_Rare.DA_Rarity_Rare"), TEXT("4F8CFF")},
+		{TEXT("/Game/Inventory/Loot/DA_Rarity_Epic.DA_Rarity_Epic"), TEXT("B45CFF")},
+	};
+	bool bOk = true;
+	for (const FRarityColor& Entry : Rarities)
+	{
+		ULootRarity* Rarity = LoadObject<ULootRarity>(nullptr, Entry.AssetPath);
+		if (!Rarity)
+		{
+			UE_LOG(LogTypicalShooter, Error, TEXT("ImportHudAssets: cannot load rarity %s"), Entry.AssetPath);
+			bOk = false;
+			continue;
+		}
+		const FLinearColor Color = HudStyle::FromHex(Entry.Hex);
+		if (!Rarity->Color.Equals(Color))
+		{
+			Rarity->Color = Color;
+			bOk &= HudAssetPackages::Save(*Rarity);
+		}
+	}
+	return bOk;
+}
+
 bool UImportHudAssetsCommandlet::ImportFrame()
 {
 	UTexture2D* Texture = HudTextureImport::Import(TEXT("SourceArt/UI/T_UI_Frame.png"), FramePath);
@@ -91,7 +125,7 @@ int32 UImportHudAssetsCommandlet::Main(const FString& Params)
 {
 #if WITH_EDITOR
 	// Font and frame first: the widget step styles with them.
-	return ImportFont() && ImportFrame() && HudWidgetRestyle::RestyleAll() ? 0 : 1;
+	return ImportFont() && ImportFrame() && ApplyRarityPalette() && HudWidgetRestyle::RestyleAll() ? 0 : 1;
 #else
 	return 1;
 #endif
