@@ -118,7 +118,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `Replicated TMaps are not supported.` and drops it — see `FShotDamage::NetSerialize`).
 - Headless alternative (editor closed, also runs the PIE test):
   `UnrealEditor-Cmd.exe <uproject> "-ExecCmds=Automation RunTests TypicalShooter.+HarhalHexagonalGrid.;Quit" -unattended -nopause -NullRHI -abslog=<file>`
-  and grep the log for `Test Completed. Result=`. `Interaction.ListWidget` / `ListScroll` fail under `-NullRHI`
+  and grep the log for `Test Completed. Result=`. `Interaction.ListWidget` / `ListScroll` and `HudStyle.Flow` fail under `-NullRHI`
   (no widget layout / custom depth) — rerun them without `-NullRHI`. PIE tests use the editor play settings; to run them as listen
   server without touching the user's settings add
   `"-ini:EditorPerProjectUserSettings:[/Script/UnrealEd.LevelEditorPlaySettings]:PlayNetMode=PIE_ListenServer,[/Script/UnrealEd.LevelEditorPlaySettings]:PlayNumberOfClients=2"`.
@@ -226,8 +226,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `UItemsContainer_Presenter::CreatePresenter(Model)` → `UInventoryGridWidget::AssignPresenter`, or
   `UInventoryGridWidget::bShowOwningPawnInventory` (follows the owning player's pawn).
   HUD (`BP_HUD`) is spawned by `BP_FirstPersonPlayerController`.
-  - `SInventoryGrid` draws a background cell per grid cell (`CellBrush`, hex outline texture
-    `M_UI_InventoryCell`) plus a round highlight fill (drop target > selected > cursor > hover), and handles all
+  - `SInventoryGrid` draws a background cell per grid cell (HUD style `T_UI_CellSeal` via `HudStyle::CellBrush`,
+    colours `HudColors::ForGrid`) plus a round highlight fill (drop target > selected > cursor > hover), and handles all
     input itself: hover, click, drag & drop (`FInventoryItemDragDropOp`, payload = source presenter +
     slot). Cell under the cursor: `UHhGridFunctions::PointToHexAxialCoord`. Drops call
     `UItemsContainer_Presenter::HandleItemDropped` → source model `RequestTransferItem`.
@@ -326,6 +326,16 @@ feature's doc and updated as they change; finished features are merged into `mai
   sprint pose, weapon aim IK, posed on the server too). Shots leave the first person muzzle where it is drawn
   (`IShotMuzzle`, `FirstPersonWeaponAim::OnScreenMuzzle`). Sprint = GAS ability; actions / held weapon via
   `UCharacterActionAnimComponent` + `UCharacterAnimSet`; death ragdoll `UDeathRagdollComponent`.
+- **HUD style** (`Public|Private/UI/Style/`, doc `Docs/Features/HudStyle.md`): one place for UI looks —
+  `UHudStyleSettings` (Project Settings → Game → HUD Style: palette `EHudColor`, font roles `EHudFont` Tiny / Small / Body /
+  Heading / Counter over the Handjet pixel font, frame / cell textures); code reads it via `HudStyle::Color / Font /
+  FrameBrush / CellBrush` and state colours via `HudColors` (health, grid highlights, power steps, interaction rows).
+  Assets are generated, never hand-edited: `SourceArt/` (Handjet TTF + OFL, `UI/Generate-HudTextures.ps1`,
+  `UI/Icons/Generate-ItemIcons.ps1`) → `UnrealEditor-Cmd <uproject> -run=ImportHudAssets` imports font / textures / icons,
+  sets rarity colours, puts icons on items by name (`ItemIcons::ForName`, also the level containers' external actors) and
+  restyles the text blocks / buttons / panel frames of the inventory widget blueprints (`HudWidgetRestyle`). Re-run it after
+  changing the style; it re-saves those blueprints every run (revert if the rules did not change). `UCrosshairWidget`
+  (`SPixelCrosshair`) sits in `BP_HUD`; power grid links are drawn as PCB traces (`PowerGridTrace::Route`).
 - Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
   `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
 
@@ -345,7 +355,7 @@ UI widgets: `BP_HUD` → `SetContainer(Container)` → `BP_ContainerGrid.SetCont
 (`UInventoryItemInfoWidget`).
 
 The two level containers hold test items (`Test Medkit/Ammo/Grenade`, `Test Armor/Scope`) with
-`FInfo_ItemFragment` (placeholder icon `T_UE_Logo_M`); the second one also holds power grid test items (`Particle Core`
+`FInfo_ItemFragment` (pixel icons `/Game/UI/Icons`, set by `-run=ImportHudAssets`); the second one also holds power grid test items (`Particle Core`
 source on `Ammo.Particle`, `Straight` / `Bent Conduit`, `Damage Amplifier` with threshold steps), set on the level
 instance via Unreal MCP. `TypicalShooter.PowerGrid.Flow` saves `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` when
 run in a rendering editor (visual check of the power grid overlay and info panel).
@@ -395,5 +405,10 @@ at most `GetTokenCount(N)` firing at once; covered by `TypicalShooter.Enemies.Fl
 Locomotion stage 1 is merged (sprint, first person arms with weapon aim IK, humanoid body / NPC ABP, death ragdoll);
 networked PIE tests (`Shooting.MuzzleFlow`, `Shooting.ClientFire`) switch the play settings to a listen server with a client
 (`Tests/NetPIETestSettings.h`) and restore them.
+
+The HUD and inventory follow the art direction (`Docs/Features/HudStyle.md`): Handjet pixel font, palette (cyan player /
+gold interactive / red danger), pixel frames, crosshair, seal cells, PCB power traces, pixel item icons;
+`TypicalShooter.HudStyle.Flow` saves `Saved/Screenshots/WindowsEditor/HudStyleFlow_Combat.png` and
+`HudStyleFlow_Inventory.png` in a rendering editor.
 
 Game design (roguelike arena loop) has not been started.

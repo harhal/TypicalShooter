@@ -1,7 +1,7 @@
-﻿# Стиль HUD и инвентаря
+# Стиль HUD и инвентаря
 
-**Статус:** 🟡 в работе: настройки стиля (палитра, роли шрифтов) и пиксельный шрифт Handjet готовы; виджеты ещё не
-переведены на стиль.
+**Статус:** ✅ готово на ветке `feature/hud-style`: стиль в одном месте, пиксельный шрифт, палитра, рамки, прицел,
+печати ячеек, дорожки энергосети, пиксельные иконки; покрыто тестами `TypicalShooter.HudStyle.*` и скриншот-тестом.
 
 ## Что это
 Приводим весь интерфейс (боевой HUD, список целей, экран инвентаря, иконки предметов) к
@@ -49,12 +49,12 @@
 - [x] 9. Связи энергосети как дорожки платы: геометрия ломаной между гексами (`PowerGridTrace`) + отрисовка — тест: `TypicalShooter.HudStyle.PowerTrace`
 - [x] 10. Панель информации о предмете и цвета редкости в стиле — тест: `TypicalShooter.HudStyle.ItemInfo`
 - [x] 11. Пиксельные иконки предметов (генерация 32×32, импорт, назначение тестовым предметам и шаблонам лута) — тест: `TypicalShooter.HudStyle.ItemIcons`
-- [ ] 12. Скриншот-тест HUD + инвентаря для визуальной сверки, документация — тест: `TypicalShooter.HudStyle.Flow`
+- [x] 12. Скриншот-тест HUD + инвентаря для визуальной сверки, документация — тест: `TypicalShooter.HudStyle.Flow`
 
 ## Как устроено
 - Стиль: [`UHudStyleSettings`](../../Source/TypicalShooter/Public/UI/Style/HudStyleSettings.h) (Config=Game,
   Project Settings → Game → HUD Style) — палитра `EHudColor` (Panel, Frame, Text, TextDim, Player, Interactive, Danger,
-  Hell; по умолчанию — значения из превью, sRGB hex) и роли шрифтов `EHudFont` (Small / Body / Heading / Counter:
+  Hell; по умолчанию — значения из превью, sRGB hex) и роли шрифтов `EHudFont` (Tiny / Small / Body / Heading / Counter:
   размер + начертание) поверх `FontFamily` (`UFont`).
 - Доступ из кода: [`HudStyle::Color` / `HudStyle::Font`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h);
   без `FontFamily` — шрифт движка того же размера.
@@ -150,8 +150,11 @@
 - `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — таблица имён, импорт (Nearest, без мипов), ни у
   одного предмета стартового набора, `BP_FirstPersonCharacter`, шаблонов лута и контейнеров `Lvl_FirstPerson` нет
   заглушки `T_UE_Logo_M`.
-- Визуальная сверка: `TypicalShooter.PowerGrid.Flow` в рендерящем редакторе (без `-NullRHI`) сохраняет
-  `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` — экран инвентаря и счётчики.
+- `TypicalShooter.HudStyle.Flow` (`HudStyleFlowTest.cpp`, PIE) — у контейнера с тестовыми предметами: прицел построен и
+  видим, список целей показывает контейнер с подсказкой клавиши; E открывает контейнер, у всех его предметов
+  пиксельные иконки. Сохраняет `Saved/Screenshots/WindowsEditor/HudStyleFlow_Combat.png` и `HudStyleFlow_Inventory.png`.
+- Визуальная сверка: `HudStyle.Flow` и `TypicalShooter.PowerGrid.Flow` в рендерящем редакторе (без `-NullRHI`) сохраняют
+  скриншоты HUD и инвентаря (`PowerGridFlow.png` — сетка энергосети и панель информации).
 
 ## Ограничения и грабли
 - Новый виджет, добавленный в дерево UMG-блюпринта из кода, должен получить GUID
@@ -168,7 +171,13 @@
   / раскладкой HUD (итерации 4, 7).
 
 ## Открытые задачи
-- [ ] ...
+- [ ] R2 частично: строки гранаты / щита и пустой запас патронов пока целиком цветом игрока — красный для кулдауна и
+  «нет патронов» требует разбить `UAmmoCounterWidget` на строки (сейчас один текст).
+- [ ] Прицел мелкий на больших разрешениях (размер в пикселях экрана) — масштаб от DPI / настройка.
+- [ ] Список целей (`BP_InteractionHint`) без рамки: обёртка корня сдвигает раскладку барабана, которую проверяют тесты.
+- [ ] Шкала редкости из превью: `Uncommon 6FD36B`, `Legendary FF8A1F` — когда появятся такие ассеты.
+- [ ] Связи энергосети частично перекрываются спицами граней соседей (одна линия) — подумать о смещении дорожек.
+- [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.
 
 ---
-_Сверено с кодом: 2026-12-05_
+_Сверено с кодом: 2026-12-06_

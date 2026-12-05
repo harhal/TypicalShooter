@@ -1,0 +1,205 @@
+// PIE scenario for the HUD style (Docs/Features/HudStyle.md R4-R7): the crosshair is on screen, the interaction list
+// shows a container in reach, E opens it and its items carry pixel icons. Saves two screenshots for a visual check
+// (rendering editors only): Saved/Screenshots/WindowsEditor/HudStyleFlow_Combat.png and HudStyleFlow_Inventory.png.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/Texture2D.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
+#include "InputKeyEventArgs.h"
+#include "InventoryItem.h"
+#include "ItemsContainer.h"
+#include "Tests/AutomationEditorCommon.h"
+#include "Tests/EnemyWavesTestGuard.h"
+#include "Tests/PIETestWorld.h"
+#include "TypicalShooterPlayerController.h"
+#include "UI/InventoryUISubsystem.h"
+#include "UI/Widget/CrosshairWidget.h"
+#include "UI/Widget/InteractionListRowWidget.h"
+#include "UI/Widget/InteractionListWidget.h"
+#include "UnrealClient.h"
+#include "UObject/UObjectIterator.h"
+
+namespace HudStyleFlowTest
+{
+	struct FState
+	{
+		bool bReady = false;
+		double WaitStarted = 0.0;
+		TWeakObjectPtr<UWorld> World;
+		TWeakObjectPtr<ATypicalShooterPlayerController> Controller;
+		TWeakObjectPtr<ACharacter> Character;
+		TWeakObjectPtr<AItemsContainer> Container;
+
+		bool TryResolve()
+		{
+			World = PIETestWorld::FindAuthority();
+			Controller = World.IsValid() ? Cast<ATypicalShooterPlayerController>(World->GetFirstPlayerController()) : nullptr;
+			Character = Controller.IsValid() ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
+			return Character.IsValid() && Character->GetCharacterMovement()->IsMovingOnGround();
+		}
+
+		template <typename T>
+		T* FindWidget() const
+		{
+			for (TObjectIterator<T> It; It; ++It)
+			{
+				if (It->GetWorld() == World.Get() && It->GetCachedWidget().IsValid())
+				{
+					return *It;
+				}
+			}
+			return nullptr;
+		}
+
+		/** Items of the opened container, as the UI sees them. */
+		TArray<UInventoryItem*> ContainerItems() const
+		{
+			TArray<UInventoryItem*> Items;
+			for (TObjectIterator<UInventoryItem> It; It; ++It)
+			{
+				if (It->GetWorld() == World.Get() && It->GetTypedOuter<AItemsContainer>() == Container.Get())
+				{
+					Items.Add(*It);
+				}
+			}
+			return Items;
+		}
+
+		void SendKey(const FKey& Key, const EInputEvent Event) const
+		{
+			if (UGameViewportClient* ViewportClient = World.IsValid() ? World->GetGameViewport() : nullptr)
+			{
+				const FInputDeviceId Device = IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+				ViewportClient->InputKey(FInputKeyEventArgs(ViewportClient->Viewport, Device, Key, Event, FPlatformTime::Cycles64()));
+			}
+		}
+	};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHudStyleFlowTest, "TypicalShooter.HudStyle.Flow",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FHudStyleFlowTest::RunTest(const FString& Parameters)
+{
+	using namespace HudStyleFlowTest;
+	const TSharedRef<FState> State = MakeShared<FState>();
+	auto Step = [State](TFunction<void()> Fn, const float Delay = 0.3f)
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State, Fn = MoveTemp(Fn)]()
+		{
+			if (State->bReady)
+			{
+				Fn();
+			}
+		}, Delay));
+	};
+
+	EnemyWavesTestGuard::DisableEnemyWaves();
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
+	{
+		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
+		if (State->TryResolve())
+		{
+			State->bReady = true;
+			return true;
+		}
+		if (FPlatformTime::Seconds() - State->WaitStarted > 15.0)
+		{
+			AddError(TEXT("PIE did not provide a grounded player character within 15 s."));
+			return true;
+		}
+		return false;
+	}));
+
+	// 1. Walk up to a container with hand-made test items (not the power grid one): it shows up in the interaction list.
+	Step([this, State]()
+	{
+		for (TActorIterator<AItemsContainer> It(State->World.Get()); It; ++It)
+		{
+			State->Container = *It;
+			const bool bHasMedkit = State->ContainerItems().ContainsByPredicate([](const UInventoryItem* Item)
+			{
+				return Item->GetItemName().ToString().Contains(TEXT("Medkit"));
+			});
+			if (bHasMedkit)
+			{
+				break;
+			}
+		}
+		if (TestTrue(TEXT("A level container exists"), State->Container.IsValid()))
+		{
+			const FVector Target = State->Container->GetActorLocation() + FVector(-60.f, 0.f, 50.f);
+			TestTrue(TEXT("Teleported next to the container"), State->Character->TeleportTo(Target, State->Character->GetActorRotation()));
+		}
+	}, 1.f);
+	Step([State]()
+	{
+		// Look at the container (still in reach), so the screenshot shows it, outlined, with the HUD.
+		if (State->Container.IsValid())
+		{
+			const FVector ToContainer = State->Container->GetActorLocation() - State->Character->GetActorLocation();
+			State->Controller->SetControlRotation(ToContainer.Rotation());
+		}
+	}, 0.5f);
+
+	Step([this, State]()
+	{
+		const UCrosshairWidget* Crosshair = State->FindWidget<UCrosshairWidget>();
+		if (TestNotNull(TEXT("The crosshair is built"), Crosshair))
+		{
+			TestTrue(TEXT("The crosshair is visible"), Crosshair->GetCachedWidget()->GetVisibility().IsVisible());
+		}
+		bool bListShowsTarget = false;
+		for (TObjectIterator<UInteractionListWidget> It; It; ++It)
+		{
+			if (It->GetWorld() == State->World.Get())
+			{
+				for (const UInteractionListRowWidget* Row : It->GetRows())
+				{
+					bListShowsTarget |= Row && Row->IsKeyHintShown();
+				}
+			}
+		}
+		TestTrue(TEXT("The interaction list shows the container with the key hint"), bListShowsTarget);
+		FScreenshotRequest::RequestScreenshot(TEXT("HudStyleFlow_Combat"), true, false);
+	}, 1.f);
+	Step([]() {}, 1.f); // let the screenshot be taken
+
+	// 2. E opens the container and the inventory; its items carry the pixel icons.
+	Step([State]() { State->SendKey(EKeys::E, IE_Pressed); }, 0.3f);
+	Step([State]() { State->SendKey(EKeys::E, IE_Released); }, 0.1f);
+	Step([this, State]()
+	{
+		TestTrue(TEXT("E opens the container"), State->Controller->GetOpenedItemsContainer() == State->Container.Get());
+		UInventoryItem* Medkit = nullptr;
+		for (UInventoryItem* Item : State->ContainerItems())
+		{
+			const UObject* Icon = Item->GetItemIcon().GetResourceObject();
+			TestTrue(FString::Printf(TEXT("%s has a pixel icon"), *Item->GetItemName().ToString()),
+				Icon && Icon->GetName() != TEXT("T_UE_Logo_M"));
+			Medkit = Item->GetItemName().ToString().Contains(TEXT("Medkit")) ? Item : Medkit;
+		}
+		if (UInventoryUISubsystem* UI = State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>(); UI && Medkit)
+		{
+			UI->SelectItem(Medkit);
+		}
+		FScreenshotRequest::RequestScreenshot(TEXT("HudStyleFlow_Inventory"), true, false);
+	}, 0.5f);
+	Step([]() {}, 1.f); // let the screenshot be taken
+
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	EnemyWavesTestGuard::RestoreEnemyWaves();
+	return true;
+}
+
+#endif
