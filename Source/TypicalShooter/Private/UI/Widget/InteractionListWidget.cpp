@@ -8,6 +8,26 @@
 #include "TypicalShooterPlayerController.h"
 #include "UI/Widget/InteractionListRowWidget.h"
 
+namespace InteractionListScroll
+{
+	/** Rows the list moved when the selection went from Old to New (new index - old index); 0 when unknown. */
+	int32 SelectionShift(const UInteractionComponent* Interaction, const AActor* Old, const AActor* New)
+	{
+		if (!Interaction || !Old || !New)
+		{
+			return 0;
+		}
+		const int32 OldIndex = Interaction->GetCandidates().IndexOfByKey(Old);
+		return OldIndex == INDEX_NONE ? 0 : Interaction->GetSelectedIndex() - OldIndex;
+	}
+
+	/** Moves Offset (rows) linearly to 0, one row per AnimTime. */
+	float Settle(const float Offset, const float DeltaTime, const float AnimTime)
+	{
+		return AnimTime > 0.f ? FMath::FInterpConstantTo(Offset, 0.f, DeltaTime, 1.f / AnimTime) : 0.f;
+	}
+}
+
 void UInteractionListWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
@@ -19,6 +39,21 @@ void UInteractionListWidget::NativeTick(const FGeometry& MyGeometry, const float
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 	Refresh();
+
+	// R6: after the selection moved, the rows start where they were and slide into place.
+	const UInteractionComponent* Interaction = IsInventoryOpened() ? nullptr : FindInteraction();
+	AActor* Selected = Interaction ? Interaction->GetSelectedCandidate() : nullptr;
+	if (Selected != LastSelected.Get())
+	{
+		const int32 Shift = InteractionListScroll::SelectionShift(Interaction, LastSelected.Get(), Selected);
+		ScrollOffset = FMath::Clamp(ScrollOffset + Shift, -static_cast<float>(VisibleSlots), static_cast<float>(VisibleSlots));
+		LastSelected = Selected;
+	}
+	ScrollOffset = InteractionListScroll::Settle(ScrollOffset, InDeltaTime, ScrollAnimTime);
+	if (Rows && !RowWidgets.IsEmpty())
+	{
+		Rows->SetRenderTranslation(FVector2D(0.f, ScrollOffset * RowWidgets[0]->GetDesiredSize().Y));
+	}
 }
 
 void UInteractionListWidget::CreateRows()

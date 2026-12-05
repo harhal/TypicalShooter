@@ -54,7 +54,7 @@
   открытом инвентаре); `BP_InteractionHint` переводится на него, строки — `BP_InteractionItem` + `BP_KeyHint` —
   тест: `TypicalShooter.Interaction.ListWidget` + ручная проверка в PIE
 - [ ] 7b. Подсказка клавиши по последнему устройству (E / X, R5) — тест: чистая функция выбора подписи + ручная проверка
-- [ ] 8. Плавный сдвиг строк (`ScrollAnimTime`) — тест: `TypicalShooter.Interaction.ListScroll` + ручная проверка
+- [x] 8. Плавный сдвиг строк (`ScrollAnimTime`) — тест: `TypicalShooter.Interaction.ListScroll` + ручная проверка
 - [ ] 9. Подсветка выбранного актора (custom depth stencil в C++, post-process материал контура в контенте) —
   тест: `TypicalShooter.Interaction.Highlight` (stencil) + ручная проверка
 
@@ -92,6 +92,9 @@
   (родитель `BP_InteractionItem`: `NameText`, `KeyHint` = `BP_KeyHint`, виден только у выбранной). Пустая строка —
   `Hidden` (место сохраняется, выбранная не прыгает). Пустой список или открытый инвентарь — все строки пустые (сам
   виджет не скрывается, иначе перестанет тикать).
+  Сдвиг (R6): когда выбранный актор меняется, панель `Rows` смещается на разницу его нового и старого индекса (в
+  строках, `GetScrollOffset`) и линейно возвращается к 0 со скоростью строка за `ScrollAnimTime` (0 = мгновенно);
+  смещение — `SetRenderTranslation` на высоту строки.
 
 ## Настройка контента
 Чтобы объект стал интерактивным: коллизия с объектным каналом «PlayerInteraction» (Overlap) +
@@ -122,6 +125,8 @@
 - `TypicalShooter.Interaction.ListWidget` (`InteractionListWidgetTest.cpp`, PIE, общее состояние в
   `InteractionListTestState.h`) — пусто без целей; выбранная в среднем ряду с подсказкой, соседняя ниже; сдвиг строк
   после D-pad; всё скрыто при открытом инвентаре.
+- `TypicalShooter.Interaction.ListScroll` (`InteractionListScrollTest.cpp`, PIE) — после шага вниз строки ещё едут
+  (смещение между 0 и 1), к концу `ScrollAnimTime` на месте; шаг вверх — смещение в другую сторону; при 0 — мгновенно.
 
 ## Ограничения и грабли
 - Взаимодействие клиентское (UI); для действий, меняющих состояние мира, нужен будет server RPC.
