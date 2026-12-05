@@ -3,6 +3,7 @@
 //   UnrealEditor-Cmd.exe <uproject> -run=ImportHudAssets -unattended -nopause
 // Fonts: SourceArt/Fonts/Handjet/Handjet-{Regular,Bold}.ttf -> FF_Handjet_* font faces (monochrome hinting = crisp
 // pixels, data inline) + composite font F_Handjet, which becomes UHudStyleSettings::FontFamily.
+// Widgets: text blocks of the HUD / inventory widget blueprints get the style's fonts and colours (HudWidgetRestyle).
 
 #pragma once
 

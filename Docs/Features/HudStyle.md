@@ -43,7 +43,7 @@
 - [x] 3. Счётчики здоровья / боеприпасов: шрифт и цвета из стиля, цвет здоровья по доле (`HudColors::ForHealth`) — тест: `TypicalShooter.HudStyle.Counters`
 - [x] 4. Полоса здоровья в `UHealthCounterWidget` — тест: `TypicalShooter.HudStyle.HealthBar`
 - [x] 5. Пиксельный прицел `UCrosshairWidget` (цвет игрока) в `BP_HUD` — тест: `TypicalShooter.HudStyle.Crosshair`
-- [ ] 6. Список целей и подсказка клавиши в стиле (строки, выделенная строка золотом) — тест: `TypicalShooter.HudStyle.InteractionList`
+- [x] 6. Список целей и подсказка клавиши в стиле (строки, выделенная строка золотом) — тест: `TypicalShooter.HudStyle.InteractionList`
 - [ ] 7. Пиксельная рамка панелей (генерируемая 9-slice текстура), применена к панелям HUD и инвентаря — ручная проверка (скриншот)
 - [ ] 8. Сетка инвентаря: цвета подсветок из стиля, текстура ячейки-«печати» — тест: `TypicalShooter.HudStyle.GridColors`
 - [ ] 9. Связи энергосети как дорожки платы: геометрия ломаной между гексами (`PowerGridTrace`) + отрисовка — тест: `TypicalShooter.HudStyle.PowerTrace`
@@ -72,13 +72,21 @@
   центре) плоскими прямоугольниками в целых пикселях (`PixelCrosshair::Rects`, форма `FPixelCrosshairShape`: Gap /
   Length / Thickness / bCenterDot); UMG-обёртка `UCrosshairWidget` (цвет игрока) стоит в `BP_HUD.Crosshair` —
   первый ребёнок корневого канваса (под экраном инвентаря), якорь и выравнивание по центру, Auto Size.
+- Тексты в UMG-блюпринтах (`BP_InteractionItem`, `BP_KeyHint`, `BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo`)
+  красит шаг коммандлета [`HudWidgetRestyle`](../../Source/TypicalShooter/Private/UI/Style/HudWidgetRestyle.h)
+  (`HudTextStyle::Apply` = роль шрифта + цвет палитры): явные правила (заголовки панелей и `KeyText` — Heading, клавиша —
+  золотом), текст внутри кнопки — Body / Interactive, остальное — Body / Text. После смены стиля — перезапустить
+  коммандлет.
+- Строка списка целей (`UInteractionListRowWidget::ShowEntry`) красит имя `HudColors::ForInteractionRow`: выбранная —
+  золотом (Interactive), остальные — Text.
 
 ## Настройка контента
 - Ассеты стиля генерируются коммандлетом
   [`UImportHudAssetsCommandlet`](../../Source/TypicalShooter/Public/UI/Style/ImportHudAssetsCommandlet.h) из
   `SourceArt/` (редактор закрыт):
   `UnrealEditor-Cmd.exe <uproject> -run=ImportHudAssets -unattended -nopause -NullRHI`. Он же прописывает
-  `FontFamily` в `DefaultGame.ini`. Править исходники, а не ассеты — повторный запуск перезаписывает ассеты.
+  `FontFamily` в `DefaultGame.ini` и перекрашивает тексты UMG-блюпринтов HUD. Править исходники и правила, а не
+  ассеты — повторный запуск перезаписывает ассеты (шрифтовые — байт-в-байт, если исходники не менялись).
 - Цвета и размеры шрифтов — Project Settings → Game → HUD Style.
 
 ## Тесты
@@ -92,6 +100,9 @@
   счётчике есть полоса и текст, без пешки полоса пуста. Поиск по дереву Slate — `Tests/SlateTreeTestUtils.h`.
 - `TypicalShooter.HudStyle.Crosshair` (`HudStyleCrosshairTest.cpp`) — размер и прямоугольники штрихов / точки, цвет
   игрока, желаемый размер виджета.
+- `TypicalShooter.HudStyle.InteractionList` (`HudStyleInteractionListTest.cpp`) — цвета строк, `HudTextStyle::Apply`, и
+  что в ассетах `NameText` / `KeyText` уже в шрифте и цвете стиля (падает, если коммандлет не запускали после смены
+  стиля).
 
 ## Ограничения и грабли
 - Строки граната / щит под боеприпасами пока целиком цветом игрока; красный для кулдауна — вместе с полосой здоровья

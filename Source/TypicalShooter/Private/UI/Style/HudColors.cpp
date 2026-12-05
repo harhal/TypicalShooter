@@ -11,3 +11,8 @@ FLinearColor HudColors::ForHealth(const float Health, const float Max)
 	const bool bLow = Health <= Max * HudStyle::Get().LowHealthFraction;
 	return HudStyle::Color(bLow ? EHudColor::Danger : EHudColor::Player);
 }
+
+FLinearColor HudColors::ForInteractionRow(const bool bSelected)
+{
+	return HudStyle::Color(bSelected ? EHudColor::Interactive : EHudColor::Text);
+}

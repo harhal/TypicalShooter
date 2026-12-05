@@ -4,6 +4,7 @@
 
 #if WITH_EDITOR
 #include "HudAssetPackages.h"
+#include "HudWidgetRestyle.h"
 #include "Engine/Font.h"
 #include "Engine/FontFace.h"
 #include "Misc/FileHelper.h"
@@ -34,6 +35,7 @@ namespace ImportHudAssets
 			return nullptr;
 		}
 		UFontFace* Face = HudAssetPackages::FindOrCreate<UFontFace>(Source.PackagePath);
+		Face->FontFaceData = FFontFaceData::MakeFontFaceData(); // re-import: InitializeFromBulkData wants an empty face
 		// Monochrome hinting rasterizes without anti-aliasing: the pixel font stays crisp.
 		Face->InitializeFromBulkData(FString(Source.File), EFontHinting::Monochrome, Data.GetData(), Data.Num());
 		Face->LoadingPolicy = EFontLoadingPolicy::Inline;
@@ -72,7 +74,8 @@ bool UImportHudAssetsCommandlet::ImportFont()
 int32 UImportHudAssetsCommandlet::Main(const FString& Params)
 {
 #if WITH_EDITOR
-	return ImportFont() ? 0 : 1;
+	// The font first: the widget step styles text with it.
+	return ImportFont() && HudWidgetRestyle::RestyleAll() ? 0 : 1;
 #else
 	return 1;
 #endif
