@@ -50,9 +50,10 @@
   `TypicalShooter.Interaction.Flow` (PIE)
 - [x] 6. Раскладка барабана — чистая функция (`InteractionListLayout`: индекс элемента и прозрачность для каждого
   слота по списку и выбору, R6 / R6a) — тест: `TypicalShooter.Interaction.ListLayout`
-- [ ] 7. C++ виджет списка `UInteractionListWidget` (слоты по раскладке, мгновенный сдвиг, скрытие при пустом списке /
+- [x] 7. C++ виджет списка `UInteractionListWidget` (слоты по раскладке, мгновенный сдвиг, скрытие при пустом списке /
   открытом инвентаре); `BP_InteractionHint` переводится на него, строки — `BP_InteractionItem` + `BP_KeyHint` —
   тест: `TypicalShooter.Interaction.ListWidget` + ручная проверка в PIE
+- [ ] 7b. Подсказка клавиши по последнему устройству (E / X, R5) — тест: чистая функция выбора подписи + ручная проверка
 - [ ] 8. Плавный сдвиг строк (`ScrollAnimTime`) — тест: `TypicalShooter.Interaction.ListScroll` + ручная проверка
 - [ ] 9. Подсветка выбранного актора (custom depth stencil в C++, post-process материал контура в контенте) —
   тест: `TypicalShooter.Interaction.Highlight` (stencil) + ручная проверка
@@ -84,11 +85,24 @@
   (R6 / R6a): на каждый из `VisibleSlots` слотов — индекс элемента (`INDEX_NONE` = пусто), прозрачность и признак выбора;
   выбранный элемент всегда в `SelectedSlot`, соседи вокруг, за концами списка слоты пусты, элементы в крайних слотах —
   `EdgeSlotOpacity` (выбранный не тускнеет).
+- HUD: [`UInteractionListWidget`](../../Source/TypicalShooter/Public/UI/Widget/InteractionListWidget.h) (родитель
+  `BP_InteractionHint` в `BP_HUD`) в `NativeConstruct` создаёт `VisibleSlots` строк `RowClass` в панель `Rows`
+  (BindWidget) и каждый кадр раскладывает в них кандидатов пешки владельца по `InteractionListLayout::Build`.
+  Строка — [`UInteractionListRowWidget`](../../Source/TypicalShooter/Public/UI/Widget/InteractionListRowWidget.h)
+  (родитель `BP_InteractionItem`: `NameText`, `KeyHint` = `BP_KeyHint`, виден только у выбранной). Пустая строка —
+  `Hidden` (место сохраняется, выбранная не прыгает). Пустой список или открытый инвентарь — все строки пустые (сам
+  виджет не скрывается, иначе перестанет тикать).
 
 ## Настройка контента
 Чтобы объект стал интерактивным: коллизия с объектным каналом «PlayerInteraction» (Overlap) +
 реализация `IPlayerInteractive`. Имя в списке — `GetInteractionName` (у контейнера — свойство `DisplayName`,
 категория Interaction).
+
+Список в HUD: `Content/Inventory/UI/BP_InteractionHint` (корень — вертикальный бокс `Rows`; настройки `RowClass`,
+`VisibleSlots`, `SelectedSlot`, `EdgeSlotOpacity`, `ScrollAnimTime`), вид строки — `BP_InteractionItem`, подсказка —
+`BP_KeyHint` (текст `KeyText`). **Грабли:** экземпляр `BP_InteractionHint` внутри `BP_HUD` хранит свои значения
+свойств — правка дефолтов класса на него не переносится, `RowClass` выставлен на самом экземпляре (без него строки не
+создаются, в лог идёт предупреждение `no rows created`).
 
 ## Тесты
 - `TypicalShooter.Inventory.UIFlow` — E и геймпадная X у контейнера открывают его.
@@ -105,6 +119,9 @@
   выбор, при открытом инвентаре выбор не двигается, E открывает выбранный контейнер.
 - `TypicalShooter.Interaction.ListLayout.*` (`InteractionListLayoutTest.cpp`) — сдвиг вокруг фиксированного слота,
   концы списка и короткий список, прозрачность краёв, параметры.
+- `TypicalShooter.Interaction.ListWidget` (`InteractionListWidgetTest.cpp`, PIE, общее состояние в
+  `InteractionListTestState.h`) — пусто без целей; выбранная в среднем ряду с подсказкой, соседняя ниже; сдвиг строк
+  после D-pad; всё скрыто при открытом инвентаре.
 
 ## Ограничения и грабли
 - Взаимодействие клиентское (UI); для действий, меняющих состояние мира, нужен будет server RPC.
