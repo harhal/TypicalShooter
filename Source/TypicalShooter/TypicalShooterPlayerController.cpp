@@ -102,6 +102,13 @@ void ATypicalShooterPlayerController::CreateInventoryInput()
 	MapKey(GamepadIMC, ToggleInventoryAction, EKeys::Gamepad_Special_Left);
 	MapKey(GamepadIMC, PrimaryInteractAction, EKeys::Gamepad_FaceButton_Left);
 
+	// Interaction target choice: +1 = next (down the list). While the inventory is open its IMC consumes the D-pad.
+	InteractionSelectAction = MakeAction(this, TEXT("IA_InteractionSelect_Generated"), EInputActionValueType::Axis1D);
+	MapKey(GamepadIMC, InteractionSelectAction, EKeys::Gamepad_DPad_Down);
+	MapKey(GamepadIMC, InteractionSelectAction, EKeys::Gamepad_DPad_Up, EAxisMapping::Negate);
+	MapKey(GamepadIMC, InteractionSelectAction, EKeys::MouseScrollDown);
+	MapKey(GamepadIMC, InteractionSelectAction, EKeys::MouseScrollUp, EAxisMapping::Negate);
+
 	InventoryNavigateAction = MakeAction(this, TEXT("IA_InventoryNavigate_Generated"), EInputActionValueType::Axis2D);
 	InventoryConfirmAction = MakeAction(this, TEXT("IA_InventoryConfirm_Generated"));
 	InventoryCancelAction = MakeAction(this, TEXT("IA_InventoryCancel_Generated"));
@@ -250,6 +257,19 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(InventoryTakeAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeFocusedItem);
 	EnhancedInputComponent->BindAction(InventoryTakeAllAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeAllFromOpenedContainer);
 	EnhancedInputComponent->BindAction(InventoryRotateAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::RotateFocusedItem);
+	EnhancedInputComponent->BindAction(InteractionSelectAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInteractionSelect);
+}
+
+void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)
+{
+	const float Direction = Value.Get<float>();
+	const ATypicalShooterCharacter* ShooterCharacter = Cast<ATypicalShooterCharacter>(GetPawn());
+	UInteractionComponent* Interaction = ShooterCharacter ? ShooterCharacter->GetInteractionComponent() : nullptr;
+	if (bInventoryOpened || !Interaction || FMath::IsNearlyZero(Direction))
+	{
+		return;
+	}
+	Interaction->StepSelection(Direction > 0.f ? 1 : -1);
 }
 
 void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)

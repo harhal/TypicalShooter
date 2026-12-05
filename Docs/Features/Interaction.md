@@ -46,8 +46,8 @@
 - [x] 3. `UInteractionComponent` строит отсортированный список от камеры и хранит выбор; делегат изменения
   списка/выбора; `PrimaryInteract` берёт выбранного — тест: `TypicalShooter.Interaction.Component` (голый мир)
 - [x] 4. `IPlayerInteractive::GetInteractionName` + имя у `AItemsContainer` — тест: `TypicalShooter.Interaction.Name`
-- [ ] 5. Ввод: колесо мыши и D-pad (при закрытом инвентаре) → шаг выбора — тест: расширение
-  `TypicalShooter.Inventory.UIFlow` (или отдельный PIE `TypicalShooter.Interaction.Flow`)
+- [x] 5. Ввод: колесо мыши и D-pad (при закрытом инвентаре) → шаг выбора — тест:
+  `TypicalShooter.Interaction.Flow` (PIE)
 - [ ] 6. Раскладка барабана — чистая функция (`InteractionListLayout`: индекс элемента и прозрачность для каждого
   слота по списку и выбору, R6 / R6a) — тест: `TypicalShooter.Interaction.ListLayout`
 - [ ] 7. C++ виджет списка `UInteractionListWidget` (слоты по раскладке, мгновенный сдвиг, скрытие при пустом списке /
@@ -77,6 +77,9 @@
   2. иначе берёт **выбранного** кандидата (`FindInteractionTarget` → `GetSelectedCandidate`) и вызывает `Interact`;
   3. если это `AItemsContainer` — открывает экран инвентаря и контейнер ([InventoryUI.md](InventoryUI.md)).
 - `PlayerTick` закрывает контейнер (но не инвентарь), если игрок вышел из радиуса или контейнер уничтожен.
+- Выбор цели: `IA_InteractionSelect_Generated` (Axis1D, +1 = вниз по списку) в `GamepadIMC` (собирается в
+  `CreateInventoryInput`): D-pad вниз / вверх, колесо мыши вниз / вверх (`MouseScrollDown` / `MouseScrollUp`) →
+  `HandleInteractionSelect` → `StepSelection`. При открытом инвентаре игнорируется (D-pad к тому же съедает `InventoryIMC`).
 
 ## Настройка контента
 Чтобы объект стал интерактивным: коллизия с объектным каналом «PlayerInteraction» (Overlap) +
@@ -94,6 +97,8 @@
   сброс при уничтожении, делегат без лишних срабатываний.
 - `TypicalShooter.Interaction.Name` (`InteractionNameTest.cpp`) — имя контейнера по умолчанию, настроенное, откат на имя
   актора.
+- `TypicalShooter.Interaction.Flow` (`InteractionFlowTest.cpp`, PIE) — два контейнера рядом: D-pad вниз и колесо меняют
+  выбор, при открытом инвентаре выбор не двигается, E открывает выбранный контейнер.
 
 ## Ограничения и грабли
 - Взаимодействие клиентское (UI); для действий, меняющих состояние мира, нужен будет server RPC.
