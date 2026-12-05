@@ -11,8 +11,14 @@
 
 namespace PowerGridOverlay
 {
-	inline const FLinearColor PoweredColor(1.f, 0.8f, 0.15f, 1.f);
-	inline const FLinearColor UnpoweredColor(0.55f, 0.55f, 0.6f, 0.8f);
+	/** Powered links / faces / labels: the player's colour (HUD style). */
+	TYPICALSHOOTER_API FLinearColor PoweredColor();
+
+	/** Unpowered: dim text colour. */
+	TYPICALSHOOTER_API FLinearColor UnpoweredColor();
+
+	/** Receiver slot marks: where to put something - interactive colour. */
+	TYPICALSHOOTER_API FLinearColor SlotColor();
 
 	/** Centre of Coord in a grid widget of LocalSize whose (0,0) cell sits in the middle (like SHhGridPanel). */
 	TYPICALSHOOTER_API FVector2D GetCellCenter(const FHhAxialCoord& Coord, float HexSize, const FVector2D& LocalSize);

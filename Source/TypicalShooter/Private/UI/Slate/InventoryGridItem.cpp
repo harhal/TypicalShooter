@@ -96,8 +96,8 @@ void SInventoryGridItem::SetUnderlay(const TOptional<FItemUnderlay>& InUnderlay)
 namespace InventoryGridItemPaint
 {
 	constexpr float FrameThickness = 2.f;
-	/** Spoke width as a fraction of the hex size. */
-	constexpr float SpokeWidth = 0.22f;
+	/** Spoke width as a fraction of the hex size: thin like a circuit board track (HUD style R5). */
+	constexpr float SpokeWidth = 0.1f;
 
 	float HexSizeOf(const FVector2D& Size)
 	{
@@ -109,7 +109,7 @@ namespace InventoryGridItemPaint
 	{
 		const FVector2D Size = Geometry.GetLocalSize();
 		const float HexSize = HexSizeOf(Size);
-		const FLinearColor Color = Underlay.bPowered ? PowerGridOverlay::PoweredColor : PowerGridOverlay::UnpoweredColor;
+		const FLinearColor Color = Underlay.bPowered ? PowerGridOverlay::PoweredColor() : PowerGridOverlay::UnpoweredColor();
 		for (int32 Index = 0; Index < HexFaces::Num; ++Index)
 		{
 			const EHexFace Face = HexFaces::FromIndex(Index);
@@ -117,7 +117,7 @@ namespace InventoryGridItemPaint
 			{
 				const TPair<FVector2D, FVector2D> Spoke = PowerGridOverlay::GetFaceSpoke(Size * 0.5f, HexSize, Face);
 				FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(), { Spoke.Key, Spoke.Value },
-					ESlateDrawEffect::None, Color, true, HexSize * SpokeWidth);
+					ESlateDrawEffect::None, Color, false, HexSize * SpokeWidth);
 			}
 		}
 	}

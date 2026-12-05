@@ -46,7 +46,7 @@
 - [x] 6. Список целей и подсказка клавиши в стиле (строки, выделенная строка золотом) — тест: `TypicalShooter.HudStyle.InteractionList`
 - [x] 7. Пиксельная рамка панелей (генерируемая 9-slice текстура), применена к панелям HUD и инвентаря — тест: `TypicalShooter.HudStyle.Frame` + скриншот `PowerGrid.Flow`
 - [x] 8. Сетка инвентаря: цвета подсветок из стиля, текстура ячейки-«печати» — тест: `TypicalShooter.HudStyle.GridColors`
-- [ ] 9. Связи энергосети как дорожки платы: геометрия ломаной между гексами (`PowerGridTrace`) + отрисовка — тест: `TypicalShooter.HudStyle.PowerTrace`
+- [x] 9. Связи энергосети как дорожки платы: геометрия ломаной между гексами (`PowerGridTrace`) + отрисовка — тест: `TypicalShooter.HudStyle.PowerTrace`
 - [ ] 10. Панель информации о предмете и цвета редкости в стиле — тест: `TypicalShooter.HudStyle.ItemInfo`
 - [ ] 11. Пиксельные иконки предметов (генерация 32×32, импорт, назначение тестовым предметам и шаблонам лута) — тест: `TypicalShooter.HudStyle.ItemIcons`
 - [ ] 12. Скриншот-тест HUD + инвентаря для визуальной сверки, документация — тест: `TypicalShooter.HudStyle.Flow`
@@ -91,6 +91,12 @@
   выбор — Interactive 0.4, цель переноса — Interactive 0.7, курсор — Player 0.5) — значения по умолчанию аргументов
   `SInventoryGrid`. У `UInventoryGridWidget` больше нет своих `CellBrush` / `*CellColor`. Подписи предметов в ячейках —
   роль шрифта **Tiny** (10), цвет Text.
+- Энергосеть на сетке — «печатная плата»: связь = дорожка
+  [`PowerGridTrace::Route`](../../Source/TypicalShooter/Public/UI/PowerGrid/PowerGridTrace.h) (от 30 % до 70 % пути между
+  центрами, участок под 45° + участок по оси, целые пиксели, без сглаживания, 2 px) с контактными площадками 4×4 на
+  концах (`InventoryGridPowerPaint.cpp`). Спицы открытых граней предмета — тонкие (0.1 гекса, без сглаживания). Цвета —
+  `PowerGridOverlay::PoweredColor()` (Player), `UnpoweredColor()` (TextDim), `SlotColor()` (метки слотов, Interactive);
+  подписи мощности и слотов — шрифт Tiny.
 - Строка списка целей (`UInteractionListRowWidget::ShowEntry`) красит имя `HudColors::ForInteractionRow`: выбранная —
   золотом (Interactive), остальные — Text.
 
@@ -122,6 +128,8 @@
 - `TypicalShooter.HudStyle.GridColors` (`HudStyleGridColorsTest.cpp`) — `HudColors::ForGrid` (оттенки палитры, цель
   переноса ярче выбора), значения по умолчанию `SInventoryGrid`, текстура печати (Nearest) и её кисть в
   `UInventoryGridWidget`, шрифт подписи `SInventoryGridItem`.
+- `TypicalShooter.HudStyle.PowerTrace` (`HudStylePowerTraceTest.cpp`) — маршрут дорожки (прямая / 45° + ось, привязка к
+  пикселям, обратное направление) и цвета энергосети из палитры.
 - Визуальная сверка: `TypicalShooter.PowerGrid.Flow` в рендерящем редакторе (без `-NullRHI`) сохраняет
   `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` — экран инвентаря и счётчики.
 

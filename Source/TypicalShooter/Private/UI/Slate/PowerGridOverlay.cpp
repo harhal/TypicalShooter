@@ -1,6 +1,7 @@
 #include "UI/Slate/PowerGridOverlay.h"
 
 #include "HhGridFunctions.h"
+#include "UI/Style/HudStyle.h"
 
 #define LOCTEXT_NAMESPACE "PowerGridOverlay"
 
@@ -49,3 +50,18 @@ namespace PowerGridOverlay
 }
 
 #undef LOCTEXT_NAMESPACE
+
+FLinearColor PowerGridOverlay::PoweredColor()
+{
+	return HudStyle::Color(EHudColor::Player);
+}
+
+FLinearColor PowerGridOverlay::UnpoweredColor()
+{
+	return HudStyle::Color(EHudColor::TextDim);
+}
+
+FLinearColor PowerGridOverlay::SlotColor()
+{
+	return HudStyle::Color(EHudColor::Interactive);
+}
