@@ -118,7 +118,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `Replicated TMaps are not supported.` and drops it — see `FShotDamage::NetSerialize`).
 - Headless alternative (editor closed, also runs the PIE test):
   `UnrealEditor-Cmd.exe <uproject> "-ExecCmds=Automation RunTests TypicalShooter.+HarhalHexagonalGrid.;Quit" -unattended -nopause -NullRHI -abslog=<file>`
-  and grep the log for `Test Completed. Result=`. PIE tests use the editor play settings; to run them as listen
+  and grep the log for `Test Completed. Result=`. `Interaction.ListWidget` / `ListScroll` fail under `-NullRHI`
+  (no widget layout / custom depth) — rerun them without `-NullRHI`. PIE tests use the editor play settings; to run them as listen
   server without touching the user's settings add
   `"-ini:EditorPerProjectUserSettings:[/Script/UnrealEd.LevelEditorPlaySettings]:PlayNetMode=PIE_ListenServer,[/Script/UnrealEd.LevelEditorPlaySettings]:PlayNumberOfClients=2"`.
   PIE tests take their world from `Tests/PIETestWorld.h` (`FindAuthority` = first non-client PIE world; with listen

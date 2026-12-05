@@ -1,0 +1,77 @@
+// Project-wide HUD / inventory UI style (Project Settings -> Game -> HUD Style): palette and fonts.
+// Widgets read it through HudStyle::Color / HudStyle::Font (HudStyle.h). Palette follows Docs/ArtDirection.md.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DeveloperSettings.h"
+#include "HudStyleSettings.generated.h"
+
+/** Named palette entries. */
+UENUM(BlueprintType)
+enum class EHudColor : uint8
+{
+	Panel,       // panel fill
+	Frame,       // panel frame / outlines
+	Text,        // primary text
+	TextDim,     // secondary text, unreached / disabled
+	Player,      // the player's own state: health, ammo, cursor, crosshair
+	Interactive, // things to press / choose: selection, interaction targets, key hints
+	Danger,      // low health, empty, cooldown
+	Hell,        // dark crimson accent
+};
+
+/** Text roles; each has its own size and typeface. */
+UENUM(BlueprintType)
+enum class EHudFont : uint8
+{
+	Small,   // hints, secondary lines
+	Body,    // list rows, info text
+	Heading, // item names, panel titles
+	Counter, // big HUD numbers
+};
+
+USTRUCT(BlueprintType)
+struct FHudFontRole
+{
+	GENERATED_BODY()
+
+	UPROPERTY(Config, EditAnywhere, Category = "Font", meta = (ClampMin = "1"))
+	int32 Size = 16;
+
+	/** Typeface name in the composite font ("Regular", "Bold", ...). */
+	UPROPERTY(Config, EditAnywhere, Category = "Font")
+	FName Typeface = TEXT("Regular");
+};
+
+UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "HUD Style"))
+class TYPICALSHOOTER_API UHudStyleSettings : public UDeveloperSettings
+{
+	GENERATED_BODY()
+
+public:
+	UHudStyleSettings();
+
+	virtual FName GetCategoryName() const override { return TEXT("Game"); }
+
+	FLinearColor GetColor(EHudColor Color) const;
+	const FHudFontRole& GetFontRole(EHudFont Role) const;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Panel;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Frame;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Text;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor TextDim;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Player;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Interactive;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Danger;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Hell;
+
+	/** Pixel font (UFont). Unset or not loadable = the engine default font. */
+	UPROPERTY(Config, EditAnywhere, Category = "Fonts", meta = (AllowedClasses = "/Script/Engine.Font"))
+	FSoftObjectPath FontFamily;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Small;
+	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Body;
+	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Heading;
+	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Counter;
+};

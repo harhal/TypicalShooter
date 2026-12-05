@@ -1,0 +1,20 @@
+// Shortcuts to the HUD style (UHudStyleSettings) for Slate / UMG code.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Fonts/SlateFontInfo.h"
+#include "UI/Style/HudStyleSettings.h"
+
+namespace HudStyle
+{
+	TYPICALSHOOTER_API const UHudStyleSettings& Get();
+
+	TYPICALSHOOTER_API FLinearColor Color(EHudColor Color);
+
+	/** Font of a role: the style's font family, or the engine default font when it is unset / missing. */
+	TYPICALSHOOTER_API FSlateFontInfo Font(EHudFont Role);
+
+	/** The style's palette colour from an sRGB hex string ("3EE8E0"). */
+	TYPICALSHOOTER_API FLinearColor FromHex(const TCHAR* Hex);
+}

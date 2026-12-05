@@ -1,6 +1,6 @@
-# Стиль HUD и инвентаря
+﻿# Стиль HUD и инвентаря
 
-**Статус:** ⚪ описано, реализация не начата.
+**Статус:** 🟡 в работе: настройки стиля (палитра, роли шрифтов) готовы.
 
 ## Что это
 Приводим весь интерфейс (боевой HUD, список целей, экран инвентаря, иконки предметов) к
@@ -38,7 +38,7 @@
   или свой коммандлет по образцу `BuildEnemyStateTree`.
 
 ## План итераций
-- [ ] 1. `UHudStyleSettings` + доступ `HudStyle::Get()`: палитра по умолчанию (R2) и шрифты-заглушки — тест: `TypicalShooter.HudStyle.Defaults`
+- [x] 1. `UHudStyleSettings` + доступ `HudStyle::Get()`: палитра по умолчанию (R2) и шрифты-заглушки — тест: `TypicalShooter.HudStyle.Defaults`
 - [ ] 2. Пиксельный шрифт: скачать выбранный OFL-шрифт, импортировать (`UFont`, лицензия рядом), прописать в настройках — тест: `TypicalShooter.HudStyle.Font`
 - [ ] 3. Счётчики здоровья / боеприпасов: шрифт и цвета из стиля, цвет здоровья по доле (`HudColors::ForHealth`) — тест: `TypicalShooter.HudStyle.Counters`
 - [ ] 4. Полоса здоровья в `UHealthCounterWidget` — тест: `TypicalShooter.HudStyle.HealthBar`
@@ -52,13 +52,19 @@
 - [ ] 12. Скриншот-тест HUD + инвентаря для визуальной сверки, документация — тест: `TypicalShooter.HudStyle.Flow`
 
 ## Как устроено
-_Заполняется по ходу итераций._
+- Стиль: [`UHudStyleSettings`](../../Source/TypicalShooter/Public/UI/Style/HudStyleSettings.h) (Config=Game,
+  Project Settings → Game → HUD Style) — палитра `EHudColor` (Panel, Frame, Text, TextDim, Player, Interactive, Danger,
+  Hell; по умолчанию — значения из превью, sRGB hex) и роли шрифтов `EHudFont` (Small / Body / Heading / Counter:
+  размер + начертание) поверх `FontFamily` (`UFont`).
+- Доступ из кода: [`HudStyle::Color` / `HudStyle::Font`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h);
+  без `FontFamily` — шрифт движка того же размера.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
 
 ## Тесты
-_Заполняется по ходу итераций._
+- `TypicalShooter.HudStyle.Defaults` (`HudStyleTest.cpp`) — палитра по арт-направлению, размеры ролей растут,
+  `HudStyle::Font` даёт рабочий шрифт.
 
 ## Ограничения и грабли
 
