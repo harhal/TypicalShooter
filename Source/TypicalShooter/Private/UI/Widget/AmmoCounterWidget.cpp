@@ -6,13 +6,8 @@
 #include "GameFramework/PlayerController.h"
 #include "PowerGrid/ReceiverStatusDisplay.h"
 #include "Shooting/AmmoDisplay.h"
-#include "Styling/CoreStyle.h"
+#include "UI/Style/HudStyle.h"
 #include "Widgets/Text/STextBlock.h"
-
-UAmmoCounterWidget::UAmmoCounterWidget()
-{
-	Font = FCoreStyle::GetDefaultFontStyle("Bold", 22);
-}
 
 void UAmmoCounterWidget::ReleaseSlateResources(const bool bReleaseChildren)
 {
@@ -23,8 +18,8 @@ void UAmmoCounterWidget::ReleaseSlateResources(const bool bReleaseChildren)
 TSharedRef<SWidget> UAmmoCounterWidget::RebuildWidget()
 {
 	Text = SNew(STextBlock)
-		.Font(Font)
-		.ColorAndOpacity(ColorAndOpacity)
+		.Font(HudStyle::Font(FontRole))
+		.ColorAndOpacity(HudStyle::Color(EHudColor::Player))
 		.ShadowOffset(FVector2D(1.f, 1.f))
 		.Text(TAttribute<FText>::Create(TAttribute<FText>::FGetter::CreateUObject(this, &UAmmoCounterWidget::GetText)));
 	return Text.ToSharedRef();

@@ -66,6 +66,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Danger;
 	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Hell;
 
+	/** Health at or below this fraction of max is shown in the danger colour. */
+	UPROPERTY(Config, EditAnywhere, Category = "Thresholds", meta = (ClampMin = "0", ClampMax = "1"))
+	float LowHealthFraction = 0.3f;
+
 	/** Pixel font (UFont). Unset or not loadable = the engine default font. */
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts", meta = (AllowedClasses = "/Script/Engine.Font"))
 	FSoftObjectPath FontFamily;

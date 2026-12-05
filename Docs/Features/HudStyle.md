@@ -40,7 +40,7 @@
 ## План итераций
 - [x] 1. `UHudStyleSettings` + доступ `HudStyle::Get()`: палитра по умолчанию (R2) и шрифты-заглушки — тест: `TypicalShooter.HudStyle.Defaults`
 - [x] 2. Пиксельный шрифт: скачать выбранный OFL-шрифт, импортировать (`UFont`, лицензия рядом), прописать в настройках — тест: `TypicalShooter.HudStyle.Font`
-- [ ] 3. Счётчики здоровья / боеприпасов: шрифт и цвета из стиля, цвет здоровья по доле (`HudColors::ForHealth`) — тест: `TypicalShooter.HudStyle.Counters`
+- [x] 3. Счётчики здоровья / боеприпасов: шрифт и цвета из стиля, цвет здоровья по доле (`HudColors::ForHealth`) — тест: `TypicalShooter.HudStyle.Counters`
 - [ ] 4. Полоса здоровья в `UHealthCounterWidget` — тест: `TypicalShooter.HudStyle.HealthBar`
 - [ ] 5. Пиксельный прицел `UCrosshairWidget` (цвет игрока) в `BP_HUD` — тест: `TypicalShooter.HudStyle.Crosshair`
 - [ ] 6. Список целей и подсказка клавиши в стиле (строки, выделенная строка золотом) — тест: `TypicalShooter.HudStyle.InteractionList`
@@ -61,6 +61,11 @@
 - Шрифт: Handjet (SIL OFL 1.1, статические Regular / Bold с Google Fonts) — исходники и лицензия в
   `SourceArt/Fonts/Handjet/`; ассеты `Content/UI/Fonts/FF_Handjet_Regular|Bold` (`UFontFace`, хинтинг **Monochrome** —
   растеризация без сглаживания, данные внутри ассета) и `F_Handjet` (`UFont`, Runtime, начертания Regular / Bold).
+- Цвета по состоянию: [`HudColors`](../../Source/TypicalShooter/Public/UI/Style/HudColors.h) — `ForHealth` (цвет игрока,
+  при доле ≤ `LowHealthFraction` (0.3) — опасность, без максимума — TextDim).
+- Счётчики `UHealthCounterWidget` / `UAmmoCounterWidget`: вместо своих `Font` / `ColorAndOpacity` — `FontRole`
+  (по умолчанию Counter) из стиля; здоровье красится `HudColors::ForHealth` каждый кадр (`HealthDisplay::GetHealth`),
+  боеприпасы — цветом игрока.
 
 ## Настройка контента
 - Ассеты стиля генерируются коммандлетом
@@ -75,8 +80,12 @@
   `HudStyle::Font` даёт рабочий шрифт.
 - `TypicalShooter.HudStyle.Font` (`HudStyleFontTest.cpp`) — `FontFamily` = загружаемый `UFont` с начертаниями
   Regular / Bold (Monochrome, Inline, с данными), `HudStyle::Font` отдаёт его с начертанием роли.
+- `TypicalShooter.HudStyle.Counters` (`HudStyleCountersTest.cpp`) — пороги `HudColors::ForHealth`; оба счётчика строят
+  текст шрифтом роли Counter из стиля.
 
 ## Ограничения и грабли
+- Строки граната / щит под боеприпасами пока целиком цветом игрока; красный для кулдауна — вместе с полосой здоровья
+  / раскладкой HUD (итерации 4, 7).
 
 ## Открытые задачи
 - [ ] ...

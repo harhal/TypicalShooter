@@ -5,11 +5,22 @@
 
 FText HealthDisplay::GetHealthText(const UAbilitySystemComponent& Asc)
 {
-	if (!Asc.HasAttributeSetForAttribute(UHealthAttributeSet::GetHealthAttribute()))
+	float Health = 0.f;
+	float Max = 0.f;
+	if (!GetHealth(Asc, Health, Max))
 	{
 		return FText::GetEmpty();
 	}
-	const float Health = FMath::CeilToFloat(Asc.GetNumericAttribute(UHealthAttributeSet::GetHealthAttribute()));
-	const float Max = Asc.GetNumericAttribute(UHealthAttributeSet::GetMaxHealthAttribute());
 	return FText::FromString(FString::Printf(TEXT("Health: %.0f / %.0f"), Health, Max));
+}
+
+bool HealthDisplay::GetHealth(const UAbilitySystemComponent& Asc, float& OutHealth, float& OutMax)
+{
+	if (!Asc.HasAttributeSetForAttribute(UHealthAttributeSet::GetHealthAttribute()))
+	{
+		return false;
+	}
+	OutHealth = FMath::CeilToFloat(Asc.GetNumericAttribute(UHealthAttributeSet::GetHealthAttribute()));
+	OutMax = Asc.GetNumericAttribute(UHealthAttributeSet::GetMaxHealthAttribute());
+	return true;
 }
