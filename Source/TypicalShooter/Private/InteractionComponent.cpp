@@ -130,4 +130,12 @@ void UInteractionComponent::GetViewPoint(FVector& OutLocation, FVector& OutDirec
 	OutDirection = Rotation.Vector();
 }
 
-
+FText UInteractionComponent::GetCandidateName(AActor* Actor)
+{
+	if (!GetInteractionAPI(Actor))
+	{
+		return FText::GetEmpty();
+	}
+	const FText Name = IPlayerInteractive::Execute_GetInteractionName(Actor);
+	return Name.IsEmpty() ? FText::FromString(Actor->GetActorNameOrLabel()) : Name;
+}

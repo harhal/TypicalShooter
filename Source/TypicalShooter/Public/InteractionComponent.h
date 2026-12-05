@@ -30,6 +30,11 @@ public:
 
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	void Interact(EInteractionType InteractionType);
+
+	/** Name shown in the interaction list; empty = the actor's name (UInteractionComponent::GetCandidateName). */
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	FText GetInteractionName() const;
+	virtual FText GetInteractionName_Implementation() const { return FText::GetEmpty(); }
 };
 
 /**
@@ -54,6 +59,10 @@ public:
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	static TScriptInterface<IPlayerInteractive> GetInteractionAPI(AActor* Actor);
+
+	/** IPlayerInteractive::GetInteractionName, or the actor's name when that is empty; empty for no actor. */
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	static FText GetCandidateName(AActor* Actor);
 
 	/** Interactive actors in reach, best first (score from the owner's view point). */
 	const TArray<TWeakObjectPtr<AActor>>& GetCandidates() const { return Selection.GetCandidates(); }

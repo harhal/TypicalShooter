@@ -32,6 +32,13 @@ public:
 	virtual int32 GetGridRadius() const override;
 	virtual void RequestTransferItem(UInventoryItem* Item, const TScriptInterface<IItemsContainer_Model>& Target, const FHhAxialCoord& Location) override;
 
+	// IPlayerInteractive
+	virtual FText GetInteractionName_Implementation() const override;
+
+	/** Name in the interaction list. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction")
+	FText DisplayName = NSLOCTEXT("TypicalShooter", "ItemsContainerName", "Container");
+
 	/** Server-side check for item transfers: Accessor stands close enough to use this container. */
 	bool CanBeAccessedBy(const AActor* Accessor) const;
 

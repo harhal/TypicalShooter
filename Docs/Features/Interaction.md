@@ -45,7 +45,7 @@
   сброс при выпадении) — тест: `TypicalShooter.Interaction.Selection`
 - [x] 3. `UInteractionComponent` строит отсортированный список от камеры и хранит выбор; делегат изменения
   списка/выбора; `PrimaryInteract` берёт выбранного — тест: `TypicalShooter.Interaction.Component` (голый мир)
-- [ ] 4. `IPlayerInteractive::GetInteractionName` + имя у `AItemsContainer` — тест: `TypicalShooter.Interaction.Name`
+- [x] 4. `IPlayerInteractive::GetInteractionName` + имя у `AItemsContainer` — тест: `TypicalShooter.Interaction.Name`
 - [ ] 5. Ввод: колесо мыши и D-pad (при закрытом инвентаре) → шаг выбора — тест: расширение
   `TypicalShooter.Inventory.UIFlow` (или отдельный PIE `TypicalShooter.Interaction.Flow`)
 - [ ] 6. Раскладка барабана — чистая функция (`InteractionListLayout`: индекс элемента и прозрачность для каждого
@@ -69,8 +69,9 @@
   следует за первым, `StepSelection` упирается в концы и закрепляет выбор за актором, закрепление снимается, когда
   актор выпал из списка. `GetCandidates` / `GetSelectedIndex` / `GetSelectedCandidate`;
   `GetCandidatesChangedDelegate` срабатывает, только когда поменялись порядок или выбор.
-- Интерфейс `IPlayerInteractive` (`GetInteractionType`, `Interact`), BlueprintNativeEvent — можно
-  реализовывать и в BP. `EInteractionType`: `None`, `Open`.
+- Интерфейс `IPlayerInteractive` (`GetInteractionType`, `Interact`, `GetInteractionName`), BlueprintNativeEvent — можно
+  реализовывать и в BP. `EInteractionType`: `None`, `Open`. Имя строки списка — `UInteractionComponent::GetCandidateName`:
+  `GetInteractionName`, а если пусто — имя актора; у `AItemsContainer` это `DisplayName` (по умолчанию «Container»).
 - `ATypicalShooterPlayerController::PrimaryInteract` (на `IA_Interact`):
   1. если контейнер уже открыт — закрывает инвентарь и контейнер;
   2. иначе берёт **выбранного** кандидата (`FindInteractionTarget` → `GetSelectedCandidate`) и вызывает `Interact`;
@@ -79,7 +80,8 @@
 
 ## Настройка контента
 Чтобы объект стал интерактивным: коллизия с объектным каналом «PlayerInteraction» (Overlap) +
-реализация `IPlayerInteractive`.
+реализация `IPlayerInteractive`. Имя в списке — `GetInteractionName` (у контейнера — свойство `DisplayName`,
+категория Interaction).
 
 ## Тесты
 - `TypicalShooter.Inventory.UIFlow` — E и геймпадная X у контейнера открывают его.
@@ -90,6 +92,8 @@
 - `TypicalShooter.Interaction.Component.*` (`InteractionComponentTest.cpp`, голый мир, настоящие async overlap) —
   только интерактивные акторы в радиусе, порядок и пересортировка при повороте, шаг, закрепление при повороте,
   сброс при уничтожении, делегат без лишних срабатываний.
+- `TypicalShooter.Interaction.Name` (`InteractionNameTest.cpp`) — имя контейнера по умолчанию, настроенное, откат на имя
+  актора.
 
 ## Ограничения и грабли
 - Взаимодействие клиентское (UI); для действий, меняющих состояние мира, нужен будет server RPC.
