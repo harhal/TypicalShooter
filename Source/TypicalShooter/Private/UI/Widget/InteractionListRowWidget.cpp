@@ -1,6 +1,18 @@
 #include "UI/Widget/InteractionListRowWidget.h"
 
+#include "Blueprint/WidgetTree.h"
 #include "Components/TextBlock.h"
+#include "Interaction/InteractionKeyHint.h"
+
+namespace InteractionListRow
+{
+	/** The "KeyText" text block inside the key hint widget (BP_KeyHint), if any. */
+	UTextBlock* FindKeyText(UWidget* KeyHint)
+	{
+		const UUserWidget* HintWidget = Cast<UUserWidget>(KeyHint);
+		return HintWidget && HintWidget->WidgetTree ? HintWidget->WidgetTree->FindWidget<UTextBlock>(TEXT("KeyText")) : nullptr;
+	}
+}
 
 void UInteractionListRowWidget::ShowEntry(const FText& Name, const bool bSelected, const float Opacity)
 {
@@ -13,6 +25,10 @@ void UInteractionListRowWidget::ShowEntry(const FText& Name, const bool bSelecte
 	if (KeyHint)
 	{
 		KeyHint->SetVisibility(bSelected ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
+	}
+	if (UTextBlock* KeyText = bSelected ? InteractionListRow::FindKeyText(KeyHint) : nullptr)
+	{
+		KeyText->SetText(InteractionKeyHint::Label(InteractionKeyHint::LastUsedDevice(GetOwningPlayer())));
 	}
 }
 
