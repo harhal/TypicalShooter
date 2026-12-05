@@ -4,6 +4,7 @@
 
 #if WITH_EDITOR
 #include "HudAssetPackages.h"
+#include "HudItemIconsStep.h"
 #include "HudTextureImport.h"
 #include "HudWidgetRestyle.h"
 #include "Engine/Font.h"
@@ -125,7 +126,8 @@ int32 UImportHudAssetsCommandlet::Main(const FString& Params)
 {
 #if WITH_EDITOR
 	// Font and frame first: the widget step styles with them.
-	return ImportFont() && ImportFrame() && ApplyRarityPalette() && HudWidgetRestyle::RestyleAll() ? 0 : 1;
+	return ImportFont() && ImportFrame() && ApplyRarityPalette() && HudItemIconsStep::Run()
+		&& HudWidgetRestyle::RestyleAll() ? 0 : 1;
 #else
 	return 1;
 #endif

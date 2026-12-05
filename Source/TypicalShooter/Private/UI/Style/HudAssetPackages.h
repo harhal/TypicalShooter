@@ -20,6 +20,9 @@ namespace HudAssetPackages
 
 	/** Saves the asset's package to its .uasset file. */
 	bool Save(UObject& Asset);
+
+	/** Saves a package without a single asset object (e.g. a One File Per Actor external actor package). */
+	bool SavePackage(UPackage& Package);
 }
 
 #endif

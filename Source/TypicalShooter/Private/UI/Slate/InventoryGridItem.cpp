@@ -30,7 +30,7 @@ void SInventoryGridItem::Construct(const FArguments& InArgs)
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Center)
-		.Padding(FMargin(4.f))
+		.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(Underlay ? 16.f : 4.f); })) // power items: small icon, face spokes visible
 		[
 			SNew(SScaleBox)
 			.Stretch(EStretch::ScaleToFit)
@@ -89,7 +89,7 @@ void SInventoryGridItem::SetUnderlay(const TOptional<FItemUnderlay>& InUnderlay)
 	if (Underlay != InUnderlay)
 	{
 		Underlay = InUnderlay;
-		Invalidate(EInvalidateWidgetReason::Paint);
+		Invalidate(EInvalidateWidgetReason::Layout); // the icon inset depends on it
 	}
 }
 

@@ -5,6 +5,7 @@
 // pixels, data inline) + composite font F_Handjet, which becomes UHudStyleSettings::FontFamily.
 // Frame: SourceArt/UI/T_UI_Frame.png -> T_UI_Frame (nearest, no mips), which becomes UHudStyleSettings::FrameTexture.
 // Rarity: DA_Rarity_* colours set to the palette's rarity scale.
+// Icons: SourceArt/UI/Icons/*.png -> /Game/UI/Icons, put on items by name (HudItemIconsStep, ItemIcons::ForName).
 // Widgets: text blocks of the HUD / inventory widget blueprints get the style's fonts and colours (HudWidgetRestyle).
 
 #pragma once

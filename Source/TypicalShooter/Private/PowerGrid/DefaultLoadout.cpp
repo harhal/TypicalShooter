@@ -6,6 +6,7 @@
 #include "Shield/ShieldGameplayAbility.h"
 #include "Shooting/DefaultAttackSetup.h"
 #include "Shooting/ShootingTags.h"
+#include "UI/Style/ItemIcons.h"
 
 #define LOCTEXT_NAMESPACE "DefaultLoadout"
 
@@ -18,6 +19,7 @@ namespace DefaultLoadout
 			FInfo_ItemFragment Info;
 			Info.DisplayName = Name;
 			Info.Description = Description;
+			Info.Icon = ItemIcons::Find(ItemIcons::ForName(Name.ToString())); // pixel icon (HUD style R6)
 			FInventoryItemManifest Manifest;
 			Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FInfo_ItemFragment>(Info));
 			Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FPowerGrid_ItemFragment>(Power));

@@ -48,7 +48,7 @@
 - [x] 8. Сетка инвентаря: цвета подсветок из стиля, текстура ячейки-«печати» — тест: `TypicalShooter.HudStyle.GridColors`
 - [x] 9. Связи энергосети как дорожки платы: геометрия ломаной между гексами (`PowerGridTrace`) + отрисовка — тест: `TypicalShooter.HudStyle.PowerTrace`
 - [x] 10. Панель информации о предмете и цвета редкости в стиле — тест: `TypicalShooter.HudStyle.ItemInfo`
-- [ ] 11. Пиксельные иконки предметов (генерация 32×32, импорт, назначение тестовым предметам и шаблонам лута) — тест: `TypicalShooter.HudStyle.ItemIcons`
+- [x] 11. Пиксельные иконки предметов (генерация 32×32, импорт, назначение тестовым предметам и шаблонам лута) — тест: `TypicalShooter.HudStyle.ItemIcons`
 - [ ] 12. Скриншот-тест HUD + инвентаря для визуальной сверки, документация — тест: `TypicalShooter.HudStyle.Flow`
 
 ## Как устроено
@@ -104,6 +104,14 @@
 - Редкость: шкала палитры `Common B8BFCC`, `Rare 4F8CFF`, `Epic B45CFF` (в превью ещё `Uncommon 6FD36B`,
   `Legendary FF8A1F` — ассетов пока нет); цвета `DA_Rarity_*` выставляет шаг коммандлета `ApplyRarityPalette` (сохраняет
   только изменившиеся).
+- Иконки предметов: 13 пиксельных 32×32 (`SourceArt/UI/Icons/Generate-ItemIcons.ps1`: примитивы в палитре + авто-обводка
+  #0B0D12) → `/Game/UI/Icons/T_Icon_*` (Nearest, без мипов). Какая иконка у предмета — по имени:
+  [`ItemIcons::ForName`](../../Source/TypicalShooter/Public/UI/Style/ItemIcons.h) (подстрока, более точные правила первыми:
+  «Grenade Receiver» раньше «Grenade»). Стартовый набор получает иконки в `DefaultLoadout::MakeManifest`; шаг коммандлета
+  `HudItemIconsStep` ставит их в `DefaultIcon` (и заглушки `IconsByRarity`) шаблонов лута, в умолчания
+  `BP_FirstPersonCharacter.StartingItems` и `BP_ItemsContainer.ItemsManifest` и в манифесты контейнеров уровня (внешние
+  акторы One File Per Actor грузит сам). У предметов энергосети иконка в ячейке меньше (отступ 16 вместо 4), чтобы
+  спицы граней оставались видны.
 - Строка списка целей (`UInteractionListRowWidget::ShowEntry`) красит имя `HudColors::ForInteractionRow`: выбранная —
   золотом (Interactive), остальные — Text.
 
@@ -139,6 +147,9 @@
   пикселям, обратное направление) и цвета энергосети из палитры.
 - `TypicalShooter.HudStyle.ItemInfo` (`HudStyleItemInfoTest.cpp`) — цвета ступеней / проклятия, шрифты имени,
   редкости и описания в `SInventoryItemInfo`, цвет имени без редкости, цвета `DA_Rarity_*`.
+- `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — таблица имён, импорт (Nearest, без мипов), ни у
+  одного предмета стартового набора, `BP_FirstPersonCharacter`, шаблонов лута и контейнеров `Lvl_FirstPerson` нет
+  заглушки `T_UE_Logo_M`.
 - Визуальная сверка: `TypicalShooter.PowerGrid.Flow` в рендерящем редакторе (без `-NullRHI`) сохраняет
   `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` — экран инвентаря и счётчики.
 
@@ -148,7 +159,11 @@
 - Кисть с текстурой в UObject-виджете держать в `UPROPERTY(Transient)` — иначе текстуру может собрать GC.
 - Импорт текстуры пропускается, если пиксели исходника совпадают с ассетом (`HudTextureImport`): иначе каждый запуск
   коммандлета менял бы GUID источника и ассеты, ссылающиеся на текстуру. Перекрашенные блюпринты пересохраняются при
-  каждом запуске — проверяйте `git status`.
+  каждом запуске — проверяйте `git status` (если правила не менялись, их пересохранение можно откатить).
+- В коммандлете уровень грузится без внешних акторов (One File Per Actor) — их пакеты из
+  `Content/__ExternalActors__/<путь уровня>` догружаются явно.
+- Новый предмет с `FInfo_ItemFragment` получит иконку, только если его имя подходит под правило `ItemIcons::ForName`
+  (и после перезапуска коммандлета для ассетов / уровня).
 - Строки граната / щит под боеприпасами пока целиком цветом игрока; красный для кулдауна — вместе с полосой здоровья
   / раскладкой HUD (итерации 4, 7).
 

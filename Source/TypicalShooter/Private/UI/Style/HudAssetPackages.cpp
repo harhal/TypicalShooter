@@ -38,4 +38,19 @@ bool HudAssetPackages::Save(UObject& Asset)
 	return true;
 }
 
+bool HudAssetPackages::SavePackage(UPackage& Package)
+{
+	Package.MarkPackageDirty();
+	const FString Filename = FPackageName::LongPackageNameToFilename(Package.GetName(), FPackageName::GetAssetPackageExtension());
+	FSavePackageArgs SaveArgs;
+	SaveArgs.TopLevelFlags = RF_Standalone;
+	if (!UPackage::SavePackage(&Package, nullptr, *Filename, SaveArgs))
+	{
+		UE_LOG(LogTypicalShooter, Error, TEXT("ImportHudAssets: could not save %s"), *Filename);
+		return false;
+	}
+	UE_LOG(LogTypicalShooter, Display, TEXT("ImportHudAssets: saved %s"), *Filename);
+	return true;
+}
+
 #endif
