@@ -44,7 +44,7 @@ protected:
 	virtual void PlayerTick(float DeltaTime) override;
 
 	/**
-	 * Interacts with the nearest interactive actor in range. For a container this opens the inventory
+	 * Interacts with the selected interaction candidate. For a container this opens the inventory
 	 * together with the container; pressing again while a container is open closes the inventory.
 	 */
 	UFUNCTION(BlueprintNativeEvent)
@@ -148,7 +148,13 @@ private:
 	void HandleInventoryCancel();
 	void HandleInventorySwitchGrid(const FInputActionValue& Value);
 
-	/** Always active: gamepad bindings for opening the inventory / interacting (IMC_Default has keyboard ones). */
+	/** Steps the interaction target selection (positive = down the list); ignored while the inventory is open. */
+	void HandleInteractionSelect(const FInputActionValue& Value);
+
+	/**
+	 * Always active: gamepad bindings for opening the inventory / interacting (IMC_Default has keyboard ones) and
+	 * choosing the interaction target (D-pad up / down, mouse wheel).
+	 */
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> GamepadIMC;
 
@@ -177,12 +183,15 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> InventoryRotateAction;
 
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> InteractionSelectAction;
+
 	/** Held stick / D-pad direction: one step on press, then auto-repeat. */
 	bool bNavigationHeld = false;
 	int32 NavigationSector = 0;
 	double NextNavigationRepeatTime = 0.0;
 
-	/** Nearest actor implementing IPlayerInteractive among the pawn's interaction overlaps. */
+	/** The interaction candidate selected in the pawn's UInteractionComponent (Docs/Features/Interaction.md, R4). */
 	AActor* FindInteractionTarget() const;
 
 	/** Plays the interaction animation (Action.Interact) on the pawn, locally first (locomotion R8b). */

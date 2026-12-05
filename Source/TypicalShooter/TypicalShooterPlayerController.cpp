@@ -102,6 +102,13 @@ void ATypicalShooterPlayerController::CreateInventoryInput()
 	MapKey(GamepadIMC, ToggleInventoryAction, EKeys::Gamepad_Special_Left);
 	MapKey(GamepadIMC, PrimaryInteractAction, EKeys::Gamepad_FaceButton_Left);
 
+	// Interaction target choice: +1 = next (down the list). While the inventory is open its IMC consumes the D-pad.
+	InteractionSelectAction = MakeAction(this, TEXT("IA_InteractionSelect_Generated"), EInputActionValueType::Axis1D);
+	MapKey(GamepadIMC, InteractionSelectAction, EKeys::Gamepad_DPad_Down);
+	MapKey(GamepadIMC, InteractionSelectAction, EKeys::Gamepad_DPad_Up, EAxisMapping::Negate);
+	MapKey(GamepadIMC, InteractionSelectAction, EKeys::MouseScrollDown);
+	MapKey(GamepadIMC, InteractionSelectAction, EKeys::MouseScrollUp, EAxisMapping::Negate);
+
 	InventoryNavigateAction = MakeAction(this, TEXT("IA_InventoryNavigate_Generated"), EInputActionValueType::Axis2D);
 	InventoryConfirmAction = MakeAction(this, TEXT("IA_InventoryConfirm_Generated"));
 	InventoryCancelAction = MakeAction(this, TEXT("IA_InventoryCancel_Generated"));
@@ -250,6 +257,19 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(InventoryTakeAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeFocusedItem);
 	EnhancedInputComponent->BindAction(InventoryTakeAllAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeAllFromOpenedContainer);
 	EnhancedInputComponent->BindAction(InventoryRotateAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::RotateFocusedItem);
+	EnhancedInputComponent->BindAction(InteractionSelectAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInteractionSelect);
+}
+
+void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)
+{
+	const float Direction = Value.Get<float>();
+	const ATypicalShooterCharacter* ShooterCharacter = Cast<ATypicalShooterCharacter>(GetPawn());
+	UInteractionComponent* Interaction = ShooterCharacter ? ShooterCharacter->GetInteractionComponent() : nullptr;
+	if (bInventoryOpened || !Interaction || FMath::IsNearlyZero(Direction))
+	{
+		return;
+	}
+	Interaction->StepSelection(Direction > 0.f ? 1 : -1);
 }
 
 void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)
@@ -387,32 +407,7 @@ AActor* ATypicalShooterPlayerController::FindInteractionTarget() const
 {
 	const ATypicalShooterCharacter* ShooterCharacter = Cast<ATypicalShooterCharacter>(GetPawn());
 	UInteractionComponent* Interaction = ShooterCharacter ? ShooterCharacter->GetInteractionComponent() : nullptr;
-	if (!Interaction)
-	{
-		return nullptr;
-	}
-
-	TArray<AActor*> Candidates;
-	Interaction->GetOverlapActors(Candidates);
-
-	const FVector PawnLocation = ShooterCharacter->GetActorLocation();
-	AActor* Best = nullptr;
-	double BestDistSq = TNumericLimits<double>::Max();
-	for (AActor* Candidate : Candidates)
-	{
-		if (!UInteractionComponent::GetInteractionAPI(Candidate))
-		{
-			continue;
-		}
-
-		const double DistSq = FVector::DistSquared(PawnLocation, Candidate->GetActorLocation());
-		if (DistSq < BestDistSq)
-		{
-			BestDistSq = DistSq;
-			Best = Candidate;
-		}
-	}
-	return Best;
+	return Interaction ? Interaction->GetSelectedCandidate() : nullptr;
 }
 
 bool ATypicalShooterPlayerController::IsInInteractionRange(const AActor* Actor) const

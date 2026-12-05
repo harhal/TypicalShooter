@@ -139,3 +139,8 @@ bool AItemsContainer::CanBeAccessedBy(const AActor* Accessor) const
 	const float Reach = SphereCollision->GetScaledSphereRadius() + AccessRangeTolerance;
 	return FVector::DistSquared(Accessor->GetActorLocation(), GetActorLocation()) <= FMath::Square(Reach);
 }
+
+FText AItemsContainer::GetInteractionName_Implementation() const
+{
+	return DisplayName;
+}

@@ -1,37 +1,160 @@
 # Взаимодействие (E / геймпад X)
 
-**Статус:** ✅ Работает для контейнеров предметов.
+**Статус:** ✅ Работает для контейнеров предметов: список целей в HUD, выбор колесом мыши / D-pad, контур выбранной цели.
 
 ## Что это
 Игрок жмёт **E** (на геймпаде **X**) рядом с интерактивным объектом — объект реагирует (сейчас единственный случай —
 открыть контейнер).
 
+В левой нижней части HUD — список интерактивных объектов в радиусе досягаемости, упорядоченный по
+«удобству» относительно камеры; игрок выбирает строку колесом мыши / D-pad, E / X взаимодействует с выбранным
+объектом, который подсвечивается в мире.
+
+## Требования
+- R1. Кандидаты = акторы из overlap `UInteractionComponent`, реализующие `IPlayerInteractive` (кроме владельца).
+- R2. Порядок: по возрастанию оценки `DistanceWeight * (Dist / TraceDistance) + AngleWeight * (Angle / 180°)`, где
+  `Dist` — расстояние от камеры до актора, `Angle` — угол между направлением камеры и направлением на актор. Веса
+  настраиваются на компоненте. Равные оценки — стабильный порядок.
+- R3. Выбор: по умолчанию выбран первый в списке, и выбор следует за пересортировкой. После ручного выбора
+  (колесо мыши вверх/вниз, D-pad вверх/вниз при закрытом инвентаре) выбор закреплён за актором,
+  пока тот в списке; когда он выпадает — снова первый. Шаг упирается в концы списка (без зацикливания).
+- R4. **E / X** взаимодействует с выбранным актором (раньше — с ближайшим к пешке). Остальная логика
+  `PrimaryInteract` (повторное E закрывает контейнер, уход из радиуса) не меняется.
+- R5. Строка списка: имя объекта (`IPlayerInteractive::GetInteractionName`, контейнер — настраиваемое имя),
+  у выбранной строки — подсказка клавиши (`BP_KeyHint`: E на клавиатуре/мыши, X на геймпаде — по последнему
+  использованному устройству).
+- R6. Список — «барабан» из `VisibleSlots` слотов (по умолчанию 5). Выбранная строка всегда стоит в фиксированном
+  слоте `SelectedSlot` (по умолчанию центральный, 2); при смене выбора строки сдвигаются относительно него
+  (плавно за `ScrollAnimTime`, 0 = мгновенно). Слоты, на которые не приходится элемент списка (выше первого /
+  ниже последнего), пусты.
+- R6a. Крайние слоты (верхний и нижний) полупрозрачные (`EdgeSlotOpacity`) — намёк, что за ними могут быть ещё
+  строки. Если список кончается раньше крайнего слота, полупрозрачной строки с этой стороны нет (слот пуст).
+- R7. Виджет скрыт, когда список пуст и когда открыт экран инвентаря.
+- R8. Выбранный актор подсвечивается в мире (custom depth stencil + post-process контур); подсветка снимается при
+  смене выбора, выпадении из списка и открытии инвентаря.
+- R9. Всё клиентское (локальный UI); серверная проверка доступа к контейнеру (`CanAccessInventory`) не меняется.
+
+**Вне рамок:** новые типы взаимодействия, взаимодействие мышью по строке, ребайнд клавиш, мультиплеерная проверка.
+
+**Открытые вопросы:** нужно ли показывать тип действия («Открыть») в строке — пока нет.
+
+## План итераций
+- [x] 1. Чистая функция сортировки кандидатов (`InteractionCandidates::Sort`, оценка R2) —
+  тест: `TypicalShooter.Interaction.Sort`
+- [x] 2. Модель выбора (`FInteractionSelection`: следование за первым, ручной шаг с упором в концы, закрепление за актором,
+  сброс при выпадении) — тест: `TypicalShooter.Interaction.Selection`
+- [x] 3. `UInteractionComponent` строит отсортированный список от камеры и хранит выбор; делегат изменения
+  списка/выбора; `PrimaryInteract` берёт выбранного — тест: `TypicalShooter.Interaction.Component` (голый мир)
+- [x] 4. `IPlayerInteractive::GetInteractionName` + имя у `AItemsContainer` — тест: `TypicalShooter.Interaction.Name`
+- [x] 5. Ввод: колесо мыши и D-pad (при закрытом инвентаре) → шаг выбора — тест:
+  `TypicalShooter.Interaction.Flow` (PIE)
+- [x] 6. Раскладка барабана — чистая функция (`InteractionListLayout`: индекс элемента и прозрачность для каждого
+  слота по списку и выбору, R6 / R6a) — тест: `TypicalShooter.Interaction.ListLayout`
+- [x] 7. C++ виджет списка `UInteractionListWidget` (слоты по раскладке, мгновенный сдвиг, скрытие при пустом списке /
+  открытом инвентаре); `BP_InteractionHint` переводится на него, строки — `BP_InteractionItem` + `BP_KeyHint` —
+  тест: `TypicalShooter.Interaction.ListWidget` + ручная проверка в PIE
+- [x] 7b. Подсказка клавиши по последнему устройству (E / X, R5) — тест: чистая функция выбора подписи + ручная проверка
+- [x] 8. Плавный сдвиг строк (`ScrollAnimTime`) — тест: `TypicalShooter.Interaction.ListScroll` + ручная проверка
+- [x] 9. Подсветка выбранного актора (custom depth stencil в C++, post-process материал контура в контенте) —
+  тест: `TypicalShooter.Interaction.Highlight` (stencil) + ручная проверка
+
 ## Как устроено
 - [`UInteractionComponent`](../../Source/TypicalShooter/Public/InteractionComponent.h) на
   `ATypicalShooterCharacter`: каждый тик запускает асинхронный sphere overlap (`TraceDistance`, по умолчанию 100)
   по каналу `ECC_GameTraceChannel2` («PlayerInteraction») и хранит список акторов в радиусе (кроме владельца).
-- Интерфейс `IPlayerInteractive` (`GetInteractionType`, `Interact`), BlueprintNativeEvent — можно
-  реализовывать и в BP. `EInteractionType`: `None`, `Open`.
+  По результату каждого overlap (`RefreshCandidates`) строит **кандидатов**: акторы с `IPlayerInteractive`,
+  упорядоченные от точки зрения (камера `PlayerCameraManager` владельца-игрока, иначе `GetActorEyesViewPoint`)
+  по [`InteractionCandidates`](../../Source/TypicalShooter/Public/Interaction/InteractionCandidates.h) (R2: `Score` =
+  `DistanceWeight` × расстояние / `TraceDistance` + `AngleWeight` × угол от взгляда / 180°, `SortOrder` стабилен).
+  Выбор — [`TInteractionSelection`](../../Source/TypicalShooter/Public/Interaction/InteractionSelection.h) (R3):
+  следует за первым, `StepSelection` упирается в концы и закрепляет выбор за актором, закрепление снимается, когда
+  актор выпал из списка. `GetCandidates` / `GetSelectedIndex` / `GetSelectedCandidate`;
+  `GetCandidatesChangedDelegate` срабатывает, только когда поменялись порядок или выбор.
+- Интерфейс `IPlayerInteractive` (`GetInteractionType`, `Interact`, `GetInteractionName`), BlueprintNativeEvent — можно
+  реализовывать и в BP. `EInteractionType`: `None`, `Open`. Имя строки списка — `UInteractionComponent::GetCandidateName`:
+  `GetInteractionName`, а если пусто — имя актора; у `AItemsContainer` это `DisplayName` (по умолчанию «Container»).
 - `ATypicalShooterPlayerController::PrimaryInteract` (на `IA_Interact`):
   1. если контейнер уже открыт — закрывает инвентарь и контейнер;
-  2. иначе берёт **ближайший** актор из overlap, реализующий `IPlayerInteractive`, и вызывает `Interact`;
+  2. иначе берёт **выбранного** кандидата (`FindInteractionTarget` → `GetSelectedCandidate`) и вызывает `Interact`;
   3. если это `AItemsContainer` — открывает экран инвентаря и контейнер ([InventoryUI.md](InventoryUI.md)).
 - `PlayerTick` закрывает контейнер (но не инвентарь), если игрок вышел из радиуса или контейнер уничтожен.
+- Выбор цели: `IA_InteractionSelect_Generated` (Axis1D, +1 = вниз по списку) в `GamepadIMC` (собирается в
+  `CreateInventoryInput`): D-pad вниз / вверх, колесо мыши вниз / вверх (`MouseScrollDown` / `MouseScrollUp`) →
+  `HandleInteractionSelect` → `StepSelection`. При открытом инвентаре игнорируется (D-pad к тому же съедает `InventoryIMC`).
+- Раскладка списка-барабана — чистая функция [`InteractionListLayout::Build`](../../Source/TypicalShooter/Public/Interaction/InteractionListLayout.h)
+  (R6 / R6a): на каждый из `VisibleSlots` слотов — индекс элемента (`INDEX_NONE` = пусто), прозрачность и признак выбора;
+  выбранный элемент всегда в `SelectedSlot`, соседи вокруг, за концами списка слоты пусты, элементы в крайних слотах —
+  `EdgeSlotOpacity` (выбранный не тускнеет).
+- HUD: [`UInteractionListWidget`](../../Source/TypicalShooter/Public/UI/Widget/InteractionListWidget.h) (родитель
+  `BP_InteractionHint` в `BP_HUD`) в `NativeConstruct` создаёт `VisibleSlots` строк `RowClass` в панель `Rows`
+  (BindWidget) и каждый кадр раскладывает в них кандидатов пешки владельца по `InteractionListLayout::Build`.
+  Строка — [`UInteractionListRowWidget`](../../Source/TypicalShooter/Public/UI/Widget/InteractionListRowWidget.h)
+  (родитель `BP_InteractionItem`: `NameText`, `KeyHint` = `BP_KeyHint`, виден только у выбранной). Пустая строка —
+  `Hidden` (место сохраняется, выбранная не прыгает). Текст подсказки (`KeyText` внутри `BP_KeyHint`) — `InteractionKeyHint::Label`:
+  «X» после геймпада, иначе «E» (последнее устройство — `UInputDeviceSubsystem::GetMostRecentlyUsedHardwareDevice`). Пустой список или открытый инвентарь — все строки пустые (сам
+  виджет не скрывается, иначе перестанет тикать).
+  Сдвиг (R6): когда выбранный актор меняется, панель `Rows` смещается на разницу его нового и старого индекса (в
+  строках, `GetScrollOffset`) и линейно возвращается к 0 со скоростью строка за `ScrollAnimTime` (0 = мгновенно);
+  смещение — `SetRenderTranslation` на высоту строки.
+- Контур (R8): при смене выбранного актора `UInteractionListWidget` снимает подсветку с прежнего и ставит на новый —
+  [`InteractionHighlight::Apply`](../../Source/TypicalShooter/Public/Interaction/InteractionHighlight.h) включает
+  custom depth со stencil `StencilValue` (1) на видимых примитивах актора (коллизионные `UShapeComponent` не трогает).
+  Пустой список / открытый инвентарь = нет выбранного = нет контура. Подсветка только у локального игрока (это UI).
+  Рисует контур post-process материал `M_PP_InteractionOutline` (блендабл камеры `BP_FirstPersonCharacter`).
 
 ## Настройка контента
 Чтобы объект стал интерактивным: коллизия с объектным каналом «PlayerInteraction» (Overlap) +
-реализация `IPlayerInteractive`.
+реализация `IPlayerInteractive`. Имя в списке — `GetInteractionName` (у контейнера — свойство `DisplayName`,
+категория Interaction).
+
+Список в HUD: `Content/Inventory/UI/BP_InteractionHint` (корень — вертикальный бокс `Rows`; настройки `RowClass`,
+`VisibleSlots`, `SelectedSlot`, `EdgeSlotOpacity`, `ScrollAnimTime`), вид строки — `BP_InteractionItem`, подсказка —
+`BP_KeyHint` (текст `KeyText`). **Грабли:** экземпляр `BP_InteractionHint` внутри `BP_HUD` хранит свои значения
+свойств — правка дефолтов класса на него не переносится, `RowClass` выставлен на самом экземпляре (без него строки не
+создаются, в лог идёт предупреждение `no rows created`).
+
+Контур: `Content/Inventory/Materials/M_PP_InteractionOutline` (Post Process, после тонмаппинга; параметры `Thickness` —
+толщина в текселях, по умолчанию 2, `OutlineColor` — золотой, «интерактивное» по [арт-направлению](../ArtDirection.md)):
+соседние сэмплы `CustomStencil` минус центр. Подключён в `PostProcessSettings.WeightedBlendables` камеры
+`First Person Camera` у `BP_FirstPersonCharacter`. Требует в Project Settings → Rendering «Custom Depth-Stencil Pass»
+= Enabled with Stencil (`r.CustomDepth=3` в `DefaultEngine.ini`).
 
 ## Тесты
-`TypicalShooter.Inventory.UIFlow` — E и геймпадная X у контейнера открывают его.
+- `TypicalShooter.Inventory.UIFlow` — E и геймпадная X у контейнера открывают его.
+- `TypicalShooter.Interaction.Sort.*` (`InteractionSortTest.cpp`, без мира) — оценка, порядок при разных весах,
+  стабильность при равных оценках.
+- `TypicalShooter.Interaction.Selection.*` (`InteractionSelectionTest.cpp`) — следование за первым, шаг с упором,
+  закрепление и его сброс.
+- `TypicalShooter.Interaction.Component.*` (`InteractionComponentTest.cpp`, голый мир, настоящие async overlap) —
+  только интерактивные акторы в радиусе, порядок и пересортировка при повороте, шаг, закрепление при повороте,
+  сброс при уничтожении, делегат без лишних срабатываний.
+- `TypicalShooter.Interaction.Name` (`InteractionNameTest.cpp`) — имя контейнера по умолчанию, настроенное, откат на имя
+  актора.
+- `TypicalShooter.Interaction.Flow` (`InteractionFlowTest.cpp`, PIE) — два контейнера рядом: D-pad вниз и колесо меняют
+  выбор, при открытом инвентаре выбор не двигается, E открывает выбранный контейнер.
+- `TypicalShooter.Interaction.ListLayout.*` (`InteractionListLayoutTest.cpp`) — сдвиг вокруг фиксированного слота,
+  концы списка и короткий список, прозрачность краёв, параметры.
+- `TypicalShooter.Interaction.ListWidget` (`InteractionListWidgetTest.cpp`, PIE, общее состояние в
+  `InteractionListTestState.h`) — пусто без целей; выбранная в среднем ряду с подсказкой, соседняя ниже; сдвиг строк
+  после D-pad, контур только у выбранного; всё скрыто и контура нет при открытом инвентаре.
+- `TypicalShooter.Interaction.KeyHint` (`InteractionKeyHintTest.cpp`) — подпись клавиши по устройству.
+- `TypicalShooter.Interaction.Highlight` (`InteractionHighlightTest.cpp`, голый мир) — custom depth + stencil на меше,
+  коллизия не тронута, выключение.
+- `TypicalShooter.Interaction.ListScroll` (`InteractionListScrollTest.cpp`, PIE) — после шага вниз строки ещё едут
+  (смещение между 0 и 1), к концу `ScrollAnimTime` на месте; шаг вверх — смещение в другую сторону; при 0 — мгновенно.
 
 ## Ограничения и грабли
 - Взаимодействие клиентское (UI); для действий, меняющих состояние мира, нужен будет server RPC.
-- Подсказки «Нажмите E» нет.
+- Подсказка клавиши E / X определяется по последнему устройству через `UInputDeviceSubsystem`; синтетический ввод
+  тестов (`InputKey`) его не меняет: подпись проверена чистой функцией, «E» — вручную в PIE, «X» с живым геймпадом не
+  проверялась.
+- `IPlayerInteractive` акторы без видимых примитивов (только коллизия) контура не получат.
+- Ввод выбора цели собирается в C++ (`IA_InteractionSelect_Generated`), как и остальной геймпадный ввод.
 
 ## Открытые задачи
-- [ ] Подсказка/подсветка цели взаимодействия.
 - [ ] Другие типы взаимодействия (подбор предмета с земли и т.п.).
+- [ ] Показывать тип действия («Открыть») в строке списка — если понадобится.
+- [ ] Мультиплеерная проверка выбора цели (клиент → `ServerTransferItem` с выбранным контейнером).
 
 ---
-_Сверено с кодом: 2026-11-24_
+_Сверено с кодом: 2026-12-05_
