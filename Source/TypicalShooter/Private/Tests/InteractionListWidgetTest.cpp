@@ -88,13 +88,16 @@ bool FInteractionListWidgetTest::RunTest(const FString& Parameters)
 		const FString A = State->CandidateName(0);
 		const FString B = State->CandidateName(1);
 		TestEqual(TEXT("Rows shift, selection stays in the fixed row"), State->Rows(), TArray<FString>{TEXT("-"), A, B + TEXT("*"), TEXT("-"), TEXT("-")});
+		TestTrue(TEXT("The selected target is outlined"), State->IsHighlighted(1));
+		TestFalse(TEXT("The previous target is not outlined"), State->IsHighlighted(0));
 	});
 
-	// Inventory open: hidden.
+	// Inventory open: hidden, no outline.
 	Tap(EKeys::Tab);
 	Step([this, State]()
 	{
 		TestEqual(TEXT("Hidden while the inventory is open"), State->Rows(), TArray<FString>{TEXT("-"), TEXT("-"), TEXT("-"), TEXT("-"), TEXT("-")});
+		TestFalse(TEXT("No outline while the inventory is open"), State->IsHighlighted(0) || State->IsHighlighted(1));
 	});
 	Tap(EKeys::Tab);
 

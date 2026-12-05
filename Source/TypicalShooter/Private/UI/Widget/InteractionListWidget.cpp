@@ -3,6 +3,7 @@
 #include "Components/PanelWidget.h"
 #include "TypicalShooter.h"
 #include "InteractionComponent.h"
+#include "Interaction/InteractionHighlight.h"
 #include "Interaction/InteractionListLayout.h"
 #include "TypicalShooterCharacter.h"
 #include "TypicalShooterPlayerController.h"
@@ -47,6 +48,9 @@ void UInteractionListWidget::NativeTick(const FGeometry& MyGeometry, const float
 	{
 		const int32 Shift = InteractionListScroll::SelectionShift(Interaction, LastSelected.Get(), Selected);
 		ScrollOffset = FMath::Clamp(ScrollOffset + Shift, -static_cast<float>(VisibleSlots), static_cast<float>(VisibleSlots));
+		// R8: the outline follows the selection (none while the list is empty or the inventory is open).
+		InteractionHighlight::Apply(LastSelected.Get(), false);
+		InteractionHighlight::Apply(Selected, true);
 		LastSelected = Selected;
 	}
 	ScrollOffset = InteractionListScroll::Settle(ScrollOffset, InDeltaTime, ScrollAnimTime);

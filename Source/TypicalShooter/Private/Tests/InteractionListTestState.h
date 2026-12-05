@@ -10,7 +10,9 @@
 #include "GameFramework/Pawn.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "InputKeyEventArgs.h"
+#include "Components/ShapeComponent.h"
 #include "InteractionComponent.h"
+#include "Interaction/InteractionHighlight.h"
 #include "ItemsContainer.h"
 #include "TypicalShooterCharacter.h"
 #include "TypicalShooterPlayerController.h"
@@ -91,6 +93,23 @@ namespace InteractionListTest
 				Result.Add(Row->IsEntryShown() ? Row->GetShownName().ToString() + Hint : FString(TEXT("-")));
 			}
 			return Result;
+		}
+
+		/** The candidate at Index is outlined: some visible primitive renders custom depth with the outline stencil. */
+		bool IsHighlighted(const int32 Index) const
+		{
+			const UInteractionComponent* Component = Interaction();
+			const AActor* Actor = Component && Component->GetCandidates().IsValidIndex(Index) ? Component->GetCandidates()[Index].Get() : nullptr;
+			TArray<UPrimitiveComponent*> Primitives;
+			if (Actor)
+			{
+				Actor->GetComponents(Primitives);
+			}
+			return Primitives.ContainsByPredicate([](const UPrimitiveComponent* Primitive)
+			{
+				return !Primitive->IsA<UShapeComponent>() && Primitive->bRenderCustomDepth
+					&& Primitive->CustomDepthStencilValue == InteractionHighlight::StencilValue;
+			});
 		}
 
 		/** Puts the second container next to the first and the player between them (both in reach). */
