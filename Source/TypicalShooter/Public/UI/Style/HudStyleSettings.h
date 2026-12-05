@@ -25,6 +25,7 @@ enum class EHudColor : uint8
 UENUM(BlueprintType)
 enum class EHudFont : uint8
 {
+	Tiny,    // labels inside inventory cells / power grid marks
 	Small,   // hints, secondary lines
 	Body,    // list rows, info text
 	Heading, // item names, panel titles
@@ -74,6 +75,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (AllowedClasses = "/Script/Engine.Texture2D"))
 	FSoftObjectPath FrameTexture;
 
+	/** Greyscale pointy-top hex "seal" drawn under every inventory cell (HudStyle::CellBrush), tinted by the grid. */
+	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (AllowedClasses = "/Script/Engine.Texture2D"))
+	FSoftObjectPath CellTexture;
+
 	/** Frame texture side and its 9-slice margin, texture pixels. */
 	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (ClampMin = "1"))
 	int32 FrameSize = 12;
@@ -89,6 +94,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts", meta = (AllowedClasses = "/Script/Engine.Font"))
 	FSoftObjectPath FontFamily;
 
+	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Tiny;
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Small;
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Body;
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Heading;

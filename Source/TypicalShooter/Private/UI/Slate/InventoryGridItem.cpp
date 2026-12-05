@@ -3,6 +3,8 @@
 
 #include "UI/Slate/InventoryGridItem.h"
 
+#include "UI/Style/HudStyle.h"
+
 #include "Rendering/DrawElements.h"
 #include "SlateOptMacros.h"
 #include "Styling/CoreStyle.h"
@@ -43,7 +45,8 @@ void SInventoryGridItem::Construct(const FArguments& InArgs)
 		.VAlign(VAlign_Bottom)
 		[
 			SAssignNew(NameTextBlock, STextBlock)
-			.Font(FCoreStyle::GetDefaultFontStyle("Bold", 7))
+			.Font(HudStyle::Font(EHudFont::Tiny))
+			.ColorAndOpacity(HudStyle::Color(EHudColor::Text))
 			.ShadowOffset(FVector2D(1.f, 1.f))
 			.Clipping(EWidgetClipping::ClipToBounds)
 			.Text(FText::GetEmpty())

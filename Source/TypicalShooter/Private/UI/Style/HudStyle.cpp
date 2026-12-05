@@ -41,6 +41,17 @@ FSlateBrush HudStyle::FrameBrush(const EHudColor Tint)
 	return Brush;
 }
 
+FSlateBrush HudStyle::CellBrush()
+{
+	FSlateBrush Brush;
+	Brush.DrawAs = ESlateBrushDrawType::Image;
+	if (UObject* Texture = Get().CellTexture.TryLoad())
+	{
+		Brush.SetResourceObject(Texture);
+	}
+	return Brush;
+}
+
 FMargin HudStyle::FramePadding()
 {
 	const UHudStyleSettings& Settings = Get();

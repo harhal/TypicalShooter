@@ -75,12 +75,14 @@ bool UImportHudAssetsCommandlet::ImportFont()
 bool UImportHudAssetsCommandlet::ImportFrame()
 {
 	UTexture2D* Texture = HudTextureImport::Import(TEXT("SourceArt/UI/T_UI_Frame.png"), FramePath);
-	if (!Texture)
+	UTexture2D* Seal = HudTextureImport::Import(TEXT("SourceArt/UI/T_UI_CellSeal.png"), CellSealPath);
+	if (!Texture || !Seal)
 	{
 		return false;
 	}
 	UHudStyleSettings* Settings = GetMutableDefault<UHudStyleSettings>();
 	Settings->FrameTexture = FSoftObjectPath(Texture);
+	Settings->CellTexture = FSoftObjectPath(Seal);
 	return Settings->TryUpdateDefaultConfigFile();
 }
 #endif

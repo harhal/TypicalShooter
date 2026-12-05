@@ -35,25 +35,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid")
 	bool bShowOwningPawnInventory = false;
 
-	/** Background cell image (e.g. a hex material). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid|Style")
-	FSlateBrush CellBrush;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid|Style")
-	FLinearColor CellColor = FLinearColor(1.f, 1.f, 1.f, 0.25f);
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid|Style")
-	FLinearColor HoveredCellColor = FLinearColor(1.f, 1.f, 1.f, 0.3f);
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid|Style")
-	FLinearColor SelectedCellColor = FLinearColor(1.f, 0.75f, 0.2f, 0.5f);
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid|Style")
-	FLinearColor DropTargetCellColor = FLinearColor(0.3f, 1.f, 0.4f, 0.5f);
-
-	/** Gamepad / keyboard cursor cell (UInventoryUISubsystem cursor in this grid's container). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid|Style")
-	FLinearColor CursorCellColor = FLinearColor(0.3f, 0.7f, 1.f, 0.6f);
+	/** Background cell image: the HUD style's "seal" (HudStyle::CellBrush); colours come from the style palette. */
+	const FSlateBrush& GetCellBrush() const { return CellBrush; }
 
 	UFUNCTION(BlueprintCallable, Category="InventoryGrid")
 	void AssignPresenter(UItemsContainer_Presenter* InPresenter);
@@ -94,6 +77,10 @@ private:
 	TObjectPtr<UItemsContainer_Presenter> Presenter;
 
 	TSharedPtr<SInventoryGrid> SlateGrid;
+
+	/** Set from the style on rebuild; a property so the cell texture stays referenced while the grid draws it. */
+	UPROPERTY(Transient)
+	FSlateBrush CellBrush;
 
 	FDelegateHandle SelectionChangedHandle;
 };

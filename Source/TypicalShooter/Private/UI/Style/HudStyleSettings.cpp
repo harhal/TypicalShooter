@@ -24,6 +24,7 @@ UHudStyleSettings::UHudStyleSettings()
 	Danger = HudStyle::FromHex(TEXT("FF3B3B"));
 	Hell = HudStyle::FromHex(TEXT("8E1B2E"));
 
+	Tiny = HudStyleDefaults::Role(10, TEXT("Regular"));
 	Small = HudStyleDefaults::Role(12, TEXT("Regular"));
 	Body = HudStyleDefaults::Role(16, TEXT("Regular"));
 	Heading = HudStyleDefaults::Role(20, TEXT("Bold"));
@@ -50,6 +51,7 @@ const FHudFontRole& UHudStyleSettings::GetFontRole(const EHudFont Role) const
 {
 	switch (Role)
 	{
+	case EHudFont::Tiny: return Tiny;
 	case EHudFont::Small: return Small;
 	case EHudFont::Body: return Body;
 	case EHudFont::Heading: return Heading;

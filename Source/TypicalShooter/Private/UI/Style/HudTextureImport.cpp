@@ -18,6 +18,12 @@ UTexture2D* HudTextureImport::Import(const TCHAR* SourceFile, const TCHAR* Packa
 		return nullptr;
 	}
 	UTexture2D* Texture = HudAssetPackages::FindOrCreate<UTexture2D>(PackagePath);
+	FImage Existing;
+	if (Texture->Source.IsValid() && Texture->Source.GetMipImage(Existing, 0) && Existing.SizeX == Image.SizeX
+		&& Existing.SizeY == Image.SizeY && Existing.Format == Image.Format && Existing.RawData == Image.RawData)
+	{
+		return Texture; // unchanged source: keep the asset as is (re-importing would only churn its GUIDs)
+	}
 	Texture->PreEditChange(nullptr);
 	Texture->Source.Init(Image);
 	Texture->CompressionSettings = TC_EditorIcon; // UserInterface2D (RGBA), no block compression artefacts
