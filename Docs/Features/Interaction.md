@@ -41,7 +41,7 @@
 ## План итераций
 - [x] 1. Чистая функция сортировки кандидатов (`InteractionCandidates::Sort`, оценка R2) —
   тест: `TypicalShooter.Interaction.Sort`
-- [ ] 2. Модель выбора (`FInteractionSelection`: следование за первым, ручной шаг с упором в концы, закрепление за актором,
+- [x] 2. Модель выбора (`FInteractionSelection`: следование за первым, ручной шаг с упором в концы, закрепление за актором,
   сброс при выпадении) — тест: `TypicalShooter.Interaction.Selection`
 - [ ] 3. `UInteractionComponent` строит отсортированный список от камеры и хранит выбор; делегат изменения
   списка/выбора; `PrimaryInteract` берёт выбранного — тест: `TypicalShooter.Interaction.Component` (голый мир)
@@ -70,7 +70,10 @@
 - `PlayerTick` закрывает контейнер (но не инвентарь), если игрок вышел из радиуса или контейнер уничтожен.
 - Список целей (в разработке): [`InteractionCandidates`](../../Source/TypicalShooter/Public/Interaction/InteractionCandidates.h)
   — чистые функции порядка (R2): `Score` (взвешенные расстояние от камеры / `Range` и угол от направления взгляда / 180°)
-  и `SortOrder` (индексы по возрастанию оценки, стабильно). Пока нигде не вызываются.
+  и `SortOrder` (индексы по возрастанию оценки, стабильно);
+  [`TInteractionSelection`](../../Source/TypicalShooter/Public/Interaction/InteractionSelection.h) — выбор (R3):
+  следует за первым, `Step` упирается в концы и закрепляет выбор за ключом, закрепление снимается, когда ключ выпал
+  из списка. Пока нигде не используются.
 
 ## Настройка контента
 Чтобы объект стал интерактивным: коллизия с объектным каналом «PlayerInteraction» (Overlap) +
@@ -80,6 +83,8 @@
 - `TypicalShooter.Inventory.UIFlow` — E и геймпадная X у контейнера открывают его.
 - `TypicalShooter.Interaction.Sort.*` (`InteractionSortTest.cpp`, без мира) — оценка, порядок при разных весах,
   стабильность при равных оценках.
+- `TypicalShooter.Interaction.Selection.*` (`InteractionSelectionTest.cpp`) — следование за первым, шаг с упором,
+  закрепление и его сброс.
 
 ## Ограничения и грабли
 - Взаимодействие клиентское (UI); для действий, меняющих состояние мира, нужен будет server RPC.
