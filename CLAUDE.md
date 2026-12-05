@@ -187,12 +187,19 @@ feature's doc and updated as they change; finished features are merged into `mai
 - **World**: `AItemsContainer` (implements `IPlayerInteractive` and `IItemsContainer_Model`, forwarding
   to its `InventoryComponent`) fills its inventory from `ItemsManifest` on the server, laying items out
   in a hex spiral. Two `BP_ItemsContainer` instances are placed in `Lvl_FirstPerson`.
-- **Interaction**: `UInteractionComponent` on the character does an async sphere overlap on
-  `ECC_GameTraceChannel2` ("PlayerInteraction") every tick.
+- **Interaction** (`Public|Private/Interaction/`, doc `Docs/Features/Interaction.md`): `UInteractionComponent` on the
+  character does an async sphere overlap on `ECC_GameTraceChannel2` ("PlayerInteraction") every tick and keeps the
+  `IPlayerInteractive` actors in reach as ordered **candidates** (`InteractionCandidates::Score` = weighted camera
+  distance + view angle) with a selection (`TInteractionSelection`: follows the first, `StepSelection` pins it to an
+  actor, clamps at the ends). Names: `IPlayerInteractive::GetInteractionName` (container: `DisplayName`).
+  HUD list `UInteractionListWidget` (`BP_InteractionHint`, rows `UInteractionListRowWidget` = `BP_InteractionItem` +
+  `BP_KeyHint`): a drum (`InteractionListLayout`, selected row fixed, translucent edges, rows slide), hidden while
+  the inventory is open; key hint E / X by the last used device; the selected actor gets an outline
+  (`InteractionHighlight`: custom depth stencil 1 → `M_PP_InteractionOutline` on the player camera, `r.CustomDepth=3`).
 - **Inventory screen flow** (all in `ATypicalShooterPlayerController`, client-local UI):
   - `IA_ToggleInventory` (**Tab**) → `OpenInventory` / `CloseInventory`. Open = game+UI input mode
     with cursor; closed = game-only input (also applied in `BeginPlay`, which gives the viewport focus).
-  - `IA_Interact` (**E**) → `PrimaryInteract`: nearest `IPlayerInteractive` overlap → `Interact`; for an
+  - `IA_Interact` (**E**) → `PrimaryInteract`: the selected interaction candidate → `Interact`; for an
     `AItemsContainer` it opens the inventory *and* the container. E again closes both; leaving
     interaction range closes only the container; closing the inventory closes the container too.
   - BP events implemented in `BP_FirstPersonPlayerController`: `OnInventoryOpened/Closed` show/hide
@@ -201,7 +208,8 @@ feature's doc and updated as they change; finished features are merged into `mai
     `HUD.BP_ContainerGrid`. `BP_InventoryGrid`'s Close button calls `CloseInventory`.
   - Esc can't be used for UI in PIE (it ends the session).
   - Gamepad / keyboard: Enhanced Input actions + contexts are **built in C++** (`CreateInventoryInput`, no
-    assets): `GamepadIMC` (always, prio 0: View = toggle inventory, X = interact) and `InventoryIMC` (added
+    assets): `GamepadIMC` (always, prio 0: View = toggle inventory, X = interact, D-pad up / down and mouse wheel
+    = choose the interaction target while the inventory is closed) and `InventoryIMC` (added
     while the inventory is open, `InventoryIMCPriority` = 1, consumes keys): D-pad / left stick / arrows =
     cursor, A / Enter = confirm, B = deselect or close, LB/RB = switch grid, X / R = take focused item,
     Y / F = take all, RT / Q = rotate the focused item (`RotateFocusedItem` → `ServerRotateItem`). Keyboard Tab / E stay
@@ -355,6 +363,11 @@ running PIE first). OS-level synthetic input (SendKeys / keybd_event) does not r
 game viewport — don't use it for testing. Logs: `LogTypicalShooter: Opened/Closed inventory|items container`; input setup
 logs at Verbose. Before this, game input was effectively dead in PIE (the always-visible inventory
 panel covered the screen and nothing set an input mode).
+
+The HUD lists the interaction targets in reach (`BP_InteractionHint`, left side): wheel / D-pad choose, E opens the
+chosen container, the chosen one is outlined; covered by `TypicalShooter.Interaction.Flow` / `ListWidget` / `ListScroll`
+(PIE). Gotcha: a widget placed inside another widget blueprint keeps its own property values — changing the class
+defaults (e.g. `BP_InteractionHint.RowClass`) does not reach the instance in `BP_HUD`; set it on the instance.
 
 Open work:
 - Multi-cell items (`FGrid_ItemFragment::Size` is ignored: one item per cell), stacking (`GetItemCount` is 1).
