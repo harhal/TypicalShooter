@@ -8,6 +8,7 @@
 #include "Loot/LootRarity.h"
 #include "Net/UnrealNetwork.h"
 #include "PowerGrid/PowerGridFragment.h"
+#include "PowerGrid/PowerResourceFragment.h"
 
 void UInventoryItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -21,9 +22,11 @@ void UInventoryItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 void UInventoryItem::SetItemManifest(const FInventoryItemManifest& NewItemManifest)
 {
 	ItemManifest = FInstancedStruct::Make(NewItemManifest);
-	// A new source starts full (power sources R2).
+	// A new source starts full, a new battery charged (power sources R2, R6).
 	const FPowerGrid_ItemFragment* PowerGrid = NewItemManifest.GetFragmentOfType<FPowerGrid_ItemFragment>();
-	Charge = PowerGrid && PowerGrid->ItemType == EPowerItemType::Source ? PowerGrid->Source.Capacity : 0;
+	const FPowerResource_ItemFragment* Resource = NewItemManifest.GetFragmentOfType<FPowerResource_ItemFragment>();
+	Charge = PowerGrid && PowerGrid->ItemType == EPowerItemType::Source ? PowerGrid->Source.Capacity
+		: Resource && Resource->Kind == EPowerResourceKind::Battery ? 1 : 0;
 }
 
 void UInventoryItem::SetRotation(const int32 NewRotation)

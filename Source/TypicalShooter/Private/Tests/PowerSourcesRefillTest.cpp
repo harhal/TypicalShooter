@@ -5,48 +5,13 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "PowerGrid/PowerSourceRefillComponent.h"
-#include "Shooting/HealthAttributeSet.h"
-#include "Tests/PowerGridTestFixture.h"
+#include "Tests/PowerSourcesTestFixture.h"
 #include "TypicalShooterCharacter.h"
-
-namespace PowerSourcesRefillTest
-{
-	FInventoryItemManifest PainConverter(const int32 Capacity, const float HealthPercent, const float RefillTime)
-	{
-		FInventoryItemManifest Result = PowerGridTest::Manifest(EPowerItemType::Source);
-		FPowerSourceParams& Source = Result.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Source;
-		Source.Capacity = Capacity;
-		Source.Refill = EPowerSourceRefill::Pain;
-		Source.HealthCostPercent = HealthPercent;
-		Source.RefillTime = RefillTime;
-		return Result;
-	}
-
-	struct FRefillFixture : PowerGridTest::FArmed
-	{
-		UPowerGridComponent* Grid = nullptr;
-		UPowerSourceRefillComponent* Refill = nullptr;
-
-		explicit FRefillFixture(const ShootingTest::FWorldFixture& F) : FArmed(F)
-		{
-			Asc->AddSpawnedAttribute(NewObject<UHealthAttributeSet>(Character));
-			Asc->SetNumericAttributeBase(UHealthAttributeSet::GetMaxHealthAttribute(), 100.f);
-			SetHealth(100.f);
-			Refill = NewObject<UPowerSourceRefillComponent>(Character);
-			Refill->RegisterComponent();
-			Grid = Character->FindComponentByClass<UPowerGridComponent>();
-		}
-
-		float Health() const { return Asc->GetNumericAttribute(UHealthAttributeSet::GetHealthAttribute()); }
-		void SetHealth(const float Value) const { Asc->SetNumericAttributeBase(UHealthAttributeSet::GetHealthAttribute(), Value); }
-	};
-}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerSourcesRefillPainTest, "TypicalShooter.PowerSources.Refill.Pain", ShootingTest::Flags)
 bool FPowerSourcesRefillPainTest::RunTest(const FString& Parameters)
 {
-	using namespace PowerSourcesRefillTest;
+	using namespace PowerSourcesTest;
 	const ShootingTest::FWorldFixture F(true);
 	const FRefillFixture A(F);
 	UInventoryItem* Source = A.Inventory->AddItem(PainConverter(3, 25.f, 1.f), FHhAxialCoord(0, 0));
@@ -73,7 +38,7 @@ bool FPowerSourcesRefillPainTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerSourcesRefillPainWaitsTest, "TypicalShooter.PowerSources.Refill.PainWaits", ShootingTest::Flags)
 bool FPowerSourcesRefillPainWaitsTest::RunTest(const FString& Parameters)
 {
-	using namespace PowerSourcesRefillTest;
+	using namespace PowerSourcesTest;
 	const ShootingTest::FWorldFixture F(true);
 	const FRefillFixture A(F);
 	UInventoryItem* Source = A.Inventory->AddItem(PainConverter(2, 25.f, 1.f), FHhAxialCoord(0, 0));
@@ -96,7 +61,7 @@ bool FPowerSourcesRefillPainWaitsTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerSourcesRefillInventoryTest, "TypicalShooter.PowerSources.Refill.OnlyInCharacterInventory", ShootingTest::Flags)
 bool FPowerSourcesRefillInventoryTest::RunTest(const FString& Parameters)
 {
-	using namespace PowerSourcesRefillTest;
+	using namespace PowerSourcesTest;
 	const ShootingTest::FWorldFixture F(true);
 	const FRefillFixture A(F);
 	UInventoryComponent* Container = NewObject<UInventoryComponent>(F.World->SpawnActor<AActor>());

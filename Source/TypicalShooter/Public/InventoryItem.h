@@ -34,8 +34,8 @@ public:
 	int32 GetRotation() const { return Rotation; }
 	void SetRotation(int32 NewRotation);
 
-	/** Charges held by a power source (power sources R2); a new source starts full. Server-side state, replicated;
-	 *  never negative. */
+	/** Charges held by a power source (power sources R2; a new source starts full) or a battery (1 = charged, R6).
+	 *  Server-side state, replicated; never negative. */
 	int32 GetCharge() const { return Charge; }
 	/** Sets the charges and reports the change through the owning inventory's item state event. */
 	void SetCharge(int32 NewCharge);
