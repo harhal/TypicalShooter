@@ -4,7 +4,7 @@
 #include "Movement/MovementTags.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
-#include "PowerGrid/SourceAmmoComponent.h"
+#include "PowerGrid/PowerSourceCharge.h"
 #include "Shield/ShieldComponent.h"
 
 UShieldGameplayAbility::UShieldGameplayAbility()
@@ -44,7 +44,7 @@ void UShieldGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 		FShieldSnapshot Snapshot = FShieldSnapshot::Make(*Params, *Asc);
 		Snapshot.Curse = FPowerReceiverParams::Find(GetCurrentSourceObject())->Curse;
 		Shield->Raise(Snapshot);
-		USourceAmmoComponent::ReportUseOf(Avatar, GetCurrentSourceObject());
+		PowerSourceCharge::SpendForUseOf(Avatar, GetCurrentSourceObject());
 	}
 	EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
 }

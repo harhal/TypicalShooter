@@ -23,8 +23,8 @@ struct TYPICALSHOOTER_API FPowerCellDisplay
 	bool bPowered = false;
 	/** Receivers: power needed to work. */
 	int32 RequiredPower = 0;
-	/** Sources needing ammo: clip / capacity. */
-	TOptional<FIntPoint> Clip;
+	/** Sources with charges: charges / capacity (power sources R15). */
+	TOptional<FIntPoint> Charge;
 };
 
 /** A connection between two neighbouring items (both facing faces open), From gives power to To. */

@@ -1,4 +1,4 @@
-// What the inventory UI shows about the power grid (power grid R16): per-item faces / power / clip, links, slot marks,
+// What the inventory UI shows about the power grid (power grid R16): per-item faces / power / charges, links, slot marks,
 // and the info panel lines of an item (type, power, effect steps with the reached ones flagged).
 
 #include "Misc/AutomationTest.h"
@@ -43,11 +43,10 @@ namespace PowerGridDisplayTest
 		return Manifest;
 	}
 
-	FInventoryItemManifest AmmoSource()
+	FInventoryItemManifest ChargedSource()
 	{
 		FInventoryItemManifest Manifest = Power(EPowerItemType::Source);
 		FPowerSourceParams& Source = Manifest.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Source;
-		Source.AmmoType = ShootingTags::Ammo_Bullet;
 		Source.Capacity = 4;
 		return Manifest;
 	}
@@ -72,7 +71,7 @@ bool FPowerGridDisplayBuildTest::RunTest(const FString& Parameters)
 	F.Inventory->AddItem(Power(EPowerItemType::Source, HexFaces::AllFaces, 2), FHhAxialCoord(0, 0));
 	UInventoryItem* Connector = F.Inventory->AddItem(Power(EPowerItemType::Connector, HexFaces::Bit(EHexFace::Left)), FHhAxialCoord(1, 0));
 	F.Inventory->AddItem(Power(EPowerItemType::Receiver), FHhAxialCoord(0, -1));
-	F.Inventory->AddItem(AmmoSource(), FHhAxialCoord(-2, 0));
+	F.Inventory->AddItem(ChargedSource(), FHhAxialCoord(-2, 0));
 	F.Inventory->AddItem(FInventoryItemManifest(), FHhAxialCoord(-1, 1));
 
 	FPowerGridDisplay Display = PowerGridDisplay::Build(*Grid);
@@ -86,11 +85,11 @@ bool FPowerGridDisplayBuildTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	TestTrue(TEXT("Source: type, power, all faces"), Source->Type == EPowerItemType::Source && Source->Power == 2 && Source->OpenFaces == HexFaces::AllFaces);
-	TestTrue(TEXT("Source needs no ammo: no clip"), !Source->Clip.IsSet());
+	TestTrue(TEXT("Source without capacity: no charges"), !Source->Charge.IsSet());
 	TestEqual(TEXT("Connector faces as placed"), Link->OpenFaces, HexFaces::Bit(EHexFace::Left));
 	TestTrue(TEXT("Connector fed"), Link->bPowered && Link->Power == 2);
 	TestTrue(TEXT("Receiver: power and required power"), Receiver->Power == 2 && Receiver->RequiredPower == 3);
-	TestTrue(TEXT("Ammo source: empty clip of 4, off"), Ammo->Clip == FIntPoint(0, 4) && !Ammo->bPowered);
+	TestTrue(TEXT("Charged source: starts full, 4 of 4, works"), Ammo->Charge == FIntPoint(4, 4) && Ammo->bPowered);
 	TestTrue(TEXT("Powered link source -> connector"), HasLink(Display, FHhAxialCoord(0, 0), FHhAxialCoord(1, 0), true));
 	TestTrue(TEXT("Powered link source -> receiver"), HasLink(Display, FHhAxialCoord(0, 0), FHhAxialCoord(0, -1), true));
 	TestFalse(TEXT("No slot marks without receiver abilities"), Display.bShowSlots);
@@ -115,7 +114,7 @@ bool FPowerItemInfoTest::RunTest(const FString& Parameters)
 	F.Inventory->AddItem(Power(EPowerItemType::Source, HexFaces::AllFaces, 2), FHhAxialCoord(0, 0));
 	UInventoryItem* Booster = F.Inventory->AddItem(WithSteps(Power(EPowerItemType::Connector)), FHhAxialCoord(1, 0));
 	UInventoryItem* Receiver = F.Inventory->AddItem(Power(EPowerItemType::Receiver), FHhAxialCoord(0, -1));
-	UInventoryItem* Ammo = F.Inventory->AddItem(AmmoSource(), FHhAxialCoord(-2, 0));
+	UInventoryItem* Ammo = F.Inventory->AddItem(ChargedSource(), FHhAxialCoord(-2, 0));
 	UInventoryItem* Loose = F.Inventory->AddItem(WithSteps(FInventoryItemManifest()), FHhAxialCoord(-1, 1));
 	UInventoryItem* Plain = F.Inventory->AddItem(FInventoryItemManifest(), FHhAxialCoord(1, 1));
 
@@ -136,7 +135,7 @@ bool FPowerItemInfoTest::RunTest(const FString& Parameters)
 	TestTrue(FString::Printf(TEXT("Receiver power line has fed / required power (%s)"), *ReceiverPower),
 		ReceiverPower.Contains(TEXT("2")) && ReceiverPower.Contains(TEXT("3")));
 	const FString AmmoPower = PowerGridDisplay::DescribeItem(*Ammo, Grid).PowerText.ToString();
-	TestTrue(FString::Printf(TEXT("Ammo source power line has its clip (%s)"), *AmmoPower), AmmoPower.Contains(TEXT("0/4")));
+	TestTrue(FString::Printf(TEXT("Charged source power line has its charges (%s)"), *AmmoPower), AmmoPower.Contains(TEXT("charge 4/4")));
 
 	const FItemPowerInfo LooseInfo = PowerGridDisplay::DescribeItem(*Loose, Grid);
 	TestTrue(TEXT("An item outside the grid has no type"), LooseInfo.TypeText.IsEmpty());

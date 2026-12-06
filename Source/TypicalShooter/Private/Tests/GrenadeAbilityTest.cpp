@@ -9,8 +9,6 @@
 #include "Grenade/GrenadeGameplayAbility.h"
 #include "Grenade/GrenadeProjectile.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
-#include "PowerGrid/SourceAmmoComponent.h"
-#include "Shooting/AmmoAttributeSet.h"
 #include "Shooting/ShootingTags.h"
 #include "Stats/CharacterStatsAttributeSet.h"
 #include "Tests/PowerGridTestFixture.h"
@@ -40,9 +38,6 @@ namespace GrenadeAbilityTest
 		explicit FThrower(const ShootingTest::FWorldFixture& F) : FArmed(F)
 		{
 			Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Character));
-			Asc->AddSpawnedAttribute(NewObject<UAmmoAttributeSet>(Character));
-			Asc->SetNumericAttributeBase(UAmmoAttributeSet::GetReserveAttribute(ShootingTags::Ammo_Grenade), 10.f);
-			NewObject<USourceAmmoComponent>(Character)->RegisterComponent();
 			Cooldowns = NewObject<UReceiverCooldownsComponent>(Character);
 			Cooldowns->RegisterComponent();
 			F.World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([this](AActor* Spawned)
@@ -97,7 +92,7 @@ bool FGrenadeAbilitySeriesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGrenadeAbilityClipTest, "TypicalShooter.Grenade.Ability.UsesClip", ShootingTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGrenadeAbilityClipTest, "TypicalShooter.Grenade.Ability.UsesCharge", ShootingTest::Flags)
 bool FGrenadeAbilityClipTest::RunTest(const FString& Parameters)
 {
 	using namespace GrenadeAbilityTest;
@@ -105,18 +100,16 @@ bool FGrenadeAbilityClipTest::RunTest(const FString& Parameters)
 	FThrower A(F);
 	FInventoryItemManifest Source = PowerGridTest::Manifest(EPowerItemType::Source);
 	FPowerSourceParams& SourceParams = Source.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Source;
-	SourceParams.AmmoType = ShootingTags::Ammo_Grenade;
 	SourceParams.Capacity = 5;
-	SourceParams.RechargeDelay = 100.f;
 	UInventoryItem* Core = A.Inventory->AddItem(Source, FHhAxialCoord(0, 0));
 	A.Inventory->AddItem(GrenadeReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
 	F.Tick(1.f / 60.f);
 
-	TestEqual(TEXT("The source took its clip"), Core->GetClip(), 5);
+	TestEqual(TEXT("The source starts full"), Core->GetCharge(), 5);
 	TestTrue(TEXT("Throw"), A.Throw());
-	TestEqual(TEXT("The first throw is one use, whatever the grenade count (R4)"), Core->GetClip(), 4);
+	TestEqual(TEXT("The first throw is one use, whatever the grenade count (R4)"), Core->GetCharge(), 4);
 	F.Tick(0.15f);
-	TestEqual(TEXT("Every throw of the series is a use"), Core->GetClip(), 3);
+	TestEqual(TEXT("Every throw of the series is a use"), Core->GetCharge(), 3);
 	return true;
 }
 

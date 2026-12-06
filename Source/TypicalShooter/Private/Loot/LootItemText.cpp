@@ -19,8 +19,7 @@ namespace LootItemTextPrivate
 		FFormatNamedArguments Args;
 		Args.Add(TEXT("Power"), PowerGrid.Source.Power);
 		Args.Add(TEXT("Capacity"), PowerGrid.Source.Capacity);
-		Args.Add(TEXT("CostPerUse"), PowerGrid.Source.CostPerUse);
-		Args.Add(TEXT("RechargeDelay"), Number(PowerGrid.Source.RechargeDelay));
+		Args.Add(TEXT("RefillTime"), Number(PowerGrid.Source.RefillTime));
 		Args.Add(TEXT("RequiredPower"), PowerGrid.Receiver.RequiredPower);
 		Args.Add(TEXT("Level"), Level);
 		Args.Add(TEXT("Rarity"), Rarity ? Rarity->DisplayName : FText::GetEmpty());

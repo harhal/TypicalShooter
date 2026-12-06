@@ -17,10 +17,10 @@ namespace PowerGridDisplayPrivate
 		return Manifest ? Manifest->GetFragmentOfType<FragmentType>() : nullptr;
 	}
 
-	TOptional<FIntPoint> GetClip(const UInventoryItem& Item, const FPowerGrid_ItemFragment& Fragment)
+	TOptional<FIntPoint> GetCharge(const UInventoryItem& Item, const FPowerGrid_ItemFragment& Fragment)
 	{
-		const bool bAmmoSource = Fragment.ItemType == EPowerItemType::Source && Fragment.Source.NeedsAmmo();
-		return bAmmoSource ? FIntPoint(Item.GetClip(), Fragment.Source.Capacity) : TOptional<FIntPoint>();
+		const bool bCharged = Fragment.ItemType == EPowerItemType::Source && Fragment.Source.UsesCharge();
+		return bCharged ? FIntPoint(Item.GetCharge(), Fragment.Source.Capacity) : TOptional<FIntPoint>();
 	}
 
 	FPowerCellDisplay MakeCell(const FPowerGridNode& Node, const FPowerGridNodeResult& Result, const UInventoryItem* Item)
@@ -35,7 +35,7 @@ namespace PowerGridDisplayPrivate
 		if (Fragment)
 		{
 			Cell.RequiredPower = Node.Type == EPowerItemType::Receiver ? Fragment->Receiver.RequiredPower : 0;
-			Cell.Clip = GetClip(*Item, *Fragment);
+			Cell.Charge = GetCharge(*Item, *Fragment);
 		}
 		return Cell;
 	}
@@ -45,9 +45,9 @@ namespace PowerGridDisplayPrivate
 		FText Text = Fragment.ItemType == EPowerItemType::Receiver
 			? FText::Format(LOCTEXT("ReceiverPower", "Power {0} / {1}"), Power, Fragment.Receiver.RequiredPower)
 			: FText::Format(LOCTEXT("Power", "Power {0}"), Power);
-		if (const TOptional<FIntPoint> Clip = GetClip(Item, Fragment))
+		if (const TOptional<FIntPoint> Charge = GetCharge(Item, Fragment))
 		{
-			Text = FText::Format(LOCTEXT("PowerAndClip", "{0}, clip {1}/{2}"), Text, FText::AsNumber(Clip->X), FText::AsNumber(Clip->Y));
+			Text = FText::Format(LOCTEXT("PowerAndCharge", "{0}, charge {1}/{2}"), Text, FText::AsNumber(Charge->X), FText::AsNumber(Charge->Y));
 		}
 		return Text;
 	}
@@ -89,7 +89,7 @@ bool FPowerGridDisplay::operator==(const FPowerGridDisplay& Other) const
 	auto SameCell = [](const FPowerCellDisplay& A, const FPowerCellDisplay& B)
 	{
 		return A.Location == B.Location && A.Type == B.Type && A.OpenFaces == B.OpenFaces && A.Power == B.Power
-			&& A.bPowered == B.bPowered && A.RequiredPower == B.RequiredPower && A.Clip == B.Clip;
+			&& A.bPowered == B.bPowered && A.RequiredPower == B.RequiredPower && A.Charge == B.Charge;
 	};
 	auto SameLink = [](const FPowerLinkDisplay& A, const FPowerLinkDisplay& B)
 	{

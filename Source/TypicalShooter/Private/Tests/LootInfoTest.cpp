@@ -19,7 +19,7 @@ namespace LootInfoTest
 		Template->DisplayName = FText::FromString(TEXT("Particle Core"));
 		Template->Source.Power = FLootIntRange(4, 4);
 		Template->Source.Capacity = FLootIntRange(12, 12);
-		Template->Source.RechargeDelay = FLootFloatRange(0.5f, 0.5f);
+		Template->Source.RefillTime = FLootFloatRange(0.5f, 0.5f);
 		return Template;
 	}
 
@@ -44,7 +44,7 @@ bool FLootInfoDescriptionTest::RunTest(const FString& Parameters)
 {
 	using namespace LootInfoTest;
 	ULootItemTemplate* Template = SourceTemplate();
-	Template->DescriptionFormat = FText::FromString(TEXT("Power {Power}, clip {Capacity}, recharge {RechargeDelay}s, level {Level} {Rarity}"));
+	Template->DescriptionFormat = FText::FromString(TEXT("Power {Power}, clip {Capacity}, refill {RefillTime}s, level {Level} {Rarity}"));
 	ULootRarity* Rarity = MakeRarity({});
 	Rarity->DisplayName = FText::FromString(TEXT("Rare"));
 
@@ -56,10 +56,10 @@ bool FLootInfoDescriptionTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("Name comes from the template"), Info->DisplayName.ToString(), FString(TEXT("Particle Core")));
 	TestEqual(TEXT("Placeholders are filled with rolled values"), Info->Description.ToString(),
-		FString(TEXT("Power 4, clip 12, recharge 0.5s, level 10 Rare")));
+		FString(TEXT("Power 4, clip 12, refill 0.5s, level 10 Rare")));
 
 	const FInventoryItemManifest NoRarity = LootGenerator::Generate(*Template, {10, 1});
-	TestEqual(TEXT("No rarity = empty {Rarity}"), DescriptionOf(NoRarity), FString(TEXT("Power 4, clip 12, recharge 0.5s, level 10 ")));
+	TestEqual(TEXT("No rarity = empty {Rarity}"), DescriptionOf(NoRarity), FString(TEXT("Power 4, clip 12, refill 0.5s, level 10 ")));
 	return true;
 }
 

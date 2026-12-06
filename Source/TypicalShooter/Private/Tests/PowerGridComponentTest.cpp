@@ -39,6 +39,7 @@ bool FPowerGridComponentInitialTest::RunTest(const FString& Parameters)
 	InventoryCoreTest::FFixture F;
 	UInventoryItem* Source = F.Inventory->AddItem(PowerManifest(EPowerItemType::Source, HexFaces::AllFaces, 3), FHhAxialCoord(0, 0));
 	UInventoryItem* Connector = F.Inventory->AddItem(PowerManifest(EPowerItemType::Connector), FHhAxialCoord(1, 0));
+	Source->SetCharge(0);
 	UInventoryItem* Plain = F.Inventory->AddItem(FInventoryItemManifest(), FHhAxialCoord(-1, 0));
 
 	UPowerGridComponent* Grid = AddPowerGrid(F.Actor);
@@ -82,7 +83,7 @@ bool FPowerGridComponentLayoutTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerGridComponentAmmoSourceTest, "TypicalShooter.PowerGrid.Component.AmmoSourceWithoutClip", InventoryCoreTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerGridComponentAmmoSourceTest, "TypicalShooter.PowerGrid.Component.EmptyChargedSource", InventoryCoreTest::Flags)
 bool FPowerGridComponentAmmoSourceTest::RunTest(const FString& Parameters)
 {
 	using namespace PowerGridComponentTest;
@@ -90,10 +91,11 @@ bool FPowerGridComponentAmmoSourceTest::RunTest(const FString& Parameters)
 	UPowerGridComponent* Grid = AddPowerGrid(F.Actor);
 
 	FInventoryItemManifest Manifest = PowerManifest(EPowerItemType::Source, HexFaces::AllFaces, 2);
-	Manifest.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Source.AmmoType = FGameplayTag::RequestGameplayTag(TEXT("Ammo.Bullet"));
+	Manifest.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Source.Capacity = 4;
 	UInventoryItem* Source = F.Inventory->AddItem(Manifest, FHhAxialCoord(0, 0));
 	UInventoryItem* Connector = F.Inventory->AddItem(PowerManifest(EPowerItemType::Connector), FHhAxialCoord(1, 0));
-	TestFalse(TEXT("Outside a character inventory a source needing ammo has an empty clip and does not work (R9d)"), Grid->IsItemPowered(Source));
+	Source->SetCharge(0);
+	TestFalse(TEXT("A source with no charges left does not work (power sources R2)"), Grid->IsItemPowered(Source));
 	TestEqual(TEXT("... so it gives nothing"), Grid->GetItemPower(Connector), 0);
 	return true;
 }

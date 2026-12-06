@@ -1,6 +1,6 @@
 # Источники питания: заряды, преобразователи, батареи и души
 
-**Статус:** ⚪ требования согласованы, реализация не начата (ветка `feature/power-sources`).
+**Статус:** 🟡 в работе (ветка `feature/power-sources`): заряды источников есть, восполнения ещё нет.
 
 ## Что это
 Источники энергосети ([ItemPowerGrid.md](ItemPowerGrid.md)) больше не питаются общим запасом патронов. У каждого
@@ -71,9 +71,11 @@
 оружие простаивает.
 
 ## План итераций
-- [ ] 1. Параметры источника: вид восполнения (`None` / `Pain` / `Battery` / `Soul`), ёмкость, время восполнения,
+- [x] 1. Параметры источника: вид восполнения (`None` / `Pain` / `Battery` / `Soul`), ёмкость, время восполнения,
   процент здоровья, N предметов; заряды источника = состояние экземпляра (переименование `Clip` → `Charge`), источник
-  работает при заряде > 0 (R1, R2) — тест: `TypicalShooter.PowerSources.Charge*`
+  работает при заряде > 0 (R1, R2) — тест: `TypicalShooter.PowerSources.Charge*`. Пока восполнения нет, каждое
+  использование приёмника (выстрел, бросок, щит) снимает 1 заряд с каждого питающего источника; запас боеприпасов ещё
+  существует, но источниками не используется (уберётся в итерации 9).
 - [ ] 2. Компонент восполнения (вместо `USourceAmmoComponent`): опустел → забрал ресурс → таймер → полный; ожидание
   ресурса; преобразователь боли (R3, R4a, R5) — тест: `TypicalShooter.PowerSources.Refill.Pain*`
 - [ ] 3. Батареи и души: фрагмент ресурса, состояние «заряжена»; преобразователи энергии и душ (R4b, R4c, R6) — тест:
@@ -96,13 +98,32 @@
   запас в [Shooting.md](Shooting.md) помечены заменёнными этой фичей; CLAUDE.md
 
 ## Как устроено
-_Заполняется по ходу итераций._
+- **Параметры источника** — `FPowerSourceParams` (`PowerGrid/PowerGridFragment.h`): `Power`, `Capacity` (0 = без
+  зарядов, работает всегда), `Refill` (`EPowerSourceRefill`: `None` / `Pain` / `Battery` / `Soul`), `RefillTime`,
+  `HealthCostPercent` (боль), `ItemsPerRefill` (батареи / души); `UsesCharge()` = ёмкость > 0.
+- **Заряды** — `UInventoryItem::Charge` (реплицируется, `GetCharge` / `SetCharge`, ≥ 0; изменение идёт через событие
+  состояния предмета инвентаря, и `UPowerGridComponent` пересчитывает сеть). Новый источник создаётся полным
+  (`SetItemManifest`), `CloneFor` переносит заряды (R5). В сети источник с зарядами работает при `Charge > 0`.
+- **Расход** — `PowerSourceCharge::SpendForUseOf(Avatar, ReceiverItem)` (`PowerGrid/PowerSourceCharge.h`, сервер):
+  каждый работающий источник с зарядами, питающий приёмник (`GetFeedingSources`), теряет 1 заряд. Вызывают абилки
+  оружия, гранаты и щита. `USourceAmmoComponent` (обойма из запаса) удалён.
+- **Отображение** — `FPowerCellDisplay::Charge` (заряды / ёмкость) в наложении сети («2 [1/4]») и строка мощности в
+  инфо-панели («Power 2, charge 1/4»).
+- **Лут** — `FLootSourceParams`: `Power`, `Capacity`, `Refill` (фиксирован в шаблоне), `RefillTime`; плейсхолдер
+  описания `{RefillTime}` вместо `{CostPerUse}` / `{RechargeDelay}`.
 
 ## Настройка контента
-_Заполняется по ходу итераций._
+_Заполняется по ходу итераций._ Пока ассеты не переделаны (итерация 14): у `DA_Loot_ParticleCore` и «Particle Core» в
+контейнере уровня пропали поля `AmmoType` / `CostPerUse` / `RechargeDelay` — источник с ёмкостью стартует полным и не
+восполняется; `BP_FirstPersonCharacter` ещё хранит данные удалённого компонента `Source Ammo` (пересохранить).
 
 ## Тесты
-_Заполняется по ходу итераций._
+- `TypicalShooter.PowerSources.Charge.*` (`Private/Tests/PowerSourcesChargeTest.cpp`): `DrivesGrid` (новый источник
+  полный, пустой выключается, заряд ≥ 0, источник без ёмкости работает всегда), `CarriedOnTransfer` (заряды
+  переносятся в контейнер и обратно), `SpendPerUse` (1 заряд с каждого питающего, непитающий не тратит, пустой
+  выключается).
+- Затронуты: `PowerGrid.Component.EmptyChargedSource`, `Inventory.UI.PowerGridDisplay` / `PowerItemInfo`,
+  `PowerGrid.Overlay`, `Grenade.Ability.UsesCharge`, `Shield.Ability`, `Loot.Generator.PowerParams.Source`, `Loot.Info*`.
 
 ## Ограничения и грабли
 

@@ -20,10 +20,9 @@ FPowerSourceParams FLootSourceParams::Roll(FRandomStream& Stream, const float Le
 {
 	FPowerSourceParams Params;
 	Params.Power = Power.Roll(Stream, LevelMultiplier);
-	Params.AmmoType = AmmoType;
 	Params.Capacity = Capacity.Roll(Stream, LevelMultiplier);
-	Params.CostPerUse = CostPerUse.Roll(Stream, LevelMultiplier);
-	Params.RechargeDelay = RechargeDelay.Roll(Stream, LevelMultiplier);
+	Params.Refill = Refill;
+	Params.RefillTime = RefillTime.Roll(Stream, LevelMultiplier);
 	return Params;
 }
 

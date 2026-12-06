@@ -40,7 +40,7 @@ struct TYPICALSHOOTER_API FLootStatRange
 	FLootFloatRange Value;
 };
 
-/** Source parameters: ranges for the numbers, fixed ammo type. */
+/** Source parameters: ranges for the numbers, fixed refill kind (power sources R1, R4). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLootSourceParams
 {
@@ -51,17 +51,14 @@ struct TYPICALSHOOTER_API FLootSourceParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 	FLootIntRange Power = FLootIntRange(1, 1);
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (Categories = "Ammo"))
-	FGameplayTag AmmoType;
-
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 	FLootIntRange Capacity;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
-	FLootIntRange CostPerUse = FLootIntRange(1, 1);
+	EPowerSourceRefill Refill = EPowerSourceRefill::None;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
-	FLootFloatRange RechargeDelay = FLootFloatRange(1.f, 1.f);
+	FLootFloatRange RefillTime = FLootFloatRange(2.f, 2.f);
 };
 
 /** Receiver parameters: fixed ability, ranges for the numbers. */

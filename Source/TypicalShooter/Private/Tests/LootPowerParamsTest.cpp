@@ -21,10 +21,9 @@ bool FLootPowerParamsSourceTest::RunTest(const FString& Parameters)
 	using namespace LootTestFixture;
 	ULootItemTemplate* Template = MakeTemplate(EPowerItemType::Source, {}, false);
 	Template->Source.Power = FLootIntRange(3, 3, true);
-	Template->Source.AmmoType = ShootingTags::Ammo_Bullet;
+	Template->Source.Refill = EPowerSourceRefill::Battery;
 	Template->Source.Capacity = FLootIntRange(10, 20);
-	Template->Source.CostPerUse = FLootIntRange(2, 2);
-	Template->Source.RechargeDelay = FLootFloatRange(0.5f, 0.5f);
+	Template->Source.RefillTime = FLootFloatRange(0.5f, 0.5f);
 
 	for (int32 Seed = 0; Seed < 20; ++Seed)
 	{
@@ -36,10 +35,9 @@ bool FLootPowerParamsSourceTest::RunTest(const FString& Parameters)
 		}
 		const FPowerSourceParams& Source = PowerGrid->Source;
 		TestEqual(TEXT("Scaling power doubles at level 21"), Source.Power, 6);
-		TestEqual(TEXT("Ammo type is fixed"), Source.AmmoType, ShootingTags::Ammo_Bullet.GetTag());
+		TestEqual(TEXT("Refill kind is fixed"), Source.Refill, EPowerSourceRefill::Battery);
 		TestTrue(FString::Printf(TEXT("Capacity %d in [10, 20]"), Source.Capacity), Source.Capacity >= 10 && Source.Capacity <= 20);
-		TestEqual(TEXT("Non-scaling cost per use"), Source.CostPerUse, 2);
-		TestEqual(TEXT("Recharge delay"), Source.RechargeDelay, 0.5f);
+		TestEqual(TEXT("Refill time"), Source.RefillTime, 0.5f);
 	}
 	return true;
 }

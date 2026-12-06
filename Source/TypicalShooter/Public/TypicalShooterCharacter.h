@@ -32,7 +32,6 @@ class UInventoryComponent;
 class UPowerGridComponent;
 class UPowerEffectsComponent;
 class UReceiverAbilitiesComponent;
-class USourceAmmoComponent;
 class UAmmoReserveComponent;
 class UReceiverSlotsStatusComponent;
 class UInputComponent;
@@ -154,10 +153,6 @@ protected:
 	/** Applies the threshold effects of the inventory items (power grid R13-R14a). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UPowerEffectsComponent> PowerEffects;
-
-	/** Clips of the ammo-fed power sources in the inventory (power grid R9, R9d). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<USourceAmmoComponent> SourceAmmo;
 
 	/** HUD model of the ammo reserve (combat HUD MVP). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")

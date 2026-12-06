@@ -19,8 +19,8 @@ namespace PowerGridComponentPrivate
 		Node.Type = Fragment.ItemType;
 		Node.OpenFaces = Fragment.GetOpenFaces(Item.GetRotation());
 		Node.SourcePower = Fragment.Source.Power;
-		// A source needing ammo works while its clip pays for one use (R9).
-		Node.bSourceWorking = !Fragment.Source.NeedsAmmo() || Item.GetClip() >= FMath::Max(1, Fragment.Source.CostPerUse);
+		// A source with charges works while it has any (power sources R2).
+		Node.bSourceWorking = !Fragment.Source.UsesCharge() || Item.GetCharge() > 0;
 		return Node;
 	}
 }

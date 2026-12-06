@@ -7,7 +7,7 @@
 #include "Engine/World.h"
 #include "InventoryItem.h"
 #include "PowerGrid/PowerGridFragment.h"
-#include "PowerGrid/SourceAmmoComponent.h"
+#include "PowerGrid/PowerSourceCharge.h"
 #include "Shooting/ShotAim.h"
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/WeaponKickComponent.h"
@@ -119,8 +119,8 @@ void UAttackGameplayAbility::KickAim(const FAttackStats& Stats) const
 
 void UAttackGameplayAbility::ReportUse() const
 {
-	// The receiver item granting this ability is the spec's source object; its sources pay for the shot (R9b).
-	USourceAmmoComponent::ReportUseOf(GetAvatarActorFromActorInfo(), GetCurrentSourceObject());
+	// The receiver item granting this ability is the spec's source object; its charged sources pay for the shot (power sources R2).
+	PowerSourceCharge::SpendForUseOf(GetAvatarActorFromActorInfo(), GetCurrentSourceObject());
 }
 
 void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const float SpreadDegrees) const

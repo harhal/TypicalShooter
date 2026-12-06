@@ -7,7 +7,7 @@
 #include "Grenade/GrenadeStats.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
-#include "PowerGrid/SourceAmmoComponent.h"
+#include "PowerGrid/PowerSourceCharge.h"
 #include "Shooting/ShotAim.h"
 #include "Stats/CharacterStats.h"
 #include "TimerManager.h"
@@ -111,7 +111,7 @@ void UGrenadeGameplayAbility::ThrowOnce(const FGrenadeParams& Params)
 			Direction * Params.ThrowSpeed + Avatar->GetVelocity(), Snapshot, Avatar, GrenadeClass);
 	}
 	// One throw = one use, whatever the grenade count (R4).
-	USourceAmmoComponent::ReportUseOf(Avatar, GetCurrentSourceObject());
+	PowerSourceCharge::SpendForUseOf(Avatar, GetCurrentSourceObject());
 }
 
 void UGrenadeGameplayAbility::Finish()
