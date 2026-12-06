@@ -19,6 +19,7 @@ class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
 class UWeaponKickComponent;
 class UReceiverCooldownsComponent;
+class UPowerSourceRefillComponent;
 class UShieldComponent;
 class UGameplayAbility;
 class UGameplayEffect;
@@ -153,6 +154,10 @@ protected:
 	/** Applies the threshold effects of the inventory items (power grid R13-R14a). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UPowerEffectsComponent> PowerEffects;
+
+	/** Refills the emptied power sources in the inventory (power sources R3, R4). */
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UPowerSourceRefillComponent> PowerSourceRefill;
 
 	/** HUD model of the ammo reserve (combat HUD MVP). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
