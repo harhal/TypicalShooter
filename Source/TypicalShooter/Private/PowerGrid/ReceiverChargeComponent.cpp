@@ -15,7 +15,8 @@ UReceiverChargeComponent::UReceiverChargeComponent()
 
 int32 UReceiverChargeComponent::GetFullCharge(const FPowerReceiverParams& Receiver)
 {
-	return 1;
+	// A weapon's charge is its magazine; a grenade / shield charge is one use (R7).
+	return Receiver.Type == EReceiverSlot::Weapon ? FMath::Max(Receiver.MagazineSize, 1) : 1;
 }
 
 void UReceiverChargeComponent::BeginPlay()
@@ -34,7 +35,6 @@ void UReceiverChargeComponent::BeginPlay()
 		Cooldowns = CooldownsPtr;
 		CooldownsChangedHandle = CooldownsPtr->GetChangedDelegate().AddUObject(this, &ThisClass::HandleCooldownsChanged);
 	}
-	Shield = Owner->FindComponentByClass<UShieldComponent>();
 	ChargeReceivers();
 }
 
@@ -70,23 +70,80 @@ void UReceiverChargeComponent::ChargeReceivers()
 	TGuardValue<bool> Guard(bCharging, true);
 	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
 	{
+		CompleteReload(*Grid, Slot);
 		// Re-read per slot: charging one receiver may switch sources off for the next.
-		if (UInventoryItem* Receiver = Grid->GetActiveReceiver(Slot); Receiver && Receiver->GetCharge() <= 0 && IsSlotIdle(Slot))
+		UInventoryItem* Receiver = Grid->GetActiveReceiver(Slot);
+		if (Receiver && Receiver->GetCharge() <= 0 && IsSlotIdle(Slot) && !PendingReloads[static_cast<int32>(Slot)].IsValid())
 		{
-			Charge(*Grid, *Receiver);
+			Charge(*Grid, Slot, *Receiver);
 		}
 	}
 }
 
-void UReceiverChargeComponent::Charge(UPowerGridComponent& Grid, UInventoryItem& Receiver)
+void UReceiverChargeComponent::CompleteReload(const UPowerGridComponent& Grid, const EReceiverSlot Slot)
+{
+	TWeakObjectPtr<UInventoryItem>& Pending = PendingReloads[static_cast<int32>(Slot)];
+	UInventoryItem* Receiver = Pending.Get();
+	if (!Receiver)
+	{
+		Pending.Reset();
+		return;
+	}
+	// A receiver taken out of its slot mid-reload loses the paid magazine.
+	if (Grid.GetSlotReceiver(Slot) != Receiver)
+	{
+		Pending.Reset();
+		return;
+	}
+	const FPowerReceiverParams* Params = FPowerReceiverParams::Find(Receiver);
+	if (Params && IsSlotIdle(Slot))
+	{
+		// Paid already: it loads even if the power is gone meanwhile (R10).
+		Pending.Reset();
+		Receiver->SetCharge(GetFullCharge(*Params));
+	}
+}
+
+bool UReceiverChargeComponent::IsReloading(const EReceiverSlot Slot) const
+{
+	return PendingReloads[static_cast<int32>(Slot)].IsValid();
+}
+
+bool UReceiverChargeComponent::RequestReload()
+{
+	UPowerGridComponent* Grid = PowerGrid.Get();
+	UInventoryItem* Weapon = Grid ? Grid->GetActiveReceiver(EReceiverSlot::Weapon) : nullptr;
+	const FPowerReceiverParams* Params = FPowerReceiverParams::Find(Weapon);
+	// Only a powered, partly spent magazine; the rounds left are dropped (R10).
+	if (!Params || Weapon->GetCharge() <= 0 || Weapon->GetCharge() >= GetFullCharge(*Params) || !IsSlotIdle(EReceiverSlot::Weapon))
+	{
+		return false;
+	}
+	Weapon->SetCharge(0);
+	return IsReloading(EReceiverSlot::Weapon) || Weapon->GetCharge() > 0;
+}
+
+void UReceiverChargeComponent::Charge(UPowerGridComponent& Grid, const EReceiverSlot Slot, UInventoryItem& Receiver)
 {
 	const FPowerReceiverParams* Params = FPowerReceiverParams::Find(&Receiver);
 	if (!Params)
 	{
 		return;
 	}
-	// Charged first, so the grid changes caused by the payment never charge it twice; every feeding source pays 1 (R8).
-	Receiver.SetCharge(GetFullCharge(*Params));
+	// A weapon loads its magazine over its reload time, run as the weapon slot's cooldown (R10).
+	UReceiverCooldownsComponent* CooldownsPtr = Cooldowns.Get();
+	const float ReloadTime = Slot == EReceiverSlot::Weapon ? Params->ReloadTime : 0.f;
+	if (CooldownsPtr && ReloadTime > 0.f)
+	{
+		PendingReloads[static_cast<int32>(Slot)] = &Receiver;
+		CooldownsPtr->StartCooldown(Slot, ReloadTime);
+	}
+	else
+	{
+		// Charged first, so the grid changes caused by the payment never charge it twice.
+		Receiver.SetCharge(GetFullCharge(*Params));
+	}
+	// Every working source feeding it pays 1 (R8).
 	PowerSourceCharge::SpendForUse(Grid, Receiver);
 }
 
@@ -94,7 +151,8 @@ bool UReceiverChargeComponent::IsSlotIdle(const EReceiverSlot Slot) const
 {
 	// Not while the slot cools down, nor while the shield it raised is still up (power sources R8, R11).
 	const UReceiverCooldownsComponent* CooldownsPtr = Cooldowns.Get();
-	const UShieldComponent* ShieldPtr = Shield.Get();
+	// Looked up each time: the shield may be added after this component.
+	const UShieldComponent* ShieldPtr = GetOwner() ? GetOwner()->FindComponentByClass<UShieldComponent>() : nullptr;
 	return (!CooldownsPtr || CooldownsPtr->IsReady(Slot)) && !(Slot == EReceiverSlot::Shield && ShieldPtr && ShieldPtr->IsUp());
 }
 
@@ -122,5 +180,18 @@ void UReceiverChargeComponent::HandleCooldownsChanged()
 		{
 			HandleCooldownsChanged();
 		}), Soonest + KINDA_SMALL_NUMBER, false);
+	}
+}
+
+void UReceiverChargeComponent::CompleteReloadsNow()
+{
+	UReceiverCooldownsComponent* CooldownsPtr = Cooldowns.Get();
+	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
+	{
+		// Ending the reload's cooldown now loads the magazine (through HandleCooldownsChanged).
+		if (CooldownsPtr && IsReloading(Slot))
+		{
+			CooldownsPtr->StartCooldown(Slot, 0.f);
+		}
 	}
 }

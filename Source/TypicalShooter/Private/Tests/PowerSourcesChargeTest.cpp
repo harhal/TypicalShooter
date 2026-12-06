@@ -1,11 +1,12 @@
 // Source charges (power sources R1, R2, R5): a source with a capacity works while it has charges, starts full, keeps its
-// charges when moved between inventories; every use of a receiver costs each working charged source feeding it 1 charge.
+// charges when moved between inventories; charging a receiver costs each working charged source feeding it 1 charge.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Tests/InventoryTestFixture.h"
+#include "PowerGrid/PowerSourceCharge.h"
 #include "Tests/PowerGridTestFixture.h"
 
 namespace PowerSourcesChargeTest
@@ -69,35 +70,31 @@ bool FPowerSourcesChargeCarriedTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerSourcesChargeSpendTest, "TypicalShooter.PowerSources.Charge.SpendPerUse", ShootingTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerSourcesChargeSpendTest, "TypicalShooter.PowerSources.Charge.PayForCharging", ShootingTest::Flags)
 bool FPowerSourcesChargeSpendTest::RunTest(const FString& Parameters)
 {
 	using namespace PowerSourcesChargeTest;
 	const ShootingTest::FWorldFixture F(true);
 	const PowerGridTest::FArmed A(F);
 	const UPowerGridComponent* Grid = A.Character->FindComponentByClass<UPowerGridComponent>();
-	const TArray<FAttackStatBonus> Stats = { { EAttackAttribute::BurstInterval, 0.1f } };
 
 	UInventoryItem* Big = A.Inventory->AddItem(ChargedSource(3), FHhAxialCoord(0, 0));
 	UInventoryItem* Small = A.Inventory->AddItem(ChargedSource(2), FHhAxialCoord(1, -1));
 	UInventoryItem* Aside = A.Inventory->AddItem(ChargedSource(5), FHhAxialCoord(-2, 2));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, Stats), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
-	F.Tick(1.f / 60.f);
+	// A weapon receiver in the shield slot: fed, but never charged on its own.
+	const UInventoryItem* Receiver = A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver), ReceiverSlots::GetLocation(EReceiverSlot::Shield));
 
-	const FGameplayAbilitySpec* Spec = A.FindSpec(EAttackInputID::PrimaryAttack);
-	TestTrue(TEXT("First use"), Spec && A.Asc->TryActivateAbility(Spec->Handle));
-	TestEqual(TEXT("Every feeding source pays 1 charge"), Big->GetCharge(), 2);
+	PowerSourceCharge::SpendForUse(*Grid, *Receiver);
+	TestEqual(TEXT("Every feeding source pays 1 charge (R8)"), Big->GetCharge(), 2);
 	TestEqual(TEXT("... the small one too"), Small->GetCharge(), 1);
 	TestEqual(TEXT("A source not feeding the receiver keeps its charges"), Aside->GetCharge(), 5);
 
-	F.Tick(0.2f);
-	Spec = A.FindSpec(EAttackInputID::PrimaryAttack);
-	TestTrue(TEXT("Second use"), Spec && A.Asc->TryActivateAbility(Spec->Handle));
+	PowerSourceCharge::SpendForUse(*Grid, *Receiver);
 	TestEqual(TEXT("Small empty"), Small->GetCharge(), 0);
 	TestFalse(TEXT("An empty source switches off (R2)"), Grid->IsItemPowered(Small));
-	TestEqual(TEXT("Big still has one"), Big->GetCharge(), 1);
-	TestTrue(TEXT("Big alone still feeds the receiver"), Grid->IsItemPowered(Big));
-	F.Tick(0.2f);
+	PowerSourceCharge::SpendForUse(*Grid, *Receiver);
+	TestEqual(TEXT("A source switched off pays nothing more"), Small->GetCharge(), 0);
+	TestEqual(TEXT("Big paid its last"), Big->GetCharge(), 0);
 	return true;
 }
 

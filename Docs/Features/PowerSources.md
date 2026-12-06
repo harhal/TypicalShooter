@@ -87,7 +87,7 @@
 - [x] 5. Выдача абилки по «запитан или заряжен» (R9) — тест: `TypicalShooter.PowerSources.ReceiverCharge.KeepsAbility`
 - [x] 6. Граната и щит тратят запасённый заряд, перевзвод после кулдауна (R11) — тесты `Grenade.Ability.UsesStoredCharge`,
   `Shield.Ability`
-- [ ] 7. Магазин оружия: размер, расход патрона за выстрел, автоперезарядка, время перезарядки (R10) — тест:
+- [x] 7. Магазин оружия: размер, расход патрона за выстрел, автоперезарядка, время перезарядки (R10) — тест:
   `TypicalShooter.PowerSources.Magazine*`
 - [ ] 8. Кнопка перезарядки R / B (R10) — тест: `TypicalShooter.PowerSources.Magazine.ReloadInput`, `Shooting.Flow`
 - [ ] 9. Удаление запаса боеприпасов: атрибуты, компонент и счётчик запаса, стартовый запас, теги `Ammo.*` (R1)
@@ -138,6 +138,13 @@
   Списывается **после** `EndAbility`: иначе неподключённый приёмник лишился бы абилки посреди серии. Заряжание ждёт, пока
   слот на кулдауне или щит поднят (`IsSlotIdle`); `UReceiverChargeComponent` слушает `UReceiverCooldownsComponent` и
   ставит таймер на ближайший конец кулдауна.
+- **Магазин оружия** (R10): `FPowerReceiverParams::MagazineSize` / `ReloadTime`; заряд оружия = патроны
+  (`UReceiverChargeComponent::GetFullCharge`). `UAttackGameplayAbility` стреляет только с патронами (`CanActivateAbility`,
+  проверка перед каждым выстрелом очереди) и тратит по 1 за выстрел; абилка без предмета-приёмника (враги) магазина не
+  имеет. Пустой магазин: компонент заряжания платит источниками, запоминает перезарядку (`PendingReloads`) и запускает
+  кулдаун слота оружия на `ReloadTime`; по его концу магазин полон — даже если питания уже нет; приёмник, ушедший из
+  слота, теряет оплаченный магазин. `RequestReload` (сервер) сбрасывает неполный магазин запитанного оружия.
+  `CompleteReloadsNow` — стартовый набор выдаётся заряженным.
 - **Отображение** — `FPowerCellDisplay::Charge` (заряды / ёмкость) в наложении сети («2 [1/4]») и строка мощности в
   инфо-панели («Power 2, charge 1/4»).
 - **Лут** — `FLootSourceParams`: `Power`, `Capacity`, `Refill` (фиксирован в шаблоне), `RefillTime`; плейсхолдер
@@ -169,10 +176,19 @@ _Заполняется по ходу итераций._ Пока ассеты �
 - `Grenade.Ability.UsesStoredCharge` (заряд держится всю серию и тратится в конце, источник за серию не платит, на
   кулдауне нет перезаряда, после — заряжается сам; без питания заряженный бросает всю серию, потом без абилки),
   `Shield.Ability` (поднятие тратит заряд, пока поднят и на кулдауне — не заряжается, после кулдауна — заряжается).
+- `TypicalShooter.PowerSources.Magazine.*` (`Private/Tests/PowerSourcesMagazineTest.cpp`): `ReloadCycle` (новое оружие
+  перезаряжается, источник платит в начале, выстрел тратит патрон, пустой перезаряжается сам, ручная перезарядка
+  сбрасывает остаток, оплаченная завершается без питания, без питания нового магазина нет), `BurstStopsWhenEmpty`.
 - Затронуты: `PowerGrid.Component.EmptyChargedSource`, `Inventory.UI.PowerGridDisplay` / `PowerItemInfo`,
-  `PowerGrid.Overlay`, `Grenade.Ability.UsesCharge`, `Shield.Ability`, `Loot.Generator.PowerParams.Source`, `Loot.Info*`.
+  `PowerGrid.Overlay`, `Loot.Generator.PowerParams.Source`, `Loot.Info*`; изменились ожидания (R9):
+  `PowerGrid.Receivers.GrantsSlotAbility`, `.BaseStatsToSlot` — заряженный приёмник без питания работает.
 
 ## Ограничения и грабли
+- Общая тестовая обвязка `PowerGridTest::FArmed` содержит кулдауны и заряжание приёмников; тестовые приёмники
+  (`PowerGridTest::Manifest`) — магазин 1000 и мгновенная перезарядка, чтобы старые тесты стрельбы не зависели от
+  магазина.
+- `TypicalShooter.Enemies.Spawner.AvoidsLevelGeometry` изредка падает (случайные точки спавна) — так было и до этой
+  фичи, повтор проходит.
 
 ## Открытые задачи
 - [ ] Генераторы батарей.

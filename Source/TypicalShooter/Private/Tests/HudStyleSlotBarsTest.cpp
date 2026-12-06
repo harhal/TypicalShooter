@@ -23,8 +23,7 @@ bool FHudStyleSlotBarsTest::RunTest(const FString& Parameters)
 	const FArmed A(F);
 	UShieldComponent* Shield = NewObject<UShieldComponent>(A.Character);
 	Shield->RegisterComponent();
-	UReceiverCooldownsComponent* Cooldowns = NewObject<UReceiverCooldownsComponent>(A.Character);
-	Cooldowns->RegisterComponent();
+	UReceiverCooldownsComponent* Cooldowns = A.Character->FindComponentByClass<UReceiverCooldownsComponent>();
 	auto Status = [&A](const EReceiverSlot Slot) { return ReceiverStatusDisplay::GetStatus(*A.Character, Slot); };
 
 	TestEqual(TEXT("No grenade receiver: hidden"), Status(EReceiverSlot::Grenade).State, EReceiverSlotState::Hidden);

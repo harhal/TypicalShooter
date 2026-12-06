@@ -40,7 +40,12 @@ bool FReceiverGrantsAbilityTest::RunTest(const FString& Parameters)
 	TestNotNull(TEXT("Back in the weapon slot: the primary attack again"), A.FindSpec(EAttackInputID::PrimaryAttack));
 
 	A.Inventory->RemoveItem(Source);
-	TestEqual(TEXT("Unpowered receiver grants nothing (R6)"), A.Asc->GetActivatableAbilities().Num(), 0);
+	TestEqual(TEXT("Unpowered, the charged receivers keep their abilities (power sources R9)"), A.Asc->GetActivatableAbilities().Num(), 3);
+	for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : A.Inventory->GetPlacedItems())
+	{
+		Placed.Key->SetCharge(0);
+	}
+	TestEqual(TEXT("Unpowered and uncharged, a receiver grants nothing (R6)"), A.Asc->GetActivatableAbilities().Num(), 0);
 	return true;
 }
 

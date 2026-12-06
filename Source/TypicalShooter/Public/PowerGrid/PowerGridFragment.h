@@ -97,6 +97,14 @@ struct TYPICALSHOOTER_API FPowerReceiverParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver")
 	TArray<FAttackStatBonus> BaseStats;
 
+	/** Weapon: rounds of a full magazine, its stored charge (power sources R7, R10). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (ClampMin = 1, EditCondition = "Type == EReceiverSlot::Weapon", EditConditionHides))
+	int32 MagazineSize = 12;
+
+	/** Weapon: time from paying for a magazine to having it loaded, seconds (power sources R10). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (ClampMin = 0, Units = "s", EditCondition = "Type == EReceiverSlot::Weapon", EditConditionHides))
+	float ReloadTime = 1.5f;
+
 	/** Base of a grenade receiver (receiver abilities R13-R16). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (EditCondition = "Type == EReceiverSlot::Grenade", EditConditionHides))
 	FGrenadeParams Grenade;

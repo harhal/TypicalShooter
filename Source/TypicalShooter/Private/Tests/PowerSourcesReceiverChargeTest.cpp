@@ -17,7 +17,6 @@ namespace PowerSourcesReceiverChargeTest
 
 		explicit FChargeFixture(const ShootingTest::FWorldFixture& F) : FArmed(F)
 		{
-			NewObject<UReceiverChargeComponent>(Character)->RegisterComponent();
 			Grid = Character->FindComponentByClass<UPowerGridComponent>();
 		}
 	};
@@ -33,7 +32,11 @@ namespace PowerSourcesReceiverChargeTest
 	FInventoryItemManifest Receiver(const int32 RequiredPower = 1, const EReceiverSlot Type = EReceiverSlot::Weapon)
 	{
 		FInventoryItemManifest Result = PowerGridTest::Manifest(EPowerItemType::Receiver, {}, Type);
-		Result.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver.RequiredPower = RequiredPower;
+		FPowerReceiverParams& Params = Result.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver;
+		Params.RequiredPower = RequiredPower;
+		// One use per charge, loaded at once: the charging rule alone (magazines: PowerSources.Magazine).
+		Params.MagazineSize = 1;
+		Params.ReloadTime = 0.f;
 		return Result;
 	}
 }

@@ -183,6 +183,8 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 				*GetName(), Item.Location.CellCoord.X, Item.Location.CellCoord.Y);
 		}
 	}
+	// The starting weapon comes loaded (its sources have paid for the magazine; power sources R10).
+	ReceiverCharge->CompleteReloadsNow();
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: starting loadout of %d items"), *GetName(), StartingItems.Num());
 }
 

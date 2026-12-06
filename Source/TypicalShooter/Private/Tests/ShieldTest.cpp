@@ -33,9 +33,7 @@ namespace ShieldTest
 			Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Character));
 			Shield = NewObject<UShieldComponent>(Character);
 			Shield->RegisterComponent();
-			Cooldowns = NewObject<UReceiverCooldownsComponent>(Character);
-			Cooldowns->RegisterComponent();
-			NewObject<UReceiverChargeComponent>(Character)->RegisterComponent();
+			Cooldowns = Character->FindComponentByClass<UReceiverCooldownsComponent>();
 			Receiver = NewObject<UGasDamageReceiverComponent>(Character);
 			Receiver->RegisterComponent();
 			Heal();

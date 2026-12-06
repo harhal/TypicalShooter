@@ -1,4 +1,5 @@
-// Charges of power sources (power sources R1, R2): what a use of a receiver costs the sources feeding it. Server only.
+// Charges of power sources and stored charges of receivers (power sources R2, R7, R8): what charging a receiver costs
+// the sources feeding it, and the receiver side of a use. Server only.
 
 #pragma once
 
@@ -6,7 +7,6 @@
 #include "GameplayAbilitySpecHandle.h"
 
 struct FGameplayAbilityActorInfo;
-class AActor;
 class UInventoryItem;
 class UPowerGridComponent;
 struct FPowerSourceParams;
@@ -16,11 +16,8 @@ namespace PowerSourceCharge
 	/** Source parameters of an item whose source has charges, nullptr otherwise. */
 	TYPICALSHOOTER_API const FPowerSourceParams* FindChargedSource(const UInventoryItem* Item);
 
-	/** A use of Receiver: every working charged source feeding it in Grid pays 1 charge. */
+	/** Charging Receiver: every working charged source feeding it in Grid pays 1 charge (power sources R8). */
 	TYPICALSHOOTER_API void SpendForUse(const UPowerGridComponent& Grid, const UInventoryItem& Receiver);
-
-	/** SpendForUse on Avatar's power grid for the receiver item granting an ability (its spec's source object). */
-	TYPICALSHOOTER_API void SpendForUseOf(const AActor* Avatar, const UObject* ReceiverItem);
 
 	/** The receiver item granting an ability (its spec's source object) holds a stored charge (power sources R7). */
 	TYPICALSHOOTER_API bool IsReceiverCharged(const UObject* ReceiverItem);

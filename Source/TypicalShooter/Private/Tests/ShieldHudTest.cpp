@@ -19,8 +19,7 @@ bool FShieldHudTextTest::RunTest(const FString& Parameters)
 	const FArmed A(F);
 	UShieldComponent* Shield = NewObject<UShieldComponent>(A.Character);
 	Shield->RegisterComponent();
-	UReceiverCooldownsComponent* Cooldowns = NewObject<UReceiverCooldownsComponent>(A.Character);
-	Cooldowns->RegisterComponent();
+	UReceiverCooldownsComponent* Cooldowns = A.Character->FindComponentByClass<UReceiverCooldownsComponent>();
 	auto Text = [&A]() { return ReceiverStatusDisplay::GetText(*A.Character).ToString(); };
 
 	TestEqual(TEXT("No grenade or shield receiver: nothing"), Text(), FString());

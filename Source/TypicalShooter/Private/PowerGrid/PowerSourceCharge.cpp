@@ -46,12 +46,3 @@ const UObject* PowerSourceCharge::FindSpecSourceObject(const FGameplayAbilitySpe
 	const FGameplayAbilitySpec* Spec = Asc ? Asc->FindAbilitySpecFromHandle(Handle) : nullptr;
 	return Spec ? Spec->SourceObject.Get() : nullptr;
 }
-
-void PowerSourceCharge::SpendForUseOf(const AActor* Avatar, const UObject* ReceiverItem)
-{
-	const UPowerGridComponent* Grid = Avatar ? Avatar->FindComponentByClass<UPowerGridComponent>() : nullptr;
-	if (const UInventoryItem* Receiver = Cast<UInventoryItem>(ReceiverItem); Grid && Receiver && Avatar->HasAuthority())
-	{
-		SpendForUse(*Grid, *Receiver);
-	}
-}

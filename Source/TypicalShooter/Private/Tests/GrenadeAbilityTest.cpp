@@ -39,9 +39,7 @@ namespace GrenadeAbilityTest
 		explicit FThrower(const ShootingTest::FWorldFixture& F) : FArmed(F)
 		{
 			Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Character));
-			Cooldowns = NewObject<UReceiverCooldownsComponent>(Character);
-			Cooldowns->RegisterComponent();
-			NewObject<UReceiverChargeComponent>(Character)->RegisterComponent();
+			Cooldowns = Character->FindComponentByClass<UReceiverCooldownsComponent>();
 			F.World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([this](AActor* Spawned)
 			{
 				if (AGrenadeProjectile* Grenade = Cast<AGrenadeProjectile>(Spawned))
