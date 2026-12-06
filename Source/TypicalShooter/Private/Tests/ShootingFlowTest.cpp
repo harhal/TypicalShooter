@@ -14,6 +14,7 @@
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "InputKeyEventArgs.h"
 #include "Grenade/GrenadeProjectile.h"
+#include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "PowerGrid/ReceiverStatusDisplay.h"
 #include "Shield/ShieldComponent.h"
@@ -195,14 +196,20 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 		State->SavedBulletReserve = State->BulletReserve();
 	}, 0.2f);
 
-	// 4. R no longer reloads anything (clips and reloads were removed, power grid R9a).
+	// 4. R reloads the partly spent magazine (power sources R10): the rounds left are dropped, it loads after the reload time.
 	Save();
 	Tap(EKeys::R);
 	Step([this, State]()
 	{
+		const UReceiverChargeComponent* Charge = State->PlayerPawn()->FindComponentByClass<UReceiverChargeComponent>();
 		TestEqual(TEXT("R fires nothing"), State->Projectiles, State->SavedProjectiles);
-		TestEqual(TEXT("R takes nothing from the reserve"), State->BulletReserve(), State->SavedBulletReserve);
-	}, 0.4f);
+		TestTrue(TEXT("R reloads the weapon"), Charge && Charge->IsReloading(EReceiverSlot::Weapon));
+	}, 0.2f);
+	Step([this, State]()
+	{
+		const UReceiverChargeComponent* Charge = State->PlayerPawn()->FindComponentByClass<UReceiverChargeComponent>();
+		TestFalse(TEXT("... and is loaded after the reload time"), Charge && Charge->IsReloading(EReceiverSlot::Weapon));
+	}, 2.f);
 
 	// 5. No firing with the inventory open.
 	Tap(EKeys::Tab);

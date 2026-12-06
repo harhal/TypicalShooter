@@ -11,6 +11,7 @@
 UReceiverChargeComponent::UReceiverChargeComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
+	SetIsReplicatedByDefault(true); // for the reload request of the owning client
 }
 
 int32 UReceiverChargeComponent::GetFullCharge(const FPowerReceiverParams& Receiver)
@@ -194,4 +195,21 @@ void UReceiverChargeComponent::CompleteReloadsNow()
 			CooldownsPtr->StartCooldown(Slot, 0.f);
 		}
 	}
+}
+
+void UReceiverChargeComponent::RequestReloadFromOwner()
+{
+	if (GetOwner() && GetOwner()->HasAuthority())
+	{
+		RequestReload();
+	}
+	else
+	{
+		ServerRequestReload();
+	}
+}
+
+void UReceiverChargeComponent::ServerRequestReload_Implementation()
+{
+	RequestReload();
 }

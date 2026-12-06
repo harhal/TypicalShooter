@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Shooting/AttackInputComponent.h"
 #include "Tests/PowerSourcesTestFixture.h"
 
 namespace PowerSourcesMagazineTest
@@ -99,6 +100,29 @@ bool FPowerSourcesMagazineBurstTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("... and the weapon reloads"), A.Charge->IsReloading(EReceiverSlot::Weapon));
 	F.Tick(0.6f);
 	TestEqual(TEXT("A source without charges pays nothing, the magazine loads all the same"), Gun->GetCharge(), 2);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerSourcesMagazineInputTest, "TypicalShooter.PowerSources.Magazine.ReloadInput", ShootingTest::Flags)
+bool FPowerSourcesMagazineInputTest::RunTest(const FString& Parameters)
+{
+	using namespace PowerSourcesMagazineTest;
+	const ShootingTest::FWorldFixture F(true);
+	const FGunner A(F);
+	UAttackInputComponent* Input = NewObject<UAttackInputComponent>(A.Character);
+	Input->RegisterComponent();
+	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
+	UInventoryItem* Gun = A.Inventory->AddItem(Weapon(3, 0.5f), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
+	F.Tick(0.6f);
+
+	Input->HandleReload();
+	TestFalse(TEXT("R / B with a full magazine does nothing"), A.Charge->IsReloading(EReceiverSlot::Weapon));
+	TestTrue(TEXT("Shot"), A.Fire());
+	Input->HandleReload();
+	TestTrue(TEXT("R / B reloads a partly spent magazine (R10)"), A.Charge->IsReloading(EReceiverSlot::Weapon));
+	TestEqual(TEXT("... dropping the rounds left"), Gun->GetCharge(), 0);
+	F.Tick(0.6f);
+	TestEqual(TEXT("Loaded"), Gun->GetCharge(), 3);
 	return true;
 }
 

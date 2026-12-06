@@ -89,7 +89,7 @@
   `Shield.Ability`
 - [x] 7. Магазин оружия: размер, расход патрона за выстрел, автоперезарядка, время перезарядки (R10) — тест:
   `TypicalShooter.PowerSources.Magazine*`
-- [ ] 8. Кнопка перезарядки R / B (R10) — тест: `TypicalShooter.PowerSources.Magazine.ReloadInput`, `Shooting.Flow`
+- [x] 8. Кнопка перезарядки R / B (R10) — тест: `TypicalShooter.PowerSources.Magazine.ReloadInput`, `Shooting.Flow`
 - [ ] 9. Удаление запаса боеприпасов: атрибуты, компонент и счётчик запаса, стартовый запас, теги `Ammo.*` (R1)
 - [ ] 10. Лут: параметры источника / приёмника в шаблонах (вид, ёмкость, время восполнения, магазин) (R1, R10)
 - [ ] 11. HUD источников: модель / презентер / Slate-вид (R13) — тест: `TypicalShooter.CombatHud.PowerSources*`
@@ -145,6 +145,8 @@
   кулдаун слота оружия на `ReloadTime`; по его концу магазин полон — даже если питания уже нет; приёмник, ушедший из
   слота, теряет оплаченный магазин. `RequestReload` (сервер) сбрасывает неполный магазин запитанного оружия.
   `CompleteReloadsNow` — стартовый набор выдаётся заряженным.
+- **Кнопка R / B** — `UAttackInputComponent` (действие `IA_Reload_Generated`, не при открытом инвентаре, где R / B заняты)
+  → `UReceiverChargeComponent::RequestReloadFromOwner` (на клиенте — RPC `ServerRequestReload`; компонент реплицируется).
 - **Отображение** — `FPowerCellDisplay::Charge` (заряды / ёмкость) в наложении сети («2 [1/4]») и строка мощности в
   инфо-панели («Power 2, charge 1/4»).
 - **Лут** — `FLootSourceParams`: `Power`, `Capacity`, `Refill` (фиксирован в шаблоне), `RefillTime`; плейсхолдер
@@ -178,7 +180,8 @@ _Заполняется по ходу итераций._ Пока ассеты �
   `Shield.Ability` (поднятие тратит заряд, пока поднят и на кулдауне — не заряжается, после кулдауна — заряжается).
 - `TypicalShooter.PowerSources.Magazine.*` (`Private/Tests/PowerSourcesMagazineTest.cpp`): `ReloadCycle` (новое оружие
   перезаряжается, источник платит в начале, выстрел тратит патрон, пустой перезаряжается сам, ручная перезарядка
-  сбрасывает остаток, оплаченная завершается без питания, без питания нового магазина нет), `BurstStopsWhenEmpty`.
+  сбрасывает остаток, оплаченная завершается без питания, без питания нового магазина нет), `BurstStopsWhenEmpty`.,
+  `ReloadInput` (R / B: полный — ничего, неполный — перезарядка); `Shooting.Flow` шаг 4: R перезаряжает в PIE.
 - Затронуты: `PowerGrid.Component.EmptyChargedSource`, `Inventory.UI.PowerGridDisplay` / `PowerItemInfo`,
   `PowerGrid.Overlay`, `Loot.Generator.PowerParams.Source`, `Loot.Info*`; изменились ожидания (R9):
   `PowerGrid.Receivers.GrantsSlotAbility`, `.BaseStatsToSlot` — заряженный приёмник без питания работает.

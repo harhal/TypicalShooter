@@ -34,12 +34,17 @@ public:
 	void CompleteReloadsNow();
 	/** Server: drops a partly spent magazine of the powered weapon so that it reloads (R10); false if it cannot. */
 	bool RequestReload();
+	/** RequestReload on the server: called directly there, through ServerRequestReload from the owning client. */
+	void RequestReloadFromOwner();
 
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(EEndPlayReason::Type EndPlayReason) override;
 
 private:
+	UFUNCTION(Server, Reliable)
+	void ServerRequestReload();
+
 	void HandleGridChanged(UPowerGridComponent* Grid);
 	/** Charges every uncharged receiver working in its slot. */
 	void ChargeReceivers();
