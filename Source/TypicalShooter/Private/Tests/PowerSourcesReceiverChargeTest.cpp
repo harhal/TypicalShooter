@@ -107,4 +107,28 @@ bool FPowerSourcesReceiverChargeOnCharacterTest::RunTest(const FString& Paramete
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerSourcesReceiverKeepsAbilityTest, "TypicalShooter.PowerSources.ReceiverCharge.KeepsAbility", ShootingTest::Flags)
+bool FPowerSourcesReceiverKeepsAbilityTest::RunTest(const FString& Parameters)
+{
+	using namespace PowerSourcesReceiverChargeTest;
+	const ShootingTest::FWorldFixture F(true);
+	const FChargeFixture A(F);
+	UInventoryItem* Core = A.Inventory->AddItem(Source(1), FHhAxialCoord(0, 0));
+	UInventoryItem* Weapon = A.Inventory->AddItem(Receiver(), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
+
+	TestEqual(TEXT("The receiver took the last charge of its only source"), Core->GetCharge(), 0);
+	TestFalse(TEXT("... so it is unpowered"), A.Grid->IsItemPowered(Weapon));
+	TestTrue(TEXT("Charged, it keeps its ability without power (R9)"), A.Grid->GetUsableReceiver(EReceiverSlot::Weapon) == Weapon);
+	TestNotNull(TEXT("... the attack is granted"), A.FindSpec(EAttackInputID::PrimaryAttack));
+
+	Weapon->SetCharge(0);
+	TestNull(TEXT("Neither powered nor charged: no ability"), A.FindSpec(EAttackInputID::PrimaryAttack));
+
+	Core->SetCharge(1);
+	TestNotNull(TEXT("Power back: charged again, the ability is back"), A.FindSpec(EAttackInputID::PrimaryAttack));
+	A.Inventory->MoveItem(Weapon, FHhAxialCoord(1, -1));
+	TestNull(TEXT("A charged receiver out of its slot grants nothing"), A.FindSpec(EAttackInputID::PrimaryAttack));
+	return true;
+}
+
 #endif

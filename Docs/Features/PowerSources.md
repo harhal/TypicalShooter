@@ -84,7 +84,7 @@
 - [x] 4. Запасённый заряд приёмника и заряжание от всех питающих источников, автозаряжание при появлении питания (R7,
   R8) — тест: `TypicalShooter.PowerSources.ReceiverCharge.*`. Условие «не на перезарядке» добавится в итерации 6;
   пока использование ещё не тратит запасённый заряд (итерации 6, 7), абилки по-прежнему платят источникам за выстрел.
-- [ ] 5. Выдача абилки по «запитан или заряжен» (R9) — тест: `TypicalShooter.PowerSources.ReceiverCharge.KeepsAbility`
+- [x] 5. Выдача абилки по «запитан или заряжен» (R9) — тест: `TypicalShooter.PowerSources.ReceiverCharge.KeepsAbility`
 - [ ] 6. Граната и щит тратят запасённый заряд, перевзвод после кулдауна (R11) — тесты гранаты / щита
 - [ ] 7. Магазин оружия: размер, расход патрона за выстрел, автоперезарядка, время перезарядки (R10) — тест:
   `TypicalShooter.PowerSources.Magazine*`
@@ -130,6 +130,8 @@
   заряд (`GetFullCharge`, пока 1), и `PowerSourceCharge::SpendForUse` снимает 1 заряд с каждого питающего источника.
   Сначала заряжается приёмник, потом платят источники — пересчёты сети от оплаты не зарядят его дважды. Питания нет —
   ничего не происходит, а любое изменение сети (источник восполнился, перестановка) заряжает его сам.
+- **Выдача абилки** — `UPowerGridComponent::GetUsableReceiver(Slot)`: приёмник своего типа в слоте, который работает
+  (`GetActiveReceiver`) или заряжен; `UReceiverAbilitiesComponent` выдаёт абилку ему (R9).
 - **Отображение** — `FPowerCellDisplay::Charge` (заряды / ёмкость) в наложении сети («2 [1/4]») и строка мощности в
   инфо-панели («Power 2, charge 1/4»).
 - **Лут** — `FLootSourceParams`: `Power`, `Capacity`, `Refill` (фиксирован в шаблоне), `RefillTime`; плейсхолдер
@@ -156,7 +158,8 @@ _Заполняется по ходу итераций._ Пока ассеты �
 - `TypicalShooter.PowerSources.ReceiverCharge.*` (`Private/Tests/PowerSourcesReceiverChargeTest.cpp`):
   `FromFeedingSources` (заряжается сразу, платит каждый питающий, выключенный не платит, без питания ждёт и заряжается
   при возвращении питания), `OnlyWorkingInSlot` (недопитанный, чужой слот, вне слота — не заряжается; перенос в свой
-  слот заряжает; заряд переносится в контейнер), `OnCharacter`.
+  слот заряжает; заряд переносится в контейнер), `KeepsAbility` (заряженный без питания держит абилку, без заряда и
+  питания — нет, вне слота — нет), `OnCharacter`.
 - Затронуты: `PowerGrid.Component.EmptyChargedSource`, `Inventory.UI.PowerGridDisplay` / `PowerItemInfo`,
   `PowerGrid.Overlay`, `Grenade.Ability.UsesCharge`, `Shield.Ability`, `Loot.Generator.PowerParams.Source`, `Loot.Info*`.
 

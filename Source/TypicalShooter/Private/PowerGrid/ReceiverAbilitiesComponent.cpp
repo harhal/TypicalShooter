@@ -68,7 +68,7 @@ void UReceiverAbilitiesComponent::Sync()
 	const UPowerGridComponent* Grid = PowerGrid.Get();
 	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
 	{
-		SyncSlot(Slot, Grid ? Grid->GetActiveReceiver(Slot) : nullptr);
+		SyncSlot(Slot, Grid ? Grid->GetUsableReceiver(Slot) : nullptr);
 	}
 }
 

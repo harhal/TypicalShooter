@@ -141,6 +141,17 @@ UInventoryItem* UPowerGridComponent::GetActiveReceiver(const EReceiverSlot Slot)
 	return bWorks ? Receiver : nullptr;
 }
 
+UInventoryItem* UPowerGridComponent::GetUsableReceiver(const EReceiverSlot Slot) const
+{
+	if (UInventoryItem* Active = GetActiveReceiver(Slot))
+	{
+		return Active;
+	}
+	UInventoryItem* Receiver = GetSlotReceiver(Slot);
+	const FPowerGrid_ItemFragment* Fragment = PowerGridComponentPrivate::GetPowerFragment(Receiver);
+	return Fragment && Fragment->Receiver.Type == Slot && Receiver->GetCharge() > 0 ? Receiver : nullptr;
+}
+
 TOptional<EReceiverSlot> UPowerGridComponent::GetItemSlot(const UInventoryItem* Item) const
 {
 	const int32 Node = FindNode(Item);
