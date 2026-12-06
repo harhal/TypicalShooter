@@ -5,7 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/Widget.h"
-#include "Styling/SlateTypes.h"
+#include "UI/Style/HudBar.h"
 #include "UI/Style/HudStyleSettings.h"
 #include "HealthCounterWidget.generated.h"
 
@@ -44,8 +44,7 @@ private:
 	FText GetText() const;
 	FSlateColor GetColor() const;
 
-	FProgressBarStyle BarStyle;
-	FSlateBrush FrameBrush;
+	FHudBarStyle BarStyle;
 	/** Frame behind the counter; a property so its texture stays referenced. */
 	UPROPERTY(Transient)
 	FSlateBrush PanelBrush;

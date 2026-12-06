@@ -50,6 +50,7 @@
 - [x] 10. Панель информации о предмете и цвета редкости в стиле — тест: `TypicalShooter.HudStyle.ItemInfo`
 - [x] 11. Пиксельные иконки предметов (генерация 32×32, импорт, назначение тестовым предметам и шаблонам лута) — тест: `TypicalShooter.HudStyle.ItemIcons`
 - [x] 12. Скриншот-тест HUD + инвентаря для визуальной сверки, документация — тест: `TypicalShooter.HudStyle.Flow`
+- [x] 13. Граната и щит — полосы под запасом патронов: полная = готово, красная заливается на кулдауне, у поднятого щита — остаток ёмкости — тест: `TypicalShooter.HudStyle.SlotBars`
 
 ## Как устроено
 - Стиль: [`UHudStyleSettings`](../../Source/TypicalShooter/Public/UI/Style/HudStyleSettings.h) (Config=Game,
@@ -65,9 +66,15 @@
   при доле ≤ `LowHealthFraction` (0.3) — опасность, без максимума — TextDim).
 - Счётчики `UHealthCounterWidget` / `UAmmoCounterWidget`: вместо своих `Font` / `ColorAndOpacity` — `FontRole`
   (по умолчанию Counter) из стиля; здоровье красится `HudColors::ForHealth` каждый кадр (`HealthDisplay::GetHealth`),
-  боеприпасы — цветом игрока.
+  запас патронов — цветом игрока.
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
+  Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).
+- Граната / щит: под запасом патронов в `UAmmoCounterWidget` строка на слот — подпись (`SlotFontRole`, TextDim) и
+  полоса `SlotBarSize`; состояние и заливка — `ReceiverStatusDisplay::GetStatus` (готово = 1, кулдаун = прошедшая
+  доля, поднятый щит = ёмкость / максимум), цвет — `HudColors::ForReceiverSlot` (готово — игрок, кулдаун — опасность,
+  щит поднят — текст). Без рабочего приёмника в слоте строка свёрнута. Текстовый `ReceiverStatusDisplay::GetText`
+  остался для тестов.
 - Прицел: [`SPixelCrosshair`](../../Source/TypicalShooter/Public/UI/Slate/PixelCrosshair.h) рисует 4 штриха (+ точку в
   центре) плоскими прямоугольниками в целых пикселях (`PixelCrosshair::Rects`, форма `FPixelCrosshairShape`: Gap /
   Length / Thickness / bCenterDot); UMG-обёртка `UCrosshairWidget` (цвет игрока) стоит в `BP_HUD.Crosshair` —
@@ -150,6 +157,8 @@
 - `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — таблица имён, импорт (Nearest, без мипов), ни у
   одного предмета стартового набора, `BP_FirstPersonCharacter`, шаблонов лута и контейнеров `Lvl_FirstPerson` нет
   заглушки `T_UE_Logo_M`.
+- `TypicalShooter.HudStyle.SlotBars` (`HudStyleSlotBarsTest.cpp`) — состояние и заливка слотов гранаты / щита (нет
+  приёмника, готово, кулдаун и его заполнение, поднятый щит), их цвета, две полосы в счётчике патронов.
 - `TypicalShooter.HudStyle.Flow` (`HudStyleFlowTest.cpp`, PIE) — у контейнера с тестовыми предметами: прицел построен и
   видим, список целей показывает контейнер с подсказкой клавиши; E открывает контейнер, у всех его предметов
   пиксельные иконки. Сохраняет `Saved/Screenshots/WindowsEditor/HudStyleFlow_Combat.png` и `HudStyleFlow_Inventory.png`.
@@ -167,12 +176,9 @@
   `Content/__ExternalActors__/<путь уровня>` догружаются явно.
 - Новый предмет с `FInfo_ItemFragment` получит иконку, только если его имя подходит под правило `ItemIcons::ForName`
   (и после перезапуска коммандлета для ассетов / уровня).
-- Строки граната / щит под боеприпасами пока целиком цветом игрока; красный для кулдауна — вместе с полосой здоровья
-  / раскладкой HUD (итерации 4, 7).
 
 ## Открытые задачи
-- [ ] R2 частично: строки гранаты / щита и пустой запас патронов пока целиком цветом игрока — красный для кулдауна и
-  «нет патронов» требует разбить `UAmmoCounterWidget` на строки (сейчас один текст).
+- [ ] R2 частично: пустой запас патронов не выделен красным (запас — один текст на все виды).
 - [ ] Прицел мелкий на больших разрешениях (размер в пикселях экрана) — масштаб от DPI / настройка.
 - [ ] Список целей (`BP_InteractionHint`) без рамки: обёртка корня сдвигает раскладку барабана, которую проверяют тесты.
 - [ ] Шкала редкости из превью: `Uncommon 6FD36B`, `Legendary FF8A1F` — когда появятся такие ассеты.

@@ -2,14 +2,11 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
-#include "Brushes/SlateColorBrush.h"
 #include "GameFramework/PlayerController.h"
 #include "Shooting/HealthDisplay.h"
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Layout/SBorder.h"
-#include "Widgets/Layout/SBox.h"
-#include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -40,28 +37,10 @@ TSharedRef<SWidget> UHealthCounterWidget::RebuildWidget()
 
 TSharedRef<SWidget> UHealthCounterWidget::BuildBar()
 {
-	// Flat pixel bar: panel-coloured track, white fill tinted per frame, frame-coloured border.
-	BarStyle = FProgressBarStyle()
-		.SetBackgroundImage(FSlateColorBrush(HudStyle::Color(EHudColor::Panel)))
-		.SetFillImage(FSlateColorBrush(FLinearColor::White))
-		.SetMarqueeImage(FSlateColorBrush(FLinearColor::White));
-	FrameBrush = FSlateColorBrush(HudStyle::Color(EHudColor::Frame));
-
-	return SNew(SBorder)
-		.BorderImage(&FrameBrush)
-		.Padding(BarFrame)
-		[
-			SNew(SBox)
-			.WidthOverride(BarSize.X)
-			.HeightOverride(BarSize.Y)
-			[
-				SNew(SProgressBar)
-				.Style(&BarStyle)
-				.BarFillType(EProgressBarFillType::LeftToRight)
-				.Percent(TAttribute<TOptional<float>>::Create(TAttribute<TOptional<float>>::FGetter::CreateUObject(this, &UHealthCounterWidget::GetBarPercent)))
-				.FillColorAndOpacity(TAttribute<FSlateColor>::Create(TAttribute<FSlateColor>::FGetter::CreateUObject(this, &UHealthCounterWidget::GetColor)))
-			]
-		];
+	BarStyle.Init();
+	return HudBar::Make(BarStyle, BarSize, BarFrame,
+		TAttribute<TOptional<float>>::Create(TAttribute<TOptional<float>>::FGetter::CreateUObject(this, &UHealthCounterWidget::GetBarPercent)),
+		TAttribute<FSlateColor>::Create(TAttribute<FSlateColor>::FGetter::CreateUObject(this, &UHealthCounterWidget::GetColor)));
 }
 
 const UAbilitySystemComponent* UHealthCounterWidget::GetPawnAsc() const

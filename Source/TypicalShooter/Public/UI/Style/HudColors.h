@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PowerGrid/ReceiverStatusDisplay.h"
 
 /** Inventory grid cells: background and the highlight fills (drop target > selected > cursor > hover). */
 struct FHudGridColors
@@ -30,4 +31,7 @@ namespace HudColors
 
 	/** Name of an interaction target row: interactive when selected, plain text otherwise. */
 	TYPICALSHOOTER_API FLinearColor ForInteractionRow(bool bSelected);
+
+	/** Grenade / shield bar: ready = player colour, cooling down = danger, raised shield = text. */
+	TYPICALSHOOTER_API FLinearColor ForReceiverSlot(EReceiverSlotState State);
 }

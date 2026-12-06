@@ -37,3 +37,14 @@ FLinearColor HudColors::ForInteractionRow(const bool bSelected)
 {
 	return HudStyle::Color(bSelected ? EHudColor::Interactive : EHudColor::Text);
 }
+
+FLinearColor HudColors::ForReceiverSlot(const EReceiverSlotState State)
+{
+	switch (State)
+	{
+	case EReceiverSlotState::Ready: return HudStyle::Color(EHudColor::Player);
+	case EReceiverSlotState::Cooldown: return HudStyle::Color(EHudColor::Danger);
+	case EReceiverSlotState::Active: return HudStyle::Color(EHudColor::Text);
+	default: return HudStyle::Color(EHudColor::TextDim);
+	}
+}
