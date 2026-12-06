@@ -20,6 +20,7 @@
 #include "PowerGrid/PowerEffectsComponent.h"
 #include "PowerGrid/PowerGridComponent.h"
 #include "PowerGrid/PowerSourceRefillComponent.h"
+#include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/ReceiverAbilitiesComponent.h"
 #include "Shooting/AmmoReserveComponent.h"
 #include "PowerGrid/ReceiverSlotsStatusComponent.h"
@@ -109,6 +110,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	PowerEffects = CreateDefaultSubobject<UPowerEffectsComponent>(TEXT("Power Effects"));
 	AmmoReserve = CreateDefaultSubobject<UAmmoReserveComponent>(TEXT("Ammo Reserve"));
 	PowerSourceRefill = CreateDefaultSubobject<UPowerSourceRefillComponent>(TEXT("Power Source Refill"));
+	ReceiverCharge = CreateDefaultSubobject<UReceiverChargeComponent>(TEXT("Receiver Charge"));
 	ReceiverCooldowns = CreateDefaultSubobject<UReceiverCooldownsComponent>(TEXT("Receiver Cooldowns"));
 	Shield = CreateDefaultSubobject<UShieldComponent>(TEXT("Shield"));
 	ReceiverSlotsStatus = CreateDefaultSubobject<UReceiverSlotsStatusComponent>(TEXT("Receiver Slots Status"));

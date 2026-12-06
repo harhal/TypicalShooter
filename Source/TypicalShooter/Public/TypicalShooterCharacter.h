@@ -20,6 +20,7 @@ class UAttackInputComponent;
 class UWeaponKickComponent;
 class UReceiverCooldownsComponent;
 class UPowerSourceRefillComponent;
+class UReceiverChargeComponent;
 class UShieldComponent;
 class UGameplayAbility;
 class UGameplayEffect;
@@ -158,6 +159,10 @@ protected:
 	/** Refills the emptied power sources in the inventory (power sources R3, R4). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UPowerSourceRefillComponent> PowerSourceRefill;
+
+	/** Charges the receivers working in their slots from the sources feeding them (power sources R7, R8). */
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UReceiverChargeComponent> ReceiverCharge;
 
 	/** HUD model of the ammo reserve (combat HUD MVP). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
