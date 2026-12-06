@@ -34,6 +34,7 @@ class UPowerEffectsComponent;
 class UReceiverAbilitiesComponent;
 class USourceAmmoComponent;
 class UAmmoReserveComponent;
+class UReceiverSlotsStatusComponent;
 class UInputComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
@@ -161,6 +162,10 @@ protected:
 	/** HUD model of the ammo reserve (combat HUD MVP). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UAmmoReserveComponent> AmmoReserve;
+
+	/** HUD model of the grenade / shield slots (combat HUD MVP). */
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UReceiverSlotsStatusComponent> ReceiverSlotsStatus;
 
 	/** Cooldowns of the grenade / shield slots (receiver abilities R16). */
 	UPROPERTY(VisibleAnywhere, Category = "Power Grid")

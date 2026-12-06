@@ -22,6 +22,7 @@
 #include "PowerGrid/ReceiverAbilitiesComponent.h"
 #include "PowerGrid/SourceAmmoComponent.h"
 #include "Shooting/AmmoReserveComponent.h"
+#include "PowerGrid/ReceiverSlotsStatusComponent.h"
 #include "TS_GAS.h"
 #include "Shooting/AmmoAttributeSet.h"
 #include "Shooting/AttackAttributeSet.h"
@@ -110,6 +111,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	AmmoReserve = CreateDefaultSubobject<UAmmoReserveComponent>(TEXT("Ammo Reserve"));
 	ReceiverCooldowns = CreateDefaultSubobject<UReceiverCooldownsComponent>(TEXT("Receiver Cooldowns"));
 	Shield = CreateDefaultSubobject<UShieldComponent>(TEXT("Shield"));
+	ReceiverSlotsStatus = CreateDefaultSubobject<UReceiverSlotsStatusComponent>(TEXT("Receiver Slots Status"));
 	StartingItems = DefaultLoadout::MakeStartingItems();
 }
 

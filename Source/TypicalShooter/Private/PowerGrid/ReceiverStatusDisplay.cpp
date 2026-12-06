@@ -72,6 +72,7 @@ FReceiverSlotStatus ReceiverStatusDisplay::GetStatus(const AActor& Pawn, const E
 	const float Duration = Cooldowns ? Cooldowns->GetDuration(Slot) : 0.f;
 	Status.State = Remaining > 0.f ? EReceiverSlotState::Cooldown : EReceiverSlotState::Ready;
 	Status.Fraction = Remaining > 0.f && Duration > 0.f ? FMath::Clamp(1.f - Remaining / Duration, 0.f, 1.f) : 1.f;
+	Status.FillRate = Remaining > 0.f && Duration > 0.f ? 1.f / Duration : 0.f;
 	return Status;
 }
 

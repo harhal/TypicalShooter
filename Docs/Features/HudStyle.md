@@ -56,7 +56,7 @@
 вместо опроса пешки каждый кадр — события модели):
 - [x] 14. Здоровье: `IHealth_Model` на `UHealthComponent`, `UHealth_Presenter`, вид `SHealthCounter`, база `UPawnHudWidget` (следует за пешкой игрока) — тест: `TypicalShooter.CombatHud.Health`
 - [x] 15. Запас патронов: модель `UAmmoReserveComponent` (новый компонент персонажа), `UAmmoReserve_Presenter`, вид `SAmmoReserveCounter` — тест: `TypicalShooter.CombatHud.AmmoReserve`
-- [ ] 16. Граната / щит: модель слотов (события кулдаунов, щита, энергосети), презентер, вид дорисовывает кулдаун по времени — тест: `TypicalShooter.CombatHud.ReceiverSlots`
+- [x] 16. Граната / щит: модель `UReceiverSlotsStatusComponent` (события кулдаунов, щита, энергосети и конца кулдауна), `UReceiverSlots_Presenter`, вид `SReceiverSlotBars` сам дорисовывает кулдаун по времени — тест: `TypicalShooter.CombatHud.ReceiverSlots`
 
 ## Как устроено
 - Стиль: [`UHudStyleSettings`](../../Source/TypicalShooter/Public/UI/Style/HudStyleSettings.h) (Config=Game,
@@ -84,14 +84,22 @@
     (создаётся в конструкторе `ATypicalShooterCharacter`); `UAmmoReserve_Presenter`; вид
     [`SAmmoReserveCounter`](../../Source/TypicalShooter/Public/UI/Slate/AmmoReserveCounter.h)
     (`AmmoDisplay::FormatReserves`).
+  - Граната / щит: модель `IReceiverSlots_Model` (`GetHudReceiverSlot` = `ReceiverStatusDisplay::GetStatus`: состояние,
+    заливка, скорость заливки `FillRate` = 1 / длительность кулдауна) —
+    [`UReceiverSlotsStatusComponent`](../../Source/TypicalShooter/Public/PowerGrid/ReceiverSlotsStatusComponent.h)
+    (компонент персонажа): событие при смене энергосети, старте кулдауна (`UReceiverCooldownsComponent::GetChangedDelegate`,
+    на клиенте — `OnRep_Cooldowns`), смене щита (`UShieldComponent::GetStateChangedDelegate`, `OnRep_State`) и по
+    таймеру в конце ближайшего кулдауна. `UReceiverSlots_Presenter` толкает оба слота; вид
+    [`SReceiverSlotBars`](../../Source/TypicalShooter/Public/UI/Slate/ReceiverSlotBars.h) между толчками сам растит
+    заливку кулдауна на `FillRate` × прошедшее время (презентеру не нужно толкать каждый кадр).
+  - `UAmmoCounterWidget` — рамка, внутри `SAmmoReserveCounter` и под ним `SReceiverSlotBars`, по презентеру на каждый.
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
   Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).
-- Граната / щит: под запасом патронов в `UAmmoCounterWidget` строка на слот — подпись (`SlotFontRole`, TextDim) и
-  полоса `SlotBarSize`; состояние и заливка — `ReceiverStatusDisplay::GetStatus` (готово = 1, кулдаун = прошедшая
-  доля, поднятый щит = ёмкость / максимум), цвет — `HudColors::ForReceiverSlot` (готово — игрок, кулдаун — опасность,
-  щит поднят — текст). Без рабочего приёмника в слоте строка свёрнута. Текстовый `ReceiverStatusDisplay::GetText`
-  остался для тестов.
+- Граната / щит: строка на слот — подпись (`SlotFontRole`, TextDim) и полоса `SlotBarSize`; заливка: готово = 1,
+  кулдаун = прошедшая доля, поднятый щит = ёмкость / максимум; цвет — `HudColors::ForReceiverSlot` (готово — игрок,
+  кулдаун — опасность, щит поднят — текст). Без рабочего приёмника в слоте строка свёрнута. Текстовый
+  `ReceiverStatusDisplay::GetText` остался для тестов.
 - Прицел: [`SPixelCrosshair`](../../Source/TypicalShooter/Public/UI/Slate/PixelCrosshair.h) рисует 4 штриха (+ точку в
   центре) плоскими прямоугольниками в целых пикселях (`PixelCrosshair::Rects`, форма `FPixelCrosshairShape`: Gap /
   Length / Thickness / bCenterDot); UMG-обёртка `UCrosshairWidget` (цвет игрока) стоит в `BP_HUD.Crosshair` —
@@ -180,6 +188,10 @@
 - `TypicalShooter.CombatHud.AmmoReserve` (`CombatHudAmmoReserveTest.cpp`) — презентер с фейковым видом: пусто без модели
   и при пустом запасе, обновление при смене атрибутов запаса (строка на непустой вид), отписка; текст
   `SAmmoReserveCounter`.
+- `TypicalShooter.CombatHud.ReceiverSlots` (`CombatHudReceiverSlotsTest.cpp`) — модель + презентер с фейковым видом:
+  слоты скрыты без модели, событие энергосети (граната готова), старт кулдауна (пусто, `FillRate` = 1/4), конец кулдауна
+  по таймеру, щит поднят и принял урон, отписка; `SReceiverSlotBars` сам растит заливку, обрезает на 1, цвет кулдауна,
+  скрытая строка свёрнута.
 - `TypicalShooter.HudStyle.SlotBars` (`HudStyleSlotBarsTest.cpp`) — состояние и заливка слотов гранаты / щита (нет
   приёмника, готово, кулдаун и его заполнение, поднятый щит), их цвета, две полосы в счётчике патронов.
 - `TypicalShooter.HudStyle.Flow` (`HudStyleFlowTest.cpp`, PIE) — у контейнера с тестовыми предметами: прицел построен и

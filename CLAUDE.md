@@ -336,6 +336,12 @@ feature's doc and updated as they change; finished features are merged into `mai
   restyles the text blocks / buttons / panel frames of the inventory widget blueprints (`HudWidgetRestyle`). Re-run it after
   changing the style; it re-saves those blueprints every run (revert if the rules did not change). `UCrosshairWidget`
   (`SPixelCrosshair`) sits in `BP_HUD`; power grid links are drawn as PCB traces (`PowerGridTrace::Route`).
+- **Combat HUD (MVP)** (`UI/CombatHud/`): counters are MVP like the inventory, no per-frame polling. UMG wrappers derive
+  `UPawnHudWidget` (follows the owning player's pawn, `FindModel` = component implementing the model interface) and push
+  through a presenter into a Slate view: health (`IHealth_Model` = `UHealthComponent` → `SHealthCounter`), ammo reserve
+  (`IAmmoReserve_Model` = `UAmmoReserveComponent` → `SAmmoReserveCounter`), grenade / shield bars (`IReceiverSlots_Model` =
+  `UReceiverSlotsStatusComponent`, fed by power grid / cooldown / shield events + a cooldown-end timer →
+  `SReceiverSlotBars`, which advances a cooldown fill by `FillRate` itself).
 - Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
   `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
 

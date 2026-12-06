@@ -24,6 +24,8 @@ struct FReceiverSlotStatus
 	EReceiverSlotState State = EReceiverSlotState::Hidden;
 	/** Bar fill 0..1: 1 when ready, the elapsed part of a cooldown, the capacity left of a raised shield. */
 	float Fraction = 0.f;
+	/** Fill change per second, so a view can advance the bar between updates: 1 / duration while cooling down, else 0. */
+	float FillRate = 0.f;
 };
 
 namespace ReceiverStatusDisplay
