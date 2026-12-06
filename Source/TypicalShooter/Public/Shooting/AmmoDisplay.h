@@ -3,11 +3,18 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "UI/CombatHud/AmmoReserve_Model.h"
 
 class UAbilitySystemComponent;
 
 namespace AmmoDisplay
 {
-	/** "Bullet: 120\nParticle: 24": one line per ammo kind with a non-empty reserve, in ShootingTags::GetAmmoTypes() order. */
+	/** Non-empty reserves of Asc in ShootingTags::GetAmmoTypes() order. */
+	TYPICALSHOOTER_API TArray<FHudAmmoReserve> GetReserves(const UAbilitySystemComponent& Asc);
+
+	/** "Bullet: 120\nParticle: 24": one line per reserve. */
+	TYPICALSHOOTER_API FText FormatReserves(const TArray<FHudAmmoReserve>& Reserves);
+
+	/** FormatReserves(GetReserves(Asc)). */
 	TYPICALSHOOTER_API FText GetReserveText(const UAbilitySystemComponent& Asc);
 }

@@ -1,10 +1,9 @@
 #include "UI/Widget/AmmoCounterWidget.h"
 
-#include "AbilitySystemComponent.h"
-#include "AbilitySystemGlobals.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
-#include "Shooting/AmmoDisplay.h"
+#include "UI/CombatHud/AmmoReserve_Presenter.h"
+#include "UI/Slate/AmmoReserveCounter.h"
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Layout/SBorder.h"
@@ -17,16 +16,19 @@
 void UAmmoCounterWidget::ReleaseSlateResources(const bool bReleaseChildren)
 {
 	Super::ReleaseSlateResources(bReleaseChildren);
-	Text.Reset();
+	ReserveView.Reset();
 }
 
 TSharedRef<SWidget> UAmmoCounterWidget::RebuildWidget()
 {
-	Text = SNew(STextBlock)
-		.Font(HudStyle::Font(FontRole))
-		.ColorAndOpacity(HudStyle::Color(EHudColor::Player))
-		.ShadowOffset(FVector2D(1.f, 1.f))
-		.Text(TAttribute<FText>::Create(TAttribute<FText>::FGetter::CreateUObject(this, &UAmmoCounterWidget::GetText)));
+	ReserveView = SNew(SAmmoReserveCounter).FontRole(FontRole);
+	if (!ReservePresenter)
+	{
+		ReservePresenter = NewObject<UAmmoReserve_Presenter>(this);
+	}
+	ReservePresenter->SetView(ReserveView);
+	FollowOwningPawn();
+
 	PanelBrush = HudStyle::FrameBrush(EHudColor::Frame);
 	BarStyle.Init();
 	return SNew(SBorder)
@@ -34,10 +36,15 @@ TSharedRef<SWidget> UAmmoCounterWidget::RebuildWidget()
 		.Padding(HudStyle::FramePadding())
 		[
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Text.ToSharedRef()]
+			+ SVerticalBox::Slot().AutoHeight()[ReserveView.ToSharedRef()]
 			+ SVerticalBox::Slot().AutoHeight()[BuildSlotRow(EReceiverSlot::Grenade, LOCTEXT("Grenade", "GRENADE"))]
 			+ SVerticalBox::Slot().AutoHeight()[BuildSlotRow(EReceiverSlot::Shield, LOCTEXT("Shield", "SHIELD"))]
 		];
+}
+
+void UAmmoCounterWidget::HandlePawnChanged(APawn* Pawn)
+{
+	ReservePresenter->SetModel(FindModel(Pawn, UAmmoReserve_Model::StaticClass()));
 }
 
 TSharedRef<SWidget> UAmmoCounterWidget::BuildSlotRow(const EReceiverSlot ReceiverSlot, const FText& Label)
@@ -70,13 +77,6 @@ FReceiverSlotStatus UAmmoCounterWidget::GetSlotStatus(const EReceiverSlot Receiv
 	const APlayerController* Player = GetOwningPlayer();
 	const APawn* Pawn = Player ? Player->GetPawn() : nullptr;
 	return Pawn ? ReceiverStatusDisplay::GetStatus(*Pawn, ReceiverSlot) : FReceiverSlotStatus();
-}
-
-FText UAmmoCounterWidget::GetText() const
-{
-	const APlayerController* Player = GetOwningPlayer();
-	const UAbilitySystemComponent* Asc = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Player ? Player->GetPawn() : nullptr);
-	return Asc ? AmmoDisplay::GetReserveText(*Asc) : FText::GetEmpty();
 }
 
 #undef LOCTEXT_NAMESPACE

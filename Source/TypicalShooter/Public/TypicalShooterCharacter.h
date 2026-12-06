@@ -33,6 +33,7 @@ class UPowerGridComponent;
 class UPowerEffectsComponent;
 class UReceiverAbilitiesComponent;
 class USourceAmmoComponent;
+class UAmmoReserveComponent;
 class UInputComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
@@ -156,6 +157,10 @@ protected:
 	/** Clips of the ammo-fed power sources in the inventory (power grid R9, R9d). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<USourceAmmoComponent> SourceAmmo;
+
+	/** HUD model of the ammo reserve (combat HUD MVP). */
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UAmmoReserveComponent> AmmoReserve;
 
 	/** Cooldowns of the grenade / shield slots (receiver abilities R16). */
 	UPROPERTY(VisibleAnywhere, Category = "Power Grid")

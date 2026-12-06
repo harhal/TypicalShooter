@@ -55,7 +55,7 @@
 Боевой HUD на MVP, как инвентарь (модель — интерфейс на игровом компоненте, презентер — UObject, вид — Slate-виджет;
 вместо опроса пешки каждый кадр — события модели):
 - [x] 14. Здоровье: `IHealth_Model` на `UHealthComponent`, `UHealth_Presenter`, вид `SHealthCounter`, база `UPawnHudWidget` (следует за пешкой игрока) — тест: `TypicalShooter.CombatHud.Health`
-- [ ] 15. Запас патронов: модель на компоненте персонажа, презентер, вид — тест: `TypicalShooter.CombatHud.AmmoReserve`
+- [x] 15. Запас патронов: модель `UAmmoReserveComponent` (новый компонент персонажа), `UAmmoReserve_Presenter`, вид `SAmmoReserveCounter` — тест: `TypicalShooter.CombatHud.AmmoReserve`
 - [ ] 16. Граната / щит: модель слотов (события кулдаунов, щита, энергосети), презентер, вид дорисовывает кулдаун по времени — тест: `TypicalShooter.CombatHud.ReceiverSlots`
 
 ## Как устроено
@@ -79,6 +79,11 @@
   - Здоровье: модель `IHealth_Model` (`GetHudHealth`, событие при смене Health / MaxHealth) — `UHealthComponent`;
     `UHealth_Presenter`; вид [`SHealthCounter`](../../Source/TypicalShooter/Public/UI/Slate/HealthCounter.h)
     (`HealthDisplay::FormatHealth`, полоса, цвет).
+  - Запас патронов: модель `IAmmoReserve_Model` (`GetHudAmmoReserves` — непустые запасы по видам, событие при смене
+    любого атрибута запаса) — [`UAmmoReserveComponent`](../../Source/TypicalShooter/Public/Shooting/AmmoReserveComponent.h)
+    (создаётся в конструкторе `ATypicalShooterCharacter`); `UAmmoReserve_Presenter`; вид
+    [`SAmmoReserveCounter`](../../Source/TypicalShooter/Public/UI/Slate/AmmoReserveCounter.h)
+    (`AmmoDisplay::FormatReserves`).
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
   Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).
@@ -172,6 +177,9 @@
 - `TypicalShooter.CombatHud.Health` (`CombatHudHealthTest.cpp`) — презентер с фейковым видом: пусто без модели,
   здоровье при назначении модели, обновление при смене Health / MaxHealth, отписка от старой модели; текст, полоса и
   цвет `SHealthCounter`.
+- `TypicalShooter.CombatHud.AmmoReserve` (`CombatHudAmmoReserveTest.cpp`) — презентер с фейковым видом: пусто без модели
+  и при пустом запасе, обновление при смене атрибутов запаса (строка на непустой вид), отписка; текст
+  `SAmmoReserveCounter`.
 - `TypicalShooter.HudStyle.SlotBars` (`HudStyleSlotBarsTest.cpp`) — состояние и заливка слотов гранаты / щита (нет
   приёмника, готово, кулдаун и его заполнение, поднятый щит), их цвета, две полосы в счётчике патронов.
 - `TypicalShooter.HudStyle.Flow` (`HudStyleFlowTest.cpp`, PIE) — у контейнера с тестовыми предметами: прицел построен и
