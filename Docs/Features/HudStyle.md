@@ -52,6 +52,12 @@
 - [x] 12. Скриншот-тест HUD + инвентаря для визуальной сверки, документация — тест: `TypicalShooter.HudStyle.Flow`
 - [x] 13. Граната и щит — полосы под запасом патронов: полная = готово, красная заливается на кулдауне, у поднятого щита — остаток ёмкости — тест: `TypicalShooter.HudStyle.SlotBars`
 
+Боевой HUD на MVP, как инвентарь (модель — интерфейс на игровом компоненте, презентер — UObject, вид — Slate-виджет;
+вместо опроса пешки каждый кадр — события модели):
+- [x] 14. Здоровье: `IHealth_Model` на `UHealthComponent`, `UHealth_Presenter`, вид `SHealthCounter`, база `UPawnHudWidget` (следует за пешкой игрока) — тест: `TypicalShooter.CombatHud.Health`
+- [ ] 15. Запас патронов: модель на компоненте персонажа, презентер, вид — тест: `TypicalShooter.CombatHud.AmmoReserve`
+- [ ] 16. Граната / щит: модель слотов (события кулдаунов, щита, энергосети), презентер, вид дорисовывает кулдаун по времени — тест: `TypicalShooter.CombatHud.ReceiverSlots`
+
 ## Как устроено
 - Стиль: [`UHudStyleSettings`](../../Source/TypicalShooter/Public/UI/Style/HudStyleSettings.h) (Config=Game,
   Project Settings → Game → HUD Style) — палитра `EHudColor` (Panel, Frame, Text, TextDim, Player, Interactive, Danger,
@@ -65,8 +71,14 @@
 - Цвета по состоянию: [`HudColors`](../../Source/TypicalShooter/Public/UI/Style/HudColors.h) — `ForHealth` (цвет игрока,
   при доле ≤ `LowHealthFraction` (0.3) — опасность, без максимума — TextDim).
 - Счётчики `UHealthCounterWidget` / `UAmmoCounterWidget`: вместо своих `Font` / `ColorAndOpacity` — `FontRole`
-  (по умолчанию Counter) из стиля; здоровье красится `HudColors::ForHealth` каждый кадр (`HealthDisplay::GetHealth`),
-  запас патронов — цветом игрока.
+  (по умолчанию Counter) из стиля; здоровье красится `HudColors::ForHealth`, запас патронов — цветом игрока.
+- Боевой HUD — MVP (папка `UI/CombatHud/`): UMG-обёртки наследуют
+  [`UPawnHudWidget`](../../Source/TypicalShooter/Public/UI/Widget/PawnHudWidget.h) — следит за пешкой игрока
+  (`OnPossessedPawnChanged`) и ищет на ней компонент с интерфейсом модели (`FindModel`); презентер подписывается на
+  событие модели и толкает данные в вид, вид только рисует последнее присланное.
+  - Здоровье: модель `IHealth_Model` (`GetHudHealth`, событие при смене Health / MaxHealth) — `UHealthComponent`;
+    `UHealth_Presenter`; вид [`SHealthCounter`](../../Source/TypicalShooter/Public/UI/Slate/HealthCounter.h)
+    (`HealthDisplay::FormatHealth`, полоса, цвет).
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
   Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).
@@ -157,6 +169,9 @@
 - `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — таблица имён, импорт (Nearest, без мипов), ни у
   одного предмета стартового набора, `BP_FirstPersonCharacter`, шаблонов лута и контейнеров `Lvl_FirstPerson` нет
   заглушки `T_UE_Logo_M`.
+- `TypicalShooter.CombatHud.Health` (`CombatHudHealthTest.cpp`) — презентер с фейковым видом: пусто без модели,
+  здоровье при назначении модели, обновление при смене Health / MaxHealth, отписка от старой модели; текст, полоса и
+  цвет `SHealthCounter`.
 - `TypicalShooter.HudStyle.SlotBars` (`HudStyleSlotBarsTest.cpp`) — состояние и заливка слотов гранаты / щита (нет
   приёмника, готово, кулдаун и его заполнение, поднятый щит), их цвета, две полосы в счётчике патронов.
 - `TypicalShooter.HudStyle.Flow` (`HudStyleFlowTest.cpp`, PIE) — у контейнера с тестовыми предметами: прицел построен и

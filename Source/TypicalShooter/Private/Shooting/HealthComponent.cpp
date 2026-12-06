@@ -35,6 +35,8 @@ void UHealthComponent::BeginPlay()
 
 	Asc->GetGameplayAttributeValueChangeDelegate(UHealthAttributeSet::GetHealthAttribute())
 		.AddUObject(this, &UHealthComponent::OnHealthChanged);
+	Asc->GetGameplayAttributeValueChangeDelegate(UHealthAttributeSet::GetMaxHealthAttribute())
+		.AddUObject(this, &UHealthComponent::OnMaxHealthChanged);
 	if (GetOwner()->HasAuthority())
 	{
 		Asc->SetNumericAttributeBase(UHealthAttributeSet::GetMaxHealthAttribute(), MaxHealth);
@@ -44,6 +46,7 @@ void UHealthComponent::BeginPlay()
 
 void UHealthComponent::OnHealthChanged(const FOnAttributeChangeData& Data)
 {
+	HudHealthChangedDelegate.Broadcast();
 	const float Lost = Data.OldValue - Data.NewValue;
 	if (!GetOwner()->HasAuthority() || Lost <= 0.f)
 	{
@@ -76,4 +79,9 @@ void UHealthComponent::Refill()
 {
 	bDepleted = false;
 	Asc->SetNumericAttributeBase(UHealthAttributeSet::GetHealthAttribute(), MaxHealth);
+}
+
+void UHealthComponent::OnMaxHealthChanged(const FOnAttributeChangeData& Data)
+{
+	HudHealthChangedDelegate.Broadcast();
 }

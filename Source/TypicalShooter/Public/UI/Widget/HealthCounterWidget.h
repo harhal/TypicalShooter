@@ -1,19 +1,18 @@
-// HUD health counter: the owning player's health, read every frame from the pawn's ASC - text
-// (HealthDisplay::GetHealthText) over a pixel bar; font and colours from the HUD style, danger colour when low.
+// HUD health counter (UMG wrapper, MVP): SHealthCounter is the view, UHealth_Presenter follows the UHealthComponent
+// (IHealth_Model) of the owning player's pawn. Font, bar size and frame from the HUD style / properties.
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Components/Widget.h"
-#include "UI/Style/HudBar.h"
 #include "UI/Style/HudStyleSettings.h"
+#include "UI/Widget/PawnHudWidget.h"
 #include "HealthCounterWidget.generated.h"
 
-class STextBlock;
-class UAbilitySystemComponent;
+class SHealthCounter;
+class UHealth_Presenter;
 
 UCLASS()
-class TYPICALSHOOTER_API UHealthCounterWidget : public UWidget
+class TYPICALSHOOTER_API UHealthCounterWidget : public UPawnHudWidget
 {
 	GENERATED_BODY()
 
@@ -36,18 +35,15 @@ public:
 
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
+	virtual void HandlePawnChanged(APawn* Pawn) override;
 
 private:
-	TSharedRef<SWidget> BuildBar();
-	const UAbilitySystemComponent* GetPawnAsc() const;
-	bool GetHealth(float& OutHealth, float& OutMax) const;
-	FText GetText() const;
-	FSlateColor GetColor() const;
+	UPROPERTY(Transient)
+	TObjectPtr<UHealth_Presenter> Presenter;
 
-	FHudBarStyle BarStyle;
 	/** Frame behind the counter; a property so its texture stays referenced. */
 	UPROPERTY(Transient)
 	FSlateBrush PanelBrush;
 
-	TSharedPtr<STextBlock> Text;
+	TSharedPtr<SHealthCounter> Counter;
 };

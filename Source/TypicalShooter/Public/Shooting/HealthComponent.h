@@ -1,10 +1,12 @@
 // Health of an actor with an ability system and UHealthAttributeSet: sets the starting health, counts depletions and
 // either refills the health (immortal player, for now) or stays depleted (enemies die on the depleted event).
+// It is also the HUD health model (IHealth_Model).
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "UI/CombatHud/Health_Model.h"
 #include "HealthComponent.generated.h"
 
 class UAbilitySystemComponent;
@@ -14,7 +16,7 @@ DECLARE_MULTICAST_DELEGATE(FHealthDepletedNative);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FHealthDepletedDynamic);
 
 UCLASS(ClassGroup = (Shooting), meta = (BlueprintSpawnableComponent))
-class TYPICALSHOOTER_API UHealthComponent : public UActorComponent
+class TYPICALSHOOTER_API UHealthComponent : public UActorComponent, public IHealth_Model
 {
 	GENERATED_BODY()
 
@@ -49,15 +51,21 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Health")
 	int32 GetDefeats() const { return Defeats; }
 
+	// IHealth_Model
+	virtual FHudHealth GetHudHealth() const override { return { GetHealth(), GetMaxHealth() }; }
+	virtual FHudHealthChangedDelegate& GetHudHealthChangedDelegate() override { return HudHealthChangedDelegate; }
+
 protected:
 	virtual void BeginPlay() override;
 
 private:
 	void OnHealthChanged(const FOnAttributeChangeData& Data);
+	void OnMaxHealthChanged(const FOnAttributeChangeData& Data);
 	void Deplete();
 	void Refill();
 
 	FHealthDepletedNative DepletedDelegate;
+	FHudHealthChangedDelegate HudHealthChangedDelegate;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UAbilitySystemComponent> Asc;
