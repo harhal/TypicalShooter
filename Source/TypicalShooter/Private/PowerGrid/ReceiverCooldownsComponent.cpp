@@ -16,6 +16,7 @@ void UReceiverCooldownsComponent::StartCooldown(const EReceiverSlot Slot, const 
 	FReceiverCooldown& Cooldown = Cooldowns[static_cast<int32>(Slot)];
 	Cooldown.Duration = FMath::Max(Seconds, 0.f);
 	Cooldown.EndTime = GetServerTime() + Cooldown.Duration;
+	ChangedDelegate.Broadcast();
 }
 
 float UReceiverCooldownsComponent::GetRemaining(const EReceiverSlot Slot) const
@@ -41,4 +42,9 @@ void UReceiverCooldownsComponent::GetLifetimeReplicatedProps(TArray<FLifetimePro
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UReceiverCooldownsComponent, Cooldowns);
+}
+
+void UReceiverCooldownsComponent::OnRep_Cooldowns()
+{
+	ChangedDelegate.Broadcast();
 }

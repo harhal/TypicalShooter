@@ -1,0 +1,83 @@
+#include "UI/Style/ItemIcons.h"
+
+#include "Engine/Texture2D.h"
+#include "InventoryItemManifest.h"
+#include "ItemFragment.h"
+#include "PowerGrid/DefaultLoadout.h"
+
+namespace ItemIconsDetail
+{
+	struct FIconRule
+	{
+		const TCHAR* Key; // contained in the display name (case-insensitive); more specific rules first
+		const TCHAR* Icon;
+	};
+
+	constexpr FIconRule Rules[] = {
+		{TEXT("Grenade Receiver"), TEXT("GrenadeReceiver")},
+		{TEXT("GrenadeReceiver"), TEXT("GrenadeReceiver")},
+		{TEXT("Shield"), TEXT("ShieldReceiver")},
+		{TEXT("Shotgun"), TEXT("ShotgunReceiver")},
+		{TEXT("Rifle"), TEXT("RifleReceiver")},
+		{TEXT("Medkit"), TEXT("Medkit")},
+		{TEXT("Ammo"), TEXT("Ammo")},
+		{TEXT("Grenade"), TEXT("Grenade")},
+		{TEXT("Armor"), TEXT("Armor")},
+		{TEXT("Scope"), TEXT("Scope")},
+		{TEXT("Core"), TEXT("Core")},
+		{TEXT("Bent"), TEXT("ConduitBent")},
+		{TEXT("Conduit"), TEXT("ConduitStraight")},
+		{TEXT("Amplifier"), TEXT("Amplifier")},
+	};
+}
+
+FString ItemIcons::ForName(const FString& DisplayName)
+{
+	for (const ItemIconsDetail::FIconRule& Rule : ItemIconsDetail::Rules)
+	{
+		if (DisplayName.Contains(Rule.Key, ESearchCase::IgnoreCase))
+		{
+			return Rule.Icon;
+		}
+	}
+	return FString();
+}
+
+UTexture2D* ItemIcons::Find(const FString& Name)
+{
+	if (Name.IsEmpty())
+	{
+		return nullptr;
+	}
+	const FString Path = FString::Printf(TEXT("%s/T_Icon_%s.T_Icon_%s"), Folder, *Name, *Name);
+	return LoadObject<UTexture2D>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+}
+
+bool ItemIcons::AssignIcon(FInventoryItemManifest& Manifest)
+{
+	for (TInstancedStruct<FItemFragment>& Fragment : Manifest.Fragments)
+	{
+		if (FInfo_ItemFragment* Info = Fragment.GetMutablePtr<FInfo_ItemFragment>())
+		{
+			UTexture2D* Icon = Find(ForName(Info->DisplayName.ToString()));
+			if (Icon && Info->Icon != Icon)
+			{
+				Info->Icon = Icon;
+				return true;
+			}
+			return false;
+		}
+	}
+	return false;
+}
+
+TArray<FStartingInventoryItem>* ItemIcons::GetStartingItems(UObject& Character)
+{
+	const FArrayProperty* Property = CastField<FArrayProperty>(Character.GetClass()->FindPropertyByName(TEXT("StartingItems")));
+	const FStructProperty* Inner = Property ? CastField<FStructProperty>(Property->Inner) : nullptr;
+	if (!Inner || Inner->Struct != FStartingInventoryItem::StaticStruct())
+	{
+		return nullptr;
+	}
+	return Property->ContainerPtrToValuePtr<TArray<FStartingInventoryItem>>(&Character);
+}

@@ -9,6 +9,8 @@
 #include "Shield/ShieldTypes.h"
 #include "ShieldComponent.generated.h"
 
+DECLARE_MULTICAST_DELEGATE(FShieldStateChangedDelegate);
+
 UCLASS(ClassGroup = (Shield), meta = (BlueprintSpawnableComponent))
 class TYPICALSHOOTER_API UShieldComponent : public UActorComponent
 {
@@ -32,18 +34,26 @@ public:
 	float GetRemainingTime() const;
 	float GetDuration() const { return Duration; }
 
+	/** Fires when the shield goes up or down or its capacity changes (server and clients). */
+	FShieldStateChangedDelegate& GetStateChangedDelegate() { return StateChangedDelegate; }
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 private:
 	double GetServerTime() const;
 
-	UPROPERTY(Replicated)
+	UFUNCTION()
+	void OnRep_State();
+
+	FShieldStateChangedDelegate StateChangedDelegate;
+
+	UPROPERTY(ReplicatedUsing = OnRep_State)
 	bool bUp = false;
 
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = OnRep_State)
 	float Capacity = 0.f;
 
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = OnRep_State)
 	float MaxCapacity = 0.f;
 
 	UPROPERTY(Replicated)

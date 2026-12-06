@@ -24,7 +24,7 @@
 ## Настройка контента
 Добавить элемент в массив манифестов → в `Fragments` выбрать тип фрагмента и заполнить поля.
 Тестовые предметы (`Test Medkit/Ammo/Grenade`, `Test Armor/Scope`) лежат в двух `BP_ItemsContainer`
-на `Lvl_FirstPerson`, иконка-заглушка `T_UE_Logo_M`.
+на `Lvl_FirstPerson`, пиксельные иконки `/Game/UI/Icons` (ставит коммандлет `ImportHudAssets`, см. [HudStyle.md](HudStyle.md)).
 
 ## Тесты
 `TypicalShooter.Inventory.Core.ManifestFragments`, `TypicalShooter.Inventory.Core.ItemModel`

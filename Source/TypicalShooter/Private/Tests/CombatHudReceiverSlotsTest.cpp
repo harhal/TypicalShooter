@@ -1,0 +1,96 @@
+// Grenade / shield bars in MVP (Docs/Features/HudStyle.md, iteration 16): UReceiverSlotsStatusComponent is the model
+// (IReceiverSlots_Model) - it fires on power grid, cooldown and shield changes and when a cooldown ends;
+// UReceiverSlots_Presenter pushes both slots into an IReceiverSlots_View; SReceiverSlotBars draws them and advances a
+// cooldown's fill by itself between pushes.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "PowerGrid/ReceiverCooldownsComponent.h"
+#include "PowerGrid/ReceiverSlotsStatusComponent.h"
+#include "Shield/ShieldComponent.h"
+#include "Shooting/ShootingTags.h"
+#include "Tests/PowerGridTestFixture.h"
+#include "UI/CombatHud/ReceiverSlots_Presenter.h"
+#include "UI/CombatHud/ReceiverSlots_View.h"
+#include "UI/Slate/ReceiverSlotBars.h"
+#include "UI/Style/HudColors.h"
+
+namespace CombatHudReceiverSlotsTest
+{
+	struct FFakeView : IReceiverSlots_View
+	{
+		TMap<EReceiverSlot, FReceiverSlotStatus> Shown;
+		int32 Pushes = 0;
+		virtual void SetSlot(const EReceiverSlot Slot, const FReceiverSlotStatus& Status) override
+		{
+			Shown.Add(Slot, Status);
+			++Pushes;
+		}
+	};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCombatHudReceiverSlotsTest, "TypicalShooter.CombatHud.ReceiverSlots", ShootingTest::Flags)
+bool FCombatHudReceiverSlotsTest::RunTest(const FString& Parameters)
+{
+	using namespace PowerGridTest;
+	using CombatHudReceiverSlotsTest::FFakeView;
+	const ShootingTest::FWorldFixture F(true);
+	const FArmed A(F);
+	UShieldComponent* Shield = NewObject<UShieldComponent>(A.Character);
+	Shield->RegisterComponent();
+	UReceiverCooldownsComponent* Cooldowns = NewObject<UReceiverCooldownsComponent>(A.Character);
+	Cooldowns->RegisterComponent();
+	UReceiverSlotsStatusComponent* Model = NewObject<UReceiverSlotsStatusComponent>(A.Character);
+	Model->RegisterComponent();
+
+	const TSharedRef<FFakeView> View = MakeShared<FFakeView>();
+	UReceiverSlots_Presenter* Presenter = NewObject<UReceiverSlots_Presenter>();
+	Presenter->SetView(View);
+	TestEqual(TEXT("No model: grenade hidden"), View->Shown.FindRef(EReceiverSlot::Grenade).State, EReceiverSlotState::Hidden);
+	TestEqual(TEXT("No model: shield hidden"), View->Shown.FindRef(EReceiverSlot::Shield).State, EReceiverSlotState::Hidden);
+
+	Presenter->SetModel(Model);
+	A.Inventory->AddItem(Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
+	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Grenade), ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
+	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Shield), ReceiverSlots::GetLocation(EReceiverSlot::Shield));
+	TestEqual(TEXT("Power grid change pushed: grenade ready"), View->Shown.FindRef(EReceiverSlot::Grenade).State, EReceiverSlotState::Ready);
+
+	Cooldowns->StartCooldown(EReceiverSlot::Grenade, 4.f);
+	const FReceiverSlotStatus Cooling = View->Shown.FindRef(EReceiverSlot::Grenade);
+	TestEqual(TEXT("Cooldown pushed"), Cooling.State, EReceiverSlotState::Cooldown);
+	TestEqual(TEXT("Cooldown starts empty"), Cooling.Fraction, 0.f, 0.01f);
+	TestEqual(TEXT("Cooldown fill rate = 1 / duration"), Cooling.FillRate, 0.25f, 0.001f);
+	F.Tick(4.2f);
+	TestEqual(TEXT("End of the cooldown pushed: ready"), View->Shown.FindRef(EReceiverSlot::Grenade).State, EReceiverSlotState::Ready);
+
+	FShieldSnapshot Raised;
+	Raised.Capacity = 40.f;
+	Raised.Duration = 5.f;
+	Raised.Behavior = FShieldParams().Behavior;
+	Shield->Raise(Raised);
+	TestEqual(TEXT("Raised shield pushed"), View->Shown.FindRef(EReceiverSlot::Shield).State, EReceiverSlotState::Active);
+	Shield->Absorb([] { FShotDamage Damage; Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f); return Damage; }());
+	TestEqual(TEXT("Absorbed damage pushed"), View->Shown.FindRef(EReceiverSlot::Shield).Fraction, 0.75f, 0.01f);
+
+	Presenter->SetModel(nullptr);
+	const int32 Pushes = View->Pushes;
+	Cooldowns->StartCooldown(EReceiverSlot::Grenade, 1.f);
+	TestEqual(TEXT("Old model no longer followed"), View->Pushes, Pushes);
+
+	const TSharedRef<SReceiverSlotBars> Bars = SNew(SReceiverSlotBars);
+	FReceiverSlotStatus Status;
+	Status.State = EReceiverSlotState::Cooldown;
+	Status.FillRate = 0.25f;
+	Bars->SetSlot(EReceiverSlot::Grenade, Status);
+	const double Pushed = Bars->GetPushTime(EReceiverSlot::Grenade);
+	TestEqual(TEXT("View advances the cooldown fill by itself"), Bars->GetDisplayedFraction(EReceiverSlot::Grenade, Pushed + 2.0), 0.5f, 0.001f);
+	TestEqual(TEXT("Fill stops at full"), Bars->GetDisplayedFraction(EReceiverSlot::Grenade, Pushed + 10.0), 1.f, 0.001f);
+	TestEqual(TEXT("Cooldown colour"), Bars->GetColor(EReceiverSlot::Grenade).GetSpecifiedColor(), HudColors::ForReceiverSlot(EReceiverSlotState::Cooldown));
+	TestFalse(TEXT("Hidden slot is collapsed"), Bars->GetRowVisibility(EReceiverSlot::Shield).IsVisible());
+	TestTrue(TEXT("Shown slot is visible"), Bars->GetRowVisibility(EReceiverSlot::Grenade).IsVisible());
+	return true;
+}
+
+#endif

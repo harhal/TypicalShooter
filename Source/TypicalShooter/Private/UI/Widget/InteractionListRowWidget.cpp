@@ -3,6 +3,7 @@
 #include "Blueprint/WidgetTree.h"
 #include "Components/TextBlock.h"
 #include "Interaction/InteractionKeyHint.h"
+#include "UI/Style/HudColors.h"
 
 namespace InteractionListRow
 {
@@ -21,6 +22,7 @@ void UInteractionListRowWidget::ShowEntry(const FText& Name, const bool bSelecte
 	if (NameText)
 	{
 		NameText->SetText(Name);
+		NameText->SetColorAndOpacity(FSlateColor(HudColors::ForInteractionRow(bSelected)));
 	}
 	if (KeyHint)
 	{

@@ -24,6 +24,7 @@ void UShieldComponent::Raise(const FShieldSnapshot& Snapshot)
 	Duration = Snapshot.Duration;
 	EndTime = GetServerTime() + Duration;
 	GetWorld()->GetTimerManager().SetTimer(DurationTimer, this, &ThisClass::Lower, FMath::Max(Duration, KINDA_SMALL_NUMBER));
+	StateChangedDelegate.Broadcast();
 }
 
 void UShieldComponent::Lower()
@@ -44,6 +45,7 @@ void UShieldComponent::Lower()
 	{
 		Cooldowns->StartCooldown(EReceiverSlot::Shield, Raised.Cooldown);
 	}
+	StateChangedDelegate.Broadcast();
 }
 
 FShotDamage UShieldComponent::Absorb(const FShotDamage& Damage)
@@ -61,7 +63,11 @@ FShotDamage UShieldComponent::Absorb(const FShotDamage& Damage)
 	{
 		Curse->OnShieldBlock(*GetOwner()); // R21
 	}
-	if (Capacity <= 0.f)
+	if (Capacity > 0.f && Capacity < Before)
+	{
+		StateChangedDelegate.Broadcast();
+	}
+	else if (Capacity <= 0.f)
 	{
 		Lower();
 	}
@@ -88,4 +94,9 @@ void UShieldComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Out
 	DOREPLIFETIME(UShieldComponent, MaxCapacity);
 	DOREPLIFETIME(UShieldComponent, Duration);
 	DOREPLIFETIME(UShieldComponent, EndTime);
+}
+
+void UShieldComponent::OnRep_State()
+{
+	StateChangedDelegate.Broadcast();
 }

@@ -51,4 +51,29 @@ FText ReceiverStatusDisplay::GetText(const AActor& Pawn)
 	return FText::Join(FText::FromString(TEXT("\n")), Lines);
 }
 
+FReceiverSlotStatus ReceiverStatusDisplay::GetStatus(const AActor& Pawn, const EReceiverSlot Slot)
+{
+	FReceiverSlotStatus Status;
+	const UPowerGridComponent* Grid = Pawn.FindComponentByClass<UPowerGridComponent>();
+	if (!Grid || !Grid->GetActiveReceiver(Slot))
+	{
+		return Status;
+	}
+	const UShieldComponent* Shield = Slot == EReceiverSlot::Shield ? Pawn.FindComponentByClass<UShieldComponent>() : nullptr;
+	if (Shield && Shield->IsUp())
+	{
+		const float Max = Shield->GetMaxCapacity();
+		Status.State = EReceiverSlotState::Active;
+		Status.Fraction = Max > 0.f ? FMath::Clamp(Shield->GetCapacity() / Max, 0.f, 1.f) : 0.f;
+		return Status;
+	}
+	const UReceiverCooldownsComponent* Cooldowns = Pawn.FindComponentByClass<UReceiverCooldownsComponent>();
+	const float Remaining = Cooldowns ? Cooldowns->GetRemaining(Slot) : 0.f;
+	const float Duration = Cooldowns ? Cooldowns->GetDuration(Slot) : 0.f;
+	Status.State = Remaining > 0.f ? EReceiverSlotState::Cooldown : EReceiverSlotState::Ready;
+	Status.Fraction = Remaining > 0.f && Duration > 0.f ? FMath::Clamp(1.f - Remaining / Duration, 0.f, 1.f) : 1.f;
+	Status.FillRate = Remaining > 0.f && Duration > 0.f ? 1.f / Duration : 0.f;
+	return Status;
+}
+
 #undef LOCTEXT_NAMESPACE

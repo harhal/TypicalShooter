@@ -11,6 +11,7 @@
 #include "UI/InventoryUISubsystem.h"
 #include "UI/ItemsContainer/ItemsContainer_Presenter.h"
 #include "UI/Slate/InventoryGrid.h"
+#include "UI/Style/HudStyle.h"
 
 void UInventoryGridWidget::AssignPresenter(UItemsContainer_Presenter* InPresenter)
 {
@@ -63,15 +64,11 @@ void UInventoryGridWidget::ReleaseSlateResources(bool bReleaseChildren)
 
 TSharedRef<SWidget> UInventoryGridWidget::RebuildWidget()
 {
-	SlateGrid = SNew(SInventoryGrid)
+	CellBrush = HudStyle::CellBrush();
+	SlateGrid = SNew(SInventoryGrid) // cell / highlight colours default to the HUD style palette
 		.HexSize(HexSize)
 		.GridRadius(PreviewGridRadius)
-		.CellBrush(CellBrush.GetResourceObject() ? &CellBrush : nullptr)
-		.CellColor(CellColor)
-		.HoveredCellColor(HoveredCellColor)
-		.SelectedCellColor(SelectedCellColor)
-		.DropTargetCellColor(DropTargetCellColor)
-		.CursorCellColor(CursorCellColor);
+		.CellBrush(CellBrush.GetResourceObject() ? &CellBrush : nullptr);
 
 	if (UInventoryUISubsystem* UISubsystem = GetUISubsystem(); UISubsystem && !SelectionChangedHandle.IsValid())
 	{

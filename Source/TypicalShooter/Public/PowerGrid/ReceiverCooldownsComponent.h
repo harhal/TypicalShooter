@@ -8,6 +8,8 @@
 #include "PowerGrid/ReceiverSlots.h"
 #include "ReceiverCooldownsComponent.generated.h"
 
+DECLARE_MULTICAST_DELEGATE(FReceiverCooldownsChangedDelegate);
+
 USTRUCT()
 struct FReceiverCooldown
 {
@@ -38,13 +40,21 @@ public:
 	float GetDuration(EReceiverSlot Slot) const;
 	bool IsReady(EReceiverSlot Slot) const { return GetRemaining(Slot) <= 0.f; }
 
+	/** Fires when a cooldown starts (server; clients on replication). Not when it ends - that is a matter of time. */
+	FReceiverCooldownsChangedDelegate& GetChangedDelegate() { return ChangedDelegate; }
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 private:
 	/** Server world time (clients: the game state's estimate; worlds without a game state: local time). */
 	double GetServerTime() const;
 
+	UFUNCTION()
+	void OnRep_Cooldowns();
+
+	FReceiverCooldownsChangedDelegate ChangedDelegate;
+
 	/** One per EReceiverSlot. */
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = OnRep_Cooldowns)
 	TArray<FReceiverCooldown> Cooldowns;
 };

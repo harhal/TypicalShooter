@@ -3,6 +3,8 @@
 
 #include "UI/Slate/InventoryGridItem.h"
 
+#include "UI/Style/HudStyle.h"
+
 #include "Rendering/DrawElements.h"
 #include "SlateOptMacros.h"
 #include "Styling/CoreStyle.h"
@@ -28,7 +30,7 @@ void SInventoryGridItem::Construct(const FArguments& InArgs)
 		+ SOverlay::Slot()
 		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Center)
-		.Padding(FMargin(4.f))
+		.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(Underlay ? 16.f : 4.f); })) // power items: small icon, face spokes visible
 		[
 			SNew(SScaleBox)
 			.Stretch(EStretch::ScaleToFit)
@@ -43,7 +45,8 @@ void SInventoryGridItem::Construct(const FArguments& InArgs)
 		.VAlign(VAlign_Bottom)
 		[
 			SAssignNew(NameTextBlock, STextBlock)
-			.Font(FCoreStyle::GetDefaultFontStyle("Bold", 7))
+			.Font(HudStyle::Font(EHudFont::Tiny))
+			.ColorAndOpacity(HudStyle::Color(EHudColor::Text))
 			.ShadowOffset(FVector2D(1.f, 1.f))
 			.Clipping(EWidgetClipping::ClipToBounds)
 			.Text(FText::GetEmpty())
@@ -86,15 +89,15 @@ void SInventoryGridItem::SetUnderlay(const TOptional<FItemUnderlay>& InUnderlay)
 	if (Underlay != InUnderlay)
 	{
 		Underlay = InUnderlay;
-		Invalidate(EInvalidateWidgetReason::Paint);
+		Invalidate(EInvalidateWidgetReason::Layout); // the icon inset depends on it
 	}
 }
 
 namespace InventoryGridItemPaint
 {
 	constexpr float FrameThickness = 2.f;
-	/** Spoke width as a fraction of the hex size. */
-	constexpr float SpokeWidth = 0.22f;
+	/** Spoke width as a fraction of the hex size: thin like a circuit board track (HUD style R5). */
+	constexpr float SpokeWidth = 0.1f;
 
 	float HexSizeOf(const FVector2D& Size)
 	{
@@ -106,7 +109,7 @@ namespace InventoryGridItemPaint
 	{
 		const FVector2D Size = Geometry.GetLocalSize();
 		const float HexSize = HexSizeOf(Size);
-		const FLinearColor Color = Underlay.bPowered ? PowerGridOverlay::PoweredColor : PowerGridOverlay::UnpoweredColor;
+		const FLinearColor Color = Underlay.bPowered ? PowerGridOverlay::PoweredColor() : PowerGridOverlay::UnpoweredColor();
 		for (int32 Index = 0; Index < HexFaces::Num; ++Index)
 		{
 			const EHexFace Face = HexFaces::FromIndex(Index);
@@ -114,7 +117,7 @@ namespace InventoryGridItemPaint
 			{
 				const TPair<FVector2D, FVector2D> Spoke = PowerGridOverlay::GetFaceSpoke(Size * 0.5f, HexSize, Face);
 				FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(), { Spoke.Key, Spoke.Value },
-					ESlateDrawEffect::None, Color, true, HexSize * SpokeWidth);
+					ESlateDrawEffect::None, Color, false, HexSize * SpokeWidth);
 			}
 		}
 	}

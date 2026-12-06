@@ -1,37 +1,34 @@
 #include "UI/Widget/HealthCounterWidget.h"
 
-#include "AbilitySystemComponent.h"
-#include "AbilitySystemGlobals.h"
-#include "GameFramework/PlayerController.h"
-#include "Shooting/HealthDisplay.h"
-#include "Styling/CoreStyle.h"
-#include "Widgets/Text/STextBlock.h"
-
-UHealthCounterWidget::UHealthCounterWidget()
-{
-	Font = FCoreStyle::GetDefaultFontStyle("Bold", 22);
-}
+#include "UI/CombatHud/Health_Presenter.h"
+#include "UI/Slate/HealthCounter.h"
+#include "UI/Style/HudStyle.h"
 
 void UHealthCounterWidget::ReleaseSlateResources(const bool bReleaseChildren)
 {
 	Super::ReleaseSlateResources(bReleaseChildren);
-	Text.Reset();
+	Counter.Reset();
 }
 
 TSharedRef<SWidget> UHealthCounterWidget::RebuildWidget()
 {
-	Text = SNew(STextBlock)
-		.Font(Font)
-		.ColorAndOpacity(ColorAndOpacity)
-		.ShadowOffset(FVector2D(1.f, 1.f))
-		.Text(TAttribute<FText>::Create(TAttribute<FText>::FGetter::CreateUObject(this, &UHealthCounterWidget::GetText)));
-	return Text.ToSharedRef();
+	PanelBrush = HudStyle::FrameBrush(EHudColor::Frame);
+	Counter = SNew(SHealthCounter).FontRole(FontRole).BarSize(BarSize).BarFrame(BarFrame).PanelBrush(&PanelBrush);
+	if (!Presenter)
+	{
+		Presenter = NewObject<UHealth_Presenter>(this);
+	}
+	Presenter->SetView(Counter);
+	FollowOwningPawn();
+	return Counter.ToSharedRef();
 }
 
-FText UHealthCounterWidget::GetText() const
+void UHealthCounterWidget::HandlePawnChanged(APawn* Pawn)
 {
-	const APlayerController* Player = GetOwningPlayer();
-	const UAbilitySystemComponent* Asc = Player
-		? UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Player->GetPawn()) : nullptr;
-	return Asc ? HealthDisplay::GetHealthText(*Asc) : FText::GetEmpty();
+	Presenter->SetModel(FindModel(Pawn, UHealth_Model::StaticClass()));
+}
+
+TOptional<float> UHealthCounterWidget::GetBarPercent() const
+{
+	return Counter.IsValid() ? Counter->GetFraction() : 0.f;
 }

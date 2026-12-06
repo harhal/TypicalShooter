@@ -6,9 +6,9 @@
 
 #define LOCTEXT_NAMESPACE "AmmoDisplay"
 
-FText AmmoDisplay::GetReserveText(const UAbilitySystemComponent& Asc)
+TArray<FHudAmmoReserve> AmmoDisplay::GetReserves(const UAbilitySystemComponent& Asc)
 {
-	TArray<FText> Lines;
+	TArray<FHudAmmoReserve> Reserves;
 	for (const FGameplayTag& AmmoType : ShootingTags::GetAmmoTypes())
 	{
 		const FGameplayAttribute Reserve = UAmmoAttributeSet::GetReserveAttribute(AmmoType);
@@ -18,10 +18,25 @@ FText AmmoDisplay::GetReserveText(const UAbilitySystemComponent& Asc)
 		{
 			FString Kind = AmmoType.ToString();
 			Kind.Split(TEXT("."), nullptr, &Kind, ESearchCase::CaseSensitive, ESearchDir::FromEnd);
-			Lines.Add(FText::Format(LOCTEXT("Line", "{0}: {1}"), FText::FromString(Kind), FText::AsNumber(Amount)));
+			Reserves.Add({ FText::FromString(Kind), Amount });
 		}
 	}
+	return Reserves;
+}
+
+FText AmmoDisplay::FormatReserves(const TArray<FHudAmmoReserve>& Reserves)
+{
+	TArray<FText> Lines;
+	for (const FHudAmmoReserve& Reserve : Reserves)
+	{
+		Lines.Add(FText::Format(LOCTEXT("Line", "{0}: {1}"), Reserve.Kind, FText::AsNumber(Reserve.Amount)));
+	}
 	return FText::Join(FText::FromString(TEXT("\n")), Lines);
+}
+
+FText AmmoDisplay::GetReserveText(const UAbilitySystemComponent& Asc)
+{
+	return FormatReserves(GetReserves(Asc));
 }
 
 #undef LOCTEXT_NAMESPACE

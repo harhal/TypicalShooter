@@ -8,6 +8,8 @@
 #include "Input/DragAndDrop.h"
 #include "UI/ItemsContainer/ItemsContainer_View.h"
 #include "UI/PowerGrid/PowerGridDisplay.h"
+#include "UI/Style/HudColors.h"
+#include "UI/Style/HudColors.h"
 #include "Widgets/SCompoundWidget.h"
 
 class SHhGridPanel;
@@ -60,11 +62,11 @@ public:
 		: _HexSize(50.f)
 		, _GridRadius(1)
 		, _CellBrush(nullptr)
-		, _CellColor(FLinearColor(1.f, 1.f, 1.f, 0.25f))
-		, _HoveredCellColor(FLinearColor(1.f, 1.f, 1.f, 0.3f))
-		, _SelectedCellColor(FLinearColor(1.f, 0.75f, 0.2f, 0.5f))
-		, _DropTargetCellColor(FLinearColor(0.3f, 1.f, 0.4f, 0.5f))
-		, _CursorCellColor(FLinearColor(0.3f, 0.7f, 1.f, 0.6f))
+		, _CellColor(HudColors::ForGrid().Cell)
+		, _HoveredCellColor(HudColors::ForGrid().Hovered)
+		, _SelectedCellColor(HudColors::ForGrid().Selected)
+		, _DropTargetCellColor(HudColors::ForGrid().DropTarget)
+		, _CursorCellColor(HudColors::ForGrid().Cursor)
 	{ }
 		SLATE_ARGUMENT(float, HexSize)
 		/** Radius shown until a presenter sets the model's one. */

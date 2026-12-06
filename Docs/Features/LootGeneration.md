@@ -146,7 +146,7 @@ UI редкости и подложки; тестовый лут в контей
 - Project Settings → Game → Loot: кривая множителя уровня.
 - Data Assets классов `LootItemTemplate`, `LootModifier`, `LootRarity`, `LootTable`.
 - Экземпляр `BP_ItemsContainer` на уровне: категория Loot — `LootTable`, `LootLevel`, `LootSeed`.
-- Тестовый контент в `Content/Inventory/Loot` (иконки — заглушка `T_UE_Logo_M`):
+- Тестовый контент в `Content/Inventory/Loot` (иконки — пиксельные `/Game/UI/Icons`, цвета редкостей — шкала палитры, см. [HudStyle.md](HudStyle.md)):
   - редкости `DA_Rarity_Common` (серая, слот тир 1), `DA_Rarity_Rare` (синяя, 2 слота тир 1), `DA_Rarity_Epic`
     (фиолетовая, тир 2 + тир 1); все слоты — `Loot.Modifier.Attack`;
   - модификаторы — бонусы характеристик персонажа (`DA_Mod_WeaponDamage_T1/T2`, `FireRate_T1`, `GrenadeRadius_T1`,

@@ -38,6 +38,7 @@ public class TypicalShooter : ModuleRules
 		{
 			PrivateDependencyModuleNames.Add("UnrealEd"); // PIE latent commands in automation tests
 			PrivateDependencyModuleNames.AddRange(new string[] { "StateTreeEditorModule", "PropertyBindingUtils" }); // BuildEnemyStateTree commandlet
+			PrivateDependencyModuleNames.Add("UMGEditor"); // ImportHudAssets commandlet (restyles widget blueprints)
 		}
 
 		PublicIncludePaths.AddRange(new string[] {

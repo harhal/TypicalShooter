@@ -1,36 +1,55 @@
-// HUD ammo counter: the owning player's reserve per ammo kind (AmmoDisplay::GetReserveText) and, under it, the state of
-// the grenade / shield slots (ReceiverStatusDisplay, receiver abilities R19), read every frame from the pawn.
+// HUD ammo counter (UMG wrapper, MVP), in a frame: SAmmoReserveCounter shows the reserve per ammo kind
+// (UAmmoReserve_Presenter, model UAmmoReserveComponent); under it SReceiverSlotBars shows the grenade / shield slots
+// (UReceiverSlots_Presenter, model UReceiverSlotsStatusComponent) - full bar when ready, refilling in the danger colour
+// while cooling down, the capacity left of a raised shield, hidden without a working receiver. Both models come from the
+// owning player's pawn. Font and colours from the HUD style.
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Components/Widget.h"
-#include "Fonts/SlateFontInfo.h"
+#include "UI/Style/HudStyleSettings.h"
+#include "UI/Widget/PawnHudWidget.h"
 #include "AmmoCounterWidget.generated.h"
 
-class STextBlock;
+class SAmmoReserveCounter;
+class SReceiverSlotBars;
+class UAmmoReserve_Presenter;
+class UReceiverSlots_Presenter;
 
 UCLASS()
-class TYPICALSHOOTER_API UAmmoCounterWidget : public UWidget
+class TYPICALSHOOTER_API UAmmoCounterWidget : public UPawnHudWidget
 {
 	GENERATED_BODY()
 
 public:
-	UAmmoCounterWidget();
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
-	FSlateFontInfo Font;
+	EHudFont FontRole = EHudFont::Counter;
 
+	/** Font of the grenade / shield labels. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
-	FSlateColor ColorAndOpacity = FSlateColor(FLinearColor::White);
+	EHudFont SlotFontRole = EHudFont::Small;
+
+	/** Grenade / shield bar size in screen pixels (inside the frame). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
+	FVector2D SlotBarSize = FVector2D(120.f, 6.f);
 
 	virtual void ReleaseSlateResources(bool bReleaseChildren) override;
 
 protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
+	virtual void HandlePawnChanged(APawn* Pawn) override;
 
 private:
-	FText GetText() const;
+	UPROPERTY(Transient)
+	TObjectPtr<UAmmoReserve_Presenter> ReservePresenter;
 
-	TSharedPtr<STextBlock> Text;
+	UPROPERTY(Transient)
+	TObjectPtr<UReceiverSlots_Presenter> SlotsPresenter;
+
+	/** Frame behind the counter; a property so its texture stays referenced. */
+	UPROPERTY(Transient)
+	FSlateBrush PanelBrush;
+
+	TSharedPtr<SAmmoReserveCounter> ReserveView;
+	TSharedPtr<SReceiverSlotBars> SlotsView;
 };

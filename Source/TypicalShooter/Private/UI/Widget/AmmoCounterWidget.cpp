@@ -1,46 +1,46 @@
 #include "UI/Widget/AmmoCounterWidget.h"
 
-#include "AbilitySystemComponent.h"
-#include "AbilitySystemGlobals.h"
-#include "GameFramework/Pawn.h"
-#include "GameFramework/PlayerController.h"
-#include "PowerGrid/ReceiverStatusDisplay.h"
-#include "Shooting/AmmoDisplay.h"
-#include "Styling/CoreStyle.h"
-#include "Widgets/Text/STextBlock.h"
-
-UAmmoCounterWidget::UAmmoCounterWidget()
-{
-	Font = FCoreStyle::GetDefaultFontStyle("Bold", 22);
-}
+#include "UI/CombatHud/AmmoReserve_Presenter.h"
+#include "UI/CombatHud/ReceiverSlots_Presenter.h"
+#include "UI/Slate/AmmoReserveCounter.h"
+#include "UI/Slate/ReceiverSlotBars.h"
+#include "UI/Style/HudStyle.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/SBoxPanel.h"
 
 void UAmmoCounterWidget::ReleaseSlateResources(const bool bReleaseChildren)
 {
 	Super::ReleaseSlateResources(bReleaseChildren);
-	Text.Reset();
+	ReserveView.Reset();
+	SlotsView.Reset();
 }
 
 TSharedRef<SWidget> UAmmoCounterWidget::RebuildWidget()
 {
-	Text = SNew(STextBlock)
-		.Font(Font)
-		.ColorAndOpacity(ColorAndOpacity)
-		.ShadowOffset(FVector2D(1.f, 1.f))
-		.Text(TAttribute<FText>::Create(TAttribute<FText>::FGetter::CreateUObject(this, &UAmmoCounterWidget::GetText)));
-	return Text.ToSharedRef();
+	ReserveView = SNew(SAmmoReserveCounter).FontRole(FontRole);
+	SlotsView = SNew(SReceiverSlotBars).FontRole(SlotFontRole).BarSize(SlotBarSize);
+	if (!ReservePresenter)
+	{
+		ReservePresenter = NewObject<UAmmoReserve_Presenter>(this);
+		SlotsPresenter = NewObject<UReceiverSlots_Presenter>(this);
+	}
+	ReservePresenter->SetView(ReserveView);
+	SlotsPresenter->SetView(SlotsView);
+	FollowOwningPawn();
+
+	PanelBrush = HudStyle::FrameBrush(EHudColor::Frame);
+	return SNew(SBorder)
+		.BorderImage(&PanelBrush)
+		.Padding(HudStyle::FramePadding())
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[ReserveView.ToSharedRef()]
+			+ SVerticalBox::Slot().AutoHeight()[SlotsView.ToSharedRef()]
+		];
 }
 
-FText UAmmoCounterWidget::GetText() const
+void UAmmoCounterWidget::HandlePawnChanged(APawn* Pawn)
 {
-	const APlayerController* Player = GetOwningPlayer();
-	const APawn* Pawn = Player ? Player->GetPawn() : nullptr;
-	const UAbilitySystemComponent* Asc = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Pawn);
-	if (!Asc)
-	{
-		return FText::GetEmpty();
-	}
-	// Grenade / shield state under the reserve (receiver abilities R19).
-	TArray<FText> Parts = { AmmoDisplay::GetReserveText(*Asc), ReceiverStatusDisplay::GetText(*Pawn) };
-	Parts.RemoveAll([](const FText& Part) { return Part.IsEmpty(); });
-	return FText::Join(FText::FromString(TEXT("\n")), Parts);
+	ReservePresenter->SetModel(FindModel(Pawn, UAmmoReserve_Model::StaticClass()));
+	SlotsPresenter->SetModel(FindModel(Pawn, UReceiverSlots_Model::StaticClass()));
 }
