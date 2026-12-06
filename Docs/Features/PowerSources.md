@@ -82,10 +82,11 @@
   `TypicalShooter.PowerSources.Refill.Battery`, `.Soul`, `.Resource.BatteryItem`. Показ «заряжена / разряжена» в UI —
   в итерации 13.
 - [x] 4. Запасённый заряд приёмника и заряжание от всех питающих источников, автозаряжание при появлении питания (R7,
-  R8) — тест: `TypicalShooter.PowerSources.ReceiverCharge.*`. Условие «не на перезарядке» добавится в итерации 6;
+  R8) — тест: `TypicalShooter.PowerSources.ReceiverCharge.*`. Условие «не на перезарядке» — в итерации 6;
   пока использование ещё не тратит запасённый заряд (итерации 6, 7), абилки по-прежнему платят источникам за выстрел.
 - [x] 5. Выдача абилки по «запитан или заряжен» (R9) — тест: `TypicalShooter.PowerSources.ReceiverCharge.KeepsAbility`
-- [ ] 6. Граната и щит тратят запасённый заряд, перевзвод после кулдауна (R11) — тесты гранаты / щита
+- [x] 6. Граната и щит тратят запасённый заряд, перевзвод после кулдауна (R11) — тесты `Grenade.Ability.UsesStoredCharge`,
+  `Shield.Ability`
 - [ ] 7. Магазин оружия: размер, расход патрона за выстрел, автоперезарядка, время перезарядки (R10) — тест:
   `TypicalShooter.PowerSources.Magazine*`
 - [ ] 8. Кнопка перезарядки R / B (R10) — тест: `TypicalShooter.PowerSources.Magazine.ReloadInput`, `Shooting.Flow`
@@ -132,6 +133,11 @@
   ничего не происходит, а любое изменение сети (источник восполнился, перестановка) заряжает его сам.
 - **Выдача абилки** — `UPowerGridComponent::GetUsableReceiver(Slot)`: приёмник своего типа в слоте, который работает
   (`GetActiveReceiver`) или заряжен; `UReceiverAbilitiesComponent` выдаёт абилку ему (R9).
+- **Граната и щит** (R11): активация требует запасённого заряда (`PowerSourceCharge::IsReceiverCharged` в
+  `CanActivateAbility`); серия гранат тратит его целиком, щит — при поднятии, источникам за бросок / щит не платят.
+  Списывается **после** `EndAbility`: иначе неподключённый приёмник лишился бы абилки посреди серии. Заряжание ждёт, пока
+  слот на кулдауне или щит поднят (`IsSlotIdle`); `UReceiverChargeComponent` слушает `UReceiverCooldownsComponent` и
+  ставит таймер на ближайший конец кулдауна.
 - **Отображение** — `FPowerCellDisplay::Charge` (заряды / ёмкость) в наложении сети («2 [1/4]») и строка мощности в
   инфо-панели («Power 2, charge 1/4»).
 - **Лут** — `FLootSourceParams`: `Power`, `Capacity`, `Refill` (фиксирован в шаблоне), `RefillTime`; плейсхолдер
@@ -160,6 +166,9 @@ _Заполняется по ходу итераций._ Пока ассеты �
   при возвращении питания), `OnlyWorkingInSlot` (недопитанный, чужой слот, вне слота — не заряжается; перенос в свой
   слот заряжает; заряд переносится в контейнер), `KeepsAbility` (заряженный без питания держит абилку, без заряда и
   питания — нет, вне слота — нет), `OnCharacter`.
+- `Grenade.Ability.UsesStoredCharge` (заряд держится всю серию и тратится в конце, источник за серию не платит, на
+  кулдауне нет перезаряда, после — заряжается сам; без питания заряженный бросает всю серию, потом без абилки),
+  `Shield.Ability` (поднятие тратит заряд, пока поднят и на кулдауне — не заряжается, после кулдауна — заряжается).
 - Затронуты: `PowerGrid.Component.EmptyChargedSource`, `Inventory.UI.PowerGridDisplay` / `PowerItemInfo`,
   `PowerGrid.Overlay`, `Grenade.Ability.UsesCharge`, `Shield.Ability`, `Loot.Generator.PowerParams.Source`, `Loot.Info*`.
 

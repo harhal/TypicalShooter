@@ -1,6 +1,6 @@
 // Grenade ability (receiver abilities R4, R5, R13, R16): a powered grenade receiver in the grenade slot grants a throw
 // on RMB / LT; a press throws a series of pattern throws, then the slot cools down (Grenade Cooldown shortens it);
-// every throw is a use that the feeding sources pay for. Ticking bare world, no PIE.
+// a series spends the receiver's stored charge, recharged from its sources after the cooldown. Ticking bare world, no PIE.
 
 #include "Misc/AutomationTest.h"
 
@@ -8,6 +8,7 @@
 
 #include "Grenade/GrenadeGameplayAbility.h"
 #include "Grenade/GrenadeProjectile.h"
+#include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "Shooting/ShootingTags.h"
 #include "Stats/CharacterStatsAttributeSet.h"
@@ -40,6 +41,7 @@ namespace GrenadeAbilityTest
 			Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Character));
 			Cooldowns = NewObject<UReceiverCooldownsComponent>(Character);
 			Cooldowns->RegisterComponent();
+			NewObject<UReceiverChargeComponent>(Character)->RegisterComponent();
 			F.World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([this](AActor* Spawned)
 			{
 				if (AGrenadeProjectile* Grenade = Cast<AGrenadeProjectile>(Spawned))
@@ -92,7 +94,7 @@ bool FGrenadeAbilitySeriesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGrenadeAbilityClipTest, "TypicalShooter.Grenade.Ability.UsesCharge", ShootingTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGrenadeAbilityClipTest, "TypicalShooter.Grenade.Ability.UsesStoredCharge", ShootingTest::Flags)
 bool FGrenadeAbilityClipTest::RunTest(const FString& Parameters)
 {
 	using namespace GrenadeAbilityTest;
@@ -102,14 +104,32 @@ bool FGrenadeAbilityClipTest::RunTest(const FString& Parameters)
 	FPowerSourceParams& SourceParams = Source.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Source;
 	SourceParams.Capacity = 5;
 	UInventoryItem* Core = A.Inventory->AddItem(Source, FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(GrenadeReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
+	UInventoryItem* Receiver = A.Inventory->AddItem(GrenadeReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
 	F.Tick(1.f / 60.f);
 
-	TestEqual(TEXT("The source starts full"), Core->GetCharge(), 5);
+	TestEqual(TEXT("The receiver charged from the source (power sources R8)"), Receiver->GetCharge(), 1);
+	TestEqual(TEXT("... for 1 charge"), Core->GetCharge(), 4);
 	TestTrue(TEXT("Throw"), A.Throw());
-	TestEqual(TEXT("The first throw is one use, whatever the grenade count (R4)"), Core->GetCharge(), 4);
+	TestEqual(TEXT("The charge is held while the series goes on"), Receiver->GetCharge(), 1);
 	F.Tick(0.15f);
-	TestEqual(TEXT("Every throw of the series is a use"), Core->GetCharge(), 3);
+	TestEqual(TEXT("The finished series spent the stored charge (power sources R11)"), Receiver->GetCharge(), 0);
+	TestEqual(TEXT("The whole series is one use: the source pays nothing more"), Core->GetCharge(), 4);
+	TestEqual(TEXT("Both throws went out"), A.Grenades.Num(), 4);
+	F.Tick(0.5f);
+	TestEqual(TEXT("No recharge during the cooldown (R8)"), Receiver->GetCharge(), 0);
+	TestFalse(TEXT("... and no throw"), A.Throw());
+	F.Tick(0.6f);
+	TestEqual(TEXT("After the cooldown it charges by itself"), Receiver->GetCharge(), 1);
+	TestEqual(TEXT("... paying 1"), Core->GetCharge(), 3);
+
+	Core->SetCharge(0);
+	A.Grenades.Reset();
+	TestTrue(TEXT("Charged but unpowered: it still throws (R9)"), A.Throw());
+	F.Tick(0.15f);
+	TestEqual(TEXT("... the whole series"), A.Grenades.Num(), 4);
+	F.Tick(1.5f);
+	TestEqual(TEXT("Without power it stays uncharged after the cooldown"), Receiver->GetCharge(), 0);
+	TestNull(TEXT("... and has no ability"), A.FindSpec(EAttackInputID::Grenade));
 	return true;
 }
 

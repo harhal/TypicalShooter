@@ -27,7 +27,9 @@ bool UShieldGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandle
 	const UShieldComponent* Shield = Avatar ? Avatar->FindComponentByClass<UShieldComponent>() : nullptr;
 	const UReceiverCooldownsComponent* Cooldowns = Avatar ? Avatar->FindComponentByClass<UReceiverCooldownsComponent>() : nullptr;
 	// A second press while the shield is up does nothing (R17).
+	// Raising needs the receiver's stored charge (power sources R11).
 	return Shield && !Shield->IsUp() && (!Cooldowns || Cooldowns->IsReady(EReceiverSlot::Shield))
+		&& PowerSourceCharge::IsReceiverCharged(PowerSourceCharge::FindSpecSourceObject(Handle, ActorInfo))
 		&& Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
 }
 
@@ -44,7 +46,13 @@ void UShieldGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 		FShieldSnapshot Snapshot = FShieldSnapshot::Make(*Params, *Asc);
 		Snapshot.Curse = FPowerReceiverParams::Find(GetCurrentSourceObject())->Curse;
 		Shield->Raise(Snapshot);
-		PowerSourceCharge::SpendForUseOf(Avatar, GetCurrentSourceObject());
 	}
+	const UObject* Receiver = GetCurrentSourceObject();
+	const bool bRaised = Shield && Shield->IsUp();
 	EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
+	// Raising spends the stored charge; after ending, since an unpowered receiver loses its ability (power sources R11).
+	if (bRaised && HasAuthority(&ActivationInfo))
+	{
+		PowerSourceCharge::SpendReceiverCharge(Receiver, 1);
+	}
 }

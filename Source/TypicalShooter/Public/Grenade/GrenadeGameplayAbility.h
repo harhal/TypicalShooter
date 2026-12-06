@@ -41,10 +41,12 @@ public:
 
 private:
 	void ThrowNext();
-	/** One throw: a grenade per pattern point, then a use of the receiver. */
+	/** One throw: a grenade per pattern point. */
 	void ThrowOnce(const FGrenadeParams& Params);
 	void Finish();
 
 	int32 ThrowsLeft = 0;
+	/** A series started on the server: its end spends the receiver's stored charge (power sources R11). */
+	bool bSeriesStarted = false;
 	FTimerHandle Timer;
 };
