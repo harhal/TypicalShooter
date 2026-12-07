@@ -17,6 +17,8 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelBuilder.h"
 #include "LevelGen/LevelExit.h"
+#include "Enemies/EnemyCharacter.h"
+#include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
@@ -164,6 +166,66 @@ bool FLevelRoomsLockedDoorsTest::RunTest(const FString& Parameters)
 			TestFalse(TEXT("Broken doors stay closed"), Builder->GetDoors()[Index]->IsOpen());
 		}
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsSecretRoomTest, "TypicalShooter.LevelRooms.SecretRoom",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsBuilderTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	ULevelBiome* Biome = MakeBiome();
+	FEnemyWave Wave;
+	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+	Biome->Rooms.ArenaWavePool = {{{Wave}}};
+	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	Builder->Biome = Biome;
+	Builder->bGenerateOnBeginPlay = false;
+	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f, 1.f, 0.f);
+	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 1.f, 0.f);
+	Builder->FinishSpawning(FTransform::Identity);
+	Builder->GenerateAndBuild(3);
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+
+	const int32 ArenaBlocks = Layout.Blocks.FilterByPredicate([](const FLevelBlock& Block) { return Block.IsArena(); }).Num();
+	TestEqual(TEXT("An arena actor per arena block"), Builder->GetArenas().Num(), ArenaBlocks);
+	const int32 SecretRoom = Layout.Blocks.IndexOfByPredicate([](const FLevelBlock& Block) { return Block.Kind == ELevelRoomKind::Secret; });
+	if (!TestNotEqual(TEXT("A secret room"), SecretRoom, int32(INDEX_NONE)))
+	{
+		return false;
+	}
+	const int32 ArenaBlock = Layout.Blocks[SecretRoom].Owner;
+	ALevelArena* Arena = *Builder->GetArenas().FindByPredicate([&](const ALevelArena* Item) { return Item->Cells == Layout.Blocks[ArenaBlock].Cells; });
+	const int32 SecretDoorIndex = Layout.FindDoor(SecretRoom, ArenaBlock);
+	ALevelDoor* SecretDoor = Builder->GetDoors()[SecretDoorIndex];
+	TestEqual(TEXT("The secret wall is a secret door"), SecretDoor->GetState(), ELevelDoorState::Secret);
+	TestTrue(TEXT("The arena opens it"), Arena->SecretDoors.Contains(SecretDoor));
+	TestEqual(TEXT("The arena locks its arena doors"), Arena->Doors.Num(),
+		Layout.GetDoorsOf(ArenaBlock).FilterByPredicate([&](int32 Door) { return Layout.Doors[Door].State == ELevelDoorState::Arena; }).Num());
+	const int32 RewardCount = Layout.Rewards.FilterByPredicate([&](const FLevelRewardSpot& Reward) { return Reward.Arena == ArenaBlock; }).Num();
+	TestEqual(TEXT("The arena carries its rewards"), Arena->Rewards.Num(), RewardCount);
+	TestEqual(TEXT("Waves from the biome's pool"), Arena->Waves.Num(), 1);
+
+	APawn* Player = World.SpawnActor<ADefaultPawn>(Builder->GetGeometry().GetCellLocation(Layout.Blocks[ArenaBlock].Cells[0]) + FVector(0.f, 0.f, 90.f), FRotator::ZeroRotator);
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("Entering starts the fight"), Arena->IsFighting());
+	TestFalse(TEXT("The secret wall stays shut"), SecretDoor->IsOpen());
+	Fixture.Tick(2.f);
+	for (TActorIterator<AEnemyCharacter> It(&World); It; ++It)
+	{
+		It->Destroy();
+	}
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("Cleared"), Arena->IsCleared());
+	TestTrue(TEXT("The secret wall opens"), SecretDoor->IsOpen());
+	const FLevelCell SecretCell = Layout.Blocks[SecretRoom].Cells[0];
+	TestTrue(TEXT("A reward waits in the secret room"), Arena->GetRewardContainers().ContainsByPredicate([&](const AItemsContainer* Container)
+	{
+		return Builder->GetGeometry().FindCell(Container->GetActorLocation()) == SecretCell;
+	}));
+	Player->Destroy();
 	return true;
 }
 

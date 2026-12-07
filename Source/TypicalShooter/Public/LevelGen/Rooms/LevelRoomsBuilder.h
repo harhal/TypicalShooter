@@ -1,4 +1,4 @@
-// Generates a layered level (LevelRooms) from a biome and builds it in the world: static pieces on every machine, doors,
+﻿// Generates a layered level (LevelRooms) from a biome and builds it in the world: static pieces on every machine, doors,
 // elevator exits and (server) the gameplay actors; using an exit rebuilds in place with the next level's parameters.
 
 #pragma once
@@ -12,6 +12,7 @@
 #include "LevelRoomsBuilder.generated.h"
 
 class AItemsContainer;
+class ALevelArena;
 class ALevelDoor;
 class ALevelExit;
 class ALevelMechanism;
@@ -76,6 +77,8 @@ public:
 	const TArray<TObjectPtr<ALevelMechanism>>& GetMechanisms() const { return Mechanisms; }
 	/** Server: containers holding the mechanisms' keys, by layout mechanism spot (nullptr without a key block). */
 	const TArray<TObjectPtr<AItemsContainer>>& GetKeyContainers() const { return KeyContainers; }
+	/** Server: an arena actor per arena block, in block order. */
+	const TArray<TObjectPtr<ALevelArena>>& GetArenas() const { return Arenas; }
 	/** Server: the main exit first. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
 
@@ -95,6 +98,9 @@ private:
 	ALevelMechanism* SpawnMechanism(const struct FLevelMechanismSpot& Spot);
 	AItemsContainer* SpawnKeyContainer(const FLevelMechanismSpot& Spot, const ALevelMechanism& Mechanism, int32 KeysInBlock);
 	void OnMechanismChanged(ALevelMechanism* Mechanism);
+	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
+	void SetUpArenas();
+	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random);
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
@@ -123,6 +129,9 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AItemsContainer>> KeyContainers;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelArena>> Arenas;
 
 	FLevelRoomLayout Layout;
 	FLevelRoomGeometry Geometry;

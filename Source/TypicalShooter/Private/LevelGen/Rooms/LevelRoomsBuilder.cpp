@@ -14,6 +14,7 @@
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelGeometry.h"
 #include "ItemsContainer.h"
+#include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
@@ -68,6 +69,7 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	ForceNetUpdate();
 	SetUpDoors();
 	SetUpMechanisms();
+	SetUpArenas();
 	SetUpExits();
 	MovePlayersToEntrance();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Room level built: seed %d, %d blocks, %d doors, %d pieces"), Layout.Seed, Layout.Blocks.Num(),
@@ -292,4 +294,5 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(Exits);
 	DestroyAll(Mechanisms);
 	DestroyAll(KeyContainers);
+	DestroyAll(Arenas);
 }
