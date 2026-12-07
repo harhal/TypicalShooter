@@ -21,6 +21,7 @@ class UWeaponKickComponent;
 class UReceiverCooldownsComponent;
 class UPowerSourceRefillComponent;
 class UReceiverChargeComponent;
+class UPowerSourcesStatusComponent;
 class UShieldComponent;
 class UGameplayAbility;
 class UGameplayEffect;
@@ -163,6 +164,10 @@ protected:
 	/** Charges the receivers working in their slots from the sources feeding them (power sources R7, R8). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UReceiverChargeComponent> ReceiverCharge;
+
+	/** HUD model of the power sources (power sources R13). */
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UPowerSourcesStatusComponent> PowerSourcesStatus;
 
 	/** HUD model of the ammo reserve (combat HUD MVP). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")

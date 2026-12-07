@@ -2,8 +2,11 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
+#include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "Net/UnrealNetwork.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/PowerSourceCharge.h"
 #include "PowerGrid/PowerSourceResource.h"
@@ -13,11 +16,23 @@
 UPowerSourceRefillComponent::UPowerSourceRefillComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
+	SetIsReplicatedByDefault(true);
+}
+
+void UPowerSourceRefillComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UPowerSourceRefillComponent, Refills);
 }
 
 bool UPowerSourceRefillComponent::IsRefilling(const UInventoryItem* Item) const
 {
-	return Refills.Contains(Item);
+	return FindRefill(Item) != nullptr;
+}
+
+const FPowerSourceRefill* UPowerSourceRefillComponent::FindRefill(const UInventoryItem* Item) const
+{
+	return Item ? Refills.FindByPredicate([Item](const FPowerSourceRefill& Refill) { return Refill.Item == Item; }) : nullptr;
 }
 
 bool UPowerSourceRefillComponent::IsWaiting(const UInventoryItem* Item) const
@@ -26,16 +41,23 @@ bool UPowerSourceRefillComponent::IsWaiting(const UInventoryItem* Item) const
 	return InventoryPtr && NeedsRefill(Item) && InventoryPtr->GetItemLocation(Item).IsSet();
 }
 
+double UPowerSourceRefillComponent::GetServerTime() const
+{
+	const UWorld* World = GetWorld();
+	const AGameStateBase* GameState = World ? World->GetGameState() : nullptr;
+	return GameState ? GameState->GetServerWorldTimeSeconds() : (World ? World->GetTimeSeconds() : 0.0);
+}
+
 void UPowerSourceRefillComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	AActor* Owner = GetOwner();
 	UInventoryComponent* InventoryPtr = Owner ? Owner->FindComponentByClass<UInventoryComponent>() : nullptr;
+	Inventory = InventoryPtr;
 	if (!InventoryPtr || !Owner->HasAuthority())
 	{
-		return;
+		return; // clients only read the replicated refills
 	}
-	Inventory = InventoryPtr;
 	AddedHandle = InventoryPtr->GetItemAddedDelegate().AddUObject(this, &ThisClass::HandleItemAdded);
 	RemovedHandle = InventoryPtr->GetItemRemovedDelegate().AddUObject(this, &ThisClass::HandleItemRemoved);
 	StateChangedHandle = InventoryPtr->GetItemStateChangedDelegate().AddUObject(this, &ThisClass::HandleItemStateChanged);
@@ -63,11 +85,12 @@ void UPowerSourceRefillComponent::EndPlay(const EEndPlayReason::Type EndPlayReas
 	// Also reached from BeginDestroy, when the world may already be gone.
 	if (const UWorld* World = GetWorld())
 	{
-		for (TPair<TObjectKey<UInventoryItem>, FTimerHandle>& Refill : Refills)
+		for (TPair<TObjectKey<UInventoryItem>, FTimerHandle>& Timer : RefillTimers)
 		{
-			World->GetTimerManager().ClearTimer(Refill.Value);
+			World->GetTimerManager().ClearTimer(Timer.Value);
 		}
 	}
+	RefillTimers.Reset();
 	Refills.Reset();
 	Super::EndPlay(EndPlayReason);
 }
@@ -125,7 +148,8 @@ bool UPowerSourceRefillComponent::TryStartRefill(UInventoryItem& Item)
 	{
 		return false;
 	}
-	FTimerHandle& Timer = Refills.Add(&Item);
+	Refills.Add({ &Item, GetServerTime() + Source->RefillTime, Source->RefillTime });
+	FTimerHandle& Timer = RefillTimers.Add(&Item);
 	const FTimerDelegate Finish = FTimerDelegate::CreateUObject(this, &ThisClass::FinishRefill, TWeakObjectPtr<UInventoryItem>(&Item));
 	if (Source->RefillTime > 0.f)
 	{
@@ -135,16 +159,22 @@ bool UPowerSourceRefillComponent::TryStartRefill(UInventoryItem& Item)
 	{
 		Timer = GetWorld()->GetTimerManager().SetTimerForNextTick(Finish);
 	}
+	RefillsChangedDelegate.Broadcast();
 	return true;
 }
 
 void UPowerSourceRefillComponent::FinishRefill(const TWeakObjectPtr<UInventoryItem> Item)
 {
 	UInventoryItem* Source = Item.Get();
-	Refills.Remove(Source);
+	RefillTimers.Remove(Source);
+	const bool bRemoved = RemoveRefill(Source);
 	if (const FPowerSourceParams* Params = PowerSourceCharge::FindChargedSource(Source))
 	{
 		Source->SetCharge(Params->Capacity);
+	}
+	if (bRemoved)
+	{
+		RefillsChangedDelegate.Broadcast();
 	}
 }
 
@@ -152,14 +182,29 @@ void UPowerSourceRefillComponent::CancelRefill(const UInventoryItem* Item)
 {
 	FTimerHandle Timer;
 	const UWorld* World = GetWorld();
-	if (Refills.RemoveAndCopyValue(Item, Timer) && World)
+	if (RefillTimers.RemoveAndCopyValue(Item, Timer) && World)
 	{
 		World->GetTimerManager().ClearTimer(Timer);
 	}
+	if (RemoveRefill(Item))
+	{
+		RefillsChangedDelegate.Broadcast();
+	}
+}
+
+bool UPowerSourceRefillComponent::RemoveRefill(const UInventoryItem* Item)
+{
+	// Entries of items gone meanwhile go too.
+	return Refills.RemoveAll([Item](const FPowerSourceRefill& Refill) { return !Refill.Item || Refill.Item == Item; }) > 0;
 }
 
 bool UPowerSourceRefillComponent::NeedsRefill(const UInventoryItem* Item) const
 {
 	const FPowerSourceParams* Source = PowerSourceCharge::FindChargedSource(Item);
 	return Source && Source->Refill != EPowerSourceRefill::None && Item->GetCharge() <= 0 && !IsRefilling(Item);
+}
+
+void UPowerSourceRefillComponent::OnRep_Refills()
+{
+	RefillsChangedDelegate.Broadcast();
 }
