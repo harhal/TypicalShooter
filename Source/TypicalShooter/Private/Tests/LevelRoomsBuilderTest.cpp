@@ -19,6 +19,8 @@
 #include "LevelGen/LevelExit.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/Rooms/LevelBonusElevator.h"
+#include "PowerGrid/PowerSourceItems.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
@@ -87,7 +89,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 
 	const FLevelCell Entrance = Layout.Blocks[Layout.Entrance].Cells[0];
 	TestEqual(TEXT("The player stands in the entrance elevator"), Builder->GetGeometry().FindCell(Player->GetActorLocation()), Entrance);
-	if (!TestEqual(TEXT("One exit: the main elevator"), Builder->GetExits().Num(), 1))
+	if (!TestEqual(TEXT("Exits: the main elevator, then the bonus ones"), Builder->GetExits().Num(), 1 + Layout.BonusElevators.Num()))
 	{
 		return false;
 	}
@@ -226,6 +228,86 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 		return Builder->GetGeometry().FindCell(Container->GetActorLocation()) == SecretCell;
 	}));
 	Player->Destroy();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsBonusElevatorTest, "TypicalShooter.LevelRooms.BonusElevator",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsBuilderTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	ULevelBiome* Biome = MakeBiome();
+	FEnemyWave Wave;
+	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+	Biome->Rooms.ArenaWavePool = {{{Wave}}};
+	Biome->Rooms.BossClass = AEnemyCharacter::StaticClass();
+	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	Builder->Biome = Biome;
+	Builder->Seed = 5;
+	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f, 0.f, 1.f);
+	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 0.f, 1.f);
+	Builder->Rooms.ElevatorQualityStep = FLevelSizeRange(2, 2);
+	Builder->FinishSpawning(FTransform::Identity);
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	if (!TestTrue(TEXT("Bonus elevators"), Layout.BonusElevators.Num() > 0))
+	{
+		return false;
+	}
+	TestEqual(TEXT("A bonus elevator actor per spot"), Builder->GetBonusElevators().Num(), Layout.BonusElevators.Num());
+	TestEqual(TEXT("An exit per elevator"), Builder->GetExits().Num(), 1 + Layout.BonusElevators.Num());
+	ALevelBonusElevator* Elevator = Builder->GetBonusElevators()[0];
+	ALevelExit* Exit = Builder->GetExits()[1];
+	const FLevelBonusElevator& Spot = Layout.BonusElevators[0];
+	TestFalse(TEXT("Its exit is closed"), Exit->IsOpen());
+	TestTrue(TEXT("The exit stands in the elevator"), Builder->GetGeometry().FindCell(Exit->GetActorLocation()) == Layout.Blocks[Spot.Block].Cells[0]);
+	TestEqual(TEXT("Mechanisms by quality step 2"), Elevator->Mechanisms.Num(), Builder->GetLayout().Mechanisms.FilterByPredicate(
+		[&Spot](const FLevelMechanismSpot& Item) { return Item.Elevator == Spot.Block; }).Num());
+	TestEqual(TEXT("Step 2: an extra wave, then the boss"), Elevator->GetFightWaves().Num(), 2);
+	TestEqual(TEXT("Its door is an elevator door"), Elevator->Door ? Elevator->Door->GetState() : ELevelDoorState::Open, ELevelDoorState::Elevator);
+
+	ALevelArena* Arena = Elevator->Arena;
+	APawn* Player = World.SpawnActor<ADefaultPawn>(Builder->GetGeometry().GetCellLocation(Arena->Cells[0]) + FVector(0.f, 0.f, 90.f), FRotator::ZeroRotator);
+	auto FightToTheEnd = [&]()
+	{
+		for (int32 Step = 0; Step < 20 && Arena->IsFighting(); ++Step)
+		{
+			Fixture.Tick(1.f);
+			for (TActorIterator<AEnemyCharacter> It(&World); It; ++It)
+			{
+				It->Destroy();
+			}
+		}
+		Fixture.Tick(0.5f);
+	};
+	Fixture.Tick(0.5f);
+	FightToTheEnd();
+	TestTrue(TEXT("The arena is cleared"), Arena->IsCleared());
+	TestEqual(TEXT("Unpowered: waiting"), Elevator->GetState(), ELevelBonusElevatorState::Waiting);
+	for (ALevelMechanism* Mechanism : Elevator->Mechanisms)
+	{
+		Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+	}
+	TestEqual(TEXT("Powered: launched"), Elevator->GetState(), ELevelBonusElevatorState::Launched);
+	TestTrue(TEXT("The arena fights again"), Arena->IsFighting());
+	TestTrue(TEXT("Its doors are locked"), Arena->Doors.IsEmpty() || Arena->Doors[0]->IsArenaLocked());
+	FightToTheEnd();
+	TestEqual(TEXT("The boss is dead: open"), Elevator->GetState(), ELevelBonusElevatorState::Open);
+	TestEqual(TEXT("Two fights"), Arena->GetFightsOver(), 2);
+	TestTrue(TEXT("The elevator door opens"), Elevator->Door->IsUnsealed());
+	TestTrue(TEXT("The exit opens"), Exit->IsOpen());
+	const AItemsContainer* Reward = Elevator->GetRewardContainer();
+	if (TestNotNull(TEXT("The special reward"), Reward))
+	{
+		TestTrue(TEXT("In the elevator"), Builder->GetGeometry().FindCell(Reward->GetActorLocation()) == Layout.Blocks[Spot.Block].Cells[0]);
+		TestEqual(TEXT("Of the elevator's quality"), Reward->LootRarity, Spot.Quality);
+	}
+	Player->Destroy();
+	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
+	Fixture.Tick(0.05f);
+	TestEqual(TEXT("The elevator leads on"), Builder->GetLevelNumber(), 1);
+	TestEqual(TEXT("Seed of exit 1"), Builder->GetLayout().Seed, ALevelBuilder::MakeLevelSeed(5, 1, 1));
 	return true;
 }
 

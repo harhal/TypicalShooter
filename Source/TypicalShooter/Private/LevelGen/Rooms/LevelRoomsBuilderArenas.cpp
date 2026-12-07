@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: arenas (LevelRooms R9, R10).
+// ALevelRoomsBuilder: arenas and bonus elevators (LevelRooms R9, R10, R11).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -6,6 +6,9 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelBuilder.h"
 #include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/Rooms/LevelBonusElevator.h"
+#include "LevelGen/Rooms/LevelMechanism.h"
+#include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 
 void ALevelRoomsBuilder::SetUpArenas()
@@ -61,4 +64,43 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	Arena->ContainerClass = Biome->ContainerClass.LoadSynchronous();
 	Arena->FinishSpawning(Transform);
 	return Arena;
+}
+
+void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random)
+{
+	const int32 ArenaIndex = Arenas.IndexOfByPredicate([this, &Spot](const ALevelArena* Arena)
+	{
+		return IsValid(Arena) && Arena->Cells == Layout.Blocks[Spot.Arena].Cells;
+	});
+	const FLevelCell Cell = Layout.Blocks[Spot.Block].Cells[0];
+	const FTransform Transform(Geometry.GetCellLocation(Cell));
+	ALevelBonusElevator* Elevator = GetWorld()->SpawnActorDeferred<ALevelBonusElevator>(ALevelBonusElevator::StaticClass(), Transform, this);
+	Elevator->Arena = Arenas.IsValidIndex(ArenaIndex) ? Arenas[ArenaIndex].Get() : nullptr;
+	for (int32 Index = 0; Index < Layout.Mechanisms.Num(); ++Index)
+	{
+		if (Layout.Mechanisms[Index].Elevator == Spot.Block && Mechanisms.IsValidIndex(Index))
+		{
+			Elevator->Mechanisms.Add(Mechanisms[Index]);
+		}
+	}
+	const int32 DoorIndex = Layout.FindDoor(Spot.Block, Spot.Arena);
+	Elevator->Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
+	Elevator->Exit = Exit;
+	Elevator->BossClass = Biome->Rooms.BossClass.LoadSynchronous();
+	const TArray<FLevelArenaWaves>& Pool = Biome->Rooms.ArenaWavePool;
+	const int32 Pick = Random.RandRange(0, FMath::Max(0, Pool.Num() - 1));
+	if (Spot.bExtraWave && Pool.IsValidIndex(Pick) && !Pool[Pick].Waves.IsEmpty())
+	{
+		Elevator->ExtraWaves = {Pool[Pick].Waves[0]};
+	}
+	const int32 RewardIndex = Layout.Rewards.IndexOfByPredicate([&Spot](const FLevelRewardSpot& Reward)
+	{
+		return Reward.Arena == Spot.Arena && Reward.Kind == ELevelRewardKind::Elevator;
+	});
+	Elevator->Reward = {Geometry.GetCellLocation(Cell), Spot.Quality, ALevelBuilder::MakeContainerSeed(Layout.Seed, RewardIndex)};
+	Elevator->LootTable = Biome->LootTable;
+	Elevator->LootLevel = FMath::Clamp(Biome->LootLevel, 1, 100);
+	Elevator->ContainerClass = Biome->ContainerClass.LoadSynchronous();
+	Elevator->FinishSpawning(Transform);
+	BonusElevators.Add(Elevator);
 }

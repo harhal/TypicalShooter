@@ -15,6 +15,7 @@
 #include "LevelGen/LevelGeometry.h"
 #include "ItemsContainer.h"
 #include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
@@ -195,6 +196,12 @@ void ALevelRoomsBuilder::SetUpExits()
 	{
 		Main->Open();
 	}
+	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomBonusElevators")))));
+	for (int32 Index = 0; Index < Layout.BonusElevators.Num(); ++Index)
+	{
+		const FLevelBonusElevator& Spot = Layout.BonusElevators[Index];
+		SetUpBonusElevator(Spot, SpawnExit(Spot.Block, Options[(Index + 1) % Options.Num()]), Random);
+	}
 }
 
 ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelParams& Params)
@@ -295,4 +302,5 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(Mechanisms);
 	DestroyAll(KeyContainers);
 	DestroyAll(Arenas);
+	DestroyAll(BonusElevators);
 }

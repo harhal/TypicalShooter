@@ -13,6 +13,7 @@
 
 class AItemsContainer;
 class ALevelArena;
+class ALevelBonusElevator;
 class ALevelDoor;
 class ALevelExit;
 class ALevelMechanism;
@@ -79,7 +80,9 @@ public:
 	const TArray<TObjectPtr<AItemsContainer>>& GetKeyContainers() const { return KeyContainers; }
 	/** Server: an arena actor per arena block, in block order. */
 	const TArray<TObjectPtr<ALevelArena>>& GetArenas() const { return Arenas; }
-	/** Server: the main exit first. */
+	/** Server: by the layout's bonus elevators. */
+	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
+	/** Server: the main exit first, then the bonus elevators' exits. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -101,6 +104,8 @@ private:
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();
 	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random);
+	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
+	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
@@ -132,6 +137,9 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelArena>> Arenas;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelBonusElevator>> BonusElevators;
 
 	FLevelRoomLayout Layout;
 	FLevelRoomGeometry Geometry;
