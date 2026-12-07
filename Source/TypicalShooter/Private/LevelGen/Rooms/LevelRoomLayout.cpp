@@ -66,6 +66,11 @@ void FLevelRoomLayout::RemoveBlocks(const TArray<int32>& BlockIds)
 		Arena = Remap(Arena);
 	}
 	BigArenas.Remove(INDEX_NONE);
+	for (FLevelMechanismSpot& Mechanism : Mechanisms)
+	{
+		Mechanism.Elevator = Remap(Mechanism.Elevator);
+		Mechanism.KeyBlock = Remap(Mechanism.KeyBlock);
+	}
 }
 
 int32 FLevelRoomLayout::FindDoor(const int32 BlockA, const int32 BlockB) const

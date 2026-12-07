@@ -82,6 +82,18 @@ struct TYPICALSHOOTER_API FLevelDoor
 	int32 GetOtherBlock(const int32 Block) const { return BlockA == Block ? BlockB : BlockA; }
 };
 
+/** A mechanism (R12): opens a mechanism door or helps launch a bonus elevator; its resource lies in KeyBlock (R17). */
+struct TYPICALSHOOTER_API FLevelMechanismSpot
+{
+	FLevelCell Cell;
+	/** The mechanism door it opens, INDEX_NONE if it serves an elevator. */
+	int32 Door = INDEX_NONE;
+	/** The bonus elevator it helps launch, INDEX_NONE if it opens a door. */
+	int32 Elevator = INDEX_NONE;
+	/** Block with a container holding the resource; INDEX_NONE = the player brings it from the inventory. */
+	int32 KeyBlock = INDEX_NONE;
+};
+
 struct TYPICALSHOOTER_API FLevelRoomLayout
 {
 	int32 Seed = 0;
@@ -93,6 +105,7 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	int32 MainExit = INDEX_NONE;
 	/** Big arenas from the entrance to the main exit. */
 	TArray<int32> BigArenas;
+	TArray<FLevelMechanismSpot> Mechanisms;
 
 	/** Inside the space and not taken by a block. */
 	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell); }

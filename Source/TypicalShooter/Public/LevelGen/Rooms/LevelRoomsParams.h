@@ -68,4 +68,20 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	/** Chance that a corridor grown from a corridor goes to another layer (stairs). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
 	float StairsChance = 0.3f;
+
+	/** Chance that two touching blocks of one zone (corridor / normal room) get one more door: loops inside a zone. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0, ClampMax = 1))
+	float LoopChance = 0.3f;
+
+	/** Share of the free route's plain doors that are closed and open by themselves (the rest are open doorways). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0, ClampMax = 1))
+	float UnlockedShare = 0.5f;
+
+	/** Mechanism doors between touching blocks of different zones: ways around big arenas (fewer if no such blocks). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0))
+	int32 BypassCount = 1;
+
+	/** Share of touching unlinked block pairs that get a broken (see-through) door, pairs with an arena first. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0, ClampMax = 1))
+	float BrokenDoorShare = 0.3f;
 };

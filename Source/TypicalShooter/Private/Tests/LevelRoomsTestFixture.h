@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "LevelGen/Rooms/LevelRoomDoorStates.h"
 #include "LevelGen/Rooms/LevelRoomGraph.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
@@ -26,6 +27,20 @@ namespace LevelRoomsTest
 		Layout.Seed = Seed;
 		FRandomStream Random(Seed);
 		return LevelRooms::BuildPlan(Layout, Params, Random);
+	}
+
+	/** The plan and the door step; false if the plan did not fit for this seed. */
+	inline bool BuildWithDoors(const int32 Seed, const FLevelRoomsParams& Params, FLevelRoomLayout& Layout)
+	{
+		Layout = FLevelRoomLayout();
+		Layout.Seed = Seed;
+		FRandomStream Random(Seed);
+		if (!LevelRooms::BuildPlan(Layout, Params, Random))
+		{
+			return false;
+		}
+		LevelRooms::AssignDoors(Layout, Params, Random);
+		return true;
 	}
 
 	inline int32 CountKind(const FLevelRoomLayout& Layout, const ELevelRoomKind Kind)
