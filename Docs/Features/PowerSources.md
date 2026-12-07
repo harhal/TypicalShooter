@@ -91,7 +91,8 @@
 - [x] 8. Кнопка перезарядки R / B (R10) — тест: `TypicalShooter.PowerSources.Magazine.ReloadInput`, `Shooting.Flow`
 - [x] 9. Удаление запаса боеприпасов: атрибуты, компонент и счётчик запаса, стартовый запас, теги `Ammo.*` (R1) — сделано
   после итерации 11 (счётчик в `BP_HUD` сначала заменён списком источников)
-- [ ] 10. Лут: параметры источника / приёмника в шаблонах (вид, ёмкость, время восполнения, магазин) (R1, R10)
+- [x] 10. Лут: параметры источника / приёмника в шаблонах (вид, ёмкость, время восполнения, магазин) (R1, R10) —
+  тест: `Loot.Generator.PowerParams.Source` / `.Receiver`
 - [x] 11. HUD источников: модель / презентер / Slate-вид (R13) — тест: `TypicalShooter.CombatHud.PowerSources.*`,
   `PowerSources.Hud.Status`
 - [ ] 12. HUD магазина, «нет питания» у гранаты / щита (R14) — тест: `TypicalShooter.CombatHud.Magazine*`
@@ -161,8 +162,10 @@
 - **Запаса боеприпасов нет** (R1): удалены `UAmmoAttributeSet`, `UAmmoReserveComponent`, `AmmoDisplay`, MVP счётчика запаса
   (`AmmoReserve_*`, `SAmmoReserveCounter`), стартовый эффект `UDefaultAttackStatsEffect` (и свойство персонажа
   `AttackDefaultsEffect`), теги `Ammo.*`.
-- **Лут** — `FLootSourceParams`: `Power`, `Capacity`, `Refill` (фиксирован в шаблоне), `RefillTime`; плейсхолдер
-  описания `{RefillTime}` вместо `{CostPerUse}` / `{RechargeDelay}`.
+- **Лут** — `FLootSourceParams`: `Power`, `Capacity`, `Refill` (фиксирован в шаблоне), `RefillTime`, `HealthCostPercent`,
+  `ItemsPerRefill`; `FLootReceiverParams`: + `MagazineSize`, `ReloadTime` (оружие). Плейсхолдеры описания
+  `{RefillTime}`, `{Magazine}`, `{ReloadTime}` (вместо `{CostPerUse}` / `{RechargeDelay}`). Новые броски сдвигают
+  случайную последовательность: тот же сид даёт другой предмет, чем до фичи.
 
 ## Настройка контента
 _Заполняется по ходу итераций._ Пока ассеты не переделаны (итерация 14): у `DA_Loot_ParticleCore` и «Particle Core» в
