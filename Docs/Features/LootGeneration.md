@@ -127,10 +127,12 @@ UI редкости и подложки; тестовый лут в контей
 - [`LootTable.h`](../../Source/TypicalShooter/Public/Loot/LootTable.h): `ULootTable` — `ItemCount` (диапазон, может
   масштабироваться от уровня), `Templates` (`FLootTemplateEntry`: шаблон + вес), `Rarities` (`FLootRarityEntry`:
   редкость + кривая веса от уровня; пустая кривая = вес 1; пустой список = предметы без редкости).
-  `Roll(Level, Seed)`: на каждый предмет — шаблон и редкость по весам, свой seed из потока таблицы → `Generate`.
+  `Roll(Level, Seed, ForcedRarity = -1)`: на каждый предмет — шаблон и редкость по весам, свой seed из потока таблицы →
+  `Generate`; `ForcedRarity` ≥ 0 — все предметы получают `Rarities[ForcedRarity]` (зажато к последней; награды арен
+  [уровня из комнат](LevelRooms.md)).
   Нет ни одного шаблона с весом — пустой результат.
 - [`AItemsContainer`](../../Source/TypicalShooter/Public/ItemsContainer.h): `LootTable`, `LootLevel`, `LootSeed`
-  (0 = случайный). `BeginPlay` (сервер): `PlaceManifestItems` (ручные, как раньше), затем `PlaceLootItems` (бросок
+  (0 = случайный), `LootRarity` (-1 = по весам, иначе принудительная редкость). `BeginPlay` (сервер): `PlaceManifestItems` (ручные, как раньше), затем `PlaceLootItems` (бросок
   таблицы в первые свободные клетки). Лог: `placed N loot items from <таблица> (level L, seed S)`; переполнение —
   Warning `did not fit`.
 - UI редкости: `IInventoryItem_Model::GetItemRarity` (`UInventoryItem` читает фрагмент происхождения) →
@@ -192,4 +194,4 @@ UI редкости и подложки; тестовый лут в контей
 - [ ] Уровень лута из прогресса забега.
 
 ---
-_Сверено с кодом: 2026-12-01_
+_Сверено с кодом: 2026-12-07_
