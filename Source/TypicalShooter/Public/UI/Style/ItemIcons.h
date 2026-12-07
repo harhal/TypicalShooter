@@ -20,9 +20,11 @@ namespace ItemIcons
 		TEXT("/Game/Inventory/Loot/DA_Loot_Amplifier.DA_Loot_Amplifier"),
 		TEXT("/Game/Inventory/Loot/DA_Loot_Conduit.DA_Loot_Conduit"),
 		TEXT("/Game/Inventory/Loot/DA_Loot_GrenadeReceiver.DA_Loot_GrenadeReceiver"),
-		TEXT("/Game/Inventory/Loot/DA_Loot_ParticleCore.DA_Loot_ParticleCore"),
+		TEXT("/Game/Inventory/Loot/DA_Loot_EnergyConverter.DA_Loot_EnergyConverter"),
+		TEXT("/Game/Inventory/Loot/DA_Loot_PainConverter.DA_Loot_PainConverter"),
 		TEXT("/Game/Inventory/Loot/DA_Loot_RifleReceiver.DA_Loot_RifleReceiver"),
 		TEXT("/Game/Inventory/Loot/DA_Loot_ShieldReceiver.DA_Loot_ShieldReceiver"),
+		TEXT("/Game/Inventory/Loot/DA_Loot_SoulConverter.DA_Loot_SoulConverter"),
 	};
 
 	/** The level whose containers hold hand-made test items. */

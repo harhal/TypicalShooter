@@ -24,17 +24,15 @@ struct TYPICALSHOOTER_API FStartingInventoryItem
 
 namespace DefaultLoadout
 {
-	/** Source (power 1, all faces, no ammo) at the centre. */
-	TYPICALSHOOTER_API FInventoryItemManifest MakeStarterSource();
-	/** Weapon receiver: automatic rifle, 10 physical, 8000 cm. */
+	/** Weapon receiver: automatic rifle, 10 physical, 8000 cm, 30 rounds, 1.5 s reload. */
 	TYPICALSHOOTER_API FInventoryItemManifest MakeRifleReceiver();
-	/** Weapon receiver: 7-pellet shotgun, 6 physical per pellet, 3000 cm. */
+	/** Weapon receiver: 7-pellet shotgun, 6 physical per pellet, 3000 cm, 6 shells, 2 s reload. */
 	TYPICALSHOOTER_API FInventoryItemManifest MakeShotgunReceiver();
 	/** Grenade receiver: one grenade per throw, 40 physical in 400 cm, 1.5 s fuse, 6 s cooldown. */
 	TYPICALSHOOTER_API FInventoryItemManifest MakeGrenadeReceiver();
 	/** Shield receiver: block, 60 capacity, 4 s, 8 s cooldown. */
 	TYPICALSHOOTER_API FInventoryItemManifest MakeShieldReceiver();
 
-	/** Core in the centre, rifle / grenade / shield in their slots, a spare shotgun next to the core. */
+	/** Pain converter in the centre (PowerSourceItems), rifle / grenade / shield in their slots, a spare shotgun next to the core. */
 	TYPICALSHOOTER_API TArray<FStartingInventoryItem> MakeStartingItems();
 }

@@ -1,6 +1,7 @@
 #include "PowerGrid/DefaultLoadout.h"
 
 #include "PowerGrid/PowerGridFragment.h"
+#include "PowerGrid/PowerSourceItems.h"
 #include "PowerGrid/ReceiverSlots.h"
 #include "Grenade/GrenadeGameplayAbility.h"
 #include "Shield/ShieldGameplayAbility.h"
@@ -36,38 +37,39 @@ namespace DefaultLoadout
 			Power.Receiver.BaseStats = BaseStats;
 			return Power;
 		}
-	}
 
-	FInventoryItemManifest MakeStarterSource()
-	{
-		FPowerGrid_ItemFragment Power;
-		Power.ItemType = EPowerItemType::Source;
-		Power.Source.Power = 1;
-		return Private::MakeManifest(Power, LOCTEXT("SourceName", "Starter Core"),
-			LOCTEXT("SourceDescription", "Power source: 1 power on every face, needs no ammo."));
+		/** A weapon receiver with its magazine (power sources R10). */
+		FPowerGrid_ItemFragment MakeWeapon(const TSubclassOf<UGameplayAbility> Ability, const TArray<FAttackStatBonus>& BaseStats,
+			const int32 Magazine, const float ReloadTime)
+		{
+			FPowerGrid_ItemFragment Power = MakeReceiver(Ability, BaseStats, EReceiverSlot::Weapon);
+			Power.Receiver.MagazineSize = Magazine;
+			Power.Receiver.ReloadTime = ReloadTime;
+			return Power;
+		}
 	}
 
 	FInventoryItemManifest MakeRifleReceiver()
 	{
 		using A = EAttackAttribute;
-		return Private::MakeManifest(Private::MakeReceiver(UPrimaryAttackAbility::StaticClass(), {
+		return Private::MakeManifest(Private::MakeWeapon(UPrimaryAttackAbility::StaticClass(), {
 				{ A::FireEndDistance, 8000.f }, { A::BurstInterval, 0.12f }, { A::ProjectileSpeed, 8000.f }, { A::DamagePhysical, 10.f },
 				{ A::RecoilPitch, 0.35f }, { A::RecoilYaw, 0.15f }, { A::SpreadPerShot, 0.25f }, { A::SpreadMax, 2.5f },
 				{ A::SpreadRecovery, 6.f } },
-				EReceiverSlot::Weapon),
+				30, 1.5f),
 			LOCTEXT("RifleName", "Rifle Receiver"),
-			LOCTEXT("RifleDescription", "Weapon receiver: automatic fire while held. Needs 1 power."));
+			LOCTEXT("RifleDescription", "Weapon receiver: automatic fire while held, 30 rounds, 1.5 s reload. Needs 1 power."));
 	}
 
 	FInventoryItemManifest MakeShotgunReceiver()
 	{
 		using A = EAttackAttribute;
-		return Private::MakeManifest(Private::MakeReceiver(UShotgunAttackAbility::StaticClass(), {
+		return Private::MakeManifest(Private::MakeWeapon(UShotgunAttackAbility::StaticClass(), {
 				{ A::FireEndDistance, 3000.f }, { A::BurstInterval, 0.8f }, { A::ProjectileSpeed, 6000.f },
 				{ A::GravityScale, 0.2f }, { A::DamagePhysical, 6.f }, { A::RecoilPitch, 2.5f }, { A::RecoilYaw, 0.6f },
-				{ A::SpreadPerShot, 1.f }, { A::SpreadMax, 3.f }, { A::SpreadRecovery, 4.f } }, EReceiverSlot::Weapon),
+				{ A::SpreadPerShot, 1.f }, { A::SpreadMax, 3.f }, { A::SpreadRecovery, 4.f } }, 6, 2.f),
 			LOCTEXT("ShotgunName", "Shotgun Receiver"),
-			LOCTEXT("ShotgunDescription", "Weapon receiver: seven pellets per shot. Needs 1 power."));
+			LOCTEXT("ShotgunDescription", "Weapon receiver: seven pellets per shot, 6 shells, 2 s reload. Needs 1 power."));
 	}
 
 	FInventoryItemManifest MakeGrenadeReceiver()
@@ -97,7 +99,7 @@ namespace DefaultLoadout
 	TArray<FStartingInventoryItem> MakeStartingItems()
 	{
 		return {
-			{ MakeStarterSource(), FHhAxialCoord(0, 0) },
+			{ PowerSourceItems::MakePainConverter(), FHhAxialCoord(0, 0) }, // no endless source (power sources R16)
 			{ MakeRifleReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Weapon) },
 			{ MakeGrenadeReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Grenade) },
 			{ MakeShieldReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Shield) },

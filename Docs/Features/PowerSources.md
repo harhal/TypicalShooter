@@ -99,8 +99,8 @@
   `.ReceiverSlotRows`
 - [x] 13. Инфо-панель и наложение сети: заряды, запасённый заряд; батарея заряжена / разряжена (R6, R15) — тест:
   `TypicalShooter.PowerSources.Info.*`
-- [ ] 14. Контент: стартовый набор, преобразователи, батареи, души в контейнерах, шаблоны лута, иконки (R16, R17) —
-  ручная проверка в PIE + `TypicalShooter.Shooting.Flow`
+- [x] 14. Контент: стартовый набор, преобразователи, батареи, души в контейнерах, шаблоны лута, иконки (R16, R17) —
+  тест: `TypicalShooter.PowerSources.Content.*`, PIE-тесты со стартовым набором, скриншоты `HudStyle.Flow`
 - [ ] 15. Документы: R9–R9d в [ItemPowerGrid.md](ItemPowerGrid.md), расход в [ReceiverAbilities.md](ReceiverAbilities.md),
   запас в [Shooting.md](Shooting.md) помечены заменёнными этой фичей; CLAUDE.md
 
@@ -111,9 +111,10 @@
 - **Заряды** — `UInventoryItem::Charge` (реплицируется, `GetCharge` / `SetCharge`, ≥ 0; изменение идёт через событие
   состояния предмета инвентаря, и `UPowerGridComponent` пересчитывает сеть). Новый источник создаётся полным
   (`SetItemManifest`), `CloneFor` переносит заряды (R5). В сети источник с зарядами работает при `Charge > 0`.
-- **Расход** — `PowerSourceCharge::SpendForUseOf(Avatar, ReceiverItem)` (`PowerGrid/PowerSourceCharge.h`, сервер):
-  каждый работающий источник с зарядами, питающий приёмник (`GetFeedingSources`), теряет 1 заряд. Вызывают абилки
-  оружия, гранаты и щита. `USourceAmmoComponent` (обойма из запаса) удалён.
+- **Оплата** — `PowerSourceCharge::SpendForUse(Grid, Receiver)` (`PowerGrid/PowerSourceCharge.h`, сервер): каждый
+  работающий источник с зарядами, питающий приёмник (`GetFeedingSources`), теряет 1 заряд; вызывается при заряжании
+  приёмника. Там же `IsReceiverCharged` / `SpendReceiverCharge` / `FindSpecSourceObject` для абилок.
+  `USourceAmmoComponent` (обойма из запаса) удалён.
 - **Восполнение** — `UPowerSourceRefillComponent` (`PowerGrid/PowerSourceRefillComponent.h`, на персонаже, сервер). На
   любое событие инвентаря (добавлен / убран предмет, изменилось состояние) и изменение здоровья перебирает предметы:
   пустой источник с `Refill != None`, ещё не восполняющийся, пробует взять ресурс (`PowerSourceResource::TryTake`); взял —
@@ -176,9 +177,23 @@
   случайную последовательность: тот же сид даёт другой предмет, чем до фичи.
 
 ## Настройка контента
-_Заполняется по ходу итераций._ Пока ассеты не переделаны (итерация 14): у `DA_Loot_ParticleCore` и «Particle Core» в
-контейнере уровня пропали поля `AmmoType` / `CostPerUse` / `RechargeDelay` — источник с ёмкостью стартует полным и не
-восполняется; `BP_FirstPersonCharacter` ещё хранит данные удалённого компонента `Source Ammo` (пересохранить).
+Контент не правится руками, а применяется коммандлетом (повторный запуск ничего не меняет):
+`UnrealEditor-Cmd <uproject> -run=ApplyPowerSourcesContent -unattended -nopause` (`ApplyPowerSourcesContentCommandlet`).
+- **Предметы** — `PowerSourceItems` (`PowerGrid/PowerSourceItems.h`): преобразователь боли (мощность 1, 4 заряда,
+  1.5 с, 5 % здоровья), энергии (2, 6, 2 с, 1 батарея), душ (3, 10, 1 с, 1 душа), батарея, душа — с именами,
+  описаниями и иконками.
+- **Стартовый набор** (`DefaultLoadout`): преобразователь боли в центре вместо бесконечного «Starter Core»; винтовка —
+  магазин 30, перезарядка 1.5 с; дробовик — 6 и 2 с. Коммандлет переписывает `StartingItems` в
+  `BP_FirstPersonCharacter` (блупринт хранит свою копию) и пересохраняет его (уходят данные удалённых `Source Ammo` /
+  `AttackDefaultsEffect`).
+- **Контейнеры `Lvl_FirstPerson`**: в контейнере с бывшим «Particle Core» — преобразователь энергии и 3 батареи, в другом —
+  преобразователь душ и 2 души.
+- **Лут**: `DA_Loot_PainConverter` / `EnergyConverter` / `SoulConverter` сделаны из `DA_Loot_ParticleCore` (формы граней и
+  редкости сохранены, мощность растёт с уровнем, ёмкость 3–5 / 5–8 / 8–12); `DA_LootTable_TestCrate` выбирает их вместо
+  него (души реже); `DA_Loot_ParticleCore` удалён.
+- **Иконки**: `SourceArt/UI/Icons/Generate-ItemIcons.ps1` рисует `PainConverter` (капля), `EnergyConverter` (молния),
+  `SoulConverter` (призрак), `Battery`, `Soul`; импорт — `-run=ImportHudAssets` (его пересохранённые блупринты виджетов
+  откатить), правила по имени — `ItemIcons::ForName`.
 
 ## Тесты
 - `TypicalShooter.PowerSources.Charge.*` (`Private/Tests/PowerSourcesChargeTest.cpp`): `DrivesGrid` (новый источник
@@ -212,6 +227,9 @@ _Заполняется по ходу итераций._ Пока ассеты �
 - `TypicalShooter.PowerSources.Hud.ReceiverSlots` (оружие: перезарядка, патроны, нет питания; граната без питания),
   `.ReceiverSlotRows` (тексты строк, порядок, видимость, цвет); `HudStyle.SlotBars` — теперь три полосы.
 - `TypicalShooter.PowerSources.Info.ReceiverCharge` / `.Battery` (`Private/Tests/PowerSourcesInfoTest.cpp`).
+- `TypicalShooter.PowerSources.Content.StartingLoadout` / `.Items` (`Private/Tests/PowerSourcesContentTest.cpp`): в стартовом
+  наборе один источник — преобразователь боли, у оружия магазины; у преобразователей виды, мощность и ёмкость растут,
+  иконки по именам.
 - Затронуты: `PowerGrid.Component.EmptyChargedSource`, `Inventory.UI.PowerGridDisplay` / `PowerItemInfo`,
   `PowerGrid.Overlay`, `Loot.Generator.PowerParams.Source`, `Loot.Info*`; изменились ожидания (R9):
   `PowerGrid.Receivers.GrantsSlotAbility`, `.BaseStatsToSlot` — заряженный приёмник без питания работает.

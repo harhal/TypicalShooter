@@ -14,6 +14,11 @@ namespace ItemIconsDetail
 	};
 
 	constexpr FIconRule Rules[] = {
+		{TEXT("Pain Converter"), TEXT("PainConverter")},
+		{TEXT("Energy Converter"), TEXT("EnergyConverter")},
+		{TEXT("Soul Converter"), TEXT("SoulConverter")},
+		{TEXT("Battery"), TEXT("Battery")},
+		{TEXT("Soul"), TEXT("Soul")},
 		{TEXT("Grenade Receiver"), TEXT("GrenadeReceiver")},
 		{TEXT("GrenadeReceiver"), TEXT("GrenadeReceiver")},
 		{TEXT("Shield"), TEXT("ShieldReceiver")},

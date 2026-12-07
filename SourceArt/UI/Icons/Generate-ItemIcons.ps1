@@ -105,3 +105,36 @@ Save-Icon $I 'GrenadeReceiver'
 
 $I = New-Canvas; Set-Rect $I 8 6 23 16 $C.Cyan; Set-Tri $I 8 23 17 15 27 $C.Cyan
 Set-Rect $I 11 9 20 14 $C.White; Set-Tri $I 11 20 15 15 22 $C.White; Save-Icon $I 'ShieldReceiver'
+
+# --- Power sources (Docs/Features/PowerSources.md): converters = a ring core with the sign of their resource ---
+function Set-ConverterRing($Canvas, [string]$Ring) {
+    Set-Disc $Canvas 15.5 15.5 11 $Ring; Set-Disc $Canvas 15.5 15.5 8 $C.DarkSteel
+}
+
+# Flame / drop: an upward triangle from the base row Y1 (X0..X1) up to the tip at (TipX, TipY).
+function Set-UpTri($Canvas, [int]$X0, [int]$X1, [int]$Y1, [int]$TipX, [int]$TipY, [string]$Color) {
+    for ($Y = $TipY; $Y -le $Y1; $Y++) {
+        $T = ($Y - $TipY) / [double]($Y1 - $TipY)
+        $L = [Math]::Round($TipX + ($X0 - $TipX) * $T); $Rr = [Math]::Round($TipX + ($X1 - $TipX) * $T)
+        Set-Rect $Canvas $L $Y $Rr $Y $Color
+    }
+}
+
+$I = New-Canvas; Set-ConverterRing $I $C.Crimson
+Set-Disc $I 15.5 18.5 4.5 $C.Red; Set-UpTri $I 12 19 17 15 8 $C.Red; Set-Rect $I 14 17 14 18 $C.White
+Save-Icon $I 'PainConverter'
+
+$I = New-Canvas; Set-ConverterRing $I $C.Brass
+Set-Rect $I 16 8 18 9 $C.Cyan; Set-Rect $I 14 10 16 13 $C.Cyan; Set-Rect $I 12 14 19 15 $C.Cyan
+Set-Rect $I 15 16 17 19 $C.Cyan; Set-Rect $I 13 20 15 22 $C.Cyan; Save-Icon $I 'EnergyConverter'
+
+$I = New-Canvas; Set-ConverterRing $I $C.Acid
+Set-Disc $I 15.5 17.5 4 $C.White; Set-Tri $I 12 19 14 16 9 $C.White; Set-Rect $I 14 16 14 17 $C.DarkSteel
+Set-Rect $I 17 16 17 17 $C.DarkSteel; Save-Icon $I 'SoulConverter'
+
+$I = New-Canvas; Set-Rect $I 13 4 18 6 $C.Gold; Set-Rect $I 9 7 22 27 $C.Steel; Set-Rect $I 11 9 20 25 $C.DarkSteel
+foreach ($Y in 10, 15, 20) { Set-Rect $I 12 $Y 19 ($Y + 3) $C.Cyan }
+Save-Icon $I 'Battery'
+
+$I = New-Canvas; Set-Disc $I 15.5 20.5 6.5 $C.White; Set-UpTri $I 9 22 19 19 4 $C.White; Set-UpTri $I 10 15 14 9 7 $C.White
+Set-Rect $I 13 19 14 21 $C.Cyan; Set-Rect $I 17 19 18 21 $C.Cyan; Save-Icon $I 'Soul'
