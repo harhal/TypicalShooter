@@ -135,7 +135,7 @@
 ### Этап 1
 - [x] 1. `HexFaces` → общий модуль (`Public/Hex/`), без изменения поведения — тесты энергосети зелёные.
 - [x] 2. `ULevelTileTemplate` + высоты / проходы граней с поворотом — тесты: `TypicalShooter.LevelGen.Data.TemplateRotation`, `...AllowedRotations`.
-- [ ] 3. Область, вход, выходы (`LevelLayout::PickPoints`) — тест: `TypicalShooter.LevelGen.Layout.EntranceAndExits`.
+- [x] 3. Область, вход, выходы (`LevelLayout::PickPoints`) — тесты: `TypicalShooter.LevelGen.Layout.EntranceAndExits`, `...Region`, `...ImpossibleExits`.
 - [ ] 4. Граф: остовное дерево + петли — тесты: `TypicalShooter.LevelGen.Layout.Connected`, `...DeadEnds`, `...Deterministic`.
 - [ ] 5. Высоты по графу (рампы, уступы ≤ 1 шаг) — тест: `TypicalShooter.LevelGen.Layout.HeightsWalkable`.
 - [ ] 6. Подбор шаблонов с поворотами + переброс + валидатор набора — тесты: `TypicalShooter.LevelGen.Layout.TemplatesMatch`, `...ValidatorReportsGaps`.
@@ -165,6 +165,10 @@ _Заполняется по ходу итераций._ Задуманная с
   (бит N = N × 60° по часовой), `Tags`, `Weight`, `Prefab`. Плитка, поставленная с поворотом R, на мировой грани F
   показывает грань шаблона `F − R` (`ToTemplateFace`); `GetFaceHeight(F, R)`, `GetPassageMask(R)` (= `RotateMask`
   маски шаблона), `IsRotationAllowed(R)` (R по модулю 6).
+- **Форма уровня** (`FLevelShapeParams`, пока `Radius`, `ExitCount`, `MinExitDistance`; войдёт в `FLevelParams`).
+- **Шаг 1 — точки** (`LevelGen/LevelLayoutPoints.h`): `MakeRegion(R)` — гекс радиуса R по спирали, `MakeBorder(R)` —
+  его край. `PickPoints`: край перемешивается (`FRandomStream`), вход — первая плитка, выходы — жадно по порядку те, что
+  не ближе `MinExitDistance` ко входу и друг к другу; не набралось — до 8 перемешиваний, потом `false`.
 - Генератор — набор маленьких шагов (точки → граф → высоты → шаблоны → грани → маркеры), каждый тестируется отдельно.
 - Грани и повороты — общий `HexFaces` (`Public|Private/Hex/`, используется и энергосетью).
 
@@ -173,8 +177,13 @@ _Заполняется по ходу итераций._ Шаблоны, наб�
 `HeightStep`, пороги прыжков, `MaxAttempts`) — Project Settings → Game → Level Generation.
 
 ## Тесты
-`TypicalShooter.LevelGen.Data.*` (`Private/Tests/LevelGenDataTest.cpp`) — шаблон плитки: высоты и проходы граней при повороте, разрешённые повороты. Дальше: `TypicalShooter.LevelGen.Layout.*` / `Data.*` — чистая логика без мира;
-`TypicalShooter.LevelGen.Build.*` — голый мир; `TypicalShooter.LevelGen.Flow` — PIE.
+Чистая логика без мира:
+- `TypicalShooter.LevelGen.Data.*` (`Private/Tests/LevelGenDataTest.cpp`) — шаблон плитки: высоты и проходы граней при
+  повороте, разрешённые повороты.
+- `TypicalShooter.LevelGen.Layout.*` (`LevelGenLayoutTest.cpp`) — шаги генератора: область и край, вход / выходы на
+  50 сидах (дистанции, детерминизм), невозможная конфигурация.
+
+Дальше: `TypicalShooter.LevelGen.Build.*` — голый мир; `TypicalShooter.LevelGen.Flow` — PIE.
 
 ## Ограничения и грабли
 - Тест с именем, совпадающим с группой (`X` рядом с `X.Y`), не виден — поэтому только листовые имена.
