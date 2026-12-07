@@ -44,6 +44,7 @@ void ALevelRoomsBuilder::BeginPlay()
 	{
 		RunSeed = Seed != 0 ? Seed : FMath::Max(1, FMath::Rand());
 		LevelNumber = 0;
+		StartRun();
 		GenerateAndBuild(RunSeed);
 	}
 }
@@ -67,6 +68,7 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	BuildInfo.Seed = Generated.Seed;
 	BuildInfo.Biome = Biome;
 	BuildInfo.Rooms = Rooms;
+	FillRunBuildInfo();
 	ForceNetUpdate();
 	SetUpDoors();
 	SetUpMechanisms();
@@ -191,7 +193,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 
 void ALevelRoomsBuilder::SetUpExits()
 {
-	const TArray<FLevelParams> Options = GetShuffledOptions();
+	const TArray<FLevelParams> Options = GetExitOptions();
 	if (ALevelExit* Main = SpawnExit(Layout.MainExit, Options[0]))
 	{
 		Main->Open();
@@ -255,6 +257,10 @@ void ALevelRoomsBuilder::TravelThroughPendingExit()
 		Biome = Next.Biome;
 	}
 	Rooms = Next.Rooms;
+	if (Run)
+	{
+		DifficultyLevel = Next.Level;
+	}
 	++LevelNumber;
 	UE_LOG(LogTypicalShooter, Log, TEXT("Room level %d through exit %d"), LevelNumber, ExitIndex);
 	GenerateAndBuild(ALevelBuilder::MakeLevelSeed(RunSeed, LevelNumber, ExitIndex));

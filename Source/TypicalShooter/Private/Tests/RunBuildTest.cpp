@@ -1,0 +1,161 @@
+// Tests for the run in the layered level builder (bare world): the first level from the run, exits leading to the next
+// run level's biomes, the builder without a run unchanged (Run R2, R3, R6).
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "ShootingTestFixture.h"
+#include "Engine/StaticMeshActor.h"
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelExit.h"
+#include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "Run/RunDefinition.h"
+
+namespace RunBuildTest
+{
+	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+
+	ULevelBiome* MakeBiome()
+	{
+		ULevelBiome* Biome = NewObject<ULevelBiome>();
+		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
+		Biome->Rooms.Floor = Piece;
+		Biome->Rooms.Ramp = Piece;
+		Biome->Rooms.Wall = Piece;
+		Biome->Rooms.Doorway = Piece;
+		return Biome;
+	}
+
+	FRunLevel MakeLevel(const TArray<const ULevelBiome*>& Biomes, const int32 Level)
+	{
+		FRunLevel Result;
+		Result.Level = Level;
+		for (const ULevelBiome* Biome : Biomes)
+		{
+			Result.Biomes.Add({Biome, 1.f});
+		}
+		return Result;
+	}
+
+	/** Level 1: {A} at 5; level 2: {B, C, D} at 20; level 3: {E} at 30. */
+	struct FRun
+	{
+		TArray<const ULevelBiome*> Biomes;
+		URunDefinition* Definition = nullptr;
+
+		FRun()
+		{
+			for (int32 Index = 0; Index < 5; ++Index)
+			{
+				Biomes.Add(MakeBiome());
+			}
+			Definition = NewObject<URunDefinition>();
+			Definition->Levels = {
+				MakeLevel({Biomes[0]}, 5),
+				MakeLevel({Biomes[1], Biomes[2], Biomes[3]}, 20),
+				MakeLevel({Biomes[4]}, 30)};
+		}
+	};
+
+	ALevelRoomsBuilder* SpawnBuilder(UWorld& World, const URunDefinition* Run, const ULevelBiome* Biome, const int32 Seed)
+	{
+		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		Builder->Run = Run;
+		Builder->Biome = Biome;
+		Builder->Seed = Seed;
+		Builder->FinishSpawning(FTransform::Identity);
+		return Builder;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildFirstLevelTest, "TypicalShooter.Run.Build.FirstLevelFromRun", RunBuildTest::Flags)
+bool FRunBuildFirstLevelTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	const FRun Run;
+	const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, 7);
+	if (!TestTrue(TEXT("Built"), Builder->GetLayout().Blocks.Num() > 0))
+	{
+		return false;
+	}
+	TestTrue(TEXT("Biome of the run's first level"), Builder->Biome == Run.Biomes[0]);
+	TestEqual(TEXT("Run level number 1"), Builder->GetRunLevelNumber(), 1);
+	TestEqual(TEXT("Level of the run's first level"), Builder->GetDifficultyLevel(), 5);
+	TestEqual(TEXT("Replicated: run level number"), Builder->GetBuildInfo().RunLevelNumber, 1);
+	TestEqual(TEXT("Replicated: level"), Builder->GetBuildInfo().Level, 5);
+	TestTrue(TEXT("Replicated: biome"), Builder->GetBuildInfo().Biome == Run.Biomes[0]);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildExitsTest, "TypicalShooter.Run.Build.ExitsFromNextLevel", RunBuildTest::Flags)
+bool FRunBuildExitsTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	const FRun Run;
+	const TArray<const ULevelBiome*> Second = {Run.Biomes[1], Run.Biomes[2], Run.Biomes[3]};
+
+	// A level with a bonus elevator: its exits must lead to different biomes.
+	ALevelRoomsBuilder* Builder = nullptr;
+	for (int32 Seed = 1; Seed <= 40 && !Builder; ++Seed)
+	{
+		ALevelRoomsBuilder* Candidate = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, Seed);
+		if (Candidate->GetExits().Num() > 1)
+		{
+			Builder = Candidate;
+		}
+		else
+		{
+			Candidate->Destroy();
+		}
+	}
+	if (!TestNotNull(TEXT("Some seed has a bonus elevator"), Builder))
+	{
+		return false;
+	}
+
+	TSet<const ULevelBiome*> ExitBiomes;
+	for (const ALevelExit* Exit : Builder->GetExits())
+	{
+		const FLevelParams& Next = Exit->GetNextParams();
+		TestTrue(TEXT("Exit leads to a biome of the run's second level"), Second.Contains(Next.Biome.Get()));
+		TestEqual(TEXT("Exit carries the second level's level"), Next.Level, 20);
+		ExitBiomes.Add(Next.Biome);
+	}
+	TestEqual(TEXT("Exits lead to different biomes"), ExitBiomes.Num(), FMath::Min(3, Builder->GetExits().Num()));
+
+	ALevelExit* Exit = Builder->GetExits()[0];
+	const ULevelBiome* Chosen = Exit->GetNextParams().Biome;
+	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
+	Fixture.Tick(0.05f);
+	TestEqual(TEXT("Run level number 2"), Builder->GetRunLevelNumber(), 2);
+	TestEqual(TEXT("Level of the second level"), Builder->GetDifficultyLevel(), 20);
+	TestTrue(TEXT("The chosen exit's biome"), Builder->Biome == Chosen);
+	for (const ALevelExit* NextExit : Builder->GetExits())
+	{
+		TestTrue(TEXT("Next exits lead to the third level's biome"), NextExit->GetNextParams().Biome == Run.Biomes[4]);
+		TestEqual(TEXT("Next exits carry the third level's level"), NextExit->GetNextParams().Level, 30);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildWithoutRunTest, "TypicalShooter.Run.Build.WithoutRunUnchanged", RunBuildTest::Flags)
+bool FRunBuildWithoutRunTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	const ULevelBiome* Biome = MakeBiome();
+	const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
+	if (!TestTrue(TEXT("Built"), Builder->GetExits().Num() > 0))
+	{
+		return false;
+	}
+	TestTrue(TEXT("Its own biome"), Builder->Biome == Biome);
+	TestEqual(TEXT("No run level number"), Builder->GetRunLevelNumber(), 0);
+	TestTrue(TEXT("Exit leads to the same biome"), Builder->GetExits()[0]->GetNextParams().Biome == Biome);
+	return true;
+}
+
+#endif

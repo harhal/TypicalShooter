@@ -18,6 +18,8 @@ class ALevelDoor;
 class ALevelExit;
 class ALevelMechanism;
 class ULevelBiome;
+class URunDefinition;
+struct FRunLevel;
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelRoomsBuilder : public AActor
@@ -30,6 +32,11 @@ public:
 
 	ALevelRoomsBuilder();
 
+	/** The run this builder plays: its levels choose the biomes and levels; none = Biome and NextLevelOptions (Run R2, R6). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	TObjectPtr<const URunDefinition> Run;
+
+	/** Without a run: the first level's biome; with a run: set from the run. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
 	TObjectPtr<const ULevelBiome> Biome;
 
@@ -64,6 +71,14 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Level Generation")
 	int32 GetRunSeed() const { return RunSeed; }
+
+	/** Number of the built level in the run (1-based); 0 without a run. Also on clients. */
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	int32 GetRunLevelNumber() const { return BuildInfo.RunLevelNumber; }
+
+	/** Loot and enemy level of the built level. Also on clients. */
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	int32 GetDifficultyLevel() const { return BuildInfo.Level; }
 
 	/** Client: generates the layout of Info and builds its static pieces; a build number already applied is ignored. */
 	void ApplyBuildInfo(const FLevelBuildInfo& Info);
@@ -110,6 +125,13 @@ private:
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
 	TArray<FLevelParams> GetShuffledOptions() const;
+	/** Run level by 0-based index; nullptr without a run or past its end. */
+	const FRunLevel* GetRunLevel(int32 Index) const;
+	/** Server, run start: the first run level's biome (by the run seed) and level. */
+	void StartRun();
+	/** Next level parameters per exit (main, then bonus): from the next run level, else GetShuffledOptions. */
+	TArray<FLevelParams> GetExitOptions() const;
+	void FillRunBuildInfo();
 	void MovePlayersToEntrance() const;
 	void OnExitUsed(const ALevelExit* Exit);
 	void TravelThroughPendingExit();
@@ -146,6 +168,7 @@ private:
 	int32 AppliedBuildNumber = 0;
 	int32 RunSeed = 0;
 	int32 LevelNumber = 0;
+	int32 DifficultyLevel = 1;
 	int32 PendingExit = INDEX_NONE;
 
 	/** An exit stands this far inside its elevator from the wall it covers. */

@@ -1,6 +1,6 @@
 # Забег: 6 уровней, биомы, стили арен и сложность
 
-**Статус:** 🟡 в работе: данные забега и выбор биомов (ветка `feature/run-structure`). Продолжение [уровней из комнат](LevelRooms.md).
+**Статус:** 🟡 в работе: данные забега, биомы и уровень по забегу в сборщике комнат (ветка `feature/run-structure`). Продолжение [уровней из комнат](LevelRooms.md).
 
 ## Что это
 **Забег** — прохождение **6 уровней** подряд (в среднем ~5 минут на уровень, ~30 минут на забег). Для каждого уровня забега задан список **биомов**, которые там могут
@@ -98,7 +98,7 @@
 - [x] 1. `URunDefinition` / `FRunLevel`, валидатор, `RunLevels::PickBiomes(Run, LevelIndex, Count, Stream)` — разные
   биомы по весам, пока хватает (R1, R3) — тесты: `TypicalShooter.Run.Data.Validate`, `.PickBiomesDistinct`,
   `.PickBiomesRepeatWhenShort`
-- [ ] 2. `FLevelParams::Level` и `FLevelBuildInfo` (номер, уровень); `ALevelRoomsBuilder::Run`: первый уровень из
+- [x] 2. `FLevelParams::Level` и `FLevelBuildInfo` (номер, уровень); `ALevelRoomsBuilder::Run`: первый уровень из
   забега, параметры выходов из следующей записи (R2, R3, R6) — тесты: `TypicalShooter.Run.Build.FirstLevelFromRun`,
   `.ExitsFromNextLevel`, `.WithoutRunUnchanged`
 - [ ] 3. Уровень лута во всех контейнерах уровня (R7) — тест: `TypicalShooter.Run.Build.LootLevelFromRun`
@@ -130,6 +130,15 @@
   положительным весом; уровень вне 1–100. `PickBiomes(Level, Count, Stream)` — `Count` биомов по весам **без
   повторов**, пока пул не опустел, затем пул наполняется заново (повторы). Записи без биома или с весом ≤ 0 не
   выигрывают; если таких нет, результат пуст. Взвешенный выбор — `LootRandom::PickWeightedIndex`.
+- **Параметры уровня** (`LevelGen/LevelParams.h`): `FLevelParams::Level` — уровень, который обещает выход;
+  `FLevelBuildInfo::RunLevelNumber` (1-based, 0 = без забега) и `Level` реплицируются вместе со сборкой.
+- **Сборщик** (`ALevelRoomsBuilder::Run`, логика забега — `LevelRoomsBuilderRun.cpp`): на `BeginPlay` сервера
+  `StartRun` берёт биом первой записи сидом `Hash(RunSeed, "RunFirstBiome")` и её уровень. Индекс записи =
+  `LevelNumber` (0 — первый уровень). `GetExitOptions` — по `FLevelParams` на выход (главный, затем бонусные лифты):
+  `PickBiomes` следующей записи сидом `Hash(сид раскладки, "RunExits")`, её `Level`, текущие `Rooms`. Нет забега или
+  следующей записи — прежний `GetShuffledOptions` (`NextLevelOptions` или тот же биом). Переход через выход с забегом
+  берёт `Level` из параметров выхода. Геттеры `GetRunLevelNumber` / `GetDifficultyLevel` читают `BuildInfo`, поэтому
+  работают и на клиенте (`GetLevel` занят `AActor`).
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -139,6 +148,10 @@ _Заполняется по ходу итераций._
   биомов, уровень вне диапазона, биом с нулевым весом, запись без биома), `PickBiomesDistinct` (разные биомы, только
   годные записи, детерминизм по сиду), `PickBiomesRepeatWhenShort` (повторы по кругу, пустой результат без годных
   биомов).
+- `TypicalShooter.Run.Build.*` (`Private/Tests/RunBuildTest.cpp`, голый мир): `FirstLevelFromRun` (биом и уровень
+  первой записи, `BuildInfo`), `ExitsFromNextLevel` (сид с бонусным лифтом: выходы ведут в разные биомы второй
+  записи с её уровнем; после выхода — номер 2, уровень и биом выхода, выходы ведут в третью запись),
+  `WithoutRunUnchanged` (без забега — свой биом, номер 0).
 
 ## Ограничения и грабли
 
