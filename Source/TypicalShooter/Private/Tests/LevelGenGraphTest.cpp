@@ -49,6 +49,9 @@ bool FLevelGenGraphConnectTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Non-adjacent tiles do not connect"), Graph.Connect(A, Far));
 	TestFalse(TEXT("Tiles outside the graph do not connect"), Graph.Connect(A, FHhAxialCoord(0, 1)));
 	TestEqual(TEXT("Far tile stays a closed room"), Graph.GetDegree(Far), 0);
+	Graph.Disconnect(B, A);
+	TestFalse(TEXT("Disconnect closes A's side"), Graph.HasPassage(A, EHexFace::Right));
+	TestFalse(TEXT("Disconnect closes B's side"), Graph.HasPassage(B, EHexFace::Left));
 	return true;
 }
 

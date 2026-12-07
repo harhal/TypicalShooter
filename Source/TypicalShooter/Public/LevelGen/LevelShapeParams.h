@@ -28,4 +28,12 @@ struct TYPICALSHOOTER_API FLevelShapeParams
 	/** Share of the closed neighbour pairs left after the maze that become passages (loops). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 0, ClampMax = 1))
 	float LoopRatio = 0.1f;
+
+	/** Highest tile level; levels are 0..MaxHeight height steps. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 0))
+	int32 MaxHeight = 2;
+
+	/** Chance that a tile is one step above or below the tile it was reached from. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 0, ClampMax = 1))
+	float HeightChangeChance = 0.3f;
 };

@@ -14,6 +14,8 @@ struct TYPICALSHOOTER_API FLevelGraph
 
 	/** Opens the passage between two adjacent tiles of the graph (both sides); false if they are not adjacent or missing. */
 	bool Connect(const FHhAxialCoord& A, const FHhAxialCoord& B);
+	/** Closes the passage between two adjacent tiles (both sides). */
+	void Disconnect(const FHhAxialCoord& A, const FHhAxialCoord& B);
 	bool HasPassage(const FHhAxialCoord& Tile, EHexFace Face) const;
 	int32 GetPassageMask(const FHhAxialCoord& Tile) const;
 

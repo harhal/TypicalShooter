@@ -21,6 +21,16 @@ bool FLevelGraph::Connect(const FHhAxialCoord& A, const FHhAxialCoord& B)
 	return true;
 }
 
+void FLevelGraph::Disconnect(const FHhAxialCoord& A, const FHhAxialCoord& B)
+{
+	EHexFace Face;
+	if (Contains(A) && Contains(B) && HexFaces::FaceTowards(A, B, Face))
+	{
+		Passages[A] &= ~HexFaces::Bit(Face);
+		Passages[B] &= ~HexFaces::Bit(HexFaces::Opposite(Face));
+	}
+}
+
 bool FLevelGraph::HasPassage(const FHhAxialCoord& Tile, const EHexFace Face) const
 {
 	return HexFaces::IsOpen(GetPassageMask(Tile), Face);

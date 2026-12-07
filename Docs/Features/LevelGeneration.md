@@ -139,7 +139,7 @@
 - [x] 2. `ULevelTileTemplate` + высоты / проходы граней с поворотом — тесты: `TypicalShooter.LevelGen.Data.TemplateRotation`, `...AllowedRotations`.
 - [x] 3. Область, вход, выходы (`LevelLayout::PickPoints`) — тесты: `TypicalShooter.LevelGen.Layout.EntranceAndExits`, `...Region`, `...ImpossibleExits`.
 - [x] 4. Граф: остовное дерево + петли — тесты: `TypicalShooter.LevelGen.Layout.Connected`, `...DeadEnds`, `...Deterministic`, `TypicalShooter.LevelGen.Graph.ConnectBothSides`.
-- [ ] 5. Высоты по графу (рампы, уступы ≤ 1 шаг) — тест: `TypicalShooter.LevelGen.Layout.HeightsWalkable`.
+- [x] 5. Высоты по графу (перепад на проходе ≤ 1 шаг) — тесты: `TypicalShooter.LevelGen.Layout.HeightsWalkable`, `...FlatLevel`, `...HeightsDeterministic`.
 - [ ] 6. Подбор шаблонов с поворотами + переброс + валидатор набора — тесты: `TypicalShooter.LevelGen.Layout.TemplatesMatch`, `...ValidatorReportsGaps`.
 - [ ] 7. Классификация граней (`ULevelEdgeSet`) — тест: `TypicalShooter.LevelGen.Layout.EdgesSymmetric`.
 - [ ] 8. Маркеры: спавны и контейнеры — тест: `TypicalShooter.LevelGen.Layout.Markers`.
@@ -177,6 +177,11 @@ _Заполняется по ходу итераций._ Задуманная с
 - **Шаг 2 — лабиринт** (`LevelGen/LevelLayoutGraph.h`): `BuildGraph` — «растущее дерево» от входа (продолжаем новейшую
   открытую плитку, с шансом `BranchChance` — случайную), затем открывается доля `LoopRatio` оставшихся закрытых пар
   соседей (каждая пара один раз, в порядке области). `FindReachable` — обход в ширину по проходам.
+- **Шаг 3 — высоты** (`LevelGen/LevelLayoutHeights.h`, `FLevelHeights` = уровень на плитку): обход в ширину от
+  входа; вход — случайный уровень 0…`MaxHeight`, каждая следующая плитка — уровень родителя, с шансом
+  `HeightChangeChance` на шаг вверх / вниз (у границы — в обратную сторону). Проходы с перепадом > 1 шага закрываются
+  (`FLevelGraph::Disconnect`): это всегда петли, не рёбра дерева обхода, поэтому всё остаётся достижимым. Перепад в 1
+  шаг на проходе станет рампой или уступом на подборе шаблонов; соседи без прохода могут отличаться на любую высоту.
 - Генератор — набор маленьких шагов (точки → граф → высоты → шаблоны → грани → маркеры), каждый тестируется отдельно.
 - Грани и повороты — общий `HexFaces` (`Public|Private/Hex/`, используется и энергосетью).
 
@@ -193,6 +198,9 @@ _Заполняется по ходу итераций._ Шаблоны, наб�
 - `LevelGenGraphTest.cpp`: `TypicalShooter.LevelGen.Graph.ConnectBothSides` — граф; `Layout.Connected` (вся область
   достижима, проходы не выходят наружу), `Layout.DeadEnds` (без петель — дерево, с петлями проходов больше, тупиков
   ≥ 10 %), `Layout.Deterministic` — на 30 сидах.
+- `LevelGenHeightsTest.cpp`: `Layout.HeightsWalkable` (уровни в пределах, перепад на проходе ≤ 1, высоты разные, всё
+  достижимо — 30 сидов, много петель), `Layout.FlatLevel` (`MaxHeight` 0 — всё на 0, проходы не закрыты),
+  `Layout.HeightsDeterministic`.
 
 Дальше: `TypicalShooter.LevelGen.Build.*` — голый мир; `TypicalShooter.LevelGen.Flow` — PIE.
 
