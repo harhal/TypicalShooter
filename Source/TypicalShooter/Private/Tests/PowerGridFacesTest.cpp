@@ -6,7 +6,7 @@
 
 #include "HhGridFunctions.h"
 #include "InventoryItemManifest.h"
-#include "PowerGrid/HexFaces.h"
+#include "Hex/HexFaces.h"
 #include "PowerGrid/PowerGridFragment.h"
 
 namespace PowerGridFacesTest

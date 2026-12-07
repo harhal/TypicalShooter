@@ -1,4 +1,4 @@
-#include "PowerGrid/HexFaces.h"
+#include "Hex/HexFaces.h"
 
 namespace HexFaces
 {

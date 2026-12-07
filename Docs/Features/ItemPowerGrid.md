@@ -186,7 +186,7 @@
   тест: `TypicalShooter.Shooting.Ability.DoubleJumpRecoilOnly`
 
 ## Как устроено
-- **Грани** (`Public/PowerGrid/HexFaces.h`): `EHexFace` — 6 граней по часовой стрелке на экране, начиная справа:
+- **Грани** (`Public/Hex/HexFaces.h`, общий с генерацией уровней): `EHexFace` — 6 граней по часовой стрелке на экране, начиная справа:
   `Right (1,0)`, `BottomRight (0,1)`, `BottomLeft (-1,1)`, `Left (-1,0)`, `TopLeft (0,-1)`, `TopRight (1,-1)`.
   Маска граней — `int32`, бит N = грань с индексом N (`HexFaces::AllFaces` = все 6). Хелперы `HexFaces::`
   `GetNeighborOffset`, `Opposite`, `FaceTowards(From, To)` (какой гранью клетка касается соседа),

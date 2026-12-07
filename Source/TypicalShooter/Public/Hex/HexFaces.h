@@ -1,4 +1,4 @@
-// The six faces of an inventory hex cell (pointy-top grid) and face masks with clockwise rotation (R2, R3).
+// The six faces of a hex cell (pointy-top grid) and face masks with clockwise rotation; shared by the power grid and level generation.
 
 #pragma once
 
