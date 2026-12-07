@@ -113,6 +113,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `TypicalShooter.Shooting.*` (bare world, `Private/Tests/ShootingTestFixture.h`; `FWorldFixture(true)` marks
   the world as playing and `Tick` steps it — bumps `GFrameCounter`, since tick functions run once per engine
   frame; attack tests share `ShootingAbilityFixture.h`, which counts shots by spawned projectiles), `TypicalShooter.Shooting.Flow` (PIE),
+  `TypicalShooter.PowerSources.*` (bare world, `Private/Tests/PowerSourcesTestFixture.h`; `PowerGridTest::FArmed` has slot
+  cooldowns and receiver charging, its test receivers a 1000-round magazine loaded at once),
   `TypicalShooter.Replication.*` (reflection guard: nothing replicated — incl. `FInstancedStruct` contents such as
   item fragments — may reach a `TMap` / `TSet` without a native `NetSerialize`; generic net serialization logs
   `Replicated TMaps are not supported.` and drops it — see `FShotDamage::NetSerialize`).
@@ -239,26 +241,26 @@ feature's doc and updated as they change; finished features are merged into `mai
     `BP_ItemInfo`.
   - Power grid on screen (`UI/PowerGrid/PowerGridDisplay.h`, `UI/Slate/PowerGridOverlay.h`): the container presenter
     pushes `PowerGridDisplay::Build(grid)` into `SInventoryGrid::SetPowerGrid` on every grid change; the grid paints
-    links, power / clip labels and slot marks over the items (`InventoryGridPowerPaint.cpp`) and pushes each cell's
+    links, power / charge labels and slot marks over the items (`InventoryGridPowerPaint.cpp`) and pushes each cell's
     rotated faces into its `SInventoryGridItem`, which draws them as an underlay (spokes) under the centred icon
     (`InventoryGridUnderlay.cpp`); generated items also get a rarity-colored hex frame.
 - Custom content lives in `Content/Inventory` (note the folder typo `Bllueprints`).
 - **Shooting** (`Public|Private/Shooting/`, doc `Docs/Features/Shooting.md`): primary / alternate attacks are
   server-only GAS abilities (`UAttackGameplayAbility`, slot = `EAttackSlot`) driven by
   attributes: `UAttackAttributeSet` (`Primary_*` / `Alternate_*`; only the weapon slot drives `Primary_*` for now, read via `GetAttribute(Slot, EAttackAttribute)` /
-  `ReadStats`) and `UAmmoAttributeSet` (reserve per `Ammo.*` kind). Attacks have no clip / reload (moved to power
-  grid sources, `Docs/Features/ItemPowerGrid.md`). A shot spawns one
+  `ReadStats`). There is no ammo reserve: a weapon receiver's stored charge is its magazine (a shot spends a round,
+  see **Power sources**); an attack granted without a receiver item (enemies) has no magazine. A shot spawns one
   `AShotProjectile` per `FShotPattern` point from the muzzle (`IShotMuzzle`: the player's first person weapon socket where it is drawn on screen, the arms are posed on the server too; else the `Muzzle`-tagged component) towards the camera aim point;
   projectiles pierce (`UShotProjectileMovementComponent::HandleBlockingHit`) losing damage per hit. Damage goes
   through `IShotDamageReceiver` components (`UGasDamageReceiverComponent` → `UShotDamageEffect` SetByCaller per
   `Damage.Type.*` → `UHealthAttributeSet`; `USimpleDamageReceiverComponent` for plain durability). The character
   gets its attacks only from power grid receivers (`UReceiverAbilitiesComponent`; the receiver's `BaseStats` become
-  the slot attributes' base values) and places `StartingItems` (`DefaultLoadout`: source + rifle in the weapon slot + spare shotgun)
-  plus `UDefaultAttackStatsEffect` (reserve ammo only) at BeginPlay; input is generated in
-  `UAttackInputComponent` (LMB / RT weapon, RMB / LT grenade, Q / LB shield → ability InputIDs, ignored while the
-  inventory is open).
-  Items change attacks only through the power grid (threshold effects, receiver ability pattern, source clips). `ATargetDummy` is a refilling GAS target;
-  `UAmmoCounterWidget` (in `BP_HUD`) shows the reserve per ammo kind.
+  the slot attributes' base values) and places `StartingItems` (`DefaultLoadout`: pain converter + rifle in the weapon slot
+  + grenade + shield + spare shotgun; the blueprint keeps its own copy, rewritten by `-run=ApplyPowerSourcesContent`) at
+  BeginPlay, loaded (`UReceiverChargeComponent::CompleteReloadsNow`); input is generated in `UAttackInputComponent`
+  (LMB / RT weapon, RMB / LT grenade, Q / LB shield → ability InputIDs, R / B reload; ignored while the inventory is open).
+  Items change attacks only through the power grid (threshold effects, receiver ability pattern). `ATargetDummy` is a refilling GAS target;
+  `UAmmoCounterWidget` (in `BP_HUD`, name kept) shows the power sources and the weapon / grenade / shield rows.
 - **Movement** (`Public|Private/Movement/`): the ground jump is `UJumpGameplayAbility` (LocalPredicted, only when
   `CanJump()`), granted as `EAttackInputID::Jump`; `JumpAction` goes through the ASC. `UMovementAttributeSet`
   (`JumpVelocity`, `AirControl`) is mirrored into `CharacterMovement` by `UMovementAttributesComponent` (server seeds
@@ -272,11 +274,18 @@ feature's doc and updated as they change; finished features are merged into `mai
   `FCharacterStatBonus` {`ECharacterStat`, value}) applied by `UPowerEffectsComponent` (server) — character GEs for
   reached steps, stat bonuses of all reached steps summed into one `UStatBonusEffect` (SetByCaller per stat) on
   `UCharacterStatsAttributeSet` (`Stats/`; formulas in `CharacterStats.h`). Receivers / connectivity play no part.
-  Source clips: `UInventoryItem::Clip` (replicated, not carried by `CloneFor`; changes fire
-  `UInventoryComponent::GetItemStateChangedDelegate()`, the grid re-solves); `USourceAmmoComponent` (server) reserves
-  up to `Capacity` from the ammo reserve when a source enters the character's inventory and returns it on leaving;
-  each attack shot calls `ReportUse(receiver)`: every ammo source feeding the receiver pays `CostPerUse`; after
-  `RechargeDelay` without uses a looping timer refills the clip from the reserve until full.
+- **Power sources** (`Public|Private/PowerGrid/`, doc `Docs/Features/PowerSources.md`): `UInventoryItem::Charge`
+  (replicated, carried by `CloneFor`, changes fire `GetItemStateChangedDelegate()` and the grid re-solves) = a source's
+  charges (`FPowerSourceParams::Capacity`, 0 = endless; works while > 0; new = full), a battery's charged flag, a
+  receiver's stored charge (weapon: rounds, `MagazineSize`). Refill (`UPowerSourceRefillComponent`, server, refills
+  replicated): an emptied source takes its resource (`PowerSourceResource`: % of max health / charged batteries / souls,
+  `FPowerResource_ItemFragment`), is off for `RefillTime`, comes back full; lacking it, it waits. Receivers
+  (`UReceiverChargeComponent`, server): an uncharged receiver working in its slot, not cooling down, charges and every
+  feeding source pays 1 (`PowerSourceCharge::SpendForUse`); a weapon loads over `ReloadTime` (the weapon slot cooldown);
+  `UPowerGridComponent::GetUsableReceiver` = powered **or** charged → ability. Grenade series / shield raise spend the
+  stored charge (after `EndAbility`). HUD: `UPowerSourcesStatusComponent` → `SPowerSourceList`; slot rows in
+  `SReceiverSlotBars` (AMMO "8/12" / RELOAD / NO POWER). Items: `PowerSourceItems` (pain / energy / soul converters,
+  battery, soul); content applied by `-run=ApplyPowerSourcesContent`.
 - **Receiver abilities** (doc `Docs/Features/ReceiverAbilities.md`, code ready, assets not re-authored): the three
   slots are weapon / grenade / shield; `UCharacterStatsAttributeSet` (`Stats/`, percent stats + armor points, formulas
   in `CharacterStats.h`) is fed by item `StatBonuses`. Weapon = `UAttackGameplayAbility` reading `WeaponStats::Read`
@@ -338,14 +347,15 @@ feature's doc and updated as they change; finished features are merged into `mai
   (`SPixelCrosshair`) sits in `BP_HUD`; power grid links are drawn as PCB traces (`PowerGridTrace::Route`).
 - **Combat HUD (MVP)** (`UI/CombatHud/`): counters are MVP like the inventory, no per-frame polling. UMG wrappers derive
   `UPawnHudWidget` (follows the owning player's pawn, `FindModel` = component implementing the model interface) and push
-  through a presenter into a Slate view: health (`IHealth_Model` = `UHealthComponent` → `SHealthCounter`), ammo reserve
-  (`IAmmoReserve_Model` = `UAmmoReserveComponent` → `SAmmoReserveCounter`), grenade / shield bars (`IReceiverSlots_Model` =
-  `UReceiverSlotsStatusComponent`, fed by power grid / cooldown / shield events + a cooldown-end timer →
-  `SReceiverSlotBars`, which advances a cooldown fill by `FillRate` itself).
+  through a presenter into a Slate view: health (`IHealth_Model` = `UHealthComponent` → `SHealthCounter`), power
+  sources (`IPowerSources_Model` = `UPowerSourcesStatusComponent` → `SPowerSourceList`, a refill bar advances by
+  `FillRate` itself), weapon / grenade / shield rows (`IReceiverSlots_Model` = `UReceiverSlotsStatusComponent`, fed by
+  power grid / cooldown / shield events + a cooldown-end timer → `SReceiverSlotBars`, which advances a cooldown fill by
+  `FillRate` itself). Gotcha: an automation test named like a group (`X` next to `X.Y`) is hidden — use leaf names.
 - Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
   `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
 
-## Current state (as of 2026-12-05)
+## Current state (as of 2026-12-07)
 
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has
@@ -361,9 +371,10 @@ UI widgets: `BP_HUD` → `SetContainer(Container)` → `BP_ContainerGrid.SetCont
 (`UInventoryItemInfoWidget`).
 
 The two level containers hold test items (`Test Medkit/Ammo/Grenade`, `Test Armor/Scope`) with
-`FInfo_ItemFragment` (pixel icons `/Game/UI/Icons`, set by `-run=ImportHudAssets`); the second one also holds power grid test items (`Particle Core`
-source on `Ammo.Particle`, `Straight` / `Bent Conduit`, `Damage Amplifier` with threshold steps), set on the level
-instance via Unreal MCP. `TypicalShooter.PowerGrid.Flow` saves `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` when
+`FInfo_ItemFragment` (pixel icons `/Game/UI/Icons`, set by `-run=ImportHudAssets`) plus a soul converter and souls; the
+second one also holds power grid test items (an energy converter with batteries, `Straight` / `Bent Conduit`,
+`Damage Amplifier` with threshold steps); the converters / batteries / souls are put there by
+`-run=ApplyPowerSourcesContent`. `TypicalShooter.PowerGrid.Flow` saves `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` when
 run in a rendering editor (visual check of the power grid overlay and info panel).
 
 Inventory screen (Tab) and container opening (E) are wired and covered by the automation test
@@ -396,8 +407,10 @@ Open work:
   projectile visuals, multiplayer check (see `Docs/Features/Shooting.md`).
 
 Shooting works in PIE: the player fires at three `ATargetDummy` on `Lvl_FirstPerson` (LMB rifle; the shotgun is a spare
-weapon receiver), throws grenades (RMB / LT) and raises the shield (Q / LB); `BP_HUD.AmmoCounter` shows the ammo
-reserve and the grenade / shield state; covered by `TypicalShooter.Shooting.Flow`.
+weapon receiver; R / B reloads), throws grenades (RMB / LT) and raises the shield (Q / LB); `BP_HUD.AmmoCounter` shows
+the power sources (charges, refill, what they lack) and the magazine / grenade / shield state; covered by
+`TypicalShooter.Shooting.Flow`. Power comes from charged sources (`Docs/Features/PowerSources.md`): the starting pain
+converter refills from health (never killing), the energy / soul converters from batteries / souls in the inventory.
 
 Verify blueprints headlessly with:
 `UnrealEditor-Cmd.exe <uproject> -run=CompileAllBlueprints -unattended -nopause -NullRHI -stdout`
