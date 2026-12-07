@@ -68,9 +68,9 @@ bool FLevelRoomsAttachTest::RunTest(const FString& Parameters)
 		FRandomStream Random(Seed);
 		const int32 Room = Layout.AddBlock(ELevelRoomKind::Normal, {FLevelCell(0, 0, 1), FLevelCell(1, 0, 1)}, 0);
 		TestEqual(FString::Printf(TEXT("Seed %d: a room does not attach to a room"), Seed),
-			LevelRooms::AttachBlock(Layout, Room, ELevelRoomKind::Normal, 2, 3, 0, ELevelDoorState::Open, true, Random), INDEX_NONE);
+			LevelRooms::AttachBlock(Layout, Room, ELevelRoomKind::Normal, 2, 3, 0, ELevelDoorState::Open, ELevelAttachDirs::Any, Random), INDEX_NONE);
 
-		const int32 Corridor = LevelRooms::AttachBlock(Layout, Room, ELevelRoomKind::Corridor, 3, 4, 0, ELevelDoorState::Open, true, Random);
+		const int32 Corridor = LevelRooms::AttachBlock(Layout, Room, ELevelRoomKind::Corridor, 3, 4, 0, ELevelDoorState::Open, ELevelAttachDirs::Any, Random);
 		if (!TestNotEqual(FString::Printf(TEXT("Seed %d: a corridor attaches to a room"), Seed), Corridor, int32(INDEX_NONE)))
 		{
 			continue;
@@ -80,7 +80,7 @@ bool FLevelRoomsAttachTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("Seed %d: corridor on the room's layer (no stairs from a room)"), Seed), CorridorBlock.Cells[0].Layer == 1);
 		TestEqual(FString::Printf(TEXT("Seed %d: linked by a door"), Seed), Layout.GetLinkedBlocks(Room), TArray<int32>{Corridor});
 
-		const int32 Arena = LevelRooms::AttachBlock(Layout, Corridor, ELevelRoomKind::BigArena, 8, 9, 1, ELevelDoorState::Arena, false, Random);
+		const int32 Arena = LevelRooms::AttachBlock(Layout, Corridor, ELevelRoomKind::BigArena, 8, 9, 1, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random);
 		if (TestNotEqual(FString::Printf(TEXT("Seed %d: an arena attaches to the corridor"), Seed), Arena, int32(INDEX_NONE)))
 		{
 			TestTrue(FString::Printf(TEXT("Seed %d: arena has its fat core"), Seed), LevelRoomShapes::HasFatCore(Layout.Blocks[Arena].Cells));
@@ -88,7 +88,7 @@ bool FLevelRoomsAttachTest::RunTest(const FString& Parameters)
 			TestEqual(FString::Printf(TEXT("Seed %d: arena door state"), Seed), Layout.Doors.Last().State, ELevelDoorState::Arena);
 		}
 
-		const int32 Stairs = LevelRooms::AttachBlock(Layout, Corridor, ELevelRoomKind::Corridor, 1, 3, 0, ELevelDoorState::Open, true, Random);
+		const int32 Stairs = LevelRooms::AttachBlock(Layout, Corridor, ELevelRoomKind::Corridor, 1, 3, 0, ELevelDoorState::Open, ELevelAttachDirs::Any, Random);
 		TestNotEqual(FString::Printf(TEXT("Seed %d: another corridor attaches"), Seed), Stairs, int32(INDEX_NONE));
 
 		TSet<FLevelCell> Seen;

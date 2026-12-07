@@ -44,6 +44,14 @@ enum class ELevelDoorState : uint8
 	Elevator,
 };
 
+/** Where AttachBlock may put the door: faces of a layer, also floors / ceilings, or only floors / ceilings (stairs). */
+enum class ELevelAttachDirs : uint8
+{
+	Faces,
+	Any,
+	Vertical,
+};
+
 struct TYPICALSHOOTER_API FLevelBlock
 {
 	ELevelRoomKind Kind = ELevelRoomKind::Normal;
@@ -81,6 +89,10 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	/** Block id = index. */
 	TArray<FLevelBlock> Blocks;
 	TArray<FLevelDoor> Doors;
+	int32 Entrance = INDEX_NONE;
+	int32 MainExit = INDEX_NONE;
+	/** Big arenas from the entrance to the main exit. */
+	TArray<int32> BigArenas;
 
 	/** Inside the space and not taken by a block. */
 	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell); }
@@ -121,8 +133,8 @@ namespace LevelRooms
 	/**
 	 * Grows a new block of Kind from a free cell next to Anchor and joins them with a door. Door spots are tried in random
 	 * order; a spot works if the shape reaches MinSize (corridors: chains, big arenas: fat core) and the door is allowed.
-	 * Faces up / down are tried only with bAllowVertical. Returns the new block id or INDEX_NONE.
+	 * Dirs limits the door spots to faces, floors / ceilings or both. Returns the new block id or INDEX_NONE.
 	 */
 	TYPICALSHOOTER_API int32 AttachBlock(FLevelRoomLayout& Layout, int32 Anchor, ELevelRoomKind Kind, int32 MinSize, int32 TargetSize,
-		int32 Zone, ELevelDoorState State, bool bAllowVertical, FRandomStream& Random);
+		int32 Zone, ELevelDoorState State, ELevelAttachDirs Dirs, FRandomStream& Random);
 }

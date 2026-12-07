@@ -59,6 +59,13 @@ void FLevelRoomLayout::RemoveBlocks(const TArray<int32>& BlockIds)
 		}
 	}
 	Blocks = MoveTemp(Kept);
+	Entrance = Remap(Entrance);
+	MainExit = Remap(MainExit);
+	for (int32& Arena : BigArenas)
+	{
+		Arena = Remap(Arena);
+	}
+	BigArenas.Remove(INDEX_NONE);
 }
 
 int32 FLevelRoomLayout::FindDoor(const int32 BlockA, const int32 BlockB) const
@@ -109,13 +116,14 @@ namespace LevelRoomLayoutImpl
 		ELevelCellDir Dir;
 	};
 
-	TArray<FDoorSpot> FindDoorSpots(const FLevelRoomLayout& Layout, const int32 Anchor, const bool bAllowVertical, FRandomStream& Random)
+	TArray<FDoorSpot> FindDoorSpots(const FLevelRoomLayout& Layout, const int32 Anchor, const ELevelAttachDirs Dirs, FRandomStream& Random)
 	{
 		TArray<FDoorSpot> Spots;
-		const int32 NumDirs = bAllowVertical ? LevelCells::NumDirs : HexFaces::Num;
+		const int32 FirstDir = Dirs == ELevelAttachDirs::Vertical ? HexFaces::Num : 0;
+		const int32 NumDirs = Dirs == ELevelAttachDirs::Faces ? HexFaces::Num : LevelCells::NumDirs;
 		for (const FLevelCell& Cell : Layout.Blocks[Anchor].Cells)
 		{
-			for (int32 Dir = 0; Dir < NumDirs; ++Dir)
+			for (int32 Dir = FirstDir; Dir < NumDirs; ++Dir)
 			{
 				if (Layout.IsFree(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Dir))))
 				{
@@ -169,12 +177,12 @@ namespace LevelRooms
 	}
 
 	int32 AttachBlock(FLevelRoomLayout& Layout, const int32 Anchor, const ELevelRoomKind Kind, const int32 MinSize, const int32 TargetSize,
-		const int32 Zone, const ELevelDoorState State, const bool bAllowVertical, FRandomStream& Random)
+		const int32 Zone, const ELevelDoorState State, const ELevelAttachDirs Dirs, FRandomStream& Random)
 	{
 		using namespace LevelRoomLayoutImpl;
 		FLevelBlock Probe;
 		Probe.Kind = Kind;
-		for (const FDoorSpot& Spot : FindDoorSpots(Layout, Anchor, bAllowVertical, Random))
+		for (const FDoorSpot& Spot : FindDoorSpots(Layout, Anchor, Dirs, Random))
 		{
 			if (!CanConnect(Layout.Blocks[Anchor], Probe, Spot.Dir))
 			{
