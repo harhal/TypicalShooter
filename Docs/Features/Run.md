@@ -1,6 +1,6 @@
 # Забег: 6 уровней, биомы, стили арен и сложность
 
-**Статус:** ⚪ описано, не начато (ветка `feature/run-structure`). Продолжение [уровней из комнат](LevelRooms.md).
+**Статус:** 🟡 в работе: данные забега и выбор биомов (ветка `feature/run-structure`). Продолжение [уровней из комнат](LevelRooms.md).
 
 ## Что это
 **Забег** — прохождение **6 уровней** подряд (в среднем ~5 минут на уровень, ~30 минут на забег). Для каждого уровня забега задан список **биомов**, которые там могут
@@ -95,7 +95,7 @@
 - Босс — из биома, с уровнем уровня (R9а).
 
 ## План итераций
-- [ ] 1. `URunDefinition` / `FRunLevel`, валидатор, `RunLevels::PickBiomes(Run, LevelIndex, Count, Stream)` — разные
+- [x] 1. `URunDefinition` / `FRunLevel`, валидатор, `RunLevels::PickBiomes(Run, LevelIndex, Count, Stream)` — разные
   биомы по весам, пока хватает (R1, R3) — тесты: `TypicalShooter.Run.Data.Validate`, `.PickBiomesDistinct`,
   `.PickBiomesRepeatWhenShort`
 - [ ] 2. `FLevelParams::Level` и `FLevelBuildInfo` (номер, уровень); `ALevelRoomsBuilder::Run`: первый уровень из
@@ -124,13 +124,21 @@
   `TypicalShooter.Run.Flow`
 
 ## Как устроено
-_Заполняется по ходу итераций._
+- **Описание забега** (`Run/RunDefinition.h`): `URunDefinition` (`UPrimaryDataAsset`) — `Levels` из `FRunLevel`
+  {`Biomes`: `FRunBiomeEntry` {`Biome`, `Weight`}, `Level` 1–100}.
+- **Чистые функции** (`Run/RunLevels.h`): `Validate(Run)` — по строке на проблему: нет уровней; у уровня нет биома с
+  положительным весом; уровень вне 1–100. `PickBiomes(Level, Count, Stream)` — `Count` биомов по весам **без
+  повторов**, пока пул не опустел, затем пул наполняется заново (повторы). Записи без биома или с весом ≤ 0 не
+  выигрывают; если таких нет, результат пуст. Взвешенный выбор — `LootRandom::PickWeightedIndex`.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
 
 ## Тесты
-_Заполняется по ходу итераций._
+- `TypicalShooter.Run.Data.*` (`Private/Tests/RunDataTest.cpp`, без мира): `Validate` (пустой забег, пустой список
+  биомов, уровень вне диапазона, биом с нулевым весом, запись без биома), `PickBiomesDistinct` (разные биомы, только
+  годные записи, детерминизм по сиду), `PickBiomesRepeatWhenShort` (повторы по кругу, пустой результат без годных
+  биомов).
 
 ## Ограничения и грабли
 

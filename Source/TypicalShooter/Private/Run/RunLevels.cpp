@@ -1,0 +1,87 @@
+#include "Run/RunLevels.h"
+
+#include "Loot/LootRandom.h"
+#include "Run/RunDefinition.h"
+
+namespace RunLevelsPrivate
+{
+	bool IsUsable(const FRunBiomeEntry& Entry)
+	{
+		return Entry.Biome != nullptr && Entry.Weight > 0.f;
+	}
+
+	bool HasUsableBiome(const FRunLevel& Level)
+	{
+		return Level.Biomes.ContainsByPredicate(&IsUsable);
+	}
+
+	TArray<const FRunBiomeEntry*> UsableEntries(const FRunLevel& Level)
+	{
+		TArray<const FRunBiomeEntry*> Result;
+		for (const FRunBiomeEntry& Entry : Level.Biomes)
+		{
+			if (IsUsable(Entry))
+			{
+				Result.Add(&Entry);
+			}
+		}
+		return Result;
+	}
+
+	/** Removes and returns a weighted pick from Pool. */
+	const ULevelBiome* TakeWeighted(TArray<const FRunBiomeEntry*>& Pool, FRandomStream& Stream)
+	{
+		TArray<float> Weights;
+		for (const FRunBiomeEntry* Entry : Pool)
+		{
+			Weights.Add(Entry->Weight);
+		}
+		const int32 Index = LootRandom::PickWeightedIndex(Stream, Weights);
+		const ULevelBiome* Biome = Pool[Index]->Biome;
+		Pool.RemoveAt(Index);
+		return Biome;
+	}
+}
+
+TArray<FString> RunLevels::Validate(const URunDefinition& Run)
+{
+	TArray<FString> Problems;
+	if (Run.Levels.IsEmpty())
+	{
+		Problems.Add(TEXT("The run has no levels"));
+	}
+	for (int32 Index = 0; Index < Run.Levels.Num(); ++Index)
+	{
+		const FRunLevel& Level = Run.Levels[Index];
+		if (!RunLevelsPrivate::HasUsableBiome(Level))
+		{
+			Problems.Add(FString::Printf(TEXT("Level %d has no biome with a positive weight"), Index + 1));
+		}
+		if (Level.Level < MinLevel || Level.Level > MaxLevel)
+		{
+			Problems.Add(FString::Printf(TEXT("Level %d: level %d is out of %d-%d"), Index + 1, Level.Level, MinLevel, MaxLevel));
+		}
+	}
+	return Problems;
+}
+
+TArray<const ULevelBiome*> RunLevels::PickBiomes(const FRunLevel& Level, const int32 Count, FRandomStream& Stream)
+{
+	TArray<const ULevelBiome*> Result;
+	const TArray<const FRunBiomeEntry*> AllUsable = RunLevelsPrivate::UsableEntries(Level);
+	if (AllUsable.IsEmpty())
+	{
+		return Result;
+	}
+
+	TArray<const FRunBiomeEntry*> Pool;
+	while (Result.Num() < Count)
+	{
+		if (Pool.IsEmpty())
+		{
+			Pool = AllUsable;
+		}
+		Result.Add(RunLevelsPrivate::TakeWeighted(Pool, Stream));
+	}
+	return Result;
+}
