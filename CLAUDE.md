@@ -441,4 +441,8 @@ gold interactive / red danger), pixel frames, crosshair, seal cells, PCB power t
 `TypicalShooter.HudStyle.Flow` saves `Saved/Screenshots/WindowsEditor/HudStyleFlow_Combat.png` and
 `HudStyleFlow_Inventory.png` in a rendering editor.
 
+Level generation stage 1 is merged: `Lvl_Generated` builds a grey box hex level from `DA_Biome_Test` (waves, loot
+containers, exits that open after the waves and rebuild the level in place); covered by `TypicalShooter.LevelGen.Flow`.
+Stages 2-3 (`Docs/Features/LevelGeneration.md`) and a network check are open.
+
 Game design (roguelike arena loop) has not been started.
