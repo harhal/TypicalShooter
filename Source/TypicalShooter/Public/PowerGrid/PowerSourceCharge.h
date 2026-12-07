@@ -9,6 +9,7 @@
 struct FGameplayAbilityActorInfo;
 class UInventoryItem;
 class UPowerGridComponent;
+class UInventoryComponent;
 struct FPowerSourceParams;
 
 namespace PowerSourceCharge
@@ -18,6 +19,9 @@ namespace PowerSourceCharge
 
 	/** Charging Receiver: every working charged source feeding it in Grid pays 1 charge (power sources R8). */
 	TYPICALSHOOTER_API void SpendForUse(const UPowerGridComponent& Grid, const UInventoryItem& Receiver);
+
+	/** Fills every source with charges in Inventory up to its capacity (the starting loadout comes paid for, R16). */
+	TYPICALSHOOTER_API void FillSources(const UInventoryComponent& Inventory);
 
 	/** The receiver item granting an ability (its spec's source object) holds a stored charge (power sources R7). */
 	TYPICALSHOOTER_API bool IsReceiverCharged(const UObject* ReceiverItem);

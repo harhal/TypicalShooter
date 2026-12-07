@@ -2,6 +2,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "GameFramework/Actor.h"
+#include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "PowerGrid/PowerGridComponent.h"
 #include "PowerGrid/PowerGridFragment.h"
@@ -45,4 +46,15 @@ const UObject* PowerSourceCharge::FindSpecSourceObject(const FGameplayAbilitySpe
 	const UAbilitySystemComponent* Asc = ActorInfo ? ActorInfo->AbilitySystemComponent.Get() : nullptr;
 	const FGameplayAbilitySpec* Spec = Asc ? Asc->FindAbilitySpecFromHandle(Handle) : nullptr;
 	return Spec ? Spec->SourceObject.Get() : nullptr;
+}
+
+void PowerSourceCharge::FillSources(const UInventoryComponent& Inventory)
+{
+	for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Inventory.GetPlacedItems())
+	{
+		if (const FPowerSourceParams* Source = FindChargedSource(Placed.Key); Source && Placed.Key->GetCharge() < Source->Capacity)
+		{
+			Placed.Key->SetCharge(Source->Capacity);
+		}
+	}
 }

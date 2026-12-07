@@ -14,6 +14,8 @@
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "InputKeyEventArgs.h"
 #include "Grenade/GrenadeProjectile.h"
+#include "InventoryComponent.h"
+#include "PowerGrid/PowerSourceStatus.h"
 #include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "PowerGrid/ReceiverStatusDisplay.h"
@@ -147,6 +149,11 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	Step([this, State]()
 	{
 		TestEqual(TEXT("Primary damage from the starting rifle receiver"), State->Attribute(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 10.f);
+		// The starting loadout comes paid for: loaded receivers and a full pain converter (power sources R16).
+		const TArray<FPowerSourceStatus> Sources = PowerSourceStatus::Build(
+			*State->PlayerPawn()->FindComponentByClass<UInventoryComponent>(), nullptr);
+		TestTrue(FString::Printf(TEXT("The starting pain converter is full (%d/%d)"), Sources.Num() ? Sources[0].Charge : -1,
+			Sources.Num() ? Sources[0].Capacity : -1), Sources.Num() == 1 && Sources[0].Charge == Sources[0].Capacity);
 		State->SpawnDummyInFront();
 	}, 0.5f);
 

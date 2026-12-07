@@ -19,6 +19,7 @@
 #include "Movement/TSCharacterMovementComponent.h"
 #include "PowerGrid/PowerEffectsComponent.h"
 #include "PowerGrid/PowerGridComponent.h"
+#include "PowerGrid/PowerSourceCharge.h"
 #include "PowerGrid/PowerSourceRefillComponent.h"
 #include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/PowerSourcesStatusComponent.h"
@@ -175,8 +176,10 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 				*GetName(), Item.Location.CellCoord.X, Item.Location.CellCoord.Y);
 		}
 	}
-	// The starting weapon comes loaded (its sources have paid for the magazine; power sources R10).
+	// The starting loadout comes paid for: the weapon loaded and the sources full again after charging the receivers
+	// (power sources R10, R16).
 	ReceiverCharge->CompleteReloadsNow();
+	PowerSourceCharge::FillSources(*InventoryComponent);
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: starting loadout of %d items"), *GetName(), StartingItems.Num());
 }
 

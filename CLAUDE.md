@@ -257,7 +257,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   gets its attacks only from power grid receivers (`UReceiverAbilitiesComponent`; the receiver's `BaseStats` become
   the slot attributes' base values) and places `StartingItems` (`DefaultLoadout`: pain converter + rifle in the weapon slot
   + grenade + shield + spare shotgun; the blueprint keeps its own copy, rewritten by `-run=ApplyPowerSourcesContent`) at
-  BeginPlay, loaded (`UReceiverChargeComponent::CompleteReloadsNow`); input is generated in `UAttackInputComponent`
+  BeginPlay, paid for (`UReceiverChargeComponent::CompleteReloadsNow`, then `PowerSourceCharge::FillSources`: the pain converter starts 4/4); input is generated in `UAttackInputComponent`
   (LMB / RT weapon, RMB / LT grenade, Q / LB shield → ability InputIDs, R / B reload; ignored while the inventory is open).
   Items change attacks only through the power grid (threshold effects, receiver ability pattern). `ATargetDummy` is a refilling GAS target;
   `UAmmoCounterWidget` (in `BP_HUD`, name kept) shows the power sources and the weapon / grenade / shield rows.

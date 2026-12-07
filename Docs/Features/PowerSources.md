@@ -148,7 +148,8 @@
   имеет. Пустой магазин: компонент заряжания платит источниками, запоминает перезарядку (`PendingReloads`) и запускает
   кулдаун слота оружия на `ReloadTime`; по его концу магазин полон — даже если питания уже нет; приёмник, ушедший из
   слота, теряет оплаченный магазин. `RequestReload` (сервер) сбрасывает неполный магазин запитанного оружия.
-  `CompleteReloadsNow` — стартовый набор выдаётся заряженным.
+  Стартовый набор выдаётся оплаченным: `CompleteReloadsNow` сразу заряжает магазин, затем
+  `PowerSourceCharge::FillSources` доливает источники до полной ёмкости (персонаж стартует с преобразователем боли 4/4).
 - **Кнопка R / B** — `UAttackInputComponent` (действие `IA_Reload_Generated`, не при открытом инвентаре, где R / B заняты)
   → `UReceiverChargeComponent::RequestReloadFromOwner` (на клиенте — RPC `ServerRequestReload`; компонент реплицируется).
 - **HUD источников** (R13, MVP как остальной боевой HUD): `PowerSourceStatus::Build` (`PowerGrid/PowerSourceStatus.h`) — по
@@ -198,7 +199,7 @@
 ## Тесты
 - `TypicalShooter.PowerSources.Charge.*` (`Private/Tests/PowerSourcesChargeTest.cpp`): `DrivesGrid` (новый источник
   полный, пустой выключается, заряд ≥ 0, источник без ёмкости работает всегда), `CarriedOnTransfer` (заряды
-  переносятся в контейнер и обратно), `SpendPerUse` (1 заряд с каждого питающего, непитающий не тратит, пустой
+  переносятся в контейнер и обратно), `FillSources` (доливка до ёмкости, приёмники не трогает), `SpendPerUse` (1 заряд с каждого питающего, непитающий не тратит, пустой
   выключается).
 - `TypicalShooter.PowerSources.Refill.*` (`Private/Tests/PowerSourcesRefillTest.cpp`): `Pain` (опустевший сразу берёт
   25 % здоровья, выключен время восполнения, затем полный; неполный не доливается), `PainWaits` (не убивает, ждёт и

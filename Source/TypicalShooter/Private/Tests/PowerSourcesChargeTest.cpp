@@ -98,4 +98,22 @@ bool FPowerSourcesChargeSpendTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerSourcesChargeFillTest, "TypicalShooter.PowerSources.Charge.FillSources", ShootingTest::Flags)
+bool FPowerSourcesChargeFillTest::RunTest(const FString& Parameters)
+{
+	using namespace PowerSourcesChargeTest;
+	InventoryCoreTest::FFixture F;
+	UInventoryItem* Small = F.Inventory->AddItem(ChargedSource(4), FHhAxialCoord(0, 0));
+	UInventoryItem* Big = F.Inventory->AddItem(ChargedSource(10), FHhAxialCoord(1, 0));
+	UInventoryItem* Receiver = F.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver), FHhAxialCoord(-1, 0));
+	Small->SetCharge(1);
+	Big->SetCharge(0);
+
+	PowerSourceCharge::FillSources(*F.Inventory);
+	TestEqual(TEXT("Every source with charges is full again (the starting loadout, R16)"), Small->GetCharge(), 4);
+	TestEqual(TEXT("... the empty one too"), Big->GetCharge(), 10);
+	TestEqual(TEXT("Receivers are left alone"), Receiver->GetCharge(), 0);
+	return true;
+}
+
 #endif
