@@ -68,8 +68,9 @@
   симметрична: с обеих сторон один и тот же вид, полы меняются местами. Каждая грань в раскладке — один раз.
 - R11. **Свободный выход**: хотя бы один выход достижим от входа базовым передвижением. На этапе 1 особого доступа нет,
   поэтому достижимы все выходы.
-- R12. **Маркеры**: плитки спавна врагов — не ближе `MinSpawnDistance` шагов от входа; контейнеры — в тупиках и на
-  ответвлениях, вне основного пути; число контейнеров задаётся параметром. Маркеры внутри префаба (точка спавна,
+- R12. **Маркеры**: основной путь — кратчайшие пути от входа до каждого выхода. Плитки спавна врагов (`SpawnCount`) —
+  не ближе `MinSpawnDistance` шагов по проходам от входа, не вход / выход / контейнер; контейнеры (`ContainerCount`) —
+  вне основного пути, сначала в тупиках. Не хватает кандидатов — ставится меньше. Маркеры внутри префаба (точка спавна,
   место контейнера) имеют приоритет над центром плитки.
 
 Сборка и цикл уровня:
@@ -147,7 +148,7 @@
 - [x] 5. Высоты по графу (перепад на проходе ≤ 1 шаг) — тесты: `TypicalShooter.LevelGen.Layout.HeightsWalkable`, `...FlatLevel`, `...HeightsDeterministic`.
 - [x] 6. Подбор шаблонов с поворотами + валидатор набора — тесты: `TypicalShooter.LevelGen.Layout.TemplatesMatch`, `...TemplatesMissing`, `...TemplatesDeterministic`, `TypicalShooter.LevelGen.Data.ValidatorReportsGaps`.
 - [x] 7. Ворота входа / выходов + классификация граней — тесты: `TypicalShooter.LevelGen.Layout.EdgesSymmetric`, `...GateFaces`, `TypicalShooter.LevelGen.Graph.OpenToOutside`.
-- [ ] 8. Маркеры: спавны и контейнеры — тест: `TypicalShooter.LevelGen.Layout.Markers`.
+- [x] 8. Маркеры: основной путь, спавны и контейнеры — тесты: `TypicalShooter.LevelGen.Layout.Markers`, `TypicalShooter.LevelGen.Graph.Distances`.
 - [ ] 9. Генерация целиком: `LevelLayout::Generate` (шаги 1–6 → `FLevelLayout`), переброс уровня со следующим сидом при неудаче, `MaxAttempts` — тест: `TypicalShooter.LevelGen.Layout.GenerateRetries`.
 - [ ] 10. `ULevelEdgeSet` (префаб на вид грани) + `ALevelBuilder`: сборка и пересборка в голом мире — тест: `TypicalShooter.LevelGen.Build.SpawnsAndClears`.
 - [ ] 11. Серые заготовки плиток и граней, биом `Test`, карта `Lvl_Generated` (контент генерирует коммандлет
@@ -203,6 +204,10 @@ _Заполняется по ходу итераций._ Задуманная с
   BottomLeft), каждая внешняя — один раз.
 - **Валидатор** (`LevelGen/LevelTemplateSetValidator.h`): `HasUniversalTemplate`, `CoversPassageMask`, `Validate` —
   строки о проблемах (нет универсальной плитки; маски проходов без шаблона, по одной на класс поворотов).
+- **Шаг 6 — маркеры** (`LevelGen/LevelLayoutMarkers.h`): `FindMainPath` — от каждого выхода назад ко входу по
+  расстояниям `FindDistances` (обход в ширину; при равенстве — первая грань по порядку); `PlaceMarkers` заполняет
+  `MainPath`, `ContainerTiles` (вне пути: перемешанные тупики, затем остальные), `SpawnTiles` (перемешанные плитки
+  дальше `MinSpawnDistance`, кроме входа, выходов и контейнеров).
 - Генератор — набор маленьких шагов (точки → граф → высоты → шаблоны → грани → маркеры), каждый тестируется отдельно.
 - Грани и повороты — общий `HexFaces` (`Public|Private/Hex/`, используется и энергосетью).
 
@@ -229,6 +234,9 @@ _Заполняется по ходу итераций._ Шаблоны, наб�
 - `LevelGenEdgesTest.cpp`: `Graph.OpenToOutside`, `Layout.GateFaces` (ворота смотрят наружу), `Layout.EdgesSymmetric`
   (20 сидов, шаги 1–5: вид одинаков с обеих сторон, полы меняются местами, проход вровень / уступ на шаг, каждая
   грань один раз, одни ворота входа и по воротам на выход).
+- `LevelGenMarkersTest.cpp`: `Graph.Distances`, `Layout.Markers` (20 сидов: основной путь связен и ведёт к каждому
+  выходу, спавны далеко и не на воротах / контейнерах, контейнеры вне пути и в тупиках, если тупиков хватает).
+- Шаги 1–5 для тестов собирает `LevelGenTest::GenerateSteps` (`LevelGenTestFixture.h`).
 
 Дальше: `TypicalShooter.LevelGen.Build.*` — голый мир; `TypicalShooter.LevelGen.Flow` — PIE.
 

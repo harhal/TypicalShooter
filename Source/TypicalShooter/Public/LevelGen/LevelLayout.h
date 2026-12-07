@@ -42,4 +42,9 @@ struct FLevelLayout
 	FLevelHeights Heights;
 	FLevelPlacements Placements;
 	TArray<FLevelEdge> Edges;
+
+	/** Tiles of the shortest paths from the entrance to every exit. */
+	TArray<FHhAxialCoord> MainPath;
+	TArray<FHhAxialCoord> SpawnTiles;
+	TArray<FHhAxialCoord> ContainerTiles;
 };

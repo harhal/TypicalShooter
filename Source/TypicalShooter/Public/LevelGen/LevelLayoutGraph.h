@@ -20,6 +20,9 @@ namespace LevelLayout
 	/** Opens the entrance and exit gates to the outside. */
 	TYPICALSHOOTER_API void OpenGates(FLevelGraph& Graph, const FLevelPoints& Points);
 
+	/** Steps along passages from Start to every reachable tile. */
+	TYPICALSHOOTER_API TMap<FHhAxialCoord, int32> FindDistances(const FLevelGraph& Graph, const FHhAxialCoord& Start);
+
 	/** Tiles reachable from Start through passages. */
 	TYPICALSHOOTER_API TSet<FHhAxialCoord> FindReachable(const FLevelGraph& Graph, const FHhAxialCoord& Start);
 }

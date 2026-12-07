@@ -98,25 +98,36 @@ namespace LevelLayout
 		}
 	}
 
-	TSet<FHhAxialCoord> FindReachable(const FLevelGraph& Graph, const FHhAxialCoord& Start)
+	TMap<FHhAxialCoord, int32> FindDistances(const FLevelGraph& Graph, const FHhAxialCoord& Start)
 	{
-		TSet<FHhAxialCoord> Reached;
+		TMap<FHhAxialCoord, int32> Distances;
 		if (!Graph.Contains(Start))
 		{
-			return Reached;
+			return Distances;
 		}
+		Distances.Add(Start, 0);
 		TArray<FHhAxialCoord> Queue = {Start};
-		Reached.Add(Start);
 		for (int32 Head = 0; Head < Queue.Num(); ++Head)
 		{
+			const int32 Next = Distances[Queue[Head]] + 1;
 			for (const FHhAxialCoord& Linked : Graph.GetLinkedTiles(Queue[Head]))
 			{
-				if (!Reached.Contains(Linked))
+				if (!Distances.Contains(Linked))
 				{
-					Reached.Add(Linked);
+					Distances.Add(Linked, Next);
 					Queue.Add(Linked);
 				}
 			}
+		}
+		return Distances;
+	}
+
+	TSet<FHhAxialCoord> FindReachable(const FLevelGraph& Graph, const FHhAxialCoord& Start)
+	{
+		TSet<FHhAxialCoord> Reached;
+		for (const TPair<FHhAxialCoord, int32>& Pair : FindDistances(Graph, Start))
+		{
+			Reached.Add(Pair.Key);
 		}
 		return Reached;
 	}

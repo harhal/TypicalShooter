@@ -4,6 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "Hex/HexFaces.h"
+#include "LevelGen/LevelLayout.h"
+#include "LevelGen/LevelLayoutEdges.h"
+#include "LevelGen/LevelLayoutGraph.h"
+#include "LevelGen/LevelShapeParams.h"
 #include "LevelGen/LevelTileTemplate.h"
 
 namespace LevelGenTest
@@ -40,4 +44,39 @@ namespace LevelGenTest
 
 	/** Straight ramp rising towards Right. */
 	inline ULevelTileTemplate* MakeRamp() { return MakeTemplate(TEXT("Ramp"), {EHexFace::Right, EHexFace::Left}, {{EHexFace::Right, 1}}, 3.f); }
+
+	/** Flat, Corridor, DeadEnd, Ramp. */
+	inline TArray<const ULevelTileTemplate*> MakeTemplateSet() { return {MakeFlat(), MakeCorridor(), MakeDeadEnd(), MakeRamp()}; }
+
+	/** A radius 5 level with three exits and three height levels. */
+	inline FLevelShapeParams MakeShapeParams()
+	{
+		FLevelShapeParams Params;
+		Params.Radius = 5;
+		Params.ExitCount = 3;
+		Params.MinExitDistance = 4;
+		Params.MaxHeight = 2;
+		Params.HeightChangeChance = 0.4f;
+		return Params;
+	}
+
+	/** Generator steps 1-5 (points, maze, gates, heights, templates, edges); false if a step failed. */
+	inline bool GenerateSteps(const int32 Seed, const FLevelShapeParams& Params, const TArray<const ULevelTileTemplate*>& Templates, FLevelLayout& Layout)
+	{
+		FRandomStream Random(Seed);
+		if (!LevelLayout::PickPoints(Params, Random, Layout.Points))
+		{
+			return false;
+		}
+		Layout.Graph = LevelLayout::BuildGraph(LevelLayout::MakeRegion(Params.Radius), Layout.Points.Entrance, Params, Random);
+		LevelLayout::OpenGates(Layout.Graph, Layout.Points);
+		Layout.Heights = LevelLayout::AssignHeights(Layout.Graph, Layout.Points.Entrance, Params, Random);
+		FHhAxialCoord Failed;
+		if (!LevelLayout::MatchTemplates(Layout.Graph, Layout.Heights, Templates, Random, Layout.Placements, Failed))
+		{
+			return false;
+		}
+		LevelLayout::BuildEdges(Layout);
+		return true;
+	}
 }

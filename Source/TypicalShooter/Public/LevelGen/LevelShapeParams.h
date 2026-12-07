@@ -36,4 +36,16 @@ struct TYPICALSHOOTER_API FLevelShapeParams
 	/** Chance that a tile is one step above or below the tile it was reached from. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 0, ClampMax = 1))
 	float HeightChangeChance = 0.3f;
+
+	/** Tiles enemies spawn on. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 0))
+	int32 SpawnCount = 4;
+
+	/** Minimal number of steps along passages from the entrance to a spawn tile. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 0))
+	int32 MinSpawnDistance = 4;
+
+	/** Item containers, placed off the main path (dead ends first). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 0))
+	int32 ContainerCount = 3;
 };

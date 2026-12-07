@@ -16,36 +16,7 @@ namespace LevelGenEdgesTest
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 	const FHhAxialCoord Origin(0, 0);
 
-	FLevelShapeParams MakeParams()
-	{
-		FLevelShapeParams Params;
-		Params.Radius = 5;
-		Params.ExitCount = 3;
-		Params.MinExitDistance = 4;
-		Params.MaxHeight = 2;
-		Params.HeightChangeChance = 0.4f;
-		return Params;
-	}
-
-	/** Steps 1-5 of the generator with the test template set; false if a step failed. */
-	bool Generate(const int32 Seed, const FLevelShapeParams& Params, const TArray<const ULevelTileTemplate*>& Templates, FLevelLayout& Layout)
-	{
-		FRandomStream Random(Seed);
-		if (!LevelLayout::PickPoints(Params, Random, Layout.Points))
-		{
-			return false;
-		}
-		Layout.Graph = LevelLayout::BuildGraph(LevelLayout::MakeRegion(Params.Radius), Layout.Points.Entrance, Params, Random);
-		LevelLayout::OpenGates(Layout.Graph, Layout.Points);
-		Layout.Heights = LevelLayout::AssignHeights(Layout.Graph, Layout.Points.Entrance, Params, Random);
-		FHhAxialCoord Failed;
-		if (!LevelLayout::MatchTemplates(Layout.Graph, Layout.Heights, Templates, Random, Layout.Placements, Failed))
-		{
-			return false;
-		}
-		LevelLayout::BuildEdges(Layout);
-		return true;
-	}
+	FLevelShapeParams MakeParams() { return LevelGenTest::MakeShapeParams(); }
 
 	bool IsOutside(const FHhAxialCoord& Tile, const EHexFace Face, const int32 Radius)
 	{
@@ -98,11 +69,11 @@ bool FLevelGenEdgesSymmetricTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelGenEdgesTest;
 	const FLevelShapeParams Params = MakeParams();
-	const TArray<const ULevelTileTemplate*> Templates = {LevelGenTest::MakeFlat(), LevelGenTest::MakeCorridor(), LevelGenTest::MakeDeadEnd(), LevelGenTest::MakeRamp()};
+	const TArray<const ULevelTileTemplate*> Templates = LevelGenTest::MakeTemplateSet();
 	for (int32 Seed = 1; Seed <= 20; ++Seed)
 	{
 		FLevelLayout Layout;
-		if (!TestTrue(FString::Printf(TEXT("Seed %d: generated (gate faces get passable templates)"), Seed), Generate(Seed, Params, Templates, Layout)))
+		if (!TestTrue(FString::Printf(TEXT("Seed %d: generated (gate faces get passable templates)"), Seed), LevelGenTest::GenerateSteps(Seed, Params, Templates, Layout)))
 		{
 			continue;
 		}
