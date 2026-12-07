@@ -13,6 +13,7 @@
 #include "UI/InventoryUISubsystem.h"
 #include "InteractionComponent.h"
 #include "ItemsContainer.h"
+#include "LevelGen/LevelExit.h"
 #include "TypicalShooter.h"
 #include "TypicalShooterCameraManager.h"
 #include "TypicalShooterCharacter.h"
@@ -368,6 +369,10 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 
 	IPlayerInteractive::Execute_Interact(Target, IPlayerInteractive::Execute_GetInteractionType(Target));
 	PlayInteractAction();
+	if (ALevelExit* Exit = Cast<ALevelExit>(Target); Exit && !HasAuthority())
+	{
+		ServerUseLevelExit(Exit);
+	}
 
 	if (AItemsContainer* Container = Cast<AItemsContainer>(Target))
 	{
@@ -377,6 +382,14 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		UpdateNavigableContainers();
 		UE_LOG(LogTypicalShooter, Log, TEXT("Opened items container %s"), *Container->GetName());
 		OnItemsContainerOpened(Container);
+	}
+}
+
+void ATypicalShooterPlayerController::ServerUseLevelExit_Implementation(ALevelExit* Exit)
+{
+	if (IsInInteractionRange(Exit))
+	{
+		IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
 	}
 }
 

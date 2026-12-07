@@ -49,6 +49,25 @@ void AEnemyWaveSpawner::BeginPlay()
 	}
 }
 
+void AEnemyWaveSpawner::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (EndPlayReason == EEndPlayReason::Destroyed)
+	{
+		const TArray<TObjectPtr<AEnemyCharacter>> Enemies = MoveTemp(Alive);
+		Alive.Reset();
+		for (AEnemyCharacter* Enemy : Enemies)
+		{
+			if (IsValid(Enemy))
+			{
+				Enemy->OnEndPlay.RemoveDynamic(this, &AEnemyWaveSpawner::OnEnemyEndPlay);
+				Enemy->Destroy();
+			}
+		}
+	}
+	GetWorldTimerManager().ClearTimer(WaveTimer);
+	Super::EndPlay(EndPlayReason);
+}
+
 void AEnemyWaveSpawner::ScheduleNextWave(const float Delay)
 {
 	if (Delay <= 0.f)

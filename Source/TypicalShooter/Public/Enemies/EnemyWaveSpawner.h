@@ -98,6 +98,8 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	/** A destroyed spawner takes its living enemies along (a generated level being rebuilt). */
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	void ScheduleNextWave(float Delay);

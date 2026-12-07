@@ -126,6 +126,10 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerTakeItems(UInventoryComponent* Source, const TArray<UInventoryItem*>& Items);
 
+	/** Client: uses a level exit on the server (exits act only there), if it is in interaction range. */
+	UFUNCTION(Server, Reliable)
+	void ServerUseLevelExit(class ALevelExit* Exit);
+
 	/** Priority of InventoryIMC over the gameplay contexts (its actions consume their keys: A does not jump, the stick does not walk). */
 	UPROPERTY(EditDefaultsOnly, Category="Input")
 	int32 InventoryIMCPriority = 1;

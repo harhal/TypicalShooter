@@ -1,6 +1,7 @@
 ﻿#include "LevelGen/LevelBuilder.h"
 
 #include "EngineUtils.h"
+#include "TimerManager.h"
 #include "TypicalShooter.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/Pawn.h"
@@ -30,7 +31,9 @@ void ALevelBuilder::BeginPlay()
 	Super::BeginPlay();
 	if (bGenerateOnBeginPlay)
 	{
-		GenerateAndBuild(Seed);
+		RunSeed = Seed != 0 ? Seed : FMath::Max(1, FMath::Rand());
+		LevelNumber = 0;
+		GenerateAndBuild(RunSeed);
 	}
 }
 
@@ -50,6 +53,44 @@ bool ALevelBuilder::GenerateAndBuild(const int32 InSeed)
 	MovePlayersToEntrance();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Level built: seed %d, %d tiles, %d exits"), UsedSeed, Layout.Graph.GetTiles().Num(), Layout.Points.Exits.Num());
 	return true;
+}
+
+int32 ALevelBuilder::MakeLevelSeed(const int32 InRunSeed, const int32 InLevelNumber, const int32 ExitIndex)
+{
+	const uint32 Hash = HashCombine(HashCombine(GetTypeHash(InRunSeed), GetTypeHash(InLevelNumber)), GetTypeHash(ExitIndex));
+	const int32 Result = static_cast<int32>(Hash & 0x7fffffff);
+	return Result != 0 ? Result : 1;
+}
+
+void ALevelBuilder::OnExitUsed(const ALevelExit* Exit)
+{
+	const int32 ExitIndex = Exits.IndexOfByKey(Exit);
+	if (ExitIndex == INDEX_NONE || PendingExit != INDEX_NONE)
+	{
+		return;
+	}
+	PendingExit = ExitIndex;
+	// Not inside the exit's own broadcast: the rebuild destroys the exit.
+	GetWorldTimerManager().SetTimerForNextTick(this, &ALevelBuilder::TravelThroughPendingExit);
+}
+
+void ALevelBuilder::TravelThroughPendingExit()
+{
+	const int32 ExitIndex = PendingExit;
+	PendingExit = INDEX_NONE;
+	if (!Exits.IsValidIndex(ExitIndex) || !IsValid(Exits[ExitIndex]))
+	{
+		return;
+	}
+	const FLevelParams Next = Exits[ExitIndex]->GetNextParams();
+	if (Next.Biome)
+	{
+		Biome = Next.Biome;
+	}
+	Shape = Next.Shape;
+	++LevelNumber;
+	UE_LOG(LogTypicalShooter, Log, TEXT("Level %d through exit %d"), LevelNumber, ExitIndex);
+	GenerateAndBuild(MakeLevelSeed(RunSeed, LevelNumber, ExitIndex));
 }
 
 FVector ALevelBuilder::GetEntranceLocation() const
@@ -137,6 +178,7 @@ void ALevelBuilder::SetUpExits()
 		ALevelExit* Exit = GetWorld()->SpawnActorDeferred<ALevelExit>(ALevelExit::StaticClass(), Transform, this);
 		Exit->SetNextParams(Options[Index % Options.Num()]);
 		Exit->FinishSpawning(Transform);
+		Exit->GetUsedDelegate().AddUObject(this, &ALevelBuilder::OnExitUsed);
 		Exits.Add(Exit);
 	}
 

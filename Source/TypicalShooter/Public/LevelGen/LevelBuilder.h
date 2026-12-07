@@ -65,6 +65,17 @@ public:
 	/** Exits of the current level (server), in the order of the layout's exits. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
 
+	/** Levels passed since the run started (the first level = 0). */
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	int32 GetLevelNumber() const { return LevelNumber; }
+
+	/** Seed of the run: the first level's seed. */
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	int32 GetRunSeed() const { return RunSeed; }
+
+	/** Seed of a level reached through an exit: Hash(run seed, level number, exit index), never 0. */
+	static int32 MakeLevelSeed(int32 InRunSeed, int32 InLevelNumber, int32 ExitIndex);
+
 	const FLevelLayout& GetLayout() const { return Layout; }
 	const TArray<TObjectPtr<AActor>>& GetBuiltActors() const { return BuiltActors; }
 
@@ -80,6 +91,9 @@ private:
 	/** Server: an exit in every exit gate, with the next level's parameters; they open when the waves are cleared. */
 	void SetUpExits();
 	void OpenExits();
+	/** Server: rebuild in place on the next tick with the used exit's parameters (R17). */
+	void OnExitUsed(const ALevelExit* Exit);
+	void TravelThroughPendingExit();
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AActor>> BuiltActors;
@@ -91,6 +105,9 @@ private:
 	TArray<TObjectPtr<ALevelExit>> Exits;
 
 	FLevelLayout Layout;
+	int32 RunSeed = 0;
+	int32 LevelNumber = 0;
+	int32 PendingExit = INDEX_NONE;
 
 	/** Enemies spread over this share of the tile size around a spawn tile's centre. */
 	static constexpr float SpawnSpreadShare = 0.25f;

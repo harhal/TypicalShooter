@@ -7,6 +7,9 @@
 
 #include "Engine/StaticMeshActor.h"
 #include "InteractionComponent.h"
+#include "InventoryComponent.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/PlayerController.h"
 #include "LevelGenTestFixture.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyWaveSpawner.h"
@@ -141,4 +144,62 @@ bool FLevelGenExitDefaultParamsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelGenRebuildKeepsInventoryTest, "TypicalShooter.LevelGen.Build.RebuildKeepsInventory", LevelGenExitTest::Flags)
+bool FLevelGenRebuildKeepsInventoryTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelGenExitTest;
+	const ShootingTest::FWorldFixture Fixture(true);
+	EnemiesTest::SpawnFloor(Fixture);
+	const ULevelBiome* Calm = MakeBiome(TEXT("Calm"), 0);
+	const ULevelBiome* Hostile = MakeBiome(TEXT("Hostile"), 1);
+
+	// A player: a controller possessing a character with an item in its inventory.
+	APlayerController* Controller = Fixture.World->SpawnActor<APlayerController>();
+	ACharacter* Player = Fixture.World->SpawnActor<ACharacter>(FVector(0.0, 0.0, 3000.0), FRotator::ZeroRotator);
+	UInventoryComponent* Inventory = NewObject<UInventoryComponent>(Player);
+	Inventory->RegisterComponent();
+	const UInventoryItem* Item = Inventory->AddItem(FInventoryItemManifest(), FHhAxialCoord(0, 0));
+	Controller->Possess(Player);
+
+	ALevelBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelBuilder>(ALevelBuilder::StaticClass(), FTransform::Identity);
+	Builder->Biome = Calm;
+	Builder->Shape = LevelGenTest::MakeShapeParams();
+	Builder->Seed = 21;
+	Builder->NextLevelOptions = {MakeParams(Hostile, TEXT("Enemies"))};
+	Builder->FinishSpawning(FTransform::Identity);
+	TestEqual(TEXT("The first level is level 0"), Builder->GetLevelNumber(), 0);
+	TestEqual(TEXT("The run seed is the first level's seed"), Builder->GetRunSeed(), 21);
+	const int32 FirstSeed = Builder->GetLayout().Seed;
+
+	Fixture.Tick(2.2f);
+	if (!TestTrue(TEXT("Exits of a level without waves open"), Builder->GetExits().Num() > 1 && Builder->GetExits()[1]->IsOpen()))
+	{
+		return false;
+	}
+	ALevelExit* Exit = Builder->GetExits()[1];
+	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
+	Fixture.Tick(0.05f);
+
+	TestEqual(TEXT("Next level"), Builder->GetLevelNumber(), 1);
+	TestTrue(TEXT("Built with the exit's biome"), Builder->Biome == Hostile);
+	TestEqual(TEXT("Seed = hash(run seed, level number, exit index)"), Builder->GetLayout().Seed, ALevelBuilder::MakeLevelSeed(21, 1, 1));
+	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);
+	TestTrue(TEXT("The player is the same pawn"), Controller->GetPawn() == Player && IsValid(Player));
+	TestTrue(TEXT("The inventory keeps its item"), Item && Inventory->GetPlacedItems().ContainsByPredicate([Item](const TPair<UInventoryItem*, FHhAxialCoord>& Placed) { return Placed.Key == Item; }));
+	TestTrue(TEXT("The player stands at the new entrance"), FVector::Dist2D(Player->GetActorLocation(), Builder->GetEntranceLocation()) < 1.0);
+	TestTrue(TEXT("Exits lead on from the new level"), Builder->GetExits().Num() > 0 && !Builder->GetExits()[0]->IsOpen());
+
+	Fixture.Tick(2.2f);
+	UEnemyDirectorSubsystem* Director = Fixture.World->GetSubsystem<UEnemyDirectorSubsystem>();
+	TestEqual(TEXT("The hostile level's wave came"), Director->GetEnemies().Num(), 1);
+	ALevelExit* Forced = Builder->GetExits()[0];
+	Forced->Open();
+	IPlayerInteractive::Execute_Interact(Forced, EInteractionType::Open);
+	Fixture.Tick(0.05f);
+	TestEqual(TEXT("Level 2"), Builder->GetLevelNumber(), 2);
+	TestEqual(TEXT("Enemies of the previous level are removed"), Director->GetEnemies().Num(), 0);
+	return true;
+}
+
 #endif
+
