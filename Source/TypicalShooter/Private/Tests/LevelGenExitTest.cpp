@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Components/TextRenderComponent.h"
 #include "Engine/StaticMeshActor.h"
 #include "InteractionComponent.h"
 #include "InventoryComponent.h"
@@ -260,6 +261,39 @@ bool FLevelGenContainersLootTest::RunTest(const FString& Parameters)
 	Builder->Clear();
 	TestFalse(TEXT("Clear removes the containers"), Old.IsValid());
 	TestEqual(TEXT("No containers after Clear"), Builder->GetContainers().Num(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelGenExitSignTest, "TypicalShooter.LevelGen.Build.ExitSign", LevelGenExitTest::Flags)
+bool FLevelGenExitSignTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelGenExitTest;
+	const ShootingTest::FWorldFixture Fixture(true);
+	ULevelBiome* Furnace = MakeBiome(TEXT("Furnace"), 0);
+	Furnace->SignColor = FLinearColor(1.f, 0.3f, 0.1f);
+
+	ALevelExit* Exit = Fixture.World->SpawnActorDeferred<ALevelExit>(ALevelExit::StaticClass(), FTransform::Identity);
+	Exit->SetNextParams(MakeParams(Furnace, TEXT("Weapons")));
+	Exit->FinishSpawning(FTransform::Identity);
+
+	const UTextRenderComponent* Sign = Exit->GetSign();
+	if (!TestNotNull(TEXT("The exit has a sign"), Sign))
+	{
+		return false;
+	}
+	const FString Text = Sign->Text.ToString();
+	TestTrue(TEXT("The sign names the destination biome"), Text.Contains(TEXT("Furnace")));
+	TestTrue(TEXT("The sign names the reward"), Text.Contains(TEXT("Weapons")));
+	TestTrue(TEXT("Biome colour"), Sign->TextRenderColor == Furnace->SignColor.ToFColor(true));
+	TestTrue(TEXT("Visible while the exit is closed"), Sign->IsVisible() && !Sign->bHiddenInGame);
+	TestTrue(TEXT("Hangs above the door"), Sign->GetRelativeLocation().Z > Exit->DoorSize.Y);
+	TestTrue(TEXT("Faces into the level (-X)"), FMath::IsNearlyEqual(FMath::Abs(FRotator::NormalizeAxis(Sign->GetRelativeRotation().Yaw)), 180.0, 0.1));
+
+	Exit->Open();
+	TestNotEqual(TEXT("The sign shows that the exit opened"), Sign->Text.ToString(), Text);
+
+	Exit->SetNextParams(MakeParams(MakeBiome(TEXT("Archive"), 0), TEXT("Armor")));
+	TestTrue(TEXT("New parameters update the sign"), Sign->Text.ToString().Contains(TEXT("Archive")));
 	return true;
 }
 

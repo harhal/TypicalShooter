@@ -22,6 +22,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	FText DisplayName;
 
+	/** Colour of the signs over exits leading to this biome. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	FLinearColor SignColor = FLinearColor(1.f, 0.75f, 0.2f);
+
 	/** Should contain a universal tile (flat, open on all faces): see the template set validator. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	TArray<TObjectPtr<const ULevelTileTemplate>> Templates;

@@ -12,6 +12,7 @@
 class UMaterialInterface;
 class USphereComponent;
 class UStaticMeshComponent;
+class UTextRenderComponent;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelExitUsed, const class ALevelExit*);
 
@@ -36,7 +37,7 @@ public:
 	TSoftObjectPtr<UMaterialInterface> OpenMaterial;
 
 	/** Server. */
-	void SetNextParams(const FLevelParams& Params) { NextParams = Params; }
+	void SetNextParams(const FLevelParams& Params);
 	const FLevelParams& GetNextParams() const { return NextParams; }
 
 	/** Server: opens the exit (replicated). */
@@ -47,6 +48,9 @@ public:
 	bool IsOpen() const { return bOpen; }
 
 	FOnLevelExitUsed& GetUsedDelegate() { return Used; }
+
+	/** Sign over the door: destination and state, in the destination biome's colour (R16). */
+	UTextRenderComponent* GetSign() const { return Sign; }
 
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Open; }
 	/** Server: an open exit fires the used delegate; a closed one does nothing. */
@@ -60,6 +64,9 @@ protected:
 private:
 	UFUNCTION()
 	void OnRep_Open();
+	UFUNCTION()
+	void OnRep_NextParams();
+	void UpdateSign();
 	void UpdateDoor();
 
 	UPROPERTY(VisibleAnywhere, Category = "Exit")
@@ -69,7 +76,10 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Exit")
 	TObjectPtr<USphereComponent> InteractionSphere;
 
-	UPROPERTY(Replicated)
+	UPROPERTY(VisibleAnywhere, Category = "Exit")
+	TObjectPtr<UTextRenderComponent> Sign;
+
+	UPROPERTY(ReplicatedUsing = OnRep_NextParams)
 	FLevelParams NextParams;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Open)
