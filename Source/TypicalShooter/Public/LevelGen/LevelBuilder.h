@@ -1,13 +1,15 @@
-// Builds a generated layout in the world: tile prefabs and edge pieces (LevelGeneration R13).
+// Generates a level from a biome and builds it in the world: tile prefabs and edge pieces (LevelGeneration R13).
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "LevelGen/LevelLayout.h"
+#include "LevelGen/LevelShapeParams.h"
 #include "LevelBuilder.generated.h"
 
+class ULevelBiome;
 class ULevelEdgeSet;
-struct FLevelLayout;
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelBuilder : public AActor
@@ -22,23 +24,46 @@ public:
 	ALevelBuilder();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
-	TObjectPtr<const ULevelEdgeSet> EdgeSet;
+	TObjectPtr<const ULevelBiome> Biome;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	FLevelShapeParams Shape;
+
+	/** Seed of the first level; 0 = random. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	int32 Seed = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	bool bGenerateOnBeginPlay = true;
+
+	/** Generates a layout from Biome and Shape with InSeed (0 = random), builds it and moves the players to the entrance. */
+	UFUNCTION(BlueprintCallable, Category = "Level Generation")
+	bool GenerateAndBuild(int32 InSeed);
 
 	/** Removes the previous build, then spawns every tile prefab and edge piece of Layout (local, not replicated). */
-	void Build(const FLevelLayout& Layout);
+	void Build(const FLevelLayout& Layout, const ULevelEdgeSet* EdgeSet);
 
 	/** Destroys everything the last Build spawned. */
 	UFUNCTION(BlueprintCallable, Category = "Level Generation")
 	void Clear();
 
+	/** Floor centre of the entrance tile of the current layout. */
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	FVector GetEntranceLocation() const;
+
+	const FLevelLayout& GetLayout() const { return Layout; }
 	const TArray<TObjectPtr<AActor>>& GetBuiltActors() const { return BuiltActors; }
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform, FName Tag);
+	void MovePlayersToEntrance() const;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AActor>> BuiltActors;
+
+	FLevelLayout Layout;
 };

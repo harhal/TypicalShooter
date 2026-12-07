@@ -1,6 +1,14 @@
 #include "LevelGen/LevelBuilder.h"
 
+#include "EngineUtils.h"
+#include "TypicalShooter.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerStart.h"
+#include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelEdgeSet.h"
+#include "LevelGen/LevelGenerator.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/LevelLayout.h"
@@ -15,9 +23,64 @@ ALevelBuilder::ALevelBuilder()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
 
-void ALevelBuilder::Build(const FLevelLayout& Layout)
+void ALevelBuilder::BeginPlay()
+{
+	Super::BeginPlay();
+	if (bGenerateOnBeginPlay)
+	{
+		GenerateAndBuild(Seed);
+	}
+}
+
+bool ALevelBuilder::GenerateAndBuild(const int32 InSeed)
+{
+	const ULevelGenSettings* Settings = GetDefault<ULevelGenSettings>();
+	const int32 UsedSeed = InSeed != 0 ? InSeed : FMath::Max(1, FMath::Rand());
+	const TArray<const ULevelTileTemplate*> Templates = Biome ? Biome->GetTemplates() : TArray<const ULevelTileTemplate*>();
+	FLevelLayout Generated;
+	if (!LevelLayout::Generate(Shape, Templates, UsedSeed, Settings->MaxAttempts, Generated))
+	{
+		return false;
+	}
+	Build(Generated, Biome->EdgeSet);
+	MovePlayersToEntrance();
+	UE_LOG(LogTypicalShooter, Log, TEXT("Level built: seed %d, %d tiles, %d exits"), UsedSeed, Layout.Graph.GetTiles().Num(), Layout.Points.Exits.Num());
+	return true;
+}
+
+FVector ALevelBuilder::GetEntranceLocation() const
+{
+	const ULevelGenSettings* Settings = GetDefault<ULevelGenSettings>();
+	const FLevelGeometry Geometry{Settings->TileSize, Settings->HeightStep};
+	return Geometry.GetTileLocation(Layout.Points.Entrance, Layout.Heights.FindRef(Layout.Points.Entrance));
+}
+
+void ALevelBuilder::MovePlayersToEntrance() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+	const FVector Entrance = GetEntranceLocation();
+	// Player starts for pawns that spawn later, pawns that already exist.
+	for (TActorIterator<APlayerStart> It(World); It; ++It)
+	{
+		It->SetActorLocation(Entrance + FVector(0.f, 0.f, It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), false, nullptr, ETeleportType::TeleportPhysics);
+	}
+	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+	{
+		if (APawn* Pawn = It->IsValid() ? (*It)->GetPawn() : nullptr)
+		{
+			Pawn->TeleportTo(Entrance + FVector(0.f, 0.f, Pawn->GetDefaultHalfHeight()), Pawn->GetActorRotation(), false, true);
+		}
+	}
+}
+
+void ALevelBuilder::Build(const FLevelLayout& Built, const ULevelEdgeSet* EdgeSet)
 {
 	Clear();
+	Layout = Built;
 	const ULevelGenSettings* Settings = GetDefault<ULevelGenSettings>();
 	const FLevelGeometry Geometry{Settings->TileSize, Settings->HeightStep};
 	for (const FHhAxialCoord& Tile : Layout.Graph.GetTiles())

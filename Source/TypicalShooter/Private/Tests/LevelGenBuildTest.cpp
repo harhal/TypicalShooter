@@ -5,8 +5,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Engine/StaticMeshActor.h"
+#include "GameFramework/PlayerStart.h"
 #include "LevelGenTestFixture.h"
 #include "ShootingTestFixture.h"
+#include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelBuilder.h"
 #include "LevelGen/LevelEdgeSet.h"
 #include "LevelGen/LevelGenSettings.h"
@@ -104,11 +106,11 @@ bool FLevelGenSpawnsAndClearsTest::RunTest(const FString& Parameters)
 	using namespace LevelGenBuildTest;
 	ShootingTest::FWorldFixture Fixture;
 	ALevelBuilder* Builder = Fixture.World->SpawnActor<ALevelBuilder>();
-	Builder->EdgeSet = MakeEdgeSet();
+	const ULevelEdgeSet* EdgeSet = MakeEdgeSet();
 	const TArray<const ULevelTileTemplate*> Templates = MakeTemplatesWithPrefab();
 
 	const FLevelLayout First = Generate(3, Templates);
-	Builder->Build(First);
+	Builder->Build(First, EdgeSet);
 	const int32 Pieces = First.Edges.FilterByPredicate([](const FLevelEdge& Edge) { return Edge.Kind != ELevelEdgeKind::Passage; }).Num();
 	TestEqual(TEXT("A prefab per tile"), CountTagged(*Builder, ALevelBuilder::TileTag), First.Graph.GetTiles().Num());
 	TestEqual(TEXT("A piece per face with a piece in the set"), CountTagged(*Builder, ALevelBuilder::EdgeTag), Pieces);
@@ -123,12 +125,50 @@ bool FLevelGenSpawnsAndClearsTest::RunTest(const FString& Parameters)
 
 	const TArray<TObjectPtr<AActor>> OldActors = Builder->GetBuiltActors();
 	const FLevelLayout Second = Generate(4, Templates);
-	Builder->Build(Second);
+	Builder->Build(Second, EdgeSet);
 	TestFalse(TEXT("Rebuild destroys the old level"), OldActors.ContainsByPredicate([](const AActor* Actor) { return IsValid(Actor); }));
 	TestEqual(TEXT("Rebuild spawns the new level"), CountTagged(*Builder, ALevelBuilder::TileTag), Second.Graph.GetTiles().Num());
 
 	Builder->Clear();
 	TestEqual(TEXT("Clear leaves nothing"), Builder->GetBuiltActors().Num(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelGenGeneratesOnBeginPlayTest, "TypicalShooter.LevelGen.Build.GeneratesOnBeginPlay", LevelGenBuildTest::Flags)
+bool FLevelGenGeneratesOnBeginPlayTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelGenBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ULevelBiome* Biome = NewObject<ULevelBiome>();
+	for (const ULevelTileTemplate* Template : MakeTemplatesWithPrefab())
+	{
+		Biome->Templates.Add(Template);
+	}
+	Biome->EdgeSet = MakeEdgeSet();
+
+	APlayerStart* Start = Fixture.World->SpawnActor<APlayerStart>(FVector(0.f, 0.f, -5000.f), FRotator::ZeroRotator);
+	ALevelBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelBuilder>(ALevelBuilder::StaticClass(), FTransform::Identity);
+	Builder->Biome = Biome;
+	Builder->Shape = LevelGenTest::MakeShapeParams();
+	Builder->Seed = 7;
+	Builder->FinishSpawning(FTransform::Identity);
+
+	const FLevelLayout& Layout = Builder->GetLayout();
+	TestEqual(TEXT("BeginPlay generated with the given seed"), Layout.Seed, 7);
+	TestEqual(TEXT("BeginPlay built every tile"), CountTagged(*Builder, ALevelBuilder::TileTag), Layout.Graph.GetTiles().Num());
+	TestTrue(TEXT("Edge pieces come from the biome's edge set"), CountTagged(*Builder, ALevelBuilder::EdgeTag) > 0);
+	TestTrue(TEXT("Markers placed"), Layout.SpawnTiles.Num() > 0);
+
+	const FLevelGeometry Geometry{GetDefault<ULevelGenSettings>()->TileSize, GetDefault<ULevelGenSettings>()->HeightStep};
+	TestTrue(TEXT("Entrance location = entrance tile floor"), Builder->GetEntranceLocation().Equals(
+		Geometry.GetTileLocation(Layout.Points.Entrance, Layout.Heights.FindRef(Layout.Points.Entrance)), 1.f));
+
+	TestTrue(TEXT("Random seed works too"), Builder->GenerateAndBuild(0));
+	TestNotEqual(TEXT("Random seed is not 0"), Builder->GetLayout().Seed, 0);
+
+	AddExpectedError(TEXT("Level generation failed"), EAutomationExpectedErrorFlags::Contains, 0);
+	Builder->Biome = NewObject<ULevelBiome>();
+	TestFalse(TEXT("A biome without templates cannot generate"), Builder->GenerateAndBuild(1));
 	return true;
 }
 
