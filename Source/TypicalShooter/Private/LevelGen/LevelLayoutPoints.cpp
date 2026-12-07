@@ -28,6 +28,31 @@ namespace LevelLayoutPoints
 		return true;
 	}
 
+	/** A random face of a border tile that looks out of the region. */
+	EHexFace PickOutwardFace(const FHhAxialCoord& Tile, const int32 Radius, FRandomStream& Random)
+	{
+		TArray<EHexFace> Outward;
+		for (int32 Index = 0; Index < HexFaces::Num; ++Index)
+		{
+			const EHexFace Face = HexFaces::FromIndex(Index);
+			if (UHhGridFunctions::GetHexDistance(HexFaces::GetNeighbor(Tile, Face), FHhAxialCoord(0, 0)) > Radius)
+			{
+				Outward.Add(Face);
+			}
+		}
+		return Outward.IsEmpty() ? EHexFace::Right : Outward[Random.RandRange(0, Outward.Num() - 1)];
+	}
+
+	void PickGateFaces(const int32 Radius, FRandomStream& Random, FLevelPoints& OutPoints)
+	{
+		OutPoints.EntranceFace = PickOutwardFace(OutPoints.Entrance, Radius, Random);
+		OutPoints.ExitFaces.Reset();
+		for (const FHhAxialCoord& Exit : OutPoints.Exits)
+		{
+			OutPoints.ExitFaces.Add(PickOutwardFace(Exit, Radius, Random));
+		}
+	}
+
 	/** Greedily takes tiles from Candidates (in order) that keep MinDistance to the entrance and to each other. */
 	bool PickExits(const TArray<FHhAxialCoord>& Candidates, const FLevelShapeParams& Params, FLevelPoints& OutPoints)
 	{
@@ -84,6 +109,7 @@ namespace LevelLayout
 			OutPoints.Entrance = Border[0];
 			if (PickExits(Border, Params, OutPoints))
 			{
+				PickGateFaces(Params.Radius, Random, OutPoints);
 				return true;
 			}
 		}

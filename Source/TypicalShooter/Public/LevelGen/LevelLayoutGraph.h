@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "LevelGen/LevelGraph.h"
 
+struct FLevelPoints;
 struct FLevelShapeParams;
 
 namespace LevelLayout
@@ -15,6 +16,9 @@ namespace LevelLayout
 	 */
 	TYPICALSHOOTER_API FLevelGraph BuildGraph(const TArray<FHhAxialCoord>& Region, const FHhAxialCoord& Start,
 		const FLevelShapeParams& Params, FRandomStream& Random);
+
+	/** Opens the entrance and exit gates to the outside. */
+	TYPICALSHOOTER_API void OpenGates(FLevelGraph& Graph, const FLevelPoints& Points);
 
 	/** Tiles reachable from Start through passages. */
 	TYPICALSHOOTER_API TSet<FHhAxialCoord> FindReachable(const FLevelGraph& Graph, const FHhAxialCoord& Start);

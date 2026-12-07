@@ -14,15 +14,18 @@ struct TYPICALSHOOTER_API FLevelGraph
 
 	/** Opens the passage between two adjacent tiles of the graph (both sides); false if they are not adjacent or missing. */
 	bool Connect(const FHhAxialCoord& A, const FHhAxialCoord& B);
+	/** Opens Face of Tile to the outside (an entrance / exit gate); false if a graph tile is behind it. */
+	bool OpenToOutside(const FHhAxialCoord& Tile, EHexFace Face);
+
 	/** Closes the passage between two adjacent tiles (both sides). */
 	void Disconnect(const FHhAxialCoord& A, const FHhAxialCoord& B);
 	bool HasPassage(const FHhAxialCoord& Tile, EHexFace Face) const;
 	int32 GetPassageMask(const FHhAxialCoord& Tile) const;
 
-	/** Number of open faces (1 = dead end). */
+	/** Number of open faces, gates to the outside included (1 = dead end). */
 	int32 GetDegree(const FHhAxialCoord& Tile) const;
 
-	/** Tiles behind the open faces of Tile, in face order. */
+	/** Graph tiles behind the open faces of Tile, in face order (gates to the outside are skipped). */
 	TArray<FHhAxialCoord> GetLinkedTiles(const FHhAxialCoord& Tile) const;
 
 	/** Tiles in insertion order (deterministic, unlike map iteration). */

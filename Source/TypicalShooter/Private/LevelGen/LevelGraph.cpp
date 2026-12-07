@@ -21,6 +21,16 @@ bool FLevelGraph::Connect(const FHhAxialCoord& A, const FHhAxialCoord& B)
 	return true;
 }
 
+bool FLevelGraph::OpenToOutside(const FHhAxialCoord& Tile, const EHexFace Face)
+{
+	if (!Contains(Tile) || Contains(HexFaces::GetNeighbor(Tile, Face)))
+	{
+		return false;
+	}
+	Passages[Tile] |= HexFaces::Bit(Face);
+	return true;
+}
+
 void FLevelGraph::Disconnect(const FHhAxialCoord& A, const FHhAxialCoord& B)
 {
 	EHexFace Face;
@@ -53,9 +63,10 @@ TArray<FHhAxialCoord> FLevelGraph::GetLinkedTiles(const FHhAxialCoord& Tile) con
 	for (int32 Index = 0; Index < HexFaces::Num; ++Index)
 	{
 		const EHexFace Face = HexFaces::FromIndex(Index);
-		if (HasPassage(Tile, Face))
+		const FHhAxialCoord Neighbor = HexFaces::GetNeighbor(Tile, Face);
+		if (HasPassage(Tile, Face) && Contains(Neighbor))
 		{
-			Linked.Add(HexFaces::GetNeighbor(Tile, Face));
+			Linked.Add(Neighbor);
 		}
 	}
 	return Linked;

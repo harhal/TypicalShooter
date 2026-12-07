@@ -4,14 +4,17 @@
 
 #include "CoreMinimal.h"
 #include "HhAxialCoord.h"
+#include "Hex/HexFaces.h"
 
 struct FLevelShapeParams;
 
-/** Entrance and exits of a level, all on the region's border. */
+/** Entrance and exits of a level, all on the region's border, each with its gate on a face looking outside. */
 struct FLevelPoints
 {
 	FHhAxialCoord Entrance;
+	EHexFace EntranceFace = EHexFace::Right;
 	TArray<FHhAxialCoord> Exits;
+	TArray<EHexFace> ExitFaces;
 };
 
 namespace LevelLayout

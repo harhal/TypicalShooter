@@ -1,5 +1,6 @@
 #include "LevelGen/LevelLayoutGraph.h"
 
+#include "LevelGen/LevelLayoutPoints.h"
 #include "LevelGen/LevelShapeParams.h"
 
 namespace LevelLayoutGraph
@@ -86,6 +87,15 @@ namespace LevelLayout
 			LevelLayoutGraph::AddLoops(Graph, Region, Params.LoopRatio, Random);
 		}
 		return Graph;
+	}
+
+	void OpenGates(FLevelGraph& Graph, const FLevelPoints& Points)
+	{
+		Graph.OpenToOutside(Points.Entrance, Points.EntranceFace);
+		for (int32 Index = 0; Index < Points.Exits.Num() && Index < Points.ExitFaces.Num(); ++Index)
+		{
+			Graph.OpenToOutside(Points.Exits[Index], Points.ExitFaces[Index]);
+		}
 	}
 
 	TSet<FHhAxialCoord> FindReachable(const FLevelGraph& Graph, const FHhAxialCoord& Start)

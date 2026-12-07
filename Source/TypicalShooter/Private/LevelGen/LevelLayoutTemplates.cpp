@@ -47,6 +47,11 @@ namespace LevelLayoutTemplates
 			{
 				continue;
 			}
+			if (!Context.Graph.Contains(HexFaces::GetNeighbor(Context.Tile, Face)))
+			{
+				Score += 2; // a gate to the outside: any floor height fits
+				continue;
+			}
 			const int32 Step = FMath::Abs(LevelLayout::GetFloorHeight(Placement, Level, Face) - GetNeighborFloor(Context, Face));
 			if (Step > 1)
 			{
