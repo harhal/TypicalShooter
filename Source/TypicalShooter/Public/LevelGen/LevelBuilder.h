@@ -88,6 +88,14 @@ public:
 	/** Containers of the current level (server), in the order of the layout's container tiles; the first one holds the reward. */
 	const TArray<TObjectPtr<AItemsContainer>>& GetContainers() const { return Containers; }
 
+	const FLevelBuildInfo& GetBuildInfo() const { return BuildInfo; }
+
+	/** Client: generates the layout of Info and builds its static geometry (gameplay actors come from the server);
+	 *  a build number already applied is ignored. Called by the BuildInfo replication. */
+	void ApplyBuildInfo(const FLevelBuildInfo& Info);
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 	const FLevelLayout& GetLayout() const { return Layout; }
 	const TArray<TObjectPtr<AActor>>& GetBuiltActors() const { return BuiltActors; }
 
@@ -120,6 +128,14 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AItemsContainer>> Containers;
+
+	UFUNCTION()
+	void OnRep_BuildInfo();
+
+	UPROPERTY(ReplicatedUsing = OnRep_BuildInfo)
+	FLevelBuildInfo BuildInfo;
+
+	int32 AppliedBuildNumber = 0;
 
 	FLevelLayout Layout;
 	int32 RunSeed = 0;

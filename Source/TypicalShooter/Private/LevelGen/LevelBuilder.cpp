@@ -1,6 +1,7 @@
 ﻿#include "LevelGen/LevelBuilder.h"
 
 #include "EngineUtils.h"
+#include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
 #include "TypicalShooter.h"
 #include "Components/CapsuleComponent.h"
@@ -24,13 +25,44 @@ const FName ALevelBuilder::EdgeTag(TEXT("LevelEdge"));
 ALevelBuilder::ALevelBuilder()
 {
 	PrimaryActorTick.bCanEverTick = false;
+	bReplicates = true;
+	bAlwaysRelevant = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+}
+
+void ALevelBuilder::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ALevelBuilder, BuildInfo);
+}
+
+void ALevelBuilder::OnRep_BuildInfo()
+{
+	ApplyBuildInfo(BuildInfo);
+}
+
+void ALevelBuilder::ApplyBuildInfo(const FLevelBuildInfo& Info)
+{
+	if (Info.BuildNumber == 0 || Info.BuildNumber == AppliedBuildNumber || !Info.Biome)
+	{
+		return;
+	}
+	FLevelLayout Generated;
+	if (!LevelLayout::Generate(Info.Shape, Info.Biome->GetTemplates(), Info.Seed, 1, Generated))
+	{
+		UE_LOG(LogTypicalShooter, Error, TEXT("Level build %d: seed %d does not generate here (different assets?)"), Info.BuildNumber, Info.Seed);
+		return;
+	}
+	AppliedBuildNumber = Info.BuildNumber;
+	Build(Generated, Info.Biome->EdgeSet);
+	UE_LOG(LogTypicalShooter, Log, TEXT("Level build %d applied: seed %d, %d tiles"), Info.BuildNumber, Info.Seed, Layout.Graph.GetTiles().Num());
 }
 
 void ALevelBuilder::BeginPlay()
 {
 	Super::BeginPlay();
-	if (bGenerateOnBeginPlay)
+	// Clients build from the replicated BuildInfo.
+	if (bGenerateOnBeginPlay && HasAuthority())
 	{
 		RunSeed = Seed != 0 ? Seed : FMath::Max(1, FMath::Rand());
 		LevelNumber = 0;
@@ -49,6 +81,11 @@ bool ALevelBuilder::GenerateAndBuild(const int32 InSeed)
 		return false;
 	}
 	Build(Generated, Biome->EdgeSet);
+	BuildInfo.BuildNumber = AppliedBuildNumber = BuildInfo.BuildNumber + 1;
+	BuildInfo.Seed = Generated.Seed;
+	BuildInfo.Biome = Biome;
+	BuildInfo.Shape = Shape;
+	ForceNetUpdate();
 	SetUpWaves();
 	SetUpContainers();
 	SetUpExits();

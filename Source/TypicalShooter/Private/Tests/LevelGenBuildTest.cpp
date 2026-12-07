@@ -221,5 +221,62 @@ bool FLevelGenWavesFromLayoutTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelGenClientBuildsFromInfoTest, "TypicalShooter.LevelGen.Build.ClientBuildsFromInfo", LevelGenBuildTest::Flags)
+bool FLevelGenClientBuildsFromInfoTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelGenBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ULevelBiome* Biome = NewObject<ULevelBiome>();
+	for (const ULevelTileTemplate* Template : MakeTemplatesWithPrefab())
+	{
+		Biome->Templates.Add(Template);
+	}
+	Biome->EdgeSet = MakeEdgeSet();
+
+	ALevelBuilder* Server = Fixture.World->SpawnActorDeferred<ALevelBuilder>(ALevelBuilder::StaticClass(), FTransform::Identity);
+	Server->Biome = Biome;
+	Server->Shape = LevelGenTest::MakeShapeParams();
+	Server->Seed = 17;
+	Server->FinishSpawning(FTransform::Identity);
+	TestTrue(TEXT("The builder replicates"), Server->GetIsReplicated() && Server->bAlwaysRelevant);
+
+	const FLevelBuildInfo First = Server->GetBuildInfo();
+	TestEqual(TEXT("Build number of the first level"), First.BuildNumber, 1);
+	TestEqual(TEXT("Info carries the layout's seed"), First.Seed, Server->GetLayout().Seed);
+	TestTrue(TEXT("Info carries the biome"), First.Biome == Biome);
+	TestEqual(TEXT("Info carries the shape"), First.Shape.Radius, Server->Shape.Radius);
+
+	// A client: a builder that does not generate itself, fed with the replicated info.
+	ALevelBuilder* Client = Fixture.World->SpawnActorDeferred<ALevelBuilder>(ALevelBuilder::StaticClass(), FTransform::Identity);
+	Client->bGenerateOnBeginPlay = false;
+	Client->FinishSpawning(FTransform::Identity);
+	Client->ApplyBuildInfo(First);
+	const FLevelLayout& Layout = Client->GetLayout();
+	TestEqual(TEXT("The client builds the same layout"), Layout.Seed, Server->GetLayout().Seed);
+	TestEqual(TEXT("Same tiles"), Layout.Placements.Num(), Server->GetLayout().Placements.Num());
+	bool bSamePlacements = true;
+	for (const TPair<FHhAxialCoord, FLevelTilePlacement>& Placement : Server->GetLayout().Placements)
+	{
+		const FLevelTilePlacement* Other = Layout.Placements.Find(Placement.Key);
+		bSamePlacements &= Other && Other->Template == Placement.Value.Template && Other->Rotation == Placement.Value.Rotation;
+	}
+	TestTrue(TEXT("Same templates and rotations"), bSamePlacements);
+	TestEqual(TEXT("Same tile geometry"), CountTagged(*Client, ALevelBuilder::TileTag), CountTagged(*Server, ALevelBuilder::TileTag));
+	TestEqual(TEXT("Same edge geometry"), CountTagged(*Client, ALevelBuilder::EdgeTag), CountTagged(*Server, ALevelBuilder::EdgeTag));
+	TestNull(TEXT("Gameplay actors come from the server: no spawner"), Client->GetWaveSpawner());
+	TestEqual(TEXT("No exits"), Client->GetExits().Num(), 0);
+	TestEqual(TEXT("No containers"), Client->GetContainers().Num(), 0);
+
+	const TArray<TObjectPtr<AActor>> Built = Client->GetBuiltActors();
+	Client->ApplyBuildInfo(First);
+	TestTrue(TEXT("The same build number is not rebuilt"), Client->GetBuiltActors() == Built);
+
+	Server->GenerateAndBuild(18);
+	TestEqual(TEXT("A rebuild bumps the build number"), Server->GetBuildInfo().BuildNumber, 2);
+	Client->ApplyBuildInfo(Server->GetBuildInfo());
+	TestEqual(TEXT("The client follows the rebuild"), Client->GetLayout().Seed, Server->GetLayout().Seed);
+	return true;
+}
+
 #endif
 

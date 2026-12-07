@@ -9,6 +9,27 @@
 class ULevelBiome;
 class ULootTable;
 
+/** What a client needs to build the level's static geometry itself (R14): replicated by the builder. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelBuildInfo
+{
+	GENERATED_BODY()
+
+	/** Grows with every build on the server; 0 = nothing built yet. */
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	int32 BuildNumber = 0;
+
+	/** Seed the layout was generated with (after retries): generating with it succeeds at once. */
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	int32 Seed = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	TObjectPtr<const ULevelBiome> Biome;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	FLevelShapeParams Shape;
+};
+
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelParams
 {
