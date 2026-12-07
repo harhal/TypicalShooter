@@ -18,7 +18,6 @@
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "PowerGrid/ReceiverStatusDisplay.h"
 #include "Shield/ShieldComponent.h"
-#include "Shooting/AmmoAttributeSet.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotProjectile.h"
@@ -44,7 +43,6 @@ namespace ShootingFlowTest
 		int32 SavedProjectiles = 0;
 		/** Grenades thrown in the PIE world since the pawn was resolved. */
 		int32 Grenades = 0;
-		float SavedBulletReserve = 0.f;
 
 		bool TryResolve()
 		{
@@ -71,11 +69,6 @@ namespace ShootingFlowTest
 		float Attribute(const EAttackSlot Slot, const EAttackAttribute Attribute) const
 		{
 			return Asc->GetNumericAttribute(UAttackAttributeSet::GetAttribute(Slot, Attribute));
-		}
-
-		float BulletReserve() const
-		{
-			return Asc->GetNumericAttribute(UAmmoAttributeSet::GetReserveAttribute(ShootingTags::Ammo_Bullet));
 		}
 
 		static void CountProjectiles(const TSharedRef<FState>& State)
@@ -193,7 +186,6 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Q raises the starting shield"), Shield && Shield->IsUp());
 		const FString Hud = ReceiverStatusDisplay::GetText(*State->PlayerPawn()).ToString();
 		TestTrue(FString::Printf(TEXT("The HUD shows the shield (%s)"), *Hud), Hud.Contains(TEXT("Shield: 60/60")));
-		State->SavedBulletReserve = State->BulletReserve();
 	}, 0.2f);
 
 	// 4. R reloads the partly spent magazine (power sources R10): the rounds left are dropped, it loads after the reload time.

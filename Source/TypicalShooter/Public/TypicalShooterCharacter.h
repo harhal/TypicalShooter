@@ -11,7 +11,6 @@
 #include "Shooting/ShotMuzzle.h"
 #include "TypicalShooterCharacter.generated.h"
 
-class UAmmoAttributeSet;
 class UCharacterActionAnimComponent;
 class UCameraStateEffectsComponent;
 class UAttackAttributeSet;
@@ -35,7 +34,6 @@ class UInventoryComponent;
 class UPowerGridComponent;
 class UPowerEffectsComponent;
 class UReceiverAbilitiesComponent;
-class UAmmoReserveComponent;
 class UReceiverSlotsStatusComponent;
 class UInputComponent;
 class USkeletalMeshComponent;
@@ -111,10 +109,6 @@ protected:
 	UPROPERTY()
 	TObjectPtr<UCharacterStatsAttributeSet> StatsAttributes;
 
-	/** Reserve ammo per kind. */
-	UPROPERTY()
-	TObjectPtr<UAmmoAttributeSet> AmmoAttributes;
-
 	/** Player health (enemies' shots). */
 	UPROPERTY()
 	TObjectPtr<UHealthAttributeSet> HealthAttributes;
@@ -169,10 +163,6 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UPowerSourcesStatusComponent> PowerSourcesStatus;
 
-	/** HUD model of the ammo reserve (combat HUD MVP). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UAmmoReserveComponent> AmmoReserve;
-
 	/** HUD model of the grenade / shield slots (combat HUD MVP). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UReceiverSlotsStatusComponent> ReceiverSlotsStatus;
@@ -185,10 +175,6 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Shield")
 	TObjectPtr<UShieldComponent> Shield;
 
-	/** Applied once on the server at BeginPlay: starting reserve ammo (attack attributes stay neutral). */
-	UPROPERTY(EditDefaultsOnly, Category ="Attack")
-	TSubclassOf<UGameplayEffect> AttackDefaultsEffect;
-
 	/** Placed into the inventory on the server at BeginPlay (power grid R6a: the base attacks come from them). */
 	UPROPERTY(EditDefaultsOnly, Category ="Inventory")
 	TArray<FStartingInventoryItem> StartingItems;
@@ -200,7 +186,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
-	/** Server: grants JumpAbility, applies AttackDefaultsEffect and places StartingItems. */
+	/** Server: grants JumpAbility and places StartingItems. */
 	void GrantStartingLoadout();
 
 	/** Called from Input Actions for movement input */

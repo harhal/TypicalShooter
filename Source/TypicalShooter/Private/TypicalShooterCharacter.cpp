@@ -23,13 +23,10 @@
 #include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/PowerSourcesStatusComponent.h"
 #include "PowerGrid/ReceiverAbilitiesComponent.h"
-#include "Shooting/AmmoReserveComponent.h"
 #include "PowerGrid/ReceiverSlotsStatusComponent.h"
 #include "TS_GAS.h"
-#include "Shooting/AmmoAttributeSet.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackInputComponent.h"
-#include "Shooting/DefaultAttackSetup.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
@@ -82,7 +79,6 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	Gas->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
 	AttackAttributes = CreateDefaultSubobject<UAttackAttributeSet>(TEXT("Attack Attributes"));
 	StatsAttributes = CreateDefaultSubobject<UCharacterStatsAttributeSet>(TEXT("Character Stats"));
-	AmmoAttributes = CreateDefaultSubobject<UAmmoAttributeSet>(TEXT("Ammo Attributes"));
 	HealthAttributes = CreateDefaultSubobject<UHealthAttributeSet>(TEXT("Health Attributes"));
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
 	Health->bRefillWhenDepleted = true;
@@ -101,7 +97,6 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 
 	AttackInput = CreateDefaultSubobject<UAttackInputComponent>(TEXT("Attack Input"));
 	WeaponKick = CreateDefaultSubobject<UWeaponKickComponent>(TEXT("Weapon Kick"));
-	AttackDefaultsEffect = UDefaultAttackStatsEffect::StaticClass();
 
 	InteractionComponent = CreateDefaultSubobject<UInteractionComponent>(TEXT("Interaction Component"));
 
@@ -109,7 +104,6 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	PowerGrid = CreateDefaultSubobject<UPowerGridComponent>(TEXT("Power Grid"));
 	ReceiverAbilities = CreateDefaultSubobject<UReceiverAbilitiesComponent>(TEXT("Receiver Abilities"));
 	PowerEffects = CreateDefaultSubobject<UPowerEffectsComponent>(TEXT("Power Effects"));
-	AmmoReserve = CreateDefaultSubobject<UAmmoReserveComponent>(TEXT("Ammo Reserve"));
 	PowerSourceRefill = CreateDefaultSubobject<UPowerSourceRefillComponent>(TEXT("Power Source Refill"));
 	ReceiverCharge = CreateDefaultSubobject<UReceiverChargeComponent>(TEXT("Receiver Charge"));
 	PowerSourcesStatus = CreateDefaultSubobject<UPowerSourcesStatusComponent>(TEXT("Power Sources Status"));
@@ -171,10 +165,6 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 	if (SprintAbility)
 	{
 		Gas->GiveAbility(FGameplayAbilitySpec(SprintAbility, 1, static_cast<int32>(EAttackInputID::Sprint), this));
-	}
-	if (AttackDefaultsEffect)
-	{
-		Gas->ApplyGameplayEffectToSelf(AttackDefaultsEffect.GetDefaultObject(), 1.f, Gas->MakeEffectContext());
 	}
 	// Receivers among the starting items grant the attacks through ReceiverAbilities (power grid R6a).
 	for (const FStartingInventoryItem& Item : StartingItems)
