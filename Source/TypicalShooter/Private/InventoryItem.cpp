@@ -85,6 +85,13 @@ FSlateBrush UInventoryItem::GetItemIcon() const
 		Brush.SetResourceObject(Info->Icon);
 		Brush.ImageSize = FVector2D(Info->Icon->GetSizeX(), Info->Icon->GetSizeY());
 	}
+	// A discharged battery looks spent (power sources R6).
+	const FInventoryItemManifest* Manifest = GetItemManifest();
+	const FPowerResource_ItemFragment* Resource = Manifest ? Manifest->GetFragmentOfType<FPowerResource_ItemFragment>() : nullptr;
+	if (Resource && Resource->Kind == EPowerResourceKind::Battery && Charge <= 0)
+	{
+		Brush.TintColor = FSlateColor(FLinearColor(0.3f, 0.3f, 0.3f, 1.f));
+	}
 	return Brush;
 }
 
