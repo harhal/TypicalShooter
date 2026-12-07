@@ -1,0 +1,128 @@
+// The plan of a layered level: blocks (rooms and corridors) over cells, connected by doors (LevelRooms R2-R7).
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "LevelGen/Rooms/LevelCell.h"
+#include "LevelRoomLayout.generated.h"
+
+/** What a block of the level is for (R5). */
+UENUM(BlueprintType)
+enum class ELevelRoomKind : uint8
+{
+	Corridor,
+	Normal,
+	/** The elevator the level starts in. */
+	Entrance,
+	/** The elevator of the main exit. */
+	MainExit,
+	BigArena,
+	SmallArena,
+	/** A one cell dead end behind a hinted wall of an arena. */
+	Secret,
+	/** A one cell dead end of an arena: a second exit through a boss fight. */
+	BonusElevator,
+};
+
+/** How a door behaves (R7). */
+UENUM(BlueprintType)
+enum class ELevelDoorState : uint8
+{
+	/** An open doorway. */
+	Open,
+	/** Closed, opens by itself when someone comes near. */
+	Unlocked,
+	/** Closed, opened by a mechanism on the player's side. */
+	Mechanism,
+	/** Shut for good, the other side is visible; not a connection. */
+	Broken,
+	/** Behaves as Unlocked until its arena is activated, then locked until the fight is over. */
+	Arena,
+	/** A hinted wall of an arena that opens once the arena is cleared. */
+	Secret,
+	/** The door of a bonus elevator: opens once the elevator's boss is beaten. */
+	Elevator,
+};
+
+struct TYPICALSHOOTER_API FLevelBlock
+{
+	ELevelRoomKind Kind = ELevelRoomKind::Normal;
+	TArray<FLevelCell> Cells;
+	/** Part of the level between two big arenas the block belongs to (0 = from the entrance). */
+	int32 Zone = 0;
+	/** Arena a secret room / bonus elevator belongs to; INDEX_NONE for other blocks. */
+	int32 Owner = INDEX_NONE;
+
+	bool IsCorridor() const { return Kind == ELevelRoomKind::Corridor; }
+	bool IsArena() const { return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena; }
+	/** A one door room attached to its arena (may touch a room). */
+	bool IsArenaDeadEnd() const { return Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::BonusElevator; }
+};
+
+/** A door on one face (or floor / ceiling) between two blocks; Cell belongs to BlockA, its neighbour in Dir to BlockB. */
+struct TYPICALSHOOTER_API FLevelDoor
+{
+	FLevelCell Cell;
+	ELevelCellDir Dir = ELevelCellDir::Right;
+	int32 BlockA = INDEX_NONE;
+	int32 BlockB = INDEX_NONE;
+	ELevelDoorState State = ELevelDoorState::Open;
+
+	FLevelCell GetOtherCell() const { return LevelCells::GetNeighbor(Cell, Dir); }
+	bool IsConnection() const { return State != ELevelDoorState::Broken; }
+	bool Joins(const int32 Block) const { return BlockA == Block || BlockB == Block; }
+	int32 GetOtherBlock(const int32 Block) const { return BlockA == Block ? BlockB : BlockA; }
+};
+
+struct TYPICALSHOOTER_API FLevelRoomLayout
+{
+	int32 Seed = 0;
+	FLevelCellSpace Space;
+	/** Block id = index. */
+	TArray<FLevelBlock> Blocks;
+	TArray<FLevelDoor> Doors;
+
+	/** Inside the space and not taken by a block. */
+	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell); }
+	/** Block that owns Cell, INDEX_NONE if none. */
+	int32 GetBlockAt(const FLevelCell& Cell) const;
+
+	/** Adds a block over free cells; returns its id. */
+	int32 AddBlock(ELevelRoomKind Kind, const TArray<FLevelCell>& Cells, int32 Zone);
+	/** Removes the last added block and its doors (undo of a failed attachment). */
+	void RemoveLastBlock();
+	/** Removes blocks (and their doors), renumbering the rest. */
+	void RemoveBlocks(const TArray<int32>& BlockIds);
+
+	/** Index of a door between two blocks (connecting doors first); INDEX_NONE if none. */
+	int32 FindDoor(int32 BlockA, int32 BlockB) const;
+	TArray<int32> GetDoorsOf(int32 Block) const;
+	/** Blocks behind the connecting doors of Block. */
+	TArray<int32> GetLinkedBlocks(int32 Block) const;
+
+private:
+	TMap<FLevelCell, int32> CellBlocks;
+};
+
+namespace LevelRooms
+{
+	/**
+	 * Whether a door may join A and B through Dir (R4): a corridor joins anything; a room joins a room only if one of them
+	 * is a secret room / bonus elevator; through floors and ceilings only corridors (stairs).
+	 */
+	TYPICALSHOOTER_API bool CanConnect(const FLevelBlock& A, const FLevelBlock& B, ELevelCellDir Dir);
+
+	/**
+	 * Adds a door from Cell through Dir: both cells in different blocks, CanConnect, at most one connecting door per pair,
+	 * a broken door only between blocks with no door. Returns the door index or INDEX_NONE.
+	 */
+	TYPICALSHOOTER_API int32 AddDoor(FLevelRoomLayout& Layout, const FLevelCell& Cell, ELevelCellDir Dir, ELevelDoorState State);
+
+	/**
+	 * Grows a new block of Kind from a free cell next to Anchor and joins them with a door. Door spots are tried in random
+	 * order; a spot works if the shape reaches MinSize (corridors: chains, big arenas: fat core) and the door is allowed.
+	 * Faces up / down are tried only with bAllowVertical. Returns the new block id or INDEX_NONE.
+	 */
+	TYPICALSHOOTER_API int32 AttachBlock(FLevelRoomLayout& Layout, int32 Anchor, ELevelRoomKind Kind, int32 MinSize, int32 TargetSize,
+		int32 Zone, ELevelDoorState State, bool bAllowVertical, FRandomStream& Random);
+}
