@@ -459,7 +459,7 @@ Level generation stage 1 is merged: `Lvl_Generated` builds a grey box hex level 
 containers, exits that open after the waves and rebuild the level in place); covered by `TypicalShooter.LevelGen.Flow`.
 Stages 2-3 (`Docs/Features/LevelGeneration.md`) and a network check are open.
 Level rooms (layered levels of rooms / corridors / doors, `Docs/Features/LevelRooms.md`) work in grey boxes on
-`Lvl_Rooms` (branch `feature/level-rooms`): arenas, rewards, secret rooms, mechanism bypasses, bonus elevators with a boss
+`Lvl_Rooms` (merged into `main`): arenas, rewards, secret rooms, mechanism bypasses, bonus elevators with a boss
 stub, rebuild through elevators; covered by `TypicalShooter.LevelRooms.Flow`. Terraces, hatches, multi-tier rooms,
 themed decor and a network check are open.
 
