@@ -173,7 +173,7 @@
 - [x] 9. `ALevelDoor`: состояния, автоматическое открытие, репликация — тесты: `LevelRooms.Door.Auto`, `.Locks`
 - [x] 9a. `ALevelMechanism` и редкость награды (`ULootTable::Roll(..., ForcedRarity)`, `AItemsContainer::LootRarity`) —
   тесты: `LevelRooms.Mechanism`, `Loot.Table.RarityWeightsByLevel`
-- [ ] 10. Арена: вход активирует, двери закрываются, зачистка открывает и выдаёт награды — тест: `LevelRooms.ArenaFight`
+- [x] 10. Арена: вход активирует, двери закрываются, зачистка открывает и выдаёт награды — тест: `LevelRooms.ArenaFight`
 - [ ] 11. Лифты входа / главного выхода с `ALevelExit`, перестройка на месте — тест: `LevelRooms.Elevators`
 - [ ] 12. `ALevelMechanism`, дверь на механизме и неисправная дверь — тест: `LevelRooms.LockedDoors`
 - [ ] 13. Секретная комната: стена открывается после зачистки — тест: `LevelRooms.SecretRoom`
@@ -241,6 +241,11 @@
   «активен». Заряд батареи, поменявшийся без перекладки, не пересчитывается (ограничение).
 - **Качество награды**: `ULootTable::Roll(Level, Seed, ForcedRarity)` — все предметы получают `Rarities[ForcedRarity]`
   (зажато к последней), `AItemsContainer::LootRarity` (-1 — по весам).
+- **Арена** (`ALevelArena`, `LevelArena.h`, сервер): `Cells` + `Geometry`; раз в 0.25 с ищет пешку не-врага на своих
+  клетках — первый бой: двери `Doors` запираются, `AEnemyWaveSpawner` (без повтора волн, точки — центры клеток арены)
+  играет `Waves`. Все мертвы — двери отпираются, после первого боя появляются награды (`AItemsContainer` с
+  `LootRarity` = качество) и открываются `SecretDoors`; `GetFightOverDelegate` — после каждого боя. `StartFight(Waves)` —
+  следующий бой (босс доп. лифта). С выключенными волнами (`TypicalShooter.Enemies.Waves 0`) бой сразу окончен.
 - **Генератор** (`LevelRoomGenerator.h`, `LevelRooms::Generate(Params, Seed, MaxAttempts, OutLayout)`): план → награды арен →
   двери из одного `FRandomStream`; не влез план — попытка с сидом `Seed + K`, после `MaxAttempts` — Error в лог (R18).
 
@@ -270,6 +275,9 @@ _Заполняется по ходу итераций._
   другой слой не открывает, арена запирается и отпирается, механизм / тайник после `Unseal`, решётка не открывается.
 - `TypicalShooter.LevelRooms.Mechanism` — душа включает, батарея — нет, без души выключается, механизм на батарею.
   Принудительная редкость — в `TypicalShooter.Loot.Table.RarityWeightsByLevel`.
+- `TypicalShooter.LevelRooms.ArenaFight` (голый мир) — снаружи не начинается, вход запирает двери и выпускает волну на
+  арену, зачистка отпирает, даёт награду нужного качества на её клетке и открывает тайник; второй бой через `StartFight`,
+  награды один раз.
 - `TypicalShooter.LevelRooms.Generate` — 40 сидов за ≤ 10 попыток (сейчас ≤ 2), сид раскладки = сработавший, тот же сид — та
   же раскладка (целиком, текстом), разные сиды — разные, невозможная форма — ошибка после всех попыток.
 
