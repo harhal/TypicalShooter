@@ -22,6 +22,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Geometry", meta = (ClampMin = 10, Units = "cm"))
 	float HeightStep = 200.f;
 
+	/** Height of one layer of a layered (rooms) level, cm: floor to floor; a whole number of height steps. */
+	UPROPERTY(Config, EditAnywhere, Category = "Geometry", meta = (ClampMin = 100, Units = "cm"))
+	float LayerHeight = 600.f;
+
 	/** Seeds tried before generation gives up. */
 	UPROPERTY(Config, EditAnywhere, Category = "Generation", meta = (ClampMin = 1))
 	int32 MaxAttempts = 8;
