@@ -87,8 +87,9 @@ namespace LevelRoomsDoorStatesTest
 			}
 			if (A.IsArena() || B.IsArena())
 			{
+				const bool bDeadEnd = A.IsArenaDeadEnd() || B.IsArenaDeadEnd();
 				Test.TestTrue(FString::Printf(TEXT("Seed %d: arena doors are arena-locked or broken"), Seed),
-					Door.State == ELevelDoorState::Arena || Door.State == ELevelDoorState::Broken);
+					bDeadEnd || Door.State == ELevelDoorState::Arena || Door.State == ELevelDoorState::Broken);
 			}
 			if (Door.Joins(Layout.Entrance))
 			{

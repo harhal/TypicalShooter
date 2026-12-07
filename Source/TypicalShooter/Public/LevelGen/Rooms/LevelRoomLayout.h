@@ -82,6 +82,39 @@ struct TYPICALSHOOTER_API FLevelDoor
 	int32 GetOtherBlock(const int32 Block) const { return BlockA == Block ? BlockB : BlockA; }
 };
 
+/** What an arena's reward spot is (R10, R11). */
+enum class ELevelRewardKind : uint8
+{
+	/** Every arena's own reward. */
+	Base,
+	/** The upgraded reward bonus. */
+	Upgraded,
+	/** Inside a secret room. */
+	Secret,
+	/** The special reward of a bonus elevator's boss. */
+	Elevator,
+};
+
+/** A reward container that appears once its arena (or bonus elevator boss) is beaten. */
+struct TYPICALSHOOTER_API FLevelRewardSpot
+{
+	FLevelCell Cell;
+	int32 Arena = INDEX_NONE;
+	ELevelRewardKind Kind = ELevelRewardKind::Base;
+	/** Rarity rank of the reward (0 = the most common). */
+	int32 Quality = 0;
+};
+
+/** A bonus elevator of an arena (R11). */
+struct TYPICALSHOOTER_API FLevelBonusElevator
+{
+	int32 Block = INDEX_NONE;
+	int32 Arena = INDEX_NONE;
+	int32 Quality = 0;
+	/** Launching it also starts an extra wave. */
+	bool bExtraWave = false;
+};
+
 /** A mechanism (R12): opens a mechanism door or helps launch a bonus elevator; its resource lies in KeyBlock (R17). */
 struct TYPICALSHOOTER_API FLevelMechanismSpot
 {
@@ -106,6 +139,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	/** Big arenas from the entrance to the main exit. */
 	TArray<int32> BigArenas;
 	TArray<FLevelMechanismSpot> Mechanisms;
+	TArray<FLevelRewardSpot> Rewards;
+	TArray<FLevelBonusElevator> BonusElevators;
 
 	/** Inside the space and not taken by a block. */
 	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell); }

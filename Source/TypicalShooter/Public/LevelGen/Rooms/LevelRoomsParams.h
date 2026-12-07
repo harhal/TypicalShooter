@@ -24,6 +24,29 @@ struct TYPICALSHOOTER_API FLevelSizeRange
 	bool Contains(const int32 Value) const { return Value >= Min && Value <= FMath::Max(Min, Max); }
 };
 
+/** Independent chances of an arena's bonuses (R10). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelArenaBonusChances
+{
+	GENERATED_BODY()
+
+	/** One more reward, 1-2 rarities above the arena's. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
+	float UpgradedReward = 0.3f;
+
+	/** A one cell room behind a hinted wall, opened by clearing the arena. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
+	float SecretRoom = 0.2f;
+
+	/** A second exit through a boss fight. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
+	float BonusElevator = 0.15f;
+
+	FLevelArenaBonusChances() = default;
+	FLevelArenaBonusChances(const float InUpgraded, const float InSecret, const float InElevator)
+		: UpgradedReward(InUpgraded), SecretRoom(InSecret), BonusElevator(InElevator) {}
+};
+
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelRoomsParams
 {
@@ -84,4 +107,33 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	/** Share of touching unlinked block pairs that get a broken (see-through) door, pairs with an arena first. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0, ClampMax = 1))
 	float BrokenDoorShare = 0.3f;
+
+	/** Reward quality (rarity rank, 0 = the most common) of a big arena. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0))
+	int32 BigArenaQuality = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0))
+	int32 SmallArenaQuality = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelArenaBonusChances BigArenaBonuses;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f, 0.3f, 0.2f);
+
+	/** Rarities an upgraded reward / secret room adds to the arena's quality. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelSizeRange BonusQualityStep = {1, 2};
+
+	/** Rarities a bonus elevator adds to the arena's quality. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelSizeRange ElevatorQualityStep = {0, 2};
+
+	/** Mechanisms launching a bonus elevator, by its quality step (last entry for higher steps). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	TArray<int32> ElevatorMechanismsByStep = {1, 2, 3};
+
+	/** From this quality step on a bonus elevator also brings an extra wave. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0))
+	int32 ElevatorExtraWaveStep = 2;
 };

@@ -85,20 +85,6 @@ namespace LevelRoomDoorStatesImpl
 		}
 	}
 
-	/** A random normal room of Zone or an earlier zone, INDEX_NONE if none. */
-	int32 PickKeyBlock(const FLevelRoomLayout& Layout, const int32 Zone, FRandomStream& Random)
-	{
-		TArray<int32> Rooms;
-		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
-		{
-			if (Layout.Blocks[Id].Kind == ELevelRoomKind::Normal && Layout.Blocks[Id].Zone <= Zone)
-			{
-				Rooms.Add(Id);
-			}
-		}
-		return Rooms.IsEmpty() ? INDEX_NONE : Rooms[Random.RandRange(0, Rooms.Num() - 1)];
-	}
-
 	void AddBypasses(FLevelRoomLayout& Layout, TArray<FTouch> Pairs, const int32 Count, FRandomStream& Random)
 	{
 		Shuffle(Pairs, Random);
@@ -120,7 +106,7 @@ namespace LevelRoomDoorStatesImpl
 				FLevelMechanismSpot& Mechanism = Layout.Mechanisms.AddDefaulted_GetRef();
 				Mechanism.Cell = Cell;
 				Mechanism.Door = Door;
-				Mechanism.KeyBlock = PickKeyBlock(Layout, FMath::Min(A.Zone, B.Zone), Random);
+				Mechanism.KeyBlock = LevelRooms::PickKeyBlock(Layout, FMath::Min(A.Zone, B.Zone), Random);
 				++Added;
 			}
 		}
@@ -165,5 +151,18 @@ namespace LevelRooms
 		MakeUnlocked(Layout, Params.UnlockedShare, Random);
 		AddBypasses(Layout, Pairs, Params.BypassCount, Random);
 		AddBrokenDoors(Layout, Pairs, Params.BrokenDoorShare, Random);
+	}
+
+	int32 PickKeyBlock(const FLevelRoomLayout& Layout, const int32 Zone, FRandomStream& Random)
+	{
+		TArray<int32> Rooms;
+		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
+		{
+			if (Layout.Blocks[Id].Kind == ELevelRoomKind::Normal && Layout.Blocks[Id].Zone <= Zone)
+			{
+				Rooms.Add(Id);
+			}
+		}
+		return Rooms.IsEmpty() ? INDEX_NONE : Rooms[Random.RandRange(0, Rooms.Num() - 1)];
 	}
 }

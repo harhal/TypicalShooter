@@ -6,6 +6,7 @@
 #include "LevelGen/Rooms/LevelRoomDoorStates.h"
 #include "LevelGen/Rooms/LevelRoomGraph.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/LevelRoomRewards.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelRoomZones.h"
 #include "Misc/AutomationTest.h"
@@ -29,7 +30,7 @@ namespace LevelRoomsTest
 		return LevelRooms::BuildPlan(Layout, Params, Random);
 	}
 
-	/** The plan and the door step; false if the plan did not fit for this seed. */
+	/** The plan, arena rewards and doors, in the generator's order; false if the plan did not fit for this seed. */
 	inline bool BuildWithDoors(const int32 Seed, const FLevelRoomsParams& Params, FLevelRoomLayout& Layout)
 	{
 		Layout = FLevelRoomLayout();
@@ -39,6 +40,7 @@ namespace LevelRoomsTest
 		{
 			return false;
 		}
+		LevelRooms::PlaceArenaRewards(Layout, Params, Random);
 		LevelRooms::AssignDoors(Layout, Params, Random);
 		return true;
 	}
