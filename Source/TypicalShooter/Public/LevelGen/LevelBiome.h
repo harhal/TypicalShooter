@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "Enemies/EnemyWaveSpawner.h"
+#include "LevelGen/Rooms/LevelRoomsBiome.h"
 #include "LevelBiome.generated.h"
 
 class AItemsContainer;
@@ -48,6 +49,10 @@ public:
 	/** Container spawned on container tiles; none = AItemsContainer. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	TSoftClassPtr<AItemsContainer> ContainerClass;
+
+	/** Layered levels (ALevelRoomsBuilder): pieces, doors, arena waves, boss. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	FLevelRoomsBiome Rooms;
 
 	TArray<const ULevelTileTemplate*> GetTemplates() const;
 };

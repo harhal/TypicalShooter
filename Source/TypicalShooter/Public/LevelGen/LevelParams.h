@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/LevelShapeParams.h"
+#include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelParams.generated.h"
 
 class ULevelBiome;
@@ -28,6 +29,10 @@ struct TYPICALSHOOTER_API FLevelBuildInfo
 
 	UPROPERTY(BlueprintReadOnly, Category = "Level")
 	FLevelShapeParams Shape;
+
+	/** Layered levels (ALevelRoomsBuilder). */
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	FLevelRoomsParams Rooms;
 };
 
 USTRUCT(BlueprintType)
@@ -48,4 +53,8 @@ struct TYPICALSHOOTER_API FLevelParams
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
 	FLevelShapeParams Shape;
+
+	/** Layered levels (ALevelRoomsBuilder). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
+	FLevelRoomsParams Rooms;
 };

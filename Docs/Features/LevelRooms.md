@@ -174,9 +174,10 @@
 - [x] 9a. `ALevelMechanism` и редкость награды (`ULootTable::Roll(..., ForcedRarity)`, `AItemsContainer::LootRarity`) —
   тесты: `LevelRooms.Mechanism`, `Loot.Table.RarityWeightsByLevel`
 - [x] 10. Арена: вход активирует, двери закрываются, зачистка открывает и выдаёт награды — тест: `LevelRooms.ArenaFight`
-- [ ] 11. Лифты входа / главного выхода с `ALevelExit`, перестройка на месте — тест: `LevelRooms.Elevators`
-- [ ] 12. `ALevelMechanism`, дверь на механизме и неисправная дверь — тест: `LevelRooms.LockedDoors`
-- [ ] 13. Секретная комната: стена открывается после зачистки — тест: `LevelRooms.SecretRoom`
+- [x] 11. `ALevelRoomsBuilder`: куски и двери по раскладке, лифты входа / главного выхода с `ALevelExit`, перестройка на
+  месте, клиент строит те же куски — тест: `LevelRooms.Elevators`
+- [ ] 12. Механизмы дверей-обходов и ключи (души) в мире — тест: `LevelRooms.LockedDoors`
+- [ ] 13. Арены в мире (волны из пула биома, награды, двери, стены тайников) — тест: `LevelRooms.SecretRoom`
 - [ ] 14. Дополнительный лифт: механизмы, доп. волна, босс-заготовка, особая награда, выход — тест: `LevelRooms.BonusElevator`
 - [ ] 15. Серые заготовки и контент (`-run=ApplyLevelGenContent`), PIE-тест прохода уровня — тест: `LevelRooms.Flow`
 
@@ -246,6 +247,13 @@
   играет `Waves`. Все мертвы — двери отпираются, после первого боя появляются награды (`AItemsContainer` с
   `LootRarity` = качество) и открываются `SecretDoors`; `GetFightOverDelegate` — после каждого боя. `StartFight(Waves)` —
   следующий бой (босс доп. лифта). С выключенными волнами (`TypicalShooter.Enemies.Waves 0`) бой сразу окончен.
+- **Сборщик** (`ALevelRoomsBuilder`, `LevelRoomsBuilder.h`; данные биома — `ULevelBiome::Rooms`, `FLevelRoomsBiome`:
+  пол (+ полы по виду комнаты), рампа, стена, проём, классы двери / механизма, пул волн арен, босс; параметры —
+  `FLevelParams::Rooms`, `FLevelBuildInfo::Rooms`). Сервер: `LevelRooms::Generate` → куски `LevelRoomPieces::Collect`
+  (метка `LevelRoomPiece`) → `ALevelDoor` на каждую горизонтальную дверь (лестницы — без двери) → `ALevelExit` в лифте
+  главного выхода (у грани напротив его двери, открыт сразу) → игроки в лифт входа. `FLevelBuildInfo` реплицируется,
+  клиент генерирует с тем же сидом и строит только куски. Выход → на следующем тике перестройка с его параметрами и сидом
+  `ALevelBuilder::MakeLevelSeed(сид забега, номер уровня, номер выхода)`; пешки те же.
 - **Генератор** (`LevelRoomGenerator.h`, `LevelRooms::Generate(Params, Seed, MaxAttempts, OutLayout)`): план → награды арен →
   двери из одного `FRandomStream`; не влез план — попытка с сидом `Seed + K`, после `MaxAttempts` — Error в лог (R18).
 
@@ -275,6 +283,9 @@ _Заполняется по ходу итераций._
   другой слой не открывает, арена запирается и отпирается, механизм / тайник после `Unseal`, решётка не открывается.
 - `TypicalShooter.LevelRooms.Mechanism` — душа включает, батарея — нет, без души выключается, механизм на батарею.
   Принудительная редкость — в `TypicalShooter.Loot.Table.RarityWeightsByLevel`.
+- `TypicalShooter.LevelRooms.Elevators` (голый мир) — кусок на каждую деталь раскладки, двери в своих состояниях (кроме
+  лестниц), игрок в лифте входа, открытый выход в лифте главного выхода, клиент строит те же куски без дверей, выход
+  перестраивает уровень с новым сидом, старые куски убраны, игрок в новом входе.
 - `TypicalShooter.LevelRooms.ArenaFight` (голый мир) — снаружи не начинается, вход запирает двери и выпускает волну на
   арену, зачистка отпирает, даёт награду нужного качества на её клетке и открывает тайник; второй бой через `StartFight`,
   награды один раз.
