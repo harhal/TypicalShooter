@@ -154,6 +154,13 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	/** Removes blocks (and their doors), renumbering the rest. */
 	void RemoveBlocks(const TArray<int32>& BlockIds);
 
+	/** A cell of stairs: one end of a door up / down. Stair cells have no doors on their faces. */
+	bool IsStairCell(const FLevelCell& Cell) const;
+	/** Some door starts or ends at Cell. */
+	bool HasDoorAt(const FLevelCell& Cell) const;
+	/** Faces of Cell towards cells of the same block. */
+	TArray<ELevelCellDir> GetInnerFaces(const FLevelCell& Cell) const;
+
 	/** Index of a door between two blocks (connecting doors first); INDEX_NONE if none. */
 	int32 FindDoor(int32 BlockA, int32 BlockB) const;
 	TArray<int32> GetDoorsOf(int32 Block) const;
@@ -174,14 +181,17 @@ namespace LevelRooms
 
 	/**
 	 * Adds a door from Cell through Dir: both cells in different blocks, CanConnect, at most one connecting door per pair,
-	 * a broken door only between blocks with no door. Returns the door index or INDEX_NONE.
+	 * a broken door only between blocks with no door, no door on a face of a stair cell. Returns the door index or INDEX_NONE.
 	 */
 	TYPICALSHOOTER_API int32 AddDoor(FLevelRoomLayout& Layout, const FLevelCell& Cell, ELevelCellDir Dir, ELevelDoorState State);
 
 	/**
 	 * Grows a new block of Kind from a free cell next to Anchor and joins them with a door. Door spots are tried in random
 	 * order; a spot works if the shape reaches MinSize (corridors: chains, big arenas: fat core) and the door is allowed.
-	 * Dirs limits the door spots to faces, floors / ceilings or both. Returns the new block id or INDEX_NONE.
+	 * Dirs limits the door spots to faces, floors / ceilings or both. Stairs (R13) start only at a corridor cell with no
+	 * doors and at most one corridor neighbour, and the new corridor's second cell lies opposite that neighbour, so the
+	 * ramp in the lower cell leads from the lower corridor straight into the upper one. Faces of stair cells take no doors.
+	 * Returns the new block id or INDEX_NONE.
 	 */
 	TYPICALSHOOTER_API int32 AttachBlock(FLevelRoomLayout& Layout, int32 Anchor, ELevelRoomKind Kind, int32 MinSize, int32 TargetSize,
 		int32 Zone, ELevelDoorState State, ELevelAttachDirs Dirs, FRandomStream& Random);

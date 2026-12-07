@@ -99,7 +99,8 @@ namespace LevelRoomShapes
 		return Room;
 	}
 
-	TArray<FLevelCell> GrowCorridor(const FLevelCell& Seed, const int32 TargetLength, FIsFree IsFree, FRandomStream& Random, const float StraightChance)
+	TArray<FLevelCell> GrowCorridor(const FLevelCell& Seed, const int32 TargetLength, FIsFree IsFree, FRandomStream& Random, const float StraightChance,
+		const int32 FirstDir)
 	{
 		TArray<FLevelCell> Chain{Seed};
 		TSet<FLevelCell> ChainSet{Seed};
@@ -114,6 +115,10 @@ namespace LevelRoomShapes
 				{
 					Dirs.Add(Dir);
 				}
+			}
+			if (FirstDir != INDEX_NONE && Chain.Num() == 1)
+			{
+				Dirs = Dirs.Contains(FirstDir) ? TArray<int32>{FirstDir} : TArray<int32>();
 			}
 			if (Dirs.IsEmpty())
 			{

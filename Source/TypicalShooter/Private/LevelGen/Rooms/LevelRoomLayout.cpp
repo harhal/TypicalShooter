@@ -73,6 +73,33 @@ void FLevelRoomLayout::RemoveBlocks(const TArray<int32>& BlockIds)
 	}
 }
 
+bool FLevelRoomLayout::IsStairCell(const FLevelCell& Cell) const
+{
+	return Doors.ContainsByPredicate([&Cell](const FLevelDoor& Door)
+	{
+		return LevelCells::IsVertical(Door.Dir) && (Door.Cell == Cell || Door.GetOtherCell() == Cell);
+	});
+}
+
+bool FLevelRoomLayout::HasDoorAt(const FLevelCell& Cell) const
+{
+	return Doors.ContainsByPredicate([&Cell](const FLevelDoor& Door) { return Door.Cell == Cell || Door.GetOtherCell() == Cell; });
+}
+
+TArray<ELevelCellDir> FLevelRoomLayout::GetInnerFaces(const FLevelCell& Cell) const
+{
+	TArray<ELevelCellDir> Faces;
+	const int32 Block = GetBlockAt(Cell);
+	for (int32 Dir = 0; Dir < HexFaces::Num && Block != INDEX_NONE; ++Dir)
+	{
+		if (GetBlockAt(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Dir))) == Block)
+		{
+			Faces.Add(LevelCells::FromIndex(Dir));
+		}
+	}
+	return Faces;
+}
+
 int32 FLevelRoomLayout::FindDoor(const int32 BlockA, const int32 BlockB) const
 {
 	int32 Found = INDEX_NONE;
@@ -128,6 +155,10 @@ namespace LevelRoomLayoutImpl
 		const int32 NumDirs = Dirs == ELevelAttachDirs::Faces ? HexFaces::Num : LevelCells::NumDirs;
 		for (const FLevelCell& Cell : Layout.Blocks[Anchor].Cells)
 		{
+			if (Layout.IsStairCell(Cell))
+			{
+				continue;
+			}
 			for (int32 Dir = FirstDir; Dir < NumDirs; ++Dir)
 			{
 				if (Layout.IsFree(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Dir))))
@@ -143,11 +174,26 @@ namespace LevelRoomLayoutImpl
 		return Spots;
 	}
 
-	TArray<FLevelCell> GrowShape(const FLevelRoomLayout& Layout, const FLevelCell& Seed, const ELevelRoomKind Kind, const int32 TargetSize, FRandomStream& Random)
+	/**
+	 * For stairs from Cell: the face the new corridor's second cell must lie in (opposite Cell's corridor neighbour, or
+	 * any = 0..5 random when it has none); INDEX_NONE if Cell cannot start stairs (it has doors or two neighbours).
+	 */
+	int32 FindStairsDir(const FLevelRoomLayout& Layout, const FLevelCell& Cell, FRandomStream& Random)
+	{
+		const TArray<ELevelCellDir> Inner = Layout.GetInnerFaces(Cell);
+		if (Layout.HasDoorAt(Cell) || Inner.Num() > 1)
+		{
+			return INDEX_NONE;
+		}
+		return Inner.IsEmpty() ? Random.RandRange(0, HexFaces::Num - 1) : static_cast<int32>(LevelCells::Opposite(Inner[0]));
+	}
+
+	TArray<FLevelCell> GrowShape(const FLevelRoomLayout& Layout, const FLevelCell& Seed, const ELevelRoomKind Kind, const int32 TargetSize,
+		const int32 FirstDir, FRandomStream& Random)
 	{
 		auto IsFree = [&Layout](const FLevelCell& Cell) { return Layout.IsFree(Cell); };
 		return Kind == ELevelRoomKind::Corridor
-			? LevelRoomShapes::GrowCorridor(Seed, TargetSize, IsFree, Random)
+			? LevelRoomShapes::GrowCorridor(Seed, TargetSize, IsFree, Random, 0.6f, FirstDir)
 			: LevelRoomShapes::GrowRoom(Seed, TargetSize, Kind == ELevelRoomKind::BigArena, IsFree, Random);
 	}
 }
@@ -174,7 +220,8 @@ namespace LevelRooms
 		const bool bBroken = State == ELevelDoorState::Broken;
 		const int32 Existing = Layout.FindDoor(BlockA, BlockB);
 		const bool bPairTaken = Existing != INDEX_NONE && (bBroken || Layout.Doors[Existing].IsConnection());
-		if (bPairTaken || (!bBroken && !CanConnect(Layout.Blocks[BlockA], Layout.Blocks[BlockB], Dir)) || (bBroken && LevelCells::IsVertical(Dir)))
+		const bool bOnStairs = !LevelCells::IsVertical(Dir) && (Layout.IsStairCell(Cell) || Layout.IsStairCell(LevelCells::GetNeighbor(Cell, Dir)));
+		if (bPairTaken || bOnStairs || (!bBroken && !CanConnect(Layout.Blocks[BlockA], Layout.Blocks[BlockB], Dir)) || (bBroken && LevelCells::IsVertical(Dir)))
 		{
 			return INDEX_NONE;
 		}
@@ -193,8 +240,14 @@ namespace LevelRooms
 			{
 				continue;
 			}
-			const TArray<FLevelCell> Cells = GrowShape(Layout, LevelCells::GetNeighbor(Spot.Cell, Spot.Dir), Kind, TargetSize, Random);
-			if (Cells.Num() < MinSize)
+			const bool bStairs = LevelCells::IsVertical(Spot.Dir);
+			const int32 StairsDir = bStairs ? FindStairsDir(Layout, Spot.Cell, Random) : INDEX_NONE;
+			if (bStairs && StairsDir == INDEX_NONE)
+			{
+				continue;
+			}
+			const TArray<FLevelCell> Cells = GrowShape(Layout, LevelCells::GetNeighbor(Spot.Cell, Spot.Dir), Kind, TargetSize, StairsDir, Random);
+			if (Cells.Num() < (bStairs ? FMath::Max(MinSize, 2) : MinSize))
 			{
 				continue;
 			}

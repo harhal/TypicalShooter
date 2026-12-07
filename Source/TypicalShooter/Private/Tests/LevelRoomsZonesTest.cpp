@@ -70,6 +70,35 @@ namespace LevelRoomsZonesTest
 	}
 }
 
+namespace LevelRoomsZonesTest
+{
+	/** Stairs (R13): the lower cell's corridor neighbour lies opposite the upper cell's, so a ramp joins them; no doors on their faces. */
+	void CheckStairs(FAutomationTestBase& Test, const FLevelRoomLayout& Layout)
+	{
+		const int32 Seed = Layout.Seed;
+		for (const FLevelDoor& Door : Layout.Doors)
+		{
+			if (!LevelCells::IsVertical(Door.Dir))
+			{
+				continue;
+			}
+			const FLevelCell Upper = Door.Dir == ELevelCellDir::Up ? Door.GetOtherCell() : Door.Cell;
+			const FLevelCell Lower = Door.Dir == ELevelCellDir::Up ? Door.Cell : Door.GetOtherCell();
+			const TArray<ELevelCellDir> UpperFaces = Layout.GetInnerFaces(Upper);
+			const TArray<ELevelCellDir> LowerFaces = Layout.GetInnerFaces(Lower);
+			if (Test.TestTrue(FString::Printf(TEXT("Seed %d: stair cells are corridor ends"), Seed), UpperFaces.Num() == 1 && LowerFaces.Num() == 1))
+			{
+				Test.TestEqual(FString::Printf(TEXT("Seed %d: the ramp leads into the upper corridor"), Seed), UpperFaces[0], LevelCells::Opposite(LowerFaces[0]));
+			}
+			for (const FLevelDoor& Other : Layout.Doors)
+			{
+				const bool bTouches = Other.Cell == Upper || Other.Cell == Lower || Other.GetOtherCell() == Upper || Other.GetOtherCell() == Lower;
+				Test.TestFalse(FString::Printf(TEXT("Seed %d: no doors on stair cells' faces"), Seed), bTouches && !LevelCells::IsVertical(Other.Dir));
+			}
+		}
+	}
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsArenaGatesTest, "TypicalShooter.LevelRooms.ArenaGates", LevelRoomsTest::Flags)
 bool FLevelRoomsArenaGatesTest::RunTest(const FString& Parameters)
 {
@@ -117,6 +146,7 @@ bool FLevelRoomsLayersTest::RunTest(const FString& Parameters)
 				Layers.Add(Cell.Layer);
 			}
 		}
+		LevelRoomsZonesTest::CheckStairs(*this, Layout);
 		const bool bStairs = Algo::AnyOf(Layout.Doors, [](const FLevelDoor& Door) { return LevelCells::IsVertical(Door.Dir); });
 		WithStairs += bStairs ? 1 : 0;
 		TestEqual(FString::Printf(TEXT("Seed %d: more layers only through stairs"), Seed), Layers.Num() > 1, bStairs);

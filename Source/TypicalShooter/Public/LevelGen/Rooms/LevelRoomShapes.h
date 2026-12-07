@@ -19,9 +19,10 @@ namespace LevelRoomShapes
 	/**
 	 * A corridor chain of up to TargetLength cells on Seed's layer, starting at Seed: each next cell touches the last one
 	 * and no other chain cell; it keeps going straight with StraightChance. Shorter when the chain gets stuck.
+	 * FirstDir (a face index) forces the first step; the chain stays one cell long if that cell is not free.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelCell> GrowCorridor(const FLevelCell& Seed, int32 TargetLength, FIsFree IsFree, FRandomStream& Random,
-		float StraightChance = 0.6f);
+		float StraightChance = 0.6f, int32 FirstDir = INDEX_NONE);
 
 	/** Cells form a chain: one layer, connected, every cell touches at most two others (no forks, no triangles). */
 	TYPICALSHOOTER_API bool IsChain(const TArray<FLevelCell>& Cells);
