@@ -3,7 +3,7 @@
 //   UnrealEditor-Cmd.exe <uproject> -run=ApplyLevelGenContent -unattended -nopause
 // - /Game/LevelGen/GreyBox: tile prefabs (ALevelGreyTile: flat, ramp) and edge pieces (ALevelGreyEdge: walls per floor
 //   difference, ledge with steps and a drop nav link, border, entrance / exit gates) as blueprints;
-// - /Game/LevelGen/Test: tile templates, edge set and biome DA_Biome_Test;
+// - /Game/LevelGen/Test: tile templates, edge set and biome DA_Biome_Test (waves of 2 / 3 / 4 BP_Enemy);
 // - /Game/LevelGen/Lvl_Generated: sky, lights, a navmesh bounds volume and an ALevelBuilder with the Test biome
 //   (created once; later runs only re-point the builder at the biome).
 // Prints the template set validator report for the biome; fails (returns 1) if it finds problems.

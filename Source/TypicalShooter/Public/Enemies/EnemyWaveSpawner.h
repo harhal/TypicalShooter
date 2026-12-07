@@ -1,5 +1,5 @@
 // Spawns enemies in waves (server): the first wave after FirstWaveDelay, each next one WaveDelay after the whole current
-// wave died; after the last wave the list repeats.
+// wave died; after the last wave the list repeats, or (bLoopWaves off) the spawner is cleared.
 
 #pragma once
 
@@ -33,6 +33,8 @@ struct TYPICALSHOOTER_API FEnemyWave
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEnemyWaveStarted, int32, WaveIndex);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FEnemyWavesCleared);
+DECLARE_MULTICAST_DELEGATE(FOnEnemyWavesCleared);
 
 UCLASS()
 class TYPICALSHOOTER_API AEnemyWaveSpawner : public AActor
@@ -52,15 +54,33 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Waves", meta = (ClampMin = 0))
 	float WaveDelay = 3.f;
 
-	/** Enemies appear at these actors in turn; empty = random points within SpawnRadius around the spawner. */
+	/** false: after the last wave died the spawner is cleared (OnAllWavesCleared) instead of starting over. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Waves")
+	bool bLoopWaves = true;
+
+	/** Enemies appear at these actors in turn; else around SpawnLocations; else around the spawner. */
 	UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category = "Spawn")
 	TArray<TObjectPtr<AActor>> SpawnPoints;
 
+	/** Without SpawnPoints: enemies appear at random points within SpawnRadius around these, in turn. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn")
+	TArray<FVector> SpawnLocations;
+
+	/** Random spread around a spawn location (or the spawner). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn", meta = (ClampMin = 0))
 	float SpawnRadius = 500.f;
 
 	UPROPERTY(BlueprintAssignable, Category = "Waves")
 	FEnemyWaveStarted OnWaveStarted;
+
+	/** Once, when the last wave died (bLoopWaves off); a spawner without waves is cleared after FirstWaveDelay. */
+	UPROPERTY(BlueprintAssignable, Category = "Waves")
+	FEnemyWavesCleared OnAllWavesCleared;
+
+	FOnEnemyWavesCleared& GetAllWavesClearedDelegate() { return AllWavesCleared; }
+
+	UFUNCTION(BlueprintPure, Category = "Waves")
+	bool IsCleared() const { return bCleared; }
 
 	/** Index in Waves of the current wave; -1 before the first one. */
 	UFUNCTION(BlueprintPure, Category = "Waves")
@@ -82,9 +102,14 @@ protected:
 private:
 	void ScheduleNextWave(float Delay);
 	void StartNextWave();
+	/** The current wave is dead (or nothing spawned): the next wave, or cleared after the last one without looping. */
+	void OnWaveOver();
+	bool IsLastWave() const { return !bLoopWaves && WaveIndex + 1 >= Waves.Num(); }
+	void MarkCleared();
 	void SpawnEnemy(TSubclassOf<AEnemyCharacter> EnemyClass);
-	/** Spawn location (capsule centre): the next spawn point, or a random point in SpawnRadius with room for Capsule. */
-	FVector NextSpawnLocation(const UCapsuleComponent& Capsule);
+	/** Spawn location (capsule centre): the next spawn point, or a random point with room for Capsule in SpawnRadius
+	 *  around the next spawn location (or the spawner). */
+	FVector PickSpawnLocation(const UCapsuleComponent& Capsule);
 	bool HasRoomFor(const UCapsuleComponent& Capsule, const FVector& Location) const;
 
 	static constexpr int32 MaxSpawnTries = 10;
@@ -97,9 +122,12 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AEnemyCharacter>> Alive;
 
+	FOnEnemyWavesCleared AllWavesCleared;
+	bool bCleared = false;
 	int32 WaveIndex = -1;
 	int32 WavesStarted = 0;
 	int32 NextSpawnPoint = 0;
+	int32 NextSpawnLocation = 0;
 	FTimerHandle WaveTimer;
 	FRandomStream Random;
 };

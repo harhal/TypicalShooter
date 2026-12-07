@@ -155,7 +155,9 @@
   `-run=ApplyLevelGenContent`, он же печатает отчёт валидатора наборов шаблонов), сборщик генерирует уровень на
   `BeginPlay` и ставит игроков на вход — тесты: `TypicalShooter.LevelGen.Build.GeneratesOnBeginPlay`,
   `TypicalShooter.LevelGen.GreyBox.TileFloor`, `...EdgePieces`; уровень виден в игре (скриншот), ручной обход — за пользователем.
-- [ ] 12. Спавнер: режим без зацикливания + событие «все волны зачищены», настройка из раскладки — тест: `TypicalShooter.LevelGen.Build.WavesFromLayout`.
+- [x] 12. Спавнер: режим без зацикливания + событие «все волны зачищены», точки-координаты, настройка из раскладки — тесты:
+  `TypicalShooter.LevelGen.Build.WavesFromLayout`, `TypicalShooter.Enemies.Spawner.ClearedWithoutLoop`, `...NoWavesClearAfterDelay`,
+  `...UsesSpawnLocations`; в игре на `Lvl_Generated` волна появляется на плитках спавна и нападает.
 - [ ] 13. `ALevelExit`: закрыт до зачистки, параметры следующего уровня, имя в списке — тест: `TypicalShooter.LevelGen.Build.ExitOpensAfterWaves`.
 - [ ] 14. Перестройка на месте: сид следующего уровня, перенос игроков, инвентарь сохраняется — тест: `TypicalShooter.LevelGen.Build.RebuildKeepsInventory`.
 - [ ] 15. Контейнеры с лут-таблицами биома / награды — тест: `TypicalShooter.LevelGen.Build.ContainersLoot`.
@@ -220,10 +222,13 @@ _Заполняется по ходу итераций._ Задуманная с
   описанной окружности `TileSize / √3` (экранный Y вниз = мировой +Y), Z = уровень × `HeightStep`; грань F — yaw
   60° × F, поворот шаблона R — yaw 60° × R. Кусок грани — середина грани на нижнем полу, yaw от высокой стороны.
 - **Набор граней** (`LevelGen/LevelEdgeSet.h`): `Pieces` = {вид, перепад, префаб}; `FindPiece`.
-- **Биом** (`LevelGen/LevelBiome.h`, `ULevelBiome`): пока `Templates` + `EdgeSet` (волны и лут — в итерациях 12, 15).
+- **Биом** (`LevelGen/LevelBiome.h`, `ULevelBiome`): `Templates`, `EdgeSet`, `Waves` (`FEnemyWave[]`, играются один раз);
+  лут — в итерации 15.
 - **Сборщик** (`LevelGen/LevelBuilder.h`, `ALevelBuilder`): `Biome`, `Shape` (`FLevelShapeParams`), `Seed` (0 = случайный),
   `bGenerateOnBeginPlay`. `GenerateAndBuild(Seed)` — `LevelLayout::Generate` с `MaxAttempts` из настроек, `Build`, перенос
   игроков на вход (`APlayerStart` — для тех, кто появится позже, и уже существующие пешки), лог `Level built: seed …`.
+  На сервере ставит `AEnemyWaveSpawner` (`GetWaveSpawner`, владелец — сборщик): волны биома без зацикливания, точки —
+  центры плиток спавна (`SpawnLocations`), разброс `SpawnRadius` = ¼ `TileSize`; `Clear` уничтожает и его.
   `Build(Layout, EdgeSet)` — `Clear`, затем префаб каждой плитки (тег `LevelTile`) и кусок каждой грани из набора (тег
   `LevelEdge`), спавн локальный, владелец — сборщик; `Clear` (и `EndPlay`) уничтожает построенное.
   `GetEntranceLocation` — центр пола плитки входа.
@@ -246,7 +251,7 @@ Project Settings → Game → Level Generation.
   `BP_GreyEdge_Wall_0..4` (3 м + перепад), `BP_GreyEdge_Ledge`, `BP_GreyEdge_Border` (6 м), `BP_GreyEdge_EntranceGate`,
   `BP_GreyEdge_ExitGate` (пока глухая цветная стена — откроется в итерации 13).
 - `LevelGen/Test/` — шаблоны `DA_Tile_Flat` (универсальная, вес 3), `_Corridor`, `_Bend`, `_DeadEnd`, `_Ramp`,
-  `_RampOpen`; `DA_EdgeSet_Test`; биом `DA_Biome_Test`.
+  `_RampOpen`; `DA_EdgeSet_Test`; биом `DA_Biome_Test` (волны 2 / 3 / 4 `BP_Enemy`).
 - `LevelGen/Lvl_Generated` — создаётся один раз: солнце, небо, свет неба (всё Movable), `NavMeshBoundsVolume`
   160 × 160 × 40 м, `PlayerStart`, `ALevelBuilder` в начале координат; повторный запуск только перенацеливает сборщик
   на биом. Коммандлет печатает отчёт валидатора набора шаблонов и возвращает 1 при проблемах.
@@ -281,7 +286,8 @@ Project Settings → Game → Level Generation.
 - `LevelGenBuildTest.cpp`: `Build.Geometry` (позиции, yaw граней и поворотов, кусок уступа), `Data.EdgeSetFindPiece`,
   `Build.SpawnsAndClears` (префаб на плитку, кусок на грань из набора, вход на своём месте и уровне, пересборка
   уничтожает старое, `Clear`), `Build.GeneratesOnBeginPlay` (биом → раскладка с заданным сидом, плитки, грани, маркеры,
-  `PlayerStart` перенесён на вход, случайный сид, биом без шаблонов — отказ).
+  `PlayerStart` перенесён на вход, случайный сид, биом без шаблонов — отказ), `Build.WavesFromLayout` (спавнер: волны
+  биома, без зацикливания, точка на плитку спавна; пересборка заменяет, `Clear` убирает).
 - `LevelGenGreyBoxTest.cpp`: `GreyBox.TileFloor` (трассы: пол по всему шестиугольнику и ничего снаружи, рампа к поднятой
   грани, поворот актора), `GreyBox.EdgePieces` (стена перекрывает грань до своей высоты, у уступа ступеньки и навлинк
   вниз).
@@ -290,7 +296,10 @@ Project Settings → Game → Level Generation.
 
 ## Ограничения и грабли
 - Тест с именем, совпадающим с группой (`X` рядом с `X.Y`), не виден — поэтому только листовые имена.
-- Навмеш динамический: волны можно запускать только после того, как он перестроится под новую геометрию.
+- Навмеш динамический: волны можно запускать только после того, как он перестроится под новую геометрию (пока это
+  обеспечивает `FirstWaveDelay` спавнера, 2 с).
+- Пересборка не убивает живых врагов прошлого уровня (спавнер уничтожается, враги — нет); сейчас пересборка возможна
+  только после зачистки, но перед итерацией 14 это стоит закрыть.
 - Сборщик строит в мировых координатах от начала координат (не от своего положения); `NavMeshBoundsVolume` карты
   рассчитан на радиус до 8 плиток.
 - В коммандлете у загруженного неинициализированного мира `TActorIterator` ничего не находит — перебирать

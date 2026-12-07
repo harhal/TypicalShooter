@@ -6,6 +6,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
+#include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelEdgeSet.h"
 #include "LevelGen/LevelGenerator.h"
@@ -43,6 +44,7 @@ bool ALevelBuilder::GenerateAndBuild(const int32 InSeed)
 		return false;
 	}
 	Build(Generated, Biome->EdgeSet);
+	SetUpWaves();
 	MovePlayersToEntrance();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Level built: seed %d, %d tiles, %d exits"), UsedSeed, Layout.Graph.GetTiles().Num(), Layout.Points.Exits.Num());
 	return true;
@@ -75,6 +77,26 @@ void ALevelBuilder::MovePlayersToEntrance() const
 			Pawn->TeleportTo(Entrance + FVector(0.f, 0.f, Pawn->GetDefaultHalfHeight()), Pawn->GetActorRotation(), false, true);
 		}
 	}
+}
+
+void ALevelBuilder::SetUpWaves()
+{
+	if (!HasAuthority() || !Biome)
+	{
+		return;
+	}
+	const ULevelGenSettings* Settings = GetDefault<ULevelGenSettings>();
+	const FLevelGeometry Geometry{Settings->TileSize, Settings->HeightStep};
+	const FTransform Transform(GetEntranceLocation());
+	WaveSpawner = GetWorld()->SpawnActorDeferred<AEnemyWaveSpawner>(AEnemyWaveSpawner::StaticClass(), Transform, this);
+	WaveSpawner->Waves = Biome->Waves;
+	WaveSpawner->bLoopWaves = false;
+	WaveSpawner->SpawnRadius = Settings->TileSize * SpawnSpreadShare;
+	for (const FHhAxialCoord& Tile : Layout.SpawnTiles)
+	{
+		WaveSpawner->SpawnLocations.Add(Geometry.GetTileLocation(Tile, Layout.Heights.FindRef(Tile)));
+	}
+	WaveSpawner->FinishSpawning(Transform);
 }
 
 void ALevelBuilder::Build(const FLevelLayout& Built, const ULevelEdgeSet* EdgeSet)
@@ -112,6 +134,11 @@ void ALevelBuilder::Clear()
 		}
 	}
 	BuiltActors.Reset();
+	if (IsValid(WaveSpawner))
+	{
+		WaveSpawner->Destroy();
+	}
+	WaveSpawner = nullptr;
 }
 
 void ALevelBuilder::EndPlay(const EEndPlayReason::Type EndPlayReason)

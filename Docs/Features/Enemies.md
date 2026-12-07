@@ -43,7 +43,8 @@
 **Волны**
 - R12. `AEnemyWaveSpawner` на уровне: список волн (класс врага × количество), точки появления (вокруг спавнера в
   радиусе или заданные точки), задержка перед волной. Следующая волна — через задержку после гибели всех врагов
-  текущей; после последней волны список повторяется. Спавн — только на сервере.
+  текущей; после последней волны список повторяется (или, без зацикливания, спавнер «зачищен» — для сгенерированных
+  уровней, см. `LevelGeneration.md` R15). Спавн — только на сервере.
 
 **Шаблон**
 - R13. Шаблонные C++-классы NPC (`Variant_Shooter/AI`: `ShooterNPC`, `ShooterAIController`, `ShooterNPCSpawner`,
@@ -143,7 +144,10 @@
 - Волны — [`AEnemyWaveSpawner`](../../Source/TypicalShooter/Public/Enemies/EnemyWaveSpawner.h) (сервер): `Waves` (список
   `FEnemyWaveEntry` = класс × количество; по умолчанию 2, 3, 4 `AEnemyCharacter`), первая волна через `FirstWaveDelay`,
   следующая — через `WaveDelay` после гибели (или уничтожения) последнего врага текущей, после последней — снова первая.
-  Точки появления — `SpawnPoints` по очереди или случайная точка в круге `SpawnRadius` вокруг спавнера (над точкой на
+  С `bLoopWaves = false` гибель последней волны вызывает (один раз) `OnAllWavesCleared` / `GetAllWavesClearedDelegate()`,
+  `IsCleared()`; спавнер без волн зачищается через `FirstWaveDelay` (подписчики успевают подключиться).
+  Точки появления — `SpawnPoints` по очереди, иначе случайная точка в круге `SpawnRadius` вокруг очередной из
+  `SpawnLocations` (координаты, по очереди), иначе вокруг спавнера (над точкой на
   полвысоты капсулы, случайный поворот). Случайную точку спавнер пробует до 10 раз, пока капсула не поместится без
   пересечения с `WorldStatic` / `WorldDynamic`. На `Lvl_FirstPerson` круг заходил в заднюю стену, и враг рождался застрявшим
   в ней. `OnWaveStarted(WaveIndex)`, `GetWaveIndex` / `GetWavesStarted` / `GetAliveCount`.
@@ -196,7 +200,7 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 `TypicalShooter.Enemies.Controller.StandPointClearOfWalls` (точка в 10 см от стены отвергается и поворачивается вокруг цели;
 без проверки получалось 30 см при радиусе капсулы 34).
 [EnemiesSpawnerTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesSpawnerTest.cpp): `TypicalShooter.Enemies.Spawner.FirstWaveAfterDelay`,
-`.NextWaveWhenAllDead` (и повтор списка), `.UsesSpawnPoints`, `.DisabledByConsoleVariable`, `.AvoidsLevelGeometry` (блок
+`.NextWaveWhenAllDead` (и повтор списка), `.ClearedWithoutLoop`, `.NoWavesClearAfterDelay`, `.UsesSpawnLocations`, `.UsesSpawnPoints`, `.DisabledByConsoleVariable`, `.AvoidsLevelGeometry` (блок
 закрывает половину круга появления: из 20 врагов ни один не внутри; до исправления — 7).
 [EnemiesAvoidanceTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesAvoidanceTest.cpp): `TypicalShooter.Enemies.Movement.AvoidsStandingAlly`
 (враг обходит союзника, стоящего на прямой к цели; без RVO застревал в 6.7 м от неё).
@@ -234,4 +238,4 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 - [ ] Проверить врагов по сети (репликация движения и снарядов, клиент).
 
 ---
-_Сверено с кодом: 2026-12-04_
+_Сверено с кодом: 2026-12-07_

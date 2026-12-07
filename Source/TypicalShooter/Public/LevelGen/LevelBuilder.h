@@ -8,6 +8,7 @@
 #include "LevelGen/LevelShapeParams.h"
 #include "LevelBuilder.generated.h"
 
+class AEnemyWaveSpawner;
 class ULevelBiome;
 class ULevelEdgeSet;
 
@@ -40,7 +41,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Level Generation")
 	bool GenerateAndBuild(int32 InSeed);
 
-	/** Removes the previous build, then spawns every tile prefab and edge piece of Layout (local, not replicated). */
+	/** Removes the previous build (and its wave spawner), then spawns every tile prefab and edge piece of Layout (local). */
 	void Build(const FLevelLayout& Layout, const ULevelEdgeSet* EdgeSet);
 
 	/** Destroys everything the last Build spawned. */
@@ -50,6 +51,10 @@ public:
 	/** Floor centre of the entrance tile of the current layout. */
 	UFUNCTION(BlueprintPure, Category = "Level Generation")
 	FVector GetEntranceLocation() const;
+
+	/** Spawner of the current level's waves (server); nullptr on clients or before a build. */
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	AEnemyWaveSpawner* GetWaveSpawner() const { return WaveSpawner; }
 
 	const FLevelLayout& GetLayout() const { return Layout; }
 	const TArray<TObjectPtr<AActor>>& GetBuiltActors() const { return BuiltActors; }
@@ -61,9 +66,17 @@ protected:
 private:
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform, FName Tag);
 	void MovePlayersToEntrance() const;
+	/** Server: a wave spawner playing the biome's waves once, spawning on the layout's spawn tiles. */
+	void SetUpWaves();
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AActor>> BuiltActors;
 
+	UPROPERTY(Transient)
+	TObjectPtr<AEnemyWaveSpawner> WaveSpawner;
+
 	FLevelLayout Layout;
+
+	/** Enemies spread over this share of the tile size around a spawn tile's centre. */
+	static constexpr float SpawnSpreadShare = 0.25f;
 };

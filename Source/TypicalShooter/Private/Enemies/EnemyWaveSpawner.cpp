@@ -43,7 +43,7 @@ void AEnemyWaveSpawner::BeginPlay()
 	{
 		UE_LOG(LogTypicalShooter, Log, TEXT("%s: waves disabled (TypicalShooter.Enemies.Waves 0)"), *GetName());
 	}
-	else if (HasAuthority() && Waves.Num() > 0)
+	else if (HasAuthority() && (Waves.Num() > 0 || !bLoopWaves))
 	{
 		ScheduleNextWave(FirstWaveDelay);
 	}
@@ -61,6 +61,11 @@ void AEnemyWaveSpawner::ScheduleNextWave(const float Delay)
 
 void AEnemyWaveSpawner::StartNextWave()
 {
+	if (IsLastWave())
+	{
+		MarkCleared(); // no waves at all
+		return;
+	}
 	WaveIndex = (WaveIndex + 1) % Waves.Num();
 	++WavesStarted;
 	for (const FEnemyWaveEntry& Entry : Waves[WaveIndex].Enemies)
@@ -74,8 +79,32 @@ void AEnemyWaveSpawner::StartNextWave()
 	OnWaveStarted.Broadcast(WaveIndex);
 	if (Alive.IsEmpty())
 	{
-		ScheduleNextWave(WaveDelay); // nothing could spawn: do not stall
+		OnWaveOver(); // nothing could spawn: do not stall
 	}
+}
+
+void AEnemyWaveSpawner::OnWaveOver()
+{
+	if (IsLastWave())
+	{
+		MarkCleared();
+	}
+	else
+	{
+		ScheduleNextWave(WaveDelay);
+	}
+}
+
+void AEnemyWaveSpawner::MarkCleared()
+{
+	if (bCleared)
+	{
+		return;
+	}
+	bCleared = true;
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: all %d waves cleared"), *GetName(), Waves.Num());
+	AllWavesCleared.Broadcast();
+	OnAllWavesCleared.Broadcast();
 }
 
 void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass)
@@ -84,7 +113,7 @@ void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass
 	{
 		return;
 	}
-	const FVector Location = NextSpawnLocation(*EnemyClass.GetDefaultObject()->GetCapsuleComponent());
+	const FVector Location = PickSpawnLocation(*EnemyClass.GetDefaultObject()->GetCapsuleComponent());
 	const FRotator Rotation(0.f, Random.FRandRange(-180.f, 180.f), 0.f);
 
 	FActorSpawnParameters Params;
@@ -98,7 +127,7 @@ void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass
 	}
 }
 
-FVector AEnemyWaveSpawner::NextSpawnLocation(const UCapsuleComponent& Capsule)
+FVector AEnemyWaveSpawner::PickSpawnLocation(const UCapsuleComponent& Capsule)
 {
 	const FVector Lift(0.f, 0.f, Capsule.GetScaledCapsuleHalfHeight() + 5.f);
 	for (int32 Tries = 0; Tries < SpawnPoints.Num(); ++Tries)
@@ -111,11 +140,12 @@ FVector AEnemyWaveSpawner::NextSpawnLocation(const UCapsuleComponent& Capsule)
 	}
 	// A random point in the circle where the capsule fits: the circle may reach into level geometry, and an enemy born
 	// deep inside a wall stays stuck there. If nothing fits, the last try (spawning adjusts it if it can).
-	FVector Location = GetActorLocation() + Lift;
+	const FVector Center = SpawnLocations.IsEmpty() ? GetActorLocation() : SpawnLocations[NextSpawnLocation++ % SpawnLocations.Num()];
+	FVector Location = Center + Lift;
 	for (int32 Try = 0; Try < MaxSpawnTries; ++Try)
 	{
 		const FVector2D Offset = FVector2D(Random.GetUnitVector()).GetSafeNormal() * SpawnRadius * FMath::Sqrt(Random.FRand());
-		Location = GetActorLocation() + FVector(Offset, 0.f) + Lift;
+		Location = Center + FVector(Offset, 0.f) + Lift;
 		if (HasRoomFor(Capsule, Location))
 		{
 			break;
@@ -143,6 +173,6 @@ void AEnemyWaveSpawner::OnEnemyGone(AEnemyCharacter* Enemy)
 {
 	if (Alive.Remove(Enemy) > 0 && Alive.IsEmpty() && HasActorBegunPlay())
 	{
-		ScheduleNextWave(WaveDelay);
+		OnWaveOver();
 	}
 }

@@ -8,6 +8,8 @@
 #include "GameFramework/PlayerStart.h"
 #include "LevelGenTestFixture.h"
 #include "ShootingTestFixture.h"
+#include "Enemies/EnemyCharacter.h"
+#include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelBuilder.h"
 #include "LevelGen/LevelEdgeSet.h"
@@ -172,4 +174,52 @@ bool FLevelGenGeneratesOnBeginPlayTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelGenWavesFromLayoutTest, "TypicalShooter.LevelGen.Build.WavesFromLayout", LevelGenBuildTest::Flags)
+bool FLevelGenWavesFromLayoutTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelGenBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ULevelBiome* Biome = NewObject<ULevelBiome>();
+	for (const ULevelTileTemplate* Template : MakeTemplatesWithPrefab())
+	{
+		Biome->Templates.Add(Template);
+	}
+	Biome->EdgeSet = MakeEdgeSet();
+	FEnemyWave Wave;
+	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 3});
+	Biome->Waves = {Wave, Wave};
+
+	ALevelBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelBuilder>(ALevelBuilder::StaticClass(), FTransform::Identity);
+	Builder->Biome = Biome;
+	Builder->Shape = LevelGenTest::MakeShapeParams();
+	Builder->Seed = 11;
+	Builder->FinishSpawning(FTransform::Identity);
+
+	const AEnemyWaveSpawner* Spawner = Builder->GetWaveSpawner();
+	if (!TestNotNull(TEXT("The builder sets up a wave spawner"), Spawner))
+	{
+		return false;
+	}
+	TestFalse(TEXT("Waves of a level do not loop"), Spawner->bLoopWaves);
+	TestEqual(TEXT("Waves come from the biome"), Spawner->Waves.Num(), 2);
+	const FLevelLayout& Layout = Builder->GetLayout();
+	const FLevelGeometry Geometry{GetDefault<ULevelGenSettings>()->TileSize, GetDefault<ULevelGenSettings>()->HeightStep};
+	TestEqual(TEXT("A spawn location per spawn tile"), Spawner->SpawnLocations.Num(), Layout.SpawnTiles.Num());
+	for (int32 Index = 0; Index < Layout.SpawnTiles.Num() && Index < Spawner->SpawnLocations.Num(); ++Index)
+	{
+		const FHhAxialCoord& Tile = Layout.SpawnTiles[Index];
+		TestTrue(TEXT("Spawn location = spawn tile floor"), Spawner->SpawnLocations[Index].Equals(Geometry.GetTileLocation(Tile, Layout.Heights.FindRef(Tile)), 1.f));
+	}
+	TestTrue(TEXT("Enemies spread within the tile"), Spawner->SpawnRadius > 0.f && Spawner->SpawnRadius < GetDefault<ULevelGenSettings>()->TileSize / 2.f);
+
+	const TWeakObjectPtr<const AEnemyWaveSpawner> Old = Spawner;
+	Builder->GenerateAndBuild(12);
+	TestFalse(TEXT("A rebuild replaces the spawner"), Old.IsValid());
+	TestNotNull(TEXT("New spawner"), Builder->GetWaveSpawner());
+	Builder->Clear();
+	TestNull(TEXT("Clear removes the spawner"), Builder->GetWaveSpawner());
+	return true;
+}
+
 #endif
+

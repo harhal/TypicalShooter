@@ -1,9 +1,10 @@
-// Biome: the tile templates and edge pieces a level is built from (LevelGeneration R3); waves and loot come later.
+// Biome: what a level is built from (LevelGeneration R3): tile templates, edge pieces, enemy waves; loot comes later.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Enemies/EnemyWaveSpawner.h"
 #include "LevelBiome.generated.h"
 
 class ULevelEdgeSet;
@@ -21,6 +22,10 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	TObjectPtr<const ULevelEdgeSet> EdgeSet;
+
+	/** Waves of a level, played once; all cleared = the exits open. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	TArray<FEnemyWave> Waves;
 
 	TArray<const ULevelTileTemplate*> GetTemplates() const;
 };
