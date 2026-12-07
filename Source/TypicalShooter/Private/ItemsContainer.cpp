@@ -45,7 +45,7 @@ void AItemsContainer::PlaceLootItems()
 		return;
 	}
 	const int32 Seed = LootSeed != 0 ? LootSeed : FMath::Rand();
-	const TArray<FInventoryItemManifest> Loot = LootTable->Roll(LootLevel, Seed);
+	const TArray<FInventoryItemManifest> Loot = LootTable->Roll(LootLevel, Seed, LootRarity);
 	int32 Placed = 0;
 	for (const FInventoryItemManifest& Manifest : Loot)
 	{

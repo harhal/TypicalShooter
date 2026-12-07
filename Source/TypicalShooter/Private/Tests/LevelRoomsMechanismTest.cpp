@@ -1,0 +1,49 @@
+// Tests for ALevelMechanism in a bare world: active while it holds its resource (LevelRooms R12).
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "InventoryComponent.h"
+#include "InventoryItem.h"
+#include "ShootingTestFixture.h"
+#include "LevelGen/Rooms/LevelMechanism.h"
+#include "PowerGrid/PowerSourceItems.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsMechanismTest, "TypicalShooter.LevelRooms.Mechanism",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelRoomsMechanismTest::RunTest(const FString& Parameters)
+{
+	ShootingTest::FWorldFixture Fixture(true);
+	ALevelMechanism* Mechanism = Fixture.World->SpawnActor<ALevelMechanism>(FVector(100.f, 0.f, 0.f), FRotator::ZeroRotator);
+	TestTrue(TEXT("Stands where spawned"), Mechanism->GetActorLocation().Equals(FVector(100.f, 0.f, 0.f), 1.f));
+	TestEqual(TEXT("A small container"), Mechanism->InventoryComponent->GetGridRadius(), 1);
+	TestFalse(TEXT("Empty: inactive"), Mechanism->IsActive());
+	int32 Changes = 0;
+	Mechanism->GetActiveChangedDelegate().AddLambda([&Changes](ALevelMechanism*) { ++Changes; });
+
+	Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeBattery(), FHhAxialCoord(0, 0));
+	TestFalse(TEXT("A battery does not feed a soul mechanism"), Mechanism->IsActive());
+	Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(1, 0));
+	TestTrue(TEXT("A soul activates it"), Mechanism->IsActive());
+	TestEqual(TEXT("Change broadcast once"), Changes, 1);
+	TestTrue(TEXT("Name says it is active"), IPlayerInteractive::Execute_GetInteractionName(Mechanism).ToString().Contains(TEXT("active")));
+
+	UInventoryItem* Soul = nullptr;
+	for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Mechanism->InventoryComponent->GetPlacedItems())
+	{
+		Soul = Placed.Value == FHhAxialCoord(1, 0) ? Placed.Key : Soul;
+	}
+	Mechanism->InventoryComponent->RemoveItem(Soul);
+	TestFalse(TEXT("Taking the soul deactivates it"), Mechanism->IsActive());
+	TestTrue(TEXT("Name says what it needs"), IPlayerInteractive::Execute_GetInteractionName(Mechanism).ToString().Contains(TEXT("soul")));
+
+	ALevelMechanism* BatteryMechanism = Fixture.World->SpawnActorDeferred<ALevelMechanism>(ALevelMechanism::StaticClass(), FTransform::Identity);
+	BatteryMechanism->Resource = EPowerSourceRefill::Battery;
+	BatteryMechanism->FinishSpawning(FTransform::Identity);
+	BatteryMechanism->InventoryComponent->AddItem(PowerSourceItems::MakeBattery(), FHhAxialCoord(0, 0));
+	TestTrue(TEXT("A charged battery feeds a battery mechanism"), BatteryMechanism->IsActive());
+	return true;
+}
+
+#endif

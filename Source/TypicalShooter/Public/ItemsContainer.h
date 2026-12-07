@@ -76,6 +76,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Loot")
 	int32 LootSeed = 0;
 
+	/** Every loot item gets this entry of the table's rarities (clamped; a reward quality); -1 = picked by weight. */
+	UPROPERTY(EditAnywhere, Category = "Loot", meta = (ClampMin = -1))
+	int32 LootRarity = INDEX_NONE;
+
 private:
 	void PlaceManifestItems();
 	void PlaceLootItems();

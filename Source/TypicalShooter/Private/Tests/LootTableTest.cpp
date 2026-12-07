@@ -143,6 +143,12 @@ bool FLootTableRaritiesTest::RunTest(const FString& Parameters)
 	NoRarities->ItemCount = FLootIntRange(1, 1);
 	AddTemplate(*NoRarities, MakeTemplate(EPowerItemType::Connector, {}, false));
 	TestEqual(TEXT("No rarities = item without rarity"), RaritiesOf(NoRarities->Roll(1, 1)), TArray<const ULootRarity*>{nullptr});
+	TestEqual(TEXT("No rarities: a forced rarity gives none either"), RaritiesOf(NoRarities->Roll(1, 1, 2)), TArray<const ULootRarity*>{nullptr});
+
+	const TArray<const ULootRarity*> Forced = RaritiesOf(Table->Roll(1, 3, 1));
+	TestTrue(TEXT("Forced rarity 1: every item legendary even at level 1"), !Forced.Contains(Common) && Forced.Num() == 20);
+	TestEqual(TEXT("Forced rarity past the list: the last one"), RaritiesOf(Table->Roll(100, 3, 7)), RaritiesOf(Table->Roll(100, 3, 1)));
+	TestEqual(TEXT("Forced rarity keeps the same items otherwise"), TemplatesOf(Table->Roll(1, 3, 0)), TemplatesOf(Table->Roll(1, 3)));
 	return true;
 }
 

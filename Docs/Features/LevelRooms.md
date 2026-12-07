@@ -171,6 +171,8 @@
   напротив соседа, на гранях клеток лестницы дверей нет — тест: `LevelRooms.Layers`
 - [x] 8a. Геометрия клеток и список кусков: пол, рампа, стена, проём — тесты: `LevelRooms.Build.Geometry`, `.Pieces`
 - [x] 9. `ALevelDoor`: состояния, автоматическое открытие, репликация — тесты: `LevelRooms.Door.Auto`, `.Locks`
+- [x] 9a. `ALevelMechanism` и редкость награды (`ULootTable::Roll(..., ForcedRarity)`, `AItemsContainer::LootRarity`) —
+  тесты: `LevelRooms.Mechanism`, `Loot.Table.RarityWeightsByLevel`
 - [ ] 10. Арена: вход активирует, двери закрываются, зачистка открывает и выдаёт награды — тест: `LevelRooms.ArenaFight`
 - [ ] 11. Лифты входа / главного выхода с `ALevelExit`, перестройка на месте — тест: `LevelRooms.Elevators`
 - [ ] 12. `ALevelMechanism`, дверь на механизме и неисправная дверь — тест: `LevelRooms.LockedDoors`
@@ -233,6 +235,12 @@
   распечатанная `Mechanism` — открыты, пока пешка (игрок или враг) ближе `OpenRadius` по горизонтали и в пределах высоты
   проёма; `Secret` / `Elevator` — открыты после `Unseal()`; `Broken` — никогда. Створки не влияют на навмеш (враги идут
   через двери, те открываются перед ними). Материал: обычный / «заперто» (арена в бою, запечатанный механизм) / тайник.
+- **Механизм** (`ALevelMechanism`, `LevelMechanism.h`): наследник `AItemsContainer` с сеткой радиуса 1 и «корпусом»;
+  `Resource` (душа / заряженная батарея, `EPowerSourceRefill`) × `ResourceCount`; на сервере пересчитывает `IsActive`
+  (реплицируется) на каждое событие раскладки инвентаря, `GetActiveChangedDelegate`; имя в списке — «нужна душа» /
+  «активен». Заряд батареи, поменявшийся без перекладки, не пересчитывается (ограничение).
+- **Качество награды**: `ULootTable::Roll(Level, Seed, ForcedRarity)` — все предметы получают `Rarities[ForcedRarity]`
+  (зажато к последней), `AItemsContainer::LootRarity` (-1 — по весам).
 - **Генератор** (`LevelRoomGenerator.h`, `LevelRooms::Generate(Params, Seed, MaxAttempts, OutLayout)`): план → награды арен →
   двери из одного `FRandomStream`; не влез план — попытка с сидом `Seed + K`, после `MaxAttempts` — Error в лог (R18).
 
@@ -260,6 +268,8 @@ _Заполняется по ходу итераций._
   проёмы по числу дверей, одна деталь на грань, рампа ведёт в верхний коридор.
 - `TypicalShooter.LevelRooms.Door.Auto` / `.Locks` (голый мир, `ADefaultPawn`) — открытие при подходе и закрытие,
   другой слой не открывает, арена запирается и отпирается, механизм / тайник после `Unseal`, решётка не открывается.
+- `TypicalShooter.LevelRooms.Mechanism` — душа включает, батарея — нет, без души выключается, механизм на батарею.
+  Принудительная редкость — в `TypicalShooter.Loot.Table.RarityWeightsByLevel`.
 - `TypicalShooter.LevelRooms.Generate` — 40 сидов за ≤ 10 попыток (сейчас ≤ 2), сид раскладки = сработавший, тот же сид — та
   же раскладка (целиком, текстом), разные сиды — разные, невозможная форма — ошибка после всех попыток.
 
