@@ -205,6 +205,14 @@ private:
 	/** Game-only input with hidden cursor, or game + UI input with visible cursor. */
 	void ApplyInputMode(bool bUIVisible);
 
+	/**
+	 * Outlines the selected interaction target, none while the inventory is open (Docs/Features/Interaction.md, R8).
+	 * Runs here, not in the HUD list: a collapsed widget stops ticking and would leave the last outline on.
+	 */
+	void UpdateInteractionHighlight();
+
+	TWeakObjectPtr<AActor> HighlightedTarget;
+
 	TWeakObjectPtr<AItemsContainer> OpenedContainer;
 	bool bContainerOpened = false;
 	bool bInventoryOpened = false;

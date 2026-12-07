@@ -10,6 +10,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyWaveSpawner.h"
+#include "Components/PrimitiveComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/HitResult.h"
@@ -107,6 +108,17 @@ namespace LevelGenFlowTest
 			return Player->TeleportTo(Spot, Facing);
 		}
 
+		/** Some visible part of the exit renders into custom depth (the interaction outline). */
+		bool ExitOutlined() const
+		{
+			TArray<UPrimitiveComponent*> Primitives;
+			if (Exit.IsValid())
+			{
+				Exit->GetComponents(Primitives);
+			}
+			return Primitives.ContainsByPredicate([](const UPrimitiveComponent* Primitive) { return Primitive->bRenderCustomDepth; });
+		}
+
 		void SendKey(const FKey& Key, const EInputEvent Event) const
 		{
 			UGameViewportClient* ViewportClient = World.IsValid() ? World->GetGameViewport() : nullptr;
@@ -180,6 +192,24 @@ bool FLevelGenFlowTest::RunTest(const FString& Parameters)
 	});
 	WaitUntil(this, State, TEXT("The player stands before an exit"), 1.0, [State]() { return State->StandBeforeExit(); });
 	WaitUntil(this, State, TEXT("The exit is the selected interaction target"), 5.0, [State]()
+	{
+		const UInteractionComponent* Interaction = State->Player->FindComponentByClass<UInteractionComponent>();
+		return Interaction && Interaction->GetSelectedCandidate() == State->Exit.Get();
+	});
+	WaitUntil(this, State, TEXT("The selected exit is outlined"), 2.0, [State]() { return State->ExitOutlined(); });
+	WaitUntil(this, State, TEXT("The player walks 20 m away from the exit"), 1.0, [State]()
+	{
+		const FVector Away = State->Exit->GetActorLocation() - State->Exit->GetActorForwardVector() * 2000.f + FVector(0.f, 0.f, 300.f);
+		return State->Player->TeleportTo(Away, State->Player->GetActorRotation());
+	});
+	WaitUntil(this, State, TEXT("Far from the exit: not selected, not outlined"), 3.0, [State]()
+	{
+		const UInteractionComponent* Interaction = State->Player->FindComponentByClass<UInteractionComponent>();
+		const AActor* Selected = Interaction ? Interaction->GetSelectedCandidate() : nullptr;
+		return Selected != State->Exit.Get() && !State->ExitOutlined();
+	});
+	WaitUntil(this, State, TEXT("Back before the exit"), 1.0, [State]() { return State->StandBeforeExit(); });
+	WaitUntil(this, State, TEXT("The exit is selected again"), 5.0, [State]()
 	{
 		const UInteractionComponent* Interaction = State->Player->FindComponentByClass<UInteractionComponent>();
 		return Interaction && Interaction->GetSelectedCandidate() == State->Exit.Get();

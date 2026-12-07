@@ -12,6 +12,7 @@
 #include "InventoryItem.h"
 #include "UI/InventoryUISubsystem.h"
 #include "InteractionComponent.h"
+#include "Interaction/InteractionHighlight.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelExit.h"
 #include "TypicalShooter.h"
@@ -348,6 +349,18 @@ void ATypicalShooterPlayerController::PlayerTick(float DeltaTime)
 	if (bContainerOpened && !IsInInteractionRange(OpenedContainer.Get()))
 	{
 		CloseItemsContainer();
+	}
+	UpdateInteractionHighlight();
+}
+
+void ATypicalShooterPlayerController::UpdateInteractionHighlight()
+{
+	AActor* Target = IsLocalController() && !bInventoryOpened ? FindInteractionTarget() : nullptr;
+	if (Target != HighlightedTarget.Get())
+	{
+		InteractionHighlight::Apply(HighlightedTarget.Get(), false);
+		InteractionHighlight::Apply(Target, true);
+		HighlightedTarget = Target;
 	}
 }
 
