@@ -60,7 +60,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		}
 	}
 	Arena->LootTable = Biome->LootTable;
-	Arena->LootLevel = FMath::Clamp(Biome->LootLevel, 1, 100);
+	Arena->LootLevel = GetLootLevel();
 	Arena->ContainerClass = Biome->ContainerClass.LoadSynchronous();
 	Arena->FinishSpawning(Transform);
 	return Arena;
@@ -99,7 +99,7 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	});
 	Elevator->Reward = {Geometry.GetCellLocation(Cell), Spot.Quality, ALevelBuilder::MakeContainerSeed(Layout.Seed, RewardIndex)};
 	Elevator->LootTable = Biome->LootTable;
-	Elevator->LootLevel = FMath::Clamp(Biome->LootLevel, 1, 100);
+	Elevator->LootLevel = GetLootLevel();
 	Elevator->ContainerClass = Biome->ContainerClass.LoadSynchronous();
 	Elevator->FinishSpawning(Transform);
 	BonusElevators.Add(Elevator);

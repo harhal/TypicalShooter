@@ -132,6 +132,8 @@ private:
 	/** Next level parameters per exit (main, then bonus): from the next run level, else GetShuffledOptions. */
 	TArray<FLevelParams> GetExitOptions() const;
 	void FillRunBuildInfo();
+	/** Level of the level's loot: the run level's level, without a run the biome's LootLevel (Run R7). */
+	int32 GetLootLevel() const;
 	void MovePlayersToEntrance() const;
 	void OnExitUsed(const ALevelExit* Exit);
 	void TravelThroughPendingExit();

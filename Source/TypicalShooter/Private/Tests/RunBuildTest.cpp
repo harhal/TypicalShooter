@@ -1,5 +1,5 @@
 // Tests for the run in the layered level builder (bare world): the first level from the run, exits leading to the next
-// run level's biomes, the builder without a run unchanged (Run R2, R3, R6).
+// run level's biomes, the builder without a run unchanged, the loot level from the run (Run R2, R3, R6, R7).
 
 #include "Misc/AutomationTest.h"
 
@@ -9,6 +9,8 @@
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
+#include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Run/RunDefinition.h"
 
@@ -155,6 +157,57 @@ bool FRunBuildWithoutRunTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Its own biome"), Builder->Biome == Biome);
 	TestEqual(TEXT("No run level number"), Builder->GetRunLevelNumber(), 0);
 	TestTrue(TEXT("Exit leads to the same biome"), Builder->GetExits()[0]->GetNextParams().Biome == Biome);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildLootLevelTest, "TypicalShooter.Run.Build.LootLevelFromRun", RunBuildTest::Flags)
+bool FRunBuildLootLevelTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	const FRun Run;
+	for (const ULevelBiome* Biome : Run.Biomes)
+	{
+		const_cast<ULevelBiome*>(Biome)->LootLevel = 77;
+	}
+
+	// A level with a bonus elevator, so both kinds of loot holders are checked.
+	auto SpawnWithBonus = [&Fixture](const URunDefinition* Definition, const ULevelBiome* Biome) -> ALevelRoomsBuilder*
+	{
+		for (int32 Seed = 1; Seed <= 40; ++Seed)
+		{
+			ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Definition, Biome, Seed);
+			if (!Builder->GetBonusElevators().IsEmpty() && !Builder->GetArenas().IsEmpty())
+			{
+				return Builder;
+			}
+			Builder->Destroy();
+		}
+		return nullptr;
+	};
+
+	ALevelRoomsBuilder* Builder = SpawnWithBonus(Run.Definition, nullptr);
+	if (!TestNotNull(TEXT("Some seed has arenas and a bonus elevator"), Builder))
+	{
+		return false;
+	}
+	for (const ALevelArena* Arena : Builder->GetArenas())
+	{
+		TestEqual(TEXT("Arena rewards at the run level's level, not the biome's"), Arena->LootLevel, 5);
+	}
+	for (const ALevelBonusElevator* Elevator : Builder->GetBonusElevators())
+	{
+		TestEqual(TEXT("Bonus elevator reward at the run level's level"), Elevator->LootLevel, 5);
+	}
+	Builder->Destroy();
+
+	const ALevelRoomsBuilder* WithoutRun = SpawnWithBonus(nullptr, Run.Biomes[0]);
+	if (!TestNotNull(TEXT("Without a run: built"), WithoutRun))
+	{
+		return false;
+	}
+	TestEqual(TEXT("Without a run: the biome's loot level"), WithoutRun->GetArenas()[0]->LootLevel, 77);
+	TestEqual(TEXT("Without a run: bonus elevator at the biome's loot level"), WithoutRun->GetBonusElevators()[0]->LootLevel, 77);
 	return true;
 }
 

@@ -1,7 +1,9 @@
-// ALevelRoomsBuilder: the run (Run R2, R3) — the first level's biome and level, the exits' next level parameters.
+// ALevelRoomsBuilder: the run (Run R2, R3, R7) — the first level's biome and level, the exits' next level parameters,
+// the loot level.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
+#include "LevelGen/LevelBiome.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
 
@@ -57,4 +59,10 @@ void ALevelRoomsBuilder::FillRunBuildInfo()
 {
 	BuildInfo.RunLevelNumber = Run ? LevelNumber + 1 : 0;
 	BuildInfo.Level = DifficultyLevel;
+}
+
+int32 ALevelRoomsBuilder::GetLootLevel() const
+{
+	const int32 Level = Run ? DifficultyLevel : (Biome ? Biome->LootLevel : 1);
+	return FMath::Clamp(Level, RunLevels::MinLevel, RunLevels::MaxLevel);
 }

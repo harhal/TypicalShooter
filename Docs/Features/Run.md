@@ -46,8 +46,8 @@
 - R6. **Без забега** (`Run` не задан) сборщик работает как раньше: биом и параметры выходов из `NextLevelOptions`.
 
 ### Уровень: лут и противники
-- R7. **Лут**: `FLevelParams` несёт `Level`. Все контейнеры уровня (обычные, награды арен, тайники ключей, бонусы)
-  получают `LootLevel` = уровень уровня, а не `ULevelBiome::LootLevel`. Без забега остаётся уровень биома.
+- R7. **Лут**: `FLevelParams` несёт `Level`. Все контейнеры уровня с лутом (награды арен и их бонусы, награда
+  бонусного лифта; в тайниках ключей лута нет) получают `LootLevel` = уровень уровня, а не `ULevelBiome::LootLevel`. Без забега остаётся уровень биома.
 - R8. **Уровень противника**: у `AEnemyCharacter` есть уровень (1–100). Его задают до `BeginPlay` (спавнер волн, бой
   на арене, босс бонусного лифта). Без заданного уровня он равен 1.
 - R9. **Здоровье и урон** растут с уровнем по кривым `HealthMultiplier` / `DamageMultiplier` в настройках
@@ -101,7 +101,7 @@
 - [x] 2. `FLevelParams::Level` и `FLevelBuildInfo` (номер, уровень); `ALevelRoomsBuilder::Run`: первый уровень из
   забега, параметры выходов из следующей записи (R2, R3, R6) — тесты: `TypicalShooter.Run.Build.FirstLevelFromRun`,
   `.ExitsFromNextLevel`, `.WithoutRunUnchanged`
-- [ ] 3. Уровень лута во всех контейнерах уровня (R7) — тест: `TypicalShooter.Run.Build.LootLevelFromRun`
+- [x] 3. Уровень лута во всех контейнерах уровня (R7) — тест: `TypicalShooter.Run.Build.LootLevelFromRun`
 - [ ] 4. Знак выхода «биом · N / 6», конец забега и новый забег (R4, R5) — тесты: `TypicalShooter.Run.Build.ExitSign`,
   `.CompletesAfterLastLevel`
 - [ ] 5. `UEnemyLevelSettings` (кривые), уровень противника, здоровье и урон (R8, R9) — тест:
@@ -138,7 +138,8 @@
   `PickBiomes` следующей записи сидом `Hash(сид раскладки, "RunExits")`, её `Level`, текущие `Rooms`. Нет забега или
   следующей записи — прежний `GetShuffledOptions` (`NextLevelOptions` или тот же биом). Переход через выход с забегом
   берёт `Level` из параметров выхода. Геттеры `GetRunLevelNumber` / `GetDifficultyLevel` читают `BuildInfo`, поэтому
-  работают и на клиенте (`GetLevel` занят `AActor`).
+  работают и на клиенте (`GetLevel` занят `AActor`). `GetLootLevel` — уровень лута, который сборщик отдаёт аренам и
+  бонусным лифтам (их наградные контейнеры): с забегом — уровень записи, без — `ULevelBiome::LootLevel`, в 1–100.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -151,7 +152,8 @@ _Заполняется по ходу итераций._
 - `TypicalShooter.Run.Build.*` (`Private/Tests/RunBuildTest.cpp`, голый мир): `FirstLevelFromRun` (биом и уровень
   первой записи, `BuildInfo`), `ExitsFromNextLevel` (сид с бонусным лифтом: выходы ведут в разные биомы второй
   записи с её уровнем; после выхода — номер 2, уровень и биом выхода, выходы ведут в третью запись),
-  `WithoutRunUnchanged` (без забега — свой биом, номер 0).
+  `WithoutRunUnchanged` (без забега — свой биом, номер 0), `LootLevelFromRun` (арены и бонусные лифты получают уровень
+  записи, а не биома; без забега — уровень биома).
 
 ## Ограничения и грабли
 
