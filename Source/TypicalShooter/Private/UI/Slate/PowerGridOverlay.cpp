@@ -25,9 +25,9 @@ namespace PowerGridOverlay
 		FText Label = Cell.Type == EPowerItemType::Receiver
 			? FText::Format(LOCTEXT("ReceiverPower", "{0}/{1}"), Cell.Power, Cell.RequiredPower)
 			: FText::AsNumber(Cell.Power);
-		if (Cell.Clip.IsSet())
+		if (Cell.Charge.IsSet())
 		{
-			Label = FText::Format(LOCTEXT("Clip", "{0} [{1}/{2}]"), Label, FText::AsNumber(Cell.Clip->X), FText::AsNumber(Cell.Clip->Y));
+			Label = FText::Format(LOCTEXT("Charge", "{0} [{1}/{2}]"), Label, FText::AsNumber(Cell.Charge->X), FText::AsNumber(Cell.Charge->Y));
 		}
 		return Label;
 	}

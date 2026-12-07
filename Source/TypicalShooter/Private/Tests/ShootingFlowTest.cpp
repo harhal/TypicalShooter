@@ -14,10 +14,12 @@
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "InputKeyEventArgs.h"
 #include "Grenade/GrenadeProjectile.h"
+#include "InventoryComponent.h"
+#include "PowerGrid/PowerSourceStatus.h"
+#include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "PowerGrid/ReceiverStatusDisplay.h"
 #include "Shield/ShieldComponent.h"
-#include "Shooting/AmmoAttributeSet.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotProjectile.h"
@@ -43,7 +45,6 @@ namespace ShootingFlowTest
 		int32 SavedProjectiles = 0;
 		/** Grenades thrown in the PIE world since the pawn was resolved. */
 		int32 Grenades = 0;
-		float SavedBulletReserve = 0.f;
 
 		bool TryResolve()
 		{
@@ -70,11 +71,6 @@ namespace ShootingFlowTest
 		float Attribute(const EAttackSlot Slot, const EAttackAttribute Attribute) const
 		{
 			return Asc->GetNumericAttribute(UAttackAttributeSet::GetAttribute(Slot, Attribute));
-		}
-
-		float BulletReserve() const
-		{
-			return Asc->GetNumericAttribute(UAmmoAttributeSet::GetReserveAttribute(ShootingTags::Ammo_Bullet));
 		}
 
 		static void CountProjectiles(const TSharedRef<FState>& State)
@@ -153,6 +149,11 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	Step([this, State]()
 	{
 		TestEqual(TEXT("Primary damage from the starting rifle receiver"), State->Attribute(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 10.f);
+		// The starting loadout comes paid for: loaded receivers and a full pain converter (power sources R16).
+		const TArray<FPowerSourceStatus> Sources = PowerSourceStatus::Build(
+			*State->PlayerPawn()->FindComponentByClass<UInventoryComponent>(), nullptr);
+		TestTrue(FString::Printf(TEXT("The starting pain converter is full (%d/%d)"), Sources.Num() ? Sources[0].Charge : -1,
+			Sources.Num() ? Sources[0].Capacity : -1), Sources.Num() == 1 && Sources[0].Charge == Sources[0].Capacity);
 		State->SpawnDummyInFront();
 	}, 0.5f);
 
@@ -192,17 +193,22 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Q raises the starting shield"), Shield && Shield->IsUp());
 		const FString Hud = ReceiverStatusDisplay::GetText(*State->PlayerPawn()).ToString();
 		TestTrue(FString::Printf(TEXT("The HUD shows the shield (%s)"), *Hud), Hud.Contains(TEXT("Shield: 60/60")));
-		State->SavedBulletReserve = State->BulletReserve();
 	}, 0.2f);
 
-	// 4. R no longer reloads anything (clips and reloads were removed, power grid R9a).
+	// 4. R reloads the partly spent magazine (power sources R10): the rounds left are dropped, it loads after the reload time.
 	Save();
 	Tap(EKeys::R);
 	Step([this, State]()
 	{
+		const UReceiverChargeComponent* Charge = State->PlayerPawn()->FindComponentByClass<UReceiverChargeComponent>();
 		TestEqual(TEXT("R fires nothing"), State->Projectiles, State->SavedProjectiles);
-		TestEqual(TEXT("R takes nothing from the reserve"), State->BulletReserve(), State->SavedBulletReserve);
-	}, 0.4f);
+		TestTrue(TEXT("R reloads the weapon"), Charge && Charge->IsReloading(EReceiverSlot::Weapon));
+	}, 0.2f);
+	Step([this, State]()
+	{
+		const UReceiverChargeComponent* Charge = State->PlayerPawn()->FindComponentByClass<UReceiverChargeComponent>();
+		TestFalse(TEXT("... and is loaded after the reload time"), Charge && Charge->IsReloading(EReceiverSlot::Weapon));
+	}, 2.f);
 
 	// 5. No firing with the inventory open.
 	Tap(EKeys::Tab);

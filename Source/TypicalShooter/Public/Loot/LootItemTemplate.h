@@ -93,7 +93,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text")
 	FText DisplayName;
 
-	/** Placeholders: {Power}, {Capacity}, {CostPerUse}, {RechargeDelay}, {RequiredPower}, {Level}, {Rarity}.
+	/** Placeholders: {Power}, {Capacity}, {RefillTime}, {RequiredPower}, {Magazine}, {ReloadTime}, {Level}, {Rarity}.
 	 *  Description lines of the picked modifiers follow on separate lines. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text", meta = (MultiLine = true))
 	FText DescriptionFormat;

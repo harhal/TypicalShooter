@@ -44,7 +44,18 @@ FLinearColor HudColors::ForReceiverSlot(const EReceiverSlotState State)
 	{
 	case EReceiverSlotState::Ready: return HudStyle::Color(EHudColor::Player);
 	case EReceiverSlotState::Cooldown: return HudStyle::Color(EHudColor::Danger);
+	case EReceiverSlotState::NoPower: return HudStyle::Color(EHudColor::Danger);
 	case EReceiverSlotState::Active: return HudStyle::Color(EHudColor::Text);
 	default: return HudStyle::Color(EHudColor::TextDim);
+	}
+}
+
+FLinearColor HudColors::ForPowerSource(const EPowerSourceState State)
+{
+	switch (State)
+	{
+	case EPowerSourceState::Ready: return HudStyle::Color(EHudColor::Player);
+	case EPowerSourceState::Refilling: return HudStyle::Color(EHudColor::Interactive);
+	default: return HudStyle::Color(EHudColor::Danger);
 	}
 }

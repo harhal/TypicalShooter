@@ -4,6 +4,8 @@
 #include "InventoryItem.h"
 #include "PowerGrid/PowerEffectsFragment.h"
 #include "PowerGrid/PowerGridComponent.h"
+#include "PowerGrid/PowerResourceFragment.h"
+#include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/ReceiverAbilitiesComponent.h"
 
 #define LOCTEXT_NAMESPACE "PowerGridDisplay"
@@ -17,10 +19,10 @@ namespace PowerGridDisplayPrivate
 		return Manifest ? Manifest->GetFragmentOfType<FragmentType>() : nullptr;
 	}
 
-	TOptional<FIntPoint> GetClip(const UInventoryItem& Item, const FPowerGrid_ItemFragment& Fragment)
+	TOptional<FIntPoint> GetCharge(const UInventoryItem& Item, const FPowerGrid_ItemFragment& Fragment)
 	{
-		const bool bAmmoSource = Fragment.ItemType == EPowerItemType::Source && Fragment.Source.NeedsAmmo();
-		return bAmmoSource ? FIntPoint(Item.GetClip(), Fragment.Source.Capacity) : TOptional<FIntPoint>();
+		const bool bCharged = Fragment.ItemType == EPowerItemType::Source && Fragment.Source.UsesCharge();
+		return bCharged ? FIntPoint(Item.GetCharge(), Fragment.Source.Capacity) : TOptional<FIntPoint>();
 	}
 
 	FPowerCellDisplay MakeCell(const FPowerGridNode& Node, const FPowerGridNodeResult& Result, const UInventoryItem* Item)
@@ -35,9 +37,29 @@ namespace PowerGridDisplayPrivate
 		if (Fragment)
 		{
 			Cell.RequiredPower = Node.Type == EPowerItemType::Receiver ? Fragment->Receiver.RequiredPower : 0;
-			Cell.Clip = GetClip(*Item, *Fragment);
+			Cell.Charge = GetCharge(*Item, *Fragment);
 		}
 		return Cell;
+	}
+
+	/** A receiver's stored charge: weapon rounds "rounds 8/12", else "charged" / "empty" (power sources R15). */
+	FText DescribeStoredCharge(const UInventoryItem& Item, const FPowerReceiverParams& Receiver)
+	{
+		if (Receiver.Type == EReceiverSlot::Weapon)
+		{
+			return FText::Format(LOCTEXT("Rounds", "rounds {0}/{1}"), Item.GetCharge(), UReceiverChargeComponent::GetFullCharge(Receiver));
+		}
+		return Item.GetCharge() > 0 ? LOCTEXT("Charged", "charged") : LOCTEXT("Empty", "empty");
+	}
+
+	/** Batteries and souls: a type line, a battery its state (power sources R6). */
+	void DescribeResource(const UInventoryItem& Item, const FPowerResource_ItemFragment& Resource, FItemPowerInfo& Info)
+	{
+		Info.TypeText = StaticEnum<EPowerResourceKind>()->GetDisplayNameTextByValue(static_cast<int64>(Resource.Kind));
+		if (Resource.Kind == EPowerResourceKind::Battery)
+		{
+			Info.PowerText = Item.GetCharge() > 0 ? LOCTEXT("BatteryCharged", "Charged") : LOCTEXT("BatteryDischarged", "Discharged");
+		}
 	}
 
 	FText DescribePower(const UInventoryItem& Item, const FPowerGrid_ItemFragment& Fragment, const int32 Power)
@@ -45,9 +67,13 @@ namespace PowerGridDisplayPrivate
 		FText Text = Fragment.ItemType == EPowerItemType::Receiver
 			? FText::Format(LOCTEXT("ReceiverPower", "Power {0} / {1}"), Power, Fragment.Receiver.RequiredPower)
 			: FText::Format(LOCTEXT("Power", "Power {0}"), Power);
-		if (const TOptional<FIntPoint> Clip = GetClip(Item, Fragment))
+		if (const TOptional<FIntPoint> Charge = GetCharge(Item, Fragment))
 		{
-			Text = FText::Format(LOCTEXT("PowerAndClip", "{0}, clip {1}/{2}"), Text, FText::AsNumber(Clip->X), FText::AsNumber(Clip->Y));
+			Text = FText::Format(LOCTEXT("PowerAndCharge", "{0}, charge {1}/{2}"), Text, FText::AsNumber(Charge->X), FText::AsNumber(Charge->Y));
+		}
+		if (Fragment.ItemType == EPowerItemType::Receiver)
+		{
+			Text = FText::Format(LOCTEXT("PowerAndStored", "{0}, {1}"), Text, DescribeStoredCharge(Item, Fragment.Receiver));
 		}
 		return Text;
 	}
@@ -89,7 +115,7 @@ bool FPowerGridDisplay::operator==(const FPowerGridDisplay& Other) const
 	auto SameCell = [](const FPowerCellDisplay& A, const FPowerCellDisplay& B)
 	{
 		return A.Location == B.Location && A.Type == B.Type && A.OpenFaces == B.OpenFaces && A.Power == B.Power
-			&& A.bPowered == B.bPowered && A.RequiredPower == B.RequiredPower && A.Clip == B.Clip;
+			&& A.bPowered == B.bPowered && A.RequiredPower == B.RequiredPower && A.Charge == B.Charge;
 	};
 	auto SameLink = [](const FPowerLinkDisplay& A, const FPowerLinkDisplay& B)
 	{
@@ -151,6 +177,10 @@ namespace PowerGridDisplay
 			{
 				DescribeReceiver(Fragment->Receiver, Info);
 			}
+		}
+		if (const FPowerResource_ItemFragment* Resource = FindFragment<FPowerResource_ItemFragment>(Item))
+		{
+			DescribeResource(Item, *Resource, Info);
 		}
 		if (const FPowerEffects_ItemFragment* Effects = FindFragment<FPowerEffects_ItemFragment>(Item))
 		{

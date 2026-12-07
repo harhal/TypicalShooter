@@ -7,7 +7,7 @@
 #include "Engine/World.h"
 #include "InventoryItem.h"
 #include "PowerGrid/PowerGridFragment.h"
-#include "PowerGrid/SourceAmmoComponent.h"
+#include "PowerGrid/PowerSourceCharge.h"
 #include "Shooting/ShotAim.h"
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/WeaponKickComponent.h"
@@ -22,6 +22,13 @@ UAttackGameplayAbility::UAttackGameplayAbility()
 	bReplicateInputDirectly = true; // the server checks the held button to repeat bursts
 	ProjectileClass = AShotProjectile::StaticClass();
 	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Sprint); // locomotion R2: attacking ends a sprint
+}
+
+bool UAttackGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
+{
+	return HasRounds(PowerSourceCharge::FindSpecSourceObject(Handle, ActorInfo))
+		&& Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
 }
 
 void UAttackGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -59,10 +66,15 @@ void UAttackGameplayAbility::FireNextShot()
 	// Shots with no interval go out in the same frame.
 	while (ShotsLeftInBurst > 0)
 	{
+		if (!HasRounds())
+		{
+			Finish(); // the magazine is empty: it reloads by itself (power sources R10)
+			return;
+		}
 		FireShot();
 		if (!IsActive())
 		{
-			return; // the shot emptied the sources: the receiver lost power and its ability was taken away
+			return; // the last round of an unpowered receiver: its ability was taken away (power sources R9)
 		}
 		--ShotsLeftInBurst;
 		if (ShotsLeftInBurst > 0 && Stats.ShotInterval > 0.f)
@@ -95,8 +107,9 @@ void UAttackGameplayAbility::FireShot()
 	SpawnProjectiles(Stats, Spread.Get(Now, Stats.SpreadRecovery));
 	Spread.AddShot(Now, Stats.SpreadRecovery, Stats.SpreadPerShot, Stats.SpreadMax);
 	KickAim(Stats);
-	ReportUse();
 	PlayFireAction();
+	// Last: spending the last round of an unpowered receiver takes the ability away.
+	PowerSourceCharge::SpendReceiverCharge(GetCurrentSourceObject(), 1);
 }
 
 void UAttackGameplayAbility::PlayFireAction() const
@@ -117,10 +130,15 @@ void UAttackGameplayAbility::KickAim(const FAttackStats& Stats) const
 	}
 }
 
-void UAttackGameplayAbility::ReportUse() const
+bool UAttackGameplayAbility::HasRounds() const
 {
-	// The receiver item granting this ability is the spec's source object; its sources pay for the shot (R9b).
-	USourceAmmoComponent::ReportUseOf(GetAvatarActorFromActorInfo(), GetCurrentSourceObject());
+	return HasRounds(GetCurrentSourceObject());
+}
+
+bool UAttackGameplayAbility::HasRounds(const UObject* SourceObject)
+{
+	// The receiver item granting this ability is the spec's source object; its stored charge is the magazine.
+	return !Cast<UInventoryItem>(SourceObject) || PowerSourceCharge::IsReceiverCharged(SourceObject);
 }
 
 void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const float SpreadDegrees) const

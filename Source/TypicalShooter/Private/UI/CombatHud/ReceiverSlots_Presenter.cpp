@@ -4,7 +4,7 @@
 
 TConstArrayView<EReceiverSlot> UReceiverSlots_Presenter::GetShownSlots()
 {
-	static const EReceiverSlot Slots[] = { EReceiverSlot::Grenade, EReceiverSlot::Shield };
+	static const EReceiverSlot Slots[] = { EReceiverSlot::Weapon, EReceiverSlot::Grenade, EReceiverSlot::Shield };
 	return Slots;
 }
 

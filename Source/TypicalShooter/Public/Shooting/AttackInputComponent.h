@@ -1,5 +1,5 @@
 // Attack controls of a player pawn, built in code (no assets yet): LMB / RT weapon, RMB / LT grenade, Q / LB shield,
-// Left Shift (held) / L3 (toggle) sprint.
+// Left Shift (held) / L3 (toggle) sprint, R / B reload.
 // Presses go to the pawn's ASC as ability input ids (EAttackInputID); ignored while the inventory screen is open.
 
 #pragma once
@@ -29,6 +29,8 @@ public:
 	 * pawn is a client's). */
 	void HandlePressed(EAttackInputID Id);
 	void HandleReleased(EAttackInputID Id);
+	/** R / B: reloads a partly spent magazine (power sources R10), on the server. */
+	void HandleReload();
 
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	int32 MappingPriority = 0;
@@ -58,4 +60,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> SprintToggleAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> ReloadAction;
 };

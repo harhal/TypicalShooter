@@ -6,7 +6,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "AbilitySystemComponent.h"
-#include "Shooting/AmmoAttributeSet.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/HealthAttributeSet.h"
@@ -30,7 +29,6 @@ namespace ShootingAbilityTest
 			AActor* Actor = Asc->GetOwner();
 			Asc->InitAbilityActorInfo(Actor, Actor);
 			Asc->AddSpawnedAttribute(NewObject<UAttackAttributeSet>(Actor));
-			Asc->AddSpawnedAttribute(NewObject<UAmmoAttributeSet>(Actor));
 
 			Handle = Asc->GiveAbility(FGameplayAbilitySpec(UAttackGameplayAbility::StaticClass()));
 			UAttackGameplayAbility* Ability = Cast<UAttackGameplayAbility>(Spec()->GetPrimaryInstance());
@@ -48,16 +46,6 @@ namespace ShootingAbilityTest
 		bool IsActive() const { return Spec()->IsActive(); }
 		void SetHeld(const bool bHeld) const { Spec()->InputPressed = bHeld; }
 		int32 Projectiles() const { return *NumProjectiles; }
-
-		void SetReserve(const FGameplayTag& AmmoType, const float Value) const
-		{
-			Asc->SetNumericAttributeBase(UAmmoAttributeSet::GetReserveAttribute(AmmoType), Value);
-		}
-
-		float Reserve(const FGameplayTag& AmmoType) const
-		{
-			return Asc->GetNumericAttribute(UAmmoAttributeSet::GetReserveAttribute(AmmoType));
-		}
 
 		void Set(const EAttackSlot Slot, const EAttackAttribute Attribute, const float Value) const
 		{

@@ -6,8 +6,6 @@
 
 #include "PowerGrid/PowerEffectsComponent.h"
 #include "PowerGrid/PowerEffectsFragment.h"
-#include "PowerGrid/SourceAmmoComponent.h"
-#include "Shooting/AmmoAttributeSet.h"
 #include "Shooting/DefaultAttackSetup.h"
 #include "Shooting/ShootingTags.h"
 #include "Tests/PowerGridTestFixture.h"
@@ -18,9 +16,6 @@ namespace PowerGridShotBonusTest
 	{
 		explicit FShooter(const ShootingTest::FWorldFixture& F) : FArmed(F)
 		{
-			Asc->AddSpawnedAttribute(NewObject<UAmmoAttributeSet>(Character));
-			Asc->SetNumericAttributeBase(UAmmoAttributeSet::GetReserveAttribute(ShootingTags::Ammo_Battery), 1.f);
-			NewObject<USourceAmmoComponent>(Character)->RegisterComponent();
 			NewObject<UPowerEffectsComponent>(Character)->RegisterComponent();
 		}
 

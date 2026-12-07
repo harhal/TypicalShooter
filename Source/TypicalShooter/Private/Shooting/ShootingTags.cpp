@@ -17,17 +17,4 @@ namespace ShootingTags
 			Damage_Type_Plasma, Damage_Type_Ice, Damage_Type_Radiation };
 		return Types;
 	}
-
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ammo, "Ammo", "Parent of all ammo kinds");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ammo_Bullet, "Ammo.Bullet", "Bullets");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ammo_Battery, "Ammo.Battery", "Batteries");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ammo_Grenade, "Ammo.Grenade", "Grenades");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ammo_Radiator, "Ammo.Radiator", "Radiators");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ammo_Particle, "Ammo.Particle", "Particles");
-
-	TConstArrayView<FGameplayTag> GetAmmoTypes()
-	{
-		static const TArray<FGameplayTag> Types = { Ammo_Bullet, Ammo_Battery, Ammo_Grenade, Ammo_Radiator, Ammo_Particle };
-		return Types;
-	}
 }

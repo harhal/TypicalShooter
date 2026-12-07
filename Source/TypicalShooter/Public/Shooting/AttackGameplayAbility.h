@@ -31,6 +31,10 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
 	TSubclassOf<AShotProjectile> ProjectileClass;
 
+	/** A weapon receiver fires only with rounds in its magazine (power sources R10); an attack granted otherwise (enemies)
+	 *  has no magazine. */
+	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+		const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const override;
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -41,14 +45,15 @@ private:
 	void FireNextShot();
 	void OnBurstIntervalElapsed();
 
-	/** Spawns the pattern's projectiles (attacks have no clip, power grid R9a). */
+	/** Spawns the pattern's projectiles and spends a round of the magazine (power sources R10). */
 	void FireShot();
+	/** Rounds left: a receiver item with a stored charge, or no receiver item at all (no magazine). */
+	bool HasRounds() const;
+	static bool HasRounds(const UObject* SourceObject);
 	/** Spawns the shot's projectiles towards the aim point, the whole pattern deviated by up to SpreadDegrees. */
 	void SpawnProjectiles(const FAttackStats& Stats, float SpreadDegrees) const;
 	/** Asks the avatar's kick component to kick the aim (R12). */
 	void KickAim(const FAttackStats& Stats) const;
-	/** Tells the power sources feeding this ability's receiver that it was used once (power grid R9b). */
-	void ReportUse() const;
 	/** Plays Action.Fire on the avatar's UCharacterActionAnimComponent (locomotion: shot animation). */
 	void PlayFireAction() const;
 

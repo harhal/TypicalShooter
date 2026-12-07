@@ -8,7 +8,6 @@
 #include "SlateTreeTestUtils.h"
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
-#include "UI/Widget/AmmoCounterWidget.h"
 #include "UI/Widget/HealthCounterWidget.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -44,7 +43,6 @@ bool FHudStyleCountersTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("No max health: dim"), HudColors::ForHealth(0.f, 0.f), HudStyle::Color(EHudColor::TextDim));
 
 	HudStyleCountersTest::CheckCounterFont(*this, *NewObject<UHealthCounterWidget>(), TEXT("Health counter"));
-	HudStyleCountersTest::CheckCounterFont(*this, *NewObject<UAmmoCounterWidget>(), TEXT("Ammo counter"));
 	return true;
 }
 

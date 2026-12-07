@@ -1,5 +1,5 @@
 // Shared fixture for power grid receiver tests: an AI character on a floor with an ASC, attack attributes,
-// an inventory, a power grid and receiver abilities, in a ticking game world (no PIE).
+// an inventory, a power grid, receiver abilities, slot cooldowns and receiver charges, in a ticking game world (no PIE).
 
 #pragma once
 
@@ -12,6 +12,8 @@
 #include "PowerGrid/PowerGridComponent.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/ReceiverAbilitiesComponent.h"
+#include "PowerGrid/ReceiverChargeComponent.h"
+#include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/ShotProjectile.h"
@@ -28,12 +30,16 @@ namespace PowerGridTest
 		Fragment.Receiver.Ability = UAttackGameplayAbility::StaticClass();
 		Fragment.Receiver.BaseStats = BaseStats;
 		Fragment.Receiver.Type = ReceiverType;
+		// Tests fire freely: a magazine that never runs out within a test (power sources R10 has its own tests).
+		Fragment.Receiver.MagazineSize = 1000;
+		Fragment.Receiver.ReloadTime = 0.f;
 		FInventoryItemManifest Result;
 		Result.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FPowerGrid_ItemFragment>(Fragment));
 		return Result;
 	}
 
-	/** AI character on a floor with an ASC, attack attributes, inventory, power grid and receiver abilities. */
+	/** AI character on a floor with an ASC, attack attributes, inventory, power grid, receiver abilities, slot cooldowns
+	 *  and receiver charges. */
 	struct FArmed
 	{
 		ACharacter* Character = nullptr;
@@ -61,6 +67,9 @@ namespace PowerGridTest
 			Inventory->RegisterComponent();
 			NewObject<UPowerGridComponent>(Character)->RegisterComponent();
 			NewObject<UReceiverAbilitiesComponent>(Character)->RegisterComponent();
+			// Cooldowns first: the charge component finds them when it begins play.
+			NewObject<UReceiverCooldownsComponent>(Character)->RegisterComponent();
+			NewObject<UReceiverChargeComponent>(Character)->RegisterComponent();
 
 			F.World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([this](AActor* Spawned)
 			{

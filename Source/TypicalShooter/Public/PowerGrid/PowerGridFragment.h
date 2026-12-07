@@ -25,7 +25,21 @@ enum class EPowerItemType : uint8
 	Connector,
 };
 
-/** Parameters used when the item is a source (R7, R9). */
+/** What an emptied source takes to refill its charges (power sources R4). */
+UENUM(BlueprintType)
+enum class EPowerSourceRefill : uint8
+{
+	/** Never refills. */
+	None,
+	/** Pain converter: a share of the holder's max health (R4a). */
+	Pain,
+	/** Energy converter: charged batteries from the holder's inventory, left discharged (R4b). */
+	Battery,
+	/** Soul converter: souls from the holder's inventory, destroyed (R4c). */
+	Soul,
+};
+
+/** Parameters used when the item is a source (power grid R7; power sources R1-R4). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FPowerSourceParams
 {
@@ -35,23 +49,29 @@ struct TYPICALSHOOTER_API FPowerSourceParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source", meta = (ClampMin = 0))
 	int32 Power = 1;
 
-	/** Reserve ammo kind the source needs to work (Ammo.*); empty = always works. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source", meta = (Categories = "Ammo"))
-	FGameplayTag AmmoType;
-
-	/** Clip size reserved from the holder's ammo. */
+	/** Charges of a full source; it works while it has any (R2). 0 = no charges, always works (tests, placeholders). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source", meta = (ClampMin = 0))
 	int32 Capacity = 0;
 
-	/** Ammo spent from the clip per use of a connected receiver (R9b). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source", meta = (ClampMin = 0))
-	int32 CostPerUse = 1;
+	/** Resource an emptied source takes to refill (R3, R4). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source")
+	EPowerSourceRefill Refill = EPowerSourceRefill::None;
 
-	/** Idle time without uses after which the clip refills from the reserve, seconds (R9c). */
+	/** Time an emptied source stays off while refilling, seconds (R3). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source", meta = (ClampMin = 0, Units = "s"))
-	float RechargeDelay = 1.f;
+	float RefillTime = 2.f;
 
-	bool NeedsAmmo() const { return AmmoType.IsValid(); }
+	/** Pain converter: percent of the holder's max health taken per refill (R4a). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source", meta = (ClampMin = 0, ClampMax = 100,
+		EditCondition = "Refill == EPowerSourceRefill::Pain", EditConditionHides))
+	float HealthCostPercent = 10.f;
+
+	/** Energy / soul converter: batteries or souls taken per refill (R4b, R4c). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source", meta = (ClampMin = 1,
+		EditCondition = "Refill == EPowerSourceRefill::Battery || Refill == EPowerSourceRefill::Soul", EditConditionHides))
+	int32 ItemsPerRefill = 1;
+
+	bool UsesCharge() const { return Capacity > 0; }
 };
 
 /** Parameters used when the item is a receiver (R5, R6). */
@@ -76,6 +96,14 @@ struct TYPICALSHOOTER_API FPowerReceiverParams
 	 *  that slot's attack attributes; unset parameters keep the neutral defaults (R5a). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver")
 	TArray<FAttackStatBonus> BaseStats;
+
+	/** Weapon: rounds of a full magazine, its stored charge (power sources R7, R10). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (ClampMin = 1, EditCondition = "Type == EReceiverSlot::Weapon", EditConditionHides))
+	int32 MagazineSize = 12;
+
+	/** Weapon: time from paying for a magazine to having it loaded, seconds (power sources R10). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (ClampMin = 0, Units = "s", EditCondition = "Type == EReceiverSlot::Weapon", EditConditionHides))
+	float ReloadTime = 1.5f;
 
 	/** Base of a grenade receiver (receiver abilities R13-R16). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (EditCondition = "Type == EReceiverSlot::Grenade", EditConditionHides))

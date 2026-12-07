@@ -93,6 +93,8 @@
     [`SReceiverSlotBars`](../../Source/TypicalShooter/Public/UI/Slate/ReceiverSlotBars.h) между толчками сам растит
     заливку кулдауна на `FillRate` × прошедшее время (презентеру не нужно толкать каждый кадр).
   - `UAmmoCounterWidget` — рамка, внутри `SAmmoReserveCounter` и под ним `SReceiverSlotBars`, по презентеру на каждый.
+    _Запас удалён фичей [источники питания](PowerSources.md): теперь внутри `SPowerSourceList` (строки источников) и
+    `SReceiverSlotBars` со строкой магазина (AMMO / GRENADE / SHIELD)._
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
   Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).

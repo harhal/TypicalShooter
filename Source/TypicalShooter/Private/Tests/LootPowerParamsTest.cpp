@@ -21,10 +21,11 @@ bool FLootPowerParamsSourceTest::RunTest(const FString& Parameters)
 	using namespace LootTestFixture;
 	ULootItemTemplate* Template = MakeTemplate(EPowerItemType::Source, {}, false);
 	Template->Source.Power = FLootIntRange(3, 3, true);
-	Template->Source.AmmoType = ShootingTags::Ammo_Bullet;
+	Template->Source.Refill = EPowerSourceRefill::Battery;
 	Template->Source.Capacity = FLootIntRange(10, 20);
-	Template->Source.CostPerUse = FLootIntRange(2, 2);
-	Template->Source.RechargeDelay = FLootFloatRange(0.5f, 0.5f);
+	Template->Source.RefillTime = FLootFloatRange(0.5f, 0.5f);
+	Template->Source.HealthCostPercent = FLootFloatRange(15.f, 15.f);
+	Template->Source.ItemsPerRefill = FLootIntRange(2, 2, true);
 
 	for (int32 Seed = 0; Seed < 20; ++Seed)
 	{
@@ -36,10 +37,11 @@ bool FLootPowerParamsSourceTest::RunTest(const FString& Parameters)
 		}
 		const FPowerSourceParams& Source = PowerGrid->Source;
 		TestEqual(TEXT("Scaling power doubles at level 21"), Source.Power, 6);
-		TestEqual(TEXT("Ammo type is fixed"), Source.AmmoType, ShootingTags::Ammo_Bullet.GetTag());
+		TestEqual(TEXT("Refill kind is fixed"), Source.Refill, EPowerSourceRefill::Battery);
 		TestTrue(FString::Printf(TEXT("Capacity %d in [10, 20]"), Source.Capacity), Source.Capacity >= 10 && Source.Capacity <= 20);
-		TestEqual(TEXT("Non-scaling cost per use"), Source.CostPerUse, 2);
-		TestEqual(TEXT("Recharge delay"), Source.RechargeDelay, 0.5f);
+		TestEqual(TEXT("Refill time"), Source.RefillTime, 0.5f);
+		TestEqual(TEXT("Health cost (power sources R4a)"), Source.HealthCostPercent, 15.f);
+		TestEqual(TEXT("Scaling items per refill double (R4b, R4c)"), Source.ItemsPerRefill, 4);
 	}
 	return true;
 }
@@ -58,6 +60,8 @@ bool FLootPowerParamsReceiverTest::RunTest(const FString& Parameters)
 	Speed.Attribute = EAttackAttribute::ProjectileSpeed;
 	Speed.Value = FLootFloatRange(1000.f, 2000.f);
 	Template->Receiver.BaseStats = {Damage, Speed};
+	Template->Receiver.MagazineSize = FLootIntRange(8, 8, true);
+	Template->Receiver.ReloadTime = FLootFloatRange(1.25f, 1.25f);
 
 	const FInventoryItemManifest Manifest = LootGenerator::Generate(*Template, {LootPowerParamsTest::DoubleLevel, 9});
 	const FPowerGrid_ItemFragment* PowerGrid = PowerGridOf(Manifest);
@@ -68,6 +72,8 @@ bool FLootPowerParamsReceiverTest::RunTest(const FString& Parameters)
 	const FPowerReceiverParams& Receiver = PowerGrid->Receiver;
 	TestEqual(TEXT("Ability is fixed"), Receiver.Ability.Get(), UGameplayAbility::StaticClass());
 	TestEqual(TEXT("Scaling required power doubles"), Receiver.RequiredPower, 4);
+	TestEqual(TEXT("Scaling magazine doubles (power sources R10)"), Receiver.MagazineSize, 16);
+	TestEqual(TEXT("Reload time"), Receiver.ReloadTime, 1.25f);
 	if (TestEqual(TEXT("Every base stat is rolled"), Receiver.BaseStats.Num(), 2))
 	{
 		TestEqual(TEXT("First stat attribute"), Receiver.BaseStats[0].Attribute, EAttackAttribute::DamagePhysical);

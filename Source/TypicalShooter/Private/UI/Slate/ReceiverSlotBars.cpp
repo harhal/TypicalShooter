@@ -14,6 +14,7 @@ void SReceiverSlotBars::Construct(const FArguments& InArgs)
 	ChildSlot
 	[
 		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[BuildRow(EReceiverSlot::Weapon, LOCTEXT("Weapon", "AMMO"), InArgs)]
 		+ SVerticalBox::Slot().AutoHeight()[BuildRow(EReceiverSlot::Grenade, LOCTEXT("Grenade", "GRENADE"), InArgs)]
 		+ SVerticalBox::Slot().AutoHeight()[BuildRow(EReceiverSlot::Shield, LOCTEXT("Shield", "SHIELD"), InArgs)]
 	];
@@ -32,6 +33,17 @@ TSharedRef<SWidget> SReceiverSlotBars::BuildRow(const EReceiverSlot Slot, const 
 				.Font(HudStyle::Font(InArgs._FontRole))
 				.ColorAndOpacity(HudStyle::Color(EHudColor::TextDim))
 				.Text(Label)
+			]
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 2.f, 6.f, 2.f)
+		[
+			SNew(SBox)
+			.MinDesiredWidth(48.f)
+			[
+				SNew(STextBlock)
+				.Font(HudStyle::Font(InArgs._FontRole))
+				.ColorAndOpacity(this, &SReceiverSlotBars::GetColor, Slot)
+				.Text(this, &SReceiverSlotBars::GetStatusText, Slot)
 			]
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
@@ -77,6 +89,19 @@ FSlateColor SReceiverSlotBars::GetColor(const EReceiverSlot Slot) const
 EVisibility SReceiverSlotBars::GetRowVisibility(const EReceiverSlot Slot) const
 {
 	return Find(Slot).Status.State == EReceiverSlotState::Hidden ? EVisibility::Collapsed : EVisibility::HitTestInvisible;
+}
+
+FText SReceiverSlotBars::GetStatusText(const EReceiverSlot Slot) const
+{
+	const FReceiverSlotStatus Status = Find(Slot).Status;
+	switch (Status.State)
+	{
+	case EReceiverSlotState::NoPower: return LOCTEXT("NoPower", "NO POWER");
+	case EReceiverSlotState::Cooldown: return Slot == EReceiverSlot::Weapon ? LOCTEXT("Reload", "RELOAD") : FText::GetEmpty();
+	case EReceiverSlotState::Ready:
+		return Slot == EReceiverSlot::Weapon ? FText::Format(LOCTEXT("Rounds", "{0}/{1}"), Status.Rounds, Status.Magazine) : FText::GetEmpty();
+	default: return FText::GetEmpty();
+	}
 }
 
 #undef LOCTEXT_NAMESPACE

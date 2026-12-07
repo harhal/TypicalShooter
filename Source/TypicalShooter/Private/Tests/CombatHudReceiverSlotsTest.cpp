@@ -40,8 +40,7 @@ bool FCombatHudReceiverSlotsTest::RunTest(const FString& Parameters)
 	const FArmed A(F);
 	UShieldComponent* Shield = NewObject<UShieldComponent>(A.Character);
 	Shield->RegisterComponent();
-	UReceiverCooldownsComponent* Cooldowns = NewObject<UReceiverCooldownsComponent>(A.Character);
-	Cooldowns->RegisterComponent();
+	UReceiverCooldownsComponent* Cooldowns = A.Character->FindComponentByClass<UReceiverCooldownsComponent>();
 	UReceiverSlotsStatusComponent* Model = NewObject<UReceiverSlotsStatusComponent>(A.Character);
 	Model->RegisterComponent();
 

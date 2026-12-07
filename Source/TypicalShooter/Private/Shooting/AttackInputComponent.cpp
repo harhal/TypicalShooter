@@ -8,6 +8,7 @@
 #include "GameFramework/Pawn.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "PowerGrid/ReceiverChargeComponent.h"
 #include "TypicalShooterPlayerController.h"
 
 namespace AttackInputComponentPrivate
@@ -38,6 +39,7 @@ void UAttackInputComponent::BindInput(UEnhancedInputComponent& Input)
 	Bind(ShieldAction, EAttackInputID::Shield);
 	Bind(SprintAction, EAttackInputID::Sprint);
 	Input.BindAction(SprintToggleAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleSprintToggle);
+	Input.BindAction(ReloadAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleReload);
 	AddMappingContext();
 }
 
@@ -53,6 +55,7 @@ void UAttackInputComponent::CreateInput()
 	ShieldAction = MakeAction(this, TEXT("IA_Shield_Generated"));
 	SprintAction = MakeAction(this, TEXT("IA_Sprint_Generated"));
 	SprintToggleAction = MakeAction(this, TEXT("IA_SprintToggle_Generated"));
+	ReloadAction = MakeAction(this, TEXT("IA_Reload_Generated"));
 
 	MappingContext = NewObject<UInputMappingContext>(this, TEXT("IMC_Attack_Generated"), RF_Transient);
 	MappingContext->MapKey(PrimaryAction, EKeys::LeftMouseButton);
@@ -64,6 +67,9 @@ void UAttackInputComponent::CreateInput()
 	MappingContext->MapKey(ShieldAction, EKeys::Gamepad_LeftShoulder);
 	MappingContext->MapKey(SprintAction, EKeys::LeftShift);
 	MappingContext->MapKey(SprintToggleAction, EKeys::Gamepad_LeftThumbstick);
+	// R / B take the focused item / deselect in the inventory: its context consumes them there.
+	MappingContext->MapKey(ReloadAction, EKeys::R);
+	MappingContext->MapKey(ReloadAction, EKeys::Gamepad_FaceButton_Right);
 }
 
 void UAttackInputComponent::AddMappingContext() const
@@ -107,6 +113,15 @@ void UAttackInputComponent::HandleReleased(const EAttackInputID Id)
 		{
 			Asc->ServerSetInputReleased(Spec.Handle);
 		}
+	}
+}
+
+void UAttackInputComponent::HandleReload()
+{
+	UReceiverChargeComponent* Charge = GetOwner() ? GetOwner()->FindComponentByClass<UReceiverChargeComponent>() : nullptr;
+	if (Charge && !IsInventoryOpen())
+	{
+		Charge->RequestReloadFromOwner();
 	}
 }
 

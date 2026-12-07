@@ -7,7 +7,7 @@
 #include "Grenade/GrenadeStats.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
-#include "PowerGrid/SourceAmmoComponent.h"
+#include "PowerGrid/PowerSourceCharge.h"
 #include "Shooting/ShotAim.h"
 #include "Stats/CharacterStats.h"
 #include "TimerManager.h"
@@ -38,7 +38,9 @@ bool UGrenadeGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandl
 	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
 {
 	const UReceiverCooldownsComponent* Cooldowns = GrenadeAbilityPrivate::FindCooldowns(ActorInfo ? ActorInfo->AvatarActor.Get() : nullptr);
+	// A series needs the receiver's stored charge (power sources R11).
 	return (!Cooldowns || Cooldowns->IsReady(EReceiverSlot::Grenade))
+		&& PowerSourceCharge::IsReceiverCharged(PowerSourceCharge::FindSpecSourceObject(Handle, ActorInfo))
 		&& Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
 }
 
@@ -58,6 +60,9 @@ void UGrenadeGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle H
 		const float Bonus = CharacterStats::Get(*GetAbilitySystemComponentFromActorInfo(), ECharacterStat::GrenadeCooldown);
 		Cooldowns->StartCooldown(EReceiverSlot::Grenade, Params->GetSeriesDuration() + CharacterStats::Cooldown(Params->Cooldown, Bonus));
 	}
+	// The whole series is one use of the stored charge, spent when it ends: unpowered, the receiver keeps its ability
+	// only while charged (power sources R9, R11).
+	bSeriesStarted = true;
 	ThrowsLeft = FMath::Max(Params->ThrowsPerSeries, 1);
 	ThrowNext();
 }
@@ -70,7 +75,15 @@ void UGrenadeGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle
 		World->GetTimerManager().ClearTimer(Timer);
 	}
 	ThrowsLeft = 0;
+	const bool bSpend = bSeriesStarted;
+	bSeriesStarted = false;
+	const UObject* Receiver = GetCurrentSourceObject();
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+	// After ending: spending may take the ability away (unpowered receiver).
+	if (bSpend)
+	{
+		PowerSourceCharge::SpendReceiverCharge(Receiver, 1);
+	}
 }
 
 void UGrenadeGameplayAbility::ThrowNext()
@@ -84,7 +97,7 @@ void UGrenadeGameplayAbility::ThrowNext()
 	ThrowOnce(*Params);
 	if (!IsActive())
 	{
-		return; // the throw emptied the sources: the receiver lost power and its ability was taken away
+		return; // the ability was taken away mid-series (the receiver left its slot)
 	}
 	if (--ThrowsLeft > 0)
 	{
@@ -110,8 +123,6 @@ void UGrenadeGameplayAbility::ThrowOnce(const FGrenadeParams& Params)
 		AGrenadeProjectile::Throw(Avatar->GetWorld(), Aim.Muzzle + Direction * SpawnDistance,
 			Direction * Params.ThrowSpeed + Avatar->GetVelocity(), Snapshot, Avatar, GrenadeClass);
 	}
-	// One throw = one use, whatever the grenade count (R4).
-	USourceAmmoComponent::ReportUseOf(Avatar, GetCurrentSourceObject());
 }
 
 void UGrenadeGameplayAbility::Finish()

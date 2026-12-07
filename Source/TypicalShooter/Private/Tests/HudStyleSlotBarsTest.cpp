@@ -23,8 +23,7 @@ bool FHudStyleSlotBarsTest::RunTest(const FString& Parameters)
 	const FArmed A(F);
 	UShieldComponent* Shield = NewObject<UShieldComponent>(A.Character);
 	Shield->RegisterComponent();
-	UReceiverCooldownsComponent* Cooldowns = NewObject<UReceiverCooldownsComponent>(A.Character);
-	Cooldowns->RegisterComponent();
+	UReceiverCooldownsComponent* Cooldowns = A.Character->FindComponentByClass<UReceiverCooldownsComponent>();
 	auto Status = [&A](const EReceiverSlot Slot) { return ReceiverStatusDisplay::GetStatus(*A.Character, Slot); };
 
 	TestEqual(TEXT("No grenade receiver: hidden"), Status(EReceiverSlot::Grenade).State, EReceiverSlotState::Hidden);
@@ -56,7 +55,7 @@ bool FHudStyleSlotBarsTest::RunTest(const FString& Parameters)
 
 	TArray<TSharedRef<SWidget>> Bars;
 	SlateTreeTestUtils::CollectOfType(NewObject<UAmmoCounterWidget>()->TakeWidget(), TEXT("SProgressBar"), Bars);
-	TestEqual(TEXT("Ammo counter: a bar for the grenade and one for the shield"), Bars.Num(), 2);
+	TestEqual(TEXT("Power counter without a pawn: a bar for the weapon, the grenade and the shield, no sources"), Bars.Num(), 3);
 	return true;
 }
 

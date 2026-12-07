@@ -1,5 +1,6 @@
-// Grants the abilities of the active receivers (power grid R5, R5b, R6, R6a): whenever the owner's power grid changes,
-// each receiver slot gets the ability of its active receiver (or none), bound to the slot's input. Server only.
+// Grants the abilities of the usable receivers (power grid R5, R5b, R6, R6a; power sources R9: powered or charged):
+// whenever the owner's power grid changes, each receiver slot gets the ability of its usable receiver (or none), bound
+// to the slot's input. Server only.
 
 #pragma once
 

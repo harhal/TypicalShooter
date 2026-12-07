@@ -7,11 +7,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Engine/HitResult.h"
+#include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
-#include "PowerGrid/SourceAmmoComponent.h"
 #include "Shield/ShieldComponent.h"
 #include "Shield/ShieldGameplayAbility.h"
-#include "Shooting/AmmoAttributeSet.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/ShootingTags.h"
@@ -32,14 +31,11 @@ namespace ShieldTest
 		{
 			Asc->AddSpawnedAttribute(NewObject<UHealthAttributeSet>(Character));
 			Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Character));
-			Asc->AddSpawnedAttribute(NewObject<UAmmoAttributeSet>(Character));
 			Shield = NewObject<UShieldComponent>(Character);
 			Shield->RegisterComponent();
-			Cooldowns = NewObject<UReceiverCooldownsComponent>(Character);
-			Cooldowns->RegisterComponent();
+			Cooldowns = Character->FindComponentByClass<UReceiverCooldownsComponent>();
 			Receiver = NewObject<UGasDamageReceiverComponent>(Character);
 			Receiver->RegisterComponent();
-			NewObject<USourceAmmoComponent>(Character)->RegisterComponent();
 			Heal();
 		}
 
@@ -142,31 +138,31 @@ bool FShieldAbilityTest::RunTest(const FString& Parameters)
 	using namespace ShieldTest;
 	const ShootingTest::FWorldFixture F(true);
 	const FShielded A(F);
-	A.Asc->SetNumericAttributeBase(UAmmoAttributeSet::GetReserveAttribute(ShootingTags::Ammo_Battery), 10.f);
 	FInventoryItemManifest Source = PowerGridTest::Manifest(EPowerItemType::Source);
 	FPowerSourceParams& SourceParams = Source.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Source;
-	SourceParams.AmmoType = ShootingTags::Ammo_Battery;
 	SourceParams.Capacity = 5;
-	SourceParams.RechargeDelay = 100.f;
 	UInventoryItem* Core = A.Inventory->AddItem(Source, FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(ShieldReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Shield));
+	UInventoryItem* Receiver = A.Inventory->AddItem(ShieldReceiver(), ReceiverSlots::GetLocation(EReceiverSlot::Shield));
 	F.Tick(1.f / 60.f);
 
 	TestNotNull(TEXT("The shield receiver grants the shield on the shield button (R5)"), A.FindSpec(EAttackInputID::Shield));
 	TestTrue(TEXT("Activate"), A.Activate());
 	TestTrue(TEXT("The shield is up"), A.Shield->IsUp());
 	TestEqual(TEXT("... with the receiver's capacity"), A.Shield->GetMaxCapacity(), 40.f);
-	TestEqual(TEXT("The activation is a use (R4)"), Core->GetClip(), 4);
+	TestEqual(TEXT("Charged from the source on arrival, for 1 charge (power sources R8)"), Core->GetCharge(), 4);
+	TestEqual(TEXT("Raising spends the stored charge (power sources R11)"), Receiver->GetCharge(), 0);
 	TestFalse(TEXT("A second press while it is up does nothing (R17)"), A.Activate());
-	TestEqual(TEXT("... and costs nothing"), Core->GetClip(), 4);
+	TestEqual(TEXT("... costs nothing and no recharge while it is up"), Core->GetCharge(), 4);
 
 	F.Tick(1.1f);
 	TestFalse(TEXT("Down after its duration"), A.Shield->IsUp());
 	TestFalse(TEXT("No shield during the cooldown"), A.Activate());
+	TestEqual(TEXT("... nor a recharge"), Receiver->GetCharge(), 0);
 
 	A.SetStat(ECharacterStat::ShieldStrength, 50.f);
 	A.SetStat(ECharacterStat::ShieldDuration, 100.f);
 	F.Tick(2.f);
+	TestEqual(TEXT("After the cooldown it recharged, paying 1"), Core->GetCharge(), 3);
 	TestTrue(TEXT("Raised again after the cooldown"), A.Activate());
 	TestEqual(TEXT("Shield Strength scales the capacity"), A.Shield->GetMaxCapacity(), 60.f);
 	TestEqual(TEXT("Shield Duration scales the duration"), A.Shield->GetDuration(), 2.f);

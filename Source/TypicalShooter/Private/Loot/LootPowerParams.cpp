@@ -20,10 +20,11 @@ FPowerSourceParams FLootSourceParams::Roll(FRandomStream& Stream, const float Le
 {
 	FPowerSourceParams Params;
 	Params.Power = Power.Roll(Stream, LevelMultiplier);
-	Params.AmmoType = AmmoType;
 	Params.Capacity = Capacity.Roll(Stream, LevelMultiplier);
-	Params.CostPerUse = CostPerUse.Roll(Stream, LevelMultiplier);
-	Params.RechargeDelay = RechargeDelay.Roll(Stream, LevelMultiplier);
+	Params.Refill = Refill;
+	Params.RefillTime = RefillTime.Roll(Stream, LevelMultiplier);
+	Params.HealthCostPercent = HealthCostPercent.Roll(Stream, LevelMultiplier);
+	Params.ItemsPerRefill = FMath::Max(ItemsPerRefill.Roll(Stream, LevelMultiplier), 1);
 	return Params;
 }
 
@@ -39,5 +40,7 @@ FPowerReceiverParams FLootReceiverParams::Roll(FRandomStream& Stream, const floa
 	{
 		Params.BaseStats.Add(Stat.Roll(Stream, LevelMultiplier));
 	}
+	Params.MagazineSize = FMath::Max(MagazineSize.Roll(Stream, LevelMultiplier), 1);
+	Params.ReloadTime = ReloadTime.Roll(Stream, LevelMultiplier);
 	return Params;
 }

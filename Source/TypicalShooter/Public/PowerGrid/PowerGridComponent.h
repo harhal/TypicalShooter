@@ -41,6 +41,9 @@ public:
 	/** GetSlotReceiver if it is of the slot's type and fed with at least its required power: the receiver whose ability
 	 *  Slot grants (R5, R6; receiver abilities R2). */
 	UInventoryItem* GetActiveReceiver(EReceiverSlot Slot) const;
+	/** GetSlotReceiver if it is of the slot's type and either works (GetActiveReceiver) or holds a stored charge: the
+	 *  receiver whose ability Slot grants (power sources R9). */
+	UInventoryItem* GetUsableReceiver(EReceiverSlot Slot) const;
 	/** Slot of a receiver lying in a slot cell; unset for other items and cells. */
 	TOptional<EReceiverSlot> GetItemSlot(const UInventoryItem* Item) const;
 

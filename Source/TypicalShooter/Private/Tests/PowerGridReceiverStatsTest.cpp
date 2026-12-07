@@ -39,7 +39,10 @@ bool FReceiverBaseStatsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Back in the weapon slot it is the base again"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 12.f);
 
 	A.Inventory->RemoveItem(Source);
-	TestEqual(TEXT("An unpowered receiver gives no base"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 0.f);
+	TestEqual(TEXT("Unpowered but charged, it still works and gives its base (power sources R9)"),
+		A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 12.f);
+	Receiver->SetCharge(0);
+	TestEqual(TEXT("An unpowered, uncharged receiver gives no base"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 0.f);
 	return true;
 }
 

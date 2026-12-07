@@ -11,7 +11,6 @@
 #include "Shooting/ShotMuzzle.h"
 #include "TypicalShooterCharacter.generated.h"
 
-class UAmmoAttributeSet;
 class UCharacterActionAnimComponent;
 class UCameraStateEffectsComponent;
 class UAttackAttributeSet;
@@ -19,6 +18,9 @@ class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
 class UWeaponKickComponent;
 class UReceiverCooldownsComponent;
+class UPowerSourceRefillComponent;
+class UReceiverChargeComponent;
+class UPowerSourcesStatusComponent;
 class UShieldComponent;
 class UGameplayAbility;
 class UGameplayEffect;
@@ -32,8 +34,6 @@ class UInventoryComponent;
 class UPowerGridComponent;
 class UPowerEffectsComponent;
 class UReceiverAbilitiesComponent;
-class USourceAmmoComponent;
-class UAmmoReserveComponent;
 class UReceiverSlotsStatusComponent;
 class UInputComponent;
 class USkeletalMeshComponent;
@@ -109,10 +109,6 @@ protected:
 	UPROPERTY()
 	TObjectPtr<UCharacterStatsAttributeSet> StatsAttributes;
 
-	/** Reserve ammo per kind. */
-	UPROPERTY()
-	TObjectPtr<UAmmoAttributeSet> AmmoAttributes;
-
 	/** Player health (enemies' shots). */
 	UPROPERTY()
 	TObjectPtr<UHealthAttributeSet> HealthAttributes;
@@ -155,13 +151,17 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UPowerEffectsComponent> PowerEffects;
 
-	/** Clips of the ammo-fed power sources in the inventory (power grid R9, R9d). */
+	/** Refills the emptied power sources in the inventory (power sources R3, R4). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<USourceAmmoComponent> SourceAmmo;
+	TObjectPtr<UPowerSourceRefillComponent> PowerSourceRefill;
 
-	/** HUD model of the ammo reserve (combat HUD MVP). */
+	/** Charges the receivers working in their slots from the sources feeding them (power sources R7, R8). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UAmmoReserveComponent> AmmoReserve;
+	TObjectPtr<UReceiverChargeComponent> ReceiverCharge;
+
+	/** HUD model of the power sources (power sources R13). */
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UPowerSourcesStatusComponent> PowerSourcesStatus;
 
 	/** HUD model of the grenade / shield slots (combat HUD MVP). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
@@ -175,10 +175,6 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Shield")
 	TObjectPtr<UShieldComponent> Shield;
 
-	/** Applied once on the server at BeginPlay: starting reserve ammo (attack attributes stay neutral). */
-	UPROPERTY(EditDefaultsOnly, Category ="Attack")
-	TSubclassOf<UGameplayEffect> AttackDefaultsEffect;
-
 	/** Placed into the inventory on the server at BeginPlay (power grid R6a: the base attacks come from them). */
 	UPROPERTY(EditDefaultsOnly, Category ="Inventory")
 	TArray<FStartingInventoryItem> StartingItems;
@@ -190,7 +186,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
-	/** Server: grants JumpAbility, applies AttackDefaultsEffect and places StartingItems. */
+	/** Server: grants JumpAbility and places StartingItems. */
 	void GrantStartingLoadout();
 
 	/** Called from Input Actions for movement input */

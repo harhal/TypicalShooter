@@ -106,8 +106,8 @@ bool FPowerGridFragmentDefaultsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Default type is connector"), Fragment.ItemType, EPowerItemType::Connector);
 	TestEqual(TEXT("All faces open by default"), Fragment.OpenFaces, HexFaces::AllFaces);
 	TestEqual(TEXT("Source power defaults to 1"), Fragment.Source.Power, 1);
-	TestFalse(TEXT("Source needs no ammo by default"), Fragment.Source.NeedsAmmo());
-	TestEqual(TEXT("Source spends 1 per use by default"), Fragment.Source.CostPerUse, 1);
+	TestFalse(TEXT("Source has no charges by default"), Fragment.Source.UsesCharge());
+	TestEqual(TEXT("Source does not refill by default"), Fragment.Source.Refill, EPowerSourceRefill::None);
 	TestEqual(TEXT("Receiver needs power 1 by default"), Fragment.Receiver.RequiredPower, 1);
 	TestTrue(TEXT("Receiver has no ability by default"), Fragment.Receiver.Ability == nullptr);
 	return true;

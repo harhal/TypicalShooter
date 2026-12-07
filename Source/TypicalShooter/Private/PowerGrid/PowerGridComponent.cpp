@@ -19,8 +19,8 @@ namespace PowerGridComponentPrivate
 		Node.Type = Fragment.ItemType;
 		Node.OpenFaces = Fragment.GetOpenFaces(Item.GetRotation());
 		Node.SourcePower = Fragment.Source.Power;
-		// A source needing ammo works while its clip pays for one use (R9).
-		Node.bSourceWorking = !Fragment.Source.NeedsAmmo() || Item.GetClip() >= FMath::Max(1, Fragment.Source.CostPerUse);
+		// A source with charges works while it has any (power sources R2).
+		Node.bSourceWorking = !Fragment.Source.UsesCharge() || Item.GetCharge() > 0;
 		return Node;
 	}
 }
@@ -139,6 +139,17 @@ UInventoryItem* UPowerGridComponent::GetActiveReceiver(const EReceiverSlot Slot)
 	// Only a receiver of the slot's type works there (receiver abilities R2).
 	const bool bWorks = Fragment && Fragment->Receiver.Type == Slot && GetItemPower(Receiver) >= Fragment->Receiver.RequiredPower;
 	return bWorks ? Receiver : nullptr;
+}
+
+UInventoryItem* UPowerGridComponent::GetUsableReceiver(const EReceiverSlot Slot) const
+{
+	if (UInventoryItem* Active = GetActiveReceiver(Slot))
+	{
+		return Active;
+	}
+	UInventoryItem* Receiver = GetSlotReceiver(Slot);
+	const FPowerGrid_ItemFragment* Fragment = PowerGridComponentPrivate::GetPowerFragment(Receiver);
+	return Fragment && Fragment->Receiver.Type == Slot && Receiver->GetCharge() > 0 ? Receiver : nullptr;
 }
 
 TOptional<EReceiverSlot> UPowerGridComponent::GetItemSlot(const UInventoryItem* Item) const
