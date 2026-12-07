@@ -37,6 +37,8 @@ struct FLevelEdge
 
 struct FLevelLayout
 {
+	/** Seed the layout was generated from. */
+	int32 Seed = 0;
 	FLevelPoints Points;
 	FLevelGraph Graph;
 	FLevelHeights Heights;

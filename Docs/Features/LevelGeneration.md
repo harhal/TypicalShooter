@@ -149,7 +149,7 @@
 - [x] 6. Подбор шаблонов с поворотами + валидатор набора — тесты: `TypicalShooter.LevelGen.Layout.TemplatesMatch`, `...TemplatesMissing`, `...TemplatesDeterministic`, `TypicalShooter.LevelGen.Data.ValidatorReportsGaps`.
 - [x] 7. Ворота входа / выходов + классификация граней — тесты: `TypicalShooter.LevelGen.Layout.EdgesSymmetric`, `...GateFaces`, `TypicalShooter.LevelGen.Graph.OpenToOutside`.
 - [x] 8. Маркеры: основной путь, спавны и контейнеры — тесты: `TypicalShooter.LevelGen.Layout.Markers`, `TypicalShooter.LevelGen.Graph.Distances`.
-- [ ] 9. Генерация целиком: `LevelLayout::Generate` (шаги 1–6 → `FLevelLayout`), переброс уровня со следующим сидом при неудаче, `MaxAttempts` — тест: `TypicalShooter.LevelGen.Layout.GenerateRetries`.
+- [x] 9. Генерация целиком: `LevelLayout::Generate` (шаги 1–6 → `FLevelLayout`), переброс уровня со следующим сидом при неудаче, `MaxAttempts` — тесты: `TypicalShooter.LevelGen.Layout.GenerateRetries`, `...GenerateAllSteps`.
 - [ ] 10. `ULevelEdgeSet` (префаб на вид грани) + `ALevelBuilder`: сборка и пересборка в голом мире — тест: `TypicalShooter.LevelGen.Build.SpawnsAndClears`.
 - [ ] 11. Серые заготовки плиток и граней, биом `Test`, карта `Lvl_Generated` (контент генерирует коммандлет
   `-run=ApplyLevelGenContent`, он же печатает отчёт валидатора наборов шаблонов) — ручная проверка: уровень виден в PIE, всё проходимо.
@@ -208,6 +208,10 @@ _Заполняется по ходу итераций._ Задуманная с
   расстояниям `FindDistances` (обход в ширину; при равенстве — первая грань по порядку); `PlaceMarkers` заполняет
   `MainPath`, `ContainerTiles` (вне пути: перемешанные тупики, затем остальные), `SpawnTiles` (перемешанные плитки
   дальше `MinSpawnDistance`, кроме входа, выходов и контейнеров).
+- **Генератор целиком** (`LevelGen/LevelGenerator.h`): `LevelLayout::Generate(Params, Templates, Seed, MaxAttempts,
+  OutLayout)` — точки → лабиринт → ворота → высоты → шаблоны → грани → маркеры, всё из одного `FRandomStream`.
+  Попытка K идёт с сидом `Seed + K` (неудача шага — следующая попытка, Verbose в лог с плиткой без шаблона);
+  `OutLayout.Seed` — сработавший сид. После `MaxAttempts` — Error «Level generation failed» и `false`.
 - Генератор — набор маленьких шагов (точки → граф → высоты → шаблоны → грани → маркеры), каждый тестируется отдельно.
 - Грани и повороты — общий `HexFaces` (`Public|Private/Hex/`, используется и энергосетью).
 
@@ -236,6 +240,9 @@ _Заполняется по ходу итераций._ Шаблоны, наб�
   грань один раз, одни ворота входа и по воротам на выход).
 - `LevelGenMarkersTest.cpp`: `Graph.Distances`, `Layout.Markers` (20 сидов: основной путь связен и ведёт к каждому
   выходу, спавны далеко и не на воротах / контейнерах, контейнеры вне пути и в тупиках, если тупиков хватает).
+- `LevelGenGeneratorTest.cpp`: `Layout.GenerateAllSteps` (с универсальной плиткой — с первой попытки, всё
+  заполнено), `Layout.GenerateRetries` (набор без универсальной плитки: находится сид, который сработал только на
+  повторе, и его сид работает напрямую; одни коридоры — отказ ровно после `MaxAttempts`).
 - Шаги 1–5 для тестов собирает `LevelGenTest::GenerateSteps` (`LevelGenTestFixture.h`).
 
 Дальше: `TypicalShooter.LevelGen.Build.*` — голый мир; `TypicalShooter.LevelGen.Flow` — PIE.
