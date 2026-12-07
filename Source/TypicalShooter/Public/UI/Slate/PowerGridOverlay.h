@@ -5,7 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "HhAxialCoord.h"
-#include "PowerGrid/HexFaces.h"
+#include "Hex/HexFaces.h"
 #include "PowerGrid/ReceiverSlots.h"
 #include "UI/PowerGrid/PowerGridDisplay.h"
 

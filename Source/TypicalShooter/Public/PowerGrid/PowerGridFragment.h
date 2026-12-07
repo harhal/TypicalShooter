@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
 #include "ItemFragment.h"
-#include "PowerGrid/HexFaces.h"
+#include "Hex/HexFaces.h"
 #include "Abilities/GameplayAbility.h"
 #include "PowerGrid/ReceiverSlots.h"
 #include "Grenade/GrenadeTypes.h"

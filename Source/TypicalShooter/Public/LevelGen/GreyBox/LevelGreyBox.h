@@ -1,0 +1,42 @@
+// Base of the grey box level prefabs: geometry made of engine cubes, rebuilt in OnConstruction.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "LevelGreyBox.generated.h"
+
+class UMaterialInterface;
+class UStaticMesh;
+class UStaticMeshComponent;
+
+UCLASS(Abstract)
+class TYPICALSHOOTER_API ALevelGreyBox : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ALevelGreyBox();
+
+	virtual void OnConstruction(const FTransform& Transform) override;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grey Box")
+	TSoftObjectPtr<UStaticMesh> BoxMesh;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grey Box")
+	TSoftObjectPtr<UMaterialInterface> Material;
+
+protected:
+	/** Adds the geometry; called on every construction after the previous boxes were removed. */
+	virtual void BuildGeometry() {}
+
+	/** Adds a box (local centre, half size, rotation) with Material. */
+	UStaticMeshComponent* AddBox(const FVector& Center, const FVector& HalfSize, const FRotator& Rotation = FRotator::ZeroRotator);
+
+	/** Registers a component created in BuildGeometry, so it is removed on the next construction. */
+	void AddBuiltComponent(UActorComponent* Component);
+
+private:
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UActorComponent>> BuiltComponents;
+};

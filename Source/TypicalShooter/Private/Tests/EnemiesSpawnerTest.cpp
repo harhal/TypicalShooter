@@ -178,4 +178,79 @@ bool FEnemiesSpawnerPointsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesSpawnerClearedTest, "TypicalShooter.Enemies.Spawner.ClearedWithoutLoop", ShootingTest::Flags)
+bool FEnemiesSpawnerClearedTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesSpawnerTest;
+	const ShootingTest::FWorldFixture F(true);
+	EnemiesTest::SpawnFloor(F);
+	AEnemyWaveSpawner* Spawner = F.World->SpawnActorDeferred<AEnemyWaveSpawner>(AEnemyWaveSpawner::StaticClass(), FTransform(FVector(2000.f, 0.f, 0.f)));
+	Spawner->Waves = { Wave(2), Wave(1) };
+	Spawner->FirstWaveDelay = 1.f;
+	Spawner->WaveDelay = 1.f;
+	Spawner->SpawnRadius = 400.f;
+	Spawner->bLoopWaves = false;
+	int32 Cleared = 0;
+	Spawner->GetAllWavesClearedDelegate().AddLambda([&Cleared] { ++Cleared; });
+	Spawner->FinishSpawning(FTransform(FVector(2000.f, 0.f, 0.f)));
+
+	F.Tick(1.2f);
+	KillAll(F);
+	F.Tick(1.2f);
+	TestEqual(TEXT("Second wave"), Enemies(F).Num(), 1);
+	TestFalse(TEXT("Not cleared while the last wave lives"), Spawner->IsCleared());
+	KillAll(F);
+	TestEqual(TEXT("Cleared right when the last wave died"), Cleared, 1);
+	TestTrue(TEXT("IsCleared"), Spawner->IsCleared());
+	F.Tick(3.f);
+	TestEqual(TEXT("No more waves"), Enemies(F).Num(), 0);
+	TestEqual(TEXT("Waves started"), Spawner->GetWavesStarted(), 2);
+	TestEqual(TEXT("Cleared once"), Cleared, 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesSpawnerNoWavesTest, "TypicalShooter.Enemies.Spawner.NoWavesClearAfterDelay", ShootingTest::Flags)
+bool FEnemiesSpawnerNoWavesTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesSpawnerTest;
+	const ShootingTest::FWorldFixture F(true);
+	AEnemyWaveSpawner* Spawner = F.World->SpawnActorDeferred<AEnemyWaveSpawner>(AEnemyWaveSpawner::StaticClass(), FTransform::Identity);
+	Spawner->Waves.Reset();
+	Spawner->FirstWaveDelay = 1.f;
+	Spawner->bLoopWaves = false;
+	Spawner->FinishSpawning(FTransform::Identity);
+	TestFalse(TEXT("Not cleared at once (listeners can still bind)"), Spawner->IsCleared());
+	F.Tick(1.2f);
+	TestTrue(TEXT("A spawner without waves is cleared after the first wave delay"), Spawner->IsCleared());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesSpawnerLocationsTest, "TypicalShooter.Enemies.Spawner.UsesSpawnLocations", ShootingTest::Flags)
+bool FEnemiesSpawnerLocationsTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesSpawnerTest;
+	const ShootingTest::FWorldFixture F(true);
+	EnemiesTest::SpawnFloor(F);
+	const TArray<FVector> Locations = { FVector(-1500.f, 1500.f, 0.f), FVector(-1500.f, -1500.f, 0.f) };
+	AEnemyWaveSpawner* Spawner = F.World->SpawnActorDeferred<AEnemyWaveSpawner>(AEnemyWaveSpawner::StaticClass(), FTransform::Identity);
+	Spawner->Waves = { Wave(4) };
+	Spawner->FirstWaveDelay = 1.f;
+	Spawner->SpawnRadius = 200.f;
+	Spawner->SpawnLocations = Locations;
+	Spawner->FinishSpawning(FTransform::Identity);
+	F.Tick(1.2f);
+
+	TestEqual(TEXT("All spawned"), Enemies(F).Num(), 4);
+	int32 AtFirst = 0;
+	for (const AEnemyCharacter* Enemy : Enemies(F))
+	{
+		const double ToFirst = FVector::Dist2D(Enemy->GetActorLocation(), Locations[0]);
+		const double ToSecond = FVector::Dist2D(Enemy->GetActorLocation(), Locations[1]);
+		TestTrue(TEXT("Spawned within the radius of a spawn location"), FMath::Min(ToFirst, ToSecond) <= 200.0 + 1.0);
+		AtFirst += ToFirst < ToSecond ? 1 : 0;
+	}
+	TestEqual(TEXT("Locations are used in turn"), AtFirst, 2);
+	return true;
+}
+
 #endif

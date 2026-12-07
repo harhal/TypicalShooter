@@ -12,7 +12,9 @@
 #include "InventoryItem.h"
 #include "UI/InventoryUISubsystem.h"
 #include "InteractionComponent.h"
+#include "Interaction/InteractionHighlight.h"
 #include "ItemsContainer.h"
+#include "LevelGen/LevelExit.h"
 #include "TypicalShooter.h"
 #include "TypicalShooterCameraManager.h"
 #include "TypicalShooterCharacter.h"
@@ -348,6 +350,18 @@ void ATypicalShooterPlayerController::PlayerTick(float DeltaTime)
 	{
 		CloseItemsContainer();
 	}
+	UpdateInteractionHighlight();
+}
+
+void ATypicalShooterPlayerController::UpdateInteractionHighlight()
+{
+	AActor* Target = IsLocalController() && !bInventoryOpened ? FindInteractionTarget() : nullptr;
+	if (Target != HighlightedTarget.Get())
+	{
+		InteractionHighlight::Apply(HighlightedTarget.Get(), false);
+		InteractionHighlight::Apply(Target, true);
+		HighlightedTarget = Target;
+	}
 }
 
 void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
@@ -368,6 +382,10 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 
 	IPlayerInteractive::Execute_Interact(Target, IPlayerInteractive::Execute_GetInteractionType(Target));
 	PlayInteractAction();
+	if (ALevelExit* Exit = Cast<ALevelExit>(Target); Exit && !HasAuthority())
+	{
+		ServerUseLevelExit(Exit);
+	}
 
 	if (AItemsContainer* Container = Cast<AItemsContainer>(Target))
 	{
@@ -377,6 +395,14 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		UpdateNavigableContainers();
 		UE_LOG(LogTypicalShooter, Log, TEXT("Opened items container %s"), *Container->GetName());
 		OnItemsContainerOpened(Container);
+	}
+}
+
+void ATypicalShooterPlayerController::ServerUseLevelExit_Implementation(ALevelExit* Exit)
+{
+	if (IsInInteractionRange(Exit))
+	{
+		IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
 	}
 }
 

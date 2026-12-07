@@ -1,0 +1,129 @@
+#include "LevelGen/LevelExit.h"
+
+#include "TypicalShooter.h"
+#include "Components/SphereComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "LevelGen/LevelBiome.h"
+#include "Materials/MaterialInterface.h"
+#include "Net/UnrealNetwork.h"
+#include "UObject/ConstructorHelpers.h"
+
+ALevelExit::ALevelExit()
+{
+	PrimaryActorTick.bCanEverTick = false;
+	bReplicates = true;
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+
+	Door = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Door"));
+	Door->SetupAttachment(RootComponent);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	Door->SetStaticMesh(Cube.Object);
+	Door->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+
+	// Faces into the level: the player stands on the -X side.
+	Sign = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Sign"));
+	Sign->SetupAttachment(RootComponent);
+	Sign->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
+	Sign->SetHorizontalAlignment(EHTA_Center);
+	Sign->SetVerticalAlignment(EVRTA_TextBottom);
+	Sign->SetWorldSize(40.f);
+	Sign->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	InteractionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("InteractionSphere"));
+	InteractionSphere->SetupAttachment(RootComponent);
+	InteractionSphere->SetSphereRadius(250.f);
+	InteractionSphere->SetRelativeLocation(FVector(-200.f, 0.f, 100.f));
+	InteractionSphere->SetCollisionObjectType(ECC_GameTraceChannel2);
+	InteractionSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
+	InteractionSphere->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Overlap);
+
+	ClosedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
+	OpenMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
+}
+
+void ALevelExit::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ALevelExit, NextParams);
+	DOREPLIFETIME(ALevelExit, bOpen);
+}
+
+void ALevelExit::Open()
+{
+	if (!HasAuthority() || bOpen)
+	{
+		return;
+	}
+	bOpen = true;
+	UpdateDoor();
+	UpdateSign();
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s opened: %s"), *GetName(), *GetInteractionName_Implementation().ToString());
+}
+
+void ALevelExit::Interact_Implementation(const EInteractionType InteractionType)
+{
+	// Clients reach the server through the player controller (rebuild iteration).
+	if (!HasAuthority())
+	{
+		return;
+	}
+	if (!bOpen)
+	{
+		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s is locked"), *GetName());
+		return;
+	}
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s used"), *GetName());
+	Used.Broadcast(this);
+}
+
+FText ALevelExit::GetInteractionName_Implementation() const
+{
+	const FText Biome = NextParams.Biome ? NextParams.Biome->DisplayName : FText::GetEmpty();
+	const FText Destination = NextParams.RewardName.IsEmpty() ? Biome : FText::Format(INVTEXT("{0} · {1}"), Biome, NextParams.RewardName);
+	return bOpen ? Destination : FText::Format(INVTEXT("{0} (locked)"), Destination);
+}
+
+void ALevelExit::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	// The engine cube is 100 cm with its pivot in the centre.
+	Door->SetRelativeLocation(FVector(0.f, 0.f, DoorSize.Y / 2.f));
+	Door->SetRelativeScale3D(FVector(0.2f, DoorSize.X / 100.f, DoorSize.Y / 100.f));
+	Sign->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 40.f));
+	UpdateDoor();
+	UpdateSign();
+}
+
+void ALevelExit::SetNextParams(const FLevelParams& Params)
+{
+	NextParams = Params;
+	UpdateSign();
+}
+
+void ALevelExit::OnRep_NextParams()
+{
+	UpdateSign();
+}
+
+void ALevelExit::UpdateSign()
+{
+	const FText Biome = NextParams.Biome ? NextParams.Biome->DisplayName : FText::GetEmpty();
+	const FText State = bOpen ? INVTEXT("OPEN") : INVTEXT("LOCKED");
+	Sign->SetText(NextParams.RewardName.IsEmpty()
+		? FText::Format(INVTEXT("{0}\n[{1}]"), Biome, State)
+		: FText::Format(INVTEXT("{0}\n{1}\n[{2}]"), Biome, NextParams.RewardName, State));
+	Sign->SetTextRenderColor((NextParams.Biome ? NextParams.Biome->SignColor : FLinearColor(1.f, 0.75f, 0.2f)).ToFColor(true));
+}
+
+void ALevelExit::OnRep_Open()
+{
+	UpdateDoor();
+	UpdateSign();
+}
+
+void ALevelExit::UpdateDoor()
+{
+	Door->SetMaterial(0, (bOpen ? OpenMaterial : ClosedMaterial).LoadSynchronous());
+}

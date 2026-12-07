@@ -1,4 +1,4 @@
-#include "PowerGrid/HexFaces.h"
+#include "Hex/HexFaces.h"
 
 namespace HexFaces
 {
@@ -14,6 +14,12 @@ namespace HexFaces
 			FHhAxialCoord(1, -1),  // TopRight
 		};
 		return Offsets[static_cast<int32>(Face)];
+	}
+
+	FHhAxialCoord GetNeighbor(const FHhAxialCoord& Tile, const EHexFace Face)
+	{
+		const FHhAxialCoord Offset = GetNeighborOffset(Face);
+		return FHhAxialCoord(Tile.CellCoord.X + Offset.CellCoord.X, Tile.CellCoord.Y + Offset.CellCoord.Y);
 	}
 
 	bool FaceTowards(const FHhAxialCoord& From, const FHhAxialCoord& To, EHexFace& OutFace)

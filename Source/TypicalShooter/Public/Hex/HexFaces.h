@@ -1,4 +1,4 @@
-// The six faces of an inventory hex cell (pointy-top grid) and face masks with clockwise rotation (R2, R3).
+// The six faces of a hex cell (pointy-top grid) and face masks with clockwise rotation; shared by the power grid and level generation.
 
 #pragma once
 
@@ -30,6 +30,9 @@ namespace HexFaces
 
 	/** Axial offset of the neighbour behind Face. */
 	TYPICALSHOOTER_API FHhAxialCoord GetNeighborOffset(EHexFace Face);
+
+	/** The tile behind Face of Tile. */
+	TYPICALSHOOTER_API FHhAxialCoord GetNeighbor(const FHhAxialCoord& Tile, EHexFace Face);
 
 	/** Face of From that touches To; false if the cells are not adjacent. */
 	TYPICALSHOOTER_API bool FaceTowards(const FHhAxialCoord& From, const FHhAxialCoord& To, EHexFace& OutFace);

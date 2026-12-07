@@ -1,0 +1,28 @@
+// Project-wide level generation settings (Project Settings -> Game -> Level Generation).
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DeveloperSettings.h"
+#include "LevelGenSettings.generated.h"
+
+UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Level Generation"))
+class TYPICALSHOOTER_API ULevelGenSettings : public UDeveloperSettings
+{
+	GENERATED_BODY()
+
+public:
+	virtual FName GetCategoryName() const override { return TEXT("Game"); }
+
+	/** Distance between the centres of two neighbouring tiles (= the tile's width across its flat sides), cm. */
+	UPROPERTY(Config, EditAnywhere, Category = "Geometry", meta = (ClampMin = 100, Units = "cm"))
+	float TileSize = 800.f;
+
+	/** One height level, cm. A plain jump must clear it (ledges are passages). */
+	UPROPERTY(Config, EditAnywhere, Category = "Geometry", meta = (ClampMin = 10, Units = "cm"))
+	float HeightStep = 200.f;
+
+	/** Seeds tried before generation gives up. */
+	UPROPERTY(Config, EditAnywhere, Category = "Generation", meta = (ClampMin = 1))
+	int32 MaxAttempts = 8;
+};

@@ -1,0 +1,89 @@
+// Exit of a generated level (LevelGeneration R16): a door in an exit gate, closed until the level's waves are cleared,
+// leading to the level of NextParams. Using an open exit (server) fires the used delegate; the builder rebuilds.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "InteractionComponent.h"
+#include "LevelGen/LevelParams.h"
+#include "LevelExit.generated.h"
+
+class UMaterialInterface;
+class USphereComponent;
+class UStaticMeshComponent;
+class UTextRenderComponent;
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelExitUsed, const class ALevelExit*);
+
+UCLASS()
+class TYPICALSHOOTER_API ALevelExit : public AActor, public IPlayerInteractive
+{
+	GENERATED_BODY()
+
+public:
+	ALevelExit();
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	/** Door size: fills the doorway of the exit gate piece. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
+	FVector2D DoorSize = FVector2D(200.f, 300.f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
+	TSoftObjectPtr<UMaterialInterface> ClosedMaterial;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
+	TSoftObjectPtr<UMaterialInterface> OpenMaterial;
+
+	/** Server. */
+	void SetNextParams(const FLevelParams& Params);
+	const FLevelParams& GetNextParams() const { return NextParams; }
+
+	/** Server: opens the exit (replicated). */
+	UFUNCTION(BlueprintCallable, Category = "Exit")
+	void Open();
+
+	UFUNCTION(BlueprintPure, Category = "Exit")
+	bool IsOpen() const { return bOpen; }
+
+	FOnLevelExitUsed& GetUsedDelegate() { return Used; }
+
+	/** Sign over the door: destination and state, in the destination biome's colour (R16). */
+	UTextRenderComponent* GetSign() const { return Sign; }
+
+	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Open; }
+	/** Server: an open exit fires the used delegate; a closed one does nothing. */
+	virtual void Interact_Implementation(EInteractionType InteractionType) override;
+	/** "<biome> · <reward>", with "(locked)" while closed. */
+	virtual FText GetInteractionName_Implementation() const override;
+
+protected:
+	virtual void OnConstruction(const FTransform& Transform) override;
+
+private:
+	UFUNCTION()
+	void OnRep_Open();
+	UFUNCTION()
+	void OnRep_NextParams();
+	void UpdateSign();
+	void UpdateDoor();
+
+	UPROPERTY(VisibleAnywhere, Category = "Exit")
+	TObjectPtr<UStaticMeshComponent> Door;
+
+	/** Reach of the interaction (PlayerInteraction channel), on the inner side (-X). */
+	UPROPERTY(VisibleAnywhere, Category = "Exit")
+	TObjectPtr<USphereComponent> InteractionSphere;
+
+	UPROPERTY(VisibleAnywhere, Category = "Exit")
+	TObjectPtr<UTextRenderComponent> Sign;
+
+	UPROPERTY(ReplicatedUsing = OnRep_NextParams)
+	FLevelParams NextParams;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Open)
+	bool bOpen = false;
+
+	FOnLevelExitUsed Used;
+};

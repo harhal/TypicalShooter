@@ -6,7 +6,7 @@
 #include "Engine/DataAsset.h"
 #include "ItemFragment.h"
 #include "Loot/LootPowerParams.h"
-#include "PowerGrid/HexFaces.h"
+#include "Hex/HexFaces.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "StructUtils/InstancedStruct.h"
 #include "LootItemTemplate.generated.h"

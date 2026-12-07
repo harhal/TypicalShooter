@@ -126,6 +126,10 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerTakeItems(UInventoryComponent* Source, const TArray<UInventoryItem*>& Items);
 
+	/** Client: uses a level exit on the server (exits act only there), if it is in interaction range. */
+	UFUNCTION(Server, Reliable)
+	void ServerUseLevelExit(class ALevelExit* Exit);
+
 	/** Priority of InventoryIMC over the gameplay contexts (its actions consume their keys: A does not jump, the stick does not walk). */
 	UPROPERTY(EditDefaultsOnly, Category="Input")
 	int32 InventoryIMCPriority = 1;
@@ -200,6 +204,14 @@ private:
 
 	/** Game-only input with hidden cursor, or game + UI input with visible cursor. */
 	void ApplyInputMode(bool bUIVisible);
+
+	/**
+	 * Outlines the selected interaction target, none while the inventory is open (Docs/Features/Interaction.md, R8).
+	 * Runs here, not in the HUD list: a collapsed widget stops ticking and would leave the last outline on.
+	 */
+	void UpdateInteractionHighlight();
+
+	TWeakObjectPtr<AActor> HighlightedTarget;
 
 	TWeakObjectPtr<AItemsContainer> OpenedContainer;
 	bool bContainerOpened = false;
