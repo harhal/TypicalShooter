@@ -16,6 +16,12 @@ namespace HexFaces
 		return Offsets[static_cast<int32>(Face)];
 	}
 
+	FHhAxialCoord GetNeighbor(const FHhAxialCoord& Tile, const EHexFace Face)
+	{
+		const FHhAxialCoord Offset = GetNeighborOffset(Face);
+		return FHhAxialCoord(Tile.CellCoord.X + Offset.CellCoord.X, Tile.CellCoord.Y + Offset.CellCoord.Y);
+	}
+
 	bool FaceTowards(const FHhAxialCoord& From, const FHhAxialCoord& To, EHexFace& OutFace)
 	{
 		const FIntVector2 Delta = To.CellCoord - From.CellCoord;

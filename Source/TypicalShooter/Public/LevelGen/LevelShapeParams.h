@@ -20,4 +20,12 @@ struct TYPICALSHOOTER_API FLevelShapeParams
 	/** Minimal hex distance between the entrance and an exit and between two exits. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 1))
 	int32 MinExitDistance = 5;
+
+	/** Maze shape: 0 = long winding corridors, 1 = many short branches and dead ends. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 0, ClampMax = 1))
+	float BranchChance = 0.5f;
+
+	/** Share of the closed neighbour pairs left after the maze that become passages (loops). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 0, ClampMax = 1))
+	float LoopRatio = 0.1f;
 };
