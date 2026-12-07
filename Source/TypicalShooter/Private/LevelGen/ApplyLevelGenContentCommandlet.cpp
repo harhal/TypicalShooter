@@ -1,9 +1,10 @@
-#include "LevelGen/ApplyLevelGenContentCommandlet.h"
+﻿#include "LevelGen/ApplyLevelGenContentCommandlet.h"
 
 #include "TypicalShooter.h"
 
 #if WITH_EDITOR
 
+#include "LevelGen/LevelGenContentUtils.h"
 #include "ActorFactories/ActorFactory.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Builders/CubeBuilder.h"
@@ -35,7 +36,6 @@
 
 namespace LevelGenContent
 {
-	const TCHAR* Root = TEXT("/Game/LevelGen");
 	const TCHAR* MapPath = TEXT("/Game/LevelGen/Lvl_Generated");
 	const TCHAR* BorderMaterial = TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark");
 	const TCHAR* EnemyClass = TEXT("/Game/Enemies/Blueprints/BP_Enemy.BP_Enemy_C");
@@ -48,25 +48,6 @@ namespace LevelGenContent
 	constexpr float BorderHeight = 600.f;
 	/** Navmesh bounds around the builder: wide enough for a level of radius 8, high enough for the levels. */
 	const FVector NavBoundsSize(16000.0, 16000.0, 4000.0);
-
-	/** A blueprint of Parent under GreyBox/, compiled; Configure sets its class defaults. */
-	template <typename T>
-	UClass* MakePrefab(const FString& Name, TFunctionRef<void(T&)> Configure)
-	{
-		const FString PackagePath = FString::Printf(TEXT("%s/GreyBox/%s"), Root, *Name);
-		UPackage* Package = CreatePackage(*PackagePath);
-		Package->FullyLoad();
-		UBlueprint* Blueprint = FindObject<UBlueprint>(Package, *Name);
-		if (!Blueprint)
-		{
-			Blueprint = FKismetEditorUtilities::CreateBlueprint(T::StaticClass(), Package, FName(*Name), BPTYPE_Normal);
-			FAssetRegistryModule::AssetCreated(Blueprint);
-		}
-		FKismetEditorUtilities::CompileBlueprint(Blueprint);
-		Configure(*CastChecked<T>(Blueprint->GeneratedClass->GetDefaultObject()));
-		HudAssetPackages::Save(*Blueprint);
-		return Blueprint->GeneratedClass;
-	}
 
 	UClass* MakeWall(const FString& Name, const float Height, const TCHAR* Material)
 	{
@@ -161,7 +142,11 @@ namespace LevelGenContent
 		return Biome;
 	}
 
-	void AddEnvironment(UWorld& World)
+}
+
+namespace LevelGenContent
+{
+	void AddEnvironment(UWorld& World, const FVector& NavCenter)
 	{
 		ADirectionalLight* Sun = World.SpawnActor<ADirectionalLight>(FVector(0.0, 0.0, 2000.0), FRotator(-50.0, 30.0, 0.0));
 		Sun->GetLightComponent()->SetMobility(EComponentMobility::Movable);
@@ -171,7 +156,7 @@ namespace LevelGenContent
 		Sky->GetLightComponent()->bRealTimeCapture = true;
 		World.SpawnActor<ASkyAtmosphere>(FVector::ZeroVector, FRotator::ZeroRotator);
 
-		ANavMeshBoundsVolume* Bounds = World.SpawnActor<ANavMeshBoundsVolume>(FVector::ZeroVector, FRotator::ZeroRotator);
+		ANavMeshBoundsVolume* Bounds = World.SpawnActor<ANavMeshBoundsVolume>(NavCenter, FRotator::ZeroRotator);
 		UCubeBuilder* Cube = NewObject<UCubeBuilder>();
 		Cube->X = NavBoundsSize.X;
 		Cube->Y = NavBoundsSize.Y;
@@ -194,29 +179,28 @@ namespace LevelGenContent
 		return bSaved;
 	}
 
-	/** Creates the map once; afterwards only points its builder at Biome. */
-	bool MakeMap(ULevelBiome* Biome)
+	bool MakeMap(const TCHAR* Path, UClass* BuilderClass, const FVector& NavCenter, TFunctionRef<bool(AActor&)> Configure)
 	{
 		UWorld* World = nullptr;
 		bool bCreated = false;
-		if (FPackageName::DoesPackageExist(MapPath))
+		if (FPackageName::DoesPackageExist(Path))
 		{
-			World = UWorld::FindWorldInPackage(LoadPackage(nullptr, MapPath, LOAD_None));
+			World = UWorld::FindWorldInPackage(LoadPackage(nullptr, Path, LOAD_None));
 		}
 		if (!World)
 		{
-			UPackage* Package = CreatePackage(MapPath);
+			UPackage* Package = CreatePackage(Path);
 			const UWorld::InitializationValues Init = UWorld::InitializationValues().ShouldSimulatePhysics(false).EnableTraceCollision(true)
 				.CreateNavigation(false).CreateAISystem(false).CreateWorldPartition(false);
-			World = UWorld::CreateWorld(EWorldType::Editor, false, FName(FPackageName::GetLongPackageAssetName(MapPath)), Package, false,
+			World = UWorld::CreateWorld(EWorldType::Editor, false, FName(FPackageName::GetLongPackageAssetName(Path)), Package, false,
 				ERHIFeatureLevel::Num, &Init);
 			World->SetFlags(RF_Public | RF_Standalone);
 			if (GEditor)
 			{
 				GEditor->InitBuilderBrush(World);
 			}
-			AddEnvironment(*World);
-			World->SpawnActor<ALevelBuilder>(FVector::ZeroVector, FRotator::ZeroRotator);
+			AddEnvironment(*World, NavCenter);
+			World->SpawnActor<AActor>(BuilderClass, FTransform::Identity);
 			FAssetRegistryModule::AssetCreated(World);
 			bCreated = true;
 		}
@@ -224,16 +208,15 @@ namespace LevelGenContent
 		// The persistent level directly: a loaded, uninitialized world has no level list for TActorIterator.
 		for (AActor* Actor : World->PersistentLevel->Actors)
 		{
-			if (ALevelBuilder* Builder = Cast<ALevelBuilder>(Actor))
+			if (Actor && Actor->IsA(BuilderClass))
 			{
-				Builder->Modify();
-				Builder->Biome = Biome;
-				bHasBuilder = true;
+				Actor->Modify();
+				bHasBuilder = Configure(*Actor) || bHasBuilder;
 			}
 		}
 		if (!bHasBuilder)
 		{
-			UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: %s has no ALevelBuilder"), MapPath);
+			UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: %s has no %s"), Path, *BuilderClass->GetName());
 		}
 		const bool bSaved = bHasBuilder && SaveMap(*World);
 		if (bCreated)
@@ -254,8 +237,13 @@ int32 UApplyLevelGenContentCommandlet::Main(const FString& Params)
 	}
 	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyLevelGenContent: biome %s: %d templates, validator: %s"), *Biome->GetName(),
 		Biome->Templates.Num(), Problems.IsEmpty() ? TEXT("ok") : TEXT("problems found"));
-	const bool bMap = LevelGenContent::MakeMap(Biome);
-	return Problems.IsEmpty() && bMap ? 0 : 1;
+	const bool bMap = LevelGenContent::MakeMap(LevelGenContent::MapPath, ALevelBuilder::StaticClass(), FVector::ZeroVector, [Biome](AActor& Actor)
+	{
+		CastChecked<ALevelBuilder>(&Actor)->Biome = Biome;
+		return true;
+	});
+	const bool bRooms = LevelRoomsContent::Apply(*Biome);
+	return Problems.IsEmpty() && bMap && bRooms ? 0 : 1;
 }
 
 #else

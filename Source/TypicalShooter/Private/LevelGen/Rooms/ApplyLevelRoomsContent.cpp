@@ -1,0 +1,141 @@
+// Grey box content of layered levels (LevelRooms R14, R21), run by -run=ApplyLevelGenContent: room pieces, the biome's
+// rooms data (arena waves, boss stub) and the map Lvl_Rooms with an ALevelRoomsBuilder.
+
+#include "LevelGen/LevelGenContentUtils.h"
+
+#if WITH_EDITOR
+
+#include "TypicalShooter.h"
+#include "Components/CapsuleComponent.h"
+#include "Hex/HexFaces.h"
+#include "Enemies/EnemyCharacter.h"
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/GreyBox/LevelGreyEdge.h"
+#include "LevelGen/GreyBox/LevelGreyRamp.h"
+#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "Shooting/HealthComponent.h"
+
+namespace LevelRoomsContentImpl
+{
+	const TCHAR* MapPath = TEXT("/Game/LevelGen/Lvl_Rooms");
+	const TCHAR* EnemyClass = TEXT("/Game/Enemies/Blueprints/BP_Enemy.BP_Enemy_C");
+	const TCHAR* BossPath = TEXT("/Game/LevelGen/Test/BP_Boss");
+	const TCHAR* Materials = TEXT("/Game/LevelPrototyping/Materials/");
+	/** Floors are thin: they are the ceilings of the cells below. */
+	constexpr float FloorDepth = 40.f;
+	constexpr float BossHealthScale = 6.f;
+	constexpr float BossDamageScale = 2.f;
+	constexpr float BossSize = 1.4f;
+
+	TSoftObjectPtr<UMaterialInterface> Material(const TCHAR* Name)
+	{
+		return TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(FString::Printf(TEXT("%s%s.%s"), Materials, Name, Name)));
+	}
+
+	TSoftClassPtr<AActor> MakeFloor(const FString& Name, const TCHAR* MaterialName)
+	{
+		return TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyTile>(Name, [MaterialName](ALevelGreyTile& Tile)
+		{
+			Tile.FaceRise.Init(0, HexFaces::Num);
+			Tile.SlabDepth = FloorDepth;
+			if (MaterialName)
+			{
+				Tile.Material = Material(MaterialName);
+			}
+		}));
+	}
+
+	TSoftClassPtr<AActor> MakeWall(const FString& Name, const FVector2D& Doorway)
+	{
+		return TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyEdge>(Name, [Doorway](ALevelGreyEdge& Edge)
+		{
+			Edge.WallHeight = GetDefault<ULevelGenSettings>()->LayerHeight;
+			Edge.Doorway = Doorway;
+		}));
+	}
+
+	void MakePieces(FLevelRoomsBiome& Rooms)
+	{
+		Rooms.Floor = MakeFloor(TEXT("BP_GreyRoom_Floor"), nullptr);
+		Rooms.KindFloors = {
+			{ELevelRoomKind::BigArena, MakeFloor(TEXT("BP_GreyRoom_Floor_BigArena"), TEXT("MI_PrototypeGrid_TopDark"))},
+			{ELevelRoomKind::SmallArena, MakeFloor(TEXT("BP_GreyRoom_Floor_SmallArena"), TEXT("MI_PrototypeGrid_Gray_Round"))},
+			{ELevelRoomKind::Secret, MakeFloor(TEXT("BP_GreyRoom_Floor_Secret"), TEXT("MI_DefaultColorway"))},
+			{ELevelRoomKind::Entrance, MakeFloor(TEXT("BP_GreyRoom_Floor_Elevator"), TEXT("MI_DefaultColorway"))},
+			{ELevelRoomKind::MainExit, MakeFloor(TEXT("BP_GreyRoom_Floor_Elevator"), TEXT("MI_DefaultColorway"))},
+			{ELevelRoomKind::BonusElevator, MakeFloor(TEXT("BP_GreyRoom_Floor_Elevator"), TEXT("MI_DefaultColorway"))},
+		};
+		Rooms.Ramp = TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyRamp>(TEXT("BP_GreyRoom_Ramp"), [](ALevelGreyRamp&) {}));
+		Rooms.Wall = MakeWall(TEXT("BP_GreyRoom_Wall"), FVector2D::ZeroVector);
+		Rooms.Doorway = MakeWall(TEXT("BP_GreyRoom_Doorway"), GetDefault<ALevelDoor>()->Size);
+	}
+
+	/** A stronger, bigger BP_Enemy (R14). */
+	UClass* MakeBoss(UClass* Enemy)
+	{
+		UPackage* Package = CreatePackage(BossPath);
+		Package->FullyLoad();
+		const FString Name = FPackageName::GetLongPackageAssetName(BossPath);
+		UBlueprint* Blueprint = FindObject<UBlueprint>(Package, *Name);
+		if (!Blueprint)
+		{
+			Blueprint = FKismetEditorUtilities::CreateBlueprint(Enemy, Package, FName(*Name), BPTYPE_Normal);
+			FAssetRegistryModule::AssetCreated(Blueprint);
+		}
+		FKismetEditorUtilities::CompileBlueprint(Blueprint);
+		AEnemyCharacter* Boss = CastChecked<AEnemyCharacter>(Blueprint->GeneratedClass->GetDefaultObject());
+		const AEnemyCharacter* Base = CastChecked<AEnemyCharacter>(Enemy->GetDefaultObject());
+		Boss->FindComponentByClass<UHealthComponent>()->MaxHealth = Base->FindComponentByClass<UHealthComponent>()->MaxHealth * BossHealthScale;
+		Boss->AttackStats = Base->AttackStats;
+		for (FAttackStatBonus& Stat : Boss->AttackStats)
+		{
+			if (Stat.Attribute == EAttackAttribute::DamagePhysical)
+			{
+				Stat.Value *= BossDamageScale;
+			}
+		}
+		Boss->GetRootComponent()->SetRelativeScale3D(FVector(BossSize));
+		HudAssetPackages::Save(*Blueprint);
+		return Blueprint->GeneratedClass;
+	}
+
+	void MakeFights(FLevelRoomsBiome& Rooms)
+	{
+		UClass* Enemy = LoadClass<AEnemyCharacter>(nullptr, EnemyClass);
+		Rooms.ArenaWavePool.Reset();
+		if (!Enemy)
+		{
+			UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: no enemy class %s"), EnemyClass);
+			return;
+		}
+		for (const TArray<int32>& Sizes : TArray<TArray<int32>>{{2}, {3}, {2, 2}})
+		{
+			FLevelArenaWaves& Fight = Rooms.ArenaWavePool.AddDefaulted_GetRef();
+			for (const int32 Size : Sizes)
+			{
+				FEnemyWave& Wave = Fight.Waves.AddDefaulted_GetRef();
+				Wave.Enemies.Add({Enemy, Size});
+			}
+		}
+		Rooms.BossClass = TSoftClassPtr<AEnemyCharacter>(MakeBoss(Enemy));
+	}
+}
+
+bool LevelRoomsContent::Apply(ULevelBiome& Biome)
+{
+	using namespace LevelRoomsContentImpl;
+	MakePieces(Biome.Rooms);
+	MakeFights(Biome.Rooms);
+	HudAssetPackages::Save(Biome);
+	const FVector NavCenter(0.0, 0.0, GetDefault<ULevelGenSettings>()->LayerHeight);
+	return LevelGenContent::MakeMap(MapPath, ALevelRoomsBuilder::StaticClass(), NavCenter, [&Biome](AActor& Actor)
+	{
+		CastChecked<ALevelRoomsBuilder>(&Actor)->Biome = &Biome;
+		return true;
+	});
+}
+
+#endif

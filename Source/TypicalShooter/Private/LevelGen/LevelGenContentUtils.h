@@ -1,0 +1,54 @@
+// Shared helpers of the level generation content commandlet (editor only): grey box prefab blueprints, maps.
+
+#pragma once
+
+#include "CoreMinimal.h"
+
+#if WITH_EDITOR
+
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "Engine/Blueprint.h"
+#include "Kismet2/KismetEditorUtilities.h"
+#include "UI/Style/HudAssetPackages.h"
+
+namespace LevelGenContent
+{
+	inline const TCHAR* Root = TEXT("/Game/LevelGen");
+
+	/** A blueprint of Parent under GreyBox/, compiled; Configure sets its class defaults. */
+	template <typename T>
+	UClass* MakePrefab(const FString& Name, TFunctionRef<void(T&)> Configure)
+	{
+		const FString PackagePath = FString::Printf(TEXT("%s/GreyBox/%s"), Root, *Name);
+		UPackage* Package = CreatePackage(*PackagePath);
+		Package->FullyLoad();
+		UBlueprint* Blueprint = FindObject<UBlueprint>(Package, *Name);
+		if (!Blueprint)
+		{
+			Blueprint = FKismetEditorUtilities::CreateBlueprint(T::StaticClass(), Package, FName(*Name), BPTYPE_Normal);
+			FAssetRegistryModule::AssetCreated(Blueprint);
+		}
+		FKismetEditorUtilities::CompileBlueprint(Blueprint);
+		Configure(*CastChecked<T>(Blueprint->GeneratedClass->GetDefaultObject()));
+		HudAssetPackages::Save(*Blueprint);
+		return Blueprint->GeneratedClass;
+	}
+
+	/** Sky, lights, a navmesh bounds volume around NavCenter, a player start. */
+	void AddEnvironment(UWorld& World, const FVector& NavCenter);
+
+	bool SaveMap(UWorld& World);
+
+	/** Creates the map at Path once (environment + a BuilderClass actor); then Configure on its builders and saves. */
+	bool MakeMap(const TCHAR* Path, UClass* BuilderClass, const FVector& NavCenter, TFunctionRef<bool(AActor&)> Configure);
+}
+
+class ULevelBiome;
+
+namespace LevelRoomsContent
+{
+	/** Fills Biome.Rooms (grey box pieces, arena waves, boss stub) and creates / updates the map Lvl_Rooms. */
+	bool Apply(ULevelBiome& Biome);
+}
+
+#endif

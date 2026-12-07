@@ -1,0 +1,314 @@
+// Tests for ALevelRoomsBuilder in a bare world: pieces and doors of the layout, players at the entrance elevator, the
+// main exit elevator open from the start, rebuild through it, clients build the same pieces (LevelRooms R6, R19, R20).
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "EngineUtils.h"
+#include "InteractionComponent.h"
+#include "InventoryComponent.h"
+#include "InventoryItem.h"
+#include "ItemsContainer.h"
+#include "ShootingTestFixture.h"
+#include "Engine/StaticMeshActor.h"
+#include "GameFramework/DefaultPawn.h"
+#include "GameFramework/PlayerController.h"
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelBuilder.h"
+#include "LevelGen/LevelExit.h"
+#include "Enemies/EnemyCharacter.h"
+#include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/Rooms/LevelBonusElevator.h"
+#include "PowerGrid/PowerSourceItems.h"
+#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/LevelRoomsBuilder.h"
+
+namespace LevelRoomsBuilderTest
+{
+	ULevelBiome* MakeBiome()
+	{
+		ULevelBiome* Biome = NewObject<ULevelBiome>();
+		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
+		Biome->Rooms.Floor = Piece;
+		Biome->Rooms.Ramp = Piece;
+		Biome->Rooms.Wall = Piece;
+		Biome->Rooms.Doorway = Piece;
+		return Biome;
+	}
+
+	ALevelRoomsBuilder* SpawnBuilder(UWorld& World, const ULevelBiome* Biome, const int32 Seed, const bool bGenerate)
+	{
+		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		Builder->Biome = Biome;
+		Builder->Seed = Seed;
+		Builder->bGenerateOnBeginPlay = bGenerate;
+		Builder->FinishSpawning(FTransform::Identity);
+		return Builder;
+	}
+
+	int32 CountHorizontalDoors(const FLevelRoomLayout& Layout)
+	{
+		return Layout.Doors.FilterByPredicate([](const FLevelDoor& Door) { return !LevelCells::IsVertical(Door.Dir); }).Num();
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsElevatorsTest, "TypicalShooter.LevelRooms.Elevators",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsBuilderTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	APlayerController* Controller = World.SpawnActor<APlayerController>();
+	APawn* Player = World.SpawnActor<ADefaultPawn>(FVector(0.f, 0.f, 5000.f), FRotator::ZeroRotator);
+	Controller->Possess(Player);
+
+	const ULevelBiome* Biome = MakeBiome();
+	ALevelRoomsBuilder* Builder = SpawnBuilder(World, Biome, 7, true);
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	if (!TestTrue(TEXT("Built"), Layout.Blocks.Num() > 0))
+	{
+		return false;
+	}
+	TestEqual(TEXT("A piece per layout piece"), Builder->GetPieces().Num(), LevelRoomPieces::Collect(Layout).Num());
+	TestTrue(TEXT("Pieces are tagged"), Builder->GetPieces()[0]->ActorHasTag(ALevelRoomsBuilder::PieceTag));
+	TestEqual(TEXT("A door slot per layout door"), Builder->GetDoors().Num(), Layout.Doors.Num());
+	int32 DoorActors = 0;
+	for (int32 Index = 0; Index < Layout.Doors.Num(); ++Index)
+	{
+		if (const ALevelDoor* Door = Builder->GetDoors()[Index])
+		{
+			++DoorActors;
+			TestEqual(TEXT("Door in its state"), Door->GetState(), Layout.Doors[Index].State);
+		}
+	}
+	TestEqual(TEXT("A door actor per door except stairs"), DoorActors, CountHorizontalDoors(Layout));
+
+	const FLevelCell Entrance = Layout.Blocks[Layout.Entrance].Cells[0];
+	TestEqual(TEXT("The player stands in the entrance elevator"), Builder->GetGeometry().FindCell(Player->GetActorLocation()), Entrance);
+	if (!TestEqual(TEXT("Exits: the main elevator, then the bonus ones"), Builder->GetExits().Num(), 1 + Layout.BonusElevators.Num()))
+	{
+		return false;
+	}
+	ALevelExit* Exit = Builder->GetExits()[0];
+	TestTrue(TEXT("The main exit is open from the start"), Exit->IsOpen());
+	TestEqual(TEXT("It stands in the main exit elevator"), Builder->GetGeometry().FindCell(Exit->GetActorLocation()),
+		Layout.Blocks[Layout.MainExit].Cells[0]);
+
+	// A client builds the same pieces from the replicated info.
+	ALevelRoomsBuilder* Client = SpawnBuilder(World, nullptr, 0, false);
+	Client->ApplyBuildInfo(Builder->GetBuildInfo());
+	TestEqual(TEXT("Client builds the same pieces"), Client->GetPieces().Num(), Builder->GetPieces().Num());
+	TestTrue(TEXT("Client spawns no doors"), Client->GetDoors().IsEmpty());
+	Client->Destroy();
+
+	const int32 FirstSeed = Layout.Seed;
+	TWeakObjectPtr<AActor> OldPiece = Builder->GetPieces()[0];
+	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
+	Fixture.Tick(0.05f);
+	TestEqual(TEXT("Next level"), Builder->GetLevelNumber(), 1);
+	TestEqual(TEXT("Seed = hash(run seed, level, exit)"), Builder->GetLayout().Seed, ALevelBuilder::MakeLevelSeed(7, 1, 0));
+	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);
+	TestFalse(TEXT("Old pieces are gone"), OldPiece.IsValid());
+	TestEqual(TEXT("The player stands in the new entrance"), Builder->GetGeometry().FindCell(Player->GetActorLocation()),
+		Builder->GetLayout().Blocks[Builder->GetLayout().Entrance].Cells[0]);
+	TestTrue(TEXT("The same pawn"), Controller->GetPawn() == Player);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsLockedDoorsTest, "TypicalShooter.LevelRooms.LockedDoors",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelRoomsLockedDoorsTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsBuilderTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, MakeBiome(), 0, false);
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	// A level with a mechanism door.
+	int32 Spot = INDEX_NONE;
+	for (int32 Seed = 1; Seed <= 20 && Spot == INDEX_NONE; ++Seed)
+	{
+		Builder->GenerateAndBuild(Seed);
+		Spot = Layout.Mechanisms.IndexOfByPredicate([](const FLevelMechanismSpot& Item) { return Item.Door != INDEX_NONE; });
+	}
+	if (!TestNotEqual(TEXT("Some level has a mechanism door"), Spot, int32(INDEX_NONE)))
+	{
+		return false;
+	}
+	TestEqual(TEXT("A mechanism per spot"), Builder->GetMechanisms().Num(), Layout.Mechanisms.Num());
+	const FLevelMechanismSpot& Mechanism = Layout.Mechanisms[Spot];
+	ALevelMechanism* Actor = Builder->GetMechanisms()[Spot];
+	ALevelDoor* Door = Builder->GetDoors()[Mechanism.Door];
+	TestTrue(TEXT("The mechanism stands on its cell"), Builder->GetGeometry().FindCell(Actor->GetActorLocation()) == Mechanism.Cell);
+	TestEqual(TEXT("Its door is a mechanism door"), Door->GetState(), ELevelDoorState::Mechanism);
+	TestFalse(TEXT("Sealed until powered"), Door->IsUnsealed() || Door->IsOpen());
+
+	AItemsContainer* Key = Builder->GetKeyContainers()[Spot];
+	if (!TestNotNull(TEXT("A key container"), Key))
+	{
+		return false;
+	}
+	TestTrue(TEXT("The key lies in the key block"), Layout.GetBlockAt(Builder->GetGeometry().FindCell(Key->GetActorLocation())) == Mechanism.KeyBlock);
+	const TArray<TPair<UInventoryItem*, FHhAxialCoord>> Keys = Key->InventoryComponent->GetPlacedItems();
+	if (!TestEqual(TEXT("One soul inside"), Keys.Num(), 1))
+	{
+		return false;
+	}
+	Key->InventoryComponent->TransferItemToFreeLocation(Keys[0].Key, Actor->InventoryComponent);
+	TestTrue(TEXT("The soul powers the mechanism"), Actor->IsActive());
+	TestTrue(TEXT("The mechanism unseals its door"), Door->IsUnsealed());
+
+	for (int32 Index = 0; Index < Layout.Doors.Num(); ++Index)
+	{
+		if (Layout.Doors[Index].State == ELevelDoorState::Broken)
+		{
+			TestFalse(TEXT("Broken doors stay closed"), Builder->GetDoors()[Index]->IsOpen());
+		}
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsSecretRoomTest, "TypicalShooter.LevelRooms.SecretRoom",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsBuilderTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	ULevelBiome* Biome = MakeBiome();
+	FEnemyWave Wave;
+	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+	Biome->Rooms.ArenaWavePool = {{{Wave}}};
+	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	Builder->Biome = Biome;
+	Builder->bGenerateOnBeginPlay = false;
+	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f, 1.f, 0.f);
+	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 1.f, 0.f);
+	Builder->FinishSpawning(FTransform::Identity);
+	Builder->GenerateAndBuild(3);
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+
+	const int32 ArenaBlocks = Layout.Blocks.FilterByPredicate([](const FLevelBlock& Block) { return Block.IsArena(); }).Num();
+	TestEqual(TEXT("An arena actor per arena block"), Builder->GetArenas().Num(), ArenaBlocks);
+	const int32 SecretRoom = Layout.Blocks.IndexOfByPredicate([](const FLevelBlock& Block) { return Block.Kind == ELevelRoomKind::Secret; });
+	if (!TestNotEqual(TEXT("A secret room"), SecretRoom, int32(INDEX_NONE)))
+	{
+		return false;
+	}
+	const int32 ArenaBlock = Layout.Blocks[SecretRoom].Owner;
+	ALevelArena* Arena = *Builder->GetArenas().FindByPredicate([&](const ALevelArena* Item) { return Item->Cells == Layout.Blocks[ArenaBlock].Cells; });
+	const int32 SecretDoorIndex = Layout.FindDoor(SecretRoom, ArenaBlock);
+	ALevelDoor* SecretDoor = Builder->GetDoors()[SecretDoorIndex];
+	TestEqual(TEXT("The secret wall is a secret door"), SecretDoor->GetState(), ELevelDoorState::Secret);
+	TestTrue(TEXT("The arena opens it"), Arena->SecretDoors.Contains(SecretDoor));
+	TestEqual(TEXT("The arena locks its arena doors"), Arena->Doors.Num(),
+		Layout.GetDoorsOf(ArenaBlock).FilterByPredicate([&](int32 Door) { return Layout.Doors[Door].State == ELevelDoorState::Arena; }).Num());
+	const int32 RewardCount = Layout.Rewards.FilterByPredicate([&](const FLevelRewardSpot& Reward) { return Reward.Arena == ArenaBlock; }).Num();
+	TestEqual(TEXT("The arena carries its rewards"), Arena->Rewards.Num(), RewardCount);
+	TestEqual(TEXT("Waves from the biome's pool"), Arena->Waves.Num(), 1);
+
+	APawn* Player = World.SpawnActor<ADefaultPawn>(Builder->GetGeometry().GetCellLocation(Layout.Blocks[ArenaBlock].Cells[0]) + FVector(0.f, 0.f, 90.f), FRotator::ZeroRotator);
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("Entering starts the fight"), Arena->IsFighting());
+	TestFalse(TEXT("The secret wall stays shut"), SecretDoor->IsOpen());
+	Fixture.Tick(2.f);
+	for (TActorIterator<AEnemyCharacter> It(&World); It; ++It)
+	{
+		It->Destroy();
+	}
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("Cleared"), Arena->IsCleared());
+	TestTrue(TEXT("The secret wall opens"), SecretDoor->IsOpen());
+	const FLevelCell SecretCell = Layout.Blocks[SecretRoom].Cells[0];
+	TestTrue(TEXT("A reward waits in the secret room"), Arena->GetRewardContainers().ContainsByPredicate([&](const AItemsContainer* Container)
+	{
+		return Builder->GetGeometry().FindCell(Container->GetActorLocation()) == SecretCell;
+	}));
+	Player->Destroy();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsBonusElevatorTest, "TypicalShooter.LevelRooms.BonusElevator",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsBuilderTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	ULevelBiome* Biome = MakeBiome();
+	FEnemyWave Wave;
+	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+	Biome->Rooms.ArenaWavePool = {{{Wave}}};
+	Biome->Rooms.BossClass = AEnemyCharacter::StaticClass();
+	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	Builder->Biome = Biome;
+	Builder->Seed = 5;
+	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f, 0.f, 1.f);
+	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 0.f, 1.f);
+	Builder->Rooms.ElevatorQualityStep = FLevelSizeRange(2, 2);
+	Builder->FinishSpawning(FTransform::Identity);
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	if (!TestTrue(TEXT("Bonus elevators"), Layout.BonusElevators.Num() > 0))
+	{
+		return false;
+	}
+	TestEqual(TEXT("A bonus elevator actor per spot"), Builder->GetBonusElevators().Num(), Layout.BonusElevators.Num());
+	TestEqual(TEXT("An exit per elevator"), Builder->GetExits().Num(), 1 + Layout.BonusElevators.Num());
+	ALevelBonusElevator* Elevator = Builder->GetBonusElevators()[0];
+	ALevelExit* Exit = Builder->GetExits()[1];
+	const FLevelBonusElevator& Spot = Layout.BonusElevators[0];
+	TestFalse(TEXT("Its exit is closed"), Exit->IsOpen());
+	TestTrue(TEXT("The exit stands in the elevator"), Builder->GetGeometry().FindCell(Exit->GetActorLocation()) == Layout.Blocks[Spot.Block].Cells[0]);
+	TestEqual(TEXT("Mechanisms by quality step 2"), Elevator->Mechanisms.Num(), Builder->GetLayout().Mechanisms.FilterByPredicate(
+		[&Spot](const FLevelMechanismSpot& Item) { return Item.Elevator == Spot.Block; }).Num());
+	TestEqual(TEXT("Step 2: an extra wave, then the boss"), Elevator->GetFightWaves().Num(), 2);
+	TestEqual(TEXT("Its door is an elevator door"), Elevator->Door ? Elevator->Door->GetState() : ELevelDoorState::Open, ELevelDoorState::Elevator);
+
+	ALevelArena* Arena = Elevator->Arena;
+	APawn* Player = World.SpawnActor<ADefaultPawn>(Builder->GetGeometry().GetCellLocation(Arena->Cells[0]) + FVector(0.f, 0.f, 90.f), FRotator::ZeroRotator);
+	auto FightToTheEnd = [&]()
+	{
+		for (int32 Step = 0; Step < 20 && Arena->IsFighting(); ++Step)
+		{
+			Fixture.Tick(1.f);
+			for (TActorIterator<AEnemyCharacter> It(&World); It; ++It)
+			{
+				It->Destroy();
+			}
+		}
+		Fixture.Tick(0.5f);
+	};
+	Fixture.Tick(0.5f);
+	FightToTheEnd();
+	TestTrue(TEXT("The arena is cleared"), Arena->IsCleared());
+	TestEqual(TEXT("Unpowered: waiting"), Elevator->GetState(), ELevelBonusElevatorState::Waiting);
+	for (ALevelMechanism* Mechanism : Elevator->Mechanisms)
+	{
+		Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+	}
+	TestEqual(TEXT("Powered: launched"), Elevator->GetState(), ELevelBonusElevatorState::Launched);
+	TestTrue(TEXT("The arena fights again"), Arena->IsFighting());
+	TestTrue(TEXT("Its doors are locked"), Arena->Doors.IsEmpty() || Arena->Doors[0]->IsArenaLocked());
+	FightToTheEnd();
+	TestEqual(TEXT("The boss is dead: open"), Elevator->GetState(), ELevelBonusElevatorState::Open);
+	TestEqual(TEXT("Two fights"), Arena->GetFightsOver(), 2);
+	TestTrue(TEXT("The elevator door opens"), Elevator->Door->IsUnsealed());
+	TestTrue(TEXT("The exit opens"), Exit->IsOpen());
+	const AItemsContainer* Reward = Elevator->GetRewardContainer();
+	if (TestNotNull(TEXT("The special reward"), Reward))
+	{
+		TestTrue(TEXT("In the elevator"), Builder->GetGeometry().FindCell(Reward->GetActorLocation()) == Layout.Blocks[Spot.Block].Cells[0]);
+		TestEqual(TEXT("Of the elevator's quality"), Reward->LootRarity, Spot.Quality);
+	}
+	Player->Destroy();
+	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
+	Fixture.Tick(0.05f);
+	TestEqual(TEXT("The elevator leads on"), Builder->GetLevelNumber(), 1);
+	TestEqual(TEXT("Seed of exit 1"), Builder->GetLayout().Seed, ALevelBuilder::MakeLevelSeed(5, 1, 1));
+	return true;
+}
+
+#endif

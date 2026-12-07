@@ -1,0 +1,208 @@
+#include "LevelGen/Rooms/LevelRoomZones.h"
+
+#include "LevelGen/Rooms/LevelRoomGraph.h"
+#include "LevelGen/Rooms/LevelRoomsParams.h"
+
+namespace LevelRoomZonesImpl
+{
+	/** Tries per wanted block before a zone gives up growing (it keeps what it has). */
+	constexpr int32 TriesPerBlock = 6;
+	/** Extra blocks a zone may grow when what comes after it (arena / exit) does not fit. */
+	constexpr int32 ExtraGrowth = 8;
+
+	/** Corridors and normal rooms of the zone (its anchors). */
+	TArray<int32> FindZoneBlocks(const FLevelRoomLayout& Layout, const int32 Zone)
+	{
+		TArray<int32> Blocks;
+		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
+		{
+			const FLevelBlock& Block = Layout.Blocks[Id];
+			if (Block.Zone == Zone && (Block.IsCorridor() || Block.Kind == ELevelRoomKind::Normal))
+			{
+				Blocks.Add(Id);
+			}
+		}
+		return Blocks;
+	}
+
+	TArray<int32> FindCorridors(const FLevelRoomLayout& Layout, const int32 Zone)
+	{
+		TArray<int32> Corridors;
+		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
+		{
+			if (Layout.Blocks[Id].IsCorridor() && (Zone == INDEX_NONE || Layout.Blocks[Id].Zone == Zone))
+			{
+				Corridors.Add(Id);
+			}
+		}
+		return Corridors;
+	}
+
+	/** One more corridor or normal room attached to a random block of the zone; INDEX_NONE if it did not fit. */
+	int32 GrowOne(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const TArray<int32>& ZoneBlocks, FRandomStream& Random)
+	{
+		if (ZoneBlocks.IsEmpty())
+		{
+			return INDEX_NONE;
+		}
+		const int32 Anchor = ZoneBlocks[Random.RandRange(0, ZoneBlocks.Num() - 1)];
+		const bool bFromCorridor = Layout.Blocks[Anchor].IsCorridor();
+		const bool bCorridor = !bFromCorridor || Random.FRand() < Params.CorridorChance;
+		const bool bStairs = bFromCorridor && bCorridor && Params.LayerCount > 1 && Random.FRand() < Params.StairsChance;
+		const FLevelSizeRange& Size = bCorridor ? Params.CorridorLength : Params.NormalSize;
+		return LevelRooms::AttachBlock(Layout, Anchor, bCorridor ? ELevelRoomKind::Corridor : ELevelRoomKind::Normal, Size.Min, Size.Roll(Random),
+			Zone, ELevelDoorState::Open, bStairs ? ELevelAttachDirs::Vertical : ELevelAttachDirs::Faces, Random);
+	}
+
+	/** A zone of corridors and normal rooms growing from Root (the entrance or the arena before it); false if nothing fits. */
+	bool GrowZone(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const int32 Root, const ELevelDoorState RootDoor,
+		FRandomStream& Random)
+	{
+		const int32 First = LevelRooms::AttachBlock(Layout, Root, ELevelRoomKind::Corridor, Params.CorridorLength.Min,
+			Params.CorridorLength.Roll(Random), Zone, RootDoor, ELevelAttachDirs::Faces, Random);
+		if (First == INDEX_NONE)
+		{
+			return false;
+		}
+		TArray<int32> ZoneBlocks{First};
+		const int32 Target = Params.ZoneBlocks.Roll(Random);
+		for (int32 Try = 0; Try < Target * TriesPerBlock && ZoneBlocks.Num() < Target; ++Try)
+		{
+			const int32 Block = GrowOne(Layout, Params, Zone, ZoneBlocks, Random);
+			if (Block != INDEX_NONE)
+			{
+				ZoneBlocks.Add(Block);
+			}
+		}
+		return true;
+	}
+
+	/** A block of Kind after the zone's corridor farthest from the entrance (the next that fits); INDEX_NONE if none fits. */
+	int32 PlaceAfterZone(FLevelRoomLayout& Layout, const int32 Zone, const ELevelRoomKind Kind, const FLevelSizeRange& Size,
+		const ELevelDoorState Door, FRandomStream& Random)
+	{
+		const TMap<int32, int32> Distances = LevelRoomGraph::FindDistances(Layout, Layout.Entrance, LevelRoomGraph::AnyConnection);
+		TArray<int32> Corridors = FindCorridors(Layout, Zone);
+		Corridors.StableSort([&Distances](const int32 A, const int32 B) { return Distances.FindRef(A) > Distances.FindRef(B); });
+		for (const int32 Corridor : Corridors)
+		{
+			const int32 Block = LevelRooms::AttachBlock(Layout, Corridor, Kind, Size.Min, Size.Roll(Random), Zone, Door, ELevelAttachDirs::Faces, Random);
+			if (Block != INDEX_NONE)
+			{
+				return Block;
+			}
+		}
+		return INDEX_NONE;
+	}
+
+	/** PlaceAfterZone; while it does not fit the zone grows one more block (ExtraGrowth times at most). */
+	int32 PlaceAfterGrownZone(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const ELevelRoomKind Kind,
+		const FLevelSizeRange& Size, const ELevelDoorState Door, FRandomStream& Random)
+	{
+		for (int32 Extra = 0; Extra <= ExtraGrowth; ++Extra)
+		{
+			const int32 Block = PlaceAfterZone(Layout, Zone, Kind, Size, Door, Random);
+			if (Block != INDEX_NONE)
+			{
+				return Block;
+			}
+			GrowOne(Layout, Params, Zone, FindZoneBlocks(Layout, Zone), Random);
+		}
+		return INDEX_NONE;
+	}
+
+	void PlaceSmallArenas(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+	{
+		for (int32 Index = 0; Index < Params.SmallArenaCount; ++Index)
+		{
+			TArray<int32> Corridors = FindCorridors(Layout, INDEX_NONE);
+			for (int32 Shuffle = Corridors.Num() - 1; Shuffle > 0; --Shuffle)
+			{
+				Corridors.Swap(Shuffle, Random.RandRange(0, Shuffle));
+			}
+			for (const int32 Corridor : Corridors)
+			{
+				if (LevelRooms::AttachBlock(Layout, Corridor, ELevelRoomKind::SmallArena, Params.SmallArenaSize.Min, Params.SmallArenaSize.Roll(Random),
+					Layout.Blocks[Corridor].Zone, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random) != INDEX_NONE)
+				{
+					break;
+				}
+			}
+		}
+	}
+
+	bool PlaceEntrance(FLevelRoomLayout& Layout, FRandomStream& Random)
+	{
+		const TArray<FLevelCell> Cells = Layout.Space.GetCells();
+		if (Cells.IsEmpty())
+		{
+			return false;
+		}
+		Layout.Entrance = Layout.AddBlock(ELevelRoomKind::Entrance, {Cells[Random.RandRange(0, Cells.Num() - 1)]}, 0);
+		return true;
+	}
+}
+
+namespace LevelRooms
+{
+	bool BuildPlan(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+	{
+		using namespace LevelRoomZonesImpl;
+		Layout.Space.Radius = Params.Radius;
+		Layout.Space.LayerCount = Params.LayerCount;
+		if (!PlaceEntrance(Layout, Random))
+		{
+			return false;
+		}
+		int32 Root = Layout.Entrance;
+		ELevelDoorState RootDoor = ELevelDoorState::Open;
+		for (int32 Zone = 0; Zone <= Params.ArenaCount; ++Zone)
+		{
+			if (!GrowZone(Layout, Params, Zone, Root, RootDoor, Random))
+			{
+				return false;
+			}
+			const bool bLast = Zone == Params.ArenaCount;
+			const int32 Next = bLast
+				? PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::MainExit, {1, 1}, ELevelDoorState::Unlocked, Random)
+				: PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::BigArena, Params.BigArenaSize, ELevelDoorState::Arena, Random);
+			if (Next == INDEX_NONE)
+			{
+				return false;
+			}
+			if (bLast)
+			{
+				Layout.MainExit = Next;
+			}
+			else
+			{
+				Layout.BigArenas.Add(Next);
+			}
+			Root = Next;
+			RootDoor = ELevelDoorState::Arena;
+		}
+		PlaceSmallArenas(Layout, Params, Random);
+		PruneDeadEndCorridors(Layout);
+		return true;
+	}
+
+	void PruneDeadEndCorridors(FLevelRoomLayout& Layout)
+	{
+		while (true)
+		{
+			TArray<int32> DeadEnds;
+			for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
+			{
+				if (Layout.Blocks[Id].IsCorridor() && Layout.GetLinkedBlocks(Id).Num() < 2)
+				{
+					DeadEnds.Add(Id);
+				}
+			}
+			if (DeadEnds.IsEmpty())
+			{
+				return;
+			}
+			Layout.RemoveBlocks(DeadEnds);
+		}
+	}
+}

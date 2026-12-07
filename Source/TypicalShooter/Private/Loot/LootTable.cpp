@@ -34,7 +34,7 @@ float FLootRarityEntry::GetWeight(const int32 Level) const
 	return Curve && Curve->GetNumKeys() > 0 ? Curve->Eval(static_cast<float>(ULootSettings::ClampLevel(Level))) : 1.f;
 }
 
-TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 Seed) const
+TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 Seed, const int32 ForcedRarity) const
 {
 	using namespace LootTablePrivate;
 	FRandomStream Stream(Seed);
@@ -51,7 +51,8 @@ TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 S
 		{
 			break;
 		}
-		const int32 RarityIndex = LootRandom::PickWeightedIndex(Stream, RarityPicks);
+		const int32 Picked = LootRandom::PickWeightedIndex(Stream, RarityPicks);
+		const int32 RarityIndex = ForcedRarity != INDEX_NONE && !Rarities.IsEmpty() ? FMath::Clamp(ForcedRarity, 0, Rarities.Num() - 1) : Picked;
 		FLootGenerationParams Params;
 		Params.Level = ClampedLevel;
 		Params.Seed = static_cast<int32>(Stream.GetUnsignedInt());

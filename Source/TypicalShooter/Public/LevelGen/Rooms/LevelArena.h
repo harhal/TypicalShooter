@@ -1,0 +1,131 @@
+// An arena of a layered level (LevelRooms R9, R10): a player entering it starts the fight - its doors lock, a wave
+// spawner plays its waves on its cells; when they are dead the doors unlock and, the first time, its rewards appear and
+// its secret walls open. A bonus elevator starts a second fight (the boss) through StartFight. Server only.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "Enemies/EnemyWaveSpawner.h"
+#include "LevelGen/Rooms/LevelCell.h"
+#include "LevelGen/Rooms/LevelRoomGeometry.h"
+#include "LevelArena.generated.h"
+
+class AItemsContainer;
+class ALevelArena;
+class ALevelDoor;
+class ULootTable;
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelArenaFightOver, ALevelArena*);
+
+/** A reward container the arena spawns after its first fight. */
+USTRUCT()
+struct TYPICALSHOOTER_API FLevelArenaReward
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FVector Location = FVector::ZeroVector;
+
+	/** Rarity rank (index into the loot table's rarities). */
+	UPROPERTY()
+	int32 Quality = 0;
+
+	UPROPERTY()
+	int32 Seed = 1;
+};
+
+UENUM()
+enum class ELevelArenaState : uint8
+{
+	Idle,
+	Fighting,
+	Cleared,
+};
+
+UCLASS()
+class TYPICALSHOOTER_API ALevelArena : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ALevelArena();
+
+	virtual void Tick(float DeltaSeconds) override;
+
+	// Set by the builder before FinishSpawning.
+	TArray<FLevelCell> Cells;
+	FLevelRoomGeometry Geometry;
+
+	/** Waves of the first fight (entering the arena). */
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	TArray<FEnemyWave> Waves;
+
+	/** Doors that lock during fights. */
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	TArray<TObjectPtr<ALevelDoor>> Doors;
+
+	/** Secret walls that open after the first fight. */
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	TArray<TObjectPtr<ALevelDoor>> SecretDoors;
+
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	TArray<FLevelArenaReward> Rewards;
+
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	TObjectPtr<const ULootTable> LootTable;
+
+	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 1, ClampMax = 100))
+	int32 LootLevel = 1;
+
+	/** Reward containers; none = AItemsContainer. */
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	TSubclassOf<AItemsContainer> ContainerClass;
+
+	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 0))
+	float FirstWaveDelay = 1.5f;
+
+	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 0))
+	float WaveDelay = 2.f;
+
+	ELevelArenaState GetState() const { return State; }
+	bool IsFighting() const { return State == ELevelArenaState::Fighting; }
+	bool IsCleared() const { return State == ELevelArenaState::Cleared; }
+	int32 GetFightsOver() const { return FightsOver; }
+
+	/** Some non-enemy pawn stands on a cell of the arena. */
+	bool IsPlayerInside() const;
+
+	/** Starts a fight with InWaves (locks the doors); false while a fight goes on. */
+	bool StartFight(const TArray<FEnemyWave>& InWaves);
+
+	/** After every fight, when its enemies are dead and the doors unlocked. */
+	FOnLevelArenaFightOver& GetFightOverDelegate() { return FightOver; }
+
+	AEnemyWaveSpawner* GetSpawner() const { return Spawner; }
+	const TArray<TObjectPtr<AItemsContainer>>& GetRewardContainers() const { return RewardContainers; }
+
+protected:
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+private:
+	void OnSpawnerCleared();
+	void FinishFight();
+	void SetDoorsLocked(bool bLocked);
+	void SpawnRewards();
+
+	UPROPERTY(Transient)
+	TObjectPtr<AEnemyWaveSpawner> Spawner;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AItemsContainer>> RewardContainers;
+
+	ELevelArenaState State = ELevelArenaState::Idle;
+	int32 FightsOver = 0;
+	FOnLevelArenaFightOver FightOver;
+
+	/** Players are sensed this often. */
+	static constexpr float SenseInterval = 0.25f;
+	/** Enemies spread over this share of the tile size around a cell centre. */
+	static constexpr float SpawnSpreadShare = 0.25f;
+};

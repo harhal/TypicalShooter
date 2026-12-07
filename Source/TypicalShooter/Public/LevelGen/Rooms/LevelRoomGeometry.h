@@ -1,0 +1,25 @@
+// Where the cells of a layered level stand in the world (LevelRooms R1, R20).
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "LevelGen/Rooms/LevelCell.h"
+
+/** World placement of layered cells: tile size and layer height, cm. Faces map to yaw 60 * face index (as FLevelGeometry). */
+struct TYPICALSHOOTER_API FLevelRoomGeometry
+{
+	float TileSize = 800.f;
+	float LayerHeight = 600.f;
+
+	/** Geometry from the project's level generation settings. */
+	static FLevelRoomGeometry FromSettings();
+
+	/** Centre of Cell's floor. */
+	FVector GetCellLocation(const FLevelCell& Cell) const;
+
+	/** Middle of a face of Cell on its floor, +X pointing out of Cell. */
+	FTransform GetFaceTransform(const FLevelCell& Cell, ELevelCellDir Face) const;
+
+	/** Cell whose space holds Location (its floor at or below, less than a layer down). */
+	FLevelCell FindCell(const FVector& Location) const;
+};

@@ -1,0 +1,21 @@
+// Arena rewards and bonuses: reward spots, upgraded rewards, secret rooms, bonus elevators (LevelRooms R10, R11).
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "LevelGen/Rooms/LevelRoomLayout.h"
+
+struct FLevelRoomsParams;
+
+namespace LevelRooms
+{
+	/**
+	 * After BuildPlan, before AssignDoors. Every arena (big and small, in block order) gets a Base reward on its most inner
+	 * cell (quality: Big/SmallArenaQuality), then rolls its three bonuses independently: an Upgraded reward on another
+	 * cell (+BonusQualityStep), a Secret room (one free cell next to the arena, Secret door, reward inside, +BonusQualityStep)
+	 * and a BonusElevator (one free cell next to the arena, Elevator door, Elevator reward inside, +ElevatorQualityStep,
+	 * ElevatorMechanismsByStep mechanisms on free arena cells, an extra wave from ElevatorExtraWaveStep). A room bonus
+	 * with no free cell next to the arena is skipped. All rolls are made whether or not they fit (stable random sequence).
+	 */
+	TYPICALSHOOTER_API void PlaceArenaRewards(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random);
+}

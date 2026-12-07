@@ -45,8 +45,12 @@ class TYPICALSHOOTER_API ULootTable : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
-	/** Item manifests for a loot level; the same (table, level, seed) always gives the same items. */
-	TArray<FInventoryItemManifest> Roll(int32 Level, int32 Seed) const;
+	/**
+	 * Item manifests for a loot level; the same (table, level, seed, rarity) always gives the same items. ForcedRarity:
+	 * every item gets Rarities[ForcedRarity] (clamped to the last entry: a quality rank, LevelRooms R10) instead of a
+	 * weighted pick; INDEX_NONE = picked by weight.
+	 */
+	TArray<FInventoryItemManifest> Roll(int32 Level, int32 Seed, int32 ForcedRarity = INDEX_NONE) const;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot")
 	FLootIntRange ItemCount = FLootIntRange(1, 3);

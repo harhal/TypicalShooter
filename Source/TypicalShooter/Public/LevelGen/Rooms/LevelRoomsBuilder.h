@@ -1,0 +1,157 @@
+﻿// Generates a layered level (LevelRooms) from a biome and builds it in the world: static pieces on every machine, doors,
+// elevator exits and (server) the gameplay actors; using an exit rebuilds in place with the next level's parameters.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "LevelGen/LevelParams.h"
+#include "LevelGen/Rooms/LevelRoomGeometry.h"
+#include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/LevelRoomsParams.h"
+#include "LevelRoomsBuilder.generated.h"
+
+class AItemsContainer;
+class ALevelArena;
+class ALevelBonusElevator;
+class ALevelDoor;
+class ALevelExit;
+class ALevelMechanism;
+class ULevelBiome;
+
+UCLASS()
+class TYPICALSHOOTER_API ALevelRoomsBuilder : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	/** Tag on spawned static pieces. */
+	static const FName PieceTag;
+
+	ALevelRoomsBuilder();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	TObjectPtr<const ULevelBiome> Biome;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	FLevelRoomsParams Rooms;
+
+	/** Seed of the first level; 0 = random. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	int32 Seed = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	bool bGenerateOnBeginPlay = true;
+
+	/** Where the exits may lead: each exit takes one, different ones while there are enough; empty = this biome and rooms. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	TArray<FLevelParams> NextLevelOptions;
+
+	/** Server: generates a layout with InSeed (0 = random), builds it and moves the players to the entrance. */
+	UFUNCTION(BlueprintCallable, Category = "Level Generation")
+	bool GenerateAndBuild(int32 InSeed);
+
+	/** Destroys everything the last build spawned. */
+	UFUNCTION(BlueprintCallable, Category = "Level Generation")
+	void Clear();
+
+	/** Floor centre of the entrance elevator. */
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	FVector GetEntranceLocation() const;
+
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	int32 GetLevelNumber() const { return LevelNumber; }
+
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	int32 GetRunSeed() const { return RunSeed; }
+
+	/** Client: generates the layout of Info and builds its static pieces; a build number already applied is ignored. */
+	void ApplyBuildInfo(const FLevelBuildInfo& Info);
+	const FLevelBuildInfo& GetBuildInfo() const { return BuildInfo; }
+
+	const FLevelRoomLayout& GetLayout() const { return Layout; }
+	const FLevelRoomGeometry& GetGeometry() const { return Geometry; }
+	const TArray<TObjectPtr<AActor>>& GetPieces() const { return Pieces; }
+	/** Server: a door actor per layout door (nullptr for stairs), by layout door index. */
+	const TArray<TObjectPtr<ALevelDoor>>& GetDoors() const { return Doors; }
+	/** Server: a mechanism per layout mechanism spot. */
+	const TArray<TObjectPtr<ALevelMechanism>>& GetMechanisms() const { return Mechanisms; }
+	/** Server: containers holding the mechanisms' keys, by layout mechanism spot (nullptr without a key block). */
+	const TArray<TObjectPtr<AItemsContainer>>& GetKeyContainers() const { return KeyContainers; }
+	/** Server: an arena actor per arena block, in block order. */
+	const TArray<TObjectPtr<ALevelArena>>& GetArenas() const { return Arenas; }
+	/** Server: by the layout's bonus elevators. */
+	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
+	/** Server: the main exit first, then the bonus elevators' exits. */
+	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+private:
+	void BuildPieces(const FLevelRoomLayout& Built);
+	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
+	FTransform GetPieceTransform(const struct FLevelRoomPiece& Piece) const;
+	void SetUpDoors();
+	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
+	void SetUpMechanisms();
+	ALevelMechanism* SpawnMechanism(const struct FLevelMechanismSpot& Spot);
+	AItemsContainer* SpawnKeyContainer(const FLevelMechanismSpot& Spot, const ALevelMechanism& Mechanism, int32 KeysInBlock);
+	void OnMechanismChanged(ALevelMechanism* Mechanism);
+	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
+	void SetUpArenas();
+	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random);
+	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
+	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
+	/** An exit in the main exit elevator, open from the start (R6, R11). */
+	void SetUpExits();
+	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
+	TArray<FLevelParams> GetShuffledOptions() const;
+	void MovePlayersToEntrance() const;
+	void OnExitUsed(const ALevelExit* Exit);
+	void TravelThroughPendingExit();
+
+	UFUNCTION()
+	void OnRep_BuildInfo();
+
+	UPROPERTY(ReplicatedUsing = OnRep_BuildInfo)
+	FLevelBuildInfo BuildInfo;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AActor>> Pieces;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelDoor>> Doors;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelExit>> Exits;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelMechanism>> Mechanisms;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AItemsContainer>> KeyContainers;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelArena>> Arenas;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelBonusElevator>> BonusElevators;
+
+	FLevelRoomLayout Layout;
+	FLevelRoomGeometry Geometry;
+	int32 AppliedBuildNumber = 0;
+	int32 RunSeed = 0;
+	int32 LevelNumber = 0;
+	int32 PendingExit = INDEX_NONE;
+
+	/** An exit stands this far inside its elevator from the wall it covers. */
+	static constexpr float ExitInset = 20.f;
+	/** A door mechanism stands this share of the tile size from its cell's centre towards the door. */
+	static constexpr float MechanismOffsetShare = 0.3f;
+	/** Several keys in one cell are spread this far apart. */
+	static constexpr float KeySpacing = 120.f;
+};

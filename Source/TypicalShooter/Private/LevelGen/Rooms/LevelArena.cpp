@@ -1,0 +1,143 @@
+#include "LevelGen/Rooms/LevelArena.h"
+
+#include "EngineUtils.h"
+#include "ItemsContainer.h"
+#include "TypicalShooter.h"
+#include "Enemies/EnemyCharacter.h"
+#include "GameFramework/Pawn.h"
+#include "LevelGen/Rooms/LevelDoor.h"
+#include "Loot/LootTable.h"
+
+ALevelArena::ALevelArena()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickInterval = SenseInterval;
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+}
+
+void ALevelArena::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (HasAuthority() && State == ELevelArenaState::Idle && IsPlayerInside())
+	{
+		StartFight(Waves);
+	}
+}
+
+bool ALevelArena::IsPlayerInside() const
+{
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	{
+		if (!It->IsA<AEnemyCharacter>() && Cells.Contains(Geometry.FindCell(It->GetActorLocation())))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves)
+{
+	if (State == ELevelArenaState::Fighting)
+	{
+		return false;
+	}
+	State = ELevelArenaState::Fighting;
+	SetDoorsLocked(true);
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: fight %d starts (%d waves)"), *GetName(), FightsOver + 1, InWaves.Num());
+	if (!AEnemyWaveSpawner::AreWavesEnabled())
+	{
+		FinishFight();
+		return true;
+	}
+	const FTransform Transform(GetActorLocation());
+	Spawner = GetWorld()->SpawnActorDeferred<AEnemyWaveSpawner>(AEnemyWaveSpawner::StaticClass(), Transform, this);
+	Spawner->Waves = InWaves;
+	Spawner->bLoopWaves = false;
+	Spawner->FirstWaveDelay = FirstWaveDelay;
+	Spawner->WaveDelay = WaveDelay;
+	Spawner->SpawnRadius = Geometry.TileSize * SpawnSpreadShare;
+	for (const FLevelCell& Cell : Cells)
+	{
+		Spawner->SpawnLocations.Add(Geometry.GetCellLocation(Cell));
+	}
+	Spawner->GetAllWavesClearedDelegate().AddUObject(this, &ALevelArena::OnSpawnerCleared);
+	Spawner->FinishSpawning(Transform);
+	return true;
+}
+
+void ALevelArena::OnSpawnerCleared()
+{
+	// Not inside the spawner's own broadcast: it is destroyed here.
+	GetWorldTimerManager().SetTimerForNextTick(this, &ALevelArena::FinishFight);
+}
+
+void ALevelArena::FinishFight()
+{
+	if (IsValid(Spawner))
+	{
+		Spawner->Destroy();
+	}
+	Spawner = nullptr;
+	SetDoorsLocked(false);
+	const bool bFirst = FightsOver == 0;
+	++FightsOver;
+	State = ELevelArenaState::Cleared;
+	if (bFirst)
+	{
+		SpawnRewards();
+		for (ALevelDoor* Door : SecretDoors)
+		{
+			if (IsValid(Door))
+			{
+				Door->Unseal();
+			}
+		}
+	}
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: fight %d over"), *GetName(), FightsOver);
+	FightOver.Broadcast(this);
+}
+
+void ALevelArena::SetDoorsLocked(const bool bLocked)
+{
+	for (ALevelDoor* Door : Doors)
+	{
+		if (IsValid(Door))
+		{
+			Door->SetArenaLocked(bLocked);
+		}
+	}
+}
+
+void ALevelArena::SpawnRewards()
+{
+	UClass* Class = ContainerClass ? ContainerClass.Get() : AItemsContainer::StaticClass();
+	for (const FLevelArenaReward& Reward : Rewards)
+	{
+		const FTransform Transform(Reward.Location);
+		AItemsContainer* Container = GetWorld()->SpawnActorDeferred<AItemsContainer>(Class, Transform, this);
+		Container->LootTable = LootTable;
+		Container->LootLevel = LootLevel;
+		Container->LootSeed = Reward.Seed;
+		Container->LootRarity = Reward.Quality;
+		Container->DisplayName = NSLOCTEXT("TypicalShooter", "LevelArenaReward", "Reward");
+		Container->FinishSpawning(Transform);
+		RewardContainers.Add(Container);
+	}
+}
+
+void ALevelArena::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (IsValid(Spawner))
+	{
+		Spawner->Destroy();
+	}
+	for (AItemsContainer* Container : RewardContainers)
+	{
+		if (IsValid(Container))
+		{
+			Container->Destroy();
+		}
+	}
+	Super::EndPlay(EndPlayReason);
+}

@@ -1,0 +1,69 @@
+#include "LevelGen/Rooms/LevelRoomPieces.h"
+
+namespace LevelRoomPiecesImpl
+{
+	/** Horizontal door on the face of Cell through Dir, from either side; INDEX_NONE if none. */
+	int32 FindFaceDoor(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const ELevelCellDir Dir)
+	{
+		const FLevelCell Other = LevelCells::GetNeighbor(Cell, Dir);
+		return Layout.Doors.IndexOfByPredicate([&](const FLevelDoor& Door)
+		{
+			return !LevelCells::IsVertical(Door.Dir) && ((Door.Cell == Cell && Door.Dir == Dir) || (Door.Cell == Other && Door.GetOtherCell() == Cell));
+		});
+	}
+
+	void AddCellPieces(const FLevelRoomLayout& Layout, const int32 Block, const FLevelCell& Cell, TArray<FLevelRoomPiece>& Pieces)
+	{
+		const ELevelRoomKind Kind = Layout.Blocks[Block].Kind;
+		const FLevelDoor* Stairs = Layout.Doors.FindByPredicate([&Cell](const FLevelDoor& Door)
+		{
+			return LevelCells::IsVertical(Door.Dir) && (Door.Cell == Cell || Door.GetOtherCell() == Cell);
+		});
+		const FLevelCell OtherEnd = Stairs ? (Stairs->Cell == Cell ? Stairs->GetOtherCell() : Stairs->Cell) : Cell;
+		const bool bUpperStairs = Stairs && OtherEnd.Layer < Cell.Layer;
+		const bool bLowerStairs = Stairs && OtherEnd.Layer > Cell.Layer;
+		if (!bUpperStairs)
+		{
+			Pieces.Add({ELevelRoomPieceKind::Floor, Cell, ELevelCellDir::Right, Kind});
+		}
+		const TArray<ELevelCellDir> Inner = Layout.GetInnerFaces(Cell);
+		if (bLowerStairs && Inner.Num() == 1)
+		{
+			Pieces.Add({ELevelRoomPieceKind::Ramp, Cell, LevelCells::Opposite(Inner[0]), Kind});
+		}
+		for (int32 Index = 0; Index < HexFaces::Num; ++Index)
+		{
+			const ELevelCellDir Dir = LevelCells::FromIndex(Index);
+			const int32 Neighbor = Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, Dir));
+			// Inside the block: open. Between blocks: listed from the lower block id.
+			if (Neighbor == Block || (Neighbor != INDEX_NONE && Neighbor < Block))
+			{
+				continue;
+			}
+			const int32 Door = FindFaceDoor(Layout, Cell, Dir);
+			if (Door == INDEX_NONE)
+			{
+				Pieces.Add({ELevelRoomPieceKind::Wall, Cell, Dir, Kind});
+				continue;
+			}
+			const FLevelDoor& Found = Layout.Doors[Door];
+			Pieces.Add({ELevelRoomPieceKind::Doorway, Found.Cell, Found.Dir, Layout.Blocks[Found.BlockA].Kind, Door});
+		}
+	}
+}
+
+namespace LevelRoomPieces
+{
+	TArray<FLevelRoomPiece> Collect(const FLevelRoomLayout& Layout)
+	{
+		TArray<FLevelRoomPiece> Pieces;
+		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
+		{
+			for (const FLevelCell& Cell : Layout.Blocks[Block].Cells)
+			{
+				LevelRoomPiecesImpl::AddCellPieces(Layout, Block, Cell, Pieces);
+			}
+		}
+		return Pieces;
+	}
+}
