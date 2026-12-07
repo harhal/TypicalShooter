@@ -8,6 +8,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "Enemies/EnemyWaveSpawner.h"
+#include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelEdgeSet.h"
@@ -49,6 +50,7 @@ bool ALevelBuilder::GenerateAndBuild(const int32 InSeed)
 	}
 	Build(Generated, Biome->EdgeSet);
 	SetUpWaves();
+	SetUpContainers();
 	SetUpExits();
 	MovePlayersToEntrance();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Level built: seed %d, %d tiles, %d exits"), UsedSeed, Layout.Graph.GetTiles().Num(), Layout.Points.Exits.Num());
@@ -60,6 +62,44 @@ int32 ALevelBuilder::MakeLevelSeed(const int32 InRunSeed, const int32 InLevelNum
 	const uint32 Hash = HashCombine(HashCombine(GetTypeHash(InRunSeed), GetTypeHash(InLevelNumber)), GetTypeHash(ExitIndex));
 	const int32 Result = static_cast<int32>(Hash & 0x7fffffff);
 	return Result != 0 ? Result : 1;
+}
+
+int32 ALevelBuilder::MakeContainerSeed(const int32 LevelSeed, const int32 Index)
+{
+	const uint32 Hash = HashCombine(HashCombine(GetTypeHash(LevelSeed), GetTypeHash(Index)), GetTypeHash(FStringView(TEXT("LevelContainer"))));
+	const int32 Result = static_cast<int32>(Hash & 0x7fffffff);
+	return Result != 0 ? Result : 1;
+}
+
+void ALevelBuilder::SetUpContainers()
+{
+	if (!HasAuthority() || !Biome)
+	{
+		return;
+	}
+	UClass* Class = Biome->ContainerClass.LoadSynchronous();
+	if (!Class)
+	{
+		Class = AItemsContainer::StaticClass();
+	}
+	const ULevelGenSettings* Settings = GetDefault<ULevelGenSettings>();
+	const FLevelGeometry Geometry{Settings->TileSize, Settings->HeightStep};
+	for (int32 Index = 0; Index < Layout.ContainerTiles.Num(); ++Index)
+	{
+		const FHhAxialCoord& Tile = Layout.ContainerTiles[Index];
+		const FTransform Transform(Geometry.GetTileLocation(Tile, Layout.Heights.FindRef(Tile)));
+		AItemsContainer* Container = GetWorld()->SpawnActorDeferred<AItemsContainer>(Class, Transform, this);
+		const bool bReward = Index < RewardContainerCount && RewardTable;
+		Container->LootTable = bReward ? RewardTable.Get() : Biome->LootTable.Get();
+		Container->LootLevel = FMath::Clamp(Biome->LootLevel, 1, 100);
+		Container->LootSeed = MakeContainerSeed(Layout.Seed, Index);
+		if (bReward)
+		{
+			Container->DisplayName = INVTEXT("Reward");
+		}
+		Container->FinishSpawning(Transform);
+		Containers.Add(Container);
+	}
 }
 
 void ALevelBuilder::OnExitUsed(const ALevelExit* Exit)
@@ -88,6 +128,7 @@ void ALevelBuilder::TravelThroughPendingExit()
 		Biome = Next.Biome;
 	}
 	Shape = Next.Shape;
+	RewardTable = Next.RewardTable;
 	++LevelNumber;
 	UE_LOG(LogTypicalShooter, Log, TEXT("Level %d through exit %d"), LevelNumber, ExitIndex);
 	GenerateAndBuild(MakeLevelSeed(RunSeed, LevelNumber, ExitIndex));
@@ -251,6 +292,14 @@ void ALevelBuilder::Clear()
 		}
 	}
 	Exits.Reset();
+	for (AItemsContainer* Container : Containers)
+	{
+		if (IsValid(Container))
+		{
+			Container->Destroy();
+		}
+	}
+	Containers.Reset();
 }
 
 void ALevelBuilder::EndPlay(const EEndPlayReason::Type EndPlayReason)

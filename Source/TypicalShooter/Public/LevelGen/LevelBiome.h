@@ -7,7 +7,9 @@
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelBiome.generated.h"
 
+class AItemsContainer;
 class ULevelEdgeSet;
+class ULootTable;
 class ULevelTileTemplate;
 
 UCLASS(BlueprintType)
@@ -30,6 +32,18 @@ public:
 	/** Waves of a level, played once; all cleared = the exits open. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	TArray<FEnemyWave> Waves;
+
+	/** Loot of the level's containers (reward containers use the level's reward table instead, if it has one). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	TObjectPtr<const ULootTable> LootTable;
+
+	/** Level of the containers' loot (difficulty does not grow with the run depth yet). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome", meta = (ClampMin = 1, ClampMax = 100))
+	int32 LootLevel = 1;
+
+	/** Container spawned on container tiles; none = AItemsContainer. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	TSoftClassPtr<AItemsContainer> ContainerClass;
 
 	TArray<const ULevelTileTemplate*> GetTemplates() const;
 };

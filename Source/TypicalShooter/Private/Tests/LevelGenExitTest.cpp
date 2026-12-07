@@ -10,7 +10,10 @@
 #include "InventoryComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
+#include "ItemsContainer.h"
 #include "LevelGenTestFixture.h"
+#include "LootTestFixture.h"
+#include "Loot/LootTable.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/LevelBiome.h"
@@ -39,6 +42,16 @@ namespace LevelGenExitTest
 			Biome->Waves.Add(Wave);
 		}
 		return Biome;
+	}
+
+	/** A table rolling exactly Count connectors. */
+	ULootTable* MakeLootTable(const int32 Count)
+	{
+		ULootTable* Table = NewObject<ULootTable>();
+		Table->ItemCount = FLootIntRange(Count, Count);
+		FLootTemplateEntry& Entry = Table->Templates.AddDefaulted_GetRef();
+		Entry.Template = LootTestFixture::MakeTemplate(EPowerItemType::Connector, {}, true);
+		return Table;
 	}
 
 	FLevelParams MakeParams(const ULevelBiome* Biome, const FString& Reward)
@@ -198,6 +211,55 @@ bool FLevelGenRebuildKeepsInventoryTest::RunTest(const FString& Parameters)
 	Fixture.Tick(0.05f);
 	TestEqual(TEXT("Level 2"), Builder->GetLevelNumber(), 2);
 	TestEqual(TEXT("Enemies of the previous level are removed"), Director->GetEnemies().Num(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelGenContainersLootTest, "TypicalShooter.LevelGen.Build.ContainersLoot", LevelGenExitTest::Flags)
+bool FLevelGenContainersLootTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelGenExitTest;
+	const ShootingTest::FWorldFixture Fixture(true);
+	ULevelBiome* Biome = MakeBiome(TEXT("Loot"), 0);
+	const ULootTable* BiomeTable = MakeLootTable(2);
+	const ULootTable* RewardTable = MakeLootTable(4);
+	Biome->LootTable = BiomeTable;
+	Biome->LootLevel = 7;
+
+	ALevelBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelBuilder>(ALevelBuilder::StaticClass(), FTransform::Identity);
+	Builder->Biome = Biome;
+	Builder->Shape = LevelGenTest::MakeShapeParams();
+	Builder->Seed = 9;
+	Builder->RewardTable = RewardTable;
+	Builder->FinishSpawning(FTransform::Identity);
+
+	const FLevelLayout& Layout = Builder->GetLayout();
+	const TArray<TObjectPtr<AItemsContainer>>& Containers = Builder->GetContainers();
+	if (!TestEqual(TEXT("A container per container tile"), Containers.Num(), Layout.ContainerTiles.Num()) || Containers.Num() < 2)
+	{
+		return false;
+	}
+	const FLevelGeometry Geometry{GetDefault<ULevelGenSettings>()->TileSize, GetDefault<ULevelGenSettings>()->HeightStep};
+	TSet<int32> Seeds;
+	for (int32 Index = 0; Index < Containers.Num(); ++Index)
+	{
+		const AItemsContainer* Container = Containers[Index];
+		const FHhAxialCoord& Tile = Layout.ContainerTiles[Index];
+		TestTrue(TEXT("Stands on its tile"), FVector::Dist2D(Container->GetActorLocation(), Geometry.GetTileLocation(Tile, 0)) < 1.0
+			&& Container->GetActorLocation().Z >= Geometry.GetTileLocation(Tile, Layout.Heights.FindRef(Tile)).Z - 1.0);
+		TestTrue(TEXT("The first container holds the reward, the others the biome's loot"),
+			Container->LootTable == (Index == 0 ? RewardTable : BiomeTable));
+		TestEqual(TEXT("Loot level comes from the biome"), Container->LootLevel, 7);
+		TestNotEqual(TEXT("Loot seed is set"), Container->LootSeed, 0);
+		TestEqual(TEXT("Loot seed comes from the level seed"), Container->LootSeed, ALevelBuilder::MakeContainerSeed(Layout.Seed, Index));
+		Seeds.Add(Container->LootSeed);
+		TestEqual(TEXT("Filled from its table"), Container->GetPlacedItems().Num(), Index == 0 ? 4 : 2);
+	}
+	TestEqual(TEXT("Different seeds"), Seeds.Num(), Containers.Num());
+
+	const TWeakObjectPtr<AItemsContainer> Old = Containers[0];
+	Builder->Clear();
+	TestFalse(TEXT("Clear removes the containers"), Old.IsValid());
+	TestEqual(TEXT("No containers after Clear"), Builder->GetContainers().Num(), 0);
 	return true;
 }
 

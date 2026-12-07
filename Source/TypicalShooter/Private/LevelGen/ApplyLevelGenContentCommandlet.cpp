@@ -12,6 +12,8 @@
 #include "Components/SkyLightComponent.h"
 #include "Editor.h"
 #include "Enemies/EnemyCharacter.h"
+#include "ItemsContainer.h"
+#include "Loot/LootTable.h"
 #include "Engine/Blueprint.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
@@ -37,6 +39,8 @@ namespace LevelGenContent
 	const TCHAR* MapPath = TEXT("/Game/LevelGen/Lvl_Generated");
 	const TCHAR* BorderMaterial = TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark");
 	const TCHAR* EnemyClass = TEXT("/Game/Enemies/Blueprints/BP_Enemy.BP_Enemy_C");
+	const TCHAR* LootTablePath = TEXT("/Game/Inventory/Loot/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
+	const TCHAR* ContainerClassPath = TEXT("/Game/Inventory/Bllueprints/BP_ItemsContainer.BP_ItemsContainer_C");
 	const TCHAR* GateMaterial = TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway");
 	/** Walls are built for floor differences up to this many steps. */
 	constexpr int32 MaxWallDifference = 4;
@@ -133,6 +137,12 @@ namespace LevelGenContent
 		Biome->Templates.Add(MakeTemplate(TEXT("DA_Tile_RampOpen"), 0b111111, Ramp, 1.f, {1, 0, 0, 0, 0, 0}));
 		Biome->DisplayName = INVTEXT("Test Halls");
 		Biome->EdgeSet = MakeEdgeSet();
+		Biome->LootTable = LoadObject<ULootTable>(nullptr, LootTablePath);
+		Biome->ContainerClass = TSoftClassPtr<AItemsContainer>(FSoftObjectPath(ContainerClassPath));
+		if (!Biome->LootTable)
+		{
+			UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: no loot table %s"), LootTablePath);
+		}
 		Biome->Waves.Reset();
 		if (UClass* Enemy = LoadClass<AEnemyCharacter>(nullptr, EnemyClass))
 		{

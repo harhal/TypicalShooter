@@ -10,7 +10,9 @@
 #include "LevelBuilder.generated.h"
 
 class AEnemyWaveSpawner;
+class AItemsContainer;
 class ALevelExit;
+class ULootTable;
 class ULevelBiome;
 class ULevelEdgeSet;
 
@@ -38,6 +40,10 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
 	bool bGenerateOnBeginPlay = true;
+
+	/** Loot of the reward container of the current level (an exit's RewardTable replaces it); none = biome loot only. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	TObjectPtr<const ULootTable> RewardTable;
 
 	/** Where the exits may lead: each exit takes one, different ones while there are enough; empty = this biome and shape. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
@@ -76,6 +82,12 @@ public:
 	/** Seed of a level reached through an exit: Hash(run seed, level number, exit index), never 0. */
 	static int32 MakeLevelSeed(int32 InRunSeed, int32 InLevelNumber, int32 ExitIndex);
 
+	/** Loot seed of the container on the layout's Index-th container tile, never 0. */
+	static int32 MakeContainerSeed(int32 LevelSeed, int32 Index);
+
+	/** Containers of the current level (server), in the order of the layout's container tiles; the first one holds the reward. */
+	const TArray<TObjectPtr<AItemsContainer>>& GetContainers() const { return Containers; }
+
 	const FLevelLayout& GetLayout() const { return Layout; }
 	const TArray<TObjectPtr<AActor>>& GetBuiltActors() const { return BuiltActors; }
 
@@ -91,6 +103,8 @@ private:
 	/** Server: an exit in every exit gate, with the next level's parameters; they open when the waves are cleared. */
 	void SetUpExits();
 	void OpenExits();
+	/** Server: a container with loot on every container tile. */
+	void SetUpContainers();
 	/** Server: rebuild in place on the next tick with the used exit's parameters (R17). */
 	void OnExitUsed(const ALevelExit* Exit);
 	void TravelThroughPendingExit();
@@ -104,6 +118,9 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelExit>> Exits;
 
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AItemsContainer>> Containers;
+
 	FLevelLayout Layout;
 	int32 RunSeed = 0;
 	int32 LevelNumber = 0;
@@ -111,4 +128,7 @@ private:
 
 	/** Enemies spread over this share of the tile size around a spawn tile's centre. */
 	static constexpr float SpawnSpreadShare = 0.25f;
+
+	/** The first containers (off the main path, dead ends first) hold the reward. */
+	static constexpr int32 RewardContainerCount = 1;
 };

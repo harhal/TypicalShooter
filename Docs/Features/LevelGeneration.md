@@ -131,7 +131,7 @@
 финальные художественные ассеты плиток (этап 1 — серые заготовки).
 
 **Открытые вопросы:**
-- Откуда берётся уровень лута и сила волн, если глубина забега не задаёт сложность? Пока это поле биома.
+- Откуда берётся уровень лута и сила волн, если глубина забега не задаёт сложность? Пока это поля биома (`LootLevel`, `Waves`).
 - Тайная дверь и список взаимодействия: список показывает всех `IPlayerInteractive` в радиусе, и это выдаст секрет.
   Варианты — малый радиус у тайной двери или флаг «не показывать в списке, пока не найдена».
 - Что даёт отбрасывание от собственного взрыва: нужно ли `FKnockbackCurse` толкать и стрелявшего (сейчас толкает только
@@ -163,7 +163,8 @@
 - [x] 14. Перестройка на месте: сид следующего уровня, перенос игроков, инвентарь сохраняется, враги прошлого уровня
   удаляются, клиент использует выход через сервер — тест: `TypicalShooter.LevelGen.Build.RebuildKeepsInventory`
   (клиентский RPC не проверен — сетевая проверка открыта).
-- [ ] 15. Контейнеры с лут-таблицами биома / награды — тест: `TypicalShooter.LevelGen.Build.ContainersLoot`.
+- [x] 15. Контейнеры с лут-таблицами биома / награды — тест: `TypicalShooter.LevelGen.Build.ContainersLoot`; в игре на
+  `Lvl_Generated` три `BP_ItemsContainer` с лутом `DA_LootTable_TestCrate`.
 - [ ] 16. Репликация `FLevelBuildInfo`, клиент строит геометрию сам — тест: guard `TypicalShooter.Replication.*` зелёный.
 - [ ] 17. Знак выхода (пиксельная голограмма: иконка награды, цвет биома) — ручная проверка + скриншот.
 - [ ] 18. PIE-сценарий: зачистка → выход → новый уровень — тест: `TypicalShooter.LevelGen.Flow`.
@@ -225,26 +226,31 @@ _Заполняется по ходу итераций._ Задуманная с
   описанной окружности `TileSize / √3` (экранный Y вниз = мировой +Y), Z = уровень × `HeightStep`; грань F — yaw
   60° × F, поворот шаблона R — yaw 60° × R. Кусок грани — середина грани на нижнем полу, yaw от высокой стороны.
 - **Набор граней** (`LevelGen/LevelEdgeSet.h`): `Pieces` = {вид, перепад, префаб}; `FindPiece`.
-- **Параметры уровня** (`LevelGen/LevelParams.h`, `FLevelParams`): `Biome`, `RewardTable` (пока не используется —
-  итерация 15), `RewardName` (для имени выхода / знака), `Shape`.
+- **Параметры уровня** (`LevelGen/LevelParams.h`, `FLevelParams`): `Biome`, `RewardTable` (лут наградного контейнера),
+  `RewardName` (для имени выхода / знака), `Shape`.
 - **Выход** (`LevelGen/LevelExit.h`, `ALevelExit`, реплицируется, `IPlayerInteractive`): дверь-куб `DoorSize` в проёме
   ворот выхода (блокирует всегда; материал «закрыт» / «открыт»), сфера взаимодействия на канале PlayerInteraction с
   внутренней стороны (−X). `NextParams` и `bOpen` реплицируются. `Open()` (сервер). `Interact` на сервере: открытый →
   `GetUsedDelegate()`, закрытый — ничего; на клиенте пока ничего (RPC — в итерации 14). Имя:
   «<биом> · <награда>», пока закрыт — с «(locked)».
-- **Биом** (`LevelGen/LevelBiome.h`, `ULevelBiome`): `DisplayName`, `Templates`, `EdgeSet`, `Waves` (`FEnemyWave[]`, играются один раз);
-  лут — в итерации 15.
+- **Биом** (`LevelGen/LevelBiome.h`, `ULevelBiome`): `DisplayName`, `Templates`, `EdgeSet`, `Waves` (`FEnemyWave[]`,
+  играются один раз), `LootTable`, `LootLevel` (1–100), `ContainerClass` (пусто — `AItemsContainer`).
 - **Сборщик** (`LevelGen/LevelBuilder.h`, `ALevelBuilder`): `Biome`, `Shape` (`FLevelShapeParams`), `Seed` (0 = случайный),
   `bGenerateOnBeginPlay`. `GenerateAndBuild(Seed)` — `LevelLayout::Generate` с `MaxAttempts` из настроек, `Build`, перенос
   игроков на вход (`APlayerStart` — для тех, кто появится позже, и уже существующие пешки), лог `Level built: seed …`.
   На сервере ставит `AEnemyWaveSpawner` (`GetWaveSpawner`, владелец — сборщик): волны биома без зацикливания, точки —
   центры плиток спавна (`SpawnLocations`), разброс `SpawnRadius` = ¼ `TileSize`; `Clear` уничтожает и его.
+  Затем контейнер `ContainerClass` биома на каждой плитке контейнера (`GetContainers`, порядок — как
+  `ContainerTiles`, на полу плитки): первый (`RewardContainerCount` = 1; плитки контейнеров идут с тупиков) — наградный,
+  если у уровня есть `RewardTable` (имя «Reward»), остальные — `LootTable` биома; `LootLevel` биома, `LootSeed` =
+  `MakeContainerSeed(сид уровня, индекс)` (хэш, не 0). `RewardTable` сборщика задаёт награду первого уровня, выход
+  заменяет её своей.
   Затем `ALevelExit` в каждых воротах выхода (`GetExits`, порядок — как `Points.Exits`): параметры из
   `NextLevelOptions` (перемешаны сидом уровня, разные, пока хватает; пусто — тот же биом и форма); выходы открываются
   по `AllWavesCleared` спавнера (сразу, если зачищать нечего).
   **Перестройка** (R17): использованный выход → на следующем тике (не внутри рассылки выхода, которого сборка
   уничтожит) `Biome` / `Shape` из его параметров, `LevelNumber` + 1, `GenerateAndBuild(MakeLevelSeed(RunSeed,
-  LevelNumber, индекс выхода))` (хэш, не 0). `RunSeed` — сид первого уровня (`Seed` или случайный). Пешки игроков не
+  LevelNumber, индекс выхода))` (хэш, не 0); `RewardTable` — из параметров выхода; контейнеры прошлого уровня удаляются. `RunSeed` — сид первого уровня (`Seed` или случайный). Пешки игроков не
   пересоздаются, а переносятся на новый вход — инвентарь, здоровье и заряды остаются при них. Уничтоженный спавнер
   (`EndPlay` с `Destroyed`) уничтожает своих живых врагов. Не удалось сгенерировать — остаётся старый уровень.
   Клиент: `ATypicalShooterPlayerController::PrimaryInteract` по выходу шлёт `ServerUseLevelExit` (сервер проверяет
@@ -271,7 +277,8 @@ Project Settings → Game → Level Generation.
   `BP_GreyEdge_Wall_0..4` (3 м + перепад), `BP_GreyEdge_Ledge`, `BP_GreyEdge_Border` (6 м), `BP_GreyEdge_EntranceGate`,
   `BP_GreyEdge_ExitGate` (6 м, проём под дверь `ALevelExit`).
 - `LevelGen/Test/` — шаблоны `DA_Tile_Flat` (универсальная, вес 3), `_Corridor`, `_Bend`, `_DeadEnd`, `_Ramp`,
-  `_RampOpen`; `DA_EdgeSet_Test`; биом `DA_Biome_Test` («Test Halls», волны 2 / 3 / 4 `BP_Enemy`).
+  `_RampOpen`; `DA_EdgeSet_Test`; биом `DA_Biome_Test` («Test Halls», волны 2 / 3 / 4 `BP_Enemy`,
+  контейнеры `BP_ItemsContainer` с `DA_LootTable_TestCrate`).
 - `LevelGen/Lvl_Generated` — создаётся один раз: солнце, небо, свет неба (всё Movable), `NavMeshBoundsVolume`
   160 × 160 × 40 м, `PlayerStart`, `ALevelBuilder` в начале координат; повторный запуск только перенацеливает сборщик
   на биом. Коммандлет печатает отчёт валидатора набора шаблонов и возвращает 1 при проблемах.
@@ -312,7 +319,9 @@ Project Settings → Game → Level Generation.
   вариантам, имя с биомом и наградой; после гибели всей волны открыты все, имя меняется, использование → делегат;
   `Clear` убирает), `Build.ExitDefaultParams` (без вариантов — тот же биом), `Build.RebuildKeepsInventory` (игрок —
   контроллер с персонажем и предметом: выход → уровень 1 с биомом выхода и сидом-хэшем, та же пешка с предметом на
-  новом входе, новые выходы закрыты; волна нового уровня жива → принудительно открытый выход → уровень 2, врагов нет).
+  новом входе, новые выходы закрыты; волна нового уровня жива → принудительно открытый выход → уровень 2, врагов нет),
+  `Build.ContainersLoot` (контейнер на плитку, первый — с наградной таблицей, остальные с таблицей биома, уровень лута
+  биома, сиды из сида уровня и разные, предметы выпали, `Clear` убирает).
 - `LevelGenGreyBoxTest.cpp`: `GreyBox.TileFloor` (трассы: пол по всему шестиугольнику и ничего снаружи, рампа к поднятой
   грани, поворот актора), `GreyBox.EdgePieces` (стена перекрывает грань до своей высоты, проём открыт, стена сбоку и
   над ним, у уступа ступеньки и навлинк
