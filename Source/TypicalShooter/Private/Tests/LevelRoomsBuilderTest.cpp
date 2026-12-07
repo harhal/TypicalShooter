@@ -7,6 +7,9 @@
 
 #include "EngineUtils.h"
 #include "InteractionComponent.h"
+#include "InventoryComponent.h"
+#include "InventoryItem.h"
+#include "ItemsContainer.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "GameFramework/DefaultPawn.h"
@@ -15,6 +18,7 @@
 #include "LevelGen/LevelBuilder.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -108,6 +112,58 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The player stands in the new entrance"), Builder->GetGeometry().FindCell(Player->GetActorLocation()),
 		Builder->GetLayout().Blocks[Builder->GetLayout().Entrance].Cells[0]);
 	TestTrue(TEXT("The same pawn"), Controller->GetPawn() == Player);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsLockedDoorsTest, "TypicalShooter.LevelRooms.LockedDoors",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelRoomsLockedDoorsTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsBuilderTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, MakeBiome(), 0, false);
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	// A level with a mechanism door.
+	int32 Spot = INDEX_NONE;
+	for (int32 Seed = 1; Seed <= 20 && Spot == INDEX_NONE; ++Seed)
+	{
+		Builder->GenerateAndBuild(Seed);
+		Spot = Layout.Mechanisms.IndexOfByPredicate([](const FLevelMechanismSpot& Item) { return Item.Door != INDEX_NONE; });
+	}
+	if (!TestNotEqual(TEXT("Some level has a mechanism door"), Spot, int32(INDEX_NONE)))
+	{
+		return false;
+	}
+	TestEqual(TEXT("A mechanism per spot"), Builder->GetMechanisms().Num(), Layout.Mechanisms.Num());
+	const FLevelMechanismSpot& Mechanism = Layout.Mechanisms[Spot];
+	ALevelMechanism* Actor = Builder->GetMechanisms()[Spot];
+	ALevelDoor* Door = Builder->GetDoors()[Mechanism.Door];
+	TestTrue(TEXT("The mechanism stands on its cell"), Builder->GetGeometry().FindCell(Actor->GetActorLocation()) == Mechanism.Cell);
+	TestEqual(TEXT("Its door is a mechanism door"), Door->GetState(), ELevelDoorState::Mechanism);
+	TestFalse(TEXT("Sealed until powered"), Door->IsUnsealed() || Door->IsOpen());
+
+	AItemsContainer* Key = Builder->GetKeyContainers()[Spot];
+	if (!TestNotNull(TEXT("A key container"), Key))
+	{
+		return false;
+	}
+	TestTrue(TEXT("The key lies in the key block"), Layout.GetBlockAt(Builder->GetGeometry().FindCell(Key->GetActorLocation())) == Mechanism.KeyBlock);
+	const TArray<TPair<UInventoryItem*, FHhAxialCoord>> Keys = Key->InventoryComponent->GetPlacedItems();
+	if (!TestEqual(TEXT("One soul inside"), Keys.Num(), 1))
+	{
+		return false;
+	}
+	Key->InventoryComponent->TransferItemToFreeLocation(Keys[0].Key, Actor->InventoryComponent);
+	TestTrue(TEXT("The soul powers the mechanism"), Actor->IsActive());
+	TestTrue(TEXT("The mechanism unseals its door"), Door->IsUnsealed());
+
+	for (int32 Index = 0; Index < Layout.Doors.Num(); ++Index)
+	{
+		if (Layout.Doors[Index].State == ELevelDoorState::Broken)
+		{
+			TestFalse(TEXT("Broken doors stay closed"), Builder->GetDoors()[Index]->IsOpen());
+		}
+	}
 	return true;
 }
 

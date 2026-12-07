@@ -11,8 +11,10 @@
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelRoomsBuilder.generated.h"
 
+class AItemsContainer;
 class ALevelDoor;
 class ALevelExit;
+class ALevelMechanism;
 class ULevelBiome;
 
 UCLASS()
@@ -70,6 +72,10 @@ public:
 	const TArray<TObjectPtr<AActor>>& GetPieces() const { return Pieces; }
 	/** Server: a door actor per layout door (nullptr for stairs), by layout door index. */
 	const TArray<TObjectPtr<ALevelDoor>>& GetDoors() const { return Doors; }
+	/** Server: a mechanism per layout mechanism spot. */
+	const TArray<TObjectPtr<ALevelMechanism>>& GetMechanisms() const { return Mechanisms; }
+	/** Server: containers holding the mechanisms' keys, by layout mechanism spot (nullptr without a key block). */
+	const TArray<TObjectPtr<AItemsContainer>>& GetKeyContainers() const { return KeyContainers; }
 	/** Server: the main exit first. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
 
@@ -84,6 +90,11 @@ private:
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
 	FTransform GetPieceTransform(const struct FLevelRoomPiece& Piece) const;
 	void SetUpDoors();
+	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
+	void SetUpMechanisms();
+	ALevelMechanism* SpawnMechanism(const struct FLevelMechanismSpot& Spot);
+	AItemsContainer* SpawnKeyContainer(const FLevelMechanismSpot& Spot, const ALevelMechanism& Mechanism, int32 KeysInBlock);
+	void OnMechanismChanged(ALevelMechanism* Mechanism);
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
@@ -107,6 +118,12 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelExit>> Exits;
 
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelMechanism>> Mechanisms;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AItemsContainer>> KeyContainers;
+
 	FLevelRoomLayout Layout;
 	FLevelRoomGeometry Geometry;
 	int32 AppliedBuildNumber = 0;
@@ -116,4 +133,8 @@ private:
 
 	/** An exit stands this far inside its elevator from the wall it covers. */
 	static constexpr float ExitInset = 20.f;
+	/** A door mechanism stands this share of the tile size from its cell's centre towards the door. */
+	static constexpr float MechanismOffsetShare = 0.3f;
+	/** Several keys in one cell are spread this far apart. */
+	static constexpr float KeySpacing = 120.f;
 };
