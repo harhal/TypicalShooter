@@ -83,6 +83,16 @@ bool FLevelGenGreyEdgeTest::RunTest(const FString& Parameters)
 	TestNull(TEXT("A wall has no nav link"), Wall->FindComponentByClass<UNavLinkComponent>());
 	Wall->Destroy();
 
+	const FTransform Aside(FVector(0.0, -5000.0, 0.0));
+	ALevelGreyEdge* Gate = Fixture.World->SpawnActorDeferred<ALevelGreyEdge>(ALevelGreyEdge::StaticClass(), Aside);
+	Gate->WallHeight = 600.f;
+	Gate->Doorway = FVector2D(200.0, 300.0);
+	Gate->FinishSpawning(Aside);
+	TestFalse(TEXT("The doorway is open"), Fixture.World->LineTraceSingleByChannel(Hit, FVector(-200.0, -5000.0, 150.0), FVector(200.0, -5000.0, 150.0), ECC_Visibility));
+	TestTrue(TEXT("Wall beside the doorway"), Fixture.World->LineTraceSingleByChannel(Hit, FVector(-200.0, -5000.0 + 180.0, 150.0), FVector(200.0, -5000.0 + 180.0, 150.0), ECC_Visibility));
+	TestTrue(TEXT("Wall above the doorway"), Fixture.World->LineTraceSingleByChannel(Hit, FVector(-200.0, -5000.0, 400.0), FVector(200.0, -5000.0, 400.0), ECC_Visibility));
+	Gate->Destroy();
+
 	const FTransform Away(FVector(0.0, 5000.0, 0.0));
 	ALevelGreyEdge* Ledge = Fixture.World->SpawnActorDeferred<ALevelGreyEdge>(ALevelGreyEdge::StaticClass(), Away);
 	Ledge->LedgeRise = Settings->HeightStep;

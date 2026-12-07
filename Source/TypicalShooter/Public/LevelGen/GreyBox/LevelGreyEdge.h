@@ -22,6 +22,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grey Box")
 	float WallThickness = 40.f;
 
+	/** Opening in the middle of the wall (width, height); zero = a solid wall. An exit door fills it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grey Box")
+	FVector2D Doorway = FVector2D::ZeroVector;
+
 	/** Ledge height (higher floor above the lower one); > 0 adds steps on the lower side and a drop nav link. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grey Box")
 	float LedgeRise = 0.f;

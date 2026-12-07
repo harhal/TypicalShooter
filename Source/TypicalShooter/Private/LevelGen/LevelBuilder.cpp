@@ -1,4 +1,4 @@
-#include "LevelGen/LevelBuilder.h"
+﻿#include "LevelGen/LevelBuilder.h"
 
 #include "EngineUtils.h"
 #include "TypicalShooter.h"
@@ -8,6 +8,7 @@
 #include "GameFramework/PlayerStart.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelEdgeSet.h"
 #include "LevelGen/LevelGenerator.h"
 #include "LevelGen/LevelGenSettings.h"
@@ -45,6 +46,7 @@ bool ALevelBuilder::GenerateAndBuild(const int32 InSeed)
 	}
 	Build(Generated, Biome->EdgeSet);
 	SetUpWaves();
+	SetUpExits();
 	MovePlayersToEntrance();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Level built: seed %d, %d tiles, %d exits"), UsedSeed, Layout.Graph.GetTiles().Num(), Layout.Points.Exits.Num());
 	return true;
@@ -99,6 +101,66 @@ void ALevelBuilder::SetUpWaves()
 	WaveSpawner->FinishSpawning(Transform);
 }
 
+void ALevelBuilder::SetUpExits()
+{
+	if (!HasAuthority() || !Biome)
+	{
+		return;
+	}
+	TArray<FLevelParams> Options = NextLevelOptions;
+	if (Options.IsEmpty())
+	{
+		FLevelParams Same;
+		Same.Biome = Biome;
+		Same.Shape = Shape;
+		Options.Add(Same);
+	}
+	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelExits")))));
+	for (int32 Index = Options.Num() - 1; Index > 0; --Index)
+	{
+		Options.Swap(Index, Random.RandRange(0, Index));
+	}
+
+	const ULevelGenSettings* Settings = GetDefault<ULevelGenSettings>();
+	const FLevelGeometry Geometry{Settings->TileSize, Settings->HeightStep};
+	for (int32 Index = 0; Index < Layout.Points.Exits.Num() && Index < Layout.Points.ExitFaces.Num(); ++Index)
+	{
+		const FLevelEdge* Gate = Layout.Edges.FindByPredicate([this, Index](const FLevelEdge& Edge)
+		{
+			return Edge.Kind == ELevelEdgeKind::ExitGate && Edge.Tile == Layout.Points.Exits[Index] && Edge.Face == Layout.Points.ExitFaces[Index];
+		});
+		if (!Gate)
+		{
+			continue;
+		}
+		const FTransform Transform = Geometry.GetEdgeTransform(*Gate);
+		ALevelExit* Exit = GetWorld()->SpawnActorDeferred<ALevelExit>(ALevelExit::StaticClass(), Transform, this);
+		Exit->SetNextParams(Options[Index % Options.Num()]);
+		Exit->FinishSpawning(Transform);
+		Exits.Add(Exit);
+	}
+
+	if (WaveSpawner && !WaveSpawner->IsCleared())
+	{
+		WaveSpawner->GetAllWavesClearedDelegate().AddUObject(this, &ALevelBuilder::OpenExits);
+	}
+	else
+	{
+		OpenExits();
+	}
+}
+
+void ALevelBuilder::OpenExits()
+{
+	for (ALevelExit* Exit : Exits)
+	{
+		if (IsValid(Exit))
+		{
+			Exit->Open();
+		}
+	}
+}
+
 void ALevelBuilder::Build(const FLevelLayout& Built, const ULevelEdgeSet* EdgeSet)
 {
 	Clear();
@@ -139,6 +201,14 @@ void ALevelBuilder::Clear()
 		WaveSpawner->Destroy();
 	}
 	WaveSpawner = nullptr;
+	for (ALevelExit* Exit : Exits)
+	{
+		if (IsValid(Exit))
+		{
+			Exit->Destroy();
+		}
+	}
+	Exits.Reset();
 }
 
 void ALevelBuilder::EndPlay(const EEndPlayReason::Type EndPlayReason)

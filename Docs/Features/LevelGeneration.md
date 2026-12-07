@@ -158,7 +158,8 @@
 - [x] 12. Спавнер: режим без зацикливания + событие «все волны зачищены», точки-координаты, настройка из раскладки — тесты:
   `TypicalShooter.LevelGen.Build.WavesFromLayout`, `TypicalShooter.Enemies.Spawner.ClearedWithoutLoop`, `...NoWavesClearAfterDelay`,
   `...UsesSpawnLocations`; в игре на `Lvl_Generated` волна появляется на плитках спавна и нападает.
-- [ ] 13. `ALevelExit`: закрыт до зачистки, параметры следующего уровня, имя в списке — тест: `TypicalShooter.LevelGen.Build.ExitOpensAfterWaves`.
+- [x] 13. `ALevelExit`: закрыт до зачистки, параметры следующего уровня, имя в списке — тесты:
+  `TypicalShooter.LevelGen.Build.ExitOpensAfterWaves`, `...ExitDefaultParams`, `TypicalShooter.LevelGen.GreyBox.EdgePieces` (проём).
 - [ ] 14. Перестройка на месте: сид следующего уровня, перенос игроков, инвентарь сохраняется — тест: `TypicalShooter.LevelGen.Build.RebuildKeepsInventory`.
 - [ ] 15. Контейнеры с лут-таблицами биома / награды — тест: `TypicalShooter.LevelGen.Build.ContainersLoot`.
 - [ ] 16. Репликация `FLevelBuildInfo`, клиент строит геометрию сам — тест: guard `TypicalShooter.Replication.*` зелёный.
@@ -222,13 +223,23 @@ _Заполняется по ходу итераций._ Задуманная с
   описанной окружности `TileSize / √3` (экранный Y вниз = мировой +Y), Z = уровень × `HeightStep`; грань F — yaw
   60° × F, поворот шаблона R — yaw 60° × R. Кусок грани — середина грани на нижнем полу, yaw от высокой стороны.
 - **Набор граней** (`LevelGen/LevelEdgeSet.h`): `Pieces` = {вид, перепад, префаб}; `FindPiece`.
-- **Биом** (`LevelGen/LevelBiome.h`, `ULevelBiome`): `Templates`, `EdgeSet`, `Waves` (`FEnemyWave[]`, играются один раз);
+- **Параметры уровня** (`LevelGen/LevelParams.h`, `FLevelParams`): `Biome`, `RewardTable` (пока не используется —
+  итерация 15), `RewardName` (для имени выхода / знака), `Shape`.
+- **Выход** (`LevelGen/LevelExit.h`, `ALevelExit`, реплицируется, `IPlayerInteractive`): дверь-куб `DoorSize` в проёме
+  ворот выхода (блокирует всегда; материал «закрыт» / «открыт»), сфера взаимодействия на канале PlayerInteraction с
+  внутренней стороны (−X). `NextParams` и `bOpen` реплицируются. `Open()` (сервер). `Interact` на сервере: открытый →
+  `GetUsedDelegate()`, закрытый — ничего; на клиенте пока ничего (RPC — в итерации 14). Имя:
+  «<биом> · <награда>», пока закрыт — с «(locked)».
+- **Биом** (`LevelGen/LevelBiome.h`, `ULevelBiome`): `DisplayName`, `Templates`, `EdgeSet`, `Waves` (`FEnemyWave[]`, играются один раз);
   лут — в итерации 15.
 - **Сборщик** (`LevelGen/LevelBuilder.h`, `ALevelBuilder`): `Biome`, `Shape` (`FLevelShapeParams`), `Seed` (0 = случайный),
   `bGenerateOnBeginPlay`. `GenerateAndBuild(Seed)` — `LevelLayout::Generate` с `MaxAttempts` из настроек, `Build`, перенос
   игроков на вход (`APlayerStart` — для тех, кто появится позже, и уже существующие пешки), лог `Level built: seed …`.
   На сервере ставит `AEnemyWaveSpawner` (`GetWaveSpawner`, владелец — сборщик): волны биома без зацикливания, точки —
   центры плиток спавна (`SpawnLocations`), разброс `SpawnRadius` = ¼ `TileSize`; `Clear` уничтожает и его.
+  Затем `ALevelExit` в каждых воротах выхода (`GetExits`, порядок — как `Points.Exits`): параметры из
+  `NextLevelOptions` (перемешаны сидом уровня, разные, пока хватает; пусто — тот же биом и форма); выходы открываются
+  по `AllWavesCleared` спавнера (сразу, если зачищать нечего).
   `Build(Layout, EdgeSet)` — `Clear`, затем префаб каждой плитки (тег `LevelTile`) и кусок каждой грани из набора (тег
   `LevelEdge`), спавн локальный, владелец — сборщик; `Clear` (и `EndPlay`) уничтожает построенное.
   `GetEntranceLocation` — центр пола плитки входа.
@@ -249,9 +260,9 @@ Project Settings → Game → Level Generation.
 -nopause` (`UApplyLevelGenContentCommandlet`):
 - `LevelGen/GreyBox/` — блюпринты-префабы: `BP_GreyTile_Flat`, `BP_GreyTile_Ramp` (грань 0 на шаг выше),
   `BP_GreyEdge_Wall_0..4` (3 м + перепад), `BP_GreyEdge_Ledge`, `BP_GreyEdge_Border` (6 м), `BP_GreyEdge_EntranceGate`,
-  `BP_GreyEdge_ExitGate` (пока глухая цветная стена — откроется в итерации 13).
+  `BP_GreyEdge_ExitGate` (6 м, проём под дверь `ALevelExit`).
 - `LevelGen/Test/` — шаблоны `DA_Tile_Flat` (универсальная, вес 3), `_Corridor`, `_Bend`, `_DeadEnd`, `_Ramp`,
-  `_RampOpen`; `DA_EdgeSet_Test`; биом `DA_Biome_Test` (волны 2 / 3 / 4 `BP_Enemy`).
+  `_RampOpen`; `DA_EdgeSet_Test`; биом `DA_Biome_Test` («Test Halls», волны 2 / 3 / 4 `BP_Enemy`).
 - `LevelGen/Lvl_Generated` — создаётся один раз: солнце, небо, свет неба (всё Movable), `NavMeshBoundsVolume`
   160 × 160 × 40 м, `PlayerStart`, `ALevelBuilder` в начале координат; повторный запуск только перенацеливает сборщик
   на биом. Коммандлет печатает отчёт валидатора набора шаблонов и возвращает 1 при проблемах.
@@ -288,8 +299,12 @@ Project Settings → Game → Level Generation.
   уничтожает старое, `Clear`), `Build.GeneratesOnBeginPlay` (биом → раскладка с заданным сидом, плитки, грани, маркеры,
   `PlayerStart` перенесён на вход, случайный сид, биом без шаблонов — отказ), `Build.WavesFromLayout` (спавнер: волны
   биома, без зацикливания, точка на плитку спавна; пересборка заменяет, `Clear` убирает).
+- `LevelGenExitTest.cpp`: `Build.ExitOpensAfterWaves` (выход в каждых воротах, закрыт и не используется, ведёт к разным
+  вариантам, имя с биомом и наградой; после гибели всей волны открыты все, имя меняется, использование → делегат;
+  `Clear` убирает), `Build.ExitDefaultParams` (без вариантов — тот же биом).
 - `LevelGenGreyBoxTest.cpp`: `GreyBox.TileFloor` (трассы: пол по всему шестиугольнику и ничего снаружи, рампа к поднятой
-  грани, поворот актора), `GreyBox.EdgePieces` (стена перекрывает грань до своей высоты, у уступа ступеньки и навлинк
+  грани, поворот актора), `GreyBox.EdgePieces` (стена перекрывает грань до своей высоты, проём открыт, стена сбоку и
+  над ним, у уступа ступеньки и навлинк
   вниз).
 
 Дальше: `TypicalShooter.LevelGen.Flow` — PIE.

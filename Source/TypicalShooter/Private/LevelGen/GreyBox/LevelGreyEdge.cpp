@@ -20,7 +20,26 @@ void ALevelGreyEdge::BuildGeometry()
 	if (WallHeight > 0.f)
 	{
 		// A bit wider than the face, so walls meeting at a corner close it.
-		AddBox(FVector(0.0, 0.0, WallHeight / 2.0), FVector(WallThickness / 2.0, Side / 2.0 + WallThickness / 2.0, WallHeight / 2.0));
+		const double HalfWidth = Side / 2.0 + WallThickness / 2.0;
+		const double HalfThickness = WallThickness / 2.0;
+		const double DoorHalfWidth = FMath::Clamp(Doorway.X / 2.0, 0.0, HalfWidth);
+		const double DoorHeight = FMath::Clamp(static_cast<double>(Doorway.Y), 0.0, static_cast<double>(WallHeight));
+		if (DoorHalfWidth <= 0.0 || DoorHeight <= 0.0)
+		{
+			AddBox(FVector(0.0, 0.0, WallHeight / 2.0), FVector(HalfThickness, HalfWidth, WallHeight / 2.0));
+		}
+		else
+		{
+			const double SideHalf = (HalfWidth - DoorHalfWidth) / 2.0;
+			for (const double Sign : {-1.0, 1.0})
+			{
+				AddBox(FVector(0.0, Sign * (DoorHalfWidth + SideHalf), WallHeight / 2.0), FVector(HalfThickness, SideHalf, WallHeight / 2.0));
+			}
+			if (DoorHeight < WallHeight)
+			{
+				AddBox(FVector(0.0, 0.0, (DoorHeight + WallHeight) / 2.0), FVector(HalfThickness, DoorHalfWidth, (WallHeight - DoorHeight) / 2.0));
+			}
+		}
 	}
 	if (LedgeRise <= 0.f)
 	{

@@ -5,10 +5,12 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/LevelLayout.h"
+#include "LevelGen/LevelParams.h"
 #include "LevelGen/LevelShapeParams.h"
 #include "LevelBuilder.generated.h"
 
 class AEnemyWaveSpawner;
+class ALevelExit;
 class ULevelBiome;
 class ULevelEdgeSet;
 
@@ -37,6 +39,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
 	bool bGenerateOnBeginPlay = true;
 
+	/** Where the exits may lead: each exit takes one, different ones while there are enough; empty = this biome and shape. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	TArray<FLevelParams> NextLevelOptions;
+
 	/** Generates a layout from Biome and Shape with InSeed (0 = random), builds it and moves the players to the entrance. */
 	UFUNCTION(BlueprintCallable, Category = "Level Generation")
 	bool GenerateAndBuild(int32 InSeed);
@@ -56,6 +62,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Level Generation")
 	AEnemyWaveSpawner* GetWaveSpawner() const { return WaveSpawner; }
 
+	/** Exits of the current level (server), in the order of the layout's exits. */
+	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
+
 	const FLevelLayout& GetLayout() const { return Layout; }
 	const TArray<TObjectPtr<AActor>>& GetBuiltActors() const { return BuiltActors; }
 
@@ -68,12 +77,18 @@ private:
 	void MovePlayersToEntrance() const;
 	/** Server: a wave spawner playing the biome's waves once, spawning on the layout's spawn tiles. */
 	void SetUpWaves();
+	/** Server: an exit in every exit gate, with the next level's parameters; they open when the waves are cleared. */
+	void SetUpExits();
+	void OpenExits();
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AActor>> BuiltActors;
 
 	UPROPERTY(Transient)
 	TObjectPtr<AEnemyWaveSpawner> WaveSpawner;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelExit>> Exits;
 
 	FLevelLayout Layout;
 

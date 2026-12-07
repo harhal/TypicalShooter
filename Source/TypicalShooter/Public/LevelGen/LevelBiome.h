@@ -16,6 +16,10 @@ class TYPICALSHOOTER_API ULevelBiome : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
+	/** Shown on exits leading to this biome. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	FText DisplayName;
+
 	/** Should contain a universal tile (flat, open on all faces): see the template set validator. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	TArray<TObjectPtr<const ULevelTileTemplate>> Templates;

@@ -20,6 +20,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelBuilder.h"
 #include "LevelGen/LevelEdgeSet.h"
+#include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelTemplateSetValidator.h"
 #include "LevelGen/LevelTileTemplate.h"
@@ -89,8 +90,14 @@ namespace LevelGenContent
 		Set->Pieces.Add({ELevelEdgeKind::Ledge, 1, TSoftClassPtr<AActor>(Ledge)});
 		Set->Pieces.Add({ELevelEdgeKind::Border, 0, TSoftClassPtr<AActor>(MakeWall(TEXT("BP_GreyEdge_Border"), BorderHeight, BorderMaterial))});
 		Set->Pieces.Add({ELevelEdgeKind::EntranceGate, 0, TSoftClassPtr<AActor>(MakeWall(TEXT("BP_GreyEdge_EntranceGate"), BorderHeight, GateMaterial))});
-		// Exits stay closed until the exit actor opens them (iteration 13).
-		Set->Pieces.Add({ELevelEdgeKind::ExitGate, 0, TSoftClassPtr<AActor>(MakeWall(TEXT("BP_GreyEdge_ExitGate"), WallHeight, GateMaterial))});
+		// A doorway for the exit door (ALevelExit, the builder spawns it).
+		UClass* ExitGate = MakePrefab<ALevelGreyEdge>(TEXT("BP_GreyEdge_ExitGate"), [](ALevelGreyEdge& Edge)
+		{
+			Edge.WallHeight = BorderHeight;
+			Edge.Doorway = GetDefault<ALevelExit>()->DoorSize;
+			Edge.Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(BorderMaterial));
+		});
+		Set->Pieces.Add({ELevelEdgeKind::ExitGate, 0, TSoftClassPtr<AActor>(ExitGate)});
 		HudAssetPackages::Save(*Set);
 		return Set;
 	}
@@ -124,6 +131,7 @@ namespace LevelGenContent
 		Biome->Templates.Add(MakeTemplate(TEXT("DA_Tile_DeadEnd"), 0b000001, Flat, 1.f));
 		Biome->Templates.Add(MakeTemplate(TEXT("DA_Tile_Ramp"), 0b001001, Ramp, 1.f, {1, 0, 0, 0, 0, 0}));
 		Biome->Templates.Add(MakeTemplate(TEXT("DA_Tile_RampOpen"), 0b111111, Ramp, 1.f, {1, 0, 0, 0, 0, 0}));
+		Biome->DisplayName = INVTEXT("Test Halls");
 		Biome->EdgeSet = MakeEdgeSet();
 		Biome->Waves.Reset();
 		if (UClass* Enemy = LoadClass<AEnemyCharacter>(nullptr, EnemyClass))
