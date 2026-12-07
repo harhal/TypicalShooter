@@ -1,4 +1,5 @@
-// Combat HUD grenade / shield bars view (IReceiverSlots_View): a row per slot - label and pixel bar coloured by state
+// Combat HUD receiver slot bars view (IReceiverSlots_View): a row per slot (weapon, grenade, shield) - label, status text
+// (magazine "8/12" / "RELOAD" / "NO POWER", power sources R14) and pixel bar coloured by state
 // (HudColors::ForReceiverSlot); collapsed while the slot is hidden. Between pushes a cooldown's fill grows by its
 // FillRate on its own, so the presenter does not have to push every frame.
 
@@ -30,6 +31,8 @@ public:
 	double GetPushTime(EReceiverSlot Slot) const;
 	FSlateColor GetColor(EReceiverSlot Slot) const;
 	EVisibility GetRowVisibility(EReceiverSlot Slot) const;
+	/** Status text of Slot: weapon rounds "8/12" or "RELOAD", "NO POWER"; empty otherwise (the bar tells the rest). */
+	FText GetStatusText(EReceiverSlot Slot) const;
 
 private:
 	struct FShownSlot

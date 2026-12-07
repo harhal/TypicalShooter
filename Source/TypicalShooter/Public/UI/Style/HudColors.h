@@ -33,7 +33,7 @@ namespace HudColors
 	/** Name of an interaction target row: interactive when selected, plain text otherwise. */
 	TYPICALSHOOTER_API FLinearColor ForInteractionRow(bool bSelected);
 
-	/** Grenade / shield bar: ready = player colour, cooling down = danger, raised shield = text. */
+	/** Receiver slot bar: ready = player colour, cooling down / reloading / no power = danger, raised shield = text. */
 	TYPICALSHOOTER_API FLinearColor ForReceiverSlot(EReceiverSlotState State);
 
 	/** Power source row: working = player colour, refilling = interactive (gold), waiting for its resource = danger. */

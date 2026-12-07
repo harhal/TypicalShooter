@@ -44,6 +44,7 @@ FLinearColor HudColors::ForReceiverSlot(const EReceiverSlotState State)
 	{
 	case EReceiverSlotState::Ready: return HudStyle::Color(EHudColor::Player);
 	case EReceiverSlotState::Cooldown: return HudStyle::Color(EHudColor::Danger);
+	case EReceiverSlotState::NoPower: return HudStyle::Color(EHudColor::Danger);
 	case EReceiverSlotState::Active: return HudStyle::Color(EHudColor::Text);
 	default: return HudStyle::Color(EHudColor::TextDim);
 	}

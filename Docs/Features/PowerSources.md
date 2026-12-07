@@ -95,7 +95,8 @@
   тест: `Loot.Generator.PowerParams.Source` / `.Receiver`
 - [x] 11. HUD источников: модель / презентер / Slate-вид (R13) — тест: `TypicalShooter.CombatHud.PowerSources.*`,
   `PowerSources.Hud.Status`
-- [ ] 12. HUD магазина, «нет питания» у гранаты / щита (R14) — тест: `TypicalShooter.CombatHud.Magazine*`
+- [x] 12. HUD магазина, «нет питания» у гранаты / щита (R14) — тест: `TypicalShooter.PowerSources.Hud.ReceiverSlots`,
+  `.ReceiverSlotRows`
 - [ ] 13. Инфо-панель и наложение сети: заряды, запасённый заряд; батарея заряжена / разряжена (R6, R15) — тест:
   `TypicalShooter.PowerGrid.Display*`
 - [ ] 14. Контент: стартовый набор, преобразователи, батареи, души в контейнерах, шаблоны лута, иконки (R16, R17) —
@@ -157,6 +158,10 @@
   `UPowerSources_Presenter` → `SPowerSourceList` (строки: имя, «2/3» / «REFILL» / нехватка, полоса; цвета
   `HudColors::ForPowerSource`: работает — игрок, восполняется — золото, ждёт — опасность; полоса восполнения растёт сама).
   Стоит в `UAmmoCounterWidget` (`BP_HUD.AmmoCounter`; класс сохранил имя) над полосами гранаты / щита, вместо запаса.
+- **HUD слотов** (R14): `ReceiverStatusDisplay::GetStatus` показывает слот, пока в нём приёмник своего типа (раньше —
+  только работающий): `Ready` (у оружия доля = патроны / магазин, `Rounds` / `Magazine`), `Cooldown` (у оружия —
+  перезарядка), `Active` (щит), `NoPower` (не заряжен и без питания). `SReceiverSlotBars`: строки AMMO / GRENADE /
+  SHIELD с текстом «8/12» / «RELOAD» / «NO POWER» (`GetStatusText`); `UReceiverSlots_Presenter` показывает оружие первым.
 - **Отображение** — `FPowerCellDisplay::Charge` (заряды / ёмкость) в наложении сети («2 [1/4]») и строка мощности в
   инфо-панели («Power 2, charge 1/4»).
 - **Запаса боеприпасов нет** (R1): удалены `UAmmoAttributeSet`, `UAmmoReserveComponent`, `AmmoDisplay`, MVP счётчика запаса
@@ -201,6 +206,8 @@ _Заполняется по ходу итераций._ Пока ассеты �
   `CombatHud.PowerSources.Presenter` (пуш на изменение заряда, начало и конец восполнения, без модели — пусто),
   `CombatHud.PowerSources.View` (строки, тексты, цвета, полоса восполнения растёт сама); `HudStyle.Counters` больше не
   проверяет крупный шрифт у этого виджета.
+- `TypicalShooter.PowerSources.Hud.ReceiverSlots` (оружие: перезарядка, патроны, нет питания; граната без питания),
+  `.ReceiverSlotRows` (тексты строк, порядок, видимость, цвет); `HudStyle.SlotBars` — теперь три полосы.
 - Затронуты: `PowerGrid.Component.EmptyChargedSource`, `Inventory.UI.PowerGridDisplay` / `PowerItemInfo`,
   `PowerGrid.Overlay`, `Loot.Generator.PowerParams.Source`, `Loot.Info*`; изменились ожидания (R9):
   `PowerGrid.Receivers.GrantsSlotAbility`, `.BaseStatsToSlot` — заряженный приёмник без питания работает.
