@@ -134,7 +134,7 @@
 
 ### Этап 1
 - [x] 1. `HexFaces` → общий модуль (`Public/Hex/`), без изменения поведения — тесты энергосети зелёные.
-- [ ] 2. `ULevelTileTemplate` + высоты / проходы граней с поворотом — тест: `TypicalShooter.LevelGen.Data.TemplateRotation`.
+- [x] 2. `ULevelTileTemplate` + высоты / проходы граней с поворотом — тесты: `TypicalShooter.LevelGen.Data.TemplateRotation`, `...AllowedRotations`.
 - [ ] 3. Область, вход, выходы (`LevelLayout::PickPoints`) — тест: `TypicalShooter.LevelGen.Layout.EntranceAndExits`.
 - [ ] 4. Граф: остовное дерево + петли — тесты: `TypicalShooter.LevelGen.Layout.Connected`, `...DeadEnds`, `...Deterministic`.
 - [ ] 5. Высоты по графу (рампы, уступы ≤ 1 шаг) — тест: `TypicalShooter.LevelGen.Layout.HeightsWalkable`.
@@ -160,6 +160,11 @@ _Заполняется по ходу итераций._ Задуманная с
 - `Public|Private/LevelGen/` — данные (`ULevelTileTemplate`, `ULevelEdgeSet`, `ULevelBiome`, `FLevelParams`), чистый
   генератор (`LevelLayout::*` → `FLevelLayout`: плитки {координата, шаблон, поворот, высота, теги, кластер},
   грани {вид, доступ}, маркеры), сборщик `ALevelBuilder`, выход `ALevelExit`, позже `ALevelMechanism`.
+- **Шаблон плитки** (`LevelGen/LevelTileTemplate.h`): `Faces` — 6 граней неповёрнутого шаблона в порядке `EHexFace`
+  (`HeightOffset` в шагах высоты над базой плитки, `bCanBePassage`), `AllowedRotations` — битовая маска поворотов
+  (бит N = N × 60° по часовой), `Tags`, `Weight`, `Prefab`. Плитка, поставленная с поворотом R, на мировой грани F
+  показывает грань шаблона `F − R` (`ToTemplateFace`); `GetFaceHeight(F, R)`, `GetPassageMask(R)` (= `RotateMask`
+  маски шаблона), `IsRotationAllowed(R)` (R по модулю 6).
 - Генератор — набор маленьких шагов (точки → граф → высоты → шаблоны → грани → маркеры), каждый тестируется отдельно.
 - Грани и повороты — общий `HexFaces` (`Public|Private/Hex/`, используется и энергосетью).
 
@@ -168,7 +173,7 @@ _Заполняется по ходу итераций._ Шаблоны, наб�
 `HeightStep`, пороги прыжков, `MaxAttempts`) — Project Settings → Game → Level Generation.
 
 ## Тесты
-_Заполняется по ходу итераций._ `TypicalShooter.LevelGen.Layout.*` / `Data.*` — чистая логика без мира;
+`TypicalShooter.LevelGen.Data.*` (`Private/Tests/LevelGenDataTest.cpp`) — шаблон плитки: высоты и проходы граней при повороте, разрешённые повороты. Дальше: `TypicalShooter.LevelGen.Layout.*` / `Data.*` — чистая логика без мира;
 `TypicalShooter.LevelGen.Build.*` — голый мир; `TypicalShooter.LevelGen.Flow` — PIE.
 
 ## Ограничения и грабли
