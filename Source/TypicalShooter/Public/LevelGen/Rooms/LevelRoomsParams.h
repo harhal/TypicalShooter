@@ -93,6 +93,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
 	float StairsChance = 0.3f;
 
+	/** Share of the stairs that are lift shafts instead of ramps (LevelStructures R2a). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	float LiftShare = 0.4f;
+
 	/** Chance that two touching blocks of one zone (corridor / normal room) get one more door: loops inside a zone. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0, ClampMax = 1))
 	float LoopChance = 0.3f;

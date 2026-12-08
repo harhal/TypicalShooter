@@ -76,6 +76,8 @@ struct TYPICALSHOOTER_API FLevelDoor
 	int32 BlockA = INDEX_NONE;
 	int32 BlockB = INDEX_NONE;
 	ELevelDoorState State = ELevelDoorState::Open;
+	/** Stairs only: a lift shaft with a platform instead of a ramp (LevelStructures R2a). */
+	bool bLift = false;
 
 	FLevelCell GetOtherCell() const { return LevelCells::GetNeighbor(Cell, Dir); }
 	bool IsConnection() const { return State != ELevelDoorState::Broken; }
