@@ -13,6 +13,8 @@
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
+#include "LevelGen/LevelVisualTheme.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 namespace ArenaPuzzlesTriggersTest
 {
@@ -106,6 +108,51 @@ bool FArenaPuzzlesButtonTest::RunTest(const FString& Parameters)
 
 	Button->ResetTrigger();
 	TestFalse(TEXT("Reset: not pressed"), Button->IsCounted());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPuzzlesTriggerLookTest, "TypicalShooter.ArenaPuzzles.Triggers.Look", ShootingTest::Flags)
+bool FArenaPuzzlesTriggerLookTest::RunTest(const FString& Parameters)
+{
+	using namespace ArenaPuzzlesTriggersTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	const FVector Spot(300.f, 200.f, 50.f);
+	FLevelVisualTheme Theme;
+	Theme.bBaseColor = Theme.bAccentColor = true;
+	Theme.BaseColor = FLinearColor(0.2f, 0.1f, 0.05f);
+	Theme.AccentColor = FLinearColor(1.f, 0.4f, 0.f);
+	for (UClass* Class : {AArenaTargetTrigger::StaticClass(), AArenaDestructibleTrigger::StaticClass(), AArenaButtonTrigger::StaticClass()})
+	{
+		AArenaPuzzleTrigger* Trigger = Fixture.World->SpawnActorDeferred<AArenaPuzzleTrigger>(Class, FTransform(Spot));
+		Trigger->SetTint(Theme);
+		Trigger->FinishSpawning(FTransform(Spot));
+		const FString Name = Class->GetName();
+		const FBox Bounds = Trigger->GetBody()->Bounds.GetBox();
+		TestTrue(Name + TEXT(": stands on the floor of its spot"), FMath::IsNearlyEqual(Bounds.Min.Z, Spot.Z, 1.0));
+		TestTrue(Name + TEXT(": decor-sized, not a whole tile cube"), Bounds.GetSize().GetMin() < 99.0 && Bounds.GetSize().Z > 30.0);
+		const UMaterialInstanceDynamic* Idle = Cast<UMaterialInstanceDynamic>(Trigger->GetBody()->GetMaterial(0));
+		FLinearColor Base;
+		if (TestNotNull(Name + TEXT(": idle look tinted by the arena's theme"), Idle))
+		{
+			TestTrue(Name + TEXT(": base colour"), Idle->GetVectorParameterValue(FMaterialParameterInfo(FLevelVisualTheme::BaseParameter), Base)
+				&& Base.Equals(Theme.BaseColor));
+		}
+		Trigger->SetArmed(true);
+		if (AArenaButtonTrigger* Button = Cast<AArenaButtonTrigger>(Trigger))
+		{
+			IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);
+		}
+		else
+		{
+			Hit(*Trigger, 1000.f);
+		}
+		TestTrue(Name + TEXT(": counted"), Trigger->IsCounted());
+		TestFalse(Name + TEXT(": counted look is not the idle one"), Trigger->GetBody()->GetMaterial(0) == Idle);
+		Trigger->ResetTrigger();
+		const UMaterialInstanceDynamic* Again = Cast<UMaterialInstanceDynamic>(Trigger->GetBody()->GetMaterial(0));
+		TestTrue(Name + TEXT(": reset: tinted again"), Again && Again->GetVectorParameterValue(FMaterialParameterInfo(FLevelVisualTheme::BaseParameter), Base)
+			&& Base.Equals(Theme.BaseColor));
+	}
 	return true;
 }
 

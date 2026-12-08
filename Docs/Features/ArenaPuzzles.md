@@ -93,7 +93,7 @@
   `TypicalShooter.ArenaPuzzles.Build.UpgradedReward`, `LevelRooms.SecretRoom`, `Run.Build.ArenaDecor`
 - [x] 7b. Бонусный лифт: дверь открывает головоломка (без механизмов самого лифта), босс — после спуска (игрок вошёл в
   лифт), затем награда и выход (R9) — тест: `TypicalShooter.LevelRooms.BonusElevator`
-- [ ] 8. Контент: заготовки триггеров под декор стилей, лампочки, настройки (`-run=ApplyLevelGenContent`); PIE: зачистка,
+- [x] 8. Контент: заготовки триггеров под декор стилей, лампочки, настройки (`-run=ApplyLevelGenContent`); PIE: зачистка,
   головоломка, награда — тест: `TypicalShooter.ArenaPuzzles.Flow`
 
 ## Как устроено
@@ -129,13 +129,20 @@
   `Unlock`: дверь лифта `Unseal`, `Ready` (тик раз в 0,25 с ищет не-вражескую пешку на клетке лифта `Cell`) → игрок в
   лифте = «спуск», `Launched`: арена `StartFight` с одним боссом (`GetFightWaves`) — заглушка, пока нет комнаты внизу →
   бой окончен: `Open`, награда в лифте, выход открыт.
-- **Триггеры** (`ArenaPuzzleTrigger.h`, `ArenaShotTrigger.h`, `ArenaButtonTrigger.h`): `AArenaPuzzleTrigger` — серый
-  куб `Body`, `bCounted` реплицируется (вид: `IdleMaterial` / `CountedMaterial`), `SetArmed` (сервер; невзведённый не
+- **Триггеры** (`ArenaPuzzleTrigger.h`, `ArenaShotTrigger.h`, `ArenaButtonTrigger.h`): `AArenaPuzzleTrigger` — корень
+  `Root` на полу места у стены и куб `Body` на нём (`SetBodySize`: мишень — щит 10×60×90, объект — ящик 60³, кнопка —
+  пульт 40×50×100), `bCounted` реплицируется (вид: `IdleMaterial` / `CountedMaterial`; несработавший окрашен цветами
+  темы арены — `SetTint` до `FinishSpawning`, цвета реплицируются, на клиенте тот же вид; MID пересоздаётся при сбросе), `SetArmed` (сервер; невзведённый не
   засчитывается), `ResetTrigger`, `GetCountedDelegate` (один раз за засчитывание). `AArenaShotTrigger` получает урон
   через `USimpleDamageReceiverComponent` (`Restore()` — новый): исчерпал прочность взведённым — засчитан, невзведённым —
   прочность сразу восстанавливается. `AArenaTargetTrigger` — прочность 0.01 (любое попадание), `AArenaDestructibleTrigger`
   — 150, засчитанный скрыт и без коллизии. `AArenaButtonTrigger` — `IPlayerInteractive` (E / X, имя «Button · pressed»),
   сфера взаимодействия на канале PlayerInteraction. Механизм — существующий `ALevelMechanism`.
+- **Контент** (`Puzzles/ApplyArenaPuzzlesContent.cpp`, `-run=ApplyLevelGenContent` вместе с контентом забега):
+  `BP_PuzzleTrigger_Target` / `_Destructible` / `_Button` (материал декора стилей `MI_LevelTheme_Accent`, засчитанный —
+  `MI_LevelTheme_Lit`, золотое свечение) и `BP_ArenaPuzzle` (лампочки `MI_LevelTheme_Lit` / `MI_LevelTheme_Floor`,
+  крупнее: `LampScale` 0,35, шаг 60) в `DA_Biome_Test`, оттуда в `DA_Biome_Foundry`. Сборщик окрашивает триггер темой
+  арены (биом + стиль), как декор.
 - **Головоломка** (`ArenaPuzzleActor.h`, `AArenaPuzzle`, сервер): `Spec`, `Arena`, `Triggers` или `Mechanisms`,
   `FollowUpWaves` задаёт сборщик. Состояния `EArenaPuzzleState`: Waiting → (арена зачищена: `FightOver` или уже
   `IsCleared` в BeginPlay) Active — триггеры взведены → (все засчитаны) FollowUp — `Arena->StartFight(FollowUpWaves)`;
@@ -162,7 +169,13 @@ _Пока не реализовано._
 - `TypicalShooter.ArenaPuzzles.Data.RollStableStream` — поток сдвигается одинаково при любом исходе.
 - `TypicalShooter.ArenaPuzzles.Triggers.Target` / `.Destructible` / `.Button` — невзведённый не засчитывается, взведённый
   — один раз (мишень — любое попадание, объект — по прочности, скрывается; кнопка — по взаимодействию), сброс
-  возвращает исходное состояние.
+  возвращает исходное состояние. `.Look` — тело стоит на полу места, размером с декор, несработавший окрашен темой (и
+  снова после сброса), засчитанный выглядит иначе.
+- `TypicalShooter.ArenaPuzzles.Flow` (PIE, `Lvl_Rooms`) — в биоме префабы триггеров и головоломки; уровень с головоломкой
+  улучшенной награды (при нужде перестраивается со следующим сидом), её триггеры — префабы биома; вход в арену → бой →
+  зачистка → головоломка активна → триггеры засчитаны (через их входы: взаимодействие, урон, душа в механизм) → решена
+  (после продолжения) → улучшенная награда. В рендерящем редакторе — `ArenaPuzzlesFlow_Lamps.png` /
+  `ArenaPuzzlesFlow_Solved.png` в `Saved/Screenshots/WindowsEditor`.
 - `TypicalShooter.ArenaPuzzles.Progress.Buttons` / `.Timed` / `.FollowUp` / `.Mechanisms` — до зачистки не считается;
   счёт и решение; таймер с первого триггера, сброс по времени и повтор, решённая не сбрасывается; продолжение — бой в
   арене, решена после победы; механизмы, запитанные до зачистки, засчитываются при активации.
@@ -181,9 +194,12 @@ _Пока не реализовано._
 ## Ограничения и грабли
 - `TypicalShooter.Shooting.Crit.Projectiles` однажды упал в полном прогоне («Sure crit» — второй выстрел) и прошёл
   отдельно; к головоломкам не относится, похоже на зависимость от тиков / отката выстрела.
+- `TypicalShooter.Enemies.Coordination.Flow` однажды упал в полном прогоне (враги упёрлись в меши `Lvl_FirstPerson`) и
+  прошёл отдельно; тоже не про головоломки.
 
 ## Открытые задачи
-- [ ] Настоящие ассеты триггеров и лампочек.
+- [ ] Настоящие ассеты триггеров и лампочек (сейчас — кубы серой коробки, окрашенные темой арены).
+- [ ] Триггеры в PIE-тесте засчитываются напрямую, не прицеливанием / клавишей E.
 - [ ] Комната внизу бонусного лифта: сейчас «спуск» — бой с боссом в той же арене.
 
 ---

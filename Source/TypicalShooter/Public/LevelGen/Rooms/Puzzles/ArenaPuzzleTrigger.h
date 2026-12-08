@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "LevelGen/LevelVisualTheme.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 #include "ArenaPuzzleTrigger.generated.h"
 
@@ -41,6 +42,9 @@ public:
 
 	UStaticMeshComponent* GetBody() const { return Body; }
 
+	/** Before FinishSpawning: the idle look takes the colours of the arena's theme, to pass for its decor (R2). */
+	void SetTint(const FLevelVisualTheme& Theme);
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzle")
 	TSoftObjectPtr<UMaterialInterface> IdleMaterial;
 
@@ -59,6 +63,12 @@ protected:
 	/** Body look for the counted state (also on clients). */
 	virtual void UpdateLook();
 
+	/** The body, Size in cm, standing on the actor's origin (the floor of its wall spot). */
+	void SetBodySize(const FVector& Size);
+
+	UPROPERTY(VisibleAnywhere, Category = "Puzzle")
+	TObjectPtr<USceneComponent> Root;
+
 	UPROPERTY(VisibleAnywhere, Category = "Puzzle")
 	TObjectPtr<UStaticMeshComponent> Body;
 
@@ -70,6 +80,16 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Counted)
 	bool bCounted = false;
+
+	/** The idle look's theme colours (M_LevelTheme parameters); defaults = the material's. */
+	UPROPERTY(Replicated)
+	bool bTinted = false;
+
+	UPROPERTY(Replicated)
+	FLinearColor TintBase = FLinearColor::Gray;
+
+	UPROPERTY(Replicated)
+	FLinearColor TintAccent = FLinearColor::White;
 
 	bool bArmed = false;
 

@@ -6,7 +6,8 @@
 AArenaButtonTrigger::AArenaButtonTrigger()
 {
 	Kind = EArenaTriggerKind::Button;
-	Body->SetRelativeScale3D(FVector(0.2f, 0.4f, 0.4f));
+	// A console with the button on top.
+	SetBodySize(FVector(40.f, 50.f, 100.f));
 	InteractionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("InteractionSphere"));
 	InteractionSphere->SetupAttachment(RootComponent);
 	InteractionSphere->SetUsingAbsoluteScale(true);

@@ -44,7 +44,8 @@ AArenaTargetTrigger::AArenaTargetTrigger()
 {
 	Kind = EArenaTriggerKind::Target;
 	DamageReceiver->MaxDurability = 0.01f;
-	Body->SetRelativeScale3D(FVector(0.1f, 0.6f, 0.6f));
+	// A standing target board.
+	SetBodySize(FVector(10.f, 60.f, 90.f));
 }
 
 AArenaDestructibleTrigger::AArenaDestructibleTrigger()
@@ -52,5 +53,6 @@ AArenaDestructibleTrigger::AArenaDestructibleTrigger()
 	Kind = EArenaTriggerKind::Destructible;
 	DamageReceiver->MaxDurability = 150.f;
 	bHideWhenCounted = true;
-	Body->SetRelativeScale3D(FVector(0.6f, 0.6f, 0.6f));
+	// A crate.
+	SetBodySize(FVector(60.f, 60.f, 60.f));
 }

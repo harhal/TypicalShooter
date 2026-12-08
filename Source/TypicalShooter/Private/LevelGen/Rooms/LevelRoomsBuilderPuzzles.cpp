@@ -7,6 +7,7 @@
 #include "LevelGen/LevelBuilder.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
@@ -97,10 +98,13 @@ AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Ki
 	{
 		return nullptr;
 	}
-	FActorSpawnParameters Params;
-	Params.Owner = this;
-	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	AArenaPuzzleTrigger* Trigger = GetWorld()->SpawnActor<AArenaPuzzleTrigger>(Class, GetWallSpotTransform(Slot.Cell, Slot.Dir), Params);
+	const FTransform Transform = GetWallSpotTransform(Slot.Cell, Slot.Dir);
+	AArenaPuzzleTrigger* Trigger = GetWorld()->SpawnActorDeferred<AArenaPuzzleTrigger>(Class, Transform, this, nullptr,
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	const int32 Block = Layout.GetBlockAt(Slot.Cell);
+	const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
+	Trigger->SetTint(Style ? LevelVisualTheme::Blend(Biome->Theme, Style->Theme, Style->BlendWeight) : Biome->Theme);
+	Trigger->FinishSpawning(Transform);
 	PuzzleTriggers.Add(Trigger);
 	return Trigger;
 }
