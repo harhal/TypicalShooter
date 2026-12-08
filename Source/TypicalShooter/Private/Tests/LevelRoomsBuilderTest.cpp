@@ -250,7 +250,8 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	Builder->Seed = 5;
 	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f, 0.f, 1.f);
 	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 0.f, 1.f);
-	Builder->Rooms.ElevatorQualityStep = FLevelSizeRange(2, 2);
+	Builder->Rooms.Puzzles.BonusElevator.Kinds = {{EArenaPuzzleKind::PowerMechanisms, 1.f}};
+	Builder->Rooms.Puzzles.BonusElevator.WaveChance = 1.f;
 	Builder->FinishSpawning(FTransform::Identity);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	if (!TestTrue(TEXT("Bonus elevators"), Layout.BonusElevators.Num() > 0))
@@ -264,9 +265,9 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	const FLevelBonusElevator& Spot = Layout.BonusElevators[0];
 	TestFalse(TEXT("Its exit is closed"), Exit->IsOpen());
 	TestTrue(TEXT("The exit stands in the elevator"), Builder->GetGeometry().FindCell(Exit->GetActorLocation()) == Layout.Blocks[Spot.Block].Cells[0]);
-	TestEqual(TEXT("Mechanisms by quality step 2"), Elevator->Mechanisms.Num(), Builder->GetLayout().Mechanisms.FilterByPredicate(
+	TestEqual(TEXT("Mechanisms of its PowerMechanisms puzzle"), Elevator->Mechanisms.Num(), Builder->GetLayout().Mechanisms.FilterByPredicate(
 		[&Spot](const FLevelMechanismSpot& Item) { return Item.Elevator == Spot.Block; }).Num());
-	TestEqual(TEXT("Step 2: an extra wave, then the boss"), Elevator->GetFightWaves().Num(), 2);
+	TestEqual(TEXT("The puzzle wave, then the boss"), Elevator->GetFightWaves().Num(), 2);
 	TestEqual(TEXT("Its door is an elevator door"), Elevator->Door ? Elevator->Door->GetState() : ELevelDoorState::Open, ELevelDoorState::Elevator);
 
 	ALevelArena* Arena = Elevator->Arena;

@@ -10,8 +10,8 @@ struct FLevelRoomsParams;
 namespace LevelRooms
 {
 	/**
-	 * Generates a layout: BuildPlan, PlaceArenaRewards, AssignDoors, all from FRandomStream(seed). Attempt K uses seed
-	 * Seed + K; a plan that does not fit moves to the next attempt. OutLayout.Seed = the seed that worked. After
+	 * Generates a layout: BuildPlan, PlaceArenaRewards, AssignDoors, PlaceArenaPuzzleTriggers, all from FRandomStream(seed).
+	 * Attempt K uses seed Seed + K; a plan that does not fit moves to the next attempt. OutLayout.Seed = the seed that worked. After
 	 * MaxAttempts failures logs an error and returns false. OutAttempts (optional) = attempts made.
 	 */
 	TYPICALSHOOTER_API bool Generate(const FLevelRoomsParams& Params, int32 Seed, int32 MaxAttempts, FLevelRoomLayout& OutLayout,

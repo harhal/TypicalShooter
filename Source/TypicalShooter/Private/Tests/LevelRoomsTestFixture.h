@@ -30,7 +30,7 @@ namespace LevelRoomsTest
 		return LevelRooms::BuildPlan(Layout, Params, Random);
 	}
 
-	/** The plan, arena rewards and doors, in the generator's order; false if the plan did not fit for this seed. */
+	/** The plan, arena rewards, doors and puzzle triggers, in the generator's order; false if the plan did not fit for this seed. */
 	inline bool BuildWithDoors(const int32 Seed, const FLevelRoomsParams& Params, FLevelRoomLayout& Layout)
 	{
 		Layout = FLevelRoomLayout();
@@ -42,6 +42,7 @@ namespace LevelRoomsTest
 		}
 		LevelRooms::PlaceArenaRewards(Layout, Params, Random);
 		LevelRooms::AssignDoors(Layout, Params, Random);
+		LevelRooms::PlaceArenaPuzzleTriggers(Layout, Random);
 		return true;
 	}
 

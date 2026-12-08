@@ -3,9 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 #include "ArenaPuzzleRoll.generated.h"
+
+enum class ELevelRewardKind : uint8;
 
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FArenaPuzzleKindWeight
@@ -69,27 +70,10 @@ struct TYPICALSHOOTER_API FArenaPuzzleRollParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 0, Units = "s"))
 	float TimePerTrigger = 6.f;
 
+	/** Defaults: simple puzzles more often, wave 0.3, boss 0.1 (secret room 0.15, never for an elevator). */
+	FArenaPuzzleRollParams();
+
 	const FArenaPuzzleChances& GetChances(ELevelRewardKind Reward) const;
-};
-
-/** A rolled puzzle. */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FArenaPuzzleSpec
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
-	EArenaPuzzleKind Kind = EArenaPuzzleKind::PressButton;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
-	int32 TriggerCount = 1;
-
-	/** Seconds from the first counted trigger; 0 = not timed. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
-	float TimeLimit = 0.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
-	EArenaPuzzleFollowUp FollowUp = EArenaPuzzleFollowUp::None;
 };
 
 namespace ArenaPuzzles

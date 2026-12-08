@@ -21,6 +21,21 @@ namespace LevelRoomsRewardsTest
 		return Arena.Kind == ELevelRoomKind::BigArena ? Params.BigArenaQuality : Params.SmallArenaQuality;
 	}
 
+	const FLevelArenaPuzzle* FindPuzzle(const FLevelRoomLayout& Layout, const FLevelRewardSpot& Reward)
+	{
+		const int32 Index = UE_PTRDIFF_TO_INT32(&Reward - Layout.Rewards.GetData());
+		return Layout.Puzzles.FindByPredicate([Index](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Reward == Index; });
+	}
+
+	/** Above the base by its puzzle (ArenaPuzzles R10); an elevator counts its boss below. */
+	int32 ExpectedStep(const FLevelRoomLayout& Layout, const FLevelRewardSpot& Reward)
+	{
+		const FLevelArenaPuzzle* Puzzle = FindPuzzle(Layout, Reward);
+		const EArenaPuzzleFollowUp FollowUp = Reward.Kind == ELevelRewardKind::Elevator ? EArenaPuzzleFollowUp::Boss
+			: Puzzle ? Puzzle->Spec.FollowUp : EArenaPuzzleFollowUp::None;
+		return Puzzle ? ArenaPuzzles::GetRewardStep(Puzzle->Spec.Kind, FollowUp) : -1;
+	}
+
 	/** One base reward inside every arena, upgraded rewards on other arena cells. */
 	void CheckArenaRewards(FAutomationTestBase& Test, const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FCounts& Counts)
 	{
@@ -49,7 +64,7 @@ namespace LevelRoomsRewardsTest
 				++Counts.Upgraded;
 				Test.TestEqual(FString::Printf(TEXT("Seed %d: upgraded reward inside the arena"), Seed), Layout.GetBlockAt(Reward->Cell), Id);
 				Test.TestTrue(FString::Printf(TEXT("Seed %d: upgraded reward on its own cell"), Seed), Base.IsEmpty() || Reward->Cell != Base[0]->Cell);
-				Test.TestTrue(FString::Printf(TEXT("Seed %d: upgraded by 1-2"), Seed), Params.BonusQualityStep.Contains(Reward->Quality - Quality));
+				Test.TestEqual(FString::Printf(TEXT("Seed %d: upgraded by its puzzle"), Seed), Reward->Quality - Quality, ExpectedStep(Layout, *Reward));
 			}
 		}
 	}
@@ -80,8 +95,7 @@ namespace LevelRoomsRewardsTest
 			if (Test.TestNotNull(FString::Printf(TEXT("Seed %d: reward inside the dead end"), Seed), Reward))
 			{
 				const int32 Step = Reward->Quality - BaseQuality(Params, Layout.Blocks[Block.Owner]);
-				Test.TestTrue(FString::Printf(TEXT("Seed %d: dead end reward quality"), Seed),
-					(bSecret ? Params.BonusQualityStep : Params.ElevatorQualityStep).Contains(Step));
+				Test.TestEqual(FString::Printf(TEXT("Seed %d: dead end reward quality by its puzzle"), Seed), Step, ExpectedStep(Layout, *Reward));
 			}
 		}
 	}
@@ -92,12 +106,21 @@ namespace LevelRoomsRewardsTest
 		for (const FLevelBonusElevator& Elevator : Layout.BonusElevators)
 		{
 			Counts.ExtraWaves += Elevator.bExtraWave ? 1 : 0;
-			const int32 Step = Elevator.Quality - BaseQuality(Params, Layout.Blocks[Elevator.Arena]);
-			Test.TestEqual(FString::Printf(TEXT("Seed %d: extra wave from step 2"), Seed), Elevator.bExtraWave, Step >= Params.ElevatorExtraWaveStep);
+			const FLevelRewardSpot* Reward = Layout.Rewards.FindByPredicate(
+				[&](const FLevelRewardSpot& Spot) { return Spot.Kind == ELevelRewardKind::Elevator && Layout.GetBlockAt(Spot.Cell) == Elevator.Block; });
+			const FLevelArenaPuzzle* Puzzle = Reward ? FindPuzzle(Layout, *Reward) : nullptr;
+			if (!Test.TestNotNull(FString::Printf(TEXT("Seed %d: elevator with a puzzle"), Seed), Puzzle))
+			{
+				continue;
+			}
+			Test.TestEqual(FString::Printf(TEXT("Seed %d: elevator quality = its reward's"), Seed), Elevator.Quality, Reward->Quality);
+			Test.TestEqual(FString::Printf(TEXT("Seed %d: extra wave = the puzzle's wave"), Seed), Elevator.bExtraWave,
+				Puzzle->Spec.FollowUp == EArenaPuzzleFollowUp::Wave);
 			const TArray<FLevelMechanismSpot> Mechanisms = Layout.Mechanisms.FilterByPredicate(
 				[&Elevator](const FLevelMechanismSpot& Spot) { return Spot.Elevator == Elevator.Block; });
-			Test.TestTrue(FString::Printf(TEXT("Seed %d: 1..by-quality mechanisms"), Seed),
-				Mechanisms.Num() >= 1 && Mechanisms.Num() <= Params.ElevatorMechanismsByStep[FMath::Min(Step, 2)]);
+			const bool bMechanisms = Puzzle->Spec.Kind == EArenaPuzzleKind::PowerMechanisms;
+			Test.TestEqual(FString::Printf(TEXT("Seed %d: mechanisms only for a PowerMechanisms puzzle"), Seed),
+				Mechanisms.Num(), bMechanisms ? Puzzle->Spec.TriggerCount : 0);
 			for (const FLevelMechanismSpot& Mechanism : Mechanisms)
 			{
 				Test.TestEqual(FString::Printf(TEXT("Seed %d: elevator mechanism in its arena"), Seed), Layout.GetBlockAt(Mechanism.Cell), Elevator.Arena);

@@ -1,5 +1,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 
+#include "LevelGen/Rooms/LevelRoomLayout.h"
+
 namespace ArenaPuzzleRollImpl
 {
 	EArenaPuzzleKind PickKind(const TArray<FArenaPuzzleKindWeight>& Kinds, const float Roll01)
@@ -50,6 +52,30 @@ namespace ArenaPuzzleRollImpl
 		}
 		return Roll01 < Boss + FMath::Clamp(Chances.WaveChance, 0.f, 1.f) ? EArenaPuzzleFollowUp::Wave : EArenaPuzzleFollowUp::None;
 	}
+}
+
+namespace ArenaPuzzleRollDefaults
+{
+	FArenaPuzzleChances MakeChances(const float Wave, const float Boss)
+	{
+		using K = EArenaPuzzleKind;
+		FArenaPuzzleChances Chances;
+		Chances.Kinds = {
+			{ K::PressButton, 3.f }, { K::DestroyObject, 3.f }, { K::HitTarget, 3.f }, { K::PressAllButtons, 2.f },
+			{ K::DestroyAllObjects, 1.5f }, { K::HitAllTargetsTimed, 1.5f }, { K::PressAllButtonsTimed, 1.f },
+			{ K::PowerMechanisms, 1.5f },
+		};
+		Chances.WaveChance = Wave;
+		Chances.BossChance = Boss;
+		return Chances;
+	}
+}
+
+FArenaPuzzleRollParams::FArenaPuzzleRollParams()
+	: UpgradedReward(ArenaPuzzleRollDefaults::MakeChances(0.3f, 0.1f))
+	, SecretRoom(ArenaPuzzleRollDefaults::MakeChances(0.3f, 0.15f))
+	, BonusElevator(ArenaPuzzleRollDefaults::MakeChances(0.3f, 0.f))
+{
 }
 
 const FArenaPuzzleChances& FArenaPuzzleRollParams::GetChances(const ELevelRewardKind Reward) const

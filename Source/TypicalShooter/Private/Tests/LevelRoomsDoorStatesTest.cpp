@@ -132,7 +132,9 @@ bool FLevelRoomsDoorStatesTest::RunTest(const FString& Parameters)
 	FLevelRoomLayout Layout;
 	if (TestTrue(TEXT("Plan fits"), LevelRoomsTest::BuildWithDoors(1, NoExtras, Layout) || LevelRoomsTest::BuildWithDoors(2, NoExtras, Layout)))
 	{
-		TestTrue(TEXT("No mechanisms and broken doors when turned off"), Layout.Mechanisms.IsEmpty() && !Layout.Doors.ContainsByPredicate(
+		// Puzzle mechanisms (ArenaPuzzles) may remain: they open no door.
+		const bool bDoorMechanisms = Layout.Mechanisms.ContainsByPredicate([](const FLevelMechanismSpot& Spot) { return Spot.Door != INDEX_NONE; });
+		TestTrue(TEXT("No door mechanisms and broken doors when turned off"), !bDoorMechanisms && !Layout.Doors.ContainsByPredicate(
 			[](const FLevelDoor& Door) { return Door.State == ELevelDoorState::Broken || Door.State == ELevelDoorState::Mechanism; }));
 	}
 	return true;

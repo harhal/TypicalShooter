@@ -51,6 +51,26 @@ enum class EArenaPuzzleFollowUp : uint8
 	Boss,
 };
 
+/** A rolled puzzle. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FArenaPuzzleSpec
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
+	EArenaPuzzleKind Kind = EArenaPuzzleKind::PressButton;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
+	int32 TriggerCount = 1;
+
+	/** Seconds from the first counted trigger; 0 = not timed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
+	float TimeLimit = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
+	EArenaPuzzleFollowUp FollowUp = EArenaPuzzleFollowUp::None;
+};
+
 namespace ArenaPuzzles
 {
 	constexpr int32 NumKinds = static_cast<int32>(EArenaPuzzleKind::PowerMechanisms) + 1;

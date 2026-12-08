@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelCell.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 #include "LevelRoomLayout.generated.h"
 
 /** What a block of the level is for (R5). */
@@ -95,7 +96,7 @@ enum class ELevelRewardKind : uint8
 	Elevator,
 };
 
-/** A reward container that appears once its arena (or bonus elevator boss) is beaten. */
+/** A reward container: Base appears once its arena is beaten, the others once their puzzle is solved (ArenaPuzzles R9). */
 struct TYPICALSHOOTER_API FLevelRewardSpot
 {
 	FLevelCell Cell;
@@ -111,8 +112,28 @@ struct TYPICALSHOOTER_API FLevelBonusElevator
 	int32 Block = INDEX_NONE;
 	int32 Arena = INDEX_NONE;
 	int32 Quality = 0;
-	/** Launching it also starts an extra wave. */
+	/** Launching it also starts an extra wave (its puzzle's Wave follow-up until puzzles open elevators). */
 	bool bExtraWave = false;
+};
+
+/** A place for a puzzle trigger: against the wall on face Dir of an arena cell (ArenaPuzzles R1). */
+struct TYPICALSHOOTER_API FLevelTriggerSlot
+{
+	FLevelCell Cell;
+	ELevelCellDir Dir = ELevelCellDir::Right;
+
+	bool operator==(const FLevelTriggerSlot& Other) const { return Cell == Other.Cell && Dir == Other.Dir; }
+};
+
+/** The puzzle opening an above-base reward of an arena (ArenaPuzzles R3, R9). */
+struct TYPICALSHOOTER_API FLevelArenaPuzzle
+{
+	int32 Arena = INDEX_NONE;
+	/** Index into FLevelRoomLayout::Rewards. */
+	int32 Reward = INDEX_NONE;
+	FArenaPuzzleSpec Spec;
+	/** Trigger slots (Spec.TriggerCount of them); empty for PowerMechanisms, whose triggers are mechanisms. */
+	TArray<FLevelTriggerSlot> Triggers;
 };
 
 /** A mechanism (R12): opens a mechanism door or helps launch a bonus elevator; its resource lies in KeyBlock (R17). */
@@ -125,6 +146,8 @@ struct TYPICALSHOOTER_API FLevelMechanismSpot
 	int32 Elevator = INDEX_NONE;
 	/** Block with a container holding the resource; INDEX_NONE = the player brings it from the inventory. */
 	int32 KeyBlock = INDEX_NONE;
+	/** The PowerMechanisms puzzle it is a trigger of, INDEX_NONE if none. */
+	int32 Puzzle = INDEX_NONE;
 };
 
 struct TYPICALSHOOTER_API FLevelRoomLayout
@@ -141,6 +164,7 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	TArray<FLevelMechanismSpot> Mechanisms;
 	TArray<FLevelRewardSpot> Rewards;
 	TArray<FLevelBonusElevator> BonusElevators;
+	TArray<FLevelArenaPuzzle> Puzzles;
 
 	/** Inside the space and not taken by a block. */
 	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell); }
