@@ -55,6 +55,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot")
 	FLootIntRange ItemCount = FLootIntRange(1, 3);
 
+	/** Junk items of random kinds after the rolled ones (LevelStructures R7), from their own stream: the rolled items
+	 * stay the same whatever the count. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot")
+	FLootIntRange JunkCount = FLootIntRange(0, 0);
+
 	/** Picked by weight for every item; repeats allowed. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot")
 	TArray<FLootTemplateEntry> Templates;
@@ -62,4 +67,7 @@ public:
 	/** Picked by level-dependent weight for every item; empty = items without rarity. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot")
 	TArray<FLootRarityEntry> Rarities;
+
+private:
+	void AddJunk(int32 Seed, TArray<FInventoryItemManifest>& Items) const;
 };
