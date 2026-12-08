@@ -11,6 +11,7 @@
 class AEnemyCharacter;
 class ALevelDoor;
 class ALevelLift;
+class ALevelCover;
 class ALevelMechanism;
 class AArenaPuzzle;
 class AArenaPuzzleTrigger;
@@ -110,6 +111,14 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	/** Platform of a lift shaft (LevelStructures R2a); None = ALevelLift. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<ALevelLift> LiftClass;
+
+	/** Arena cover (LevelStructures R3); None = ALevelCover. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<ALevelCover> CoverClass;
+
+	/** Slab cover length as a share of the hex side: the rest is a way round its ends. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0.1, ClampMax = 1))
+	float CoverLengthShare = 0.5f;
 
 	/** None = ALevelMechanism. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
