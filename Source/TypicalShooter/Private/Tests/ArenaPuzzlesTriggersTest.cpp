@@ -11,6 +11,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
+#include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 
 namespace ArenaPuzzlesTriggersTest
