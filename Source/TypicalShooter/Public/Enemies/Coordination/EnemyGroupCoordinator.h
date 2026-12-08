@@ -17,6 +17,8 @@ struct FEnemyGroupMemberInput
 	FVector Location = FVector::ZeroVector;
 	/** The enemy could attack the target right now (line of sight and range). */
 	bool bCanAttack = false;
+	/** AEnemyCharacter::GetEnemyLevel: the group's highest level adds attack tokens (Run R10). */
+	int32 Level = 1;
 };
 
 struct FEnemyGroupAssignment

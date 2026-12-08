@@ -27,6 +27,14 @@ struct TYPICALSHOOTER_API FLevelBuildInfo
 	UPROPERTY(BlueprintReadOnly, Category = "Level")
 	TObjectPtr<const ULevelBiome> Biome;
 
+	/** Number of the level in the run (1-based); 0 = the builder has no run. */
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	int32 RunLevelNumber = 0;
+
+	/** Loot and enemy level (Run R7, R8). */
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	int32 Level = 1;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Level")
 	FLevelShapeParams Shape;
 
@@ -42,6 +50,21 @@ struct TYPICALSHOOTER_API FLevelParams
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
 	TObjectPtr<const ULevelBiome> Biome;
+
+	/** Loot and enemy level (Run R7, R8). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level", meta = (ClampMin = 1, ClampMax = 100))
+	int32 Level = 1;
+
+	/** Number of this level in the run (1-based) and the run's length, for the exit sign; 0 = not in a run (Run R4). */
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	int32 RunLevelNumber = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	int32 RunLevelCount = 0;
+
+	/** The exit leaves the run's last level: using it completes the run (Run R5). */
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	bool bEndsRun = false;
 
 	/** Loot of the reward containers (overrides the biome's table there); none = the biome's loot only. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")

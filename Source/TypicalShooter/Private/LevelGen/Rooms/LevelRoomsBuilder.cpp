@@ -44,6 +44,7 @@ void ALevelRoomsBuilder::BeginPlay()
 	{
 		RunSeed = Seed != 0 ? Seed : FMath::Max(1, FMath::Rand());
 		LevelNumber = 0;
+		StartRun();
 		GenerateAndBuild(RunSeed);
 	}
 }
@@ -67,6 +68,7 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	BuildInfo.Seed = Generated.Seed;
 	BuildInfo.Biome = Biome;
 	BuildInfo.Rooms = Rooms;
+	FillRunBuildInfo();
 	ForceNetUpdate();
 	SetUpDoors();
 	SetUpMechanisms();
@@ -106,7 +108,9 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 	Layout = Built;
 	Geometry = FLevelRoomGeometry::FromSettings();
 	const FLevelRoomsBiome& Set = Biome->Rooms;
-	for (const FLevelRoomPiece& Piece : LevelRoomPieces::Collect(Layout))
+	PickArenaStyles();
+	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
+	for (const FLevelRoomPiece& Piece : AllPieces)
 	{
 		const TSoftClassPtr<AActor>* Prefab = nullptr;
 		switch (Piece.Kind)
@@ -115,9 +119,15 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 		case ELevelRoomPieceKind::Ramp: Prefab = &Set.Ramp; break;
 		case ELevelRoomPieceKind::Wall: Prefab = &Set.Wall; break;
 		case ELevelRoomPieceKind::Doorway: Prefab = &Set.Doorway; break;
+		case ELevelRoomPieceKind::Stripe: Prefab = Piece.Door == INDEX_NONE ? &Set.Stripe : &Set.DoorStripe; break;
 		}
-		SpawnPiece(*Prefab, GetPieceTransform(Piece));
+		if (AActor* Actor = SpawnPiece(*Prefab, GetPieceTransform(Piece)))
+		{
+			ApplyTheme(*Actor, Piece.Kind, GetPieceTheme(Piece));
+		}
 	}
+	ApplyLights();
+	SpawnArenaDecor(AllPieces);
 }
 
 FTransform ALevelRoomsBuilder::GetPieceTransform(const FLevelRoomPiece& Piece) const
@@ -127,6 +137,7 @@ FTransform ALevelRoomsBuilder::GetPieceTransform(const FLevelRoomPiece& Piece) c
 	case ELevelRoomPieceKind::Floor:
 		return FTransform(Geometry.GetCellLocation(Piece.Cell));
 	case ELevelRoomPieceKind::Ramp:
+	case ELevelRoomPieceKind::Stripe:
 		return FTransform(FRotator(0.f, FLevelGeometry::GetFaceYaw(LevelCells::ToFace(Piece.Dir)), 0.f), Geometry.GetCellLocation(Piece.Cell));
 	default:
 		return Geometry.GetFaceTransform(Piece.Cell, Piece.Dir);
@@ -191,7 +202,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 
 void ALevelRoomsBuilder::SetUpExits()
 {
-	const TArray<FLevelParams> Options = GetShuffledOptions();
+	const TArray<FLevelParams> Options = GetExitOptions();
 	if (ALevelExit* Main = SpawnExit(Layout.MainExit, Options[0]))
 	{
 		Main->Open();
@@ -250,11 +261,20 @@ void ALevelRoomsBuilder::TravelThroughPendingExit()
 		return;
 	}
 	const FLevelParams Next = Exits[ExitIndex]->GetNextParams();
+	if (Next.bEndsRun)
+	{
+		CompleteRun();
+		return;
+	}
 	if (Next.Biome)
 	{
 		Biome = Next.Biome;
 	}
 	Rooms = Next.Rooms;
+	if (Run)
+	{
+		DifficultyLevel = Next.Level;
+	}
 	++LevelNumber;
 	UE_LOG(LogTypicalShooter, Log, TEXT("Room level %d through exit %d"), LevelNumber, ExitIndex);
 	GenerateAndBuild(ALevelBuilder::MakeLevelSeed(RunSeed, LevelNumber, ExitIndex));
@@ -303,4 +323,5 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(KeyContainers);
 	DestroyAll(Arenas);
 	DestroyAll(BonusElevators);
+	ArenaStyles.Reset();
 }

@@ -1,0 +1,18 @@
+// Rolls an arena fight's waves from an arena style (Run R11, R13). Pure: all randomness from the stream.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Enemies/EnemyWaveSpawner.h"
+
+class ULevelArenaStyle;
+
+namespace LevelArenaWaves
+{
+	/**
+	 * MinWaves-MaxWaves waves; each buys enemies available at Level (MinLevel <= Level, a class, positive weight) by
+	 * weight while their cost fits the remaining budget (WaveBudget at Level) and the wave is below MaxEnemiesPerWave.
+	 * A wave that could buy nothing gets the cheapest available enemy. No enemy available = no waves.
+	 */
+	TYPICALSHOOTER_API TArray<FEnemyWave> Roll(const ULevelArenaStyle& Style, int32 Level, FRandomStream& Stream);
+}

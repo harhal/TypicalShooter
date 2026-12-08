@@ -149,8 +149,10 @@
   (`UDeveloperSettings`, `Config = Game`, хранится в `DefaultGame.ini`). Группа `Tokens` —
   [`FEnemyTokenCountSettings`](../../Source/TypicalShooter/Public/Enemies/Coordination/EnemyTokenCount.h) (доля, минимум,
   максимум).
-- Число токенов — `EnemyCoordination::TokenCount(GroupSize, Settings)`: `round(доля × размер)` в пределах [Min, Max], но
-  не больше размера группы; у пустой группы 0. Обёртка на настройках — `GetTokenCount(GroupSize)`.
+- Число токенов — `EnemyCoordination::TokenCount(GroupSize, Settings, Bonus)`: `round(доля × размер)` в пределах [Min, Max]
+  плюс `Bonus` (может превысить Max), но не больше размера группы; у пустой группы 0. Обёртка на настройках —
+  `GetTokenCount(GroupSize, Bonus)`. Бонус — от уровня группы (наибольший `FEnemyGroupMemberInput::Level`, директор берёт
+  `AEnemyCharacter::GetEnemyLevel`): `UEnemyLevelSettings::GetTokenBonus` ([забег](Run.md), R10; 0 на уровне 1).
 - Роли — [`EEnemyRole`](../../Source/TypicalShooter/Public/Enemies/Coordination/EnemyRole.h) (`Pressure`, `Flank`,
   `Cover`) и веса `FEnemyRoleWeights` (настройка `RoleWeights`, 2 : 1 : 1).
 - Распределение ролей — [`EnemyRoles`](../../Source/TypicalShooter/Public/Enemies/Coordination/EnemyRoleAssignment.h):
@@ -386,4 +388,4 @@ line batcher мира, при включённой добавляет (сект�
   по ближайшему игроку и они не окружают тестового.
 
 ---
-_Сверено с кодом: 2026-12-04 (прогон в listen server)_
+_Сверено с кодом: 2026-12-08 (бонус токенов по уровню; прогон в listen server — 2026-12-04)_

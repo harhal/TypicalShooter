@@ -57,6 +57,7 @@ bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves)
 	Spawner->FirstWaveDelay = FirstWaveDelay;
 	Spawner->WaveDelay = WaveDelay;
 	Spawner->SpawnRadius = Geometry.TileSize * SpawnSpreadShare;
+	Spawner->EnemyLevel = EnemyLevel;
 	for (const FLevelCell& Cell : Cells)
 	{
 		Spawner->SpawnLocations.Add(Geometry.GetCellLocation(Cell));

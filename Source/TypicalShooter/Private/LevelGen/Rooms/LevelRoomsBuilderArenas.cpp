@@ -14,16 +14,18 @@
 void ALevelRoomsBuilder::SetUpArenas()
 {
 	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenas")))));
+	// Its own stream: the styles' waves do not shift the wave pool picks.
+	FRandomStream StyleRandom(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenaWaves")))));
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
 		if (Layout.Blocks[Block].IsArena())
 		{
-			Arenas.Add(SpawnArena(Block, Random));
+			Arenas.Add(SpawnArena(Block, Random, StyleRandom));
 		}
 	}
 }
 
-ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Random)
+ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Random, FRandomStream& StyleRandom)
 {
 	const TArray<FLevelCell>& Cells = Layout.Blocks[Block].Cells;
 	const FTransform Transform(Geometry.GetCellLocation(Cells[0]));
@@ -37,6 +39,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	{
 		Arena->Waves = Pool[Pick].Waves;
 	}
+	ApplyArenaStyle(*Arena, Block, StyleRandom);
 	for (const int32 DoorIndex : Layout.GetDoorsOf(Block))
 	{
 		ALevelDoor* Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
@@ -60,7 +63,8 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		}
 	}
 	Arena->LootTable = Biome->LootTable;
-	Arena->LootLevel = FMath::Clamp(Biome->LootLevel, 1, 100);
+	Arena->LootLevel = GetLootLevel();
+	Arena->EnemyLevel = GetEnemyLevel();
 	Arena->ContainerClass = Biome->ContainerClass.LoadSynchronous();
 	Arena->FinishSpawning(Transform);
 	return Arena;
@@ -99,7 +103,7 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	});
 	Elevator->Reward = {Geometry.GetCellLocation(Cell), Spot.Quality, ALevelBuilder::MakeContainerSeed(Layout.Seed, RewardIndex)};
 	Elevator->LootTable = Biome->LootTable;
-	Elevator->LootLevel = FMath::Clamp(Biome->LootLevel, 1, 100);
+	Elevator->LootLevel = GetLootLevel();
 	Elevator->ContainerClass = Biome->ContainerClass.LoadSynchronous();
 	Elevator->FinishSpawning(Transform);
 	BonusElevators.Add(Elevator);

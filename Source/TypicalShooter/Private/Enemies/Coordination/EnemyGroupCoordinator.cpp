@@ -3,6 +3,7 @@
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/Coordination/EnemyRoleAssignment.h"
 #include "Enemies/Coordination/EnemySectors.h"
+#include "Enemies/EnemyLevelSettings.h"
 
 void FEnemyGroupCoordinator::Update(const float Now, const FVector& TargetLocation, const float TargetViewYaw,
 	const TArray<FEnemyGroupMemberInput>& Members, const UEnemyCoordinationSettings& Settings)
@@ -65,8 +66,10 @@ void FEnemyGroupCoordinator::UpdateTokens(const float Now, const FVector& Target
 	const TArray<FEnemyGroupMemberInput>& Members, const UEnemyCoordinationSettings& Settings)
 {
 	TArray<FEnemyTokenCandidate> Candidates;
+	int32 GroupLevel = 1;
 	for (const FEnemyGroupMemberInput& Member : Members)
 	{
+		GroupLevel = FMath::Max(GroupLevel, Member.Level);
 		FEnemyTokenCandidate& Candidate = Candidates.AddDefaulted_GetRef();
 		Candidate.Id = Member.Id;
 		Candidate.Role = Assignments[Member.Id].Role;
@@ -76,5 +79,6 @@ void FEnemyGroupCoordinator::UpdateTokens(const float Now, const FVector& Target
 		const float Yaw = EnemySectors::YawAround(TargetLocation, Member.Location);
 		Candidate.bInTargetView = FMath::Abs(FMath::FindDeltaAngleDegrees(Yaw, TargetViewYaw)) <= Settings.Sectors.FlankViewHalfAngle;
 	}
-	Tokens.Update(Now, Candidates, Settings.GetTokenCount(Members.Num()), Settings.TokenRotation);
+	const int32 Bonus = GetDefault<UEnemyLevelSettings>()->GetTokenBonus(GroupLevel);
+	Tokens.Update(Now, Candidates, Settings.GetTokenCount(Members.Num(), Bonus), Settings.TokenRotation);
 }

@@ -20,7 +20,8 @@ public:
 	virtual FName GetCategoryName() const override { return TEXT("Game"); }
 
 	/** Attack tokens for a group of GroupSize enemies. */
-	int32 GetTokenCount(int32 GroupSize) const;
+	/** Bonus: extra tokens by the group's level (UEnemyLevelSettings::GetTokenBonus). */
+	int32 GetTokenCount(int32 GroupSize, int32 Bonus = 0) const;
 
 	/** Groups are recomputed this often (and at once on register / death / target change). */
 	UPROPERTY(Config, EditAnywhere, Category = "Groups", meta = (ClampMin = "0.05", Units = "s"))

@@ -1,5 +1,5 @@
 // Grey box content of layered levels (LevelRooms R14, R21), run by -run=ApplyLevelGenContent: room pieces, the biome's
-// rooms data (arena waves, boss stub) and the map Lvl_Rooms with an ALevelRoomsBuilder.
+// rooms data (arena waves, boss stub) and the map Lvl_Rooms with an ALevelRoomsBuilder playing the test run.
 
 #include "LevelGen/LevelGenContentUtils.h"
 
@@ -13,6 +13,7 @@
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/GreyBox/LevelGreyEdge.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
+#include "LevelGen/GreyBox/LevelGreyStripe.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -29,6 +30,11 @@ namespace LevelRoomsContentImpl
 	constexpr float BossHealthScale = 6.f;
 	constexpr float BossDamageScale = 2.f;
 	constexpr float BossSize = 1.4f;
+	/** Corridor stripes (R22): a narrow bar along, a door stripe wider with a bar across, almost as wide as the door. */
+	constexpr float StripeWidth = 30.f;
+	constexpr float DoorStripeWidth = 50.f;
+	constexpr float DoorCrossShare = 0.8f;
+	const TCHAR* StripeMaterial = TEXT("MI_DefaultColorway");
 
 	TSoftObjectPtr<UMaterialInterface> Material(const TCHAR* Name)
 	{
@@ -57,6 +63,16 @@ namespace LevelRoomsContentImpl
 		}));
 	}
 
+	TSoftClassPtr<AActor> MakeStripe(const FString& Name, const float Width, const float CrossLength)
+	{
+		return TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyStripe>(Name, [Width, CrossLength](ALevelGreyStripe& Stripe)
+		{
+			Stripe.Width = Width;
+			Stripe.CrossLength = CrossLength;
+			Stripe.Material = Material(StripeMaterial);
+		}));
+	}
+
 	void MakePieces(FLevelRoomsBiome& Rooms)
 	{
 		Rooms.Floor = MakeFloor(TEXT("BP_GreyRoom_Floor"), nullptr);
@@ -71,6 +87,8 @@ namespace LevelRoomsContentImpl
 		Rooms.Ramp = TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyRamp>(TEXT("BP_GreyRoom_Ramp"), [](ALevelGreyRamp&) {}));
 		Rooms.Wall = MakeWall(TEXT("BP_GreyRoom_Wall"), FVector2D::ZeroVector);
 		Rooms.Doorway = MakeWall(TEXT("BP_GreyRoom_Doorway"), GetDefault<ALevelDoor>()->Size);
+		Rooms.Stripe = MakeStripe(TEXT("BP_GreyRoom_Stripe"), StripeWidth, 0.f);
+		Rooms.DoorStripe = MakeStripe(TEXT("BP_GreyRoom_DoorStripe"), DoorStripeWidth, GetDefault<ALevelDoor>()->Size.X * DoorCrossShare);
 	}
 
 	/** A stronger, bigger BP_Enemy (R14). */
@@ -124,16 +142,22 @@ namespace LevelRoomsContentImpl
 	}
 }
 
-bool LevelRoomsContent::Apply(ULevelBiome& Biome)
+void LevelRoomsContent::FillBiome(ULevelBiome& Biome)
 {
 	using namespace LevelRoomsContentImpl;
 	MakePieces(Biome.Rooms);
 	MakeFights(Biome.Rooms);
 	HudAssetPackages::Save(Biome);
+}
+
+bool LevelRoomsContent::MakeMap(ULevelBiome& Biome, const URunDefinition* Run)
+{
 	const FVector NavCenter(0.0, 0.0, GetDefault<ULevelGenSettings>()->LayerHeight);
-	return LevelGenContent::MakeMap(MapPath, ALevelRoomsBuilder::StaticClass(), NavCenter, [&Biome](AActor& Actor)
+	return LevelGenContent::MakeMap(LevelRoomsContentImpl::MapPath, ALevelRoomsBuilder::StaticClass(), NavCenter, [&Biome, Run](AActor& Actor)
 	{
-		CastChecked<ALevelRoomsBuilder>(&Actor)->Biome = &Biome;
+		ALevelRoomsBuilder* Builder = CastChecked<ALevelRoomsBuilder>(&Actor);
+		Builder->Biome = &Biome;
+		Builder->Run = Run;
 		return true;
 	});
 }

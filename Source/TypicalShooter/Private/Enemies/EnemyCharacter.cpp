@@ -6,6 +6,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
+#include "Enemies/EnemyLevelSettings.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -57,7 +58,42 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	using A = EAttackAttribute;
 	AttackStats = {
 		{ A::FireEndDistance, 5000.f }, { A::ShotsPerBurst, 3.f }, { A::ShotInterval, 0.15f }, { A::BurstInterval, 1.5f },
-		{ A::ProjectileSpeed, 2500.f }, { A::DamagePhysical, 4.f } };
+		{ A::ProjectileSpeed, 2500.f }, { A::DamagePhysical, 4.f },
+		// Some spread, so the enemy level's accuracy curve has something to scale (Run R10).
+		{ A::SpreadPerShot, 0.5f }, { A::SpreadMax, 2.f }, { A::SpreadRecovery, 4.f } };
+}
+
+void AEnemyCharacter::SetEnemyLevel(const int32 Level)
+{
+	EnemyLevel = UEnemyLevelSettings::ClampLevel(Level);
+}
+
+namespace EnemyCharacterLevel
+{
+	bool IsDamage(const EAttackAttribute Attribute)
+	{
+		return Attribute >= EAttackAttribute::DamagePhysical && Attribute < EAttackAttribute::Count;
+	}
+
+	/** How an attack attribute grows with the enemy's level (Run R9, R10). */
+	float Multiplier(const EAttackAttribute Attribute, const int32 Level)
+	{
+		const UEnemyLevelSettings* Settings = GetDefault<UEnemyLevelSettings>();
+		if (IsDamage(Attribute))
+		{
+			return Settings->GetDamageMultiplier(Level);
+		}
+		switch (Attribute)
+		{
+		case EAttackAttribute::SpreadPerShot:
+		case EAttackAttribute::SpreadMax:
+			return Settings->GetSpreadMultiplier(Level);
+		case EAttackAttribute::BurstInterval:
+			return Settings->GetBurstIntervalMultiplier(Level);
+		default:
+			return 1.f;
+		}
+	}
 }
 
 void AEnemyCharacter::SetHasTarget(const bool bHasTarget)
@@ -100,8 +136,10 @@ void AEnemyCharacter::SetFiring(const bool bFire)
 
 void AEnemyCharacter::BeginPlay()
 {
-	// Before the components' BeginPlay: the health component reads the ASC there.
+	// Before the components' BeginPlay: the health component reads the ASC and MaxHealth there.
 	Gas->InitAbilityActorInfo(this, this);
+	Health->MaxHealth *= GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(EnemyLevel);
+	GetCharacterMovement()->MaxWalkSpeed *= GetDefault<UEnemyLevelSettings>()->GetMoveSpeedMultiplier(EnemyLevel);
 	Super::BeginPlay();
 	if (HasAuthority())
 	{
@@ -180,7 +218,8 @@ void AEnemyCharacter::GrantAttack()
 {
 	for (const FAttackStatBonus& Stat : AttackStats)
 	{
-		Gas->SetNumericAttributeBase(UAttackAttributeSet::GetAttribute(EAttackSlot::Primary, Stat.Attribute), Stat.Value);
+		const float Value = Stat.Value * EnemyCharacterLevel::Multiplier(Stat.Attribute, EnemyLevel);
+		Gas->SetNumericAttributeBase(UAttackAttributeSet::GetAttribute(EAttackSlot::Primary, Stat.Attribute), Value);
 	}
 	if (AttackAbility)
 	{

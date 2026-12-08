@@ -15,17 +15,20 @@ enum class ELevelRoomPieceKind : uint8
 	Wall,
 	/** A face with a door (any state): a wall with an opening the door fills. */
 	Doorway,
+	/** A corridor floor stripe from the cell's centre to the face Dir: towards the next corridor cell, or to a door
+	 *  (Door set) — corridors read as one structure, their doors are marked (R22). */
+	Stripe,
 };
 
 struct TYPICALSHOOTER_API FLevelRoomPiece
 {
 	ELevelRoomPieceKind Kind = ELevelRoomPieceKind::Floor;
 	FLevelCell Cell;
-	/** Walls / doorways: the face (listed once, from one side); ramps: the uphill face. */
+	/** Walls / doorways: the face (listed once, from one side); ramps: the uphill face; stripes: the face they run to. */
 	ELevelCellDir Dir = ELevelCellDir::Right;
 	/** Kind of the block the piece belongs to (themed floors). */
 	ELevelRoomKind RoomKind = ELevelRoomKind::Normal;
-	/** Doorways: index of the door in the layout. */
+	/** Doorways, door stripes: index of the door in the layout. */
 	int32 Door = INDEX_NONE;
 };
 
@@ -34,7 +37,8 @@ namespace LevelRoomPieces
 	/**
 	 * Every piece of Layout: a floor per cell (none over a ramp: the upper stair cell is open), a ramp per lower stair
 	 * cell, and one wall or doorway per face between different blocks or a block and the outside (faces inside a block
-	 * stay open). Doorways are listed from their door's cell.
+	 * stay open). Doorways are listed from their door's cell. Corridor cells but stair cells get a stripe to every face
+	 * open to their corridor and to every door on a face.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelRoomPiece> Collect(const FLevelRoomLayout& Layout);
 }

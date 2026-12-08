@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/LevelParams.h"
+#include "LevelGen/LevelVisualTheme.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
@@ -17,7 +18,12 @@ class ALevelBonusElevator;
 class ALevelDoor;
 class ALevelExit;
 class ALevelMechanism;
+class ULevelArenaStyle;
 class ULevelBiome;
+class URunDefinition;
+struct FRunLevel;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRunCompletedDynamic);
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelRoomsBuilder : public AActor
@@ -30,6 +36,11 @@ public:
 
 	ALevelRoomsBuilder();
 
+	/** The run this builder plays: its levels choose the biomes and levels; none = Biome and NextLevelOptions (Run R2, R6). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	TObjectPtr<const URunDefinition> Run;
+
+	/** Without a run: the first level's biome; with a run: set from the run. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
 	TObjectPtr<const ULevelBiome> Biome;
 
@@ -65,6 +76,20 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Level Generation")
 	int32 GetRunSeed() const { return RunSeed; }
 
+	/** Number of the built level in the run (1-based); 0 without a run. Also on clients. */
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	int32 GetRunLevelNumber() const { return BuildInfo.RunLevelNumber; }
+
+	/** Server: an exit of the run's last level was used; a new run starts right after (Run R5). */
+	UPROPERTY(BlueprintAssignable, Category = "Level Generation")
+	FOnRunCompletedDynamic OnRunCompleted;
+
+	FSimpleMulticastDelegate& GetRunCompletedDelegate() { return RunCompleted; }
+
+	/** Loot and enemy level of the built level. Also on clients. */
+	UFUNCTION(BlueprintPure, Category = "Level Generation")
+	int32 GetDifficultyLevel() const { return BuildInfo.Level; }
+
 	/** Client: generates the layout of Info and builds its static pieces; a build number already applied is ignored. */
 	void ApplyBuildInfo(const FLevelBuildInfo& Info);
 	const FLevelBuildInfo& GetBuildInfo() const { return BuildInfo; }
@@ -94,6 +119,20 @@ protected:
 private:
 	void BuildPieces(const FLevelRoomLayout& Built);
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
+	/** A style per block (nullptr off arenas) by the level seed, on clients too: the pieces' look depends on it (Run R12, R16). */
+	void PickArenaStyles();
+	/** The style of the arena the piece belongs to; a wall or doorway takes the arena on either side. */
+	const ULevelArenaStyle* GetPieceArenaStyle(const struct FLevelRoomPiece& Piece) const;
+	/** The biome's theme, blended with the arena style's on arena pieces (Run R15, R16). */
+	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;
+	/** Replaces the piece's materials by the theme's, hands its colours to dynamic instances of them. */
+	static void ApplyTheme(AActor& Actor, ELevelRoomPieceKind Kind, const FLevelVisualTheme& Theme);
+	/** Hands the theme's colours to dynamic instances of the actor's own materials (decor). */
+	static void ApplyColors(AActor& Actor, const FLevelVisualTheme& Theme);
+	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */
+	void ApplyLights();
+	/** Every arena style's decor along its arena's walls, by the level seed, as pieces (Run R14). */
+	void SpawnArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
 	FTransform GetPieceTransform(const struct FLevelRoomPiece& Piece) const;
 	void SetUpDoors();
 	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
@@ -103,13 +142,30 @@ private:
 	void OnMechanismChanged(ALevelMechanism* Mechanism);
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();
-	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random);
+	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random, FRandomStream& StyleRandom);
+	/** A style of the biome for the arena's kind and the waves rolled from it at the enemy level; none = keep the pool's. */
+	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
 	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
 	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
 	TArray<FLevelParams> GetShuffledOptions() const;
+	/** Run level by 0-based index; nullptr without a run or past its end. */
+	const FRunLevel* GetRunLevel(int32 Index) const;
+	/** Server, run start: the first run level's biome (by the run seed) and level. */
+	void StartRun();
+	/** Next level parameters per exit (main, then bonus): from the next run level, else GetShuffledOptions. */
+	TArray<FLevelParams> GetExitOptions() const;
+	void FillRunBuildInfo();
+	/** Every exit of the run's last level completes the run. */
+	TArray<FLevelParams> MakeRunEndOptions(int32 ExitCount) const;
+	/** Server: broadcasts the run's end and starts a new run with the next run seed on its first level. */
+	void CompleteRun();
+	/** Level of the level's loot: the run level's level, without a run the biome's LootLevel (Run R7). */
+	int32 GetLootLevel() const;
+	/** Level of the level's enemies: the run level's level, 1 without a run (Run R8). */
+	int32 GetEnemyLevel() const;
 	void MovePlayersToEntrance() const;
 	void OnExitUsed(const ALevelExit* Exit);
 	void TravelThroughPendingExit();
@@ -141,11 +197,17 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelBonusElevator>> BonusElevators;
 
+	/** By block, nullptr off arenas. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<const ULevelArenaStyle>> ArenaStyles;
+
 	FLevelRoomLayout Layout;
 	FLevelRoomGeometry Geometry;
 	int32 AppliedBuildNumber = 0;
 	int32 RunSeed = 0;
 	int32 LevelNumber = 0;
+	int32 DifficultyLevel = 1;
+	FSimpleMulticastDelegate RunCompleted;
 	int32 PendingExit = INDEX_NONE;
 
 	/** An exit stands this far inside its elevator from the wall it covers. */
@@ -154,4 +216,9 @@ private:
 	static constexpr float MechanismOffsetShare = 0.3f;
 	/** Several keys in one cell are spread this far apart. */
 	static constexpr float KeySpacing = 120.f;
+	/** An arena's own light hangs this high above its floor. */
+	static constexpr float ArenaLightHeight = 350.f;
+	static constexpr float ArenaLightRadius = 2500.f;
+	/** Decor stands this share of the way from its cell's centre to the wall. */
+	static constexpr float DecorWallShare = 0.7f;
 };

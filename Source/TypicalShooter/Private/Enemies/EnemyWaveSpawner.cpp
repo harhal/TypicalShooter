@@ -135,9 +135,15 @@ void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass
 	const FVector Location = PickSpawnLocation(*EnemyClass.GetDefaultObject()->GetCapsuleComponent());
 	const FRotator Rotation(0.f, Random.FRandRange(-180.f, 180.f), 0.f);
 
-	FActorSpawnParameters Params;
-	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-	AEnemyCharacter* Enemy = GetWorld()->SpawnActor<AEnemyCharacter>(EnemyClass, Location, Rotation, Params);
+	// Deferred: the level must be set before the enemy's BeginPlay.
+	const FTransform Transform(Rotation, Location);
+	AEnemyCharacter* Enemy = GetWorld()->SpawnActorDeferred<AEnemyCharacter>(EnemyClass, Transform, nullptr, nullptr,
+		ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+	if (Enemy)
+	{
+		Enemy->SetEnemyLevel(EnemyLevel);
+		Enemy->FinishSpawning(Transform);
+	}
 	if (Enemy && !Enemy->IsDead())
 	{
 		Alive.Add(Enemy);

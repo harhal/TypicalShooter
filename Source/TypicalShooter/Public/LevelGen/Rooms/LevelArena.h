@@ -14,6 +14,7 @@
 class AItemsContainer;
 class ALevelArena;
 class ALevelDoor;
+class ULevelArenaStyle;
 class ULootTable;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelArenaFightOver, ALevelArena*);
@@ -57,6 +58,10 @@ public:
 	TArray<FLevelCell> Cells;
 	FLevelRoomGeometry Geometry;
 
+	/** The arena's style (Run R12); none = waves from the biome's pool. */
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	TObjectPtr<const ULevelArenaStyle> Style;
+
 	/** Waves of the first fight (entering the arena). */
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<FEnemyWave> Waves;
@@ -87,6 +92,10 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 0))
 	float WaveDelay = 2.f;
+
+	/** Level of the enemies of every fight here, the boss included (Run R8). */
+	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 1, ClampMax = 100))
+	int32 EnemyLevel = 1;
 
 	ELevelArenaState GetState() const { return State; }
 	bool IsFighting() const { return State == ELevelArenaState::Fighting; }
