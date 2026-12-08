@@ -146,7 +146,7 @@ namespace LevelRoomRewardsImpl
 			if (Elevator != INDEX_NONE)
 			{
 				const int32 ElevatorQuality = PuzzleQuality(Quality, Rolls.ElevatorPuzzle, ELevelRewardKind::Elevator);
-				Layout.BonusElevators.Add({Elevator, Arena, ElevatorQuality, Rolls.ElevatorPuzzle.FollowUp == EArenaPuzzleFollowUp::Wave});
+				Layout.BonusElevators.Add({Elevator, Arena, ElevatorQuality});
 				const int32 Reward = AddReward(Layout, Layout.Blocks[Elevator].Cells[0], Arena, ELevelRewardKind::Elevator, ElevatorQuality);
 				AddPuzzle(Layout, Reward, Rolls.ElevatorPuzzle, Elevator, Spots, BaseCell, Random);
 			}

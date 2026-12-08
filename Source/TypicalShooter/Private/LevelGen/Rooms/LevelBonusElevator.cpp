@@ -1,15 +1,17 @@
 ﻿#include "LevelGen/Rooms/LevelBonusElevator.h"
 
+#include "EngineUtils.h"
 #include "ItemsContainer.h"
 #include "TypicalShooter.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelDoor.h"
-#include "LevelGen/Rooms/LevelMechanism.h"
 
 ALevelBonusElevator::ALevelBonusElevator()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
+	PrimaryActorTick.TickInterval = SenseInterval;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
 
@@ -21,18 +23,47 @@ void ALevelBonusElevator::BeginPlay()
 		return;
 	}
 	Arena->GetFightOverDelegate().AddUObject(this, &ALevelBonusElevator::OnArenaFightOver);
-	for (ALevelMechanism* Mechanism : Mechanisms)
+}
+
+void ALevelBonusElevator::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (State == ELevelBonusElevatorState::Ready && IsPlayerInside())
 	{
-		if (IsValid(Mechanism))
+		Launch();
+	}
+}
+
+bool ALevelBonusElevator::IsPlayerInside() const
+{
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	{
+		if (!It->IsA<AEnemyCharacter>() && Geometry.FindCell(It->GetActorLocation()) == Cell)
 		{
-			Mechanism->GetActiveChangedDelegate().AddWeakLambda(this, [this](ALevelMechanism*) { TryLaunch(); });
+			return true;
 		}
 	}
+	return false;
+}
+
+void ALevelBonusElevator::Unlock()
+{
+	if (State != ELevelBonusElevatorState::Waiting)
+	{
+		return;
+	}
+	State = ELevelBonusElevatorState::Ready;
+	if (IsValid(Door))
+	{
+		Door->Unseal();
+	}
+	SetActorTickEnabled(true);
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: unlocked, waits for a player"), *GetName());
 }
 
 TArray<FEnemyWave> ALevelBonusElevator::GetFightWaves() const
 {
-	TArray<FEnemyWave> Waves = ExtraWaves;
+	TArray<FEnemyWave> Waves;
 	if (BossClass)
 	{
 		FEnemyWave& Boss = Waves.AddDefaulted_GetRef();
@@ -41,15 +72,15 @@ TArray<FEnemyWave> ALevelBonusElevator::GetFightWaves() const
 	return Waves;
 }
 
-void ALevelBonusElevator::TryLaunch()
+void ALevelBonusElevator::Launch()
 {
-	const bool bPowered = !Mechanisms.ContainsByPredicate([](const ALevelMechanism* Mechanism) { return IsValid(Mechanism) && !Mechanism->IsActive(); });
-	if (State != ELevelBonusElevatorState::Waiting || !IsValid(Arena) || !Arena->IsCleared() || !bPowered)
+	if (!IsValid(Arena) || Arena->IsFighting())
 	{
 		return;
 	}
 	State = ELevelBonusElevatorState::Launched;
-	UE_LOG(LogTypicalShooter, Log, TEXT("%s: launched, the boss comes"), *GetName());
+	SetActorTickEnabled(false);
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: descends, the boss comes"), *GetName());
 	Arena->StartFight(GetFightWaves());
 }
 
@@ -59,19 +90,11 @@ void ALevelBonusElevator::OnArenaFightOver(ALevelArena* Over)
 	{
 		OpenElevator();
 	}
-	else
-	{
-		TryLaunch();
-	}
 }
 
 void ALevelBonusElevator::OpenElevator()
 {
 	State = ELevelBonusElevatorState::Open;
-	if (IsValid(Door))
-	{
-		Door->Unseal();
-	}
 	if (IsValid(Exit))
 	{
 		Exit->Open();
@@ -85,7 +108,7 @@ void ALevelBonusElevator::OpenElevator()
 	RewardContainer->LootRarity = Reward.Quality;
 	RewardContainer->DisplayName = NSLOCTEXT("TypicalShooter", "LevelBonusElevatorReward", "Boss reward");
 	RewardContainer->FinishSpawning(Transform);
-	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss is dead, the elevator is open"), *GetName());
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss is dead, the elevator leads on"), *GetName());
 }
 
 void ALevelBonusElevator::EndPlay(const EEndPlayReason::Type EndPlayReason)

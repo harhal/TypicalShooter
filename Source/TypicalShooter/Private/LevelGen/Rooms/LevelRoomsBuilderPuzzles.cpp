@@ -7,6 +7,7 @@
 #include "LevelGen/LevelBuilder.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
@@ -55,9 +56,7 @@ void ALevelRoomsBuilder::SetUpPuzzles()
 {
 	for (int32 Index = 0; Index < Layout.Puzzles.Num(); ++Index)
 	{
-		// TODO(ArenaPuzzles 7b): bonus elevators still launch on their own mechanisms; their puzzles come with the rework.
-		const bool bElevator = Layout.Rewards[Layout.Puzzles[Index].Reward].Kind == ELevelRewardKind::Elevator;
-		Puzzles.Add(bElevator ? nullptr : SpawnPuzzle(Index));
+		Puzzles.Add(SpawnPuzzle(Index));
 	}
 }
 
@@ -156,6 +155,17 @@ void ALevelRoomsBuilder::OnPuzzleSolved(const int32 Index)
 		if (Doors.IsValidIndex(DoorIndex) && IsValid(Doors[DoorIndex]))
 		{
 			Doors[DoorIndex]->Unseal();
+		}
+	}
+	else if (Reward.Kind == ELevelRewardKind::Elevator)
+	{
+		const int32 Block = Layout.GetBlockAt(Reward.Cell);
+		for (ALevelBonusElevator* Elevator : BonusElevators)
+		{
+			if (IsValid(Elevator) && Elevator->Cell == Layout.Blocks[Block].Cells[0])
+			{
+				Elevator->Unlock();
+			}
 		}
 	}
 }

@@ -112,7 +112,7 @@ public:
 	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
 	/** Server: the main exit first, then the bonus elevators' exits. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
-	/** Server: a puzzle per layout puzzle, by index (ArenaPuzzles); nullptr for bonus elevators until they take puzzles. */
+	/** Server: a puzzle per layout puzzle, by index (ArenaPuzzles). */
 	const TArray<TObjectPtr<AArenaPuzzle>>& GetPuzzles() const { return Puzzles; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;

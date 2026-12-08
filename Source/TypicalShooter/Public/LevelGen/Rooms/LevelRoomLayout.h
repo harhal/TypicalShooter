@@ -112,8 +112,6 @@ struct TYPICALSHOOTER_API FLevelBonusElevator
 	int32 Block = INDEX_NONE;
 	int32 Arena = INDEX_NONE;
 	int32 Quality = 0;
-	/** Launching it also starts an extra wave (its puzzle's Wave follow-up until puzzles open elevators). */
-	bool bExtraWave = false;
 };
 
 /** A place for a puzzle trigger: against the wall on face Dir of an arena cell (ArenaPuzzles R1). */

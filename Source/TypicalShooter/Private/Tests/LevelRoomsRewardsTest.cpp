@@ -105,7 +105,6 @@ namespace LevelRoomsRewardsTest
 		const int32 Seed = Layout.Seed;
 		for (const FLevelBonusElevator& Elevator : Layout.BonusElevators)
 		{
-			Counts.ExtraWaves += Elevator.bExtraWave ? 1 : 0;
 			const FLevelRewardSpot* Reward = Layout.Rewards.FindByPredicate(
 				[&](const FLevelRewardSpot& Spot) { return Spot.Kind == ELevelRewardKind::Elevator && Layout.GetBlockAt(Spot.Cell) == Elevator.Block; });
 			const FLevelArenaPuzzle* Puzzle = Reward ? FindPuzzle(Layout, *Reward) : nullptr;
@@ -114,8 +113,7 @@ namespace LevelRoomsRewardsTest
 				continue;
 			}
 			Test.TestEqual(FString::Printf(TEXT("Seed %d: elevator quality = its reward's"), Seed), Elevator.Quality, Reward->Quality);
-			Test.TestEqual(FString::Printf(TEXT("Seed %d: extra wave = the puzzle's wave"), Seed), Elevator.bExtraWave,
-				Puzzle->Spec.FollowUp == EArenaPuzzleFollowUp::Wave);
+			Counts.ExtraWaves += Puzzle->Spec.FollowUp == EArenaPuzzleFollowUp::Wave ? 1 : 0;
 			const TArray<FLevelMechanismSpot> Mechanisms = Layout.Mechanisms.FilterByPredicate(
 				[&Elevator](const FLevelMechanismSpot& Spot) { return Spot.Elevator == Elevator.Block; });
 			const bool bMechanisms = Puzzle->Spec.Kind == EArenaPuzzleKind::PowerMechanisms;
