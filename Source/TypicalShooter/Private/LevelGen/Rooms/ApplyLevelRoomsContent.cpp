@@ -11,6 +11,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/GreyBox/LevelGreyEdge.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/GreyBox/LevelGreyStripe.h"
@@ -89,6 +90,11 @@ namespace LevelRoomsContentImpl
 		Rooms.Doorway = MakeWall(TEXT("BP_GreyRoom_Doorway"), GetDefault<ALevelDoor>()->Size);
 		Rooms.Stripe = MakeStripe(TEXT("BP_GreyRoom_Stripe"), StripeWidth, 0.f);
 		Rooms.DoorStripe = MakeStripe(TEXT("BP_GreyRoom_DoorStripe"), DoorStripeWidth, GetDefault<ALevelDoor>()->Size.X * DoorCrossShare);
+		// Corridor chamfers (LevelStructures R1, R2): wall material, so they read as walls of the corridor.
+		Rooms.Chamfer = TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyChamfer>(TEXT("BP_GreyRoom_Chamfer"), [](ALevelGreyChamfer& Chamfer)
+		{
+			Chamfer.Material = GetDefault<ALevelGreyEdge>()->Material;
+		}));
 	}
 
 	/** A stronger, bigger BP_Enemy (R14). */
