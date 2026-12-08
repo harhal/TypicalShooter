@@ -129,6 +129,8 @@ private:
 	static void ApplyTheme(AActor& Actor, ELevelRoomPieceKind Kind, const FLevelVisualTheme& Theme);
 	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */
 	void ApplyLights();
+	/** Every arena style's decor along its arena's walls, by the level seed, as pieces (Run R14). */
+	void SpawnArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
 	FTransform GetPieceTransform(const struct FLevelRoomPiece& Piece) const;
 	void SetUpDoors();
 	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
@@ -214,4 +216,6 @@ private:
 	static constexpr float KeySpacing = 120.f;
 	/** An arena's own light hangs this high above its floor. */
 	static constexpr float ArenaLightHeight = 350.f;
+	/** Decor stands this share of the way from its cell's centre to the wall. */
+	static constexpr float DecorWallShare = 0.7f;
 };

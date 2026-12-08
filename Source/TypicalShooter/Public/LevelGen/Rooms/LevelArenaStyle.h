@@ -1,5 +1,5 @@
 // Arena style (Run R12-R14): what an arena fights with — a pool of enemies bought with a level-dependent wave budget.
-// Its visual theme is blended over the biome's in the arena (R16); decor is added by a later iteration.
+// Its visual theme is blended over the biome's in the arena (R16), its decor stands along the arena's walls (R14).
 
 #pragma once
 
@@ -32,6 +32,19 @@ struct TYPICALSHOOTER_API FLevelArenaEnemy
 	int32 MinLevel = 1;
 };
 
+/** A decor prefab an arena style places along its arena's walls. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelArenaDecor
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Decor")
+	TSoftClassPtr<AActor> Prefab;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Decor", meta = (ClampMin = 0))
+	float Weight = 1.f;
+};
+
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API ULevelArenaStyle : public UPrimaryDataAsset
 {
@@ -61,6 +74,17 @@ public:
 	/** Blended over the biome's theme on the arena's pieces; its light tint colours the arena's own light (R16, R17). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	FLevelVisualTheme Theme;
+
+	/** Placed by the walls of the arena's cells (never at doorways), facing the wall: MinDecorPerCell-MaxDecorPerCell per
+	 *  cell, at most one per wall. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	TArray<FLevelArenaDecor> Decor;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0))
+	int32 MinDecorPerCell = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0))
+	int32 MaxDecorPerCell = 2;
 
 	/** How far the arena's colours move from the biome's towards the style's (0-1). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0, ClampMax = 1))
