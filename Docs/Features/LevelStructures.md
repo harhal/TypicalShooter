@@ -180,6 +180,8 @@
   разрез скоса — две части вокруг проёма, слишком широкий проём — ничего.
 - `TypicalShooter.LevelRooms.CorridorDecorBuilt` (голый мир) — ниша на каждый слот, скос слота — две стены, луч сквозь
   проём упирается в заднюю стенку ниши глубже линии скоса; доля 0 — ниш нет.
+- `TypicalShooter.LevelRooms.Flow` (PIE, [комнаты](LevelRooms.md)) дополнительно ставит игрока в коридор перед нишей и в
+  рендерящем редакторе сохраняет `Saved/Screenshots/WindowsEditor/LevelRoomsFlow_Corridor.png`.
 
 ## Ограничения и грабли
 
