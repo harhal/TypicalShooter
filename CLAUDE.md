@@ -346,14 +346,25 @@ feature's doc and updated as they change; finished features are merged into `mai
   secret / elevator; stairs = vertical corridor↔corridor doors). `LevelRooms::Generate(Params, Seed, MaxAttempts)` is pure:
   `BuildPlan` grows zones from the entrance with big arenas between them (articulation points of the free graph), small
   arenas as dead ends, then `PlaceArenaRewards` (reward cells, independent bonuses: upgraded reward / secret room / bonus
-  elevator with mechanisms) and `AssignDoors` (loops, mechanism bypasses with keys before them, broken doors).
+  elevator, each with an arena puzzle) and `AssignDoors` (loops, mechanism bypasses with keys before them, broken doors).
   `ALevelRoomsBuilder` (map `Lvl_Rooms`, biome part `ULevelBiome::Rooms`, params `FLevelParams::Rooms`) spawns
   `LevelRoomPieces::Collect` pieces (clients too, from the replicated `FLevelBuildInfo`) and on the server `ALevelDoor`s,
   `ALevelMechanism`s (an `AItemsContainer` powered by a soul) + key caches, `ALevelArena`s (entering locks the doors and
-  plays waves from `ArenaWavePool`; cleared = unlock, rewards with `AItemsContainer::LootRarity`, secret walls open),
-  `ALevelBonusElevator`s (mechanisms → boss fight → reward + exit) and `ALevelExit`s (main exit open from the start);
+  plays waves from `ArenaWavePool`; cleared = unlock, base / secret rewards with `AItemsContainer::LootRarity`),
+  `ALevelBonusElevator`s (puzzle unlocks the door → player steps in → boss fight → reward + exit) and `ALevelExit`s (main exit open from the start);
   an exit rebuilds in place. Grey box content by `-run=ApplyLevelGenContent` (`ApplyLevelRoomsContent.cpp`). Tests
   `TypicalShooter.LevelRooms.*` (pure / bare world) and `LevelRooms.Flow` (PIE).
+- **Arena puzzles** (`Public|Private/LevelGen/Rooms/Puzzles/`, doc `Docs/Features/ArenaPuzzles.md`): every reward above an
+  arena's base one (upgraded reward / secret room / bonus elevator) is opened by a puzzle (`FLevelArenaPuzzle`: kind
+  `EArenaPuzzleKind`, trigger count, time limit, follow-up wave / boss — rolled by `ArenaPuzzles::Roll` from
+  `FLevelRoomsParams::Puzzles`; the rarity step comes from the difficulty + follow-up, `ArenaPuzzles::GetRewardStep`).
+  Triggers sit on arena wall slots (`PlaceArenaPuzzleTriggers`, decor skips them): `AArenaTargetTrigger` (any hit),
+  `AArenaDestructibleTrigger` (durability), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
+  the arena's decor (`SetTint`, biome prefabs `FLevelRoomsBiome::TargetTrigger` etc.). `AArenaPuzzle` (server, replicated
+  progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
+  a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
+  `ALevelArena::SpawnReward` / secret wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by
+  `-run=ApplyLevelGenContent` (`ApplyArenaPuzzlesContent.cpp`). Tests `TypicalShooter.ArenaPuzzles.*`, PIE `ArenaPuzzles.Flow`.
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`
   (`DA_Run_Default`: 6 `FRunLevel`s = weighted biomes + level 1-100; `RunLevels::Validate / PickBiomes`). With
   `ALevelRoomsBuilder::Run` set the builder starts on the first run level, exits lead to different biomes of the next
@@ -472,7 +483,9 @@ containers, exits that open after the waves and rebuild the level in place); cov
 Stages 2-3 (`Docs/Features/LevelGeneration.md`) and a network check are open.
 Level rooms (layered levels of rooms / corridors / doors, `Docs/Features/LevelRooms.md`) work in grey boxes on
 `Lvl_Rooms` (merged into `main`): arenas, rewards, secret rooms, mechanism bypasses, bonus elevators with a boss
-stub, rebuild through elevators; covered by `TypicalShooter.LevelRooms.Flow`. Terraces, hatches, multi-tier rooms
+stub, rebuild through elevators; covered by `TypicalShooter.LevelRooms.Flow`. Rewards above the base one are opened by
+arena puzzles (`Docs/Features/ArenaPuzzles.md`: grey box triggers disguised as decor, lamp rows; covered by
+`TypicalShooter.ArenaPuzzles.Flow`, screenshots `ArenaPuzzlesFlow_Lamps.png` / `_Solved.png`). Terraces, hatches, multi-tier rooms
 and a network check are open.
 The run (`Docs/Features/Run.md`) plays on `Lvl_Rooms` (`DA_Run_Default`, biomes `DA_Biome_Test` "Test Halls" /
 `DA_Biome_Foundry`, arena styles Security / Ritual / Hellfire): 6 levels at levels 1-50, stronger enemies and higher
