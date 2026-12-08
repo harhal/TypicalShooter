@@ -14,6 +14,7 @@
 class AItemsContainer;
 class ALevelArena;
 class ALevelDoor;
+class ULevelArenaStyle;
 class ULootTable;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelArenaFightOver, ALevelArena*);
@@ -56,6 +57,10 @@ public:
 	// Set by the builder before FinishSpawning.
 	TArray<FLevelCell> Cells;
 	FLevelRoomGeometry Geometry;
+
+	/** The arena's style (Run R12); none = waves from the biome's pool. */
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	TObjectPtr<const ULevelArenaStyle> Style;
 
 	/** Waves of the first fight (entering the arena). */
 	UPROPERTY(EditAnywhere, Category = "Arena")

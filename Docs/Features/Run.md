@@ -111,7 +111,7 @@
 - [x] 8. Уровень противников из уровня: спавнер, бой арены, босс (R8) — тест: `TypicalShooter.Run.Build.EnemyLevelFromRun`
 - [x] 9. `ULevelArenaStyle` (пул противников, волны, бюджет) и `ArenaWaves::Roll` (R11, R13) — тесты:
   `TypicalShooter.Run.ArenaStyle.WaveBudget`, `.MinLevel`, `.AtLeastOneEnemy`, `.Deterministic`
-- [ ] 10. Стили в биоме, выбор стиля для каждой арены, волны арены из стиля, запасной вариант `ArenaWavePool` (R12) —
+- [x] 10. Стили в биоме, выбор стиля для каждой арены, волны арены из стиля, запасной вариант `ArenaWavePool` (R12) —
   тест: `TypicalShooter.Run.Build.ArenaStyles`
 - [ ] 11. `FLevelVisualTheme` и `LevelVisualTheme::Blend` (R15, R16) — тест: `TypicalShooter.Run.Theme.Blend`
 - [ ] 12. Сборщик применяет тему к кускам (биом везде, смешанная на клетках арен) и свет арены (R15–R17) — тест:
@@ -169,6 +169,11 @@
   доступные противники (класс, вес > 0, `MinLevel` ≤ уровня; нет таких — волн нет), число волн в диапазоне, каждая
   волна покупает по весам среди тех, чья цена влезает в остаток бюджета, пока не упрётся в `MaxEnemiesPerWave`; если
   не куплено никого — самый дешёвый. Одинаковые классы в волне сливаются в одну запись `FEnemyWaveEntry`.
+- **Стили в биоме** (R12): `FLevelRoomsBiome::BigArenaStyles` / `SmallArenaStyles` (`FLevelArenaStyleEntry` {`Style`,
+  `Weight`}). `ApplyArenaStyle` (`LevelRoomsBuilderStyles.cpp`) для каждой арены берёт список её вида, выбирает стиль по
+  весам из своего потока `Hash(сид раскладки, "LevelRoomArenaStyles")` (выбор из `ArenaWavePool` по-прежнему делается
+  и не сдвигается), кладёт его в `ALevelArena::Style` и заменяет волны броском `LevelArenaWaves::Roll` на уровне
+  противников. Нет стилей или бросок пуст — остаются волны из пула.
 
 ## Настройка контента
 - Project Settings → Game → **Enemy Level**: кривые `HealthMultiplier`, `DamageMultiplier`, `SpreadMultiplier`,
@@ -200,6 +205,8 @@
   бюджет на уровнях 1 / 100, дорогой противник с остатком, диапазон волн), `MinLevel` (дорогие «элиты» только с их
   уровня, предел `MaxEnemiesPerWave`), `AtLeastOneEnemy` (бюджет не покупает никого — самый дешёвый; никого не
   доступно — волн нет), `Deterministic`.
+- `TypicalShooter.Run.Build.ArenaStyles`: у каждой арены стиль своего вида и волны из него (число волн, бюджет уровня
+  записи); биом без стилей — стиля нет, волны из пула.
 
 ## Ограничения и грабли
 - Разброс противника масштабируется множителем: у противников без разброса (базовый `AEnemyCharacter` — `SpreadPerShot`

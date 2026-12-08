@@ -14,16 +14,18 @@
 void ALevelRoomsBuilder::SetUpArenas()
 {
 	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenas")))));
+	// Its own stream: styles do not shift the wave pool picks.
+	FRandomStream StyleRandom(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenaStyles")))));
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
 		if (Layout.Blocks[Block].IsArena())
 		{
-			Arenas.Add(SpawnArena(Block, Random));
+			Arenas.Add(SpawnArena(Block, Random, StyleRandom));
 		}
 	}
 }
 
-ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Random)
+ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Random, FRandomStream& StyleRandom)
 {
 	const TArray<FLevelCell>& Cells = Layout.Blocks[Block].Cells;
 	const FTransform Transform(Geometry.GetCellLocation(Cells[0]));
@@ -37,6 +39,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	{
 		Arena->Waves = Pool[Pick].Waves;
 	}
+	ApplyArenaStyle(*Arena, Layout.Blocks[Block].Kind, StyleRandom);
 	for (const int32 DoorIndex : Layout.GetDoorsOf(Block))
 	{
 		ALevelDoor* Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;

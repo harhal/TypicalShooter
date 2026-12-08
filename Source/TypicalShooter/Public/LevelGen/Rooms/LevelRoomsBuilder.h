@@ -126,7 +126,9 @@ private:
 	void OnMechanismChanged(ALevelMechanism* Mechanism);
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();
-	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random);
+	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random, FRandomStream& StyleRandom);
+	/** A style of the biome for the arena's kind and the waves rolled from it at the enemy level; none = keep the pool's. */
+	void ApplyArenaStyle(ALevelArena& Arena, ELevelRoomKind Kind, FRandomStream& Random) const;
 	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
 	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
 	/** An exit in the main exit elevator, open from the start (R6, R11). */

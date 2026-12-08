@@ -1,6 +1,6 @@
 // Tests for the run in the layered level builder (bare world): the first level from the run, exits leading to the next
 // run level's biomes, the builder without a run unchanged, the loot level from the run, exit signs and the run's end
-// and the enemies' level (Run R2-R8).
+// the enemies' level and arena styles (Run R2-R8, R12).
 
 #include "Misc/AutomationTest.h"
 
@@ -14,6 +14,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Run/RunDefinition.h"
@@ -310,6 +311,80 @@ bool FRunBuildEnemyLevelTest::RunTest(const FString& Parameters)
 
 	const ALevelRoomsBuilder* WithoutRun = SpawnBuilder(*Fixture.World, nullptr, Run.Biomes[0], 7);
 	TestEqual(TEXT("Without a run: level 1"), WithoutRun->GetArenas()[0]->EnemyLevel, 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildArenaStylesTest, "TypicalShooter.Run.Build.ArenaStyles", RunBuildTest::Flags)
+bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	auto Entry = [](const ULevelArenaStyle* Style)
+	{
+		FLevelArenaStyleEntry Result;
+		Result.Style = Style;
+		return Result;
+	};
+	auto Pool = [](const int32 Count)
+	{
+		FEnemyWave Wave;
+		Wave.Enemies.Add({AEnemyCharacter::StaticClass(), Count});
+		FLevelArenaWaves Waves;
+		Waves.Waves.Add(Wave);
+		return TArray<FLevelArenaWaves>{Waves};
+	};
+	auto MakeStyle = [](const int32 WaveCount)
+	{
+		ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
+		Style->MinWaves = Style->MaxWaves = WaveCount;
+		FLevelArenaEnemy& Enemy = Style->Enemies.AddDefaulted_GetRef();
+		Enemy.EnemyClass = AEnemyCharacter::StaticClass();
+		return Style;
+	};
+	const ULevelArenaStyle* Big = MakeStyle(1);
+	const ULevelArenaStyle* Small = MakeStyle(3);
+	const FRun Run;
+	for (const ULevelBiome* Biome : Run.Biomes)
+	{
+		FLevelRoomsBiome& Rooms = const_cast<ULevelBiome*>(Biome)->Rooms;
+		Rooms.BigArenaStyles = {Entry(Big)};
+		Rooms.SmallArenaStyles = {Entry(Small)};
+		Rooms.ArenaWavePool = Pool(7);
+	}
+
+	const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, 7);
+	TArray<ELevelRoomKind> ArenaKinds;
+	for (const FLevelBlock& Block : Builder->GetLayout().Blocks)
+	{
+		if (Block.IsArena())
+		{
+			ArenaKinds.Add(Block.Kind);
+		}
+	}
+	if (!TestEqual(TEXT("An arena actor per arena block"), Builder->GetArenas().Num(), ArenaKinds.Num()) || ArenaKinds.IsEmpty())
+	{
+		return false;
+	}
+	for (int32 Index = 0; Index < ArenaKinds.Num(); ++Index)
+	{
+		const ALevelArena* Arena = Builder->GetArenas()[Index];
+		const bool bBig = ArenaKinds[Index] == ELevelRoomKind::BigArena;
+		TestTrue(TEXT("The style of its kind"), Arena->Style == (bBig ? Big : Small));
+		if (!TestEqual(TEXT("Waves rolled from the style"), Arena->Waves.Num(), bBig ? 1 : 3) || !Arena->Style)
+		{
+			continue;
+		}
+		const int32 Budget = FMath::FloorToInt(Arena->Style->GetWaveBudget(5) + KINDA_SMALL_NUMBER);
+		TestEqual(TEXT("At the run level's budget"), Arena->Waves[0].Enemies[0].Count, Budget);
+	}
+
+	// No styles: the biome's wave pool, as before.
+	ULevelBiome* Plain = MakeBiome();
+	Plain->Rooms.ArenaWavePool = Pool(7);
+	const ALevelRoomsBuilder* WithoutStyles = SpawnBuilder(*Fixture.World, nullptr, Plain, 7);
+	const ALevelArena* Arena = WithoutStyles->GetArenas()[0];
+	TestNull(TEXT("No style"), Arena->Style.Get());
+	TestTrue(TEXT("Waves from the pool"), Arena->Waves.Num() == 1 && Arena->Waves[0].Enemies.Num() == 1 && Arena->Waves[0].Enemies[0].Count == 7);
 	return true;
 }
 

@@ -11,6 +11,7 @@
 class AEnemyCharacter;
 class ALevelDoor;
 class ALevelMechanism;
+class ULevelArenaStyle;
 
 /** Floor of the cells of one room kind (themed arenas, elevators). */
 USTRUCT(BlueprintType)
@@ -33,6 +34,19 @@ struct TYPICALSHOOTER_API FLevelArenaWaves
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TArray<FEnemyWave> Waves;
+};
+
+/** An arena style a biome can give its arenas, with its weight (Run R12). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelArenaStyleEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TObjectPtr<const ULevelArenaStyle> Style;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0))
+	float Weight = 1.f;
 };
 
 USTRUCT(BlueprintType)
@@ -68,9 +82,17 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<ALevelMechanism> MechanismClass;
 
-	/** Each arena plays one of these, picked by the level seed (R9). */
+	/** Each arena plays one of these, picked by the level seed (R9); used by arenas without a style. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TArray<FLevelArenaWaves> ArenaWavePool;
+
+	/** Styles of the big arenas, picked per arena by the level seed (Run R12); empty = ArenaWavePool. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<FLevelArenaStyleEntry> BigArenaStyles;
+
+	/** Styles of the small arenas; empty = ArenaWavePool. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<FLevelArenaStyleEntry> SmallArenaStyles;
 
 	/** Comes out of a bonus elevator (R14). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
