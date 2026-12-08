@@ -6,6 +6,7 @@
 #include "LevelGen/Rooms/LevelRoomLifts.h"
 #include "LevelGen/Rooms/LevelRoomRewards.h"
 #include "LevelGen/Rooms/LevelRoomShop.h"
+#include "LevelGen/Rooms/LevelRoomVertical.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelRoomZones.h"
 
@@ -28,6 +29,7 @@ namespace LevelRoomGeneratorImpl
 		{
 			return false;
 		}
+		LevelRooms::RaiseTallRooms(Layout, Params.TallRoomChance);
 		LevelRooms::AssignLifts(Layout, Params.LiftShare);
 		LevelRooms::PlaceCover(Layout, Params.Cover);
 		return true;

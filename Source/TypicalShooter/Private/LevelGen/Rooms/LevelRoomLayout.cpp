@@ -8,6 +8,24 @@ int32 FLevelRoomLayout::GetBlockAt(const FLevelCell& Cell) const
 	return Block ? *Block : INDEX_NONE;
 }
 
+int32 FLevelRoomLayout::GetAirBlockAt(const FLevelCell& Cell) const
+{
+	const int32* Block = AirBlocks.Find(Cell);
+	return Block ? *Block : INDEX_NONE;
+}
+
+void FLevelRoomLayout::AddAir(const int32 Block, const TArray<FLevelCell>& Cells)
+{
+	for (const FLevelCell& Cell : Cells)
+	{
+		if (IsFree(Cell))
+		{
+			Blocks[Block].Air.Add(Cell);
+			AirBlocks.Add(Cell, Block);
+		}
+	}
+}
+
 int32 FLevelRoomLayout::AddBlock(const ELevelRoomKind Kind, const TArray<FLevelCell>& Cells, const int32 Zone)
 {
 	const int32 Id = Blocks.Num();
@@ -50,12 +68,17 @@ void FLevelRoomLayout::RemoveBlocks(const TArray<int32>& BlockIds)
 		Door.BlockB = Remap(Door.BlockB);
 	}
 	CellBlocks.Reset();
+	AirBlocks.Reset();
 	for (int32 Id = 0; Id < Kept.Num(); ++Id)
 	{
 		Kept[Id].Owner = Remap(Kept[Id].Owner);
 		for (const FLevelCell& Cell : Kept[Id].Cells)
 		{
 			CellBlocks.Add(Cell, Id);
+		}
+		for (const FLevelCell& Cell : Kept[Id].Air)
+		{
+			AirBlocks.Add(Cell, Id);
 		}
 	}
 	Blocks = MoveTemp(Kept);

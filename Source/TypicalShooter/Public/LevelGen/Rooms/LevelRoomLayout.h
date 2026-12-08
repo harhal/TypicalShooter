@@ -77,8 +77,12 @@ struct TYPICALSHOOTER_API FLevelBlock
 	int32 Zone = 0;
 	/** Arena a secret room / bonus elevator belongs to; INDEX_NONE for other blocks. */
 	int32 Owner = INDEX_NONE;
+	/** A tall room's cells of the next layer up: its air, no block's cells (LevelStructures R11). */
+	TArray<FLevelCell> Air;
 
 	bool IsCorridor() const { return Kind == ELevelRoomKind::Corridor; }
+	/** Two layers high (LevelStructures R11). */
+	bool IsTall() const { return !Air.IsEmpty(); }
 	bool IsArena() const { return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena; }
 	/** A one door room attached to its arena (may touch a room). */
 	bool IsArenaDeadEnd() const { return Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::BonusElevator; }
@@ -196,10 +200,14 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	/** Cover on the arenas (LevelStructures R4). */
 	TArray<FLevelCoverSpot> Covers;
 
-	/** Inside the space and not taken by a block. */
-	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell); }
+	/** Inside the space and taken by neither a block nor a tall room's air. */
+	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell) && !AirBlocks.Contains(Cell); }
 	/** Block that owns Cell, INDEX_NONE if none. */
 	int32 GetBlockAt(const FLevelCell& Cell) const;
+	/** Tall room whose air Cell is, INDEX_NONE if none. */
+	int32 GetAirBlockAt(const FLevelCell& Cell) const;
+	/** Makes Block tall: the free cells above its cells become its air. */
+	void AddAir(int32 Block, const TArray<FLevelCell>& Cells);
 
 	/** Adds a block over free cells; returns its id. */
 	int32 AddBlock(ELevelRoomKind Kind, const TArray<FLevelCell>& Cells, int32 Zone);
@@ -223,6 +231,7 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 
 private:
 	TMap<FLevelCell, int32> CellBlocks;
+	TMap<FLevelCell, int32> AirBlocks;
 };
 
 namespace LevelRooms

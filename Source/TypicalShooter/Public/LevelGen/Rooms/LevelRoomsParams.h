@@ -156,6 +156,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f, 0.3f, 0.2f);
 
+	/** Share of normal rooms and big arenas made two layers high where the layer above is free (LevelStructures R11). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
+	float TallRoomChance = 0.35f;
+
 	/** Zone of the shop (LevelStructures R8); -1 = any, a zone the level does not have = any. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (ClampMin = -1))
 	int32 ShopZone = -1;
