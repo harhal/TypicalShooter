@@ -1,6 +1,6 @@
 # Головоломки арен: триггеры, замаскированные под декор, открывают награды выше базовой
 
-**Статус:** ⚪ описана, не начата (ветка `feature/arena-puzzles`). Продолжение [уровней из комнат](LevelRooms.md) и
+**Статус:** 🟡 в работе (ветка `feature/arena-puzzles`). Продолжение [уровней из комнат](LevelRooms.md) и
 [забега](Run.md).
 
 ## Что это
@@ -75,8 +75,8 @@
 **Открытые вопросы:** нет.
 
 ## План итераций
-- [ ] 1. Данные: виды триггеров и головоломок, сложность, продолжение, `ArenaPuzzles::RewardStep` (R3, R4, R10) — тест:
-  `TypicalShooter.ArenaPuzzles.Data.RewardStep`
+- [x] 1. Данные: виды триггеров и головоломок, сложность, продолжение, `ArenaPuzzles::RewardStep` (R3, R4, R10) — тест:
+  `TypicalShooter.ArenaPuzzles.Data.Kinds`, `.RewardStep`
 - [ ] 2. Настройки `UArenaPuzzleSettings` и бросок головоломки для награды (вид, число триггеров, время, продолжение) по
   весам (R3, R4, R11) — тест: `TypicalShooter.ArenaPuzzles.Data.Roll`
 - [ ] 3. Генерация: слоты арены, головоломка у каждой награды выше базовой, редкость по шагу (R1, R9, R10) — тест:
@@ -92,13 +92,17 @@
   головоломка, награда — тест: `TypicalShooter.ArenaPuzzles.Flow`
 
 ## Как устроено
-_Пока не реализовано._
+- **Данные** (`Public/LevelGen/Rooms/Puzzles/ArenaPuzzle.h`): `EArenaTriggerKind` (Target / Destructible / Button /
+  Mechanism), `EArenaPuzzleKind` (8 видов R3), `EArenaPuzzleDifficulty`, `EArenaPuzzleFollowUp` (None / Wave / Boss).
+  `ArenaPuzzles::GetTriggerKind / GetDifficulty / IsTimed / IsSingle` — по таблице видов в `ArenaPuzzle.cpp`;
+  `GetRewardStep` = 1 + (средне 1 / сложно 2) + (волна 1 / босс 2), `GetRewardQuality` = база + шаг, не выше наибольшей.
 
 ## Настройка контента
 _Пока не реализовано._
 
 ## Тесты
-_Пока не реализовано._
+- `TypicalShooter.ArenaPuzzles.Data.Kinds` — у каждого вида свой триггер, сложность, «на время», «один триггер».
+- `TypicalShooter.ArenaPuzzles.Data.RewardStep` — шаг редкости по сложности и продолжению, потолок.
 
 ## Ограничения и грабли
 
