@@ -52,6 +52,12 @@ public:
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
+	/** Before BeginPlay (deferred spawn): health, damage and behaviour grow with it (Run R8-R10). Clamped to 1-100. */
+	void SetEnemyLevel(int32 Level);
+
+	UFUNCTION(BlueprintPure, Category = "Enemy")
+	int32 GetEnemyLevel() const { return EnemyLevel; }
+
 	UHealthComponent* GetHealth() const { return Health; }
 
 	/** Server: hold / release the attack button. While held, the attack repeats bursts. */
@@ -124,6 +130,7 @@ private:
 
 	FEnemyDiedNative DiedDelegate;
 	bool bDead = false;
+	int32 EnemyLevel = 1;
 	EEnemyOrientationMode OrientationMode = EEnemyOrientationMode::OrientToMovement;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")

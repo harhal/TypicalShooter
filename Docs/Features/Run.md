@@ -104,7 +104,7 @@
 - [x] 3. Уровень лута во всех контейнерах уровня (R7) — тест: `TypicalShooter.Run.Build.LootLevelFromRun`
 - [x] 4. Знак выхода «биом · N / 6», конец забега и новый забег (R4, R5) — тесты: `TypicalShooter.Run.Build.ExitSign`,
   `.CompletesAfterLastLevel`
-- [ ] 5. `UEnemyLevelSettings` (кривые), уровень противника, здоровье и урон (R8, R9) — тест:
+- [x] 5. `UEnemyLevelSettings` (кривые), уровень противника, здоровье и урон (R8, R9) — тест:
   `TypicalShooter.Run.Enemies.HealthDamageScale`
 - [ ] 6. Поведение по уровню: разброс, интервал очередей, скорость (R10) — тест: `TypicalShooter.Run.Enemies.BehaviorScale`
 - [ ] 7. Жетоны координатора по уровню группы (R10) — тест: `TypicalShooter.Run.Coordination.TokensByLevel`
@@ -146,9 +146,14 @@
   Переход через выход с `bEndsRun` → `CompleteRun`: лог `Run completed`, `GetRunCompletedDelegate()` и BP
   `OnRunCompleted`, новый сид забега = хэш старого (положительный, не 0), `LevelNumber` = 0, `StartRun`, сборка с новым
   сидом. Пешки переносятся на вход как при обычном переходе, инвентарь остаётся.
+- **Уровень противника** (`Enemies/EnemyLevelSettings.h`, `AEnemyCharacter::SetEnemyLevel` / `GetEnemyLevel`): уровень
+  задаётся до `BeginPlay` (отложенный спавн), по умолчанию 1, обрезается до 1–100. В `BeginPlay` до компонентов
+  `UHealthComponent::MaxHealth` умножается на `GetHealthMultiplier(уровень)`, в `GrantAttack` атрибуты урона атаки
+  (`DamagePhysical` … `DamageRadiation`, хвост `EAttackAttribute`) — на `GetDamageMultiplier`. Кривые по умолчанию
+  линейные от ×1 на уровне 1: здоровье до ×4.96 (+4 % за уровень), урон до ×3.97 (+3 %); пустая кривая = ×1.
 
 ## Настройка контента
-_Заполняется по ходу итераций._
+- Project Settings → Game → **Enemy Level**: кривые `HealthMultiplier`, `DamageMultiplier` (X — уровень противника).
 
 ## Тесты
 - `TypicalShooter.Run.Data.*` (`Private/Tests/RunDataTest.cpp`, без мира): `Validate` (пустой забег, пустой список
@@ -162,6 +167,9 @@ _Заполняется по ходу итераций._
   записи, а не биома; без забега — уровень биома), `ExitSign` («биом · 2 / 3» на знаке и в имени), `CompletesAfterLastLevel`
   (выходы последней записи кончают забег и так подписаны; переход — событие один раз, новый забег: номер 1, уровень и
   биом первой записи, другой сид, выходы снова ведут на уровень 2).
+- `TypicalShooter.Run.Enemies.HealthDamageScale` (`Private/Tests/RunEnemiesTest.cpp`, голый мир): множители ×1 на уровне
+  1 и больше 1 на 50, обрезка уровня; противник уровня 50 против уровня по умолчанию — здоровье и урон умножены, прочие
+  атрибуты атаки не тронуты.
 
 ## Ограничения и грабли
 

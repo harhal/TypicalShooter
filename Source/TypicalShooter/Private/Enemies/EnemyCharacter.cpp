@@ -6,6 +6,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
+#include "Enemies/EnemyLevelSettings.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -60,6 +61,19 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 		{ A::ProjectileSpeed, 2500.f }, { A::DamagePhysical, 4.f } };
 }
 
+void AEnemyCharacter::SetEnemyLevel(const int32 Level)
+{
+	EnemyLevel = UEnemyLevelSettings::ClampLevel(Level);
+}
+
+namespace EnemyCharacterLevel
+{
+	bool IsDamage(const EAttackAttribute Attribute)
+	{
+		return Attribute >= EAttackAttribute::DamagePhysical && Attribute < EAttackAttribute::Count;
+	}
+}
+
 void AEnemyCharacter::SetHasTarget(const bool bHasTarget)
 {
 	ApplyOrientationMode(bHasTarget ? CombatOrientation : EEnemyOrientationMode::OrientToMovement);
@@ -100,8 +114,9 @@ void AEnemyCharacter::SetFiring(const bool bFire)
 
 void AEnemyCharacter::BeginPlay()
 {
-	// Before the components' BeginPlay: the health component reads the ASC there.
+	// Before the components' BeginPlay: the health component reads the ASC and MaxHealth there.
 	Gas->InitAbilityActorInfo(this, this);
+	Health->MaxHealth *= GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(EnemyLevel);
 	Super::BeginPlay();
 	if (HasAuthority())
 	{
@@ -178,9 +193,11 @@ void AEnemyCharacter::Die()
 
 void AEnemyCharacter::GrantAttack()
 {
+	const float DamageMultiplier = GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(EnemyLevel);
 	for (const FAttackStatBonus& Stat : AttackStats)
 	{
-		Gas->SetNumericAttributeBase(UAttackAttributeSet::GetAttribute(EAttackSlot::Primary, Stat.Attribute), Stat.Value);
+		const float Value = EnemyCharacterLevel::IsDamage(Stat.Attribute) ? Stat.Value * DamageMultiplier : Stat.Value;
+		Gas->SetNumericAttributeBase(UAttackAttributeSet::GetAttribute(EAttackSlot::Primary, Stat.Attribute), Value);
 	}
 	if (AttackAbility)
 	{
