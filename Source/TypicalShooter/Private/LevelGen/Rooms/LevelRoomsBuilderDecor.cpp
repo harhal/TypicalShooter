@@ -3,6 +3,7 @@
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
+#include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "Loot/LootRandom.h"
@@ -71,7 +72,11 @@ void ALevelRoomsBuilder::SpawnArenaDecor(const TArray<FLevelRoomPiece>& Built)
 				FTransform Transform = Geometry.GetFaceTransform(Cell, Dir);
 				const FVector Center = Geometry.GetCellLocation(Cell);
 				Transform.SetLocation(FMath::Lerp(Center, Transform.GetLocation(), DecorWallShare));
-				SpawnPiece(*Prefab, Transform);
+				if (AActor* Decor = SpawnPiece(*Prefab, Transform))
+				{
+					// In the arena's colours on the prefab's own materials.
+					ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->Theme, Style->Theme, Style->BlendWeight));
+				}
 			}
 		}
 	}

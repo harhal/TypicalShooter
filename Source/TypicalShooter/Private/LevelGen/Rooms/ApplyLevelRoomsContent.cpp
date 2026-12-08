@@ -1,5 +1,5 @@
 // Grey box content of layered levels (LevelRooms R14, R21), run by -run=ApplyLevelGenContent: room pieces, the biome's
-// rooms data (arena waves, boss stub) and the map Lvl_Rooms with an ALevelRoomsBuilder.
+// rooms data (arena waves, boss stub) and the map Lvl_Rooms with an ALevelRoomsBuilder playing the test run.
 
 #include "LevelGen/LevelGenContentUtils.h"
 
@@ -124,16 +124,22 @@ namespace LevelRoomsContentImpl
 	}
 }
 
-bool LevelRoomsContent::Apply(ULevelBiome& Biome)
+void LevelRoomsContent::FillBiome(ULevelBiome& Biome)
 {
 	using namespace LevelRoomsContentImpl;
 	MakePieces(Biome.Rooms);
 	MakeFights(Biome.Rooms);
 	HudAssetPackages::Save(Biome);
+}
+
+bool LevelRoomsContent::MakeMap(ULevelBiome& Biome, const URunDefinition* Run)
+{
 	const FVector NavCenter(0.0, 0.0, GetDefault<ULevelGenSettings>()->LayerHeight);
-	return LevelGenContent::MakeMap(MapPath, ALevelRoomsBuilder::StaticClass(), NavCenter, [&Biome](AActor& Actor)
+	return LevelGenContent::MakeMap(LevelRoomsContentImpl::MapPath, ALevelRoomsBuilder::StaticClass(), NavCenter, [&Biome, Run](AActor& Actor)
 	{
-		CastChecked<ALevelRoomsBuilder>(&Actor)->Biome = &Biome;
+		ALevelRoomsBuilder* Builder = CastChecked<ALevelRoomsBuilder>(&Actor);
+		Builder->Biome = &Biome;
+		Builder->Run = Run;
 		return true;
 	});
 }

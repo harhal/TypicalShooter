@@ -242,8 +242,10 @@ int32 UApplyLevelGenContentCommandlet::Main(const FString& Params)
 		CastChecked<ALevelBuilder>(&Actor)->Biome = Biome;
 		return true;
 	});
-	const bool bRooms = LevelRoomsContent::Apply(*Biome);
-	return Problems.IsEmpty() && bMap && bRooms ? 0 : 1;
+	LevelRoomsContent::FillBiome(*Biome);
+	const URunDefinition* Run = RunContent::Apply(*Biome);
+	const bool bRooms = LevelRoomsContent::MakeMap(*Biome, Run);
+	return Problems.IsEmpty() && bMap && Run && bRooms ? 0 : 1;
 }
 
 #else

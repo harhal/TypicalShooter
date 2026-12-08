@@ -44,11 +44,24 @@ namespace LevelGenContent
 }
 
 class ULevelBiome;
+class URunDefinition;
 
 namespace LevelRoomsContent
 {
-	/** Fills Biome.Rooms (grey box pieces, arena waves, boss stub) and creates / updates the map Lvl_Rooms. */
-	bool Apply(ULevelBiome& Biome);
+	/** Fills Biome.Rooms (grey box pieces, arena waves, boss stub) and saves it. */
+	void FillBiome(ULevelBiome& Biome);
+
+	/** Creates / updates the map Lvl_Rooms: its builder plays Run (none = Biome alone). */
+	bool MakeMap(ULevelBiome& Biome, const URunDefinition* Run);
+}
+
+namespace RunContent
+{
+	/**
+	 * Over the test biome (its Rooms filled): the theme material, themes, three arena styles with grey box decor, a
+	 * second biome and DA_Run_Default (Run R18). Returns the run, nullptr on failure.
+	 */
+	const URunDefinition* Apply(ULevelBiome& Biome);
 }
 
 #endif

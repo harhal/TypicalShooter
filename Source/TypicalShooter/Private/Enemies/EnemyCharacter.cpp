@@ -58,7 +58,9 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	using A = EAttackAttribute;
 	AttackStats = {
 		{ A::FireEndDistance, 5000.f }, { A::ShotsPerBurst, 3.f }, { A::ShotInterval, 0.15f }, { A::BurstInterval, 1.5f },
-		{ A::ProjectileSpeed, 2500.f }, { A::DamagePhysical, 4.f } };
+		{ A::ProjectileSpeed, 2500.f }, { A::DamagePhysical, 4.f },
+		// Some spread, so the enemy level's accuracy curve has something to scale (Run R10).
+		{ A::SpreadPerShot, 0.5f }, { A::SpreadMax, 2.f }, { A::SpreadRecovery, 4.f } };
 }
 
 void AEnemyCharacter::SetEnemyLevel(const int32 Level)

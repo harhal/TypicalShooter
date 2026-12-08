@@ -96,7 +96,8 @@
 - Враг — [`AEnemyCharacter`](../../Source/TypicalShooter/Public/Enemies/EnemyCharacter.h): `UTS_GAS` (Minimal) +
   `UHealthAttributeSet` + `UAttackAttributeSet`, `UHealthComponent` (60, без восстановления), `UGasDamageReceiverComponent`,
   дуло `Muzzle` у капсулы (50 вперёд, 50 вверх). На сервере в `BeginPlay` выставляет базу основного слота из `AttackStats`
-  (по умолчанию: очередь 3 × 0.15 с, пауза 1.5 с, 2500 см/с, 4 физ., конец огня 5000) и выдаёт `AttackAbility`
+  (по умолчанию: очередь 3 × 0.15 с, пауза 1.5 с, 2500 см/с, 4 физ., конец огня 5000, разброс 0.5° за выстрел до 2°,
+  спад 4°/с — его уменьшает кривая точности уровня противника, [Run](Run.md)) и выдаёт `AttackAbility`
   (`UPrimaryAttackAbility`) с InputID `PrimaryAttack`. `SetFiring(true/false)` — «зажать / отпустить» атаку
   (`AbilityLocalInputPressed/Released`): пока зажато, абилка повторяет очереди. У `CharacterMovement` включено RVO-избегание
   (`bUseRVOAvoidance`, радиус учёта 400, вес 0.5): следование по пути пешек не видит, и стоящий на пути союзник иначе

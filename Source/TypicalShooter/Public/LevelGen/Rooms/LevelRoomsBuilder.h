@@ -127,6 +127,8 @@ private:
 	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;
 	/** Replaces the piece's materials by the theme's, hands its colours to dynamic instances of them. */
 	static void ApplyTheme(AActor& Actor, ELevelRoomPieceKind Kind, const FLevelVisualTheme& Theme);
+	/** Hands the theme's colours to dynamic instances of the actor's own materials (decor). */
+	static void ApplyColors(AActor& Actor, const FLevelVisualTheme& Theme);
 	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */
 	void ApplyLights();
 	/** Every arena style's decor along its arena's walls, by the level seed, as pieces (Run R14). */
@@ -216,6 +218,7 @@ private:
 	static constexpr float KeySpacing = 120.f;
 	/** An arena's own light hangs this high above its floor. */
 	static constexpr float ArenaLightHeight = 350.f;
+	static constexpr float ArenaLightRadius = 2500.f;
 	/** Decor stands this share of the way from its cell's centre to the wall. */
 	static constexpr float DecorWallShare = 0.7f;
 };

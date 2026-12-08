@@ -4,7 +4,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "EngineUtils.h"
-#include "Components/LightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/MeshComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/PointLight.h"
@@ -52,8 +52,23 @@ FLevelVisualTheme ALevelRoomsBuilder::GetPieceTheme(const FLevelRoomPiece& Piece
 
 void ALevelRoomsBuilder::ApplyTheme(AActor& Actor, const ELevelRoomPieceKind Kind, const FLevelVisualTheme& Theme)
 {
-	UMaterialInterface* Material = Theme.GetMaterial(Kind).LoadSynchronous();
-	if (!Material && !Theme.HasColors())
+	if (UMaterialInterface* Material = Theme.GetMaterial(Kind).LoadSynchronous())
+	{
+		TInlineComponentArray<UMeshComponent*> Meshes(&Actor);
+		for (UMeshComponent* Mesh : Meshes)
+		{
+			for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
+			{
+				Mesh->SetMaterial(Slot, Material);
+			}
+		}
+	}
+	ApplyColors(Actor, Theme);
+}
+
+void ALevelRoomsBuilder::ApplyColors(AActor& Actor, const FLevelVisualTheme& Theme)
+{
+	if (!Theme.HasColors())
 	{
 		return;
 	}
@@ -62,12 +77,7 @@ void ALevelRoomsBuilder::ApplyTheme(AActor& Actor, const ELevelRoomPieceKind Kin
 	{
 		for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
 		{
-			if (Material)
-			{
-				Mesh->SetMaterial(Slot, Material);
-			}
-			UMaterialInstanceDynamic* Instance = Theme.HasColors() ? Mesh->CreateAndSetMaterialInstanceDynamic(Slot) : nullptr;
-			if (Instance)
+			if (UMaterialInstanceDynamic* Instance = Mesh->CreateAndSetMaterialInstanceDynamic(Slot))
 			{
 				LevelRoomsBuilderTheme::SetColors(*Instance, Theme);
 			}
@@ -99,9 +109,10 @@ void ALevelRoomsBuilder::ApplyLights()
 		Center = Center / Layout.Blocks[Block].Cells.Num() + FVector(0.f, 0.f, ArenaLightHeight);
 		if (AActor* Light = SpawnPiece(TSoftClassPtr<AActor>(APointLight::StaticClass()), FTransform(Center)))
 		{
-			ULightComponent* Component = CastChecked<APointLight>(Light)->GetLightComponent();
+			UPointLightComponent* Component = CastChecked<UPointLightComponent>(CastChecked<APointLight>(Light)->GetLightComponent());
 			Component->SetMobility(EComponentMobility::Movable);
 			Component->SetLightColor(Style->Theme.LightTint);
+			Component->SetAttenuationRadius(ArenaLightRadius);
 		}
 	}
 }
