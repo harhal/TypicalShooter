@@ -6,6 +6,36 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
+/** How much cover the arenas get and of which kinds (LevelStructures R4). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelCoverParams
+{
+	GENERATED_BODY()
+
+	/** Cover pieces per arena cell (rounded per arena); 0 = none. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float PerCell = 0.6f;
+
+	/** At most this many cover pieces touch one cell. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 1))
+	int32 MaxPerCell = 2;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float FullWeight = 1.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float HalfWeight = 2.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float DestructibleFullWeight = 1.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float DestructibleHalfWeight = 1.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float PillarWeight = 1.f;
+};
+
 /** Inclusive integer range. */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelSizeRange
@@ -125,6 +155,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f, 0.3f, 0.2f);
+
+	/** Cover on the arenas (LevelStructures R4). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelCoverParams Cover;
 
 	/** The puzzles opening the bonuses; their difficulty sets the bonus rarity (ArenaPuzzles R3, R4, R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")

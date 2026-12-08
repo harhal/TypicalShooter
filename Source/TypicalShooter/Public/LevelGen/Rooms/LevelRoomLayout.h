@@ -45,6 +45,20 @@ enum class ELevelDoorState : uint8
 	Elevator,
 };
 
+/** Cover on an arena (LevelStructures R3). */
+UENUM(BlueprintType)
+enum class ELevelCoverKind : uint8
+{
+	/** Taller than a pawn. */
+	Full,
+	/** About a metre: crouch behind, shoot over. */
+	Half,
+	DestructibleFull,
+	DestructibleHalf,
+	/** Floor to ceiling, at a corner of three cells. */
+	Pillar,
+};
+
 /** Where AttachBlock may put the door: faces of a layer, also floors / ceilings, or only floors / ceilings (stairs). */
 enum class ELevelAttachDirs : uint8
 {
@@ -150,6 +164,18 @@ struct TYPICALSHOOTER_API FLevelMechanismSpot
 	int32 Puzzle = INDEX_NONE;
 };
 
+/** A cover piece: a slab along face Dir of Cell (between two arena cells), a pillar at corner Dir of Cell (the corner
+ * between faces Dir and Dir + 1, shared by three arena cells). */
+struct TYPICALSHOOTER_API FLevelCoverSpot
+{
+	FLevelCell Cell;
+	ELevelCellDir Dir = ELevelCellDir::Right;
+	ELevelCoverKind Kind = ELevelCoverKind::Full;
+
+	bool IsPillar() const { return Kind == ELevelCoverKind::Pillar; }
+	bool operator==(const FLevelCoverSpot& Other) const { return Cell == Other.Cell && Dir == Other.Dir && Kind == Other.Kind; }
+};
+
 struct TYPICALSHOOTER_API FLevelRoomLayout
 {
 	int32 Seed = 0;
@@ -165,6 +191,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	TArray<FLevelRewardSpot> Rewards;
 	TArray<FLevelBonusElevator> BonusElevators;
 	TArray<FLevelArenaPuzzle> Puzzles;
+	/** Cover on the arenas (LevelStructures R4). */
+	TArray<FLevelCoverSpot> Covers;
 
 	/** Inside the space and not taken by a block. */
 	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell); }

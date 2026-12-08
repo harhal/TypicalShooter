@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 
 #include "TypicalShooter.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomDoorStates.h"
 #include "LevelGen/Rooms/LevelRoomLifts.h"
 #include "LevelGen/Rooms/LevelRoomRewards.h"
@@ -23,6 +24,7 @@ namespace LevelRoomGeneratorImpl
 		LevelRooms::AssignDoors(Layout, Params, Random);
 		LevelRooms::PlaceArenaPuzzleTriggers(Layout, Random);
 		LevelRooms::AssignLifts(Layout, Params.LiftShare);
+		LevelRooms::PlaceCover(Layout, Params.Cover);
 		return true;
 	}
 }
