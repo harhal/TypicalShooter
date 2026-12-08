@@ -51,6 +51,19 @@ enum class EArenaPuzzleFollowUp : uint8
 	Boss,
 };
 
+/** Progress of a live puzzle (ArenaPuzzles R5-R7). */
+UENUM(BlueprintType)
+enum class EArenaPuzzleState : uint8
+{
+	/** Its arena is not cleared yet. */
+	Waiting,
+	/** Counting triggers. */
+	Active,
+	/** All triggers counted, the follow-up fight goes on. */
+	FollowUp,
+	Solved,
+};
+
 /** A rolled puzzle. */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FArenaPuzzleSpec
