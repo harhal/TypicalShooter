@@ -31,6 +31,10 @@ struct TYPICALSHOOTER_API FLevelVisualTheme
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme")
 	TSoftObjectPtr<UMaterialInterface> RampMaterial;
 
+	/** Corridor floor stripes (LevelRooms R22). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme")
+	TSoftObjectPtr<UMaterialInterface> StripeMaterial;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme", meta = (InlineEditConditionToggle))
 	bool bBaseColor = false;
 

@@ -12,6 +12,25 @@ namespace LevelRoomPiecesImpl
 		});
 	}
 
+	/** A corridor cell but a stair cell: a stripe to every face open to its corridor and to every door (R22). */
+	void AddStripes(const FLevelRoomLayout& Layout, const int32 Block, const FLevelCell& Cell, TArray<FLevelRoomPiece>& Pieces)
+	{
+		if (Layout.Blocks[Block].Kind != ELevelRoomKind::Corridor || Layout.IsStairCell(Cell))
+		{
+			return;
+		}
+		for (int32 Index = 0; Index < HexFaces::Num; ++Index)
+		{
+			const ELevelCellDir Dir = LevelCells::FromIndex(Index);
+			const bool bAlong = Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, Dir)) == Block;
+			const int32 Door = bAlong ? INDEX_NONE : FindFaceDoor(Layout, Cell, Dir);
+			if (bAlong || Door != INDEX_NONE)
+			{
+				Pieces.Add({ELevelRoomPieceKind::Stripe, Cell, Dir, ELevelRoomKind::Corridor, Door});
+			}
+		}
+	}
+
 	void AddCellPieces(const FLevelRoomLayout& Layout, const int32 Block, const FLevelCell& Cell, TArray<FLevelRoomPiece>& Pieces)
 	{
 		const ELevelRoomKind Kind = Layout.Blocks[Block].Kind;
@@ -62,6 +81,7 @@ namespace LevelRoomPieces
 			for (const FLevelCell& Cell : Layout.Blocks[Block].Cells)
 			{
 				LevelRoomPiecesImpl::AddCellPieces(Layout, Block, Cell, Pieces);
+				LevelRoomPiecesImpl::AddStripes(Layout, Block, Cell, Pieces);
 			}
 		}
 		return Pieces;

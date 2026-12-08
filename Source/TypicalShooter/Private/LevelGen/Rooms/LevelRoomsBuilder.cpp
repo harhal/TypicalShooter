@@ -119,6 +119,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 		case ELevelRoomPieceKind::Ramp: Prefab = &Set.Ramp; break;
 		case ELevelRoomPieceKind::Wall: Prefab = &Set.Wall; break;
 		case ELevelRoomPieceKind::Doorway: Prefab = &Set.Doorway; break;
+		case ELevelRoomPieceKind::Stripe: Prefab = Piece.Door == INDEX_NONE ? &Set.Stripe : &Set.DoorStripe; break;
 		}
 		if (AActor* Actor = SpawnPiece(*Prefab, GetPieceTransform(Piece)))
 		{
@@ -136,6 +137,7 @@ FTransform ALevelRoomsBuilder::GetPieceTransform(const FLevelRoomPiece& Piece) c
 	case ELevelRoomPieceKind::Floor:
 		return FTransform(Geometry.GetCellLocation(Piece.Cell));
 	case ELevelRoomPieceKind::Ramp:
+	case ELevelRoomPieceKind::Stripe:
 		return FTransform(FRotator(0.f, FLevelGeometry::GetFaceYaw(LevelCells::ToFace(Piece.Dir)), 0.f), Geometry.GetCellLocation(Piece.Cell));
 	default:
 		return Geometry.GetFaceTransform(Piece.Cell, Piece.Dir);

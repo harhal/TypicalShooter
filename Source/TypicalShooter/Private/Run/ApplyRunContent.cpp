@@ -110,6 +110,7 @@ namespace RunContentImpl
 		Theme.WallMaterial = Materials.Surface;
 		Theme.DoorwayMaterial = Materials.Accent;
 		Theme.RampMaterial = Materials.Accent;
+		Theme.StripeMaterial = Materials.Accent;
 		Theme.bBaseColor = Theme.bAccentColor = Theme.bEmissiveColor = Theme.bLightTint = true;
 		Theme.BaseColor = Base;
 		Theme.AccentColor = Accent;

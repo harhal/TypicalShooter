@@ -11,6 +11,7 @@ const TSoftObjectPtr<UMaterialInterface>& FLevelVisualTheme::GetMaterial(const E
 	case ELevelRoomPieceKind::Floor: return FloorMaterial;
 	case ELevelRoomPieceKind::Ramp: return RampMaterial;
 	case ELevelRoomPieceKind::Doorway: return DoorwayMaterial;
+	case ELevelRoomPieceKind::Stripe: return StripeMaterial;
 	default: return WallMaterial;
 	}
 }
@@ -45,6 +46,7 @@ FLevelVisualTheme LevelVisualTheme::Blend(const FLevelVisualTheme& Base, const F
 	BlendMaterial(Result.WallMaterial, Style.WallMaterial);
 	BlendMaterial(Result.DoorwayMaterial, Style.DoorwayMaterial);
 	BlendMaterial(Result.RampMaterial, Style.RampMaterial);
+	BlendMaterial(Result.StripeMaterial, Style.StripeMaterial);
 	BlendColor(Result.bBaseColor, Result.BaseColor, Style.bBaseColor, Style.BaseColor, Weight);
 	BlendColor(Result.bAccentColor, Result.AccentColor, Style.bAccentColor, Style.AccentColor, Weight);
 	BlendColor(Result.bEmissiveColor, Result.EmissiveColor, Style.bEmissiveColor, Style.EmissiveColor, Weight);

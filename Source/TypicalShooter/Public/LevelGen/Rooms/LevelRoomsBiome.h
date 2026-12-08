@@ -74,6 +74,14 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<AActor> Doorway;
 
+	/** A corridor floor stripe (R22): origin = the cell's floor centre, running towards +X to the face. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<AActor> Stripe;
+
+	/** A corridor stripe ending at a door, placed like Stripe: marks the door. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<AActor> DoorStripe;
+
 	/** None = ALevelDoor. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<ALevelDoor> DoorClass;

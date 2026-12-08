@@ -24,6 +24,8 @@ namespace RunBuildTest
 		Biome->Rooms.Ramp = Piece;
 		Biome->Rooms.Wall = Piece;
 		Biome->Rooms.Doorway = Piece;
+		Biome->Rooms.Stripe = Piece;
+		Biome->Rooms.DoorStripe = Piece;
 		return Biome;
 	}
 
