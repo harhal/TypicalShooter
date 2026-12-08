@@ -106,7 +106,7 @@
   `.CompletesAfterLastLevel`
 - [x] 5. `UEnemyLevelSettings` (кривые), уровень противника, здоровье и урон (R8, R9) — тест:
   `TypicalShooter.Run.Enemies.HealthDamageScale`
-- [ ] 6. Поведение по уровню: разброс, интервал очередей, скорость (R10) — тест: `TypicalShooter.Run.Enemies.BehaviorScale`
+- [x] 6. Поведение по уровню: разброс, интервал очередей, скорость (R10) — тест: `TypicalShooter.Run.Enemies.BehaviorScale`
 - [ ] 7. Жетоны координатора по уровню группы (R10) — тест: `TypicalShooter.Run.Coordination.TokensByLevel`
 - [ ] 8. Уровень противников из уровня: спавнер, бой арены, босс (R8) — тест: `TypicalShooter.Run.Build.EnemyLevelFromRun`
 - [ ] 9. `ULevelArenaStyle` (пул противников, волны, бюджет) и `ArenaWaves::Roll` (R11, R13) — тесты:
@@ -151,9 +151,14 @@
   `UHealthComponent::MaxHealth` умножается на `GetHealthMultiplier(уровень)`, в `GrantAttack` атрибуты урона атаки
   (`DamagePhysical` … `DamageRadiation`, хвост `EAttackAttribute`) — на `GetDamageMultiplier`. Кривые по умолчанию
   линейные от ×1 на уровне 1: здоровье до ×4.96 (+4 % за уровень), урон до ×3.97 (+3 %); пустая кривая = ×1.
+  Поведение (R10): `SpreadPerShot` / `SpreadMax` × `GetSpreadMultiplier` (к уровню 100 ×0.4), `BurstInterval` ×
+  `GetBurstIntervalMultiplier` (×0.5; интервал выстрелов внутри очереди не трогается), `CharacterMovement::MaxWalkSpeed`
+  × `GetMoveSpeedMultiplier` (×1.3) в `BeginPlay`. Множитель атрибута атаки выбирает `EnemyCharacterLevel::Multiplier`
+  (`EnemyCharacter.cpp`).
 
 ## Настройка контента
-- Project Settings → Game → **Enemy Level**: кривые `HealthMultiplier`, `DamageMultiplier` (X — уровень противника).
+- Project Settings → Game → **Enemy Level**: кривые `HealthMultiplier`, `DamageMultiplier`, `SpreadMultiplier`,
+  `BurstIntervalMultiplier`, `MoveSpeedMultiplier` (X — уровень противника).
 
 ## Тесты
 - `TypicalShooter.Run.Data.*` (`Private/Tests/RunDataTest.cpp`, без мира): `Validate` (пустой забег, пустой список
@@ -169,9 +174,13 @@
   биом первой записи, другой сид, выходы снова ведут на уровень 2).
 - `TypicalShooter.Run.Enemies.HealthDamageScale` (`Private/Tests/RunEnemiesTest.cpp`, голый мир): множители ×1 на уровне
   1 и больше 1 на 50, обрезка уровня; противник уровня 50 против уровня по умолчанию — здоровье и урон умножены, прочие
-  атрибуты атаки не тронуты.
+  атрибуты атаки не тронуты. `BehaviorScale`: множители поведения ×1 на уровне 1, к 50 разброс и пауза меньше, скорость
+  больше; противник с разбросом на уровне 50 — разброс, пауза между очередями и скорость умножены, интервал внутри
+  очереди тот же.
 
 ## Ограничения и грабли
+- Разброс противника масштабируется множителем: у противников без разброса (базовый `AEnemyCharacter` — `SpreadPerShot`
+  / `SpreadMax` = 0) точность с уровнем не меняется. Базовый разброс тестовым врагам даёт контент (итерация 14).
 
 ## Открытые задачи
 - [ ] Модификаторы уровня лута от персонажа.

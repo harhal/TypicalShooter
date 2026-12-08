@@ -72,6 +72,26 @@ namespace EnemyCharacterLevel
 	{
 		return Attribute >= EAttackAttribute::DamagePhysical && Attribute < EAttackAttribute::Count;
 	}
+
+	/** How an attack attribute grows with the enemy's level (Run R9, R10). */
+	float Multiplier(const EAttackAttribute Attribute, const int32 Level)
+	{
+		const UEnemyLevelSettings* Settings = GetDefault<UEnemyLevelSettings>();
+		if (IsDamage(Attribute))
+		{
+			return Settings->GetDamageMultiplier(Level);
+		}
+		switch (Attribute)
+		{
+		case EAttackAttribute::SpreadPerShot:
+		case EAttackAttribute::SpreadMax:
+			return Settings->GetSpreadMultiplier(Level);
+		case EAttackAttribute::BurstInterval:
+			return Settings->GetBurstIntervalMultiplier(Level);
+		default:
+			return 1.f;
+		}
+	}
 }
 
 void AEnemyCharacter::SetHasTarget(const bool bHasTarget)
@@ -117,6 +137,7 @@ void AEnemyCharacter::BeginPlay()
 	// Before the components' BeginPlay: the health component reads the ASC and MaxHealth there.
 	Gas->InitAbilityActorInfo(this, this);
 	Health->MaxHealth *= GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(EnemyLevel);
+	GetCharacterMovement()->MaxWalkSpeed *= GetDefault<UEnemyLevelSettings>()->GetMoveSpeedMultiplier(EnemyLevel);
 	Super::BeginPlay();
 	if (HasAuthority())
 	{
@@ -193,10 +214,9 @@ void AEnemyCharacter::Die()
 
 void AEnemyCharacter::GrantAttack()
 {
-	const float DamageMultiplier = GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(EnemyLevel);
 	for (const FAttackStatBonus& Stat : AttackStats)
 	{
-		const float Value = EnemyCharacterLevel::IsDamage(Stat.Attribute) ? Stat.Value * DamageMultiplier : Stat.Value;
+		const float Value = Stat.Value * EnemyCharacterLevel::Multiplier(Stat.Attribute, EnemyLevel);
 		Gas->SetNumericAttributeBase(UAttackAttributeSet::GetAttribute(EAttackSlot::Primary, Stat.Attribute), Value);
 	}
 	if (AttackAbility)

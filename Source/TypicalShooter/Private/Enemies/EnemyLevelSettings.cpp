@@ -2,9 +2,13 @@
 
 namespace EnemyLevelSettingsDefaults
 {
-	/** Linear from x1 at level 1: health +4 % per level, damage +3 % per level. */
+	/** Linear from x1 at level 1: health +4 % per level, damage +3 % per level; at level 100 spread x0.4, pause between
+	 * bursts x0.5, walk speed x1.3. */
 	constexpr float HealthAtMaxLevel = 4.96f;
 	constexpr float DamageAtMaxLevel = 3.97f;
+	constexpr float SpreadAtMaxLevel = 0.4f;
+	constexpr float BurstIntervalAtMaxLevel = 0.5f;
+	constexpr float MoveSpeedAtMaxLevel = 1.3f;
 
 	void MakeLinear(FRuntimeFloatCurve& Curve, const float AtMaxLevel)
 	{
@@ -24,6 +28,9 @@ UEnemyLevelSettings::UEnemyLevelSettings()
 {
 	EnemyLevelSettingsDefaults::MakeLinear(HealthMultiplier, EnemyLevelSettingsDefaults::HealthAtMaxLevel);
 	EnemyLevelSettingsDefaults::MakeLinear(DamageMultiplier, EnemyLevelSettingsDefaults::DamageAtMaxLevel);
+	EnemyLevelSettingsDefaults::MakeLinear(SpreadMultiplier, EnemyLevelSettingsDefaults::SpreadAtMaxLevel);
+	EnemyLevelSettingsDefaults::MakeLinear(BurstIntervalMultiplier, EnemyLevelSettingsDefaults::BurstIntervalAtMaxLevel);
+	EnemyLevelSettingsDefaults::MakeLinear(MoveSpeedMultiplier, EnemyLevelSettingsDefaults::MoveSpeedAtMaxLevel);
 }
 
 int32 UEnemyLevelSettings::ClampLevel(const int32 Level)
@@ -39,4 +46,19 @@ float UEnemyLevelSettings::GetHealthMultiplier(const int32 Level) const
 float UEnemyLevelSettings::GetDamageMultiplier(const int32 Level) const
 {
 	return EnemyLevelSettingsDefaults::Eval(DamageMultiplier, Level);
+}
+
+float UEnemyLevelSettings::GetSpreadMultiplier(const int32 Level) const
+{
+	return EnemyLevelSettingsDefaults::Eval(SpreadMultiplier, Level);
+}
+
+float UEnemyLevelSettings::GetBurstIntervalMultiplier(const int32 Level) const
+{
+	return EnemyLevelSettingsDefaults::Eval(BurstIntervalMultiplier, Level);
+}
+
+float UEnemyLevelSettings::GetMoveSpeedMultiplier(const int32 Level) const
+{
+	return EnemyLevelSettingsDefaults::Eval(MoveSpeedMultiplier, Level);
 }
