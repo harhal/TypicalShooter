@@ -10,6 +10,7 @@
 
 class AEnemyCharacter;
 class ALevelDoor;
+class ALevelLift;
 class ALevelMechanism;
 class AArenaPuzzle;
 class AArenaPuzzleTrigger;
@@ -105,6 +106,10 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	/** None = ALevelDoor. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<ALevelDoor> DoorClass;
+
+	/** Platform of a lift shaft (LevelStructures R2a); None = ALevelLift. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<ALevelLift> LiftClass;
 
 	/** None = ALevelMechanism. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")

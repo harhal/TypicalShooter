@@ -21,12 +21,12 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Tick(float DeltaSeconds) override;
 
-	/** Hex tile size of the shaft cell (flat to flat), cm. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lift", meta = (ClampMin = 100, Units = "cm"))
+	/** Hex tile size of the shaft cell (flat to flat), cm; set by the server before FinishSpawning. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, ReplicatedUsing = OnRep_Openings, Category = "Lift", meta = (ClampMin = 100, Units = "cm"))
 	float TileSize = 800.f;
 
-	/** Height of the upper floor above the lower one. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lift", meta = (ClampMin = 100, Units = "cm"))
+	/** Height of the upper floor above the lower one; set by the server before FinishSpawning. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, ReplicatedUsing = OnRep_Openings, Category = "Lift", meta = (ClampMin = 100, Units = "cm"))
 	float Rise = 600.f;
 
 	/** A pawn stands on the platform this long before it goes. */
@@ -52,6 +52,9 @@ public:
 	/** 0 / 1 while the platform rests at a floor, INDEX_NONE during a ride. */
 	int32 GetRestingFloor() const;
 
+	/** Open faces of Floor (0 lower, 1 upper): bit F = face F. */
+	int32 GetOpenMask(int32 Floor) const { return Floor == 0 ? LowerMask : UpperMask; }
+
 	/** Whether Floor's openings are shut (the platform is not there). */
 	bool IsGateBlocking(int32 Floor) const;
 
@@ -75,7 +78,6 @@ private:
 	bool IsPawnOnPlatform() const;
 	bool IsPawnAtOpening(int32 Floor) const;
 	double GetTime() const;
-	int32 GetOpenMask(int32 Floor) const { return Floor == 0 ? LowerMask : UpperMask; }
 	/** Middle of Face's side on Floor, local. */
 	FVector GetOpening(int32 Floor, int32 Face) const;
 	/** Places the platform parts and the gates. */

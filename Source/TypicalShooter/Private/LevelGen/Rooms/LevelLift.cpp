@@ -62,6 +62,8 @@ ALevelLift::ALevelLift()
 void ALevelLift::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ALevelLift, TileSize);
+	DOREPLIFETIME(ALevelLift, Rise);
 	DOREPLIFETIME(ALevelLift, LowerMask);
 	DOREPLIFETIME(ALevelLift, UpperMask);
 	DOREPLIFETIME(ALevelLift, TargetFloor);

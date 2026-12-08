@@ -17,6 +17,7 @@ class AItemsContainer;
 class ALevelArena;
 class ALevelBonusElevator;
 class ALevelDoor;
+class ALevelLift;
 class ALevelExit;
 class ALevelMechanism;
 class AArenaPuzzle;
@@ -102,6 +103,8 @@ public:
 	const TArray<TObjectPtr<AActor>>& GetPieces() const { return Pieces; }
 	/** Server: a door actor per layout door (nullptr for stairs), by layout door index. */
 	const TArray<TObjectPtr<ALevelDoor>>& GetDoors() const { return Doors; }
+	/** Server: a lift per lift stairs (LevelStructures R2a), in layout door order. */
+	const TArray<TObjectPtr<ALevelLift>>& GetLifts() const { return Lifts; }
 	/** Server: a mechanism per layout mechanism spot. */
 	const TArray<TObjectPtr<ALevelMechanism>>& GetMechanisms() const { return Mechanisms; }
 	/** Server: containers holding the mechanisms' keys, by layout mechanism spot (nullptr without a key block). */
@@ -147,6 +150,8 @@ private:
 	/** A chamfer split around a niche of the biome's decor Prefab; the niche takes the theme's colours. */
 	void SpawnChamferWithNiche(const struct FLevelRoomPiece& Piece, int32 Prefab);
 	void SetUpDoors();
+	/** Server: a lift in every lift shaft (LevelStructures R2a). */
+	void SetUpLifts();
 	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
 	void SetUpMechanisms();
 	ALevelMechanism* SpawnMechanism(const struct FLevelMechanismSpot& Spot);
@@ -206,6 +211,9 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelDoor>> Doors;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelLift>> Lifts;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelExit>> Exits;

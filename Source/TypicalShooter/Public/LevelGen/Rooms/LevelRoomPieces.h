@@ -51,4 +51,7 @@ namespace LevelRoomPieces
 	 * chamfers along its ramp, the upper one none.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelRoomPiece> Collect(const FLevelRoomLayout& Layout);
+
+	/** Faces of Cell open to its own block or carrying a door: bit F = face F. */
+	TYPICALSHOOTER_API int32 GetOpenFaces(const FLevelRoomLayout& Layout, const FLevelCell& Cell);
 }

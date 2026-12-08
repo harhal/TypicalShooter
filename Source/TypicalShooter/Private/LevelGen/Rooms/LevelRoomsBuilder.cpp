@@ -17,6 +17,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
@@ -73,6 +74,7 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	FillRunBuildInfo();
 	ForceNetUpdate();
 	SetUpDoors();
+	SetUpLifts();
 	SetUpMechanisms();
 	SetUpArenas();
 	SetUpExits();
@@ -331,6 +333,7 @@ void ALevelRoomsBuilder::Clear()
 	};
 	DestroyAll(Pieces);
 	DestroyAll(Doors);
+	DestroyAll(Lifts);
 	DestroyAll(Exits);
 	DestroyAll(Mechanisms);
 	DestroyAll(KeyContainers);
