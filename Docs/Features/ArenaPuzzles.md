@@ -62,7 +62,8 @@
   волна ещё +1, босс ещё +2; не выше наибольшей редкости таблицы лута. Шаг заменяет нынешние случайные
   `BonusQualityStep` / `ElevatorQualityStep`.
 - R11. **Настройки** (Project Settings → Game → Arena Puzzles): веса видов головоломок по виду награды, шансы
-  продолжений, число триггеров у «все …» (2–4), время у головоломок на время, прочность объектов.
+  продолжений, число триггеров у «все …» (2–4) и механизмов (1–3), время на триггер у головоломок на время, прочность
+  объектов.
 
 **Вне рамок:** настоящие ассеты триггеров и лампочек (серые заготовки под декор стилей); головоломки вне арен;
 головоломки с порядком / кодом; сетевая проверка на реальном соединении (только репликация состояния).
@@ -77,11 +78,11 @@
 ## План итераций
 - [x] 1. Данные: виды триггеров и головоломок, сложность, продолжение, `ArenaPuzzles::RewardStep` (R3, R4, R10) — тест:
   `TypicalShooter.ArenaPuzzles.Data.Kinds`, `.RewardStep`
-- [ ] 2. Настройки `UArenaPuzzleSettings` и бросок головоломки для награды (вид, число триггеров, время, продолжение) по
-  весам (R3, R4, R11) — тест: `TypicalShooter.ArenaPuzzles.Data.Roll`
+- [x] 2. Настройки `UArenaPuzzleSettings` и бросок головоломки для награды (вид, число триггеров, время, продолжение) по
+  весам (R3, R4, R11) — тест: `TypicalShooter.ArenaPuzzles.Data.Roll`, `.RollStableStream`
 - [ ] 3. Генерация: слоты арены, головоломка у каждой награды выше базовой, редкость по шагу (R1, R9, R10) — тест:
   `TypicalShooter.ArenaPuzzles.Generate`
-- [ ] 4. Акторы триггеров: мишень, разрушаемый объект, кнопка; засчитывание и сброс (R2) — тест:
+- [ ] 4. Акторы триггеров: мишень, разрушаемый объект, кнопка; засчитывание и сброс, прочность объекта в настройках (R2, R11) — тест:
   `TypicalShooter.ArenaPuzzles.Triggers`
 - [ ] 5. Логика головоломки: активна после зачистки, таймер и сброс, продолжение, решено (R5–R7) — тест:
   `TypicalShooter.ArenaPuzzles.Progress`
@@ -96,6 +97,12 @@
   Mechanism), `EArenaPuzzleKind` (8 видов R3), `EArenaPuzzleDifficulty`, `EArenaPuzzleFollowUp` (None / Wave / Boss).
   `ArenaPuzzles::GetTriggerKind / GetDifficulty / IsTimed / IsSingle` — по таблице видов в `ArenaPuzzle.cpp`;
   `GetRewardStep` = 1 + (средне 1 / сложно 2) + (волна 1 / босс 2), `GetRewardQuality` = база + шаг, не выше наибольшей.
+- **Бросок** (`ArenaPuzzleRoll.h`): `ArenaPuzzles::Roll(FArenaPuzzleRollParams, ELevelRewardKind, FRandomStream&)` →
+  `FArenaPuzzleSpec` {вид, число триггеров, `TimeLimit` = число × `TimePerTrigger` у видов на время, продолжение}. Шансы
+  (`FArenaPuzzleChances`: веса видов, `WaveChance`, `BossChance`) — свои у улучшенной награды, секретной комнаты и лифта;
+  лифту босс не выпадает. Из потока всегда берётся ровно три числа, чтобы остальные броски уровня не сдвигались.
+- **Настройки** `UArenaPuzzleSettings` (Project Settings → Game → Arena Puzzles, `Roll`); значения по умолчанию в
+  конструкторе: простые чаще, волна 0.3, босс 0.1 / 0.15.
 
 ## Настройка контента
 _Пока не реализовано._
@@ -103,6 +110,9 @@ _Пока не реализовано._
 ## Тесты
 - `TypicalShooter.ArenaPuzzles.Data.Kinds` — у каждого вида свой триггер, сложность, «на время», «один триггер».
 - `TypicalShooter.ArenaPuzzles.Data.RewardStep` — шаг редкости по сложности и продолжению, потолок.
+- `TypicalShooter.ArenaPuzzles.Data.Roll` — вид по весам награды, число триггеров (1 / 2–4 / 1–3), время, волна / босс,
+  лифту без босса, без весов — кнопка, детерминизм по сиду.
+- `TypicalShooter.ArenaPuzzles.Data.RollStableStream` — поток сдвигается одинаково при любом исходе.
 
 ## Ограничения и грабли
 
