@@ -114,7 +114,7 @@
 - [x] 10. Стили в биоме, выбор стиля для каждой арены, волны арены из стиля, запасной вариант `ArenaWavePool` (R12) —
   тест: `TypicalShooter.Run.Build.ArenaStyles`
 - [x] 11. `FLevelVisualTheme` и `LevelVisualTheme::Blend` (R15, R16) — тест: `TypicalShooter.Run.Theme.Blend`
-- [ ] 12. Сборщик применяет тему к кускам (биом везде, смешанная на клетках арен) и свет арены (R15–R17) — тест:
+- [x] 12. Сборщик применяет тему к кускам (биом везде, смешанная на клетках арен) и свет арены (R15–R17) — тест:
   `TypicalShooter.Run.Build.ThemeApplied`
 - [ ] 13. Декор стиля на клетках арены (R14) — тест: `TypicalShooter.Run.Build.ArenaDecor`
 - [ ] 14. Контент: `DA_Run_Default` (6 уровней, уровни 1, 10, 20, 30, 40, 50), второй тестовый биом, три стиля арен, кривые уровня противников,
@@ -170,16 +170,23 @@
   волна покупает по весам среди тех, чья цена влезает в остаток бюджета, пока не упрётся в `MaxEnemiesPerWave`; если
   не куплено никого — самый дешёвый. Одинаковые классы в волне сливаются в одну запись `FEnemyWaveEntry`.
 - **Стили в биоме** (R12): `FLevelRoomsBiome::BigArenaStyles` / `SmallArenaStyles` (`FLevelArenaStyleEntry` {`Style`,
-  `Weight`}). `ApplyArenaStyle` (`LevelRoomsBuilderStyles.cpp`) для каждой арены берёт список её вида, выбирает стиль по
-  весам из своего потока `Hash(сид раскладки, "LevelRoomArenaStyles")` (выбор из `ArenaWavePool` по-прежнему делается
-  и не сдвигается), кладёт его в `ALevelArena::Style` и заменяет волны броском `LevelArenaWaves::Roll` на уровне
-  противников. Нет стилей или бросок пуст — остаются волны из пула.
+  `Weight`}). `PickArenaStyles` (`LevelRoomsBuilderStyles.cpp`) при сборке кусков — и на клиентах, внешний вид от него
+  зависит — выбирает каждому блоку-арене стиль из списка её вида по весам из потока `Hash(сид раскладки,
+  "LevelRoomArenaStyles")`. На сервере `ApplyArenaStyle` кладёт стиль арены в `ALevelArena::Style` и заменяет волны
+  броском `LevelArenaWaves::Roll` на уровне противников из потока `"LevelRoomArenaWaves"` (выбор из `ArenaWavePool`
+  по-прежнему делается и не сдвигается). Нет стилей или бросок пуст — остаются волны из пула.
 - **Визуальная тема** (`LevelGen/LevelVisualTheme.h`, `FLevelVisualTheme`): материалы по виду куска (`Floor` / `Wall` /
   `Doorway` / `RampMaterial`, пусто = свой материал префаба; `GetMaterial(вид)`), цвета `BaseColor` / `AccentColor` /
   `EmissiveColor` / `LightTint`, у каждого флаг «задан» (`bBaseColor` …). Цвета уходят в векторные параметры
   материала `Theme.Base` / `Theme.Accent` / `Theme.Emissive`. `LevelVisualTheme::Blend(биом, стиль, вес)`: материал
   стиля заменяет материал биома; цвет, заданный только одним, берётся у него; заданный обоими — цвет биома, сдвинутый
   к цвету стиля на вес (0–1, интерполяция в HSV).
+- **Тема на уровне** (`LevelRoomsBuilderTheme.cpp`, на каждой машине вместе с кусками): тема куска = `ULevelBiome::Theme`,
+  а на кусках арены — `Blend(тема биома, ULevelArenaStyle::Theme, BlendWeight)` (стена / проём между ареной и другим
+  блоком относятся к арене). `ApplyTheme`: материал темы для вида куска заменяет все слоты всех `UMeshComponent`
+  префаба; если задан хоть один цвет — на каждый слот ставится динамический инстанс с параметрами `Theme.*`. Свет
+  (`ApplyLights`): тон биома — на все `ADirectionalLight` мира; стиль с тоном — `APointLight` (Movable) над центром клеток
+  арены на `ArenaLightHeight` = 350, это кусок уровня (сносится при пересборке).
 
 ## Настройка контента
 - Project Settings → Game → **Enemy Level**: кривые `HealthMultiplier`, `DamageMultiplier`, `SpreadMultiplier`,
@@ -215,10 +222,17 @@
   записи); биом без стилей — стиля нет, волны из пула.
 - `TypicalShooter.Run.Theme.Blend` (`Private/Tests/RunThemeTest.cpp`, без мира): материалы стиля поверх биома, цвета
   одного / обоих / с весом 0 и 1, материал по виду куска.
+- `TypicalShooter.Run.Build.ThemeApplied` (`Private/Tests/RunThemeBuildTest.cpp`, голый мир; кускам дают куб движка через
+  `OnActorSpawned`): у каждого куска цвет темы, полы арен — цвет стиля, прочие — биома, стены — материал биома,
+  направленный свет — тон биома, по точечному свету тона стиля на арену. Общая подготовка тестов сборщика —
+  `Private/Tests/RunBuildTestFixture.h`.
 
 ## Ограничения и грабли
 - Разброс противника масштабируется множителем: у противников без разброса (базовый `AEnemyCharacter` — `SpreadPerShot`
   / `SpreadMax` = 0) точность с уровнем не меняется. Базовый разброс тестовым врагам даёт контент (итерация 14).
+- Цвета темы доходят до куска, только если его материал читает параметры `Theme.Base` / `Theme.Accent` /
+  `Theme.Emissive`; у материала без них инстанс создаётся, но ничего не меняет. Тон биома красит любой направленный
+  свет карты; статичный (Static) свет цвет в игре не меняет.
 
 ## Открытые задачи
 - [ ] Модификаторы уровня лута от персонажа.

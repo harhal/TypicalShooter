@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: arena styles (Run R12) — a style per arena by its kind, the fight's waves rolled from it.
+// ALevelRoomsBuilder: arena styles (Run R12) — a style per arena by its kind (on clients too), the fight's waves rolled from it.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -23,11 +23,21 @@ namespace LevelRoomsBuilderStyles
 	}
 }
 
-void ALevelRoomsBuilder::ApplyArenaStyle(ALevelArena& Arena, const ELevelRoomKind Kind, FRandomStream& Random) const
+void ALevelRoomsBuilder::PickArenaStyles()
 {
+	ArenaStyles.Reset();
+	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenaStyles")))));
 	const FLevelRoomsBiome& Set = Biome->Rooms;
-	const TArray<FLevelArenaStyleEntry>& Entries = Kind == ELevelRoomKind::BigArena ? Set.BigArenaStyles : Set.SmallArenaStyles;
-	const ULevelArenaStyle* Style = LevelRoomsBuilderStyles::Pick(Entries, Random);
+	for (const FLevelBlock& Block : Layout.Blocks)
+	{
+		const TArray<FLevelArenaStyleEntry>& Entries = Block.Kind == ELevelRoomKind::BigArena ? Set.BigArenaStyles : Set.SmallArenaStyles;
+		ArenaStyles.Add(Block.IsArena() ? LevelRoomsBuilderStyles::Pick(Entries, Random) : nullptr);
+	}
+}
+
+void ALevelRoomsBuilder::ApplyArenaStyle(ALevelArena& Arena, const int32 Block, FRandomStream& Random) const
+{
+	const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
 	if (!Style)
 	{
 		return;

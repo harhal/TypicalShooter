@@ -1,11 +1,12 @@
 // Arena style (Run R12-R14): what an arena fights with — a pool of enemies bought with a level-dependent wave budget.
-// Visual theme and decor are added by later iterations.
+// Its visual theme is blended over the biome's in the arena (R16); decor is added by a later iteration.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Curves/CurveFloat.h"
 #include "Engine/DataAsset.h"
+#include "LevelGen/LevelVisualTheme.h"
 #include "LevelArenaStyle.generated.h"
 
 class AEnemyCharacter;
@@ -56,6 +57,14 @@ public:
 	/** A wave never has more enemies than this, whatever the budget. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemies", meta = (ClampMin = 1))
 	int32 MaxEnemiesPerWave = 12;
+
+	/** Blended over the biome's theme on the arena's pieces; its light tint colours the arena's own light (R16, R17). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	FLevelVisualTheme Theme;
+
+	/** How far the arena's colours move from the biome's towards the style's (0-1). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0, ClampMax = 1))
+	float BlendWeight = 0.5f;
 
 	float GetWaveBudget(int32 Level) const;
 };

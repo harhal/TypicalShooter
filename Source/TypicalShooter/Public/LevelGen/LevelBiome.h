@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "Enemies/EnemyWaveSpawner.h"
+#include "LevelGen/LevelVisualTheme.h"
 #include "LevelGen/Rooms/LevelRoomsBiome.h"
 #include "LevelBiome.generated.h"
 
@@ -53,6 +54,10 @@ public:
 	/** Layered levels (ALevelRoomsBuilder): pieces, doors, arena waves, boss. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	FLevelRoomsBiome Rooms;
+
+	/** Look of the level's pieces and the tint of its directional light (Run R15, R17). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	FLevelVisualTheme Theme;
 
 	TArray<const ULevelTileTemplate*> GetTemplates() const;
 };

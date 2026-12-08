@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/LevelParams.h"
+#include "LevelGen/LevelVisualTheme.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
@@ -17,6 +18,7 @@ class ALevelBonusElevator;
 class ALevelDoor;
 class ALevelExit;
 class ALevelMechanism;
+class ULevelArenaStyle;
 class ULevelBiome;
 class URunDefinition;
 struct FRunLevel;
@@ -117,6 +119,16 @@ protected:
 private:
 	void BuildPieces(const FLevelRoomLayout& Built);
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
+	/** A style per block (nullptr off arenas) by the level seed, on clients too: the pieces' look depends on it (Run R12, R16). */
+	void PickArenaStyles();
+	/** The style of the arena the piece belongs to; a wall or doorway takes the arena on either side. */
+	const ULevelArenaStyle* GetPieceArenaStyle(const struct FLevelRoomPiece& Piece) const;
+	/** The biome's theme, blended with the arena style's on arena pieces (Run R15, R16). */
+	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;
+	/** Replaces the piece's materials by the theme's, hands its colours to dynamic instances of them. */
+	static void ApplyTheme(AActor& Actor, ELevelRoomPieceKind Kind, const FLevelVisualTheme& Theme);
+	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */
+	void ApplyLights();
 	FTransform GetPieceTransform(const struct FLevelRoomPiece& Piece) const;
 	void SetUpDoors();
 	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
@@ -128,7 +140,7 @@ private:
 	void SetUpArenas();
 	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random, FRandomStream& StyleRandom);
 	/** A style of the biome for the arena's kind and the waves rolled from it at the enemy level; none = keep the pool's. */
-	void ApplyArenaStyle(ALevelArena& Arena, ELevelRoomKind Kind, FRandomStream& Random) const;
+	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
 	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
 	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
@@ -181,6 +193,10 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelBonusElevator>> BonusElevators;
 
+	/** By block, nullptr off arenas. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<const ULevelArenaStyle>> ArenaStyles;
+
 	FLevelRoomLayout Layout;
 	FLevelRoomGeometry Geometry;
 	int32 AppliedBuildNumber = 0;
@@ -196,4 +212,6 @@ private:
 	static constexpr float MechanismOffsetShare = 0.3f;
 	/** Several keys in one cell are spread this far apart. */
 	static constexpr float KeySpacing = 120.f;
+	/** An arena's own light hangs this high above its floor. */
+	static constexpr float ArenaLightHeight = 350.f;
 };

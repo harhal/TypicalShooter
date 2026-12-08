@@ -108,6 +108,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 	Layout = Built;
 	Geometry = FLevelRoomGeometry::FromSettings();
 	const FLevelRoomsBiome& Set = Biome->Rooms;
+	PickArenaStyles();
 	for (const FLevelRoomPiece& Piece : LevelRoomPieces::Collect(Layout))
 	{
 		const TSoftClassPtr<AActor>* Prefab = nullptr;
@@ -118,8 +119,12 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 		case ELevelRoomPieceKind::Wall: Prefab = &Set.Wall; break;
 		case ELevelRoomPieceKind::Doorway: Prefab = &Set.Doorway; break;
 		}
-		SpawnPiece(*Prefab, GetPieceTransform(Piece));
+		if (AActor* Actor = SpawnPiece(*Prefab, GetPieceTransform(Piece)))
+		{
+			ApplyTheme(*Actor, Piece.Kind, GetPieceTheme(Piece));
+		}
 	}
+	ApplyLights();
 }
 
 FTransform ALevelRoomsBuilder::GetPieceTransform(const FLevelRoomPiece& Piece) const
@@ -314,4 +319,5 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(KeyContainers);
 	DestroyAll(Arenas);
 	DestroyAll(BonusElevators);
+	ArenaStyles.Reset();
 }
