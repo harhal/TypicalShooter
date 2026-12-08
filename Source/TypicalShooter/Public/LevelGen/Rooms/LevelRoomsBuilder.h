@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/LevelParams.h"
 #include "LevelGen/LevelVisualTheme.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
@@ -18,6 +19,8 @@ class ALevelBonusElevator;
 class ALevelDoor;
 class ALevelExit;
 class ALevelMechanism;
+class AArenaPuzzle;
+class AArenaPuzzleTrigger;
 class ULevelArenaStyle;
 class ULevelBiome;
 class URunDefinition;
@@ -109,6 +112,8 @@ public:
 	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
 	/** Server: the main exit first, then the bonus elevators' exits. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
+	/** Server: a puzzle per layout puzzle, by index (ArenaPuzzles); nullptr for bonus elevators until they take puzzles. */
+	const TArray<TObjectPtr<AArenaPuzzle>>& GetPuzzles() const { return Puzzles; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -147,6 +152,19 @@ private:
 	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
 	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
 	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
+	/** The arena actor of an arena block; nullptr if none. */
+	ALevelArena* FindArena(int32 Block) const;
+	/** A puzzle per layout puzzle: its triggers on their wall slots, its mechanisms, follow-up, lamps; solving it opens its
+	 * reward (ArenaPuzzles R9). */
+	void SetUpPuzzles();
+	AArenaPuzzle* SpawnPuzzle(int32 Index);
+	AArenaPuzzleTrigger* SpawnTrigger(EArenaTriggerKind Kind, const struct FLevelTriggerSlot& Slot);
+	/** Where a puzzle's lamp row hangs: over its reward cell, its secret wall or its elevator door. */
+	FTransform GetLampTransform(const struct FLevelArenaPuzzle& Puzzle) const;
+	TArray<FEnemyWave> MakeFollowUpWaves(EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const;
+	void OnPuzzleSolved(int32 Index);
+	/** A trigger slot on the wall: where decor would stand (DecorWallShare), facing the wall. */
+	FTransform GetWallSpotTransform(const FLevelCell& Cell, ELevelCellDir Dir) const;
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
@@ -197,6 +215,12 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelBonusElevator>> BonusElevators;
 
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AArenaPuzzle>> Puzzles;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AArenaPuzzleTrigger>> PuzzleTriggers;
+
 	/** By block, nullptr off arenas. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<const ULevelArenaStyle>> ArenaStyles;
@@ -221,4 +245,7 @@ private:
 	static constexpr float ArenaLightRadius = 2500.f;
 	/** Decor stands this share of the way from its cell's centre to the wall. */
 	static constexpr float DecorWallShare = 0.7f;
+	/** A puzzle's lamps hang this high over its reward cell / this far above its door's top. */
+	static constexpr float RewardLampHeight = 220.f;
+	static constexpr float DoorLampGap = 40.f;
 };

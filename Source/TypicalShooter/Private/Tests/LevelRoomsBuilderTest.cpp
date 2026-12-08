@@ -25,6 +25,8 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 
 namespace LevelRoomsBuilderTest
 {
@@ -189,6 +191,8 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	Builder->bGenerateOnBeginPlay = false;
 	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f, 1.f, 0.f);
 	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 1.f, 0.f);
+	Builder->Rooms.Puzzles.SecretRoom.Kinds = {{EArenaPuzzleKind::PressButton, 1.f}};
+	Builder->Rooms.Puzzles.SecretRoom.WaveChance = Builder->Rooms.Puzzles.SecretRoom.BossChance = 0.f;
 	Builder->FinishSpawning(FTransform::Identity);
 	Builder->GenerateAndBuild(3);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
@@ -205,11 +209,14 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	const int32 SecretDoorIndex = Layout.FindDoor(SecretRoom, ArenaBlock);
 	ALevelDoor* SecretDoor = Builder->GetDoors()[SecretDoorIndex];
 	TestEqual(TEXT("The secret wall is a secret door"), SecretDoor->GetState(), ELevelDoorState::Secret);
-	TestTrue(TEXT("The arena opens it"), Arena->SecretDoors.Contains(SecretDoor));
+	TestFalse(TEXT("The arena does not open it: its puzzle does (ArenaPuzzles R9)"), Arena->SecretDoors.Contains(SecretDoor));
 	TestEqual(TEXT("The arena locks its arena doors"), Arena->Doors.Num(),
 		Layout.GetDoorsOf(ArenaBlock).FilterByPredicate([&](int32 Door) { return Layout.Doors[Door].State == ELevelDoorState::Arena; }).Num());
-	const int32 RewardCount = Layout.Rewards.FilterByPredicate([&](const FLevelRewardSpot& Reward) { return Reward.Arena == ArenaBlock; }).Num();
-	TestEqual(TEXT("The arena carries its rewards"), Arena->Rewards.Num(), RewardCount);
+	const int32 RewardCount = Layout.Rewards.FilterByPredicate([&](const FLevelRewardSpot& Reward)
+	{
+		return Reward.Arena == ArenaBlock && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret);
+	}).Num();
+	TestEqual(TEXT("The arena carries its base and secret rewards"), Arena->Rewards.Num(), RewardCount);
 	TestEqual(TEXT("Waves from the biome's pool"), Arena->Waves.Num(), 1);
 
 	APawn* Player = World.SpawnActor<ADefaultPawn>(Builder->GetGeometry().GetCellLocation(Layout.Blocks[ArenaBlock].Cells[0]) + FVector(0.f, 0.f, 90.f), FRotator::ZeroRotator);
@@ -223,7 +230,20 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	}
 	Fixture.Tick(0.5f);
 	TestTrue(TEXT("Cleared"), Arena->IsCleared());
-	TestTrue(TEXT("The secret wall opens"), SecretDoor->IsOpen());
+	TestFalse(TEXT("Clearing alone leaves the secret wall shut"), SecretDoor->IsUnsealed());
+	const int32 PuzzleIndex = Layout.Puzzles.IndexOfByPredicate([&](const FLevelArenaPuzzle& Puzzle)
+	{
+		return Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Secret && Puzzle.Arena == ArenaBlock;
+	});
+	if (TestTrue(TEXT("The secret room has a puzzle"), Builder->GetPuzzles().IsValidIndex(PuzzleIndex)))
+	{
+		for (AArenaPuzzleTrigger* Button : Builder->GetPuzzles()[PuzzleIndex]->Triggers)
+		{
+			IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);
+		}
+	}
+	Fixture.Tick(1.f);
+	TestTrue(TEXT("Its puzzle solved: the secret wall opens"), SecretDoor->IsOpen());
 	const FLevelCell SecretCell = Layout.Blocks[SecretRoom].Cells[0];
 	TestTrue(TEXT("A reward waits in the secret room"), Arena->GetRewardContainers().ContainsByPredicate([&](const AItemsContainer* Container)
 	{

@@ -20,6 +20,8 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 
 const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
@@ -74,6 +76,7 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	SetUpMechanisms();
 	SetUpArenas();
 	SetUpExits();
+	SetUpPuzzles();
 	MovePlayersToEntrance();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Room level built: seed %d, %d blocks, %d doors, %d pieces"), Layout.Seed, Layout.Blocks.Num(),
 		Layout.Doors.Num(), Pieces.Num());
@@ -323,5 +326,7 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(KeyContainers);
 	DestroyAll(Arenas);
 	DestroyAll(BonusElevators);
+	DestroyAll(Puzzles);
+	DestroyAll(PuzzleTriggers);
 	ArenaStyles.Reset();
 }

@@ -112,19 +112,25 @@ void ALevelArena::SetDoorsLocked(const bool bLocked)
 
 void ALevelArena::SpawnRewards()
 {
-	UClass* Class = ContainerClass ? ContainerClass.Get() : AItemsContainer::StaticClass();
 	for (const FLevelArenaReward& Reward : Rewards)
 	{
-		const FTransform Transform(Reward.Location);
-		AItemsContainer* Container = GetWorld()->SpawnActorDeferred<AItemsContainer>(Class, Transform, this);
-		Container->LootTable = LootTable;
-		Container->LootLevel = LootLevel;
-		Container->LootSeed = Reward.Seed;
-		Container->LootRarity = Reward.Quality;
-		Container->DisplayName = NSLOCTEXT("TypicalShooter", "LevelArenaReward", "Reward");
-		Container->FinishSpawning(Transform);
-		RewardContainers.Add(Container);
+		SpawnReward(Reward);
 	}
+}
+
+AItemsContainer* ALevelArena::SpawnReward(const FLevelArenaReward& Reward)
+{
+	UClass* Class = ContainerClass ? ContainerClass.Get() : AItemsContainer::StaticClass();
+	const FTransform Transform(Reward.Location);
+	AItemsContainer* Container = GetWorld()->SpawnActorDeferred<AItemsContainer>(Class, Transform, this);
+	Container->LootTable = LootTable;
+	Container->LootLevel = LootLevel;
+	Container->LootSeed = Reward.Seed;
+	Container->LootRarity = Reward.Quality;
+	Container->DisplayName = NSLOCTEXT("TypicalShooter", "LevelArenaReward", "Reward");
+	Container->FinishSpawning(Transform);
+	RewardContainers.Add(Container);
+	return Container;
 }
 
 void ALevelArena::EndPlay(const EEndPlayReason::Type EndPlayReason)

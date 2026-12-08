@@ -24,6 +24,12 @@ namespace RunDecorBuildTest
 		}
 		return Result;
 	}
+
+	/** A puzzle trigger takes this wall (ArenaPuzzles R1). */
+	bool IsTriggerSlot(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const ELevelCellDir Dir)
+	{
+		return Layout.Puzzles.ContainsByPredicate([&](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Triggers.Contains(FLevelTriggerSlot{Cell, Dir}); });
+	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildArenaDecorTest, "TypicalShooter.Run.Build.ArenaDecor", RunBuildTest::Flags)
@@ -44,7 +50,7 @@ bool FRunBuildArenaDecorTest::RunTest(const FString& Parameters)
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	const FLevelRoomGeometry& Geometry = Builder->GetGeometry();
 
-	// Arena cells with a wall get exactly one decor each; doorways are no spot.
+	// Arena cells with a wall get exactly one decor each; doorways and puzzle trigger slots are no spot.
 	TSet<FLevelCell> WalledArenaCells;
 	TArray<FVector> Doorways;
 	for (const FLevelRoomPiece& Piece : LevelRoomPieces::Collect(Layout))
@@ -57,12 +63,13 @@ bool FRunBuildArenaDecorTest::RunTest(const FString& Parameters)
 		{
 			continue;
 		}
-		for (const FLevelCell& Cell : {Piece.Cell, LevelCells::GetNeighbor(Piece.Cell, Piece.Dir)})
+		const FLevelTriggerSlot Sides[] = {{Piece.Cell, Piece.Dir}, {LevelCells::GetNeighbor(Piece.Cell, Piece.Dir), LevelCells::Opposite(Piece.Dir)}};
+		for (const FLevelTriggerSlot& Side : Sides)
 		{
-			const int32 Block = Layout.GetBlockAt(Cell);
-			if (Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena())
+			const int32 Block = Layout.GetBlockAt(Side.Cell);
+			if (Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena() && !RunDecorBuildTest::IsTriggerSlot(Layout, Side.Cell, Side.Dir))
 			{
-				WalledArenaCells.Add(Cell);
+				WalledArenaCells.Add(Side.Cell);
 			}
 		}
 	}

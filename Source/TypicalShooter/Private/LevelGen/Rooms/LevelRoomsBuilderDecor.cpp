@@ -30,6 +30,17 @@ namespace LevelRoomsBuilderDecor
 				AddIfArena(LevelCells::GetNeighbor(Piece.Cell, Piece.Dir), LevelCells::Opposite(Piece.Dir));
 			}
 		}
+		// Trigger slots are taken by the puzzles (ArenaPuzzles R1).
+		for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
+		{
+			for (const FLevelTriggerSlot& Slot : Puzzle.Triggers)
+			{
+				if (TArray<ELevelCellDir>* CellWalls = Walls.Find(Slot.Cell))
+				{
+					CellWalls->Remove(Slot.Dir);
+				}
+			}
+		}
 		return Walls;
 	}
 
@@ -43,6 +54,13 @@ namespace LevelRoomsBuilderDecor
 		const int32 Index = LootRandom::PickWeightedIndex(Random, Weights);
 		return Index == INDEX_NONE ? nullptr : &Style.Decor[Index].Prefab;
 	}
+}
+
+FTransform ALevelRoomsBuilder::GetWallSpotTransform(const FLevelCell& Cell, const ELevelCellDir Dir) const
+{
+	FTransform Transform = Geometry.GetFaceTransform(Cell, Dir);
+	Transform.SetLocation(FMath::Lerp(Geometry.GetCellLocation(Cell), Transform.GetLocation(), DecorWallShare));
+	return Transform;
 }
 
 void ALevelRoomsBuilder::SpawnArenaDecor(const TArray<FLevelRoomPiece>& Built)
@@ -69,10 +87,7 @@ void ALevelRoomsBuilder::SpawnArenaDecor(const TArray<FLevelRoomPiece>& Built)
 				{
 					break;
 				}
-				FTransform Transform = Geometry.GetFaceTransform(Cell, Dir);
-				const FVector Center = Geometry.GetCellLocation(Cell);
-				Transform.SetLocation(FMath::Lerp(Center, Transform.GetLocation(), DecorWallShare));
-				if (AActor* Decor = SpawnPiece(*Prefab, Transform))
+				if (AActor* Decor = SpawnPiece(*Prefab, GetWallSpotTransform(Cell, Dir)))
 				{
 					// In the arena's colours on the prefab's own materials.
 					ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->Theme, Style->Theme, Style->BlendWeight));

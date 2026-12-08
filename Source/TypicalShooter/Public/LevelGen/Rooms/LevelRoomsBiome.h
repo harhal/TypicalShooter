@@ -11,6 +11,8 @@
 class AEnemyCharacter;
 class ALevelDoor;
 class ALevelMechanism;
+class AArenaPuzzle;
+class AArenaPuzzleTrigger;
 class ULevelArenaStyle;
 
 /** Floor of the cells of one room kind (themed arenas, elevators). */
@@ -102,9 +104,23 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TArray<FLevelArenaStyleEntry> SmallArenaStyles;
 
-	/** Comes out of a bonus elevator (R14). */
+	/** Comes out of a bonus elevator (R14) and as a puzzle's boss follow-up (ArenaPuzzles R4). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<AEnemyCharacter> BossClass;
+
+	/** Puzzle triggers by kind (ArenaPuzzles R2); none = AArenaTargetTrigger / AArenaDestructibleTrigger / AArenaButtonTrigger. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")
+	TSoftClassPtr<AArenaPuzzleTrigger> TargetTrigger;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")
+	TSoftClassPtr<AArenaPuzzleTrigger> DestructibleTrigger;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")
+	TSoftClassPtr<AArenaPuzzleTrigger> ButtonTrigger;
+
+	/** The puzzle with its lamps (ArenaPuzzles R8); none = AArenaPuzzle. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")
+	TSoftClassPtr<AArenaPuzzle> PuzzleClass;
 
 	const TSoftClassPtr<AActor>& GetFloor(const ELevelRoomKind Kind) const
 	{

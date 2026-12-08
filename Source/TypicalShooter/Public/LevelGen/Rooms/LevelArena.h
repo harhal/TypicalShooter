@@ -114,6 +114,9 @@ public:
 	AEnemyWaveSpawner* GetSpawner() const { return Spawner; }
 	const TArray<TObjectPtr<AItemsContainer>>& GetRewardContainers() const { return RewardContainers; }
 
+	/** Spawns a reward container now (a puzzle's reward, ArenaPuzzles R9); destroyed with the arena. */
+	AItemsContainer* SpawnReward(const FLevelArenaReward& Reward);
+
 protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 

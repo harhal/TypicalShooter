@@ -48,16 +48,13 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		{
 			Arena->Doors.Add(Door);
 		}
-		else if (Door && State == ELevelDoorState::Secret)
-		{
-			Arena->SecretDoors.Add(Door);
-		}
 	}
 	for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 	{
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
-		// An elevator's reward comes after its boss.
-		if (Reward.Arena == Block && Reward.Kind != ELevelRewardKind::Elevator)
+		// Base and secret rewards come with the first fight (the secret one behind its wall); the upgraded one with its
+		// puzzle, an elevator's after its boss.
+		if (Reward.Arena == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
 		{
 			Arena->Rewards.Add({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, ALevelBuilder::MakeContainerSeed(Layout.Seed, Index)});
 		}
