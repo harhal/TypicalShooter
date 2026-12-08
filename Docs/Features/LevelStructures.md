@@ -200,7 +200,8 @@
 
 - **Хлам** (`Shop/JunkItems.h`): `FJunk_ItemFragment` с `EJunkKind` (лом / сера / сплетни); `JunkItems::Make(Kind)` —
   манифест с `FInfo_ItemFragment` (имя «Scrap Metal» / «Sulfur Lump» / «Whispered Gossip», описание «Junk: <вид>…»,
-  иконка по имени, `ItemIcons::ForName`) и фрагментом хлама; `GetKind(Item)` — вид или пусто; `GetKindName` — имя вида.
+  пиксельная иконка по имени, `ItemIcons::ForName`: `T_Icon_Scrap` / `Sulfur` / `Gossip` из
+  `SourceArt/UI/Icons/Generate-ItemIcons.ps1`, импорт `-run=ImportHudAssets`) и фрагментом хлама; `GetKind(Item)` — вид или пусто; `GetKindName` — имя вида.
   `ULootTable::Roll` после предметов добавляет `JunkCount` хлама (вид — равновероятно) из потока
   `Hash(сид, "LootJunk")`, так что предметы таблицы от хлама не меняются; по умолчанию 0.
 

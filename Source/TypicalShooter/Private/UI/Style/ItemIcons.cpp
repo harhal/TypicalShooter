@@ -33,6 +33,9 @@ namespace ItemIconsDetail
 		{TEXT("Bent"), TEXT("ConduitBent")},
 		{TEXT("Conduit"), TEXT("ConduitStraight")},
 		{TEXT("Amplifier"), TEXT("Amplifier")},
+		{TEXT("Scrap"), TEXT("Scrap")},
+		{TEXT("Sulfur"), TEXT("Sulfur")},
+		{TEXT("Gossip"), TEXT("Gossip")},
 	};
 }
 
