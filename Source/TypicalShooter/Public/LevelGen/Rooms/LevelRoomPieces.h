@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 
 enum class ELevelRoomPieceKind : uint8
@@ -18,6 +19,9 @@ enum class ELevelRoomPieceKind : uint8
 	/** A corridor floor stripe from the cell's centre to the face Dir: towards the next corridor cell, or to a door
 	 *  (Door set) — corridors read as one structure, their doors are marked (R22). */
 	Stripe,
+	/** A wall inside a corridor cell cutting off an unused hex corner (Chamfer, Layers high): corridors read as elongated
+	 *  tubes, stairs as strips along their ramp (LevelStructures R1, R2). Its middle is a wall decor slot (R1a). */
+	Chamfer,
 };
 
 struct TYPICALSHOOTER_API FLevelRoomPiece
@@ -30,6 +34,10 @@ struct TYPICALSHOOTER_API FLevelRoomPiece
 	ELevelRoomKind RoomKind = ELevelRoomKind::Normal;
 	/** Doorways, door stripes: index of the door in the layout. */
 	int32 Door = INDEX_NONE;
+	/** Chamfers: the wall in the cell's plane (hex circumradius 1, see LevelCorridorOutline). */
+	FLevelChamfer Chamfer;
+	/** Chamfers: height in layers (2 in the lower cell of stairs, covering the upper one too). */
+	int32 Layers = 1;
 };
 
 namespace LevelRoomPieces
@@ -39,6 +47,8 @@ namespace LevelRoomPieces
 	 * cell, and one wall or doorway per face between different blocks or a block and the outside (faces inside a block
 	 * stay open). Doorways are listed from their door's cell. Corridor cells but stair cells get a stripe to every face
 	 * open to their corridor and to every door on a face.
+	 * Corridor cells get chamfers cutting the corners outside their open faces; the lower stair cell gets two layer high
+	 * chamfers along its ramp, the upper one none.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelRoomPiece> Collect(const FLevelRoomLayout& Layout);
 }

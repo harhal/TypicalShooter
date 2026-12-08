@@ -23,6 +23,16 @@ FTransform FLevelRoomGeometry::GetFaceTransform(const FLevelCell& Cell, const EL
 	return FTransform(Rotation, GetCellLocation(Cell) + Rotation.Vector() * (TileSize * 0.5f));
 }
 
+FTransform FLevelRoomGeometry::GetChamferTransform(const FLevelCell& Cell, const FLevelChamfer& Chamfer, const int32 Layers) const
+{
+	const double Circumradius = TileSize / UE_SQRT_3;
+	const FVector2D Along = Chamfer.End - Chamfer.Start;
+	const FVector2D Middle = (Chamfer.Start + Chamfer.End) * 0.5 * Circumradius;
+	const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Along.X, -Along.Y));
+	return FTransform(FRotator(0.0, Yaw, 0.0), GetCellLocation(Cell) + FVector(Middle.X, Middle.Y, 0.0),
+		FVector(1.0, Along.Size() * Circumradius / 100.0, static_cast<double>(Layers)));
+}
+
 FLevelCell FLevelRoomGeometry::FindCell(const FVector& Location) const
 {
 	const FHhAxialCoord Hex = UHhGridFunctions::PointToHexAxialCoord(FVector2D(Location.X, Location.Y), TileSize / UE_SQRT_3);

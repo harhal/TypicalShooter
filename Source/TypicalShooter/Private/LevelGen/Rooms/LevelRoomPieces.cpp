@@ -31,6 +31,31 @@ namespace LevelRoomPiecesImpl
 		}
 	}
 
+	/** Faces of Cell open to its own block or carrying a door. */
+	int32 GetOpenFaces(const FLevelRoomLayout& Layout, const int32 Block, const FLevelCell& Cell)
+	{
+		int32 Mask = 0;
+		for (int32 Index = 0; Index < HexFaces::Num; ++Index)
+		{
+			const ELevelCellDir Dir = LevelCells::FromIndex(Index);
+			const bool bOpen = Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, Dir)) == Block || FindFaceDoor(Layout, Cell, Dir) != INDEX_NONE;
+			Mask |= bOpen ? 1 << Index : 0;
+		}
+		return Mask;
+	}
+
+	/** Chamfers of a corridor cell with OpenMask open faces, Layers high (R1; the lower stair cell: its ramp's axis, 2, R2). */
+	void AddChamfers(const FLevelCell& Cell, const int32 OpenMask, const int32 Layers, TArray<FLevelRoomPiece>& Pieces)
+	{
+		for (const FLevelChamfer& Chamfer : LevelCorridorOutline::GetChamfers(OpenMask))
+		{
+			FLevelRoomPiece Piece{ELevelRoomPieceKind::Chamfer, Cell, ELevelCellDir::Right, ELevelRoomKind::Corridor};
+			Piece.Chamfer = Chamfer;
+			Piece.Layers = Layers;
+			Pieces.Add(Piece);
+		}
+	}
+
 	void AddCellPieces(const FLevelRoomLayout& Layout, const int32 Block, const FLevelCell& Cell, TArray<FLevelRoomPiece>& Pieces)
 	{
 		const ELevelRoomKind Kind = Layout.Blocks[Block].Kind;
@@ -46,9 +71,17 @@ namespace LevelRoomPiecesImpl
 			Pieces.Add({ELevelRoomPieceKind::Floor, Cell, ELevelCellDir::Right, Kind});
 		}
 		const TArray<ELevelCellDir> Inner = Layout.GetInnerFaces(Cell);
-		if (bLowerStairs && Inner.Num() == 1)
+		const bool bRamp = bLowerStairs && Inner.Num() == 1;
+		if (bRamp)
 		{
-			Pieces.Add({ELevelRoomPieceKind::Ramp, Cell, LevelCells::Opposite(Inner[0]), Kind});
+			const ELevelCellDir Uphill = LevelCells::Opposite(Inner[0]);
+			Pieces.Add({ELevelRoomPieceKind::Ramp, Cell, Uphill, Kind});
+			AddChamfers(Cell, (1 << static_cast<int32>(Uphill)) | (1 << static_cast<int32>(Inner[0])), 2, Pieces);
+		}
+		// Over a ramp the lower cell's two layer chamfers wall this cell in.
+		else if (Kind == ELevelRoomKind::Corridor && !(bUpperStairs && Layout.GetInnerFaces(OtherEnd).Num() == 1))
+		{
+			AddChamfers(Cell, GetOpenFaces(Layout, Block, Cell), 1, Pieces);
 		}
 		for (int32 Index = 0; Index < HexFaces::Num; ++Index)
 		{

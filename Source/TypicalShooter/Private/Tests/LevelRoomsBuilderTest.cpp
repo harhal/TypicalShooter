@@ -40,6 +40,7 @@ namespace LevelRoomsBuilderTest
 		Biome->Rooms.Doorway = Piece;
 		Biome->Rooms.Stripe = Piece;
 		Biome->Rooms.DoorStripe = Piece;
+		Biome->Rooms.Chamfer = Piece;
 		return Biome;
 	}
 

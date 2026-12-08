@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelCell.h"
+#include "LevelGen/Rooms/LevelCorridorOutline.h"
 
 /** World placement of layered cells: tile size and layer height, cm. Faces map to yaw 60 * face index (as FLevelGeometry). */
 struct TYPICALSHOOTER_API FLevelRoomGeometry
@@ -19,6 +20,12 @@ struct TYPICALSHOOTER_API FLevelRoomGeometry
 
 	/** Middle of a face of Cell on its floor, +X pointing out of Cell. */
 	FTransform GetFaceTransform(const FLevelCell& Cell, ELevelCellDir Face) const;
+
+	/**
+	 * A chamfer wall of Cell (LevelStructures R1): origin = the wall's middle on the floor, +X towards the walkable side,
+	 * Y along the wall; scale Y = wall length / 100 cm, Z = Layers (prefabs are 100 cm long and one layer high).
+	 */
+	FTransform GetChamferTransform(const FLevelCell& Cell, const FLevelChamfer& Chamfer, int32 Layers) const;
 
 	/** Cell whose space holds Location (its floor at or below, less than a layer down). */
 	FLevelCell FindCell(const FVector& Location) const;

@@ -84,6 +84,11 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<AActor> DoorStripe;
 
+	/** A chamfer wall cutting a corner off a corridor cell (LevelStructures R1): origin = the wall's middle on the floor, +X
+	 *  into the corridor, 100 cm long along Y and one layer high (scaled to the chamfer). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<AActor> Chamfer;
+
 	/** None = ALevelDoor. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<ALevelDoor> DoorClass;
