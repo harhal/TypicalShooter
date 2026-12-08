@@ -113,7 +113,7 @@
   `TypicalShooter.Run.ArenaStyle.WaveBudget`, `.MinLevel`, `.AtLeastOneEnemy`, `.Deterministic`
 - [x] 10. Стили в биоме, выбор стиля для каждой арены, волны арены из стиля, запасной вариант `ArenaWavePool` (R12) —
   тест: `TypicalShooter.Run.Build.ArenaStyles`
-- [ ] 11. `FLevelVisualTheme` и `LevelVisualTheme::Blend` (R15, R16) — тест: `TypicalShooter.Run.Theme.Blend`
+- [x] 11. `FLevelVisualTheme` и `LevelVisualTheme::Blend` (R15, R16) — тест: `TypicalShooter.Run.Theme.Blend`
 - [ ] 12. Сборщик применяет тему к кускам (биом везде, смешанная на клетках арен) и свет арены (R15–R17) — тест:
   `TypicalShooter.Run.Build.ThemeApplied`
 - [ ] 13. Декор стиля на клетках арены (R14) — тест: `TypicalShooter.Run.Build.ArenaDecor`
@@ -174,6 +174,12 @@
   весам из своего потока `Hash(сид раскладки, "LevelRoomArenaStyles")` (выбор из `ArenaWavePool` по-прежнему делается
   и не сдвигается), кладёт его в `ALevelArena::Style` и заменяет волны броском `LevelArenaWaves::Roll` на уровне
   противников. Нет стилей или бросок пуст — остаются волны из пула.
+- **Визуальная тема** (`LevelGen/LevelVisualTheme.h`, `FLevelVisualTheme`): материалы по виду куска (`Floor` / `Wall` /
+  `Doorway` / `RampMaterial`, пусто = свой материал префаба; `GetMaterial(вид)`), цвета `BaseColor` / `AccentColor` /
+  `EmissiveColor` / `LightTint`, у каждого флаг «задан» (`bBaseColor` …). Цвета уходят в векторные параметры
+  материала `Theme.Base` / `Theme.Accent` / `Theme.Emissive`. `LevelVisualTheme::Blend(биом, стиль, вес)`: материал
+  стиля заменяет материал биома; цвет, заданный только одним, берётся у него; заданный обоими — цвет биома, сдвинутый
+  к цвету стиля на вес (0–1, интерполяция в HSV).
 
 ## Настройка контента
 - Project Settings → Game → **Enemy Level**: кривые `HealthMultiplier`, `DamageMultiplier`, `SpreadMultiplier`,
@@ -207,6 +213,8 @@
   доступно — волн нет), `Deterministic`.
 - `TypicalShooter.Run.Build.ArenaStyles`: у каждой арены стиль своего вида и волны из него (число волн, бюджет уровня
   записи); биом без стилей — стиля нет, волны из пула.
+- `TypicalShooter.Run.Theme.Blend` (`Private/Tests/RunThemeTest.cpp`, без мира): материалы стиля поверх биома, цвета
+  одного / обоих / с весом 0 и 1, материал по виду куска.
 
 ## Ограничения и грабли
 - Разброс противника масштабируется множителем: у противников без разброса (базовый `AEnemyCharacter` — `SpreadPerShot`
