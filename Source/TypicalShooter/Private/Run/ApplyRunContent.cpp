@@ -13,6 +13,7 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialExpressionLinearInterpolate.h"
+#include "Materials/MaterialExpressionMultiply.h"
 #include "Materials/MaterialExpressionScalarParameter.h"
 #include "Materials/MaterialExpressionVectorParameter.h"
 #include "Materials/MaterialInstanceConstant.h"
@@ -22,8 +23,11 @@
 namespace RunContentImpl
 {
 	const TCHAR* EnemyClass = TEXT("/Game/Enemies/Blueprints/BP_Enemy.BP_Enemy_C");
-	/** Scalar parameter of M_LevelTheme: 0 = base colour, 1 = accent colour. */
+	/** Scalar parameters of M_LevelTheme: 0 = base colour, 1 = accent colour; brightness of the colour. */
 	const FName AccentShare(TEXT("Theme.AccentShare"));
+	const FName Shade(TEXT("Theme.Shade"));
+	/** Floors darker than walls, for contrast (art direction). */
+	constexpr float FloorShade = 0.45f;
 	/** Levels of the run's six levels (decision: linear, step 10). */
 	const TArray<int32> RunLevels = {1, 10, 20, 30, 40, 50};
 
@@ -49,7 +53,15 @@ namespace RunContentImpl
 		return Parameter;
 	}
 
-	/** Base colour = lerp(Theme.Base, Theme.Accent, Theme.AccentShare), emissive = Theme.Emissive. */
+	UMaterialExpressionScalarParameter* AddScalar(UMaterial& Material, const FName Name, const float Default)
+	{
+		UMaterialExpressionScalarParameter* Parameter = AddExpression<UMaterialExpressionScalarParameter>(Material);
+		Parameter->ParameterName = Name;
+		Parameter->DefaultValue = Default;
+		return Parameter;
+	}
+
+	/** Base colour = lerp(Theme.Base, Theme.Accent, Theme.AccentShare) x Theme.Shade, emissive = Theme.Emissive. */
 	UMaterial* MakeThemeMaterial()
 	{
 		UMaterial* Material = HudAssetPackages::FindOrCreate<UMaterial>(AssetPath(TEXT("M_LevelTheme")));
@@ -58,25 +70,27 @@ namespace RunContentImpl
 		UMaterialExpressionLinearInterpolate* Lerp = AddExpression<UMaterialExpressionLinearInterpolate>(*Material);
 		Lerp->A.Connect(0, AddColor(*Material, FLevelVisualTheme::BaseParameter, FLinearColor::Gray));
 		Lerp->B.Connect(0, AddColor(*Material, FLevelVisualTheme::AccentParameter, FLinearColor::White));
-		UMaterialExpressionScalarParameter* Share = AddExpression<UMaterialExpressionScalarParameter>(*Material);
-		Share->ParameterName = AccentShare;
-		Share->DefaultValue = 0.f;
-		Lerp->Alpha.Connect(0, Share);
+		Lerp->Alpha.Connect(0, AddScalar(*Material, AccentShare, 0.f));
+		UMaterialExpressionMultiply* Shaded = AddExpression<UMaterialExpressionMultiply>(*Material);
+		Shaded->A.Connect(0, Lerp);
+		Shaded->B.Connect(0, AddScalar(*Material, Shade, 1.f));
 		UMaterialEditorOnlyData* Data = Material->GetEditorOnlyData();
-		Data->BaseColor.Connect(0, Lerp);
+		Data->BaseColor.Connect(0, Shaded);
 		Data->EmissiveColor.Connect(0, AddColor(*Material, FLevelVisualTheme::EmissiveParameter, FLinearColor::Black));
 		Material->PostEditChange();
 		HudAssetPackages::Save(*Material);
 		return Material;
 	}
 
-	/** M_LevelTheme in its accent colour: doorways, ramps, decor. */
-	UMaterialInterface* MakeAccentMaterial(UMaterial& Parent)
+	/** M_LevelTheme with a scalar parameter set: MI_LevelTheme_Accent (accent colour: doorways, ramps, decor),
+	 *  MI_LevelTheme_Floor (darker). */
+	UMaterialInterface* MakeInstance(UMaterial& Parent, const TCHAR* Name, const FName Parameter, const float Value)
 	{
-		UMaterialInstanceConstant* Instance = HudAssetPackages::FindOrCreate<UMaterialInstanceConstant>(AssetPath(TEXT("MI_LevelTheme_Accent")));
+		UMaterialInstanceConstant* Instance = HudAssetPackages::FindOrCreate<UMaterialInstanceConstant>(AssetPath(Name));
 		Instance->PreEditChange(nullptr);
 		Instance->SetParentEditorOnly(&Parent);
-		Instance->SetScalarParameterValueEditorOnly(FMaterialParameterInfo(AccentShare), 1.f);
+		Instance->ClearParameterValuesEditorOnly();
+		Instance->SetScalarParameterValueEditorOnly(FMaterialParameterInfo(Parameter), Value);
 		Instance->PostEditChange();
 		HudAssetPackages::Save(*Instance);
 		return Instance;
@@ -85,13 +99,14 @@ namespace RunContentImpl
 	struct FMaterials
 	{
 		UMaterialInterface* Surface = nullptr;
+		UMaterialInterface* Floor = nullptr;
 		UMaterialInterface* Accent = nullptr;
 	};
 
 	FLevelVisualTheme MakeBiomeTheme(const FMaterials& Materials, const FLinearColor& Base, const FLinearColor& Accent, const FLinearColor& Light)
 	{
 		FLevelVisualTheme Theme;
-		Theme.FloorMaterial = Materials.Surface;
+		Theme.FloorMaterial = Materials.Floor;
 		Theme.WallMaterial = Materials.Surface;
 		Theme.DoorwayMaterial = Materials.Accent;
 		Theme.RampMaterial = Materials.Accent;
@@ -238,7 +253,8 @@ const URunDefinition* RunContent::Apply(ULevelBiome& Biome)
 {
 	using namespace RunContentImpl;
 	UMaterial* Surface = MakeThemeMaterial();
-	const FMaterials Materials{Surface, MakeAccentMaterial(*Surface)};
+	const FMaterials Materials{Surface, MakeInstance(*Surface, TEXT("MI_LevelTheme_Floor"), Shade, FloorShade),
+		MakeInstance(*Surface, TEXT("MI_LevelTheme_Accent"), AccentShare, 1.f)};
 	UClass* Enemy = LoadClass<AEnemyCharacter>(nullptr, EnemyClass);
 	if (!Enemy)
 	{
