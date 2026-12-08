@@ -38,6 +38,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Damage")
 	bool IsDepleted() const { return Durability <= 0.f; }
 
+	/** Server: durability back to MaxDurability; a later depletion fires the delegates again. */
+	void Restore() { Durability = MaxDurability; }
+
 	/** Native counterpart of OnDepleted. */
 	FSimpleMulticastDelegate& GetDepletedDelegate() { return DepletedDelegate; }
 

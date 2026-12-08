@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 
 namespace ArenaPuzzlesRollTest
