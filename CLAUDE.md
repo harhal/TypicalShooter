@@ -354,6 +354,18 @@ feature's doc and updated as they change; finished features are merged into `mai
   `ALevelBonusElevator`s (mechanisms → boss fight → reward + exit) and `ALevelExit`s (main exit open from the start);
   an exit rebuilds in place. Grey box content by `-run=ApplyLevelGenContent` (`ApplyLevelRoomsContent.cpp`). Tests
   `TypicalShooter.LevelRooms.*` (pure / bare world) and `LevelRooms.Flow` (PIE).
+- **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`
+  (`DA_Run_Default`: 6 `FRunLevel`s = weighted biomes + level 1-100; `RunLevels::Validate / PickBiomes`). With
+  `ALevelRoomsBuilder::Run` set the builder starts on the first run level, exits lead to different biomes of the next
+  one (sign "Biome · N / 6"), the last level's exits complete the run (`OnRunCompleted`) and start a new one.
+  `FLevelBuildInfo` replicates `RunLevelNumber` / `Level`; the level is the loot level and the enemy level.
+  `UEnemyLevelSettings` (Project Settings → Game → Enemy Level, curves): enemy health / damage / spread / burst pause /
+  speed, extra attack tokens by the group's highest level; `AEnemyCharacter::SetEnemyLevel` before BeginPlay (deferred
+  spawn in `AEnemyWaveSpawner`). `ULevelArenaStyle` (biome `BigArenaStyles` / `SmallArenaStyles`, picked per arena
+  block deterministically on every machine): enemy pool + level wave budget (`LevelArenaWaves::Roll`), a
+  `FLevelVisualTheme` blended over the biome's (`LevelVisualTheme::Blend`; materials + colours into `Theme.*` material
+  parameters of `M_LevelTheme`), its own point light, decor along the arena walls (`ALevelGreyProp`). Content by
+  `-run=ApplyLevelGenContent` (`Private/Run/ApplyRunContent.cpp`). Tests `TypicalShooter.Run.*`, PIE `Run.Flow`.
 - **Locomotion** (`Public|Private/Animation/`, `Movement/`, doc `Docs/Features/Locomotion.md`, stage 1): body ABP
   `ABP_Humanoid_Base` (parent `UTSLocomotionAnimInstance`: `FLocomotionAnimState`, left hand two bone IK onto the held weapon's
   `GripPoint_002`) for the player and NPCs; first person arms `ABP_FP_Arms` (`UTSFirstPersonArmsAnimInstance`: bob / sway /
@@ -380,7 +392,7 @@ feature's doc and updated as they change; finished features are merged into `mai
 - Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
   `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
 
-## Current state (as of 2026-12-07)
+## Current state (as of 2026-12-08)
 
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has
@@ -460,7 +472,12 @@ containers, exits that open after the waves and rebuild the level in place); cov
 Stages 2-3 (`Docs/Features/LevelGeneration.md`) and a network check are open.
 Level rooms (layered levels of rooms / corridors / doors, `Docs/Features/LevelRooms.md`) work in grey boxes on
 `Lvl_Rooms` (merged into `main`): arenas, rewards, secret rooms, mechanism bypasses, bonus elevators with a boss
-stub, rebuild through elevators; covered by `TypicalShooter.LevelRooms.Flow`. Terraces, hatches, multi-tier rooms,
-themed decor and a network check are open.
+stub, rebuild through elevators; covered by `TypicalShooter.LevelRooms.Flow`. Terraces, hatches, multi-tier rooms
+and a network check are open.
+The run (`Docs/Features/Run.md`) plays on `Lvl_Rooms` (`DA_Run_Default`, biomes `DA_Biome_Test` "Test Halls" /
+`DA_Biome_Foundry`, arena styles Security / Ritual / Hellfire): 6 levels at levels 1-50, stronger enemies and higher
+loot per level, coloured grey box themes with styled arenas; covered by `TypicalShooter.Run.Flow` (screenshots
+`RunFlow_Entrance.png` / `RunFlow_Arena.png` in a rendering editor). Player death, a run summary screen and a network
+check are open.
 
 Game design (roguelike arena loop) has not been started.
