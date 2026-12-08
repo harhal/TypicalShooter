@@ -156,6 +156,13 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f, 0.3f, 0.2f);
 
+	/** Zone of the shop (LevelStructures R8); -1 = any, a zone the level does not have = any. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (ClampMin = -1))
+	int32 ShopZone = -1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop")
+	FLevelSizeRange ShopSize = {1, 2};
+
 	/** Cover on the arenas (LevelStructures R4). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelCoverParams Cover;

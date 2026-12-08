@@ -23,6 +23,8 @@ enum class ELevelRoomKind : uint8
 	Secret,
 	/** A one cell dead end of an arena: a second exit through a boss fight. */
 	BonusElevator,
+	/** A dead end off a corridor where junk buys goods (LevelStructures R8); one per level. */
+	Shop,
 };
 
 /** How a door behaves (R7). */
