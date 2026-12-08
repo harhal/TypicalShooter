@@ -108,7 +108,7 @@
   `TypicalShooter.Run.Enemies.HealthDamageScale`
 - [x] 6. Поведение по уровню: разброс, интервал очередей, скорость (R10) — тест: `TypicalShooter.Run.Enemies.BehaviorScale`
 - [x] 7. Жетоны координатора по уровню группы (R10) — тест: `TypicalShooter.Run.Coordination.TokensByLevel`
-- [ ] 8. Уровень противников из уровня: спавнер, бой арены, босс (R8) — тест: `TypicalShooter.Run.Build.EnemyLevelFromRun`
+- [x] 8. Уровень противников из уровня: спавнер, бой арены, босс (R8) — тест: `TypicalShooter.Run.Build.EnemyLevelFromRun`
 - [ ] 9. `ULevelArenaStyle` (пул противников, волны, бюджет) и `ArenaWaves::Roll` (R11, R13) — тесты:
   `TypicalShooter.Run.ArenaStyle.WaveBudget`, `.MinLevel`, `.AtLeastOneEnemy`, `.Deterministic`
 - [ ] 10. Стили в биоме, выбор стиля для каждой арены, волны арены из стиля, запасной вариант `ArenaWavePool` (R12) —
@@ -159,6 +159,10 @@
   наибольший уровень группы, `UEnemyLevelSettings::GetTokenBonus` (кривая `TokenBonus`, округление, ≥ 0; по умолчанию 0
   на уровне 1 → 2 на 100, первый жетон сверху примерно с 26-го) добавляется к числу жетонов по размеру группы после
   ограничения `MaxTokens`, но не больше размера группы (`EnemyCoordination::TokenCount(..., Bonus)`).
+- **Уровень противников уровня** (R8): сборщик отдаёт `ALevelArena::EnemyLevel` = `GetEnemyLevel()` (уровень записи
+  забега; без забега 1), арена передаёт его своему `AEnemyWaveSpawner::EnemyLevel` в каждом бою, а спавнер создаёт
+  противников отложенно и вызывает `SetEnemyLevel` до `BeginPlay`. Босс бонусного лифта выходит через бой соседней
+  арены, поэтому получает тот же уровень (R9а).
 
 ## Настройка контента
 - Project Settings → Game → **Enemy Level**: кривые `HealthMultiplier`, `DamageMultiplier`, `SpreadMultiplier`,
@@ -184,6 +188,8 @@
 - `TypicalShooter.Run.Coordination.TokensByLevel` (`Private/Tests/RunCoordinationTest.cpp`, без мира): бонус сверх
   `MaxTokens`, не больше группы; бонус 0 на уровне 1 и больше 0 на 100; группа из 10 уровня 1 держит жетоны по размеру,
   с одним врагом уровня 100 — на бонус больше.
+- `TypicalShooter.Run.Build.EnemyLevelFromRun`: у арен уровень записи; бой арены создаёт противников этого уровня; без
+  забега — 1.
 
 ## Ограничения и грабли
 - Разброс противника масштабируется множителем: у противников без разброса (базовый `AEnemyCharacter` — `SpreadPerShot`

@@ -70,6 +70,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn", meta = (ClampMin = 0))
 	float SpawnRadius = 500.f;
 
+	/** Level of the spawned enemies (AEnemyCharacter::SetEnemyLevel, Run R8). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn", meta = (ClampMin = 1, ClampMax = 100))
+	int32 EnemyLevel = 1;
+
 	UPROPERTY(BlueprintAssignable, Category = "Waves")
 	FEnemyWaveStarted OnWaveStarted;
 

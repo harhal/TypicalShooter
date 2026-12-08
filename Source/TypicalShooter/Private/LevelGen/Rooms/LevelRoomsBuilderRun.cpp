@@ -1,5 +1,5 @@
-// ALevelRoomsBuilder: the run (Run R2-R5, R7) — the first level's biome and level, the exits' next level parameters,
-// the loot level, the run's end and the next run.
+// ALevelRoomsBuilder: the run (Run R2-R5, R7, R8) — the first level's biome and level, the exits' next level parameters,
+// the loot and enemy level, the run's end and the next run.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -96,4 +96,9 @@ int32 ALevelRoomsBuilder::GetLootLevel() const
 {
 	const int32 Level = Run ? DifficultyLevel : (Biome ? Biome->LootLevel : 1);
 	return FMath::Clamp(Level, RunLevels::MinLevel, RunLevels::MaxLevel);
+}
+
+int32 ALevelRoomsBuilder::GetEnemyLevel() const
+{
+	return Run ? FMath::Clamp(DifficultyLevel, RunLevels::MinLevel, RunLevels::MaxLevel) : 1;
 }

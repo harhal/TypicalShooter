@@ -88,6 +88,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 0))
 	float WaveDelay = 2.f;
 
+	/** Level of the enemies of every fight here, the boss included (Run R8). */
+	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 1, ClampMax = 100))
+	int32 EnemyLevel = 1;
+
 	ELevelArenaState GetState() const { return State; }
 	bool IsFighting() const { return State == ELevelArenaState::Fighting; }
 	bool IsCleared() const { return State == ELevelArenaState::Cleared; }

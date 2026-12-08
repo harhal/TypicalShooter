@@ -61,6 +61,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	}
 	Arena->LootTable = Biome->LootTable;
 	Arena->LootLevel = GetLootLevel();
+	Arena->EnemyLevel = GetEnemyLevel();
 	Arena->ContainerClass = Biome->ContainerClass.LoadSynchronous();
 	Arena->FinishSpawning(Transform);
 	return Arena;

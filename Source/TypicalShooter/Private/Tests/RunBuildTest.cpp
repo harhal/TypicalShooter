@@ -1,6 +1,6 @@
 // Tests for the run in the layered level builder (bare world): the first level from the run, exits leading to the next
 // run level's biomes, the builder without a run unchanged, the loot level from the run, exit signs and the run's end
-// (Run R2-R7).
+// and the enemies' level (Run R2-R8).
 
 #include "Misc/AutomationTest.h"
 
@@ -8,7 +8,9 @@
 
 #include "ShootingTestFixture.h"
 #include "Components/TextRenderComponent.h"
+#include "EngineUtils.h"
 #include "Engine/StaticMeshActor.h"
+#include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelArena.h"
@@ -273,6 +275,41 @@ bool FRunBuildCompletesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("In the first level's biome"), Builder->Biome == Run.Biomes[0]);
 	TestNotEqual(TEXT("With a new run seed"), Builder->GetRunSeed(), FirstRunSeed);
 	TestEqual(TEXT("Its exits lead to run level 2 again"), Builder->GetExits()[0]->GetNextParams().RunLevelNumber, 2);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildEnemyLevelTest, "TypicalShooter.Run.Build.EnemyLevelFromRun", RunBuildTest::Flags)
+bool FRunBuildEnemyLevelTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	const FRun Run;
+	const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, 7);
+	if (!TestTrue(TEXT("Built with arenas"), Builder->GetArenas().Num() > 0))
+	{
+		return false;
+	}
+	for (const ALevelArena* Arena : Builder->GetArenas())
+	{
+		TestEqual(TEXT("Arena enemies at the run level's level"), Arena->EnemyLevel, 5);
+	}
+
+	// A fight spawns its enemies (the boss of a bonus elevator too) at the arena's level.
+	FEnemyWave Wave;
+	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 2});
+	ALevelArena* Arena = Builder->GetArenas()[0];
+	TestTrue(TEXT("The fight starts"), Arena->StartFight({Wave}));
+	Fixture.Tick(Arena->FirstWaveDelay + 0.5f);
+	int32 Spawned = 0;
+	for (TActorIterator<AEnemyCharacter> It(Fixture.World); It; ++It)
+	{
+		++Spawned;
+		TestEqual(TEXT("Spawned at the arena's level"), It->GetEnemyLevel(), 5);
+	}
+	TestEqual(TEXT("The wave spawned"), Spawned, 2);
+
+	const ALevelRoomsBuilder* WithoutRun = SpawnBuilder(*Fixture.World, nullptr, Run.Biomes[0], 7);
+	TestEqual(TEXT("Without a run: level 1"), WithoutRun->GetArenas()[0]->EnemyLevel, 1);
 	return true;
 }
 
