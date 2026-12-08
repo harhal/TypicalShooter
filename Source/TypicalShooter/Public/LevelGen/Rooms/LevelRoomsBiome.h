@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "Shop/LevelShopBiome.h"
 #include "LevelRoomsBiome.generated.h"
 
 class AEnemyCharacter;
@@ -111,6 +112,10 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	/** Platform of a lift shaft (LevelStructures R2a); None = ALevelLift. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<ALevelLift> LiftClass;
+
+	/** What the shop sells and for how much (LevelStructures R9). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	FLevelShopBiome Shop;
 
 	/** Arena cover (LevelStructures R3); None = ALevelCover. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")

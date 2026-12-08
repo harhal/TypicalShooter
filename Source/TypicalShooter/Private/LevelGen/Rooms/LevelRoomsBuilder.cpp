@@ -24,6 +24,7 @@
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
+#include "Shop/LevelShopOffer.h"
 
 const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
@@ -77,6 +78,7 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	SetUpDoors();
 	SetUpLifts();
 	SetUpCover();
+	SetUpShop();
 	SetUpMechanisms();
 	SetUpArenas();
 	SetUpExits();
@@ -337,6 +339,7 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(Doors);
 	DestroyAll(Lifts);
 	DestroyAll(Covers);
+	DestroyAll(ShopOffers);
 	DestroyAll(Exits);
 	DestroyAll(Mechanisms);
 	DestroyAll(KeyContainers);

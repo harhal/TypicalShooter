@@ -25,6 +25,8 @@ public:
 	void SetOffer(const FInventoryItemManifest& InGoods, const TArray<FJunkAmount>& InPrice);
 
 	const TArray<FJunkAmount>& GetPrice() const { return Price; }
+	/** Server: what it sells. */
+	const FInventoryItemManifest& GetGoods() const { return Goods; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	TSoftObjectPtr<UMaterialInterface> OfferMaterial;

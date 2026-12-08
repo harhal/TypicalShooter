@@ -19,6 +19,7 @@ class ALevelBonusElevator;
 class ALevelDoor;
 class ALevelLift;
 class ALevelCover;
+class ALevelShopOffer;
 class ALevelExit;
 class ALevelMechanism;
 class AArenaPuzzle;
@@ -108,6 +109,8 @@ public:
 	const TArray<TObjectPtr<ALevelLift>>& GetLifts() const { return Lifts; }
 	/** Server: a cover actor per layout cover (LevelStructures R4), in layout order. */
 	const TArray<TObjectPtr<ALevelCover>>& GetCovers() const { return Covers; }
+	/** Server: the shop's offers (LevelStructures R9). */
+	const TArray<TObjectPtr<ALevelShopOffer>>& GetShopOffers() const { return ShopOffers; }
 	/** Server: a mechanism per layout mechanism spot. */
 	const TArray<TObjectPtr<ALevelMechanism>>& GetMechanisms() const { return Mechanisms; }
 	/** Server: containers holding the mechanisms' keys, by layout mechanism spot (nullptr without a key block). */
@@ -157,6 +160,8 @@ private:
 	void SetUpLifts();
 	/** Server: cover on the arenas (LevelStructures R4). */
 	void SetUpCover();
+	/** Server: the shop's offers (LevelStructures R9). */
+	void SetUpShop();
 	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
 	void SetUpMechanisms();
 	ALevelMechanism* SpawnMechanism(const struct FLevelMechanismSpot& Spot);
@@ -222,6 +227,9 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelCover>> Covers;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelShopOffer>> ShopOffers;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelExit>> Exits;
