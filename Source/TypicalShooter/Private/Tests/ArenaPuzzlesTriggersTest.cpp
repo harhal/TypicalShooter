@@ -1,0 +1,159 @@
+// Tests for the arena puzzle triggers (ArenaPuzzles R2, R5): target, destructible object, button — counted only while
+// armed, once, and back to the start on reset.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "ShootingTestFixture.h"
+#include "Components/StaticMeshComponent.h"
+#include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
+#include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
+#include "Shooting/ShootingTags.h"
+#include "Shooting/ShotDamage.h"
+#include "Shooting/ShotDamageReceiver.h"
+#include "Shooting/SimpleDamageReceiverComponent.h"
+#include "LevelGen/LevelVisualTheme.h"
+#include "Materials/MaterialInstanceDynamic.h"
+
+namespace ArenaPuzzlesTriggersTest
+{
+	void Hit(AActor& Actor, const float Amount)
+	{
+		FShotDamage Damage;
+		Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Amount);
+		IShotDamageReceiver::FindOnActor(&Actor)->ReceiveShotDamage(Damage, FHitResult());
+	}
+
+	/** Counts the trigger's Counted broadcasts. */
+	TSharedRef<int32> Listen(AArenaPuzzleTrigger& Trigger)
+	{
+		TSharedRef<int32> Count = MakeShared<int32>(0);
+		Trigger.GetCountedDelegate().AddLambda([Count](AArenaPuzzleTrigger*) { ++*Count; });
+		return Count;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPuzzlesTargetTest, "TypicalShooter.ArenaPuzzles.Triggers.Target", ShootingTest::Flags)
+bool FArenaPuzzlesTargetTest::RunTest(const FString& Parameters)
+{
+	using namespace ArenaPuzzlesTriggersTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	AArenaTargetTrigger* Target = Fixture.World->SpawnActor<AArenaTargetTrigger>();
+	const TSharedRef<int32> Counted = Listen(*Target);
+	TestEqual(TEXT("Kind"), Target->GetKind(), EArenaTriggerKind::Target);
+
+	Hit(*Target, 10.f);
+	TestFalse(TEXT("Unarmed: a hit does not count"), Target->IsCounted());
+	Target->SetArmed(true);
+	Hit(*Target, 1.f);
+	TestTrue(TEXT("Armed: any hit counts"), Target->IsCounted());
+	Hit(*Target, 1.f);
+	TestEqual(TEXT("Counted once"), *Counted, 1);
+
+	Target->ResetTrigger();
+	TestFalse(TEXT("Reset: not counted"), Target->IsCounted());
+	Hit(*Target, 1.f);
+	TestTrue(TEXT("Counts again after a reset"), Target->IsCounted());
+	TestEqual(TEXT("Counted twice in all"), *Counted, 2);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPuzzlesDestructibleTest, "TypicalShooter.ArenaPuzzles.Triggers.Destructible", ShootingTest::Flags)
+bool FArenaPuzzlesDestructibleTest::RunTest(const FString& Parameters)
+{
+	using namespace ArenaPuzzlesTriggersTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	AArenaDestructibleTrigger* Object = Fixture.World->SpawnActor<AArenaDestructibleTrigger>();
+	const float Durability = Object->GetDamageReceiver()->MaxDurability;
+	TestEqual(TEXT("Kind"), Object->GetKind(), EArenaTriggerKind::Destructible);
+
+	Hit(*Object, Durability * 2.f);
+	TestFalse(TEXT("Unarmed: not destroyed"), Object->IsCounted());
+	TestEqual(TEXT("Unarmed: durability restored"), Object->GetDamageReceiver()->GetDurability(), Durability);
+
+	Object->SetArmed(true);
+	Hit(*Object, Durability * 0.5f);
+	TestFalse(TEXT("Damaged: still standing"), Object->IsCounted());
+	Hit(*Object, Durability * 0.5f);
+	TestTrue(TEXT("Durability used up: counted"), Object->IsCounted());
+	TestFalse(TEXT("Destroyed: hidden"), Object->GetBody()->IsVisible());
+	TestEqual(TEXT("Destroyed: no collision"), Object->GetBody()->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+
+	Object->ResetTrigger();
+	TestFalse(TEXT("Reset: not counted"), Object->IsCounted());
+	TestTrue(TEXT("Reset: visible again"), Object->GetBody()->IsVisible());
+	TestNotEqual(TEXT("Reset: blocks again"), Object->GetBody()->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+	TestEqual(TEXT("Reset: full durability"), Object->GetDamageReceiver()->GetDurability(), Durability);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPuzzlesButtonTest, "TypicalShooter.ArenaPuzzles.Triggers.Button", ShootingTest::Flags)
+bool FArenaPuzzlesButtonTest::RunTest(const FString& Parameters)
+{
+	using namespace ArenaPuzzlesTriggersTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	AArenaButtonTrigger* Button = Fixture.World->SpawnActor<AArenaButtonTrigger>();
+	const TSharedRef<int32> Counted = Listen(*Button);
+	TestEqual(TEXT("Kind"), Button->GetKind(), EArenaTriggerKind::Button);
+
+	IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);
+	TestFalse(TEXT("Unarmed: pressing does not count"), Button->IsCounted());
+	Button->SetArmed(true);
+	IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);
+	TestTrue(TEXT("Armed: pressed"), Button->IsCounted());
+	IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);
+	TestEqual(TEXT("Counted once"), *Counted, 1);
+	TestTrue(TEXT("Its name says pressed"), IPlayerInteractive::Execute_GetInteractionName(Button).ToString().Contains(TEXT("pressed")));
+
+	Button->ResetTrigger();
+	TestFalse(TEXT("Reset: not pressed"), Button->IsCounted());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPuzzlesTriggerLookTest, "TypicalShooter.ArenaPuzzles.Triggers.Look", ShootingTest::Flags)
+bool FArenaPuzzlesTriggerLookTest::RunTest(const FString& Parameters)
+{
+	using namespace ArenaPuzzlesTriggersTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	const FVector Spot(300.f, 200.f, 50.f);
+	FLevelVisualTheme Theme;
+	Theme.bBaseColor = Theme.bAccentColor = true;
+	Theme.BaseColor = FLinearColor(0.2f, 0.1f, 0.05f);
+	Theme.AccentColor = FLinearColor(1.f, 0.4f, 0.f);
+	for (UClass* Class : {AArenaTargetTrigger::StaticClass(), AArenaDestructibleTrigger::StaticClass(), AArenaButtonTrigger::StaticClass()})
+	{
+		AArenaPuzzleTrigger* Trigger = Fixture.World->SpawnActorDeferred<AArenaPuzzleTrigger>(Class, FTransform(Spot));
+		Trigger->SetTint(Theme);
+		Trigger->FinishSpawning(FTransform(Spot));
+		const FString Name = Class->GetName();
+		const FBox Bounds = Trigger->GetBody()->Bounds.GetBox();
+		TestTrue(Name + TEXT(": stands on the floor of its spot"), FMath::IsNearlyEqual(Bounds.Min.Z, Spot.Z, 1.0));
+		TestTrue(Name + TEXT(": decor-sized, not a whole tile cube"), Bounds.GetSize().GetMin() < 99.0 && Bounds.GetSize().Z > 30.0);
+		const UMaterialInstanceDynamic* Idle = Cast<UMaterialInstanceDynamic>(Trigger->GetBody()->GetMaterial(0));
+		FLinearColor Base;
+		if (TestNotNull(Name + TEXT(": idle look tinted by the arena's theme"), Idle))
+		{
+			TestTrue(Name + TEXT(": base colour"), Idle->GetVectorParameterValue(FMaterialParameterInfo(FLevelVisualTheme::BaseParameter), Base)
+				&& Base.Equals(Theme.BaseColor));
+		}
+		Trigger->SetArmed(true);
+		if (AArenaButtonTrigger* Button = Cast<AArenaButtonTrigger>(Trigger))
+		{
+			IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);
+		}
+		else
+		{
+			Hit(*Trigger, 1000.f);
+		}
+		TestTrue(Name + TEXT(": counted"), Trigger->IsCounted());
+		TestFalse(Name + TEXT(": counted look is not the idle one"), Trigger->GetBody()->GetMaterial(0) == Idle);
+		Trigger->ResetTrigger();
+		const UMaterialInstanceDynamic* Again = Cast<UMaterialInstanceDynamic>(Trigger->GetBody()->GetMaterial(0));
+		TestTrue(Name + TEXT(": reset: tinted again"), Again && Again->GetVectorParameterValue(FMaterialParameterInfo(FLevelVisualTheme::BaseParameter), Base)
+			&& Base.Equals(Theme.BaseColor));
+	}
+	return true;
+}
+
+#endif

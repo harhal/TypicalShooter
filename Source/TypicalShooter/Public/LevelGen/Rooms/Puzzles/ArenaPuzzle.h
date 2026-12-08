@@ -1,0 +1,102 @@
+// Arena puzzle data (ArenaPuzzles R2-R4, R10): trigger / puzzle kinds, difficulty, follow-up, reward rarity step.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "ArenaPuzzle.generated.h"
+
+/** What counts a trigger (ArenaPuzzles R2). */
+UENUM(BlueprintType)
+enum class EArenaTriggerKind : uint8
+{
+	/** Counted when a shot hits it. */
+	Target,
+	/** Counted when destroyed. */
+	Destructible,
+	/** Counted on interaction (E). */
+	Button,
+	/** Counted when a soul is put into it (ALevelMechanism). */
+	Mechanism,
+};
+
+/** Puzzle kinds (ArenaPuzzles R3). */
+UENUM(BlueprintType)
+enum class EArenaPuzzleKind : uint8
+{
+	PressButton,
+	DestroyObject,
+	HitTarget,
+	PressAllButtons,
+	DestroyAllObjects,
+	HitAllTargetsTimed,
+	PressAllButtonsTimed,
+	PowerMechanisms,
+};
+
+UENUM(BlueprintType)
+enum class EArenaPuzzleDifficulty : uint8
+{
+	VeryEasy,
+	Easy,
+	Medium,
+	Hard,
+};
+
+/** What has to be beaten after all triggers are counted (ArenaPuzzles R4). */
+UENUM(BlueprintType)
+enum class EArenaPuzzleFollowUp : uint8
+{
+	None,
+	Wave,
+	Boss,
+};
+
+/** Progress of a live puzzle (ArenaPuzzles R5-R7). */
+UENUM(BlueprintType)
+enum class EArenaPuzzleState : uint8
+{
+	/** Its arena is not cleared yet. */
+	Waiting,
+	/** Counting triggers. */
+	Active,
+	/** All triggers counted, the follow-up fight goes on. */
+	FollowUp,
+	Solved,
+};
+
+/** A rolled puzzle. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FArenaPuzzleSpec
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
+	EArenaPuzzleKind Kind = EArenaPuzzleKind::PressButton;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
+	int32 TriggerCount = 1;
+
+	/** Seconds from the first counted trigger; 0 = not timed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
+	float TimeLimit = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
+	EArenaPuzzleFollowUp FollowUp = EArenaPuzzleFollowUp::None;
+};
+
+namespace ArenaPuzzles
+{
+	constexpr int32 NumKinds = static_cast<int32>(EArenaPuzzleKind::PowerMechanisms) + 1;
+
+	TYPICALSHOOTER_API EArenaTriggerKind GetTriggerKind(EArenaPuzzleKind Kind);
+	TYPICALSHOOTER_API EArenaPuzzleDifficulty GetDifficulty(EArenaPuzzleKind Kind);
+	/** The first counted trigger starts a timer (ArenaPuzzles R6). */
+	TYPICALSHOOTER_API bool IsTimed(EArenaPuzzleKind Kind);
+	/** Exactly one trigger; the others have several ("all ..."). */
+	TYPICALSHOOTER_API bool IsSingle(EArenaPuzzleKind Kind);
+
+	/** Rarity ranks above the arena's base (R10): 1 + medium 1 / hard 2 + wave 1 / boss 2. */
+	TYPICALSHOOTER_API int32 GetRewardStep(EArenaPuzzleKind Kind, EArenaPuzzleFollowUp FollowUp);
+	/** Base + GetRewardStep, at most MaxQuality (the loot table's highest rarity rank). */
+	TYPICALSHOOTER_API int32 GetRewardQuality(int32 BaseQuality, EArenaPuzzleKind Kind, EArenaPuzzleFollowUp FollowUp, int32 MaxQuality);
+}

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
 /** Inclusive integer range. */
@@ -24,17 +25,17 @@ struct TYPICALSHOOTER_API FLevelSizeRange
 	bool Contains(const int32 Value) const { return Value >= Min && Value <= FMath::Max(Min, Max); }
 };
 
-/** Independent chances of an arena's bonuses (R10). */
+/** Independent chances of an arena's bonuses (R10); each is opened by a puzzle (ArenaPuzzles R9). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelArenaBonusChances
 {
 	GENERATED_BODY()
 
-	/** One more reward, 1-2 rarities above the arena's. */
+	/** One more reward on an arena cell, rarities above the arena's by its puzzle (ArenaPuzzles R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
 	float UpgradedReward = 0.3f;
 
-	/** A one cell room behind a hinted wall, opened by clearing the arena. */
+	/** A one cell room behind a hinted wall. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
 	float SecretRoom = 0.2f;
 
@@ -121,19 +122,7 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f, 0.3f, 0.2f);
 
-	/** Rarities an upgraded reward / secret room adds to the arena's quality. */
+	/** The puzzles opening the bonuses; their difficulty sets the bonus rarity (ArenaPuzzles R3, R4, R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
-	FLevelSizeRange BonusQualityStep = {1, 2};
-
-	/** Rarities a bonus elevator adds to the arena's quality. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
-	FLevelSizeRange ElevatorQualityStep = {0, 2};
-
-	/** Mechanisms launching a bonus elevator, by its quality step (last entry for higher steps). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
-	TArray<int32> ElevatorMechanismsByStep = {1, 2, 3};
-
-	/** From this quality step on a bonus elevator also brings an extra wave. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0))
-	int32 ElevatorExtraWaveStep = 2;
+	FArenaPuzzleRollParams Puzzles;
 };

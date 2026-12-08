@@ -64,4 +64,13 @@ namespace RunContent
 	const URunDefinition* Apply(ULevelBiome& Biome);
 }
 
+struct FLevelRoomsBiome;
+class UMaterialInterface;
+
+namespace ArenaPuzzlesContent
+{
+	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) and the puzzle prefab (lamps Lit / Unlit) into Rooms. */
+	void Fill(FLevelRoomsBiome& Rooms, UMaterialInterface* Decor, UMaterialInterface* Lit, UMaterialInterface* Unlit);
+}
+
 #endif

@@ -96,6 +96,21 @@ namespace RunContentImpl
 		return Instance;
 	}
 
+	/** M_LevelTheme glowing: lit lamps, counted puzzle triggers (gold = interactive, art direction). */
+	UMaterialInterface* MakeLitInstance(UMaterial& Parent)
+	{
+		UMaterialInstanceConstant* Instance = HudAssetPackages::FindOrCreate<UMaterialInstanceConstant>(AssetPath(TEXT("MI_LevelTheme_Lit")));
+		Instance->PreEditChange(nullptr);
+		Instance->SetParentEditorOnly(&Parent);
+		Instance->ClearParameterValuesEditorOnly();
+		Instance->SetScalarParameterValueEditorOnly(FMaterialParameterInfo(AccentShare), 1.f);
+		Instance->SetVectorParameterValueEditorOnly(FMaterialParameterInfo(FLevelVisualTheme::AccentParameter), FLinearColor(1.f, 0.75f, 0.2f));
+		Instance->SetVectorParameterValueEditorOnly(FMaterialParameterInfo(FLevelVisualTheme::EmissiveParameter), FLinearColor(4.f, 2.6f, 0.6f));
+		Instance->PostEditChange();
+		HudAssetPackages::Save(*Instance);
+		return Instance;
+	}
+
 	struct FMaterials
 	{
 		UMaterialInterface* Surface = nullptr;
@@ -266,6 +281,7 @@ const URunDefinition* RunContent::Apply(ULevelBiome& Biome)
 	Biome.Theme = MakeBiomeTheme(Materials, FLinearColor(0.16f, 0.18f, 0.22f), FLinearColor(0.f, 0.75f, 0.9f), FLinearColor(0.85f, 0.92f, 1.f));
 	Biome.Rooms.BigArenaStyles = {Entry(Styles.Security, 2.f), Entry(Styles.Ritual, 1.f)};
 	Biome.Rooms.SmallArenaStyles = {Entry(Styles.Security, 1.f), Entry(Styles.Hellfire, 1.f)};
+	ArenaPuzzlesContent::Fill(Biome.Rooms, Materials.Accent, MakeLitInstance(*Surface), Materials.Floor);
 	HudAssetPackages::Save(Biome);
 	const URunDefinition* Run = MakeRun(Biome, *MakeFoundry(Biome, Materials, Styles));
 	const TArray<FString> Problems = RunLevels::Validate(*Run);

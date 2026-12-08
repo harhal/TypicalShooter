@@ -20,6 +20,7 @@ namespace LevelRoomGeneratorImpl
 		}
 		LevelRooms::PlaceArenaRewards(Layout, Params, Random);
 		LevelRooms::AssignDoors(Layout, Params, Random);
+		LevelRooms::PlaceArenaPuzzleTriggers(Layout, Random);
 		return true;
 	}
 }

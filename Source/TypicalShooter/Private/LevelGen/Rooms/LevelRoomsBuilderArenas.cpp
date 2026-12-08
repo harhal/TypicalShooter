@@ -48,16 +48,13 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		{
 			Arena->Doors.Add(Door);
 		}
-		else if (Door && State == ELevelDoorState::Secret)
-		{
-			Arena->SecretDoors.Add(Door);
-		}
 	}
 	for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 	{
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
-		// An elevator's reward comes after its boss.
-		if (Reward.Arena == Block && Reward.Kind != ELevelRewardKind::Elevator)
+		// Base and secret rewards come with the first fight (the secret one behind its wall); the upgraded one with its
+		// puzzle, an elevator's after its boss.
+		if (Reward.Arena == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
 		{
 			Arena->Rewards.Add({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, ALevelBuilder::MakeContainerSeed(Layout.Seed, Index)});
 		}
@@ -80,23 +77,14 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	const FTransform Transform(Geometry.GetCellLocation(Cell));
 	ALevelBonusElevator* Elevator = GetWorld()->SpawnActorDeferred<ALevelBonusElevator>(ALevelBonusElevator::StaticClass(), Transform, this);
 	Elevator->Arena = Arenas.IsValidIndex(ArenaIndex) ? Arenas[ArenaIndex].Get() : nullptr;
-	for (int32 Index = 0; Index < Layout.Mechanisms.Num(); ++Index)
-	{
-		if (Layout.Mechanisms[Index].Elevator == Spot.Block && Mechanisms.IsValidIndex(Index))
-		{
-			Elevator->Mechanisms.Add(Mechanisms[Index]);
-		}
-	}
+	Elevator->Cell = Cell;
+	Elevator->Geometry = Geometry;
 	const int32 DoorIndex = Layout.FindDoor(Spot.Block, Spot.Arena);
 	Elevator->Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
 	Elevator->Exit = Exit;
 	Elevator->BossClass = Biome->Rooms.BossClass.LoadSynchronous();
-	const TArray<FLevelArenaWaves>& Pool = Biome->Rooms.ArenaWavePool;
-	const int32 Pick = Random.RandRange(0, FMath::Max(0, Pool.Num() - 1));
-	if (Spot.bExtraWave && Pool.IsValidIndex(Pick) && !Pool[Pick].Waves.IsEmpty())
-	{
-		Elevator->ExtraWaves = {Pool[Pick].Waves[0]};
-	}
+	// Kept so the stream stays as it was (the extra wave is the elevator puzzle's follow-up now).
+	Random.RandRange(0, FMath::Max(0, Biome->Rooms.ArenaWavePool.Num() - 1));
 	const int32 RewardIndex = Layout.Rewards.IndexOfByPredicate([&Spot](const FLevelRewardSpot& Reward)
 	{
 		return Reward.Arena == Spot.Arena && Reward.Kind == ELevelRewardKind::Elevator;

@@ -2,6 +2,7 @@
 
 #include "LevelGen/Rooms/LevelRoomDoorStates.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 
 namespace LevelRoomRewardsImpl
 {
@@ -10,9 +11,9 @@ namespace LevelRoomRewardsImpl
 		bool bUpgraded = false;
 		bool bSecret = false;
 		bool bElevator = false;
-		int32 UpgradedStep = 0;
-		int32 SecretStep = 0;
-		int32 ElevatorStep = 0;
+		FArenaPuzzleSpec UpgradedPuzzle;
+		FArenaPuzzleSpec SecretPuzzle;
+		FArenaPuzzleSpec ElevatorPuzzle;
 	};
 
 	FRolls Roll(const FLevelRoomsParams& Params, const bool bBig, FRandomStream& Random)
@@ -22,9 +23,9 @@ namespace LevelRoomRewardsImpl
 		Rolls.bUpgraded = Random.FRand() < Chances.UpgradedReward;
 		Rolls.bSecret = Random.FRand() < Chances.SecretRoom;
 		Rolls.bElevator = Random.FRand() < Chances.BonusElevator;
-		Rolls.UpgradedStep = Params.BonusQualityStep.Roll(Random);
-		Rolls.SecretStep = Params.BonusQualityStep.Roll(Random);
-		Rolls.ElevatorStep = Params.ElevatorQualityStep.Roll(Random);
+		Rolls.UpgradedPuzzle = ArenaPuzzles::Roll(Params.Puzzles, ELevelRewardKind::Upgraded, Random);
+		Rolls.SecretPuzzle = ArenaPuzzles::Roll(Params.Puzzles, ELevelRewardKind::Secret, Random);
+		Rolls.ElevatorPuzzle = ArenaPuzzles::Roll(Params.Puzzles, ELevelRewardKind::Elevator, Random);
 		return Rolls;
 	}
 
@@ -65,26 +66,51 @@ namespace LevelRoomRewardsImpl
 		return Block;
 	}
 
-	void AddReward(FLevelRoomLayout& Layout, const FLevelCell& Cell, const int32 Arena, const ELevelRewardKind Kind, const int32 Quality)
+	int32 AddReward(FLevelRoomLayout& Layout, const FLevelCell& Cell, const int32 Arena, const ELevelRewardKind Kind, const int32 Quality)
 	{
-		Layout.Rewards.Add({Cell, Arena, Kind, Quality});
+		return Layout.Rewards.Add({Cell, Arena, Kind, Quality});
 	}
 
-	void AddElevatorMechanisms(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Arena, const int32 Elevator,
-		const int32 Step, TArray<FLevelCell>& Spots, const FLevelCell& Fallback, FRandomStream& Random)
+	/** Rarity of a reward behind Puzzle; a bonus elevator's boss waits below, so it counts as a boss (ArenaPuzzles R10). */
+	int32 PuzzleQuality(const int32 Base, const FArenaPuzzleSpec& Puzzle, const ELevelRewardKind Kind)
 	{
-		const TArray<int32>& ByStep = Params.ElevatorMechanismsByStep;
-		const int32 Wanted = ByStep.IsEmpty() ? 1 : FMath::Max(1, ByStep[FMath::Clamp(Step, 0, ByStep.Num() - 1)]);
-		for (int32 Index = 0; Index < Wanted && (Index == 0 || !Spots.IsEmpty()); ++Index)
+		const EArenaPuzzleFollowUp FollowUp = Kind == ELevelRewardKind::Elevator ? EArenaPuzzleFollowUp::Boss : Puzzle.FollowUp;
+		return Base + ArenaPuzzles::GetRewardStep(Puzzle.Kind, FollowUp); // the loot table clamps to its highest rarity
+	}
+
+	/** PowerMechanisms: its mechanisms on the arena's free cells (the first may fall back to Fallback); count = placed. */
+	void AddPuzzleMechanisms(FLevelRoomLayout& Layout, FLevelArenaPuzzle& Puzzle, const int32 PuzzleIndex, const int32 Elevator,
+		TArray<FLevelCell>& Spots, const FLevelCell& Fallback, FRandomStream& Random)
+	{
+		const int32 Wanted = FMath::Max(1, Puzzle.Spec.TriggerCount);
+		int32 Placed = 0;
+		for (; Placed < Wanted && (Placed == 0 || !Spots.IsEmpty()); ++Placed)
 		{
 			FLevelMechanismSpot& Mechanism = Layout.Mechanisms.AddDefaulted_GetRef();
 			Mechanism.Cell = Spots.IsEmpty() ? Fallback : Spots[0];
 			Mechanism.Elevator = Elevator;
-			Mechanism.KeyBlock = LevelRooms::PickKeyBlock(Layout, Layout.Blocks[Arena].Zone, Random);
+			Mechanism.Puzzle = PuzzleIndex;
+			Mechanism.KeyBlock = LevelRooms::PickKeyBlock(Layout, Layout.Blocks[Puzzle.Arena].Zone, Random);
 			if (!Spots.IsEmpty())
 			{
 				Spots.RemoveAt(0);
 			}
+		}
+		Puzzle.Spec.TriggerCount = Placed;
+	}
+
+	/** The puzzle opening Reward; its triggers other than mechanisms get slots after the doors (PlaceArenaPuzzleTriggers). */
+	void AddPuzzle(FLevelRoomLayout& Layout, const int32 Reward, const FArenaPuzzleSpec& Spec, const int32 Elevator,
+		TArray<FLevelCell>& Spots, const FLevelCell& Fallback, FRandomStream& Random)
+	{
+		const int32 Index = Layout.Puzzles.AddDefaulted();
+		FLevelArenaPuzzle& Puzzle = Layout.Puzzles[Index];
+		Puzzle.Arena = Layout.Rewards[Reward].Arena;
+		Puzzle.Reward = Reward;
+		Puzzle.Spec = Spec;
+		if (ArenaPuzzles::GetTriggerKind(Spec.Kind) == EArenaTriggerKind::Mechanism)
+		{
+			AddPuzzleMechanisms(Layout, Puzzle, Index, Elevator, Spots, Fallback, Random);
 		}
 	}
 
@@ -99,15 +125,19 @@ namespace LevelRoomRewardsImpl
 		Spots.RemoveAt(0);
 		if (Rolls.bUpgraded && !Spots.IsEmpty())
 		{
-			AddReward(Layout, Spots[0], Arena, ELevelRewardKind::Upgraded, Quality + Rolls.UpgradedStep);
+			const int32 Reward = AddReward(Layout, Spots[0], Arena, ELevelRewardKind::Upgraded,
+				PuzzleQuality(Quality, Rolls.UpgradedPuzzle, ELevelRewardKind::Upgraded));
 			Spots.RemoveAt(0);
+			AddPuzzle(Layout, Reward, Rolls.UpgradedPuzzle, INDEX_NONE, Spots, BaseCell, Random);
 		}
 		if (Rolls.bSecret)
 		{
 			const int32 Secret = AttachDeadEnd(Layout, Arena, ELevelRoomKind::Secret, ELevelDoorState::Secret, Random);
 			if (Secret != INDEX_NONE)
 			{
-				AddReward(Layout, Layout.Blocks[Secret].Cells[0], Arena, ELevelRewardKind::Secret, Quality + Rolls.SecretStep);
+				const int32 Reward = AddReward(Layout, Layout.Blocks[Secret].Cells[0], Arena, ELevelRewardKind::Secret,
+					PuzzleQuality(Quality, Rolls.SecretPuzzle, ELevelRewardKind::Secret));
+				AddPuzzle(Layout, Reward, Rolls.SecretPuzzle, INDEX_NONE, Spots, BaseCell, Random);
 			}
 		}
 		if (Rolls.bElevator)
@@ -115,10 +145,10 @@ namespace LevelRoomRewardsImpl
 			const int32 Elevator = AttachDeadEnd(Layout, Arena, ELevelRoomKind::BonusElevator, ELevelDoorState::Elevator, Random);
 			if (Elevator != INDEX_NONE)
 			{
-				const int32 ElevatorQuality = Quality + Rolls.ElevatorStep;
-				Layout.BonusElevators.Add({Elevator, Arena, ElevatorQuality, Rolls.ElevatorStep >= Params.ElevatorExtraWaveStep});
-				AddReward(Layout, Layout.Blocks[Elevator].Cells[0], Arena, ELevelRewardKind::Elevator, ElevatorQuality);
-				AddElevatorMechanisms(Layout, Params, Arena, Elevator, Rolls.ElevatorStep, Spots, BaseCell, Random);
+				const int32 ElevatorQuality = PuzzleQuality(Quality, Rolls.ElevatorPuzzle, ELevelRewardKind::Elevator);
+				Layout.BonusElevators.Add({Elevator, Arena, ElevatorQuality});
+				const int32 Reward = AddReward(Layout, Layout.Blocks[Elevator].Cells[0], Arena, ELevelRewardKind::Elevator, ElevatorQuality);
+				AddPuzzle(Layout, Reward, Rolls.ElevatorPuzzle, Elevator, Spots, BaseCell, Random);
 			}
 		}
 	}
