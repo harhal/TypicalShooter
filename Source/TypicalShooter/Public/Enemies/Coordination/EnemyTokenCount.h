@@ -23,6 +23,7 @@ struct TYPICALSHOOTER_API FEnemyTokenCountSettings
 
 namespace EnemyCoordination
 {
-	/** clamp(round(TokenFraction * GroupSize), MinTokens, MaxTokens), never more than GroupSize. */
-	TYPICALSHOOTER_API int32 TokenCount(int32 GroupSize, const FEnemyTokenCountSettings& Settings);
+	/** clamp(round(TokenFraction * GroupSize), MinTokens, MaxTokens) + Bonus (by the group's level, Run R10), never more
+	 * than GroupSize. */
+	TYPICALSHOOTER_API int32 TokenCount(int32 GroupSize, const FEnemyTokenCountSettings& Settings, int32 Bonus = 0);
 }

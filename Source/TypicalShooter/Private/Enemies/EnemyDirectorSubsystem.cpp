@@ -196,6 +196,7 @@ void UEnemyDirectorSubsystem::UpdateGroup(FGroup& Group)
 		Input.AllowedRoles = Member->GetAllowedRoleMask();
 		Input.Location = Member->GetActorLocation();
 		Input.bCanAttack = Member->CanAttack(Target);
+		Input.Level = Member->GetEnemyLevel();
 	}
 	Group.Coordinator.Update(GetWorld()->GetTimeSeconds(), Target->GetActorLocation(), Target->GetViewRotation().Yaw, Inputs,
 		*GetDefault<UEnemyCoordinationSettings>());

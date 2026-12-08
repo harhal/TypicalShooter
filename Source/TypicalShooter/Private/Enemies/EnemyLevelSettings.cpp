@@ -9,6 +9,8 @@ namespace EnemyLevelSettingsDefaults
 	constexpr float SpreadAtMaxLevel = 0.4f;
 	constexpr float BurstIntervalAtMaxLevel = 0.5f;
 	constexpr float MoveSpeedAtMaxLevel = 1.3f;
+	/** Extra attack tokens: 0 at level 1, 2 at level 100 (1 from about level 26). */
+	constexpr float TokenBonusAtMaxLevel = 2.f;
 
 	void MakeLinear(FRuntimeFloatCurve& Curve, const float AtMaxLevel)
 	{
@@ -31,6 +33,9 @@ UEnemyLevelSettings::UEnemyLevelSettings()
 	EnemyLevelSettingsDefaults::MakeLinear(SpreadMultiplier, EnemyLevelSettingsDefaults::SpreadAtMaxLevel);
 	EnemyLevelSettingsDefaults::MakeLinear(BurstIntervalMultiplier, EnemyLevelSettingsDefaults::BurstIntervalAtMaxLevel);
 	EnemyLevelSettingsDefaults::MakeLinear(MoveSpeedMultiplier, EnemyLevelSettingsDefaults::MoveSpeedAtMaxLevel);
+	FRichCurve* Bonus = TokenBonus.GetRichCurve();
+	Bonus->SetKeyInterpMode(Bonus->AddKey(MinLevel, 0.f), RCIM_Linear);
+	Bonus->SetKeyInterpMode(Bonus->AddKey(MaxLevel, EnemyLevelSettingsDefaults::TokenBonusAtMaxLevel), RCIM_Linear);
 }
 
 int32 UEnemyLevelSettings::ClampLevel(const int32 Level)
@@ -61,4 +66,10 @@ float UEnemyLevelSettings::GetBurstIntervalMultiplier(const int32 Level) const
 float UEnemyLevelSettings::GetMoveSpeedMultiplier(const int32 Level) const
 {
 	return EnemyLevelSettingsDefaults::Eval(MoveSpeedMultiplier, Level);
+}
+
+int32 UEnemyLevelSettings::GetTokenBonus(const int32 Level) const
+{
+	const FRichCurve* Curve = TokenBonus.GetRichCurveConst();
+	return Curve && Curve->GetNumKeys() > 0 ? FMath::Max(0, FMath::RoundToInt(Curve->Eval(static_cast<float>(ClampLevel(Level))))) : 0;
 }

@@ -27,6 +27,8 @@ public:
 	float GetSpreadMultiplier(int32 Level) const;
 	float GetBurstIntervalMultiplier(int32 Level) const;
 	float GetMoveSpeedMultiplier(int32 Level) const;
+	/** Attack tokens added to a group whose highest enemy level is Level (rounded curve value, at least 0). */
+	int32 GetTokenBonus(int32 Level) const;
 
 	/** X = enemy level, Y = max health multiplier. Empty curve = 1. */
 	UPROPERTY(Config, EditAnywhere, Category = "Level")
@@ -47,4 +49,8 @@ public:
 	/** X = enemy level, Y = multiplier of the walk speed. */
 	UPROPERTY(Config, EditAnywhere, Category = "Level")
 	FRuntimeFloatCurve MoveSpeedMultiplier;
+
+	/** X = the group's highest enemy level, Y = attack tokens added to the group (rounded). Empty curve = 0. */
+	UPROPERTY(Config, EditAnywhere, Category = "Level")
+	FRuntimeFloatCurve TokenBonus;
 };
