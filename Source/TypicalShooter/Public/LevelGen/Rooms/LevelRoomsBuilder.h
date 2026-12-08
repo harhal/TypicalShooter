@@ -117,6 +117,9 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+	/** Shortest chamfer (hex circumradius 1) that takes a niche of Width cm: walls of a quarter of it on both sides (R1a). */
+	static double GetCorridorDecorMinLength(double Width, double Circumradius) { return Width * 1.5 / Circumradius; }
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -139,6 +142,10 @@ private:
 	/** Every arena style's decor along its arena's walls, by the level seed, as pieces (Run R14). */
 	void SpawnArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
 	FTransform GetPieceTransform(const struct FLevelRoomPiece& Piece) const;
+	/** Chamfer pieces that get a niche with wall decor (LevelStructures R1a), by piece index -> prefab index. */
+	TMap<int32, int32> PickCorridorDecor(const TArray<struct FLevelRoomPiece>& Built) const;
+	/** A chamfer split around a niche of the biome's decor Prefab; the niche takes the theme's colours. */
+	void SpawnChamferWithNiche(const struct FLevelRoomPiece& Piece, int32 Prefab);
 	void SetUpDoors();
 	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
 	void SetUpMechanisms();

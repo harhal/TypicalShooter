@@ -113,8 +113,15 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 	const FLevelRoomsBiome& Set = Biome->Rooms;
 	PickArenaStyles();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
-	for (const FLevelRoomPiece& Piece : AllPieces)
+	const TMap<int32, int32> Niches = PickCorridorDecor(AllPieces);
+	for (int32 Index = 0; Index < AllPieces.Num(); ++Index)
 	{
+		const FLevelRoomPiece& Piece = AllPieces[Index];
+		if (const int32* Niche = Niches.Find(Index))
+		{
+			SpawnChamferWithNiche(Piece, *Niche);
+			continue;
+		}
 		const TSoftClassPtr<AActor>* Prefab = nullptr;
 		switch (Piece.Kind)
 		{

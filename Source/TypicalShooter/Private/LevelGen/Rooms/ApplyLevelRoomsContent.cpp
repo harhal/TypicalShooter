@@ -13,6 +13,7 @@
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/GreyBox/LevelGreyEdge.h"
+#include "LevelGen/GreyBox/LevelGreyNiche.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/GreyBox/LevelGreyStripe.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
@@ -74,6 +75,33 @@ namespace LevelRoomsContentImpl
 		}));
 	}
 
+	TSoftObjectPtr<UMaterialInterface> RunMaterial(const TCHAR* Name)
+	{
+		return TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(FString::Printf(TEXT("/Game/LevelGen/Run/%s.%s"), Name, Name)));
+	}
+
+	/** A wall niche of a cut corridor corner (LevelStructures R1a) with one prop box against its back wall. */
+	TSoftClassPtr<AActor> MakeNiche(const FString& Name, const FVector& PropSize, const float PropHeight, const TSoftObjectPtr<UMaterialInterface>& PropMaterial)
+	{
+		return TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyNiche>(Name, [&](ALevelGreyNiche& Niche)
+		{
+			Niche.Material = GetDefault<ALevelGreyEdge>()->Material;
+			Niche.PropSize = PropSize;
+			Niche.PropHeight = PropHeight;
+			Niche.PropMaterial = PropMaterial;
+		}));
+	}
+
+	/** Grey niches: a lit lamp up high, pipes from floor to lintel, a panel at hand height. */
+	void MakeCorridorDecor(FLevelRoomsBiome& Rooms)
+	{
+		Rooms.CorridorWallDecor = {
+			MakeNiche(TEXT("BP_GreyNiche_Lamp"), FVector(30.0, 60.0, 40.0), 180.f, RunMaterial(TEXT("MI_LevelTheme_Lit"))),
+			MakeNiche(TEXT("BP_GreyNiche_Pipes"), FVector(30.0, 100.0, 260.0), 0.f, Material(TEXT("MI_PrototypeGrid_TopDark"))),
+			MakeNiche(TEXT("BP_GreyNiche_Panel"), FVector(20.0, 90.0, 70.0), 100.f, RunMaterial(TEXT("MI_LevelTheme_Accent"))),
+		};
+	}
+
 	void MakePieces(FLevelRoomsBiome& Rooms)
 	{
 		Rooms.Floor = MakeFloor(TEXT("BP_GreyRoom_Floor"), nullptr);
@@ -95,6 +123,7 @@ namespace LevelRoomsContentImpl
 		{
 			Chamfer.Material = GetDefault<ALevelGreyEdge>()->Material;
 		}));
+		MakeCorridorDecor(Rooms);
 	}
 
 	/** A stronger, bigger BP_Enemy (R14). */

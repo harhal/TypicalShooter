@@ -112,7 +112,7 @@
 - [x] 2. Куски `Chamfer` в клетках коридоров и лестниц (лестницы — на 2 слоя), заготовка биома `Chamfer` и её
   размещение сборщиком (R1, R2) — тест: `LevelRooms.Build.Chamfers`
 - [x] 3. Скосы в мире: серая заготовка скоса `ALevelGreyChamfer` и контент, капсула не проходит в угол коридора / мимо рампы (R1, R2) — тест: `LevelRooms.ChamfersBlock` (голый мир)
-- [ ] 3d. Декор в срезанных углах: выбор слотов по сиду, скос с нишей, заготовки декора биома (R1a) — тесты: `LevelRooms.CorridorDecor`, `LevelRooms.CorridorDecorBuilt`
+- [x] 3d. Декор в срезанных углах: выбор слотов по сиду, скос с нишей, заготовки декора биома (R1a) — тесты: `LevelRooms.CorridorDecor`, `LevelRooms.CorridorDecorBuilt`
 - [ ] 3a. Элеваторы в раскладке и кусках: вид перехода (рампа / элеватор) по `ElevatorShare`, шахта вместо рампы (R2a) — тест: `LevelRooms.Build.ElevatorShafts`
 - [ ] 3b. `ALevelLift`: платформа, поездка со стоящей пешкой, вызов с другого слоя, створки проёмов, репликация (R2a) — тест: `LevelRooms.Lift.Ride` (голый мир)
 - [ ] 3c. Элеваторы в мире: сборщик, серые заготовки шахты / платформы — тест: `LevelRooms.Elevators` (дополнить)
@@ -146,11 +146,21 @@
   Z = число слоёв (заготовка — стена 100 см × один слой); материал — стеновой темы. Серая заготовка — `ALevelGreyChamfer`
   (`GreyBox/`): плита толщиной `WallThickness` по центру линии скоса, длиннее на полтолщины с каждого конца (с учётом
   масштаба), чтобы сойтись со стенами граней.
+- **Декор в срезанных углах** (`LevelCorridorDecor.h`, `LevelRoomsBuilderCorridorDecor.cpp`): `PickSlots` — скосы высотой в
+  слой (не лестницы) не короче `ALevelRoomsBuilder::GetCorridorDecorMinLength` (1.5 ширины ниши), каждый с шансом
+  `FLevelRoomsBiome::CorridorDecorShare`, заготовка — случайная из `CorridorWallDecor`; поток
+  `Hash(сид уровня, "LevelCorridorDecor")`, оба броска на каждый скос — у клиентов те же слоты. Сборщик режет такой скос
+  `SplitAroundNiche` на две стены вокруг проёма шириной `CorridorDecorWidth` и ставит в проём заготовку ниши без масштаба
+  (размещение скоса: середина, +X в коридор), с цветами темы. Серая ниша `ALevelGreyNiche`: боковые и задняя стенки
+  глубиной `Depth` в срезанный угол, перемычка над проёмом `OpeningHeight` до высоты слоя, предмет-коробка у задней
+  стенки (`PropSize`, `PropHeight`, `PropMaterial`).
 
 ## Настройка контента
 Серый контент генерирует `UnrealEditor-Cmd <uproject> -run=ApplyLevelGenContent -unattended -nopause`
 (`ApplyLevelRoomsContent.cpp`): `/Game/LevelGen/GreyBox/BP_GreyRoom_Chamfer` (материал стен граней) прописывается в
-`Rooms.Chamfer` биомов `DA_Biome_Test` / `DA_Biome_Foundry`. Коммандлет пересохраняет и остальные заготовки / карты —
+`Rooms.Chamfer` биомов `DA_Biome_Test` / `DA_Biome_Foundry`; ниши `BP_GreyNiche_Lamp` (светящаяся лампа наверху,
+`MI_LevelTheme_Lit`), `BP_GreyNiche_Pipes` (трубы до перемычки), `BP_GreyNiche_Panel` (щиток на уровне руки,
+`MI_LevelTheme_Accent`) — в `Rooms.CorridorWallDecor` (доля 0.35, проём 160 см). Коммандлет пересохраняет и остальные заготовки / карты —
 если их правила не менялись, откатить.
 
 ## Тесты
@@ -165,6 +175,11 @@
 - `TypicalShooter.LevelRooms.ChamfersBlock` (`LevelRoomsChamfersBlockTest.cpp`, голый мир, сборщик с `ALevelGreyChamfer`) —
   капсула игрока из центра прямой клетки коридора упирается в скосы перед срезанными углами и свободно идёт к открытой
   грани; над нижней клеткой лестницы, на уровне верхнего слоя, углы по бокам рампы тоже закрыты.
+- `TypicalShooter.LevelRooms.CorridorDecor` (`LevelRoomsCorridorDecorTest.cpp`) — доля 0 / нет заготовок — нет слотов, доля
+  1 — все подходящие скосы (не лестницы, не короткие), заготовка в диапазоне, тот же сид — те же слоты, другие — другие;
+  разрез скоса — две части вокруг проёма, слишком широкий проём — ничего.
+- `TypicalShooter.LevelRooms.CorridorDecorBuilt` (голый мир) — ниша на каждый слот, скос слота — две стены, луч сквозь
+  проём упирается в заднюю стенку ниши глубже линии скоса; доля 0 — ниш нет.
 
 ## Ограничения и грабли
 

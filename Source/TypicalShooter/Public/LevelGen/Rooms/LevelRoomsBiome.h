@@ -89,6 +89,19 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<AActor> Chamfer;
 
+	/** Wall decor in cut corridor corners (LevelStructures R1a): a niche prefab filling a CorridorDecorWidth gap in a
+	 *  chamfer, origin = the gap's middle on the floor, +X into the corridor, going back along -X; not scaled. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<TSoftClassPtr<AActor>> CorridorWallDecor;
+
+	/** Share of the chamfers long enough for a niche that get one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0, ClampMax = 1))
+	float CorridorDecorShare = 0.35f;
+
+	/** Width of the gap a niche fills, cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0))
+	float CorridorDecorWidth = 160.f;
+
 	/** None = ALevelDoor. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<ALevelDoor> DoorClass;
