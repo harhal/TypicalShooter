@@ -10,6 +10,22 @@
 #include "Net/UnrealNetwork.h"
 #include "UObject/ConstructorHelpers.h"
 
+namespace LevelExitText
+{
+	/** "<biome>" or "<biome> · N / M" in a run; RunComplete for an exit ending the run (Run R4). */
+	FText Destination(const FLevelParams& Params, const FText& RunComplete)
+	{
+		if (Params.bEndsRun)
+		{
+			return RunComplete;
+		}
+		const FText Biome = Params.Biome ? Params.Biome->DisplayName : FText::GetEmpty();
+		return Params.RunLevelCount > 0
+			? FText::Format(INVTEXT("{0} · {1} / {2}"), Biome, FText::AsNumber(Params.RunLevelNumber), FText::AsNumber(Params.RunLevelCount))
+			: Biome;
+	}
+}
+
 ALevelExit::ALevelExit()
 {
 	PrimaryActorTick.bCanEverTick = false;
@@ -80,7 +96,7 @@ void ALevelExit::Interact_Implementation(const EInteractionType InteractionType)
 
 FText ALevelExit::GetInteractionName_Implementation() const
 {
-	const FText Biome = NextParams.Biome ? NextParams.Biome->DisplayName : FText::GetEmpty();
+	const FText Biome = LevelExitText::Destination(NextParams, INVTEXT("Run complete"));
 	const FText Destination = NextParams.RewardName.IsEmpty() ? Biome : FText::Format(INVTEXT("{0} · {1}"), Biome, NextParams.RewardName);
 	return bOpen ? Destination : FText::Format(INVTEXT("{0} (locked)"), Destination);
 }
@@ -109,7 +125,7 @@ void ALevelExit::OnRep_NextParams()
 
 void ALevelExit::UpdateSign()
 {
-	const FText Biome = NextParams.Biome ? NextParams.Biome->DisplayName : FText::GetEmpty();
+	const FText Biome = LevelExitText::Destination(NextParams, INVTEXT("RUN COMPLETE"));
 	const FText State = bOpen ? INVTEXT("OPEN") : INVTEXT("LOCKED");
 	Sign->SetText(NextParams.RewardName.IsEmpty()
 		? FText::Format(INVTEXT("{0}\n[{1}]"), Biome, State)

@@ -1,11 +1,13 @@
 // Tests for the run in the layered level builder (bare world): the first level from the run, exits leading to the next
-// run level's biomes, the builder without a run unchanged, the loot level from the run (Run R2, R3, R6, R7).
+// run level's biomes, the builder without a run unchanged, the loot level from the run, exit signs and the run's end
+// (Run R2-R7).
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
@@ -59,6 +61,13 @@ namespace RunBuildTest
 				MakeLevel({Biomes[4]}, 30)};
 		}
 	};
+
+	/** Uses the builder's first exit and lets the rebuild happen. */
+	void UseFirstExit(ShootingTest::FWorldFixture& Fixture, const ALevelRoomsBuilder& Builder)
+	{
+		IPlayerInteractive::Execute_Interact(Builder.GetExits()[0], EInteractionType::Open);
+		Fixture.Tick(0.05f);
+	}
 
 	ALevelRoomsBuilder* SpawnBuilder(UWorld& World, const URunDefinition* Run, const ULevelBiome* Biome, const int32 Seed)
 	{
@@ -208,6 +217,62 @@ bool FRunBuildLootLevelTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("Without a run: the biome's loot level"), WithoutRun->GetArenas()[0]->LootLevel, 77);
 	TestEqual(TEXT("Without a run: bonus elevator at the biome's loot level"), WithoutRun->GetBonusElevators()[0]->LootLevel, 77);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildExitSignTest, "TypicalShooter.Run.Build.ExitSign", RunBuildTest::Flags)
+bool FRunBuildExitSignTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	const FRun Run;
+	const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, 7);
+	if (!TestTrue(TEXT("Built"), Builder->GetExits().Num() > 0))
+	{
+		return false;
+	}
+	const ALevelExit* Exit = Builder->GetExits()[0];
+	TestEqual(TEXT("Exit leads to run level 2"), Exit->GetNextParams().RunLevelNumber, 2);
+	TestEqual(TEXT("Of 3"), Exit->GetNextParams().RunLevelCount, 3);
+	TestFalse(TEXT("Does not end the run"), Exit->GetNextParams().bEndsRun);
+	const FString Biome = Exit->GetNextParams().Biome->DisplayName.ToString();
+	const FString Sign = Exit->GetSign()->Text.ToString();
+	TestTrue(TEXT("Sign: biome and level number"), Sign.Contains(FString::Printf(TEXT("%s · 2 / 3"), *Biome)));
+	TestTrue(TEXT("Interaction name: biome and level number"),
+		IPlayerInteractive::Execute_GetInteractionName(Exit).ToString().Contains(FString::Printf(TEXT("%s · 2 / 3"), *Biome)));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildCompletesTest, "TypicalShooter.Run.Build.CompletesAfterLastLevel", RunBuildTest::Flags)
+bool FRunBuildCompletesTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	const FRun Run;
+	ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, 7);
+	int32 Completed = 0;
+	Builder->GetRunCompletedDelegate().AddLambda([&Completed]() { ++Completed; });
+	UseFirstExit(Fixture, *Builder);
+	UseFirstExit(Fixture, *Builder);
+	if (!TestEqual(TEXT("On the last run level"), Builder->GetRunLevelNumber(), 3))
+	{
+		return false;
+	}
+	for (const ALevelExit* Exit : Builder->GetExits())
+	{
+		TestTrue(TEXT("The last level's exits end the run"), Exit->GetNextParams().bEndsRun);
+		TestTrue(TEXT("Their sign says so"), Exit->GetSign()->Text.ToString().Contains(TEXT("RUN COMPLETE")));
+		TestTrue(TEXT("So does their name"), IPlayerInteractive::Execute_GetInteractionName(Exit).ToString().Contains(TEXT("Run complete")));
+	}
+
+	const int32 FirstRunSeed = Builder->GetRunSeed();
+	UseFirstExit(Fixture, *Builder);
+	TestEqual(TEXT("The run completed once"), Completed, 1);
+	TestEqual(TEXT("A new run: level 1"), Builder->GetRunLevelNumber(), 1);
+	TestEqual(TEXT("At the first level's level"), Builder->GetDifficultyLevel(), 5);
+	TestTrue(TEXT("In the first level's biome"), Builder->Biome == Run.Biomes[0]);
+	TestNotEqual(TEXT("With a new run seed"), Builder->GetRunSeed(), FirstRunSeed);
+	TestEqual(TEXT("Its exits lead to run level 2 again"), Builder->GetExits()[0]->GetNextParams().RunLevelNumber, 2);
 	return true;
 }
 

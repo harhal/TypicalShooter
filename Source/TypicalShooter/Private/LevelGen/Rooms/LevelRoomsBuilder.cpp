@@ -252,6 +252,11 @@ void ALevelRoomsBuilder::TravelThroughPendingExit()
 		return;
 	}
 	const FLevelParams Next = Exits[ExitIndex]->GetNextParams();
+	if (Next.bEndsRun)
+	{
+		CompleteRun();
+		return;
+	}
 	if (Next.Biome)
 	{
 		Biome = Next.Biome;

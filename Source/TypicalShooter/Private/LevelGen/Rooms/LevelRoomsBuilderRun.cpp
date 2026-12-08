@@ -1,8 +1,9 @@
-// ALevelRoomsBuilder: the run (Run R2, R3, R7) — the first level's biome and level, the exits' next level parameters,
-// the loot level.
+// ALevelRoomsBuilder: the run (Run R2-R5, R7) — the first level's biome and level, the exits' next level parameters,
+// the loot level, the run's end and the next run.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
+#include "TypicalShooter.h"
 #include "LevelGen/LevelBiome.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
@@ -38,21 +39,51 @@ void ALevelRoomsBuilder::StartRun()
 
 TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 {
-	const FRunLevel* Next = GetRunLevel(LevelNumber + 1);
-	if (!Next)
+	if (!GetRunLevel(LevelNumber))
 	{
 		return GetShuffledOptions();
 	}
+	const int32 ExitCount = 1 + Layout.BonusElevators.Num();
+	const FRunLevel* Next = GetRunLevel(LevelNumber + 1);
+	if (!Next)
+	{
+		return MakeRunEndOptions(ExitCount);
+	}
 	FRandomStream Random = LevelRoomsBuilderRun::MakeStream(Layout.Seed, TEXT("RunExits"));
 	TArray<FLevelParams> Options;
-	for (const ULevelBiome* NextBiome : RunLevels::PickBiomes(*Next, 1 + Layout.BonusElevators.Num(), Random))
+	for (const ULevelBiome* NextBiome : RunLevels::PickBiomes(*Next, ExitCount, Random))
 	{
 		FLevelParams& Params = Options.AddDefaulted_GetRef();
 		Params.Biome = NextBiome;
 		Params.Level = Next->Level;
 		Params.Rooms = Rooms;
+		Params.RunLevelNumber = LevelNumber + 2;
+		Params.RunLevelCount = Run->Levels.Num();
 	}
 	return Options.IsEmpty() ? GetShuffledOptions() : Options;
+}
+
+TArray<FLevelParams> ALevelRoomsBuilder::MakeRunEndOptions(const int32 ExitCount) const
+{
+	FLevelParams End;
+	End.Rooms = Rooms;
+	End.RunLevelCount = Run->Levels.Num();
+	End.bEndsRun = true;
+	TArray<FLevelParams> Options;
+	Options.Init(End, ExitCount);
+	return Options;
+}
+
+void ALevelRoomsBuilder::CompleteRun()
+{
+	UE_LOG(LogTypicalShooter, Log, TEXT("Run completed: %d levels, run seed %d"), LevelNumber + 1, RunSeed);
+	RunCompleted.Broadcast();
+	OnRunCompleted.Broadcast();
+	// Positive, never 0 (0 = random).
+	RunSeed = FMath::Max(1, static_cast<int32>(HashCombine(GetTypeHash(RunSeed), GetTypeHash(FStringView(TEXT("NextRun")))) & 0x7fffffff));
+	LevelNumber = 0;
+	StartRun();
+	GenerateAndBuild(RunSeed);
 }
 
 void ALevelRoomsBuilder::FillRunBuildInfo()

@@ -21,6 +21,8 @@ class ULevelBiome;
 class URunDefinition;
 struct FRunLevel;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRunCompletedDynamic);
+
 UCLASS()
 class TYPICALSHOOTER_API ALevelRoomsBuilder : public AActor
 {
@@ -75,6 +77,12 @@ public:
 	/** Number of the built level in the run (1-based); 0 without a run. Also on clients. */
 	UFUNCTION(BlueprintPure, Category = "Level Generation")
 	int32 GetRunLevelNumber() const { return BuildInfo.RunLevelNumber; }
+
+	/** Server: an exit of the run's last level was used; a new run starts right after (Run R5). */
+	UPROPERTY(BlueprintAssignable, Category = "Level Generation")
+	FOnRunCompletedDynamic OnRunCompleted;
+
+	FSimpleMulticastDelegate& GetRunCompletedDelegate() { return RunCompleted; }
 
 	/** Loot and enemy level of the built level. Also on clients. */
 	UFUNCTION(BlueprintPure, Category = "Level Generation")
@@ -132,6 +140,10 @@ private:
 	/** Next level parameters per exit (main, then bonus): from the next run level, else GetShuffledOptions. */
 	TArray<FLevelParams> GetExitOptions() const;
 	void FillRunBuildInfo();
+	/** Every exit of the run's last level completes the run. */
+	TArray<FLevelParams> MakeRunEndOptions(int32 ExitCount) const;
+	/** Server: broadcasts the run's end and starts a new run with the next run seed on its first level. */
+	void CompleteRun();
 	/** Level of the level's loot: the run level's level, without a run the biome's LootLevel (Run R7). */
 	int32 GetLootLevel() const;
 	void MovePlayersToEntrance() const;
@@ -171,6 +183,7 @@ private:
 	int32 RunSeed = 0;
 	int32 LevelNumber = 0;
 	int32 DifficultyLevel = 1;
+	FSimpleMulticastDelegate RunCompleted;
 	int32 PendingExit = INDEX_NONE;
 
 	/** An exit stands this far inside its elevator from the wall it covers. */
