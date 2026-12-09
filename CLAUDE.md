@@ -365,6 +365,18 @@ feature's doc and updated as they change; finished features are merged into `mai
   a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
   `ALevelArena::SpawnReward` / secret wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by
   `-run=ApplyLevelGenContent` (`ApplyArenaPuzzlesContent.cpp`). Tests `TypicalShooter.ArenaPuzzles.*`, PIE `ArenaPuzzles.Flow`.
+- **Level structures** (`LevelGen/Rooms/`, `Shop/`, doc `Docs/Features/LevelStructures.md`): the rooms layout gains steps
+  after the doors — `PlaceShop` (one `ELevelRoomKind::Shop` dead end off a corridor), `RaiseTallRooms` (normal rooms / big
+  arenas two layers high: `FLevelBlock::Air`, `GetAirBlockAt`; corridors over them are bridges), `FindOverlooks` (railing
+  faces of rooms / corridors towards a tall room's air of the same or an earlier zone, so the jump down skips no big
+  arena), `PlaceGrates` (`Grates`: floors between two blocks), `AssignLifts` (some stairs are `ALevelLift`s), `PlaceCover`
+  (`ELevelCoverKind` slabs / pillars on arenas). Pieces: corridor chamfers (elongated corridors, wall niches), air walls,
+  `Railing`, `Grate`. World actors are C++ grey boxes by default (`ALevelCover` destructible via
+  `USimpleDamageReceiverComponent`, `ALevelLift`, `ALevelRailing`, `ALevelGrate`: Visibility / Camera / Projectile pass).
+  Shop: junk items (`FJunk_ItemFragment`, `EJunkKind` Scrap / Sulfur / Gossip, `ULootTable::JunkCount`), prices
+  `TArray<FJunkAmount>` (`JunkPrice::PickPayment` = exactly the price, `ShopPrices::Roll`), `ALevelShopOffer`
+  (an `AItemsContainer`: junk on the full price inside → replaced by its goods once), stocked by
+  `FLevelShopBiome` (an item, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`
   (`DA_Run_Default`: 6 `FRunLevel`s = weighted biomes + level 1-100; `RunLevels::Validate / PickBiomes`). With
   `ALevelRoomsBuilder::Run` set the builder starts on the first run level, exits lead to different biomes of the next
@@ -403,7 +415,7 @@ feature's doc and updated as they change; finished features are merged into `mai
 - Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
   `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
 
-## Current state (as of 2026-12-08)
+## Current state (as of 2026-12-09)
 
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has
@@ -485,8 +497,11 @@ Level rooms (layered levels of rooms / corridors / doors, `Docs/Features/LevelRo
 `Lvl_Rooms` (merged into `main`): arenas, rewards, secret rooms, mechanism bypasses, bonus elevators with a boss
 stub, rebuild through elevators; covered by `TypicalShooter.LevelRooms.Flow`. Rewards above the base one are opened by
 arena puzzles (`Docs/Features/ArenaPuzzles.md`: grey box triggers disguised as decor, lamp rows; covered by
-`TypicalShooter.ArenaPuzzles.Flow`, screenshots `ArenaPuzzlesFlow_Lamps.png` / `_Solved.png`). Terraces, hatches, multi-tier rooms
-and a network check are open.
+`TypicalShooter.ArenaPuzzles.Flow`, screenshots `ArenaPuzzlesFlow_Lamps.png` / `_Solved.png`). Level structures
+(`Docs/Features/LevelStructures.md`, branch `feature/level-structures`): arena cover, a shop trading junk for an item /
+batteries / a soul, tall rooms with balconies / bridges, grated floors, lifts, elongated corridors; covered by
+`TypicalShooter.LevelStructures.Flow` (screenshots `LevelStructuresFlow_Shop.png` / `_Balcony.png` / `_Grate.png`).
+Enemies do not use cover or jumps yet; terraces, hatches and a network check are open.
 The run (`Docs/Features/Run.md`) plays on `Lvl_Rooms` (`DA_Run_Default`, biomes `DA_Biome_Test` "Test Halls" /
 `DA_Biome_Foundry`, arena styles Security / Ritual / Hellfire): 6 levels at levels 1-50, stronger enemies and higher
 loot per level, coloured grey box themes with styled arenas; covered by `TypicalShooter.Run.Flow` (screenshots
