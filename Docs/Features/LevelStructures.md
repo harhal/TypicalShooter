@@ -163,7 +163,7 @@
   награды и `MaxPerCell` оставляют их мало), поэтому клетки слотов триггеров больше не закрыты для плит — только для колонн.
 
 ### План итераций
-- [ ] D1. Каст в `OnItemsContainerOpened` / `BP_HUD.SetContainer` — к `ItemsContainer` — тест: `TypicalShooter.LevelStructures.ShopGrid` (PIE)
+- [x] D1. Сетка контейнера следует за открытым контейнером контроллера (любой `AItemsContainer`) — тест: `TypicalShooter.LevelStructures.ShopGrid` (PIE)
 - [x] D2–D3. Шапка контейнера: модель подписи (`IItemsContainer_Model`), подсказка, вид над сеткой — тест: `TypicalShooter.Shop.Caption`
 - [x] D4. Скосы по одному углу — тест: `TypicalShooter.LevelRooms.CorridorOutline` (обновить)
 - [x] D5–D6. Декор чаще, глубина / ширина ниш — тесты: `LevelRooms.CorridorDecor`, `LevelRooms.CorridorDecorBuilt`
@@ -327,6 +327,12 @@
 материалы прототипа. Иконки хлама — `SourceArt/UI/Icons/Generate-ItemIcons.ps1` + `-run=ImportHudAssets`.
 
 ## Тесты
+- `TypicalShooter.LevelStructures.ShopGrid` (PIE, D1) — перед игроком (в радиусе взаимодействия, 100 см) ставится C++
+  `ALevelShopOffer`, E открывает именно его, и сетка контейнера на экране инвентаря показывает его шапку. Причина бага:
+  `OnItemsContainerOpened` в `BP_FirstPersonPlayerController` приводил контейнер к `BP_ItemsContainer` в цепочке
+  выполнения без ветки неудачи — для C++-контейнеров (предложение, механизм) сетка даже не показывалась. Теперь
+  событие только показывает `HUD.BP_ContainerGrid`, а сетка (`UInventoryGridWidget::bShowOpenedContainer`) сама
+  берёт контейнер из `GetOpenedItemsContainerChangedDelegate` контроллера.
 - `TypicalShooter.LevelRooms.CorridorOutline` (`LevelRoomsCorridorOutlineTest.cpp`, чистая логика) — углы и грани
   согласованы, прямая клетка — два скоса через две стороны на расстоянии 0.5 от центра (полоса в грань), изгиб на 60° —
   два симметричных полускоса до середины внешней грани, дверь сбоку — один скос, соседние грани — два, грани через

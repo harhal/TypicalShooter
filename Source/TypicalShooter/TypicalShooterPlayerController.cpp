@@ -338,6 +338,7 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		UpdateNavigableContainers();
 		UE_LOG(LogTypicalShooter, Log, TEXT("Opened items container %s"), *Container->GetName());
 		OnItemsContainerOpened(Container);
+		OpenedItemsContainerChanged.Broadcast(Container);
 	}
 }
 
@@ -370,6 +371,7 @@ void ATypicalShooterPlayerController::CloseItemsContainer()
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Closed items container"));
 	OnItemsContainerClosed();
+	OpenedItemsContainerChanged.Broadcast(nullptr);
 }
 
 AActor* ATypicalShooterPlayerController::FindInteractionTarget() const

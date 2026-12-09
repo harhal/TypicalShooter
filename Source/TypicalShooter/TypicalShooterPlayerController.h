@@ -16,6 +16,9 @@ class UInputMappingContext;
 class UInventoryUISubsystem;
 class SKeyBindingsPanel;
 class SWidget;
+
+/** The container opened on the inventory screen changed (nullptr = closed). */
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnOpenedItemsContainerChanged, AItemsContainer*);
 struct FInputActionValue;
 
 UCLASS(abstract, config="Game")
@@ -109,6 +112,10 @@ public:
 
 	UFUNCTION(BlueprintPure, Category="Inventory")
 	AItemsContainer* GetOpenedItemsContainer() const { return OpenedContainer.Get(); }
+
+	/** Fired after OnItemsContainerOpened / Closed: grids with bShowOpenedContainer follow it (any AItemsContainer
+	 *  class, e.g. shop offers, LevelStructures D1). */
+	FOnOpenedItemsContainerChanged& GetOpenedItemsContainerChangedDelegate() { return OpenedItemsContainerChanged; }
 
 	/**
 	 * Asks the server to put Item (placed in Source) at Location of Target (may equal Source; an occupied cell swaps).
@@ -215,6 +222,8 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> KeyBindingsAction;
+
+	FOnOpenedItemsContainerChanged OpenedItemsContainerChanged;
 
 	/** The key bindings screen while open: the panel and the centred box added to the viewport. */
 	TSharedPtr<SKeyBindingsPanel> KeyBindingsPanel;

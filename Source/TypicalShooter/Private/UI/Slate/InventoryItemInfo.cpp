@@ -18,8 +18,11 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 {
 	ChildSlot
 	[
-		SNew(SVerticalBox)
+		SNew(SBox)
+		.WidthOverride(InArgs._InfoWidth)
 		.Visibility_Lambda([this]() { return HasItem() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+		[
+		SNew(SVerticalBox)
 
 		+ SVerticalBox::Slot()
 		.AutoHeight()
@@ -45,7 +48,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 			SAssignNew(NameText, STextBlock)
 			.Font(HudStyle::Font(EHudFont::Heading))
 			.ColorAndOpacity_Lambda([this]() { return FSlateColor(GetNameColor()); })
-			.AutoWrapText(true)
+			.WrapTextAt(InArgs._InfoWidth)
 		]
 
 		+ SVerticalBox::Slot()
@@ -64,7 +67,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 			SAssignNew(DescriptionText, STextBlock)
 			.Font(HudStyle::Font(EHudFont::Body))
 			.ColorAndOpacity(HudStyle::Color(EHudColor::Text))
-			.AutoWrapText(true)
+			.WrapTextAt(InArgs._InfoWidth)
 		]
 
 		+ SVerticalBox::Slot()
@@ -72,6 +75,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 		.Padding(FMargin(0.f, 8.f, 0.f, 0.f))
 		[
 			SAssignNew(PowerLines, SVerticalBox)
+		]
 		]
 	];
 }

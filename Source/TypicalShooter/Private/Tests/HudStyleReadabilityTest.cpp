@@ -59,4 +59,29 @@ bool FHudStyleReadabilityTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// The item info panel keeps its width and wraps a long description into lines (InventoryUI, D1 follow-up): a text that
+// only auto-wraps grows as wide as its longest line when nothing limits the width.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHudStyleItemInfoWrapTest, "TypicalShooter.HudStyle.ItemInfoWraps",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHudStyleItemInfoWrapTest::RunTest(const FString& Parameters)
+{
+	const TSharedRef<SInventoryItemInfo> Info = SNew(SInventoryItemInfo).IconSize(64.f).InfoWidth(300.f);
+	Info->SetCount(1);
+	Info->SetName(FText::FromString(TEXT("Damage Amplifier")));
+	Info->SetDescription(FText::FromString(FString::Printf(TEXT("%s"),
+		TEXT("Adds damage to the weapon slot when it gets enough power from the grid around it, more with every step."))));
+	Info->SlatePrepass(1.f);
+	const FVector2D Short = Info->GetDesiredSize();
+	TestTrue(FString::Printf(TEXT("Width stays at 300 (%.0f)"), Short.X), FMath::IsNearlyEqual(Short.X, 300.f, 1.f));
+
+	Info->SetDescription(FText::FromString(FString::ChrN(10, TEXT('a')) + TEXT(" ") + FString::ChrN(10, TEXT('b')) + TEXT(" ")
+		+ TEXT("Adds damage to the weapon slot when it gets enough power from the grid around it, more with every step. ")
+		+ TEXT("Adds damage to the weapon slot when it gets enough power from the grid around it, more with every step.")));
+	Info->SlatePrepass(1.f);
+	const FVector2D Long = Info->GetDesiredSize();
+	TestTrue(FString::Printf(TEXT("A longer description keeps the width (%.0f)"), Long.X), FMath::IsNearlyEqual(Long.X, 300.f, 1.f));
+	TestTrue(FString::Printf(TEXT("A longer description wraps into more lines (%.0f > %.0f)"), Long.Y, Short.Y), Long.Y > Short.Y);
+	return true;
+}
+
 #endif

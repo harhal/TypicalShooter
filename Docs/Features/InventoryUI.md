@@ -49,7 +49,9 @@
 Всё в `ATypicalShooterPlayerController` (локально на клиенте):
 - `OpenInventory` / `CloseInventory`: режим ввода (`GameAndUI` + курсор мыши / `GameOnly`), добавление/удаление
   контекста ввода инвентаря, BP-события `OnInventoryOpened/Closed` (показ `HUD.InventoryScreen`).
-- `PrimaryInteract` у контейнера открывает инвентарь и контейнер (`OnItemsContainerOpened` → `HUD.SetContainer`);
+- `PrimaryInteract` у контейнера открывает инвентарь и контейнер (`OnItemsContainerOpened` показывает
+  `HUD.BP_ContainerGrid`; её сетка с `bShowOpenedContainer` берёт контейнер из делегата контроллера
+  `GetOpenedItemsContainerChangedDelegate` — любой класс `AItemsContainer`, в т. ч. предложения магазина);
   выход из радиуса закрывает только контейнер ([Interaction.md](Interaction.md)).
 - После каждого открытия/закрытия контроллер сообщает подсистеме UI список навигируемых сеток
   (`UpdateNavigableContainers`: инвентарь пешки, затем контейнер).
@@ -108,8 +110,11 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 - Редкость ([LootGeneration.md](LootGeneration.md), R10): `IInventoryItem_Model::GetItemRarity` (у `UInventoryItem` —
   из `FLootOrigin_ItemFragment`) → `IInventoryItem_View::SetRarity`. `SInventoryGridItem` рисует гекс-рамку цветом
   редкости; `SInventoryItemInfo` красит имя и показывает строку с названием редкости. Без редкости — как раньше.
-- Цепочка контейнера в BP: `BP_HUD.SetContainer` → `BP_ContainerGrid.SetContainer` → `CreatePresenter` +
-  `AssignPresenter`. Кнопки Take / Take All в `BP_ContainerGrid`.
+- Сетка контейнера: `BP_ContainerGrid.InventoryGridWidget_237` с `bShowOpenedContainer` (сама создаёт презентер
+  открытого контейнера; `BP_HUD.SetContainer` остался, но контроллер его больше не вызывает). Кнопки Take / Take All в
+  `BP_ContainerGrid`.
+- Инфо-панель фиксированной ширины (`UInventoryItemInfoWidget::InfoWidth` = 320): имя и описание переносятся по ней
+  (`WrapTextAt`), панель не растёт и не обрезается (тест `TypicalShooter.HudStyle.ItemInfoWraps`).
 
 Код: [`Source/TypicalShooter/Public/UI/`](../../Source/TypicalShooter/Public/UI/),
 [`TypicalShooterPlayerController`](../../Source/TypicalShooter/TypicalShooterPlayerController.h). Контент: `Content/Inventory`.

@@ -208,8 +208,9 @@ feature's doc and updated as they change; finished features are merged into `mai
     interaction range closes only the container; closing the inventory closes the container too.
   - BP events implemented in `BP_FirstPersonPlayerController`: `OnInventoryOpened/Closed` show/hide
     `HUD.InventoryScreen` (grid panel with `BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo`;
-    collapsed by default); `OnItemsContainerOpened/Closed` → `HUD.SetContainer` + show/hide
-    `HUD.BP_ContainerGrid`. `BP_InventoryGrid`'s Close button calls `CloseInventory`.
+    collapsed by default); `OnItemsContainerOpened/Closed` show/hide `HUD.BP_ContainerGrid`, whose grid
+    (`bShowOpenedContainer`) follows the controller's `GetOpenedItemsContainerChangedDelegate` (any `AItemsContainer`
+    class, e.g. shop offers; never cast to `BP_ItemsContainer`). `BP_InventoryGrid`'s Close button calls `CloseInventory`.
   - Esc can't be used for UI in PIE (it ends the session).
   - Gamepad / keyboard: Enhanced Input actions + contexts are **generated assets** (`/Game/Input/Generated`, table
     `GameInput` in `Input/GameInputDefinitions.h` → `-run=ApplyInputContent`; re-run it after changing the table; simple
@@ -427,8 +428,8 @@ their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The i
 been seen on screen (player grid, container grid, info panel, selection highlight). Multiplayer
 replication (client → server RPCs over a real connection) is untested.
 
-UI widgets: `BP_HUD` → `SetContainer(Container)` → `BP_ContainerGrid.SetContainer` →
-`CreatePresenter` + `InventoryGridWidget_237.AssignPresenter`. `BP_InventoryGrid` holds `PlayerGrid`
+UI widgets: `BP_ContainerGrid.InventoryGridWidget_237` (`bShowOpenedContainer`) shows the opened container
+(`BP_HUD.SetContainer` is left unused). `BP_ItemInfo`'s panel has a fixed width (`InfoWidth`) and wraps its text. `BP_InventoryGrid` holds `PlayerGrid`
 (`UInventoryGridWidget`, `bShowOwningPawnInventory`). Both grids draw their own cells (the old
 `BP_Slot_InventoryGrid` / `HhGridPanelWidget` background is gone; `BP_Slot_InventoryGrid` is unused).
 `BP_ContainerGrid` buttons **Take** / **Take All** call `TakeSelectedItem` /
