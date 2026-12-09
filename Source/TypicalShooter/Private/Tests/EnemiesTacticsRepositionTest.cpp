@@ -138,6 +138,55 @@ bool FEnemiesRepositionUrgentTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesRepositionUnderFireTest, "TypicalShooter.Enemies.Tactics.Reposition.UnderFire",
+	EnemiesTacticsRepositionTest::Flags)
+bool FEnemiesRepositionUnderFireTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesTacticsRepositionTest;
+	FEnemyRepositionInput In = Holding();
+	In.ArrivedTime = 9.5; // just arrived
+	In.bUnderFire = true;
+	TestEqual(TEXT("Under fire: urgent, ignores the hold time"), EnemyReposition::Decide(In, Settings()), EEnemyRepositionReason::UnderFire);
+	TestTrue(TEXT("Urgent"), EnemyReposition::IsUrgent(EEnemyRepositionReason::UnderFire));
+	In.bWounded = true;
+	TestEqual(TEXT("Wounded before under fire"), EnemyReposition::Decide(In, Settings()), EEnemyRepositionReason::Wounded);
+	In.bWounded = false;
+	In.bCoverFlanked = true;
+	TestEqual(TEXT("Under fire before flanked"), EnemyReposition::Decide(In, Settings()), EEnemyRepositionReason::UnderFire);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesRepositionProvisionalTest, "TypicalShooter.Enemies.Tactics.Reposition.Provisional",
+	EnemiesTacticsRepositionTest::Flags)
+bool FEnemiesRepositionProvisionalTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesTacticsRepositionTest;
+	FEnemyRepositionInput In = Holding();
+	In.ArrivedTime = 9.5; // just arrived
+	In.bProvisional = true;
+	TestEqual(TEXT("Picked before a role: the role replaces it at once"), EnemyReposition::Decide(In, Settings()),
+		EEnemyRepositionReason::AssignmentChanged);
+	In.bStaggered = true;
+	TestEqual(TEXT("Urgent reasons first"), EnemyReposition::Decide(In, Settings()), EEnemyRepositionReason::Staggered);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesRepositionInCoverTest, "TypicalShooter.Enemies.Tactics.Reposition.InCoverKeepsHidden",
+	EnemiesTacticsRepositionTest::Flags)
+bool FEnemiesRepositionInCoverTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesTacticsRepositionTest;
+	FEnemyRepositionInput In = Holding();
+	In.bSeesTarget = false;
+	In.LostSightSince = 0.0;
+	In.bInCover = true;
+	TestEqual(TEXT("Hidden behind cover: not seeing the target is no reason"), EnemyReposition::Decide(In, Settings()),
+		EEnemyRepositionReason::None);
+	In.StandPointDistance = 1300.f;
+	TestEqual(TEXT("Out of band still is"), EnemyReposition::Decide(In, Settings()), EEnemyRepositionReason::OutOfBand);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesRepositionNamesTest, "TypicalShooter.Enemies.Tactics.Reposition.ReasonNames",
 	EnemiesTacticsRepositionTest::Flags)
 bool FEnemiesRepositionNamesTest::RunTest(const FString& Parameters)

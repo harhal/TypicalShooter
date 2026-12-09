@@ -1,6 +1,6 @@
 # Тактика и типы противников: укрытия, понятные состояния, реакции, новые типы
 
-**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): блок A готов (итерации 1–4 из 25): враг держит точку и меняет её только по причине, сбивается сильным уроном, раненый отступает; состояние и причина видны в отладке. Блок B начат: точки укрытий, их реестр и выбор точки (итерации 5–7).
+**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): блок A готов (итерации 1–4 из 25): враг держит точку и меняет её только по причине, сбивается сильным уроном, раненый отступает; состояние и причина видны в отладке. Блок B начат: враги занимают укрытия (итерации 5–8; выглядывания ещё нет).
 
 ## Что это
 Следующая итерация [врагов](Enemies.md) и [координатора](EnemyCoordination.md). Враги перестают дёргаться:
@@ -155,7 +155,7 @@
   `TypicalShooter.Enemies.Cover.Spots.*`
 - [x] 6. Реестр укрытий: регистрация, резерв, разрушение (R7) — тест: `TypicalShooter.Enemies.Cover.Registry.*`
 - [x] 7. Оценка и выбор точки: защита от цели, полоса, сектор, путь (R8) — тест: `TypicalShooter.Enemies.Cover.Score.*`
-- [ ] 8. Контроллер занимает укрытие по `CoverUse` роли; «под огнём» (`UnderFireTime`, R4); обход и разрушение как
+- [x] 8. Контроллер занимает укрытие по `CoverUse` роли; «под огнём» (`UnderFireTime`, R4); обход и разрушение как
   причины (R9, R11) — тест:
   `TypicalShooter.Enemies.Cover.Take*`
 - [ ] 9. Спрятаться / выглянуть: присед и шаг вбок, огонь только выглянув (R10) — тест: `TypicalShooter.Enemies.Cover.Peek*`
@@ -241,12 +241,26 @@
   `FindBest` (свободные точки реестра): линия Visibility от глаз цели к глазам спрятанного (`HiddenEyeHeightLow` сидя /
   `HiddenEyeHeightHigh` стоя) упирается в **само** укрытие; точка проецируется на навмеш и до неё есть путь (без
   навданных — любая); видимость цели из точки выглядывания на высоте `PeekEyeHeight`.
+- **Занять укрытие** (`EnemyAIControllerCover.cpp`, `Enemies/Cover/EnemyCoverUse.h`, R4, R9): `AEnemyCharacter::CoverUse`
+  (`FEnemyCoverUseByRole`: Pressure — `UnderThreat`, Flank — `Never`, Cover — `Always`) по роли от координатора (без роли —
+  `Never`). Каждый выбор точки (`PickStandPoint`) сначала освобождает прежнее укрытие; если `WantsCover` (`Always` или
+  `UnderThreat` под огнём / при отступлении) — `EnemyCoverChoice::FindBest` по полосе и сектору запроса, резерв в реестре,
+  точка = место укрытия; иначе обычная точка. Прибыв, враг в состоянии `InCover` (`COVER`).
+  - «Под огнём» (`IsUnderFire`: урон за последние `Threat.UnderFireTime`, время пишет `UEnemyStaggerComponent`): вне
+    укрытия, без токена, `CoverUse` не `Never` — срочная причина `UnderFire`. Реакция одна на эпизод огня: любой выбор
+    точки под огнём её закрывает (`bUnderFireHandled`), сбрасывается, когда огонь стих.
+  - Разрушенное укрытие (резерв недействителен) — срочная причина `CoverDestroyed`.
+  - В укрытии не видеть цель — не причина (`bInCover` гасит `LostSight`; стрелять будет из точки выглядывания, R10), и
+    сектор не проверяется (он учтён в оценке точки); смена роли — причина.
+  - Точка, выбранная до назначения роли, — временная (`bProvisional`): первая роль заменяет её сразу, без удержания,
+    после срочных причин.
+  - Резерв снимается при выборе новой точки и при `OnUnPossess`.
 
 ## Настройка контента
 - Сбивание врага: компонент `Stagger` в BP врага → `Settings` (`bEnabled`, `Threshold`, `Window`, `Duration`, `Cooldown`).
 - Удержание точки и отступление: Project Settings → Game → Enemy Coordination → Tactics (`MinHoldTime`, `LostSightTime`,
   `BandTolerance`, `RetreatHealthFraction`, `RetreatBandShare`); отступает ли класс — `bCanRetreat` в BP врага
-  (Enemy → Tactics). Точки укрытий и их выбор: там же → Cover (`StandOff`, `SpotSpacing`, `PeekStep`, `ProtectAngle`, веса, высоты глаз).
+  (Enemy → Tactics), кто прячется по ролям — `CoverUse` там же; «под огнём» — `UnderFireTime`. Точки укрытий и их выбор: там же → Cover (`StandOff`, `SpotSpacing`, `PeekStep`, `ProtectAngle`, веса, высоты глаз).
 
 ## Тесты
 - `TypicalShooter.Enemies.Tactics.Reposition.*` — чистая логика R1: первая точка, удержание без причины, полоса с
@@ -266,6 +280,10 @@
   (и появившихся позже), одна точка на врага, освобождение при смерти, разрушенное / уничтоженное укрытие.
 - `TypicalShooter.Enemies.Cover.Score.Band` / `.FacesAway` / `.Prefers` / `.PickBest` — чистая оценка; `.World` (голый мир)
   — за половинной плитой выбирается дальняя от цели сторона, цель сверху (с балкона) — точки нет.
+- `TypicalShooter.Enemies.Tactics.Reposition.UnderFire` / `.Provisional` / `.InCoverKeepsHidden` — новые причины.
+- `TypicalShooter.Enemies.Cover.TakeAlways` / `.TakeUnderFire` / `.TakeNever` / `.TakeDestroyed` (голый мир с навмешем,
+  одиночный враг, половинная плита рядом) — `Always` занимает укрытие сразу, `UnderThreat` — после попадания без токена
+  (токены отключены на время теста), `Never` — нет, разрушенное укрытие — причина `CoverDestroyed` и резерв снят.
 
 ## Ограничения и грабли
 - `TypicalShooter.Enemies.Coordination.Flow` падает в полном headless-прогоне `TypicalShooter.+HarhalHexagonalGrid.`
@@ -273,6 +291,8 @@
   `TypicalShooter.Enemies.` и отдельно (3 из 3) проходит. Похоже на влияние предыдущих тестов; разобрать (открытая задача).
 
 ## Открытые задачи
+- [ ] Враг, которому укрытие нужно, но свободного подходящего не нашлось, повторно ищет его только по следующей причине
+  (смена полосы, роли и т. п.).
 - [ ] `Enemies.Spawner.UsesSpawnLocations` однажды упал («Spawned within the radius») в прогоне `Enemies.*`, повтор прошёл.
 - [ ] `Enemies.Coordination.Flow` падает только в полном прогоне (см. «Ограничения и грабли»).
 - [ ] Перебежки между укрытиями под прикрытием, подавление огнём.

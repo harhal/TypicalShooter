@@ -19,6 +19,10 @@ struct TYPICALSHOOTER_API FEnemyThreatSettings
 	/** A retreating enemy stands in this far share of its role band. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Threat", meta = (ClampMin = "0.05", ClampMax = "1"))
 	float RetreatBandShare = 0.25f;
+
+	/** Hit within this time: under fire (R4). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Threat", meta = (ClampMin = "0", Units = "s"))
+	float UnderFireTime = 2.f;
 };
 
 namespace EnemyThreat

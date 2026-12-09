@@ -170,6 +170,12 @@ bool AEnemyCharacter::IsStaggered() const
 	return Stagger && Stagger->IsStaggered();
 }
 
+bool AEnemyCharacter::IsUnderFire() const
+{
+	const float Window = GetDefault<UEnemyCoordinationSettings>()->Threat.UnderFireTime;
+	return Stagger && GetWorld()->GetTimeSeconds() - Stagger->GetLastDamageTime() < Window;
+}
+
 bool AEnemyCharacter::IsRetreating() const
 {
 	const float Fraction = GetDefault<UEnemyCoordinationSettings>()->Threat.RetreatHealthFraction;

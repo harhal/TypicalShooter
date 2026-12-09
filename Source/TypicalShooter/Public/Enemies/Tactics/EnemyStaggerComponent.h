@@ -28,6 +28,9 @@ public:
 	/** A stagger started (server). */
 	FEnemyStaggeredNative& GetStaggeredDelegate() { return StaggeredDelegate; }
 
+	/** World time of the last damage taken (enemy tactics R4: under fire). */
+	double GetLastDamageTime() const { return LastDamageTime; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -36,5 +39,6 @@ private:
 	void StartStagger();
 
 	FEnemyStaggerMeter Meter;
+	double LastDamageTime = -UE_BIG_NUMBER;
 	FEnemyStaggeredNative StaggeredDelegate;
 };

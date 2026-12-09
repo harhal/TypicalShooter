@@ -20,6 +20,8 @@ enum class EEnemyRepositionReason : uint8
 	CoverDestroyed,
 	/** Urgent: its health fell below the retreat threshold (R4). */
 	Wounded,
+	/** Urgent: hit recently while out of cover and without a token; it heads for cover (R4). */
+	UnderFire,
 	/** Urgent: the target sees it behind its cover (R11). */
 	CoverFlanked,
 	/** After the hold time: the coordinator gave it another role or sector. */
@@ -63,10 +65,15 @@ struct FEnemyRepositionInput
 	/** When it last lost sight of the target (valid while !bSeesTarget). */
 	double LostSightSince = 0.0;
 	bool bAssignmentChanged = false;
+	/** The point was picked before the coordinator gave a role: the first role replaces it without the hold time. */
+	bool bProvisional = false;
 	bool bCoverFlanked = false;
 	bool bCoverDestroyed = false;
 	bool bWounded = false;
+	bool bUnderFire = false;
 	bool bStaggered = false;
+	/** At a cover spot: hidden, not seeing the target is expected (it peeks to shoot, R10). */
+	bool bInCover = false;
 };
 
 namespace EnemyReposition

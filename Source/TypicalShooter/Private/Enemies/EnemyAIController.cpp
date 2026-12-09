@@ -216,6 +216,7 @@ void AEnemyAIController::OnPossess(APawn* InPawn)
 void AEnemyAIController::OnUnPossess()
 {
 	StateTreeAI->StopLogic(TEXT("Unpossessed"));
+	ReleaseCover();
 	Super::OnUnPossess();
 }
 

@@ -16,6 +16,8 @@ enum class EEnemyTacticalState : uint8
 	Moving,
 	/** At its stand point. */
 	Holding,
+	/** At its cover spot (R8). */
+	InCover,
 	/** Wounded: walking to the far edge of its band (R4). */
 	Retreating,
 	/** A hit staggered it: stands still, no attack (R3). */

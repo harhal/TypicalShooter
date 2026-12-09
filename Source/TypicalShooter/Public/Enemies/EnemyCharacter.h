@@ -9,6 +9,7 @@
 #include "Enemies/Coordination/EnemyRole.h"
 #include "Enemies/Coordination/EnemyRoleStand.h"
 #include "Shooting/ShotModifier.h"
+#include "Enemies/Cover/EnemyCoverUse.h"
 #include "EnemyCharacter.generated.h"
 
 class UAttackAttributeSet;
@@ -128,6 +129,13 @@ public:
 	/** Below Threat.RetreatHealthFraction it retreats to the far edge of its band (enemy tactics R4). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tactics")
 	bool bCanRetreat = true;
+
+	/** Who of this class takes cover, by role (enemy tactics R9). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tactics")
+	FEnemyCoverUseByRole CoverUse;
+
+	/** Damaged within Threat.UnderFireTime. */
+	bool IsUnderFire() const;
 
 	/** Wounded and allowed to retreat. */
 	UFUNCTION(BlueprintPure, Category = "Enemy|Tactics")

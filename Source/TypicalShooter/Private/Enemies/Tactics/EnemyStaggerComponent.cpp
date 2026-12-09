@@ -36,6 +36,10 @@ void UEnemyStaggerComponent::OnHealthChanged(const FOnAttributeChangeData& Data)
 		return;
 	}
 	const float Damage = Data.OldValue - Data.NewValue;
+	if (Damage > 0.f)
+	{
+		LastDamageTime = GetWorld()->GetTimeSeconds();
+	}
 	const float MaxHealth = Asc->GetNumericAttribute(UHealthAttributeSet::GetMaxHealthAttribute());
 	if (Meter.AddDamage(Damage, MaxHealth, GetWorld()->GetTimeSeconds(), Settings))
 	{

@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "AIController.h"
 #include "Enemies/Coordination/EnemyRole.h"
+#include "Enemies/Cover/EnemyCoverUse.h"
 #include "Enemies/EnemyPositioning.h"
 #include "Enemies/Tactics/EnemyTacticalState.h"
 #include "Math/RandomStream.h"
@@ -132,6 +133,21 @@ private:
 	/** Becoming wounded is a reason to move once (R4); a retreating enemy keeps to the far edge of its band. */
 	void TrackRetreat();
 	void ApplyRetreat(FEnemyStandQuery& Query) const;
+
+	// Cover (enemy tactics R4, R7-R9), EnemyAIControllerCover.cpp.
+	/** The class's CoverUse for its coordinated role (Never without one). */
+	EEnemyCoverUse GetCoverUse() const;
+	/** The class's CoverUse for its role says hide now. */
+	bool WantsCover() const;
+	/** Hit recently, out of cover, no token, cover allowed under threat, not yet reacted to this fire. */
+	bool IsUnderFireReaction() const;
+	/** Forgets the reaction once the fire stops. */
+	void TrackFire();
+	/** The best free cover spot for Query, reserved; false: none (and nothing reserved). */
+	bool TryCoverPoint(const FEnemyStandQuery& Query, FVector& OutPoint);
+	void ReleaseCover();
+	/** Its cover spot is gone (the cover broke). */
+	bool IsCoverLost() const;
 	/** Walks on to the next arc waypoint; notes the arrival at the stand point. */
 	void AdvanceMove(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings, double Now);
 	FEnemyRepositionInput MakeRepositionInput(const FEnemyStandQuery& Query, double Now) const;
@@ -141,6 +157,7 @@ private:
 	void HoldHere(double Now);
 	/** Staggered (R3): stands still without the token; the stagger is a reason to pick a point once it ends. */
 	void HoldStaggered();
+	void StartMoveTo(const FVector& Point, const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings, EEnemyRepositionReason Reason);
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UStateTreeAIComponent> StateTreeAI;
@@ -160,6 +177,9 @@ private:
 	bool bStaggerPending = false;
 	bool bRetreating = false;
 	bool bWoundPending = false;
+	/** The stand point is a reserved cover spot. */
+	bool bInCover = false;
+	bool bUnderFireHandled = false;
 	double LostSightSince = 0.0;
 	/** Role it had when it picked the stand point; another role is a reason to move. */
 	TOptional<EEnemyRole> StandRole;

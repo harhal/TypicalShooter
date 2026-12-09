@@ -31,6 +31,7 @@ bool AEnemyAIController::UpdatePosition(const FEnemyStandSettings& Settings)
 	}
 	const double Now = GetWorld()->GetTimeSeconds();
 	TrackRetreat();
+	TrackFire();
 	const FEnemyStandQuery Query = MakeStandQuery(Settings);
 	TrackSight(Query.bHasLineOfSight, Now);
 	AdvanceMove(Query, Settings, Now);
@@ -114,7 +115,7 @@ void AEnemyAIController::AdvanceMove(const FEnemyStandQuery& Query, const FEnemy
 	{
 		bArrived = true;
 		ArrivedTime = Now;
-		TacticalState = EEnemyTacticalState::Holding;
+		TacticalState = bInCover ? EEnemyTacticalState::InCover : EEnemyTacticalState::Holding;
 	}
 }
 
@@ -122,6 +123,7 @@ FEnemyRepositionInput AEnemyAIController::MakeRepositionInput(const FEnemyStandQ
 {
 	FEnemyRepositionInput Input;
 	Input.bHasStandPoint = bHasStandPoint;
+	Input.bProvisional = !StandRole.IsSet() && EnemyAIControllerHold::RoleOf(*this).IsSet();
 	Input.bArrived = bArrived;
 	Input.ArrivedTime = ArrivedTime;
 	Input.Now = Now;
@@ -131,7 +133,11 @@ FEnemyRepositionInput AEnemyAIController::MakeRepositionInput(const FEnemyStandQ
 	Input.LostSightSince = LostSightSince;
 	Input.bStaggered = bStaggerPending;
 	Input.bWounded = bWoundPending;
-	Input.bAssignmentChanged = EnemyAIControllerHold::RoleOf(*this) != StandRole || IsStandPointOutsideSector(Query);
+	Input.bUnderFire = IsUnderFireReaction();
+	Input.bCoverDestroyed = IsCoverLost();
+	Input.bInCover = bInCover;
+	// A cover spot was chosen with the sector in its score: only a new role moves it.
+	Input.bAssignmentChanged = EnemyAIControllerHold::RoleOf(*this) != StandRole || (!bInCover && IsStandPointOutsideSector(Query));
 	return Input;
 }
 
@@ -153,6 +159,7 @@ bool AEnemyAIController::PickStandPoint(const FEnemyStandQuery& Query, const FEn
 	LastStandChoiceTime = Now;
 	bStaggerPending = false;
 	bWoundPending = false; // the new point already keeps to the retreat band
+	bUnderFireHandled |= GetEnemy()->IsUnderFire(); // this choice already looks for cover if the fire calls for it
 	bHasStandPoint = true;
 	StandRole = EnemyAIControllerHold::RoleOf(*this);
 	if (!bSeesTarget)
@@ -160,19 +167,32 @@ bool AEnemyAIController::PickStandPoint(const FEnemyStandQuery& Query, const FEn
 		LostSightSince = Now; // give the new point time to bring the target into view
 	}
 	FVector Point;
+	ReleaseCover();
+	if (WantsCover() && TryCoverPoint(Query, Point))
+	{
+		StartMoveTo(Point, Query, Settings, Reason);
+		return true;
+	}
 	if (!EnemyPositioning::ChooseReachableStandPoint(Query, Random, [this](FVector& Candidate) { return AcceptStandPoint(Candidate); }, Point))
 	{
 		HoldHere(Now); // where it stands is good, or nothing better is reachable
 		return false;
 	}
+	StartMoveTo(Point, Query, Settings, Reason);
+	return true;
+}
+
+void AEnemyAIController::StartMoveTo(const FVector& Point, const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings,
+	const EEnemyRepositionReason Reason)
+{
 	StandPoint = Point;
 	MoveGoal = ChooseMoveGoal(Query, Settings);
 	bArrived = false;
 	TacticalState = bRetreating ? EEnemyTacticalState::Retreating : EEnemyTacticalState::Moving;
 	MoveToStandPoint(Settings);
-	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: %s, new stand point %s"), *GetNameSafe(GetPawn()),
-		*EnemyTacticalState::Describe(TacticalState, Reason), *StandPoint.ToCompactString());
-	return true;
+	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: %s, new %s %s"), *GetNameSafe(GetPawn()),
+		*EnemyTacticalState::Describe(TacticalState, Reason), bInCover ? TEXT("cover spot") : TEXT("stand point"),
+		*StandPoint.ToCompactString());
 }
 
 void AEnemyAIController::HoldHere(const double Now)

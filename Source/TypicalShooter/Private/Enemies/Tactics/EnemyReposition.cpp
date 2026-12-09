@@ -16,6 +16,10 @@ namespace EnemyReposition::Private
 		{
 			return EEnemyRepositionReason::Wounded;
 		}
+		if (Input.bUnderFire)
+		{
+			return EEnemyRepositionReason::UnderFire;
+		}
 		return Input.bCoverFlanked ? EEnemyRepositionReason::CoverFlanked : EEnemyRepositionReason::None;
 	}
 
@@ -35,7 +39,7 @@ namespace EnemyReposition::Private
 		{
 			return EEnemyRepositionReason::OutOfBand;
 		}
-		const bool bLostSight = !Input.bSeesTarget && Input.Now - Input.LostSightSince >= Settings.LostSightTime;
+		const bool bLostSight = !Input.bInCover && !Input.bSeesTarget && Input.Now - Input.LostSightSince >= Settings.LostSightTime;
 		return bLostSight ? EEnemyRepositionReason::LostSight : EEnemyRepositionReason::None;
 	}
 }
@@ -51,6 +55,10 @@ EEnemyRepositionReason EnemyReposition::Decide(const FEnemyRepositionInput& Inpu
 	{
 		return Urgent;
 	}
+	if (Input.bProvisional)
+	{
+		return EEnemyRepositionReason::AssignmentChanged;
+	}
 	const bool bHolding = Input.bArrived && Input.Now - Input.ArrivedTime < Settings.MinHoldTime;
 	return bHolding ? EEnemyRepositionReason::None : Private::SoftReason(Input, Settings);
 }
@@ -58,7 +66,8 @@ EEnemyRepositionReason EnemyReposition::Decide(const FEnemyRepositionInput& Inpu
 bool EnemyReposition::IsUrgent(const EEnemyRepositionReason Reason)
 {
 	return Reason == EEnemyRepositionReason::Staggered || Reason == EEnemyRepositionReason::CoverDestroyed
-		|| Reason == EEnemyRepositionReason::Wounded || Reason == EEnemyRepositionReason::CoverFlanked;
+		|| Reason == EEnemyRepositionReason::Wounded || Reason == EEnemyRepositionReason::UnderFire
+		|| Reason == EEnemyRepositionReason::CoverFlanked;
 }
 
 FString EnemyReposition::GetReasonName(const EEnemyRepositionReason Reason)
