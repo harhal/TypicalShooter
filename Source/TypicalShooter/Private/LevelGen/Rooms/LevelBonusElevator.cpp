@@ -6,18 +6,58 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "Net/UnrealNetwork.h"
+#include "StateIndicators/StateIndicatorComponent.h"
+#include "StateIndicators/StateIndicatorMapping.h"
 
 ALevelBonusElevator::ALevelBonusElevator()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 	PrimaryActorTick.TickInterval = SenseInterval;
+	// Replicated for its lamp row (StateIndicators R6); the logic stays on the server.
+	bReplicates = true;
+	bAlwaysRelevant = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
+	Lamps->SetupAttachment(RootComponent);
+	Lamps->SetRelativeLocation(FVector(0.f, 0.f, LampHeight));
+}
+
+void ALevelBonusElevator::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ALevelBonusElevator, State);
+}
+
+void ALevelBonusElevator::SetState(const ELevelBonusElevatorState InState)
+{
+	State = InState;
+	OnRep_State();
+}
+
+void ALevelBonusElevator::OnRep_State()
+{
+	Lamps->SetState(StateIndicatorMapping::ForBonusElevator(State));
+}
+
+void ALevelBonusElevator::FaceDoor()
+{
+	if (IsValid(Door))
+	{
+		const FVector ToDoor = Door->GetActorLocation() - GetActorLocation();
+		SetActorRotation(FRotator(0.f, ToDoor.Rotation().Yaw, 0.f));
+	}
 }
 
 void ALevelBonusElevator::BeginPlay()
 {
 	Super::BeginPlay();
+	OnRep_State();
+	if (HasAuthority())
+	{
+		FaceDoor();
+	}
 	if (!HasAuthority() || !IsValid(Arena))
 	{
 		return;
@@ -52,7 +92,7 @@ void ALevelBonusElevator::Unlock()
 	{
 		return;
 	}
-	State = ELevelBonusElevatorState::Ready;
+	SetState(ELevelBonusElevatorState::Ready);
 	if (IsValid(Door))
 	{
 		Door->Unseal();
@@ -78,7 +118,7 @@ void ALevelBonusElevator::Launch()
 	{
 		return;
 	}
-	State = ELevelBonusElevatorState::Launched;
+	SetState(ELevelBonusElevatorState::Launched);
 	SetActorTickEnabled(false);
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: descends, the boss comes"), *GetName());
 	Arena->StartFight(GetFightWaves());
@@ -94,7 +134,7 @@ void ALevelBonusElevator::OnArenaFightOver(ALevelArena* Over)
 
 void ALevelBonusElevator::OpenElevator()
 {
-	State = ELevelBonusElevatorState::Open;
+	SetState(ELevelBonusElevatorState::Open);
 	if (IsValid(Exit))
 	{
 		Exit->Open();

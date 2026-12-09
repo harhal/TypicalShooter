@@ -4,7 +4,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelBuilder.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -150,7 +150,7 @@ void ALevelRoomsBuilder::OnPuzzleSolved(const int32 Index)
 	{
 		if (ALevelArena* Arena = FindArena(Spot.Arena))
 		{
-			Arena->SpawnReward({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, ALevelBuilder::MakeContainerSeed(Layout.Seed, Spot.Reward)});
+			Arena->SpawnReward({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Spot.Reward)});
 		}
 	}
 	else if (Reward.Kind == ELevelRewardKind::Secret)

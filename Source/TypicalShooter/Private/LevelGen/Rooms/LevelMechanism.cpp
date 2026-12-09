@@ -7,6 +7,8 @@
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "PowerGrid/PowerSourceResource.h"
+#include "StateIndicators/StateIndicatorComponent.h"
+#include "StateIndicators/StateIndicatorMapping.h"
 #include "UObject/ConstructorHelpers.h"
 
 ALevelMechanism::ALevelMechanism(const FObjectInitializer& ObjectInitializer)
@@ -23,6 +25,10 @@ ALevelMechanism::ALevelMechanism(const FObjectInitializer& ObjectInitializer)
 		RootComponent = SphereCollision;
 	}
 	Body->SetupAttachment(RootComponent);
+	// Over the body (top at 120 cm).
+	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
+	Lamps->SetupAttachment(RootComponent);
+	Lamps->SetRelativeLocation(FVector(0.f, 0.f, 145.f));
 	InventoryComponent->SetGridRadius(1);
 	DisplayName = NSLOCTEXT("TypicalShooter", "LevelMechanismName", "Mechanism");
 	InactiveMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
@@ -77,4 +83,5 @@ void ALevelMechanism::OnRep_Active()
 void ALevelMechanism::UpdateBody()
 {
 	Body->SetMaterial(0, (bActive ? ActiveMaterial : InactiveMaterial).LoadSynchronous());
+	Lamps->SetState(StateIndicatorMapping::ForMechanism(bActive));
 }

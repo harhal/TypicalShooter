@@ -7,6 +7,8 @@
 #include "GameFramework/Pawn.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "StateIndicators/StateIndicatorComponent.h"
+#include "StateIndicators/StateIndicatorMapping.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace LevelLiftImpl
@@ -55,6 +57,10 @@ ALevelLift::ALevelLift()
 			Gates.Add(MakeBox(FName(*FString::Printf(TEXT("Gate%d_%d"), Floor, Face)), RootComponent));
 		}
 	}
+	LowerLamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("LowerLamps"));
+	LowerLamps->SetupAttachment(RootComponent);
+	UpperLamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("UpperLamps"));
+	UpperLamps->SetupAttachment(RootComponent);
 	PlatformMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
 	GateMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
 }
@@ -236,6 +242,21 @@ void ALevelLift::UpdateLayout()
 		Gate->SetMaterial(0, GateLook);
 	}
 	UpdateGates(true);
+	PlaceLamps();
+}
+
+void ALevelLift::PlaceLamps()
+{
+	UStateIndicatorComponent* Rows[] = { LowerLamps, UpperLamps };
+	for (int32 Floor = 0; Floor < 2; ++Floor)
+	{
+		const int32 Mask = GetOpenMask(Floor);
+		const int32 Face = Mask ? FMath::CountTrailingZeros(static_cast<uint32>(Mask)) : 0;
+		const FVector Out = LevelLiftImpl::FaceDir(Face) * LampOut;
+		// Lamps lie along the row's Y: yaw of the face lays them along its side.
+		Rows[Floor]->SetRelativeLocationAndRotation(GetOpening(Floor, Face) + Out + FVector(0.f, 0.f, LampHeight), FRotator(0.f, 60.f * Face, 0.f));
+		Rows[Floor]->SetState(Mask ? EStateIndicator::Working : EStateIndicator::Hidden);
+	}
 }
 
 void ALevelLift::UpdateMotion()

@@ -9,6 +9,7 @@
 
 class UMaterialInterface;
 class UStaticMeshComponent;
+class UStateIndicatorComponent;
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelLift : public AActor
@@ -61,6 +62,9 @@ public:
 	/** The gate of Floor's Face (hidden and passable for a face without an opening). */
 	UStaticMeshComponent* GetGate(int32 Floor, int32 Face) const { return Gates[Floor * FaceCount + Face]; }
 
+	/** Lamp rows over the first opening of the lower / upper floor (StateIndicators R6). */
+	TArray<UStateIndicatorComponent*> GetIndicators() const { return { LowerLamps, UpperLamps }; }
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lift")
 	TSoftObjectPtr<UMaterialInterface> PlatformMaterial;
 
@@ -86,6 +90,8 @@ private:
 	void UpdateMotion();
 	/** Shows and blocks the gates of open faces on floors the platform is not at; bForce = also the unchanged ones. */
 	void UpdateGates(bool bForce);
+	/** Puts each floor's lamp row over its first opening. */
+	void PlaceLamps();
 
 	UFUNCTION()
 	void OnRep_Openings();
@@ -95,6 +101,12 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Lift")
 	TArray<TObjectPtr<UStaticMeshComponent>> PlatformParts;
+
+	UPROPERTY(VisibleAnywhere, Category = "Lift")
+	TObjectPtr<UStateIndicatorComponent> LowerLamps;
+
+	UPROPERTY(VisibleAnywhere, Category = "Lift")
+	TObjectPtr<UStateIndicatorComponent> UpperLamps;
 
 	/** Gates[Floor * FaceCount + Face]. */
 	UPROPERTY(VisibleAnywhere, Category = "Lift")
@@ -125,4 +137,7 @@ private:
 	static constexpr float GateThickness = 20.f;
 	/** How far feet may be off the platform / floor to count as standing there. */
 	static constexpr float StandTolerance = 60.f;
+	/** Lamp rows: above a doorway-high opening, a bit outside the shaft. */
+	static constexpr float LampHeight = 320.f;
+	static constexpr float LampOut = 30.f;
 };

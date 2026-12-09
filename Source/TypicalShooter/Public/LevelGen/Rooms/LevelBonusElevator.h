@@ -14,6 +14,7 @@ class AItemsContainer;
 class ALevelDoor;
 class ALevelExit;
 class ULootTable;
+class UStateIndicatorComponent;
 
 UENUM()
 enum class ELevelBonusElevatorState : uint8
@@ -36,6 +37,7 @@ class TYPICALSHOOTER_API ALevelBonusElevator : public AActor
 public:
 	ALevelBonusElevator();
 
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Tick(float DeltaSeconds) override;
 
 	// Set by the builder before FinishSpawning.
@@ -71,6 +73,9 @@ public:
 	ELevelBonusElevatorState GetState() const { return State; }
 	AItemsContainer* GetRewardContainer() const { return RewardContainer; }
 
+	/** Lamp row in the elevator, facing its door (StateIndicators R6). */
+	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
+
 	/** The waves of the fight after the descent: the boss alone. */
 	TArray<FEnemyWave> GetFightWaves() const;
 
@@ -88,11 +93,24 @@ private:
 	void Launch();
 	void OnArenaFightOver(ALevelArena* Over);
 	void OpenElevator();
+	void SetState(ELevelBonusElevatorState InState);
+	/** Server: turns the elevator to face its door (the lamp row then lies across the doorway). */
+	void FaceDoor();
+
+	UFUNCTION()
+	void OnRep_State();
+
+	UPROPERTY(VisibleAnywhere, Category = "Bonus Elevator")
+	TObjectPtr<UStateIndicatorComponent> Lamps;
 
 	UPROPERTY(Transient)
 	TObjectPtr<AItemsContainer> RewardContainer;
 
+	UPROPERTY(ReplicatedUsing = OnRep_State)
 	ELevelBonusElevatorState State = ELevelBonusElevatorState::Waiting;
+
+	/** Lamp row height above the elevator floor: over the doorway. */
+	static constexpr float LampHeight = 350.f;
 
 	/** Players are sensed this often. */
 	static constexpr float SenseInterval = 0.25f;

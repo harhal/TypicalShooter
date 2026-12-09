@@ -6,6 +6,8 @@
 #include "GameFramework/Pawn.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "StateIndicators/StateIndicatorComponent.h"
+#include "StateIndicators/StateIndicatorMapping.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace LevelDoorImpl
@@ -43,6 +45,10 @@ ALevelDoor::ALevelDoor()
 	{
 		Bars.Add(MakeBox(FName(*FString::Printf(TEXT("Bar%d"), Index))));
 	}
+	FrontLamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("FrontLamps"));
+	FrontLamps->SetupAttachment(RootComponent);
+	BackLamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("BackLamps"));
+	BackLamps->SetupAttachment(RootComponent);
 	ClosedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
 	LockedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
 	SecretMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray_Round.MI_PrototypeGrid_Gray_Round")));
@@ -66,6 +72,8 @@ void ALevelDoor::OnConstruction(const FTransform& Transform)
 		const float Y = Size.X * ((Index + 0.5f) / Bars.Num() - 0.5f);
 		LevelDoorImpl::Shape(*Bars[Index], FVector(0.f, Y, Size.Y * 0.5f), FVector(Thickness, Size.X / (Bars.Num() * 3.f), Size.Y));
 	}
+	FrontLamps->SetRelativeLocation(FVector(LampDepth, 0.f, Size.Y + LampHeight));
+	BackLamps->SetRelativeLocation(FVector(-LampDepth, 0.f, Size.Y + LampHeight));
 	UpdateVisuals();
 }
 
@@ -90,12 +98,14 @@ void ALevelDoor::SetArenaLocked(const bool bLocked)
 {
 	bArenaLocked = bLocked;
 	UpdateOpen();
+	UpdateVisuals();
 }
 
 void ALevelDoor::Unseal()
 {
 	bUnsealed = true;
 	UpdateOpen();
+	UpdateVisuals();
 }
 
 bool ALevelDoor::IsAuto() const
@@ -175,4 +185,7 @@ void ALevelDoor::UpdateVisuals()
 		Bar->SetCollisionEnabled(bBroken ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 		Bar->SetMaterial(0, LockedMaterial.LoadSynchronous());
 	}
+	const EStateIndicator Indicator = StateIndicatorMapping::ForDoor(State, bArenaLocked, bUnsealed);
+	FrontLamps->SetState(Indicator);
+	BackLamps->SetState(Indicator);
 }

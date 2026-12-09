@@ -5,10 +5,9 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMesh.h"
 #include "GameFramework/GameStateBase.h"
 #include "Net/UnrealNetwork.h"
-#include "UObject/ConstructorHelpers.h"
+#include "StateIndicators/StateIndicatorComponent.h"
 
 AArenaPuzzle::AArenaPuzzle()
 {
@@ -17,10 +16,8 @@ AArenaPuzzle::AArenaPuzzle()
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	LampMesh = Cube.Object;
-	LitMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
-	UnlitMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
+	Indicator = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
+	Indicator->SetupAttachment(RootComponent);
 }
 
 void AArenaPuzzle::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -31,6 +28,8 @@ void AArenaPuzzle::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 
 void AArenaPuzzle::BeginPlay()
 {
+	Indicator->LampSpacing = LampSpacing;
+	Indicator->LampScale = LampScale;
 	Super::BeginPlay();
 	if (HasAuthority())
 	{
@@ -220,29 +219,18 @@ void AArenaPuzzle::OnRep_Progress()
 void AArenaPuzzle::UpdateLamps()
 {
 	const TArray<EArenaLampState> States = ArenaPuzzleLamps::GetStates(Progress);
-	while (Lamps.Num() < States.Num())
-	{
-		UStaticMeshComponent* Lamp = NewObject<UStaticMeshComponent>(this);
-		Lamp->SetStaticMesh(LampMesh);
-		Lamp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Lamp->SetupAttachment(RootComponent);
-		Lamp->SetRelativeScale3D(LampScale);
-		Lamp->RegisterComponent();
-		Lamps.Add(Lamp);
-	}
-	const float Offset = -0.5f * LampSpacing * (States.Num() - 1);
-	const float Now = GetSyncedTime();
 	const float TimedInterval = ArenaPuzzleLamps::GetBlinkInterval(GetTimeLeft(), Progress.TimeLimit);
-	bool bBlinking = false;
-	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
+	TArray<float> Intervals;
+	for (int32 Index = 0; Index < States.Num(); ++Index)
 	{
-		const EArenaLampState State = States.IsValidIndex(Index) ? States[Index] : EArenaLampState::Off;
 		const bool bFollowUpLamp = Progress.bFollowUp && Index == Progress.Triggers;
-		const float Interval = bFollowUpLamp ? ArenaPuzzleLamps::FollowUpInterval : TimedInterval;
-		bBlinking |= State == EArenaLampState::Blinking;
-		Lamps[Index]->SetRelativeLocation(FVector(0.f, Offset + LampSpacing * Index, 0.f));
-		Lamps[Index]->SetVisibility(States.IsValidIndex(Index));
-		Lamps[Index]->SetMaterial(0, (ArenaPuzzleLamps::IsLit(State, Interval, Now) ? LitMaterial : UnlitMaterial).LoadSynchronous());
+		Intervals.Add(bFollowUpLamp ? ArenaPuzzleLamps::FollowUpInterval : TimedInterval);
 	}
-	SetActorTickEnabled(bBlinking || (HasAuthority() && Progress.IsTiming()));
+	Indicator->SetProgress(States, Intervals);
+	SetActorTickEnabled(Progress.IsTiming());
+}
+
+const TArray<TObjectPtr<UStaticMeshComponent>>& AArenaPuzzle::GetLamps() const
+{
+	return Indicator->GetLamps();
 }

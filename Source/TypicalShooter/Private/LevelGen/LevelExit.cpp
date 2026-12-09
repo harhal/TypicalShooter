@@ -9,6 +9,8 @@
 #include "LevelGen/LevelBiome.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "StateIndicators/StateIndicatorComponent.h"
+#include "StateIndicators/StateIndicatorMapping.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace LevelExitText
@@ -52,6 +54,10 @@ ALevelExit::ALevelExit()
 	Hologram = CreateDefaultSubobject<UExitHologramComponent>(TEXT("Hologram"));
 	Hologram->SetupAttachment(RootComponent);
 	Hologram->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
+
+	// State lamps between the door and the sign, on the player's side (StateIndicators R6).
+	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
+	Lamps->SetupAttachment(RootComponent);
 
 	InteractionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("InteractionSphere"));
 	InteractionSphere->SetupAttachment(RootComponent);
@@ -115,6 +121,7 @@ void ALevelExit::OnConstruction(const FTransform& Transform)
 	Door->SetRelativeScale3D(FVector(0.2f, DoorSize.X / 100.f, DoorSize.Y / 100.f));
 	Sign->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 40.f));
 	Hologram->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 240.f)); // above the up to three sign lines
+	Lamps->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 15.f));
 	UpdateDoor();
 	UpdateSign();
 }
@@ -151,4 +158,5 @@ void ALevelExit::OnRep_Open()
 void ALevelExit::UpdateDoor()
 {
 	Door->SetMaterial(0, (bOpen ? OpenMaterial : ClosedMaterial).LoadSynchronous());
+	Lamps->SetState(StateIndicatorMapping::ForExit(bOpen));
 }

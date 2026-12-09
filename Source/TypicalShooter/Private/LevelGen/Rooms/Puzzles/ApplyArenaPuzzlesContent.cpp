@@ -24,16 +24,15 @@ namespace ArenaPuzzlesContentImpl
 	}
 }
 
-void ArenaPuzzlesContent::Fill(FLevelRoomsBiome& Rooms, UMaterialInterface* Decor, UMaterialInterface* Lit, UMaterialInterface* Unlit)
+void ArenaPuzzlesContent::Fill(FLevelRoomsBiome& Rooms, UMaterialInterface* Decor, UMaterialInterface* Lit)
 {
 	using namespace ArenaPuzzlesContentImpl;
 	Rooms.TargetTrigger = MakeTrigger<AArenaTargetTrigger>(TEXT("BP_PuzzleTrigger_Target"), Decor, Lit);
 	Rooms.DestructibleTrigger = MakeTrigger<AArenaDestructibleTrigger>(TEXT("BP_PuzzleTrigger_Destructible"), Decor, Lit);
 	Rooms.ButtonTrigger = MakeTrigger<AArenaButtonTrigger>(TEXT("BP_PuzzleTrigger_Button"), Decor, Lit);
-	Rooms.PuzzleClass = TSoftClassPtr<AArenaPuzzle>(LevelGenContent::MakePrefab<AArenaPuzzle>(TEXT("BP_ArenaPuzzle"), [Lit, Unlit](AArenaPuzzle& Puzzle)
+	Rooms.PuzzleClass = TSoftClassPtr<AArenaPuzzle>(LevelGenContent::MakePrefab<AArenaPuzzle>(TEXT("BP_ArenaPuzzle"), [](AArenaPuzzle& Puzzle)
 	{
-		Puzzle.LitMaterial = Lit;
-		Puzzle.UnlitMaterial = Unlit;
+		// Lamps: the indicator's own material in the interactive colour (StateIndicators R3a).
 		// Readable from across the arena (art direction: contrast).
 		Puzzle.LampScale = FVector(0.35f);
 		Puzzle.LampSpacing = 60.f;

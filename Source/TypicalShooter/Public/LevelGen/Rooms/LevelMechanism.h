@@ -10,6 +10,7 @@
 
 class UMaterialInterface;
 class UStaticMeshComponent;
+class UStateIndicatorComponent;
 class ALevelMechanism;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelMechanismChanged, ALevelMechanism*);
@@ -43,6 +44,9 @@ public:
 	/** Server: whenever IsActive changes. */
 	FOnLevelMechanismChanged& GetActiveChangedDelegate() { return ActiveChanged; }
 
+	/** Lamp row over the body (StateIndicators R6). */
+	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
+
 	/** Server: re-checks the contents (also done on every layout change of the inventory). */
 	void Refresh();
 
@@ -60,6 +64,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Mechanism")
 	TObjectPtr<UStaticMeshComponent> Body;
+
+	UPROPERTY(VisibleAnywhere, Category = "Mechanism")
+	TObjectPtr<UStateIndicatorComponent> Lamps;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Active)
 	bool bActive = false;
