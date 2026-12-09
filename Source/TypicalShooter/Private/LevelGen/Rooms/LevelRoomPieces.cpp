@@ -82,7 +82,7 @@ namespace LevelRoomPiecesImpl
 		const bool bLowerStairs = Stairs && OtherEnd.Layer > Cell.Layer;
 		if (!bUpperStairs)
 		{
-			Pieces.Add({ELevelRoomPieceKind::Floor, Cell, ELevelCellDir::Right, Kind});
+			Pieces.Add({Layout.IsGrate(Cell) ? ELevelRoomPieceKind::Grate : ELevelRoomPieceKind::Floor, Cell, ELevelCellDir::Right, Kind});
 		}
 		const TArray<ELevelCellDir> Inner = Layout.GetInnerFaces(Cell);
 		// A lift shaft (R2a) is walled by the faces of both cells: no ramp, no chamfers, open above.

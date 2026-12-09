@@ -24,6 +24,8 @@ enum class ELevelRoomPieceKind : uint8
 	Chamfer,
 	/** A low railing with a gap on an overlook face (LevelStructures R12), listed from the upper cell. */
 	Railing,
+	/** A grated floor in place of Floor (LevelStructures R13): walkable, sight and shots pass. */
+	Grate,
 };
 
 struct TYPICALSHOOTER_API FLevelRoomPiece

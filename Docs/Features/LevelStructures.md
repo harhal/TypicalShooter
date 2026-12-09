@@ -133,7 +133,7 @@
 - [x] 12. Высокие комнаты: воздух над комнатой в раскладке (R11) — тест: `LevelRooms.Vertical.TallRooms`
 - [x] 13. Балконы и подвешенные коридоры, прыжок вниз не ломает маршрут (R12, R14) — тест: `LevelRooms.Vertical.Overlooks`
 - [x] 14. Куски вертикали: без пола над воздухом, стены на 2 слоя, перила (R11, R12) — тест: `LevelRooms.Build.Vertical`
-- [ ] 15. Решётчатый пол: раскладка, куски, коллизия (ходьба да, выстрелы и видимость насквозь) (R13) — тесты: `LevelRooms.Build.Grates`, `LevelRooms.Grate.Collision`
+- [x] 15. Решётчатый пол: раскладка, куски, коллизия (ходьба да, выстрелы и видимость насквозь) (R13) — тесты: `LevelRooms.Build.Grates`, `LevelRooms.Grate.Collision`
 - [ ] 16. Контент и PIE: заготовки, `Lvl_Rooms` — магазин, укрытия, балкон в `LevelRooms.Flow` + скриншоты (R16)
 
 ## Как устроено
@@ -248,6 +248,14 @@
   перил открытыми (не закрывают их). Сборщик ставит перила префабом биома `Rooms.Railing` (нет — `ALevelRailing`:
   две балки ~1 м по краям грани, проём `GapShare` посередине, BlockAll); стиль арены берётся и для стен её воздуха.
 
+- **Решётки** (`LevelRoomVertical.h`, `LevelGrate.h`): `LevelRooms::PlaceGrates` после балконов, поток
+  `Hash(сид, "LevelRoomGrates")`, бросок `GrateShare` (0.25) на каждую клетку блоков по порядку; годится пол между двумя
+  блоками (клетка и клетка под ней — клетки блоков, ни одна не лестница, ни одна не тайная комната) →
+  `FLevelRoomLayout::Grates` / `IsGrate`. Кусок `ELevelRoomPieceKind::Grate` вместо `Floor` (материал пола темы).
+  Сборщик ставит префаб биома `Rooms.Grate` (нет — `ALevelGrate`): видимые тонкие балки поперёк гекса без коллизии
+  (сквозь щели видно) + невидимый гекс из трёх плит, верх на 0: BlockAll, но Visibility / Camera / Projectile —
+  Ignore (видимость врагов и выстрелы проходят, пешки стоят).
+
 ## Настройка контента
 Серый контент генерирует `UnrealEditor-Cmd <uproject> -run=ApplyLevelGenContent -unattended -nopause`
 (`ApplyLevelRoomsContent.cpp`): `/Game/LevelGen/GreyBox/BP_GreyRoom_Chamfer` (материал стен граней) прописывается в
@@ -316,7 +324,11 @@
 - `TypicalShooter.LevelRooms.Build.Vertical` (`LevelRoomsBuildVerticalTest.cpp`, 40 сидов, шанс 1 + сборщик в голом
   мире) — в воздухе только стены, на каждой грани воздуха кроме своего воздуха ровно одна стена / перила, перила ровно на
   балконах, скосы коридора-балкона оставляют перила открытыми; сборщик ставит `ALevelRailing` на каждый балкон.
-  `Build.Pieces` теперь проверяет плоский уровень (`TallRoomChance = 0`), `Build.Chamfers` считает перила открытыми.
+  `Build.Pieces` теперь проверяет плоский уровень (`TallRoomChance = 0`, `GrateShare = 0`), `Build.Chamfers` считает перила открытыми.
+- `TypicalShooter.LevelRooms.Build.Grates` (`LevelRoomsGratesTest.cpp`, 40 сидов) — доля 1: решётка ровно на каждом
+  полу между двумя блоками, кусок `Grate` вместо `Floor`; доля 0 — нет решёток; решётки встречаются.
+- `TypicalShooter.LevelRooms.Grate.Collision` (там же, голый мир) — линии Visibility / Camera сквозь `ALevelGrate`
+  проходят, капсула профиля Pawn встаёт на верх (Z 0), сфера с откликами коллизии `AShotProjectile` проходит.
 - `TypicalShooter.LevelRooms.LiftsBuilt` (`LevelRoomsLiftsBuiltTest.cpp`, голый мир, доля лифтов 1, сид 7) — лифт на
   каждую лестницу-лифт, на полу нижней клетки, проёмы = открытые грани нижней / верхней клетки (на обоих слоях есть),
   подъём = высота слоя, размер = клетка; клиент лифтов не ставит; перестройка удаляет старые.

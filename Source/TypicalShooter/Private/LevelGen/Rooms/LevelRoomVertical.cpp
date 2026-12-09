@@ -28,6 +28,16 @@ namespace LevelRoomVerticalImpl
 		return Air;
 	}
 
+	/** A floor between two blocks: Cell and the one below are blocks' cells, no stairs, no secret room. */
+	bool CanBeGrate(const FLevelRoomLayout& Layout, const FLevelCell& Cell)
+	{
+		const FLevelCell Below = LevelCells::GetNeighbor(Cell, ELevelCellDir::Down);
+		const int32 Upper = Layout.GetBlockAt(Cell);
+		const int32 Lower = Layout.GetBlockAt(Below);
+		return Upper != INDEX_NONE && Lower != INDEX_NONE && !Layout.IsStairCell(Cell) && !Layout.IsStairCell(Below)
+			&& Layout.Blocks[Upper].Kind != ELevelRoomKind::Secret && Layout.Blocks[Lower].Kind != ELevelRoomKind::Secret;
+	}
+
 	/** Cell may look down on Room: a normal room / corridor cell without stairs, Room not of a later zone. */
 	bool CanOverlook(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const int32 Room)
 	{
@@ -59,6 +69,23 @@ namespace LevelRooms
 			if (!Air.IsEmpty())
 			{
 				Layout.AddAir(Id, Air);
+			}
+		}
+	}
+
+	void PlaceGrates(FLevelRoomLayout& Layout, const float GrateShare)
+	{
+		FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomGrates")))));
+		Layout.Grates.Reset();
+		for (const FLevelBlock& Block : Layout.Blocks)
+		{
+			for (const FLevelCell& Cell : Block.Cells)
+			{
+				const bool bRoll = Random.FRand() < GrateShare;
+				if (bRoll && LevelRoomVerticalImpl::CanBeGrate(Layout, Cell))
+				{
+					Layout.Grates.Add(Cell);
+				}
 			}
 		}
 	}

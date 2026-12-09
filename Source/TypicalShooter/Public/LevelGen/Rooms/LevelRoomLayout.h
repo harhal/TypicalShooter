@@ -210,6 +210,10 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	TArray<FLevelCoverSpot> Covers;
 	/** Railing faces over tall rooms (LevelStructures R12). */
 	TArray<FLevelOverlook> Overlooks;
+	/** Cells whose floor is a grate (LevelStructures R13). */
+	TArray<FLevelCell> Grates;
+
+	bool IsGrate(const FLevelCell& Cell) const { return Grates.Contains(Cell); }
 
 	/** Inside the space and taken by neither a block nor a tall room's air. */
 	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell) && !AirBlocks.Contains(Cell); }

@@ -96,6 +96,10 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<AActor> Railing;
 
+	/** A grated floor, placed like Floor (LevelStructures R13); None = ALevelGrate. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<AActor> Grate;
+
 	/** Wall decor in cut corridor corners (LevelStructures R1a): a niche prefab filling a CorridorDecorWidth gap in a
 	 *  chamfer, origin = the gap's middle on the floor, +X into the corridor, going back along -X; not scaled. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")

@@ -8,7 +8,8 @@ const TSoftObjectPtr<UMaterialInterface>& FLevelVisualTheme::GetMaterial(const E
 {
 	switch (Kind)
 	{
-	case ELevelRoomPieceKind::Floor: return FloorMaterial;
+	case ELevelRoomPieceKind::Floor:
+	case ELevelRoomPieceKind::Grate: return FloorMaterial;
 	case ELevelRoomPieceKind::Ramp: return RampMaterial;
 	case ELevelRoomPieceKind::Doorway: return DoorwayMaterial;
 	case ELevelRoomPieceKind::Stripe: return StripeMaterial;
