@@ -9,6 +9,7 @@
 #include "Enemies/Coordination/EnemySectors.h"
 #include "Enemies/Coordination/EnemyTokenCount.h"
 #include "Enemies/Coordination/EnemyTokenPool.h"
+#include "Enemies/Tactics/EnemyReposition.h"
 #include "EnemyCoordinationSettings.generated.h"
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Enemy Coordination"))
@@ -46,4 +47,8 @@ public:
 	/** Sectors around the target; flankers stay out of its view. */
 	UPROPERTY(Config, EditAnywhere, Category = "Sectors", meta = (ShowOnlyInnerProperties))
 	FEnemySectorSettings Sectors;
+
+	/** When an enemy leaves its stand point (enemy tactics R1). */
+	UPROPERTY(Config, EditAnywhere, Category = "Tactics", meta = (ShowOnlyInnerProperties))
+	FEnemyRepositionSettings Reposition;
 };

@@ -50,46 +50,6 @@ void AEnemyAIController::UpdateFire()
 	}
 }
 
-bool AEnemyAIController::UpdatePosition(const FEnemyStandSettings& Settings)
-{
-	const AEnemyCharacter* Enemy = GetEnemy();
-	if (!Enemy || !Target)
-	{
-		return false;
-	}
-	const double Now = GetWorld()->GetTimeSeconds();
-	const bool bMoving = GetMoveStatus() == EPathFollowingStatus::Moving;
-	// An arc waypoint is only a step on the way: pick the next one before arriving, so the enemy keeps running.
-	const bool bNearWaypoint = !MoveGoal.Equals(StandPoint, 1.f)
-		&& FVector::Dist2D(Enemy->GetActorLocation(), MoveGoal) < Settings.AcceptanceRadius + 150.f;
-	if (bMoving && !bNearWaypoint && Now - LastStandChoiceTime < Settings.RepathInterval)
-	{
-		return false;
-	}
-
-	FEnemyStandQuery Query;
-	Query.Self = Enemy->GetActorLocation();
-	Query.Target = Target->GetActorLocation();
-	Query.MinDistance = Settings.MinDistance;
-	Query.MaxDistance = FMath::Max(Settings.MinDistance, Settings.MaxDistance);
-	Query.JitterDegrees = Settings.JitterDegrees;
-	Query.FlankDegrees = Settings.FlankDegrees;
-	Query.bHasLineOfSight = Enemy->CanShootAt(Target);
-	ApplyCoordination(Query);
-	LastStandChoiceTime = Now;
-	if (!EnemyPositioning::ChooseReachableStandPoint(Query, Random, [this](FVector& Point) { return AcceptStandPoint(Point); }, StandPoint))
-	{
-		if (bMoving)
-		{
-			StopMovement(); // reached the band on the way
-		}
-		return false;
-	}
-	MoveGoal = ChooseMoveGoal(Query, Settings);
-	MoveToStandPoint(Settings);
-	return true;
-}
-
 FVector AEnemyAIController::ChooseMoveGoal(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings) const
 {
 	// Around the target along the band rather than through it: the next arc waypoint (a smaller step if that one has no

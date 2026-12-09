@@ -1,5 +1,5 @@
 // Debug drawing of the enemy coordination (server world), toggled by TypicalShooter.Enemies.Debug.Coordination 1:
-// role and token above each enemy, a line to its stand point, the sector rays around each target and its flank view cone.
+// role, token, state and last reposition reason above each enemy, a line to its stand point, the sector rays around each target and its flank view cone.
 
 #pragma once
 

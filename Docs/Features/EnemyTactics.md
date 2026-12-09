@@ -1,6 +1,6 @@
 # Тактика и типы противников: укрытия, понятные состояния, реакции, новые типы
 
-**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): итерация 1 из 25 — решение о смене позиции (чистая логика).
+**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): итерации 1–2 из 25: враг держит точку и меняет её только по причине; состояние и причина видны в отладке.
 
 ## Что это
 Следующая итерация [врагов](Enemies.md) и [координатора](EnemyCoordination.md). Враги перестают дёргаться:
@@ -143,7 +143,7 @@
 **Блок A — понятные состояния и реакции**
 - [x] 1. Решение о смене позиции: причины, минимальное удержание, чистая функция (R1) — тест:
   `TypicalShooter.Enemies.Tactics.Reposition.*`
-- [ ] 2. Контроллер держит точку по R1; состояние и причина в отладочной отрисовке и логе (R1, R2) — тест:
+- [x] 2. Контроллер держит точку по R1; состояние и причина в отладочной отрисовке и логе (R1, R2) — тест:
   `TypicalShooter.Enemies.Tactics.HoldsPoint`, `.DebugText`
 - [ ] 3. Сбивание: накопитель урона (чистый) + реакция врага (атака прервана, токен отдан, стоит) (R3) — тест:
   `TypicalShooter.Enemies.Tactics.Stagger.*`
@@ -197,8 +197,17 @@
   FEnemyRepositionSettings)` → `EEnemyRepositionReason` (`None` = держать точку и идти к ней дальше). Нет точки →
   `NoStandPoint`. Срочные причины действуют сразу, по приоритету: `Staggered` > `CoverDestroyed` > `Wounded` >
   `CoverFlanked`. Мягкие ждут, пока враг продержит достигнутую точку `MinHoldTime` (пока он идёт, они действуют
-  сразу): `AssignmentChanged` > `OutOfBand` (расстояние от цели до **точки**, а не до врага, вне полосы роли больше
+  сразу): `AssignmentChanged` (другая роль или точка вне своего сектора) > `OutOfBand` (расстояние от цели до **точки**, а не до врага, вне полосы роли больше
   чем на `BandTolerance`) > `LostSight` (цель не видна `LostSightTime`). `GetReasonName` — имя для отладки и лога.
+  Настройки — `UEnemyCoordinationSettings::Reposition` (Project Settings → Game → Enemy Coordination → Tactics).
+- **Удержание точки в контроллере** (`EnemyAIControllerHold.cpp`): `UpdatePosition` каждый тик собирает запрос
+  (`MakeStandQuery`: полоса и сектор роли), следит за видимостью (`LostSightSince`), ведёт по дуге и отмечает приход
+  (`AdvanceMove`), спрашивает `Decide`. Пока враг идёт, причина обрабатывается не чаще `RepathInterval`. По причине —
+  `PickStandPoint`: новая точка (`ChooseReachableStandPoint`) или, если там, где враг стоит, уже хорошо (или лучшей
+  достижимой нет), `HoldHere` — точкой становится место врага. Больше нет перевыбора случайной точки по таймеру.
+- **Состояние** (`Tactics/EnemyTacticalState.h`, R2): `EEnemyTacticalState` Idle / Moving / Holding,
+  `AEnemyAIController::GetTacticalState` / `GetLastRepositionReason`; `EnemyTacticalState::Describe` → `HOLD (OutOfBand)`.
+  Отладочная отрисовка координации пишет эту строку под ролью; смена точки пишется в лог `LogTypicalShooter` Verbose.
 
 ## Настройка контента
 _Будет заполнено._
@@ -206,12 +215,17 @@ _Будет заполнено._
 ## Тесты
 - `TypicalShooter.Enemies.Tactics.Reposition.*` — чистая логика R1: первая точка, удержание без причины, полоса с
   допуском, `MinHoldTime`, потеря видимости, приоритет срочных причин, имена причин.
+- `TypicalShooter.Enemies.Tactics.HoldsPoint` / `.HoldsMinTime` (голый мир) — по пути точка не перевыбирается, малый шаг
+  цели не сдвигает врага, после прихода точка держится `MinHoldTime`, затем новая с причиной `OutOfBand`;
+  `.DebugText` — строка состояния.
 
 ## Ограничения и грабли
-- `TypicalShooter.Enemies.Coordination.Flow` (до этой фичи) изредка падает в полном headless-прогоне («The four spread
-  around the player» за 15 с), отдельно проходит. Следить: итерация 2 меняет, как враг выбирает точку.
+- `TypicalShooter.Enemies.Coordination.Flow` падает в полном headless-прогоне `TypicalShooter.+HarhalHexagonalGrid.`
+  («The four spread around the player» за 15 с) — и до изменений контроллера (итерация 1), и после итерации 2; в прогоне
+  `TypicalShooter.Enemies.` и отдельно (3 из 3) проходит. Похоже на влияние предыдущих тестов; разобрать (открытая задача).
 
 ## Открытые задачи
+- [ ] `Enemies.Coordination.Flow` падает только в полном прогоне (см. «Ограничения и грабли»).
 - [ ] Перебежки между укрытиями под прикрытием, подавление огнём.
 - [ ] Уклонение, прыжки с балконов.
 

@@ -6,6 +6,8 @@
 #include "CoreMinimal.h"
 #include "AIController.h"
 #include "Enemies/Coordination/EnemyRole.h"
+#include "Enemies/EnemyPositioning.h"
+#include "Enemies/Tactics/EnemyTacticalState.h"
 #include "Math/RandomStream.h"
 #include "EnemyAIController.generated.h"
 
@@ -40,7 +42,7 @@ struct TYPICALSHOOTER_API FEnemyStandSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement", meta = (ClampMin = 5, ClampMax = 180))
 	float ArcStepDegrees = 45.f;
 
-	/** While moving, the stand point is chosen again after this many seconds (the target moves too). */
+	/** While walking, a reason to pick another stand point is acted on at most this often (the target moves too). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement", meta = (ClampMin = 0.1))
 	float RepathInterval = 1.5f;
 };
@@ -69,8 +71,8 @@ public:
 	void UpdateFire();
 
 	/**
-	 * Keep within the distance band of the target: when idle (or RepathInterval elapsed) choose a stand point and move there.
-	 * Returns true when a new move was started.
+	 * Keep within the distance band of the target: walk to the stand point and hold it; pick a new one only for a reason
+	 * (EnemyReposition::Decide, R1). Returns true when a new move was started.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Enemy AI")
 	bool UpdatePosition(const FEnemyStandSettings& Settings);
@@ -82,6 +84,14 @@ public:
 	/** Where the enemy is walking right now: the stand point, or an arc waypoint around the target on the way to it. */
 	UFUNCTION(BlueprintPure, Category = "Enemy AI")
 	FVector GetMoveGoal() const { return MoveGoal; }
+
+	/** What the enemy is doing now (R2). */
+	UFUNCTION(BlueprintPure, Category = "Enemy AI")
+	EEnemyTacticalState GetTacticalState() const { return TacticalState; }
+
+	/** Why it picked its current stand point (R1, R2). */
+	UFUNCTION(BlueprintPure, Category = "Enemy AI")
+	EEnemyRepositionReason GetLastRepositionReason() const { return LastRepositionReason; }
 
 	/** Role the director gave this enemy; false when it is not coordinated (no target). */
 	bool GetCoordinatedRole(EEnemyRole& OutRole) const;
@@ -108,13 +118,24 @@ protected:
 private:
 	AEnemyCharacter* GetEnemy() const;
 	void MoveToStandPoint(const FEnemyStandSettings& Settings);
-	FVector ChooseMoveGoal(const struct FEnemyStandQuery& Query, const FEnemyStandSettings& Settings) const;
+	FVector ChooseMoveGoal(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings) const;
 	/** Role band, waiting behaviour and sector from the director, when it coordinates this enemy. */
-	void ApplyCoordination(struct FEnemyStandQuery& Query) const;
+	void ApplyCoordination(FEnemyStandQuery& Query) const;
 	/** Stand point filter: on the navmesh (snapped onto it) and with room for the capsule next to level geometry. */
 	bool AcceptStandPoint(FVector& Point) const;
 	/** Snaps Point onto the navmesh; false if it is off the navmesh (outside the arena, inside a wall). */
 	bool ProjectToNavigation(FVector& Point, bool& bOutOnNavmesh) const;
+
+	// Holding the stand point (EnemyAIControllerHold.cpp, enemy tactics R1 / R2).
+	FEnemyStandQuery MakeStandQuery(const FEnemyStandSettings& Settings) const;
+	void TrackSight(bool bSees, double Now);
+	/** Walks on to the next arc waypoint; notes the arrival at the stand point. */
+	void AdvanceMove(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings, double Now);
+	FEnemyRepositionInput MakeRepositionInput(const FEnemyStandQuery& Query, double Now) const;
+	bool IsStandPointOutsideSector(const FEnemyStandQuery& Query) const;
+	/** New stand point for Reason; when none is better, holds where it stands. true = a move was started. */
+	bool PickStandPoint(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings, EEnemyRepositionReason Reason, double Now);
+	void HoldHere(double Now);
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UStateTreeAIComponent> StateTreeAI;
@@ -125,5 +146,14 @@ private:
 	FVector StandPoint = FVector::ZeroVector;
 	FVector MoveGoal = FVector::ZeroVector;
 	double LastStandChoiceTime = -1.0;
+	EEnemyTacticalState TacticalState = EEnemyTacticalState::Idle;
+	EEnemyRepositionReason LastRepositionReason = EEnemyRepositionReason::None;
+	bool bHasStandPoint = false;
+	bool bArrived = false;
+	double ArrivedTime = 0.0;
+	bool bSeesTarget = true;
+	double LostSightSince = 0.0;
+	/** Role it had when it picked the stand point; another role is a reason to move. */
+	TOptional<EEnemyRole> StandRole;
 	FRandomStream Random;
 };
