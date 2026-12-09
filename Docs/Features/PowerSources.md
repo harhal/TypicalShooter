@@ -154,7 +154,7 @@
   слота, теряет оплаченный магазин. `RequestReload` (сервер) сбрасывает неполный магазин запитанного оружия.
   Стартовый набор выдаётся оплаченным: `CompleteReloadsNow` сразу заряжает магазин, затем
   `PowerSourceCharge::FillSources` доливает источники до полной ёмкости (персонаж стартует с преобразователем боли 4/4).
-- **Кнопка R / B** — `UAttackInputComponent` (действие `IA_Reload_Generated`, не при открытом инвентаре, где R / B заняты)
+- **Кнопка R / B** — `UAttackInputComponent` (действие `IA_Reload`, не при открытом инвентаре, где R / B заняты)
   → `UReceiverChargeComponent::RequestReloadFromOwner` (на клиенте — RPC `ServerRequestReload`; компонент реплицируется).
 - **HUD источников** (R13, MVP как остальной боевой HUD): `PowerSourceStatus::Build` (`PowerGrid/PowerSourceStatus.h`) — по
   строке на источник с зарядами: имя, вид, заряды / ёмкость, состояние `Ready` / `Refilling` (доля и скорость) /

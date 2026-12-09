@@ -39,7 +39,7 @@
 - R-I2. **Переназначение клавиш**: действия — Player Mappable Keys (Enhanced Input User Settings), раскладка
   сохраняется в профиле; простой экран: список действий, «нажми клавишу», сброс.
 
-- [ ] I1. Генерация ассетов ввода и переход контроллера / атак на них — тест: `TypicalShooter.Input.Assets` + `Inventory.UIFlow`
+- [x] I1. Генерация ассетов ввода и переход контроллера / атак на них — тест: `TypicalShooter.Input.Assets` + `Inventory.UIFlow`
 - [ ] I2. Player Mappable Keys + сохранение — тест: `TypicalShooter.Input.Rebind`
 - [ ] I3. Экран переназначения — тест: `TypicalShooter.Input.RebindScreen`
 
@@ -55,9 +55,14 @@
 - Лог: `LogTypicalShooter: Opened/Closed inventory|items container`.
 
 ### Ввод геймпада/клавиатуры
-- Действия и контексты Enhanced Input **создаются в C++** (`CreateInventoryInput`, ассетов нет):
-  `GamepadIMC` (всегда, приоритет 0: View, X) и `InventoryIMC` (пока открыт инвентарь, приоритет
-  `InventoryIMCPriority` = 1). Клавиатурные Tab/E — в ассете `IMC_Default`.
+- Действия и контексты Enhanced Input — **ассеты** в `/Game/Input/Generated` (I1): таблица
+  [`GameInput`](../../Source/TypicalShooter/Public/Input/GameInputDefinitions.h) (действия с типом значения и именем для
+  экрана переназначения, контексты `IMC_Gamepad` / `IMC_Inventory` / `IMC_Attack` с клавишами и модификаторами
+  Negate / Swizzle) → коммандлет `-run=ApplyInputContent` пишет `IA_*` / `IMC_*` (шаблонные `IA_ToggleInventory` /
+  `IA_Interact` только используются). Контроллер (`CreateInventoryInput`) и `UAttackInputComponent` загружают ассеты
+  (`GameInput::LoadContext` / `LoadAction`): `GamepadIMC` (всегда, приоритет 0: View, X, выбор цели) и `InventoryIMC`
+  (пока открыт инвентарь, приоритет `InventoryIMCPriority` = 1). Клавиатурные Tab/E — в ассете `IMC_Default`. После
+  правки таблицы — перезапустить коммандлет.
 - Логика курсора — в [`UInventoryUISubsystem`](../../Source/TypicalShooter/Public/UI/InventoryUISubsystem.h)
   (`MoveCursor`, `SwitchCursorContainer`, `ConfirmAtCursor`, `CancelSelection`, `GetFocusedItem`); сетки в
   `SetNavigableContainers` идут слева направо, как на экране (контроллер: контейнер, потом инвентарь пешки), и шаг
@@ -90,6 +95,8 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 [`TypicalShooterPlayerController`](../../Source/TypicalShooter/TypicalShooterPlayerController.h). Контент: `Content/Inventory`.
 
 ## Тесты
+- `TypicalShooter.Input.Assets` (`InputAssetsTest.cpp`, I1) — каждое действие и контекст таблицы `GameInput` есть ассетом,
+  тип значения совпадает, контексты дают ровно клавиши / действия / модификаторы таблицы в том же порядке.
 - `TypicalShooter.Inventory.UI.*` — презентер + Slate-сетка без окна: hover/click, drag & drop внутри и между
   сетками (ниже слоя событий Slate), панель описания, подсистема выбора.
 - `TypicalShooter.Inventory.UI.Cursor.*` — навигация по гексам (зигзаг, края, диагонали), переключение сеток,

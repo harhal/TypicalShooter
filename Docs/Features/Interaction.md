@@ -85,8 +85,8 @@
   2. иначе берёт **выбранного** кандидата (`FindInteractionTarget` → `GetSelectedCandidate`) и вызывает `Interact`;
   3. если это `AItemsContainer` — открывает экран инвентаря и контейнер ([InventoryUI.md](InventoryUI.md)).
 - `PlayerTick` закрывает контейнер (но не инвентарь), если игрок вышел из радиуса или контейнер уничтожен.
-- Выбор цели: `IA_InteractionSelect_Generated` (Axis1D, +1 = вниз по списку) в `GamepadIMC` (собирается в
-  `CreateInventoryInput`): D-pad вниз / вверх, колесо мыши вниз / вверх (`MouseScrollDown` / `MouseScrollUp`) →
+- Выбор цели: `IA_InteractionSelect` (Axis1D, +1 = вниз по списку) в `IMC_Gamepad` (ассеты из таблицы `GameInput`,
+  см. [InventoryUI.md](InventoryUI.md)): D-pad вниз / вверх, колесо мыши вниз / вверх (`MouseScrollDown` / `MouseScrollUp`) →
   `HandleInteractionSelect` → `StepSelection`. При открытом инвентаре игнорируется (D-pad к тому же съедает `InventoryIMC`).
 - Раскладка списка-барабана — чистая функция [`InteractionListLayout::Build`](../../Source/TypicalShooter/Public/Interaction/InteractionListLayout.h)
   (R6 / R6a): на каждый из `VisibleSlots` слотов — индекс элемента (`INDEX_NONE` = пусто), прозрачность и признак выбора;
@@ -163,7 +163,7 @@
   тестов (`InputKey`) его не меняет: подпись проверена чистой функцией, «E» — вручную в PIE, «X» с живым геймпадом не
   проверялась.
 - `IPlayerInteractive` акторы без видимых примитивов (только коллизия) контура не получат.
-- Ввод выбора цели собирается в C++ (`IA_InteractionSelect_Generated`), как и остальной геймпадный ввод.
+- Ввод выбора цели — ассет `IA_InteractionSelect`, генерируемый из таблицы `GameInput` (`-run=ApplyInputContent`).
 
 ## Открытые задачи
 - [ ] Другие типы взаимодействия (подбор предмета с земли и т.п.).

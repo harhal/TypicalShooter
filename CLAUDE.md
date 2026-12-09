@@ -211,8 +211,9 @@ feature's doc and updated as they change; finished features are merged into `mai
     collapsed by default); `OnItemsContainerOpened/Closed` → `HUD.SetContainer` + show/hide
     `HUD.BP_ContainerGrid`. `BP_InventoryGrid`'s Close button calls `CloseInventory`.
   - Esc can't be used for UI in PIE (it ends the session).
-  - Gamepad / keyboard: Enhanced Input actions + contexts are **built in C++** (`CreateInventoryInput`, no
-    assets): `GamepadIMC` (always, prio 0: View = toggle inventory, X = interact, D-pad up / down and mouse wheel
+  - Gamepad / keyboard: Enhanced Input actions + contexts are **generated assets** (`/Game/Input/Generated`, table
+    `GameInput` in `Input/GameInputDefinitions.h` → `-run=ApplyInputContent`; re-run it after changing the table),
+    loaded by `CreateInventoryInput` / `UAttackInputComponent`: `GamepadIMC` (always, prio 0: View = toggle inventory, X = interact, D-pad up / down and mouse wheel
     = choose the interaction target while the inventory is closed) and `InventoryIMC` (added
     while the inventory is open, `InventoryIMCPriority` = 1, consumes keys): D-pad / left stick / arrows =
     cursor, A / Enter = confirm, B = deselect or close, LB/RB = switch grid, X / R = take focused item,
@@ -463,7 +464,7 @@ Open work:
 - Multi-cell items (`FGrid_ItemFragment::Size` is ignored: one item per cell), stacking (`GetItemCount` is 1).
 - Dropping items into the world.
 - Gameplay effects of item adjacency on top of the layout event (design not started).
-- Move the generated inventory input into IMC/IA assets (rebinding, on-screen button prompts).
+- Key rebinding (Player Mappable Keys) and on-screen button prompts for the input assets.
 - Multiplayer check of transfers and of the client-side layout event (dedicated server / client PIE).
 - Shooting: hitscan / collider attacks, on-hit effects, resistances, power grid items in the level containers,
   projectile visuals, multiplayer check (see `Docs/Features/Shooting.md`).

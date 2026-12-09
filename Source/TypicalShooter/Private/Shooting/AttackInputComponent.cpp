@@ -6,20 +6,11 @@
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "GameFramework/Pawn.h"
+#include "Input/GameInputDefinitions.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "PowerGrid/ReceiverChargeComponent.h"
 #include "TypicalShooterPlayerController.h"
-
-namespace AttackInputComponentPrivate
-{
-	UInputAction* MakeAction(UObject* Outer, const FName Name)
-	{
-		UInputAction* Action = NewObject<UInputAction>(Outer, Name, RF_Transient);
-		Action->ValueType = EInputActionValueType::Boolean;
-		return Action;
-	}
-}
 
 UAttackInputComponent::UAttackInputComponent()
 {
@@ -45,31 +36,18 @@ void UAttackInputComponent::BindInput(UEnhancedInputComponent& Input)
 
 void UAttackInputComponent::CreateInput()
 {
-	using namespace AttackInputComponentPrivate;
 	if (MappingContext)
 	{
 		return;
 	}
-	PrimaryAction = MakeAction(this, TEXT("IA_PrimaryAttack_Generated"));
-	GrenadeAction = MakeAction(this, TEXT("IA_Grenade_Generated"));
-	ShieldAction = MakeAction(this, TEXT("IA_Shield_Generated"));
-	SprintAction = MakeAction(this, TEXT("IA_Sprint_Generated"));
-	SprintToggleAction = MakeAction(this, TEXT("IA_SprintToggle_Generated"));
-	ReloadAction = MakeAction(this, TEXT("IA_Reload_Generated"));
-
-	MappingContext = NewObject<UInputMappingContext>(this, TEXT("IMC_Attack_Generated"), RF_Transient);
-	MappingContext->MapKey(PrimaryAction, EKeys::LeftMouseButton);
-	MappingContext->MapKey(PrimaryAction, EKeys::Gamepad_RightTrigger);
-	MappingContext->MapKey(GrenadeAction, EKeys::RightMouseButton);
-	MappingContext->MapKey(GrenadeAction, EKeys::Gamepad_LeftTrigger);
-	// Q / LB rotate / switch grids in the inventory: its context has a higher priority and consumes them there.
-	MappingContext->MapKey(ShieldAction, EKeys::Q);
-	MappingContext->MapKey(ShieldAction, EKeys::Gamepad_LeftShoulder);
-	MappingContext->MapKey(SprintAction, EKeys::LeftShift);
-	MappingContext->MapKey(SprintToggleAction, EKeys::Gamepad_LeftThumbstick);
-	// R / B take the focused item / deselect in the inventory: its context consumes them there.
-	MappingContext->MapKey(ReloadAction, EKeys::R);
-	MappingContext->MapKey(ReloadAction, EKeys::Gamepad_FaceButton_Right);
+	// Assets generated from GameInput's table (-run=ApplyInputContent, InventoryUI R-I1).
+	PrimaryAction = GameInput::LoadAction(TEXT("IA_PrimaryAttack"));
+	GrenadeAction = GameInput::LoadAction(TEXT("IA_Grenade"));
+	ShieldAction = GameInput::LoadAction(TEXT("IA_Shield"));
+	SprintAction = GameInput::LoadAction(TEXT("IA_Sprint"));
+	SprintToggleAction = GameInput::LoadAction(TEXT("IA_SprintToggle"));
+	ReloadAction = GameInput::LoadAction(TEXT("IA_Reload"));
+	MappingContext = GameInput::LoadContext(EGameInputContext::Attack);
 }
 
 void UAttackInputComponent::AddMappingContext() const
