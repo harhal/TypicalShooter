@@ -9,6 +9,7 @@ namespace EnemyTacticalState::Private
 		case EEnemyTacticalState::Moving: return TEXT("MOVE");
 		case EEnemyTacticalState::Holding: return TEXT("HOLD");
 		case EEnemyTacticalState::InCover: return TEXT("COVER");
+		case EEnemyTacticalState::Peeking: return TEXT("PEEK");
 		case EEnemyTacticalState::Retreating: return TEXT("RETREAT");
 		case EEnemyTacticalState::Staggered: return TEXT("STAGGER");
 		default: return TEXT("IDLE");

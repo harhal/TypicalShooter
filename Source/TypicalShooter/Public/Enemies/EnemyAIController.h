@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "AIController.h"
 #include "Enemies/Coordination/EnemyRole.h"
+#include "Enemies/Cover/EnemyCoverSpots.h"
 #include "Enemies/Cover/EnemyCoverUse.h"
 #include "Enemies/EnemyPositioning.h"
 #include "Enemies/Tactics/EnemyTacticalState.h"
@@ -70,6 +71,9 @@ public:
 	/** Fire while the target is in range and visible from the muzzle. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy AI")
 	void UpdateFire();
+
+	/** Can attack InTarget from where it is: from a peek point when settled in cover (enemy tactics R10). */
+	bool CanAttackFromPosition(const AActor* InTarget) const;
 
 	/**
 	 * Keep within the distance band of the target: walk to the stand point and hold it; pick a new one only for a reason
@@ -148,6 +152,11 @@ private:
 	void ReleaseCover();
 	/** Its cover spot is gone (the cover broke). */
 	bool IsCoverLost() const;
+	/** Settled in cover: hidden without the token, peeking with it (EnemyAIControllerPeek.cpp, R10). */
+	void UpdateCoverPose(const FEnemyStandSettings& Settings);
+	int32 FindVisiblePeek(const AActor* InTarget) const;
+	bool IsSettledInCover() const { return bInCover && bArrived; }
+	float GetMoveAcceptanceRadius(const FEnemyStandSettings& Settings) const;
 	/** Walks on to the next arc waypoint; notes the arrival at the stand point. */
 	void AdvanceMove(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings, double Now);
 	FEnemyRepositionInput MakeRepositionInput(const FEnemyStandQuery& Query, double Now) const;
@@ -180,6 +189,7 @@ private:
 	/** The stand point is a reserved cover spot. */
 	bool bInCover = false;
 	bool bUnderFireHandled = false;
+	FEnemyCoverSpot CoverSpot;
 	double LostSightSince = 0.0;
 	/** Role it had when it picked the stand point; another role is a reason to move. */
 	TOptional<EEnemyRole> StandRole;

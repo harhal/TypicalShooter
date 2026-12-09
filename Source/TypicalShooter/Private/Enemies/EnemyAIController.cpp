@@ -46,7 +46,9 @@ void AEnemyAIController::UpdateFire()
 	if (AEnemyCharacter* Enemy = GetEnemy())
 	{
 		// The group's attack token first: an enemy without it holds fire even when it sees the target.
-		Enemy->SetFiring(HasAttackToken() && !Enemy->IsStaggered() && Enemy->CanAttack(Target));
+		// Hidden in cover it holds fire; peeking it shoots (enemy tactics R10).
+		const bool bHiddenInCover = TacticalState == EEnemyTacticalState::InCover;
+		Enemy->SetFiring(HasAttackToken() && !bHiddenInCover && !Enemy->IsStaggered() && Enemy->CanAttack(Target));
 	}
 }
 
@@ -117,14 +119,19 @@ bool AEnemyAIController::ProjectToNavigation(FVector& Point, bool& bOutOnNavmesh
 }
 
 
+float AEnemyAIController::GetMoveAcceptanceRadius(const FEnemyStandSettings& Settings) const
+{
+	return bInCover ? GetDefault<UEnemyCoordinationSettings>()->CoverSpots.AcceptanceRadius : Settings.AcceptanceRadius;
+}
+
 void AEnemyAIController::MoveToStandPoint(const FEnemyStandSettings& Settings)
 {
-	// Navmesh path when there is one; straight line otherwise (no navigation data, tests).
-	const EPathFollowingRequestResult::Type Result =
-		MoveToLocation(MoveGoal, Settings.AcceptanceRadius, true, true, true, true);
+	// Navmesh path when there is one; straight line otherwise (no navigation data, tests). A cover spot is reached exactly.
+	const float Acceptance = GetMoveAcceptanceRadius(Settings);
+	const EPathFollowingRequestResult::Type Result = MoveToLocation(MoveGoal, Acceptance, !bInCover, true, true, true);
 	if (Result == EPathFollowingRequestResult::Failed)
 	{
-		const EPathFollowingRequestResult::Type Straight = MoveToLocation(MoveGoal, Settings.AcceptanceRadius, true, false, false, true);
+		const EPathFollowingRequestResult::Type Straight = MoveToLocation(MoveGoal, Acceptance, !bInCover, false, false, true);
 		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: no navmesh path to %s, straight move: %d"), *GetNameSafe(GetPawn()),
 			*MoveGoal.ToCompactString(), int32(Straight));
 	}

@@ -43,6 +43,7 @@ bool AEnemyAIController::UpdatePosition(const FEnemyStandSettings& Settings)
 		&& Now - LastStandChoiceTime < Settings.RepathInterval;
 	if (Reason == EEnemyRepositionReason::None || bThrottled)
 	{
+		UpdateCoverPose(Settings);
 		return false;
 	}
 	return PickStandPoint(Query, Settings, Reason, Now);

@@ -1,5 +1,7 @@
 #include "Enemies/EnemyDirectorSubsystem.h"
 
+#include "Enemies/EnemyAIController.h"
+
 #include "Enemies/Coordination/EnemyCoordinationDebug.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/EnemyCharacter.h"
@@ -195,7 +197,10 @@ void UEnemyDirectorSubsystem::UpdateGroup(FGroup& Group)
 		Input.Id = Member->GetUniqueID();
 		Input.AllowedRoles = Member->GetAllowedRoleMask();
 		Input.Location = Member->GetActorLocation();
-		Input.bCanAttack = !Member->IsStaggered() && Member->CanAttack(Target); // no token while staggered (tactics R3)
+		// No token while staggered (tactics R3); in cover: whether it would see the target from a peek point (R10).
+		const AEnemyAIController* MemberController = Cast<AEnemyAIController>(Member->GetController());
+		Input.bCanAttack = !Member->IsStaggered()
+			&& (MemberController ? MemberController->CanAttackFromPosition(Target) : Member->CanAttack(Target));
 		Input.Level = Member->GetEnemyLevel();
 		Input.bRetreating = Member->IsRetreating();
 	}

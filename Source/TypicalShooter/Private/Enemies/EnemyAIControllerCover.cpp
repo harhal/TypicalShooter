@@ -60,6 +60,7 @@ bool AEnemyAIController::TryCoverPoint(const FEnemyStandQuery& Query, FVector& O
 		return false;
 	}
 	OutPoint = Best->Spot.Location;
+	CoverSpot = Best->Spot;
 	bInCover = true;
 	return true;
 }
@@ -71,6 +72,10 @@ void AEnemyAIController::ReleaseCover()
 		Registry->Release(GetPawn());
 	}
 	bInCover = false;
+	if (AEnemyCharacter* Enemy = GetEnemy(); Enemy && Enemy->bIsCrouched)
+	{
+		Enemy->UnCrouch();
+	}
 }
 
 bool AEnemyAIController::IsCoverLost() const

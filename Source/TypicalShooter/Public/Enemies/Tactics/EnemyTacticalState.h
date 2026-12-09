@@ -16,8 +16,10 @@ enum class EEnemyTacticalState : uint8
 	Moving,
 	/** At its stand point. */
 	Holding,
-	/** At its cover spot (R8). */
+	/** At its cover spot, hidden: crouched behind a half cover, behind a full one; holds fire (R8, R10). */
 	InCover,
+	/** In cover with the token: stood up / stepped to a peek point, firing (R10). */
+	Peeking,
 	/** Wounded: walking to the far edge of its band (R4). */
 	Retreating,
 	/** A hit staggered it: stands still, no attack (R3). */

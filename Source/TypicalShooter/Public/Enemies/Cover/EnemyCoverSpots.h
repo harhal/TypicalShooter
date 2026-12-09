@@ -25,6 +25,10 @@ struct TYPICALSHOOTER_API FEnemyCoverSpotSettings
 	/** A peek point beside a full cover lies this far past its edge. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", Units = "cm"))
 	float PeekStep = 70.f;
+
+	/** Walking to a cover spot or peek point ends this close to it (a stand point allows much more). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "5", Units = "cm"))
+	float AcceptanceRadius = 25.f;
 };
 
 /** Shape of a cover: transform on its floor; a slab is Thickness along local X and Length along local Y. */

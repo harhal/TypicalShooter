@@ -27,6 +27,8 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 {
 	// Block Visibility (the Pawn profile ignores it): aim traces stop on enemies and enemies block each other's line of sight.
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	// Crouches behind half cover (enemy tactics R10).
+	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
 
 	Gas = CreateDefaultSubobject<UTS_GAS>(TEXT("Ability System"));
 	Gas->SetIsReplicated(true);

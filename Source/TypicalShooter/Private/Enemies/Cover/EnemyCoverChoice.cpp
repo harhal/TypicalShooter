@@ -33,16 +33,6 @@ namespace EnemyCoverChoice::Private
 			&& Blocker == Candidate.Handle.Cover.Get();
 	}
 
-	bool PeekSees(const UWorld& World, const FEnemyCoverSpot& Spot, const FEnemyCoverRequest& Request, const AActor* Requester,
-		const FEnemyCoverScoreSettings& Settings)
-	{
-		AActor* Blocker = nullptr;
-		return Spot.PeekPoints.ContainsByPredicate([&](const FVector& Peek)
-		{
-			return !IsLineBlocked(World, Peek + FVector(0.f, 0.f, Settings.PeekEyeHeight), Request.TargetEyes, Request, Requester, Blocker);
-		});
-	}
-
 	/** Onto the navmesh with a path from the enemy; any point when there is no navigation data (tests). */
 	bool ReachOnNavmesh(UWorld& World, FEnemyCoverSpot& Spot, const FEnemyCoverRequest& Request)
 	{
@@ -65,6 +55,19 @@ namespace EnemyCoverChoice::Private
 		Spot.Location = Projected.Location;
 		return true;
 	}
+}
+
+int32 EnemyCoverChoice::FindVisiblePeek(const UWorld& World, const FEnemyCoverSpot& Spot, const FVector& TargetEyes,
+	const AActor* Requester, const AActor* TargetActor, const FEnemyCoverScoreSettings& Settings)
+{
+	FEnemyCoverRequest Request;
+	Request.TargetEyes = TargetEyes;
+	Request.TargetActor = TargetActor;
+	AActor* Blocker = nullptr;
+	return Spot.PeekPoints.IndexOfByPredicate([&](const FVector& Peek)
+	{
+		return !Private::IsLineBlocked(World, Peek + FVector(0.f, 0.f, Settings.PeekEyeHeight), TargetEyes, Request, Requester, Blocker);
+	});
 }
 
 TOptional<float> EnemyCoverChoice::Score(const FEnemyCoverSpot& Spot, const FEnemyCoverRequest& Request, const bool bPeekSeesTarget,
@@ -129,7 +132,7 @@ TOptional<FEnemyCoverCandidate> EnemyCoverChoice::FindBest(UWorld& World, const 
 		{
 			return false;
 		}
-		bOutPeekSees = Private::PeekSees(World, Candidate.Spot, Request, Requester, Settings);
+		bOutPeekSees = FindVisiblePeek(World, Candidate.Spot, Request.TargetEyes, Requester, Request.TargetActor, Settings) != INDEX_NONE;
 		return true;
 	});
 }

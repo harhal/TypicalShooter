@@ -69,6 +69,10 @@ namespace EnemyCoverChoice
 		const FEnemyCoverRequest& Request, const FEnemyCoverScoreSettings& Settings,
 		TFunctionRef<bool(FEnemyCoverCandidate&, bool& bOutPeekSees)> Check);
 
+	/** Index of the first of Spot's peek points (eyes at PeekEyeHeight) with a free line to TargetEyes; INDEX_NONE: none. */
+	TYPICALSHOOTER_API int32 FindVisiblePeek(const UWorld& World, const FEnemyCoverSpot& Spot, const FVector& TargetEyes,
+		const AActor* Requester, const AActor* TargetActor, const FEnemyCoverScoreSettings& Settings);
+
 	/** PickBest over the registry's free spots for Requester, with line of sight and navmesh checks. */
 	TYPICALSHOOTER_API TOptional<FEnemyCoverCandidate> FindBest(UWorld& World, const AActor* Requester, const FEnemyCoverRequest& Request,
 		const FEnemyCoverScoreSettings& Settings);
