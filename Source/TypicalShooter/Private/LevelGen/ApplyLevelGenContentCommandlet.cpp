@@ -120,7 +120,13 @@ namespace LevelGenContent
 		Biome->EdgeSet = MakeEdgeSet();
 		Biome->LootTable = LoadObject<ULootTable>(nullptr, LootTablePath);
 		Biome->ContainerClass = TSoftClassPtr<AItemsContainer>(FSoftObjectPath(ContainerClassPath));
-		if (!Biome->LootTable)
+		if (ULootTable* Table = LoadObject<ULootTable>(nullptr, LootTablePath))
+		{
+			// Junk for the shop (LevelStructures R7).
+			Table->JunkCount = FLootIntRange(1, 3);
+			HudAssetPackages::Save(*Table);
+		}
+		else
 		{
 			UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: no loot table %s"), LootTablePath);
 		}

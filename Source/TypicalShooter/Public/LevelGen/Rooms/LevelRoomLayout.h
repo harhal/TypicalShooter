@@ -23,6 +23,8 @@ enum class ELevelRoomKind : uint8
 	Secret,
 	/** A one cell dead end of an arena: a second exit through a boss fight. */
 	BonusElevator,
+	/** A dead end off a corridor where junk buys goods (LevelStructures R8); one per level. */
+	Shop,
 };
 
 /** How a door behaves (R7). */
@@ -45,6 +47,20 @@ enum class ELevelDoorState : uint8
 	Elevator,
 };
 
+/** Cover on an arena (LevelStructures R3). */
+UENUM(BlueprintType)
+enum class ELevelCoverKind : uint8
+{
+	/** Taller than a pawn. */
+	Full,
+	/** About a metre: crouch behind, shoot over. */
+	Half,
+	DestructibleFull,
+	DestructibleHalf,
+	/** Floor to ceiling, at a corner of three cells. */
+	Pillar,
+};
+
 /** Where AttachBlock may put the door: faces of a layer, also floors / ceilings, or only floors / ceilings (stairs). */
 enum class ELevelAttachDirs : uint8
 {
@@ -61,8 +77,12 @@ struct TYPICALSHOOTER_API FLevelBlock
 	int32 Zone = 0;
 	/** Arena a secret room / bonus elevator belongs to; INDEX_NONE for other blocks. */
 	int32 Owner = INDEX_NONE;
+	/** A tall room's cells of the next layer up: its air, no block's cells (LevelStructures R11). */
+	TArray<FLevelCell> Air;
 
 	bool IsCorridor() const { return Kind == ELevelRoomKind::Corridor; }
+	/** Two layers high (LevelStructures R11). */
+	bool IsTall() const { return !Air.IsEmpty(); }
 	bool IsArena() const { return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena; }
 	/** A one door room attached to its arena (may touch a room). */
 	bool IsArenaDeadEnd() const { return Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::BonusElevator; }
@@ -76,6 +96,8 @@ struct TYPICALSHOOTER_API FLevelDoor
 	int32 BlockA = INDEX_NONE;
 	int32 BlockB = INDEX_NONE;
 	ELevelDoorState State = ELevelDoorState::Open;
+	/** Stairs only: a lift shaft with a platform instead of a ramp (LevelStructures R2a). */
+	bool bLift = false;
 
 	FLevelCell GetOtherCell() const { return LevelCells::GetNeighbor(Cell, Dir); }
 	bool IsConnection() const { return State != ELevelDoorState::Broken; }
@@ -148,6 +170,27 @@ struct TYPICALSHOOTER_API FLevelMechanismSpot
 	int32 Puzzle = INDEX_NONE;
 };
 
+/** A railing face (LevelStructures R12): face Dir of Cell (a room / corridor cell of an upper layer) opens on the air of
+ * tall room Room; one can look and jump down. */
+struct FLevelOverlook
+{
+	FLevelCell Cell;
+	ELevelCellDir Dir = ELevelCellDir::Right;
+	int32 Room = INDEX_NONE;
+};
+
+/** A cover piece: a slab along face Dir of Cell (between two arena cells), a pillar at corner Dir of Cell (the corner
+ * between faces Dir and Dir + 1, shared by three arena cells). */
+struct TYPICALSHOOTER_API FLevelCoverSpot
+{
+	FLevelCell Cell;
+	ELevelCellDir Dir = ELevelCellDir::Right;
+	ELevelCoverKind Kind = ELevelCoverKind::Full;
+
+	bool IsPillar() const { return Kind == ELevelCoverKind::Pillar; }
+	bool operator==(const FLevelCoverSpot& Other) const { return Cell == Other.Cell && Dir == Other.Dir && Kind == Other.Kind; }
+};
+
 struct TYPICALSHOOTER_API FLevelRoomLayout
 {
 	int32 Seed = 0;
@@ -163,11 +206,23 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	TArray<FLevelRewardSpot> Rewards;
 	TArray<FLevelBonusElevator> BonusElevators;
 	TArray<FLevelArenaPuzzle> Puzzles;
+	/** Cover on the arenas (LevelStructures R4). */
+	TArray<FLevelCoverSpot> Covers;
+	/** Railing faces over tall rooms (LevelStructures R12). */
+	TArray<FLevelOverlook> Overlooks;
+	/** Cells whose floor is a grate (LevelStructures R13). */
+	TArray<FLevelCell> Grates;
 
-	/** Inside the space and not taken by a block. */
-	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell); }
+	bool IsGrate(const FLevelCell& Cell) const { return Grates.Contains(Cell); }
+
+	/** Inside the space and taken by neither a block nor a tall room's air. */
+	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell) && !AirBlocks.Contains(Cell); }
 	/** Block that owns Cell, INDEX_NONE if none. */
 	int32 GetBlockAt(const FLevelCell& Cell) const;
+	/** Tall room whose air Cell is, INDEX_NONE if none. */
+	int32 GetAirBlockAt(const FLevelCell& Cell) const;
+	/** Makes Block tall: the free cells above its cells become its air. */
+	void AddAir(int32 Block, const TArray<FLevelCell>& Cells);
 
 	/** Adds a block over free cells; returns its id. */
 	int32 AddBlock(ELevelRoomKind Kind, const TArray<FLevelCell>& Cells, int32 Zone);
@@ -191,6 +246,7 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 
 private:
 	TMap<FLevelCell, int32> CellBlocks;
+	TMap<FLevelCell, int32> AirBlocks;
 };
 
 namespace LevelRooms

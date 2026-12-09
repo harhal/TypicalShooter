@@ -1,0 +1,33 @@
+// A shop price in junk (LevelStructures R9, R10): one or more kinds with counts.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Shop/JunkItems.h"
+#include "JunkPrice.generated.h"
+
+class UInventoryItem;
+
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FJunkAmount
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop")
+	EJunkKind Kind = EJunkKind::Scrap;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (ClampMin = 0))
+	int32 Count = 1;
+};
+
+namespace JunkPrice
+{
+	/** Items hold at least the price of every kind (amounts of one kind add up). */
+	TYPICALSHOOTER_API bool CanPay(const TArray<FJunkAmount>& Price, const TArray<UInventoryItem*>& Items);
+
+	/** Exactly the junk paying Price, the first items of each kind in order; empty if Items cannot pay. */
+	TYPICALSHOOTER_API TArray<UInventoryItem*> PickPayment(const TArray<FJunkAmount>& Price, const TArray<UInventoryItem*>& Items);
+
+	/** "2 Scrap + 1 Sulfur". */
+	TYPICALSHOOTER_API FText Describe(const TArray<FJunkAmount>& Price);
+}

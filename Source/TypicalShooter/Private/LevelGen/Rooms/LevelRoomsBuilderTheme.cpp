@@ -36,7 +36,9 @@ const ULevelArenaStyle* ALevelRoomsBuilder::GetPieceArenaStyle(const FLevelRoomP
 {
 	auto StyleAt = [this](const FLevelCell& Cell) -> const ULevelArenaStyle*
 	{
-		const int32 Block = Layout.GetBlockAt(Cell);
+		// A tall arena's air walls take its style too.
+		const int32 Owner = Layout.GetBlockAt(Cell);
+		const int32 Block = Owner != INDEX_NONE ? Owner : Layout.GetAirBlockAt(Cell);
 		return ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
 	};
 	const ULevelArenaStyle* Style = StyleAt(Piece.Cell);

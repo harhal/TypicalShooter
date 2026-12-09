@@ -4,6 +4,7 @@
 #include "Loot/LootItemTemplate.h"
 #include "Loot/LootRandom.h"
 #include "Loot/LootSettings.h"
+#include "Shop/JunkItems.h"
 
 namespace LootTablePrivate
 {
@@ -34,6 +35,16 @@ float FLootRarityEntry::GetWeight(const int32 Level) const
 	return Curve && Curve->GetNumKeys() > 0 ? Curve->Eval(static_cast<float>(ULootSettings::ClampLevel(Level))) : 1.f;
 }
 
+void ULootTable::AddJunk(const int32 Seed, TArray<FInventoryItemManifest>& Items) const
+{
+	FRandomStream Stream(HashCombine(GetTypeHash(Seed), GetTypeHash(FStringView(TEXT("LootJunk")))));
+	const int32 Count = JunkCount.Roll(Stream, 1.f);
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		Items.Add(JunkItems::Make(static_cast<EJunkKind>(Stream.RandRange(0, JunkItems::KindCount - 1))));
+	}
+}
+
 TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 Seed, const int32 ForcedRarity) const
 {
 	using namespace LootTablePrivate;
@@ -59,5 +70,6 @@ TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 S
 		Params.Rarity = RarityIndex != INDEX_NONE ? Rarities[RarityIndex].Rarity.Get() : nullptr;
 		Items.Add(LootGenerator::Generate(*Templates[TemplateIndex].Template, Params));
 	}
+	AddJunk(Seed, Items);
 	return Items;
 }

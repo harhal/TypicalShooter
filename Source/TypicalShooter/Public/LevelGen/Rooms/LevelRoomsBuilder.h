@@ -17,6 +17,9 @@ class AItemsContainer;
 class ALevelArena;
 class ALevelBonusElevator;
 class ALevelDoor;
+class ALevelLift;
+class ALevelCover;
+class ALevelShopOffer;
 class ALevelExit;
 class ALevelMechanism;
 class AArenaPuzzle;
@@ -102,6 +105,12 @@ public:
 	const TArray<TObjectPtr<AActor>>& GetPieces() const { return Pieces; }
 	/** Server: a door actor per layout door (nullptr for stairs), by layout door index. */
 	const TArray<TObjectPtr<ALevelDoor>>& GetDoors() const { return Doors; }
+	/** Server: a lift per lift stairs (LevelStructures R2a), in layout door order. */
+	const TArray<TObjectPtr<ALevelLift>>& GetLifts() const { return Lifts; }
+	/** Server: a cover actor per layout cover (LevelStructures R4), in layout order. */
+	const TArray<TObjectPtr<ALevelCover>>& GetCovers() const { return Covers; }
+	/** Server: the shop's offers (LevelStructures R9). */
+	const TArray<TObjectPtr<ALevelShopOffer>>& GetShopOffers() const { return ShopOffers; }
 	/** Server: a mechanism per layout mechanism spot. */
 	const TArray<TObjectPtr<ALevelMechanism>>& GetMechanisms() const { return Mechanisms; }
 	/** Server: containers holding the mechanisms' keys, by layout mechanism spot (nullptr without a key block). */
@@ -116,6 +125,9 @@ public:
 	const TArray<TObjectPtr<AArenaPuzzle>>& GetPuzzles() const { return Puzzles; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	/** Shortest chamfer (hex circumradius 1) that takes a niche of Width cm: walls of a quarter of it on both sides (R1a). */
+	static double GetCorridorDecorMinLength(double Width, double Circumradius) { return Width * 1.5 / Circumradius; }
 
 protected:
 	virtual void BeginPlay() override;
@@ -139,7 +151,17 @@ private:
 	/** Every arena style's decor along its arena's walls, by the level seed, as pieces (Run R14). */
 	void SpawnArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
 	FTransform GetPieceTransform(const struct FLevelRoomPiece& Piece) const;
+	/** Chamfer pieces that get a niche with wall decor (LevelStructures R1a), by piece index -> prefab index. */
+	TMap<int32, int32> PickCorridorDecor(const TArray<struct FLevelRoomPiece>& Built) const;
+	/** A chamfer split around a niche of the biome's decor Prefab; the niche takes the theme's colours. */
+	void SpawnChamferWithNiche(const struct FLevelRoomPiece& Piece, int32 Prefab);
 	void SetUpDoors();
+	/** Server: a lift in every lift shaft (LevelStructures R2a). */
+	void SetUpLifts();
+	/** Server: cover on the arenas (LevelStructures R4). */
+	void SetUpCover();
+	/** Server: the shop's offers (LevelStructures R9). */
+	void SetUpShop();
 	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
 	void SetUpMechanisms();
 	ALevelMechanism* SpawnMechanism(const struct FLevelMechanismSpot& Spot);
@@ -199,6 +221,15 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelDoor>> Doors;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelLift>> Lifts;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelCover>> Covers;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelShopOffer>> ShopOffers;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelExit>> Exits;

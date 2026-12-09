@@ -1,0 +1,67 @@
+// A shop offer (LevelStructures R9, R10): a small container; junk on the full price put into it turns into the goods,
+// once. Afterwards it is a plain container.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "ItemsContainer.h"
+#include "Shop/JunkPrice.h"
+#include "LevelShopOffer.generated.h"
+
+class UMaterialInterface;
+class UStaticMeshComponent;
+
+UCLASS()
+class TYPICALSHOOTER_API ALevelShopOffer : public AItemsContainer
+{
+	GENERATED_BODY()
+
+public:
+	ALevelShopOffer(const FObjectInitializer& ObjectInitializer);
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	/** Server, before FinishSpawning. */
+	void SetOffer(const FInventoryItemManifest& InGoods, const TArray<FJunkAmount>& InPrice);
+
+	const TArray<FJunkAmount>& GetPrice() const { return Price; }
+	/** Server: what it sells. */
+	const FInventoryItemManifest& GetGoods() const { return Goods; }
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
+	TSoftObjectPtr<UMaterialInterface> OfferMaterial;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
+	TSoftObjectPtr<UMaterialInterface> SoldMaterial;
+
+	UFUNCTION(BlueprintPure, Category = "Shop")
+	bool IsSold() const { return bSold; }
+
+	/** "Shop · Soul for 2 Scrap + 1 Sulfur" / "Shop · Soul · sold". */
+	virtual FText GetInteractionName_Implementation() const override;
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	/** Server: takes the price and puts the goods once the junk inside pays it. */
+	void TrySell();
+
+	UFUNCTION()
+	void OnRep_Sold();
+	void UpdateBody();
+
+	UPROPERTY(VisibleAnywhere, Category = "Shop")
+	TObjectPtr<UStaticMeshComponent> Body;
+
+	FInventoryItemManifest Goods;
+
+	UPROPERTY(Replicated)
+	TArray<FJunkAmount> Price;
+
+	UPROPERTY(Replicated)
+	FText GoodsName;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Sold)
+	bool bSold = false;
+};

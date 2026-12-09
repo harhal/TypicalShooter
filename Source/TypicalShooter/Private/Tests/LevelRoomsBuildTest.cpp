@@ -28,7 +28,10 @@ bool FLevelRoomsGeometryTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsPiecesTest, "TypicalShooter.LevelRooms.Build.Pieces", LevelRoomsTest::Flags)
 bool FLevelRoomsPiecesTest::RunTest(const FString& Parameters)
 {
-	const FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
+	// A flat level of solid floors: tall rooms are checked by LevelRooms.Build.Vertical, grates by LevelRooms.Build.Grates.
+	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
+	Params.TallRoomChance = 0.f;
+	Params.GrateShare = 0.f;
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{
 		FLevelRoomLayout Layout;
@@ -45,7 +48,8 @@ bool FLevelRoomsPiecesTest::RunTest(const FString& Parameters)
 		}
 		const int32 Stairs = Layout.Doors.FilterByPredicate([](const FLevelDoor& Door) { return LevelCells::IsVertical(Door.Dir); }).Num();
 		TestEqual(FString::Printf(TEXT("Seed %d: a floor per cell but the upper stair cells"), Seed), Count(ELevelRoomPieceKind::Floor), Cells - Stairs);
-		TestEqual(FString::Printf(TEXT("Seed %d: a ramp per stairs"), Seed), Count(ELevelRoomPieceKind::Ramp), Stairs);
+		const int32 Lifts = Layout.Doors.FilterByPredicate([](const FLevelDoor& Door) { return Door.bLift; }).Num();
+		TestEqual(FString::Printf(TEXT("Seed %d: a ramp per stairs but lift shafts"), Seed), Count(ELevelRoomPieceKind::Ramp), Stairs - Lifts);
 		TestEqual(FString::Printf(TEXT("Seed %d: a doorway per door on a face"), Seed), Count(ELevelRoomPieceKind::Doorway), Layout.Doors.Num() - Stairs);
 
 		TSet<TPair<FLevelCell, FLevelCell>> Faces;

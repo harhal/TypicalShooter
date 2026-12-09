@@ -24,7 +24,7 @@ namespace ArenaPuzzlesBuildTest
 		ULevelBiome* Biome = NewObject<ULevelBiome>();
 		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
 		Biome->Rooms.Floor = Biome->Rooms.Ramp = Biome->Rooms.Wall = Biome->Rooms.Doorway = Piece;
-		Biome->Rooms.Stripe = Biome->Rooms.DoorStripe = Piece;
+		Biome->Rooms.Stripe = Biome->Rooms.DoorStripe = Biome->Rooms.Chamfer = Piece;
 		FEnemyWave Wave;
 		Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
 		Biome->Rooms.ArenaWavePool = {{{Wave}}};

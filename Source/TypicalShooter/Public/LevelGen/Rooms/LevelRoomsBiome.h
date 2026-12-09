@@ -6,10 +6,13 @@
 #include "CoreMinimal.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "Shop/LevelShopBiome.h"
 #include "LevelRoomsBiome.generated.h"
 
 class AEnemyCharacter;
 class ALevelDoor;
+class ALevelLift;
+class ALevelCover;
 class ALevelMechanism;
 class AArenaPuzzle;
 class AArenaPuzzleTrigger;
@@ -84,9 +87,51 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<AActor> DoorStripe;
 
+	/** A chamfer wall cutting a corner off a corridor cell (LevelStructures R1): origin = the wall's middle on the floor, +X
+	 *  into the corridor, 100 cm long along Y and one layer high (scaled to the chamfer). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<AActor> Chamfer;
+
+	/** A railing on an overlook face, placed like Wall (LevelStructures R12); None = ALevelRailing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<AActor> Railing;
+
+	/** A grated floor, placed like Floor (LevelStructures R13); None = ALevelGrate. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<AActor> Grate;
+
+	/** Wall decor in cut corridor corners (LevelStructures R1a): a niche prefab filling a CorridorDecorWidth gap in a
+	 *  chamfer, origin = the gap's middle on the floor, +X into the corridor, going back along -X; not scaled. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<TSoftClassPtr<AActor>> CorridorWallDecor;
+
+	/** Share of the chamfers long enough for a niche that get one. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0, ClampMax = 1))
+	float CorridorDecorShare = 0.35f;
+
+	/** Width of the gap a niche fills, cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0))
+	float CorridorDecorWidth = 160.f;
+
 	/** None = ALevelDoor. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<ALevelDoor> DoorClass;
+
+	/** Platform of a lift shaft (LevelStructures R2a); None = ALevelLift. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<ALevelLift> LiftClass;
+
+	/** What the shop sells and for how much (LevelStructures R9). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	FLevelShopBiome Shop;
+
+	/** Arena cover (LevelStructures R3); None = ALevelCover. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<ALevelCover> CoverClass;
+
+	/** Slab cover length as a share of the hex side: the rest is a way round its ends. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0.1, ClampMax = 1))
+	float CoverLengthShare = 0.5f;
 
 	/** None = ALevelMechanism. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")

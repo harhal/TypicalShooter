@@ -6,6 +6,36 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
+/** How much cover the arenas get and of which kinds (LevelStructures R4). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelCoverParams
+{
+	GENERATED_BODY()
+
+	/** Cover pieces per arena cell (rounded per arena); 0 = none. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float PerCell = 0.6f;
+
+	/** At most this many cover pieces touch one cell. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 1))
+	int32 MaxPerCell = 2;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float FullWeight = 1.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float HalfWeight = 2.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float DestructibleFullWeight = 1.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float DestructibleHalfWeight = 1.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float PillarWeight = 1.f;
+};
+
 /** Inclusive integer range. */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelSizeRange
@@ -93,6 +123,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
 	float StairsChance = 0.3f;
 
+	/** Share of the stairs that are lift shafts instead of ramps (LevelStructures R2a). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
+	float LiftShare = 0.4f;
+
 	/** Chance that two touching blocks of one zone (corridor / normal room) get one more door: loops inside a zone. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0, ClampMax = 1))
 	float LoopChance = 0.3f;
@@ -121,6 +155,25 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f, 0.3f, 0.2f);
+
+	/** Share of normal rooms and big arenas made two layers high where the layer above is free (LevelStructures R11). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
+	float TallRoomChance = 0.35f;
+
+	/** Share of the floors between two blocks of adjacent layers made grates (LevelStructures R13). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
+	float GrateShare = 0.25f;
+
+	/** Zone of the shop (LevelStructures R8); -1 = any, a zone the level does not have = any. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (ClampMin = -1))
+	int32 ShopZone = -1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop")
+	FLevelSizeRange ShopSize = {1, 2};
+
+	/** Cover on the arenas (LevelStructures R4). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelCoverParams Cover;
 
 	/** The puzzles opening the bonuses; their difficulty sets the bonus rarity (ArenaPuzzles R3, R4, R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")

@@ -138,3 +138,16 @@ Save-Icon $I 'Battery'
 
 $I = New-Canvas; Set-Disc $I 15.5 20.5 6.5 $C.White; Set-UpTri $I 9 22 19 19 4 $C.White; Set-UpTri $I 10 15 14 9 7 $C.White
 Set-Rect $I 13 19 14 21 $C.Cyan; Set-Rect $I 17 19 18 21 $C.Cyan; Save-Icon $I 'Soul'
+
+# Junk (Docs/Features/LevelStructures.md R7): scrap plates, a sulfur lump, a whispering speech bubble.
+$I = New-Canvas; Set-Rect $I 6 14 20 24 $C.Steel; Set-Rect $I 12 8 25 17 $C.DarkSteel; Set-Rect $I 13 9 24 16 $C.Steel
+Set-Rect $I 8 16 10 18 $C.DarkSteel; Set-Rect $I 16 20 18 22 $C.DarkSteel; Set-Rect $I 21 11 22 12 $C.Brass
+Clear-Rect $I 6 23 8 24; Clear-Rect $I 23 8 25 9; Save-Icon $I 'Scrap'
+
+$I = New-Canvas; Set-Disc $I 15.5 18.5 8 $C.Gold; Set-Disc $I 11.5 12.5 4.5 $C.Gold; Set-Disc $I 20.5 13.5 4 $C.Gold
+Set-Rect $I 11 11 13 13 $C.White; Set-Rect $I 18 17 20 19 $C.Brass; Set-Rect $I 12 21 14 23 $C.Brass
+Set-Rect $I 21 22 22 23 $C.Orange; Save-Icon $I 'Sulfur'
+
+$I = New-Canvas; Set-Rect $I 5 7 26 20 $C.Steel; Set-Rect $I 7 9 24 18 $C.DarkSteel; Set-Tri $I 9 14 21 8 26 $C.Steel
+foreach ($X in 10, 15, 20) { Set-Rect $I $X 13 ($X + 1) 14 $C.Red }
+Save-Icon $I 'Gossip'

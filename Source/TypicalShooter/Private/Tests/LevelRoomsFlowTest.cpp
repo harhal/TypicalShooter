@@ -1,6 +1,7 @@
 // End-to-end check of layered levels in Play In Editor on Lvl_Rooms (LevelRooms, iteration 15): the level is built with
 // floors the player stands on, the player starts in the entrance elevator, the main exit elevator is open and E there
-// rebuilds the level. In a rendering editor it saves Saved/Screenshots/WindowsEditor/LevelRoomsFlow_Entrance.png.
+// rebuilds the level. In a rendering editor it saves Saved/Screenshots/WindowsEditor/LevelRoomsFlow_Entrance.png and
+// LevelRoomsFlow_Corridor.png (a wall niche in a corridor chamfer, LevelStructures R1a).
 // Loads Lvl_FirstPerson back at the end.
 
 #include "Misc/AutomationTest.h"
@@ -17,6 +18,7 @@
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGeometry.h"
+#include "LevelGen/GreyBox/LevelGreyNiche.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
@@ -86,6 +88,22 @@ namespace LevelRoomsFlowTest
 			const ELevelCellDir Out = Door.Cell == Cell ? Door.Dir : LevelCells::Opposite(Door.Dir);
 			Controller->SetControlRotation(FRotator(-5.f, FLevelGeometry::GetFaceYaw(LevelCells::ToFace(Out)), 0.f));
 			return true;
+		}
+
+		/** The player in a corridor, 3 m in front of a wall niche, looking at it. */
+		bool StandBeforeNiche() const
+		{
+			for (const AActor* Piece : Builder->GetPieces())
+			{
+				if (const ALevelGreyNiche* Niche = Cast<ALevelGreyNiche>(Piece))
+				{
+					const FRotator Facing(0.f, Niche->GetActorRotation().Yaw + 180.f, 0.f);
+					const FVector Spot = Niche->GetActorLocation() - Facing.Vector() * 300.f + FVector(0.f, 0.f, 100.f);
+					Controller->SetControlRotation(FRotator(-8.f, Facing.Yaw + 20.f, 0.f));
+					return Player->TeleportTo(Spot, Facing);
+				}
+			}
+			return false;
 		}
 
 		/** The player in front of the main exit (inner side), looking at it. */
@@ -160,6 +178,15 @@ bool FLevelRoomsFlowTest::RunTest(const FString& Parameters)
 		}
 	}, 0.2f));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	WaitUntil(this, State, TEXT("The player stands in a corridor before a wall niche"), 1.0, [State]() { return State->StandBeforeNiche(); });
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State]()
+	{
+		if (!State->bFailed && FApp::CanEverRender())
+		{
+			FScreenshotRequest::RequestScreenshot(TEXT("LevelRoomsFlow_Corridor"), true, false);
+		}
+	}, 0.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.8f));
 	WaitUntil(this, State, TEXT("The main exit is open"), 1.0, [State]() { return State->Builder->GetExits()[0]->IsOpen(); });
 	WaitUntil(this, State, TEXT("The player stands before the main exit"), 1.0, [State]() { return State->StandBeforeExit(); });
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));

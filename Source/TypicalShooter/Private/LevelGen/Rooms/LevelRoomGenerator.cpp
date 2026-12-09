@@ -1,8 +1,12 @@
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 
 #include "TypicalShooter.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomDoorStates.h"
+#include "LevelGen/Rooms/LevelRoomLifts.h"
 #include "LevelGen/Rooms/LevelRoomRewards.h"
+#include "LevelGen/Rooms/LevelRoomShop.h"
+#include "LevelGen/Rooms/LevelRoomVertical.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelRoomZones.h"
 
@@ -21,6 +25,15 @@ namespace LevelRoomGeneratorImpl
 		LevelRooms::PlaceArenaRewards(Layout, Params, Random);
 		LevelRooms::AssignDoors(Layout, Params, Random);
 		LevelRooms::PlaceArenaPuzzleTriggers(Layout, Random);
+		if (!LevelRooms::PlaceShop(Layout, Params))
+		{
+			return false;
+		}
+		LevelRooms::RaiseTallRooms(Layout, Params.TallRoomChance);
+		LevelRooms::FindOverlooks(Layout);
+		LevelRooms::PlaceGrates(Layout, Params.GrateShare);
+		LevelRooms::AssignLifts(Layout, Params.LiftShare);
+		LevelRooms::PlaceCover(Layout, Params.Cover);
 		return true;
 	}
 }
