@@ -1,6 +1,6 @@
 # Тактика и типы противников: укрытия, понятные состояния, реакции, новые типы
 
-**Статус:** 🔴 начато (ветка `feature/enemy-tactics`): требования и план, кода ещё нет.
+**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): итерация 1 из 25 — решение о смене позиции (чистая логика).
 
 ## Что это
 Следующая итерация [врагов](Enemies.md) и [координатора](EnemyCoordination.md). Враги перестают дёргаться:
@@ -141,7 +141,7 @@
 ## План итераций
 
 **Блок A — понятные состояния и реакции**
-- [ ] 1. Решение о смене позиции: причины, минимальное удержание, чистая функция (R1) — тест:
+- [x] 1. Решение о смене позиции: причины, минимальное удержание, чистая функция (R1) — тест:
   `TypicalShooter.Enemies.Tactics.Reposition.*`
 - [ ] 2. Контроллер держит точку по R1; состояние и причина в отладочной отрисовке и логе (R1, R2) — тест:
   `TypicalShooter.Enemies.Tactics.HoldsPoint`, `.DebugText`
@@ -190,16 +190,26 @@
   server с клиентом (знаки видны клиенту) (R21, R22) — тест: `TypicalShooter.Enemies.Types.Flow`
 
 ## Как устроено
-_Будет заполнено по ходу итераций._ Опора: `AEnemyCharacter` / `AEnemyAIController` (`Enemies/`),
-координатор (`Enemies/Coordination/`), укрытия `ALevelCover` (`LevelGen/Rooms/LevelCover.h`).
+Опора: `AEnemyCharacter` / `AEnemyAIController` (`Enemies/`), координатор (`Enemies/Coordination/`), укрытия
+`ALevelCover` (`LevelGen/Rooms/LevelCover.h`). Новый код — в `Public|Private/Enemies/Tactics/`.
+
+- **Смена позиции** (`Tactics/EnemyReposition.h`, R1): `EnemyReposition::Decide(FEnemyRepositionInput,
+  FEnemyRepositionSettings)` → `EEnemyRepositionReason` (`None` = держать точку и идти к ней дальше). Нет точки →
+  `NoStandPoint`. Срочные причины действуют сразу, по приоритету: `Staggered` > `CoverDestroyed` > `Wounded` >
+  `CoverFlanked`. Мягкие ждут, пока враг продержит достигнутую точку `MinHoldTime` (пока он идёт, они действуют
+  сразу): `AssignmentChanged` > `OutOfBand` (расстояние от цели до **точки**, а не до врага, вне полосы роли больше
+  чем на `BandTolerance`) > `LostSight` (цель не видна `LostSightTime`). `GetReasonName` — имя для отладки и лога.
 
 ## Настройка контента
 _Будет заполнено._
 
 ## Тесты
-_Будет заполнено._
+- `TypicalShooter.Enemies.Tactics.Reposition.*` — чистая логика R1: первая точка, удержание без причины, полоса с
+  допуском, `MinHoldTime`, потеря видимости, приоритет срочных причин, имена причин.
 
 ## Ограничения и грабли
+- `TypicalShooter.Enemies.Coordination.Flow` (до этой фичи) изредка падает в полном headless-прогоне («The four spread
+  around the player» за 15 с), отдельно проходит. Следить: итерация 2 меняет, как враг выбирает точку.
 
 ## Открытые задачи
 - [ ] Перебежки между укрытиями под прикрытием, подавление огнём.
