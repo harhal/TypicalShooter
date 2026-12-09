@@ -49,7 +49,7 @@
 `ELevelDoorState::Secret`); раньше называлась секретной.
 
 ## План итераций
-- [ ] 1. `EStateIndicator` + чистый рисунок `StateIndicatorPattern::Get(State)` / `IsLit(Lamp, Time)` —
+- [x] 1. `EStateIndicator` + чистый рисунок `StateIndicatorPattern::Get(State)` / `IsLit(Lamp, Time)` —
   тест: `TypicalShooter.StateIndicators.Pattern`.
 - [ ] 2. Сопоставление объект → состояние `StateIndicatorMapping` (дверь, механизм, предложение, выход, бонусный лифт) —
   тест: `TypicalShooter.StateIndicators.Mapping`.
@@ -64,13 +64,15 @@
   `LevelRooms.Flow` или отдельный `TypicalShooter.StateIndicators.Flow`; документ, README, TODO, CLAUDE.md.
 
 ## Как устроено
-_Появится по ходу итераций._
+- `StateIndicators/StateIndicatorPattern.h` — `EStateIndicator` и чистый рисунок ряда: `GetLamps` (состояния ламп
+  `EArenaLampState`, как у головоломок), `GetColor` (роль `EHudColor`), `IsLit(State, Index, Time)` (мигание Fight с
+  `FightInterval`, сбой Broken на `GlitchLength` в начале каждого `GlitchPeriod`), `IsAnimated` (нужен ли тик).
 
 ## Настройка контента
 _Появится по ходу итераций._
 
 ## Тесты
-_Появится по ходу итераций._
+- `TypicalShooter.StateIndicators.Pattern` — рисунок, цвета, мигание и сбой по времени.
 
 ## Ограничения и грабли
 
