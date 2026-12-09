@@ -10,6 +10,7 @@
 
 class UMaterialInterface;
 class UStaticMeshComponent;
+class UStateIndicatorComponent;
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelShopOffer : public AItemsContainer
@@ -37,6 +38,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Shop")
 	bool IsSold() const { return bSold; }
 
+	/** Lamp row over the body (StateIndicators R6). */
+	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
+
 	/** "Shop · Soul for 2 Scrap + 1 Sulfur" / "Shop · Soul · sold". */
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Trade; }
 	virtual FText GetInteractionName_Implementation() const override;
@@ -58,6 +62,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Shop")
 	TObjectPtr<UStaticMeshComponent> Body;
+
+	UPROPERTY(VisibleAnywhere, Category = "Shop")
+	TObjectPtr<UStateIndicatorComponent> Lamps;
 
 	FInventoryItemManifest Goods;
 

@@ -7,6 +7,8 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "StateIndicators/StateIndicatorComponent.h"
+#include "StateIndicators/StateIndicatorMapping.h"
 #include "UObject/ConstructorHelpers.h"
 
 ALevelShopOffer::ALevelShopOffer(const FObjectInitializer& ObjectInitializer)
@@ -24,6 +26,10 @@ ALevelShopOffer::ALevelShopOffer(const FObjectInitializer& ObjectInitializer)
 		RootComponent = SphereCollision;
 	}
 	Body->SetupAttachment(RootComponent);
+	// Over the counter (top at 90 cm).
+	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
+	Lamps->SetupAttachment(RootComponent);
+	Lamps->SetRelativeLocation(FVector(0.f, 0.f, 115.f));
 	InventoryComponent->SetGridRadius(1);
 	DisplayName = NSLOCTEXT("TypicalShooter", "LevelShopOfferName", "Shop");
 	OfferMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
@@ -126,4 +132,5 @@ void ALevelShopOffer::OnRep_Sold()
 void ALevelShopOffer::UpdateBody()
 {
 	Body->SetMaterial(0, (bSold ? SoldMaterial : OfferMaterial).LoadSynchronous());
+	Lamps->SetState(StateIndicatorMapping::ForShopOffer(bSold));
 }

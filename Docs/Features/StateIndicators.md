@@ -59,7 +59,7 @@
   `TypicalShooter.StateIndicators.Progress`, существующие `TypicalShooter.ArenaPuzzles.*` зелёные.
 - [x] 5. Двери и выходы получают индикатор — тест: `TypicalShooter.StateIndicators.Doors` (голый мир: состояние
   меняется с арена-локом / вскрытием / открытием выхода).
-- [ ] 6. Механизмы, предложения магазина, лифты, бонусные лифты — тест: `TypicalShooter.StateIndicators.Objects`.
+- [x] 6. Механизмы, предложения магазина, лифты, бонусные лифты — тест: `TypicalShooter.StateIndicators.Objects`.
 - [ ] 7. Проверка в PIE на `Lvl_Rooms`: скриншот `StateIndicatorsFlow.png` в существующем `LevelStructures.Flow` /
   `LevelRooms.Flow` или отдельный `TypicalShooter.StateIndicators.Flow`; документ, README, TODO, CLAUDE.md.
 
@@ -83,6 +83,11 @@
 - Дверь (`ALevelDoor`): `FrontLamps` / `BackLamps` над проёмом с обеих сторон (`LampDepth` от плоскости двери — снаружи
   стены 40 см, `LampHeight` над проёмом); состояние ставит `UpdateVisuals` (сервер и `OnRep_Door`; `bUnsealed` теперь
   тоже с уведомлением). Выход (`ALevelExit`): `Lamps` на внутренней стороне между дверью и табличкой, `UpdateDoor`.
+- Механизм / предложение магазина: `Lamps` над корпусом (145 / 115 см), состояние в `UpdateBody` (сервер и OnRep).
+  Лифт: `LowerLamps` / `UpperLamps` над первым проёмом своего этажа (`PlaceLamps` из `UpdateLayout`, повёрнуты вдоль
+  грани, `LampHeight` 320 см над полом этажа, `LampOut` наружу), всегда Working. Бонусный лифт теперь реплицируется
+  (`bAlwaysRelevant`, `State` с `OnRep_State`; логика по-прежнему на сервере), `Lamps` на высоте 350 см в своей
+  клетке; сервер в `BeginPlay` поворачивает актор к двери (`FaceDoor`), чтобы ряд лёг поперёк проёма.
 
 ## Настройка контента
 _Появится по ходу итераций._
@@ -97,6 +102,8 @@ _Появится по ходу итераций._
   `TypicalShooter.ArenaPuzzles.*` (скриншоты `ArenaPuzzlesFlow_Lamps.png` / `_Solved.png`).
 - `TypicalShooter.StateIndicators.Doors` (голый мир) — двери всех видов и выход: состояние, бой арены, вскрытие,
   открытие выхода; ряды по обе стороны над проёмом, у выхода — изнутри.
+- `TypicalShooter.StateIndicators.Objects` (голый мир) — механизм (пустой / с душой), предложение (ждёт / продано),
+  ряды лифта по этажам, бонусный лифт (реплицируется, Waiting → Hidden, Unlock → Working).
 
 ## Ограничения и грабли
 - `Enemies.Coordination.Flow` иногда не укладывается в 15 с при полном прогоне (замечено 2026-12-09, отдельно проходит);
