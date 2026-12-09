@@ -23,6 +23,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ItemInfo")
 	float IconSize = 128.f;
 
+	/** Fixed panel width: a long description wraps into lines instead of widening (and clipping) the panel. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ItemInfo")
+	float InfoWidth = 320.f;
+
 	/** Show what the owning player hovers / selects in inventory grids. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ItemInfo")
 	bool bFollowInventorySelection = true;

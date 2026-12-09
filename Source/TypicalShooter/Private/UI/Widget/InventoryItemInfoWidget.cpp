@@ -39,7 +39,7 @@ void UInventoryItemInfoWidget::ReleaseSlateResources(bool bReleaseChildren)
 
 TSharedRef<SWidget> UInventoryItemInfoWidget::RebuildWidget()
 {
-	SlateInfo = SNew(SInventoryItemInfo).IconSize(IconSize);
+	SlateInfo = SNew(SInventoryItemInfo).IconSize(IconSize).InfoWidth(InfoWidth);
 
 	if (!Presenter)
 	{

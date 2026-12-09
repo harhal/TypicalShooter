@@ -7,7 +7,8 @@
 #include "Engine/LocalPlayer.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
-#include "InputModifiers.h"
+#include "Input/GameInputBindings.h"
+#include "Input/GameInputDefinitions.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "UI/InventoryUISubsystem.h"
@@ -48,44 +49,13 @@ void ATypicalShooterPlayerController::BeginPlay()
 	}
 
 	CreateInventoryInput();
+	// Player Mappable Keys (InventoryUI R-I2): the player's saved keys apply to every game context.
+	GameInputBindings::RegisterContexts(*Subsystem);
 	Subsystem->AddMappingContext(GamepadIMC, 0);
 }
 
 namespace TypicalShooterPlayerControllerPrivate
 {
-	enum class EAxisMapping : uint8
-	{
-		AsIs,
-		Negate,
-		/** Button value onto the Y axis. */
-		Swizzle,
-		SwizzleNegate,
-	};
-
-	void MapKey(UInputMappingContext* Imc, const UInputAction* Action, const FKey& Key, const EAxisMapping Mapping = EAxisMapping::AsIs)
-	{
-		if (!Action)
-		{
-			return;
-		}
-		FEnhancedActionKeyMapping& KeyMapping = Imc->MapKey(Action, Key);
-		if (Mapping == EAxisMapping::Swizzle || Mapping == EAxisMapping::SwizzleNegate)
-		{
-			KeyMapping.Modifiers.Add(NewObject<UInputModifierSwizzleAxis>(Imc));
-		}
-		if (Mapping == EAxisMapping::Negate || Mapping == EAxisMapping::SwizzleNegate)
-		{
-			KeyMapping.Modifiers.Add(NewObject<UInputModifierNegate>(Imc));
-		}
-	}
-
-	UInputAction* MakeAction(UObject* Outer, const FName Name, const EInputActionValueType ValueType = EInputActionValueType::Boolean)
-	{
-		UInputAction* Action = NewObject<UInputAction>(Outer, Name, RF_Transient);
-		Action->ValueType = ValueType;
-		return Action;
-	}
-
 	constexpr float NavigationThreshold = 0.5f;
 	constexpr double NavigationFirstRepeatDelay = 0.35;
 	constexpr double NavigationRepeatInterval = 0.12;
@@ -93,55 +63,24 @@ namespace TypicalShooterPlayerControllerPrivate
 
 void ATypicalShooterPlayerController::CreateInventoryInput()
 {
-	using namespace TypicalShooterPlayerControllerPrivate;
 	if (InventoryIMC)
 	{
 		return;
 	}
-
-	// Gameplay (always on): View opens the inventory, X interacts. Keyboard keys live in IMC_Default.
-	GamepadIMC = NewObject<UInputMappingContext>(this, TEXT("IMC_Gamepad_Generated"), RF_Transient);
-	MapKey(GamepadIMC, ToggleInventoryAction, EKeys::Gamepad_Special_Left);
-	MapKey(GamepadIMC, PrimaryInteractAction, EKeys::Gamepad_FaceButton_Left);
-
-	// Interaction target choice: +1 = next (down the list). While the inventory is open its IMC consumes the D-pad.
-	InteractionSelectAction = MakeAction(this, TEXT("IA_InteractionSelect_Generated"), EInputActionValueType::Axis1D);
-	MapKey(GamepadIMC, InteractionSelectAction, EKeys::Gamepad_DPad_Down);
-	MapKey(GamepadIMC, InteractionSelectAction, EKeys::Gamepad_DPad_Up, EAxisMapping::Negate);
-	MapKey(GamepadIMC, InteractionSelectAction, EKeys::MouseScrollDown);
-	MapKey(GamepadIMC, InteractionSelectAction, EKeys::MouseScrollUp, EAxisMapping::Negate);
-
-	InventoryNavigateAction = MakeAction(this, TEXT("IA_InventoryNavigate_Generated"), EInputActionValueType::Axis2D);
-	InventoryConfirmAction = MakeAction(this, TEXT("IA_InventoryConfirm_Generated"));
-	InventoryCancelAction = MakeAction(this, TEXT("IA_InventoryCancel_Generated"));
-	InventorySwitchGridAction = MakeAction(this, TEXT("IA_InventorySwitchGrid_Generated"), EInputActionValueType::Axis1D);
-	InventoryTakeAction = MakeAction(this, TEXT("IA_InventoryTake_Generated"));
-	InventoryTakeAllAction = MakeAction(this, TEXT("IA_InventoryTakeAll_Generated"));
-	InventoryRotateAction = MakeAction(this, TEXT("IA_InventoryRotate_Generated"));
-
-	// Inventory screen (higher priority while open; actions consume their keys).
-	InventoryIMC = NewObject<UInputMappingContext>(this, TEXT("IMC_Inventory_Generated"), RF_Transient);
-	MapKey(InventoryIMC, InventoryNavigateAction, EKeys::Gamepad_DPad_Right);
-	MapKey(InventoryIMC, InventoryNavigateAction, EKeys::Gamepad_DPad_Left, EAxisMapping::Negate);
-	MapKey(InventoryIMC, InventoryNavigateAction, EKeys::Gamepad_DPad_Up, EAxisMapping::Swizzle);
-	MapKey(InventoryIMC, InventoryNavigateAction, EKeys::Gamepad_DPad_Down, EAxisMapping::SwizzleNegate);
-	MapKey(InventoryIMC, InventoryNavigateAction, EKeys::Right);
-	MapKey(InventoryIMC, InventoryNavigateAction, EKeys::Left, EAxisMapping::Negate);
-	MapKey(InventoryIMC, InventoryNavigateAction, EKeys::Up, EAxisMapping::Swizzle);
-	MapKey(InventoryIMC, InventoryNavigateAction, EKeys::Down, EAxisMapping::SwizzleNegate);
-	MapKey(InventoryIMC, InventoryNavigateAction, EKeys::Gamepad_Left2D);
-
-	MapKey(InventoryIMC, InventoryConfirmAction, EKeys::Gamepad_FaceButton_Bottom);
-	MapKey(InventoryIMC, InventoryConfirmAction, EKeys::Enter);
-	MapKey(InventoryIMC, InventoryCancelAction, EKeys::Gamepad_FaceButton_Right);
-	MapKey(InventoryIMC, InventorySwitchGridAction, EKeys::Gamepad_RightShoulder);
-	MapKey(InventoryIMC, InventorySwitchGridAction, EKeys::Gamepad_LeftShoulder, EAxisMapping::Negate);
-	MapKey(InventoryIMC, InventoryTakeAction, EKeys::Gamepad_FaceButton_Left);
-	MapKey(InventoryIMC, InventoryTakeAction, EKeys::R);
-	MapKey(InventoryIMC, InventoryTakeAllAction, EKeys::Gamepad_FaceButton_Top);
-	MapKey(InventoryIMC, InventoryTakeAllAction, EKeys::F);
-	MapKey(InventoryIMC, InventoryRotateAction, EKeys::Gamepad_RightTrigger);
-	MapKey(InventoryIMC, InventoryRotateAction, EKeys::Q);
+	// Assets generated from GameInput's table (-run=ApplyInputContent, InventoryUI R-I1). Gameplay (always on): View
+	// opens the inventory, X interacts, choosing the interaction target; keyboard Tab / E live in IMC_Default. The
+	// inventory context has a higher priority while open and consumes its keys.
+	GamepadIMC = GameInput::LoadContext(EGameInputContext::Gameplay);
+	InventoryIMC = GameInput::LoadContext(EGameInputContext::Inventory);
+	InteractionSelectAction = GameInput::LoadAction(TEXT("IA_InteractionSelect"));
+	KeyBindingsAction = GameInput::LoadAction(TEXT("IA_KeyBindings"));
+	InventoryNavigateAction = GameInput::LoadAction(TEXT("IA_InventoryNavigate"));
+	InventoryConfirmAction = GameInput::LoadAction(TEXT("IA_InventoryConfirm"));
+	InventoryCancelAction = GameInput::LoadAction(TEXT("IA_InventoryCancel"));
+	InventorySwitchGridAction = GameInput::LoadAction(TEXT("IA_InventorySwitchGrid"));
+	InventoryTakeAction = GameInput::LoadAction(TEXT("IA_InventoryTake"));
+	InventoryTakeAllAction = GameInput::LoadAction(TEXT("IA_InventoryTakeAll"));
+	InventoryRotateAction = GameInput::LoadAction(TEXT("IA_InventoryRotate"));
 }
 
 UInventoryUISubsystem* ATypicalShooterPlayerController::GetInventoryUI() const
@@ -261,6 +200,7 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(InventoryTakeAllAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeAllFromOpenedContainer);
 	EnhancedInputComponent->BindAction(InventoryRotateAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::RotateFocusedItem);
 	EnhancedInputComponent->BindAction(InteractionSelectAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInteractionSelect);
+	EnhancedInputComponent->BindAction(KeyBindingsAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::ToggleKeyBindings);
 }
 
 void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)
@@ -277,6 +217,8 @@ void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputAction
 
 void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)
 {
+	// The key bindings screen keeps the cursor even when the inventory closes under it.
+	bUIVisible |= IsKeyBindingsOpened();
 	if (bUIVisible)
 	{
 		FInputModeGameAndUI InputMode;
@@ -396,6 +338,7 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		UpdateNavigableContainers();
 		UE_LOG(LogTypicalShooter, Log, TEXT("Opened items container %s"), *Container->GetName());
 		OnItemsContainerOpened(Container);
+		OpenedItemsContainerChanged.Broadcast(Container);
 	}
 }
 
@@ -428,6 +371,7 @@ void ATypicalShooterPlayerController::CloseItemsContainer()
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Closed items container"));
 	OnItemsContainerClosed();
+	OpenedItemsContainerChanged.Broadcast(nullptr);
 }
 
 AActor* ATypicalShooterPlayerController::FindInteractionTarget() const

@@ -11,7 +11,21 @@
 
 namespace LevelRoomsCoverTest
 {
-	/** Cells no cover may touch: arena door cells, rewards, mechanisms, puzzle trigger cells. */
+	/** Cells with a puzzle trigger on the wall: no pillar may touch them (slabs on their inner faces may). */
+	TSet<FLevelCell> GetTriggerCells(const FLevelRoomLayout& Layout)
+	{
+		TSet<FLevelCell> Cells;
+		for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
+		{
+			for (const FLevelTriggerSlot& Slot : Puzzle.Triggers)
+			{
+				Cells.Add(Slot.Cell);
+			}
+		}
+		return Cells;
+	}
+
+	/** Cells no cover may touch: arena door cells, rewards, mechanisms. */
 	TSet<FLevelCell> GetForbidden(const FLevelRoomLayout& Layout)
 	{
 		TSet<FLevelCell> Forbidden;
@@ -27,13 +41,6 @@ namespace LevelRoomsCoverTest
 		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
 		{
 			Forbidden.Add(Mechanism.Cell);
-		}
-		for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
-		{
-			for (const FLevelTriggerSlot& Slot : Puzzle.Triggers)
-			{
-				Forbidden.Add(Slot.Cell);
-			}
 		}
 		return Forbidden;
 	}
@@ -83,6 +90,7 @@ bool FLevelRoomsCoverPlacementTest::RunTest(const FString& Parameters)
 			continue;
 		}
 		const TSet<FLevelCell> Forbidden = GetForbidden(Layout);
+		const TSet<FLevelCell> TriggerCells = GetTriggerCells(Layout);
 		TMap<FLevelCell, int32> PerCell;
 		TSet<FString> Seen;
 		for (const FLevelCoverSpot& Spot : Layout.Covers)
@@ -91,14 +99,15 @@ bool FLevelRoomsCoverPlacementTest::RunTest(const FString& Parameters)
 			const TArray<FLevelCell> Touched = LevelRooms::GetCoverCells(Spot);
 			const int32 Block = Layout.GetBlockAt(Spot.Cell);
 			TestTrue(Where + TEXT(": in an arena"), Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena());
-			TestEqual(Where + TEXT(": touches its cells"), Touched.Num(), Spot.Kind == ELevelCoverKind::Pillar ? 3 : 2);
+			TestEqual(Where + TEXT(": touches its cells"), Touched.Num(), Spot.bCentre ? 1 : Spot.IsPillar() ? 3 : 2);
 			for (const FLevelCell& Cell : Touched)
 			{
 				TestEqual(Where + TEXT(": inside its arena"), Layout.GetBlockAt(Cell), Block);
-				TestFalse(Where + TEXT(": off doors, rewards, mechanisms and triggers"), Forbidden.Contains(Cell));
+				TestFalse(Where + TEXT(": off doors, rewards and mechanisms"), Forbidden.Contains(Cell));
+				TestFalse(Where + TEXT(": no pillar in front of a puzzle trigger"), Spot.IsPillar() && TriggerCells.Contains(Cell));
 				PerCell.FindOrAdd(Cell)++;
 			}
-			const FString Key = Where + (Spot.IsPillar() ? TEXT(" pillar") : TEXT(" slab"));
+			const FString Key = Spot.bCentre ? Spot.Cell.ToString() + TEXT(" centre") : Where + (Spot.IsPillar() ? TEXT(" pillar") : TEXT(" slab"));
 			TestFalse(Where + TEXT(": one cover per spot"), Seen.Contains(Key));
 			Seen.Add(Key);
 			Kinds.Add(Spot.Kind);

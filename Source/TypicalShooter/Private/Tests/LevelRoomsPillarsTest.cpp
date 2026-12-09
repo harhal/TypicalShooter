@@ -38,37 +38,39 @@ namespace LevelRoomsPillarsTest
 		return Forbidden;
 	}
 
-	/** Side faces of the pillar's three cells that lead out of its arena. */
-	int32 CountWalls(const FLevelRoomLayout& Layout, const FLevelCoverSpot& Spot, const int32 Arena)
+	/** Side faces of the pillar's cells (three at a corner, one in the middle) that lead out of its arena, per cell. */
+	double CountWalls(const FLevelRoomLayout& Layout, const FLevelCoverSpot& Spot, const int32 Arena)
 	{
 		int32 Walls = 0;
-		for (const FLevelCell& Cell : LevelRooms::GetCoverCells(Spot))
+		const TArray<FLevelCell> Cells = LevelRooms::GetCoverCells(Spot);
+		for (const FLevelCell& Cell : Cells)
 		{
 			for (int32 Face = 0; Face < 6; ++Face)
 			{
 				Walls += Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face))) != Arena ? 1 : 0;
 			}
 		}
-		return Walls;
+		return static_cast<double>(Walls) / Cells.Num();
 	}
 
-	/** Fewest walls of any corner of Arena a pillar may take; INDEX_NONE if none. */
-	int32 GetFewestWalls(const FLevelRoomLayout& Layout, const int32 Arena, const TSet<FLevelCell>& Forbidden)
+	/** Fewest walls per cell of any corner of Arena a pillar may take, else of any cell middle (D7); -1 if none. */
+	double GetFewestWalls(const FLevelRoomLayout& Layout, const int32 Arena, const TSet<FLevelCell>& Forbidden, const bool bCentre)
 	{
-		int32 Fewest = INDEX_NONE;
+		double Fewest = -1.0;
 		for (const FLevelCell& Cell : Layout.Blocks[Arena].Cells)
 		{
 			for (int32 Face = 0; Face < 6; ++Face)
 			{
-				const FLevelCoverSpot Spot{Cell, LevelCells::FromIndex(Face), ELevelCoverKind::Pillar};
+				FLevelCoverSpot Spot{Cell, LevelCells::FromIndex(Face), ELevelCoverKind::Pillar};
+				Spot.bCentre = bCentre;
 				const bool bFits = Algo::AllOf(LevelRooms::GetCoverCells(Spot), [&](const FLevelCell& Touched)
 				{
 					return Layout.GetBlockAt(Touched) == Arena && !Forbidden.Contains(Touched);
 				});
 				if (bFits)
 				{
-					const int32 Walls = CountWalls(Layout, Spot, Arena);
-					Fewest = Fewest == INDEX_NONE ? Walls : FMath::Min(Fewest, Walls);
+					const double Walls = CountWalls(Layout, Spot, Arena);
+					Fewest = Fewest < 0.0 ? Walls : FMath::Min(Fewest, Walls);
 				}
 			}
 		}
@@ -106,9 +108,11 @@ bool FLevelRoomsPillarsInnerTest::RunTest(const FString& Parameters)
 				continue; // later pillars may have to move outwards: the inner corners can be taken
 			}
 			Seen.Add(Arena);
-			const int32 Walls = CountWalls(Layout, Spot, Arena);
-			TestEqual(FString::Printf(TEXT("Seed %d arena %d: the first pillar at a corner with the fewest walls"), Seed, Arena),
-				Walls, GetFewestWalls(Layout, Arena, Forbidden));
+			const double Walls = CountWalls(Layout, Spot, Arena);
+			TestEqual(FString::Printf(TEXT("Seed %d arena %d: the first pillar at a spot with the fewest walls"), Seed, Arena),
+				Walls, GetFewestWalls(Layout, Arena, Forbidden, Spot.bCentre), 1e-6);
+			TestTrue(FString::Printf(TEXT("Seed %d arena %d: corners before the middles of cells"), Seed, Arena),
+				!Spot.bCentre || GetFewestWalls(Layout, Arena, Forbidden, false) < 0.0);
 			++Checked;
 		}
 	}

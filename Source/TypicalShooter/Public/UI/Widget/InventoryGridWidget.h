@@ -35,6 +35,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid")
 	bool bShowOwningPawnInventory = false;
 
+	/** Show the items container the owning player opened on the inventory screen (any AItemsContainer class; keeps
+	 *  the last one while closed, the screen hides the grid). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid")
+	bool bShowOpenedContainer = false;
+
 	/** Background cell image: the HUD style's "seal" (HudStyle::CellBrush); colours come from the style palette. */
 	const FSlateBrush& GetCellBrush() const { return CellBrush; }
 
@@ -62,6 +67,9 @@ private:
 	void HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
 
 	void BindOwningPawnInventory();
+	void BindOpenedContainer();
+	void ShowContainer(class AItemsContainer* Container);
+	FDelegateHandle OpenedContainerChangedHandle;
 	void ShowPawnInventory(APawn* Pawn);
 
 	UInventoryUISubsystem* GetUISubsystem() const;

@@ -6,6 +6,7 @@
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "HhAxialCoord.h"
 #include "Input/DragAndDrop.h"
+#include "UI/ItemsContainer/ItemsContainerCaption.h"
 #include "UI/ItemsContainer/ItemsContainer_View.h"
 #include "UI/PowerGrid/PowerGridDisplay.h"
 #include "UI/Style/HudColors.h"
@@ -15,6 +16,8 @@
 class SHhGridPanel;
 class SInventoryGridItem;
 class UItemsContainer_Presenter;
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnContainerCaptionChanged, const FItemsContainerCaption&);
 
 /** What is being dragged: an item slot of some grid's presenter. */
 struct FInventoryItemDragPayload
@@ -90,8 +93,20 @@ public:
 	virtual void RemoveInventoryItem(const FGuid& SlotGuid) override;
 	virtual void ClearInventoryItems() override;
 	virtual void SetPowerGrid(const FPowerGridDisplay& Display) override;
+	virtual void SetCaption(const FItemsContainerCaption& InCaption) override
+	{
+		if (!(Caption == InCaption))
+		{
+			Caption = InCaption;
+			OnCaptionChanged.Broadcast(Caption);
+		}
+	}
 
 	const FPowerGridDisplay& GetPowerGrid() const { return PowerGrid; }
+	/** The caption is drawn by whoever holds the grid (UInventoryGridWidget, over it): the grid's own geometry stays
+	 *  the cells' for hit testing. */
+	const FItemsContainerCaption& GetCaption() const { return Caption; }
+	FOnContainerCaptionChanged OnCaptionChanged;
 	int32 GetGridRadius() const { return GridRadius; }
 	int32 GetNumCells() const { return NumCells; }
 	int32 GetNumItemViews() const { return ItemWidgets.Num(); }
@@ -176,4 +191,5 @@ private:
 
 	/** Drawn over the items in OnPaint (power grid R16). */
 	FPowerGridDisplay PowerGrid;
+	FItemsContainerCaption Caption;
 };

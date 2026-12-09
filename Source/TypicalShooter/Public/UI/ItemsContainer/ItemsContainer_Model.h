@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "HhAxialCoord.h"
+#include "UI/ItemsContainer/ItemsContainerCaption.h"
 #include "UObject/Interface.h"
 #include "ItemsContainer_Model.generated.h"
 
@@ -38,4 +39,9 @@ public:
 	 * cell swaps the two items. Applied by the server; the result arrives through the delegates above.
 	 */
 	virtual void RequestTransferItem(UInventoryItem* Item, const TScriptInterface<IItemsContainer_Model>& Target, const FHhAxialCoord& Location) = 0;
+
+	/** A caption over the grid (empty = none); asked again after every item change and the caption delegate. */
+	virtual FItemsContainerCaption GetCaption() const { return {}; }
+	/** Fires when the caption changes apart from the items (nullptr = it never does). */
+	virtual FSimpleMulticastDelegate* GetCaptionChangedDelegate() { return nullptr; }
 };

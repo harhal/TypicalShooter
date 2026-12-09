@@ -7,9 +7,13 @@
 #include "GameFramework/PlayerController.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "ItemsContainer.h"
+#include "TypicalShooterPlayerController.h"
 #include "TypicalShooter.h"
 #include "UI/InventoryUISubsystem.h"
 #include "UI/ItemsContainer/ItemsContainer_Presenter.h"
+#include "UI/Slate/ContainerCaption.h"
+#include "Widgets/SBoxPanel.h"
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Style/HudStyle.h"
 
@@ -53,7 +57,12 @@ void UInventoryGridWidget::ReleaseSlateResources(bool bReleaseChildren)
 	if (APlayerController* PC = GetOwningPlayer())
 	{
 		PC->OnPossessedPawnChanged.RemoveDynamic(this, &UInventoryGridWidget::HandlePossessedPawnChanged);
+		if (ATypicalShooterPlayerController* ShooterPC = Cast<ATypicalShooterPlayerController>(PC))
+		{
+			ShooterPC->GetOpenedItemsContainerChangedDelegate().Remove(OpenedContainerChangedHandle);
+		}
 	}
+	OpenedContainerChangedHandle.Reset();
 
 	if (Presenter)
 	{
@@ -79,6 +88,10 @@ TSharedRef<SWidget> UInventoryGridWidget::RebuildWidget()
 	{
 		BindOwningPawnInventory();
 	}
+	if (bShowOpenedContainer)
+	{
+		BindOpenedContainer();
+	}
 
 	if (Presenter)
 	{
@@ -86,7 +99,21 @@ TSharedRef<SWidget> UInventoryGridWidget::RebuildWidget()
 	}
 	SyncSelection();
 
-	return SlateGrid.ToSharedRef();
+	// The caption sits over the grid, outside it: the grid's geometry stays the cells' (LevelStructures D2).
+	TSharedRef<SContainerCaption> Caption = SNew(SContainerCaption);
+	Caption->SetCaption(SlateGrid->GetCaption());
+	SlateGrid->OnCaptionChanged.AddSP(Caption, &SContainerCaption::SetCaption);
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot()
+		.AutoHeight()
+		[
+			Caption
+		]
+		+ SVerticalBox::Slot()
+		.AutoHeight()
+		[
+			SlateGrid.ToSharedRef()
+		];
 }
 
 void UInventoryGridWidget::BindOwningPawnInventory()
@@ -99,6 +126,29 @@ void UInventoryGridWidget::BindOwningPawnInventory()
 	}
 	PC->OnPossessedPawnChanged.AddUniqueDynamic(this, &UInventoryGridWidget::HandlePossessedPawnChanged);
 	ShowPawnInventory(PC->GetPawn());
+}
+
+void UInventoryGridWidget::BindOpenedContainer()
+{
+	ATypicalShooterPlayerController* PC = Cast<ATypicalShooterPlayerController>(GetOwningPlayer());
+	if (!PC)
+	{
+		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: no owning shooter player, cannot follow the opened container"), *GetName());
+		return;
+	}
+	if (!OpenedContainerChangedHandle.IsValid())
+	{
+		OpenedContainerChangedHandle = PC->GetOpenedItemsContainerChangedDelegate().AddUObject(this, &UInventoryGridWidget::ShowContainer);
+	}
+	ShowContainer(PC->GetOpenedItemsContainer());
+}
+
+void UInventoryGridWidget::ShowContainer(AItemsContainer* Container)
+{
+	if (Container)
+	{
+		AssignPresenter(UItemsContainer_Presenter::CreatePresenter(Container));
+	}
 }
 
 void UInventoryGridWidget::HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn)

@@ -104,6 +104,10 @@
 - [x] 15. Документы: R9–R9d в [ItemPowerGrid.md](ItemPowerGrid.md), расход в [ReceiverAbilities.md](ReceiverAbilities.md),
   запас в [Shooting.md](Shooting.md) помечены заменёнными этой фичей; CLAUDE.md
 
+## Доработка: баланс (ветка `feature/todo-medium-fixes`)
+- [x] B1. Таблица текущих чисел источников / приёмников / врагов по уровням, расчёт DPS, времени до убийства и
+  расхода заряда; предложенные правки — в [Balance.md](Balance.md). Финально — плейтест.
+
 ## Как устроено
 - **Параметры источника** — `FPowerSourceParams` (`PowerGrid/PowerGridFragment.h`): `Power`, `Capacity` (0 = без
   зарядов, работает всегда), `Refill` (`EPowerSourceRefill`: `None` / `Pain` / `Battery` / `Soul`), `RefillTime`,
@@ -150,7 +154,7 @@
   слота, теряет оплаченный магазин. `RequestReload` (сервер) сбрасывает неполный магазин запитанного оружия.
   Стартовый набор выдаётся оплаченным: `CompleteReloadsNow` сразу заряжает магазин, затем
   `PowerSourceCharge::FillSources` доливает источники до полной ёмкости (персонаж стартует с преобразователем боли 4/4).
-- **Кнопка R / B** — `UAttackInputComponent` (действие `IA_Reload_Generated`, не при открытом инвентаре, где R / B заняты)
+- **Кнопка R / B** — `UAttackInputComponent` (действие `IA_Reload`, не при открытом инвентаре, где R / B заняты)
   → `UReceiverChargeComponent::RequestReloadFromOwner` (на клиенте — RPC `ServerRequestReload`; компонент реплицируется).
 - **HUD источников** (R13, MVP как остальной боевой HUD): `PowerSourceStatus::Build` (`PowerGrid/PowerSourceStatus.h`) — по
   строке на источник с зарядами: имя, вид, заряды / ёмкость, состояние `Ready` / `Refilling` (доля и скорость) /

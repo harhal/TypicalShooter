@@ -39,6 +39,25 @@ bool FHudStylePowerTraceTest::RunTest(const FString& Parameters)
 	const TArray<FVector2D> Back = PowerGridTrace::Route(To, From);
 	TestEqual(TEXT("Reverse trace: 3 points"), Back.Num(), 3);
 
+	// U2: the drawn trace runs beside the line between the centres, where the faces' spokes lie, not on it.
+	for (const TPair<FVector2D, FVector2D>& Link : {TPair<FVector2D, FVector2D>(FVector2D(0.f, 0.f), FVector2D(52.f, 0.f)),
+		TPair<FVector2D, FVector2D>(FVector2D(10.f, 20.f), FVector2D(36.f, 65.f))})
+	{
+		const double Length = FVector2D::Distance(Link.Key, Link.Value);
+		const FVector2D Along = (Link.Value - Link.Key) / Length;
+		const TArray<FVector2D> Beside = PowerGridTrace::RouteBeside(Link.Key, Link.Value);
+		for (const FVector2D& Point : Beside)
+		{
+			const FVector2D Offset = Point - Link.Key;
+			const double FromLine = FMath::Abs(Offset.X * Along.Y - Offset.Y * Along.X);
+			TestTrue(FString::Printf(TEXT("Point %s clear of the spoke line (%.1f px)"), *Point.ToString(), FromLine), FromLine >= 0.1 * Length);
+			TestTrue(TEXT("Still near the shared face"), FromLine <= 0.3 * Length);
+			TestEqual(TEXT("Whole pixels"), Point, FVector2D(FMath::RoundToDouble(Point.X), FMath::RoundToDouble(Point.Y)));
+		}
+		const double Middle = FVector2D::DotProduct((Beside[0] + Beside.Last()) * 0.5 - Link.Key, Along);
+		TestTrue(TEXT("Centred on the shared face"), FMath::Abs(Middle - Length * 0.5) <= 1.5);
+	}
+
 	TestEqual(TEXT("Powered: player colour"), PowerGridOverlay::PoweredColor(), HudStyle::Color(EHudColor::Player));
 	TestEqual(TEXT("Unpowered: dim"), PowerGridOverlay::UnpoweredColor(), HudStyle::Color(EHudColor::TextDim));
 	TestEqual(TEXT("Slot marks: interactive"), PowerGridOverlay::SlotColor(), HudStyle::Color(EHudColor::Interactive));

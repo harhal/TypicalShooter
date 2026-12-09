@@ -59,11 +59,24 @@
 - [x] 16. Граната / щит: модель `UReceiverSlotsStatusComponent` (события кулдаунов, щита, энергосети и конца кулдауна), `UReceiverSlots_Presenter`, вид `SReceiverSlotBars` сам дорисовывает кулдаун по времени — тест: `TypicalShooter.CombatHud.ReceiverSlots`
 - [x] 17. Пустой магазин («0/12») и его полоса — цветом опасности (R2) — тест: `TypicalShooter.HudStyle.EmptyMagazine`
 
+## Доработки после прогона 2026-12-09 (ветка `feature/todo-medium-fixes`)
+- R-U1. **Читаемость**: роли `Tiny` / `Small` крупнее; мелкий текст (инфо-панель, подписи энергосети, цены) —
+  с тёмной обводкой для контраста с фоном.
+- R-U2. **Дорожки энергосети** не лежат на спицах граней соседних предметов (смещены от линии центр–центр).
+- R-U3. **Рамка списка целей** (`BP_InteractionHint`) — без сдвига раскладки барабана.
+
+- [x] U1. Шрифты и контраст — тест: `TypicalShooter.HudStyle.Readability`
+- [x] U2. Смещение дорожек — тест: `TypicalShooter.HudStyle.PowerTrace` (дополнить)
+- [x] U3. Рамка списка целей — тесты: `Interaction.ListWidget`, `HudStyle.InteractionList`
+
 ## Как устроено
 - Стиль: [`UHudStyleSettings`](../../Source/TypicalShooter/Public/UI/Style/HudStyleSettings.h) (Config=Game,
   Project Settings → Game → HUD Style) — палитра `EHudColor` (Panel, Frame, Text, TextDim, Player, Interactive, Danger,
   Hell; по умолчанию — значения из превью, sRGB hex) и роли шрифтов `EHudFont` (Tiny / Small / Body / Heading / Counter:
-  размер + начертание) поверх `FontFamily` (`UFont`).
+  размер + начертание) поверх `FontFamily` (`UFont`). Размеры по умолчанию (U1): Tiny 14, Small 16, Body 18, Heading 22,
+  Counter 28 (пиксельный шрифт узкий — мельче не читается); `HudStyle::Font` даёт Tiny / Small тёмную обводку 1 px
+  (чёрный, 0.85), чтобы мелкий текст читался поверх дорожек энергосети и сцены. Размеры заданы и в
+  `Config/DefaultGame.ini`; после их смены перезапускается `-run=ImportHudAssets` (перестилизует тексты блюпринтов).
 - Доступ из кода: [`HudStyle::Color` / `HudStyle::Font`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h);
   без `FontFamily` — шрифт движка того же размера.
 - Шрифт: Handjet (SIL OFL 1.1, статические Regular / Bold с Google Fonts) — исходники и лицензия в
@@ -126,15 +139,16 @@
   `HudStyle::CellBrush()`. Цвета ячеек и подсветок — `HudColors::ForGrid()` (ячейка Frame, наведение — бледный Text,
   выбор — Interactive 0.4, цель переноса — Interactive 0.7, курсор — Player 0.5) — значения по умолчанию аргументов
   `SInventoryGrid`. У `UInventoryGridWidget` больше нет своих `CellBrush` / `*CellColor`. Подписи предметов в ячейках —
-  роль шрифта **Tiny** (10), цвет Text.
+  роль шрифта **Tiny**, цвет Text.
 - Энергосеть на сетке — «печатная плата»: связь = дорожка
   [`PowerGridTrace::Route`](../../Source/TypicalShooter/Public/UI/PowerGrid/PowerGridTrace.h) (от 30 % до 70 % пути между
   центрами, участок под 45° + участок по оси, целые пиксели, без сглаживания, 2 px) с контактными площадками 4×4 на
-  концах (`InventoryGridPowerPaint.cpp`). Спицы открытых граней предмета — тонкие (0.1 гекса, без сглаживания). Цвета —
+  концах (`InventoryGridPowerPaint.cpp`). Рисуется `PowerGridTrace::RouteBeside` (U2): тот же маршрут, сдвинутый вбок
+  от линии центр–центр на `SideFraction` (0.2 расстояния, вправо по ходу связи) — на этой линии лежат спицы общей грани. Спицы открытых граней предмета — тонкие (0.1 гекса, без сглаживания). Цвета —
   `PowerGridOverlay::PoweredColor()` (Player), `UnpoweredColor()` (TextDim), `SlotColor()` (метки слотов, Interactive);
   подписи мощности и слотов — шрифт Tiny.
-- Панель информации (`SInventoryItemInfo`): имя — Heading (цвет редкости, без неё — Text), редкость и описание —
-  Small, тип / мощность энергосети — Small / Text, ступени эффекта — Tiny, `HudColors::ForPowerStep` (достигнутая —
+- Панель информации (`SInventoryItemInfo`): имя — Heading (цвет редкости, без неё — Text), редкость — Small, описание —
+  Body (U1), тип / мощность энергосети — Small / Text, ступени эффекта и текст проклятия — Small, `HudColors::ForPowerStep` (достигнутая —
   Player, как запитанные связи; иначе TextDim), проклятие — `HudColors::ForCurse` (Danger: фиолетового в палитре нет,
   а проклятие — угроза).
 - Редкость: шкала палитры `Common B8BFCC`, `Rare 4F8CFF`, `Epic B45CFF` (в превью ещё `Uncommon 6FD36B`,
@@ -171,7 +185,8 @@
   счётчике есть полоса и текст, без пешки полоса пуста. Поиск по дереву Slate — `Tests/SlateTreeTestUtils.h`.
 - `TypicalShooter.HudStyle.Crosshair` (`HudStyleCrosshairTest.cpp`) — размер и прямоугольники штрихов / точки, цвет
   игрока, желаемый размер виджета.
-- `TypicalShooter.HudStyle.InteractionList` (`HudStyleInteractionListTest.cpp`) — цвета строк, `HudTextStyle::Apply`, и
+- `TypicalShooter.HudStyle.InteractionList` (`HudStyleInteractionListTest.cpp`) — рамка списка (U3: кисть Border цвета
+  Frame, `BP_InteractionHint.bDrawFrame`), цвета строк, `HudTextStyle::Apply`, и
   что в ассетах `NameText` / `KeyText` уже в шрифте и цвете стиля (падает, если коммандлет не запускали после смены
   стиля).
 - `TypicalShooter.HudStyle.Frame` (`HudStyleFrameTest.cpp`) — текстура рамки (Nearest, без мипов, UI), `FrameBrush`
@@ -180,10 +195,15 @@
   переноса ярче выбора), значения по умолчанию `SInventoryGrid`, текстура печати (Nearest) и её кисть в
   `UInventoryGridWidget`, шрифт подписи `SInventoryGridItem`.
 - `TypicalShooter.HudStyle.PowerTrace` (`HudStylePowerTraceTest.cpp`) — маршрут дорожки (прямая / 45° + ось, привязка к
-  пикселям, обратное направление) и цвета энергосети из палитры.
+  пикселям, обратное направление) и цвета энергосети из палитры; `RouteBeside` (U2) — каждая точка в стороне от линии
+  центров (0.1–0.3 расстояния), целые пиксели, середина — у общей грани.
 - `TypicalShooter.HudStyle.ItemInfo` (`HudStyleItemInfoTest.cpp`) — цвета ступеней / проклятия, шрифты имени,
-  редкости и описания в `SInventoryItemInfo`, цвет имени без редкости, цвета `DA_Rarity_*`.
-- `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — таблица имён, импорт (Nearest, без мипов), ни у
+  редкости и описания (Body) в `SInventoryItemInfo`, цвет имени без редкости, цвета `DA_Rarity_*`.
+- `TypicalShooter.HudStyle.Readability` (`HudStyleReadabilityTest.cpp`, U1) — Tiny ≥ 14, Small ≥ 16, Body крупнее
+  Small; у Tiny / Small тёмная обводка ≥ 1 px; контраст Text / Panel ≥ 10, TextDim / Panel ≥ 4.5; описание в панели
+  предмета — Body.
+- `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — таблица имён (и пути шаблонов лута со слитными
+  словами: `DA_Loot_EnergyConverter` → EnergyConverter, конвертер душ — не душа), импорт (Nearest, без мипов), ни у
   одного предмета стартового набора, `BP_FirstPersonCharacter`, шаблонов лута и контейнеров `Lvl_FirstPerson` нет
   заглушки `T_UE_Logo_M`.
 - `TypicalShooter.CombatHud.Health` (`CombatHudHealthTest.cpp`) — презентер с фейковым видом: пусто без модели,
@@ -219,7 +239,7 @@
   (и после перезапуска коммандлета для ассетов / уровня).
 
 ## Открытые задачи
-- [ ] Список целей (`BP_InteractionHint`) без рамки: обёртка корня сдвигает раскладку барабана, которую проверяют тесты.
+- [x] Рамка списка целей — рисуется поверх в `NativePaint` (U3), раскладка не меняется.
 - [ ] Шкала редкости из превью: `Uncommon 6FD36B`, `Legendary FF8A1F` — когда появятся такие ассеты.
 - [ ] Связи энергосети частично перекрываются спицами граней соседей (одна линия) — подумать о смещении дорожек.
 - [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.

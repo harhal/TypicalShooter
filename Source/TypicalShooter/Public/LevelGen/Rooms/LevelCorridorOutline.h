@@ -1,5 +1,5 @@
 // Outline of a corridor cell: the walkable part is the convex hull of its open faces, the unused hex corners are cut off
-// by chamfer walls (LevelStructures R1).
+// by chamfer walls, at most one corner each (LevelStructures R1, D4).
 
 #pragma once
 
@@ -22,8 +22,9 @@ namespace LevelCorridorOutline
 
 	/**
 	 * Chamfers of a corridor cell whose open faces (to the same corridor, with a door) are OpenMask (bit = face index).
-	 * Two or more open faces: every edge of the hull of their corners that is not a hex side. One open face: a strip from
-	 * it to the centre (three walls). None / all open: no chamfers.
+	 * Unused corners (both faces closed) are cut off, at most one corner per chamfer (D4): a lone corner by the chord
+	 * over it, two neighbours by two half cuts meeting in the middle of the face between them, longer runs by cutting
+	 * their first and last corners (a dead end is a strip the whole length of the cell). None / all open: no chamfers.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelChamfer> GetChamfers(int32 OpenMask);
 }

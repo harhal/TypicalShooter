@@ -30,4 +30,7 @@ namespace JunkPrice
 
 	/** "2 Scrap + 1 Sulfur". */
 	TYPICALSHOOTER_API FText Describe(const TArray<FJunkAmount>& Price);
+
+	/** How much of the price Items hold, per kind in the price's order: "Scrap 1/2 + Sulfur 0/1" (LevelStructures D2). */
+	TYPICALSHOOTER_API FText DescribeProgress(const TArray<FJunkAmount>& Price, const TArray<UInventoryItem*>& Items);
 }

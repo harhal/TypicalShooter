@@ -85,8 +85,8 @@
   2. иначе берёт **выбранного** кандидата (`FindInteractionTarget` → `GetSelectedCandidate`) и вызывает `Interact`;
   3. если это `AItemsContainer` — открывает экран инвентаря и контейнер ([InventoryUI.md](InventoryUI.md)).
 - `PlayerTick` закрывает контейнер (но не инвентарь), если игрок вышел из радиуса или контейнер уничтожен.
-- Выбор цели: `IA_InteractionSelect_Generated` (Axis1D, +1 = вниз по списку) в `GamepadIMC` (собирается в
-  `CreateInventoryInput`): D-pad вниз / вверх, колесо мыши вниз / вверх (`MouseScrollDown` / `MouseScrollUp`) →
+- Выбор цели: `IA_InteractionSelect` (Axis1D, +1 = вниз по списку) в `IMC_Gamepad` (ассеты из таблицы `GameInput`,
+  см. [InventoryUI.md](InventoryUI.md)): D-pad вниз / вверх, колесо мыши вниз / вверх (`MouseScrollDown` / `MouseScrollUp`) →
   `HandleInteractionSelect` → `StepSelection`. При открытом инвентаре игнорируется (D-pad к тому же съедает `InventoryIMC`).
 - Раскладка списка-барабана — чистая функция [`InteractionListLayout::Build`](../../Source/TypicalShooter/Public/Interaction/InteractionListLayout.h)
   (R6 / R6a): на каждый из `VisibleSlots` слотов — индекс элемента (`INDEX_NONE` = пусто), прозрачность и признак выбора;
@@ -94,7 +94,10 @@
   `EdgeSlotOpacity` (выбранный не тускнеет).
 - HUD: [`UInteractionListWidget`](../../Source/TypicalShooter/Public/UI/Widget/InteractionListWidget.h) (родитель
   `BP_InteractionHint` в `BP_HUD`) в `NativeConstruct` создаёт `VisibleSlots` строк `RowClass` в панель `Rows`
-  (BindWidget) и каждый кадр раскладывает в них кандидатов пешки владельца по `InteractionListLayout::Build`.
+  (BindWidget) и каждый кадр раскладывает в них кандидатов пешки владельца по `InteractionListLayout::Build`. Пока есть
+  цели, `NativePaint` рисует поверх пиксельную рамку HUD (`bDrawFrame`, `MakeFrameBrush`: только края, цвет Frame) вокруг
+  строк в покое — от левого верхнего угла виджета, ширина самой широкой строки × все слоты + `FramePadding`; раскладка и
+  скольжение строк от неё не зависят (HudStyle U3).
   Строка — [`UInteractionListRowWidget`](../../Source/TypicalShooter/Public/UI/Widget/InteractionListRowWidget.h)
   (родитель `BP_InteractionItem`: `NameText`, `KeyHint` = `BP_KeyHint`, виден только у выбранной). Пустая строка —
   `Hidden` (место сохраняется, выбранная не прыгает). Текст подсказки (`KeyText` внутри `BP_KeyHint`) — `InteractionKeyHint::Label`:
@@ -160,7 +163,7 @@
   тестов (`InputKey`) его не меняет: подпись проверена чистой функцией, «E» — вручную в PIE, «X» с живым геймпадом не
   проверялась.
 - `IPlayerInteractive` акторы без видимых примитивов (только коллизия) контура не получат.
-- Ввод выбора цели собирается в C++ (`IA_InteractionSelect_Generated`), как и остальной геймпадный ввод.
+- Ввод выбора цели — ассет `IA_InteractionSelect`, генерируемый из таблицы `GameInput` (`-run=ApplyInputContent`).
 
 ## Открытые задачи
 - [ ] Другие типы взаимодействия (подбор предмета с земли и т.п.).

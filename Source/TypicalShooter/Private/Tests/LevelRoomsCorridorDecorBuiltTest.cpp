@@ -61,17 +61,26 @@ bool FLevelRoomsCorridorDecorBuiltTest::RunTest(const FString& Parameters)
 	const TArray<FLevelRoomPiece> Pieces = LevelRoomPieces::Collect(Builder->GetLayout());
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
-	const double Width = Biome->Rooms.CorridorDecorWidth;
-	const TArray<FLevelCorridorDecorSlot> Slots = LevelCorridorDecor::PickSlots(Pieces, Builder->GetLayout().Seed, 1.f, 1,
-		ALevelRoomsBuilder::GetCorridorDecorMinLength(Width, Circumradius));
+	const TArray<FLevelCorridorDecorSlot> Slots = LevelCorridorDecor::PickSlots(Pieces, Builder->GetLayout().Seed,
+		ALevelRoomsBuilder::MakeCorridorDecorRoll(Biome->Rooms, Circumradius));
 	const int32 Chamfers = Pieces.FilterByPredicate([](const FLevelRoomPiece& Piece) { return Piece.Kind == ELevelRoomPieceKind::Chamfer; }).Num();
 	TestTrue(TEXT("The level has decor slots"), Slots.Num() > 5);
 	TestEqual(TEXT("A niche per slot"), Count<ALevelGreyNiche>(World), Slots.Num());
 	TestEqual(TEXT("A slot's chamfer is two walls around its niche"), Count<ALevelGreyChamfer>(World), Chamfers + Slots.Num());
+	TSet<float> Widths;
+	for (TActorIterator<ALevelGreyNiche> It(&World); It; ++It)
+	{
+		Widths.Add(FMath::RoundToFloat(It->Width));
+		TestTrue(TEXT("A niche sized from its slot"), Slots.ContainsByPredicate([&](const FLevelCorridorDecorSlot& Slot)
+		{
+			return FMath::IsNearlyEqual(Slot.Width * Circumradius, It->Width, 0.5) && FMath::IsNearlyEqual(Slot.Depth * Circumradius, It->Depth, 0.5);
+		}));
+	}
+	TestTrue(TEXT("Niches of different widths (D6)"), Widths.Num() > 2);
 
 	for (const FLevelCorridorDecorSlot& Slot : Slots)
 	{
-		const FTransform Wall = Geometry.GetChamferTransform(Pieces[Slot.Piece].Cell, Pieces[Slot.Piece].Chamfer, 1);
+		const FTransform Wall = ALevelRoomsBuilder::GetNicheTransform(Geometry, Pieces[Slot.Piece], Slot);
 		const FVector Front = Wall.GetLocation() + Wall.GetUnitAxis(EAxis::X) * 150.0 + FVector(0.0, 0.0, 120.0);
 		FHitResult Hit;
 		World.LineTraceSingleByChannel(Hit, Front, Front - Wall.GetUnitAxis(EAxis::X) * 400.0, ECC_Visibility);

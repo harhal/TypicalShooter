@@ -18,8 +18,11 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 {
 	ChildSlot
 	[
-		SNew(SVerticalBox)
+		SNew(SBox)
+		.WidthOverride(InArgs._InfoWidth)
 		.Visibility_Lambda([this]() { return HasItem() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+		[
+		SNew(SVerticalBox)
 
 		+ SVerticalBox::Slot()
 		.AutoHeight()
@@ -45,7 +48,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 			SAssignNew(NameText, STextBlock)
 			.Font(HudStyle::Font(EHudFont::Heading))
 			.ColorAndOpacity_Lambda([this]() { return FSlateColor(GetNameColor()); })
-			.AutoWrapText(true)
+			.WrapTextAt(InArgs._InfoWidth)
 		]
 
 		+ SVerticalBox::Slot()
@@ -62,9 +65,9 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 		.AutoHeight()
 		[
 			SAssignNew(DescriptionText, STextBlock)
-			.Font(HudStyle::Font(EHudFont::Small))
+			.Font(HudStyle::Font(EHudFont::Body))
 			.ColorAndOpacity(HudStyle::Color(EHudColor::Text))
-			.AutoWrapText(true)
+			.WrapTextAt(InArgs._InfoWidth)
 		]
 
 		+ SVerticalBox::Slot()
@@ -72,6 +75,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 		.Padding(FMargin(0.f, 8.f, 0.f, 0.f))
 		[
 			SAssignNew(PowerLines, SVerticalBox)
+		]
 		]
 	];
 }
@@ -142,13 +146,13 @@ void SInventoryItemInfo::RebuildPowerLines()
 	{
 		// A cursed receiver is marked (receiver abilities R20).
 		AddLine(PowerInfo.CurseName, HudStyle::Font(EHudFont::Small), HudColors::ForCurse());
-		AddLine(PowerInfo.CurseText, HudStyle::Font(EHudFont::Tiny), HudColors::ForCurse());
+		AddLine(PowerInfo.CurseText, HudStyle::Font(EHudFont::Small), HudColors::ForCurse());
 	}
 	for (int32 Index = 0; Index < PowerInfo.Steps.Num(); ++Index)
 	{
 		// Reached steps stand out; the rest are dimmed (R16).
 		const bool bReached = IsPowerStepHighlighted(Index);
-		AddLine(PowerInfo.Steps[Index].Text, HudStyle::Font(EHudFont::Tiny), HudColors::ForPowerStep(bReached));
+		AddLine(PowerInfo.Steps[Index].Text, HudStyle::Font(EHudFont::Small), HudColors::ForPowerStep(bReached));
 	}
 }
 

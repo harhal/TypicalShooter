@@ -11,6 +11,7 @@
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
 #include "UI/Style/HudTextStyle.h"
+#include "UI/Widget/InteractionListWidget.h"
 
 namespace HudStyleInteractionListTest
 {
@@ -51,6 +52,17 @@ bool FHudStyleInteractionListTest::RunTest(const FString& Parameters)
 
 	CheckStyled(*this, TEXT("/Game/Inventory/UI/BP_InteractionItem.BP_InteractionItem_C"), TEXT("NameText"), EHudFont::Body, EHudColor::Text);
 	CheckStyled(*this, TEXT("/Game/Inventory/UI/BP_KeyHint.BP_KeyHint_C"), TEXT("KeyText"), EHudFont::Heading, EHudColor::Interactive);
+
+	// U3: a frame drawn over the list, edges only (Border, no fill), so it neither hides the rows nor changes the layout.
+	const FSlateBrush Frame = UInteractionListWidget::MakeFrameBrush();
+	TestEqual(TEXT("Frame: edges only"), Frame.DrawAs, ESlateBrushDrawType::Border);
+	TestEqual(TEXT("Frame: frame colour"), Frame.TintColor.GetSpecifiedColor(), HudStyle::Color(EHudColor::Frame));
+	const UClass* Hint = LoadObject<UClass>(nullptr, TEXT("/Game/Inventory/UI/BP_InteractionHint.BP_InteractionHint_C"));
+	const UInteractionListWidget* HintDefaults = Hint ? Cast<UInteractionListWidget>(Hint->GetDefaultObject()) : nullptr;
+	if (TestNotNull(TEXT("BP_InteractionHint is an interaction list"), HintDefaults))
+	{
+		TestTrue(TEXT("BP_InteractionHint draws the frame"), HintDefaults->bDrawFrame);
+	}
 	return true;
 }
 

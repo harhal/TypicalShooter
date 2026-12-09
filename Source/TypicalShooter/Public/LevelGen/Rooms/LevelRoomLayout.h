@@ -186,9 +186,14 @@ struct TYPICALSHOOTER_API FLevelCoverSpot
 	FLevelCell Cell;
 	ELevelCellDir Dir = ELevelCellDir::Right;
 	ELevelCoverKind Kind = ELevelCoverKind::Full;
+	/** A pillar in the middle of Cell instead of at the corner after face Dir (D7); Dir then means nothing. */
+	bool bCentre = false;
 
 	bool IsPillar() const { return Kind == ELevelCoverKind::Pillar; }
-	bool operator==(const FLevelCoverSpot& Other) const { return Cell == Other.Cell && Dir == Other.Dir && Kind == Other.Kind; }
+	bool operator==(const FLevelCoverSpot& Other) const
+	{
+		return Cell == Other.Cell && Kind == Other.Kind && bCentre == Other.bCentre && (bCentre || Dir == Other.Dir);
+	}
 };
 
 struct TYPICALSHOOTER_API FLevelRoomLayout

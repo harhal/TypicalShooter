@@ -14,40 +14,48 @@ namespace LevelCorridorOutlineImpl
 		return Count;
 	}
 
-	/** A strip from the only open face to the centre: walls along its sides and across its end. */
-	TArray<FLevelChamfer> DeadEnd(const int32 Face)
+	int32 Wrap(const int32 Index) { return (Index % HexFaces::Num + HexFaces::Num) % HexFaces::Num; }
+
+	/** Middle of face Face: between corners Face - 1 and Face. */
+	FVector2D FaceMiddle(const int32 Face)
 	{
-		const double Yaw = FMath::DegreesToRadians(60.0 * Face);
-		const FVector2D Inward = -FVector2D(FMath::Cos(Yaw), FMath::Sin(Yaw)) * (UE_SQRT_3 / 2.0);
-		const FVector2D Left = LevelCorridorOutline::GetCorner(Face);
-		const FVector2D Right = LevelCorridorOutline::GetCorner(Face - 1);
-		return {{Left, Left + Inward}, {Left + Inward, Right + Inward}, {Right + Inward, Right}};
+		return (LevelCorridorOutline::GetCorner(Face - 1) + LevelCorridorOutline::GetCorner(Face)) * 0.5;
 	}
 
-	/** Edges of the hull of the open faces' corners that skip at least one corner (hull corners in counter-clockwise order). */
-	TArray<FLevelChamfer> HullChords(const int32 OpenMask)
+	/** Corner Corner lies between faces Corner and Corner + 1: unused when both are closed. */
+	bool IsUnused(const int32 OpenMask, const int32 Corner)
 	{
-		TArray<int32> Corners;
-		for (int32 Corner = 0; Corner < HexFaces::Num; ++Corner)
+		return !((OpenMask >> Wrap(Corner)) & 1) && !((OpenMask >> Wrap(Corner + 1)) & 1);
+	}
+
+	/** The chord from corner Corner - 1 to Corner + 1: cuts off exactly Corner. */
+	FLevelChamfer CutCorner(const int32 Corner)
+	{
+		return {LevelCorridorOutline::GetCorner(Corner - 1), LevelCorridorOutline::GetCorner(Corner + 1)};
+	}
+
+	/**
+	 * Chamfers of a run of Length unused corners from First (counter-clockwise), at most one corner each: one corner -
+	 * cut it; two - two half cuts meeting in the middle of the face between them (symmetric, one corner of area); three or
+	 * four - cut the first and the last.
+	 */
+	void CutRun(const int32 First, const int32 Length, TArray<FLevelChamfer>& OutChamfers)
+	{
+		if (Length == 1)
 		{
-			const bool bFaceBefore = (OpenMask >> Corner) & 1;
-			const bool bFaceAfter = (OpenMask >> ((Corner + 1) % HexFaces::Num)) & 1;
-			if (bFaceBefore || bFaceAfter)
-			{
-				Corners.Add(Corner);
-			}
+			OutChamfers.Add(CutCorner(First));
 		}
-		TArray<FLevelChamfer> Chamfers;
-		for (int32 Index = 0; Index < Corners.Num(); ++Index)
+		else if (Length == 2)
 		{
-			const int32 From = Corners[Index];
-			const int32 To = Corners[(Index + 1) % Corners.Num()];
-			if ((To - From + HexFaces::Num) % HexFaces::Num > 1)
-			{
-				Chamfers.Add({LevelCorridorOutline::GetCorner(From), LevelCorridorOutline::GetCorner(To)});
-			}
+			const FVector2D Middle = FaceMiddle(First + 1);
+			OutChamfers.Add({LevelCorridorOutline::GetCorner(First - 1), Middle});
+			OutChamfers.Add({Middle, LevelCorridorOutline::GetCorner(First + 2)});
 		}
-		return Chamfers;
+		else
+		{
+			OutChamfers.Add(CutCorner(First));
+			OutChamfers.Add(CutCorner(First + Length - 1));
+		}
 	}
 }
 
@@ -66,10 +74,28 @@ namespace LevelCorridorOutline
 		{
 			return {};
 		}
-		if (Open == 1)
+		const int32 Mask = OpenMask & HexFaces::AllFaces;
+		// Start the walk right after a used corner, so a run never wraps past the start.
+		int32 Start = 0;
+		while (LevelCorridorOutlineImpl::IsUnused(Mask, Start))
 		{
-			return LevelCorridorOutlineImpl::DeadEnd(FMath::CountTrailingZeros(static_cast<uint32>(OpenMask)));
+			++Start;
 		}
-		return LevelCorridorOutlineImpl::HullChords(OpenMask & HexFaces::AllFaces);
+		TArray<FLevelChamfer> Chamfers;
+		for (int32 Step = 1; Step <= HexFaces::Num; ++Step)
+		{
+			const int32 Corner = Start + Step;
+			if (!LevelCorridorOutlineImpl::IsUnused(Mask, Corner) || LevelCorridorOutlineImpl::IsUnused(Mask, Corner - 1))
+			{
+				continue;
+			}
+			int32 Length = 1;
+			while (LevelCorridorOutlineImpl::IsUnused(Mask, Corner + Length))
+			{
+				++Length;
+			}
+			LevelCorridorOutlineImpl::CutRun(LevelCorridorOutlineImpl::Wrap(Corner), Length, Chamfers);
+		}
+		return Chamfers;
 	}
 }

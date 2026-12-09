@@ -69,7 +69,8 @@ bool FLevelRoomsCoverBuiltTest::RunTest(const FString& Parameters)
 		TestEqual(Where + TEXT(": its kind"), Cover->GetKind(), Spot.Kind);
 		if (Spot.IsPillar())
 		{
-			TestTrue(Where + TEXT(": a pillar at its corner"), Cover->GetActorLocation().Equals(GetCorner(Geometry, Spot.Cell, Spot.Dir), 1.f));
+			const FVector Expected = Spot.bCentre ? Geometry.GetCellLocation(Spot.Cell) : GetCorner(Geometry, Spot.Cell, Spot.Dir);
+			TestTrue(Where + TEXT(": a pillar at its corner or in the middle of its cell"), Cover->GetActorLocation().Equals(Expected, 1.f));
 			const bool bTall = Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();
 			TestEqual(Where + TEXT(": up to the ceiling (two layers in a tall room)"), Cover->PillarHeight, Geometry.LayerHeight * (bTall ? 2.f : 1.f));
 			TestTrue(Where + TEXT(": wide enough to hide a character"), Cover->PillarSize >= 160.f);

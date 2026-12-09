@@ -21,6 +21,7 @@
 #include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
+#include "LevelGen/Rooms/LevelCorridorDecor.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
@@ -123,11 +124,11 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
 	const TSoftClassPtr<AActor> DefaultRailing = Set.Railing.IsNull() ? TSoftClassPtr<AActor>(ALevelRailing::StaticClass()) : Set.Railing;
 	const TSoftClassPtr<AActor> DefaultGrate = Set.Grate.IsNull() ? TSoftClassPtr<AActor>(ALevelGrate::StaticClass()) : Set.Grate;
-	const TMap<int32, int32> Niches = PickCorridorDecor(AllPieces);
+	const TMap<int32, FLevelCorridorDecorSlot> Niches = PickCorridorDecor(AllPieces);
 	for (int32 Index = 0; Index < AllPieces.Num(); ++Index)
 	{
 		const FLevelRoomPiece& Piece = AllPieces[Index];
-		if (const int32* Niche = Niches.Find(Index))
+		if (const FLevelCorridorDecorSlot* Niche = Niches.Find(Index))
 		{
 			SpawnChamferWithNiche(Piece, *Niche);
 			continue;

@@ -37,6 +37,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction List", meta = (ClampMin = 0))
 	float ScrollAnimTime = 0.12f;
 
+	/** Draw a pixel frame round the list while it shows targets (HudStyle U3); painted over it, layout untouched. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction List")
+	bool bDrawFrame = true;
+
+	/** Gap between the rows and the frame, px. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction List", meta = (ClampMin = 0))
+	float FramePadding = 6.f;
+
+	/** The HUD frame, edges only: it is painted over the rows and must not hide them. */
+	static FSlateBrush MakeFrameBrush();
+
 	/** Current slide of the rows, in rows (positive = still shifted down); 0 when settled. */
 	float GetScrollOffset() const { return ScrollOffset; }
 
@@ -45,6 +56,8 @@ public:
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+	virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
 
 	/** Panel the rows are added to, top to bottom (e.g. a vertical box). */
 	UPROPERTY(meta = (BindWidget))
@@ -55,11 +68,16 @@ private:
 	void Refresh();
 	UInteractionComponent* FindInteraction() const;
 	bool IsInventoryOpened() const;
+	/** Where the frame goes, in this widget's space: round the rows at rest, as wide as the widest row. */
+	FSlateRect GetFrameRect() const;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UInteractionListRowWidget>> RowWidgets;
 
 	/** Scroll animation state (R6): rows slide from ScrollOffset rows towards 0. */
 	float ScrollOffset = 0.f;
+	/** Some target is listed (set by Refresh): the frame is drawn only then. */
+	bool bShowsTargets = false;
+	FSlateBrush FrameBrush;
 	TWeakObjectPtr<AActor> LastSelected;
 };
