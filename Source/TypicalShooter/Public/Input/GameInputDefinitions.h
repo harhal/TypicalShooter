@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "InputCoreTypes.h"
 #include "InputActionValue.h"
+#include "UserSettings/EnhancedInputUserSettings.h"
 
 class UInputAction;
 class UInputMappingContext;
@@ -40,6 +41,10 @@ struct FGameInputActionDef
 	FText DisplayName;
 	/** Lives in another folder (template assets the blueprints already use), not generated. */
 	const TCHAR* ExistingPath = nullptr;
+	/** The player may rebind its keyboard / mouse key (Player Mappable Keys, InventoryUI R-I2). */
+	bool bPlayerMappable = false;
+	/** Rebind screen group. */
+	FText Category;
 };
 
 struct FGameInputMappingDef
@@ -72,7 +77,15 @@ namespace GameInput
 	TYPICALSHOOTER_API UInputAction* LoadAction(FName Name);
 	TYPICALSHOOTER_API UInputMappingContext* LoadContext(EGameInputContext Context);
 
-	/** Sets the action's value type. */
+	/** Player Mappable Keys name of the action: its asset name without "IA_" (e.g. Reload). */
+	TYPICALSHOOTER_API FName GetMappingName(const FGameInputActionDef& Action);
+	/** The key slot of the action's first keyboard / mouse key: keys fill slots in the table's order (one context per
+	 *  action); EPlayerMappableKeySlot::Unspecified if it has none. */
+	TYPICALSHOOTER_API EPlayerMappableKeySlot GetKeyboardSlot(FName Action);
+	/** The action's first keyboard / mouse key in the table. */
+	TYPICALSHOOTER_API FKey GetDefaultKeyboardKey(FName Action);
+
+	/** Sets the action's value type and, for mappable ones, its player mappable key settings (name, display name). */
 	TYPICALSHOOTER_API void ApplyAction(UInputAction& Action, const FGameInputActionDef& Def);
 	/** Replaces the context's mappings with the definition's; FindActionAsset gives each action's object. */
 	TYPICALSHOOTER_API void FillContext(UInputMappingContext& Context, const FGameInputContextDef& Def,

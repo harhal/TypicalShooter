@@ -7,6 +7,7 @@
 #include "Engine/LocalPlayer.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "Input/GameInputBindings.h"
 #include "Input/GameInputDefinitions.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
@@ -48,6 +49,8 @@ void ATypicalShooterPlayerController::BeginPlay()
 	}
 
 	CreateInventoryInput();
+	// Player Mappable Keys (InventoryUI R-I2): the player's saved keys apply to every game context.
+	GameInputBindings::RegisterContexts(*Subsystem);
 	Subsystem->AddMappingContext(GamepadIMC, 0);
 }
 

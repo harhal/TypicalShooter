@@ -40,7 +40,7 @@
   сохраняется в профиле; простой экран: список действий, «нажми клавишу», сброс.
 
 - [x] I1. Генерация ассетов ввода и переход контроллера / атак на них — тест: `TypicalShooter.Input.Assets` + `Inventory.UIFlow`
-- [ ] I2. Player Mappable Keys + сохранение — тест: `TypicalShooter.Input.Rebind`
+- [x] I2. Player Mappable Keys + сохранение — тест: `TypicalShooter.Input.Rebind`
 - [ ] I3. Экран переназначения — тест: `TypicalShooter.Input.RebindScreen`
 
 ## Как устроено
@@ -63,6 +63,16 @@
   (`GameInput::LoadContext` / `LoadAction`): `GamepadIMC` (всегда, приоритет 0: View, X, выбор цели) и `InventoryIMC`
   (пока открыт инвентарь, приоритет `InventoryIMCPriority` = 1). Клавиатурные Tab/E — в ассете `IMC_Default`. После
   правки таблицы — перезапустить коммандлет.
+- **Переназначение** (I2): включены Enhanced Input User Settings (`bEnableUserSettings` в `DefaultInput.ini`). Простые
+  действия таблицы с `bPlayerMappable` (огонь, граната, щит, спринт, перезарядка; в инвентаре — выбор, взять, взять всё,
+  поворот) получают в ассете `UPlayerMappableKeySettings` (имя = имя ассета без `IA_`, название и группа для экрана).
+  Оси (курсор, смена сетки, выбор цели) и шаблонные Tab / E не переназначаются. Контроллер регистрирует все контексты в
+  настройках (`GameInputBindings::RegisterContexts`), так что ключи игрока действуют и в контексте инвентаря.
+  [`GameInputBindings`](../../Source/TypicalShooter/Public/Input/GameInputBindings.h): `GetKeyboardBindings` (действие,
+  текущая и стандартная клавиша клавиатуры / мыши), `Rebind` (слот клавиатуры = порядковый номер первой
+  не-геймпадной клавиши действия в таблице, `GameInput::GetKeyboardSlot`; принимает только клавиши / кнопки мыши,
+  `CanBindKey`; сохраняет), `ResetAll`. Раскладка сохраняется в слот сохранения локального игрока (`SaveSettings`) и
+  загружается при создании подсистемы. Переназначается только клавиатура / мышь; геймпад — по умолчанию.
 - Логика курсора — в [`UInventoryUISubsystem`](../../Source/TypicalShooter/Public/UI/InventoryUISubsystem.h)
   (`MoveCursor`, `SwitchCursorContainer`, `ConfirmAtCursor`, `CancelSelection`, `GetFocusedItem`); сетки в
   `SetNavigableContainers` идут слева направо, как на экране (контроллер: контейнер, потом инвентарь пешки), и шаг
@@ -96,7 +106,13 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 
 ## Тесты
 - `TypicalShooter.Input.Assets` (`InputAssetsTest.cpp`, I1) — каждое действие и контекст таблицы `GameInput` есть ассетом,
-  тип значения совпадает, контексты дают ровно клавиши / действия / модификаторы таблицы в том же порядке.
+  тип значения совпадает, у переназначаемых — настройки Player Mappable Keys (имя, название), контексты дают ровно
+  клавиши / действия / модификаторы таблицы в том же порядке.
+- `TypicalShooter.Input.BindableKeys` (`InputRebindTest.cpp`, I2) — какие клавиши принимает переназначение, слот и
+  стандартная клавиша клавиатуры по таблице.
+- `TypicalShooter.Input.Rebind` (PIE, I2) — перезарядка R → T: в раскладке T вместо R, геймпадная клавиша осталась,
+  «взять» в инвентаре осталась на R, T сохранена в слоте; отказ для геймпадной клавиши и неназначаемого действия;
+  сброс возвращает R (и в сохранении). Тест оставляет сохранёнными стандартные клавиши.
 - `TypicalShooter.Inventory.UI.*` — презентер + Slate-сетка без окна: hover/click, drag & drop внутри и между
   сетками (ниже слоя событий Slate), панель описания, подсистема выбора.
 - `TypicalShooter.Inventory.UI.Cursor.*` — навигация по гексам (зигзаг, края, диагонали), переключение сеток,

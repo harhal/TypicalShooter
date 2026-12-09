@@ -1,5 +1,6 @@
 // Tests for the game's input assets (InventoryUI R-I1): every action and context of GameInput's table exists as an asset
-// (run -run=ApplyInputContent after changing the table) and the contexts map exactly the table's keys and modifiers.
+// (run -run=ApplyInputContent after changing the table), mappable actions carry their Player Mappable Keys settings, and
+// the contexts map exactly the table's keys and modifiers.
 
 #include "Misc/AutomationTest.h"
 
@@ -9,6 +10,7 @@
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
+#include "PlayerMappableKeySettings.h"
 
 namespace InputAssetsTest
 {
@@ -35,6 +37,17 @@ bool FInputAssetsTest::RunTest(const FString& Parameters)
 		if (TestNotNull(FString::Printf(TEXT("%s exists"), *Def.Name.ToString()), Action))
 		{
 			TestEqual(FString::Printf(TEXT("%s: value type"), *Def.Name.ToString()), Action->ValueType, Def.ValueType);
+			// Generated actions carry their Player Mappable Keys settings (InventoryUI R-I2); template ones are left alone.
+			const UPlayerMappableKeySettings* Settings = Action->GetPlayerMappableKeySettings();
+			if (!Def.ExistingPath && Def.bPlayerMappable && TestNotNull(FString::Printf(TEXT("%s: mappable settings"), *Def.Name.ToString()), Settings))
+			{
+				TestEqual(FString::Printf(TEXT("%s: mapping name"), *Def.Name.ToString()), Settings->Name, GameInput::GetMappingName(Def));
+				TestEqual(FString::Printf(TEXT("%s: display name"), *Def.Name.ToString()), Settings->DisplayName.ToString(), Def.DisplayName.ToString());
+			}
+			if (!Def.ExistingPath && !Def.bPlayerMappable)
+			{
+				TestNull(FString::Printf(TEXT("%s: not mappable"), *Def.Name.ToString()), Settings);
+			}
 		}
 	}
 	for (const FGameInputContextDef& Def : GameInput::GetContexts())

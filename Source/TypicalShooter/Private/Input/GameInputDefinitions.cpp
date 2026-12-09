@@ -3,6 +3,7 @@
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
+#include "PlayerMappableKeySettings.h"
 #include "TypicalShooter.h"
 
 #define LOCTEXT_NAMESPACE "GameInput"
@@ -32,6 +33,25 @@ namespace GameInputPrivate
 			{TEXT("IA_SprintToggle"), EType::Boolean, LOCTEXT("SprintToggle", "Sprint (toggle)")},
 			{TEXT("IA_Reload"), EType::Boolean, LOCTEXT("Reload", "Reload")},
 		};
+	}
+
+	/** Actions the player rebinds on the keyboard / mouse, with their screen group. */
+	void MarkMappable(TArray<FGameInputActionDef>& Actions)
+	{
+		const FText Combat = LOCTEXT("Combat", "Combat");
+		const FText InventoryGroup = LOCTEXT("InventoryGroup", "Inventory");
+		const TPair<const TCHAR*, FText> Mappable[] = {
+			{TEXT("IA_PrimaryAttack"), Combat}, {TEXT("IA_Grenade"), Combat}, {TEXT("IA_Shield"), Combat},
+			{TEXT("IA_Sprint"), Combat}, {TEXT("IA_Reload"), Combat},
+			{TEXT("IA_InventoryConfirm"), InventoryGroup}, {TEXT("IA_InventoryTake"), InventoryGroup},
+			{TEXT("IA_InventoryTakeAll"), InventoryGroup}, {TEXT("IA_InventoryRotate"), InventoryGroup}};
+		for (const TPair<const TCHAR*, FText>& Entry : Mappable)
+		{
+			FGameInputActionDef* Action = Actions.FindByPredicate([&Entry](const FGameInputActionDef& Each) { return Each.Name == Entry.Key; });
+			check(Action);
+			Action->bPlayerMappable = true;
+			Action->Category = Entry.Value;
+		}
 	}
 
 	TArray<FGameInputContextDef> MakeContexts()
@@ -93,7 +113,12 @@ FString GameInput::GetFolder()
 
 const TArray<FGameInputActionDef>& GameInput::GetActions()
 {
-	static const TArray<FGameInputActionDef> Actions = GameInputPrivate::MakeActions();
+	static const TArray<FGameInputActionDef> Actions = []
+	{
+		TArray<FGameInputActionDef> Result = GameInputPrivate::MakeActions();
+		GameInputPrivate::MarkMappable(Result);
+		return Result;
+	}();
 	return Actions;
 }
 
@@ -142,9 +167,67 @@ UInputMappingContext* GameInput::LoadContext(const EGameInputContext Context)
 	return Asset;
 }
 
+FName GameInput::GetMappingName(const FGameInputActionDef& Action)
+{
+	FString Name = Action.Name.ToString();
+	Name.RemoveFromStart(TEXT("IA_"));
+	return FName(Name);
+}
+
+namespace GameInputPrivate
+{
+	/** Index (= slot) of the action's first keyboard / mouse mapping among its mappings in the table. */
+	const FGameInputMappingDef* FindKeyboardMapping(const FName Action, int32& OutSlot)
+	{
+		for (const FGameInputContextDef& Context : GameInput::GetContexts())
+		{
+			int32 Slot = 0;
+			for (const FGameInputMappingDef& Mapping : Context.Mappings)
+			{
+				if (Mapping.Action != Action)
+				{
+					continue;
+				}
+				if (!Mapping.Key.IsGamepadKey())
+				{
+					OutSlot = Slot;
+					return &Mapping;
+				}
+				++Slot;
+			}
+		}
+		return nullptr;
+	}
+}
+
+EPlayerMappableKeySlot GameInput::GetKeyboardSlot(const FName Action)
+{
+	int32 Slot = 0;
+	return GameInputPrivate::FindKeyboardMapping(Action, Slot) ? static_cast<EPlayerMappableKeySlot>(Slot) : EPlayerMappableKeySlot::Unspecified;
+}
+
+FKey GameInput::GetDefaultKeyboardKey(const FName Action)
+{
+	int32 Slot = 0;
+	const FGameInputMappingDef* Mapping = GameInputPrivate::FindKeyboardMapping(Action, Slot);
+	return Mapping ? Mapping->Key : EKeys::Invalid;
+}
+
 void GameInput::ApplyAction(UInputAction& Action, const FGameInputActionDef& Def)
 {
 	Action.ValueType = Def.ValueType;
+	UPlayerMappableKeySettings* Settings = nullptr;
+	if (Def.bPlayerMappable)
+	{
+		Settings = NewObject<UPlayerMappableKeySettings>(&Action, TEXT("PlayerMappableKeySettings"));
+		Settings->Name = GetMappingName(Def);
+		Settings->DisplayName = Def.DisplayName;
+		Settings->DisplayCategory = Def.Category;
+	}
+	// Protected on UInputAction; set through reflection (editor commandlet only).
+	const FObjectProperty* Property = FindFProperty<FObjectProperty>(UInputAction::StaticClass(), TEXT("PlayerMappableKeySettings"));
+	check(Property);
+	Property->SetObjectPropertyValue_InContainer(&Action, Settings);
 }
 
 void GameInput::FillContext(UInputMappingContext& Context, const FGameInputContextDef& Def, const TFunctionRef<const UInputAction*(FName)> FindActionAsset)
