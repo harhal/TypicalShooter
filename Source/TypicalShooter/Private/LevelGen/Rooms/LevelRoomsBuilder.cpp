@@ -25,6 +25,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelRailing.h"
 
 const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
@@ -119,6 +120,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 	const FLevelRoomsBiome& Set = Biome->Rooms;
 	PickArenaStyles();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
+	const TSoftClassPtr<AActor> DefaultRailing = Set.Railing.IsNull() ? TSoftClassPtr<AActor>(ALevelRailing::StaticClass()) : Set.Railing;
 	const TMap<int32, int32> Niches = PickCorridorDecor(AllPieces);
 	for (int32 Index = 0; Index < AllPieces.Num(); ++Index)
 	{
@@ -137,6 +139,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 		case ELevelRoomPieceKind::Doorway: Prefab = &Set.Doorway; break;
 		case ELevelRoomPieceKind::Stripe: Prefab = Piece.Door == INDEX_NONE ? &Set.Stripe : &Set.DoorStripe; break;
 		case ELevelRoomPieceKind::Chamfer: Prefab = &Set.Chamfer; break;
+		case ELevelRoomPieceKind::Railing: Prefab = &DefaultRailing; break;
 		}
 		if (AActor* Actor = SpawnPiece(*Prefab, GetPieceTransform(Piece)))
 		{

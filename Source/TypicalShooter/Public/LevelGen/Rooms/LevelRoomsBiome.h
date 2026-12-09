@@ -92,6 +92,10 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<AActor> Chamfer;
 
+	/** A railing on an overlook face, placed like Wall (LevelStructures R12); None = ALevelRailing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TSoftClassPtr<AActor> Railing;
+
 	/** Wall decor in cut corridor corners (LevelStructures R1a): a niche prefab filling a CorridorDecorWidth gap in a
 	 *  chamfer, origin = the gap's middle on the floor, +X into the corridor, going back along -X; not scaled. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")

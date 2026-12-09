@@ -28,7 +28,9 @@ bool FLevelRoomsGeometryTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsPiecesTest, "TypicalShooter.LevelRooms.Build.Pieces", LevelRoomsTest::Flags)
 bool FLevelRoomsPiecesTest::RunTest(const FString& Parameters)
 {
-	const FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
+	// A flat level: the pieces of tall rooms are checked by LevelRooms.Build.Vertical.
+	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
+	Params.TallRoomChance = 0.f;
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{
 		FLevelRoomLayout Layout;

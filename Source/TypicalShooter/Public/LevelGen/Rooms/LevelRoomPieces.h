@@ -22,6 +22,8 @@ enum class ELevelRoomPieceKind : uint8
 	/** A wall inside a corridor cell cutting off an unused hex corner (Chamfer, Layers high): corridors read as elongated
 	 *  tubes, stairs as strips along their ramp (LevelStructures R1, R2). Its middle is a wall decor slot (R1a). */
 	Chamfer,
+	/** A low railing with a gap on an overlook face (LevelStructures R12), listed from the upper cell. */
+	Railing,
 };
 
 struct TYPICALSHOOTER_API FLevelRoomPiece
@@ -49,6 +51,9 @@ namespace LevelRoomPieces
 	 * open to their corridor and to every door on a face.
 	 * Corridor cells get chamfers cutting the corners outside their open faces; the lower stair cell gets two layer high
 	 * chamfers along its ramp, the upper one none.
+	 * Tall rooms (LevelStructures R11, R12): no floor in their air; a block's face to the air is a railing where it is an
+	 * overlook (a corridor's chamfers leave it open), else a wall; the air's faces to nothing and to another room's air
+	 * are walls on the air's layer, so the room's walls are two layers high.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelRoomPiece> Collect(const FLevelRoomLayout& Layout);
 

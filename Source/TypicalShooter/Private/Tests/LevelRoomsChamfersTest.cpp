@@ -25,7 +25,9 @@ namespace LevelRoomsChamfersTest
 			{
 				return (Door.Cell == Cell && Door.Dir == Dir) || (Door.Cell == Other && Door.GetOtherCell() == Cell);
 			});
-			Mask |= (bDoor || Layout.GetBlockAt(Other) == Block) ? 1 << Index : 0;
+			// A railing face over a tall room stays open too (LevelStructures R12).
+			const bool bOverlook = Layout.Overlooks.ContainsByPredicate([&](const FLevelOverlook& Overlook) { return Overlook.Cell == Cell && Overlook.Dir == Dir; });
+			Mask |= (bDoor || bOverlook || Layout.GetBlockAt(Other) == Block) ? 1 << Index : 0;
 		}
 		return Mask;
 	}

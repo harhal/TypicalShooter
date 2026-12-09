@@ -1,0 +1,129 @@
+// Tests for the pieces of tall rooms and overlooks (LevelStructures R11, R12): no floor in the air, the air walled on
+// its own layer (walls two layers high), railings on overlook faces, a corridor's chamfers leaving its railings free,
+// and the builder spawning a railing actor per overlook.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "EngineUtils.h"
+#include "LevelRoomsTestFixture.h"
+#include "ShootingTestFixture.h"
+#include "Engine/StaticMeshActor.h"
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/Rooms/LevelCorridorOutline.h"
+#include "LevelGen/Rooms/LevelRailing.h"
+#include "LevelGen/Rooms/LevelRoomGenerator.h"
+#include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/LevelRoomsBuilder.h"
+
+namespace LevelRoomsBuildVerticalTest
+{
+	int32 CountFacePieces(const TArray<FLevelRoomPiece>& Pieces, const FLevelCell& Cell, const ELevelCellDir Dir)
+	{
+		const FLevelCell Other = LevelCells::GetNeighbor(Cell, Dir);
+		return Pieces.FilterByPredicate([&](const FLevelRoomPiece& Piece)
+		{
+			const bool bFace = Piece.Kind == ELevelRoomPieceKind::Wall || Piece.Kind == ELevelRoomPieceKind::Railing
+				|| Piece.Kind == ELevelRoomPieceKind::Doorway;
+			return bFace && ((Piece.Cell == Cell && Piece.Dir == Dir) || (Piece.Cell == Other && Piece.Dir == LevelCells::Opposite(Dir)));
+		}).Num();
+	}
+
+	void CheckAir(FAutomationTestBase& Test, const FLevelRoomLayout& Layout, const TArray<FLevelRoomPiece>& Pieces)
+	{
+		for (int32 Room = 0; Room < Layout.Blocks.Num(); ++Room)
+		{
+			for (const FLevelCell& Air : Layout.Blocks[Room].Air)
+			{
+				const FString Where = FString::Printf(TEXT("Seed %d, air %s"), Layout.Seed, *Air.ToString());
+				Test.TestFalse(Where + TEXT(": only walls in the air"), Pieces.ContainsByPredicate([&Air](const FLevelRoomPiece& Piece)
+				{
+					return Piece.Cell == Air && Piece.Kind != ELevelRoomPieceKind::Wall;
+				}));
+				for (int32 Dir = 0; Dir < HexFaces::Num; ++Dir)
+				{
+					const ELevelCellDir Face = LevelCells::FromIndex(Dir);
+					const bool bOwnAir = Layout.GetAirBlockAt(LevelCells::GetNeighbor(Air, Face)) == Room;
+					Test.TestEqual(Where + TEXT(": one wall / railing on every face but to its own air"), CountFacePieces(Pieces, Air, Face), bOwnAir ? 0 : 1);
+				}
+			}
+		}
+	}
+
+	void CheckRailings(FAutomationTestBase& Test, const FLevelRoomLayout& Layout, const TArray<FLevelRoomPiece>& Pieces)
+	{
+		const FString Where = FString::Printf(TEXT("Seed %d"), Layout.Seed);
+		Test.TestEqual(Where + TEXT(": a railing per overlook"),
+			Pieces.FilterByPredicate([](const FLevelRoomPiece& Piece) { return Piece.Kind == ELevelRoomPieceKind::Railing; }).Num(), Layout.Overlooks.Num());
+		for (const FLevelOverlook& Overlook : Layout.Overlooks)
+		{
+			Test.TestTrue(Where + TEXT(": the railing on the overlook face"), Pieces.ContainsByPredicate([&Overlook](const FLevelRoomPiece& Piece)
+			{
+				return Piece.Kind == ELevelRoomPieceKind::Railing && Piece.Cell == Overlook.Cell && Piece.Dir == Overlook.Dir;
+			}));
+			if (!Layout.Blocks[Layout.GetBlockAt(Overlook.Cell)].IsCorridor())
+			{
+				continue;
+			}
+			int32 Mask = LevelRoomPieces::GetOpenFaces(Layout, Overlook.Cell);
+			for (const FLevelOverlook& Other : Layout.Overlooks)
+			{
+				Mask |= Other.Cell == Overlook.Cell ? 1 << static_cast<int32>(Other.Dir) : 0;
+			}
+			Test.TestEqual(Where + TEXT(": a corridor's chamfers leave its railings open"),
+				Pieces.FilterByPredicate([&Overlook](const FLevelRoomPiece& Piece) { return Piece.Kind == ELevelRoomPieceKind::Chamfer && Piece.Cell == Overlook.Cell; }).Num(),
+				LevelCorridorOutline::GetChamfers(Mask).Num());
+		}
+	}
+
+	ULevelBiome* MakeBiome()
+	{
+		ULevelBiome* Biome = NewObject<ULevelBiome>();
+		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
+		Biome->Rooms.Floor = Piece;
+		Biome->Rooms.Ramp = Piece;
+		Biome->Rooms.Wall = Piece;
+		Biome->Rooms.Doorway = Piece;
+		Biome->Rooms.Stripe = Piece;
+		Biome->Rooms.DoorStripe = Piece;
+		Biome->Rooms.Chamfer = Piece;
+		return Biome;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsBuildVerticalTest, "TypicalShooter.LevelRooms.Build.Vertical", LevelRoomsTest::Flags)
+bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsBuildVerticalTest;
+	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
+	Params.TallRoomChance = 1.f;
+	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
+	{
+		FLevelRoomLayout Layout;
+		if (LevelRooms::Generate(Params, Seed, 10, Layout))
+		{
+			const TArray<FLevelRoomPiece> Pieces = LevelRoomPieces::Collect(Layout);
+			CheckAir(*this, Layout, Pieces);
+			CheckRailings(*this, Layout, Pieces);
+		}
+	}
+
+	ShootingTest::FWorldFixture Fixture(true);
+	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	Builder->Biome = MakeBiome();
+	Builder->Seed = 7;
+	Builder->Rooms.TallRoomChance = 1.f;
+	Builder->bGenerateOnBeginPlay = true;
+	Builder->FinishSpawning(FTransform::Identity);
+	int32 Railings = 0;
+	for (TActorIterator<ALevelRailing> It(Fixture.World); It; ++It)
+	{
+		++Railings;
+	}
+	TestTrue(TEXT("The level has overlooks"), Builder->GetLayout().Overlooks.Num() > 0);
+	TestEqual(TEXT("The builder spawns a railing per overlook (biome default: ALevelRailing)"), Railings, Builder->GetLayout().Overlooks.Num());
+	return true;
+}
+
+#endif
