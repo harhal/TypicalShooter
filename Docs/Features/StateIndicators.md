@@ -53,7 +53,7 @@
   тест: `TypicalShooter.StateIndicators.Pattern`.
 - [x] 2. Сопоставление объект → состояние `StateIndicatorMapping` (дверь, механизм, предложение, выход, бонусный лифт) —
   тест: `TypicalShooter.StateIndicators.Mapping`.
-- [ ] 3. `UStateIndicatorComponent`: лампы, цвет из палитры через MID `MI_LevelTheme_Lit`, мигание по времени, тик только
+- [x] 3. `UStateIndicatorComponent`: лампы, цвет из палитры через MID `MI_LevelTheme_Lit`, мигание по времени, тик только
   при мигании — тест: `TypicalShooter.StateIndicators.Component` (голый мир).
 - [ ] 4. Режим прогресса в компоненте; `AArenaPuzzle` переходит на него (рефакторинг без смены поведения) — тесты:
   `TypicalShooter.StateIndicators.Progress`, существующие `TypicalShooter.ArenaPuzzles.*` зелёные.
@@ -69,6 +69,11 @@
   `FightInterval`, сбой Broken на `GlitchLength` в начале каждого `GlitchPeriod`), `IsAnimated` (нужен ли тик).
 - `StateIndicators/StateIndicatorMapping.h` — чистые правила R5: `ForDoor(State, bArenaLocked, bUnsealed)`,
   `ForMechanism`, `ForShopOffer`, `ForExit`, `ForBonusElevator`. Объект вызывает их от своих реплицируемых свойств.
+- `StateIndicators/StateIndicatorComponent.h` — `UStateIndicatorComponent` (scene component, не реплицируется):
+  `SetState` раскладывает лампы-кубы вдоль своей оси Y (`LampSpacing`, `LampScale`, без коллизии и теней; лишние
+  скрываются и переиспользуются), каждой — свой MID от `LampMaterial` (по умолчанию `MI_LevelTheme_Lit`): горящая —
+  `Theme.Accent` = цвет палитры, `Theme.Emissive` = цвет × `Glow`; тёмная — цвет × `DarkShade`, без свечения. Лампы
+  создаются в `BeginPlay` (не в `OnRegister`); тик включён только пока `IsAnimated`.
 
 ## Настройка контента
 _Появится по ходу итераций._
@@ -76,8 +81,12 @@ _Появится по ходу итераций._
 ## Тесты
 - `TypicalShooter.StateIndicators.Pattern` — рисунок, цвета, мигание и сбой по времени.
 - `TypicalShooter.StateIndicators.Mapping` — состояние каждого вида объекта.
+- `TypicalShooter.StateIndicators.Component` (голый мир) — число и свечение ламп по состоянию, цвет из палитры, свой
+  MID, мигание по тикам, тик только у анимированных, лампы переиспользуются.
 
 ## Ограничения и грабли
+- `Enemies.Coordination.Flow` иногда не укладывается в 15 с при полном прогоне (замечено 2026-12-09, отдельно проходит);
+  к индикаторам не относится.
 
 ## Открытые задачи
 - [ ] Сетевой прогон (клиент видит то же состояние).
