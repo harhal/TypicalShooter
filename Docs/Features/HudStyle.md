@@ -66,7 +66,7 @@
 - R-U3. **Рамка списка целей** (`BP_InteractionHint`) — без сдвига раскладки барабана.
 
 - [x] U1. Шрифты и контраст — тест: `TypicalShooter.HudStyle.Readability`
-- [ ] U2. Смещение дорожек — тест: `TypicalShooter.HudStyle.PowerTrace` (дополнить)
+- [x] U2. Смещение дорожек — тест: `TypicalShooter.HudStyle.PowerTrace` (дополнить)
 - [ ] U3. Рамка списка целей — тесты: `Interaction.ListWidget`, `HudStyle.InteractionList`
 
 ## Как устроено
@@ -143,7 +143,8 @@
 - Энергосеть на сетке — «печатная плата»: связь = дорожка
   [`PowerGridTrace::Route`](../../Source/TypicalShooter/Public/UI/PowerGrid/PowerGridTrace.h) (от 30 % до 70 % пути между
   центрами, участок под 45° + участок по оси, целые пиксели, без сглаживания, 2 px) с контактными площадками 4×4 на
-  концах (`InventoryGridPowerPaint.cpp`). Спицы открытых граней предмета — тонкие (0.1 гекса, без сглаживания). Цвета —
+  концах (`InventoryGridPowerPaint.cpp`). Рисуется `PowerGridTrace::RouteBeside` (U2): тот же маршрут, сдвинутый вбок
+  от линии центр–центр на `SideFraction` (0.2 расстояния, вправо по ходу связи) — на этой линии лежат спицы общей грани. Спицы открытых граней предмета — тонкие (0.1 гекса, без сглаживания). Цвета —
   `PowerGridOverlay::PoweredColor()` (Player), `UnpoweredColor()` (TextDim), `SlotColor()` (метки слотов, Interactive);
   подписи мощности и слотов — шрифт Tiny.
 - Панель информации (`SInventoryItemInfo`): имя — Heading (цвет редкости, без неё — Text), редкость — Small, описание —
@@ -193,7 +194,8 @@
   переноса ярче выбора), значения по умолчанию `SInventoryGrid`, текстура печати (Nearest) и её кисть в
   `UInventoryGridWidget`, шрифт подписи `SInventoryGridItem`.
 - `TypicalShooter.HudStyle.PowerTrace` (`HudStylePowerTraceTest.cpp`) — маршрут дорожки (прямая / 45° + ось, привязка к
-  пикселям, обратное направление) и цвета энергосети из палитры.
+  пикселям, обратное направление) и цвета энергосети из палитры; `RouteBeside` (U2) — каждая точка в стороне от линии
+  центров (0.1–0.3 расстояния), целые пиксели, середина — у общей грани.
 - `TypicalShooter.HudStyle.ItemInfo` (`HudStyleItemInfoTest.cpp`) — цвета ступеней / проклятия, шрифты имени,
   редкости и описания (Body) в `SInventoryItemInfo`, цвет имени без редкости, цвета `DA_Rarity_*`.
 - `TypicalShooter.HudStyle.Readability` (`HudStyleReadabilityTest.cpp`, U1) — Tiny ≥ 14, Small ≥ 16, Body крупнее

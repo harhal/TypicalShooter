@@ -33,11 +33,11 @@ namespace InventoryGridPowerPaint
 			FCoreStyle::Get().GetBrush("WhiteBrush"), ESlateDrawEffect::None, Color);
 	}
 
-	/** A PCB track between two neighbouring cells: whole-pixel polyline (no anti-aliasing) and a pad at each end. */
+	/** A PCB track between two neighbouring cells beside the spokes (U2): whole-pixel polyline (no anti-aliasing), a pad at each end. */
 	void DrawTrace(FSlateWindowElementList& Elements, const int32 Layer, const FGeometry& Geometry,
 		const FVector2D& FromCenter, const FVector2D& ToCenter, const FLinearColor& Color)
 	{
-		const TArray<FVector2D> Points = PowerGridTrace::Route(FromCenter, ToCenter);
+		const TArray<FVector2D> Points = PowerGridTrace::RouteBeside(FromCenter, ToCenter);
 		FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(), Points, ESlateDrawEffect::None, Color, false, TraceThickness);
 		DrawPad(Elements, Layer, Geometry, Points[0], Color);
 		DrawPad(Elements, Layer, Geometry, Points.Last(), Color);
