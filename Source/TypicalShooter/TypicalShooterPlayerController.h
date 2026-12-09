@@ -14,6 +14,8 @@ class UInventoryItem;
 class UInputAction;
 class UInputMappingContext;
 class UInventoryUISubsystem;
+class SKeyBindingsPanel;
+class SWidget;
 struct FInputActionValue;
 
 UCLASS(abstract, config="Game")
@@ -40,6 +42,8 @@ protected:
 	virtual void BeginPlay() override;
 
 	virtual void SetupInputComponent() override;
+
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	
 	virtual void PlayerTick(float DeltaTime) override;
 
@@ -79,6 +83,25 @@ public:
 
 	UFUNCTION(BlueprintPure, Category="Inventory")
 	bool IsInventoryOpened() const { return bInventoryOpened; }
+
+	/** Key bindings screen (Docs/Features/InventoryUI.md, R-I2): F1 toggles it; game + UI input while open. */
+	UFUNCTION(BlueprintCallable, Category="Input")
+	void ToggleKeyBindings();
+
+	UFUNCTION(BlueprintCallable, Category="Input")
+	void OpenKeyBindings();
+
+	UFUNCTION(BlueprintCallable, Category="Input")
+	void CloseKeyBindings();
+
+	UFUNCTION(BlueprintPure, Category="Input")
+	bool IsKeyBindingsOpened() const { return KeyBindingsPanel.IsValid(); }
+
+	/** The key bindings panel while the screen is open. */
+	TSharedPtr<SKeyBindingsPanel> GetKeyBindingsPanel() const { return KeyBindingsPanel; }
+
+	/** A screen (inventory, key bindings) has the input: gameplay keys such as attacks are ignored. */
+	bool IsGameInputBlocked() const { return bInventoryOpened || IsKeyBindingsOpened(); }
 
 	/** Closes only the container part of the inventory screen. */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
@@ -144,7 +167,7 @@ private:
 	/** Tells the UI cursor which grids are on screen: the pawn's inventory, then the opened container. */
 	void UpdateNavigableContainers();
 
-	// Gamepad / keyboard inventory controls. Built in code (no assets yet): see CreateInventoryInput for the keys.
+	// Gamepad / keyboard inventory controls: generated assets (GameInput table), loaded by CreateInventoryInput.
 	void CreateInventoryInput();
 	void HandleInventoryNavigate(const FInputActionValue& Value);
 	void HandleInventoryNavigateReleased();
@@ -189,6 +212,13 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> InteractionSelectAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> KeyBindingsAction;
+
+	/** The key bindings screen while open: the panel and the centred box added to the viewport. */
+	TSharedPtr<SKeyBindingsPanel> KeyBindingsPanel;
+	TSharedPtr<SWidget> KeyBindingsOverlay;
 
 	/** Held stick / D-pad direction: one step on press, then auto-repeat. */
 	bool bNavigationHeld = false;

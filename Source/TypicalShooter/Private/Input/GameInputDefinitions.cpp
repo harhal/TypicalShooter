@@ -19,19 +19,20 @@ namespace GameInputPrivate
 			{TEXT("IA_ToggleInventory"), EType::Boolean, LOCTEXT("ToggleInventory", "Inventory"), TEXT("/Game/Input/Actions/IA_ToggleInventory.IA_ToggleInventory")},
 			{TEXT("IA_Interact"), EType::Boolean, LOCTEXT("Interact", "Interact"), TEXT("/Game/Input/Actions/IA_Interact.IA_Interact")},
 			{TEXT("IA_InteractionSelect"), EType::Axis1D, LOCTEXT("InteractionSelect", "Choose target")},
-			{TEXT("IA_InventoryNavigate"), EType::Axis2D, LOCTEXT("InventoryNavigate", "Inventory: move cursor")},
-			{TEXT("IA_InventoryConfirm"), EType::Boolean, LOCTEXT("InventoryConfirm", "Inventory: select / move")},
-			{TEXT("IA_InventoryCancel"), EType::Boolean, LOCTEXT("InventoryCancel", "Inventory: back")},
-			{TEXT("IA_InventorySwitchGrid"), EType::Axis1D, LOCTEXT("InventorySwitchGrid", "Inventory: switch grid")},
-			{TEXT("IA_InventoryTake"), EType::Boolean, LOCTEXT("InventoryTake", "Inventory: take item")},
-			{TEXT("IA_InventoryTakeAll"), EType::Boolean, LOCTEXT("InventoryTakeAll", "Inventory: take all")},
-			{TEXT("IA_InventoryRotate"), EType::Boolean, LOCTEXT("InventoryRotate", "Inventory: rotate item")},
+			{TEXT("IA_KeyBindings"), EType::Boolean, LOCTEXT("KeyBindings", "Key bindings")},
 			{TEXT("IA_PrimaryAttack"), EType::Boolean, LOCTEXT("PrimaryAttack", "Fire")},
 			{TEXT("IA_Grenade"), EType::Boolean, LOCTEXT("Grenade", "Grenade")},
 			{TEXT("IA_Shield"), EType::Boolean, LOCTEXT("Shield", "Shield")},
 			{TEXT("IA_Sprint"), EType::Boolean, LOCTEXT("Sprint", "Sprint (hold)")},
 			{TEXT("IA_SprintToggle"), EType::Boolean, LOCTEXT("SprintToggle", "Sprint (toggle)")},
 			{TEXT("IA_Reload"), EType::Boolean, LOCTEXT("Reload", "Reload")},
+			{TEXT("IA_InventoryNavigate"), EType::Axis2D, LOCTEXT("InventoryNavigate", "Move cursor")},
+			{TEXT("IA_InventoryConfirm"), EType::Boolean, LOCTEXT("InventoryConfirm", "Select / move item")},
+			{TEXT("IA_InventoryCancel"), EType::Boolean, LOCTEXT("InventoryCancel", "Back")},
+			{TEXT("IA_InventorySwitchGrid"), EType::Axis1D, LOCTEXT("InventorySwitchGrid", "Switch grid")},
+			{TEXT("IA_InventoryTake"), EType::Boolean, LOCTEXT("InventoryTake", "Take item")},
+			{TEXT("IA_InventoryTakeAll"), EType::Boolean, LOCTEXT("InventoryTakeAll", "Take all")},
+			{TEXT("IA_InventoryRotate"), EType::Boolean, LOCTEXT("InventoryRotate", "Rotate item")},
 		};
 	}
 
@@ -58,13 +59,15 @@ namespace GameInputPrivate
 	{
 		// Gameplay (always on): View opens the inventory, X interacts (keyboard Tab / E live in IMC_Default); the
 		// interaction target choice, +1 = next (down the list). While the inventory is open its context consumes the D-pad.
+		// F1 toggles the key bindings screen.
 		FGameInputContextDef Gameplay{EGameInputContext::Gameplay, TEXT("IMC_Gamepad"), {
 			{TEXT("IA_ToggleInventory"), EKeys::Gamepad_Special_Left},
 			{TEXT("IA_Interact"), EKeys::Gamepad_FaceButton_Left},
 			{TEXT("IA_InteractionSelect"), EKeys::Gamepad_DPad_Down},
 			{TEXT("IA_InteractionSelect"), EKeys::Gamepad_DPad_Up, EAxis::Negate},
 			{TEXT("IA_InteractionSelect"), EKeys::MouseScrollDown},
-			{TEXT("IA_InteractionSelect"), EKeys::MouseScrollUp, EAxis::Negate}}};
+			{TEXT("IA_InteractionSelect"), EKeys::MouseScrollUp, EAxis::Negate},
+			{TEXT("IA_KeyBindings"), EKeys::F1}}};
 
 		FGameInputContextDef Inventory{EGameInputContext::Inventory, TEXT("IMC_Inventory"), {
 			{TEXT("IA_InventoryNavigate"), EKeys::Gamepad_DPad_Right},

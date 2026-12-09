@@ -65,7 +65,7 @@ void UAttackInputComponent::AddMappingContext() const
 void UAttackInputComponent::HandlePressed(const EAttackInputID Id)
 {
 	UAbilitySystemComponent* Asc = GetAbilitySystem();
-	if (Asc && !IsInventoryOpen())
+	if (Asc && !IsGameInputBlocked())
 	{
 		Asc->AbilityLocalInputPressed(static_cast<int32>(Id));
 	}
@@ -97,7 +97,7 @@ void UAttackInputComponent::HandleReleased(const EAttackInputID Id)
 void UAttackInputComponent::HandleReload()
 {
 	UReceiverChargeComponent* Charge = GetOwner() ? GetOwner()->FindComponentByClass<UReceiverChargeComponent>() : nullptr;
-	if (Charge && !IsInventoryOpen())
+	if (Charge && !IsGameInputBlocked())
 	{
 		Charge->RequestReloadFromOwner();
 	}
@@ -122,9 +122,9 @@ UAbilitySystemComponent* UAttackInputComponent::GetAbilitySystem() const
 	return UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetOwner());
 }
 
-bool UAttackInputComponent::IsInventoryOpen() const
+bool UAttackInputComponent::IsGameInputBlocked() const
 {
 	const APawn* Pawn = Cast<APawn>(GetOwner());
 	const ATypicalShooterPlayerController* Controller = Pawn ? Cast<ATypicalShooterPlayerController>(Pawn->GetController()) : nullptr;
-	return Controller && Controller->IsInventoryOpened();
+	return Controller && Controller->IsGameInputBlocked();
 }

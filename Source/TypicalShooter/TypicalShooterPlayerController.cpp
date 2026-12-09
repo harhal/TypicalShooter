@@ -73,6 +73,7 @@ void ATypicalShooterPlayerController::CreateInventoryInput()
 	GamepadIMC = GameInput::LoadContext(EGameInputContext::Gameplay);
 	InventoryIMC = GameInput::LoadContext(EGameInputContext::Inventory);
 	InteractionSelectAction = GameInput::LoadAction(TEXT("IA_InteractionSelect"));
+	KeyBindingsAction = GameInput::LoadAction(TEXT("IA_KeyBindings"));
 	InventoryNavigateAction = GameInput::LoadAction(TEXT("IA_InventoryNavigate"));
 	InventoryConfirmAction = GameInput::LoadAction(TEXT("IA_InventoryConfirm"));
 	InventoryCancelAction = GameInput::LoadAction(TEXT("IA_InventoryCancel"));
@@ -199,6 +200,7 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(InventoryTakeAllAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeAllFromOpenedContainer);
 	EnhancedInputComponent->BindAction(InventoryRotateAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::RotateFocusedItem);
 	EnhancedInputComponent->BindAction(InteractionSelectAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInteractionSelect);
+	EnhancedInputComponent->BindAction(KeyBindingsAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::ToggleKeyBindings);
 }
 
 void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)
@@ -215,6 +217,8 @@ void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputAction
 
 void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)
 {
+	// The key bindings screen keeps the cursor even when the inventory closes under it.
+	bUIVisible |= IsKeyBindingsOpened();
 	if (bUIVisible)
 	{
 		FInputModeGameAndUI InputMode;

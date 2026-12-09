@@ -213,7 +213,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   - Esc can't be used for UI in PIE (it ends the session).
   - Gamepad / keyboard: Enhanced Input actions + contexts are **generated assets** (`/Game/Input/Generated`, table
     `GameInput` in `Input/GameInputDefinitions.h` → `-run=ApplyInputContent`; re-run it after changing the table; simple
-    actions are Player Mappable Keys, keyboard rebinding + save via `GameInputBindings`),
+    actions are Player Mappable Keys, keyboard rebinding + save via `GameInputBindings`, F1 = key bindings screen
+    `SKeyBindingsPanel` opened by the controller, attacks ignored while it is open),
     loaded by `CreateInventoryInput` / `UAttackInputComponent`: `GamepadIMC` (always, prio 0: View = toggle inventory, X = interact, D-pad up / down and mouse wheel
     = choose the interaction target while the inventory is closed) and `InventoryIMC` (added
     while the inventory is open, `InventoryIMCPriority` = 1, consumes keys): D-pad / left stick / arrows =
