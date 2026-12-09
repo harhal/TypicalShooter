@@ -114,11 +114,37 @@ namespace LevelRoomRewardsImpl
 		}
 	}
 
+	bool IsButtonPuzzle(const FArenaPuzzleSpec& Spec)
+	{
+		return ArenaPuzzles::GetTriggerKind(Spec.Kind) == EArenaTriggerKind::Button;
+	}
+
+	/** At most one button puzzle per arena (ArenaPuzzles R12): the later ones take targets / destructibles. */
+	void AvoidRepeatedButtons(FRolls& Rolls, const int32 Variant)
+	{
+		bool bButtons = false;
+		const TPair<bool, FArenaPuzzleSpec*> Puzzles[] = {
+			{Rolls.bUpgraded, &Rolls.UpgradedPuzzle}, {Rolls.bSecret, &Rolls.SecretPuzzle}, {Rolls.bElevator, &Rolls.ElevatorPuzzle}};
+		for (const TPair<bool, FArenaPuzzleSpec*>& Puzzle : Puzzles)
+		{
+			if (!Puzzle.Key)
+			{
+				continue;
+			}
+			if (bButtons)
+			{
+				Puzzle.Value->Kind = ArenaPuzzles::WithoutButtons(Puzzle.Value->Kind, Variant);
+			}
+			bButtons |= IsButtonPuzzle(*Puzzle.Value);
+		}
+	}
+
 	void PlaceForArena(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Arena, FRandomStream& Random)
 	{
 		const bool bBig = Layout.Blocks[Arena].Kind == ELevelRoomKind::BigArena;
 		const int32 Quality = bBig ? Params.BigArenaQuality : Params.SmallArenaQuality;
-		const FRolls Rolls = Roll(Params, bBig, Random);
+		FRolls Rolls = Roll(Params, bBig, Random);
+		AvoidRepeatedButtons(Rolls, Arena);
 		TArray<FLevelCell> Spots = RankCells(Layout, Arena, Random);
 		const FLevelCell BaseCell = Spots[0];
 		AddReward(Layout, BaseCell, Arena, ELevelRewardKind::Base, Quality);

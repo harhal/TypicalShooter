@@ -94,6 +94,11 @@ namespace ArenaPuzzles
 	TYPICALSHOOTER_API bool IsTimed(EArenaPuzzleKind Kind);
 	/** Exactly one trigger; the others have several ("all ..."). */
 	TYPICALSHOOTER_API bool IsSingle(EArenaPuzzleKind Kind);
+	/**
+	 * Kind for an arena that already has a button puzzle (R12): a button kind becomes one with targets or destructible
+	 * objects, single / several and timed / not as before (Variant picks between the fitting ones); others unchanged.
+	 */
+	TYPICALSHOOTER_API EArenaPuzzleKind WithoutButtons(EArenaPuzzleKind Kind, int32 Variant);
 
 	/** Rarity ranks above the arena's base (R10): 1 + medium 1 / hard 2 + wave 1 / boss 2. */
 	TYPICALSHOOTER_API int32 GetRewardStep(EArenaPuzzleKind Kind, EArenaPuzzleFollowUp FollowUp);
