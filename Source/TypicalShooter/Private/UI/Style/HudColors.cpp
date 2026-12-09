@@ -50,6 +50,12 @@ FLinearColor HudColors::ForReceiverSlot(const EReceiverSlotState State)
 	}
 }
 
+FLinearColor HudColors::ForReceiverSlot(const FReceiverSlotStatus& Status)
+{
+	const bool bEmptyMagazine = Status.Magazine > 0 && Status.Rounds <= 0;
+	return bEmptyMagazine ? HudStyle::Color(EHudColor::Danger) : ForReceiverSlot(Status.State);
+}
+
 FLinearColor HudColors::ForPowerSource(const EPowerSourceState State)
 {
 	switch (State)
