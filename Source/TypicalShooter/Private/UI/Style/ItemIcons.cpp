@@ -20,7 +20,6 @@ namespace ItemIconsDetail
 		{TEXT("Battery"), TEXT("Battery")},
 		{TEXT("Soul"), TEXT("Soul")},
 		{TEXT("Grenade Receiver"), TEXT("GrenadeReceiver")},
-		{TEXT("GrenadeReceiver"), TEXT("GrenadeReceiver")},
 		{TEXT("Shield"), TEXT("ShieldReceiver")},
 		{TEXT("Shotgun"), TEXT("ShotgunReceiver")},
 		{TEXT("Rifle"), TEXT("RifleReceiver")},
@@ -41,9 +40,12 @@ namespace ItemIconsDetail
 
 FString ItemIcons::ForName(const FString& DisplayName)
 {
+	// Asset paths run the words together ("DA_Loot_EnergyConverter"): compare without spaces too.
+	const FString Joined = DisplayName.Replace(TEXT(" "), TEXT(""));
 	for (const ItemIconsDetail::FIconRule& Rule : ItemIconsDetail::Rules)
 	{
-		if (DisplayName.Contains(Rule.Key, ESearchCase::IgnoreCase))
+		const FString Key = FString(Rule.Key).Replace(TEXT(" "), TEXT(""));
+		if (DisplayName.Contains(Rule.Key, ESearchCase::IgnoreCase) || Joined.Contains(Key, ESearchCase::IgnoreCase))
 		{
 			return Rule.Icon;
 		}

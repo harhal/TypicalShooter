@@ -58,6 +58,10 @@ bool FHudStyleItemIconsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Conduit"), ItemIcons::ForName(TEXT("Straight Conduit")), FString(TEXT("ConduitStraight")));
 	TestEqual(TEXT("Core"), ItemIcons::ForName(TEXT("Starter Core")), FString(TEXT("Core")));
 	TestEqual(TEXT("Unknown"), ItemIcons::ForName(TEXT("Mystery Box")), FString());
+	// Loot templates are matched by their asset path, where the words run together.
+	TestEqual(TEXT("Energy converter template"), ItemIcons::ForName(TEXT("/Game/Inventory/Loot/DA_Loot_EnergyConverter.DA_Loot_EnergyConverter")), FString(TEXT("EnergyConverter")));
+	TestEqual(TEXT("Pain converter template"), ItemIcons::ForName(TEXT("/Game/Inventory/Loot/DA_Loot_PainConverter.DA_Loot_PainConverter")), FString(TEXT("PainConverter")));
+	TestEqual(TEXT("Soul converter template, not a soul"), ItemIcons::ForName(TEXT("/Game/Inventory/Loot/DA_Loot_SoulConverter.DA_Loot_SoulConverter")), FString(TEXT("SoulConverter")));
 
 	const UTexture2D* Icon = ItemIcons::Find(TEXT("Medkit"));
 	if (TestNotNull(TEXT("Medkit icon imported"), Icon))
