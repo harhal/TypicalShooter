@@ -1,6 +1,6 @@
 # Тактика и типы противников: укрытия, понятные состояния, реакции, новые типы
 
-**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): блок A готов (итерации 1–4 из 25): враг держит точку и меняет её только по причине, сбивается сильным уроном, раненый отступает; состояние и причина видны в отладке.
+**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): блок A готов (итерации 1–4 из 25): враг держит точку и меняет её только по причине, сбивается сильным уроном, раненый отступает; состояние и причина видны в отладке. Блок B начат: точки укрытий (итерация 5).
 
 ## Что это
 Следующая итерация [врагов](Enemies.md) и [координатора](EnemyCoordination.md). Враги перестают дёргаться:
@@ -151,7 +151,7 @@
   `TypicalShooter.Enemies.Tactics.Threat.*`. «Под огнём → в укрытие» перенесено в итерацию 8: без укрытий реакции нет.
 
 **Блок B — укрытия**
-- [ ] 5. Точки укрытия из геометрии `ALevelCover`: стороны, вид, точки выглядывания (R6) — тест:
+- [x] 5. Точки укрытия из геометрии `ALevelCover`: стороны, вид, точки выглядывания (R6) — тест:
   `TypicalShooter.Enemies.Cover.Spots.*`
 - [ ] 6. Реестр укрытий: регистрация, резерв, разрушение (R7) — тест: `TypicalShooter.Enemies.Cover.Registry.*`
 - [ ] 7. Оценка и выбор точки: защита от цели, полоса, сектор, путь (R8) — тест: `TypicalShooter.Enemies.Cover.Score.*`
@@ -222,6 +222,12 @@
   полосы роли (`EnemyThreat::RetreatBand`, `ApplyRetreat`), состояние в пути — `Retreating` (`RETREAT`). Директор
   передаёт `bRetreating` в кандидата токена; `FEnemyTokenPool::IsRestrained` (вне взгляда цели **или** отступает) —
   короче удержание (`OutOfViewHoldScale`), длиннее кулдаун (`OutOfViewCooldownScale`).
+- **Точки укрытий** (`Enemies/Cover/EnemyCoverSpots.h`, R6): `EnemyCoverSpots::Build(FEnemyCoverShape,
+  FEnemyCoverSpotSettings)` → `FEnemyCoverSpot` {место на полу, нормаль от укрытия, `bLow`, точки выглядывания}.
+  Половинная плита: точки вдоль длины (не чаще `SpotSpacing`) с обеих сторон, выглянуть = встать на месте. Полная
+  плита: по точке у каждого конца с обеих сторон (отступ `StandOff` от конца), выглянуть = шаг за край на `PeekStep`.
+  Колонна: по точке в середине каждой стороны, выглянуть за любой из двух краёв. Все точки — на `StandOff` от грани.
+  `ShapeOf(ALevelCover)` (разрушаемые — как обычные того же вида), `FromCover` — у разрушенного укрытия точек нет.
 
 ## Настройка контента
 - Сбивание врага: компонент `Stagger` в BP врага → `Settings` (`bEnabled`, `Threshold`, `Window`, `Duration`, `Cooldown`).
@@ -241,6 +247,8 @@
 - `TypicalShooter.Enemies.Tactics.Threat.Wounded` / `.RetreatBand` / `.RetreatingTokensRarely` — чистая логика; `.Retreats`
   (голый мир) — раненый одинокий враг уходит на дальний край полосы с причиной `Wounded`; `.NoRetreatForClass` — с
   `bCanRetreat = false` держит точку.
+- `TypicalShooter.Enemies.Cover.Spots.HalfSlab` / `.FullSlab` / `.Pillar` / `.Rotated` — геометрия точек;
+  `.FromLevelCover` (голый мир) — форма из `ALevelCover`, у разрушенного точек нет.
 
 ## Ограничения и грабли
 - `TypicalShooter.Enemies.Coordination.Flow` падает в полном headless-прогоне `TypicalShooter.+HarhalHexagonalGrid.`
