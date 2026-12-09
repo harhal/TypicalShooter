@@ -24,10 +24,11 @@ UHudStyleSettings::UHudStyleSettings()
 	Danger = HudStyle::FromHex(TEXT("FF3B3B"));
 	Hell = HudStyle::FromHex(TEXT("8E1B2E"));
 
-	Tiny = HudStyleDefaults::Role(10, TEXT("Regular"));
-	Small = HudStyleDefaults::Role(12, TEXT("Regular"));
-	Body = HudStyleDefaults::Role(16, TEXT("Regular"));
-	Heading = HudStyleDefaults::Role(20, TEXT("Bold"));
+	// Readable over busy backgrounds (HudStyle U1): the pixel font is narrow, so the small roles are not below 14 / 16.
+	Tiny = HudStyleDefaults::Role(14, TEXT("Regular"));
+	Small = HudStyleDefaults::Role(16, TEXT("Regular"));
+	Body = HudStyleDefaults::Role(18, TEXT("Regular"));
+	Heading = HudStyleDefaults::Role(22, TEXT("Bold"));
 	Counter = HudStyleDefaults::Role(28, TEXT("Bold"));
 }
 

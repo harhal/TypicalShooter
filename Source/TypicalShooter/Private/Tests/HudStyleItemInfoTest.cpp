@@ -46,7 +46,7 @@ bool FHudStyleItemInfoTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Name: heading font"), FontOf(0).FontObject.Get(), HudStyle::Font(EHudFont::Heading).FontObject.Get());
 		TestEqual(TEXT("Name: heading size"), FontOf(0).Size, HudStyle::Font(EHudFont::Heading).Size);
 		TestEqual(TEXT("Rarity: small size"), FontOf(1).Size, HudStyle::Font(EHudFont::Small).Size);
-		TestEqual(TEXT("Description: small size"), FontOf(2).Size, HudStyle::Font(EHudFont::Small).Size);
+		TestEqual(TEXT("Description: body size (U1)"), FontOf(2).Size, HudStyle::Font(EHudFont::Body).Size);
 	}
 	TestEqual(TEXT("No rarity: text colour"), Info->GetNameColor(), HudStyle::Color(EHudColor::Text));
 

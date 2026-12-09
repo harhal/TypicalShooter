@@ -13,16 +13,30 @@ FLinearColor HudStyle::Color(const EHudColor Color)
 	return Get().GetColor(Color);
 }
 
+namespace HudStyleImpl
+{
+	FSlateFontInfo MakeFont(const UHudStyleSettings& Settings, const FHudFontRole& FontRole)
+	{
+		if (const UObject* Family = Settings.FontFamily.TryLoad(); Family && Family->IsA<UFont>())
+		{
+			return FSlateFontInfo(Family, FontRole.Size, FontRole.Typeface);
+		}
+		const bool bBold = FontRole.Typeface == TEXT("Bold");
+		return FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", FontRole.Size);
+	}
+}
+
 FSlateFontInfo HudStyle::Font(const EHudFont Role)
 {
 	const UHudStyleSettings& Settings = Get();
-	const FHudFontRole& FontRole = Settings.GetFontRole(Role);
-	if (const UObject* Family = Settings.FontFamily.TryLoad(); Family && Family->IsA<UFont>())
+	FSlateFontInfo Font = HudStyleImpl::MakeFont(Settings, Settings.GetFontRole(Role));
+	// Small text gets a dark outline so it reads over the power traces and the scene (U1).
+	if (Role == EHudFont::Tiny || Role == EHudFont::Small)
 	{
-		return FSlateFontInfo(Family, FontRole.Size, FontRole.Typeface);
+		Font.OutlineSettings.OutlineSize = 1;
+		Font.OutlineSettings.OutlineColor = FLinearColor(0.f, 0.f, 0.f, 0.85f);
 	}
-	const bool bBold = FontRole.Typeface == TEXT("Bold");
-	return FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", FontRole.Size);
+	return Font;
 }
 
 FSlateBrush HudStyle::FrameBrush(const EHudColor Tint)

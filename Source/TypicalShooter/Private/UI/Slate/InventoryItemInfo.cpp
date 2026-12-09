@@ -62,7 +62,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 		.AutoHeight()
 		[
 			SAssignNew(DescriptionText, STextBlock)
-			.Font(HudStyle::Font(EHudFont::Small))
+			.Font(HudStyle::Font(EHudFont::Body))
 			.ColorAndOpacity(HudStyle::Color(EHudColor::Text))
 			.AutoWrapText(true)
 		]
@@ -142,13 +142,13 @@ void SInventoryItemInfo::RebuildPowerLines()
 	{
 		// A cursed receiver is marked (receiver abilities R20).
 		AddLine(PowerInfo.CurseName, HudStyle::Font(EHudFont::Small), HudColors::ForCurse());
-		AddLine(PowerInfo.CurseText, HudStyle::Font(EHudFont::Tiny), HudColors::ForCurse());
+		AddLine(PowerInfo.CurseText, HudStyle::Font(EHudFont::Small), HudColors::ForCurse());
 	}
 	for (int32 Index = 0; Index < PowerInfo.Steps.Num(); ++Index)
 	{
 		// Reached steps stand out; the rest are dimmed (R16).
 		const bool bReached = IsPowerStepHighlighted(Index);
-		AddLine(PowerInfo.Steps[Index].Text, HudStyle::Font(EHudFont::Tiny), HudColors::ForPowerStep(bReached));
+		AddLine(PowerInfo.Steps[Index].Text, HudStyle::Font(EHudFont::Small), HudColors::ForPowerStep(bReached));
 	}
 }
 
