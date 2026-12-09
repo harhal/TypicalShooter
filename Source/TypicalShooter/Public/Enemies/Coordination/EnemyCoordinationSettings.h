@@ -9,6 +9,7 @@
 #include "Enemies/Coordination/EnemySectors.h"
 #include "Enemies/Coordination/EnemyTokenCount.h"
 #include "Enemies/Coordination/EnemyTokenPool.h"
+#include "Enemies/Cover/EnemyCoverSpots.h"
 #include "Enemies/Tactics/EnemyReposition.h"
 #include "Enemies/Tactics/EnemyThreat.h"
 #include "EnemyCoordinationSettings.generated.h"
@@ -52,6 +53,10 @@ public:
 	/** When an enemy leaves its stand point (enemy tactics R1). */
 	UPROPERTY(Config, EditAnywhere, Category = "Tactics", meta = (ShowOnlyInnerProperties))
 	FEnemyRepositionSettings Reposition;
+
+	/** Where enemies stand next to arena cover (enemy tactics R6). */
+	UPROPERTY(Config, EditAnywhere, Category = "Cover", meta = (ShowOnlyInnerProperties))
+	FEnemyCoverSpotSettings CoverSpots;
 
 	/** Wounded enemies retreat (enemy tactics R4). */
 	UPROPERTY(Config, EditAnywhere, Category = "Tactics", meta = (ShowOnlyInnerProperties))
