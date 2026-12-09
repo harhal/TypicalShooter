@@ -351,17 +351,17 @@ feature's doc and updated as they change; finished features are merged into `mai
   (hex + layer, 3 layers) joined by doors (`FLevelDoor`, `ELevelDoorState`: open / auto / mechanism / broken / arena /
   secret / elevator; stairs = vertical corridor↔corridor doors). `LevelRooms::Generate(Params, Seed, MaxAttempts)` is pure:
   `BuildPlan` grows zones from the entrance with big arenas between them (articulation points of the free graph), small
-  arenas as dead ends, then `PlaceArenaRewards` (reward cells, independent bonuses: upgraded reward / secret room / bonus
+  arenas as dead ends, then `PlaceArenaRewards` (reward cells, independent bonuses: upgraded reward / reward room (code: `Secret`) / bonus
   elevator, each with an arena puzzle) and `AssignDoors` (loops, mechanism bypasses with keys before them, broken doors).
   `ALevelRoomsBuilder` (map `Lvl_Rooms`, biome part `ULevelBiome::Rooms`, params `FLevelParams::Rooms`) spawns
   `LevelRoomPieces::Collect` pieces (clients too, from the replicated `FLevelBuildInfo`) and on the server `ALevelDoor`s,
   `ALevelMechanism`s (an `AItemsContainer` powered by a soul) + key caches, `ALevelArena`s (entering locks the doors and
-  plays waves from `ArenaWavePool`; cleared = unlock, base / secret rewards with `AItemsContainer::LootRarity`),
+  plays waves from `ArenaWavePool`; cleared = unlock, base / reward room rewards with `AItemsContainer::LootRarity`),
   `ALevelBonusElevator`s (puzzle unlocks the door → player steps in → boss fight → reward + exit) and `ALevelExit`s (main exit open from the start);
   an exit rebuilds in place. Grey box content by `-run=ApplyLevelGenContent` (`ApplyLevelRoomsContent.cpp`). Tests
   `TypicalShooter.LevelRooms.*` (pure / bare world) and `LevelRooms.Flow` (PIE).
 - **Arena puzzles** (`Public|Private/LevelGen/Rooms/Puzzles/`, doc `Docs/Features/ArenaPuzzles.md`): every reward above an
-  arena's base one (upgraded reward / secret room / bonus elevator) is opened by a puzzle (`FLevelArenaPuzzle`: kind
+  arena's base one (upgraded reward / reward room / bonus elevator) is opened by a puzzle (`FLevelArenaPuzzle`: kind
   `EArenaPuzzleKind`, trigger count, time limit, follow-up wave / boss — rolled by `ArenaPuzzles::Roll` from
   `FLevelRoomsParams::Puzzles`; the rarity step comes from the difficulty + follow-up, `ArenaPuzzles::GetRewardStep`).
   Triggers sit on arena wall slots (`PlaceArenaPuzzleTriggers`, decor skips them): `AArenaTargetTrigger` (any hit),
@@ -369,7 +369,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   the arena's decor (`SetTint`, biome prefabs `FLevelRoomsBiome::TargetTrigger` etc.). `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
-  `ALevelArena::SpawnReward` / secret wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by
+  `ALevelArena::SpawnReward` / reward room wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by
   `-run=ApplyLevelGenContent` (`ApplyArenaPuzzlesContent.cpp`). Tests `TypicalShooter.ArenaPuzzles.*`, PIE `ArenaPuzzles.Flow`.
 - **Level structures** (`LevelGen/Rooms/`, `Shop/`, doc `Docs/Features/LevelStructures.md`): the rooms layout gains steps
   after the doors — `PlaceShop` (one `ELevelRoomKind::Shop` dead end off a corridor), `RaiseTallRooms` (normal rooms / big
@@ -500,7 +500,7 @@ Level generation stage 1 is merged: `Lvl_Generated` builds a grey box hex level 
 containers, exits that open after the waves and rebuild the level in place); covered by `TypicalShooter.LevelGen.Flow`.
 Stages 2-3 (`Docs/Features/LevelGeneration.md`) and a network check are open.
 Level rooms (layered levels of rooms / corridors / doors, `Docs/Features/LevelRooms.md`) work in grey boxes on
-`Lvl_Rooms` (merged into `main`): arenas, rewards, secret rooms, mechanism bypasses, bonus elevators with a boss
+`Lvl_Rooms` (merged into `main`): arenas, rewards, reward rooms, mechanism bypasses, bonus elevators with a boss
 stub, rebuild through elevators; covered by `TypicalShooter.LevelRooms.Flow`. Rewards above the base one are opened by
 arena puzzles (`Docs/Features/ArenaPuzzles.md`: grey box triggers disguised as decor, lamp rows; covered by
 `TypicalShooter.ArenaPuzzles.Flow`, screenshots `ArenaPuzzlesFlow_Lamps.png` / `_Solved.png`). Level structures
