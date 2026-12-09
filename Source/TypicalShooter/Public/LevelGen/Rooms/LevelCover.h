@@ -35,10 +35,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = 10, Units = "cm"))
 	float HalfHeight = 110.f;
 
+	/** Wide enough to hide a whole character (R3). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = 10, Units = "cm"))
-	float PillarSize = 100.f;
+	float PillarSize = 160.f;
 
-	/** Floor to ceiling; the builder sets the layer height. */
+	/** Floor to ceiling; the builder sets the room height (one layer, two in a tall room). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "Cover", meta = (ClampMin = 10, Units = "cm"))
 	float PillarHeight = 600.f;
 

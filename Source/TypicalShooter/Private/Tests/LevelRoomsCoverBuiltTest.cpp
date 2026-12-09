@@ -1,5 +1,5 @@
 // Tests for the cover the rooms builder puts on arenas (LevelStructures R3, R4): one actor per layout cover on the
-// server, slabs across their face, pillars at their corner up to the ceiling, none on clients, gone on a rebuild.
+// server, slabs across their face, pillars at their corner up to the ceiling (two layers in a tall room), none on clients, gone on a rebuild.
 
 #include "Misc/AutomationTest.h"
 
@@ -59,6 +59,8 @@ bool FLevelRoomsCoverBuiltTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	int32 Pillars = 0;
+	int32 TallPillars = 0;
 	for (int32 Index = 0; Index < Layout.Covers.Num(); ++Index)
 	{
 		const FLevelCoverSpot& Spot = Layout.Covers[Index];
@@ -68,7 +70,11 @@ bool FLevelRoomsCoverBuiltTest::RunTest(const FString& Parameters)
 		if (Spot.IsPillar())
 		{
 			TestTrue(Where + TEXT(": a pillar at its corner"), Cover->GetActorLocation().Equals(GetCorner(Geometry, Spot.Cell, Spot.Dir), 1.f));
-			TestEqual(Where + TEXT(": up to the ceiling"), Cover->PillarHeight, Geometry.LayerHeight);
+			const bool bTall = Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();
+			TestEqual(Where + TEXT(": up to the ceiling (two layers in a tall room)"), Cover->PillarHeight, Geometry.LayerHeight * (bTall ? 2.f : 1.f));
+			TestTrue(Where + TEXT(": wide enough to hide a character"), Cover->PillarSize >= 160.f);
+			++Pillars;
+			TallPillars += bTall ? 1 : 0;
 			continue;
 		}
 		const FTransform Face = Geometry.GetFaceTransform(Spot.Cell, Spot.Dir);
@@ -76,6 +82,8 @@ bool FLevelRoomsCoverBuiltTest::RunTest(const FString& Parameters)
 		TestTrue(Where + TEXT(": across the face"), FMath::Abs(Cover->GetActorForwardVector() | Face.GetUnitAxis(EAxis::X)) > 0.99f);
 		TestTrue(Where + TEXT(": leaves a way round on both ends"), Cover->Length < Geometry.TileSize / UE_SQRT_3 - 2.f * 100.f);
 	}
+
+	AddInfo(FString::Printf(TEXT("%d pillars, %d in tall rooms"), Pillars, TallPillars));
 
 	ALevelRoomsBuilder* Client = SpawnBuilder(*Fixture.World, nullptr, false);
 	Client->ApplyBuildInfo(Builder->GetBuildInfo());
