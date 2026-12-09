@@ -3,6 +3,7 @@
 #include "Algo/AllOf.h"
 #include "Algo/AnyOf.h"
 #include "Algo/StableSort.h"
+#include "LevelGen/Rooms/LevelRoomCoverArrangement.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelRoomCoverImpl
@@ -14,7 +15,21 @@ namespace LevelRoomCoverImpl
 		return LevelCells::FromIndex((static_cast<int32>(Dir) + 1) % FaceCount);
 	}
 
-	/** Door cells, rewards, mechanisms and puzzle trigger cells. */
+	/** Cells where a puzzle trigger hangs on the wall: no pillar stands in front of it, slabs on the inner faces may. */
+	TSet<FLevelCell> GetTriggerCells(const FLevelRoomLayout& Layout)
+	{
+		TSet<FLevelCell> Cells;
+		for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
+		{
+			for (const FLevelTriggerSlot& Slot : Puzzle.Triggers)
+			{
+				Cells.Add(Slot.Cell);
+			}
+		}
+		return Cells;
+	}
+
+	/** Door cells, rewards and mechanisms. */
 	TSet<FLevelCell> GetForbidden(const FLevelRoomLayout& Layout)
 	{
 		TSet<FLevelCell> Forbidden;
@@ -31,26 +46,27 @@ namespace LevelRoomCoverImpl
 		{
 			Forbidden.Add(Mechanism.Cell);
 		}
-		for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
-		{
-			for (const FLevelTriggerSlot& Slot : Puzzle.Triggers)
-			{
-				Forbidden.Add(Slot.Cell);
-			}
-		}
 		return Forbidden;
 	}
 
 	/**
-	 * Spots of Arena (kind still unset; Pillar marks a corner): slabs on faces between two of its cells, pillars at
-	 * corners of three, each listed once (from its first cell in block order), none touching a forbidden cell.
+	 * Spots of Arena (kind still unset; Pillar marks a pillar spot): slabs on faces between two of its cells, pillars at
+	 * corners of three and in the middle of every cell (D7), each listed once (from its first cell in block order), none
+	 * touching a forbidden cell and no pillar touching a trigger cell.
 	 */
-	TArray<FLevelCoverSpot> GetCandidates(const FLevelRoomLayout& Layout, const int32 Arena, const TSet<FLevelCell>& Forbidden)
+	TArray<FLevelCoverSpot> GetCandidates(const FLevelRoomLayout& Layout, const int32 Arena, const TSet<FLevelCell>& Forbidden,
+		const TSet<FLevelCell>& TriggerCells)
 	{
 		const TArray<FLevelCell>& Cells = Layout.Blocks[Arena].Cells;
 		TArray<FLevelCoverSpot> Spots;
 		for (int32 Index = 0; Index < Cells.Num(); ++Index)
 		{
+			if (!Forbidden.Contains(Cells[Index]) && !TriggerCells.Contains(Cells[Index]))
+			{
+				FLevelCoverSpot Centre{Cells[Index], ELevelCellDir::Right, ELevelCoverKind::Pillar};
+				Centre.bCentre = true;
+				Spots.Add(Centre);
+			}
 			for (int32 Face = 0; Face < FaceCount; ++Face)
 			{
 				for (const ELevelCoverKind Kind : {ELevelCoverKind::Full, ELevelCoverKind::Pillar})
@@ -59,7 +75,8 @@ namespace LevelRoomCoverImpl
 					const TArray<FLevelCell> Touched = LevelRooms::GetCoverCells(Spot);
 					const bool bInside = Algo::AllOf(Touched, [&](const FLevelCell& Cell)
 					{
-						return Layout.GetBlockAt(Cell) == Arena && Cells.IndexOfByKey(Cell) >= Index && !Forbidden.Contains(Cell);
+						return Layout.GetBlockAt(Cell) == Arena && Cells.IndexOfByKey(Cell) >= Index && !Forbidden.Contains(Cell)
+							&& (Kind != ELevelCoverKind::Pillar || !TriggerCells.Contains(Cell));
 					});
 					if (bInside)
 					{
@@ -117,66 +134,179 @@ namespace LevelRoomCoverImpl
 		return ELevelCoverKind::Half;
 	}
 
-	/** Tries to put a piece of Kind on the first fitting candidate; removes the used one. */
-	bool TryPlace(FLevelRoomLayout& Layout, const int32 Arena, const ELevelCoverKind Kind, const int32 MaxPerCell,
-		TArray<FLevelCoverSpot>& Candidates, TMap<FLevelCell, int32>& PerCell)
+	/** The kinds to try after a rolled one without room: the others, heaviest first. */
+	TArray<ELevelCoverKind> GetFallbackKinds(const FLevelCoverParams& Params, const ELevelCoverKind Rolled)
+	{
+		TArray<TPair<ELevelCoverKind, float>> Weights = {
+			{ELevelCoverKind::Full, Params.FullWeight}, {ELevelCoverKind::Half, Params.HalfWeight},
+			{ELevelCoverKind::DestructibleFull, Params.DestructibleFullWeight},
+			{ELevelCoverKind::DestructibleHalf, Params.DestructibleHalfWeight}, {ELevelCoverKind::Pillar, Params.PillarWeight}};
+		Algo::StableSortBy(Weights, [](const TPair<ELevelCoverKind, float>& Weight) { return -Weight.Value; });
+		TArray<ELevelCoverKind> Kinds;
+		for (const TPair<ELevelCoverKind, float>& Weight : Weights)
+		{
+			if (Weight.Key != Rolled && Weight.Value > 0.f)
+			{
+				Kinds.Add(Weight.Key);
+			}
+		}
+		return Kinds;
+	}
+
+	/** Picks an index of Indices by the weights (same length); removes it from both. */
+	int32 PickWeighted(TArray<int32>& Indices, TArray<double>& Weights, FRandomStream& Random)
+	{
+		double Total = 0.0;
+		for (const double Weight : Weights)
+		{
+			Total += Weight;
+		}
+		double Roll = Random.FRand() * Total;
+		int32 Picked = Indices.Num() - 1;
+		for (int32 Index = 0; Index < Indices.Num(); ++Index)
+		{
+			Roll -= Weights[Index];
+			if (Roll < 0.0)
+			{
+				Picked = Index;
+				break;
+			}
+		}
+		const int32 Result = Indices[Picked];
+		Indices.RemoveAt(Picked);
+		Weights.RemoveAt(Picked);
+		return Result;
+	}
+
+	/** One arena's placement: its candidates, how full its cells are, its frame for weighing slabs. */
+	struct FArenaPlacement
+	{
+		int32 Arena = INDEX_NONE;
+		TArray<FLevelCoverSpot> Candidates;
+		TMap<FLevelCell, int32> PerCell;
+		FLevelCoverArenaFrame Frame;
+		TArray<FLevelCoverSpot> Slabs;
+	};
+
+	/** Puts Spot as Kind unless it cuts the arena apart; updates the placement. */
+	bool TryCommit(FLevelRoomLayout& Layout, FArenaPlacement& Placement, const int32 Index, const ELevelCoverKind Kind)
+	{
+		FLevelCoverSpot Spot = Placement.Candidates[Index];
+		Spot.Kind = Kind;
+		Layout.Covers.Add(Spot);
+		if (!Spot.IsPillar() && !IsWalkable(Layout, Placement.Arena))
+		{
+			Layout.Covers.Pop();
+			return false;
+		}
+		Placement.Candidates.RemoveAt(Index);
+		for (const FLevelCell& Cell : LevelRooms::GetCoverCells(Spot))
+		{
+			Placement.PerCell.FindOrAdd(Cell)++;
+		}
+		if (!Spot.IsPillar())
+		{
+			Placement.Slabs.Add(Spot);
+		}
+		return true;
+	}
+
+	/**
+	 * Tries to put a piece of Kind: a pillar on the first fitting spot (they are sorted), a slab on a fitting spot picked
+	 * by the arrangement weights (D8). Removes the used candidate.
+	 */
+	bool TryPlace(FLevelRoomLayout& Layout, FArenaPlacement& Placement, const ELevelCoverKind Kind, const FLevelCoverParams& Params,
+		FRandomStream& Random)
 	{
 		const bool bPillar = Kind == ELevelCoverKind::Pillar;
-		for (int32 Index = 0; Index < Candidates.Num(); ++Index)
+		TArray<int32> Fitting;
+		TArray<double> Weights;
+		for (int32 Index = 0; Index < Placement.Candidates.Num(); ++Index)
 		{
-			FLevelCoverSpot Spot = Candidates[Index];
-			const TArray<FLevelCell> Touched = LevelRooms::GetCoverCells(Spot);
-			const bool bFull = Algo::AnyOf(Touched, [&](const FLevelCell& Cell) { return PerCell.FindRef(Cell) >= MaxPerCell; });
-			if (Spot.IsPillar() != bPillar || bFull)
+			const FLevelCoverSpot& Spot = Placement.Candidates[Index];
+			const bool bFull = Algo::AnyOf(LevelRooms::GetCoverCells(Spot), [&](const FLevelCell& Cell) { return Placement.PerCell.FindRef(Cell) >= Params.MaxPerCell; });
+			if (Spot.IsPillar() == bPillar && !bFull)
 			{
-				continue;
+				Fitting.Add(Index);
+				Weights.Add(bPillar ? 1.0 : LevelCoverArrangement::GetSlabWeight(Placement.Frame, Spot, Placement.Slabs, Params));
 			}
-			Spot.Kind = Kind;
-			Layout.Covers.Add(Spot);
-			if (!bPillar && !IsWalkable(Layout, Arena))
+		}
+		while (!Fitting.IsEmpty())
+		{
+			const int32 Index = bPillar ? Fitting[0] : PickWeighted(Fitting, Weights, Random);
+			if (bPillar)
 			{
-				Layout.Covers.Pop();
-				continue;
+				Fitting.RemoveAt(0);
+				Weights.RemoveAt(0);
 			}
-			Candidates.RemoveAt(Index);
-			for (const FLevelCell& Cell : Touched)
+			if (TryCommit(Layout, Placement, Index, Kind))
 			{
-				PerCell.FindOrAdd(Cell)++;
+				return true;
 			}
-			return true;
 		}
 		return false;
 	}
 
-	/** Side faces of the spot's cells leading out of Arena: fewer = further from the walls. */
-	int32 CountWalls(const FLevelRoomLayout& Layout, const FLevelCoverSpot& Spot, const int32 Arena)
+	/** Side faces of the spot's cells leading out of Arena, per cell: fewer = further from the walls. */
+	double CountWalls(const FLevelRoomLayout& Layout, const FLevelCoverSpot& Spot, const int32 Arena)
 	{
 		int32 Walls = 0;
-		for (const FLevelCell& Cell : LevelRooms::GetCoverCells(Spot))
+		const TArray<FLevelCell> Cells = LevelRooms::GetCoverCells(Spot);
+		for (const FLevelCell& Cell : Cells)
 		{
 			for (int32 Face = 0; Face < FaceCount; ++Face)
 			{
 				Walls += Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face))) != Arena ? 1 : 0;
 			}
 		}
-		return Walls;
+		return static_cast<double>(Walls) / Cells.Num();
+	}
+
+	/** The rolled kind, else any other with room; false when nothing fits any more. */
+	bool PlaceAny(FLevelRoomLayout& Layout, FArenaPlacement& Placement, const FLevelCoverParams& Params, const ELevelCoverKind Rolled,
+		FRandomStream& Random)
+	{
+		if (TryPlace(Layout, Placement, Rolled, Params, Random))
+		{
+			return true;
+		}
+		for (const ELevelCoverKind Kind : GetFallbackKinds(Params, Rolled))
+		{
+			if (TryPlace(Layout, Placement, Kind, Params, Random))
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	void PlaceOnArena(FLevelRoomLayout& Layout, const int32 Arena, const FLevelCoverParams& Params, const TSet<FLevelCell>& Forbidden,
-		FRandomStream& Random)
+		const TSet<FLevelCell>& TriggerCells, FRandomStream& Random)
 	{
-		TArray<FLevelCoverSpot> Candidates = GetCandidates(Layout, Arena, Forbidden);
+		FArenaPlacement Placement;
+		Placement.Arena = Arena;
+		Placement.Frame = LevelCoverArrangement::MakeFrame(Layout, Arena);
+		TArray<FLevelCoverSpot>& Candidates = Placement.Candidates;
+		Candidates = GetCandidates(Layout, Arena, Forbidden, TriggerCells);
 		for (int32 Index = Candidates.Num() - 1; Index > 0; --Index)
 		{
 			Candidates.Swap(Index, Random.RandRange(0, Index));
 		}
-		// Pillars towards the middle of the arena (R3): corners with fewer walls first; slabs keep their random order.
-		Algo::StableSortBy(Candidates, [&Layout, Arena](const FLevelCoverSpot& Spot) { return Spot.IsPillar() ? CountWalls(Layout, Spot, Arena) : 0; });
-		TMap<FLevelCell, int32> PerCell;
-		const int32 Target = FMath::RoundToInt(Params.PerCell * Layout.Blocks[Arena].Cells.Num());
+		// Pillars towards the middle of the arena (R3): corners first, then the middles of cells (D7), each with fewer walls
+		// first; slabs are picked by the arrangement weights (D8).
+		Algo::StableSortBy(Candidates, [&Layout, Arena](const FLevelCoverSpot& Spot)
+		{
+			return Spot.IsPillar() ? (Spot.bCentre ? 100.0 : 0.0) + CountWalls(Layout, Spot, Arena) : 0.0;
+		});
+		const int32 Cells = Layout.Blocks[Arena].Cells.Num();
+		const int32 Target = FMath::Max(FMath::RoundToInt(Params.PerCell * Cells), FMath::CeilToInt(Params.MinPerCell * Cells));
 		for (int32 Placed = 0; Placed < Target; ++Placed)
 		{
-			TryPlace(Layout, Arena, RollKind(Params, Random), Params.MaxPerCell, Candidates, PerCell);
+			// Every attempt rolls a kind: the stream does not depend on how many fit.
+			if (!PlaceAny(Layout, Placement, Params, RollKind(Params, Random), Random))
+			{
+				break;
+			}
 		}
 	}
 }
@@ -192,17 +322,22 @@ namespace LevelRooms
 		}
 		FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomCover")))));
 		const TSet<FLevelCell> Forbidden = LevelRoomCoverImpl::GetForbidden(Layout);
+		const TSet<FLevelCell> TriggerCells = LevelRoomCoverImpl::GetTriggerCells(Layout);
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{
 			if (Layout.Blocks[Block].IsArena())
 			{
-				LevelRoomCoverImpl::PlaceOnArena(Layout, Block, Params, Forbidden, Random);
+				LevelRoomCoverImpl::PlaceOnArena(Layout, Block, Params, Forbidden, TriggerCells, Random);
 			}
 		}
 	}
 
 	TArray<FLevelCell> GetCoverCells(const FLevelCoverSpot& Spot)
 	{
+		if (Spot.bCentre)
+		{
+			return {Spot.Cell};
+		}
 		TArray<FLevelCell> Cells{Spot.Cell, LevelCells::GetNeighbor(Spot.Cell, Spot.Dir)};
 		if (Spot.IsPillar())
 		{

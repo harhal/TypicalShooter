@@ -16,6 +16,10 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
 	float PerCell = 0.6f;
 
+	/** Every arena gets at least this many cover pieces per cell (rounded up), as far as there is room (D7). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float MinPerCell = 0.4f;
+
 	/** At most this many cover pieces touch one cell. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 1))
 	int32 MaxPerCell = 2;
@@ -34,6 +38,18 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
 	float PillarWeight = 1.f;
+
+	/** Extra weight of a slab spot sharing an end with a slab already on the arena: chains of slabs (D8). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover|Arrangement", meta = (ClampMin = 0))
+	float ChainWeight = 4.f;
+
+	/** Extra weight of a slab spot standing across the line to the arena's middle: cover from the middle (D8). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover|Arrangement", meta = (ClampMin = 0))
+	float FacingMiddleWeight = 2.f;
+
+	/** Extra weight of a slab spot next to an entrance (the first cell in from a door) (D8). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover|Arrangement", meta = (ClampMin = 0))
+	float EntranceWeight = 2.f;
 };
 
 /** Inclusive integer range. */

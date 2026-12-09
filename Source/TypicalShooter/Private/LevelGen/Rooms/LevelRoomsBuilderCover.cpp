@@ -7,12 +7,17 @@
 
 namespace LevelRoomsBuilderCoverImpl
 {
-	/** A slab straddles its face (+X across it); a pillar stands at its corner (between faces Dir and Dir + 1). */
+	/** A slab straddles its face (+X across it); a pillar stands at its corner (between faces Dir and Dir + 1) or in the
+	 *  middle of its cell (D7). */
 	FTransform GetCoverTransform(const FLevelRoomGeometry& Geometry, const FLevelCoverSpot& Spot)
 	{
 		if (!Spot.IsPillar())
 		{
 			return Geometry.GetFaceTransform(Spot.Cell, Spot.Dir);
+		}
+		if (Spot.bCentre)
+		{
+			return FTransform(Geometry.GetCellLocation(Spot.Cell));
 		}
 		const FRotator Yaw(0.f, 60.f * static_cast<int32>(Spot.Dir) + 30.f, 0.f);
 		return FTransform(Yaw, Geometry.GetCellLocation(Spot.Cell) + Yaw.Vector() * (Geometry.TileSize / UE_SQRT_3));
