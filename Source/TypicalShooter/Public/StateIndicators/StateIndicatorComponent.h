@@ -1,4 +1,5 @@
-// A row of lamps on a level object (StateIndicators R4): shows an EStateIndicator pattern in its palette colour. Not
+// A row of lamps on a level object (StateIndicators R4): shows an EStateIndicator pattern in its palette colour, or the
+// progress of an arena puzzle (R3a: any number of lamps, each with its own blink). Not
 // replicated: the owner sets the state from its own replicated properties on every machine. Ticks only while the row
 // changes over time.
 
@@ -53,6 +54,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Indicator")
 	EStateIndicator GetState() const { return State; }
 
+	/**
+	 * Progress mode (R3a): a lamp per state, blinking ones with their own interval, in the interactive colour. Call
+	 * again as the intervals change; SetState leaves the mode.
+	 */
+	void SetProgress(TConstArrayView<EArenaLampState> States, TConstArrayView<float> Intervals);
+	bool IsShowingProgress() const { return bProgress; }
+
 	/** Lamps of the row shown now (hidden spare lamps not counted). */
 	int32 GetVisibleLampCount() const;
 	bool IsLampLit(int32 Index) const;
@@ -69,6 +77,9 @@ private:
 	/** Lights / darkens every lamp for the current time; enables the tick while the row is animated. */
 	void UpdateLamps();
 	void ApplyLamp(int32 Index, bool bLit);
+	bool IsLitAt(int32 Index, float Time) const;
+	/** Whether the row changes over time (blinking / glitching lamps). */
+	bool IsAnimated() const;
 	float GetTime() const;
 
 	UPROPERTY(Transient)
@@ -78,6 +89,10 @@ private:
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> LampMaterials;
 
 	TArray<bool> LampLit;
+
+	bool bProgress = false;
+	TArray<EArenaLampState> ProgressStates;
+	TArray<float> ProgressIntervals;
 
 	UPROPERTY(EditAnywhere, Category = "Indicator")
 	EStateIndicator State = EStateIndicator::Hidden;

@@ -69,8 +69,8 @@ class UMaterialInterface;
 
 namespace ArenaPuzzlesContent
 {
-	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) and the puzzle prefab (lamps Lit / Unlit) into Rooms. */
-	void Fill(FLevelRoomsBiome& Rooms, UMaterialInterface* Decor, UMaterialInterface* Lit, UMaterialInterface* Unlit);
+	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) and the puzzle prefab (lamp size) into Rooms. */
+	void Fill(FLevelRoomsBiome& Rooms, UMaterialInterface* Decor, UMaterialInterface* Lit);
 }
 
 #endif

@@ -33,7 +33,22 @@ void UStateIndicatorComponent::TickComponent(const float DeltaTime, const ELevel
 void UStateIndicatorComponent::SetState(const EStateIndicator InState)
 {
 	State = InState;
+	bProgress = false;
 	if (HasBegunPlay())
+	{
+		BuildLamps(GetVisibleLampCount());
+	}
+	UpdateLamps();
+}
+
+void UStateIndicatorComponent::SetProgress(const TConstArrayView<EArenaLampState> States, const TConstArrayView<float> Intervals)
+{
+	const bool bRelayout = !bProgress || ProgressStates.Num() != States.Num();
+	bProgress = true;
+	ProgressStates = TArray<EArenaLampState>(States);
+	ProgressIntervals = TArray<float>(Intervals);
+	ProgressIntervals.SetNumZeroed(ProgressStates.Num());
+	if (bRelayout && HasBegunPlay())
 	{
 		BuildLamps(GetVisibleLampCount());
 	}
@@ -42,7 +57,7 @@ void UStateIndicatorComponent::SetState(const EStateIndicator InState)
 
 int32 UStateIndicatorComponent::GetVisibleLampCount() const
 {
-	return StateIndicatorPattern::GetLamps(State).Num();
+	return bProgress ? ProgressStates.Num() : StateIndicatorPattern::GetLamps(State).Num();
 }
 
 bool UStateIndicatorComponent::IsLampLit(const int32 Index) const
@@ -52,7 +67,7 @@ bool UStateIndicatorComponent::IsLampLit(const int32 Index) const
 
 FLinearColor UStateIndicatorComponent::GetLampColor() const
 {
-	return HudStyle::Color(StateIndicatorPattern::GetColor(State));
+	return HudStyle::Color(bProgress ? EHudColor::Interactive : StateIndicatorPattern::GetColor(State));
 }
 
 void UStateIndicatorComponent::BuildLamps(const int32 Count)
@@ -89,9 +104,21 @@ void UStateIndicatorComponent::UpdateLamps()
 	const float Time = GetTime();
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		ApplyLamp(Index, StateIndicatorPattern::IsLit(State, Index, Time));
+		ApplyLamp(Index, IsLitAt(Index, Time));
 	}
-	SetComponentTickEnabled(StateIndicatorPattern::IsAnimated(State));
+	SetComponentTickEnabled(IsAnimated());
+}
+
+bool UStateIndicatorComponent::IsLitAt(const int32 Index, const float Time) const
+{
+	return bProgress
+		? ArenaPuzzleLamps::IsLit(ProgressStates[Index], ProgressIntervals[Index], Time)
+		: StateIndicatorPattern::IsLit(State, Index, Time);
+}
+
+bool UStateIndicatorComponent::IsAnimated() const
+{
+	return bProgress ? ProgressStates.Contains(EArenaLampState::Blinking) : StateIndicatorPattern::IsAnimated(State);
 }
 
 void UStateIndicatorComponent::ApplyLamp(const int32 Index, const bool bLit)
