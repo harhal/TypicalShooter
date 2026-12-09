@@ -16,7 +16,7 @@ bool FStateIndicatorsMappingTest::RunTest(const FString& Parameters)
 	using E = ELevelBonusElevatorState;
 	namespace M = StateIndicatorMapping;
 
-	TestEqual(TEXT("Open doorway works"), M::ForDoor(D::Open, false, false), S::Working);
+	TestEqual(TEXT("Open doorway: no panel, no lamps"), M::ForDoor(D::Open, false, false), S::Hidden);
 	TestEqual(TEXT("Auto door works"), M::ForDoor(D::Unlocked, false, false), S::Working);
 	TestEqual(TEXT("Arena door outside the fight works"), M::ForDoor(D::Arena, false, false), S::Working);
 	TestEqual(TEXT("Arena door during the fight"), M::ForDoor(D::Arena, true, false), S::Fight);

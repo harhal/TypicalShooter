@@ -10,6 +10,7 @@
 #include "LevelExit.generated.h"
 
 class UExitHologramComponent;
+class UStateIndicatorComponent;
 class UMaterialInterface;
 class USphereComponent;
 class UStaticMeshComponent;
@@ -56,6 +57,9 @@ public:
 	/** Hologram with the reward icon over the sign (R16). */
 	UExitHologramComponent* GetHologram() const { return Hologram; }
 
+	/** Lamp row on the inner side between the door and the sign (StateIndicators R6). */
+	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
+
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Enter; }
 	/** Server: an open exit fires the used delegate; a closed one does nothing. */
 	virtual void Interact_Implementation(EInteractionType InteractionType) override;
@@ -85,6 +89,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Exit")
 	TObjectPtr<UExitHologramComponent> Hologram;
+
+	UPROPERTY(VisibleAnywhere, Category = "Exit")
+	TObjectPtr<UStateIndicatorComponent> Lamps;
 
 	UPROPERTY(ReplicatedUsing = OnRep_NextParams)
 	FLevelParams NextParams;

@@ -10,6 +10,7 @@
 
 class UMaterialInterface;
 class UStaticMeshComponent;
+class UStateIndicatorComponent;
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelDoor : public AActor
@@ -62,6 +63,9 @@ public:
 	UStaticMeshComponent* GetPanel() const { return Panel; }
 	const TArray<TObjectPtr<UStaticMeshComponent>>& GetBars() const { return Bars; }
 
+	/** The lamp rows above the doorway, front and back (StateIndicators R6). */
+	TArray<UStateIndicatorComponent*> GetIndicators() const { return { FrontLamps, BackLamps }; }
+
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
@@ -81,6 +85,13 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TArray<TObjectPtr<UStaticMeshComponent>> Bars;
 
+	/** Lamp rows above the doorway on the +X / -X side (StateIndicators R6). */
+	UPROPERTY(VisibleAnywhere, Category = "Door")
+	TObjectPtr<UStateIndicatorComponent> FrontLamps;
+
+	UPROPERTY(VisibleAnywhere, Category = "Door")
+	TObjectPtr<UStateIndicatorComponent> BackLamps;
+
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	ELevelDoorState State = ELevelDoorState::Unlocked;
 
@@ -90,11 +101,14 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	bool bArenaLocked = false;
 
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	bool bUnsealed = false;
 
 	static constexpr int32 BarCount = 5;
 	static constexpr float Thickness = 20.f;
+	/** Lamp rows: off the door plane (clear of a 40 cm wall) and above the doorway. */
+	static constexpr float LampDepth = 32.f;
+	static constexpr float LampHeight = 25.f;
 	/** Pawns are sensed this often (server). */
 	static constexpr float SenseInterval = 0.2f;
 };

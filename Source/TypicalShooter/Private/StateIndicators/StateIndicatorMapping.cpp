@@ -9,6 +9,7 @@ EStateIndicator StateIndicatorMapping::ForDoor(const ELevelDoorState State, cons
 	case ELevelDoorState::Arena: return bArenaLocked ? EStateIndicator::Fight : EStateIndicator::Working;
 	case ELevelDoorState::Mechanism: return bUnsealed ? EStateIndicator::Working : EStateIndicator::NoPower;
 	case ELevelDoorState::Broken: return EStateIndicator::Broken;
+	case ELevelDoorState::Open:
 	case ELevelDoorState::Secret:
 	case ELevelDoorState::Elevator: return EStateIndicator::Hidden;
 	default: return EStateIndicator::Working;

@@ -10,7 +10,8 @@ enum class ELevelBonusElevatorState : uint8;
 
 namespace StateIndicatorMapping
 {
-	/** Reward room walls and bonus elevator doors show their puzzle's progress row instead (Hidden). */
+	/** Open doorways have nothing to show; reward room walls and bonus elevator doors show their puzzle's progress row
+	 *  instead (Hidden). */
 	TYPICALSHOOTER_API EStateIndicator ForDoor(ELevelDoorState State, bool bArenaLocked, bool bUnsealed);
 	TYPICALSHOOTER_API EStateIndicator ForMechanism(bool bActive);
 	TYPICALSHOOTER_API EStateIndicator ForShopOffer(bool bSold);
