@@ -21,9 +21,7 @@
 ## Доработки
 
 ### S
-- **Головоломки арен** ([ArenaPuzzles](Features/ArenaPuzzles.md))
-  - Тест `ArenaPuzzles.Flow` засчитывает триггеры вызовом кода. Пусть он стреляет в мишень и нажимает E у кнопки,
-    как игрок, чтобы проверять и прицеливание, и взаимодействие.
+Нет — сделаны в ветке `feature/todo-small-fixes` (2026-12-09).
 
 ### M
 - **Структуры уровня** ([LevelStructures](Features/LevelStructures.md))
