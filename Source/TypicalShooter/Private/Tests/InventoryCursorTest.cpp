@@ -103,6 +103,49 @@ bool FInventoryCursorSwitchTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryCursorCrossGridsTest, "TypicalShooter.Inventory.UI.Cursor.CrossGridEdges", InventoryCoreTest::Flags)
+bool FInventoryCursorCrossGridsTest::RunTest(const FString& Parameters)
+{
+	using namespace InventoryCoreTest;
+	using namespace InventoryCursorTest;
+	FFixture F; // radius 2
+	UInventoryComponent* Container = F.MakeInventory(1);
+	UInventoryUISubsystem* UI = MakeSubsystem();
+
+	// Listed left to right as on screen: the container grid left of the player's.
+	UI->SetNavigableContainers({ Container, F.Inventory });
+	UI->SwitchCursorContainer(1);
+	TestTrue(TEXT("Cursor in the player grid"), UI->GetCursorContainer() == F.Inventory);
+	UI->MoveCursor(Left);
+	UI->MoveCursor(Left);
+	TestTrue(TEXT("At the left edge of the player grid"), UI->GetCursorLocation() == FHhAxialCoord(-2, 0));
+
+	TestTrue(TEXT("Left past the edge moves on"), UI->MoveCursor(Left));
+	TestTrue(TEXT("Into the grid on the left"), UI->GetCursorContainer() == Container);
+	TestTrue(TEXT("At its right edge, the same row"), UI->GetCursorLocation() == FHhAxialCoord(1, 0));
+
+	TestTrue(TEXT("Right past the edge comes back"), UI->MoveCursor(Right));
+	TestTrue(TEXT("Back in the player grid"), UI->GetCursorContainer() == F.Inventory);
+	TestTrue(TEXT("At its left edge, the same row"), UI->GetCursorLocation() == FHhAxialCoord(-2, 0));
+
+	// A row the narrower grid lacks: the nearest row it has.
+	UI->MoveCursor(Down);
+	UI->MoveCursor(Down);
+	const FHhAxialCoord Low = UI->GetCursorLocation();
+	TestEqual(TEXT("Two rows down"), Low.CellCoord.Y, 2);
+	while (UI->GetCursorContainer() == F.Inventory && UI->MoveCursor(Left))
+	{
+	}
+	TestTrue(TEXT("Crossed from the lowest row"), UI->GetCursorContainer() == Container);
+	TestTrue(TEXT("Its lowest row, rightmost cell"), UI->GetCursorLocation() == FHhAxialCoord(0, 1));
+
+	TestFalse(TEXT("Nothing left of the leftmost grid"), (UI->MoveCursor(Left), UI->MoveCursor(Left)));
+	TestTrue(TEXT("Stays in the leftmost grid"), UI->GetCursorContainer() == Container);
+	TestFalse(TEXT("Up / down never leave a grid"), (UI->MoveCursor(Down), UI->MoveCursor(Down)));
+	TestTrue(TEXT("Still in the same grid"), UI->GetCursorContainer() == Container);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryCursorConfirmTest, "TypicalShooter.Inventory.UI.Cursor.ConfirmMovesItems", InventoryCoreTest::Flags)
 bool FInventoryCursorConfirmTest::RunTest(const FString& Parameters)
 {

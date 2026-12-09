@@ -217,8 +217,9 @@ feature's doc and updated as they change; finished features are merged into `mai
     cursor, A / Enter = confirm, B = deselect or close, LB/RB = switch grid, X / R = take focused item,
     Y / F = take all, RT / Q = rotate the focused item (`RotateFocusedItem` → `ServerRotateItem`). Keyboard Tab / E stay
     in the `IMC_Default` asset.
-  - The cursor lives in `UInventoryUISubsystem` (`SetNavigableContainers` — the controller passes pawn
-    inventory, then opened container; `MoveCursor` picks the hex neighbour best matching the direction and
+  - The cursor lives in `UInventoryUISubsystem` (`SetNavigableContainers` — grids left to right as on screen: the
+    controller passes the opened container, then the pawn inventory; a left / right move past a grid edge enters the
+    neighbouring grid; `MoveCursor` picks the hex neighbour best matching the direction and
     zig-zags vertically keeping a column; `SwitchCursorContainer`; `ConfirmAtCursor` selects / moves the
     selected item via `RequestTransferItem`). Mouse hover deactivates it; while active the info panel shows
     the item under it. Grids draw it via `UInventoryGridWidget::SyncSelection` → `SInventoryGrid::SetCursorCell`.

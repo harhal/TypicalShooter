@@ -205,6 +205,11 @@ bool UInventoryUISubsystem::MoveCursor(const FVector2D& Direction)
 
 	if (!Best.IsSet())
 	{
+		const bool bHorizontal = FMath::Abs(Wanted.X) > FMath::Abs(Wanted.Y);
+		if (bHorizontal && CrossIntoNeighbor(Wanted.X > 0.0 ? 1 : -1))
+		{
+			return true;
+		}
 		SetCursorActive(true);
 		return false;
 	}
@@ -215,6 +220,28 @@ bool UInventoryUISubsystem::MoveCursor(const FVector2D& Direction)
 		// Horizontal moves pick a new column.
 		CursorAnchorX = GetCellScreenX(CursorLocation);
 	}
+	bCursorActive = true;
+	NotifyChanged();
+	return true;
+}
+
+bool UInventoryUISubsystem::CrossIntoNeighbor(const int32 Step)
+{
+	const int32 Target = CursorContainerIndex + Step;
+	const IItemsContainer_Model* Model = NavigableContainers.IsValidIndex(Target) ? Cast<IItemsContainer_Model>(NavigableContainers[Target].Get()) : nullptr;
+	if (!Model)
+	{
+		return false;
+	}
+
+	// Same row, clamped to the target's rows; its rightmost cell when entered from the right (moving left) and v.v.
+	const int32 Radius = Model->GetGridRadius();
+	const int32 Row = FMath::Clamp(CursorLocation.CellCoord.Y, -Radius, Radius);
+	const int32 Column = Step < 0 ? FMath::Min(Radius, Radius - Row) : FMath::Max(-Radius, -Radius - Row);
+	RememberedCursorLocations.Add(GetCursorContainer(), CursorLocation);
+	CursorContainerIndex = Target;
+	CursorLocation = FHhAxialCoord(Column, Row);
+	CursorAnchorX = GetCellScreenX(CursorLocation);
 	bCursorActive = true;
 	NotifyChanged();
 	return true;

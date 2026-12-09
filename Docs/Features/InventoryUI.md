@@ -16,7 +16,7 @@
 | Двигать курсор | стрелки | D-pad / левый стик (удержание — автоповтор) |
 | Подтвердить | Enter | A |
 | Отменить выбор / закрыть инвентарь (если ничего не выбрано) | — | B |
-| Переключить сетку (игрок ↔ контейнер) | — | LB / RB |
+| Переключить сетку (игрок ↔ контейнер) | стрелка за край сетки | LB / RB, D-pad / стик за край сетки |
 | Забрать предмет из контейнера | R (или кнопка Take) | X |
 | Забрать всё | F (или кнопка Take All) | Y |
 | Повернуть предмет на 60° по часовой (под курсором / выбранный, иначе под мышью) | Q | RT |
@@ -49,7 +49,10 @@
   `GamepadIMC` (всегда, приоритет 0: View, X) и `InventoryIMC` (пока открыт инвентарь, приоритет
   `InventoryIMCPriority` = 1). Клавиатурные Tab/E — в ассете `IMC_Default`.
 - Логика курсора — в [`UInventoryUISubsystem`](../../Source/TypicalShooter/Public/UI/InventoryUISubsystem.h)
-  (`MoveCursor`, `SwitchCursorContainer`, `ConfirmAtCursor`, `CancelSelection`, `GetFocusedItem`);
+  (`MoveCursor`, `SwitchCursorContainer`, `ConfirmAtCursor`, `CancelSelection`, `GetFocusedItem`); сетки в
+  `SetNavigableContainers` идут слева направо, как на экране (контроллер: контейнер, потом инвентарь пешки), и шаг
+  влево / вправо за край сетки (`CrossIntoNeighbor`) переводит курсор в соседнюю сетку — на её ближний край, в тот же ряд
+  (или ближайший, если сетка меньше);
   перенос идёт тем же путём, что и drag & drop: `RequestTransferItem` модели источника.
 
 ### Архитектура UI (MVP)
@@ -80,6 +83,8 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 - `TypicalShooter.Inventory.UI.*` — презентер + Slate-сетка без окна: hover/click, drag & drop внутри и между
   сетками (ниже слоя событий Slate), панель описания, подсистема выбора.
 - `TypicalShooter.Inventory.UI.Cursor.*` — навигация по гексам (зигзаг, края, диагонали), переключение сеток,
+  переход за край в соседнюю сетку (`CrossGridEdges`: тот же ряд, ближний край, меньшая сетка — ближайший ряд, за
+  крайней сеткой и вверх / вниз — не уходит),
   A: выбор / перенос / обмен / между инвентарями, B, подсветка курсора
   ([InventoryCursorTest.cpp](../../Source/TypicalShooter/Private/Tests/InventoryCursorTest.cpp)).
 - `TypicalShooter.Inventory.UIFlow` (PIE, [InventoryUIFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp)):
@@ -97,7 +102,6 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 ## Открытые задачи
 - [ ] Перенести контексты ввода инвентаря в ассеты (IMC/IA) и дать переназначение клавиш.
 - [ ] Подсказки кнопок геймпада на экране.
-- [ ] Переход курсора между сетками при выходе за край (сейчас только LB/RB).
 
 ---
-_Сверено с кодом: 2026-11-26_
+_Сверено с кодом: 2026-12-09_
