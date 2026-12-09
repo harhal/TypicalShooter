@@ -7,6 +7,7 @@
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyLevelSettings.h"
+#include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -36,6 +37,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
+	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
 
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
 	Muzzle->SetupAttachment(GetCapsuleComponent());
@@ -159,6 +161,11 @@ void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		Director->Unregister(this);
 	}
 	Super::EndPlay(EndPlayReason);
+}
+
+bool AEnemyCharacter::IsStaggered() const
+{
+	return Stagger && Stagger->IsStaggered();
 }
 
 bool AEnemyCharacter::CanShootAt(const AActor* Target) const

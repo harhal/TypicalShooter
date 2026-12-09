@@ -136,6 +136,8 @@ private:
 	/** New stand point for Reason; when none is better, holds where it stands. true = a move was started. */
 	bool PickStandPoint(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings, EEnemyRepositionReason Reason, double Now);
 	void HoldHere(double Now);
+	/** Staggered (R3): stands still without the token; the stagger is a reason to pick a point once it ends. */
+	void HoldStaggered();
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UStateTreeAIComponent> StateTreeAI;
@@ -152,6 +154,7 @@ private:
 	bool bArrived = false;
 	double ArrivedTime = 0.0;
 	bool bSeesTarget = true;
+	bool bStaggerPending = false;
 	double LostSightSince = 0.0;
 	/** Role it had when it picked the stand point; another role is a reason to move. */
 	TOptional<EEnemyRole> StandRole;

@@ -195,7 +195,7 @@ void UEnemyDirectorSubsystem::UpdateGroup(FGroup& Group)
 		Input.Id = Member->GetUniqueID();
 		Input.AllowedRoles = Member->GetAllowedRoleMask();
 		Input.Location = Member->GetActorLocation();
-		Input.bCanAttack = Member->CanAttack(Target);
+		Input.bCanAttack = !Member->IsStaggered() && Member->CanAttack(Target); // no token while staggered (tactics R3)
 		Input.Level = Member->GetEnemyLevel();
 	}
 	Group.Coordinator.Update(GetWorld()->GetTimeSeconds(), Target->GetActorLocation(), Target->GetViewRotation().Yaw, Inputs,

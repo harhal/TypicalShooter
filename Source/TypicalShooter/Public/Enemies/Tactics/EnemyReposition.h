@@ -74,5 +74,8 @@ namespace EnemyReposition
 	/** None = keep the stand point (and keep walking to it). */
 	TYPICALSHOOTER_API EEnemyRepositionReason Decide(const FEnemyRepositionInput& Input, const FEnemyRepositionSettings& Settings);
 
+	/** Acts at once, regardless of the hold time (and of the repath interval while walking). */
+	TYPICALSHOOTER_API bool IsUrgent(EEnemyRepositionReason Reason);
+
 	TYPICALSHOOTER_API FString GetReasonName(EEnemyRepositionReason Reason);
 }

@@ -8,6 +8,7 @@ namespace EnemyTacticalState::Private
 		{
 		case EEnemyTacticalState::Moving: return TEXT("MOVE");
 		case EEnemyTacticalState::Holding: return TEXT("HOLD");
+		case EEnemyTacticalState::Staggered: return TEXT("STAGGER");
 		default: return TEXT("IDLE");
 		}
 	}

@@ -139,6 +139,8 @@ bool FEnemiesTacticsDebugTextTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Holding after a reason"), EnemyTacticalState::Describe(EEnemyTacticalState::Holding, EEnemyRepositionReason::OutOfBand),
 		FString(TEXT("HOLD (OutOfBand)")));
 	TestEqual(TEXT("Idle"), EnemyTacticalState::Describe(EEnemyTacticalState::Idle, EEnemyRepositionReason::None), FString(TEXT("IDLE")));
+	TestEqual(TEXT("Staggered"), EnemyTacticalState::Describe(EEnemyTacticalState::Staggered, EEnemyRepositionReason::None),
+		FString(TEXT("STAGGER")));
 	return true;
 }
 

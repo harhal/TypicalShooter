@@ -55,6 +55,12 @@ EEnemyRepositionReason EnemyReposition::Decide(const FEnemyRepositionInput& Inpu
 	return bHolding ? EEnemyRepositionReason::None : Private::SoftReason(Input, Settings);
 }
 
+bool EnemyReposition::IsUrgent(const EEnemyRepositionReason Reason)
+{
+	return Reason == EEnemyRepositionReason::Staggered || Reason == EEnemyRepositionReason::CoverDestroyed
+		|| Reason == EEnemyRepositionReason::Wounded || Reason == EEnemyRepositionReason::CoverFlanked;
+}
+
 FString EnemyReposition::GetReasonName(const EEnemyRepositionReason Reason)
 {
 	return StaticEnum<EEnemyRepositionReason>()->GetNameStringByValue(int64(Reason));

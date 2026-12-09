@@ -24,6 +24,11 @@ bool AEnemyAIController::UpdatePosition(const FEnemyStandSettings& Settings)
 		TacticalState = EEnemyTacticalState::Idle;
 		return false;
 	}
+	if (GetEnemy()->IsStaggered())
+	{
+		HoldStaggered();
+		return false;
+	}
 	const double Now = GetWorld()->GetTimeSeconds();
 	const FEnemyStandQuery Query = MakeStandQuery(Settings);
 	TrackSight(Query.bHasLineOfSight, Now);
@@ -31,8 +36,9 @@ bool AEnemyAIController::UpdatePosition(const FEnemyStandSettings& Settings)
 
 	const EEnemyRepositionReason Reason =
 		EnemyReposition::Decide(MakeRepositionInput(Query, Now), GetDefault<UEnemyCoordinationSettings>()->Reposition);
-	// While walking the target keeps moving too: act on a reason at most every RepathInterval.
-	const bool bThrottled = bHasStandPoint && !bArrived && Now - LastStandChoiceTime < Settings.RepathInterval;
+	// While walking the target keeps moving too: act on a soft reason at most every RepathInterval.
+	const bool bThrottled = bHasStandPoint && !bArrived && !EnemyReposition::IsUrgent(Reason)
+		&& Now - LastStandChoiceTime < Settings.RepathInterval;
 	if (Reason == EEnemyRepositionReason::None || bThrottled)
 	{
 		return false;
@@ -99,6 +105,7 @@ FEnemyRepositionInput AEnemyAIController::MakeRepositionInput(const FEnemyStandQ
 	Input.StandPointDistance = FVector::Dist2D(StandPoint, Query.Target);
 	Input.bSeesTarget = bSeesTarget;
 	Input.LostSightSince = LostSightSince;
+	Input.bStaggered = bStaggerPending;
 	Input.bAssignmentChanged = EnemyAIControllerHold::RoleOf(*this) != StandRole || IsStandPointOutsideSector(Query);
 	return Input;
 }
@@ -119,6 +126,7 @@ bool AEnemyAIController::PickStandPoint(const FEnemyStandQuery& Query, const FEn
 {
 	LastRepositionReason = Reason;
 	LastStandChoiceTime = Now;
+	bStaggerPending = false;
 	bHasStandPoint = true;
 	StandRole = EnemyAIControllerHold::RoleOf(*this);
 	if (!bSeesTarget)
@@ -153,4 +161,17 @@ void AEnemyAIController::HoldHere(const double Now)
 	TacticalState = EEnemyTacticalState::Holding;
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: %s, holds where it stands"), *GetNameSafe(GetPawn()),
 		*EnemyTacticalState::Describe(TacticalState, LastRepositionReason));
+}
+
+void AEnemyAIController::HoldStaggered()
+{
+	if (TacticalState == EEnemyTacticalState::Staggered)
+	{
+		return;
+	}
+	StopMovement();
+	ReleaseAttackToken();
+	TacticalState = EEnemyTacticalState::Staggered;
+	bStaggerPending = true;
+	bArrived = false;
 }

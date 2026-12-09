@@ -14,6 +14,7 @@
 class UAttackAttributeSet;
 class UCharacterActionAnimComponent;
 class UDeathRagdollComponent;
+class UEnemyStaggerComponent;
 class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
@@ -118,6 +119,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Enemy")
 	bool IsDead() const { return bDead; }
 
+	/** A hit staggered it (enemy tactics R3): no attack, no token, it stands still. */
+	UFUNCTION(BlueprintPure, Category = "Enemy")
+	bool IsStaggered() const;
+
+	UEnemyStaggerComponent* GetStagger() const { return Stagger; }
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -149,6 +156,10 @@ private:
 	/** Ragdoll of the body on death, pushed along the killing hit (locomotion R20). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UDeathRagdollComponent> DeathRagdoll;
+
+	/** Staggers the enemy on heavy damage (enemy tactics R3); its settings are per enemy class. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UEnemyStaggerComponent> Stagger;
 
 	/** Projectiles start here (tagged "Muzzle"). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")

@@ -1,6 +1,6 @@
 # Тактика и типы противников: укрытия, понятные состояния, реакции, новые типы
 
-**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): итерации 1–2 из 25: враг держит точку и меняет её только по причине; состояние и причина видны в отладке.
+**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): итерации 1–3 из 25: враг держит точку и меняет её только по причине, сбивается сильным уроном; состояние и причина видны в отладке.
 
 ## Что это
 Следующая итерация [врагов](Enemies.md) и [координатора](EnemyCoordination.md). Враги перестают дёргаться:
@@ -145,7 +145,7 @@
   `TypicalShooter.Enemies.Tactics.Reposition.*`
 - [x] 2. Контроллер держит точку по R1; состояние и причина в отладочной отрисовке и логе (R1, R2) — тест:
   `TypicalShooter.Enemies.Tactics.HoldsPoint`, `.DebugText`
-- [ ] 3. Сбивание: накопитель урона (чистый) + реакция врага (атака прервана, токен отдан, стоит) (R3) — тест:
+- [x] 3. Сбивание: накопитель урона (чистый) + реакция врага (атака прервана, токен отдан, стоит) (R3) — тест:
   `TypicalShooter.Enemies.Tactics.Stagger.*`
 - [ ] 4. Угроза: «под огнём» и отступление при низком здоровье (полоса, вес токена) (R4, R5) — тест:
   `TypicalShooter.Enemies.Tactics.Threat.*`
@@ -208,9 +208,17 @@
 - **Состояние** (`Tactics/EnemyTacticalState.h`, R2): `EEnemyTacticalState` Idle / Moving / Holding,
   `AEnemyAIController::GetTacticalState` / `GetLastRepositionReason`; `EnemyTacticalState::Describe` → `HOLD (OutOfBand)`.
   Отладочная отрисовка координации пишет эту строку под ролью; смена точки пишется в лог `LogTypicalShooter` Verbose.
+  Пока враг идёт, мягкие причины обрабатываются не чаще `RepathInterval`, срочные (`EnemyReposition::IsUrgent`) — сразу.
+- **Сбивание** (`Tactics/EnemyStagger.h`, `EnemyStaggerComponent.h`, R3): `FEnemyStaggerMeter` суммирует урон за
+  `Window`; сумма ≥ `Threshold` × макс. здоровья → сбит на `Duration`, затем `Cooldown` без нового сбивания.
+  `UEnemyStaggerComponent` (на `AEnemyCharacter`, настройки `Settings` — в BP врага) слушает атрибут здоровья на сервере
+  и при сбивании выключает огонь и отменяет активные абилки (очередь). `AEnemyCharacter::IsStaggered`: контроллер
+  останавливается, отдаёт токен, состояние `Staggered` (`HoldStaggered`), не стреляет; директор не даёт токен
+  (`bCanAttack` = не сбит и `CanAttack`). После сбивания — срочная причина `Staggered`: точка выбирается заново.
 
 ## Настройка контента
-_Будет заполнено._
+- Сбивание врага: компонент `Stagger` в BP врага → `Settings` (`bEnabled`, `Threshold`, `Window`, `Duration`, `Cooldown`).
+- Удержание точки: Project Settings → Game → Enemy Coordination → Tactics (`MinHoldTime`, `LostSightTime`, `BandTolerance`).
 
 ## Тесты
 - `TypicalShooter.Enemies.Tactics.Reposition.*` — чистая логика R1: первая точка, удержание без причины, полоса с
@@ -218,6 +226,9 @@ _Будет заполнено._
 - `TypicalShooter.Enemies.Tactics.HoldsPoint` / `.HoldsMinTime` (голый мир) — по пути точка не перевыбирается, малый шаг
   цели не сдвигает врага, после прихода точка держится `MinHoldTime`, затем новая с причиной `OutOfBand`;
   `.DebugText` — строка состояния.
+- `TypicalShooter.Enemies.Tactics.Stagger.Meter` / `.Window` — накопитель: порог, окно, длительность, кулдаун, выключение;
+  `.Enemy` (голый мир) — одинокий враг с токеном получает треть здоровья: сбит, атака прервана, без токена и огня
+  стоит на месте, затем выбирает точку с причиной `Staggered`.
 
 ## Ограничения и грабли
 - `TypicalShooter.Enemies.Coordination.Flow` падает в полном headless-прогоне `TypicalShooter.+HarhalHexagonalGrid.`

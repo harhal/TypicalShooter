@@ -46,7 +46,7 @@ void AEnemyAIController::UpdateFire()
 	if (AEnemyCharacter* Enemy = GetEnemy())
 	{
 		// The group's attack token first: an enemy without it holds fire even when it sees the target.
-		Enemy->SetFiring(HasAttackToken() && Enemy->CanAttack(Target));
+		Enemy->SetFiring(HasAttackToken() && !Enemy->IsStaggered() && Enemy->CanAttack(Target));
 	}
 }
 

@@ -16,6 +16,8 @@ enum class EEnemyTacticalState : uint8
 	Moving,
 	/** At its stand point. */
 	Holding,
+	/** A hit staggered it: stands still, no attack (R3). */
+	Staggered,
 };
 
 namespace EnemyTacticalState
