@@ -27,6 +27,9 @@ public:
 	TSoftObjectPtr<UMaterialInterface> Material;
 
 protected:
+	/** Removes the built boxes and builds them again (after a property change at runtime). */
+	void RebuildGeometry();
+
 	/** Adds the geometry; called on every construction after the previous boxes were removed. */
 	virtual void BuildGeometry() {}
 

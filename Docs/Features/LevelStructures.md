@@ -163,7 +163,7 @@
 - [ ] D1. Каст в `OnItemsContainerOpened` / `BP_HUD.SetContainer` — к `ItemsContainer` — тест: `TypicalShooter.LevelStructures.ShopGrid` (PIE)
 - [ ] D2–D3. Шапка контейнера: модель подписи (`IItemsContainer_Model`), подсказка, вид над сеткой — тест: `TypicalShooter.Shop.Caption`
 - [x] D4. Скосы по одному углу — тест: `TypicalShooter.LevelRooms.CorridorOutline` (обновить)
-- [ ] D5–D6. Декор чаще, глубина / ширина ниш — тесты: `LevelRooms.CorridorDecor`, `LevelRooms.CorridorDecorBuilt`
+- [x] D5–D6. Декор чаще, глубина / ширина ниш — тесты: `LevelRooms.CorridorDecor`, `LevelRooms.CorridorDecorBuilt`
 - [ ] D7. Минимальная плотность, колонны в центре клетки — тест: `LevelRooms.Cover.MinDensity`
 - [ ] D8. Веса расстановки плит: цепочки, к центру, у входов — тест: `LevelRooms.Cover.Arrangement`
 
@@ -185,13 +185,18 @@
   (`GreyBox/`): плита толщиной `WallThickness` по центру линии скоса, длиннее на полтолщины с каждого конца (с учётом
   масштаба), чтобы сойтись со стенами граней.
 - **Декор в срезанных углах** (`LevelCorridorDecor.h`, `LevelRoomsBuilderCorridorDecor.cpp`): `PickSlots` — скосы высотой в
-  слой (не лестницы) не короче `ALevelRoomsBuilder::GetCorridorDecorMinLength` (1.5 ширины ниши), каждый с шансом
-  `FLevelRoomsBiome::CorridorDecorShare`, заготовка — случайная из `CorridorWallDecor`; поток
-  `Hash(сид уровня, "LevelCorridorDecor")`, оба броска на каждый скос — у клиентов те же слоты. Сборщик режет такой скос
-  `SplitAroundNiche` на две стены вокруг проёма шириной `CorridorDecorWidth` и ставит в проём заготовку ниши без масштаба
-  (размещение скоса: середина, +X в коридор), с цветами темы. Серая ниша `ALevelGreyNiche`: боковые и задняя стенки
-  глубиной `Depth` в срезанный угол, перемычка над проёмом `OpeningHeight` до высоты слоя, предмет-коробка у задней
-  стенки (`PropSize`, `PropHeight`, `PropMaterial`).
+  слой (не лестницы) не короче `GetMinLength` (1.5 наибольшей ширины ниши), каждый с шансом
+  `FLevelRoomsBiome::CorridorDecorShare` (по умолчанию 0.7, D5); на каждый скос — четыре броска (выбран ли, заготовка
+  из `CorridorWallDecor`, ширина и глубина из диапазонов биома `CorridorDecorMin/MaxWidth`, `Min/MaxDepth`, D6), поток
+  `Hash(сид уровня, "LevelCorridorDecor")` — у клиентов те же слоты. Ниша со стенками (`CorridorDecorWallThickness`)
+  должна поместиться в срезанный угол: `GetNicheRoom` — насколько коробка заданной ширины уходит за скос, не выходя из
+  гекса; `FindNicheCenter` — место вдоль скоса (`FLevelCorridorDecorSlot::Center`), где угол глубже (у полускосов изгиба
+  — не середина); глубина режется до места, не влезла и при `MinWidth` / `MinDepth` — слота нет. Размеры — в долях
+  радиуса клетки (`ALevelRoomsBuilder::MakeCorridorDecorRoll`). Сборщик режет такой скос `SplitAroundNiche` на две стены
+  вокруг проёма и ставит в проём заготовку ниши без масштаба (`GetNicheTransform`: точка проёма на скосе, +X в коридор),
+  с цветами темы; серой нише (`ALevelGreyNiche::SetSize`) — ширину и глубину слота, прочие заготовки сохраняют свой
+  размер. Серая ниша: боковые и задняя стенки глубиной `Depth` в срезанный угол, перемычка над проёмом `OpeningHeight`
+  до высоты слоя, предмет-коробка у задней стенки (`PropSize`, `PropHeight`, `PropMaterial`).
 - **Элеваторы** (`LevelRoomLifts.h`): `LevelRooms::AssignLifts` — последний шаг `LevelRooms::Generate`: каждая лестница
   (дверь вверх / вниз) с шансом `FLevelRoomsParams::LiftShare` получает `FLevelDoor::bLift`; свой поток
   `Hash(сид уровня, "LevelRoomLifts")`, поэтому план и прочие броски от доли не зависят. Куски шахты: обе клетки — без
@@ -294,7 +299,8 @@
 (`ApplyLevelRoomsContent.cpp`): `/Game/LevelGen/GreyBox/BP_GreyRoom_Chamfer` (материал стен граней) прописывается в
 `Rooms.Chamfer` биомов `DA_Biome_Test` / `DA_Biome_Foundry`; ниши `BP_GreyNiche_Lamp` (светящаяся лампа наверху,
 `MI_LevelTheme_Lit`), `BP_GreyNiche_Pipes` (трубы до перемычки), `BP_GreyNiche_Panel` (щиток на уровне руки,
-`MI_LevelTheme_Accent`) — в `Rooms.CorridorWallDecor` (доля 0.35, проём 160 см). Коммандлет пересохраняет и остальные заготовки / карты —
+`MI_LevelTheme_Accent`), `BP_GreyNiche_Altar` (низкий алтарь), `BP_GreyNiche_Screen` (светящийся экран) — в
+`Rooms.CorridorWallDecor` (доля 0.7, проём 110–220 см, глубина 50–150 см — значения по умолчанию). Коммандлет пересохраняет и остальные заготовки / карты —
 если их правила не менялись, откатить. Он же ставит `DA_LootTable_TestCrate` `JunkCount` 1–3 (хлам в наградах).
 Остальные заготовки структур — C++ серые боксы по умолчанию, ассетов не требуют: пустой класс в биоме = `ALevelCover`
 (`Rooms.CoverClass`), `ALevelLift` (`LiftClass`), `ALevelShopOffer` (`Shop.OfferClass`), `ALevelRailing` (`Railing`),
@@ -374,10 +380,13 @@
   каждую лестницу-лифт, на полу нижней клетки, проёмы = открытые грани нижней / верхней клетки (на обоих слоях есть),
   подъём = высота слоя, размер = клетка; клиент лифтов не ставит; перестройка удаляет старые.
 - `TypicalShooter.LevelRooms.CorridorDecor` (`LevelRoomsCorridorDecorTest.cpp`) — доля 0 / нет заготовок — нет слотов, доля
-  1 — все подходящие скосы (не лестницы, не короткие), заготовка в диапазоне, тот же сид — те же слоты, другие — другие;
-  разрез скоса — две части вокруг проёма, слишком широкий проём — ничего.
+  1 — не меньше 80 % подходящих скосов (не лестницы, не короткие), заготовка / ширина / глубина в диапазонах, ниша со
+  стенками помещается в угол и лежит в пределах скоса, ширины и глубины разные, полускосы изгибов тоже получают ниши;
+  тот же сид — те же слоты, другие — другие; место за скосом в один угол — высота угла, сужается с шириной; доля по
+  умолчанию не меньше 0.6; разрез скоса — две части вокруг проёма (и не в середине), слишком широкий проём — ничего.
 - `TypicalShooter.LevelRooms.CorridorDecorBuilt` (голый мир) — ниша на каждый слот, скос слота — две стены, луч сквозь
-  проём упирается в заднюю стенку ниши глубже линии скоса; доля 0 — ниш нет.
+  проём упирается в заднюю стенку ниши глубже линии скоса, серые ниши получили размеры своих слотов, ширины разные;
+  доля 0 — ниш нет.
 - `TypicalShooter.LevelRooms.Flow` (PIE, [комнаты](LevelRooms.md)) дополнительно ставит игрока в коридор перед нишей и в
   рендерящем редакторе сохраняет `Saved/Screenshots/WindowsEditor/LevelRoomsFlow_Corridor.png`.
 

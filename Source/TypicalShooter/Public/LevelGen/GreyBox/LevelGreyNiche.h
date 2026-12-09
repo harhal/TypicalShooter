@@ -13,7 +13,10 @@ class TYPICALSHOOTER_API ALevelGreyNiche : public ALevelGreyBox
 	GENERATED_BODY()
 
 public:
-	/** Width of the gap in the chamfer (the builder leaves the biome's CorridorDecorWidth). */
+	/** Sets the gap's width and the depth behind it (the builder rolls them per niche, D6) and rebuilds the boxes. */
+	void SetSize(float InWidth, float InDepth);
+
+	/** Width of the gap in the chamfer. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grey Box")
 	float Width = 160.f;
 

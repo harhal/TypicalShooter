@@ -15,6 +15,11 @@ ALevelGreyBox::ALevelGreyBox()
 void ALevelGreyBox::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
+	RebuildGeometry();
+}
+
+void ALevelGreyBox::RebuildGeometry()
+{
 	for (UActorComponent* Component : BuiltComponents)
 	{
 		if (IsValid(Component))

@@ -92,13 +92,15 @@ namespace LevelRoomsContentImpl
 		}));
 	}
 
-	/** Grey niches: a lit lamp up high, pipes from floor to lintel, a panel at hand height. */
+	/** Grey niches: a lit lamp up high, pipes from floor to lintel, a panel at hand height, a low altar, a lit screen. */
 	void MakeCorridorDecor(FLevelRoomsBiome& Rooms)
 	{
 		Rooms.CorridorWallDecor = {
 			MakeNiche(TEXT("BP_GreyNiche_Lamp"), FVector(30.0, 60.0, 40.0), 180.f, RunMaterial(TEXT("MI_LevelTheme_Lit"))),
 			MakeNiche(TEXT("BP_GreyNiche_Pipes"), FVector(30.0, 100.0, 260.0), 0.f, Material(TEXT("MI_PrototypeGrid_TopDark"))),
 			MakeNiche(TEXT("BP_GreyNiche_Panel"), FVector(20.0, 90.0, 70.0), 100.f, RunMaterial(TEXT("MI_LevelTheme_Accent"))),
+			MakeNiche(TEXT("BP_GreyNiche_Altar"), FVector(40.0, 90.0, 90.0), 0.f, RunMaterial(TEXT("MI_LevelTheme_Accent"))),
+			MakeNiche(TEXT("BP_GreyNiche_Screen"), FVector(10.0, 80.0, 50.0), 140.f, RunMaterial(TEXT("MI_LevelTheme_Lit"))),
 		};
 	}
 

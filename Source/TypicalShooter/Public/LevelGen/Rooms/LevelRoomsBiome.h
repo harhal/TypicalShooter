@@ -100,18 +100,33 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<AActor> Grate;
 
-	/** Wall decor in cut corridor corners (LevelStructures R1a): a niche prefab filling a CorridorDecorWidth gap in a
-	 *  chamfer, origin = the gap's middle on the floor, +X into the corridor, going back along -X; not scaled. */
+	/** Wall decor in cut corridor corners (LevelStructures R1a): a niche prefab filling a gap in a chamfer, origin = the
+	 *  gap's middle on the floor, +X into the corridor, going back along -X; not scaled. A grey niche (ALevelGreyNiche)
+	 *  takes the rolled width and depth (D6), other prefabs keep their own size. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TArray<TSoftClassPtr<AActor>> CorridorWallDecor;
 
 	/** Share of the chamfers long enough for a niche that get one. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0, ClampMax = 1))
-	float CorridorDecorShare = 0.35f;
+	float CorridorDecorShare = 0.7f;
 
-	/** Width of the gap a niche fills, cm. */
+	/** Width of the gap a niche fills, cm, rolled per niche between Min and Max (D6). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0))
-	float CorridorDecorWidth = 160.f;
+	float CorridorDecorMinWidth = 110.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0))
+	float CorridorDecorMaxWidth = 220.f;
+
+	/** Depth of a niche behind its chamfer, cm, rolled per niche and cut to the room in the corner (D6). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0))
+	float CorridorDecorMinDepth = 50.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0))
+	float CorridorDecorMaxDepth = 150.f;
+
+	/** Thickness of a niche's walls, cm (ALevelGreyNiche::WallThickness). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0))
+	float CorridorDecorWallThickness = 40.f;
 
 	/** None = ALevelDoor. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")

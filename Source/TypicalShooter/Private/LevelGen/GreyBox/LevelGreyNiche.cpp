@@ -3,6 +3,13 @@
 #include "Components/StaticMeshComponent.h"
 #include "LevelGen/LevelGenSettings.h"
 
+void ALevelGreyNiche::SetSize(const float InWidth, const float InDepth)
+{
+	Width = InWidth;
+	Depth = InDepth;
+	RebuildGeometry();
+}
+
 void ALevelGreyNiche::BuildGeometry()
 {
 	const double LayerHeight = GetDefault<ULevelGenSettings>()->LayerHeight;

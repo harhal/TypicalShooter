@@ -126,8 +126,11 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-	/** Shortest chamfer (hex circumradius 1) that takes a niche of Width cm: walls of a quarter of it on both sides (R1a). */
-	static double GetCorridorDecorMinLength(double Width, double Circumradius) { return Width * 1.5 / Circumradius; }
+	/** The biome's niche settings in cell units (hex circumradius 1) (R1a, D6). */
+	static struct FLevelCorridorDecorRoll MakeCorridorDecorRoll(const struct FLevelRoomsBiome& Set, double Circumradius);
+	/** Where a slot's niche stands: the middle of its gap on the floor, +X into the corridor, not scaled. */
+	static FTransform GetNicheTransform(const FLevelRoomGeometry& Geometry, const struct FLevelRoomPiece& Piece,
+		const struct FLevelCorridorDecorSlot& Slot);
 
 protected:
 	virtual void BeginPlay() override;
@@ -151,10 +154,10 @@ private:
 	/** Every arena style's decor along its arena's walls, by the level seed, as pieces (Run R14). */
 	void SpawnArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
 	FTransform GetPieceTransform(const struct FLevelRoomPiece& Piece) const;
-	/** Chamfer pieces that get a niche with wall decor (LevelStructures R1a), by piece index -> prefab index. */
-	TMap<int32, int32> PickCorridorDecor(const TArray<struct FLevelRoomPiece>& Built) const;
-	/** A chamfer split around a niche of the biome's decor Prefab; the niche takes the theme's colours. */
-	void SpawnChamferWithNiche(const struct FLevelRoomPiece& Piece, int32 Prefab);
+	/** Chamfer pieces that get a niche with wall decor (LevelStructures R1a), by piece index. */
+	TMap<int32, struct FLevelCorridorDecorSlot> PickCorridorDecor(const TArray<struct FLevelRoomPiece>& Built) const;
+	/** A chamfer split around the slot's niche; the niche takes the theme's colours. */
+	void SpawnChamferWithNiche(const struct FLevelRoomPiece& Piece, const struct FLevelCorridorDecorSlot& Slot);
 	void SetUpDoors();
 	/** Server: a lift in every lift shaft (LevelStructures R2a). */
 	void SetUpLifts();

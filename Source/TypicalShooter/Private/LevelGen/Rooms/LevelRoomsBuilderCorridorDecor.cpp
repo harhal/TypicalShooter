@@ -1,41 +1,67 @@
-// ALevelRoomsBuilder: niches with wall decor in the chamfers of corridors (LevelStructures R1a).
+// ALevelRoomsBuilder: niches with wall decor in the chamfers of corridors (LevelStructures R1a, D5, D6).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/GreyBox/LevelGreyNiche.h"
 #include "LevelGen/Rooms/LevelCorridorDecor.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 
-TMap<int32, int32> ALevelRoomsBuilder::PickCorridorDecor(const TArray<FLevelRoomPiece>& Built) const
+FLevelCorridorDecorRoll ALevelRoomsBuilder::MakeCorridorDecorRoll(const FLevelRoomsBiome& Set, const double Circumradius)
 {
-	const FLevelRoomsBiome& Set = Biome->Rooms;
+	FLevelCorridorDecorRoll Roll;
+	Roll.Share = Set.CorridorDecorShare;
+	Roll.PrefabCount = Set.CorridorWallDecor.Num();
+	Roll.MinWidth = Set.CorridorDecorMinWidth / Circumradius;
+	Roll.MaxWidth = FMath::Max(Set.CorridorDecorMinWidth, Set.CorridorDecorMaxWidth) / Circumradius;
+	Roll.MinDepth = Set.CorridorDecorMinDepth / Circumradius;
+	Roll.MaxDepth = FMath::Max(Set.CorridorDecorMinDepth, Set.CorridorDecorMaxDepth) / Circumradius;
+	Roll.WallThickness = Set.CorridorDecorWallThickness / Circumradius;
+	return Roll;
+}
+
+FTransform ALevelRoomsBuilder::GetNicheTransform(const FLevelRoomGeometry& Geometry, const FLevelRoomPiece& Piece,
+	const FLevelCorridorDecorSlot& Slot)
+{
+	// The chamfer's placement (+X into the corridor), moved along it to the gap, without the scale.
+	FTransform Transform = Geometry.GetChamferTransform(Piece.Cell, Piece.Chamfer, Piece.Layers);
 	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
-	TMap<int32, int32> Niches;
-	for (const FLevelCorridorDecorSlot& Slot : LevelCorridorDecor::PickSlots(Built, Layout.Seed, Set.CorridorDecorShare,
-		Set.CorridorWallDecor.Num(), GetCorridorDecorMinLength(Set.CorridorDecorWidth, Circumradius)))
+	const double Shift = (Slot.Center - 0.5) * (Piece.Chamfer.End - Piece.Chamfer.Start).Size() * Circumradius;
+	// The chamfer's local +Y runs from its End to its Start.
+	Transform.AddToTranslation(-Transform.GetUnitAxis(EAxis::Y) * Shift);
+	Transform.SetScale3D(FVector::OneVector);
+	return Transform;
+}
+
+TMap<int32, FLevelCorridorDecorSlot> ALevelRoomsBuilder::PickCorridorDecor(const TArray<FLevelRoomPiece>& Built) const
+{
+	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
+	TMap<int32, FLevelCorridorDecorSlot> Niches;
+	for (const FLevelCorridorDecorSlot& Slot : LevelCorridorDecor::PickSlots(Built, Layout.Seed, MakeCorridorDecorRoll(Biome->Rooms, Circumradius)))
 	{
-		Niches.Add(Slot.Piece, Slot.Prefab);
+		Niches.Add(Slot.Piece, Slot);
 	}
 	return Niches;
 }
 
-void ALevelRoomsBuilder::SpawnChamferWithNiche(const FLevelRoomPiece& Piece, const int32 Prefab)
+void ALevelRoomsBuilder::SpawnChamferWithNiche(const FLevelRoomPiece& Piece, const FLevelCorridorDecorSlot& Slot)
 {
 	const FLevelRoomsBiome& Set = Biome->Rooms;
 	const FLevelVisualTheme Theme = GetPieceTheme(Piece);
 	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
-	for (const FLevelChamfer& Part : LevelCorridorDecor::SplitAroundNiche(Piece.Chamfer, Set.CorridorDecorWidth / Circumradius))
+	for (const FLevelChamfer& Part : LevelCorridorDecor::SplitAroundNiche(Piece.Chamfer, Slot.Width, Slot.Center))
 	{
 		if (AActor* Wall = SpawnPiece(Set.Chamfer, Geometry.GetChamferTransform(Piece.Cell, Part, Piece.Layers)))
 		{
 			ApplyTheme(*Wall, Piece.Kind, Theme);
 		}
 	}
-	// The niche keeps its own size: the chamfer's placement without the scale.
-	FTransform Transform = Geometry.GetChamferTransform(Piece.Cell, Piece.Chamfer, Piece.Layers);
-	Transform.SetScale3D(FVector::OneVector);
-	if (AActor* Niche = SpawnPiece(Set.CorridorWallDecor[Prefab], Transform))
+	if (AActor* Niche = SpawnPiece(Set.CorridorWallDecor[Slot.Prefab], GetNicheTransform(Geometry, Piece, Slot)))
 	{
+		if (ALevelGreyNiche* Grey = Cast<ALevelGreyNiche>(Niche))
+		{
+			Grey->SetSize(Slot.Width * Circumradius, Slot.Depth * Circumradius);
+		}
 		ApplyColors(*Niche, Theme);
 	}
 }
