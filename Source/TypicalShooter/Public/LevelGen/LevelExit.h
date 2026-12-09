@@ -9,6 +9,7 @@
 #include "LevelGen/LevelParams.h"
 #include "LevelExit.generated.h"
 
+class UExitHologramComponent;
 class UMaterialInterface;
 class USphereComponent;
 class UStaticMeshComponent;
@@ -52,6 +53,9 @@ public:
 	/** Sign over the door: destination and state, in the destination biome's colour (R16). */
 	UTextRenderComponent* GetSign() const { return Sign; }
 
+	/** Hologram with the reward icon over the sign (R16). */
+	UExitHologramComponent* GetHologram() const { return Hologram; }
+
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Enter; }
 	/** Server: an open exit fires the used delegate; a closed one does nothing. */
 	virtual void Interact_Implementation(EInteractionType InteractionType) override;
@@ -78,6 +82,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Exit")
 	TObjectPtr<UTextRenderComponent> Sign;
+
+	UPROPERTY(VisibleAnywhere, Category = "Exit")
+	TObjectPtr<UExitHologramComponent> Hologram;
 
 	UPROPERTY(ReplicatedUsing = OnRep_NextParams)
 	FLevelParams NextParams;

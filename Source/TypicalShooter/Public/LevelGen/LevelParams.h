@@ -9,6 +9,7 @@
 
 class ULevelBiome;
 class ULootTable;
+class UTexture2D;
 
 /** What a client needs to build the level's static geometry itself (R14): replicated by the builder. */
 USTRUCT(BlueprintType)
@@ -73,6 +74,10 @@ struct TYPICALSHOOTER_API FLevelParams
 	/** Shown on the exit leading here (interaction list, sign). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
 	FText RewardName;
+
+	/** Reward icon on the exit hologram (R16); none = no hologram. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
+	TObjectPtr<UTexture2D> RewardIcon;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
 	FLevelShapeParams Shape;

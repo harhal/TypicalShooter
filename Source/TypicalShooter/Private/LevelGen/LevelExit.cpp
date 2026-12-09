@@ -5,6 +5,7 @@
 #include "Components/TextRenderComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "LevelGen/ExitHologramComponent.h"
 #include "LevelGen/LevelBiome.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
@@ -46,6 +47,11 @@ ALevelExit::ALevelExit()
 	Sign->SetVerticalAlignment(EVRTA_TextBottom);
 	Sign->SetWorldSize(40.f);
 	Sign->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	// Reward icon over the text sign, facing the same way (R16).
+	Hologram = CreateDefaultSubobject<UExitHologramComponent>(TEXT("Hologram"));
+	Hologram->SetupAttachment(RootComponent);
+	Hologram->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
 
 	InteractionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("InteractionSphere"));
 	InteractionSphere->SetupAttachment(RootComponent);
@@ -108,6 +114,7 @@ void ALevelExit::OnConstruction(const FTransform& Transform)
 	Door->SetRelativeLocation(FVector(0.f, 0.f, DoorSize.Y / 2.f));
 	Door->SetRelativeScale3D(FVector(0.2f, DoorSize.X / 100.f, DoorSize.Y / 100.f));
 	Sign->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 40.f));
+	Hologram->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 240.f)); // above the up to three sign lines
 	UpdateDoor();
 	UpdateSign();
 }
@@ -130,7 +137,9 @@ void ALevelExit::UpdateSign()
 	Sign->SetText(NextParams.RewardName.IsEmpty()
 		? FText::Format(INVTEXT("{0}\n[{1}]"), Biome, State)
 		: FText::Format(INVTEXT("{0}\n{1}\n[{2}]"), Biome, NextParams.RewardName, State));
-	Sign->SetTextRenderColor((NextParams.Biome ? NextParams.Biome->SignColor : FLinearColor(1.f, 0.75f, 0.2f)).ToFColor(true));
+	const FLinearColor Color = NextParams.Biome ? NextParams.Biome->SignColor : FLinearColor(1.f, 0.75f, 0.2f);
+	Sign->SetTextRenderColor(Color.ToFColor(true));
+	Hologram->SetContent(NextParams.RewardIcon, Color);
 }
 
 void ALevelExit::OnRep_Open()
