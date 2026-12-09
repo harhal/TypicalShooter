@@ -7,6 +7,8 @@
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyLevelSettings.h"
+#include "Enemies/Coordination/EnemyCoordinationSettings.h"
+#include "Enemies/Tactics/EnemyThreat.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -166,6 +168,12 @@ void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 bool AEnemyCharacter::IsStaggered() const
 {
 	return Stagger && Stagger->IsStaggered();
+}
+
+bool AEnemyCharacter::IsRetreating() const
+{
+	const float Fraction = GetDefault<UEnemyCoordinationSettings>()->Threat.RetreatHealthFraction;
+	return bCanRetreat && Health && EnemyThreat::IsWounded(Health->GetHealth(), Health->GetMaxHealth(), Fraction);
 }
 
 bool AEnemyCharacter::CanShootAt(const AActor* Target) const

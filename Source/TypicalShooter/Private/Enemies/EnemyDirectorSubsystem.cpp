@@ -197,6 +197,7 @@ void UEnemyDirectorSubsystem::UpdateGroup(FGroup& Group)
 		Input.Location = Member->GetActorLocation();
 		Input.bCanAttack = !Member->IsStaggered() && Member->CanAttack(Target); // no token while staggered (tactics R3)
 		Input.Level = Member->GetEnemyLevel();
+		Input.bRetreating = Member->IsRetreating();
 	}
 	Group.Coordinator.Update(GetWorld()->GetTimeSeconds(), Target->GetActorLocation(), Target->GetViewRotation().Yaw, Inputs,
 		*GetDefault<UEnemyCoordinationSettings>());

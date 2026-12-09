@@ -1,6 +1,6 @@
 # Тактика и типы противников: укрытия, понятные состояния, реакции, новые типы
 
-**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): итерации 1–3 из 25: враг держит точку и меняет её только по причине, сбивается сильным уроном; состояние и причина видны в отладке.
+**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): блок A готов (итерации 1–4 из 25): враг держит точку и меняет её только по причине, сбивается сильным уроном, раненый отступает; состояние и причина видны в отладке.
 
 ## Что это
 Следующая итерация [врагов](Enemies.md) и [координатора](EnemyCoordination.md). Враги перестают дёргаться:
@@ -147,15 +147,16 @@
   `TypicalShooter.Enemies.Tactics.HoldsPoint`, `.DebugText`
 - [x] 3. Сбивание: накопитель урона (чистый) + реакция врага (атака прервана, токен отдан, стоит) (R3) — тест:
   `TypicalShooter.Enemies.Tactics.Stagger.*`
-- [ ] 4. Угроза: «под огнём» и отступление при низком здоровье (полоса, вес токена) (R4, R5) — тест:
-  `TypicalShooter.Enemies.Tactics.Threat.*`
+- [x] 4. Угроза: отступление при низком здоровье (полоса, вес токена) (R4, R5) — тест:
+  `TypicalShooter.Enemies.Tactics.Threat.*`. «Под огнём → в укрытие» перенесено в итерацию 8: без укрытий реакции нет.
 
 **Блок B — укрытия**
 - [ ] 5. Точки укрытия из геометрии `ALevelCover`: стороны, вид, точки выглядывания (R6) — тест:
   `TypicalShooter.Enemies.Cover.Spots.*`
 - [ ] 6. Реестр укрытий: регистрация, резерв, разрушение (R7) — тест: `TypicalShooter.Enemies.Cover.Registry.*`
 - [ ] 7. Оценка и выбор точки: защита от цели, полоса, сектор, путь (R8) — тест: `TypicalShooter.Enemies.Cover.Score.*`
-- [ ] 8. Контроллер занимает укрытие по `CoverUse` роли; обход и разрушение как причины (R9, R11) — тест:
+- [ ] 8. Контроллер занимает укрытие по `CoverUse` роли; «под огнём» (`UnderFireTime`, R4); обход и разрушение как
+  причины (R9, R11) — тест:
   `TypicalShooter.Enemies.Cover.Take*`
 - [ ] 9. Спрятаться / выглянуть: присед и шаг вбок, огонь только выглянув (R10) — тест: `TypicalShooter.Enemies.Cover.Peek*`
 - [ ] 10. `ST_Enemy`: состояния укрытия, перегенерация; PIE-сценарий на арене с укрытиями (R12) — тест:
@@ -215,10 +216,18 @@
   и при сбивании выключает огонь и отменяет активные абилки (очередь). `AEnemyCharacter::IsStaggered`: контроллер
   останавливается, отдаёт токен, состояние `Staggered` (`HoldStaggered`), не стреляет; директор не даёт токен
   (`bCanAttack` = не сбит и `CanAttack`). После сбивания — срочная причина `Staggered`: точка выбирается заново.
+- **Отступление** (`Tactics/EnemyThreat.h`, R4): `AEnemyCharacter::IsRetreating` = `bCanRetreat` и здоровье ниже
+  `Threat.RetreatHealthFraction` (`EnemyThreat::IsWounded`, по доле здоровья). Контроллер: переход в отступление — разовая
+  срочная причина `Wounded` (`TrackRetreat`); пока отступает, полоса запроса — дальняя доля `RetreatBandShare` всей
+  полосы роли (`EnemyThreat::RetreatBand`, `ApplyRetreat`), состояние в пути — `Retreating` (`RETREAT`). Директор
+  передаёт `bRetreating` в кандидата токена; `FEnemyTokenPool::IsRestrained` (вне взгляда цели **или** отступает) —
+  короче удержание (`OutOfViewHoldScale`), длиннее кулдаун (`OutOfViewCooldownScale`).
 
 ## Настройка контента
 - Сбивание врага: компонент `Stagger` в BP врага → `Settings` (`bEnabled`, `Threshold`, `Window`, `Duration`, `Cooldown`).
-- Удержание точки: Project Settings → Game → Enemy Coordination → Tactics (`MinHoldTime`, `LostSightTime`, `BandTolerance`).
+- Удержание точки и отступление: Project Settings → Game → Enemy Coordination → Tactics (`MinHoldTime`, `LostSightTime`,
+  `BandTolerance`, `RetreatHealthFraction`, `RetreatBandShare`); отступает ли класс — `bCanRetreat` в BP врага
+  (Enemy → Tactics).
 
 ## Тесты
 - `TypicalShooter.Enemies.Tactics.Reposition.*` — чистая логика R1: первая точка, удержание без причины, полоса с
@@ -229,6 +238,9 @@
 - `TypicalShooter.Enemies.Tactics.Stagger.Meter` / `.Window` — накопитель: порог, окно, длительность, кулдаун, выключение;
   `.Enemy` (голый мир) — одинокий враг с токеном получает треть здоровья: сбит, атака прервана, без токена и огня
   стоит на месте, затем выбирает точку с причиной `Staggered`.
+- `TypicalShooter.Enemies.Tactics.Threat.Wounded` / `.RetreatBand` / `.RetreatingTokensRarely` — чистая логика; `.Retreats`
+  (голый мир) — раненый одинокий враг уходит на дальний край полосы с причиной `Wounded`; `.NoRetreatForClass` — с
+  `bCanRetreat = false` держит точку.
 
 ## Ограничения и грабли
 - `TypicalShooter.Enemies.Coordination.Flow` падает в полном headless-прогоне `TypicalShooter.+HarhalHexagonalGrid.`
@@ -236,6 +248,7 @@
   `TypicalShooter.Enemies.` и отдельно (3 из 3) проходит. Похоже на влияние предыдущих тестов; разобрать (открытая задача).
 
 ## Открытые задачи
+- [ ] `Enemies.Spawner.UsesSpawnLocations` однажды упал («Spawned within the radius») в прогоне `Enemies.*`, повтор прошёл.
 - [ ] `Enemies.Coordination.Flow` падает только в полном прогоне (см. «Ограничения и грабли»).
 - [ ] Перебежки между укрытиями под прикрытием, подавление огнём.
 - [ ] Уклонение, прыжки с балконов.

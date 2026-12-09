@@ -77,7 +77,7 @@ void FEnemyTokenPool::ReleaseExpired(const float Now, const FEnemyTokenRotationS
 			continue;
 		}
 		const bool bLostSight = State.LostSightSince.IsSet() && Now - State.LostSightSince.GetValue() >= Settings.LostSightGrace;
-		const float HoldTime = Settings.TokenHoldTime * (State.Last.bInTargetView ? 1.f : Settings.OutOfViewHoldScale);
+		const float HoldTime = Settings.TokenHoldTime * (IsRestrained(State) ? Settings.OutOfViewHoldScale : 1.f);
 		const bool bHeldLongEnough = Now - State.HoldStart >= HoldTime;
 		if (bLostSight || (bHeldLongEnough && HasOtherClaimant(Pair.Key)))
 		{
@@ -116,8 +116,8 @@ void FEnemyTokenPool::Grant(const float Now, const int32 TokenCount, const FEnem
 				continue;
 			}
 			// Enemies off cooldown go first; one on cooldown gets a token only when nobody else wants it.
-			// Out of the target's view the cooldown is longer: attacks from the side / behind come less often.
-			const float Cooldown = Settings.TokenCooldown * (State.Last.bInTargetView ? 1.f : Settings.OutOfViewCooldownScale);
+			// Out of the target's view (or retreating) the cooldown is longer: attacks from the side / behind come less often.
+			const float Cooldown = Settings.TokenCooldown * (IsRestrained(State) ? Settings.OutOfViewCooldownScale : 1.f);
 			const bool bFresh = Now >= State.ReleasedAt + Cooldown;
 			if (!Best || (bFresh && !bBestFresh) || (bFresh == bBestFresh && IsBefore(State, *Best)))
 			{

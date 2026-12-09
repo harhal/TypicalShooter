@@ -30,6 +30,7 @@ bool AEnemyAIController::UpdatePosition(const FEnemyStandSettings& Settings)
 		return false;
 	}
 	const double Now = GetWorld()->GetTimeSeconds();
+	TrackRetreat();
 	const FEnemyStandQuery Query = MakeStandQuery(Settings);
 	TrackSight(Query.bHasLineOfSight, Now);
 	AdvanceMove(Query, Settings, Now);
@@ -58,7 +59,30 @@ FEnemyStandQuery AEnemyAIController::MakeStandQuery(const FEnemyStandSettings& S
 	Query.FlankDegrees = Settings.FlankDegrees;
 	Query.bHasLineOfSight = Enemy->CanShootAt(Target);
 	ApplyCoordination(Query);
+	ApplyRetreat(Query);
 	return Query;
+}
+
+void AEnemyAIController::TrackRetreat()
+{
+	const bool bNow = GetEnemy()->IsRetreating();
+	bWoundPending |= bNow && !bRetreating;
+	bRetreating = bNow;
+}
+
+void AEnemyAIController::ApplyRetreat(FEnemyStandQuery& Query) const
+{
+	if (!bRetreating)
+	{
+		return;
+	}
+	// The far edge of the role's whole band (not the near half a waiting pressure enemy keeps to).
+	EEnemyRole CoordinatedRole;
+	const FEnemyDistanceBand Band = GetCoordinatedRole(CoordinatedRole) ? GetEnemy()->GetRoleBand(CoordinatedRole)
+		: FEnemyDistanceBand(Query.MinDistance, Query.MaxDistance);
+	const FEnemyDistanceBand Retreat = EnemyThreat::RetreatBand(Band, GetDefault<UEnemyCoordinationSettings>()->Threat.RetreatBandShare);
+	Query.MinDistance = Retreat.Min;
+	Query.MaxDistance = Retreat.Max;
 }
 
 void AEnemyAIController::TrackSight(const bool bSees, const double Now)
@@ -106,6 +130,7 @@ FEnemyRepositionInput AEnemyAIController::MakeRepositionInput(const FEnemyStandQ
 	Input.bSeesTarget = bSeesTarget;
 	Input.LostSightSince = LostSightSince;
 	Input.bStaggered = bStaggerPending;
+	Input.bWounded = bWoundPending;
 	Input.bAssignmentChanged = EnemyAIControllerHold::RoleOf(*this) != StandRole || IsStandPointOutsideSector(Query);
 	return Input;
 }
@@ -127,6 +152,7 @@ bool AEnemyAIController::PickStandPoint(const FEnemyStandQuery& Query, const FEn
 	LastRepositionReason = Reason;
 	LastStandChoiceTime = Now;
 	bStaggerPending = false;
+	bWoundPending = false; // the new point already keeps to the retreat band
 	bHasStandPoint = true;
 	StandRole = EnemyAIControllerHold::RoleOf(*this);
 	if (!bSeesTarget)
@@ -142,7 +168,7 @@ bool AEnemyAIController::PickStandPoint(const FEnemyStandQuery& Query, const FEn
 	StandPoint = Point;
 	MoveGoal = ChooseMoveGoal(Query, Settings);
 	bArrived = false;
-	TacticalState = EEnemyTacticalState::Moving;
+	TacticalState = bRetreating ? EEnemyTacticalState::Retreating : EEnemyTacticalState::Moving;
 	MoveToStandPoint(Settings);
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: %s, new stand point %s"), *GetNameSafe(GetPawn()),
 		*EnemyTacticalState::Describe(TacticalState, Reason), *StandPoint.ToCompactString());

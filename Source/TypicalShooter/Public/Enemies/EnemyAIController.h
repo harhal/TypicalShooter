@@ -129,6 +129,9 @@ private:
 	// Holding the stand point (EnemyAIControllerHold.cpp, enemy tactics R1 / R2).
 	FEnemyStandQuery MakeStandQuery(const FEnemyStandSettings& Settings) const;
 	void TrackSight(bool bSees, double Now);
+	/** Becoming wounded is a reason to move once (R4); a retreating enemy keeps to the far edge of its band. */
+	void TrackRetreat();
+	void ApplyRetreat(FEnemyStandQuery& Query) const;
 	/** Walks on to the next arc waypoint; notes the arrival at the stand point. */
 	void AdvanceMove(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings, double Now);
 	FEnemyRepositionInput MakeRepositionInput(const FEnemyStandQuery& Query, double Now) const;
@@ -155,6 +158,8 @@ private:
 	double ArrivedTime = 0.0;
 	bool bSeesTarget = true;
 	bool bStaggerPending = false;
+	bool bRetreating = false;
+	bool bWoundPending = false;
 	double LostSightSince = 0.0;
 	/** Role it had when it picked the stand point; another role is a reason to move. */
 	TOptional<EEnemyRole> StandRole;

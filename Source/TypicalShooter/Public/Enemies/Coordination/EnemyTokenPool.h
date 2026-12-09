@@ -41,6 +41,8 @@ struct FEnemyTokenCandidate
 	float DistanceToTarget = 0.f;
 	/** The enemy is within the target's view cone. */
 	bool bInTargetView = true;
+	/** Wounded and retreating (enemy tactics R4): tokens as rarely as out of the target's view. */
+	bool bRetreating = false;
 };
 
 /**
@@ -78,6 +80,8 @@ private:
 	static void GiveBack(FMemberState& State, float Now);
 	static bool IsBefore(const FMemberState& A, const FMemberState& B);
 	static bool IsClaimant(const FMemberState& State);
+	/** Out of the target's view or retreating: shorter hold, longer cooldown. */
+	static bool IsRestrained(const FMemberState& State) { return !State.Last.bInTargetView || State.Last.bRetreating; }
 	bool HasOtherClaimant(int32 Except) const;
 	int32 CountHolders() const;
 

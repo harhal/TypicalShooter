@@ -17,6 +17,8 @@ struct FEnemyGroupMemberInput
 	FVector Location = FVector::ZeroVector;
 	/** The enemy could attack the target right now (line of sight and range). */
 	bool bCanAttack = false;
+	/** Wounded and retreating (enemy tactics R4): tokens less often. */
+	bool bRetreating = false;
 	/** AEnemyCharacter::GetEnemyLevel: the group's highest level adds attack tokens (Run R10). */
 	int32 Level = 1;
 };

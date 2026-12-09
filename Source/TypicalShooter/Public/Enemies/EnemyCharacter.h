@@ -125,6 +125,14 @@ public:
 
 	UEnemyStaggerComponent* GetStagger() const { return Stagger; }
 
+	/** Below Threat.RetreatHealthFraction it retreats to the far edge of its band (enemy tactics R4). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tactics")
+	bool bCanRetreat = true;
+
+	/** Wounded and allowed to retreat. */
+	UFUNCTION(BlueprintPure, Category = "Enemy|Tactics")
+	bool IsRetreating() const;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
