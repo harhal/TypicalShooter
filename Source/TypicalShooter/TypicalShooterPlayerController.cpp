@@ -158,16 +158,17 @@ void ATypicalShooterPlayerController::UpdateNavigableContainers()
 		return;
 	}
 
+	// Left to right as on the inventory screen: the opened container's grid, then the pawn's.
 	TArray<UObject*> Containers;
 	if (bInventoryOpened)
 	{
-		if (UInventoryComponent* PawnInventory = GetPawnInventory())
-		{
-			Containers.Add(PawnInventory);
-		}
 		if (const AItemsContainer* Container = GetOpenedItemsContainer(); Container && bContainerOpened)
 		{
 			Containers.Add(Container->InventoryComponent);
+		}
+		if (UInventoryComponent* PawnInventory = GetPawnInventory())
+		{
+			Containers.Add(PawnInventory);
 		}
 	}
 	UI->SetNavigableContainers(Containers);

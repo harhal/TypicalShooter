@@ -98,7 +98,7 @@ void UInteractionListWidget::Refresh()
 		AActor* Candidate = RowSlot.IsEmpty() ? nullptr : Candidates[RowSlot.ItemIndex].Get();
 		if (Candidate)
 		{
-			RowWidgets[Index]->ShowEntry(UInteractionComponent::GetCandidateName(Candidate), RowSlot.bSelected, RowSlot.Opacity);
+			RowWidgets[Index]->ShowEntry(UInteractionComponent::GetCandidateLabel(Candidate), RowSlot.bSelected, RowSlot.Opacity);
 		}
 		else
 		{

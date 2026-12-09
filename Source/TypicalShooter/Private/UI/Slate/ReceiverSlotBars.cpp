@@ -83,7 +83,7 @@ double SReceiverSlotBars::GetPushTime(const EReceiverSlot Slot) const
 
 FSlateColor SReceiverSlotBars::GetColor(const EReceiverSlot Slot) const
 {
-	return HudColors::ForReceiverSlot(Find(Slot).Status.State);
+	return HudColors::ForReceiverSlot(Find(Slot).Status);
 }
 
 EVisibility SReceiverSlotBars::GetRowVisibility(const EReceiverSlot Slot) const

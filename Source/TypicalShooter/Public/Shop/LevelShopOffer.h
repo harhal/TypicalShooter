@@ -38,6 +38,7 @@ public:
 	bool IsSold() const { return bSold; }
 
 	/** "Shop · Soul for 2 Scrap + 1 Sulfur" / "Shop · Soul · sold". */
+	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Trade; }
 	virtual FText GetInteractionName_Implementation() const override;
 
 protected:

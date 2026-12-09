@@ -36,6 +36,9 @@ namespace HudColors
 	/** Receiver slot bar: ready = player colour, cooling down / reloading / no power = danger, raised shield = text. */
 	TYPICALSHOOTER_API FLinearColor ForReceiverSlot(EReceiverSlotState State);
 
+	/** As by state, but an empty magazine (0 of a magazine > 0) is danger even while ready. */
+	TYPICALSHOOTER_API FLinearColor ForReceiverSlot(const FReceiverSlotStatus& Status);
+
 	/** Power source row: working = player colour, refilling = interactive (gold), waiting for its resource = danger. */
 	TYPICALSHOOTER_API FLinearColor ForPowerSource(EPowerSourceState State);
 }

@@ -50,7 +50,8 @@ public:
 	// --- Gamepad / keyboard cursor ---------------------------------------------------------------------------------
 
 	/**
-	 * Containers (objects implementing IItemsContainer_Model) the cursor can visit, in switching order. The cursor
+	 * Containers (objects implementing IItemsContainer_Model) the cursor can visit, in switching order = their grids
+	 * left to right on screen (MoveCursor crosses grid edges into the neighbour on that side). The cursor
 	 * stays in its container if that one is still listed, otherwise it goes to the first one. Empty = hide the cursor.
 	 */
 	void SetNavigableContainers(const TArray<UObject*>& Containers);
@@ -70,7 +71,9 @@ public:
 
 	/**
 	 * Moves the cursor to the adjacent cell best matching Direction (x = right, y = up). Straight up / down zig-zags
-	 * between the two upper / lower neighbours so the cursor keeps its column. Returns false at the grid edge.
+	 * between the two upper / lower neighbours so the cursor keeps its column. A left / right move past the grid edge
+	 * enters the neighbouring container's grid on that side, at its facing edge in the same (nearest) row. Returns false
+	 * when there is nowhere to go.
 	 */
 	bool MoveCursor(const FVector2D& Direction);
 
@@ -103,6 +106,8 @@ private:
 	IItemsContainer_Model* GetCursorModel() const;
 	/** Puts the cursor into NavigableContainers[Index] at the cell remembered for it (centre by default). */
 	void EnterContainer(int32 Index);
+	/** Moves the cursor into the container Step (-1 / +1) away at its facing edge; false if there is none. */
+	bool CrossIntoNeighbor(int32 Step);
 	/** Screen-space x of a cell centre (hex size 1). */
 	static double GetCellScreenX(const FHhAxialCoord& Location);
 

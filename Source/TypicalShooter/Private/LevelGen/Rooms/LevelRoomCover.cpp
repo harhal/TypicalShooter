@@ -2,6 +2,7 @@
 
 #include "Algo/AllOf.h"
 #include "Algo/AnyOf.h"
+#include "Algo/StableSort.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelRoomCoverImpl
@@ -147,6 +148,20 @@ namespace LevelRoomCoverImpl
 		return false;
 	}
 
+	/** Side faces of the spot's cells leading out of Arena: fewer = further from the walls. */
+	int32 CountWalls(const FLevelRoomLayout& Layout, const FLevelCoverSpot& Spot, const int32 Arena)
+	{
+		int32 Walls = 0;
+		for (const FLevelCell& Cell : LevelRooms::GetCoverCells(Spot))
+		{
+			for (int32 Face = 0; Face < FaceCount; ++Face)
+			{
+				Walls += Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face))) != Arena ? 1 : 0;
+			}
+		}
+		return Walls;
+	}
+
 	void PlaceOnArena(FLevelRoomLayout& Layout, const int32 Arena, const FLevelCoverParams& Params, const TSet<FLevelCell>& Forbidden,
 		FRandomStream& Random)
 	{
@@ -155,6 +170,8 @@ namespace LevelRoomCoverImpl
 		{
 			Candidates.Swap(Index, Random.RandRange(0, Index));
 		}
+		// Pillars towards the middle of the arena (R3): corners with fewer walls first; slabs keep their random order.
+		Algo::StableSortBy(Candidates, [&Layout, Arena](const FLevelCoverSpot& Spot) { return Spot.IsPillar() ? CountWalls(Layout, Spot, Arena) : 0; });
 		TMap<FLevelCell, int32> PerCell;
 		const int32 Target = FMath::RoundToInt(Params.PerCell * Layout.Blocks[Arena].Cells.Num());
 		for (int32 Placed = 0; Placed < Target; ++Placed)

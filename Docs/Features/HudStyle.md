@@ -57,6 +57,7 @@
 - [x] 14. Здоровье: `IHealth_Model` на `UHealthComponent`, `UHealth_Presenter`, вид `SHealthCounter`, база `UPawnHudWidget` (следует за пешкой игрока) — тест: `TypicalShooter.CombatHud.Health`
 - [x] 15. Запас патронов: модель `UAmmoReserveComponent` (новый компонент персонажа), `UAmmoReserve_Presenter`, вид `SAmmoReserveCounter` — тест: `TypicalShooter.CombatHud.AmmoReserve`
 - [x] 16. Граната / щит: модель `UReceiverSlotsStatusComponent` (события кулдаунов, щита, энергосети и конца кулдауна), `UReceiverSlots_Presenter`, вид `SReceiverSlotBars` сам дорисовывает кулдаун по времени — тест: `TypicalShooter.CombatHud.ReceiverSlots`
+- [x] 17. Пустой магазин («0/12») и его полоса — цветом опасности (R2) — тест: `TypicalShooter.HudStyle.EmptyMagazine`
 
 ## Как устроено
 - Стиль: [`UHudStyleSettings`](../../Source/TypicalShooter/Public/UI/Style/HudStyleSettings.h) (Config=Game,
@@ -100,7 +101,8 @@
   Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).
 - Граната / щит: строка на слот — подпись (`SlotFontRole`, TextDim) и полоса `SlotBarSize`; заливка: готово = 1,
   кулдаун = прошедшая доля, поднятый щит = ёмкость / максимум; цвет — `HudColors::ForReceiverSlot` (готово — игрок,
-  кулдаун — опасность, щит поднят — текст). Без рабочего приёмника в слоте строка свёрнута. Текстовый
+  кулдаун — опасность, щит поднят — текст; пустой магазин — опасность и в готовом состоянии,
+  `ForReceiverSlot(FReceiverSlotStatus)`). Без рабочего приёмника в слоте строка свёрнута. Текстовый
   `ReceiverStatusDisplay::GetText` остался для тестов.
 - Прицел: [`SPixelCrosshair`](../../Source/TypicalShooter/Public/UI/Slate/PixelCrosshair.h) рисует 4 штриха (+ точку в
   центре) плоскими прямоугольниками в целых пикселях (`PixelCrosshair::Rects`, форма `FPixelCrosshairShape`: Gap /
@@ -196,6 +198,8 @@
   скрытая строка свёрнута.
 - `TypicalShooter.HudStyle.SlotBars` (`HudStyleSlotBarsTest.cpp`) — состояние и заливка слотов гранаты / щита (нет
   приёмника, готово, кулдаун и его заполнение, поднятый щит), их цвета, две полосы в счётчике патронов.
+- `TypicalShooter.HudStyle.EmptyMagazine` (`HudStyleEmptyMagazineTest.cpp`) — строка оружия: заряженный магазин в цвете
+  игрока, «0/12» — в цвете опасности; слот без магазина (граната) — игрок.
 - `TypicalShooter.HudStyle.Flow` (`HudStyleFlowTest.cpp`, PIE) — у контейнера с тестовыми предметами: прицел построен и
   видим, список целей показывает контейнер с подсказкой клавиши; E открывает контейнер, у всех его предметов
   пиксельные иконки. Сохраняет `Saved/Screenshots/WindowsEditor/HudStyleFlow_Combat.png` и `HudStyleFlow_Inventory.png`.
@@ -215,12 +219,10 @@
   (и после перезапуска коммандлета для ассетов / уровня).
 
 ## Открытые задачи
-- [ ] R2 частично: пустой запас патронов не выделен красным (запас — один текст на все виды).
-- [ ] Прицел мелкий на больших разрешениях (размер в пикселях экрана) — масштаб от DPI / настройка.
 - [ ] Список целей (`BP_InteractionHint`) без рамки: обёртка корня сдвигает раскладку барабана, которую проверяют тесты.
 - [ ] Шкала редкости из превью: `Uncommon 6FD36B`, `Legendary FF8A1F` — когда появятся такие ассеты.
 - [ ] Связи энергосети частично перекрываются спицами граней соседей (одна линия) — подумать о смещении дорожек.
 - [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.
 
 ---
-_Сверено с кодом: 2026-12-06_
+_Сверено с кодом: 2026-12-09_

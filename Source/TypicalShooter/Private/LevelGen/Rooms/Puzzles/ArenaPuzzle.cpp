@@ -68,6 +68,18 @@ bool ArenaPuzzles::IsSingle(const EArenaPuzzleKind Kind)
 	return ArenaPuzzleData::Get(Kind).bSingle;
 }
 
+EArenaPuzzleKind ArenaPuzzles::WithoutButtons(const EArenaPuzzleKind Kind, const int32 Variant)
+{
+	switch (Kind)
+	{
+	case EArenaPuzzleKind::PressButton:
+		return Variant % 2 == 0 ? EArenaPuzzleKind::HitTarget : EArenaPuzzleKind::DestroyObject;
+	case EArenaPuzzleKind::PressAllButtons: return EArenaPuzzleKind::DestroyAllObjects;
+	case EArenaPuzzleKind::PressAllButtonsTimed: return EArenaPuzzleKind::HitAllTargetsTimed;
+	default: return Kind;
+	}
+}
+
 int32 ArenaPuzzles::GetRewardStep(const EArenaPuzzleKind Kind, const EArenaPuzzleFollowUp FollowUp)
 {
 	return 1 + ArenaPuzzleData::DifficultyBonus(GetDifficulty(Kind)) + ArenaPuzzleData::FollowUpBonus(FollowUp);

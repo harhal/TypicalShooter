@@ -1,8 +1,9 @@
 // End-to-end check of arena puzzles in Play In Editor on Lvl_Rooms (ArenaPuzzles, iteration 8): the biome's puzzle
 // content (trigger and puzzle prefabs) is in use; a level with an upgraded reward puzzle is built (other seeds if
 // needed); clearing its arena activates the puzzle, counting its triggers (and winning its follow-up fight) solves it
-// and the upgraded reward appears. Triggers are counted through their own entry points (interaction, shot damage, a
-// soul in a mechanism), not by aiming. In a rendering editor it saves Saved/Screenshots/WindowsEditor/
+// and the upgraded reward appears. The player counts the triggers as a player would: stands in front of each, aims at
+// it, shoots a target / destructible (LMB) and presses E at a button, with real key events
+// (UGameViewportClient::InputKey); mechanisms get their soul put in directly. In a rendering editor it saves Saved/Screenshots/WindowsEditor/
 // ArenaPuzzlesFlow_Lamps.png and ArenaPuzzlesFlow_Solved.png. Loads Lvl_FirstPerson back at the end.
 
 #include "Misc/AutomationTest.h"
@@ -14,6 +15,10 @@
 #include "InventoryComponent.h"
 #include "ItemsContainer.h"
 #include "GameFramework/PlayerController.h"
+#include "InputKeyEventArgs.h"
+#include "InteractionComponent.h"
+#include "TypicalShooterCharacter.h"
+#include "Engine/GameViewportClient.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/LevelBiome.h"
@@ -24,9 +29,6 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
 #include "PowerGrid/PowerSourceItems.h"
-#include "Shooting/ShootingTags.h"
-#include "Shooting/ShotDamage.h"
-#include "Shooting/ShotDamageReceiver.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/PIETestWorld.h"
@@ -48,6 +50,12 @@ namespace ArenaPuzzlesFlowTest
 		int32 Seed = 0;
 		double StepStarted = 0.0;
 		bool bFailed = false;
+		/** The trigger the player works on, and how many polls since it was picked (keys alternate press / release). */
+		TWeakObjectPtr<AArenaPuzzleTrigger> Current;
+		int32 Polls = 0;
+		/** Trigger kinds the next puzzle must have: buttons first, then something to shoot. */
+		TArray<EArenaTriggerKind> WantedKinds;
+		int32 KeyPresses = 0;
 
 		bool TryResolve()
 		{
@@ -72,14 +80,19 @@ namespace ArenaPuzzlesFlowTest
 			return !Rooms.TargetTrigger.IsNull() && !Rooms.DestructibleTrigger.IsNull() && !Rooms.ButtonTrigger.IsNull() && !Rooms.PuzzleClass.IsNull();
 		}
 
-		/** A puzzle opening an upgraded reward; otherwise the level is rebuilt with the next seed. */
+		/**
+		 * A puzzle opening an upgraded reward whose triggers are of WantedKinds; otherwise the level is rebuilt with the
+		 * next seed.
+		 */
 		bool FindUpgradedPuzzle()
 		{
 			const FLevelRoomLayout& Layout = Builder->GetLayout();
 			for (int32 Index = 0; Index < Builder->GetPuzzles().Num(); ++Index)
 			{
 				AArenaPuzzle* Candidate = Builder->GetPuzzles()[Index];
-				if (IsValid(Candidate) && Layout.Rewards[Layout.Puzzles[Index].Reward].Kind == ELevelRewardKind::Upgraded)
+				const FLevelArenaPuzzle& Spec = Layout.Puzzles[Index];
+				if (IsValid(Candidate) && Layout.Rewards[Spec.Reward].Kind == ELevelRewardKind::Upgraded
+					&& WantedKinds.Contains(ArenaPuzzles::GetTriggerKind(Spec.Spec.Kind)))
 				{
 					Puzzle = Candidate;
 					return true;
@@ -119,25 +132,81 @@ namespace ArenaPuzzlesFlowTest
 			}
 		}
 
-		void CountTriggers() const
+		void SendKey(const FKey& Key, const EInputEvent Event) const
 		{
-			for (AArenaPuzzleTrigger* Trigger : Puzzle->Triggers)
+			if (UGameViewportClient* ViewportClient = World->GetGameViewport())
 			{
-				if (Trigger->GetKind() == EArenaTriggerKind::Button)
-				{
-					IPlayerInteractive::Execute_Interact(Trigger, EInteractionType::Open);
-				}
-				else if (IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(Trigger))
-				{
-					FShotDamage Damage;
-					Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10000.f);
-					Receiver->ReceiveShotDamage(Damage, FHitResult());
-				}
+				const FInputDeviceId Device = IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+				ViewportClient->InputKey(FInputKeyEventArgs(ViewportClient->Viewport, Device, Key, Event, FPlatformTime::Cycles64()));
 			}
+		}
+
+		/** The player a short step in front of Trigger (towards the middle of its arena cell), aiming at its body. */
+		void StandInFrontOf(const AArenaPuzzleTrigger& Trigger) const
+		{
+			const FLevelRoomGeometry& Geometry = Builder->GetGeometry();
+			const FVector Target = Trigger.GetBody()->Bounds.Origin;
+			FVector Cell = Geometry.GetCellLocation(Puzzle->Arena->Cells[0]);
+			for (const FLevelCell& Candidate : Puzzle->Arena->Cells)
+			{
+				const FVector Location = Geometry.GetCellLocation(Candidate);
+				Cell = FVector::Dist2D(Location, Target) < FVector::Dist2D(Cell, Target) ? Location : Cell;
+			}
+			const FVector Out = (Cell - Target).GetSafeNormal2D();
+			const bool bButton = Trigger.GetKind() == EArenaTriggerKind::Button;
+			const FVector Spot = FVector(Target.X, Target.Y, Cell.Z + 100.f) + Out * (bButton ? 90.f : 300.f);
+			Player->TeleportTo(Spot, Out.Rotation() + FRotator(0.f, 180.f, 0.f));
+			FVector Eyes;
+			FRotator Unused;
+			Player->GetActorEyesViewPoint(Eyes, Unused);
+			Controller->SetControlRotation((Target - Eyes).Rotation());
+		}
+
+		/** One poll of a player counting the triggers; true when all are counted. */
+		bool CountTriggersAsPlayer()
+		{
 			for (ALevelMechanism* Mechanism : Puzzle->Mechanisms)
 			{
-				Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+				if (Mechanism->InventoryComponent->GetNumItems() == 0)
+				{
+					Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+				}
 			}
+			if (Current.IsValid() && Current->IsCounted())
+			{
+				SendKey(EKeys::LeftMouseButton, IE_Released);
+				Current.Reset();
+			}
+			if (!Current.IsValid())
+			{
+				const TObjectPtr<AArenaPuzzleTrigger>* Next = Puzzle->Triggers.FindByPredicate([](const TObjectPtr<AArenaPuzzleTrigger>& Trigger) { return !Trigger->IsCounted(); });
+				if (!Next)
+				{
+					return Puzzle->GetCountedCount() == Puzzle->Spec.TriggerCount;
+				}
+				Current = *Next;
+				Polls = 0;
+			}
+			StandInFrontOf(*Current);
+			++Polls;
+			if (Current->GetKind() != EArenaTriggerKind::Button)
+			{
+				// Fire as fast as taps allow; semi-automatic weapons need a release between shots.
+				SendKey(EKeys::LeftMouseButton, Polls % 2 == 0 ? IE_Pressed : IE_Released);
+				KeyPresses += Polls % 2 == 0 ? 1 : 0;
+				return false;
+			}
+			const UInteractionComponent* Interaction = CastChecked<ATypicalShooterCharacter>(Player.Get())->GetInteractionComponent();
+			if (Interaction->GetSelectedCandidate() == Current.Get())
+			{
+				SendKey(EKeys::E, Polls % 2 == 0 ? IE_Pressed : IE_Released);
+				KeyPresses += Polls % 2 == 0 ? 1 : 0;
+			}
+			else if (Polls % 10 == 0)
+			{
+				const_cast<UInteractionComponent*>(Interaction)->StepSelection(1); // the wheel, when something else is nearer
+			}
+			return false;
 		}
 	};
 
@@ -181,6 +250,73 @@ namespace ArenaPuzzlesFlowTest
 	}
 }
 
+namespace ArenaPuzzlesFlowTest
+{
+	/** Finds (builds) a level whose upgraded reward puzzle has Kinds triggers, clears its arena and solves it as a player. */
+	void AddSolveSteps(FAutomationTestBase* Test, const TSharedRef<FState>& State, const FString& What, const TArray<EArenaTriggerKind>& Kinds,
+		const bool bScreenshots)
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([State, Kinds]()
+		{
+			State->WantedKinds = Kinds;
+			State->KeyPresses = 0;
+			State->Current.Reset();
+			return true;
+		}));
+		WaitUntil(Test, State, What, 40.0, [State]() { return State->FindUpgradedPuzzle(); });
+		WaitUntil(Test, State, TEXT("Its triggers and the puzzle are the biome's prefabs"), 1.0, [State]() { return State->TriggersOfBiomeClasses(); });
+		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([Test, State]()
+		{
+			if (State->Puzzle.IsValid())
+			{
+				Test->AddInfo(FString::Printf(TEXT("Puzzle %s, %d trigger(s)"), *UEnum::GetValueAsString(State->Puzzle->Spec.Kind), State->Puzzle->Spec.TriggerCount));
+			}
+			return true;
+		}));
+		WaitUntil(Test, State, TEXT("The player enters the puzzle's arena"), 1.0, [State]() { return State->StandLookingAtLamps(0); });
+		WaitUntil(Test, State, TEXT("The arena fights"), 5.0, [State]() { return State->Puzzle->Arena->IsFighting(); });
+		WaitUntil(Test, State, TEXT("The arena is cleared"), 40.0, [State]()
+		{
+			State->KillEnemies();
+			return State->Puzzle->Arena->IsCleared();
+		});
+		WaitUntil(Test, State, TEXT("Cleared: the puzzle is active"), 2.0, [State]()
+		{
+			State->RewardsBefore = State->Puzzle->Arena->GetRewardContainers().Num();
+			return State->Puzzle->GetState() == EArenaPuzzleState::Active;
+		});
+		WaitUntil(Test, State, TEXT("The player looks at the lamps"), 1.0, [State]() { return State->StandLookingAtLamps(1); });
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.f));
+		if (bScreenshots)
+		{
+			Screenshot(State, TEXT("ArenaPuzzlesFlow_Lamps"));
+		}
+
+		WaitUntil(Test, State, TEXT("The player shoots / presses every trigger"), 60.0, [State]() { return State->CountTriggersAsPlayer(); });
+		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([Test, State]()
+		{
+			State->SendKey(EKeys::LeftMouseButton, IE_Released);
+			Test->AddInfo(FString::Printf(TEXT("%d key presses"), State->KeyPresses));
+			Test->TestTrue(TEXT("The triggers were counted through key presses"), State->bFailed || State->KeyPresses > 0);
+			return true;
+		}));
+		WaitUntil(Test, State, TEXT("The puzzle is solved (after its follow-up fight, if any)"), 40.0, [State]()
+		{
+			State->KillEnemies();
+			return State->Puzzle->IsSolved();
+		});
+		WaitUntil(Test, State, TEXT("The upgraded reward appears"), 2.0, [State]()
+		{
+			return State->Puzzle->Arena->GetRewardContainers().Num() == State->RewardsBefore + 1;
+		});
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+		if (bScreenshots)
+		{
+			Screenshot(State, TEXT("ArenaPuzzlesFlow_Solved"));
+		}
+	}
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPuzzlesFlowTest, "TypicalShooter.ArenaPuzzles.Flow", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FArenaPuzzlesFlowTest::RunTest(const FString& Parameters)
@@ -193,40 +329,9 @@ bool FArenaPuzzlesFlowTest::RunTest(const FString& Parameters)
 
 	WaitUntil(this, State, TEXT("PIE built a level"), 20.0, [State]() { return State->TryResolve(); });
 	WaitUntil(this, State, TEXT("The biome has puzzle triggers and a puzzle class"), 1.0, [State]() { return State->HasPuzzleContent(); });
-	WaitUntil(this, State, TEXT("A level with an upgraded reward puzzle"), 20.0, [State]() { return State->FindUpgradedPuzzle(); });
-	WaitUntil(this, State, TEXT("Its triggers and the puzzle are the biome's prefabs"), 1.0, [State]() { return State->TriggersOfBiomeClasses(); });
-	WaitUntil(this, State, TEXT("The player enters the puzzle's arena"), 1.0, [State]() { return State->StandLookingAtLamps(0); });
-	WaitUntil(this, State, TEXT("The arena fights"), 5.0, [State]() { return State->Puzzle->Arena->IsFighting(); });
-	WaitUntil(this, State, TEXT("The arena is cleared"), 40.0, [State]()
-	{
-		State->KillEnemies();
-		return State->Puzzle->Arena->IsCleared();
-	});
-	WaitUntil(this, State, TEXT("Cleared: the puzzle is active"), 2.0, [State]()
-	{
-		State->RewardsBefore = State->Puzzle->Arena->GetRewardContainers().Num();
-		return State->Puzzle->GetState() == EArenaPuzzleState::Active;
-	});
-	WaitUntil(this, State, TEXT("The player looks at the lamps"), 1.0, [State]() { return State->StandLookingAtLamps(1); });
-	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.f));
-	Screenshot(State, TEXT("ArenaPuzzlesFlow_Lamps"));
-
-	WaitUntil(this, State, TEXT("Its triggers are counted"), 2.0, [State]()
-	{
-		State->CountTriggers();
-		return State->Puzzle->GetCountedCount() == State->Puzzle->Spec.TriggerCount;
-	});
-	WaitUntil(this, State, TEXT("The puzzle is solved (after its follow-up fight, if any)"), 40.0, [State]()
-	{
-		State->KillEnemies();
-		return State->Puzzle->IsSolved();
-	});
-	WaitUntil(this, State, TEXT("The upgraded reward appears"), 2.0, [State]()
-	{
-		return State->Puzzle->Arena->GetRewardContainers().Num() == State->RewardsBefore + 1;
-	});
-	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
-	Screenshot(State, TEXT("ArenaPuzzlesFlow_Solved"));
+	AddSolveSteps(this, State, TEXT("A level with a button puzzle on an upgraded reward"), {EArenaTriggerKind::Button}, true);
+	AddSolveSteps(this, State, TEXT("A level with a target / destructible puzzle on an upgraded reward"),
+		{EArenaTriggerKind::Target, EArenaTriggerKind::Destructible}, false);
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));

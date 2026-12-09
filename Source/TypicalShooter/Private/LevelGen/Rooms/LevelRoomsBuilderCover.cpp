@@ -28,7 +28,9 @@ void ALevelRoomsBuilder::SetUpCover()
 		const FTransform Transform = LevelRoomsBuilderCoverImpl::GetCoverTransform(Geometry, Spot);
 		ALevelCover* Cover = GetWorld()->SpawnActorDeferred<ALevelCover>(Class, Transform, this);
 		Cover->Length = Geometry.TileSize / UE_SQRT_3 * Biome->Rooms.CoverLengthShare;
-		Cover->PillarHeight = Geometry.LayerHeight;
+		// Floor to ceiling: a tall room is two layers high (R3).
+		const bool bTall = Layout.Blocks.IsValidIndex(Layout.GetBlockAt(Spot.Cell)) && Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();
+		Cover->PillarHeight = Geometry.LayerHeight * (bTall ? 2.f : 1.f);
 		Cover->SetKind(Spot.Kind);
 		Cover->FinishSpawning(Transform);
 		Covers.Add(Cover);

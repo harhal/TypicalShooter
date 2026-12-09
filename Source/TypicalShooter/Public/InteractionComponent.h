@@ -7,11 +7,17 @@
 #include "Interaction/InteractionSelection.h"
 #include "InteractionComponent.generated.h"
 
+/** What E does to an interactive actor; shown in the interaction list (Interaction R9). Append only: blueprints store it. */
 UENUM()
 enum EInteractionType
 {
 	None,
-	Open
+	Open,
+	Trade,
+	Press,
+	/** Put an item in (a mechanism's soul); shown as POWER. */
+	Insert,
+	Enter
 };
 
 UINTERFACE(Blueprintable, BlueprintType)
@@ -63,6 +69,13 @@ public:
 	/** IPlayerInteractive::GetInteractionName, or the actor's name when that is empty; empty for no actor. */
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	static FText GetCandidateName(AActor* Actor);
+
+	/** "OPEN", "TRADE", ... for a list row; empty for None. */
+	static FText GetActionLabel(EInteractionType Type);
+
+	/** List row text: "<action> · <name>", or the name alone without an action; empty for no actor. */
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	static FText GetCandidateLabel(AActor* Actor);
 
 	/** Interactive actors in reach, best first (score from the owner's view point). */
 	const TArray<TWeakObjectPtr<AActor>>& GetCandidates() const { return Selection.GetCandidates(); }
