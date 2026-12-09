@@ -1,0 +1,41 @@
+#include "StateIndicators/StateIndicatorMapping.h"
+
+#include "LevelGen/Rooms/LevelBonusElevator.h"
+
+EStateIndicator StateIndicatorMapping::ForDoor(const ELevelDoorState State, const bool bArenaLocked, const bool bUnsealed)
+{
+	switch (State)
+	{
+	case ELevelDoorState::Arena: return bArenaLocked ? EStateIndicator::Fight : EStateIndicator::Working;
+	case ELevelDoorState::Mechanism: return bUnsealed ? EStateIndicator::Working : EStateIndicator::NoPower;
+	case ELevelDoorState::Broken: return EStateIndicator::Broken;
+	case ELevelDoorState::Secret:
+	case ELevelDoorState::Elevator: return EStateIndicator::Hidden;
+	default: return EStateIndicator::Working;
+	}
+}
+
+EStateIndicator StateIndicatorMapping::ForMechanism(const bool bActive)
+{
+	return bActive ? EStateIndicator::Working : EStateIndicator::NoPower;
+}
+
+EStateIndicator StateIndicatorMapping::ForShopOffer(const bool bSold)
+{
+	return bSold ? EStateIndicator::Working : EStateIndicator::NoPower;
+}
+
+EStateIndicator StateIndicatorMapping::ForExit(const bool bOpen)
+{
+	return bOpen ? EStateIndicator::Working : EStateIndicator::Fight;
+}
+
+EStateIndicator StateIndicatorMapping::ForBonusElevator(const ELevelBonusElevatorState State)
+{
+	switch (State)
+	{
+	case ELevelBonusElevatorState::Waiting: return EStateIndicator::Hidden;
+	case ELevelBonusElevatorState::Launched: return EStateIndicator::Fight;
+	default: return EStateIndicator::Working;
+	}
+}

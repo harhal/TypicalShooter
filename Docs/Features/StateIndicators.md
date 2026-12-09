@@ -51,7 +51,7 @@
 ## План итераций
 - [x] 1. `EStateIndicator` + чистый рисунок `StateIndicatorPattern::Get(State)` / `IsLit(Lamp, Time)` —
   тест: `TypicalShooter.StateIndicators.Pattern`.
-- [ ] 2. Сопоставление объект → состояние `StateIndicatorMapping` (дверь, механизм, предложение, выход, бонусный лифт) —
+- [x] 2. Сопоставление объект → состояние `StateIndicatorMapping` (дверь, механизм, предложение, выход, бонусный лифт) —
   тест: `TypicalShooter.StateIndicators.Mapping`.
 - [ ] 3. `UStateIndicatorComponent`: лампы, цвет из палитры через MID `MI_LevelTheme_Lit`, мигание по времени, тик только
   при мигании — тест: `TypicalShooter.StateIndicators.Component` (голый мир).
@@ -67,12 +67,15 @@
 - `StateIndicators/StateIndicatorPattern.h` — `EStateIndicator` и чистый рисунок ряда: `GetLamps` (состояния ламп
   `EArenaLampState`, как у головоломок), `GetColor` (роль `EHudColor`), `IsLit(State, Index, Time)` (мигание Fight с
   `FightInterval`, сбой Broken на `GlitchLength` в начале каждого `GlitchPeriod`), `IsAnimated` (нужен ли тик).
+- `StateIndicators/StateIndicatorMapping.h` — чистые правила R5: `ForDoor(State, bArenaLocked, bUnsealed)`,
+  `ForMechanism`, `ForShopOffer`, `ForExit`, `ForBonusElevator`. Объект вызывает их от своих реплицируемых свойств.
 
 ## Настройка контента
 _Появится по ходу итераций._
 
 ## Тесты
 - `TypicalShooter.StateIndicators.Pattern` — рисунок, цвета, мигание и сбой по времени.
+- `TypicalShooter.StateIndicators.Mapping` — состояние каждого вида объекта.
 
 ## Ограничения и грабли
 
