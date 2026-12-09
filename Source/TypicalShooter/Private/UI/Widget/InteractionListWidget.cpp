@@ -6,6 +6,8 @@
 #include "Interaction/InteractionListLayout.h"
 #include "TypicalShooterCharacter.h"
 #include "TypicalShooterPlayerController.h"
+#include "Rendering/DrawElements.h"
+#include "UI/Style/HudStyle.h"
 #include "UI/Widget/InteractionListRowWidget.h"
 
 namespace InteractionListScroll
@@ -28,9 +30,45 @@ namespace InteractionListScroll
 	}
 }
 
+FSlateBrush UInteractionListWidget::MakeFrameBrush()
+{
+	FSlateBrush Brush = HudStyle::FrameBrush(EHudColor::Frame);
+	Brush.DrawAs = ESlateBrushDrawType::Border;
+	return Brush;
+}
+
+int32 UInteractionListWidget::NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
+	FSlateWindowElementList& OutDrawElements, const int32 LayerId, const FWidgetStyle& InWidgetStyle, const bool bParentEnabled) const
+{
+	int32 Layer = Super::NativePaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
+	if (bDrawFrame && bShowsTargets && !RowWidgets.IsEmpty())
+	{
+		const FSlateRect Rect = GetFrameRect();
+		FSlateDrawElement::MakeBox(OutDrawElements, ++Layer,
+			AllottedGeometry.ToPaintGeometry(Rect.GetSize2f(), FSlateLayoutTransform(Rect.GetTopLeft2f())), &FrameBrush,
+			ESlateDrawEffect::None, FrameBrush.GetTint(InWidgetStyle) * InWidgetStyle.GetColorAndOpacityTint());
+	}
+	return Layer;
+}
+
+FSlateRect UInteractionListWidget::GetFrameRect() const
+{
+	// The rows stack from this widget's top left; children's cached geometry is not reliable here (it may lag a frame or
+	// carry the slide), so the frame is sized from the rows' desired sizes and stays put while they slide (R6).
+	FVector2D Size = FVector2D::ZeroVector;
+	for (const UInteractionListRowWidget* Row : RowWidgets)
+	{
+		Size.X = FMath::Max(Size.X, static_cast<double>(Row->GetDesiredSize().X));
+		Size.Y = FMath::Max(Size.Y, static_cast<double>(Row->GetDesiredSize().Y));
+	}
+	Size.Y *= RowWidgets.Num();
+	return FSlateRect(-FVector2D(FramePadding), Size + FVector2D(FramePadding));
+}
+
 void UInteractionListWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
+	FrameBrush = MakeFrameBrush();
 	CreateRows();
 	Refresh();
 }
@@ -85,6 +123,7 @@ void UInteractionListWidget::Refresh()
 	const TArray<TWeakObjectPtr<AActor>> NoCandidates;
 	const TArray<TWeakObjectPtr<AActor>>& Candidates = bShow ? Interaction->GetCandidates() : NoCandidates;
 	const int32 SelectedIndex = bShow ? Interaction->GetSelectedIndex() : INDEX_NONE;
+	bShowsTargets = !Candidates.IsEmpty();
 
 	InteractionListLayout::FParams Params;
 	Params.VisibleSlots = RowWidgets.Num();

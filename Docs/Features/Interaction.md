@@ -94,7 +94,10 @@
   `EdgeSlotOpacity` (выбранный не тускнеет).
 - HUD: [`UInteractionListWidget`](../../Source/TypicalShooter/Public/UI/Widget/InteractionListWidget.h) (родитель
   `BP_InteractionHint` в `BP_HUD`) в `NativeConstruct` создаёт `VisibleSlots` строк `RowClass` в панель `Rows`
-  (BindWidget) и каждый кадр раскладывает в них кандидатов пешки владельца по `InteractionListLayout::Build`.
+  (BindWidget) и каждый кадр раскладывает в них кандидатов пешки владельца по `InteractionListLayout::Build`. Пока есть
+  цели, `NativePaint` рисует поверх пиксельную рамку HUD (`bDrawFrame`, `MakeFrameBrush`: только края, цвет Frame) вокруг
+  строк в покое — от левого верхнего угла виджета, ширина самой широкой строки × все слоты + `FramePadding`; раскладка и
+  скольжение строк от неё не зависят (HudStyle U3).
   Строка — [`UInteractionListRowWidget`](../../Source/TypicalShooter/Public/UI/Widget/InteractionListRowWidget.h)
   (родитель `BP_InteractionItem`: `NameText`, `KeyHint` = `BP_KeyHint`, виден только у выбранной). Пустая строка —
   `Hidden` (место сохраняется, выбранная не прыгает). Текст подсказки (`KeyText` внутри `BP_KeyHint`) — `InteractionKeyHint::Label`:

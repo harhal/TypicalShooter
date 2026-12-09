@@ -67,7 +67,7 @@
 
 - [x] U1. Шрифты и контраст — тест: `TypicalShooter.HudStyle.Readability`
 - [x] U2. Смещение дорожек — тест: `TypicalShooter.HudStyle.PowerTrace` (дополнить)
-- [ ] U3. Рамка списка целей — тесты: `Interaction.ListWidget`, `HudStyle.InteractionList`
+- [x] U3. Рамка списка целей — тесты: `Interaction.ListWidget`, `HudStyle.InteractionList`
 
 ## Как устроено
 - Стиль: [`UHudStyleSettings`](../../Source/TypicalShooter/Public/UI/Style/HudStyleSettings.h) (Config=Game,
@@ -185,7 +185,8 @@
   счётчике есть полоса и текст, без пешки полоса пуста. Поиск по дереву Slate — `Tests/SlateTreeTestUtils.h`.
 - `TypicalShooter.HudStyle.Crosshair` (`HudStyleCrosshairTest.cpp`) — размер и прямоугольники штрихов / точки, цвет
   игрока, желаемый размер виджета.
-- `TypicalShooter.HudStyle.InteractionList` (`HudStyleInteractionListTest.cpp`) — цвета строк, `HudTextStyle::Apply`, и
+- `TypicalShooter.HudStyle.InteractionList` (`HudStyleInteractionListTest.cpp`) — рамка списка (U3: кисть Border цвета
+  Frame, `BP_InteractionHint.bDrawFrame`), цвета строк, `HudTextStyle::Apply`, и
   что в ассетах `NameText` / `KeyText` уже в шрифте и цвете стиля (падает, если коммандлет не запускали после смены
   стиля).
 - `TypicalShooter.HudStyle.Frame` (`HudStyleFrameTest.cpp`) — текстура рамки (Nearest, без мипов, UI), `FrameBrush`
@@ -238,7 +239,7 @@
   (и после перезапуска коммандлета для ассетов / уровня).
 
 ## Открытые задачи
-- [ ] Список целей (`BP_InteractionHint`) без рамки: обёртка корня сдвигает раскладку барабана, которую проверяют тесты.
+- [x] Рамка списка целей — рисуется поверх в `NativePaint` (U3), раскладка не меняется.
 - [ ] Шкала редкости из превью: `Uncommon 6FD36B`, `Legendary FF8A1F` — когда появятся такие ассеты.
 - [ ] Связи энергосети частично перекрываются спицами граней соседей (одна линия) — подумать о смещении дорожек.
 - [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.
