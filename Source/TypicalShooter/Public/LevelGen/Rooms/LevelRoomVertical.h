@@ -14,4 +14,10 @@ namespace LevelRooms
 	 * cells become their air. Own stream of the layout seed; after the plan is complete, so nothing is placed in the air.
 	 */
 	TYPICALSHOOTER_API void RaiseTallRooms(FLevelRoomLayout& Layout, float TallRoomChance);
+
+	/**
+	 * Overlooks: every face of a normal room / corridor cell (no stairs) towards the air of a tall room of the same or an
+	 * earlier zone, so the jump down skips no big arena (R14). Other faces to the air stay walls.
+	 */
+	TYPICALSHOOTER_API void FindOverlooks(FLevelRoomLayout& Layout);
 }

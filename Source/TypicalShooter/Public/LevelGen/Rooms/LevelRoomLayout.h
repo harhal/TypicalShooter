@@ -170,6 +170,15 @@ struct TYPICALSHOOTER_API FLevelMechanismSpot
 	int32 Puzzle = INDEX_NONE;
 };
 
+/** A railing face (LevelStructures R12): face Dir of Cell (a room / corridor cell of an upper layer) opens on the air of
+ * tall room Room; one can look and jump down. */
+struct FLevelOverlook
+{
+	FLevelCell Cell;
+	ELevelCellDir Dir = ELevelCellDir::Right;
+	int32 Room = INDEX_NONE;
+};
+
 /** A cover piece: a slab along face Dir of Cell (between two arena cells), a pillar at corner Dir of Cell (the corner
  * between faces Dir and Dir + 1, shared by three arena cells). */
 struct TYPICALSHOOTER_API FLevelCoverSpot
@@ -199,6 +208,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	TArray<FLevelArenaPuzzle> Puzzles;
 	/** Cover on the arenas (LevelStructures R4). */
 	TArray<FLevelCoverSpot> Covers;
+	/** Railing faces over tall rooms (LevelStructures R12). */
+	TArray<FLevelOverlook> Overlooks;
 
 	/** Inside the space and taken by neither a block nor a tall room's air. */
 	bool IsFree(const FLevelCell& Cell) const { return Space.Contains(Cell) && !CellBlocks.Contains(Cell) && !AirBlocks.Contains(Cell); }

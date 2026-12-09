@@ -30,6 +30,7 @@ namespace LevelRoomGeneratorImpl
 			return false;
 		}
 		LevelRooms::RaiseTallRooms(Layout, Params.TallRoomChance);
+		LevelRooms::FindOverlooks(Layout);
 		LevelRooms::AssignLifts(Layout, Params.LiftShare);
 		LevelRooms::PlaceCover(Layout, Params.Cover);
 		return true;

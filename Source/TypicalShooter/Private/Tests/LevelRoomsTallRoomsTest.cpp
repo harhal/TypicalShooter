@@ -14,16 +14,25 @@ namespace LevelRoomsTallRoomsTest
 		return LevelCells::GetNeighbor(Cell, ELevelCellDir::Up);
 	}
 
+	/** A corridor cell over Block that may bridge it (LevelStructures R12): no stairs, not an earlier zone. */
+	bool IsBridge(const FLevelRoomLayout& Layout, const FLevelBlock& Block, const FLevelCell& Cell)
+	{
+		const int32 Over = Layout.GetBlockAt(Cell);
+		return Over != INDEX_NONE && Layout.Blocks[Over].IsCorridor() && !Layout.IsStairCell(Cell) && Layout.Blocks[Over].Zone >= Block.Zone;
+	}
+
 	bool CanBeTall(const FLevelRoomLayout& Layout, const FLevelBlock& Block)
 	{
+		int32 Free = 0;
 		for (const FLevelCell& Cell : Block.Cells)
 		{
-			if (!Layout.Space.Contains(Above(Cell)) || Layout.GetBlockAt(Above(Cell)) != INDEX_NONE)
+			if (!Layout.Space.Contains(Above(Cell)) || (Layout.GetBlockAt(Above(Cell)) != INDEX_NONE && !IsBridge(Layout, Block, Above(Cell))))
 			{
 				return false;
 			}
+			Free += Layout.GetBlockAt(Above(Cell)) == INDEX_NONE ? 1 : 0;
 		}
-		return Block.Kind == ELevelRoomKind::Normal || Block.Kind == ELevelRoomKind::BigArena;
+		return Free > 0 && (Block.Kind == ELevelRoomKind::Normal || Block.Kind == ELevelRoomKind::BigArena);
 	}
 }
 
@@ -56,11 +65,14 @@ bool FLevelRoomsTallRoomsTest::RunTest(const FString& Parameters)
 			TallRooms += Block.Kind == ELevelRoomKind::Normal ? 1 : 0;
 			TallArenas += Block.Kind == ELevelRoomKind::BigArena ? 1 : 0;
 			TestTrue(Where + TEXT(": a normal room or a big arena"), Block.Kind == ELevelRoomKind::Normal || Block.Kind == ELevelRoomKind::BigArena);
-			TestEqual(Where + TEXT(": air over every cell"), Block.Air.Num(), Block.Cells.Num());
 			for (const FLevelCell& Cell : Block.Cells)
 			{
 				const FLevelCell Air = Above(Cell);
-				TestTrue(Where + TEXT(": the air is right above"), Block.Air.Contains(Air));
+				if (!Block.Air.Contains(Air))
+				{
+					TestTrue(Where + TEXT(": above every cell its air or a bridge"), IsBridge(Layout, Block, Air));
+					continue;
+				}
 				TestEqual(Where + TEXT(": no block owns the air"), Layout.GetBlockAt(Air), int32(INDEX_NONE));
 				TestEqual(Where + TEXT(": the air is the room's"), Layout.GetAirBlockAt(Air), Id);
 				TestFalse(Where + TEXT(": the air is not free"), Layout.IsFree(Air));

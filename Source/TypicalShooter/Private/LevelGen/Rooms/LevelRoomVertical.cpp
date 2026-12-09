@@ -2,20 +2,42 @@
 
 namespace LevelRoomVerticalImpl
 {
-	/** The cells right above Block's, if all are free; else empty. */
-	TArray<FLevelCell> GetFreeAbove(const FLevelRoomLayout& Layout, const FLevelBlock& Block)
+	/** A corridor cell over Room that may bridge it: no stairs, not an earlier zone (the jump down skips nothing). */
+	bool IsBridge(const FLevelRoomLayout& Layout, const FLevelBlock& Room, const FLevelCell& Cell)
 	{
-		TArray<FLevelCell> Above;
-		for (const FLevelCell& Cell : Block.Cells)
+		const int32 Over = Layout.GetBlockAt(Cell);
+		return Over != INDEX_NONE && Layout.Blocks[Over].IsCorridor() && !Layout.IsStairCell(Cell) && Layout.Blocks[Over].Zone >= Room.Zone;
+	}
+
+	/** The free cells right above Room's (its air) if every cell above is free or a bridge; else empty. */
+	TArray<FLevelCell> GetAir(const FLevelRoomLayout& Layout, const FLevelBlock& Room)
+	{
+		TArray<FLevelCell> Air;
+		for (const FLevelCell& Cell : Room.Cells)
 		{
 			const FLevelCell Up = LevelCells::GetNeighbor(Cell, ELevelCellDir::Up);
-			if (!Layout.IsFree(Up))
+			if (Layout.IsFree(Up))
+			{
+				Air.Add(Up);
+			}
+			else if (!IsBridge(Layout, Room, Up))
 			{
 				return {};
 			}
-			Above.Add(Up);
 		}
-		return Above;
+		return Air;
+	}
+
+	/** Cell may look down on Room: a normal room / corridor cell without stairs, Room not of a later zone. */
+	bool CanOverlook(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const int32 Room)
+	{
+		const int32 Block = Layout.GetBlockAt(Cell);
+		if (Block == INDEX_NONE)
+		{
+			return false;
+		}
+		const FLevelBlock& From = Layout.Blocks[Block];
+		return (From.IsCorridor() || From.Kind == ELevelRoomKind::Normal) && !Layout.IsStairCell(Cell) && Layout.Blocks[Room].Zone <= From.Zone;
 	}
 }
 
@@ -27,16 +49,35 @@ namespace LevelRooms
 		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
 		{
 			const ELevelRoomKind Kind = Layout.Blocks[Id].Kind;
-			// Rolled for every candidate so one room's fit does not shift the others' rolls.
+			// Rolled for every block so one room's fit does not shift the others' rolls.
 			const bool bRoll = Random.FRand() < TallRoomChance;
 			if (!bRoll || (Kind != ELevelRoomKind::Normal && Kind != ELevelRoomKind::BigArena))
 			{
 				continue;
 			}
-			const TArray<FLevelCell> Above = LevelRoomVerticalImpl::GetFreeAbove(Layout, Layout.Blocks[Id]);
-			if (!Above.IsEmpty())
+			const TArray<FLevelCell> Air = LevelRoomVerticalImpl::GetAir(Layout, Layout.Blocks[Id]);
+			if (!Air.IsEmpty())
 			{
-				Layout.AddAir(Id, Above);
+				Layout.AddAir(Id, Air);
+			}
+		}
+	}
+
+	void FindOverlooks(FLevelRoomLayout& Layout)
+	{
+		Layout.Overlooks.Reset();
+		for (int32 Room = 0; Room < Layout.Blocks.Num(); ++Room)
+		{
+			for (const FLevelCell& Air : Layout.Blocks[Room].Air)
+			{
+				for (int32 Dir = 0; Dir < 6; ++Dir)
+				{
+					const FLevelCell Cell = LevelCells::GetNeighbor(Air, LevelCells::FromIndex(Dir));
+					if (LevelRoomVerticalImpl::CanOverlook(Layout, Cell, Room))
+					{
+						Layout.Overlooks.Add({Cell, LevelCells::FromIndex((Dir + 3) % 6), Room});
+					}
+				}
 			}
 		}
 	}
