@@ -40,9 +40,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Indicator")
 	FVector LampScale = FVector(0.2f);
 
-	/** Glow of a lit lamp: emissive = palette colour x this. */
+	/** Glow of a lit lamp: emissive = palette colour x this (higher washes the colour out to white in bloom). */
 	UPROPERTY(EditAnywhere, Category = "Indicator", meta = (ClampMin = 0))
-	float Glow = 4.f;
+	float Glow = 1.5f;
 
 	/** Brightness of a dark lamp's colour (no glow). */
 	UPROPERTY(EditAnywhere, Category = "Indicator", meta = (ClampMin = 0, ClampMax = 1))

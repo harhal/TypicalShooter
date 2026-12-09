@@ -45,7 +45,7 @@
   есть (`FLevelParams::RewardIcon`), но награды выходам пока никто не задаёт.
 
 ### M
-- ~~**Индикаторы состояния**~~ — в работе: [StateIndicators](Features/StateIndicators.md).
+- ~~**Индикаторы состояния**~~ — сделаны: [StateIndicators](Features/StateIndicators.md).
 - **Враги** ([Enemies](Features/Enemies.md))
   - ★ Уязвимые зоны: голова или ядро с множителем урона.
   - Попадание в зону видно и слышно.

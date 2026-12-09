@@ -383,6 +383,14 @@ feature's doc and updated as they change; finished features are merged into `mai
   `TArray<FJunkAmount>` (`JunkPrice::PickPayment` = exactly the price, `ShopPrices::Roll`), `ALevelShopOffer`
   (an `AItemsContainer`: junk on the full price inside → replaced by its goods once), stocked by
   `FLevelShopBiome` (an item, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
+- **State indicators** (`Public|Private/StateIndicators/`, doc `Docs/Features/StateIndicators.md`): a row of three lamp
+  cubes `UStateIndicatorComponent` (not replicated; the owner sets it from its own replicated state on every machine)
+  shows `EStateIndicator` Working (cyan) / Fight (red, blinking) / NoPower (gold, middle lamp) / Broken (crimson, outer
+  lamps, glitching) / Hidden; pattern `StateIndicatorPattern`, colours from `HudStyle`, per-lamp MIDs of
+  `MI_LevelTheme_Lit`, ticks only while animated. `StateIndicatorMapping` maps doors (both sides; open doorways, reward
+  room walls and bonus elevator doors: none), exits, mechanisms, shop offers, lifts, bonus elevators (now replicated).
+  Progress mode `SetProgress` (any number of lamps, own blink, gold) draws the arena puzzle lamps. Tests
+  `TypicalShooter.StateIndicators.*`, PIE `StateIndicators.Flow` (listen server + client).
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`
   (`DA_Run_Default`: 6 `FRunLevel`s = weighted biomes + level 1-100; `RunLevels::Validate / PickBiomes`). With
   `ALevelRoomsBuilder::Run` set the builder starts on the first run level, exits lead to different biomes of the next
@@ -513,5 +521,9 @@ The run (`Docs/Features/Run.md`) plays on `Lvl_Rooms` (`DA_Run_Default`, biomes 
 loot per level, coloured grey box themes with styled arenas; covered by `TypicalShooter.Run.Flow` (screenshots
 `RunFlow_Entrance.png` / `RunFlow_Arena.png` in a rendering editor). Player death, a run summary screen and a network
 check are open.
+
+State indicators (`Docs/Features/StateIndicators.md`): doors, exits, mechanisms, shop offers, lifts and bonus elevators
+show their state with a lamp row, the arena puzzles their progress with the same component; checked on a listen server
+with a client by `TypicalShooter.StateIndicators.Flow` (screenshots `StateIndicatorsFlow_Mechanism.png` / `_Shop.png`).
 
 Game design (roguelike arena loop) has not been started.
