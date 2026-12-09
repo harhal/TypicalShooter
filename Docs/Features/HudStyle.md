@@ -59,6 +59,16 @@
 - [x] 16. Граната / щит: модель `UReceiverSlotsStatusComponent` (события кулдаунов, щита, энергосети и конца кулдауна), `UReceiverSlots_Presenter`, вид `SReceiverSlotBars` сам дорисовывает кулдаун по времени — тест: `TypicalShooter.CombatHud.ReceiverSlots`
 - [x] 17. Пустой магазин («0/12») и его полоса — цветом опасности (R2) — тест: `TypicalShooter.HudStyle.EmptyMagazine`
 
+## Доработки после прогона 2026-12-09 (ветка `feature/todo-medium-fixes`)
+- R-U1. **Читаемость**: роли `Tiny` / `Small` крупнее; мелкий текст (инфо-панель, подписи энергосети, цены) —
+  с тёмной тенью / подложкой для контраста с фоном.
+- R-U2. **Дорожки энергосети** не лежат на спицах граней соседних предметов (смещены от линии центр–центр).
+- R-U3. **Рамка списка целей** (`BP_InteractionHint`) — без сдвига раскладки барабана.
+
+- [ ] U1. Шрифты и контраст — тест: `TypicalShooter.HudStyle.Readability`
+- [ ] U2. Смещение дорожек — тест: `TypicalShooter.HudStyle.PowerTrace` (дополнить)
+- [ ] U3. Рамка списка целей — тесты: `Interaction.ListWidget`, `HudStyle.InteractionList`
+
 ## Как устроено
 - Стиль: [`UHudStyleSettings`](../../Source/TypicalShooter/Public/UI/Style/HudStyleSettings.h) (Config=Game,
   Project Settings → Game → HUD Style) — палитра `EHudColor` (Panel, Frame, Text, TextDim, Player, Interactive, Danger,

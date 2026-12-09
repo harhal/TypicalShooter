@@ -104,6 +104,10 @@
 - [x] 15. Документы: R9–R9d в [ItemPowerGrid.md](ItemPowerGrid.md), расход в [ReceiverAbilities.md](ReceiverAbilities.md),
   запас в [Shooting.md](Shooting.md) помечены заменёнными этой фичей; CLAUDE.md
 
+## Доработка: баланс (ветка `feature/todo-medium-fixes`)
+- [ ] B1. Таблица текущих чисел источников / приёмников / врагов по уровням, расчёт DPS, времени до убийства и
+  расхода заряда; предложенные правки — в [Balance.md](Balance.md). Финально — плейтест.
+
 ## Как устроено
 - **Параметры источника** — `FPowerSourceParams` (`PowerGrid/PowerGridFragment.h`): `Power`, `Capacity` (0 = без
   зарядов, работает всегда), `Refill` (`EPowerSourceRefill`: `None` / `Pain` / `Battery` / `Soul`), `RefillTime`,
