@@ -1,4 +1,5 @@
-// Tests for the outline of a corridor cell: unused hex corners cut off by chamfer walls (LevelStructures R1).
+// Tests for the outline of a corridor cell: unused hex corners cut off by chamfer walls, at most one corner each
+// (LevelStructures R1, D4).
 
 #include "Misc/AutomationTest.h"
 
@@ -50,6 +51,17 @@ namespace LevelRoomsCorridorOutlineTest
 		}
 		return true;
 	}
+
+	/** Hex corners strictly on the cut-off (right) side of the chamfer's line. */
+	int32 CornersCutOff(const FLevelChamfer& Chamfer)
+	{
+		int32 Count = 0;
+		for (int32 Corner = 0; Corner < HexFaces::Num; ++Corner)
+		{
+			Count += FVector2D::CrossProduct(Chamfer.End - Chamfer.Start, LevelCorridorOutline::GetCorner(Corner) - Chamfer.Start) < -1e-6 ? 1 : 0;
+		}
+		return Count;
+	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsCorridorOutlineTest, "TypicalShooter.LevelRooms.CorridorOutline", LevelRoomsCorridorOutlineTest::Flags)
@@ -70,17 +82,23 @@ bool FLevelRoomsCorridorOutlineTest::RunTest(const FString& Parameters)
 	}
 
 	const TArray<FLevelChamfer> Bend = LevelCorridorOutline::GetChamfers(Mask({0, 2}));
-	TestEqual(TEXT("60 degree bend: one chamfer"), Bend.Num(), 1);
-	TestEqual(TEXT("60 degree bend: the chamfer goes through the centre"), Bend.Num() == 1 ? CenterDistance(Bend[0]) : -1.0, 0.0, 1e-4);
+	TestEqual(TEXT("60 degree bend: two chamfers"), Bend.Num(), 2);
+	if (Bend.Num() == 2)
+	{
+		TestEqual(TEXT("60 degree bend: the chamfers are symmetric"), (Bend[0].End - Bend[0].Start).Size(), (Bend[1].End - Bend[1].Start).Size(), 1e-4);
+		TestTrue(TEXT("60 degree bend: the chamfers meet in the middle of the outer face"), Bend[0].End.Equals(FaceMiddle(4), 1e-6));
+	}
 
 	TestEqual(TEXT("Side door: one chamfer opposite it"), LevelCorridorOutline::GetChamfers(Mask({0, 1, 3})).Num(), 1);
-	TestEqual(TEXT("Adjacent faces: one chamfer"), LevelCorridorOutline::GetChamfers(Mask({0, 1})).Num(), 1);
+	TestEqual(TEXT("120 degree turn: two chamfers, one corner each"), LevelCorridorOutline::GetChamfers(Mask({0, 1})).Num(), 2);
 	TestEqual(TEXT("Three faces apart: no chamfer"), LevelCorridorOutline::GetChamfers(Mask({0, 2, 4})).Num(), 0);
 
 	const TArray<FLevelChamfer> DeadEnd = LevelCorridorOutline::GetChamfers(Mask({0}));
-	TestEqual(TEXT("Dead end: three walls around a strip to the centre"), DeadEnd.Num(), 3);
-	TestTrue(TEXT("Dead end: the cell centre is on the strip's end wall"),
-		DeadEnd.ContainsByPredicate([](const FLevelChamfer& Chamfer) { return CenterDistance(Chamfer) < 1e-4; }));
+	TestEqual(TEXT("Dead end: a strip the whole length of the cell"), DeadEnd.Num(), 2);
+	for (const FLevelChamfer& Chamfer : DeadEnd)
+	{
+		TestEqual(TEXT("Dead end: the strip is one face wide"), CenterDistance(Chamfer), 0.5, 1e-4);
+	}
 
 	for (int32 OpenMask = 1; OpenMask < HexFaces::AllFaces; ++OpenMask)
 	{
@@ -89,6 +107,7 @@ bool FLevelRoomsCorridorOutlineTest::RunTest(const FString& Parameters)
 		for (const FLevelChamfer& Chamfer : Chamfers)
 		{
 			TestTrue(FString::Printf(TEXT("Mask %d: chamfer inside the cell"), OpenMask), Chamfer.Start.Size() <= 1.0 + 1e-6 && Chamfer.End.Size() <= 1.0 + 1e-6);
+			TestEqual(FString::Printf(TEXT("Mask %d: a chamfer cuts off one corner"), OpenMask), CornersCutOff(Chamfer), 1);
 		}
 		const TArray<FLevelChamfer> Rotated = LevelCorridorOutline::GetChamfers(HexFaces::RotateMask(OpenMask, 1));
 		TestEqual(FString::Printf(TEXT("Mask %d: rotating the faces keeps the chamfer count"), OpenMask), Rotated.Num(), Chamfers.Num());
