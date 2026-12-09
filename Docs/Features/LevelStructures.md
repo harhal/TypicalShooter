@@ -164,7 +164,7 @@
 
 ### План итераций
 - [ ] D1. Каст в `OnItemsContainerOpened` / `BP_HUD.SetContainer` — к `ItemsContainer` — тест: `TypicalShooter.LevelStructures.ShopGrid` (PIE)
-- [ ] D2–D3. Шапка контейнера: модель подписи (`IItemsContainer_Model`), подсказка, вид над сеткой — тест: `TypicalShooter.Shop.Caption`
+- [x] D2–D3. Шапка контейнера: модель подписи (`IItemsContainer_Model`), подсказка, вид над сеткой — тест: `TypicalShooter.Shop.Caption`
 - [x] D4. Скосы по одному углу — тест: `TypicalShooter.LevelRooms.CorridorOutline` (обновить)
 - [x] D5–D6. Декор чаще, глубина / ширина ниш — тесты: `LevelRooms.CorridorDecor`, `LevelRooms.CorridorDecorBuilt`
 - [x] D7. Минимальная плотность, колонны в центре клетки — тест: `LevelRooms.Cover.MinDensity`
@@ -262,6 +262,16 @@
   каждое событие раскладки: пока не продано и `JunkPrice::PickPayment` не пусто — `bSold` (сначала: изменения ниже
   снова зовут обработчик), одной пачкой (`FScopedLayoutBatch`) убирает оплату и кладёт товар в свободную клетку. Дальше —
   обычный контейнер.
+- **Шапка над сеткой** (D2, D3; `UI/ItemsContainer/ItemsContainerCaption.h`, `UI/Slate/ContainerCaption.h`): модель
+  контейнера отдаёт `IItemsContainer_Model::GetCaption()` (`FItemsContainerCaption`: заголовок, строка, подсказка; по
+  умолчанию пусто) и, если шапка меняется не только вместе с предметами, `GetCaptionChangedDelegate()`. Презентер
+  спрашивает её при сборке вида, после каждого добавления / удаления предмета и по делегату и отдаёт
+  `IItemsContainer_View::SetCaption`; `SInventoryGrid` хранит её и шлёт `OnCaptionChanged`, а `UInventoryGridWidget`
+  ставит `SContainerCaption` (заголовок — Heading / золотой, строка — Body, подсказка — Small / тусклый, с переносом;
+  пустая шапка свёрнута) **над** сеткой, вне её геометрии (попадание мыши по клеткам считается от центра сетки).
+  `ALevelShopOffer::GetCaption`: товар; «Price: Scrap 1/2 + Sulfur 0/1» (`JunkPrice::DescribeProgress` — сколько каждого
+  вида цены лежит внутри) и «Put the junk of the price here: it turns into the goods.»; после продажи — «Sold» и «Take
+  the goods.» (делегат — в `TrySell` и `OnRep_Sold`).
 
 - **Магазин в плане** (`LevelRoomShop.h`): `LevelRooms::PlaceShop` — после триггеров головоломок, до лифтов и укрытий;
   поток `Hash(сид уровня, "LevelRoomShop")`. Коридоры зоны `ShopZone` (нет таких или -1 — все) в случайном порядке;
@@ -372,6 +382,9 @@
   ценой; лом + аптечка + лом — не продано, ничего не взято; + сера — продано: лом и сера ушли, душа лежит, аптечка
   осталась, имя «sold»; ещё хлам на цену — второй продажи нет; второе предложение (батарея за сплетню) — лишний лом
   остаётся, сплетня уходит.
+- `TypicalShooter.Shop.Caption` (`ShopCaptionTest.cpp`, голый мир, презентер + `SInventoryGrid`) — прогресс цены
+  «Scrap 0/2 + Sulfur 0/1»; шапка предложения: товар, цена 0/2 → 1/2 после лома, подсказка; после продажи — «Sold», товар
+  в заголовке; у обычного контейнера шапки нет; `SContainerCaption` свёрнут без шапки и виден с ней.
 - `TypicalShooter.LevelRooms.Shop` (`LevelRoomsShopTest.cpp`, 40 сидов) — уровень генерируется, ровно один магазин 1–2
   клетки, одна дверь — к коридору, `Unlocked`, зона коридора; с `ShopZone = 1` магазин в зоне 1.
 - `TypicalShooter.Shop.PriceRoll` (`ShopPriceRollTest.cpp`, 200 сидов) — единицы в диапазоне, видов 1..MaxKinds без

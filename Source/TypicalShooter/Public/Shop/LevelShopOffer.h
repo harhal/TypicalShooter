@@ -41,6 +41,10 @@ public:
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Trade; }
 	virtual FText GetInteractionName_Implementation() const override;
 
+	/** The goods, the price with how much of it lies inside, and how to trade (LevelStructures D2, D3). */
+	virtual FItemsContainerCaption GetCaption() const override;
+	virtual FSimpleMulticastDelegate* GetCaptionChangedDelegate() override { return &CaptionChanged; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -65,4 +69,6 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Sold)
 	bool bSold = false;
+
+	FSimpleMulticastDelegate CaptionChanged;
 };

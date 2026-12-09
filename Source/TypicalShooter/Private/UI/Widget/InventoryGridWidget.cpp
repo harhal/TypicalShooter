@@ -10,6 +10,8 @@
 #include "TypicalShooter.h"
 #include "UI/InventoryUISubsystem.h"
 #include "UI/ItemsContainer/ItemsContainer_Presenter.h"
+#include "UI/Slate/ContainerCaption.h"
+#include "Widgets/SBoxPanel.h"
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Style/HudStyle.h"
 
@@ -86,7 +88,21 @@ TSharedRef<SWidget> UInventoryGridWidget::RebuildWidget()
 	}
 	SyncSelection();
 
-	return SlateGrid.ToSharedRef();
+	// The caption sits over the grid, outside it: the grid's geometry stays the cells' (LevelStructures D2).
+	TSharedRef<SContainerCaption> Caption = SNew(SContainerCaption);
+	Caption->SetCaption(SlateGrid->GetCaption());
+	SlateGrid->OnCaptionChanged.AddSP(Caption, &SContainerCaption::SetCaption);
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot()
+		.AutoHeight()
+		[
+			Caption
+		]
+		+ SVerticalBox::Slot()
+		.AutoHeight()
+		[
+			SlateGrid.ToSharedRef()
+		];
 }
 
 void UInventoryGridWidget::BindOwningPawnInventory()

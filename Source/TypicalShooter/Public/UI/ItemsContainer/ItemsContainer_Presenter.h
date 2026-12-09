@@ -61,6 +61,7 @@ private:
 	void BindPowerGrid();
 	void UnbindPowerGrid();
 	void UpdatePowerGridView() const;
+	void UpdateCaptionView() const;
 	void RebuildView();
 	void AddItemToView(const UInventoryItem* Item, const FHhAxialCoord& Location);
 
@@ -75,6 +76,7 @@ private:
 
 	TWeakObjectPtr<UPowerGridComponent> PowerGrid;
 	FDelegateHandle PowerGridChangedHandle;
+	FDelegateHandle CaptionChangedHandle;
 
 	/** Item presenters by view slot; UPROPERTY keeps them alive. */
 	UPROPERTY()

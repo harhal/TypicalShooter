@@ -32,6 +32,10 @@ void UItemsContainer_Presenter::SetModel(const TScriptInterface<IItemsContainer_
 		Model->GetItemAddedDelegate().AddUObject(this, &UItemsContainer_Presenter::OnItemAdded);
 		Model->GetItemRemovedDelegate().AddUObject(this, &UItemsContainer_Presenter::OnItemRemoved);
 		Model->GetItemMovedDelegate().AddUObject(this, &UItemsContainer_Presenter::OnItemMoved);
+		if (FSimpleMulticastDelegate* CaptionChanged = Model->GetCaptionChangedDelegate())
+		{
+			CaptionChangedHandle = CaptionChanged->AddWeakLambda(this, [this]() { UpdateCaptionView(); });
+		}
 	}
 	BindPowerGrid();
 
@@ -95,7 +99,12 @@ void UItemsContainer_Presenter::UnbindModel()
 		Model->GetItemAddedDelegate().RemoveAll(this);
 		Model->GetItemRemovedDelegate().RemoveAll(this);
 		Model->GetItemMovedDelegate().RemoveAll(this);
+		if (FSimpleMulticastDelegate* CaptionChanged = Model->GetCaptionChangedDelegate())
+		{
+			CaptionChanged->Remove(CaptionChangedHandle);
+		}
 	}
+	CaptionChangedHandle.Reset();
 	UnbindPowerGrid();
 	Model = nullptr;
 }
@@ -114,6 +123,7 @@ void UItemsContainer_Presenter::RebuildView()
 
 	PinnedView->ClearInventoryItems();
 	UpdatePowerGridView();
+	UpdateCaptionView();
 
 	if (!IsValid(Model.GetObject()))
 	{
@@ -151,6 +161,7 @@ void UItemsContainer_Presenter::AddItemToView(const UInventoryItem* Item, const 
 void UItemsContainer_Presenter::OnItemAdded(const UInventoryItem* Item, const FHhAxialCoord& Location)
 {
 	AddItemToView(Item, Location);
+	UpdateCaptionView();
 }
 
 void UItemsContainer_Presenter::OnItemRemoved(const UInventoryItem* Item)
@@ -170,6 +181,7 @@ void UItemsContainer_Presenter::OnItemRemoved(const UInventoryItem* Item)
 	}
 
 	OnItemViewRemoved.Broadcast(const_cast<UInventoryItem*>(Item));
+	UpdateCaptionView();
 }
 
 void UItemsContainer_Presenter::OnItemMoved(const UInventoryItem* Item, const FHhAxialCoord& Location, const FHhAxialCoord& PrevLocation)
@@ -223,5 +235,13 @@ void UItemsContainer_Presenter::UpdatePowerGridView() const
 	{
 		const UPowerGridComponent* Grid = PowerGrid.Get();
 		PinnedView->SetPowerGrid(Grid ? PowerGridDisplay::Build(*Grid) : FPowerGridDisplay());
+	}
+}
+
+void UItemsContainer_Presenter::UpdateCaptionView() const
+{
+	if (const TSharedPtr<IItemsContainer_View> PinnedView = View.Pin())
+	{
+		PinnedView->SetCaption(IsValid(Model.GetObject()) ? Model->GetCaption() : FItemsContainerCaption());
 	}
 }

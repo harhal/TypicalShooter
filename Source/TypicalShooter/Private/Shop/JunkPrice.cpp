@@ -50,6 +50,32 @@ bool JunkPrice::CanPay(const TArray<FJunkAmount>& Price, const TArray<UInventory
 	return PickPayment(Price, Items).Num() == Total;
 }
 
+FText JunkPrice::DescribeProgress(const TArray<FJunkAmount>& Price, const TArray<UInventoryItem*>& Items)
+{
+	const TStaticArray<int32, JunkItems::KindCount> Needed = JunkPriceImpl::GetNeeded(Price);
+	TStaticArray<int32, JunkItems::KindCount> Held(InPlace, 0);
+	for (const UInventoryItem* Item : Items)
+	{
+		if (const TOptional<EJunkKind> Kind = JunkItems::GetKind(Item))
+		{
+			++Held[static_cast<int32>(*Kind)];
+		}
+	}
+	TArray<FText> Parts;
+	TSet<EJunkKind> Listed;
+	for (const FJunkAmount& Amount : Price)
+	{
+		const int32 Kind = static_cast<int32>(Amount.Kind);
+		if (Needed[Kind] > 0 && !Listed.Contains(Amount.Kind))
+		{
+			Listed.Add(Amount.Kind);
+			Parts.Add(FText::Format(LOCTEXT("Progress", "{0} {1}/{2}"), JunkItems::GetKindName(Amount.Kind), FText::AsNumber(Held[Kind]),
+				FText::AsNumber(Needed[Kind])));
+		}
+	}
+	return FText::Join(LOCTEXT("Separator", " + "), Parts);
+}
+
 FText JunkPrice::Describe(const TArray<FJunkAmount>& Price)
 {
 	TArray<FText> Parts;

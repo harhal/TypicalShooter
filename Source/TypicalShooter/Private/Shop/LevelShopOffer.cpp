@@ -56,6 +56,26 @@ FText ALevelShopOffer::GetInteractionName_Implementation() const
 		JunkPrice::Describe(Price));
 }
 
+FItemsContainerCaption ALevelShopOffer::GetCaption() const
+{
+	FItemsContainerCaption Caption;
+	Caption.Title = GoodsName;
+	if (bSold)
+	{
+		Caption.Detail = NSLOCTEXT("TypicalShooter", "LevelShopOfferCaptionSold", "Sold");
+		Caption.Hint = NSLOCTEXT("TypicalShooter", "LevelShopOfferHintSold", "Take the goods.");
+		return Caption;
+	}
+	TArray<UInventoryItem*> Items;
+	for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : InventoryComponent->GetPlacedItems())
+	{
+		Items.Add(Placed.Key);
+	}
+	Caption.Detail = FText::Format(NSLOCTEXT("TypicalShooter", "LevelShopOfferCaptionPrice", "Price: {0}"), JunkPrice::DescribeProgress(Price, Items));
+	Caption.Hint = NSLOCTEXT("TypicalShooter", "LevelShopOfferHint", "Put the junk of the price here: it turns into the goods.");
+	return Caption;
+}
+
 void ALevelShopOffer::BeginPlay()
 {
 	Super::BeginPlay();
@@ -84,6 +104,7 @@ void ALevelShopOffer::TrySell()
 	}
 	// Set first: the changes below fire layout events that come back here.
 	bSold = true;
+	CaptionChanged.Broadcast();
 	UInventoryComponent::FScopedLayoutBatch Batch(InventoryComponent);
 	for (const UInventoryItem* Item : Payment)
 	{
@@ -99,6 +120,7 @@ void ALevelShopOffer::TrySell()
 void ALevelShopOffer::OnRep_Sold()
 {
 	UpdateBody();
+	CaptionChanged.Broadcast();
 }
 
 void ALevelShopOffer::UpdateBody()
