@@ -9,6 +9,7 @@
 #include "Enemies/Coordination/EnemySectors.h"
 #include "Enemies/Coordination/EnemyTokenCount.h"
 #include "Enemies/Coordination/EnemyTokenPool.h"
+#include "Enemies/Cover/EnemyCoverChoice.h"
 #include "Enemies/Cover/EnemyCoverSpots.h"
 #include "Enemies/Tactics/EnemyReposition.h"
 #include "Enemies/Tactics/EnemyThreat.h"
@@ -57,6 +58,10 @@ public:
 	/** Where enemies stand next to arena cover (enemy tactics R6). */
 	UPROPERTY(Config, EditAnywhere, Category = "Cover", meta = (ShowOnlyInnerProperties))
 	FEnemyCoverSpotSettings CoverSpots;
+
+	/** Which cover spot an enemy takes (enemy tactics R8). */
+	UPROPERTY(Config, EditAnywhere, Category = "Cover", meta = (ShowOnlyInnerProperties))
+	FEnemyCoverScoreSettings CoverScore;
 
 	/** Wounded enemies retreat (enemy tactics R4). */
 	UPROPERTY(Config, EditAnywhere, Category = "Tactics", meta = (ShowOnlyInnerProperties))

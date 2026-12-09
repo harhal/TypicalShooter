@@ -1,6 +1,6 @@
 # Тактика и типы противников: укрытия, понятные состояния, реакции, новые типы
 
-**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): блок A готов (итерации 1–4 из 25): враг держит точку и меняет её только по причине, сбивается сильным уроном, раненый отступает; состояние и причина видны в отладке. Блок B начат: точки укрытий и их реестр (итерации 5–6).
+**Статус:** 🟡 в работе (ветка `feature/enemy-tactics`): блок A готов (итерации 1–4 из 25): враг держит точку и меняет её только по причине, сбивается сильным уроном, раненый отступает; состояние и причина видны в отладке. Блок B начат: точки укрытий, их реестр и выбор точки (итерации 5–7).
 
 ## Что это
 Следующая итерация [врагов](Enemies.md) и [координатора](EnemyCoordination.md). Враги перестают дёргаться:
@@ -154,7 +154,7 @@
 - [x] 5. Точки укрытия из геометрии `ALevelCover`: стороны, вид, точки выглядывания (R6) — тест:
   `TypicalShooter.Enemies.Cover.Spots.*`
 - [x] 6. Реестр укрытий: регистрация, резерв, разрушение (R7) — тест: `TypicalShooter.Enemies.Cover.Registry.*`
-- [ ] 7. Оценка и выбор точки: защита от цели, полоса, сектор, путь (R8) — тест: `TypicalShooter.Enemies.Cover.Score.*`
+- [x] 7. Оценка и выбор точки: защита от цели, полоса, сектор, путь (R8) — тест: `TypicalShooter.Enemies.Cover.Score.*`
 - [ ] 8. Контроллер занимает укрытие по `CoverUse` роли; «под огнём» (`UnderFireTime`, R4); обход и разрушение как
   причины (R9, R11) — тест:
   `TypicalShooter.Enemies.Cover.Take*`
@@ -234,12 +234,19 @@
   `GetFreeSpots(Requester)` — свободные точки (своя тоже), `Reserve` (одна точка на врага, прежняя освобождается; занятая
   другим или исчезнувшая — отказ), `Release`, `GetReservation`, `IsReservationValid` (укрытие стоит), `FindSpot`.
   Резервы уничтоженных врагов не мешают и вычищаются при следующем `Reserve`. Проекция на навмеш — при выборе точки.
+- **Выбор точки** (`Enemies/Cover/EnemyCoverChoice.h`, R8): `FEnemyCoverRequest` {враг, цель, глаза цели, полоса, сектор}.
+  `Score` (меньше — лучше; нет значения — не подходит): точка в полосе и смотрит от цели (цель не дальше `ProtectAngle`
+  от направления «за укрытие»); вес = `SectorWeight` × отклонение от сектора / 180° + `TravelWeight` × путь / 10 м −
+  `PeekSightBonus`, если из точки выглядывания видно цель. `PickBest` проверяет мир только у прошедших `Score`.
+  `FindBest` (свободные точки реестра): линия Visibility от глаз цели к глазам спрятанного (`HiddenEyeHeightLow` сидя /
+  `HiddenEyeHeightHigh` стоя) упирается в **само** укрытие; точка проецируется на навмеш и до неё есть путь (без
+  навданных — любая); видимость цели из точки выглядывания на высоте `PeekEyeHeight`.
 
 ## Настройка контента
 - Сбивание врага: компонент `Stagger` в BP врага → `Settings` (`bEnabled`, `Threshold`, `Window`, `Duration`, `Cooldown`).
 - Удержание точки и отступление: Project Settings → Game → Enemy Coordination → Tactics (`MinHoldTime`, `LostSightTime`,
   `BandTolerance`, `RetreatHealthFraction`, `RetreatBandShare`); отступает ли класс — `bCanRetreat` в BP врага
-  (Enemy → Tactics). Точки укрытий: там же → Cover (`StandOff`, `SpotSpacing`, `PeekStep`).
+  (Enemy → Tactics). Точки укрытий и их выбор: там же → Cover (`StandOff`, `SpotSpacing`, `PeekStep`, `ProtectAngle`, веса, высоты глаз).
 
 ## Тесты
 - `TypicalShooter.Enemies.Tactics.Reposition.*` — чистая логика R1: первая точка, удержание без причины, полоса с
@@ -257,6 +264,8 @@
   `.FromLevelCover` (голый мир) — форма из `ALevelCover`, у разрушенного точек нет.
 - `TypicalShooter.Enemies.Cover.Registry.CollectsCovers` / `.Reserve` / `.BrokenCover` (голый мир) — точки всех укрытий
   (и появившихся позже), одна точка на врага, освобождение при смерти, разрушенное / уничтоженное укрытие.
+- `TypicalShooter.Enemies.Cover.Score.Band` / `.FacesAway` / `.Prefers` / `.PickBest` — чистая оценка; `.World` (голый мир)
+  — за половинной плитой выбирается дальняя от цели сторона, цель сверху (с балкона) — точки нет.
 
 ## Ограничения и грабли
 - `TypicalShooter.Enemies.Coordination.Flow` падает в полном headless-прогоне `TypicalShooter.+HarhalHexagonalGrid.`

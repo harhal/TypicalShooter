@@ -1,0 +1,75 @@
+// Which cover spot an enemy takes (enemy tactics R8). A spot qualifies when it is in the enemy's band, faces away from
+// the target (the target within ProtectAngle behind the cover), and the world checks pass: the cover itself blocks the
+// line from the target's eyes to the hidden enemy, and the spot is on the navmesh with a path to it. The best one has
+// the lowest score: off-sector angle + walk length - bonus when the target is in sight from a peek point.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Enemies/Cover/EnemyCoverSubsystem.h"
+#include "EnemyCoverChoice.generated.h"
+
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FEnemyCoverScoreSettings
+{
+	GENERATED_BODY()
+
+	/** The target may be this far off straight behind the cover (seen from the spot). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", ClampMax = "90", Units = "deg"))
+	float ProtectAngle = 60.f;
+
+	/** Score per 180 degrees off the role's sector. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0"))
+	float SectorWeight = 1.f;
+
+	/** Score per 10 m of walk. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0"))
+	float TravelWeight = 1.f;
+
+	/** Score taken off when the target is in sight from a peek point. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0"))
+	float PeekSightBonus = 0.5f;
+
+	/** Eyes of a hidden enemy above the floor: crouched behind a half cover / standing behind a full one. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", Units = "cm"))
+	float HiddenEyeHeightLow = 70.f;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", Units = "cm"))
+	float HiddenEyeHeightHigh = 150.f;
+
+	/** Eyes of a peeking enemy above the floor. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", Units = "cm"))
+	float PeekEyeHeight = 150.f;
+};
+
+struct FEnemyCoverRequest
+{
+	FVector Self = FVector::ZeroVector;
+	FVector Target = FVector::ZeroVector;
+	FVector TargetEyes = FVector::ZeroVector;
+	float MinDistance = 0.f;
+	float MaxDistance = 0.f;
+	/** Yaw around the target the coordinator gave the enemy. */
+	TOptional<float> SectorYaw;
+	/** Ignored by the line checks (the target's own pawn). */
+	const AActor* TargetActor = nullptr;
+};
+
+namespace EnemyCoverChoice
+{
+	/** Lower is better; unset: out of the band or not facing away from the target. */
+	TYPICALSHOOTER_API TOptional<float> Score(const FEnemyCoverSpot& Spot, const FEnemyCoverRequest& Request, bool bPeekSeesTarget,
+		const FEnemyCoverScoreSettings& Settings);
+
+	/**
+	 * The best candidate passing Check (world checks; may move the spot, e.g. onto the navmesh, and tells whether the
+	 * target is in sight from a peek point). Check runs only on candidates that pass Score, best first.
+	 */
+	TYPICALSHOOTER_API TOptional<FEnemyCoverCandidate> PickBest(const TArray<FEnemyCoverCandidate>& Candidates,
+		const FEnemyCoverRequest& Request, const FEnemyCoverScoreSettings& Settings,
+		TFunctionRef<bool(FEnemyCoverCandidate&, bool& bOutPeekSees)> Check);
+
+	/** PickBest over the registry's free spots for Requester, with line of sight and navmesh checks. */
+	TYPICALSHOOTER_API TOptional<FEnemyCoverCandidate> FindBest(UWorld& World, const AActor* Requester, const FEnemyCoverRequest& Request,
+		const FEnemyCoverScoreSettings& Settings);
+}
