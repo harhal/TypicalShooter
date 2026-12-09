@@ -4,7 +4,7 @@
 
 #include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelBuilder.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
@@ -56,7 +56,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		// puzzle, an elevator's after its boss.
 		if (Reward.Arena == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
 		{
-			Arena->Rewards.Add({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, ALevelBuilder::MakeContainerSeed(Layout.Seed, Index)});
+			Arena->Rewards.Add({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index)});
 		}
 	}
 	Arena->LootTable = Biome->LootTable;
@@ -89,7 +89,7 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	{
 		return Reward.Arena == Spot.Arena && Reward.Kind == ELevelRewardKind::Elevator;
 	});
-	Elevator->Reward = {Geometry.GetCellLocation(Cell), Spot.Quality, ALevelBuilder::MakeContainerSeed(Layout.Seed, RewardIndex)};
+	Elevator->Reward = {Geometry.GetCellLocation(Cell), Spot.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, RewardIndex)};
 	Elevator->LootTable = Biome->LootTable;
 	Elevator->LootLevel = GetLootLevel();
 	Elevator->ContainerClass = Biome->ContainerClass.LoadSynchronous();

@@ -15,7 +15,7 @@
 #include "GameFramework/DefaultPawn.h"
 #include "GameFramework/PlayerController.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelBuilder.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/LevelExit.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelArena.h"
@@ -115,7 +115,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
 	Fixture.Tick(0.05f);
 	TestEqual(TEXT("Next level"), Builder->GetLevelNumber(), 1);
-	TestEqual(TEXT("Seed = hash(run seed, level, exit)"), Builder->GetLayout().Seed, ALevelBuilder::MakeLevelSeed(7, 1, 0));
+	TestEqual(TEXT("Seed = hash(run seed, level, exit)"), Builder->GetLayout().Seed, LevelSeeds::MakeLevelSeed(7, 1, 0));
 	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);
 	TestFalse(TEXT("Old pieces are gone"), OldPiece.IsValid());
 	TestEqual(TEXT("The player stands in the new entrance"), Builder->GetGeometry().FindCell(Player->GetActorLocation()),
@@ -352,7 +352,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
 	Fixture.Tick(0.05f);
 	TestEqual(TEXT("The elevator leads on"), Builder->GetLevelNumber(), 1);
-	TestEqual(TEXT("Seed of exit 1"), Builder->GetLayout().Seed, ALevelBuilder::MakeLevelSeed(5, 1, 1));
+	TestEqual(TEXT("Seed of exit 1"), Builder->GetLayout().Seed, LevelSeeds::MakeLevelSeed(5, 1, 1));
 	return true;
 }
 

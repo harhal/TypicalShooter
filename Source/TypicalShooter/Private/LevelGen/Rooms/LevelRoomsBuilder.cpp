@@ -1,4 +1,4 @@
-﻿#include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "EngineUtils.h"
 #include "Net/UnrealNetwork.h"
@@ -9,7 +9,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelBuilder.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelGeometry.h"
@@ -304,7 +304,7 @@ void ALevelRoomsBuilder::TravelThroughPendingExit()
 	}
 	++LevelNumber;
 	UE_LOG(LogTypicalShooter, Log, TEXT("Room level %d through exit %d"), LevelNumber, ExitIndex);
-	GenerateAndBuild(ALevelBuilder::MakeLevelSeed(RunSeed, LevelNumber, ExitIndex));
+	GenerateAndBuild(LevelSeeds::MakeLevelSeed(RunSeed, LevelNumber, ExitIndex));
 }
 
 FVector ALevelRoomsBuilder::GetEntranceLocation() const

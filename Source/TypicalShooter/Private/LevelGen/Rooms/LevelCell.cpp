@@ -1,7 +1,6 @@
 #include "LevelGen/Rooms/LevelCell.h"
 
 #include "HhGridFunctions.h"
-#include "LevelGen/LevelLayoutPoints.h"
 
 FString FLevelCell::ToString() const
 {
@@ -65,7 +64,12 @@ bool FLevelCellSpace::Contains(const FLevelCell& Cell) const
 
 TArray<FLevelCell> FLevelCellSpace::GetCells() const
 {
-	const TArray<FHhAxialCoord> Region = LevelLayout::MakeRegion(Radius);
+	TArray<FHhAxialCoord> Region;
+	const int32 Count = UHhGridFunctions::GetHexSpiralLength(FMath::Max(Radius, 0));
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		Region.Add(UHhGridFunctions::MakeHexAxialCoordFromSpiral(Index));
+	}
 	TArray<FLevelCell> Cells;
 	Cells.Reserve(Region.Num() * LayerCount);
 	for (int32 Layer = 0; Layer < LayerCount; ++Layer)

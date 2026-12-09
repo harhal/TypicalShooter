@@ -14,7 +14,7 @@
 #include "UI/Widget/ExitHologramWidget.h"
 #include "Tests/ShootingTestFixture.h"
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelGenExitHologramTest, "TypicalShooter.LevelGen.Build.ExitHologram",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelGenExitHologramTest, "TypicalShooter.LevelGen.Exit.Hologram",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FLevelGenExitHologramTest::RunTest(const FString& Parameters)
 {

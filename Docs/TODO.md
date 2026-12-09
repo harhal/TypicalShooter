@@ -41,7 +41,7 @@
 ## Планы
 
 ### S
-- **Генерация уровней** ([LevelGeneration](Features/LevelGeneration.md)): иконки наград у выходов. Каркас голограммы
+- **Иконки наград у выходов** ([LevelRooms](Features/LevelRooms.md)). Каркас голограммы
   есть (`FLevelParams::RewardIcon`), но награды выходам пока никто не задаёт.
 
 ### M
@@ -122,8 +122,6 @@
 ### Решить
 - **Спринт по L3** не выключается сам при остановке. Нужно ли? ([Locomotion](Features/Locomotion.md))
 - **Неуязвимость** во время спавн-анимации врага ([Enemies](Features/Enemies.md)).
-- **Этап 2 генерации уровней** заменён [комнатами](Features/LevelRooms.md). Закрыть пункт в
-  [LevelGeneration](Features/LevelGeneration.md) или переписать оставшееся.
 
 ### Проверить
 - Отладочную отрисовку координации глазами в PIE ([EnemyCoordination](Features/EnemyCoordination.md)).

@@ -1,9 +1,8 @@
-// Parameters of a level (LevelGeneration R4): what an exit promises for the next level.
+// Parameters of a level: what an exit promises for the next level, and what clients build from.
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "LevelGen/LevelShapeParams.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelParams.generated.h"
 
@@ -35,9 +34,6 @@ struct TYPICALSHOOTER_API FLevelBuildInfo
 	/** Loot and enemy level (Run R7, R8). */
 	UPROPERTY(BlueprintReadOnly, Category = "Level")
 	int32 Level = 1;
-
-	UPROPERTY(BlueprintReadOnly, Category = "Level")
-	FLevelShapeParams Shape;
 
 	/** Layered levels (ALevelRoomsBuilder). */
 	UPROPERTY(BlueprintReadOnly, Category = "Level")
@@ -78,9 +74,6 @@ struct TYPICALSHOOTER_API FLevelParams
 	/** Reward icon on the exit hologram (R16); none = no hologram. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
 	TObjectPtr<UTexture2D> RewardIcon;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
-	FLevelShapeParams Shape;
 
 	/** Layered levels (ALevelRoomsBuilder). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
