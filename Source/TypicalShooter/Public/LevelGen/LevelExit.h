@@ -52,7 +52,7 @@ public:
 	/** Sign over the door: destination and state, in the destination biome's colour (R16). */
 	UTextRenderComponent* GetSign() const { return Sign; }
 
-	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Open; }
+	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Enter; }
 	/** Server: an open exit fires the used delegate; a closed one does nothing. */
 	virtual void Interact_Implementation(EInteractionType InteractionType) override;
 	/** "<biome> · <reward>", with "(locked)" while closed. */

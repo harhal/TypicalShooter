@@ -130,6 +130,30 @@ void UInteractionComponent::GetViewPoint(FVector& OutLocation, FVector& OutDirec
 	OutDirection = Rotation.Vector();
 }
 
+FText UInteractionComponent::GetActionLabel(const EInteractionType Type)
+{
+	switch (Type)
+	{
+	case EInteractionType::Open: return NSLOCTEXT("Interaction", "ActionOpen", "OPEN");
+	case EInteractionType::Trade: return NSLOCTEXT("Interaction", "ActionTrade", "TRADE");
+	case EInteractionType::Press: return NSLOCTEXT("Interaction", "ActionPress", "PRESS");
+	case EInteractionType::Insert: return NSLOCTEXT("Interaction", "ActionInsert", "POWER");
+	case EInteractionType::Enter: return NSLOCTEXT("Interaction", "ActionEnter", "ENTER");
+	default: return FText::GetEmpty();
+	}
+}
+
+FText UInteractionComponent::GetCandidateLabel(AActor* Actor)
+{
+	const FText Name = GetCandidateName(Actor);
+	if (Name.IsEmpty())
+	{
+		return Name;
+	}
+	const FText Action = GetActionLabel(IPlayerInteractive::Execute_GetInteractionType(Actor));
+	return Action.IsEmpty() ? Name : FText::Format(NSLOCTEXT("Interaction", "RowLabel", "{0} · {1}"), Action, Name);
+}
+
 FText UInteractionComponent::GetCandidateName(AActor* Actor)
 {
 	if (!GetInteractionAPI(Actor))

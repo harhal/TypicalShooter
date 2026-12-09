@@ -194,7 +194,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   character does an async sphere overlap on `ECC_GameTraceChannel2` ("PlayerInteraction") every tick and keeps the
   `IPlayerInteractive` actors in reach as ordered **candidates** (`InteractionCandidates::Score` = weighted camera
   distance + view angle) with a selection (`TInteractionSelection`: follows the first, `StepSelection` pins it to an
-  actor, clamps at the ends). Names: `IPlayerInteractive::GetInteractionName` (container: `DisplayName`).
+  actor, clamps at the ends). Names: `IPlayerInteractive::GetInteractionName` (container: `DisplayName`); a row reads
+  `GetCandidateLabel` = action of `GetInteractionType` (OPEN / TRADE / PRESS / POWER / ENTER) + name.
   HUD list `UInteractionListWidget` (`BP_InteractionHint`, rows `UInteractionListRowWidget` = `BP_InteractionItem` +
   `BP_KeyHint`): a drum (`InteractionListLayout`, selected row fixed, translucent edges, rows slide), hidden while
   the inventory is open; key hint E / X by the last used device; the selected actor gets an outline

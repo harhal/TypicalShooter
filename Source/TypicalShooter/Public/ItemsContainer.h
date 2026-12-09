@@ -33,6 +33,7 @@ public:
 	virtual void RequestTransferItem(UInventoryItem* Item, const TScriptInterface<IItemsContainer_Model>& Target, const FHhAxialCoord& Location) override;
 
 	// IPlayerInteractive
+	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Open; }
 	virtual FText GetInteractionName_Implementation() const override;
 
 	/** Name in the interaction list. */

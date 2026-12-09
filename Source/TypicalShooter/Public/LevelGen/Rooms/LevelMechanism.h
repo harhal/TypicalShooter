@@ -47,6 +47,7 @@ public:
 	void Refresh();
 
 	/** "Mechanism · needs a soul" / "Mechanism · active". */
+	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Insert; }
 	virtual FText GetInteractionName_Implementation() const override;
 
 protected:

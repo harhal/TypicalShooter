@@ -33,10 +33,12 @@
 - R8. Выбранный актор подсвечивается в мире (custom depth stencil + post-process контур); подсветка снимается при
   смене выбора, выпадении из списка и открытии инвентаря.
 - R9. Всё клиентское (локальный UI); серверная проверка доступа к контейнеру (`CanAccessInventory`) не меняется.
+- R10. В каждой строке перед именем — что сделает E: «OPEN · Container», «TRADE · …» (предложение магазина), «PRESS · …»
+  (кнопка головоломки), «POWER · …» (механизм), «ENTER · …» (выход). Тип без действия (`None`) — только имя.
 
 **Вне рамок:** новые типы взаимодействия, взаимодействие мышью по строке, ребайнд клавиш, мультиплеерная проверка.
 
-**Открытые вопросы:** нужно ли показывать тип действия («Открыть») в строке — пока нет.
+**Открытые вопросы:** нет (тип действия в строке — R10, 2026-12-09).
 
 ## План итераций
 - [x] 1. Чистая функция сортировки кандидатов (`InteractionCandidates::Sort`, оценка R2) —
@@ -57,6 +59,8 @@
 - [x] 8. Плавный сдвиг строк (`ScrollAnimTime`) — тест: `TypicalShooter.Interaction.ListScroll` + ручная проверка
 - [x] 9. Подсветка выбранного актора (custom depth stencil в C++, post-process материал контура в контенте) —
   тест: `TypicalShooter.Interaction.Highlight` (stencil) + ручная проверка
+- [x] 10. Тип действия в строке: новые `EInteractionType`, у каждого интерактивного свой, подпись строки (R10) — тест:
+  `TypicalShooter.Interaction.ActionLabel`; `ListWidget` сверяет строки с подписью
 
 ## Как устроено
 - [`UInteractionComponent`](../../Source/TypicalShooter/Public/InteractionComponent.h) на
@@ -71,8 +75,11 @@
   актор выпал из списка. `GetCandidates` / `GetSelectedIndex` / `GetSelectedCandidate`;
   `GetCandidatesChangedDelegate` срабатывает, только когда поменялись порядок или выбор.
 - Интерфейс `IPlayerInteractive` (`GetInteractionType`, `Interact`, `GetInteractionName`), BlueprintNativeEvent — можно
-  реализовывать и в BP. `EInteractionType`: `None`, `Open`. Имя строки списка — `UInteractionComponent::GetCandidateName`:
+  реализовывать и в BP. `EInteractionType`: `None`, `Open` (контейнер), `Trade` (предложение магазина), `Press` (кнопка
+  головоломки), `Insert` (механизм, подпись POWER), `Enter` (выход); значения только дописываются в конец (их хранят
+  блюпринты). Имя — `UInteractionComponent::GetCandidateName`:
   `GetInteractionName`, а если пусто — имя актора; у `AItemsContainer` это `DisplayName` (по умолчанию «Container»).
+  Строка списка — `GetCandidateLabel` = `GetActionLabel(тип)` + « · » + имя.
 - `ATypicalShooterPlayerController::PrimaryInteract` (на `IA_Interact`):
   1. если контейнер уже открыт — закрывает инвентарь и контейнер;
   2. иначе берёт **выбранного** кандидата (`FindInteractionTarget` → `GetSelectedCandidate`) и вызывает `Interact`;
@@ -130,6 +137,8 @@
 - `TypicalShooter.Interaction.Component.*` (`InteractionComponentTest.cpp`, голый мир, настоящие async overlap) —
   только интерактивные акторы в радиусе, порядок и пересортировка при повороте, шаг, закрепление при повороте,
   сброс при уничтожении, делегат без лишних срабатываний.
+- `TypicalShooter.Interaction.ActionLabel` (`InteractionActionTest.cpp`, голый мир) — тип действия контейнера, предложения
+  магазина, механизма, кнопки и выхода, подпись строки «действие · имя», без действия / без актора.
 - `TypicalShooter.Interaction.Name` (`InteractionNameTest.cpp`) — имя контейнера по умолчанию, настроенное, откат на имя
   актора.
 - `TypicalShooter.Interaction.Flow` (`InteractionFlowTest.cpp`, PIE) — два контейнера рядом: D-pad вниз и колесо меняют
@@ -155,8 +164,7 @@
 
 ## Открытые задачи
 - [ ] Другие типы взаимодействия (подбор предмета с земли и т.п.).
-- [ ] Показывать тип действия («Открыть») в строке списка — если понадобится.
 - [ ] Мультиплеерная проверка выбора цели (клиент → `ServerTransferItem` с выбранным контейнером).
 
 ---
-_Сверено с кодом: 2026-12-07_
+_Сверено с кодом: 2026-12-09_

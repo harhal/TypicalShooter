@@ -72,7 +72,7 @@ namespace InteractionListTest
 			return Character ? Character->GetInteractionComponent() : nullptr;
 		}
 
-		/** Name of the candidate at Index, or empty. */
+		/** List row label of the candidate at Index ("<action> · <name>"), or empty. */
 		FString CandidateName(const int32 Index) const
 		{
 			const UInteractionComponent* Component = Interaction();
@@ -80,7 +80,7 @@ namespace InteractionListTest
 			{
 				return FString();
 			}
-			return UInteractionComponent::GetCandidateName(Component->GetCandidates()[Index].Get()).ToString();
+			return UInteractionComponent::GetCandidateLabel(Component->GetCandidates()[Index].Get()).ToString();
 		}
 
 		/** Per row: shown name, "-" for an empty row, "*" suffix when the key hint is shown. */

@@ -20,7 +20,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzle")
 	FText DisplayName = NSLOCTEXT("TypicalShooter", "ArenaButtonName", "Button");
 
-	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Open; }
+	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Press; }
 	/** Server: counts the button if armed. */
 	virtual void Interact_Implementation(EInteractionType InteractionType) override;
 	/** "Button" / "Button · pressed". */
