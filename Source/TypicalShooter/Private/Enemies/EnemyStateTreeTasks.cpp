@@ -44,7 +44,7 @@ void FEnemyShootTask::ExitState(FStateTreeExecutionContext& Context, const FStat
 	AEnemyAIController* Controller = EnemyStateTreeTasks::GetController<FInstanceDataType>(Context, *this);
 	if (AEnemyCharacter* Enemy = Controller ? Cast<AEnemyCharacter>(Controller->GetPawn()) : nullptr)
 	{
-		Enemy->SetFiring(false);
+		Enemy->StopAttack();
 		Controller->ReleaseAttackToken(); // leaving combat frees the token for the group (R6)
 	}
 }

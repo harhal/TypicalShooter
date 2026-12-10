@@ -97,6 +97,17 @@ public:
 	/** Band for Role: this class's override, else UEnemyCoordinationSettings::RoleBands. */
 	FEnemyDistanceBand GetRoleBand(EEnemyRole ForRole) const;
 
+	/**
+	 * Server, every AI update: what this type does about attacking Target. bMayAttack = the AI lets it (it holds the
+	 * group's attack token, is not hidden in cover, not staggered). The shooter fires while it may and CanAttack; other
+	 * types start their own (telegraphed) attacks (enemy tactics, block C).
+	 */
+	virtual void UpdateAttack(const AActor* Target, bool bMayAttack);
+
+	/** Server: drop the attack in progress (combat left, staggered, dead): the shooter releases the trigger, other types
+	 *  cancel their wind-up / channel. */
+	virtual void StopAttack();
+
 	/** Server: fire while CanShootAt(Target), otherwise release the attack. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Attack")
 	void UpdateFiring(const AActor* Target);

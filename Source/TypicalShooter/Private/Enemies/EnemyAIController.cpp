@@ -48,7 +48,8 @@ void AEnemyAIController::UpdateFire()
 		// The group's attack token first: an enemy without it holds fire even when it sees the target.
 		// Hidden in cover it holds fire; peeking it shoots (enemy tactics R10).
 		const bool bHiddenInCover = TacticalState == EEnemyTacticalState::InCover;
-		Enemy->SetFiring(HasAttackToken() && !bHiddenInCover && !Enemy->IsStaggered() && Enemy->CanAttack(Target));
+		// What attacking means is the type's (a shooter fires, others start a telegraphed attack).
+		Enemy->UpdateAttack(Target, HasAttackToken() && !bHiddenInCover && !Enemy->IsStaggered());
 	}
 }
 
@@ -202,7 +203,7 @@ void AEnemyAIController::StopCombat()
 	ReleaseAttackToken();
 	if (AEnemyCharacter* Enemy = GetEnemy())
 	{
-		Enemy->SetFiring(false);
+		Enemy->StopAttack();
 		Enemy->SetHasTarget(false);
 	}
 	StopMovement();

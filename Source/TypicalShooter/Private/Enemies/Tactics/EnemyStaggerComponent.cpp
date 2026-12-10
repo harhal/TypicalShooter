@@ -52,7 +52,7 @@ void UEnemyStaggerComponent::StartStagger()
 	if (AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(GetOwner()))
 	{
 		// The attack in progress stops at once (a burst is an active ability).
-		Enemy->SetFiring(false);
+		Enemy->StopAttack();
 		if (UAbilitySystemComponent* Asc = Enemy->GetAbilitySystemComponent())
 		{
 			Asc->CancelAllAbilities();

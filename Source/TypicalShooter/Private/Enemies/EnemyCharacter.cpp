@@ -209,6 +209,16 @@ bool AEnemyCharacter::CanShootAt(const AActor* Target) const
 	return !GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Params) || Hit.GetActor() == Target;
 }
 
+void AEnemyCharacter::UpdateAttack(const AActor* Target, const bool bMayAttack)
+{
+	SetFiring(bMayAttack && CanAttack(Target));
+}
+
+void AEnemyCharacter::StopAttack()
+{
+	SetFiring(false);
+}
+
 void AEnemyCharacter::UpdateFiring(const AActor* Target)
 {
 	SetFiring(CanShootAt(Target));
@@ -220,7 +230,7 @@ void AEnemyCharacter::Die()
 	{
 		return;
 	}
-	SetFiring(false);
+	StopAttack();
 	bDead = true;
 	Gas->CancelAllAbilities();
 
