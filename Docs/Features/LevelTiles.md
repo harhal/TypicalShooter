@@ -1,6 +1,6 @@
 # Заготовки тайлов уровня и их стили
 
-**Статус:** ⚪ описано, реализация не начата (ветка `feature/level-tiles`).
+**Статус:** 🟡 в работе (ветка `feature/level-tiles`): модель заготовок.
 
 ## Что это
 Инструмент для художника / дизайнера уровней: каждая часть геометрии комнат (пол, стена, проём, рампа, полоса
@@ -47,7 +47,7 @@
 - Отдельный редактор-вкладка (модуль `TypicalShooterEditor`) вместо актора-превью на карте — если актора окажется мало.
 
 ## План итераций
-- [ ] 1. `ELevelTileRole`, `ULevelTile`, `LevelTiles::Matches` (роль куска + фильтры) — тест `TypicalShooter.LevelTiles.Matches*`
+- [x] 1. `ELevelTileRole`, `ULevelTile`, `LevelTiles::Matches` (роль куска + фильтры) — тест `TypicalShooter.LevelTiles.Matches*`
 - [ ] 2. `ULevelTileSet`, `LevelTiles::Pick` (специфичные важнее, веса, детерминизм, пусто) — тест `LevelTiles.Pick*`
 - [ ] 3. Рефакторинг: выбор префаба куска строителя вынесен в отдельную функцию (без изменения поведения) — тесты `LevelRooms.*` зелёные
 - [ ] 4. Строитель берёт куски и ниши из `TileSet` с откатом на старые поля — тест `LevelTiles.BuilderUsesSet` (голый мир)
@@ -63,13 +63,17 @@
 - [ ] 14. Документ, CLAUDE.md, скриншот мастерской
 
 ## Как устроено
-_Заполняется по ходу итераций._
+- `ULevelTile` ([LevelTile.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTile.h)): роль `ELevelTileRole`,
+  префаб, вес, фильтры `RoomKinds` / `Layers`.
+- `LevelTiles` ([LevelTiles.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTiles.h)): `GetRole(piece)`
+  (полоса с `Door` = `DoorStripe`), `MakeQuery(piece)` → `FLevelTileQuery` {роль, тип комнаты, высота},
+  `Matches(tile, query)`. Ниши кусками не являются — их запрос строится отдельно (роль `Niche`, коридор).
 
 ## Настройка контента
 _Заполняется по ходу итераций._
 
 ## Тесты
-_Заполняется по ходу итераций._
+- `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `MatchesRoomKinds`, `MatchesLayers` — чистая логика.
 
 ## Ограничения и грабли
 
