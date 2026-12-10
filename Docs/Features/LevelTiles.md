@@ -54,8 +54,9 @@
 - [x] 4. Строитель берёт куски и ниши из `TileSet` с откатом на старые поля — тесты `LevelTiles.BuiltFromSet`, `BuiltSameTiles` (голый мир)
 - [x] 5. Тема: материалы для всех ролей — тесты `LevelTiles.ThemeMaterialPerRole`, `ThemeMaterialFallback`, `ThemeBlendRoles`
 - [x] 6. `ULevelTileStyle`, ссылки из биома и стиля арены — тесты `LevelTiles.StyleOverridesInline`, `StyleBuilt`
-- [ ] 7. `LevelTileEnvelope` + чистая проверка `LevelTileValidation::Check` — тесты `LevelTiles.Envelope*`, `Validate*`
-- [ ] 8. Замер префаба в мире, `IsDataValid` у заготовки / набора / стиля — тест `LevelTiles.MeasurePrefab` (голый мир)
+- [x] 7. `LevelTileEnvelope` + чистая проверка `LevelTileValidation::Check` — тесты `LevelTiles.Envelope*`, `Validate*`
+- [ ] 8a. Замер префаба в мире (`LevelTileMeasure`), проверка заготовки в мире, `ULevelTile::IsDataValid` — тесты `LevelTiles.MeasurePrefab`, `CheckInWorld`, `DataValidation`
+- [ ] 8b. Проверки набора (роли без общей заготовки, пустые ссылки) и стиля (материал без параметров `Theme.*`), их `IsDataValid` — тесты `LevelTiles.CheckSet`, `CheckStyle`
 - [ ] 9. Коммандлет `-run=ValidateLevelTiles` — ручная проверка (запуск на контенте, код выхода)
 - [ ] 10. Рефакторинг: спавн кусков и тема вынесены из строителя в `FLevelPieceSpawner` — тесты `LevelRooms.*` / `Run.*` зелёные
 - [ ] 11. `ALevelTilePreview` — тест `LevelTiles.TilePreview` (голый мир: префаб в трансформе куска, линии ячейки / грани)
@@ -86,6 +87,14 @@
 - Стиль `ULevelTileStyle` ([LevelTileStyle.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileStyle.h)) — ассет
   с одной `FLevelVisualTheme`. `ULevelBiome::Style` / `ULevelArenaStyle::TileStyle` заменяют встроенную `Theme`;
   строитель читает тему только через `GetTheme()` (куски, декор арен, триггеры головоломок, свет).
+- Габариты роли `LevelTileEnvelope::Get(role, geometry)` ([LevelTileEnvelope.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileEnvelope.h)) —
+  коробка в собственных координатах префаба (как его ставит строитель), запас — десятая часть тайла:
+  пол / решётка — гекс ячейки ± полслоя; рампа — ячейка, слой вверх; стена / проём / перила — грань, слой, толщина до
+  четверти тайла; полоса — от центра до грани, плоская; скос — 100 см (+40 на стыки) по Y, слой; ниша — за щелью (−X), слой.
+- `LevelTileValidation::Check(tile, measure?, geometry)` ([LevelTileValidation.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileValidation.h)):
+  ошибки — нет префаба, нет геометрии, геометрия вне габаритов (подсказка: pivot / масштаб), верх пола / решётки не на
+  Z = 0 (±5 см), пол / рампа / решётка не блокирует Pawn; предупреждения — вес 0, `Layers` не у скоса, коридорная роль
+  с `RoomKinds` без коридора. Без замера (`measure` = null) проверяются только префаб и фильтры.
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
@@ -102,6 +111,8 @@
 - `TypicalShooter.LevelTiles.ThemeMaterialPerRole`, `ThemeMaterialFallback`, `ThemeBlendRoles` — материалы темы по ролям.
 - `TypicalShooter.LevelTiles.StyleOverridesInline` — стиль-ассет вместо встроенной темы; `StyleBuilt` (голый мир):
   стены уровня в материале стиля биома, свет арен — в оттенке стиля арены.
+- `TypicalShooter.LevelTiles.EnvelopeFloor`, `EnvelopeFaces` — габариты ролей держат серые куски и ловят сдвинутый pivot /
+  масштаб; `ValidateGood`, `ValidatePrefab`, `ValidateGeometry`, `ValidateFilters` — проверки заготовки.
 
 ## Ограничения и грабли
 
