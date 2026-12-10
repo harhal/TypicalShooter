@@ -29,6 +29,11 @@ bool AEnemyAIController::UpdatePosition(const FEnemyStandSettings& Settings)
 		HoldStaggered();
 		return false;
 	}
+	if (GetEnemy()->IsAttackLocked())
+	{
+		StopMovement(); // the type's attack moves the body (a crouch, a lunge, the pause after it)
+		return false;
+	}
 	const double Now = GetWorld()->GetTimeSeconds();
 	TrackRetreat();
 	TrackFire();

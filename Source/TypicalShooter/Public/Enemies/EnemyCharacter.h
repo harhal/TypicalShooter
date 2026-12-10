@@ -108,6 +108,11 @@ public:
 	 *  cancel their wind-up / channel. */
 	virtual void StopAttack();
 
+	/** The attack holds the body (a wind-up, a lunge, the pause after it): the AI does not move this enemy meanwhile. */
+	virtual bool IsAttackLocked() const { return false; }
+
+	class UEnemyWeakSpotComponent* GetHeadWeakSpot() const { return HeadWeakSpot; }
+
 	/** Server: fire while CanShootAt(Target), otherwise release the attack. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Attack")
 	void UpdateFiring(const AActor* Target);

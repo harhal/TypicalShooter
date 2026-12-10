@@ -1,0 +1,159 @@
+// Tests for the cyber dog (enemy tactics R14, R23): the bite's reach and arc, the type's roles / bands / speed / low head,
+// the wind-up -> lunge -> bite -> recover cycle (committed once started), a step aside dodging the bite, no lunge without
+// leave or out of range, and a stop cancelling the wind-up.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Components/CapsuleComponent.h"
+#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyMeleeBite.h"
+#include "Enemies/Types/EnemyTelegraphComponent.h"
+#include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Shooting/SimpleDamageReceiverComponent.h"
+#include "Tests/EnemiesTestFixture.h"
+
+namespace EnemiesTypesMeleeTest
+{
+	struct FScene
+	{
+		AEnemyCyberDog* Dog = nullptr;
+		ACharacter* Target = nullptr;
+		USimpleDamageReceiverComponent* Receiver = nullptr;
+
+		explicit FScene(const ShootingTest::FWorldFixture& F, const float TargetDistance = 350.f)
+		{
+			EnemiesTest::SpawnFloor(F);
+			FActorSpawnParameters Params;
+			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			Dog = F.World->SpawnActor<AEnemyCyberDog>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
+			Target = F.World->SpawnActor<ACharacter>(FVector(TargetDistance, 0.f, 100.f), FRotator::ZeroRotator, Params);
+			Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
+			Receiver->RegisterComponent();
+			F.Tick(0.3f); // both stand on the floor
+		}
+
+		float Bitten() const { return Receiver->MaxDurability - Receiver->GetDurability(); }
+	};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesMeleeArcTest, "TypicalShooter.Enemies.Types.Melee.BiteArc", ShootingTest::Flags)
+bool FEnemiesTypesMeleeArcTest::RunTest(const FString& Parameters)
+{
+	using EnemyMeleeBite::CanBite;
+	const FVector Forward = FVector::ForwardVector;
+	TestTrue(TEXT("In front, in reach"), CanBite(FVector::ZeroVector, Forward, FVector(100.f, 0.f, 40.f), 130.f, 50.f));
+	TestTrue(TEXT("Slightly aside"), CanBite(FVector::ZeroVector, Forward, FVector(100.f, 60.f, 0.f), 130.f, 50.f));
+	TestFalse(TEXT("Too far"), CanBite(FVector::ZeroVector, Forward, FVector(200.f, 0.f, 0.f), 130.f, 50.f));
+	TestFalse(TEXT("Beside: out of the arc"), CanBite(FVector::ZeroVector, Forward, FVector(20.f, 110.f, 0.f), 130.f, 50.f));
+	TestFalse(TEXT("Behind"), CanBite(FVector::ZeroVector, Forward, FVector(-80.f, 0.f, 0.f), 130.f, 50.f));
+	TestTrue(TEXT("Right on top of it"), CanBite(FVector::ZeroVector, Forward, FVector(1.f, 0.f, 0.f), 130.f, 50.f));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesMeleeDefaultsTest, "TypicalShooter.Enemies.Types.Melee.Defaults", ShootingTest::Flags)
+bool FEnemiesTypesMeleeDefaultsTest::RunTest(const FString& Parameters)
+{
+	const AEnemyCyberDog* Dog = GetDefault<AEnemyCyberDog>();
+	const AEnemyCharacter* Shooter = GetDefault<AEnemyCharacter>();
+	TestTrue(TEXT("Pressure / Flank only"), Dog->AllowedRoles.Num() == 2 && Dog->AllowedRoles.Contains(EEnemyRole::Pressure)
+		&& Dog->AllowedRoles.Contains(EEnemyRole::Flank));
+	for (const EEnemyRole Role : {EEnemyRole::Pressure, EEnemyRole::Flank})
+	{
+		const FEnemyDistanceBand Band = Dog->GetRoleBand(Role);
+		TestTrue(TEXT("Band 0-150 cm"), Band.Min == 0.f && Band.Max == 150.f);
+	}
+	TestTrue(TEXT("Clearly faster than the shooter"),
+		Dog->GetCharacterMovement()->MaxWalkSpeed >= 1.5f * Shooter->GetCharacterMovement()->MaxWalkSpeed);
+	TestTrue(TEXT("Lower than the shooter"),
+		Dog->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() < 0.7f * Shooter->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight());
+	const UEnemyWeakSpotComponent* Head = Dog->GetHeadWeakSpot();
+	TestTrue(TEXT("Its head is a weak spot, at the front"), Head && Head->Kind == EEnemyWeakSpotKind::Head
+		&& Head->GetRelativeLocation().X > 0.f);
+	TestTrue(TEXT("The head lies within the capsule's reach (a capsule hit finds it)"), Head
+		&& Head->GetRelativeLocation().X + Head->GetUnscaledSphereRadius() <= Dog->GetCapsuleComponent()->GetUnscaledCapsuleRadius() + 1.f);
+	TestNotNull(TEXT("A telegraph"), Dog->GetTelegraph());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesMeleeLungeTest, "TypicalShooter.Enemies.Types.Melee.LungeBites", ShootingTest::Flags)
+bool FEnemiesTypesMeleeLungeTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesMeleeTest::FScene S(F);
+	AEnemyCyberDog* Dog = S.Dog;
+	TestTrue(TEXT("In leap range and sight"), Dog->CanAttack(S.Target));
+
+	Dog->UpdateAttack(S.Target, true);
+	TestEqual(TEXT("Crouches"), Dog->GetMeleeState(), EEnemyMeleeState::WindUp);
+	TestTrue(TEXT("Telegraphed"), Dog->GetTelegraph()->GetKind() == EEnemyTelegraphKind::WindUp);
+	TestTrue(TEXT("The AI leaves it alone"), Dog->IsAttackLocked());
+	const FVector Crouched = Dog->GetActorLocation();
+	F.Tick(Dog->WindUpTime * 0.5f);
+	Dog->UpdateAttack(S.Target, false);
+	TestEqual(TEXT("Committed: losing the token does not stop it"), Dog->GetMeleeState(), EEnemyMeleeState::WindUp);
+	TestTrue(TEXT("Stands still while crouching"), FVector::Dist2D(Dog->GetActorLocation(), Crouched) < 5.f);
+
+	F.Tick(Dog->WindUpTime * 0.5f + 0.05f);
+	TestEqual(TEXT("Lunges"), Dog->GetMeleeState(), EEnemyMeleeState::Lunge);
+	// The lunge ends at contact or after MaxLungeTime: step until it does, the pause starts there.
+	for (float Waited = 0.f; Dog->GetMeleeState() == EEnemyMeleeState::Lunge && Waited < Dog->MaxLungeTime + 0.1f; Waited += 1.f / 60.f)
+	{
+		F.Tick(1.f / 60.f);
+	}
+	TestEqual(TEXT("Recovers after the lunge"), Dog->GetMeleeState(), EEnemyMeleeState::Recover);
+	TestEqual(TEXT("Bitten once"), S.Bitten(), Dog->BiteDamage, 0.01f);
+	TestTrue(TEXT("Lunged close to the target"), FVector::Dist2D(Dog->GetActorLocation(), S.Target->GetActorLocation()) <= Dog->BiteReach);
+	const FVector Recovering = Dog->GetActorLocation();
+	F.Tick(Dog->RecoverTime * 0.8f);
+	TestTrue(TEXT("Still while recovering"), Dog->IsAttackLocked() && FVector::Dist2D(Dog->GetActorLocation(), Recovering) < 5.f);
+	F.Tick(Dog->RecoverTime * 0.2f + 0.1f);
+	TestEqual(TEXT("Ready again"), Dog->GetMeleeState(), EEnemyMeleeState::Idle);
+	TestEqual(TEXT("Still one bite"), S.Bitten(), Dog->BiteDamage, 0.01f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesMeleeDodgeTest, "TypicalShooter.Enemies.Types.Melee.StepAsideDodges", ShootingTest::Flags)
+bool FEnemiesTypesMeleeDodgeTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesMeleeTest::FScene S(F);
+	S.Dog->UpdateAttack(S.Target, true);
+	F.Tick(S.Dog->WindUpTime + 0.05f);
+	TestEqual(TEXT("Lunging"), S.Dog->GetMeleeState(), EEnemyMeleeState::Lunge);
+	S.Target->SetActorLocation(S.Target->GetActorLocation() + FVector(0.f, 250.f, 0.f)); // the player steps aside
+	F.Tick(S.Dog->MaxLungeTime + 0.1f);
+	TestEqual(TEXT("The lunge ends anyway"), S.Dog->GetMeleeState(), EEnemyMeleeState::Recover);
+	TestEqual(TEXT("Missed"), S.Bitten(), 0.f, 0.01f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesMeleeHoldTest, "TypicalShooter.Enemies.Types.Melee.NoLungeWithoutLeave", ShootingTest::Flags)
+bool FEnemiesTypesMeleeHoldTest::RunTest(const FString& Parameters)
+{
+	{
+		const ShootingTest::FWorldFixture F(true);
+		const EnemiesTypesMeleeTest::FScene S(F);
+		S.Dog->UpdateAttack(S.Target, false);
+		TestEqual(TEXT("No token: waits"), S.Dog->GetMeleeState(), EEnemyMeleeState::Idle);
+		S.Dog->UpdateAttack(S.Target, true);
+		F.Tick(S.Dog->WindUpTime * 0.5f);
+		S.Dog->StopAttack();
+		TestEqual(TEXT("A stop cancels the wind-up"), S.Dog->GetMeleeState(), EEnemyMeleeState::Idle);
+		TestFalse(TEXT("No sign left"), S.Dog->GetTelegraph()->IsTelegraphing());
+		F.Tick(S.Dog->WindUpTime + S.Dog->MaxLungeTime);
+		TestEqual(TEXT("No lunge after a cancel"), S.Dog->GetMeleeState(), EEnemyMeleeState::Idle);
+		TestEqual(TEXT("No bite"), S.Bitten(), 0.f, 0.01f);
+	}
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesMeleeTest::FScene Far(F, 900.f);
+	TestFalse(TEXT("Out of leap range"), Far.Dog->CanAttack(Far.Target));
+	Far.Dog->UpdateAttack(Far.Target, true);
+	TestEqual(TEXT("Out of range: no wind-up"), Far.Dog->GetMeleeState(), EEnemyMeleeState::Idle);
+	return true;
+}
+
+#endif
