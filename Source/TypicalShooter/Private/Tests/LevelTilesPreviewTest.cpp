@@ -95,6 +95,10 @@ bool FLevelTilesTilePreviewTest::RunTest(const FString& Parameters)
 	const FVector FaceCorner = Origin.TransformPosition(FVector(LevelCorridorOutline::GetCorner(0) * Circumradius, 0.0));
 	TestTrue(TEXT("The piece's face (posts at its corners)"), HasPost(*Preview, FaceCorner));
 	TestTrue(TEXT("The origin's +X arrow"), HasRay(*Preview, Expected.GetLocation(), Expected.GetUnitAxis(EAxis::X)));
+	const int32 LineCount = GetLines(*Preview).Num();
+	const_cast<ULineBatchComponent*>(Preview->GetLines())->TickComponent(10.f, LEVELTICK_All, nullptr);
+	TestEqual(TEXT("The lines stay while the world ticks (no lifetime)"), GetLines(*Preview).Num(), LineCount);
+	TestTrue(TEXT("... drawn thick enough to see"), GetLines(*Preview).ContainsByPredicate([](const FBatchedLine& Line) { return Line.Thickness > 0.f; }));
 
 	Preview->Tile = MakeTile(ELevelTileRole::Floor, ALevelGreyStripe::StaticClass());
 	Preview->Rebuild();

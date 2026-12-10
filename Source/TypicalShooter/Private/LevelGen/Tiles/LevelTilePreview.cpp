@@ -24,7 +24,7 @@ namespace LevelTilePreviewPrivate
 
 	void Add(TArray<FBatchedLine>& Out, const FTransform& Frame, const FVector& Start, const FVector& End, const FLinearColor& Color)
 	{
-		Out.Emplace(Frame.TransformPosition(Start), Frame.TransformPosition(End), Color, Thickness, 0.f, SDPG_Foreground);
+		Out.Emplace(Frame.TransformPosition(Start), Frame.TransformPosition(End), Color, 0.f /* lifetime: until rebuilt */, Thickness, SDPG_Foreground);
 	}
 
 	void AddAll(TArray<FBatchedLine>& Out, const FTransform& Frame, const TArray<TPair<FVector, FVector>>& Lines, const FLinearColor& Color)

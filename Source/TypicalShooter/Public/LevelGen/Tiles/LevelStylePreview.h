@@ -11,7 +11,7 @@ class ULevelBiome;
 class ULevelTileSet;
 class ULevelTileStyle;
 
-UCLASS(HideCategories = (Rendering, Physics, Collision, Input, HLOD, Networking, Replication, Cooking, WorldPartition, DataLayers, LevelInstance))
+UCLASS(PrioritizeCategories = "Style Preview", HideCategories = (Rendering, Physics, Collision, Input, HLOD, Networking, Replication, Cooking, WorldPartition, DataLayers, LevelInstance, ChildActorComponent, Lighting, LOD))
 class TYPICALSHOOTER_API ALevelStylePreview : public AActor
 {
 	GENERATED_BODY()

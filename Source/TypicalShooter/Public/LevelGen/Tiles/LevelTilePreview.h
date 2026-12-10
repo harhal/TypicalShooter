@@ -13,7 +13,7 @@ class ULevelTile;
 class ULevelTileSet;
 class ULineBatchComponent;
 
-UCLASS(HideCategories = (Rendering, Physics, Collision, Input, HLOD, Networking, Replication, Cooking, WorldPartition, DataLayers, LevelInstance))
+UCLASS(PrioritizeCategories = "Tile Preview", HideCategories = (Rendering, Physics, Collision, Input, HLOD, Networking, Replication, Cooking, WorldPartition, DataLayers, LevelInstance, ChildActorComponent, Lighting, LOD))
 class TYPICALSHOOTER_API ALevelTilePreview : public AActor
 {
 	GENERATED_BODY()
