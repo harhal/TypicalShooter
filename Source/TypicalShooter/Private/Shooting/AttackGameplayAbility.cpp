@@ -1,4 +1,4 @@
-#include "Shooting/AttackGameplayAbility.h"
+﻿#include "Shooting/AttackGameplayAbility.h"
 
 #include "AbilitySystemComponent.h"
 #include "Animation/CharacterActionAnimComponent.h"
@@ -8,6 +8,7 @@
 #include "InventoryItem.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/PowerSourceCharge.h"
+#include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "Shooting/ShotAim.h"
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/WeaponKickComponent.h"
@@ -27,6 +28,13 @@ UAttackGameplayAbility::UAttackGameplayAbility()
 bool UAttackGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
 {
+	// The weapon slot cooling down (a reload, a hacker's debuff) holds the primary attack.
+	const AActor* Avatar = ActorInfo ? ActorInfo->AvatarActor.Get() : nullptr;
+	const UReceiverCooldownsComponent* Cooldowns = Avatar ? Avatar->FindComponentByClass<UReceiverCooldownsComponent>() : nullptr;
+	if (Slot == EAttackSlot::Primary && Cooldowns && !Cooldowns->IsReady(EReceiverSlot::Weapon))
+	{
+		return false;
+	}
 	return HasRounds(PowerSourceCharge::FindSpecSourceObject(Handle, ActorInfo))
 		&& Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
 }
