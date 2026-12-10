@@ -32,10 +32,32 @@ void UGasDamageReceiverComponent::ReceiveShotDamage(const FShotDamage& Damage, c
 	{
 		return;
 	}
-	const FShotDamage Taken = IncomingDamage::Mitigate(Damage, *Asc);
+	FShotDamage Scaled = Damage;
+	Scaled.Scale(GetIncomingScale());
+	const FShotDamage Taken = IncomingDamage::Mitigate(Scaled, *Asc);
 	for (const FGameplayTag& Type : ShootingTags::GetDamageTypes())
 	{
 		Spec.Data->SetSetByCallerMagnitude(Type, FMath::Max(0.f, Taken.Get(Type)));
 	}
 	Asc->ApplyGameplayEffectSpecToSelf(*Spec.Data);
+}
+
+void UGasDamageReceiverComponent::SetIncomingScale(const UObject* Source, const float Scale)
+{
+	IncomingScales.Add(TObjectKey<UObject>(Source), FMath::Max(Scale, 0.f));
+}
+
+void UGasDamageReceiverComponent::ClearIncomingScale(const UObject* Source)
+{
+	IncomingScales.Remove(TObjectKey<UObject>(Source));
+}
+
+float UGasDamageReceiverComponent::GetIncomingScale() const
+{
+	float Scale = 1.f;
+	for (const TPair<TObjectKey<UObject>, float>& Entry : IncomingScales)
+	{
+		Scale *= Entry.Value;
+	}
+	return Scale;
 }
