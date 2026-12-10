@@ -52,7 +52,7 @@
 - [x] 2. `ULevelTileSet`, `LevelTiles::Pick` (специфичные важнее, веса, детерминизм, пусто) — тест `LevelTiles.Pick*`
 - [x] 3. Рефакторинг: выбор префаба куска строителя вынесен в `LevelRoomPiecePrefabs::GetBiomePrefab` (без изменения поведения) — тест `LevelTiles.BiomePrefab`, `LevelRooms.*` зелёные
 - [x] 4. Строитель берёт куски и ниши из `TileSet` с откатом на старые поля — тесты `LevelTiles.BuiltFromSet`, `BuiltSameTiles` (голый мир)
-- [ ] 5. Тема: материалы для всех ролей — тест `LevelTiles.ThemeMaterialPerRole`
+- [x] 5. Тема: материалы для всех ролей — тесты `LevelTiles.ThemeMaterialPerRole`, `ThemeMaterialFallback`, `ThemeBlendRoles`
 - [ ] 6. `ULevelTileStyle`, ссылки из биома и стиля арены — тест `LevelTiles.StyleOverridesInline`
 - [ ] 7. `LevelTileEnvelope` + чистая проверка `LevelTileValidation::Check` — тесты `LevelTiles.Envelope*`, `Validate*`
 - [ ] 8. Замер префаба в мире, `IsDataValid` у заготовки / набора / стиля — тест `LevelTiles.MeasurePrefab` (голый мир)
@@ -79,6 +79,10 @@
 - Ниши: `CountNichePrefabs` = длина `CorridorWallDecor`, но не меньше 1, если в наборе есть ниши (иначе слоты не
   разыгрываются); `GetNichePrefab` — заготовка-ниша (запрос по куску-скосу), иначе `CorridorWallDecor[индекс]`. Части
   скоса вокруг ниши — та же заготовка скоса, что у целого куска.
+- Тема (`FLevelVisualTheme`): материал на каждую роль, `GetMaterial(ELevelTileRole)`. Новые поля откатываются на старые:
+  `DoorStripe` → `Stripe`, `Chamfer` / `Railing` → `Wall`, `Grate` → `Floor`; `Niche` без материала оставляет нише
+  свой (как раньше, только цвета). `Blend` переносит и новые поля. Строитель применяет тему по роли куска
+  (`ApplyTheme(actor, role, theme)`).
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
@@ -90,6 +94,7 @@
 - `TypicalShooter.LevelTiles.BiomePrefab` — префаб куска из полей биома (откат, когда заготовки нет).
 - `TypicalShooter.LevelTiles.BuiltFromSet` (голый мир): стены из заготовки, полы больших арен из заготовки с фильтром,
   остальные полы из биома, ниши только из набора. `BuiltSameTiles`: две сборки одного уровня ставят те же варианты стен.
+- `TypicalShooter.LevelTiles.ThemeMaterialPerRole`, `ThemeMaterialFallback`, `ThemeBlendRoles` — материалы темы по ролям.
 
 ## Ограничения и грабли
 

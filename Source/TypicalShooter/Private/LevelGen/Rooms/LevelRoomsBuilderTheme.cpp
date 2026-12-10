@@ -52,9 +52,9 @@ FLevelVisualTheme ALevelRoomsBuilder::GetPieceTheme(const FLevelRoomPiece& Piece
 	return Style ? LevelVisualTheme::Blend(Biome->Theme, Style->Theme, Style->BlendWeight) : Biome->Theme;
 }
 
-void ALevelRoomsBuilder::ApplyTheme(AActor& Actor, const ELevelRoomPieceKind Kind, const FLevelVisualTheme& Theme)
+void ALevelRoomsBuilder::ApplyTheme(AActor& Actor, const ELevelTileRole Role, const FLevelVisualTheme& Theme)
 {
-	if (UMaterialInterface* Material = Theme.GetMaterial(Kind).LoadSynchronous())
+	if (UMaterialInterface* Material = Theme.GetMaterial(Role).LoadSynchronous())
 	{
 		TInlineComponentArray<UMeshComponent*> Meshes(&Actor);
 		for (UMeshComponent* Mesh : Meshes)

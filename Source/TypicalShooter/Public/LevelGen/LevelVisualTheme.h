@@ -4,7 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Tiles/LevelTile.h"
 #include "Materials/MaterialInterface.h"
 #include "LevelVisualTheme.generated.h"
 
@@ -35,6 +35,26 @@ struct TYPICALSHOOTER_API FLevelVisualTheme
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme")
 	TSoftObjectPtr<UMaterialInterface> StripeMaterial;
 
+	/** Unset: StripeMaterial (LevelTiles R4). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme")
+	TSoftObjectPtr<UMaterialInterface> DoorStripeMaterial;
+
+	/** Unset: WallMaterial. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme")
+	TSoftObjectPtr<UMaterialInterface> ChamferMaterial;
+
+	/** Unset: WallMaterial. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme")
+	TSoftObjectPtr<UMaterialInterface> RailingMaterial;
+
+	/** Unset: FloorMaterial. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme")
+	TSoftObjectPtr<UMaterialInterface> GrateMaterial;
+
+	/** Corridor niches; unset: their own materials. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme")
+	TSoftObjectPtr<UMaterialInterface> NicheMaterial;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme", meta = (InlineEditConditionToggle))
 	bool bBaseColor = false;
 
@@ -60,7 +80,8 @@ struct TYPICALSHOOTER_API FLevelVisualTheme
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme", meta = (EditCondition = "bLightTint"))
 	FLinearColor LightTint = FLinearColor::White;
 
-	const TSoftObjectPtr<UMaterialInterface>& GetMaterial(ELevelRoomPieceKind Kind) const;
+	/** The role's material, or the material it falls back to (see the fields); none = the tile keeps its own. */
+	const TSoftObjectPtr<UMaterialInterface>& GetMaterial(ELevelTileRole Role) const;
 
 	/** Some colour is set: the pieces need dynamic material instances. */
 	bool HasColors() const { return bBaseColor || bAccentColor || bEmissiveColor; }

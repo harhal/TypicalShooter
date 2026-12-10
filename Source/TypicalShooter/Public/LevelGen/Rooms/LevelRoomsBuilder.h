@@ -146,7 +146,7 @@ private:
 	/** The biome's theme, blended with the arena style's on arena pieces (Run R15, R16). */
 	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;
 	/** Replaces the piece's materials by the theme's, hands its colours to dynamic instances of them. */
-	static void ApplyTheme(AActor& Actor, ELevelRoomPieceKind Kind, const FLevelVisualTheme& Theme);
+	static void ApplyTheme(AActor& Actor, ELevelTileRole Role, const FLevelVisualTheme& Theme);
 	/** Hands the theme's colours to dynamic instances of the actor's own materials (decor). */
 	static void ApplyColors(AActor& Actor, const FLevelVisualTheme& Theme);
 	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */

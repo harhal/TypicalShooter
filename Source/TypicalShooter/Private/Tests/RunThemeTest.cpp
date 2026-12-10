@@ -44,9 +44,9 @@ bool FRunThemeBlendTest::RunTest(const FString& Parameters)
 	const FLevelVisualTheme None = LevelVisualTheme::Blend(Biome, Style, 0.f);
 	TestTrue(TEXT("Weight 0: the biome's colour"), None.AccentColor.Equals(Biome.AccentColor, 0.001f));
 
-	TestTrue(TEXT("Material by piece kind: floor"), Blended.GetMaterial(ELevelRoomPieceKind::Floor) == Blended.FloorMaterial);
-	TestTrue(TEXT("Material by piece kind: wall"), Blended.GetMaterial(ELevelRoomPieceKind::Wall) == Blended.WallMaterial);
-	TestTrue(TEXT("No ramp material"), Blended.GetMaterial(ELevelRoomPieceKind::Ramp).IsNull());
+	TestTrue(TEXT("Material by role: floor"), Blended.GetMaterial(ELevelTileRole::Floor) == Blended.FloorMaterial);
+	TestTrue(TEXT("Material by role: wall"), Blended.GetMaterial(ELevelTileRole::Wall) == Blended.WallMaterial);
+	TestTrue(TEXT("No ramp material"), Blended.GetMaterial(ELevelTileRole::Ramp).IsNull());
 	return true;
 }
 

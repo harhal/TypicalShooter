@@ -134,7 +134,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 		}
 		if (AActor* Actor = SpawnPiece(LevelRoomPiecePrefabs::GetPrefab(Set, Piece, PieceSeed), GetPieceTransform(Piece)))
 		{
-			ApplyTheme(*Actor, Piece.Kind, GetPieceTheme(Piece));
+			ApplyTheme(*Actor, LevelTiles::GetRole(Piece), GetPieceTheme(Piece));
 		}
 	}
 	ApplyLights();

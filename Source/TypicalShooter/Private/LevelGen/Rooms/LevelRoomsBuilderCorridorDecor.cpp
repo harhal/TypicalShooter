@@ -55,7 +55,7 @@ void ALevelRoomsBuilder::SpawnChamferWithNiche(const FLevelRoomPiece& Piece, con
 	{
 		if (AActor* Wall = SpawnPiece(LevelRoomPiecePrefabs::GetPrefab(Set, Piece, PieceSeed), Geometry.GetChamferTransform(Piece.Cell, Part, Piece.Layers)))
 		{
-			ApplyTheme(*Wall, Piece.Kind, Theme);
+			ApplyTheme(*Wall, ELevelTileRole::Chamfer, Theme);
 		}
 	}
 	if (AActor* Niche = SpawnPiece(LevelRoomPiecePrefabs::GetNichePrefab(Set, Piece, Slot.Prefab, LevelTiles::MakePieceSeed(PieceSeed, 1)), GetNicheTransform(Geometry, Piece, Slot)))
@@ -64,6 +64,6 @@ void ALevelRoomsBuilder::SpawnChamferWithNiche(const FLevelRoomPiece& Piece, con
 		{
 			Grey->SetSize(Slot.Width * Circumradius, Slot.Depth * Circumradius);
 		}
-		ApplyColors(*Niche, Theme);
+		ApplyTheme(*Niche, ELevelTileRole::Niche, Theme);
 	}
 }
