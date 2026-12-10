@@ -61,7 +61,7 @@
 - [x] 10. Рефакторинг: спавн кусков и тема вынесены из строителя в `FLevelPieceSpawner` — тесты `LevelRooms.*` / `Run.*` зелёные
 - [x] 11. `ALevelTilePreview` — тесты `LevelTiles.TilePreview`, `TilePreviewVariants` (голый мир: префаб в трансформе куска, линии ячейки / грани)
 - [x] 12. `ALevelStylePreview` + мини-раскладка — тесты `LevelTiles.StylePreviewLayout` (все роли, кроме ниши), `StylePreview`
-- [ ] 13. Контент: заготовки, наборы и стили для двух биомов, карта `Lvl_TileWorkshop` — ручная проверка + `Run.Flow` / `LevelRooms.Flow`
+- [x] 13. Контент: заготовки, наборы и стили для двух биомов, карта `Lvl_TileWorkshop` — ручная проверка + `Run.Flow` / `LevelRooms.Flow`
 - [ ] 14. Документ, CLAUDE.md, скриншот мастерской
 
 ## Как устроено
@@ -142,6 +142,16 @@
   `UnrealEditor-Cmd.exe <uproject> -run=ValidateLevelTiles -unattended -nopause -NullRHI` (код выхода 1 при ошибках).
 - Стиль: Data Asset → `LevelTileStyle`; в биоме — `Style`, в стиле арены — `Look → Tile Style`. Цвета стиля арены
   по-прежнему смешиваются с биомом по `BlendWeight`.
+- Серый контент — генерируется `-run=ApplyLevelGenContent` ([ApplyLevelTilesContent.cpp](../../Source/TypicalShooter/Private/LevelGen/Tiles/ApplyLevelTilesContent.cpp)),
+  в `/Game/LevelGen/Tiles`: заготовка `DA_Tile_*` на каждый серый кусок биома (полы по типам комнат — с фильтром
+  `RoomKinds`, пять ниш, перила, решётка; 18 штук), набор `DA_TileSet_GreyRooms` (у `DA_Biome_Test` и
+  `DA_Biome_Foundry`), стили `DA_TileStyle_TestHalls` / `_Foundry` / `_ArenaStyle_*` (темы биомов и стилей арен
+  переезжают в них, встроенные темы очищаются). Старые поля биома остаются откатом. Ручные правки этих ассетов
+  коммандлет перезаписывает.
+- Мастерская `/Game/LevelGen/Lvl_TileWorkshop` (пересоздаётся тем же коммандлетом): превью стиля обоих биомов (второй —
+  на +9000 по Y) и ряд превью заготовок набора (по X = −6000, шаг 1600 по Y), подписаны в Outliner
+  `StylePreview_*` / `TilePreview_*`. Своя заготовка: создать ассет, перетащить `LevelTilePreview` на карту, указать
+  `Tile` (и `Set` — листать варианты).
 
 ## Тесты
 - `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `MatchesRoomKinds`, `MatchesLayers`, `PickNone`, `PickFilteredFirst`, `PickWeighted`,
@@ -165,6 +175,9 @@
   арена, высокая комната; `StylePreview` — куски каждой роли на превью, транзиентные, ячейка 0 в точке превью, стены и
   проёмы в материалах стиля, перестройка заменяет куски, удаление превью убирает их.
 - `TypicalShooter.LevelTiles.CheckSet`, `CheckStyle` — проверки набора и стиля (стиль — с `MI_LevelTheme_Accent`).
+- Контент (2026-12-10): `ApplyLevelGenContent` — 18 заготовок, 3 стиля арен, 0 ошибок, превью мастерской без проблем;
+  `ValidateLevelTiles` — 24 ассета, 0 ошибок, 0 предупреждений; `Run.Flow`, `LevelRooms.Flow`, `LevelStructures.Flow`,
+  `ArenaPuzzles.Flow` зелёные на новом контенте.
 
 ## Ограничения и грабли
 

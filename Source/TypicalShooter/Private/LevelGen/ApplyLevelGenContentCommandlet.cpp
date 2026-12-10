@@ -89,6 +89,23 @@ namespace LevelGenContent
 		return bSaved;
 	}
 
+	UWorld* CreateMap(const TCHAR* Path, const FVector& NavCenter)
+	{
+		UPackage* Package = CreatePackage(Path);
+		const UWorld::InitializationValues Init = UWorld::InitializationValues().ShouldSimulatePhysics(false).EnableTraceCollision(true)
+			.CreateNavigation(false).CreateAISystem(false).CreateWorldPartition(false);
+		UWorld* World = UWorld::CreateWorld(EWorldType::Editor, false, FName(FPackageName::GetLongPackageAssetName(Path)), Package, false,
+			ERHIFeatureLevel::Num, &Init);
+		World->SetFlags(RF_Public | RF_Standalone);
+		if (GEditor)
+		{
+			GEditor->InitBuilderBrush(World);
+		}
+		AddEnvironment(*World, NavCenter);
+		FAssetRegistryModule::AssetCreated(World);
+		return World;
+	}
+
 	bool MakeMap(const TCHAR* Path, UClass* BuilderClass, const FVector& NavCenter, TFunctionRef<bool(AActor&)> Configure)
 	{
 		UWorld* World = nullptr;
@@ -99,19 +116,8 @@ namespace LevelGenContent
 		}
 		if (!World)
 		{
-			UPackage* Package = CreatePackage(Path);
-			const UWorld::InitializationValues Init = UWorld::InitializationValues().ShouldSimulatePhysics(false).EnableTraceCollision(true)
-				.CreateNavigation(false).CreateAISystem(false).CreateWorldPartition(false);
-			World = UWorld::CreateWorld(EWorldType::Editor, false, FName(FPackageName::GetLongPackageAssetName(Path)), Package, false,
-				ERHIFeatureLevel::Num, &Init);
-			World->SetFlags(RF_Public | RF_Standalone);
-			if (GEditor)
-			{
-				GEditor->InitBuilderBrush(World);
-			}
-			AddEnvironment(*World, NavCenter);
+			World = CreateMap(Path, NavCenter);
 			World->SpawnActor<AActor>(BuilderClass, FTransform::Identity);
-			FAssetRegistryModule::AssetCreated(World);
 			bCreated = true;
 		}
 		bool bHasBuilder = false;
@@ -142,8 +148,9 @@ int32 UApplyLevelGenContentCommandlet::Main(const FString& Params)
 	ULevelBiome* Biome = LevelGenContent::MakeBiome();
 	LevelRoomsContent::FillBiome(*Biome);
 	const URunDefinition* Run = RunContent::Apply(*Biome);
+	const bool bTiles = Run && LevelTilesContent::Apply(*Biome);
 	const bool bRooms = LevelRoomsContent::MakeMap(*Biome, Run);
-	return Run && bRooms ? 0 : 1;
+	return Run && bTiles && bRooms ? 0 : 1;
 }
 
 #else

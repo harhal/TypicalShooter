@@ -39,6 +39,9 @@ namespace LevelGenContent
 
 	bool SaveMap(UWorld& World);
 
+	/** A new editor map at Path with the environment (overwrites the file when saved); destroy it with DestroyWorld. */
+	UWorld* CreateMap(const TCHAR* Path, const FVector& NavCenter);
+
 	/** Creates the map at Path once (environment + a BuilderClass actor); then Configure on its builders and saves. */
 	bool MakeMap(const TCHAR* Path, UClass* BuilderClass, const FVector& NavCenter, TFunctionRef<bool(AActor&)> Configure);
 }
@@ -62,6 +65,16 @@ namespace RunContent
 	 * second biome and DA_Run_Default (Run R18). Returns the run, nullptr on failure.
 	 */
 	const URunDefinition* Apply(ULevelBiome& Biome);
+}
+
+namespace LevelTilesContent
+{
+	/**
+	 * Over the test biome and the foundry (LevelTiles R9): a tile per grey box piece of the biome (Tiles/DA_Tile_*), the set
+	 * DA_TileSet_GreyRooms on both biomes, tile styles from the biomes' and arena styles' themes (their inline themes
+	 * cleared), and the map Lvl_TileWorkshop with both style previews and a tile preview per tile (regenerated each run).
+	 */
+	bool Apply(ULevelBiome& Halls);
 }
 
 struct FLevelRoomsBiome;
