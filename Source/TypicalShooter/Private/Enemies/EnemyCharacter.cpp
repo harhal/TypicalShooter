@@ -21,6 +21,7 @@
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
+#include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 
 AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.SetDefaultSubobjectClass<UTSCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
@@ -47,6 +48,11 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	Muzzle->SetupAttachment(GetCapsuleComponent());
 	Muzzle->SetRelativeLocation(FVector(50.f, 0.f, 50.f));
 	Muzzle->ComponentTags.Add(FShotAim::MuzzleTag);
+
+	HeadWeakSpot = CreateDefaultSubobject<UEnemyWeakSpotComponent>(TEXT("Head Weak Spot"));
+	HeadWeakSpot->SetupAttachment(GetCapsuleComponent());
+	HeadWeakSpot->SetSphereRadius(16.f);
+	HeadWeakSpot->SetRelativeLocation(FVector(0.f, 0.f, GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() - 18.f));
 
 	// Steer around other enemies (RVO): path following ignores pawns, and an ally standing on the path would otherwise
 	// stop an enemy on its way to its sector for good.

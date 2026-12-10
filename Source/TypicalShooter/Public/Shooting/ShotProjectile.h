@@ -71,6 +71,9 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
+	/** The damage Hit deals: Params.Damage, times the multiplier of a weak spot on the shot's path through the actor. */
+	FShotDamage DamageFor(const FHitResult& Hit) const;
+
 	void ApplyParams();
 	void Expire();
 
