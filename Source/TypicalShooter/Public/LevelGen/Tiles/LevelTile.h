@@ -49,4 +49,9 @@ public:
 	/** Chamfers: only of this height in layers; 0 = any. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Filters", meta = (ClampMin = 0, ClampMax = 2))
 	int32 Layers = 0;
+
+#if WITH_EDITOR
+	/** LevelTileValidation::CheckInWorld in a preview world (LevelTiles R6). */
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 };

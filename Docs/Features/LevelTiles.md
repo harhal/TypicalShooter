@@ -55,7 +55,7 @@
 - [x] 5. Тема: материалы для всех ролей — тесты `LevelTiles.ThemeMaterialPerRole`, `ThemeMaterialFallback`, `ThemeBlendRoles`
 - [x] 6. `ULevelTileStyle`, ссылки из биома и стиля арены — тесты `LevelTiles.StyleOverridesInline`, `StyleBuilt`
 - [x] 7. `LevelTileEnvelope` + чистая проверка `LevelTileValidation::Check` — тесты `LevelTiles.Envelope*`, `Validate*`
-- [ ] 8a. Замер префаба в мире (`LevelTileMeasure`), проверка заготовки в мире, `ULevelTile::IsDataValid` — тесты `LevelTiles.MeasurePrefab`, `CheckInWorld`, `DataValidation`
+- [x] 8a. Замер префаба в мире (`LevelTileMeasure`), проверка заготовки в мире, `ULevelTile::IsDataValid` — тесты `LevelTiles.MeasurePrefab`, `CheckInWorld`, `DataValidation`
 - [ ] 8b. Проверки набора (роли без общей заготовки, пустые ссылки) и стиля (материал без параметров `Theme.*`), их `IsDataValid` — тесты `LevelTiles.CheckSet`, `CheckStyle`
 - [ ] 9. Коммандлет `-run=ValidateLevelTiles` — ручная проверка (запуск на контенте, код выхода)
 - [ ] 10. Рефакторинг: спавн кусков и тема вынесены из строителя в `FLevelPieceSpawner` — тесты `LevelRooms.*` / `Run.*` зелёные
@@ -95,10 +95,16 @@
   ошибки — нет префаба, нет геометрии, геометрия вне габаритов (подсказка: pivot / масштаб), верх пола / решётки не на
   Z = 0 (±5 см), пол / рампа / решётка не блокирует Pawn; предупреждения — вес 0, `Layers` не у скоса, коридорная роль
   с `RoomKinds` без коридора. Без замера (`measure` = null) проверяются только префаб и фильтры.
+- Замер `LevelTileMeasure::Measure(world, prefab)` ([LevelTileMeasure.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileMeasure.h)):
+  префаб ставится в начало координат мира без масштаба, границы = сумма границ зарегистрированных примитивов (кроме
+  editor-only), `bBlocksPawn` = хоть один блокирует `ECC_Pawn`; актор сразу удаляется. `CheckInWorld` грузит префаб,
+  меряет и вызывает `Check`. `ULevelTile::IsDataValid` делает это в `FPreviewScene` (мир редактора не трогается):
+  ошибки — в Data Validation как ошибки, предупреждения — как предупреждения.
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
   `Rooms → Tile Set`. Роль без подходящей заготовки берётся из старых полей биома.
+- Проверка заготовки: ПКМ по ассету → Asset Actions → Validate (или Data Validation при сохранении).
 - Стиль: Data Asset → `LevelTileStyle`; в биоме — `Style`, в стиле арены — `Look → Tile Style`. Цвета стиля арены
   по-прежнему смешиваются с биомом по `BlendWeight`.
 
@@ -113,6 +119,8 @@
   стены уровня в материале стиля биома, свет арен — в оттенке стиля арены.
 - `TypicalShooter.LevelTiles.EnvelopeFloor`, `EnvelopeFaces` — габариты ролей держат серые куски и ловят сдвинутый pivot /
   масштаб; `ValidateGood`, `ValidatePrefab`, `ValidateGeometry`, `ValidateFilters` — проверки заготовки.
+- `TypicalShooter.LevelTiles.MeasurePrefab`, `CheckInWorld` (голый мир) — замер серой полосы и перил, полоса в роли пола
+  не держит игрока; `DataValidation` — `IsDataValid` заготовки.
 
 ## Ограничения и грабли
 

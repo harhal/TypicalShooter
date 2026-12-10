@@ -36,4 +36,7 @@ namespace LevelTileValidation
 	 * grate that does not block pawns.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> Check(const ULevelTile& Tile, const FLevelTileMeasure* Measure, const FLevelRoomGeometry& Geometry);
+
+	/** Check with the prefab loaded and measured in World (not measured if it does not load or is not an actor). */
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckInWorld(UWorld& World, const ULevelTile& Tile, const FLevelRoomGeometry& Geometry);
 }

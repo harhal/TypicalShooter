@@ -4,6 +4,7 @@
 
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
+#include "LevelGen/Tiles/LevelTileMeasure.h"
 
 namespace LevelTileValidationPrivate
 {
@@ -81,4 +82,20 @@ TArray<FLevelTileIssue> LevelTileValidation::Check(const ULevelTile& Tile, const
 		CheckGeometry(Tile, *Measure, Geometry, Issues);
 	}
 	return Issues;
+}
+
+TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const ULevelTile& Tile, const FLevelRoomGeometry& Geometry)
+{
+	UClass* Prefab = Tile.Prefab.LoadSynchronous();
+	if (!Prefab)
+	{
+		TArray<FLevelTileIssue> Issues = Check(Tile, nullptr, Geometry);
+		if (!Tile.Prefab.IsNull())
+		{
+			LevelTileValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Prefab %s does not load."), *Tile.Prefab.ToString()));
+		}
+		return Issues;
+	}
+	const FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
+	return Check(Tile, &Measure, Geometry);
 }
