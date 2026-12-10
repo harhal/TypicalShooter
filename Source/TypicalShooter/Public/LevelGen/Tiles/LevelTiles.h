@@ -6,6 +6,8 @@
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Tiles/LevelTile.h"
 
+class ULevelTileSet;
+
 /** What a piece asks of a tile. */
 struct TYPICALSHOOTER_API FLevelTileQuery
 {
@@ -23,4 +25,10 @@ namespace LevelTiles
 
 	/** Tile has the query's role and its filters let the query's room kind and height through. */
 	TYPICALSHOOTER_API bool Matches(const ULevelTile& Tile, const FLevelTileQuery& Query);
+
+	/**
+	 * A tile of Set for Query, or null if none fits: among the matching tiles with a weight, only those with the most
+	 * filters (room kinds, height) count; one of them by weight, from Seed (same seed, same tile).
+	 */
+	TYPICALSHOOTER_API const ULevelTile* Pick(const ULevelTileSet& Set, const FLevelTileQuery& Query, int32 Seed);
 }

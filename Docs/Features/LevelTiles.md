@@ -15,7 +15,8 @@
   Grate, Niche), префаб (класс актора), вес, фильтры: типы комнат (`ELevelRoomKind`, пусто = любые) и высота в слоях
   (скосы: 1 / 2, 0 = любая).
 - R2. Ассет `ULevelTileSet` — список заготовок. Подбор для куска (`LevelTiles::Pick`): только заготовки его роли, чьи
-  фильтры подходят; заготовки с фильтром по типу комнаты важнее общих; среди равных — случайный по весу. Подбор
+  фильтры подходят и вес > 0; заготовки с большим числом фильтров (тип комнаты, высота) важнее общих; среди равных —
+  случайный по весу. Подбор
   детерминирован (зерно уровня + индекс куска): сервер и клиенты ставят одно и то же.
 - R3. `FLevelRoomsBiome::TileSet`: если задан, строитель берёт куски (включая ниши коридоров) из него; роль без
   подходящей заготовки — старое поле биома (`Floor`, `Wall`, ...), затем серый класс по умолчанию. Биомы без набора
@@ -48,7 +49,7 @@
 
 ## План итераций
 - [x] 1. `ELevelTileRole`, `ULevelTile`, `LevelTiles::Matches` (роль куска + фильтры) — тест `TypicalShooter.LevelTiles.Matches*`
-- [ ] 2. `ULevelTileSet`, `LevelTiles::Pick` (специфичные важнее, веса, детерминизм, пусто) — тест `LevelTiles.Pick*`
+- [x] 2. `ULevelTileSet`, `LevelTiles::Pick` (специфичные важнее, веса, детерминизм, пусто) — тест `LevelTiles.Pick*`
 - [ ] 3. Рефакторинг: выбор префаба куска строителя вынесен в отдельную функцию (без изменения поведения) — тесты `LevelRooms.*` зелёные
 - [ ] 4. Строитель берёт куски и ниши из `TileSet` с откатом на старые поля — тест `LevelTiles.BuilderUsesSet` (голый мир)
 - [ ] 5. Тема: материалы для всех ролей — тест `LevelTiles.ThemeMaterialPerRole`
@@ -68,12 +69,16 @@
 - `LevelTiles` ([LevelTiles.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTiles.h)): `GetRole(piece)`
   (полоса с `Door` = `DoorStripe`), `MakeQuery(piece)` → `FLevelTileQuery` {роль, тип комнаты, высота},
   `Matches(tile, query)`. Ниши кусками не являются — их запрос строится отдельно (роль `Niche`, коридор).
+- `ULevelTileSet` ([LevelTileSet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileSet.h)) — список
+  заготовок. `LevelTiles::Pick(set, query, seed)`: подходящие с весом > 0, из них только с наибольшим числом фильтров,
+  одна по весу из `FRandomStream` от CRC зерна (соседние зёрна не дают соседних чисел); никого — `nullptr`.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
 
 ## Тесты
-- `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `MatchesRoomKinds`, `MatchesLayers` — чистая логика.
+- `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `MatchesRoomKinds`, `MatchesLayers`, `PickNone`, `PickFilteredFirst`, `PickWeighted`,
+  `PickDeterministic` — чистая логика.
 
 ## Ограничения и грабли
 
