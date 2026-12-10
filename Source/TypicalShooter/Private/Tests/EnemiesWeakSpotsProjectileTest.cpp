@@ -6,54 +6,13 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Components/CapsuleComponent.h"
-#include "Enemies/EnemyCharacter.h"
-#include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
-#include "GameFramework/CharacterMovementComponent.h"
-#include "Shooting/HealthComponent.h"
-#include "Shooting/ShootingTags.h"
-#include "Shooting/ShotProjectile.h"
-#include "Tests/ShootingTestFixture.h"
-
-namespace EnemiesWeakSpotsProjectileTest
-{
-	struct FScene
-	{
-		AEnemyCharacter* Enemy = nullptr;
-		const UEnemyWeakSpotComponent* Head = nullptr;
-
-		explicit FScene(const ShootingTest::FWorldFixture& F)
-		{
-			const FTransform Transform(FRotator(0.f, 180.f, 0.f), FVector(400.f, 0.f, 0.f));
-			Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(), Transform, nullptr, nullptr,
-				ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
-			Enemy->FinishSpawning(Transform);
-			Enemy->GetCharacterMovement()->SetMovementMode(MOVE_Flying); // no floor: hold still
-			for (const UEnemyWeakSpotComponent* Spot : TInlineComponentArray<UEnemyWeakSpotComponent*>(Enemy))
-			{
-				Head = Spot->Kind == EEnemyWeakSpotKind::Head ? Spot : Head;
-			}
-		}
-
-		float Lost() const { return Enemy->GetHealth()->GetMaxHealth() - Enemy->GetHealth()->GetHealth(); }
-
-		/** A 10 physical shot along +X from X = 0 at Height; DamageLoss 0 = it pierces everything. */
-		void Fire(const ShootingTest::FWorldFixture& F, const float Height, const float DamageLoss = 1.f) const
-		{
-			FProjectileShotParams Params;
-			Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
-			Params.Speed = 5000.f;
-			Params.DamageLossPerHit = DamageLoss;
-			AShotProjectile::SpawnShot(F.World, AShotProjectile::StaticClass(), FTransform(FVector(0.f, 0.f, Height)), Params);
-			F.Tick(0.2f);
-		}
-	};
-}
+#include "Tests/EnemiesWeakSpotsTestFixture.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesWeakSpotsShooterHeadTest, "TypicalShooter.Enemies.WeakSpots.ProjectileShooterHasHead", ShootingTest::Flags)
 bool FEnemiesWeakSpotsShooterHeadTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
-	const EnemiesWeakSpotsProjectileTest::FScene S(F);
+	const EnemiesWeakSpotsTest::FScene S(F);
 	if (!TestNotNull(TEXT("The shooter has a head zone"), S.Head))
 	{
 		return false;
@@ -69,7 +28,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesWeakSpotsHeadShotTest, "TypicalShooter.
 bool FEnemiesWeakSpotsHeadShotTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
-	const EnemiesWeakSpotsProjectileTest::FScene S(F);
+	const EnemiesWeakSpotsTest::FScene S(F);
 	if (!TestNotNull(TEXT("Head zone"), S.Head))
 	{
 		return false;
@@ -84,7 +43,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesWeakSpotsBodyShotTest, "TypicalShooter.
 bool FEnemiesWeakSpotsBodyShotTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
-	const EnemiesWeakSpotsProjectileTest::FScene S(F);
+	const EnemiesWeakSpotsTest::FScene S(F);
 	S.Fire(F, S.Enemy->GetActorLocation().Z);
 	TestEqual(TEXT("Body shot: damage x1"), S.Lost(), 10.f);
 	return true;
@@ -94,7 +53,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesWeakSpotsPierceOnceTest, "TypicalShoote
 bool FEnemiesWeakSpotsPierceOnceTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
-	const EnemiesWeakSpotsProjectileTest::FScene S(F);
+	const EnemiesWeakSpotsTest::FScene S(F);
 	if (!TestNotNull(TEXT("Head zone"), S.Head))
 	{
 		return false;

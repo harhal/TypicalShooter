@@ -71,9 +71,15 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 {
 	if (HasAuthority())
 	{
+		UEnemyWeakSpotComponent* Spot = FindWeakSpot(Hit);
 		if (IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(Hit.GetActor()))
 		{
-			Receiver->ReceiveShotDamage(DamageFor(Hit), Hit);
+			// A weak spot on the path multiplies the damage (enemy tactics R24).
+			Receiver->ReceiveShotDamage(Spot ? EnemyWeakSpots::ScaleForZone(Params.Damage, Spot->GetMultiplier()) : Params.Damage, Hit);
+		}
+		if (Spot)
+		{
+			Spot->NotifyHit(Spot->GetComponentLocation());
 		}
 		if (const FReceiverCurse* Curse = Params.Curse.GetPtr<FReceiverCurse>(); Curse && Hit.GetActor())
 		{
@@ -88,13 +94,10 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 	return !ReceiverCurse::IsSticky(Params.Curse) && Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();
 }
 
-FShotDamage AShotProjectile::DamageFor(const FHitResult& Hit) const
+UEnemyWeakSpotComponent* AShotProjectile::FindWeakSpot(const FHitResult& Hit) const
 {
-	// A weak spot on the path through the hit actor multiplies the damage (enemy tactics R24).
 	const AActor* Target = Hit.GetActor();
-	const UEnemyWeakSpotComponent* Spot = Target
-		? UEnemyWeakSpotComponent::FindHit(*Target, Hit.TraceStart, Movement->Velocity, Collision->GetScaledSphereRadius()) : nullptr;
-	return Spot ? EnemyWeakSpots::ScaleForZone(Params.Damage, Spot->GetMultiplier()) : Params.Damage;
+	return Target ? UEnemyWeakSpotComponent::FindHit(*Target, Hit.TraceStart, Movement->Velocity, Collision->GetScaledSphereRadius()) : nullptr;
 }
 
 void AShotProjectile::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

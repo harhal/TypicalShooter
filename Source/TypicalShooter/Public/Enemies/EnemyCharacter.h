@@ -62,6 +62,10 @@ public:
 
 	UHealthComponent* GetHealth() const { return Health; }
 
+	/** Server: one of this enemy's weak spots took a hit at Location (enemy tactics R25). Types react to their core
+	 *  (the drone detonates, the hacker's channel breaks...); none by default. */
+	virtual void ReactToWeakSpotHit(const class UEnemyWeakSpotComponent& Spot, const FVector& Location) {}
+
 	/** Server: hold / release the attack button. While held, the attack repeats bursts. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Attack")
 	void SetFiring(bool bFire);
