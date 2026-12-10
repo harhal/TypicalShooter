@@ -39,6 +39,10 @@ struct TYPICALSHOOTER_API FProjectileShotParams
 	/** Curse of the weapon receiver that fired the shot (receiver abilities R21, R22); empty = none. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ExcludeBaseStruct))
 	TInstancedStruct<FReceiverCurse> Curse;
+
+	/** The crit rolled at the shot (already in Damage); shown on the shooter's hit marker (enemy tactics R26). */
+	UPROPERTY(BlueprintReadWrite, Category = "Shot")
+	bool bCrit = false;
 };
 
 UCLASS()
@@ -71,6 +75,9 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
+	/** The weak spot of the hit actor on the shot's path through it, or null for the body. */
+	class UEnemyWeakSpotComponent* FindWeakSpot(const FHitResult& Hit) const;
+
 	void ApplyParams();
 	void Expire();
 

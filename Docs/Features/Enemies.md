@@ -125,10 +125,10 @@
   `AIControllerClass`, `AutoPossessAI = PlacedInWorldOrSpawned`): `UStateTreeAIComponent` без автозапуска; при захвате
   пешки ставит в него `Behavior` (ассет StateTree) и запускает, при отпускании — останавливает. Шаги поведения:
   `UpdateTarget` (цель от директора + `SetFocus` — враг поворачивается и целится в центр цели), `UpdateFire`
-  (стреляет, только если держит токен атаки группы и `CanAttack(Target)`), `UpdatePosition(FEnemyStandSettings)` (когда
-  стоит или прошло `RepathInterval` — выбирает точку `ChooseReachableStandPoint` с видимостью от `CanShootAt` и идёт туда
-  `MoveToLocation` по навмешу; без навданных — по прямой (в Verbose-логе — если пути по навмешу нет); дошёл до полосы по
-  дороге — останавливается). Точку пропускает `AcceptStandPoint`: проекция на навмеш (без навданных — любая), а затем
+  (стреляет, только если держит токен атаки группы и `CanAttack(Target)`), `UpdatePosition(FEnemyStandSettings)` (выбирает
+  точку `ChooseReachableStandPoint` с видимостью от `CanShootAt` и идёт туда `MoveToLocation` по навмешу; без навданных —
+  по прямой (в Verbose-логе — если пути по навмешу нет); новую точку — только по причине, см.
+  [EnemyTactics.md](EnemyTactics.md) R1). Точку пропускает `AcceptStandPoint`: проекция на навмеш (без навданных — любая), а затем
   вокруг точки должно хватать места капсуле (радиус +10 см): никаких пересечений с `WorldStatic` / `WorldDynamic`, пешки не
   в счёт. Без этого точка у самой стены давала врагу вклиниться в геометрию уровня и застрять. Если директор координирует врага, полоса берётся из роли, а точка — из сектора
   (`EnemyRoleStand::Apply`); `Min/MaxDistance` из `FEnemyStandSettings` работают только без координации. `StopCombat`

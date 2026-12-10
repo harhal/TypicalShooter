@@ -120,7 +120,10 @@
 - Прицел: [`SPixelCrosshair`](../../Source/TypicalShooter/Public/UI/Slate/PixelCrosshair.h) рисует 4 штриха (+ точку в
   центре) плоскими прямоугольниками в целых пикселях (`PixelCrosshair::Rects`, форма `FPixelCrosshairShape`: Gap /
   Length / Thickness / bCenterDot); UMG-обёртка `UCrosshairWidget` (цвет игрока) стоит в `BP_HUD.Crosshair` —
-  первый ребёнок корневого канваса (под экраном инвентаря), якорь и выравнивание по центру, Auto Size.
+  первый ребёнок корневого канваса (под экраном инвентаря), якорь и выравнивание по центру, Auto Size. Прямоугольники
+  привязываются к целым физическим пикселям (`PixelCrosshair::SnapToPixels`, не меньше пикселя).
+  Вокруг центра прицел рисует хитмаркеры (`PixelHitMarker`, `ShowHitMarker`): `UCrosshairWidget` — `UPawnHudWidget`,
+  следит за `UHitMarkerComponent` пешки (см. `EnemyTactics.md`, R26).
 - Тексты в UMG-блюпринтах (`BP_InteractionItem`, `BP_KeyHint`, `BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo`)
   красит шаг коммандлета [`HudWidgetRestyle`](../../Source/TypicalShooter/Private/UI/Style/HudWidgetRestyle.h)
   (`HudTextStyle::Apply` = роль шрифта + цвет палитры): явные правила (заголовки панелей и `KeyText` — Heading, клавиша —
@@ -184,7 +187,8 @@
 - `TypicalShooter.HudStyle.HealthBar` (`HudStyleHealthBarTest.cpp`) — `GetFraction` (обрезка, нет максимума), в
   счётчике есть полоса и текст, без пешки полоса пуста. Поиск по дереву Slate — `Tests/SlateTreeTestUtils.h`.
 - `TypicalShooter.HudStyle.Crosshair` (`HudStyleCrosshairTest.cpp`) — размер и прямоугольники штрихов / точки, цвет
-  игрока, желаемый размер виджета.
+  игрока, желаемый размер виджета. `HudStyle.CrosshairSnapsToPixels` — привязка к целым физическим пикселям, не меньше
+  пикселя (в маленьком окне, DPI-масштаб 0.49, штрих в 2 единицы был 0.98 px и пропадал — так было у клиента PIE).
 - `TypicalShooter.HudStyle.InteractionList` (`HudStyleInteractionListTest.cpp`) — рамка списка (U3: кисть Border цвета
   Frame, `BP_InteractionHint.bDrawFrame`), цвета строк, `HudTextStyle::Apply`, и
   что в ассетах `NameText` / `KeyText` уже в шрифте и цвете стиля (падает, если коммандлет не запускали после смены
@@ -208,7 +212,14 @@
   заглушки `T_UE_Logo_M`.
 - `TypicalShooter.CombatHud.Health` (`CombatHudHealthTest.cpp`) — презентер с фейковым видом: пусто без модели,
   здоровье при назначении модели, обновление при смене Health / MaxHealth, отписка от старой модели; текст, полоса и
-  цвет `SHealthCounter`.
+  цвет `SHealthCounter`. `CombatHud.HealthArrivesBeforeBeginPlay` — клиент: HUD следит за пешкой и здоровье пришло по
+  сети раньше `BeginPlay` компонента (без событий изменения) — `UHealthComponent` сообщает HUD в конце `BeginPlay`
+  (раньше панель здоровья у клиента оставалась пустой; в PIE это проверяет `Enemies.WeakSpots.Flow`).
+- `TypicalShooter.CombatHud.ReceiverSlotsChangedBeforeBeginPlay` — клиент: перезарядка пришла по сети раньше `BeginPlay`
+  `UReceiverSlotsStatusComponent` — он сообщает HUD состояние в конце `BeginPlay` и ждёт конца идущей перезарядки.
+  `CombatHud.CooldownRemainingWithinDuration` — остаток перезарядки не больше её длины (оценка серверного времени у
+  клиента сначала отстаёт: стартовая перезарядка длиной 0 выглядела как идущая). Раньше у клиента строка оружия
+  застревала на RELOAD с пустой полосой.
 - `TypicalShooter.CombatHud.AmmoReserve` (`CombatHudAmmoReserveTest.cpp`) — презентер с фейковым видом: пусто без модели
   и при пустом запасе, обновление при смене атрибутов запаса (строка на непустой вид), отписка; текст
   `SAmmoReserveCounter`.
@@ -245,4 +256,4 @@
 - [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.
 
 ---
-_Сверено с кодом: 2026-12-09_
+_Сверено с кодом: 2026-12-10_

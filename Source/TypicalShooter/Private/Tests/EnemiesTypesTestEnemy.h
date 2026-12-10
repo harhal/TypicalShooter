@@ -1,0 +1,21 @@
+// Test-only enemy type (enemy tactics, block C): records what the AI asks of its attack instead of shooting.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Enemies/EnemyCharacter.h"
+#include "EnemiesTypesTestEnemy.generated.h"
+
+UCLASS(NotBlueprintable, HideDropdown)
+class AEnemiesTypesTestEnemy : public AEnemyCharacter
+{
+	GENERATED_BODY()
+
+public:
+	/** bMayAttack of every UpdateAttack call. */
+	TArray<bool> Updates;
+	int32 Stops = 0;
+
+	virtual void UpdateAttack(const AActor* Target, const bool bMayAttack) override { Updates.Add(bMayAttack); }
+	virtual void StopAttack() override { ++Stops; }
+};

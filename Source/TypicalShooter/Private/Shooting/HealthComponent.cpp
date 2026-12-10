@@ -42,6 +42,8 @@ void UHealthComponent::BeginPlay()
 		Asc->SetNumericAttributeBase(UHealthAttributeSet::GetMaxHealthAttribute(), MaxHealth);
 		Asc->SetNumericAttributeBase(UHealthAttributeSet::GetHealthAttribute(), MaxHealth);
 	}
+	// On a client the replicated health may have arrived before these listeners: tell the HUD what it is now.
+	HudHealthChangedDelegate.Broadcast();
 }
 
 void UHealthComponent::OnHealthChanged(const FOnAttributeChangeData& Data)

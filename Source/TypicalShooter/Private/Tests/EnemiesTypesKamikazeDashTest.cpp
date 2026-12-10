@@ -1,0 +1,127 @@
+// Tests for the imp drone's dash (enemy tactics R15): only an active drone in dash reach may attack; with the token it
+// hovers (telegraphed), dashes straight at where the player stood, lights the fuse at contact and explodes; a step aside
+// during the dash takes the player out of the blast; a stop during the hover calls the dash off.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Enemies/Types/EnemyImpDrone.h"
+#include "Enemies/Types/EnemyTelegraphComponent.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Shooting/SimpleDamageReceiverComponent.h"
+#include "Tests/EnemiesTestFixture.h"
+
+namespace EnemiesTypesKamikazeDashTest
+{
+	/** An active drone flying near a target 450 cm away (inside dash reach). */
+	struct FScene
+	{
+		AEnemyImpDrone* Drone = nullptr;
+		ACharacter* Target = nullptr;
+		USimpleDamageReceiverComponent* Receiver = nullptr;
+
+		explicit FScene(const ShootingTest::FWorldFixture& F, const bool bActivate = true)
+		{
+			EnemiesTest::SpawnFloor(F);
+			FActorSpawnParameters Params;
+			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			Drone = F.World->SpawnActor<AEnemyImpDrone>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
+			Target = F.World->SpawnActor<ACharacter>(FVector(450.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
+			Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
+			Receiver->RegisterComponent();
+			F.Tick(0.3f);
+			if (bActivate)
+			{
+				Drone->UpdateAttack(Target, false); // close: takes off
+				F.Tick(0.5f);
+			}
+		}
+
+		float TargetLost() const { return Receiver->MaxDurability - Receiver->GetDurability(); }
+	};
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeDashReachTest, "TypicalShooter.Enemies.Types.KamikazeDashReach", ShootingTest::Flags)
+bool FEnemiesTypesKamikazeDashReachTest::RunTest(const FString& Parameters)
+{
+	{
+		const ShootingTest::FWorldFixture F(true);
+		const EnemiesTypesKamikazeDashTest::FScene Stealthy(F, false);
+		TestFalse(TEXT("Stealthy: no attack"), Stealthy.Drone->CanAttack(Stealthy.Target));
+	}
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesKamikazeDashTest::FScene S(F);
+	TestEqual(TEXT("Active"), S.Drone->GetMode(), EImpDroneMode::Active);
+	TestTrue(TEXT("Active in dash reach: may attack"), S.Drone->CanAttack(S.Target));
+	S.Drone->UpdateAttack(S.Target, false);
+	TestEqual(TEXT("No token: no dash"), S.Drone->GetMode(), EImpDroneMode::Active);
+	S.Target->SetActorLocation(S.Drone->GetActorLocation() + FVector(S.Drone->DashDistance + 300.f, 0.f, 0.f));
+	TestFalse(TEXT("Out of dash reach: no attack"), S.Drone->CanAttack(S.Target));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeDashHitsTest, "TypicalShooter.Enemies.Types.KamikazeDashHits", ShootingTest::Flags)
+bool FEnemiesTypesKamikazeDashHitsTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesKamikazeDashTest::FScene S(F);
+	AEnemyImpDrone* Drone = S.Drone;
+	Drone->UpdateAttack(S.Target, true);
+	TestEqual(TEXT("Dash mode"), Drone->GetMode(), EImpDroneMode::Dash);
+	TestTrue(TEXT("Hovers with a sign"), Drone->GetTelegraph()->GetKind() == EEnemyTelegraphKind::WindUp);
+	F.Tick(0.15f);
+	const FVector Hovering = Drone->GetActorLocation();
+	F.Tick(Drone->DashWindUp - 0.25f);
+	TestTrue(TEXT("Hangs in place while the sign runs"), FVector::Dist(Drone->GetActorLocation(), Hovering) < 30.f);
+	Drone->UpdateAttack(S.Target, false);
+	TestEqual(TEXT("Committed: no token, still dashing"), Drone->GetMode(), EImpDroneMode::Dash);
+
+	bool bFuse = false;
+	for (float Waited = 0.f; !bFuse && Waited < 0.2f + Drone->MaxDashTime + 0.3f; Waited += 1.f / 60.f)
+	{
+		F.Tick(1.f / 60.f);
+		bFuse = Drone->GetTelegraph()->GetKind() == EEnemyTelegraphKind::Fuse;
+	}
+	TestTrue(TEXT("Fuse lit after the dash"), bFuse);
+	TestTrue(TEXT("Reached the player"), FVector::Dist(Drone->GetActorLocation(), S.Target->GetActorLocation()) <= Drone->ContactDistance + 30.f);
+	TestEqual(TEXT("Not yet: time to run"), S.TargetLost(), 0.f, 0.01f);
+	F.Tick(Drone->FuseTime + 0.1f);
+	TestTrue(TEXT("Exploded on the player"), S.TargetLost() > 0.f);
+	TestTrue(TEXT("Gone with it"), !IsValid(Drone) || Drone->IsDead());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeDashDodgeTest, "TypicalShooter.Enemies.Types.KamikazeDashDodge", ShootingTest::Flags)
+bool FEnemiesTypesKamikazeDashDodgeTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesKamikazeDashTest::FScene S(F);
+	S.Drone->UpdateAttack(S.Target, true);
+	F.Tick(S.Drone->DashWindUp + 0.05f);
+	// The dash goes for where the player stood; the player steps well aside.
+	S.Target->SetActorLocation(S.Target->GetActorLocation() + FVector(0.f, S.Drone->ExplosionRadius + 300.f, 0.f));
+	F.Tick(S.Drone->MaxDashTime + S.Drone->FuseTime + 0.3f);
+	TestTrue(TEXT("It blew up anyway"), !IsValid(S.Drone) || S.Drone->IsDead());
+	TestEqual(TEXT("Out of the blast"), S.TargetLost(), 0.f, 0.01f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeDashStopTest, "TypicalShooter.Enemies.Types.KamikazeDashStop", ShootingTest::Flags)
+bool FEnemiesTypesKamikazeDashStopTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesKamikazeDashTest::FScene S(F);
+	S.Drone->UpdateAttack(S.Target, true);
+	F.Tick(S.Drone->DashWindUp * 0.5f);
+	S.Drone->StopAttack(); // staggered / combat left while hovering
+	TestEqual(TEXT("Back to flying"), S.Drone->GetMode(), EImpDroneMode::Active);
+	TestFalse(TEXT("No sign"), S.Drone->GetTelegraph()->IsTelegraphing());
+	F.Tick(S.Drone->DashWindUp + S.Drone->MaxDashTime + S.Drone->FuseTime);
+	TestFalse(TEXT("No explosion"), S.Drone->IsDead());
+	TestEqual(TEXT("Nobody hurt"), S.TargetLost(), 0.f, 0.01f);
+	return true;
+}
+
+#endif

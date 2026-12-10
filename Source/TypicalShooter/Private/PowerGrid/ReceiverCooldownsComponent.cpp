@@ -22,7 +22,12 @@ void UReceiverCooldownsComponent::StartCooldown(const EReceiverSlot Slot, const 
 float UReceiverCooldownsComponent::GetRemaining(const EReceiverSlot Slot) const
 {
 	const int32 Index = static_cast<int32>(Slot);
-	return Cooldowns.IsValidIndex(Index) ? FMath::Max(static_cast<float>(Cooldowns[Index].EndTime - GetServerTime()), 0.f) : 0.f;
+	return Cooldowns.IsValidIndex(Index) ? GetRemainingAt(Cooldowns[Index], GetServerTime()) : 0.f;
+}
+
+float UReceiverCooldownsComponent::GetRemainingAt(const FReceiverCooldown& Cooldown, const double Now)
+{
+	return FMath::Clamp(static_cast<float>(Cooldown.EndTime - Now), 0.f, FMath::Max(Cooldown.Duration, 0.f));
 }
 
 float UReceiverCooldownsComponent::GetDuration(const EReceiverSlot Slot) const

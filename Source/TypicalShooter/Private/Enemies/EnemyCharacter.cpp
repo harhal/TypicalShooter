@@ -7,6 +7,9 @@
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyLevelSettings.h"
+#include "Enemies/Coordination/EnemyCoordinationSettings.h"
+#include "Enemies/Tactics/EnemyThreat.h"
+#include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -18,12 +21,16 @@
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
+#include "Enemies/Types/EnemyLookComponent.h"
+#include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 
 AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.SetDefaultSubobjectClass<UTSCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
 {
 	// Block Visibility (the Pawn profile ignores it): aim traces stop on enemies and enemies block each other's line of sight.
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	// Crouches behind half cover (enemy tactics R10).
+	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
 
 	Gas = CreateDefaultSubobject<UTS_GAS>(TEXT("Ability System"));
 	Gas->SetIsReplicated(true);
@@ -36,11 +43,19 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
+	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
+	Look = CreateDefaultSubobject<UEnemyLookComponent>(TEXT("Look"));
+	Look->Look = EnemyLooks::Shooter();
 
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
 	Muzzle->SetupAttachment(GetCapsuleComponent());
 	Muzzle->SetRelativeLocation(FVector(50.f, 0.f, 50.f));
 	Muzzle->ComponentTags.Add(FShotAim::MuzzleTag);
+
+	HeadWeakSpot = CreateDefaultSubobject<UEnemyWeakSpotComponent>(TEXT("Head Weak Spot"));
+	HeadWeakSpot->SetupAttachment(GetCapsuleComponent());
+	HeadWeakSpot->SetSphereRadius(16.f);
+	HeadWeakSpot->SetRelativeLocation(FVector(0.f, 0.f, GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() - 18.f));
 
 	// Steer around other enemies (RVO): path following ignores pawns, and an ally standing on the path would otherwise
 	// stop an enemy on its way to its sector for good.
@@ -161,6 +176,23 @@ void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+bool AEnemyCharacter::IsStaggered() const
+{
+	return Stagger && Stagger->IsStaggered();
+}
+
+bool AEnemyCharacter::IsUnderFire() const
+{
+	const float Window = GetDefault<UEnemyCoordinationSettings>()->Threat.UnderFireTime;
+	return Stagger && GetWorld()->GetTimeSeconds() - Stagger->GetLastDamageTime() < Window;
+}
+
+bool AEnemyCharacter::IsRetreating() const
+{
+	const float Fraction = GetDefault<UEnemyCoordinationSettings>()->Threat.RetreatHealthFraction;
+	return bCanRetreat && Health && EnemyThreat::IsWounded(Health->GetHealth(), Health->GetMaxHealth(), Fraction);
+}
+
 bool AEnemyCharacter::CanShootAt(const AActor* Target) const
 {
 	if (!Target || bDead)
@@ -180,6 +212,16 @@ bool AEnemyCharacter::CanShootAt(const AActor* Target) const
 	return !GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Params) || Hit.GetActor() == Target;
 }
 
+void AEnemyCharacter::UpdateAttack(const AActor* Target, const bool bMayAttack)
+{
+	SetFiring(bMayAttack && CanAttack(Target));
+}
+
+void AEnemyCharacter::StopAttack()
+{
+	SetFiring(false);
+}
+
 void AEnemyCharacter::UpdateFiring(const AActor* Target)
 {
 	SetFiring(CanShootAt(Target));
@@ -191,7 +233,7 @@ void AEnemyCharacter::Die()
 	{
 		return;
 	}
-	SetFiring(false);
+	StopAttack();
 	bDead = true;
 	Gas->CancelAllAbilities();
 

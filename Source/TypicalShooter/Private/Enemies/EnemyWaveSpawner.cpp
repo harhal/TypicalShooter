@@ -144,12 +144,24 @@ void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass
 		Enemy->SetEnemyLevel(EnemyLevel);
 		Enemy->FinishSpawning(Transform);
 	}
-	if (Enemy && !Enemy->IsDead())
+	Track(Enemy);
+}
+
+void AEnemyWaveSpawner::Track(AEnemyCharacter* Enemy)
+{
+	if (Enemy && !Enemy->IsDead() && !Alive.Contains(Enemy))
 	{
 		Alive.Add(Enemy);
 		Enemy->GetDiedDelegate().AddUObject(this, &AEnemyWaveSpawner::OnEnemyGone);
 		Enemy->OnEndPlay.AddDynamic(this, &AEnemyWaveSpawner::OnEnemyEndPlay);
+		// Its minions belong to the wave as well: the wave is over when they are dead too (enemy tactics R18).
+		Enemy->GetSummonedDelegate().AddUObject(this, &AEnemyWaveSpawner::OnEnemySummoned);
 	}
+}
+
+void AEnemyWaveSpawner::OnEnemySummoned(AEnemyCharacter* Summoner, AEnemyCharacter* Minion)
+{
+	Track(Minion);
 }
 
 FVector AEnemyWaveSpawner::PickSpawnLocation(const UCapsuleComponent& Capsule)

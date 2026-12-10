@@ -65,4 +65,30 @@ bool FCombatHudHealthTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCombatHudHealthClientTest, "TypicalShooter.CombatHud.HealthArrivesBeforeBeginPlay", ShootingTest::Flags)
+bool FCombatHudHealthClientTest::RunTest(const FString& Parameters)
+{
+	// A client: the HUD follows the pawn before its health component has begun play, and the replicated health arrives
+	// before that too (the initial bunch), so no attribute change reaches the component's listeners.
+	const ShootingTest::FWorldFixture F(true);
+	UAbilitySystemComponent* Asc = F.SpawnWithComponent<UAbilitySystemComponent>();
+	AActor* Actor = Asc->GetOwner();
+	Actor->SetRole(ROLE_AutonomousProxy);
+	Asc->InitAbilityActorInfo(Actor, Actor);
+	Asc->AddSpawnedAttribute(NewObject<UHealthAttributeSet>(Actor));
+	UHealthComponent* Health = NewObject<UHealthComponent>(Actor);
+
+	const TSharedRef<CombatHudHealthTest::FFakeView> View = MakeShared<CombatHudHealthTest::FFakeView>();
+	UHealth_Presenter* Presenter = NewObject<UHealth_Presenter>();
+	Presenter->SetView(View);
+	Presenter->SetModel(Health);
+	Asc->SetNumericAttributeBase(UHealthAttributeSet::GetMaxHealthAttribute(), 70.f);
+	Asc->SetNumericAttributeBase(UHealthAttributeSet::GetHealthAttribute(), 70.f);
+
+	Health->RegisterComponent(); // begins play: the actor already has
+	TestEqual(TEXT("The HUD shows the replicated health"), View->Shown.Last().Health, 70.f);
+	TestEqual(TEXT("The HUD shows the replicated max health"), View->Shown.Last().Max, 70.f);
+	return true;
+}
+
 #endif

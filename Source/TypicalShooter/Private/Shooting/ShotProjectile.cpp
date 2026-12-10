@@ -4,7 +4,9 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Shooting/HitMarkerComponent.h"
 #include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/ShotProjectileMovementComponent.h"
 #include "UObject/ConstructorHelpers.h"
@@ -70,9 +72,20 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 {
 	if (HasAuthority())
 	{
+		UEnemyWeakSpotComponent* Spot = FindWeakSpot(Hit);
 		if (IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(Hit.GetActor()))
 		{
-			Receiver->ReceiveShotDamage(Params.Damage, Hit);
+			// A weak spot on the path multiplies the damage (enemy tactics R24).
+			Receiver->ReceiveShotDamage(Spot ? EnemyWeakSpots::ScaleForZone(Params.Damage, Spot->GetMultiplier()) : Params.Damage, Hit);
+			// The shooter's hit marker (enemy tactics R26).
+			if (UHitMarkerComponent* Markers = UHitMarkerComponent::FindFor(Params.Damage.Instigator.Get()))
+			{
+				Markers->Report({ Spot != nullptr, Params.bCrit });
+			}
+		}
+		if (Spot)
+		{
+			Spot->NotifyHit(Spot->GetComponentLocation());
 		}
 		if (const FReceiverCurse* Curse = Params.Curse.GetPtr<FReceiverCurse>(); Curse && Hit.GetActor())
 		{
@@ -85,6 +98,12 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 	Params.Damage.Scale(1.f - Params.DamageLossPerHit);
 	// A sticky shot stops in its first hit (R22).
 	return !ReceiverCurse::IsSticky(Params.Curse) && Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();
+}
+
+UEnemyWeakSpotComponent* AShotProjectile::FindWeakSpot(const FHitResult& Hit) const
+{
+	const AActor* Target = Hit.GetActor();
+	return Target ? UEnemyWeakSpotComponent::FindHit(*Target, Hit.TraceStart, Movement->Velocity, Collision->GetScaledSphereRadius()) : nullptr;
 }
 
 void AShotProjectile::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

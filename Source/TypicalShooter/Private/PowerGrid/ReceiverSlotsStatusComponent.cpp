@@ -36,6 +36,9 @@ void UReceiverSlotsStatusComponent::BeginPlay()
 	{
 		Shield->GetStateChangedDelegate().AddUObject(this, &UReceiverSlotsStatusComponent::HandleChanged);
 	}
+	// On a client the grid / cooldowns may have replicated before these listeners: push the state now and wait for the
+	// end of a running cooldown.
+	HandleChanged();
 }
 
 void UReceiverSlotsStatusComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)

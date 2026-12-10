@@ -113,6 +113,9 @@ private:
 	bool IsLastWave() const { return !bLoopWaves && WaveIndex + 1 >= Waves.Num(); }
 	void MarkCleared();
 	void SpawnEnemy(TSubclassOf<AEnemyCharacter> EnemyClass);
+	/** Count Enemy in the current wave (spawned here or summoned by one of the wave). */
+	void Track(AEnemyCharacter* Enemy);
+	void OnEnemySummoned(AEnemyCharacter* Summoner, AEnemyCharacter* Minion);
 	/** Spawn location (capsule centre): the next spawn point, or a random point with room for Capsule in SpawnRadius
 	 *  around the next spawn location (or the spawner). */
 	FVector PickSpawnLocation(const UCapsuleComponent& Capsule);

@@ -50,4 +50,21 @@ bool FHudStyleCrosshairTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHudStyleCrosshairSnapTest, "TypicalShooter.HudStyle.CrosshairSnapsToPixels",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHudStyleCrosshairSnapTest::RunTest(const FString& Parameters)
+{
+	// A small window (DPI scale 0.49): a 2 unit stroke is under one physical pixel and vanished.
+	const FSlateRect Stroke(10.f, 0.f, 12.f, 6.f);
+	const float Scale = 0.49f;
+	const FSlateRect Snapped = PixelCrosshair::SnapToPixels(Stroke, Scale);
+	TestTrue(TEXT("At least one physical pixel wide"), (Snapped.Right - Snapped.Left) * Scale >= 0.999f);
+	TestTrue(TEXT("At least one physical pixel high"), (Snapped.Bottom - Snapped.Top) * Scale >= 0.999f);
+	TestTrue(TEXT("Edges on whole physical pixels"), FMath::IsNearlyEqual(Snapped.Left * Scale, FMath::RoundToFloat(Snapped.Left * Scale), 0.001f)
+		&& FMath::IsNearlyEqual(Snapped.Bottom * Scale, FMath::RoundToFloat(Snapped.Bottom * Scale), 0.001f));
+	TestEqual(TEXT("At scale 1 nothing changes"), PixelCrosshair::SnapToPixels(Stroke, 1.f), Stroke);
+	return true;
+}
+
 #endif
+

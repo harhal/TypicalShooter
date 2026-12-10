@@ -8,6 +8,7 @@
 
 #include "TypicalShooter.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/EnemyTypesContent.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreyProp.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -77,6 +78,7 @@ namespace RunContentImpl
 		UMaterialEditorOnlyData* Data = Material->GetEditorOnlyData();
 		Data->BaseColor.Connect(0, Shaded);
 		Data->EmissiveColor.Connect(0, AddColor(*Material, FLevelVisualTheme::EmissiveParameter, FLinearColor::Black));
+		Material->bUsedWithSkeletalMesh = true; // enemy bodies (UEnemyLookComponent::bTintBodyMesh)
 		Material->PostEditChange();
 		HudAssetPackages::Save(*Material);
 		return Material;
@@ -215,6 +217,10 @@ namespace RunContentImpl
 		SetBudget(*Hellfire, 4.f, 14.f);
 		Hellfire->Decor = {MakeDecor(TEXT("BP_GreyDecor_Brazier"), FVector(100.0, 100.0, 120.0), DecorMaterial, 1.f)};
 
+		// The enemy types (enemy tactics R21), once -run=ApplyEnemyContent made their blueprints.
+		EnemyTypesContent::AddTypesToPool(*Security, EnemyTypesContent::EArenaStyle::Security);
+		EnemyTypesContent::AddTypesToPool(*Ritual, EnemyTypesContent::EArenaStyle::Ritual);
+		EnemyTypesContent::AddTypesToPool(*Hellfire, EnemyTypesContent::EArenaStyle::Hellfire);
 		for (ULevelArenaStyle* Style : {Security, Ritual, Hellfire})
 		{
 			HudAssetPackages::Save(*Style);

@@ -74,6 +74,7 @@ void FEnemyGroupCoordinator::UpdateTokens(const float Now, const FVector& Target
 		Candidate.Id = Member.Id;
 		Candidate.Role = Assignments[Member.Id].Role;
 		Candidate.bSeesTarget = Member.bCanAttack;
+		Candidate.bRetreating = Member.bRetreating;
 		Candidate.DistanceToTarget = float(FVector::Dist(TargetLocation, Member.Location));
 		// The target's current view (not the flank hysteresis reference): who it can see right now.
 		const float Yaw = EnemySectors::YawAround(TargetLocation, Member.Location);

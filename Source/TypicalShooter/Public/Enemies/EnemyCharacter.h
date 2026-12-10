@@ -9,11 +9,13 @@
 #include "Enemies/Coordination/EnemyRole.h"
 #include "Enemies/Coordination/EnemyRoleStand.h"
 #include "Shooting/ShotModifier.h"
+#include "Enemies/Cover/EnemyCoverUse.h"
 #include "EnemyCharacter.generated.h"
 
 class UAttackAttributeSet;
 class UCharacterActionAnimComponent;
 class UDeathRagdollComponent;
+class UEnemyStaggerComponent;
 class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
@@ -31,6 +33,7 @@ enum class EEnemyOrientationMode : uint8
 };
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FEnemyDiedNative, AEnemyCharacter*);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FEnemySummonedNative, AEnemyCharacter* /*Summoner*/, AEnemyCharacter* /*Minion*/);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEnemyDiedDynamic, AEnemyCharacter*, Enemy);
 
 UCLASS()
@@ -59,6 +62,10 @@ public:
 	int32 GetEnemyLevel() const { return EnemyLevel; }
 
 	UHealthComponent* GetHealth() const { return Health; }
+
+	/** Server: one of this enemy's weak spots took a hit at Location (enemy tactics R25). Types react to their core
+	 *  (the drone detonates, the hacker's channel breaks...); none by default. */
+	virtual void ReactToWeakSpotHit(const class UEnemyWeakSpotComponent& Spot, const FVector& Location) {}
 
 	/** Server: hold / release the attack button. While held, the attack repeats bursts. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Attack")
@@ -91,6 +98,25 @@ public:
 	/** Band for Role: this class's override, else UEnemyCoordinationSettings::RoleBands. */
 	FEnemyDistanceBand GetRoleBand(EEnemyRole ForRole) const;
 
+	/**
+	 * Server, every AI update: what this type does about attacking Target. bMayAttack = the AI lets it (it holds the
+	 * group's attack token, is not hidden in cover, not staggered). The shooter fires while it may and CanAttack; other
+	 * types start their own (telegraphed) attacks (enemy tactics, block C).
+	 */
+	virtual void UpdateAttack(const AActor* Target, bool bMayAttack);
+
+	/** Server: drop the attack in progress (combat left, staggered, dead): the shooter releases the trigger, other types
+	 *  cancel their wind-up / channel. */
+	virtual void StopAttack();
+
+	/** The attack holds the body (a wind-up, a lunge, the pause after it): the AI does not move this enemy meanwhile. */
+	virtual bool IsAttackLocked() const { return false; }
+
+	class UEnemyWeakSpotComponent* GetHeadWeakSpot() const { return HeadWeakSpot; }
+
+	/** Grey box look of the type (enemy tactics R20). */
+	class UEnemyLookComponent* GetLook() const { return Look; }
+
 	/** Server: fire while CanShootAt(Target), otherwise release the attack. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Attack")
 	void UpdateFiring(const AActor* Target);
@@ -115,20 +141,48 @@ public:
 
 	FEnemyDiedNative& GetDiedDelegate() { return DiedDelegate; }
 
+	/** Server: this enemy brought another one into play (a summoner's minion); whoever counts this enemy (a wave, an
+	 *  arena) counts the minion too (enemy tactics R18). */
+	FEnemySummonedNative& GetSummonedDelegate() { return SummonedDelegate; }
+
 	UFUNCTION(BlueprintPure, Category = "Enemy")
 	bool IsDead() const { return bDead; }
+
+	/** A hit staggered it (enemy tactics R3): no attack, no token, it stands still. */
+	UFUNCTION(BlueprintPure, Category = "Enemy")
+	bool IsStaggered() const;
+
+	UEnemyStaggerComponent* GetStagger() const { return Stagger; }
+
+	/** Below Threat.RetreatHealthFraction it retreats to the far edge of its band (enemy tactics R4). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tactics")
+	bool bCanRetreat = true;
+
+	/** Who of this class takes cover, by role (enemy tactics R9). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tactics")
+	FEnemyCoverUseByRole CoverUse;
+
+	/** Damaged within Threat.UnderFireTime. */
+	bool IsUnderFire() const;
+
+	/** Wounded and allowed to retreat. */
+	UFUNCTION(BlueprintPure, Category = "Enemy|Tactics")
+	bool IsRetreating() const;
 
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
+	/** Server: stop, leave the group and go away after DeathLifeSpan (health depleted; types may die on their own). */
+	void Die();
+
 private:
 	void GrantAttack();
-	void Die();
 
 	void ApplyOrientationMode(EEnemyOrientationMode Mode);
 
 	FEnemyDiedNative DiedDelegate;
+	FEnemySummonedNative SummonedDelegate;
 	bool bDead = false;
 	int32 EnemyLevel = 1;
 	EEnemyOrientationMode OrientationMode = EEnemyOrientationMode::OrientToMovement;
@@ -150,9 +204,21 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UDeathRagdollComponent> DeathRagdoll;
 
+	/** Staggers the enemy on heavy damage (enemy tactics R3); its settings are per enemy class. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UEnemyStaggerComponent> Stagger;
+
+	/** Grey box parts and accent colour of this type (enemy tactics R20); types set its Look. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UEnemyLookComponent> Look;
+
 	/** Projectiles start here (tagged "Muzzle"). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<USceneComponent> Muzzle;
+
+	/** Head weak spot at the top of the capsule (enemy tactics R23); types move or resize it. */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<class UEnemyWeakSpotComponent> HeadWeakSpot;
 
 	UPROPERTY()
 	TObjectPtr<UHealthAttributeSet> HealthAttributes;

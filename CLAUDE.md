@@ -334,6 +334,15 @@ feature's doc and updated as they change; finished features are merged into `mai
   (`EnemyRoleStand::Apply`). `ST_Enemy`: Combat → Pressure / Flank / Cover / Free states (`Enemy: Has Role`). All tuning in
   Project Settings → Game → Enemy Coordination (`UEnemyCoordinationSettings`); debug draw:
   `TypicalShooter.Enemies.Debug.Coordination 1`.
+- **Enemy tactics and types** (`Public|Private/Enemies/Tactics|Cover|WeakSpots|Types/`, doc `Docs/Features/EnemyTactics.md`):
+  hold a stand point until a reason (`EnemyReposition`), stagger, retreat when wounded, cover spots from `ALevelCover`
+  (hide / peek), weak spots (`UEnemyWeakSpotComponent`, head / core, hit marker). Types derive `AEnemyCharacter` and override
+  `UpdateAttack` / `CanAttack` / `StopAttack` / `IsAttackLocked`; telegraphed attacks go through the replicated
+  `UEnemyTelegraphComponent`: `AEnemyCyberDog` (lunge bite), `AEnemyImpDrone` (stealth → flying → dash + blast),
+  `AEnemyCaster` (burning floor mark `AEnemyHazardZone`), `AEnemyHacker` (channel beam, disables a receiver slot),
+  `AEnemyBuffer` (link halving an ally's damage), `AEnemySummoner` (ritual, minions counted by the wave). Grey box looks:
+  `UEnemyLookComponent` + `EnemyLooks::*` (primitive parts, accent colour per type; BP_Enemy's mannequin tinted).
+  Content (`BP_Enemy_<Type>`, arena pools, `Lvl_FirstPerson` waves 4-7) by `-run=ApplyEnemyContent` (`EnemyTypesContent.h`).
 
 - **Level generation** (`Public|Private/LevelGen/`, doc `Docs/Features/LevelGeneration.md`, archived): the stage 1 hex
   tile generator (`ALevelBuilder`, `Lvl_Generated`) was removed; level rooms + the run replace it. Shared pieces left in
@@ -424,7 +433,7 @@ feature's doc and updated as they change; finished features are merged into `mai
 - Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
   `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
 
-## Current state (as of 2026-12-09)
+## Current state (as of 2026-12-10)
 
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has
@@ -487,7 +496,10 @@ Verify blueprints headlessly with:
 Enemies work in PIE: `EnemyWaveSpawner_Back` on `Lvl_FirstPerson` sends waves of `BP_Enemy` (2 / 3 / 4) that are
 coordinated as a group: roles 2 : 1 : 1, spread around the player (flanker out of his view, going around along an arc),
 at most `GetTokenCount(N)` firing at once; covered by `TypicalShooter.Enemies.Flow` and
-`TypicalShooter.Enemies.Coordination.Flow`. The template NPC AI was removed; unused template content is listed in
+`TypicalShooter.Enemies.Coordination.Flow`. Waves 4-7 bring the six enemy types (dog, imp drone, caster, hacker, buffer,
+summoner) with shooters; enemies use cover and have weak spots; the client sees the types' signs
+(`TypicalShooter.Enemies.Types.Flow`, listen server); `Enemies.Types.LineupFlow` saves `EnemyTypesFlow_Lineup.png` /
+`_LineupGrey.png` in a rendering editor. The template NPC AI was removed; unused template content is listed in
 `Docs/ContentCleanup.md`.
 
 Locomotion stage 1 is merged (sprint, first person arms with weapon aim IK, humanoid body / NPC ABP, death ragdoll);

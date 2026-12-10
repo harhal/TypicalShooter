@@ -60,7 +60,12 @@ namespace EnemyCoordinationDebugImpl
 			}
 		}
 		const bool bToken = Director.HasAttackToken(&Enemy);
-		const FString Label = FString::Printf(TEXT("%s%s"), *UEnum::GetDisplayValueAsText(Assignment->Role).ToString(), bToken ? TEXT(" [TOKEN]") : TEXT(""));
+		FString Label = FString::Printf(TEXT("%s%s"), *UEnum::GetDisplayValueAsText(Assignment->Role).ToString(), bToken ? TEXT(" [TOKEN]") : TEXT(""));
+		if (const AEnemyAIController* Controller = Cast<AEnemyAIController>(Enemy.GetController()))
+		{
+			// State and the reason of the last stand point change (enemy tactics R2).
+			Label += TEXT("\n") + EnemyTacticalState::Describe(Controller->GetTacticalState(), Controller->GetLastRepositionReason());
+		}
 		DrawDebugString(&World, Enemy.GetActorLocation() + FVector(0.f, 0.f, 120.f), Label, nullptr, bToken ? FColor::Yellow : Color, 0.f, true);
 	}
 }

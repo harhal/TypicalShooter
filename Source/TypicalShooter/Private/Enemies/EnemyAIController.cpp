@@ -46,48 +46,11 @@ void AEnemyAIController::UpdateFire()
 	if (AEnemyCharacter* Enemy = GetEnemy())
 	{
 		// The group's attack token first: an enemy without it holds fire even when it sees the target.
-		Enemy->SetFiring(HasAttackToken() && Enemy->CanAttack(Target));
+		// Hidden in cover it holds fire; peeking it shoots (enemy tactics R10).
+		const bool bHiddenInCover = TacticalState == EEnemyTacticalState::InCover;
+		// What attacking means is the type's (a shooter fires, others start a telegraphed attack).
+		Enemy->UpdateAttack(Target, HasAttackToken() && !bHiddenInCover && !Enemy->IsStaggered());
 	}
-}
-
-bool AEnemyAIController::UpdatePosition(const FEnemyStandSettings& Settings)
-{
-	const AEnemyCharacter* Enemy = GetEnemy();
-	if (!Enemy || !Target)
-	{
-		return false;
-	}
-	const double Now = GetWorld()->GetTimeSeconds();
-	const bool bMoving = GetMoveStatus() == EPathFollowingStatus::Moving;
-	// An arc waypoint is only a step on the way: pick the next one before arriving, so the enemy keeps running.
-	const bool bNearWaypoint = !MoveGoal.Equals(StandPoint, 1.f)
-		&& FVector::Dist2D(Enemy->GetActorLocation(), MoveGoal) < Settings.AcceptanceRadius + 150.f;
-	if (bMoving && !bNearWaypoint && Now - LastStandChoiceTime < Settings.RepathInterval)
-	{
-		return false;
-	}
-
-	FEnemyStandQuery Query;
-	Query.Self = Enemy->GetActorLocation();
-	Query.Target = Target->GetActorLocation();
-	Query.MinDistance = Settings.MinDistance;
-	Query.MaxDistance = FMath::Max(Settings.MinDistance, Settings.MaxDistance);
-	Query.JitterDegrees = Settings.JitterDegrees;
-	Query.FlankDegrees = Settings.FlankDegrees;
-	Query.bHasLineOfSight = Enemy->CanShootAt(Target);
-	ApplyCoordination(Query);
-	LastStandChoiceTime = Now;
-	if (!EnemyPositioning::ChooseReachableStandPoint(Query, Random, [this](FVector& Point) { return AcceptStandPoint(Point); }, StandPoint))
-	{
-		if (bMoving)
-		{
-			StopMovement(); // reached the band on the way
-		}
-		return false;
-	}
-	MoveGoal = ChooseMoveGoal(Query, Settings);
-	MoveToStandPoint(Settings);
-	return true;
 }
 
 FVector AEnemyAIController::ChooseMoveGoal(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings) const
@@ -157,14 +120,19 @@ bool AEnemyAIController::ProjectToNavigation(FVector& Point, bool& bOutOnNavmesh
 }
 
 
+float AEnemyAIController::GetMoveAcceptanceRadius(const FEnemyStandSettings& Settings) const
+{
+	return bInCover ? GetDefault<UEnemyCoordinationSettings>()->CoverSpots.AcceptanceRadius : Settings.AcceptanceRadius;
+}
+
 void AEnemyAIController::MoveToStandPoint(const FEnemyStandSettings& Settings)
 {
-	// Navmesh path when there is one; straight line otherwise (no navigation data, tests).
-	const EPathFollowingRequestResult::Type Result =
-		MoveToLocation(MoveGoal, Settings.AcceptanceRadius, true, true, true, true);
+	// Navmesh path when there is one; straight line otherwise (no navigation data, tests). A cover spot is reached exactly.
+	const float Acceptance = GetMoveAcceptanceRadius(Settings);
+	const EPathFollowingRequestResult::Type Result = MoveToLocation(MoveGoal, Acceptance, !bInCover, true, true, true);
 	if (Result == EPathFollowingRequestResult::Failed)
 	{
-		const EPathFollowingRequestResult::Type Straight = MoveToLocation(MoveGoal, Settings.AcceptanceRadius, true, false, false, true);
+		const EPathFollowingRequestResult::Type Straight = MoveToLocation(MoveGoal, Acceptance, !bInCover, false, false, true);
 		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: no navmesh path to %s, straight move: %d"), *GetNameSafe(GetPawn()),
 			*MoveGoal.ToCompactString(), int32(Straight));
 	}
@@ -235,7 +203,7 @@ void AEnemyAIController::StopCombat()
 	ReleaseAttackToken();
 	if (AEnemyCharacter* Enemy = GetEnemy())
 	{
-		Enemy->SetFiring(false);
+		Enemy->StopAttack();
 		Enemy->SetHasTarget(false);
 	}
 	StopMovement();
@@ -256,6 +224,7 @@ void AEnemyAIController::OnPossess(APawn* InPawn)
 void AEnemyAIController::OnUnPossess()
 {
 	StateTreeAI->StopLogic(TEXT("Unpossessed"));
+	ReleaseCover();
 	Super::OnUnPossess();
 }
 

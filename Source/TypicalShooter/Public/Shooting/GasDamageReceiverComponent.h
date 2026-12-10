@@ -29,6 +29,13 @@ public:
 	/** Server: a hit arrived, fired before its damage is applied (so before a depletion it causes). */
 	FShotDamageReceived& GetDamageReceivedDelegate() { return DamageReceived; }
 
+	/** Server: Source scales every incoming hit by Scale (before the defences) until cleared; the scales of all sources
+	 *  multiply (e.g. the buffer's link, enemy tactics R17). */
+	void SetIncomingScale(const UObject* Source, float Scale);
+	void ClearIncomingScale(const UObject* Source);
+	float GetIncomingScale() const;
+
 private:
 	FShotDamageReceived DamageReceived;
+	TMap<TObjectKey<UObject>, float> IncomingScales;
 };
