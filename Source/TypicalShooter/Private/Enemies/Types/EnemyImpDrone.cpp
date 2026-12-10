@@ -56,7 +56,15 @@ void AEnemyImpDrone::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 
 bool AEnemyImpDrone::CanAttack(const AActor* Target) const
 {
-	return false;
+	if (Mode != EImpDroneMode::Active || IsDead() || !Target
+		|| FVector::Dist(GetActorLocation(), Target->GetActorLocation()) > DashDistance)
+	{
+		return false;
+	}
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(ImpDroneDash), false, this);
+	FHitResult Hit;
+	return !GetWorld()->LineTraceSingleByChannel(Hit, GetActorLocation(), Target->GetActorLocation(), ECC_Visibility, Params)
+		|| Hit.GetActor() == Target;
 }
 
 void AEnemyImpDrone::UpdateAttack(const AActor* Target, const bool bMayAttack)
@@ -72,6 +80,7 @@ void AEnemyImpDrone::UpdateAttack(const AActor* Target, const bool bMayAttack)
 	In.bDamaged = IsHurt();
 	In.bMayAttack = bMayAttack;
 	In.ActivateDistance = ActivateDistance;
+	In.DashDistance = DashDistance;
 	const EImpDroneMode NewMode = ImpDroneModes::Next(In);
 	if (NewMode != Mode)
 	{
@@ -95,6 +104,10 @@ void AEnemyImpDrone::EnterMode(const EImpDroneMode NewMode)
 		GetCharacterMovement()->MaxFlySpeed = Flight.Speed;
 		TakeOffTime = GetWorld()->GetTimeSeconds();
 		FlightPhase = FMath::FRandRange(0.f, UE_TWO_PI);
+	}
+	else if (NewMode == EImpDroneMode::Dash)
+	{
+		StartHover();
 	}
 }
 
@@ -127,8 +140,12 @@ void AEnemyImpDrone::HandleDied(AEnemyCharacter* Enemy)
 	{
 		return; // detonated: the explosion follows right away
 	}
-	Telegraph->Start(EEnemyTelegraphKind::Fuse, DeathFuseTime);
-	SetLifeSpan(DeathFuseTime + EnemyImpDroneTuning::BodyAfterExplosion);
+	// A fuse lit by the dash keeps burning; otherwise the death fuse.
+	if (Telegraph->GetKind() != EEnemyTelegraphKind::Fuse)
+	{
+		Telegraph->Start(EEnemyTelegraphKind::Fuse, DeathFuseTime);
+	}
+	SetLifeSpan(Telegraph->GetRemaining() + EnemyImpDroneTuning::BodyAfterExplosion);
 }
 
 void AEnemyImpDrone::HandleTelegraphFinished(const EEnemyTelegraphKind Kind)
@@ -136,6 +153,10 @@ void AEnemyImpDrone::HandleTelegraphFinished(const EEnemyTelegraphKind Kind)
 	if (Kind == EEnemyTelegraphKind::Fuse)
 	{
 		Explode();
+	}
+	else if (Kind == EEnemyTelegraphKind::WindUp && DashStage == EDashStage::Hover && !IsDead())
+	{
+		StartDash();
 	}
 }
 

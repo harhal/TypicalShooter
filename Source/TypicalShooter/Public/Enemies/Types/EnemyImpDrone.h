@@ -36,6 +36,29 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0"))
 	float ExplosionDamage = 35.f;
 
+	/** With the token it dashes at a target this close. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0", Units = "cm"))
+	float DashDistance = 500.f;
+
+	/** It hangs in the air this long before the dash (a telegraph every client sees). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0"))
+	float DashWindUp = 0.5f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "1", Units = "CentimetersPerSecond"))
+	float DashSpeed = 1600.f;
+
+	/** The dash never lasts longer, seconds. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0.05"))
+	float MaxDashTime = 0.6f;
+
+	/** The dash ends in contact this close to the target (centre to centre). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0", Units = "cm"))
+	float ContactDistance = 100.f;
+
+	/** After the dash the fuse burns this long: the time to run out of the blast. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0"))
+	float FuseTime = 0.5f;
+
 	/** The weaving flight of the active mode. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone")
 	FImpDroneFlightSettings Flight;
@@ -55,6 +78,8 @@ public:
 	/** Only a dash attacks. */
 	virtual bool CanAttack(const AActor* Target) const override;
 	virtual void UpdateAttack(const AActor* Target, bool bMayAttack) override;
+	/** Calls off a dash still hovering (back to flying); a dash under way or a lit fuse goes on. */
+	virtual void StopAttack() override;
 	virtual void ReactToWeakSpotHit(const UEnemyWeakSpotComponent& Spot, const FVector& Location) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -78,7 +103,15 @@ protected:
 	/** Server, every tick in the active mode: weave towards the target, sliding along walls ahead (EnemyImpDroneFlight.cpp). */
 	void Fly(float DeltaSeconds);
 
+	/** Server, every tick in the dash mode: hover, dash, burn the fuse (EnemyImpDroneDash.cpp). */
+	void UpdateDash();
+	void StartHover();
+	void StartDash();
+	void LightFuse();
+
 private:
+	enum class EDashStage : uint8 { None, Hover, Dashing, Fuse };
+
 	float FindFloorZ(const AActor& Target) const;
 	FVector AvoidWalls(const FVector& Desired) const;
 
@@ -87,6 +120,10 @@ private:
 	bool IsHurt() const;
 
 	bool bExploded = false;
+	EDashStage DashStage = EDashStage::None;
+	FVector DashGoal = FVector::ZeroVector;
+	FVector DashDirection = FVector::ForwardVector;
+	double DashEnd = 0.0;
 	double TakeOffTime = 0.0;
 	float FlightPhase = 0.f;
 };
