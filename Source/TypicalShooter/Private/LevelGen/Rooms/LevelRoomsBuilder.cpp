@@ -26,8 +26,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "Shop/LevelShopOffer.h"
-#include "LevelGen/Rooms/LevelRailing.h"
-#include "LevelGen/Rooms/LevelGrate.h"
+#include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 
 const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
@@ -122,8 +121,6 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 	const FLevelRoomsBiome& Set = Biome->Rooms;
 	PickArenaStyles();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
-	const TSoftClassPtr<AActor> DefaultRailing = Set.Railing.IsNull() ? TSoftClassPtr<AActor>(ALevelRailing::StaticClass()) : Set.Railing;
-	const TSoftClassPtr<AActor> DefaultGrate = Set.Grate.IsNull() ? TSoftClassPtr<AActor>(ALevelGrate::StaticClass()) : Set.Grate;
 	const TMap<int32, FLevelCorridorDecorSlot> Niches = PickCorridorDecor(AllPieces);
 	for (int32 Index = 0; Index < AllPieces.Num(); ++Index)
 	{
@@ -133,19 +130,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 			SpawnChamferWithNiche(Piece, *Niche);
 			continue;
 		}
-		const TSoftClassPtr<AActor>* Prefab = nullptr;
-		switch (Piece.Kind)
-		{
-		case ELevelRoomPieceKind::Floor: Prefab = &Set.GetFloor(Piece.RoomKind); break;
-		case ELevelRoomPieceKind::Ramp: Prefab = &Set.Ramp; break;
-		case ELevelRoomPieceKind::Wall: Prefab = &Set.Wall; break;
-		case ELevelRoomPieceKind::Doorway: Prefab = &Set.Doorway; break;
-		case ELevelRoomPieceKind::Stripe: Prefab = Piece.Door == INDEX_NONE ? &Set.Stripe : &Set.DoorStripe; break;
-		case ELevelRoomPieceKind::Chamfer: Prefab = &Set.Chamfer; break;
-		case ELevelRoomPieceKind::Railing: Prefab = &DefaultRailing; break;
-		case ELevelRoomPieceKind::Grate: Prefab = &DefaultGrate; break;
-		}
-		if (AActor* Actor = SpawnPiece(*Prefab, GetPieceTransform(Piece)))
+		if (AActor* Actor = SpawnPiece(LevelRoomPiecePrefabs::GetBiomePrefab(Set, Piece), GetPieceTransform(Piece)))
 		{
 			ApplyTheme(*Actor, Piece.Kind, GetPieceTheme(Piece));
 		}

@@ -50,7 +50,7 @@
 ## План итераций
 - [x] 1. `ELevelTileRole`, `ULevelTile`, `LevelTiles::Matches` (роль куска + фильтры) — тест `TypicalShooter.LevelTiles.Matches*`
 - [x] 2. `ULevelTileSet`, `LevelTiles::Pick` (специфичные важнее, веса, детерминизм, пусто) — тест `LevelTiles.Pick*`
-- [ ] 3. Рефакторинг: выбор префаба куска строителя вынесен в отдельную функцию (без изменения поведения) — тесты `LevelRooms.*` зелёные
+- [x] 3. Рефакторинг: выбор префаба куска строителя вынесен в `LevelRoomPiecePrefabs::GetBiomePrefab` (без изменения поведения) — тест `LevelTiles.BiomePrefab`, `LevelRooms.*` зелёные
 - [ ] 4. Строитель берёт куски и ниши из `TileSet` с откатом на старые поля — тест `LevelTiles.BuilderUsesSet` (голый мир)
 - [ ] 5. Тема: материалы для всех ролей — тест `LevelTiles.ThemeMaterialPerRole`
 - [ ] 6. `ULevelTileStyle`, ссылки из биома и стиля арены — тест `LevelTiles.StyleOverridesInline`
@@ -72,6 +72,8 @@
 - `ULevelTileSet` ([LevelTileSet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileSet.h)) — список
   заготовок. `LevelTiles::Pick(set, query, seed)`: подходящие с весом > 0, из них только с наибольшим числом фильтров,
   одна по весу из `FRandomStream` от CRC зерна (соседние зёрна не дают соседних чисел); никого — `nullptr`.
+- `LevelRoomPiecePrefabs::GetBiomePrefab` ([LevelRoomPiecePrefabs.h](../../Source/TypicalShooter/Public/LevelGen/Rooms/LevelRoomPiecePrefabs.h)):
+  поле биома для куска (пол по типу комнаты, полоса у двери; перила / решётка — серые классы по умолчанию).
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -79,6 +81,7 @@ _Заполняется по ходу итераций._
 ## Тесты
 - `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `MatchesRoomKinds`, `MatchesLayers`, `PickNone`, `PickFilteredFirst`, `PickWeighted`,
   `PickDeterministic` — чистая логика.
+- `TypicalShooter.LevelTiles.BiomePrefab` — префаб куска из полей биома (откат, когда заготовки нет).
 
 ## Ограничения и грабли
 
