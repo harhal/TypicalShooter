@@ -1,4 +1,4 @@
-﻿#include "Enemies/Types/EnemyHacker.h"
+#include "Enemies/Types/EnemyHacker.h"
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"

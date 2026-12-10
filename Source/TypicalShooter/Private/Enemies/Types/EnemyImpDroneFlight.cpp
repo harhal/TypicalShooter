@@ -1,4 +1,4 @@
-﻿// AEnemyImpDrone: the active mode's flight in the world (enemy tactics R15) - the pure ImpDroneFlight model fed with the
+// AEnemyImpDrone: the active mode's flight in the world (enemy tactics R15) - the pure ImpDroneFlight model fed with the
 // floor under the drone and a wall sweep ahead.
 
 #include "Components/CapsuleComponent.h"

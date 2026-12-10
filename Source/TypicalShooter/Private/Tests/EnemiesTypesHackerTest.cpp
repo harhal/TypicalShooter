@@ -1,4 +1,4 @@
-﻿// Tests for the hacker (enemy tactics R16, R25): with the token and the player in sight it channels a visible beam that
+// Tests for the hacker (enemy tactics R16, R25): with the token and the player in sight it channels a visible beam that
 // hurts the player and, completed, disables a receiver slot for HackDuration; enough damage to it, a lost line of sight
 // (longer than the grace time), a hit on its antenna (core) or a stop break the channel - no debuff then. A disabled
 // weapon slot holds the player's fire.

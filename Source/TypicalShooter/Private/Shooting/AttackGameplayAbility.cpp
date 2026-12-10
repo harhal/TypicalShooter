@@ -1,4 +1,4 @@
-﻿#include "Shooting/AttackGameplayAbility.h"
+#include "Shooting/AttackGameplayAbility.h"
 
 #include "AbilitySystemComponent.h"
 #include "Animation/CharacterActionAnimComponent.h"

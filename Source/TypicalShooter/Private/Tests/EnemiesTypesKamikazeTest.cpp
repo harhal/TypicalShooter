@@ -1,4 +1,4 @@
-﻿// Tests for the imp drone (enemy tactics R15, R25): the mode rules (stealth -> active when close or hurt, active -> dash
+// Tests for the imp drone (enemy tactics R15, R25): the mode rules (stealth -> active when close or hurt, active -> dash
 // with the token in reach, never back), the type's defaults (roles, no retreat, no gun, the tank core), stealth turning
 // active, the death fuse and its radial explosion hurting the player and other enemies, and a core hit detonating at once.
 

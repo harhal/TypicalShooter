@@ -1,4 +1,4 @@
-﻿#include "Enemies/Types/EnemyImpDrone.h"
+#include "Enemies/Types/EnemyImpDrone.h"
 
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyLevelSettings.h"
