@@ -82,7 +82,20 @@ void AEnemyImpDrone::UpdateAttack(const AActor* Target, const bool bMayAttack)
 void AEnemyImpDrone::EnterMode(const EImpDroneMode NewMode)
 {
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: imp drone mode %d -> %d"), *GetName(), int32(Mode), int32(NewMode));
+	const EImpDroneMode OldMode = Mode;
 	Mode = NewMode;
+	if (OldMode == EImpDroneMode::Stealth && NewMode == EImpDroneMode::Active)
+	{
+		// Takes off: no navigation in the air, it steers itself (Fly).
+		if (AController* OwnController = GetController())
+		{
+			OwnController->StopMovement();
+		}
+		GetCharacterMovement()->SetMovementMode(MOVE_Flying);
+		GetCharacterMovement()->MaxFlySpeed = Flight.Speed;
+		TakeOffTime = GetWorld()->GetTimeSeconds();
+		FlightPhase = FMath::FRandRange(0.f, UE_TWO_PI);
+	}
 }
 
 void AEnemyImpDrone::ReactToWeakSpotHit(const UEnemyWeakSpotComponent& Spot, const FVector& Location)

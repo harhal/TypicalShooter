@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/Types/ImpDroneFlight.h"
 #include "Enemies/Types/ImpDroneMode.h"
 #include "EnemyImpDrone.generated.h"
 
@@ -35,8 +36,16 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0"))
 	float ExplosionDamage = 35.f;
 
+	/** The weaving flight of the active mode. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone")
+	FImpDroneFlightSettings Flight;
+
 	UFUNCTION(BlueprintPure, Category = "Enemy|Imp Drone")
 	EImpDroneMode GetMode() const { return Mode; }
+
+	/** In the air it steers itself: the AI does not move it. */
+	virtual bool IsAttackLocked() const override { return Mode != EImpDroneMode::Stealth; }
+	virtual void Tick(float DeltaSeconds) override;
 
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 
@@ -66,10 +75,18 @@ protected:
 
 	TWeakObjectPtr<const AActor> AttackTarget;
 
+	/** Server, every tick in the active mode: weave towards the target, sliding along walls ahead (EnemyImpDroneFlight.cpp). */
+	void Fly(float DeltaSeconds);
+
 private:
+	float FindFloorZ(const AActor& Target) const;
+	FVector AvoidWalls(const FVector& Desired) const;
+
 	void HandleDied(AEnemyCharacter* Enemy);
 	void HandleTelegraphFinished(EEnemyTelegraphKind Kind);
 	bool IsHurt() const;
 
 	bool bExploded = false;
+	double TakeOffTime = 0.0;
+	float FlightPhase = 0.f;
 };
