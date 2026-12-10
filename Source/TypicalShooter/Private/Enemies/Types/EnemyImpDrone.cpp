@@ -3,6 +3,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Types/EnemyExplosion.h"
+#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Engine/World.h"
@@ -25,6 +26,7 @@ namespace EnemyImpDroneTuning
 AEnemyImpDrone::AEnemyImpDrone()
 {
 	using namespace EnemyImpDroneTuning;
+	GetLook()->Look = EnemyLooks::ImpDrone();
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	Telegraph->MarkerOffset = FVector(0.f, 0.f, HalfHeight + 20.f);
 
@@ -93,6 +95,7 @@ void AEnemyImpDrone::EnterMode(const EImpDroneMode NewMode)
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: imp drone mode %d -> %d"), *GetName(), int32(Mode), int32(NewMode));
 	const EImpDroneMode OldMode = Mode;
 	Mode = NewMode;
+	ApplyModeLook();
 	if (OldMode == EImpDroneMode::Stealth && NewMode == EImpDroneMode::Active)
 	{
 		// Takes off: no navigation in the air, it steers itself (Fly).
@@ -132,6 +135,16 @@ void AEnemyImpDrone::BeginPlay()
 		GetDiedDelegate().AddUObject(this, &AEnemyImpDrone::HandleDied);
 		Telegraph->GetFinishedDelegate().AddUObject(this, &AEnemyImpDrone::HandleTelegraphFinished);
 	}
+	ApplyModeLook();
+}
+
+void AEnemyImpDrone::ApplyModeLook() const
+{
+	UEnemyLookComponent* Body = GetLook();
+	const bool bStealth = Mode == EImpDroneMode::Stealth;
+	Body->SetGroupVisible(EnemyLooks::WingsFolded, bStealth);
+	Body->SetGroupVisible(EnemyLooks::WingsOpen, !bStealth);
+	Body->SetGroupGlow(EnemyLooks::Tank, bStealth ? StealthTankGlow : Mode == EImpDroneMode::Dash ? DashTankGlow : 1.f);
 }
 
 void AEnemyImpDrone::HandleDied(AEnemyCharacter* Enemy)

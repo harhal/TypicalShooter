@@ -3,6 +3,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Types/EnemyMeleeBite.h"
+#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Engine/World.h"
@@ -23,6 +24,7 @@ namespace EnemyCyberDogTuning
 AEnemyCyberDog::AEnemyCyberDog()
 {
 	using namespace EnemyCyberDogTuning;
+	GetLook()->Look = EnemyLooks::CyberDog();
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	Telegraph->MarkerOffset = FVector(0.f, 0.f, HalfHeight + 25.f);
 

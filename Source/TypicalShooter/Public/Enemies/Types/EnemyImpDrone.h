@@ -29,6 +29,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone", meta = (ClampMin = "0"))
 	float DeathFuseTime = 0.5f;
 
+	/** Glow of the tank while stealthy / dashing, times its glow in the active mode. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look", meta = (ClampMin = "0"))
+	float StealthTankGlow = 0.2f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look", meta = (ClampMin = "0"))
+	float DashTankGlow = 2.5f;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0", Units = "cm"))
 	float ExplosionRadius = 350.f;
 
@@ -95,8 +102,14 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Imp Drone")
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
 
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = OnRep_Mode)
 	EImpDroneMode Mode = EImpDroneMode::Stealth;
+
+	UFUNCTION()
+	void OnRep_Mode() { ApplyModeLook(); }
+
+	/** Every machine: folded wings and a dim tank while stealthy, open wings and a brighter tank after (R15, R20). */
+	void ApplyModeLook() const;
 
 	TWeakObjectPtr<const AActor> AttackTarget;
 

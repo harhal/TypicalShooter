@@ -77,6 +77,7 @@ namespace RunContentImpl
 		UMaterialEditorOnlyData* Data = Material->GetEditorOnlyData();
 		Data->BaseColor.Connect(0, Shaded);
 		Data->EmissiveColor.Connect(0, AddColor(*Material, FLevelVisualTheme::EmissiveParameter, FLinearColor::Black));
+		Material->bUsedWithSkeletalMesh = true; // enemy bodies (UEnemyLookComponent::bTintBodyMesh)
 		Material->PostEditChange();
 		HudAssetPackages::Save(*Material);
 		return Material;

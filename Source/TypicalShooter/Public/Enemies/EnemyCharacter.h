@@ -114,6 +114,9 @@ public:
 
 	class UEnemyWeakSpotComponent* GetHeadWeakSpot() const { return HeadWeakSpot; }
 
+	/** Grey box look of the type (enemy tactics R20). */
+	class UEnemyLookComponent* GetLook() const { return Look; }
+
 	/** Server: fire while CanShootAt(Target), otherwise release the attack. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Attack")
 	void UpdateFiring(const AActor* Target);
@@ -204,6 +207,10 @@ private:
 	/** Staggers the enemy on heavy damage (enemy tactics R3); its settings are per enemy class. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UEnemyStaggerComponent> Stagger;
+
+	/** Grey box parts and accent colour of this type (enemy tactics R20); types set its Look. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UEnemyLookComponent> Look;
 
 	/** Projectiles start here (tagged "Muzzle"). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")

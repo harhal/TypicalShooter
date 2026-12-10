@@ -3,6 +3,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Types/EnemyCyberDog.h"
 #include "Enemies/Types/EnemyHazardZone.h"
+#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -17,6 +18,7 @@ namespace EnemySummonerTuning
 
 AEnemySummoner::AEnemySummoner()
 {
+	GetLook()->Look = EnemyLooks::Summoner();
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	MinionClass = AEnemyCyberDog::StaticClass();
 	AllowedRoles = {EEnemyRole::Cover};

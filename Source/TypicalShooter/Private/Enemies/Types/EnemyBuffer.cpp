@@ -5,6 +5,7 @@
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/Types/EnemyBeamComponent.h"
 #include "Enemies/Types/EnemyBufferLink.h"
+#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Engine/World.h"
@@ -23,6 +24,7 @@ namespace EnemyBufferTuning
 
 AEnemyBuffer::AEnemyBuffer()
 {
+	GetLook()->Look = EnemyLooks::Buffer();
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	Telegraph->MarkerColor = EHudColor::Interactive;
 	Beam = CreateDefaultSubobject<UEnemyBeamComponent>(TEXT("Beam"));

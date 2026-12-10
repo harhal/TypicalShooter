@@ -68,5 +68,6 @@ void AEnemyImpDrone::StopAttack()
 		Telegraph->Cancel();
 		DashStage = EDashStage::None;
 		Mode = EImpDroneMode::Active; // the dash is called off; it flies on
+		ApplyModeLook();
 	}
 }
