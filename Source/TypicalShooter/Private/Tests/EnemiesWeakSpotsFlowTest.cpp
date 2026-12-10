@@ -1,7 +1,8 @@
 // Weak spots over the network (enemy tactics R23-R26) in Play In Editor on Lvl_FirstPerson as a listen server with a
 // client: a BP_Enemy in front of the client's player, a server projectile of the client's pawn into its head. The head
 // sits at the top of BP_Enemy's capsule, the hit deals x2, the client's enemy copy flashes its head, and only the
-// client's player gets the weak spot hit marker. In a rendering editor it saves
+// client's player gets the weak spot hit marker. The client's HUD shows its health too (it used to stay empty: the
+// replicated health arrived before the health component listened). In a rendering editor it saves
 // Saved/Screenshots/WindowsEditor/WeakSpotsFlow_HitMarker.png (the client's view with its HUD right after its head shot).
 
 #include "Misc/AutomationTest.h"
@@ -27,6 +28,8 @@
 #include "Framework/Application/SlateApplication.h"
 #include "ImageUtils.h"
 #include "Misc/Paths.h"
+#include "UI/Widget/HealthCounterWidget.h"
+#include "UObject/UObjectIterator.h"
 #include "Widgets/SViewport.h"
 
 namespace EnemiesWeakSpotsFlowTest
@@ -237,6 +240,17 @@ bool FEnemiesWeakSpotsFlowTest::RunTest(const FString& Parameters)
 		const UHitMarkerComponent* ServerMarkers = UHitMarkerComponent::FindFor(State->ServerPlayer.Get());
 		return bDouble && State->ClientHeadHits > 0 && Markers->GetReceivedCount() > 0 && Markers->GetLastMarker().bWeakSpot
 			&& ServerMarkers && ServerMarkers->GetReceivedCount() == 0;
+	});
+	WaitUntil(this, State, TEXT("The client's HUD shows its player's health"), 2.0, [State]()
+	{
+		for (TObjectIterator<UHealthCounterWidget> It; It; ++It)
+		{
+			if (It->GetWorld() == FState::Client() && It->GetCachedWidget().IsValid())
+			{
+				return It->GetBarPercent().Get(0.f) > 0.f;
+			}
+		}
+		return false;
 	});
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([State]()
 	{

@@ -28,6 +28,26 @@ TArray<FSlateRect> PixelCrosshair::Rects(const FPixelCrosshairShape& Shape)
 	return Result;
 }
 
+FSlateRect PixelCrosshair::SnapToPixels(const FSlateRect& Rect, const float Scale)
+{
+	if (Scale <= 0.f || FMath::IsNearlyEqual(Scale, 1.f))
+	{
+		return Rect;
+	}
+	// Each axis: the left / top edge rounded to a physical pixel, the size rounded but never under one pixel.
+	auto Snap = [Scale](const float Min, const float Max, float& OutMin, float& OutMax)
+	{
+		const float Start = FMath::RoundToFloat(Min * Scale);
+		const float Size = FMath::Max(1.f, FMath::RoundToFloat((Max - Min) * Scale));
+		OutMin = Start / Scale;
+		OutMax = (Start + Size) / Scale;
+	};
+	FSlateRect Result;
+	Snap(Rect.Left, Rect.Right, Result.Left, Result.Right);
+	Snap(Rect.Top, Rect.Bottom, Result.Top, Result.Bottom);
+	return Result;
+}
+
 void SPixelCrosshair::Construct(const FArguments& InArgs)
 {
 	Shape = InArgs._Shape;
@@ -63,8 +83,9 @@ int32 SPixelCrosshair::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeome
 {
 	const FSlateBrush* Brush = FCoreStyle::Get().GetBrush("WhiteBrush");
 	const FLinearColor Tint = Color.Get().GetColor(InWidgetStyle) * InWidgetStyle.GetColorAndOpacityTint();
-	for (const FSlateRect& Rect : PixelCrosshair::Rects(Shape))
+	for (const FSlateRect& Shaped : PixelCrosshair::Rects(Shape))
 	{
+		const FSlateRect Rect = PixelCrosshair::SnapToPixels(Shaped, AllottedGeometry.Scale);
 		FSlateDrawElement::MakeBox(OutDrawElements, LayerId,
 			AllottedGeometry.ToPaintGeometry(Rect.GetSize2f(), FSlateLayoutTransform(Rect.GetTopLeft2f())),
 			Brush, ESlateDrawEffect::None, Tint);
@@ -76,10 +97,11 @@ int32 SPixelCrosshair::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeome
 		const FVector2f Center = AllottedGeometry.GetLocalSize() * 0.5f;
 		FLinearColor MarkerTint = PixelHitMarker::For(*Marker).Color * InWidgetStyle.GetColorAndOpacityTint();
 		MarkerTint.A *= PixelHitMarker::Alpha(static_cast<float>(Now - HitMarkerShown));
-		for (const FSlateRect& Rect : PixelHitMarker::Rects(*Marker))
+		for (const FSlateRect& Shaped : PixelHitMarker::Rects(*Marker))
 		{
+			const FSlateRect Rect = PixelCrosshair::SnapToPixels(Shaped.OffsetBy(FVector2D(Center)), AllottedGeometry.Scale);
 			FSlateDrawElement::MakeBox(OutDrawElements, LayerId + 1,
-				AllottedGeometry.ToPaintGeometry(Rect.GetSize2f(), FSlateLayoutTransform(Center + Rect.GetTopLeft2f())),
+				AllottedGeometry.ToPaintGeometry(Rect.GetSize2f(), FSlateLayoutTransform(Rect.GetTopLeft2f())),
 				Brush, ESlateDrawEffect::None, MarkerTint);
 		}
 		return LayerId + 1;

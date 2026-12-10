@@ -35,6 +35,10 @@ namespace PixelCrosshair
 
 	/** Left, right, top, bottom strokes (+ centre dot), in local pixels of the Size x Size square. */
 	TYPICALSHOOTER_API TArray<FSlateRect> Rects(const FPixelCrosshairShape& Shape);
+
+	/** Rect (local units) moved onto whole physical pixels at Scale, at least one pixel each way: thin strokes would
+	 *  vanish in a small window (DPI scale under 0.5). */
+	TYPICALSHOOTER_API FSlateRect SnapToPixels(const FSlateRect& Rect, float Scale);
 }
 
 class TYPICALSHOOTER_API SPixelCrosshair : public SLeafWidget
