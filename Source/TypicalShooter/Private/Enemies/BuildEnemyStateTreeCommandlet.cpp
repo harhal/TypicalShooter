@@ -32,11 +32,42 @@ namespace BuildEnemyStateTree
 		{EEnemyRole::Cover, TEXT("Cover")},
 	};
 
+	UStateTreeState& AddPoseState(UStateTreeState& Parent, const TCHAR* Name, const EEnemyCoverPose Pose, const bool bLeaf)
+	{
+		UStateTreeState& State = Parent.AddChildState(Name);
+		State.AddEnterCondition<FEnemyCoverPoseCondition>().GetInstanceData().Pose = Pose;
+		if (bLeaf)
+		{
+			State.AddTask<FEnemyStayTask>();
+		}
+		return State;
+	}
+
+	void AddGoToPose(UStateTreeState& From, const UStateTreeState& To, const EEnemyCoverPose Pose)
+	{
+		FStateTreeTransition& Transition = From.AddTransition(EStateTreeTransitionTrigger::OnTick, EStateTreeTransitionType::GotoState, &To);
+		Transition.AddConditionWithOuter<FEnemyCoverPoseCondition>(&From).GetInstanceData().Pose = Pose;
+	}
+
 	void AddGoToRole(UStateTreeState& From, const UStateTreeState& To, const EEnemyRole Role)
 	{
 		FStateTreeTransition& Transition = From.AddTransition(EStateTreeTransitionTrigger::OnTick, EStateTreeTransitionType::GotoState, &To);
 		Transition.AddConditionWithOuter<FEnemyHasRoleCondition>(&From).GetInstanceData().Role = Role;
 	}
+}
+
+void UBuildEnemyStateTreeCommandlet::AddCoverStates(UStateTreeState& RoleState)
+{
+	using namespace BuildEnemyStateTree;
+	// Only shows where the enemy is: the role state's task moves it, the controller hides / peeks (R10).
+	UStateTreeState& Open = AddPoseState(RoleState, TEXT("Open"), EEnemyCoverPose::Open, true);
+	UStateTreeState& InCover = AddPoseState(RoleState, TEXT("InCover"), EEnemyCoverPose::InCover, false);
+	UStateTreeState& Hidden = AddPoseState(InCover, TEXT("Hidden"), EEnemyCoverPose::Hidden, true);
+	UStateTreeState& Peeking = AddPoseState(InCover, TEXT("Peeking"), EEnemyCoverPose::Peeking, true);
+	AddGoToPose(Open, InCover, EEnemyCoverPose::InCover);
+	AddGoToPose(InCover, Open, EEnemyCoverPose::Open);
+	AddGoToPose(Hidden, Peeking, EEnemyCoverPose::Peeking);
+	AddGoToPose(Peeking, Hidden, EEnemyCoverPose::Hidden);
 }
 
 void UBuildEnemyStateTreeCommandlet::AddRoleStates(UStateTreeState& Combat)
@@ -48,11 +79,13 @@ void UBuildEnemyStateTreeCommandlet::AddRoleStates(UStateTreeState& Combat)
 		UStateTreeState& State = Combat.AddChildState(RoleState.Name);
 		State.AddEnterCondition<FEnemyHasRoleCondition>().GetInstanceData().Role = RoleState.Role;
 		State.AddTask<FEnemyKeepDistanceTask>(); // band and sector come from the role (director)
+		AddCoverStates(State);
 		ByRole.Add(&State);
 	}
 	// Not coordinated (no target): the task's own band, last so it is the fallback.
 	UStateTreeState& Free = Combat.AddChildState(TEXT("Free"));
 	Free.AddTask<FEnemyKeepDistanceTask>();
+	AddCoverStates(Free);
 
 	for (int32 From = 0; From < ByRole.Num(); ++From)
 	{

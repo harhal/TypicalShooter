@@ -32,6 +32,21 @@ struct TYPICALSHOOTER_API FEnemyTrackTargetTask : public FStateTreeTaskCommonBas
 	virtual EStateTreeRunStatus Tick(FStateTreeExecutionContext& Context, float DeltaTime) const override;
 };
 
+/** Keeps its state active (a leaf that only shows where the enemy is, e.g. hidden in cover). */
+USTRUCT(meta = (DisplayName = "Enemy: Stay", Category = "Enemy"))
+struct TYPICALSHOOTER_API FEnemyStayTask : public FStateTreeTaskCommonBase
+{
+	GENERATED_BODY()
+
+	using FInstanceDataType = FEnemyControllerTaskInstanceData;
+	virtual const UStruct* GetInstanceDataType() const override { return FInstanceDataType::StaticStruct(); }
+
+	virtual EStateTreeRunStatus EnterState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override
+	{
+		return EStateTreeRunStatus::Running;
+	}
+};
+
 /** Fire while the target is in range and visible; stop on exit. */
 USTRUCT(meta = (DisplayName = "Enemy: Shoot When Visible", Category = "Enemy"))
 struct TYPICALSHOOTER_API FEnemyShootTask : public FStateTreeTaskCommonBase

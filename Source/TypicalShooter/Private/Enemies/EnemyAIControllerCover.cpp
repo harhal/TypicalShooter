@@ -8,6 +8,7 @@
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Engine/World.h"
+#include "TypicalShooter.h"
 
 EEnemyCoverUse AEnemyAIController::GetCoverUse() const
 {
@@ -57,6 +58,8 @@ bool AEnemyAIController::TryCoverPoint(const FEnemyStandQuery& Query, FVector& O
 		EnemyCoverChoice::FindBest(*GetWorld(), GetEnemy(), Request, GetDefault<UEnemyCoordinationSettings>()->CoverScore);
 	if (!Best.IsSet() || !Registry->Reserve(Best->Handle, GetEnemy()))
 	{
+		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: no cover spot in %.0f-%.0f of %d free"), *GetNameSafe(GetPawn()),
+			Request.MinDistance, Request.MaxDistance, Registry->GetFreeSpots(GetEnemy()).Num());
 		return false;
 	}
 	OutPoint = Best->Spot.Location;

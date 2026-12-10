@@ -28,5 +28,7 @@ public:
 private:
 	/** Pressure / Flank / Cover (enter condition: the director's role) and Free under Combat, with sibling transitions. */
 	static void AddRoleStates(class UStateTreeState& Combat);
+	/** Open / InCover (Hidden, Peeking) under a role state (enemy tactics R12). */
+	static void AddCoverStates(class UStateTreeState& RoleState);
 #endif
 };

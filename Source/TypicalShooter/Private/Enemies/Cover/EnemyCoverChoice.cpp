@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "NavigationSystem.h"
+#include "TypicalShooter.h"
 
 namespace EnemyCoverChoice::Private
 {
@@ -47,7 +48,13 @@ namespace EnemyCoverChoice::Private
 		{
 			return false;
 		}
-		const FPathFindingQuery Query(nullptr, *Data, Request.Self, Projected.Location);
+		// The enemy's own location is its capsule centre (or in the air after a spawn): onto the navmesh too.
+		FNavLocation Start;
+		if (!Nav->ProjectPointToNavigation(Request.Self, Start, FVector(100.f, 100.f, 500.f)))
+		{
+			return false;
+		}
+		const FPathFindingQuery Query(nullptr, *Data, Start.Location, Projected.Location);
 		if (!Nav->TestPathSync(Query))
 		{
 			return false;
@@ -128,8 +135,16 @@ TOptional<FEnemyCoverCandidate> EnemyCoverChoice::FindBest(UWorld& World, const 
 	}
 	return PickBest(Registry->GetFreeSpots(Requester), Request, Settings, [&](FEnemyCoverCandidate& Candidate, bool& bOutPeekSees)
 	{
-		if (!Private::IsShielded(World, Candidate, Request, Requester, Settings) || !Private::ReachOnNavmesh(World, Candidate.Spot, Request))
+		if (!Private::IsShielded(World, Candidate, Request, Requester, Settings))
 		{
+			UE_LOG(LogTypicalShooter, VeryVerbose, TEXT("%s: cover spot %s not shielded from %s"), *GetNameSafe(Requester),
+				*Candidate.Spot.Location.ToCompactString(), *Request.TargetEyes.ToCompactString());
+			return false;
+		}
+		if (!Private::ReachOnNavmesh(World, Candidate.Spot, Request))
+		{
+			UE_LOG(LogTypicalShooter, VeryVerbose, TEXT("%s: cover spot %s not reachable"), *GetNameSafe(Requester),
+				*Candidate.Spot.Location.ToCompactString());
 			return false;
 		}
 		bOutPeekSees = FindVisiblePeek(World, Candidate.Spot, Request.TargetEyes, Requester, Request.TargetActor, Settings) != INDEX_NONE;
