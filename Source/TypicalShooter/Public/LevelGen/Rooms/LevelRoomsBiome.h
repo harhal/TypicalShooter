@@ -17,6 +17,7 @@ class ALevelMechanism;
 class AArenaPuzzle;
 class AArenaPuzzleTrigger;
 class ULevelArenaStyle;
+class ULevelTileSet;
 
 /** Floor of the cells of one room kind (themed arenas, elevators). */
 USTRUCT(BlueprintType)
@@ -58,6 +59,10 @@ USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelRoomsBiome
 {
 	GENERATED_BODY()
+
+	/** Tiles of the pieces and corridor niches (LevelTiles R3); a role without a fitting tile takes the fields below. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TObjectPtr<const ULevelTileSet> TileSet;
 
 	/** A cell's floor, origin = the cell's floor centre. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")

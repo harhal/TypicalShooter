@@ -156,8 +156,8 @@ private:
 	FTransform GetPieceTransform(const struct FLevelRoomPiece& Piece) const;
 	/** Chamfer pieces that get a niche with wall decor (LevelStructures R1a), by piece index. */
 	TMap<int32, struct FLevelCorridorDecorSlot> PickCorridorDecor(const TArray<struct FLevelRoomPiece>& Built) const;
-	/** A chamfer split around the slot's niche; the niche takes the theme's colours. */
-	void SpawnChamferWithNiche(const struct FLevelRoomPiece& Piece, const struct FLevelCorridorDecorSlot& Slot);
+	/** A chamfer split around the slot's niche; the niche takes the theme's colours. PieceSeed picks their tiles. */
+	void SpawnChamferWithNiche(const struct FLevelRoomPiece& Piece, const struct FLevelCorridorDecorSlot& Slot, int32 PieceSeed);
 	void SetUpDoors();
 	/** Server: a lift in every lift shaft (LevelStructures R2a). */
 	void SetUpLifts();

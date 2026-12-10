@@ -27,6 +27,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "Shop/LevelShopOffer.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
+#include "LevelGen/Tiles/LevelTiles.h"
 
 const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
@@ -125,12 +126,13 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 	for (int32 Index = 0; Index < AllPieces.Num(); ++Index)
 	{
 		const FLevelRoomPiece& Piece = AllPieces[Index];
+		const int32 PieceSeed = LevelTiles::MakePieceSeed(Layout.Seed, Index);
 		if (const FLevelCorridorDecorSlot* Niche = Niches.Find(Index))
 		{
-			SpawnChamferWithNiche(Piece, *Niche);
+			SpawnChamferWithNiche(Piece, *Niche, PieceSeed);
 			continue;
 		}
-		if (AActor* Actor = SpawnPiece(LevelRoomPiecePrefabs::GetBiomePrefab(Set, Piece), GetPieceTransform(Piece)))
+		if (AActor* Actor = SpawnPiece(LevelRoomPiecePrefabs::GetPrefab(Set, Piece, PieceSeed), GetPieceTransform(Piece)))
 		{
 			ApplyTheme(*Actor, Piece.Kind, GetPieceTheme(Piece));
 		}

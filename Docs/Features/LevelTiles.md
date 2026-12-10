@@ -1,6 +1,6 @@
 # Заготовки тайлов уровня и их стили
 
-**Статус:** 🟡 в работе (ветка `feature/level-tiles`): модель заготовок.
+**Статус:** 🟡 в работе (ветка `feature/level-tiles`): заготовки и наборы работают в строителе; стили, валидация и превью — впереди.
 
 ## Что это
 Инструмент для художника / дизайнера уровней: каждая часть геометрии комнат (пол, стена, проём, рампа, полоса
@@ -51,7 +51,7 @@
 - [x] 1. `ELevelTileRole`, `ULevelTile`, `LevelTiles::Matches` (роль куска + фильтры) — тест `TypicalShooter.LevelTiles.Matches*`
 - [x] 2. `ULevelTileSet`, `LevelTiles::Pick` (специфичные важнее, веса, детерминизм, пусто) — тест `LevelTiles.Pick*`
 - [x] 3. Рефакторинг: выбор префаба куска строителя вынесен в `LevelRoomPiecePrefabs::GetBiomePrefab` (без изменения поведения) — тест `LevelTiles.BiomePrefab`, `LevelRooms.*` зелёные
-- [ ] 4. Строитель берёт куски и ниши из `TileSet` с откатом на старые поля — тест `LevelTiles.BuilderUsesSet` (голый мир)
+- [x] 4. Строитель берёт куски и ниши из `TileSet` с откатом на старые поля — тесты `LevelTiles.BuiltFromSet`, `BuiltSameTiles` (голый мир)
 - [ ] 5. Тема: материалы для всех ролей — тест `LevelTiles.ThemeMaterialPerRole`
 - [ ] 6. `ULevelTileStyle`, ссылки из биома и стиля арены — тест `LevelTiles.StyleOverridesInline`
 - [ ] 7. `LevelTileEnvelope` + чистая проверка `LevelTileValidation::Check` — тесты `LevelTiles.Envelope*`, `Validate*`
@@ -74,14 +74,22 @@
   одна по весу из `FRandomStream` от CRC зерна (соседние зёрна не дают соседних чисел); никого — `nullptr`.
 - `LevelRoomPiecePrefabs::GetBiomePrefab` ([LevelRoomPiecePrefabs.h](../../Source/TypicalShooter/Public/LevelGen/Rooms/LevelRoomPiecePrefabs.h)):
   поле биома для куска (пол по типу комнаты, полоса у двери; перила / решётка — серые классы по умолчанию).
+  `GetPrefab(set, piece, seed)` — заготовка из `FLevelRoomsBiome::TileSet`, иначе `GetBiomePrefab`. Зерно куска
+  `LevelTiles::MakePieceSeed(Layout.Seed, индекс куска в LevelRoomPieces::Collect)` — одинаково на сервере и клиентах.
+- Ниши: `CountNichePrefabs` = длина `CorridorWallDecor`, но не меньше 1, если в наборе есть ниши (иначе слоты не
+  разыгрываются); `GetNichePrefab` — заготовка-ниша (запрос по куску-скосу), иначе `CorridorWallDecor[индекс]`. Части
+  скоса вокруг ниши — та же заготовка скоса, что у целого куска.
 
 ## Настройка контента
-_Заполняется по ходу итераций._
+- Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
+  `Rooms → Tile Set`. Роль без подходящей заготовки берётся из старых полей биома.
 
 ## Тесты
 - `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `MatchesRoomKinds`, `MatchesLayers`, `PickNone`, `PickFilteredFirst`, `PickWeighted`,
   `PickDeterministic` — чистая логика.
 - `TypicalShooter.LevelTiles.BiomePrefab` — префаб куска из полей биома (откат, когда заготовки нет).
+- `TypicalShooter.LevelTiles.BuiltFromSet` (голый мир): стены из заготовки, полы больших арен из заготовки с фильтром,
+  остальные полы из биома, ниши только из набора. `BuiltSameTiles`: две сборки одного уровня ставят те же варианты стен.
 
 ## Ограничения и грабли
 

@@ -26,6 +26,9 @@ namespace LevelTiles
 	/** Tile has the query's role and its filters let the query's room kind and height through. */
 	TYPICALSHOOTER_API bool Matches(const ULevelTile& Tile, const FLevelTileQuery& Query);
 
+	/** Seed of a piece's pick: the same level picks the same tiles on every machine. */
+	TYPICALSHOOTER_API int32 MakePieceSeed(int32 LevelSeed, int32 PieceIndex);
+
 	/**
 	 * A tile of Set for Query, or null if none fits: among the matching tiles with a weight, only those with the most
 	 * filters (room kinds, height) count; one of them by weight, from Seed (same seed, same tile).

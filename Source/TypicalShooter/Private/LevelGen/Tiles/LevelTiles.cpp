@@ -68,6 +68,11 @@ namespace LevelTilesPick
 	}
 }
 
+int32 LevelTiles::MakePieceSeed(const int32 LevelSeed, const int32 PieceIndex)
+{
+	return static_cast<int32>(HashCombine(::GetTypeHash(LevelSeed), ::GetTypeHash(PieceIndex)));
+}
+
 const ULevelTile* LevelTiles::Pick(const ULevelTileSet& Set, const FLevelTileQuery& Query, const int32 Seed)
 {
 	const TArray<const ULevelTile*> Candidates = LevelTilesPick::FindCandidates(Set, Query);

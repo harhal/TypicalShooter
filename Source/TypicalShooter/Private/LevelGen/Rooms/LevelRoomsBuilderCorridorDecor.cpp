@@ -5,13 +5,15 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreyNiche.h"
 #include "LevelGen/Rooms/LevelCorridorDecor.h"
+#include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Tiles/LevelTiles.h"
 
 FLevelCorridorDecorRoll ALevelRoomsBuilder::MakeCorridorDecorRoll(const FLevelRoomsBiome& Set, const double Circumradius)
 {
 	FLevelCorridorDecorRoll Roll;
 	Roll.Share = Set.CorridorDecorShare;
-	Roll.PrefabCount = Set.CorridorWallDecor.Num();
+	Roll.PrefabCount = LevelRoomPiecePrefabs::CountNichePrefabs(Set);
 	Roll.MinWidth = Set.CorridorDecorMinWidth / Circumradius;
 	Roll.MaxWidth = FMath::Max(Set.CorridorDecorMinWidth, Set.CorridorDecorMaxWidth) / Circumradius;
 	Roll.MinDepth = Set.CorridorDecorMinDepth / Circumradius;
@@ -44,19 +46,19 @@ TMap<int32, FLevelCorridorDecorSlot> ALevelRoomsBuilder::PickCorridorDecor(const
 	return Niches;
 }
 
-void ALevelRoomsBuilder::SpawnChamferWithNiche(const FLevelRoomPiece& Piece, const FLevelCorridorDecorSlot& Slot)
+void ALevelRoomsBuilder::SpawnChamferWithNiche(const FLevelRoomPiece& Piece, const FLevelCorridorDecorSlot& Slot, const int32 PieceSeed)
 {
 	const FLevelRoomsBiome& Set = Biome->Rooms;
 	const FLevelVisualTheme Theme = GetPieceTheme(Piece);
 	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
 	for (const FLevelChamfer& Part : LevelCorridorDecor::SplitAroundNiche(Piece.Chamfer, Slot.Width, Slot.Center))
 	{
-		if (AActor* Wall = SpawnPiece(Set.Chamfer, Geometry.GetChamferTransform(Piece.Cell, Part, Piece.Layers)))
+		if (AActor* Wall = SpawnPiece(LevelRoomPiecePrefabs::GetPrefab(Set, Piece, PieceSeed), Geometry.GetChamferTransform(Piece.Cell, Part, Piece.Layers)))
 		{
 			ApplyTheme(*Wall, Piece.Kind, Theme);
 		}
 	}
-	if (AActor* Niche = SpawnPiece(Set.CorridorWallDecor[Slot.Prefab], GetNicheTransform(Geometry, Piece, Slot)))
+	if (AActor* Niche = SpawnPiece(LevelRoomPiecePrefabs::GetNichePrefab(Set, Piece, Slot.Prefab, LevelTiles::MakePieceSeed(PieceSeed, 1)), GetNicheTransform(Geometry, Piece, Slot)))
 	{
 		if (ALevelGreyNiche* Grey = Cast<ALevelGreyNiche>(Niche))
 		{
