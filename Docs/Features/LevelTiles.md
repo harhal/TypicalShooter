@@ -1,6 +1,6 @@
 # Заготовки тайлов уровня и их стили
 
-**Статус:** 🟡 в работе (ветка `feature/level-tiles`): заготовки и наборы работают в строителе; стили, валидация и превью — впереди.
+**Статус:** 🟡 в работе (ветка `feature/level-tiles`): заготовки, наборы и стили работают в строителе; валидация и превью — впереди.
 
 ## Что это
 Инструмент для художника / дизайнера уровней: каждая часть геометрии комнат (пол, стена, проём, рампа, полоса
@@ -53,7 +53,7 @@
 - [x] 3. Рефакторинг: выбор префаба куска строителя вынесен в `LevelRoomPiecePrefabs::GetBiomePrefab` (без изменения поведения) — тест `LevelTiles.BiomePrefab`, `LevelRooms.*` зелёные
 - [x] 4. Строитель берёт куски и ниши из `TileSet` с откатом на старые поля — тесты `LevelTiles.BuiltFromSet`, `BuiltSameTiles` (голый мир)
 - [x] 5. Тема: материалы для всех ролей — тесты `LevelTiles.ThemeMaterialPerRole`, `ThemeMaterialFallback`, `ThemeBlendRoles`
-- [ ] 6. `ULevelTileStyle`, ссылки из биома и стиля арены — тест `LevelTiles.StyleOverridesInline`
+- [x] 6. `ULevelTileStyle`, ссылки из биома и стиля арены — тесты `LevelTiles.StyleOverridesInline`, `StyleBuilt`
 - [ ] 7. `LevelTileEnvelope` + чистая проверка `LevelTileValidation::Check` — тесты `LevelTiles.Envelope*`, `Validate*`
 - [ ] 8. Замер префаба в мире, `IsDataValid` у заготовки / набора / стиля — тест `LevelTiles.MeasurePrefab` (голый мир)
 - [ ] 9. Коммандлет `-run=ValidateLevelTiles` — ручная проверка (запуск на контенте, код выхода)
@@ -83,10 +83,15 @@
   `DoorStripe` → `Stripe`, `Chamfer` / `Railing` → `Wall`, `Grate` → `Floor`; `Niche` без материала оставляет нише
   свой (как раньше, только цвета). `Blend` переносит и новые поля. Строитель применяет тему по роли куска
   (`ApplyTheme(actor, role, theme)`).
+- Стиль `ULevelTileStyle` ([LevelTileStyle.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileStyle.h)) — ассет
+  с одной `FLevelVisualTheme`. `ULevelBiome::Style` / `ULevelArenaStyle::TileStyle` заменяют встроенную `Theme`;
+  строитель читает тему только через `GetTheme()` (куски, декор арен, триггеры головоломок, свет).
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
   `Rooms → Tile Set`. Роль без подходящей заготовки берётся из старых полей биома.
+- Стиль: Data Asset → `LevelTileStyle`; в биоме — `Style`, в стиле арены — `Look → Tile Style`. Цвета стиля арены
+  по-прежнему смешиваются с биомом по `BlendWeight`.
 
 ## Тесты
 - `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `MatchesRoomKinds`, `MatchesLayers`, `PickNone`, `PickFilteredFirst`, `PickWeighted`,
@@ -95,6 +100,8 @@
 - `TypicalShooter.LevelTiles.BuiltFromSet` (голый мир): стены из заготовки, полы больших арен из заготовки с фильтром,
   остальные полы из биома, ниши только из набора. `BuiltSameTiles`: две сборки одного уровня ставят те же варианты стен.
 - `TypicalShooter.LevelTiles.ThemeMaterialPerRole`, `ThemeMaterialFallback`, `ThemeBlendRoles` — материалы темы по ролям.
+- `TypicalShooter.LevelTiles.StyleOverridesInline` — стиль-ассет вместо встроенной темы; `StyleBuilt` (голый мир):
+  стены уровня в материале стиля биома, свет арен — в оттенке стиля арены.
 
 ## Ограничения и грабли
 

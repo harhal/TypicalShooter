@@ -75,6 +75,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	FLevelVisualTheme Theme;
 
+	/** A shared tile style used instead of Theme (LevelTiles R4). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	TObjectPtr<const class ULevelTileStyle> TileStyle;
+
+	/** TileStyle's theme if set, else Theme. */
+	const FLevelVisualTheme& GetTheme() const;
+
 	/** Placed by the walls of the arena's cells (never at doorways), facing the wall: MinDecorPerCell-MaxDecorPerCell per
 	 *  cell, at most one per wall. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")

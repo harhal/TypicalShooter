@@ -103,7 +103,7 @@ AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Ki
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	const int32 Block = Layout.GetBlockAt(Slot.Cell);
 	const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
-	Trigger->SetTint(Style ? LevelVisualTheme::Blend(Biome->Theme, Style->Theme, Style->BlendWeight) : Biome->Theme);
+	Trigger->SetTint(Style ? LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight) : Biome->GetTheme());
 	Trigger->FinishSpawning(Transform);
 	PuzzleTriggers.Add(Trigger);
 	return Trigger;

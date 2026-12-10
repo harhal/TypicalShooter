@@ -90,7 +90,7 @@ void ALevelRoomsBuilder::SpawnArenaDecor(const TArray<FLevelRoomPiece>& Built)
 				if (AActor* Decor = SpawnPiece(*Prefab, GetWallSpotTransform(Cell, Dir)))
 				{
 					// In the arena's colours on the prefab's own materials.
-					ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->Theme, Style->Theme, Style->BlendWeight));
+					ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight));
 				}
 			}
 		}

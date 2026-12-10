@@ -49,7 +49,7 @@ const ULevelArenaStyle* ALevelRoomsBuilder::GetPieceArenaStyle(const FLevelRoomP
 FLevelVisualTheme ALevelRoomsBuilder::GetPieceTheme(const FLevelRoomPiece& Piece) const
 {
 	const ULevelArenaStyle* Style = GetPieceArenaStyle(Piece);
-	return Style ? LevelVisualTheme::Blend(Biome->Theme, Style->Theme, Style->BlendWeight) : Biome->Theme;
+	return Style ? LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight) : Biome->GetTheme();
 }
 
 void ALevelRoomsBuilder::ApplyTheme(AActor& Actor, const ELevelTileRole Role, const FLevelVisualTheme& Theme)
@@ -89,17 +89,17 @@ void ALevelRoomsBuilder::ApplyColors(AActor& Actor, const FLevelVisualTheme& The
 
 void ALevelRoomsBuilder::ApplyLights()
 {
-	if (Biome->Theme.bLightTint)
+	if (Biome->GetTheme().bLightTint)
 	{
 		for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
 		{
-			It->GetLightComponent()->SetLightColor(Biome->Theme.LightTint);
+			It->GetLightComponent()->SetLightColor(Biome->GetTheme().LightTint);
 		}
 	}
 	for (int32 Block = 0; Block < ArenaStyles.Num(); ++Block)
 	{
 		const ULevelArenaStyle* Style = ArenaStyles[Block];
-		if (!Style || !Style->Theme.bLightTint || Layout.Blocks[Block].Cells.IsEmpty())
+		if (!Style || !Style->GetTheme().bLightTint || Layout.Blocks[Block].Cells.IsEmpty())
 		{
 			continue;
 		}
@@ -113,7 +113,7 @@ void ALevelRoomsBuilder::ApplyLights()
 		{
 			UPointLightComponent* Component = CastChecked<UPointLightComponent>(CastChecked<APointLight>(Light)->GetLightComponent());
 			Component->SetMobility(EComponentMobility::Movable);
-			Component->SetLightColor(Style->Theme.LightTint);
+			Component->SetLightColor(Style->GetTheme().LightTint);
 			Component->SetAttenuationRadius(ArenaLightRadius);
 		}
 	}
