@@ -78,6 +78,37 @@ void AEnemyAIController::ReleaseCover()
 	}
 }
 
+void AEnemyAIController::TrackFlank(const double Now)
+{
+	// Peeking it is exposed on purpose; only a hidden enemy can be flanked.
+	const AEnemyCharacter* Enemy = GetEnemy();
+	if (!IsSettledInCover() || TacticalState != EEnemyTacticalState::InCover || !Enemy || !Target)
+	{
+		SeenInCoverSince.Reset();
+		return;
+	}
+	FVector TargetEyes, EnemyEyes;
+	FRotator Rotation;
+	Target->GetActorEyesViewPoint(TargetEyes, Rotation);
+	Enemy->GetActorEyesViewPoint(EnemyEyes, Rotation);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(EnemyCoverFlank), false, Enemy);
+	Params.AddIgnoredActor(Target);
+	const bool bSeen = !GetWorld()->LineTraceTestByChannel(TargetEyes, EnemyEyes, ECC_Visibility, Params);
+	if (!bSeen)
+	{
+		SeenInCoverSince.Reset();
+	}
+	else if (!SeenInCoverSince.IsSet())
+	{
+		SeenInCoverSince = Now;
+	}
+}
+
+bool AEnemyAIController::IsCoverFlanked(const double Now) const
+{
+	return SeenInCoverSince.IsSet() && Now - *SeenInCoverSince >= GetDefault<UEnemyCoordinationSettings>()->Threat.FlankedTime;
+}
+
 bool AEnemyAIController::IsCoverLost() const
 {
 	const UEnemyCoverSubsystem* Registry = GetWorld()->GetSubsystem<UEnemyCoverSubsystem>();

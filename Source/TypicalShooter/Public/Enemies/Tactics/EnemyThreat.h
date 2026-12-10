@@ -23,6 +23,10 @@ struct TYPICALSHOOTER_API FEnemyThreatSettings
 	/** Hit within this time: under fire (R4). */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Threat", meta = (ClampMin = "0", Units = "s"))
 	float UnderFireTime = 2.f;
+
+	/** A hidden enemy the target sees this long has its cover flanked (R11). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Threat", meta = (ClampMin = "0", Units = "s"))
+	float FlankedTime = 1.f;
 };
 
 namespace EnemyThreat

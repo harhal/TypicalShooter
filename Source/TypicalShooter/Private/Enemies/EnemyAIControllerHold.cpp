@@ -34,6 +34,7 @@ bool AEnemyAIController::UpdatePosition(const FEnemyStandSettings& Settings)
 	TrackFire();
 	const FEnemyStandQuery Query = MakeStandQuery(Settings);
 	TrackSight(Query.bHasLineOfSight, Now);
+	TrackFlank(Now);
 	AdvanceMove(Query, Settings, Now);
 
 	const EEnemyRepositionReason Reason =
@@ -137,6 +138,7 @@ FEnemyRepositionInput AEnemyAIController::MakeRepositionInput(const FEnemyStandQ
 	Input.bUnderFire = IsUnderFireReaction();
 	Input.bCoverDestroyed = IsCoverLost();
 	Input.bInCover = bInCover;
+	Input.bCoverFlanked = IsCoverFlanked(Now);
 	// A cover spot was chosen with the sector in its score: only a new role moves it.
 	Input.bAssignmentChanged = EnemyAIControllerHold::RoleOf(*this) != StandRole || (!bInCover && IsStandPointOutsideSector(Query));
 	return Input;
@@ -160,6 +162,7 @@ bool AEnemyAIController::PickStandPoint(const FEnemyStandQuery& Query, const FEn
 	LastStandChoiceTime = Now;
 	bStaggerPending = false;
 	bWoundPending = false; // the new point already keeps to the retreat band
+	SeenInCoverSince.Reset();
 	bUnderFireHandled |= GetEnemy()->IsUnderFire(); // this choice already looks for cover if the fire calls for it
 	bHasStandPoint = true;
 	StandRole = EnemyAIControllerHold::RoleOf(*this);

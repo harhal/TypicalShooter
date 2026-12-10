@@ -152,6 +152,9 @@ private:
 	void ReleaseCover();
 	/** Its cover spot is gone (the cover broke). */
 	bool IsCoverLost() const;
+	/** Hidden in cover and the target sees its eyes: since when (R11). */
+	void TrackFlank(double Now);
+	bool IsCoverFlanked(double Now) const;
 	/** Settled in cover: hidden without the token, peeking with it (EnemyAIControllerPeek.cpp, R10). */
 	void UpdateCoverPose(const FEnemyStandSettings& Settings);
 	int32 FindVisiblePeek(const AActor* InTarget) const;
@@ -190,6 +193,7 @@ private:
 	bool bInCover = false;
 	bool bUnderFireHandled = false;
 	FEnemyCoverSpot CoverSpot;
+	TOptional<double> SeenInCoverSince;
 	double LostSightSince = 0.0;
 	/** Role it had when it picked the stand point; another role is a reason to move. */
 	TOptional<EEnemyRole> StandRole;
