@@ -59,7 +59,7 @@
 - [x] 8b. Проверки набора (роли без общей заготовки, пустые ссылки) и стиля (материал без параметров `Theme.*`), их `IsDataValid` — тесты `LevelTiles.CheckSet`, `CheckStyle`
 - [x] 9. Коммандлет `-run=ValidateLevelTiles` — ручная проверка (запуск на контенте, код выхода)
 - [x] 10. Рефакторинг: спавн кусков и тема вынесены из строителя в `FLevelPieceSpawner` — тесты `LevelRooms.*` / `Run.*` зелёные
-- [ ] 11. `ALevelTilePreview` — тест `LevelTiles.TilePreview` (голый мир: префаб в трансформе куска, линии ячейки / грани)
+- [x] 11. `ALevelTilePreview` — тесты `LevelTiles.TilePreview`, `TilePreviewVariants` (голый мир: префаб в трансформе куска, линии ячейки / грани)
 - [ ] 12. `ALevelStylePreview` + мини-раскладка — тест `LevelTiles.StylePreview` (все роли присутствуют)
 - [ ] 13. Контент: заготовки, наборы и стили для двух биомов, карта `Lvl_TileWorkshop` — ручная проверка + `Run.Flow` / `LevelRooms.Flow`
 - [ ] 14. Документ, CLAUDE.md, скриншот мастерской
@@ -89,6 +89,16 @@
   на его месте (`GetPieceTransform`), скосы с нишей — раздельно (`LevelPieceSpawnerNiches.cpp`), тема куска — от
   колбэка `GetTheme`; владелец и тег задаются снаружи. `ALevelRoomsBuilder` отдаёт ему раскладку и свою тему кусков
   (биом + стиль арены); превью заготовки и стиля используют его же.
+- Превью заготовки `ALevelTilePreview` ([LevelTilePreview.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTilePreview.h),
+  editor-only актор): кусок роли в ячейке (0, 0) слоя 0 (`LevelTilePreviewPiece::Make`: грани — вправо, скос / ниша —
+  прямого коридора, высота скоса `LayerCount`) ставится `UChildActorComponent` туда, куда его поставит строитель
+  (`FLevelPieceSpawner::GetPieceTransform` / `GetNicheTransform`, относительно превью); серой нише — размер по умолчанию
+  биома. Линии (`ULineBatchComponent`, только в редакторе): гекс ячейки (светлый), соседей (серые), грань или скос куска
+  со стойками на высоту слоя (жёлтые), стрелка +X из origin префаба (оранжевая), коробка габаритов роли — зелёная, красная
+  при ошибках. Проверка — `LevelTileValidation::Check` с замером показанного актора (`LevelTileMeasure::MeasureActor` в
+  его собственных координатах), список — `Issues`. Перестраивается в `OnConstruction` (смена свойств, перемещение);
+  кнопки Details: **Validate** (ещё и в лог), **Next Variant** (следующая заготовка той же роли из `Set`, без заготовки —
+  первая).
 - Стиль `ULevelTileStyle` ([LevelTileStyle.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileStyle.h)) — ассет
   с одной `FLevelVisualTheme`. `ULevelBiome::Style` / `ULevelArenaStyle::TileStyle` заменяют встроенную `Theme`;
   строитель читает тему только через `GetTheme()` (куски, декор арен, триггеры головоломок, свет).
@@ -141,6 +151,8 @@
 - Коммандлет — ручная проверка (2026-12-10): на пустом контенте «0 assets», код 0; временная заготовка-пол с
   `ALevelGreyStripe` в `/Game/Developers` (создана Python-скриптом, удалена) — ошибка «Nothing in the prefab blocks
   pawns», код 1.
+- `TypicalShooter.LevelTiles.TilePreview` — префаб на месте куска относительно превью, гексы ячейки и соседей, стойки
+  грани, стрелка origin, коробка зелёная / красная; `TilePreviewVariants` — листание набора по роли.
 - `TypicalShooter.LevelTiles.CheckSet`, `CheckStyle` — проверки набора и стиля (стиль — с `MI_LevelTheme_Accent`).
 
 ## Ограничения и грабли
