@@ -57,7 +57,7 @@
 - [x] 7. `LevelTileEnvelope` + чистая проверка `LevelTileValidation::Check` — тесты `LevelTiles.Envelope*`, `Validate*`
 - [x] 8a. Замер префаба в мире (`LevelTileMeasure`), проверка заготовки в мире, `ULevelTile::IsDataValid` — тесты `LevelTiles.MeasurePrefab`, `CheckInWorld`, `DataValidation`
 - [x] 8b. Проверки набора (роли без общей заготовки, пустые ссылки) и стиля (материал без параметров `Theme.*`), их `IsDataValid` — тесты `LevelTiles.CheckSet`, `CheckStyle`
-- [ ] 9. Коммандлет `-run=ValidateLevelTiles` — ручная проверка (запуск на контенте, код выхода)
+- [x] 9. Коммандлет `-run=ValidateLevelTiles` — ручная проверка (запуск на контенте, код выхода)
 - [ ] 10. Рефакторинг: спавн кусков и тема вынесены из строителя в `FLevelPieceSpawner` — тесты `LevelRooms.*` / `Run.*` зелёные
 - [ ] 11. `ALevelTilePreview` — тест `LevelTiles.TilePreview` (голый мир: префаб в трансформе куска, линии ячейки / грани)
 - [ ] 12. `ALevelStylePreview` + мини-раскладка — тест `LevelTiles.StylePreview` (все роли присутствуют)
@@ -106,11 +106,17 @@
   решётка и ниша не требуются. `CheckStyle` — если стиль задаёт цвет, каждый его материал должен иметь параметр
   `Theme.Base` / `Theme.Accent` / `Theme.Emissive` (иначе цвет до него не дойдёт). `IsDataValid` у обоих — только
   предупреждения, ассеты остаются валидными.
+- Коммандлет `UValidateLevelTilesCommandlet` ([ValidateLevelTilesCommandlet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/ValidateLevelTilesCommandlet.h)):
+  находит через Asset Registry все `ULevelTile` / `ULevelTileSet` / `ULevelTileStyle`, заготовки меряет в
+  `FPreviewScene`, каждую проблему пишет в `LogTypicalShooter` (Warning / Error) с путём ассета, в конце — итог;
+  код выхода 1, если есть ошибки.
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
   `Rooms → Tile Set`. Роль без подходящей заготовки берётся из старых полей биома.
 - Проверка заготовки: ПКМ по ассету → Asset Actions → Validate (или Data Validation при сохранении).
+- Проверка всего контента без редактора:
+  `UnrealEditor-Cmd.exe <uproject> -run=ValidateLevelTiles -unattended -nopause -NullRHI` (код выхода 1 при ошибках).
 - Стиль: Data Asset → `LevelTileStyle`; в биоме — `Style`, в стиле арены — `Look → Tile Style`. Цвета стиля арены
   по-прежнему смешиваются с биомом по `BlendWeight`.
 
@@ -127,6 +133,9 @@
   масштаб; `ValidateGood`, `ValidatePrefab`, `ValidateGeometry`, `ValidateFilters` — проверки заготовки.
 - `TypicalShooter.LevelTiles.MeasurePrefab`, `CheckInWorld` (голый мир) — замер серой полосы и перил, полоса в роли пола
   не держит игрока; `DataValidation` — `IsDataValid` заготовки.
+- Коммандлет — ручная проверка (2026-12-10): на пустом контенте «0 assets», код 0; временная заготовка-пол с
+  `ALevelGreyStripe` в `/Game/Developers` (создана Python-скриптом, удалена) — ошибка «Nothing in the prefab blocks
+  pawns», код 1.
 - `TypicalShooter.LevelTiles.CheckSet`, `CheckStyle` — проверки набора и стиля (стиль — с `MI_LevelTheme_Accent`).
 
 ## Ограничения и грабли
