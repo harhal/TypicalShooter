@@ -50,7 +50,12 @@ AActor* FLevelPieceSpawner::Spawn(const TSoftClassPtr<AActor>& Prefab, const FTr
 	FActorSpawnParameters Params;
 	Params.Owner = Owner;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	AActor* Actor = World.SpawnActor<AActor>(Class, Transform, Params);
+	if (bTransient)
+	{
+		Params.ObjectFlags |= RF_Transient;
+		Params.bAllowDuringConstructionScript = true;
+	}
+	AActor* Actor = World.SpawnActor<AActor>(Class, Transform * Origin, Params);
 	if (Actor)
 	{
 		if (!Tag.IsNone())

@@ -22,6 +22,10 @@ public:
 	AActor* Owner = nullptr;
 	/** Added to every spawned actor's tags, if set. */
 	FName Tag;
+	/** Where cell (0, 0) of layer 0 stands: every transform is relative to it. */
+	FTransform Origin = FTransform::Identity;
+	/** Previews: the actors are not saved with the map and may be spawned from a construction script. */
+	bool bTransient = false;
 	/** Theme of a piece; unset = no theme. */
 	TFunction<FLevelVisualTheme(const FLevelRoomPiece&)> GetTheme;
 

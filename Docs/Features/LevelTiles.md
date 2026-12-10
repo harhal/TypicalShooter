@@ -60,7 +60,7 @@
 - [x] 9. Коммандлет `-run=ValidateLevelTiles` — ручная проверка (запуск на контенте, код выхода)
 - [x] 10. Рефакторинг: спавн кусков и тема вынесены из строителя в `FLevelPieceSpawner` — тесты `LevelRooms.*` / `Run.*` зелёные
 - [x] 11. `ALevelTilePreview` — тесты `LevelTiles.TilePreview`, `TilePreviewVariants` (голый мир: префаб в трансформе куска, линии ячейки / грани)
-- [ ] 12. `ALevelStylePreview` + мини-раскладка — тест `LevelTiles.StylePreview` (все роли присутствуют)
+- [x] 12. `ALevelStylePreview` + мини-раскладка — тесты `LevelTiles.StylePreviewLayout` (все роли, кроме ниши), `StylePreview`
 - [ ] 13. Контент: заготовки, наборы и стили для двух биомов, карта `Lvl_TileWorkshop` — ручная проверка + `Run.Flow` / `LevelRooms.Flow`
 - [ ] 14. Документ, CLAUDE.md, скриншот мастерской
 
@@ -99,6 +99,14 @@
   его собственных координатах), список — `Issues`. Перестраивается в `OnConstruction` (смена свойств, перемещение);
   кнопки Details: **Validate** (ещё и в лог), **Next Variant** (следующая заготовка той же роли из `Set`, без заготовки —
   первая).
+- Превью стиля `ALevelStylePreview` ([LevelStylePreview.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelStylePreview.h),
+  editor-only актор): строит мини-раскладку `LevelStylePreviewLayout::Make` (комната из двух ячеек → дверь → коридор с
+  лестницей на второй слой → верхний коридор с перилами над высокой комнатой; коридор → дверь арены → арена из четырёх
+  ячеек, одна — решётка) через `FLevelPieceSpawner` — тот же код, что у строителя уровня. Куски — из `TileSet`
+  (иначе набора биома), недостающие — из полей `Biome` (без биома — только набор); тема всех кусков — `Style` (иначе
+  биома); `Seed` выбирает варианты и ниши. Спавнер ставит куски относительно превью (`Origin`) и транзиентными
+  (`bTransient`: не сохраняются с картой, могут появляться из construction script). Перестраивается в `OnConstruction`
+  и кнопкой **Rebuild**; при удалении превью куски удаляются.
 - Стиль `ULevelTileStyle` ([LevelTileStyle.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileStyle.h)) — ассет
   с одной `FLevelVisualTheme`. `ULevelBiome::Style` / `ULevelArenaStyle::TileStyle` заменяют встроенную `Theme`;
   строитель читает тему только через `GetTheme()` (куски, декор арен, триггеры головоломок, свет).
@@ -153,6 +161,9 @@
   pawns», код 1.
 - `TypicalShooter.LevelTiles.TilePreview` — префаб на месте куска относительно превью, гексы ячейки и соседей, стойки
   грани, стрелка origin, коробка зелёная / красная; `TilePreviewVariants` — листание набора по роли.
+- `TypicalShooter.LevelTiles.StylePreviewLayout` — в мини-раскладке есть все роли, кроме ниши, комната, коридоры,
+  арена, высокая комната; `StylePreview` — куски каждой роли на превью, транзиентные, ячейка 0 в точке превью, стены и
+  проёмы в материалах стиля, перестройка заменяет куски, удаление превью убирает их.
 - `TypicalShooter.LevelTiles.CheckSet`, `CheckStyle` — проверки набора и стиля (стиль — с `MI_LevelTheme_Accent`).
 
 ## Ограничения и грабли
