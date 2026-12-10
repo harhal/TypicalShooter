@@ -58,7 +58,7 @@
 - [x] 8a. Замер префаба в мире (`LevelTileMeasure`), проверка заготовки в мире, `ULevelTile::IsDataValid` — тесты `LevelTiles.MeasurePrefab`, `CheckInWorld`, `DataValidation`
 - [x] 8b. Проверки набора (роли без общей заготовки, пустые ссылки) и стиля (материал без параметров `Theme.*`), их `IsDataValid` — тесты `LevelTiles.CheckSet`, `CheckStyle`
 - [x] 9. Коммандлет `-run=ValidateLevelTiles` — ручная проверка (запуск на контенте, код выхода)
-- [ ] 10. Рефакторинг: спавн кусков и тема вынесены из строителя в `FLevelPieceSpawner` — тесты `LevelRooms.*` / `Run.*` зелёные
+- [x] 10. Рефакторинг: спавн кусков и тема вынесены из строителя в `FLevelPieceSpawner` — тесты `LevelRooms.*` / `Run.*` зелёные
 - [ ] 11. `ALevelTilePreview` — тест `LevelTiles.TilePreview` (голый мир: префаб в трансформе куска, линии ячейки / грани)
 - [ ] 12. `ALevelStylePreview` + мини-раскладка — тест `LevelTiles.StylePreview` (все роли присутствуют)
 - [ ] 13. Контент: заготовки, наборы и стили для двух биомов, карта `Lvl_TileWorkshop` — ручная проверка + `Run.Flow` / `LevelRooms.Flow`
@@ -82,8 +82,13 @@
   скоса вокруг ниши — та же заготовка скоса, что у целого куска.
 - Тема (`FLevelVisualTheme`): материал на каждую роль, `GetMaterial(ELevelTileRole)`. Новые поля откатываются на старые:
   `DoorStripe` → `Stripe`, `Chamfer` / `Railing` → `Wall`, `Grate` → `Floor`; `Niche` без материала оставляет нише
-  свой (как раньше, только цвета). `Blend` переносит и новые поля. Строитель применяет тему по роли куска
-  (`ApplyTheme(actor, role, theme)`).
+  свой (как раньше, только цвета). `Blend` переносит и новые поля. Тема применяется по роли куска
+  (`FLevelPieceSpawner::ApplyTheme(actor, role, theme)`).
+- Спавн кусков `FLevelPieceSpawner` ([LevelPieceSpawner.h](../../Source/TypicalShooter/Public/LevelGen/Rooms/LevelPieceSpawner.h)):
+  мир + часть биома `Rooms` + геометрия; `SpawnAll(pieces, seed)` — каждый кусок заготовкой из набора / полем биома
+  на его месте (`GetPieceTransform`), скосы с нишей — раздельно (`LevelPieceSpawnerNiches.cpp`), тема куска — от
+  колбэка `GetTheme`; владелец и тег задаются снаружи. `ALevelRoomsBuilder` отдаёт ему раскладку и свою тему кусков
+  (биом + стиль арены); превью заготовки и стиля используют его же.
 - Стиль `ULevelTileStyle` ([LevelTileStyle.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileStyle.h)) — ассет
   с одной `FLevelVisualTheme`. `ULevelBiome::Style` / `ULevelArenaStyle::TileStyle` заменяют встроенную `Theme`;
   строитель читает тему только через `GetTheme()` (куски, декор арен, триггеры головоломок, свет).

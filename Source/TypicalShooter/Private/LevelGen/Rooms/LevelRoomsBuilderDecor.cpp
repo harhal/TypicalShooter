@@ -3,6 +3,8 @@
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
+#include "LevelGen/Rooms/LevelPieceSpawner.h"
+
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
@@ -90,7 +92,7 @@ void ALevelRoomsBuilder::SpawnArenaDecor(const TArray<FLevelRoomPiece>& Built)
 				if (AActor* Decor = SpawnPiece(*Prefab, GetWallSpotTransform(Cell, Dir)))
 				{
 					// In the arena's colours on the prefab's own materials.
-					ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight));
+					FLevelPieceSpawner::ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight));
 				}
 			}
 		}

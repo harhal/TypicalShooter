@@ -1,36 +1,15 @@
-// ALevelRoomsBuilder: the look of the built level (Run R15-R17) — the biome's theme on the pieces, blended with an arena
-// style's on the arena's, the biome's light tint and the arenas' own lights. Runs on every machine with the pieces.
+// ALevelRoomsBuilder: the look of the built level (Run R15-R17) — the theme of a piece (the biome's, blended with an arena
+// style's on the arena's), the biome's light tint and the arenas' own lights. Runs on every machine with the pieces.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "EngineUtils.h"
 #include "Components/PointLightComponent.h"
-#include "Components/MeshComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/PointLight.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
-#include "Materials/MaterialInstanceDynamic.h"
-
-namespace LevelRoomsBuilderTheme
-{
-	void SetColors(UMaterialInstanceDynamic& Instance, const FLevelVisualTheme& Theme)
-	{
-		if (Theme.bBaseColor)
-		{
-			Instance.SetVectorParameterValue(FLevelVisualTheme::BaseParameter, Theme.BaseColor);
-		}
-		if (Theme.bAccentColor)
-		{
-			Instance.SetVectorParameterValue(FLevelVisualTheme::AccentParameter, Theme.AccentColor);
-		}
-		if (Theme.bEmissiveColor)
-		{
-			Instance.SetVectorParameterValue(FLevelVisualTheme::EmissiveParameter, Theme.EmissiveColor);
-		}
-	}
-}
 
 const ULevelArenaStyle* ALevelRoomsBuilder::GetPieceArenaStyle(const FLevelRoomPiece& Piece) const
 {
@@ -50,41 +29,6 @@ FLevelVisualTheme ALevelRoomsBuilder::GetPieceTheme(const FLevelRoomPiece& Piece
 {
 	const ULevelArenaStyle* Style = GetPieceArenaStyle(Piece);
 	return Style ? LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight) : Biome->GetTheme();
-}
-
-void ALevelRoomsBuilder::ApplyTheme(AActor& Actor, const ELevelTileRole Role, const FLevelVisualTheme& Theme)
-{
-	if (UMaterialInterface* Material = Theme.GetMaterial(Role).LoadSynchronous())
-	{
-		TInlineComponentArray<UMeshComponent*> Meshes(&Actor);
-		for (UMeshComponent* Mesh : Meshes)
-		{
-			for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
-			{
-				Mesh->SetMaterial(Slot, Material);
-			}
-		}
-	}
-	ApplyColors(Actor, Theme);
-}
-
-void ALevelRoomsBuilder::ApplyColors(AActor& Actor, const FLevelVisualTheme& Theme)
-{
-	if (!Theme.HasColors())
-	{
-		return;
-	}
-	TInlineComponentArray<UMeshComponent*> Meshes(&Actor);
-	for (UMeshComponent* Mesh : Meshes)
-	{
-		for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
-		{
-			if (UMaterialInstanceDynamic* Instance = Mesh->CreateAndSetMaterialInstanceDynamic(Slot))
-			{
-				LevelRoomsBuilderTheme::SetColors(*Instance, Theme);
-			}
-		}
-	}
 }
 
 void ALevelRoomsBuilder::ApplyLights()

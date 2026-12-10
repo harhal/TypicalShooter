@@ -15,6 +15,7 @@
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/GreyBox/LevelGreyStripe.h"
 #include "LevelGen/Rooms/LevelCorridorDecor.h"
+#include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -111,7 +112,7 @@ bool FLevelTilesBuiltFromSetTest::RunTest(const FString& Parameters)
 
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const TArray<FLevelCorridorDecorSlot> Slots = LevelCorridorDecor::PickSlots(Pieces, Builder->GetLayout().Seed,
-		ALevelRoomsBuilder::MakeCorridorDecorRoll(Biome->Rooms, Geometry.TileSize / UE_SQRT_3));
+		FLevelPieceSpawner::MakeCorridorDecorRoll(Biome->Rooms, Geometry.TileSize / UE_SQRT_3));
 	TestTrue(TEXT("Niche tiles alone give decor slots"), Slots.Num() > 5);
 	TestEqual(TEXT("A niche tile in every slot"), Count<ALevelGreyNiche>(World), Slots.Num());
 	return true;

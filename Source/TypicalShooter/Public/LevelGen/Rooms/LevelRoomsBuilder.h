@@ -126,18 +126,13 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-	/** The biome's niche settings in cell units (hex circumradius 1) (R1a, D6). */
-	static struct FLevelCorridorDecorRoll MakeCorridorDecorRoll(const struct FLevelRoomsBiome& Set, double Circumradius);
-	/** Where a slot's niche stands: the middle of its gap on the floor, +X into the corridor, not scaled. */
-	static FTransform GetNicheTransform(const FLevelRoomGeometry& Geometry, const struct FLevelRoomPiece& Piece,
-		const struct FLevelCorridorDecorSlot& Slot);
-
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	void BuildPieces(const FLevelRoomLayout& Built);
+	/** A piece actor beside the layout's (decor, lights): tagged, owned, kept in Pieces. */
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
 	/** A style per block (nullptr off arenas) by the level seed, on clients too: the pieces' look depends on it (Run R12, R16). */
 	void PickArenaStyles();
@@ -145,19 +140,10 @@ private:
 	const ULevelArenaStyle* GetPieceArenaStyle(const struct FLevelRoomPiece& Piece) const;
 	/** The biome's theme, blended with the arena style's on arena pieces (Run R15, R16). */
 	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;
-	/** Replaces the piece's materials by the theme's, hands its colours to dynamic instances of them. */
-	static void ApplyTheme(AActor& Actor, ELevelTileRole Role, const FLevelVisualTheme& Theme);
-	/** Hands the theme's colours to dynamic instances of the actor's own materials (decor). */
-	static void ApplyColors(AActor& Actor, const FLevelVisualTheme& Theme);
 	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */
 	void ApplyLights();
 	/** Every arena style's decor along its arena's walls, by the level seed, as pieces (Run R14). */
 	void SpawnArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
-	FTransform GetPieceTransform(const struct FLevelRoomPiece& Piece) const;
-	/** Chamfer pieces that get a niche with wall decor (LevelStructures R1a), by piece index. */
-	TMap<int32, struct FLevelCorridorDecorSlot> PickCorridorDecor(const TArray<struct FLevelRoomPiece>& Built) const;
-	/** A chamfer split around the slot's niche; the niche takes the theme's colours. PieceSeed picks their tiles. */
-	void SpawnChamferWithNiche(const struct FLevelRoomPiece& Piece, const struct FLevelCorridorDecorSlot& Slot, int32 PieceSeed);
 	void SetUpDoors();
 	/** Server: a lift in every lift shaft (LevelStructures R2a). */
 	void SetUpLifts();
