@@ -165,9 +165,11 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
+	/** Server: stop, leave the group and go away after DeathLifeSpan (health depleted; types may die on their own). */
+	void Die();
+
 private:
 	void GrantAttack();
-	void Die();
 
 	void ApplyOrientationMode(EEnemyOrientationMode Mode);
 
