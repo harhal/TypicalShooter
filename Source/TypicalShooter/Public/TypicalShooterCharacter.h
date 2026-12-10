@@ -117,6 +117,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Health", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UHealthComponent> Health;
 
+	/** Hit markers of this pawn's shots, shown by the crosshair (enemy tactics R26). */
+	UPROPERTY(VisibleAnywhere, Category ="Shooting", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UHitMarkerComponent> HitMarkers;
+
 	UPROPERTY(VisibleAnywhere, Category ="Health")
 	TObjectPtr<UGasDamageReceiverComponent> DamageReceiver;
 

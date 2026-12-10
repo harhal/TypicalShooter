@@ -168,7 +168,9 @@ void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const f
 	{
 		// Every projectile rolls its own crit (receiver abilities R10).
 		FProjectileShotParams ProjectileParams = Params;
-		ProjectileParams.Damage.Scale(CharacterStats::RollCritMultiplier(CritChance, CritDamage, FMath::FRand()));
+		const float Crit = CharacterStats::RollCritMultiplier(CritChance, CritDamage, FMath::FRand());
+		ProjectileParams.Damage.Scale(Crit);
+		ProjectileParams.bCrit = Crit > 1.f;
 		AShotProjectile::SpawnShot(Avatar->GetWorld(), ProjectileClass,
 			ShotMath::SpawnTransform(Aim.Muzzle, Direction, Stats.FireStartDistance), ProjectileParams, Avatar, Instigator);
 	}

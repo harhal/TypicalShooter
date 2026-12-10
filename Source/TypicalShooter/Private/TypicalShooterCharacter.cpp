@@ -38,6 +38,7 @@
 #include "Shooting/ShotAim.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "TypicalShooter.h"
+#include "Shooting/HitMarkerComponent.h"
 
 ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.SetDefaultSubobjectClass<UTSCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
@@ -83,6 +84,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	HealthAttributes = CreateDefaultSubobject<UHealthAttributeSet>(TEXT("Health Attributes"));
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
 	Health->bRefillWhenDepleted = true;
+	HitMarkers = CreateDefaultSubobject<UHitMarkerComponent>(TEXT("Hit Markers"));
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	MovementAttributeSet = CreateDefaultSubobject<UMovementAttributeSet>(TEXT("Movement Attribute Set"));
 	MovementAttributes = CreateDefaultSubobject<UMovementAttributesComponent>(TEXT("Movement Attributes"));

@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Shooting/HitMarkerComponent.h"
 #include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/ShotProjectileMovementComponent.h"
 #include "UObject/ConstructorHelpers.h"
@@ -76,6 +77,11 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 		{
 			// A weak spot on the path multiplies the damage (enemy tactics R24).
 			Receiver->ReceiveShotDamage(Spot ? EnemyWeakSpots::ScaleForZone(Params.Damage, Spot->GetMultiplier()) : Params.Damage, Hit);
+			// The shooter's hit marker (enemy tactics R26).
+			if (UHitMarkerComponent* Markers = UHitMarkerComponent::FindFor(Params.Damage.Instigator.Get()))
+			{
+				Markers->Report({ Spot != nullptr, Params.bCrit });
+			}
 		}
 		if (Spot)
 		{

@@ -121,6 +121,8 @@
   центре) плоскими прямоугольниками в целых пикселях (`PixelCrosshair::Rects`, форма `FPixelCrosshairShape`: Gap /
   Length / Thickness / bCenterDot); UMG-обёртка `UCrosshairWidget` (цвет игрока) стоит в `BP_HUD.Crosshair` —
   первый ребёнок корневого канваса (под экраном инвентаря), якорь и выравнивание по центру, Auto Size.
+  Вокруг центра прицел рисует хитмаркеры (`PixelHitMarker`, `ShowHitMarker`): `UCrosshairWidget` — `UPawnHudWidget`,
+  следит за `UHitMarkerComponent` пешки (см. `EnemyTactics.md`, R26).
 - Тексты в UMG-блюпринтах (`BP_InteractionItem`, `BP_KeyHint`, `BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo`)
   красит шаг коммандлета [`HudWidgetRestyle`](../../Source/TypicalShooter/Private/UI/Style/HudWidgetRestyle.h)
   (`HudTextStyle::Apply` = роль шрифта + цвет палитры): явные правила (заголовки панелей и `KeyText` — Heading, клавиша —

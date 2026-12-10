@@ -2,6 +2,7 @@
 
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
+#include "UI/Slate/PixelHitMarker.h"
 
 int32 PixelCrosshair::Size(const FPixelCrosshairShape& Shape)
 {
@@ -33,6 +34,24 @@ void SPixelCrosshair::Construct(const FArguments& InArgs)
 	Color = InArgs._Color;
 }
 
+void SPixelCrosshair::ShowHitMarker(const FHitMarker& Marker, const double Now)
+{
+	HitMarker = Marker;
+	HitMarkerShown = Now;
+	// Repaint while it fades.
+	RegisterActiveTimer(0.f, FWidgetActiveTimerDelegate::CreateLambda([this](double, float)
+	{
+		Invalidate(EInvalidateWidgetReason::Paint);
+		return GetActiveHitMarker(FPlatformTime::Seconds()).IsSet() ? EActiveTimerReturnType::Continue : EActiveTimerReturnType::Stop;
+	}));
+}
+
+TOptional<FHitMarker> SPixelCrosshair::GetActiveHitMarker(const double Now) const
+{
+	return HitMarkerShown >= 0.0 && PixelHitMarker::Alpha(static_cast<float>(Now - HitMarkerShown)) > 0.f
+		? TOptional<FHitMarker>(HitMarker) : TOptional<FHitMarker>();
+}
+
 FVector2D SPixelCrosshair::ComputeDesiredSize(float) const
 {
 	const float Side = static_cast<float>(PixelCrosshair::Size(Shape));
@@ -49,6 +68,21 @@ int32 SPixelCrosshair::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeome
 		FSlateDrawElement::MakeBox(OutDrawElements, LayerId,
 			AllottedGeometry.ToPaintGeometry(Rect.GetSize2f(), FSlateLayoutTransform(Rect.GetTopLeft2f())),
 			Brush, ESlateDrawEffect::None, Tint);
+	}
+	const double Now = FPlatformTime::Seconds();
+	if (const TOptional<FHitMarker> Marker = GetActiveHitMarker(Now))
+	{
+		// Around the centre of the crosshair square, may reach past its bounds.
+		const FVector2f Center = AllottedGeometry.GetLocalSize() * 0.5f;
+		FLinearColor MarkerTint = PixelHitMarker::For(*Marker).Color * InWidgetStyle.GetColorAndOpacityTint();
+		MarkerTint.A *= PixelHitMarker::Alpha(static_cast<float>(Now - HitMarkerShown));
+		for (const FSlateRect& Rect : PixelHitMarker::Rects(*Marker))
+		{
+			FSlateDrawElement::MakeBox(OutDrawElements, LayerId + 1,
+				AllottedGeometry.ToPaintGeometry(Rect.GetSize2f(), FSlateLayoutTransform(Center + Rect.GetTopLeft2f())),
+				Brush, ESlateDrawEffect::None, MarkerTint);
+		}
+		return LayerId + 1;
 	}
 	return LayerId;
 }

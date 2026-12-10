@@ -39,6 +39,10 @@ struct TYPICALSHOOTER_API FProjectileShotParams
 	/** Curse of the weapon receiver that fired the shot (receiver abilities R21, R22); empty = none. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ExcludeBaseStruct))
 	TInstancedStruct<FReceiverCurse> Curse;
+
+	/** The crit rolled at the shot (already in Damage); shown on the shooter's hit marker (enemy tactics R26). */
+	UPROPERTY(BlueprintReadWrite, Category = "Shot")
+	bool bCrit = false;
 };
 
 UCLASS()

@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Layout/SlateRect.h"
+#include "Shooting/HitMarker.h"
 #include "Widgets/SLeafWidget.h"
 #include "PixelCrosshair.generated.h"
 
@@ -46,6 +47,12 @@ public:
 
 	void Construct(const FArguments& InArgs);
 
+	/** Shows Marker around the centre from Now (platform seconds) for PixelHitMarker::Duration. */
+	void ShowHitMarker(const FHitMarker& Marker, double Now);
+
+	/** The marker shown at Now, if any. */
+	TOptional<FHitMarker> GetActiveHitMarker(double Now) const;
+
 	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
 
@@ -55,4 +62,6 @@ protected:
 private:
 	FPixelCrosshairShape Shape;
 	TAttribute<FSlateColor> Color;
+	FHitMarker HitMarker;
+	double HitMarkerShown = -1.0;
 };
