@@ -16,4 +16,9 @@ class TYPICALSHOOTER_API ULevelTileSet : public UPrimaryDataAsset
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tiles")
 	TArray<TObjectPtr<const ULevelTile>> Tiles;
+
+#if WITH_EDITOR
+	/** LevelTileValidation::CheckSet (LevelTiles R6); the tiles validate themselves. */
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 };

@@ -6,6 +6,8 @@
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 
 class ULevelTile;
+class ULevelTileSet;
+class ULevelTileStyle;
 
 enum class ELevelTileIssueSeverity : uint8
 {
@@ -39,4 +41,15 @@ namespace LevelTileValidation
 
 	/** Check with the prefab loaded and measured in World (not measured if it does not load or is not an actor). */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckInWorld(UWorld& World, const ULevelTile& Tile, const FLevelRoomGeometry& Geometry);
+
+	/** Warnings: empty entries; roles the builder needs without a general tile (they come from the biome's fields). */
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckSet(const ULevelTileSet& Set);
+
+	/** Warnings: a colour the style sets that one of its materials has no Theme.* parameter for. */
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckStyle(const ULevelTileStyle& Style);
+
+#if WITH_EDITOR
+	/** Issues into a data validation context: errors make it Invalid, warnings are only reported. */
+	TYPICALSHOOTER_API EDataValidationResult Report(const TArray<FLevelTileIssue>& Issues, class FDataValidationContext& Context);
+#endif
 }

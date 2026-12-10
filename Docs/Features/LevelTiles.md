@@ -56,7 +56,7 @@
 - [x] 6. `ULevelTileStyle`, ссылки из биома и стиля арены — тесты `LevelTiles.StyleOverridesInline`, `StyleBuilt`
 - [x] 7. `LevelTileEnvelope` + чистая проверка `LevelTileValidation::Check` — тесты `LevelTiles.Envelope*`, `Validate*`
 - [x] 8a. Замер префаба в мире (`LevelTileMeasure`), проверка заготовки в мире, `ULevelTile::IsDataValid` — тесты `LevelTiles.MeasurePrefab`, `CheckInWorld`, `DataValidation`
-- [ ] 8b. Проверки набора (роли без общей заготовки, пустые ссылки) и стиля (материал без параметров `Theme.*`), их `IsDataValid` — тесты `LevelTiles.CheckSet`, `CheckStyle`
+- [x] 8b. Проверки набора (роли без общей заготовки, пустые ссылки) и стиля (материал без параметров `Theme.*`), их `IsDataValid` — тесты `LevelTiles.CheckSet`, `CheckStyle`
 - [ ] 9. Коммандлет `-run=ValidateLevelTiles` — ручная проверка (запуск на контенте, код выхода)
 - [ ] 10. Рефакторинг: спавн кусков и тема вынесены из строителя в `FLevelPieceSpawner` — тесты `LevelRooms.*` / `Run.*` зелёные
 - [ ] 11. `ALevelTilePreview` — тест `LevelTiles.TilePreview` (голый мир: префаб в трансформе куска, линии ячейки / грани)
@@ -100,6 +100,12 @@
   editor-only), `bBlocksPawn` = хоть один блокирует `ECC_Pawn`; актор сразу удаляется. `CheckInWorld` грузит префаб,
   меряет и вызывает `Check`. `ULevelTile::IsDataValid` делает это в `FPreviewScene` (мир редактора не трогается):
   ошибки — в Data Validation как ошибки, предупреждения — как предупреждения.
+- Набор и стиль ([LevelTileSetValidation.cpp](../../Source/TypicalShooter/Private/LevelGen/Tiles/LevelTileSetValidation.cpp)):
+  `CheckSet` — предупреждения о пустых записях и о ролях, которые нужны строителю (пол, рампа, стена, проём, полоса,
+  полоса у двери, скос), без общей заготовки (без фильтров, вес > 0) — такие куски возьмутся из полей биома; перила,
+  решётка и ниша не требуются. `CheckStyle` — если стиль задаёт цвет, каждый его материал должен иметь параметр
+  `Theme.Base` / `Theme.Accent` / `Theme.Emissive` (иначе цвет до него не дойдёт). `IsDataValid` у обоих — только
+  предупреждения, ассеты остаются валидными.
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
@@ -121,6 +127,7 @@
   масштаб; `ValidateGood`, `ValidatePrefab`, `ValidateGeometry`, `ValidateFilters` — проверки заготовки.
 - `TypicalShooter.LevelTiles.MeasurePrefab`, `CheckInWorld` (голый мир) — замер серой полосы и перил, полоса в роли пола
   не держит игрока; `DataValidation` — `IsDataValid` заготовки.
+- `TypicalShooter.LevelTiles.CheckSet`, `CheckStyle` — проверки набора и стиля (стиль — с `MI_LevelTheme_Accent`).
 
 ## Ограничения и грабли
 
