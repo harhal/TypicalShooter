@@ -92,4 +92,48 @@ bool FCombatHudReceiverSlotsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCombatHudReceiverSlotsClientTest, "TypicalShooter.CombatHud.ReceiverSlotsChangedBeforeBeginPlay", ShootingTest::Flags)
+bool FCombatHudReceiverSlotsClientTest::RunTest(const FString& Parameters)
+{
+	// A client: the HUD follows the pawn before its slot status component has begun play, and a cooldown replicated
+	// before that too, so no change event reaches the component. The HUD must still see the cooldown end.
+	using namespace PowerGridTest;
+	using CombatHudReceiverSlotsTest::FFakeView;
+	const ShootingTest::FWorldFixture F(true);
+	const FArmed A(F);
+	A.Inventory->AddItem(Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
+	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Grenade), ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
+	UReceiverCooldownsComponent* Cooldowns = A.Character->FindComponentByClass<UReceiverCooldownsComponent>();
+	UReceiverSlotsStatusComponent* Model = NewObject<UReceiverSlotsStatusComponent>(A.Character);
+
+	const TSharedRef<FFakeView> View = MakeShared<FFakeView>();
+	UReceiverSlots_Presenter* Presenter = NewObject<UReceiverSlots_Presenter>();
+	Presenter->SetView(View);
+	Presenter->SetModel(Model);
+	Cooldowns->StartCooldown(EReceiverSlot::Grenade, 1.f);
+
+	Model->RegisterComponent(); // begins play: the actor already has
+	TestEqual(TEXT("The HUD sees the running cooldown"), View->Shown.FindRef(EReceiverSlot::Grenade).State, EReceiverSlotState::Cooldown);
+	F.Tick(1.2f);
+	TestEqual(TEXT("The HUD sees the cooldown end"), View->Shown.FindRef(EReceiverSlot::Grenade).State, EReceiverSlotState::Ready);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCombatHudCooldownSkewTest, "TypicalShooter.CombatHud.CooldownRemainingWithinDuration", ShootingTest::Flags)
+bool FCombatHudCooldownSkewTest::RunTest(const FString& Parameters)
+{
+	// A client's estimate of the server time lags at first (no game state yet: local time): a cooldown must not look
+	// longer than it is, and one of zero length (the starting reload) not at all.
+	FReceiverCooldown Cooldown;
+	Cooldown.EndTime = 10.12;
+	Cooldown.Duration = 0.f;
+	TestEqual(TEXT("A zero length cooldown is over"), UReceiverCooldownsComponent::GetRemainingAt(Cooldown, 10.0), 0.f);
+	Cooldown.EndTime = 12.0;
+	Cooldown.Duration = 4.f;
+	TestEqual(TEXT("A lagging clock: at most the duration"), UReceiverCooldownsComponent::GetRemainingAt(Cooldown, 7.0), 4.f);
+	TestEqual(TEXT("In time: the time left"), UReceiverCooldownsComponent::GetRemainingAt(Cooldown, 10.5), 1.5f, 0.001f);
+	TestEqual(TEXT("Past the end: 0"), UReceiverCooldownsComponent::GetRemainingAt(Cooldown, 13.0), 0.f);
+	return true;
+}
+
 #endif

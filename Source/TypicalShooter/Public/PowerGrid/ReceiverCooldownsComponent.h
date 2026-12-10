@@ -40,6 +40,9 @@ public:
 	float GetDuration(EReceiverSlot Slot) const;
 	bool IsReady(EReceiverSlot Slot) const { return GetRemaining(Slot) <= 0.f; }
 
+	/** Seconds of Cooldown left at server time Now, never more than its duration (a client's server time lags at first). */
+	static float GetRemainingAt(const FReceiverCooldown& Cooldown, double Now);
+
 	/** Fires when a cooldown starts (server; clients on replication). Not when it ends - that is a matter of time. */
 	FReceiverCooldownsChangedDelegate& GetChangedDelegate() { return ChangedDelegate; }
 
