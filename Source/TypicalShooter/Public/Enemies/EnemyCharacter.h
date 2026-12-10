@@ -33,6 +33,7 @@ enum class EEnemyOrientationMode : uint8
 };
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FEnemyDiedNative, AEnemyCharacter*);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FEnemySummonedNative, AEnemyCharacter* /*Summoner*/, AEnemyCharacter* /*Minion*/);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEnemyDiedDynamic, AEnemyCharacter*, Enemy);
 
 UCLASS()
@@ -137,6 +138,10 @@ public:
 
 	FEnemyDiedNative& GetDiedDelegate() { return DiedDelegate; }
 
+	/** Server: this enemy brought another one into play (a summoner's minion); whoever counts this enemy (a wave, an
+	 *  arena) counts the minion too (enemy tactics R18). */
+	FEnemySummonedNative& GetSummonedDelegate() { return SummonedDelegate; }
+
 	UFUNCTION(BlueprintPure, Category = "Enemy")
 	bool IsDead() const { return bDead; }
 
@@ -174,6 +179,7 @@ private:
 	void ApplyOrientationMode(EEnemyOrientationMode Mode);
 
 	FEnemyDiedNative DiedDelegate;
+	FEnemySummonedNative SummonedDelegate;
 	bool bDead = false;
 	int32 EnemyLevel = 1;
 	EEnemyOrientationMode OrientationMode = EEnemyOrientationMode::OrientToMovement;
