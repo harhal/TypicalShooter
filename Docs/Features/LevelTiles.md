@@ -77,7 +77,7 @@
 - [x] 14. Документ, CLAUDE.md, скриншот мастерской — тест `LevelTiles.WorkshopFlow`
 - [x] 15. Модуль `TypicalShooterEditor` (Editor, зависит от игрового модуля), пустой — тест `TypicalShooter.LevelTileEditor.ModuleLoaded`
 - [x] 16. `FLevelTileEditorScene`: превью-сцена с `ALevelTilePreview` / `ALevelStylePreview` + сбор проблем — тесты `LevelTileEditor.TileScene`, `StyleScene` (без окна)
-- [ ] 17. Окно заготовки: тулкит (Viewport / Details / Issues), регистрация через `UAssetDefinition`, перестройка при правке — тест `LevelTileEditor.TileEditorOpens` (открыть ассет, вкладки, сцена, правка → проблемы)
+- [x] 17. Окно заготовки: тулкит (Viewport / Details / Issues), регистрация через `UAssetDefinition`, перестройка при правке — тест `LevelTileEditor.TileEditorOpens` (открыть ассет, вкладки, сцена, правка → проблемы)
 - [ ] 18. Тулбар заготовки (тип комнаты, слои) + «Create Prefab», `ULevelGenSettings::TemplateTileSet` — тест `LevelTileEditor.CreatePrefab`
 - [ ] 19. Окно набора: список по ролям, выбор → вьюпорт, Next Variant, проблемы набора — тест `LevelTileEditor.SetEditor`
 - [ ] 20. Окно стиля: мини-раскладка в стиле, перестройка при правке, проблемы стиля — тест `LevelTileEditor.StyleEditor`
@@ -159,6 +159,12 @@
   (переиспользуется), `ShowStyle(Style, Set, Biome)` — `ALevelStylePreview`; одно убирает другое. `GetIssues()` —
   проблемы с важностью (у заготовки — `ALevelTilePreview::GetIssueList`, замер в мире сцены; у стиля — `CheckStyle`),
   `GetBounds()` — что кадрировать камере.
+- `FLevelTileEditorToolkit` ([LevelTileEditorToolkit.h](../../Source/TypicalShooterEditor/Public/LevelTileEditor/LevelTileEditorToolkit.h)) —
+  общая часть окон (`FAssetEditorToolkit`): вкладки Viewport (`SLevelTileEditorViewport` — `SEditorViewport` на сцене,
+  камера кадрирует `GetBounds()` при открытии), Details (`IDetailsView` ассета), Issues (`SLevelTileIssueList`, ошибки
+  первыми, «No issues»). Перестройка (`Refresh` → виртуальный `ShowAsset`) — на `OnObjectPropertyChanged` показанного
+  объекта и на Undo / Redo. `FLevelTileAssetEditor` — окно заготовки (`ShowTile`); открывается через
+  `UAssetDefinition_LevelTile` (двойной клик, «Open» в Content Browser).
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
@@ -209,7 +215,9 @@
   `ArenaPuzzles.Flow` зелёные на новом контенте.
 - `TypicalShooter.LevelTileEditor.*` — окна редактора: `ModuleLoaded` (модуль `TypicalShooterEditor` загружен в
   редакторе; сам тест — в игровом модуле, чтобы падать без модуля); `TileScene`, `StyleScene` — превью-сцена окон без
-  окна (заготовка в своём мире, ошибки с важностью, переиспользование превью; стиль на сером наборе, его проблемы).
+  окна (заготовка в своём мире, ошибки с важностью, переиспользование превью; стиль на сером наборе, его проблемы);
+  `TileEditorOpens` — ассет заготовки открывается в своём окне (не в общем редакторе Data Asset), три вкладки, префаб
+  во вьюпорте, правка роли → проблемы в списке.
 
 ## Ограничения и грабли
 - Превью — editor-only акторы: в PIE их нет; смотреть мастерскую в редакторе.

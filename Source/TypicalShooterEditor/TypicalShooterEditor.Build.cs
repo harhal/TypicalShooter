@@ -12,6 +12,11 @@ public class TypicalShooterEditor : ModuleRules
 			"Slate",
 			"SlateCore",
 			"UnrealEd",
+			"AssetDefinition",
+			"PropertyEditor",
+			"EditorFramework",
+			"InputCore",
+			"ToolMenus",
 			"TypicalShooter"
 		});
 	}
