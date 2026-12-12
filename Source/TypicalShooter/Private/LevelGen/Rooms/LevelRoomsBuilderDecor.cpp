@@ -9,13 +9,15 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
+#include "LevelGen/Rooms/LevelArenaWallNiches.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 
 namespace LevelRoomsBuilderDecor
 {
 	/** The walls of every arena cell, seen from inside the cell, in piece order. */
-	TMap<FLevelCell, TArray<ELevelCellDir>> CollectWalls(const FLevelRoomLayout& Layout, const TArray<FLevelRoomPiece>& Pieces)
+	TMap<FLevelCell, TArray<ELevelCellDir>> CollectWalls(const FLevelRoomLayout& Layout, const TArray<FLevelRoomPiece>& Pieces,
+		const TArray<FLevelWallNiche>& Niches)
 	{
 		TMap<FLevelCell, TArray<ELevelCellDir>> Walls;
 		auto AddIfArena = [&Layout, &Walls](const FLevelCell& Cell, const ELevelCellDir Dir)
@@ -32,6 +34,14 @@ namespace LevelRoomsBuilderDecor
 			{
 				AddIfArena(Piece.Cell, Piece.Dir);
 				AddIfArena(LevelCells::GetNeighbor(Piece.Cell, Piece.Dir), LevelCells::Opposite(Piece.Dir));
+			}
+		}
+		// Nothing stands in front of a wall niche (PuzzleSlots R6).
+		for (const FLevelWallNiche& Niche : Niches)
+		{
+			if (TArray<ELevelCellDir>* CellWalls = Walls.Find(Niche.Cell))
+			{
+				CellWalls->Remove(Niche.Dir);
 			}
 		}
 		// Trigger slots are taken by the puzzles (ArenaPuzzles R1).
@@ -67,7 +77,7 @@ FTransform ALevelRoomsBuilder::GetWallSpotTransform(const FLevelCell& Cell, cons
 
 void ALevelRoomsBuilder::SpawnArenaDecor(const TArray<FLevelRoomPiece>& Built)
 {
-	const TMap<FLevelCell, TArray<ELevelCellDir>> Walls = LevelRoomsBuilderDecor::CollectWalls(Layout, Built);
+	const TMap<FLevelCell, TArray<ELevelCellDir>> Walls = LevelRoomsBuilderDecor::CollectWalls(Layout, Built, WallNiches);
 	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenaDecor")))));
 	for (int32 Block = 0; Block < ArenaStyles.Num(); ++Block)
 	{

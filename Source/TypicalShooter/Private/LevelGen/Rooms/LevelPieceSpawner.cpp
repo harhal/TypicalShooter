@@ -7,6 +7,8 @@
 #include "LevelGen/Rooms/LevelCorridorDecor.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Tiles/LevelTiles.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Rooms/LevelArenaWallNiches.h"
 
 FLevelPieceSpawner::FLevelPieceSpawner(UWorld& InWorld, const FLevelRoomsBiome& InSet, const FLevelRoomGeometry& InGeometry)
 	: World(InWorld), Set(InSet), Geometry(InGeometry)
@@ -25,7 +27,11 @@ void FLevelPieceSpawner::SpawnAll(const TArray<FLevelRoomPiece>& Pieces, const i
 		}
 		else
 		{
-			SpawnPiece(Pieces[Index], PieceSeed);
+			const FLevelWallNiche* WallNiche = WallNiches.Find(Index);
+			if (!WallNiche || !SpawnWallNiche(Pieces[Index], *WallNiche, PieceSeed))
+			{
+				SpawnPiece(Pieces[Index], PieceSeed);
+			}
 		}
 	}
 }
@@ -37,6 +43,20 @@ AActor* FLevelPieceSpawner::SpawnPiece(const FLevelRoomPiece& Piece, const int32
 	if (Actor)
 	{
 		ApplyTheme(*Actor, LevelTiles::GetRole(Piece), GetPieceTheme(Piece));
+	}
+	return Actor;
+}
+
+AActor* FLevelPieceSpawner::SpawnWallNiche(const FLevelRoomPiece& Piece, const FLevelWallNiche& Niche, const int32 PieceSeed)
+{
+	FLevelTileQuery Query;
+	Query.Role = ELevelTileRole::WallNiche;
+	Query.RoomKind = Niche.RoomKind;
+	const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(Set, GetTileSet ? GetTileSet(Piece) : nullptr, Query, PieceSeed);
+	AActor* Actor = Tile ? Spawn(Tile->Prefab, Geometry.GetFaceTransform(Niche.Cell, Niche.Dir)) : nullptr;
+	if (Actor)
+	{
+		ApplyTheme(*Actor, ELevelTileRole::WallNiche, GetPieceTheme(Piece));
 	}
 	return Actor;
 }

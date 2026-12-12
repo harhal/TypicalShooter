@@ -10,6 +10,7 @@
 #include "LevelGen/LevelVisualTheme.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/LevelArenaWallNiches.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelRoomsBuilder.generated.h"
@@ -245,6 +246,9 @@ private:
 	/** By block, nullptr off arenas. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<const ULevelArenaStyle>> ArenaStyles;
+
+	/** Arena walls built as wall niches (PuzzleSlots R6). */
+	TArray<FLevelWallNiche> WallNiches;
 
 	FLevelRoomLayout Layout;
 	FLevelRoomGeometry Geometry;

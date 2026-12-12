@@ -28,6 +28,7 @@
 #include "Shop/LevelShopOffer.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelArenaWallNiches.h"
 
 const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
@@ -130,6 +131,14 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 		const ULevelArenaStyle* Style = GetPieceArenaStyle(Piece);
 		return Style ? Style->TileSet.Get() : nullptr;
 	};
+	WallNiches = LevelArenaWallNiches::Pick(Layout, AllPieces, [this](const int32 Block)
+	{
+		return ArenaStyles.IsValidIndex(Block) && ArenaStyles[Block] ? ArenaStyles[Block]->WallNicheChance : 0.f;
+	}, HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomWallNiches")))));
+	for (const FLevelWallNiche& Niche : WallNiches)
+	{
+		Spawner.WallNiches.Add(Niche.Piece, Niche);
+	}
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
 	Pieces.Append(Spawner.GetSpawned());
 	ApplyLights();

@@ -76,6 +76,10 @@ public:
 
 	/** Decor tiles (TileSet's, else the biome's) by the walls of the arena's cells (never at doorways), facing the wall:
 	 *  MinDecorPerCell-MaxDecorPerCell per cell, at most one per wall (PuzzleSlots R4). */
+	/** Share of the arena's walls built as wall niche tiles (no decor in front of them) (PuzzleSlots R6). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0, ClampMax = 1))
+	float WallNicheChance = 0.f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0))
 	int32 MinDecorPerCell = 0;
 

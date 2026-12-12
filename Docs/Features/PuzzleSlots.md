@@ -69,7 +69,7 @@
   тесты: `TypicalShooter.LevelTiles.EnvelopeDecorPillar`, `TypicalShooter.LevelTiles.ValidateSlots`
 - [x] 3. Набор стиля арены поверх набора биома; декор и колонны из заготовок вместо списка стиля и класса укрытия (R4,
   R5) — тесты: `TypicalShooter.Run.Build.ArenaDecor` (обновлён), `.BiomeDecor`, `TypicalShooter.LevelRooms.PillarTile`
-- [ ] 4. Ниши в стенах арен (R6) — тест: `TypicalShooter.PuzzleSlots.ArenaNiches`
+- [x] 4. Ниши в стенах арен (R6) — тест: `TypicalShooter.PuzzleSlots.ArenaNiches`
 - [ ] 5. Чистый планировщик: носители слотов арены + нужды головоломок → слоты триггеров, доставка декора со слотами
   (R7, R8) — тесты: `TypicalShooter.PuzzleSlots.Plan.Assign`, `.Supply`, `.Stable`
 - [ ] 6. Генератор без граней триггеров; сборщик ставит триггеры в слоты (R7, R9) — тесты: `ArenaPuzzles.Generate`,
@@ -101,6 +101,11 @@
   типом комнаты арены); нет заготовки — у клетки нет декора. Список `ULevelArenaStyle::Decor` удалён.
 - **Колонны** (`LevelRoomsBuilderCover.cpp`): укрытие `Pillar` — из заготовки Pillar (набор стиля → биома, сид
   `MakePieceSeed(Seed, -1 - номер)`), если её префаб — `ALevelCover`; иначе `CoverClass` биома.
+- **Ниши стен арен** (`LevelArenaWallNiches::Pick`): горизонтальная стена с клеткой арены с одной из сторон (сперва своя
+  клетка куска) — ниша с шансом `ULevelArenaStyle::WallNicheChance` этой арены; бросок на кусок из сида и его номера.
+  Сборщик хранит их (`WallNiches`) и отдаёт спавнеру (`FLevelPieceSpawner::WallNiches`): заготовка WallNiche (набор
+  стиля → биома) с кадром грани из клетки арены (+X в стену); нет заготовки — обычная стена. Перед нишей декор не
+  ставится.
 
 ## Настройка контента
 - Декор арены — заготовки роли Decor в наборе стиля арены (`DA_TileSet_Arena<Style>` в `/Game/LevelGen/Tiles`, серые
@@ -113,6 +118,8 @@
 - `TypicalShooter.Run.Build.ArenaDecor` (декор из заготовки набора стиля), `.BiomeDecor` (стиль без набора / без декора
   берёт декор биома; стены арены — из набора стиля, остальные — биома), `TypicalShooter.LevelRooms.PillarTile` (колонны из
   заготовки, остальное укрытие — класс биома; колонна не-укрытие — ошибка проверки).
+- `TypicalShooter.PuzzleSlots.ArenaNiches` — выбор ниш (шанс 1 — все стены арен со стороны арены, 0 — ни одной, 0.5 —
+  часть, тот же сид — то же); собранные ниши на месте стен, смотрят в стену из арены, декора перед ними нет.
 
 ## Ограничения и грабли
 - `-run=ApplyLevelGenContent` при повторном запуске падал на пересохранении `Lvl_TileWorkshop` («partially loaded»): новый

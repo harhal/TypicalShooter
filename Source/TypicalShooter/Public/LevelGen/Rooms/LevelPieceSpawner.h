@@ -8,6 +8,7 @@
 #include "LevelGen/LevelVisualTheme.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/LevelArenaWallNiches.h"
 
 struct FLevelCorridorDecorRoll;
 struct FLevelCorridorDecorSlot;
@@ -28,6 +29,8 @@ public:
 	bool bTransient = false;
 	/** Tile set of a piece over the biome's (an arena style's); unset / null = the biome's (PuzzleSlots R5). */
 	TFunction<const class ULevelTileSet*(const FLevelRoomPiece&)> GetTileSet;
+	/** Wall pieces built as wall niches, by piece index (PuzzleSlots R6); a niche without a tile stays a wall. */
+	TMap<int32, FLevelWallNiche> WallNiches;
 	/** Theme of a piece; unset = no theme. */
 	TFunction<FLevelVisualTheme(const FLevelRoomPiece&)> GetTheme;
 
@@ -57,6 +60,8 @@ private:
 	/** A chamfer split around the slot's niche; the niche takes the theme's colours. PieceSeed picks their tiles. */
 	void SpawnChamferWithNiche(const FLevelRoomPiece& Piece, const FLevelCorridorDecorSlot& Slot, int32 PieceSeed);
 	FLevelVisualTheme GetPieceTheme(const FLevelRoomPiece& Piece) const;
+	/** A wall niche tile facing into the wall from its arena cell; null if there is none. */
+	AActor* SpawnWallNiche(const FLevelRoomPiece& Piece, const FLevelWallNiche& Niche, int32 PieceSeed);
 
 	UWorld& World;
 	const FLevelRoomsBiome& Set;
