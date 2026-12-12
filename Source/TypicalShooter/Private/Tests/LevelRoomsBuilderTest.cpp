@@ -101,7 +101,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	ALevelExit* Exit = Builder->GetExits()[0];
 	TestTrue(TEXT("The main exit is open from the start"), Exit->IsOpen());
 	TestEqual(TEXT("It stands in the main exit elevator"), Builder->GetGeometry().FindCell(Exit->GetActorLocation()),
-		Layout.Blocks[Layout.MainExit].Cells[0]);
+		Layout.GetElevatorCell(Layout.MainExit));
 
 	// A client builds the same pieces from the replicated info.
 	ALevelRoomsBuilder* Client = SpawnBuilder(World, nullptr, 0, false);

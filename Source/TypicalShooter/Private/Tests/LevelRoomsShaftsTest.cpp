@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelRoomsTestFixture.h"
+#include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomShapes.h"
 #include "LevelGen/Rooms/LevelRoomVertical.h"
 
@@ -55,6 +56,52 @@ bool FLevelRoomsShaftsEntranceTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("Most seeds fit"), Built * 4 >= LevelRoomsTest::SeedCount * 3);
 	TestTrue(TEXT("The door is not always on one layer"), DoorLayers.Num() > 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsShaftsMainExitTest, "TypicalShooter.LevelRooms.Shafts.MainExit", LevelRoomsTest::Flags)
+bool FLevelRoomsShaftsMainExitTest::RunTest(const FString& Parameters)
+{
+	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
+	Params.GrateShare = 1.f;
+	int32 Built = 0;
+	TSet<int32> DoorLayers;
+	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
+	{
+		FLevelRoomLayout Layout;
+		if (!LevelRoomsTest::BuildWithDoors(Seed, Params, Layout))
+		{
+			continue;
+		}
+		++Built;
+		LevelRooms::PlaceGrates(Layout, Params.GrateShare);
+		LevelRoomsShaftsTest::CheckShaft(*this, Layout, Layout.MainExit, DoorLayers);
+		TestNotEqual(FString::Printf(TEXT("Seed %d: the exit shaft is not the entrance's"), Seed),
+			Layout.Blocks[Layout.MainExit].Cells[0].Hex, Layout.Blocks[Layout.Entrance].Cells[0].Hex);
+	}
+	TestTrue(TEXT("Most seeds fit"), Built * 4 >= LevelRoomsTest::SeedCount * 3);
+	TestTrue(TEXT("The door is not always on one layer"), DoorLayers.Num() > 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsShaftsSeedsTest, "TypicalShooter.LevelRooms.Shafts.Seeds", LevelRoomsTest::Flags)
+bool FLevelRoomsShaftsSeedsTest::RunTest(const FString& Parameters)
+{
+	const FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
+	int32 Attempts = 0;
+	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
+	{
+		FLevelRoomLayout Layout;
+		int32 Tries = 0;
+		if (TestTrue(FString::Printf(TEXT("Seed %d: a level with both shafts"), Seed), LevelRooms::Generate(Params, Seed * 1000, 10, Layout, &Tries)))
+		{
+			TestTrue(FString::Printf(TEXT("Seed %d: entrance shaft"), Seed), Layout.Blocks[Layout.Entrance].IsShaft());
+			TestTrue(FString::Printf(TEXT("Seed %d: exit shaft"), Seed), Layout.Blocks[Layout.MainExit].IsShaft());
+		}
+		Attempts += Tries;
+	}
+	AddInfo(FString::Printf(TEXT("%d attempts for %d levels"), Attempts, LevelRoomsTest::SeedCount));
+	TestTrue(TEXT("Few retries"), Attempts <= LevelRoomsTest::SeedCount * 2);
 	return true;
 }
 

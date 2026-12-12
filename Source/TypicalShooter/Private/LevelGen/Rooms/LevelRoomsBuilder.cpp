@@ -223,7 +223,7 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 		return nullptr;
 	}
 	// On the face opposite the elevator's door, facing out, a bit inside.
-	const FLevelCell Cell = Layout.Blocks[Elevator].Cells[0];
+	const FLevelCell Cell = Layout.GetElevatorCell(Elevator);
 	const TArray<int32> ElevatorDoors = Layout.GetDoorsOf(Elevator);
 	ELevelCellDir Face = ELevelCellDir::Right;
 	if (!ElevatorDoors.IsEmpty())

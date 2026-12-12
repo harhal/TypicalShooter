@@ -134,14 +134,16 @@ namespace PuzzleSlotsBuildTest
 	}
 }
 
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPuzzleSlotsBuildTest, "TypicalShooter.PuzzleSlots.Build", RunBuildTest::Flags)
 bool FPuzzleSlotsBuildTest::RunTest(const FString& Parameters)
 {
 	using namespace PuzzleSlotsBuildTest;
 	ShootingTest::FWorldFixture Fixture(true);
+	constexpr int32 Seed = 14; // a level whose arenas have walls for every rolled trigger (some seeds do not: R8)
 
 	// Slot decor as common as plain decor: every trigger on a slot.
-	ALevelRoomsBuilder* Builder = Build(*Fixture.World, 1.f, 4);
+	ALevelRoomsBuilder* Builder = Build(*Fixture.World, 1.f, Seed);
 	const int32 Triggers = GetTriggers(*Builder).Num();
 	if (!TestTrue(TEXT("Puzzles with triggers"), Triggers > 0))
 	{
@@ -152,18 +154,18 @@ bool FPuzzleSlotsBuildTest::RunTest(const FString& Parameters)
 
 	// Slot decor almost never picked: plain decor is swapped for it, as much as the triggers need.
 	Builder->Destroy();
-	Builder = Build(*Fixture.World, 0.0001f, 4);
+	Builder = Build(*Fixture.World, 0.0001f, Seed);
 	CheckCounts(*this, *Builder, TEXT("Swapped"));
 	TestEqual(TEXT("Swapped: every trigger in a slot"), CountOnSlots(*Builder), GetTriggers(*Builder).Num());
 	TestEqual(TEXT("Swapped: no more slot decor than triggers"), GetOf(*Builder, APuzzleSlotsTestDecor::StaticClass()).Num(),
 		GetTriggers(*Builder).Num());
 	const FString Decor = DescribeDecor(*Builder);
-	Builder->GenerateAndBuild(4);
+	Builder->GenerateAndBuild(Seed);
 	TestEqual(TEXT("The same decor for the same seed (as on clients)"), DescribeDecor(*Builder), Decor);
 
 	// No slots anywhere: the triggers stand at the arena walls as before.
 	Builder->Destroy();
-	Builder = Build(*Fixture.World, 0.f, 4);
+	Builder = Build(*Fixture.World, 0.f, Seed);
 	CheckCounts(*this, *Builder, TEXT("No slots"));
 	TestTrue(TEXT("No slots: triggers still placed"), GetTriggers(*Builder).Num() > 0);
 	return true;

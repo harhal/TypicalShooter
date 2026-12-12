@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelRoomZones.h"
 
 #include "LevelGen/Rooms/LevelRoomGraph.h"
+#include "LevelGen/Rooms/LevelRoomShafts.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelRoomZonesImpl
@@ -86,7 +87,9 @@ namespace LevelRoomZonesImpl
 		Corridors.StableSort([&Distances](const int32 A, const int32 B) { return Distances.FindRef(A) > Distances.FindRef(B); });
 		for (const int32 Corridor : Corridors)
 		{
-			const int32 Block = LevelRooms::AttachBlock(Layout, Corridor, Kind, Size.Min, Size.Roll(Random), Zone, Door, ELevelAttachDirs::Faces, Random);
+			const int32 Block = Kind == ELevelRoomKind::MainExit
+				? LevelRooms::AttachShaft(Layout, Corridor, Kind, Zone, Door, Random)
+				: LevelRooms::AttachBlock(Layout, Corridor, Kind, Size.Min, Size.Roll(Random), Zone, Door, ELevelAttachDirs::Faces, Random);
 			if (Block != INDEX_NONE)
 			{
 				return Block;
@@ -131,17 +134,6 @@ namespace LevelRoomZonesImpl
 		}
 	}
 
-	/** The cells of Hex on every layer, lowest first: an elevator shaft (LevelGenerationRules A1). */
-	TArray<FLevelCell> MakeColumn(const FLevelRoomLayout& Layout, const FHhAxialCoord& Hex)
-	{
-		TArray<FLevelCell> Column;
-		for (int32 Layer = 0; Layer < Layout.Space.LayerCount; ++Layer)
-		{
-			Column.Add({Hex, Layer});
-		}
-		return Column;
-	}
-
 	/** The entrance shaft on a random hex; its door goes on whichever layer the first corridor fits. */
 	bool PlaceEntrance(FLevelRoomLayout& Layout, FRandomStream& Random)
 	{
@@ -150,7 +142,7 @@ namespace LevelRoomZonesImpl
 		{
 			return false;
 		}
-		Layout.Entrance = Layout.AddBlock(ELevelRoomKind::Entrance, MakeColumn(Layout, Cells[Random.RandRange(0, Cells.Num() - 1)].Hex), 0);
+		Layout.Entrance = Layout.AddBlock(ELevelRoomKind::Entrance, LevelRooms::MakeShaftColumn(Layout, Cells[Random.RandRange(0, Cells.Num() - 1)].Hex), 0);
 		return true;
 	}
 }

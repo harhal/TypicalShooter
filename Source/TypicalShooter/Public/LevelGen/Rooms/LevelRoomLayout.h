@@ -85,7 +85,7 @@ struct TYPICALSHOOTER_API FLevelBlock
 	bool IsTall() const { return !Air.IsEmpty(); }
 	bool IsArena() const { return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena; }
 	/** An elevator shaft: a column of cells over every layer, the door on one of them (LevelGenerationRules A1). */
-	bool IsShaft() const { return Kind == ELevelRoomKind::Entrance; }
+	bool IsShaft() const { return Kind == ELevelRoomKind::Entrance || Kind == ELevelRoomKind::MainExit; }
 	/** A one door room attached to its arena (may touch a room). */
 	bool IsArenaDeadEnd() const { return Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::BonusElevator; }
 };
