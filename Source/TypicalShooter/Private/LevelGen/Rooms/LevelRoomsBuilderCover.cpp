@@ -4,6 +4,10 @@
 
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTiles.h"
 
 namespace LevelRoomsBuilderCoverImpl
 {
@@ -22,16 +26,33 @@ namespace LevelRoomsBuilderCoverImpl
 		const FRotator Yaw(0.f, 60.f * static_cast<int32>(Spot.Dir) + 30.f, 0.f);
 		return FTransform(Yaw, Geometry.GetCellLocation(Spot.Cell) + Yaw.Vector() * (Geometry.TileSize / UE_SQRT_3));
 	}
+
+	/** A pillar's class: a pillar tile of the arena style's set, else the biome's, if it is a cover (PuzzleSlots R4). */
+	UClass* GetPillarClass(const FLevelRoomsBiome& Rooms, const ULevelArenaStyle* Style, const ELevelRoomKind Kind, const int32 Seed)
+	{
+		FLevelTileQuery Query;
+		Query.Role = ELevelTileRole::Pillar;
+		Query.RoomKind = Kind;
+		const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(Rooms, Style ? Style->TileSet.Get() : nullptr, Query, Seed);
+		UClass* Class = Tile ? Tile->Prefab.LoadSynchronous() : nullptr;
+		return Class && Class->IsChildOf<ALevelCover>() ? Class : nullptr;
+	}
 }
 
 void ALevelRoomsBuilder::SetUpCover()
 {
 	UClass* Class = Biome->Rooms.CoverClass.LoadSynchronous();
 	Class = Class ? Class : ALevelCover::StaticClass();
-	for (const FLevelCoverSpot& Spot : Layout.Covers)
+	for (int32 Index = 0; Index < Layout.Covers.Num(); ++Index)
 	{
+		const FLevelCoverSpot& Spot = Layout.Covers[Index];
 		const FTransform Transform = LevelRoomsBuilderCoverImpl::GetCoverTransform(Geometry, Spot);
-		ALevelCover* Cover = GetWorld()->SpawnActorDeferred<ALevelCover>(Class, Transform, this);
+		const int32 Block = Layout.GetBlockAt(Spot.Cell);
+		UClass* Pillar = Spot.IsPillar() ? LevelRoomsBuilderCoverImpl::GetPillarClass(Biome->Rooms,
+			ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr,
+			Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Normal,
+			LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index)) : nullptr;
+		ALevelCover* Cover = GetWorld()->SpawnActorDeferred<ALevelCover>(Pillar ? Pillar : Class, Transform, this);
 		Cover->Length = Geometry.TileSize / UE_SQRT_3 * Biome->Rooms.CoverLengthShare;
 		// Floor to ceiling: a tall room is two layers high (R3).
 		const bool bTall = Layout.Blocks.IsValidIndex(Layout.GetBlockAt(Spot.Cell)) && Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();

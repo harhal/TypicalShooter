@@ -26,6 +26,8 @@ public:
 	FTransform Origin = FTransform::Identity;
 	/** Previews: the actors are not saved with the map and may be spawned from a construction script. */
 	bool bTransient = false;
+	/** Tile set of a piece over the biome's (an arena style's); unset / null = the biome's (PuzzleSlots R5). */
+	TFunction<const class ULevelTileSet*(const FLevelRoomPiece&)> GetTileSet;
 	/** Theme of a piece; unset = no theme. */
 	TFunction<FLevelVisualTheme(const FLevelRoomPiece&)> GetTheme;
 

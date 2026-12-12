@@ -32,19 +32,6 @@ struct TYPICALSHOOTER_API FLevelArenaEnemy
 	int32 MinLevel = 1;
 };
 
-/** A decor prefab an arena style places along its arena's walls. */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FLevelArenaDecor
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Decor")
-	TSoftClassPtr<AActor> Prefab;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Decor", meta = (ClampMin = 0))
-	float Weight = 1.f;
-};
-
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API ULevelArenaStyle : public UPrimaryDataAsset
 {
@@ -75,6 +62,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	FLevelVisualTheme Theme;
 
+	/** Tiles of the arena's pieces, decor and pillars over the biome's set; a role it lacks comes from the biome
+	 *  (PuzzleSlots R5). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	TObjectPtr<const class ULevelTileSet> TileSet;
+
 	/** A shared tile style used instead of Theme (LevelTiles R4). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	TObjectPtr<const class ULevelTileStyle> TileStyle;
@@ -82,11 +74,8 @@ public:
 	/** TileStyle's theme if set, else Theme. */
 	const FLevelVisualTheme& GetTheme() const;
 
-	/** Placed by the walls of the arena's cells (never at doorways), facing the wall: MinDecorPerCell-MaxDecorPerCell per
-	 *  cell, at most one per wall. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
-	TArray<FLevelArenaDecor> Decor;
-
+	/** Decor tiles (TileSet's, else the biome's) by the walls of the arena's cells (never at doorways), facing the wall:
+	 *  MinDecorPerCell-MaxDecorPerCell per cell, at most one per wall (PuzzleSlots R4). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0))
 	int32 MinDecorPerCell = 0;
 

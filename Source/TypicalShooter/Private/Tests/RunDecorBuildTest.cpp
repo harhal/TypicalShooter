@@ -1,5 +1,6 @@
 // Tests for arena style decor in the layered level builder (bare world): decor along the walls of arena cells only, the
-// per-cell count, away from doorways, the same on every build of a seed (Run R14).
+// per-cell count, away from doorways, the same on every build of a seed (Run R14); decor, walls and pillars from the arena
+// style's tile set over the biome's (PuzzleSlots R4, R5).
 
 #include "Misc/AutomationTest.h"
 
@@ -9,6 +10,11 @@
 #include "Engine/TargetPoint.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelGen/Tiles/LevelTileValidation.h"
+#include "Engine/Note.h"
+#include "LevelTilesTestPillar.h"
 
 namespace RunDecorBuildTest
 {
@@ -25,6 +31,36 @@ namespace RunDecorBuildTest
 		return Result;
 	}
 
+	ULevelTileSet* MakeSet(const TArray<TPair<ELevelTileRole, UClass*>>& Tiles)
+	{
+		ULevelTileSet* Set = NewObject<ULevelTileSet>();
+		for (const TPair<ELevelTileRole, UClass*>& Entry : Tiles)
+		{
+			ULevelTile* Tile = NewObject<ULevelTile>(Set);
+			Tile->Role = Entry.Key;
+			Tile->Prefab = Entry.Value;
+			Set->Tiles.Add(Tile);
+		}
+		return Set;
+	}
+
+	ULevelArenaStyle* MakeStyle(ULevelBiome& Biome, const ULevelTileSet* Set)
+	{
+		ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
+		Style->TileSet = Set;
+		Style->MinDecorPerCell = Style->MaxDecorPerCell = 1;
+		FLevelArenaStyleEntry Entry;
+		Entry.Style = Style;
+		Biome.Rooms.BigArenaStyles = {Entry};
+		Biome.Rooms.SmallArenaStyles = {Entry};
+		return Style;
+	}
+
+	int32 CountOf(const ALevelRoomsBuilder& Builder, const UClass* Class)
+	{
+		return Builder.GetPieces().FilterByPredicate([Class](const AActor* Actor) { return Actor && Actor->GetClass() == Class; }).Num();
+	}
+
 	/** A puzzle trigger takes this wall (ArenaPuzzles R1). */
 	bool IsTriggerSlot(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const ELevelCellDir Dir)
 	{
@@ -38,14 +74,7 @@ bool FRunBuildArenaDecorTest::RunTest(const FString& Parameters)
 	using namespace RunBuildTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = MakeBiome();
-	ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
-	FLevelArenaDecor& Decor = Style->Decor.AddDefaulted_GetRef();
-	Decor.Prefab = ATargetPoint::StaticClass();
-	Style->MinDecorPerCell = Style->MaxDecorPerCell = 1;
-	FLevelArenaStyleEntry Entry;
-	Entry.Style = Style;
-	Biome->Rooms.BigArenaStyles = {Entry};
-	Biome->Rooms.SmallArenaStyles = {Entry};
+	RunDecorBuildTest::MakeStyle(*Biome, RunDecorBuildTest::MakeSet({{ELevelTileRole::Decor, ATargetPoint::StaticClass()}}));
 	ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	const FLevelRoomGeometry& Geometry = Builder->GetGeometry();
@@ -99,6 +128,82 @@ bool FRunBuildArenaDecorTest::RunTest(const FString& Parameters)
 
 	Builder->GenerateAndBuild(Layout.Seed);
 	TestTrue(TEXT("The same on a rebuild of the seed"), RunDecorBuildTest::GetDecor(*Builder) == Placed);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildBiomeDecorTest, "TypicalShooter.Run.Build.BiomeDecor", RunBuildTest::Flags)
+bool FRunBuildBiomeDecorTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ULevelBiome* Biome = MakeBiome();
+	Biome->Rooms.TileSet = RunDecorBuildTest::MakeSet({{ELevelTileRole::Decor, ATargetPoint::StaticClass()}});
+	RunDecorBuildTest::MakeStyle(*Biome, nullptr);
+	ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
+	TestTrue(TEXT("A style without a set takes the biome's decor tiles"), RunDecorBuildTest::GetDecor(*Builder).Num() > 0);
+
+	RunDecorBuildTest::MakeStyle(*Biome, RunDecorBuildTest::MakeSet({{ELevelTileRole::Wall, ANote::StaticClass()}}));
+	Builder->GenerateAndBuild(7);
+	TestTrue(TEXT("A style set without decor still takes the biome's"), RunDecorBuildTest::GetDecor(*Builder).Num() > 0);
+
+	// Walls of arena cells (either side, a tall arena's air too: as the arena's theme) from the style's set, the others from
+	// the biome.
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	auto IsArena = [&Layout](const FLevelCell& Cell)
+	{
+		const int32 Owner = Layout.GetBlockAt(Cell);
+		const int32 Block = Owner != INDEX_NONE ? Owner : Layout.GetAirBlockAt(Cell);
+		return Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena();
+	};
+	int32 ArenaWalls = 0;
+	for (const FLevelRoomPiece& Piece : LevelRoomPieces::Collect(Layout))
+	{
+		ArenaWalls += Piece.Kind == ELevelRoomPieceKind::Wall && (IsArena(Piece.Cell) || IsArena(LevelCells::GetNeighbor(Piece.Cell, Piece.Dir)))
+			? 1 : 0;
+	}
+	TestTrue(TEXT("The level has arena walls"), ArenaWalls > 0);
+	TestEqual(TEXT("Arena walls come from the style's set"), RunDecorBuildTest::CountOf(*Builder, ANote::StaticClass()), ArenaWalls);
+	TestTrue(TEXT("Other walls from the biome"), RunDecorBuildTest::CountOf(*Builder, AStaticMeshActor::StaticClass()) > 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsPillarTileTest, "TypicalShooter.LevelRooms.PillarTile", RunBuildTest::Flags)
+bool FLevelRoomsPillarTileTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ULevelBiome* Biome = MakeBiome();
+	Biome->Rooms.TileSet = RunDecorBuildTest::MakeSet({{ELevelTileRole::Pillar, ALevelTilesTestPillar::StaticClass()}});
+	ALevelRoomsBuilder* Builder = nullptr;
+	int32 Pillars = 0;
+	for (int32 Seed = 1; Seed < 40 && Pillars == 0; ++Seed)
+	{
+		Builder = Builder ? Builder : SpawnBuilder(*Fixture.World, nullptr, Biome, Seed);
+		Builder->GenerateAndBuild(Seed);
+		Pillars = Builder->GetLayout().Covers.FilterByPredicate([](const FLevelCoverSpot& Spot) { return Spot.IsPillar(); }).Num();
+	}
+	if (!TestTrue(TEXT("Some seed has pillars"), Pillars > 0))
+	{
+		return false;
+	}
+	int32 FromTile = 0, Others = 0;
+	for (const ALevelCover* Cover : Builder->GetCovers())
+	{
+		const bool bPillar = Cover && Cover->GetKind() == ELevelCoverKind::Pillar;
+		FromTile += bPillar && Cover->IsA<ALevelTilesTestPillar>() ? 1 : 0;
+		Others += !bPillar && Cover && Cover->IsA<ALevelTilesTestPillar>() ? 1 : 0;
+	}
+	TestEqual(TEXT("Every pillar from the pillar tile"), FromTile, Pillars);
+	TestEqual(TEXT("Other cover from the biome's class"), Others, 0);
+
+	ULevelTile* NotCover = NewObject<ULevelTile>();
+	NotCover->Role = ELevelTileRole::Pillar;
+	NotCover->Prefab = ATargetPoint::StaticClass();
+	const TArray<FLevelTileIssue> Issues = LevelTileValidation::CheckInWorld(*Fixture.World, *NotCover, Builder->GetGeometry());
+	TestTrue(TEXT("A pillar tile that is no cover is an error"), Issues.ContainsByPredicate([](const FLevelTileIssue& Issue)
+	{
+		return Issue.Severity == ELevelTileIssueSeverity::Error && Issue.Message.Contains(TEXT("ALevelCover"));
+	}));
 	return true;
 }
 

@@ -32,7 +32,8 @@ void FLevelPieceSpawner::SpawnAll(const TArray<FLevelRoomPiece>& Pieces, const i
 
 AActor* FLevelPieceSpawner::SpawnPiece(const FLevelRoomPiece& Piece, const int32 PieceSeed)
 {
-	AActor* Actor = Spawn(LevelRoomPiecePrefabs::GetPrefab(Set, Piece, PieceSeed), GetPieceTransform(Geometry, Piece));
+	const ULevelTileSet* Override = GetTileSet ? GetTileSet(Piece) : nullptr;
+	AActor* Actor = Spawn(LevelRoomPiecePrefabs::GetPrefab(Set, Piece, PieceSeed, Override), GetPieceTransform(Geometry, Piece));
 	if (Actor)
 	{
 		ApplyTheme(*Actor, LevelTiles::GetRole(Piece), GetPieceTheme(Piece));

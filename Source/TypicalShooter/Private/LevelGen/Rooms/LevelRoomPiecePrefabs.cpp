@@ -34,10 +34,18 @@ namespace LevelRoomPiecePrefabsTiles
 	}
 }
 
-TSoftClassPtr<AActor> LevelRoomPiecePrefabs::GetPrefab(const FLevelRoomsBiome& Set, const FLevelRoomPiece& Piece, const int32 Seed)
+const ULevelTile* LevelRoomPiecePrefabs::PickTile(const FLevelRoomsBiome& Set, const ULevelTileSet* Override, const FLevelTileQuery& Query,
+	const int32 Seed)
 {
-	const TSoftClassPtr<AActor> Tile = LevelRoomPiecePrefabsTiles::PickFromSet(Set, LevelTiles::MakeQuery(Piece), Seed);
-	return Tile.IsNull() ? GetBiomePrefab(Set, Piece) : Tile;
+	const ULevelTile* Tile = Override ? LevelTiles::Pick(*Override, Query, Seed) : nullptr;
+	return Tile ? Tile : (Set.TileSet ? LevelTiles::Pick(*Set.TileSet, Query, Seed) : nullptr);
+}
+
+TSoftClassPtr<AActor> LevelRoomPiecePrefabs::GetPrefab(const FLevelRoomsBiome& Set, const FLevelRoomPiece& Piece, const int32 Seed,
+	const ULevelTileSet* Override)
+{
+	const ULevelTile* Tile = PickTile(Set, Override, LevelTiles::MakeQuery(Piece), Seed);
+	return Tile && !Tile->Prefab.IsNull() ? Tile->Prefab : GetBiomePrefab(Set, Piece);
 }
 
 int32 LevelRoomPiecePrefabs::CountNichePrefabs(const FLevelRoomsBiome& Set)

@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: arena style decor (Run R14) — prefabs along the walls of the arena's cells, never at doorways, so
+// ALevelRoomsBuilder: arena style decor (Run R14, PuzzleSlots R4) — decor tiles along the walls of the arena's cells, never at doorways, so
 // the middle of the cells stays free for movement and spawns. Built on every machine with the pieces.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -8,7 +8,9 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
-#include "Loot/LootRandom.h"
+#include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTiles.h"
 
 namespace LevelRoomsBuilderDecor
 {
@@ -46,15 +48,13 @@ namespace LevelRoomsBuilderDecor
 		return Walls;
 	}
 
-	const TSoftClassPtr<AActor>* PickPrefab(const ULevelArenaStyle& Style, FRandomStream& Random)
+	/** A decor tile of the arena's style set, else the biome's (PuzzleSlots R4, R5). */
+	const ULevelTile* PickDecor(const FLevelRoomsBiome& Rooms, const ULevelArenaStyle& Style, const ELevelRoomKind Kind, FRandomStream& Random)
 	{
-		TArray<float> Weights;
-		for (const FLevelArenaDecor& Decor : Style.Decor)
-		{
-			Weights.Add(Decor.Prefab.IsNull() ? 0.f : Decor.Weight);
-		}
-		const int32 Index = LootRandom::PickWeightedIndex(Random, Weights);
-		return Index == INDEX_NONE ? nullptr : &Style.Decor[Index].Prefab;
+		FLevelTileQuery Query;
+		Query.Role = ELevelTileRole::Decor;
+		Query.RoomKind = Kind;
+		return LevelRoomPiecePrefabs::PickTile(Rooms, Style.TileSet, Query, Random.RandHelper(MAX_int32));
 	}
 }
 
@@ -72,7 +72,7 @@ void ALevelRoomsBuilder::SpawnArenaDecor(const TArray<FLevelRoomPiece>& Built)
 	for (int32 Block = 0; Block < ArenaStyles.Num(); ++Block)
 	{
 		const ULevelArenaStyle* Style = ArenaStyles[Block];
-		if (!Style || Style->Decor.IsEmpty())
+		if (!Style)
 		{
 			continue;
 		}
@@ -84,12 +84,12 @@ void ALevelRoomsBuilder::SpawnArenaDecor(const TArray<FLevelRoomPiece>& Built)
 			{
 				Spots.Swap(Index, Random.RandRange(Index, Spots.Num() - 1));
 				const ELevelCellDir Dir = Spots[Index];
-				const TSoftClassPtr<AActor>* Prefab = LevelRoomsBuilderDecor::PickPrefab(*Style, Random);
-				if (!Prefab)
+				const ULevelTile* Tile = LevelRoomsBuilderDecor::PickDecor(Biome->Rooms, *Style, Layout.Blocks[Block].Kind, Random);
+				if (!Tile || Tile->Prefab.IsNull())
 				{
 					break;
 				}
-				if (AActor* Decor = SpawnPiece(*Prefab, GetWallSpotTransform(Cell, Dir)))
+				if (AActor* Decor = SpawnPiece(Tile->Prefab, GetWallSpotTransform(Cell, Dir)))
 				{
 					// In the arena's colours on the prefab's own materials.
 					FLevelPieceSpawner::ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight));

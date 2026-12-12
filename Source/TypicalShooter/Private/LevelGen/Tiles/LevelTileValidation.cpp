@@ -6,6 +6,7 @@
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
+#include "LevelGen/Rooms/LevelCover.h"
 
 namespace LevelTileValidationPrivate
 {
@@ -133,5 +134,11 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const U
 	}
 	FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
 	Measure.Slots = LevelTriggerSlots::Collect(Prefab);
-	return Check(Tile, &Measure, Geometry);
+	TArray<FLevelTileIssue> Issues = Check(Tile, &Measure, Geometry);
+	if (Tile.Role == ELevelTileRole::Pillar && !Prefab->IsChildOf<ALevelCover>())
+	{
+		LevelTileValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error,
+			TEXT("A pillar's prefab must be an ALevelCover (pillars are cover); this one is not used."));
+	}
+	return Issues;
 }

@@ -27,6 +27,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "Shop/LevelShopOffer.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
 
 const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
@@ -124,6 +125,11 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 	Spawner.Owner = this;
 	Spawner.Tag = PieceTag;
 	Spawner.GetTheme = [this](const FLevelRoomPiece& Piece) { return GetPieceTheme(Piece); };
+	Spawner.GetTileSet = [this](const FLevelRoomPiece& Piece) -> const ULevelTileSet*
+	{
+		const ULevelArenaStyle* Style = GetPieceArenaStyle(Piece);
+		return Style ? Style->TileSet.Get() : nullptr;
+	};
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
 	Pieces.Append(Spawner.GetSpawned());
 	ApplyLights();

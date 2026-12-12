@@ -67,8 +67,8 @@
   `TypicalShooter.PuzzleSlots.Collect`
 - [x] 2. Роли Decor, Pillar, WallNiche: габариты, материалы темы, превью; валидация слотов в заготовке (R3, R4, R12) —
   тесты: `TypicalShooter.LevelTiles.EnvelopeDecorPillar`, `TypicalShooter.LevelTiles.ValidateSlots`
-- [ ] 3. Набор стиля арены поверх набора биома; декор и колонны из заготовок вместо списка стиля и класса укрытия (R4,
-  R5) — тесты: `TypicalShooter.Run.Build.ArenaDecor` (обновить), `TypicalShooter.LevelRooms.PillarTile`
+- [x] 3. Набор стиля арены поверх набора биома; декор и колонны из заготовок вместо списка стиля и класса укрытия (R4,
+  R5) — тесты: `TypicalShooter.Run.Build.ArenaDecor` (обновлён), `.BiomeDecor`, `TypicalShooter.LevelRooms.PillarTile`
 - [ ] 4. Ниши в стенах арен (R6) — тест: `TypicalShooter.PuzzleSlots.ArenaNiches`
 - [ ] 5. Чистый планировщик: носители слотов арены + нужды головоломок → слоты триггеров, доставка декора со слотами
   (R7, R8) — тесты: `TypicalShooter.PuzzleSlots.Plan.Assign`, `.Supply`, `.Stable`
@@ -93,17 +93,30 @@
   квадрате, два слоя; ниша стены — как стена. Материал темы: ниша стены — стенной, декор и колонна — свои.
 - Проверка заготовки (`LevelTileValidation::Check`, `FLevelTileMeasure::Slots`, в мире — из `LevelTriggerSlots::Collect`):
   слот вне габаритов роли — ошибка; слот без мишени / кнопки / разрушаемого — предупреждение; слоты в роли, которая их
-  не несёт, — предупреждение.
+  не несёт, — предупреждение; колонна не из `ALevelCover` — ошибка (`CheckInWorld`).
+- **Набор стиля арены** (`ULevelArenaStyle::TileSet`): `LevelRoomPiecePrefabs::PickTile(Biome, Override, Query, Seed)` —
+  сперва набор стиля, потом набор биома. `FLevelPieceSpawner::GetTileSet` даёт куску набор его стиля (сборщик — по
+  `GetPieceArenaStyle`, как тема: стена между ареной и соседом тоже из набора арены).
+- **Декор** (`LevelRoomsBuilderDecor.cpp`): у стен клеток арены, как раньше, но заготовка роли Decor (`PickDecor`, запрос с
+  типом комнаты арены); нет заготовки — у клетки нет декора. Список `ULevelArenaStyle::Decor` удалён.
+- **Колонны** (`LevelRoomsBuilderCover.cpp`): укрытие `Pillar` — из заготовки Pillar (набор стиля → биома, сид
+  `MakePieceSeed(Seed, -1 - номер)`), если её префаб — `ALevelCover`; иначе `CoverClass` биома.
 
 ## Настройка контента
-_Заполняется по ходу итераций._
+- Декор арены — заготовки роли Decor в наборе стиля арены (`DA_TileSet_Arena<Style>` в `/Game/LevelGen/Tiles`, серые
+  `DA_Tile_Decor_*` создаёт `-run=ApplyLevelGenContent`) или в наборе биома.
 
 ## Тесты
 - `TypicalShooter.PuzzleSlots.Collect` — блюпринт со слотами на повёрнутом дочернем компоненте и на корне, наследник со
   слотом под унаследованным компонентом: прочитанные слоты совпадают по месту и повороту со спавненным префабом.
 - `TypicalShooter.LevelTiles.EnvelopeDecorPillar` (габариты и материалы новых ролей), `.ValidateSlots` (проверки слотов).
+- `TypicalShooter.Run.Build.ArenaDecor` (декор из заготовки набора стиля), `.BiomeDecor` (стиль без набора / без декора
+  берёт декор биома; стены арены — из набора стиля, остальные — биома), `TypicalShooter.LevelRooms.PillarTile` (колонны из
+  заготовки, остальное укрытие — класс биома; колонна не-укрытие — ошибка проверки).
 
 ## Ограничения и грабли
+- `-run=ApplyLevelGenContent` при повторном запуске падал на пересохранении `Lvl_TileWorkshop` («partially loaded»): новый
+  пакет поверх файла на диске надо пометить `MarkAsFullyLoaded` (`LevelGenContent::CreateMap`).
 
 ## Открытые задачи
 

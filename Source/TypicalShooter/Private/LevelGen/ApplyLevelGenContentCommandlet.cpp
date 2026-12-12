@@ -92,6 +92,9 @@ namespace LevelGenContent
 	UWorld* CreateMap(const TCHAR* Path, const FVector& NavCenter)
 	{
 		UPackage* Package = CreatePackage(Path);
+		// A map made again (the tile workshop) replaces the file on disk: without this the new package counts as partially
+		// loaded and cannot be saved.
+		Package->MarkAsFullyLoaded();
 		const UWorld::InitializationValues Init = UWorld::InitializationValues().ShouldSimulatePhysics(false).EnableTraceCollision(true)
 			.CreateNavigation(false).CreateAISystem(false).CreateWorldPartition(false);
 		UWorld* World = UWorld::CreateWorld(EWorldType::Editor, false, FName(FPackageName::GetLongPackageAssetName(Path)), Package, false,
