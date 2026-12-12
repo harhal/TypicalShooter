@@ -11,6 +11,7 @@
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
+#include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelRoomsBuilder.generated.h"
 
 class AItemsContainer;
@@ -264,7 +265,7 @@ private:
 	static constexpr float ArenaLightHeight = 350.f;
 	static constexpr float ArenaLightRadius = 2500.f;
 	/** Decor stands this share of the way from its cell's centre to the wall. */
-	static constexpr float DecorWallShare = 0.7f;
+	static constexpr float DecorWallShare = LevelTileEnvelope::DecorWallShare;
 	/** A puzzle's lamps hang this high over its reward cell / this far above its door's top. */
 	static constexpr float RewardLampHeight = 220.f;
 	static constexpr float DoorLampGap = 40.f;

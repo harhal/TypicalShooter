@@ -37,8 +37,15 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 	}
 	case ELevelTileRole::Niche:
 		return FBox(FVector(-Apothem - Spare, -HalfFace, -Spare), FVector(Spare, HalfFace, Layer + Spare));
+	case ELevelTileRole::Decor:
+		return FBox(FVector(-Apothem / 2.0, -HalfFace, -Spare), FVector(Apothem * (1.0 - DecorWallShare) + Spare, HalfFace, Layer + Spare));
+	case ELevelTileRole::Pillar:
+	{
+		const double Half = Geometry.TileSize / 4.0;
+		return FBox(FVector(-Half, -Half, -Spare), FVector(Half, Half, Layer * 2.0 + Spare));
+	}
 	default:
-		// Wall, doorway, railing: on the face.
+		// Wall, doorway, railing, wall niche: on the face.
 		return FBox(FVector(-WallHalfThickness, -HalfFace, -Spare), FVector(WallHalfThickness, HalfFace, Layer + Spare));
 	}
 }

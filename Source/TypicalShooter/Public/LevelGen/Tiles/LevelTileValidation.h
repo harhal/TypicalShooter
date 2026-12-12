@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
+#include "LevelGen/Tiles/LevelTriggerSlots.h"
 
 class ULevelTile;
 class ULevelTileSet;
@@ -28,6 +29,8 @@ struct TYPICALSHOOTER_API FLevelTileMeasure
 	FBox Bounds = FBox(ForceInit);
 	/** Some component blocks pawns. */
 	bool bBlocksPawn = false;
+	/** Its puzzle trigger slots (PuzzleSlots R1). */
+	TArray<FLevelTileTriggerSlot> Slots;
 };
 
 namespace LevelTileValidation

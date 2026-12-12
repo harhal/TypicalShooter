@@ -23,6 +23,12 @@ enum class ELevelTileRole : uint8
 	Grate,
 	/** Wall decor in a cut corridor corner. */
 	Niche,
+	/** Decor by a wall of an arena cell, facing the wall (+X); may carry puzzle trigger slots (PuzzleSlots R4). */
+	Decor,
+	/** A floor-to-ceiling pillar on an arena (ALevelCover); may carry trigger slots (PuzzleSlots R4). */
+	Pillar,
+	/** An arena wall segment with a recess, in place of a wall; may carry trigger slots (PuzzleSlots R6). */
+	WallNiche,
 };
 
 UCLASS(BlueprintType)

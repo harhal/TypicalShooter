@@ -19,7 +19,14 @@ const TSoftObjectPtr<UMaterialInterface>& FLevelVisualTheme::GetMaterial(const E
 	case ELevelTileRole::Chamfer: return Or(ChamferMaterial, WallMaterial);
 	case ELevelTileRole::Railing: return Or(RailingMaterial, WallMaterial);
 	case ELevelTileRole::Grate: return Or(GrateMaterial, FloorMaterial);
-	default: return NicheMaterial;
+	case ELevelTileRole::WallNiche: return WallMaterial;
+	case ELevelTileRole::Niche: return NicheMaterial;
+	default:
+	{
+		// Decor and pillars keep their own materials (coloured by the theme's parameters).
+		static const TSoftObjectPtr<UMaterialInterface> None;
+		return None;
+	}
 	}
 }
 

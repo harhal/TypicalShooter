@@ -5,6 +5,7 @@
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 
 namespace LevelTileValidationPrivate
 {
@@ -40,6 +41,39 @@ namespace LevelTileValidationPrivate
 		if (IsCorridorRole(Tile.Role) && !Tile.RoomKinds.IsEmpty() && !Tile.RoomKinds.Contains(ELevelRoomKind::Corridor))
 		{
 			Add(Issues, ELevelTileIssueSeverity::Warning, TEXT("This role exists only in corridors, but Room Kinds leaves Corridor out."));
+		}
+	}
+
+	bool CarriesSlots(const ELevelTileRole Role)
+	{
+		return Role == ELevelTileRole::Decor || Role == ELevelTileRole::Pillar || Role == ELevelTileRole::WallNiche;
+	}
+
+	void CheckSlots(const ULevelTile& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
+	{
+		if (Measure.Slots.IsEmpty())
+		{
+			return;
+		}
+		if (!CarriesSlots(Tile.Role))
+		{
+			Add(Issues, ELevelTileIssueSeverity::Warning, TEXT("Trigger slots are used only in Decor, Pillar and Wall Niche tiles: this tile's are ignored."));
+		}
+		const int32 TriggerKinds = (1 << static_cast<int32>(EArenaTriggerKind::Target)) | (1 << static_cast<int32>(EArenaTriggerKind::Destructible))
+			| (1 << static_cast<int32>(EArenaTriggerKind::Button));
+		const FBox Envelope = LevelTileEnvelope::Get(Tile.Role, Geometry);
+		for (int32 Index = 0; Index < Measure.Slots.Num(); ++Index)
+		{
+			const FLevelTileTriggerSlot& Slot = Measure.Slots[Index];
+			if ((Slot.Kinds & TriggerKinds) == 0)
+			{
+				Add(Issues, ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("Trigger slot %d takes no target, button or destructible."), Index));
+			}
+			if (!Envelope.IsInsideOrOn(Slot.Transform.GetLocation()))
+			{
+				Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Trigger slot %d at %s is out of the role's space %s - %s."), Index,
+					*Slot.Transform.GetLocation().ToCompactString(), *Envelope.Min.ToCompactString(), *Envelope.Max.ToCompactString()));
+			}
 		}
 	}
 
@@ -80,6 +114,7 @@ TArray<FLevelTileIssue> LevelTileValidation::Check(const ULevelTile& Tile, const
 	if (Measure)
 	{
 		CheckGeometry(Tile, *Measure, Geometry, Issues);
+		CheckSlots(Tile, *Measure, Geometry, Issues);
 	}
 	return Issues;
 }
@@ -96,6 +131,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const U
 		}
 		return Issues;
 	}
-	const FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
+	FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
+	Measure.Slots = LevelTriggerSlots::Collect(Prefab);
 	return Check(Tile, &Measure, Geometry);
 }

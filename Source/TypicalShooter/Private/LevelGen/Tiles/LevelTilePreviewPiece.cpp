@@ -4,6 +4,7 @@
 
 #include "LevelGen/Rooms/LevelCorridorDecor.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Tiles/LevelTileEnvelope.h"
 
 namespace LevelTilePreviewPiecePrivate
 {
@@ -39,7 +40,7 @@ namespace LevelTilePreviewPiecePrivate
 
 	bool HasFace(const ELevelTileRole Role)
 	{
-		return Role != ELevelTileRole::Floor && Role != ELevelTileRole::Grate && !IsChamferRole(Role);
+		return Role != ELevelTileRole::Floor && Role != ELevelTileRole::Grate && Role != ELevelTileRole::Pillar && !IsChamferRole(Role);
 	}
 }
 
@@ -53,7 +54,11 @@ FLevelRoomPiece LevelTilePreviewPiece::Make(const ELevelTileRole Role, const ELe
 	case ELevelTileRole::Floor: Piece.Kind = ELevelRoomPieceKind::Floor; break;
 	case ELevelTileRole::Grate: Piece.Kind = ELevelRoomPieceKind::Grate; break;
 	case ELevelTileRole::Ramp: Piece.Kind = ELevelRoomPieceKind::Ramp; break;
-	case ELevelTileRole::Wall: Piece.Kind = ELevelRoomPieceKind::Wall; break;
+	case ELevelTileRole::Wall:
+	case ELevelTileRole::WallNiche:
+	case ELevelTileRole::Decor:
+		Piece.Kind = ELevelRoomPieceKind::Wall; break;
+	case ELevelTileRole::Pillar: Piece.Kind = ELevelRoomPieceKind::Floor; break;
 	case ELevelTileRole::Railing: Piece.Kind = ELevelRoomPieceKind::Railing; break;
 	case ELevelTileRole::Doorway: Piece.Kind = ELevelRoomPieceKind::Doorway; Piece.Door = 0; break;
 	case ELevelTileRole::Stripe: Piece.Kind = ELevelRoomPieceKind::Stripe; break;
@@ -74,6 +79,12 @@ FTransform LevelTilePreviewPiece::GetTransform(const FLevelRoomGeometry& Geometr
 	if (Role == ELevelTileRole::Niche)
 	{
 		return FLevelPieceSpawner::GetNicheTransform(Geometry, Piece, FLevelCorridorDecorSlot());
+	}
+	if (Role == ELevelTileRole::Decor)
+	{
+		FTransform Transform = Geometry.GetFaceTransform(Piece.Cell, Piece.Dir);
+		Transform.SetLocation(FMath::Lerp(Geometry.GetCellLocation(Piece.Cell), Transform.GetLocation(), static_cast<double>(LevelTileEnvelope::DecorWallShare)));
+		return Transform;
 	}
 	return FLevelPieceSpawner::GetPieceTransform(Geometry, Piece);
 }
