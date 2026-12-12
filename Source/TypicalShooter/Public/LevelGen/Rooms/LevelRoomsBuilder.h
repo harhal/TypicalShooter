@@ -144,13 +144,21 @@ private:
 	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;
 	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */
 	void ApplyLights();
-	/** Every arena style's decor along its arena's walls, by the level seed, as pieces (Run R14). */
-	void SpawnArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
+	/** Every arena style's decor along its arena's walls, by the level seed (Run R14): ArenaDecor and the walls left free. */
+	void PickArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
+	/** The puzzles' trigger places in the slots of their arena's decor / pillars / wall niches, swapping decor for decor with
+	 * slots when short, else at free walls (PuzzleSlots R7, R8). Every machine: the swaps change the decor. */
+	void PlanPuzzleSlots(const TArray<struct FLevelRoomPiece>& Built, const class FLevelPieceSpawner& Spawner);
+	/** ArenaDecor as pieces. */
+	void SpawnArenaDecor();
 	void SetUpDoors();
 	/** Server: a lift in every lift shaft (LevelStructures R2a). */
 	void SetUpLifts();
 	/** Server: cover on the arenas (LevelStructures R4). */
 	void SetUpCover();
+	/** Class and place of Layout.Covers[Index]: a pillar from a pillar tile if there is one (PuzzleSlots R4). */
+	UClass* GetCoverClass(int32 Index) const;
+	FTransform GetCoverTransform(int32 Index) const;
 	/** Server: the shop's offers (LevelStructures R9). */
 	void SetUpShop();
 	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
@@ -167,16 +175,16 @@ private:
 	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
 	/** The arena actor of an arena block; nullptr if none. */
 	ALevelArena* FindArena(int32 Block) const;
-	/** A puzzle per layout puzzle: its triggers on their wall slots, its mechanisms, follow-up, lamps; solving it opens its
+	/** A puzzle per layout puzzle: its triggers in their planned slots (PuzzleTriggerSpots), its mechanisms, follow-up, lamps; solving it opens its
 	 * reward (ArenaPuzzles R9). */
 	void SetUpPuzzles();
 	AArenaPuzzle* SpawnPuzzle(int32 Index);
-	AArenaPuzzleTrigger* SpawnTrigger(EArenaTriggerKind Kind, const struct FLevelTriggerSlot& Slot);
+	AArenaPuzzleTrigger* SpawnTrigger(EArenaTriggerKind Kind, const FTransform& Transform, int32 Block);
 	/** Where a puzzle's lamp row hangs: over its reward cell, its secret wall or its elevator door. */
 	FTransform GetLampTransform(const struct FLevelArenaPuzzle& Puzzle) const;
 	TArray<FEnemyWave> MakeFollowUpWaves(EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const;
 	void OnPuzzleSolved(int32 Index);
-	/** A trigger slot on the wall: where decor would stand (DecorWallShare), facing the wall. */
+	/** A wall spot of a cell: where decor (or a trigger without a slot) stands (DecorWallShare), facing the wall. */
 	FTransform GetWallSpotTransform(const FLevelCell& Cell, ELevelCellDir Dir) const;
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
@@ -249,6 +257,19 @@ private:
 
 	/** Arena walls built as wall niches (PuzzleSlots R6). */
 	TArray<FLevelWallNiche> WallNiches;
+
+	/** A wall spot of an arena cell: decor (Tile set) or a free wall. */
+	struct FArenaWallSpot
+	{
+		int32 Block = INDEX_NONE;
+		FLevelCell Cell;
+		ELevelCellDir Dir = ELevelCellDir::Right;
+		const class ULevelTile* Tile = nullptr;
+	};
+	TArray<FArenaWallSpot> ArenaDecor;
+	TArray<FArenaWallSpot> FreeArenaWalls;
+	/** By layout puzzle: where its triggers stand (PuzzleSlots R7). */
+	TArray<TArray<FTransform>> PuzzleTriggerSpots;
 
 	FLevelRoomLayout Layout;
 	FLevelRoomGeometry Geometry;

@@ -1,5 +1,5 @@
 // Tests for the arena puzzles in the layered level builder (ArenaPuzzles R1, R2, R8, R9): a puzzle actor per layout
-// puzzle with its triggers on their slots and lamps over its reward; the upgraded reward appears only once solved.
+// puzzle with its triggers in its arena and lamps over its reward; the upgraded reward appears only once solved.
 
 #include "Misc/AutomationTest.h"
 
@@ -83,11 +83,12 @@ bool FArenaPuzzlesBuildTest::RunTest(const FString& Parameters)
 		{
 			continue;
 		}
-		TestEqual(TEXT("A trigger per slot"), Puzzle->Triggers.Num(), Spot.Triggers.Num());
+		TestEqual(TEXT("The rolled number of triggers"), Puzzle->Triggers.Num(), Spot.Spec.TriggerCount);
 		for (int32 Trigger = 0; Trigger < Puzzle->Triggers.Num(); ++Trigger)
 		{
 			TestTrue(TEXT("Buttons"), Puzzle->Triggers[Trigger]->IsA<AArenaButtonTrigger>());
-			TestTrue(TEXT("On its slot's cell"), Geometry.FindCell(Puzzle->Triggers[Trigger]->GetActorLocation() + FVector(0.f, 0.f, 1.f)) == Spot.Triggers[Trigger].Cell);
+			TestEqual(TEXT("In its arena"), Layout.GetBlockAt(Geometry.FindCell(Puzzle->Triggers[Trigger]->GetActorLocation() + FVector(0.f, 0.f, 1.f))),
+				Spot.Arena);
 		}
 		TestEqual(TEXT("Lamps over its reward cell"), Geometry.FindCell(Puzzle->GetActorLocation() - FVector(0.f, 0.f, 200.f)), Layout.Rewards[Spot.Reward].Cell);
 		TestTrue(TEXT("Lamps up in the air"), Puzzle->GetActorLocation().Z > Geometry.GetCellLocation(Layout.Rewards[Spot.Reward].Cell).Z + 100.f);

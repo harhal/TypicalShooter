@@ -47,12 +47,18 @@ AActor* FLevelPieceSpawner::SpawnPiece(const FLevelRoomPiece& Piece, const int32
 	return Actor;
 }
 
-AActor* FLevelPieceSpawner::SpawnWallNiche(const FLevelRoomPiece& Piece, const FLevelWallNiche& Niche, const int32 PieceSeed)
+const ULevelTile* FLevelPieceSpawner::PickWallNicheTile(const FLevelRoomPiece& Piece, const FLevelWallNiche& Niche, const int32 PieceSeed) const
 {
 	FLevelTileQuery Query;
 	Query.Role = ELevelTileRole::WallNiche;
 	Query.RoomKind = Niche.RoomKind;
 	const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(Set, GetTileSet ? GetTileSet(Piece) : nullptr, Query, PieceSeed);
+	return Tile && !Tile->Prefab.IsNull() ? Tile : nullptr;
+}
+
+AActor* FLevelPieceSpawner::SpawnWallNiche(const FLevelRoomPiece& Piece, const FLevelWallNiche& Niche, const int32 PieceSeed)
+{
+	const ULevelTile* Tile = PickWallNicheTile(Piece, Niche, PieceSeed);
 	AActor* Actor = Tile ? Spawn(Tile->Prefab, Geometry.GetFaceTransform(Niche.Cell, Niche.Dir)) : nullptr;
 	if (Actor)
 	{

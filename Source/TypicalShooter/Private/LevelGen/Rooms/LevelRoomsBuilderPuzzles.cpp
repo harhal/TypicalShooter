@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: arena puzzles (ArenaPuzzles R1, R2, R4, R8, R9) — triggers on their wall slots, the puzzle with
+// ALevelRoomsBuilder: arena puzzles (ArenaPuzzles R1, R2, R4, R8, R9) — triggers in their planned slots (PuzzleSlots R9), the puzzle with
 // its lamps over its reward, the reward opened when it is solved. Server.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -71,12 +71,17 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 	Puzzle->Spec = Spot.Spec;
 	Puzzle->Arena = Arena;
 	const EArenaTriggerKind Kind = ArenaPuzzles::GetTriggerKind(Spot.Spec.Kind);
-	for (const FLevelTriggerSlot& Slot : Spot.Triggers)
+	if (Kind != EArenaTriggerKind::Mechanism && PuzzleTriggerSpots.IsValidIndex(Index))
 	{
-		if (AArenaPuzzleTrigger* Trigger = SpawnTrigger(Kind, Slot))
+		for (const FTransform& Place : PuzzleTriggerSpots[Index])
 		{
-			Puzzle->Triggers.Add(Trigger);
+			if (AArenaPuzzleTrigger* Trigger = SpawnTrigger(Kind, Place, Spot.Arena))
+			{
+				Puzzle->Triggers.Add(Trigger);
+			}
 		}
+		// As many as found room (PuzzleSlots R8): the lamps count them.
+		Puzzle->Spec.TriggerCount = Puzzle->Triggers.Num();
 	}
 	for (int32 Mechanism = 0; Mechanism < Layout.Mechanisms.Num(); ++Mechanism)
 	{
@@ -91,17 +96,15 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 	return Puzzle;
 }
 
-AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Kind, const FLevelTriggerSlot& Slot)
+AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Kind, const FTransform& Transform, const int32 Block)
 {
 	UClass* Class = LevelRoomsBuilderPuzzles::GetTriggerClass(Biome->Rooms, Kind);
 	if (!Class)
 	{
 		return nullptr;
 	}
-	const FTransform Transform = GetWallSpotTransform(Slot.Cell, Slot.Dir);
 	AArenaPuzzleTrigger* Trigger = GetWorld()->SpawnActorDeferred<AArenaPuzzleTrigger>(Class, Transform, this, nullptr,
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
-	const int32 Block = Layout.GetBlockAt(Slot.Cell);
 	const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
 	Trigger->SetTint(Style ? LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight) : Biome->GetTheme());
 	Trigger->FinishSpawning(Transform);

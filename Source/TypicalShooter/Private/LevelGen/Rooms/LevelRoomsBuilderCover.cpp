@@ -39,20 +39,30 @@ namespace LevelRoomsBuilderCoverImpl
 	}
 }
 
+UClass* ALevelRoomsBuilder::GetCoverClass(const int32 Index) const
+{
+	const FLevelCoverSpot& Spot = Layout.Covers[Index];
+	const int32 Block = Layout.GetBlockAt(Spot.Cell);
+	UClass* Pillar = Spot.IsPillar() ? LevelRoomsBuilderCoverImpl::GetPillarClass(Biome->Rooms,
+		ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr,
+		Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Normal,
+		LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index)) : nullptr;
+	UClass* Class = Pillar ? Pillar : Biome->Rooms.CoverClass.LoadSynchronous();
+	return Class ? Class : ALevelCover::StaticClass();
+}
+
+FTransform ALevelRoomsBuilder::GetCoverTransform(const int32 Index) const
+{
+	return LevelRoomsBuilderCoverImpl::GetCoverTransform(Geometry, Layout.Covers[Index]);
+}
+
 void ALevelRoomsBuilder::SetUpCover()
 {
-	UClass* Class = Biome->Rooms.CoverClass.LoadSynchronous();
-	Class = Class ? Class : ALevelCover::StaticClass();
 	for (int32 Index = 0; Index < Layout.Covers.Num(); ++Index)
 	{
 		const FLevelCoverSpot& Spot = Layout.Covers[Index];
-		const FTransform Transform = LevelRoomsBuilderCoverImpl::GetCoverTransform(Geometry, Spot);
-		const int32 Block = Layout.GetBlockAt(Spot.Cell);
-		UClass* Pillar = Spot.IsPillar() ? LevelRoomsBuilderCoverImpl::GetPillarClass(Biome->Rooms,
-			ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr,
-			Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Normal,
-			LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index)) : nullptr;
-		ALevelCover* Cover = GetWorld()->SpawnActorDeferred<ALevelCover>(Pillar ? Pillar : Class, Transform, this);
+		const FTransform Transform = GetCoverTransform(Index);
+		ALevelCover* Cover = GetWorld()->SpawnActorDeferred<ALevelCover>(GetCoverClass(Index), Transform, this);
 		Cover->Length = Geometry.TileSize / UE_SQRT_3 * Biome->Rooms.CoverLengthShare;
 		// Floor to ceiling: a tall room is two layers high (R3).
 		const bool bTall = Layout.Blocks.IsValidIndex(Layout.GetBlockAt(Spot.Cell)) && Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();

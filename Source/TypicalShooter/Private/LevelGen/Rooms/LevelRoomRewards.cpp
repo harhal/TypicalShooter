@@ -99,7 +99,8 @@ namespace LevelRoomRewardsImpl
 		Puzzle.Spec.TriggerCount = Placed;
 	}
 
-	/** The puzzle opening Reward; its triggers other than mechanisms get slots after the doors (PlaceArenaPuzzleTriggers). */
+	/** The puzzle opening Reward; its triggers other than mechanisms are placed
+	 * into tile slots by the builder (PuzzleSlots R7). */
 	void AddPuzzle(FLevelRoomLayout& Layout, const int32 Reward, const FArenaPuzzleSpec& Spec, const int32 Elevator,
 		TArray<FLevelCell>& Spots, const FLevelCell& Fallback, FRandomStream& Random)
 	{

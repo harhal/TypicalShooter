@@ -54,6 +54,9 @@ public:
 	/** Hands the theme's colours to dynamic instances of the actor's own materials (decor). */
 	static void ApplyColors(AActor& Actor, const FLevelVisualTheme& Theme);
 
+	/** The wall niche tile of a wall piece built as a niche (the same on every call); null if there is none. */
+	const class ULevelTile* PickWallNicheTile(const FLevelRoomPiece& Piece, const FLevelWallNiche& Niche, int32 PieceSeed) const;
+
 private:
 	/** Chamfer pieces that get a niche with wall decor, by piece index. */
 	TMap<int32, FLevelCorridorDecorSlot> PickNiches(const TArray<FLevelRoomPiece>& Pieces, int32 Seed) const;

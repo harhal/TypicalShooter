@@ -142,7 +142,9 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
 	Pieces.Append(Spawner.GetSpawned());
 	ApplyLights();
-	SpawnArenaDecor(AllPieces);
+	PickArenaDecor(AllPieces);
+	PlanPuzzleSlots(AllPieces, Spawner);
+	SpawnArenaDecor();
 }
 
 AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform)

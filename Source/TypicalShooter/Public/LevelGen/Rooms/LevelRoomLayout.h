@@ -136,24 +136,14 @@ struct TYPICALSHOOTER_API FLevelBonusElevator
 	int32 Quality = 0;
 };
 
-/** A place for a puzzle trigger: against the wall on face Dir of an arena cell (ArenaPuzzles R1). */
-struct TYPICALSHOOTER_API FLevelTriggerSlot
-{
-	FLevelCell Cell;
-	ELevelCellDir Dir = ELevelCellDir::Right;
-
-	bool operator==(const FLevelTriggerSlot& Other) const { return Cell == Other.Cell && Dir == Other.Dir; }
-};
-
 /** The puzzle opening an above-base reward of an arena (ArenaPuzzles R3, R9). */
 struct TYPICALSHOOTER_API FLevelArenaPuzzle
 {
 	int32 Arena = INDEX_NONE;
 	/** Index into FLevelRoomLayout::Rewards. */
 	int32 Reward = INDEX_NONE;
+	/** Spec.TriggerCount triggers as rolled; the builder places them into tile slots of the arena (PuzzleSlots R7). */
 	FArenaPuzzleSpec Spec;
-	/** Trigger slots (Spec.TriggerCount of them); empty for PowerMechanisms, whose triggers are mechanisms. */
-	TArray<FLevelTriggerSlot> Triggers;
 };
 
 /** A mechanism (R12): opens a mechanism door or helps launch a bonus elevator; its resource lies in KeyBlock (R17). */

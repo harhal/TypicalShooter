@@ -44,17 +44,6 @@ namespace LevelRoomsBuilderDecor
 				CellWalls->Remove(Niche.Dir);
 			}
 		}
-		// Trigger slots are taken by the puzzles (ArenaPuzzles R1).
-		for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
-		{
-			for (const FLevelTriggerSlot& Slot : Puzzle.Triggers)
-			{
-				if (TArray<ELevelCellDir>* CellWalls = Walls.Find(Slot.Cell))
-				{
-					CellWalls->Remove(Slot.Dir);
-				}
-			}
-		}
 		return Walls;
 	}
 
@@ -75,36 +64,48 @@ FTransform ALevelRoomsBuilder::GetWallSpotTransform(const FLevelCell& Cell, cons
 	return Transform;
 }
 
-void ALevelRoomsBuilder::SpawnArenaDecor(const TArray<FLevelRoomPiece>& Built)
+void ALevelRoomsBuilder::PickArenaDecor(const TArray<FLevelRoomPiece>& Built)
 {
+	ArenaDecor.Reset();
+	FreeArenaWalls.Reset();
 	const TMap<FLevelCell, TArray<ELevelCellDir>> Walls = LevelRoomsBuilderDecor::CollectWalls(Layout, Built, WallNiches);
 	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenaDecor")))));
-	for (int32 Block = 0; Block < ArenaStyles.Num(); ++Block)
+	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
-		const ULevelArenaStyle* Style = ArenaStyles[Block];
-		if (!Style)
-		{
-			continue;
-		}
-		for (const FLevelCell& Cell : Layout.Blocks[Block].Cells)
+		// An arena without a style has no decor: all its walls stay free (for puzzle triggers without slots).
+		const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
+		for (const FLevelCell& Cell : Layout.Blocks[Block].IsArena() ? Layout.Blocks[Block].Cells : TArray<FLevelCell>())
 		{
 			TArray<ELevelCellDir> Spots = Walls.FindRef(Cell);
-			const int32 Count = FMath::Min(Random.RandRange(Style->MinDecorPerCell, FMath::Max(Style->MinDecorPerCell, Style->MaxDecorPerCell)), Spots.Num());
-			for (int32 Index = 0; Index < Count; ++Index)
+			const int32 Count = !Style ? 0 : FMath::Min(Random.RandRange(Style->MinDecorPerCell, FMath::Max(Style->MinDecorPerCell, Style->MaxDecorPerCell)), Spots.Num());
+			int32 Placed = 0;
+			for (; Style && Placed < Count; ++Placed)
 			{
-				Spots.Swap(Index, Random.RandRange(Index, Spots.Num() - 1));
-				const ELevelCellDir Dir = Spots[Index];
+				Spots.Swap(Placed, Random.RandRange(Placed, Spots.Num() - 1));
 				const ULevelTile* Tile = LevelRoomsBuilderDecor::PickDecor(Biome->Rooms, *Style, Layout.Blocks[Block].Kind, Random);
 				if (!Tile || Tile->Prefab.IsNull())
 				{
 					break;
 				}
-				if (AActor* Decor = SpawnPiece(Tile->Prefab, GetWallSpotTransform(Cell, Dir)))
-				{
-					// In the arena's colours on the prefab's own materials.
-					FLevelPieceSpawner::ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight));
-				}
+				ArenaDecor.Add({Block, Cell, Spots[Placed], Tile});
 			}
+			for (int32 Index = Placed; Index < Spots.Num(); ++Index)
+			{
+				FreeArenaWalls.Add({Block, Cell, Spots[Index], nullptr});
+			}
+		}
+	}
+}
+
+void ALevelRoomsBuilder::SpawnArenaDecor()
+{
+	for (const FArenaWallSpot& Spot : ArenaDecor)
+	{
+		const ULevelArenaStyle* Style = ArenaStyles[Spot.Block];
+		if (AActor* Decor = SpawnPiece(Spot.Tile->Prefab, GetWallSpotTransform(Spot.Cell, Spot.Dir)))
+		{
+			// In the arena's colours on the prefab's own materials.
+			FLevelPieceSpawner::ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight));
 		}
 	}
 }
