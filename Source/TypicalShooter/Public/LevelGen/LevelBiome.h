@@ -10,6 +10,7 @@
 
 class AItemsContainer;
 class ULootTable;
+class ULevelTileStyle;
 
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API ULevelBiome : public UPrimaryDataAsset
@@ -41,7 +42,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	FLevelRoomsBiome Rooms;
 
-	/** Look of the level's pieces and the tint of its directional light (Run R15, R17). */
+	/** Look of the level's pieces and the tint of its directional light (Run R15, R17); Style replaces it if set. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	FLevelVisualTheme Theme;
+
+	/** A shared tile style used instead of Theme (LevelTiles R4). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	TObjectPtr<const ULevelTileStyle> Style;
+
+	/** Style's theme if set, else Theme. */
+	const FLevelVisualTheme& GetTheme() const;
 };

@@ -19,12 +19,4 @@ namespace LevelRooms
 	 * whether or not they fit (stable random sequence).
 	 */
 	TYPICALSHOOTER_API void PlaceArenaRewards(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random);
-
-	/**
-	 * After AssignDoors: trigger slots for every puzzle but PowerMechanisms (ArenaPuzzles R1): Spec.TriggerCount wall faces
-	 * of its arena's cells (a face to another block or outside, no door on it), each used once per level; cells without
-	 * rewards, mechanisms or doors first, then cells holding fewer triggers. Fewer walls = fewer triggers (TriggerCount
-	 * follows).
-	 */
-	TYPICALSHOOTER_API void PlaceArenaPuzzleTriggers(FLevelRoomLayout& Layout, FRandomStream& Random);
 }

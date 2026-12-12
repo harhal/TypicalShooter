@@ -11,5 +11,6 @@ public class TypicalShooterEditorTarget : TargetRules
 		DefaultBuildSettings = BuildSettingsVersion.V7;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_8;
 		ExtraModuleNames.Add("TypicalShooter");
+		ExtraModuleNames.Add("TypicalShooterEditor");
 	}
 }

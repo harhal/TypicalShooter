@@ -11,6 +11,7 @@
 #include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/GreyBox/LevelGreyNiche.h"
 #include "LevelGen/Rooms/LevelCorridorDecor.h"
+#include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 namespace LevelRoomsCorridorDecorBuiltTest
@@ -62,7 +63,7 @@ bool FLevelRoomsCorridorDecorBuiltTest::RunTest(const FString& Parameters)
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
 	const TArray<FLevelCorridorDecorSlot> Slots = LevelCorridorDecor::PickSlots(Pieces, Builder->GetLayout().Seed,
-		ALevelRoomsBuilder::MakeCorridorDecorRoll(Biome->Rooms, Circumradius));
+		FLevelPieceSpawner::MakeCorridorDecorRoll(Biome->Rooms, Circumradius));
 	const int32 Chamfers = Pieces.FilterByPredicate([](const FLevelRoomPiece& Piece) { return Piece.Kind == ELevelRoomPieceKind::Chamfer; }).Num();
 	TestTrue(TEXT("The level has decor slots"), Slots.Num() > 5);
 	TestEqual(TEXT("A niche per slot"), Count<ALevelGreyNiche>(World), Slots.Num());
@@ -80,7 +81,7 @@ bool FLevelRoomsCorridorDecorBuiltTest::RunTest(const FString& Parameters)
 
 	for (const FLevelCorridorDecorSlot& Slot : Slots)
 	{
-		const FTransform Wall = ALevelRoomsBuilder::GetNicheTransform(Geometry, Pieces[Slot.Piece], Slot);
+		const FTransform Wall = FLevelPieceSpawner::GetNicheTransform(Geometry, Pieces[Slot.Piece], Slot);
 		const FVector Front = Wall.GetLocation() + Wall.GetUnitAxis(EAxis::X) * 150.0 + FVector(0.0, 0.0, 120.0);
 		FHitResult Hit;
 		World.LineTraceSingleByChannel(Hit, Front, Front - Wall.GetUnitAxis(EAxis::X) * 400.0, ECC_Visibility);

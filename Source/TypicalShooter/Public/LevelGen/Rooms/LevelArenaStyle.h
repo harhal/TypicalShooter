@@ -7,6 +7,7 @@
 #include "Curves/CurveFloat.h"
 #include "Engine/DataAsset.h"
 #include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/Rooms/Puzzles/ArenaDestructibleVariant.h"
 #include "LevelArenaStyle.generated.h"
 
 class AEnemyCharacter;
@@ -30,19 +31,6 @@ struct TYPICALSHOOTER_API FLevelArenaEnemy
 	/** Available from this level on. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arena", meta = (ClampMin = 1, ClampMax = 100))
 	int32 MinLevel = 1;
-};
-
-/** A decor prefab an arena style places along its arena's walls. */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FLevelArenaDecor
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Decor")
-	TSoftClassPtr<AActor> Prefab;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Decor", meta = (ClampMin = 0))
-	float Weight = 1.f;
 };
 
 UCLASS(BlueprintType)
@@ -75,10 +63,23 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	FLevelVisualTheme Theme;
 
-	/** Placed by the walls of the arena's cells (never at doorways), facing the wall: MinDecorPerCell-MaxDecorPerCell per
-	 *  cell, at most one per wall. */
+	/** Tiles of the arena's pieces, decor and pillars over the biome's set; a role it lacks comes from the biome
+	 *  (PuzzleSlots R5). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
-	TArray<FLevelArenaDecor> Decor;
+	TObjectPtr<const class ULevelTileSet> TileSet;
+
+	/** A shared tile style used instead of Theme (LevelTiles R4). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	TObjectPtr<const class ULevelTileStyle> TileStyle;
+
+	/** TileStyle's theme if set, else Theme. */
+	const FLevelVisualTheme& GetTheme() const;
+
+	/** Decor tiles (TileSet's, else the biome's) by the walls of the arena's cells (never at doorways), facing the wall:
+	 *  MinDecorPerCell-MaxDecorPerCell per cell, at most one per wall (PuzzleSlots R4). */
+	/** Share of the arena's walls built as wall niche tiles (no decor in front of them) (PuzzleSlots R6). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0, ClampMax = 1))
+	float WallNicheChance = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0))
 	int32 MinDecorPerCell = 0;
@@ -89,6 +90,10 @@ public:
 	/** How far the arena's colours move from the biome's towards the style's (0-1). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0, ClampMax = 1))
 	float BlendWeight = 0.5f;
+
+	/** Looks of the destructible puzzle trigger in this arena; empty = the biome's (PuzzleSlots R11). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")
+	TArray<FArenaDestructibleVariant> DestructibleVariants;
 
 	float GetWaveBudget(int32 Level) const;
 };

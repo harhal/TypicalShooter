@@ -28,13 +28,6 @@ namespace LevelRoomsCoverDensityTest
 		{
 			Forbidden.Add(Mechanism.Cell);
 		}
-		for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
-		{
-			for (const FLevelTriggerSlot& Slot : Puzzle.Triggers)
-			{
-				Forbidden.Add(Slot.Cell);
-			}
-		}
 		return Layout.Blocks[Arena].Cells.FilterByPredicate([&Forbidden](const FLevelCell& Cell) { return !Forbidden.Contains(Cell); }).Num();
 	}
 

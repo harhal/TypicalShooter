@@ -1,0 +1,97 @@
+#include "LevelTileEditor/LevelTileEditorScene.h"
+
+#include "Engine/World.h"
+#include "LevelGen/Tiles/LevelStylePreview.h"
+#include "LevelGen/Tiles/LevelTilePreview.h"
+#include "LevelGen/Tiles/LevelTileStyle.h"
+
+namespace LevelTileEditorScenePrivate
+{
+	template <typename T>
+	T* Spawn(UWorld& World)
+	{
+		FActorSpawnParameters Params;
+		Params.ObjectFlags |= RF_Transient;
+		return World.SpawnActor<T>(T::StaticClass(), FTransform::Identity, Params);
+	}
+}
+
+FLevelTileEditorScene::FLevelTileEditorScene()
+	: FPreviewScene(ConstructionValues().SetEditor(true))
+{
+}
+
+void FLevelTileEditorScene::ShowTile(const ULevelTile* Tile, const ULevelTileSet* Set, ELevelRoomKind RoomKind, int32 Layers)
+{
+	ClearStyle();
+	if (!TilePreview)
+	{
+		TilePreview = LevelTileEditorScenePrivate::Spawn<ALevelTilePreview>(*GetWorld());
+	}
+	TilePreview->Tile = Tile;
+	TilePreview->Set = Set;
+	TilePreview->RoomKind = RoomKind;
+	TilePreview->LayerCount = Layers;
+	TilePreview->Rebuild();
+	Issues = Tile ? TilePreview->GetIssueList() : TArray<FLevelTileIssue>();
+}
+
+void FLevelTileEditorScene::ShowStyle(const ULevelTileStyle* Style, const ULevelTileSet* Set, const ULevelBiome* Biome)
+{
+	ClearTile();
+	if (!StylePreview)
+	{
+		StylePreview = LevelTileEditorScenePrivate::Spawn<ALevelStylePreview>(*GetWorld());
+	}
+	StylePreview->Style = Style;
+	StylePreview->TileSet = Set;
+	StylePreview->Biome = Biome;
+	StylePreview->Rebuild();
+	Issues = Style ? LevelTileValidation::CheckStyle(*Style) : TArray<FLevelTileIssue>();
+}
+
+FBox FLevelTileEditorScene::GetBounds() const
+{
+	FBox Bounds(ForceInit);
+	if (TilePreview)
+	{
+		// The lines (cell, neighbours, envelope) hold the prefab.
+		Bounds += TilePreview->GetComponentsBoundingBox(true, true);
+	}
+	if (StylePreview)
+	{
+		for (const AActor* Piece : StylePreview->GetPieces())
+		{
+			if (IsValid(Piece))
+			{
+				Bounds += Piece->GetComponentsBoundingBox(true, true);
+			}
+		}
+	}
+	return Bounds;
+}
+
+void FLevelTileEditorScene::AddReferencedObjects(FReferenceCollector& Collector)
+{
+	FPreviewScene::AddReferencedObjects(Collector);
+	Collector.AddReferencedObject(TilePreview);
+	Collector.AddReferencedObject(StylePreview);
+}
+
+void FLevelTileEditorScene::ClearTile()
+{
+	if (TilePreview)
+	{
+		TilePreview->Destroy();
+		TilePreview = nullptr;
+	}
+}
+
+void FLevelTileEditorScene::ClearStyle()
+{
+	if (StylePreview)
+	{
+		StylePreview->Destroy();
+		StylePreview = nullptr;
+	}
+}

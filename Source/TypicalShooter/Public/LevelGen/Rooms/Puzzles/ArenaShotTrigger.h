@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
+#include "LevelGen/Rooms/Puzzles/ArenaDestructibleVariant.h"
 #include "ArenaShotTrigger.generated.h"
 
 class USimpleDamageReceiverComponent;
@@ -45,7 +46,8 @@ public:
 	AArenaTargetTrigger();
 };
 
-/** A destructible object: counted when destroyed (DamageReceiver->MaxDurability). */
+/** A destructible object: counted when destroyed (DamageReceiver->MaxDurability); its look is one of the variants
+ * (PuzzleSlots R11), replicated. */
 UCLASS()
 class TYPICALSHOOTER_API AArenaDestructibleTrigger : public AArenaShotTrigger
 {
@@ -53,4 +55,18 @@ class TYPICALSHOOTER_API AArenaDestructibleTrigger : public AArenaShotTrigger
 
 public:
 	AArenaDestructibleTrigger();
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	/** Server, before FinishSpawning: mesh, size and durability of the variant. */
+	void SetVariant(const FArenaDestructibleVariant& InVariant);
+
+	const FArenaDestructibleVariant& GetVariant() const { return Variant; }
+
+private:
+	UFUNCTION()
+	void OnRep_Variant();
+
+	UPROPERTY(ReplicatedUsing = OnRep_Variant)
+	FArenaDestructibleVariant Variant;
 };

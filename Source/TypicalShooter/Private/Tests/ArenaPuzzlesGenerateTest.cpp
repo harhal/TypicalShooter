@@ -1,5 +1,5 @@
 // Tests for the arena puzzles in the generated layout (ArenaPuzzles R1, R4, R9): a puzzle per above-base reward,
-// trigger slots on arena walls, mechanisms for PowerMechanisms puzzles.
+// rolled trigger counts (placed by the builder), mechanisms for PowerMechanisms puzzles.
 
 #include "Misc/AutomationTest.h"
 
@@ -26,15 +26,6 @@ namespace ArenaPuzzlesGenerateTest
 		return Params;
 	}
 
-	bool HasFaceDoor(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const ELevelCellDir Dir)
-	{
-		const FLevelCell Other = LevelCells::GetNeighbor(Cell, Dir);
-		return Layout.Doors.ContainsByPredicate([&](const FLevelDoor& Door)
-		{
-			return !LevelCells::IsVertical(Door.Dir) && ((Door.Cell == Cell && Door.Dir == Dir) || (Door.Cell == Other && Door.GetOtherCell() == Cell));
-		});
-	}
-
 	/** Every above-base reward has exactly one puzzle of its arena; base rewards have none. */
 	void CheckRewards(FAutomationTestBase& Test, const FLevelRoomLayout& Layout)
 	{
@@ -57,7 +48,6 @@ namespace ArenaPuzzlesGenerateTest
 	{
 		const FLevelArenaPuzzle& Puzzle = Layout.Puzzles[Index];
 		++Counts.MechanismPuzzles;
-		Test.TestTrue(FString::Printf(TEXT("Seed %d: mechanisms are the triggers, no slots"), Layout.Seed), Puzzle.Triggers.IsEmpty());
 		const TArray<FLevelMechanismSpot> Mechanisms = Layout.Mechanisms.FilterByPredicate([Index](const FLevelMechanismSpot& Spot) { return Spot.Puzzle == Index; });
 		Test.TestEqual(FString::Printf(TEXT("Seed %d: a mechanism per trigger"), Layout.Seed), Mechanisms.Num(), Puzzle.Spec.TriggerCount);
 		Test.TestTrue(FString::Printf(TEXT("Seed %d: at least one mechanism"), Layout.Seed), Mechanisms.Num() >= 1);
@@ -67,28 +57,16 @@ namespace ArenaPuzzlesGenerateTest
 		}
 	}
 
-	void CheckSlots(FAutomationTestBase& Test, const FLevelRoomLayout& Layout, const FLevelArenaPuzzle& Puzzle, TArray<FLevelTriggerSlot>& Used, FCounts& Counts)
+	/** The rolled triggers; the builder places them into tile slots (PuzzleSlots R7). */
+	void CheckTriggers(FAutomationTestBase& Test, const FLevelRoomLayout& Layout, const FLevelArenaPuzzle& Puzzle, FCounts& Counts)
 	{
-		const int32 Seed = Layout.Seed;
-		Test.TestEqual(FString::Printf(TEXT("Seed %d: a slot per trigger"), Seed), Puzzle.Triggers.Num(), Puzzle.Spec.TriggerCount);
-		Test.TestTrue(FString::Printf(TEXT("Seed %d: at least one trigger"), Seed), Puzzle.Triggers.Num() >= 1);
-		for (const FLevelTriggerSlot& Slot : Puzzle.Triggers)
-		{
-			++Counts.Triggers;
-			Test.TestEqual(FString::Printf(TEXT("Seed %d: slot in the arena"), Seed), Layout.GetBlockAt(Slot.Cell), Puzzle.Arena);
-			Test.TestFalse(FString::Printf(TEXT("Seed %d: slot on a side face"), Seed), LevelCells::IsVertical(Slot.Dir));
-			Test.TestNotEqual(FString::Printf(TEXT("Seed %d: slot against a wall"), Seed),
-				Layout.GetBlockAt(LevelCells::GetNeighbor(Slot.Cell, Slot.Dir)), Puzzle.Arena);
-			Test.TestFalse(FString::Printf(TEXT("Seed %d: no door on the slot's face"), Seed), HasFaceDoor(Layout, Slot.Cell, Slot.Dir));
-			Test.TestFalse(FString::Printf(TEXT("Seed %d: slot used once"), Seed), Used.Contains(Slot));
-			Used.Add(Slot);
-		}
+		Test.TestTrue(FString::Printf(TEXT("Seed %d: at least one trigger"), Layout.Seed), Puzzle.Spec.TriggerCount >= 1);
+		Counts.Triggers += Puzzle.Spec.TriggerCount;
 	}
 
 	void CheckPuzzles(FAutomationTestBase& Test, const FLevelRoomLayout& Layout, FCounts& Counts)
 	{
 		CheckRewards(Test, Layout);
-		TArray<FLevelTriggerSlot> Used;
 		for (int32 Index = 0; Index < Layout.Puzzles.Num(); ++Index)
 		{
 			const FLevelArenaPuzzle& Puzzle = Layout.Puzzles[Index];
@@ -100,7 +78,7 @@ namespace ArenaPuzzlesGenerateTest
 			}
 			else
 			{
-				CheckSlots(Test, Layout, Puzzle, Used, Counts);
+				CheckTriggers(Test, Layout, Puzzle, Counts);
 			}
 		}
 	}
@@ -120,9 +98,9 @@ bool FArenaPuzzlesGenerateTest::RunTest(const FString& Parameters)
 			CheckPuzzles(*this, Layout, Counts);
 		}
 	}
-	AddInfo(FString::Printf(TEXT("%d puzzles (%d with mechanisms, %d timed), %d trigger slots"),
+	AddInfo(FString::Printf(TEXT("%d puzzles (%d with mechanisms, %d timed), %d triggers"),
 		Counts.Puzzles, Counts.MechanismPuzzles, Counts.Timed, Counts.Triggers));
-	TestTrue(TEXT("Puzzles with mechanisms, timed puzzles and trigger slots appear"),
+	TestTrue(TEXT("Puzzles with mechanisms, timed puzzles and triggers appear"),
 		Counts.MechanismPuzzles > 0 && Counts.Timed > 0 && Counts.Triggers > 0);
 
 	FLevelRoomLayout First, Second;
@@ -131,8 +109,8 @@ bool FArenaPuzzlesGenerateTest::RunTest(const FString& Parameters)
 	{
 		for (int32 Index = 0; Index < First.Puzzles.Num(); ++Index)
 		{
-			TestTrue(TEXT("Same seed, same puzzle and slots"), First.Puzzles[Index].Spec.Kind == Second.Puzzles[Index].Spec.Kind
-				&& First.Puzzles[Index].Triggers == Second.Puzzles[Index].Triggers);
+			TestTrue(TEXT("Same seed, same puzzle"), First.Puzzles[Index].Spec.Kind == Second.Puzzles[Index].Spec.Kind
+				&& First.Puzzles[Index].Spec.TriggerCount == Second.Puzzles[Index].Spec.TriggerCount);
 		}
 	}
 	return true;

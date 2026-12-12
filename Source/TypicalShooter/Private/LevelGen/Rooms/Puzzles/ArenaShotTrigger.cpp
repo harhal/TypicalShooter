@@ -2,6 +2,8 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Net/UnrealNetwork.h"
 
 AArenaShotTrigger::AArenaShotTrigger()
 {
@@ -55,4 +57,27 @@ AArenaDestructibleTrigger::AArenaDestructibleTrigger()
 	bHideWhenCounted = true;
 	// A crate.
 	SetBodySize(FVector(60.f, 60.f, 60.f));
+}
+
+void AArenaDestructibleTrigger::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AArenaDestructibleTrigger, Variant);
+}
+
+void AArenaDestructibleTrigger::SetVariant(const FArenaDestructibleVariant& InVariant)
+{
+	Variant = InVariant;
+	DamageReceiver->MaxDurability = Variant.Durability;
+	DamageReceiver->Restore();
+	OnRep_Variant();
+}
+
+void AArenaDestructibleTrigger::OnRep_Variant()
+{
+	if (UStaticMesh* Mesh = Variant.Mesh.LoadSynchronous())
+	{
+		Body->SetStaticMesh(Mesh);
+	}
+	SetBodySize(Variant.Size);
 }

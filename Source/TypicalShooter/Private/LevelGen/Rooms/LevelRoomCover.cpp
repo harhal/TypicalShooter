@@ -15,20 +15,6 @@ namespace LevelRoomCoverImpl
 		return LevelCells::FromIndex((static_cast<int32>(Dir) + 1) % FaceCount);
 	}
 
-	/** Cells where a puzzle trigger hangs on the wall: no pillar stands in front of it, slabs on the inner faces may. */
-	TSet<FLevelCell> GetTriggerCells(const FLevelRoomLayout& Layout)
-	{
-		TSet<FLevelCell> Cells;
-		for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
-		{
-			for (const FLevelTriggerSlot& Slot : Puzzle.Triggers)
-			{
-				Cells.Add(Slot.Cell);
-			}
-		}
-		return Cells;
-	}
-
 	/** Door cells, rewards and mechanisms. */
 	TSet<FLevelCell> GetForbidden(const FLevelRoomLayout& Layout)
 	{
@@ -52,16 +38,15 @@ namespace LevelRoomCoverImpl
 	/**
 	 * Spots of Arena (kind still unset; Pillar marks a pillar spot): slabs on faces between two of its cells, pillars at
 	 * corners of three and in the middle of every cell (D7), each listed once (from its first cell in block order), none
-	 * touching a forbidden cell and no pillar touching a trigger cell.
+	 * touching a forbidden cell.
 	 */
-	TArray<FLevelCoverSpot> GetCandidates(const FLevelRoomLayout& Layout, const int32 Arena, const TSet<FLevelCell>& Forbidden,
-		const TSet<FLevelCell>& TriggerCells)
+	TArray<FLevelCoverSpot> GetCandidates(const FLevelRoomLayout& Layout, const int32 Arena, const TSet<FLevelCell>& Forbidden)
 	{
 		const TArray<FLevelCell>& Cells = Layout.Blocks[Arena].Cells;
 		TArray<FLevelCoverSpot> Spots;
 		for (int32 Index = 0; Index < Cells.Num(); ++Index)
 		{
-			if (!Forbidden.Contains(Cells[Index]) && !TriggerCells.Contains(Cells[Index]))
+			if (!Forbidden.Contains(Cells[Index]))
 			{
 				FLevelCoverSpot Centre{Cells[Index], ELevelCellDir::Right, ELevelCoverKind::Pillar};
 				Centre.bCentre = true;
@@ -75,8 +60,7 @@ namespace LevelRoomCoverImpl
 					const TArray<FLevelCell> Touched = LevelRooms::GetCoverCells(Spot);
 					const bool bInside = Algo::AllOf(Touched, [&](const FLevelCell& Cell)
 					{
-						return Layout.GetBlockAt(Cell) == Arena && Cells.IndexOfByKey(Cell) >= Index && !Forbidden.Contains(Cell)
-							&& (Kind != ELevelCoverKind::Pillar || !TriggerCells.Contains(Cell));
+						return Layout.GetBlockAt(Cell) == Arena && Cells.IndexOfByKey(Cell) >= Index && !Forbidden.Contains(Cell);
 					});
 					if (bInside)
 					{
@@ -281,13 +265,13 @@ namespace LevelRoomCoverImpl
 	}
 
 	void PlaceOnArena(FLevelRoomLayout& Layout, const int32 Arena, const FLevelCoverParams& Params, const TSet<FLevelCell>& Forbidden,
-		const TSet<FLevelCell>& TriggerCells, FRandomStream& Random)
+		FRandomStream& Random)
 	{
 		FArenaPlacement Placement;
 		Placement.Arena = Arena;
 		Placement.Frame = LevelCoverArrangement::MakeFrame(Layout, Arena);
 		TArray<FLevelCoverSpot>& Candidates = Placement.Candidates;
-		Candidates = GetCandidates(Layout, Arena, Forbidden, TriggerCells);
+		Candidates = GetCandidates(Layout, Arena, Forbidden);
 		for (int32 Index = Candidates.Num() - 1; Index > 0; --Index)
 		{
 			Candidates.Swap(Index, Random.RandRange(0, Index));
@@ -322,12 +306,11 @@ namespace LevelRooms
 		}
 		FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomCover")))));
 		const TSet<FLevelCell> Forbidden = LevelRoomCoverImpl::GetForbidden(Layout);
-		const TSet<FLevelCell> TriggerCells = LevelRoomCoverImpl::GetTriggerCells(Layout);
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{
 			if (Layout.Blocks[Block].IsArena())
 			{
-				LevelRoomCoverImpl::PlaceOnArena(Layout, Block, Params, Forbidden, TriggerCells, Random);
+				LevelRoomCoverImpl::PlaceOnArena(Layout, Block, Params, Forbidden, Random);
 			}
 		}
 	}

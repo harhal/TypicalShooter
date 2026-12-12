@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/Puzzles/ArenaDestructibleVariant.h"
 #include "Shop/LevelShopBiome.h"
 #include "LevelRoomsBiome.generated.h"
 
@@ -17,6 +18,7 @@ class ALevelMechanism;
 class AArenaPuzzle;
 class AArenaPuzzleTrigger;
 class ULevelArenaStyle;
+class ULevelTileSet;
 
 /** Floor of the cells of one room kind (themed arenas, elevators). */
 USTRUCT(BlueprintType)
@@ -58,6 +60,10 @@ USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelRoomsBiome
 {
 	GENERATED_BODY()
+
+	/** Tiles of the pieces and corridor niches (LevelTiles R3); a role without a fitting tile takes the fields below. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TObjectPtr<const ULevelTileSet> TileSet;
 
 	/** A cell's floor, origin = the cell's floor centre. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
@@ -177,6 +183,11 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")
 	TSoftClassPtr<AArenaPuzzleTrigger> ButtonTrigger;
+
+	/** Looks of the destructible trigger by weight, unless the arena's style has its own (PuzzleSlots R11); none = the
+	 * trigger class's own look. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")
+	TArray<FArenaDestructibleVariant> DestructibleVariants;
 
 	/** The puzzle with its lamps (ArenaPuzzles R8); none = AArenaPuzzle. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")

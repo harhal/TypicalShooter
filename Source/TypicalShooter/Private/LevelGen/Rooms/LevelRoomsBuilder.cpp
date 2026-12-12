@@ -26,8 +26,9 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "Shop/LevelShopOffer.h"
-#include "LevelGen/Rooms/LevelRailing.h"
-#include "LevelGen/Rooms/LevelGrate.h"
+#include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelArenaWallNiches.h"
 
 const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
@@ -119,72 +120,45 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
 	Clear();
 	Layout = Built;
 	Geometry = FLevelRoomGeometry::FromSettings();
-	const FLevelRoomsBiome& Set = Biome->Rooms;
 	PickArenaStyles();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
-	const TSoftClassPtr<AActor> DefaultRailing = Set.Railing.IsNull() ? TSoftClassPtr<AActor>(ALevelRailing::StaticClass()) : Set.Railing;
-	const TSoftClassPtr<AActor> DefaultGrate = Set.Grate.IsNull() ? TSoftClassPtr<AActor>(ALevelGrate::StaticClass()) : Set.Grate;
-	const TMap<int32, FLevelCorridorDecorSlot> Niches = PickCorridorDecor(AllPieces);
-	for (int32 Index = 0; Index < AllPieces.Num(); ++Index)
+	FLevelPieceSpawner Spawner(*GetWorld(), Biome->Rooms, Geometry);
+	Spawner.Owner = this;
+	Spawner.Tag = PieceTag;
+	Spawner.GetTheme = [this](const FLevelRoomPiece& Piece) { return GetPieceTheme(Piece); };
+	Spawner.GetTileSet = [this](const FLevelRoomPiece& Piece) -> const ULevelTileSet*
 	{
-		const FLevelRoomPiece& Piece = AllPieces[Index];
-		if (const FLevelCorridorDecorSlot* Niche = Niches.Find(Index))
-		{
-			SpawnChamferWithNiche(Piece, *Niche);
-			continue;
-		}
-		const TSoftClassPtr<AActor>* Prefab = nullptr;
-		switch (Piece.Kind)
-		{
-		case ELevelRoomPieceKind::Floor: Prefab = &Set.GetFloor(Piece.RoomKind); break;
-		case ELevelRoomPieceKind::Ramp: Prefab = &Set.Ramp; break;
-		case ELevelRoomPieceKind::Wall: Prefab = &Set.Wall; break;
-		case ELevelRoomPieceKind::Doorway: Prefab = &Set.Doorway; break;
-		case ELevelRoomPieceKind::Stripe: Prefab = Piece.Door == INDEX_NONE ? &Set.Stripe : &Set.DoorStripe; break;
-		case ELevelRoomPieceKind::Chamfer: Prefab = &Set.Chamfer; break;
-		case ELevelRoomPieceKind::Railing: Prefab = &DefaultRailing; break;
-		case ELevelRoomPieceKind::Grate: Prefab = &DefaultGrate; break;
-		}
-		if (AActor* Actor = SpawnPiece(*Prefab, GetPieceTransform(Piece)))
-		{
-			ApplyTheme(*Actor, Piece.Kind, GetPieceTheme(Piece));
-		}
+		const ULevelArenaStyle* Style = GetPieceArenaStyle(Piece);
+		return Style ? Style->TileSet.Get() : nullptr;
+	};
+	WallNiches = LevelArenaWallNiches::Pick(Layout, AllPieces, [this](const int32 Block)
+	{
+		return ArenaStyles.IsValidIndex(Block) && ArenaStyles[Block] ? ArenaStyles[Block]->WallNicheChance : 0.f;
+	}, HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomWallNiches")))));
+	for (const FLevelWallNiche& Niche : WallNiches)
+	{
+		Spawner.WallNiches.Add(Niche.Piece, Niche);
 	}
+	Spawner.SpawnAll(AllPieces, Layout.Seed);
+	Pieces.Append(Spawner.GetSpawned());
 	ApplyLights();
-	SpawnArenaDecor(AllPieces);
-}
-
-FTransform ALevelRoomsBuilder::GetPieceTransform(const FLevelRoomPiece& Piece) const
-{
-	switch (Piece.Kind)
-	{
-	case ELevelRoomPieceKind::Floor:
-	case ELevelRoomPieceKind::Grate:
-		return FTransform(Geometry.GetCellLocation(Piece.Cell));
-	case ELevelRoomPieceKind::Chamfer:
-		return Geometry.GetChamferTransform(Piece.Cell, Piece.Chamfer, Piece.Layers);
-	case ELevelRoomPieceKind::Ramp:
-	case ELevelRoomPieceKind::Stripe:
-		return FTransform(FRotator(0.f, FLevelGeometry::GetFaceYaw(LevelCells::ToFace(Piece.Dir)), 0.f), Geometry.GetCellLocation(Piece.Cell));
-	default:
-		return Geometry.GetFaceTransform(Piece.Cell, Piece.Dir);
-	}
+	PickArenaDecor(AllPieces);
+	PlanPuzzleSlots(AllPieces, Spawner);
+	SpawnArenaDecor();
 }
 
 AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform)
 {
-	UClass* Class = Prefab.LoadSynchronous();
-	if (!Class || !GetWorld())
+	if (!GetWorld() || !Biome)
 	{
 		return nullptr;
 	}
-	FActorSpawnParameters Params;
-	Params.Owner = this;
-	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	AActor* Actor = GetWorld()->SpawnActor<AActor>(Class, Transform, Params);
+	FLevelPieceSpawner Spawner(*GetWorld(), Biome->Rooms, Geometry);
+	Spawner.Owner = this;
+	Spawner.Tag = PieceTag;
+	AActor* Actor = Spawner.Spawn(Prefab, Transform);
 	if (Actor)
 	{
-		Actor->Tags.Add(PieceTag);
 		Pieces.Add(Actor);
 	}
 	return Actor;

@@ -12,6 +12,8 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreyProp.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialExpressionLinearInterpolate.h"
 #include "Materials/MaterialExpressionMultiply.h"
@@ -136,16 +138,38 @@ namespace RunContentImpl
 		return Theme;
 	}
 
-	FLevelArenaDecor MakeDecor(const TCHAR* Name, const FVector& Size, UMaterialInterface* Material, const float Weight)
+	/** A decor tile of a grey prop (PuzzleSlots R4): DA_Tile_Decor_<Name without BP_GreyDecor_>. */
+	const ULevelTile* MakeDecor(const TCHAR* Name, const FVector& Size, UMaterialInterface* Material, const float Weight)
 	{
-		FLevelArenaDecor Decor;
-		Decor.Prefab = TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyProp>(Name, [&Size, Material](ALevelGreyProp& Prop)
+		FString TileName = Name;
+		TileName.RemoveFromStart(TEXT("BP_GreyDecor_"));
+		ULevelTile* Tile = HudAssetPackages::FindOrCreate<ULevelTile>(FString::Printf(TEXT("%s/Tiles/DA_Tile_Decor_%s"), LevelGenContent::Root, *TileName));
+		Tile->Role = ELevelTileRole::Decor;
+		Tile->Prefab = TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyProp>(Name, [&Size, Material](ALevelGreyProp& Prop)
 		{
 			Prop.Size = Size;
 			Prop.Material = Material;
 		}));
-		Decor.Weight = Weight;
-		return Decor;
+		Tile->Weight = Weight;
+		Tile->RoomKinds.Reset();
+		Tile->Layers = 0;
+		HudAssetPackages::Save(*Tile);
+		return Tile;
+	}
+
+	/** The style's own tile set: DA_TileSet_<style name without DA_ArenaStyle_> (PuzzleSlots R5). */
+	void SetTiles(ULevelArenaStyle& Style, const TArray<const ULevelTile*>& Tiles)
+	{
+		FString Name = Style.GetName();
+		Name.RemoveFromStart(TEXT("DA_ArenaStyle_"));
+		ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(FString::Printf(TEXT("%s/Tiles/DA_TileSet_Arena%s"), LevelGenContent::Root, *Name));
+		Set->Tiles.Reset();
+		for (const ULevelTile* Tile : Tiles)
+		{
+			Set->Tiles.Add(Tile);
+		}
+		HudAssetPackages::Save(*Set);
+		Style.TileSet = Set;
 	}
 
 	FLevelArenaEnemy MakeEnemy(UClass* Class, const float Weight, const float Cost, const int32 MinLevel)
@@ -171,7 +195,6 @@ namespace RunContentImpl
 		Style->Theme.LightTint = Light;
 		Style->BlendWeight = 0.6f;
 		Style->Enemies.Reset();
-		Style->Decor.Reset();
 		return Style;
 	}
 
@@ -196,8 +219,8 @@ namespace RunContentImpl
 		ULevelArenaStyle* Security = MakeStyle(TEXT("DA_ArenaStyle_Security"), FLinearColor(0.35f, 0.4f, 0.45f),
 			FLinearColor(0.f, 0.85f, 1.f), FLinearColor(0.f, 0.08f, 0.1f), FLinearColor(0.65f, 0.9f, 1.f));
 		Security->Enemies = {MakeEnemy(Enemy, 1.f, 1.f, 1)};
-		Security->Decor = {MakeDecor(TEXT("BP_GreyDecor_Crate"), FVector(120.0, 120.0, 100.0), DecorMaterial, 2.f),
-			MakeDecor(TEXT("BP_GreyDecor_Console"), FVector(60.0, 160.0, 140.0), DecorMaterial, 1.f)};
+		SetTiles(*Security, {MakeDecor(TEXT("BP_GreyDecor_Crate"), FVector(120.0, 120.0, 100.0), DecorMaterial, 2.f),
+			MakeDecor(TEXT("BP_GreyDecor_Console"), FVector(60.0, 160.0, 140.0), DecorMaterial, 1.f)});
 
 		ULevelArenaStyle* Ritual = MakeStyle(TEXT("DA_ArenaStyle_Ritual"), FLinearColor(0.12f, 0.06f, 0.18f),
 			FLinearColor(0.7f, 0.2f, 1.f), FLinearColor(0.15f, 0.02f, 0.25f), FLinearColor(0.7f, 0.3f, 1.f));
@@ -206,8 +229,8 @@ namespace RunContentImpl
 		{
 			Ritual->Enemies.Add(MakeEnemy(Elite, 1.f, 4.f, 30));
 		}
-		Ritual->Decor = {MakeDecor(TEXT("BP_GreyDecor_Pillar"), FVector(80.0, 80.0, 300.0), DecorMaterial, 2.f),
-			MakeDecor(TEXT("BP_GreyDecor_Altar"), FVector(100.0, 180.0, 90.0), DecorMaterial, 1.f)};
+		SetTiles(*Ritual, {MakeDecor(TEXT("BP_GreyDecor_Pillar"), FVector(80.0, 80.0, 300.0), DecorMaterial, 2.f),
+			MakeDecor(TEXT("BP_GreyDecor_Altar"), FVector(100.0, 180.0, 90.0), DecorMaterial, 1.f)});
 
 		ULevelArenaStyle* Hellfire = MakeStyle(TEXT("DA_ArenaStyle_Hellfire"), FLinearColor(0.2f, 0.05f, 0.03f),
 			FLinearColor(1.f, 0.35f, 0.f), FLinearColor(0.3f, 0.06f, 0.f), FLinearColor(1.f, 0.45f, 0.15f));
@@ -215,7 +238,7 @@ namespace RunContentImpl
 		Hellfire->MinWaves = 2;
 		Hellfire->MaxWaves = 3;
 		SetBudget(*Hellfire, 4.f, 14.f);
-		Hellfire->Decor = {MakeDecor(TEXT("BP_GreyDecor_Brazier"), FVector(100.0, 100.0, 120.0), DecorMaterial, 1.f)};
+		SetTiles(*Hellfire, {MakeDecor(TEXT("BP_GreyDecor_Brazier"), FVector(100.0, 100.0, 120.0), DecorMaterial, 1.f)});
 
 		// The enemy types (enemy tactics R21), once -run=ApplyEnemyContent made their blueprints.
 		EnemyTypesContent::AddTypesToPool(*Security, EnemyTypesContent::EArenaStyle::Security);

@@ -61,6 +61,8 @@ Regenerate IDE project files (`.sln` / `.slnx` are gitignored):
   - `InteractionComponent`, `TS_GAS`, `TypicalShooterCharacter`.
   - `UI/` — inventory UI in MVP style (`*_Model`, `*_Presenter`, `*_View`), plus Slate widgets
     (`UI/Slate/InventoryGrid*`) wrapped by UMG (`UI/Widget/InventoryGridWidget`).
+- `Source/TypicalShooterEditor/` — editor-only module (depends on the game module, never the other way): asset editor
+  windows of level tiles / sets / styles (`LevelTileEditor/`), its tests in `Private/Tests/`.
 - `Plugins/HarhalHexagonalGrid/` — **git submodule** (separate repository): user's own hex-grid
   library: axial coords (`HhAxialCoord`), grid math (`HhGridFunctions`), Slate panel (`HhGridPanel`)
   + UMG wrapper (`HhGridPanelWidget`), `HhGridPlane`. See "Git" for the submodule workflow.
@@ -368,8 +370,10 @@ feature's doc and updated as they change; finished features are merged into `mai
   arena's base one (upgraded reward / reward room / bonus elevator) is opened by a puzzle (`FLevelArenaPuzzle`: kind
   `EArenaPuzzleKind`, trigger count, time limit, follow-up wave / boss — rolled by `ArenaPuzzles::Roll` from
   `FLevelRoomsParams::Puzzles`; the rarity step comes from the difficulty + follow-up, `ArenaPuzzles::GetRewardStep`).
-  Triggers sit on arena wall slots (`PlaceArenaPuzzleTriggers`, decor skips them): `AArenaTargetTrigger` (any hit),
-  `AArenaDestructibleTrigger` (durability), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
+  Triggers go to puzzle slots of arena tiles (decor / pillar / arena wall niche, `ULevelTriggerSlotComponent`; the builder's
+  `PlanPuzzleSlots` + pure `PuzzleSlotPlanner`, swapping decor for slotted decor, else bare arena walls — doc `PuzzleSlots.md`): `AArenaTargetTrigger` (any hit),
+  `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style / biome,
+  replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
   the arena's decor (`SetTint`, biome prefabs `FLevelRoomsBiome::TargetTrigger` etc.). `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
@@ -387,6 +391,24 @@ feature's doc and updated as they change; finished features are merged into `mai
   `TArray<FJunkAmount>` (`JunkPrice::PickPayment` = exactly the price, `ShopPrices::Roll`), `ALevelShopOffer`
   (an `AItemsContainer`: junk on the full price inside → replaced by its goods once), stocked by
   `FLevelShopBiome` (an item, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
+- **Level tiles** (`Public|Private/LevelGen/Tiles/`, `LevelGen/Rooms/LevelPieceSpawner*`, doc `Docs/Features/LevelTiles.md`):
+  every static piece of the rooms has a tile role `ELevelTileRole` (floor, ramp, wall, doorway, stripe, door stripe,
+  chamfer, railing, grate, niche). `ULevelTile` = role + prefab + weight + filters (`RoomKinds`, chamfer `Layers`);
+  `ULevelTileSet` on `FLevelRoomsBiome::TileSet`; `LevelTiles::Pick` (most filters first, weighted, seed = level seed +
+  piece index: same on clients), missing roles fall back to the biome's fields (`LevelRoomPiecePrefabs`). Looks:
+  `FLevelVisualTheme` has a material per role (`GetMaterial(ELevelTileRole)`, fallbacks), `ULevelTileStyle` holds one;
+  `ULevelBiome::Style` / `ULevelArenaStyle::TileStyle` replace the inline themes — read themes only via `GetTheme()`.
+  `FLevelPieceSpawner` spawns + themes pieces for `ALevelRoomsBuilder` and the previews. Validation: `LevelTileEnvelope`
+  (role bounds), `LevelTileValidation::Check / CheckSet / CheckStyle` (`IsDataValid` on the assets, commandlet
+  `-run=ValidateLevelTiles`, exit 1 on errors). Editor-only previews: `ALevelTilePreview` (prefab on a hex cell, lines,
+  envelope box, Validate / Next Variant), `ALevelStylePreview` (mini layout `LevelStylePreviewLayout`, transient pieces);
+  map `Lvl_TileWorkshop`. Grey tiles / set / styles + the workshop by `-run=ApplyLevelGenContent`
+  (`ApplyLevelTilesContent.cpp`, `/Game/LevelGen/Tiles`). Tests `TypicalShooter.LevelTiles.*` (`WorkshopFlow` in the editor).
+  Asset editor windows (module `TypicalShooterEditor`, `LevelTileEditor/`): double-click a tile / set / style →
+  `FLevelTileEditorToolkit` subclasses (Viewport on `FLevelTileEditorScene` = `FPreviewScene` with the preview actors,
+  Details, Issues; rebuilt on `OnObjectPropertyChanged` / undo), registered by `UAssetDefinition_LevelTile*`; tile editor
+  toolbar: room kind, layers, Create Prefab (`LevelTilePrefabs`, parent from `ULevelGenSettings::TemplateTileSet`); set
+  editor: tile list + Next Variant; style editor: mini layout of the template set. Tests `TypicalShooter.LevelTileEditor.*`.
 - **State indicators** (`Public|Private/StateIndicators/`, doc `Docs/Features/StateIndicators.md`): a row of three lamp
   cubes `UStateIndicatorComponent` (not replicated; the owner sets it from its own replicated state on every machine)
   shows `EStateIndicator` Working (cyan) / Fight (red, blinking) / NoPower (gold, middle lamp) / Broken (crimson, outer
@@ -526,8 +548,20 @@ loot per level, coloured grey box themes with styled arenas; covered by `Typical
 `RunFlow_Entrance.png` / `RunFlow_Arena.png` in a rendering editor). Player death, a run summary screen and a network
 check are open.
 
+Level tiles (`Docs/Features/LevelTiles.md`, branch `feature/level-tiles`): rooms are built from tile assets by role
+(`DA_TileSet_GreyRooms` on both biomes, styles `DA_TileStyle_*`), checked by Data Validation / `-run=ValidateLevelTiles`;
+`Lvl_TileWorkshop` shows the tiles and styles (`TypicalShooter.LevelTiles.WorkshopFlow`, screenshots
+`LevelTilesWorkshop_Style.png` / `_Tiles.png`); the assets open in their own editor windows
+(`TypicalShooter.LevelTileEditor.Screenshots`: `LevelTileEditor_Tile.png` / `_Set.png` / `_Style.png`).
+
 State indicators (`Docs/Features/StateIndicators.md`): doors, exits, mechanisms, shop offers, lifts and bonus elevators
 show their state with a lamp row, the arena puzzles their progress with the same component; checked on a listen server
 with a client by `TypicalShooter.StateIndicators.Flow` (screenshots `StateIndicatorsFlow_Mechanism.png` / `_Shop.png`).
+
+Target level generation rules (`Docs/Features/LevelGenerationRules.md`, agreed 2026-12-13, not started): 3-layer entrance /
+exit elevator shafts, arenas over two layers, fixed bonus counts (1-2 bonus elevators, 2-3 reward rooms, also off
+corridors), styles for every room, room cores (role → core → style), rewards / puzzles / doors placed after tiles (rarity =
+sum along the path, fewer slots → simpler puzzle, no slots → destructible wall), player rotation kept through elevators.
+The doc lists how the current code differs.
 
 Game design (roguelike arena loop) has not been started.

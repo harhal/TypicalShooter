@@ -141,7 +141,8 @@ namespace ArenaPuzzlesFlowTest
 			}
 		}
 
-		/** The player a short step in front of Trigger (towards the middle of its arena cell), aiming at its body. */
+		/** The player a short step in front of Trigger (towards the middle of its arena cell), aiming at its body; a shooter
+		 * steps aside when something (a mechanism, a reward) stands in the line of fire. */
 		void StandInFrontOf(const AArenaPuzzleTrigger& Trigger) const
 		{
 			const FLevelRoomGeometry& Geometry = Builder->GetGeometry();
@@ -152,8 +153,22 @@ namespace ArenaPuzzlesFlowTest
 				const FVector Location = Geometry.GetCellLocation(Candidate);
 				Cell = FVector::Dist2D(Location, Target) < FVector::Dist2D(Cell, Target) ? Location : Cell;
 			}
-			const FVector Out = (Cell - Target).GetSafeNormal2D();
 			const bool bButton = Trigger.GetKind() == EArenaTriggerKind::Button;
+			FVector Out = (Cell - Target).GetSafeNormal2D();
+			for (const float Yaw : {0.f, 35.f, -35.f, 60.f, -60.f})
+			{
+				const FVector Side = Out.RotateAngleAxis(Yaw, FVector::UpVector);
+				FHitResult Hit;
+				const FVector From = FVector(Target.X, Target.Y, Cell.Z + 160.f) + Side * 300.f;
+				// As wide as the muzzle may be off the eyes.
+				const bool bBlocked = Player->GetWorld()->SweepSingleByChannel(Hit, From, Target, FQuat::Identity, ECC_GameTraceChannel1,
+					FCollisionShape::MakeSphere(30.f), FCollisionQueryParams(NAME_None, false, Player.Get())) && Hit.GetActor() != &Trigger;
+				if (bButton || !bBlocked)
+				{
+					Out = Side;
+					break;
+				}
+			}
 			const FVector Spot = FVector(Target.X, Target.Y, Cell.Z + 100.f) + Out * (bButton ? 90.f : 300.f);
 			Player->TeleportTo(Spot, Out.Rotation() + FRotator(0.f, 180.f, 0.f));
 			FVector Eyes;
