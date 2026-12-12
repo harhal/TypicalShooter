@@ -17,6 +17,8 @@ public class TypicalShooterEditor : ModuleRules
 			"EditorFramework",
 			"InputCore",
 			"ToolMenus",
+			"AssetTools",
+			"AssetRegistry",
 			"TypicalShooter"
 		});
 	}

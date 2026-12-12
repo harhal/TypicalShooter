@@ -19,10 +19,19 @@ public:
 	ELevelRoomKind RoomKind = ELevelRoomKind::Corridor;
 	int32 Layers = 1;
 
+	/** Sets the preview context and shows the tile in it. */
+	void SetContext(ELevelRoomKind InRoomKind, int32 InLayers);
+
 	virtual FName GetToolkitFName() const override { return ToolkitName; }
 	virtual FText GetBaseToolkitName() const override;
 
 protected:
 	virtual void ShowAsset(FLevelTileEditorScene& InScene) override;
 	virtual FName GetLayoutName() const override { return TEXT("LevelTileAssetEditor_Layout_v1"); }
+	virtual void ExtendToolbar(FToolBarBuilder& Builder) override;
+
+private:
+	TSharedRef<SWidget> MakeRoomKindMenu();
+	void CreatePrefab();
+	bool CanCreatePrefab() const;
 };

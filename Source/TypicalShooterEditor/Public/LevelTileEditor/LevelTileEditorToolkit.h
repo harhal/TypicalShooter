@@ -50,6 +50,8 @@ protected:
 	virtual void ShowAsset(FLevelTileEditorScene& InScene) = 0;
 	/** An edit of Object should rebuild the window (default: the asset itself). */
 	virtual bool IsShownObject(const UObject* Object) const { return Object == Asset; }
+	/** Adds the editor's own controls after the asset buttons of the toolbar. */
+	virtual void ExtendToolbar(class FToolBarBuilder& Builder) {}
 	/** Name of the layout saved in the editor's ini; change it when the tabs change. */
 	virtual FName GetLayoutName() const = 0;
 

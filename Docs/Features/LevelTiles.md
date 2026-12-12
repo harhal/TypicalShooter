@@ -78,7 +78,7 @@
 - [x] 15. Модуль `TypicalShooterEditor` (Editor, зависит от игрового модуля), пустой — тест `TypicalShooter.LevelTileEditor.ModuleLoaded`
 - [x] 16. `FLevelTileEditorScene`: превью-сцена с `ALevelTilePreview` / `ALevelStylePreview` + сбор проблем — тесты `LevelTileEditor.TileScene`, `StyleScene` (без окна)
 - [x] 17. Окно заготовки: тулкит (Viewport / Details / Issues), регистрация через `UAssetDefinition`, перестройка при правке — тест `LevelTileEditor.TileEditorOpens` (открыть ассет, вкладки, сцена, правка → проблемы)
-- [ ] 18. Тулбар заготовки (тип комнаты, слои) + «Create Prefab», `ULevelGenSettings::TemplateTileSet` — тест `LevelTileEditor.CreatePrefab`
+- [x] 18. Тулбар заготовки (тип комнаты, слои) + «Create Prefab», `ULevelGenSettings::TemplateTileSet` — тест `LevelTileEditor.CreatePrefab`
 - [ ] 19. Окно набора: список по ролям, выбор → вьюпорт, Next Variant, проблемы набора — тест `LevelTileEditor.SetEditor`
 - [ ] 20. Окно стиля: мини-раскладка в стиле, перестройка при правке, проблемы стиля — тест `LevelTileEditor.StyleEditor`
 - [ ] 21. Документ, CLAUDE.md, скриншоты окон (рендер-редактор) — тест `LevelTileEditor.Screenshots`
@@ -164,7 +164,12 @@
   камера кадрирует `GetBounds()` при открытии), Details (`IDetailsView` ассета), Issues (`SLevelTileIssueList`, ошибки
   первыми, «No issues»). Перестройка (`Refresh` → виртуальный `ShowAsset`) — на `OnObjectPropertyChanged` показанного
   объекта и на Undo / Redo. `FLevelTileAssetEditor` — окно заготовки (`ShowTile`); открывается через
-  `UAssetDefinition_LevelTile` (двойной клик, «Open» в Content Browser).
+  `UAssetDefinition_LevelTile` (двойной клик, «Open» в Content Browser). Тулбар (`ExtendToolbar` после кнопок ассета):
+  «Room: …» (тип комнаты), высота в слоях (1–2) — `SetContext`; «Create Prefab» — `LevelTilePrefabs::CreatePrefab`
+  ([LevelTilePrefabs.h](../../Source/TypicalShooterEditor/Public/LevelTileEditor/LevelTilePrefabs.h)): родитель —
+  префаб заготовки, иначе общая (без фильтров, вес > 0) заготовка той же роли из `ULevelGenSettings::TemplateTileSet`
+  (Project Settings → Game → Level Generation → Tiles, по умолчанию `DA_TileSet_GreyRooms`); Blueprint
+  `BP_<имя без DA_>` (уникальное) в папке заготовки, ставится в `Prefab` одной транзакцией (Undo) и открывается.
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
@@ -217,7 +222,8 @@
   редакторе; сам тест — в игровом модуле, чтобы падать без модуля); `TileScene`, `StyleScene` — превью-сцена окон без
   окна (заготовка в своём мире, ошибки с важностью, переиспользование превью; стиль на сером наборе, его проблемы);
   `TileEditorOpens` — ассет заготовки открывается в своём окне (не в общем редакторе Data Asset), три вкладки, префаб
-  во вьюпорте, правка роли → проблемы в списке.
+  во вьюпорте, правка роли → проблемы в списке; `CreatePrefab` (родитель из префаба / общей заготовки шаблона, без
+  шаблона роли — ничего), `TileContext` (тип комнаты и слои доходят до превью).
 
 ## Ограничения и грабли
 - Превью — editor-only акторы: в PIE их нет; смотреть мастерскую в редакторе.

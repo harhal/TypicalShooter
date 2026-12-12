@@ -6,6 +6,8 @@
 #include "Engine/DeveloperSettings.h"
 #include "LevelGenSettings.generated.h"
 
+class ULevelTileSet;
+
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Level Generation"))
 class TYPICALSHOOTER_API ULevelGenSettings : public UDeveloperSettings
 {
@@ -29,4 +31,8 @@ public:
 	/** Seeds tried before generation gives up. */
 	UPROPERTY(Config, EditAnywhere, Category = "Generation", meta = (ClampMin = 1))
 	int32 MaxAttempts = 8;
+
+	/** Tiles the tile editors start from: parents of new prefabs, the set a style is previewed with. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tiles")
+	TSoftObjectPtr<ULevelTileSet> TemplateTileSet = TSoftObjectPtr<ULevelTileSet>(FSoftObjectPath(TEXT("/Game/LevelGen/Tiles/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms")));
 };

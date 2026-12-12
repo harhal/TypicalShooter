@@ -2,6 +2,8 @@
 
 #include "IDetailsView.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
+#include "Framework/MultiBox/MultiBoxBuilder.h"
+#include "Framework/MultiBox/MultiBoxExtender.h"
 #include "Modules/ModuleManager.h"
 #include "PropertyEditorModule.h"
 #include "SLevelTileEditorViewport.h"
@@ -34,6 +36,10 @@ void FLevelTileEditorToolkit::InitEditor(const EToolkitMode::Type Mode, const TS
 	Details = FModuleManager::LoadModuleChecked<FPropertyEditorModule>("PropertyEditor").CreateDetailView(Args);
 	Details->SetObject(Asset);
 
+	const TSharedRef<FExtender> ToolbarExtender = MakeShared<FExtender>();
+	ToolbarExtender->AddToolBarExtension("Asset", EExtensionHook::After, GetToolkitCommands(),
+		FToolBarExtensionDelegate::CreateSP(this, &FLevelTileEditorToolkit::ExtendToolbar));
+	AddToolbarExtender(ToolbarExtender);
 	const TSharedRef<FTabManager::FLayout> Layout = FTabManager::NewLayout(GetLayoutName())
 		->AddArea(FTabManager::NewPrimaryArea()->SetOrientation(Orient_Horizontal)
 			->Split(FTabManager::NewStack()->SetSizeCoefficient(0.65f)->AddTab(ViewportTabId, ETabState::OpenedTab)->SetHideTabWell(true))
