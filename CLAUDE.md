@@ -61,6 +61,8 @@ Regenerate IDE project files (`.sln` / `.slnx` are gitignored):
   - `InteractionComponent`, `TS_GAS`, `TypicalShooterCharacter`.
   - `UI/` — inventory UI in MVP style (`*_Model`, `*_Presenter`, `*_View`), plus Slate widgets
     (`UI/Slate/InventoryGrid*`) wrapped by UMG (`UI/Widget/InventoryGridWidget`).
+- `Source/TypicalShooterEditor/` — editor-only module (depends on the game module, never the other way): asset editor
+  windows of level tiles / sets / styles (`LevelTileEditor/`), its tests in `Private/Tests/`.
 - `Plugins/HarhalHexagonalGrid/` — **git submodule** (separate repository): user's own hex-grid
   library: axial coords (`HhAxialCoord`), grid math (`HhGridFunctions`), Slate panel (`HhGridPanel`)
   + UMG wrapper (`HhGridPanelWidget`), `HhGridPlane`. See "Git" for the submodule workflow.
@@ -400,6 +402,11 @@ feature's doc and updated as they change; finished features are merged into `mai
   envelope box, Validate / Next Variant), `ALevelStylePreview` (mini layout `LevelStylePreviewLayout`, transient pieces);
   map `Lvl_TileWorkshop`. Grey tiles / set / styles + the workshop by `-run=ApplyLevelGenContent`
   (`ApplyLevelTilesContent.cpp`, `/Game/LevelGen/Tiles`). Tests `TypicalShooter.LevelTiles.*` (`WorkshopFlow` in the editor).
+  Asset editor windows (module `TypicalShooterEditor`, `LevelTileEditor/`): double-click a tile / set / style →
+  `FLevelTileEditorToolkit` subclasses (Viewport on `FLevelTileEditorScene` = `FPreviewScene` with the preview actors,
+  Details, Issues; rebuilt on `OnObjectPropertyChanged` / undo), registered by `UAssetDefinition_LevelTile*`; tile editor
+  toolbar: room kind, layers, Create Prefab (`LevelTilePrefabs`, parent from `ULevelGenSettings::TemplateTileSet`); set
+  editor: tile list + Next Variant; style editor: mini layout of the template set. Tests `TypicalShooter.LevelTileEditor.*`.
 - **State indicators** (`Public|Private/StateIndicators/`, doc `Docs/Features/StateIndicators.md`): a row of three lamp
   cubes `UStateIndicatorComponent` (not replicated; the owner sets it from its own replicated state on every machine)
   shows `EStateIndicator` Working (cyan) / Fight (red, blinking) / NoPower (gold, middle lamp) / Broken (crimson, outer
@@ -542,7 +549,8 @@ check are open.
 Level tiles (`Docs/Features/LevelTiles.md`, branch `feature/level-tiles`): rooms are built from tile assets by role
 (`DA_TileSet_GreyRooms` on both biomes, styles `DA_TileStyle_*`), checked by Data Validation / `-run=ValidateLevelTiles`;
 `Lvl_TileWorkshop` shows the tiles and styles (`TypicalShooter.LevelTiles.WorkshopFlow`, screenshots
-`LevelTilesWorkshop_Style.png` / `_Tiles.png`).
+`LevelTilesWorkshop_Style.png` / `_Tiles.png`); the assets open in their own editor windows
+(`TypicalShooter.LevelTileEditor.Screenshots`: `LevelTileEditor_Tile.png` / `_Set.png` / `_Style.png`).
 
 State indicators (`Docs/Features/StateIndicators.md`): doors, exits, mechanisms, shop offers, lifts and bonus elevators
 show their state with a lamp row, the arena puzzles their progress with the same component; checked on a listen server

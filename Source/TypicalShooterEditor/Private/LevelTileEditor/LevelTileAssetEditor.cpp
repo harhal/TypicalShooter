@@ -10,6 +10,8 @@
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "Widgets/Input/SSpinBox.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/STextBlock.h"
 
 #define LOCTEXT_NAMESPACE "LevelTileEditor"
 
@@ -53,13 +55,21 @@ void FLevelTileAssetEditor::ExtendToolbar(FToolBarBuilder& Builder)
 		TAttribute<FText>::CreateLambda([this] { return FText::Format(LOCTEXT("RoomKindLabel", "Room: {0}"), GetRoomKindName(RoomKind)); }),
 		LOCTEXT("RoomKindTip", "Kind of the room the piece stands in (the tile's Room Kinds filter)"),
 		FSlateIcon(), false);
-	Builder.AddWidget(SNew(SBox).MinDesiredWidth(90.f).VAlign(VAlign_Center)
+	Builder.AddWidget(SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(4.f, 0.f)
 		[
-			SNew(SSpinBox<int32>)
-			.MinValue(1).MaxValue(2)
-			.Value_Lambda([this] { return Layers; })
-			.OnValueCommitted_Lambda([this](int32 Value, ETextCommit::Type) { SetContext(RoomKind, Value); })
-			.ToolTipText(LOCTEXT("LayersTip", "Height of a chamfer in layers"))
+			SNew(STextBlock).Text(LOCTEXT("LayersLabel", "Layers"))
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+			SNew(SBox).MinDesiredWidth(50.f)
+			[
+				SNew(SSpinBox<int32>)
+				.MinValue(1).MaxValue(2)
+				.Value_Lambda([this] { return Layers; })
+				.OnValueCommitted_Lambda([this](int32 Value, ETextCommit::Type) { SetContext(RoomKind, Value); })
+				.ToolTipText(LOCTEXT("LayersTip", "Height of a chamfer in layers"))
+			]
 		]);
 	Builder.AddToolBarButton(
 		FUIAction(FExecuteAction::CreateSP(this, &FLevelTileAssetEditor::CreatePrefab), FCanExecuteAction::CreateSP(this, &FLevelTileAssetEditor::CanCreatePrefab)),
