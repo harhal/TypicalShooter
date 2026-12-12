@@ -76,7 +76,7 @@
 - [x] 13. Контент: заготовки, наборы и стили для двух биомов, карта `Lvl_TileWorkshop` — ручная проверка + `Run.Flow` / `LevelRooms.Flow`
 - [x] 14. Документ, CLAUDE.md, скриншот мастерской — тест `LevelTiles.WorkshopFlow`
 - [x] 15. Модуль `TypicalShooterEditor` (Editor, зависит от игрового модуля), пустой — тест `TypicalShooter.LevelTileEditor.ModuleLoaded`
-- [ ] 16. `FLevelTileEditorScene`: превью-сцена с `ALevelTilePreview` / `ALevelStylePreview` + сбор проблем — тесты `LevelTileEditor.TileScene`, `StyleScene` (без окна)
+- [x] 16. `FLevelTileEditorScene`: превью-сцена с `ALevelTilePreview` / `ALevelStylePreview` + сбор проблем — тесты `LevelTileEditor.TileScene`, `StyleScene` (без окна)
 - [ ] 17. Окно заготовки: тулкит (Viewport / Details / Issues), регистрация через `UAssetDefinition`, перестройка при правке — тест `LevelTileEditor.TileEditorOpens` (открыть ассет, вкладки, сцена, правка → проблемы)
 - [ ] 18. Тулбар заготовки (тип комнаты, слои) + «Create Prefab», `ULevelGenSettings::TemplateTileSet` — тест `LevelTileEditor.CreatePrefab`
 - [ ] 19. Окно набора: список по ролям, выбор → вьюпорт, Next Variant, проблемы набора — тест `LevelTileEditor.SetEditor`
@@ -154,6 +154,11 @@
   код выхода 1, если есть ошибки.
 - Окна редактора живут в модуле `TypicalShooterEditor` (`Source/TypicalShooterEditor`, тип Editor, в `.uproject` и
   `TypicalShooterEditor.Target.cs`; зависит от игрового модуля, не наоборот).
+- `FLevelTileEditorScene` ([LevelTileEditorScene.h](../../Source/TypicalShooterEditor/Public/LevelTileEditor/LevelTileEditorScene.h)) —
+  `FPreviewScene` окон: `ShowTile(Tile, Set, RoomKind, Layers)` ставит в свой мир транзиентный `ALevelTilePreview`
+  (переиспользуется), `ShowStyle(Style, Set, Biome)` — `ALevelStylePreview`; одно убирает другое. `GetIssues()` —
+  проблемы с важностью (у заготовки — `ALevelTilePreview::GetIssueList`, замер в мире сцены; у стиля — `CheckStyle`),
+  `GetBounds()` — что кадрировать камере.
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
@@ -203,7 +208,8 @@
   `ValidateLevelTiles` — 24 ассета, 0 ошибок, 0 предупреждений; `Run.Flow`, `LevelRooms.Flow`, `LevelStructures.Flow`,
   `ArenaPuzzles.Flow` зелёные на новом контенте.
 - `TypicalShooter.LevelTileEditor.*` — окна редактора: `ModuleLoaded` (модуль `TypicalShooterEditor` загружен в
-  редакторе; сам тест — в игровом модуле, чтобы падать без модуля).
+  редакторе; сам тест — в игровом модуле, чтобы падать без модуля); `TileScene`, `StyleScene` — превью-сцена окон без
+  окна (заготовка в своём мире, ошибки с важностью, переиспользование превью; стиль на сером наборе, его проблемы).
 
 ## Ограничения и грабли
 - Превью — editor-only акторы: в PIE их нет; смотреть мастерскую в редакторе.

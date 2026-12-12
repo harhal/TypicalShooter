@@ -138,6 +138,7 @@ void ALevelTilePreview::Rebuild()
 		const FLevelTileMeasure Measure = Shown ? LevelTileMeasure::MeasureActor(*Shown, Shown->GetActorTransform()) : FLevelTileMeasure();
 		Found = LevelTileValidation::Check(*Tile, Shown ? &Measure : nullptr, Geometry);
 	}
+	IssueList = Found;
 	Issues.Reset();
 	bool bError = false;
 	for (const FLevelTileIssue& Issue : Found)

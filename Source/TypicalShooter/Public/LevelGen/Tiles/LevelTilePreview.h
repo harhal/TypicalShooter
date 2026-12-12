@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Tiles/LevelTileValidation.h"
 #include "LevelTilePreview.generated.h"
 
 class UChildActorComponent;
@@ -53,6 +54,8 @@ public:
 
 	AActor* GetPrefabActor() const;
 	const ULineBatchComponent* GetLines() const { return Lines; }
+	/** Issues found by the last rebuild, with their severity. */
+	const TArray<FLevelTileIssue>& GetIssueList() const { return IssueList; }
 
 	virtual void OnConstruction(const FTransform& Transform) override;
 
@@ -62,4 +65,6 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Tile Preview")
 	TObjectPtr<ULineBatchComponent> Lines;
+
+	TArray<FLevelTileIssue> IssueList;
 };
