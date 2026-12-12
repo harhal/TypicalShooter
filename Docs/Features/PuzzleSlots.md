@@ -62,7 +62,7 @@
 **Открытые вопросы:** нет.
 
 ## План итераций
-- [ ] 1. Компонент слота и чтение слотов из класса префаба без спавна (R1, R2) — тест:
+- [x] 1. Компонент слота и чтение слотов из класса префаба без спавна (R1, R2) — тест:
   `TypicalShooter.PuzzleSlots.Collect`
 - [ ] 2. Роли Decor и Pillar: габариты ролей, ниша на стене арены; валидация слотов в заготовке (R3, R4, R12-проверки) —
   тесты: `TypicalShooter.LevelTiles.Envelope.DecorPillar`, `TypicalShooter.LevelTiles.Validation.Slots`
@@ -81,13 +81,19 @@
 - [ ] 10. Документы (этот, ArenaPuzzles, LevelTiles, CLAUDE.md)
 
 ## Как устроено
-_Заполняется по ходу итераций._
+- `ULevelTriggerSlotComponent` (`LevelGen/Tiles/LevelTriggerSlotComponent.h`) — scene-компонент в префабе: `Kinds` =
+  биты `EArenaTriggerKind` (`MakeKinds`, `Accepts`), +X — куда смотрит триггер. В редакторе рисует стрелку
+  (editor-only, мерка габаритов её не видит).
+- `LevelTriggerSlots::Collect(Class)` (`LevelTriggerSlots.h`) — слоты класса без спавна: нативные компоненты CDO
+  (цепочка `GetRelativeTransform` до корня) и узлы SCS всех блюпринтов иерархии от базового (шаблоны с учётом
+  переопределений наследников, `GetActualComponentTemplate`); корень актора — кадр префаба.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
 
 ## Тесты
-_Заполняется по ходу итераций._
+- `TypicalShooter.PuzzleSlots.Collect` — блюпринт со слотами на повёрнутом дочернем компоненте и на корне, наследник со
+  слотом под унаследованным компонентом: прочитанные слоты совпадают по месту и повороту со спавненным префабом.
 
 ## Ограничения и грабли
 
