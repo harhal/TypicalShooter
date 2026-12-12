@@ -15,6 +15,9 @@ TSharedRef<FEditorViewportClient> SLevelTileEditorViewport::MakeEditorViewportCl
 	Client->SetRealtime(true);
 	Client->SetViewMode(VMI_Lit);
 	Client->EngineShowFlags.SetGrid(true);
+	// Auto exposure never settles in the small preview scene: frames jumped between dark and bright.
+	Client->ExposureSettings.bFixed = true;
+	Client->ExposureSettings.FixedEV100 = 0.f;
 	return Client.ToSharedRef();
 }
 

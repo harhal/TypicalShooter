@@ -30,6 +30,7 @@ public:
 	FLevelTileEditorScene& GetScene() const { return *Scene; }
 	/** Issues of the asset as the last rebuild found them. */
 	const TArray<FLevelTileIssue>& GetIssues() const { return Issues; }
+	TSharedPtr<SLevelTileEditorViewport> GetViewport() const { return Viewport; }
 	/** Rows in the issue list. */
 	int32 GetShownIssueCount() const;
 
