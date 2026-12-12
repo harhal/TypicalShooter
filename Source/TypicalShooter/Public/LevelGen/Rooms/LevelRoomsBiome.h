@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/Puzzles/ArenaDestructibleVariant.h"
 #include "Shop/LevelShopBiome.h"
 #include "LevelRoomsBiome.generated.h"
 
@@ -182,6 +183,11 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")
 	TSoftClassPtr<AArenaPuzzleTrigger> ButtonTrigger;
+
+	/** Looks of the destructible trigger by weight, unless the arena's style has its own (PuzzleSlots R11); none = the
+	 * trigger class's own look. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")
+	TArray<FArenaDestructibleVariant> DestructibleVariants;
 
 	/** The puzzle with its lamps (ArenaPuzzles R8); none = AArenaPuzzle. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")

@@ -10,6 +10,8 @@
 #include "Engine/TargetPoint.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -95,8 +97,26 @@ bool FRunBuildArenaDecorTest::RunTest(const FString& Parameters)
 			}
 		}
 	}
+	// A puzzle trigger short of walls may take a decor's wall (PuzzleSlots R8): its cell may stay undecorated.
+	TSet<FLevelCell> TriggerCells;
+	for (const AArenaPuzzle* Puzzle : Builder->GetPuzzles())
+	{
+		for (const AArenaPuzzleTrigger* Trigger : Puzzle->Triggers)
+		{
+			TriggerCells.Add(Geometry.FindCell(Trigger->GetActorLocation() + FVector(0.f, 0.f, 1.f)));
+		}
+	}
 	const TArray<FVector> Placed = RunDecorBuildTest::GetDecor(*Builder);
-	if (!TestEqual(TEXT("One decor per walled arena cell"), Placed.Num(), WalledArenaCells.Num()) || Placed.IsEmpty())
+	TSet<FLevelCell> Expected;
+	for (const FLevelCell& Cell : WalledArenaCells)
+	{
+		const bool bDecorated = Placed.ContainsByPredicate([&](const FVector& Location) { return Geometry.FindCell(Location + FVector(0.f, 0.f, 1.f)) == Cell; });
+		if (bDecorated || !TriggerCells.Contains(Cell))
+		{
+			Expected.Add(Cell);
+		}
+	}
+	if (!TestEqual(TEXT("One decor per walled arena cell (but where a trigger took its wall)"), Placed.Num(), Expected.Num()) || Placed.IsEmpty())
 	{
 		return false;
 	}
@@ -117,7 +137,7 @@ bool FRunBuildArenaDecorTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("On an arena cell's floor, by a wall"), Misplaced, 0);
 	TestEqual(TEXT("Not at a doorway"), AtDoorways, 0);
-	TestEqual(TEXT("Each walled arena cell decorated once"), DecoratedCells.Num(), WalledArenaCells.Num());
+	TestEqual(TEXT("Each walled arena cell decorated once"), DecoratedCells.Num(), Expected.Num());
 
 	Builder->GenerateAndBuild(Layout.Seed);
 	TestTrue(TEXT("The same on a rebuild of the seed"), RunDecorBuildTest::GetDecor(*Builder) == Placed);

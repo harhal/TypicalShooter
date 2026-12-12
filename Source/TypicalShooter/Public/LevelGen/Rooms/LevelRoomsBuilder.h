@@ -149,7 +149,15 @@ private:
 	/** The puzzles' trigger places in the slots of their arena's decor / pillars / wall niches, swapping decor for decor with
 	 * slots when short, else at free walls (PuzzleSlots R7, R8). Every machine: the swaps change the decor. */
 	void PlanPuzzleSlots(const TArray<struct FLevelRoomPiece>& Built, const class FLevelPieceSpawner& Spawner);
-	/** ArenaDecor as pieces. */
+	/** One pass of PlanPuzzleSlots over the arena's cells of one tier (0 quiet, 1 by a door, 2 something stands there): the
+	 * slots of its decor, pillars and wall niches. */
+	void PlanSlotPass(int32 Block, int32 Tier, const TMap<FLevelCell, int32>& CellTiers, const TArray<struct FLevelRoomPiece>& Built,
+		const class FLevelPieceSpawner& Spawner, const TArray<struct FPuzzleSlotDecorOption>& Options, const TArray<const class ULevelTile*>& OptionTiles,
+		const TArray<int32>& PuzzleIndices, TArray<struct FPuzzleSlotNeed>& Rest, TSet<int32>& TakenDecor, FRandomStream& Random);
+	/** One pass of PlanPuzzleSlots: free walls, or the walls of decor with no taken slot (the decor is dropped). */
+	void PlanWallPass(int32 Block, int32 Tier, bool bOnDecor, const TMap<FLevelCell, int32>& CellTiers, const TArray<int32>& PuzzleIndices,
+		TArray<struct FPuzzleSlotNeed>& Rest, TSet<int32>& TakenDecor, FRandomStream& Random);
+	/** ArenaDecor as pieces (a spot without a tile gave way to a trigger). */
 	void SpawnArenaDecor();
 	void SetUpDoors();
 	/** Server: a lift in every lift shaft (LevelStructures R2a). */

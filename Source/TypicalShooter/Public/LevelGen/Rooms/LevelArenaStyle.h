@@ -7,6 +7,7 @@
 #include "Curves/CurveFloat.h"
 #include "Engine/DataAsset.h"
 #include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/Rooms/Puzzles/ArenaDestructibleVariant.h"
 #include "LevelArenaStyle.generated.h"
 
 class AEnemyCharacter;
@@ -89,6 +90,10 @@ public:
 	/** How far the arena's colours move from the biome's towards the style's (0-1). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = 0, ClampMax = 1))
 	float BlendWeight = 0.5f;
+
+	/** Looks of the destructible puzzle trigger in this arena; empty = the biome's (PuzzleSlots R11). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")
+	TArray<FArenaDestructibleVariant> DestructibleVariants;
 
 	float GetWaveBudget(int32 Level) const;
 };

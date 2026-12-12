@@ -101,6 +101,10 @@ void ALevelRoomsBuilder::SpawnArenaDecor()
 {
 	for (const FArenaWallSpot& Spot : ArenaDecor)
 	{
+		if (!Spot.Tile)
+		{
+			continue;
+		}
 		const ULevelArenaStyle* Style = ArenaStyles[Spot.Block];
 		if (AActor* Decor = SpawnPiece(Spot.Tile->Prefab, GetWallSpotTransform(Spot.Cell, Spot.Dir)))
 		{

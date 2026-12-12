@@ -107,6 +107,17 @@ AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Ki
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
 	Trigger->SetTint(Style ? LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight) : Biome->GetTheme());
+	if (AArenaDestructibleTrigger* Object = Cast<AArenaDestructibleTrigger>(Trigger))
+	{
+		// A look of the style's, else the biome's (PuzzleSlots R11), the same for the same level.
+		FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(PuzzleTriggers.Num())));
+		static const TArray<FArenaDestructibleVariant> None;
+		if (const FArenaDestructibleVariant* Variant = ArenaDestructibleVariants::Pick(Style ? Style->DestructibleVariants : None,
+			Biome->Rooms.DestructibleVariants, Random))
+		{
+			Object->SetVariant(*Variant);
+		}
+	}
 	Trigger->FinishSpawning(Transform);
 	PuzzleTriggers.Add(Trigger);
 	return Trigger;
