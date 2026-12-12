@@ -75,7 +75,7 @@
 - [x] 12. `ALevelStylePreview` + мини-раскладка — тесты `LevelTiles.StylePreviewLayout` (все роли, кроме ниши), `StylePreview`
 - [x] 13. Контент: заготовки, наборы и стили для двух биомов, карта `Lvl_TileWorkshop` — ручная проверка + `Run.Flow` / `LevelRooms.Flow`
 - [x] 14. Документ, CLAUDE.md, скриншот мастерской — тест `LevelTiles.WorkshopFlow`
-- [ ] 15. Модуль `TypicalShooterEditor` (Editor, зависит от игрового модуля), пустой — тест `TypicalShooter.LevelTileEditor.ModuleLoaded`
+- [x] 15. Модуль `TypicalShooterEditor` (Editor, зависит от игрового модуля), пустой — тест `TypicalShooter.LevelTileEditor.ModuleLoaded`
 - [ ] 16. `FLevelTileEditorScene`: превью-сцена с `ALevelTilePreview` / `ALevelStylePreview` + сбор проблем — тесты `LevelTileEditor.TileScene`, `StyleScene` (без окна)
 - [ ] 17. Окно заготовки: тулкит (Viewport / Details / Issues), регистрация через `UAssetDefinition`, перестройка при правке — тест `LevelTileEditor.TileEditorOpens` (открыть ассет, вкладки, сцена, правка → проблемы)
 - [ ] 18. Тулбар заготовки (тип комнаты, слои) + «Create Prefab», `ULevelGenSettings::TemplateTileSet` — тест `LevelTileEditor.CreatePrefab`
@@ -152,6 +152,8 @@
   находит через Asset Registry все `ULevelTile` / `ULevelTileSet` / `ULevelTileStyle`, заготовки меряет в
   `FPreviewScene`, каждую проблему пишет в `LogTypicalShooter` (Warning / Error) с путём ассета, в конце — итог;
   код выхода 1, если есть ошибки.
+- Окна редактора живут в модуле `TypicalShooterEditor` (`Source/TypicalShooterEditor`, тип Editor, в `.uproject` и
+  `TypicalShooterEditor.Target.cs`; зависит от игрового модуля, не наоборот).
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
@@ -200,6 +202,8 @@
 - Контент (2026-12-10): `ApplyLevelGenContent` — 18 заготовок, 3 стиля арен, 0 ошибок, превью мастерской без проблем;
   `ValidateLevelTiles` — 24 ассета, 0 ошибок, 0 предупреждений; `Run.Flow`, `LevelRooms.Flow`, `LevelStructures.Flow`,
   `ArenaPuzzles.Flow` зелёные на новом контенте.
+- `TypicalShooter.LevelTileEditor.*` — окна редактора: `ModuleLoaded` (модуль `TypicalShooterEditor` загружен в
+  редакторе; сам тест — в игровом модуле, чтобы падать без модуля).
 
 ## Ограничения и грабли
 - Превью — editor-only акторы: в PIE их нет; смотреть мастерскую в редакторе.
@@ -215,4 +219,4 @@
 - [ ] Подписи заготовок прямо над превью в мастерской (сейчас — имена в Outliner).
 
 ---
-_Сверено с кодом: 2026-12-10_
+_Сверено с кодом: 2026-12-12_
