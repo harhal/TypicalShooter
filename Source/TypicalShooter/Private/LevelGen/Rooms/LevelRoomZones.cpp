@@ -131,14 +131,26 @@ namespace LevelRoomZonesImpl
 		}
 	}
 
+	/** The cells of Hex on every layer, lowest first: an elevator shaft (LevelGenerationRules A1). */
+	TArray<FLevelCell> MakeColumn(const FLevelRoomLayout& Layout, const FHhAxialCoord& Hex)
+	{
+		TArray<FLevelCell> Column;
+		for (int32 Layer = 0; Layer < Layout.Space.LayerCount; ++Layer)
+		{
+			Column.Add({Hex, Layer});
+		}
+		return Column;
+	}
+
+	/** The entrance shaft on a random hex; its door goes on whichever layer the first corridor fits. */
 	bool PlaceEntrance(FLevelRoomLayout& Layout, FRandomStream& Random)
 	{
-		const TArray<FLevelCell> Cells = Layout.Space.GetCells();
+		const TArray<FLevelCell> Cells = Layout.Space.GetCells().FilterByPredicate([](const FLevelCell& Cell) { return Cell.Layer == 0; });
 		if (Cells.IsEmpty())
 		{
 			return false;
 		}
-		Layout.Entrance = Layout.AddBlock(ELevelRoomKind::Entrance, {Cells[Random.RandRange(0, Cells.Num() - 1)]}, 0);
+		Layout.Entrance = Layout.AddBlock(ELevelRoomKind::Entrance, MakeColumn(Layout, Cells[Random.RandRange(0, Cells.Num() - 1)].Hex), 0);
 		return true;
 	}
 }

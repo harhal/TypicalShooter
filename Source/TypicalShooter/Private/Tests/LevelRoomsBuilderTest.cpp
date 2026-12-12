@@ -92,7 +92,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("A door actor per door except stairs"), DoorActors, CountHorizontalDoors(Layout));
 
-	const FLevelCell Entrance = Layout.Blocks[Layout.Entrance].Cells[0];
+	const FLevelCell Entrance = Layout.GetElevatorCell(Layout.Entrance);
 	TestEqual(TEXT("The player stands in the entrance elevator"), Builder->GetGeometry().FindCell(Player->GetActorLocation()), Entrance);
 	if (!TestEqual(TEXT("Exits: the main elevator, then the bonus ones"), Builder->GetExits().Num(), 1 + Layout.BonusElevators.Num()))
 	{
@@ -119,7 +119,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);
 	TestFalse(TEXT("Old pieces are gone"), OldPiece.IsValid());
 	TestEqual(TEXT("The player stands in the new entrance"), Builder->GetGeometry().FindCell(Player->GetActorLocation()),
-		Builder->GetLayout().Blocks[Builder->GetLayout().Entrance].Cells[0]);
+		Builder->GetLayout().GetElevatorCell(Builder->GetLayout().Entrance));
 	TestTrue(TEXT("The same pawn"), Controller->GetPawn() == Player);
 	return true;
 }

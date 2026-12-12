@@ -110,12 +110,24 @@ bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
 	}
 
 	ShootingTest::FWorldFixture Fixture(true);
-	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
-	Builder->Biome = MakeBiome();
-	Builder->Seed = 7;
-	Builder->Rooms.TallRoomChance = 1.f;
-	Builder->bGenerateOnBeginPlay = true;
-	Builder->FinishSpawning(FTransform::Identity);
+	ALevelRoomsBuilder* Builder = nullptr;
+	for (int32 Seed = 7; Seed < 7 + LevelRoomsTest::SeedCount; ++Seed) // the first seed whose level has overlooks
+	{
+		if (Builder)
+		{
+			Builder->Destroy();
+		}
+		Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		Builder->Biome = MakeBiome();
+		Builder->Seed = Seed;
+		Builder->Rooms.TallRoomChance = 1.f;
+		Builder->bGenerateOnBeginPlay = true;
+		Builder->FinishSpawning(FTransform::Identity);
+		if (!Builder->GetLayout().Overlooks.IsEmpty())
+		{
+			break;
+		}
+	}
 	int32 Railings = 0;
 	for (TActorIterator<ALevelRailing> It(Fixture.World); It; ++It)
 	{

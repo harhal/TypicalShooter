@@ -84,6 +84,8 @@ struct TYPICALSHOOTER_API FLevelBlock
 	/** Two layers high (LevelStructures R11). */
 	bool IsTall() const { return !Air.IsEmpty(); }
 	bool IsArena() const { return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena; }
+	/** An elevator shaft: a column of cells over every layer, the door on one of them (LevelGenerationRules A1). */
+	bool IsShaft() const { return Kind == ELevelRoomKind::Entrance; }
 	/** A one door room attached to its arena (may touch a room). */
 	bool IsArenaDeadEnd() const { return Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::BonusElevator; }
 };
@@ -230,6 +232,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	bool IsStairCell(const FLevelCell& Cell) const;
 	/** Some door starts or ends at Cell. */
 	bool HasDoorAt(const FLevelCell& Cell) const;
+	/** The cell of Block where its elevator cab stops: the cell of its first door, else its first cell. */
+	FLevelCell GetElevatorCell(int32 Block) const;
 	/** Faces of Cell towards cells of the same block. */
 	TArray<ELevelCellDir> GetInnerFaces(const FLevelCell& Cell) const;
 

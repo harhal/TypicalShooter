@@ -18,7 +18,9 @@ namespace LevelRoomsZonesTest
 		Test.TestEqual(FString::Printf(TEXT("Seed %d: one main exit"), Seed), LevelRoomsTest::CountKind(Layout, ELevelRoomKind::MainExit), 1);
 		for (const int32 Elevator : {Layout.Entrance, Layout.MainExit})
 		{
-			Test.TestEqual(FString::Printf(TEXT("Seed %d: elevator of one cell"), Seed), Layout.Blocks[Elevator].Cells.Num(), 1);
+			const FLevelBlock& Block = Layout.Blocks[Elevator];
+			Test.TestTrue(FString::Printf(TEXT("Seed %d: elevator of one cell or a shaft"), Seed),
+				Block.IsShaft() ? LevelRoomShapes::IsColumn(Block.Cells) : Block.Cells.Num() == 1);
 			Test.TestEqual(FString::Printf(TEXT("Seed %d: elevator with one door"), Seed), Layout.GetDoorsOf(Elevator).Num(), 1);
 		}
 
@@ -44,7 +46,8 @@ namespace LevelRoomsZonesTest
 		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
 		{
 			const FLevelBlock& Block = Layout.Blocks[Id];
-			Test.TestTrue(FString::Printf(TEXT("Seed %d: block %d connected (R2)"), Seed, Id), LevelRoomShapes::IsConnected(Block.Cells));
+			Test.TestTrue(FString::Printf(TEXT("Seed %d: block %d connected (R2)"), Seed, Id),
+				Block.IsShaft() ? LevelRoomShapes::IsColumn(Block.Cells) : LevelRoomShapes::IsConnected(Block.Cells));
 			if (Block.IsCorridor())
 			{
 				Test.TestTrue(FString::Printf(TEXT("Seed %d: corridor %d is a chain (R3)"), Seed, Id), LevelRoomShapes::IsChain(Block.Cells));
@@ -143,7 +146,10 @@ bool FLevelRoomsLayersTest::RunTest(const FString& Parameters)
 			for (const FLevelCell& Cell : Block.Cells)
 			{
 				TestTrue(FString::Printf(TEXT("Seed %d: cell inside the layers"), Seed), Layout.Space.Contains(Cell));
-				Layers.Add(Cell.Layer);
+				if (!Block.IsShaft() || Layout.GetElevatorCell(&Block - Layout.Blocks.GetData()) == Cell)
+				{
+					Layers.Add(Cell.Layer); // a shaft reaches the other layers only by its cab
+				}
 			}
 		}
 		LevelRoomsZonesTest::CheckStairs(*this, Layout);

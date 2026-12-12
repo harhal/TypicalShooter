@@ -104,6 +104,17 @@ bool FLevelRoomLayout::IsStairCell(const FLevelCell& Cell) const
 	});
 }
 
+FLevelCell FLevelRoomLayout::GetElevatorCell(const int32 Block) const
+{
+	const TArray<int32> BlockDoors = GetDoorsOf(Block);
+	if (!BlockDoors.IsEmpty())
+	{
+		const FLevelDoor& Door = Doors[BlockDoors[0]];
+		return Door.BlockA == Block ? Door.Cell : Door.GetOtherCell();
+	}
+	return Blocks.IsValidIndex(Block) && !Blocks[Block].Cells.IsEmpty() ? Blocks[Block].Cells[0] : FLevelCell();
+}
+
 bool FLevelRoomLayout::HasDoorAt(const FLevelCell& Cell) const
 {
 	return Doors.ContainsByPredicate([&Cell](const FLevelDoor& Door) { return Door.Cell == Cell || Door.GetOtherCell() == Cell; });

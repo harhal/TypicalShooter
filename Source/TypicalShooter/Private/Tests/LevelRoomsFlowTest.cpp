@@ -61,7 +61,7 @@ namespace LevelRoomsFlowTest
 		bool PlayerInEntrance() const
 		{
 			const FLevelRoomLayout& Layout = Builder->GetLayout();
-			return Builder->GetGeometry().FindCell(Player->GetActorLocation()) == Layout.Blocks[Layout.Entrance].Cells[0];
+			return Builder->GetGeometry().FindCell(Player->GetActorLocation()) == Layout.GetElevatorCell(Layout.Entrance);
 		}
 
 		void SendKey(const FKey& Key, const EInputEvent Event) const
@@ -84,7 +84,7 @@ namespace LevelRoomsFlowTest
 				return false;
 			}
 			const FLevelDoor& Door = Layout.Doors[Doors[0]];
-			const FLevelCell Cell = Layout.Blocks[Layout.Entrance].Cells[0];
+			const FLevelCell Cell = Layout.GetElevatorCell(Layout.Entrance);
 			const ELevelCellDir Out = Door.Cell == Cell ? Door.Dir : LevelCells::Opposite(Door.Dir);
 			Controller->SetControlRotation(FRotator(-5.f, FLevelGeometry::GetFaceYaw(LevelCells::ToFace(Out)), 0.f));
 			return true;

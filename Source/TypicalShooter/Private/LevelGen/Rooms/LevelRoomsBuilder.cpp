@@ -284,7 +284,7 @@ void ALevelRoomsBuilder::TravelThroughPendingExit()
 FVector ALevelRoomsBuilder::GetEntranceLocation() const
 {
 	return Layout.Blocks.IsValidIndex(Layout.Entrance) && !Layout.Blocks[Layout.Entrance].Cells.IsEmpty()
-		? Geometry.GetCellLocation(Layout.Blocks[Layout.Entrance].Cells[0])
+		? Geometry.GetCellLocation(Layout.GetElevatorCell(Layout.Entrance))
 		: GetActorLocation();
 }
 
