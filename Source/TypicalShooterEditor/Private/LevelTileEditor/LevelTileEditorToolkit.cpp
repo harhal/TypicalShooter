@@ -40,21 +40,25 @@ void FLevelTileEditorToolkit::InitEditor(const EToolkitMode::Type Mode, const TS
 	ToolbarExtender->AddToolBarExtension("Asset", EExtensionHook::After, GetToolkitCommands(),
 		FToolBarExtensionDelegate::CreateSP(this, &FLevelTileEditorToolkit::ExtendToolbar));
 	AddToolbarExtender(ToolbarExtender);
-	const TSharedRef<FTabManager::FLayout> Layout = FTabManager::NewLayout(GetLayoutName())
-		->AddArea(FTabManager::NewPrimaryArea()->SetOrientation(Orient_Horizontal)
-			->Split(FTabManager::NewStack()->SetSizeCoefficient(0.65f)->AddTab(ViewportTabId, ETabState::OpenedTab)->SetHideTabWell(true))
-			->Split(FTabManager::NewSplitter()->SetOrientation(Orient_Vertical)->SetSizeCoefficient(0.35f)
-				->Split(FTabManager::NewStack()->SetSizeCoefficient(0.7f)->AddTab(DetailsTabId, ETabState::OpenedTab))
-				->Split(FTabManager::NewStack()->SetSizeCoefficient(0.3f)->AddTab(IssuesTabId, ETabState::OpenedTab))));
-	InitAssetEditor(Mode, Host, GetToolkitFName(), Layout, true, true, Asset);
+	InitAssetEditor(Mode, Host, GetToolkitFName(), MakeLayout(), true, true, Asset);
 
 	FCoreUObjectDelegates::OnObjectPropertyChanged.AddSP(this, &FLevelTileEditorToolkit::HandleObjectPropertyChanged);
 	Refresh();
 }
 
-const TArray<FLevelTileIssue>& FLevelTileEditorToolkit::GetIssues() const
+TSharedRef<FTabManager::FLayout> FLevelTileEditorToolkit::MakeLayout() const
 {
-	return Scene->GetIssues();
+	return FTabManager::NewLayout(GetLayoutName())
+		->AddArea(FTabManager::NewPrimaryArea()->SetOrientation(Orient_Horizontal)
+			->Split(FTabManager::NewStack()->SetSizeCoefficient(0.65f)->AddTab(ViewportTabId, ETabState::OpenedTab)->SetHideTabWell(true))
+			->Split(FTabManager::NewSplitter()->SetOrientation(Orient_Vertical)->SetSizeCoefficient(0.35f)
+				->Split(FTabManager::NewStack()->SetSizeCoefficient(0.7f)->AddTab(DetailsTabId, ETabState::OpenedTab))
+				->Split(FTabManager::NewStack()->SetSizeCoefficient(0.3f)->AddTab(IssuesTabId, ETabState::OpenedTab))));
+}
+
+void FLevelTileEditorToolkit::GatherIssues(const FLevelTileEditorScene& InScene, TArray<FLevelTileIssue>& Out) const
+{
+	Out.Append(InScene.GetIssues());
 }
 
 int32 FLevelTileEditorToolkit::GetShownIssueCount() const
@@ -69,7 +73,9 @@ void FLevelTileEditorToolkit::Refresh()
 		return;
 	}
 	ShowAsset(*Scene);
-	IssueList->SetIssues(Scene->GetIssues());
+	Issues.Reset();
+	GatherIssues(*Scene, Issues);
+	IssueList->SetIssues(Issues);
 	if (!bFramed)
 	{
 		Viewport->Frame(Scene->GetBounds());

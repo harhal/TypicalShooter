@@ -79,7 +79,7 @@
 - [x] 16. `FLevelTileEditorScene`: превью-сцена с `ALevelTilePreview` / `ALevelStylePreview` + сбор проблем — тесты `LevelTileEditor.TileScene`, `StyleScene` (без окна)
 - [x] 17. Окно заготовки: тулкит (Viewport / Details / Issues), регистрация через `UAssetDefinition`, перестройка при правке — тест `LevelTileEditor.TileEditorOpens` (открыть ассет, вкладки, сцена, правка → проблемы)
 - [x] 18. Тулбар заготовки (тип комнаты, слои) + «Create Prefab», `ULevelGenSettings::TemplateTileSet` — тест `LevelTileEditor.CreatePrefab`
-- [ ] 19. Окно набора: список по ролям, выбор → вьюпорт, Next Variant, проблемы набора — тест `LevelTileEditor.SetEditor`
+- [x] 19. Окно набора: список по ролям, выбор → вьюпорт, Next Variant, проблемы набора — тест `LevelTileEditor.SetEditor`
 - [ ] 20. Окно стиля: мини-раскладка в стиле, перестройка при правке, проблемы стиля — тест `LevelTileEditor.StyleEditor`
 - [ ] 21. Документ, CLAUDE.md, скриншоты окон (рендер-редактор) — тест `LevelTileEditor.Screenshots`
 
@@ -170,6 +170,11 @@
   префаб заготовки, иначе общая (без фильтров, вес > 0) заготовка той же роли из `ULevelGenSettings::TemplateTileSet`
   (Project Settings → Game → Level Generation → Tiles, по умолчанию `DA_TileSet_GreyRooms`); Blueprint
   `BP_<имя без DA_>` (уникальное) в папке заготовки, ставится в `Prefab` одной транзакцией (Undo) и открывается.
+- `FLevelTileSetAssetEditor` — окно набора (`UAssetDefinition_LevelTileSet`): слева вкладка Tiles (`SLevelTileSetList`:
+  значок ошибок по непомеренной проверке, роль, имя, вес, фильтры; без пустых записей, по ролям), выбранная — во
+  вьюпорте (`ShowTile` с набором), двойной клик открывает окно заготовки; «Next Variant» в тулбаре; Issues = `CheckSet`
+  + проблемы выбранной (с её именем). Правка набора или любой его заготовки перестраивает окно. Базовый тулкит даёт
+  подклассам `MakeLayout` и `GatherIssues`.
 
 ## Настройка контента
 - Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
@@ -223,7 +228,9 @@
   окна (заготовка в своём мире, ошибки с важностью, переиспользование превью; стиль на сером наборе, его проблемы);
   `TileEditorOpens` — ассет заготовки открывается в своём окне (не в общем редакторе Data Asset), три вкладки, префаб
   во вьюпорте, правка роли → проблемы в списке; `CreatePrefab` (родитель из префаба / общей заготовки шаблона, без
-  шаблона роли — ничего), `TileContext` (тип комнаты и слои доходят до превью).
+  шаблона роли — ничего), `TileContext` (тип комнаты и слои доходят до превью); `SetEditor` (набор в своём окне,
+  список по ролям без пустых, выбор → вьюпорт, проблемы набора + заготовки, Next Variant по кругу, правка заготовки
+  набора перестраивает).
 
 ## Ограничения и грабли
 - Превью — editor-only акторы: в PIE их нет; смотреть мастерскую в редакторе.
