@@ -1,6 +1,6 @@
 # Заготовки тайлов уровня и их стили
 
-**Статус:** 🟢 готово (ветка `feature/level-tiles`): заготовки, наборы и стили в строителе, валидация (Data Validation и коммандлет), превью заготовки и стиля, мастерская `Lvl_TileWorkshop`, серый контент обоих биомов.
+**Статус:** 🟡 в работе (ветка `feature/level-tiles`): окна редактора ассетов — впереди; готово: заготовки, наборы и стили в строителе, валидация (Data Validation и коммандлет), превью заготовки и стиля, мастерская `Lvl_TileWorkshop`, серый контент обоих биомов.
 
 ## Что это
 Инструмент для художника / дизайнера уровней: каждая часть геометрии комнат (пол, стена, проём, рампа, полоса
@@ -38,6 +38,18 @@
   кнопка «Rebuild». Карта `Lvl_TileWorkshop` с обоими превью.
 - R9. Серые заготовки биомов `DA_Biome_Test` / `DA_Biome_Foundry` переведены на наборы и стили через
   `-run=ApplyLevelGenContent`; уровни выглядят как раньше (`Run.Flow`, `LevelRooms.Flow` зелёные).
+- R10. Редактор-окно ассетов (модуль `TypicalShooterEditor`, тип Editor): двойной клик по `ULevelTile` /
+  `ULevelTileSet` / `ULevelTileStyle` в Content Browser открывает своё окно вместо общего редактора Data Asset — вкладки
+  «Viewport» (своя превью-сцена, камера-орбита), «Details» (свойства ассета), «Issues» (ошибки / предупреждения
+  валидации). Правка свойства сразу перестраивает сцену и список проблем; Save / Undo — как у любого ассета.
+- R11. Окно заготовки: во вьюпорте — то же, что `ALevelTilePreview` (префаб на гекс-ячейке, соседи, грань, стрелка +X,
+  габариты зелёные / красные); в тулбаре — тип комнаты и высота в слоях (контекст подбора). Кнопка «Create Prefab»:
+  новый Blueprint-наследник рядом с ассетом (родитель — текущий префаб заготовки, иначе общая серая заготовка этой роли
+  из шаблонного набора `ULevelGenSettings::TemplateTileSet`), сразу подставляется в `Prefab` и открывается.
+- R12. Окно набора: список заготовок по ролям (роль, имя, вес, фильтры, значок ошибок); выбранная — во вьюпорте как в
+  окне заготовки, «Next Variant» листает варианты её роли; «Issues» — проблемы набора (`CheckSet`) и выбранной заготовки.
+- R13. Окно стиля: во вьюпорте мини-раскладка `LevelStylePreviewLayout` из шаблонного набора в этом стиле (как
+  `ALevelStylePreview`), перестраивается при правке; «Issues» — `CheckStyle`.
 
 **Вне рамок:** свой набор заготовок у стиля арены; целые ячейки по маске граней; редактирование меша внутри
 инструмента (префаб собирается обычным Blueprint-редактором); двери, лифты, укрытия, механизмы — у них свои классы
@@ -45,7 +57,7 @@
 
 **Открытые вопросы:**
 - Нужен ли фильтр «стена наружу / между блоками»?
-- Отдельный редактор-вкладка (модуль `TypicalShooterEditor`) вместо актора-превью на карте — если актора окажется мало.
+- Перезаписывать ли ручные правки серых ассетов / мастерской при `-run=ApplyLevelGenContent` (сейчас — да).
 
 ## План итераций
 - [x] 1. `ELevelTileRole`, `ULevelTile`, `LevelTiles::Matches` (роль куска + фильтры) — тест `TypicalShooter.LevelTiles.Matches*`
@@ -63,6 +75,13 @@
 - [x] 12. `ALevelStylePreview` + мини-раскладка — тесты `LevelTiles.StylePreviewLayout` (все роли, кроме ниши), `StylePreview`
 - [x] 13. Контент: заготовки, наборы и стили для двух биомов, карта `Lvl_TileWorkshop` — ручная проверка + `Run.Flow` / `LevelRooms.Flow`
 - [x] 14. Документ, CLAUDE.md, скриншот мастерской — тест `LevelTiles.WorkshopFlow`
+- [ ] 15. Модуль `TypicalShooterEditor` (Editor, зависит от игрового модуля), пустой — тест `TypicalShooter.LevelTileEditor.ModuleLoaded`
+- [ ] 16. `FLevelTileEditorScene`: превью-сцена с `ALevelTilePreview` / `ALevelStylePreview` + сбор проблем — тесты `LevelTileEditor.TileScene`, `StyleScene` (без окна)
+- [ ] 17. Окно заготовки: тулкит (Viewport / Details / Issues), регистрация через `UAssetDefinition`, перестройка при правке — тест `LevelTileEditor.TileEditorOpens` (открыть ассет, вкладки, сцена, правка → проблемы)
+- [ ] 18. Тулбар заготовки (тип комнаты, слои) + «Create Prefab», `ULevelGenSettings::TemplateTileSet` — тест `LevelTileEditor.CreatePrefab`
+- [ ] 19. Окно набора: список по ролям, выбор → вьюпорт, Next Variant, проблемы набора — тест `LevelTileEditor.SetEditor`
+- [ ] 20. Окно стиля: мини-раскладка в стиле, перестройка при правке, проблемы стиля — тест `LevelTileEditor.StyleEditor`
+- [ ] 21. Документ, CLAUDE.md, скриншоты окон (рендер-редактор) — тест `LevelTileEditor.Screenshots`
 
 ## Как устроено
 - `ULevelTile` ([LevelTile.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTile.h)): роль `ELevelTileRole`,
