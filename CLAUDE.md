@@ -370,8 +370,10 @@ feature's doc and updated as they change; finished features are merged into `mai
   arena's base one (upgraded reward / reward room / bonus elevator) is opened by a puzzle (`FLevelArenaPuzzle`: kind
   `EArenaPuzzleKind`, trigger count, time limit, follow-up wave / boss — rolled by `ArenaPuzzles::Roll` from
   `FLevelRoomsParams::Puzzles`; the rarity step comes from the difficulty + follow-up, `ArenaPuzzles::GetRewardStep`).
-  Triggers sit on arena wall slots (`PlaceArenaPuzzleTriggers`, decor skips them): `AArenaTargetTrigger` (any hit),
-  `AArenaDestructibleTrigger` (durability), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
+  Triggers go to puzzle slots of arena tiles (decor / pillar / arena wall niche, `ULevelTriggerSlotComponent`; the builder's
+  `PlanPuzzleSlots` + pure `PuzzleSlotPlanner`, swapping decor for slotted decor, else bare arena walls — doc `PuzzleSlots.md`): `AArenaTargetTrigger` (any hit),
+  `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style / biome,
+  replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
   the arena's decor (`SetTint`, biome prefabs `FLevelRoomsBiome::TargetTrigger` etc.). `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
@@ -555,5 +557,11 @@ Level tiles (`Docs/Features/LevelTiles.md`, branch `feature/level-tiles`): rooms
 State indicators (`Docs/Features/StateIndicators.md`): doors, exits, mechanisms, shop offers, lifts and bonus elevators
 show their state with a lamp row, the arena puzzles their progress with the same component; checked on a listen server
 with a client by `TypicalShooter.StateIndicators.Flow` (screenshots `StateIndicatorsFlow_Mechanism.png` / `_Shop.png`).
+
+Target level generation rules (`Docs/Features/LevelGenerationRules.md`, agreed 2026-12-13, not started): 3-layer entrance /
+exit elevator shafts, arenas over two layers, fixed bonus counts (1-2 bonus elevators, 2-3 reward rooms, also off
+corridors), styles for every room, room cores (role → core → style), rewards / puzzles / doors placed after tiles (rarity =
+sum along the path, fewer slots → simpler puzzle, no slots → destructible wall), player rotation kept through elevators.
+The doc lists how the current code differs.
 
 Game design (roguelike arena loop) has not been started.
