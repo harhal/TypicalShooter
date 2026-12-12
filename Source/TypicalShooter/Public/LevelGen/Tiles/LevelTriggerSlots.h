@@ -10,6 +10,10 @@ struct TYPICALSHOOTER_API FLevelTileTriggerSlot
 	FTransform Transform;
 	/** Bits of EArenaTriggerKind (ULevelTriggerSlotComponent::Kinds). */
 	int32 Kinds = 0;
+
+	/** Takes a trigger of this kind (an EArenaTriggerKind). */
+	template <typename TKind>
+	bool Accepts(const TKind Kind) const { return (Kinds & (1 << static_cast<int32>(Kind))) != 0; }
 };
 
 namespace LevelTriggerSlots
