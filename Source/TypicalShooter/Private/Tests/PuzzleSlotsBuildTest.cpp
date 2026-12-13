@@ -1,5 +1,5 @@
 // Puzzle triggers placed by the builder into the tile slots of their arena (PuzzleSlots R7, R8, R9): on slot decor, decor
-// swapped for slot decor when short, the bare wall when nothing has slots; the same decor on every build of a seed.
+// swapped for slot decor when short, never at bare walls (LevelGenerationRules B8); the same decor on every build of a seed.
 
 #include "Misc/AutomationTest.h"
 
@@ -9,6 +9,7 @@
 #include "RunBuildTestFixture.h"
 #include "Engine/TargetPoint.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -170,11 +171,19 @@ bool FPuzzleSlotsBuildTest::RunTest(const FString& Parameters)
 	Builder->GenerateAndBuild(Seed);
 	TestEqual(TEXT("The same decor for the same seed (as on clients)"), DescribeDecor(*Builder), Decor);
 
-	// No slots anywhere: the triggers stand at the arena walls as before.
+	// No slot decor: only the pillars' slots take triggers, none stands at a bare wall.
 	Builder->Destroy();
 	Builder = Build(*Fixture.World, 0.f, Seed);
-	CheckCounts(*this, *Builder, TEXT("No slots"));
-	TestTrue(TEXT("No slots: triggers still placed"), GetTriggers(*Builder).Num() > 0);
+	CheckCounts(*this, *Builder, TEXT("No slot decor"));
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	for (const AArenaPuzzleTrigger* Trigger : GetTriggers(*Builder))
+	{
+		const FLevelCell Cell = Builder->GetGeometry().FindCell(Trigger->GetActorLocation() + FVector(0.0, 0.0, 1.0));
+		TestTrue(TEXT("No slot decor: a trigger only at a pillar"), Layout.Covers.ContainsByPredicate([&Cell](const FLevelCoverSpot& Spot)
+		{
+			return Spot.IsPillar() && LevelRooms::GetCoverCells(Spot).Contains(Cell);
+		}));
+	}
 	return true;
 }
 

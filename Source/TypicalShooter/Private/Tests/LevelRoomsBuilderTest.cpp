@@ -10,6 +10,7 @@
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "ItemsContainer.h"
+#include "PuzzleSlotsTestDecor.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "GameFramework/DefaultPawn.h"
@@ -193,6 +194,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	FEnemyWave Wave;
 	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
 	Biome->Rooms.ArenaWavePool = {{{Wave}}};
+	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;
@@ -245,7 +247,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	{
 		return Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Secret && Puzzle.Block == ArenaBlock;
 	});
-	if (TestTrue(TEXT("The secret room has a puzzle"), Builder->GetPuzzles().IsValidIndex(PuzzleIndex)))
+	if (TestTrue(TEXT("The secret room has a puzzle"), Builder->GetPuzzles().IsValidIndex(PuzzleIndex) && IsValid(Builder->GetPuzzles()[PuzzleIndex])))
 	{
 		for (AArenaPuzzleTrigger* Button : Builder->GetPuzzles()[PuzzleIndex]->Triggers)
 		{
@@ -276,6 +278,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
 	Biome->Rooms.ArenaWavePool = {{{Wave}}};
 	Biome->Rooms.BossClass = AEnemyCharacter::StaticClass();
+	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->Seed = 5;

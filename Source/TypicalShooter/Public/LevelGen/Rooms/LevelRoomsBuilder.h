@@ -186,8 +186,9 @@ private:
 	void ApplyLights();
 	/** Every arena style's decor along its arena's walls, by the level seed (Run R14): ArenaDecor and the walls left free. */
 	void PickArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
-	/** The puzzles' trigger places in the slots of their arena's decor / pillars / wall niches, swapping decor for decor with
-	 * slots when short, else at free walls (PuzzleSlots R7, R8). Every machine: the swaps change the decor. */
+	/** The puzzles fitted to their block's slots (LevelGenerationRules B8), then their trigger places in the slots of the
+	 * decor / pillars / wall niches, swapping decor for decor with slots when short (PuzzleSlots R7, R8). Every machine:
+	 * the swaps change the decor. */
 	void PlanPuzzleSlots(const TArray<struct FLevelRoomPiece>& Built, const class FLevelPieceSpawner& Spawner);
 	/** One pass of PlanPuzzleSlots over the arena's cells of one tier (0 quiet, 1 by a door, 2 something stands there): the
 	 * slots of its decor, pillars and wall niches. */
@@ -198,9 +199,6 @@ private:
 	 * the ArenaDecor index of each carrier (INDEX_NONE for pillars / niches). Tier < 0: every tier. */
 	TArray<struct FPuzzleSlotCarrier> GatherSlotCarriers(int32 Block, int32 Tier, const TMap<FLevelCell, int32>& CellTiers,
 		const TArray<struct FLevelRoomPiece>& Built, const class FLevelPieceSpawner& Spawner, TArray<int32>& DecorOf) const;
-	/** One pass of PlanPuzzleSlots: free walls, or the walls of decor with no taken slot (the decor is dropped). */
-	void PlanWallPass(int32 Block, int32 Tier, bool bOnDecor, const TMap<FLevelCell, int32>& CellTiers, const TArray<int32>& PuzzleIndices,
-		TArray<struct FPuzzleSlotNeed>& Rest, TSet<int32>& TakenDecor, FRandomStream& Random);
 	/** ArenaDecor as pieces (a spot without a tile gave way to a trigger). */
 	void SpawnArenaDecor();
 	void SetUpDoors();

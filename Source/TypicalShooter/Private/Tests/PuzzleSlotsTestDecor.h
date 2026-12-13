@@ -4,6 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTriggerSlotComponent.h"
 #include "PuzzleSlotsTestDecor.generated.h"
 
@@ -26,3 +30,24 @@ public:
 	UPROPERTY()
 	TObjectPtr<ULevelTriggerSlotComponent> Slot;
 };
+
+namespace PuzzleSlotsTestDecor
+{
+	/**
+	 * Gives every arena of Biome one decor per cell with a slot for any trigger (puzzles need slots, LevelGenerationRules
+	 * B8): Style (made if null) gets the decor set and goes on the big and small arenas.
+	 */
+	inline ULevelArenaStyle* AddSlotDecor(ULevelBiome& Biome, ULevelArenaStyle* Style = nullptr)
+	{
+		ULevelTileSet* Set = NewObject<ULevelTileSet>(&Biome);
+		ULevelTile* Tile = NewObject<ULevelTile>(Set);
+		Tile->Role = ELevelTileRole::Decor;
+		Tile->Prefab = APuzzleSlotsTestDecor::StaticClass();
+		Set->Tiles.Add(Tile);
+		Style = Style ? Style : NewObject<ULevelArenaStyle>(&Biome);
+		Style->TileSet = Set;
+		Style->MinDecorPerCell = Style->MaxDecorPerCell = 1;
+		Biome.Rooms.BigArenaStyles = Biome.Rooms.SmallArenaStyles = {{Style, 1.f}};
+		return Style;
+	}
+}
