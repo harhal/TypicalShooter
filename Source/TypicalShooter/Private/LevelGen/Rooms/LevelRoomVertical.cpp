@@ -61,7 +61,7 @@ namespace LevelRooms
 			const ELevelRoomKind Kind = Layout.Blocks[Id].Kind;
 			// Rolled for every block so one room's fit does not shift the others' rolls.
 			const bool bRoll = Random.FRand() < TallRoomChance;
-			if (!bRoll || (Kind != ELevelRoomKind::Normal && Kind != ELevelRoomKind::BigArena))
+			if (!bRoll || (Kind != ELevelRoomKind::Normal && Kind != ELevelRoomKind::BigArena) || !Layout.Blocks[Id].Ramps.IsEmpty())
 			{
 				continue;
 			}

@@ -181,6 +181,13 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
 	float TallRoomChance = 0.35f;
 
+	/**
+	 * Share of big arenas raised to two layers where the layer above is free: a terrace over part of the floor, a ramp up
+	 * to it (LevelGenerationRules A5). 0 until the arena's builder steps handle terraces.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
+	float TwoLayerArenaShare = 0.f;
+
 	/** Share of the floors between two blocks of adjacent layers made grates (LevelStructures R13). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
 	float GrateShare = 0.25f;

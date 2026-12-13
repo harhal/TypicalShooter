@@ -2,6 +2,7 @@
 
 #include "LevelGen/Rooms/LevelRoomGraph.h"
 #include "LevelGen/Rooms/LevelRoomShafts.h"
+#include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelRoomZonesImpl
@@ -189,6 +190,12 @@ namespace LevelRooms
 			else
 			{
 				Layout.BigArenas.Add(Next);
+				// Its own stream: the share does not shift the rest of the plan's rolls (LevelGenerationRules A5).
+				FRandomStream Raise(HashCombine(GetTypeHash(Layout.Seed), HashCombine(GetTypeHash(Zone), GetTypeHash(FStringView(TEXT("LevelRoomTwoLayer"))))));
+				if (Raise.FRand() < Params.TwoLayerArenaShare)
+				{
+					LevelRooms::RaiseArena(Layout, Next, Raise);
+				}
 			}
 			Root = Next;
 			RootDoor = ELevelDoorState::Arena;

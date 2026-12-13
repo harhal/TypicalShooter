@@ -26,6 +26,24 @@ void FLevelRoomLayout::AddAir(const int32 Block, const TArray<FLevelCell>& Cells
 	}
 }
 
+void FLevelRoomLayout::AddCells(const int32 Block, const TArray<FLevelCell>& Cells)
+{
+	for (const FLevelCell& Cell : Cells)
+	{
+		if (IsFree(Cell))
+		{
+			Blocks[Block].Cells.Add(Cell);
+			CellBlocks.Add(Cell, Block);
+		}
+	}
+}
+
+bool FLevelRoomLayout::IsRampCell(const FLevelCell& Cell) const
+{
+	const int32 Block = GetBlockAt(Cell);
+	return Block != INDEX_NONE && Blocks[Block].Ramps.ContainsByPredicate([&Cell](const FLevelRamp& Ramp) { return Ramp.Cell == Cell; });
+}
+
 int32 FLevelRoomLayout::AddBlock(const ELevelRoomKind Kind, const TArray<FLevelCell>& Cells, const int32 Zone)
 {
 	const int32 Id = Blocks.Num();
@@ -190,7 +208,7 @@ namespace LevelRoomLayoutImpl
 		const int32 NumDirs = Dirs == ELevelAttachDirs::Faces ? HexFaces::Num : LevelCells::NumDirs;
 		for (const FLevelCell& Cell : Layout.Blocks[Anchor].Cells)
 		{
-			if (Layout.IsStairCell(Cell))
+			if (Layout.IsStairCell(Cell) || Layout.IsRampCell(Cell))
 			{
 				continue;
 			}

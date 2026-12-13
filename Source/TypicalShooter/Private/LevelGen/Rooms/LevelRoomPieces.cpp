@@ -1,5 +1,7 @@
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 
+#include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
+
 namespace LevelRoomPiecesImpl
 {
 	/** Horizontal door on the face of Cell through Dir, from either side; INDEX_NONE if none. */
@@ -37,6 +39,26 @@ namespace LevelRoomPiecesImpl
 				Pieces.Add({ELevelRoomPieceKind::Wall, Air, Dir, Layout.Blocks[Room].Kind});
 			}
 		}
+	}
+
+	/** Face Dir of a two layer arena's terrace Cell over the arena's own air (LevelGenerationRules A5): open at the top
+	 *  of the ramp, else a railing; false if the face is not over the block's air. */
+	bool AddTerraceEdge(const FLevelRoomLayout& Layout, const int32 Block, const FLevelCell& Cell, const ELevelCellDir Dir,
+		TArray<FLevelRoomPiece>& Pieces)
+	{
+		if (Layout.Blocks[Block].Ramps.IsEmpty() || Layout.GetAirBlockAt(LevelCells::GetNeighbor(Cell, Dir)) != Block)
+		{
+			return false;
+		}
+		const bool bRampTop = Layout.Blocks[Block].Ramps.ContainsByPredicate([&](const FLevelRamp& Ramp)
+		{
+			return LevelRooms::GetRampTop(Ramp) == Cell && Dir == LevelCells::Opposite(Ramp.Uphill);
+		});
+		if (!bRampTop)
+		{
+			Pieces.Add({ELevelRoomPieceKind::Railing, Cell, Dir, Layout.Blocks[Block].Kind});
+		}
+		return true;
 	}
 
 	/** A corridor cell but a stair cell: a stripe to every face open to its corridor and to every door (R22). */
@@ -87,6 +109,13 @@ namespace LevelRoomPiecesImpl
 			Pieces.Add({Layout.IsGrate(Cell) ? ELevelRoomPieceKind::Grate : ELevelRoomPieceKind::Floor, Cell, ELevelCellDir::Right, Kind});
 		}
 		const TArray<ELevelCellDir> Inner = Layout.GetInnerFaces(Cell);
+		for (const FLevelRamp& Ramp : Layout.Blocks[Block].Ramps)
+		{
+			if (Ramp.Cell == Cell)
+			{
+				Pieces.Add({ELevelRoomPieceKind::Ramp, Cell, Ramp.Uphill, Kind});
+			}
+		}
 		// A lift shaft (R2a) is walled by the faces of both cells: no ramp, no chamfers, open above.
 		const bool bLift = Stairs && Stairs->bLift;
 		if (!bLift && bLowerStairs && Inner.Num() == 1)
@@ -107,6 +136,10 @@ namespace LevelRoomPiecesImpl
 			const int32 Neighbor = Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, Dir));
 			// Inside the block: open. Between blocks: listed from the lower block id.
 			if (Neighbor == Block || (Neighbor != INDEX_NONE && Neighbor < Block))
+			{
+				continue;
+			}
+			if (AddTerraceEdge(Layout, Block, Cell, Dir, Pieces))
 			{
 				continue;
 			}

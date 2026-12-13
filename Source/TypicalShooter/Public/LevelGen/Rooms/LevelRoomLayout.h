@@ -69,6 +69,13 @@ enum class ELevelAttachDirs : uint8
 	Vertical,
 };
 
+/** A ramp inside a block (LevelGenerationRules A5): in Cell, rising one layer towards its face Uphill. */
+struct FLevelRamp
+{
+	FLevelCell Cell;
+	ELevelCellDir Uphill = ELevelCellDir::Right;
+};
+
 struct TYPICALSHOOTER_API FLevelBlock
 {
 	ELevelRoomKind Kind = ELevelRoomKind::Normal;
@@ -79,6 +86,8 @@ struct TYPICALSHOOTER_API FLevelBlock
 	int32 Owner = INDEX_NONE;
 	/** A tall room's cells of the next layer up: its air, no block's cells (LevelStructures R11). */
 	TArray<FLevelCell> Air;
+	/** Ramps between the block's own layers: a big arena over two layers (LevelGenerationRules A5). */
+	TArray<FLevelRamp> Ramps;
 
 	bool IsCorridor() const { return Kind == ELevelRoomKind::Corridor; }
 	/** Two layers high (LevelStructures R11). */
@@ -221,6 +230,11 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	int32 GetAirBlockAt(const FLevelCell& Cell) const;
 	/** Makes Block tall: the free cells above its cells become its air. */
 	void AddAir(int32 Block, const TArray<FLevelCell>& Cells);
+
+	/** Adds free cells to Block (a two layer arena's terrace). */
+	void AddCells(int32 Block, const TArray<FLevelCell>& Cells);
+	/** Cell is the lower cell of a block's inner ramp (no doors there). */
+	bool IsRampCell(const FLevelCell& Cell) const;
 
 	/** Adds a block over free cells; returns its id. */
 	int32 AddBlock(ELevelRoomKind Kind, const TArray<FLevelCell>& Cells, int32 Zone);

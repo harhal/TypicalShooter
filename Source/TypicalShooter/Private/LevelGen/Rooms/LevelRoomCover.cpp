@@ -5,6 +5,7 @@
 #include "Algo/StableSort.h"
 #include "LevelGen/Rooms/LevelRoomCoverArrangement.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
+#include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
 
 namespace LevelRoomCoverImpl
 {
@@ -31,6 +32,14 @@ namespace LevelRoomCoverImpl
 		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
 		{
 			Forbidden.Add(Mechanism.Cell);
+		}
+		// A two layer arena's ramp stays free (LevelGenerationRules A5).
+		for (const FLevelBlock& Block : Layout.Blocks)
+		{
+			for (const FLevelRamp& Ramp : Block.Ramps)
+			{
+				Forbidden.Add(Ramp.Cell);
+			}
 		}
 		return Forbidden;
 	}
@@ -89,6 +98,16 @@ namespace LevelRoomCoverImpl
 				{
 					Reached.Add(Next);
 					Open.Add(Next);
+				}
+			}
+			// Up a two layer arena's ramp onto its terrace (LevelGenerationRules A5).
+			for (const FLevelRamp& Ramp : Layout.Blocks[Arena].Ramps)
+			{
+				const FLevelCell Top = LevelRooms::GetRampTop(Ramp);
+				if (Ramp.Cell == Cell && !Reached.Contains(Top))
+				{
+					Reached.Add(Top);
+					Open.Add(Top);
 				}
 			}
 		}
