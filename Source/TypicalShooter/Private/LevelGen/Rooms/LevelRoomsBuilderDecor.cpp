@@ -78,7 +78,7 @@ void ALevelRoomsBuilder::PickArenaDecor(const TArray<FLevelRoomPiece>& Built)
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
 		// An arena without a style has no decor: all its walls stay free (for puzzle triggers without slots).
-		const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
+		const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
 		for (const FLevelCell& Cell : Layout.Blocks[Block].IsArena() ? Layout.Blocks[Block].Cells : TArray<FLevelCell>())
 		{
 			// A ramp's walls stay bare: decor and triggers would stand in its way (LevelGenerationRules A5).
@@ -111,7 +111,7 @@ void ALevelRoomsBuilder::SpawnArenaDecor()
 		{
 			continue;
 		}
-		const ULevelArenaStyle* Style = ArenaStyles[Spot.Block];
+		const ULevelArenaStyle* Style = RoomStyles[Spot.Block];
 		if (AActor* Decor = SpawnPiece(Spot.Tile->Prefab, GetWallSpotTransform(Spot.Cell, Spot.Dir)))
 		{
 			// In the arena's colours on the prefab's own materials.

@@ -143,9 +143,9 @@ private:
 	/** A piece actor beside the layout's (decor, lights): tagged, owned, kept in Pieces. */
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
 	/** A style per block (nullptr off arenas) by the level seed, on clients too: the pieces' look depends on it (Run R12, R16). */
-	void PickArenaStyles();
+	void PickRoomStyles();
 	/** The style of the arena the piece belongs to; a wall or doorway takes the arena on either side. */
-	const ULevelArenaStyle* GetPieceArenaStyle(const struct FLevelRoomPiece& Piece) const;
+	const ULevelArenaStyle* GetPieceStyle(const struct FLevelRoomPiece& Piece) const;
 	/** The biome's theme, blended with the arena style's on arena pieces (Run R15, R16). */
 	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;
 	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */
@@ -297,9 +297,9 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AArenaPuzzleTrigger>> PuzzleTriggers;
 
-	/** By block, nullptr off arenas. */
+	/** By block (LevelRoomStyles::Pick): arenas, normal rooms, shops, reward rooms; nullptr for corridors / elevators. */
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<const ULevelArenaStyle>> ArenaStyles;
+	TArray<TObjectPtr<const ULevelArenaStyle>> RoomStyles;
 
 	/** Walls built as wall niches: arena walls (PuzzleSlots R6), then walls of corridors / normal rooms for their reward
 	 *  rooms' puzzles (LevelSideRoomNiches, LevelGenerationRules A7). */

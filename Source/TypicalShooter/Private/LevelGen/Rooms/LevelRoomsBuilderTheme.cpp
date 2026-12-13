@@ -11,14 +11,14 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 
-const ULevelArenaStyle* ALevelRoomsBuilder::GetPieceArenaStyle(const FLevelRoomPiece& Piece) const
+const ULevelArenaStyle* ALevelRoomsBuilder::GetPieceStyle(const FLevelRoomPiece& Piece) const
 {
 	auto StyleAt = [this](const FLevelCell& Cell) -> const ULevelArenaStyle*
 	{
 		// A tall arena's air walls take its style too.
 		const int32 Owner = Layout.GetBlockAt(Cell);
 		const int32 Block = Owner != INDEX_NONE ? Owner : Layout.GetAirBlockAt(Cell);
-		return ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
+		return RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
 	};
 	const ULevelArenaStyle* Style = StyleAt(Piece.Cell);
 	const bool bFace = Piece.Kind == ELevelRoomPieceKind::Wall || Piece.Kind == ELevelRoomPieceKind::Doorway;
@@ -27,7 +27,7 @@ const ULevelArenaStyle* ALevelRoomsBuilder::GetPieceArenaStyle(const FLevelRoomP
 
 FLevelVisualTheme ALevelRoomsBuilder::GetPieceTheme(const FLevelRoomPiece& Piece) const
 {
-	const ULevelArenaStyle* Style = GetPieceArenaStyle(Piece);
+	const ULevelArenaStyle* Style = GetPieceStyle(Piece);
 	return Style ? LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight) : Biome->GetTheme();
 }
 
@@ -40,9 +40,9 @@ void ALevelRoomsBuilder::ApplyLights()
 			It->GetLightComponent()->SetLightColor(Biome->GetTheme().LightTint);
 		}
 	}
-	for (int32 Block = 0; Block < ArenaStyles.Num(); ++Block)
+	for (int32 Block = 0; Block < RoomStyles.Num(); ++Block)
 	{
-		const ULevelArenaStyle* Style = ArenaStyles[Block];
+		const ULevelArenaStyle* Style = RoomStyles[Block];
 		if (!Style || !Style->GetTheme().bLightTint || Layout.Blocks[Block].Cells.IsEmpty())
 		{
 			continue;

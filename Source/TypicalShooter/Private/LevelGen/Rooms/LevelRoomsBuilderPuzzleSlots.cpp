@@ -130,7 +130,7 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 		// Slots of the arena's decor, pillars and wall niches (decor swapped when short), then its free walls, then the walls
 		// of decor without a taken slot (the decor gives way); quiet cells first each time, cells where something stands last.
 		TArray<FPuzzleSlotNeed> Rest = Needs;
-		const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
+		const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
 		TArray<const ULevelTile*> OptionTiles;
 		const TArray<FPuzzleSlotDecorOption> Options = Style ? GetDecorOptions(Biome->Rooms, *Style, Layout.Blocks[Block].Kind, OptionTiles)
 			: TArray<FPuzzleSlotDecorOption>();

@@ -44,7 +44,7 @@ UClass* ALevelRoomsBuilder::GetCoverClass(const int32 Index) const
 	const FLevelCoverSpot& Spot = Layout.Covers[Index];
 	const int32 Block = Layout.GetBlockAt(Spot.Cell);
 	UClass* Pillar = Spot.IsPillar() ? LevelRoomsBuilderCoverImpl::GetPillarClass(Biome->Rooms,
-		ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr,
+		RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr,
 		Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Normal,
 		LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index)) : nullptr;
 	UClass* Class = Pillar ? Pillar : Biome->Rooms.CoverClass.LoadSynchronous();

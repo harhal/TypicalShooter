@@ -133,7 +133,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Layout = Built;
 	Geometry = FLevelRoomGeometry::FromSettings();
 	Geometry.Origin = Origin;
-	PickArenaStyles();
+	PickRoomStyles();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
 	FLevelPieceSpawner Spawner(*GetWorld(), Biome->Rooms, Geometry);
 	Spawner.Owner = this;
@@ -141,12 +141,12 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Spawner.GetTheme = [this](const FLevelRoomPiece& Piece) { return GetPieceTheme(Piece); };
 	Spawner.GetTileSet = [this](const FLevelRoomPiece& Piece) -> const ULevelTileSet*
 	{
-		const ULevelArenaStyle* Style = GetPieceArenaStyle(Piece);
+		const ULevelArenaStyle* Style = GetPieceStyle(Piece);
 		return Style ? Style->TileSet.Get() : nullptr;
 	};
 	WallNiches = LevelArenaWallNiches::Pick(Layout, AllPieces, [this](const int32 Block)
 	{
-		return ArenaStyles.IsValidIndex(Block) && ArenaStyles[Block] ? ArenaStyles[Block]->WallNicheChance : 0.f;
+		return RoomStyles.IsValidIndex(Block) && RoomStyles[Block] ? RoomStyles[Block]->WallNicheChance : 0.f;
 	}, HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomWallNiches")))));
 	// Niches for the triggers of reward rooms off corridors / normal rooms (LevelGenerationRules A7).
 	WallNiches.Append(LevelSideRoomNiches::Pick(Layout, AllPieces, WallNiches));
@@ -363,5 +363,5 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(BonusElevators);
 	DestroyAll(Puzzles);
 	DestroyAll(PuzzleTriggers);
-	ArenaStyles.Reset();
+	RoomStyles.Reset();
 }

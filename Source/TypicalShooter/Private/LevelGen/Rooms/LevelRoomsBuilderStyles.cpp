@@ -1,4 +1,5 @@
-// ALevelRoomsBuilder: arena styles (Run R12) — a style per arena by its kind (on clients too), the fight's waves rolled from it.
+// ALevelRoomsBuilder: room styles (Run R12, LevelGenerationRules A9) — a style per room by its kind (on clients too); an
+// arena's fight waves are rolled from its style.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -8,19 +9,21 @@
 #include "LevelGen/Rooms/LevelArenaWaves.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 
-void ALevelRoomsBuilder::PickArenaStyles()
+void ALevelRoomsBuilder::PickRoomStyles()
 {
-	ArenaStyles.Reset();
+	RoomStyles.Reset();
 	const TArray<const ULevelArenaStyle*> Styles = LevelRoomStyles::Pick(Biome->Rooms, Layout);
 	for (int32 Block = 0; Block < Styles.Num(); ++Block)
 	{
-		ArenaStyles.Add(Layout.Blocks[Block].IsArena() ? Styles[Block] : nullptr);
+		RoomStyles.Add(Styles[Block]);
 	}
 }
 
 void ALevelRoomsBuilder::ApplyArenaStyle(ALevelArena& Arena, const int32 Block, FRandomStream& Random) const
 {
-	const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
+	// Only an arena fights with its style; a corridor's / normal room's arena (follow-ups) keeps the biome's pool.
+	const bool bArena = Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena();
+	const ULevelArenaStyle* Style = bArena && RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
 	if (!Style)
 	{
 		return;
