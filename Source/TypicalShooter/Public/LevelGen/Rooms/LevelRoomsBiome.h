@@ -170,6 +170,18 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TArray<FLevelArenaStyleEntry> SmallArenaStyles;
 
+	/** Styles of the normal rooms (LevelGenerationRules A9): theme and tiles only; empty = the biome's look. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<FLevelArenaStyleEntry> NormalRoomStyles;
+
+	/** Styles of the shop; empty = the biome's look. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<FLevelArenaStyleEntry> ShopStyles;
+
+	/** Styles of the reward rooms; empty = the biome's look. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<FLevelArenaStyleEntry> RewardRoomStyles;
+
 	/** Comes out of a bonus elevator (R14) and as a puzzle's boss follow-up (ArenaPuzzles R4). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TSoftClassPtr<AEnemyCharacter> BossClass;
