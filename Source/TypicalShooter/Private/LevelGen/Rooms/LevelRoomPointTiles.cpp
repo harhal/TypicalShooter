@@ -27,16 +27,10 @@ namespace LevelRoomPointTilesImpl
 		return Nearest;
 	}
 
-	bool IsFree(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const TSet<FLevelCell>& Taken)
-	{
-		return !Layout.IsRampCell(Cell) && !Layout.IsStairCell(Cell) && !Taken.Contains(Cell)
-			&& !Layout.Rewards.ContainsByPredicate([&Cell](const FLevelRewardSpot& Spot) { return Spot.Cell == Cell; });
-	}
-
 	void PickInArena(const FLevelRoomLayout& Layout, const int32 Block, const TSet<FLevelCell>& Taken, const FLevelPointTileParams& Params,
 		FRandomStream& Random, TArray<FLevelCell>& Out)
 	{
-		TArray<FLevelCell> Cells = Layout.Blocks[Block].Cells.FilterByPredicate([&](const FLevelCell& Cell) { return IsFree(Layout, Cell, Taken); });
+		TArray<FLevelCell> Cells = Layout.Blocks[Block].Cells.FilterByPredicate([&](const FLevelCell& Cell) { return LevelRoomPointTiles::IsSpawnCell(Layout, Cell, Taken); });
 		for (int32 Index = Cells.Num() - 1; Index > 0; --Index)
 		{
 			Cells.Swap(Index, Random.RandRange(0, Index));
@@ -48,13 +42,24 @@ namespace LevelRoomPointTilesImpl
 	}
 }
 
+bool LevelRoomPointTiles::IsFightBlock(const FLevelRoomLayout& Layout, const int32 Block)
+{
+	return Layout.Blocks[Block].IsArena() || Layout.Puzzles.ContainsByPredicate([Block](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Block == Block; });
+}
+
+bool LevelRoomPointTiles::IsSpawnCell(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const TSet<FLevelCell>& Taken)
+{
+	return !Layout.IsRampCell(Cell) && !Layout.IsStairCell(Cell) && !Taken.Contains(Cell)
+		&& !Layout.Rewards.ContainsByPredicate([&Cell](const FLevelRewardSpot& Spot) { return Spot.Cell == Cell; });
+}
+
 TArray<FLevelCell> LevelRoomPointTiles::PickSpawnCells(const FLevelRoomLayout& Layout, const TSet<FLevelCell>& Taken,
 	const FLevelPointTileParams& Params, const int32 Seed)
 {
 	TArray<FLevelCell> Result;
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
-		if (Layout.Blocks[Block].IsArena())
+		if (IsFightBlock(Layout, Block))
 		{
 			FRandomStream Random(HashCombine(GetTypeHash(Seed), GetTypeHash(Block)));
 			LevelRoomPointTilesImpl::PickInArena(Layout, Block, Taken, Params, Random, Result);

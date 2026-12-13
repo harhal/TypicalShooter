@@ -35,6 +35,7 @@ namespace ArenaPuzzlesProgressTest
 			Arena = Fixture.World->SpawnActorDeferred<ALevelArena>(ALevelArena::StaticClass(), Transform);
 			Arena->Cells = {FLevelCell(0, 0, 0), FLevelCell(1, 0, 0)};
 			Arena->Geometry = Geometry;
+			Arena->SpawnPoints = {FTransform(Geometry.GetCellLocation(FLevelCell(0, 0, 0)))};
 			Arena->FirstWaveDelay = 0.1f;
 			Arena->FinishSpawning(Transform);
 		}

@@ -2,7 +2,9 @@
 
 #include "TypicalShooter.h"
 #include "Algo/AllOf.h"
+#include "LevelGen/Rooms/LevelRoomPointTiles.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
+#include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 
 namespace LevelRoomCoresImpl
@@ -39,6 +41,20 @@ namespace LevelRoomCoresImpl
 		return INDEX_NONE;
 	}
 
+	/** Enemies must have somewhere to appear (B6): in a fight block a core without spawn points leaves a spawn cell free. */
+	void KeepSpawnCell(const FLevelRoomLayout& Layout, const int32 Block, const ULevelCoreTile& Core, TArray<FLevelCorePlacement>& Fits)
+	{
+		if (!LevelRoomPointTiles::IsFightBlock(Layout, Block) || !LevelTilePoints::Collect(Core.Prefab.Get()).Spawns.IsEmpty())
+		{
+			return;
+		}
+		Fits.RemoveAll([&Layout, Block](const FLevelCorePlacement& Fit)
+		{
+			const TSet<FLevelCell> Taken(Fit.Cells);
+			return !Layout.Blocks[Block].Cells.ContainsByPredicate([&](const FLevelCell& Cell) { return LevelRoomPointTiles::IsSpawnCell(Layout, Cell, Taken); });
+		});
+	}
+
 	TOptional<FLevelCorePlacement> PlaceInBlock(const FLevelRoomLayout& Layout, const int32 Block,
 		const TArray<const ULevelCoreTile*>& Cores, const float Chance, FRandomStream& Random)
 	{
@@ -57,6 +73,7 @@ namespace LevelRoomCoresImpl
 		for (int32 Core = TakeByWeight(Cores, Candidates, Random); Core != INDEX_NONE; Core = TakeByWeight(Cores, Candidates, Random))
 		{
 			TArray<FLevelCorePlacement> Fits = LevelRoomCores::FindFits(Layout, Block, *Cores[Core]);
+			KeepSpawnCell(Layout, Block, *Cores[Core], Fits);
 			if (!Fits.IsEmpty())
 			{
 				FLevelCorePlacement Placement = MoveTemp(Fits[Random.RandRange(0, Fits.Num() - 1)]);

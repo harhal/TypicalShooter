@@ -160,6 +160,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
 	Pieces.Append(Spawner.GetSpawned());
 	SpawnCores();
+	SpawnPointTiles();
 	ApplyLights();
 	PickArenaDecor(AllPieces);
 	PlanPuzzleSlots(AllPieces, Spawner);
@@ -370,4 +371,6 @@ void ALevelRoomsBuilder::Clear()
 	RoomStyles.Reset();
 	Cores.Reset();
 	CorePlacements.Reset();
+	SpawnTileCells.Reset();
+	SpawnPoints.Reset();
 }

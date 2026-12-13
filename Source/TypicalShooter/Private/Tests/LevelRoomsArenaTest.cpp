@@ -50,6 +50,7 @@ bool FLevelRoomsArenaFightTest::RunTest(const FString& Parameters)
 	ALevelArena* Arena = World.SpawnActorDeferred<ALevelArena>(ALevelArena::StaticClass(), FTransform(Geometry.GetCellLocation(FLevelCell(0, 0, 0))));
 	Arena->Cells = {FLevelCell(0, 0, 0), FLevelCell(1, 0, 0)};
 	Arena->Geometry = Geometry;
+	Arena->SpawnPoints = {FTransform(Geometry.GetCellLocation(FLevelCell(0, 0, 0)))};
 	FEnemyWave Wave;
 	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 2});
 	Arena->Waves = {Wave};

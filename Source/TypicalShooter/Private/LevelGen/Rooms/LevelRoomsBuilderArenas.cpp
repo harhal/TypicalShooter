@@ -72,6 +72,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		Arena->RampCells.Add(Ramp.Cell);
 	}
 	Arena->Geometry = Geometry;
+	Arena->SpawnPoints = GetSpawnPoints(Block);
 	const TArray<FLevelArenaWaves>& Pool = Biome->Rooms.ArenaWavePool;
 	// Rolled for every arena, so the picks do not depend on an empty pool.
 	const int32 Pick = Random.RandRange(0, FMath::Max(0, Pool.Num() - 1));

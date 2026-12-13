@@ -129,6 +129,12 @@ public:
 	const TArray<TObjectPtr<const ULevelCoreTile>>& GetCores() const { return Cores; }
 	/** A core stands on Cell. */
 	bool IsCoreCell(const FLevelCell& Cell) const;
+	/** Server: arenas of corridors / normal rooms hosting reward room puzzles. */
+	const TArray<TObjectPtr<ALevelArena>>& GetBlockArenas() const { return BlockArenas; }
+	/** Cells of the spawn point tiles (LevelGenerationRules B4a), on clients too. */
+	const TArray<FLevelCell>& GetSpawnTileCells() const { return SpawnTileCells; }
+	/** World spawn points of a block's tiles and core (B6). */
+	TArray<FTransform> GetSpawnPoints(int32 Block) const { return SpawnPoints.FindRef(Block); }
 	/** Cells with arena decor or a free arena wall spot (for puzzle triggers). */
 	TArray<FLevelCell> GetArenaWallCells() const;
 	/** Server: by the layout's bonus elevators. */
@@ -153,8 +159,12 @@ private:
 	void PickRoomStyles();
 	/** Cores of the biome's tile set placed in the rooms by the level seed; cover leaves their cells (B2, B5). */
 	void PlaceCores();
-	/** The placed cores as pieces, in their room's look. */
+	/** The placed cores as pieces, in their room's look; their spawn points go to SpawnPoints. */
 	void SpawnCores();
+	/** Spawn point tiles on the fight blocks' cells apart from the cores (B4a); their points go to SpawnPoints. */
+	void SpawnPointTiles();
+	/** Adds the spawn points of a spawned point tile / core to its block. */
+	void AddSpawnPoints(int32 Block, const AActor& Piece);
 	/** The style of the arena the piece belongs to; a wall or doorway takes the arena on either side. */
 	/** Look of a room with Style (none = the biome's), the biome's override included (LevelGenerationRules A10). */
 	FLevelVisualTheme GetRoomTheme(const ULevelArenaStyle* Style) const;
@@ -315,6 +325,10 @@ private:
 	TArray<TObjectPtr<const ULevelCoreTile>> Cores;
 
 	TArray<FLevelCorePlacement> CorePlacements;
+
+	TArray<FLevelCell> SpawnTileCells;
+	/** By block: world spawn points of its point tiles and core. */
+	TMap<int32, TArray<FTransform>> SpawnPoints;
 
 	/** By block (LevelRoomStyles::Pick): arenas, normal rooms, shops, reward rooms; nullptr for corridors / elevators. */
 	UPROPERTY(Transient)

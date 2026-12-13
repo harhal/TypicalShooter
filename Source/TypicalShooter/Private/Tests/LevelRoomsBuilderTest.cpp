@@ -80,7 +80,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("A piece per layout piece"), Builder->GetPieces().Num(), LevelRoomPieces::Collect(Layout).Num());
+	TestEqual(TEXT("A piece per layout piece and spawn tile"), Builder->GetPieces().Num(), LevelRoomPieces::Collect(Layout).Num() + Builder->GetSpawnTileCells().Num());
 	TestTrue(TEXT("Pieces are tagged"), Builder->GetPieces()[0]->ActorHasTag(ALevelRoomsBuilder::PieceTag));
 	TestEqual(TEXT("A door slot per layout door"), Builder->GetDoors().Num(), Layout.Doors.Num());
 	int32 DoorActors = 0;

@@ -61,9 +61,9 @@ bool FLevelCoresPointTilesTest::RunTest(const FString& Parameters)
 			const FLevelBlock& Arena = Layout.Blocks[Block];
 			const TArray<FLevelCell> Mine = Spawns.FilterByPredicate([&](const FLevelCell& Cell) { return Layout.GetBlockAt(Cell) == Block; });
 			const FString What = FString::Printf(TEXT("Seed %d block %d"), Seed, Block);
-			if (!Arena.IsArena())
+			if (!LevelRoomPointTiles::IsFightBlock(Layout, Block))
 			{
-				TestEqual(What + TEXT(": spawn tiles only on arenas"), Mine.Num(), 0);
+				TestEqual(What + TEXT(": spawn tiles only on fight blocks (arenas, puzzle hosts)"), Mine.Num(), 0);
 				continue;
 			}
 			++Arenas;
@@ -100,7 +100,7 @@ bool FLevelCoresPointTilesTest::RunTest(const FString& Parameters)
 				LevelRoomPointTiles::PickRewardCells(Layout, {Covered}).ContainsByPredicate([&](const FLevelCell& Cell) { return Layout.GetBlockAt(Cell) == Covered; }));
 		}
 	}
-	TestTrue(TEXT("Arenas were checked"), Arenas > 20);
+	TestTrue(TEXT("Fight blocks were checked"), Arenas > 20);
 	return true;
 }
 

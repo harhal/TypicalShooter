@@ -59,10 +59,10 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 			Missing.Add(GetRoleName(Role));
 		}
 	}
-	// Enemies appear only at spawn points (LevelGenerationRules B6): an arena without a core gets them from spawn tiles.
+	// Enemies appear only at spawn points (LevelGenerationRules B6), of the spawn tiles: without one the grey hatch stands in.
 	if (!Set.Tiles.ContainsByPredicate([](const ULevelTile* Tile) { return Tile && Tile->Role == ELevelTileRole::SpawnPoint && Tile->Weight > 0.f; }))
 	{
-		Issues.Add({ELevelTileIssueSeverity::Warning, TEXT("No Spawn Point tile: arenas without a core have no spawn points, enemies never appear there.")});
+		Issues.Add({ELevelTileIssueSeverity::Warning, TEXT("No Spawn Point tile: enemies appear from the grey spawn hatch on arenas (LevelGenerationRules B4a).")});
 	}
 	if (!Missing.IsEmpty())
 	{

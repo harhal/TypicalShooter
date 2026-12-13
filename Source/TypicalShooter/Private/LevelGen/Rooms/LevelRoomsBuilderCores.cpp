@@ -60,6 +60,7 @@ void ALevelRoomsBuilder::SpawnCores()
 		const FRotator Yaw(0.f, FLevelGeometry::GetFaceYaw(HexFaces::FromIndex(Placement.Rotation)), 0.f);
 		if (AActor* Actor = SpawnPiece(Core->Prefab, FTransform(Yaw, Geometry.GetCellLocation(Placement.Anchor))))
 		{
+			AddSpawnPoints(Placement.Block, *Actor);
 			const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Placement.Block) ? RoomStyles[Placement.Block].Get() : nullptr;
 			FLevelPieceSpawner::ApplyColors(*Actor, GetRoomTheme(Style));
 		}
