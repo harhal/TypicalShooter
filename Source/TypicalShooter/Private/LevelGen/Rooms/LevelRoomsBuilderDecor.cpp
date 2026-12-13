@@ -36,13 +36,18 @@ namespace LevelRoomsBuilderDecor
 				AddIfArena(LevelCells::GetNeighbor(Piece.Cell, Piece.Dir), LevelCells::Opposite(Piece.Dir));
 			}
 		}
-		// Nothing stands in front of a wall niche (PuzzleSlots R6).
+		// Nothing stands in front of a wall niche (PuzzleSlots R6), nor at its back when another arena is behind the wall.
+		auto RemoveWall = [&Walls](const FLevelCell& Cell, const ELevelCellDir Dir)
+		{
+			if (TArray<ELevelCellDir>* CellWalls = Walls.Find(Cell))
+			{
+				CellWalls->Remove(Dir);
+			}
+		};
 		for (const FLevelWallNiche& Niche : Niches)
 		{
-			if (TArray<ELevelCellDir>* CellWalls = Walls.Find(Niche.Cell))
-			{
-				CellWalls->Remove(Niche.Dir);
-			}
+			RemoveWall(Niche.Cell, Niche.Dir);
+			RemoveWall(LevelCells::GetNeighbor(Niche.Cell, Niche.Dir), LevelCells::Opposite(Niche.Dir));
 		}
 		return Walls;
 	}

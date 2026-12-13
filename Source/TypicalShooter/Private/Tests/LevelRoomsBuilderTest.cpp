@@ -196,8 +196,9 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;
-	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f, 1.f, 0.f);
-	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 1.f, 0.f);
+	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f, 1.f);
+	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 1.f);
+	Builder->Rooms.BonusElevatorCount = {0, 0};
 	Builder->Rooms.Puzzles.SecretRoom.Kinds = {{EArenaPuzzleKind::PressButton, 1.f}};
 	Builder->Rooms.Puzzles.SecretRoom.WaveChance = Builder->Rooms.Puzzles.SecretRoom.BossChance = 0.f;
 	Builder->FinishSpawning(FTransform::Identity);
@@ -276,8 +277,9 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->Seed = 5;
-	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f, 0.f, 1.f);
-	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 0.f, 1.f);
+	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f, 0.f);
+	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 0.f);
+	Builder->Rooms.BonusElevatorCount = {8, 8};
 	Builder->Rooms.Puzzles.BonusElevator.Kinds = {{EArenaPuzzleKind::PowerMechanisms, 1.f}};
 	Builder->Rooms.Puzzles.BonusElevator.WaveChance = 1.f;
 	Builder->FinishSpawning(FTransform::Identity);

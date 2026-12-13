@@ -21,8 +21,9 @@ namespace ArenaPuzzlesGenerateTest
 	FLevelRoomsParams MakeParams()
 	{
 		FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-		Params.BigArenaBonuses = FLevelArenaBonusChances(1.f, 1.f, 1.f);
-		Params.SmallArenaBonuses = FLevelArenaBonusChances(1.f, 1.f, 1.f);
+		Params.BigArenaBonuses = FLevelArenaBonusChances(1.f, 1.f);
+		Params.SmallArenaBonuses = FLevelArenaBonusChances(1.f, 1.f);
+		Params.BonusElevatorCount = {8, 8};
 		return Params;
 	}
 

@@ -71,7 +71,8 @@ struct TYPICALSHOOTER_API FLevelSizeRange
 	bool Contains(const int32 Value) const { return Value >= Min && Value <= FMath::Max(Min, Max); }
 };
 
-/** Independent chances of an arena's bonuses (R10); each is opened by a puzzle (ArenaPuzzles R9). */
+/** Independent chances of an arena's bonuses (R10); each is opened by a puzzle (ArenaPuzzles R9). Bonus elevators have a
+    level count instead (FLevelRoomsParams::BonusElevatorCount). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelArenaBonusChances
 {
@@ -85,13 +86,8 @@ struct TYPICALSHOOTER_API FLevelArenaBonusChances
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
 	float SecretRoom = 0.2f;
 
-	/** A second exit through a boss fight. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
-	float BonusElevator = 0.15f;
-
 	FLevelArenaBonusChances() = default;
-	FLevelArenaBonusChances(const float InUpgraded, const float InSecret, const float InElevator)
-		: UpgradedReward(InUpgraded), SecretRoom(InSecret), BonusElevator(InElevator) {}
+	FLevelArenaBonusChances(const float InUpgraded, const float InSecret) : UpgradedReward(InUpgraded), SecretRoom(InSecret) {}
 };
 
 USTRUCT(BlueprintType)
@@ -175,7 +171,11 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	FLevelArenaBonusChances BigArenaBonuses;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
-	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f, 0.3f, 0.2f);
+	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f, 0.3f);
+
+	/** Bonus elevators of the level (LevelGenerationRules A6), at most one per arena; fewer only if no arena has room. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelSizeRange BonusElevatorCount = {1, 2};
 
 	/** Share of normal rooms and big arenas made two layers high where the layer above is free (LevelStructures R11). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))

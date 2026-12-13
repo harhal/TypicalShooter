@@ -156,11 +156,13 @@ bool FLevelRoomsArenaRewardsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Every bonus kind appears"), Counts.Upgraded > 0 && Counts.Secret > 0 && Counts.Elevator > 0);
 
 	FLevelRoomsParams Always = Params;
-	Always.BigArenaBonuses = FLevelArenaBonusChances(1.f, 1.f, 1.f);
-	Always.SmallArenaBonuses = FLevelArenaBonusChances(1.f, 1.f, 1.f);
+	Always.BigArenaBonuses = FLevelArenaBonusChances(1.f, 1.f);
+	Always.SmallArenaBonuses = FLevelArenaBonusChances(1.f, 1.f);
+	Always.BonusElevatorCount = {8, 8};
 	FLevelRoomsParams Never = Params;
-	Never.BigArenaBonuses = FLevelArenaBonusChances(0.f, 0.f, 0.f);
-	Never.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 0.f, 0.f);
+	Never.BigArenaBonuses = FLevelArenaBonusChances(0.f, 0.f);
+	Never.SmallArenaBonuses = FLevelArenaBonusChances(0.f, 0.f);
+	Never.BonusElevatorCount = {0, 0};
 	FLevelRoomLayout Layout;
 	if (TestTrue(TEXT("Plan with every bonus fits"), LevelRoomsTest::BuildWithDoors(1, Always, Layout) || LevelRoomsTest::BuildWithDoors(2, Always, Layout)))
 	{

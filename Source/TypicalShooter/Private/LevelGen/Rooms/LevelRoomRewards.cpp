@@ -4,6 +4,7 @@
 #include "LevelGen/Rooms/LevelRoomShafts.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
+#include "TypicalShooter.h"
 
 namespace LevelRoomRewardsImpl
 {
@@ -11,10 +12,8 @@ namespace LevelRoomRewardsImpl
 	{
 		bool bUpgraded = false;
 		bool bSecret = false;
-		bool bElevator = false;
 		FArenaPuzzleSpec UpgradedPuzzle;
 		FArenaPuzzleSpec SecretPuzzle;
-		FArenaPuzzleSpec ElevatorPuzzle;
 	};
 
 	FRolls Roll(const FLevelRoomsParams& Params, const bool bBig, FRandomStream& Random)
@@ -23,10 +22,8 @@ namespace LevelRoomRewardsImpl
 		FRolls Rolls;
 		Rolls.bUpgraded = Random.FRand() < Chances.UpgradedReward;
 		Rolls.bSecret = Random.FRand() < Chances.SecretRoom;
-		Rolls.bElevator = Random.FRand() < Chances.BonusElevator;
 		Rolls.UpgradedPuzzle = ArenaPuzzles::Roll(Params.Puzzles, ELevelRewardKind::Upgraded, Random);
 		Rolls.SecretPuzzle = ArenaPuzzles::Roll(Params.Puzzles, ELevelRewardKind::Secret, Random);
-		Rolls.ElevatorPuzzle = ArenaPuzzles::Roll(Params.Puzzles, ELevelRewardKind::Elevator, Random);
 		return Rolls;
 	}
 
@@ -123,12 +120,16 @@ namespace LevelRoomRewardsImpl
 		return ArenaPuzzles::GetTriggerKind(Spec.Kind) == EArenaTriggerKind::Button;
 	}
 
+	bool HasButtonPuzzle(const FLevelRoomLayout& Layout, const int32 Arena)
+	{
+		return Layout.Puzzles.ContainsByPredicate([Arena](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Arena == Arena && IsButtonPuzzle(Puzzle.Spec); });
+	}
+
 	/** At most one button puzzle per arena (ArenaPuzzles R12): the later ones take targets / destructibles. */
 	void AvoidRepeatedButtons(FRolls& Rolls, const int32 Variant)
 	{
 		bool bButtons = false;
-		const TPair<bool, FArenaPuzzleSpec*> Puzzles[] = {
-			{Rolls.bUpgraded, &Rolls.UpgradedPuzzle}, {Rolls.bSecret, &Rolls.SecretPuzzle}, {Rolls.bElevator, &Rolls.ElevatorPuzzle}};
+		const TPair<bool, FArenaPuzzleSpec*> Puzzles[] = {{Rolls.bUpgraded, &Rolls.UpgradedPuzzle}, {Rolls.bSecret, &Rolls.SecretPuzzle}};
 		for (const TPair<bool, FArenaPuzzleSpec*>& Puzzle : Puzzles)
 		{
 			if (!Puzzle.Key)
@@ -170,18 +171,71 @@ namespace LevelRoomRewardsImpl
 				AddPuzzle(Layout, Reward, Rolls.SecretPuzzle, INDEX_NONE, Spots, BaseCell, Random);
 			}
 		}
-		if (Rolls.bElevator)
+	}
+
+	/** The arena's ranked cells without rewards and mechanisms on them. */
+	TArray<FLevelCell> FreeSpots(const FLevelRoomLayout& Layout, const int32 Arena, FRandomStream& Random)
+	{
+		TArray<FLevelCell> Spots = RankCells(Layout, Arena, Random);
+		Spots.RemoveAll([&Layout](const FLevelCell& Cell)
 		{
-			const int32 Elevator = LevelRooms::AttachShaft(Layout, Arena, ELevelRoomKind::BonusElevator, Layout.Blocks[Arena].Zone,
-				ELevelDoorState::Elevator, Random);
-			if (Elevator != INDEX_NONE)
-			{
-				Layout.Blocks[Elevator].Owner = Arena;
-				const int32 ElevatorQuality = PuzzleQuality(Quality, Rolls.ElevatorPuzzle, ELevelRewardKind::Elevator);
-				Layout.BonusElevators.Add({Elevator, Arena, ElevatorQuality});
-				const int32 Reward = AddReward(Layout, Layout.GetElevatorCell(Elevator), Arena, ELevelRewardKind::Elevator, ElevatorQuality);
-				AddPuzzle(Layout, Reward, Rolls.ElevatorPuzzle, Elevator, Spots, BaseCell, Random);
-			}
+			return Layout.Rewards.ContainsByPredicate([&Cell](const FLevelRewardSpot& Spot) { return Spot.Cell == Cell; })
+				|| Layout.Mechanisms.ContainsByPredicate([&Cell](const FLevelMechanismSpot& Spot) { return Spot.Cell == Cell; });
+		});
+		return Spots;
+	}
+
+	FLevelCell GetBaseCell(const FLevelRoomLayout& Layout, const int32 Arena)
+	{
+		const FLevelRewardSpot* Base = Layout.Rewards.FindByPredicate([Arena](const FLevelRewardSpot& Spot)
+		{
+			return Spot.Arena == Arena && Spot.Kind == ELevelRewardKind::Base;
+		});
+		return Base ? Base->Cell : Layout.Blocks[Arena].Cells[0];
+	}
+
+	/** A bonus elevator shaft next to Arena with its reward and puzzle; false if no free column touches the arena. */
+	bool PlaceElevator(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Arena, FRandomStream& Random)
+	{
+		FArenaPuzzleSpec Puzzle = ArenaPuzzles::Roll(Params.Puzzles, ELevelRewardKind::Elevator, Random);
+		const int32 Elevator = LevelRooms::AttachShaft(Layout, Arena, ELevelRoomKind::BonusElevator, Layout.Blocks[Arena].Zone,
+			ELevelDoorState::Elevator, Random);
+		if (Elevator == INDEX_NONE)
+		{
+			return false;
+		}
+		if (IsButtonPuzzle(Puzzle) && HasButtonPuzzle(Layout, Arena))
+		{
+			Puzzle.Kind = ArenaPuzzles::WithoutButtons(Puzzle.Kind, Arena);
+		}
+		Layout.Blocks[Elevator].Owner = Arena;
+		const bool bBig = Layout.Blocks[Arena].Kind == ELevelRoomKind::BigArena;
+		const int32 Quality = PuzzleQuality(bBig ? Params.BigArenaQuality : Params.SmallArenaQuality, Puzzle, ELevelRewardKind::Elevator);
+		Layout.BonusElevators.Add({Elevator, Arena, Quality});
+		const int32 Reward = AddReward(Layout, Layout.GetElevatorCell(Elevator), Arena, ELevelRewardKind::Elevator, Quality);
+		TArray<FLevelCell> Spots = FreeSpots(Layout, Arena, Random);
+		AddPuzzle(Layout, Reward, Puzzle, Elevator, Spots, GetBaseCell(Layout, Arena), Random);
+		return true;
+	}
+
+	/** BonusElevatorCount elevators at arenas in random order, at most one per arena (LevelGenerationRules A6). */
+	void PlaceElevators(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const TArray<int32>& Arenas, FRandomStream& Random)
+	{
+		const int32 Wanted = Params.BonusElevatorCount.Roll(Random);
+		TArray<int32> Order = Arenas;
+		for (int32 Index = Order.Num() - 1; Index > 0; --Index)
+		{
+			Order.Swap(Index, Random.RandRange(0, Index));
+		}
+		int32 Placed = 0;
+		for (int32 Index = 0; Index < Order.Num() && Placed < Wanted; ++Index)
+		{
+			Placed += PlaceElevator(Layout, Params, Order[Index], Random) ? 1 : 0;
+		}
+		if (Placed < Wanted)
+		{
+			// Log, not Warning: a short level is valid, and automation treats warnings as failures.
+			UE_LOG(LogTypicalShooter, Log, TEXT("Room level seed %d: %d of %d bonus elevators fit"), Layout.Seed, Placed, Wanted);
 		}
 	}
 }
@@ -190,13 +244,16 @@ namespace LevelRooms
 {
 	void PlaceArenaRewards(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
 	{
+		TArray<int32> Arenas;
 		const int32 BlockCount = Layout.Blocks.Num();
 		for (int32 Arena = 0; Arena < BlockCount; ++Arena)
 		{
 			if (Layout.Blocks[Arena].IsArena() && !Layout.Blocks[Arena].Cells.IsEmpty())
 			{
+				Arenas.Add(Arena);
 				LevelRoomRewardsImpl::PlaceForArena(Layout, Params, Arena, Random);
 			}
 		}
+		LevelRoomRewardsImpl::PlaceElevators(Layout, Params, Arenas, Random);
 	}
 }
