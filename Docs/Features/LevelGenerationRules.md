@@ -345,7 +345,7 @@
 
 ## Этап B: план итераций
 - [x] 1. `ULevelCoreTile`: роль `Core`, отпечаток, повороты отпечатка — тест: `TypicalShooter.LevelCores.Footprint`
-- [ ] 2. Компоненты точек награды / спавна, чтение из класса — тест: `TypicalShooter.LevelCores.CollectPoints`
+- [x] 2. Компоненты точек награды / спавна, чтение из класса — тест: `TypicalShooter.LevelCores.CollectPoints`
 - [ ] 3. Чистая расстановка ядер по комнатам (шанс, места, повороты, сид; комнаты без ядра) — тест: `TypicalShooter.LevelCores.Place`
 - [ ] 4. Стиль комнаты из ядра — тест: `TypicalShooter.Run.RoomStyles.FromCore`
 - [ ] 5. Сборщик ставит ядра (тема стиля), укрытия / колонны / декор обходят их клетки — тест: `TypicalShooter.LevelCores.Built`
@@ -372,11 +372,19 @@
   `LevelCoreFootprint::GetCells`: смещения повёрнуты по часовой на `Steps` × 60° (`LevelCoreFootprint::Rotate`, тот же
   порядок граней, что у `HexFaces::RotateMask`) и сдвинуты к опорной, на её слое. Габариты префаба ядра пока не
   проверяются (итерация 6); в превью тайла ядро стоит как пол.
+- **Точки** (итерация 2, `LevelGen/Tiles/LevelTilePointComponents.h`): `ULevelRewardPointComponent` (жёлтая стрелка) и
+  `ULevelSpawnPointComponent` (красная) — компоненты сцены, их может нести любой префаб тайла; положение — точка, +X —
+  куда смотрит. `LevelTilePoints::Collect(Class)` → `FLevelTilePoints` {`Rewards`, `Spawns`} в системе префаба, без
+  спавна. Обход компонентов класса (нативных и блюпринтовых с переопределениями) — общий `LevelTileComponents::ForEach`,
+  на нём же `LevelTriggerSlots::Collect`.
 
 ## Тесты (этап B)
 - `TypicalShooter.LevelCores.Footprint` — поворот соседа любой грани на ±7 шагов = соседство той же грани со сдвигом,
   6 шагов — тождество, расстояние сохраняется; пустой отпечаток = опорная клетка; треугольник повёрнут на шаг — три
   клетки, связный; новый `ULevelCoreTile` — роль `Core`, его клетки = клетки отпечатка.
+- `TypicalShooter.LevelCores.CollectPoints` — блюпринт: точка награды на приподнятом подиуме, две точки спавна, слот
+  триггера: одна награда (на подиуме, с его смещением), две точки спавна на своих местах, слот — не точка; у `AActor`
+  точек нет.
 
 ## Сейчас в коде (расхождения)
 | # | Правило | Как сейчас |
