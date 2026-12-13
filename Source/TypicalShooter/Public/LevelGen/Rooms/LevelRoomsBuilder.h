@@ -194,6 +194,10 @@ private:
 	void PlanSlotPass(int32 Block, int32 Tier, const TMap<FLevelCell, int32>& CellTiers, const TArray<struct FLevelRoomPiece>& Built,
 		const class FLevelPieceSpawner& Spawner, const TArray<struct FPuzzleSlotDecorOption>& Options, const TArray<const class ULevelTile*>& OptionTiles,
 		const TArray<int32>& PuzzleIndices, TArray<struct FPuzzleSlotNeed>& Rest, TSet<int32>& TakenDecor, FRandomStream& Random);
+	/** The tiles of the block's cells of one tier that may carry trigger slots (decor, pillars, wall niches); DecorOf gets
+	 * the ArenaDecor index of each carrier (INDEX_NONE for pillars / niches). Tier < 0: every tier. */
+	TArray<struct FPuzzleSlotCarrier> GatherSlotCarriers(int32 Block, int32 Tier, const TMap<FLevelCell, int32>& CellTiers,
+		const TArray<struct FLevelRoomPiece>& Built, const class FLevelPieceSpawner& Spawner, TArray<int32>& DecorOf) const;
 	/** One pass of PlanPuzzleSlots: free walls, or the walls of decor with no taken slot (the decor is dropped). */
 	void PlanWallPass(int32 Block, int32 Tier, bool bOnDecor, const TMap<FLevelCell, int32>& CellTiers, const TArray<int32>& PuzzleIndices,
 		TArray<struct FPuzzleSlotNeed>& Rest, TSet<int32>& TakenDecor, FRandomStream& Random);
