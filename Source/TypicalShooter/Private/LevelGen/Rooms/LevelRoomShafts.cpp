@@ -45,7 +45,7 @@ namespace LevelRooms
 		return Column;
 	}
 
-	int32 GetCabArrivalLayer(const FLevelRoomLayout& Layout, const int32 Shaft)
+	int32 GetShaftFarLayer(const FLevelRoomLayout& Layout, const int32 Shaft)
 	{
 		const int32 DoorLayer = Layout.GetElevatorCell(Shaft).Layer;
 		int32 Best = DoorLayer;

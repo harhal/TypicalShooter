@@ -78,8 +78,7 @@ bool FRunBuildExitsTest::RunTest(const FString& Parameters)
 
 	ALevelExit* Exit = Builder->GetExits()[0];
 	const ULevelBiome* Chosen = Exit->GetNextParams().Biome;
-	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
-	Fixture.Tick(0.05f);
+	RunBuildTest::UseFirstExit(Fixture, *Builder);
 	TestEqual(TEXT("Run level number 2"), Builder->GetRunLevelNumber(), 2);
 	TestEqual(TEXT("Level of the second level"), Builder->GetDifficultyLevel(), 20);
 	TestTrue(TEXT("The chosen exit's biome"), Builder->Biome == Chosen);

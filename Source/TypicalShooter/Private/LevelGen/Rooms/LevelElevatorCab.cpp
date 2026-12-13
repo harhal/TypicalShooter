@@ -81,7 +81,7 @@ bool ALevelElevatorCab::IsRiding() const
 
 bool ALevelElevatorCab::IsGateShut() const
 {
-	return FMath::Abs(GetPlatformHeight()) > 1.f;
+	return IsRiding() || FMath::Abs(GetPlatformHeight()) > 1.f;
 }
 
 void ALevelElevatorCab::Tick(const float DeltaSeconds)

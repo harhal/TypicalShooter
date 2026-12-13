@@ -38,8 +38,20 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 		if (Shaft == Layout.Entrance)
 		{
 			// The players arrive: the cab comes from the far end of the shaft (A3).
-			Cab->StartRide((LevelRooms::GetCabArrivalLayer(Layout, Shaft) - Cell.Layer) * Geometry.LayerHeight, 0.f);
+			Cab->StartRide((LevelRooms::GetShaftFarLayer(Layout, Shaft) - Cell.Layer) * Geometry.LayerHeight, 0.f);
 		}
 		ElevatorCabs.Add(Cab);
 	}
+}
+
+float ALevelRoomsBuilder::DepartMainExitCab()
+{
+	ALevelElevatorCab* Cab = ElevatorCabs.Num() > 1 ? ElevatorCabs[1].Get() : nullptr;
+	if (!IsValid(Cab) || !Layout.Blocks.IsValidIndex(Layout.MainExit))
+	{
+		return 0.f;
+	}
+	const int32 DoorLayer = Layout.GetElevatorCell(Layout.MainExit).Layer;
+	Cab->StartRide(Cab->GetPlatformHeight(), (LevelRooms::GetShaftFarLayer(Layout, Layout.MainExit) - DoorLayer) * Geometry.LayerHeight);
+	return Cab->GetRideDuration();
 }

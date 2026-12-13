@@ -45,7 +45,7 @@ public:
 	bool IsRiding() const;
 	/** Seconds the current (or last) ride takes. */
 	float GetRideDuration() const;
-	/** The gate in the doorway is shut: the platform is not at the door's floor. */
+	/** The gate in the doorway is shut: during a ride and while the platform is not at the door's floor. */
 	bool IsGateShut() const;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;

@@ -24,6 +24,7 @@
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
@@ -114,7 +115,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	const int32 FirstSeed = Layout.Seed;
 	TWeakObjectPtr<AActor> OldPiece = Builder->GetPieces()[0];
 	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
-	Fixture.Tick(0.05f);
+	Fixture.Tick(0.05f + Builder->GetElevatorCabs()[1]->GetRideDuration() + 0.1f); // the exit cab leaves first
 	TestEqual(TEXT("Next level"), Builder->GetLevelNumber(), 1);
 	TestEqual(TEXT("Seed = hash(run seed, level, exit)"), Builder->GetLayout().Seed, LevelSeeds::MakeLevelSeed(7, 1, 0));
 	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);

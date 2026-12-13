@@ -11,6 +11,7 @@
 #include "GameFramework/DefaultPawn.h"
 #include "GameFramework/PlayerController.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
@@ -168,7 +169,7 @@ bool FLevelRoomsShaftsCabArrivesTest::RunTest(const FString& Parameters)
 	}
 	ALevelElevatorCab* Cab = Builder->GetElevatorCabs()[0];
 	const FLevelCell DoorCell = Layout.GetElevatorCell(Layout.Entrance);
-	const int32 FromLayer = LevelRooms::GetCabArrivalLayer(Layout, Layout.Entrance);
+	const int32 FromLayer = LevelRooms::GetShaftFarLayer(Layout, Layout.Entrance);
 	TestNotEqual(TEXT("The cab comes from another layer"), FromLayer, DoorCell.Layer);
 	TestTrue(TEXT("The arrival layer is in the shaft"), Layout.Blocks[Layout.Entrance].Cells.Contains(FLevelCell(DoorCell.Hex, FromLayer)));
 	const float Offset = (FromLayer - DoorCell.Layer) * Builder->GetGeometry().LayerHeight;
@@ -188,6 +189,42 @@ bool FLevelRoomsShaftsCabArrivesTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("The exit cab waits at its door"), ExitCab->IsRiding());
 	TestEqual(TEXT("The exit cab at the door's floor"), ExitCab->GetPlatformHeight(), 0.f, 0.1f);
 	TestFalse(TEXT("The exit's doorway is open"), IsDoorwayShut(World, *Builder, Layout.MainExit, *ExitCab));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsShaftsCabDepartsTest, "TypicalShooter.LevelRooms.Shafts.CabDeparts", LevelRoomsTest::Flags)
+bool FLevelRoomsShaftsCabDepartsTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsShaftsBuiltTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	APawn* Player = nullptr;
+	ALevelRoomsBuilder* Builder = SpawnWithPlayer(World, Player);
+	if (!TestEqual(TEXT("A cab per shaft"), Builder->GetElevatorCabs().Num(), 2))
+	{
+		return false;
+	}
+	Fixture.Tick(Builder->GetElevatorCabs()[0]->GetRideDuration() + 0.2f);
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	const int32 FirstSeed = Layout.Seed;
+	const int32 ToLayer = LevelRooms::GetShaftFarLayer(Layout, Layout.MainExit);
+	const float Offset = (ToLayer - Layout.GetElevatorCell(Layout.MainExit).Layer) * Builder->GetGeometry().LayerHeight;
+	ALevelElevatorCab* Cab = Builder->GetElevatorCabs()[1];
+
+	IPlayerInteractive::Execute_Interact(Builder->GetExits()[0], EInteractionType::Open);
+	Fixture.Tick(0.05f);
+	TestTrue(TEXT("The exit cab leaves"), Cab->IsRiding());
+	TestEqual(TEXT("Still the same level while it rides"), Builder->GetLevelNumber(), 0);
+	TestEqual(TEXT("The same layout"), Builder->GetLayout().Seed, FirstSeed);
+	TestTrue(TEXT("Its doorway is shut"), Cab->IsGateShut());
+	const float Duration = Cab->GetRideDuration();
+	Fixture.Tick(Duration * 0.5f);
+	TestTrue(TEXT("Towards the far end of the shaft"), Offset * Cab->GetPlatformHeight() > 0.f);
+
+	Fixture.Tick(Duration * 0.5f + 0.2f);
+	TestEqual(TEXT("The next level once the ride is over"), Builder->GetLevelNumber(), 1);
+	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);
+	TestTrue(TEXT("The new entrance cab rides in"), Builder->GetElevatorCabs().Num() == 2 && Builder->GetElevatorCabs()[0]->IsRiding());
 	return true;
 }
 
