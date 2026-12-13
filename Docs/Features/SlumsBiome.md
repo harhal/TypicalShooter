@@ -40,7 +40,7 @@
 
 ## План итераций
 - [x] 1. Тег `LevelTheme.Keep`: тема не трогает помеченные меши — тест `TypicalShooter.LevelTiles.ThemeKeepsTagged`
-- [ ] 2. `KitParts` у `ALevelGreyBox` — тест `TypicalShooter.LevelTiles.KitPartsBuilt`
+- [x] 2. `KitParts` у `ALevelGreyBox` — тест `TypicalShooter.LevelTiles.KitPartsBuilt`
 - [ ] 3. `M_LevelTheme_Textured` + инстансы пака, стиль `DA_TileStyle_Slums` — проверка: стиль без ошибок `CheckStyle`, скриншот превью стиля
 - [ ] 4. Стены, проёмы, полы, рампа, полосы, скос, перила, решётка трущоб — тест `TypicalShooter.LevelTiles.SlumsSetValid`, скриншот мастерской
 - [ ] 5. Декор, угловой декор, ниши, колонна, стена с нишей, точки врагов / награды — тот же тест, скриншот
@@ -53,6 +53,9 @@
 - Тег `FLevelVisualTheme::KeepMaterialTag` (`LevelTheme.Keep`): `FLevelPieceSpawner::ApplyTheme` / `ApplyColors`
   ([LevelPieceSpawnerTheme.cpp](../../Source/TypicalShooter/Private/LevelGen/Rooms/LevelPieceSpawnerTheme.cpp)) пропускают
   меш-компоненты с ним — ни материала роли, ни динамических инстансов с цветами.
+- `FLevelKitPart` ([LevelKitPart.h](../../Source/TypicalShooter/Public/LevelGen/GreyBox/LevelKitPart.h)) {меш, трансформ,
+  `bKeepMaterial`, `bCollision`}; `ALevelGreyBox::KitParts` строятся после `BuildGeometry` и пересоздаются вместе с
+  серыми коробками. Сохраняемая деталь получает тег `LevelTheme.Keep`; коллизия — BlockAll или никакой.
 
 ## Настройка контента
 _Заполняется по итерациям._
@@ -60,6 +63,8 @@ _Заполняется по итерациям._
 ## Тесты
 - `TypicalShooter.LevelTiles.ThemeKeepsTagged` — голый мир: помеченный меш сохраняет свой материал, непомеченный
   получает материал роли (динамический инстанс с цветом).
+- `TypicalShooter.LevelTiles.KitPartsBuilt` — голый мир: по компоненту на деталь, трансформ, тег, коллизия; пересборка
+  не дублирует детали.
 
 ## Ограничения и грабли
 - Пак реалистичный (текстуры до 8K, сотни–тысячи треугольников на проп) — временное решение, см. «Что это».
