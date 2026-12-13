@@ -231,7 +231,8 @@
   малая) получает `FLevelRewardSpot` вида `Base` на самой «внутренней» клетке (не у двери; качество —
   `BigArenaQuality` / `SmallArenaQuality`, ранг редкости), затем бросает улучшенную награду (`FLevelArenaBonusChances`,
   отдельно для больших и малых); доп. лифты и комнаты с наградой — после всех арен, `BonusElevatorCount` /
-  `RewardRoomCount` на уровень (лифты по одному у арен в случайном порядке, комнаты — по кругу): `Upgraded` — на другой клетке, `+BonusQualityStep`; комната с наградой — блок `Secret` в
+  `RewardRoomCount` на уровень (лифты по одному у арен в случайном порядке, комнаты — по кругу, с долей `SideRewardRoomShare` у коридоров / обычных
+  комнат; награда и головоломка принадлежат блоку-хозяину, `FLevelRewardSpot::Block` / `FLevelArenaPuzzle::Block`): `Upgraded` — на другой клетке, `+BonusQualityStep`; комната с наградой — блок `Secret` в
   1 клетку у арены с дверью `Secret`, внутри награда `Secret`; доп. лифт — блок `BonusElevator` с дверью `Elevator`, запись
   `FLevelBonusElevator` (качество `+ElevatorQualityStep`, доп. волна с шага `ElevatorExtraWaveStep`), награда `Elevator`
   внутри и механизмы (`ElevatorMechanismsByStep`, на свободных клетках арены, ключи — как у дверей). Нет свободной клетки

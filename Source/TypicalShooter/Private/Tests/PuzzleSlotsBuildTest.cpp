@@ -116,7 +116,7 @@ namespace PuzzleSlotsBuildTest
 			for (const AArenaPuzzleTrigger* Trigger : Puzzle->Triggers)
 			{
 				const FLevelCell Cell = Builder.GetGeometry().FindCell(Trigger->GetActorLocation() + FVector(0.0, 0.0, 1.0));
-				Test.TestEqual(FString::Printf(TEXT("%s: in its arena"), Case), Layout.GetBlockAt(Cell), Layout.Puzzles[Index].Arena);
+				Test.TestEqual(FString::Printf(TEXT("%s: in its arena"), Case), Layout.GetBlockAt(Cell), Layout.Puzzles[Index].Block);
 				Test.TestTrue(FString::Printf(TEXT("%s: buttons"), Case), Trigger->IsA<AArenaButtonTrigger>());
 			}
 		}

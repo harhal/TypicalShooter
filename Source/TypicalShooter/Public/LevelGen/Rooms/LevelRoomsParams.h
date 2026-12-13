@@ -178,6 +178,11 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelSizeRange RewardRoomCount = {2, 3};
 
+	/** Share of the reward rooms opening from a corridor or a normal room instead of an arena (LevelGenerationRules A6, A7);
+	    the other kind of block takes the room when one kind has no room. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
+	float SideRewardRoomShare = 0.5f;
+
 	/** Share of normal rooms and big arenas made two layers high where the layer above is free (LevelStructures R11). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
 	float TallRoomChance = 0.35f;

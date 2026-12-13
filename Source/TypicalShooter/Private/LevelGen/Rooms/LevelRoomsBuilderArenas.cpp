@@ -72,7 +72,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
 		// Base and secret rewards come with the first fight (the secret one behind its wall); the upgraded one with its
 		// puzzle, an elevator's after its boss.
-		if (Reward.Arena == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
+		if (Reward.Block == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
 		{
 			Arena->Rewards.Add({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index)});
 		}
@@ -110,7 +110,7 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	Random.RandRange(0, FMath::Max(0, Biome->Rooms.ArenaWavePool.Num() - 1));
 	const int32 RewardIndex = Layout.Rewards.IndexOfByPredicate([&Spot](const FLevelRewardSpot& Reward)
 	{
-		return Reward.Arena == Spot.Arena && Reward.Kind == ELevelRewardKind::Elevator;
+		return Reward.Block == Spot.Arena && Reward.Kind == ELevelRewardKind::Elevator;
 	});
 	Elevator->Reward = {Geometry.GetCellLocation(Cell), Spot.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, RewardIndex)};
 	Elevator->LootTable = Biome->LootTable;

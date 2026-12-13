@@ -17,6 +17,7 @@ namespace ArenaPuzzlesButtonsTest
 		Params.BigArenaBonuses = FLevelArenaBonusChances(1.f);
 		Params.SmallArenaBonuses = FLevelArenaBonusChances(1.f);
 		Params.RewardRoomCount = {8, 8};
+		Params.SideRewardRoomShare = 0.f; // reward rooms at arenas first
 		Params.BonusElevatorCount = {8, 8};
 		for (FArenaPuzzleChances* Chances : {&Params.Puzzles.UpgradedReward, &Params.Puzzles.SecretRoom, &Params.Puzzles.BonusElevator})
 		{
@@ -29,7 +30,7 @@ namespace ArenaPuzzlesButtonsTest
 	{
 		return Layout.Puzzles.FilterByPredicate([Arena](const FLevelArenaPuzzle& Puzzle)
 		{
-			return Puzzle.Arena == Arena && ArenaPuzzles::GetTriggerKind(Puzzle.Spec.Kind) == EArenaTriggerKind::Button;
+			return Puzzle.Block == Arena && ArenaPuzzles::GetTriggerKind(Puzzle.Spec.Kind) == EArenaTriggerKind::Button;
 		}).Num();
 	}
 
@@ -39,7 +40,7 @@ namespace ArenaPuzzlesButtonsTest
 		int32 Crowded = 0;
 		for (int32 Arena = 0; Arena < Layout.Blocks.Num(); ++Arena)
 		{
-			const int32 Puzzles = Layout.Puzzles.FilterByPredicate([Arena](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Arena == Arena; }).Num();
+			const int32 Puzzles = Layout.Puzzles.FilterByPredicate([Arena](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Block == Arena; }).Num();
 			Crowded += Puzzles > 1 ? 1 : 0;
 			Test.TestTrue(FString::Printf(TEXT("Seed %d arena %d: at most one button puzzle"), Layout.Seed, Arena),
 				CountButtonPuzzles(Layout, Arena) <= 1);

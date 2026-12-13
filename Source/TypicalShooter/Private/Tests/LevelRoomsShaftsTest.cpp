@@ -128,7 +128,7 @@ bool FLevelRoomsShaftsBonusElevatorTest::RunTest(const FString& Parameters)
 				Layout.GetDoorsOf(Elevator.Block).IsEmpty() ? INDEX_NONE : Layout.GetDoorsOf(Elevator.Block)[0]);
 			const FLevelRewardSpot* Reward = Layout.Rewards.FindByPredicate([&Elevator](const FLevelRewardSpot& Spot)
 			{
-				return Spot.Arena == Elevator.Arena && Spot.Kind == ELevelRewardKind::Elevator;
+				return Spot.Block == Elevator.Arena && Spot.Kind == ELevelRewardKind::Elevator;
 			});
 			TestTrue(FString::Printf(TEXT("Seed %d: the boss reward lies at the door's layer"), Seed),
 				Reward && Reward->Cell == Layout.GetElevatorCell(Elevator.Block));

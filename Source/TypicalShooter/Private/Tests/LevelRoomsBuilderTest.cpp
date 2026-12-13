@@ -199,6 +199,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f);
 	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f);
 	Builder->Rooms.RewardRoomCount = {8, 8};
+	Builder->Rooms.SideRewardRoomShare = 0.f; // reward rooms at arenas first
 	Builder->Rooms.BonusElevatorCount = {0, 0};
 	Builder->Rooms.Puzzles.SecretRoom.Kinds = {{EArenaPuzzleKind::PressButton, 1.f}};
 	Builder->Rooms.Puzzles.SecretRoom.WaveChance = Builder->Rooms.Puzzles.SecretRoom.BossChance = 0.f;
@@ -223,7 +224,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 		Layout.GetDoorsOf(ArenaBlock).FilterByPredicate([&](int32 Door) { return Layout.Doors[Door].State == ELevelDoorState::Arena; }).Num());
 	const int32 RewardCount = Layout.Rewards.FilterByPredicate([&](const FLevelRewardSpot& Reward)
 	{
-		return Reward.Arena == ArenaBlock && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret);
+		return Reward.Block == ArenaBlock && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret);
 	}).Num();
 	TestEqual(TEXT("The arena carries its base and secret rewards"), Arena->Rewards.Num(), RewardCount);
 	TestEqual(TEXT("Waves from the biome's pool"), Arena->Waves.Num(), 1);
@@ -242,7 +243,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Clearing alone leaves the secret wall shut"), SecretDoor->IsUnsealed());
 	const int32 PuzzleIndex = Layout.Puzzles.IndexOfByPredicate([&](const FLevelArenaPuzzle& Puzzle)
 	{
-		return Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Secret && Puzzle.Arena == ArenaBlock;
+		return Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Secret && Puzzle.Block == ArenaBlock;
 	});
 	if (TestTrue(TEXT("The secret room has a puzzle"), Builder->GetPuzzles().IsValidIndex(PuzzleIndex)))
 	{

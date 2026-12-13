@@ -134,7 +134,8 @@ enum class ELevelRewardKind : uint8
 struct TYPICALSHOOTER_API FLevelRewardSpot
 {
 	FLevelCell Cell;
-	int32 Arena = INDEX_NONE;
+	/** The block it belongs to: an arena, or the corridor / normal room a side reward room opens from (LevelGenerationRules A6). */
+	int32 Block = INDEX_NONE;
 	ELevelRewardKind Kind = ELevelRewardKind::Base;
 	/** Rarity rank of the reward (0 = the most common). */
 	int32 Quality = 0;
@@ -148,10 +149,11 @@ struct TYPICALSHOOTER_API FLevelBonusElevator
 	int32 Quality = 0;
 };
 
-/** The puzzle opening an above-base reward of an arena (ArenaPuzzles R3, R9). */
+/** The puzzle opening an above-base reward of a block (ArenaPuzzles R3, R9; LevelGenerationRules A7). */
 struct TYPICALSHOOTER_API FLevelArenaPuzzle
 {
-	int32 Arena = INDEX_NONE;
+	/** The block whose reward it opens and whose slots / cells hold its triggers: an arena, a corridor or a normal room. */
+	int32 Block = INDEX_NONE;
 	/** Index into FLevelRoomLayout::Rewards. */
 	int32 Reward = INDEX_NONE;
 	/** Spec.TriggerCount triggers as rolled; the builder places them into tile slots of the arena (PuzzleSlots R7). */

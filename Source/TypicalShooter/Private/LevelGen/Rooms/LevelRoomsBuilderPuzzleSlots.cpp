@@ -116,7 +116,7 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 		{
 			const FLevelArenaPuzzle& Puzzle = Layout.Puzzles[Index];
 			const EArenaTriggerKind Kind = ArenaPuzzles::GetTriggerKind(Puzzle.Spec.Kind);
-			if (Puzzle.Arena == Block && Kind != EArenaTriggerKind::Mechanism)
+			if (Puzzle.Block == Block && Kind != EArenaTriggerKind::Mechanism)
 			{
 				ArenaPuzzles.Add(Index);
 				Needs.Add({Kind, Puzzle.Spec.TriggerCount});

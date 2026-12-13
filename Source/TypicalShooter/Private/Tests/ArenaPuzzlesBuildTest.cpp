@@ -90,7 +90,7 @@ bool FArenaPuzzlesBuildTest::RunTest(const FString& Parameters)
 		{
 			TestTrue(TEXT("Buttons"), Puzzle->Triggers[Trigger]->IsA<AArenaButtonTrigger>());
 			TestEqual(TEXT("In its arena"), Layout.GetBlockAt(Geometry.FindCell(Puzzle->Triggers[Trigger]->GetActorLocation() + FVector(0.f, 0.f, 1.f))),
-				Spot.Arena);
+				Spot.Block);
 		}
 		TestEqual(TEXT("Lamps over its reward cell"), Geometry.FindCell(Puzzle->GetActorLocation() - FVector(0.f, 0.f, 200.f)), Layout.Rewards[Spot.Reward].Cell);
 		TestTrue(TEXT("Lamps up in the air"), Puzzle->GetActorLocation().Z > Geometry.GetCellLocation(Layout.Rewards[Spot.Reward].Cell).Z + 100.f);

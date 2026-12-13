@@ -64,7 +64,7 @@ void ALevelRoomsBuilder::SetUpPuzzles()
 AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 {
 	const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
-	ALevelArena* Arena = FindArena(Spot.Arena);
+	ALevelArena* Arena = FindArena(Spot.Block);
 	const FTransform Transform = GetLampTransform(Spot);
 	UClass* Class = Biome->Rooms.PuzzleClass.IsNull() ? AArenaPuzzle::StaticClass() : Biome->Rooms.PuzzleClass.LoadSynchronous();
 	AArenaPuzzle* Puzzle = GetWorld()->SpawnActorDeferred<AArenaPuzzle>(Class ? Class : AArenaPuzzle::StaticClass(), Transform, this);
@@ -75,7 +75,7 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 	{
 		for (const FTransform& Place : PuzzleTriggerSpots[Index])
 		{
-			if (AArenaPuzzleTrigger* Trigger = SpawnTrigger(Kind, Place, Spot.Arena))
+			if (AArenaPuzzleTrigger* Trigger = SpawnTrigger(Kind, Place, Spot.Block))
 			{
 				Puzzle->Triggers.Add(Trigger);
 			}
@@ -127,7 +127,7 @@ FTransform ALevelRoomsBuilder::GetLampTransform(const FLevelArenaPuzzle& Puzzle)
 {
 	const FLevelRewardSpot& Reward = Layout.Rewards[Puzzle.Reward];
 	const int32 DoorIndex = Reward.Kind == ELevelRewardKind::Upgraded ? INDEX_NONE
-		: LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Puzzle.Arena);
+		: LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Puzzle.Block);
 	if (!Layout.Doors.IsValidIndex(DoorIndex))
 	{
 		return FTransform(Geometry.GetCellLocation(Reward.Cell) + FVector(0.f, 0.f, RewardLampHeight));
@@ -162,14 +162,14 @@ void ALevelRoomsBuilder::OnPuzzleSolved(const int32 Index)
 	const FLevelRewardSpot& Reward = Layout.Rewards[Spot.Reward];
 	if (Reward.Kind == ELevelRewardKind::Upgraded)
 	{
-		if (ALevelArena* Arena = FindArena(Spot.Arena))
+		if (ALevelArena* Arena = FindArena(Spot.Block))
 		{
 			Arena->SpawnReward({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Spot.Reward)});
 		}
 	}
 	else if (Reward.Kind == ELevelRewardKind::Secret)
 	{
-		const int32 DoorIndex = LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Spot.Arena);
+		const int32 DoorIndex = LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Spot.Block);
 		if (Doors.IsValidIndex(DoorIndex) && IsValid(Doors[DoorIndex]))
 		{
 			Doors[DoorIndex]->Unseal();
