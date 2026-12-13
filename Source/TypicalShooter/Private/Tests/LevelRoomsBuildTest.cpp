@@ -47,7 +47,13 @@ bool FLevelRoomsPiecesTest::RunTest(const FString& Parameters)
 			Cells += Block.Cells.Num();
 		}
 		const int32 Stairs = Layout.Doors.FilterByPredicate([](const FLevelDoor& Door) { return LevelCells::IsVertical(Door.Dir); }).Num();
-		TestEqual(FString::Printf(TEXT("Seed %d: a floor per cell but the upper stair cells"), Seed), Count(ELevelRoomPieceKind::Floor), Cells - Stairs);
+		int32 ShaftCellsAboveBottom = 0;
+		for (const FLevelBlock& Block : Layout.Blocks)
+		{
+			ShaftCellsAboveBottom += Block.IsShaft() ? Block.Cells.Num() - 1 : 0;
+		}
+		TestEqual(FString::Printf(TEXT("Seed %d: a floor per cell but the upper stair cells and a shaft's upper cells"), Seed),
+			Count(ELevelRoomPieceKind::Floor), Cells - Stairs - ShaftCellsAboveBottom);
 		const int32 Lifts = Layout.Doors.FilterByPredicate([](const FLevelDoor& Door) { return Door.bLift; }).Num();
 		TestEqual(FString::Printf(TEXT("Seed %d: a ramp per stairs but lift shafts"), Seed), Count(ELevelRoomPieceKind::Ramp), Stairs - Lifts);
 		TestEqual(FString::Printf(TEXT("Seed %d: a doorway per door on a face"), Seed), Count(ELevelRoomPieceKind::Doorway), Layout.Doors.Num() - Stairs);

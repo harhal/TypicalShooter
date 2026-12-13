@@ -20,6 +20,7 @@ class ALevelArena;
 class ALevelBonusElevator;
 class ALevelDoor;
 class ALevelLift;
+class ALevelElevatorCab;
 class ALevelCover;
 class ALevelShopOffer;
 class ALevelExit;
@@ -109,6 +110,8 @@ public:
 	const TArray<TObjectPtr<ALevelDoor>>& GetDoors() const { return Doors; }
 	/** Server: a lift per lift stairs (LevelStructures R2a), in layout door order. */
 	const TArray<TObjectPtr<ALevelLift>>& GetLifts() const { return Lifts; }
+	/** Server: the cabs of the entrance and the main exit shafts, in this order (LevelGenerationRules A2). */
+	const TArray<TObjectPtr<ALevelElevatorCab>>& GetElevatorCabs() const { return ElevatorCabs; }
 	/** Server: a cover actor per layout cover (LevelStructures R4), in layout order. */
 	const TArray<TObjectPtr<ALevelCover>>& GetCovers() const { return Covers; }
 	/** Server: the shop's offers (LevelStructures R9). */
@@ -162,6 +165,8 @@ private:
 	void SetUpDoors();
 	/** Server: a lift in every lift shaft (LevelStructures R2a). */
 	void SetUpLifts();
+	/** Server: a cab at the door's layer of the entrance and the main exit shafts (LevelGenerationRules A2). */
+	void SetUpElevatorCabs();
 	/** Server: cover on the arenas (LevelStructures R4). */
 	void SetUpCover();
 	/** Class and place of Layout.Covers[Index]: a pillar from a pillar tile if there is one (PuzzleSlots R4). */
@@ -231,6 +236,9 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelLift>> Lifts;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelElevatorCab>> ElevatorCabs;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelCover>> Covers;

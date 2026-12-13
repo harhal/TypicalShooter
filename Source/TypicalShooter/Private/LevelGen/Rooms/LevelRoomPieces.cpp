@@ -80,7 +80,9 @@ namespace LevelRoomPiecesImpl
 		const FLevelCell OtherEnd = Stairs ? (Stairs->Cell == Cell ? Stairs->GetOtherCell() : Stairs->Cell) : Cell;
 		const bool bUpperStairs = Stairs && OtherEnd.Layer < Cell.Layer;
 		const bool bLowerStairs = Stairs && OtherEnd.Layer > Cell.Layer;
-		if (!bUpperStairs)
+		// An elevator shaft (LevelGenerationRules A2) has a floor only at its bottom: the cab carries pawns.
+		const bool bInShaft = Layout.Blocks[Block].IsShaft() && Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, ELevelCellDir::Down)) == Block;
+		if (!bUpperStairs && !bInShaft)
 		{
 			Pieces.Add({Layout.IsGrate(Cell) ? ELevelRoomPieceKind::Grate : ELevelRoomPieceKind::Floor, Cell, ELevelCellDir::Right, Kind});
 		}

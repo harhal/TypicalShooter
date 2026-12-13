@@ -47,7 +47,8 @@ struct TYPICALSHOOTER_API FLevelRoomPiece
 namespace LevelRoomPieces
 {
 	/**
-	 * Every piece of Layout: a floor per cell (none over a ramp: the upper stair cell is open), a ramp per lower stair
+	 * Every piece of Layout: a floor per cell (none over a ramp: the upper stair cell is open; an elevator shaft only at its
+	 * bottom), a ramp per lower stair
 	 * cell, and one wall or doorway per face between different blocks or a block and the outside (faces inside a block
 	 * stay open). Doorways are listed from their door's cell. Corridor cells but stair cells get a stripe to every face
 	 * open to their corridor and to every door on a face.
