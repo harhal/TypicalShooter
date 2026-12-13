@@ -31,6 +31,10 @@ enum class ELevelTileRole : uint8
 	WallNiche,
 	/** A room core (ULevelCoreTile): a multi-cell structure a room's role picks (LevelGenerationRules B1). */
 	Core,
+	/** A floor prop on an arena cell enemies appear from (a hatch, a portal); carries spawn points (LevelGenerationRules B4a). */
+	SpawnPoint,
+	/** A prop on a reward's cell the reward container stands on (a podium, an altar, a safe); carries a reward point (B4a). */
+	RewardPoint,
 };
 
 UCLASS(BlueprintType)

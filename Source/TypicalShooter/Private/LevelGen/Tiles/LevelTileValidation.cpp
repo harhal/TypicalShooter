@@ -79,6 +79,19 @@ namespace LevelTileValidationPrivate
 		}
 	}
 
+	/** A point tile without its point is never of use (LevelGenerationRules B4a). */
+	void CheckPointTile(const ULevelTile& Tile, const FLevelTileMeasure& Measure, TArray<FLevelTileIssue>& Issues)
+	{
+		if (Tile.Role == ELevelTileRole::SpawnPoint && Measure.Points.Spawns.IsEmpty())
+		{
+			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("A spawn point tile needs a spawn point component: enemies appear there."));
+		}
+		if (Tile.Role == ELevelTileRole::RewardPoint && Measure.Points.Rewards.IsEmpty())
+		{
+			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("A reward point tile needs a reward point component: the reward stands there."));
+		}
+	}
+
 	void CheckGeometry(const ULevelTile& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
 	{
 		if (!Measure.Bounds.IsValid)
@@ -121,6 +134,7 @@ TArray<FLevelTileIssue> LevelTileValidation::Check(const ULevelTile& Tile, const
 	{
 		CheckGeometry(Tile, *Measure, Geometry, Issues);
 		CheckSlots(Tile, *Measure, Geometry, Issues);
+		CheckPointTile(Tile, *Measure, Issues);
 	}
 	return Issues;
 }

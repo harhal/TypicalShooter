@@ -89,6 +89,20 @@ bool FLevelTilesCoreValidationTest::RunTest(const FString& Parameters)
 	ULevelCoreTile* Pedestal = MakeCore(ELevelRoomKind::Secret);
 	TestEqual(TEXT("So is a reward room core"), Count(LevelTileValidation::Check(*Pedestal, &NoReward, Geometry), ESeverity::Error), 1);
 
+	// Point tiles apart from cores (B4a) need their point.
+	ULevelTile* Hatch = NewObject<ULevelTile>();
+	Hatch->Role = ELevelTileRole::SpawnPoint;
+	Hatch->Prefab = AActor::StaticClass();
+	FLevelTileMeasure Flat;
+	Flat.Bounds = FBox(FVector(-200.0, -200.0, -5.0), FVector(200.0, 200.0, 10.0));
+	TestEqual(TEXT("A spawn tile without a spawn point is an error"), Count(LevelTileValidation::Check(*Hatch, &Flat, Geometry), ESeverity::Error), 1);
+	Flat.Points.Spawns.Add(FTransform(FVector(0.0, 0.0, 10.0)));
+	TestEqual(TEXT("With one it is fine"), LevelTileValidation::Check(*Hatch, &Flat, Geometry).Num(), 0);
+	ULevelTile* Podium = NewObject<ULevelTile>();
+	Podium->Role = ELevelTileRole::RewardPoint;
+	Podium->Prefab = AActor::StaticClass();
+	TestEqual(TEXT("A reward tile without a reward point is an error"), Count(LevelTileValidation::Check(*Podium, &Flat, Geometry), ESeverity::Error), 1);
+
 	ULevelCoreTile* InCorridor = MakeCore(ELevelRoomKind::Corridor);
 	TestEqual(TEXT("Corridor kind is a warning"), Count(LevelTileValidation::Check(*InCorridor, nullptr, Geometry), ESeverity::Warning), 1);
 	ULevelCoreTile* EmptyStyle = MakeCore(ELevelRoomKind::BigArena);

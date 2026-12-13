@@ -52,6 +52,9 @@ bool FLevelTilesCheckSetTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Floor has one"), HasWarning(Issues, TEXT("Floor")));
 	TestFalse(TEXT("Optional roles are not asked for"), HasWarning(Issues, TEXT("Niche")) || HasWarning(Issues, TEXT("Railing")));
 	TestTrue(TEXT("Empty entries"), HasWarning(Issues, TEXT("empty")));
+	TestTrue(TEXT("No spawn point tile: arenas without a core have no spawn points"), HasWarning(Issues, TEXT("Spawn Point")));
+	AddTile(*Set, ELevelTileRole::SpawnPoint);
+	TestFalse(TEXT("With one, no such warning"), HasWarning(LevelTileValidation::CheckSet(*Set), TEXT("Spawn Point")));
 	TestFalse(TEXT("No errors"), Issues.ContainsByPredicate([](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Error; }));
 
 	FDataValidationContext Context;

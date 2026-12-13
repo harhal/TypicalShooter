@@ -41,6 +41,10 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 		return FBox(FVector(-Apothem - Spare, -HalfFace, -Spare), FVector(Spare, HalfFace, Layer + Spare));
 	case ELevelTileRole::Decor:
 		return FBox(FVector(-Apothem / 2.0, -HalfFace, -Spare), FVector(Apothem * (1.0 - DecorWallShare) + Spare, HalfFace, Layer + Spare));
+	case ELevelTileRole::SpawnPoint:
+	case ELevelTileRole::RewardPoint:
+		// On the cell's floor, up to a layer.
+		return FBox(-Cell - FVector(0.0, 0.0, Spare), Cell + FVector(0.0, 0.0, Layer + Spare));
 	case ELevelTileRole::Pillar:
 	{
 		const double Half = Geometry.TileSize / 4.0;

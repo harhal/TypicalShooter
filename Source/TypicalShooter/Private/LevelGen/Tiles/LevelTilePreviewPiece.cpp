@@ -60,6 +60,8 @@ FLevelRoomPiece LevelTilePreviewPiece::Make(const ELevelTileRole Role, const ELe
 		Piece.Kind = ELevelRoomPieceKind::Wall; break;
 	case ELevelTileRole::Pillar:
 	case ELevelTileRole::Core:
+	case ELevelTileRole::SpawnPoint:
+	case ELevelTileRole::RewardPoint:
 		Piece.Kind = ELevelRoomPieceKind::Floor; break;
 	case ELevelTileRole::Railing: Piece.Kind = ELevelRoomPieceKind::Railing; break;
 	case ELevelTileRole::Doorway: Piece.Kind = ELevelRoomPieceKind::Doorway; Piece.Door = 0; break;

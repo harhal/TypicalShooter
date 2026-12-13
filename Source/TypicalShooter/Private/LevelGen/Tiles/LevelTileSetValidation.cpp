@@ -15,7 +15,8 @@ namespace LevelTileSetValidationPrivate
 
 	const ELevelTileRole AllRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Ramp, ELevelTileRole::Wall, ELevelTileRole::Doorway,
 		ELevelTileRole::Stripe, ELevelTileRole::DoorStripe, ELevelTileRole::Chamfer, ELevelTileRole::Railing, ELevelTileRole::Grate,
-		ELevelTileRole::Niche, ELevelTileRole::Decor, ELevelTileRole::Pillar, ELevelTileRole::WallNiche};
+		ELevelTileRole::Niche, ELevelTileRole::Decor, ELevelTileRole::Pillar, ELevelTileRole::WallNiche, ELevelTileRole::Core,
+		ELevelTileRole::SpawnPoint, ELevelTileRole::RewardPoint};
 
 	FString GetRoleName(const ELevelTileRole Role)
 	{
@@ -57,6 +58,11 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 		{
 			Missing.Add(GetRoleName(Role));
 		}
+	}
+	// Enemies appear only at spawn points (LevelGenerationRules B6): an arena without a core gets them from spawn tiles.
+	if (!Set.Tiles.ContainsByPredicate([](const ULevelTile* Tile) { return Tile && Tile->Role == ELevelTileRole::SpawnPoint && Tile->Weight > 0.f; }))
+	{
+		Issues.Add({ELevelTileIssueSeverity::Warning, TEXT("No Spawn Point tile: arenas without a core have no spawn points, enemies never appear there.")});
 	}
 	if (!Missing.IsEmpty())
 	{
