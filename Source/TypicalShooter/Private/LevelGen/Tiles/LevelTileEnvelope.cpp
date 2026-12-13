@@ -2,6 +2,8 @@
 
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 
+#include "LevelGen/Tiles/LevelCoreTile.h"
+
 namespace LevelTileEnvelopePrivate
 {
 	/** A chamfer prefab is 100 cm long (scaled to the chamfer by the builder). */
@@ -48,4 +50,26 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 		// Wall, doorway, railing, wall niche: on the face.
 		return FBox(FVector(-WallHalfThickness, -HalfFace, -Spare), FVector(WallHalfThickness, HalfFace, Layer + Spare));
 	}
+}
+
+FBox LevelTileEnvelope::GetCore(const ULevelCoreTile& Core, const FLevelRoomGeometry& Geometry)
+{
+	FLevelRoomGeometry AtOrigin = Geometry;
+	AtOrigin.Origin = FVector::ZeroVector;
+	const FBox Floor = Get(ELevelTileRole::Floor, AtOrigin);
+	const FVector Up(0.0, 0.0, Geometry.LayerHeight + Geometry.TileSize * 0.1);
+	FBox Box(ForceInit);
+	for (const FLevelCell& Cell : Core.GetCells(FLevelCell(0, 0, 0), 0))
+	{
+		const FVector Centre = AtOrigin.GetCellLocation(Cell) - AtOrigin.GetCellLocation(FLevelCell(0, 0, 0));
+		Box += Floor.ShiftBy(Centre);
+		Box += Centre + Up;
+	}
+	return Box;
+}
+
+FBox LevelTileEnvelope::GetFor(const ULevelTile& Tile, const FLevelRoomGeometry& Geometry)
+{
+	const ULevelCoreTile* Core = Cast<ULevelCoreTile>(&Tile);
+	return Core ? GetCore(*Core, Geometry) : Get(Tile.Role, Geometry);
 }

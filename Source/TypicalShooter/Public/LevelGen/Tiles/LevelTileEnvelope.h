@@ -6,6 +6,8 @@
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelTile.h"
 
+class ULevelCoreTile;
+
 namespace LevelTileEnvelope
 {
 	/** Decor stands this share of the way from its cell's centre to the wall, facing the wall (+X). */
@@ -20,4 +22,10 @@ namespace LevelTileEnvelope
 	 * Each with a tenth of a tile to spare.
 	 */
 	TYPICALSHOOTER_API FBox Get(ELevelTileRole Role, const FLevelRoomGeometry& Geometry);
+
+	/** A core's space: the floor boxes of its footprint's cells (unturned) from below the floor up to a layer, with the spare. */
+	TYPICALSHOOTER_API FBox GetCore(const ULevelCoreTile& Core, const FLevelRoomGeometry& Geometry);
+
+	/** GetCore for a core tile, else Get. */
+	TYPICALSHOOTER_API FBox GetFor(const ULevelTile& Tile, const FLevelRoomGeometry& Geometry);
 }

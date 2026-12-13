@@ -2,6 +2,7 @@
 
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
+#include "LevelGen/Tiles/LevelCoreValidation.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
@@ -62,7 +63,7 @@ namespace LevelTileValidationPrivate
 		}
 		const int32 TriggerKinds = (1 << static_cast<int32>(EArenaTriggerKind::Target)) | (1 << static_cast<int32>(EArenaTriggerKind::Destructible))
 			| (1 << static_cast<int32>(EArenaTriggerKind::Button));
-		const FBox Envelope = LevelTileEnvelope::Get(Tile.Role, Geometry);
+		const FBox Envelope = LevelTileEnvelope::GetFor(Tile, Geometry);
 		for (int32 Index = 0; Index < Measure.Slots.Num(); ++Index)
 		{
 			const FLevelTileTriggerSlot& Slot = Measure.Slots[Index];
@@ -85,7 +86,7 @@ namespace LevelTileValidationPrivate
 			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("The prefab has no visible geometry."));
 			return;
 		}
-		const FBox Envelope = LevelTileEnvelope::Get(Tile.Role, Geometry);
+		const FBox Envelope = LevelTileEnvelope::GetFor(Tile, Geometry);
 		if (!Envelope.IsInside(Measure.Bounds))
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Geometry %s - %s is out of the role's space %s - %s: check the pivot and the scale."),
@@ -112,6 +113,10 @@ TArray<FLevelTileIssue> LevelTileValidation::Check(const ULevelTile& Tile, const
 		Add(Issues, ELevelTileIssueSeverity::Error, TEXT("No prefab."));
 	}
 	CheckFilters(Tile, Issues);
+	if (Tile.Role == ELevelTileRole::Core)
+	{
+		Issues.Append(LevelCoreValidation::Check(Tile, Measure, Geometry));
+	}
 	if (Measure)
 	{
 		CheckGeometry(Tile, *Measure, Geometry, Issues);
@@ -134,6 +139,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const U
 	}
 	FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
 	Measure.Slots = LevelTriggerSlots::Collect(Prefab);
+	Measure.Points = LevelTilePoints::Collect(Prefab);
 	TArray<FLevelTileIssue> Issues = Check(Tile, &Measure, Geometry);
 	if (Tile.Role == ELevelTileRole::Pillar && !Prefab->IsChildOf<ALevelCover>())
 	{
