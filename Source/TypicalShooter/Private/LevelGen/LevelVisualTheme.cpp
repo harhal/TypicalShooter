@@ -1,6 +1,7 @@
 #include "LevelGen/LevelVisualTheme.h"
 
 const FName FLevelVisualTheme::BaseParameter(TEXT("Theme.Base"));
+const FName FLevelVisualTheme::KeepMaterialTag(TEXT("LevelTheme.Keep"));
 const FName FLevelVisualTheme::AccentParameter(TEXT("Theme.Accent"));
 const FName FLevelVisualTheme::EmissiveParameter(TEXT("Theme.Emissive"));
 

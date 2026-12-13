@@ -39,7 +39,7 @@
 - R9. Исходники оставшихся текстур пака уменьшены до 1024 px (решение 2026-12-13: размер репозитория / LFS).
 
 ## План итераций
-- [ ] 1. Тег `LevelTheme.Keep`: тема не трогает помеченные меши — тест `TypicalShooter.LevelTiles.ThemeKeepsTagged`
+- [x] 1. Тег `LevelTheme.Keep`: тема не трогает помеченные меши — тест `TypicalShooter.LevelTiles.ThemeKeepsTagged`
 - [ ] 2. `KitParts` у `ALevelGreyBox` — тест `TypicalShooter.LevelTiles.KitPartsBuilt`
 - [ ] 3. `M_LevelTheme_Textured` + инстансы пака, стиль `DA_TileStyle_Slums` — проверка: стиль без ошибок `CheckStyle`, скриншот превью стиля
 - [ ] 4. Стены, проёмы, полы, рампа, полосы, скос, перила, решётка трущоб — тест `TypicalShooter.LevelTiles.SlumsSetValid`, скриншот мастерской
@@ -50,13 +50,16 @@
 - [ ] 8. Вырезать неиспользуемое из пака, текстуры до 1K, LFS — проверка: `CompileAllBlueprints`, `ValidateLevelTiles`, полный прогон тестов
 
 ## Как устроено
-_Заполняется по итерациям._
+- Тег `FLevelVisualTheme::KeepMaterialTag` (`LevelTheme.Keep`): `FLevelPieceSpawner::ApplyTheme` / `ApplyColors`
+  ([LevelPieceSpawnerTheme.cpp](../../Source/TypicalShooter/Private/LevelGen/Rooms/LevelPieceSpawnerTheme.cpp)) пропускают
+  меш-компоненты с ним — ни материала роли, ни динамических инстансов с цветами.
 
 ## Настройка контента
 _Заполняется по итерациям._
 
 ## Тесты
-_Заполняется по итерациям._
+- `TypicalShooter.LevelTiles.ThemeKeepsTagged` — голый мир: помеченный меш сохраняет свой материал, непомеченный
+  получает материал роли (динамический инстанс с цветом).
 
 ## Ограничения и грабли
 - Пак реалистичный (текстуры до 8K, сотни–тысячи треугольников на проп) — временное решение, см. «Что это».
