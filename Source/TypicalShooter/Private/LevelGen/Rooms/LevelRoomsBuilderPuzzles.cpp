@@ -46,10 +46,9 @@ ALevelArena* ALevelRoomsBuilder::FindArena(const int32 Block) const
 	{
 		return nullptr;
 	}
-	const TObjectPtr<ALevelArena>* Found = Arenas.FindByPredicate([this, Block](const ALevelArena* Arena)
-	{
-		return IsValid(Arena) && Arena->Cells == Layout.Blocks[Block].Cells;
-	});
+	auto IsOf = [this, Block](const ALevelArena* Arena) { return IsValid(Arena) && Arena->Cells == Layout.Blocks[Block].Cells; };
+	const TObjectPtr<ALevelArena>* Found = Arenas.FindByPredicate(IsOf);
+	Found = Found ? Found : BlockArenas.FindByPredicate(IsOf);
 	return Found ? Found->Get() : nullptr;
 }
 

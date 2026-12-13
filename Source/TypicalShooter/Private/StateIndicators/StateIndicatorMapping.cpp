@@ -4,6 +4,11 @@
 
 EStateIndicator StateIndicatorMapping::ForDoor(const ELevelDoorState State, const bool bArenaLocked, const bool bUnsealed)
 {
+	const bool bPlain = State == ELevelDoorState::Open || State == ELevelDoorState::Unlocked || State == ELevelDoorState::Mechanism;
+	if (bArenaLocked && bPlain)
+	{
+		return EStateIndicator::Fight; // a fight in its block (LevelGenerationRules A7)
+	}
 	switch (State)
 	{
 	case ELevelDoorState::Arena: return bArenaLocked ? EStateIndicator::Fight : EStateIndicator::Working;

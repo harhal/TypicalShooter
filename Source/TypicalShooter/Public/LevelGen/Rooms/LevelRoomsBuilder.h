@@ -191,7 +191,9 @@ private:
 	void OnMechanismChanged(ALevelMechanism* Mechanism);
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();
-	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random, FRandomStream& StyleRandom);
+	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random, FRandomStream& StyleRandom, bool bOnlyFollowUps = false);
+	/** A follow-up-only arena (ALevelArena::bOnlyFollowUps) on every corridor / normal room hosting a puzzle (A7). */
+	void SetUpBlockArenas();
 	/** A style of the biome for the arena's kind and the waves rolled from it at the enemy level; none = keep the pool's. */
 	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
 	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
@@ -279,6 +281,9 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelArena>> Arenas;
+	/** Arenas of corridors / normal rooms hosting reward room puzzles (SetUpBlockArenas). */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelArena>> BlockArenas;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelBonusElevator>> BonusElevators;

@@ -15,6 +15,16 @@ ALevelArena::ALevelArena()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
 
+void ALevelArena::BeginPlay()
+{
+	Super::BeginPlay();
+	if (HasAuthority() && bOnlyFollowUps)
+	{
+		State = ELevelArenaState::Cleared;
+		SpawnRewards();
+	}
+}
+
 void ALevelArena::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -93,7 +103,7 @@ void ALevelArena::FinishFight()
 	}
 	Spawner = nullptr;
 	SetDoorsLocked(false);
-	const bool bFirst = FightsOver == 0;
+	const bool bFirst = FightsOver == 0 && !bOnlyFollowUps;
 	++FightsOver;
 	State = ELevelArenaState::Cleared;
 	if (bFirst)

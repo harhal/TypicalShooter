@@ -24,6 +24,28 @@ void ALevelRoomsBuilder::SetUpArenas()
 			Arenas.Add(SpawnArena(Block, Random, StyleRandom));
 		}
 	}
+	SetUpBlockArenas();
+}
+
+void ALevelRoomsBuilder::SetUpBlockArenas()
+{
+	// Their own streams: the arenas' picks stay the same.
+	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomBlockArenas")))));
+	FRandomStream StyleRandom(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomBlockArenaWaves")))));
+	TArray<int32> Hosts;
+	for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
+	{
+		const ELevelRoomKind Kind = Layout.Blocks[Puzzle.Block].Kind;
+		if (Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal)
+		{
+			Hosts.AddUnique(Puzzle.Block);
+		}
+	}
+	Hosts.Sort();
+	for (const int32 Block : Hosts)
+	{
+		BlockArenas.Add(SpawnArena(Block, Random, StyleRandom, true));
+	}
 }
 
 TArray<FLevelCell> ALevelRoomsBuilder::GetArenaWallCells() const
@@ -39,7 +61,7 @@ TArray<FLevelCell> ALevelRoomsBuilder::GetArenaWallCells() const
 	return Cells;
 }
 
-ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Random, FRandomStream& StyleRandom)
+ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Random, FRandomStream& StyleRandom, const bool bOnlyFollowUps)
 {
 	const TArray<FLevelCell>& Cells = Layout.Blocks[Block].Cells;
 	const FTransform Transform(Geometry.GetCellLocation(Cells[0]));
@@ -62,7 +84,8 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	{
 		ALevelDoor* Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
 		const ELevelDoorState State = Layout.Doors[DoorIndex].State;
-		if (Door && State == ELevelDoorState::Arena)
+		// A follow-up-only arena locks every door of its block but its reward rooms' sealed walls.
+		if (Door && (bOnlyFollowUps ? State != ELevelDoorState::Secret : State == ELevelDoorState::Arena))
 		{
 			Arena->Doors.Add(Door);
 		}
@@ -77,6 +100,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 			Arena->Rewards.Add({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index)});
 		}
 	}
+	Arena->bOnlyFollowUps = bOnlyFollowUps;
 	Arena->LootTable = Biome->LootTable;
 	Arena->LootLevel = GetLootLevel();
 	Arena->EnemyLevel = GetEnemyLevel();

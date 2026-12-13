@@ -139,6 +139,8 @@ void ALevelDoor::UpdateOpen()
 	case ELevelDoorState::Broken: bShouldOpen = false; break;
 	default: bShouldOpen = IsAuto() && IsPawnNear(); break;
 	}
+	// A fight in a block shuts every door of it, open doorways too (LevelGenerationRules A7).
+	bShouldOpen &= !bArenaLocked;
 	if (bShouldOpen != bOpen)
 	{
 		bOpen = bShouldOpen;

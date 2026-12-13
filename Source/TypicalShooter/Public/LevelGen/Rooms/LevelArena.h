@@ -67,6 +67,13 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TObjectPtr<const ULevelArenaStyle> Style;
 
+	/**
+	 * A corridor / normal room hosting a reward room's puzzle (LevelGenerationRules A7): no fight of its own - cleared from
+	 * the start, its rewards there at once; only puzzle follow-ups fight here (Waves = their template), locking every door.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	bool bOnlyFollowUps = false;
+
 	/** Waves of the first fight (entering the arena). */
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<FEnemyWave> Waves;
@@ -124,6 +131,7 @@ public:
 	AItemsContainer* SpawnReward(const FLevelArenaReward& Reward);
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:

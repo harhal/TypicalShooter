@@ -155,7 +155,8 @@
   арены (биом + стиль), как декор.
 - **Головоломка** (`ArenaPuzzleActor.h`, `AArenaPuzzle`, сервер): `Spec`, `Arena`, `Triggers` или `Mechanisms`,
   `FollowUpWaves` задаёт сборщик. Состояния `EArenaPuzzleState`: Waiting → (арена зачищена: `FightOver` или уже
-  `IsCleared` в BeginPlay) Active — триггеры взведены → (все засчитаны) FollowUp — `Arena->StartFight(FollowUpWaves)`;
+  `IsCleared` в BeginPlay; у коридора / обычной комнаты — `ALevelArena::bOnlyFollowUps`, зачищена сразу,
+  [LevelGenerationRules](LevelGenerationRules.md) A7) Active — триггеры взведены → (все засчитаны) FollowUp — `Arena->StartFight(FollowUpWaves)`;
   если в арене уже идёт бой, ждёт его конца → (бой выигран) Solved, `GetSolvedDelegate`. Без продолжения — сразу Solved.
   На время: первый засчитанный триггер ставит `TimerEnd` (тик включается только на время таймера), истёк — все триггеры
   `ResetTrigger`, счёт 0, остаётся Active. Механизмы считаются по `IsActive` (душа вложена до зачистки — засчитается при
@@ -217,4 +218,4 @@ _Пока не реализовано._
 - [ ] Комната внизу бонусного лифта не нужна: босс приезжает в кабине (LevelGenerationRules A3a).
 
 ---
-_Сверено с кодом: 2026-12-09_
+_Сверено с кодом: 2026-12-13_

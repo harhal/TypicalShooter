@@ -359,6 +359,7 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(Mechanisms);
 	DestroyAll(KeyContainers);
 	DestroyAll(Arenas);
+	DestroyAll(BlockArenas);
 	DestroyAll(BonusElevators);
 	DestroyAll(Puzzles);
 	DestroyAll(PuzzleTriggers);
