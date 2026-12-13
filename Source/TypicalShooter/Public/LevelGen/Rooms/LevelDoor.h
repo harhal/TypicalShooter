@@ -42,6 +42,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
 	TSoftObjectPtr<UMaterialInterface> SecretMaterial;
 
+	/** Durability of a destructible secret wall (LevelGenerationRules A8). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door", meta = (ClampMin = 1))
+	float DestructibleDurability = 300.f;
+
+	/** Server: a secret wall that opens when shot through (its puzzle found no slots, LevelGenerationRules A8). */
+	void MakeDestructible();
+	bool IsDestructible() const { return bDestructible; }
+
 	/** Server, before FinishSpawning. */
 	void SetState(ELevelDoorState InState);
 	ELevelDoorState GetState() const { return State; }
@@ -103,6 +111,9 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	bool bUnsealed = false;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Door)
+	bool bDestructible = false;
 
 	static constexpr int32 BarCount = 5;
 	static constexpr float Thickness = 20.f;

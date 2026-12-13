@@ -153,6 +153,8 @@
   `MI_LevelTheme_Lit`, золотое свечение) и `BP_ArenaPuzzle` (лампочки `MI_LevelTheme_Lit` / `MI_LevelTheme_Floor`,
   крупнее: `LampScale` 0,35, шаг 60) в `DA_Biome_Test`, оттуда в `DA_Biome_Foundry`. Сборщик окрашивает триггер темой
   арены (биом + стиль), как декор.
+- **Нет слотов** ([LevelGenerationRules](LevelGenerationRules.md) A8): головоломка комнаты с наградой, не нашедшая ни
+  одного места под триггер, не создаётся — стена комнаты становится разрушаемой (`ALevelDoor::MakeDestructible`).
 - **Головоломка** (`ArenaPuzzleActor.h`, `AArenaPuzzle`, сервер): `Spec`, `Arena`, `Triggers` или `Mechanisms`,
   `FollowUpWaves` задаёт сборщик. Состояния `EArenaPuzzleState`: Waiting → (арена зачищена: `FightOver` или уже
   `IsCleared` в BeginPlay; у коридора / обычной комнаты — `ALevelArena::bOnlyFollowUps`, зачищена сразу,

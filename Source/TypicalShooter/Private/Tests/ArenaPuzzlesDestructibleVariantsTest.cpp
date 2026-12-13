@@ -55,6 +55,11 @@ namespace ArenaPuzzlesDestructibleVariantsTest
 		TMap<FName, int32> Counts;
 		for (const AArenaPuzzle* Puzzle : Builder.GetPuzzles())
 		{
+			// None where a reward room's wall is destructible instead (LevelGenerationRules A8).
+			if (!Puzzle)
+			{
+				continue;
+			}
 			for (const AArenaPuzzleTrigger* Trigger : Puzzle->Triggers)
 			{
 				if (const AArenaDestructibleTrigger* Object = Cast<AArenaDestructibleTrigger>(Trigger))

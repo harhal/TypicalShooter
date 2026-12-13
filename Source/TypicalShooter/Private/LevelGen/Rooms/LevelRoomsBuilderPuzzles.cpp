@@ -56,8 +56,28 @@ void ALevelRoomsBuilder::SetUpPuzzles()
 {
 	for (int32 Index = 0; Index < Layout.Puzzles.Num(); ++Index)
 	{
-		Puzzles.Add(SpawnPuzzle(Index));
+		Puzzles.Add(MakeWallDestructible(Index) ? nullptr : SpawnPuzzle(Index));
 	}
+}
+
+bool ALevelRoomsBuilder::MakeWallDestructible(const int32 Index)
+{
+	// A reward room whose puzzle found no slots is closed by a wall to shoot through (LevelGenerationRules A8).
+	const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
+	const FLevelRewardSpot& Reward = Layout.Rewards[Spot.Reward];
+	const bool bNoSlots = ArenaPuzzles::GetTriggerKind(Spot.Spec.Kind) != EArenaTriggerKind::Mechanism
+		&& (!PuzzleTriggerSpots.IsValidIndex(Index) || PuzzleTriggerSpots[Index].IsEmpty());
+	if (!bNoSlots || Reward.Kind != ELevelRewardKind::Secret)
+	{
+		return false;
+	}
+	const int32 DoorIndex = LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Spot.Block);
+	if (!Doors.IsValidIndex(DoorIndex) || !IsValid(Doors[DoorIndex]))
+	{
+		return false;
+	}
+	Doors[DoorIndex]->MakeDestructible();
+	return true;
 }
 
 AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)

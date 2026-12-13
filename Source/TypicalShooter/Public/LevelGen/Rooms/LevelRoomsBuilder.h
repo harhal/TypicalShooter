@@ -128,7 +128,8 @@ public:
 	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
 	/** Server: the main exit first, then the bonus elevators' exits. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
-	/** Server: a puzzle per layout puzzle, by index (ArenaPuzzles). */
+	/** Server: a puzzle per layout puzzle, by index (ArenaPuzzles); null where its reward room's wall became destructible
+	 *  instead (no slots, LevelGenerationRules A8). */
 	const TArray<TObjectPtr<AArenaPuzzle>>& GetPuzzles() const { return Puzzles; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -191,6 +192,8 @@ private:
 	void OnMechanismChanged(ALevelMechanism* Mechanism);
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();
+	/** A reward room's puzzle with no slots: its wall becomes destructible, no puzzle (LevelGenerationRules A8). */
+	bool MakeWallDestructible(int32 Index);
 	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random, FRandomStream& StyleRandom, bool bOnlyFollowUps = false);
 	/** A follow-up-only arena (ALevelArena::bOnlyFollowUps) on every corridor / normal room hosting a puzzle (A7). */
 	void SetUpBlockArenas();

@@ -73,6 +73,11 @@ namespace PuzzleSlotsBuildTest
 		TArray<const AArenaPuzzleTrigger*> Result;
 		for (const AArenaPuzzle* Puzzle : Builder.GetPuzzles())
 		{
+			// None where a reward room's wall is destructible instead (LevelGenerationRules A8).
+			if (!Puzzle)
+			{
+				continue;
+			}
 			for (const AArenaPuzzleTrigger* Trigger : Puzzle->Triggers)
 			{
 				Result.Add(Trigger);

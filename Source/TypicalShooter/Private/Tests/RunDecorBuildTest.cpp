@@ -101,6 +101,11 @@ bool FRunBuildArenaDecorTest::RunTest(const FString& Parameters)
 	TSet<FLevelCell> TriggerCells;
 	for (const AArenaPuzzle* Puzzle : Builder->GetPuzzles())
 	{
+		// None where a reward room's wall is destructible instead (LevelGenerationRules A8).
+		if (!Puzzle)
+		{
+			continue;
+		}
 		for (const AArenaPuzzleTrigger* Trigger : Puzzle->Triggers)
 		{
 			TriggerCells.Add(Geometry.FindCell(Trigger->GetActorLocation() + FVector(0.f, 0.f, 1.f)));
