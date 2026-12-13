@@ -6,7 +6,13 @@
 
 #include "LevelGen/LevelGenContentUtils.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/GreyBox/LevelGreyCores.h"
+#include "LevelGen/GreyBox/LevelGreyProp.h"
+#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
+#include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
 #include "LevelGen/GreyBox/LevelGreyWallNiche.h"
+#include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelGrate.h"
 #include "LevelGen/Rooms/LevelRailing.h"
@@ -85,6 +91,56 @@ namespace LevelTilesContentImpl
 		// Wall niches with a trigger slot: arena walls (PuzzleSlots R6, R14), walls near reward rooms off corridors (A7).
 		Tiles.Add(MakeTile(TEXT("WallNiche"), ELevelTileRole::WallNiche, TSoftClassPtr<AActor>(ALevelGreyWallNiche::StaticClass())));
 		return Tiles;
+	}
+
+	/** A grey core of the catalogue as a core tile: DA_Core_<Name> (LevelGenerationRules B1). */
+	const ULevelTile* MakeCore(const FLevelGreyCoreEntry& Entry)
+	{
+		ULevelCoreTile* Core = HudAssetPackages::FindOrCreate<ULevelCoreTile>(AssetPath(FString(TEXT("DA_Core_")) + Entry.Name));
+		Core->Prefab = Entry.Class;
+		Core->Weight = 1.f;
+		Core->RoomKinds = Entry.Kinds;
+		Core->Layers = 0;
+		Core->Footprint = Entry.Footprint;
+		Core->bAllowsDoorCells = Entry.bAllowsDoorCells;
+		Core->Styles.Reset();
+		if (Entry.Style)
+		{
+			const FString Path = FString::Printf(TEXT("/Game/LevelGen/Run/%s.%s"), Entry.Style, Entry.Style);
+			if (const ULevelArenaStyle* Style = LoadObject<ULevelArenaStyle>(nullptr, *Path))
+			{
+				Core->Styles.Add({Style, 1.f});
+			}
+			else
+			{
+				UE_LOG(LogTypicalShooter, Warning, TEXT("ApplyLevelGenContent: no arena style %s for core %s"), *Path, Entry.Name);
+			}
+		}
+		HudAssetPackages::Save(*Core);
+		return Core;
+	}
+
+	/** A grey prop as a tile of Role (decor of rooms and corridors, corner decor: LevelGenerationRules B11). */
+	const ULevelTile* MakePropTile(const FString& Name, const ELevelTileRole Role, const FVector& Size)
+	{
+		const TSoftClassPtr<AActor> Prefab(LevelGenContent::MakePrefab<ALevelGreyProp>(TEXT("BP_Grey") + Name, [&Size](ALevelGreyProp& Prop)
+		{
+			Prop.Size = Size;
+		}));
+		return MakeTile(Name, Role, Prefab);
+	}
+
+	/** Stage B tiles (LevelGenerationRules B1, B4a, B11): point tiles, room decor, corner decor, the grey cores. */
+	void AddStageBTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles)
+	{
+		Tiles.Add(MakeTile(TEXT("SpawnHatch"), ELevelTileRole::SpawnPoint, TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("RewardPodium"), ELevelTileRole::RewardPoint, TSoftClassPtr<AActor>(ALevelGreyRewardPodium::StaticClass())));
+		Tiles.Add(MakePropTile(TEXT("Decor_Locker"), ELevelTileRole::Decor, FVector(60.0, 120.0, 180.0)));
+		Tiles.Add(MakePropTile(TEXT("Corner_Pipe"), ELevelTileRole::CornerDecor, FVector(50.0, 50.0, 400.0)));
+		for (const FLevelGreyCoreEntry& Entry : LevelGreyCores::GetCatalogue())
+		{
+			Tiles.Add(MakeCore(Entry));
+		}
 	}
 
 	/** A style holding Theme; Theme itself is cleared so the style is the one place to edit. */
@@ -190,6 +246,7 @@ bool LevelTilesContent::Apply(ULevelBiome& Halls)
 	}
 	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(AssetPath(TEXT("DA_TileSet_GreyRooms")));
 	Set->Tiles = MakeTiles(Halls.Rooms);
+	AddStageBTiles(Set->Tiles);
 	HudAssetPackages::Save(*Set);
 
 	TSet<const ULevelArenaStyle*> Arenas;

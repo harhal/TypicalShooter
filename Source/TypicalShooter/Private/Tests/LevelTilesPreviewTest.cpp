@@ -6,6 +6,7 @@
 
 #include "ShootingTestFixture.h"
 #include "Components/LineBatchComponent.h"
+#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
 #include "LevelGen/GreyBox/LevelGreyStripe.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
@@ -105,6 +106,15 @@ bool FLevelTilesTilePreviewTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("A stripe as a floor has issues"), Preview->Issues.IsEmpty());
 	TestTrue(TEXT("... and a red envelope"), HasColor(*Preview, FLinearColor::Red));
 	TestFalse(TEXT("... not a green one"), HasColor(*Preview, FLinearColor::Green));
+
+	// Points come from the prefab's class, as the builder reads them (LevelGenerationRules B4).
+	Preview->Tile = MakeTile(ELevelTileRole::RewardPoint, ALevelGreyRewardPodium::StaticClass());
+	Preview->Rebuild();
+	for (const FString& Issue : Preview->Issues)
+	{
+		AddInfo(Issue);
+	}
+	TestTrue(TEXT("A reward podium has its reward point"), Preview->Issues.IsEmpty());
 	return true;
 }
 
