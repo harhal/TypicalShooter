@@ -73,7 +73,19 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	{
 		return false;
 	}
-	BuildPieces(Generated);
+	// Through an exit the new level stands around the exit's cab: its entrance door's floor where the platform is now,
+	// the cab moved there, so the platform (and the players on it) stay put (A4a).
+	FVector Origin = FVector::ZeroVector;
+	if (IsValid(CarriedCab))
+	{
+		const FVector Platform = CarriedCab->GetActorLocation() + FVector(0.0, 0.0, CarriedCab->GetPlatformHeight());
+		Origin = Platform - FLevelRoomGeometry::FromSettings().GetCellLocation(Generated.GetElevatorCell(Generated.Entrance));
+		CarriedCab->SetActorLocation(Platform);
+		CarriedCab->RestAt(0.f);
+		ElevatorCabs.Remove(CarriedCab);
+	}
+	BuildPieces(Generated, Origin);
+	BuildInfo.Origin = Origin;
 	BuildInfo.BuildNumber = AppliedBuildNumber = BuildInfo.BuildNumber + 1;
 	BuildInfo.Seed = Generated.Seed;
 	BuildInfo.Biome = Biome;
@@ -114,14 +126,15 @@ void ALevelRoomsBuilder::ApplyBuildInfo(const FLevelBuildInfo& Info)
 	}
 	AppliedBuildNumber = Info.BuildNumber;
 	Biome = Info.Biome;
-	BuildPieces(Generated);
+	BuildPieces(Generated, Info.Origin);
 }
 
-void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built)
+void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVector& Origin)
 {
 	Clear();
 	Layout = Built;
 	Geometry = FLevelRoomGeometry::FromSettings();
+	Geometry.Origin = Origin;
 	PickArenaStyles();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
 	FLevelPieceSpawner Spawner(*GetWorld(), Biome->Rooms, Geometry);
@@ -288,7 +301,11 @@ void ALevelRoomsBuilder::TravelThroughPendingExit()
 	}
 	++LevelNumber;
 	UE_LOG(LogTypicalShooter, Log, TEXT("Room level %d through exit %d"), LevelNumber, ExitIndex);
+	// Seamless (LevelGenerationRules A4, A4a): the exit's cab carries on as the entrance cab, its door on the same face.
+	CarriedCab = ElevatorCabs.IsValidIndex(ExitIndex + 1) ? ElevatorCabs[ExitIndex + 1].Get() : nullptr;
+	Rooms.EntranceFace = IsValid(CarriedCab) ? CarriedCab->DoorFace : INDEX_NONE;
 	GenerateAndBuild(LevelSeeds::MakeLevelSeed(RunSeed, LevelNumber, ExitIndex));
+	CarriedCab = nullptr;
 }
 
 FVector ALevelRoomsBuilder::GetEntranceLocation() const
@@ -306,16 +323,25 @@ FVector ALevelRoomsBuilder::GetEntranceLocation() const
 void ALevelRoomsBuilder::MovePlayersToEntrance() const
 {
 	const FVector Entrance = GetEntranceLocation();
+	const FLevelCell EntranceCell = Layout.GetElevatorCell(Layout.Entrance);
+	const int32 DoorFace = !ElevatorCabs.IsEmpty() && IsValid(ElevatorCabs[0]) ? ElevatorCabs[0]->DoorFace : INDEX_NONE;
+	// Players start facing the door (LevelGenerationRules A4).
+	const FRotator Facing(0.f, DoorFace == INDEX_NONE ? 0.f : 60.f * DoorFace, 0.f);
 	for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
 	{
-		It->SetActorLocation(Entrance + FVector(0.f, 0.f, It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), false, nullptr, ETeleportType::TeleportPhysics);
+		It->SetActorLocationAndRotation(Entrance + FVector(0.f, 0.f, It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Facing,
+			false, nullptr, ETeleportType::TeleportPhysics);
 	}
 	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
-		if (APawn* Pawn = It->IsValid() ? (*It)->GetPawn() : nullptr)
+		APawn* Pawn = It->IsValid() ? (*It)->GetPawn() : nullptr;
+		// Riding the carried cab: the level changed around them, they stay as they are (A4a).
+		if (!Pawn || (IsValid(CarriedCab) && Geometry.FindCell(Pawn->GetActorLocation()).Hex == EntranceCell.Hex))
 		{
-			Pawn->TeleportTo(Entrance + FVector(0.f, 0.f, Pawn->GetDefaultHalfHeight()), Pawn->GetActorRotation(), false, true);
+			continue;
 		}
+		Pawn->TeleportTo(Entrance + FVector(0.f, 0.f, Pawn->GetDefaultHalfHeight()), Facing, false, true);
+		(*It)->SetControlRotation(Facing);
 	}
 }
 

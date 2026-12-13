@@ -38,6 +38,10 @@ struct TYPICALSHOOTER_API FLevelBuildInfo
 	/** Layered levels (ALevelRoomsBuilder). */
 	UPROPERTY(BlueprintReadOnly, Category = "Level")
 	FLevelRoomsParams Rooms;
+
+	/** Where the level stands (FLevelRoomGeometry::Origin). */
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	FVector Origin = FVector::ZeroVector;
 };
 
 USTRUCT(BlueprintType)

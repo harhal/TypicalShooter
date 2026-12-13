@@ -238,7 +238,64 @@ bool FLevelRoomsShaftsCabDepartsTest::RunTest(const FString& Parameters)
 	Fixture.Tick(Duration * 0.5f + 0.2f);
 	TestEqual(TEXT("The next level once the ride is over"), Builder->GetLevelNumber(), 1);
 	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);
-	TestTrue(TEXT("The new entrance cab rides in"), !Builder->GetElevatorCabs().IsEmpty() && Builder->GetElevatorCabs()[0]->IsRiding());
+	TestTrue(TEXT("The exit cab is the new entrance cab, at its door (the level was built around it)"),
+		!Builder->GetElevatorCabs().IsEmpty() && Builder->GetElevatorCabs()[0] == Cab && !Cab->IsRiding() && Cab->GetPlatformHeight() == 0.f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsShaftsSeamlessTest, "TypicalShooter.LevelRooms.Shafts.Seamless", LevelRoomsTest::Flags)
+bool FLevelRoomsShaftsSeamlessTest::RunTest(const FString& Parameters)
+{
+	// The level changes around the exit cab; the player does not move (LevelGenerationRules A4, A4a).
+	using namespace LevelRoomsShaftsBuiltTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	APawn* Player = nullptr;
+	ALevelRoomsBuilder* Builder = SpawnWithPlayer(World, Player);
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	const int32 EntranceFace = static_cast<int32>(Layout.Doors[Layout.GetDoorsOf(Layout.Entrance)[0]].BlockA == Layout.Entrance
+		? Layout.Doors[Layout.GetDoorsOf(Layout.Entrance)[0]].Dir : LevelCells::Opposite(Layout.Doors[Layout.GetDoorsOf(Layout.Entrance)[0]].Dir));
+	TestEqual(TEXT("On the first level the player looks at the door"), FRotator::NormalizeAxis(Player->GetControlRotation().Yaw - 60.0 * EntranceFace), 0.0, 0.5);
+	Fixture.Tick(Builder->GetElevatorCabs()[0]->GetRideDuration() + 0.2f);
+
+	ALevelElevatorCab* ExitCab = Builder->GetElevatorCabs()[1];
+	const int32 ExitFace = ExitCab->DoorFace;
+	const FVector CabLocation = ExitCab->GetActorLocation();
+	Player->TeleportTo(CabLocation + FVector(0.0, 0.0, Player->GetDefaultHalfHeight() + 5.0), FRotator::ZeroRotator);
+	Player->GetController()->SetControlRotation(FRotator(0.f, 17.f, 0.f));
+	IPlayerInteractive::Execute_Interact(Builder->GetExits()[0], EInteractionType::Open);
+	const float FarHeight = (LevelRooms::GetShaftFarLayer(Layout, Layout.MainExit) - Layout.GetElevatorCell(Layout.MainExit).Layer)
+		* Builder->GetGeometry().LayerHeight;
+	const FVector PlatformBefore = CabLocation + FVector(0.0, 0.0, FarHeight); // where the departing platform stops
+	Fixture.Tick(ExitCab->GetRideDuration() - 0.1f);
+	const FVector Before = Player->GetActorLocation();
+	Fixture.Tick(0.3f);
+	if (!TestEqual(TEXT("The next level"), Builder->GetLevelNumber(), 1))
+	{
+		return false;
+	}
+	const FLevelRoomLayout& Next = Builder->GetLayout();
+	TestTrue(TEXT("The exit cab became the entrance cab"), !Builder->GetElevatorCabs().IsEmpty() && Builder->GetElevatorCabs()[0] == ExitCab);
+	TestTrue(TEXT("The platform did not move"),
+		(ExitCab->GetActorLocation() + FVector(0.0, 0.0, ExitCab->GetPlatformHeight())).Equals(PlatformBefore, 0.1));
+	TestFalse(TEXT("It rests at the door"), ExitCab->IsRiding());
+	TestTrue(TEXT("The new entrance door's floor is the platform"),
+		Builder->GetGeometry().GetCellLocation(Next.GetElevatorCell(Next.Entrance)).Equals(PlatformBefore, 0.1));
+	TestEqual(TEXT("The entrance door looks where the exit door did"), ExitCab->DoorFace, ExitFace);
+	TestEqual(TEXT("The new layout's entrance door face"), Next.Doors[Next.GetDoorsOf(Next.Entrance)[0]].BlockA == Next.Entrance
+		? static_cast<int32>(Next.Doors[Next.GetDoorsOf(Next.Entrance)[0]].Dir)
+		: static_cast<int32>(LevelCells::Opposite(Next.Doors[Next.GetDoorsOf(Next.Entrance)[0]].Dir)), ExitFace);
+	TestTrue(TEXT("The player did not move"), Player->GetActorLocation().Equals(Before, 0.1));
+	TestEqual(TEXT("Nor turn"), FRotator::NormalizeAxis(Player->GetControlRotation().Yaw - 17.0), 0.0, 0.01);
+	TestTrue(TEXT("The origin is replicated"), Builder->GetBuildInfo().Origin.Equals(Builder->GetGeometry().Origin));
+
+	// A client builds the new level in the same place.
+	ALevelRoomsBuilder* Client = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	Client->bGenerateOnBeginPlay = false;
+	Client->FinishSpawning(FTransform::Identity);
+	Client->ApplyBuildInfo(Builder->GetBuildInfo());
+	TestTrue(TEXT("The client's pieces stand where the server's do"), !Client->GetPieces().IsEmpty() && !Builder->GetPieces().IsEmpty()
+		&& Client->GetPieces()[0]->GetActorLocation().Equals(Builder->GetPieces()[0]->GetActorLocation(), 0.1));
 	return true;
 }
 

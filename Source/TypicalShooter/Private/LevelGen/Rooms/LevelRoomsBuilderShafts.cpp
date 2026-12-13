@@ -34,13 +34,19 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 			continue;
 		}
 		const FLevelCell Cell = Layout.GetElevatorCell(Shaft);
+		const float FarHeight = (LevelRooms::GetShaftFarLayer(Layout, Shaft) - Cell.Layer) * Geometry.LayerHeight;
+		if (Shaft == Layout.Entrance && IsValid(CarriedCab))
+		{
+			// The previous exit's cab: the level was built around it, it is at the door already (A4a).
+			ElevatorCabs.Add(CarriedCab);
+			continue;
+		}
 		const FTransform Transform(Geometry.GetCellLocation(Cell));
 		ALevelElevatorCab* Cab = GetWorld()->SpawnActorDeferred<ALevelElevatorCab>(ALevelElevatorCab::StaticClass(), Transform, this);
 		Cab->TileSize = Geometry.TileSize;
 		Cab->LayerHeight = Geometry.LayerHeight;
 		Cab->DoorFace = LevelRoomsBuilderShafts::GetDoorFace(Layout, Shaft);
 		Cab->FinishSpawning(Transform);
-		const float FarHeight = (LevelRooms::GetShaftFarLayer(Layout, Shaft) - Cell.Layer) * Geometry.LayerHeight;
 		if (Shaft == Layout.Entrance)
 		{
 			// The players arrive: the cab comes from the far end of the shaft (A3).

@@ -13,7 +13,7 @@ FLevelRoomGeometry FLevelRoomGeometry::FromSettings()
 FVector FLevelRoomGeometry::GetCellLocation(const FLevelCell& Cell) const
 {
 	const FVector Hex = FLevelGeometry{TileSize, 1.f}.GetTileLocation(Cell.Hex, 0);
-	return FVector(Hex.X, Hex.Y, Cell.Layer * LayerHeight);
+	return Origin + FVector(Hex.X, Hex.Y, Cell.Layer * LayerHeight);
 }
 
 FTransform FLevelRoomGeometry::GetFaceTransform(const FLevelCell& Cell, const ELevelCellDir Face) const
@@ -35,6 +35,7 @@ FTransform FLevelRoomGeometry::GetChamferTransform(const FLevelCell& Cell, const
 
 FLevelCell FLevelRoomGeometry::FindCell(const FVector& Location) const
 {
-	const FHhAxialCoord Hex = UHhGridFunctions::PointToHexAxialCoord(FVector2D(Location.X, Location.Y), TileSize / UE_SQRT_3);
-	return FLevelCell(Hex, FMath::FloorToInt32(Location.Z / LayerHeight));
+	const FVector Local = Location - Origin;
+	const FHhAxialCoord Hex = UHhGridFunctions::PointToHexAxialCoord(FVector2D(Local.X, Local.Y), TileSize / UE_SQRT_3);
+	return FLevelCell(Hex, FMath::FloorToInt32(Local.Z / LayerHeight));
 }

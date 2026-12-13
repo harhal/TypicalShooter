@@ -136,7 +136,7 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
-	void BuildPieces(const FLevelRoomLayout& Built);
+	void BuildPieces(const FLevelRoomLayout& Built, const FVector& Origin);
 	/** A piece actor beside the layout's (decor, lights): tagged, owned, kept in Pieces. */
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
 	/** A style per block (nullptr off arenas) by the level seed, on clients too: the pieces' look depends on it (Run R12, R16). */
@@ -241,6 +241,10 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelElevatorCab>> ElevatorCabs;
+
+	/** During a rebuild through an exit: that exit's cab, kept as the new entrance cab (LevelGenerationRules A4a). */
+	UPROPERTY(Transient)
+	TObjectPtr<ALevelElevatorCab> CarriedCab;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelCover>> Covers;
