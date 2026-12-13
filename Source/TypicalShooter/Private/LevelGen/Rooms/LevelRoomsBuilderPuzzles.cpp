@@ -57,7 +57,11 @@ void ALevelRoomsBuilder::SetUpPuzzles()
 {
 	for (int32 Index = 0; Index < Layout.Puzzles.Num(); ++Index)
 	{
-		Puzzles.Add(MakeWallDestructible(Index) ? nullptr : SpawnPuzzle(Index));
+		// No slots for any trigger (LevelGenerationRules B9): a reward room gets a destructible wall, an upgraded reward or a
+		// bonus elevator no puzzle - it stays shut (no reward).
+		const FArenaPuzzleSpec& Spec = Layout.Puzzles[Index].Spec;
+		const bool bNoTriggers = ArenaPuzzles::GetTriggerKind(Spec.Kind) != EArenaTriggerKind::Mechanism && Spec.TriggerCount <= 0;
+		Puzzles.Add(MakeWallDestructible(Index) || bNoTriggers ? nullptr : SpawnPuzzle(Index));
 	}
 }
 

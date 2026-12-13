@@ -117,6 +117,12 @@ namespace PuzzleSlotsBuildTest
 		for (int32 Index = 0; Index < Builder.GetPuzzles().Num(); ++Index)
 		{
 			const AArenaPuzzle* Puzzle = Builder.GetPuzzles()[Index];
+			if (!IsValid(Puzzle))
+			{
+				// No slots for it (LevelGenerationRules B9): no puzzle, no triggers.
+				Test.TestEqual(FString::Printf(TEXT("%s: no puzzle only without triggers"), Case), Layout.Puzzles[Index].Spec.TriggerCount, 0);
+				continue;
+			}
 			Test.TestEqual(FString::Printf(TEXT("%s: the rolled trigger count"), Case), Puzzle->Triggers.Num(), Layout.Puzzles[Index].Spec.TriggerCount);
 			Test.TestEqual(FString::Printf(TEXT("%s: the spec counts them"), Case), Puzzle->Spec.TriggerCount, Puzzle->Triggers.Num());
 			for (const AArenaPuzzleTrigger* Trigger : Puzzle->Triggers)
