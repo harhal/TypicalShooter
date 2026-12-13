@@ -39,4 +39,7 @@ namespace LevelRoomCores
 	TYPICALSHOOTER_API TArray<FLevelCorePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ULevelCoreTile*>& Cores,
 		const FLevelCoreChances& Chances, int32 Seed);
 
+	/** The core of each of BlockCount blocks (nullptr = none). */
+	TYPICALSHOOTER_API TArray<const ULevelCoreTile*> GetBlockCores(const TArray<FLevelCorePlacement>& Placements,
+		const TArray<const ULevelCoreTile*>& Cores, int32 BlockCount);
 }

@@ -8,6 +8,7 @@
 #include "LevelGen/Rooms/LevelRoomsBiome.h"
 
 class ULevelArenaStyle;
+class ULevelCoreTile;
 class ULevelTileSet;
 
 namespace LevelRoomStyles
@@ -29,4 +30,11 @@ namespace LevelRoomStyles
 
 	/** A style per block (nullptr = none: no list for its kind, or an empty one). */
 	TYPICALSHOOTER_API TArray<const ULevelArenaStyle*> Pick(const FLevelRoomsBiome& Biome, const FLevelRoomLayout& Layout);
+
+	/**
+	 * As Pick, but a block whose core (BlockCores[Block], nullptr = none; may be shorter than the blocks) has styles takes
+	 * one of them by weight (LevelGenerationRules B3), from its own stream: the other blocks' picks stay as without cores.
+	 */
+	TYPICALSHOOTER_API TArray<const ULevelArenaStyle*> Pick(const FLevelRoomsBiome& Biome, const FLevelRoomLayout& Layout,
+		const TArray<const ULevelCoreTile*>& BlockCores);
 }

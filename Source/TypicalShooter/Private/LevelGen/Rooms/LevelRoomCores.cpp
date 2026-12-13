@@ -110,3 +110,18 @@ TArray<FLevelCorePlacement> LevelRoomCores::Place(const FLevelRoomLayout& Layout
 	}
 	return Placements;
 }
+
+TArray<const ULevelCoreTile*> LevelRoomCores::GetBlockCores(const TArray<FLevelCorePlacement>& Placements,
+	const TArray<const ULevelCoreTile*>& Cores, const int32 BlockCount)
+{
+	TArray<const ULevelCoreTile*> Result;
+	Result.Init(nullptr, BlockCount);
+	for (const FLevelCorePlacement& Placement : Placements)
+	{
+		if (Result.IsValidIndex(Placement.Block) && Cores.IsValidIndex(Placement.Core))
+		{
+			Result[Placement.Block] = Cores[Placement.Core];
+		}
+	}
+	return Result;
+}
