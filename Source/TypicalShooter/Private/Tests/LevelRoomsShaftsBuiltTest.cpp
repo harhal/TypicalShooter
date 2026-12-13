@@ -14,6 +14,7 @@
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/LevelRoomShafts.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 namespace LevelRoomsShaftsBuiltTest
@@ -58,6 +59,32 @@ namespace LevelRoomsShaftsBuiltTest
 		Biome->Rooms.Floor = Biome->Rooms.Ramp = Biome->Rooms.Wall = Biome->Rooms.Doorway = Piece;
 		Biome->Rooms.Stripe = Biome->Rooms.DoorStripe = Biome->Rooms.Chamfer = Piece;
 		return Biome;
+	}
+
+	ALevelRoomsBuilder* SpawnWithPlayer(UWorld& World, APawn*& OutPlayer)
+	{
+		APlayerController* Controller = World.SpawnActor<APlayerController>();
+		OutPlayer = World.SpawnActor<ADefaultPawn>(FVector(0.f, 0.f, 5000.f), FRotator::ZeroRotator);
+		Controller->Possess(OutPlayer);
+		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		Builder->Biome = MakeBiome();
+		Builder->Seed = 7;
+		Builder->bGenerateOnBeginPlay = true;
+		Builder->FinishSpawning(FTransform::Identity);
+		return Builder;
+	}
+
+	/** Whether the cab shuts the shaft's doorway: a trace across the door face at knee height hits it. */
+	bool IsDoorwayShut(UWorld& World, const ALevelRoomsBuilder& Builder, const int32 Shaft, const ALevelElevatorCab& Cab)
+	{
+		const FLevelRoomLayout& Layout = Builder.GetLayout();
+		const FLevelDoor& Door = Layout.Doors[Layout.GetDoorsOf(Shaft)[0]];
+		const FLevelCell Inside = Layout.GetElevatorCell(Shaft);
+		const FLevelCell Outside = Door.Cell == Inside ? Door.GetOtherCell() : Door.Cell;
+		const FVector Up(0.0, 0.0, 60.0);
+		FHitResult Hit;
+		return World.LineTraceSingleByChannel(Hit, Builder.GetGeometry().GetCellLocation(Outside) + Up,
+			Builder.GetGeometry().GetCellLocation(Inside) + Up, ECC_Pawn) && Hit.GetActor() == &Cab;
 	}
 
 	/** Something blocking a pawn right below Location (within Depth). */
@@ -116,12 +143,51 @@ bool FLevelRoomsShaftsBuiltTest::RunTest(const FString& Parameters)
 		if (TestNotNull(TEXT("Cab spawned"), Cab))
 		{
 			TestTrue(TEXT("The cab stands at the door's layer, flush with its floor"), Cab->GetActorLocation().Equals(Floor, 1.0));
-			const AActor* Ground = FindGround(World, Floor + FVector(0.0, 0.0, 50.0), 100.f, Player);
+			const FVector Top = Floor + FVector(0.0, 0.0, Cab->GetPlatformHeight());
+			const AActor* Ground = FindGround(World, Top + FVector(0.0, 0.0, 50.0), 100.f, Player);
 			TestTrue(FString::Printf(TEXT("The cab carries pawns (hit %s)"), *GetNameSafe(Ground)), Ground == Cab);
 		}
 	}
 	TestTrue(TEXT("The player stands on the entrance cab"),
 		FindGround(World, Player->GetActorLocation(), Player->GetDefaultHalfHeight() + 20.f, Player) == Builder->GetElevatorCabs()[0]);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsShaftsCabArrivesTest, "TypicalShooter.LevelRooms.Shafts.CabArrives", LevelRoomsTest::Flags)
+bool FLevelRoomsShaftsCabArrivesTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsShaftsBuiltTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	APawn* Player = nullptr;
+	ALevelRoomsBuilder* Builder = SpawnWithPlayer(World, Player);
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	if (!TestEqual(TEXT("A cab per shaft"), Builder->GetElevatorCabs().Num(), 2))
+	{
+		return false;
+	}
+	ALevelElevatorCab* Cab = Builder->GetElevatorCabs()[0];
+	const FLevelCell DoorCell = Layout.GetElevatorCell(Layout.Entrance);
+	const int32 FromLayer = LevelRooms::GetCabArrivalLayer(Layout, Layout.Entrance);
+	TestNotEqual(TEXT("The cab comes from another layer"), FromLayer, DoorCell.Layer);
+	TestTrue(TEXT("The arrival layer is in the shaft"), Layout.Blocks[Layout.Entrance].Cells.Contains(FLevelCell(DoorCell.Hex, FromLayer)));
+	const float Offset = (FromLayer - DoorCell.Layer) * Builder->GetGeometry().LayerHeight;
+	TestTrue(TEXT("The cab rides"), Cab->IsRiding());
+	TestEqual(TEXT("It starts at the arrival layer"), Cab->GetPlatformHeight(), Offset, 1.f);
+	TestEqual(TEXT("The player starts on it"), Player->GetActorLocation().Z, Cab->GetActorLocation().Z + Offset + Player->GetDefaultHalfHeight(), 5.0);
+	TestTrue(TEXT("The doorway is shut while it rides"), IsDoorwayShut(World, *Builder, Layout.Entrance, *Cab));
+
+	Fixture.Tick(Cab->GetRideDuration() * 0.5f);
+	TestTrue(TEXT("Half way it is between the layers"), FMath::Abs(Cab->GetPlatformHeight()) > 1.f && FMath::Abs(Cab->GetPlatformHeight()) < FMath::Abs(Offset) - 1.f);
+	Fixture.Tick(Cab->GetRideDuration() * 0.5f + 0.2f);
+	TestFalse(TEXT("It has arrived"), Cab->IsRiding());
+	TestEqual(TEXT("At the door's floor"), Cab->GetPlatformHeight(), 0.f, 0.1f);
+	TestFalse(TEXT("The doorway is open"), IsDoorwayShut(World, *Builder, Layout.Entrance, *Cab));
+
+	const ALevelElevatorCab* ExitCab = Builder->GetElevatorCabs()[1];
+	TestFalse(TEXT("The exit cab waits at its door"), ExitCab->IsRiding());
+	TestEqual(TEXT("The exit cab at the door's floor"), ExitCab->GetPlatformHeight(), 0.f, 0.1f);
+	TestFalse(TEXT("The exit's doorway is open"), IsDoorwayShut(World, *Builder, Layout.MainExit, *ExitCab));
 	return true;
 }
 

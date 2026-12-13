@@ -14,6 +14,9 @@ namespace LevelRooms
 	 * A shaft block of Kind on a hex next to Anchor whose whole column is free, joined to Anchor by a door in State through
 	 * a face of one of Anchor's cells (no stair cells). Spots are tried in random order. Returns the block id or INDEX_NONE.
 	 */
+	/** The layer a shaft's cab arrives from at the level's start: the shaft's layer farthest from its door's (the lowest on a tie). */
+	TYPICALSHOOTER_API int32 GetCabArrivalLayer(const FLevelRoomLayout& Layout, int32 Shaft);
+
 	TYPICALSHOOTER_API int32 AttachShaft(FLevelRoomLayout& Layout, int32 Anchor, ELevelRoomKind Kind, int32 Zone, ELevelDoorState State,
 		FRandomStream& Random);
 }

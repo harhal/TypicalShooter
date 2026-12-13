@@ -285,6 +285,11 @@ void ALevelRoomsBuilder::TravelThroughPendingExit()
 
 FVector ALevelRoomsBuilder::GetEntranceLocation() const
 {
+	if (!ElevatorCabs.IsEmpty() && IsValid(ElevatorCabs[0]))
+	{
+		// On the entrance cab's platform, wherever its ride starts (LevelGenerationRules A3).
+		return ElevatorCabs[0]->GetActorLocation() + FVector(0.f, 0.f, ElevatorCabs[0]->GetPlatformHeight());
+	}
 	return Layout.Blocks.IsValidIndex(Layout.Entrance) && !Layout.Blocks[Layout.Entrance].Cells.IsEmpty()
 		? Geometry.GetCellLocation(Layout.GetElevatorCell(Layout.Entrance))
 		: GetActorLocation();

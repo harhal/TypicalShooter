@@ -45,6 +45,22 @@ namespace LevelRooms
 		return Column;
 	}
 
+	int32 GetCabArrivalLayer(const FLevelRoomLayout& Layout, const int32 Shaft)
+	{
+		const int32 DoorLayer = Layout.GetElevatorCell(Shaft).Layer;
+		int32 Best = DoorLayer;
+		for (const FLevelCell& Cell : Layout.Blocks[Shaft].Cells)
+		{
+			const int32 Distance = FMath::Abs(Cell.Layer - DoorLayer);
+			const int32 BestDistance = FMath::Abs(Best - DoorLayer);
+			if (Distance > BestDistance || (Distance == BestDistance && Cell.Layer < Best))
+			{
+				Best = Cell.Layer;
+			}
+		}
+		return Best;
+	}
+
 	int32 AttachShaft(FLevelRoomLayout& Layout, const int32 Anchor, const ELevelRoomKind Kind, const int32 Zone, const ELevelDoorState State,
 		FRandomStream& Random)
 	{

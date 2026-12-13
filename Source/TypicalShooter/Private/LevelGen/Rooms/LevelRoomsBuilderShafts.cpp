@@ -1,8 +1,24 @@
-// ALevelRoomsBuilder: the cabs of the elevator shafts (LevelGenerationRules A2).
+// ALevelRoomsBuilder: the cabs of the elevator shafts (LevelGenerationRules A2, A3).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/Rooms/LevelElevatorCab.h"
+#include "LevelGen/Rooms/LevelRoomShafts.h"
+
+namespace LevelRoomsBuilderShafts
+{
+	/** Face of Shaft's cell its door is on; INDEX_NONE if it has no door. */
+	int32 GetDoorFace(const FLevelRoomLayout& Layout, const int32 Shaft)
+	{
+		const TArray<int32> ShaftDoors = Layout.GetDoorsOf(Shaft);
+		if (ShaftDoors.IsEmpty())
+		{
+			return INDEX_NONE;
+		}
+		const FLevelDoor& Door = Layout.Doors[ShaftDoors[0]];
+		return static_cast<int32>(Door.BlockA == Shaft ? Door.Dir : LevelCells::Opposite(Door.Dir));
+	}
+}
 
 void ALevelRoomsBuilder::SetUpElevatorCabs()
 {
@@ -12,10 +28,18 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 		{
 			continue;
 		}
-		const FTransform Transform(Geometry.GetCellLocation(Layout.GetElevatorCell(Shaft)));
+		const FLevelCell Cell = Layout.GetElevatorCell(Shaft);
+		const FTransform Transform(Geometry.GetCellLocation(Cell));
 		ALevelElevatorCab* Cab = GetWorld()->SpawnActorDeferred<ALevelElevatorCab>(ALevelElevatorCab::StaticClass(), Transform, this);
 		Cab->TileSize = Geometry.TileSize;
+		Cab->LayerHeight = Geometry.LayerHeight;
+		Cab->DoorFace = LevelRoomsBuilderShafts::GetDoorFace(Layout, Shaft);
 		Cab->FinishSpawning(Transform);
+		if (Shaft == Layout.Entrance)
+		{
+			// The players arrive: the cab comes from the far end of the shaft (A3).
+			Cab->StartRide((LevelRooms::GetCabArrivalLayer(Layout, Shaft) - Cell.Layer) * Geometry.LayerHeight, 0.f);
+		}
 		ElevatorCabs.Add(Cab);
 	}
 }

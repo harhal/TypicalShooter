@@ -92,8 +92,9 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("A door actor per door except stairs"), DoorActors, CountHorizontalDoors(Layout));
 
-	const FLevelCell Entrance = Layout.GetElevatorCell(Layout.Entrance);
-	TestEqual(TEXT("The player stands in the entrance elevator"), Builder->GetGeometry().FindCell(Player->GetActorLocation()), Entrance);
+	// The entrance cab brings the player to the door (LevelGenerationRules A3): anywhere in the shaft while it rides.
+	TestTrue(TEXT("The player stands in the entrance elevator"),
+		Layout.Blocks[Layout.Entrance].Cells.Contains(Builder->GetGeometry().FindCell(Player->GetActorLocation())));
 	if (!TestEqual(TEXT("Exits: the main elevator, then the bonus ones"), Builder->GetExits().Num(), 1 + Layout.BonusElevators.Num()))
 	{
 		return false;
@@ -118,8 +119,8 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Seed = hash(run seed, level, exit)"), Builder->GetLayout().Seed, LevelSeeds::MakeLevelSeed(7, 1, 0));
 	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);
 	TestFalse(TEXT("Old pieces are gone"), OldPiece.IsValid());
-	TestEqual(TEXT("The player stands in the new entrance"), Builder->GetGeometry().FindCell(Player->GetActorLocation()),
-		Builder->GetLayout().GetElevatorCell(Builder->GetLayout().Entrance));
+	TestTrue(TEXT("The player stands in the new entrance"), Builder->GetLayout().Blocks[Builder->GetLayout().Entrance].Cells.Contains(
+		Builder->GetGeometry().FindCell(Player->GetActorLocation())));
 	TestTrue(TEXT("The same pawn"), Controller->GetPawn() == Player);
 	return true;
 }
