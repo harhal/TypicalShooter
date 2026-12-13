@@ -49,6 +49,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Exit")
 	bool IsOpen() const { return bOpen; }
 
+	/** Used, but its cab waits for every player to step in (LevelGenerationRules A4c). */
+	bool IsWaiting() const { return bWaiting; }
+	/** Server (replicated). */
+	void SetWaiting(bool bInWaiting);
+
 	FOnLevelExitUsed& GetUsedDelegate() { return Used; }
 
 	/** Sign over the door: destination and state, in the destination biome's colour (R16). */
@@ -98,6 +103,9 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Open)
 	bool bOpen = false;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Open)
+	bool bWaiting = false;
 
 	FOnLevelExitUsed Used;
 };

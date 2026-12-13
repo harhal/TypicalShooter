@@ -169,6 +169,12 @@ private:
 	void SetUpElevatorCabs();
 	/** Server: the cab of exit ExitIndex's shaft leaves for its far end; returns the ride's seconds (0 without a cab). */
 	float DepartExitCab(int32 ExitIndex);
+	/** The shaft block of exit ExitIndex (the main exit, then the bonus elevators); INDEX_NONE if none. */
+	int32 GetExitShaft(int32 ExitIndex) const;
+	/** Every player's pawn stands at the door of exit ExitIndex's shaft (LevelGenerationRules A4c). */
+	bool AreAllPlayersAtExit(int32 ExitIndex) const;
+	/** Server: the pending exit's cab leaves once every player is in, else the exit waits and checks again. */
+	void TryDepartPendingExit();
 	/** Server: cover on the arenas (LevelStructures R4). */
 	void SetUpCover();
 	/** Class and place of Layout.Covers[Index]: a pillar from a pillar tile if there is one (PuzzleSlots R4). */
@@ -245,6 +251,11 @@ private:
 	/** During a rebuild through an exit: that exit's cab, kept as the new entrance cab (LevelGenerationRules A4a). */
 	UPROPERTY(Transient)
 	TObjectPtr<ALevelElevatorCab> CarriedCab;
+
+	FTimerHandle DepartureTimer;
+
+	/** Players are looked for in a waiting exit's cab this often. */
+	static constexpr float DepartureCheckInterval = 0.25f;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelCover>> Covers;

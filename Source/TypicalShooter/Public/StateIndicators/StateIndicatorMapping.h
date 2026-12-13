@@ -15,8 +15,8 @@ namespace StateIndicatorMapping
 	TYPICALSHOOTER_API EStateIndicator ForDoor(ELevelDoorState State, bool bArenaLocked, bool bUnsealed);
 	TYPICALSHOOTER_API EStateIndicator ForMechanism(bool bActive);
 	TYPICALSHOOTER_API EStateIndicator ForShopOffer(bool bSold);
-	/** An exit stays closed until the level's waves are cleared. */
-	TYPICALSHOOTER_API EStateIndicator ForExit(bool bOpen);
+	/** An exit stays closed until the level's waves are cleared; used, its cab waits for every player: NoPower. */
+	TYPICALSHOOTER_API EStateIndicator ForExit(bool bOpen, bool bWaiting = false);
 	/** Waiting for its puzzle: Hidden (the puzzle's progress row shows it). */
 	TYPICALSHOOTER_API EStateIndicator ForBonusElevator(ELevelBonusElevatorState State);
 }

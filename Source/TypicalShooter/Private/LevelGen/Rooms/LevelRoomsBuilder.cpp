@@ -264,16 +264,7 @@ void ALevelRoomsBuilder::OnExitUsed(const ALevelExit* Exit)
 		return;
 	}
 	PendingExit = ExitIndex;
-	// The exit's cab carries the players away first (LevelGenerationRules A3, A3a).
-	const float RideTime = DepartExitCab(ExitIndex);
-	if (RideTime > 0.f)
-	{
-		FTimerHandle Timer;
-		GetWorldTimerManager().SetTimer(Timer, this, &ALevelRoomsBuilder::TravelThroughPendingExit, RideTime);
-		return;
-	}
-	// Not inside the exit's own broadcast: the rebuild destroys the exit.
-	GetWorldTimerManager().SetTimerForNextTick(this, &ALevelRoomsBuilder::TravelThroughPendingExit);
+	TryDepartPendingExit();
 }
 
 void ALevelRoomsBuilder::TravelThroughPendingExit()

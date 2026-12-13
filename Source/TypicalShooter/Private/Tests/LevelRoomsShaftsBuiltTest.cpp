@@ -17,6 +17,7 @@
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomShafts.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "StateIndicators/StateIndicatorComponent.h"
 
 namespace LevelRoomsShaftsBuiltTest
 {
@@ -73,6 +74,12 @@ namespace LevelRoomsShaftsBuiltTest
 		Builder->bGenerateOnBeginPlay = true;
 		Builder->FinishSpawning(FTransform::Identity);
 		return Builder;
+	}
+
+	/** Puts Pawn on Cab's platform (at the door). */
+	void StandInCab(APawn& Pawn, const ALevelElevatorCab& Cab)
+	{
+		Pawn.TeleportTo(Cab.GetActorLocation() + FVector(0.0, 0.0, Pawn.GetDefaultHalfHeight() + 5.0), FRotator::ZeroRotator);
 	}
 
 	/** Whether the cab shuts the shaft's doorway: a trace across the door face at knee height hits it. */
@@ -224,6 +231,7 @@ bool FLevelRoomsShaftsCabDepartsTest::RunTest(const FString& Parameters)
 	const int32 ToLayer = LevelRooms::GetShaftFarLayer(Layout, Layout.MainExit);
 	const float Offset = (ToLayer - Layout.GetElevatorCell(Layout.MainExit).Layer) * Builder->GetGeometry().LayerHeight;
 	ALevelElevatorCab* Cab = Builder->GetElevatorCabs()[1];
+	StandInCab(*Player, *Cab); // the cab leaves with every player only (A4c)
 
 	IPlayerInteractive::Execute_Interact(Builder->GetExits()[0], EInteractionType::Open);
 	Fixture.Tick(0.05f);
@@ -296,6 +304,39 @@ bool FLevelRoomsShaftsSeamlessTest::RunTest(const FString& Parameters)
 	Client->ApplyBuildInfo(Builder->GetBuildInfo());
 	TestTrue(TEXT("The client's pieces stand where the server's do"), !Client->GetPieces().IsEmpty() && !Builder->GetPieces().IsEmpty()
 		&& Client->GetPieces()[0]->GetActorLocation().Equals(Builder->GetPieces()[0]->GetActorLocation(), 0.1));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsShaftsWaitsForAllTest, "TypicalShooter.LevelRooms.Shafts.WaitsForAll", LevelRoomsTest::Flags)
+bool FLevelRoomsShaftsWaitsForAllTest::RunTest(const FString& Parameters)
+{
+	// The exit cab leaves only with every player in it (LevelGenerationRules A4c).
+	using namespace LevelRoomsShaftsBuiltTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	APawn* Player = nullptr;
+	ALevelRoomsBuilder* Builder = SpawnWithPlayer(World, Player);
+	APlayerController* SecondController = World.SpawnActor<APlayerController>();
+	APawn* Second = World.SpawnActor<ADefaultPawn>(Player->GetActorLocation() + FVector(0.0, 0.0, 300.0), FRotator::ZeroRotator);
+	SecondController->Possess(Second);
+	Fixture.Tick(Builder->GetElevatorCabs()[0]->GetRideDuration() + 0.2f);
+	ALevelElevatorCab* Cab = Builder->GetElevatorCabs()[1];
+	ALevelExit* Exit = Builder->GetExits()[0];
+	StandInCab(*Player, *Cab);
+
+	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
+	Fixture.Tick(1.f);
+	TestFalse(TEXT("One player is missing: the cab waits"), Cab->IsRiding());
+	TestTrue(TEXT("The exit shows it waits"), Exit->IsWaiting());
+	TestEqual(TEXT("Its lamps: waiting"), Exit->GetIndicator()->GetState(), EStateIndicator::NoPower);
+	TestEqual(TEXT("The same level"), Builder->GetLevelNumber(), 0);
+
+	StandInCab(*Second, *Cab);
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("Everyone is in: the cab leaves"), Cab->IsRiding());
+	TestFalse(TEXT("No longer waiting"), Exit->IsWaiting());
+	Fixture.Tick(Cab->GetRideDuration() + 0.2f);
+	TestEqual(TEXT("The next level"), Builder->GetLevelNumber(), 1);
 	return true;
 }
 

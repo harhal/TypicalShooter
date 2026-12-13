@@ -115,14 +115,17 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 
 	const int32 FirstSeed = Layout.Seed;
 	TWeakObjectPtr<AActor> OldPiece = Builder->GetPieces()[0];
+	// The exit's cab leaves with every player only (LevelGenerationRules A4c).
+	Player->TeleportTo(Builder->GetElevatorCabs()[1]->GetActorLocation() + FVector(0.0, 0.0, Player->GetDefaultHalfHeight() + 5.0), FRotator::ZeroRotator);
 	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
 	Fixture.Tick(0.05f + Builder->GetElevatorCabs()[1]->GetRideDuration() + 0.1f); // the exit cab leaves first
 	TestEqual(TEXT("Next level"), Builder->GetLevelNumber(), 1);
 	TestEqual(TEXT("Seed = hash(run seed, level, exit)"), Builder->GetLayout().Seed, LevelSeeds::MakeLevelSeed(7, 1, 0));
 	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);
 	TestFalse(TEXT("Old pieces are gone"), OldPiece.IsValid());
-	TestTrue(TEXT("The player stands in the new entrance"), Builder->GetLayout().Blocks[Builder->GetLayout().Entrance].Cells.Contains(
-		Builder->GetGeometry().FindCell(Player->GetActorLocation())));
+	// The level was built around the exit cab (LevelGenerationRules A4a); the floating test pawn did not ride its platform.
+	TestEqual(TEXT("The player is in the new entrance shaft"), Builder->GetGeometry().FindCell(Player->GetActorLocation()).Hex,
+		Builder->GetLayout().GetElevatorCell(Builder->GetLayout().Entrance).Hex);
 	TestTrue(TEXT("The same pawn"), Controller->GetPawn() == Player);
 	return true;
 }

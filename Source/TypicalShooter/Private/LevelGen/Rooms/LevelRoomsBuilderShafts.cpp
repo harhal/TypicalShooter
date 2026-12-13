@@ -2,6 +2,9 @@
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelRoomShafts.h"
 
@@ -61,11 +64,62 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 	}
 }
 
+int32 ALevelRoomsBuilder::GetExitShaft(const int32 ExitIndex) const
+{
+	return ExitIndex == 0 ? Layout.MainExit
+		: Layout.BonusElevators.IsValidIndex(ExitIndex - 1) ? Layout.BonusElevators[ExitIndex - 1].Block : INDEX_NONE;
+}
+
+bool ALevelRoomsBuilder::AreAllPlayersAtExit(const int32 ExitIndex) const
+{
+	const int32 Shaft = GetExitShaft(ExitIndex);
+	if (!Layout.Blocks.IsValidIndex(Shaft))
+	{
+		return true;
+	}
+	const FLevelCell Door = Layout.GetElevatorCell(Shaft);
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APawn* Pawn = It->IsValid() ? (*It)->GetPawn() : nullptr;
+		if (Pawn && Geometry.FindCell(Pawn->GetActorLocation()) != Door)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void ALevelRoomsBuilder::TryDepartPendingExit()
+{
+	ALevelExit* Exit = Exits.IsValidIndex(PendingExit) ? Exits[PendingExit].Get() : nullptr;
+	if (!AreAllPlayersAtExit(PendingExit))
+	{
+		if (IsValid(Exit))
+		{
+			Exit->SetWaiting(true);
+		}
+		GetWorldTimerManager().SetTimer(DepartureTimer, this, &ALevelRoomsBuilder::TryDepartPendingExit, DepartureCheckInterval);
+		return;
+	}
+	if (IsValid(Exit))
+	{
+		Exit->SetWaiting(false);
+	}
+	// The exit's cab carries the players away first (LevelGenerationRules A3, A3a).
+	const float RideTime = DepartExitCab(PendingExit);
+	if (RideTime > 0.f)
+	{
+		GetWorldTimerManager().SetTimer(DepartureTimer, this, &ALevelRoomsBuilder::TravelThroughPendingExit, RideTime);
+		return;
+	}
+	// Not inside the exit's own broadcast: the rebuild destroys the exit.
+	GetWorldTimerManager().SetTimerForNextTick(this, &ALevelRoomsBuilder::TravelThroughPendingExit);
+}
+
 float ALevelRoomsBuilder::DepartExitCab(const int32 ExitIndex)
 {
 	// Exits: the main one, then one per bonus elevator; cabs: the entrance's first.
-	const int32 Shaft = ExitIndex == 0 ? Layout.MainExit
-		: Layout.BonusElevators.IsValidIndex(ExitIndex - 1) ? Layout.BonusElevators[ExitIndex - 1].Block : INDEX_NONE;
+	const int32 Shaft = GetExitShaft(ExitIndex);
 	ALevelElevatorCab* Cab = ElevatorCabs.IsValidIndex(ExitIndex + 1) ? ElevatorCabs[ExitIndex + 1].Get() : nullptr;
 	if (!IsValid(Cab) || !Layout.Blocks.IsValidIndex(Shaft))
 	{
