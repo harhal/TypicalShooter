@@ -42,8 +42,8 @@
 - [x] 1. Тег `LevelTheme.Keep`: тема не трогает помеченные меши — тест `TypicalShooter.LevelTiles.ThemeKeepsTagged`
 - [x] 2. `KitParts` у `ALevelGreyBox` — тест `TypicalShooter.LevelTiles.KitPartsBuilt`
 - [x] 3. `M_LevelTheme_Textured` + инстансы пака, стиль `DA_TileStyle_Slums` — тест `TypicalShooter.LevelTiles.SlumsStyleValid` (скриншот превью — с итерацией 4)
-- [ ] 4. Стены, проёмы, полы, рампа, полосы, скос, перила, решётка трущоб — тест `TypicalShooter.LevelTiles.SlumsSetValid`, скриншот мастерской
-- [ ] 5. Декор, угловой декор, ниши, колонна, стена с нишей, точки врагов / награды — тот же тест, скриншот
+- [x] 4. Стены, проёмы, полы, рампа, полосы, скос трущоб, мастерская `Lvl_SlumsWorkshop` — тесты `TypicalShooter.LevelTiles.SlumsSetValid`, `SlumsWorkshopFlow` (перила / решётка — серые по умолчанию: `ALevelRailing` / `ALevelGrate` не серые коробки, кит на них не повесить)
+- [ ] 5. (после 7: смотреть тайлы в игре — превью стиля в мастерской не показывает тему, см. «Грабли») Декор, угловой декор, ниши, колонна, стена с нишей, точки врагов / награды — тот же тест, скриншот
 - [ ] 6. Ядра Ларёк и Гараж-тайник — тест `SlumsSetValid` (ядра), скриншот
 - [ ] 6a. Ядра Цех, Свалка, Сток канализации — тест `SlumsSetValid`, скриншот
 - [ ] 7. Биом `DA_Biome_Slums`, первый уровень забега — тест `TypicalShooter.Run.SlumsFirstLevel`, `Run.Flow` (скриншоты)
@@ -64,7 +64,15 @@
   асфальт), `Tiles` и `Pattern` (плитка), `Plaster` (штукатурка), `Concrete` (бетон). Тайлящихся текстур в паке мало:
   большинство — атласы под UV своих мешей.
 - `DA_TileStyle_Slums`: полы и полосы — `Street`, стены — `Plaster`, рампы / проёмы / решётки / перила — `Concrete`;
-  светлый базовый цвет, ржавый акцент, тёплый свет.
+  светлый базовый цвет, ржавый акцент, тёплый свет. Полосы коридоров — бетон (видны на грунте).
+- Заготовки ([ApplySlumsTiles.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsTiles.cpp)) — блюпринты
+  серых классов `BP_Slums_*` (`/Game/LevelGen/Slums/Prefabs`) с `KitParts`, тайлы `DA_Tile_Slums_*`, набор
+  `DA_TileSet_Slums` (`/Game/LevelGen/Slums/Tiles`). Меши пака, вешаемые на стену, лежат вдоль X, спиной к Y = 0, торчат
+  в −Y: поворот −90° ставит их на внутреннюю (−X, клетка стены) сторону. Пол — серый гекс (`SlabDepth` 40) + треснувший
+  асфальт; стены: голая (вес 2), трубы, щитки с лампой, кондиционер; проём — металлическая рама с двух сторон;
+  рампа, скос, полосы — серые в материалах стиля.
+- `Lvl_SlumsWorkshop` ([ApplySlumsWorkshop.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsWorkshop.cpp)):
+  превью стиля (набор + стиль трущоб) и ряд превью тайлов, пересоздаётся каждым прогоном.
 
 ## Настройка контента
 _Заполняется по итерациям._
@@ -76,10 +84,18 @@ _Заполняется по итерациям._
   не дублирует детали.
 - `TypicalShooter.LevelTiles.SlumsStyleValid` — сгенерированный стиль без замечаний `CheckStyle`, материалы ролей —
   инстансы `M_LevelTheme_Textured` с текстурой пака (после `-run=ApplyLevelGenContent`).
+- `TypicalShooter.LevelTiles.SlumsSetValid` — каждый тайл набора без ошибок `CheckInWorld`, есть все обязательные роли.
+- `TypicalShooter.LevelTiles.SlumsWorkshopFlow` — мастерская в редакторе: превью стиля и тайлов без замечаний; в
+  рендерящем редакторе — `SlumsWorkshop_Style.png`, `_Tiles1..3.png`. Снимки (`Tests/SceneShotTestUtils.h`, общий с
+  `WorkshopFlow`) ждут компиляции шейдеров и подгрузки текстур.
 
 ## Ограничения и грабли
 - До итерации 8 пак не в git: ассеты `/Game/LevelGen/Slums` в промежуточных коммитах ссылаются на незакоммиченный
   `Content/PA_UrbanCity`.
+- Новый префаб (`MakePrefab`) в первом прогоне коммандлета ещё не отдаёт свои настройки CDO превью той же сессии
+  (стены без геометрии, пол толщиной 1000): после добавления заготовок прогнать `-run=ApplyLevelGenContent` второй раз.
+- Превью стиля в мастерских (и серой тоже) на снимках без темы — у кусков материал префаба; поэтому вид проверяется на
+  уровне (`Run.Flow`).
 - Пак реалистичный (текстуры до 8K, сотни–тысячи треугольников на проп) — временное решение, см. «Что это».
 
 ## Открытые задачи

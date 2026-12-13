@@ -1,4 +1,4 @@
-// Slums content entry of ApplyLevelGenContent (SlumsBiome R7).
+// Slums content entry of ApplyLevelGenContent (SlumsBiome R7): style, tile set, workshop map; checks logged.
 
 #include "LevelGen/Slums/SlumsContent.h"
 
@@ -6,20 +6,46 @@
 
 #include "TypicalShooter.h"
 #include "LevelGen/LevelGenContentUtils.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileStyle.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
+namespace SlumsContentImpl
+{
+	void LogIssues(const UObject& Asset, const TArray<FLevelTileIssue>& Issues, int32& Errors)
+	{
+		for (const FLevelTileIssue& Issue : Issues)
+		{
+			if (Issue.Severity == ELevelTileIssueSeverity::Error)
+			{
+				UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: %s: %s"), *Asset.GetName(), *Issue.Message);
+				++Errors;
+			}
+			else
+			{
+				UE_LOG(LogTypicalShooter, Warning, TEXT("ApplyLevelGenContent: %s: %s"), *Asset.GetName(), *Issue.Message);
+			}
+		}
+	}
+}
+
 bool SlumsContent::Apply()
 {
-	const ULevelTileStyle* Style = MakeStyle(MakeMaterials());
+	using namespace SlumsContentImpl;
+	const FMaterials Materials = MakeMaterials();
+	const ULevelTileStyle* Style = MakeStyle(Materials);
+	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(AssetPath(TEXT("Tiles/DA_TileSet_Slums")));
+	Set->Tiles.Reset();
+	AddStructureTiles(Set->Tiles);
+	HudAssetPackages::Save(*Set);
+
 	int32 Errors = 0;
-	for (const FLevelTileIssue& Issue : LevelTileValidation::CheckStyle(*Style))
-	{
-		UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: %s: %s"), *Style->GetName(), *Issue.Message);
-		++Errors;
-	}
-	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyLevelGenContent: slums style %s, %d errors"), *Style->GetName(), Errors);
-	return Errors == 0;
+	// Style colours on kit-textured materials only: a warning there means a colour is lost.
+	LogIssues(*Style, LevelTileValidation::CheckStyle(*Style), Errors);
+	LogIssues(*Set, LevelTileValidation::CheckSet(*Set), Errors);
+	const bool bWorkshop = MakeWorkshop(*Set, *Style, Errors);
+	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyLevelGenContent: slums: %d tiles in %s, %d errors"), Set->Tiles.Num(), *Set->GetName(), Errors);
+	return bWorkshop && Errors == 0;
 }
 
 #endif

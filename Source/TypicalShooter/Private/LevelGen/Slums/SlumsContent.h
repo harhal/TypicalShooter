@@ -9,7 +9,11 @@
 #include "LevelGen/GreyBox/LevelKitPart.h"
 
 class UMaterialInterface;
+class ULevelTile;
+class ULevelTileSet;
 class ULevelTileStyle;
+enum class ELevelRoomKind : uint8;
+enum class ELevelTileRole : uint8;
 
 namespace SlumsContent
 {
@@ -43,6 +47,18 @@ namespace SlumsContent
 
 	/** DA_TileStyle_Slums: streets on the floors, plaster on the walls. */
 	ULevelTileStyle* MakeStyle(const FMaterials& Materials);
+
+	/** Prefab blueprints: /Game/LevelGen/Slums/Prefabs. */
+	FString PrefabFolder();
+
+	/** DA_Tile_Slums_<Name> of Role. */
+	const ULevelTile* MakeTile(const FString& Name, ELevelTileRole Role, UClass* Prefab, float Weight = 1.f, const TArray<ELevelRoomKind>& Kinds = {});
+
+	/** Floors, ramp, walls, doorway, stripes, chamfer (SlumsBiome R4). */
+	void AddStructureTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles);
+
+	/** Lvl_SlumsWorkshop: a style preview of the set and a tile preview per tile; errors counted. */
+	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelTileStyle& Style, int32& Errors);
 }
 
 #endif

@@ -4,6 +4,10 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "ShootingTestFixture.h"
+#include "LevelGen/Rooms/LevelRoomGeometry.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileStyle.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "Materials/MaterialInstance.h"
@@ -12,6 +16,7 @@ namespace SlumsBiomeTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 	const TCHAR* StylePath = TEXT("/Game/LevelGen/Slums/DA_TileStyle_Slums.DA_TileStyle_Slums");
+	const TCHAR* SetPath = TEXT("/Game/LevelGen/Slums/Tiles/DA_TileSet_Slums.DA_TileSet_Slums");
 	const TCHAR* TexturedPath = TEXT("/Game/LevelGen/Slums/M_LevelTheme_Textured.M_LevelTheme_Textured");
 }
 
@@ -33,6 +38,41 @@ bool FSlumsStyleValidTest::RunTest(const FString& Parameters)
 			Instance && Instance->Parent && Instance->Parent->GetPathName() == TexturedPath
 			&& Instance->GetTextureParameterValue(FMaterialParameterInfo(TEXT("Kit.Diffuse")), Texture) && Texture
 			&& Texture->GetPathName().StartsWith(TEXT("/Game/PA_UrbanCity/")));
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSlumsSetValidTest, "TypicalShooter.LevelTiles.SlumsSetValid", SlumsBiomeTest::Flags)
+bool FSlumsSetValidTest::RunTest(const FString& Parameters)
+{
+	using namespace SlumsBiomeTest;
+	const ULevelTileSet* Set = LoadObject<ULevelTileSet>(nullptr, SetPath);
+	if (!TestNotNull(TEXT("The slums set exists"), Set))
+	{
+		return false;
+	}
+	ShootingTest::FWorldFixture Fixture;
+	const FLevelRoomGeometry Geometry;
+	TSet<ELevelTileRole> Roles;
+	for (const ULevelTile* Tile : Set->Tiles)
+	{
+		if (!TestNotNull(TEXT("No empty entries"), Tile))
+		{
+			continue;
+		}
+		Roles.Add(Tile->Role);
+		for (const FLevelTileIssue& Issue : LevelTileValidation::CheckInWorld(*Fixture.World, *Tile, Geometry))
+		{
+			if (Issue.Severity == ELevelTileIssueSeverity::Error)
+			{
+				AddError(FString::Printf(TEXT("%s: %s"), *Tile->GetName(), *Issue.Message));
+			}
+		}
+	}
+	for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Ramp, ELevelTileRole::Wall, ELevelTileRole::Doorway,
+		ELevelTileRole::Stripe, ELevelTileRole::DoorStripe, ELevelTileRole::Chamfer})
+	{
+		TestTrue(FString::Printf(TEXT("A tile of role %d"), static_cast<int32>(Role)), Roles.Contains(Role));
 	}
 	return true;
 }

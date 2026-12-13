@@ -196,7 +196,7 @@ ULevelTileStyle* SlumsContent::MakeStyle(const FMaterials& Materials)
 	Theme = FLevelVisualTheme();
 	Theme.FloorMaterial = Materials.Street;
 	Theme.RampMaterial = Materials.Concrete;
-	Theme.StripeMaterial = Materials.Street;
+	Theme.StripeMaterial = Materials.Concrete;
 	Theme.WallMaterial = Materials.Plaster;
 	Theme.DoorwayMaterial = Materials.Concrete;
 	Theme.GrateMaterial = Materials.Concrete;

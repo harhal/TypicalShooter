@@ -6,17 +6,12 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "SceneShotTestUtils.h"
 #include "Editor.h"
 #include "EngineUtils.h"
-#include "ImageUtils.h"
-#include "Components/SceneCaptureComponent2D.h"
-#include "Engine/SceneCapture2D.h"
-#include "Engine/TextureRenderTarget2D.h"
-#include "HAL/FileManager.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "Misc/Paths.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 
@@ -28,37 +23,6 @@ namespace LevelTilesWorkshopTest
 	UWorld* GetEditorWorld()
 	{
 		return GEditor ? GEditor->GetEditorWorldContext().World() : nullptr;
-	}
-
-	/** An unlit shot from Eye at Target, saved as Name.png. */
-	void SaveShot(UWorld& World, FAutomationTestBase& Test, const FVector& Eye, const FVector& Target, const TCHAR* Name)
-	{
-		UTextureRenderTarget2D* Image = NewObject<UTextureRenderTarget2D>();
-		Image->InitAutoFormat(1600, 900);
-		Image->UpdateResourceImmediate(true);
-		FActorSpawnParameters Params;
-		Params.ObjectFlags |= RF_Transient;
-		ASceneCapture2D* Capture = World.SpawnActor<ASceneCapture2D>(Eye, (Target - Eye).Rotation(), Params);
-		USceneCaptureComponent2D* Component = Capture->GetCaptureComponent2D();
-		Component->TextureTarget = Image;
-		Component->FOVAngle = 70.f;
-		Component->CaptureSource = SCS_FinalColorLDR;
-		Component->bCaptureEveryFrame = false;
-		// Editor show flags: the tile previews' lines are hidden in game. Unlit: the map has no baked sky for a capture.
-		Component->ShowFlags = FEngineShowFlags(ESFIM_Editor);
-		Component->ShowFlags.SetLighting(false);
-		Component->ShowFlags.SetVolumes(false);
-		Component->ShowFlags.SetBSP(false);
-		Component->CaptureScene();
-		const FString Dir = FPaths::ScreenShotDir();
-		IFileManager::Get().MakeDirectory(*Dir, true);
-		const FString File = Dir / FString(Name) + TEXT(".png");
-		const TUniquePtr<FArchive> Writer(IFileManager::Get().CreateFileWriter(*File));
-		if (Writer && FImageUtils::ExportRenderTarget2DAsPNG(Image, *Writer))
-		{
-			Test.AddInfo(FString::Printf(TEXT("Saved %s"), *File));
-		}
-		World.DestroyActor(Capture);
 	}
 }
 
@@ -95,8 +59,8 @@ bool FLevelTilesWorkshopTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("A preview per tile of the set"), Set && TilePreviews == Set->Tiles.Num());
 		if (FApp::CanEverRender())
 		{
-			SaveShot(*World, *this, FVector(-2500.0, -3500.0, 3200.0), FVector(1800.0, 600.0, 0.0), TEXT("LevelTilesWorkshop_Style"));
-			SaveShot(*World, *this, FVector(-8800.0, 2000.0, 2600.0), FVector(-6000.0, 6000.0, 0.0), TEXT("LevelTilesWorkshop_Tiles"));
+			SceneShotTest::SaveShot(*World, *this, FVector(-2500.0, -3500.0, 3200.0), FVector(1800.0, 600.0, 0.0), TEXT("LevelTilesWorkshop_Style"));
+			SceneShotTest::SaveShot(*World, *this, FVector(-8800.0, 2000.0, 2600.0), FVector(-6000.0, 6000.0, 0.0), TEXT("LevelTilesWorkshop_Tiles"));
 		}
 		return true;
 	}));
