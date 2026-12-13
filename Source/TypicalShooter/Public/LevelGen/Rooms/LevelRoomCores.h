@@ -1,0 +1,42 @@
+// Which rooms get a core, which one and where (LevelGenerationRules B1, B2). Pure: the same layout and seed place the same
+// cores on every machine.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "LevelGen/Rooms/LevelRoomLayout.h"
+
+class ULevelCoreTile;
+struct FLevelCoreChances;
+
+/** A core placed in a room. */
+struct TYPICALSHOOTER_API FLevelCorePlacement
+{
+	int32 Block = INDEX_NONE;
+	/** Index into the cores Place was given. */
+	int32 Core = INDEX_NONE;
+	FLevelCell Anchor;
+	/** Clockwise 60 degree steps of the footprint (and the prefab). */
+	int32 Rotation = 0;
+	/** The footprint's cells in the room. */
+	TArray<FLevelCell> Cells;
+};
+
+namespace LevelRoomCores
+{
+	/** Core may stand in rooms of Kind: listed in its room kinds (empty = any room); never corridors or shafts. */
+	TYPICALSHOOTER_API bool AcceptsKind(const ULevelCoreTile& Core, ELevelRoomKind Kind);
+
+	/** Every anchor and rotation where Core's footprint lies on cells of Block: no ramp or stair cells, no door cells unless
+	 *  the core allows them. */
+	TYPICALSHOOTER_API TArray<FLevelCorePlacement> FindFits(const FLevelRoomLayout& Layout, int32 Block, const ULevelCoreTile& Core);
+
+	/**
+	 * At most one core per room: with its kind's chance, a core of Cores by weight among those accepting the kind; a core
+	 * that fits nowhere is dropped and another picked; its place at random among the fits. Each block has its own random
+	 * stream from Seed, so one room's pick does not shift another's.
+	 */
+	TYPICALSHOOTER_API TArray<FLevelCorePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ULevelCoreTile*>& Cores,
+		const FLevelCoreChances& Chances, int32 Seed);
+
+}

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
@@ -50,6 +51,34 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 	/** Extra weight of a slab spot next to an entrance (the first cell in from a door) (D8). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover|Arrangement", meta = (ClampMin = 0))
 	float EntranceWeight = 2.f;
+};
+
+/** Chance of a room kind to get a core, when its tile set has one that fits (LevelGenerationRules B2). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelCoreChances
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float BigArena = 0.8f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float SmallArena = 0.8f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float Normal = 0.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float Shop = 1.f;
+
+	/** Reward rooms (ELevelRoomKind::Secret). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float RewardRoom = 1.f;
+
+	/** The chance of Kind; 0 for corridors and elevator shafts. */
+	float Get(ELevelRoomKind Kind) const;
+
+	static FLevelCoreChances All(float Chance);
 };
 
 /** Inclusive integer range. */
@@ -208,6 +237,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	/** Cover on the arenas (LevelStructures R4). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelCoverParams Cover;
+
+	/** Room cores (LevelGenerationRules B2). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
+	FLevelCoreChances Cores;
 
 	/** The puzzles opening the bonuses; their difficulty sets the bonus rarity (ArenaPuzzles R3, R4, R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
