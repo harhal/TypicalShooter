@@ -283,8 +283,8 @@ namespace LevelRooms
 	 * Dirs limits the door spots to faces, floors / ceilings or both. Stairs (R13) start only at a corridor cell with no
 	 * doors and at most one corridor neighbour, and the new corridor's second cell lies opposite that neighbour, so the
 	 * ramp in the lower cell leads from the lower corridor straight into the upper one. Faces of stair cells take no doors.
-	 * Returns the new block id or INDEX_NONE.
+	 * OnlyFace / OnlyLayer limit the door to that face / to Anchor's cells of that layer. Returns the new block id or INDEX_NONE.
 	 */
 	TYPICALSHOOTER_API int32 AttachBlock(FLevelRoomLayout& Layout, int32 Anchor, ELevelRoomKind Kind, int32 MinSize, int32 TargetSize,
-		int32 Zone, ELevelDoorState State, ELevelAttachDirs Dirs, FRandomStream& Random, int32 OnlyFace = INDEX_NONE);
+		int32 Zone, ELevelDoorState State, ELevelAttachDirs Dirs, FRandomStream& Random, int32 OnlyFace = INDEX_NONE, int32 OnlyLayer = INDEX_NONE);
 }

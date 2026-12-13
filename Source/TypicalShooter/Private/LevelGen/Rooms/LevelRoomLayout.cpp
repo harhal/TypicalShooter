@@ -201,14 +201,14 @@ namespace LevelRoomLayoutImpl
 	};
 
 	TArray<FDoorSpot> FindDoorSpots(const FLevelRoomLayout& Layout, const int32 Anchor, const ELevelAttachDirs Dirs, FRandomStream& Random,
-		const int32 OnlyFace)
+		const int32 OnlyFace, const int32 OnlyLayer)
 	{
 		TArray<FDoorSpot> Spots;
 		const int32 FirstDir = Dirs == ELevelAttachDirs::Vertical ? HexFaces::Num : 0;
 		const int32 NumDirs = Dirs == ELevelAttachDirs::Faces ? HexFaces::Num : LevelCells::NumDirs;
 		for (const FLevelCell& Cell : Layout.Blocks[Anchor].Cells)
 		{
-			if (Layout.IsStairCell(Cell) || Layout.IsRampCell(Cell))
+			if (Layout.IsStairCell(Cell) || Layout.IsRampCell(Cell) || (OnlyLayer != INDEX_NONE && Cell.Layer != OnlyLayer))
 			{
 				continue;
 			}
@@ -273,7 +273,10 @@ namespace LevelRooms
 		const bool bBroken = State == ELevelDoorState::Broken;
 		const int32 Existing = Layout.FindDoor(BlockA, BlockB);
 		const bool bPairTaken = Existing != INDEX_NONE && (bBroken || Layout.Doors[Existing].IsConnection());
-		const bool bOnStairs = !LevelCells::IsVertical(Dir) && (Layout.IsStairCell(Cell) || Layout.IsStairCell(LevelCells::GetNeighbor(Cell, Dir)));
+		// No door on stairs or on a two layer arena's ramp (LevelGenerationRules A5).
+		const FLevelCell Other = LevelCells::GetNeighbor(Cell, Dir);
+		const bool bOnStairs = !LevelCells::IsVertical(Dir)
+			&& (Layout.IsStairCell(Cell) || Layout.IsStairCell(Other) || Layout.IsRampCell(Cell) || Layout.IsRampCell(Other));
 		if (bPairTaken || bOnStairs || (!bBroken && !CanConnect(Layout.Blocks[BlockA], Layout.Blocks[BlockB], Dir)) || (bBroken && LevelCells::IsVertical(Dir)))
 		{
 			return INDEX_NONE;
@@ -282,12 +285,12 @@ namespace LevelRooms
 	}
 
 	int32 AttachBlock(FLevelRoomLayout& Layout, const int32 Anchor, const ELevelRoomKind Kind, const int32 MinSize, const int32 TargetSize,
-		const int32 Zone, const ELevelDoorState State, const ELevelAttachDirs Dirs, FRandomStream& Random, const int32 OnlyFace)
+		const int32 Zone, const ELevelDoorState State, const ELevelAttachDirs Dirs, FRandomStream& Random, const int32 OnlyFace, const int32 OnlyLayer)
 	{
 		using namespace LevelRoomLayoutImpl;
 		FLevelBlock Probe;
 		Probe.Kind = Kind;
-		for (const FDoorSpot& Spot : FindDoorSpots(Layout, Anchor, Dirs, Random, OnlyFace))
+		for (const FDoorSpot& Spot : FindDoorSpots(Layout, Anchor, Dirs, Random, OnlyFace, OnlyLayer))
 		{
 			if (!CanConnect(Layout.Blocks[Anchor], Probe, Spot.Dir))
 			{

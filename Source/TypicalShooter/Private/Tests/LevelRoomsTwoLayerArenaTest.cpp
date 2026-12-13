@@ -135,4 +135,57 @@ bool FLevelRoomsTwoLayerArenaPlanTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+namespace LevelRoomsTwoLayerArenaTest
+{
+	/** Layer of Arena's cell at its first door to a block of zone Zone; INDEX_NONE if none. */
+	int32 FindDoorLayer(const FLevelRoomLayout& Layout, const int32 Arena, const int32 Zone)
+	{
+		for (const int32 Index : Layout.GetDoorsOf(Arena))
+		{
+			const FLevelDoor& Door = Layout.Doors[Index];
+			const int32 Other = Door.BlockA == Arena ? Door.BlockB : Door.BlockA;
+			if (Layout.Blocks[Other].Zone == Zone && Layout.Blocks[Other].IsCorridor())
+			{
+				return (Door.BlockA == Arena ? Door.Cell : Door.GetOtherCell()).Layer;
+			}
+		}
+		return INDEX_NONE;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsTwoLayerArenaExitTest, "TypicalShooter.LevelRooms.TwoLayerArena.Exit", LevelRoomsTest::Flags)
+bool FLevelRoomsTwoLayerArenaExitTest::RunTest(const FString& Parameters)
+{
+	// The next zone leaves a two layer arena from the layer it was not entered on (LevelGenerationRules A5).
+	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
+	Params.TwoLayerArenaShare = 1.f;
+	int32 TwoLayer = 0;
+	int32 OtherLayer = 0;
+	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
+	{
+		FLevelRoomLayout Layout;
+		if (!LevelRooms::Generate(Params, Seed, 20, Layout))
+		{
+			continue;
+		}
+		for (const int32 Arena : Layout.BigArenas)
+		{
+			if (Layout.Blocks[Arena].Ramps.IsEmpty())
+			{
+				continue;
+			}
+			const int32 Zone = Layout.Blocks[Arena].Zone;
+			const int32 In = LevelRoomsTwoLayerArenaTest::FindDoorLayer(Layout, Arena, Zone);
+			const int32 Out = LevelRoomsTwoLayerArenaTest::FindDoorLayer(Layout, Arena, Zone + 1);
+			TestTrue(FString::Printf(TEXT("Seed %d arena %d: entered and left through corridors"), Seed, Arena), In != INDEX_NONE && Out != INDEX_NONE);
+			++TwoLayer;
+			OtherLayer += In != Out ? 1 : 0;
+		}
+	}
+	AddInfo(FString::Printf(TEXT("%d of %d two layer arenas left from the other layer"), OtherLayer, TwoLayer));
+	TestTrue(TEXT("Two layer arenas were made"), TwoLayer > 0);
+	TestTrue(TEXT("Most are left from the layer they were not entered on"), OtherLayer * 4 >= TwoLayer * 3);
+	return true;
+}
+
 #endif

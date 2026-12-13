@@ -62,8 +62,16 @@ namespace LevelRoomZonesImpl
 	{
 		// The entrance door on the asked face (LevelGenerationRules A4).
 		const int32 OnlyFace = Root == Layout.Entrance ? Params.EntranceFace : INDEX_NONE;
-		const int32 First = LevelRooms::AttachBlock(Layout, Root, ELevelRoomKind::Corridor, Params.CorridorLength.Min,
-			Params.CorridorLength.Roll(Random), Zone, RootDoor, ELevelAttachDirs::Faces, Random, OnlyFace);
+		// A two layer arena is left from its terrace, the layer it was not entered on, if the zone fits there (A5).
+		const TArray<FLevelRamp>& Ramps = Layout.Blocks[Root].Ramps;
+		const int32 TerraceLayer = Ramps.IsEmpty() ? INDEX_NONE : Ramps[0].Cell.Layer + 1;
+		auto AttachFirst = [&](const int32 OnlyLayer)
+		{
+			return LevelRooms::AttachBlock(Layout, Root, ELevelRoomKind::Corridor, Params.CorridorLength.Min, Params.CorridorLength.Roll(Random),
+				Zone, RootDoor, ELevelAttachDirs::Faces, Random, OnlyFace, OnlyLayer);
+		};
+		int32 First = TerraceLayer != INDEX_NONE ? AttachFirst(TerraceLayer) : INDEX_NONE;
+		First = First != INDEX_NONE ? First : AttachFirst(INDEX_NONE);
 		if (First == INDEX_NONE)
 		{
 			return false;

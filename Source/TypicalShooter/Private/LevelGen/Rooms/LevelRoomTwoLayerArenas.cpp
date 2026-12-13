@@ -37,10 +37,9 @@ namespace LevelRoomTwoLayerArenasImpl
 		return Reached.Num() == Cells.Num();
 	}
 
-	/** Floor cells under the terrace: the ones farthest along a random face; empty if they are not joined. */
-	TArray<FLevelCell> PickTerraceColumns(const TArray<FLevelCell>& Floor, FRandomStream& Random)
+	/** Floor cells under the terrace: the ones farthest along face Dir; empty if they are not joined. */
+	TArray<FLevelCell> PickTerraceColumns(const TArray<FLevelCell>& Floor, const ELevelCellDir Dir)
 	{
-		const ELevelCellDir Dir = LevelCells::FromIndex(Random.RandRange(0, HexFaces::Num - 1));
 		TArray<FLevelCell> Sorted = Floor;
 		Sorted.StableSort([Dir](const FLevelCell& A, const FLevelCell& B) { return Along(A, Dir) > Along(B, Dir); });
 		const int32 Count = FMath::Clamp(FMath::FloorToInt32(Floor.Num() * TerraceShare), 1, Floor.Num() - 2);
@@ -98,15 +97,20 @@ namespace LevelRooms
 		{
 			return false;
 		}
-		const TArray<FLevelCell> Columns = PickTerraceColumns(Floor, Random);
-		const TArray<FLevelRamp> Ramps = Columns.IsEmpty() ? TArray<FLevelRamp>() : FindRamps(Layout, Floor, Columns);
-		if (Ramps.IsEmpty())
+		// The terrace towards a random face; the next faces in turn while none fits.
+		const int32 FirstFace = Random.RandRange(0, HexFaces::Num - 1);
+		for (int32 Step = 0; Step < HexFaces::Num; ++Step)
 		{
-			return false;
+			const TArray<FLevelCell> Columns = PickTerraceColumns(Floor, LevelCells::FromIndex((FirstFace + Step) % HexFaces::Num));
+			const TArray<FLevelRamp> Ramps = Columns.IsEmpty() ? TArray<FLevelRamp>() : FindRamps(Layout, Floor, Columns);
+			if (!Ramps.IsEmpty())
+			{
+				Layout.AddCells(Arena, Above(Columns));
+				Layout.Blocks[Arena].Ramps.Add(Ramps[Random.RandRange(0, Ramps.Num() - 1)]);
+				Layout.AddAir(Arena, Up);
+				return true;
+			}
 		}
-		Layout.AddCells(Arena, Above(Columns));
-		Layout.Blocks[Arena].Ramps.Add(Ramps[Random.RandRange(0, Ramps.Num() - 1)]);
-		Layout.AddAir(Arena, Up);
-		return true;
+		return false;
 	}
 }
