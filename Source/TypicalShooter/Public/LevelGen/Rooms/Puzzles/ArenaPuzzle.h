@@ -94,6 +94,8 @@ namespace ArenaPuzzles
 	TYPICALSHOOTER_API bool IsTimed(EArenaPuzzleKind Kind);
 	/** Exactly one trigger; the others have several ("all ..."). */
 	TYPICALSHOOTER_API bool IsSingle(EArenaPuzzleKind Kind);
+	/** A trigger puzzle that found no slots for any trigger (LevelGenerationRules B9); mechanism puzzles always have theirs. */
+	TYPICALSHOOTER_API bool HasNoTriggers(const FArenaPuzzleSpec& Spec);
 	/**
 	 * Kind for an arena that already has a button puzzle (R12): a button kind becomes one with targets or destructible
 	 * objects, single / several and timed / not as before (Variant picks between the fitting ones); others unchanged.

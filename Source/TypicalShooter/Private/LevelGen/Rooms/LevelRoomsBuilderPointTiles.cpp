@@ -3,8 +3,9 @@
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
-#include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
@@ -25,7 +26,7 @@ void ALevelRoomsBuilder::AddSpawnPoints(const int32 Block, const AActor& Piece)
 AActor* ALevelRoomsBuilder::SpawnPointTile(const ELevelTileRole TileRole, const FLevelCell& Cell, const int32 TileSeed, const TSoftClassPtr<AActor>& Fallback)
 {
 	const int32 Block = Layout.GetBlockAt(Cell);
-	const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
+	const ULevelArenaStyle* Style = GetRoomStyle(Block);
 	// The style's set first, then the biome's, as for every piece.
 	const FLevelTileQuery Query{TileRole, Layout.Blocks[Block].Kind, 1};
 	const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(Biome->Rooms, LevelRoomStyles::GetTileSet(Biome->Rooms, Style), Query, TileSeed);
@@ -45,7 +46,7 @@ void ALevelRoomsBuilder::SpawnPointTiles()
 	{
 		Taken.Append(Placement.Cells);
 	}
-	const int32 TileSeed = HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomPointTiles"))));
+	const int32 TileSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomPointTiles"));
 	SpawnTileCells = LevelRoomPointTiles::PickSpawnCells(Layout, Taken, Rooms.PointTiles, TileSeed);
 	for (int32 Index = 0; Index < SpawnTileCells.Num(); ++Index)
 	{
@@ -65,7 +66,7 @@ void ALevelRoomsBuilder::SpawnRewardTiles()
 	{
 		WithPoints.Add(Pair.Key);
 	}
-	const int32 TileSeed = HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomRewardTiles"))));
+	const int32 TileSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomRewardTiles"));
 	RewardTileCells = LevelRoomPointTiles::PickRewardCells(Layout, WithPoints);
 	for (int32 Index = 0; Index < RewardTileCells.Num(); ++Index)
 	{

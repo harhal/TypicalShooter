@@ -3,18 +3,19 @@
 // (LevelGenerationRules B8: kind, count). Planned on every machine (the swaps change the decor), the triggers spawned on the server.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
-#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleFit.h"
 #include "LevelGen/Rooms/Puzzles/PuzzleSlotPlan.h"
+#include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTile.h"
-#include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 
 namespace LevelRoomsBuilderPuzzleSlots
 {
@@ -99,7 +100,7 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 	using namespace LevelRoomsBuilderPuzzleSlots;
 	PuzzleTriggerSpots.Reset();
 	PuzzleTriggerSpots.SetNum(Layout.Puzzles.Num());
-	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomPuzzleSlots")))));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomPuzzleSlots"));
 	const TMap<FLevelCell, int32> CellTiers = GetCellTiers(Layout);
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
@@ -118,7 +119,7 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 		{
 			continue;
 		}
-		const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
+		const ULevelArenaStyle* Style = GetRoomStyle(Block);
 		TArray<const ULevelTile*> OptionTiles;
 		const TArray<FPuzzleSlotDecorOption> Options = Style ? GetDecorOptions(Biome->Rooms, *Style, Layout.Blocks[Block].Kind, OptionTiles)
 			: TArray<FPuzzleSlotDecorOption>();

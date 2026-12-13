@@ -180,6 +180,8 @@ private:
 	void AddSpawnPoints(int32 Block, const AActor& Piece);
 	/** The style of the arena the piece belongs to; a wall or doorway takes the arena on either side. */
 	/** Look of a room with Style (none = the biome's), the biome's override included (LevelGenerationRules A10). */
+	/** The style of Block, null if it has none (or no such block). */
+	const ULevelArenaStyle* GetRoomStyle(int32 Block) const;
 	FLevelVisualTheme GetRoomTheme(const ULevelArenaStyle* Style) const;
 	const ULevelArenaStyle* GetPieceStyle(const struct FLevelRoomPiece& Piece) const;
 	/** The biome's theme, blended with the arena style's on arena pieces (Run R15, R16). */
@@ -188,6 +190,10 @@ private:
 	void ApplyLights();
 	/** Decor along the walls of every room and corridor (Run R14, LevelGenerationRules B11), by the level seed: ArenaDecor and the walls left free. */
 	void PickArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
+	/** Decor on some of Spots (a cell's free walls, shuffled so the taken ones come first); returns how many took decor. */
+	int32 PickWallDecor(int32 Block, const FLevelCell& Cell, TArray<ELevelCellDir>& Spots, FRandomStream& Random);
+	/** Corner decor between two walls of Free, by Rooms.CornerDecorChance. */
+	void PickCornerDecor(int32 Block, const FLevelCell& Cell, const TArray<ELevelCellDir>& Free, FRandomStream& Random);
 	/** The puzzles fitted to their block's slots (LevelGenerationRules B8), then their trigger places in the slots of the
 	 * decor / pillars / wall niches, swapping decor for decor with slots when short (PuzzleSlots R7, R8). Every machine:
 	 * the swaps change the decor. */
@@ -252,6 +258,8 @@ private:
 	void OnPuzzleSolved(int32 Index);
 	/** A wall spot of a cell: where decor (or a trigger without a slot) stands (DecorWallShare), facing the wall. */
 	FTransform GetWallSpotTransform(const FLevelCell& Cell, ELevelCellDir Dir) const;
+	/** A corner spot of a cell (between faces Corner and Corner + 1): where corner decor stands, facing the corner. */
+	FTransform GetCornerSpotTransform(const FLevelCell& Cell, int32 Corner) const;
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);

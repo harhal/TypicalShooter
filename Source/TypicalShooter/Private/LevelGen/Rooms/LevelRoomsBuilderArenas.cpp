@@ -2,21 +2,21 @@
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
+#include "Enemies/EnemyCharacter.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
+#include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
-#include "Enemies/EnemyCharacter.h"
-#include "LevelGen/Rooms/LevelDoor.h"
 
 void ALevelRoomsBuilder::SetUpArenas()
 {
-	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenas")))));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomArenas"));
 	// Its own stream: the styles' waves do not shift the wave pool picks.
-	FRandomStream StyleRandom(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenaWaves")))));
+	FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomArenaWaves"));
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
 		if (Layout.Blocks[Block].IsArena())
@@ -30,8 +30,8 @@ void ALevelRoomsBuilder::SetUpArenas()
 void ALevelRoomsBuilder::SetUpBlockArenas()
 {
 	// Their own streams: the arenas' picks stay the same.
-	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomBlockArenas")))));
-	FRandomStream StyleRandom(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomBlockArenaWaves")))));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBlockArenas"));
+	FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBlockArenaWaves"));
 	TArray<int32> Hosts;
 	for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
 	{

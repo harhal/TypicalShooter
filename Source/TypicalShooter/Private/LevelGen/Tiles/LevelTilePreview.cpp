@@ -2,18 +2,16 @@
 
 #include "LevelGen/Tiles/LevelTilePreview.h"
 
-#include "TypicalShooter.h"
 #include "Components/ChildActorComponent.h"
 #include "Components/LineBatchComponent.h"
 #include "LevelGen/GreyBox/LevelGreyNiche.h"
 #include "LevelGen/Rooms/LevelRoomsBiome.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
-#include "LevelGen/Tiles/LevelTriggerSlots.h"
-#include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTilePreviewPiece.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
+#include "TypicalShooter.h"
 
 namespace LevelTilePreviewPrivate
 {
@@ -137,13 +135,7 @@ void ALevelTilePreview::Rebuild()
 	TArray<FLevelTileIssue> Found;
 	if (Tile)
 	{
-		FLevelTileMeasure Measure = Shown ? LevelTileMeasure::MeasureActor(*Shown, Shown->GetActorTransform()) : FLevelTileMeasure();
-		if (Shown)
-		{
-			// Points and slots from the class, as the builder reads them (LevelGenerationRules B4).
-			Measure.Slots = LevelTriggerSlots::Collect(Shown->GetClass());
-			Measure.Points = LevelTilePoints::Collect(Shown->GetClass());
-		}
+		const FLevelTileMeasure Measure = Shown ? LevelTileMeasure::MeasureActor(*Shown, Shown->GetActorTransform()) : FLevelTileMeasure();
 		Found = LevelTileValidation::Check(*Tile, Shown ? &Measure : nullptr, Geometry);
 	}
 	IssueList = Found;

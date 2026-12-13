@@ -2,15 +2,20 @@
 // style's on the arena's), the biome's light tint and the arenas' own lights. Runs on every machine with the pieces.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "LevelGen/Rooms/LevelRoomStyles.h"
 
-#include "EngineUtils.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/PointLight.h"
+#include "EngineUtils.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
+
+const ULevelArenaStyle* ALevelRoomsBuilder::GetRoomStyle(const int32 Block) const
+{
+	return RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
+}
 
 const ULevelArenaStyle* ALevelRoomsBuilder::GetPieceStyle(const FLevelRoomPiece& Piece) const
 {
@@ -19,7 +24,7 @@ const ULevelArenaStyle* ALevelRoomsBuilder::GetPieceStyle(const FLevelRoomPiece&
 		// A tall arena's air walls take its style too.
 		const int32 Owner = Layout.GetBlockAt(Cell);
 		const int32 Block = Owner != INDEX_NONE ? Owner : Layout.GetAirBlockAt(Cell);
-		return RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
+		return GetRoomStyle(Block);
 	};
 	const ULevelArenaStyle* Style = StyleAt(Piece.Cell);
 	const bool bFace = Piece.Kind == ELevelRoomPieceKind::Wall || Piece.Kind == ELevelRoomPieceKind::Doorway;

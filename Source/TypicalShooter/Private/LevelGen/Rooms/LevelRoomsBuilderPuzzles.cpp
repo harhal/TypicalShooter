@@ -2,20 +2,20 @@
 // its lamps over its reward, the reward opened when it is solved. Server.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "LevelGen/Rooms/LevelRoomStyles.h"
 
+#include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/LevelGeometry.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
-#include "Enemies/EnemyCharacter.h"
 
 namespace LevelRoomsBuilderPuzzles
 {
@@ -59,8 +59,7 @@ void ALevelRoomsBuilder::SetUpPuzzles()
 	{
 		// No slots for any trigger (LevelGenerationRules B9): a reward room gets a destructible wall, an upgraded reward or a
 		// bonus elevator no puzzle - it stays shut (no reward).
-		const FArenaPuzzleSpec& Spec = Layout.Puzzles[Index].Spec;
-		const bool bNoTriggers = ArenaPuzzles::GetTriggerKind(Spec.Kind) != EArenaTriggerKind::Mechanism && Spec.TriggerCount <= 0;
+		const bool bNoTriggers = ArenaPuzzles::HasNoTriggers(Layout.Puzzles[Index].Spec);
 		Puzzles.Add(MakeWallDestructible(Index) || bNoTriggers ? nullptr : SpawnPuzzle(Index));
 	}
 }
@@ -129,7 +128,7 @@ AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Ki
 	}
 	AArenaPuzzleTrigger* Trigger = GetWorld()->SpawnActorDeferred<AArenaPuzzleTrigger>(Class, Transform, this, nullptr,
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
-	const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
+	const ULevelArenaStyle* Style = GetRoomStyle(Block);
 	Trigger->SetTint(GetRoomTheme(Style));
 	if (AArenaDestructibleTrigger* Object = Cast<AArenaDestructibleTrigger>(Trigger))
 	{

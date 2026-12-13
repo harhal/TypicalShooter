@@ -26,6 +26,9 @@ struct TYPICALSHOOTER_API FLevelRoomGeometry
 	/** Corner Corner of Cell on its floor (between faces Corner and Corner + 1), +X pointing out of Cell. */
 	FTransform GetCornerTransform(const FLevelCell& Cell, int32 Corner) const;
 
+	/** Edge (a face or corner transform of Cell) moved towards the cell's centre: Share of the way out from it (wall decor). */
+	FTransform PullTowardsCentre(const FLevelCell& Cell, const FTransform& Edge, double Share) const;
+
 	/**
 	 * A chamfer wall of Cell (LevelStructures R1): origin = the wall's middle on the floor, +X towards the walkable side,
 	 * Y along the wall; scale Y = wall length / 100 cm, Z = Layers (prefabs are 100 cm long and one layer high).

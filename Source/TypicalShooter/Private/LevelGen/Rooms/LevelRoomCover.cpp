@@ -3,6 +3,7 @@
 #include "Algo/AllOf.h"
 #include "Algo/AnyOf.h"
 #include "Algo/StableSort.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelRoomCoverArrangement.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
@@ -323,7 +324,7 @@ namespace LevelRooms
 		{
 			return;
 		}
-		FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomCover")))));
+		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomCover"));
 		const TSet<FLevelCell> Forbidden = LevelRoomCoverImpl::GetForbidden(Layout);
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{

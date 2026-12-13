@@ -1,38 +1,38 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "LevelGen/Rooms/LevelRewardRarity.h"
-#include "LevelGen/Rooms/LevelRoomStyles.h"
 
-#include "EngineUtils.h"
-#include "Net/UnrealNetwork.h"
-#include "TimerManager.h"
-#include "TypicalShooter.h"
 #include "Components/CapsuleComponent.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
+#include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelGeometry.h"
-#include "ItemsContainer.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelArenaWallNiches.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
+#include "LevelGen/Rooms/LevelCorridorDecor.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelRewardRarity.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
-#include "LevelGen/Rooms/LevelCorridorDecor.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
+#include "LevelGen/Rooms/LevelSideRoomNiches.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
+#include "Net/UnrealNetwork.h"
 #include "Shop/LevelShopOffer.h"
-#include "LevelGen/Rooms/LevelPieceSpawner.h"
-#include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Rooms/LevelArenaWallNiches.h"
-#include "LevelGen/Rooms/LevelSideRoomNiches.h"
+#include "TimerManager.h"
+#include "TypicalShooter.h"
 
 const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
@@ -150,8 +150,9 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	};
 	WallNiches = LevelArenaWallNiches::Pick(Layout, AllPieces, [this](const int32 Block)
 	{
-		return RoomStyles.IsValidIndex(Block) && RoomStyles[Block] ? RoomStyles[Block]->WallNicheChance : 0.f;
-	}, HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomWallNiches")))));
+		const ULevelArenaStyle* Style = GetRoomStyle(Block);
+		return Style ? Style->WallNicheChance : 0.f;
+	}, LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomWallNiches")));
 	// Niches for the triggers of reward rooms off corridors / normal rooms (LevelGenerationRules A7).
 	WallNiches.Append(LevelSideRoomNiches::Pick(Layout, AllPieces, WallNiches));
 	for (const FLevelWallNiche& Niche : WallNiches)
@@ -219,7 +220,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 		Same.Rooms = Rooms;
 		Options.Add(Same);
 	}
-	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomExits")))));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomExits"));
 	for (int32 Index = Options.Num() - 1; Index > 0; --Index)
 	{
 		Options.Swap(Index, Random.RandRange(0, Index));
@@ -234,7 +235,7 @@ void ALevelRoomsBuilder::SetUpExits()
 	{
 		Main->Open();
 	}
-	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomBonusElevators")))));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBonusElevators"));
 	for (int32 Index = 0; Index < Layout.BonusElevators.Num(); ++Index)
 	{
 		const FLevelBonusElevator& Spot = Layout.BonusElevators[Index];

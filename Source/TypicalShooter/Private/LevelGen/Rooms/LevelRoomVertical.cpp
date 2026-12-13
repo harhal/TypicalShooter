@@ -1,5 +1,7 @@
 #include "LevelGen/Rooms/LevelRoomVertical.h"
 
+#include "LevelGen/LevelSeeds.h"
+
 namespace LevelRoomVerticalImpl
 {
 	/** A corridor cell over Room that may bridge it: no stairs, not an earlier zone (the jump down skips nothing). */
@@ -55,7 +57,7 @@ namespace LevelRooms
 {
 	void RaiseTallRooms(FLevelRoomLayout& Layout, const float TallRoomChance)
 	{
-		FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomTall")))));
+		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomTall"));
 		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
 		{
 			const ELevelRoomKind Kind = Layout.Blocks[Id].Kind;
@@ -75,7 +77,7 @@ namespace LevelRooms
 
 	void PlaceGrates(FLevelRoomLayout& Layout, const float GrateShare)
 	{
-		FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomGrates")))));
+		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomGrates"));
 		Layout.Grates.Reset();
 		for (const FLevelBlock& Block : Layout.Blocks)
 		{

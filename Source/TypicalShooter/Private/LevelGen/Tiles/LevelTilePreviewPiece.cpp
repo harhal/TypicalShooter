@@ -87,16 +87,13 @@ FTransform LevelTilePreviewPiece::GetTransform(const FLevelRoomGeometry& Geometr
 	}
 	if (Role == ELevelTileRole::Decor)
 	{
-		FTransform Transform = Geometry.GetFaceTransform(Piece.Cell, Piece.Dir);
-		Transform.SetLocation(FMath::Lerp(Geometry.GetCellLocation(Piece.Cell), Transform.GetLocation(), static_cast<double>(LevelTileEnvelope::DecorWallShare)));
-		return Transform;
+		return Geometry.PullTowardsCentre(Piece.Cell, Geometry.GetFaceTransform(Piece.Cell, Piece.Dir), LevelTileEnvelope::DecorWallShare);
 	}
 	if (Role == ELevelTileRole::CornerDecor)
 	{
 		// The corner between the piece's face and the next one.
-		FTransform Transform = Geometry.GetCornerTransform(Piece.Cell, static_cast<int32>(LevelCells::ToFace(Piece.Dir)));
-		Transform.SetLocation(FMath::Lerp(Geometry.GetCellLocation(Piece.Cell), Transform.GetLocation(), static_cast<double>(LevelTileEnvelope::DecorWallShare)));
-		return Transform;
+		const int32 Corner = static_cast<int32>(LevelCells::ToFace(Piece.Dir));
+		return Geometry.PullTowardsCentre(Piece.Cell, Geometry.GetCornerTransform(Piece.Cell, Corner), LevelTileEnvelope::DecorWallShare);
 	}
 	return FLevelPieceSpawner::GetPieceTransform(Geometry, Piece);
 }

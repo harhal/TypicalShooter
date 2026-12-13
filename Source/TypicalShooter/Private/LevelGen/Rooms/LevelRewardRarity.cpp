@@ -75,8 +75,7 @@ int32 LevelRewardRarity::GetDoorStep(const FLevelRoomLayout& Layout, const FLeve
 		return 0;
 	}
 	const FArenaPuzzleSpec& Spec = Layout.Puzzles[Puzzle].Spec;
-	const bool bWall = ArenaPuzzles::GetTriggerKind(Spec.Kind) != EArenaTriggerKind::Mechanism && Spec.TriggerCount <= 0;
-	return bWall ? Params.RaritySteps.DestructibleWall : GetPuzzleStep(Layout, Puzzle);
+	return ArenaPuzzles::HasNoTriggers(Spec) ? Params.RaritySteps.DestructibleWall : GetPuzzleStep(Layout, Puzzle);
 }
 
 TMap<int32, int32> LevelRewardRarity::FindEasiestSteps(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const EPowerSourceRefill Resource)

@@ -1,11 +1,11 @@
 #include "LevelGen/Rooms/LevelRoomCores.h"
 
-#include "TypicalShooter.h"
 #include "Algo/AllOf.h"
 #include "LevelGen/Rooms/LevelRoomPointTiles.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
-#include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelTilePoints.h"
+#include "TypicalShooter.h"
 
 namespace LevelRoomCoresImpl
 {
@@ -86,14 +86,15 @@ namespace LevelRoomCoresImpl
 	}
 }
 
+bool LevelRoomCores::CanHoldCore(const ELevelRoomKind Kind)
+{
+	return Kind != ELevelRoomKind::Corridor && Kind != ELevelRoomKind::Entrance && Kind != ELevelRoomKind::MainExit
+		&& Kind != ELevelRoomKind::BonusElevator;
+}
+
 bool LevelRoomCores::AcceptsKind(const ULevelCoreTile& Core, const ELevelRoomKind Kind)
 {
-	if (Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Entrance || Kind == ELevelRoomKind::MainExit
-		|| Kind == ELevelRoomKind::BonusElevator)
-	{
-		return false;
-	}
-	return Core.RoomKinds.IsEmpty() || Core.RoomKinds.Contains(Kind);
+	return CanHoldCore(Kind) && (Core.RoomKinds.IsEmpty() || Core.RoomKinds.Contains(Kind));
 }
 
 TArray<FLevelCorePlacement> LevelRoomCores::FindFits(const FLevelRoomLayout& Layout, const int32 Block, const ULevelCoreTile& Core)

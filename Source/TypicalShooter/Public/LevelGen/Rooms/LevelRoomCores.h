@@ -27,6 +27,9 @@ namespace LevelRoomCores
 	/** Core may stand in rooms of Kind: listed in its room kinds (empty = any room); never corridors or shafts. */
 	TYPICALSHOOTER_API bool AcceptsKind(const ULevelCoreTile& Core, ELevelRoomKind Kind);
 
+	/** Corridors and elevator shafts never hold a core (LevelGenerationRules B2). */
+	TYPICALSHOOTER_API bool CanHoldCore(ELevelRoomKind Kind);
+
 	/** Every anchor and rotation where Core's footprint lies on cells of Block: no ramp or stair cells, no door cells unless
 	 *  the core allows them. */
 	TYPICALSHOOTER_API TArray<FLevelCorePlacement> FindFits(const FLevelRoomLayout& Layout, int32 Block, const ULevelCoreTile& Core);

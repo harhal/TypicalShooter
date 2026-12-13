@@ -3,18 +3,11 @@
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
-#include "TypicalShooter.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelSeeds.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
-
-namespace LevelRoomsBuilderRun
-{
-	FRandomStream MakeStream(const int32 Seed, const TCHAR* Salt)
-	{
-		return FRandomStream(HashCombine(GetTypeHash(Seed), GetTypeHash(FStringView(Salt))));
-	}
-}
+#include "TypicalShooter.h"
 
 const FRunLevel* ALevelRoomsBuilder::GetRunLevel(const int32 Index) const
 {
@@ -28,7 +21,7 @@ void ALevelRoomsBuilder::StartRun()
 	{
 		return;
 	}
-	FRandomStream Random = LevelRoomsBuilderRun::MakeStream(RunSeed, TEXT("RunFirstBiome"));
+	FRandomStream Random = LevelSeeds::MakeStream(RunSeed, TEXT("RunFirstBiome"));
 	const TArray<const ULevelBiome*> Picked = RunLevels::PickBiomes(*First, 1, Random);
 	if (!Picked.IsEmpty())
 	{
@@ -49,7 +42,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 	{
 		return MakeRunEndOptions(ExitCount);
 	}
-	FRandomStream Random = LevelRoomsBuilderRun::MakeStream(Layout.Seed, TEXT("RunExits"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("RunExits"));
 	TArray<FLevelParams> Options;
 	for (const ULevelBiome* NextBiome : RunLevels::PickBiomes(*Next, ExitCount, Random))
 	{
@@ -80,7 +73,7 @@ void ALevelRoomsBuilder::CompleteRun()
 	RunCompleted.Broadcast();
 	OnRunCompleted.Broadcast();
 	// Positive, never 0 (0 = random).
-	RunSeed = FMath::Max(1, static_cast<int32>(HashCombine(GetTypeHash(RunSeed), GetTypeHash(FStringView(TEXT("NextRun")))) & 0x7fffffff));
+	RunSeed = FMath::Max(1, static_cast<int32>(LevelSeeds::Salt(RunSeed, TEXT("NextRun")) & 0x7fffffff));
 	LevelNumber = 0;
 	StartRun();
 	GenerateAndBuild(RunSeed);

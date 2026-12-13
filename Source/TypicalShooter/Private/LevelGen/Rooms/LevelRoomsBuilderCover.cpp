@@ -1,12 +1,12 @@
 // ALevelRoomsBuilder: cover on the arenas (LevelStructures R3, R4).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 
@@ -45,7 +45,7 @@ UClass* ALevelRoomsBuilder::GetCoverClass(const int32 Index) const
 	const FLevelCoverSpot& Spot = Layout.Covers[Index];
 	const int32 Block = Layout.GetBlockAt(Spot.Cell);
 	UClass* Pillar = Spot.IsPillar() ? LevelRoomsBuilderCoverImpl::GetPillarClass(Biome->Rooms,
-		RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr,
+		GetRoomStyle(Block),
 		Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Normal,
 		LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index)) : nullptr;
 	UClass* Class = Pillar ? Pillar : Biome->Rooms.CoverClass.LoadSynchronous();

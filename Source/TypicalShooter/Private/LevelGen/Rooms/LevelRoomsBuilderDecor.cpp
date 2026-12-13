@@ -3,15 +3,15 @@
 // every machine with the pieces.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "LevelGen/Rooms/LevelRoomStyles.h"
-
-#include "LevelGen/Rooms/LevelPieceSpawner.h"
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Rooms/LevelRoomPieces.h"
-#include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelArenaWallNiches.h"
+#include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
+#include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 
@@ -103,9 +103,12 @@ namespace LevelRoomsBuilderDecor
 
 FTransform ALevelRoomsBuilder::GetWallSpotTransform(const FLevelCell& Cell, const ELevelCellDir Dir) const
 {
-	FTransform Transform = Geometry.GetFaceTransform(Cell, Dir);
-	Transform.SetLocation(FMath::Lerp(Geometry.GetCellLocation(Cell), Transform.GetLocation(), DecorWallShare));
-	return Transform;
+	return Geometry.PullTowardsCentre(Cell, Geometry.GetFaceTransform(Cell, Dir), DecorWallShare);
+}
+
+FTransform ALevelRoomsBuilder::GetCornerSpotTransform(const FLevelCell& Cell, const int32 Corner) const
+{
+	return Geometry.PullTowardsCentre(Cell, Geometry.GetCornerTransform(Cell, Corner), DecorWallShare);
 }
 
 void ALevelRoomsBuilder::PickArenaDecor(const TArray<FLevelRoomPiece>& Built)
@@ -114,45 +117,56 @@ void ALevelRoomsBuilder::PickArenaDecor(const TArray<FLevelRoomPiece>& Built)
 	FreeArenaWalls.Reset();
 	CornerDecor.Reset();
 	const TMap<FLevelCell, TArray<ELevelCellDir>> Walls = LevelRoomsBuilderDecor::CollectWalls(Layout, Built, WallNiches);
-	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenaDecor")))));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomArenaDecor"));
 	// Its own stream: corner tiles do not change the wall decor of a seed.
-	FRandomStream CornerRandom(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomCornerDecor")))));
+	FRandomStream CornerRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomCornerDecor"));
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
-		const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
-		const FLevelSizeRange PerCell = LevelRoomsBuilderDecor::GetDecorPerCell(Style, Rooms);
 		for (const FLevelCell& Cell : Layout.Blocks[Block].Cells)
 		{
 			// A ramp's walls stay bare: decor and triggers would stand in its way (LevelGenerationRules A5).
 			// A core's cells are its own (LevelGenerationRules B5).
 			TArray<ELevelCellDir> Spots = Layout.IsRampCell(Cell) || IsCoreCell(Cell) ? TArray<ELevelCellDir>() : Walls.FindRef(Cell);
-			const int32 Count = FMath::Min(PerCell.Roll(Random), Spots.Num());
-			int32 Placed = 0;
-			for (; Placed < Count; ++Placed)
+			const int32 Placed = PickWallDecor(Block, Cell, Spots, Random);
+			const TArray<ELevelCellDir> Free(Spots.GetData() + Placed, Spots.Num() - Placed);
+			for (const ELevelCellDir Dir : Free)
 			{
-				Spots.Swap(Placed, Random.RandRange(Placed, Spots.Num() - 1));
-				const ULevelTile* Tile = LevelRoomsBuilderDecor::PickDecor(Biome->Rooms, Style, Layout.Blocks[Block].Kind, Random);
-				if (!Tile || Tile->Prefab.IsNull())
-				{
-					break;
-				}
-				ArenaDecor.Add({Block, Cell, Spots[Placed], Tile});
+				FreeArenaWalls.Add({Block, Cell, Dir, nullptr});
 			}
-			for (int32 Index = Placed; Index < Spots.Num(); ++Index)
+			PickCornerDecor(Block, Cell, Free, CornerRandom);
+		}
+	}
+}
+
+int32 ALevelRoomsBuilder::PickWallDecor(const int32 Block, const FLevelCell& Cell, TArray<ELevelCellDir>& Spots, FRandomStream& Random)
+{
+	const ULevelArenaStyle* Style = GetRoomStyle(Block);
+	const int32 Count = FMath::Min(LevelRoomsBuilderDecor::GetDecorPerCell(Style, Rooms).Roll(Random), Spots.Num());
+	for (int32 Placed = 0; Placed < Count; ++Placed)
+	{
+		Spots.Swap(Placed, Random.RandRange(Placed, Spots.Num() - 1));
+		const ULevelTile* Tile = LevelRoomsBuilderDecor::PickDecor(Biome->Rooms, Style, Layout.Blocks[Block].Kind, Random);
+		if (!Tile || Tile->Prefab.IsNull())
+		{
+			return Placed;
+		}
+		ArenaDecor.Add({Block, Cell, Spots[Placed], Tile});
+	}
+	return Count;
+}
+
+void ALevelRoomsBuilder::PickCornerDecor(const int32 Block, const FLevelCell& Cell, const TArray<ELevelCellDir>& Free, FRandomStream& Random)
+{
+	// Corners between two walls no decor took (LevelGenerationRules B11).
+	for (const int32 Corner : LevelRoomsBuilderDecor::GetFreeCorners(Free))
+	{
+		if (Random.FRand() < Rooms.CornerDecorChance)
+		{
+			const ULevelTile* Tile = LevelRoomsBuilderDecor::PickDecor(Biome->Rooms, GetRoomStyle(Block), Layout.Blocks[Block].Kind, Random,
+				ELevelTileRole::CornerDecor);
+			if (Tile && !Tile->Prefab.IsNull())
 			{
-				FreeArenaWalls.Add({Block, Cell, Spots[Index], nullptr});
-			}
-			// Corners between two walls no decor took (LevelGenerationRules B11).
-			for (const int32 Corner : LevelRoomsBuilderDecor::GetFreeCorners(TArray<ELevelCellDir>(Spots.GetData() + Placed, Spots.Num() - Placed)))
-			{
-				if (CornerRandom.FRand() < Rooms.CornerDecorChance)
-				{
-					const ULevelTile* Tile = LevelRoomsBuilderDecor::PickDecor(Biome->Rooms, Style, Layout.Blocks[Block].Kind, CornerRandom, ELevelTileRole::CornerDecor);
-					if (Tile && !Tile->Prefab.IsNull())
-					{
-						CornerDecor.Add({Block, Cell, Corner, Tile});
-					}
-				}
+				CornerDecor.Add({Block, Cell, Corner, Tile});
 			}
 		}
 	}
@@ -160,26 +174,20 @@ void ALevelRoomsBuilder::PickArenaDecor(const TArray<FLevelRoomPiece>& Built)
 
 void ALevelRoomsBuilder::SpawnArenaDecor()
 {
+	// In the room's colours on the prefab's own materials.
 	for (const FCornerDecorSpot& Spot : CornerDecor)
 	{
-		FTransform Transform = Geometry.GetCornerTransform(Spot.Cell, Spot.Corner);
-		Transform.SetLocation(FMath::Lerp(Geometry.GetCellLocation(Spot.Cell), Transform.GetLocation(), DecorWallShare));
-		if (AActor* Decor = SpawnPiece(Spot.Tile->Prefab, Transform))
+		if (AActor* Decor = SpawnPiece(Spot.Tile->Prefab, GetCornerSpotTransform(Spot.Cell, Spot.Corner)))
 		{
-			FLevelPieceSpawner::ApplyColors(*Decor, GetRoomTheme(RoomStyles.IsValidIndex(Spot.Block) ? RoomStyles[Spot.Block].Get() : nullptr));
+			FLevelPieceSpawner::ApplyColors(*Decor, GetRoomTheme(GetRoomStyle(Spot.Block)));
 		}
 	}
 	for (const FArenaWallSpot& Spot : ArenaDecor)
 	{
-		if (!Spot.Tile)
+		AActor* Decor = Spot.Tile ? SpawnPiece(Spot.Tile->Prefab, GetWallSpotTransform(Spot.Cell, Spot.Dir)) : nullptr;
+		if (Decor)
 		{
-			continue;
-		}
-		const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Spot.Block) ? RoomStyles[Spot.Block].Get() : nullptr;
-		if (AActor* Decor = SpawnPiece(Spot.Tile->Prefab, GetWallSpotTransform(Spot.Cell, Spot.Dir)))
-		{
-			// In the arena's colours on the prefab's own materials.
-			FLevelPieceSpawner::ApplyColors(*Decor, GetRoomTheme(Style));
+			FLevelPieceSpawner::ApplyColors(*Decor, GetRoomTheme(GetRoomStyle(Spot.Block)));
 		}
 	}
 }

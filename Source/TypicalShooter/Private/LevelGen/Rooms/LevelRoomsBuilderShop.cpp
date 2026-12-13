@@ -3,6 +3,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelSeeds.h"
 #include "Loot/LootTable.h"
 #include "PowerGrid/PowerSourceItems.h"
 #include "Shop/LevelShopOffer.h"
@@ -48,7 +49,7 @@ void ALevelRoomsBuilder::SetUpShop()
 		return;
 	}
 	const FLevelShopBiome& Shop = Biome->Rooms.Shop;
-	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelShop")))));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelShop"));
 	TArray<FGoods> Goods;
 	FInventoryItemManifest Item;
 	if (RollItem(Shop.ItemTable ? Shop.ItemTable.Get() : Biome->LootTable.Get(), GetLootLevel(), static_cast<int32>(Random.GetUnsignedInt()), Item))

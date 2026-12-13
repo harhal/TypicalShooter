@@ -1,5 +1,6 @@
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 
+#include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomShapes.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
@@ -34,13 +35,9 @@ namespace LevelCoreValidationPrivate
 
 	void CheckKindsAndStyles(const ULevelCoreTile& Core, TArray<FLevelTileIssue>& Issues)
 	{
-		for (const ELevelRoomKind Kind : {ELevelRoomKind::Corridor, ELevelRoomKind::Entrance, ELevelRoomKind::MainExit, ELevelRoomKind::BonusElevator})
+		if (Core.RoomKinds.ContainsByPredicate([](const ELevelRoomKind Kind) { return !LevelRoomCores::CanHoldCore(Kind); }))
 		{
-			if (Core.RoomKinds.Contains(Kind))
-			{
-				Add(Issues, ELevelTileIssueSeverity::Warning, TEXT("Cores never stand in corridors or elevator shafts: those room kinds are ignored."));
-				break;
-			}
+			Add(Issues, ELevelTileIssueSeverity::Warning, TEXT("Cores never stand in corridors or elevator shafts: those room kinds are ignored."));
 		}
 		if (Core.Styles.ContainsByPredicate([](const FLevelCoreStyle& Entry) { return !Entry.Style || Entry.Weight <= 0.f; }))
 		{

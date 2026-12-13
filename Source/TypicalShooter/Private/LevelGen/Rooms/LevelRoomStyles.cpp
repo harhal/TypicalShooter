@@ -1,5 +1,6 @@
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "Loot/LootRandom.h"
@@ -27,11 +28,6 @@ namespace LevelRoomStylesImpl
 		}
 		const int32 Index = LootRandom::PickWeightedIndex(Random, Weights);
 		return Index == INDEX_NONE ? nullptr : Core.Styles[Index].Style.Get();
-	}
-
-	FRandomStream MakeStream(const int32 Seed, const TCHAR* Name)
-	{
-		return FRandomStream(HashCombine(GetTypeHash(Seed), GetTypeHash(FStringView(Name))));
 	}
 }
 
@@ -79,8 +75,8 @@ const ULevelTileSet* LevelRoomStyles::GetTileSet(const FLevelRoomsBiome& Biome, 
 TArray<const ULevelArenaStyle*> LevelRoomStyles::Pick(const FLevelRoomsBiome& Biome, const FLevelRoomLayout& Layout)
 {
 	using namespace LevelRoomStylesImpl;
-	FRandomStream ArenaRandom = MakeStream(Layout.Seed, TEXT("LevelRoomArenaStyles"));
-	FRandomStream RoomRandom = MakeStream(Layout.Seed, TEXT("LevelRoomStyles"));
+	FRandomStream ArenaRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomArenaStyles"));
+	FRandomStream RoomRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomStyles"));
 	TArray<const ULevelArenaStyle*> Result;
 	for (const FLevelBlock& Block : Layout.Blocks)
 	{
@@ -95,7 +91,7 @@ TArray<const ULevelArenaStyle*> LevelRoomStyles::Pick(const FLevelRoomsBiome& Bi
 {
 	using namespace LevelRoomStylesImpl;
 	TArray<const ULevelArenaStyle*> Result = Pick(Biome, Layout);
-	FRandomStream CoreRandom = MakeStream(Layout.Seed, TEXT("LevelRoomCoreStyles"));
+	FRandomStream CoreRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomCoreStyles"));
 	for (int32 Block = 0; Block < Result.Num() && Block < BlockCores.Num(); ++Block)
 	{
 		if (BlockCores[Block] && !BlockCores[Block]->Styles.IsEmpty())

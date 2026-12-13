@@ -30,6 +30,13 @@ FTransform FLevelRoomGeometry::GetCornerTransform(const FLevelCell& Cell, const 
 	return FTransform(Rotation, GetCellLocation(Cell) + FVector(Point, 0.0));
 }
 
+FTransform FLevelRoomGeometry::PullTowardsCentre(const FLevelCell& Cell, const FTransform& Edge, const double Share) const
+{
+	FTransform Result = Edge;
+	Result.SetLocation(FMath::Lerp(GetCellLocation(Cell), Edge.GetLocation(), Share));
+	return Result;
+}
+
 FTransform FLevelRoomGeometry::GetChamferTransform(const FLevelCell& Cell, const FLevelChamfer& Chamfer, const int32 Layers) const
 {
 	const double Circumradius = TileSize / UE_SQRT_3;

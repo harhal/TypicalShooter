@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelCorridorDecor.h"
 
 #include "Hex/HexFaces.h"
+#include "LevelGen/LevelSeeds.h"
 
 namespace LevelCorridorDecorImpl
 {
@@ -63,7 +64,7 @@ namespace LevelCorridorDecor
 			return Slots;
 		}
 		const double MinLength = GetMinLength(Roll);
-		FRandomStream Random(HashCombine(GetTypeHash(Seed), GetTypeHash(FStringView(TEXT("LevelCorridorDecor")))));
+		FRandomStream Random = LevelSeeds::MakeStream(Seed, TEXT("LevelCorridorDecor"));
 		for (int32 Index = 0; Index < Pieces.Num(); ++Index)
 		{
 			const FLevelRoomPiece& Piece = Pieces[Index];

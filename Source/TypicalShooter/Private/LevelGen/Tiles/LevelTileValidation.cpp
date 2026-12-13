@@ -2,12 +2,12 @@
 
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
+#include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
-#include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
-#include "LevelGen/Rooms/LevelCover.h"
 
 namespace LevelTileValidationPrivate
 {
@@ -151,9 +151,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const U
 		}
 		return Issues;
 	}
-	FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
-	Measure.Slots = LevelTriggerSlots::Collect(Prefab);
-	Measure.Points = LevelTilePoints::Collect(Prefab);
+	const FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
 	TArray<FLevelTileIssue> Issues = Check(Tile, &Measure, Geometry);
 	if (Tile.Role == ELevelTileRole::Pillar && !Prefab->IsChildOf<ALevelCover>())
 	{

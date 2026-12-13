@@ -5,29 +5,13 @@
 
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelGeometry.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-
-namespace LevelRoomsBuilderCoresImpl
-{
-	/** Cells a cover piece touches: both sides of a slab, the three cells of a corner pillar, a centre pillar's cell. */
-	TArray<FLevelCell> GetCoverCells(const FLevelCoverSpot& Spot)
-	{
-		if (Spot.IsPillar() && Spot.bCentre)
-		{
-			return {Spot.Cell};
-		}
-		TArray<FLevelCell> Cells = {Spot.Cell, LevelCells::GetNeighbor(Spot.Cell, Spot.Dir)};
-		if (Spot.IsPillar())
-		{
-			Cells.Add(LevelCells::GetNeighbor(Spot.Cell, LevelCells::FromFace(HexFaces::FromIndex(static_cast<int32>(Spot.Dir) + 1))));
-		}
-		return Cells;
-	}
-}
 
 bool ALevelRoomsBuilder::IsCoreCell(const FLevelCell& Cell) const
 {
@@ -45,11 +29,11 @@ void ALevelRoomsBuilder::PlaceCores()
 			Cores.Add(Core);
 		}
 	}
-	const int32 CoreSeed = HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomCores"))));
+	const int32 CoreSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomCores"));
 	CorePlacements = LevelRoomCores::Place(Layout, TArray<const ULevelCoreTile*>(Cores), Rooms.Cores, CoreSeed);
 	Layout.Covers.RemoveAll([this](const FLevelCoverSpot& Spot)
 	{
-		return LevelRoomsBuilderCoresImpl::GetCoverCells(Spot).ContainsByPredicate([this](const FLevelCell& Cell) { return IsCoreCell(Cell); });
+		return LevelRooms::GetCoverCells(Spot).ContainsByPredicate([this](const FLevelCell& Cell) { return IsCoreCell(Cell); });
 	});
 }
 
@@ -71,7 +55,7 @@ void ALevelRoomsBuilder::SpawnCores()
 			{
 				CoreRewardPoints.FindOrAdd(Placement.Block).Add((Point * Actor->GetActorTransform()).GetLocation());
 			}
-			const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Placement.Block) ? RoomStyles[Placement.Block].Get() : nullptr;
+			const ULevelArenaStyle* Style = GetRoomStyle(Placement.Block);
 			FLevelPieceSpawner::ApplyColors(*Actor, GetRoomTheme(Style));
 		}
 	}
