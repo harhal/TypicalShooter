@@ -39,6 +39,7 @@ bool SlumsContent::Apply()
 	Set->Tiles.Reset();
 	AddStructureTiles(Set->Tiles);
 	AddDecorTiles(Set->Tiles);
+	AddCoreTiles(Set->Tiles);
 	HudAssetPackages::Save(*Set);
 
 	int32 Errors = 0;

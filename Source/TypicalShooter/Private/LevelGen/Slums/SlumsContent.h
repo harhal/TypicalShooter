@@ -61,6 +61,9 @@ namespace SlumsContent
 	/** Wall / corner decor, corridor niches, a wall niche, spawn and reward points (SlumsBiome R4). */
 	void AddDecorTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles);
 
+	/** Room cores: kiosk, garage stash, workshop, junkyard, sewer outfall — the grey cores dressed (SlumsBiome R5). */
+	void AddCoreTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles);
+
 	/** DA_Biome_Slums over the test halls' rooms: the slums set and style, every room style overridden to slums materials. */
 	ULevelBiome* MakeBiome(const ULevelTileSet& Set, const ULevelTileStyle& Style, const FMaterials& Materials);
 

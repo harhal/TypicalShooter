@@ -1,6 +1,6 @@
 // The slums workshop map in the editor (SlumsBiome R4): its style preview shows the mini layout, every tile preview its
 // tile without issues. In a rendering editor it saves Saved/Screenshots/WindowsEditor/SlumsWorkshop_Style.png,
-// _Tiles1.png and _Tiles2.png (unlit). Loads Lvl_FirstPerson back.
+// _Tiles1..3.png and _Core1..5.png (the room cores' row). Loads Lvl_FirstPerson back.
 
 #include "Misc/AutomationTest.h"
 
@@ -21,6 +21,10 @@ namespace SlumsWorkshopTest
 	/** The tile row of the workshop (ApplySlumsWorkshop.cpp). */
 	const FVector TileRowStart(-6000.0, -3000.0, 0.0);
 	constexpr double TileStep = 1600.0;
+	/** The room cores' row (ApplySlumsWorkshop.cpp). */
+	const FVector CoreRowStart(-10000.0, -3000.0, 0.0);
+	constexpr double CoreStep = 3200.0;
+	constexpr int32 CoreCount = 5;
 
 	/** A shot of tiles First.. (about five) from their inner side. */
 	void ShootTiles(UWorld& World, FAutomationTestBase& Test, const int32 First, const TCHAR* Name)
@@ -64,6 +68,12 @@ bool FSlumsWorkshopFlowTest::RunTest(const FString& Parameters)
 			ShootTiles(*World, *this, 0, TEXT("SlumsWorkshop_Tiles1"));
 			ShootTiles(*World, *this, 5, TEXT("SlumsWorkshop_Tiles2"));
 			ShootTiles(*World, *this, 10, TEXT("SlumsWorkshop_Tiles3"));
+			for (int32 Index = 0; Index < CoreCount; ++Index)
+			{
+				const FVector Core = CoreRowStart + FVector(0.0, CoreStep * Index, 0.0);
+				SceneShotTest::SaveShot(*World, *this, Core + FVector(-1500.0, -1300.0, 1900.0), Core + FVector(300.0, 300.0, 0.0),
+					*FString::Printf(TEXT("SlumsWorkshop_Core%d"), Index + 1));
+			}
 		}
 		return true;
 	}));

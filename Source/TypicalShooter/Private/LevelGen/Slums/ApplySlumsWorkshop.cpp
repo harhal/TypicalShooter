@@ -16,6 +16,9 @@ namespace SlumsWorkshopImpl
 {
 	const FVector TileRowStart(-6000.0, -3000.0, 0.0);
 	const FVector TileStep(0.0, 1600.0, 0.0);
+	/** Room cores span up to three cells: a row of their own behind the tiles, wider apart. */
+	const FVector CoreRowStart(-10000.0, -3000.0, 0.0);
+	const FVector CoreStep(0.0, 3200.0, 0.0);
 
 	template <typename T>
 	T* Spawn(UWorld& World, const FVector& Location, const FString& Label)
@@ -54,10 +57,13 @@ bool SlumsContent::MakeWorkshop(const ULevelTileSet& Set, const ULevelTileStyle&
 	ALevelStylePreview* StylePreview = Spawn<ALevelStylePreview>(*World, FVector::ZeroVector, TEXT("StylePreview_Slums"));
 	StylePreview->TileSet = &Set;
 	StylePreview->Style = &Style;
+	int32 Tiles = 0, Cores = 0;
 	for (int32 Index = 0; Index < Set.Tiles.Num(); ++Index)
 	{
 		const ULevelTile* Tile = Set.Tiles[Index];
-		ALevelTilePreview* Preview = Spawn<ALevelTilePreview>(*World, TileRowStart + TileStep * Index, TEXT("TilePreview_") + Tile->GetName());
+		const bool bCore = Tile->Role == ELevelTileRole::Core;
+		const FVector Location = bCore ? CoreRowStart + CoreStep * Cores++ : TileRowStart + TileStep * Tiles++;
+		ALevelTilePreview* Preview = Spawn<ALevelTilePreview>(*World, Location, TEXT("TilePreview_") + Tile->GetName());
 		Preview->Tile = Tile;
 		Preview->Set = &Set;
 		Preview->RoomKind = Tile->RoomKinds.IsEmpty() ? ELevelRoomKind::Corridor : Tile->RoomKinds[0];
