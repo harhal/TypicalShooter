@@ -16,7 +16,7 @@ namespace LevelTileSetValidationPrivate
 	const ELevelTileRole AllRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Ramp, ELevelTileRole::Wall, ELevelTileRole::Doorway,
 		ELevelTileRole::Stripe, ELevelTileRole::DoorStripe, ELevelTileRole::Chamfer, ELevelTileRole::Railing, ELevelTileRole::Grate,
 		ELevelTileRole::Niche, ELevelTileRole::Decor, ELevelTileRole::Pillar, ELevelTileRole::WallNiche, ELevelTileRole::Core,
-		ELevelTileRole::SpawnPoint, ELevelTileRole::RewardPoint};
+		ELevelTileRole::SpawnPoint, ELevelTileRole::RewardPoint, ELevelTileRole::CornerDecor};
 
 	FString GetRoleName(const ELevelTileRole Role)
 	{

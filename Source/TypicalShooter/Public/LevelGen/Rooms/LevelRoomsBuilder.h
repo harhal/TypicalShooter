@@ -366,6 +366,15 @@ private:
 	};
 	TArray<FArenaWallSpot> ArenaDecor;
 	TArray<FArenaWallSpot> FreeArenaWalls;
+	/** Decor in a cell corner between faces Corner and Corner + 1 (LevelGenerationRules B11). */
+	struct FCornerDecorSpot
+	{
+		int32 Block = INDEX_NONE;
+		FLevelCell Cell;
+		int32 Corner = 0;
+		const class ULevelTile* Tile = nullptr;
+	};
+	TArray<FCornerDecorSpot> CornerDecor;
 	/** By layout puzzle: where its triggers stand (PuzzleSlots R7). */
 	TArray<TArray<FTransform>> PuzzleTriggerSpots;
 

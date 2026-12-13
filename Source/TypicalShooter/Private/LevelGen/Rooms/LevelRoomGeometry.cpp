@@ -23,6 +23,13 @@ FTransform FLevelRoomGeometry::GetFaceTransform(const FLevelCell& Cell, const EL
 	return FTransform(Rotation, GetCellLocation(Cell) + Rotation.Vector() * (TileSize * 0.5f));
 }
 
+FTransform FLevelRoomGeometry::GetCornerTransform(const FLevelCell& Cell, const int32 Corner) const
+{
+	const FVector2D Point = LevelCorridorOutline::GetCorner(Corner) * (TileSize / UE_SQRT_3);
+	const FRotator Rotation(0.0, FMath::RadiansToDegrees(FMath::Atan2(Point.Y, Point.X)), 0.0);
+	return FTransform(Rotation, GetCellLocation(Cell) + FVector(Point, 0.0));
+}
+
 FTransform FLevelRoomGeometry::GetChamferTransform(const FLevelCell& Cell, const FLevelChamfer& Chamfer, const int32 Layers) const
 {
 	const double Circumradius = TileSize / UE_SQRT_3;

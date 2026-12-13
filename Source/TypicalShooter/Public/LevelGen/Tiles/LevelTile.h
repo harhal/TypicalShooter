@@ -35,6 +35,8 @@ enum class ELevelTileRole : uint8
 	SpawnPoint,
 	/** A prop on a reward's cell the reward container stands on (a podium, an altar, a safe); carries a reward point (B4a). */
 	RewardPoint,
+	/** Decor in a cell corner between two walls, +X into the corner (LevelGenerationRules B11). */
+	CornerDecor,
 };
 
 UCLASS(BlueprintType)

@@ -285,6 +285,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
 	FLevelSizeRange UnstyledDecorPerCell = {0, 1};
 
+	/** Chance of a CornerDecor tile in a cell corner between two walls without wall decor (LevelGenerationRules B11). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float CornerDecorChance = 0.3f;
+
 	/** Rarity steps along the way to a reward (LevelGenerationRules B10); puzzles step by ArenaPuzzles::GetRewardStep. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelRarityStepParams RaritySteps;
