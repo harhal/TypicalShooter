@@ -184,7 +184,7 @@ private:
 	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;
 	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */
 	void ApplyLights();
-	/** Every arena style's decor along its arena's walls, by the level seed (Run R14): ArenaDecor and the walls left free. */
+	/** Decor along the walls of every room and corridor (Run R14, LevelGenerationRules B11), by the level seed: ArenaDecor and the walls left free. */
 	void PickArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
 	/** The puzzles fitted to their block's slots (LevelGenerationRules B8), then their trigger places in the slots of the
 	 * decor / pillars / wall niches, swapping decor for decor with slots when short (PuzzleSlots R7, R8). Every machine:

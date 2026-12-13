@@ -280,6 +280,11 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
 	FLevelPointTileParams PointTiles;
 
+	/** Decor by the walls per cell of a block without a style (corridors, unstyled rooms), from the biome's tile set
+	    (LevelGenerationRules B11); styled blocks use their style's MinDecorPerCell-MaxDecorPerCell. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
+	FLevelSizeRange UnstyledDecorPerCell = {0, 1};
+
 	/** Rarity steps along the way to a reward (LevelGenerationRules B10); puzzles step by ArenaPuzzles::GetRewardStep. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelRarityStepParams RaritySteps;
