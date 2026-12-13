@@ -40,7 +40,7 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 		const float FarHeight = (LevelRooms::GetShaftFarLayer(Layout, Shaft) - Cell.Layer) * Geometry.LayerHeight;
 		if (Shaft == Layout.Entrance && IsValid(CarriedCab))
 		{
-			// The previous exit's cab: the level was built around it, it is at the door already (A4a).
+			// The previous exit's cab: the level was built around it while it rides (A4a, A4b).
 			ElevatorCabs.Add(CarriedCab);
 			continue;
 		}
@@ -105,11 +105,11 @@ void ALevelRoomsBuilder::TryDepartPendingExit()
 	{
 		Exit->SetWaiting(false);
 	}
-	// The exit's cab carries the players away first (LevelGenerationRules A3, A3a).
+	// The exit's cab rides off; the next level is built around it half way (LevelGenerationRules A3, A3a, A4b).
 	const float RideTime = DepartExitCab(PendingExit);
 	if (RideTime > 0.f)
 	{
-		GetWorldTimerManager().SetTimer(DepartureTimer, this, &ALevelRoomsBuilder::TravelThroughPendingExit, RideTime);
+		GetWorldTimerManager().SetTimer(DepartureTimer, this, &ALevelRoomsBuilder::TravelThroughPendingExit, RideTime * RebuildRideShare);
 		return;
 	}
 	// Not inside the exit's own broadcast: the rebuild destroys the exit.
@@ -126,6 +126,6 @@ float ALevelRoomsBuilder::DepartExitCab(const int32 ExitIndex)
 		return 0.f;
 	}
 	const int32 DoorLayer = Layout.GetElevatorCell(Shaft).Layer;
-	Cab->StartRide(Cab->GetPlatformHeight(), (LevelRooms::GetShaftFarLayer(Layout, Shaft) - DoorLayer) * Geometry.LayerHeight);
+	Cab->StartRide(Cab->GetRideOffset(), (LevelRooms::GetShaftFarLayer(Layout, Shaft) - DoorLayer) * Geometry.LayerHeight);
 	return Cab->GetRideDuration();
 }

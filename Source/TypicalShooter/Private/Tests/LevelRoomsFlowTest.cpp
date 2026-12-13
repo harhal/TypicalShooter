@@ -162,6 +162,14 @@ bool FLevelRoomsFlowTest::RunTest(const FString& Parameters)
 		State->FirstSeed = State->Builder->GetLayout().Seed;
 		return State->Builder->GetArenas().Num() > 0 && State->Builder->GetDoors().Num() > 0;
 	});
+	// The level starts with a simulated ride in the entrance cab (LevelGenerationRules A4b): the scrolling shaft.
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State]()
+	{
+		if (!State->bFailed && FApp::CanEverRender())
+		{
+			FScreenshotRequest::RequestScreenshot(TEXT("LevelRoomsFlow_Ride"), true, false);
+		}
+	}, 0.5f));
 	WaitUntil(this, State, TEXT("The player stands in the entrance elevator for 2 s (the floor holds)"), 10.0, [State]()
 	{
 		const double Now = FPlatformTime::Seconds();

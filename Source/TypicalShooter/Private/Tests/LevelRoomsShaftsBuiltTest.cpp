@@ -165,7 +165,7 @@ bool FLevelRoomsShaftsBuiltTest::RunTest(const FString& Parameters)
 		if (TestNotNull(TEXT("Cab spawned"), Cab))
 		{
 			TestTrue(TEXT("The cab stands at the door's layer, flush with its floor"), Cab->GetActorLocation().Equals(Floor, 1.0));
-			const FVector Top = Floor + FVector(0.0, 0.0, Cab->GetPlatformHeight());
+			const FVector Top = Floor; // the platform stays at the door's floor (A4b)
 			const AActor* Ground = FindGround(World, Top + FVector(0.0, 0.0, 50.0), 100.f, Player);
 			TestTrue(FString::Printf(TEXT("The cab carries pawns (hit %s)"), *GetNameSafe(Ground)), Ground == Cab);
 		}
@@ -195,20 +195,20 @@ bool FLevelRoomsShaftsCabArrivesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The arrival layer is in the shaft"), Layout.Blocks[Layout.Entrance].Cells.Contains(FLevelCell(DoorCell.Hex, FromLayer)));
 	const float Offset = (FromLayer - DoorCell.Layer) * Builder->GetGeometry().LayerHeight;
 	TestTrue(TEXT("The cab rides"), Cab->IsRiding());
-	TestEqual(TEXT("It starts at the arrival layer"), Cab->GetPlatformHeight(), Offset, 1.f);
-	TestEqual(TEXT("The player starts on it"), Player->GetActorLocation().Z, Cab->GetActorLocation().Z + Offset + Player->GetDefaultHalfHeight(), 5.0);
+	TestEqual(TEXT("It starts (virtually) at the arrival layer"), Cab->GetRideOffset(), Offset, 1.f);
+	TestEqual(TEXT("The player starts on its platform"), Player->GetActorLocation().Z, Cab->GetActorLocation().Z + Player->GetDefaultHalfHeight(), 5.0);
 	TestTrue(TEXT("The doorway is shut while it rides"), IsDoorwayShut(World, *Builder, Layout.Entrance, *Cab));
 
 	Fixture.Tick(Cab->GetRideDuration() * 0.5f);
-	TestTrue(TEXT("Half way it is between the layers"), FMath::Abs(Cab->GetPlatformHeight()) > 1.f && FMath::Abs(Cab->GetPlatformHeight()) < FMath::Abs(Offset) - 1.f);
+	TestTrue(TEXT("Half way it is between the layers"), FMath::Abs(Cab->GetRideOffset()) > 1.f && FMath::Abs(Cab->GetRideOffset()) < FMath::Abs(Offset) - 1.f);
 	Fixture.Tick(Cab->GetRideDuration() * 0.5f + 0.2f);
 	TestFalse(TEXT("It has arrived"), Cab->IsRiding());
-	TestEqual(TEXT("At the door's floor"), Cab->GetPlatformHeight(), 0.f, 0.1f);
+	TestEqual(TEXT("At the door's floor"), Cab->GetRideOffset(), 0.f, 0.1f);
 	TestFalse(TEXT("The doorway is open"), IsDoorwayShut(World, *Builder, Layout.Entrance, *Cab));
 
 	const ALevelElevatorCab* ExitCab = Builder->GetElevatorCabs()[1];
 	TestFalse(TEXT("The exit cab waits at its door"), ExitCab->IsRiding());
-	TestEqual(TEXT("The exit cab at the door's floor"), ExitCab->GetPlatformHeight(), 0.f, 0.1f);
+	TestEqual(TEXT("The exit cab at the door's floor"), ExitCab->GetRideOffset(), 0.f, 0.1f);
 	TestFalse(TEXT("The exit's doorway is open"), IsDoorwayShut(World, *Builder, Layout.MainExit, *ExitCab));
 	return true;
 }
@@ -241,13 +241,13 @@ bool FLevelRoomsShaftsCabDepartsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Its doorway is shut"), Cab->IsGateShut());
 	const float Duration = Cab->GetRideDuration();
 	Fixture.Tick(Duration * 0.5f);
-	TestTrue(TEXT("Towards the far end of the shaft"), Offset * Cab->GetPlatformHeight() > 0.f);
+	TestTrue(TEXT("Towards the far end of the shaft"), Offset * Cab->GetRideOffset() > 0.f);
 
 	Fixture.Tick(Duration * 0.5f + 0.2f);
 	TestEqual(TEXT("The next level once the ride is over"), Builder->GetLevelNumber(), 1);
 	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);
 	TestTrue(TEXT("The exit cab is the new entrance cab, at its door (the level was built around it)"),
-		!Builder->GetElevatorCabs().IsEmpty() && Builder->GetElevatorCabs()[0] == Cab && !Cab->IsRiding() && Cab->GetPlatformHeight() == 0.f);
+		!Builder->GetElevatorCabs().IsEmpty() && Builder->GetElevatorCabs()[0] == Cab && !Cab->IsRiding() && !Cab->IsGateShut());
 	return true;
 }
 
@@ -272,12 +272,9 @@ bool FLevelRoomsShaftsSeamlessTest::RunTest(const FString& Parameters)
 	Player->TeleportTo(CabLocation + FVector(0.0, 0.0, Player->GetDefaultHalfHeight() + 5.0), FRotator::ZeroRotator);
 	Player->GetController()->SetControlRotation(FRotator(0.f, 17.f, 0.f));
 	IPlayerInteractive::Execute_Interact(Builder->GetExits()[0], EInteractionType::Open);
-	const float FarHeight = (LevelRooms::GetShaftFarLayer(Layout, Layout.MainExit) - Layout.GetElevatorCell(Layout.MainExit).Layer)
-		* Builder->GetGeometry().LayerHeight;
-	const FVector PlatformBefore = CabLocation + FVector(0.0, 0.0, FarHeight); // where the departing platform stops
-	Fixture.Tick(ExitCab->GetRideDuration() - 0.1f);
+	const FVector PlatformBefore = CabLocation; // the platform never moves (A4b)
 	const FVector Before = Player->GetActorLocation();
-	Fixture.Tick(0.3f);
+	Fixture.Tick(ExitCab->GetRideDuration() + 0.2f);
 	if (!TestEqual(TEXT("The next level"), Builder->GetLevelNumber(), 1))
 	{
 		return false;
@@ -285,7 +282,7 @@ bool FLevelRoomsShaftsSeamlessTest::RunTest(const FString& Parameters)
 	const FLevelRoomLayout& Next = Builder->GetLayout();
 	TestTrue(TEXT("The exit cab became the entrance cab"), !Builder->GetElevatorCabs().IsEmpty() && Builder->GetElevatorCabs()[0] == ExitCab);
 	TestTrue(TEXT("The platform did not move"),
-		(ExitCab->GetActorLocation() + FVector(0.0, 0.0, ExitCab->GetPlatformHeight())).Equals(PlatformBefore, 0.1));
+		ExitCab->GetActorLocation().Equals(PlatformBefore, 0.1));
 	TestFalse(TEXT("It rests at the door"), ExitCab->IsRiding());
 	TestTrue(TEXT("The new entrance door's floor is the platform"),
 		Builder->GetGeometry().GetCellLocation(Next.GetElevatorCell(Next.Entrance)).Equals(PlatformBefore, 0.1));
@@ -337,6 +334,48 @@ bool FLevelRoomsShaftsWaitsForAllTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("No longer waiting"), Exit->IsWaiting());
 	Fixture.Tick(Cab->GetRideDuration() + 0.2f);
 	TestEqual(TEXT("The next level"), Builder->GetLevelNumber(), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsShaftsFakeRideTest, "TypicalShooter.LevelRooms.Shafts.FakeRide", LevelRoomsTest::Flags)
+bool FLevelRoomsShaftsFakeRideTest::RunTest(const FString& Parameters)
+{
+	// The platform stays put, the shaft scrolls around it; the level changes during the ride (LevelGenerationRules A4b).
+	using namespace LevelRoomsShaftsBuiltTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	APawn* Player = nullptr;
+	ALevelRoomsBuilder* Builder = SpawnWithPlayer(World, Player);
+	ALevelElevatorCab* Cab = Builder->GetElevatorCabs()[0];
+	const FVector Door = Builder->GetGeometry().GetCellLocation(Builder->GetLayout().GetElevatorCell(Builder->GetLayout().Entrance));
+	TestTrue(TEXT("The level starts with a ride"), Cab->IsRiding());
+	TestTrue(TEXT("The shaft scrolls around the cab"), Cab->IsTubeShown());
+	const float Scroll = Cab->GetTubeScroll();
+	Fixture.Tick(0.3f);
+	TestNotEqual(TEXT("It moves"), Cab->GetTubeScroll(), Scroll);
+	TestTrue(TEXT("The platform stays at the door's floor"), FindGround(World, Door + FVector(0.0, 0.0, 50.0), 100.f, Player) == Cab);
+	TestTrue(TEXT("The player stands at the door's floor"), FMath::IsNearlyEqual(Player->GetActorLocation().Z, Door.Z + Player->GetDefaultHalfHeight(), 5.0));
+	Fixture.Tick(Cab->GetRideDuration());
+	TestFalse(TEXT("Arrived"), Cab->IsRiding());
+	TestFalse(TEXT("The scrolling shaft is gone"), Cab->IsTubeShown());
+
+	ALevelElevatorCab* ExitCab = Builder->GetElevatorCabs()[1];
+	const FVector ExitDoor = ExitCab->GetActorLocation();
+	StandInCab(*Player, *ExitCab);
+	IPlayerInteractive::Execute_Interact(Builder->GetExits()[0], EInteractionType::Open);
+	Fixture.Tick(0.05f);
+	TestTrue(TEXT("The exit cab rides"), ExitCab->IsRiding() && ExitCab->IsTubeShown());
+	bool bChangedWhileRiding = false;
+	for (int32 Step = 0; Step < 100 && ExitCab->IsRiding(); ++Step)
+	{
+		Fixture.Tick(0.1f);
+		bChangedWhileRiding |= Builder->GetLevelNumber() == 1 && ExitCab->IsRiding() && ExitCab->IsGateShut();
+		TestTrue(TEXT("Its platform never moves"), ExitCab->GetActorLocation().Equals(ExitDoor, 0.1)
+			&& FindGround(World, ExitDoor + FVector(0.0, 0.0, 50.0), 100.f, Player) == ExitCab);
+	}
+	TestTrue(TEXT("The level changed during the ride, behind the shut gate"), bChangedWhileRiding);
+	TestEqual(TEXT("The next level"), Builder->GetLevelNumber(), 1);
+	TestFalse(TEXT("Arrived: the gate opens"), ExitCab->IsGateShut());
 	return true;
 }
 

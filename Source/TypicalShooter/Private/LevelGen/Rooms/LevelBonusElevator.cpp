@@ -85,7 +85,7 @@ void ALevelBonusElevator::Unlock()
 		OnCabArrived();
 		return;
 	}
-	Cab->StartRide(Cab->GetPlatformHeight(), 0.f);
+	Cab->StartRide(Cab->GetRideOffset(), 0.f);
 	FTimerHandle Timer;
 	GetWorldTimerManager().SetTimer(Timer, this, &ALevelBonusElevator::OnCabArrived, Cab->GetRideDuration());
 }

@@ -300,7 +300,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	const float FarHeight = (LevelRooms::GetShaftFarLayer(Layout, Spot.Block) - Inside.Layer) * Builder->GetGeometry().LayerHeight;
-	TestTrue(TEXT("The cab waits at the far end of its shaft"), !Cab->IsRiding() && FMath::IsNearlyEqual(Cab->GetPlatformHeight(), FarHeight, 1.f));
+	TestTrue(TEXT("The cab waits at the far end of its shaft"), !Cab->IsRiding() && FMath::IsNearlyEqual(Cab->GetRideOffset(), FarHeight, 1.f));
 	const int32 PuzzleIndex = Layout.Puzzles.IndexOfByPredicate([&Layout](const FLevelArenaPuzzle& Item)
 	{
 		return Layout.Rewards[Item.Reward].Kind == ELevelRewardKind::Elevator;
@@ -350,7 +350,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 
 	Fixture.Tick(Cab->GetRideDuration() + 0.2f);
 	TestEqual(TEXT("Arrived: the boss fight"), Elevator->GetState(), ELevelBonusElevatorState::Launched);
-	TestEqual(TEXT("The cab at the door"), Cab->GetPlatformHeight(), 0.f, 0.1f);
+	TestEqual(TEXT("The cab at the door"), Cab->GetRideOffset(), 0.f, 0.1f);
 	TestTrue(TEXT("The elevator door opens"), Elevator->Door->IsUnsealed());
 	TestTrue(TEXT("The arena fights the boss"), Arena->IsFighting());
 	Fixture.Tick(0.2f);

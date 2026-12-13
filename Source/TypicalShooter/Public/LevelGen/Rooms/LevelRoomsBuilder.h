@@ -257,6 +257,9 @@ private:
 	/** Players are looked for in a waiting exit's cab this often. */
 	static constexpr float DepartureCheckInterval = 0.25f;
 
+	/** Share of an exit cab's ride after which the next level is built (the rest of the ride goes on in it). */
+	static constexpr float RebuildRideShare = 0.5f;
+
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelCover>> Covers;
 

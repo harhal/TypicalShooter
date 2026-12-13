@@ -73,15 +73,12 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	{
 		return false;
 	}
-	// Through an exit the new level stands around the exit's cab: its entrance door's floor where the platform is now,
-	// the cab moved there, so the platform (and the players on it) stay put (A4a).
+	// Through an exit the new level stands around the exit's cab, its entrance door's floor at the cab's platform; the
+	// cab rides on (simulated) while the level appears around it (A4a, A4b).
 	FVector Origin = FVector::ZeroVector;
 	if (IsValid(CarriedCab))
 	{
-		const FVector Platform = CarriedCab->GetActorLocation() + FVector(0.0, 0.0, CarriedCab->GetPlatformHeight());
-		Origin = Platform - FLevelRoomGeometry::FromSettings().GetCellLocation(Generated.GetElevatorCell(Generated.Entrance));
-		CarriedCab->SetActorLocation(Platform);
-		CarriedCab->RestAt(0.f);
+		Origin = CarriedCab->GetActorLocation() - FLevelRoomGeometry::FromSettings().GetCellLocation(Generated.GetElevatorCell(Generated.Entrance));
 		ElevatorCabs.Remove(CarriedCab);
 	}
 	BuildPieces(Generated, Origin);
@@ -304,7 +301,7 @@ FVector ALevelRoomsBuilder::GetEntranceLocation() const
 	if (!ElevatorCabs.IsEmpty() && IsValid(ElevatorCabs[0]))
 	{
 		// On the entrance cab's platform, wherever its ride starts (LevelGenerationRules A3).
-		return ElevatorCabs[0]->GetActorLocation() + FVector(0.f, 0.f, ElevatorCabs[0]->GetPlatformHeight());
+		return ElevatorCabs[0]->GetActorLocation();
 	}
 	return Layout.Blocks.IsValidIndex(Layout.Entrance) && !Layout.Blocks[Layout.Entrance].Cells.IsEmpty()
 		? Geometry.GetCellLocation(Layout.GetElevatorCell(Layout.Entrance))
