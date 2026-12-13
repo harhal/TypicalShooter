@@ -293,7 +293,8 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<const ULevelArenaStyle>> ArenaStyles;
 
-	/** Arena walls built as wall niches (PuzzleSlots R6). */
+	/** Walls built as wall niches: arena walls (PuzzleSlots R6), then walls of corridors / normal rooms for their reward
+	 *  rooms' puzzles (LevelSideRoomNiches, LevelGenerationRules A7). */
 	TArray<FLevelWallNiche> WallNiches;
 
 	/** A wall spot of an arena cell: decor (Tile set) or a free wall. */

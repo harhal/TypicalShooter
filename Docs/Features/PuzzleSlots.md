@@ -106,6 +106,9 @@
   типом комнаты арены); нет заготовки — у клетки нет декора. Список `ULevelArenaStyle::Decor` удалён.
 - **Колонны** (`LevelRoomsBuilderCover.cpp`): укрытие `Pillar` — из заготовки Pillar (набор стиля → биома, сид
   `MakePieceSeed(Seed, -1 - номер)`), если её префаб — `ALevelCover`; иначе `CoverClass` биома.
+- **Ниши у комнат с наградой вне арен** (`LevelSideRoomNiches::Pick`, [LevelGenerationRules](LevelGenerationRules.md) A7):
+  головоломка коридора / обычной комнаты получает по нише на триггер — стены хозяина, ближайшие к двери комнаты с
+  наградой; строятся и заполняются слотами так же, как ниши арен.
 - **Ниши стен арен** (`LevelArenaWallNiches::Pick`): горизонтальная стена с клеткой арены с одной из сторон (сперва своя
   клетка куска) — ниша с шансом `ULevelArenaStyle::WallNicheChance` этой арены; бросок на кусок из сида и его номера.
   Сборщик хранит их (`WallNiches`) и отдаёт спавнеру (`FLevelPieceSpawner::WallNiches`): заготовка WallNiche (набор

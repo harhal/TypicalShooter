@@ -30,6 +30,7 @@
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelArenaWallNiches.h"
+#include "LevelGen/Rooms/LevelSideRoomNiches.h"
 
 const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
@@ -147,6 +148,8 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	{
 		return ArenaStyles.IsValidIndex(Block) && ArenaStyles[Block] ? ArenaStyles[Block]->WallNicheChance : 0.f;
 	}, HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomWallNiches")))));
+	// Niches for the triggers of reward rooms off corridors / normal rooms (LevelGenerationRules A7).
+	WallNiches.Append(LevelSideRoomNiches::Pick(Layout, AllPieces, WallNiches));
 	for (const FLevelWallNiche& Niche : WallNiches)
 	{
 		Spawner.WallNiches.Add(Niche.Piece, Niche);
