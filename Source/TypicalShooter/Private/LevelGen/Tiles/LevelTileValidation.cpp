@@ -48,7 +48,7 @@ namespace LevelTileValidationPrivate
 
 	bool CarriesSlots(const ELevelTileRole Role)
 	{
-		return Role == ELevelTileRole::Decor || Role == ELevelTileRole::Pillar || Role == ELevelTileRole::WallNiche;
+		return Role == ELevelTileRole::Decor || Role == ELevelTileRole::Pillar || Role == ELevelTileRole::WallNiche || Role == ELevelTileRole::Core;
 	}
 
 	void CheckSlots(const ULevelTile& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)

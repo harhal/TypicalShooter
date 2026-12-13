@@ -53,13 +53,18 @@ void ALevelRoomsBuilder::PlaceCores()
 	});
 }
 
+FTransform ALevelRoomsBuilder::GetCoreTransform(const FLevelCorePlacement& Placement) const
+{
+	const FRotator Yaw(0.f, FLevelGeometry::GetFaceYaw(HexFaces::FromIndex(Placement.Rotation)), 0.f);
+	return FTransform(Yaw, Geometry.GetCellLocation(Placement.Anchor));
+}
+
 void ALevelRoomsBuilder::SpawnCores()
 {
 	for (const FLevelCorePlacement& Placement : CorePlacements)
 	{
 		const ULevelCoreTile* Core = Cores[Placement.Core];
-		const FRotator Yaw(0.f, FLevelGeometry::GetFaceYaw(HexFaces::FromIndex(Placement.Rotation)), 0.f);
-		if (AActor* Actor = SpawnPiece(Core->Prefab, FTransform(Yaw, Geometry.GetCellLocation(Placement.Anchor))))
+		if (AActor* Actor = SpawnPiece(Core->Prefab, GetCoreTransform(Placement)))
 		{
 			AddSpawnPoints(Placement.Block, *Actor);
 			for (const FTransform& Point : LevelTilePoints::Collect(Actor->GetClass()).Rewards)

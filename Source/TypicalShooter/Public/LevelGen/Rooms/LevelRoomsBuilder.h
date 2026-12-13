@@ -127,6 +127,8 @@ public:
 	/** The rooms' cores (LevelGenerationRules B2), on clients too; Core indexes GetCores(). */
 	const TArray<FLevelCorePlacement>& GetCorePlacements() const { return CorePlacements; }
 	const TArray<TObjectPtr<const ULevelCoreTile>>& GetCores() const { return Cores; }
+	/** Where a core's prefab stands: its anchor cell, turned by its rotation. */
+	FTransform GetCoreTransform(const FLevelCorePlacement& Placement) const;
 	/** A core stands on Cell. */
 	bool IsCoreCell(const FLevelCell& Cell) const;
 	/** Server: arenas of corridors / normal rooms hosting reward room puzzles. */

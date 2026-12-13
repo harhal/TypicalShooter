@@ -3,6 +3,7 @@
 // (LevelGenerationRules B8: kind, count). Planned on every machine (the swaps change the decor), the triggers spawned on the server.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/LevelBiome.h"
@@ -175,6 +176,15 @@ TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Bl
 		if (Tile)
 		{
 			Carriers.Add({Geometry.GetFaceTransform(Niche.Cell, Niche.Dir), GetSlots(Tile->Prefab), Niche.Cell, false});
+			DecorOf.Add(INDEX_NONE);
+		}
+	}
+	// The room's core (LevelGenerationRules B8).
+	for (const FLevelCorePlacement& Placement : CorePlacements)
+	{
+		if (Placement.Block == Block && InTier(Placement.Anchor))
+		{
+			Carriers.Add({GetCoreTransform(Placement), GetSlots(Cores[Placement.Core]->Prefab), Placement.Anchor, false});
 			DecorOf.Add(INDEX_NONE);
 		}
 	}

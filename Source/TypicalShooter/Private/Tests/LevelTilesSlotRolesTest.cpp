@@ -110,6 +110,8 @@ bool FLevelTilesValidateSlotsTest::RunTest(const FString& Parameters)
 		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::WallNiche), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
 	TestFalse(TEXT("... and in a pillar"),
 		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::Pillar), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
+	TestFalse(TEXT("... and in a room core (LevelGenerationRules B8)"),
+		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::Core), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
 	return true;
 }
 
