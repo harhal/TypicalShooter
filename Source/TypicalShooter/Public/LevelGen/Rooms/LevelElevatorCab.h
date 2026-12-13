@@ -39,6 +39,8 @@ public:
 
 	/** Server: the platform rides from From to To (heights above the door's floor), starting now. */
 	void StartRide(float From, float To);
+	/** Server: the platform stands at Height (above the door's floor). */
+	void RestAt(float Height);
 
 	/** Platform top above the door's floor (the actor's location), cm. */
 	float GetPlatformHeight() const;

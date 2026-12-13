@@ -167,8 +167,8 @@ private:
 	void SetUpLifts();
 	/** Server: a cab at the door's layer of the entrance and the main exit shafts (LevelGenerationRules A2). */
 	void SetUpElevatorCabs();
-	/** Server: the main exit's cab leaves for the far end of its shaft; returns the ride's seconds (0 without a cab). */
-	float DepartMainExitCab();
+	/** Server: the cab of exit ExitIndex's shaft leaves for its far end; returns the ride's seconds (0 without a cab). */
+	float DepartExitCab(int32 ExitIndex);
 	/** Server: cover on the arenas (LevelStructures R4). */
 	void SetUpCover();
 	/** Class and place of Layout.Covers[Index]: a pillar from a pillar tile if there is one (PuzzleSlots R4). */

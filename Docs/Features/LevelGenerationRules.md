@@ -96,7 +96,7 @@
 - [x] 4. Кабина приезжает к слою двери на старте уровня — тест: `TypicalShooter.LevelRooms.Shafts.CabArrives`
 - [x] 5. Кабина уезжает на выходе, затем пересборка — тест: `TypicalShooter.LevelRooms.Shafts.CabDeparts`; PIE `LevelRooms.Flow`
 - [x] 5a-1. Бонусный элеватор — тоже шахта с кабиной (кабине нужно куда ехать) — тест: `TypicalShooter.LevelRooms.Shafts.BonusElevator`, `Shafts.Built`
-- [ ] 5a-2. Кабина бонусного элеватора привозит босса, отправка заблокирована, пока он жив — тест: `TypicalShooter.LevelRooms.BonusElevator.BossCab`
+- [x] 5a-2. Кабина бонусного элеватора привозит босса, отправка заблокирована, пока он жив — тест: `TypicalShooter.LevelRooms.BonusElevator.BossCab`
 - [ ] 6. Поворот плана шагами по 60° (клетки, стороны дверей) — тест: `TypicalShooter.LevelRooms.Rotate`
 - [ ] 7. Уровень повёрнут под дверь прошлого выхода, поворот игрока сохраняется, на первом — взгляд на дверь — тест: `TypicalShooter.Run.ElevatorFacing`
 - [ ] 8. Арена на двух слоях: план (клетки двух слоёв, рампа внутри) — тест: `TypicalShooter.LevelRooms.TwoLayerArena.Plan`
@@ -139,7 +139,10 @@
   (`TravelThroughPendingExit` по таймеру). Бонусные выходы пока срабатывают сразу (кабина с боссом — итерация 5a-2).
 - **Бонусный элеватор** — тоже шахта (`FLevelBlock::IsShaft`): `PlaceArenaRewards` ставит его `AttachShaft` у арены (нужна
   свободная колонна; на 40 сидах — 11 элеваторов), награда и `ALevelBonusElevator` — на клетке двери, в шахте своя кабина
-  (стоит у двери).
+  (ждёт у дальнего слоя). Головоломка решена (`Unlock`) → `Arriving`: кабина едет к двери → дверь открывается, арена
+  начинает бой с боссом, который появляется в кабине (`ALevelArena::StartFight(Waves, &SpawnAt)` — сразу, у точки) →
+  `Launched`; выход закрыт, пока босс жив. Выход использован → его кабина уезжает (`DepartExitCab`: выходы — главный, затем
+  бонусные по порядку, кабины — вход, главный выход, бонусные), затем следующий уровень.
 
 ## Тесты (этап A)
 - `TypicalShooter.LevelRooms.Shafts.Entrance` / `MainExit` — колонна на все слои, одна дверь через грань, клетка
@@ -155,6 +158,9 @@
 - `TypicalShooter.LevelRooms.Shafts.BonusElevator` — бонусный элеватор: шахта, одна дверь в свою арену, награда на слое
   двери. `Shafts.Built` берёт первый сид с бонусным элеватором и ждёт кабину в каждой шахте; `LevelRooms.ArenaRewards`:
   тупик — одна клетка (комната с наградой) или шахта (элеватор).
+- `TypicalShooter.LevelRooms.BonusElevator.BossCab` (бывший `LevelRooms.BonusElevator`) — кабина ждёт у дальнего слоя;
+  головоломка решена → едет, дверь закрыта; приехала → дверь открыта, босс в кабине, выход закрыт и не срабатывает;
+  босс убит → награда, выход; выход → кабина уезжает, затем следующий уровень.
 - `LevelRooms.Elevators`, `Run.*` (`RunBuildTest::UseFirstExit`): после выхода ждут поездку кабины.
 - `LevelRooms.Elevators`: игрок в шахте входа (кабина ещё едет), не обязательно у двери.
 - `LevelRooms.Build.Pieces`: пол в каждой клетке, кроме верхних клеток лестниц и шахт.

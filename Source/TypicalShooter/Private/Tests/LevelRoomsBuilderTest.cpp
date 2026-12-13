@@ -25,6 +25,7 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
+#include "LevelGen/Rooms/LevelRoomShafts.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
@@ -256,7 +257,8 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsBonusElevatorTest, "TypicalShooter.LevelRooms.BonusElevator",
+// The boss arrives in the elevator's cab and blocks its departure (LevelGenerationRules A3a).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsBonusElevatorTest, "TypicalShooter.LevelRooms.BonusElevator.BossCab",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 {
@@ -287,7 +289,15 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	ALevelExit* Exit = Builder->GetExits()[1];
 	const FLevelBonusElevator& Spot = Layout.BonusElevators[0];
 	TestFalse(TEXT("Its exit is closed"), Exit->IsOpen());
-	TestTrue(TEXT("The exit stands in the elevator"), Builder->GetGeometry().FindCell(Exit->GetActorLocation()) == Layout.Blocks[Spot.Block].Cells[0]);
+	const FLevelCell Inside = Layout.GetElevatorCell(Spot.Block);
+	TestTrue(TEXT("The exit stands in the elevator"), Builder->GetGeometry().FindCell(Exit->GetActorLocation()) == Inside);
+	ALevelElevatorCab* Cab = Builder->GetElevatorCabs().IsValidIndex(2) ? Builder->GetElevatorCabs()[2].Get() : nullptr;
+	if (!TestNotNull(TEXT("The elevator's cab"), Cab))
+	{
+		return false;
+	}
+	const float FarHeight = (LevelRooms::GetShaftFarLayer(Layout, Spot.Block) - Inside.Layer) * Builder->GetGeometry().LayerHeight;
+	TestTrue(TEXT("The cab waits at the far end of its shaft"), !Cab->IsRiding() && FMath::IsNearlyEqual(Cab->GetPlatformHeight(), FarHeight, 1.f));
 	const int32 PuzzleIndex = Layout.Puzzles.IndexOfByPredicate([&Layout](const FLevelArenaPuzzle& Item)
 	{
 		return Layout.Rewards[Item.Reward].Kind == ELevelRewardKind::Elevator;
@@ -330,16 +340,29 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Its doors are locked"), Arena->Doors.IsEmpty() || Arena->Doors[0]->IsArenaLocked());
 	FightToTheEnd();
 	TestTrue(TEXT("The puzzle is solved"), Puzzle->IsSolved());
-	TestEqual(TEXT("Solved: the elevator is ready"), Elevator->GetState(), ELevelBonusElevatorState::Ready);
-	TestTrue(TEXT("The elevator door opens"), Elevator->Door->IsUnsealed());
-	TestFalse(TEXT("No boss before the descent"), Arena->IsFighting());
-	TestFalse(TEXT("Its exit is still closed"), Exit->IsOpen());
-	TestNull(TEXT("No reward before the boss"), Elevator->GetRewardContainer());
+	TestEqual(TEXT("Solved: the cab arrives"), Elevator->GetState(), ELevelBonusElevatorState::Arriving);
+	TestTrue(TEXT("The cab rides to the door"), Cab->IsRiding());
+	TestFalse(TEXT("The elevator door stays shut while it rides"), Elevator->Door->IsUnsealed());
+	TestFalse(TEXT("No boss fight before it arrives"), Arena->IsFighting());
 
-	Player->SetActorLocation(Builder->GetGeometry().GetCellLocation(Layout.Blocks[Spot.Block].Cells[0]) + FVector(0.f, 0.f, 90.f));
-	Fixture.Tick(0.5f);
-	TestEqual(TEXT("In the elevator: launched"), Elevator->GetState(), ELevelBonusElevatorState::Launched);
-	TestTrue(TEXT("The boss fight"), Arena->IsFighting());
+	Fixture.Tick(Cab->GetRideDuration() + 0.2f);
+	TestEqual(TEXT("Arrived: the boss fight"), Elevator->GetState(), ELevelBonusElevatorState::Launched);
+	TestEqual(TEXT("The cab at the door"), Cab->GetPlatformHeight(), 0.f, 0.1f);
+	TestTrue(TEXT("The elevator door opens"), Elevator->Door->IsUnsealed());
+	TestTrue(TEXT("The arena fights the boss"), Arena->IsFighting());
+	Fixture.Tick(0.2f);
+	int32 BossesInCab = 0;
+	for (TActorIterator<AEnemyCharacter> It(&World); It; ++It)
+	{
+		BossesInCab += Builder->GetGeometry().FindCell(It->GetActorLocation()) == Inside ? 1 : 0;
+	}
+	TestEqual(TEXT("The boss steps out of the cab"), BossesInCab, 1);
+	TestFalse(TEXT("Its exit is closed while the boss lives"), Exit->IsOpen());
+	TestNull(TEXT("No reward before the boss"), Elevator->GetRewardContainer());
+	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
+	Fixture.Tick(0.1f);
+	TestFalse(TEXT("The cab does not leave while the boss lives"), Cab->IsRiding());
+	TestEqual(TEXT("The same level"), Builder->GetLevelNumber(), 0);
 	FightToTheEnd();
 	TestEqual(TEXT("The boss is dead: open"), Elevator->GetState(), ELevelBonusElevatorState::Open);
 	TestEqual(TEXT("Three fights: the arena, the puzzle's wave, the boss"), Arena->GetFightsOver(), 3);
@@ -347,12 +370,15 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	const AItemsContainer* Reward = Elevator->GetRewardContainer();
 	if (TestNotNull(TEXT("The special reward"), Reward))
 	{
-		TestTrue(TEXT("In the elevator"), Builder->GetGeometry().FindCell(Reward->GetActorLocation()) == Layout.Blocks[Spot.Block].Cells[0]);
+		TestTrue(TEXT("In the elevator"), Builder->GetGeometry().FindCell(Reward->GetActorLocation()) == Inside);
 		TestEqual(TEXT("Of the elevator's quality"), Reward->LootRarity, Spot.Quality);
 	}
 	Player->Destroy();
 	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
 	Fixture.Tick(0.05f);
+	TestTrue(TEXT("Its cab leaves"), Cab->IsRiding());
+	TestEqual(TEXT("Still this level while it rides"), Builder->GetLevelNumber(), 0);
+	Fixture.Tick(Cab->GetRideDuration() + 0.1f);
 	TestEqual(TEXT("The elevator leads on"), Builder->GetLevelNumber(), 1);
 	TestEqual(TEXT("Seed of exit 1"), Builder->GetLayout().Seed, LevelSeeds::MakeLevelSeed(5, 1, 1));
 	return true;

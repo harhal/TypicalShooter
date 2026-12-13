@@ -251,8 +251,8 @@ void ALevelRoomsBuilder::OnExitUsed(const ALevelExit* Exit)
 		return;
 	}
 	PendingExit = ExitIndex;
-	// The main exit's cab carries the players away first (LevelGenerationRules A3).
-	const float RideTime = ExitIndex == 0 ? DepartMainExitCab() : 0.f;
+	// The exit's cab carries the players away first (LevelGenerationRules A3, A3a).
+	const float RideTime = DepartExitCab(ExitIndex);
 	if (RideTime > 0.f)
 	{
 		FTimerHandle Timer;

@@ -40,23 +40,32 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 		Cab->LayerHeight = Geometry.LayerHeight;
 		Cab->DoorFace = LevelRoomsBuilderShafts::GetDoorFace(Layout, Shaft);
 		Cab->FinishSpawning(Transform);
+		const float FarHeight = (LevelRooms::GetShaftFarLayer(Layout, Shaft) - Cell.Layer) * Geometry.LayerHeight;
 		if (Shaft == Layout.Entrance)
 		{
 			// The players arrive: the cab comes from the far end of the shaft (A3).
-			Cab->StartRide((LevelRooms::GetShaftFarLayer(Layout, Shaft) - Cell.Layer) * Geometry.LayerHeight, 0.f);
+			Cab->StartRide(FarHeight, 0.f);
+		}
+		else if (Shaft != Layout.MainExit)
+		{
+			// A bonus elevator's cab waits for its puzzle at the far end, then brings the boss (A3a).
+			Cab->RestAt(FarHeight);
 		}
 		ElevatorCabs.Add(Cab);
 	}
 }
 
-float ALevelRoomsBuilder::DepartMainExitCab()
+float ALevelRoomsBuilder::DepartExitCab(const int32 ExitIndex)
 {
-	ALevelElevatorCab* Cab = ElevatorCabs.Num() > 1 ? ElevatorCabs[1].Get() : nullptr;
-	if (!IsValid(Cab) || !Layout.Blocks.IsValidIndex(Layout.MainExit))
+	// Exits: the main one, then one per bonus elevator; cabs: the entrance's first.
+	const int32 Shaft = ExitIndex == 0 ? Layout.MainExit
+		: Layout.BonusElevators.IsValidIndex(ExitIndex - 1) ? Layout.BonusElevators[ExitIndex - 1].Block : INDEX_NONE;
+	ALevelElevatorCab* Cab = ElevatorCabs.IsValidIndex(ExitIndex + 1) ? ElevatorCabs[ExitIndex + 1].Get() : nullptr;
+	if (!IsValid(Cab) || !Layout.Blocks.IsValidIndex(Shaft))
 	{
 		return 0.f;
 	}
-	const int32 DoorLayer = Layout.GetElevatorCell(Layout.MainExit).Layer;
-	Cab->StartRide(Cab->GetPlatformHeight(), (LevelRooms::GetShaftFarLayer(Layout, Layout.MainExit) - DoorLayer) * Geometry.LayerHeight);
+	const int32 DoorLayer = Layout.GetElevatorCell(Shaft).Layer;
+	Cab->StartRide(Cab->GetPlatformHeight(), (LevelRooms::GetShaftFarLayer(Layout, Shaft) - DoorLayer) * Geometry.LayerHeight);
 	return Cab->GetRideDuration();
 }

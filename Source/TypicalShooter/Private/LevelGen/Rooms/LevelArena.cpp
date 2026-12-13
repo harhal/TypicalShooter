@@ -36,7 +36,7 @@ bool ALevelArena::IsPlayerInside() const
 	return false;
 }
 
-bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves)
+bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt)
 {
 	if (State == ELevelArenaState::Fighting)
 	{
@@ -54,13 +54,20 @@ bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves)
 	Spawner = GetWorld()->SpawnActorDeferred<AEnemyWaveSpawner>(AEnemyWaveSpawner::StaticClass(), Transform, this);
 	Spawner->Waves = InWaves;
 	Spawner->bLoopWaves = false;
-	Spawner->FirstWaveDelay = FirstWaveDelay;
+	Spawner->FirstWaveDelay = SpawnAt ? 0.f : FirstWaveDelay;
 	Spawner->WaveDelay = WaveDelay;
-	Spawner->SpawnRadius = Geometry.TileSize * SpawnSpreadShare;
+	Spawner->SpawnRadius = Geometry.TileSize * (SpawnAt ? SpawnAtSpreadShare : SpawnSpreadShare);
 	Spawner->EnemyLevel = EnemyLevel;
-	for (const FLevelCell& Cell : Cells)
+	if (SpawnAt)
 	{
-		Spawner->SpawnLocations.Add(Geometry.GetCellLocation(Cell));
+		Spawner->SpawnLocations.Add(*SpawnAt);
+	}
+	else
+	{
+		for (const FLevelCell& Cell : Cells)
+		{
+			Spawner->SpawnLocations.Add(Geometry.GetCellLocation(Cell));
+		}
 	}
 	Spawner->GetAllWavesClearedDelegate().AddUObject(this, &ALevelArena::OnSpawnerCleared);
 	Spawner->FinishSpawning(Transform);

@@ -37,7 +37,7 @@ bool FStateIndicatorsMappingTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Open exit"), M::ForExit(true), S::Working);
 
 	TestEqual(TEXT("Elevator waits for its puzzle"), M::ForBonusElevator(E::Waiting), S::Hidden);
-	TestEqual(TEXT("Elevator ready"), M::ForBonusElevator(E::Ready), S::Working);
+	TestEqual(TEXT("The cab brings the boss"), M::ForBonusElevator(E::Arriving), S::Working);
 	TestEqual(TEXT("Boss fight"), M::ForBonusElevator(E::Launched), S::Fight);
 	TestEqual(TEXT("Boss beaten"), M::ForBonusElevator(E::Open), S::Working);
 	return true;

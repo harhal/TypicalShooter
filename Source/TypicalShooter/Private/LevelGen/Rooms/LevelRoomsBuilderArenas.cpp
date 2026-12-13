@@ -7,6 +7,7 @@
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
+#include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelDoor.h"
@@ -82,6 +83,11 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	const int32 DoorIndex = Layout.FindDoor(Spot.Block, Spot.Arena);
 	Elevator->Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
 	Elevator->Exit = Exit;
+	const TObjectPtr<ALevelElevatorCab>* Cab = ElevatorCabs.FindByPredicate([&Transform](const ALevelElevatorCab* Item)
+	{
+		return IsValid(Item) && Item->GetActorLocation().Equals(Transform.GetLocation(), 1.0);
+	});
+	Elevator->Cab = Cab ? Cab->Get() : nullptr;
 	Elevator->BossClass = Biome->Rooms.BossClass.LoadSynchronous();
 	// Kept so the stream stays as it was (the extra wave is the elevator puzzle's follow-up now).
 	Random.RandRange(0, FMath::Max(0, Biome->Rooms.ArenaWavePool.Num() - 1));

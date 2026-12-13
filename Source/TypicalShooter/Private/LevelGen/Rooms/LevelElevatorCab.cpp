@@ -59,6 +59,15 @@ void ALevelElevatorCab::StartRide(const float From, const float To)
 	ForceNetUpdate();
 }
 
+void ALevelElevatorCab::RestAt(const float Height)
+{
+	RideFrom = Height;
+	RideTo = Height;
+	RideStartTime = -1.;
+	UpdateMotion();
+	ForceNetUpdate();
+}
+
 float ALevelElevatorCab::GetRideDuration() const
 {
 	return FMath::Max(FMath::Abs(RideTo - RideFrom) / Speed, 0.1f);

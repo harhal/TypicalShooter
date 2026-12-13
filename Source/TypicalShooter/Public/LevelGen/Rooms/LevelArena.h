@@ -105,8 +105,9 @@ public:
 	/** Some non-enemy pawn stands on a cell of the arena. */
 	bool IsPlayerInside() const;
 
-	/** Starts a fight with InWaves (locks the doors); false while a fight goes on. */
-	bool StartFight(const TArray<FEnemyWave>& InWaves);
+	/** Starts a fight with InWaves (locks the doors); false while a fight goes on. With SpawnAt the enemies appear there
+	    at once (a boss stepping out of a bonus elevator's cab), else on the arena's cells after FirstWaveDelay. */
+	bool StartFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt = nullptr);
 
 	/** After every fight, when its enemies are dead and the doors unlocked. */
 	FOnLevelArenaFightOver& GetFightOverDelegate() { return FightOver; }
@@ -140,4 +141,6 @@ private:
 	static constexpr float SenseInterval = 0.25f;
 	/** Enemies spread over this share of the tile size around a cell centre. */
 	static constexpr float SpawnSpreadShare = 0.25f;
+	/** Spread around a given spawn spot (StartFight's SpawnAt): within a cab. */
+	static constexpr float SpawnAtSpreadShare = 0.1f;
 };
