@@ -7,6 +7,7 @@
 
 #include "EngineUtils.h"
 #include "ItemsContainer.h"
+#include "PuzzleSlotsTestDecor.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "Enemies/EnemyCharacter.h"
@@ -28,6 +29,7 @@ namespace ArenaPuzzlesBuildTest
 		FEnemyWave Wave;
 		Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
 		Biome->Rooms.ArenaWavePool = {{{Wave}}};
+		PuzzleSlotsTestDecor::AddSlotDecor(*Biome);
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = Biome;
 		Builder->bGenerateOnBeginPlay = false;

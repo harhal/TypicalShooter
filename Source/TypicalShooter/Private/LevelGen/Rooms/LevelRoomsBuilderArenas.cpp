@@ -2,21 +2,21 @@
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
+#include "Enemies/EnemyCharacter.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
+#include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
-#include "Enemies/EnemyCharacter.h"
-#include "LevelGen/Rooms/LevelDoor.h"
 
 void ALevelRoomsBuilder::SetUpArenas()
 {
-	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenas")))));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomArenas"));
 	// Its own stream: the styles' waves do not shift the wave pool picks.
-	FRandomStream StyleRandom(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenaWaves")))));
+	FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomArenaWaves"));
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
 		if (Layout.Blocks[Block].IsArena())
@@ -30,8 +30,8 @@ void ALevelRoomsBuilder::SetUpArenas()
 void ALevelRoomsBuilder::SetUpBlockArenas()
 {
 	// Their own streams: the arenas' picks stay the same.
-	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomBlockArenas")))));
-	FRandomStream StyleRandom(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomBlockArenaWaves")))));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBlockArenas"));
+	FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBlockArenaWaves"));
 	TArray<int32> Hosts;
 	for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
 	{
@@ -72,6 +72,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		Arena->RampCells.Add(Ramp.Cell);
 	}
 	Arena->Geometry = Geometry;
+	Arena->SpawnPoints = GetSpawnPoints(Block);
 	const TArray<FLevelArenaWaves>& Pool = Biome->Rooms.ArenaWavePool;
 	// Rolled for every arena, so the picks do not depend on an empty pool.
 	const int32 Pick = Random.RandRange(0, FMath::Max(0, Pool.Num() - 1));
@@ -97,7 +98,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		// puzzle, an elevator's after its boss.
 		if (Reward.Block == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
 		{
-			Arena->Rewards.Add({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index)});
+			Arena->Rewards.Add({GetRewardLocation(Index), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index)});
 		}
 	}
 	Arena->bOnlyFollowUps = bOnlyFollowUps;

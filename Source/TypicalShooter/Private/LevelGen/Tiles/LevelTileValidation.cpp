@@ -2,11 +2,12 @@
 
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
+#include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
+#include "LevelGen/Tiles/LevelCoreValidation.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
-#include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
-#include "LevelGen/Rooms/LevelCover.h"
 
 namespace LevelTileValidationPrivate
 {
@@ -47,7 +48,7 @@ namespace LevelTileValidationPrivate
 
 	bool CarriesSlots(const ELevelTileRole Role)
 	{
-		return Role == ELevelTileRole::Decor || Role == ELevelTileRole::Pillar || Role == ELevelTileRole::WallNiche;
+		return Role == ELevelTileRole::Decor || Role == ELevelTileRole::Pillar || Role == ELevelTileRole::WallNiche || Role == ELevelTileRole::Core;
 	}
 
 	void CheckSlots(const ULevelTile& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
@@ -62,7 +63,7 @@ namespace LevelTileValidationPrivate
 		}
 		const int32 TriggerKinds = (1 << static_cast<int32>(EArenaTriggerKind::Target)) | (1 << static_cast<int32>(EArenaTriggerKind::Destructible))
 			| (1 << static_cast<int32>(EArenaTriggerKind::Button));
-		const FBox Envelope = LevelTileEnvelope::Get(Tile.Role, Geometry);
+		const FBox Envelope = LevelTileEnvelope::GetFor(Tile, Geometry);
 		for (int32 Index = 0; Index < Measure.Slots.Num(); ++Index)
 		{
 			const FLevelTileTriggerSlot& Slot = Measure.Slots[Index];
@@ -78,6 +79,19 @@ namespace LevelTileValidationPrivate
 		}
 	}
 
+	/** A point tile without its point is never of use (LevelGenerationRules B4a). */
+	void CheckPointTile(const ULevelTile& Tile, const FLevelTileMeasure& Measure, TArray<FLevelTileIssue>& Issues)
+	{
+		if (Tile.Role == ELevelTileRole::SpawnPoint && Measure.Points.Spawns.IsEmpty())
+		{
+			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("A spawn point tile needs a spawn point component: enemies appear there."));
+		}
+		if (Tile.Role == ELevelTileRole::RewardPoint && Measure.Points.Rewards.IsEmpty())
+		{
+			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("A reward point tile needs a reward point component: the reward stands there."));
+		}
+	}
+
 	void CheckGeometry(const ULevelTile& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
 	{
 		if (!Measure.Bounds.IsValid)
@@ -85,7 +99,7 @@ namespace LevelTileValidationPrivate
 			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("The prefab has no visible geometry."));
 			return;
 		}
-		const FBox Envelope = LevelTileEnvelope::Get(Tile.Role, Geometry);
+		const FBox Envelope = LevelTileEnvelope::GetFor(Tile, Geometry);
 		if (!Envelope.IsInside(Measure.Bounds))
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Geometry %s - %s is out of the role's space %s - %s: check the pivot and the scale."),
@@ -112,10 +126,15 @@ TArray<FLevelTileIssue> LevelTileValidation::Check(const ULevelTile& Tile, const
 		Add(Issues, ELevelTileIssueSeverity::Error, TEXT("No prefab."));
 	}
 	CheckFilters(Tile, Issues);
+	if (Tile.Role == ELevelTileRole::Core)
+	{
+		Issues.Append(LevelCoreValidation::Check(Tile, Measure, Geometry));
+	}
 	if (Measure)
 	{
 		CheckGeometry(Tile, *Measure, Geometry, Issues);
 		CheckSlots(Tile, *Measure, Geometry, Issues);
+		CheckPointTile(Tile, *Measure, Issues);
 	}
 	return Issues;
 }
@@ -132,8 +151,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const U
 		}
 		return Issues;
 	}
-	FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
-	Measure.Slots = LevelTriggerSlots::Collect(Prefab);
+	const FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
 	TArray<FLevelTileIssue> Issues = Check(Tile, &Measure, Geometry);
 	if (Tile.Role == ELevelTileRole::Pillar && !Prefab->IsChildOf<ALevelCover>())
 	{

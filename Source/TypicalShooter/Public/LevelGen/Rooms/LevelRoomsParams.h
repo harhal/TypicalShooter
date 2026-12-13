@@ -3,10 +3,30 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
 /** How much cover the arenas get and of which kinds (LevelStructures R4). */
+/** Steps a reward's rarity rises by for what stands on the easiest way to it (LevelGenerationRules B10). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelRarityStepParams
+{
+	GENERATED_BODY()
+
+	/** A mechanism door or an elevator's mechanism taking a soul. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 SoulMechanism = 3;
+
+	/** A mechanism door or an elevator's mechanism taking a battery. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 BatteryMechanism = 2;
+
+	/** A reward room's wall to shoot through (no slots for its puzzle). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 DestructibleWall = 1;
+};
+
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelCoverParams
 {
@@ -50,6 +70,49 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 	/** Extra weight of a slab spot next to an entrance (the first cell in from a door) (D8). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover|Arrangement", meta = (ClampMin = 0))
 	float EntranceWeight = 2.f;
+};
+
+/** Chance of a room kind to get a core, when its tile set has one that fits (LevelGenerationRules B2). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelCoreChances
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float BigArena = 0.8f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float SmallArena = 0.8f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float Normal = 0.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float Shop = 1.f;
+
+	/** Reward rooms (ELevelRoomKind::Secret). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float RewardRoom = 1.f;
+
+	/** The chance of Kind; 0 for corridors and elevator shafts. */
+	float Get(ELevelRoomKind Kind) const;
+
+	static FLevelCoreChances All(float Chance);
+};
+
+/** Spawn point tiles on the arenas (LevelGenerationRules B4a). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelPointTileParams
+{
+	GENERATED_BODY()
+
+	/** Spawn tiles per arena cell (rounded per arena). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Point Tiles", meta = (ClampMin = 0))
+	float SpawnPerCell = 0.5f;
+
+	/** Every arena gets at least this many spawn tiles, as far as it has free cells. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Point Tiles", meta = (ClampMin = 0))
+	int32 MinSpawnPerArena = 2;
 };
 
 /** Inclusive integer range. */
@@ -208,6 +271,27 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	/** Cover on the arenas (LevelStructures R4). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelCoverParams Cover;
+
+	/** Room cores (LevelGenerationRules B2). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
+	FLevelCoreChances Cores;
+
+	/** Spawn point tiles on the arenas (LevelGenerationRules B4a). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
+	FLevelPointTileParams PointTiles;
+
+	/** Decor by the walls per cell of a block without a style (corridors, unstyled rooms), from the biome's tile set
+	    (LevelGenerationRules B11); styled blocks use their style's MinDecorPerCell-MaxDecorPerCell. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
+	FLevelSizeRange UnstyledDecorPerCell = {0, 1};
+
+	/** Chance of a CornerDecor tile in a cell corner between two walls without wall decor (LevelGenerationRules B11). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
+	float CornerDecorChance = 0.3f;
+
+	/** Rarity steps along the way to a reward (LevelGenerationRules B10); puzzles step by ArenaPuzzles::GetRewardStep. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelRarityStepParams RaritySteps;
 
 	/** The puzzles opening the bonuses; their difficulty sets the bonus rarity (ArenaPuzzles R3, R4, R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")

@@ -15,4 +15,14 @@ namespace LevelSeeds
 		const int32 Result = static_cast<int32>(Hash & 0x7fffffff);
 		return Result != 0 ? Result : 1;
 	}
+
+	uint32 Salt(const int32 Seed, const TCHAR* Name)
+	{
+		return HashCombine(GetTypeHash(Seed), GetTypeHash(FStringView(Name)));
+	}
+
+	FRandomStream MakeStream(const int32 Seed, const TCHAR* Name)
+	{
+		return FRandomStream(Salt(Seed, Name));
+	}
 }

@@ -63,6 +63,11 @@ bool ArenaPuzzles::IsTimed(const EArenaPuzzleKind Kind)
 	return ArenaPuzzleData::Get(Kind).bTimed;
 }
 
+bool ArenaPuzzles::HasNoTriggers(const FArenaPuzzleSpec& Spec)
+{
+	return GetTriggerKind(Spec.Kind) != EArenaTriggerKind::Mechanism && Spec.TriggerCount <= 0;
+}
+
 bool ArenaPuzzles::IsSingle(const EArenaPuzzleKind Kind)
 {
 	return ArenaPuzzleData::Get(Kind).bSingle;

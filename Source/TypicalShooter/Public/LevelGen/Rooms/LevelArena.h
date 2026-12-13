@@ -60,7 +60,10 @@ public:
 	TArray<FLevelCell> RampCells;
 	FLevelRoomGeometry Geometry;
 
-	/** Cells enemies of a fight appear at: Cells but the ramps. */
+	/** Spawn points of the tiles on its cells (LevelGenerationRules B6): enemies of a fight appear only there. */
+	TArray<FTransform> SpawnPoints;
+
+	/** Cells spawn tiles may stand on: Cells but the ramps. */
 	TArray<FLevelCell> GetSpawnCells() const;
 
 	/** The arena's style (Run R12); none = waves from the biome's pool. */
@@ -152,8 +155,6 @@ private:
 
 	/** Players are sensed this often. */
 	static constexpr float SenseInterval = 0.25f;
-	/** Enemies spread over this share of the tile size around a cell centre. */
-	static constexpr float SpawnSpreadShare = 0.25f;
-	/** Spread around a given spawn spot (StartFight's SpawnAt): within a cab. */
+	/** Enemies spread over this share of the tile size around a spawn point, or StartFight's SpawnAt (within a cab). */
 	static constexpr float SpawnAtSpreadShare = 0.1f;
 };

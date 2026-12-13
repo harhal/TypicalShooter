@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "PuzzleSlotsTestDecor.h"
 #include "RunBuildTestFixture.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -30,10 +31,8 @@ namespace ArenaPuzzlesDestructibleVariantsTest
 	{
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
 		Biome->Rooms.DestructibleVariants = BiomeList;
-		if (Style)
-		{
-			Biome->Rooms.BigArenaStyles = Biome->Rooms.SmallArenaStyles = {{Style, 1.f}};
-		}
+		// Slot decor on every arena (in Style if given): puzzles need slots.
+		PuzzleSlotsTestDecor::AddSlotDecor(*Biome, const_cast<ULevelArenaStyle*>(Style));
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = Biome;
 		Builder->bGenerateOnBeginPlay = false;

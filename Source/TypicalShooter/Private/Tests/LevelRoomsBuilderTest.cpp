@@ -10,6 +10,7 @@
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "ItemsContainer.h"
+#include "PuzzleSlotsTestDecor.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "GameFramework/DefaultPawn.h"
@@ -80,7 +81,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("A piece per layout piece"), Builder->GetPieces().Num(), LevelRoomPieces::Collect(Layout).Num());
+	TestEqual(TEXT("A piece per layout piece and spawn tile"), Builder->GetPieces().Num(), LevelRoomPieces::Collect(Layout).Num() + Builder->GetSpawnTileCells().Num());
 	TestTrue(TEXT("Pieces are tagged"), Builder->GetPieces()[0]->ActorHasTag(ALevelRoomsBuilder::PieceTag));
 	TestEqual(TEXT("A door slot per layout door"), Builder->GetDoors().Num(), Layout.Doors.Num());
 	int32 DoorActors = 0;
@@ -193,6 +194,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	FEnemyWave Wave;
 	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
 	Biome->Rooms.ArenaWavePool = {{{Wave}}};
+	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;
@@ -245,7 +247,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	{
 		return Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Secret && Puzzle.Block == ArenaBlock;
 	});
-	if (TestTrue(TEXT("The secret room has a puzzle"), Builder->GetPuzzles().IsValidIndex(PuzzleIndex)))
+	if (TestTrue(TEXT("The secret room has a puzzle"), Builder->GetPuzzles().IsValidIndex(PuzzleIndex) && IsValid(Builder->GetPuzzles()[PuzzleIndex])))
 	{
 		for (AArenaPuzzleTrigger* Button : Builder->GetPuzzles()[PuzzleIndex]->Triggers)
 		{
@@ -276,6 +278,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
 	Biome->Rooms.ArenaWavePool = {{{Wave}}};
 	Biome->Rooms.BossClass = AEnemyCharacter::StaticClass();
+	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->Seed = 5;

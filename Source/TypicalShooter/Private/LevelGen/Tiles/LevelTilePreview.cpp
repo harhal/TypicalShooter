@@ -2,7 +2,6 @@
 
 #include "LevelGen/Tiles/LevelTilePreview.h"
 
-#include "TypicalShooter.h"
 #include "Components/ChildActorComponent.h"
 #include "Components/LineBatchComponent.h"
 #include "LevelGen/GreyBox/LevelGreyNiche.h"
@@ -12,6 +11,7 @@
 #include "LevelGen/Tiles/LevelTilePreviewPiece.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
+#include "TypicalShooter.h"
 
 namespace LevelTilePreviewPrivate
 {

@@ -1,4 +1,5 @@
-// Seeds derived from a level seed: the next level through an exit, the loot of the level's containers.
+// Seeds derived from a level seed: the next level through an exit, the loot of the level's containers, the salted
+// streams of the generation's parts.
 
 #pragma once
 
@@ -11,4 +12,10 @@ namespace LevelSeeds
 
 	/** Loot seed of the level's Index-th reward container, never 0. */
 	TYPICALSHOOTER_API int32 MakeContainerSeed(int32 LevelSeed, int32 Index);
+
+	/** Hash(Seed, Name): a seed of its own for one part of the generation, so other parts do not shift it. */
+	TYPICALSHOOTER_API uint32 Salt(int32 Seed, const TCHAR* Name);
+
+	/** A random stream seeded with Salt(Seed, Name). */
+	TYPICALSHOOTER_API FRandomStream MakeStream(int32 Seed, const TCHAR* Name);
 }

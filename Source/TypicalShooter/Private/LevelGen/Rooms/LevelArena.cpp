@@ -65,13 +65,19 @@ bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves, const FVector* S
 		FinishFight();
 		return true;
 	}
+	if (!SpawnAt && SpawnPoints.IsEmpty())
+	{
+		UE_LOG(LogTypicalShooter, Error, TEXT("%s: no spawn points, the fight is skipped (LevelGenerationRules B6)"), *GetName());
+		FinishFight();
+		return true;
+	}
 	const FTransform Transform(GetActorLocation());
 	Spawner = GetWorld()->SpawnActorDeferred<AEnemyWaveSpawner>(AEnemyWaveSpawner::StaticClass(), Transform, this);
 	Spawner->Waves = InWaves;
 	Spawner->bLoopWaves = false;
 	Spawner->FirstWaveDelay = SpawnAt ? 0.f : FirstWaveDelay;
 	Spawner->WaveDelay = WaveDelay;
-	Spawner->SpawnRadius = Geometry.TileSize * (SpawnAt ? SpawnAtSpreadShare : SpawnSpreadShare);
+	Spawner->SpawnRadius = Geometry.TileSize * SpawnAtSpreadShare;
 	Spawner->EnemyLevel = EnemyLevel;
 	if (SpawnAt)
 	{
@@ -79,9 +85,9 @@ bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves, const FVector* S
 	}
 	else
 	{
-		for (const FLevelCell& Cell : GetSpawnCells())
+		for (const FTransform& Point : SpawnPoints)
 		{
-			Spawner->SpawnLocations.Add(Geometry.GetCellLocation(Cell));
+			Spawner->SpawnLocations.Add(Point.GetLocation());
 		}
 	}
 	Spawner->GetAllWavesClearedDelegate().AddUObject(this, &ALevelArena::OnSpawnerCleared);

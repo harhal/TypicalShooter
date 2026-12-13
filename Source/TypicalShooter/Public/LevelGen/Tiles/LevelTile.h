@@ -29,6 +29,14 @@ enum class ELevelTileRole : uint8
 	Pillar,
 	/** An arena wall segment with a recess, in place of a wall; may carry trigger slots (PuzzleSlots R6). */
 	WallNiche,
+	/** A room core (ULevelCoreTile): a multi-cell structure a room's role picks (LevelGenerationRules B1). */
+	Core,
+	/** A floor prop on an arena cell enemies appear from (a hatch, a portal); carries spawn points (LevelGenerationRules B4a). */
+	SpawnPoint,
+	/** A prop on a reward's cell the reward container stands on (a podium, an altar, a safe); carries a reward point (B4a). */
+	RewardPoint,
+	/** Decor in a cell corner between two walls, +X into the corner (LevelGenerationRules B11). */
+	CornerDecor,
 };
 
 UCLASS(BlueprintType)

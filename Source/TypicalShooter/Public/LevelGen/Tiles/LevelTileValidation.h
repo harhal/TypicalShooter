@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
+#include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTriggerSlots.h"
 
 class ULevelTile;
@@ -31,6 +32,8 @@ struct TYPICALSHOOTER_API FLevelTileMeasure
 	bool bBlocksPawn = false;
 	/** Its puzzle trigger slots (PuzzleSlots R1). */
 	TArray<FLevelTileTriggerSlot> Slots;
+	/** Its reward and spawn points (LevelGenerationRules B4). */
+	FLevelTilePoints Points;
 };
 
 namespace LevelTileValidation
@@ -38,7 +41,8 @@ namespace LevelTileValidation
 	/**
 	 * Issues of Tile: no prefab; a filter or weight that never lets it be picked. With Measure (null = not measured):
 	 * no geometry; geometry out of the role's envelope; a floor / grate whose top is off the origin; a floor / ramp /
-	 * grate that does not block pawns.
+	 * grate that does not block pawns. Cores (LevelGenerationRules B1, B6): not a core tile asset; a footprint without its
+	 * anchor or not connected; geometry or points out of the footprint; a shop / reward room core without a reward point.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> Check(const ULevelTile& Tile, const FLevelTileMeasure* Measure, const FLevelRoomGeometry& Geometry);
 
