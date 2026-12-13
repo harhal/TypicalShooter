@@ -1,4 +1,5 @@
-// Slums content entry of ApplyLevelGenContent (SlumsBiome R7): style, tile set, workshop map; checks logged.
+// Slums content entry of ApplyLevelGenContent (SlumsBiome R7): style, tile set, biome, the run's first level,
+// workshop map; checks logged.
 
 #include "LevelGen/Slums/SlumsContent.h"
 
@@ -44,9 +45,11 @@ bool SlumsContent::Apply()
 	// Style colours on kit-textured materials only: a warning there means a colour is lost.
 	LogIssues(*Style, LevelTileValidation::CheckStyle(*Style), Errors);
 	LogIssues(*Set, LevelTileValidation::CheckSet(*Set), Errors);
+	const ULevelBiome* Biome = MakeBiome(*Set, *Style, Materials);
+	const bool bRun = Biome && PutIntoRun(*Biome);
 	const bool bWorkshop = MakeWorkshop(*Set, *Style, Errors);
 	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyLevelGenContent: slums: %d tiles in %s, %d errors"), Set->Tiles.Num(), *Set->GetName(), Errors);
-	return bWorkshop && Errors == 0;
+	return bRun && bWorkshop && Errors == 0;
 }
 
 #endif

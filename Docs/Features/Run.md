@@ -210,7 +210,8 @@
   `/Game/LevelGen/GreyBox/BP_GreyDecor_*` с материалом акцента. Halls: большие арены Security 2 / Ritual 1, малые
   Security / Hellfire; Foundry: большие Hellfire 2 / Ritual 1, малые Ritual / Hellfire.
 - `/Game/LevelGen/Run/DA_Run_Default`: 6 уровней с уровнями 1, 10, 20, 30, 40, 50; первый — только Halls, дальше Halls
-  и Foundry поровну. Сборщик `Lvl_Rooms` играет этот забег.
+  и Foundry поровну. Сборщик `Lvl_Rooms` играет этот забег. Шаг трущоб (`-SlumsOnly`, [SlumsBiome.md](SlumsBiome.md))
+  ставит первым уровнем только `DA_Biome_Slums` и добавляет трущобы (вес 1) к остальным.
 - Базовый разброс врага (0.5° за выстрел, до 2°) — в умолчаниях `AEnemyCharacter`, чтобы кривой точности было что
   уменьшать.
 
@@ -260,7 +261,8 @@
 - `TypicalShooter.Run.Flow` (`Private/Tests/RunFlowTest.cpp`, PIE, `Lvl_Rooms`): первый уровень — номер 1, уровень и биом
   первой записи, арены с лутом и противниками этого уровня, главный выход ведёт на уровень 2; E у выхода — номер 2,
   уровень и биом второй записи, арены на её уровне; игрок входит в арену, бой идёт, все противники этого уровня и с
-  прибавкой здоровья. В редакторе с рендером сохраняет `Saved/Screenshots/WindowsEditor/RunFlow_Entrance.png` и
+  прибавкой здоровья. В редакторе с рендером сохраняет `Saved/Screenshots/WindowsEditor/RunFlow_Entrance.png`,
+  `RunFlow_FirstArena.png` (первая арена первого уровня сверху, игрок в полёте — бой не начинается) и
   `RunFlow_Arena.png` (проверка темы, декора и света на глаз). Возвращает `Lvl_FirstPerson`.
 
 ## Ограничения и грабли

@@ -5,6 +5,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "Run/RunDefinition.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -17,6 +20,8 @@ namespace SlumsBiomeTest
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 	const TCHAR* StylePath = TEXT("/Game/LevelGen/Slums/DA_TileStyle_Slums.DA_TileStyle_Slums");
 	const TCHAR* SetPath = TEXT("/Game/LevelGen/Slums/Tiles/DA_TileSet_Slums.DA_TileSet_Slums");
+	const TCHAR* BiomePath = TEXT("/Game/LevelGen/Slums/DA_Biome_Slums.DA_Biome_Slums");
+	const TCHAR* RunPath = TEXT("/Game/LevelGen/Run/DA_Run_Default.DA_Run_Default");
 	const TCHAR* TexturedPath = TEXT("/Game/LevelGen/Slums/M_LevelTheme_Textured.M_LevelTheme_Textured");
 }
 
@@ -73,6 +78,29 @@ bool FSlumsSetValidTest::RunTest(const FString& Parameters)
 		ELevelTileRole::Stripe, ELevelTileRole::DoorStripe, ELevelTileRole::Chamfer})
 	{
 		TestTrue(FString::Printf(TEXT("A tile of role %d"), static_cast<int32>(Role)), Roles.Contains(Role));
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSlumsFirstLevelTest, "TypicalShooter.Run.SlumsFirstLevel", SlumsBiomeTest::Flags)
+bool FSlumsFirstLevelTest::RunTest(const FString& Parameters)
+{
+	using namespace SlumsBiomeTest;
+	const ULevelBiome* Biome = LoadObject<ULevelBiome>(nullptr, BiomePath);
+	const URunDefinition* Run = LoadObject<URunDefinition>(nullptr, RunPath);
+	if (!TestNotNull(TEXT("The slums biome"), Biome) || !TestNotNull(TEXT("The run"), Run) || !TestTrue(TEXT("Run levels"), Run->Levels.Num() > 1))
+	{
+		return false;
+	}
+	TestTrue(TEXT("The first level is in the slums only"), Run->Levels[0].Biomes.Num() == 1 && Run->Levels[0].Biomes[0].Biome == Biome);
+	TestTrue(TEXT("The slums tiles"), Biome->Rooms.TileSet && Biome->Rooms.TileSet->GetPathName() == SetPath);
+	TestTrue(TEXT("The slums style"), Biome->Style && Biome->Style->GetPathName() == StylePath);
+	TestTrue(TEXT("Room styles overridden"), !Biome->Rooms.StyleOverrides.IsEmpty());
+	for (const FLevelRoomStyleOverride& Override : Biome->Rooms.StyleOverrides)
+	{
+		const UMaterialInstance* Floor = Cast<UMaterialInstance>(Override.Theme.GetMaterial(ELevelTileRole::Floor).LoadSynchronous());
+		TestTrue(FString::Printf(TEXT("%s: slums tiles and a textured floor"), *GetNameSafe(Override.Style)), Override.TileSet == Biome->Rooms.TileSet
+			&& Floor && Floor->Parent && Floor->Parent->GetPathName() == TexturedPath);
 	}
 	return true;
 }

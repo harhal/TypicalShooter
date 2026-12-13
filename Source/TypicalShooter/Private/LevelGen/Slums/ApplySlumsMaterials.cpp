@@ -13,14 +13,17 @@
 #include "Materials/MaterialExpressionAdd.h"
 #include "Materials/MaterialExpressionComponentMask.h"
 #include "Materials/MaterialExpressionConstant3Vector.h"
+#include "Materials/MaterialExpressionCrossProduct.h"
+#include "Materials/MaterialExpressionDDX.h"
+#include "Materials/MaterialExpressionDDY.h"
 #include "Materials/MaterialExpressionDivide.h"
 #include "Materials/MaterialExpressionDotProduct.h"
 #include "Materials/MaterialExpressionLinearInterpolate.h"
 #include "Materials/MaterialExpressionMultiply.h"
+#include "Materials/MaterialExpressionNormalize.h"
 #include "Materials/MaterialExpressionScalarParameter.h"
 #include "Materials/MaterialExpressionTextureSampleParameter2D.h"
 #include "Materials/MaterialExpressionVectorParameter.h"
-#include "Materials/MaterialExpressionVertexNormalWS.h"
 #include "Materials/MaterialExpressionWorldPosition.h"
 #include "Materials/MaterialInstanceConstant.h"
 
@@ -93,23 +96,42 @@ namespace SlumsMaterialsImpl
 		return Node;
 	}
 
-	/** Triplanar diffuse: three projections of World / TileSize, weighted by the normal's components to the 4th power. */
+	/** The face's own normal from the screen derivatives of the world position: the grey box meshes share vertices
+	 * between faces, so their smoothed vertex normals would mix the projections in patches. */
+	UMaterialExpression* FlatNormal(UMaterial& Material, UMaterialExpression& World)
+	{
+		UMaterialExpressionDDX* AlongX = Add<UMaterialExpressionDDX>(Material);
+		AlongX->Value.Connect(0, &World);
+		UMaterialExpressionDDY* AlongY = Add<UMaterialExpressionDDY>(Material);
+		AlongY->Value.Connect(0, &World);
+		UMaterialExpressionCrossProduct* Cross = Add<UMaterialExpressionCrossProduct>(Material);
+		Cross->A.Connect(0, AlongX);
+		Cross->B.Connect(0, AlongY);
+		UMaterialExpressionNormalize* Normal = Add<UMaterialExpressionNormalize>(Material);
+		Normal->VectorInput.Connect(0, Cross);
+		return Normal;
+	}
+
+	/** Triplanar diffuse: three projections of World / TileSize, weighted by the normal's components to the 8th power
+	 * (hex walls stand at 30 / 60 degrees: a lower power lets the stretched side projection streak them). */
 	UMaterialExpression* Triplanar(UMaterial& Material, UTexture* Default)
 	{
 		UMaterialExpressionDivide* Scaled = Add<UMaterialExpressionDivide>(Material);
-		Scaled->A.Connect(0, Add<UMaterialExpressionWorldPosition>(Material));
+		UMaterialExpressionWorldPosition* World = Add<UMaterialExpressionWorldPosition>(Material);
+		Scaled->A.Connect(0, World);
 		Scaled->B.Connect(0, Scalar(Material, TileSizeParameter, 400.f));
 		UMaterialExpressionAbs* Normal = Add<UMaterialExpressionAbs>(Material);
-		Normal->Input.Connect(0, Add<UMaterialExpressionVertexNormalWS>(Material));
+		Normal->Input.Connect(0, FlatNormal(Material, *World));
 		UMaterialExpression* Squared = Mul(Material, Normal, Normal);
 		UMaterialExpression* Fourth = Mul(Material, Squared, Squared);
+		UMaterialExpression* Eighth = Mul(Material, Fourth, Fourth);
 		UMaterialExpressionConstant3Vector* One = Add<UMaterialExpressionConstant3Vector>(Material);
 		One->Constant = FLinearColor::White;
 		UMaterialExpressionDotProduct* Total = Add<UMaterialExpressionDotProduct>(Material);
-		Total->A.Connect(0, Fourth);
+		Total->A.Connect(0, Eighth);
 		Total->B.Connect(0, One);
 		UMaterialExpressionDivide* Weights = Add<UMaterialExpressionDivide>(Material);
-		Weights->A.Connect(0, Fourth);
+		Weights->A.Connect(0, Eighth);
 		Weights->B.Connect(0, Total);
 		UMaterialExpression* X = Mul(Material, Sample(Material, Mask(Material, Scaled, false, true, true), Default), Mask(Material, Weights, true, false, false));
 		UMaterialExpression* Y = Mul(Material, Sample(Material, Mask(Material, Scaled, true, false, true), Default), Mask(Material, Weights, false, true, false));
@@ -198,7 +220,7 @@ ULevelTileStyle* SlumsContent::MakeStyle(const FMaterials& Materials)
 	Theme.RampMaterial = Materials.Concrete;
 	Theme.StripeMaterial = Materials.Concrete;
 	Theme.WallMaterial = Materials.Plaster;
-	Theme.DoorwayMaterial = Materials.Concrete;
+	Theme.DoorwayMaterial = Materials.Plaster;
 	Theme.GrateMaterial = Materials.Concrete;
 	Theme.RailingMaterial = Materials.Concrete;
 	// Light tints of the kit textures; rusty accent; a warm, dusty sun.

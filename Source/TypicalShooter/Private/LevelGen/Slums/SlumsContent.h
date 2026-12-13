@@ -9,6 +9,7 @@
 #include "LevelGen/GreyBox/LevelKitPart.h"
 
 class UMaterialInterface;
+class ULevelBiome;
 class ULevelTile;
 class ULevelTileSet;
 class ULevelTileStyle;
@@ -59,6 +60,12 @@ namespace SlumsContent
 
 	/** Wall / corner decor, corridor niches, a wall niche, spawn and reward points (SlumsBiome R4). */
 	void AddDecorTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles);
+
+	/** DA_Biome_Slums over the test halls' rooms: the slums set and style, every room style overridden to slums materials. */
+	ULevelBiome* MakeBiome(const ULevelTileSet& Set, const ULevelTileStyle& Style, const FMaterials& Materials);
+
+	/** DA_Run_Default: the first level in the slums only, the slums among the biomes of the others. */
+	bool PutIntoRun(const ULevelBiome& Biome);
 
 	/** Lvl_SlumsWorkshop: a style preview of the set and a tile preview per tile; errors counted. */
 	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelTileStyle& Style, int32& Errors);

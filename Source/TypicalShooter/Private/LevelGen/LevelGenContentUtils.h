@@ -79,7 +79,7 @@ namespace LevelTilesContent
 
 namespace SlumsContent
 {
-	/** The slums biome (SlumsBiome R7): materials, style, tiles and Lvl_SlumsWorkshop so far. */
+	/** The slums biome (SlumsBiome R7): materials, style, tiles, DA_Biome_Slums, the run's first level, Lvl_SlumsWorkshop. */
 	bool Apply();
 }
 
