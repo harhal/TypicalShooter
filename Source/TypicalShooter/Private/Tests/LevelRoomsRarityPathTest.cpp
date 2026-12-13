@@ -82,7 +82,7 @@ namespace LevelRoomsRarityPathTest
 	}
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsRarityPathTest, "TypicalShooter.LevelRooms.RarityPath",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsRarityPathTest, "TypicalShooter.LevelRooms.RarityPath.Steps",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FLevelRoomsRarityPathTest::RunTest(const FString& Parameters)
 {

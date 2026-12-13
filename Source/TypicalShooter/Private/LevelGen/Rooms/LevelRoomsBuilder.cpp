@@ -1,4 +1,5 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRewardRarity.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "EngineUtils.h"
@@ -165,6 +166,10 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	ApplyLights();
 	PickArenaDecor(AllPieces);
 	PlanPuzzleSlots(AllPieces, Spawner);
+	// Rarity along the way once the puzzles are fitted (LevelGenerationRules B10); the same on every machine.
+	const UClass* MechanismClass = Biome->Rooms.MechanismClass.LoadSynchronous();
+	const ALevelMechanism* Mechanism = (MechanismClass ? MechanismClass : ALevelMechanism::StaticClass())->GetDefaultObject<ALevelMechanism>();
+	LevelRewardRarity::Apply(Layout, Rooms, Mechanism->Resource);
 	SpawnArenaDecor();
 }
 
