@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: the shop's offers (LevelStructures R9).
+// ALevelRoomsBuilder: the shop's offers (LevelStructures R9), at the counter's reward points (LevelGenerationRules B7).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -65,9 +65,14 @@ void ALevelRoomsBuilder::SetUpShop()
 	}
 	UClass* Class = Shop.OfferClass.LoadSynchronous();
 	Class = Class ? Class : ALevelShopOffer::StaticClass();
+	// The counter's reward points first (LevelGenerationRules B7); the rest spread over the shop's cells off the counter.
+	const TArray<FVector> Points = CoreRewardPoints.FindRef(ShopBlock);
+	TArray<FLevelCell> Cells = Layout.Blocks[ShopBlock].Cells.FilterByPredicate([this](const FLevelCell& Cell) { return !IsCoreCell(Cell); });
+	Cells = Cells.IsEmpty() ? Layout.Blocks[ShopBlock].Cells : Cells;
+	const int32 Rest = FMath::Max(0, Goods.Num() - Points.Num());
 	for (int32 Index = 0; Index < Goods.Num(); ++Index)
 	{
-		const FTransform Transform(GetOfferLocation(Geometry, Layout.Blocks[ShopBlock].Cells, Index, Goods.Num()));
+		const FTransform Transform(Points.IsValidIndex(Index) ? Points[Index] : GetOfferLocation(Geometry, Cells, Index - Points.Num(), Rest));
 		ALevelShopOffer* Offer = GetWorld()->SpawnActorDeferred<ALevelShopOffer>(Class, Transform, this);
 		Offer->SetOffer(Goods[Index].Manifest, ShopPrices::Roll(*Goods[Index].Price, Random));
 		Offer->FinishSpawning(Transform);
