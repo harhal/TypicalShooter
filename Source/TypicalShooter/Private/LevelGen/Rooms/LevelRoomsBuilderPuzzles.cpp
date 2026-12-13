@@ -180,7 +180,7 @@ void ALevelRoomsBuilder::OnPuzzleSolved(const int32 Index)
 		const int32 Block = Layout.GetBlockAt(Reward.Cell);
 		for (ALevelBonusElevator* Elevator : BonusElevators)
 		{
-			if (IsValid(Elevator) && Elevator->Cell == Layout.Blocks[Block].Cells[0])
+			if (IsValid(Elevator) && Elevator->Cell == Layout.GetElevatorCell(Block))
 			{
 				Elevator->Unlock();
 			}

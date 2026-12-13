@@ -126,18 +126,32 @@ bool FLevelRoomsShaftsBuiltTest::RunTest(const FString& Parameters)
 	APawn* Player = World.SpawnActor<ADefaultPawn>(FVector(0.f, 0.f, 5000.f), FRotator::ZeroRotator);
 	Controller->Possess(Player);
 
-	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
-	Builder->Biome = MakeBiome();
-	Builder->Seed = 7;
-	Builder->bGenerateOnBeginPlay = true;
-	Builder->FinishSpawning(FTransform::Identity);
+	// The first seed from 7 with a bonus elevator: every shaft has a cab.
+	ALevelRoomsBuilder* Builder = nullptr;
+	for (int32 Seed = 7; Seed < 40 && (!Builder || Builder->GetLayout().BonusElevators.IsEmpty()); ++Seed)
+	{
+		if (Builder)
+		{
+			Builder->Destroy();
+		}
+		Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		Builder->Biome = MakeBiome();
+		Builder->Seed = Seed;
+		Builder->bGenerateOnBeginPlay = true;
+		Builder->FinishSpawning(FTransform::Identity);
+	}
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
-	if (!TestEqual(TEXT("A cab per shaft"), Builder->GetElevatorCabs().Num(), 2))
+	TArray<int32> Shafts = {Layout.Entrance, Layout.MainExit};
+	for (const FLevelBonusElevator& Elevator : Layout.BonusElevators)
+	{
+		Shafts.Add(Elevator.Block);
+	}
+	TestTrue(TEXT("A level with a bonus elevator"), Shafts.Num() > 2);
+	if (!TestEqual(TEXT("A cab per shaft: entrance, main exit, bonus elevators"), Builder->GetElevatorCabs().Num(), Shafts.Num()))
 	{
 		return false;
 	}
-	const int32 Shafts[] = {Layout.Entrance, Layout.MainExit};
-	for (int32 Index = 0; Index < 2; ++Index)
+	for (int32 Index = 0; Index < Shafts.Num(); ++Index)
 	{
 		const ALevelElevatorCab* Cab = Builder->GetElevatorCabs()[Index];
 		const FVector Floor = Builder->GetGeometry().GetCellLocation(Layout.GetElevatorCell(Shafts[Index]));
@@ -163,7 +177,7 @@ bool FLevelRoomsShaftsCabArrivesTest::RunTest(const FString& Parameters)
 	APawn* Player = nullptr;
 	ALevelRoomsBuilder* Builder = SpawnWithPlayer(World, Player);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
-	if (!TestEqual(TEXT("A cab per shaft"), Builder->GetElevatorCabs().Num(), 2))
+	if (!TestEqual(TEXT("A cab per shaft"), Builder->GetElevatorCabs().Num(), 2 + Builder->GetLayout().BonusElevators.Num()))
 	{
 		return false;
 	}
@@ -200,7 +214,7 @@ bool FLevelRoomsShaftsCabDepartsTest::RunTest(const FString& Parameters)
 	UWorld& World = *Fixture.World;
 	APawn* Player = nullptr;
 	ALevelRoomsBuilder* Builder = SpawnWithPlayer(World, Player);
-	if (!TestEqual(TEXT("A cab per shaft"), Builder->GetElevatorCabs().Num(), 2))
+	if (!TestEqual(TEXT("A cab per shaft"), Builder->GetElevatorCabs().Num(), 2 + Builder->GetLayout().BonusElevators.Num()))
 	{
 		return false;
 	}
@@ -224,7 +238,7 @@ bool FLevelRoomsShaftsCabDepartsTest::RunTest(const FString& Parameters)
 	Fixture.Tick(Duration * 0.5f + 0.2f);
 	TestEqual(TEXT("The next level once the ride is over"), Builder->GetLevelNumber(), 1);
 	TestNotEqual(TEXT("A new layout"), Builder->GetLayout().Seed, FirstSeed);
-	TestTrue(TEXT("The new entrance cab rides in"), Builder->GetElevatorCabs().Num() == 2 && Builder->GetElevatorCabs()[0]->IsRiding());
+	TestTrue(TEXT("The new entrance cab rides in"), !Builder->GetElevatorCabs().IsEmpty() && Builder->GetElevatorCabs()[0]->IsRiding());
 	return true;
 }
 

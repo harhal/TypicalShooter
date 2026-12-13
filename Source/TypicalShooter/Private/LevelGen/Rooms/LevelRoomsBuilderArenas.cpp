@@ -73,7 +73,7 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	{
 		return IsValid(Arena) && Arena->Cells == Layout.Blocks[Spot.Arena].Cells;
 	});
-	const FLevelCell Cell = Layout.Blocks[Spot.Block].Cells[0];
+	const FLevelCell Cell = Layout.GetElevatorCell(Spot.Block);
 	const FTransform Transform(Geometry.GetCellLocation(Cell));
 	ALevelBonusElevator* Elevator = GetWorld()->SpawnActorDeferred<ALevelBonusElevator>(ALevelBonusElevator::StaticClass(), Transform, this);
 	Elevator->Arena = Arenas.IsValidIndex(ArenaIndex) ? Arenas[ArenaIndex].Get() : nullptr;

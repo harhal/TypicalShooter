@@ -110,7 +110,7 @@ public:
 	const TArray<TObjectPtr<ALevelDoor>>& GetDoors() const { return Doors; }
 	/** Server: a lift per lift stairs (LevelStructures R2a), in layout door order. */
 	const TArray<TObjectPtr<ALevelLift>>& GetLifts() const { return Lifts; }
-	/** Server: the cabs of the entrance and the main exit shafts, in this order (LevelGenerationRules A2). */
+	/** Server: the cabs of the entrance, the main exit and the bonus elevator shafts, in this order (LevelGenerationRules A2, A3a). */
 	const TArray<TObjectPtr<ALevelElevatorCab>>& GetElevatorCabs() const { return ElevatorCabs; }
 	/** Server: a cover actor per layout cover (LevelStructures R4), in layout order. */
 	const TArray<TObjectPtr<ALevelCover>>& GetCovers() const { return Covers; }

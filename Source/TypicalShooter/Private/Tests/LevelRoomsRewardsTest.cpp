@@ -69,7 +69,8 @@ namespace LevelRoomsRewardsTest
 		}
 	}
 
-	/** Secret rooms and bonus elevators: one cell, one special door to their arena, a reward inside. */
+	/** Secret rooms (one cell) and bonus elevators (shafts, LevelGenerationRules A3a): one special door to their arena,
+	    a reward inside (an elevator's at its door's layer). */
 	void CheckDeadEnds(FAutomationTestBase& Test, const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FCounts& Counts)
 	{
 		const int32 Seed = Layout.Seed;
@@ -82,7 +83,7 @@ namespace LevelRoomsRewardsTest
 			}
 			const bool bSecret = Block.Kind == ELevelRoomKind::Secret;
 			(bSecret ? Counts.Secret : Counts.Elevator) += 1;
-			Test.TestEqual(FString::Printf(TEXT("Seed %d: dead end of one cell"), Seed), Block.Cells.Num(), 1);
+			Test.TestEqual(FString::Printf(TEXT("Seed %d: dead end of one cell or a shaft"), Seed), Block.Cells.Num(), bSecret ? 1 : Layout.Space.LayerCount);
 			Test.TestTrue(FString::Printf(TEXT("Seed %d: owned by an arena"), Seed), Layout.Blocks.IsValidIndex(Block.Owner) && Layout.Blocks[Block.Owner].IsArena());
 			const TArray<int32> Doors = Layout.GetDoorsOf(Id);
 			if (Test.TestEqual(FString::Printf(TEXT("Seed %d: dead end with one door"), Seed), Doors.Num(), 1))
@@ -91,7 +92,8 @@ namespace LevelRoomsRewardsTest
 				Test.TestEqual(FString::Printf(TEXT("Seed %d: door to its arena"), Seed), Door.GetOtherBlock(Id), Block.Owner);
 				Test.TestEqual(FString::Printf(TEXT("Seed %d: special door"), Seed), Door.State, bSecret ? ELevelDoorState::Secret : ELevelDoorState::Elevator);
 			}
-			const FLevelRewardSpot* Reward = Layout.Rewards.FindByPredicate([&Block](const FLevelRewardSpot& Spot) { return Spot.Cell == Block.Cells[0]; });
+			const FLevelCell Inside = Layout.GetElevatorCell(Id);
+			const FLevelRewardSpot* Reward = Layout.Rewards.FindByPredicate([&Inside](const FLevelRewardSpot& Spot) { return Spot.Cell == Inside; });
 			if (Test.TestNotNull(FString::Printf(TEXT("Seed %d: reward inside the dead end"), Seed), Reward))
 			{
 				const int32 Step = Reward->Quality - BaseQuality(Params, Layout.Blocks[Block.Owner]);

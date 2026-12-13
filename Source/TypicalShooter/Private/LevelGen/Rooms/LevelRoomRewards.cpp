@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelRoomRewards.h"
 
 #include "LevelGen/Rooms/LevelRoomDoorStates.h"
+#include "LevelGen/Rooms/LevelRoomShafts.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 
@@ -169,12 +170,14 @@ namespace LevelRoomRewardsImpl
 		}
 		if (Rolls.bElevator)
 		{
-			const int32 Elevator = AttachDeadEnd(Layout, Arena, ELevelRoomKind::BonusElevator, ELevelDoorState::Elevator, Random);
+			const int32 Elevator = LevelRooms::AttachShaft(Layout, Arena, ELevelRoomKind::BonusElevator, Layout.Blocks[Arena].Zone,
+				ELevelDoorState::Elevator, Random);
 			if (Elevator != INDEX_NONE)
 			{
+				Layout.Blocks[Elevator].Owner = Arena;
 				const int32 ElevatorQuality = PuzzleQuality(Quality, Rolls.ElevatorPuzzle, ELevelRewardKind::Elevator);
 				Layout.BonusElevators.Add({Elevator, Arena, ElevatorQuality});
-				const int32 Reward = AddReward(Layout, Layout.Blocks[Elevator].Cells[0], Arena, ELevelRewardKind::Elevator, ElevatorQuality);
+				const int32 Reward = AddReward(Layout, Layout.GetElevatorCell(Elevator), Arena, ELevelRewardKind::Elevator, ElevatorQuality);
 				AddPuzzle(Layout, Reward, Rolls.ElevatorPuzzle, Elevator, Spots, BaseCell, Random);
 			}
 		}

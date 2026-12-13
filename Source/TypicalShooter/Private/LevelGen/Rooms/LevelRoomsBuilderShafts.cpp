@@ -22,7 +22,12 @@ namespace LevelRoomsBuilderShafts
 
 void ALevelRoomsBuilder::SetUpElevatorCabs()
 {
-	for (const int32 Shaft : {Layout.Entrance, Layout.MainExit})
+	TArray<int32> Shafts = {Layout.Entrance, Layout.MainExit};
+	for (const FLevelBonusElevator& Elevator : Layout.BonusElevators)
+	{
+		Shafts.Add(Elevator.Block);
+	}
+	for (const int32 Shaft : Shafts)
 	{
 		if (!Layout.Blocks.IsValidIndex(Shaft))
 		{
