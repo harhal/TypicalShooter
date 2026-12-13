@@ -8,6 +8,25 @@
 #include "LevelRoomsParams.generated.h"
 
 /** How much cover the arenas get and of which kinds (LevelStructures R4). */
+/** Steps a reward's rarity rises by for what stands on the easiest way to it (LevelGenerationRules B10). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelRarityStepParams
+{
+	GENERATED_BODY()
+
+	/** A mechanism door or an elevator's mechanism taking a soul. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 SoulMechanism = 3;
+
+	/** A mechanism door or an elevator's mechanism taking a battery. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 BatteryMechanism = 2;
+
+	/** A reward room's wall to shoot through (no slots for its puzzle). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 DestructibleWall = 1;
+};
+
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelCoverParams
 {
@@ -260,6 +279,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	/** Spawn point tiles on the arenas (LevelGenerationRules B4a). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
 	FLevelPointTileParams PointTiles;
+
+	/** Rarity steps along the way to a reward (LevelGenerationRules B10); puzzles step by ArenaPuzzles::GetRewardStep. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelRarityStepParams RaritySteps;
 
 	/** The puzzles opening the bonuses; their difficulty sets the bonus rarity (ArenaPuzzles R3, R4, R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
