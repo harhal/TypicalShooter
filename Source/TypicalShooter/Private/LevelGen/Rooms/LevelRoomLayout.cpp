@@ -182,7 +182,8 @@ namespace LevelRoomLayoutImpl
 		ELevelCellDir Dir;
 	};
 
-	TArray<FDoorSpot> FindDoorSpots(const FLevelRoomLayout& Layout, const int32 Anchor, const ELevelAttachDirs Dirs, FRandomStream& Random)
+	TArray<FDoorSpot> FindDoorSpots(const FLevelRoomLayout& Layout, const int32 Anchor, const ELevelAttachDirs Dirs, FRandomStream& Random,
+		const int32 OnlyFace)
 	{
 		TArray<FDoorSpot> Spots;
 		const int32 FirstDir = Dirs == ELevelAttachDirs::Vertical ? HexFaces::Num : 0;
@@ -195,7 +196,7 @@ namespace LevelRoomLayoutImpl
 			}
 			for (int32 Dir = FirstDir; Dir < NumDirs; ++Dir)
 			{
-				if (Layout.IsFree(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Dir))))
+				if ((OnlyFace == INDEX_NONE || Dir == OnlyFace) && Layout.IsFree(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Dir))))
 				{
 					Spots.Add({Cell, LevelCells::FromIndex(Dir)});
 				}
@@ -263,12 +264,12 @@ namespace LevelRooms
 	}
 
 	int32 AttachBlock(FLevelRoomLayout& Layout, const int32 Anchor, const ELevelRoomKind Kind, const int32 MinSize, const int32 TargetSize,
-		const int32 Zone, const ELevelDoorState State, const ELevelAttachDirs Dirs, FRandomStream& Random)
+		const int32 Zone, const ELevelDoorState State, const ELevelAttachDirs Dirs, FRandomStream& Random, const int32 OnlyFace)
 	{
 		using namespace LevelRoomLayoutImpl;
 		FLevelBlock Probe;
 		Probe.Kind = Kind;
-		for (const FDoorSpot& Spot : FindDoorSpots(Layout, Anchor, Dirs, Random))
+		for (const FDoorSpot& Spot : FindDoorSpots(Layout, Anchor, Dirs, Random, OnlyFace))
 		{
 			if (!CanConnect(Layout.Blocks[Anchor], Probe, Spot.Dir))
 			{

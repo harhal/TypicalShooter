@@ -105,7 +105,7 @@
 - [x] 5. Кабина уезжает на выходе, затем пересборка — тест: `TypicalShooter.LevelRooms.Shafts.CabDeparts`; PIE `LevelRooms.Flow`
 - [x] 5a-1. Бонусный элеватор — тоже шахта с кабиной (кабине нужно куда ехать) — тест: `TypicalShooter.LevelRooms.Shafts.BonusElevator`, `Shafts.Built`
 - [x] 5a-2. Кабина бонусного элеватора привозит босса, отправка заблокирована, пока он жив — тест: `TypicalShooter.LevelRooms.BonusElevator.BossCab`
-- [ ] 6. Генератор принимает грань двери входа `EntranceFace` — тест: `TypicalShooter.LevelRooms.Shafts.EntranceFace`
+- [x] 6. Генератор принимает грань двери входа `EntranceFace` — тест: `TypicalShooter.LevelRooms.Shafts.EntranceFace`
 - [ ] 7. Бесшовно: кабина выхода переживает пересборку, уровень строится со смещением вокруг неё, игрок не двигается; на
   первом уровне взгляд на дверь — тест: `TypicalShooter.LevelRooms.Shafts.Seamless`
 - [ ] 7a. Кабина выхода ждёт всех живых игроков — тест: `TypicalShooter.LevelRooms.Shafts.WaitsForAll`
@@ -131,7 +131,10 @@
 ## Как устроено (этап A)
 - **Шахта** — блок `FLevelBlock::IsShaft()` (`Entrance`, `MainExit`): клетки одной гекс-клетки на всех слоях
   (`LevelRooms::MakeShaftColumn`, проверка `LevelRoomShapes::IsColumn`). `BuildPlan` ставит вход колонной на случайную
-  гекс-клетку; первый коридор крепится к любой её грани, поэтому дверь оказывается на случайном слое. Главный выход —
+  гекс-клетку; первый коридор крепится к любой её грани, поэтому дверь оказывается на случайном слое. С
+  `FLevelRoomsParams::EntranceFace` (реплицируется с параметрами уровня; `INDEX_NONE` = любая, поток случайных чисел
+  тогда прежний) гекс-клетка выбирается с местом за этой гранью, а первый коридор — только через неё
+  (`AttachBlock(..., OnlyFace)`). Главный выход —
   `LevelRooms::AttachShaft` (`LevelRoomShafts.h`): соседняя с коридором последней зоны гекс-клетка, свободная на всех
   слоях, дверь — через грань клетки коридора. `FLevelRoomLayout::GetElevatorCell(Block)` — клетка шахты у её
   двери: там стоит кабина, появляется игрок (`ALevelRoomsBuilder::GetEntranceLocation`) и стоит выход `ALevelExit`
@@ -164,6 +167,8 @@
 - `TypicalShooter.LevelRooms.Shafts.Pieces` — по сидам: пол только на дне шахты, все грани закрыты, один проём.
 - `TypicalShooter.LevelRooms.Shafts.Built` — строитель ставит две кабины на клетках у дверей вровень с полом, они держат
   павна, игрок стоит на кабине входа.
+- `TypicalShooter.LevelRooms.Shafts.EntranceFace` — для каждой из 6 граней по 10 сидов: уровень строится, дверь входа на
+  этой грани; попыток не больше двух на уровень (69 на 60).
 - `TypicalShooter.LevelRooms.Shafts.CabArrives` — кабина входа стартует с другого слоя шахты, игрок на ней, проём
   закрыт; на полпути — между слоями; по приезде — у пола двери, проём открыт; кабина выхода стоит у двери.
 - `TypicalShooter.LevelRooms.Shafts.CabDeparts` — выход: кабина выхода уезжает к дальнему слою, проём закрыт, уровень

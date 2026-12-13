@@ -272,5 +272,5 @@ namespace LevelRooms
 	 * Returns the new block id or INDEX_NONE.
 	 */
 	TYPICALSHOOTER_API int32 AttachBlock(FLevelRoomLayout& Layout, int32 Anchor, ELevelRoomKind Kind, int32 MinSize, int32 TargetSize,
-		int32 Zone, ELevelDoorState State, ELevelAttachDirs Dirs, FRandomStream& Random);
+		int32 Zone, ELevelDoorState State, ELevelAttachDirs Dirs, FRandomStream& Random, int32 OnlyFace = INDEX_NONE);
 }

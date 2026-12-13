@@ -59,8 +59,10 @@ namespace LevelRoomZonesImpl
 	bool GrowZone(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const int32 Root, const ELevelDoorState RootDoor,
 		FRandomStream& Random)
 	{
+		// The entrance door on the asked face (LevelGenerationRules A4).
+		const int32 OnlyFace = Root == Layout.Entrance ? Params.EntranceFace : INDEX_NONE;
 		const int32 First = LevelRooms::AttachBlock(Layout, Root, ELevelRoomKind::Corridor, Params.CorridorLength.Min,
-			Params.CorridorLength.Roll(Random), Zone, RootDoor, ELevelAttachDirs::Faces, Random);
+			Params.CorridorLength.Roll(Random), Zone, RootDoor, ELevelAttachDirs::Faces, Random, OnlyFace);
 		if (First == INDEX_NONE)
 		{
 			return false;
@@ -134,10 +136,16 @@ namespace LevelRoomZonesImpl
 		}
 	}
 
-	/** The entrance shaft on a random hex; its door goes on whichever layer the first corridor fits. */
-	bool PlaceEntrance(FLevelRoomLayout& Layout, FRandomStream& Random)
+	/**
+	 * The entrance shaft on a random hex (with room for a door on EntranceFace, if given); its door goes on whichever layer
+	 * the first corridor fits.
+	 */
+	bool PlaceEntrance(FLevelRoomLayout& Layout, const int32 EntranceFace, FRandomStream& Random)
 	{
-		const TArray<FLevelCell> Cells = Layout.Space.GetCells().FilterByPredicate([](const FLevelCell& Cell) { return Cell.Layer == 0; });
+		const TArray<FLevelCell> Cells = Layout.Space.GetCells().FilterByPredicate([&Layout, EntranceFace](const FLevelCell& Cell)
+		{
+			return Cell.Layer == 0 && (EntranceFace == INDEX_NONE || Layout.IsFree(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(EntranceFace))));
+		});
 		if (Cells.IsEmpty())
 		{
 			return false;
@@ -154,7 +162,7 @@ namespace LevelRooms
 		using namespace LevelRoomZonesImpl;
 		Layout.Space.Radius = Params.Radius;
 		Layout.Space.LayerCount = Params.LayerCount;
-		if (!PlaceEntrance(Layout, Random))
+		if (!PlaceEntrance(Layout, Params.EntranceFace, Random))
 		{
 			return false;
 		}

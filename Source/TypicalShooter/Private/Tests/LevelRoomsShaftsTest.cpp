@@ -139,4 +139,35 @@ bool FLevelRoomsShaftsBonusElevatorTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsShaftsEntranceFaceTest, "TypicalShooter.LevelRooms.Shafts.EntranceFace", LevelRoomsTest::Flags)
+bool FLevelRoomsShaftsEntranceFaceTest::RunTest(const FString& Parameters)
+{
+	// The entrance door looks where the previous level's exit door did (LevelGenerationRules A4).
+	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
+	int32 Attempts = 0;
+	int32 Levels = 0;
+	for (int32 Face = 0; Face < HexFaces::Num; ++Face)
+	{
+		Params.EntranceFace = Face;
+		for (int32 Seed = 1; Seed <= 10; ++Seed)
+		{
+			FLevelRoomLayout Layout;
+			int32 Tries = 0;
+			const bool bBuilt = LevelRooms::Generate(Params, Seed * 1000 + Face, 10, Layout, &Tries);
+			Attempts += Tries;
+			++Levels;
+			if (!TestTrue(FString::Printf(TEXT("Face %d, seed %d: a level"), Face, Seed), bBuilt))
+			{
+				continue;
+			}
+			const FLevelDoor& Door = Layout.Doors[Layout.GetDoorsOf(Layout.Entrance)[0]];
+			const ELevelCellDir Out = Door.BlockA == Layout.Entrance ? Door.Dir : LevelCells::Opposite(Door.Dir);
+			TestEqual(FString::Printf(TEXT("Face %d, seed %d: the entrance door's face"), Face, Seed), static_cast<int32>(Out), Face);
+		}
+	}
+	AddInfo(FString::Printf(TEXT("%d attempts for %d levels"), Attempts, Levels));
+	TestTrue(TEXT("Few retries"), Attempts <= Levels * 2);
+	return true;
+}
+
 #endif

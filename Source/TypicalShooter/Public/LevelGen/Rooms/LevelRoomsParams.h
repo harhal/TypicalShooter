@@ -106,6 +106,11 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 1, ClampMax = 3))
 	int32 LayerCount = 3;
 
+	/** Face of the entrance shaft its door is on (LevelGenerationRules A4): set by the builder to the previous exit door's
+	    face, so the player keeps looking the same way; INDEX_NONE = any. */
+	UPROPERTY(BlueprintReadOnly, Category = "Shape")
+	int32 EntranceFace = INDEX_NONE;
+
 	/** Big arenas on the way to the main exit; the level is split into ArenaCount + 1 zones between them. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0))
 	int32 ArenaCount = 2;
