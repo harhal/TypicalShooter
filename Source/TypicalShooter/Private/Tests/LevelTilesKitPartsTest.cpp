@@ -53,4 +53,19 @@ bool FLevelTilesKitPartsBuiltTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesKitPropWithoutBoxTest, "TypicalShooter.LevelTiles.KitPropWithoutBox", LevelTilesKitPartsTest::Flags)
+bool FLevelTilesKitPropWithoutBoxTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelTilesKitPartsTest;
+	ShootingTest::FWorldFixture Fixture;
+	ALevelGreyProp* Prop = Fixture.World->SpawnActorDeferred<ALevelGreyProp>(ALevelGreyProp::StaticClass(), FTransform::Identity);
+	Prop->Size = FVector::ZeroVector;
+	Prop->KitParts.Add({TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(SpherePath)), FTransform::Identity, true, true});
+	Prop->FinishSpawning(FTransform::Identity);
+	TArray<UStaticMeshComponent*> Meshes;
+	Prop->GetComponents(Meshes);
+	TestEqual(TEXT("Only the kit part: a zero-size prop has no box"), Meshes.Num(), 1);
+	return true;
+}
+
 #endif

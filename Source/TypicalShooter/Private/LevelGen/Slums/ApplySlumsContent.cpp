@@ -37,6 +37,7 @@ bool SlumsContent::Apply()
 	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(AssetPath(TEXT("Tiles/DA_TileSet_Slums")));
 	Set->Tiles.Reset();
 	AddStructureTiles(Set->Tiles);
+	AddDecorTiles(Set->Tiles);
 	HudAssetPackages::Save(*Set);
 
 	int32 Errors = 0;

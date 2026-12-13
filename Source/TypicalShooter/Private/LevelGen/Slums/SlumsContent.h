@@ -57,6 +57,9 @@ namespace SlumsContent
 	/** Floors, ramp, walls, doorway, stripes, chamfer (SlumsBiome R4). */
 	void AddStructureTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles);
 
+	/** Wall / corner decor, corridor niches, a wall niche, spawn and reward points (SlumsBiome R4). */
+	void AddDecorTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles);
+
 	/** Lvl_SlumsWorkshop: a style preview of the set and a tile preview per tile; errors counted. */
 	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelTileStyle& Style, int32& Errors);
 }
