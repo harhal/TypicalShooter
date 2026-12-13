@@ -133,6 +133,13 @@ public:
 	const TArray<TObjectPtr<ALevelArena>>& GetBlockArenas() const { return BlockArenas; }
 	/** Cells of the spawn point tiles (LevelGenerationRules B4a), on clients too. */
 	const TArray<FLevelCell>& GetSpawnTileCells() const { return SpawnTileCells; }
+	/** Cells of the reward point tiles (B4a), on clients too. */
+	const TArray<FLevelCell>& GetRewardTileCells() const { return RewardTileCells; }
+	/**
+	 * Where a layout reward's container stands (B7): its room core's reward points in turn, else the reward point tile on
+	 * its cell, else (and for bonus elevators) the cell's centre.
+	 */
+	FVector GetRewardLocation(int32 RewardIndex) const;
 	/** World spawn points of a block's tiles and core (B6). */
 	TArray<FTransform> GetSpawnPoints(int32 Block) const { return SpawnPoints.FindRef(Block); }
 	/** Cells with arena decor or a free arena wall spot (for puzzle triggers). */
@@ -163,6 +170,10 @@ private:
 	void SpawnCores();
 	/** Spawn point tiles on the fight blocks' cells apart from the cores (B4a); their points go to SpawnPoints. */
 	void SpawnPointTiles();
+	/** Reward point tiles on the reward cells of rooms whose core has no reward point (B4a). */
+	void SpawnRewardTiles();
+	/** A point tile of the room's tile set for TileRole at Cell (null if the set has none), in the room's look. */
+	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed, const TSoftClassPtr<AActor>& Fallback);
 	/** Adds the spawn points of a spawned point tile / core to its block. */
 	void AddSpawnPoints(int32 Block, const AActor& Piece);
 	/** The style of the arena the piece belongs to; a wall or doorway takes the arena on either side. */
@@ -327,6 +338,11 @@ private:
 	TArray<FLevelCorePlacement> CorePlacements;
 
 	TArray<FLevelCell> SpawnTileCells;
+	TArray<FLevelCell> RewardTileCells;
+	/** By block: world reward points of its core. */
+	TMap<int32, TArray<FVector>> CoreRewardPoints;
+	/** By cell: the world reward point of its reward tile. */
+	TMap<FLevelCell, FVector> TileRewardPoints;
 	/** By block: world spawn points of its point tiles and core. */
 	TMap<int32, TArray<FTransform>> SpawnPoints;
 

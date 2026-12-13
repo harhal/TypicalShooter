@@ -73,7 +73,7 @@ TArray<FLevelCell> LevelRoomPointTiles::PickRewardCells(const FLevelRoomLayout& 
 	TArray<FLevelCell> Result;
 	for (const FLevelRewardSpot& Spot : Layout.Rewards)
 	{
-		if (!WithRewardPoints.Contains(Layout.GetBlockAt(Spot.Cell)))
+		if (Spot.Kind != ELevelRewardKind::Elevator && !WithRewardPoints.Contains(Layout.GetBlockAt(Spot.Cell)))
 		{
 			Result.AddUnique(Spot.Cell);
 		}

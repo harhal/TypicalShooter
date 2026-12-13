@@ -98,7 +98,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		// puzzle, an elevator's after its boss.
 		if (Reward.Block == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
 		{
-			Arena->Rewards.Add({Geometry.GetCellLocation(Reward.Cell), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index)});
+			Arena->Rewards.Add({GetRewardLocation(Index), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index)});
 		}
 	}
 	Arena->bOnlyFollowUps = bOnlyFollowUps;

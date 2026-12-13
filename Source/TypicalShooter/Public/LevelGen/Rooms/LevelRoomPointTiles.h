@@ -23,6 +23,9 @@ namespace LevelRoomPointTiles
 	TYPICALSHOOTER_API TArray<FLevelCell> PickSpawnCells(const FLevelRoomLayout& Layout, const TSet<FLevelCell>& Taken,
 		const FLevelPointTileParams& Params, int32 Seed);
 
-	/** Reward tile cells: the cell of every reward spot whose room (the block of its cell) is not in WithRewardPoints. */
+	/**
+	 * Reward tile cells: the cell of every reward spot whose room (the block of its cell) is not in WithRewardPoints; none
+	 * for bonus elevator rewards (their container appears in the cab).
+	 */
 	TYPICALSHOOTER_API TArray<FLevelCell> PickRewardCells(const FLevelRoomLayout& Layout, const TSet<int32>& WithRewardPoints);
 }

@@ -8,6 +8,7 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 namespace LevelRoomsBuilderCoresImpl
@@ -61,6 +62,10 @@ void ALevelRoomsBuilder::SpawnCores()
 		if (AActor* Actor = SpawnPiece(Core->Prefab, FTransform(Yaw, Geometry.GetCellLocation(Placement.Anchor))))
 		{
 			AddSpawnPoints(Placement.Block, *Actor);
+			for (const FTransform& Point : LevelTilePoints::Collect(Actor->GetClass()).Rewards)
+			{
+				CoreRewardPoints.FindOrAdd(Placement.Block).Add((Point * Actor->GetActorTransform()).GetLocation());
+			}
 			const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Placement.Block) ? RoomStyles[Placement.Block].Get() : nullptr;
 			FLevelPieceSpawner::ApplyColors(*Actor, GetRoomTheme(Style));
 		}

@@ -85,14 +85,20 @@ bool FLevelCoresPointTilesTest::RunTest(const FString& Parameters)
 			}
 		}
 
-		// Reward tiles: on every reward's cell, unless its room has reward points (a core's).
+		// Reward tiles: on every reward's cell, unless its room has reward points (a core's); none in an elevator's cab.
 		const TArray<FLevelCell> All = LevelRoomPointTiles::PickRewardCells(Layout, {});
 		for (const FLevelRewardSpot& Spot : Layout.Rewards)
 		{
-			TestTrue(FString::Printf(TEXT("Seed %d: a reward tile on the reward's cell"), Seed), All.Contains(Spot.Cell));
+			if (Spot.Kind != ELevelRewardKind::Elevator)
+			{
+				TestTrue(FString::Printf(TEXT("Seed %d: a reward tile on the reward's cell"), Seed), All.Contains(Spot.Cell));
+			}
 		}
-		TestTrue(FString::Printf(TEXT("Seed %d: reward tiles only on reward cells"), Seed),
-			Algo::AllOf(All, [&Layout](const FLevelCell& Cell) { return IsRewardCell(Layout, Cell); }));
+		TestTrue(FString::Printf(TEXT("Seed %d: reward tiles only on reward cells, not elevators'"), Seed),
+			Algo::AllOf(All, [&Layout](const FLevelCell& Cell)
+			{
+				return Layout.Rewards.ContainsByPredicate([&Cell](const FLevelRewardSpot& Spot) { return Spot.Cell == Cell && Spot.Kind != ELevelRewardKind::Elevator; });
+			}));
 		if (!Layout.Rewards.IsEmpty())
 		{
 			const int32 Covered = Layout.GetBlockAt(Layout.Rewards[0].Cell);
