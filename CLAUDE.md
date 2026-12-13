@@ -564,7 +564,11 @@ arenas over two layers (mezzanine + ramp), fixed bonus counts (`BonusElevatorCou
 rooms also off corridors / normal rooms: wall niches near them (`LevelSideRoomNiches`), the puzzle active at once, its
 follow-up locks the block (`ALevelArena::bOnlyFollowUps`); no slots → destructible wall `ALevelDoor::MakeDestructible`),
 a style for every room (`LevelRoomStyles`: biome lists per room kind, `StyleOverrides` per biome; still `ULevelArenaStyle`
-assets), grey wall niche tile (`ALevelGreyWallNiche`). Stage B (room cores, rewards / puzzles after tiles, rarity along the
-path) is not started; the doc lists how the code still differs.
+assets), grey wall niche tile (`ALevelGreyWallNiche`). Stage B is done (branch
+`feature/level-generation-stage-b`): optional multi-cell room cores (`ULevelCoreTile`, grey catalogue
+`LevelGen/GreyBox/LevelGreyCores.h` → `DA_Core_*`), spawn / reward point tiles (waves spawn only from tile spawn points,
+rewards and shop offers stand on reward points), wall and corner decor in every room / corridor, puzzles fitted to the
+block's slots after the tiles (decor, pillars, niches, cores; no slots → destructible wall or no bonus reward), reward
+rarity = sum of steps on the easiest way from the entrance (`LevelRewardRarity`).
 
 Game design (roguelike arena loop) has not been started.
