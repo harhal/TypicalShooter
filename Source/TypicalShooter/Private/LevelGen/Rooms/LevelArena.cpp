@@ -36,6 +36,11 @@ bool ALevelArena::IsPlayerInside() const
 	return false;
 }
 
+TArray<FLevelCell> ALevelArena::GetSpawnCells() const
+{
+	return Cells.FilterByPredicate([this](const FLevelCell& Cell) { return !RampCells.Contains(Cell); });
+}
+
 bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt)
 {
 	if (State == ELevelArenaState::Fighting)
@@ -64,7 +69,7 @@ bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves, const FVector* S
 	}
 	else
 	{
-		for (const FLevelCell& Cell : Cells)
+		for (const FLevelCell& Cell : GetSpawnCells())
 		{
 			Spawner->SpawnLocations.Add(Geometry.GetCellLocation(Cell));
 		}

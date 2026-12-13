@@ -56,7 +56,12 @@ public:
 
 	// Set by the builder before FinishSpawning.
 	TArray<FLevelCell> Cells;
+	/** Cells of its ramps (a two layer arena, LevelGenerationRules A5): no enemies appear there. */
+	TArray<FLevelCell> RampCells;
 	FLevelRoomGeometry Geometry;
+
+	/** Cells enemies of a fight appear at: Cells but the ramps. */
+	TArray<FLevelCell> GetSpawnCells() const;
 
 	/** The arena's style (Run R12); none = waves from the biome's pool. */
 	UPROPERTY(EditAnywhere, Category = "Arena")

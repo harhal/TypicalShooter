@@ -16,9 +16,13 @@ namespace LevelRoomsTest
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 	constexpr int32 SeedCount = 40;
 
+	/** Default params with one layer arenas: the rules these suites check are the one layer ones; two layer arenas
+	 *  (LevelGenerationRules A5) are checked by TypicalShooter.LevelRooms.TwoLayerArena.*, which raise the share. */
 	inline FLevelRoomsParams MakeParams()
 	{
-		return FLevelRoomsParams();
+		FLevelRoomsParams Params;
+		Params.TwoLayerArenaShare = 0.f;
+		return Params;
 	}
 
 	/** The plan step alone; false if it did not fit for this seed. */

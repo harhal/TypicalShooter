@@ -122,6 +122,8 @@ public:
 	const TArray<TObjectPtr<AItemsContainer>>& GetKeyContainers() const { return KeyContainers; }
 	/** Server: an arena actor per arena block, in block order. */
 	const TArray<TObjectPtr<ALevelArena>>& GetArenas() const { return Arenas; }
+	/** Cells with arena decor or a free arena wall spot (for puzzle triggers). */
+	TArray<FLevelCell> GetArenaWallCells() const;
 	/** Server: by the layout's bonus elevators. */
 	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
 	/** Server: the main exit first, then the bonus elevators' exits. */

@@ -26,12 +26,29 @@ void ALevelRoomsBuilder::SetUpArenas()
 	}
 }
 
+TArray<FLevelCell> ALevelRoomsBuilder::GetArenaWallCells() const
+{
+	TArray<FLevelCell> Cells;
+	for (const TArray<FArenaWallSpot>* Spots : {&ArenaDecor, &FreeArenaWalls})
+	{
+		for (const FArenaWallSpot& Spot : *Spots)
+		{
+			Cells.AddUnique(Spot.Cell);
+		}
+	}
+	return Cells;
+}
+
 ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Random, FRandomStream& StyleRandom)
 {
 	const TArray<FLevelCell>& Cells = Layout.Blocks[Block].Cells;
 	const FTransform Transform(Geometry.GetCellLocation(Cells[0]));
 	ALevelArena* Arena = GetWorld()->SpawnActorDeferred<ALevelArena>(ALevelArena::StaticClass(), Transform, this);
 	Arena->Cells = Cells;
+	for (const FLevelRamp& Ramp : Layout.Blocks[Block].Ramps)
+	{
+		Arena->RampCells.Add(Ramp.Cell);
+	}
 	Arena->Geometry = Geometry;
 	const TArray<FLevelArenaWaves>& Pool = Biome->Rooms.ArenaWavePool;
 	// Rolled for every arena, so the picks do not depend on an empty pool.

@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelRoomsTestFixture.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
@@ -66,6 +67,10 @@ namespace LevelRoomsTwoLayerArenaTest
 		Test.TestTrue(Where + TEXT(": walked onto from the floor"), Lower.Contains(LevelCells::GetNeighbor(Ramp.Cell, LevelCells::Opposite(Ramp.Uphill))));
 		Test.TestTrue(Where + TEXT(": up onto the terrace"), Upper.Contains(Top));
 		Test.TestFalse(Where + TEXT(": no door on the ramp"), Layout.HasDoorAt(Ramp.Cell));
+		for (const FLevelCoverSpot& Cover : Layout.Covers)
+		{
+			Test.TestFalse(Where + TEXT(": no cover on the ramp"), LevelRooms::GetCoverCells(Cover).Contains(Ramp.Cell));
+		}
 		Test.TestTrue(Where + TEXT(": a ramp piece"), HasPiece(Pieces, ELevelRoomPieceKind::Ramp, Ramp.Cell, Ramp.Uphill));
 		const ELevelCellDir Down = LevelCells::Opposite(Ramp.Uphill);
 		Test.TestFalse(Where + TEXT(": the terrace is open to the ramp"),

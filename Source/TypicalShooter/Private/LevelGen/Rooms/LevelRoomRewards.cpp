@@ -43,6 +43,8 @@ namespace LevelRoomRewardsImpl
 		{
 			Cells.Swap(Index, Random.RandRange(0, Index));
 		}
+		// Nothing stands on a two layer arena's ramp (LevelGenerationRules A5).
+		Cells.RemoveAll([&Layout](const FLevelCell& Cell) { return Layout.IsRampCell(Cell); });
 		auto Score = [&Layout, Arena](const FLevelCell& Cell)
 		{
 			int32 Inner = 0;
