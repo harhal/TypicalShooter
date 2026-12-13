@@ -41,7 +41,7 @@
 ## План итераций
 - [x] 1. Тег `LevelTheme.Keep`: тема не трогает помеченные меши — тест `TypicalShooter.LevelTiles.ThemeKeepsTagged`
 - [x] 2. `KitParts` у `ALevelGreyBox` — тест `TypicalShooter.LevelTiles.KitPartsBuilt`
-- [ ] 3. `M_LevelTheme_Textured` + инстансы пака, стиль `DA_TileStyle_Slums` — проверка: стиль без ошибок `CheckStyle`, скриншот превью стиля
+- [x] 3. `M_LevelTheme_Textured` + инстансы пака, стиль `DA_TileStyle_Slums` — тест `TypicalShooter.LevelTiles.SlumsStyleValid` (скриншот превью — с итерацией 4)
 - [ ] 4. Стены, проёмы, полы, рампа, полосы, скос, перила, решётка трущоб — тест `TypicalShooter.LevelTiles.SlumsSetValid`, скриншот мастерской
 - [ ] 5. Декор, угловой декор, ниши, колонна, стена с нишей, точки врагов / награды — тот же тест, скриншот
 - [ ] 6. Ядра Ларёк и Гараж-тайник — тест `SlumsSetValid` (ядра), скриншот
@@ -56,6 +56,15 @@
 - `FLevelKitPart` ([LevelKitPart.h](../../Source/TypicalShooter/Public/LevelGen/GreyBox/LevelKitPart.h)) {меш, трансформ,
   `bKeepMaterial`, `bCollision`}; `ALevelGreyBox::KitParts` строятся после `BuildGeometry` и пересоздаются вместе с
   серыми коробками. Сохраняемая деталь получает тег `LevelTheme.Keep`; коллизия — BlockAll или никакой.
+- Контент трущоб — [Private/LevelGen/Slums/](../../Source/TypicalShooter/Private/LevelGen/Slums/) (`SlumsContent`), шаг
+  `-run=ApplyLevelGenContent` (только трущобы: `-SlumsOnly`). Ассеты — `/Game/LevelGen/Slums`.
+- `M_LevelTheme_Textured`: текстура `Kit.Diffuse` в трёх проекциях мировой позиции / `Kit.TileSize` (см), веса — нормаль
+  в 4-й степени; умножена на `lerp(Theme.Base, Theme.Accent, Theme.AccentShare) × Theme.Shade`, эмиссия `Theme.Emissive`
+  (те же параметры, что у `M_LevelTheme`, — цвета стилей арен доходят). Инстансы `MI_Slums_*`: `Street` (грунт /
+  асфальт), `Tiles` и `Pattern` (плитка), `Plaster` (штукатурка), `Concrete` (бетон). Тайлящихся текстур в паке мало:
+  большинство — атласы под UV своих мешей.
+- `DA_TileStyle_Slums`: полы и полосы — `Street`, стены — `Plaster`, рампы / проёмы / решётки / перила — `Concrete`;
+  светлый базовый цвет, ржавый акцент, тёплый свет.
 
 ## Настройка контента
 _Заполняется по итерациям._
@@ -65,8 +74,12 @@ _Заполняется по итерациям._
   получает материал роли (динамический инстанс с цветом).
 - `TypicalShooter.LevelTiles.KitPartsBuilt` — голый мир: по компоненту на деталь, трансформ, тег, коллизия; пересборка
   не дублирует детали.
+- `TypicalShooter.LevelTiles.SlumsStyleValid` — сгенерированный стиль без замечаний `CheckStyle`, материалы ролей —
+  инстансы `M_LevelTheme_Textured` с текстурой пака (после `-run=ApplyLevelGenContent`).
 
 ## Ограничения и грабли
+- До итерации 8 пак не в git: ассеты `/Game/LevelGen/Slums` в промежуточных коммитах ссылаются на незакоммиченный
+  `Content/PA_UrbanCity`.
 - Пак реалистичный (текстуры до 8K, сотни–тысячи треугольников на проп) — временное решение, см. «Что это».
 
 ## Открытые задачи

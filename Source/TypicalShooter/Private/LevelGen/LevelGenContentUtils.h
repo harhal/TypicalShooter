@@ -77,6 +77,12 @@ namespace LevelTilesContent
 	bool Apply(ULevelBiome& Halls);
 }
 
+namespace SlumsContent
+{
+	/** The slums biome (SlumsBiome R7): textured theme materials and the tile style so far. */
+	bool Apply();
+}
+
 struct FLevelRoomsBiome;
 class UMaterialInterface;
 
