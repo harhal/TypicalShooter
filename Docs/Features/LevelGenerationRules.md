@@ -344,7 +344,7 @@
 - Ядро бонусного элеватора нужно (кабина занимает его клетку) — пока нет.
 
 ## Этап B: план итераций
-- [ ] 1. `ULevelCoreTile`: роль `Core`, отпечаток, повороты отпечатка — тест: `TypicalShooter.LevelCores.Footprint`
+- [x] 1. `ULevelCoreTile`: роль `Core`, отпечаток, повороты отпечатка — тест: `TypicalShooter.LevelCores.Footprint`
 - [ ] 2. Компоненты точек награды / спавна, чтение из класса — тест: `TypicalShooter.LevelCores.CollectPoints`
 - [ ] 3. Чистая расстановка ядер по комнатам (шанс, места, повороты, сид; комнаты без ядра) — тест: `TypicalShooter.LevelCores.Place`
 - [ ] 4. Стиль комнаты из ядра — тест: `TypicalShooter.Run.RoomStyles.FromCore`
@@ -364,6 +364,19 @@
 - [ ] 16. Контент: серые ядра (прилавок, сейф / пьедестал, конференц-зал, ритуальный зал, бухгалтерия) с точками и
   слотами, серые тайлы точек (люк, портал, подиум) в `DA_TileSet_GreyRooms`, `-run=ApplyLevelGenContent`, `-run=ValidateLevelTiles`; PIE `LevelRooms.Flow`,
   `Run.Flow`, скриншоты — ручная проверка
+
+## Как устроено (этап B)
+- **Ядро** (итерация 1) — `ULevelCoreTile` (`LevelGen/Tiles/LevelCoreTile.h`), подкласс `ULevelTile` с ролью
+  `ELevelTileRole::Core`: `Footprint` — осевые смещения клеток от опорной (начало префаба; пусто = одна опорная),
+  `bAllowsDoorCells`, `Styles` (`FLevelCoreStyle` {`ULevelArenaStyle`, вес}). Клетки — `GetCells(Anchor, Steps)` →
+  `LevelCoreFootprint::GetCells`: смещения повёрнуты по часовой на `Steps` × 60° (`LevelCoreFootprint::Rotate`, тот же
+  порядок граней, что у `HexFaces::RotateMask`) и сдвинуты к опорной, на её слое. Габариты префаба ядра пока не
+  проверяются (итерация 6); в превью тайла ядро стоит как пол.
+
+## Тесты (этап B)
+- `TypicalShooter.LevelCores.Footprint` — поворот соседа любой грани на ±7 шагов = соседство той же грани со сдвигом,
+  6 шагов — тождество, расстояние сохраняется; пустой отпечаток = опорная клетка; треугольник повёрнут на шаг — три
+  клетки, связный; новый `ULevelCoreTile` — роль `Core`, его клетки = клетки отпечатка.
 
 ## Сейчас в коде (расхождения)
 | # | Правило | Как сейчас |
