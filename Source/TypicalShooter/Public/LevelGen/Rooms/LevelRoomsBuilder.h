@@ -1,4 +1,4 @@
-﻿// Generates a layered level (LevelRooms) from a biome and builds it in the world: static pieces on every machine, doors,
+// Generates a layered level (LevelRooms) from a biome and builds it in the world: static pieces on every machine, doors,
 // elevator exits and (server) the gameplay actors; using an exit rebuilds in place with the next level's parameters.
 
 #pragma once
@@ -11,6 +11,7 @@
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelArenaWallNiches.h"
+#include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelRoomsBuilder.generated.h"
@@ -29,6 +30,7 @@ class AArenaPuzzle;
 class AArenaPuzzleTrigger;
 class ULevelArenaStyle;
 class ULevelBiome;
+class ULevelCoreTile;
 class URunDefinition;
 struct FRunLevel;
 
@@ -122,6 +124,11 @@ public:
 	const TArray<TObjectPtr<AItemsContainer>>& GetKeyContainers() const { return KeyContainers; }
 	/** Server: an arena actor per arena block, in block order. */
 	const TArray<TObjectPtr<ALevelArena>>& GetArenas() const { return Arenas; }
+	/** The rooms' cores (LevelGenerationRules B2), on clients too; Core indexes GetCores(). */
+	const TArray<FLevelCorePlacement>& GetCorePlacements() const { return CorePlacements; }
+	const TArray<TObjectPtr<const ULevelCoreTile>>& GetCores() const { return Cores; }
+	/** A core stands on Cell. */
+	bool IsCoreCell(const FLevelCell& Cell) const;
 	/** Cells with arena decor or a free arena wall spot (for puzzle triggers). */
 	TArray<FLevelCell> GetArenaWallCells() const;
 	/** Server: by the layout's bonus elevators. */
@@ -144,6 +151,10 @@ private:
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
 	/** A style per block (nullptr off arenas) by the level seed, on clients too: the pieces' look depends on it (Run R12, R16). */
 	void PickRoomStyles();
+	/** Cores of the biome's tile set placed in the rooms by the level seed; cover leaves their cells (B2, B5). */
+	void PlaceCores();
+	/** The placed cores as pieces, in their room's look. */
+	void SpawnCores();
 	/** The style of the arena the piece belongs to; a wall or doorway takes the arena on either side. */
 	/** Look of a room with Style (none = the biome's), the biome's override included (LevelGenerationRules A10). */
 	FLevelVisualTheme GetRoomTheme(const ULevelArenaStyle* Style) const;
@@ -298,6 +309,12 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AArenaPuzzleTrigger>> PuzzleTriggers;
+
+	/** The core tiles of the biome's tile set, in set order (FLevelCorePlacement::Core indexes them). */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<const ULevelCoreTile>> Cores;
+
+	TArray<FLevelCorePlacement> CorePlacements;
 
 	/** By block (LevelRoomStyles::Pick): arenas, normal rooms, shops, reward rooms; nullptr for corridors / elevators. */
 	UPROPERTY(Transient)

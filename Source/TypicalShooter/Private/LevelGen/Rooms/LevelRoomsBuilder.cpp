@@ -125,6 +125,8 @@ void ALevelRoomsBuilder::ApplyBuildInfo(const FLevelBuildInfo& Info)
 	}
 	AppliedBuildNumber = Info.BuildNumber;
 	Biome = Info.Biome;
+	// The pieces depend on the params beside the layout (room cores, LevelGenerationRules B2).
+	Rooms = Info.Rooms;
 	BuildPieces(Generated, Info.Origin);
 }
 
@@ -134,6 +136,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Layout = Built;
 	Geometry = FLevelRoomGeometry::FromSettings();
 	Geometry.Origin = Origin;
+	PlaceCores();
 	PickRoomStyles();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
 	FLevelPieceSpawner Spawner(*GetWorld(), Biome->Rooms, Geometry);
@@ -156,6 +159,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	}
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
 	Pieces.Append(Spawner.GetSpawned());
+	SpawnCores();
 	ApplyLights();
 	PickArenaDecor(AllPieces);
 	PlanPuzzleSlots(AllPieces, Spawner);
@@ -364,4 +368,6 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(Puzzles);
 	DestroyAll(PuzzleTriggers);
 	RoomStyles.Reset();
+	Cores.Reset();
+	CorePlacements.Reset();
 }

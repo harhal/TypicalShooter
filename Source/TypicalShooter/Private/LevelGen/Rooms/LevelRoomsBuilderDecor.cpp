@@ -83,7 +83,8 @@ void ALevelRoomsBuilder::PickArenaDecor(const TArray<FLevelRoomPiece>& Built)
 		for (const FLevelCell& Cell : Layout.Blocks[Block].IsArena() ? Layout.Blocks[Block].Cells : TArray<FLevelCell>())
 		{
 			// A ramp's walls stay bare: decor and triggers would stand in its way (LevelGenerationRules A5).
-			TArray<ELevelCellDir> Spots = Layout.IsRampCell(Cell) ? TArray<ELevelCellDir>() : Walls.FindRef(Cell);
+			// A core's cells are its own (LevelGenerationRules B5).
+			TArray<ELevelCellDir> Spots = Layout.IsRampCell(Cell) || IsCoreCell(Cell) ? TArray<ELevelCellDir>() : Walls.FindRef(Cell);
 			const int32 Count = !Style ? 0 : FMath::Min(Random.RandRange(Style->MinDecorPerCell, FMath::Max(Style->MinDecorPerCell, Style->MaxDecorPerCell)), Spots.Num());
 			int32 Placed = 0;
 			for (; Style && Placed < Count; ++Placed)

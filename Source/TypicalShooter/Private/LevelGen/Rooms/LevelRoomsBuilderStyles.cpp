@@ -8,11 +8,13 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelArenaWaves.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
+#include "LevelGen/Tiles/LevelCoreTile.h"
 
 void ALevelRoomsBuilder::PickRoomStyles()
 {
 	RoomStyles.Reset();
-	const TArray<const ULevelArenaStyle*> Styles = LevelRoomStyles::Pick(Biome->Rooms, Layout);
+	const TArray<const ULevelCoreTile*> BlockCores = LevelRoomCores::GetBlockCores(CorePlacements, TArray<const ULevelCoreTile*>(Cores), Layout.Blocks.Num());
+	const TArray<const ULevelArenaStyle*> Styles = LevelRoomStyles::Pick(Biome->Rooms, Layout, BlockCores);
 	for (int32 Block = 0; Block < Styles.Num(); ++Block)
 	{
 		RoomStyles.Add(Styles[Block]);
