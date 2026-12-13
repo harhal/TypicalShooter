@@ -6,6 +6,7 @@
 
 #include "LevelGen/LevelGenContentUtils.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/GreyBox/LevelGreyWallNiche.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelGrate.h"
 #include "LevelGen/Rooms/LevelRailing.h"
@@ -81,6 +82,8 @@ namespace LevelTilesContentImpl
 		}
 		Tiles.Add(MakeTile(TEXT("Railing"), ELevelTileRole::Railing, TSoftClassPtr<AActor>(ALevelRailing::StaticClass())));
 		Tiles.Add(MakeTile(TEXT("Grate"), ELevelTileRole::Grate, TSoftClassPtr<AActor>(ALevelGrate::StaticClass())));
+		// Wall niches with a trigger slot: arena walls (PuzzleSlots R6, R14), walls near reward rooms off corridors (A7).
+		Tiles.Add(MakeTile(TEXT("WallNiche"), ELevelTileRole::WallNiche, TSoftClassPtr<AActor>(ALevelGreyWallNiche::StaticClass())));
 		return Tiles;
 	}
 
@@ -96,7 +99,8 @@ namespace LevelTilesContentImpl
 
 	void StyleArenas(const FLevelRoomsBiome& Rooms, TSet<const ULevelArenaStyle*>& Done)
 	{
-		for (const TArray<FLevelArenaStyleEntry>* Entries : {&Rooms.BigArenaStyles, &Rooms.SmallArenaStyles})
+		for (const TArray<FLevelArenaStyleEntry>* Entries : {&Rooms.BigArenaStyles, &Rooms.SmallArenaStyles, &Rooms.NormalRoomStyles,
+			&Rooms.ShopStyles, &Rooms.RewardRoomStyles})
 		{
 			for (const FLevelArenaStyleEntry& Entry : *Entries)
 			{

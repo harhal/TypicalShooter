@@ -1,6 +1,7 @@
 // ALevelRoomsBuilder: cover on the arenas (LevelStructures R3, R4).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelCover.h"
@@ -33,7 +34,7 @@ namespace LevelRoomsBuilderCoverImpl
 		FLevelTileQuery Query;
 		Query.Role = ELevelTileRole::Pillar;
 		Query.RoomKind = Kind;
-		const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(Rooms, Style ? Style->TileSet.Get() : nullptr, Query, Seed);
+		const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(Rooms, LevelRoomStyles::GetTileSet(Rooms, Style), Query, Seed);
 		UClass* Class = Tile ? Tile->Prefab.LoadSynchronous() : nullptr;
 		return Class && Class->IsChildOf<ALevelCover>() ? Class : nullptr;
 	}
@@ -44,7 +45,7 @@ UClass* ALevelRoomsBuilder::GetCoverClass(const int32 Index) const
 	const FLevelCoverSpot& Spot = Layout.Covers[Index];
 	const int32 Block = Layout.GetBlockAt(Spot.Cell);
 	UClass* Pillar = Spot.IsPillar() ? LevelRoomsBuilderCoverImpl::GetPillarClass(Biome->Rooms,
-		ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr,
+		RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr,
 		Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Normal,
 		LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index)) : nullptr;
 	UClass* Class = Pillar ? Pillar : Biome->Rooms.CoverClass.LoadSynchronous();

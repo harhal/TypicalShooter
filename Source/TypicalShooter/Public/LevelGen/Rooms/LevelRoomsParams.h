@@ -71,7 +71,8 @@ struct TYPICALSHOOTER_API FLevelSizeRange
 	bool Contains(const int32 Value) const { return Value >= Min && Value <= FMath::Max(Min, Max); }
 };
 
-/** Independent chances of an arena's bonuses (R10); each is opened by a puzzle (ArenaPuzzles R9). */
+/** Independent chances of an arena's bonuses (R10); each is opened by a puzzle (ArenaPuzzles R9). Bonus elevators and reward
+    rooms have level counts instead (FLevelRoomsParams::BonusElevatorCount, RewardRoomCount). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelArenaBonusChances
 {
@@ -81,17 +82,8 @@ struct TYPICALSHOOTER_API FLevelArenaBonusChances
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
 	float UpgradedReward = 0.3f;
 
-	/** A one cell room behind a hinted wall. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
-	float SecretRoom = 0.2f;
-
-	/** A second exit through a boss fight. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
-	float BonusElevator = 0.15f;
-
 	FLevelArenaBonusChances() = default;
-	FLevelArenaBonusChances(const float InUpgraded, const float InSecret, const float InElevator)
-		: UpgradedReward(InUpgraded), SecretRoom(InSecret), BonusElevator(InElevator) {}
+	explicit FLevelArenaBonusChances(const float InUpgraded) : UpgradedReward(InUpgraded) {}
 };
 
 USTRUCT(BlueprintType)
@@ -105,6 +97,11 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 1, ClampMax = 3))
 	int32 LayerCount = 3;
+
+	/** Face of the entrance shaft its door is on (LevelGenerationRules A4): set by the builder to the previous exit door's
+	    face, so the player keeps looking the same way; INDEX_NONE = any. */
+	UPROPERTY(BlueprintReadOnly, Category = "Shape")
+	int32 EntranceFace = INDEX_NONE;
 
 	/** Big arenas on the way to the main exit; the level is split into ArenaCount + 1 zones between them. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0))
@@ -170,11 +167,32 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	FLevelArenaBonusChances BigArenaBonuses;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
-	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f, 0.3f, 0.2f);
+	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f);
+
+	/** Bonus elevators of the level (LevelGenerationRules A6), at most one per arena; fewer only if no arena has room. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelSizeRange BonusElevatorCount = {1, 2};
+
+	/** Reward rooms (ELevelRoomKind::Secret) of the level (LevelGenerationRules A6): one free cell next to an arena each,
+	    arenas taken in turns; fewer only if no arena has room. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelSizeRange RewardRoomCount = {2, 3};
+
+	/** Share of the reward rooms opening from a corridor or a normal room instead of an arena (LevelGenerationRules A6, A7);
+	    the other kind of block takes the room when one kind has no room. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
+	float SideRewardRoomShare = 0.5f;
 
 	/** Share of normal rooms and big arenas made two layers high where the layer above is free (LevelStructures R11). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
 	float TallRoomChance = 0.35f;
+
+	/**
+	 * Share of big arenas raised to two layers where the layer above is free: a terrace over part of the floor, a ramp up
+	 * to it (LevelGenerationRules A5).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
+	float TwoLayerArenaShare = 0.4f;
 
 	/** Share of the floors between two blocks of adjacent layers made grates (LevelStructures R13). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))

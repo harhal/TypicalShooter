@@ -30,6 +30,9 @@ namespace LevelRoomShapes
 	/** Cells are connected through faces of one layer. */
 	TYPICALSHOOTER_API bool IsConnected(const TArray<FLevelCell>& Cells);
 
+	/** Cells stand one above another on one hex, every layer from the lowest to the highest once (a shaft). */
+	TYPICALSHOOTER_API bool IsColumn(const TArray<FLevelCell>& Cells);
+
 	/** Some cell of Cells has all six face neighbours inside Cells. */
 	TYPICALSHOOTER_API bool HasFatCore(const TArray<FLevelCell>& Cells);
 }

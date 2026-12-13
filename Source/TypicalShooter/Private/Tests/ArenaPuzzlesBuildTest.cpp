@@ -31,8 +31,10 @@ namespace ArenaPuzzlesBuildTest
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = Biome;
 		Builder->bGenerateOnBeginPlay = false;
-		Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(1.f, 0.f, 0.f);
-		Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(1.f, 0.f, 0.f);
+		Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(1.f);
+		Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(1.f);
+		Builder->Rooms.RewardRoomCount = {0, 0};
+		Builder->Rooms.BonusElevatorCount = {0, 0};
 		FArenaPuzzleChances& Chances = Builder->Rooms.Puzzles.UpgradedReward;
 		Chances.Kinds = {{EArenaPuzzleKind::PressAllButtons, 1.f}};
 		Chances.WaveChance = Chances.BossChance = 0.f;
@@ -88,7 +90,7 @@ bool FArenaPuzzlesBuildTest::RunTest(const FString& Parameters)
 		{
 			TestTrue(TEXT("Buttons"), Puzzle->Triggers[Trigger]->IsA<AArenaButtonTrigger>());
 			TestEqual(TEXT("In its arena"), Layout.GetBlockAt(Geometry.FindCell(Puzzle->Triggers[Trigger]->GetActorLocation() + FVector(0.f, 0.f, 1.f))),
-				Spot.Arena);
+				Spot.Block);
 		}
 		TestEqual(TEXT("Lamps over its reward cell"), Geometry.FindCell(Puzzle->GetActorLocation() - FVector(0.f, 0.f, 200.f)), Layout.Rewards[Spot.Reward].Cell);
 		TestTrue(TEXT("Lamps up in the air"), Puzzle->GetActorLocation().Z > Geometry.GetCellLocation(Layout.Rewards[Spot.Reward].Cell).Z + 100.f);

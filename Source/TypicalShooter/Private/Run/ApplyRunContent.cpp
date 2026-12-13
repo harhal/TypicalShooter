@@ -211,9 +211,22 @@ namespace RunContentImpl
 		const ULevelArenaStyle* Security = nullptr;
 		const ULevelArenaStyle* Ritual = nullptr;
 		const ULevelArenaStyle* Hellfire = nullptr;
+		const ULevelArenaStyle* Office = nullptr;
+		const ULevelArenaStyle* Market = nullptr;
+		const ULevelArenaStyle* Vault = nullptr;
 	};
 
 	/** Corporate security (plain squads), occult ritual (with elite bosses from level 30), hellfire pit (more enemies). */
+	/** A room's look only (LevelGenerationRules A9): no enemies, no light of its own. */
+	ULevelArenaStyle* MakeRoomStyle(const TCHAR* Name, const FLinearColor& Base, const FLinearColor& Accent)
+	{
+		ULevelArenaStyle* Style = MakeStyle(Name, Base, Accent, FLinearColor::Black, FLinearColor::White);
+		Style->Theme.bEmissiveColor = Style->Theme.bLightTint = false;
+		Style->BlendWeight = 0.5f;
+		HudAssetPackages::Save(*Style);
+		return Style;
+	}
+
 	FStyles MakeStyles(UClass* Enemy, UClass* Elite, UMaterialInterface* DecorMaterial)
 	{
 		ULevelArenaStyle* Security = MakeStyle(TEXT("DA_ArenaStyle_Security"), FLinearColor(0.35f, 0.4f, 0.45f),
@@ -246,9 +259,12 @@ namespace RunContentImpl
 		EnemyTypesContent::AddTypesToPool(*Hellfire, EnemyTypesContent::EArenaStyle::Hellfire);
 		for (ULevelArenaStyle* Style : {Security, Ritual, Hellfire})
 		{
+			Style->WallNicheChance = 0.15f; // niches with trigger slots (PuzzleSlots R6)
 			HudAssetPackages::Save(*Style);
 		}
-		return {Security, Ritual, Hellfire};
+		return {Security, Ritual, Hellfire, MakeRoomStyle(TEXT("DA_RoomStyle_Office"), FLinearColor(0.3f, 0.32f, 0.3f), FLinearColor(0.3f, 1.f, 0.6f)),
+			MakeRoomStyle(TEXT("DA_RoomStyle_Market"), FLinearColor(0.3f, 0.25f, 0.12f), FLinearColor(1.f, 0.8f, 0.2f)),
+			MakeRoomStyle(TEXT("DA_RoomStyle_Vault"), FLinearColor(0.08f, 0.1f, 0.16f), FLinearColor(1.f, 0.75f, 0.2f))};
 	}
 
 	FLevelArenaStyleEntry Entry(const ULevelArenaStyle* Style, const float Weight)
@@ -270,6 +286,13 @@ namespace RunContentImpl
 		Foundry->Theme = MakeBiomeTheme(Materials, FLinearColor(0.22f, 0.1f, 0.07f), FLinearColor(1.f, 0.4f, 0.05f), FLinearColor(1.f, 0.75f, 0.55f));
 		Foundry->Rooms.BigArenaStyles = {Entry(Styles.Hellfire, 2.f), Entry(Styles.Ritual, 1.f)};
 		Foundry->Rooms.SmallArenaStyles = {Entry(Styles.Ritual, 1.f), Entry(Styles.Hellfire, 1.f)};
+		// The same offices, sooty here (LevelGenerationRules A10).
+		FLevelRoomStyleOverride SootyOffice;
+		SootyOffice.Style = Styles.Office;
+		SootyOffice.Theme.bBaseColor = SootyOffice.Theme.bAccentColor = true;
+		SootyOffice.Theme.BaseColor = FLinearColor(0.16f, 0.12f, 0.1f);
+		SootyOffice.Theme.AccentColor = FLinearColor(1.f, 0.5f, 0.15f);
+		Foundry->Rooms.StyleOverrides = {SootyOffice};
 		HudAssetPackages::Save(*Foundry);
 		return Foundry;
 	}
@@ -310,6 +333,11 @@ const URunDefinition* RunContent::Apply(ULevelBiome& Biome)
 	Biome.Theme = MakeBiomeTheme(Materials, FLinearColor(0.16f, 0.18f, 0.22f), FLinearColor(0.f, 0.75f, 0.9f), FLinearColor(0.85f, 0.92f, 1.f));
 	Biome.Rooms.BigArenaStyles = {Entry(Styles.Security, 2.f), Entry(Styles.Ritual, 1.f)};
 	Biome.Rooms.SmallArenaStyles = {Entry(Styles.Security, 1.f), Entry(Styles.Hellfire, 1.f)};
+	// Every room gets a style (LevelGenerationRules A9).
+	Biome.Rooms.NormalRoomStyles = {Entry(Styles.Office, 1.f)};
+	Biome.Rooms.ShopStyles = {Entry(Styles.Market, 1.f)};
+	Biome.Rooms.RewardRoomStyles = {Entry(Styles.Vault, 1.f)};
+	Biome.Rooms.StyleOverrides.Reset();
 	ArenaPuzzlesContent::Fill(Biome.Rooms, Materials.Accent, MakeLitInstance(*Surface));
 	HudAssetPackages::Save(Biome);
 	const URunDefinition* Run = MakeRun(Biome, *MakeFoundry(Biome, Materials, Styles));

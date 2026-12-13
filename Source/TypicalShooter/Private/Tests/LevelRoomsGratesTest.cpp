@@ -21,7 +21,7 @@ namespace LevelRoomsGratesTest
 		const FLevelCell Below = LevelCells::GetNeighbor(Cell, ELevelCellDir::Down);
 		const int32 Upper = Layout.GetBlockAt(Cell);
 		const int32 Lower = Layout.GetBlockAt(Below);
-		return Upper != INDEX_NONE && Lower != INDEX_NONE && !Layout.IsStairCell(Cell) && !Layout.IsStairCell(Below)
+		return Upper != INDEX_NONE && Lower != INDEX_NONE && Upper != Lower && !Layout.IsStairCell(Cell) && !Layout.IsStairCell(Below)
 			&& Layout.Blocks[Upper].Kind != ELevelRoomKind::Secret && Layout.Blocks[Lower].Kind != ELevelRoomKind::Secret;
 	}
 

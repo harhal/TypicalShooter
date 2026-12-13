@@ -20,6 +20,7 @@ class ALevelArena;
 class ALevelBonusElevator;
 class ALevelDoor;
 class ALevelLift;
+class ALevelElevatorCab;
 class ALevelCover;
 class ALevelShopOffer;
 class ALevelExit;
@@ -109,6 +110,8 @@ public:
 	const TArray<TObjectPtr<ALevelDoor>>& GetDoors() const { return Doors; }
 	/** Server: a lift per lift stairs (LevelStructures R2a), in layout door order. */
 	const TArray<TObjectPtr<ALevelLift>>& GetLifts() const { return Lifts; }
+	/** Server: the cabs of the entrance, the main exit and the bonus elevator shafts, in this order (LevelGenerationRules A2, A3a). */
+	const TArray<TObjectPtr<ALevelElevatorCab>>& GetElevatorCabs() const { return ElevatorCabs; }
 	/** Server: a cover actor per layout cover (LevelStructures R4), in layout order. */
 	const TArray<TObjectPtr<ALevelCover>>& GetCovers() const { return Covers; }
 	/** Server: the shop's offers (LevelStructures R9). */
@@ -119,11 +122,14 @@ public:
 	const TArray<TObjectPtr<AItemsContainer>>& GetKeyContainers() const { return KeyContainers; }
 	/** Server: an arena actor per arena block, in block order. */
 	const TArray<TObjectPtr<ALevelArena>>& GetArenas() const { return Arenas; }
+	/** Cells with arena decor or a free arena wall spot (for puzzle triggers). */
+	TArray<FLevelCell> GetArenaWallCells() const;
 	/** Server: by the layout's bonus elevators. */
 	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
 	/** Server: the main exit first, then the bonus elevators' exits. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
-	/** Server: a puzzle per layout puzzle, by index (ArenaPuzzles). */
+	/** Server: a puzzle per layout puzzle, by index (ArenaPuzzles); null where its reward room's wall became destructible
+	 *  instead (no slots, LevelGenerationRules A8). */
 	const TArray<TObjectPtr<AArenaPuzzle>>& GetPuzzles() const { return Puzzles; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -133,13 +139,15 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
-	void BuildPieces(const FLevelRoomLayout& Built);
+	void BuildPieces(const FLevelRoomLayout& Built, const FVector& Origin);
 	/** A piece actor beside the layout's (decor, lights): tagged, owned, kept in Pieces. */
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
 	/** A style per block (nullptr off arenas) by the level seed, on clients too: the pieces' look depends on it (Run R12, R16). */
-	void PickArenaStyles();
+	void PickRoomStyles();
 	/** The style of the arena the piece belongs to; a wall or doorway takes the arena on either side. */
-	const ULevelArenaStyle* GetPieceArenaStyle(const struct FLevelRoomPiece& Piece) const;
+	/** Look of a room with Style (none = the biome's), the biome's override included (LevelGenerationRules A10). */
+	FLevelVisualTheme GetRoomTheme(const ULevelArenaStyle* Style) const;
+	const ULevelArenaStyle* GetPieceStyle(const struct FLevelRoomPiece& Piece) const;
 	/** The biome's theme, blended with the arena style's on arena pieces (Run R15, R16). */
 	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;
 	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */
@@ -162,6 +170,16 @@ private:
 	void SetUpDoors();
 	/** Server: a lift in every lift shaft (LevelStructures R2a). */
 	void SetUpLifts();
+	/** Server: a cab at the door's layer of the entrance and the main exit shafts (LevelGenerationRules A2). */
+	void SetUpElevatorCabs();
+	/** Server: the cab of exit ExitIndex's shaft leaves for its far end; returns the ride's seconds (0 without a cab). */
+	float DepartExitCab(int32 ExitIndex);
+	/** The shaft block of exit ExitIndex (the main exit, then the bonus elevators); INDEX_NONE if none. */
+	int32 GetExitShaft(int32 ExitIndex) const;
+	/** Every player's pawn stands at the door of exit ExitIndex's shaft (LevelGenerationRules A4c). */
+	bool AreAllPlayersAtExit(int32 ExitIndex) const;
+	/** Server: the pending exit's cab leaves once every player is in, else the exit waits and checks again. */
+	void TryDepartPendingExit();
 	/** Server: cover on the arenas (LevelStructures R4). */
 	void SetUpCover();
 	/** Class and place of Layout.Covers[Index]: a pillar from a pillar tile if there is one (PuzzleSlots R4). */
@@ -176,7 +194,11 @@ private:
 	void OnMechanismChanged(ALevelMechanism* Mechanism);
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();
-	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random, FRandomStream& StyleRandom);
+	/** A reward room's puzzle with no slots: its wall becomes destructible, no puzzle (LevelGenerationRules A8). */
+	bool MakeWallDestructible(int32 Index);
+	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random, FRandomStream& StyleRandom, bool bOnlyFollowUps = false);
+	/** A follow-up-only arena (ALevelArena::bOnlyFollowUps) on every corridor / normal room hosting a puzzle (A7). */
+	void SetUpBlockArenas();
 	/** A style of the biome for the arena's kind and the waves rolled from it at the enemy level; none = keep the pool's. */
 	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
 	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
@@ -233,6 +255,21 @@ private:
 	TArray<TObjectPtr<ALevelLift>> Lifts;
 
 	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelElevatorCab>> ElevatorCabs;
+
+	/** During a rebuild through an exit: that exit's cab, kept as the new entrance cab (LevelGenerationRules A4a). */
+	UPROPERTY(Transient)
+	TObjectPtr<ALevelElevatorCab> CarriedCab;
+
+	FTimerHandle DepartureTimer;
+
+	/** Players are looked for in a waiting exit's cab this often. */
+	static constexpr float DepartureCheckInterval = 0.25f;
+
+	/** Share of an exit cab's ride after which the next level is built (the rest of the ride goes on in it). */
+	static constexpr float RebuildRideShare = 0.5f;
+
+	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelCover>> Covers;
 
 	UPROPERTY(Transient)
@@ -249,6 +286,9 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelArena>> Arenas;
+	/** Arenas of corridors / normal rooms hosting reward room puzzles (SetUpBlockArenas). */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ALevelArena>> BlockArenas;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelBonusElevator>> BonusElevators;
@@ -259,11 +299,12 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AArenaPuzzleTrigger>> PuzzleTriggers;
 
-	/** By block, nullptr off arenas. */
+	/** By block (LevelRoomStyles::Pick): arenas, normal rooms, shops, reward rooms; nullptr for corridors / elevators. */
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<const ULevelArenaStyle>> ArenaStyles;
+	TArray<TObjectPtr<const ULevelArenaStyle>> RoomStyles;
 
-	/** Arena walls built as wall niches (PuzzleSlots R6). */
+	/** Walls built as wall niches: arena walls (PuzzleSlots R6), then walls of corridors / normal rooms for their reward
+	 *  rooms' puzzles (LevelSideRoomNiches, LevelGenerationRules A7). */
 	TArray<FLevelWallNiche> WallNiches;
 
 	/** A wall spot of an arena cell: decor (Tile set) or a free wall. */

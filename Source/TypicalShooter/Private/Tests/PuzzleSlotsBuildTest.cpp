@@ -43,8 +43,10 @@ namespace PuzzleSlotsBuildTest
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = Biome;
 		Builder->bGenerateOnBeginPlay = false;
-		Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(1.f, 0.f, 0.f);
-		Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(1.f, 0.f, 0.f);
+		Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(1.f);
+		Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(1.f);
+		Builder->Rooms.RewardRoomCount = {0, 0};
+		Builder->Rooms.BonusElevatorCount = {0, 0};
 		FArenaPuzzleChances& Chances = Builder->Rooms.Puzzles.UpgradedReward;
 		Chances.Kinds = {{EArenaPuzzleKind::PressAllButtons, 1.f}};
 		Chances.WaveChance = Chances.BossChance = 0.f;
@@ -71,6 +73,11 @@ namespace PuzzleSlotsBuildTest
 		TArray<const AArenaPuzzleTrigger*> Result;
 		for (const AArenaPuzzle* Puzzle : Builder.GetPuzzles())
 		{
+			// None where a reward room's wall is destructible instead (LevelGenerationRules A8).
+			if (!Puzzle)
+			{
+				continue;
+			}
 			for (const AArenaPuzzleTrigger* Trigger : Puzzle->Triggers)
 			{
 				Result.Add(Trigger);
@@ -114,7 +121,7 @@ namespace PuzzleSlotsBuildTest
 			for (const AArenaPuzzleTrigger* Trigger : Puzzle->Triggers)
 			{
 				const FLevelCell Cell = Builder.GetGeometry().FindCell(Trigger->GetActorLocation() + FVector(0.0, 0.0, 1.0));
-				Test.TestEqual(FString::Printf(TEXT("%s: in its arena"), Case), Layout.GetBlockAt(Cell), Layout.Puzzles[Index].Arena);
+				Test.TestEqual(FString::Printf(TEXT("%s: in its arena"), Case), Layout.GetBlockAt(Cell), Layout.Puzzles[Index].Block);
 				Test.TestTrue(FString::Printf(TEXT("%s: buttons"), Case), Trigger->IsA<AArenaButtonTrigger>());
 			}
 		}
@@ -134,14 +141,16 @@ namespace PuzzleSlotsBuildTest
 	}
 }
 
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPuzzleSlotsBuildTest, "TypicalShooter.PuzzleSlots.Build", RunBuildTest::Flags)
 bool FPuzzleSlotsBuildTest::RunTest(const FString& Parameters)
 {
 	using namespace PuzzleSlotsBuildTest;
 	ShootingTest::FWorldFixture Fixture(true);
+	constexpr int32 Seed = 14; // a level whose arenas have walls for every rolled trigger (some seeds do not: R8)
 
 	// Slot decor as common as plain decor: every trigger on a slot.
-	ALevelRoomsBuilder* Builder = Build(*Fixture.World, 1.f, 4);
+	ALevelRoomsBuilder* Builder = Build(*Fixture.World, 1.f, Seed);
 	const int32 Triggers = GetTriggers(*Builder).Num();
 	if (!TestTrue(TEXT("Puzzles with triggers"), Triggers > 0))
 	{
@@ -152,18 +161,18 @@ bool FPuzzleSlotsBuildTest::RunTest(const FString& Parameters)
 
 	// Slot decor almost never picked: plain decor is swapped for it, as much as the triggers need.
 	Builder->Destroy();
-	Builder = Build(*Fixture.World, 0.0001f, 4);
+	Builder = Build(*Fixture.World, 0.0001f, Seed);
 	CheckCounts(*this, *Builder, TEXT("Swapped"));
 	TestEqual(TEXT("Swapped: every trigger in a slot"), CountOnSlots(*Builder), GetTriggers(*Builder).Num());
 	TestEqual(TEXT("Swapped: no more slot decor than triggers"), GetOf(*Builder, APuzzleSlotsTestDecor::StaticClass()).Num(),
 		GetTriggers(*Builder).Num());
 	const FString Decor = DescribeDecor(*Builder);
-	Builder->GenerateAndBuild(4);
+	Builder->GenerateAndBuild(Seed);
 	TestEqual(TEXT("The same decor for the same seed (as on clients)"), DescribeDecor(*Builder), Decor);
 
 	// No slots anywhere: the triggers stand at the arena walls as before.
 	Builder->Destroy();
-	Builder = Build(*Fixture.World, 0.f, 4);
+	Builder = Build(*Fixture.World, 0.f, Seed);
 	CheckCounts(*this, *Builder, TEXT("No slots"));
 	TestTrue(TEXT("No slots: triggers still placed"), GetTriggers(*Builder).Num() > 0);
 	return true;

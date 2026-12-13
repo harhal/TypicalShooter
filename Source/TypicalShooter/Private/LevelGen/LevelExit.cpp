@@ -76,6 +76,7 @@ void ALevelExit::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ALevelExit, NextParams);
 	DOREPLIFETIME(ALevelExit, bOpen);
+	DOREPLIFETIME(ALevelExit, bWaiting);
 }
 
 void ALevelExit::Open()
@@ -149,6 +150,15 @@ void ALevelExit::UpdateSign()
 	Hologram->SetContent(NextParams.RewardIcon, Color);
 }
 
+void ALevelExit::SetWaiting(const bool bInWaiting)
+{
+	if (HasAuthority() && bWaiting != bInWaiting)
+	{
+		bWaiting = bInWaiting;
+		UpdateDoor();
+	}
+}
+
 void ALevelExit::OnRep_Open()
 {
 	UpdateDoor();
@@ -158,5 +168,5 @@ void ALevelExit::OnRep_Open()
 void ALevelExit::UpdateDoor()
 {
 	Door->SetMaterial(0, (bOpen ? OpenMaterial : ClosedMaterial).LoadSynchronous());
-	Lamps->SetState(StateIndicatorMapping::ForExit(bOpen));
+	Lamps->SetState(StateIndicatorMapping::ForExit(bOpen, bWaiting));
 }

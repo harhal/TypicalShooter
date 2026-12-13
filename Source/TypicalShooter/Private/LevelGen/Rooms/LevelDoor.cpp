@@ -6,6 +6,7 @@
 #include "GameFramework/Pawn.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "Shooting/SimpleDamageReceiverComponent.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
 #include "UObject/ConstructorHelpers.h"
@@ -61,6 +62,7 @@ void ALevelDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 	DOREPLIFETIME(ALevelDoor, bOpen);
 	DOREPLIFETIME(ALevelDoor, bArenaLocked);
 	DOREPLIFETIME(ALevelDoor, bUnsealed);
+	DOREPLIFETIME(ALevelDoor, bDestructible);
 }
 
 void ALevelDoor::OnConstruction(const FTransform& Transform)
@@ -98,6 +100,21 @@ void ALevelDoor::SetArenaLocked(const bool bLocked)
 {
 	bArenaLocked = bLocked;
 	UpdateOpen();
+	UpdateVisuals();
+}
+
+void ALevelDoor::MakeDestructible()
+{
+	if (bDestructible)
+	{
+		return;
+	}
+	bDestructible = true;
+	USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(this, TEXT("WallDurability"));
+	Receiver->MaxDurability = DestructibleDurability;
+	Receiver->GetDepletedDelegate().AddUObject(this, &ALevelDoor::Unseal);
+	AddInstanceComponent(Receiver);
+	Receiver->RegisterComponent();
 	UpdateVisuals();
 }
 
@@ -139,6 +156,8 @@ void ALevelDoor::UpdateOpen()
 	case ELevelDoorState::Broken: bShouldOpen = false; break;
 	default: bShouldOpen = IsAuto() && IsPawnNear(); break;
 	}
+	// A fight in a block shuts every door of it, open doorways too (LevelGenerationRules A7).
+	bShouldOpen &= !bArenaLocked;
 	if (bShouldOpen != bOpen)
 	{
 		bOpen = bShouldOpen;
@@ -176,8 +195,8 @@ void ALevelDoor::UpdateVisuals()
 	const bool bPanel = !bBroken && !bOpen;
 	Panel->SetVisibility(bPanel);
 	Panel->SetCollisionEnabled(bPanel ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
-	const bool bLockedLook = bArenaLocked || ((State == ELevelDoorState::Mechanism || State == ELevelDoorState::Elevator) && !bUnsealed);
-	const TSoftObjectPtr<UMaterialInterface>& Material = State == ELevelDoorState::Secret ? SecretMaterial : bLockedLook ? LockedMaterial : ClosedMaterial;
+	const bool bLockedLook = bArenaLocked || (bDestructible && !bUnsealed) || ((State == ELevelDoorState::Mechanism || State == ELevelDoorState::Elevator) && !bUnsealed);
+	const TSoftObjectPtr<UMaterialInterface>& Material = State == ELevelDoorState::Secret && !bDestructible ? SecretMaterial : bLockedLook ? LockedMaterial : ClosedMaterial;
 	Panel->SetMaterial(0, Material.LoadSynchronous());
 	for (UStaticMeshComponent* Bar : Bars)
 	{

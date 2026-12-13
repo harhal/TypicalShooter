@@ -1,6 +1,8 @@
 #include "LevelGen/Rooms/LevelRoomZones.h"
 
 #include "LevelGen/Rooms/LevelRoomGraph.h"
+#include "LevelGen/Rooms/LevelRoomShafts.h"
+#include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelRoomZonesImpl
@@ -58,8 +60,18 @@ namespace LevelRoomZonesImpl
 	bool GrowZone(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const int32 Root, const ELevelDoorState RootDoor,
 		FRandomStream& Random)
 	{
-		const int32 First = LevelRooms::AttachBlock(Layout, Root, ELevelRoomKind::Corridor, Params.CorridorLength.Min,
-			Params.CorridorLength.Roll(Random), Zone, RootDoor, ELevelAttachDirs::Faces, Random);
+		// The entrance door on the asked face (LevelGenerationRules A4).
+		const int32 OnlyFace = Root == Layout.Entrance ? Params.EntranceFace : INDEX_NONE;
+		// A two layer arena is left from its terrace, the layer it was not entered on, if the zone fits there (A5).
+		const TArray<FLevelRamp>& Ramps = Layout.Blocks[Root].Ramps;
+		const int32 TerraceLayer = Ramps.IsEmpty() ? INDEX_NONE : Ramps[0].Cell.Layer + 1;
+		auto AttachFirst = [&](const int32 OnlyLayer)
+		{
+			return LevelRooms::AttachBlock(Layout, Root, ELevelRoomKind::Corridor, Params.CorridorLength.Min, Params.CorridorLength.Roll(Random),
+				Zone, RootDoor, ELevelAttachDirs::Faces, Random, OnlyFace, OnlyLayer);
+		};
+		int32 First = TerraceLayer != INDEX_NONE ? AttachFirst(TerraceLayer) : INDEX_NONE;
+		First = First != INDEX_NONE ? First : AttachFirst(INDEX_NONE);
 		if (First == INDEX_NONE)
 		{
 			return false;
@@ -86,7 +98,9 @@ namespace LevelRoomZonesImpl
 		Corridors.StableSort([&Distances](const int32 A, const int32 B) { return Distances.FindRef(A) > Distances.FindRef(B); });
 		for (const int32 Corridor : Corridors)
 		{
-			const int32 Block = LevelRooms::AttachBlock(Layout, Corridor, Kind, Size.Min, Size.Roll(Random), Zone, Door, ELevelAttachDirs::Faces, Random);
+			const int32 Block = Kind == ELevelRoomKind::MainExit
+				? LevelRooms::AttachShaft(Layout, Corridor, Kind, Zone, Door, Random)
+				: LevelRooms::AttachBlock(Layout, Corridor, Kind, Size.Min, Size.Roll(Random), Zone, Door, ELevelAttachDirs::Faces, Random);
 			if (Block != INDEX_NONE)
 			{
 				return Block;
@@ -131,14 +145,21 @@ namespace LevelRoomZonesImpl
 		}
 	}
 
-	bool PlaceEntrance(FLevelRoomLayout& Layout, FRandomStream& Random)
+	/**
+	 * The entrance shaft on a random hex (with room for a door on EntranceFace, if given); its door goes on whichever layer
+	 * the first corridor fits.
+	 */
+	bool PlaceEntrance(FLevelRoomLayout& Layout, const int32 EntranceFace, FRandomStream& Random)
 	{
-		const TArray<FLevelCell> Cells = Layout.Space.GetCells();
+		const TArray<FLevelCell> Cells = Layout.Space.GetCells().FilterByPredicate([&Layout, EntranceFace](const FLevelCell& Cell)
+		{
+			return Cell.Layer == 0 && (EntranceFace == INDEX_NONE || Layout.IsFree(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(EntranceFace))));
+		});
 		if (Cells.IsEmpty())
 		{
 			return false;
 		}
-		Layout.Entrance = Layout.AddBlock(ELevelRoomKind::Entrance, {Cells[Random.RandRange(0, Cells.Num() - 1)]}, 0);
+		Layout.Entrance = Layout.AddBlock(ELevelRoomKind::Entrance, LevelRooms::MakeShaftColumn(Layout, Cells[Random.RandRange(0, Cells.Num() - 1)].Hex), 0);
 		return true;
 	}
 }
@@ -150,7 +171,7 @@ namespace LevelRooms
 		using namespace LevelRoomZonesImpl;
 		Layout.Space.Radius = Params.Radius;
 		Layout.Space.LayerCount = Params.LayerCount;
-		if (!PlaceEntrance(Layout, Random))
+		if (!PlaceEntrance(Layout, Params.EntranceFace, Random))
 		{
 			return false;
 		}
@@ -177,6 +198,12 @@ namespace LevelRooms
 			else
 			{
 				Layout.BigArenas.Add(Next);
+				// Its own stream: the share does not shift the rest of the plan's rolls (LevelGenerationRules A5).
+				FRandomStream Raise(HashCombine(GetTypeHash(Layout.Seed), HashCombine(GetTypeHash(Zone), GetTypeHash(FStringView(TEXT("LevelRoomTwoLayer"))))));
+				if (Raise.FRand() < Params.TwoLayerArenaShare)
+				{
+					LevelRooms::RaiseArena(Layout, Next, Raise);
+				}
 			}
 			Root = Next;
 			RootDoor = ELevelDoorState::Arena;

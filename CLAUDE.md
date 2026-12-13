@@ -558,10 +558,13 @@ State indicators (`Docs/Features/StateIndicators.md`): doors, exits, mechanisms,
 show their state with a lamp row, the arena puzzles their progress with the same component; checked on a listen server
 with a client by `TypicalShooter.StateIndicators.Flow` (screenshots `StateIndicatorsFlow_Mechanism.png` / `_Shop.png`).
 
-Target level generation rules (`Docs/Features/LevelGenerationRules.md`, agreed 2026-12-13, not started): 3-layer entrance /
-exit elevator shafts, arenas over two layers, fixed bonus counts (1-2 bonus elevators, 2-3 reward rooms, also off
-corridors), styles for every room, room cores (role → core → style), rewards / puzzles / doors placed after tiles (rarity =
-sum along the path, fewer slots → simpler puzzle, no slots → destructible wall), player rotation kept through elevators.
-The doc lists how the current code differs.
+Target level generation rules (`Docs/Features/LevelGenerationRules.md`, agreed 2026-12-13): stage A is merged —
+3-layer entrance / exit elevator shafts with a seamless fake ride (the exit cab waits for all players, survives the rebuild),
+arenas over two layers (mezzanine + ramp), fixed bonus counts (`BonusElevatorCount` 1-2, `RewardRoomCount` 2-3; reward
+rooms also off corridors / normal rooms: wall niches near them (`LevelSideRoomNiches`), the puzzle active at once, its
+follow-up locks the block (`ALevelArena::bOnlyFollowUps`); no slots → destructible wall `ALevelDoor::MakeDestructible`),
+a style for every room (`LevelRoomStyles`: biome lists per room kind, `StyleOverrides` per biome; still `ULevelArenaStyle`
+assets), grey wall niche tile (`ALevelGreyWallNiche`). Stage B (room cores, rewards / puzzles after tiles, rarity along the
+path) is not started; the doc lists how the code still differs.
 
 Game design (roguelike arena loop) has not been started.

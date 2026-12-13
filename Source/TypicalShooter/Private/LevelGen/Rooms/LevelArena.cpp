@@ -15,6 +15,16 @@ ALevelArena::ALevelArena()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
 
+void ALevelArena::BeginPlay()
+{
+	Super::BeginPlay();
+	if (HasAuthority() && bOnlyFollowUps)
+	{
+		State = ELevelArenaState::Cleared;
+		SpawnRewards();
+	}
+}
+
 void ALevelArena::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -36,7 +46,12 @@ bool ALevelArena::IsPlayerInside() const
 	return false;
 }
 
-bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves)
+TArray<FLevelCell> ALevelArena::GetSpawnCells() const
+{
+	return Cells.FilterByPredicate([this](const FLevelCell& Cell) { return !RampCells.Contains(Cell); });
+}
+
+bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt)
 {
 	if (State == ELevelArenaState::Fighting)
 	{
@@ -54,13 +69,20 @@ bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves)
 	Spawner = GetWorld()->SpawnActorDeferred<AEnemyWaveSpawner>(AEnemyWaveSpawner::StaticClass(), Transform, this);
 	Spawner->Waves = InWaves;
 	Spawner->bLoopWaves = false;
-	Spawner->FirstWaveDelay = FirstWaveDelay;
+	Spawner->FirstWaveDelay = SpawnAt ? 0.f : FirstWaveDelay;
 	Spawner->WaveDelay = WaveDelay;
-	Spawner->SpawnRadius = Geometry.TileSize * SpawnSpreadShare;
+	Spawner->SpawnRadius = Geometry.TileSize * (SpawnAt ? SpawnAtSpreadShare : SpawnSpreadShare);
 	Spawner->EnemyLevel = EnemyLevel;
-	for (const FLevelCell& Cell : Cells)
+	if (SpawnAt)
 	{
-		Spawner->SpawnLocations.Add(Geometry.GetCellLocation(Cell));
+		Spawner->SpawnLocations.Add(*SpawnAt);
+	}
+	else
+	{
+		for (const FLevelCell& Cell : GetSpawnCells())
+		{
+			Spawner->SpawnLocations.Add(Geometry.GetCellLocation(Cell));
+		}
 	}
 	Spawner->GetAllWavesClearedDelegate().AddUObject(this, &ALevelArena::OnSpawnerCleared);
 	Spawner->FinishSpawning(Transform);
@@ -81,7 +103,7 @@ void ALevelArena::FinishFight()
 	}
 	Spawner = nullptr;
 	SetDoorsLocked(false);
-	const bool bFirst = FightsOver == 0;
+	const bool bFirst = FightsOver == 0 && !bOnlyFollowUps;
 	++FightsOver;
 	State = ELevelArenaState::Cleared;
 	if (bFirst)

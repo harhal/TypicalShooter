@@ -28,7 +28,7 @@ namespace LevelRoomsGenerateTest
 		}
 		for (const FLevelRewardSpot& Reward : Layout.Rewards)
 		{
-			Text += FString::Printf(TEXT("reward %s %d %d %d\n"), *Reward.Cell.ToString(), Reward.Arena, static_cast<int32>(Reward.Kind), Reward.Quality);
+			Text += FString::Printf(TEXT("reward %s %d %d %d\n"), *Reward.Cell.ToString(), Reward.Block, static_cast<int32>(Reward.Kind), Reward.Quality);
 		}
 		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
 		{

@@ -11,6 +11,8 @@ struct TYPICALSHOOTER_API FLevelRoomGeometry
 {
 	float TileSize = 800.f;
 	float LayerHeight = 600.f;
+	/** World location of hex (0, 0) on layer 0: levels after the first are built around the exit cab (LevelGenerationRules A4a). */
+	FVector Origin = FVector::ZeroVector;
 
 	/** Geometry from the project's level generation settings. */
 	static FLevelRoomGeometry FromSettings();

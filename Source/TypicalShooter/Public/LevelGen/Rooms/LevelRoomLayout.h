@@ -69,6 +69,13 @@ enum class ELevelAttachDirs : uint8
 	Vertical,
 };
 
+/** A ramp inside a block (LevelGenerationRules A5): in Cell, rising one layer towards its face Uphill. */
+struct FLevelRamp
+{
+	FLevelCell Cell;
+	ELevelCellDir Uphill = ELevelCellDir::Right;
+};
+
 struct TYPICALSHOOTER_API FLevelBlock
 {
 	ELevelRoomKind Kind = ELevelRoomKind::Normal;
@@ -79,11 +86,16 @@ struct TYPICALSHOOTER_API FLevelBlock
 	int32 Owner = INDEX_NONE;
 	/** A tall room's cells of the next layer up: its air, no block's cells (LevelStructures R11). */
 	TArray<FLevelCell> Air;
+	/** Ramps between the block's own layers: a big arena over two layers (LevelGenerationRules A5). */
+	TArray<FLevelRamp> Ramps;
 
 	bool IsCorridor() const { return Kind == ELevelRoomKind::Corridor; }
 	/** Two layers high (LevelStructures R11). */
 	bool IsTall() const { return !Air.IsEmpty(); }
 	bool IsArena() const { return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena; }
+	/** An elevator shaft: a column of cells over every layer, the door on one of them (LevelGenerationRules A1). */
+	/** An elevator shaft over every layer (LevelGenerationRules A1, A3a). */
+	bool IsShaft() const { return Kind == ELevelRoomKind::Entrance || Kind == ELevelRoomKind::MainExit || Kind == ELevelRoomKind::BonusElevator; }
 	/** A one door room attached to its arena (may touch a room). */
 	bool IsArenaDeadEnd() const { return Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::BonusElevator; }
 };
@@ -122,7 +134,8 @@ enum class ELevelRewardKind : uint8
 struct TYPICALSHOOTER_API FLevelRewardSpot
 {
 	FLevelCell Cell;
-	int32 Arena = INDEX_NONE;
+	/** The block it belongs to: an arena, or the corridor / normal room a side reward room opens from (LevelGenerationRules A6). */
+	int32 Block = INDEX_NONE;
 	ELevelRewardKind Kind = ELevelRewardKind::Base;
 	/** Rarity rank of the reward (0 = the most common). */
 	int32 Quality = 0;
@@ -136,10 +149,11 @@ struct TYPICALSHOOTER_API FLevelBonusElevator
 	int32 Quality = 0;
 };
 
-/** The puzzle opening an above-base reward of an arena (ArenaPuzzles R3, R9). */
+/** The puzzle opening an above-base reward of a block (ArenaPuzzles R3, R9; LevelGenerationRules A7). */
 struct TYPICALSHOOTER_API FLevelArenaPuzzle
 {
-	int32 Arena = INDEX_NONE;
+	/** The block whose reward it opens and whose slots / cells hold its triggers: an arena, a corridor or a normal room. */
+	int32 Block = INDEX_NONE;
 	/** Index into FLevelRoomLayout::Rewards. */
 	int32 Reward = INDEX_NONE;
 	/** Spec.TriggerCount triggers as rolled; the builder places them into tile slots of the arena (PuzzleSlots R7). */
@@ -219,6 +233,11 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	/** Makes Block tall: the free cells above its cells become its air. */
 	void AddAir(int32 Block, const TArray<FLevelCell>& Cells);
 
+	/** Adds free cells to Block (a two layer arena's terrace). */
+	void AddCells(int32 Block, const TArray<FLevelCell>& Cells);
+	/** Cell is the lower cell of a block's inner ramp (no doors there). */
+	bool IsRampCell(const FLevelCell& Cell) const;
+
 	/** Adds a block over free cells; returns its id. */
 	int32 AddBlock(ELevelRoomKind Kind, const TArray<FLevelCell>& Cells, int32 Zone);
 	/** Removes the last added block and its doors (undo of a failed attachment). */
@@ -230,6 +249,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	bool IsStairCell(const FLevelCell& Cell) const;
 	/** Some door starts or ends at Cell. */
 	bool HasDoorAt(const FLevelCell& Cell) const;
+	/** The cell of Block where its elevator cab stops: the cell of its first door, else its first cell. */
+	FLevelCell GetElevatorCell(int32 Block) const;
 	/** Faces of Cell towards cells of the same block. */
 	TArray<ELevelCellDir> GetInnerFaces(const FLevelCell& Cell) const;
 
@@ -264,8 +285,8 @@ namespace LevelRooms
 	 * Dirs limits the door spots to faces, floors / ceilings or both. Stairs (R13) start only at a corridor cell with no
 	 * doors and at most one corridor neighbour, and the new corridor's second cell lies opposite that neighbour, so the
 	 * ramp in the lower cell leads from the lower corridor straight into the upper one. Faces of stair cells take no doors.
-	 * Returns the new block id or INDEX_NONE.
+	 * OnlyFace / OnlyLayer limit the door to that face / to Anchor's cells of that layer. Returns the new block id or INDEX_NONE.
 	 */
 	TYPICALSHOOTER_API int32 AttachBlock(FLevelRoomLayout& Layout, int32 Anchor, ELevelRoomKind Kind, int32 MinSize, int32 TargetSize,
-		int32 Zone, ELevelDoorState State, ELevelAttachDirs Dirs, FRandomStream& Random);
+		int32 Zone, ELevelDoorState State, ELevelAttachDirs Dirs, FRandomStream& Random, int32 OnlyFace = INDEX_NONE, int32 OnlyLayer = INDEX_NONE);
 }

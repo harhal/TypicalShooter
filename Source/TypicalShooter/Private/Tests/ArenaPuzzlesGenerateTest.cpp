@@ -21,8 +21,11 @@ namespace ArenaPuzzlesGenerateTest
 	FLevelRoomsParams MakeParams()
 	{
 		FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-		Params.BigArenaBonuses = FLevelArenaBonusChances(1.f, 1.f, 1.f);
-		Params.SmallArenaBonuses = FLevelArenaBonusChances(1.f, 1.f, 1.f);
+		Params.BigArenaBonuses = FLevelArenaBonusChances(1.f);
+		Params.SmallArenaBonuses = FLevelArenaBonusChances(1.f);
+		Params.RewardRoomCount = {8, 8};
+		Params.SideRewardRoomShare = 0.f; // reward rooms at arenas first
+		Params.BonusElevatorCount = {8, 8};
 		return Params;
 	}
 
@@ -37,7 +40,7 @@ namespace ArenaPuzzlesGenerateTest
 			Test.TestEqual(FString::Printf(TEXT("Seed %d: reward %d puzzles"), Layout.Seed, Index), Puzzles.Num(), bBase ? 0 : 1);
 			if (Puzzles.Num() == 1)
 			{
-				Test.TestEqual(FString::Printf(TEXT("Seed %d: puzzle of the reward's arena"), Layout.Seed), Puzzles[0].Arena, Reward.Arena);
+				Test.TestEqual(FString::Printf(TEXT("Seed %d: puzzle of the reward's arena"), Layout.Seed), Puzzles[0].Block, Reward.Block);
 				Test.TestTrue(FString::Printf(TEXT("Seed %d: an elevator puzzle has no boss"), Layout.Seed),
 					Reward.Kind != ELevelRewardKind::Elevator || Puzzles[0].Spec.FollowUp != EArenaPuzzleFollowUp::Boss);
 			}
@@ -53,7 +56,7 @@ namespace ArenaPuzzlesGenerateTest
 		Test.TestTrue(FString::Printf(TEXT("Seed %d: at least one mechanism"), Layout.Seed), Mechanisms.Num() >= 1);
 		for (const FLevelMechanismSpot& Mechanism : Mechanisms)
 		{
-			Test.TestEqual(FString::Printf(TEXT("Seed %d: mechanism in the arena"), Layout.Seed), Layout.GetBlockAt(Mechanism.Cell), Puzzle.Arena);
+			Test.TestEqual(FString::Printf(TEXT("Seed %d: mechanism in the arena"), Layout.Seed), Layout.GetBlockAt(Mechanism.Cell), Puzzle.Block);
 		}
 	}
 

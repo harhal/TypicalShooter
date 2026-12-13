@@ -151,7 +151,8 @@ namespace ArenaPuzzlesFlowTest
 			for (const FLevelCell& Candidate : Puzzle->Arena->Cells)
 			{
 				const FVector Location = Geometry.GetCellLocation(Candidate);
-				Cell = FVector::Dist2D(Location, Target) < FVector::Dist2D(Cell, Target) ? Location : Cell;
+				// In 3D: a trigger on a two layer arena's mezzanine is reached from the mezzanine, not the floor under it.
+				Cell = FVector::Dist(Location, Target) < FVector::Dist(Cell, Target) ? Location : Cell;
 			}
 			const bool bButton = Trigger.GetKind() == EArenaTriggerKind::Button;
 			FVector Out = (Cell - Target).GetSafeNormal2D();

@@ -3,6 +3,7 @@
 // every machine (the swaps change the decor), the triggers spawned on the server.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -29,7 +30,8 @@ namespace LevelRoomsBuilderPuzzleSlots
 		Query.Role = ELevelTileRole::Decor;
 		Query.RoomKind = Kind;
 		auto Fits = [&Query](const ULevelTile* Tile) { return Tile && Tile->Weight > 0.f && !Tile->Prefab.IsNull() && LevelTiles::Matches(*Tile, Query); };
-		const ULevelTileSet* Set = Style.TileSet && Style.TileSet->Tiles.ContainsByPredicate(Fits) ? Style.TileSet.Get() : Rooms.TileSet.Get();
+		const ULevelTileSet* StyleSet = LevelRoomStyles::GetTileSet(Rooms, &Style);
+		const ULevelTileSet* Set = StyleSet && StyleSet->Tiles.ContainsByPredicate(Fits) ? StyleSet : Rooms.TileSet.Get();
 		TArray<FPuzzleSlotDecorOption> Options;
 		for (const ULevelTile* Tile : Set ? Set->Tiles : TArray<TObjectPtr<const ULevelTile>>())
 		{
@@ -116,7 +118,7 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 		{
 			const FLevelArenaPuzzle& Puzzle = Layout.Puzzles[Index];
 			const EArenaTriggerKind Kind = ArenaPuzzles::GetTriggerKind(Puzzle.Spec.Kind);
-			if (Puzzle.Arena == Block && Kind != EArenaTriggerKind::Mechanism)
+			if (Puzzle.Block == Block && Kind != EArenaTriggerKind::Mechanism)
 			{
 				ArenaPuzzles.Add(Index);
 				Needs.Add({Kind, Puzzle.Spec.TriggerCount});
@@ -130,7 +132,7 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 		// Slots of the arena's decor, pillars and wall niches (decor swapped when short), then its free walls, then the walls
 		// of decor without a taken slot (the decor gives way); quiet cells first each time, cells where something stands last.
 		TArray<FPuzzleSlotNeed> Rest = Needs;
-		const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
+		const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
 		TArray<const ULevelTile*> OptionTiles;
 		const TArray<FPuzzleSlotDecorOption> Options = Style ? GetDecorOptions(Biome->Rooms, *Style, Layout.Blocks[Block].Kind, OptionTiles)
 			: TArray<FPuzzleSlotDecorOption>();

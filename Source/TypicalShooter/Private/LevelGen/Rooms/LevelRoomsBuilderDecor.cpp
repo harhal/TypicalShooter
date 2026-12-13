@@ -2,6 +2,7 @@
 // the middle of the cells stays free for movement and spawns. Built on every machine with the pieces.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 
@@ -36,13 +37,18 @@ namespace LevelRoomsBuilderDecor
 				AddIfArena(LevelCells::GetNeighbor(Piece.Cell, Piece.Dir), LevelCells::Opposite(Piece.Dir));
 			}
 		}
-		// Nothing stands in front of a wall niche (PuzzleSlots R6).
+		// Nothing stands in front of a wall niche (PuzzleSlots R6), nor at its back when another arena is behind the wall.
+		auto RemoveWall = [&Walls](const FLevelCell& Cell, const ELevelCellDir Dir)
+		{
+			if (TArray<ELevelCellDir>* CellWalls = Walls.Find(Cell))
+			{
+				CellWalls->Remove(Dir);
+			}
+		};
 		for (const FLevelWallNiche& Niche : Niches)
 		{
-			if (TArray<ELevelCellDir>* CellWalls = Walls.Find(Niche.Cell))
-			{
-				CellWalls->Remove(Niche.Dir);
-			}
+			RemoveWall(Niche.Cell, Niche.Dir);
+			RemoveWall(LevelCells::GetNeighbor(Niche.Cell, Niche.Dir), LevelCells::Opposite(Niche.Dir));
 		}
 		return Walls;
 	}
@@ -53,7 +59,7 @@ namespace LevelRoomsBuilderDecor
 		FLevelTileQuery Query;
 		Query.Role = ELevelTileRole::Decor;
 		Query.RoomKind = Kind;
-		return LevelRoomPiecePrefabs::PickTile(Rooms, Style.TileSet, Query, Random.RandHelper(MAX_int32));
+		return LevelRoomPiecePrefabs::PickTile(Rooms, LevelRoomStyles::GetTileSet(Rooms, &Style), Query, Random.RandHelper(MAX_int32));
 	}
 }
 
@@ -73,10 +79,11 @@ void ALevelRoomsBuilder::PickArenaDecor(const TArray<FLevelRoomPiece>& Built)
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
 		// An arena without a style has no decor: all its walls stay free (for puzzle triggers without slots).
-		const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
+		const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
 		for (const FLevelCell& Cell : Layout.Blocks[Block].IsArena() ? Layout.Blocks[Block].Cells : TArray<FLevelCell>())
 		{
-			TArray<ELevelCellDir> Spots = Walls.FindRef(Cell);
+			// A ramp's walls stay bare: decor and triggers would stand in its way (LevelGenerationRules A5).
+			TArray<ELevelCellDir> Spots = Layout.IsRampCell(Cell) ? TArray<ELevelCellDir>() : Walls.FindRef(Cell);
 			const int32 Count = !Style ? 0 : FMath::Min(Random.RandRange(Style->MinDecorPerCell, FMath::Max(Style->MinDecorPerCell, Style->MaxDecorPerCell)), Spots.Num());
 			int32 Placed = 0;
 			for (; Style && Placed < Count; ++Placed)
@@ -105,11 +112,11 @@ void ALevelRoomsBuilder::SpawnArenaDecor()
 		{
 			continue;
 		}
-		const ULevelArenaStyle* Style = ArenaStyles[Spot.Block];
+		const ULevelArenaStyle* Style = RoomStyles[Spot.Block];
 		if (AActor* Decor = SpawnPiece(Spot.Tile->Prefab, GetWallSpotTransform(Spot.Cell, Spot.Dir)))
 		{
 			// In the arena's colours on the prefab's own materials.
-			FLevelPieceSpawner::ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight));
+			FLevelPieceSpawner::ApplyColors(*Decor, GetRoomTheme(Style));
 		}
 	}
 }

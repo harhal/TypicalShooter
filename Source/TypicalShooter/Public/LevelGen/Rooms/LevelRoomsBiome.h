@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Enemies/EnemyWaveSpawner.h"
+#include "LevelGen/LevelVisualTheme.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/Puzzles/ArenaDestructibleVariant.h"
 #include "Shop/LevelShopBiome.h"
@@ -54,6 +55,31 @@ struct TYPICALSHOOTER_API FLevelArenaStyleEntry
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (ClampMin = 0))
 	float Weight = 1.f;
+};
+
+/** A biome's own version of a room style (LevelGenerationRules A10): the same tiles, other floors, say. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelRoomStyleOverride
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TObjectPtr<const ULevelArenaStyle> Style;
+
+	/** Laid over the style's theme: what it sets (materials, colours) replaces the style's. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	FLevelVisualTheme Theme;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (InlineEditConditionToggle))
+	bool bBlendWeight = false;
+
+	/** Replaces the style's BlendWeight over the biome's theme. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms", meta = (EditCondition = "bBlendWeight", ClampMin = 0, ClampMax = 1))
+	float BlendWeight = 1.f;
+
+	/** Replaces the style's tile set; none = the style's. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TObjectPtr<const class ULevelTileSet> TileSet;
 };
 
 USTRUCT(BlueprintType)
@@ -169,6 +195,22 @@ struct TYPICALSHOOTER_API FLevelRoomsBiome
 	/** Styles of the small arenas; empty = ArenaWavePool. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TArray<FLevelArenaStyleEntry> SmallArenaStyles;
+
+	/** Styles of the normal rooms (LevelGenerationRules A9): theme and tiles only; empty = the biome's look. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<FLevelArenaStyleEntry> NormalRoomStyles;
+
+	/** Styles of the shop; empty = the biome's look. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<FLevelArenaStyleEntry> ShopStyles;
+
+	/** Styles of the reward rooms; empty = the biome's look. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<FLevelArenaStyleEntry> RewardRoomStyles;
+
+	/** This biome's versions of styles (LevelGenerationRules A10); a style without one is used as it is. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TArray<FLevelRoomStyleOverride> StyleOverrides;
 
 	/** Comes out of a bonus elevator (R14) and as a puzzle's boss follow-up (ArenaPuzzles R4). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")

@@ -1,11 +1,11 @@
 ﻿#include "LevelGen/Rooms/LevelBonusElevator.h"
 
-#include "EngineUtils.h"
 #include "ItemsContainer.h"
 #include "TypicalShooter.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "Net/UnrealNetwork.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
@@ -68,22 +68,8 @@ void ALevelBonusElevator::BeginPlay()
 void ALevelBonusElevator::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (State == ELevelBonusElevatorState::Ready && IsPlayerInside())
-	{
-		Launch();
-	}
-}
-
-bool ALevelBonusElevator::IsPlayerInside() const
-{
-	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
-	{
-		if (!It->IsA<AEnemyCharacter>() && Geometry.FindCell(It->GetActorLocation()) == Cell)
-		{
-			return true;
-		}
-	}
-	return false;
+	// The arena was busy when the cab arrived.
+	Launch();
 }
 
 void ALevelBonusElevator::Unlock()
@@ -92,13 +78,26 @@ void ALevelBonusElevator::Unlock()
 	{
 		return;
 	}
-	SetState(ELevelBonusElevatorState::Ready);
+	SetState(ELevelBonusElevatorState::Arriving);
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: unlocked, the cab brings the boss"), *GetName());
+	if (!IsValid(Cab))
+	{
+		OnCabArrived();
+		return;
+	}
+	Cab->StartRide(Cab->GetRideOffset(), 0.f);
+	FTimerHandle Timer;
+	GetWorldTimerManager().SetTimer(Timer, this, &ALevelBonusElevator::OnCabArrived, Cab->GetRideDuration());
+}
+
+void ALevelBonusElevator::OnCabArrived()
+{
 	if (IsValid(Door))
 	{
 		Door->Unseal();
 	}
-	SetActorTickEnabled(true);
-	UE_LOG(LogTypicalShooter, Log, TEXT("%s: unlocked, waits for a player"), *GetName());
+	Launch();
+	SetActorTickEnabled(State == ELevelBonusElevatorState::Arriving);
 }
 
 TArray<FEnemyWave> ALevelBonusElevator::GetFightWaves() const
@@ -114,14 +113,15 @@ TArray<FEnemyWave> ALevelBonusElevator::GetFightWaves() const
 
 void ALevelBonusElevator::Launch()
 {
-	if (!IsValid(Arena) || Arena->IsFighting())
+	if (State != ELevelBonusElevatorState::Arriving || !IsValid(Arena) || Arena->IsFighting())
 	{
 		return;
 	}
 	SetState(ELevelBonusElevatorState::Launched);
 	SetActorTickEnabled(false);
-	UE_LOG(LogTypicalShooter, Log, TEXT("%s: descends, the boss comes"), *GetName());
-	Arena->StartFight(GetFightWaves());
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss steps out of the cab"), *GetName());
+	const FVector CabFloor = IsValid(Cab) ? Cab->GetActorLocation() : GetActorLocation();
+	Arena->StartFight(GetFightWaves(), &CabFloor);
 }
 
 void ALevelBonusElevator::OnArenaFightOver(ALevelArena* Over)

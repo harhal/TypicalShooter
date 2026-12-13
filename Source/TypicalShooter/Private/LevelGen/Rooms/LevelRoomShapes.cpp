@@ -172,6 +172,22 @@ namespace LevelRoomShapes
 		return All.Num() == Cells.Num() && IsConnected(Cells) && TouchingPairs / 2 == FMath::Max(Cells.Num() - 1, 0);
 	}
 
+	bool IsColumn(const TArray<FLevelCell>& Cells)
+	{
+		TSet<int32> Layers;
+		int32 Lowest = MAX_int32;
+		for (const FLevelCell& Cell : Cells)
+		{
+			if (Cell.Hex != Cells[0].Hex)
+			{
+				return false;
+			}
+			Layers.Add(Cell.Layer);
+			Lowest = FMath::Min(Lowest, Cell.Layer);
+		}
+		return !Cells.IsEmpty() && Layers.Num() == Cells.Num() && Layers.Contains(Lowest + Cells.Num() - 1);
+	}
+
 	bool HasFatCore(const TArray<FLevelCell>& Cells)
 	{
 		const TSet<FLevelCell> All(Cells);

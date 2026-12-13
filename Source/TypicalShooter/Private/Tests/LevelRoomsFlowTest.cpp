@@ -61,7 +61,7 @@ namespace LevelRoomsFlowTest
 		bool PlayerInEntrance() const
 		{
 			const FLevelRoomLayout& Layout = Builder->GetLayout();
-			return Builder->GetGeometry().FindCell(Player->GetActorLocation()) == Layout.Blocks[Layout.Entrance].Cells[0];
+			return Builder->GetGeometry().FindCell(Player->GetActorLocation()) == Layout.GetElevatorCell(Layout.Entrance);
 		}
 
 		void SendKey(const FKey& Key, const EInputEvent Event) const
@@ -84,7 +84,7 @@ namespace LevelRoomsFlowTest
 				return false;
 			}
 			const FLevelDoor& Door = Layout.Doors[Doors[0]];
-			const FLevelCell Cell = Layout.Blocks[Layout.Entrance].Cells[0];
+			const FLevelCell Cell = Layout.GetElevatorCell(Layout.Entrance);
 			const ELevelCellDir Out = Door.Cell == Cell ? Door.Dir : LevelCells::Opposite(Door.Dir);
 			Controller->SetControlRotation(FRotator(-5.f, FLevelGeometry::GetFaceYaw(LevelCells::ToFace(Out)), 0.f));
 			return true;
@@ -162,6 +162,14 @@ bool FLevelRoomsFlowTest::RunTest(const FString& Parameters)
 		State->FirstSeed = State->Builder->GetLayout().Seed;
 		return State->Builder->GetArenas().Num() > 0 && State->Builder->GetDoors().Num() > 0;
 	});
+	// The level starts with a simulated ride in the entrance cab (LevelGenerationRules A4b): the scrolling shaft.
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State]()
+	{
+		if (!State->bFailed && FApp::CanEverRender())
+		{
+			FScreenshotRequest::RequestScreenshot(TEXT("LevelRoomsFlow_Ride"), true, false);
+		}
+	}, 0.5f));
 	WaitUntil(this, State, TEXT("The player stands in the entrance elevator for 2 s (the floor holds)"), 10.0, [State]()
 	{
 		const double Now = FPlatformTime::Seconds();

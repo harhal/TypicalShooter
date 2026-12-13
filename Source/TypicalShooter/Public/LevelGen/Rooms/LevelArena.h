@@ -56,11 +56,23 @@ public:
 
 	// Set by the builder before FinishSpawning.
 	TArray<FLevelCell> Cells;
+	/** Cells of its ramps (a two layer arena, LevelGenerationRules A5): no enemies appear there. */
+	TArray<FLevelCell> RampCells;
 	FLevelRoomGeometry Geometry;
+
+	/** Cells enemies of a fight appear at: Cells but the ramps. */
+	TArray<FLevelCell> GetSpawnCells() const;
 
 	/** The arena's style (Run R12); none = waves from the biome's pool. */
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TObjectPtr<const ULevelArenaStyle> Style;
+
+	/**
+	 * A corridor / normal room hosting a reward room's puzzle (LevelGenerationRules A7): no fight of its own - cleared from
+	 * the start, its rewards there at once; only puzzle follow-ups fight here (Waves = their template), locking every door.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	bool bOnlyFollowUps = false;
 
 	/** Waves of the first fight (entering the arena). */
 	UPROPERTY(EditAnywhere, Category = "Arena")
@@ -105,8 +117,9 @@ public:
 	/** Some non-enemy pawn stands on a cell of the arena. */
 	bool IsPlayerInside() const;
 
-	/** Starts a fight with InWaves (locks the doors); false while a fight goes on. */
-	bool StartFight(const TArray<FEnemyWave>& InWaves);
+	/** Starts a fight with InWaves (locks the doors); false while a fight goes on. With SpawnAt the enemies appear there
+	    at once (a boss stepping out of a bonus elevator's cab), else on the arena's cells after FirstWaveDelay. */
+	bool StartFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt = nullptr);
 
 	/** After every fight, when its enemies are dead and the doors unlocked. */
 	FOnLevelArenaFightOver& GetFightOverDelegate() { return FightOver; }
@@ -118,6 +131,7 @@ public:
 	AItemsContainer* SpawnReward(const FLevelArenaReward& Reward);
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
@@ -140,4 +154,6 @@ private:
 	static constexpr float SenseInterval = 0.25f;
 	/** Enemies spread over this share of the tile size around a cell centre. */
 	static constexpr float SpawnSpreadShare = 0.25f;
+	/** Spread around a given spawn spot (StartFight's SpawnAt): within a cab. */
+	static constexpr float SpawnAtSpreadShare = 0.1f;
 };

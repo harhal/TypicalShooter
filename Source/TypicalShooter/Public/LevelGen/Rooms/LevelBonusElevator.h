@@ -1,6 +1,7 @@
-// A bonus elevator of an arena (LevelRooms R11, R14, ArenaPuzzles R9): its puzzle opens the elevator door (Unlock); a
-// player stepping into the elevator "descends" and the boss comes (for now the arena fights the boss: there is no room
-// below yet); when the boss is dead the special reward appears in the elevator and its exit opens. Server only.
+// A bonus elevator of an arena (LevelRooms R11, R14, ArenaPuzzles R9, LevelGenerationRules A3a): its puzzle solved
+// (Unlock), the shaft's cab brings the boss to the door; the door opens, the boss steps out and the arena fights it. While
+// the boss lives the exit is closed (the cab cannot leave); when it is dead the special reward appears in the elevator and
+// its exit opens. Server only.
 
 #pragma once
 
@@ -12,6 +13,7 @@
 
 class AItemsContainer;
 class ALevelDoor;
+class ALevelElevatorCab;
 class ALevelExit;
 class ULootTable;
 class UStateIndicatorComponent;
@@ -21,8 +23,8 @@ enum class ELevelBonusElevatorState : uint8
 {
 	/** Waits for its puzzle to be solved. */
 	Waiting,
-	/** Open: waits for a player to step in. */
-	Ready,
+	/** Its puzzle is solved: the cab brings the boss to the door. */
+	Arriving,
 	/** The boss fight goes on. */
 	Launched,
 	/** The boss is dead: the reward is there and the exit leads on. */
@@ -54,6 +56,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Bonus Elevator")
 	TObjectPtr<ALevelExit> Exit;
 
+	/** The shaft's cab: waits at the far end until the puzzle is solved. */
+	UPROPERTY(EditAnywhere, Category = "Bonus Elevator")
+	TObjectPtr<ALevelElevatorCab> Cab;
+
 	UPROPERTY(EditAnywhere, Category = "Bonus Elevator")
 	TSubclassOf<AEnemyCharacter> BossClass;
 
@@ -76,20 +82,19 @@ public:
 	/** Lamp row in the elevator, facing its door (StateIndicators R6). */
 	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
 
-	/** The waves of the fight after the descent: the boss alone. */
+	/** The waves of the fight the cab brings: the boss alone. */
 	TArray<FEnemyWave> GetFightWaves() const;
 
-	/** Its puzzle is solved: the door opens and the elevator waits for a player. */
+	/** Its puzzle is solved: the cab brings the boss. */
 	void Unlock();
-
-	/** Some non-enemy pawn stands in the elevator. */
-	bool IsPlayerInside() const;
 
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+	/** The cab is at the door: it opens, the boss steps out (once the arena is free). */
+	void OnCabArrived();
 	void Launch();
 	void OnArenaFightOver(ALevelArena* Over);
 	void OpenElevator();

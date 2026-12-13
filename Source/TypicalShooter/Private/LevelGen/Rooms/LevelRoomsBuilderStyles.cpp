@@ -1,4 +1,5 @@
-// ALevelRoomsBuilder: arena styles (Run R12) — a style per arena by its kind (on clients too), the fight's waves rolled from it.
+// ALevelRoomsBuilder: room styles (Run R12, LevelGenerationRules A9) — a style per room by its kind (on clients too); an
+// arena's fight waves are rolled from its style.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -6,38 +7,23 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelArenaWaves.h"
-#include "Loot/LootRandom.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 
-namespace LevelRoomsBuilderStyles
+void ALevelRoomsBuilder::PickRoomStyles()
 {
-	/** A weighted pick among the entries with a style; nullptr if none. */
-	const ULevelArenaStyle* Pick(const TArray<FLevelArenaStyleEntry>& Entries, FRandomStream& Random)
+	RoomStyles.Reset();
+	const TArray<const ULevelArenaStyle*> Styles = LevelRoomStyles::Pick(Biome->Rooms, Layout);
+	for (int32 Block = 0; Block < Styles.Num(); ++Block)
 	{
-		TArray<float> Weights;
-		for (const FLevelArenaStyleEntry& Entry : Entries)
-		{
-			Weights.Add(Entry.Style ? Entry.Weight : 0.f);
-		}
-		const int32 Index = LootRandom::PickWeightedIndex(Random, Weights);
-		return Index == INDEX_NONE ? nullptr : Entries[Index].Style.Get();
-	}
-}
-
-void ALevelRoomsBuilder::PickArenaStyles()
-{
-	ArenaStyles.Reset();
-	FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(FStringView(TEXT("LevelRoomArenaStyles")))));
-	const FLevelRoomsBiome& Set = Biome->Rooms;
-	for (const FLevelBlock& Block : Layout.Blocks)
-	{
-		const TArray<FLevelArenaStyleEntry>& Entries = Block.Kind == ELevelRoomKind::BigArena ? Set.BigArenaStyles : Set.SmallArenaStyles;
-		ArenaStyles.Add(Block.IsArena() ? LevelRoomsBuilderStyles::Pick(Entries, Random) : nullptr);
+		RoomStyles.Add(Styles[Block]);
 	}
 }
 
 void ALevelRoomsBuilder::ApplyArenaStyle(ALevelArena& Arena, const int32 Block, FRandomStream& Random) const
 {
-	const ULevelArenaStyle* Style = ArenaStyles.IsValidIndex(Block) ? ArenaStyles[Block].Get() : nullptr;
+	// Only an arena fights with its style; a corridor's / normal room's arena (follow-ups) keeps the biome's pool.
+	const bool bArena = Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena();
+	const ULevelArenaStyle* Style = bArena && RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
 	if (!Style)
 	{
 		return;
