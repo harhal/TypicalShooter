@@ -2,6 +2,7 @@
 // its lamps over its reward, the reward opened when it is solved. Server.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelSeeds.h"
@@ -125,7 +126,7 @@ AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Ki
 	AArenaPuzzleTrigger* Trigger = GetWorld()->SpawnActorDeferred<AArenaPuzzleTrigger>(Class, Transform, this, nullptr,
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	const ULevelArenaStyle* Style = RoomStyles.IsValidIndex(Block) ? RoomStyles[Block].Get() : nullptr;
-	Trigger->SetTint(Style ? LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight) : Biome->GetTheme());
+	Trigger->SetTint(GetRoomTheme(Style));
 	if (AArenaDestructibleTrigger* Object = Cast<AArenaDestructibleTrigger>(Trigger))
 	{
 		// A look of the style's, else the biome's (PuzzleSlots R11), the same for the same level.

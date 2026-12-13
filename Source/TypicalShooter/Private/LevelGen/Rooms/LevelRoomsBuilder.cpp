@@ -1,4 +1,5 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "EngineUtils.h"
 #include "Net/UnrealNetwork.h"
@@ -141,8 +142,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Spawner.GetTheme = [this](const FLevelRoomPiece& Piece) { return GetPieceTheme(Piece); };
 	Spawner.GetTileSet = [this](const FLevelRoomPiece& Piece) -> const ULevelTileSet*
 	{
-		const ULevelArenaStyle* Style = GetPieceStyle(Piece);
-		return Style ? Style->TileSet.Get() : nullptr;
+		return LevelRoomStyles::GetTileSet(Biome->Rooms, GetPieceStyle(Piece));
 	};
 	WallNiches = LevelArenaWallNiches::Pick(Layout, AllPieces, [this](const int32 Block)
 	{

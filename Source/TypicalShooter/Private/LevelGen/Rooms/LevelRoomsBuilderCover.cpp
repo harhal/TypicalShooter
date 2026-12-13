@@ -1,6 +1,7 @@
 // ALevelRoomsBuilder: cover on the arenas (LevelStructures R3, R4).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelCover.h"
@@ -33,7 +34,7 @@ namespace LevelRoomsBuilderCoverImpl
 		FLevelTileQuery Query;
 		Query.Role = ELevelTileRole::Pillar;
 		Query.RoomKind = Kind;
-		const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(Rooms, Style ? Style->TileSet.Get() : nullptr, Query, Seed);
+		const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(Rooms, LevelRoomStyles::GetTileSet(Rooms, Style), Query, Seed);
 		UClass* Class = Tile ? Tile->Prefab.LoadSynchronous() : nullptr;
 		return Class && Class->IsChildOf<ALevelCover>() ? Class : nullptr;
 	}

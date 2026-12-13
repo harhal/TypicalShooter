@@ -2,6 +2,7 @@
 // style's on the arena's), the biome's light tint and the arenas' own lights. Runs on every machine with the pieces.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "EngineUtils.h"
 #include "Components/PointLightComponent.h"
@@ -25,10 +26,14 @@ const ULevelArenaStyle* ALevelRoomsBuilder::GetPieceStyle(const FLevelRoomPiece&
 	return Style || !bFace ? Style : StyleAt(LevelCells::GetNeighbor(Piece.Cell, Piece.Dir));
 }
 
+FLevelVisualTheme ALevelRoomsBuilder::GetRoomTheme(const ULevelArenaStyle* Style) const
+{
+	return LevelRoomStyles::GetTheme(Biome->GetTheme(), Biome->Rooms, Style);
+}
+
 FLevelVisualTheme ALevelRoomsBuilder::GetPieceTheme(const FLevelRoomPiece& Piece) const
 {
-	const ULevelArenaStyle* Style = GetPieceStyle(Piece);
-	return Style ? LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight) : Biome->GetTheme();
+	return GetRoomTheme(GetPieceStyle(Piece));
 }
 
 void ALevelRoomsBuilder::ApplyLights()
@@ -43,7 +48,8 @@ void ALevelRoomsBuilder::ApplyLights()
 	for (int32 Block = 0; Block < RoomStyles.Num(); ++Block)
 	{
 		const ULevelArenaStyle* Style = RoomStyles[Block];
-		if (!Style || !Style->GetTheme().bLightTint || Layout.Blocks[Block].Cells.IsEmpty())
+		const FLevelVisualTheme StyleTheme = Style ? LevelRoomStyles::GetStyleTheme(Biome->Rooms, *Style) : FLevelVisualTheme();
+		if (!Style || !StyleTheme.bLightTint || Layout.Blocks[Block].Cells.IsEmpty())
 		{
 			continue;
 		}
@@ -57,7 +63,7 @@ void ALevelRoomsBuilder::ApplyLights()
 		{
 			UPointLightComponent* Component = CastChecked<UPointLightComponent>(CastChecked<APointLight>(Light)->GetLightComponent());
 			Component->SetMobility(EComponentMobility::Movable);
-			Component->SetLightColor(Style->GetTheme().LightTint);
+			Component->SetLightColor(StyleTheme.LightTint);
 			Component->SetAttenuationRadius(ArenaLightRadius);
 		}
 	}

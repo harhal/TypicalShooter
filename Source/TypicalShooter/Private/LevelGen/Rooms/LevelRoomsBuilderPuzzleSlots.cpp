@@ -3,6 +3,7 @@
 // every machine (the swaps change the decor), the triggers spawned on the server.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -29,7 +30,8 @@ namespace LevelRoomsBuilderPuzzleSlots
 		Query.Role = ELevelTileRole::Decor;
 		Query.RoomKind = Kind;
 		auto Fits = [&Query](const ULevelTile* Tile) { return Tile && Tile->Weight > 0.f && !Tile->Prefab.IsNull() && LevelTiles::Matches(*Tile, Query); };
-		const ULevelTileSet* Set = Style.TileSet && Style.TileSet->Tiles.ContainsByPredicate(Fits) ? Style.TileSet.Get() : Rooms.TileSet.Get();
+		const ULevelTileSet* StyleSet = LevelRoomStyles::GetTileSet(Rooms, &Style);
+		const ULevelTileSet* Set = StyleSet && StyleSet->Tiles.ContainsByPredicate(Fits) ? StyleSet : Rooms.TileSet.Get();
 		TArray<FPuzzleSlotDecorOption> Options;
 		for (const ULevelTile* Tile : Set ? Set->Tiles : TArray<TObjectPtr<const ULevelTile>>())
 		{

@@ -145,6 +145,8 @@ private:
 	/** A style per block (nullptr off arenas) by the level seed, on clients too: the pieces' look depends on it (Run R12, R16). */
 	void PickRoomStyles();
 	/** The style of the arena the piece belongs to; a wall or doorway takes the arena on either side. */
+	/** Look of a room with Style (none = the biome's), the biome's override included (LevelGenerationRules A10). */
+	FLevelVisualTheme GetRoomTheme(const ULevelArenaStyle* Style) const;
 	const ULevelArenaStyle* GetPieceStyle(const struct FLevelRoomPiece& Piece) const;
 	/** The biome's theme, blended with the arena style's on arena pieces (Run R15, R16). */
 	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;

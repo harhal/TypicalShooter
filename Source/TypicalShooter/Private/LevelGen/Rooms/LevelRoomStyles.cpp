@@ -36,6 +36,34 @@ const TArray<FLevelArenaStyleEntry>* LevelRoomStyles::GetEntries(const FLevelRoo
 	}
 }
 
+const FLevelRoomStyleOverride* LevelRoomStyles::FindOverride(const FLevelRoomsBiome& Biome, const ULevelArenaStyle* Style)
+{
+	return Style ? Biome.StyleOverrides.FindByPredicate([Style](const FLevelRoomStyleOverride& Override) { return Override.Style == Style; }) : nullptr;
+}
+
+FLevelVisualTheme LevelRoomStyles::GetStyleTheme(const FLevelRoomsBiome& Biome, const ULevelArenaStyle& Style)
+{
+	const FLevelRoomStyleOverride* Override = FindOverride(Biome, &Style);
+	return Override ? LevelVisualTheme::Blend(Style.GetTheme(), Override->Theme, 1.f) : Style.GetTheme();
+}
+
+FLevelVisualTheme LevelRoomStyles::GetTheme(const FLevelVisualTheme& BiomeTheme, const FLevelRoomsBiome& Biome, const ULevelArenaStyle* Style)
+{
+	if (!Style)
+	{
+		return BiomeTheme;
+	}
+	const FLevelRoomStyleOverride* Override = FindOverride(Biome, Style);
+	const float Weight = Override && Override->bBlendWeight ? Override->BlendWeight : Style->BlendWeight;
+	return LevelVisualTheme::Blend(BiomeTheme, GetStyleTheme(Biome, *Style), Weight);
+}
+
+const ULevelTileSet* LevelRoomStyles::GetTileSet(const FLevelRoomsBiome& Biome, const ULevelArenaStyle* Style)
+{
+	const FLevelRoomStyleOverride* Override = FindOverride(Biome, Style);
+	return Override && Override->TileSet ? Override->TileSet.Get() : Style ? Style->TileSet.Get() : nullptr;
+}
+
 TArray<const ULevelArenaStyle*> LevelRoomStyles::Pick(const FLevelRoomsBiome& Biome, const FLevelRoomLayout& Layout)
 {
 	using namespace LevelRoomStylesImpl;

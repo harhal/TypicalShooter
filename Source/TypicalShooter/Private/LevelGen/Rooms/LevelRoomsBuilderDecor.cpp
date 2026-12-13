@@ -2,6 +2,7 @@
 // the middle of the cells stays free for movement and spawns. Built on every machine with the pieces.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 
@@ -58,7 +59,7 @@ namespace LevelRoomsBuilderDecor
 		FLevelTileQuery Query;
 		Query.Role = ELevelTileRole::Decor;
 		Query.RoomKind = Kind;
-		return LevelRoomPiecePrefabs::PickTile(Rooms, Style.TileSet, Query, Random.RandHelper(MAX_int32));
+		return LevelRoomPiecePrefabs::PickTile(Rooms, LevelRoomStyles::GetTileSet(Rooms, &Style), Query, Random.RandHelper(MAX_int32));
 	}
 }
 
@@ -115,7 +116,7 @@ void ALevelRoomsBuilder::SpawnArenaDecor()
 		if (AActor* Decor = SpawnPiece(Spot.Tile->Prefab, GetWallSpotTransform(Spot.Cell, Spot.Dir)))
 		{
 			// In the arena's colours on the prefab's own materials.
-			FLevelPieceSpawner::ApplyColors(*Decor, LevelVisualTheme::Blend(Biome->GetTheme(), Style->GetTheme(), Style->BlendWeight));
+			FLevelPieceSpawner::ApplyColors(*Decor, GetRoomTheme(Style));
 		}
 	}
 }
