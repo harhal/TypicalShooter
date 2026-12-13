@@ -71,8 +71,8 @@ struct TYPICALSHOOTER_API FLevelSizeRange
 	bool Contains(const int32 Value) const { return Value >= Min && Value <= FMath::Max(Min, Max); }
 };
 
-/** Independent chances of an arena's bonuses (R10); each is opened by a puzzle (ArenaPuzzles R9). Bonus elevators have a
-    level count instead (FLevelRoomsParams::BonusElevatorCount). */
+/** Independent chances of an arena's bonuses (R10); each is opened by a puzzle (ArenaPuzzles R9). Bonus elevators and reward
+    rooms have level counts instead (FLevelRoomsParams::BonusElevatorCount, RewardRoomCount). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelArenaBonusChances
 {
@@ -82,12 +82,8 @@ struct TYPICALSHOOTER_API FLevelArenaBonusChances
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
 	float UpgradedReward = 0.3f;
 
-	/** A one cell room behind a hinted wall. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
-	float SecretRoom = 0.2f;
-
 	FLevelArenaBonusChances() = default;
-	FLevelArenaBonusChances(const float InUpgraded, const float InSecret) : UpgradedReward(InUpgraded), SecretRoom(InSecret) {}
+	explicit FLevelArenaBonusChances(const float InUpgraded) : UpgradedReward(InUpgraded) {}
 };
 
 USTRUCT(BlueprintType)
@@ -171,11 +167,16 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	FLevelArenaBonusChances BigArenaBonuses;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
-	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f, 0.3f);
+	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f);
 
 	/** Bonus elevators of the level (LevelGenerationRules A6), at most one per arena; fewer only if no arena has room. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelSizeRange BonusElevatorCount = {1, 2};
+
+	/** Reward rooms (ELevelRoomKind::Secret) of the level (LevelGenerationRules A6): one free cell next to an arena each,
+	    arenas taken in turns; fewer only if no arena has room. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelSizeRange RewardRoomCount = {2, 3};
 
 	/** Share of normal rooms and big arenas made two layers high where the layer above is free (LevelStructures R11). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
