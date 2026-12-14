@@ -39,6 +39,12 @@ namespace EnemyLooks
 			return Result;
 		}
 
+		FEnemyLookPart OnBone(FEnemyLookPart Part, const FName Bone)
+		{
+			Part.Bone = Bone;
+			return Part;
+		}
+
 		FEnemyLookPart InGroup(FEnemyLookPart Part, const FName Group)
 		{
 			Part.Group = Group;
@@ -78,23 +84,12 @@ namespace EnemyLooks
 
 	FEnemyLook CyberDog()
 	{
-		// Magenta, low and long; capsule 40 x 45, head weak spot at (24, 0, 25).
-		TArray<FEnemyLookPart> Parts = {
-			Body(Cube, FVector(-8.f, 0.f, 0.f), FVector(92.f, 34.f, 30.f)),
-			Body(Cube, FVector(30.f, 0.f, 25.f), FVector(34.f, 28.f, 26.f)),
-			Body(Cube, FVector(52.f, 0.f, 15.f), FVector(18.f, 18.f, 10.f)),
-			Light(Cube, FVector(47.f, 0.f, 31.f), FVector(2.f, 20.f, 5.f), 4.f),
-			Light(Cube, FVector(-10.f, 0.f, 16.f), FVector(70.f, 6.f, 3.f), 2.f),
-			Body(Cone, FVector(-60.f, 0.f, 12.f), FVector(8.f, 8.f, 30.f), FRotator(-60.f, 0.f, 0.f)),
-		};
-		for (const float X : {-38.f, 22.f})
-		{
-			for (const float Y : {-13.f, 13.f})
-			{
-				Parts.Add(Body(Cube, FVector(X, Y, -30.f), FVector(10.f, 10.f, 30.f)));
-			}
-		}
-		return Make(FLinearColor(1.f, 0.04f, 0.6f), MoveTemp(Parts));
+		// Magenta cyber implants on the dog mesh (capsule 40 x 45; mesh x1.4, nose at +54, back at Z 10, eyes at Z 24).
+		return Make(FLinearColor(1.f, 0.04f, 0.6f), {
+			OnBone(Light(Cube, FVector(42.f, 0.f, 24.f), FVector(6.f, 18.f, 3.5f), 4.f), TEXT("head")),
+			OnBone(Light(Cylinder, FVector(22.f, 0.f, 9.f), FVector(24.f, 24.f, 4.f), 2.f, FRotator(-45.f, 0.f, 0.f)), TEXT("neck")),
+			OnBone(Light(Cube, FVector(-12.f, 0.f, 10.f), FVector(40.f, 5.f, 3.f), 2.f), TEXT("spine")),
+		});
 	}
 
 	FEnemyLook ImpDrone()

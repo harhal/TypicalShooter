@@ -48,6 +48,11 @@ struct FEnemyLookPart
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	FName Group;
 
+	/** Follows this bone of the owner's body mesh (none = fixed to the capsule). Location / Rotation stay relative to the
+	 *  capsule centre, as they are in the mesh's reference pose. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	FName Bone;
+
 	/** Is Point (relative to the capsule centre) within this part, grown by Margin? Parts are boxes for this. */
 	bool Contains(const FVector& Point, float Margin = 0.f) const;
 };
@@ -76,6 +81,7 @@ namespace EnemyLooks
 
 	/** BP_Enemy brings its own body mesh: only accent lights (visor, shoulders). */
 	TYPICALSHOOTER_API FEnemyLook Shooter();
+	/** A skinned dog mesh (AEnemyCyberDog): only accent lights on its bones (visor, collar, back implant). */
 	TYPICALSHOOTER_API FEnemyLook CyberDog();
 	TYPICALSHOOTER_API FEnemyLook ImpDrone();
 	TYPICALSHOOTER_API FEnemyLook Caster();

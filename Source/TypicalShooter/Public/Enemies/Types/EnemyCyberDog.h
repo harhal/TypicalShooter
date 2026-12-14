@@ -2,24 +2,19 @@
 // attack token and the target within LeapRange it crouches for WindUpTime (a telegraph every client sees), then lunges
 // in a straight line at where the target stood. The bite lands only if the target is still within reach and in front at
 // the end of the lunge - a step aside dodges it. After the lunge it stands still for RecoverTime: the moment to shoot it.
-// Its weak spot is the head, low at the front.
+// Its weak spot is the head, low at the front. Its body is a skinned dog mesh (kobo_shiba_inu) animated by clips
+// (CyberDogAnimation::Pick) with glowing accent lights on its bones; it runs where it goes (no strafing). The mesh has no
+// collision (the imported physics asset is unusable): the capsule takes hits, and death plays a clip instead of a ragdoll.
 
 #pragma once
 
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/Types/CyberDogAnimation.h"
+#include "Enemies/Types/EnemyMeleeState.h"
 #include "EnemyCyberDog.generated.h"
 
 class UEnemyTelegraphComponent;
 enum class EEnemyTelegraphKind : uint8;
-
-UENUM(BlueprintType)
-enum class EEnemyMeleeState : uint8
-{
-	Idle,
-	WindUp,
-	Lunge,
-	Recover,
-};
 
 UCLASS()
 class TYPICALSHOOTER_API AEnemyCyberDog : public AEnemyCharacter
@@ -60,6 +55,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0"))
 	float RecoverTime = 1.2f;
 
+	/** Body clips (the skinned mesh is animated by UClipBlendAnimInstance). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog|Animation")
+	FCyberDogClips Clips;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog|Animation")
+	FCyberDogAnimTuning AnimTuning;
+
 	UFUNCTION(BlueprintPure, Category = "Enemy|Cyber Dog")
 	EEnemyMeleeState GetMeleeState() const { return MeleeState; }
 
@@ -71,6 +73,7 @@ public:
 	virtual void StopAttack() override;
 	virtual bool IsAttackLocked() const override { return MeleeState != EEnemyMeleeState::Idle; }
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
 	virtual void BeginPlay() override;
@@ -82,10 +85,19 @@ private:
 	void EndLunge();
 	void Bite() const;
 	double Now() const;
+	/** Every machine but a dedicated server: the clip for the melee state and ground speed. */
+	void UpdateAnimation() const;
+	float GetStateDuration(EEnemyMeleeState State) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Cyber Dog")
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
 
+	/** Server sets it on death; replicated, so every machine plays the death clip. */
+	UPROPERTY(Replicated)
+	bool bDying = false;
+
+	/** Replicated: clients animate the attack's phases. */
+	UPROPERTY(Replicated)
 	EEnemyMeleeState MeleeState = EEnemyMeleeState::Idle;
 	TWeakObjectPtr<const AActor> AttackTarget;
 	FVector LungeDirection = FVector::ForwardVector;

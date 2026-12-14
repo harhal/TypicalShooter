@@ -1,0 +1,15 @@
+// Phases of the cyber dog's melee attack (enemy tactics R14); replicated, so every machine animates them.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "EnemyMeleeState.generated.h"
+
+UENUM(BlueprintType)
+enum class EEnemyMeleeState : uint8
+{
+	Idle,
+	WindUp,
+	Lunge,
+	Recover,
+};
