@@ -17,7 +17,7 @@
 #include "Enemies/Types/EnemySummoner.h"
 #include "HAL/FileManager.h"
 #include "Kismet2/KismetEditorUtilities.h"
-#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 #include "UI/Style/HudAssetPackages.h"
@@ -81,24 +81,24 @@ namespace ApplyEnemyContent
 		return true;
 	}
 
-	bool ApplyArenaStyles()
+	bool ApplyEncounters()
 	{
 		using EnemyTypesContent::EArenaStyle;
-		const TPair<const TCHAR*, EArenaStyle> Styles[] = {{TEXT("DA_ArenaStyle_Security"), EArenaStyle::Security},
-			{TEXT("DA_ArenaStyle_Ritual"), EArenaStyle::Ritual}, {TEXT("DA_ArenaStyle_Hellfire"), EArenaStyle::Hellfire}};
+		const TPair<const TCHAR*, EArenaStyle> Encounters[] = {{TEXT("DA_Encounter_Security"), EArenaStyle::Security},
+			{TEXT("DA_Encounter_Ritual"), EArenaStyle::Ritual}, {TEXT("DA_Encounter_Hellfire"), EArenaStyle::Hellfire}};
 		bool bOk = true;
-		for (const TPair<const TCHAR*, EArenaStyle>& Entry : Styles)
+		for (const TPair<const TCHAR*, EArenaStyle>& Entry : Encounters)
 		{
 			const FString Path = FString::Printf(TEXT("/Game/LevelGen/Run/%s.%s"), Entry.Key, Entry.Key);
-			ULevelArenaStyle* Style = LoadObject<ULevelArenaStyle>(nullptr, *Path);
-			if (!Style)
+			ULevelEncounter* Encounter = LoadObject<ULevelEncounter>(nullptr, *Path);
+			if (!Encounter)
 			{
-				UE_LOG(LogTypicalShooter, Error, TEXT("ApplyEnemyContent: no arena style %s"), *Path);
+				UE_LOG(LogTypicalShooter, Error, TEXT("ApplyEnemyContent: no encounter %s"), *Path);
 				bOk = false;
 				continue;
 			}
-			EnemyTypesContent::AddTypesToPool(*Style, Entry.Value);
-			bOk &= HudAssetPackages::Save(*Style);
+			EnemyTypesContent::AddTypesToPool(*Encounter, Entry.Value);
+			bOk &= HudAssetPackages::Save(*Encounter);
 		}
 		return bOk;
 	}
@@ -160,7 +160,7 @@ int32 UApplyEnemyContentCommandlet::Main(const FString& Params)
 #if WITH_EDITOR
 	using namespace ApplyEnemyContent;
 	bool bOk = MakeTypeBlueprints();
-	bOk &= ApplyArenaStyles();
+	bOk &= ApplyEncounters();
 	bOk &= ApplyLevelWaves();
 	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyEnemyContent: %s"), bOk ? TEXT("done") : TEXT("FAILED"));
 	return bOk ? 0 : 1;

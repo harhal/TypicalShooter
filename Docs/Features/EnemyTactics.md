@@ -439,7 +439,8 @@
   Caster, Hacker, Buffer, Summoner: класс типа, ИИ-контроллер `BP_Enemy` с `ST_Enemy`; призыватель зовёт `BP_Enemy_CyberDog`),
   добавляет типы в пулы стилей арен и ставит волны `Lvl_FirstPerson`. Повторный запуск безопасен. Настройки типа — в его BP
   (категории Enemy|<Тип>, облик — компонент `Look`).
-- Пулы арен (`EnemyTypesContent::AddTypesToPool`, вызывается и из `-run=ApplyLevelGenContent`): Security — хакер (вес 1,
+- Пулы арен — ассеты противников `DA_Encounter_*` стилей арен (`EnemyTypesContent::AddTypesToPool`, вызывается и из
+  `-run=ApplyLevelGenContent`): Security — хакер (вес 1,
   цена 1.5), баффер (0.5, 2, с уровня 5), киберсобака (1, 1); Ritual — кастер (1, 1.5), призыватель (0.5, 3, с уровня 10),
   киберсобака; Hellfire — имп-дрон (1.5, 1), киберсобака, кастер (0.5, 1.5, с уровня 5). `BP_Enemy` в пулах остаётся.
 - Волны `Lvl_FirstPerson` (`EnemyWaveSpawner_Back`): три волны стрелков (2 / 3 / 4), затем 2 собаки + 2 стрелка; 2 дрона +

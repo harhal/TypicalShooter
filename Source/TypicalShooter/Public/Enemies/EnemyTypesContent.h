@@ -7,7 +7,7 @@
 #include "CoreMinimal.h"
 
 class AEnemyCharacter;
-class ULevelArenaStyle;
+class ULevelEncounter;
 struct FEnemyWave;
 
 namespace EnemyTypesContent
@@ -36,9 +36,9 @@ namespace EnemyTypesContent
 	/** Arena styles made by RunContent. */
 	enum class EArenaStyle : uint8 { Security, Ritual, Hellfire };
 
-	/** Adds the types that suit Kind to Style's pool (missing blueprints are skipped); entries of these classes are
+	/** Adds the types that suit Kind to Encounter's pool (missing blueprints are skipped); entries of these classes are
 	 *  replaced, other entries kept. */
-	TYPICALSHOOTER_API void AddTypesToPool(ULevelArenaStyle& Style, EArenaStyle Kind);
+	TYPICALSHOOTER_API void AddTypesToPool(ULevelEncounter& Encounter, EArenaStyle Kind);
 
 	/** Waves of the types after Lvl_FirstPerson's three shooter waves (missing blueprints are skipped). */
 	TYPICALSHOOTER_API TArray<FEnemyWave> MakeTypeWaves();

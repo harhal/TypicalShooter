@@ -110,7 +110,8 @@
 - [x] 7. Жетоны координатора по уровню группы (R10) — тест: `TypicalShooter.Run.Coordination.TokensByLevel`
 - [x] 8. Уровень противников из уровня: спавнер, бой арены, босс (R8) — тест: `TypicalShooter.Run.Build.EnemyLevelFromRun`
 - [x] 9. `ULevelArenaStyle` (пул противников, волны, бюджет) и `ArenaWaves::Roll` (R11, R13) — тесты:
-  `TypicalShooter.Run.ArenaStyle.WaveBudget`, `.MinLevel`, `.AtLeastOneEnemy`, `.Deterministic`
+  `TypicalShooter.Run.Encounter.WaveBudget`, `.MinLevel`, `.AtLeastOneEnemy`, `.Deterministic` (пул с 2026-12-14 — в
+  ассете `ULevelEncounter`, см. [BiomeSettings.md](BiomeSettings.md))
 - [x] 10. Стили в биоме, выбор стиля для каждой арены, волны арены из стиля, запасной вариант `ArenaWavePool` (R12) —
   тест: `TypicalShooter.Run.Build.ArenaStyles`
 - [x] 11. `FLevelVisualTheme` и `LevelVisualTheme::Blend` (R15, R16) — тест: `TypicalShooter.Run.Theme.Blend`
@@ -163,9 +164,10 @@
   забега; без забега 1), арена передаёт его своему `AEnemyWaveSpawner::EnemyLevel` в каждом бою, а спавнер создаёт
   противников отложенно и вызывает `SetEnemyLevel` до `BeginPlay`. Босс бонусного лифта выходит через бой соседней
   арены, поэтому получает тот же уровень (R9а).
-- **Стиль арены** (`LevelGen/Rooms/LevelArenaStyle.h`, `ULevelArenaStyle`): `Enemies` (`FLevelArenaEnemy` {`EnemyClass`,
+- **Противники арены** — ассет `ULevelEncounter` (`LevelGen/Rooms/LevelEncounter.h`), на него ссылается стиль арены
+  (`ULevelArenaStyle::Encounter`; нет ссылки — у арены нет своих волн): `Enemies` (`FLevelEncounterEnemy` {`EnemyClass`,
   `Weight`, `Cost` ≥ 0.1, `MinLevel`}), `MinWaves` / `MaxWaves`, `WaveBudget` (кривая от уровня; по умолчанию 3 → 12,
-  линейно), `MaxEnemiesPerWave` (12). Бросок — `LevelArenaWaves::Roll(Style, Level, Stream)` (`LevelArenaWaves.cpp`):
+  линейно), `MaxEnemiesPerWave` (12). Бросок — `LevelArenaWaves::Roll(Encounter, Level, Stream)` (`LevelArenaWaves.cpp`):
   доступные противники (класс, вес > 0, `MinLevel` ≤ уровня; нет таких — волн нет), число волн в диапазоне, каждая
   волна покупает по весам среди тех, чья цена влезает в остаток бюджета, пока не упрётся в `MaxEnemiesPerWave`; если
   не куплено никого — самый дешёвый. Одинаковые классы в волне сливаются в одну запись `FEnemyWaveEntry`.
@@ -243,7 +245,7 @@
   с одним врагом уровня 100 — на бонус больше.
 - `TypicalShooter.Run.Build.EnemyLevelFromRun`: у арен уровень записи; бой арены создаёт противников этого уровня; без
   забега — 1.
-- `TypicalShooter.Run.ArenaStyle.*` (`Private/Tests/RunArenaStyleTest.cpp`, без мира): `WaveBudget` (число волн,
+- `TypicalShooter.Run.Encounter.*` (`Private/Tests/RunEncounterTest.cpp`, без мира): `WaveBudget` (число волн,
   бюджет на уровнях 1 / 100, дорогой противник с остатком, диапазон волн), `MinLevel` (дорогие «элиты» только с их
   уровня, предел `MaxEnemiesPerWave`), `AtLeastOneEnemy` (бюджет не покупает никого — самый дешёвый; никого не
   доступно — волн нет), `Deterministic`.

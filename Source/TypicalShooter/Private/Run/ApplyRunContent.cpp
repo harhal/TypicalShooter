@@ -12,6 +12,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreyProp.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Materials/Material.h"
@@ -172,9 +173,9 @@ namespace RunContentImpl
 		Style.TileSet = Set;
 	}
 
-	FLevelArenaEnemy MakeEnemy(UClass* Class, const float Weight, const float Cost, const int32 MinLevel)
+	FLevelEncounterEnemy MakeEnemy(UClass* Class, const float Weight, const float Cost, const int32 MinLevel)
 	{
-		FLevelArenaEnemy Enemy;
+		FLevelEncounterEnemy Enemy;
 		Enemy.EnemyClass = Class;
 		Enemy.Weight = Weight;
 		Enemy.Cost = Cost;
@@ -194,13 +195,22 @@ namespace RunContentImpl
 		Style->Theme.EmissiveColor = Emissive;
 		Style->Theme.LightTint = Light;
 		Style->BlendWeight = 0.6f;
-		Style->Enemies.Reset();
+		Style->Encounter = nullptr;
 		return Style;
 	}
 
-	void SetBudget(ULevelArenaStyle& Style, const float AtMinLevel, const float AtMaxLevel)
+	/** DA_Encounter_<Name> with these enemies (BiomeSettings R6a); the style fights it. */
+	ULevelEncounter* MakeEncounter(ULevelArenaStyle& Style, const TCHAR* Name, const TArray<FLevelEncounterEnemy>& Enemies)
 	{
-		FRichCurve* Curve = Style.WaveBudget.GetRichCurve();
+		ULevelEncounter* Encounter = HudAssetPackages::FindOrCreate<ULevelEncounter>(AssetPath(*FString::Printf(TEXT("DA_Encounter_%s"), Name)));
+		Encounter->Enemies = Enemies;
+		Style.Encounter = Encounter;
+		return Encounter;
+	}
+
+	void SetBudget(ULevelEncounter& Encounter, const float AtMinLevel, const float AtMaxLevel)
+	{
+		FRichCurve* Curve = Encounter.WaveBudget.GetRichCurve();
 		Curve->Reset();
 		Curve->SetKeyInterpMode(Curve->AddKey(1.f, AtMinLevel), RCIM_Linear);
 		Curve->SetKeyInterpMode(Curve->AddKey(100.f, AtMaxLevel), RCIM_Linear);
@@ -231,32 +241,36 @@ namespace RunContentImpl
 	{
 		ULevelArenaStyle* Security = MakeStyle(TEXT("DA_ArenaStyle_Security"), FLinearColor(0.35f, 0.4f, 0.45f),
 			FLinearColor(0.f, 0.85f, 1.f), FLinearColor(0.f, 0.08f, 0.1f), FLinearColor(0.65f, 0.9f, 1.f));
-		Security->Enemies = {MakeEnemy(Enemy, 1.f, 1.f, 1)};
+		ULevelEncounter* SecurityFight = MakeEncounter(*Security, TEXT("Security"), {MakeEnemy(Enemy, 1.f, 1.f, 1)});
 		SetTiles(*Security, {MakeDecor(TEXT("BP_GreyDecor_Crate"), FVector(120.0, 120.0, 100.0), DecorMaterial, 2.f),
 			MakeDecor(TEXT("BP_GreyDecor_Console"), FVector(60.0, 160.0, 140.0), DecorMaterial, 1.f)});
 
 		ULevelArenaStyle* Ritual = MakeStyle(TEXT("DA_ArenaStyle_Ritual"), FLinearColor(0.12f, 0.06f, 0.18f),
 			FLinearColor(0.7f, 0.2f, 1.f), FLinearColor(0.15f, 0.02f, 0.25f), FLinearColor(0.7f, 0.3f, 1.f));
-		Ritual->Enemies = {MakeEnemy(Enemy, 3.f, 1.f, 1)};
+		ULevelEncounter* RitualFight = MakeEncounter(*Ritual, TEXT("Ritual"), {MakeEnemy(Enemy, 3.f, 1.f, 1)});
 		if (Elite)
 		{
-			Ritual->Enemies.Add(MakeEnemy(Elite, 1.f, 4.f, 30));
+			RitualFight->Enemies.Add(MakeEnemy(Elite, 1.f, 4.f, 30));
 		}
 		SetTiles(*Ritual, {MakeDecor(TEXT("BP_GreyDecor_Pillar"), FVector(80.0, 80.0, 300.0), DecorMaterial, 2.f),
 			MakeDecor(TEXT("BP_GreyDecor_Altar"), FVector(100.0, 180.0, 90.0), DecorMaterial, 1.f)});
 
 		ULevelArenaStyle* Hellfire = MakeStyle(TEXT("DA_ArenaStyle_Hellfire"), FLinearColor(0.2f, 0.05f, 0.03f),
 			FLinearColor(1.f, 0.35f, 0.f), FLinearColor(0.3f, 0.06f, 0.f), FLinearColor(1.f, 0.45f, 0.15f));
-		Hellfire->Enemies = {MakeEnemy(Enemy, 1.f, 1.f, 1)};
-		Hellfire->MinWaves = 2;
-		Hellfire->MaxWaves = 3;
-		SetBudget(*Hellfire, 4.f, 14.f);
+		ULevelEncounter* HellfireFight = MakeEncounter(*Hellfire, TEXT("Hellfire"), {MakeEnemy(Enemy, 1.f, 1.f, 1)});
+		HellfireFight->MinWaves = 2;
+		HellfireFight->MaxWaves = 3;
+		SetBudget(*HellfireFight, 4.f, 14.f);
 		SetTiles(*Hellfire, {MakeDecor(TEXT("BP_GreyDecor_Brazier"), FVector(100.0, 100.0, 120.0), DecorMaterial, 1.f)});
 
 		// The enemy types (enemy tactics R21), once -run=ApplyEnemyContent made their blueprints.
-		EnemyTypesContent::AddTypesToPool(*Security, EnemyTypesContent::EArenaStyle::Security);
-		EnemyTypesContent::AddTypesToPool(*Ritual, EnemyTypesContent::EArenaStyle::Ritual);
-		EnemyTypesContent::AddTypesToPool(*Hellfire, EnemyTypesContent::EArenaStyle::Hellfire);
+		EnemyTypesContent::AddTypesToPool(*SecurityFight, EnemyTypesContent::EArenaStyle::Security);
+		EnemyTypesContent::AddTypesToPool(*RitualFight, EnemyTypesContent::EArenaStyle::Ritual);
+		EnemyTypesContent::AddTypesToPool(*HellfireFight, EnemyTypesContent::EArenaStyle::Hellfire);
+		for (ULevelEncounter* Fight : {SecurityFight, RitualFight, HellfireFight})
+		{
+			HudAssetPackages::Save(*Fight);
+		}
 		for (ULevelArenaStyle* Style : {Security, Ritual, Hellfire})
 		{
 			Style->WallNicheChance = 0.15f; // niches with trigger slots (PuzzleSlots R6)

@@ -7,6 +7,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelArenaWaves.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 
@@ -31,7 +32,11 @@ void ALevelRoomsBuilder::ApplyArenaStyle(ALevelArena& Arena, const int32 Block, 
 		return;
 	}
 	Arena.Style = Style;
-	TArray<FEnemyWave> Waves = LevelArenaWaves::Roll(*Style, GetEnemyLevel(), Random);
+	if (!Style->Encounter)
+	{
+		return;
+	}
+	TArray<FEnemyWave> Waves = LevelArenaWaves::Roll(*Style->Encounter, GetEnemyLevel(), Random);
 	if (!Waves.IsEmpty())
 	{
 		Arena.Waves = MoveTemp(Waves);

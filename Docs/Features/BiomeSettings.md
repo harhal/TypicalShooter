@@ -202,7 +202,8 @@ float CoverLengthShare;
 - [ ] 2. Числа ниш коридоров и доля укрытия → `ULevelGenSettings` — тесты: существующие `LevelRooms.*` (рефакторинг)
 - [ ] 3. Переименование `ULevelArenaStyle` → `ULevelRoomStyle`, `FLevelArenaStyleEntry` → `FLevelRoomStyleEntry`
   (CoreRedirects) — тесты: существующие (рефакторинг)
-- [ ] 3a. Противники стиля → ассет `ULevelEncounter` (R6a) — тест: `TypicalShooter.Run.EncounterWaves`
+- [x] 3a. Противники стиля → ассет `ULevelEncounter` (R6a) — тесты: `TypicalShooter.Run.Encounter.*`,
+  `TypicalShooter.Run.Build.ArenaStyles`, `TypicalShooter.Enemies.Types.Content`
 - [ ] 4. Ядро в стиле (`ULevelRoomStyle::Core`), удалить `ULevelCoreTile::Styles` — тест: `TypicalShooter.LevelRooms.StyleCore`
 - [ ] 5. Оверрайды материалов стиля по ролям (заменяют материалы тайла) вместо `Theme` / `TileStyle` / `BlendWeight`,
   удалить `StyleOverrides` — тест: `TypicalShooter.LevelRooms.StyleMaterials`
@@ -230,14 +231,22 @@ float CoverLengthShare;
 - Наградные контейнеры (арены, наградные комнаты, бонусные лифты) — класс `ULevelGenSettings::RewardContainerClass`
   (по умолчанию `BP_ItemsContainer`), сборщик раздаёт его в `LevelRoomsBuilderArenas.cpp`. Уровень лута вне забега —
   `ULevelGenSettings::DefaultLootLevel` (`ALevelRoomsBuilder::GetLootLevel`).
+- Противники боя — ассет `ULevelEncounter` (`LevelGen/Rooms/LevelEncounter.h`): пул `FLevelEncounterEnemy`, число волн,
+  кривая бюджета, максимум в волне. Стиль арены ссылается на него (`Encounter`), `LevelArenaWaves::Roll` бросает волны из
+  него. Контент: `DA_Encounter_Security / _Ritual / _Hellfire` (`ApplyRunContent.cpp`), типы врагов добавляет
+  `-run=ApplyEnemyContent`.
 
 ## Настройка контента
 - Project Settings → Game → Level Generation → Rewards: класс наградного контейнера, уровень лута вне забега.
+- `/Game/LevelGen/Run/DA_Encounter_*`: противники стилей арен (генерируются, руками не править).
 
 ## Тесты
 - `TypicalShooter.Run.Build.RewardContainerFromSettings`, `TypicalShooter.Run.Build.LootLevelFromRun` (голый мир).
+- `TypicalShooter.Run.Encounter.*` (без мира): броски волн из `ULevelEncounter`.
 
 ## Ограничения и грабли
+- `TypicalShooter.Enemies.Coordination.Flow` падает в полном прогоне `-NullRHI` («The four spread around the player»), но
+  проходит отдельно — так было и до этой фичи (порядок тестов).
 
 ## Открытые задачи
 - [ ] Реальные ассеты скайбокса и ламп (сейчас серые заготовки).

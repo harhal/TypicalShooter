@@ -19,6 +19,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Run/RunDefinition.h"
 
@@ -313,9 +314,11 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 	auto MakeStyle = [](const int32 WaveCount)
 	{
 		ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
-		Style->MinWaves = Style->MaxWaves = WaveCount;
-		FLevelArenaEnemy& Enemy = Style->Enemies.AddDefaulted_GetRef();
+		ULevelEncounter* Encounter = NewObject<ULevelEncounter>(Style);
+		Encounter->MinWaves = Encounter->MaxWaves = WaveCount;
+		FLevelEncounterEnemy& Enemy = Encounter->Enemies.AddDefaulted_GetRef();
 		Enemy.EnemyClass = AEnemyCharacter::StaticClass();
+		Style->Encounter = Encounter;
 		return Style;
 	};
 	const ULevelArenaStyle* Big = MakeStyle(1);
@@ -351,7 +354,7 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 		{
 			continue;
 		}
-		const int32 Budget = FMath::FloorToInt(Arena->Style->GetWaveBudget(5) + KINDA_SMALL_NUMBER);
+		const int32 Budget = FMath::FloorToInt(Arena->Style->Encounter->GetWaveBudget(5) + KINDA_SMALL_NUMBER);
 		TestEqual(TEXT("At the run level's budget"), Arena->Waves[0].Enemies[0].Count, Budget);
 	}
 

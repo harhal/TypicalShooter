@@ -2,7 +2,7 @@
 
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyWaveSpawner.h"
-#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
 
 namespace EnemyTypesContent
 {
@@ -49,7 +49,7 @@ namespace EnemyTypesContent
 		return LoadClass<AEnemyCharacter>(nullptr, *GetClassPath(Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	}
 
-	void AddTypesToPool(ULevelArenaStyle& Style, const EArenaStyle Kind)
+	void AddTypesToPool(ULevelEncounter& Encounter, const EArenaStyle Kind)
 	{
 		for (const FPoolEntry& Entry : PoolOf(Kind))
 		{
@@ -58,8 +58,8 @@ namespace EnemyTypesContent
 			{
 				continue;
 			}
-			Style.Enemies.RemoveAll([Class](const FLevelArenaEnemy& Enemy) { return Enemy.EnemyClass == Class; });
-			FLevelArenaEnemy& Enemy = Style.Enemies.AddDefaulted_GetRef();
+			Encounter.Enemies.RemoveAll([Class](const FLevelEncounterEnemy& Enemy) { return Enemy.EnemyClass == Class; });
+			FLevelEncounterEnemy& Enemy = Encounter.Enemies.AddDefaulted_GetRef();
 			Enemy.EnemyClass = Class;
 			Enemy.Weight = Entry.Weight;
 			Enemy.Cost = Entry.Cost;

@@ -15,6 +15,7 @@
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemySummoner.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
 #include "Tests/ShootingTestFixture.h"
 
 namespace EnemiesTypesContentTest
@@ -36,7 +37,8 @@ namespace EnemiesTypesContentTest
 
 	bool InPool(const ULevelArenaStyle* Style, const UClass* Class)
 	{
-		return Style && Style->Enemies.ContainsByPredicate([Class](const FLevelArenaEnemy& Enemy) { return Enemy.EnemyClass == Class; });
+		return Style && Style->Encounter
+			&& Style->Encounter->Enemies.ContainsByPredicate([Class](const FLevelEncounterEnemy& Enemy) { return Enemy.EnemyClass == Class; });
 	}
 }
 
