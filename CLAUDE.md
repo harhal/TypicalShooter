@@ -340,7 +340,9 @@ feature's doc and updated as they change; finished features are merged into `mai
   hold a stand point until a reason (`EnemyReposition`), stagger, retreat when wounded, cover spots from `ALevelCover`
   (hide / peek), weak spots (`UEnemyWeakSpotComponent`, head / core, hit marker). Types derive `AEnemyCharacter` and override
   `UpdateAttack` / `CanAttack` / `StopAttack` / `IsAttackLocked`; telegraphed attacks go through the replicated
-  `UEnemyTelegraphComponent`: `AEnemyCyberDog` (lunge bite), `AEnemyImpDrone` (stealth → flying → dash + blast),
+  `UEnemyTelegraphComponent`: `AEnemyCyberDog` (lunge bite; skinned mesh `Characters/Prototypes/kobo_shiba_inu` animated by
+  the graph-less `UClipBlendAnimInstance` via `CyberDogAnimation::Pick`, accent lights on bones `FEnemyLookPart::Bone`, death
+  clip instead of a ragdoll — the imported physics asset is unusable), `AEnemyImpDrone` (stealth → flying → dash + blast),
   `AEnemyCaster` (burning floor mark `AEnemyHazardZone`), `AEnemyHacker` (channel beam, disables a receiver slot),
   `AEnemyBuffer` (link halving an ally's damage), `AEnemySummoner` (ritual, minions counted by the wave). Grey box looks:
   `UEnemyLookComponent` + `EnemyLooks::*` (primitive parts, accent colour per type; BP_Enemy's mannequin tinted).

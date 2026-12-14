@@ -154,6 +154,8 @@ public:
 
 	UEnemyStaggerComponent* GetStagger() const { return Stagger; }
 
+	UDeathRagdollComponent* GetDeathRagdoll() const { return DeathRagdoll; }
+
 	/** Below Threat.RetreatHealthFraction it retreats to the far edge of its band (enemy tactics R4). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tactics")
 	bool bCanRetreat = true;

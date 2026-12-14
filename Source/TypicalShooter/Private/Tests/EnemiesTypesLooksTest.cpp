@@ -7,6 +7,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyCaster.h"
@@ -48,6 +49,13 @@ namespace EnemiesTypesLooksTest
 		return F.World->SpawnActor<AEnemyCharacter>(Class, Location, FRotator::ZeroRotator, Params);
 	}
 
+	/** The type brings a skinned body mesh (the cyber dog): its look is accent lights only. */
+	bool HasSkinnedBody(const UClass* Class)
+	{
+		const ACharacter* Character = Class->GetDefaultObject<ACharacter>();
+		return Character->GetMesh() && Character->GetMesh()->GetSkinnedAsset() != nullptr;
+	}
+
 	bool InsideSomePart(const FEnemyLook& Look, const FVector& Point)
 	{
 		return Look.Parts.ContainsByPredicate([&Point](const FEnemyLookPart& Part) { return Part.Contains(Point); });
@@ -81,7 +89,7 @@ bool FEnemiesTypesLooksColorsTest::RunTest(const FString& Parameters)
 		const FEnemyLook& Look = Types[A].Look;
 		TestTrue(FString::Printf(TEXT("%s has a glowing accent part"), Types[A].Name), Look.Parts.ContainsByPredicate(
 			[](const FEnemyLookPart& Part) { return Part.bAccent && Part.Glow > 0.f; }));
-		if (Types[A].Class != AEnemyCharacter::StaticClass())
+		if (Types[A].Class != AEnemyCharacter::StaticClass() && !HasSkinnedBody(Types[A].Class))
 		{
 			TestTrue(FString::Printf(TEXT("%s is built of a body (5+ parts)"), Types[A].Name), Look.Parts.Num() >= 5);
 		}
@@ -118,13 +126,14 @@ bool FEnemiesTypesLooksBuiltTest::RunTest(const FString& Parameters)
 		TestEqual(FString::Printf(TEXT("%s built every part"), Type.Name), Look->GetPartMeshes().Num(), Type.Look.Parts.Num());
 		for (const UStaticMeshComponent* Mesh : Look->GetPartMeshes())
 		{
-			TestTrue(FString::Printf(TEXT("%s part on the capsule with a mesh"), Type.Name),
-				Mesh->GetAttachParent() == Enemy->GetCapsuleComponent() && Mesh->GetStaticMesh() != nullptr
+			const USceneComponent* Parent = Mesh->GetAttachParent();
+			TestTrue(FString::Printf(TEXT("%s part on the capsule (or a bone of the body) with a mesh"), Type.Name),
+				(Parent == Enemy->GetCapsuleComponent() || Parent == Enemy->GetMesh()) && Mesh->GetStaticMesh() != nullptr
 				&& Mesh->GetCollisionEnabled() == ECollisionEnabled::NoCollision);
 		}
-		if (Type.Class == AEnemyCharacter::StaticClass())
+		if (Type.Class == AEnemyCharacter::StaticClass() || HasSkinnedBody(Type.Class))
 		{
-			continue; // the shooter's head is in BP_Enemy's body mesh
+			continue; // the head is in the body mesh (BP_Enemy's mannequin, the dog mesh: EnemiesCyberDogBodyTest)
 		}
 		TArray<UEnemyWeakSpotComponent*> Spots;
 		Enemy->GetComponents(Spots);

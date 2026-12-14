@@ -33,6 +33,10 @@ class TYPICALSHOOTER_API UDeathRagdollComponent : public UActorComponent
 public:
 	UDeathRagdollComponent();
 
+	/** Off for a body whose physics asset is unusable or that plays its own death clip (the cyber dog). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ragdoll")
+	bool bRagdollOnDeath = true;
+
 	/** Speed the killing hit adds to the body, cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ragdoll", meta = (ClampMin = 0))
 	float ImpulseSpeed = 400.f;

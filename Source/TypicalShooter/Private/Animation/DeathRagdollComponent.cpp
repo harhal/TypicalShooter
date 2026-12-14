@@ -44,7 +44,7 @@ void UDeathRagdollComponent::OnDamageReceived(const FShotDamage& Damage, const F
 
 void UDeathRagdollComponent::StartRagdoll()
 {
-	if (State.bActive || !GetOwner()->HasAuthority())
+	if (!bRagdollOnDeath || State.bActive || !GetOwner()->HasAuthority())
 	{
 		return;
 	}
