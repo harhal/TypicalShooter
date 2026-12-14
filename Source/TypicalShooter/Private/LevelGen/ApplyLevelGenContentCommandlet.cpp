@@ -148,12 +148,18 @@ namespace LevelGenContent
 
 int32 UApplyLevelGenContentCommandlet::Main(const FString& Params)
 {
+	if (FParse::Param(*Params, TEXT("SlumsOnly")))
+	{
+		// Only the slums biome, over the grey content already applied.
+		return SlumsContent::Apply() ? 0 : 1;
+	}
 	ULevelBiome* Biome = LevelGenContent::MakeBiome();
 	LevelRoomsContent::FillBiome(*Biome);
 	const URunDefinition* Run = RunContent::Apply(*Biome);
 	const bool bTiles = Run && LevelTilesContent::Apply(*Biome);
 	const bool bRooms = LevelRoomsContent::MakeMap(*Biome, Run);
-	return Run && bTiles && bRooms ? 0 : 1;
+	const bool bSlums = bTiles && SlumsContent::Apply();
+	return Run && bTiles && bRooms && bSlums ? 0 : 1;
 }
 
 #else

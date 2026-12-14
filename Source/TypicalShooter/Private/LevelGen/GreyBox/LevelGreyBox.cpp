@@ -2,6 +2,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "LevelGen/LevelVisualTheme.h"
 #include "Materials/MaterialInterface.h"
 
 ALevelGreyBox::ALevelGreyBox()
@@ -29,6 +30,29 @@ void ALevelGreyBox::RebuildGeometry()
 	}
 	BuiltComponents.Reset();
 	BuildGeometry();
+	BuildKitParts();
+}
+
+void ALevelGreyBox::BuildKitParts()
+{
+	for (const FLevelKitPart& Part : KitParts)
+	{
+		UStaticMesh* Mesh = Part.Mesh.LoadSynchronous();
+		if (!Mesh)
+		{
+			continue;
+		}
+		UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
+		Component->SetStaticMesh(Mesh);
+		Component->SetCollisionProfileName(Part.bCollision ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
+		Component->SetupAttachment(RootComponent);
+		Component->SetRelativeTransform(Part.Transform);
+		if (Part.bKeepMaterial)
+		{
+			Component->ComponentTags.Add(FLevelVisualTheme::KeepMaterialTag);
+		}
+		AddBuiltComponent(Component);
+	}
 }
 
 UStaticMeshComponent* ALevelGreyBox::AddBox(const FVector& Center, const FVector& HalfSize, const FRotator& Rotation)

@@ -15,11 +15,11 @@ namespace LevelGenContent
 {
 	inline const TCHAR* Root = TEXT("/Game/LevelGen");
 
-	/** A blueprint of Parent under GreyBox/, compiled; Configure sets its class defaults. */
+	/** A blueprint of Parent under Folder (default: GreyBox/), compiled; Configure sets its class defaults. */
 	template <typename T>
-	UClass* MakePrefab(const FString& Name, TFunctionRef<void(T&)> Configure)
+	UClass* MakePrefab(const FString& Name, TFunctionRef<void(T&)> Configure, const FString& Folder = FString())
 	{
-		const FString PackagePath = FString::Printf(TEXT("%s/GreyBox/%s"), Root, *Name);
+		const FString PackagePath = Folder.IsEmpty() ? FString::Printf(TEXT("%s/GreyBox/%s"), Root, *Name) : Folder / Name;
 		UPackage* Package = CreatePackage(*PackagePath);
 		Package->FullyLoad();
 		UBlueprint* Blueprint = FindObject<UBlueprint>(Package, *Name);
@@ -75,6 +75,12 @@ namespace LevelTilesContent
 	 * cleared), and the map Lvl_TileWorkshop with both style previews and a tile preview per tile (regenerated each run).
 	 */
 	bool Apply(ULevelBiome& Halls);
+}
+
+namespace SlumsContent
+{
+	/** The slums biome (SlumsBiome R7): materials, style, tiles, DA_Biome_Slums, the run's first level, Lvl_SlumsWorkshop. */
+	bool Apply();
 }
 
 struct FLevelRoomsBiome;

@@ -12,7 +12,7 @@ class TYPICALSHOOTER_API ALevelGreyProp : public ALevelGreyBox
 	GENERATED_BODY()
 
 public:
-	/** Full size, cm; the box stands on the actor's origin. */
+	/** Full size, cm; the box stands on the actor's origin. Zero: no box (a prop made of kit parts only). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grey Box")
 	FVector Size = FVector(100.0);
 

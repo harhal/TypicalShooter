@@ -17,6 +17,8 @@ struct TYPICALSHOOTER_API FLevelVisualTheme
 	static const FName BaseParameter;
 	static const FName AccentParameter;
 	static const FName EmissiveParameter;
+	/** Mesh components with this tag keep their own materials and colours under a theme (SlumsBiome R1). */
+	static const FName KeepMaterialTag;
 
 	/** Replaces every material of the pieces of a kind; none = the prefab's own. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme")

@@ -23,13 +23,21 @@ namespace LevelPieceSpawnerTheme
 			Instance.SetVectorParameterValue(FLevelVisualTheme::EmissiveParameter, Theme.EmissiveColor);
 		}
 	}
+
+	/** The actor's meshes a theme may restyle: all but those keeping their own materials. */
+	TInlineComponentArray<UMeshComponent*> GetThemedMeshes(AActor& Actor)
+	{
+		TInlineComponentArray<UMeshComponent*> Meshes(&Actor);
+		Meshes.RemoveAll([](const UMeshComponent* Mesh) { return Mesh->ComponentHasTag(FLevelVisualTheme::KeepMaterialTag); });
+		return Meshes;
+	}
 }
 
 void FLevelPieceSpawner::ApplyTheme(AActor& Actor, const ELevelTileRole Role, const FLevelVisualTheme& Theme)
 {
 	if (UMaterialInterface* Material = Theme.GetMaterial(Role).LoadSynchronous())
 	{
-		TInlineComponentArray<UMeshComponent*> Meshes(&Actor);
+		TInlineComponentArray<UMeshComponent*> Meshes = LevelPieceSpawnerTheme::GetThemedMeshes(Actor);
 		for (UMeshComponent* Mesh : Meshes)
 		{
 			for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
@@ -47,7 +55,7 @@ void FLevelPieceSpawner::ApplyColors(AActor& Actor, const FLevelVisualTheme& The
 	{
 		return;
 	}
-	TInlineComponentArray<UMeshComponent*> Meshes(&Actor);
+	TInlineComponentArray<UMeshComponent*> Meshes = LevelPieceSpawnerTheme::GetThemedMeshes(Actor);
 	for (UMeshComponent* Mesh : Meshes)
 	{
 		for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)

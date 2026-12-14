@@ -1,14 +1,16 @@
 // End-to-end check of the run in Play In Editor on Lvl_Rooms (Run, iteration 15): the first level is the run's first
 // level (number 1, level 1, its biome, loot and enemies at level 1); E at the main exit builds the run's second level
 // (number 2, its level, one of its biomes, loot at its level); in an arena there the fight's enemies come at that level,
-// with more health. In a rendering editor it saves Saved/Screenshots/WindowsEditor/RunFlow_Entrance.png and
-// RunFlow_Arena.png. Loads Lvl_FirstPerson back at the end.
+// with more health. In a rendering editor it saves Saved/Screenshots/WindowsEditor/RunFlow_Entrance.png,
+// RunFlow_FirstArena.png (the first level's arena from above: the run's first biome) and RunFlow_Arena.png. Loads Lvl_FirstPerson back at the end.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Engine/Engine.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -90,8 +92,40 @@ namespace RunFlowTest
 			}
 		}
 
+		void SetFlying(const bool bFlying) const
+		{
+			const ACharacter* Character = Cast<ACharacter>(Player.Get());
+			if (Character && Character->GetCharacterMovement())
+			{
+				Character->GetCharacterMovement()->SetMovementMode(bFlying ? MOVE_Flying : MOVE_Walking);
+			}
+		}
+
+		FVector GetArenaCenter(const ALevelArena& Target) const
+		{
+			FVector Center = FVector::ZeroVector;
+			for (const FLevelCell& Cell : Target.Cells)
+			{
+				Center += Builder->GetGeometry().GetCellLocation(Cell) / Target.Cells.Num();
+			}
+			return Center;
+		}
+
+		/** The player hovers over the first arena's first cell, looking down across it (outside it: no fight). */
+		bool LookOverArena() const
+		{
+			const ALevelArena* Target = Builder->GetArenas()[0];
+			const FVector Spot = Builder->GetGeometry().GetCellLocation(Target->Cells[0]) + FVector(0.f, 0.f, 1400.f);
+			const FVector Across = GetArenaCenter(*Target) - Spot;
+			const float Yaw = FVector(Across.X, Across.Y, 0.0).Size() > 100.0 ? Across.Rotation().Yaw : 0.f;
+			SetFlying(true);
+			Controller->SetControlRotation(FRotator(-40.f, Yaw, 0.f));
+			return Player->TeleportTo(Spot, FRotator(0.f, Yaw, 0.f));
+		}
+
 		bool StandBeforeExit() const
 		{
+			SetFlying(false);
 			const ALevelExit* Exit = Builder->GetExits()[0];
 			const FRotator Facing(0.f, Exit->GetActorRotation().Yaw, 0.f);
 			const FVector Spot = Exit->GetActorLocation() - Facing.Vector() * 250.f + FVector(0.f, 0.f, 100.f);
@@ -105,11 +139,7 @@ namespace RunFlowTest
 			Arena = Builder->GetArenas()[0];
 			const FLevelRoomGeometry& Geometry = Builder->GetGeometry();
 			const FVector Spot = Geometry.GetCellLocation(Arena->Cells[0]);
-			FVector Center = FVector::ZeroVector;
-			for (const FLevelCell& Cell : Arena->Cells)
-			{
-				Center += Geometry.GetCellLocation(Cell) / Arena->Cells.Num();
-			}
+			const FVector Center = GetArenaCenter(*Arena);
 			const FVector Across = FVector(Center.X - Spot.X, Center.Y - Spot.Y, 0.0);
 			const float Yaw = Across.Size() > 100.0 ? Across.Rotation().Yaw : 0.f;
 			Controller->SetControlRotation(FRotator(-10.f, Yaw, 0.f));
@@ -199,6 +229,8 @@ bool FRunFlowTest::RunTest(const FString& Parameters)
 	// Let the game viewport draw a few frames before the first screenshot.
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.f));
 	Screenshot(State, TEXT("RunFlow_Entrance"));
+	WaitUntil(this, State, TEXT("The player looks over the first arena"), 1.0, [State]() { return State->LookOverArena(); });
+	Screenshot(State, TEXT("RunFlow_FirstArena"));
 
 	WaitUntil(this, State, TEXT("The player stands before the main exit"), 1.0, [State]() { return State->StandBeforeExit(); });
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));

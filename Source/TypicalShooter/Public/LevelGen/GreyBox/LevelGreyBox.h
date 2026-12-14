@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "LevelGen/GreyBox/LevelKitPart.h"
 #include "LevelGreyBox.generated.h"
 
 class UMaterialInterface;
@@ -26,6 +27,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grey Box")
 	TSoftObjectPtr<UMaterialInterface> Material;
 
+	/** Art kit meshes built after the grey geometry (SlumsBiome R2). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Kit")
+	TArray<FLevelKitPart> KitParts;
+
 protected:
 	/** Removes the built boxes and builds them again (after a property change at runtime). */
 	void RebuildGeometry();
@@ -40,6 +45,8 @@ protected:
 	void AddBuiltComponent(UActorComponent* Component);
 
 private:
+	void BuildKitParts();
+
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UActorComponent>> BuiltComponents;
 };
