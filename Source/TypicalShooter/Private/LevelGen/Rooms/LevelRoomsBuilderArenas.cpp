@@ -5,6 +5,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
@@ -105,7 +106,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	Arena->LootTable = Biome->LootTable;
 	Arena->LootLevel = GetLootLevel();
 	Arena->EnemyLevel = GetEnemyLevel();
-	Arena->ContainerClass = Biome->ContainerClass.LoadSynchronous();
+	Arena->ContainerClass = GetDefault<ULevelGenSettings>()->RewardContainerClass.LoadSynchronous();
 	Arena->FinishSpawning(Transform);
 	return Arena;
 }
@@ -140,7 +141,7 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	Elevator->Reward = {Geometry.GetCellLocation(Cell), Spot.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, RewardIndex)};
 	Elevator->LootTable = Biome->LootTable;
 	Elevator->LootLevel = GetLootLevel();
-	Elevator->ContainerClass = Biome->ContainerClass.LoadSynchronous();
+	Elevator->ContainerClass = GetDefault<ULevelGenSettings>()->RewardContainerClass.LoadSynchronous();
 	Elevator->FinishSpawning(Transform);
 	BonusElevators.Add(Elevator);
 }

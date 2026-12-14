@@ -6,6 +6,7 @@
 #include "Engine/DeveloperSettings.h"
 #include "LevelGenSettings.generated.h"
 
+class AItemsContainer;
 class ULevelTileSet;
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Level Generation"))
@@ -31,6 +32,14 @@ public:
 	/** Seeds tried before generation gives up. */
 	UPROPERTY(Config, EditAnywhere, Category = "Generation", meta = (ClampMin = 1))
 	int32 MaxAttempts = 8;
+
+	/** Class of the reward containers (arenas, reward rooms, bonus elevators); None = AItemsContainer (BiomeSettings R9). */
+	UPROPERTY(Config, EditAnywhere, Category = "Rewards")
+	TSoftClassPtr<AItemsContainer> RewardContainerClass = TSoftClassPtr<AItemsContainer>(FSoftObjectPath(TEXT("/Game/Inventory/Bllueprints/BP_ItemsContainer.BP_ItemsContainer_C")));
+
+	/** Loot level of a level built outside a run (in a run the run level decides). */
+	UPROPERTY(Config, EditAnywhere, Category = "Rewards", meta = (ClampMin = 1, ClampMax = 100))
+	int32 DefaultLootLevel = 1;
 
 	/** Tiles the tile editors start from: parents of new prefabs, the set a style is previewed with. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tiles")

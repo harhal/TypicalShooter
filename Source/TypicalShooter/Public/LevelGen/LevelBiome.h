@@ -8,7 +8,6 @@
 #include "LevelGen/Rooms/LevelRoomsBiome.h"
 #include "LevelBiome.generated.h"
 
-class AItemsContainer;
 class ULootTable;
 class ULevelTileStyle;
 
@@ -26,17 +25,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	FLinearColor SignColor = FLinearColor(1.f, 0.75f, 0.2f);
 
-	/** Loot of the level's reward containers and shop items (the level's reward table overrides it, if it has one). */
+	/** Loot of the level's reward containers and shop items. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	TObjectPtr<const ULootTable> LootTable;
-
-	/** Loot level outside a run (in a run the run level decides). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome", meta = (ClampMin = 1, ClampMax = 100))
-	int32 LootLevel = 1;
-
-	/** Reward container class; none = AItemsContainer. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
-	TSoftClassPtr<AItemsContainer> ContainerClass;
 
 	/** Layered levels (ALevelRoomsBuilder): pieces, doors, arena waves, boss. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")

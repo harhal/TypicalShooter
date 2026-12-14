@@ -13,6 +13,9 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
+#include "LevelGen/LevelGenSettings.h"
+#include "Misc/ScopeExit.h"
+#include "Shop/LevelShopOffer.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
@@ -113,10 +116,10 @@ bool FRunBuildLootLevelTest::RunTest(const FString& Parameters)
 	using namespace RunBuildTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	const FRun Run;
-	for (const ULevelBiome* Biome : Run.Biomes)
-	{
-		const_cast<ULevelBiome*>(Biome)->LootLevel = 77;
-	}
+	ULevelGenSettings* Settings = GetMutableDefault<ULevelGenSettings>();
+	const int32 SavedLootLevel = Settings->DefaultLootLevel;
+	Settings->DefaultLootLevel = 77;
+	ON_SCOPE_EXIT { Settings->DefaultLootLevel = SavedLootLevel; };
 
 	// A level with a bonus elevator, so both kinds of loot holders are checked.
 	auto SpawnWithBonus = [&Fixture](const URunDefinition* Definition, const ULevelBiome* Biome) -> ALevelRoomsBuilder*
@@ -140,7 +143,7 @@ bool FRunBuildLootLevelTest::RunTest(const FString& Parameters)
 	}
 	for (const ALevelArena* Arena : Builder->GetArenas())
 	{
-		TestEqual(TEXT("Arena rewards at the run level's level, not the biome's"), Arena->LootLevel, 5);
+		TestEqual(TEXT("Arena rewards at the run level's level, not the default one"), Arena->LootLevel, 5);
 	}
 	for (const ALevelBonusElevator* Elevator : Builder->GetBonusElevators())
 	{
@@ -153,8 +156,47 @@ bool FRunBuildLootLevelTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("Without a run: the biome's loot level"), WithoutRun->GetArenas()[0]->LootLevel, 77);
-	TestEqual(TEXT("Without a run: bonus elevator at the biome's loot level"), WithoutRun->GetBonusElevators()[0]->LootLevel, 77);
+	TestEqual(TEXT("Without a run: the default loot level from the settings"), WithoutRun->GetArenas()[0]->LootLevel, 77);
+	TestEqual(TEXT("Without a run: bonus elevator at the default loot level"), WithoutRun->GetBonusElevators()[0]->LootLevel, 77);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildRewardContainerTest, "TypicalShooter.Run.Build.RewardContainerFromSettings", RunBuildTest::Flags)
+bool FRunBuildRewardContainerTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ULevelGenSettings* Settings = GetMutableDefault<ULevelGenSettings>();
+	const TSoftClassPtr<AItemsContainer> SavedClass = Settings->RewardContainerClass;
+	Settings->RewardContainerClass = ALevelShopOffer::StaticClass();
+	ON_SCOPE_EXIT { Settings->RewardContainerClass = SavedClass; };
+
+	const FRun Run;
+	ALevelRoomsBuilder* Builder = nullptr;
+	for (int32 Seed = 1; Seed <= 40 && !Builder; ++Seed)
+	{
+		ALevelRoomsBuilder* Candidate = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, Seed);
+		if (!Candidate->GetBonusElevators().IsEmpty() && !Candidate->GetArenas().IsEmpty())
+		{
+			Builder = Candidate;
+		}
+		else
+		{
+			Candidate->Destroy();
+		}
+	}
+	if (!TestNotNull(TEXT("Some seed has arenas and a bonus elevator"), Builder))
+	{
+		return false;
+	}
+	for (const ALevelArena* Arena : Builder->GetArenas())
+	{
+		TestTrue(TEXT("Arena rewards in the settings' container class"), Arena->ContainerClass == ALevelShopOffer::StaticClass());
+	}
+	for (const ALevelBonusElevator* Elevator : Builder->GetBonusElevators())
+	{
+		TestTrue(TEXT("Bonus elevator reward in the settings' container class"), Elevator->ContainerClass == ALevelShopOffer::StaticClass());
+	}
 	return true;
 }
 

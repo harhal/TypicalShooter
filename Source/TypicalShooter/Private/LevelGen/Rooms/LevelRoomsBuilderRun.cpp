@@ -4,6 +4,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
@@ -87,7 +88,7 @@ void ALevelRoomsBuilder::FillRunBuildInfo()
 
 int32 ALevelRoomsBuilder::GetLootLevel() const
 {
-	const int32 Level = Run ? DifficultyLevel : (Biome ? Biome->LootLevel : 1);
+	const int32 Level = Run ? DifficultyLevel : GetDefault<ULevelGenSettings>()->DefaultLootLevel;
 	return FMath::Clamp(Level, RunLevels::MinLevel, RunLevels::MaxLevel);
 }
 

@@ -282,7 +282,6 @@ namespace RunContentImpl
 		Foundry->DisplayName = INVTEXT("Infernal Foundry");
 		Foundry->Rooms = Halls.Rooms;
 		Foundry->LootTable = Halls.LootTable;
-		Foundry->ContainerClass = Halls.ContainerClass;
 		Foundry->Theme = MakeBiomeTheme(Materials, FLinearColor(0.22f, 0.1f, 0.07f), FLinearColor(1.f, 0.4f, 0.05f), FLinearColor(1.f, 0.75f, 0.55f));
 		Foundry->Rooms.BigArenaStyles = {Entry(Styles.Hellfire, 2.f), Entry(Styles.Ritual, 1.f)};
 		Foundry->Rooms.SmallArenaStyles = {Entry(Styles.Ritual, 1.f), Entry(Styles.Hellfire, 1.f)};

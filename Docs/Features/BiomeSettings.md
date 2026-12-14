@@ -1,6 +1,6 @@
 # Настройки биома: тема, стили комнат
 
-**Статус:** 🟡 описано, ветка `feature/biome-settings-cleanup`; код не начат.
+**Статус:** 🟡 ветка `feature/biome-settings-cleanup`: итерация 1 готова, целевая структура данных на ревью.
 
 ## Что это
 Чистка настроек генерации. Сейчас ассет биома (`ULevelBiome`) смешивает четыре вещи: вид, запасные префабы,
@@ -28,12 +28,15 @@
   `Railing`, `Grate`, `CorridorWallDecor`), `ArenaWavePool`, `NormalRoomStyles`, `StyleOverrides`, `TileSet` биома.
 - R6. **Стиль комнаты** `ULevelRoomStyle` (бывший `ULevelArenaStyle`) содержит: набор тайлов с ролями, опциональное
   ядро (одно, `ULevelCoreTile`), опциональные оверрайды материалов (по ролям тайлов: заданный материал заменяет
-  материалы тайлов этой роли, кроме `LevelTheme.Keep`; без смешивания, `BlendWeight` удаляется), описание противников
-  (пул, волны, бюджет; пусто — в комнате нет боя). Подклассы добавляют своё:
+  материалы тайлов этой роли, кроме `LevelTheme.Keep`; без смешивания, `BlendWeight` удаляется), ссылку на ассет
+  противников (R6a). Подклассы добавляют своё:
   - стиль арены: класс укрытия, триггеры пазлов, варианты вида разрушаемого триггера;
   - стиль магазина: класс витрины, число батарей, есть ли душа, диапазоны цен (без своей таблицы предмета);
   - стиль лифта: босс;
   - стиль коридоров: класс лифта-платформы.
+- R6a. Противники — отдельный ассет `ULevelEncounter`: пул врагов (класс, вес, стоимость, с какого уровня), число волн,
+  кривая бюджета волны, максимум врагов в волне. Один ассет можно использовать в нескольких стилях. Нет ссылки — в
+  комнате нет боя.
 - R7. Ядро выбирает сам стиль, а не наоборот: `ULevelCoreTile::Styles` удалён. Есть ядро у стиля — комната строится
   вокруг него, нет — без ядра.
 - R8. Роль, для которой в наборе тайлов стиля нет тайла, — ошибка валидации стиля (`IsDataValid`,
@@ -50,12 +53,156 @@
 **Открытые вопросы:** нет (2026-12-14: ThemeMaterial — один мастер-материал; оверрайды стиля заменяют материалы тайла;
 бэкрумс-лампы — вид ламп, которые расставляются в тайле).
 
+## Целевая структура данных (на ревью)
+Только данные и их связи. Поведение (применение скайбокса, ламп, ядра из стиля, оверрайдов, валидация ролей, иконка
+на табличке, уровень без обычных комнат) — следующими итерациями. Код-потребители, где поле просто переехало (дверь,
+босс, укрытие, триггеры, магазин, противники), переключаются на новое место в том же шаге.
+
+```mermaid
+graph LR
+  Run[URunDefinition] -->|FRunLevel.Biomes| Biome[ULevelBiome]
+  Biome --> Loot[ULootTable]
+  Biome --> Theme[ULevelTheme]
+  Biome -->|Rooms| Corr[ULevelCorridorStyle]
+  Biome --> Elev[ULevelElevatorStyle]
+  Biome --> Shop[ULevelShopStyle]
+  Biome --> Reward[ULevelRoomStyle]
+  Biome -->|weighted| Arena[ULevelArenaStyle]
+  Corr & Elev & Shop & Reward & Arena -.is a.-> Room[ULevelRoomStyle]
+  Room --> TileSet[ULevelTileSet] --> Tile[ULevelTile]
+  Room --> Core[ULevelCoreTile]
+  Room --> Enc[ULevelEncounter]
+  Theme --> Door[ALevelDoor subclass]
+  Tile -->|prefab with| Lamp[ULevelLampComponent]
+  Settings[ULevelGenSettings] -.defaults.-> Biome
+```
+
+### Биом
+```cpp
+UCLASS() class ULevelBiome : public UPrimaryDataAsset
+{
+    FText DisplayName;
+    TObjectPtr<UTexture2D> Icon;                   // was SignColor
+    TObjectPtr<const ULootTable> LootTable;
+    TObjectPtr<const ULevelTheme> Theme;           // was inline FLevelVisualTheme + Style
+    FLevelBiomeRooms Rooms;                        // was FLevelRoomsBiome
+};
+
+USTRUCT() struct FLevelBiomeRooms
+{
+    TObjectPtr<const ULevelCorridorStyle> CorridorStyle;
+    TObjectPtr<const ULevelElevatorStyle> ElevatorStyle;   // entrance, main exit, bonus elevator
+    TObjectPtr<const ULevelShopStyle> ShopStyle;
+    TObjectPtr<const ULevelRoomStyle> RewardRoomStyle;
+    TArray<FLevelArenaStyleEntry> SmallArenaStyles;         // {TObjectPtr<const ULevelArenaStyle> Style; float Weight;}
+    TArray<FLevelArenaStyleEntry> BigArenaStyles;
+};
+```
+
+### Тема (`ULevelTileStyle` → `ULevelTheme`, redirect)
+```cpp
+UCLASS() class ULevelTheme : public UPrimaryDataAsset
+{
+    TSoftObjectPtr<UMaterialInterface> ThemeMaterial;  // one master material, colours as Theme.* parameters
+    FLevelThemeColors Colors;                          // optional Base / Accent / Emissive (bBaseColor ... as now)
+    FLevelSkySettings Sky;                             // sky material + optional zenith / horizon colours
+    TOptional-like bool bLightTint + FLinearColor LightTint;   // directional light
+    TArray<FLevelLampLight> Lamps;                     // light of each lamp kind
+    TSoftClassPtr<ALevelDoor> DoorClass;               // None = ALevelDoor; any ALevelDoor plays every ELevelDoorState
+};
+
+UENUM() enum class ELevelLampKind : uint8 { Ceiling, Wall, Backrooms /* vent / behind a niche */ };
+
+USTRUCT() struct FLevelLampLight
+{
+    ELevelLampKind Kind;
+    FLinearColor Color;
+    float Intensity;            // lm
+    float AttenuationRadius;    // cm
+    bool bCastShadows;
+};
+
+/** Marker in a tile prefab: becomes a point light of its kind from the theme. */
+UCLASS() class ULevelLampComponent : public USceneComponent { ELevelLampKind Kind; };
+```
+
+### Стили комнат
+```cpp
+/** Reward room as is; base of the other styles. */
+UCLASS() class ULevelRoomStyle : public UPrimaryDataAsset
+{
+    TObjectPtr<const ULevelTileSet> TileSet;
+    TObjectPtr<const ULevelCoreTile> Core;               // optional
+    TArray<FLevelMaterialOverride> MaterialOverrides;    // {ELevelTileRole Role; TSoftObjectPtr<UMaterialInterface> Material;}
+    TObjectPtr<const ULevelEncounter> Encounter;         // optional: none = no fight
+    float WallNicheChance; int32 MinDecorPerCell, MaxDecorPerCell;   // decor density, kept from the arena style
+};
+
+UCLASS() class ULevelArenaStyle : public ULevelRoomStyle      // the class name stays: the arena assets keep it
+{
+    TSoftClassPtr<ALevelCover> CoverClass;
+    TSoftClassPtr<AArenaPuzzleTrigger> TargetTrigger, DestructibleTrigger, ButtonTrigger;
+    TArray<FArenaDestructibleVariant> DestructibleVariants;
+};
+
+UCLASS() class ULevelShopStyle : public ULevelRoomStyle
+{
+    TSoftClassPtr<ALevelShopOffer> OfferClass;
+    int32 BatteryOffers; bool bSoulOffer;
+    FShopPriceRange ItemPrice, BatteryPrice, SoulPrice;          // the item comes from the biome's LootTable
+};
+
+UCLASS() class ULevelElevatorStyle : public ULevelRoomStyle { TSoftClassPtr<AEnemyCharacter> BossClass; };
+UCLASS() class ULevelCorridorStyle : public ULevelRoomStyle { TSoftClassPtr<ALevelLift> LiftClass; };
+
+/** Enemies of a fight; shared by styles. */
+UCLASS() class ULevelEncounter : public UPrimaryDataAsset
+{
+    TArray<FLevelEncounterEnemy> Enemies;   // was FLevelArenaEnemy {EnemyClass, Weight, Cost, MinLevel}
+    int32 MinWaves, MaxWaves;
+    FRuntimeFloatCurve WaveBudget;
+    int32 MaxEnemiesPerWave;
+};
+```
+
+### Project Settings (`ULevelGenSettings`)
+```cpp
+TSoftClassPtr<AItemsContainer> RewardContainerClass;   // done (iteration 1)
+int32 DefaultLootLevel;                                 // done (iteration 1)
+TSoftClassPtr<ALevelMechanism> MechanismClass;
+TSoftClassPtr<AArenaPuzzle> PuzzleClass;
+FLevelCorridorNicheParams CorridorNiches;   // Share, Min/MaxWidth, Min/MaxDepth, WallThickness
+float CoverLengthShare;
+```
+
+### Удаляется
+- `FLevelRoomsBiome` целиком: запасные префабы, `KindFloors`, `ArenaWavePool`, `NormalRoomStyles`, `StyleOverrides`,
+  `TileSet` биома, классы акторов (переехали выше), `FLevelShopBiome::ItemTable`.
+- `FLevelVisualTheme` с материалами по ролям, `LevelVisualTheme::Blend`, `FLevelRoomStyleOverride`, у стиля `Theme` /
+  `TileStyle` / `BlendWeight`.
+- `ULevelCoreTile::Styles`, `FLevelCoreStyle`.
+
+### Не трогаем в этом шаге
+- `ELevelRoomKind::Normal` и его параметры (`NormalSize`, `Cores.Normal`, …) — уходят вместе с R10.
+- `ULevelTile::RoomKinds` — со стилями на каждый вид комнаты фильтр избыточен; решение отдельно.
+- `FLevelRoomsParams` (параметры раскладки на акторе-строителе) — кандидат в ассет `ULevelLayout` по уровню забега;
+  решение отдельно.
+
+### Временные последствия до функциональных итераций
+- Материалы по ролям пропадают: тайлы показывают свои материалы, пока не подключён `ThemeMaterial`; цвета темы
+  по-прежнему уходят в `Theme.*`.
+- Ядро не выбирается (связь «ядро → стиль» удалена, «стиль → ядро» ещё не работает).
+- Свет комнаты берётся из `LightTint` темы, лампы-маркеры не спавнят свет, скайбокс не меняется.
+- Табличка выхода — цвет из стиля HUD, без иконки.
+- Ассеты пересоздаются commandlet-ами (`ApplyLevelGenContent`, `-SlumsOnly`) в том же шаге.
+
 ## План итераций
-- [ ] 1. Удалить `FLevelParams::RewardTable`. `ContainerClass`, `LootLevel` → `ULevelGenSettings` — тест:
-  `TypicalShooter.LevelRooms.RewardSettings`
+- [x] 1. Удалить `FLevelParams::RewardTable`. `ContainerClass`, `LootLevel` → `ULevelGenSettings` — тесты:
+  `TypicalShooter.Run.Build.RewardContainerFromSettings`, `TypicalShooter.Run.Build.LootLevelFromRun`
 - [ ] 2. Числа ниш коридоров и доля укрытия → `ULevelGenSettings` — тесты: существующие `LevelRooms.*` (рефакторинг)
 - [ ] 3. Переименование `ULevelArenaStyle` → `ULevelRoomStyle`, `FLevelArenaStyleEntry` → `FLevelRoomStyleEntry`
   (CoreRedirects) — тесты: существующие (рефакторинг)
+- [ ] 3a. Противники стиля → ассет `ULevelEncounter` (R6a) — тест: `TypicalShooter.Run.EncounterWaves`
 - [ ] 4. Ядро в стиле (`ULevelRoomStyle::Core`), удалить `ULevelCoreTile::Styles` — тест: `TypicalShooter.LevelRooms.StyleCore`
 - [ ] 5. Оверрайды материалов стиля по ролям (заменяют материалы тайла) вместо `Theme` / `TileStyle` / `BlendWeight`,
   удалить `StyleOverrides` — тест: `TypicalShooter.LevelRooms.StyleMaterials`
@@ -80,13 +227,15 @@
 удалённых полей. Каждая итерация перезапускает нужный commandlet, чтобы тесты оставались зелёными.
 
 ## Как устроено
-_Заполняется по ходу итераций._
+- Наградные контейнеры (арены, наградные комнаты, бонусные лифты) — класс `ULevelGenSettings::RewardContainerClass`
+  (по умолчанию `BP_ItemsContainer`), сборщик раздаёт его в `LevelRoomsBuilderArenas.cpp`. Уровень лута вне забега —
+  `ULevelGenSettings::DefaultLootLevel` (`ALevelRoomsBuilder::GetLootLevel`).
 
 ## Настройка контента
-_Заполняется по ходу итераций._
+- Project Settings → Game → Level Generation → Rewards: класс наградного контейнера, уровень лута вне забега.
 
 ## Тесты
-_Заполняется по ходу итераций._
+- `TypicalShooter.Run.Build.RewardContainerFromSettings`, `TypicalShooter.Run.Build.LootLevelFromRun` (голый мир).
 
 ## Ограничения и грабли
 

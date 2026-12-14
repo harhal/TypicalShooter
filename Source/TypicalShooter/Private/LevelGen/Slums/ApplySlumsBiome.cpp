@@ -96,8 +96,6 @@ ULevelBiome* SlumsContent::MakeBiome(const ULevelTileSet& Set, const ULevelTileS
 	Biome->DisplayName = INVTEXT("Slums");
 	Biome->SignColor = FLinearColor(1.f, 0.45f, 0.15f);
 	Biome->LootTable = Halls->LootTable;
-	Biome->LootLevel = Halls->LootLevel;
-	Biome->ContainerClass = Halls->ContainerClass;
 	Biome->Rooms = Halls->Rooms;
 	Biome->Rooms.TileSet = &Set;
 	Biome->Theme = FLevelVisualTheme();

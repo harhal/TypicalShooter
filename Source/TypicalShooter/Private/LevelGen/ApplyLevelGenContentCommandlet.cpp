@@ -12,7 +12,6 @@
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Editor.h"
-#include "ItemsContainer.h"
 #include "Loot/LootTable.h"
 #include "Engine/Blueprint.h"
 #include "Engine/DirectionalLight.h"
@@ -28,7 +27,6 @@
 namespace LevelGenContent
 {
 	const TCHAR* LootTablePath = TEXT("/Game/Inventory/Loot/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
-	const TCHAR* ContainerClassPath = TEXT("/Game/Inventory/Bllueprints/BP_ItemsContainer.BP_ItemsContainer_C");
 	/** Navmesh bounds around the builder: wide enough for a level of radius 8, high enough for the levels. */
 	const FVector NavBoundsSize(16000.0, 16000.0, 4000.0);
 
@@ -37,7 +35,6 @@ namespace LevelGenContent
 		ULevelBiome* Biome = HudAssetPackages::FindOrCreate<ULevelBiome>(FString::Printf(TEXT("%s/Test/DA_Biome_Test"), Root));
 		Biome->DisplayName = INVTEXT("Test Halls");
 		Biome->LootTable = LoadObject<ULootTable>(nullptr, LootTablePath);
-		Biome->ContainerClass = TSoftClassPtr<AItemsContainer>(FSoftObjectPath(ContainerClassPath));
 		if (ULootTable* Table = LoadObject<ULootTable>(nullptr, LootTablePath))
 		{
 			// Junk for the shop (LevelStructures R7).
