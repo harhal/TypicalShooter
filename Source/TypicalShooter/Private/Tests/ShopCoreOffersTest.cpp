@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "RunBuildTestFixture.h"
 #include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
@@ -22,8 +23,8 @@ bool FShopCoreOffersTest::RunTest(const FString& Parameters)
 	Counter->RoomKinds = {ELevelRoomKind::Shop};
 	Counter->Prefab = ALevelGreyRewardPodium::StaticClass();
 	Counter->bAllowsDoorCells = true;
-	Tiles->Tiles = {Counter};
-	Biome->Rooms.TileSet = Tiles;
+	Tiles->AddTile(Counter);
+	LevelBiomeTest::UseTileSet(*Biome, Tiles);
 	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->Seed = 7;

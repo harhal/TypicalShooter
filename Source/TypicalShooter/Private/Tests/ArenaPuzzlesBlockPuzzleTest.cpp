@@ -23,15 +23,11 @@ namespace ArenaPuzzlesBlockPuzzleTest
 	ALevelRoomsBuilder* Build(UWorld& World, const int32 Seed)
 	{
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
-		ULevelTileSet* Set = NewObject<ULevelTileSet>();
-		ULevelTile* Tile = NewObject<ULevelTile>(Set);
-		Tile->Role = ELevelTileRole::WallNiche;
-		Tile->Prefab = APuzzleSlotsTestDecor::StaticClass();
-		Set->Tiles.Add(Tile);
-		Biome->Rooms.TileSet = Set;
-		FEnemyWave Wave;
-		Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
-		Biome->Rooms.ArenaWavePool = {{{Wave}}};
+		// Every wall carries a trigger slot: puzzles take slots of any placed tile (BiomeSettings T2b).
+		const TSoftClassPtr<AActor> SlotWall(APuzzleSlotsTestDecor::StaticClass());
+		LevelBiomeTest::SetTileSet(*Biome, LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, SlotWall}}));
+		ULevelEncounter* Encounter = LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
+		LevelBiomeTest::GetCorridorStyle(*Biome).Encounter = Encounter;
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = Biome;
 		Builder->bGenerateOnBeginPlay = false;
@@ -57,7 +53,9 @@ namespace ArenaPuzzlesBlockPuzzleTest
 		{
 			const ELevelRoomKind Kind = Layout.Blocks[Layout.Puzzles[Index].Block].Kind;
 			const bool bSide = Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal;
-			if (bSide && Builder.GetPuzzles().IsValidIndex(Index) && !Builder.GetPuzzles()[Index]->Triggers.IsEmpty())
+			// None where a reward room's wall is destructible instead (LevelGenerationRules A8).
+			const AArenaPuzzle* Puzzle = Builder.GetPuzzles().IsValidIndex(Index) ? Builder.GetPuzzles()[Index].Get() : nullptr;
+			if (bSide && Puzzle && !Puzzle->Triggers.IsEmpty())
 			{
 				return Index;
 			}

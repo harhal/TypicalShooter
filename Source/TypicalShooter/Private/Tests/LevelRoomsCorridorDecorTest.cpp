@@ -10,7 +10,7 @@
 #include "LevelGen/Rooms/LevelCorridorDecor.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
-#include "LevelGen/Rooms/LevelRoomsBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 
 namespace LevelRoomsCorridorDecorTest
 {
@@ -97,7 +97,6 @@ bool FLevelRoomsCorridorDecorTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Room behind a one corner cut: the corner's height"), LevelCorridorDecor::GetNicheRoom(OneCorner, 0.0), 0.5, 1e-6);
 	TestEqual(TEXT("Room behind a one corner cut narrows with the width"), LevelCorridorDecor::GetNicheRoom(OneCorner, 0.2),
 		0.5 - 0.2 / UE_SQRT_3, 1e-6);
-	TestTrue(TEXT("Decor in most chamfers by default (D5)"), FLevelRoomsBiome().CorridorDecorShare >= 0.6f);
 
 	const FLevelChamfer Chamfer{FVector2D(0.0, -1.0), FVector2D(0.0, 1.0)};
 	const TArray<FLevelChamfer> Parts = LevelCorridorDecor::SplitAroundNiche(Chamfer, 0.5, 0.5);

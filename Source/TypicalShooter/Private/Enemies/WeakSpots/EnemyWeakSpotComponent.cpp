@@ -7,7 +7,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Kismet/GameplayStatics.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UI/Style/HudStyle.h"
 
@@ -149,7 +149,7 @@ void UEnemyWeakSpotComponent::ApplyMarkerColor(const bool bFlash) const
 		return;
 	}
 	const FLinearColor Color = bFlash ? FLinearColor::White : HudStyle::Color(MarkerColor);
-	MarkerMaterial->SetVectorParameterValue(FLevelVisualTheme::AccentParameter, Color);
-	MarkerMaterial->SetVectorParameterValue(FLevelVisualTheme::EmissiveParameter,
+	MarkerMaterial->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Color);
+	MarkerMaterial->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter,
 		Color * (bFlash ? EnemyWeakSpotLook::FlashGlow : EnemyWeakSpotLook::Glow));
 }

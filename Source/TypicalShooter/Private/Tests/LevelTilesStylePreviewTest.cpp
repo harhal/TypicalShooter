@@ -11,7 +11,6 @@
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
-#include "LevelGen/GreyBox/LevelGreyStripe.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Rooms/LevelGrate.h"
 #include "LevelGen/Rooms/LevelRailing.h"
@@ -20,7 +19,7 @@
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 #include "Materials/Material.h"
 
 namespace LevelTilesStylePreviewTest
@@ -32,7 +31,7 @@ namespace LevelTilesStylePreviewTest
 		ULevelTile* Tile = NewObject<ULevelTile>();
 		Tile->Role = Role;
 		Tile->Prefab = Prefab;
-		Set.Tiles.Add(Tile);
+		Set.AddTile(Tile);
 	}
 
 	/** A grey class per role; walls and doorways are plain mesh actors (a grey edge has no default height). */
@@ -40,14 +39,11 @@ namespace LevelTilesStylePreviewTest
 	{
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		Add(*Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
-		Add(*Set, ELevelTileRole::Ramp, ALevelGreyRamp::StaticClass());
+		Add(*Set, ELevelTileRole::Elevator, ALevelGreyRamp::StaticClass());
 		Add(*Set, ELevelTileRole::Wall, AStaticMeshActor::StaticClass());
 		Add(*Set, ELevelTileRole::Doorway, AStaticMeshActor::StaticClass());
-		Add(*Set, ELevelTileRole::Stripe, ALevelGreyStripe::StaticClass());
-		Add(*Set, ELevelTileRole::DoorStripe, ALevelGreyStripe::StaticClass());
 		Add(*Set, ELevelTileRole::Chamfer, ALevelGreyChamfer::StaticClass());
-		Add(*Set, ELevelTileRole::Railing, ALevelRailing::StaticClass());
-		Add(*Set, ELevelTileRole::Grate, ALevelGrate::StaticClass());
+		Add(*Set, ELevelTileRole::Floor, ALevelGrate::StaticClass());
 		return Set;
 	}
 
@@ -73,8 +69,8 @@ bool FLevelTilesStylePreviewLayoutTest::RunTest(const FString& Parameters)
 {
 	const FLevelRoomLayout Layout = LevelStylePreviewLayout::Make();
 	const TArray<FLevelRoomPiece> Pieces = LevelRoomPieces::Collect(Layout);
-	for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Ramp, ELevelTileRole::Wall, ELevelTileRole::Doorway,
-		ELevelTileRole::Stripe, ELevelTileRole::DoorStripe, ELevelTileRole::Chamfer, ELevelTileRole::Railing, ELevelTileRole::Grate})
+	for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
+		ELevelTileRole::Chamfer, ELevelTileRole::Floor})
 	{
 		TestTrue(FString::Printf(TEXT("The mini layout has a %s"), *StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role))),
 			Pieces.ContainsByPredicate([Role](const FLevelRoomPiece& Piece) { return LevelTiles::GetRole(Piece) == Role; }));
@@ -104,21 +100,17 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 	const FTransform Origin(FRotator(0.0, 30.0, 0.0), FVector(-2000.0, 500.0, 100.0));
 	ALevelStylePreview* Preview = Fixture.World->SpawnActor<ALevelStylePreview>(ALevelStylePreview::StaticClass(), Origin);
 	Preview->TileSet = MakeSet();
-	ULevelTileStyle* Style = NewObject<ULevelTileStyle>();
-	UMaterial* WallMaterial = NewObject<UMaterial>();
-	UMaterial* DoorwayMaterial = NewObject<UMaterial>();
-	Style->Theme.WallMaterial = WallMaterial;
-	Style->Theme.DoorwayMaterial = DoorwayMaterial;
-	Preview->Style = Style;
+	ULevelTheme* Theme = NewObject<ULevelTheme>();
+	UMaterial* Master = NewObject<UMaterial>();
+	Theme->ThemeMaterial = Master;
+	Preview->Theme = Theme;
 	Preview->Rebuild();
 
 	const TArray<TObjectPtr<AActor>>& Shown = Preview->GetPieces();
 	TestTrue(TEXT("Floors"), Count<ALevelGreyTile>(Shown) > 0);
 	TestTrue(TEXT("A ramp"), Count<ALevelGreyRamp>(Shown) > 0);
 	TestTrue(TEXT("Walls and doorways"), Count<AStaticMeshActor>(Shown) > 0);
-	TestTrue(TEXT("Stripes"), Count<ALevelGreyStripe>(Shown) > 0);
 	TestTrue(TEXT("Chamfers"), Count<ALevelGreyChamfer>(Shown) > 0);
-	TestTrue(TEXT("A railing"), Count<ALevelRailing>(Shown) > 0);
 	TestTrue(TEXT("A grate"), Count<ALevelGrate>(Shown) > 0);
 	TestTrue(TEXT("Pieces are not saved with the map"), Shown.Num() > 0 && Shown[0]->HasAnyFlags(RF_Transient));
 
@@ -134,9 +126,8 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 		return Mesh && Mesh->GetMaterial(0) && Mesh->GetMaterial(0)->GetMaterial() == Material;
 	};
 	const int32 Edges = Count<AStaticMeshActor>(Shown);
-	const int32 Walls = Shown.FilterByPredicate([&](const AActor* Actor) { return Actor->IsA<AStaticMeshActor>() && Wears(Actor, WallMaterial); }).Num();
-	const int32 Doorways = Shown.FilterByPredicate([&](const AActor* Actor) { return Actor->IsA<AStaticMeshActor>() && Wears(Actor, DoorwayMaterial); }).Num();
-	TestTrue(TEXT("Walls wear the style's wall material, doorways its doorway material"), Walls > 0 && Doorways > 0 && Walls + Doorways == Edges);
+	const int32 Themed = Shown.FilterByPredicate([&](const AActor* Actor) { return Actor->IsA<AStaticMeshActor>() && Wears(Actor, Master); }).Num();
+	TestTrue(TEXT("Walls and doorways wear the theme's master material"), Edges > 0 && Themed == Edges);
 
 	const int32 Before = CountInWorld(*Fixture.World);
 	Preview->Rebuild();

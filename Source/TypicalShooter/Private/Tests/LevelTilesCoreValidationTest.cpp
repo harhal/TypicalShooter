@@ -105,9 +105,6 @@ bool FLevelTilesCoreValidationTest::RunTest(const FString& Parameters)
 
 	ULevelCoreTile* InCorridor = MakeCore(ELevelRoomKind::Corridor);
 	TestEqual(TEXT("Corridor kind is a warning"), Count(LevelTileValidation::Check(*InCorridor, nullptr, Geometry), ESeverity::Warning), 1);
-	ULevelCoreTile* EmptyStyle = MakeCore(ELevelRoomKind::BigArena);
-	EmptyStyle->Styles = {{NewObject<ULevelArenaStyle>(), 1.f}, {nullptr, 1.f}};
-	TestEqual(TEXT("An empty style entry is a warning"), Count(LevelTileValidation::Check(*EmptyStyle, nullptr, Geometry), ESeverity::Warning), 1);
 	return true;
 }
 

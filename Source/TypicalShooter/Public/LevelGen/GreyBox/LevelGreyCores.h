@@ -109,7 +109,7 @@ struct FLevelGreyCoreEntry
 	TArray<FHhAxialCoord> Footprint;
 	TArray<ELevelRoomKind> Kinds;
 	bool bAllowsDoorCells = false;
-	/** Asset name of the arena style it gives its room; none = the biome's lists. */
+	/** Asset name of the arena style built around it (for when styles name their cores, BiomeSettings R7); none = any. */
 	const TCHAR* Style = nullptr;
 };
 

@@ -1,13 +1,20 @@
-// Room styles (LevelGenerationRules A9): a style per room of every kind but corridors / elevators, picked by the seed.
+// Room styles (LevelGenerationRules A9, BiomeSettings R5): arenas pick a style from the weighted lists by the seed, the
+// other kinds take their fixed style; a style's material override replaces the theme's material.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelRoomsTestFixture.h"
+#include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
+#include "LevelGen/Rooms/LevelRoomStyle.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
+#include "LevelGen/Rooms/LevelShopStyle.h"
+#include "Materials/Material.h"
 
 namespace RunRoomStylesTest
 {
@@ -19,14 +26,14 @@ namespace RunRoomStylesTest
 		return Result;
 	}
 
-	/** Styles of one kind of room: two picked, one never (weight 0). */
+	/** Styles of one arena kind: two picked, one never (weight 0). */
 	struct FKindStyles
 	{
 		ULevelArenaStyle* A = NewObject<ULevelArenaStyle>();
 		ULevelArenaStyle* B = NewObject<ULevelArenaStyle>();
 		ULevelArenaStyle* Never = NewObject<ULevelArenaStyle>();
 		TArray<FLevelArenaStyleEntry> Entries() const { return {Entry(A), Entry(B), Entry(Never, 0.f)}; }
-		bool Has(const ULevelArenaStyle* Style) const { return Style == A || Style == B; }
+		bool Has(const ULevelRoomStyle* Style) const { return Style == A || Style == B; }
 	};
 }
 
@@ -35,20 +42,20 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunRoomStylesPickTest, "TypicalShooter.Run.Roo
 bool FRunRoomStylesPickTest::RunTest(const FString& Parameters)
 {
 	using namespace RunRoomStylesTest;
-	const FKindStyles Big, Small, Normal, Shop, Reward;
-	FLevelRoomsBiome Biome;
-	Biome.BigArenaStyles = Big.Entries();
-	Biome.SmallArenaStyles = Small.Entries();
-	Biome.NormalRoomStyles = Normal.Entries();
-	Biome.ShopStyles = Shop.Entries();
-	Biome.RewardRoomStyles = Reward.Entries();
-	FLevelRoomsBiome ArenasOnly;
-	ArenasOnly.BigArenaStyles = Biome.BigArenaStyles;
-	ArenasOnly.SmallArenaStyles = Biome.SmallArenaStyles;
+	const FKindStyles Big, Small;
+	FLevelBiomeRooms Rooms;
+	Rooms.BigArenaStyles = Big.Entries();
+	Rooms.SmallArenaStyles = Small.Entries();
+	Rooms.CorridorStyle = NewObject<ULevelCorridorStyle>();
+	Rooms.ElevatorStyle = NewObject<ULevelElevatorStyle>();
+	Rooms.ShopStyle = NewObject<ULevelShopStyle>();
+	Rooms.RewardRoomStyle = NewObject<ULevelRoomStyle>();
+	FLevelBiomeRooms ArenasOnly;
+	ArenasOnly.BigArenaStyles = Rooms.BigArenaStyles;
+	ArenasOnly.SmallArenaStyles = Rooms.SmallArenaStyles;
 
-	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	TMap<ELevelRoomKind, int32> Styled;
-	TSet<const ULevelArenaStyle*> Seen;
+	const FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
+	TSet<const ULevelRoomStyle*> Seen;
 	for (int32 Seed = 1; Seed <= 20; ++Seed)
 	{
 		FLevelRoomLayout Layout;
@@ -56,44 +63,56 @@ bool FRunRoomStylesPickTest::RunTest(const FString& Parameters)
 		{
 			continue;
 		}
-		const TArray<const ULevelArenaStyle*> Styles = LevelRoomStyles::Pick(Biome, Layout);
+		const TArray<const ULevelRoomStyle*> Styles = LevelRoomStyles::Pick(Rooms, Layout);
 		if (!TestEqual(TEXT("A style per block"), Styles.Num(), Layout.Blocks.Num()))
 		{
 			return false;
 		}
-		TestTrue(TEXT("The same pick every time"), Styles == LevelRoomStyles::Pick(Biome, Layout));
-		const TArray<const ULevelArenaStyle*> ArenaStyles = LevelRoomStyles::Pick(ArenasOnly, Layout);
+		TestTrue(TEXT("The same pick every time"), Styles == LevelRoomStyles::Pick(Rooms, Layout));
+		const TArray<const ULevelRoomStyle*> ArenaStyles = LevelRoomStyles::Pick(ArenasOnly, Layout);
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{
-			const ELevelRoomKind Kind = Layout.Blocks[Block].Kind;
-			const ULevelArenaStyle* Style = Styles[Block];
+			const ULevelRoomStyle* Style = Styles[Block];
 			Seen.Add(Style);
-			switch (Kind)
+			switch (Layout.Blocks[Block].Kind)
 			{
 			case ELevelRoomKind::BigArena: TestTrue(TEXT("A big arena's style"), Big.Has(Style)); break;
 			case ELevelRoomKind::SmallArena: TestTrue(TEXT("A small arena's style"), Small.Has(Style)); break;
-			case ELevelRoomKind::Normal: TestTrue(TEXT("A normal room's style"), Normal.Has(Style)); break;
-			case ELevelRoomKind::Shop: TestTrue(TEXT("A shop's style"), Shop.Has(Style)); break;
-			case ELevelRoomKind::Secret: TestTrue(TEXT("A reward room's style"), Reward.Has(Style)); break;
-			default: TestNull(TEXT("Corridors and elevators keep the biome's look"), Style); break;
+			case ELevelRoomKind::Shop: TestTrue(TEXT("The shop style"), Style == Rooms.ShopStyle); break;
+			case ELevelRoomKind::Secret: TestTrue(TEXT("The reward room style"), Style == Rooms.RewardRoomStyle); break;
+			case ELevelRoomKind::Entrance:
+			case ELevelRoomKind::MainExit:
+			case ELevelRoomKind::BonusElevator: TestTrue(TEXT("The elevator style"), Style == Rooms.ElevatorStyle); break;
+			default: TestTrue(TEXT("Corridors (and normal rooms, until removed) take the corridor style"), Style == Rooms.CorridorStyle); break;
 			}
-			if (Style)
-			{
-				Styled.FindOrAdd(Kind)++;
-			}
-			// Arenas pick as before, whatever the other rooms' lists.
+			// Arenas pick as before, whatever the other kinds' styles.
 			TestEqual(TEXT("An arena's pick does not depend on the other rooms"), ArenaStyles[Block], Layout.Blocks[Block].IsArena() ? Style : nullptr);
 		}
 	}
-	for (const ELevelRoomKind Kind : {ELevelRoomKind::BigArena, ELevelRoomKind::Normal, ELevelRoomKind::Shop, ELevelRoomKind::Secret})
-	{
-		TestTrue(FString::Printf(TEXT("Rooms of kind %d got styles"), int32(Kind)), Styled.FindRef(Kind) > 0);
-	}
-	TestTrue(TEXT("Both weighted styles of a kind appear"), Seen.Contains(Normal.A) && Seen.Contains(Normal.B));
-	for (const FKindStyles* Kind : {&Big, &Small, &Normal, &Shop, &Reward})
-	{
-		TestFalse(TEXT("A zero weight style never"), Seen.Contains(Kind->Never));
-	}
+	TestTrue(TEXT("Both weighted styles of a kind appear"), Seen.Contains(Big.A) && Seen.Contains(Big.B));
+	TestFalse(TEXT("A zero weight style never"), Seen.Contains(Big.Never) || Seen.Contains(Small.Never));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunRoomStylesMaterialTest, "TypicalShooter.Run.RoomStyles.Material",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FRunRoomStylesMaterialTest::RunTest(const FString& Parameters)
+{
+	UMaterial* Master = NewObject<UMaterial>();
+	UMaterial* Override = NewObject<UMaterial>();
+	ULevelTheme* Theme = NewObject<ULevelTheme>();
+	Theme->ThemeMaterial = Master;
+	ULevelRoomStyle* Style = NewObject<ULevelRoomStyle>();
+	FLevelMaterialOverride& Floor = Style->MaterialOverrides.AddDefaulted_GetRef();
+	Floor.Role = ELevelTileRole::Floor;
+	Floor.Material = Override;
+	const auto Get = [Theme](const ULevelRoomStyle* Of, const ELevelTileRole Role) { return LevelRoomStyles::GetMaterial(Theme, Of, Role).Get(); };
+	TestTrue(TEXT("The style's override replaces the theme's material"), Get(Style, ELevelTileRole::Floor) == Override);
+	TestTrue(TEXT("Other structural roles: the theme's master material"), Get(Style, ELevelTileRole::Wall) == Master);
+	TestTrue(TEXT("No style: the theme's"), Get(nullptr, ELevelTileRole::Floor) == Master);
+	TestNull(TEXT("Decor keeps its own"), Get(Style, ELevelTileRole::Cover));
+	TestNull(TEXT("Niches keep their own lit props"), Get(Style, ELevelTileRole::Cover));
+	TestNull(TEXT("No theme, no override: the tile's own"), LevelRoomStyles::GetMaterial(nullptr, nullptr, ELevelTileRole::Wall).Get());
 	return true;
 }
 

@@ -26,11 +26,17 @@ TArray<const ULevelTile*> FLevelTileSetAssetEditor::GetListedTiles() const
 	TArray<const ULevelTile*> Tiles;
 	if (const ULevelTileSet* Set = GetSet())
 	{
-		for (const ULevelTile* Tile : Set->Tiles)
+		if (!Set->Roles.IsEmpty())
 		{
-			if (Tile)
+			for (const FLevelTileSetRole& Role : Set->Roles)
 			{
-				Tiles.Add(Tile);
+				for (const FLevelTileSetEntry& Entry : Role.Entries)
+				{
+					if (Entry.Tile)
+					{
+						Tiles.Add(Entry.Tile);
+					}
+				}
 			}
 		}
 	}
@@ -69,14 +75,24 @@ void FLevelTileSetAssetEditor::ShowAsset(FLevelTileEditorScene& InScene)
 	InScene.ShowTile(Selected.Get(), GetSet(), ELevelRoomKind::Corridor, 1);
 	if (List)
 	{
-		List->SetTiles(Tiles, Selected.Get());
+		if (const ULevelTileSet* Set = GetSet())
+		{
+			List->SetRoles(Set->Roles, Selected.Get());
+		}
+		else
+		{
+			List->SetTiles(Tiles, Selected.Get());
+		}
 	}
 }
 
 bool FLevelTileSetAssetEditor::IsShownObject(const UObject* Object) const
 {
 	const ULevelTileSet* Set = GetSet();
-	return Object && (Object == Set || (Set && Set->Tiles.Contains(Cast<ULevelTile>(Object))));
+	return Object && (Object == Set || (Set && Set->Roles.ContainsByPredicate([Object](const FLevelTileSetRole& Role)
+		{
+			return Role.Entries.ContainsByPredicate([Object](const FLevelTileSetEntry& Entry) { return Entry.Tile == Object; });
+		})));
 }
 
 void FLevelTileSetAssetEditor::GatherIssues(const FLevelTileEditorScene& InScene, TArray<FLevelTileIssue>& Out) const

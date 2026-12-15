@@ -1,0 +1,194 @@
+// Shared test biome (BiomeSettings R5): every room kind has a style, all styles share one tile set of plain static mesh
+// pieces for the base roles; tests change a role's prefab, add tiles or swap the arena style.
+
+#pragma once
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "CoreMinimal.h"
+#include "Engine/StaticMeshActor.h"
+#include "Enemies/EnemyCharacter.h"
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
+#include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
+
+namespace LevelBiomeTest
+{
+	inline ULevelTile* MakeTile(const ELevelTileRole Role, const TSoftClassPtr<AActor>& Prefab, const float Weight = 1.f,
+		const TArray<ELevelRoomKind>& Kinds = {})
+	{
+		ULevelTile* Tile = NewObject<ULevelTile>();
+		Tile->Role = Role;
+		Tile->Prefab = Prefab;
+		(void)Weight;
+		(void)Kinds;
+		return Tile;
+	}
+
+	/** The roles every room is built of. */
+	inline TArray<ELevelTileRole> GetBaseRoles()
+	{
+		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
+			ELevelTileRole::Cover, ELevelTileRole::Chamfer};
+	}
+
+	/** A tile per base role (a plain static mesh actor unless Prefabs gives one), then Extra. */
+	inline ULevelTileSet* MakeSet(const TMap<ELevelTileRole, TSoftClassPtr<AActor>>& Prefabs = {}, const TArray<const ULevelTile*>& Extra = {})
+	{
+		ULevelTileSet* Set = NewObject<ULevelTileSet>();
+		for (const ELevelTileRole Role : GetBaseRoles())
+		{
+			const TSoftClassPtr<AActor>* Prefab = Prefabs.Find(Role);
+			Set->AddTile(MakeTile(Role, Prefab ? *Prefab : TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass())));
+		}
+		for (const ULevelTile* Tile : Extra)
+		{
+			Set->AddTile(Tile);
+		}
+		return Set;
+	}
+
+	template <typename T>
+	T* MakeStyle(const ULevelTileSet* Set)
+	{
+		T* Style = NewObject<T>();
+		Style->TileSet = Set;
+		return Style;
+	}
+
+	/** One arena style in both arena lists, a style per other kind, all on Set (none = MakeSet()). */
+	inline ULevelBiome* MakeBiome(const ULevelTileSet* Set = nullptr)
+	{
+		Set = Set ? Set : MakeSet();
+		ULevelBiome* Biome = NewObject<ULevelBiome>();
+		Biome->Rooms.CorridorStyle = MakeStyle<ULevelCorridorStyle>(Set);
+		Biome->Rooms.ElevatorStyle = MakeStyle<ULevelElevatorStyle>(Set);
+		Biome->Rooms.ShopStyle = MakeStyle<ULevelShopStyle>(Set);
+		Biome->Rooms.RewardRoomStyle = MakeStyle<ULevelRoomStyle>(Set);
+		const ULevelArenaStyle* Arena = MakeStyle<ULevelArenaStyle>(Set);
+		Biome->Rooms.SmallArenaStyles = {{Arena, 1.f}};
+		Biome->Rooms.BigArenaStyles = {{Arena, 1.f}};
+		return Biome;
+	}
+
+	/** Every distinct style of the biome. */
+	inline TArray<ULevelRoomStyle*> GetStyles(const ULevelBiome& Biome)
+	{
+		TArray<ULevelRoomStyle*> Styles;
+		auto Add = [&Styles](const ULevelRoomStyle* Style)
+		{
+			if (Style)
+			{
+				Styles.AddUnique(const_cast<ULevelRoomStyle*>(Style));
+			}
+		};
+		Add(Biome.Rooms.CorridorStyle);
+		Add(Biome.Rooms.ElevatorStyle);
+		Add(Biome.Rooms.ShopStyle);
+		Add(Biome.Rooms.RewardRoomStyle);
+		for (const TArray<FLevelArenaStyleEntry>* List : {&Biome.Rooms.SmallArenaStyles, &Biome.Rooms.BigArenaStyles})
+		{
+			for (const FLevelArenaStyleEntry& Entry : *List)
+			{
+				Add(Entry.Style);
+			}
+		}
+		return Styles;
+	}
+
+	/** The biome's (first) arena style, to change. */
+	inline ULevelArenaStyle& GetArenaStyle(const ULevelBiome& Biome)
+	{
+		return *const_cast<ULevelArenaStyle*>(Biome.Rooms.SmallArenaStyles[0].Style.Get());
+	}
+
+	inline ULevelShopStyle& GetShopStyle(const ULevelBiome& Biome)
+	{
+		return *const_cast<ULevelShopStyle*>(Biome.Rooms.ShopStyle.Get());
+	}
+
+	inline ULevelElevatorStyle& GetElevatorStyle(const ULevelBiome& Biome)
+	{
+		return *const_cast<ULevelElevatorStyle*>(Biome.Rooms.ElevatorStyle.Get());
+	}
+
+	inline ULevelCorridorStyle& GetCorridorStyle(const ULevelBiome& Biome)
+	{
+		return *const_cast<ULevelCorridorStyle*>(Biome.Rooms.CorridorStyle.Get());
+	}
+
+	/** Every arena of the biome fights one wave of one Class enemy. */
+	inline ULevelEncounter* SetOneEnemyEncounter(const ULevelBiome& Biome, const TSubclassOf<AEnemyCharacter> Class)
+	{
+		ULevelEncounter* Encounter = NewObject<ULevelEncounter>();
+		FLevelEncounterEnemy Enemy;
+		Enemy.EnemyClass = Class;
+		Encounter->Enemies = {Enemy};
+		Encounter->MinWaves = Encounter->MaxWaves = 1;
+		Encounter->MaxEnemiesPerWave = 1;
+		FRichCurve* Curve = Encounter->WaveBudget.GetRichCurve();
+		Curve->Reset();
+		Curve->AddKey(1.f, 1.f);
+		for (const TArray<FLevelArenaStyleEntry>* List : {&Biome.Rooms.SmallArenaStyles, &Biome.Rooms.BigArenaStyles})
+		{
+			for (const FLevelArenaStyleEntry& Entry : *List)
+			{
+				const_cast<ULevelArenaStyle*>(Entry.Style.Get())->Encounter = Encounter;
+			}
+		}
+		return Encounter;
+	}
+
+	/** Every style of the biome on Set. */
+	inline void SetTileSet(const ULevelBiome& Biome, const ULevelTileSet* Set)
+	{
+		for (ULevelRoomStyle* Style : GetStyles(Biome))
+		{
+			Style->TileSet = Set;
+		}
+	}
+
+	/** Set (with plain tiles added for the base roles it lacks) on every style of the biome: the old biome-wide tile set. */
+	inline void UseTileSet(const ULevelBiome& Biome, ULevelTileSet* Set, const TMap<ELevelTileRole, TSoftClassPtr<AActor>>& Prefabs = {})
+	{
+		for (const ELevelTileRole Role : GetBaseRoles())
+		{
+			// A tile for any room kind; kind-filtered tiles alone leave the other rooms without one.
+			if (!Set->GetTiles().ContainsByPredicate([Role](const ULevelTile* Tile) { return Tile && Tile->Role == Role; }))
+			{
+				const TSoftClassPtr<AActor>* Prefab = Prefabs.Find(Role);
+				Set->AddTile(MakeTile(Role, Prefab ? *Prefab : TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass())));
+			}
+		}
+		SetTileSet(Biome, Set);
+	}
+
+	/** Tiles added to every set the biome's styles use. */
+	inline void AddTiles(const ULevelBiome& Biome, const TArray<const ULevelTile*>& Tiles)
+	{
+		TArray<ULevelTileSet*> Sets;
+		for (const ULevelRoomStyle* Style : GetStyles(Biome))
+		{
+			if (Style->TileSet)
+			{
+				Sets.AddUnique(const_cast<ULevelTileSet*>(Style->TileSet.Get()));
+			}
+		}
+		for (ULevelTileSet* Set : Sets)
+		{
+			for (const ULevelTile* Tile : Tiles)
+			{
+				Set->AddTile(Tile);
+			}
+		}
+	}
+}
+
+#endif

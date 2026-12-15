@@ -12,11 +12,11 @@
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 #include "LevelTileEditor/LevelTileAssetEditor.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
 #include "LevelTileEditor/LevelTileSetAssetEditor.h"
-#include "LevelTileEditor/LevelTileStyleAssetEditor.h"
+#include "LevelTileEditor/LevelThemeAssetEditor.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Subsystems/AssetEditorSubsystem.h"
@@ -39,7 +39,7 @@ namespace LevelTileEditorScreenshotsTest
 		const TSharedPtr<SDockTab> Owner = Editor.GetTabManager()->GetOwnerTab();
 		const TSharedPtr<SWindow> Window = Owner ? Owner->GetParentWindow() : nullptr;
 		TArray<FColor> Colors;
-		FIntVector Size;
+	FIntVector Size = FIntVector::ZeroValue;
 		if (!Window || !FSlateApplication::Get().TakeScreenshot(Window.ToSharedRef(), Colors, Size))
 		{
 			Test.AddWarning(FString::Printf(TEXT("No shot of %s"), Name));
@@ -68,25 +68,25 @@ bool FLevelTileEditorScreenshotsTest::RunTest(const FString& Parameters)
 	using namespace LevelTileEditorScreenshotsTest;
 	ULevelTile* Tile = LoadObject<ULevelTile>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_Tile_Ramp.DA_Tile_Ramp"));
 	ULevelTileSet* Set = LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"));
-	ULevelTileStyle* Style = LoadObject<ULevelTileStyle>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_TileStyle_Foundry.DA_TileStyle_Foundry"));
-	if (!TestNotNull(TEXT("Grey ramp tile"), Tile) || !TestNotNull(TEXT("Grey set"), Set) || !TestNotNull(TEXT("Foundry style"), Style))
+	ULevelTheme* Style = LoadObject<ULevelTheme>(nullptr, TEXT("/Game/LevelGen/Run/DA_Theme_Foundry.DA_Theme_Foundry"));
+	if (!TestNotNull(TEXT("Grey ramp tile"), Tile) || !TestNotNull(TEXT("Grey set"), Set) || !TestNotNull(TEXT("Foundry theme"), Style))
 	{
 		return false;
 	}
 
 	FLevelTileAssetEditor* TileEditor = Open<FLevelTileAssetEditor>(Tile, FLevelTileAssetEditor::ToolkitName);
 	FLevelTileSetAssetEditor* SetEditor = Open<FLevelTileSetAssetEditor>(Set, FLevelTileSetAssetEditor::ToolkitName);
-	FLevelTileStyleAssetEditor* StyleEditor = Open<FLevelTileStyleAssetEditor>(Style, FLevelTileStyleAssetEditor::ToolkitName);
+	FLevelThemeAssetEditor* StyleEditor = Open<FLevelThemeAssetEditor>(Style, FLevelThemeAssetEditor::ToolkitName);
 	if (!TestTrue(TEXT("All three open in their editors"), TileEditor && SetEditor && StyleEditor))
 	{
 		return false;
 	}
 	TestTrue(TEXT("The grey ramp has no issues"), TileEditor->GetIssues().IsEmpty());
-	TestEqual(TEXT("The grey set lists all its tiles"), SetEditor->GetListedTiles().Num(), Set->Tiles.Num());
-	TestTrue(TEXT("... the grey set is not empty"), Set->Tiles.Num() >= 18);
+	TestEqual(TEXT("The grey set lists all its tiles"), SetEditor->GetListedTiles().Num(), Set->GetTiles().Num());
+	TestTrue(TEXT("... the grey set is not empty"), Set->GetTiles().Num() >= 16);
 	TestTrue(TEXT("... and shows one"), SetEditor->GetSelectedTile() != nullptr);
 	const ALevelStylePreview* Preview = StyleEditor->GetScene().GetStylePreview();
-	TestTrue(TEXT("The foundry style is shown on the mini layout"), Preview && Preview->GetPieces().Num() > 50);
+	TestTrue(TEXT("The foundry theme is shown on the mini layout"), Preview && Preview->GetPieces().Num() > 50);
 
 	auto CloseAll = [Tile, Set, Style]
 	{
@@ -101,7 +101,7 @@ bool FLevelTileEditorScreenshotsTest::RunTest(const FString& Parameters)
 		return true;
 	}
 	// One window at a time: bring it to the front, let its realtime viewport draw, take the shot.
-	const TPair<FLevelTileEditorToolkit*, const TCHAR*> Shots[] = {{TileEditor, TEXT("Tile")}, {SetEditor, TEXT("Set")}, {StyleEditor, TEXT("Style")}};
+	const TPair<FLevelTileEditorToolkit*, const TCHAR*> Shots[] = {{TileEditor, TEXT("Tile")}, {SetEditor, TEXT("Set")}, {StyleEditor, TEXT("Theme")}};
 	for (const TPair<FLevelTileEditorToolkit*, const TCHAR*>& Shot : Shots)
 	{
 		FLevelTileEditorToolkit* Editor = Shot.Key;

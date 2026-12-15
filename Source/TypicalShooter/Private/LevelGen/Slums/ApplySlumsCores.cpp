@@ -40,11 +40,9 @@ namespace SlumsCoresImpl
 		ULevelCoreTile* Core = HudAssetPackages::FindOrCreate<ULevelCoreTile>(SlumsContent::AssetPath(TEXT("Tiles/DA_Tile_Slums_Core_") + Name));
 		Core->Prefab = TSoftClassPtr<AActor>(Prefab);
 		Core->Weight = 1.f;
-		Core->Layers = 0;
 		Core->RoomKinds = Entry ? Entry->Kinds : TArray<ELevelRoomKind>();
 		Core->Footprint = Entry ? Entry->Footprint : TArray<FHhAxialCoord>();
 		Core->bAllowsDoorCells = Entry && Entry->bAllowsDoorCells;
-		Core->Styles.Reset();
 		HudAssetPackages::Save(*Core);
 		return Core;
 	}

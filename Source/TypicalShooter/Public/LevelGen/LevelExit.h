@@ -4,7 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "InteractionComponent.h"
 #include "LevelGen/LevelParams.h"
 #include "LevelExit.generated.h"
@@ -19,7 +19,7 @@ class UTextRenderComponent;
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelExitUsed, const class ALevelExit*);
 
 UCLASS()
-class TYPICALSHOOTER_API ALevelExit : public AActor, public IPlayerInteractive
+class TYPICALSHOOTER_API ALevelExit : public ALevelTilePrefabActor, public IPlayerInteractive
 {
 	GENERATED_BODY()
 

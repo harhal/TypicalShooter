@@ -8,7 +8,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "LevelGen/GreyBox/LevelGreyProp.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 
 namespace LevelTilesKitPartsTest
 {
@@ -43,8 +43,8 @@ bool FLevelTilesKitPartsBuiltTest::RunTest(const FString& Parameters)
 	}
 	Spheres.Sort([](const UStaticMeshComponent& A, const UStaticMeshComponent& B) { return A.GetRelativeLocation().Z < B.GetRelativeLocation().Z; });
 	TestTrue(TEXT("The part stands where it is placed"), Spheres[0]->GetRelativeTransform().Equals(Placed));
-	TestTrue(TEXT("A kept part is tagged"), Spheres[0]->ComponentHasTag(FLevelVisualTheme::KeepMaterialTag));
-	TestFalse(TEXT("A themed part is not tagged"), Spheres[1]->ComponentHasTag(FLevelVisualTheme::KeepMaterialTag));
+	TestTrue(TEXT("A kept part is tagged"), Spheres[0]->ComponentHasTag(FLevelThemeColors::KeepMaterialTag));
+	TestFalse(TEXT("A themed part is not tagged"), Spheres[1]->ComponentHasTag(FLevelThemeColors::KeepMaterialTag));
 	TestEqual(TEXT("A colliding part blocks"), Spheres[0]->GetCollisionEnabled(), ECollisionEnabled::QueryAndPhysics);
 	TestEqual(TEXT("A part without collision does not"), Spheres[1]->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 

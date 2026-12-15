@@ -5,7 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Editor.h"
-#include "LevelGen/GreyBox/LevelGreyStripe.h"
+#include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
@@ -41,11 +41,13 @@ bool FLevelTileEditorSetEditorTest::RunTest(const FString& Parameters)
 	using namespace LevelTileSetEditorTest;
 	UPackage* Package = CreatePackage(TEXT("/Temp/LevelTileSetEditorTest/DA_TileSet_Test"));
 	ULevelTileSet* Set = NewObject<ULevelTileSet>(Package, TEXT("DA_TileSet_Test"), RF_Public | RF_Standalone | RF_Transactional);
-	ULevelTile* Stripe = MakeTile(Set, ELevelTileRole::Stripe, ALevelGreyStripe::StaticClass());
+	ULevelTile* Cover = MakeTile(Set, ELevelTileRole::Cover, ALevelCover::StaticClass());
 	ULevelTile* Floor = MakeTile(Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
 	ULevelTile* ArenaFloor = MakeTile(Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
-	ArenaFloor->RoomKinds = {ELevelRoomKind::BigArena};
-	Set->Tiles = {Stripe, nullptr, Floor, ArenaFloor};
+	Set->AddTile(Cover);
+	Set->AddTile(Floor);
+	Set->AddTile(ArenaFloor);
+	Set->Roles.FindByPredicate([](const FLevelTileSetRole& Role) { return Role.Role == ELevelTileRole::Cover; })->Entries.AddDefaulted();
 
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Set);
@@ -60,12 +62,12 @@ bool FLevelTileEditorSetEditorTest::RunTest(const FString& Parameters)
 
 	const TArray<const ULevelTile*> Listed = Editor->GetListedTiles();
 	TestEqual(TEXT("Every tile is listed, empty entries are not"), Listed.Num(), 3);
-	TestTrue(TEXT("... by role (floors before stripes)"), Listed.Num() == 3 && Listed[0]->Role == ELevelTileRole::Floor && Listed[2] == Stripe);
+	TestTrue(TEXT("... by role (floors before covers)"), Listed.Num() == 3 && Listed[0]->Role == ELevelTileRole::Floor && Listed[2] == Cover);
 	TestTrue(TEXT("The first one is shown"), Editor->GetSelectedTile() == Listed[0] && Editor->GetScene().GetTilePreview()->Tile == Listed[0]);
 
-	Editor->SelectTile(Stripe);
+	Editor->SelectTile(Cover);
 	const AActor* Shown = Editor->GetScene().GetTilePreview()->GetPrefabActor();
-	TestTrue(TEXT("A chosen tile is shown"), Shown && Shown->IsA<ALevelGreyStripe>());
+	TestTrue(TEXT("A chosen tile is shown"), Shown && Shown->IsA<ALevelCover>());
 	const int32 SetIssues = LevelTileValidation::CheckSet(*Set).Num();
 	TestTrue(TEXT("The set has issues (an empty entry, roles without a general tile)"), SetIssues > 0);
 	TestEqual(TEXT("Issues: the set's and the shown tile's"), Editor->GetIssues().Num(), SetIssues + Editor->GetScene().GetIssues().Num());

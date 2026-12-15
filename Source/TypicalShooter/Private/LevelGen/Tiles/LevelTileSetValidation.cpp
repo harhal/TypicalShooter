@@ -4,19 +4,14 @@
 
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 #include "Misc/DataValidation.h"
 
 namespace LevelTileSetValidationPrivate
 {
 	/** Every piece of the builder has one of these; railings, grates and niches have grey defaults or are optional. */
-	const ELevelTileRole RequiredRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Ramp, ELevelTileRole::Wall, ELevelTileRole::Doorway,
-		ELevelTileRole::Stripe, ELevelTileRole::DoorStripe, ELevelTileRole::Chamfer};
-
-	const ELevelTileRole AllRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Ramp, ELevelTileRole::Wall, ELevelTileRole::Doorway,
-		ELevelTileRole::Stripe, ELevelTileRole::DoorStripe, ELevelTileRole::Chamfer, ELevelTileRole::Railing, ELevelTileRole::Grate,
-		ELevelTileRole::Niche, ELevelTileRole::Decor, ELevelTileRole::Pillar, ELevelTileRole::WallNiche, ELevelTileRole::Core,
-		ELevelTileRole::SpawnPoint, ELevelTileRole::RewardPoint, ELevelTileRole::CornerDecor};
+	const ELevelTileRole RequiredRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
+		ELevelTileRole::Cover, ELevelTileRole::Chamfer};
 
 	FString GetRoleName(const ELevelTileRole Role)
 	{
@@ -25,19 +20,17 @@ namespace LevelTileSetValidationPrivate
 
 	bool HasGeneralTile(const ULevelTileSet& Set, const ELevelTileRole Role)
 	{
-		return Set.Tiles.ContainsByPredicate([Role](const ULevelTile* Tile)
-		{
-			return Tile && Tile->Role == Role && Tile->Weight > 0.f && Tile->RoomKinds.IsEmpty() && Tile->Layers == 0;
-		});
+		const FLevelTileSetRole* Group = Set.Roles.FindByPredicate([Role](const FLevelTileSetRole& Candidate) { return Candidate.Role == Role; });
+		return Group && Group->Entries.ContainsByPredicate([](const FLevelTileSetEntry& Entry) { return Entry.Tile && Entry.Weight > 0.f; });
 	}
 
 	/** Colour parameters the theme sets. */
-	TArray<FName> GetSetColors(const FLevelVisualTheme& Theme)
+	TArray<FName> GetSetColors(const FLevelThemeColors& Theme)
 	{
 		TArray<FName> Names;
-		if (Theme.bBaseColor) { Names.Add(FLevelVisualTheme::BaseParameter); }
-		if (Theme.bAccentColor) { Names.Add(FLevelVisualTheme::AccentParameter); }
-		if (Theme.bEmissiveColor) { Names.Add(FLevelVisualTheme::EmissiveParameter); }
+		if (Theme.bBaseColor) { Names.Add(FLevelThemeColors::BaseParameter); }
+		if (Theme.bAccentColor) { Names.Add(FLevelThemeColors::AccentParameter); }
+		if (Theme.bEmissiveColor) { Names.Add(FLevelThemeColors::EmissiveParameter); }
 		return Names;
 	}
 }
@@ -46,10 +39,21 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 {
 	using namespace LevelTileSetValidationPrivate;
 	TArray<FLevelTileIssue> Issues;
-	const int32 Empty = Set.Tiles.FilterByPredicate([](const ULevelTile* Tile) { return Tile == nullptr; }).Num();
+	int32 Empty = 0;
+	for (const FLevelTileSetRole& Role : Set.Roles)
+	{
+		Empty += Role.Entries.FilterByPredicate([](const FLevelTileSetEntry& Entry) { return !Entry.Tile; }).Num();
+		for (const FLevelTileSetEntry& Entry : Role.Entries)
+		{
+			if (Entry.Tile && Entry.Weight <= 0.f)
+			{
+				Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s has weight 0 and is never picked."), *Entry.Tile->GetName())});
+			}
+		}
+	}
 	if (Empty > 0)
 	{
-		Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%d empty entries in Tiles."), Empty)});
+		Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%d empty entries in role groups."), Empty)});
 	}
 	TArray<FString> Missing;
 	for (const ELevelTileRole Role : RequiredRoles)
@@ -60,40 +64,35 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 		}
 	}
 	// Enemies appear only at spawn points (LevelGenerationRules B6), of the spawn tiles: without one the grey hatch stands in.
-	if (!Set.Tiles.ContainsByPredicate([](const ULevelTile* Tile) { return Tile && Tile->Role == ELevelTileRole::SpawnPoint && Tile->Weight > 0.f; }))
+	const bool bHasSpawnPoint = HasGeneralTile(Set, ELevelTileRole::SpawnPoint);
+	if (!bHasSpawnPoint)
 	{
 		Issues.Add({ELevelTileIssueSeverity::Warning, TEXT("No Spawn Point tile: enemies appear from the grey spawn hatch on arenas (LevelGenerationRules B4a).")});
 	}
 	if (!Missing.IsEmpty())
 	{
 		Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(
-			TEXT("No general tile (without filters) for %s: such pieces come from the biome's fields."), *FString::Join(Missing, TEXT(", ")))});
+			TEXT("No usable tile for %s: such pieces are left out of rooms of this set."), *FString::Join(Missing, TEXT(", ")))});
 	}
 	return Issues;
 }
 
-TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelTileStyle& Style)
+TArray<FLevelTileIssue> LevelTileValidation::CheckTheme(const ULevelTheme& Theme)
 {
 	using namespace LevelTileSetValidationPrivate;
 	TArray<FLevelTileIssue> Issues;
-	const TArray<FName> Colors = GetSetColors(Style.Theme);
-	TSet<const UMaterialInterface*> Checked;
-	for (const ELevelTileRole Role : AllRoles)
+	const UMaterialInterface* Material = Theme.ThemeMaterial.LoadSynchronous();
+	if (!Material)
 	{
-		const UMaterialInterface* Material = Style.Theme.GetMaterial(Role).LoadSynchronous();
-		if (!Material || Checked.Contains(Material))
+		return Issues;
+	}
+	for (const FName Color : GetSetColors(Theme.Colors))
+	{
+		FLinearColor Value;
+		if (!Material->GetVectorParameterValue(FHashedMaterialParameterInfo(Color), Value))
 		{
-			continue;
-		}
-		Checked.Add(Material);
-		for (const FName Color : Colors)
-		{
-			FLinearColor Value;
-			if (!Material->GetVectorParameterValue(FHashedMaterialParameterInfo(Color), Value))
-			{
-				Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("Material %s (%s) has no vector parameter %s: the style's colour does not reach it."),
-					*Material->GetName(), *GetRoleName(Role), *Color.ToString())});
-			}
+			Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("Material %s has no vector parameter %s: the theme's colour does not reach it."),
+				*Material->GetName(), *Color.ToString())});
 		}
 	}
 	return Issues;
@@ -125,8 +124,8 @@ EDataValidationResult ULevelTileSet::IsDataValid(FDataValidationContext& Context
 	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckSet(*this), Context));
 }
 
-EDataValidationResult ULevelTileStyle::IsDataValid(FDataValidationContext& Context) const
+EDataValidationResult ULevelTheme::IsDataValid(FDataValidationContext& Context) const
 {
-	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckStyle(*this), Context));
+	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckTheme(*this), Context));
 }
 #endif

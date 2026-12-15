@@ -11,6 +11,7 @@
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 
 void ALevelRoomsBuilder::SetUpArenas()
@@ -52,7 +53,7 @@ void ALevelRoomsBuilder::SetUpBlockArenas()
 TArray<FLevelCell> ALevelRoomsBuilder::GetArenaWallCells() const
 {
 	TArray<FLevelCell> Cells;
-	for (const TArray<FArenaWallSpot>* Spots : {&ArenaDecor, &FreeArenaWalls})
+	for (const TArray<FArenaWallSpot>* Spots : {&FreeArenaWalls})
 	{
 		for (const FArenaWallSpot& Spot : *Spots)
 		{
@@ -60,6 +61,12 @@ TArray<FLevelCell> ALevelRoomsBuilder::GetArenaWallCells() const
 		}
 	}
 	return Cells;
+}
+
+TSubclassOf<AEnemyCharacter> ALevelRoomsBuilder::GetBossClass() const
+{
+	const ULevelElevatorStyle* Style = Biome ? Biome->Rooms.ElevatorStyle.Get() : nullptr;
+	return Style ? Style->BossClass.LoadSynchronous() : nullptr;
 }
 
 ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Random, FRandomStream& StyleRandom, const bool bOnlyFollowUps)
@@ -74,13 +81,9 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	}
 	Arena->Geometry = Geometry;
 	Arena->SpawnPoints = GetSpawnPoints(Block);
-	const TArray<FLevelArenaWaves>& Pool = Biome->Rooms.ArenaWavePool;
-	// Rolled for every arena, so the picks do not depend on an empty pool.
-	const int32 Pick = Random.RandRange(0, FMath::Max(0, Pool.Num() - 1));
-	if (Pool.IsValidIndex(Pick))
-	{
-		Arena->Waves = Pool[Pick].Waves;
-	}
+	Arena->bOnlyFollowUps = bOnlyFollowUps;
+	// Kept so the stream stays as it was (the waves come from the arena style's encounter).
+	Random.RandRange(0, 0);
 	ApplyArenaStyle(*Arena, Block, StyleRandom);
 	for (const int32 DoorIndex : Layout.GetDoorsOf(Block))
 	{
@@ -102,7 +105,6 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 			Arena->Rewards.Add({GetRewardLocation(Index), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index)});
 		}
 	}
-	Arena->bOnlyFollowUps = bOnlyFollowUps;
 	Arena->LootTable = Biome->LootTable;
 	Arena->LootLevel = GetLootLevel();
 	Arena->EnemyLevel = GetEnemyLevel();
@@ -131,9 +133,9 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 		return IsValid(Item) && Item->GetActorLocation().Equals(Transform.GetLocation(), 1.0);
 	});
 	Elevator->Cab = Cab ? Cab->Get() : nullptr;
-	Elevator->BossClass = Biome->Rooms.BossClass.LoadSynchronous();
+	Elevator->BossClass = GetBossClass();
 	// Kept so the stream stays as it was (the extra wave is the elevator puzzle's follow-up now).
-	Random.RandRange(0, FMath::Max(0, Biome->Rooms.ArenaWavePool.Num() - 1));
+	Random.RandRange(0, 0);
 	const int32 RewardIndex = Layout.Rewards.IndexOfByPredicate([&Spot](const FLevelRewardSpot& Reward)
 	{
 		return Reward.Block == Spot.Arena && Reward.Kind == ELevelRewardKind::Elevator;

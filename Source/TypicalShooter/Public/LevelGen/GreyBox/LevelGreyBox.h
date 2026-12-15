@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/GreyBox/LevelKitPart.h"
 #include "LevelGreyBox.generated.h"
 
@@ -12,7 +12,7 @@ class UStaticMesh;
 class UStaticMeshComponent;
 
 UCLASS(Abstract)
-class TYPICALSHOOTER_API ALevelGreyBox : public AActor
+class TYPICALSHOOTER_API ALevelGreyBox : public ALevelTilePrefabActor
 {
 	GENERATED_BODY()
 

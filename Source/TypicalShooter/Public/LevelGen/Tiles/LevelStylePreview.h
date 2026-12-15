@@ -1,5 +1,5 @@
-// A style on the tile workshop map (LevelTiles R8): builds the mini layout (LevelStylePreviewLayout) from a tile set and
-// a style with the level builder's own piece spawner, on the preview's transform. The pieces are transient (not saved).
+// A theme on the tile workshop map (LevelTiles R8): builds the mini layout (LevelStylePreviewLayout) from a tile set and
+// a level theme with the level builder's own piece spawner, on the preview's transform. The pieces are transient (not saved).
 
 #pragma once
 
@@ -9,7 +9,7 @@
 
 class ULevelBiome;
 class ULevelTileSet;
-class ULevelTileStyle;
+class ULevelTheme;
 
 UCLASS(PrioritizeCategories = "Style Preview", HideCategories = (Rendering, Physics, Collision, Input, HLOD, Networking, Replication, Cooking, WorldPartition, DataLayers, LevelInstance, ChildActorComponent, Lighting, LOD))
 class TYPICALSHOOTER_API ALevelStylePreview : public AActor
@@ -19,17 +19,17 @@ class TYPICALSHOOTER_API ALevelStylePreview : public AActor
 public:
 	ALevelStylePreview();
 
-	/** Biome whose rooms part supplies what the set lacks (its fields, niche settings) and the theme without a style. */
+	/** Biome whose theme and corridor style's tiles stand in for unset fields. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Style Preview")
 	TObjectPtr<const ULevelBiome> Biome;
 
-	/** Tiles to build with; none = the biome's set. */
+	/** Tiles to build with; none = the biome's corridor style's. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Style Preview")
 	TObjectPtr<const ULevelTileSet> TileSet;
 
-	/** Theme of the pieces; none = the biome's. */
+	/** Look of the pieces; none = the biome's theme. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Style Preview")
-	TObjectPtr<const ULevelTileStyle> Style;
+	TObjectPtr<const ULevelTheme> Theme;
 
 	/** Picks the tile variants and niches. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Style Preview")

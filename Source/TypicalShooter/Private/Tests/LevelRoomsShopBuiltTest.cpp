@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "InventoryComponent.h"
 #include "LootTestFixture.h"
 #include "ShootingTestFixture.h"
@@ -19,15 +20,7 @@ namespace LevelRoomsShopBuiltTest
 {
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = NewObject<ULevelBiome>();
-		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
-		Biome->Rooms.Floor = Piece;
-		Biome->Rooms.Ramp = Piece;
-		Biome->Rooms.Wall = Piece;
-		Biome->Rooms.Doorway = Piece;
-		Biome->Rooms.Stripe = Piece;
-		Biome->Rooms.DoorStripe = Piece;
-		Biome->Rooms.Chamfer = Piece;
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
 		ULootTable* Table = NewObject<ULootTable>(Biome);
 		Table->ItemCount = FLootIntRange(1, 1);
 		Table->JunkCount = FLootIntRange(2, 2);
@@ -71,7 +64,7 @@ bool FLevelRoomsShopBuiltTest::RunTest(const FString& Parameters)
 	const ULevelBiome* Biome = MakeBiome();
 	ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Biome, true);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
-	const FLevelShopBiome& Shop = Biome->Rooms.Shop;
+	const ULevelShopStyle& Shop = *Biome->Rooms.ShopStyle;
 	const int32 ShopBlock = Layout.Blocks.IndexOfByPredicate([](const FLevelBlock& Block) { return Block.Kind == ELevelRoomKind::Shop; });
 	if (!TestNotEqual(TEXT("The level has a shop"), ShopBlock, int32(INDEX_NONE))
 		|| !TestEqual(TEXT("An item, the batteries and a soul on offer"), Builder->GetShopOffers().Num(), 1 + Shop.BatteryOffers + 1))

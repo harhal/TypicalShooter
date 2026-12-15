@@ -10,7 +10,6 @@
 ALevelCover::ALevelCover()
 {
 	bReplicates = true;
-	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
 	Body->SetupAttachment(RootComponent);
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(TEXT("/Engine/BasicShapes/Cube.Cube"));

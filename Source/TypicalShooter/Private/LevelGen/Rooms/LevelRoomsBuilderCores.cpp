@@ -9,6 +9,7 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -21,12 +22,14 @@ bool ALevelRoomsBuilder::IsCoreCell(const FLevelCell& Cell) const
 void ALevelRoomsBuilder::PlaceCores()
 {
 	Cores.Reset();
-	const ULevelTileSet* TileSet = Biome->Rooms.TileSet;
-	for (const ULevelTile* Tile : TileSet ? TileSet->Tiles : TArray<TObjectPtr<const ULevelTile>>())
+	for (const ULevelTileSet* TileSet : LevelRoomStyles::GetAllTileSets(Biome->Rooms))
 	{
-		if (const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Tile))
+		for (const ULevelTile* Tile : TileSet->GetTiles())
 		{
-			Cores.Add(Core);
+			if (const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Tile))
+			{
+				Cores.AddUnique(Core);
+			}
 		}
 	}
 	const int32 CoreSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomCores"));
@@ -55,8 +58,7 @@ void ALevelRoomsBuilder::SpawnCores()
 			{
 				CoreRewardPoints.FindOrAdd(Placement.Block).Add((Point * Actor->GetActorTransform()).GetLocation());
 			}
-			const ULevelArenaStyle* Style = GetRoomStyle(Placement.Block);
-			FLevelPieceSpawner::ApplyColors(*Actor, GetRoomTheme(Style));
+			FLevelPieceSpawner::ApplyColors(*Actor, GetThemeColors());
 		}
 	}
 }

@@ -4,10 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "LevelGen/LevelBiome.h"
-#include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Tiles/LevelTile.h"
-#include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelBiomeTestFixture.h"
 #include "LevelGen/Tiles/LevelTriggerSlotComponent.h"
 #include "PuzzleSlotsTestDecor.generated.h"
 
@@ -31,23 +28,29 @@ public:
 	TObjectPtr<ULevelTriggerSlotComponent> Slot;
 };
 
+#if WITH_DEV_AUTOMATION_TESTS
+
 namespace PuzzleSlotsTestDecor
 {
 	/**
-	 * Gives every arena of Biome one decor per cell with a slot for any trigger (puzzles need slots, LevelGenerationRules
-	 * B8): Style (made if null) gets the decor set and goes on the big and small arenas.
+	 * Gives every arena of Biome a slot-bearing floor tile (puzzles need slots, LevelGenerationRules
+	 * B8): Style (made if null, keeping the arenas' encounter) gets the base tiles plus this tile and goes on the big and
+	 * small arenas.
 	 */
 	inline ULevelArenaStyle* AddSlotDecor(ULevelBiome& Biome, ULevelArenaStyle* Style = nullptr)
 	{
-		ULevelTileSet* Set = NewObject<ULevelTileSet>(&Biome);
-		ULevelTile* Tile = NewObject<ULevelTile>(Set);
-		Tile->Role = ELevelTileRole::Decor;
-		Tile->Prefab = APuzzleSlotsTestDecor::StaticClass();
-		Set->Tiles.Add(Tile);
-		Style = Style ? Style : NewObject<ULevelArenaStyle>(&Biome);
+		const ULevelArenaStyle* Old = Biome.Rooms.SmallArenaStyles.IsEmpty() ? nullptr : Biome.Rooms.SmallArenaStyles[0].Style.Get();
+		const TSoftClassPtr<AActor> SlotTile(APuzzleSlotsTestDecor::StaticClass());
+		const ULevelTileSet* Set = LevelBiomeTest::MakeSet({}, {LevelBiomeTest::MakeTile(ELevelTileRole::Floor, SlotTile)});
+		if (!Style)
+		{
+			Style = NewObject<ULevelArenaStyle>(&Biome);
+			Style->Encounter = Old ? Old->Encounter : nullptr;
+		}
 		Style->TileSet = Set;
-		Style->MinDecorPerCell = Style->MaxDecorPerCell = 1;
 		Biome.Rooms.BigArenaStyles = Biome.Rooms.SmallArenaStyles = {{Style, 1.f}};
 		return Style;
 	}
 }
+
+#endif

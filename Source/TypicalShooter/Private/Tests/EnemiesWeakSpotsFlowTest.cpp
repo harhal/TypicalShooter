@@ -149,7 +149,7 @@ namespace EnemiesWeakSpotsFlowTest
 		UGameViewportClient* Viewport = World ? World->GetGameViewport() : nullptr;
 		const TSharedPtr<SViewport> Widget = Viewport ? Viewport->GetGameViewportWidget() : nullptr;
 		TArray<FColor> Pixels;
-		FIntVector Size;
+		FIntVector Size = FIntVector::ZeroValue;
 		if (Widget.IsValid() && FSlateApplication::Get().TakeScreenshot(Widget.ToSharedRef(), Pixels, Size))
 		{
 			for (FColor& Pixel : Pixels)

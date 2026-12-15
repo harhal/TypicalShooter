@@ -46,13 +46,41 @@ namespace LevelGenContent
 	bool MakeMap(const TCHAR* Path, UClass* BuilderClass, const FVector& NavCenter, TFunctionRef<bool(AActor&)> Configure);
 }
 
+class AArenaPuzzleTrigger;
+class AEnemyCharacter;
 class ULevelBiome;
+class ULevelRoomStyle;
+class ULevelTheme;
+class ULevelTile;
+class ULevelTileSet;
+class UMaterialInterface;
 class URunDefinition;
+enum class ELevelRoomKind : uint8;
+enum class ELevelTileRole : uint8;
+
+/** The grey box room pieces (LevelRooms R14, R21) the grey tiles are made of. */
+struct FLevelGreyPieces
+{
+	TSoftClassPtr<AActor> Floor;
+	/** Elevator, wall, doorway and chamfer pieces. */
+	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> Pieces;
+	/** A stronger BP_Enemy: the bonus elevators' boss. */
+	UClass* Boss = nullptr;
+};
+
+namespace LevelGenContent
+{
+	/** Materials laid over a style's theme by role (BiomeSettings R4). */
+	void SetMaterialOverrides(ULevelRoomStyle& Style, const TArray<TPair<ELevelTileRole, UMaterialInterface*>>& Materials);
+
+	/** The asset at Path made again as T, its properties copied from Source (a biome's style in another biome's tiles). */
+	UObject* CopyAsset(const UObject& Source, const FString& Path);
+}
 
 namespace LevelRoomsContent
 {
-	/** Fills Biome.Rooms (grey box pieces, arena waves, boss stub) and saves it. */
-	void FillBiome(ULevelBiome& Biome);
+	/** The grey box room pieces and the boss stub. */
+	FLevelGreyPieces MakePieces();
 
 	/** Creates / updates the map Lvl_Rooms: its builder plays Run (none = Biome alone). */
 	bool MakeMap(ULevelBiome& Biome, const URunDefinition* Run);
@@ -61,20 +89,21 @@ namespace LevelRoomsContent
 namespace RunContent
 {
 	/**
-	 * Over the test biome (its Rooms filled): the theme material, themes, three arena styles with grey box decor, a
-	 * second biome and DA_Run_Default (Run R18). Returns the run, nullptr on failure.
+	 * Over the test biome: the theme material, themes, the grey room styles (arena styles with grey box decor and their
+	 * encounters), a second biome and DA_Run_Default (Run R18). Returns the run, nullptr on failure.
 	 */
-	const URunDefinition* Apply(ULevelBiome& Biome);
+	const URunDefinition* Apply(ULevelBiome& Halls, const ULevelTileSet& GreySet, UClass* Boss);
 }
 
 namespace LevelTilesContent
 {
-	/**
-	 * Over the test biome and the foundry (LevelTiles R9): a tile per grey box piece of the biome (Tiles/DA_Tile_*), the set
-	 * DA_TileSet_GreyRooms on both biomes, tile styles from the biomes' and arena styles' themes (their inline themes
-	 * cleared), and the map Lvl_TileWorkshop with both style previews and a tile preview per tile (regenerated each run).
-	 */
-	bool Apply(ULevelBiome& Halls);
+	/** A tile per grey box piece (Tiles/DA_Tile_*), point tiles, decor, the grey cores: the set DA_TileSet_GreyRooms (LevelTiles R9). */
+	ULevelTileSet* MakeGreySet(const FLevelGreyPieces& Pieces);
+	/** The elevator set adds the location transition tile to the shared structural tiles. */
+	ULevelTileSet* MakeElevatorSet(const ULevelTileSet& Base);
+
+	/** Checks of the set and the themes, the map Lvl_TileWorkshop: both biomes in previews, a tile preview per tile. */
+	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome& Foundry);
 }
 
 namespace SlumsContent
@@ -83,13 +112,18 @@ namespace SlumsContent
 	bool Apply();
 }
 
-struct FLevelRoomsBiome;
-class UMaterialInterface;
-
 namespace ArenaPuzzlesContent
 {
-	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) and the puzzle prefab (lamp size) into Rooms. */
-	void Fill(FLevelRoomsBiome& Rooms, UMaterialInterface* Decor, UMaterialInterface* Lit);
+	struct FTriggers
+	{
+		TSoftClassPtr<AArenaPuzzleTrigger> Target;
+		TSoftClassPtr<AArenaPuzzleTrigger> Destructible;
+		TSoftClassPtr<AArenaPuzzleTrigger> Button;
+	};
+
+	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) for the arena styles, the puzzle prefab BP_ArenaPuzzle (lamp
+	 *  size; ULevelGenSettings::PuzzleClass points at it). */
+	FTriggers Make(UMaterialInterface* Decor, UMaterialInterface* Lit);
 }
 
 #endif

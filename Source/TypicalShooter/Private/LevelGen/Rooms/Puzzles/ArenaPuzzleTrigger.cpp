@@ -55,7 +55,7 @@ bool AArenaPuzzleTrigger::MarkCounted()
 	return true;
 }
 
-void AArenaPuzzleTrigger::SetTint(const FLevelVisualTheme& Theme)
+void AArenaPuzzleTrigger::SetTint(const FLevelThemeColors& Theme)
 {
 	bTinted = Theme.bBaseColor || Theme.bAccentColor;
 	TintBase = Theme.bBaseColor ? Theme.BaseColor : FLinearColor::Gray;
@@ -75,8 +75,8 @@ void AArenaPuzzleTrigger::UpdateLook()
 	if (!bCounted && bTinted && Material)
 	{
 		UMaterialInstanceDynamic* Tinted = UMaterialInstanceDynamic::Create(Material, this);
-		Tinted->SetVectorParameterValue(FLevelVisualTheme::BaseParameter, TintBase);
-		Tinted->SetVectorParameterValue(FLevelVisualTheme::AccentParameter, TintAccent);
+		Tinted->SetVectorParameterValue(FLevelThemeColors::BaseParameter, TintBase);
+		Tinted->SetVectorParameterValue(FLevelThemeColors::AccentParameter, TintAccent);
 		Material = Tinted;
 	}
 	Body->SetMaterial(0, Material);

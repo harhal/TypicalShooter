@@ -50,23 +50,24 @@ namespace SlumsWorkshopImpl
 	}
 }
 
-bool SlumsContent::MakeWorkshop(const ULevelTileSet& Set, const ULevelTileStyle& Style, int32& Errors)
+bool SlumsContent::MakeWorkshop(const ULevelTileSet& Set, const ULevelTheme& Theme, int32& Errors)
 {
 	using namespace SlumsWorkshopImpl;
 	UWorld* World = LevelGenContent::CreateMap(*AssetPath(TEXT("Lvl_SlumsWorkshop")), FVector::ZeroVector);
 	ALevelStylePreview* StylePreview = Spawn<ALevelStylePreview>(*World, FVector::ZeroVector, TEXT("StylePreview_Slums"));
 	StylePreview->TileSet = &Set;
-	StylePreview->Style = &Style;
+	StylePreview->Theme = &Theme;
 	int32 Tiles = 0, Cores = 0;
-	for (int32 Index = 0; Index < Set.Tiles.Num(); ++Index)
+	const TArray<TObjectPtr<const ULevelTile>> SetTiles = Set.GetTiles();
+	for (int32 Index = 0; Index < SetTiles.Num(); ++Index)
 	{
-		const ULevelTile* Tile = Set.Tiles[Index];
+		const ULevelTile* Tile = SetTiles[Index];
 		const bool bCore = Tile->Role == ELevelTileRole::Core;
 		const FVector Location = bCore ? CoreRowStart + CoreStep * Cores++ : TileRowStart + TileStep * Tiles++;
 		ALevelTilePreview* Preview = Spawn<ALevelTilePreview>(*World, Location, TEXT("TilePreview_") + Tile->GetName());
 		Preview->Tile = Tile;
 		Preview->Set = &Set;
-		Preview->RoomKind = Tile->RoomKinds.IsEmpty() ? ELevelRoomKind::Corridor : Tile->RoomKinds[0];
+		Preview->RoomKind = ELevelRoomKind::Corridor;
 	}
 	Rebuild(*World, Errors);
 	const bool bSaved = LevelGenContent::SaveMap(*World);

@@ -6,7 +6,6 @@
 
 #if WITH_EDITOR
 
-#include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
@@ -24,19 +23,21 @@ namespace ArenaPuzzlesContentImpl
 	}
 }
 
-void ArenaPuzzlesContent::Fill(FLevelRoomsBiome& Rooms, UMaterialInterface* Decor, UMaterialInterface* Lit)
+ArenaPuzzlesContent::FTriggers ArenaPuzzlesContent::Make(UMaterialInterface* Decor, UMaterialInterface* Lit)
 {
 	using namespace ArenaPuzzlesContentImpl;
-	Rooms.TargetTrigger = MakeTrigger<AArenaTargetTrigger>(TEXT("BP_PuzzleTrigger_Target"), Decor, Lit);
-	Rooms.DestructibleTrigger = MakeTrigger<AArenaDestructibleTrigger>(TEXT("BP_PuzzleTrigger_Destructible"), Decor, Lit);
-	Rooms.ButtonTrigger = MakeTrigger<AArenaButtonTrigger>(TEXT("BP_PuzzleTrigger_Button"), Decor, Lit);
-	Rooms.PuzzleClass = TSoftClassPtr<AArenaPuzzle>(LevelGenContent::MakePrefab<AArenaPuzzle>(TEXT("BP_ArenaPuzzle"), [](AArenaPuzzle& Puzzle)
+	FTriggers Triggers;
+	Triggers.Target = MakeTrigger<AArenaTargetTrigger>(TEXT("BP_PuzzleTrigger_Target"), Decor, Lit);
+	Triggers.Destructible = MakeTrigger<AArenaDestructibleTrigger>(TEXT("BP_PuzzleTrigger_Destructible"), Decor, Lit);
+	Triggers.Button = MakeTrigger<AArenaButtonTrigger>(TEXT("BP_PuzzleTrigger_Button"), Decor, Lit);
+	LevelGenContent::MakePrefab<AArenaPuzzle>(TEXT("BP_ArenaPuzzle"), [](AArenaPuzzle& Puzzle)
 	{
 		// Lamps: the indicator's own material in the interactive colour (StateIndicators R3a).
 		// Readable from across the arena (art direction: contrast).
 		Puzzle.LampScale = FVector(0.35f);
 		Puzzle.LampSpacing = 60.f;
-	}));
+	});
+	return Triggers;
 }
 
 #endif

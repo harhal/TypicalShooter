@@ -6,7 +6,7 @@
 #if WITH_EDITOR
 
 #include "LevelGen/LevelGenContentUtils.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 #include "Engine/Texture2D.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialExpressionAbs.h"
@@ -146,14 +146,14 @@ namespace SlumsMaterialsImpl
 		Material->PreEditChange(nullptr);
 		Material->GetExpressionCollection().Empty();
 		UMaterialExpressionLinearInterpolate* Tint = Add<UMaterialExpressionLinearInterpolate>(*Material);
-		Tint->A.Connect(0, Color(*Material, FLevelVisualTheme::BaseParameter, FLinearColor::White));
-		Tint->B.Connect(0, Color(*Material, FLevelVisualTheme::AccentParameter, FLinearColor::White));
+		Tint->A.Connect(0, Color(*Material, FLevelThemeColors::BaseParameter, FLinearColor::White));
+		Tint->B.Connect(0, Color(*Material, FLevelThemeColors::AccentParameter, FLinearColor::White));
 		Tint->Alpha.Connect(0, Scalar(*Material, AccentShareParameter, 0.f));
 		UMaterialExpression* Shaded = Mul(*Material, Tint, Scalar(*Material, ShadeParameter, 1.f));
 		UMaterialEditorOnlyData* Data = Material->GetEditorOnlyData();
 		Data->BaseColor.Connect(0, Mul(*Material, Triplanar(*Material, Default), Shaded));
 		Data->Roughness.Connect(0, Scalar(*Material, TEXT("Kit.Roughness"), 0.85f));
-		Data->EmissiveColor.Connect(0, Color(*Material, FLevelVisualTheme::EmissiveParameter, FLinearColor::Black));
+		Data->EmissiveColor.Connect(0, Color(*Material, FLevelThemeColors::EmissiveParameter, FLinearColor::Black));
 		Material->PostEditChange();
 		HudAssetPackages::Save(*Material);
 		return Material;
@@ -211,27 +211,21 @@ SlumsContent::FMaterials SlumsContent::MakeMaterials()
 	return Materials;
 }
 
-ULevelTileStyle* SlumsContent::MakeStyle(const FMaterials& Materials)
+ULevelTheme* SlumsContent::MakeTheme(const FMaterials& Materials)
 {
-	ULevelTileStyle* Style = HudAssetPackages::FindOrCreate<ULevelTileStyle>(AssetPath(TEXT("DA_TileStyle_Slums")));
-	FLevelVisualTheme& Theme = Style->Theme;
-	Theme = FLevelVisualTheme();
-	Theme.FloorMaterial = Materials.Street;
-	Theme.RampMaterial = Materials.Concrete;
-	Theme.StripeMaterial = Materials.Concrete;
-	Theme.WallMaterial = Materials.Plaster;
-	Theme.DoorwayMaterial = Materials.Plaster;
-	Theme.GrateMaterial = Materials.Concrete;
-	Theme.RailingMaterial = Materials.Concrete;
+	ULevelTheme* Theme = HudAssetPackages::FindOrCreate<ULevelTheme>(AssetPath(TEXT("DA_Theme_Slums")));
+	// Plaster walls; floors, elevators, grates and railings come from the room styles' overrides.
+	Theme->ThemeMaterial = Materials.Plaster;
 	// Light tints of the kit textures; rusty accent; a warm, dusty sun.
-	Theme.bBaseColor = true;
-	Theme.BaseColor = FLinearColor(0.95f, 0.9f, 0.85f);
-	Theme.bAccentColor = true;
-	Theme.AccentColor = FLinearColor(0.85f, 0.45f, 0.2f);
-	Theme.bLightTint = true;
-	Theme.LightTint = FLinearColor(1.f, 0.85f, 0.65f);
-	HudAssetPackages::Save(*Style);
-	return Style;
+	Theme->Colors = FLevelThemeColors();
+	Theme->Colors.bBaseColor = true;
+	Theme->Colors.BaseColor = FLinearColor(0.95f, 0.9f, 0.85f);
+	Theme->Colors.bAccentColor = true;
+	Theme->Colors.AccentColor = FLinearColor(0.85f, 0.45f, 0.2f);
+	Theme->bLightTint = true;
+	Theme->LightTint = FLinearColor(1.f, 0.85f, 0.65f);
+	HudAssetPackages::Save(*Theme);
+	return Theme;
 }
 
 #endif

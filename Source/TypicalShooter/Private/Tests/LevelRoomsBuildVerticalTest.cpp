@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "LevelRoomsTestFixture.h"
 #include "ShootingTestFixture.h"
@@ -79,15 +80,7 @@ namespace LevelRoomsBuildVerticalTest
 
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = NewObject<ULevelBiome>();
-		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
-		Biome->Rooms.Floor = Piece;
-		Biome->Rooms.Ramp = Piece;
-		Biome->Rooms.Wall = Piece;
-		Biome->Rooms.Doorway = Piece;
-		Biome->Rooms.Stripe = Piece;
-		Biome->Rooms.DoorStripe = Piece;
-		Biome->Rooms.Chamfer = Piece;
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
 		return Biome;
 	}
 }

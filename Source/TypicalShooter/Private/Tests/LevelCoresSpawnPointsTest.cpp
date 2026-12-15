@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
@@ -88,8 +89,8 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Tiles);
 		Core->RoomKinds = {ELevelRoomKind::BigArena};
 		Core->Prefab = ALevelGreySpawnHatch::StaticClass();
-		Tiles->Tiles = {Core};
-		Biome->Rooms.TileSet = Tiles;
+		Tiles->AddTile(Core);
+		LevelBiomeTest::UseTileSet(*Biome, Tiles);
 		ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome, 1.f);
 		int32 Checked = 0;
 		for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())

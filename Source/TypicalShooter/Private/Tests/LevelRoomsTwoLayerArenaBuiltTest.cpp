@@ -1,9 +1,10 @@
-﻿// A two layer arena in the world (LevelGenerationRules A5): its ramp is built, nothing else stands on the ramp.
+// A two layer arena in the world (LevelGenerationRules A5): its ramp is built, nothing else stands on the ramp.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "LevelRoomsTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "EngineUtils.h"
@@ -18,12 +19,7 @@ namespace LevelRoomsTwoLayerArenaBuiltTest
 {
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = NewObject<ULevelBiome>();
-		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
-		Biome->Rooms.Floor = Biome->Rooms.Wall = Biome->Rooms.Doorway = Piece;
-		Biome->Rooms.Stripe = Biome->Rooms.DoorStripe = Biome->Rooms.Chamfer = Piece;
-		Biome->Rooms.Ramp = TSoftClassPtr<AActor>(ALevelGreyRamp::StaticClass());
-		return Biome;
+		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Elevator, TSoftClassPtr<AActor>(ALevelGreyRamp::StaticClass())}}));
 	}
 
 	/** The first two layer arena of the level and its builder; nullptr if this seed has none. */

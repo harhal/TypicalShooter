@@ -7,7 +7,7 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
 namespace ValidateLevelTilesCommandlet
@@ -71,9 +71,9 @@ int32 UValidateLevelTilesCommandlet::Main(const FString& Params)
 	{
 		Report(*Set, LevelTileValidation::CheckSet(*Set), Totals);
 	}
-	for (const ULevelTileStyle* Style : LoadAll<ULevelTileStyle>(Registry))
+	for (const ULevelTheme* Theme : LoadAll<ULevelTheme>(Registry))
 	{
-		Report(*Style, LevelTileValidation::CheckStyle(*Style), Totals);
+		Report(*Theme, LevelTileValidation::CheckTheme(*Theme), Totals);
 	}
 	UE_LOG(LogTypicalShooter, Display, TEXT("ValidateLevelTiles: %d assets, %d errors, %d warnings"), Totals.Assets, Totals.Errors, Totals.Warnings);
 	return Totals.Errors > 0 ? 1 : 0;

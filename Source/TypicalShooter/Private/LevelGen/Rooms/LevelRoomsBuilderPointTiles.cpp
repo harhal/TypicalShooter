@@ -26,15 +26,14 @@ void ALevelRoomsBuilder::AddSpawnPoints(const int32 Block, const AActor& Piece)
 AActor* ALevelRoomsBuilder::SpawnPointTile(const ELevelTileRole TileRole, const FLevelCell& Cell, const int32 TileSeed, const TSoftClassPtr<AActor>& Fallback)
 {
 	const int32 Block = Layout.GetBlockAt(Cell);
-	const ULevelArenaStyle* Style = GetRoomStyle(Block);
-	// The style's set first, then the biome's, as for every piece.
+	// The room style's set, as for every piece.
 	const FLevelTileQuery Query{TileRole, Layout.Blocks[Block].Kind, 1};
-	const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(Biome->Rooms, LevelRoomStyles::GetTileSet(Biome->Rooms, Style), Query, TileSeed);
+	const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(LevelRoomStyles::GetTileSet(GetRoomStyle(Block)), Query, TileSeed);
 	const TSoftClassPtr<AActor> Prefab = Tile ? Tile->Prefab : Fallback;
 	AActor* Actor = Prefab.IsNull() ? nullptr : SpawnPiece(Prefab, FTransform(Geometry.GetCellLocation(Cell)));
 	if (Actor)
 	{
-		FLevelPieceSpawner::ApplyColors(*Actor, GetRoomTheme(Style));
+		FLevelPieceSpawner::ApplyColors(*Actor, GetThemeColors());
 	}
 	return Actor;
 }

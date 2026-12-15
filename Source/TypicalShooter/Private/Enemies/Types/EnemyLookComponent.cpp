@@ -5,7 +5,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace EnemyLookAssets
@@ -56,8 +56,8 @@ void UEnemyLookComponent::TintBodyMesh(UMaterialInterface& Material)
 		return;
 	}
 	UMaterialInstanceDynamic* Tint = UMaterialInstanceDynamic::Create(&Material, this);
-	Tint->SetVectorParameterValue(FLevelVisualTheme::AccentParameter, Look.Body);
-	Tint->SetVectorParameterValue(FLevelVisualTheme::EmissiveParameter, FLinearColor::Black);
+	Tint->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Look.Body);
+	Tint->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, FLinearColor::Black);
 	for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
 	{
 		Mesh->SetMaterial(Slot, Tint);
@@ -128,8 +128,8 @@ void UEnemyLookComponent::ApplyPart(const int32 Index) const
 	{
 		const FLinearColor Color = Part.bAccent ? Look.Accent : Look.Body;
 		const float Glow = Part.Glow * (Part.Group.IsNone() ? 1.f : GetGroupGlow(Part.Group));
-		Material->SetVectorParameterValue(FLevelVisualTheme::AccentParameter, Color);
-		Material->SetVectorParameterValue(FLevelVisualTheme::EmissiveParameter, Color * Glow);
+		Material->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Color);
+		Material->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, Color * Glow);
 	}
 }
 

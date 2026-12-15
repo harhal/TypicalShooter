@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
 #include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
@@ -59,8 +60,9 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 	Safe->RoomKinds = {ELevelRoomKind::Secret};
 	Safe->Prefab = ALevelGreyRewardPodium::StaticClass();
 	Safe->bAllowsDoorCells = true;
-	Tiles->Tiles = {Podium, Safe};
-	Biome->Rooms.TileSet = Tiles;
+	Tiles->AddTile(Podium);
+	Tiles->AddTile(Safe);
+	LevelBiomeTest::UseTileSet(*Biome, Tiles);
 	ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	const FVector Lift(0.0, 0.0, ALevelGreyRewardPodium::Height);

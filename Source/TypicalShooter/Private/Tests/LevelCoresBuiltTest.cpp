@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
 #include "Engine/DecalActor.h"
@@ -47,19 +48,15 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = MakeBiome();
 	ULevelArenaStyle* HallStyle = NewObject<ULevelArenaStyle>(Biome);
-	HallStyle->MinDecorPerCell = HallStyle->MaxDecorPerCell = 6;
 	FLevelArenaStyleEntry Entry;
 	Entry.Style = HallStyle;
 	Biome->Rooms.BigArenaStyles = {Entry};
 	ULevelTileSet* Tiles = NewObject<ULevelTileSet>(Biome);
-	ULevelTile* Decor = NewObject<ULevelTile>(Tiles);
-	Decor->Role = ELevelTileRole::Decor;
-	Decor->Prefab = ANote::StaticClass();
 	ULevelCoreTile* Hall = MakeCore(Tiles, ELevelRoomKind::BigArena, ADecalActor::StaticClass(), {FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)}, false);
-	Hall->Styles = {{HallStyle, 1.f}};
 	ULevelCoreTile* Counter = MakeCore(Tiles, ELevelRoomKind::Shop, AExponentialHeightFog::StaticClass(), {}, true);
-	Tiles->Tiles = {Decor, Hall, Counter};
-	Biome->Rooms.TileSet = Tiles;
+	Tiles->AddTile(Hall);
+	Tiles->AddTile(Counter);
+	LevelBiomeTest::UseTileSet(*Biome, Tiles);
 
 	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
@@ -99,16 +96,6 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 		const TArray<FLevelCell> Touched = {Spot.Cell, LevelCells::GetNeighbor(Spot.Cell, Spot.Dir)};
 		TestFalse(TEXT("No cover on a core cell"), Builder->IsCoreCell(Spot.Cell) || (!Spot.bCentre && Builder->IsCoreCell(Touched[1])));
 	}
-	// Decor fills every free arena wall, but none of a core's cells.
-	int32 DecorOnCores = 0;
-	int32 DecorPieces = 0;
-	for (TActorIterator<ANote> It(Fixture.World); It; ++It)
-	{
-		++DecorPieces;
-		DecorOnCores += Builder->IsCoreCell(Builder->GetGeometry().FindCell(It->GetActorLocation() + FVector(0.0, 0.0, 1.0))) ? 1 : 0;
-	}
-	TestTrue(TEXT("Arenas have decor"), DecorPieces > 0);
-	TestEqual(TEXT("No decor on core cells"), DecorOnCores, 0);
 	return true;
 }
 

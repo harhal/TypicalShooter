@@ -364,7 +364,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `ALevelRoomsBuilder` (map `Lvl_Rooms`, biome part `ULevelBiome::Rooms`, params `FLevelParams::Rooms`) spawns
   `LevelRoomPieces::Collect` pieces (clients too, from the replicated `FLevelBuildInfo`) and on the server `ALevelDoor`s,
   `ALevelMechanism`s (an `AItemsContainer` powered by a soul) + key caches, `ALevelArena`s (entering locks the doors and
-  plays waves from `ArenaWavePool`; cleared = unlock, base / reward room rewards with `AItemsContainer::LootRarity`),
+  plays waves from its room style's `ULevelEncounter`; cleared = unlock, base / reward room rewards with `AItemsContainer::LootRarity`),
   `ALevelBonusElevator`s (puzzle unlocks the door → player steps in → boss fight → reward + exit) and `ALevelExit`s (main exit open from the start);
   an exit rebuilds in place. Grey box content by `-run=ApplyLevelGenContent` (`ApplyLevelRoomsContent.cpp`). Tests
   `TypicalShooter.LevelRooms.*` (pure / bare world) and `LevelRooms.Flow` (PIE).
@@ -376,7 +376,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `PlanPuzzleSlots` + pure `PuzzleSlotPlanner`, swapping decor for slotted decor, else bare arena walls — doc `PuzzleSlots.md`): `AArenaTargetTrigger` (any hit),
   `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style / biome,
   replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
-  the arena's decor (`SetTint`, biome prefabs `FLevelRoomsBiome::TargetTrigger` etc.). `AArenaPuzzle` (server, replicated
+  the arena's decor (`SetTint`, trigger classes on `ULevelArenaStyle`). `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
   `ALevelArena::SpawnReward` / reward room wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by
@@ -392,14 +392,13 @@ feature's doc and updated as they change; finished features are merged into `mai
   Shop: junk items (`FJunk_ItemFragment`, `EJunkKind` Scrap / Sulfur / Gossip, `ULootTable::JunkCount`), prices
   `TArray<FJunkAmount>` (`JunkPrice::PickPayment` = exactly the price, `ShopPrices::Roll`), `ALevelShopOffer`
   (an `AItemsContainer`: junk on the full price inside → replaced by its goods once), stocked by
-  `FLevelShopBiome` (an item, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
+  `ULevelShopStyle` (an item from the biome `LootTable`, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
 - **Level tiles** (`Public|Private/LevelGen/Tiles/`, `LevelGen/Rooms/LevelPieceSpawner*`, doc `Docs/Features/LevelTiles.md`):
-  every static piece of the rooms has a tile role `ELevelTileRole` (floor, ramp, wall, doorway, stripe, door stripe,
-  chamfer, railing, grate, niche). `ULevelTile` = role + prefab + weight + filters (`RoomKinds`, chamfer `Layers`);
-  `ULevelTileSet` on `FLevelRoomsBiome::TileSet`; `LevelTiles::Pick` (most filters first, weighted, seed = level seed +
-  piece index: same on clients), missing roles fall back to the biome's fields (`LevelRoomPiecePrefabs`). Looks:
-  `FLevelVisualTheme` has a material per role (`GetMaterial(ELevelTileRole)`, fallbacks), `ULevelTileStyle` holds one;
-  `ULevelBiome::Style` / `ULevelArenaStyle::TileStyle` replace the inline themes — read themes only via `GetTheme()`.
+  every static piece of the rooms has a tile role `ELevelTileRole` (being reduced to 11 roles, `BiomeSettings.md` T2b).
+  `ULevelTile` = role + prefab; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
+  its own set; `LevelTiles::Pick` (weighted, seed = level seed + piece index: same on clients). Looks: the biome's
+  `ULevelTheme` (`ThemeMaterial` + `FLevelThemeColors` into `Theme.*`, sky, lamps, door class) and per-role
+  `MaterialOverrides` of the room style (`LevelRoomStyles::GetMaterial`).
   `FLevelPieceSpawner` spawns + themes pieces for `ALevelRoomsBuilder` and the previews. Validation: `LevelTileEnvelope`
   (role bounds), `LevelTileValidation::Check / CheckSet / CheckStyle` (`IsDataValid` on the assets, commandlet
   `-run=ValidateLevelTiles`, exit 1 on errors). Editor-only previews: `ALevelTilePreview` (prefab on a hex cell, lines,
@@ -426,10 +425,12 @@ feature's doc and updated as they change; finished features are merged into `mai
   `FLevelBuildInfo` replicates `RunLevelNumber` / `Level`; the level is the loot level and the enemy level.
   `UEnemyLevelSettings` (Project Settings → Game → Enemy Level, curves): enemy health / damage / spread / burst pause /
   speed, extra attack tokens by the group's highest level; `AEnemyCharacter::SetEnemyLevel` before BeginPlay (deferred
-  spawn in `AEnemyWaveSpawner`). `ULevelArenaStyle` (biome `BigArenaStyles` / `SmallArenaStyles`, picked per arena
-  block deterministically on every machine): enemy pool + level wave budget (`LevelArenaWaves::Roll`), a
-  `FLevelVisualTheme` blended over the biome's (`LevelVisualTheme::Blend`; materials + colours into `Theme.*` material
-  parameters of `M_LevelTheme`), its own point light, decor along the arena walls (`ALevelGreyProp`). Content by
+  spawn in `AEnemyWaveSpawner`). Biome data (doc `Docs/Features/BiomeSettings.md`): `ULevelBiome` =
+  `DisplayName`, `Icon`, `LootTable`, `Theme` (`ULevelTheme`), `Rooms` (`FLevelBiomeRooms`: shop / elevator / corridor /
+  reward room styles + weighted big / small arena style lists, picked per block deterministically on every machine).
+  `ULevelRoomStyle` (+ `ULevelArenaStyle` / `ULevelShopStyle` / `ULevelElevatorStyle` / `ULevelCorridorStyle`) = tile
+  set, optional core, material overrides, `ULevelEncounter` (enemy pool + level wave budget, `LevelArenaWaves::Roll`).
+  Mechanism / puzzle classes, corridor niches and cover share live in `ULevelGenSettings`. Content by
   `-run=ApplyLevelGenContent` (`Private/Run/ApplyRunContent.cpp`). Tests `TypicalShooter.Run.*`, PIE `Run.Flow`.
 - **Locomotion** (`Public|Private/Animation/`, `Movement/`, doc `Docs/Features/Locomotion.md`, stage 1): body ABP
   `ABP_Humanoid_Base` (parent `UTSLocomotionAnimInstance`: `FLocomotionAnimState`, left hand two bone IK onto the held weapon's
@@ -565,8 +566,7 @@ Target level generation rules (`Docs/Features/LevelGenerationRules.md`, agreed 2
 arenas over two layers (mezzanine + ramp), fixed bonus counts (`BonusElevatorCount` 1-2, `RewardRoomCount` 2-3; reward
 rooms also off corridors / normal rooms: wall niches near them (`LevelSideRoomNiches`), the puzzle active at once, its
 follow-up locks the block (`ALevelArena::bOnlyFollowUps`); no slots → destructible wall `ALevelDoor::MakeDestructible`),
-a style for every room (`LevelRoomStyles`: biome lists per room kind, `StyleOverrides` per biome; still `ULevelArenaStyle`
-assets), grey wall niche tile (`ALevelGreyWallNiche`). Stage B is merged into `main`: optional multi-cell room cores (`ULevelCoreTile`, grey catalogue
+a style for every room (`LevelRoomStyles`: biome lists per room kind, room style assets, see BiomeSettings), grey wall niche tile (`ALevelGreyWallNiche`). Stage B is merged into `main`: optional multi-cell room cores (`ULevelCoreTile`, grey catalogue
 `LevelGen/GreyBox/LevelGreyCores.h` → `DA_Core_*`), spawn / reward point tiles (waves spawn only from tile spawn points,
 rewards and shop offers stand on reward points), wall and corner decor in every room / corridor, puzzles fitted to the
 block's slots after the tiles (decor, pillars, niches, cores; no slots → destructible wall or no bonus reward), reward

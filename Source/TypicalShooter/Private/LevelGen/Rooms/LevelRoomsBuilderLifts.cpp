@@ -3,12 +3,14 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 
 void ALevelRoomsBuilder::SetUpLifts()
 {
-	UClass* Class = Biome->Rooms.LiftClass.LoadSynchronous();
+	const ULevelCorridorStyle* Style = Biome->Rooms.CorridorStyle;
+	UClass* Class = Style ? Style->LiftClass.LoadSynchronous() : nullptr;
 	Class = Class ? Class : ALevelLift::StaticClass();
 	for (const FLevelDoor& Door : Layout.Doors)
 	{

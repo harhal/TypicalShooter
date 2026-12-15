@@ -5,7 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Editor.h"
-#include "LevelGen/GreyBox/LevelGreyStripe.h"
+#include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelTileEditor/LevelTileAssetEditor.h"
@@ -22,8 +22,8 @@ namespace LevelTileEditorWindowTest
 	{
 		UPackage* Package = CreatePackage(*FString::Printf(TEXT("/Temp/LevelTileEditorTest/%s"), Name));
 		ULevelTile* Tile = NewObject<ULevelTile>(Package, Name, RF_Public | RF_Standalone | RF_Transactional);
-		Tile->Role = ELevelTileRole::Stripe;
-		Tile->Prefab = ALevelGreyStripe::StaticClass();
+		Tile->Role = ELevelTileRole::Cover;
+		Tile->Prefab = ALevelGreyChamfer::StaticClass();
 		return Tile;
 	}
 
@@ -67,11 +67,11 @@ bool FLevelTileEditorTileEditorOpensTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("Tab %s is open"), *Tab.ToString()), Editor->GetTabManager()->FindExistingLiveTab(FTabId(Tab)).IsValid());
 	}
 	const ALevelTilePreview* Preview = Editor->GetScene().GetTilePreview();
-	TestTrue(TEXT("The viewport shows the tile's prefab"), Preview && Preview->GetPrefabActor() && Preview->GetPrefabActor()->IsA<ALevelGreyStripe>());
+	TestTrue(TEXT("The viewport shows the tile's prefab"), Preview && Preview->GetPrefabActor() && Preview->GetPrefabActor()->IsA<ALevelGreyChamfer>());
 	TestTrue(TEXT("No issues"), Editor->GetIssues().IsEmpty());
 
 	EditRole(*Tile, ELevelTileRole::Floor);
-	TestFalse(TEXT("An edit rebuilds the issues: a stripe is no floor"), Editor->GetIssues().IsEmpty());
+	TestFalse(TEXT("An edit rebuilds the issues: a chamfer is no floor"), Editor->GetIssues().IsEmpty());
 	TestTrue(TEXT("... in the editor's issue list"), Editor->GetShownIssueCount() == Editor->GetIssues().Num());
 
 	Discard(Tile);

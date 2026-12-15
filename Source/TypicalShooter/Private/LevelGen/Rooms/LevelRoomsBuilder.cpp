@@ -10,10 +10,10 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelGeometry.h"
+#include "LevelGen/LevelTheme.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Rooms/LevelArenaWallNiches.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelCorridorDecor.h"
 #include "LevelGen/Rooms/LevelCover.h"
@@ -22,11 +22,15 @@
 #include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelRewardRarity.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
-#include "LevelGen/Rooms/LevelSideRoomNiches.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelGen/Tiles/LevelTiles.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "Net/UnrealNetwork.h"
@@ -140,38 +144,23 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	PlaceCores();
 	PickRoomStyles();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
-	FLevelPieceSpawner Spawner(*GetWorld(), Biome->Rooms, Geometry);
+	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
+	Spawner.LevelNumber = LevelNumber;
 	Spawner.Owner = this;
 	Spawner.Tag = PieceTag;
-	Spawner.GetTheme = [this](const FLevelRoomPiece& Piece) { return GetPieceTheme(Piece); };
-	Spawner.GetTileSet = [this](const FLevelRoomPiece& Piece) -> const ULevelTileSet*
-	{
-		return LevelRoomStyles::GetTileSet(Biome->Rooms, GetPieceStyle(Piece));
-	};
-	WallNiches = LevelArenaWallNiches::Pick(Layout, AllPieces, [this](const int32 Block)
-	{
-		const ULevelArenaStyle* Style = GetRoomStyle(Block);
-		return Style ? Style->WallNicheChance : 0.f;
-	}, LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomWallNiches")));
-	// Niches for the triggers of reward rooms off corridors / normal rooms (LevelGenerationRules A7).
-	WallNiches.Append(LevelSideRoomNiches::Pick(Layout, AllPieces, WallNiches));
-	for (const FLevelWallNiche& Niche : WallNiches)
-	{
-		Spawner.WallNiches.Add(Niche.Piece, Niche);
-	}
+	Spawner.Theme = Biome->Theme;
+	Spawner.GetStyle = [this](const FLevelRoomPiece& Piece) { return GetPieceStyle(Piece); };
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
 	Pieces.Append(Spawner.GetSpawned());
 	SpawnCores();
 	SpawnPointTiles();
 	SpawnRewardTiles();
 	ApplyLights();
-	PickArenaDecor(AllPieces);
 	PlanPuzzleSlots(AllPieces, Spawner);
 	// Rarity along the way once the puzzles are fitted (LevelGenerationRules B10); the same on every machine.
-	const UClass* MechanismClass = Biome->Rooms.MechanismClass.LoadSynchronous();
+	const UClass* MechanismClass = GetDefault<ULevelGenSettings>()->MechanismClass.LoadSynchronous();
 	const ALevelMechanism* Mechanism = (MechanismClass ? MechanismClass : ALevelMechanism::StaticClass())->GetDefaultObject<ALevelMechanism>();
 	LevelRewardRarity::Apply(Layout, Rooms, Mechanism->Resource);
-	SpawnArenaDecor();
 }
 
 AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform)
@@ -180,7 +169,7 @@ AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, cons
 	{
 		return nullptr;
 	}
-	FLevelPieceSpawner Spawner(*GetWorld(), Biome->Rooms, Geometry);
+	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
 	Spawner.Owner = this;
 	Spawner.Tag = PieceTag;
 	AActor* Actor = Spawner.Spawn(Prefab, Transform);
@@ -193,7 +182,7 @@ AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, cons
 
 void ALevelRoomsBuilder::SetUpDoors()
 {
-	UClass* Class = Biome->Rooms.DoorClass.LoadSynchronous();
+	UClass* Class = Biome->Theme ? Biome->Theme->DoorClass.LoadSynchronous() : nullptr;
 	Class = Class ? Class : ALevelDoor::StaticClass();
 	for (const FLevelDoor& Door : Layout.Doors)
 	{
@@ -260,9 +249,48 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	}
 	FTransform Transform = Geometry.GetFaceTransform(Cell, Face);
 	Transform.AddToTranslation(-Transform.GetRotation().GetForwardVector() * ExitInset);
-	ALevelExit* Exit = GetWorld()->SpawnActorDeferred<ALevelExit>(ALevelExit::StaticClass(), Transform, this);
+	UClass* ExitClass = nullptr;
+	const ULevelElevatorStyle* ExitStyle = nullptr;
+	const ULevelBiome* ExitBiome = Params.Biome ? Params.Biome.Get() : Biome.Get();
+	if (const ULevelElevatorStyle* ElevatorStyle = ExitBiome && ExitBiome->Rooms.ElevatorStyle ? ExitBiome->Rooms.ElevatorStyle.Get() : nullptr)
+	{
+		ExitStyle = ElevatorStyle;
+		if (const ULevelTileSet* Set = ElevatorStyle->TileSet)
+		{
+			FLevelTileQuery Query;
+			Query.Role = ELevelTileRole::Exit;
+			const int32 ExitSeed = LevelTiles::MakePieceSeed(Layout.Seed, 100000 + Elevator);
+			if (const ULevelTile* Tile = LevelTiles::Pick(*Set, Query, ExitSeed))
+			{
+				ExitClass = Tile->Prefab.LoadSynchronous();
+			}
+		}
+	}
+	if (!ExitClass || !ExitClass->IsChildOf<ALevelExit>())
+	{
+		ExitClass = ALevelExit::StaticClass();
+	}
+	ALevelExit* Exit = GetWorld()->SpawnActorDeferred<ALevelExit>(ExitClass, Transform, this);
 	Exit->SetNextParams(Params);
 	Exit->FinishSpawning(Transform);
+	FLevelTilePrefabContext TileContext;
+	TileContext.Role = ELevelTileRole::Exit;
+	TileContext.LevelNumber = LevelNumber;
+	TileContext.Seed = HashCombine(::GetTypeHash(Layout.Seed), GetTypeHash(Cell));
+	TileContext.Cell = FIntVector(FMath::RoundToInt(Cell.Hex.GetQ()), FMath::RoundToInt(Cell.Hex.GetR()), Cell.Layer);
+	if (ExitBiome && ExitBiome->Theme)
+	{
+		TileContext.ThemeMaterial = ExitBiome->Theme->ThemeMaterial;
+		TileContext.ThemeColors = ExitBiome->Theme->Colors;
+	}
+	if (ExitStyle)
+	{
+		if (const FLevelMaterialOverride* Override = ExitStyle->FindMaterialOverride(ELevelTileRole::Exit))
+		{
+			TileContext.MaterialOverride = Override->Material;
+		}
+	}
+	Exit->SetTileContext(TileContext);
 	Exit->GetUsedDelegate().AddUObject(this, &ALevelRoomsBuilder::OnExitUsed);
 	Exits.Add(Exit);
 	return Exit;

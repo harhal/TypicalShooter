@@ -19,6 +19,8 @@
 #include "GameFramework/PlayerStart.h"
 #include "Kismet2/KismetEditorUtilities.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/Rooms/LevelRoomStyle.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "Misc/PackageName.h"
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "UI/Style/HudAssetPackages.h"
@@ -29,6 +31,30 @@ namespace LevelGenContent
 	const TCHAR* LootTablePath = TEXT("/Game/Inventory/Loot/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
 	/** Navmesh bounds around the builder: wide enough for a level of radius 8, high enough for the levels. */
 	const FVector NavBoundsSize(16000.0, 16000.0, 4000.0);
+
+	void SetMaterialOverrides(ULevelRoomStyle& Style, const TArray<TPair<ELevelTileRole, UMaterialInterface*>>& Materials)
+	{
+		Style.MaterialOverrides.Reset();
+		for (const TPair<ELevelTileRole, UMaterialInterface*>& Material : Materials)
+		{
+			FLevelMaterialOverride& Override = Style.MaterialOverrides.AddDefaulted_GetRef();
+			Override.Role = Material.Key;
+			Override.Material = Material.Value;
+		}
+	}
+
+	UObject* CopyAsset(const UObject& Source, const FString& Path)
+	{
+		UObject* Copy = HudAssetPackages::FindOrCreate(Path, Source.GetClass());
+		for (TFieldIterator<FProperty> It(Source.GetClass()); It; ++It)
+		{
+			if (!It->HasAnyPropertyFlags(CPF_Transient) && It->GetOwnerClass() != UObject::StaticClass())
+			{
+				It->CopyCompleteValue_InContainer(Copy, &Source);
+			}
+		}
+		return Copy;
+	}
 
 	ULevelBiome* MakeBiome()
 	{
@@ -151,9 +177,11 @@ int32 UApplyLevelGenContentCommandlet::Main(const FString& Params)
 		return SlumsContent::Apply() ? 0 : 1;
 	}
 	ULevelBiome* Biome = LevelGenContent::MakeBiome();
-	LevelRoomsContent::FillBiome(*Biome);
-	const URunDefinition* Run = RunContent::Apply(*Biome);
-	const bool bTiles = Run && LevelTilesContent::Apply(*Biome);
+	const FLevelGreyPieces Pieces = LevelRoomsContent::MakePieces();
+	const ULevelTileSet* GreySet = LevelTilesContent::MakeGreySet(Pieces);
+	const URunDefinition* Run = RunContent::Apply(*Biome, *GreySet, Pieces.Boss);
+	const ULevelBiome* Foundry = Run ? LoadObject<ULevelBiome>(nullptr, TEXT("/Game/LevelGen/Test/DA_Biome_Foundry.DA_Biome_Foundry")) : nullptr;
+	const bool bTiles = Foundry && LevelTilesContent::MakeWorkshop(*GreySet, *Biome, *Foundry);
 	const bool bRooms = LevelRoomsContent::MakeMap(*Biome, Run);
 	const bool bSlums = bTiles && SlumsContent::Apply();
 	return Run && bTiles && bRooms && bSlums ? 0 : 1;

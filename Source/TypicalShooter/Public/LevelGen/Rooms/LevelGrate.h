@@ -4,13 +4,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGrate.generated.h"
 
 class UStaticMeshComponent;
 
 UCLASS()
-class TYPICALSHOOTER_API ALevelGrate : public AActor
+class TYPICALSHOOTER_API ALevelGrate : public ALevelTilePrefabActor
 {
 	GENERATED_BODY()
 

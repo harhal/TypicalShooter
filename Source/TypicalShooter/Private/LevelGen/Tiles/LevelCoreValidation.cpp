@@ -33,15 +33,11 @@ namespace LevelCoreValidationPrivate
 		}
 	}
 
-	void CheckKindsAndStyles(const ULevelCoreTile& Core, TArray<FLevelTileIssue>& Issues)
+	void CheckKinds(const ULevelCoreTile& Core, TArray<FLevelTileIssue>& Issues)
 	{
 		if (Core.RoomKinds.ContainsByPredicate([](const ELevelRoomKind Kind) { return !LevelRoomCores::CanHoldCore(Kind); }))
 		{
 			Add(Issues, ELevelTileIssueSeverity::Warning, TEXT("Cores never stand in corridors or elevator shafts: those room kinds are ignored."));
-		}
-		if (Core.Styles.ContainsByPredicate([](const FLevelCoreStyle& Entry) { return !Entry.Style || Entry.Weight <= 0.f; }))
-		{
-			Add(Issues, ELevelTileIssueSeverity::Warning, TEXT("A style entry is empty or has no weight: it is never picked."));
 		}
 	}
 
@@ -84,7 +80,7 @@ TArray<FLevelTileIssue> LevelCoreValidation::Check(const ULevelTile& Tile, const
 		return Issues;
 	}
 	CheckFootprint(*Core, Issues);
-	CheckKindsAndStyles(*Core, Issues);
+	CheckKinds(*Core, Issues);
 	if (Measure)
 	{
 		CheckPoints(*Core, Measure->Points, Geometry, Issues);

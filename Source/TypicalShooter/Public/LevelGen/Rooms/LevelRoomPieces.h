@@ -16,9 +16,6 @@ enum class ELevelRoomPieceKind : uint8
 	Wall,
 	/** A face with a door (any state): a wall with an opening the door fills. */
 	Doorway,
-	/** A corridor floor stripe from the cell's centre to the face Dir: towards the next corridor cell, or to a door
-	 *  (Door set) — corridors read as one structure, their doors are marked (R22). */
-	Stripe,
 	/** A wall inside a corridor cell cutting off an unused hex corner (Chamfer, Layers high): corridors read as elongated
 	 *  tubes, stairs as strips along their ramp (LevelStructures R1, R2). Its middle is a wall decor slot (R1a). */
 	Chamfer,
@@ -32,11 +29,11 @@ struct TYPICALSHOOTER_API FLevelRoomPiece
 {
 	ELevelRoomPieceKind Kind = ELevelRoomPieceKind::Floor;
 	FLevelCell Cell;
-	/** Walls / doorways: the face (listed once, from one side); ramps: the uphill face; stripes: the face they run to. */
+	/** Walls / doorways: the face (listed once, from one side); ramps: the uphill face. */
 	ELevelCellDir Dir = ELevelCellDir::Right;
 	/** Kind of the block the piece belongs to (themed floors). */
 	ELevelRoomKind RoomKind = ELevelRoomKind::Normal;
-	/** Doorways, door stripes: index of the door in the layout. */
+	/** Doorways: index of the door in the layout. */
 	int32 Door = INDEX_NONE;
 	/** Chamfers: the wall in the cell's plane (hex circumradius 1, see LevelCorridorOutline). */
 	FLevelChamfer Chamfer;
@@ -50,8 +47,7 @@ namespace LevelRoomPieces
 	 * Every piece of Layout: a floor per cell (none over a ramp: the upper stair cell is open; an elevator shaft only at its
 	 * bottom), a ramp per lower stair
 	 * cell, and one wall or doorway per face between different blocks or a block and the outside (faces inside a block
-	 * stay open). Doorways are listed from their door's cell. Corridor cells but stair cells get a stripe to every face
-	 * open to their corridor and to every door on a face.
+	 * stay open). Doorways are listed from their door's cell.
 	 * Corridor cells get chamfers cutting the corners outside their open faces; the lower stair cell gets two layer high
 	 * chamfers along its ramp, the upper one none.
 	 * Tall rooms (LevelStructures R11, R12): no floor in their air; a block's face to the air is a railing where it is an

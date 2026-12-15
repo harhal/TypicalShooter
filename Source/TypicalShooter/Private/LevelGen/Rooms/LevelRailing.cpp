@@ -8,8 +8,7 @@
 ALevelRailing::ALevelRailing()
 {
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	RootComponent = Root;
+	Root = Cast<USceneComponent>(RootComponent);
 	for (int32 Index = 0; Index < 2; ++Index)
 	{
 		Bars[Index] = CreateDefaultSubobject<UStaticMeshComponent>(Index == 0 ? TEXT("LeftBar") : TEXT("RightBar"));

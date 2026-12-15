@@ -7,7 +7,7 @@
 #include "ShootingTestFixture.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -36,14 +36,14 @@ bool FLevelTilesThemeKeepsTaggedTest::RunTest(const FString& Parameters)
 	UMaterial* Own = NewObject<UMaterial>();
 	UStaticMeshComponent* Themed = AddCube(*Actor, Own);
 	UStaticMeshComponent* Kept = AddCube(*Actor, Own);
-	Kept->ComponentTags.Add(FLevelVisualTheme::KeepMaterialTag);
+	Kept->ComponentTags.Add(FLevelThemeColors::KeepMaterialTag);
 
-	FLevelVisualTheme Theme;
+	ULevelTheme* Theme = NewObject<ULevelTheme>();
 	UMaterial* WallMaterial = NewObject<UMaterial>();
-	Theme.WallMaterial = WallMaterial;
-	Theme.bBaseColor = true;
-	Theme.BaseColor = FLinearColor::Red;
-	FLevelPieceSpawner::ApplyTheme(*Actor, ELevelTileRole::Wall, Theme);
+	Theme->ThemeMaterial = WallMaterial;
+	Theme->Colors.bBaseColor = true;
+	Theme->Colors.BaseColor = FLinearColor::Red;
+	FLevelPieceSpawner::ApplyLook(*Actor, ELevelTileRole::Wall, Theme, nullptr);
 
 	const UMaterialInstanceDynamic* Instance = Cast<UMaterialInstanceDynamic>(Themed->GetMaterial(0));
 	TestTrue(TEXT("The untagged mesh takes the theme's material, tinted"), Instance && Instance->Parent == WallMaterial);

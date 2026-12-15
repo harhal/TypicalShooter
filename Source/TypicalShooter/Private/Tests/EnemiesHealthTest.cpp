@@ -107,7 +107,7 @@ bool FEnemiesPlayerHealthTest::RunTest(const FString& Parameters)
 	TestNotNull(TEXT("Player receives shot damage through GAS"), Character->FindComponentByClass<UGasDamageReceiverComponent>());
 
 	bool bHasHealthSet = false;
-	ForEachObjectWithOuter(Character, [&bHasHealthSet](const UObject* Object) { bHasHealthSet |= Object->IsA<UHealthAttributeSet>(); }, false);
+	ForEachObjectWithOuter(Character, [&bHasHealthSet](const UObject* Object) { bHasHealthSet |= Object->IsA<UHealthAttributeSet>(); }, EGetObjectsFlags::None);
 	TestTrue(TEXT("Player owns a health attribute set"), bHasHealthSet);
 	return true;
 }

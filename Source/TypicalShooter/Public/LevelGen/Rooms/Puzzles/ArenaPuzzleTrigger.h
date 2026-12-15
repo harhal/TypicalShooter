@@ -5,7 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 #include "ArenaPuzzleTrigger.generated.h"
 
@@ -43,7 +43,7 @@ public:
 	UStaticMeshComponent* GetBody() const { return Body; }
 
 	/** Before FinishSpawning: the idle look takes the colours of the arena's theme, to pass for its decor (R2). */
-	void SetTint(const FLevelVisualTheme& Theme);
+	void SetTint(const FLevelThemeColors& Theme);
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzle")
 	TSoftObjectPtr<UMaterialInterface> IdleMaterial;

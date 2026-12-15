@@ -3,7 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Actor.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UI/Style/HudStyle.h"
 
@@ -41,8 +41,8 @@ void UEnemyBeamComponent::BeginPlay()
 	{
 		BeamMaterial = Beam->CreateDynamicMaterialInstance(0, Material);
 		const FLinearColor Tint = HudStyle::Color(Color);
-		BeamMaterial->SetVectorParameterValue(FLevelVisualTheme::AccentParameter, Tint);
-		BeamMaterial->SetVectorParameterValue(FLevelVisualTheme::EmissiveParameter, Tint * EnemyBeamLook::Glow);
+		BeamMaterial->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Tint);
+		BeamMaterial->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, Tint * EnemyBeamLook::Glow);
 	}
 	Telegraph->GetChangedDelegate().AddUObject(this, &UEnemyBeamComponent::HandleTelegraphChanged);
 	HandleTelegraphChanged();

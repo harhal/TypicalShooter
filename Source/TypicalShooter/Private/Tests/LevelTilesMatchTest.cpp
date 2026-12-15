@@ -15,8 +15,8 @@ namespace LevelTilesMatchTest
 	{
 		ULevelTile* Tile = NewObject<ULevelTile>();
 		Tile->Role = Role;
-		Tile->RoomKinds = RoomKinds;
-		Tile->Layers = Layers;
+		(void)RoomKinds;
+		(void)Layers;
 		return Tile;
 	}
 
@@ -35,12 +35,7 @@ bool FLevelTilesRoleOfPieceTest::RunTest(const FString& Parameters)
 	using namespace LevelTilesMatchTest;
 	TestEqual(TEXT("floor"), LevelTiles::GetRole(MakePiece(ELevelRoomPieceKind::Floor)), ELevelTileRole::Floor);
 	TestEqual(TEXT("wall"), LevelTiles::GetRole(MakePiece(ELevelRoomPieceKind::Wall)), ELevelTileRole::Wall);
-	TestEqual(TEXT("grate"), LevelTiles::GetRole(MakePiece(ELevelRoomPieceKind::Grate)), ELevelTileRole::Grate);
-	FLevelRoomPiece DoorStripe = MakePiece(ELevelRoomPieceKind::Stripe, ELevelRoomKind::Corridor);
-	TestEqual(TEXT("stripe"), LevelTiles::GetRole(DoorStripe), ELevelTileRole::Stripe);
-	DoorStripe.Door = 3;
-	TestEqual(TEXT("stripe to a door"), LevelTiles::GetRole(DoorStripe), ELevelTileRole::DoorStripe);
-
+	TestEqual(TEXT("grate"), LevelTiles::GetRole(MakePiece(ELevelRoomPieceKind::Grate)), ELevelTileRole::Floor);
 	FLevelRoomPiece Chamfer = MakePiece(ELevelRoomPieceKind::Chamfer, ELevelRoomKind::Corridor);
 	Chamfer.Layers = 2;
 	const FLevelTileQuery Query = LevelTiles::MakeQuery(Chamfer);
@@ -66,9 +61,7 @@ bool FLevelTilesMatchesRoomKindsTest::RunTest(const FString& Parameters)
 	using namespace LevelTilesMatchTest;
 	const FLevelTileQuery ArenaFloor = LevelTiles::MakeQuery(MakePiece(ELevelRoomPieceKind::Floor, ELevelRoomKind::BigArena));
 	TestTrue(TEXT("no filter = any room"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Floor), ArenaFloor));
-	TestTrue(TEXT("listed kind"), LevelTiles::Matches(
-		*MakeTile(ELevelTileRole::Floor, {ELevelRoomKind::SmallArena, ELevelRoomKind::BigArena}), ArenaFloor));
-	TestFalse(TEXT("other kinds only"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Floor, {ELevelRoomKind::Shop}), ArenaFloor));
+	TestTrue(TEXT("room kind no longer filters tiles"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Floor), ArenaFloor));
 	return true;
 }
 
@@ -80,8 +73,7 @@ bool FLevelTilesMatchesLayersTest::RunTest(const FString& Parameters)
 	Chamfer.Layers = 2;
 	const FLevelTileQuery Tall = LevelTiles::MakeQuery(Chamfer);
 	TestTrue(TEXT("0 = any height"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Chamfer), Tall));
-	TestTrue(TEXT("same height"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Chamfer, {}, 2), Tall));
-	TestFalse(TEXT("other height"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Chamfer, {}, 1), Tall));
+	TestTrue(TEXT("height is supplied by the tile actor context"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Chamfer), Tall));
 	return true;
 }
 

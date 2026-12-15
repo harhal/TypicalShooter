@@ -21,7 +21,7 @@ struct TYPICALSHOOTER_API FLevelKitPart
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Kit")
 	FTransform Transform;
 
-	/** Keeps the mesh's own materials under the level theme (FLevelVisualTheme::KeepMaterialTag); off = themed like the grey boxes. */
+	/** Keeps the mesh's own materials under the level theme (FLevelThemeColors::KeepMaterialTag); off = themed like the grey boxes. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Kit")
 	bool bKeepMaterial = true;
 

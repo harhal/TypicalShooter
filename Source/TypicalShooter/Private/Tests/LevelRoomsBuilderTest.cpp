@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "InteractionComponent.h"
 #include "InventoryComponent.h"
@@ -35,15 +36,7 @@ namespace LevelRoomsBuilderTest
 {
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = NewObject<ULevelBiome>();
-		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
-		Biome->Rooms.Floor = Piece;
-		Biome->Rooms.Ramp = Piece;
-		Biome->Rooms.Wall = Piece;
-		Biome->Rooms.Doorway = Piece;
-		Biome->Rooms.Stripe = Piece;
-		Biome->Rooms.DoorStripe = Piece;
-		Biome->Rooms.Chamfer = Piece;
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
 		return Biome;
 	}
 
@@ -191,9 +184,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	ULevelBiome* Biome = MakeBiome();
-	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
-	Biome->Rooms.ArenaWavePool = {{{Wave}}};
+	LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
 	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
@@ -274,10 +265,8 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	ULevelBiome* Biome = MakeBiome();
-	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
-	Biome->Rooms.ArenaWavePool = {{{Wave}}};
-	Biome->Rooms.BossClass = AEnemyCharacter::StaticClass();
+	LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
+	LevelBiomeTest::GetElevatorStyle(*Biome).BossClass = AEnemyCharacter::StaticClass();
 	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;

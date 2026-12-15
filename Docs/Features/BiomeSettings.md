@@ -1,6 +1,6 @@
 # Настройки биома: тема, стили комнат
 
-**Статус:** 🟡 ветка `feature/biome-settings-cleanup`: итерация 1 готова, целевая структура данных на ревью.
+**Статус:** 🟡 ветка `feature/biome-settings-cleanup`: чистка ролей/контента и переход к целевой структуре данных.
 
 ## Что это
 Чистка настроек генерации. Сейчас ассет биома (`ULevelBiome`) смешивает четыре вещи: вид, запасные префабы,
@@ -53,7 +53,31 @@
 **Открытые вопросы:** нет (2026-12-14: ThemeMaterial — один мастер-материал; оверрайды стиля заменяют материалы тайла;
 бэкрумс-лампы — вид ламп, которые расставляются в тайле).
 
-## Целевая структура данных (на ревью)
+## Переработка наборов тайлов (согласовано 2026-12-15)
+- `ULevelTileSet` хранит записи выбора, сгруппированные по роли; вес принадлежит записи, вероятность в редакторе
+  показывается как вес записи / сумму весов её роли.
+- Роли: `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`.
+  `Elevator` используется для рамп и лифтовых конструкций. `Exit` — актёр перехода, только в наборе тайлов лифта.
+- `ULevelTile` больше не хранит вес, `RoomKinds` или `Layers`; выбор тайла определяется ролью и весом записи.
+  Ограничения вида комнаты остаются у специализированного `ULevelCoreTile` для подбора ядер.
+- Префаб тайла — специальный актёр с предпросмотром границ. При генерации он получает материал темы, оверрайды стиля,
+  параметры соседних тайлов и детерминированный seed с учётом позиции и уровня.
+
+**План итераций:**
+- [ ] T1. Роли тайлов и записи с весом в `ULevelTileSet`; вероятности в редакторе набора.
+- [x] T2a. Перенести вес в запись тайлсета, удалить вес и фильтры из `ULevelTile`, обновить подбор и проверки.
+- [ ] T2b. Сократить enum до 11 ролей и перенести поведение старых ролей в актёр тайла/контекст размещения
+  (enum сокращён; адаптация префабов и контекста ещё не завершена). Генерация Decor/CornerDecor удалена;
+  puzzle-slot сбор ищет слоты на любом размещённом тайле, укрытии и ядре. Стеновые ниши и отдельные нишевые пропсы удалены.
+- [ ] T3. Специальный актёр префаба тайла и редакторский предпросмотр границ.
+- [ ] T4. Контекст генерации тайла: тема, оверрайды, соседи и seed от уровня/позиции.
+- [ ] T5. Роль `Exit` в лифтовых наборах, обновление commandlet-контента, проверки и документации.
+
+В `ULevelTileSet` группы ролей и записи с весом — основной путь подбора; редактор показывает нормализованную
+вероятность каждой записи внутри её роли. Плоский список временно остаётся как резерв для ещё не мигрированного
+контента; в нём кандидаты имеют одинаковый вес. Ограничения комнаты и высоты больше не фильтруют обычные тайлы.
+
+## Целевая структура данных (введена 2026-12-15, поведение — следующими итерациями)
 Только данные и их связи. Поведение (применение скайбокса, ламп, ядра из стиля, оверрайдов, валидация ролей, иконка
 на табличке, уровень без обычных комнат) — следующими итерациями. Код-потребители, где поле просто переехало (дверь,
 босс, укрытие, триггеры, магазин, противники), переключаются на новое место в том же шаге.
@@ -135,7 +159,6 @@ UCLASS() class ULevelRoomStyle : public UPrimaryDataAsset
     TObjectPtr<const ULevelCoreTile> Core;               // optional
     TArray<FLevelMaterialOverride> MaterialOverrides;    // {ELevelTileRole Role; TSoftObjectPtr<UMaterialInterface> Material;}
     TObjectPtr<const ULevelEncounter> Encounter;         // optional: none = no fight
-    float WallNicheChance; int32 MinDecorPerCell, MaxDecorPerCell;   // decor density, kept from the arena style
 };
 
 UCLASS() class ULevelArenaStyle : public ULevelRoomStyle      // the class name stays: the arena assets keep it
@@ -184,7 +207,7 @@ float CoverLengthShare;
 
 ### Не трогаем в этом шаге
 - `ELevelRoomKind::Normal` и его параметры (`NormalSize`, `Cores.Normal`, …) — уходят вместе с R10.
-- `ULevelTile::RoomKinds` — со стилями на каждый вид комнаты фильтр избыточен; решение отдельно.
+- `ULevelTile::RoomKinds` и `Layers` удалены: категория комнаты задаётся выбранным стилем, высоту обрабатывает актёр тайла.
 - `FLevelRoomsParams` (параметры раскладки на акторе-строителе) — кандидат в ассет `ULevelLayout` по уровню забега;
   решение отдельно.
 
@@ -199,15 +222,21 @@ float CoverLengthShare;
 ## План итераций
 - [x] 1. Удалить `FLevelParams::RewardTable`. `ContainerClass`, `LootLevel` → `ULevelGenSettings` — тесты:
   `TypicalShooter.Run.Build.RewardContainerFromSettings`, `TypicalShooter.Run.Build.LootLevelFromRun`
-- [ ] 2. Числа ниш коридоров и доля укрытия → `ULevelGenSettings` — тесты: существующие `LevelRooms.*` (рефакторинг)
-- [ ] 3. Переименование `ULevelArenaStyle` → `ULevelRoomStyle`, `FLevelArenaStyleEntry` → `FLevelRoomStyleEntry`
+- [x] S. **Структура данных целиком** (2026-12-15, вместо пунктов 2, 6, 11, 12 и данных 4, 5, 7–10, 14): `ULevelTheme`
+  (`DA_Theme_*`, redirect с `ULevelTileStyle`), `ULevelRoomStyle` + подклассы арены / магазина / лифта / коридора,
+  `FLevelBiomeRooms`, иконка биома, классы механизма / пазла, ниши коридоров и доля укрытия в `ULevelGenSettings`;
+  контент пересоздан (`DA_CorridorStyle_Grey`, `DA_ElevatorStyle_Grey`, `DA_ShopStyle_Market`, `DA_RewardRoomStyle_Vault`,
+  `Slums/Styles/*_Slums`), старые `DA_TileStyle_*` / `DA_RoomStyle_*` удалены. Тесты переписаны под новые поля
+  (фикстура `Tests/LevelBiomeTestFixture.h`). Ниже пункты 4, 5, 7–10, 13, 14 — только поведение.
+- [x] 2. Числа ниш коридоров и доля укрытия → `ULevelGenSettings` — тесты: существующие `LevelRooms.*` (рефакторинг)
+- [ ] 3. (отложено) Переименование `ULevelArenaStyle` → `ULevelRoomStyle`, `FLevelArenaStyleEntry` → `FLevelRoomStyleEntry`
   (CoreRedirects) — тесты: существующие (рефакторинг)
 - [x] 3a. Противники стиля → ассет `ULevelEncounter` (R6a) — тесты: `TypicalShooter.Run.Encounter.*`,
   `TypicalShooter.Run.Build.ArenaStyles`, `TypicalShooter.Enemies.Types.Content`
 - [ ] 4. Ядро в стиле (`ULevelRoomStyle::Core`), удалить `ULevelCoreTile::Styles` — тест: `TypicalShooter.LevelRooms.StyleCore`
 - [ ] 5. Оверрайды материалов стиля по ролям (заменяют материалы тайла) вместо `Theme` / `TileStyle` / `BlendWeight`,
   удалить `StyleOverrides` — тест: `TypicalShooter.LevelRooms.StyleMaterials`
-- [ ] 6. `ULevelTileStyle` → `ULevelTheme` (redirect). В биоме `Theme` = ассет, удалить встроенную тему и `Style` — тест:
+- [x] 6. `ULevelTileStyle` → `ULevelTheme` (redirect). В биоме `Theme` = ассет, удалить встроенную тему и `Style` — тест:
   `TypicalShooter.LevelTiles.Theme*`
 - [ ] 7. Тема: `ThemeMaterial` (один мастер-материал + цвета) вместо материалов по ролям — тест:
   `TypicalShooter.LevelTiles.ThemeMaterial`
@@ -215,9 +244,9 @@ float CoverLengthShare;
 - [ ] 9. Маркеры ламп в тайлах (`ULevelLampComponent`, `ELevelLampKind`, включая бэкрумс) + свет по видам из темы
   + оттенок направленного света — тест: `TypicalShooter.LevelRooms.ThemeLamps`
 - [ ] 10. Тема: скайбокс — тест: `TypicalShooter.LevelRooms.ThemeSky`
-- [ ] 11. Подклассы стилей: арена (укрытие, триггеры), магазин (витрина, цены), лифт (босс), коридоры (лифт-платформа).
+- [x] 11. Подклассы стилей: арена (укрытие, триггеры), магазин (витрина, цены), лифт (босс), коридоры (лифт-платформа).
   Механизм и актор пазла → `ULevelGenSettings` — тест: `TypicalShooter.LevelRooms.StyleClasses`
-- [ ] 12. Новый `Rooms` биома (R5), удалить запасные префабы, `ArenaWavePool`, тайлсет биома; валидация ролей (R8) — тесты:
+- [ ] 12. (данные готовы; осталась валидация ролей R8) Новый `Rooms` биома (R5), удалить запасные префабы, `ArenaWavePool`, тайлсет биома; валидация ролей (R8) — тесты:
   `TypicalShooter.LevelTiles.StyleRoles`, `TypicalShooter.LevelRooms.BiomeStyles`
 - [ ] 13. Генератор без обычных комнат (R10): сначала обновить тесты раскладки — тест: `TypicalShooter.LevelRooms.NoNormalRooms`
 - [ ] 14. Иконка биома на табличке выхода вместо `SignColor` — тест: `TypicalShooter.LevelGen.ExitSignIcon`
@@ -243,13 +272,23 @@ float CoverLengthShare;
 ## Тесты
 - `TypicalShooter.Run.Build.RewardContainerFromSettings`, `TypicalShooter.Run.Build.LootLevelFromRun` (голый мир).
 - `TypicalShooter.Run.Encounter.*` (без мира): броски волн из `ULevelEncounter`.
+- Проверка 2026-12-15: сборка прошла; весь `TypicalShooter.LevelTiles.` — успешно после удаления фильтров `ULevelTile`.
+- После сведения enum: сборка проходит, но профильный набор выявил 10 регрессий, связанных с общей ролью `Cover` и
+  старыми префабами. Не считать миграцию ролей завершённой до появления контекста размещения/адаптивного актёра.
+- Проверка 2026-12-15: сборка `TypicalShooterEditor Win64 Development` прошла; полный набор
+  `TypicalShooter.+HarhalHexagonalGrid.` дал 667 успешных и 3 сбоя под `-NullRHI`.
+- `TypicalShooter.HudStyle.Flow`, `TypicalShooter.Interaction.ListScroll` и `TypicalShooter.Interaction.ListWidget`
+  проходят отдельно без `-NullRHI`; остальные регрессии из полного прогона исправлены и перепроверены.
+- Проверка 2026-12-15 (структура данных S + T2b): сборка прошла, `-run=ApplyLevelGenContent` — 0 ошибок (16 серых тайлов,
+  18 тайлов трущоб); полный прогон: 655 успешных, сбои только `-NullRHI`-тестов (проходят без него) и
+  `Enemies.Coordination.Flow` (порядок тестов, отдельно проходит). Снимок редактора темы — `LevelTileEditor_Theme.png`.
+  Без ниш убраны проверки «декор на аренах» (`LevelCores.Built`) и снимок `LevelRoomsFlow_Corridor.png`.
 
 ## Ограничения и грабли
-- `TypicalShooter.Enemies.Coordination.Flow` падает в полном прогоне `-NullRHI` («The four spread around the player»), но
-  проходит отдельно — так было и до этой фичи (порядок тестов).
+- Три UI-теста из списка выше требуют обычного рендера: под `-NullRHI` Slate не получает нужную раскладку.
 
 ## Открытые задачи
 - [ ] Реальные ассеты скайбокса и ламп (сейчас серые заготовки).
 
 ---
-_Сверено с кодом: 2026-12-14_
+_Сверено с кодом: 2026-12-15_

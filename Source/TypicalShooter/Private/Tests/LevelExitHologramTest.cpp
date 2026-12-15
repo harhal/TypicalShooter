@@ -13,6 +13,7 @@
 #include "LevelGen/LevelExit.h"
 #include "UI/Widget/ExitHologramWidget.h"
 #include "Tests/ShootingTestFixture.h"
+#include "UI/Style/HudStyle.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelGenExitHologramTest, "TypicalShooter.LevelGen.Exit.Hologram",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -21,7 +22,6 @@ bool FLevelGenExitHologramTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture Fixture; // not playing: the component makes no Slate widget that could outlive the world
 	ULevelBiome* Furnace = NewObject<ULevelBiome>();
 	Furnace->DisplayName = FText::FromString(TEXT("Furnace"));
-	Furnace->SignColor = FLinearColor(1.f, 0.3f, 0.1f);
 	UTexture2D* Icon = UTexture2D::CreateTransient(16, 16);
 
 	ALevelExit* Exit = Fixture.World->SpawnActorDeferred<ALevelExit>(ALevelExit::StaticClass(), FTransform::Identity);
@@ -43,12 +43,12 @@ bool FLevelGenExitHologramTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Reward icon: shown"), Hologram->IsVisible());
 	TestTrue(TEXT("Draws the hologram widget"), Hologram->GetWidgetClass() == UExitHologramWidget::StaticClass());
 	TestTrue(TEXT("Shows the reward icon"), Hologram->GetIcon() == Icon);
-	TestEqual(TEXT("Biome colour"), Hologram->GetColor(), Furnace->SignColor);
+	TestEqual(TEXT("The sign's colour"), Hologram->GetColor(), HudStyle::Color(EHudColor::Interactive));
 	TestTrue(TEXT("Above the text sign"), Hologram->GetRelativeLocation().Z > Exit->GetSign()->GetRelativeLocation().Z);
 	TestTrue(TEXT("Faces into the level (-X)"), FMath::IsNearlyEqual(FMath::Abs(FRotator::NormalizeAxis(Hologram->GetRelativeRotation().Yaw)), 180.0, 0.1));
 
 	UExitHologramWidget* Widget = CreateWidget<UExitHologramWidget>(Fixture.World, UExitHologramWidget::StaticClass());
-	Widget->SetContent(Icon, Furnace->SignColor);
+	Widget->SetContent(Icon, FLinearColor::Red);
 	{
 		const TSharedRef<SWidget> Built = Widget->TakeWidget();
 		TestTrue(TEXT("The widget builds"), Built != SNullWidget::NullWidget);

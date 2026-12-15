@@ -18,13 +18,11 @@ bool FArenaPuzzlesCoreSlotsTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
-	ULevelTileSet* Set = NewObject<ULevelTileSet>(Biome);
-	ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Set);
+	ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Biome);
 	Core->Prefab = AArenaPuzzlesTestSlotCore::StaticClass();
 	Core->RoomKinds = {ELevelRoomKind::BigArena, ELevelRoomKind::SmallArena};
 	Core->bAllowsDoorCells = true;
-	Set->Tiles.Add(Core);
-	Biome->Rooms.TileSet = Set;
+	LevelBiomeTest::SetTileSet(*Biome, LevelBiomeTest::MakeSet({}, {Core}));
 	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;

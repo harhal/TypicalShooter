@@ -303,14 +303,6 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 		Result.Style = Style;
 		return Result;
 	};
-	auto Pool = [](const int32 Count)
-	{
-		FEnemyWave Wave;
-		Wave.Enemies.Add({AEnemyCharacter::StaticClass(), Count});
-		FLevelArenaWaves Waves;
-		Waves.Waves.Add(Wave);
-		return TArray<FLevelArenaWaves>{Waves};
-	};
 	auto MakeStyle = [](const int32 WaveCount)
 	{
 		ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
@@ -326,10 +318,9 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 	const FRun Run;
 	for (const ULevelBiome* Biome : Run.Biomes)
 	{
-		FLevelRoomsBiome& Rooms = const_cast<ULevelBiome*>(Biome)->Rooms;
+		FLevelBiomeRooms& Rooms = const_cast<ULevelBiome*>(Biome)->Rooms;
 		Rooms.BigArenaStyles = {Entry(Big)};
 		Rooms.SmallArenaStyles = {Entry(Small)};
-		Rooms.ArenaWavePool = Pool(7);
 	}
 
 	const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, 7);
@@ -358,13 +349,14 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("At the run level's budget"), Arena->Waves[0].Enemies[0].Count, Budget);
 	}
 
-	// No styles: the biome's wave pool, as before.
+	// No arena styles: no fight (the biome has no wave pool any more, BiomeSettings R6a).
 	ULevelBiome* Plain = MakeBiome();
-	Plain->Rooms.ArenaWavePool = Pool(7);
+	Plain->Rooms.BigArenaStyles.Reset();
+	Plain->Rooms.SmallArenaStyles.Reset();
 	const ALevelRoomsBuilder* WithoutStyles = SpawnBuilder(*Fixture.World, nullptr, Plain, 7);
 	const ALevelArena* Arena = WithoutStyles->GetArenas()[0];
 	TestNull(TEXT("No style"), Arena->Style.Get());
-	TestTrue(TEXT("Waves from the pool"), Arena->Waves.Num() == 1 && Arena->Waves[0].Enemies.Num() == 1 && Arena->Waves[0].Enemies[0].Count == 7);
+	TestEqual(TEXT("No waves"), Arena->Waves.Num(), 0);
 	return true;
 }
 

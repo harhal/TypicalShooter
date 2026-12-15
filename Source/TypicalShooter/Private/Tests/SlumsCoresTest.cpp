@@ -48,7 +48,8 @@ bool FSlumsCoresTest::RunTest(const FString& Parameters)
 	const TArray<FLevelGreyCoreEntry> Catalogue = LevelGreyCores::GetCatalogue();
 	for (const FExpected& Expected : Cores)
 	{
-		const TObjectPtr<const ULevelTile>* Found = Set->Tiles.FindByPredicate([&Expected](const ULevelTile* Tile)
+		const TArray<TObjectPtr<const ULevelTile>> Tiles = Set->GetTiles();
+		const TObjectPtr<const ULevelTile>* Found = Tiles.FindByPredicate([&Expected](const ULevelTile* Tile)
 		{
 			return Tile && Tile->GetName() == Expected.Tile;
 		});

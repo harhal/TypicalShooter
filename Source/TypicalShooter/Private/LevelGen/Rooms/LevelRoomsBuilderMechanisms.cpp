@@ -5,6 +5,7 @@
 #include "InventoryItemManifest.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
@@ -52,7 +53,7 @@ ALevelMechanism* ALevelRoomsBuilder::SpawnMechanism(const FLevelMechanismSpot& S
 		const FRotator Facing(0.f, FLevelGeometry::GetFaceYaw(LevelCells::ToFace(Towards)), 0.f);
 		Location += Facing.Vector() * (Geometry.TileSize * MechanismOffsetShare);
 	}
-	UClass* Class = Biome->Rooms.MechanismClass.LoadSynchronous();
+	UClass* Class = GetDefault<ULevelGenSettings>()->MechanismClass.LoadSynchronous();
 	Class = Class ? Class : ALevelMechanism::StaticClass();
 	const FTransform Transform(Location);
 	ALevelMechanism* Mechanism = GetWorld()->SpawnActorDeferred<ALevelMechanism>(Class, Transform, this);

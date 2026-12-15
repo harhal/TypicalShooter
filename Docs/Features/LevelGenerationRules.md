@@ -1,6 +1,10 @@
 # Правила генерации уровня (целевые)
 
 **Статус:** 🟡 этапы A и B готовы (оба влиты в `main` 2026-12-13, план выполнен). Правила согласованы с пользователем 2026-12-13. Код сейчас работает по
+
+> **2026-12-15:** данные биома переделаны ([BiomeSettings](BiomeSettings.md)): тема — ассет `ULevelTheme`, у каждой комнаты свой стиль
+> (`ULevelRoomStyle`: набор тайлов, ядро, оверрайды материалов, `ULevelEncounter`). Упоминания `FLevelVisualTheme`,
+> `ULevelTileStyle`, запасных префабов и `ArenaWavePool` ниже описывают старую структуру.
 [LevelRooms](LevelRooms.md), [LevelStructures](LevelStructures.md), [ArenaPuzzles](ArenaPuzzles.md) и
 [PuzzleSlots](PuzzleSlots.md). Расхождения перечислены ниже, в разделе «Сейчас в коде».
 

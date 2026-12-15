@@ -22,8 +22,7 @@ namespace LevelGrateImpl
 ALevelGrate::ALevelGrate()
 {
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	RootComponent = Root;
+	Root = Cast<USceneComponent>(RootComponent);
 	for (int32 Index = 0; Index < 3; ++Index)
 	{
 		UStaticMeshComponent* Slab = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Slab%d"), Index));

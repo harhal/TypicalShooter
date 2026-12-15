@@ -22,6 +22,8 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -76,8 +78,10 @@ namespace ArenaPuzzlesFlowTest
 
 		bool HasPuzzleContent() const
 		{
-			const FLevelRoomsBiome& Rooms = Builder->Biome->Rooms;
-			return !Rooms.TargetTrigger.IsNull() && !Rooms.DestructibleTrigger.IsNull() && !Rooms.ButtonTrigger.IsNull() && !Rooms.PuzzleClass.IsNull();
+			const TArray<FLevelArenaStyleEntry>& Arenas = Builder->Biome->Rooms.BigArenaStyles;
+			const ULevelArenaStyle* Style = Arenas.IsEmpty() ? nullptr : Arenas[0].Style.Get();
+			return Style && !Style->TargetTrigger.IsNull() && !Style->DestructibleTrigger.IsNull() && !Style->ButtonTrigger.IsNull()
+				&& !GetDefault<ULevelGenSettings>()->PuzzleClass.IsNull();
 		}
 
 		/**
@@ -102,16 +106,16 @@ namespace ArenaPuzzlesFlowTest
 			return false;
 		}
 
-		/** Its triggers are of the biome's prefab classes. */
+		/** Its triggers are of the arena styles' prefab classes (the biome's styles share them), the puzzle of the settings' class. */
 		bool TriggersOfBiomeClasses() const
 		{
-			const FLevelRoomsBiome& Rooms = Builder->Biome->Rooms;
-			return !Puzzle->Triggers.ContainsByPredicate([&Rooms](const AArenaPuzzleTrigger* Trigger)
+			const ULevelArenaStyle* Style = Builder->Biome->Rooms.BigArenaStyles[0].Style;
+			return !Puzzle->Triggers.ContainsByPredicate([Style](const AArenaPuzzleTrigger* Trigger)
 			{
-				const TSoftClassPtr<AArenaPuzzleTrigger>& Class = Trigger->GetKind() == EArenaTriggerKind::Target ? Rooms.TargetTrigger
-					: Trigger->GetKind() == EArenaTriggerKind::Destructible ? Rooms.DestructibleTrigger : Rooms.ButtonTrigger;
+				const TSoftClassPtr<AArenaPuzzleTrigger>& Class = Trigger->GetKind() == EArenaTriggerKind::Target ? Style->TargetTrigger
+					: Trigger->GetKind() == EArenaTriggerKind::Destructible ? Style->DestructibleTrigger : Style->ButtonTrigger;
 				return Trigger->GetClass() != Class.LoadSynchronous();
-			}) && Puzzle->GetClass() == Rooms.PuzzleClass.LoadSynchronous();
+			}) && Puzzle->GetClass() == GetDefault<ULevelGenSettings>()->PuzzleClass.LoadSynchronous();
 		}
 
 		/** The player on Cell of the puzzle's arena, looking at the puzzle's lamps. */

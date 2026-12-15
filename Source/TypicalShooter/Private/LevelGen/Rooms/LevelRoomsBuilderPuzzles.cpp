@@ -5,6 +5,7 @@
 
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
@@ -19,16 +20,23 @@
 
 namespace LevelRoomsBuilderPuzzles
 {
-	UClass* GetTriggerClass(const FLevelRoomsBiome& Rooms, const EArenaTriggerKind Kind)
+	UClass* LoadOr(const TSoftClassPtr<AArenaPuzzleTrigger>& Class, UClass* Default)
 	{
+		return Class.IsNull() ? Default : Class.LoadSynchronous();
+	}
+
+	/** The arena style's trigger class of a kind; the C++ default without a style (reward rooms off corridors) or a class. */
+	UClass* GetTriggerClass(const ULevelArenaStyle* Style, const EArenaTriggerKind Kind)
+	{
+		static const TSoftClassPtr<AArenaPuzzleTrigger> None;
 		switch (Kind)
 		{
 		case EArenaTriggerKind::Target:
-			return Rooms.TargetTrigger.IsNull() ? AArenaTargetTrigger::StaticClass() : Rooms.TargetTrigger.LoadSynchronous();
+			return LoadOr(Style ? Style->TargetTrigger : None, AArenaTargetTrigger::StaticClass());
 		case EArenaTriggerKind::Destructible:
-			return Rooms.DestructibleTrigger.IsNull() ? AArenaDestructibleTrigger::StaticClass() : Rooms.DestructibleTrigger.LoadSynchronous();
+			return LoadOr(Style ? Style->DestructibleTrigger : None, AArenaDestructibleTrigger::StaticClass());
 		case EArenaTriggerKind::Button:
-			return Rooms.ButtonTrigger.IsNull() ? AArenaButtonTrigger::StaticClass() : Rooms.ButtonTrigger.LoadSynchronous();
+			return LoadOr(Style ? Style->ButtonTrigger : None, AArenaButtonTrigger::StaticClass());
 		default:
 			return nullptr;
 		}
@@ -89,7 +97,8 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 	const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
 	ALevelArena* Arena = FindArena(Spot.Block);
 	const FTransform Transform = GetLampTransform(Spot);
-	UClass* Class = Biome->Rooms.PuzzleClass.IsNull() ? AArenaPuzzle::StaticClass() : Biome->Rooms.PuzzleClass.LoadSynchronous();
+	const TSoftClassPtr<AArenaPuzzle>& PuzzleClass = GetDefault<ULevelGenSettings>()->PuzzleClass;
+	UClass* Class = PuzzleClass.IsNull() ? AArenaPuzzle::StaticClass() : PuzzleClass.LoadSynchronous();
 	AArenaPuzzle* Puzzle = GetWorld()->SpawnActorDeferred<AArenaPuzzle>(Class ? Class : AArenaPuzzle::StaticClass(), Transform, this);
 	Puzzle->Spec = Spot.Spec;
 	Puzzle->Arena = Arena;
@@ -121,22 +130,21 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 
 AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Kind, const FTransform& Transform, const int32 Block)
 {
-	UClass* Class = LevelRoomsBuilderPuzzles::GetTriggerClass(Biome->Rooms, Kind);
+	const ULevelArenaStyle* Style = GetArenaStyle(Block);
+	UClass* Class = LevelRoomsBuilderPuzzles::GetTriggerClass(Style, Kind);
 	if (!Class)
 	{
 		return nullptr;
 	}
 	AArenaPuzzleTrigger* Trigger = GetWorld()->SpawnActorDeferred<AArenaPuzzleTrigger>(Class, Transform, this, nullptr,
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
-	const ULevelArenaStyle* Style = GetRoomStyle(Block);
-	Trigger->SetTint(GetRoomTheme(Style));
+	Trigger->SetTint(GetThemeColors());
 	if (AArenaDestructibleTrigger* Object = Cast<AArenaDestructibleTrigger>(Trigger))
 	{
-		// A look of the style's, else the biome's (PuzzleSlots R11), the same for the same level.
+		// A look of the arena style's (PuzzleSlots R11), the same for the same level.
 		FRandomStream Random(HashCombine(GetTypeHash(Layout.Seed), GetTypeHash(PuzzleTriggers.Num())));
 		static const TArray<FArenaDestructibleVariant> None;
-		if (const FArenaDestructibleVariant* Variant = ArenaDestructibleVariants::Pick(Style ? Style->DestructibleVariants : None,
-			Biome->Rooms.DestructibleVariants, Random))
+		if (const FArenaDestructibleVariant* Variant = ArenaDestructibleVariants::Pick(Style ? Style->DestructibleVariants : None, None, Random))
 		{
 			Object->SetVariant(*Variant);
 		}
@@ -169,7 +177,7 @@ TArray<FEnemyWave> ALevelRoomsBuilder::MakeFollowUpWaves(const EArenaPuzzleFollo
 	{
 		return {Arena->Waves[0]};
 	}
-	const TSubclassOf<AEnemyCharacter> Boss = FollowUp == EArenaPuzzleFollowUp::Boss ? Biome->Rooms.BossClass.LoadSynchronous() : nullptr;
+	const TSubclassOf<AEnemyCharacter> Boss = FollowUp == EArenaPuzzleFollowUp::Boss ? GetBossClass() : nullptr;
 	if (Boss)
 	{
 		FEnemyWave Wave;

@@ -9,6 +9,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "UI/Style/HudStyle.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
 #include "UObject/ConstructorHelpers.h"
@@ -33,7 +34,6 @@ ALevelExit::ALevelExit()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	bReplicates = true;
-	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
 	Door = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Door"));
 	Door->SetupAttachment(RootComponent);
@@ -145,7 +145,8 @@ void ALevelExit::UpdateSign()
 	Sign->SetText(NextParams.RewardName.IsEmpty()
 		? FText::Format(INVTEXT("{0}\n[{1}]"), Biome, State)
 		: FText::Format(INVTEXT("{0}\n{1}\n[{2}]"), Biome, NextParams.RewardName, State));
-	const FLinearColor Color = NextParams.Biome ? NextParams.Biome->SignColor : FLinearColor(1.f, 0.75f, 0.2f);
+	// The biome's icon replaces a colour per biome (BiomeSettings R2); the sign keeps the interactive gold until it shows it.
+	const FLinearColor Color = HudStyle::Color(EHudColor::Interactive);
 	Sign->SetTextRenderColor(Color.ToFColor(true));
 	Hologram->SetContent(NextParams.RewardIcon, Color);
 }
