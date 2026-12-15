@@ -25,6 +25,7 @@
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "UI/Style/HudAssetPackages.h"
 #include "UObject/SavePackage.h"
+#include "UI/Style/ItemIcons.h"
 
 namespace LevelGenContent
 {
@@ -60,6 +61,7 @@ namespace LevelGenContent
 	{
 		ULevelBiome* Biome = HudAssetPackages::FindOrCreate<ULevelBiome>(FString::Printf(TEXT("%s/Test/DA_Biome_Test"), Root));
 		Biome->DisplayName = INVTEXT("Test Halls");
+		Biome->Icon = ItemIcons::Find(TEXT("Core")); // placeholder pixel icons until biome icons are drawn
 		Biome->LootTable = LoadObject<ULootTable>(nullptr, LootTablePath);
 		if (ULootTable* Table = LoadObject<ULootTable>(nullptr, LootTablePath))
 		{

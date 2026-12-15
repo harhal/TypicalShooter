@@ -54,6 +54,10 @@ ALevelExit::ALevelExit()
 	Hologram = CreateDefaultSubobject<UExitHologramComponent>(TEXT("Hologram"));
 	Hologram->SetupAttachment(RootComponent);
 	Hologram->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
+	BiomeIcon = CreateDefaultSubobject<UExitHologramComponent>(TEXT("BiomeIcon"));
+	BiomeIcon->SetupAttachment(RootComponent);
+	BiomeIcon->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
+	BiomeIcon->SetDrawSize(FVector2D(96.f, 96.f));
 
 	// State lamps between the door and the sign, on the player's side (StateIndicators R6).
 	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
@@ -122,6 +126,8 @@ void ALevelExit::OnConstruction(const FTransform& Transform)
 	Door->SetRelativeScale3D(FVector(0.2f, DoorSize.X / 100.f, DoorSize.Y / 100.f));
 	Sign->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 40.f));
 	Hologram->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 240.f)); // above the up to three sign lines
+	// Beside the door's left edge seen from the level (the sign faces -X), level with the first sign line.
+	BiomeIcon->SetRelativeLocation(FVector(-30.f, DoorSize.X * 0.5f + 80.f, DoorSize.Y + 80.f));
 	Lamps->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 15.f));
 	UpdateDoor();
 	UpdateSign();
@@ -145,10 +151,11 @@ void ALevelExit::UpdateSign()
 	Sign->SetText(NextParams.RewardName.IsEmpty()
 		? FText::Format(INVTEXT("{0}\n[{1}]"), Biome, State)
 		: FText::Format(INVTEXT("{0}\n{1}\n[{2}]"), Biome, NextParams.RewardName, State));
-	// The biome's icon replaces a colour per biome (BiomeSettings R2); the sign keeps the interactive gold until it shows it.
+	// The biome's icon replaces a colour per biome (BiomeSettings R2): sign and holograms keep the interactive gold.
 	const FLinearColor Color = HudStyle::Color(EHudColor::Interactive);
 	Sign->SetTextRenderColor(Color.ToFColor(true));
 	Hologram->SetContent(NextParams.RewardIcon, Color);
+	BiomeIcon->SetContent(NextParams.Biome ? NextParams.Biome->Icon.Get() : nullptr, Color);
 }
 
 void ALevelExit::SetWaiting(const bool bInWaiting)

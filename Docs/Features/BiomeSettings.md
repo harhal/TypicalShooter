@@ -218,7 +218,6 @@ float CoverLengthShare;
   решение отдельно.
 
 ### Временные последствия до функциональных итераций
-- Табличка выхода — цвет из стиля HUD, без иконки.
 - Ассеты пересоздаются commandlet-ами (`ApplyLevelGenContent`, `-SlumsOnly`) в том же шаге.
 
 ## План итераций
@@ -257,7 +256,9 @@ float CoverLengthShare;
 - [ ] 12. (данные готовы; осталась валидация ролей R8) Новый `Rooms` биома (R5), удалить запасные префабы, `ArenaWavePool`, тайлсет биома; валидация ролей (R8) — тесты:
   `TypicalShooter.LevelTiles.StyleRoles`, `TypicalShooter.LevelRooms.BiomeStyles`
 - [ ] 13. Генератор без обычных комнат (R10): сначала обновить тесты раскладки — тест: `TypicalShooter.LevelRooms.NoNormalRooms`
-- [ ] 14. Иконка биома на табличке выхода вместо `SignColor` — тест: `TypicalShooter.LevelGen.ExitSignIcon`
+- [x] 14. Иконка биома на табличке выхода вместо `SignColor` — тест: `TypicalShooter.LevelGen.ExitSignIcon`
+  (`ALevelExit::GetBiomeIcon`: пиксельная голограмма сбоку от таблички, цвет таблички; без иконки / конец забега — скрыта;
+  биомам пока даны иконки предметов: Test Halls — Core, Foundry — Sulfur, Slums — Scrap)
 - [ ] 15. Контент: commandlet-ы пересоздают биомы / стили / темы, полный прогон PIE-флоу, документы LevelRooms / Run /
   LevelTiles / SlumsBiome / LevelStructures / ArenaPuzzles / LevelGenerationRules + CLAUDE.md
 
@@ -296,7 +297,7 @@ float CoverLengthShare;
 - Три UI-теста из списка выше требуют обычного рендера: под `-NullRHI` Slate не получает нужную раскладку.
 
 ## Открытые задачи
-- [ ] Реальные ассеты скайбокса и ламп (сейчас серые заготовки).
+- [ ] Реальные ассеты скайбокса и ламп (сейчас серые заготовки), свои иконки биомов (сейчас иконки предметов).
 
 ---
 _Сверено с кодом: 2026-12-15_

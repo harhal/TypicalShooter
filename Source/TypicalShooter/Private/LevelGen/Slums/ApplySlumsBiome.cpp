@@ -15,6 +15,7 @@
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
 #include "Run/RunDefinition.h"
+#include "UI/Style/ItemIcons.h"
 
 namespace SlumsBiomeImpl
 {
@@ -78,6 +79,7 @@ ULevelBiome* SlumsContent::MakeBiome(const ULevelTileSet& Set, const ULevelTheme
 	}
 	ULevelBiome* Biome = HudAssetPackages::FindOrCreate<ULevelBiome>(AssetPath(TEXT("DA_Biome_Slums")));
 	Biome->DisplayName = INVTEXT("Slums");
+	Biome->Icon = ItemIcons::Find(TEXT("Scrap"));
 	Biome->LootTable = Halls->LootTable;
 	Biome->Theme = &Theme;
 	FLevelBiomeRooms& Rooms = Biome->Rooms;

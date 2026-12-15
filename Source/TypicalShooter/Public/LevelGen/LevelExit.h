@@ -62,6 +62,9 @@ public:
 	/** Hologram with the reward icon over the sign (R16). */
 	UExitHologramComponent* GetHologram() const { return Hologram; }
 
+	/** The destination biome's icon beside the sign (BiomeSettings R2); hidden without one. */
+	UExitHologramComponent* GetBiomeIcon() const { return BiomeIcon; }
+
 	/** Lamp row on the inner side between the door and the sign (StateIndicators R6). */
 	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
 
@@ -94,6 +97,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Exit")
 	TObjectPtr<UExitHologramComponent> Hologram;
+
+	UPROPERTY(VisibleAnywhere, Category = "Exit")
+	TObjectPtr<UExitHologramComponent> BiomeIcon;
 
 	UPROPERTY(VisibleAnywhere, Category = "Exit")
 	TObjectPtr<UStateIndicatorComponent> Lamps;

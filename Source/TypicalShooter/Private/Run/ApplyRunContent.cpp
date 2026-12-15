@@ -27,6 +27,7 @@
 #include "Materials/MaterialInstanceConstant.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
+#include "UI/Style/ItemIcons.h"
 
 namespace RunContentImpl
 {
@@ -278,6 +279,7 @@ namespace RunContentImpl
 	{
 		ULevelBiome* Foundry = HudAssetPackages::FindOrCreate<ULevelBiome>(FString::Printf(TEXT("%s/Test/DA_Biome_Foundry"), LevelGenContent::Root));
 		Foundry->DisplayName = INVTEXT("Infernal Foundry");
+		Foundry->Icon = ItemIcons::Find(TEXT("Sulfur"));
 		Foundry->Rooms = Halls.Rooms;
 		Foundry->LootTable = Halls.LootTable;
 		Foundry->Theme = MakeTheme(TEXT("Foundry"), Materials, FLinearColor(0.22f, 0.1f, 0.07f), FLinearColor(1.f, 0.4f, 0.05f), FLinearColor(1.f, 0.75f, 0.55f));
