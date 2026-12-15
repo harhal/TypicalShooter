@@ -7,7 +7,6 @@
 #include "LevelGen/LevelGenContentUtils.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreyCores.h"
-#include "LevelGen/GreyBox/LevelGreyProp.h"
 #include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
 #include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
 #include "LevelGen/LevelExit.h"

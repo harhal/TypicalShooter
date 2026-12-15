@@ -98,8 +98,7 @@ struct TYPICALSHOOTER_API FLevelBlock
 	/** Two layers high (LevelStructures R11). */
 	bool IsTall() const { return !Air.IsEmpty(); }
 	bool IsArena() const { return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena; }
-	/** An elevator shaft: a column of cells over every layer, the door on one of them (LevelGenerationRules A1). */
-	/** An elevator shaft over every layer (LevelGenerationRules A1, A3a). */
+	/** An elevator shaft: a column of cells over every layer, the door on one of them (LevelGenerationRules A1, A3a). */
 	bool IsShaft() const { return Kind == ELevelRoomKind::Entrance || Kind == ELevelRoomKind::MainExit || Kind == ELevelRoomKind::BonusElevator; }
 	/** A one door room attached to its arena (may touch a room). */
 	bool IsArenaDeadEnd() const { return Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::BonusElevator; }

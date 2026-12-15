@@ -1,4 +1,4 @@
-// Corridor style (BiomeSettings R6): the corridors, their stairs, lift shafts and niches.
+// Corridor style (BiomeSettings R6): the corridors, their stairs and lift shafts.
 
 #pragma once
 

@@ -462,7 +462,7 @@
   3 обелиска со слотами под выстрел, 3 портала-точки спавна; стиль Ritual), `Accounting` (малая арена, 2 клетки, столы с
   кнопками; стиль Security). `LevelGreyCores::GetCatalogue()` — отпечаток, виды комнат, двери, стиль; по нему
   `-run=ApplyLevelGenContent` (`ApplyLevelTilesContent.cpp`, `AddStageBTiles`) делает `DA_Core_*`, а также `DA_Tile_SpawnHatch`
-  (`ALevelGreySpawnHatch`), `DA_Tile_RewardPodium`, `DA_Tile_Decor_Locker` и `DA_Tile_Corner_Pipe` (серые `ALevelGreyProp`) в
+  (`ALevelGreySpawnHatch`), `DA_Tile_RewardPodium`, `DA_Tile_Decor_Locker` и `DA_Tile_Corner_Pipe` (серые `ALevelGreyProp`; декор и `ALevelGreyProp` удалены 2026-12-15) в
   `DA_TileSet_GreyRooms` (29 тайлов). `ValidateLevelTiles`: 0 ошибок; 6 известных предупреждений наборов арен (нет общих
   тайлов и тайла спавна — берутся из набора биома). Превью тайла (`ALevelTilePreview`) теперь читает точки и слоты из класса
   префаба, как сборщик (иначе тайлы точек и ядра светились ошибкой в мастерской).

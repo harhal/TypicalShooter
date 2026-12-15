@@ -81,13 +81,13 @@ bool FLevelTilesEnvelopeFacesTest::RunTest(const FString& Parameters)
 	const FBox GreyChamfer(FVector(-20.0, -50.0, 0.0), FVector(20.0, 50.0, Geometry.LayerHeight));
 	TestTrue(TEXT("Chamfer holds a 100 cm wall"), LevelTileEnvelope::Get(ELevelTileRole::Chamfer, Geometry).IsInside(GreyChamfer));
 	TestFalse(TEXT("Chamfer: not a whole face long"), LevelTileEnvelope::Get(ELevelTileRole::Chamfer, Geometry).IsInside(GreyWall));
-	const FBox GreyStripe(FVector(0.0, -15.0, 0.0), FVector(Geometry.TileSize / 2.0, 15.0, 2.0));
-	TestTrue(TEXT("Stripe: from the centre to the face"), LevelTileEnvelope::Get(ELevelTileRole::Cover, Geometry).IsInside(GreyStripe));
-	TestFalse(TEXT("Stripe: not standing up"), LevelTileEnvelope::Get(ELevelTileRole::Cover, Geometry).IsInside(GreyStripe.ExpandBy(FVector(0.0, 0.0, 300.0))));
+	const FBox LowSlab(FVector(0.0, -15.0, 0.0), FVector(Geometry.TileSize / 2.0, 15.0, 2.0));
+	TestTrue(TEXT("Cover: holds a low slab from the centre to the face"), LevelTileEnvelope::Get(ELevelTileRole::Cover, Geometry).IsInside(LowSlab));
+	TestFalse(TEXT("Cover: bounded in height"), LevelTileEnvelope::Get(ELevelTileRole::Cover, Geometry).IsInside(LowSlab.ExpandBy(FVector(0.0, 0.0, 300.0))));
 	const FBox GreyRamp(FVector(-Geometry.TileSize / 2.0, -150.0, -40.0), FVector(Geometry.TileSize / 2.0, 150.0, Geometry.LayerHeight));
 	TestTrue(TEXT("Ramp: across the cell, one layer up"), LevelTileEnvelope::Get(ELevelTileRole::Elevator, Geometry).IsInside(GreyRamp));
 	const FBox ChamferNiche(FVector(-20.0, -80.0, 0.0), FVector(20.0, 80.0, 400.0));
-	TestTrue(TEXT("Chamfer role supports a niche-shaped bevel"), LevelTileEnvelope::Get(ELevelTileRole::Chamfer, Geometry).IsInside(ChamferNiche));
+	TestTrue(TEXT("Chamfer: a wider bevel fits too"), LevelTileEnvelope::Get(ELevelTileRole::Chamfer, Geometry).IsInside(ChamferNiche));
 	return true;
 }
 

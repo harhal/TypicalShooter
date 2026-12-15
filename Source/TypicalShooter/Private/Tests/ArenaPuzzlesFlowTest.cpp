@@ -118,7 +118,6 @@ namespace ArenaPuzzlesFlowTest
 			}) && Puzzle->GetClass() == GetDefault<ULevelGenSettings>()->PuzzleClass.LoadSynchronous();
 		}
 
-		/** The player on Cell of the puzzle's arena, looking at the puzzle's lamps. */
 		/** The player on the arena's cell Cell (or the next one where there is room: cover, a ramp), facing the lamps. */
 		bool StandLookingAtLamps(const int32 Cell) const
 		{

@@ -294,8 +294,8 @@
 `Private/LevelGen/LevelGenContentUtils.h`):
 - `/Game/LevelGen/GreyBox/BP_GreyRoom_*`: пол (`ALevelGreyTile` с тонкой плитой 40 см — он же потолок нижней клетки;
   полы арен / комнаты с наградой / лифтов другими материалами), рампа (`ALevelGreyRamp`: плита на всю клетку вверх на
-  `LayerHeight`), стена и стена с проёмом (`ALevelGreyEdge` высотой `LayerHeight`, проём = `ALevelDoor::Size`), полосы
-  `BP_GreyRoom_Stripe` / `_DoorStripe` остались в Content, но уровнем больше не используются.
+  `LayerHeight`), стена и стена с проёмом (`ALevelGreyEdge` высотой `LayerHeight`, проём = `ALevelDoor::Size`), полос больше нет
+  (`ALevelGreyStripe` и его заготовки удалены 2026-12-15).
   Двери и механизмы — классы C++ (`ALevelDoor`, `ALevelMechanism`) без блюпринтов.
 - `DA_Biome_Test` → `Rooms`: стили (тайлы — `DA_TileSet_GreyRooms` и наборы стилей), противники — `DA_Encounter_*`,
   `BossClass` стиля лифта = `/Game/LevelGen/Test/BP_Boss` (заготовка R14: наследник `BP_Enemy`, здоровье ×6, физ. урон ×2, размер ×1.4).

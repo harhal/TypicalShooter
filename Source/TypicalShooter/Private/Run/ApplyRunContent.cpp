@@ -10,7 +10,6 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyTypesContent.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/GreyBox/LevelGreyProp.h"
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"

@@ -60,7 +60,7 @@ namespace SlumsContent
 	/** Floors, elevator, walls, doorway, chamfer. */
 	void AddStructureTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles);
 
-	/** Wall / corner decor, corridor niches, a wall niche, spawn and reward points (SlumsBiome R4). */
+	/** Spawn and reward point tiles (SlumsBiome R4). */
 	void AddDecorTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles);
 
 	/** Room cores: kiosk, garage stash, workshop, junkyard, sewer outfall — the grey cores dressed (SlumsBiome R5). */

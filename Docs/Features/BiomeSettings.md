@@ -347,9 +347,11 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 
 ## Открытые задачи
 - [ ] Реальные ассеты скайбокса и ламп (сейчас серые заготовки), свои иконки биомов (сейчас иконки предметов).
-- [ ] Убрать мёртвый код и ассеты: полосы коридоров (`ALevelGreyStripe`, `BP_GreyRoom_Stripe` / `_DoorStripe`), ниши
-  коридоров (`LevelCorridorDecor.h` + тест `LevelRooms.CorridorDecor`, `ALevelGreyNiche`), серый проп `ALevelGreyProp`, если
-  на него ничего не ссылается.
+- [x] Убрать мёртвый код и ассеты (2026-12-15): `ALevelGreyStripe`, `ALevelGreyNiche`, `ALevelGreyProp`, `LevelCorridorDecor`
+  (+ тест `LevelRooms.CorridorDecor`, `LevelTiles.KitPropWithoutBox`), незаполняемые `FreeArenaWalls` /
+  `GetArenaWallCells` (проверка «ничего на рампе» в `TwoLayerArena.Built` теперь смотрит на триггеры головоломок),
+  41 ассет-сирота: `BP_GreyDecor_*`, `BP_GreyNiche_*`, `BP_GreyRoom_Stripe` / `_DoorStripe`, `BP_GreyCorner_Pipe`,
+  `BP_Slums_Decor_*` / `_Corner_*` / `_Niche_*` / `_Stripe` / `_DoorStripe`; осиротевшие doc-комментарии.
 - [ ] Переименовать `ULevelArenaStyle` (пункт 3, отложено).
 
 ---

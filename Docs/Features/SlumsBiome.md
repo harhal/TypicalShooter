@@ -122,7 +122,8 @@
   не дублирует детали.
 - `TypicalShooter.LevelTiles.SlumsStyleValid` — сгенерированный стиль без замечаний `CheckStyle`, материалы ролей —
   инстансы `M_LevelTheme_Textured` с текстурой пака (после `-run=ApplyLevelGenContent`).
-- `TypicalShooter.LevelTiles.KitPropWithoutBox` — голый мир: проп с нулевым `Size` строит только детали, без коробки.
+- `TypicalShooter.LevelTiles.KitPropWithoutBox` — удалён вместе с `ALevelGreyProp` (2026-12-15); детали кита на серой коробке
+  проверяет `KitPartsBuilt`.
 - `TypicalShooter.LevelTiles.SlumsSetValid` — каждый тайл набора без ошибок `CheckInWorld`, есть все обязательные роли.
 - `TypicalShooter.Run.SlumsFirstLevel` — первый уровень забега только в трущобах, у биома набор и стиль трущоб, у
   каждого переопределения стиля — набор трущоб и текстурный пол.

@@ -31,7 +31,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Style Preview")
 	TObjectPtr<const ULevelTheme> Theme;
 
-	/** Picks the tile variants and niches. */
+	/** Picks the tile variants. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Style Preview")
 	int32 Seed = 1;
 

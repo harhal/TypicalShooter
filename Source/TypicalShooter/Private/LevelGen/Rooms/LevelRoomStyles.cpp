@@ -22,7 +22,7 @@ namespace LevelRoomStylesImpl
 		return Index == INDEX_NONE ? nullptr : Entries[Index].Style.Get();
 	}
 
-	/** Roles built from the level's structure; the others (decor, pillars, niches, cores, points) keep their own materials. */
+	/** Roles built from the level's structure; the others (cover, pillars, cores, points, exits) keep their own materials. */
 	bool IsStructural(const ELevelTileRole Role)
 	{
 		switch (Role)

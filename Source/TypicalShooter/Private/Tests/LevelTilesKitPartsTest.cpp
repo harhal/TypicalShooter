@@ -7,7 +7,7 @@
 #include "ShootingTestFixture.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "LevelGen/GreyBox/LevelGreyProp.h"
+#include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/LevelThemeColors.h"
 
 namespace LevelTilesKitPartsTest
@@ -29,7 +29,8 @@ bool FLevelTilesKitPartsBuiltTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesKitPartsTest;
 	ShootingTest::FWorldFixture Fixture;
-	ALevelGreyProp* Prop = Fixture.World->SpawnActorDeferred<ALevelGreyProp>(ALevelGreyProp::StaticClass(), FTransform::Identity);
+	// Any grey box carries kit parts; a floor tile here.
+	ALevelGreyTile* Prop = Fixture.World->SpawnActorDeferred<ALevelGreyTile>(ALevelGreyTile::StaticClass(), FTransform::Identity);
 	const TSoftObjectPtr<UStaticMesh> Sphere{FSoftObjectPath(SpherePath)};
 	const FTransform Placed(FRotator(0.0, 90.0, 0.0), FVector(10.0, 20.0, 30.0), FVector(2.0));
 	Prop->KitParts.Add({Sphere, Placed, true, true});
@@ -50,21 +51,6 @@ bool FLevelTilesKitPartsBuiltTest::RunTest(const FString& Parameters)
 
 	Prop->RerunConstructionScripts();
 	TestEqual(TEXT("Rebuilding replaces the parts"), FindSpheres(*Prop).Num(), 2);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesKitPropWithoutBoxTest, "TypicalShooter.LevelTiles.KitPropWithoutBox", LevelTilesKitPartsTest::Flags)
-bool FLevelTilesKitPropWithoutBoxTest::RunTest(const FString& Parameters)
-{
-	using namespace LevelTilesKitPartsTest;
-	ShootingTest::FWorldFixture Fixture;
-	ALevelGreyProp* Prop = Fixture.World->SpawnActorDeferred<ALevelGreyProp>(ALevelGreyProp::StaticClass(), FTransform::Identity);
-	Prop->Size = FVector::ZeroVector;
-	Prop->KitParts.Add({TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(SpherePath)), FTransform::Identity, true, true});
-	Prop->FinishSpawning(FTransform::Identity);
-	TArray<UStaticMeshComponent*> Meshes;
-	Prop->GetComponents(Meshes);
-	TestEqual(TEXT("Only the kit part: a zero-size prop has no box"), Meshes.Num(), 1);
 	return true;
 }
 

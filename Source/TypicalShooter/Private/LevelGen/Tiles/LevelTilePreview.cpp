@@ -4,7 +4,6 @@
 
 #include "Components/ChildActorComponent.h"
 #include "Components/LineBatchComponent.h"
-#include "LevelGen/GreyBox/LevelGreyNiche.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"

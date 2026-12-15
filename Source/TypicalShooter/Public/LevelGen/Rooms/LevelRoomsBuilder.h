@@ -147,8 +147,6 @@ public:
 	FVector GetRewardLocation(int32 RewardIndex) const;
 	/** World spawn points of a block's tiles and core (B6). */
 	TArray<FTransform> GetSpawnPoints(int32 Block) const { return SpawnPoints.FindRef(Block); }
-	/** Cells with arena decor or a free arena wall spot (for puzzle triggers). */
-	TArray<FLevelCell> GetArenaWallCells() const;
 	/** Server: by the layout's bonus elevators. */
 	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
 	/** Server: the main exit first, then the bonus elevators' exits. */
@@ -253,8 +251,6 @@ private:
 	FTransform GetLampTransform(const struct FLevelArenaPuzzle& Puzzle) const;
 	TArray<FEnemyWave> MakeFollowUpWaves(EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const;
 	void OnPuzzleSolved(int32 Index);
-	/** A wall spot of a cell: where decor (or a trigger without a slot) stands (DecorWallShare), facing the wall. */
-	/** A corner spot of a cell (between faces Corner and Corner + 1): where corner decor stands, facing the corner. */
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
@@ -361,16 +357,6 @@ private:
 	TArray<TObjectPtr<const ULevelRoomStyle>> RoomStyles;
 
 
-	/** A wall spot of an arena cell: decor (Tile set) or a free wall. */
-	struct FArenaWallSpot
-	{
-		int32 Block = INDEX_NONE;
-		FLevelCell Cell;
-		ELevelCellDir Dir = ELevelCellDir::Right;
-		const class ULevelTile* Tile = nullptr;
-	};
-	TArray<FArenaWallSpot> FreeArenaWalls;
-	/** Decor in a cell corner between faces Corner and Corner + 1 (LevelGenerationRules B11). */
 	/** By layout puzzle: where its triggers stand (PuzzleSlots R7). */
 	TArray<TArray<FTransform>> PuzzleTriggerSpots;
 
@@ -389,8 +375,6 @@ private:
 	static constexpr float MechanismOffsetShare = 0.3f;
 	/** Several keys in one cell are spread this far apart. */
 	static constexpr float KeySpacing = 120.f;
-	/** Decor stands this share of the way from its cell's centre to the wall. */
-	static constexpr float DecorWallShare = LevelTileEnvelope::DecorWallShare;
 	/** A puzzle's lamps hang this high over its reward cell / this far above its door's top. */
 	static constexpr float RewardLampHeight = 220.f;
 	static constexpr float DoorLampGap = 40.f;

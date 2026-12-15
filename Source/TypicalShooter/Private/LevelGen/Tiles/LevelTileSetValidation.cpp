@@ -17,7 +17,7 @@
 
 namespace LevelTileSetValidationPrivate
 {
-	/** Every piece of the builder has one of these; railings, grates and niches have grey defaults or are optional. */
+	/** Every piece of the builder has one of these; railings and grates have grey defaults. */
 	const ELevelTileRole RequiredRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
 		ELevelTileRole::Cover, ELevelTileRole::Chamfer};
 

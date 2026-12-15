@@ -7,7 +7,6 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
-/** How much cover the arenas get and of which kinds (LevelStructures R4). */
 /** Steps a reward's rarity rises by for what stands on the easiest way to it (LevelGenerationRules B10). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelRarityStepParams
@@ -27,6 +26,7 @@ struct TYPICALSHOOTER_API FLevelRarityStepParams
 	int32 DestructibleWall = 1;
 };
 
+/** How much cover the arenas get and of which kinds (LevelStructures R4). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelCoverParams
 {

@@ -12,6 +12,8 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
 
@@ -55,7 +57,14 @@ bool FLevelRoomsTwoLayerArenaBuiltTest::RunTest(const FString& Parameters)
 		{
 			continue;
 		}
-		const TArray<FLevelCell> WallCells = Builder->GetArenaWallCells();
+		TArray<FLevelCell> TriggerCells;
+		for (const AArenaPuzzle* Puzzle : Builder->GetPuzzles())
+		{
+			for (const AArenaPuzzleTrigger* Trigger : IsValid(Puzzle) ? Puzzle->Triggers : TArray<TObjectPtr<AArenaPuzzleTrigger>>())
+			{
+				TriggerCells.Add(Builder->GetGeometry().FindCell(Trigger->GetActorLocation()));
+			}
+		}
 		for (const TObjectPtr<ALevelArena>& Arena : Builder->GetArenas())
 		{
 			const int32 Block = Layout.GetBlockAt(Arena->Cells[0]);
@@ -78,7 +87,7 @@ bool FLevelRoomsTwoLayerArenaBuiltTest::RunTest(const FString& Parameters)
 				{
 					TestFalse(TEXT("No mechanism on the ramp"), Mechanism.Cell == Ramp.Cell);
 				}
-				TestFalse(TEXT("No decor / trigger wall on the ramp"), WallCells.Contains(Ramp.Cell));
+				TestFalse(TEXT("No puzzle trigger on the ramp"), TriggerCells.Contains(Ramp.Cell));
 			}
 		}
 		return true;

@@ -1,4 +1,4 @@
-// Tests for niches with decor in the chamfers of a built level (LevelStructures R1a).
+// The chamfers of a built level: a chamfer tile in every cut corner (LevelStructures R1a; niches were removed, BiomeSettings T2b).
 
 #include "Misc/AutomationTest.h"
 

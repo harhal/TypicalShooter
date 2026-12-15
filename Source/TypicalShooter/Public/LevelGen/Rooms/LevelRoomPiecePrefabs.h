@@ -21,5 +21,4 @@ namespace LevelRoomPiecePrefabs
 	/** A tile of Set for the piece (picked from Seed), else GetDefaultPrefab. */
 	TYPICALSHOOTER_API TSoftClassPtr<AActor> GetPrefab(const ULevelTileSet* Set, const FLevelRoomPiece& Piece, int32 Seed);
 
-	/** The niche in Chamfer's slot: a niche tile of Set (picked from Seed); null if it has none. */
 }

@@ -165,10 +165,10 @@ namespace LevelStructuresFlowTest
 			return Player->TeleportTo(Spot, FRotator::ZeroRotator);
 		}
 
-		/** Sight from the player's feet down passes the grate: the first thing hit is the floor below it. */
 		/** What the last sight check hit. */
 		mutable FString LastHit;
 
+		/** Sight from the player's feet down passes the grate: the first thing hit is the floor below it. */
 		bool SeesThroughGrate() const
 		{
 			const FVector Feet = Player->GetActorLocation() - FVector(0.f, 0.f, 80.f);

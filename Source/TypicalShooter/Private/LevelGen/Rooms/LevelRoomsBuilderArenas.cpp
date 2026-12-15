@@ -50,19 +50,6 @@ void ALevelRoomsBuilder::SetUpBlockArenas()
 	}
 }
 
-TArray<FLevelCell> ALevelRoomsBuilder::GetArenaWallCells() const
-{
-	TArray<FLevelCell> Cells;
-	for (const TArray<FArenaWallSpot>* Spots : {&FreeArenaWalls})
-	{
-		for (const FArenaWallSpot& Spot : *Spots)
-		{
-			Cells.AddUnique(Spot.Cell);
-		}
-	}
-	return Cells;
-}
-
 TSubclassOf<AEnemyCharacter> ALevelRoomsBuilder::GetBossClass() const
 {
 	const ULevelElevatorStyle* Style = Biome ? Biome->Rooms.ElevatorStyle.Get() : nullptr;
