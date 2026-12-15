@@ -141,8 +141,8 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Layout = Built;
 	Geometry = FLevelRoomGeometry::FromSettings();
 	Geometry.Origin = Origin;
-	PlaceCores();
 	PickRoomStyles();
+	PlaceCores();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
 	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
 	Spawner.LevelNumber = LevelNumber;

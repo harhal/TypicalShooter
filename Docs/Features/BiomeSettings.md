@@ -27,7 +27,7 @@
   Удалены: запасные префабы (`Floor`, `KindFloors`, `Ramp`, `Wall`, `Doorway`, `Stripe`, `DoorStripe`, `Chamfer`,
   `Railing`, `Grate`, `CorridorWallDecor`), `ArenaWavePool`, `NormalRoomStyles`, `StyleOverrides`, `TileSet` биома.
 - R6. **Стиль комнаты** `ULevelRoomStyle` (бывший `ULevelArenaStyle`) содержит: набор тайлов с ролями, опциональное
-  ядро (одно, `ULevelCoreTile`), опциональные оверрайды материалов (по ролям тайлов: заданный материал заменяет
+  ядра (роль `Core` в наборе тайлов, с весами; 2026-12-15: не отдельное поле стиля), опциональные оверрайды материалов (по ролям тайлов: заданный материал заменяет
   материалы тайлов этой роли, кроме `LevelTheme.Keep`; без смешивания, `BlendWeight` удаляется), ссылку на ассет
   противников (R6a). Подклассы добавляют своё:
   - стиль арены: класс укрытия, триггеры пазлов, варианты вида разрушаемого триггера;
@@ -37,8 +37,10 @@
 - R6a. Противники — отдельный ассет `ULevelEncounter`: пул врагов (класс, вес, стоимость, с какого уровня), число волн,
   кривая бюджета волны, максимум врагов в волне. Один ассет можно использовать в нескольких стилях. Нет ссылки — в
   комнате нет боя.
-- R7. Ядро выбирает сам стиль, а не наоборот: `ULevelCoreTile::Styles` удалён. Есть ядро у стиля — комната строится
-  вокруг него, нет — без ядра.
+- R7. Ядро выбирает сам стиль, а не наоборот: `ULevelCoreTile::Styles`, `Weight` и `RoomKinds` удалены. Комната берёт
+  ядро только из записей роли `Core` набора тайлов своего стиля (вес = вес записи, шанс — `FLevelCoreChances` по виду
+  комнаты); нет таких записей — без ядра. Точка награды у ядер магазина / наградной комнаты проверяется по биому
+  (`LevelTileValidation::CheckBiome`).
 - R8. Роль, для которой в наборе тайлов стиля нет тайла, — ошибка валидации стиля (`IsDataValid`,
   `-run=ValidateLevelTiles`). В рантайме такой кусок не спавнится, в лог пишется предупреждение.
 - R9. Project Settings → Game → Level Generation (`ULevelGenSettings`) получает: класс наградного контейнера, уровень
@@ -94,7 +96,7 @@ graph LR
   Biome -->|weighted| Arena[ULevelArenaStyle]
   Corr & Elev & Shop & Reward & Arena -.is a.-> Room[ULevelRoomStyle]
   Room --> TileSet[ULevelTileSet] --> Tile[ULevelTile]
-  Room --> Core[ULevelCoreTile]
+  TileSet --> Core[ULevelCoreTile]
   Room --> Enc[ULevelEncounter]
   Theme --> Door[ALevelDoor subclass]
   Tile -->|prefab with| Lamp[ULevelLampComponent]
@@ -156,7 +158,6 @@ UCLASS() class ULevelLampComponent : public USceneComponent { ELevelLampKind Kin
 UCLASS() class ULevelRoomStyle : public UPrimaryDataAsset
 {
     TObjectPtr<const ULevelTileSet> TileSet;
-    TObjectPtr<const ULevelCoreTile> Core;               // optional
     TArray<FLevelMaterialOverride> MaterialOverrides;    // {ELevelTileRole Role; TSoftObjectPtr<UMaterialInterface> Material;}
     TObjectPtr<const ULevelEncounter> Encounter;         // optional: none = no fight
 };
@@ -214,7 +215,6 @@ float CoverLengthShare;
 ### Временные последствия до функциональных итераций
 - Материалы по ролям пропадают: тайлы показывают свои материалы, пока не подключён `ThemeMaterial`; цвета темы
   по-прежнему уходят в `Theme.*`.
-- Ядро не выбирается (связь «ядро → стиль» удалена, «стиль → ядро» ещё не работает).
 - Свет комнаты берётся из `LightTint` темы, лампы-маркеры не спавнят свет, скайбокс не меняется.
 - Табличка выхода — цвет из стиля HUD, без иконки.
 - Ассеты пересоздаются commandlet-ами (`ApplyLevelGenContent`, `-SlumsOnly`) в том же шаге.
@@ -233,7 +233,10 @@ float CoverLengthShare;
   (CoreRedirects) — тесты: существующие (рефакторинг)
 - [x] 3a. Противники стиля → ассет `ULevelEncounter` (R6a) — тесты: `TypicalShooter.Run.Encounter.*`,
   `TypicalShooter.Run.Build.ArenaStyles`, `TypicalShooter.Enemies.Types.Content`
-- [ ] 4. Ядро в стиле (`ULevelRoomStyle::Core`), удалить `ULevelCoreTile::Styles` — тест: `TypicalShooter.LevelRooms.StyleCore`
+- [x] 4. Ядра из набора тайлов стиля комнаты (роль `Core`, вес записи; поле `ULevelRoomStyle::Core`, `ULevelCoreTile::Weight`
+  / `RoomKinds` удалены). Контент: у каждого стиля свой набор (`DA_TileSet_<стиль>`, у трущоб `Slums/Tiles/DA_TileSet_Slums_<стиль>`)
+  с ядрами каталога `LevelGreyCores` по полю `Style`, иначе по виду комнаты — тесты: `TypicalShooter.LevelCores.Place` / `Built`,
+  `TypicalShooter.LevelTiles.BiomeRewardCores`, `LevelTiles.SlumsCores`
 - [ ] 5. Оверрайды материалов стиля по ролям (заменяют материалы тайла) вместо `Theme` / `TileStyle` / `BlendWeight`,
   удалить `StyleOverrides` — тест: `TypicalShooter.LevelRooms.StyleMaterials`
 - [x] 6. `ULevelTileStyle` → `ULevelTheme` (redirect). В биоме `Theme` = ассет, удалить встроенную тему и `Style` — тест:

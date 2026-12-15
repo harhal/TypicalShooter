@@ -1,5 +1,5 @@
 // Room cores in the built level (LevelGenerationRules B2, B3, B5): spawned on their anchor cell, turned with their
-// footprint; their rooms take the core's style; no cover and no decor on their cells.
+// footprint; a room takes only the cores of its style's tile set; no cover on their cells.
 
 #include "Misc/AutomationTest.h"
 
@@ -18,10 +18,9 @@
 
 namespace LevelCoresBuiltTest
 {
-	ULevelCoreTile* MakeCore(UObject* Outer, const ELevelRoomKind Kind, UClass* Prefab, const TArray<FHhAxialCoord>& Footprint, const bool bDoors)
+	ULevelCoreTile* MakeCore(UObject* Outer, UClass* Prefab, const TArray<FHhAxialCoord>& Footprint, const bool bDoors)
 	{
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Outer);
-		Core->RoomKinds = {Kind};
 		Core->Prefab = Prefab;
 		Core->Footprint = Footprint;
 		Core->bAllowsDoorCells = bDoors;
@@ -47,16 +46,15 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 	using namespace LevelCoresBuiltTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = MakeBiome();
-	ULevelArenaStyle* HallStyle = NewObject<ULevelArenaStyle>(Biome);
+	// The big arenas' own style lists the hall; the shop style the counter; the small arenas' style none.
+	ULevelArenaStyle* HallStyle = DuplicateObject<ULevelArenaStyle>(&LevelBiomeTest::GetArenaStyle(*Biome), Biome);
 	FLevelArenaStyleEntry Entry;
 	Entry.Style = HallStyle;
 	Biome->Rooms.BigArenaStyles = {Entry};
-	ULevelTileSet* Tiles = NewObject<ULevelTileSet>(Biome);
-	ULevelCoreTile* Hall = MakeCore(Tiles, ELevelRoomKind::BigArena, ADecalActor::StaticClass(), {FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)}, false);
-	ULevelCoreTile* Counter = MakeCore(Tiles, ELevelRoomKind::Shop, AExponentialHeightFog::StaticClass(), {}, true);
-	Tiles->AddTile(Hall);
-	Tiles->AddTile(Counter);
-	LevelBiomeTest::UseTileSet(*Biome, Tiles);
+	ULevelCoreTile* Hall = MakeCore(Biome, ADecalActor::StaticClass(), {FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)}, false);
+	ULevelCoreTile* Counter = MakeCore(Biome, AExponentialHeightFog::StaticClass(), {}, true);
+	LevelBiomeTest::AddCore(*HallStyle, Hall);
+	LevelBiomeTest::AddCore(LevelBiomeTest::GetShopStyle(*Biome), Counter);
 
 	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
@@ -65,7 +63,7 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 	Builder->FinishSpawning(FTransform::Identity);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 
-	TestEqual(TEXT("The builder knows the set's cores"), Builder->GetCores().Num(), 2);
+	TestEqual(TEXT("The builder knows the styles' cores"), Builder->GetCores().Num(), 2);
 	int32 Halls = 0;
 	int32 Counters = 0;
 	for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())
@@ -77,6 +75,8 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 		TestEqual(What + TEXT(": its prefab stands on the anchor cell, turned"), CountAt(*Fixture.World, Core->Prefab.Get(), Expected), 1);
 		Halls += Core == Hall ? 1 : 0;
 		Counters += Core == Counter ? 1 : 0;
+		const ELevelRoomKind Kind = Layout.Blocks[Placement.Block].Kind;
+		TestTrue(What + TEXT(": only from its style's set"), Core == Hall ? Kind == ELevelRoomKind::BigArena : Kind == ELevelRoomKind::Shop);
 		for (const FLevelCell& Cell : Placement.Cells)
 		{
 			TestTrue(What + TEXT(": a core cell"), Builder->IsCoreCell(Cell));

@@ -10,6 +10,7 @@
 class ULevelTile;
 class ULevelTileSet;
 class ULevelTheme;
+class ULevelBiome;
 
 enum class ELevelTileIssueSeverity : uint8
 {
@@ -54,6 +55,9 @@ namespace LevelTileValidation
 
 	/** Warnings: a colour the theme sets that its master material has no Theme.* parameter for. */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckTheme(const ULevelTheme& Theme);
+
+	/** Checks across a biome's styles: the cores of its shop and reward room styles carry reward points. */
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckBiome(const ULevelBiome& Biome);
 
 #if WITH_EDITOR
 	/** Issues into a data validation context: errors make it Invalid, warnings are only reported. */

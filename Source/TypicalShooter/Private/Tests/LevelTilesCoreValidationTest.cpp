@@ -20,11 +20,10 @@ namespace LevelTilesCoreValidationTest
 	}
 
 	/** Two cells: the anchor and its right neighbour. */
-	ULevelCoreTile* MakeCore(const ELevelRoomKind Kind)
+	ULevelCoreTile* MakeCore()
 	{
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
 		Core->Prefab = AActor::StaticClass();
-		Core->RoomKinds = {Kind};
 		Core->Footprint = {FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)};
 		return Core;
 	}
@@ -57,7 +56,7 @@ bool FLevelTilesCoreValidationTest::RunTest(const FString& Parameters)
 	Plain->Prefab = AActor::StaticClass();
 	TestEqual(TEXT("The Core role on a plain tile is an error"), Count(LevelTileValidation::Check(*Plain, nullptr, Geometry), ESeverity::Error), 1);
 
-	ULevelCoreTile* Hall = MakeCore(ELevelRoomKind::BigArena);
+	ULevelCoreTile* Hall = MakeCore();
 	FLevelTileMeasure Fine = Measure();
 	TestEqual(TEXT("A slab over its footprint is fine"), LevelTileValidation::Check(*Hall, &Fine, Geometry).Num(), 0);
 	const FBox Envelope = LevelTileEnvelope::GetFor(*Hall, Geometry);
@@ -70,24 +69,16 @@ bool FLevelTilesCoreValidationTest::RunTest(const FString& Parameters)
 	FarPoint.Points.Spawns.Add(FTransform(FVector(2400.0, 0.0, 0.0)));
 	TestEqual(TEXT("A point out of the footprint is an error"), Count(LevelTileValidation::Check(*Hall, &FarPoint, Geometry), ESeverity::Error), 1);
 
-	ULevelCoreTile* Detached = MakeCore(ELevelRoomKind::BigArena);
+	ULevelCoreTile* Detached = MakeCore();
 	Detached->Footprint = {FHhAxialCoord(0, 0), FHhAxialCoord(2, 0)};
 	TestEqual(TEXT("A footprint in pieces is an error"), Count(LevelTileValidation::Check(*Detached, nullptr, Geometry), ESeverity::Error), 1);
-	ULevelCoreTile* NoAnchor = MakeCore(ELevelRoomKind::BigArena);
+	ULevelCoreTile* NoAnchor = MakeCore();
 	NoAnchor->Footprint = {FHhAxialCoord(1, 0), FHhAxialCoord(2, 0)};
 	TestEqual(TEXT("A footprint without its anchor is an error"), Count(LevelTileValidation::Check(*NoAnchor, nullptr, Geometry), ESeverity::Error), 1);
-	ULevelCoreTile* Twice = MakeCore(ELevelRoomKind::BigArena);
+	ULevelCoreTile* Twice = MakeCore();
 	Twice->Footprint.Add(FHhAxialCoord(1, 0));
 	TestEqual(TEXT("A repeated cell is a warning"), Count(LevelTileValidation::Check(*Twice, nullptr, Geometry), ESeverity::Warning), 1);
 
-	ULevelCoreTile* Counter = MakeCore(ELevelRoomKind::Shop);
-	FLevelTileMeasure NoReward = Measure();
-	TestEqual(TEXT("A shop core without a reward point is an error"), Count(LevelTileValidation::Check(*Counter, &NoReward, Geometry), ESeverity::Error), 1);
-	FLevelTileMeasure WithReward = Measure();
-	WithReward.Points.Rewards.Add(FTransform(FVector(800.0, 0.0, 50.0)));
-	TestEqual(TEXT("With one it is fine"), LevelTileValidation::Check(*Counter, &WithReward, Geometry).Num(), 0);
-	ULevelCoreTile* Pedestal = MakeCore(ELevelRoomKind::Secret);
-	TestEqual(TEXT("So is a reward room core"), Count(LevelTileValidation::Check(*Pedestal, &NoReward, Geometry), ESeverity::Error), 1);
 
 	// Point tiles apart from cores (B4a) need their point.
 	ULevelTile* Hatch = NewObject<ULevelTile>();
@@ -102,9 +93,6 @@ bool FLevelTilesCoreValidationTest::RunTest(const FString& Parameters)
 	Podium->Role = ELevelTileRole::RewardPoint;
 	Podium->Prefab = AActor::StaticClass();
 	TestEqual(TEXT("A reward tile without a reward point is an error"), Count(LevelTileValidation::Check(*Podium, &Flat, Geometry), ESeverity::Error), 1);
-
-	ULevelCoreTile* InCorridor = MakeCore(ELevelRoomKind::Corridor);
-	TestEqual(TEXT("Corridor kind is a warning"), Count(LevelTileValidation::Check(*InCorridor, nullptr, Geometry), ESeverity::Warning), 1);
 	return true;
 }
 

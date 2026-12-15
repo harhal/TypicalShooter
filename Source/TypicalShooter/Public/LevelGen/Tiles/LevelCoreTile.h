@@ -1,5 +1,5 @@
-// A room core: an optional multi-cell tile a room is built around (LevelGenerationRules B1); a room style names its core
-// (BiomeSettings R7).
+// A room core: an optional multi-cell tile a room is built around (LevelGenerationRules B1). A room style's tile set lists
+// its cores in the Core role with their weights (BiomeSettings): the style decides which rooms they stand in.
 
 #pragma once
 
@@ -15,13 +15,6 @@ class TYPICALSHOOTER_API ULevelCoreTile : public ULevelTile
 
 public:
 	ULevelCoreTile();
-
-	/** Core selection is independent of tile-set selection; these constraints belong to the core asset. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Core", meta = (ClampMin = 0))
-	float Weight = 1.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Core")
-	TArray<ELevelRoomKind> RoomKinds;
 
 	/** Cells the core covers, axial offsets from its anchor cell (the prefab's origin), one layer; empty = the anchor alone. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Core")

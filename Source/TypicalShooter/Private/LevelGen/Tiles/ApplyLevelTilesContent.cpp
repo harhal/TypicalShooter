@@ -76,8 +76,6 @@ namespace LevelTilesContentImpl
 	{
 		ULevelCoreTile* Core = HudAssetPackages::FindOrCreate<ULevelCoreTile>(AssetPath(FString(TEXT("DA_Core_")) + Entry.Name));
 		Core->Prefab = Entry.Class;
-		Core->Weight = 1.f;
-		Core->RoomKinds = Entry.Kinds;
 		Core->Footprint = Entry.Footprint;
 		Core->bAllowsDoorCells = Entry.bAllowsDoorCells;
 		HudAssetPackages::Save(*Core);
@@ -201,9 +199,52 @@ ULevelTileSet* LevelTilesContent::MakeElevatorSet(const ULevelTileSet& Base)
 
 	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(AssetPath(TEXT("DA_TileSet_Elevator_Grey")));
 	Set->Roles = Base.Roles;
+	Set->Roles.RemoveAll([](const FLevelTileSetRole& Group) { return Group.Role == ELevelTileRole::Core; });
 	Set->AddTile(Exit);
 	HudAssetPackages::Save(*Set);
 	return Set;
+}
+
+TOptional<FLevelGreyCoreEntry> LevelTilesContent::FindGreyCore(const ULevelCoreTile& Core)
+{
+	const UClass* Prefab = Core.Prefab.LoadSynchronous();
+	for (const FLevelGreyCoreEntry& Entry : LevelGreyCores::GetCatalogue())
+	{
+		if (Prefab && Prefab->IsChildOf(Entry.Class))
+		{
+			return Entry;
+		}
+	}
+	return {};
+}
+
+ULevelTileSet* LevelTilesContent::MakeStyleSet(const ULevelTileSet& Base, const FString& Path, const FString& StyleName,
+	const ELevelRoomKind Kind)
+{
+	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(Path);
+	Set->Roles = Base.Roles;
+	for (FLevelTileSetRole& Group : Set->Roles)
+	{
+		if (Group.Role != ELevelTileRole::Core)
+		{
+			continue;
+		}
+		Group.Entries.RemoveAll([&](const FLevelTileSetEntry& Entry)
+		{
+			const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Entry.Tile);
+			const TOptional<FLevelGreyCoreEntry> Grey = Core ? FindGreyCore(*Core) : TOptional<FLevelGreyCoreEntry>();
+			return !Grey || (Grey->Style ? StyleName != Grey->Style : !Grey->Kinds.Contains(Kind));
+		});
+	}
+	Set->Roles.RemoveAll([](const FLevelTileSetRole& Group) { return Group.Entries.IsEmpty(); });
+	HudAssetPackages::Save(*Set);
+	return Set;
+}
+
+ULevelTileSet* LevelTilesContent::MakeGreyStyleSet(const ULevelTileSet& Base, const FString& StyleName, const ELevelRoomKind Kind)
+{
+	const FString Path = LevelTilesContentImpl::AssetPath(TEXT("DA_TileSet_") + StyleName.RightChop(3));
+	return MakeStyleSet(Base, Path, StyleName, Kind);
 }
 
 bool LevelTilesContent::MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome& Foundry)
@@ -217,6 +258,7 @@ bool LevelTilesContent::MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome
 		{
 			LogIssues(*Biome->Theme, LevelTileValidation::CheckTheme(*Biome->Theme), Errors);
 		}
+		LogIssues(*Biome, LevelTileValidation::CheckBiome(*Biome), Errors);
 	}
 	const bool bWorkshop = MakeWorkshopMap(Set, Halls, Foundry);
 	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyLevelGenContent: %d tiles in %s, %d errors"), Set.GetTiles().Num(), *Set.GetName(), Errors);

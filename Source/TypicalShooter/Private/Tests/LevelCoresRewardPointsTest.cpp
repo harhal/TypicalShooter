@@ -57,12 +57,11 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 	Podium->Prefab = ALevelGreyRewardPodium::StaticClass();
 	// A safe in the reward rooms: a one cell core with a reward point.
 	ULevelCoreTile* Safe = NewObject<ULevelCoreTile>(Tiles);
-	Safe->RoomKinds = {ELevelRoomKind::Secret};
 	Safe->Prefab = ALevelGreyRewardPodium::StaticClass();
 	Safe->bAllowsDoorCells = true;
 	Tiles->AddTile(Podium);
-	Tiles->AddTile(Safe);
 	LevelBiomeTest::UseTileSet(*Biome, Tiles);
+	LevelBiomeTest::AddCore(*Biome->Rooms.RewardRoomStyle, Safe);
 	ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	const FVector Lift(0.0, 0.0, ALevelGreyRewardPodium::Height);

@@ -4,6 +4,7 @@
 #include "LevelGen/Rooms/LevelRoomShapes.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 
 namespace LevelCoreValidationPrivate
 {
@@ -33,25 +34,8 @@ namespace LevelCoreValidationPrivate
 		}
 	}
 
-	void CheckKinds(const ULevelCoreTile& Core, TArray<FLevelTileIssue>& Issues)
-	{
-		if (Core.RoomKinds.ContainsByPredicate([](const ELevelRoomKind Kind) { return !LevelRoomCores::CanHoldCore(Kind); }))
-		{
-			Add(Issues, ELevelTileIssueSeverity::Warning, TEXT("Cores never stand in corridors or elevator shafts: those room kinds are ignored."));
-		}
-	}
-
-	bool NeedsReward(const ULevelCoreTile& Core)
-	{
-		return Core.RoomKinds.Contains(ELevelRoomKind::Shop) || Core.RoomKinds.Contains(ELevelRoomKind::Secret);
-	}
-
 	void CheckPoints(const ULevelCoreTile& Core, const FLevelTilePoints& Points, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
 	{
-		if (NeedsReward(Core) && Points.Rewards.IsEmpty())
-		{
-			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("A shop / reward room core needs a reward point: offers and rewards stand there."));
-		}
 		const FBox Envelope = LevelTileEnvelope::GetCore(Core, Geometry);
 		auto CheckInside = [&](const TArray<FTransform>& List, const TCHAR* What)
 		{
@@ -80,10 +64,25 @@ TArray<FLevelTileIssue> LevelCoreValidation::Check(const ULevelTile& Tile, const
 		return Issues;
 	}
 	CheckFootprint(*Core, Issues);
-	CheckKinds(*Core, Issues);
 	if (Measure)
 	{
 		CheckPoints(*Core, Measure->Points, Geometry, Issues);
+	}
+	return Issues;
+}
+
+TArray<FLevelTileIssue> LevelCoreValidation::CheckRewardCores(const ULevelTileSet& Set)
+{
+	TArray<FLevelTileIssue> Issues;
+	const FLevelTileSetRole* Role = Set.FindRole(ELevelTileRole::Core);
+	for (const FLevelTileSetEntry& Entry : Role ? Role->Entries : TArray<FLevelTileSetEntry>())
+	{
+		const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Entry.Tile);
+		if (Core && LevelTilePoints::Collect(Core->Prefab.LoadSynchronous()).Rewards.IsEmpty())
+		{
+			LevelCoreValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(
+				TEXT("%s: a shop / reward room core needs a reward point: offers and rewards stand there."), *Core->GetName()));
+		}
 	}
 	return Issues;
 }

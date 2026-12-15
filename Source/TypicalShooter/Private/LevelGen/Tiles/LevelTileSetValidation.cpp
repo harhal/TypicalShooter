@@ -2,6 +2,11 @@
 
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/Rooms/LevelRoomStyle.h"
+#include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelCoreValidation.h"
+
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
@@ -129,3 +134,16 @@ EDataValidationResult ULevelTheme::IsDataValid(FDataValidationContext& Context) 
 	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckTheme(*this), Context));
 }
 #endif
+
+TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome)
+{
+	TArray<FLevelTileIssue> Issues;
+	for (const ULevelRoomStyle* Style : {static_cast<const ULevelRoomStyle*>(Biome.Rooms.ShopStyle.Get()), Biome.Rooms.RewardRoomStyle.Get()})
+	{
+		if (Style && Style->TileSet)
+		{
+			Issues.Append(LevelCoreValidation::CheckRewardCores(*Style->TileSet));
+		}
+	}
+	return Issues;
+}

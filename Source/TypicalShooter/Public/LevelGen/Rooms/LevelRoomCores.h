@@ -7,7 +7,16 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 
 class ULevelCoreTile;
+class ULevelTileSet;
 struct FLevelCoreChances;
+
+/** A core a room may take and its weight among the room's candidates (the tile set entry's weight). */
+struct TYPICALSHOOTER_API FLevelCoreCandidate
+{
+	/** Index into the cores Place is given. */
+	int32 Core = INDEX_NONE;
+	float Weight = 0.f;
+};
 
 /** A core placed in a room. */
 struct TYPICALSHOOTER_API FLevelCorePlacement
@@ -24,9 +33,6 @@ struct TYPICALSHOOTER_API FLevelCorePlacement
 
 namespace LevelRoomCores
 {
-	/** Core may stand in rooms of Kind: listed in its room kinds (empty = any room); never corridors or shafts. */
-	TYPICALSHOOTER_API bool AcceptsKind(const ULevelCoreTile& Core, ELevelRoomKind Kind);
-
 	/** Corridors and elevator shafts never hold a core (LevelGenerationRules B2). */
 	TYPICALSHOOTER_API bool CanHoldCore(ELevelRoomKind Kind);
 
@@ -35,13 +41,20 @@ namespace LevelRoomCores
 	TYPICALSHOOTER_API TArray<FLevelCorePlacement> FindFits(const FLevelRoomLayout& Layout, int32 Block, const ULevelCoreTile& Core);
 
 	/**
-	 * At most one core per room: with its kind's chance, a core of Cores by weight among those accepting the kind; a core
+	 * The Core role entries of each block's tile set (BiomeSettings: the room style's set holds its cores) as candidates;
+	 * the distinct cores are appended to Cores. Blocks without a set, corridors and shafts get none.
+	 */
+	TYPICALSHOOTER_API TArray<TArray<FLevelCoreCandidate>> GatherCandidates(const FLevelRoomLayout& Layout,
+		const TArray<const ULevelTileSet*>& BlockSets, TArray<const ULevelCoreTile*>& Cores);
+
+	/**
+	 * At most one core per room: with its kind's chance, one of the block's candidates by weight; a core
 	 * that fits nowhere is dropped and another picked (in a fight block a core whose loaded prefab has no spawn points must
 	 * leave a spawn cell, LevelRoomPointTiles::IsSpawnCell); its place at random among the fits. Each block has its own random
 	 * stream from Seed, so one room's pick does not shift another's.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelCorePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ULevelCoreTile*>& Cores,
-		const FLevelCoreChances& Chances, int32 Seed);
+		const TArray<TArray<FLevelCoreCandidate>>& Candidates, const FLevelCoreChances& Chances, int32 Seed);
 
 	/** The core of each of BlockCount blocks (nullptr = none). */
 	TYPICALSHOOTER_API TArray<const ULevelCoreTile*> GetBlockCores(const TArray<FLevelCorePlacement>& Placements,

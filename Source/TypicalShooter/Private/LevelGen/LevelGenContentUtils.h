@@ -9,6 +9,7 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Engine/Blueprint.h"
 #include "Kismet2/KismetEditorUtilities.h"
+#include "LevelGen/GreyBox/LevelGreyCores.h"
 #include "UI/Style/HudAssetPackages.h"
 
 namespace LevelGenContent
@@ -49,6 +50,7 @@ namespace LevelGenContent
 class AArenaPuzzleTrigger;
 class AEnemyCharacter;
 class ULevelBiome;
+class ULevelCoreTile;
 class ULevelRoomStyle;
 class ULevelTheme;
 class ULevelTile;
@@ -99,8 +101,20 @@ namespace LevelTilesContent
 {
 	/** A tile per grey box piece (Tiles/DA_Tile_*), point tiles, decor, the grey cores: the set DA_TileSet_GreyRooms (LevelTiles R9). */
 	ULevelTileSet* MakeGreySet(const FLevelGreyPieces& Pieces);
-	/** The elevator set adds the location transition tile to the shared structural tiles. */
+	/** The elevator set adds the location transition tile to the shared structural tiles (no cores). */
 	ULevelTileSet* MakeElevatorSet(const ULevelTileSet& Base);
+
+	/** The grey catalogue entry whose class is (or is a parent of, for the dressed slums cores) the core's prefab. */
+	TOptional<FLevelGreyCoreEntry> FindGreyCore(const ULevelCoreTile& Core);
+
+	/**
+	 * A style's own tile set at Path: Base with only the cores of the style (BiomeSettings: a style's set holds its cores) —
+	 * catalogue entries built around StyleName, or without a style of their own and of the room Kind.
+	 */
+	ULevelTileSet* MakeStyleSet(const ULevelTileSet& Base, const FString& Path, const FString& StyleName, ELevelRoomKind Kind);
+
+	/** MakeStyleSet for a grey style: Tiles/DA_TileSet_<StyleName without DA_>. */
+	ULevelTileSet* MakeGreyStyleSet(const ULevelTileSet& Base, const FString& StyleName, ELevelRoomKind Kind);
 
 	/** Checks of the set and the themes, the map Lvl_TileWorkshop: both biomes in previews, a tile preview per tile. */
 	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome& Foundry);

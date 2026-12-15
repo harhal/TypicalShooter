@@ -185,11 +185,13 @@ namespace RunContentImpl
 		ArenaPuzzlesContent::FTriggers Triggers;
 	};
 
-	/** DA_ArenaStyle_<Name>: the grey tiles with its own decor (DA_TileSet_Arena<Name>), the puzzle triggers, its fight. */
+	/** DA_ArenaStyle_<Name>: the grey tiles with its own cores (DA_TileSet_ArenaStyle_<Name>), the puzzle triggers, its fight. */
 	ULevelArenaStyle* MakeArenaStyle(const TCHAR* Name, const FGreyContext& Grey, ULevelEncounter* Encounter)
 	{
-		ULevelArenaStyle* Style = HudAssetPackages::FindOrCreate<ULevelArenaStyle>(AssetPath(*FString::Printf(TEXT("DA_ArenaStyle_%s"), Name)));
-		Style->TileSet = Grey.Set;
+		const FString StyleName = FString::Printf(TEXT("DA_ArenaStyle_%s"), Name);
+		ULevelArenaStyle* Style = HudAssetPackages::FindOrCreate<ULevelArenaStyle>(AssetPath(*StyleName));
+		// Arena styles serve big and small arenas: their own cores, by the catalogue.
+		Style->TileSet = LevelTilesContent::MakeGreyStyleSet(*Grey.Set, StyleName, ELevelRoomKind::BigArena);
 		SetGreyMaterials(*Style, Grey.Materials);
 		Style->Encounter = Encounter;
 		Style->TargetTrigger = Grey.Triggers.Target;
@@ -199,12 +201,12 @@ namespace RunContentImpl
 		return Style;
 	}
 
-	/** A grey style of a room kind: the grey tiles and materials. */
+	/** A grey style of a room kind: the grey tiles with the cores of Kind, the grey materials. */
 	template <typename T>
-	T* MakeRoomStyle(const TCHAR* Name, const FGreyContext& Grey, TFunctionRef<void(T&)> Configure)
+	T* MakeRoomStyle(const TCHAR* Name, const ELevelRoomKind Kind, const FGreyContext& Grey, TFunctionRef<void(T&)> Configure)
 	{
 		T* Style = HudAssetPackages::FindOrCreate<T>(AssetPath(Name));
-		Style->TileSet = Grey.Set;
+		Style->TileSet = LevelTilesContent::MakeGreyStyleSet(*Grey.Set, Name, Kind);
 		SetGreyMaterials(*Style, Grey.Materials);
 		Configure(*Style);
 		HudAssetPackages::Save(*Style);
@@ -258,16 +260,16 @@ namespace RunContentImpl
 	FLevelBiomeRooms MakeRooms(const FGreyContext& Grey, UClass* Boss)
 	{
 		FLevelBiomeRooms Rooms;
-		Rooms.CorridorStyle = MakeRoomStyle<ULevelCorridorStyle>(TEXT("DA_CorridorStyle_Grey"), Grey, [](ULevelCorridorStyle&) {});
-		ULevelElevatorStyle* ElevatorStyle = MakeRoomStyle<ULevelElevatorStyle>(TEXT("DA_ElevatorStyle_Grey"), Grey, [Boss](ULevelElevatorStyle& Style)
+		Rooms.CorridorStyle = MakeRoomStyle<ULevelCorridorStyle>(TEXT("DA_CorridorStyle_Grey"), ELevelRoomKind::Normal, Grey, [](ULevelCorridorStyle&) {});
+		ULevelElevatorStyle* ElevatorStyle = MakeRoomStyle<ULevelElevatorStyle>(TEXT("DA_ElevatorStyle_Grey"), ELevelRoomKind::MainExit, Grey, [Boss](ULevelElevatorStyle& Style)
 		{
 			Style.BossClass = Boss;
 		});
 		ElevatorStyle->TileSet = LevelTilesContent::MakeElevatorSet(*Grey.Set);
 		HudAssetPackages::Save(*ElevatorStyle);
 		Rooms.ElevatorStyle = ElevatorStyle;
-		Rooms.ShopStyle = MakeRoomStyle<ULevelShopStyle>(TEXT("DA_ShopStyle_Market"), Grey, [](ULevelShopStyle&) {});
-		Rooms.RewardRoomStyle = MakeRoomStyle<ULevelRoomStyle>(TEXT("DA_RewardRoomStyle_Vault"), Grey, [](ULevelRoomStyle&) {});
+		Rooms.ShopStyle = MakeRoomStyle<ULevelShopStyle>(TEXT("DA_ShopStyle_Market"), ELevelRoomKind::Shop, Grey, [](ULevelShopStyle&) {});
+		Rooms.RewardRoomStyle = MakeRoomStyle<ULevelRoomStyle>(TEXT("DA_RewardRoomStyle_Vault"), ELevelRoomKind::Secret, Grey, [](ULevelRoomStyle&) {});
 		return Rooms;
 	}
 

@@ -46,6 +46,9 @@ public:
 	/** Adds a tile to the group for its role. */
 	void AddTile(const ULevelTile* Tile, float Weight = 1.f);
 
+	/** The group of Role; nullptr if the set has none. */
+	const FLevelTileSetRole* FindRole(ELevelTileRole Role) const;
+
 	/** Flattened read-only view for previews and editor tools. */
 	TArray<TObjectPtr<const ULevelTile>> GetTiles() const;
 

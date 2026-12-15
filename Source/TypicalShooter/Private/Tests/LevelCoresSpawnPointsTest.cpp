@@ -85,12 +85,9 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 		// A core with its own spawn point: its point serves its arena beside the tiles'.
 		ShootingTest::FWorldFixture Fixture(true);
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
-		ULevelTileSet* Tiles = NewObject<ULevelTileSet>(Biome);
-		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Tiles);
-		Core->RoomKinds = {ELevelRoomKind::BigArena};
+		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Biome);
 		Core->Prefab = ALevelGreySpawnHatch::StaticClass();
-		Tiles->AddTile(Core);
-		LevelBiomeTest::UseTileSet(*Biome, Tiles);
+		LevelBiomeTest::AddCore(LevelBiomeTest::GetArenaStyle(*Biome), Core);
 		ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome, 1.f);
 		int32 Checked = 0;
 		for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())

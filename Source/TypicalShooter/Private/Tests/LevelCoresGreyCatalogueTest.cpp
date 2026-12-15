@@ -28,7 +28,6 @@ bool FLevelCoresGreyCatalogueTest::RunTest(const FString& Parameters)
 		ULevelCoreTile* Tile = NewObject<ULevelCoreTile>();
 		Tile->Prefab = Entry.Class;
 		Tile->Footprint = Entry.Footprint;
-		Tile->RoomKinds = Entry.Kinds;
 		Tile->bAllowsDoorCells = Entry.bAllowsDoorCells;
 		for (const FLevelTileIssue& Issue : LevelTileValidation::CheckInWorld(*Fixture.World, *Tile, Geometry))
 		{

@@ -36,16 +36,18 @@ namespace SlumsBiomeImpl
 		return Name.Contains(TEXT("Security")) ? Materials.Concrete : Materials.Street;
 	}
 
-	/** The halls' style in the slums: a copy (DA_<name>_Slums) with the slums tiles and the slums materials by role. */
+	/** The halls' style in the slums: a copy (DA_<name>_Slums) with the slums tiles (cores of Kind / of the halls style,
+	 *  Tiles/DA_TileSet_Slums_<name>) and the slums materials by role. */
 	template <typename T>
-	const T* MakeSlumsStyle(const T* Halls, const ULevelTileSet& Set, const SlumsContent::FMaterials& Materials)
+	const T* MakeSlumsStyle(const T* Halls, const ELevelRoomKind Kind, const ULevelTileSet& Set, const SlumsContent::FMaterials& Materials)
 	{
 		if (!Halls)
 		{
 			return nullptr;
 		}
 		T* Style = CastChecked<T>(LevelGenContent::CopyAsset(*Halls, SlumsContent::AssetPath(TEXT("Styles/") + Halls->GetName() + TEXT("_Slums"))));
-		Style->TileSet = &Set;
+		Style->TileSet = LevelTilesContent::MakeStyleSet(Set, SlumsContent::AssetPath(TEXT("Tiles/DA_TileSet_Slums_") + Halls->GetName().RightChop(3)),
+			Halls->GetName(), Kind);
 		UMaterialInterface* Concrete = Materials.Concrete;
 		LevelGenContent::SetMaterialOverrides(*Style, {{ELevelTileRole::Floor, GetFloor(*Halls, Materials)}, {ELevelTileRole::Elevator, Concrete},
 			{ELevelTileRole::Cover, Concrete}, {ELevelTileRole::Cover, Concrete}, {ELevelTileRole::Floor, Concrete},
@@ -58,7 +60,7 @@ namespace SlumsBiomeImpl
 	{
 		for (FLevelArenaStyleEntry& Entry : Entries)
 		{
-			Entry.Style = MakeSlumsStyle(Entry.Style.Get(), Set, Materials);
+			Entry.Style = MakeSlumsStyle(Entry.Style.Get(), ELevelRoomKind::BigArena, Set, Materials);
 		}
 	}
 }
@@ -78,10 +80,10 @@ ULevelBiome* SlumsContent::MakeBiome(const ULevelTileSet& Set, const ULevelTheme
 	Biome->Theme = &Theme;
 	FLevelBiomeRooms& Rooms = Biome->Rooms;
 	Rooms = Halls->Rooms;
-	Rooms.CorridorStyle = MakeSlumsStyle(Halls->Rooms.CorridorStyle.Get(), Set, Materials);
-	Rooms.ElevatorStyle = MakeSlumsStyle(Halls->Rooms.ElevatorStyle.Get(), Set, Materials);
-	Rooms.ShopStyle = MakeSlumsStyle(Halls->Rooms.ShopStyle.Get(), Set, Materials);
-	Rooms.RewardRoomStyle = MakeSlumsStyle(Halls->Rooms.RewardRoomStyle.Get(), Set, Materials);
+	Rooms.CorridorStyle = MakeSlumsStyle(Halls->Rooms.CorridorStyle.Get(), ELevelRoomKind::Normal, Set, Materials);
+	Rooms.ElevatorStyle = MakeSlumsStyle(Halls->Rooms.ElevatorStyle.Get(), ELevelRoomKind::MainExit, Set, Materials);
+	Rooms.ShopStyle = MakeSlumsStyle(Halls->Rooms.ShopStyle.Get(), ELevelRoomKind::Shop, Set, Materials);
+	Rooms.RewardRoomStyle = MakeSlumsStyle(Halls->Rooms.RewardRoomStyle.Get(), ELevelRoomKind::Secret, Set, Materials);
 	MakeSlumsArenas(Rooms.BigArenaStyles, Set, Materials);
 	MakeSlumsArenas(Rooms.SmallArenaStyles, Set, Materials);
 	HudAssetPackages::Save(*Biome);

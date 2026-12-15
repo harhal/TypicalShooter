@@ -1,4 +1,4 @@
-// Room style (BiomeSettings R6): what a room is built from — its tiles, an optional core, materials laid over the
+// Room style (BiomeSettings R6): what a room is built from — its tiles (cores included), materials laid over the
 // level's theme, the enemies of its fight. A reward room uses it as it is; arenas, the shop, elevators and corridors use
 // subclasses with their own actors.
 
@@ -10,7 +10,6 @@
 #include "LevelRoomStyle.generated.h"
 
 class UMaterialInterface;
-class ULevelCoreTile;
 class ULevelEncounter;
 class ULevelTileSet;
 
@@ -33,13 +32,9 @@ class TYPICALSHOOTER_API ULevelRoomStyle : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
-	/** Every piece of the room, its decor, pillars, wall niches, point tiles and cores (LevelTiles R3). */
+	/** Every piece of the room by role, point tiles and its optional cores (Core role, weighted; LevelTiles R3). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	TObjectPtr<const ULevelTileSet> TileSet;
-
-	/** The room is built around this core; none = no core (BiomeSettings R7). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
-	TObjectPtr<const ULevelCoreTile> Core;
 
 	/** Materials replacing the theme's on the pieces of a role. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")

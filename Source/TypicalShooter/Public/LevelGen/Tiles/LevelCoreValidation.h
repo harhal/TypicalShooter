@@ -9,8 +9,10 @@ namespace LevelCoreValidation
 {
 	/**
 	 * Issues of a tile with the Core role: not a core tile asset (error); a footprint without its anchor (0, 0) or not
-	 * connected (errors), with repeats (warning); room kinds a core never stands in (warning); empty or weightless styles
-	 * (warning). With Measure: points out of the footprint's space, a shop / reward room core without a reward point (errors).
+	 * connected (errors), with repeats (warning). With Measure: points out of the footprint's space (errors).
 	 */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> Check(const ULevelTile& Tile, const FLevelTileMeasure* Measure, const FLevelRoomGeometry& Geometry);
+
+	/** Cores of a shop / reward room style's set without a reward point in their prefab: offers and rewards stand there (errors). */
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckRewardCores(const ULevelTileSet& Set);
 }

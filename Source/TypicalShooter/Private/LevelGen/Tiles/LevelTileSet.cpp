@@ -14,6 +14,11 @@ void ULevelTileSet::AddTile(const ULevelTile* Tile, const float Weight)
 	Entry.Weight = Weight;
 }
 
+const FLevelTileSetRole* ULevelTileSet::FindRole(const ELevelTileRole Role) const
+{
+	return Roles.FindByPredicate([Role](const FLevelTileSetRole& Group) { return Group.Role == Role; });
+}
+
 TArray<TObjectPtr<const ULevelTile>> ULevelTileSet::GetTiles() const
 {
 	TArray<TObjectPtr<const ULevelTile>> Result;

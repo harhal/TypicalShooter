@@ -2,6 +2,7 @@
 // workshop map; checks logged.
 
 #include "LevelGen/Slums/SlumsContent.h"
+#include "LevelGen/LevelBiome.h"
 
 #if WITH_EDITOR
 
@@ -24,8 +25,7 @@ namespace SlumsContentImpl
 			{
 				continue;
 			}
-			const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Tile);
-			Set.AddTile(Tile, Core ? Core->Weight : SlumsContent::GetGeneratedTileWeight(*Tile));
+			Set.AddTile(Tile, Tile->IsA<ULevelCoreTile>() ? 1.f : SlumsContent::GetGeneratedTileWeight(*Tile));
 		}
 	}
 
@@ -64,6 +64,10 @@ bool SlumsContent::Apply()
 	LogIssues(*Theme, LevelTileValidation::CheckTheme(*Theme), Errors);
 	LogIssues(*Set, LevelTileValidation::CheckSet(*Set), Errors);
 	const ULevelBiome* Biome = MakeBiome(*Set, *Theme, Materials);
+	if (Biome)
+	{
+		LogIssues(*Biome, LevelTileValidation::CheckBiome(*Biome), Errors);
+	}
 	const bool bRun = Biome && PutIntoRun(*Biome);
 	const bool bWorkshop = MakeWorkshop(*Set, *Theme, Errors);
 	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyLevelGenContent: slums: %d tiles in %s, %d errors"), Set->GetTiles().Num(), *Set->GetName(), Errors);

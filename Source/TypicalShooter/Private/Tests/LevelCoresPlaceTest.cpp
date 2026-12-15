@@ -1,4 +1,5 @@
-// Tests for placing room cores in a generated level (LevelGenerationRules B1, B2).
+// Tests for placing room cores in a generated level (LevelGenerationRules B1, B2): each room's candidates come from its
+// style's tile set (BiomeSettings); here the test hands them out by room kind, as the styles would.
 
 #include "Misc/AutomationTest.h"
 
@@ -13,29 +14,66 @@
 
 namespace LevelCoresPlaceTest
 {
-	ULevelCoreTile* MakeCore(const TArray<ELevelRoomKind>& Kinds, const TArray<FHhAxialCoord>& Footprint, const bool bDoors, const float Weight = 1.f)
+	ULevelCoreTile* MakeCore(const TArray<FHhAxialCoord>& Footprint, const bool bDoors)
 	{
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
-		Core->RoomKinds = Kinds;
 		Core->Footprint = Footprint;
 		Core->bAllowsDoorCells = bDoors;
-		Core->Weight = Weight;
 		return Core;
 	}
 
 	struct FCores
 	{
 		TArray<const ULevelCoreTile*> List;
+		/** The room kinds whose style lists each core (empty = every style) and its weight there. */
+		TArray<TArray<ELevelRoomKind>> Kinds;
+		TArray<float> Weights;
+
+		void Add(const TArray<ELevelRoomKind>& InKinds, const TArray<FHhAxialCoord>& Footprint, const bool bDoors, const float Weight = 1.f)
+		{
+			List.Add(MakeCore(Footprint, bDoors));
+			Kinds.Add(InKinds);
+			Weights.Add(Weight);
+		}
+
 		FCores()
 		{
 			const FHhAxialCoord O(0, 0);
-			List.Add(MakeCore({ELevelRoomKind::BigArena}, {O, FHhAxialCoord(1, 0), FHhAxialCoord(1, -1)}, false));  // 0: hall
-			List.Add(MakeCore({ELevelRoomKind::BigArena}, {O, FHhAxialCoord(1, 0)}, false));                        // 1: ritual
-			List.Add(MakeCore({ELevelRoomKind::SmallArena}, {O, FHhAxialCoord(1, 0)}, false));                      // 2: accounting
-			List.Add(MakeCore({ELevelRoomKind::Shop}, {}, true));                                                    // 3: counter
-			List.Add(MakeCore({ELevelRoomKind::Secret}, {}, true));                                                  // 4: pedestal
-			List.Add(MakeCore({ELevelRoomKind::BigArena}, {O}, false, 0.f));                                         // 5: weight 0
-			List.Add(MakeCore({}, {O}, true));                                                                       // 6: any room
+			Add({ELevelRoomKind::BigArena}, {O, FHhAxialCoord(1, 0), FHhAxialCoord(1, -1)}, false);  // 0: hall
+			Add({ELevelRoomKind::BigArena}, {O, FHhAxialCoord(1, 0)}, false);                        // 1: ritual
+			Add({ELevelRoomKind::SmallArena}, {O, FHhAxialCoord(1, 0)}, false);                      // 2: accounting
+			Add({ELevelRoomKind::Shop}, {}, true);                                                    // 3: counter
+			Add({ELevelRoomKind::Secret}, {}, true);                                                  // 4: pedestal
+			Add({ELevelRoomKind::BigArena}, {O}, false, 0.f);                                         // 5: weight 0
+			Add({}, {O}, true);                                                                       // 6: every style
+		}
+
+		bool IsListedFor(const int32 Core, const ELevelRoomKind Kind) const
+		{
+			return Kinds[Core].IsEmpty() || Kinds[Core].Contains(Kind);
+		}
+
+		/** Every block's candidates: the cores its kind's style lists, corridors and shafts included (Place skips them). */
+		TArray<TArray<FLevelCoreCandidate>> GetCandidates(const FLevelRoomLayout& Layout) const
+		{
+			TArray<TArray<FLevelCoreCandidate>> Result;
+			for (const FLevelBlock& Block : Layout.Blocks)
+			{
+				TArray<FLevelCoreCandidate>& BlockCandidates = Result.AddDefaulted_GetRef();
+				for (int32 Core = 0; Core < List.Num(); ++Core)
+				{
+					if (IsListedFor(Core, Block.Kind))
+					{
+						BlockCandidates.Add({Core, Weights[Core]});
+					}
+				}
+			}
+			return Result;
+		}
+
+		TArray<FLevelCorePlacement> Place(const FLevelRoomLayout& Layout, const float Chance, const int32 Seed) const
+		{
+			return LevelRoomCores::Place(Layout, List, GetCandidates(Layout), FLevelCoreChances::All(Chance), Seed);
 		}
 	};
 
@@ -62,7 +100,7 @@ bool FLevelCoresPlaceTest::RunTest(const FString& Parameters)
 		{
 			continue;
 		}
-		const TArray<FLevelCorePlacement> Placements = LevelRoomCores::Place(Layout, Cores.List, FLevelCoreChances::All(1.f), Seed);
+		const TArray<FLevelCorePlacement> Placements = Cores.Place(Layout, 1.f, Seed);
 		TSet<int32> Blocks;
 		for (const FLevelCorePlacement& Placement : Placements)
 		{
@@ -72,7 +110,7 @@ bool FLevelCoresPlaceTest::RunTest(const FString& Parameters)
 			UsedCores.Add(Placement.Core);
 			TestFalse(What + TEXT(": one core per room"), Blocks.Contains(Placement.Block));
 			Blocks.Add(Placement.Block);
-			TestTrue(What + TEXT(": core of the room's kind"), LevelRoomCores::AcceptsKind(Core, Block.Kind));
+			TestTrue(What + TEXT(": a core its style lists"), Cores.IsListedFor(Placement.Core, Block.Kind));
 			TestTrue(What + TEXT(": cells = the footprint at its place"), Placement.Cells == Core.GetCells(Placement.Anchor, Placement.Rotation));
 			TestTrue(What + TEXT(": footprint on the room's floor"), Algo::AllOf(Placement.Cells, [&](const FLevelCell& Cell)
 			{
@@ -96,12 +134,12 @@ bool FLevelCoresPlaceTest::RunTest(const FString& Parameters)
 			}
 		}
 
-		TArray<FLevelCorePlacement> Again = LevelRoomCores::Place(Layout, Cores.List, FLevelCoreChances::All(1.f), Seed);
+		TArray<FLevelCorePlacement> Again = Cores.Place(Layout, 1.f, Seed);
 		TestTrue(FString::Printf(TEXT("Seed %d: same pick again"), Seed), Again.Num() == Placements.Num()
 			&& Algo::AllOf(Placements, [&Again](const FLevelCorePlacement& P) { return Again.ContainsByPredicate([&P](const FLevelCorePlacement& A)
 				{ return A.Block == P.Block && A.Core == P.Core && A.Anchor == P.Anchor && A.Rotation == P.Rotation; }); }));
 		TestTrue(FString::Printf(TEXT("Seed %d: chance 0 = no cores"), Seed),
-			LevelRoomCores::Place(Layout, Cores.List, FLevelCoreChances::All(0.f), Seed).IsEmpty());
+			Cores.Place(Layout, 0.f, Seed).IsEmpty());
 	}
 	TestTrue(FString::Printf(TEXT("Most rooms get a core at chance 1 (%d of %d)"), Placed, Rooms), Placed * 4 >= Rooms * 3);
 	for (const int32 Core : {0, 1, 2, 3, 4, 6})
@@ -113,14 +151,16 @@ bool FLevelCoresPlaceTest::RunTest(const FString& Parameters)
 	// No cores at all, or one too big for any room: rooms simply have none.
 	FLevelRoomLayout Layout;
 	Generate(3, Layout);
-	TestTrue(TEXT("No cores: no placements"), LevelRoomCores::Place(Layout, {}, FLevelCoreChances::All(1.f), 3).IsEmpty());
+	TestTrue(TEXT("No cores: no placements"), LevelRoomCores::Place(Layout, {}, {}, FLevelCoreChances::All(1.f), 3).IsEmpty());
 	TArray<FHhAxialCoord> Huge;
 	for (int32 Q = -6; Q <= 6; ++Q)
 	{
 		Huge.Add(FHhAxialCoord(Q, 0));
 	}
-	const ULevelCoreTile* TooBig = MakeCore({}, Huge, true);
-	TestTrue(TEXT("A core too big fits nowhere"), LevelRoomCores::Place(Layout, {TooBig}, FLevelCoreChances::All(1.f), 3).IsEmpty());
+	const ULevelCoreTile* TooBig = MakeCore(Huge, true);
+	TArray<TArray<FLevelCoreCandidate>> Everywhere;
+	Everywhere.Init({{0, 1.f}}, Layout.Blocks.Num());
+	TestTrue(TEXT("A core too big fits nowhere"), LevelRoomCores::Place(Layout, {TooBig}, Everywhere, FLevelCoreChances::All(1.f), 3).IsEmpty());
 	return true;
 }
 

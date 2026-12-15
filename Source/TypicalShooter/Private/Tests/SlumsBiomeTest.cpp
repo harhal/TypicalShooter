@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
+#include "Algo/AllOf.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
@@ -120,7 +121,10 @@ bool FSlumsFirstLevelTest::RunTest(const FString& Parameters)
 			continue;
 		}
 		const FString What = Style->GetName();
-		TestTrue(What + TEXT(": the slums tiles"), Style->TileSet && Style->TileSet->GetPathName() == SetPath);
+		// Its own set (the cores of its rooms only) over the slums tiles.
+		const ULevelTileSet* SlumsSet = LoadObject<ULevelTileSet>(nullptr, SetPath);
+		TestTrue(What + TEXT(": the slums tiles"), Style->TileSet && SlumsSet && !Style->TileSet->GetTiles().IsEmpty()
+			&& Algo::AllOf(Style->TileSet->GetTiles(), [SlumsSet](const ULevelTile* Tile) { return SlumsSet->GetTiles().Contains(Tile); }));
 		for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Elevator, ELevelTileRole::Cover})
 		{
 			TestTrue(FString::Printf(TEXT("%s: role %d kit textured"), *What, static_cast<int32>(Role)),
