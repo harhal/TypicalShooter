@@ -1,5 +1,6 @@
-// The puzzle of a reward room off a corridor / normal room (LevelGenerationRules A7): active at once, its reward waits
-// behind the sealed wall; solved, a follow-up wave locks the block's doors, cleared opens the wall.
+// The puzzle of a reward room off a corridor (LevelGenerationRules A7): active at once, its reward waits behind the sealed
+// wall; solved, the wall opens at once — a corridor has no encounter, so no follow-up fight even when the chances ask for
+// one (BiomeSettings R6b).
 
 #include "Misc/AutomationTest.h"
 
@@ -26,8 +27,6 @@ namespace ArenaPuzzlesBlockPuzzleTest
 		// Every wall carries a trigger slot: puzzles take slots of any placed tile (BiomeSettings T2b).
 		const TSoftClassPtr<AActor> SlotWall(APuzzleSlotsTestDecor::StaticClass());
 		LevelBiomeTest::SetTileSet(*Biome, LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, SlotWall}}));
-		ULevelEncounter* Encounter = LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
-		LevelBiomeTest::GetCorridorStyle(*Biome).Encounter = Encounter;
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = Biome;
 		Builder->bGenerateOnBeginPlay = false;
@@ -105,7 +104,7 @@ bool FArenaPuzzlesBlockPuzzleTest::RunTest(const FString& Parameters)
 
 	Fixture.Tick(0.5f);
 	TestEqual(TEXT("Active at once, no fight first"), Puzzle->GetState(), EArenaPuzzleState::Active);
-	TestTrue(TEXT("Its follow-up is a fight"), Puzzle->GetProgress().bFollowUp);
+	TestFalse(TEXT("No follow-up fight in a corridor, though the chances ask for a wave"), Puzzle->GetProgress().bFollowUp);
 	TestFalse(TEXT("The reward room is sealed"), Wall->IsUnsealed());
 	bool bReward = false;
 	for (TActorIterator<AItemsContainer> It(&World); It; ++It)
@@ -119,24 +118,10 @@ bool FArenaPuzzlesBlockPuzzleTest::RunTest(const FString& Parameters)
 	{
 		IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);
 	}
-	Fixture.Tick(0.5f);
-	TestEqual(TEXT("Solved: the follow-up fight"), Puzzle->GetState(), EArenaPuzzleState::FollowUp);
-	TestTrue(TEXT("The block's doors lock"), !HostDoors.ContainsByPredicate([](const ALevelDoor* Door) { return !Door->IsArenaLocked(); }));
-	TestFalse(TEXT("Even open doorways shut"), HostDoors.ContainsByPredicate([](const ALevelDoor* Door) { return Door->IsOpen(); }));
 	Fixture.Tick(2.f);
-	int32 Enemies = 0;
-	for (TActorIterator<AEnemyCharacter> It(&World); It; ++It)
-	{
-		++Enemies;
-		// The bare world has no floors: compare the column, the enemy may have dropped a layer.
-		const FLevelCell Cell = Builder->GetGeometry().FindCell(It->GetActorLocation());
-		TestTrue(TEXT("Enemies appear in the block"), Layout.Blocks[Spot.Block].Cells.ContainsByPredicate([&Cell](const FLevelCell& Own) { return Own.Hex == Cell.Hex; }));
-		It->Destroy();
-	}
-	TestTrue(TEXT("The wave came"), Enemies > 0);
-	Fixture.Tick(0.5f);
-	TestTrue(TEXT("Cleared: the puzzle is solved"), Puzzle->IsSolved());
-	TestFalse(TEXT("The doors unlock"), HostDoors.ContainsByPredicate([](const ALevelDoor* Door) { return Door->IsArenaLocked(); }));
+	TestTrue(TEXT("Solved at once"), Puzzle->IsSolved());
+	TestFalse(TEXT("The doors never lock"), HostDoors.ContainsByPredicate([](const ALevelDoor* Door) { return Door->IsArenaLocked(); }));
+	TestFalse(TEXT("No enemies come"), TActorIterator<AEnemyCharacter>(&World) ? true : false);
 	TestTrue(TEXT("The reward room opens"), Wall->IsUnsealed());
 	return true;
 }

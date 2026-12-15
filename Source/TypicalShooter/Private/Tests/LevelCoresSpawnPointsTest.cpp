@@ -47,9 +47,12 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 			TestTrue(TEXT("A hatch on a spawn tile cell"), Builder->GetSpawnTileCells().Contains(CellOf(*Builder, It->GetActorTransform())));
 		}
 		TestTrue(TEXT("No spawn tile in the set: grey hatches on the picked cells"), Hatches > 0 && Hatches == Builder->GetSpawnTileCells().Num());
-		TArray<TObjectPtr<ALevelArena>> Fights = Builder->GetArenas();
-		Fights.Append(Builder->GetBlockArenas());
-		for (const ALevelArena* Arena : Fights)
+		// Only arenas fight; a corridor's puzzle has no follow-up and no spawn points (BiomeSettings R6b).
+		for (const ALevelArena* Arena : Builder->GetBlockArenas())
+		{
+			TestTrue(Arena->GetName() + TEXT(": a corridor has no spawn points"), Arena->SpawnPoints.IsEmpty());
+		}
+		for (const ALevelArena* Arena : Builder->GetArenas())
 		{
 			const FString What = Arena->GetName();
 			TestTrue(What + TEXT(": has spawn points"), !Arena->SpawnPoints.IsEmpty());

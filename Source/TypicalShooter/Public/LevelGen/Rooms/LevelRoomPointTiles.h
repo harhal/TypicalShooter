@@ -10,7 +10,7 @@ struct FLevelPointTileParams;
 
 namespace LevelRoomPointTiles
 {
-	/** Blocks enemies fight in: arenas, and corridors / normal rooms hosting a puzzle (its follow-up fights there). */
+	/** Blocks enemies fight in: the arenas (corridors have no encounter, their puzzles no follow-up fight). */
 	TYPICALSHOOTER_API bool IsFightBlock(const FLevelRoomLayout& Layout, int32 Block);
 
 	/** Cell of a fight block a spawn tile may stand on: no ramp, stairs, Taken (core) or reward cell. */

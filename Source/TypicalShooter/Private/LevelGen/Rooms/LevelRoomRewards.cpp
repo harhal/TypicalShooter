@@ -160,7 +160,8 @@ namespace LevelRoomRewardsImpl
 		return Base ? Base->Cell : Layout.Blocks[Arena].Cells[0];
 	}
 
-	/** At most one button puzzle per arena (ArenaPuzzles R12): a later one takes targets / destructibles. */
+	/** At most one button puzzle per arena (ArenaPuzzles R12): a later one takes targets / destructibles. A host that is no arena
+	 *  (a corridor) has no encounter and no spawn points: no follow-up fight (BiomeSettings R6a). */
 	FArenaPuzzleSpec RollPuzzle(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const ELevelRewardKind Kind,
 		const int32 Arena, FRandomStream& Random)
 	{
@@ -168,6 +169,10 @@ namespace LevelRoomRewardsImpl
 		if (IsButtonPuzzle(Puzzle) && HasButtonPuzzle(Layout, Arena))
 		{
 			Puzzle.Kind = ArenaPuzzles::WithoutButtons(Puzzle.Kind, Arena);
+		}
+		if (!Layout.Blocks[Arena].IsArena())
+		{
+			Puzzle.FollowUp = EArenaPuzzleFollowUp::None;
 		}
 		return Puzzle;
 	}

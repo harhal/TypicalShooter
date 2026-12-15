@@ -44,7 +44,8 @@ namespace LevelRoomPointTilesImpl
 
 bool LevelRoomPointTiles::IsFightBlock(const FLevelRoomLayout& Layout, const int32 Block)
 {
-	return Layout.Blocks[Block].IsArena() || Layout.Puzzles.ContainsByPredicate([Block](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Block == Block; });
+	// Only arenas have an encounter; a puzzle elsewhere has no follow-up fight (LevelRoomRewards).
+	return Layout.Blocks[Block].IsArena();
 }
 
 bool LevelRoomPointTiles::IsSpawnCell(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const TSet<FLevelCell>& Taken)

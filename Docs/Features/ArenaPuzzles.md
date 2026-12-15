@@ -157,7 +157,8 @@
   одного места под триггер, не создаётся — стена комнаты становится разрушаемой (`ALevelDoor::MakeDestructible`).
 - **Головоломка** (`ArenaPuzzleActor.h`, `AArenaPuzzle`, сервер): `Spec`, `Arena`, `Triggers` или `Mechanisms`,
   `FollowUpWaves` задаёт сборщик. Состояния `EArenaPuzzleState`: Waiting → (арена зачищена: `FightOver` или уже
-  `IsCleared` в BeginPlay; у коридора / обычной комнаты — `ALevelArena::bOnlyFollowUps`, зачищена сразу,
+  `IsCleared` в BeginPlay; у коридора — `ALevelArena::bOnlyFollowUps`, зачищена сразу, продолжения у его головоломок нет
+  (BiomeSettings R6b),
   [LevelGenerationRules](LevelGenerationRules.md) A7) Active — триггеры взведены → (все засчитаны) FollowUp — `Arena->StartFight(FollowUpWaves)`;
   если в арене уже идёт бой, ждёт его конца → (бой выигран) Solved, `GetSolvedDelegate`. Без продолжения — сразу Solved.
   На время: первый засчитанный триггер ставит `TimerEnd` (тик включается только на время таймера), истёк — все триггеры
