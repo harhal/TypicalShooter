@@ -12,21 +12,6 @@ namespace LevelRoomZonesImpl
 	/** Extra blocks a zone may grow when what comes after it (arena / exit) does not fit. */
 	constexpr int32 ExtraGrowth = 8;
 
-	/** Corridors and normal rooms of the zone (its anchors). */
-	TArray<int32> FindZoneBlocks(const FLevelRoomLayout& Layout, const int32 Zone)
-	{
-		TArray<int32> Blocks;
-		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
-		{
-			const FLevelBlock& Block = Layout.Blocks[Id];
-			if (Block.Zone == Zone && (Block.IsCorridor() || Block.Kind == ELevelRoomKind::Normal))
-			{
-				Blocks.Add(Id);
-			}
-		}
-		return Blocks;
-	}
-
 	TArray<int32> FindCorridors(const FLevelRoomLayout& Layout, const int32 Zone)
 	{
 		TArray<int32> Corridors;
@@ -40,7 +25,8 @@ namespace LevelRoomZonesImpl
 		return Corridors;
 	}
 
-	/** One more corridor or normal room attached to a random block of the zone; INDEX_NONE if it did not fit. */
+	/** One more corridor attached to a random corridor of the zone (no normal rooms, BiomeSettings R10); INDEX_NONE if it
+	 *  did not fit. */
 	int32 GrowOne(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const TArray<int32>& ZoneBlocks, FRandomStream& Random)
 	{
 		if (ZoneBlocks.IsEmpty())
@@ -48,15 +34,12 @@ namespace LevelRoomZonesImpl
 			return INDEX_NONE;
 		}
 		const int32 Anchor = ZoneBlocks[Random.RandRange(0, ZoneBlocks.Num() - 1)];
-		const bool bFromCorridor = Layout.Blocks[Anchor].IsCorridor();
-		const bool bCorridor = !bFromCorridor || Random.FRand() < Params.CorridorChance;
-		const bool bStairs = bFromCorridor && bCorridor && Params.LayerCount > 1 && Random.FRand() < Params.StairsChance;
-		const FLevelSizeRange& Size = bCorridor ? Params.CorridorLength : Params.NormalSize;
-		return LevelRooms::AttachBlock(Layout, Anchor, bCorridor ? ELevelRoomKind::Corridor : ELevelRoomKind::Normal, Size.Min, Size.Roll(Random),
+		const bool bStairs = Params.LayerCount > 1 && Random.FRand() < Params.StairsChance;
+		return LevelRooms::AttachBlock(Layout, Anchor, ELevelRoomKind::Corridor, Params.CorridorLength.Min, Params.CorridorLength.Roll(Random),
 			Zone, ELevelDoorState::Open, bStairs ? ELevelAttachDirs::Vertical : ELevelAttachDirs::Faces, Random);
 	}
 
-	/** A zone of corridors and normal rooms growing from Root (the entrance or the arena before it); false if nothing fits. */
+	/** A zone of corridors growing from Root (the entrance or the arena before it); false if nothing fits. */
 	bool GrowZone(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const int32 Root, const ELevelDoorState RootDoor,
 		FRandomStream& Random)
 	{
@@ -120,7 +103,32 @@ namespace LevelRoomZonesImpl
 			{
 				return Block;
 			}
-			GrowOne(Layout, Params, Zone, FindZoneBlocks(Layout, Zone), Random);
+			GrowOne(Layout, Params, Zone, FindCorridors(Layout, Zone), Random);
+		}
+		return INDEX_NONE;
+	}
+
+	/** A big arena after the zone where it rises to two layers (LevelGenerationRules A5): the zone's corridors farthest
+	 *  first, an arena that cannot rise is taken back; INDEX_NONE if none rises. */
+	int32 PlaceRaisedArena(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, FRandomStream& Random,
+		FRandomStream& Raise)
+	{
+		const TMap<int32, int32> Distances = LevelRoomGraph::FindDistances(Layout, Layout.Entrance, LevelRoomGraph::AnyConnection);
+		TArray<int32> Corridors = FindCorridors(Layout, Zone);
+		Corridors.StableSort([&Distances](const int32 A, const int32 B) { return Distances.FindRef(A) > Distances.FindRef(B); });
+		for (const int32 Corridor : Corridors)
+		{
+			const int32 Arena = LevelRooms::AttachBlock(Layout, Corridor, ELevelRoomKind::BigArena, Params.BigArenaSize.Min,
+				Params.BigArenaSize.Roll(Random), Zone, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random);
+			if (Arena == INDEX_NONE)
+			{
+				continue;
+			}
+			if (LevelRooms::RaiseArena(Layout, Arena, Raise))
+			{
+				return Arena;
+			}
+			Layout.RemoveLastBlock();
 		}
 		return INDEX_NONE;
 	}
@@ -184,7 +192,12 @@ namespace LevelRooms
 				return false;
 			}
 			const bool bLast = Zone == Params.ArenaCount;
-			const int32 Next = bLast
+			// Its own stream: the share does not shift the rest of the plan's rolls (LevelGenerationRules A5).
+			FRandomStream Raise(HashCombine(GetTypeHash(Layout.Seed), HashCombine(GetTypeHash(Zone), GetTypeHash(FStringView(TEXT("LevelRoomTwoLayer"))))));
+			const bool bRaise = !bLast && Raise.FRand() < Params.TwoLayerArenaShare;
+			// A raised arena first where it fits over two layers; else a one layer one.
+			const int32 Raised = bRaise ? PlaceRaisedArena(Layout, Params, Zone, Random, Raise) : INDEX_NONE;
+			const int32 Next = Raised != INDEX_NONE ? Raised : bLast
 				? PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::MainExit, {1, 1}, ELevelDoorState::Unlocked, Random)
 				: PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::BigArena, Params.BigArenaSize, ELevelDoorState::Arena, Random);
 			if (Next == INDEX_NONE)
@@ -198,12 +211,6 @@ namespace LevelRooms
 			else
 			{
 				Layout.BigArenas.Add(Next);
-				// Its own stream: the share does not shift the rest of the plan's rolls (LevelGenerationRules A5).
-				FRandomStream Raise(HashCombine(GetTypeHash(Layout.Seed), HashCombine(GetTypeHash(Zone), GetTypeHash(FStringView(TEXT("LevelRoomTwoLayer"))))));
-				if (Raise.FRand() < Params.TwoLayerArenaShare)
-				{
-					LevelRooms::RaiseArena(Layout, Next, Raise);
-				}
 			}
 			Root = Next;
 			RootDoor = ELevelDoorState::Arena;

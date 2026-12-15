@@ -382,8 +382,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `ALevelArena::SpawnReward` / reward room wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by
   `-run=ApplyLevelGenContent` (`ApplyArenaPuzzlesContent.cpp`). Tests `TypicalShooter.ArenaPuzzles.*`, PIE `ArenaPuzzles.Flow`.
 - **Level structures** (`LevelGen/Rooms/`, `Shop/`, doc `Docs/Features/LevelStructures.md`): the rooms layout gains steps
-  after the doors — `PlaceShop` (one `ELevelRoomKind::Shop` dead end off a corridor), `RaiseTallRooms` (normal rooms / big
-  arenas two layers high: `FLevelBlock::Air`, `GetAirBlockAt`; corridors over them are bridges), `FindOverlooks` (railing
+  after the doors — `PlaceShop` (one `ELevelRoomKind::Shop` dead end off a corridor), `RaiseTallRooms` (big arenas two
+  layers high; zones are corridors only, no normal rooms since BiomeSettings R10: `FLevelBlock::Air`, `GetAirBlockAt`; corridors over them are bridges), `FindOverlooks` (railing
   faces of rooms / corridors towards a tall room's air of the same or an earlier zone, so the jump down skips no big
   arena), `PlaceGrates` (`Grates`: floors between two blocks), `AssignLifts` (some stairs are `ALevelLift`s), `PlaceCover`
   (`ELevelCoverKind` slabs / pillars on arenas). Pieces: corridor chamfers (elongated corridors, wall niches), air walls,
@@ -567,7 +567,7 @@ with a client by `TypicalShooter.StateIndicators.Flow` (screenshots `StateIndica
 Target level generation rules (`Docs/Features/LevelGenerationRules.md`, agreed 2026-12-13): stage A is merged —
 3-layer entrance / exit elevator shafts with a seamless fake ride (the exit cab waits for all players, survives the rebuild),
 arenas over two layers (mezzanine + ramp), fixed bonus counts (`BonusElevatorCount` 1-2, `RewardRoomCount` 2-3; reward
-rooms also off corridors / normal rooms: wall niches near them (`LevelSideRoomNiches`), the puzzle active at once, its
+rooms also off corridors: wall niches near them (`LevelSideRoomNiches`), the puzzle active at once, its
 follow-up locks the block (`ALevelArena::bOnlyFollowUps`); no slots → destructible wall `ALevelDoor::MakeDestructible`),
 a style for every room (`LevelRoomStyles`: biome lists per room kind, room style assets, see BiomeSettings), grey wall niche tile (`ALevelGreyWallNiche`). Stage B is merged into `main`: optional multi-cell room cores (`ULevelCoreTile`, grey catalogue
 `LevelGen/GreyBox/LevelGreyCores.h` → `DA_Core_*`), spawn / reward point tiles (waves spawn only from tile spawn points,

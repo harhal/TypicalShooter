@@ -99,8 +99,11 @@ bool FLevelTilesBuiltFromSetTest::RunTest(const FString& Parameters)
 
 	const TArray<FLevelRoomPiece> Pieces = LevelRoomPieces::Collect(Builder->GetLayout());
 	TestTrue(TEXT("The level has walls"), CountPieces(Pieces, ELevelRoomPieceKind::Wall) > 10);
-	TestEqual(TEXT("Every wall from the wall tile"), Count<ALevelGreyEdge>(World), CountPieces(Pieces, ELevelRoomPieceKind::Wall));
-	TestEqual(TEXT("All floors use the floor role's prefab"), Count<ALevelGreyTile>(World), CountPieces(Pieces, ELevelRoomPieceKind::Floor));
+	// Railings are wall tiles, grates floor tiles in their variant (BiomeSettings T2b).
+	TestEqual(TEXT("Every wall from the wall tile"), Count<ALevelGreyEdge>(World),
+		CountPieces(Pieces, ELevelRoomPieceKind::Wall) + CountPieces(Pieces, ELevelRoomPieceKind::Railing));
+	TestEqual(TEXT("All floors use the floor role's prefab"), Count<ALevelGreyTile>(World),
+		CountPieces(Pieces, ELevelRoomPieceKind::Floor) + CountPieces(Pieces, ELevelRoomPieceKind::Grate));
 
 	const int32 Chamfers = CountPieces(Pieces, ELevelRoomPieceKind::Chamfer);
 	TestEqual(TEXT("Chamfer pieces form the cut corners directly"), Count<ALevelGreyChamfer>(World), Chamfers);

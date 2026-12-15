@@ -242,7 +242,8 @@ namespace LevelRoomRewardsImpl
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{
 			const ELevelRoomKind Kind = Layout.Blocks[Block].Kind;
-			if ((Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal) && !Layout.Blocks[Block].Cells.IsEmpty())
+			// Reward rooms off corridors; arenas get theirs from the arena rewards (BiomeSettings R10).
+			if (Kind == ELevelRoomKind::Corridor && !Layout.Blocks[Block].Cells.IsEmpty())
 			{
 				Hosts.Add(Block);
 			}

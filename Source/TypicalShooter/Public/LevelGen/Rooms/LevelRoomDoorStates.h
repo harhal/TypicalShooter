@@ -18,6 +18,6 @@ namespace LevelRooms
 	 */
 	TYPICALSHOOTER_API void AssignDoors(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random);
 
-	/** Where a mechanism's resource lies (R17): a random normal room of Zone or an earlier zone, INDEX_NONE (the player's own) if none. */
+	/** Where a mechanism's resource lies (R17): a random corridor of Zone or an earlier zone, INDEX_NONE (the player's own) if none. */
 	TYPICALSHOOTER_API int32 PickKeyBlock(const FLevelRoomLayout& Layout, int32 Zone, FRandomStream& Random);
 }

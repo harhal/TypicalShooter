@@ -118,7 +118,8 @@ bool FLevelRoomsOverlooksTest::RunTest(const FString& Parameters)
 			}
 		}
 	}
-	TestTrue(TEXT("Some balconies"), Overlooks > CorridorOverlooks);
+	// No normal rooms (BiomeSettings R10): corridors are the only blocks that look down into a tall arena.
+	TestEqual(TEXT("Every overlook is a corridor's"), CorridorOverlooks, Overlooks);
 	TestTrue(TEXT("Some corridors overlook"), CorridorOverlooks > 0);
 	TestTrue(TEXT("Some corridors bridge a tall room"), Bridges > 0);
 	return true;

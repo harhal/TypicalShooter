@@ -123,12 +123,19 @@ bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
 		}
 	}
 	int32 Railings = 0;
-	for (TActorIterator<ALevelTilePrefabActor> It(Fixture.World); It; ++It)
+	for (const AActor* Piece : Builder->GetPieces())
 	{
-		Railings += It->GetTileContext().Variant == ELevelTileVariant::Overlook ? 1 : 0;
+		const ALevelTilePrefabActor* Tile = Cast<ALevelTilePrefabActor>(Piece);
+		Railings += IsValid(Tile) && Tile->GetTileContext().Variant == ELevelTileVariant::Overlook ? 1 : 0;
 	}
 	TestTrue(TEXT("The level has overlooks"), Builder->GetLayout().Overlooks.Num() > 0);
-	TestEqual(TEXT("The builder spawns a wall tile as a railing per overlook (BiomeSettings T2b)"), Railings, Builder->GetLayout().Overlooks.Num());
+	// Overlooks and two layer arena terraces have railings: every railing piece is a wall tile in the Overlook variant.
+	const int32 RailingPieces = LevelRoomPieces::Collect(Builder->GetLayout()).FilterByPredicate([](const FLevelRoomPiece& Piece)
+	{
+		return Piece.Kind == ELevelRoomPieceKind::Railing;
+	}).Num();
+	TestTrue(TEXT("A railing piece per overlook at least"), RailingPieces >= Builder->GetLayout().Overlooks.Num());
+	TestEqual(TEXT("The builder spawns a wall tile as a railing per railing piece (BiomeSettings T2b)"), Railings, RailingPieces);
 	return true;
 }
 

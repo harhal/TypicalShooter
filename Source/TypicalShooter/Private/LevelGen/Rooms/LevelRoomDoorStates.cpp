@@ -158,7 +158,8 @@ namespace LevelRooms
 		TArray<int32> Rooms;
 		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
 		{
-			if (Layout.Blocks[Id].Kind == ELevelRoomKind::Normal && Layout.Blocks[Id].Zone <= Zone)
+			// Keys lie in corridors: there are no normal rooms (BiomeSettings R10).
+			if (Layout.Blocks[Id].IsCorridor() && !Layout.Blocks[Id].Cells.IsEmpty() && Layout.Blocks[Id].Zone <= Zone)
 			{
 				Rooms.Add(Id);
 			}

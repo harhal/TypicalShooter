@@ -32,7 +32,7 @@ namespace LevelRoomsTallRoomsTest
 			}
 			Free += Layout.GetBlockAt(Above(Cell)) == INDEX_NONE ? 1 : 0;
 		}
-		return Free > 0 && (Block.Kind == ELevelRoomKind::Normal || Block.Kind == ELevelRoomKind::BigArena);
+		return Free > 0 && Block.Kind == ELevelRoomKind::BigArena;
 	}
 }
 
@@ -44,7 +44,6 @@ bool FLevelRoomsTallRoomsTest::RunTest(const FString& Parameters)
 	Always.TallRoomChance = 1.f;
 	FLevelRoomsParams Never = Always;
 	Never.TallRoomChance = 0.f;
-	int32 TallRooms = 0;
 	int32 TallArenas = 0;
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{
@@ -62,9 +61,9 @@ bool FLevelRoomsTallRoomsTest::RunTest(const FString& Parameters)
 				TestFalse(Where + TEXT(": with chance 1 every room that can be tall is"), CanBeTall(Layout, Block));
 				continue;
 			}
-			TallRooms += Block.Kind == ELevelRoomKind::Normal ? 1 : 0;
 			TallArenas += Block.Kind == ELevelRoomKind::BigArena ? 1 : 0;
-			TestTrue(Where + TEXT(": a normal room or a big arena"), Block.Kind == ELevelRoomKind::Normal || Block.Kind == ELevelRoomKind::BigArena);
+			// No normal rooms any more (BiomeSettings R10): only big arenas rise.
+			TestEqual(Where + TEXT(": a big arena"), Block.Kind, ELevelRoomKind::BigArena);
 			for (const FLevelCell& Cell : Block.Cells)
 			{
 				const FLevelCell Air = Above(Cell);
@@ -92,7 +91,6 @@ bool FLevelRoomsTallRoomsTest::RunTest(const FString& Parameters)
 				Flat.Blocks.ContainsByPredicate([](const FLevelBlock& Block) { return Block.IsTall(); }));
 		}
 	}
-	TestTrue(TEXT("Some rooms are tall"), TallRooms > 0);
 	TestTrue(TEXT("Some big arenas are tall"), TallArenas > 0);
 	return true;
 }

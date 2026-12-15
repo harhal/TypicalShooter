@@ -85,9 +85,6 @@ struct TYPICALSHOOTER_API FLevelCoreChances
 	float SmallArena = 0.8f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
-	float Normal = 0.5f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
 	float Shop = 1.f;
 
 	/** Reward rooms (ELevelRoomKind::Secret). */
@@ -181,19 +178,12 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
 	FLevelSizeRange CorridorLength = {2, 6};
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
-	FLevelSizeRange NormalSize = {2, 5};
-
 	/** Always with a radius 1 hex core (7 cells). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
 	FLevelSizeRange BigArenaSize = {7, 12};
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
 	FLevelSizeRange SmallArenaSize = {3, 6};
-
-	/** Chance that a block grown from a corridor is a corridor too (otherwise a normal room). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
-	float CorridorChance = 0.5f;
 
 	/** Chance that a corridor grown from a corridor goes to another layer (stairs). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))

@@ -32,12 +32,12 @@ namespace LevelStructuresFlowTest
 	const TCHAR* RoomsMap = TEXT("/Game/LevelGen/Lvl_Rooms");
 	const TCHAR* DefaultMap = TEXT("/Game/FirstPerson/Lvl_FirstPerson");
 
-	/** A balcony over a tall normal room (no arena fight on landing). */
+	/** A balcony over a tall room: a big arena, the only rooms that rise (BiomeSettings R10). */
 	const FLevelOverlook* FindBalcony(const FLevelRoomLayout& Layout)
 	{
 		return Layout.Overlooks.FindByPredicate([&Layout](const FLevelOverlook& Overlook)
 		{
-			return Layout.Blocks[Overlook.Room].Kind == ELevelRoomKind::Normal;
+			return Layout.Blocks[Overlook.Room].IsTall();
 		});
 	}
 
@@ -79,7 +79,7 @@ namespace LevelStructuresFlowTest
 		const FLevelRoomGeometry& Geometry() const { return Builder->GetGeometry(); }
 		FLevelCell PlayerCell() const { return Geometry().FindCell(Player->GetActorLocation()); }
 
-		/** Rebuilds the level with the first seed that has a lift, a balcony over a normal room and a grate. */
+		/** Rebuilds the level with the first seed that has a lift, a balcony over a tall arena and a grate. */
 		bool BuildWithStructures() const
 		{
 			const int32 MaxAttempts = GetDefault<ULevelGenSettings>()->MaxAttempts;
