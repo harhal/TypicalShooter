@@ -156,6 +156,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	SpawnPointTiles();
 	SpawnRewardTiles();
 	ApplyLights();
+	ApplySky();
 	PlanPuzzleSlots(AllPieces, Spawner);
 	// Rarity along the way once the puzzles are fitted (LevelGenerationRules B10); the same on every machine.
 	const UClass* MechanismClass = GetDefault<ULevelGenSettings>()->MechanismClass.LoadSynchronous();

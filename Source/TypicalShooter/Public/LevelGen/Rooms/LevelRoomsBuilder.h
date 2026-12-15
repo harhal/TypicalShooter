@@ -32,6 +32,7 @@ class ULevelRoomStyle;
 class ULevelBiome;
 class ULevelCoreTile;
 class URunDefinition;
+class UStaticMeshComponent;
 struct FRunLevel;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRunCompletedDynamic);
@@ -108,6 +109,8 @@ public:
 	const FLevelRoomLayout& GetLayout() const { return Layout; }
 	const FLevelRoomGeometry& GetGeometry() const { return Geometry; }
 	const TArray<TObjectPtr<AActor>>& GetPieces() const { return Pieces; }
+	/** The theme's sky around the level (BiomeSettings R4); hidden / none without a sky material. */
+	UStaticMeshComponent* GetSkySphere() const { return SkySphere; }
 	/** Server: a door actor per layout door (nullptr for stairs), by layout door index. */
 	const TArray<TObjectPtr<ALevelDoor>>& GetDoors() const { return Doors; }
 	/** Server: a lift per lift stairs (LevelStructures R2a), in layout door order. */
@@ -188,6 +191,8 @@ private:
 	FLevelThemeColors GetThemeColors() const;
 	/** The theme's tint on the world's directional lights (Run R17). */
 	void ApplyLights();
+	/** The theme's sky material with its colours on the sky sphere; none = the map's own sky. */
+	void ApplySky();
 	/** The puzzles fitted to their block's slots (LevelGenerationRules B8), then their trigger places in the slots of the
 	 * placed tiles, pillars and cores (PuzzleSlots R7, R8). */
 	void PlanPuzzleSlots(const TArray<struct FLevelRoomPiece>& Built, const class FLevelPieceSpawner& Spawner);
@@ -284,6 +289,9 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelDoor>> Doors;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UStaticMeshComponent> SkySphere;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelLift>> Lifts;

@@ -66,6 +66,13 @@ struct TYPICALSHOOTER_API FLevelSkySettings
 	FLinearColor HorizonColor = FLinearColor(0.2f, 0.1f, 0.1f);
 };
 
+namespace LevelThemeSky
+{
+	/** Vector parameters of the sky material the theme's colours go to (when set). */
+	inline const FName ZenithColorName(TEXT("ZenithColor"));
+	inline const FName HorizonColorName(TEXT("HorizonColor"));
+}
+
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API ULevelTheme : public UPrimaryDataAsset
 {
