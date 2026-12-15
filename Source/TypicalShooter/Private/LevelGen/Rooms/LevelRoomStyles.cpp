@@ -87,9 +87,25 @@ TArray<const ULevelRoomStyle*> LevelRoomStyles::Pick(const FLevelBiomeRooms& Roo
 	for (const FLevelBlock& Block : Layout.Blocks)
 	{
 		const TArray<FLevelArenaStyleEntry>* Entries = GetArenaEntries(Rooms, Block.Kind);
+		// The plan picked a big arena's entry already, for its height (BiomeSettings R10a).
+		if (Entries && Entries->IsValidIndex(Block.StyleEntry))
+		{
+			Result.Add((*Entries)[Block.StyleEntry].Style.Get());
+			continue;
+		}
 		Result.Add(Entries ? LevelRoomStylesImpl::PickEntry(*Entries, ArenaRandom) : GetFixedStyle(Rooms, Block.Kind));
 	}
 	return Result;
+}
+
+TArray<FLevelRoomHeightOption> LevelRoomStyles::GetHeightOptions(const TArray<FLevelArenaStyleEntry>& Entries)
+{
+	TArray<FLevelRoomHeightOption> Options;
+	for (const FLevelArenaStyleEntry& Entry : Entries)
+	{
+		Options.Add({Entry.Style ? Entry.Style->Height : ELevelRoomHeight::OneLayer, Entry.Style ? Entry.Weight : 0.f});
+	}
+	return Options;
 }
 
 TArray<const ULevelTileSet*> LevelRoomStyles::GetAllTileSets(const FLevelBiomeRooms& Rooms)

@@ -119,13 +119,21 @@ namespace ArenaPuzzlesFlowTest
 		}
 
 		/** The player on Cell of the puzzle's arena, looking at the puzzle's lamps. */
+		/** The player on the arena's cell Cell (or the next one where there is room: cover, a ramp), facing the lamps. */
 		bool StandLookingAtLamps(const int32 Cell) const
 		{
 			const ALevelArena* Arena = Puzzle->Arena;
-			const FVector Spot = Builder->GetGeometry().GetCellLocation(Arena->Cells[Cell % Arena->Cells.Num()]) + FVector(0.f, 0.f, 100.f);
-			const FRotator Look = (Puzzle->GetActorLocation() - Spot - FVector(0.f, 0.f, 60.f)).Rotation();
-			Controller->SetControlRotation(Look);
-			return Player->TeleportTo(Spot, FRotator(0.f, Look.Yaw, 0.f));
+			for (int32 Offset = 0; Offset < Arena->Cells.Num(); ++Offset)
+			{
+				const FVector Spot = Builder->GetGeometry().GetCellLocation(Arena->Cells[(Cell + Offset) % Arena->Cells.Num()]) + FVector(0.f, 0.f, 100.f);
+				const FRotator Look = (Puzzle->GetActorLocation() - Spot - FVector(0.f, 0.f, 60.f)).Rotation();
+				if (Player->TeleportTo(Spot, FRotator(0.f, Look.Yaw, 0.f)))
+				{
+					Controller->SetControlRotation(Look);
+					return true;
+				}
+			}
+			return false;
 		}
 
 		void KillEnemies() const
@@ -145,8 +153,40 @@ namespace ArenaPuzzlesFlowTest
 			}
 		}
 
+		/** Whether a shot from the player's eyes reaches Trigger: nothing else (another puzzle's trigger, a mechanism, a
+		 *  reward, cover) in the way, as wide as the muzzle may be off the eyes. */
+		bool HasLineOfFire(const AArenaPuzzleTrigger& Trigger, const FVector& Target) const
+		{
+			FVector Eyes;
+			FRotator Unused;
+			Player->GetActorEyesViewPoint(Eyes, Unused);
+			FHitResult Hit;
+			return !Player->GetWorld()->SweepSingleByChannel(Hit, Eyes, Target, FQuat::Identity, ECC_GameTraceChannel1,
+				FCollisionShape::MakeSphere(30.f), FCollisionQueryParams(NAME_None, false, Player.Get())) || Hit.GetActor() == &Trigger;
+		}
+
+		/** The player Out from Spot, the nearest place with room for the player (walls, cover, a tall arena's wall niche):
+		 *  a button presser close by, a shooter further off and only where the line of fire is clear, going around the
+		 *  target if needed. */
+		bool TeleportNear(const AArenaPuzzleTrigger& Trigger, const FVector& Target, const FVector& Spot, const FVector& Out, const bool bButton) const
+		{
+			const TArray<float> Distances = bButton ? TArray<float>{90.f, 130.f, 170.f} : TArray<float>{300.f, 200.f, 400.f};
+			for (const float Distance : Distances)
+			{
+				for (const float Yaw : {0.f, 35.f, -35.f, 60.f, -60.f, 90.f, -90.f, 120.f, -120.f, 150.f, -150.f, 180.f})
+				{
+					const FVector Side = Out.RotateAngleAxis(Yaw, FVector::UpVector);
+					if (Player->TeleportTo(Spot + Side * Distance, Side.Rotation() + FRotator(0.f, 180.f, 0.f)) && (bButton || HasLineOfFire(Trigger, Target)))
+					{
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
 		/** The player a short step in front of Trigger (towards the middle of its arena cell), aiming at its body; a shooter
-		 * steps aside when something (a mechanism, a reward) stands in the line of fire. */
+		 * steps aside when something (another trigger, a mechanism, a reward) stands in the line of fire. */
 		void StandInFrontOf(const AArenaPuzzleTrigger& Trigger) const
 		{
 			const FLevelRoomGeometry& Geometry = Builder->GetGeometry();
@@ -159,23 +199,7 @@ namespace ArenaPuzzlesFlowTest
 				Cell = FVector::Dist(Location, Target) < FVector::Dist(Cell, Target) ? Location : Cell;
 			}
 			const bool bButton = Trigger.GetKind() == EArenaTriggerKind::Button;
-			FVector Out = (Cell - Target).GetSafeNormal2D();
-			for (const float Yaw : {0.f, 35.f, -35.f, 60.f, -60.f})
-			{
-				const FVector Side = Out.RotateAngleAxis(Yaw, FVector::UpVector);
-				FHitResult Hit;
-				const FVector From = FVector(Target.X, Target.Y, Cell.Z + 160.f) + Side * 300.f;
-				// As wide as the muzzle may be off the eyes.
-				const bool bBlocked = Player->GetWorld()->SweepSingleByChannel(Hit, From, Target, FQuat::Identity, ECC_GameTraceChannel1,
-					FCollisionShape::MakeSphere(30.f), FCollisionQueryParams(NAME_None, false, Player.Get())) && Hit.GetActor() != &Trigger;
-				if (bButton || !bBlocked)
-				{
-					Out = Side;
-					break;
-				}
-			}
-			const FVector Spot = FVector(Target.X, Target.Y, Cell.Z + 100.f) + Out * (bButton ? 90.f : 300.f);
-			Player->TeleportTo(Spot, Out.Rotation() + FRotator(0.f, 180.f, 0.f));
+			TeleportNear(Trigger, Target, FVector(Target.X, Target.Y, Cell.Z + 100.f), (Cell - Target).GetSafeNormal2D(), bButton);
 			FVector Eyes;
 			FRotator Unused;
 			Player->GetActorEyesViewPoint(Eyes, Unused);

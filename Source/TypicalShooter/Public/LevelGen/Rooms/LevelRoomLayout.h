@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelCell.h"
+#include "LevelGen/Rooms/LevelRoomHeight.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 #include "LevelRoomLayout.generated.h"
 
@@ -88,6 +89,10 @@ struct TYPICALSHOOTER_API FLevelBlock
 	TArray<FLevelCell> Air;
 	/** Ramps between the block's own layers: a big arena over two layers (LevelGenerationRules A5). */
 	TArray<FLevelRamp> Ramps;
+	/** A big arena's entry in FLevelRoomsParams::BigArenaHeights (= the biome's big arena style entry); INDEX_NONE: none. */
+	int32 StyleEntry = INDEX_NONE;
+	/** The height its style asks for (BiomeSettings R10a); it may not have fitted. */
+	ELevelRoomHeight Height = ELevelRoomHeight::OneLayer;
 
 	bool IsCorridor() const { return Kind == ELevelRoomKind::Corridor; }
 	/** Two layers high (LevelStructures R11). */

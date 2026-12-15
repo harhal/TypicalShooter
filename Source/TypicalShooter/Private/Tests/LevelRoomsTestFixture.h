@@ -16,13 +16,21 @@ namespace LevelRoomsTest
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 	constexpr int32 SeedCount = 40;
 
-	/** Default params with one layer arenas: the rules these suites check are the one layer ones; two layer arenas
-	 *  (LevelGenerationRules A5) are checked by TypicalShooter.LevelRooms.TwoLayerArena.*, which raise the share. */
+	/** Default params: no style heights, every arena one layer. Tall and two layer arenas (BiomeSettings R10a,
+	 *  LevelGenerationRules A5) are checked by the suites that set them with SetHeights. */
 	inline FLevelRoomsParams MakeParams()
 	{
-		FLevelRoomsParams Params;
-		Params.TwoLayerArenaShare = 0.f;
-		return Params;
+		return FLevelRoomsParams();
+	}
+
+	/** The big arenas' style heights, weight 1 each (FLevelRoomsParams::BigArenaHeights). */
+	inline void SetHeights(FLevelRoomsParams& Params, const TArray<ELevelRoomHeight>& Heights)
+	{
+		Params.BigArenaHeights.Reset();
+		for (const ELevelRoomHeight Height : Heights)
+		{
+			Params.BigArenaHeights.Add({Height, 1.f});
+		}
 	}
 
 	/** The plan step alone; false if it did not fit for this seed. */

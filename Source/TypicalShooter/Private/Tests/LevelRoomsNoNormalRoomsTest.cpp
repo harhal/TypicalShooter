@@ -12,7 +12,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsNoNormalRoomsTest, "TypicalShooter.L
 bool FLevelRoomsNoNormalRoomsTest::RunTest(const FString& Parameters)
 {
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.TallRoomChance = 1.f;
+	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::Tall});
 	int32 Levels = 0;
 	int32 Keys = 0;
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)

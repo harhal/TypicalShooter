@@ -41,9 +41,9 @@ bool FLevelRoomsTallRoomsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsTallRoomsTest;
 	FLevelRoomsParams Always = LevelRoomsTest::MakeParams();
-	Always.TallRoomChance = 1.f;
+	LevelRoomsTest::SetHeights(Always, {ELevelRoomHeight::Tall});
 	FLevelRoomsParams Never = Always;
-	Never.TallRoomChance = 0.f;
+	LevelRoomsTest::SetHeights(Never, {ELevelRoomHeight::OneLayer});
 	int32 TallArenas = 0;
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{

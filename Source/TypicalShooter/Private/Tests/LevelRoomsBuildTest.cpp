@@ -30,7 +30,6 @@ bool FLevelRoomsPiecesTest::RunTest(const FString& Parameters)
 {
 	// A flat level of solid floors: tall rooms are checked by LevelRooms.Build.Vertical, grates by LevelRooms.Build.Grates.
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.TallRoomChance = 0.f;
 	Params.GrateShare = 0.f;
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{

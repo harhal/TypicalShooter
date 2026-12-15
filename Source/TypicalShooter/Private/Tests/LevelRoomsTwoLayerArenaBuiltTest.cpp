@@ -26,9 +26,11 @@ namespace LevelRoomsTwoLayerArenaBuiltTest
 	ALevelRoomsBuilder* Build(UWorld& World, const int32 Seed)
 	{
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
-		Builder->Biome = MakeBiome();
+		ULevelBiome* Biome = MakeBiome();
+		// Two layer arenas from the style (BiomeSettings R10a).
+		LevelBiomeTest::GetArenaStyle(*Biome).Height = ELevelRoomHeight::TwoLayer;
+		Builder->Biome = Biome;
 		Builder->Seed = Seed;
-		Builder->Rooms.TwoLayerArenaShare = 1.f;
 		Builder->bGenerateOnBeginPlay = true;
 		Builder->FinishSpawning(FTransform::Identity);
 		return Builder;
@@ -44,7 +46,6 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsTwoLayerArenaBuiltTest, "TypicalShoo
 bool FLevelRoomsTwoLayerArenaBuiltTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsTwoLayerArenaBuiltTest;
-	TestTrue(TEXT("Levels have two layer arenas by default"), FLevelRoomsParams().TwoLayerArenaShare > 0.f);
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{
 		ShootingTest::FWorldFixture Fixture(true);

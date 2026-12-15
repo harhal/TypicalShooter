@@ -432,7 +432,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `DisplayName`, `Icon`, `LootTable`, `Theme` (`ULevelTheme`), `Rooms` (`FLevelBiomeRooms`: shop / elevator / corridor /
   reward room styles + weighted big / small arena style lists, picked per block deterministically on every machine).
   `ULevelRoomStyle` (+ `ULevelArenaStyle` / `ULevelShopStyle` / `ULevelElevatorStyle` / `ULevelCorridorStyle`) = tile
-  set (its `Core` entries are the only cores its rooms take, `LevelRoomCores::GatherCandidates`), material overrides, `ULevelEncounter` (enemy pool + level wave budget, `LevelArenaWaves::Roll`).
+  set (its `Core` entries are the only cores its rooms take, `LevelRoomCores::GatherCandidates`), material overrides, `ULevelEncounter` (enemy pool + level wave budget, `LevelArenaWaves::Roll`), `Height`
+  (`ELevelRoomHeight`: the plan picks a big arena's style entry first and raises it as the style says, `BigArenaHeights`).
   Mechanism / puzzle classes, corridor niches and cover share live in `ULevelGenSettings`. Content by
   `-run=ApplyLevelGenContent` (`Private/Run/ApplyRunContent.cpp`). Tests `TypicalShooter.Run.*`, PIE `Run.Flow`.
 - **Locomotion** (`Public|Private/Animation/`, `Movement/`, doc `Docs/Features/Locomotion.md`, stage 1): body ABP

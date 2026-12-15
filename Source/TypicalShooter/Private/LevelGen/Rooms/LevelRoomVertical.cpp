@@ -55,16 +55,13 @@ namespace LevelRoomVerticalImpl
 
 namespace LevelRooms
 {
-	void RaiseTallRooms(FLevelRoomLayout& Layout, const float TallRoomChance)
+	void RaiseTallRooms(FLevelRoomLayout& Layout)
 	{
-		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomTall"));
 		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
 		{
-			const ELevelRoomKind Kind = Layout.Blocks[Id].Kind;
-			// Rolled for every block so one room's fit does not shift the others' rolls.
-			const bool bRoll = Random.FRand() < TallRoomChance;
-			// Only big arenas rise (BiomeSettings R10).
-			if (!bRoll || Kind != ELevelRoomKind::BigArena || !Layout.Blocks[Id].Ramps.IsEmpty())
+			// The big arenas whose style is tall (BiomeSettings R10a).
+			const FLevelBlock& Block = Layout.Blocks[Id];
+			if (Block.Kind != ELevelRoomKind::BigArena || Block.Height != ELevelRoomHeight::Tall || !Block.Ramps.IsEmpty())
 			{
 				continue;
 			}

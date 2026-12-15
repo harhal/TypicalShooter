@@ -28,7 +28,7 @@ namespace LevelRoomGeneratorImpl
 		{
 			return false;
 		}
-		LevelRooms::RaiseTallRooms(Layout, Params.TallRoomChance);
+		LevelRooms::RaiseTallRooms(Layout);
 		LevelRooms::FindOverlooks(Layout);
 		LevelRooms::PlaceGrates(Layout, Params.GrateShare);
 		LevelRooms::AssignLifts(Layout, Params.LiftShare);

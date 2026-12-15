@@ -82,7 +82,10 @@ namespace LevelRoomsBuildVerticalTest
 	ULevelBiome* MakeBiome()
 	{
 		// Grey walls: a wall tile turns into a railing over an overlook (BiomeSettings T2b).
-		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, TSoftClassPtr<AActor>(ALevelGreyEdge::StaticClass())}}));
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, TSoftClassPtr<AActor>(ALevelGreyEdge::StaticClass())}}));
+		// Tall arenas from the style (BiomeSettings R10a).
+		LevelBiomeTest::GetArenaStyle(*Biome).Height = ELevelRoomHeight::Tall;
+		return Biome;
 	}
 }
 
@@ -91,7 +94,7 @@ bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsBuildVerticalTest;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.TallRoomChance = 1.f;
+	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::Tall});
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{
 		FLevelRoomLayout Layout;
@@ -114,7 +117,6 @@ bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
 		Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = MakeBiome();
 		Builder->Seed = Seed;
-		Builder->Rooms.TallRoomChance = 1.f;
 		Builder->bGenerateOnBeginPlay = true;
 		Builder->FinishSpawning(FTransform::Identity);
 		if (!Builder->GetLayout().Overlooks.IsEmpty())

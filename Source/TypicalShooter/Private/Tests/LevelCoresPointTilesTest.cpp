@@ -35,7 +35,7 @@ bool FLevelCoresPointTilesTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelCoresPointTilesTest;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.TwoLayerArenaShare = 0.5f;
+	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::OneLayer, ELevelRoomHeight::TwoLayer});
 	TestTrue(TEXT("Defaults: some per cell, at least one per arena"), Params.PointTiles.SpawnPerCell > 0.f && Params.PointTiles.MinSpawnPerArena >= 1);
 	int32 Arenas = 0;
 	for (int32 Seed = 1; Seed <= 20; ++Seed)

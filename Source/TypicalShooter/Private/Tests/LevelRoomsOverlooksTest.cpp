@@ -101,7 +101,7 @@ bool FLevelRoomsOverlooksTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsOverlooksTest;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.TallRoomChance = 1.f;
+	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::Tall});
 	int32 Overlooks = 0;
 	int32 CorridorOverlooks = 0;
 	int32 Bridges = 0;

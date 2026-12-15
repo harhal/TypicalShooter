@@ -6,6 +6,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "LevelGen/Rooms/LevelRoomHeight.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelRoomStyle.generated.h"
 
@@ -39,6 +40,10 @@ public:
 	/** Materials replacing the theme's on the pieces of a role. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	TArray<FLevelMaterialOverride> MaterialOverrides;
+
+	/** How high the room stands (BiomeSettings R10a); the plan raises big arenas only, where the layer above is free. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape")
+	ELevelRoomHeight Height = ELevelRoomHeight::OneLayer;
 
 	/** The enemies of the room's fight; none = no fight of its own. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemies")

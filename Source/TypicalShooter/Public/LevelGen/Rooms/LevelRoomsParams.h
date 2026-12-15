@@ -236,16 +236,13 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
 	float SideRewardRoomShare = 0.5f;
 
-	/** Share of normal rooms and big arenas made two layers high where the layer above is free (LevelStructures R11). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
-	float TallRoomChance = 0.35f;
-
 	/**
-	 * Share of big arenas raised to two layers where the layer above is free: a terrace over part of the floor, a ramp up
-	 * to it (LevelGenerationRules A5).
+	 * The heights of the biome's big arena styles, one per entry of FLevelBiomeRooms::BigArenaStyles with its weight
+	 * (BiomeSettings R10a): the builder fills it from the biome before generating, so it travels with the build info.
+	 * Empty: every big arena one layer.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
-	float TwoLayerArenaShare = 0.4f;
+	UPROPERTY()
+	TArray<FLevelRoomHeightOption> BigArenaHeights;
 
 	/** Share of the floors between two blocks of adjacent layers made grates (LevelStructures R13). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))

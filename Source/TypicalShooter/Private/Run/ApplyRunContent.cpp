@@ -187,7 +187,7 @@ namespace RunContentImpl
 	};
 
 	/** DA_ArenaStyle_<Name>: the grey tiles with its own cores (DA_TileSet_ArenaStyle_<Name>), the puzzle triggers, its fight. */
-	ULevelArenaStyle* MakeArenaStyle(const TCHAR* Name, const FGreyContext& Grey, ULevelEncounter* Encounter)
+	ULevelArenaStyle* MakeArenaStyle(const TCHAR* Name, const FGreyContext& Grey, ULevelEncounter* Encounter, const ELevelRoomHeight Height)
 	{
 		const FString StyleName = FString::Printf(TEXT("DA_ArenaStyle_%s"), Name);
 		ULevelArenaStyle* Style = HudAssetPackages::FindOrCreate<ULevelArenaStyle>(AssetPath(*StyleName));
@@ -195,6 +195,8 @@ namespace RunContentImpl
 		Style->TileSet = LevelTilesContent::MakeGreyStyleSet(*Grey.Set, StyleName, ELevelRoomKind::BigArena);
 		SetGreyMaterials(*Style, Grey.Materials);
 		Style->Encounter = Encounter;
+		// How high its big arenas stand (BiomeSettings R10a).
+		Style->Height = Height;
 		Style->TargetTrigger = Grey.Triggers.Target;
 		Style->DestructibleTrigger = Grey.Triggers.Destructible;
 		Style->ButtonTrigger = Grey.Triggers.Button;
@@ -243,9 +245,9 @@ namespace RunContentImpl
 			HudAssetPackages::Save(*Fight);
 		}
 		FStyles Styles;
-		Styles.Security = MakeArenaStyle(TEXT("Security"), Grey, SecurityFight);
-		Styles.Ritual = MakeArenaStyle(TEXT("Ritual"), Grey, RitualFight);
-		Styles.Hellfire = MakeArenaStyle(TEXT("Hellfire"), Grey, HellfireFight);
+		Styles.Security = MakeArenaStyle(TEXT("Security"), Grey, SecurityFight, ELevelRoomHeight::Tall);
+		Styles.Ritual = MakeArenaStyle(TEXT("Ritual"), Grey, RitualFight, ELevelRoomHeight::TwoLayer);
+		Styles.Hellfire = MakeArenaStyle(TEXT("Hellfire"), Grey, HellfireFight, ELevelRoomHeight::OneLayer);
 		return Styles;
 	}
 

@@ -80,7 +80,7 @@ namespace LevelCoresPlaceTest
 	bool Generate(const int32 Seed, FLevelRoomLayout& Layout)
 	{
 		FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-		Params.TwoLayerArenaShare = 0.5f;
+		LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::OneLayer, ELevelRoomHeight::TwoLayer});
 		return LevelRooms::Generate(Params, Seed, 10, Layout);
 	}
 }

@@ -76,6 +76,11 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 {
 	const int32 UsedSeed = InSeed != 0 ? InSeed : FMath::Max(1, FMath::Rand());
 	FLevelRoomLayout Generated;
+	if (Biome)
+	{
+		// The big arenas' heights come from the biome's styles (BiomeSettings R10a); they travel to clients in BuildInfo.Rooms.
+		Rooms.BigArenaHeights = LevelRoomStyles::GetHeightOptions(Biome->Rooms.BigArenaStyles);
+	}
 	if (!Biome || !LevelRooms::Generate(Rooms, UsedSeed, GetDefault<ULevelGenSettings>()->MaxAttempts, Generated))
 	{
 		return false;

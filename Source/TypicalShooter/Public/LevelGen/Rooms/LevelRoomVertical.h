@@ -10,10 +10,10 @@ struct FLevelRoomsParams;
 namespace LevelRooms
 {
 	/**
-	 * Makes TallRoomChance of the normal rooms and big arenas whose cells all have free cells above two layers high: those
-	 * cells become their air. Own stream of the layout seed; after the plan is complete, so nothing is placed in the air.
+	 * Makes the big arenas of a tall style (FLevelBlock::Height, BiomeSettings R10a) whose cells all have free cells (or
+	 * bridges) above two layers high: those cells become their air. After the plan is complete, so nothing is placed in the air.
 	 */
-	TYPICALSHOOTER_API void RaiseTallRooms(FLevelRoomLayout& Layout, float TallRoomChance);
+	TYPICALSHOOTER_API void RaiseTallRooms(FLevelRoomLayout& Layout);
 
 	/**
 	 * Overlooks: every face of a normal room / corridor cell (no stairs) towards the air of a tall room of the same or an
