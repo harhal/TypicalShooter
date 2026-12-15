@@ -34,11 +34,12 @@ AActor* FLevelPieceSpawner::SpawnPiece(const FLevelRoomPiece& Piece, const int32
 	{
 		const ELevelTileRole Role = LevelTiles::GetRole(Piece);
 		const ULevelRoomStyle* Style = GetPieceStyle(Piece);
-		ApplyLook(*Actor, Role, Theme, Style);
+		// The context first: the prefab may rebuild its geometry for it, then the look covers what it built.
 		if (ALevelTilePrefabActor* TileActor = Cast<ALevelTilePrefabActor>(Actor))
 		{
 			FLevelTilePrefabContext Context;
 			Context.Role = Role;
+			Context.Variant = LevelTiles::GetVariant(Piece);
 			Context.LevelNumber = LevelNumber;
 			Context.Seed = HashCombine(::GetTypeHash(CurrentSeed), GetTypeHash(Piece.Cell));
 			Context.Cell = FIntVector(FMath::RoundToInt(Piece.Cell.Hex.GetQ()), FMath::RoundToInt(Piece.Cell.Hex.GetR()), Piece.Cell.Layer);
@@ -69,6 +70,7 @@ AActor* FLevelPieceSpawner::SpawnPiece(const FLevelRoomPiece& Piece, const int32
 			}
 			TileActor->SetTileContext(Context);
 		}
+		ApplyLook(*Actor, Role, Theme, Style);
 	}
 	return Actor;
 }

@@ -18,6 +18,16 @@ ELevelTileRole LevelTiles::GetRole(const FLevelRoomPiece& Piece)
 	}
 }
 
+ELevelTileVariant LevelTiles::GetVariant(const FLevelRoomPiece& Piece)
+{
+	switch (Piece.Kind)
+	{
+	case ELevelRoomPieceKind::Railing: return ELevelTileVariant::Overlook;
+	case ELevelRoomPieceKind::Grate: return ELevelTileVariant::Grate;
+	default: return ELevelTileVariant::Default;
+	}
+}
+
 FLevelTileQuery LevelTiles::MakeQuery(const FLevelRoomPiece& Piece)
 {
 	FLevelTileQuery Query;

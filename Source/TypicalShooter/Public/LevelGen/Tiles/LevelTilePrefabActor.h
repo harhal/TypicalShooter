@@ -11,6 +11,17 @@
 class UBoxComponent;
 class UMaterialInterface;
 
+/** What the place asks of a tile beyond its role: the prefab adapts itself to it (BiomeSettings T2b). */
+UENUM(BlueprintType)
+enum class ELevelTileVariant : uint8
+{
+	Default,
+	/** A Wall tile on a face over a drop (a balcony, a bridge): a low railing with a gap instead of a wall. */
+	Overlook,
+	/** A Floor tile between two blocks: a grate that sight, the camera and shots pass. */
+	Grate,
+};
+
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelTileNeighborContext
 {
@@ -33,6 +44,9 @@ struct TYPICALSHOOTER_API FLevelTilePrefabContext
 
 	UPROPERTY(BlueprintReadOnly, Category = "Tile")
 	ELevelTileRole Role = ELevelTileRole::Floor;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Tile")
+	ELevelTileVariant Variant = ELevelTileVariant::Default;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Tile")
 	int32 LevelNumber = 0;
@@ -81,6 +95,9 @@ public:
 
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
+
+	/** Native reaction to a new context (before the blueprint event): adapt the geometry to it. */
+	virtual void HandleTileContext() {}
 
 private:
 	UPROPERTY(Transient)

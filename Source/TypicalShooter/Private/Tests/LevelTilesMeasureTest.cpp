@@ -7,7 +7,6 @@
 #include "EngineUtils.h"
 #include "ShootingTestFixture.h"
 #include "LevelGen/Rooms/LevelCover.h"
-#include "LevelGen/Rooms/LevelRailing.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -35,13 +34,10 @@ bool FLevelTilesMeasurePrefabTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Cover measured"), Cover.Bounds.IsValid != 0);
 	TestTrue(TEXT("Cover blocks pawns"), Cover.bBlocksPawn);
 
-	const FLevelTileMeasure Railing = LevelTileMeasure::Measure(*Fixture.World, *ALevelRailing::StaticClass());
-	TestTrue(TEXT("Railing blocks"), Railing.bBlocksPawn);
-	TestTrue(TEXT("Railing stands on the origin"), FMath::IsNearlyZero(Railing.Bounds.Min.Z, 1.0) && Railing.Bounds.Max.Z > 50.0);
 	int32 Left = 0;
 	for (TActorIterator<AActor> It(Fixture.World); It; ++It)
 	{
-		Left += IsValid(*It) && (It->IsA<ALevelCover>() || It->IsA<ALevelRailing>()) ? 1 : 0;
+		Left += IsValid(*It) && It->IsA<ALevelCover>() ? 1 : 0;
 	}
 	TestEqual(TEXT("Measured actors are gone"), Left, 0);
 	return true;

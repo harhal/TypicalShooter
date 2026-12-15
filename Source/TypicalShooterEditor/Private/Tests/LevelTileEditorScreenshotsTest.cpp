@@ -83,7 +83,7 @@ bool FLevelTileEditorScreenshotsTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("The grey ramp has no issues"), TileEditor->GetIssues().IsEmpty());
 	TestEqual(TEXT("The grey set lists all its tiles"), SetEditor->GetListedTiles().Num(), Set->GetTiles().Num());
-	TestTrue(TEXT("... the grey set is not empty"), Set->GetTiles().Num() >= 16);
+	TestTrue(TEXT("... the grey set is not empty"), Set->GetTiles().Num() >= 15);
 	TestTrue(TEXT("... and shows one"), SetEditor->GetSelectedTile() != nullptr);
 	const ALevelStylePreview* Preview = StyleEditor->GetScene().GetStylePreview();
 	TestTrue(TEXT("The foundry theme is shown on the mini layout"), Preview && Preview->GetPieces().Num() > 50);

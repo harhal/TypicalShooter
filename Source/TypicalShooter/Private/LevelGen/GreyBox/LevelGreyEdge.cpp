@@ -7,6 +7,10 @@ namespace LevelGreyEdge
 {
 	constexpr double StepDepth = 80.0;
 	constexpr double StepWidthShare = 0.4;
+	constexpr double RailingHeight = 100.0;
+	constexpr double RailingThickness = 15.0;
+	/** Share of the face left open in the middle. */
+	constexpr double RailingGapShare = 0.35;
 }
 
 ALevelGreyEdge::ALevelGreyEdge()
@@ -14,8 +18,25 @@ ALevelGreyEdge::ALevelGreyEdge()
 	Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
 }
 
+void ALevelGreyEdge::BuildRailing()
+{
+	using namespace LevelGreyEdge;
+	const double Side = GetDefault<ULevelGenSettings>()->TileSize / FMath::Sqrt(3.0);
+	const double BarHalfLength = Side * (1.0 - RailingGapShare) / 4.0;
+	for (const double Sign : {-1.0, 1.0})
+	{
+		AddBox(FVector(0.0, Sign * (Side / 2.0 - BarHalfLength), RailingHeight / 2.0),
+			FVector(RailingThickness / 2.0, BarHalfLength, RailingHeight / 2.0));
+	}
+}
+
 void ALevelGreyEdge::BuildGeometry()
 {
+	if (GetVariant() == ELevelTileVariant::Overlook)
+	{
+		BuildRailing();
+		return;
+	}
 	const double Side = GetDefault<ULevelGenSettings>()->TileSize / FMath::Sqrt(3.0);
 	if (WallHeight > 0.f)
 	{

@@ -36,4 +36,8 @@ public:
 
 protected:
 	virtual void BuildGeometry() override;
+
+private:
+	/** The Overlook variant: a low railing with a gap in the middle (LevelStructures R12). */
+	void BuildRailing();
 };

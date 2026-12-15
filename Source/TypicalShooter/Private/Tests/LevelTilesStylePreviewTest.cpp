@@ -12,8 +12,6 @@
 #include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
-#include "LevelGen/Rooms/LevelGrate.h"
-#include "LevelGen/Rooms/LevelRailing.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelStylePreviewLayout.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -43,7 +41,6 @@ namespace LevelTilesStylePreviewTest
 		Add(*Set, ELevelTileRole::Wall, AStaticMeshActor::StaticClass());
 		Add(*Set, ELevelTileRole::Doorway, AStaticMeshActor::StaticClass());
 		Add(*Set, ELevelTileRole::Chamfer, ALevelGreyChamfer::StaticClass());
-		Add(*Set, ELevelTileRole::Floor, ALevelGrate::StaticClass());
 		return Set;
 	}
 
@@ -58,7 +55,7 @@ namespace LevelTilesStylePreviewTest
 		int32 Found = 0;
 		for (TActorIterator<AActor> It(&World); It; ++It)
 		{
-			Found += IsValid(*It) && (It->IsA<ALevelGreyBox>() || It->IsA<AStaticMeshActor>() || It->IsA<ALevelRailing>() || It->IsA<ALevelGrate>()) ? 1 : 0;
+			Found += IsValid(*It) && (It->IsA<ALevelGreyBox>() || It->IsA<AStaticMeshActor>()) ? 1 : 0;
 		}
 		return Found;
 	}
@@ -111,7 +108,11 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A ramp"), Count<ALevelGreyRamp>(Shown) > 0);
 	TestTrue(TEXT("Walls and doorways"), Count<AStaticMeshActor>(Shown) > 0);
 	TestTrue(TEXT("Chamfers"), Count<ALevelGreyChamfer>(Shown) > 0);
-	TestTrue(TEXT("A grate"), Count<ALevelGrate>(Shown) > 0);
+	TestTrue(TEXT("A grate: a floor tile in the Grate variant"), Shown.ContainsByPredicate([](const AActor* Actor)
+	{
+		const ALevelGreyTile* Tile = Cast<ALevelGreyTile>(Actor);
+		return Tile && Tile->GetTileContext().Variant == ELevelTileVariant::Grate;
+	}));
 	TestTrue(TEXT("Pieces are not saved with the map"), Shown.Num() > 0 && Shown[0]->HasAnyFlags(RF_Transient));
 
 	const bool bAtOrigin = Shown.ContainsByPredicate([&Origin](const AActor* Actor)

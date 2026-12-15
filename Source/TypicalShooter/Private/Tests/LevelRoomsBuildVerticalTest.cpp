@@ -13,7 +13,8 @@
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
-#include "LevelGen/Rooms/LevelRailing.h"
+#include "LevelGen/GreyBox/LevelGreyEdge.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -80,8 +81,8 @@ namespace LevelRoomsBuildVerticalTest
 
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-		return Biome;
+		// Grey walls: a wall tile turns into a railing over an overlook (BiomeSettings T2b).
+		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, TSoftClassPtr<AActor>(ALevelGreyEdge::StaticClass())}}));
 	}
 }
 
@@ -122,12 +123,12 @@ bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
 		}
 	}
 	int32 Railings = 0;
-	for (TActorIterator<ALevelRailing> It(Fixture.World); It; ++It)
+	for (TActorIterator<ALevelTilePrefabActor> It(Fixture.World); It; ++It)
 	{
-		++Railings;
+		Railings += It->GetTileContext().Variant == ELevelTileVariant::Overlook ? 1 : 0;
 	}
 	TestTrue(TEXT("The level has overlooks"), Builder->GetLayout().Overlooks.Num() > 0);
-	TestEqual(TEXT("The builder spawns a railing per overlook (biome default: ALevelRailing)"), Railings, Builder->GetLayout().Overlooks.Num());
+	TestEqual(TEXT("The builder spawns a wall tile as a railing per overlook (BiomeSettings T2b)"), Railings, Builder->GetLayout().Overlooks.Num());
 	return true;
 }
 

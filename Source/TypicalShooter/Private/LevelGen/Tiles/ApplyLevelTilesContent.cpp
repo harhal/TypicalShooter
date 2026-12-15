@@ -13,8 +13,6 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
-#include "LevelGen/Rooms/LevelGrate.h"
-#include "LevelGen/Rooms/LevelRailing.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -67,7 +65,6 @@ namespace LevelTilesContentImpl
 		}
 		Tiles.Add(MakeTile(TEXT("Cover"), ELevelTileRole::Cover, TSoftClassPtr<AActor>(ALevelCover::StaticClass())));
 		Tiles.Add(MakeTile(TEXT("Pillar"), ELevelTileRole::Pillar, TSoftClassPtr<AActor>(ALevelCover::StaticClass())));
-		Tiles.Add(MakeTile(TEXT("Grate"), ELevelTileRole::Floor, TSoftClassPtr<AActor>(ALevelGrate::StaticClass())));
 		return Tiles;
 	}
 

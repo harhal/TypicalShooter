@@ -32,6 +32,11 @@ public:
 	TArray<FLevelKitPart> KitParts;
 
 protected:
+	/** The context's variant changes the geometry: rebuild (BiomeSettings T2b). */
+	virtual void HandleTileContext() override;
+
+	ELevelTileVariant GetVariant() const { return GetTileContext().Variant; }
+
 	/** Removes the built boxes and builds them again (after a property change at runtime). */
 	void RebuildGeometry();
 

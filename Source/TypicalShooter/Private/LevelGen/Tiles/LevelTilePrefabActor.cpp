@@ -26,5 +26,6 @@ void ALevelTilePrefabActor::OnConstruction(const FTransform& Transform)
 void ALevelTilePrefabActor::SetTileContext(const FLevelTilePrefabContext& Context)
 {
 	TileContext = Context;
+	HandleTileContext();
 	OnTileContextApplied(Context);
 }

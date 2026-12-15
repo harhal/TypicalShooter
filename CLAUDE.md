@@ -388,7 +388,9 @@ feature's doc and updated as they change; finished features are merged into `mai
   arena), `PlaceGrates` (`Grates`: floors between two blocks), `AssignLifts` (some stairs are `ALevelLift`s), `PlaceCover`
   (`ELevelCoverKind` slabs / pillars on arenas). Pieces: corridor chamfers (elongated corridors, wall niches), air walls,
   `Railing`, `Grate`. World actors are C++ grey boxes by default (`ALevelCover` destructible via
-  `USimpleDamageReceiverComponent`, `ALevelLift`, `ALevelRailing`, `ALevelGrate`: Visibility / Camera / Projectile pass).
+  `USimpleDamageReceiverComponent`, `ALevelLift`); railings / grates are Wall / Floor tiles in an `ELevelTileVariant`
+  (`Overlook` / `Grate`, in `FLevelTilePrefabContext`) that the prefab adapts to (grey edge / tile: bars; a grate lets
+  Visibility / Camera / Projectile pass).
   Shop: junk items (`FJunk_ItemFragment`, `EJunkKind` Scrap / Sulfur / Gossip, `ULootTable::JunkCount`), prices
   `TArray<FJunkAmount>` (`JunkPrice::PickPayment` = exactly the price, `ShopPrices::Roll`), `ALevelShopOffer`
   (an `AItemsContainer`: junk on the full price inside → replaced by its goods once), stocked by

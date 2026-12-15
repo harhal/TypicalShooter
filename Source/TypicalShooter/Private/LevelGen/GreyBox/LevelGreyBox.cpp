@@ -29,7 +29,16 @@ void ALevelGreyBox::RebuildGeometry()
 	}
 	BuiltComponents.Reset();
 	BuildGeometry();
-	BuildKitParts();
+	// Art kit meshes dress the plain piece; a railing or a grate stays a grey box for now.
+	if (GetVariant() == ELevelTileVariant::Default)
+	{
+		BuildKitParts();
+	}
+}
+
+void ALevelGreyBox::HandleTileContext()
+{
+	RebuildGeometry();
 }
 
 void ALevelGreyBox::BuildKitParts()
