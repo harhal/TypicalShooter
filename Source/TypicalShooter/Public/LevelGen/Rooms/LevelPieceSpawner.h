@@ -56,6 +56,9 @@ public:
 	static void ApplyLook(AActor& Actor, ELevelTileRole Role, const ULevelTheme* Theme, const ULevelRoomStyle* Style);
 	/** Hands the colours to dynamic instances of the actor's own materials (decor). */
 	static void ApplyColors(AActor& Actor, const FLevelThemeColors& Colors);
+	/** Lights the actor's lamp markers (ULevelLampComponent) with the theme's light of their kind (BiomeSettings R4a);
+	 *  replaces the lights of an earlier call, no theme = none. */
+	static void ApplyLamps(AActor& Actor, const ULevelTheme* Theme);
 	/** The theme's colours; none without a theme. */
 	static FLevelThemeColors GetColors(const ULevelTheme* Theme);
 

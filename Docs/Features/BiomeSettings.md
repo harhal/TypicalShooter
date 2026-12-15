@@ -220,7 +220,7 @@ float CoverLengthShare;
 ### Временные последствия до функциональных итераций
 - Материалы по ролям пропадают: тайлы показывают свои материалы, пока не подключён `ThemeMaterial`; цвета темы
   по-прежнему уходят в `Theme.*`.
-- Свет комнаты берётся из `LightTint` темы, лампы-маркеры не спавнят свет, скайбокс не меняется.
+- Скайбокс не меняется.
 - Табличка выхода — цвет из стиля HUD, без иконки.
 - Ассеты пересоздаются commandlet-ами (`ApplyLevelGenContent`, `-SlumsOnly`) в том же шаге.
 
@@ -242,15 +242,16 @@ float CoverLengthShare;
   / `RoomKinds` удалены). Контент: у каждого стиля свой набор (`DA_TileSet_<стиль>`, у трущоб `Slums/Tiles/DA_TileSet_Slums_<стиль>`)
   с ядрами каталога `LevelGreyCores` по полю `Style`, иначе по виду комнаты — тесты: `TypicalShooter.LevelCores.Place` / `Built`,
   `TypicalShooter.LevelTiles.BiomeRewardCores`, `LevelTiles.SlumsCores`
-- [ ] 5. Оверрайды материалов стиля по ролям (заменяют материалы тайла) вместо `Theme` / `TileStyle` / `BlendWeight`,
-  удалить `StyleOverrides` — тест: `TypicalShooter.LevelRooms.StyleMaterials`
+- [x] 5. Оверрайды материалов стиля по ролям (заменяют материалы тайла) вместо `Theme` / `TileStyle` / `BlendWeight`,
+  удалить `StyleOverrides` — тест: `TypicalShooter.Run.RoomStyles.Material` (`LevelRoomStyles::GetMaterial`)
 - [x] 6. `ULevelTileStyle` → `ULevelTheme` (redirect). В биоме `Theme` = ассет, удалить встроенную тему и `Style` — тест:
   `TypicalShooter.LevelTiles.Theme*`
-- [ ] 7. Тема: `ThemeMaterial` (один мастер-материал + цвета) вместо материалов по ролям — тест:
-  `TypicalShooter.LevelTiles.ThemeMaterial`
-- [ ] 8. Тема: тайл двери (класс из темы вместо `DoorClass` биома) — тест: `TypicalShooter.LevelRooms.ThemeDoor`
-- [ ] 9. Маркеры ламп в тайлах (`ULevelLampComponent`, `ELevelLampKind`, включая бэкрумс) + свет по видам из темы
-  + оттенок направленного света — тест: `TypicalShooter.LevelRooms.ThemeLamps`
+- [x] 7. Тема: `ThemeMaterial` (один мастер-материал + цвета) вместо материалов по ролям — тесты:
+  `TypicalShooter.Run.RoomStyles.Material` (структурные роли без оверрайда), `Run.Build.ThemeApplied`
+- [x] 8. Тема: тайл двери (класс из темы вместо `DoorClass` биома) — тест: `TypicalShooter.LevelRooms.ThemeDoor`
+- [x] 9. Маркеры ламп в тайлах (`ULevelLampComponent`, `ELevelLampKind`, включая бэкрумс) + свет по видам из темы
+  + оттенок направленного света — тест: `TypicalShooter.LevelRooms.ThemeLamps` (`FLevelPieceSpawner::ApplyLamps`:
+  точечный свет вида на каждом маркере куска, ядра и тайла точки; вид без записи в теме — без света)
 - [ ] 10. Тема: скайбокс — тест: `TypicalShooter.LevelRooms.ThemeSky`
 - [x] 11. Подклассы стилей: арена (укрытие, триггеры), магазин (витрина, цены), лифт (босс), коридоры (лифт-платформа).
   Механизм и актор пазла → `ULevelGenSettings` — тест: `TypicalShooter.LevelRooms.StyleClasses`

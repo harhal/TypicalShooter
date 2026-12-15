@@ -71,6 +71,7 @@ AActor* FLevelPieceSpawner::SpawnPiece(const FLevelRoomPiece& Piece, const int32
 			TileActor->SetTileContext(Context);
 		}
 		ApplyLook(*Actor, Role, Theme, Style);
+		ApplyLamps(*Actor, Theme);
 	}
 	return Actor;
 }

@@ -56,6 +56,7 @@ void ALevelRoomsBuilder::SpawnCores()
 				CoreRewardPoints.FindOrAdd(Placement.Block).Add((Point * Actor->GetActorTransform()).GetLocation());
 			}
 			FLevelPieceSpawner::ApplyColors(*Actor, GetThemeColors());
+			FLevelPieceSpawner::ApplyLamps(*Actor, Biome ? Biome->Theme.Get() : nullptr);
 		}
 	}
 }

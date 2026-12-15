@@ -34,6 +34,7 @@ AActor* ALevelRoomsBuilder::SpawnPointTile(const ELevelTileRole TileRole, const 
 	if (Actor)
 	{
 		FLevelPieceSpawner::ApplyColors(*Actor, GetThemeColors());
+		FLevelPieceSpawner::ApplyLamps(*Actor, Biome ? Biome->Theme.Get() : nullptr);
 	}
 	return Actor;
 }
