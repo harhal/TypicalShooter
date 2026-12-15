@@ -257,8 +257,13 @@ float CoverLengthShare;
   параметры `ZenithColor` / `HorizonColor`; без материала сфера скрыта, остаётся небо карты)
 - [x] 11. Подклассы стилей: арена (укрытие, триггеры), магазин (витрина, цены), лифт (босс), коридоры (лифт-платформа).
   Механизм и актор пазла → `ULevelGenSettings` — тест: `TypicalShooter.LevelRooms.StyleClasses`
-- [ ] 12. (данные готовы; осталась валидация ролей R8) Новый `Rooms` биома (R5), удалить запасные префабы, `ArenaWavePool`, тайлсет биома; валидация ролей (R8) — тесты:
-  `TypicalShooter.LevelTiles.StyleRoles`, `TypicalShooter.LevelRooms.BiomeStyles`
+- [x] 12. Новый `Rooms` биома (R5), удалить запасные префабы, `ArenaWavePool`, тайлсет биома; валидация ролей (R8) — тесты:
+  `TypicalShooter.LevelTiles.StyleRoles`, `TypicalShooter.LevelRooms.BiomeStyles`. `LevelTileValidation::CheckStyle`:
+  ошибка без набора и без годного тайла пола / стены / проёма / скоса / лифта (у арен ещё укрытия), в `IsDataValid` стиля
+  и `-run=ValidateLevelTiles`; в уровне такой кусок не ставится, `FLevelPieceSpawner` пишет предупреждение раз на роль.
+  Роль `Exit` получила свои рамки (клетка от пола до слоя, тест `TypicalShooter.LevelTiles.ExitEnvelope`). Из Content
+  удалены старые наборы `DA_TileSet_Arena*` / `DA_TileSet_ElevatorStyle_Grey` и тайлы, на которые ничего не ссылается
+  (полосы, ниши, перила, декор, полы по видам комнат); `ValidateLevelTiles` — 0 ошибок, 0 предупреждений.
 - [ ] 13. Генератор без обычных комнат (R10): сначала обновить тесты раскладки — тест: `TypicalShooter.LevelRooms.NoNormalRooms`
 - [x] 14. Иконка биома на табличке выхода вместо `SignColor` — тест: `TypicalShooter.LevelGen.ExitSignIcon`
   (`ALevelExit::GetBiomeIcon`: пиксельная голограмма сбоку от таблички, цвет таблички; без иконки / конец забега — скрыта;

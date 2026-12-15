@@ -3,10 +3,12 @@
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 
 #include "Engine/World.h"
+#include "TypicalShooter.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"
 #include "LevelGen/LevelTheme.h"
@@ -29,7 +31,21 @@ void FLevelPieceSpawner::SpawnAll(const TArray<FLevelRoomPiece>& Pieces, const i
 
 AActor* FLevelPieceSpawner::SpawnPiece(const FLevelRoomPiece& Piece, const int32 PieceSeed)
 {
-	AActor* Actor = Spawn(LevelRoomPiecePrefabs::GetPrefab(GetPieceTileSet(Piece), Piece, PieceSeed), GetPieceTransform(Geometry, Piece));
+	const ULevelTileSet* Set = GetPieceTileSet(Piece);
+	const TSoftClassPtr<AActor> Prefab = LevelRoomPiecePrefabs::GetPrefab(Set, Piece, PieceSeed);
+	if (Prefab.IsNull())
+	{
+		// A style without a tile of the role (an error of the style's validation): the piece is left out.
+		const ELevelTileRole MissingRole = LevelTiles::GetRole(Piece);
+		if (!ReportedMissing.Contains(MissingRole))
+		{
+			ReportedMissing.Add(MissingRole);
+			UE_LOG(LogTypicalShooter, Warning, TEXT("Level pieces: no %s tile in %s, such pieces are left out"),
+				*StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(MissingRole)), Set ? *Set->GetName() : TEXT("(no tile set)"));
+		}
+		return nullptr;
+	}
+	AActor* Actor = Spawn(Prefab, GetPieceTransform(Geometry, Piece));
 	if (Actor)
 	{
 		const ELevelTileRole Role = LevelTiles::GetRole(Piece);

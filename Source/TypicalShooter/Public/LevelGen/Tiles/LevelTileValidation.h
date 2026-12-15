@@ -11,6 +11,7 @@ class ULevelTile;
 class ULevelTileSet;
 class ULevelTheme;
 class ULevelBiome;
+class ULevelRoomStyle;
 
 enum class ELevelTileIssueSeverity : uint8
 {
@@ -55,6 +56,10 @@ namespace LevelTileValidation
 
 	/** Warnings: a colour the theme sets that its master material has no Theme.* parameter for. */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckTheme(const ULevelTheme& Theme);
+
+	/** Errors (BiomeSettings R8): no tile set; no usable tile for a role the style's rooms are built of (floor, wall,
+	 *  doorway, chamfer, elevator; arenas: cover too). */
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckStyle(const ULevelRoomStyle& Style);
 
 	/** Checks across a biome's styles: the cores of its shop and reward room styles carry reward points. */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckBiome(const ULevelBiome& Biome);

@@ -85,6 +85,31 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 	return Issues;
 }
 
+TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& Style)
+{
+	using namespace LevelTileSetValidationPrivate;
+	if (!Style.TileSet)
+	{
+		return {{ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s has no tile set: its rooms cannot be built."), *Style.GetName())}};
+	}
+	TArray<ELevelTileRole> Roles = {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Chamfer,
+		ELevelTileRole::Elevator};
+	if (Style.IsA<ULevelArenaStyle>())
+	{
+		Roles.Add(ELevelTileRole::Cover);
+	}
+	TArray<FLevelTileIssue> Issues;
+	for (const ELevelTileRole Role : Roles)
+	{
+		if (!HasGeneralTile(*Style.TileSet, Role))
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: no usable %s tile in %s; such pieces are left out of its rooms."),
+				*Style.GetName(), *GetRoleName(Role), *Style.TileSet->GetName())});
+		}
+	}
+	return Issues;
+}
+
 TArray<FLevelTileIssue> LevelTileValidation::CheckTheme(const ULevelTheme& Theme)
 {
 	using namespace LevelTileSetValidationPrivate;
@@ -130,6 +155,11 @@ EDataValidationResult LevelTileValidation::Report(const TArray<FLevelTileIssue>&
 EDataValidationResult ULevelTileSet::IsDataValid(FDataValidationContext& Context) const
 {
 	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckSet(*this), Context));
+}
+
+EDataValidationResult ULevelRoomStyle::IsDataValid(FDataValidationContext& Context) const
+{
+	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckStyle(*this), Context));
 }
 
 EDataValidationResult ULevelTheme::IsDataValid(FDataValidationContext& Context) const

@@ -402,7 +402,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `ULevelTheme` (`ThemeMaterial` + `FLevelThemeColors` into `Theme.*`, sky, lamps, door class) and per-role
   `MaterialOverrides` of the room style (`LevelRoomStyles::GetMaterial`).
   `FLevelPieceSpawner` spawns + themes pieces for `ALevelRoomsBuilder` and the previews. Validation: `LevelTileEnvelope`
-  (role bounds), `LevelTileValidation::Check / CheckSet / CheckStyle` (`IsDataValid` on the assets, commandlet
+  (role bounds), `LevelTileValidation::Check / CheckSet / CheckStyle` (a style lacking a tile of a role its rooms use is an
+  error; such pieces are left out with a warning) / `CheckBiome` (`IsDataValid` on the assets, commandlet
   `-run=ValidateLevelTiles`, exit 1 on errors). Editor-only previews: `ALevelTilePreview` (prefab on a hex cell, lines,
   envelope box, Validate / Next Variant), `ALevelStylePreview` (mini layout `LevelStylePreviewLayout`, transient pieces);
   map `Lvl_TileWorkshop`. Grey tiles / set / styles + the workshop by `-run=ApplyLevelGenContent`

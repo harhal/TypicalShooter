@@ -46,4 +46,8 @@ public:
 
 	/** The override for Role; null if none. */
 	const FLevelMaterialOverride* FindMaterialOverride(ELevelTileRole Role) const;
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 };

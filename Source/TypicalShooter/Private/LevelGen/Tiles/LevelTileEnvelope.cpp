@@ -41,6 +41,9 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 	case ELevelTileRole::RewardPoint:
 		// On the cell's floor, up to a layer.
 		return FBox(-Cell - FVector(0.0, 0.0, Spare), Cell + FVector(0.0, 0.0, Layer + Spare));
+	case ELevelTileRole::Exit:
+		// An exit door with its sign, hologram and lamps on the cell's floor, up to a layer.
+		return FBox(-Cell - FVector(0.0, 0.0, Layer / 2.0), Cell + FVector(0.0, 0.0, Layer + Spare));
 	case ELevelTileRole::Pillar:
 	{
 		const double Half = Geometry.TileSize / 4.0;

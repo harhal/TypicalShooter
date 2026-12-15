@@ -8,6 +8,7 @@
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
+#include "LevelGen/Rooms/LevelRoomStyle.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
 namespace ValidateLevelTilesCommandlet
@@ -70,6 +71,10 @@ int32 UValidateLevelTilesCommandlet::Main(const FString& Params)
 	for (const ULevelTileSet* Set : LoadAll<ULevelTileSet>(Registry))
 	{
 		Report(*Set, LevelTileValidation::CheckSet(*Set), Totals);
+	}
+	for (const ULevelRoomStyle* Style : LoadAll<ULevelRoomStyle>(Registry))
+	{
+		Report(*Style, LevelTileValidation::CheckStyle(*Style), Totals);
 	}
 	for (const ULevelTheme* Theme : LoadAll<ULevelTheme>(Registry))
 	{

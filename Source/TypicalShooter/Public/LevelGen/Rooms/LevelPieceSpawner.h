@@ -73,4 +73,6 @@ private:
 	TArray<AActor*> Spawned;
 	TArray<FLevelRoomPiece> CurrentPieces;
 	int32 CurrentSeed = 0;
+	/** Roles already reported as having no tile (BiomeSettings R8): one warning per role and spawner. */
+	TSet<ELevelTileRole> ReportedMissing;
 };

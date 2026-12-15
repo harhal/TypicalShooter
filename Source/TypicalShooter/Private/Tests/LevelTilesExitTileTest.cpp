@@ -10,6 +10,8 @@
 #include "RunBuildTestFixture.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelGen/LevelExit.h"
+#include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
 namespace LevelTilesExitTileTest
@@ -59,6 +61,24 @@ bool FLevelTilesBiomeExitTilesTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("With one it is fine"), CountWarnings(LevelTileValidation::CheckBiome(*Biome)), 0);
 	AddExit(LevelBiomeTest::GetShopStyle(*Biome));
 	TestEqual(TEXT("An Exit tile outside the elevator style is a warning"), CountWarnings(LevelTileValidation::CheckBiome(*Biome)), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesExitEnvelopeTest, "TypicalShooter.LevelTiles.ExitEnvelope", RunBuildTest::Flags)
+bool FLevelTilesExitEnvelopeTest::RunTest(const FString& Parameters)
+{
+	// An exit stands on its cell's floor with its sign, hologram and lamps: the cell up to a layer, not a wall face.
+	ShootingTest::FWorldFixture Fixture;
+	const ULevelTile* Exit = LevelBiomeTest::MakeTile(ELevelTileRole::Exit, TSoftClassPtr<AActor>(ALevelExit::StaticClass()));
+	const TArray<FLevelTileIssue> Issues = LevelTileValidation::CheckInWorld(*Fixture.World, *Exit, FLevelRoomGeometry::FromSettings());
+	for (const FLevelTileIssue& Issue : Issues)
+	{
+		AddInfo(Issue.Message);
+	}
+	TestFalse(TEXT("The plain exit fits the Exit role's space"), Issues.ContainsByPredicate([](const FLevelTileIssue& Issue)
+	{
+		return Issue.Severity == ELevelTileIssueSeverity::Error;
+	}));
 	return true;
 }
 
