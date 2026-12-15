@@ -264,11 +264,11 @@ namespace RunContentImpl
 	{
 		FLevelBiomeRooms Rooms;
 		Rooms.CorridorStyle = MakeRoomStyle<ULevelCorridorStyle>(TEXT("DA_CorridorStyle_Grey"), ELevelRoomKind::Normal, Grey, [](ULevelCorridorStyle&) {});
-		ULevelElevatorStyle* ElevatorStyle = MakeRoomStyle<ULevelElevatorStyle>(TEXT("DA_ElevatorStyle_Grey"), ELevelRoomKind::MainExit, Grey, [Boss](ULevelElevatorStyle& Style)
-		{
-			Style.BossClass = Boss;
-		});
+		// The elevator's set carries the exit tile (BiomeSettings T5), not a grey style set of its own.
+		ULevelElevatorStyle* ElevatorStyle = HudAssetPackages::FindOrCreate<ULevelElevatorStyle>(AssetPath(TEXT("DA_ElevatorStyle_Grey")));
 		ElevatorStyle->TileSet = LevelTilesContent::MakeElevatorSet(*Grey.Set);
+		SetGreyMaterials(*ElevatorStyle, Grey.Materials);
+		ElevatorStyle->BossClass = Boss;
 		HudAssetPackages::Save(*ElevatorStyle);
 		Rooms.ElevatorStyle = ElevatorStyle;
 		Rooms.ShopStyle = MakeRoomStyle<ULevelShopStyle>(TEXT("DA_ShopStyle_Market"), ELevelRoomKind::Shop, Grey, [](ULevelShopStyle&) {});
