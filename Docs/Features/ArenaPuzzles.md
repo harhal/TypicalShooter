@@ -127,10 +127,10 @@
   отдельный настенный декор и ниши не генерируются. См. [PuzzleSlots](PuzzleSlots.md). Генератор раскладки граней под триггеры не выбирает (бывший
   `PlaceArenaPuzzleTriggers` удалён).
 - **Сборщик** (`LevelRoomsBuilderPuzzles.cpp`, сервер, после `SetUpExits`): `AArenaPuzzle` на каждую головоломку
-  (`GetPuzzles()` по индексу): триггеры классов биома
-  (`FLevelRoomsBiome::TargetTrigger` / `DestructibleTrigger` / `ButtonTrigger`, пусто — C++-классы) на слотах — там же,
-  где стоял бы декор (`GetWallSpotTransform`); механизмы с `Puzzle` = индекс; продолжение — первая волна арены или
-  `BossClass` биома. Лампочки: над клеткой улучшенной награды (`RewardLampHeight`), над дверью комнаты с наградой / лифта
+  (`GetPuzzles()` по индексу): триггеры классов стиля арены
+  (`ULevelArenaStyle::TargetTrigger` / `DestructibleTrigger` / `ButtonTrigger`, пусто — C++-классы) на слотах тайлов
+  (`PuzzleTriggerSpots`, [PuzzleSlots](PuzzleSlots.md)); механизмы с `Puzzle` = индекс; продолжение — первая волна арены
+  или `BossClass` стиля лифта. Лампочки: над клеткой улучшенной награды (`RewardLampHeight`), над дверью комнаты с наградой / лифта
   вдоль стены (`DoorLampGap`). Арена несёт только базовую награду и награду комнаты с наградой (она — за стеной); решена → улучшенная
   награда `ALevelArena::SpawnReward` (новое) на своей клетке / стена комнаты с наградой `Unseal` / `ALevelBonusElevator::Unlock`. Стены комнат с наградой
   больше не открываются зачисткой (`ALevelArena::SecretDoors` сборщик не заполняет).

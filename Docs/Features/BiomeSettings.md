@@ -1,6 +1,7 @@
 # Настройки биома: тема, стили комнат
 
-**Статус:** 🟡 ветка `feature/biome-settings-cleanup`: чистка ролей/контента и переход к целевой структуре данных.
+**Статус:** 🟢 готово в ветке `feature/biome-settings-cleanup` (не влито): тема, стили комнат с высотой, 11 ролей тайлов,
+уровень без обычных комнат; переименование `ULevelArenaStyle` отложено.
 
 ## Что это
 Чистка настроек генерации. Сейчас ассет биома (`ULevelBiome`) смешивает четыре вещи: вид, запасные префабы,
@@ -92,10 +93,8 @@
 вероятность каждой записи внутри её роли. Плоский список временно остаётся как резерв для ещё не мигрированного
 контента; в нём кандидаты имеют одинаковый вес. Ограничения комнаты и высоты больше не фильтруют обычные тайлы.
 
-## Целевая структура данных (введена 2026-12-15, поведение — следующими итерациями)
-Только данные и их связи. Поведение (применение скайбокса, ламп, ядра из стиля, оверрайдов, валидация ролей, иконка
-на табличке, уровень без обычных комнат) — следующими итерациями. Код-потребители, где поле просто переехало (дверь,
-босс, укрытие, триггеры, магазин, противники), переключаются на новое место в том же шаге.
+## Структура данных (введена и подключена 2026-12-15)
+Данные и их связи; кто их читает — в «Как устроено».
 
 ```mermaid
 graph LR
@@ -170,8 +169,9 @@ UCLASS() class ULevelLampComponent : public USceneComponent { ELevelLampKind Kin
 /** Reward room as is; base of the other styles. */
 UCLASS() class ULevelRoomStyle : public UPrimaryDataAsset
 {
-    TObjectPtr<const ULevelTileSet> TileSet;
+    TObjectPtr<const ULevelTileSet> TileSet;              // its Core entries are the only cores its rooms take
     TArray<FLevelMaterialOverride> MaterialOverrides;    // {ELevelTileRole Role; TSoftObjectPtr<UMaterialInterface> Material;}
+    ELevelRoomHeight Height;                             // OneLayer / Tall / TwoLayer: big arenas only (R10a)
     TObjectPtr<const ULevelEncounter> Encounter;         // optional: none = no fight
 };
 
@@ -208,25 +208,25 @@ TSoftClassPtr<AItemsContainer> RewardContainerClass;   // done (iteration 1)
 int32 DefaultLootLevel;                                 // done (iteration 1)
 TSoftClassPtr<ALevelMechanism> MechanismClass;
 TSoftClassPtr<AArenaPuzzle> PuzzleClass;
-FLevelCorridorNicheParams CorridorNiches;   // Share, Min/MaxWidth, Min/MaxDepth, WallThickness
 float CoverLengthShare;
+TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile prefabs, the style editor's mini layout
 ```
 
-### Удаляется
+### Удалено
 - `FLevelRoomsBiome` целиком: запасные префабы, `KindFloors`, `ArenaWavePool`, `NormalRoomStyles`, `StyleOverrides`,
   `TileSet` биома, классы акторов (переехали выше), `FLevelShopBiome::ItemTable`.
 - `FLevelVisualTheme` с материалами по ролям, `LevelVisualTheme::Blend`, `FLevelRoomStyleOverride`, у стиля `Theme` /
   `TileStyle` / `BlendWeight`.
 - `ULevelCoreTile::Styles`, `FLevelCoreStyle`.
 
-### Не трогаем в этом шаге
-- `ELevelRoomKind::Normal` и его параметры (`NormalSize`, `Cores.Normal`, …) — уходят вместе с R10.
-- `ULevelTile::RoomKinds` и `Layers` удалены: категория комнаты задаётся выбранным стилем, высоту обрабатывает актёр тайла.
+- Обычные комнаты (R10): генератор их не строит; `NormalSize`, `CorridorChance`, `Cores.Normal` удалены (сам
+  `ELevelRoomKind::Normal` остаётся значением по умолчанию у блока).
+- `ULevelTile::RoomKinds` и `Layers`: категория комнаты задаётся выбранным стилем, высоту обрабатывает актёр тайла.
+- `TallRoomChance`, `TwoLayerArenaShare` (R10a).
+
+### Открыто
 - `FLevelRoomsParams` (параметры раскладки на акторе-строителе) — кандидат в ассет `ULevelLayout` по уровню забега;
   решение отдельно.
-
-### Временные последствия до функциональных итераций
-- Ассеты пересоздаются commandlet-ами (`ApplyLevelGenContent`, `-SlumsOnly`) в том же шаге.
 
 ## План итераций
 - [x] 1. Удалить `FLevelParams::RewardTable`. `ContainerClass`, `LootLevel` → `ULevelGenSettings` — тесты:
@@ -281,13 +281,36 @@ float CoverLengthShare;
 - [x] 14. Иконка биома на табличке выхода вместо `SignColor` — тест: `TypicalShooter.LevelGen.ExitSignIcon`
   (`ALevelExit::GetBiomeIcon`: пиксельная голограмма сбоку от таблички, цвет таблички; без иконки / конец забега — скрыта;
   биомам пока даны иконки предметов: Test Halls — Core, Foundry — Sulfur, Slums — Scrap)
-- [ ] 15. Контент: commandlet-ы пересоздают биомы / стили / темы, полный прогон PIE-флоу, документы LevelRooms / Run /
-  LevelTiles / SlumsBiome / LevelStructures / ArenaPuzzles / LevelGenerationRules + CLAUDE.md
+- [x] 15. Контент: commandlet-ы пересоздают биомы / стили / темы, полный прогон PIE-флоу, документы LevelRooms / Run /
+  LevelTiles / SlumsBiome / LevelStructures / ArenaPuzzles / LevelGenerationRules + CLAUDE.md (2026-12-15: контент
+  пересоздан, `ValidateLevelTiles` 0 ошибок; в рендерящем редакторе зелёные `Run.Flow`, `LevelRooms.Flow`,
+  `LevelStructures.Flow`, `ArenaPuzzles.Flow`, `StateIndicators.Flow`, `LevelTiles.WorkshopFlow`,
+  `LevelTileEditor.Screenshots`, `HudStyle.Flow`, `Interaction.ListScroll` / `ListWidget`, `Enemies.Coordination.Flow`
+  (отдельно); документы переписаны под новую схему, в требованиях старых фич — пометки о замене)
 
 Итерации 3–12 меняют классы ассетов. Пока commandlet-ы не перезапущены (итерация 15), часть ассетов теряет значения
 удалённых полей. Каждая итерация перезапускает нужный commandlet, чтобы тесты оставались зелёными.
 
 ## Как устроено
+- **Кто читает биом** (`ALevelRoomsBuilder`, на каждой машине из `FLevelBuildInfo`): `LevelRoomStyles::Pick` даёт стиль
+  каждому блоку — арене запись из взвешенного списка её вида (большой — запись плана `FLevelBlock::StyleEntry`, малой —
+  поток `Hash(сид, "LevelRoomArenaStyles")`), остальным — фиксированный стиль вида (коридор, лифт: вход / выходы /
+  бонусные, магазин, наградная комната). Тайл куска — из набора стиля его блока (`GetPieceStyle`: стена между ареной и
+  другим блоком — у арены, стены воздуха высокой арены — у неё), `LevelTiles::Pick` по роли и весам, сид = сид уровня + индекс куска.
+- **Вид**: `FLevelPieceSpawner` ставит префаб, передаёт ему контекст (`FLevelTilePrefabContext`: роль, вариант места,
+  соседи, сид), затем материал — оверрайд роли из стиля, иначе `ULevelTheme::ThemeMaterial`, и цвета темы в `Theme.*`
+  (`ApplyLook`); лампы тайлов (`ULevelLampComponent`) получают точечный свет своего вида из `ULevelTheme::Lamps`
+  (`LevelPieceSpawnerLamps.cpp`). `LightTint` — тон направленного света, `Sky` — материал небесной сферы вокруг уровня
+  (`LevelRoomsBuilderSky.cpp`), `DoorClass` — класс дверей (`SetUpDoors`).
+- **Акторы из стилей**: укрытия и триггеры головоломок — из стиля арены, лифты — из стиля коридора, босс — из стиля
+  лифта, предложения и цены магазина — из стиля магазина (предмет — из `LootTable` биома), волны — `Encounter` стиля
+  арены. Механизм, актор головоломки, наградный контейнер — `ULevelGenSettings`.
+- **Высота** (R10a): строитель кладёт высоты стилей `BigArenaStyles` в `FLevelRoomsParams::BigArenaHeights`
+  (`LevelRoomStyles::GetHeightOptions`), план выбирает запись и поднимает арену (подробно — [LevelRooms](LevelRooms.md),
+  [LevelStructures](LevelStructures.md) R11, [LevelGenerationRules](LevelGenerationRules.md) A5).
+- **Проверки**: `LevelTileValidation::CheckStyle` (набор есть, в нём тайл каждой роли, которую строят комнаты стиля),
+  `CheckBiome`; `IsDataValid` у ассетов, `-run=ValidateLevelTiles`. Кусок роли без тайла пропускается с предупреждением.
+- **Табличка выхода** показывает `Icon` биома назначения (`ALevelExit::GetBiomeIcon`).
 - Наградные контейнеры (арены, наградные комнаты, бонусные лифты) — класс `ULevelGenSettings::RewardContainerClass`
   (по умолчанию `BP_ItemsContainer`), сборщик раздаёт его в `LevelRoomsBuilderArenas.cpp`. Уровень лута вне забега —
   `ULevelGenSettings::DefaultLootLevel` (`ALevelRoomsBuilder::GetLootLevel`).
@@ -297,6 +320,10 @@ float CoverLengthShare;
   `-run=ApplyEnemyContent`.
 
 ## Настройка контента
+- Биомы `DA_Biome_Test` / `DA_Biome_Foundry` (`/Game/LevelGen/Test`), `DA_Biome_Slums`; темы `DA_Theme_*`, стили
+  `DA_*Style_*`, наборы `DA_TileSet_*` — генерируются `-run=ApplyLevelGenContent` (`ApplyRunContent.cpp`, трущобы —
+  `Private/LevelGen/Slums/`), руками не править: поменять код и перезапустить. Высоты арен: Security — высокая, Ritual —
+  два слоя, Hellfire — один слой.
 - Project Settings → Game → Level Generation → Rewards: класс наградного контейнера, уровень лута вне забега.
 - `/Game/LevelGen/Run/DA_Encounter_*`: противники стилей арен (генерируются, руками не править).
 
@@ -320,6 +347,10 @@ float CoverLengthShare;
 
 ## Открытые задачи
 - [ ] Реальные ассеты скайбокса и ламп (сейчас серые заготовки), свои иконки биомов (сейчас иконки предметов).
+- [ ] Убрать мёртвый код и ассеты: полосы коридоров (`ALevelGreyStripe`, `BP_GreyRoom_Stripe` / `_DoorStripe`), ниши
+  коридоров (`LevelCorridorDecor.h` + тест `LevelRooms.CorridorDecor`, `ALevelGreyNiche`), серый проп `ALevelGreyProp`, если
+  на него ничего не ссылается.
+- [ ] Переименовать `ULevelArenaStyle` (пункт 3, отложено).
 
 ---
 _Сверено с кодом: 2026-12-15_
