@@ -189,7 +189,7 @@ ULevelTileSet* LevelTilesContent::MakeGreySet(const FLevelGreyPieces& Pieces)
 	return Set;
 }
 
-ULevelTileSet* LevelTilesContent::MakeElevatorSet(const ULevelTileSet& Base)
+ULevelTileSet* LevelTilesContent::MakeElevatorSet(const ULevelTileSet& Base, const FString& Path)
 {
 	using namespace LevelTilesContentImpl;
 	ULevelTile* Exit = HudAssetPackages::FindOrCreate<ULevelTile>(AssetPath(TEXT("DA_Tile_Exit")));
@@ -197,7 +197,7 @@ ULevelTileSet* LevelTilesContent::MakeElevatorSet(const ULevelTileSet& Base)
 	Exit->Prefab = ALevelExit::StaticClass();
 	HudAssetPackages::Save(*Exit);
 
-	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(AssetPath(TEXT("DA_TileSet_Elevator_Grey")));
+	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(Path.IsEmpty() ? AssetPath(TEXT("DA_TileSet_Elevator_Grey")) : Path);
 	Set->Roles = Base.Roles;
 	Set->Roles.RemoveAll([](const FLevelTileSetRole& Group) { return Group.Role == ELevelTileRole::Core; });
 	Set->AddTile(Exit);

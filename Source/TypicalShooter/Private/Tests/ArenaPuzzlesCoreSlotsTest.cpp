@@ -21,7 +21,7 @@ bool FArenaPuzzlesCoreSlotsTest::RunTest(const FString& Parameters)
 	ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Biome);
 	Core->Prefab = AArenaPuzzlesTestSlotCore::StaticClass();
 	Core->bAllowsDoorCells = true;
-	LevelBiomeTest::AddCore(LevelBiomeTest::GetArenaStyle(*Biome), Core);
+	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), Core);
 	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;

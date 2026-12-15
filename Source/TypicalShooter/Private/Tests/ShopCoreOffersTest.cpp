@@ -21,7 +21,7 @@ bool FShopCoreOffersTest::RunTest(const FString& Parameters)
 	ULevelCoreTile* Counter = NewObject<ULevelCoreTile>(Biome);
 	Counter->Prefab = ALevelGreyRewardPodium::StaticClass();
 	Counter->bAllowsDoorCells = true;
-	LevelBiomeTest::AddCore(LevelBiomeTest::GetShopStyle(*Biome), Counter);
+	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetShopStyle(*Biome), Counter);
 	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->Seed = 7;

@@ -1,0 +1,65 @@
+// Exits come from the elevator style's Exit tiles (BiomeSettings T5): the builder spawns the tile's class; the biome check
+// wants an Exit tile in the elevator style's set and none elsewhere.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "LevelBiomeTestFixture.h"
+#include "LevelTilesTestExit.h"
+#include "RunBuildTestFixture.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelGen/Tiles/LevelTileValidation.h"
+
+namespace LevelTilesExitTileTest
+{
+	int32 CountWarnings(const TArray<FLevelTileIssue>& Issues)
+	{
+		return Issues.FilterByPredicate([](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Warning; }).Num();
+	}
+
+	/** Style's set becomes a copy of the old one plus an Exit tile of the test exit. */
+	void AddExit(const ULevelRoomStyle& Style)
+	{
+		LevelBiomeTest::AddToStyle(Style, LevelBiomeTest::MakeTile(ELevelTileRole::Exit, TSoftClassPtr<AActor>(ALevelTilesTestExit::StaticClass())));
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesExitTileBuiltTest, "TypicalShooter.LevelTiles.ExitTileBuilt", RunBuildTest::Flags)
+bool FLevelTilesExitTileBuiltTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelTilesExitTileTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ULevelBiome* Biome = RunBuildTest::MakeBiome();
+	AddExit(LevelBiomeTest::GetElevatorStyle(*Biome));
+	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	Builder->Biome = Biome;
+	Builder->Seed = 3;
+	Builder->FinishSpawning(FTransform::Identity);
+	if (!TestFalse(TEXT("The level has exits"), Builder->GetExits().IsEmpty()))
+	{
+		return false;
+	}
+	for (const ALevelExit* Exit : Builder->GetExits())
+	{
+		TestTrue(TEXT("Every exit is the elevator style's Exit tile"), Exit && Exit->IsA<ALevelTilesTestExit>());
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesBiomeExitTilesTest, "TypicalShooter.LevelTiles.BiomeExitTiles",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelTilesBiomeExitTilesTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelTilesExitTileTest;
+	ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
+	TestEqual(TEXT("An elevator style without an Exit tile is a warning"), CountWarnings(LevelTileValidation::CheckBiome(*Biome)), 1);
+	AddExit(LevelBiomeTest::GetElevatorStyle(*Biome));
+	TestEqual(TEXT("With one it is fine"), CountWarnings(LevelTileValidation::CheckBiome(*Biome)), 0);
+	AddExit(LevelBiomeTest::GetShopStyle(*Biome));
+	TestEqual(TEXT("An Exit tile outside the elevator style is a warning"), CountWarnings(LevelTileValidation::CheckBiome(*Biome)), 1);
+	return true;
+}
+
+#endif

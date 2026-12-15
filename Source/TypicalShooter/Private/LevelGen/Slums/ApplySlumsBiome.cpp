@@ -46,8 +46,10 @@ namespace SlumsBiomeImpl
 			return nullptr;
 		}
 		T* Style = CastChecked<T>(LevelGenContent::CopyAsset(*Halls, SlumsContent::AssetPath(TEXT("Styles/") + Halls->GetName() + TEXT("_Slums"))));
-		Style->TileSet = LevelTilesContent::MakeStyleSet(Set, SlumsContent::AssetPath(TEXT("Tiles/DA_TileSet_Slums_") + Halls->GetName().RightChop(3)),
-			Halls->GetName(), Kind);
+		const FString SetPath = SlumsContent::AssetPath(TEXT("Tiles/DA_TileSet_Slums_") + Halls->GetName().RightChop(3));
+		// The elevator's set carries the exit tile (BiomeSettings T5), the others their rooms' cores.
+		Style->TileSet = Kind == ELevelRoomKind::MainExit ? LevelTilesContent::MakeElevatorSet(Set, SetPath)
+			: LevelTilesContent::MakeStyleSet(Set, SetPath, Halls->GetName(), Kind);
 		UMaterialInterface* Concrete = Materials.Concrete;
 		LevelGenContent::SetMaterialOverrides(*Style, {{ELevelTileRole::Floor, GetFloor(*Halls, Materials)}, {ELevelTileRole::Elevator, Concrete},
 			{ELevelTileRole::Cover, Concrete}, {ELevelTileRole::Cover, Concrete}, {ELevelTileRole::Floor, Concrete},

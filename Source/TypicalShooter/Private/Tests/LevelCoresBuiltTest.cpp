@@ -53,8 +53,8 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 	Biome->Rooms.BigArenaStyles = {Entry};
 	ULevelCoreTile* Hall = MakeCore(Biome, ADecalActor::StaticClass(), {FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)}, false);
 	ULevelCoreTile* Counter = MakeCore(Biome, AExponentialHeightFog::StaticClass(), {}, true);
-	LevelBiomeTest::AddCore(*HallStyle, Hall);
-	LevelBiomeTest::AddCore(LevelBiomeTest::GetShopStyle(*Biome), Counter);
+	LevelBiomeTest::AddToStyle(*HallStyle, Hall);
+	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetShopStyle(*Biome), Counter);
 
 	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;

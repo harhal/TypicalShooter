@@ -170,15 +170,15 @@ namespace LevelBiomeTest
 		SetTileSet(Biome, Set);
 	}
 
-	/** Core added to Style alone: its set becomes a copy of the old one plus the core (a style's set holds its cores). */
-	inline void AddCore(const ULevelRoomStyle& Style, const ULevelTile* Core, const float Weight = 1.f)
+	/** Tile added to Style alone (a core, an exit): its set becomes a copy of the old one plus the tile. */
+	inline void AddToStyle(const ULevelRoomStyle& Style, const ULevelTile* Tile, const float Weight = 1.f)
 	{
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		if (Style.TileSet)
 		{
 			Set->Roles = Style.TileSet->Roles;
 		}
-		Set->AddTile(Core, Weight);
+		Set->AddTile(Tile, Weight);
 		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
 	}
 

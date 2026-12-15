@@ -61,7 +61,7 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 	Safe->bAllowsDoorCells = true;
 	Tiles->AddTile(Podium);
 	LevelBiomeTest::UseTileSet(*Biome, Tiles);
-	LevelBiomeTest::AddCore(*Biome->Rooms.RewardRoomStyle, Safe);
+	LevelBiomeTest::AddToStyle(*Biome->Rooms.RewardRoomStyle, Safe);
 	ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	const FVector Lift(0.0, 0.0, ALevelGreyRewardPodium::Height);

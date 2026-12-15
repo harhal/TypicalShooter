@@ -4,6 +4,9 @@
 
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 
@@ -143,6 +146,29 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome
 		if (Style && Style->TileSet)
 		{
 			Issues.Append(LevelCoreValidation::CheckRewardCores(*Style->TileSet));
+		}
+	}
+	// Exits are tiles of the elevator style only (BiomeSettings T5); without one the builder falls back to ALevelExit.
+	const ULevelRoomStyle* Elevator = Biome.Rooms.ElevatorStyle.Get();
+	const FLevelTileSetRole* ElevatorExits = Elevator && Elevator->TileSet ? Elevator->TileSet->FindRole(ELevelTileRole::Exit) : nullptr;
+	if (!ElevatorExits || ElevatorExits->Entries.IsEmpty())
+	{
+		Issues.Add({ELevelTileIssueSeverity::Warning, TEXT("The elevator style's tile set has no Exit tile: exits fall back to the plain ALevelExit.")});
+	}
+	TArray<const ULevelRoomStyle*> Others = {Biome.Rooms.CorridorStyle.Get(), Biome.Rooms.ShopStyle.Get(), Biome.Rooms.RewardRoomStyle.Get()};
+	for (const TArray<FLevelArenaStyleEntry>* List : {&Biome.Rooms.BigArenaStyles, &Biome.Rooms.SmallArenaStyles})
+	{
+		for (const FLevelArenaStyleEntry& Entry : *List)
+		{
+			Others.AddUnique(Entry.Style);
+		}
+	}
+	for (const ULevelRoomStyle* Style : Others)
+	{
+		const FLevelTileSetRole* Exits = Style && Style->TileSet ? Style->TileSet->FindRole(ELevelTileRole::Exit) : nullptr;
+		if (Exits && !Exits->Entries.IsEmpty())
+		{
+			Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s: Exit tiles belong to the elevator style only; they are never used here."), *Style->GetName())});
 		}
 	}
 	return Issues;

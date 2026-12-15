@@ -101,8 +101,9 @@ namespace LevelTilesContent
 {
 	/** A tile per grey box piece (Tiles/DA_Tile_*), point tiles, decor, the grey cores: the set DA_TileSet_GreyRooms (LevelTiles R9). */
 	ULevelTileSet* MakeGreySet(const FLevelGreyPieces& Pieces);
-	/** The elevator set adds the location transition tile to the shared structural tiles (no cores). */
-	ULevelTileSet* MakeElevatorSet(const ULevelTileSet& Base);
+	/** The elevator set at Path (default: Tiles/DA_TileSet_Elevator_Grey) adds the location transition tile DA_Tile_Exit to
+	 *  the shared structural tiles (no cores). */
+	ULevelTileSet* MakeElevatorSet(const ULevelTileSet& Base, const FString& Path = FString());
 
 	/** The grey catalogue entry whose class is (or is a parent of, for the dressed slums cores) the core's prefab. */
 	TOptional<FLevelGreyCoreEntry> FindGreyCore(const ULevelCoreTile& Core);

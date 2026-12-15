@@ -87,7 +87,7 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Biome);
 		Core->Prefab = ALevelGreySpawnHatch::StaticClass();
-		LevelBiomeTest::AddCore(LevelBiomeTest::GetArenaStyle(*Biome), Core);
+		LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), Core);
 		ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome, 1.f);
 		int32 Checked = 0;
 		for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())

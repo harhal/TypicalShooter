@@ -121,15 +121,22 @@ bool FSlumsFirstLevelTest::RunTest(const FString& Parameters)
 			continue;
 		}
 		const FString What = Style->GetName();
-		// Its own set (the cores of its rooms only) over the slums tiles.
+		// Its own set (the cores of its rooms only; the elevator's adds the exit) over the slums tiles.
 		const ULevelTileSet* SlumsSet = LoadObject<ULevelTileSet>(nullptr, SetPath);
 		TestTrue(What + TEXT(": the slums tiles"), Style->TileSet && SlumsSet && !Style->TileSet->GetTiles().IsEmpty()
-			&& Algo::AllOf(Style->TileSet->GetTiles(), [SlumsSet](const ULevelTile* Tile) { return SlumsSet->GetTiles().Contains(Tile); }));
+			&& Algo::AllOf(Style->TileSet->GetTiles(), [SlumsSet](const ULevelTile* Tile)
+			{
+				return Tile && (Tile->Role == ELevelTileRole::Exit || SlumsSet->GetTiles().Contains(Tile));
+			}));
 		for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Elevator, ELevelTileRole::Cover})
 		{
 			TestTrue(FString::Printf(TEXT("%s: role %d kit textured"), *What, static_cast<int32>(Role)),
 				IsKitTextured(LevelRoomStyles::GetMaterial(Biome->Theme, Style, Role).LoadSynchronous()));
 		}
+	}
+	for (const FLevelTileIssue& Issue : LevelTileValidation::CheckBiome(*Biome))
+	{
+		AddError(TEXT("Biome check: ") + Issue.Message);
 	}
 	return true;
 }
