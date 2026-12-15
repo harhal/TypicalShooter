@@ -66,7 +66,9 @@
   параметры соседних тайлов и детерминированный seed с учётом позиции и уровня.
 
 **План итераций:**
-- [ ] T1. Роли тайлов и записи с весом в `ULevelTileSet`; вероятности в редакторе набора.
+- [x] T1. Роли тайлов и записи с весом в `ULevelTileSet`; вероятности в редакторе набора (`FLevelTileSetRole::GetChance`
+  = вес / сумма годных записей роли, те же шансы, что у `LevelTiles::Pick`; столбец Chance) — тест:
+  `TypicalShooter.LevelTiles.SetChance`.
 - [x] T2a. Перенести вес в запись тайлсета, удалить вес и фильтры из `ULevelTile`, обновить подбор и проверки.
 - [x] T2b. Сократить enum до 11 ролей и перенести поведение старых ролей в актёр тайла/контекст размещения
   (2026-12-15: вариант места `ELevelTileVariant` в `FLevelTilePrefabContext` — `Overlook` для стены над обрывом, `Grate`
@@ -74,8 +76,10 @@
   только по роли; `ALevelRailing` / `ALevelGrate` и `DA_Tile_Grate` удалены, редиректы классов на серые стену / пол —
   тесты: `TypicalShooter.LevelTiles.PrefabVariants`, `BiomePrefab`, `LevelRooms.Build.Vertical`, `Grate.Collision`). Генерация Decor/CornerDecor удалена;
   puzzle-slot сбор ищет слоты на любом размещённом тайле, укрытии и ядре. Стеновые ниши и отдельные нишевые пропсы удалены.
-- [ ] T3. Специальный актёр префаба тайла и редакторский предпросмотр границ.
-- [ ] T4. Контекст генерации тайла: тема, оверрайды, соседи и seed от уровня/позиции.
+- [x] T3. Специальный актёр префаба тайла (`ALevelTilePrefabActor`) и редакторский предпросмотр границ (`BoundsPreview`,
+  `PreviewBoundsExtent`) — тест: `TypicalShooter.LevelTiles.PrefabContext`.
+- [x] T4. Контекст генерации тайла (`FLevelTilePrefabContext`): тема, оверрайды, соседи и seed от уровня/позиции,
+  `OnTileContextApplied` / `HandleTileContext` — тест: `TypicalShooter.LevelTiles.PrefabContext`.
 - [x] T5. Роль `Exit` в лифтовых наборах: сборщик ставит выход из набора стиля лифта (иначе `ALevelExit`); у трущоб
   свой набор лифта с `DA_Tile_Exit`; `LevelTileValidation::CheckBiome` предупреждает о лифте без `Exit` и о `Exit` в других
   стилях — тесты: `TypicalShooter.LevelTiles.ExitTileBuilt`, `BiomeExitTiles`, `Run.SlumsFirstLevel`.

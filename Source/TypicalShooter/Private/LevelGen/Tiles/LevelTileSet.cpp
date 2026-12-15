@@ -14,6 +14,21 @@ void ULevelTileSet::AddTile(const ULevelTile* Tile, const float Weight)
 	Entry.Weight = Weight;
 }
 
+float FLevelTileSetRole::GetChance(const int32 Index) const
+{
+	const auto IsUsable = [](const FLevelTileSetEntry& Entry) { return Entry.Tile && Entry.Weight > 0.f; };
+	if (!Entries.IsValidIndex(Index) || !IsUsable(Entries[Index]))
+	{
+		return 0.f;
+	}
+	float Total = 0.f;
+	for (const FLevelTileSetEntry& Entry : Entries)
+	{
+		Total += IsUsable(Entry) ? Entry.Weight : 0.f;
+	}
+	return Entries[Index].Weight / Total;
+}
+
 const FLevelTileSetRole* ULevelTileSet::FindRole(const ELevelTileRole Role) const
 {
 	return Roles.FindByPredicate([Role](const FLevelTileSetRole& Group) { return Group.Role == Role; });

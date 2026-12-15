@@ -31,6 +31,9 @@ struct TYPICALSHOOTER_API FLevelTileSetRole
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tiles")
 	TArray<FLevelTileSetEntry> Entries;
+
+	/** Chance that LevelTiles::Pick takes entry Index: its weight over the total of the usable entries (tile, weight > 0). */
+	float GetChance(int32 Index) const;
 };
 
 UCLASS(BlueprintType)

@@ -154,21 +154,14 @@ void SLevelTileSetList::SetRoles(const TArray<FLevelTileSetRole>& Roles, const U
 	FRow SelectedRow;
 	for (const FLevelTileSetRole& Role : Roles)
 	{
-		float TotalWeight = 0.f;
-		for (const FLevelTileSetEntry& Entry : Role.Entries)
+		for (int32 Index = 0; Index < Role.Entries.Num(); ++Index)
 		{
-			if (Entry.Tile && Entry.Weight > 0.f)
-			{
-				TotalWeight += Entry.Weight;
-			}
-		}
-		for (const FLevelTileSetEntry& Entry : Role.Entries)
-		{
+			const FLevelTileSetEntry& Entry = Role.Entries[Index];
 			FRow Row = MakeShared<FTileRow>();
 			Row->Tile = Entry.Tile;
 			Row->Role = Role.Role;
 			Row->Weight = Entry.Weight;
-			Row->Probability = Entry.Tile && Entry.Weight > 0.f && TotalWeight > 0.f ? Entry.Weight / TotalWeight : 0.f;
+			Row->Probability = Role.GetChance(Index);
 			Rows.Add(Row);
 			if (Entry.Tile == Selected)
 			{
