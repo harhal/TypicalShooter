@@ -44,13 +44,18 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 	case ELevelTileRole::Exit:
 		// An exit door with its sign, hologram and lamps on the cell's floor, up to a layer.
 		return FBox(-Cell - FVector(0.0, 0.0, Layer / 2.0), Cell + FVector(0.0, 0.0, Layer + Spare));
+	case ELevelTileRole::Lift:
+		// A platform on the lower floor, gates and lamps in the openings of both layers.
+		return FBox(-Cell - FVector(0.0, 0.0, Layer / 2.0), Cell + FVector(0.0, 0.0, Layer * 2.0 + Spare));
+	case ELevelTileRole::ElevatorCab:
+		return FBox(-Cell - FVector(0.0, 0.0, Layer / 2.0), Cell + FVector(0.0, 0.0, Layer + Spare));
 	case ELevelTileRole::Pillar:
 	{
 		const double Half = Geometry.TileSize / 4.0;
 		return FBox(FVector(-Half, -Half, -Spare), FVector(Half, Half, Layer * 2.0 + Spare));
 	}
 	default:
-		// Wall, doorway, railing: on the face.
+		// Wall, doorway, door: on the face.
 		return FBox(FVector(-WallHalfThickness, -HalfFace, -Spare), FVector(WallHalfThickness, HalfFace, Layer + Spare));
 	}
 }

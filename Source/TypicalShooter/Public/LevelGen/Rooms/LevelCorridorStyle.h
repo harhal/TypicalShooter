@@ -1,4 +1,4 @@
-// Corridor style (BiomeSettings R6): the corridors, their stairs and lift shafts.
+// Corridor style (BiomeSettings R6): the corridors, their stairs and lift shafts (its set has the Lift tiles).
 
 #pragma once
 
@@ -6,15 +6,8 @@
 #include "LevelGen/Rooms/LevelRoomStyle.h"
 #include "LevelCorridorStyle.generated.h"
 
-class ALevelLift;
-
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API ULevelCorridorStyle : public ULevelRoomStyle
 {
 	GENERATED_BODY()
-
-public:
-	/** Platform of a lift shaft (LevelStructures R2a); None = ALevelLift. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Corridor")
-	TSoftClassPtr<ALevelLift> LiftClass;
 };

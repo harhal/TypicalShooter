@@ -13,6 +13,9 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelElevatorCab.h"
+#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
@@ -64,6 +67,9 @@ namespace LevelTilesContentImpl
 		}
 		Tiles.Add(MakeTile(TEXT("Cover"), ELevelTileRole::Cover, TSoftClassPtr<AActor>(ALevelCover::StaticClass())));
 		Tiles.Add(MakeTile(TEXT("Pillar"), ELevelTileRole::Pillar, TSoftClassPtr<AActor>(ALevelCover::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("Door"), ELevelTileRole::Door, TSoftClassPtr<AActor>(ALevelDoor::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("Lift"), ELevelTileRole::Lift, TSoftClassPtr<AActor>(ALevelLift::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("ElevatorCab"), ELevelTileRole::ElevatorCab, TSoftClassPtr<AActor>(ALevelElevatorCab::StaticClass())));
 		return Tiles;
 	}
 
@@ -200,6 +206,10 @@ namespace LevelTilesContentImpl
 		case ELevelTileRole::RewardPoint:
 		case ELevelTileRole::Core:
 			return bArena || Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::Shop;
+		case ELevelTileRole::Lift:
+			return Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal; // the corridor style's kind is either
+		case ELevelTileRole::ElevatorCab:
+			return Kind == ELevelRoomKind::MainExit;
 		default:
 			return true;
 		}

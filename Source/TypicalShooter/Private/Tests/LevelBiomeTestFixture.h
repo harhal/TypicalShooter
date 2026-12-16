@@ -15,8 +15,11 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
+#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -39,7 +42,8 @@ namespace LevelBiomeTest
 	inline TArray<ELevelTileRole> GetBaseRoles()
 	{
 		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
-			ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::SpawnPoint};
+			ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::SpawnPoint, ELevelTileRole::Door, ELevelTileRole::Lift,
+			ELevelTileRole::ElevatorCab};
 	}
 
 	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a static mesh actor. */
@@ -54,6 +58,12 @@ namespace LevelBiomeTest
 			return TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass());
 		case ELevelTileRole::Exit:
 			return TSoftClassPtr<AActor>(ALevelExit::StaticClass());
+		case ELevelTileRole::Door:
+			return TSoftClassPtr<AActor>(ALevelDoor::StaticClass());
+		case ELevelTileRole::Lift:
+			return TSoftClassPtr<AActor>(ALevelLift::StaticClass());
+		case ELevelTileRole::ElevatorCab:
+			return TSoftClassPtr<AActor>(ALevelElevatorCab::StaticClass());
 		default:
 			return TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass());
 		}

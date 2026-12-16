@@ -2,14 +2,13 @@
 
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
-#include "LevelGen/Rooms/LevelCover.h"
-#include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTiles.h"
 
 namespace LevelTileValidationPrivate
 {
@@ -23,7 +22,7 @@ namespace LevelTileValidationPrivate
 
 	bool IsWalkableRole(const ELevelTileRole Role)
 	{
-		return Role == ELevelTileRole::Floor || Role == ELevelTileRole::Elevator;
+		return Role == ELevelTileRole::Floor || Role == ELevelTileRole::Elevator || Role == ELevelTileRole::Lift || Role == ELevelTileRole::ElevatorCab;
 	}
 
 	void CheckSlots(const ULevelTile& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
@@ -60,6 +59,17 @@ namespace LevelTileValidationPrivate
 		if (Tile.Role == ELevelTileRole::RewardPoint && Measure.Points.Rewards.IsEmpty())
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("A reward point tile needs a reward point component: the reward stands there."));
+		}
+	}
+
+	/** The actor the builder drives for the role (a door, a lift, cover...), else a static piece with bounds and a context. */
+	void CheckPrefabClass(const ULevelTile& Tile, const UClass& Prefab, TArray<FLevelTileIssue>& Issues)
+	{
+		const UClass* Required = LevelTiles::GetPrefabClass(Tile.Role);
+		if (!Prefab.IsChildOf(Required))
+		{
+			Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("The prefab must be an A%s (role %s): this one is not used."),
+				*Required->GetName(), *StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Tile.Role))));
 		}
 	}
 
@@ -102,10 +112,9 @@ TArray<FLevelTileIssue> LevelTileValidation::Check(const ULevelTile& Tile, const
 	}
 	if (Tile.Role == ELevelTileRole::Exit)
 	{
-		const UClass* PrefabClass = Tile.Prefab.LoadSynchronous();
-		if (PrefabClass && !PrefabClass->IsChildOf<ALevelExit>())
+		if (const UClass* Prefab = Tile.Prefab.LoadSynchronous())
 		{
-			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("An Exit tile prefab must inherit ALevelExit."));
+			CheckPrefabClass(Tile, *Prefab, Issues);
 		}
 	}
 	if (Measure)
@@ -131,15 +140,9 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const U
 	}
 	const FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
 	TArray<FLevelTileIssue> Issues = Check(Tile, &Measure, Geometry);
-	if (!Prefab->IsChildOf<ALevelTilePrefabActor>())
+	if (Tile.Role != ELevelTileRole::Exit) // Check has reported it
 	{
-		LevelTileValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error,
-			TEXT("A tile prefab must inherit ALevelTilePrefabActor to receive bounds and generation context."));
-	}
-	if ((Tile.Role == ELevelTileRole::Cover || Tile.Role == ELevelTileRole::Pillar) && !Prefab->IsChildOf<ALevelCover>())
-	{
-		LevelTileValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error,
-			TEXT("A cover's or pillar's prefab must be an ALevelCover; this one is not used."));
+		LevelTileValidationPrivate::CheckPrefabClass(Tile, *Prefab, Issues);
 	}
 	return Issues;
 }

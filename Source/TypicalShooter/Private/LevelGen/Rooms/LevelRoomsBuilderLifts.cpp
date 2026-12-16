@@ -6,17 +6,20 @@
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
+#include "LevelGen/Tiles/LevelTile.h"
 
 void ALevelRoomsBuilder::SetUpLifts()
 {
-	const ULevelCorridorStyle* Style = Biome->Rooms.CorridorStyle;
-	UClass* Class = Style ? Style->LiftClass.LoadSynchronous() : nullptr;
-	Class = Class ? Class : ALevelLift::StaticClass();
 	for (const FLevelDoor& Door : Layout.Doors)
 	{
 		if (!Door.bLift)
 		{
 			continue;
+		}
+		UClass* Class = PickActorTile(ELevelTileRole::Lift, Biome->Rooms.CorridorStyle, Lifts.Num());
+		if (!Class)
+		{
+			return;
 		}
 		const bool bUp = Door.Dir == ELevelCellDir::Up;
 		const FLevelCell Lower = bUp ? Door.Cell : Door.GetOtherCell();

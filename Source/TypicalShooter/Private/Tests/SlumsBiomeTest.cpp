@@ -82,7 +82,8 @@ bool FSlumsSetValidTest::RunTest(const FString& Parameters)
 		}
 	}
 	for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
-		ELevelTileRole::Cover, ELevelTileRole::Cover, ELevelTileRole::Chamfer})
+		ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::Door, ELevelTileRole::Lift,
+		ELevelTileRole::ElevatorCab})
 	{
 		TestTrue(FString::Printf(TEXT("A tile of role %d"), static_cast<int32>(Role)), Roles.Contains(Role));
 	}

@@ -1,5 +1,5 @@
 // Level theme (BiomeSettings R4): the look a biome gives its whole level — one master material with the theme's colours,
-// the sky, the light of each lamp kind, the door. Rooms lay their styles' material overrides over it.
+// the sky, the light of each lamp kind. Rooms lay their styles' material overrides over it.
 
 #pragma once
 
@@ -8,7 +8,6 @@
 #include "LevelGen/LevelThemeColors.h"
 #include "LevelTheme.generated.h"
 
-class ALevelDoor;
 class UMaterialInterface;
 
 /** Kinds of lamps a tile prefab places (ULevelLampComponent); the theme gives each its light. */
@@ -101,10 +100,6 @@ public:
 	/** Light of each lamp kind; a kind without an entry gives no light. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lamps")
 	TArray<FLevelLampLight> Lamps;
-
-	/** The level's doors; None = ALevelDoor. Every ALevelDoor plays every ELevelDoorState. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Doors")
-	TSoftClassPtr<ALevelDoor> DoorClass;
 
 #if WITH_EDITOR
 	/** LevelTileValidation::CheckTheme (LevelTiles R6). */

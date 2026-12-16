@@ -87,7 +87,15 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 		return {{ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s has no tile set: its rooms cannot be built."), *Style.GetName())}};
 	}
 	TArray<ELevelTileRole> Roles = {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Chamfer,
-		ELevelTileRole::Elevator};
+		ELevelTileRole::Elevator, ELevelTileRole::Door};
+	if (Style.IsA<ULevelCorridorStyle>())
+	{
+		Roles.Add(ELevelTileRole::Lift);
+	}
+	if (Style.IsA<ULevelElevatorStyle>())
+	{
+		Roles.Add(ELevelTileRole::ElevatorCab);
+	}
 	TArray<FLevelTileIssue> Issues;
 	if (const ULevelArenaStyle* Arena = Cast<ULevelArenaStyle>(&Style))
 	{

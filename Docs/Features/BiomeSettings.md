@@ -154,7 +154,6 @@ UCLASS() class ULevelTheme : public UPrimaryDataAsset
     FLevelSkySettings Sky;                             // sky material + optional zenith / horizon colours
     TOptional-like bool bLightTint + FLinearColor LightTint;   // directional light
     TArray<FLevelLampLight> Lamps;                     // light of each lamp kind
-    TSoftClassPtr<ALevelDoor> DoorClass;               // None = ALevelDoor; any ALevelDoor plays every ELevelDoorState
 };
 
 UENUM() enum class ELevelLampKind : uint8 { Ceiling, Wall, Backrooms /* vent / behind a niche */ };
@@ -197,7 +196,7 @@ UCLASS() class ULevelShopStyle : public ULevelRoomStyle
 };
 
 UCLASS() class ULevelElevatorStyle : public ULevelRoomStyle { TSoftClassPtr<AEnemyCharacter> BossClass; };
-UCLASS() class ULevelCorridorStyle : public ULevelRoomStyle { TSoftClassPtr<ALevelLift> LiftClass; };
+UCLASS() class ULevelCorridorStyle : public ULevelRoomStyle {};
 
 /** Enemies of a fight; shared by styles. */
 UCLASS() class ULevelEncounter : public UPrimaryDataAsset
@@ -255,7 +254,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `TypicalShooter.LevelTiles.Theme*`
 - [x] 7. Тема: `ThemeMaterial` (один мастер-материал + цвета) вместо материалов по ролям — тесты:
   `TypicalShooter.Run.RoomStyles.Material` (структурные роли без оверрайда), `Run.Build.ThemeApplied`
-- [x] 8. Тема: тайл двери (класс из темы вместо `DoorClass` биома) — тест: `TypicalShooter.LevelRooms.ThemeDoor`
+- [x] 8. Тема: тайл двери (класс из темы вместо `DoorClass` биома) — тест: `TypicalShooter.LevelRooms.ThemeDoor` (с п. 18 — `LevelTiles.DoorTiles`)
 - [x] 9. Маркеры ламп в тайлах (`ULevelLampComponent`, `ELevelLampKind`, включая бэкрумс) + свет по видам из темы
   + оттенок направленного света — тест: `TypicalShooter.LevelRooms.ThemeLamps` (`FLevelPieceSpawner::ApplyLamps`:
   точечный свет вида на каждом маркере куска, ядра и тайла точки; вид без записи в теме — без света)
@@ -303,7 +302,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - [x] 17. Без серых подмен (R13): люк спавна, перила / решётка, укрытие, выход — только тайлы набора;
   `ULevelArenaStyle::CoverClass` удалён; арена без `Pillar`, лифт без `Exit`, укрытие не `ALevelCover` — ошибки — тесты:
   `TypicalShooter.LevelTiles.NoStandIns`, `BiomePrefab`, `BiomeExitTiles`, `StyleRoles`
-- [ ] 18. Роли `Door` (вместо `ULevelTheme::DoorClass`), `Lift` (вместо `ULevelCorridorStyle::LiftClass`), `ElevatorCab`
+- [x] 18. Роли `Door` (вместо `ULevelTheme::DoorClass`), `Lift` (вместо `ULevelCorridorStyle::LiftClass`), `ElevatorCab` —
+  тесты: `TypicalShooter.LevelTiles.DoorTiles`, `ShaftTiles`, `ActorRolePrefabs`, `StyleRoles`, `NoStandIns`
 - [ ] 19. Роли триггеров головоломок, витрины, механизма и контейнера награды (вместо полей стилей и `ULevelGenSettings`)
 
 Итерации 3–12 меняют классы ассетов. Пока commandlet-ы не перезапущены (итерация 15), часть ассетов теряет значения
@@ -319,7 +319,10 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   соседи, сид), затем материал — оверрайд роли из стиля, иначе `ULevelTheme::ThemeMaterial`, и цвета темы в `Theme.*`
   (`ApplyLook`); лампы тайлов (`ULevelLampComponent`) получают точечный свет своего вида из `ULevelTheme::Lamps`
   (`LevelPieceSpawnerLamps.cpp`). `LightTint` — тон направленного света, `Sky` — материал небесной сферы вокруг уровня
-  (`LevelRoomsBuilderSky.cpp`), `DoorClass` — класс дверей (`SetUpDoors`).
+  (`LevelRoomsBuilderSky.cpp`).
+- **Двери, лифты, кабины** (R13) — тайлы ролей `Door` / `Lift` / `ElevatorCab`: `ALevelRoomsBuilder::PickActorTile` берёт
+  префаб из набора стиля (класс обязан быть `LevelTiles::GetPrefabClass(роль)`). Дверь — из набора арены, если хоть одна
+  сторона арена, иначе из набора `BlockA` (`GetDoorStyle`); лифт — из набора коридоров; кабина — из набора лифтов.
 - **Акторы из стилей**: триггеры головоломок — из стиля арены, укрытия — тайлы её набора, лифты — из стиля коридора, босс — из стиля
   лифта, предложения и цены магазина — из стиля магазина (предмет — из `LootTable` биома), волны — `Encounter` стиля
   арены. Механизм, актор головоломки, наградный контейнер — `ULevelGenSettings`.

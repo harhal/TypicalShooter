@@ -396,10 +396,10 @@ feature's doc and updated as they change; finished features are merged into `mai
   (an `AItemsContainer`: junk on the full price inside → replaced by its goods once), stocked by
   `ULevelShopStyle` (an item from the biome `LootTable`, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
 - **Level tiles** (`Public|Private/LevelGen/Tiles/`, `LevelGen/Rooms/LevelPieceSpawner*`, doc `Docs/Features/LevelTiles.md`):
-  every static piece of the rooms has a tile role `ELevelTileRole` (11 roles; railings / grates are Wall / Floor tiles in a place variant).
+  every static piece of the rooms has a tile role `ELevelTileRole` (14 roles; doors / lifts / cabs / exits / cover need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
   `ULevelTile` = role + prefab; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
   its own set; `LevelTiles::Pick` (weighted, seed = level seed + piece index: same on clients). Looks: the biome's
-  `ULevelTheme` (`ThemeMaterial` + `FLevelThemeColors` into `Theme.*`, sky, lamps, door class) and per-role
+  `ULevelTheme` (`ThemeMaterial` + `FLevelThemeColors` into `Theme.*`, sky, lamps) and per-role
   `MaterialOverrides` of the room style (`LevelRoomStyles::GetMaterial`).
   `FLevelPieceSpawner` spawns + themes pieces for `ALevelRoomsBuilder` and the previews. Validation: `LevelTileEnvelope`
   (role bounds), `LevelTileValidation::Check / CheckSet / CheckStyle` (a style lacking a tile of a role its rooms use is an
@@ -581,7 +581,7 @@ block's slots after the tiles (any tile, cover, core; no slots → destructible 
 rarity = sum of steps on the easiest way from the entrance (`LevelRewardRarity`).
 
 Biome settings (`Docs/Features/BiomeSettings.md`, branch `feature/biome-settings-cleanup`): a biome = name, icon (on the exit
-sign), loot table, theme asset (material, colours, sky, lamp lights, door class) and room styles (tile set with its cores,
+sign), loot table, theme asset (material, colours, sky, lamp lights) and room styles (tile set with its cores,
 material overrides, height, encounter); no normal rooms, the big arenas' height comes from their style.
 
 The slums biome (`Docs/Features/SlumsBiome.md`) is the run's first level: tiles, point tiles and room cores (kiosk shop,

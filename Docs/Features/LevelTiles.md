@@ -90,7 +90,8 @@
 
 ## Как устроено
 - `ULevelTile` ([LevelTile.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTile.h)): роль `ELevelTileRole` (11:
-  `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`) и
+  `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`, `Door`, `Lift`,
+  `ElevatorCab`) и
   префаб. Веса и фильтров у тайла нет; `ULevelCoreTile` (ядро) добавляет занятые клетки `Footprint` и `bAllowsDoorCells`; ядра комнаты — записи `Core` набора её стиля.
 - `ULevelTileSet` ([LevelTileSet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileSet.h)): `Roles` — группы
   `FLevelTileSetRole` {роль, записи `FLevelTileSetEntry` {тайл, вес}}; `AddTile`, `FindRole`, `GetTiles`;
@@ -123,12 +124,12 @@
 - Габариты роли `LevelTileEnvelope::Get(роль, геометрия)` ([LevelTileEnvelope.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileEnvelope.h)) —
   коробка в собственных координатах префаба, запас — десятая часть тайла: пол — гекс ± полслоя; `Elevator` (рампа) —
   ячейка, слой вверх; стена / проём — грань, слой; скос — 100 см (+ стыки) по Y, слой; укрытие — грань; колонна — угол;
-  точки появления / награды — пол клетки до слоя; `Exit` — клетка от −полслоя до слоя; ядро — по своим клеткам (`GetCore`).
+  точки появления / награды — пол клетки до слоя; `Exit`, `ElevatorCab` — клетка от −полслоя до слоя; `Lift` — клетка на два слоя; `Door` — грань; ядро — по своим клеткам (`GetCore`).
 - `LevelTileValidation` ([LevelTileValidation.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileValidation.h)):
   `Check(тайл, замер?, геометрия)` — нет префаба; с замером: нет геометрии, геометрия вне габаритов, верх пола не на
   Z = 0, пол / рампа не блокирует Pawn, слоты и точки ядра; `CheckSet` — пустые записи; `CheckTheme` — материал темы без
   параметров `Theme.*`; `CheckStyle` — нет набора, нет тайла роли, которую строят комнаты стиля (пол, стена, проём, скос,
-  `Elevator`; у арен ещё укрытие); `CheckBiome` — стили биома, `Exit` только у лифта. `IsDataValid` тайла (замер в
+  `Elevator`; `Door`; у коридоров `Lift`, у лифтов `ElevatorCab`, у арен укрытие, колонна, точка появления); `CheckBiome` — стили биома, `Exit` только у лифта. `IsDataValid` тайла (замер в
   `FPreviewScene`), набора, темы, стиля, биома отдают это в Data Validation.
 - Замер `LevelTileMeasure::Measure(world, prefab)`: префаб в начале координат без масштаба, границы зарегистрированных
   примитивов (кроме editor-only), `bBlocksPawn`, слоты триггеров, точки; актор сразу удаляется.

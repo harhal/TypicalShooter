@@ -50,6 +50,18 @@ const ULevelRoomStyle* ALevelRoomsBuilder::GetPieceStyle(const FLevelRoomPiece& 
 	return Style || !bFace ? Style : StyleAt(LevelCells::GetNeighbor(Piece.Cell, Piece.Dir));
 }
 
+const ULevelRoomStyle* ALevelRoomsBuilder::GetDoorStyle(const FLevelDoor& Door) const
+{
+	for (const int32 Block : {Door.BlockA, Door.BlockB})
+	{
+		if (Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena())
+		{
+			return GetRoomStyle(Block);
+		}
+	}
+	return GetRoomStyle(Door.BlockA);
+}
+
 FLevelThemeColors ALevelRoomsBuilder::GetThemeColors() const
 {
 	return FLevelPieceSpawner::GetColors(Biome ? Biome->Theme.Get() : nullptr);

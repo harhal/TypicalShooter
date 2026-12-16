@@ -7,6 +7,7 @@
 
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -65,7 +66,17 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	AddTile(*Set, ELevelTileRole::Doorway);
 	AddTile(*Set, ELevelTileRole::Chamfer);
 	AddTile(*Set, ELevelTileRole::Elevator);
+	TestTrue(TEXT("Every style needs doors"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("Door tile")));
+	AddTile(*Set, ELevelTileRole::Door);
+	TestTrue(TEXT("A corridor needs lifts"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("Lift")));
+	AddTile(*Set, ELevelTileRole::Lift);
 	TestEqual(TEXT("All the corridor's roles: valid"), CountErrors(LevelTileValidation::CheckStyle(*Corridor)), 0);
+
+	ULevelElevatorStyle* Elevator = NewObject<ULevelElevatorStyle>();
+	Elevator->TileSet = Set;
+	TestTrue(TEXT("An elevator needs a cab"), HasError(LevelTileValidation::CheckStyle(*Elevator), TEXT("ElevatorCab")));
+	AddTile(*Set, ELevelTileRole::ElevatorCab);
+	TestEqual(TEXT("... then it is valid"), CountErrors(LevelTileValidation::CheckStyle(*Elevator)), 0);
 
 	ULevelArenaStyle* Arena = NewObject<ULevelArenaStyle>();
 	Arena->TileSet = Set;

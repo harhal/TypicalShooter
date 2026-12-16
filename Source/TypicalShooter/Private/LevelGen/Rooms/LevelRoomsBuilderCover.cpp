@@ -5,7 +5,6 @@
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
-#include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 
@@ -26,27 +25,16 @@ namespace LevelRoomsBuilderCoverImpl
 		const FRotator Yaw(0.f, 60.f * static_cast<int32>(Spot.Dir) + 30.f, 0.f);
 		return FTransform(Yaw, Geometry.GetCellLocation(Spot.Cell) + Yaw.Vector() * (Geometry.TileSize / UE_SQRT_3));
 	}
-
-	/** A cover or pillar tile from the room style's set; null without one that is an ALevelCover. */
-	UClass* PickCoverClass(const ULevelRoomStyle* Style, const ELevelRoomKind Kind, const ELevelTileRole Role, const int32 Seed)
-	{
-		FLevelTileQuery Query;
-		Query.Role = Role;
-		Query.RoomKind = Kind;
-		const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(LevelRoomStyles::GetTileSet(Style), Query, Seed);
-		UClass* Class = Tile ? Tile->Prefab.LoadSynchronous() : nullptr;
-		return Class && Class->IsChildOf<ALevelCover>() ? Class : nullptr;
-	}
 }
 
 UClass* ALevelRoomsBuilder::GetCoverClass(const int32 Index) const
 {
 	const FLevelCoverSpot& Spot = Layout.Covers[Index];
 	const int32 Block = Layout.GetBlockAt(Spot.Cell);
-	const ULevelRoomStyle* RoomStyle = GetRoomStyle(Block);
-	const ELevelRoomKind RoomKind = Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Normal;
-	const ELevelTileRole TileRole = Spot.IsPillar() ? ELevelTileRole::Pillar : ELevelTileRole::Cover;
-	return LevelRoomsBuilderCoverImpl::PickCoverClass(RoomStyle, RoomKind, TileRole, LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index));
+	FLevelTileQuery Query;
+	Query.Role = Spot.IsPillar() ? ELevelTileRole::Pillar : ELevelTileRole::Cover;
+	Query.RoomKind = Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Normal;
+	return LevelRoomPiecePrefabs::PickActorClass(GetRoomStyle(Block), Query, LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index));
 }
 
 FTransform ALevelRoomsBuilder::GetCoverTransform(const int32 Index) const

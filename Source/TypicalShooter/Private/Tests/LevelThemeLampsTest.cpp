@@ -1,12 +1,11 @@
-// The theme lights its lamps and names its door (BiomeSettings R4, R4a): a point light of the kind's light on every lamp
-// marker of a piece, none for a kind without light; every door of the level of the theme's door class.
+// The theme lights its lamps (BiomeSettings R4a): a point light of the kind's light on every lamp marker of a piece, none
+// for a kind without light.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelBiomeTestFixture.h"
-#include "LevelThemeTestDoor.h"
 #include "RunBuildTestFixture.h"
 #include "Components/PointLightComponent.h"
 #include "LevelGen/LevelTheme.h"
@@ -65,31 +64,6 @@ bool FLevelThemeLampsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Applying again keeps one light per marker"), GetLights(*Piece).Num(), 1);
 	FLevelPieceSpawner::ApplyLamps(*Piece, nullptr);
 	TestEqual(TEXT("No theme: dark"), GetLights(*Piece).Num(), 0);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelThemeDoorTest, "TypicalShooter.LevelRooms.ThemeDoor", RunBuildTest::Flags)
-bool FLevelThemeDoorTest::RunTest(const FString& Parameters)
-{
-	ShootingTest::FWorldFixture Fixture(true);
-	ULevelBiome* Biome = RunBuildTest::MakeBiome();
-	ULevelTheme* Theme = NewObject<ULevelTheme>(Biome);
-	Theme->DoorClass = ALevelThemeTestDoor::StaticClass();
-	Biome->Theme = Theme;
-	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
-	Builder->Biome = Biome;
-	Builder->Seed = 5;
-	Builder->FinishSpawning(FTransform::Identity);
-	int32 Doors = 0;
-	for (const ALevelDoor* Door : Builder->GetDoors())
-	{
-		if (Door)
-		{
-			++Doors;
-			TestTrue(TEXT("Every door is the theme's door"), Door->IsA<ALevelThemeTestDoor>());
-		}
-	}
-	TestTrue(TEXT("The level has doors"), Doors > 0);
 	return true;
 }
 

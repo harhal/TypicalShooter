@@ -2,7 +2,26 @@
 
 #include "LevelGen/Tiles/LevelTiles.h"
 
+#include "LevelGen/LevelExit.h"
+#include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelElevatorCab.h"
+#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
+
+UClass* LevelTiles::GetPrefabClass(const ELevelTileRole Role)
+{
+	switch (Role)
+	{
+	case ELevelTileRole::Cover:
+	case ELevelTileRole::Pillar: return ALevelCover::StaticClass();
+	case ELevelTileRole::Exit: return ALevelExit::StaticClass();
+	case ELevelTileRole::Door: return ALevelDoor::StaticClass();
+	case ELevelTileRole::Lift: return ALevelLift::StaticClass();
+	case ELevelTileRole::ElevatorCab: return ALevelElevatorCab::StaticClass();
+	default: return ALevelTilePrefabActor::StaticClass();
+	}
+}
 
 ELevelTileRole LevelTiles::GetRole(const FLevelRoomPiece& Piece)
 {

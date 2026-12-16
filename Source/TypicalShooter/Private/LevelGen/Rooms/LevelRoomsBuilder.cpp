@@ -24,6 +24,7 @@
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelRewardRarity.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
+#include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -187,13 +188,13 @@ AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, cons
 
 void ALevelRoomsBuilder::SetUpDoors()
 {
-	UClass* Class = Biome->Theme ? Biome->Theme->DoorClass.LoadSynchronous() : nullptr;
-	Class = Class ? Class : ALevelDoor::StaticClass();
-	for (const FLevelDoor& Door : Layout.Doors)
+	for (int32 Index = 0; Index < Layout.Doors.Num(); ++Index)
 	{
+		const FLevelDoor& Door = Layout.Doors[Index];
 		ALevelDoor* Actor = nullptr;
 		// Stairs are an open ramp: no door actor.
-		if (!LevelCells::IsVertical(Door.Dir))
+		UClass* Class = LevelCells::IsVertical(Door.Dir) ? nullptr : PickActorTile(ELevelTileRole::Door, GetDoorStyle(Door), Index);
+		if (Class)
 		{
 			const FTransform Transform = Geometry.GetFaceTransform(Door.Cell, Door.Dir);
 			Actor = GetWorld()->SpawnActorDeferred<ALevelDoor>(Class, Transform, this);
@@ -254,26 +255,11 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	}
 	FTransform Transform = Geometry.GetFaceTransform(Cell, Face);
 	Transform.AddToTranslation(-Transform.GetRotation().GetForwardVector() * ExitInset);
-	UClass* ExitClass = nullptr;
-	const ULevelElevatorStyle* ExitStyle = nullptr;
 	const ULevelBiome* ExitBiome = Params.Biome ? Params.Biome.Get() : Biome.Get();
-	if (const ULevelElevatorStyle* ElevatorStyle = ExitBiome && ExitBiome->Rooms.ElevatorStyle ? ExitBiome->Rooms.ElevatorStyle.Get() : nullptr)
+	const ULevelRoomStyle* ExitStyle = ExitBiome ? ExitBiome->Rooms.ElevatorStyle.Get() : nullptr;
+	UClass* ExitClass = PickActorTile(ELevelTileRole::Exit, ExitStyle, Elevator);
+	if (!ExitClass)
 	{
-		ExitStyle = ElevatorStyle;
-		if (const ULevelTileSet* Set = ElevatorStyle->TileSet)
-		{
-			FLevelTileQuery Query;
-			Query.Role = ELevelTileRole::Exit;
-			const int32 ExitSeed = LevelTiles::MakePieceSeed(Layout.Seed, 100000 + Elevator);
-			if (const ULevelTile* Tile = LevelTiles::Pick(*Set, Query, ExitSeed))
-			{
-				ExitClass = Tile->Prefab.LoadSynchronous();
-			}
-		}
-	}
-	if (!ExitClass || !ExitClass->IsChildOf<ALevelExit>())
-	{
-		ReportMissingTile(ELevelTileRole::Exit, ExitStyle);
 		Exits.Add(nullptr); // the exits' order is the cabs' one
 		return nullptr;
 	}
@@ -419,6 +405,20 @@ void ALevelRoomsBuilder::Clear()
 	TileRewardPoints.Reset();
 	SpawnPoints.Reset();
 	ReportedMissingTiles.Reset();
+}
+
+UClass* ALevelRoomsBuilder::PickActorTile(const ELevelTileRole TileRole, const ULevelRoomStyle* Style, const int32 Index)
+{
+	FLevelTileQuery Query;
+	Query.Role = TileRole;
+	// Far from the static pieces' indices, a range per role.
+	const int32 TileSeed = LevelTiles::MakePieceSeed(Layout.Seed, 100000 * (1 + static_cast<int32>(TileRole)) + Index);
+	UClass* Class = LevelRoomPiecePrefabs::PickActorClass(Style, Query, TileSeed);
+	if (!Class)
+	{
+		ReportMissingTile(TileRole, Style);
+	}
+	return Class;
 }
 
 void ALevelRoomsBuilder::ReportMissingTile(const ELevelTileRole TileRole, const ULevelRoomStyle* Style)

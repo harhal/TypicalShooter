@@ -31,6 +31,10 @@ bool FLevelTilesNoStandInsTest::RunTest(const FString& Parameters)
 	}
 	TestFalse(TEXT("No cover"), static_cast<bool>(TActorIterator<ALevelCover>(Fixture.World)));
 	TestFalse(TEXT("No exits"), static_cast<bool>(TActorIterator<ALevelExit>(Fixture.World)));
+	TestFalse(TEXT("No doors"), static_cast<bool>(TActorIterator<ALevelDoor>(Fixture.World)));
+	TestFalse(TEXT("No lifts"), static_cast<bool>(TActorIterator<ALevelLift>(Fixture.World)));
+	TestFalse(TEXT("No cabs"), static_cast<bool>(TActorIterator<ALevelElevatorCab>(Fixture.World)));
+	TestEqual(TEXT("Places of the doors kept"), Builder->GetDoors().Num(), Builder->GetLayout().Doors.Num());
 	TestEqual(TEXT("Places of the covers kept"), Builder->GetCovers().Num(), Builder->GetLayout().Covers.Num());
 	return true;
 }

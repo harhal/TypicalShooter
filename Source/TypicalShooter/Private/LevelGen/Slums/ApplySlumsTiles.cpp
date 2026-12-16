@@ -30,6 +30,8 @@ float SlumsContent::GetGeneratedTileWeight(const ULevelTile& Tile)
 #include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelElevatorCab.h"
+#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Tiles/LevelTile.h"
 
 namespace SlumsTilesImpl
@@ -122,6 +124,9 @@ namespace SlumsTilesImpl
 		Tiles.Add(MakeTile(TEXT("Chamfer"), ELevelTileRole::Chamfer, Prefab<ALevelGreyChamfer>(TEXT("Chamfer"), [](ALevelGreyChamfer&) {})));
 		Tiles.Add(MakeTile(TEXT("Cover"), ELevelTileRole::Cover, ALevelCover::StaticClass()));
 		Tiles.Add(MakeTile(TEXT("Pillar"), ELevelTileRole::Pillar, ALevelCover::StaticClass()));
+		Tiles.Add(MakeTile(TEXT("Door"), ELevelTileRole::Door, ALevelDoor::StaticClass()));
+		Tiles.Add(MakeTile(TEXT("Lift"), ELevelTileRole::Lift, ALevelLift::StaticClass()));
+		Tiles.Add(MakeTile(TEXT("ElevatorCab"), ELevelTileRole::ElevatorCab, ALevelElevatorCab::StaticClass()));
 	}
 }
 

@@ -27,6 +27,12 @@ enum class ELevelTileRole : uint8
 	Elevator,
 	/** Location transition actor, used by elevator tile sets. */
 	Exit,
+	/** A door in a doorway (an ALevelDoor), of every set; an arena's door wins over its neighbour's. */
+	Door,
+	/** The platform of a lift shaft (an ALevelLift), used by corridor tile sets. */
+	Lift,
+	/** The cab of an elevator shaft (an ALevelElevatorCab), used by elevator tile sets. */
+	ElevatorCab,
 };
 
 UCLASS(BlueprintType)

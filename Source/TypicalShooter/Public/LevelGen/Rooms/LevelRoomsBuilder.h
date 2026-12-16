@@ -183,6 +183,13 @@ private:
 	void SpawnRewardTiles();
 	/** A point tile of the room's tile set for TileRole at Cell (null if the set has none), in the room's look. */
 	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed);
+	/**
+	 * Prefab of an actor tile (a door, a lift, a cab, an exit) from Style's set, null + ReportMissingTile without one.
+	 * Index = the actor's number among those of its role: the pick's seed.
+	 */
+	UClass* PickActorTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style, int32 Index);
+	/** The set a door comes from: an arena's wins over its neighbour's, like its walls (BiomeSettings R13). */
+	const ULevelRoomStyle* GetDoorStyle(const FLevelDoor& Door) const;
 	/** Warns once per role and build: the style's set has no usable tile of Role, such pieces are left out (BiomeSettings R13). */
 	void ReportMissingTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style);
 	/** Adds the spawn points of a spawned point tile / core to its block. */
