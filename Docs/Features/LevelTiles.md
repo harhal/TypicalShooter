@@ -2,6 +2,11 @@
 
 **Статус:** 🟢 готово (ветка `feature/level-tiles`): окна редактора заготовки / набора / стиля; заготовки, наборы и стили в строителе, валидация (Data Validation и коммандлет), превью заготовки и стиля, мастерская `Lvl_TileWorkshop`, серый контент обоих биомов.
 
+> **2026-12-15:** данные биома переделаны ([BiomeSettings](BiomeSettings.md)): тема — ассет `ULevelTheme`, у каждой комнаты свой стиль
+> (`ULevelRoomStyle`: набор тайлов, ядро, оверрайды материалов; у стиля арены ещё `ULevelEncounter`); тайлы — 21 роль без весов и
+> фильтров, вес — у записи набора; окно стиля стало окном темы. Требования и план ниже — история фичи; «Как устроено»
+> описывает текущий код.
+
 ## Что это
 Инструмент для художника / дизайнера уровней: каждая часть геометрии комнат (пол, стена, проём, рампа, полоса
 коридора, скос, перила, решётка, ниша) — отдельный ассет-заготовка с **ролью**, фильтрами и весом. Биом собирает
@@ -84,170 +89,99 @@
 - [x] 21. Документ, CLAUDE.md, скриншоты окон (рендер-редактор) — тест `LevelTileEditor.Screenshots`
 
 ## Как устроено
-- `ULevelTile` ([LevelTile.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTile.h)): роль `ELevelTileRole`,
-  префаб, вес, фильтры `RoomKinds` / `Layers`.
-- `LevelTiles` ([LevelTiles.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTiles.h)): `GetRole(piece)`
-  (полоса с `Door` = `DoorStripe`), `MakeQuery(piece)` → `FLevelTileQuery` {роль, тип комнаты, высота},
-  `Matches(tile, query)`. Ниши кусками не являются — их запрос строится отдельно (роль `Niche`, коридор).
-- `ULevelTileSet` ([LevelTileSet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileSet.h)) — список
-  заготовок. `LevelTiles::Pick(set, query, seed)`: подходящие с весом > 0, из них только с наибольшим числом фильтров,
-  одна по весу из `FRandomStream` от CRC зерна (соседние зёрна не дают соседних чисел); никого — `nullptr`.
-- `LevelRoomPiecePrefabs::GetBiomePrefab` ([LevelRoomPiecePrefabs.h](../../Source/TypicalShooter/Public/LevelGen/Rooms/LevelRoomPiecePrefabs.h)):
-  поле биома для куска (пол по типу комнаты, полоса у двери; перила / решётка — серые классы по умолчанию).
-  `GetPrefab(set, piece, seed)` — заготовка из `FLevelRoomsBiome::TileSet`, иначе `GetBiomePrefab`. Зерно куска
-  `LevelTiles::MakePieceSeed(Layout.Seed, индекс куска в LevelRoomPieces::Collect)` — одинаково на сервере и клиентах.
-- Ниши: `CountNichePrefabs` = длина `CorridorWallDecor`, но не меньше 1, если в наборе есть ниши (иначе слоты не
-  разыгрываются); `GetNichePrefab` — заготовка-ниша (запрос по куску-скосу), иначе `CorridorWallDecor[индекс]`. Части
-  скоса вокруг ниши — та же заготовка скоса, что у целого куска.
-- Тема (`FLevelVisualTheme`): материал на каждую роль, `GetMaterial(ELevelTileRole)`. Новые поля откатываются на старые:
-  `DoorStripe` → `Stripe`, `Chamfer` / `Railing` → `Wall`, `Grate` → `Floor`; `Niche` без материала оставляет нише
-  свой (как раньше, только цвета). `Blend` переносит и новые поля. Тема применяется по роли куска
-  (`FLevelPieceSpawner::ApplyTheme(actor, role, theme)`).
+- `ULevelTile` ([LevelTile.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTile.h)): роль `ELevelTileRole` (14:
+  `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`, `Door`,
+  `ElevatorCab`, `ShopOffer`) и
+  префаб; у ролей с поведением префаб обязан быть своего класса (`LevelTiles::GetPrefabClass`). Веса и фильтров у тайла нет; `ULevelCoreTile` (ядро) добавляет занятые клетки `Footprint` и `bAllowsDoorCells`; ядра комнаты — записи `Core` набора её стиля.
+- `ULevelTileSet` ([LevelTileSet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileSet.h)): `Roles` — группы
+  `FLevelTileSetRole` {роль, записи `FLevelTileSetEntry` {тайл, вес}}; `AddTile`, `FindRole`, `GetTiles`; `SlotObjects` — объекты слотов (триггеры, лампы, механизм: `ULevelSlotObject`, не тайлы, BiomeSettings R18);
+  `FLevelTileSetRole::GetChance(i)` = вес / сумма годных весов роли (столбец Chance в окне набора).
+- `LevelTiles` ([LevelTiles.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTiles.h)): `GetRole(кусок)` (рампа →
+  `Elevator`, перила → `Wall`, решётка → `Floor`), `GetVariant(кусок)` (`ELevelTileVariant`: перила — `Overlook`,
+  решётка — `Grate`, иначе `Default`), `Pick(набор, запрос, сид)` — запись роли по весу (вес > 0) из `FRandomStream` от
+  зерна, никого — `nullptr`; `MakePieceSeed(сид уровня, индекс куска)` — одинаково на сервере и клиентах.
+  `LevelRoomPiecePrefabs::GetPrefab(набор, кусок, сид)` — префаб выбранного тайла; нет тайла — пусто,
+  кусок не ставится.
+- Префаб тайла — наследник `ALevelTilePrefabActor` ([LevelTilePrefabActor.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTilePrefabActor.h)):
+  в редакторе — коробка границ роли (`BoundsPreview`); при сборке `SetTileContext(FLevelTilePrefabContext)` — роль,
+  вариант места, соседи, номер уровня, сид, материал темы, цвета, оверрайд стиля; актёр отвечает в `HandleTileContext`
+  (C++: серые стена / пол перестраиваются в перила / решётку) и `OnTileContextApplied` (BP).
 - Спавн кусков `FLevelPieceSpawner` ([LevelPieceSpawner.h](../../Source/TypicalShooter/Public/LevelGen/Rooms/LevelPieceSpawner.h)):
-  мир + часть биома `Rooms` + геометрия; `SpawnAll(pieces, seed)` — каждый кусок заготовкой из набора / полем биома
-  на его месте (`GetPieceTransform`), скосы с нишей — раздельно (`LevelPieceSpawnerNiches.cpp`), тема куска — от
-  колбэка `GetTheme`; владелец и тег задаются снаружи. `ALevelRoomsBuilder` отдаёт ему раскладку и свою тему кусков
-  (биом + стиль арены); превью заготовки и стиля используют его же.
+  набор и стиль куска — от колбэка `GetStyle` (строитель: стиль блока), сначала контекст, затем вид (`ApplyLook`:
+  материал — оверрайд роли из стиля, иначе `ThemeMaterial` темы; цвета `Theme.*` динамическим инстансом; тег
+  `LevelTheme.Keep` сохраняет свой материал), затем лампы (`ApplyLamps`). Роль без тайла в наборе — кусок пропускается,
+  предупреждение в лог один раз на роль. Строитель и оба превью используют его.
 - Превью заготовки `ALevelTilePreview` ([LevelTilePreview.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTilePreview.h),
-  editor-only актор): кусок роли в ячейке (0, 0) слоя 0 (`LevelTilePreviewPiece::Make`: грани — вправо, скос / ниша —
-  прямого коридора, высота скоса `LayerCount`) ставится `UChildActorComponent` туда, куда его поставит строитель
-  (`FLevelPieceSpawner::GetPieceTransform` / `GetNicheTransform`, относительно превью); серой нише — размер по умолчанию
-  биома. Линии (`ULineBatchComponent`, только в редакторе): гекс ячейки (светлый), соседей (серые), грань или скос куска
-  со стойками на высоту слоя (жёлтые), стрелка +X из origin префаба (оранжевая), коробка габаритов роли — зелёная, красная
-  при ошибках. Проверка — `LevelTileValidation::Check` с замером показанного актора (`LevelTileMeasure::MeasureActor` в
-  его собственных координатах), список — `Issues`. Перестраивается в `OnConstruction` (смена свойств, перемещение);
-  кнопки Details: **Validate** (ещё и в лог), **Next Variant** (следующая заготовка той же роли из `Set`, без заготовки —
-  первая).
-- Превью стиля `ALevelStylePreview` ([LevelStylePreview.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelStylePreview.h),
-  editor-only актор): строит мини-раскладку `LevelStylePreviewLayout::Make` (комната из двух ячеек → дверь → коридор с
-  лестницей на второй слой → верхний коридор с перилами над высокой комнатой; коридор → дверь арены → арена из четырёх
-  ячеек, одна — решётка) через `FLevelPieceSpawner` — тот же код, что у строителя уровня. Куски — из `TileSet`
-  (иначе набора биома), недостающие — из полей `Biome` (без биома — только набор); тема всех кусков — `Style` (иначе
-  биома); `Seed` выбирает варианты и ниши. Спавнер ставит куски относительно превью (`Origin`) и транзиентными
-  (`bTransient`: не сохраняются с картой, могут появляться из construction script). Перестраивается в `OnConstruction`
-  и кнопкой **Rebuild**; при удалении превью куски удаляются.
-- Стиль `ULevelTileStyle` ([LevelTileStyle.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileStyle.h)) — ассет
-  с одной `FLevelVisualTheme`. `ULevelBiome::Style` / `ULevelArenaStyle::TileStyle` заменяют встроенную `Theme`;
-  строитель читает тему только через `GetTheme()` (куски, декор арен, триггеры головоломок, свет).
-- Габариты роли `LevelTileEnvelope::Get(role, geometry)` ([LevelTileEnvelope.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileEnvelope.h)) —
-  коробка в собственных координатах префаба (как его ставит строитель), запас — десятая часть тайла:
-  пол / решётка — гекс ячейки ± полслоя; рампа — ячейка, слой вверх; стена / проём / перила — грань, слой, толщина до
-  четверти тайла; полоса — от центра до грани, плоская; скос — 100 см (+40 на стыки) по Y, слой; ниша — за щелью (−X), слой.
-- `LevelTileValidation::Check(tile, measure?, geometry)` ([LevelTileValidation.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileValidation.h)):
-  ошибки — нет префаба, нет геометрии, геометрия вне габаритов (подсказка: pivot / масштаб), верх пола / решётки не на
-  Z = 0 (±5 см), пол / рампа / решётка не блокирует Pawn; предупреждения — вес 0, `Layers` не у скоса, коридорная роль
-  с `RoomKinds` без коридора. Без замера (`measure` = null) проверяются только префаб и фильтры.
-- Замер `LevelTileMeasure::Measure(world, prefab)` ([LevelTileMeasure.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileMeasure.h)):
-  префаб ставится в начало координат мира без масштаба, границы = сумма границ зарегистрированных примитивов (кроме
-  editor-only), `bBlocksPawn` = хоть один блокирует `ECC_Pawn`; актор сразу удаляется. `CheckInWorld` грузит префаб,
-  меряет и вызывает `Check`. `ULevelTile::IsDataValid` делает это в `FPreviewScene` (мир редактора не трогается):
-  ошибки — в Data Validation как ошибки, предупреждения — как предупреждения.
-- Набор и стиль ([LevelTileSetValidation.cpp](../../Source/TypicalShooter/Private/LevelGen/Tiles/LevelTileSetValidation.cpp)):
-  `CheckSet` — предупреждения о пустых записях и о ролях, которые нужны строителю (пол, рампа, стена, проём, полоса,
-  полоса у двери, скос), без общей заготовки (без фильтров, вес > 0) — такие куски возьмутся из полей биома; перила,
-  решётка и ниша не требуются. `CheckStyle` — если стиль задаёт цвет, каждый его материал должен иметь параметр
-  `Theme.Base` / `Theme.Accent` / `Theme.Emissive` (иначе цвет до него не дойдёт). `IsDataValid` у обоих — только
-  предупреждения, ассеты остаются валидными.
-- Коммандлет `UValidateLevelTilesCommandlet` ([ValidateLevelTilesCommandlet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/ValidateLevelTilesCommandlet.h)):
-  находит через Asset Registry все `ULevelTile` / `ULevelTileSet` / `ULevelTileStyle`, заготовки меряет в
-  `FPreviewScene`, каждую проблему пишет в `LogTypicalShooter` (Warning / Error) с путём ассета, в конце — итог;
-  код выхода 1, если есть ошибки.
-- Окна редактора живут в модуле `TypicalShooterEditor` (`Source/TypicalShooterEditor`, тип Editor, в `.uproject` и
-  `TypicalShooterEditor.Target.cs`; зависит от игрового модуля, не наоборот).
-- `FLevelTileEditorScene` ([LevelTileEditorScene.h](../../Source/TypicalShooterEditor/Public/LevelTileEditor/LevelTileEditorScene.h)) —
-  `FPreviewScene` окон: `ShowTile(Tile, Set, RoomKind, Layers)` ставит в свой мир транзиентный `ALevelTilePreview`
-  (переиспользуется), `ShowStyle(Style, Set, Biome)` — `ALevelStylePreview`; одно убирает другое. `GetIssues()` —
-  проблемы с важностью (у заготовки — `ALevelTilePreview::GetIssueList`, замер в мире сцены; у стиля — `CheckStyle`),
-  `GetBounds()` — что кадрировать камере.
-- `FLevelTileEditorToolkit` ([LevelTileEditorToolkit.h](../../Source/TypicalShooterEditor/Public/LevelTileEditor/LevelTileEditorToolkit.h)) —
-  общая часть окон (`FAssetEditorToolkit`): вкладки Viewport (`SLevelTileEditorViewport` — `SEditorViewport` на сцене,
-  камера кадрирует `GetBounds()` при открытии), Details (`IDetailsView` ассета), Issues (`SLevelTileIssueList`, ошибки
-  первыми, «No issues»). Перестройка (`Refresh` → виртуальный `ShowAsset`) — на `OnObjectPropertyChanged` показанного
-  объекта и на Undo / Redo. `FLevelTileAssetEditor` — окно заготовки (`ShowTile`); открывается через
-  `UAssetDefinition_LevelTile` (двойной клик, «Open» в Content Browser). Тулбар (`ExtendToolbar` после кнопок ассета):
-  «Room: …» (тип комнаты), высота в слоях (1–2) — `SetContext`; «Create Prefab» — `LevelTilePrefabs::CreatePrefab`
-  ([LevelTilePrefabs.h](../../Source/TypicalShooterEditor/Public/LevelTileEditor/LevelTilePrefabs.h)): родитель —
-  префаб заготовки, иначе общая (без фильтров, вес > 0) заготовка той же роли из `ULevelGenSettings::TemplateTileSet`
-  (Project Settings → Game → Level Generation → Tiles, по умолчанию `DA_TileSet_GreyRooms`); Blueprint
-  `BP_<имя без DA_>` (уникальное) в папке заготовки, ставится в `Prefab` одной транзакцией (Undo) и открывается.
-- `FLevelTileSetAssetEditor` — окно набора (`UAssetDefinition_LevelTileSet`): слева вкладка Tiles (`SLevelTileSetList`:
-  значок ошибок по непомеренной проверке, роль, имя, вес, фильтры; без пустых записей, по ролям), выбранная — во
-  вьюпорте (`ShowTile` с набором), двойной клик открывает окно заготовки; «Next Variant» в тулбаре; Issues = `CheckSet`
-  + проблемы выбранной (с её именем). Правка набора или любой его заготовки перестраивает окно. Базовый тулкит даёт
-  подклассам `MakeLayout` и `GatherIssues`.
-- `FLevelTileStyleAssetEditor` — окно стиля (`UAssetDefinition_LevelTileStyle`): мини-раскладка шаблонного набора
-  (`TemplateTileSet`) в этом стиле (`ShowStyle`), Issues = `CheckStyle`; правка стиля перестраивает раскладку.
+  editor-only актор): кусок роли в ячейке (0, 0) слоя 0 (`LevelTilePreviewPiece::Make`) ставится `UChildActorComponent`
+  туда, куда его поставит строитель (`FLevelPieceSpawner::GetPieceTransform`). Линии: гекс ячейки, соседи, грань или
+  скос со стойками, стрелка +X origin, коробка габаритов роли (зелёная / красная при ошибках). Проверка —
+  `LevelTileValidation::Check` с замером показанного актора, список — `Issues`. Кнопки **Validate**, **Next Variant**
+  (следующий тайл той же роли из `Set`).
+- Превью темы `ALevelStylePreview` ([LevelStylePreview.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelStylePreview.h),
+  editor-only актор): мини-раскладка `LevelStylePreviewLayout::Make` (коридор с лестницей, перила над высокой комнатой,
+  арена с решёткой) через `FLevelPieceSpawner`; куски — из `TileSet` (иначе набора стиля биома), вид — `Theme` (иначе
+  тема биома), `Seed` выбирает варианты. Куски транзиентные, перестройка в `OnConstruction` и кнопкой **Rebuild**.
+- Габариты роли `LevelTileEnvelope::Get(роль, геометрия)` ([LevelTileEnvelope.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileEnvelope.h)) —
+  коробка в собственных координатах префаба, запас — десятая часть тайла: пол — гекс ± полслоя; `Elevator` (рампа) —
+  ячейка, слой вверх; стена / проём — грань, слой; скос — 100 см (+ стыки) по Y, слой; укрытие — грань; колонна — угол;
+  точки появления / награды, предложение — пол клетки до слоя; объект слота — по четверти тайла вокруг слота (`LevelSlotObjects::CheckInWorld`); `Exit`, `ElevatorCab` — клетка от −полслоя до слоя; `Door` — грань; ядро — по своим клеткам (`GetCore`).
+- `LevelTileValidation` ([LevelTileValidation.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileValidation.h)):
+  `Check(тайл, замер?, геометрия)` — нет префаба; с замером: нет геометрии, геометрия вне габаритов, верх пола не на
+  Z = 0, пол / рампа не блокирует Pawn, слоты и точки ядра; `CheckSet` — пустые записи; `CheckTheme` — материал темы без
+  параметров `Theme.*`; `CheckStyle` — нет набора, нет тайла роли, которую строят комнаты стиля (пол, стена, проём, скос,
+  `Elevator`; `Door`; у лифтов `ElevatorCab`, у арен укрытие, колонна, точка появления,
+  у арен и коридоров объекты слотов всех видов, у магазина `ShopOffer`, у арен и комнат наград `RewardPoint`); `CheckBiome` — стили биома, `Exit` только у лифта. `IsDataValid` тайла (замер в
+  `FPreviewScene`), набора, темы, стиля, биома отдают это в Data Validation.
+- Замер `LevelTileMeasure::Measure(world, prefab)`: префаб в начале координат без масштаба, границы зарегистрированных
+  примитивов (кроме editor-only), `bBlocksPawn`, слоты триггеров, точки; актор сразу удаляется.
+- Коммандлет `UValidateLevelTilesCommandlet`: все тайлы / наборы / темы / стили / биомы из Asset Registry, каждая
+  проблема — в `LogTypicalShooter`, итог «N assets, E errors, W warnings», код выхода 1 при ошибках.
+- Окна редактора — модуль `TypicalShooterEditor` (зависит от игрового, не наоборот):
+  - `FLevelTileEditorScene` — `FPreviewScene` окон: `ShowTile(тайл, набор, вид комнаты, слои)` (`ALevelTilePreview`),
+    `ShowTheme(тема, набор, биом)` (`ALevelStylePreview`); `GetIssues()`, `GetBounds()`.
+  - `FLevelTileEditorToolkit` — общая часть: вкладки Viewport, Details, Issues; перестройка на `OnObjectPropertyChanged`
+    и Undo / Redo.
+  - `FLevelTileAssetEditor` (`UAssetDefinition_LevelTile`): тулбар «Room: …», слои, **Create Prefab**
+    (`LevelTilePrefabs::CreatePrefab`: родитель — префаб тайла или тайл той же роли из `ULevelGenSettings::TemplateTileSet`).
+  - `FLevelTileSetAssetEditor` (`UAssetDefinition_LevelTileSet`): список тайлов по ролям с весом и шансом, выбранный —
+    во вьюпорте, **Next Variant**, Issues = `CheckSet` + выбранный тайл.
+  - `FLevelThemeAssetEditor` (`UAssetDefinition_LevelTheme`): мини-раскладка шаблонного набора в этой теме,
+    Issues = `CheckTheme`.
 
 ## Настройка контента
-- Окна редактора: двойной клик по заготовке / набору / стилю в Content Browser.
-  - Заготовка: справа Details (роль, префаб, вес, фильтры), внизу Issues; во вьюпорте — префаб на ячейке (белая —
-    ячейка, серые — соседи, жёлтая — грань, оранжевая стрелка — +X префаба, коробка габаритов роли зелёная / красная).
-    Тулбар: «Room: …» и «Layers» — в какой комнате и какой высоты показать кусок; «Create Prefab» — новый Blueprint
-    рядом с заготовкой (наследник её префаба или серой заготовки роли), сразу в `Prefab`, открывается для правки.
-    После компиляции префаба — любая правка заготовки (или Undo) перестраивает вьюпорт.
-  - Набор: слева список заготовок по ролям (значок — ошибка / предупреждение), клик — во вьюпорт, двойной клик —
-    окно заготовки; «Next Variant» — следующая той же роли; Issues — проблемы набора и показанной заготовки.
-  - Стиль: мини-раскладка шаблонного набора в этом стиле; правка материалов / цветов сразу видна; Issues — материалы
-    без параметров `Theme.*`.
-  - Шаблонный набор: Project Settings → Game → Level Generation → Tiles → `Template Tile Set`.
-- Ассеты: Content Browser → Miscellaneous → Data Asset → `LevelTile` / `LevelTileSet`. Набор указывается в биоме:
-  `Rooms → Tile Set`. Роль без подходящей заготовки берётся из старых полей биома.
-- Проверка заготовки: ПКМ по ассету → Asset Actions → Validate (или Data Validation при сохранении).
-- Проверка всего контента без редактора:
-  `UnrealEditor-Cmd.exe <uproject> -run=ValidateLevelTiles -unattended -nopause -NullRHI` (код выхода 1 при ошибках).
-- Стиль: Data Asset → `LevelTileStyle`; в биоме — `Style`, в стиле арены — `Look → Tile Style`. Цвета стиля арены
-  по-прежнему смешиваются с биомом по `BlendWeight`.
-- Серый контент — генерируется `-run=ApplyLevelGenContent` ([ApplyLevelTilesContent.cpp](../../Source/TypicalShooter/Private/LevelGen/Tiles/ApplyLevelTilesContent.cpp)),
-  в `/Game/LevelGen/Tiles`: заготовка `DA_Tile_*` на каждый серый кусок биома (полы по типам комнат — с фильтром
-  `RoomKinds`, пять ниш, перила, решётка; 18 штук), набор `DA_TileSet_GreyRooms` (у `DA_Biome_Test` и
-  `DA_Biome_Foundry`), стили `DA_TileStyle_TestHalls` / `_Foundry` / `_ArenaStyle_*` (темы биомов и стилей арен
-  переезжают в них, встроенные темы очищаются). Старые поля биома остаются откатом. Ручные правки этих ассетов
-  коммандлет перезаписывает.
-- Мастерская `/Game/LevelGen/Lvl_TileWorkshop` (пересоздаётся тем же коммандлетом): превью стиля обоих биомов (второй —
-  на +9000 по Y) и ряд превью заготовок набора (по X = −6000, шаг 1600 по Y), подписаны в Outliner
-  `StylePreview_*` / `TilePreview_*`. Своя заготовка: создать ассет, перетащить `LevelTilePreview` на карту, указать
-  `Tile` (и `Set` — листать варианты).
+- Окна редактора: двойной клик по тайлу / набору / теме в Content Browser (что видно — см. выше).
+- Ассеты: Data Asset → `LevelTile` / `LevelCoreTile` / `LevelTileSet`. Набор указывается в стиле комнаты (`TileSet`),
+  стили — в биоме ([BiomeSettings](BiomeSettings.md)). Шаблонный набор: Project Settings → Game → Level Generation →
+  Tiles → `Template Tile Set`.
+- Проверка: Data Validation при сохранении или ПКМ → Asset Actions → Validate; весь контент без редактора —
+  `UnrealEditor-Cmd.exe <uproject> -run=ValidateLevelTiles -unattended -nopause -NullRHI`.
+- Серый контент генерируется `-run=ApplyLevelGenContent` ([ApplyLevelTilesContent.cpp](../../Source/TypicalShooter/Private/LevelGen/Tiles/ApplyLevelTilesContent.cpp)),
+  в `/Game/LevelGen/Tiles`: `DA_Tile_*`, `DA_Core_*`, набор `DA_TileSet_GreyRooms` и наборы стилей
+  (`DA_TileSet_ArenaStyle_*`, `_CorridorStyle_Grey`, `_Elevator` …, ядра — только свои). Ручные правки коммандлет
+  перезаписывает.
+- Мастерская `/Game/LevelGen/Lvl_TileWorkshop` (пересоздаётся тем же коммандлетом): превью темы обоих биомов и ряд
+  превью тайлов набора (`StylePreview_*` / `TilePreview_*` в Outliner). Своя заготовка: создать ассет, перетащить
+  `LevelTilePreview` на карту, указать `Tile` (и `Set`).
 
 ## Тесты
-- `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `MatchesRoomKinds`, `MatchesLayers`, `PickNone`, `PickFilteredFirst`, `PickWeighted`,
-  `PickDeterministic` — чистая логика.
-- `TypicalShooter.LevelTiles.BiomePrefab` — префаб куска из полей биома (откат, когда заготовки нет).
-- `TypicalShooter.LevelTiles.BuiltFromSet` (голый мир): стены из заготовки, полы больших арен из заготовки с фильтром,
-  остальные полы из биома, ниши только из набора. `BuiltSameTiles`: две сборки одного уровня ставят те же варианты стен.
-- `TypicalShooter.LevelTiles.ThemeMaterialPerRole`, `ThemeMaterialFallback`, `ThemeBlendRoles` — материалы темы по ролям.
-- `TypicalShooter.LevelTiles.StyleOverridesInline` — стиль-ассет вместо встроенной темы; `StyleBuilt` (голый мир):
-  стены уровня в материале стиля биома, свет арен — в оттенке стиля арены.
-- `TypicalShooter.LevelTiles.EnvelopeFloor`, `EnvelopeFaces` — габариты ролей держат серые куски и ловят сдвинутый pivot /
-  масштаб; `ValidateGood`, `ValidatePrefab`, `ValidateGeometry`, `ValidateFilters` — проверки заготовки.
-- `TypicalShooter.LevelTiles.MeasurePrefab`, `CheckInWorld` (голый мир) — замер серой полосы и перил, полоса в роли пола
-  не держит игрока; `DataValidation` — `IsDataValid` заготовки.
-- Коммандлет — ручная проверка (2026-12-10): на пустом контенте «0 assets», код 0; временная заготовка-пол с
-  `ALevelGreyStripe` в `/Game/Developers` (создана Python-скриптом, удалена) — ошибка «Nothing in the prefab blocks
-  pawns», код 1.
-- `TypicalShooter.LevelTiles.TilePreview` — префаб на месте куска относительно превью, гексы ячейки и соседей, стойки
-  грани, стрелка origin, коробка зелёная / красная; `TilePreviewVariants` — листание набора по роли.
-- `TypicalShooter.LevelTiles.StylePreviewLayout` — в мини-раскладке есть все роли, кроме ниши, комната, коридоры,
-  арена, высокая комната; `StylePreview` — куски каждой роли на превью, транзиентные, ячейка 0 в точке превью, стены и
-  проёмы в материалах стиля, перестройка заменяет куски, удаление превью убирает их.
-- `TypicalShooter.LevelTiles.CheckSet`, `CheckStyle` — проверки набора и стиля (стиль — с `MI_LevelTheme_Accent`).
-- `TypicalShooter.LevelTiles.WorkshopFlow` (редактор, без PIE: превью — editor-only) — открывает `Lvl_TileWorkshop`: два
-  превью стиля с мини-раскладкой, превью на каждую заготовку набора, все без проблем. В рендерящем редакторе сохраняет
-  `Saved/Screenshots/WindowsEditor/LevelTilesWorkshop_Style.png` и `_Tiles.png` (unlit scene capture).
-- Контент (2026-12-10): `ApplyLevelGenContent` — 18 заготовок, 3 стиля арен, 0 ошибок, превью мастерской без проблем;
-  `ValidateLevelTiles` — 24 ассета, 0 ошибок, 0 предупреждений; `Run.Flow`, `LevelRooms.Flow`, `LevelStructures.Flow`,
-  `ArenaPuzzles.Flow` зелёные на новом контенте.
-- `TypicalShooter.LevelTileEditor.*` — окна редактора: `ModuleLoaded` (модуль `TypicalShooterEditor` загружен в
-  редакторе; сам тест — в игровом модуле, чтобы падать без модуля); `TileScene`, `StyleScene` — превью-сцена окон без
-  окна (заготовка в своём мире, ошибки с важностью, переиспользование превью; стиль на сером наборе, его проблемы);
-  `TileEditorOpens` — ассет заготовки открывается в своём окне (не в общем редакторе Data Asset), три вкладки, префаб
-  во вьюпорте, правка роли → проблемы в списке; `CreatePrefab` (родитель из префаба / общей заготовки шаблона, без
-  шаблона роли — ничего), `TileContext` (тип комнаты и слои доходят до превью); `SetEditor` (набор в своём окне,
-  список по ролям без пустых, выбор → вьюпорт, проблемы набора + заготовки, Next Variant по кругу, правка заготовки
-  набора перестраивает); `StyleEditor` (стиль в своём окне, раскладка шаблонного набора в нём, правка → проблемы и
-  раскладка заново); `Screenshots` — все три окна на сером контенте (рампа без проблем, набор из 18 заготовок,
-  стиль литейной на раскладке); в рендерящем редакторе сохраняет `LevelTileEditor_Tile.png` / `_Set.png` / `_Style.png`
-  в `Saved/Screenshots/WindowsEditor` (окна по очереди на передний план); `StableExposure` (в рендерящем редакторе:
-  камера облетает рампу и стоит — яркость кадров ровная, неподвижные кадры не меняются).
+- Чистая логика: `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `PickNone`, `PickWeighted`, `PickDeterministic`,
+  `SetChance` (шансы записей); `MatchesRoomKinds` / `MatchesLayers` / `PickFilteredFirst` / `ValidateFilters` — что
+  старых фильтров больше нет (подбор только по роли).
+- Сборка (голый мир): `BuiltFromSet` (стены / перила из тайла `Wall`, полы / решётки из `Floor`), `BuiltSameTiles`,
+  `BiomePrefab` (серые классы без набора), `PrefabVariants` (серые стена / пол перестраиваются по варианту места),
+  `PrefabContext`, `ExitTileBuilt`, `KitPartsBuilt` (детали кита на сером полу), `ThemeKeepsTagged`.
+- Проверки: `EnvelopeFloor`, `EnvelopeFaces`, `EnvelopeDecorPillar`, `ExitEnvelope`, `ValidateGood`, `ValidatePrefab`,
+  `ValidateGeometry`, `ValidateSlots`, `ValidateExit`, `CoreValidation`, `MeasurePrefab`, `CheckInWorld`, `DataValidation`,
+  `CheckSet`, `CheckTheme`, `StyleRoles` (стиль без тайла роли — ошибка), `BiomeExitTiles`, `BiomeRewardCores`,
+  `SlumsSetValid`, `SlumsThemeValid`, `SlumsCores`.
+- Превью: `TilePreview`, `TilePreviewVariants`, `StylePreviewLayout`, `StylePreview`; `WorkshopFlow` / `SlumsWorkshopFlow`
+  (редактор, без PIE) — мастерские без проблем; в рендерящем редакторе `LevelTilesWorkshop_Style.png` / `_Tiles.png`.
+- Окна: `TypicalShooter.LevelTileEditor.ModuleLoaded`, `TileScene`, `ThemeScene`, `TileEditorOpens`, `CreatePrefab`,
+  `TileContext`, `SetEditor`, `ThemeEditor`, `StableExposure`, `Screenshots` (`LevelTileEditor_Tile.png` / `_Set.png` /
+  `_Style.png`).
+- Контент (2026-12-15): `ApplyLevelGenContent` — 0 ошибок; `ValidateLevelTiles` — 67 ассетов, 0 ошибок, 0
+  предупреждений; `Run.Flow`, `LevelRooms.Flow`, `LevelStructures.Flow`, `ArenaPuzzles.Flow`, `WorkshopFlow`,
+  `LevelTileEditor.Screenshots` зелёные в рендерящем редакторе.
 
 ## Ограничения и грабли
 - Превью — editor-only акторы: в PIE их нет; смотреть мастерскую в редакторе.
@@ -261,12 +195,11 @@
 - `ALevelGreyEdge` по умолчанию без высоты (`WallHeight = 0`) — пустой; в заготовки стен годятся только его BP с высотой
   (`BP_GreyRoom_Wall` / `_Doorway`).
 - Сцен-капчер в карте без запечённого неба тёмный — скриншоты мастерской сняты без освещения.
-- Ниши из набора выбираются зерном куска, а не индексом слота: в тех же местах могут стоять другие ниши, чем до набора.
 
 ## Открытые задачи
 - [ ] Фильтр «стена наружу / между блоками» (открытый вопрос).
-- [ ] Свои наборы заготовок у стилей арен (вне рамок этой фичи).
+- [x] Свои наборы заготовок у стилей арен — сделано в [BiomeSettings](BiomeSettings.md).
 - [ ] Подписи заготовок прямо над превью в мастерской (сейчас — имена в Outliner).
 
 ---
-_Сверено с кодом: 2026-12-12_
+_Сверено с кодом: 2026-12-16_

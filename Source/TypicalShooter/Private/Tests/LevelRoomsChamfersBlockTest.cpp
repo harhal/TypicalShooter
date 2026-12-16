@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
@@ -19,12 +20,7 @@ namespace LevelRoomsChamfersBlockTest
 
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = NewObject<ULevelBiome>();
-		const TSoftClassPtr<AActor> Empty(AStaticMeshActor::StaticClass());
-		Biome->Rooms.Floor = Biome->Rooms.Ramp = Biome->Rooms.Wall = Biome->Rooms.Doorway = Empty;
-		Biome->Rooms.Stripe = Biome->Rooms.DoorStripe = Empty;
-		Biome->Rooms.Chamfer = TSoftClassPtr<AActor>(ALevelGreyChamfer::StaticClass());
-		return Biome;
+		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ALevelGreyChamfer::StaticClass())}}));
 	}
 
 	/** A corridor cell open on exactly two opposite faces (a straight strip) and one of these faces. */

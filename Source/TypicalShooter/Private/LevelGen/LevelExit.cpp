@@ -9,6 +9,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
+#include "UI/Style/HudStyle.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
 #include "UObject/ConstructorHelpers.h"
@@ -33,7 +34,6 @@ ALevelExit::ALevelExit()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	bReplicates = true;
-	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
 	Door = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Door"));
 	Door->SetupAttachment(RootComponent);
@@ -54,6 +54,10 @@ ALevelExit::ALevelExit()
 	Hologram = CreateDefaultSubobject<UExitHologramComponent>(TEXT("Hologram"));
 	Hologram->SetupAttachment(RootComponent);
 	Hologram->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
+	BiomeIcon = CreateDefaultSubobject<UExitHologramComponent>(TEXT("BiomeIcon"));
+	BiomeIcon->SetupAttachment(RootComponent);
+	BiomeIcon->SetRelativeRotation(FRotator(0.f, 180.f, 0.f));
+	BiomeIcon->SetDrawSize(FVector2D(96.f, 96.f));
 
 	// State lamps between the door and the sign, on the player's side (StateIndicators R6).
 	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
@@ -67,6 +71,7 @@ ALevelExit::ALevelExit()
 	InteractionSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
 	InteractionSphere->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Overlap);
 
+	RewardContainerClass = LevelRewards::GetDefaultContainerClass();
 	ClosedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
 	OpenMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
 }
@@ -89,6 +94,18 @@ void ALevelExit::Open()
 	UpdateDoor();
 	UpdateSign();
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s opened: %s"), *GetName(), *GetInteractionName_Implementation().ToString());
+}
+
+AItemsContainer* ALevelExit::GiveRewardAndOpen(const FLevelRewardSettings& Settings)
+{
+	if (!HasAuthority() || bOpen)
+	{
+		return nullptr;
+	}
+	const FTransform At(GetActorRotation(), GetActorTransform().TransformPosition(RewardOffset));
+	AItemsContainer* Container = LevelRewards::SpawnContainer(*this, RewardContainerClass, At, Settings);
+	Open();
+	return Container;
 }
 
 void ALevelExit::Interact_Implementation(const EInteractionType InteractionType)
@@ -122,6 +139,8 @@ void ALevelExit::OnConstruction(const FTransform& Transform)
 	Door->SetRelativeScale3D(FVector(0.2f, DoorSize.X / 100.f, DoorSize.Y / 100.f));
 	Sign->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 40.f));
 	Hologram->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 240.f)); // above the up to three sign lines
+	// Beside the door's left edge seen from the level (the sign faces -X), level with the first sign line.
+	BiomeIcon->SetRelativeLocation(FVector(-30.f, DoorSize.X * 0.5f + 80.f, DoorSize.Y + 80.f));
 	Lamps->SetRelativeLocation(FVector(-30.f, 0.f, DoorSize.Y + 15.f));
 	UpdateDoor();
 	UpdateSign();
@@ -145,9 +164,11 @@ void ALevelExit::UpdateSign()
 	Sign->SetText(NextParams.RewardName.IsEmpty()
 		? FText::Format(INVTEXT("{0}\n[{1}]"), Biome, State)
 		: FText::Format(INVTEXT("{0}\n{1}\n[{2}]"), Biome, NextParams.RewardName, State));
-	const FLinearColor Color = NextParams.Biome ? NextParams.Biome->SignColor : FLinearColor(1.f, 0.75f, 0.2f);
+	// The biome's icon replaces a colour per biome (BiomeSettings R2): sign and holograms keep the interactive gold.
+	const FLinearColor Color = HudStyle::Color(EHudColor::Interactive);
 	Sign->SetTextRenderColor(Color.ToFColor(true));
 	Hologram->SetContent(NextParams.RewardIcon, Color);
+	BiomeIcon->SetContent(NextParams.Biome ? NextParams.Biome->Icon.Get() : nullptr, Color);
 }
 
 void ALevelExit::SetWaiting(const bool bInWaiting)

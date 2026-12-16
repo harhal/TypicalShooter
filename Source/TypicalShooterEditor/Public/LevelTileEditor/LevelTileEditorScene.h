@@ -13,7 +13,7 @@ class ALevelTilePreview;
 class ULevelBiome;
 class ULevelTile;
 class ULevelTileSet;
-class ULevelTileStyle;
+class ULevelTheme;
 
 class TYPICALSHOOTEREDITOR_API FLevelTileEditorScene : public FPreviewScene
 {
@@ -24,7 +24,7 @@ public:
 	void ShowTile(const ULevelTile* Tile, const ULevelTileSet* Set, ELevelRoomKind RoomKind, int32 Layers);
 
 	/** Builds the mini layout from Set in Style; Biome supplies what the set lacks (may be null). */
-	void ShowStyle(const ULevelTileStyle* Style, const ULevelTileSet* Set, const ULevelBiome* Biome);
+	void ShowTheme(const ULevelTheme* Theme, const ULevelTileSet* Set, const ULevelBiome* Biome);
 
 	/** Issues of what is shown: the tile's (measured in this world) or the style's. */
 	const TArray<FLevelTileIssue>& GetIssues() const { return Issues; }

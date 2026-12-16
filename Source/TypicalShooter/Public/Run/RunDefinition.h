@@ -7,6 +7,7 @@
 #include "RunDefinition.generated.h"
 
 class ULevelBiome;
+class ULevelLayoutProfile;
 
 /** A biome a run level can have, with its weight. */
 USTRUCT(BlueprintType)
@@ -33,6 +34,10 @@ struct TYPICALSHOOTER_API FRunLevel
 	/** Loot and enemy level (1-100). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Run", meta = (ClampMin = 1, ClampMax = 100))
 	int32 Level = 1;
+
+	/** The level's shape: counts, sizes, chances, puzzles (BiomeSettings R12). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Run")
+	TObjectPtr<const ULevelLayoutProfile> LayoutProfile;
 };
 
 UCLASS(BlueprintType)

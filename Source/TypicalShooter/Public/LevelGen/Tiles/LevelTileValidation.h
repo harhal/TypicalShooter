@@ -5,11 +5,13 @@
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
-#include "LevelGen/Tiles/LevelTriggerSlots.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 
 class ULevelTile;
 class ULevelTileSet;
-class ULevelTileStyle;
+class ULevelTheme;
+class ULevelBiome;
+class ULevelRoomStyle;
 
 enum class ELevelTileIssueSeverity : uint8
 {
@@ -31,7 +33,7 @@ struct TYPICALSHOOTER_API FLevelTileMeasure
 	/** Some component blocks pawns. */
 	bool bBlocksPawn = false;
 	/** Its puzzle trigger slots (PuzzleSlots R1). */
-	TArray<FLevelTileTriggerSlot> Slots;
+	TArray<FLevelTileSlot> Slots;
 	/** Its reward and spawn points (LevelGenerationRules B4). */
 	FLevelTilePoints Points;
 };
@@ -49,11 +51,18 @@ namespace LevelTileValidation
 	/** Check with the prefab loaded and measured in World (not measured if it does not load or is not an actor). */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckInWorld(UWorld& World, const ULevelTile& Tile, const FLevelRoomGeometry& Geometry);
 
-	/** Warnings: empty entries; roles the builder needs without a general tile (they come from the biome's fields). */
+	/** Warnings: empty entries; roles the builder needs without a general tile (such pieces are left out). */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckSet(const ULevelTileSet& Set);
 
-	/** Warnings: a colour the style sets that one of its materials has no Theme.* parameter for. */
-	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckStyle(const ULevelTileStyle& Style);
+	/** Warnings: a colour the theme sets that its master material has no Theme.* parameter for. */
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckTheme(const ULevelTheme& Theme);
+
+	/** Errors (BiomeSettings R8): no tile set; no usable tile for a role the style's rooms are built of (floor, wall,
+	 *  doorway, chamfer, elevator; arenas: cover too). */
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckStyle(const ULevelRoomStyle& Style);
+
+	/** Checks across a biome's styles: the cores of its shop and reward room styles carry reward points. */
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckBiome(const ULevelBiome& Biome);
 
 #if WITH_EDITOR
 	/** Issues into a data validation context: errors make it Invalid, warnings are only reported. */

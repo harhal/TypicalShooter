@@ -1,5 +1,4 @@
-// Puzzle triggers placed by the builder into the tile slots of their arena (PuzzleSlots R7, R8, R9): on slot decor, decor
-// swapped for slot decor when short, never at bare walls (LevelGenerationRules B8); the same decor on every build of a seed.
+// Puzzle triggers placed into slots discovered on any generated tile (PuzzleSlots R7, R8, R9).
 
 #include "Misc/AutomationTest.h"
 
@@ -14,31 +13,32 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTriggerSlots.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 
 namespace PuzzleSlotsBuildTest
 {
-	/** Arenas with one decor per cell: plain decor of weight 1, slot decor of SlotWeight (0 = none). */
+	/** Arena floors with plain and slot-bearing tile candidates. */
 	ALevelRoomsBuilder* Build(UWorld& World, const float SlotWeight, const int32 Seed)
 	{
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
-		auto AddDecor = [Set](UClass* Class, const float Weight)
+		auto AddFloor = [Set](UClass* Class, const float Weight)
 		{
 			ULevelTile* Tile = NewObject<ULevelTile>(Set);
-			Tile->Role = ELevelTileRole::Decor;
+			Tile->Role = ELevelTileRole::Floor;
 			Tile->Prefab = Class;
-			Tile->Weight = Weight;
-			Set->Tiles.Add(Tile);
+			Set->AddTile(Tile, Weight);
 		};
-		AddDecor(ATargetPoint::StaticClass(), 1.f);
+		AddFloor(ATargetPoint::StaticClass(), 1.f);
 		if (SlotWeight > 0.f)
 		{
-			AddDecor(APuzzleSlotsTestDecor::StaticClass(), SlotWeight);
+			AddFloor(APuzzleSlotsTestDecor::StaticClass(), SlotWeight);
 		}
+		// The arenas' rewards and what stands in their slots are of the set too (BiomeSettings R13, R18).
+		Set->AddTile(LevelBiomeTest::MakeTile(ELevelTileRole::RewardPoint, LevelBiomeTest::GetPlainPrefab(ELevelTileRole::RewardPoint)));
+		LevelBiomeTest::AddSlotObjects(*Set);
 		ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
 		Style->TileSet = Set;
-		Style->MinDecorPerCell = Style->MaxDecorPerCell = 1;
 		Biome->Rooms.BigArenaStyles = Biome->Rooms.SmallArenaStyles = {{Style, 1.f}};
 
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
@@ -90,7 +90,7 @@ namespace PuzzleSlotsBuildTest
 	/** The trigger stands at the slot of one of the slot decor, with its rotation; no slot holds two. */
 	int32 CountOnSlots(const ALevelRoomsBuilder& Builder)
 	{
-		const FTransform Slot = LevelTriggerSlots::Collect(APuzzleSlotsTestDecor::StaticClass())[0].Transform;
+		const FTransform Slot = LevelSlots::Collect(APuzzleSlotsTestDecor::StaticClass())[0].Transform;
 		TArray<const AActor*> Free = GetOf(Builder, APuzzleSlotsTestDecor::StaticClass());
 		int32 Count = 0;
 		for (const AArenaPuzzleTrigger* Trigger : GetTriggers(Builder))
@@ -156,7 +156,7 @@ bool FPuzzleSlotsBuildTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	constexpr int32 Seed = 14; // a level whose arenas have walls for every rolled trigger (some seeds do not: R8)
 
-	// Slot decor as common as plain decor: every trigger on a slot.
+	// Floor tile slots are discovered just like slots on any other role.
 	ALevelRoomsBuilder* Builder = Build(*Fixture.World, 1.f, Seed);
 	const int32 Triggers = GetTriggers(*Builder).Num();
 	if (!TestTrue(TEXT("Puzzles with triggers"), Triggers > 0))
@@ -166,30 +166,21 @@ bool FPuzzleSlotsBuildTest::RunTest(const FString& Parameters)
 	CheckCounts(*this, *Builder, TEXT("Slots"));
 	TestEqual(TEXT("Every trigger stands in a slot of slot decor"), CountOnSlots(*Builder), Triggers);
 
-	// Slot decor almost never picked: plain decor is swapped for it, as much as the triggers need.
+	// A rare slot tile stays rare; the builder never swaps unrelated props to make slots.
 	Builder->Destroy();
 	Builder = Build(*Fixture.World, 0.0001f, Seed);
 	CheckCounts(*this, *Builder, TEXT("Swapped"));
 	TestEqual(TEXT("Swapped: every trigger in a slot"), CountOnSlots(*Builder), GetTriggers(*Builder).Num());
-	TestEqual(TEXT("Swapped: no more slot decor than triggers"), GetOf(*Builder, APuzzleSlotsTestDecor::StaticClass()).Num(),
-		GetTriggers(*Builder).Num());
+	TestTrue(TEXT("Rare slots are used only when their tiles were selected"), GetOf(*Builder, APuzzleSlotsTestDecor::StaticClass()).Num() >= CountOnSlots(*Builder));
 	const FString Decor = DescribeDecor(*Builder);
 	Builder->GenerateAndBuild(Seed);
 	TestEqual(TEXT("The same decor for the same seed (as on clients)"), DescribeDecor(*Builder), Decor);
 
-	// No slot decor: only the pillars' slots take triggers, none stands at a bare wall.
+	// Without slot-bearing tiles there are no triggers to place.
 	Builder->Destroy();
 	Builder = Build(*Fixture.World, 0.f, Seed);
 	CheckCounts(*this, *Builder, TEXT("No slot decor"));
-	const FLevelRoomLayout& Layout = Builder->GetLayout();
-	for (const AArenaPuzzleTrigger* Trigger : GetTriggers(*Builder))
-	{
-		const FLevelCell Cell = Builder->GetGeometry().FindCell(Trigger->GetActorLocation() + FVector(0.0, 0.0, 1.0));
-		TestTrue(TEXT("No slot decor: a trigger only at a pillar"), Layout.Covers.ContainsByPredicate([&Cell](const FLevelCoverSpot& Spot)
-		{
-			return Spot.IsPillar() && LevelRooms::GetCoverCells(Spot).Contains(Cell);
-		}));
-	}
+	TestEqual(TEXT("No tile slots means no triggers"), GetTriggers(*Builder).Num(), 0);
 	return true;
 }
 

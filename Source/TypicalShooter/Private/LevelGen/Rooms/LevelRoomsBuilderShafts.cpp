@@ -7,6 +7,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelRoomShafts.h"
+#include "LevelGen/Tiles/LevelTile.h"
 
 namespace LevelRoomsBuilderShafts
 {
@@ -45,7 +46,13 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 			continue;
 		}
 		const FTransform Transform(Geometry.GetCellLocation(Cell));
-		ALevelElevatorCab* Cab = GetWorld()->SpawnActorDeferred<ALevelElevatorCab>(ALevelElevatorCab::StaticClass(), Transform, this);
+		UClass* Class = PickActorTile(ELevelTileRole::ElevatorCab, GetRoomStyle(Shaft), Shaft);
+		if (!Class)
+		{
+			ElevatorCabs.Add(nullptr); // the cabs' order is the exits' one
+			continue;
+		}
+		ALevelElevatorCab* Cab = GetWorld()->SpawnActorDeferred<ALevelElevatorCab>(Class, Transform, this);
 		Cab->TileSize = Geometry.TileSize;
 		Cab->LayerHeight = Geometry.LayerHeight;
 		Cab->DoorFace = LevelRoomsBuilderShafts::GetDoorFace(Layout, Shaft);

@@ -4,8 +4,7 @@
 
 #include "Components/ChildActorComponent.h"
 #include "Components/LineBatchComponent.h"
-#include "LevelGen/GreyBox/LevelGreyNiche.h"
-#include "LevelGen/Rooms/LevelRoomsBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Tiles/LevelTilePreviewPiece.h"
@@ -96,7 +95,8 @@ void ALevelTilePreview::NextVariant()
 	{
 		return;
 	}
-	const TObjectPtr<const ULevelTile>* First = Set->Tiles.FindByPredicate([](const ULevelTile* Candidate) { return Candidate != nullptr; });
+	const TArray<TObjectPtr<const ULevelTile>> Tiles = Set->GetTiles();
+	const TObjectPtr<const ULevelTile>* First = Tiles.FindByPredicate([](const ULevelTile* Candidate) { return Candidate != nullptr; });
 	if (!Tile)
 	{
 		Tile = First ? *First : nullptr;
@@ -104,7 +104,7 @@ void ALevelTilePreview::NextVariant()
 		return;
 	}
 	const ELevelTileRole TileRole = Tile->Role;
-	const TArray<TObjectPtr<const ULevelTile>> Variants = Set->Tiles.FilterByPredicate([TileRole](const ULevelTile* Candidate)
+	const TArray<TObjectPtr<const ULevelTile>> Variants = Tiles.FilterByPredicate([TileRole](const ULevelTile* Candidate)
 	{
 		return Candidate && Candidate->Role == TileRole;
 	});
@@ -126,11 +126,6 @@ void ALevelTilePreview::Rebuild()
 	Prefab->SetRelativeTransform(Placement);
 	Prefab->SetChildActorClass(Tile ? Tile->Prefab.LoadSynchronous() : nullptr);
 	AActor* Shown = GetPrefabActor();
-	if (ALevelGreyNiche* Niche = Cast<ALevelGreyNiche>(Shown))
-	{
-		const FLevelRoomsBiome Defaults;
-		Niche->SetSize(Defaults.CorridorDecorMinWidth, Defaults.CorridorDecorMinDepth);
-	}
 
 	TArray<FLevelTileIssue> Found;
 	if (Tile)

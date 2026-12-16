@@ -68,10 +68,10 @@ namespace LevelRoomRewardsImpl
 	}
 
 	/** Rarity of a reward behind Puzzle; a bonus elevator's boss waits below, so it counts as a boss (ArenaPuzzles R10). */
-	int32 PuzzleQuality(const int32 Base, const FArenaPuzzleSpec& Puzzle, const ELevelRewardKind Kind)
+	int32 PuzzleQuality(const FLevelRoomsParams& Params, const int32 Base, const FArenaPuzzleSpec& Puzzle, const ELevelRewardKind Kind)
 	{
 		const EArenaPuzzleFollowUp FollowUp = Kind == ELevelRewardKind::Elevator ? EArenaPuzzleFollowUp::Boss : Puzzle.FollowUp;
-		return Base + ArenaPuzzles::GetRewardStep(Puzzle.Kind, FollowUp); // the loot table clamps to its highest rarity
+		return Base + ArenaPuzzles::GetRewardStep(Puzzle.Kind, FollowUp, Params.RaritySteps.Puzzle); // the loot table clamps to its highest rarity
 	}
 
 	/** PowerMechanisms: its mechanisms on the arena's free cells (the first may fall back to Fallback); count = placed. */
@@ -86,7 +86,6 @@ namespace LevelRoomRewardsImpl
 			Mechanism.Cell = Spots.IsEmpty() ? Fallback : Spots[0];
 			Mechanism.Elevator = Elevator;
 			Mechanism.Puzzle = PuzzleIndex;
-			Mechanism.KeyBlock = LevelRooms::PickKeyBlock(Layout, Layout.Blocks[Puzzle.Block].Zone, Random);
 			if (!Spots.IsEmpty())
 			{
 				Spots.RemoveAt(0);
@@ -133,7 +132,7 @@ namespace LevelRoomRewardsImpl
 		if (Rolls.bUpgraded && !Spots.IsEmpty())
 		{
 			const int32 Reward = AddReward(Layout, Spots[0], Arena, ELevelRewardKind::Upgraded,
-				PuzzleQuality(Quality, Rolls.UpgradedPuzzle, ELevelRewardKind::Upgraded));
+				PuzzleQuality(Params, Quality, Rolls.UpgradedPuzzle, ELevelRewardKind::Upgraded));
 			Spots.RemoveAt(0);
 			AddPuzzle(Layout, Reward, Rolls.UpgradedPuzzle, INDEX_NONE, Spots, BaseCell, Random);
 		}
@@ -160,7 +159,8 @@ namespace LevelRoomRewardsImpl
 		return Base ? Base->Cell : Layout.Blocks[Arena].Cells[0];
 	}
 
-	/** At most one button puzzle per arena (ArenaPuzzles R12): a later one takes targets / destructibles. */
+	/** At most one button puzzle per arena (ArenaPuzzles R12): a later one takes targets / destructibles. A host that is no arena
+	 *  (a corridor) has no encounter and no spawn points: no follow-up fight (BiomeSettings R6a). */
 	FArenaPuzzleSpec RollPuzzle(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const ELevelRewardKind Kind,
 		const int32 Arena, FRandomStream& Random)
 	{
@@ -168,6 +168,10 @@ namespace LevelRoomRewardsImpl
 		if (IsButtonPuzzle(Puzzle) && HasButtonPuzzle(Layout, Arena))
 		{
 			Puzzle.Kind = ArenaPuzzles::WithoutButtons(Puzzle.Kind, Arena);
+		}
+		if (!Layout.Blocks[Arena].IsArena())
+		{
+			Puzzle.FollowUp = EArenaPuzzleFollowUp::None;
 		}
 		return Puzzle;
 	}
@@ -189,7 +193,7 @@ namespace LevelRoomRewardsImpl
 			return false;
 		}
 		Layout.Blocks[Elevator].Owner = Arena;
-		const int32 Quality = PuzzleQuality(GetBaseQuality(Layout, Params, Arena), Puzzle, ELevelRewardKind::Elevator);
+		const int32 Quality = PuzzleQuality(Params, GetBaseQuality(Layout, Params, Arena), Puzzle, ELevelRewardKind::Elevator);
 		Layout.BonusElevators.Add({Elevator, Arena, Quality});
 		const int32 Reward = AddReward(Layout, Layout.GetElevatorCell(Elevator), Arena, ELevelRewardKind::Elevator, Quality);
 		TArray<FLevelCell> Spots = FreeSpots(Layout, Arena, Random);
@@ -208,7 +212,7 @@ namespace LevelRoomRewardsImpl
 			return false;
 		}
 		const int32 Reward = AddReward(Layout, Layout.Blocks[Room].Cells[0], Host, ELevelRewardKind::Secret,
-			PuzzleQuality(GetBaseQuality(Layout, Params, Host), Puzzle, ELevelRewardKind::Secret));
+			PuzzleQuality(Params, GetBaseQuality(Layout, Params, Host), Puzzle, ELevelRewardKind::Secret));
 		TArray<FLevelCell> Spots = FreeSpots(Layout, Host, Random);
 		AddPuzzle(Layout, Reward, Puzzle, INDEX_NONE, Spots, GetBaseCell(Layout, Host), Random);
 		return true;
@@ -242,7 +246,8 @@ namespace LevelRoomRewardsImpl
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{
 			const ELevelRoomKind Kind = Layout.Blocks[Block].Kind;
-			if ((Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal) && !Layout.Blocks[Block].Cells.IsEmpty())
+			// Reward rooms off corridors; arenas get theirs from the arena rewards (BiomeSettings R10).
+			if (Kind == ELevelRoomKind::Corridor && !Layout.Blocks[Block].Cells.IsEmpty())
 			{
 				Hosts.Add(Block);
 			}

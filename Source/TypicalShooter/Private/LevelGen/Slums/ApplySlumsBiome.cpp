@@ -1,5 +1,5 @@
-// Slums content (SlumsBiome R6): DA_Biome_Slums — the test halls' rooms (arena waves, room styles, puzzles) in the slums
-// tiles and style, every room style overridden to the slums materials — and the run's first level in the slums.
+// Slums content (SlumsBiome R6): DA_Biome_Slums — the test halls' room styles (encounters, puzzles) copied into the slums
+// tiles and materials, the slums theme — and the run's first level in the slums.
 
 #include "LevelGen/Slums/SlumsContent.h"
 
@@ -9,81 +9,66 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelGenContentUtils.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
+#include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 #include "Run/RunDefinition.h"
+#include "UI/Style/ItemIcons.h"
 
 namespace SlumsBiomeImpl
 {
 	const TCHAR* HallsPath = TEXT("/Game/LevelGen/Test/DA_Biome_Test.DA_Biome_Test");
 	const TCHAR* RunPath = TEXT("/Game/LevelGen/Run/DA_Run_Default.DA_Run_Default");
-	/** How much of a room style's colours show in the slums colours (surfaces, the room light). */
-	constexpr float StyleTint = 0.15f;
-	constexpr float LightTint = 0.2f;
-
-	void TintColor(bool& bResult, FLinearColor& Result, const bool bStyle, const FLinearColor& Style, const float Weight)
-	{
-		if (bStyle)
-		{
-			Result = bResult ? FMath::Lerp(Result, Style, Weight) : Style;
-			bResult = true;
-		}
-	}
 
 	/** Floors by room style: tiles indoors, patterned tiles in the shop, concrete in security arenas, street elsewhere. */
-	UMaterialInterface* GetFloor(const ULevelArenaStyle& Style, const SlumsContent::FMaterials& Materials)
+	UMaterialInterface* GetFloor(const ULevelRoomStyle& Style, const SlumsContent::FMaterials& Materials)
 	{
 		const FString Name = Style.GetName();
-		if (Name.Contains(TEXT("Market")))
+		if (Name.Contains(TEXT("Shop")))
 		{
 			return Materials.Pattern;
 		}
-		if (Name.Contains(TEXT("Office")) || Name.Contains(TEXT("Vault")))
+		if (Name.Contains(TEXT("RewardRoom")))
 		{
 			return Materials.Tiles;
 		}
 		return Name.Contains(TEXT("Security")) ? Materials.Concrete : Materials.Street;
 	}
 
-	/** The style in the slums: slums materials on every role (the style's own grey ones are replaced), the slums tiles. */
-	FLevelRoomStyleOverride MakeOverride(const ULevelArenaStyle& Style, const ULevelTileSet& Set, const ULevelTileStyle& SlumsStyle,
-		const SlumsContent::FMaterials& Materials)
+	/** The halls' style in the slums: a copy (DA_<name>_Slums) with the slums tiles (cores of Kind / of the halls style,
+	 *  Tiles/DA_TileSet_Slums_<name>) and the slums materials by role. */
+	template <typename T>
+	const T* MakeSlumsStyle(const T* Halls, const ELevelRoomKind Kind, const ULevelTileSet& Set, const SlumsContent::FMaterials& Materials)
 	{
-		FLevelRoomStyleOverride Override;
-		Override.Style = &Style;
-		Override.Theme = SlumsStyle.Theme;
-		Override.Theme.FloorMaterial = GetFloor(Style, Materials);
-		// Saturated style colours drown the textures: the slums colours only take a hint of the style's (its lamps keep theirs).
-		const FLevelVisualTheme StyleTheme = Style.GetTheme();
-		TintColor(Override.Theme.bBaseColor, Override.Theme.BaseColor, StyleTheme.bBaseColor, StyleTheme.BaseColor, StyleTint);
-		TintColor(Override.Theme.bAccentColor, Override.Theme.AccentColor, StyleTheme.bAccentColor, StyleTheme.AccentColor, StyleTint);
-		TintColor(Override.Theme.bLightTint, Override.Theme.LightTint, StyleTheme.bLightTint, StyleTheme.LightTint, LightTint);
-		Override.Theme.bEmissiveColor = false;
-		Override.bBlendWeight = true;
-		Override.BlendWeight = 1.f;
-		Override.TileSet = &Set;
-		return Override;
+		if (!Halls)
+		{
+			return nullptr;
+		}
+		T* Style = CastChecked<T>(LevelGenContent::CopyAsset(*Halls, SlumsContent::AssetPath(TEXT("Styles/") + Halls->GetName() + TEXT("_Slums"))));
+		const FString SetPath = SlumsContent::AssetPath(TEXT("Tiles/DA_TileSet_Slums_") + Halls->GetName().RightChop(3));
+		// The elevator's set carries the exit tile (BiomeSettings T5), the others their rooms' cores.
+		Style->TileSet = Kind == ELevelRoomKind::MainExit ? LevelTilesContent::MakeElevatorSet(Set, SetPath)
+			: LevelTilesContent::MakeStyleSet(Set, SetPath, Halls->GetName(), Kind);
+		UMaterialInterface* Concrete = Materials.Concrete;
+		LevelGenContent::SetMaterialOverrides(*Style, {{ELevelTileRole::Floor, GetFloor(*Halls, Materials)}, {ELevelTileRole::Elevator, Concrete},
+			{ELevelTileRole::Cover, Concrete}, {ELevelTileRole::Cover, Concrete}, {ELevelTileRole::Floor, Concrete},
+			{ELevelTileRole::Cover, Concrete}});
+		HudAssetPackages::Save(*Style);
+		return Style;
 	}
 
-	void OverrideStyles(FLevelRoomsBiome& Rooms, const ULevelTileSet& Set, const ULevelTileStyle& SlumsStyle, const SlumsContent::FMaterials& Materials)
+	void MakeSlumsArenas(TArray<FLevelArenaStyleEntry>& Entries, const ULevelTileSet& Set, const SlumsContent::FMaterials& Materials)
 	{
-		Rooms.StyleOverrides.Reset();
-		for (const TArray<FLevelArenaStyleEntry>* Entries : {&Rooms.BigArenaStyles, &Rooms.SmallArenaStyles, &Rooms.NormalRoomStyles,
-			&Rooms.ShopStyles, &Rooms.RewardRoomStyles})
+		for (FLevelArenaStyleEntry& Entry : Entries)
 		{
-			for (const FLevelArenaStyleEntry& Entry : *Entries)
-			{
-				const bool bDone = Rooms.StyleOverrides.ContainsByPredicate([&Entry](const FLevelRoomStyleOverride& Override) { return Override.Style == Entry.Style; });
-				if (Entry.Style && !bDone)
-				{
-					Rooms.StyleOverrides.Add(MakeOverride(*Entry.Style, Set, SlumsStyle, Materials));
-				}
-			}
+			Entry.Style = MakeSlumsStyle(Entry.Style.Get(), ELevelRoomKind::BigArena, Set, Materials);
 		}
 	}
 }
 
-ULevelBiome* SlumsContent::MakeBiome(const ULevelTileSet& Set, const ULevelTileStyle& Style, const FMaterials& Materials)
+ULevelBiome* SlumsContent::MakeBiome(const ULevelTileSet& Set, const ULevelTheme& Theme, const FMaterials& Materials)
 {
 	using namespace SlumsBiomeImpl;
 	const ULevelBiome* Halls = LoadObject<ULevelBiome>(nullptr, HallsPath);
@@ -94,15 +79,17 @@ ULevelBiome* SlumsContent::MakeBiome(const ULevelTileSet& Set, const ULevelTileS
 	}
 	ULevelBiome* Biome = HudAssetPackages::FindOrCreate<ULevelBiome>(AssetPath(TEXT("DA_Biome_Slums")));
 	Biome->DisplayName = INVTEXT("Slums");
-	Biome->SignColor = FLinearColor(1.f, 0.45f, 0.15f);
+	Biome->Icon = ItemIcons::Find(TEXT("Scrap"));
 	Biome->LootTable = Halls->LootTable;
-	Biome->LootLevel = Halls->LootLevel;
-	Biome->ContainerClass = Halls->ContainerClass;
-	Biome->Rooms = Halls->Rooms;
-	Biome->Rooms.TileSet = &Set;
-	Biome->Theme = FLevelVisualTheme();
-	Biome->Style = &Style;
-	OverrideStyles(Biome->Rooms, Set, Style, Materials);
+	Biome->Theme = &Theme;
+	FLevelBiomeRooms& Rooms = Biome->Rooms;
+	Rooms = Halls->Rooms;
+	Rooms.CorridorStyle = MakeSlumsStyle(Halls->Rooms.CorridorStyle.Get(), ELevelRoomKind::Normal, Set, Materials);
+	Rooms.ElevatorStyle = MakeSlumsStyle(Halls->Rooms.ElevatorStyle.Get(), ELevelRoomKind::MainExit, Set, Materials);
+	Rooms.ShopStyle = MakeSlumsStyle(Halls->Rooms.ShopStyle.Get(), ELevelRoomKind::Shop, Set, Materials);
+	Rooms.RewardRoomStyle = MakeSlumsStyle(Halls->Rooms.RewardRoomStyle.Get(), ELevelRoomKind::Secret, Set, Materials);
+	MakeSlumsArenas(Rooms.BigArenaStyles, Set, Materials);
+	MakeSlumsArenas(Rooms.SmallArenaStyles, Set, Materials);
 	HudAssetPackages::Save(*Biome);
 	return Biome;
 }

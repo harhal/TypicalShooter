@@ -24,4 +24,8 @@ public:
 
 protected:
 	virtual void BuildGeometry() override;
+
+private:
+	/** The Grate variant: an invisible walkable hex sight and shots pass, bars across it (LevelStructures R13). */
+	void BuildGrate();
 };

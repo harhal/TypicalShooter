@@ -4,9 +4,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "InteractionComponent.h"
 #include "LevelGen/LevelParams.h"
+#include "LevelGen/LevelReward.h"
 #include "LevelExit.generated.h"
 
 class UExitHologramComponent;
@@ -19,7 +20,7 @@ class UTextRenderComponent;
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelExitUsed, const class ALevelExit*);
 
 UCLASS()
-class TYPICALSHOOTER_API ALevelExit : public AActor, public IPlayerInteractive
+class TYPICALSHOOTER_API ALevelExit : public ALevelTilePrefabActor, public IPlayerInteractive
 {
 	GENERATED_BODY()
 
@@ -46,6 +47,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Exit")
 	void Open();
 
+	/** The container a boss's reward lies in (BiomeSettings R17). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
+	TSoftClassPtr<AItemsContainer> RewardContainerClass;
+
+	/** Where the reward stands, in the exit's frame (-X = the player's side): beside the door. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
+	FVector RewardOffset = FVector(-250.f, 180.f, 0.f);
+
+	/** Server: the boss is beaten - gives the reward's container out, then opens. */
+	AItemsContainer* GiveRewardAndOpen(const FLevelRewardSettings& Settings);
+
 	UFUNCTION(BlueprintPure, Category = "Exit")
 	bool IsOpen() const { return bOpen; }
 
@@ -61,6 +73,9 @@ public:
 
 	/** Hologram with the reward icon over the sign (R16). */
 	UExitHologramComponent* GetHologram() const { return Hologram; }
+
+	/** The destination biome's icon beside the sign (BiomeSettings R2); hidden without one. */
+	UExitHologramComponent* GetBiomeIcon() const { return BiomeIcon; }
 
 	/** Lamp row on the inner side between the door and the sign (StateIndicators R6). */
 	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
@@ -94,6 +109,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Exit")
 	TObjectPtr<UExitHologramComponent> Hologram;
+
+	UPROPERTY(VisibleAnywhere, Category = "Exit")
+	TObjectPtr<UExitHologramComponent> BiomeIcon;
 
 	UPROPERTY(VisibleAnywhere, Category = "Exit")
 	TObjectPtr<UStateIndicatorComponent> Lamps;

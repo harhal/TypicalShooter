@@ -1,0 +1,61 @@
+// Encounter (BiomeSettings R6a, Run R11, R13): the enemies of a fight — a pool bought with a level-dependent wave budget.
+// A room style points at one; several styles may share it.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Curves/CurveFloat.h"
+#include "Engine/DataAsset.h"
+#include "LevelEncounter.generated.h"
+
+class AEnemyCharacter;
+
+/** An enemy an encounter can field. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelEncounterEnemy
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
+	TSubclassOf<AEnemyCharacter> EnemyClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 0))
+	float Weight = 1.f;
+
+	/** Share of the wave budget one such enemy takes. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 0.1))
+	float Cost = 1.f;
+
+	/** Available from this level on. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1, ClampMax = 100))
+	int32 MinLevel = 1;
+};
+
+UCLASS(BlueprintType)
+class TYPICALSHOOTER_API ULevelEncounter : public UPrimaryDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	ULevelEncounter();
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
+	TArray<FLevelEncounterEnemy> Enemies;
+
+	/** A fight has MinWaves-MaxWaves waves. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))
+	int32 MinWaves = 2;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))
+	int32 MaxWaves = 3;
+
+	/** X = level, Y = budget of one wave (sum of enemy costs). Empty curve = 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
+	FRuntimeFloatCurve WaveBudget;
+
+	/** A wave never has more enemies than this, whatever the budget. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))
+	int32 MaxEnemiesPerWave = 12;
+
+	float GetWaveBudget(int32 Level) const;
+};

@@ -13,7 +13,7 @@
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace ArenaPuzzlesTriggersTest
@@ -117,7 +117,7 @@ bool FArenaPuzzlesTriggerLookTest::RunTest(const FString& Parameters)
 	using namespace ArenaPuzzlesTriggersTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	const FVector Spot(300.f, 200.f, 50.f);
-	FLevelVisualTheme Theme;
+	FLevelThemeColors Theme;
 	Theme.bBaseColor = Theme.bAccentColor = true;
 	Theme.BaseColor = FLinearColor(0.2f, 0.1f, 0.05f);
 	Theme.AccentColor = FLinearColor(1.f, 0.4f, 0.f);
@@ -134,7 +134,7 @@ bool FArenaPuzzlesTriggerLookTest::RunTest(const FString& Parameters)
 		FLinearColor Base;
 		if (TestNotNull(Name + TEXT(": idle look tinted by the arena's theme"), Idle))
 		{
-			TestTrue(Name + TEXT(": base colour"), Idle->GetVectorParameterValue(FMaterialParameterInfo(FLevelVisualTheme::BaseParameter), Base)
+			TestTrue(Name + TEXT(": base colour"), Idle->GetVectorParameterValue(FMaterialParameterInfo(FLevelThemeColors::BaseParameter), Base)
 				&& Base.Equals(Theme.BaseColor));
 		}
 		Trigger->SetArmed(true);
@@ -150,7 +150,7 @@ bool FArenaPuzzlesTriggerLookTest::RunTest(const FString& Parameters)
 		TestFalse(Name + TEXT(": counted look is not the idle one"), Trigger->GetBody()->GetMaterial(0) == Idle);
 		Trigger->ResetTrigger();
 		const UMaterialInstanceDynamic* Again = Cast<UMaterialInstanceDynamic>(Trigger->GetBody()->GetMaterial(0));
-		TestTrue(Name + TEXT(": reset: tinted again"), Again && Again->GetVectorParameterValue(FMaterialParameterInfo(FLevelVisualTheme::BaseParameter), Base)
+		TestTrue(Name + TEXT(": reset: tinted again"), Again && Again->GetVectorParameterValue(FMaterialParameterInfo(FLevelThemeColors::BaseParameter), Base)
 			&& Base.Equals(Theme.BaseColor));
 	}
 	return true;

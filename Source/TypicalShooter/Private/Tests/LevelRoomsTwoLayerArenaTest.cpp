@@ -95,7 +95,7 @@ bool FLevelRoomsTwoLayerArenaPlanTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsTwoLayerArenaTest;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.TwoLayerArenaShare = 1.f;
+	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::TwoLayer});
 	int32 BigArenas = 0;
 	int32 TwoLayer = 0;
 	int32 Railings = 0;
@@ -122,10 +122,10 @@ bool FLevelRoomsTwoLayerArenaPlanTest::RunTest(const FString& Parameters)
 		}
 	}
 	AddInfo(FString::Printf(TEXT("%d of %d big arenas over two layers"), TwoLayer, BigArenas));
-	TestTrue(TEXT("With share 1 most big arenas that fit are two layers"), TwoLayer * 2 >= BigArenas);
+	TestTrue(TEXT("With two layer styles most big arenas are two layers"), TwoLayer * 2 >= BigArenas);
 	TestTrue(TEXT("Terraces have railings"), Railings > 0);
 
-	Params.TwoLayerArenaShare = 0.f;
+	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::OneLayer});
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{
 		FLevelRoomLayout Layout;
@@ -163,7 +163,7 @@ bool FLevelRoomsTwoLayerArenaExitTest::RunTest(const FString& Parameters)
 {
 	// The next zone leaves a two layer arena from the layer it was not entered on (LevelGenerationRules A5).
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.TwoLayerArenaShare = 1.f;
+	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::TwoLayer});
 	int32 TwoLayer = 0;
 	int32 OtherLayer = 0;
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)

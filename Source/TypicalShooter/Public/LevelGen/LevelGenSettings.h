@@ -32,6 +32,14 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Generation", meta = (ClampMin = 1))
 	int32 MaxAttempts = 8;
 
+	/** Loot level of a level built outside a run (in a run the run level decides). */
+	UPROPERTY(Config, EditAnywhere, Category = "Rewards", meta = (ClampMin = 1, ClampMax = 100))
+	int32 DefaultLootLevel = 1;
+
+	/** Slab cover length as a share of the hex side: the rest is a way round its ends (LevelStructures R3). */
+	UPROPERTY(Config, EditAnywhere, Category = "Generation", meta = (ClampMin = 0.1, ClampMax = 1))
+	float CoverLengthShare = 0.5f;
+
 	/** Tiles the tile editors start from: parents of new prefabs, the set a style is previewed with. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tiles")
 	TSoftObjectPtr<ULevelTileSet> TemplateTileSet = TSoftObjectPtr<ULevelTileSet>(FSoftObjectPath(TEXT("/Game/LevelGen/Tiles/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms")));

@@ -8,6 +8,7 @@
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleFit.h"
@@ -19,33 +20,9 @@
 
 namespace LevelRoomsBuilderPuzzleSlots
 {
-	TArray<FLevelTileTriggerSlot> GetSlots(const TSoftClassPtr<AActor>& Prefab)
+	TArray<FLevelTileSlot> GetSlots(const TSoftClassPtr<AActor>& Prefab)
 	{
-		return LevelTriggerSlots::Collect(Prefab.LoadSynchronous());
-	}
-
-	/** Decor tiles of the set the arena's decor comes from (the style's if it has a fitting one, else the biome's) that carry
-	 * slots, as swap options; Tiles gets the matching tile per option. */
-	TArray<FPuzzleSlotDecorOption> GetDecorOptions(const FLevelRoomsBiome& Rooms, const ULevelArenaStyle& Style, const ELevelRoomKind Kind,
-		TArray<const ULevelTile*>& Tiles)
-	{
-		FLevelTileQuery Query;
-		Query.Role = ELevelTileRole::Decor;
-		Query.RoomKind = Kind;
-		auto Fits = [&Query](const ULevelTile* Tile) { return Tile && Tile->Weight > 0.f && !Tile->Prefab.IsNull() && LevelTiles::Matches(*Tile, Query); };
-		const ULevelTileSet* StyleSet = LevelRoomStyles::GetTileSet(Rooms, &Style);
-		const ULevelTileSet* Set = StyleSet && StyleSet->Tiles.ContainsByPredicate(Fits) ? StyleSet : Rooms.TileSet.Get();
-		TArray<FPuzzleSlotDecorOption> Options;
-		for (const ULevelTile* Tile : Set ? Set->Tiles : TArray<TObjectPtr<const ULevelTile>>())
-		{
-			TArray<FLevelTileTriggerSlot> Slots = Fits(Tile) ? GetSlots(Tile->Prefab) : TArray<FLevelTileTriggerSlot>();
-			if (!Slots.IsEmpty())
-			{
-				Options.Add({MoveTemp(Slots), Tile->Weight});
-				Tiles.Add(Tile);
-			}
-		}
-		return Options;
+		return LevelSlots::Collect(Prefab.LoadSynchronous());
 	}
 
 	/** How much a cell may hide a trigger at its walls: 0 quiet, 1 by a door, 2 something stands in it (a pillar, a reward,
@@ -76,7 +53,10 @@ namespace LevelRoomsBuilderPuzzleSlots
 		}
 		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
 		{
-			Raise(Mechanism.Cell, 2);
+			if (Mechanism.Door != INDEX_NONE)
+			{
+				Raise(Mechanism.Cell, 2);
+			}
 		}
 		return Tiers;
 	}
@@ -109,7 +89,7 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 		for (int32 Index = 0; Index < Layout.Puzzles.Num(); ++Index)
 		{
 			const FLevelArenaPuzzle& Puzzle = Layout.Puzzles[Index];
-			if (Puzzle.Block == Block && ArenaPuzzles::GetTriggerKind(Puzzle.Spec.Kind) != EArenaTriggerKind::Mechanism)
+			if (Puzzle.Block == Block)
 			{
 				ArenaPuzzles.Add(Index);
 				Specs.Add(Puzzle.Spec);
@@ -119,14 +99,10 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 		{
 			continue;
 		}
-		const ULevelArenaStyle* Style = GetRoomStyle(Block);
-		TArray<const ULevelTile*> OptionTiles;
-		const TArray<FPuzzleSlotDecorOption> Options = Style ? GetDecorOptions(Biome->Rooms, *Style, Layout.Blocks[Block].Kind, OptionTiles)
-			: TArray<FPuzzleSlotDecorOption>();
+		const TArray<FPuzzleSlotDecorOption> Options;
 
 		// The block's slots known, its puzzles fit them (B8): kind, count; no slots at all, no triggers.
-		TArray<int32> AllDecorOf;
-		Specs = ArenaPuzzleFit::Fit(Specs, GatherSlotCarriers(Block, -1, CellTiers, Built, Spawner, AllDecorOf), Options,
+		Specs = ArenaPuzzleFit::Fit(Specs, GatherSlotCarriers(Block, -1, CellTiers, Built, Spawner), Options,
 			Rooms.Puzzles.TimePerTrigger, Random);
 		TArray<FPuzzleSlotNeed> Rest;
 		for (int32 Index = 0; Index < Specs.Num(); ++Index)
@@ -137,28 +113,35 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 
 		// The slots of the decor, pillars and wall niches (decor swapped when short); quiet cells first, cells where
 		// something stands last.
-		TSet<int32> TakenDecor;
 		for (int32 Tier = 0; Tier <= 2; ++Tier)
 		{
-			PlanSlotPass(Block, Tier, CellTiers, Built, Spawner, Options, OptionTiles, ArenaPuzzles, Rest, TakenDecor, Random);
+			PlanSlotPass(Block, Tier, CellTiers, Built, Spawner, Options, ArenaPuzzles, Rest, Random);
 		}
 	}
 }
 
 TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Block, const int32 Tier, const TMap<FLevelCell, int32>& CellTiers,
-	const TArray<FLevelRoomPiece>& Built, const FLevelPieceSpawner& Spawner, TArray<int32>& DecorOf) const
+	const TArray<FLevelRoomPiece>& Built, const FLevelPieceSpawner& Spawner) const
 {
 	using namespace LevelRoomsBuilderPuzzleSlots;
 	auto InTier = [&CellTiers, Tier](const FLevelCell& Cell) { return Tier < 0 || CellTiers.FindRef(Cell) == Tier; };
 	TArray<FPuzzleSlotCarrier> Carriers;
-	DecorOf.Reset();
-	for (int32 Index = 0; Index < ArenaDecor.Num(); ++Index)
+	for (int32 Index = 0; Index < Built.Num(); ++Index)
 	{
-		if (ArenaDecor[Index].Block == Block && InTier(ArenaDecor[Index].Cell))
+		const FLevelRoomPiece& Piece = Built[Index];
+		const int32 PieceBlock = Layout.GetBlockAt(Piece.Cell);
+		// Over stairs a chamfer is two layers high or has no floor before it: nothing stands in its slots.
+		const bool bOnStairs = Piece.Kind == ELevelRoomPieceKind::Chamfer && Layout.IsStairCell(Piece.Cell);
+		if (PieceBlock != Block || bOnStairs || !InTier(Piece.Cell))
 		{
-			Carriers.Add({GetWallSpotTransform(ArenaDecor[Index].Cell, ArenaDecor[Index].Dir), GetSlots(ArenaDecor[Index].Tile->Prefab),
-				ArenaDecor[Index].Cell, true});
-			DecorOf.Add(Index);
+			continue;
+		}
+		const TSoftClassPtr<AActor> Prefab = LevelRoomPiecePrefabs::GetPrefab(Spawner.GetPieceTileSet(Piece), Piece,
+			LevelTiles::MakePieceSeed(Layout.Seed, Index));
+		const TArray<FLevelTileSlot> Slots = GetSlots(Prefab);
+		if (!Slots.IsEmpty())
+		{
+			Carriers.Add({FLevelPieceSpawner::GetPieceTransform(Geometry, Piece), Slots, Piece.Cell, false});
 		}
 	}
 	for (int32 Index = 0; Index < Layout.Covers.Num(); ++Index)
@@ -166,18 +149,7 @@ TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Bl
 		const FLevelCoverSpot& Cover = Layout.Covers[Index];
 		if (Cover.IsPillar() && Layout.GetBlockAt(Cover.Cell) == Block && InTier(Cover.Cell))
 		{
-			Carriers.Add({GetCoverTransform(Index), LevelTriggerSlots::Collect(GetCoverClass(Index)), Cover.Cell, false});
-			DecorOf.Add(INDEX_NONE);
-		}
-	}
-	for (const FLevelWallNiche& Niche : WallNiches)
-	{
-		const ULevelTile* Tile = Niche.Block == Block && InTier(Niche.Cell)
-			? Spawner.PickWallNicheTile(Built[Niche.Piece], Niche, LevelTiles::MakePieceSeed(Layout.Seed, Niche.Piece)) : nullptr;
-		if (Tile)
-		{
-			Carriers.Add({Geometry.GetFaceTransform(Niche.Cell, Niche.Dir), GetSlots(Tile->Prefab), Niche.Cell, false});
-			DecorOf.Add(INDEX_NONE);
+			Carriers.Add({GetCoverTransform(Index), LevelSlots::Collect(GetCoverClass(Index)), Cover.Cell, false});
 		}
 	}
 	// The room's core (LevelGenerationRules B8).
@@ -186,33 +158,18 @@ TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Bl
 		if (Placement.Block == Block && InTier(Placement.Anchor))
 		{
 			Carriers.Add({GetCoreTransform(Placement), GetSlots(Cores[Placement.Core]->Prefab), Placement.Anchor, false});
-			DecorOf.Add(INDEX_NONE);
 		}
 	}
 	return Carriers;
 }
 
 void ALevelRoomsBuilder::PlanSlotPass(const int32 Block, const int32 Tier, const TMap<FLevelCell, int32>& CellTiers, const TArray<FLevelRoomPiece>& Built,
-	const FLevelPieceSpawner& Spawner, const TArray<FPuzzleSlotDecorOption>& Options, const TArray<const ULevelTile*>& OptionTiles,
-	const TArray<int32>& PuzzleIndices, TArray<FPuzzleSlotNeed>& Rest, TSet<int32>& TakenDecor, FRandomStream& Random)
+	const FLevelPieceSpawner& Spawner, const TArray<FPuzzleSlotDecorOption>& Options, const TArray<int32>& PuzzleIndices,
+	TArray<FPuzzleSlotNeed>& Rest, FRandomStream& Random)
 {
 	using namespace LevelRoomsBuilderPuzzleSlots;
 	TArray<int32> DecorOf;
-	const TArray<FPuzzleSlotCarrier> Carriers = GatherSlotCarriers(Block, Tier, CellTiers, Built, Spawner, DecorOf);
+	const TArray<FPuzzleSlotCarrier> Carriers = GatherSlotCarriers(Block, Tier, CellTiers, Built, Spawner);
 	const FPuzzleSlotPlan Plan = PuzzleSlotPlanner::Plan(Carriers, Options, Rest, Random);
-	for (const TPair<int32, int32>& Swap : Plan.Swapped)
-	{
-		ArenaDecor[DecorOf[Swap.Key]].Tile = OptionTiles[Swap.Value];
-	}
-	for (const TArray<FPuzzleSlotPick>& Picks : Plan.Triggers)
-	{
-		for (const FPuzzleSlotPick& Pick : Picks)
-		{
-			if (DecorOf.IsValidIndex(Pick.Carrier) && DecorOf[Pick.Carrier] != INDEX_NONE)
-			{
-				TakenDecor.Add(DecorOf[Pick.Carrier]);
-			}
-		}
-	}
 	Take(Plan, PuzzleIndices, Rest, PuzzleTriggerSpots);
 }

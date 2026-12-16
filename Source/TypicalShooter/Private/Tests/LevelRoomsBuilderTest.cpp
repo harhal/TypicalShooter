@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "InteractionComponent.h"
 #include "InventoryComponent.h"
@@ -35,15 +36,7 @@ namespace LevelRoomsBuilderTest
 {
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = NewObject<ULevelBiome>();
-		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
-		Biome->Rooms.Floor = Piece;
-		Biome->Rooms.Ramp = Piece;
-		Biome->Rooms.Wall = Piece;
-		Biome->Rooms.Doorway = Piece;
-		Biome->Rooms.Stripe = Piece;
-		Biome->Rooms.DoorStripe = Piece;
-		Biome->Rooms.Chamfer = Piece;
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
 		return Biome;
 	}
 
@@ -81,7 +74,8 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("A piece per layout piece and spawn tile"), Builder->GetPieces().Num(), LevelRoomPieces::Collect(Layout).Num() + Builder->GetSpawnTileCells().Num());
+	TestEqual(TEXT("A piece per layout piece, spawn tile and reward point tile"), Builder->GetPieces().Num(),
+		LevelRoomPieces::Collect(Layout).Num() + Builder->GetSpawnTileCells().Num() + Builder->GetRewardTileCells().Num());
 	TestTrue(TEXT("Pieces are tagged"), Builder->GetPieces()[0]->ActorHasTag(ALevelRoomsBuilder::PieceTag));
 	TestEqual(TEXT("A door slot per layout door"), Builder->GetDoors().Num(), Layout.Doors.Num());
 	int32 DoorActors = 0;
@@ -158,18 +152,14 @@ bool FLevelRoomsLockedDoorsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Its door is a mechanism door"), Door->GetState(), ELevelDoorState::Mechanism);
 	TestFalse(TEXT("Sealed until powered"), Door->IsUnsealed() || Door->IsOpen());
 
-	AItemsContainer* Key = Builder->GetKeyContainers()[Spot];
-	if (!TestNotNull(TEXT("A key container"), Key))
+	// The player brings the resource from the loot or the shop (BiomeSettings R15): no keys lie in corridors.
+	for (TActorIterator<AItemsContainer> It(Fixture.World); It; ++It)
 	{
-		return false;
+		const int32 Block = Layout.GetBlockAt(Builder->GetGeometry().FindCell(It->GetActorLocation()));
+		TestTrue(TEXT("Only mechanisms are containers in corridors"),
+			It->IsA<ALevelMechanism>() || (Layout.Blocks.IsValidIndex(Block) && !Layout.Blocks[Block].IsCorridor()));
 	}
-	TestTrue(TEXT("The key lies in the key block"), Layout.GetBlockAt(Builder->GetGeometry().FindCell(Key->GetActorLocation())) == Mechanism.KeyBlock);
-	const TArray<TPair<UInventoryItem*, FHhAxialCoord>> Keys = Key->InventoryComponent->GetPlacedItems();
-	if (!TestEqual(TEXT("One soul inside"), Keys.Num(), 1))
-	{
-		return false;
-	}
-	Key->InventoryComponent->TransferItemToFreeLocation(Keys[0].Key, Actor->InventoryComponent);
+	Actor->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("The soul powers the mechanism"), Actor->IsActive());
 	TestTrue(TEXT("The mechanism unseals its door"), Door->IsUnsealed());
 
@@ -191,9 +181,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	ULevelBiome* Biome = MakeBiome();
-	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
-	Biome->Rooms.ArenaWavePool = {{{Wave}}};
+	LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
 	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
@@ -274,10 +262,8 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	ULevelBiome* Biome = MakeBiome();
-	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
-	Biome->Rooms.ArenaWavePool = {{{Wave}}};
-	Biome->Rooms.BossClass = AEnemyCharacter::StaticClass();
+	LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
+	LevelBiomeTest::GetElevatorStyle(*Biome).BossClass = AEnemyCharacter::StaticClass();
 	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
@@ -381,6 +367,8 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	const AItemsContainer* Reward = Elevator->GetRewardContainer();
 	if (TestNotNull(TEXT("The special reward"), Reward))
 	{
+		TestTrue(TEXT("Given out by the exit tile"), Reward->GetOwner() == Exit
+			&& Reward->GetActorLocation().Equals(Exit->GetActorTransform().TransformPosition(Exit->RewardOffset), 1.0));
 		TestTrue(TEXT("In the elevator"), Builder->GetGeometry().FindCell(Reward->GetActorLocation()) == Inside);
 		TestEqual(TEXT("Of the elevator's quality"), Reward->LootRarity, Spot.Quality);
 	}

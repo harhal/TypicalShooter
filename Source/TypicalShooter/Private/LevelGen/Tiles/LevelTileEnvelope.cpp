@@ -25,35 +25,35 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 	switch (Role)
 	{
 	case ELevelTileRole::Floor:
-	case ELevelTileRole::Grate:
 		return FBox(-Cell - FVector(0.0, 0.0, Layer / 2.0), Cell + FVector(0.0, 0.0, Layer / 2.0));
-	case ELevelTileRole::Ramp:
-		return FBox(-Cell - FVector(0.0, 0.0, Layer / 2.0), Cell + FVector(0.0, 0.0, Layer + Spare));
-	case ELevelTileRole::Stripe:
-	case ELevelTileRole::DoorStripe:
-		return FBox(FVector(-Spare, -HalfFace, -Spare), FVector(Apothem + Spare, HalfFace, Spare));
+	case ELevelTileRole::Elevator:
+		return FBox(FVector(-Geometry.TileSize - Spare, -Circumradius - Spare, -Layer / 2.0),
+			FVector(Geometry.TileSize + Spare, Circumradius + Spare, Layer + Spare));
+	case ELevelTileRole::Cover:
+		// Cover prefabs share one envelope and adapt their placement from the supplied neighbor context.
+		return FBox(FVector(-Apothem - Spare, -HalfFace, -Spare), FVector(Apothem + Spare, HalfFace, Layer + Spare));
 	case ELevelTileRole::Chamfer:
 	{
 		const double HalfLength = ChamferHalfLength + ChamferEndSpare;
 		return FBox(FVector(-WallHalfThickness, -HalfLength, -Spare), FVector(WallHalfThickness, HalfLength, Layer + Spare));
 	}
-	case ELevelTileRole::Niche:
-		return FBox(FVector(-Apothem - Spare, -HalfFace, -Spare), FVector(Spare, HalfFace, Layer + Spare));
-	case ELevelTileRole::Decor:
-		return FBox(FVector(-Apothem / 2.0, -HalfFace, -Spare), FVector(Apothem * (1.0 - DecorWallShare) + Spare, HalfFace, Layer + Spare));
-	case ELevelTileRole::CornerDecor:
-		return FBox(FVector(-Apothem / 2.0, -HalfFace / 2.0, -Spare), FVector(Circumradius * (1.0 - DecorWallShare) + Spare, HalfFace / 2.0, Layer + Spare));
+	case ELevelTileRole::ShopOffer:
 	case ELevelTileRole::SpawnPoint:
 	case ELevelTileRole::RewardPoint:
 		// On the cell's floor, up to a layer.
 		return FBox(-Cell - FVector(0.0, 0.0, Spare), Cell + FVector(0.0, 0.0, Layer + Spare));
+	case ELevelTileRole::Exit:
+		// An exit door with its sign, hologram and lamps on the cell's floor, up to a layer.
+		return FBox(-Cell - FVector(0.0, 0.0, Layer / 2.0), Cell + FVector(0.0, 0.0, Layer + Spare));
+	case ELevelTileRole::ElevatorCab:
+		return FBox(-Cell - FVector(0.0, 0.0, Layer / 2.0), Cell + FVector(0.0, 0.0, Layer + Spare));
 	case ELevelTileRole::Pillar:
 	{
 		const double Half = Geometry.TileSize / 4.0;
 		return FBox(FVector(-Half, -Half, -Spare), FVector(Half, Half, Layer * 2.0 + Spare));
 	}
 	default:
-		// Wall, doorway, railing, wall niche: on the face.
+		// Wall, doorway, door: on the face.
 		return FBox(FVector(-WallHalfThickness, -HalfFace, -Spare), FVector(WallHalfThickness, HalfFace, Layer + Spare));
 	}
 }

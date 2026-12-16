@@ -1,6 +1,6 @@
-// Grey box content of the run (Run R18), run by -run=ApplyLevelGenContent after the layered level content: the theme
-// material (M_LevelTheme: base / accent / emissive parameters), biome themes, a second biome, three arena styles with
-// grey box decor and DA_Run_Default (6 levels at 1, 10, 20, 30, 40, 50).
+// Grey box content of the run (Run R18), run by -run=ApplyLevelGenContent after the grey tiles: the theme material
+// (M_LevelTheme: base / accent / emissive parameters), biome themes, the grey room styles (three arena styles with grey
+// box decor and their encounters), a second biome and DA_Run_Default (6 levels at 1, 10, 20, 30, 40, 50).
 
 #include "LevelGen/LevelGenContentUtils.h"
 
@@ -10,8 +10,14 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyTypesContent.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/GreyBox/LevelGreyProp.h"
+#include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
+#include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
+#include "LevelGen/Rooms/LevelLayoutProfile.h"
+#include "LevelGen/Tiles/LevelSlotKind.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Materials/Material.h"
@@ -22,6 +28,7 @@
 #include "Materials/MaterialInstanceConstant.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
+#include "UI/Style/ItemIcons.h"
 
 namespace RunContentImpl
 {
@@ -71,16 +78,16 @@ namespace RunContentImpl
 		Material->PreEditChange(nullptr);
 		Material->GetExpressionCollection().Empty();
 		UMaterialExpressionLinearInterpolate* Lerp = AddExpression<UMaterialExpressionLinearInterpolate>(*Material);
-		Lerp->A.Connect(0, AddColor(*Material, FLevelVisualTheme::BaseParameter, FLinearColor::Gray));
-		Lerp->B.Connect(0, AddColor(*Material, FLevelVisualTheme::AccentParameter, FLinearColor::White));
+		Lerp->A.Connect(0, AddColor(*Material, FLevelThemeColors::BaseParameter, FLinearColor::Gray));
+		Lerp->B.Connect(0, AddColor(*Material, FLevelThemeColors::AccentParameter, FLinearColor::White));
 		Lerp->Alpha.Connect(0, AddScalar(*Material, AccentShare, 0.f));
 		UMaterialExpressionMultiply* Shaded = AddExpression<UMaterialExpressionMultiply>(*Material);
 		Shaded->A.Connect(0, Lerp);
 		Shaded->B.Connect(0, AddScalar(*Material, Shade, 1.f));
 		UMaterialEditorOnlyData* Data = Material->GetEditorOnlyData();
 		Data->BaseColor.Connect(0, Shaded);
-		Data->EmissiveColor.Connect(0, AddColor(*Material, FLevelVisualTheme::EmissiveParameter, FLinearColor::Black));
-		Material->bUsedWithSkeletalMesh = true; // enemy bodies (UEnemyLookComponent::bTintBodyMesh)
+		Data->EmissiveColor.Connect(0, AddColor(*Material, FLevelThemeColors::EmissiveParameter, FLinearColor::Black));
+		Material->SetUsageByFlag(MATUSAGE_SkeletalMesh, true); // enemy bodies (UEnemyLookComponent::bTintBodyMesh)
 		Material->PostEditChange();
 		HudAssetPackages::Save(*Material);
 		return Material;
@@ -108,8 +115,8 @@ namespace RunContentImpl
 		Instance->SetParentEditorOnly(&Parent);
 		Instance->ClearParameterValuesEditorOnly();
 		Instance->SetScalarParameterValueEditorOnly(FMaterialParameterInfo(AccentShare), 1.f);
-		Instance->SetVectorParameterValueEditorOnly(FMaterialParameterInfo(FLevelVisualTheme::AccentParameter), FLinearColor(1.f, 0.75f, 0.2f));
-		Instance->SetVectorParameterValueEditorOnly(FMaterialParameterInfo(FLevelVisualTheme::EmissiveParameter), FLinearColor(4.f, 2.6f, 0.6f));
+		Instance->SetVectorParameterValueEditorOnly(FMaterialParameterInfo(FLevelThemeColors::AccentParameter), FLinearColor(1.f, 0.75f, 0.2f));
+		Instance->SetVectorParameterValueEditorOnly(FMaterialParameterInfo(FLevelThemeColors::EmissiveParameter), FLinearColor(4.f, 2.6f, 0.6f));
 		Instance->PostEditChange();
 		HudAssetPackages::Save(*Instance);
 		return Instance;
@@ -122,59 +129,33 @@ namespace RunContentImpl
 		UMaterialInterface* Accent = nullptr;
 	};
 
-	FLevelVisualTheme MakeBiomeTheme(const FMaterials& Materials, const FLinearColor& Base, const FLinearColor& Accent, const FLinearColor& Light)
+	/** DA_Theme_<Name>: the master material with these colours, the sun's tint (BiomeSettings R4). */
+	ULevelTheme* MakeTheme(const TCHAR* Name, const FMaterials& Materials, const FLinearColor& Base, const FLinearColor& Accent, const FLinearColor& Light)
 	{
-		FLevelVisualTheme Theme;
-		Theme.FloorMaterial = Materials.Floor;
-		Theme.WallMaterial = Materials.Surface;
-		Theme.DoorwayMaterial = Materials.Accent;
-		Theme.RampMaterial = Materials.Accent;
-		Theme.StripeMaterial = Materials.Accent;
-		Theme.bBaseColor = Theme.bAccentColor = Theme.bEmissiveColor = Theme.bLightTint = true;
-		Theme.BaseColor = Base;
-		Theme.AccentColor = Accent;
-		Theme.EmissiveColor = FLinearColor::Black;
-		Theme.LightTint = Light;
+		ULevelTheme* Theme = HudAssetPackages::FindOrCreate<ULevelTheme>(AssetPath(*FString::Printf(TEXT("DA_Theme_%s"), Name)));
+		Theme->ThemeMaterial = Materials.Surface;
+		Theme->Colors = FLevelThemeColors();
+		Theme->Colors.bBaseColor = Theme->Colors.bAccentColor = Theme->Colors.bEmissiveColor = true;
+		Theme->Colors.BaseColor = Base;
+		Theme->Colors.AccentColor = Accent;
+		Theme->Colors.EmissiveColor = FLinearColor::Black;
+		Theme->bLightTint = true;
+		Theme->LightTint = Light;
+		HudAssetPackages::Save(*Theme);
 		return Theme;
 	}
 
-	/** A decor tile of a grey prop (PuzzleSlots R4): DA_Tile_Decor_<Name without BP_GreyDecor_>. */
-	const ULevelTile* MakeDecor(const TCHAR* Name, const FVector& Size, UMaterialInterface* Material, const float Weight)
+	/** Darker floors and accent doorways / ramps over the theme's material: the grey rooms' contrast (art direction). */
+	void SetGreyMaterials(ULevelRoomStyle& Style, const FMaterials& Materials)
 	{
-		FString TileName = Name;
-		TileName.RemoveFromStart(TEXT("BP_GreyDecor_"));
-		ULevelTile* Tile = HudAssetPackages::FindOrCreate<ULevelTile>(FString::Printf(TEXT("%s/Tiles/DA_Tile_Decor_%s"), LevelGenContent::Root, *TileName));
-		Tile->Role = ELevelTileRole::Decor;
-		Tile->Prefab = TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyProp>(Name, [&Size, Material](ALevelGreyProp& Prop)
-		{
-			Prop.Size = Size;
-			Prop.Material = Material;
-		}));
-		Tile->Weight = Weight;
-		Tile->RoomKinds.Reset();
-		Tile->Layers = 0;
-		HudAssetPackages::Save(*Tile);
-		return Tile;
+		LevelGenContent::SetMaterialOverrides(Style, {{ELevelTileRole::Floor, Materials.Floor}, {ELevelTileRole::Floor, Materials.Floor},
+			{ELevelTileRole::Doorway, Materials.Accent}, {ELevelTileRole::Elevator, Materials.Accent}, {ELevelTileRole::Cover, Materials.Accent},
+			{ELevelTileRole::Cover, Materials.Accent}});
 	}
 
-	/** The style's own tile set: DA_TileSet_<style name without DA_ArenaStyle_> (PuzzleSlots R5). */
-	void SetTiles(ULevelArenaStyle& Style, const TArray<const ULevelTile*>& Tiles)
+	FLevelEncounterEnemy MakeEnemy(UClass* Class, const float Weight, const float Cost, const int32 MinLevel)
 	{
-		FString Name = Style.GetName();
-		Name.RemoveFromStart(TEXT("DA_ArenaStyle_"));
-		ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(FString::Printf(TEXT("%s/Tiles/DA_TileSet_Arena%s"), LevelGenContent::Root, *Name));
-		Set->Tiles.Reset();
-		for (const ULevelTile* Tile : Tiles)
-		{
-			Set->Tiles.Add(Tile);
-		}
-		HudAssetPackages::Save(*Set);
-		Style.TileSet = Set;
-	}
-
-	FLevelArenaEnemy MakeEnemy(UClass* Class, const float Weight, const float Cost, const int32 MinLevel)
-	{
-		FLevelArenaEnemy Enemy;
+		FLevelEncounterEnemy Enemy;
 		Enemy.EnemyClass = Class;
 		Enemy.Weight = Weight;
 		Enemy.Cost = Cost;
@@ -182,28 +163,54 @@ namespace RunContentImpl
 		return Enemy;
 	}
 
-	/** The style's look: base / accent / emissive shifted towards these, its own arena light. */
-	ULevelArenaStyle* MakeStyle(const TCHAR* Name, const FLinearColor& Base, const FLinearColor& Accent, const FLinearColor& Emissive,
-		const FLinearColor& Light)
+	/** DA_Encounter_<Name> with these enemies (BiomeSettings R6a). */
+	ULevelEncounter* MakeEncounter(const TCHAR* Name, const TArray<FLevelEncounterEnemy>& Enemies)
 	{
-		ULevelArenaStyle* Style = HudAssetPackages::FindOrCreate<ULevelArenaStyle>(AssetPath(Name));
-		Style->Theme = FLevelVisualTheme();
-		Style->Theme.bBaseColor = Style->Theme.bAccentColor = Style->Theme.bEmissiveColor = Style->Theme.bLightTint = true;
-		Style->Theme.BaseColor = Base;
-		Style->Theme.AccentColor = Accent;
-		Style->Theme.EmissiveColor = Emissive;
-		Style->Theme.LightTint = Light;
-		Style->BlendWeight = 0.6f;
-		Style->Enemies.Reset();
-		return Style;
+		ULevelEncounter* Encounter = HudAssetPackages::FindOrCreate<ULevelEncounter>(AssetPath(*FString::Printf(TEXT("DA_Encounter_%s"), Name)));
+		Encounter->Enemies = Enemies;
+		return Encounter;
 	}
 
-	void SetBudget(ULevelArenaStyle& Style, const float AtMinLevel, const float AtMaxLevel)
+	void SetBudget(ULevelEncounter& Encounter, const float AtMinLevel, const float AtMaxLevel)
 	{
-		FRichCurve* Curve = Style.WaveBudget.GetRichCurve();
+		FRichCurve* Curve = Encounter.WaveBudget.GetRichCurve();
 		Curve->Reset();
 		Curve->SetKeyInterpMode(Curve->AddKey(1.f, AtMinLevel), RCIM_Linear);
 		Curve->SetKeyInterpMode(Curve->AddKey(100.f, AtMaxLevel), RCIM_Linear);
+	}
+
+	/** What every grey style is made with. */
+	struct FGreyContext
+	{
+		const ULevelTileSet* Set = nullptr;
+		FMaterials Materials;
+	};
+
+	/** DA_ArenaStyle_<Name>: the grey tiles with its own cores (DA_TileSet_ArenaStyle_<Name>), its fight. */
+	ULevelArenaStyle* MakeArenaStyle(const TCHAR* Name, const FGreyContext& Grey, ULevelEncounter* Encounter, const ELevelRoomHeight Height)
+	{
+		const FString StyleName = FString::Printf(TEXT("DA_ArenaStyle_%s"), Name);
+		ULevelArenaStyle* Style = HudAssetPackages::FindOrCreate<ULevelArenaStyle>(AssetPath(*StyleName));
+		// Arena styles serve big and small arenas: their own cores, by the catalogue.
+		Style->TileSet = LevelTilesContent::MakeGreyStyleSet(*Grey.Set, StyleName, ELevelRoomKind::BigArena);
+		SetGreyMaterials(*Style, Grey.Materials);
+		Style->Encounter = Encounter;
+		// How high its big arenas stand (BiomeSettings R10a).
+		Style->Height = Height;
+		HudAssetPackages::Save(*Style);
+		return Style;
+	}
+
+	/** A grey style of a room kind: the grey tiles with the cores of Kind, the grey materials. */
+	template <typename T>
+	T* MakeRoomStyle(const TCHAR* Name, const ELevelRoomKind Kind, const FGreyContext& Grey, TFunctionRef<void(T&)> Configure)
+	{
+		T* Style = HudAssetPackages::FindOrCreate<T>(AssetPath(Name));
+		Style->TileSet = LevelTilesContent::MakeGreyStyleSet(*Grey.Set, Name, Kind);
+		SetGreyMaterials(*Style, Grey.Materials);
+		Configure(*Style);
+		HudAssetPackages::Save(*Style);
+		return Style;
 	}
 
 	struct FStyles
@@ -211,60 +218,34 @@ namespace RunContentImpl
 		const ULevelArenaStyle* Security = nullptr;
 		const ULevelArenaStyle* Ritual = nullptr;
 		const ULevelArenaStyle* Hellfire = nullptr;
-		const ULevelArenaStyle* Office = nullptr;
-		const ULevelArenaStyle* Market = nullptr;
-		const ULevelArenaStyle* Vault = nullptr;
 	};
 
 	/** Corporate security (plain squads), occult ritual (with elite bosses from level 30), hellfire pit (more enemies). */
-	/** A room's look only (LevelGenerationRules A9): no enemies, no light of its own. */
-	ULevelArenaStyle* MakeRoomStyle(const TCHAR* Name, const FLinearColor& Base, const FLinearColor& Accent)
+	FStyles MakeArenaStyles(const FGreyContext& Grey, UClass* Enemy, UClass* Elite)
 	{
-		ULevelArenaStyle* Style = MakeStyle(Name, Base, Accent, FLinearColor::Black, FLinearColor::White);
-		Style->Theme.bEmissiveColor = Style->Theme.bLightTint = false;
-		Style->BlendWeight = 0.5f;
-		HudAssetPackages::Save(*Style);
-		return Style;
-	}
-
-	FStyles MakeStyles(UClass* Enemy, UClass* Elite, UMaterialInterface* DecorMaterial)
-	{
-		ULevelArenaStyle* Security = MakeStyle(TEXT("DA_ArenaStyle_Security"), FLinearColor(0.35f, 0.4f, 0.45f),
-			FLinearColor(0.f, 0.85f, 1.f), FLinearColor(0.f, 0.08f, 0.1f), FLinearColor(0.65f, 0.9f, 1.f));
-		Security->Enemies = {MakeEnemy(Enemy, 1.f, 1.f, 1)};
-		SetTiles(*Security, {MakeDecor(TEXT("BP_GreyDecor_Crate"), FVector(120.0, 120.0, 100.0), DecorMaterial, 2.f),
-			MakeDecor(TEXT("BP_GreyDecor_Console"), FVector(60.0, 160.0, 140.0), DecorMaterial, 1.f)});
-
-		ULevelArenaStyle* Ritual = MakeStyle(TEXT("DA_ArenaStyle_Ritual"), FLinearColor(0.12f, 0.06f, 0.18f),
-			FLinearColor(0.7f, 0.2f, 1.f), FLinearColor(0.15f, 0.02f, 0.25f), FLinearColor(0.7f, 0.3f, 1.f));
-		Ritual->Enemies = {MakeEnemy(Enemy, 3.f, 1.f, 1)};
+		ULevelEncounter* SecurityFight = MakeEncounter(TEXT("Security"), {MakeEnemy(Enemy, 1.f, 1.f, 1)});
+		ULevelEncounter* RitualFight = MakeEncounter(TEXT("Ritual"), {MakeEnemy(Enemy, 3.f, 1.f, 1)});
 		if (Elite)
 		{
-			Ritual->Enemies.Add(MakeEnemy(Elite, 1.f, 4.f, 30));
+			RitualFight->Enemies.Add(MakeEnemy(Elite, 1.f, 4.f, 30));
 		}
-		SetTiles(*Ritual, {MakeDecor(TEXT("BP_GreyDecor_Pillar"), FVector(80.0, 80.0, 300.0), DecorMaterial, 2.f),
-			MakeDecor(TEXT("BP_GreyDecor_Altar"), FVector(100.0, 180.0, 90.0), DecorMaterial, 1.f)});
-
-		ULevelArenaStyle* Hellfire = MakeStyle(TEXT("DA_ArenaStyle_Hellfire"), FLinearColor(0.2f, 0.05f, 0.03f),
-			FLinearColor(1.f, 0.35f, 0.f), FLinearColor(0.3f, 0.06f, 0.f), FLinearColor(1.f, 0.45f, 0.15f));
-		Hellfire->Enemies = {MakeEnemy(Enemy, 1.f, 1.f, 1)};
-		Hellfire->MinWaves = 2;
-		Hellfire->MaxWaves = 3;
-		SetBudget(*Hellfire, 4.f, 14.f);
-		SetTiles(*Hellfire, {MakeDecor(TEXT("BP_GreyDecor_Brazier"), FVector(100.0, 100.0, 120.0), DecorMaterial, 1.f)});
-
+		ULevelEncounter* HellfireFight = MakeEncounter(TEXT("Hellfire"), {MakeEnemy(Enemy, 1.f, 1.f, 1)});
+		HellfireFight->MinWaves = 2;
+		HellfireFight->MaxWaves = 3;
+		SetBudget(*HellfireFight, 4.f, 14.f);
 		// The enemy types (enemy tactics R21), once -run=ApplyEnemyContent made their blueprints.
-		EnemyTypesContent::AddTypesToPool(*Security, EnemyTypesContent::EArenaStyle::Security);
-		EnemyTypesContent::AddTypesToPool(*Ritual, EnemyTypesContent::EArenaStyle::Ritual);
-		EnemyTypesContent::AddTypesToPool(*Hellfire, EnemyTypesContent::EArenaStyle::Hellfire);
-		for (ULevelArenaStyle* Style : {Security, Ritual, Hellfire})
+		EnemyTypesContent::AddTypesToPool(*SecurityFight, EnemyTypesContent::EArenaStyle::Security);
+		EnemyTypesContent::AddTypesToPool(*RitualFight, EnemyTypesContent::EArenaStyle::Ritual);
+		EnemyTypesContent::AddTypesToPool(*HellfireFight, EnemyTypesContent::EArenaStyle::Hellfire);
+		for (ULevelEncounter* Fight : {SecurityFight, RitualFight, HellfireFight})
 		{
-			Style->WallNicheChance = 0.15f; // niches with trigger slots (PuzzleSlots R6)
-			HudAssetPackages::Save(*Style);
+			HudAssetPackages::Save(*Fight);
 		}
-		return {Security, Ritual, Hellfire, MakeRoomStyle(TEXT("DA_RoomStyle_Office"), FLinearColor(0.3f, 0.32f, 0.3f), FLinearColor(0.3f, 1.f, 0.6f)),
-			MakeRoomStyle(TEXT("DA_RoomStyle_Market"), FLinearColor(0.3f, 0.25f, 0.12f), FLinearColor(1.f, 0.8f, 0.2f)),
-			MakeRoomStyle(TEXT("DA_RoomStyle_Vault"), FLinearColor(0.08f, 0.1f, 0.16f), FLinearColor(1.f, 0.75f, 0.2f))};
+		FStyles Styles;
+		Styles.Security = MakeArenaStyle(TEXT("Security"), Grey, SecurityFight, ELevelRoomHeight::Tall);
+		Styles.Ritual = MakeArenaStyle(TEXT("Ritual"), Grey, RitualFight, ELevelRoomHeight::TwoLayer);
+		Styles.Hellfire = MakeArenaStyle(TEXT("Hellfire"), Grey, HellfireFight, ELevelRoomHeight::OneLayer);
+		return Styles;
 	}
 
 	FLevelArenaStyleEntry Entry(const ULevelArenaStyle* Style, const float Weight)
@@ -275,37 +256,63 @@ namespace RunContentImpl
 		return Result;
 	}
 
+	/** Corridors, elevators (the boss), the shop, reward rooms: grey styles shared by the grey biomes. */
+	FLevelBiomeRooms MakeRooms(const FGreyContext& Grey, UClass* Boss)
+	{
+		FLevelBiomeRooms Rooms;
+		Rooms.CorridorStyle = MakeRoomStyle<ULevelCorridorStyle>(TEXT("DA_CorridorStyle_Grey"), ELevelRoomKind::Normal, Grey, [](ULevelCorridorStyle&) {});
+		// The elevator's set carries the exit tile (BiomeSettings T5), not a grey style set of its own.
+		ULevelElevatorStyle* ElevatorStyle = HudAssetPackages::FindOrCreate<ULevelElevatorStyle>(AssetPath(TEXT("DA_ElevatorStyle_Grey")));
+		ElevatorStyle->TileSet = LevelTilesContent::MakeElevatorSet(*Grey.Set);
+		SetGreyMaterials(*ElevatorStyle, Grey.Materials);
+		ElevatorStyle->BossClass = Boss;
+		HudAssetPackages::Save(*ElevatorStyle);
+		Rooms.ElevatorStyle = ElevatorStyle;
+		Rooms.ShopStyle = MakeRoomStyle<ULevelShopStyle>(TEXT("DA_ShopStyle_Market"), ELevelRoomKind::Shop, Grey, [](ULevelShopStyle&) {});
+		Rooms.RewardRoomStyle = MakeRoomStyle<ULevelRoomStyle>(TEXT("DA_RewardRoomStyle_Vault"), ELevelRoomKind::Secret, Grey, [](ULevelRoomStyle&) {});
+		return Rooms;
+	}
+
 	/** The test biome's rooms in another look and another mix of arena styles. */
 	ULevelBiome* MakeFoundry(const ULevelBiome& Halls, const FMaterials& Materials, const FStyles& Styles)
 	{
 		ULevelBiome* Foundry = HudAssetPackages::FindOrCreate<ULevelBiome>(FString::Printf(TEXT("%s/Test/DA_Biome_Foundry"), LevelGenContent::Root));
 		Foundry->DisplayName = INVTEXT("Infernal Foundry");
+		Foundry->Icon = ItemIcons::Find(TEXT("Sulfur"));
 		Foundry->Rooms = Halls.Rooms;
 		Foundry->LootTable = Halls.LootTable;
-		Foundry->ContainerClass = Halls.ContainerClass;
-		Foundry->Theme = MakeBiomeTheme(Materials, FLinearColor(0.22f, 0.1f, 0.07f), FLinearColor(1.f, 0.4f, 0.05f), FLinearColor(1.f, 0.75f, 0.55f));
+		Foundry->Theme = MakeTheme(TEXT("Foundry"), Materials, FLinearColor(0.22f, 0.1f, 0.07f), FLinearColor(1.f, 0.4f, 0.05f), FLinearColor(1.f, 0.75f, 0.55f));
 		Foundry->Rooms.BigArenaStyles = {Entry(Styles.Hellfire, 2.f), Entry(Styles.Ritual, 1.f)};
 		Foundry->Rooms.SmallArenaStyles = {Entry(Styles.Ritual, 1.f), Entry(Styles.Hellfire, 1.f)};
-		// The same offices, sooty here (LevelGenerationRules A10).
-		FLevelRoomStyleOverride SootyOffice;
-		SootyOffice.Style = Styles.Office;
-		SootyOffice.Theme.bBaseColor = SootyOffice.Theme.bAccentColor = true;
-		SootyOffice.Theme.BaseColor = FLinearColor(0.16f, 0.12f, 0.1f);
-		SootyOffice.Theme.AccentColor = FLinearColor(1.f, 0.5f, 0.15f);
-		Foundry->Rooms.StyleOverrides = {SootyOffice};
 		HudAssetPackages::Save(*Foundry);
 		return Foundry;
 	}
 
-	/** Level 1 in the halls only, then both biomes. */
+	/** The levels' shared shape: created with the default numbers, then never touched (it is tuned by hand). */
+	const ULevelLayoutProfile* FindOrMakeLayoutProfile()
+	{
+		const FString Path = AssetPath(TEXT("DA_Layout_Default"));
+		if (FPackageName::DoesPackageExist(Path))
+		{
+			return LoadObject<ULevelLayoutProfile>(nullptr, *Path);
+		}
+		ULevelLayoutProfile* Profile = HudAssetPackages::FindOrCreate<ULevelLayoutProfile>(Path);
+		HudAssetPackages::Save(*Profile);
+		return Profile;
+	}
+
+	/** Level 1 in the halls only, then both biomes; layout profiles set by hand stay. */
 	URunDefinition* MakeRun(const ULevelBiome& Halls, const ULevelBiome& Foundry)
 	{
 		URunDefinition* Run = HudAssetPackages::FindOrCreate<URunDefinition>(AssetPath(TEXT("DA_Run_Default")));
+		const TArray<FRunLevel> Old = MoveTemp(Run->Levels);
+		const ULevelLayoutProfile* DefaultProfile = FindOrMakeLayoutProfile();
 		Run->Levels.Reset();
 		for (int32 Index = 0; Index < RunLevels.Num(); ++Index)
 		{
 			FRunLevel& Level = Run->Levels.AddDefaulted_GetRef();
 			Level.Level = RunLevels[Index];
+			Level.LayoutProfile = Old.IsValidIndex(Index) && Old[Index].LayoutProfile ? Old[Index].LayoutProfile.Get() : DefaultProfile;
 			Level.Biomes.Add({&Halls, 1.f});
 			if (Index > 0)
 			{
@@ -317,11 +324,20 @@ namespace RunContentImpl
 	}
 }
 
-const URunDefinition* RunContent::Apply(ULevelBiome& Biome)
+TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> RunContent::MakePuzzlePrefabs()
 {
 	using namespace RunContentImpl;
 	UMaterial* Surface = MakeThemeMaterial();
-	const FMaterials Materials{Surface, MakeInstance(*Surface, TEXT("MI_LevelTheme_Floor"), Shade, FloorShade),
+	return ArenaPuzzlesContent::Make(MakeInstance(*Surface, TEXT("MI_LevelTheme_Accent"), AccentShare, 1.f), MakeLitInstance(*Surface));
+}
+
+const URunDefinition* RunContent::Apply(ULevelBiome& Halls, const ULevelTileSet& GreySet, UClass* Boss)
+{
+	using namespace RunContentImpl;
+	UMaterial* Surface = MakeThemeMaterial();
+	FGreyContext Grey;
+	Grey.Set = &GreySet;
+	Grey.Materials = {Surface, MakeInstance(*Surface, TEXT("MI_LevelTheme_Floor"), Shade, FloorShade),
 		MakeInstance(*Surface, TEXT("MI_LevelTheme_Accent"), AccentShare, 1.f)};
 	UClass* Enemy = LoadClass<AEnemyCharacter>(nullptr, EnemyClass);
 	if (!Enemy)
@@ -329,18 +345,13 @@ const URunDefinition* RunContent::Apply(ULevelBiome& Biome)
 		UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: no enemy class %s"), EnemyClass);
 		return nullptr;
 	}
-	const FStyles Styles = MakeStyles(Enemy, Biome.Rooms.BossClass.LoadSynchronous(), Materials.Accent);
-	Biome.Theme = MakeBiomeTheme(Materials, FLinearColor(0.16f, 0.18f, 0.22f), FLinearColor(0.f, 0.75f, 0.9f), FLinearColor(0.85f, 0.92f, 1.f));
-	Biome.Rooms.BigArenaStyles = {Entry(Styles.Security, 2.f), Entry(Styles.Ritual, 1.f)};
-	Biome.Rooms.SmallArenaStyles = {Entry(Styles.Security, 1.f), Entry(Styles.Hellfire, 1.f)};
-	// Every room gets a style (LevelGenerationRules A9).
-	Biome.Rooms.NormalRoomStyles = {Entry(Styles.Office, 1.f)};
-	Biome.Rooms.ShopStyles = {Entry(Styles.Market, 1.f)};
-	Biome.Rooms.RewardRoomStyles = {Entry(Styles.Vault, 1.f)};
-	Biome.Rooms.StyleOverrides.Reset();
-	ArenaPuzzlesContent::Fill(Biome.Rooms, Materials.Accent, MakeLitInstance(*Surface));
-	HudAssetPackages::Save(Biome);
-	const URunDefinition* Run = MakeRun(Biome, *MakeFoundry(Biome, Materials, Styles));
+	const FStyles Styles = MakeArenaStyles(Grey, Enemy, Boss);
+	Halls.Theme = MakeTheme(TEXT("TestHalls"), Grey.Materials, FLinearColor(0.16f, 0.18f, 0.22f), FLinearColor(0.f, 0.75f, 0.9f), FLinearColor(0.85f, 0.92f, 1.f));
+	Halls.Rooms = MakeRooms(Grey, Boss);
+	Halls.Rooms.BigArenaStyles = {Entry(Styles.Security, 2.f), Entry(Styles.Ritual, 1.f)};
+	Halls.Rooms.SmallArenaStyles = {Entry(Styles.Security, 1.f), Entry(Styles.Hellfire, 1.f)};
+	HudAssetPackages::Save(Halls);
+	const URunDefinition* Run = MakeRun(Halls, *MakeFoundry(Halls, Grey.Materials, Styles));
 	const TArray<FString> Problems = RunLevels::Validate(*Run);
 	for (const FString& Problem : Problems)
 	{

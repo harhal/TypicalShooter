@@ -1,10 +1,11 @@
 // Rewards stand at the reward points of their room's tiles (LevelGenerationRules B4a, B7): a core's, else a reward point
-// tile on the reward's cell; without points, at the cell's centre as before. Bonus elevator rewards keep the cab's cell.
+// tile on the reward's cell, a bonus elevator's is given out by its exit; without points no reward (BiomeSettings R17).
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
 #include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
@@ -30,7 +31,7 @@ namespace LevelCoresRewardPointsTest
 		Arenas.Append(Builder.GetBlockArenas());
 		return Arenas.ContainsByPredicate([&Location](const ALevelArena* Arena)
 		{
-			return Arena->Rewards.ContainsByPredicate([&Location](const FLevelArenaReward& Reward) { return Reward.Location.Equals(Location, 1.0); });
+			return Arena->Rewards.ContainsByPredicate([&Location](const FLevelArenaReward& Reward) { return Reward.GetLocation().Equals(Location, 1.0); });
 		});
 	}
 }
@@ -41,10 +42,16 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 	using namespace LevelCoresRewardPointsTest;
 	{
 		ShootingTest::FWorldFixture Fixture(true);
-		ALevelRoomsBuilder* Builder = Build(*Fixture.World, RunBuildTest::MakeBiome());
+		ULevelBiome* Biome = RunBuildTest::MakeBiome();
+		for (const ULevelRoomStyle* Style : LevelBiomeTest::GetStyles(*Biome))
+		{
+			LevelBiomeTest::RemoveTiles(*Style, ELevelTileRole::RewardPoint);
+		}
+		ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome);
 		const FLevelRoomLayout& Layout = Builder->GetLayout();
 		for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 		{
+			TestNull(TEXT("No tiles: no reward point"), Builder->GetRewardPoint(Index));
 			TestTrue(TEXT("No points: the cell's centre"), Builder->GetRewardLocation(Index).Equals(Builder->GetGeometry().GetCellLocation(Layout.Rewards[Index].Cell), 1.0));
 		}
 	}
@@ -56,11 +63,11 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 	Podium->Prefab = ALevelGreyRewardPodium::StaticClass();
 	// A safe in the reward rooms: a one cell core with a reward point.
 	ULevelCoreTile* Safe = NewObject<ULevelCoreTile>(Tiles);
-	Safe->RoomKinds = {ELevelRoomKind::Secret};
 	Safe->Prefab = ALevelGreyRewardPodium::StaticClass();
 	Safe->bAllowsDoorCells = true;
-	Tiles->Tiles = {Podium, Safe};
-	Biome->Rooms.TileSet = Tiles;
+	Tiles->AddTile(Podium);
+	LevelBiomeTest::UseTileSet(*Biome, Tiles);
+	LevelBiomeTest::AddToStyle(*Biome->Rooms.RewardRoomStyle, Safe);
 	ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	const FVector Lift(0.0, 0.0, ALevelGreyRewardPodium::Height);

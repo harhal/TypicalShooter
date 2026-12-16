@@ -1,11 +1,11 @@
-// Rolls an arena fight's waves from an arena style (Run R11, R13). Pure: all randomness from the stream.
+// Rolls a fight's waves from an encounter (Run R11, R13, BiomeSettings R6a). Pure: all randomness from the stream.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Enemies/EnemyWaveSpawner.h"
 
-class ULevelArenaStyle;
+class ULevelEncounter;
 
 namespace LevelArenaWaves
 {
@@ -14,5 +14,5 @@ namespace LevelArenaWaves
 	 * weight while their cost fits the remaining budget (WaveBudget at Level) and the wave is below MaxEnemiesPerWave.
 	 * A wave that could buy nothing gets the cheapest available enemy. No enemy available = no waves.
 	 */
-	TYPICALSHOOTER_API TArray<FEnemyWave> Roll(const ULevelArenaStyle& Style, int32 Level, FRandomStream& Stream);
+	TYPICALSHOOTER_API TArray<FEnemyWave> Roll(const ULevelEncounter& Encounter, int32 Level, FRandomStream& Stream);
 }

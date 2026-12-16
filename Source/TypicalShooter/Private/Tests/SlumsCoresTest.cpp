@@ -5,6 +5,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelGen/GreyBox/LevelGreyCores.h"
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -12,6 +15,29 @@
 namespace SlumsCoresTest
 {
 	const TCHAR* SetPath = TEXT("/Game/LevelGen/Slums/Tiles/DA_TileSet_Slums.DA_TileSet_Slums");
+	const TCHAR* BiomePath = TEXT("/Game/LevelGen/Slums/DA_Biome_Slums.DA_Biome_Slums");
+
+	/** Some style of the slums biome for rooms of Kind lists Core in its tile set. */
+	bool IsInStyleOf(const ULevelBiome& Biome, const ELevelRoomKind Kind, const ULevelCoreTile& Core)
+	{
+		TArray<const ULevelRoomStyle*> Styles;
+		if (const TArray<FLevelArenaStyleEntry>* Entries = LevelRoomStyles::GetArenaEntries(Biome.Rooms, Kind))
+		{
+			for (const FLevelArenaStyleEntry& Entry : *Entries)
+			{
+				Styles.Add(Entry.Style);
+			}
+		}
+		else
+		{
+			Styles.Add(LevelRoomStyles::GetFixedStyle(Biome.Rooms, Kind));
+		}
+		return Styles.ContainsByPredicate([&Core](const ULevelRoomStyle* Style)
+		{
+			const ULevelTileSet* Set = LevelRoomStyles::GetTileSet(Style);
+			return Set && Set->GetTiles().Contains(&Core);
+		});
+	}
 
 	/** A slums core: its tile name, the grey core it dresses (points, slots, footprint) and its room. */
 	struct FExpected
@@ -45,10 +71,16 @@ bool FSlumsCoresTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	const ULevelBiome* Biome = LoadObject<ULevelBiome>(nullptr, BiomePath);
+	if (!TestNotNull(TEXT("The slums biome exists"), Biome))
+	{
+		return false;
+	}
 	const TArray<FLevelGreyCoreEntry> Catalogue = LevelGreyCores::GetCatalogue();
 	for (const FExpected& Expected : Cores)
 	{
-		const TObjectPtr<const ULevelTile>* Found = Set->Tiles.FindByPredicate([&Expected](const ULevelTile* Tile)
+		const TArray<TObjectPtr<const ULevelTile>> Tiles = Set->GetTiles();
+		const TObjectPtr<const ULevelTile>* Found = Tiles.FindByPredicate([&Expected](const ULevelTile* Tile)
 		{
 			return Tile && Tile->GetName() == Expected.Tile;
 		});
@@ -62,7 +94,7 @@ bool FSlumsCoresTest::RunTest(const FString& Parameters)
 		const ALevelGreyBox* Default = Prefab ? Cast<ALevelGreyBox>(Prefab->GetDefaultObject()) : nullptr;
 		TestTrue(FString::Printf(TEXT("%s: dresses the grey %s"), Expected.Tile, Expected.Grey), Prefab && Prefab->IsChildOf(Grey->Class));
 		TestTrue(FString::Printf(TEXT("%s: kit parts"), Expected.Tile), Default && !Default->KitParts.IsEmpty());
-		TestTrue(FString::Printf(TEXT("%s: its room kind"), Expected.Tile), Core->RoomKinds == TArray<ELevelRoomKind>{Expected.Kind});
+		TestTrue(FString::Printf(TEXT("%s: in a style of its room"), Expected.Tile), IsInStyleOf(*Biome, Expected.Kind, *Core));
 		TestTrue(FString::Printf(TEXT("%s: the grey footprint"), Expected.Tile), Core->Footprint == Grey->Footprint
 			&& Core->bAllowsDoorCells == Grey->bAllowsDoorCells);
 	}

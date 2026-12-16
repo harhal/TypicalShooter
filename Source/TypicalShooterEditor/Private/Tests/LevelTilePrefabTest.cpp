@@ -7,7 +7,6 @@
 #include "Editor.h"
 #include "Engine/Blueprint.h"
 #include "LevelGen/GreyBox/LevelGreyChamfer.h"
-#include "LevelGen/GreyBox/LevelGreyStripe.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
@@ -36,12 +35,12 @@ namespace LevelTilePrefabTest
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		ULevelTile* Filtered = NewObject<ULevelTile>();
 		Filtered->Role = ELevelTileRole::Floor;
-		Filtered->Prefab = ALevelGreyStripe::StaticClass();
-		Filtered->RoomKinds = {ELevelRoomKind::BigArena};
+		Filtered->Prefab = ALevelGreyTile::StaticClass();
 		ULevelTile* General = NewObject<ULevelTile>();
 		General->Role = ELevelTileRole::Floor;
 		General->Prefab = ALevelGreyTile::StaticClass();
-		Set->Tiles = {Filtered, General};
+		Set->AddTile(Filtered);
+		Set->AddTile(General);
 		return Set;
 	}
 
@@ -74,8 +73,8 @@ bool FLevelTileEditorCreatePrefabTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("The tile takes it as its prefab"), Created->GeneratedClass && Empty->Prefab.Get() == Created->GeneratedClass);
 	}
 
-	ULevelTile* Stripe = MakeTileAsset(TEXT("DA_Tile_MyStripe"), ELevelTileRole::Floor, ALevelGreyStripe::StaticClass());
-	TestTrue(TEXT("A prefab already set is the parent"), LevelTilePrefabs::GetParentClass(*Stripe, Template) == ALevelGreyStripe::StaticClass());
+	ULevelTile* Existing = MakeTileAsset(TEXT("DA_Tile_MyFloor"), ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
+	TestTrue(TEXT("A prefab already set is the parent"), LevelTilePrefabs::GetParentClass(*Existing, Template) == ALevelGreyTile::StaticClass());
 
 	ULevelTile* Wall = MakeTileAsset(TEXT("DA_Tile_NoTemplate"), ELevelTileRole::Wall, nullptr);
 	TestNull(TEXT("No prefab and no template of the role: no parent"), LevelTilePrefabs::GetParentClass(*Wall, Template));
@@ -84,7 +83,7 @@ bool FLevelTileEditorCreatePrefabTest::RunTest(const FString& Parameters)
 
 	Discard(Created);
 	Discard(Empty);
-	Discard(Stripe);
+	Discard(Existing);
 	Discard(Wall);
 	return true;
 }

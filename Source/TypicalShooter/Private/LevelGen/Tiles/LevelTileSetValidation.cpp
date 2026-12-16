@@ -2,21 +2,26 @@
 
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
+#include "LevelGen/LevelBiome.h"
+#include "LevelGen/Rooms/LevelRoomStyle.h"
+#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
+#include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelCoreValidation.h"
+
+#include "LevelGen/Tiles/LevelSlots.h"
 #include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 #include "Misc/DataValidation.h"
 
 namespace LevelTileSetValidationPrivate
 {
-	/** Every piece of the builder has one of these; railings, grates and niches have grey defaults or are optional. */
-	const ELevelTileRole RequiredRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Ramp, ELevelTileRole::Wall, ELevelTileRole::Doorway,
-		ELevelTileRole::Stripe, ELevelTileRole::DoorStripe, ELevelTileRole::Chamfer};
-
-	const ELevelTileRole AllRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Ramp, ELevelTileRole::Wall, ELevelTileRole::Doorway,
-		ELevelTileRole::Stripe, ELevelTileRole::DoorStripe, ELevelTileRole::Chamfer, ELevelTileRole::Railing, ELevelTileRole::Grate,
-		ELevelTileRole::Niche, ELevelTileRole::Decor, ELevelTileRole::Pillar, ELevelTileRole::WallNiche, ELevelTileRole::Core,
-		ELevelTileRole::SpawnPoint, ELevelTileRole::RewardPoint, ELevelTileRole::CornerDecor};
+	/** The roles every room is built of; what only arenas need is checked per style (CheckStyle). */
+	const ELevelTileRole RequiredRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
+		ELevelTileRole::Chamfer};
 
 	FString GetRoleName(const ELevelTileRole Role)
 	{
@@ -25,19 +30,36 @@ namespace LevelTileSetValidationPrivate
 
 	bool HasGeneralTile(const ULevelTileSet& Set, const ELevelTileRole Role)
 	{
-		return Set.Tiles.ContainsByPredicate([Role](const ULevelTile* Tile)
+		const FLevelTileSetRole* Group = Set.Roles.FindByPredicate([Role](const FLevelTileSetRole& Candidate) { return Candidate.Role == Role; });
+		return Group && Group->Entries.ContainsByPredicate([](const FLevelTileSetEntry& Entry) { return Entry.Tile && Entry.Weight > 0.f; });
+	}
+
+	/** An arena's reward may be opened by a puzzle: its lamps need a slot at the reward (BiomeSettings R19). */
+	void CheckRewardLamps(const ULevelArenaStyle& Style, TArray<FLevelTileIssue>& Issues)
+	{
+		for (const ELevelTileRole Role : {ELevelTileRole::RewardPoint, ELevelTileRole::Core})
 		{
-			return Tile && Tile->Role == Role && Tile->Weight > 0.f && Tile->RoomKinds.IsEmpty() && Tile->Layers == 0;
-		});
+			const FLevelTileSetRole* Group = Style.TileSet->FindRole(Role);
+			for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
+			{
+				const UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr;
+				if (Prefab && !LevelTilePoints::Collect(Prefab).Rewards.IsEmpty() && !LevelSlots::Collect(Prefab).ContainsByPredicate(
+					[](const FLevelTileSlot& Slot) { return Slot.Accepts(ELevelSlotKind::Lamps); }))
+				{
+					Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: %s has a reward point but no lamp slot; puzzles for its rewards are left out."),
+						*Style.GetName(), *Entry.Tile->GetName())});
+				}
+			}
+		}
 	}
 
 	/** Colour parameters the theme sets. */
-	TArray<FName> GetSetColors(const FLevelVisualTheme& Theme)
+	TArray<FName> GetSetColors(const FLevelThemeColors& Theme)
 	{
 		TArray<FName> Names;
-		if (Theme.bBaseColor) { Names.Add(FLevelVisualTheme::BaseParameter); }
-		if (Theme.bAccentColor) { Names.Add(FLevelVisualTheme::AccentParameter); }
-		if (Theme.bEmissiveColor) { Names.Add(FLevelVisualTheme::EmissiveParameter); }
+		if (Theme.bBaseColor) { Names.Add(FLevelThemeColors::BaseParameter); }
+		if (Theme.bAccentColor) { Names.Add(FLevelThemeColors::AccentParameter); }
+		if (Theme.bEmissiveColor) { Names.Add(FLevelThemeColors::EmissiveParameter); }
 		return Names;
 	}
 }
@@ -46,10 +68,29 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 {
 	using namespace LevelTileSetValidationPrivate;
 	TArray<FLevelTileIssue> Issues;
-	const int32 Empty = Set.Tiles.FilterByPredicate([](const ULevelTile* Tile) { return Tile == nullptr; }).Num();
+	int32 Empty = 0;
+	for (const FLevelTileSetRole& Role : Set.Roles)
+	{
+		Empty += Role.Entries.FilterByPredicate([](const FLevelTileSetEntry& Entry) { return !Entry.Tile; }).Num();
+		for (const FLevelTileSetEntry& Entry : Role.Entries)
+		{
+			if (Entry.Tile && Entry.Weight <= 0.f)
+			{
+				Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s has weight 0 and is never picked."), *Entry.Tile->GetName())});
+			}
+		}
+	}
+	for (const FLevelSlotObjectEntry& Entry : Set.SlotObjects)
+	{
+		Empty += Entry.Object ? 0 : 1;
+		if (Entry.Object && Entry.Weight <= 0.f)
+		{
+			Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s has weight 0 and is never picked."), *Entry.Object->GetName())});
+		}
+	}
 	if (Empty > 0)
 	{
-		Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%d empty entries in Tiles."), Empty)});
+		Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%d empty entries in role groups."), Empty)});
 	}
 	TArray<FString> Missing;
 	for (const ELevelTileRole Role : RequiredRoles)
@@ -59,41 +100,89 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 			Missing.Add(GetRoleName(Role));
 		}
 	}
-	// Enemies appear only at spawn points (LevelGenerationRules B6), of the spawn tiles: without one the grey hatch stands in.
-	if (!Set.Tiles.ContainsByPredicate([](const ULevelTile* Tile) { return Tile && Tile->Role == ELevelTileRole::SpawnPoint && Tile->Weight > 0.f; }))
-	{
-		Issues.Add({ELevelTileIssueSeverity::Warning, TEXT("No Spawn Point tile: enemies appear from the grey spawn hatch on arenas (LevelGenerationRules B4a).")});
-	}
 	if (!Missing.IsEmpty())
 	{
 		Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(
-			TEXT("No general tile (without filters) for %s: such pieces come from the biome's fields."), *FString::Join(Missing, TEXT(", ")))});
+			TEXT("No usable tile for %s: such pieces are left out of rooms of this set."), *FString::Join(Missing, TEXT(", ")))});
 	}
 	return Issues;
 }
 
-TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelTileStyle& Style)
+TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& Style)
+{
+	using namespace LevelTileSetValidationPrivate;
+	if (!Style.TileSet)
+	{
+		return {{ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s has no tile set: its rooms cannot be built."), *Style.GetName())}};
+	}
+	TArray<ELevelTileRole> Roles = {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Chamfer,
+		ELevelTileRole::Elevator, ELevelTileRole::Door};
+	if (Style.IsA<ULevelElevatorStyle>())
+	{
+		Roles.Add(ELevelTileRole::ElevatorCab);
+	}
+	// Reward rooms hang off arenas and corridors: both host puzzles and mechanisms.
+	TArray<FLevelTileIssue> Issues;
+	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
+	{
+		const bool bUsed = Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>();
+		if (bUsed && !LevelSlotObjects::HasObject(*Style.TileSet, Kind))
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: no usable %s slot object in %s; its slots stay empty."),
+				*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName())});
+		}
+	}
+	if (Style.IsA<ULevelShopStyle>())
+	{
+		Roles.Add(ELevelTileRole::ShopOffer);
+	}
+	else if (!Style.IsA<ULevelCorridorStyle>() && !Style.IsA<ULevelElevatorStyle>())
+	{
+		// Arenas and reward rooms: rewards are given out at reward points (R17); a bonus elevator's by its exit.
+		Roles.Add(ELevelTileRole::RewardPoint);
+	}
+	if (const ULevelArenaStyle* Arena = Cast<ULevelArenaStyle>(&Style))
+	{
+		CheckRewardLamps(*Arena, Issues);
+		// Only arenas fight, and every arena does: enemies come from the spawn tiles (BiomeSettings R6a, R6b).
+		Roles.Append({ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::SpawnPoint});
+		if (!Arena->Encounter)
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s has no encounter: its arenas have no enemies."), *Style.GetName())});
+		}
+	}
+	else if (HasGeneralTile(*Style.TileSet, ELevelTileRole::SpawnPoint))
+	{
+		Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s: the %s tiles of %s are never placed, only arenas fight."),
+			*Style.GetName(), *GetRoleName(ELevelTileRole::SpawnPoint), *Style.TileSet->GetName())});
+	}
+	for (const ELevelTileRole Role : Roles)
+	{
+		if (!HasGeneralTile(*Style.TileSet, Role))
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: no usable %s tile in %s; such pieces are left out of its rooms."),
+				*Style.GetName(), *GetRoleName(Role), *Style.TileSet->GetName())});
+		}
+	}
+	return Issues;
+}
+
+TArray<FLevelTileIssue> LevelTileValidation::CheckTheme(const ULevelTheme& Theme)
 {
 	using namespace LevelTileSetValidationPrivate;
 	TArray<FLevelTileIssue> Issues;
-	const TArray<FName> Colors = GetSetColors(Style.Theme);
-	TSet<const UMaterialInterface*> Checked;
-	for (const ELevelTileRole Role : AllRoles)
+	const UMaterialInterface* Material = Theme.ThemeMaterial.LoadSynchronous();
+	if (!Material)
 	{
-		const UMaterialInterface* Material = Style.Theme.GetMaterial(Role).LoadSynchronous();
-		if (!Material || Checked.Contains(Material))
+		return Issues;
+	}
+	for (const FName Color : GetSetColors(Theme.Colors))
+	{
+		FLinearColor Value;
+		if (!Material->GetVectorParameterValue(FHashedMaterialParameterInfo(Color), Value))
 		{
-			continue;
-		}
-		Checked.Add(Material);
-		for (const FName Color : Colors)
-		{
-			FLinearColor Value;
-			if (!Material->GetVectorParameterValue(FHashedMaterialParameterInfo(Color), Value))
-			{
-				Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("Material %s (%s) has no vector parameter %s: the style's colour does not reach it."),
-					*Material->GetName(), *GetRoleName(Role), *Color.ToString())});
-			}
+			Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("Material %s has no vector parameter %s: the theme's colour does not reach it."),
+				*Material->GetName(), *Color.ToString())});
 		}
 	}
 	return Issues;
@@ -125,8 +214,49 @@ EDataValidationResult ULevelTileSet::IsDataValid(FDataValidationContext& Context
 	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckSet(*this), Context));
 }
 
-EDataValidationResult ULevelTileStyle::IsDataValid(FDataValidationContext& Context) const
+EDataValidationResult ULevelRoomStyle::IsDataValid(FDataValidationContext& Context) const
 {
 	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckStyle(*this), Context));
 }
+
+EDataValidationResult ULevelTheme::IsDataValid(FDataValidationContext& Context) const
+{
+	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckTheme(*this), Context));
+}
 #endif
+
+TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome)
+{
+	TArray<FLevelTileIssue> Issues;
+	for (const ULevelRoomStyle* Style : {static_cast<const ULevelRoomStyle*>(Biome.Rooms.ShopStyle.Get()), Biome.Rooms.RewardRoomStyle.Get()})
+	{
+		if (Style && Style->TileSet)
+		{
+			Issues.Append(LevelCoreValidation::CheckRewardCores(*Style->TileSet));
+		}
+	}
+	// Exits are tiles of the elevator style only (BiomeSettings T5), and the only way out of a level.
+	const ULevelRoomStyle* Elevator = Biome.Rooms.ElevatorStyle.Get();
+	const FLevelTileSetRole* ElevatorExits = Elevator && Elevator->TileSet ? Elevator->TileSet->FindRole(ELevelTileRole::Exit) : nullptr;
+	if (!ElevatorExits || ElevatorExits->Entries.IsEmpty())
+	{
+		Issues.Add({ELevelTileIssueSeverity::Error, TEXT("The elevator style's tile set has no Exit tile: the level has no exits.")});
+	}
+	TArray<const ULevelRoomStyle*> Others = {Biome.Rooms.CorridorStyle.Get(), Biome.Rooms.ShopStyle.Get(), Biome.Rooms.RewardRoomStyle.Get()};
+	for (const TArray<FLevelArenaStyleEntry>* List : {&Biome.Rooms.BigArenaStyles, &Biome.Rooms.SmallArenaStyles})
+	{
+		for (const FLevelArenaStyleEntry& Entry : *List)
+		{
+			Others.AddUnique(Entry.Style);
+		}
+	}
+	for (const ULevelRoomStyle* Style : Others)
+	{
+		const FLevelTileSetRole* Exits = Style && Style->TileSet ? Style->TileSet->FindRole(ELevelTileRole::Exit) : nullptr;
+		if (Exits && !Exits->Entries.IsEmpty())
+		{
+			Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s: Exit tiles belong to the elevator style only; they are never used here."), *Style->GetName())});
+		}
+	}
+	return Issues;
+}

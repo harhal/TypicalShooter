@@ -11,7 +11,7 @@
 #include "Kismet2/KismetEditorUtilities.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
-#include "LevelGen/Tiles/LevelTriggerSlotComponent.h"
+#include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "UObject/Package.h"
 
 namespace LevelCoresCollectPointsTest
@@ -41,7 +41,7 @@ bool FLevelCoresCollectPointsTest::RunTest(const FString& Parameters)
 	Podium->AddChildNode(AddNode(*Blueprint, ULevelRewardPointComponent::StaticClass(), TEXT("Reward"), FTransform(FVector(0.0, 0.0, 10.0))));
 	Root->AddChildNode(AddNode(*Blueprint, ULevelSpawnPointComponent::StaticClass(), TEXT("HatchA"), FTransform(FVector(-200.0, 0.0, 0.0))));
 	Root->AddChildNode(AddNode(*Blueprint, ULevelSpawnPointComponent::StaticClass(), TEXT("HatchB"), FTransform(FVector(0.0, 200.0, 0.0))));
-	Root->AddChildNode(AddNode(*Blueprint, ULevelTriggerSlotComponent::StaticClass(), TEXT("Slot"), FTransform::Identity));
+	Root->AddChildNode(AddNode(*Blueprint, ULevelSlotComponent::StaticClass(), TEXT("Slot"), FTransform::Identity));
 	FKismetEditorUtilities::CompileBlueprint(Blueprint);
 
 	const FLevelTilePoints Points = LevelTilePoints::Collect(Blueprint->GeneratedClass);

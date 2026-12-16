@@ -4,12 +4,13 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "LevelGen/GreyBox/LevelGreyStripe.h"
+#include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
 #include "Materials/Material.h"
 
@@ -36,7 +37,7 @@ bool FLevelTileEditorTileSceneTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTileEditorSceneTest;
 	FLevelTileEditorScene Scene;
-	Scene.ShowTile(MakeTile(ELevelTileRole::Stripe, ALevelGreyStripe::StaticClass()), nullptr, ELevelRoomKind::Corridor, 1);
+	Scene.ShowTile(MakeTile(ELevelTileRole::Cover, ALevelCover::StaticClass()), nullptr, ELevelRoomKind::Corridor, 1);
 
 	const ALevelTilePreview* Preview = Scene.GetTilePreview();
 	if (!TestNotNull(TEXT("A tile preview in the scene"), Preview))
@@ -45,13 +46,13 @@ bool FLevelTileEditorTileSceneTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("... in the scene's own world"), Preview->GetWorld() == Scene.GetWorld());
 	const AActor* Shown = Preview->GetPrefabActor();
-	TestTrue(TEXT("The prefab is shown"), Shown && Shown->IsA<ALevelGreyStripe>());
+	TestTrue(TEXT("The prefab is shown"), Shown && Shown->IsA<ALevelCover>());
 	TestTrue(TEXT("A fitting tile has no issues"), Scene.GetIssues().IsEmpty());
 	TestTrue(TEXT("The camera has something to frame"), Scene.GetBounds().IsValid != 0);
 	TestNull(TEXT("No style preview"), Scene.GetStylePreview());
 
-	Scene.ShowTile(MakeTile(ELevelTileRole::Floor, ALevelGreyStripe::StaticClass()), nullptr, ELevelRoomKind::Corridor, 1);
-	TestTrue(TEXT("A stripe as a floor: errors with their severity"), HasError(Scene.GetIssues()));
+	Scene.ShowTile(MakeTile(ELevelTileRole::Floor, ALevelGreyChamfer::StaticClass()), nullptr, ELevelRoomKind::Corridor, 1);
+	TestTrue(TEXT("A chamfer as a floor: errors with their severity"), HasError(Scene.GetIssues()));
 	TestTrue(TEXT("... the same preview is reused"), Scene.GetTilePreview() == Preview);
 
 	Scene.ShowTile(nullptr, nullptr, ELevelRoomKind::Corridor, 1);
@@ -60,20 +61,20 @@ bool FLevelTileEditorTileSceneTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorStyleSceneTest, "TypicalShooter.LevelTileEditor.StyleScene", LevelTileEditorSceneTest::Flags)
-bool FLevelTileEditorStyleSceneTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorThemeSceneTest, "TypicalShooter.LevelTileEditor.ThemeScene", LevelTileEditorSceneTest::Flags)
+bool FLevelTileEditorThemeSceneTest::RunTest(const FString& Parameters)
 {
 	const ULevelTileSet* Set = LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"));
 	if (!TestNotNull(TEXT("Grey tile set"), Set))
 	{
 		return false;
 	}
-	ULevelTileStyle* Style = NewObject<ULevelTileStyle>();
-	Style->Theme.WallMaterial = NewObject<UMaterial>();
-	Style->Theme.bBaseColor = true;
+	ULevelTheme* Theme = NewObject<ULevelTheme>();
+	Theme->ThemeMaterial = NewObject<UMaterial>();
+	Theme->Colors.bBaseColor = true;
 
 	FLevelTileEditorScene Scene;
-	Scene.ShowStyle(Style, Set, nullptr);
+	Scene.ShowTheme(Theme, Set, nullptr);
 	const ALevelStylePreview* Preview = Scene.GetStylePreview();
 	if (!TestNotNull(TEXT("A style preview in the scene"), Preview))
 	{
@@ -81,13 +82,13 @@ bool FLevelTileEditorStyleSceneTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("... in the scene's own world"), Preview->GetWorld() == Scene.GetWorld());
 	TestTrue(TEXT("The mini layout is built"), Preview->GetPieces().Num() > 50);
-	TestEqual(TEXT("The style's issues"), Scene.GetIssues().Num(), LevelTileValidation::CheckStyle(*Style).Num());
-	TestTrue(TEXT("... a colour its wall material cannot take"), Scene.GetIssues().Num() > 0);
+	TestEqual(TEXT("The theme's issues"), Scene.GetIssues().Num(), LevelTileValidation::CheckTheme(*Theme).Num());
+	TestTrue(TEXT("... a colour its master material cannot take"), Scene.GetIssues().Num() > 0);
 	TestTrue(TEXT("The camera has something to frame"), Scene.GetBounds().IsValid != 0);
 	TestNull(TEXT("No tile preview"), Scene.GetTilePreview());
 
 	Scene.ShowTile(nullptr, nullptr, ELevelRoomKind::Corridor, 1);
-	TestNull(TEXT("Showing a tile takes the style preview away"), Scene.GetStylePreview());
+	TestNull(TEXT("Showing a tile takes the theme preview away"), Scene.GetStylePreview());
 	return true;
 }
 

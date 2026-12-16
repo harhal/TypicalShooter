@@ -23,9 +23,9 @@ UClass* LevelTilePrefabs::GetParentClass(const ULevelTile& Tile, const ULevelTil
 	{
 		return nullptr;
 	}
-	for (const ULevelTile* Candidate : Template->Tiles)
+	for (const ULevelTile* Candidate : Template->GetTiles())
 	{
-		const bool bGeneral = Candidate && Candidate->Role == Tile.Role && Candidate->RoomKinds.IsEmpty() && Candidate->Layers == 0 && Candidate->Weight > 0.f;
+		const bool bGeneral = Candidate && Candidate->Role == Tile.Role;
 		if (bGeneral && !Candidate->Prefab.IsNull())
 		{
 			return Candidate->Prefab.LoadSynchronous();

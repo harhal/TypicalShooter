@@ -67,10 +67,6 @@ struct TYPICALSHOOTER_API FLevelParams
 	UPROPERTY(BlueprintReadOnly, Category = "Level")
 	bool bEndsRun = false;
 
-	/** Loot of the reward containers (overrides the biome's table there); none = the biome's loot only. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
-	TObjectPtr<const ULootTable> RewardTable;
-
 	/** Shown on the exit leading here (interaction list, sign). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level")
 	FText RewardName;

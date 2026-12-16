@@ -3,7 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/CollisionProfile.h"
 #include "Engine/StaticMesh.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "GameFramework/GameStateBase.h"
 #include "Materials/MaterialInterface.h"
@@ -125,8 +125,8 @@ void ALevelElevatorCab::BeginPlay()
 		return;
 	}
 	UMaterialInstanceDynamic* Glow = UMaterialInstanceDynamic::Create(Material, this);
-	Glow->SetVectorParameterValue(FLevelVisualTheme::AccentParameter, BarColor);
-	Glow->SetVectorParameterValue(FLevelVisualTheme::EmissiveParameter, BarColor);
+	Glow->SetVectorParameterValue(FLevelThemeColors::AccentParameter, BarColor);
+	Glow->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, BarColor);
 	for (UStaticMeshComponent* Bar : TubeBars)
 	{
 		Bar->SetMaterial(0, Glow);

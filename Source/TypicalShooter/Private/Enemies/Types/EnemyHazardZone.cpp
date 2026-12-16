@@ -6,7 +6,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/ShootingTags.h"
@@ -151,7 +151,7 @@ void AEnemyHazardZone::UpdateCircle() const
 	if (CircleMaterial)
 	{
 		const FLinearColor Color = HudStyle::Color(EHudColor::Danger);
-		CircleMaterial->SetVectorParameterValue(FLevelVisualTheme::AccentParameter, Color);
-		CircleMaterial->SetVectorParameterValue(FLevelVisualTheme::EmissiveParameter, Color * (bBurning ? BurnGlow : MarkGlow));
+		CircleMaterial->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Color);
+		CircleMaterial->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, Color * (bBurning ? BurnGlow : MarkGlow));
 	}
 }

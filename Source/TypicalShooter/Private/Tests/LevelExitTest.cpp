@@ -7,6 +7,7 @@
 #include "Components/TextRenderComponent.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
+#include "UI/Style/HudStyle.h"
 #include "LevelGen/LevelSeeds.h"
 #include "Tests/ShootingTestFixture.h"
 
@@ -36,7 +37,6 @@ bool FLevelExitSignTest::RunTest(const FString& Parameters)
 	using namespace LevelExitTest;
 	const ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Furnace = MakeBiome(TEXT("Furnace"));
-	Furnace->SignColor = FLinearColor(1.f, 0.3f, 0.1f);
 
 	ALevelExit* Exit = Fixture.World->SpawnActorDeferred<ALevelExit>(ALevelExit::StaticClass(), FTransform::Identity);
 	Exit->SetNextParams(MakeParams(Furnace, TEXT("Weapons")));
@@ -50,7 +50,8 @@ bool FLevelExitSignTest::RunTest(const FString& Parameters)
 	const FString Text = Sign->Text.ToString();
 	TestTrue(TEXT("The sign names the destination biome"), Text.Contains(TEXT("Furnace")));
 	TestTrue(TEXT("The sign names the reward"), Text.Contains(TEXT("Weapons")));
-	TestTrue(TEXT("Biome colour"), Sign->TextRenderColor == Furnace->SignColor.ToFColor(true));
+	TestTrue(TEXT("The interactive HUD colour (the biome icon comes later, BiomeSettings R2)"),
+		Sign->TextRenderColor == HudStyle::Color(EHudColor::Interactive).ToFColor(true));
 	TestTrue(TEXT("Visible while the exit is closed"), Sign->IsVisible() && !Sign->bHiddenInGame);
 	TestTrue(TEXT("Hangs above the door"), Sign->GetRelativeLocation().Z > Exit->DoorSize.Y);
 	TestTrue(TEXT("Faces into the level (-X)"), FMath::IsNearlyEqual(FMath::Abs(FRotator::NormalizeAxis(Sign->GetRelativeRotation().Yaw)), 180.0, 0.1));

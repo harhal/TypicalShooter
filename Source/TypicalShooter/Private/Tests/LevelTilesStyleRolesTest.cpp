@@ -1,0 +1,123 @@
+// A room style must have a tile for every role its rooms are built of (BiomeSettings R8): a missing role is an error of
+// the style (IsDataValid, -run=ValidateLevelTiles); arenas also need cover. In a level the piece is left out with a warning.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
+#include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelTileTestActors.h"
+#include "LevelGen/Tiles/LevelTileValidation.h"
+#include "Misc/DataValidation.h"
+
+namespace LevelTilesStyleRolesTest
+{
+	void AddTile(ULevelTileSet& Set, const ELevelTileRole Role)
+	{
+		ULevelTile* Tile = NewObject<ULevelTile>();
+		Tile->Role = Role;
+		Tile->Prefab = AActor::StaticClass();
+		Set.AddTile(Tile);
+	}
+
+	bool HasError(const TArray<FLevelTileIssue>& Issues, const TCHAR* Text)
+	{
+		return Issues.ContainsByPredicate([Text](const FLevelTileIssue& Issue)
+		{
+			return Issue.Severity == ELevelTileIssueSeverity::Error && Issue.Message.Contains(Text);
+		});
+	}
+
+	int32 CountErrors(const TArray<FLevelTileIssue>& Issues)
+	{
+		return Issues.FilterByPredicate([](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Error; }).Num();
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesStyleRolesTest, "TypicalShooter.LevelTiles.StyleRoles",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelTilesStyleRolesTest;
+	ULevelCorridorStyle* Corridor = NewObject<ULevelCorridorStyle>();
+	TestTrue(TEXT("No tile set: an error"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("tile set")));
+
+	ULevelTileSet* Set = NewObject<ULevelTileSet>();
+	AddTile(*Set, ELevelTileRole::Floor);
+	AddTile(*Set, ELevelTileRole::Wall);
+	Corridor->TileSet = Set;
+	TArray<FLevelTileIssue> Issues = LevelTileValidation::CheckStyle(*Corridor);
+	for (const FLevelTileIssue& Issue : Issues)
+	{
+		AddInfo(Issue.Message);
+	}
+	TestTrue(TEXT("No doorway tile: an error"), HasError(Issues, TEXT("Doorway")));
+	TestTrue(TEXT("... chamfer"), HasError(Issues, TEXT("Chamfer")));
+	TestTrue(TEXT("... elevator (stairs, ramps)"), HasError(Issues, TEXT("Elevator")));
+	TestFalse(TEXT("Floor is there"), HasError(Issues, TEXT("Floor")));
+	TestFalse(TEXT("A corridor needs no cover"), HasError(Issues, TEXT("Cover")));
+	FDataValidationContext Context;
+	TestEqual(TEXT("IsDataValid reports it"), Corridor->IsDataValid(Context), EDataValidationResult::Invalid);
+
+	AddTile(*Set, ELevelTileRole::Doorway);
+	AddTile(*Set, ELevelTileRole::Chamfer);
+	AddTile(*Set, ELevelTileRole::Elevator);
+	TestTrue(TEXT("Every style needs doors"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("Door tile")));
+	AddTile(*Set, ELevelTileRole::Door);
+	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
+	{
+		const FString Name = LevelSlotObjects::GetKindName(Kind) + TEXT(" slot object");
+		TestTrue(TEXT("A corridor hosts puzzles and mechanisms: ") + Name, HasError(LevelTileValidation::CheckStyle(*Corridor), *Name));
+		ULevelSlotObject* Object = NewObject<ULevelSlotObject>();
+		Object->Kind = Kind;
+		Set->AddSlotObject(Object);
+	}
+	TestEqual(TEXT("All the corridor's roles, no container: valid"), CountErrors(LevelTileValidation::CheckStyle(*Corridor)), 0);
+
+	ULevelShopStyle* Shop = NewObject<ULevelShopStyle>();
+	Shop->TileSet = Set;
+	TestTrue(TEXT("A shop needs offers"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("ShopOffer")));
+
+	ULevelElevatorStyle* Elevator = NewObject<ULevelElevatorStyle>();
+	Elevator->TileSet = Set;
+	TestTrue(TEXT("An elevator needs a cab"), HasError(LevelTileValidation::CheckStyle(*Elevator), TEXT("ElevatorCab")));
+	AddTile(*Set, ELevelTileRole::ElevatorCab);
+	TestEqual(TEXT("... then it is valid (its reward is given out by the exit)"), CountErrors(LevelTileValidation::CheckStyle(*Elevator)), 0);
+
+	ULevelRoomStyle* RewardRoom = NewObject<ULevelRoomStyle>();
+	RewardRoom->TileSet = Set;
+	TestTrue(TEXT("A reward room needs a reward point"), HasError(LevelTileValidation::CheckStyle(*RewardRoom), TEXT("RewardPoint")));
+
+	ULevelArenaStyle* Arena = NewObject<ULevelArenaStyle>();
+	Arena->TileSet = Set;
+	TestTrue(TEXT("An arena needs a reward point"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("RewardPoint")));
+	AddTile(*Set, ELevelTileRole::RewardPoint);
+	TestTrue(TEXT("An arena needs cover"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("Cover")));
+	AddTile(*Set, ELevelTileRole::Cover);
+	TestTrue(TEXT("An arena needs pillars"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("Pillar")));
+	AddTile(*Set, ELevelTileRole::Pillar);
+	TestTrue(TEXT("An arena needs a spawn point tile"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("SpawnPoint")));
+	TestTrue(TEXT("An arena needs an encounter"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("encounter")));
+	TestFalse(TEXT("A corridor needs no encounter"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("encounter")));
+	AddTile(*Set, ELevelTileRole::SpawnPoint);
+	Arena->Encounter = NewObject<ULevelEncounter>();
+	TestEqual(TEXT("... then it is valid"), CountErrors(LevelTileValidation::CheckStyle(*Arena)), 0);
+	ULevelTile* Podium = NewObject<ULevelTile>();
+	Podium->Role = ELevelTileRole::RewardPoint;
+	Podium->Prefab = ALevelTileTestBarePodium::StaticClass();
+	Set->AddTile(Podium);
+	TestTrue(TEXT("A reward point needs a slot for its puzzle's lamps"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("lamp slot")));
+	Podium->Prefab = ALevelTileTestSlotPodium::StaticClass();
+	TestEqual(TEXT("... with one it is valid"), CountErrors(LevelTileValidation::CheckStyle(*Arena)), 0);
+	TestTrue(TEXT("A spawn point tile in a corridor's set is never placed: a warning"), LevelTileValidation::CheckStyle(*Corridor).ContainsByPredicate(
+		[](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Warning && Issue.Message.Contains(TEXT("SpawnPoint")); }));
+	return true;
+}
+
+#endif

@@ -1,4 +1,4 @@
-// Tests for the lamp rows of mechanisms, shop offers, lifts and bonus elevators (StateIndicators R5, R6).
+// Tests for the lamp rows of mechanisms, shop offers and bonus elevators (StateIndicators R5, R6).
 
 #include "Misc/AutomationTest.h"
 
@@ -7,7 +7,6 @@
 #include "InventoryComponent.h"
 #include "ShootingTestFixture.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
-#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "PowerGrid/PowerSourceItems.h"
 #include "Shop/JunkItems.h"
@@ -43,18 +42,6 @@ bool FStateIndicatorsObjectsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("An offer waits for payment: no power"), Shows(Offer->GetIndicator(), S::NoPower));
 	Offer->InventoryComponent->AddItem(JunkItems::Make(EJunkKind::Scrap), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("Sold: working"), Offer->IsSold() && Shows(Offer->GetIndicator(), S::Working));
-
-	const FTransform LiftAt(FVector(2000.f, 0.f, 0.f));
-	ALevelLift* Lift = World.SpawnActorDeferred<ALevelLift>(ALevelLift::StaticClass(), LiftAt);
-	Lift->SetOpenings(1 << 0, 1 << 3);
-	Lift->FinishSpawning(LiftAt);
-	const TArray<UStateIndicatorComponent*> LiftRows = Lift->GetIndicators();
-	TestTrue(TEXT("A lift: a working row per floor"), LiftRows.Num() == 2 && Shows(LiftRows[0], S::Working) && Shows(LiftRows[1], S::Working));
-	if (LiftRows.Num() == 2)
-	{
-		TestTrue(TEXT("The lower row at the lower opening (face 0 = +X)"), LiftRows[0]->GetRelativeLocation().X > 0.f && LiftRows[0]->GetRelativeLocation().Z < Lift->Rise);
-		TestTrue(TEXT("The upper row at the upper opening (face 3 = -X)"), LiftRows[1]->GetRelativeLocation().X < 0.f && LiftRows[1]->GetRelativeLocation().Z > Lift->Rise);
-	}
 
 	ALevelBonusElevator* Elevator = World.SpawnActor<ALevelBonusElevator>(FVector(-2000.f, 0.f, 0.f), FRotator::ZeroRotator);
 	TestTrue(TEXT("Bonus elevators replicate (their state shows on clients)"), Elevator->GetIsReplicated());

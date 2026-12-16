@@ -5,7 +5,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/GameStateBase.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
 #include "UI/Style/HudStyle.h"
@@ -176,8 +176,8 @@ void UEnemyTelegraphComponent::UpdateMarker() const
 	if (MarkerMaterial)
 	{
 		const FLinearColor Color = HudStyle::Color(MarkerColor);
-		MarkerMaterial->SetVectorParameterValue(FLevelVisualTheme::AccentParameter, Color);
-		MarkerMaterial->SetVectorParameterValue(FLevelVisualTheme::EmissiveParameter,
+		MarkerMaterial->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Color);
+		MarkerMaterial->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter,
 			Color * FMath::Lerp(EnemyTelegraphLook::Glow, EnemyTelegraphLook::EndGlow, Progress));
 	}
 }

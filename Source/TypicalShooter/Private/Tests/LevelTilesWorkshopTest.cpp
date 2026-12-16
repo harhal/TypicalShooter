@@ -56,7 +56,7 @@ bool FLevelTilesWorkshopTest::RunTest(const FString& Parameters)
 			TestTrue(FString::Printf(TEXT("%s has no issues: %s"), *It->GetActorLabel(), *FString::Join(It->Issues, TEXT("; "))), It->Issues.IsEmpty());
 		}
 		TestEqual(TEXT("Both biomes"), StylePreviews, 2);
-		TestTrue(TEXT("A preview per tile of the set"), Set && TilePreviews == Set->Tiles.Num());
+		TestTrue(TEXT("A preview per tile of the set"), Set && TilePreviews == Set->GetTiles().Num());
 		if (FApp::CanEverRender())
 		{
 			SceneShotTest::SaveShot(*World, *this, FVector(-2500.0, -3500.0, 3200.0), FVector(1800.0, 600.0, 0.0), TEXT("LevelTilesWorkshop_Style"));

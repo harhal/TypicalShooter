@@ -4,7 +4,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace EnemyWeakSpotSparksLook
@@ -67,8 +67,8 @@ void AEnemyWeakSpotSparks::Build(const FLinearColor& Color)
 		Piece->RegisterComponent();
 		if (UMaterialInstanceDynamic* Mid = Material ? Piece->CreateDynamicMaterialInstance(0, Material) : nullptr)
 		{
-			Mid->SetVectorParameterValue(FLevelVisualTheme::AccentParameter, Color);
-			Mid->SetVectorParameterValue(FLevelVisualTheme::EmissiveParameter, Color * EnemyWeakSpotSparksLook::Glow);
+			Mid->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Color);
+			Mid->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, Color * EnemyWeakSpotSparksLook::Glow);
 		}
 		Pieces.Add(Piece);
 		Velocities.Add((FMath::VRand() + FVector(0.f, 0.f, 0.5f)).GetSafeNormal() * EnemyWeakSpotSparksLook::Speed);

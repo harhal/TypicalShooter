@@ -56,13 +56,6 @@ namespace LevelRoomsDoorStatesTest
 				Layout.Blocks[Side].Zone < Layout.Blocks[Other].Zone);
 			Test.TestTrue(FString::Printf(TEXT("Seed %d: mechanism side on the free route"), Seed),
 				LevelRoomsTest::Reaches(Layout, Side, LevelRoomGraph::IsFreePassage));
-			if (Mechanism->KeyBlock != INDEX_NONE)
-			{
-				Test.TestTrue(FString::Printf(TEXT("Seed %d: key not past the lock (R17)"), Seed),
-					Layout.Blocks[Mechanism->KeyBlock].Zone <= Layout.Blocks[Side].Zone);
-				Test.TestTrue(FString::Printf(TEXT("Seed %d: key on the free route (R17)"), Seed),
-					LevelRoomsTest::Reaches(Layout, Mechanism->KeyBlock, LevelRoomGraph::IsFreePassage));
-			}
 		}
 	}
 

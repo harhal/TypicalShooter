@@ -88,13 +88,9 @@ bool FLevelRoomsChamfersTest::RunTest(const FString& Parameters)
 				const FString Where = FString::Printf(TEXT("Seed %d, %s"), Seed, *Cell.ToString());
 				int32 Axis = 0;
 				bool bLower = false;
-				const bool bLift = Layout.Doors.ContainsByPredicate([&Cell](const FLevelDoor& Door)
+				if (!Layout.Blocks[Block].IsCorridor())
 				{
-					return Door.bLift && (Door.Cell == Cell || Door.GetOtherCell() == Cell);
-				});
-				if (!Layout.Blocks[Block].IsCorridor() || bLift)
-				{
-					TestTrue(Where + TEXT(": no chamfers outside corridors and in lift shafts"), Found.IsEmpty());
+					TestTrue(Where + TEXT(": no chamfers outside corridors"), Found.IsEmpty());
 				}
 				else if (FindStairs(Pieces, Cell, Axis, bLower))
 				{

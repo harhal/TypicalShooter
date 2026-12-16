@@ -2,13 +2,12 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInterface.h"
 
 ALevelGreyBox::ALevelGreyBox()
 {
 	PrimaryActorTick.bCanEverTick = false;
-	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	BoxMesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cube.Cube")));
 	Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray.MI_PrototypeGrid_Gray")));
 }
@@ -30,7 +29,16 @@ void ALevelGreyBox::RebuildGeometry()
 	}
 	BuiltComponents.Reset();
 	BuildGeometry();
-	BuildKitParts();
+	// Art kit meshes dress the plain piece; a railing or a grate stays a grey box for now.
+	if (GetVariant() == ELevelTileVariant::Default)
+	{
+		BuildKitParts();
+	}
+}
+
+void ALevelGreyBox::HandleTileContext()
+{
+	RebuildGeometry();
 }
 
 void ALevelGreyBox::BuildKitParts()
@@ -49,7 +57,7 @@ void ALevelGreyBox::BuildKitParts()
 		Component->SetRelativeTransform(Part.Transform);
 		if (Part.bKeepMaterial)
 		{
-			Component->ComponentTags.Add(FLevelVisualTheme::KeepMaterialTag);
+			Component->ComponentTags.Add(FLevelThemeColors::KeepMaterialTag);
 		}
 		AddBuiltComponent(Component);
 	}

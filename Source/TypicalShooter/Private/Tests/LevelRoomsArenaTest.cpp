@@ -10,8 +10,10 @@
 #include "ShootingTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
 #include "GameFramework/DefaultPawn.h"
+#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Tiles/LevelTilePointComponents.h"
 
 namespace LevelRoomsArenaTest
 {
@@ -56,7 +58,11 @@ bool FLevelRoomsArenaFightTest::RunTest(const FString& Parameters)
 	Arena->Waves = {Wave};
 	Arena->Doors = {Door};
 	Arena->SecretDoors = {Secret};
-	Arena->Rewards = {{Geometry.GetCellLocation(FLevelCell(1, 0, 0)), 2, 5}};
+	const ALevelGreyRewardPodium* Podium = World.SpawnActor<ALevelGreyRewardPodium>(Geometry.GetCellLocation(FLevelCell(1, 0, 0)), FRotator::ZeroRotator);
+	FLevelArenaReward& Waiting = Arena->Rewards.AddDefaulted_GetRef();
+	Waiting.Point = Podium->FindComponentByClass<ULevelRewardPointComponent>();
+	Waiting.Quality = 2;
+	Waiting.Seed = 5;
 	Arena->FirstWaveDelay = 0.5f;
 	Arena->FinishSpawning(FTransform(Geometry.GetCellLocation(FLevelCell(0, 0, 0))));
 	int32 Fights = 0;
@@ -82,7 +88,8 @@ bool FLevelRoomsArenaFightTest::RunTest(const FString& Parameters)
 	if (TestEqual(TEXT("The reward appears"), Arena->GetRewardContainers().Num(), 1))
 	{
 		const AItemsContainer* Reward = Arena->GetRewardContainers()[0];
-		TestTrue(TEXT("Reward on its cell"), Reward->GetActorLocation().Equals(Geometry.GetCellLocation(FLevelCell(1, 0, 0)), 1.f));
+		TestTrue(TEXT("Reward at its point"), Reward->GetActorLocation().Equals(Arena->Rewards[0].GetLocation(), 1.f));
+		TestTrue(TEXT("The point is activated"), Arena->Rewards[0].Point->IsActivated() && Arena->Rewards[0].Point->GetContainer() == Reward);
 		TestEqual(TEXT("Reward of its quality"), Reward->LootRarity, 2);
 	}
 	Fixture.Tick(1.f);

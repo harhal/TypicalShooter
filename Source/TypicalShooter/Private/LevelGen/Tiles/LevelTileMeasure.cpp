@@ -5,7 +5,7 @@
 #include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
-#include "LevelGen/Tiles/LevelTriggerSlots.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 
 FLevelTileMeasure LevelTileMeasure::Measure(UWorld& World, UClass& Prefab)
 {
@@ -35,7 +35,7 @@ FLevelTileMeasure LevelTileMeasure::MeasureActor(const AActor& Actor, const FTra
 		Result.bBlocksPawn |= Component->IsCollisionEnabled() && Component->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block;
 	});
 	// Points and slots from the class, as the builder reads them (LevelGenerationRules B4).
-	Result.Slots = LevelTriggerSlots::Collect(Actor.GetClass());
+	Result.Slots = LevelSlots::Collect(Actor.GetClass());
 	Result.Points = LevelTilePoints::Collect(Actor.GetClass());
 	return Result;
 }

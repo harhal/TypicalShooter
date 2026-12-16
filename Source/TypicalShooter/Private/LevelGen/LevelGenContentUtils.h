@@ -9,6 +9,7 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Engine/Blueprint.h"
 #include "Kismet2/KismetEditorUtilities.h"
+#include "LevelGen/GreyBox/LevelGreyCores.h"
 #include "UI/Style/HudAssetPackages.h"
 
 namespace LevelGenContent
@@ -46,13 +47,45 @@ namespace LevelGenContent
 	bool MakeMap(const TCHAR* Path, UClass* BuilderClass, const FVector& NavCenter, TFunctionRef<bool(AActor&)> Configure);
 }
 
+class AEnemyCharacter;
 class ULevelBiome;
+class ULevelCoreTile;
+class ULevelRoomStyle;
+class ULevelTheme;
+class ULevelSlotObject;
+class ULevelTile;
+class ULevelTileSet;
+class UMaterialInterface;
 class URunDefinition;
+enum class ELevelRoomKind : uint8;
+enum class ELevelTileRole : uint8;
+enum class ELevelSlotKind : uint8;
+
+/** The grey box room pieces (LevelRooms R14, R21) the grey tiles are made of. */
+struct FLevelGreyPieces
+{
+	TSoftClassPtr<AActor> Floor;
+	/** Elevator, wall, doorway and chamfer pieces. */
+	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> Pieces;
+	/** The puzzles' triggers and lamps (RunContent::MakePuzzlePrefabs). */
+	TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> PuzzlePieces;
+	/** A stronger BP_Enemy: the bonus elevators' boss. */
+	UClass* Boss = nullptr;
+};
+
+namespace LevelGenContent
+{
+	/** Materials laid over a style's theme by role (BiomeSettings R4). */
+	void SetMaterialOverrides(ULevelRoomStyle& Style, const TArray<TPair<ELevelTileRole, UMaterialInterface*>>& Materials);
+
+	/** The asset at Path made again as T, its properties copied from Source (a biome's style in another biome's tiles). */
+	UObject* CopyAsset(const UObject& Source, const FString& Path);
+}
 
 namespace LevelRoomsContent
 {
-	/** Fills Biome.Rooms (grey box pieces, arena waves, boss stub) and saves it. */
-	void FillBiome(ULevelBiome& Biome);
+	/** The grey box room pieces and the boss stub. */
+	FLevelGreyPieces MakePieces();
 
 	/** Creates / updates the map Lvl_Rooms: its builder plays Run (none = Biome alone). */
 	bool MakeMap(ULevelBiome& Biome, const URunDefinition* Run);
@@ -60,21 +93,41 @@ namespace LevelRoomsContent
 
 namespace RunContent
 {
+	/** The theme material and the puzzle prefabs in it: before the grey set, whose tiles they are. */
+	TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> MakePuzzlePrefabs();
+
 	/**
-	 * Over the test biome (its Rooms filled): the theme material, themes, three arena styles with grey box decor, a
-	 * second biome and DA_Run_Default (Run R18). Returns the run, nullptr on failure.
+	 * Over the test biome: the theme material, themes, the grey room styles (arena styles with grey box decor and their
+	 * encounters), a second biome and DA_Run_Default (Run R18). Returns the run, nullptr on failure.
 	 */
-	const URunDefinition* Apply(ULevelBiome& Biome);
+	const URunDefinition* Apply(ULevelBiome& Halls, const ULevelTileSet& GreySet, UClass* Boss);
 }
 
 namespace LevelTilesContent
 {
+	/** A tile per grey box piece (Tiles/DA_Tile_*), point tiles, decor, the grey cores: the set DA_TileSet_GreyRooms (LevelTiles R9). */
+	ULevelTileSet* MakeGreySet(const FLevelGreyPieces& Pieces);
+	/** The elevator set at Path (default: Tiles/DA_TileSet_Elevator_Grey) adds the location transition tile DA_Tile_Exit to
+	 *  the shared structural tiles (no cores). */
+	ULevelTileSet* MakeElevatorSet(const ULevelTileSet& Base, const FString& Path = FString());
+
+	/** A slot object (BiomeSettings R18): <Prefix><Kind>, e.g. Tiles/DA_Slot_Button. */
+	const ULevelSlotObject* MakeSlotObject(const FString& Prefix, ELevelSlotKind Kind, const TSoftClassPtr<AActor>& Prefab);
+
+	/** The grey catalogue entry whose class is (or is a parent of, for the dressed slums cores) the core's prefab. */
+	TOptional<FLevelGreyCoreEntry> FindGreyCore(const ULevelCoreTile& Core);
+
 	/**
-	 * Over the test biome and the foundry (LevelTiles R9): a tile per grey box piece of the biome (Tiles/DA_Tile_*), the set
-	 * DA_TileSet_GreyRooms on both biomes, tile styles from the biomes' and arena styles' themes (their inline themes
-	 * cleared), and the map Lvl_TileWorkshop with both style previews and a tile preview per tile (regenerated each run).
+	 * A style's own tile set at Path: Base with only the cores of the style (BiomeSettings: a style's set holds its cores) —
+	 * catalogue entries built around StyleName, or without a style of their own and of the room Kind.
 	 */
-	bool Apply(ULevelBiome& Halls);
+	ULevelTileSet* MakeStyleSet(const ULevelTileSet& Base, const FString& Path, const FString& StyleName, ELevelRoomKind Kind);
+
+	/** MakeStyleSet for a grey style: Tiles/DA_TileSet_<StyleName without DA_>. */
+	ULevelTileSet* MakeGreyStyleSet(const ULevelTileSet& Base, const FString& StyleName, ELevelRoomKind Kind);
+
+	/** Checks of the set and the themes, the map Lvl_TileWorkshop: both biomes in previews, a tile preview per tile. */
+	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome& Foundry);
 }
 
 namespace SlumsContent
@@ -83,13 +136,10 @@ namespace SlumsContent
 	bool Apply();
 }
 
-struct FLevelRoomsBiome;
-class UMaterialInterface;
-
 namespace ArenaPuzzlesContent
 {
-	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) and the puzzle prefab (lamp size) into Rooms. */
-	void Fill(FLevelRoomsBiome& Rooms, UMaterialInterface* Decor, UMaterialInterface* Lit);
+	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) and the puzzle prefab BP_ArenaPuzzle (lamp size), by slot kind. */
+	TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> Make(UMaterialInterface* Decor, UMaterialInterface* Lit);
 }
 
 #endif

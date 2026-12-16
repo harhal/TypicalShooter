@@ -1,8 +1,11 @@
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 
 #include "LevelGen/LevelSeeds.h"
+#include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
+#include "LevelGen/Rooms/LevelShopStyle.h"
 #include "Loot/LootRandom.h"
 
 namespace LevelRoomStylesImpl
@@ -19,88 +22,109 @@ namespace LevelRoomStylesImpl
 		return Index == INDEX_NONE ? nullptr : Entries[Index].Style.Get();
 	}
 
-	const ULevelArenaStyle* PickCoreStyle(const ULevelCoreTile& Core, FRandomStream& Random)
+	/** Roles built from the level's structure; the others (cover, pillars, cores, points, exits) keep their own materials. */
+	bool IsStructural(const ELevelTileRole Role)
 	{
-		TArray<float> Weights;
-		for (const FLevelCoreStyle& Entry : Core.Styles)
+		switch (Role)
 		{
-			Weights.Add(Entry.Style ? Entry.Weight : 0.f);
+		case ELevelTileRole::Floor:
+		case ELevelTileRole::Elevator:
+		case ELevelTileRole::Wall:
+		case ELevelTileRole::Doorway:
+		case ELevelTileRole::Chamfer:
+			return true;
+		default:
+			return false;
 		}
-		const int32 Index = LootRandom::PickWeightedIndex(Random, Weights);
-		return Index == INDEX_NONE ? nullptr : Core.Styles[Index].Style.Get();
 	}
 }
 
-const TArray<FLevelArenaStyleEntry>* LevelRoomStyles::GetEntries(const FLevelRoomsBiome& Biome, const ELevelRoomKind Kind)
+const TArray<FLevelArenaStyleEntry>* LevelRoomStyles::GetArenaEntries(const FLevelBiomeRooms& Rooms, const ELevelRoomKind Kind)
 {
 	switch (Kind)
 	{
-	case ELevelRoomKind::BigArena: return &Biome.BigArenaStyles;
-	case ELevelRoomKind::SmallArena: return &Biome.SmallArenaStyles;
-	case ELevelRoomKind::Normal: return &Biome.NormalRoomStyles;
-	case ELevelRoomKind::Shop: return &Biome.ShopStyles;
-	case ELevelRoomKind::Secret: return &Biome.RewardRoomStyles;
+	case ELevelRoomKind::BigArena: return &Rooms.BigArenaStyles;
+	case ELevelRoomKind::SmallArena: return &Rooms.SmallArenaStyles;
 	default: return nullptr;
 	}
 }
 
-const FLevelRoomStyleOverride* LevelRoomStyles::FindOverride(const FLevelRoomsBiome& Biome, const ULevelArenaStyle* Style)
+const ULevelRoomStyle* LevelRoomStyles::GetFixedStyle(const FLevelBiomeRooms& Rooms, const ELevelRoomKind Kind)
 {
-	return Style ? Biome.StyleOverrides.FindByPredicate([Style](const FLevelRoomStyleOverride& Override) { return Override.Style == Style; }) : nullptr;
-}
-
-FLevelVisualTheme LevelRoomStyles::GetStyleTheme(const FLevelRoomsBiome& Biome, const ULevelArenaStyle& Style)
-{
-	const FLevelRoomStyleOverride* Override = FindOverride(Biome, &Style);
-	return Override ? LevelVisualTheme::Blend(Style.GetTheme(), Override->Theme, 1.f) : Style.GetTheme();
-}
-
-FLevelVisualTheme LevelRoomStyles::GetTheme(const FLevelVisualTheme& BiomeTheme, const FLevelRoomsBiome& Biome, const ULevelArenaStyle* Style)
-{
-	if (!Style)
+	switch (Kind)
 	{
-		return BiomeTheme;
+	case ELevelRoomKind::Corridor:
+	case ELevelRoomKind::Normal:
+		return Rooms.CorridorStyle;
+	case ELevelRoomKind::Entrance:
+	case ELevelRoomKind::MainExit:
+	case ELevelRoomKind::BonusElevator:
+		return Rooms.ElevatorStyle;
+	case ELevelRoomKind::Shop: return Rooms.ShopStyle;
+	case ELevelRoomKind::Secret: return Rooms.RewardRoomStyle;
+	default: return nullptr;
 	}
-	const FLevelRoomStyleOverride* Override = FindOverride(Biome, Style);
-	const float Weight = Override && Override->bBlendWeight ? Override->BlendWeight : Style->BlendWeight;
-	return LevelVisualTheme::Blend(BiomeTheme, GetStyleTheme(Biome, *Style), Weight);
 }
 
-const ULevelTileSet* LevelRoomStyles::GetTileSet(const FLevelRoomsBiome& Biome, const ULevelArenaStyle* Style)
+const ULevelTileSet* LevelRoomStyles::GetTileSet(const ULevelRoomStyle* Style)
 {
-	const FLevelRoomStyleOverride* Override = FindOverride(Biome, Style);
-	return Override && Override->TileSet ? Override->TileSet.Get() : Style ? Style->TileSet.Get() : nullptr;
+	return Style ? Style->TileSet.Get() : nullptr;
 }
 
-TArray<const ULevelArenaStyle*> LevelRoomStyles::Pick(const FLevelRoomsBiome& Biome, const FLevelRoomLayout& Layout)
+TSoftObjectPtr<UMaterialInterface> LevelRoomStyles::GetMaterial(const ULevelTheme* Theme, const ULevelRoomStyle* Style, const ELevelTileRole Role)
 {
-	using namespace LevelRoomStylesImpl;
+	if (const FLevelMaterialOverride* Override = Style ? Style->FindMaterialOverride(Role) : nullptr)
+	{
+		return Override->Material;
+	}
+	return Theme && LevelRoomStylesImpl::IsStructural(Role) ? Theme->ThemeMaterial : TSoftObjectPtr<UMaterialInterface>();
+}
+
+TArray<const ULevelRoomStyle*> LevelRoomStyles::Pick(const FLevelBiomeRooms& Rooms, const FLevelRoomLayout& Layout)
+{
 	FRandomStream ArenaRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomArenaStyles"));
-	FRandomStream RoomRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomStyles"));
-	TArray<const ULevelArenaStyle*> Result;
+	TArray<const ULevelRoomStyle*> Result;
 	for (const FLevelBlock& Block : Layout.Blocks)
 	{
-		const TArray<FLevelArenaStyleEntry>* Entries = GetEntries(Biome, Block.Kind);
-		Result.Add(Entries ? PickEntry(*Entries, Block.IsArena() ? ArenaRandom : RoomRandom) : nullptr);
+		const TArray<FLevelArenaStyleEntry>* Entries = GetArenaEntries(Rooms, Block.Kind);
+		// The plan picked a big arena's entry already, for its height (BiomeSettings R10a).
+		if (Entries && Entries->IsValidIndex(Block.StyleEntry))
+		{
+			Result.Add((*Entries)[Block.StyleEntry].Style.Get());
+			continue;
+		}
+		Result.Add(Entries ? LevelRoomStylesImpl::PickEntry(*Entries, ArenaRandom) : GetFixedStyle(Rooms, Block.Kind));
 	}
 	return Result;
 }
 
-TArray<const ULevelArenaStyle*> LevelRoomStyles::Pick(const FLevelRoomsBiome& Biome, const FLevelRoomLayout& Layout,
-	const TArray<const ULevelCoreTile*>& BlockCores)
+TArray<FLevelRoomHeightOption> LevelRoomStyles::GetHeightOptions(const TArray<FLevelArenaStyleEntry>& Entries)
 {
-	using namespace LevelRoomStylesImpl;
-	TArray<const ULevelArenaStyle*> Result = Pick(Biome, Layout);
-	FRandomStream CoreRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomCoreStyles"));
-	for (int32 Block = 0; Block < Result.Num() && Block < BlockCores.Num(); ++Block)
+	TArray<FLevelRoomHeightOption> Options;
+	for (const FLevelArenaStyleEntry& Entry : Entries)
 	{
-		if (BlockCores[Block] && !BlockCores[Block]->Styles.IsEmpty())
+		Options.Add({Entry.Style ? Entry.Style->Height : ELevelRoomHeight::OneLayer, Entry.Style ? Entry.Weight : 0.f});
+	}
+	return Options;
+}
+
+TArray<const ULevelTileSet*> LevelRoomStyles::GetAllTileSets(const FLevelBiomeRooms& Rooms)
+{
+	TArray<const ULevelRoomStyle*> Styles = {Rooms.CorridorStyle, Rooms.ElevatorStyle, Rooms.ShopStyle, Rooms.RewardRoomStyle};
+	for (const TArray<FLevelArenaStyleEntry>* List : {&Rooms.SmallArenaStyles, &Rooms.BigArenaStyles})
+	{
+		for (const FLevelArenaStyleEntry& Entry : *List)
 		{
-			if (const ULevelArenaStyle* Style = PickCoreStyle(*BlockCores[Block], CoreRandom))
-			{
-				Result[Block] = Style;
-			}
+			Styles.Add(Entry.Style);
 		}
 	}
-	return Result;
+	TArray<const ULevelTileSet*> Sets;
+	for (const ULevelRoomStyle* Style : Styles)
+	{
+		if (const ULevelTileSet* Set = GetTileSet(Style))
+		{
+			Sets.AddUnique(Set);
+		}
+	}
+	return Sets;
 }

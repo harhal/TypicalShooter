@@ -7,7 +7,6 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
-/** How much cover the arenas get and of which kinds (LevelStructures R4). */
 /** Steps a reward's rarity rises by for what stands on the easiest way to it (LevelGenerationRules B10). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelRarityStepParams
@@ -25,8 +24,28 @@ struct TYPICALSHOOTER_API FLevelRarityStepParams
 	/** A reward room's wall to shoot through (no slots for its puzzle). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
 	int32 DestructibleWall = 1;
+
+	/** A puzzle, by its difficulty and follow-up (ArenaPuzzles R10). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity")
+	FArenaPuzzleRewardSteps Puzzle;
 };
 
+/** Big arenas over two layers: the floor and a terrace over part of it (LevelGenerationRules A5). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelTwoLayerParams
+{
+	GENERATED_BODY()
+
+	/** The terrace takes this share of the floor's cells (at least one cell, the floor keeps at least two). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Two Layers", meta = (ClampMin = 0, ClampMax = 1))
+	float TerraceShare = 0.5f;
+
+	/** Arenas with fewer floor cells get no terrace. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Two Layers", meta = (ClampMin = 3))
+	int32 MinFloorCells = 4;
+};
+
+/** How much cover the arenas get and of which kinds (LevelStructures R4). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelCoverParams
 {
@@ -83,9 +102,6 @@ struct TYPICALSHOOTER_API FLevelCoreChances
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
 	float SmallArena = 0.8f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
-	float Normal = 0.5f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
 	float Shop = 1.f;
@@ -181,9 +197,6 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
 	FLevelSizeRange CorridorLength = {2, 6};
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
-	FLevelSizeRange NormalSize = {2, 5};
-
 	/** Always with a radius 1 hex core (7 cells). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
 	FLevelSizeRange BigArenaSize = {7, 12};
@@ -191,17 +204,9 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
 	FLevelSizeRange SmallArenaSize = {3, 6};
 
-	/** Chance that a block grown from a corridor is a corridor too (otherwise a normal room). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
-	float CorridorChance = 0.5f;
-
 	/** Chance that a corridor grown from a corridor goes to another layer (stairs). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
 	float StairsChance = 0.3f;
-
-	/** Share of the stairs that are lift shafts instead of ramps (LevelStructures R2a). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
-	float LiftShare = 0.4f;
 
 	/** Chance that two touching blocks of one zone (corridor / normal room) get one more door: loops inside a zone. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0, ClampMax = 1))
@@ -246,16 +251,21 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
 	float SideRewardRoomShare = 0.5f;
 
-	/** Share of normal rooms and big arenas made two layers high where the layer above is free (LevelStructures R11). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
-	float TallRoomChance = 0.35f;
-
 	/**
-	 * Share of big arenas raised to two layers where the layer above is free: a terrace over part of the floor, a ramp up
-	 * to it (LevelGenerationRules A5).
+	 * The heights of the biome's big arena styles, one per entry of FLevelBiomeRooms::BigArenaStyles with its weight
+	 * (BiomeSettings R10a): the builder fills it from the biome before generating, so it travels with the build info.
+	 * Empty: every big arena one layer.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
-	float TwoLayerArenaShare = 0.4f;
+	UPROPERTY()
+	TArray<FLevelRoomHeightOption> BigArenaHeights;
+
+	/** The biome's corridor style's StraightChance (BiomeSettings R14), filled by the builder like BigArenaHeights. */
+	UPROPERTY()
+	float CorridorStraightChance = 0.6f;
+
+	/** Big arenas whose style is two layers high (LevelGenerationRules A5). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical")
+	FLevelTwoLayerParams TwoLayer;
 
 	/** Share of the floors between two blocks of adjacent layers made grates (LevelStructures R13). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
@@ -280,16 +290,7 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
 	FLevelPointTileParams PointTiles;
 
-	/** Decor by the walls per cell of a block without a style (corridors, unstyled rooms), from the biome's tile set
-	    (LevelGenerationRules B11); styled blocks use their style's MinDecorPerCell-MaxDecorPerCell. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
-	FLevelSizeRange UnstyledDecorPerCell = {0, 1};
-
-	/** Chance of a CornerDecor tile in a cell corner between two walls without wall decor (LevelGenerationRules B11). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
-	float CornerDecorChance = 0.3f;
-
-	/** Rarity steps along the way to a reward (LevelGenerationRules B10); puzzles step by ArenaPuzzles::GetRewardStep. */
+	/** Rarity steps along the way to a reward (LevelGenerationRules B10), the puzzles' own too (ArenaPuzzles::GetRewardStep). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelRarityStepParams RaritySteps;
 

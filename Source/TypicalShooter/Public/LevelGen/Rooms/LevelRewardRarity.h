@@ -10,6 +10,7 @@
 struct FLevelRoomsParams;
 enum class EPowerSourceRefill : uint8;
 
+/** Resource below = what the mechanisms whose spot does not say it (FLevelMechanismSpot::Resource) take. */
 namespace LevelRewardRarity
 {
 	/** Step of a mechanism taking Resource (soul / battery; others 0). */

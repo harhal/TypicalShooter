@@ -2,6 +2,10 @@
 
 **Статус:** ✅ готово: тайлы, декор, ядра и биом из пака, первый уровень забега — трущобы; в git — только используемая часть пака (текстуры 1K).
 
+> **2026-12-15:** данные биома переделаны ([BiomeSettings](BiomeSettings.md)): тема — ассет `ULevelTheme`, у каждой комнаты свой стиль
+> (`ULevelRoomStyle`: набор тайлов с ядрами, оверрайды материалов, высота, `ULevelEncounter`); отдельного декора и
+> ниш больше нет. Требования и план ниже — история фичи; «Как устроено» описывает текущий код.
+
 ## Что это
 Первый биом забега — трущобы: улицы и дворы из постапокалиптичного пака `PA_UrbanCity` (Fab). Комнаты и коридоры
 строятся тем же генератором, но вместо серых кусков — заготовки тайлов из мешей пака: кирпичные и бетонные стены с
@@ -50,7 +54,7 @@
 - [x] 8. Используемая часть пака (227 файлов, 192 МБ вместо 2.9 ГБ), текстуры до 1K, LFS — проверка: `ValidateLevelTiles`, тесты `TypicalShooter.LevelTiles.*`, `TypicalShooter.Run.*`
 
 ## Как устроено
-- Тег `FLevelVisualTheme::KeepMaterialTag` (`LevelTheme.Keep`): `FLevelPieceSpawner::ApplyTheme` / `ApplyColors`
+- Тег `FLevelThemeColors::KeepMaterialTag` (`LevelTheme.Keep`): `FLevelPieceSpawner::ApplyTheme` / `ApplyColors`
   ([LevelPieceSpawnerTheme.cpp](../../Source/TypicalShooter/Private/LevelGen/Rooms/LevelPieceSpawnerTheme.cpp)) пропускают
   меш-компоненты с ним — ни материала роли, ни динамических инстансов с цветами.
 - `FLevelKitPart` ([LevelKitPart.h](../../Source/TypicalShooter/Public/LevelGen/GreyBox/LevelKitPart.h)) {меш, трансформ,
@@ -64,19 +68,17 @@
   (те же параметры, что у `M_LevelTheme`, — цвета стилей арен доходят). Инстансы `MI_Slums_*`: `Street` (грунт /
   асфальт), `Tiles` и `Pattern` (плитка), `Plaster` (штукатурка), `Concrete` (бетон). Тайлящихся текстур в паке мало:
   большинство — атласы под UV своих мешей.
-- `DA_TileStyle_Slums`: полы и полосы — `Street`, стены и проёмы — `Plaster`, рампы / решётки / перила — `Concrete`;
-  светлый базовый цвет, ржавый акцент, тёплый свет. Полосы коридоров — бетон (видны на грунте).
+- Тема `DA_Theme_Slums` ([ApplySlumsMaterials.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsMaterials.cpp)):
+  мастер-материал `Plaster` (стены и проёмы), светлый базовый цвет, ржавый акцент, тёплый свет.
 - Заготовки ([ApplySlumsTiles.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsTiles.cpp)) — блюпринты
   серых классов `BP_Slums_*` (`/Game/LevelGen/Slums/Prefabs`) с `KitParts`, тайлы `DA_Tile_Slums_*`, набор
   `DA_TileSet_Slums` (`/Game/LevelGen/Slums/Tiles`). Меши пака, вешаемые на стену, лежат вдоль X, спиной к Y = 0, торчат
   в −Y: поворот −90° ставит их на внутреннюю (−X, клетка стены) сторону. Пол — серый гекс (`SlabDepth` 40) + треснувший
   асфальт; стены: голая (вес 2), трубы, щитки с лампой, кондиционер; проём — металлическая рама с двух сторон;
-  рампа, скос, полосы — серые в материалах стиля.
-- Декор ([ApplySlumsDecor.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsDecor.cpp)) — `ALevelGreyProp`
-  с `Size` 0 (без серой коробки, только детали пака): у стены — мусор, бочки, коробки, покрышки, диван, холодильник,
-  дорожные бочки, тележка; в углу — газовые баллоны, водосток, мусор; ниши коридоров (`ALevelGreyNiche` без пропа) —
-  щиток, кондиционер, лампа, мусор, баллоны на задней стенке; точка врагов — серый люк + конусы, точка награды — серый
-  постамент + коробки, стена с нишей — серая.
+  рампа и скос — серые в материалах стиля; перила и решётка — те же стена / пол в своём варианте места.
+- Точки ([ApplySlumsDecor.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsDecor.cpp)): точка врагов
+  (`SpawnPoint`) — серый люк + конусы, точка награды (`RewardPoint`) — серый постамент + коробки. Настенного декора и ниш
+  больше нет (BiomeSettings T2b): детали пака висят на вариантах стен.
 - Ядра ([ApplySlumsCores.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsCores.cpp)) — блюпринты
   `BP_Slums_Core_*` серых ядер (`LevelGreyCores.h`: точки награды / врагов, слоты триггеров, отпечаток и виды комнат
   берутся оттуда) с деталями пака поверх серых коробок; тайлы `DA_Tile_Slums_Core_*` без своих стилей (стили комнаты —
@@ -92,13 +94,13 @@
   - **Sewer** (малая арена, серый `Accounting`): столы — бетонные блоки, большая труба вдоль, бочки, решётка под
     наградой.
 - Биом `DA_Biome_Slums` ([ApplySlumsBiome.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsBiome.cpp)):
-  комнаты, лут и контейнер — копия `DA_Biome_Test` (волны, стили комнат и арен, загадки), набор и стиль трущоб, своя тема
-  пуста. Каждому стилю комнат / арен — `StyleOverrides`: материалы трущоб (пол по стилю: Market — узорная плитка, Office /
-  Vault — плитка, Security — бетон, прочие — грунт), набор трущоб; цвета трущоб с 15 % цвета стиля, свет — с 20 %,
-  эмиссия (лампы) — стиля; вес смешения 1. Насыщенные цвета стилей иначе заливают текстуры (розовые / бирюзовые
-  комнаты). `DA_Run_Default`: первый уровень — только трущобы, к остальным трущобы добавлены с весом 1.
+  лут и списки стилей — как у `DA_Biome_Test`, тема `DA_Theme_Slums`. Каждый стиль Halls копируется в
+  `/Game/LevelGen/Slums/Styles/<имя>_Slums` (противники, высота, триггеры — те же) со своим набором трущоб
+  `DA_TileSet_Slums_<стиль>` (ядра — только свои; у лифта — набор с `Exit`) и оверрайдами: пол по стилю (магазин —
+  узорная плитка, наградная комната — плитка, Security — бетон, прочие — грунт), рампы и укрытия — бетон.
+  `DA_Run_Default`: первый уровень — только трущобы, к остальным трущобы добавлены с весом 1.
 - `Lvl_SlumsWorkshop` ([ApplySlumsWorkshop.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsWorkshop.cpp)):
-  превью стиля (набор + стиль трущоб), ряд превью тайлов (шаг 1600) и отдельный ряд ядер (шаг 3200: до трёх клеток),
+  превью темы (набор + тема трущоб), ряд превью тайлов (шаг 1600) и отдельный ряд ядер (шаг 3200: до трёх клеток),
   пересоздаётся каждым прогоном.
 
 ## Настройка контента
@@ -120,7 +122,8 @@
   не дублирует детали.
 - `TypicalShooter.LevelTiles.SlumsStyleValid` — сгенерированный стиль без замечаний `CheckStyle`, материалы ролей —
   инстансы `M_LevelTheme_Textured` с текстурой пака (после `-run=ApplyLevelGenContent`).
-- `TypicalShooter.LevelTiles.KitPropWithoutBox` — голый мир: проп с нулевым `Size` строит только детали, без коробки.
+- `TypicalShooter.LevelTiles.KitPropWithoutBox` — удалён вместе с `ALevelGreyProp` (2026-12-15); детали кита на серой коробке
+  проверяет `KitPartsBuilt`.
 - `TypicalShooter.LevelTiles.SlumsSetValid` — каждый тайл набора без ошибок `CheckInWorld`, есть все обязательные роли.
 - `TypicalShooter.Run.SlumsFirstLevel` — первый уровень забега только в трущобах, у биома набор и стиль трущоб, у
   каждого переопределения стиля — набор трущоб и текстурный пол.
@@ -146,4 +149,4 @@
 - [ ] Стилизация трущоб под арт-направление.
 
 ---
-_Сверено с кодом: 2026-12-14_
+_Сверено с кодом: 2026-12-15_

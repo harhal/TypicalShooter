@@ -1,5 +1,5 @@
-// ALevelRoomsBuilder: room cores (LevelGenerationRules B2, B5) — placed by the level seed on every machine before the
-// rooms' styles (a core picks its room's style), spawned with the pieces; cover keeps off their cells.
+// ALevelRoomsBuilder: room cores (LevelGenerationRules B2, B5) — the Core entries of each room style's tile set, placed by
+// the level seed on every machine after the styles are picked, spawned with the pieces; cover keeps off their cells.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -9,8 +9,9 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
+#include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
-#include "LevelGen/Tiles/LevelTilePoints.h"
+#include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 bool ALevelRoomsBuilder::IsCoreCell(const FLevelCell& Cell) const
@@ -20,17 +21,16 @@ bool ALevelRoomsBuilder::IsCoreCell(const FLevelCell& Cell) const
 
 void ALevelRoomsBuilder::PlaceCores()
 {
-	Cores.Reset();
-	const ULevelTileSet* TileSet = Biome->Rooms.TileSet;
-	for (const ULevelTile* Tile : TileSet ? TileSet->Tiles : TArray<TObjectPtr<const ULevelTile>>())
+	TArray<const ULevelTileSet*> BlockSets;
+	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
-		if (const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Tile))
-		{
-			Cores.Add(Core);
-		}
+		BlockSets.Add(LevelRoomStyles::GetTileSet(GetRoomStyle(Block)));
 	}
+	TArray<const ULevelCoreTile*> Found;
+	const TArray<TArray<FLevelCoreCandidate>> Candidates = LevelRoomCores::GatherCandidates(Layout, BlockSets, Found);
+	Cores = TArray<TObjectPtr<const ULevelCoreTile>>(Found);
 	const int32 CoreSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomCores"));
-	CorePlacements = LevelRoomCores::Place(Layout, TArray<const ULevelCoreTile*>(Cores), Rooms.Cores, CoreSeed);
+	CorePlacements = LevelRoomCores::Place(Layout, Found, Candidates, Rooms.Cores, CoreSeed);
 	Layout.Covers.RemoveAll([this](const FLevelCoverSpot& Spot)
 	{
 		return LevelRooms::GetCoverCells(Spot).ContainsByPredicate([this](const FLevelCell& Cell) { return IsCoreCell(Cell); });
@@ -51,12 +51,13 @@ void ALevelRoomsBuilder::SpawnCores()
 		if (AActor* Actor = SpawnPiece(Core->Prefab, GetCoreTransform(Placement)))
 		{
 			AddSpawnPoints(Placement.Block, *Actor);
-			for (const FTransform& Point : LevelTilePoints::Collect(Actor->GetClass()).Rewards)
+			TInlineComponentArray<ULevelRewardPointComponent*> Points(Actor);
+			for (ULevelRewardPointComponent* Point : Points)
 			{
-				CoreRewardPoints.FindOrAdd(Placement.Block).Add((Point * Actor->GetActorTransform()).GetLocation());
+				CoreRewardPoints.FindOrAdd(Placement.Block).Add(Point);
 			}
-			const ULevelArenaStyle* Style = GetRoomStyle(Placement.Block);
-			FLevelPieceSpawner::ApplyColors(*Actor, GetRoomTheme(Style));
+			FLevelPieceSpawner::ApplyColors(*Actor, GetThemeColors());
+			FLevelPieceSpawner::ApplyLamps(*Actor, Biome ? Biome->Theme.Get() : nullptr);
 		}
 	}
 }

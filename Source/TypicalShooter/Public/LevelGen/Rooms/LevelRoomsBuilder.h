@@ -6,11 +6,11 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Enemies/EnemyWaveSpawner.h"
+#include "LevelGen/Tiles/LevelSlotKind.h"
 #include "LevelGen/LevelParams.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/LevelThemeColors.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
-#include "LevelGen/Rooms/LevelArenaWallNiches.h"
 #include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
@@ -20,7 +20,6 @@ class AItemsContainer;
 class ALevelArena;
 class ALevelBonusElevator;
 class ALevelDoor;
-class ALevelLift;
 class ALevelElevatorCab;
 class ALevelCover;
 class ALevelShopOffer;
@@ -29,9 +28,12 @@ class ALevelMechanism;
 class AArenaPuzzle;
 class AArenaPuzzleTrigger;
 class ULevelArenaStyle;
+class ULevelRoomStyle;
 class ULevelBiome;
 class ULevelCoreTile;
+class ULevelLayoutProfile;
 class URunDefinition;
+class UStaticMeshComponent;
 struct FRunLevel;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRunCompletedDynamic);
@@ -55,7 +57,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
 	TObjectPtr<const ULevelBiome> Biome;
 
+	/** Without a run: the first level's shape; none = Rooms as it is. A run's levels have their own (BiomeSettings R12). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	TObjectPtr<const ULevelLayoutProfile> LayoutProfile;
+
+	/** The current level's shape, set from its layout profile. */
+	UPROPERTY(Transient, BlueprintReadWrite, Category = "Level Generation")
 	FLevelRoomsParams Rooms;
 
 	/** Seed of the first level; 0 = random. */
@@ -108,20 +115,18 @@ public:
 	const FLevelRoomLayout& GetLayout() const { return Layout; }
 	const FLevelRoomGeometry& GetGeometry() const { return Geometry; }
 	const TArray<TObjectPtr<AActor>>& GetPieces() const { return Pieces; }
+	/** The theme's sky around the level (BiomeSettings R4); hidden / none without a sky material. */
+	UStaticMeshComponent* GetSkySphere() const { return SkySphere; }
 	/** Server: a door actor per layout door (nullptr for stairs), by layout door index. */
 	const TArray<TObjectPtr<ALevelDoor>>& GetDoors() const { return Doors; }
-	/** Server: a lift per lift stairs (LevelStructures R2a), in layout door order. */
-	const TArray<TObjectPtr<ALevelLift>>& GetLifts() const { return Lifts; }
 	/** Server: the cabs of the entrance, the main exit and the bonus elevator shafts, in this order (LevelGenerationRules A2, A3a). */
 	const TArray<TObjectPtr<ALevelElevatorCab>>& GetElevatorCabs() const { return ElevatorCabs; }
-	/** Server: a cover actor per layout cover (LevelStructures R4), in layout order. */
+	/** Server: a cover actor per layout cover (LevelStructures R4), in layout order; null without a cover tile. */
 	const TArray<TObjectPtr<ALevelCover>>& GetCovers() const { return Covers; }
 	/** Server: the shop's offers (LevelStructures R9). */
 	const TArray<TObjectPtr<ALevelShopOffer>>& GetShopOffers() const { return ShopOffers; }
 	/** Server: a mechanism per layout mechanism spot. */
 	const TArray<TObjectPtr<ALevelMechanism>>& GetMechanisms() const { return Mechanisms; }
-	/** Server: containers holding the mechanisms' keys, by layout mechanism spot (nullptr without a key block). */
-	const TArray<TObjectPtr<AItemsContainer>>& GetKeyContainers() const { return KeyContainers; }
 	/** Server: an arena actor per arena block, in block order. */
 	const TArray<TObjectPtr<ALevelArena>>& GetArenas() const { return Arenas; }
 	/** The rooms' cores (LevelGenerationRules B2), on clients too; Core indexes GetCores(). */
@@ -142,10 +147,11 @@ public:
 	 * its cell, else (and for bonus elevators) the cell's centre.
 	 */
 	FVector GetRewardLocation(int32 RewardIndex) const;
+	/** The reward point Layout.Rewards[RewardIndex] is given out at: its room core's, else its reward point tile's; nullptr
+	 *  without one (no reward then, BiomeSettings R17) and for a bonus elevator's, which its exit gives out. */
+	class ULevelRewardPointComponent* GetRewardPoint(int32 RewardIndex) const;
 	/** World spawn points of a block's tiles and core (B6). */
 	TArray<FTransform> GetSpawnPoints(int32 Block) const { return SpawnPoints.FindRef(Block); }
-	/** Cells with arena decor or a free arena wall spot (for puzzle triggers). */
-	TArray<FLevelCell> GetArenaWallCells() const;
 	/** Server: by the layout's bonus elevators. */
 	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
 	/** Server: the main exit first, then the bonus elevators' exits. */
@@ -164,9 +170,9 @@ private:
 	void BuildPieces(const FLevelRoomLayout& Built, const FVector& Origin);
 	/** A piece actor beside the layout's (decor, lights): tagged, owned, kept in Pieces. */
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
-	/** A style per block (nullptr off arenas) by the level seed, on clients too: the pieces' look depends on it (Run R12, R16). */
+	/** A style per block by the level seed, on clients too: the pieces depend on it (Run R12, BiomeSettings R5). */
 	void PickRoomStyles();
-	/** Cores of the biome's tile set placed in the rooms by the level seed; cover leaves their cells (B2, B5). */
+	/** Cores of the biome's styles' tile sets placed in the rooms by the level seed; cover leaves their cells (B2, B5). */
 	void PlaceCores();
 	/** The placed cores as pieces, in their room's look; their spawn points go to SpawnPoints. */
 	void SpawnCores();
@@ -175,43 +181,57 @@ private:
 	/** Reward point tiles on the reward cells of rooms whose core has no reward point (B4a). */
 	void SpawnRewardTiles();
 	/** A point tile of the room's tile set for TileRole at Cell (null if the set has none), in the room's look. */
-	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed, const TSoftClassPtr<AActor>& Fallback);
+	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed);
+	/**
+	 * Prefab of an actor tile (a door, an exit, a mechanism, a container...) from Style's set, null + ReportMissingTile without one.
+	 * Index = the actor's number among those of its role: the pick's seed.
+	 */
+	UClass* PickActorTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style, int32 Index);
+
+	/** Prefab of a slot object of Kind from Style's set (BiomeSettings R18), by weight from the level's seed and Index; null +
+	 *  a warning without one. */
+	UClass* PickSlotObject(ELevelSlotKind Kind, const ULevelRoomStyle* Style, int32 Index);
+	/** The Mechanism tile of Layout.Mechanisms[Index], of the block it stands in. */
+	UClass* PickMechanism(int32 Index);
+	/** Layout.Rewards[Index] for an arena or a bonus elevator to activate. */
+	struct FLevelArenaReward MakeReward(int32 Index) const;
+	/** What the mechanisms' tiles take -> the layout's spots (the rewards' rarity counts it). */
+	void ReadMechanismResources();
+	/** The bypass mechanisms in the slots of their doors (BiomeSettings R19); no slot on the player's side: the door is broken. */
+	void PlaceDoorMechanisms();
+	bool FindDoorMechanismPlace(const struct FLevelMechanismSpot& Spot, FTransform& OutPlace);
+	/** The mechanisms of the PowerMechanisms puzzles in the slots planned for them (PlanPuzzleSlots). */
+	void PlacePuzzleMechanisms();
+	/** The set a door comes from: an arena's wins over its neighbour's, like its walls (BiomeSettings R13). */
+	const ULevelRoomStyle* GetDoorStyle(const FLevelDoor& Door) const;
+	/** Warns once per role and build: the style's set has no usable tile of Role, such pieces are left out (BiomeSettings R13). */
+	void ReportMissingTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style);
 	/** Adds the spawn points of a spawned point tile / core to its block. */
 	void AddSpawnPoints(int32 Block, const AActor& Piece);
-	/** The style of the arena the piece belongs to; a wall or doorway takes the arena on either side. */
-	/** Look of a room with Style (none = the biome's), the biome's override included (LevelGenerationRules A10). */
 	/** The style of Block, null if it has none (or no such block). */
-	const ULevelArenaStyle* GetRoomStyle(int32 Block) const;
-	FLevelVisualTheme GetRoomTheme(const ULevelArenaStyle* Style) const;
-	const ULevelArenaStyle* GetPieceStyle(const struct FLevelRoomPiece& Piece) const;
-	/** The biome's theme, blended with the arena style's on arena pieces (Run R15, R16). */
-	FLevelVisualTheme GetPieceTheme(const struct FLevelRoomPiece& Piece) const;
-	/** The biome's tint on the world's directional lights; a light in every arena whose style has a tint (Run R17). */
+	const ULevelRoomStyle* GetRoomStyle(int32 Block) const;
+	/** The style of Block if it is an arena style. */
+	const ULevelArenaStyle* GetArenaStyle(int32 Block) const;
+	/** The style of the block the piece belongs to; a wall or doorway of a block without one takes the other side's. */
+	const ULevelRoomStyle* GetPieceStyle(const struct FLevelRoomPiece& Piece) const;
+	/** The colours of the biome's theme (none without a theme). */
+	FLevelThemeColors GetThemeColors() const;
+	/** The theme's tint on the world's directional lights (Run R17). */
 	void ApplyLights();
-	/** Decor along the walls of every room and corridor (Run R14, LevelGenerationRules B11), by the level seed: ArenaDecor and the walls left free. */
-	void PickArenaDecor(const TArray<struct FLevelRoomPiece>& Built);
-	/** Decor on some of Spots (a cell's free walls, shuffled so the taken ones come first); returns how many took decor. */
-	int32 PickWallDecor(int32 Block, const FLevelCell& Cell, TArray<ELevelCellDir>& Spots, FRandomStream& Random);
-	/** Corner decor between two walls of Free, by Rooms.CornerDecorChance. */
-	void PickCornerDecor(int32 Block, const FLevelCell& Cell, const TArray<ELevelCellDir>& Free, FRandomStream& Random);
+	/** The theme's sky material with its colours on the sky sphere; none = the map's own sky. */
+	void ApplySky();
 	/** The puzzles fitted to their block's slots (LevelGenerationRules B8), then their trigger places in the slots of the
-	 * decor / pillars / wall niches, swapping decor for decor with slots when short (PuzzleSlots R7, R8). Every machine:
-	 * the swaps change the decor. */
+	 * placed tiles, pillars and cores (PuzzleSlots R7, R8). */
 	void PlanPuzzleSlots(const TArray<struct FLevelRoomPiece>& Built, const class FLevelPieceSpawner& Spawner);
 	/** One pass of PlanPuzzleSlots over the arena's cells of one tier (0 quiet, 1 by a door, 2 something stands there): the
-	 * slots of its decor, pillars and wall niches. */
+	 * tile, cover and core slots. */
 	void PlanSlotPass(int32 Block, int32 Tier, const TMap<FLevelCell, int32>& CellTiers, const TArray<struct FLevelRoomPiece>& Built,
-		const class FLevelPieceSpawner& Spawner, const TArray<struct FPuzzleSlotDecorOption>& Options, const TArray<const class ULevelTile*>& OptionTiles,
-		const TArray<int32>& PuzzleIndices, TArray<struct FPuzzleSlotNeed>& Rest, TSet<int32>& TakenDecor, FRandomStream& Random);
-	/** The tiles of the block's cells of one tier that may carry trigger slots (decor, pillars, wall niches); DecorOf gets
-	 * the ArenaDecor index of each carrier (INDEX_NONE for pillars / niches). Tier < 0: every tier. */
+		const class FLevelPieceSpawner& Spawner, const TArray<struct FPuzzleSlotDecorOption>& Options,
+		const TArray<int32>& PuzzleIndices, TArray<struct FPuzzleSlotNeed>& Rest, FRandomStream& Random);
+	/** The block's placed tiles, covers and cores that carry trigger slots. Tier < 0: every tier. */
 	TArray<struct FPuzzleSlotCarrier> GatherSlotCarriers(int32 Block, int32 Tier, const TMap<FLevelCell, int32>& CellTiers,
-		const TArray<struct FLevelRoomPiece>& Built, const class FLevelPieceSpawner& Spawner, TArray<int32>& DecorOf) const;
-	/** ArenaDecor as pieces (a spot without a tile gave way to a trigger). */
-	void SpawnArenaDecor();
+		const TArray<struct FLevelRoomPiece>& Built, const class FLevelPieceSpawner& Spawner) const;
 	void SetUpDoors();
-	/** Server: a lift in every lift shaft (LevelStructures R2a). */
-	void SetUpLifts();
 	/** Server: a cab at the door's layer of the entrance and the main exit shafts (LevelGenerationRules A2). */
 	void SetUpElevatorCabs();
 	/** Server: the cab of exit ExitIndex's shaft leaves for its far end; returns the ride's seconds (0 without a cab). */
@@ -224,15 +244,15 @@ private:
 	void TryDepartPendingExit();
 	/** Server: cover on the arenas (LevelStructures R4). */
 	void SetUpCover();
-	/** Class and place of Layout.Covers[Index]: a pillar from a pillar tile if there is one (PuzzleSlots R4). */
+	/** Class (a cover / pillar tile of the room's set, null without one) and place of Layout.Covers[Index] (PuzzleSlots R4). */
 	UClass* GetCoverClass(int32 Index) const;
 	FTransform GetCoverTransform(int32 Index) const;
 	/** Server: the shop's offers (LevelStructures R9). */
 	void SetUpShop();
-	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
+	/** Mechanisms on their spots (R12); a door mechanism unseals its door. */
 	void SetUpMechanisms();
-	ALevelMechanism* SpawnMechanism(const struct FLevelMechanismSpot& Spot);
-	AItemsContainer* SpawnKeyContainer(const FLevelMechanismSpot& Spot, const ALevelMechanism& Mechanism, int32 KeysInBlock);
+	/** nullptr without its tile in the set (BiomeSettings R13), as for SpawnPuzzle and SpawnTrigger. */
+	ALevelMechanism* SpawnMechanism(int32 Index);
 	void OnMechanismChanged(ALevelMechanism* Mechanism);
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();
@@ -243,6 +263,8 @@ private:
 	void SetUpBlockArenas();
 	/** A style of the biome for the arena's kind and the waves rolled from it at the enemy level; none = keep the pool's. */
 	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
+	/** The boss of bonus elevators and boss follow-ups: the biome's elevator style's. */
+	TSubclassOf<class AEnemyCharacter> GetBossClass() const;
 	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
 	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
 	/** The arena actor of an arena block; nullptr if none. */
@@ -252,14 +274,11 @@ private:
 	void SetUpPuzzles();
 	AArenaPuzzle* SpawnPuzzle(int32 Index);
 	AArenaPuzzleTrigger* SpawnTrigger(EArenaTriggerKind Kind, const FTransform& Transform, int32 Block);
-	/** Where a puzzle's lamp row hangs: over its reward cell, its secret wall or its elevator door. */
-	FTransform GetLampTransform(const struct FLevelArenaPuzzle& Puzzle) const;
+	/** Where a puzzle's lamp row hangs (BiomeSettings R19): the lamp slot of the tile or core with its reward point, or of its
+	 * secret wall / elevator door; false if there is none. */
+	bool FindLampPlace(const struct FLevelArenaPuzzle& Puzzle, FTransform& OutPlace) const;
 	TArray<FEnemyWave> MakeFollowUpWaves(EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const;
 	void OnPuzzleSolved(int32 Index);
-	/** A wall spot of a cell: where decor (or a trigger without a slot) stands (DecorWallShare), facing the wall. */
-	FTransform GetWallSpotTransform(const FLevelCell& Cell, ELevelCellDir Dir) const;
-	/** A corner spot of a cell (between faces Corner and Corner + 1): where corner decor stands, facing the corner. */
-	FTransform GetCornerSpotTransform(const FLevelCell& Cell, int32 Corner) const;
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
@@ -296,7 +315,7 @@ private:
 	TArray<TObjectPtr<ALevelDoor>> Doors;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<ALevelLift>> Lifts;
+	TObjectPtr<UStaticMeshComponent> SkySphere;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelElevatorCab>> ElevatorCabs;
@@ -316,6 +335,12 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelCover>> Covers;
 
+	/** Slot kinds PickSlotObject has warned about for this build. */
+	TSet<ELevelSlotKind> ReportedMissingObjects;
+
+	/** Roles ReportMissingTile has warned about for this build. */
+	TSet<ELevelTileRole> ReportedMissingTiles;
+
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelShopOffer>> ShopOffers;
 
@@ -324,9 +349,6 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelMechanism>> Mechanisms;
-
-	UPROPERTY(Transient)
-	TArray<TObjectPtr<AItemsContainer>> KeyContainers;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelArena>> Arenas;
@@ -343,7 +365,7 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AArenaPuzzleTrigger>> PuzzleTriggers;
 
-	/** The core tiles of the biome's tile set, in set order (FLevelCorePlacement::Core indexes them). */
+	/** The core tiles of the biome's styles' tile sets, in set order (FLevelCorePlacement::Core indexes them). */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<const ULevelCoreTile>> Cores;
 
@@ -352,39 +374,19 @@ private:
 	TArray<FLevelCell> SpawnTileCells;
 	TArray<FLevelCell> RewardTileCells;
 	/** By block: world reward points of its core. */
-	TMap<int32, TArray<FVector>> CoreRewardPoints;
+	TMap<int32, TArray<TWeakObjectPtr<ULevelRewardPointComponent>>> CoreRewardPoints;
 	/** By cell: the world reward point of its reward tile. */
-	TMap<FLevelCell, FVector> TileRewardPoints;
+	TMap<FLevelCell, TWeakObjectPtr<ULevelRewardPointComponent>> TileRewardPoints;
 	/** By block: world spawn points of its point tiles and core. */
 	TMap<int32, TArray<FTransform>> SpawnPoints;
 
-	/** By block (LevelRoomStyles::Pick): arenas, normal rooms, shops, reward rooms; nullptr for corridors / elevators. */
+	/** By block (LevelRoomStyles::Pick). */
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<const ULevelArenaStyle>> RoomStyles;
+	TArray<TObjectPtr<const ULevelRoomStyle>> RoomStyles;
 
-	/** Walls built as wall niches: arena walls (PuzzleSlots R6), then walls of corridors / normal rooms for their reward
-	 *  rooms' puzzles (LevelSideRoomNiches, LevelGenerationRules A7). */
-	TArray<FLevelWallNiche> WallNiches;
 
-	/** A wall spot of an arena cell: decor (Tile set) or a free wall. */
-	struct FArenaWallSpot
-	{
-		int32 Block = INDEX_NONE;
-		FLevelCell Cell;
-		ELevelCellDir Dir = ELevelCellDir::Right;
-		const class ULevelTile* Tile = nullptr;
-	};
-	TArray<FArenaWallSpot> ArenaDecor;
-	TArray<FArenaWallSpot> FreeArenaWalls;
-	/** Decor in a cell corner between faces Corner and Corner + 1 (LevelGenerationRules B11). */
-	struct FCornerDecorSpot
-	{
-		int32 Block = INDEX_NONE;
-		FLevelCell Cell;
-		int32 Corner = 0;
-		const class ULevelTile* Tile = nullptr;
-	};
-	TArray<FCornerDecorSpot> CornerDecor;
+	/** By layout mechanism: the slot it stands in. */
+	TArray<FTransform> MechanismPlaces;
 	/** By layout puzzle: where its triggers stand (PuzzleSlots R7). */
 	TArray<TArray<FTransform>> PuzzleTriggerSpots;
 
@@ -399,16 +401,4 @@ private:
 
 	/** An exit stands this far inside its elevator from the wall it covers. */
 	static constexpr float ExitInset = 20.f;
-	/** A door mechanism stands this share of the tile size from its cell's centre towards the door. */
-	static constexpr float MechanismOffsetShare = 0.3f;
-	/** Several keys in one cell are spread this far apart. */
-	static constexpr float KeySpacing = 120.f;
-	/** An arena's own light hangs this high above its floor. */
-	static constexpr float ArenaLightHeight = 350.f;
-	static constexpr float ArenaLightRadius = 2500.f;
-	/** Decor stands this share of the way from its cell's centre to the wall. */
-	static constexpr float DecorWallShare = LevelTileEnvelope::DecorWallShare;
-	/** A puzzle's lamps hang this high over its reward cell / this far above its door's top. */
-	static constexpr float RewardLampHeight = 220.f;
-	static constexpr float DoorLampGap = 40.f;
 };

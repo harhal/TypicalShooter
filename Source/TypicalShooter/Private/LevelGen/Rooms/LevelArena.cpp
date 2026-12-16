@@ -6,6 +6,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "GameFramework/Pawn.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "Loot/LootTable.h"
 
 ALevelArena::ALevelArena()
@@ -21,7 +22,7 @@ void ALevelArena::BeginPlay()
 	if (HasAuthority() && bOnlyFollowUps)
 	{
 		State = ELevelArenaState::Cleared;
-		SpawnRewards();
+		ActivateRewards();
 	}
 }
 
@@ -114,7 +115,7 @@ void ALevelArena::FinishFight()
 	State = ELevelArenaState::Cleared;
 	if (bFirst)
 	{
-		SpawnRewards();
+		ActivateRewards();
 		for (ALevelDoor* Door : SecretDoors)
 		{
 			if (IsValid(Door))
@@ -138,27 +139,32 @@ void ALevelArena::SetDoorsLocked(const bool bLocked)
 	}
 }
 
-void ALevelArena::SpawnRewards()
+void ALevelArena::ActivateRewards()
 {
 	for (const FLevelArenaReward& Reward : Rewards)
 	{
-		SpawnReward(Reward);
+		ActivateReward(Reward);
 	}
 }
 
-AItemsContainer* ALevelArena::SpawnReward(const FLevelArenaReward& Reward)
+AItemsContainer* ALevelArena::ActivateReward(const FLevelArenaReward& Reward)
 {
-	UClass* Class = ContainerClass ? ContainerClass.Get() : AItemsContainer::StaticClass();
-	const FTransform Transform(Reward.Location);
-	AItemsContainer* Container = GetWorld()->SpawnActorDeferred<AItemsContainer>(Class, Transform, this);
-	Container->LootTable = LootTable;
-	Container->LootLevel = LootLevel;
-	Container->LootSeed = Reward.Seed;
-	Container->LootRarity = Reward.Quality;
-	Container->DisplayName = NSLOCTEXT("TypicalShooter", "LevelArenaReward", "Reward");
-	Container->FinishSpawning(Transform);
-	RewardContainers.Add(Container);
+	AItemsContainer* Container = Reward.Activate(LootTable, LootLevel, NSLOCTEXT("TypicalShooter", "LevelArenaReward", "Reward"));
+	if (Container)
+	{
+		RewardContainers.AddUnique(Container);
+	}
 	return Container;
+}
+
+FVector FLevelArenaReward::GetLocation() const
+{
+	return Point ? Point->GetComponentLocation() : FVector::ZeroVector;
+}
+
+AItemsContainer* FLevelArenaReward::Activate(const ULootTable* LootTable, const int32 Level, const FText& DisplayName) const
+{
+	return Point ? Point->Activate({LootTable, Level, Quality, Seed, DisplayName}) : nullptr;
 }
 
 void ALevelArena::EndPlay(const EEndPlayReason::Type EndPlayReason)

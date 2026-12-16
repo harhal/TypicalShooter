@@ -2,12 +2,16 @@
 
 #include "LevelGen/Tiles/ValidateLevelTilesCommandlet.h"
 
+#include "LevelGen/Rooms/LevelLayoutProfile.h"
+
 #include "PreviewScene.h"
 #include "TypicalShooter.h"
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
+#include "LevelGen/Rooms/LevelRoomStyle.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
 namespace ValidateLevelTilesCommandlet
@@ -67,13 +71,30 @@ int32 UValidateLevelTilesCommandlet::Main(const FString& Params)
 	{
 		Report(*Tile, LevelTileValidation::CheckInWorld(*Scene.GetWorld(), *Tile, Geometry), Totals);
 	}
+	for (const ULevelSlotObject* Object : LoadAll<ULevelSlotObject>(Registry))
+	{
+		Report(*Object, LevelSlotObjects::CheckInWorld(*Scene.GetWorld(), *Object, Geometry), Totals);
+	}
 	for (const ULevelTileSet* Set : LoadAll<ULevelTileSet>(Registry))
 	{
 		Report(*Set, LevelTileValidation::CheckSet(*Set), Totals);
 	}
-	for (const ULevelTileStyle* Style : LoadAll<ULevelTileStyle>(Registry))
+	for (const ULevelRoomStyle* Style : LoadAll<ULevelRoomStyle>(Registry))
 	{
 		Report(*Style, LevelTileValidation::CheckStyle(*Style), Totals);
+	}
+	for (const ULevelTheme* Theme : LoadAll<ULevelTheme>(Registry))
+	{
+		Report(*Theme, LevelTileValidation::CheckTheme(*Theme), Totals);
+	}
+	for (const ULevelLayoutProfile* Profile : LoadAll<ULevelLayoutProfile>(Registry))
+	{
+		TArray<FLevelTileIssue> Issues;
+		for (const FString& Problem : LevelLayoutProfiles::Check(*Profile))
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, Problem});
+		}
+		Report(*Profile, Issues, Totals);
 	}
 	UE_LOG(LogTypicalShooter, Display, TEXT("ValidateLevelTiles: %d assets, %d errors, %d warnings"), Totals.Assets, Totals.Errors, Totals.Warnings);
 	return Totals.Errors > 0 ? 1 : 0;

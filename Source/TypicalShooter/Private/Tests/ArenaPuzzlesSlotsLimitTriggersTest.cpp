@@ -84,12 +84,19 @@ bool FArenaPuzzlesSlotsLimitTriggersTest::RunTest(const FString& Parameters)
 		const TArray<FArenaPuzzleSpec> Fitted = ArenaPuzzleFit::Fit({MakeSpec(K::PressButton, 1)}, {Decor}, {Option}, 6.f, Random);
 		TestEqual(TEXT("Swappable decor counts as a slot"), Fitted[0].TriggerCount, 1);
 	}
-	// No slots at all, mechanisms untouched.
+	// No slots at all; mechanisms stand in slots too (BiomeSettings R19).
 	{
 		const TArray<FArenaPuzzleSpec> Fitted = ArenaPuzzleFit::Fit({MakeSpec(K::HitTarget, 1), MakeSpec(K::PowerMechanisms, 2)}, {}, {}, 6.f, Random);
 		TestEqual(TEXT("No slots: no triggers"), Fitted[0].TriggerCount, 0);
-		TestEqual(TEXT("Mechanisms keep their count"), Fitted[1].TriggerCount, 2);
-		TestEqual(TEXT("... and kind"), Fitted[1].Kind, K::PowerMechanisms);
+		TestEqual(TEXT("... no mechanisms"), Fitted[1].TriggerCount, 0);
+	}
+	// Mechanisms: as many as slots take them, else other triggers.
+	{
+		const TArray<FPuzzleSlotCarrier> Own = {MakeCarrier(0, {T::Mechanism})};
+		const TArray<FArenaPuzzleSpec> Fewer = ArenaPuzzleFit::Fit({MakeSpec(K::PowerMechanisms, 2)}, Own, {}, 6.f, Random);
+		TestTrue(TEXT("One slot: one mechanism"), Fewer[0].Kind == K::PowerMechanisms && Fewer[0].TriggerCount == 1);
+		const TArray<FArenaPuzzleSpec> Other = ArenaPuzzleFit::Fit({MakeSpec(K::PowerMechanisms, 2)}, {MakeCarrier(0, {T::Button})}, {}, 6.f, Random);
+		TestTrue(TEXT("No mechanism slots: buttons"), Other[0].Kind == K::PressAllButtons && Other[0].TriggerCount == 1);
 	}
 	return true;
 }

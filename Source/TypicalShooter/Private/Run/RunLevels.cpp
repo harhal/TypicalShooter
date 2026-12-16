@@ -61,6 +61,10 @@ TArray<FString> RunLevels::Validate(const URunDefinition& Run)
 		{
 			Problems.Add(FString::Printf(TEXT("Level %d: level %d is out of %d-%d"), Index + 1, Level.Level, MinLevel, MaxLevel));
 		}
+		if (!Level.LayoutProfile)
+		{
+			Problems.Add(FString::Printf(TEXT("Level %d has no layout profile"), Index + 1));
+		}
 	}
 	return Problems;
 }

@@ -7,8 +7,8 @@
 #include "ShootingTestFixture.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "LevelGen/GreyBox/LevelGreyProp.h"
-#include "LevelGen/LevelVisualTheme.h"
+#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "LevelGen/LevelThemeColors.h"
 
 namespace LevelTilesKitPartsTest
 {
@@ -29,7 +29,8 @@ bool FLevelTilesKitPartsBuiltTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesKitPartsTest;
 	ShootingTest::FWorldFixture Fixture;
-	ALevelGreyProp* Prop = Fixture.World->SpawnActorDeferred<ALevelGreyProp>(ALevelGreyProp::StaticClass(), FTransform::Identity);
+	// Any grey box carries kit parts; a floor tile here.
+	ALevelGreyTile* Prop = Fixture.World->SpawnActorDeferred<ALevelGreyTile>(ALevelGreyTile::StaticClass(), FTransform::Identity);
 	const TSoftObjectPtr<UStaticMesh> Sphere{FSoftObjectPath(SpherePath)};
 	const FTransform Placed(FRotator(0.0, 90.0, 0.0), FVector(10.0, 20.0, 30.0), FVector(2.0));
 	Prop->KitParts.Add({Sphere, Placed, true, true});
@@ -43,28 +44,13 @@ bool FLevelTilesKitPartsBuiltTest::RunTest(const FString& Parameters)
 	}
 	Spheres.Sort([](const UStaticMeshComponent& A, const UStaticMeshComponent& B) { return A.GetRelativeLocation().Z < B.GetRelativeLocation().Z; });
 	TestTrue(TEXT("The part stands where it is placed"), Spheres[0]->GetRelativeTransform().Equals(Placed));
-	TestTrue(TEXT("A kept part is tagged"), Spheres[0]->ComponentHasTag(FLevelVisualTheme::KeepMaterialTag));
-	TestFalse(TEXT("A themed part is not tagged"), Spheres[1]->ComponentHasTag(FLevelVisualTheme::KeepMaterialTag));
+	TestTrue(TEXT("A kept part is tagged"), Spheres[0]->ComponentHasTag(FLevelThemeColors::KeepMaterialTag));
+	TestFalse(TEXT("A themed part is not tagged"), Spheres[1]->ComponentHasTag(FLevelThemeColors::KeepMaterialTag));
 	TestEqual(TEXT("A colliding part blocks"), Spheres[0]->GetCollisionEnabled(), ECollisionEnabled::QueryAndPhysics);
 	TestEqual(TEXT("A part without collision does not"), Spheres[1]->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 
 	Prop->RerunConstructionScripts();
 	TestEqual(TEXT("Rebuilding replaces the parts"), FindSpheres(*Prop).Num(), 2);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesKitPropWithoutBoxTest, "TypicalShooter.LevelTiles.KitPropWithoutBox", LevelTilesKitPartsTest::Flags)
-bool FLevelTilesKitPropWithoutBoxTest::RunTest(const FString& Parameters)
-{
-	using namespace LevelTilesKitPartsTest;
-	ShootingTest::FWorldFixture Fixture;
-	ALevelGreyProp* Prop = Fixture.World->SpawnActorDeferred<ALevelGreyProp>(ALevelGreyProp::StaticClass(), FTransform::Identity);
-	Prop->Size = FVector::ZeroVector;
-	Prop->KitParts.Add({TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(SpherePath)), FTransform::Identity, true, true});
-	Prop->FinishSpawning(FTransform::Identity);
-	TArray<UStaticMeshComponent*> Meshes;
-	Prop->GetComponents(Meshes);
-	TestEqual(TEXT("Only the kit part: a zero-size prop has no box"), Meshes.Num(), 1);
 	return true;
 }
 

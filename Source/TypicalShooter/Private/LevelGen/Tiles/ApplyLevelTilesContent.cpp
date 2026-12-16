@@ -1,4 +1,4 @@
-// ApplyLevelGenContent: tiles, a tile set and tile styles from the grey box biomes, the tile workshop map (LevelTiles R9).
+// ApplyLevelGenContent: the grey tiles and their set, style sets over it, the tile workshop map (LevelTiles R9).
 
 #include "TypicalShooter.h"
 
@@ -7,25 +7,26 @@
 #include "LevelGen/LevelGenContentUtils.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreyCores.h"
-#include "LevelGen/GreyBox/LevelGreyProp.h"
 #include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
 #include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
-#include "LevelGen/GreyBox/LevelGreyWallNiche.h"
+#include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
-#include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Rooms/LevelGrate.h"
-#include "LevelGen/Rooms/LevelRailing.h"
+#include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelElevatorCab.h"
+#include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
+#include "Shop/LevelShopOffer.h"
 
 namespace LevelTilesContentImpl
 {
-	const TCHAR* FoundryPath = TEXT("/Game/LevelGen/Test/DA_Biome_Foundry.DA_Biome_Foundry");
 	const TCHAR* WorkshopPath = TEXT("/Game/LevelGen/Lvl_TileWorkshop");
 	/** Workshop layout: style previews side by side, tile previews in a row in front of them. */
 	const FVector FoundryOffset(0.0, 9000.0, 0.0);
@@ -37,7 +38,7 @@ namespace LevelTilesContentImpl
 		return FString::Printf(TEXT("%s/Tiles/%s"), LevelGenContent::Root, *Name);
 	}
 
-	/** Tile name from its prefab: BP_GreyRoom_Floor_BigArena -> Floor_BigArena, BP_GreyNiche_Lamp -> Niche_Lamp. */
+	/** Tile name from its prefab. */
 	FString TileName(const TSoftClassPtr<AActor>& Prefab)
 	{
 		FString Name = Prefab.GetAssetName();
@@ -48,48 +49,29 @@ namespace LevelTilesContentImpl
 		return Name;
 	}
 
-	ULevelTile* MakeTile(const FString& Name, const ELevelTileRole Role, const TSoftClassPtr<AActor>& Prefab, const TArray<ELevelRoomKind>& Kinds = {})
+	ULevelTile* MakeTile(const FString& Name, const ELevelTileRole Role, const TSoftClassPtr<AActor>& Prefab)
 	{
 		ULevelTile* Tile = HudAssetPackages::FindOrCreate<ULevelTile>(AssetPath(TEXT("DA_Tile_") + Name));
 		Tile->Role = Role;
 		Tile->Prefab = Prefab;
-		Tile->Weight = 1.f;
-		Tile->RoomKinds = Kinds;
-		Tile->Layers = 0;
 		HudAssetPackages::Save(*Tile);
 		return Tile;
 	}
 
-	/** A tile per grey box piece of the biome: the room kind floors grouped by prefab, the niches, railing and grate. */
-	TArray<TObjectPtr<const ULevelTile>> MakeTiles(const FLevelRoomsBiome& Rooms)
+	/** A tile per grey box piece. */
+	TArray<TObjectPtr<const ULevelTile>> MakeTiles(const FLevelGreyPieces& Pieces)
 	{
 		TArray<TObjectPtr<const ULevelTile>> Tiles;
-		Tiles.Add(MakeTile(TileName(Rooms.Floor), ELevelTileRole::Floor, Rooms.Floor));
-		TMap<FSoftObjectPath, TArray<ELevelRoomKind>> KindFloors;
-		for (const FLevelRoomFloor& Floor : Rooms.KindFloors)
+		Tiles.Add(MakeTile(TileName(Pieces.Floor), ELevelTileRole::Floor, Pieces.Floor));
+		for (const TPair<ELevelTileRole, TSoftClassPtr<AActor>>& Piece : Pieces.Pieces)
 		{
-			KindFloors.FindOrAdd(Floor.Prefab.ToSoftObjectPath()).Add(Floor.Kind);
+			Tiles.Add(MakeTile(TileName(Piece.Value), Piece.Key, Piece.Value));
 		}
-		for (const TPair<FSoftObjectPath, TArray<ELevelRoomKind>>& Floor : KindFloors)
-		{
-			const TSoftClassPtr<AActor> Prefab(Floor.Key);
-			Tiles.Add(MakeTile(TileName(Prefab), ELevelTileRole::Floor, Prefab, Floor.Value));
-		}
-		const TPair<ELevelTileRole, const TSoftClassPtr<AActor>*> Pieces[] = {{ELevelTileRole::Ramp, &Rooms.Ramp},
-			{ELevelTileRole::Wall, &Rooms.Wall}, {ELevelTileRole::Doorway, &Rooms.Doorway}, {ELevelTileRole::Stripe, &Rooms.Stripe},
-			{ELevelTileRole::DoorStripe, &Rooms.DoorStripe}, {ELevelTileRole::Chamfer, &Rooms.Chamfer}};
-		for (const TPair<ELevelTileRole, const TSoftClassPtr<AActor>*>& Piece : Pieces)
-		{
-			Tiles.Add(MakeTile(TileName(*Piece.Value), Piece.Key, *Piece.Value));
-		}
-		for (const TSoftClassPtr<AActor>& Niche : Rooms.CorridorWallDecor)
-		{
-			Tiles.Add(MakeTile(TileName(Niche), ELevelTileRole::Niche, Niche));
-		}
-		Tiles.Add(MakeTile(TEXT("Railing"), ELevelTileRole::Railing, TSoftClassPtr<AActor>(ALevelRailing::StaticClass())));
-		Tiles.Add(MakeTile(TEXT("Grate"), ELevelTileRole::Grate, TSoftClassPtr<AActor>(ALevelGrate::StaticClass())));
-		// Wall niches with a trigger slot: arena walls (PuzzleSlots R6, R14), walls near reward rooms off corridors (A7).
-		Tiles.Add(MakeTile(TEXT("WallNiche"), ELevelTileRole::WallNiche, TSoftClassPtr<AActor>(ALevelGreyWallNiche::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("Cover"), ELevelTileRole::Cover, TSoftClassPtr<AActor>(ALevelCover::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("Pillar"), ELevelTileRole::Pillar, TSoftClassPtr<AActor>(ALevelCover::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("Door"), ELevelTileRole::Door, TSoftClassPtr<AActor>(ALevelDoor::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("ElevatorCab"), ELevelTileRole::ElevatorCab, TSoftClassPtr<AActor>(ALevelElevatorCab::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("ShopOffer"), ELevelTileRole::ShopOffer, TSoftClassPtr<AActor>(ALevelShopOffer::StaticClass())));
 		return Tiles;
 	}
 
@@ -98,36 +80,10 @@ namespace LevelTilesContentImpl
 	{
 		ULevelCoreTile* Core = HudAssetPackages::FindOrCreate<ULevelCoreTile>(AssetPath(FString(TEXT("DA_Core_")) + Entry.Name));
 		Core->Prefab = Entry.Class;
-		Core->Weight = 1.f;
-		Core->RoomKinds = Entry.Kinds;
-		Core->Layers = 0;
 		Core->Footprint = Entry.Footprint;
 		Core->bAllowsDoorCells = Entry.bAllowsDoorCells;
-		Core->Styles.Reset();
-		if (Entry.Style)
-		{
-			const FString Path = FString::Printf(TEXT("/Game/LevelGen/Run/%s.%s"), Entry.Style, Entry.Style);
-			if (const ULevelArenaStyle* Style = LoadObject<ULevelArenaStyle>(nullptr, *Path))
-			{
-				Core->Styles.Add({Style, 1.f});
-			}
-			else
-			{
-				UE_LOG(LogTypicalShooter, Warning, TEXT("ApplyLevelGenContent: no arena style %s for core %s"), *Path, Entry.Name);
-			}
-		}
 		HudAssetPackages::Save(*Core);
 		return Core;
-	}
-
-	/** A grey prop as a tile of Role (decor of rooms and corridors, corner decor: LevelGenerationRules B11). */
-	const ULevelTile* MakePropTile(const FString& Name, const ELevelTileRole Role, const FVector& Size)
-	{
-		const TSoftClassPtr<AActor> Prefab(LevelGenContent::MakePrefab<ALevelGreyProp>(TEXT("BP_Grey") + Name, [&Size](ALevelGreyProp& Prop)
-		{
-			Prop.Size = Size;
-		}));
-		return MakeTile(Name, Role, Prefab);
 	}
 
 	/** Stage B tiles (LevelGenerationRules B1, B4a, B11): point tiles, room decor, corner decor, the grey cores. */
@@ -135,42 +91,32 @@ namespace LevelTilesContentImpl
 	{
 		Tiles.Add(MakeTile(TEXT("SpawnHatch"), ELevelTileRole::SpawnPoint, TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass())));
 		Tiles.Add(MakeTile(TEXT("RewardPodium"), ELevelTileRole::RewardPoint, TSoftClassPtr<AActor>(ALevelGreyRewardPodium::StaticClass())));
-		Tiles.Add(MakePropTile(TEXT("Decor_Locker"), ELevelTileRole::Decor, FVector(60.0, 120.0, 180.0)));
-		Tiles.Add(MakePropTile(TEXT("Corner_Pipe"), ELevelTileRole::CornerDecor, FVector(50.0, 50.0, 400.0)));
 		for (const FLevelGreyCoreEntry& Entry : LevelGreyCores::GetCatalogue())
 		{
 			Tiles.Add(MakeCore(Entry));
 		}
 	}
 
-	/** A style holding Theme; Theme itself is cleared so the style is the one place to edit. */
-	ULevelTileStyle* MoveToStyle(const FString& Name, FLevelVisualTheme& Theme)
+	TArray<FLevelTileSetRole> GroupTilesByRole(const TArray<TObjectPtr<const ULevelTile>>& Tiles)
 	{
-		ULevelTileStyle* Style = HudAssetPackages::FindOrCreate<ULevelTileStyle>(AssetPath(TEXT("DA_TileStyle_") + Name));
-		Style->Theme = Theme;
-		Theme = FLevelVisualTheme();
-		HudAssetPackages::Save(*Style);
-		return Style;
-	}
-
-	void StyleArenas(const FLevelRoomsBiome& Rooms, TSet<const ULevelArenaStyle*>& Done)
-	{
-		for (const TArray<FLevelArenaStyleEntry>* Entries : {&Rooms.BigArenaStyles, &Rooms.SmallArenaStyles, &Rooms.NormalRoomStyles,
-			&Rooms.ShopStyles, &Rooms.RewardRoomStyles})
+		TArray<FLevelTileSetRole> Roles;
+		for (const ULevelTile* Tile : Tiles)
 		{
-			for (const FLevelArenaStyleEntry& Entry : *Entries)
+			if (!Tile)
 			{
-				if (Entry.Style && !Done.Contains(Entry.Style))
-				{
-					Done.Add(Entry.Style);
-					ULevelArenaStyle* Arena = const_cast<ULevelArenaStyle*>(Entry.Style.Get());
-					FString Name = Arena->GetName();
-					Name.RemoveFromStart(TEXT("DA_"));
-					Arena->TileStyle = MoveToStyle(Name, Arena->Theme);
-					HudAssetPackages::Save(*Arena);
-				}
+				continue;
 			}
+			FLevelTileSetRole* Role = Roles.FindByPredicate([Tile](const FLevelTileSetRole& Candidate) { return Candidate.Role == Tile->Role; });
+			if (!Role)
+			{
+				Role = &Roles.AddDefaulted_GetRef();
+				Role->Role = Tile->Role;
+			}
+			FLevelTileSetEntry& Entry = Role->Entries.AddDefaulted_GetRef();
+			Entry.Tile = Tile;
+		Entry.Weight = 1.f;
 		}
+		return Roles;
 	}
 
 	void LogIssues(const UObject& Asset, const TArray<FLevelTileIssue>& Issues, int32& Errors)
@@ -198,19 +144,20 @@ namespace LevelTilesContentImpl
 		return Actor;
 	}
 
-	/** Both biomes in style previews, a tile preview per tile of the set (checked; errors counted). */
-	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome& Foundry, int32& Errors)
+	/** Both biomes in style previews, a tile preview per tile of the set. */
+	bool MakeWorkshopMap(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome& Foundry)
 	{
 		UWorld* World = LevelGenContent::CreateMap(WorkshopPath, FVector::ZeroVector);
 		Spawn<ALevelStylePreview>(*World, FVector::ZeroVector, TEXT("StylePreview_TestHalls"))->Biome = &Halls;
 		Spawn<ALevelStylePreview>(*World, FoundryOffset, TEXT("StylePreview_Foundry"))->Biome = &Foundry;
-		for (int32 Index = 0; Index < Set.Tiles.Num(); ++Index)
+		const TArray<TObjectPtr<const ULevelTile>> Tiles = Set.GetTiles();
+		for (int32 Index = 0; Index < Tiles.Num(); ++Index)
 		{
-			const ULevelTile* Tile = Set.Tiles[Index];
+			const ULevelTile* Tile = Tiles[Index];
 			ALevelTilePreview* Preview = Spawn<ALevelTilePreview>(*World, TileRowStart + TileStep * Index, TEXT("TilePreview_") + Tile->GetName());
 			Preview->Tile = Tile;
 			Preview->Set = &Set;
-			Preview->RoomKind = Tile->RoomKinds.IsEmpty() ? ELevelRoomKind::Corridor : Tile->RoomKinds[0];
+			Preview->RoomKind = ELevelRoomKind::Corridor;
 		}
 		// A copy: rebuilt previews spawn their pieces into the level.
 		const TArray<TObjectPtr<AActor>> Actors = World->PersistentLevel->Actors;
@@ -235,40 +182,136 @@ namespace LevelTilesContentImpl
 	}
 }
 
-bool LevelTilesContent::Apply(ULevelBiome& Halls)
+ULevelTileSet* LevelTilesContent::MakeGreySet(const FLevelGreyPieces& Pieces)
 {
 	using namespace LevelTilesContentImpl;
-	ULevelBiome* Foundry = LoadObject<ULevelBiome>(nullptr, FoundryPath);
-	if (!Foundry)
-	{
-		UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: no biome %s"), FoundryPath);
-		return false;
-	}
 	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(AssetPath(TEXT("DA_TileSet_GreyRooms")));
-	Set->Tiles = MakeTiles(Halls.Rooms);
-	AddStageBTiles(Set->Tiles);
+	TArray<TObjectPtr<const ULevelTile>> Tiles = MakeTiles(Pieces);
+	AddStageBTiles(Tiles);
+	Set->Roles = GroupTilesByRole(Tiles);
+	Set->SlotObjects.Reset();
+	for (const TPair<ELevelSlotKind, TSoftClassPtr<AActor>>& Piece : Pieces.PuzzlePieces)
+	{
+		Set->AddSlotObject(LevelTilesContent::MakeSlotObject(AssetPath(TEXT("DA_Slot_")), Piece.Key, Piece.Value));
+	}
+	Set->AddSlotObject(LevelTilesContent::MakeSlotObject(AssetPath(TEXT("DA_Slot_")), ELevelSlotKind::Mechanism, TSoftClassPtr<AActor>(ALevelMechanism::StaticClass())));
 	HudAssetPackages::Save(*Set);
+	return Set;
+}
 
-	TSet<const ULevelArenaStyle*> Arenas;
-	for (ULevelBiome* Biome : {&Halls, Foundry})
+namespace LevelTilesContentImpl
+{
+	/** Whether the builder ever places the role in rooms of Kind: a style's set holds only such roles (BiomeSettings R6b). */
+	bool IsPlacedIn(const ELevelTileRole Role, const ELevelRoomKind Kind)
 	{
-		Biome->Rooms.TileSet = Set;
-		StyleArenas(Biome->Rooms, Arenas);
+		const bool bArena = Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena;
+		switch (Role)
+		{
+		case ELevelTileRole::Cover:
+		case ELevelTileRole::Pillar:
+		case ELevelTileRole::SpawnPoint:
+			return bArena;
+		case ELevelTileRole::RewardPoint:
+		case ELevelTileRole::Core:
+			return bArena || Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::Shop;
+		case ELevelTileRole::ShopOffer:
+			return Kind == ELevelRoomKind::Shop;
+		case ELevelTileRole::ElevatorCab:
+			return Kind == ELevelRoomKind::MainExit;
+		default:
+			return true;
+		}
 	}
-	Halls.Style = MoveToStyle(TEXT("TestHalls"), Halls.Theme);
-	Foundry->Style = MoveToStyle(TEXT("Foundry"), Foundry->Theme);
-	HudAssetPackages::Save(Halls);
-	HudAssetPackages::Save(*Foundry);
+}
 
+const ULevelSlotObject* LevelTilesContent::MakeSlotObject(const FString& Prefix, const ELevelSlotKind Kind, const TSoftClassPtr<AActor>& Prefab)
+{
+	ULevelSlotObject* Object = HudAssetPackages::FindOrCreate<ULevelSlotObject>(Prefix + LevelSlotObjects::GetKindName(Kind));
+	Object->Kind = Kind;
+	Object->Prefab = Prefab;
+	HudAssetPackages::Save(*Object);
+	return Object;
+}
+
+ULevelTileSet* LevelTilesContent::MakeElevatorSet(const ULevelTileSet& Base, const FString& Path)
+{
+	using namespace LevelTilesContentImpl;
+	ULevelTile* Exit = HudAssetPackages::FindOrCreate<ULevelTile>(AssetPath(TEXT("DA_Tile_Exit")));
+	Exit->Role = ELevelTileRole::Exit;
+	Exit->Prefab = ALevelExit::StaticClass();
+	HudAssetPackages::Save(*Exit);
+
+	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(Path.IsEmpty() ? AssetPath(TEXT("DA_TileSet_Elevator_Grey")) : Path);
+	Set->Roles = Base.Roles;
+	Set->Roles.RemoveAll([](const FLevelTileSetRole& Group) { return !IsPlacedIn(Group.Role, ELevelRoomKind::MainExit); });
+	Set->AddTile(Exit);
+	HudAssetPackages::Save(*Set);
+	return Set;
+}
+
+TOptional<FLevelGreyCoreEntry> LevelTilesContent::FindGreyCore(const ULevelCoreTile& Core)
+{
+	const UClass* Prefab = Core.Prefab.LoadSynchronous();
+	for (const FLevelGreyCoreEntry& Entry : LevelGreyCores::GetCatalogue())
+	{
+		if (Prefab && Prefab->IsChildOf(Entry.Class))
+		{
+			return Entry;
+		}
+	}
+	return {};
+}
+
+ULevelTileSet* LevelTilesContent::MakeStyleSet(const ULevelTileSet& Base, const FString& Path, const FString& StyleName,
+	const ELevelRoomKind Kind)
+{
+	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(Path);
+	Set->Roles = Base.Roles;
+	// Puzzles and mechanisms are in arenas and corridors only.
+	const bool bHosts = Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena || Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal;
+	Set->SlotObjects = bHosts ? Base.SlotObjects : TArray<FLevelSlotObjectEntry>();
+	for (FLevelTileSetRole& Group : Set->Roles)
+	{
+		if (Group.Role != ELevelTileRole::Core)
+		{
+			continue;
+		}
+		Group.Entries.RemoveAll([&](const FLevelTileSetEntry& Entry)
+		{
+			const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Entry.Tile);
+			const TOptional<FLevelGreyCoreEntry> Grey = Core ? FindGreyCore(*Core) : TOptional<FLevelGreyCoreEntry>();
+			return !Grey || (Grey->Style ? StyleName != Grey->Style : !Grey->Kinds.Contains(Kind));
+		});
+	}
+	Set->Roles.RemoveAll([Kind](const FLevelTileSetRole& Group)
+	{
+		return Group.Entries.IsEmpty() || !LevelTilesContentImpl::IsPlacedIn(Group.Role, Kind);
+	});
+	HudAssetPackages::Save(*Set);
+	return Set;
+}
+
+ULevelTileSet* LevelTilesContent::MakeGreyStyleSet(const ULevelTileSet& Base, const FString& StyleName, const ELevelRoomKind Kind)
+{
+	const FString Path = LevelTilesContentImpl::AssetPath(TEXT("DA_TileSet_") + StyleName.RightChop(3));
+	return MakeStyleSet(Base, Path, StyleName, Kind);
+}
+
+bool LevelTilesContent::MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome& Foundry)
+{
+	using namespace LevelTilesContentImpl;
 	int32 Errors = 0;
-	LogIssues(*Set, LevelTileValidation::CheckSet(*Set), Errors);
-	for (const ULevelTileStyle* Style : {Halls.Style.Get(), Foundry->Style.Get()})
+	LogIssues(Set, LevelTileValidation::CheckSet(Set), Errors);
+	for (const ULevelBiome* Biome : {&Halls, &Foundry})
 	{
-		LogIssues(*Style, LevelTileValidation::CheckStyle(*Style), Errors);
+		if (Biome->Theme)
+		{
+			LogIssues(*Biome->Theme, LevelTileValidation::CheckTheme(*Biome->Theme), Errors);
+		}
+		LogIssues(*Biome, LevelTileValidation::CheckBiome(*Biome), Errors);
 	}
-	const bool bWorkshop = MakeWorkshop(*Set, Halls, *Foundry, Errors);
-	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyLevelGenContent: %d tiles in %s, %d arena tile styles, %d errors"), Set->Tiles.Num(),
-		*Set->GetName(), Arenas.Num(), Errors);
+	const bool bWorkshop = MakeWorkshopMap(Set, Halls, Foundry);
+	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyLevelGenContent: %d tiles in %s, %d errors"), Set.GetTiles().Num(), *Set.GetName(), Errors);
 	return bWorkshop && Errors == 0;
 }
 

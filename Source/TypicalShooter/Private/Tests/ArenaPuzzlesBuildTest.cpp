@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "ItemsContainer.h"
 #include "PuzzleSlotsTestDecor.h"
@@ -22,13 +23,8 @@ namespace ArenaPuzzlesBuildTest
 {
 	ALevelRoomsBuilder* SpawnBuilder(UWorld& World)
 	{
-		ULevelBiome* Biome = NewObject<ULevelBiome>();
-		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
-		Biome->Rooms.Floor = Biome->Rooms.Ramp = Biome->Rooms.Wall = Biome->Rooms.Doorway = Piece;
-		Biome->Rooms.Stripe = Biome->Rooms.DoorStripe = Biome->Rooms.Chamfer = Piece;
-		FEnemyWave Wave;
-		Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
-		Biome->Rooms.ArenaWavePool = {{{Wave}}};
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
+		LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
 		PuzzleSlotsTestDecor::AddSlotDecor(*Biome);
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = Biome;

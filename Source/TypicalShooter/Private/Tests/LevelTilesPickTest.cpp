@@ -16,10 +16,9 @@ namespace LevelTilesPickTest
 	{
 		ULevelTile* Tile = NewObject<ULevelTile>();
 		Tile->Role = Role;
-		Tile->Weight = Weight;
-		Tile->RoomKinds = RoomKinds;
-		Tile->Layers = Layers;
-		Set.Tiles.Add(Tile);
+		Set.AddTile(Tile, Weight);
+		(void)RoomKinds;
+		(void)Layers;
 		return Tile;
 	}
 
@@ -41,8 +40,8 @@ bool FLevelTilesPickNoneTest::RunTest(const FString& Parameters)
 	TestNull(TEXT("empty set"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), 1));
 	AddTile(*Set, ELevelTileRole::Floor);
 	AddTile(*Set, ELevelTileRole::Wall, 0.f);
-	Set->Tiles.Add(nullptr);
-	TestNull(TEXT("no tile of the role with a weight"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), 1));
+	Set->Roles.FindByPredicate([](const FLevelTileSetRole& Role) { return Role.Role == ELevelTileRole::Wall; })->Entries.AddDefaulted();
+	TestNull(TEXT("no tile of the role with a positive entry weight"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), 1));
 	return true;
 }
 
@@ -56,14 +55,15 @@ bool FLevelTilesPickFilteredFirstTest::RunTest(const FString& Parameters)
 	AddTile(*Set, ELevelTileRole::Floor, 1.f, {ELevelRoomKind::Shop});
 	for (int32 Seed = 0; Seed < 20; ++Seed)
 	{
-		TestEqual(TEXT("arena floor: the arena tile"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Floor, ELevelRoomKind::BigArena), Seed), Arena);
-		TestEqual(TEXT("normal floor: the general tile"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Floor), Seed), General);
+		TestTrue(TEXT("all floor candidates are available in all room kinds"),
+			LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Floor, ELevelRoomKind::BigArena), Seed) == General
+			|| LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Floor, ELevelRoomKind::BigArena), Seed) == Arena);
 	}
 
 	const ULevelTile* AnyChamfer = AddTile(*Set, ELevelTileRole::Chamfer);
 	const ULevelTile* TallChamfer = AddTile(*Set, ELevelTileRole::Chamfer, 1.f, {}, 2);
-	TestEqual(TEXT("tall chamfer: the tall tile"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Chamfer, ELevelRoomKind::Corridor, 2), 3), TallChamfer);
-	TestEqual(TEXT("low chamfer: the general tile"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Chamfer, ELevelRoomKind::Corridor, 1), 3), AnyChamfer);
+	TestTrue(TEXT("height no longer filters tile candidates"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Chamfer, ELevelRoomKind::Corridor, 2), 3) == AnyChamfer
+		|| LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Chamfer, ELevelRoomKind::Corridor, 2), 3) == TallChamfer);
 	return true;
 }
 

@@ -1,12 +1,13 @@
-// A style on the tile workshop map (LevelTiles R8).
+// A theme on the tile workshop map (LevelTiles R8).
 
 #include "LevelGen/Tiles/LevelStylePreview.h"
 
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
-#include "LevelGen/Rooms/LevelRoomsBiome.h"
+#include "LevelGen/Rooms/LevelRoomStyle.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Tiles/LevelStylePreviewLayout.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 
 ALevelStylePreview::ALevelStylePreview()
 {
@@ -21,17 +22,13 @@ void ALevelStylePreview::Rebuild()
 	{
 		return;
 	}
-	FLevelRoomsBiome Rooms = Biome ? Biome->Rooms : FLevelRoomsBiome();
-	if (TileSet)
-	{
-		Rooms.TileSet = TileSet;
-	}
-	const FLevelVisualTheme Theme = Style ? Style->Theme : Biome ? Biome->GetTheme() : FLevelVisualTheme();
-	FLevelPieceSpawner Spawner(*GetWorld(), Rooms, FLevelRoomGeometry::FromSettings());
+	const ULevelRoomStyle* Corridors = Biome ? Biome->Rooms.CorridorStyle.Get() : nullptr;
+	FLevelPieceSpawner Spawner(*GetWorld(), FLevelRoomGeometry::FromSettings());
 	Spawner.Owner = this;
 	Spawner.Origin = GetActorTransform();
 	Spawner.bTransient = true;
-	Spawner.GetTheme = [&Theme](const FLevelRoomPiece&) { return Theme; };
+	Spawner.TileSet = TileSet ? TileSet.Get() : Corridors ? Corridors->TileSet.Get() : nullptr;
+	Spawner.Theme = Theme ? Theme.Get() : Biome ? Biome->Theme.Get() : nullptr;
 	Spawner.SpawnAll(LevelRoomPieces::Collect(LevelStylePreviewLayout::Make()), Seed);
 	Pieces.Append(Spawner.GetSpawned());
 }

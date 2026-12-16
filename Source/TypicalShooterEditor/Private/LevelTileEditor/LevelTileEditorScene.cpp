@@ -3,7 +3,7 @@
 #include "Engine/World.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
-#include "LevelGen/Tiles/LevelTileStyle.h"
+#include "LevelGen/LevelTheme.h"
 
 namespace LevelTileEditorScenePrivate
 {
@@ -36,18 +36,18 @@ void FLevelTileEditorScene::ShowTile(const ULevelTile* Tile, const ULevelTileSet
 	Issues = Tile ? TilePreview->GetIssueList() : TArray<FLevelTileIssue>();
 }
 
-void FLevelTileEditorScene::ShowStyle(const ULevelTileStyle* Style, const ULevelTileSet* Set, const ULevelBiome* Biome)
+void FLevelTileEditorScene::ShowTheme(const ULevelTheme* Theme, const ULevelTileSet* Set, const ULevelBiome* Biome)
 {
 	ClearTile();
 	if (!StylePreview)
 	{
 		StylePreview = LevelTileEditorScenePrivate::Spawn<ALevelStylePreview>(*GetWorld());
 	}
-	StylePreview->Style = Style;
+	StylePreview->Theme = Theme;
 	StylePreview->TileSet = Set;
 	StylePreview->Biome = Biome;
 	StylePreview->Rebuild();
-	Issues = Style ? LevelTileValidation::CheckStyle(*Style) : TArray<FLevelTileIssue>();
+	Issues = Theme ? LevelTileValidation::CheckTheme(*Theme) : TArray<FLevelTileIssue>();
 }
 
 FBox FLevelTileEditorScene::GetBounds() const

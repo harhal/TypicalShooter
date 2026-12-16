@@ -233,20 +233,22 @@ bool FLevelRoomsBonusesSideRoomsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsBonusesTest;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	TestTrue(TEXT("Default: some reward rooms off corridors / normal rooms"), Params.SideRewardRoomShare > 0.f && Params.SideRewardRoomShare < 1.f);
+	TestTrue(TEXT("Default: some reward rooms off corridors"), Params.SideRewardRoomShare > 0.f && Params.SideRewardRoomShare < 1.f);
 
 	const FHostCounts Mixed = CheckSideRooms(*this, Params);
 	AddInfo(FString::Printf(TEXT("Hosts: %d arenas, %d corridors, %d normal rooms"), Mixed.Arena, Mixed.Corridor, Mixed.Normal));
-	TestTrue(TEXT("Default: rooms at arenas, corridors and normal rooms"), Mixed.Arena > 0 && Mixed.Corridor > 0 && Mixed.Normal > 0);
+	// No normal rooms any more (BiomeSettings R10): reward rooms leave arenas and corridors.
+	TestTrue(TEXT("Default: rooms at arenas and corridors"), Mixed.Arena > 0 && Mixed.Corridor > 0);
+	TestEqual(TEXT("... never at a normal room"), Mixed.Normal, 0);
 
-	// Share 0: off corridors / normal rooms only where the arenas have no room left.
+	// Share 0: off corridors only where the arenas have no room left.
 	Params.SideRewardRoomShare = 0.f;
 	const FHostCounts Arenas = CheckSideRooms(*this, Params);
 	TestTrue(TEXT("Share 0: nearly all at arenas"), Arenas.Arena * 10 >= (Arenas.Arena + Arenas.Corridor + Arenas.Normal) * 9);
 
 	Params.SideRewardRoomShare = 1.f;
 	const FHostCounts Sides = CheckSideRooms(*this, Params);
-	TestTrue(TEXT("Share 1: nearly all off corridors / normal rooms"), (Sides.Corridor + Sides.Normal) * 10 >= (Sides.Arena + Sides.Corridor + Sides.Normal) * 9);
+	TestTrue(TEXT("Share 1: nearly all off corridors"), (Sides.Corridor + Sides.Normal) * 10 >= (Sides.Arena + Sides.Corridor + Sides.Normal) * 9);
 	return true;
 }
 

@@ -5,6 +5,7 @@
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "TypicalShooter.h"
 
 namespace LevelRoomCoresImpl
@@ -15,13 +16,13 @@ namespace LevelRoomCoresImpl
 			&& (bDoorsAllowed || !Layout.HasDoorAt(Cell));
 	}
 
-	/** A core of Candidates (indices into Cores) by weight, removed from Candidates; INDEX_NONE if none has a weight. */
-	int32 TakeByWeight(const TArray<const ULevelCoreTile*>& Cores, TArray<int32>& Candidates, FRandomStream& Random)
+	/** A core of Candidates by weight, removed from Candidates; INDEX_NONE if none has a weight. */
+	int32 TakeByWeight(TArray<FLevelCoreCandidate>& Candidates, FRandomStream& Random)
 	{
 		float Total = 0.f;
-		for (const int32 Index : Candidates)
+		for (const FLevelCoreCandidate& Candidate : Candidates)
 		{
-			Total += Cores[Index]->Weight;
+			Total += Candidate.Weight;
 		}
 		if (Total <= 0.f)
 		{
@@ -30,10 +31,10 @@ namespace LevelRoomCoresImpl
 		float Roll = Random.FRandRange(0.f, Total);
 		for (int32 Slot = 0; Slot < Candidates.Num(); ++Slot)
 		{
-			Roll -= Cores[Candidates[Slot]]->Weight;
+			Roll -= Candidates[Slot].Weight;
 			if (Roll <= 0.f || Slot == Candidates.Num() - 1)
 			{
-				const int32 Picked = Candidates[Slot];
+				const int32 Picked = Candidates[Slot].Core;
 				Candidates.RemoveAt(Slot);
 				return Picked;
 			}
@@ -56,21 +57,14 @@ namespace LevelRoomCoresImpl
 	}
 
 	TOptional<FLevelCorePlacement> PlaceInBlock(const FLevelRoomLayout& Layout, const int32 Block,
-		const TArray<const ULevelCoreTile*>& Cores, const float Chance, FRandomStream& Random)
+		const TArray<const ULevelCoreTile*>& Cores, TArray<FLevelCoreCandidate> Candidates, const float Chance, FRandomStream& Random)
 	{
-		if (Random.FRand() >= Chance)
+		if (Random.FRand() >= Chance || !LevelRoomCores::CanHoldCore(Layout.Blocks[Block].Kind))
 		{
 			return {};
 		}
-		TArray<int32> Candidates;
-		for (int32 Index = 0; Index < Cores.Num(); ++Index)
-		{
-			if (Cores[Index] && Cores[Index]->Weight > 0.f && LevelRoomCores::AcceptsKind(*Cores[Index], Layout.Blocks[Block].Kind))
-			{
-				Candidates.Add(Index);
-			}
-		}
-		for (int32 Core = TakeByWeight(Cores, Candidates, Random); Core != INDEX_NONE; Core = TakeByWeight(Cores, Candidates, Random))
+		Candidates.RemoveAll([&Cores](const FLevelCoreCandidate& Candidate) { return !Cores.IsValidIndex(Candidate.Core) || !Cores[Candidate.Core] || Candidate.Weight <= 0.f; });
+		for (int32 Core = TakeByWeight(Candidates, Random); Core != INDEX_NONE; Core = TakeByWeight(Candidates, Random))
 		{
 			TArray<FLevelCorePlacement> Fits = LevelRoomCores::FindFits(Layout, Block, *Cores[Core]);
 			KeepSpawnCell(Layout, Block, *Cores[Core], Fits);
@@ -92,9 +86,24 @@ bool LevelRoomCores::CanHoldCore(const ELevelRoomKind Kind)
 		&& Kind != ELevelRoomKind::BonusElevator;
 }
 
-bool LevelRoomCores::AcceptsKind(const ULevelCoreTile& Core, const ELevelRoomKind Kind)
+TArray<TArray<FLevelCoreCandidate>> LevelRoomCores::GatherCandidates(const FLevelRoomLayout& Layout,
+	const TArray<const ULevelTileSet*>& BlockSets, TArray<const ULevelCoreTile*>& Cores)
 {
-	return CanHoldCore(Kind) && (Core.RoomKinds.IsEmpty() || Core.RoomKinds.Contains(Kind));
+	TArray<TArray<FLevelCoreCandidate>> Result;
+	Result.SetNum(Layout.Blocks.Num());
+	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
+	{
+		const ULevelTileSet* Set = BlockSets.IsValidIndex(Block) ? BlockSets[Block] : nullptr;
+		const FLevelTileSetRole* Role = Set && CanHoldCore(Layout.Blocks[Block].Kind) ? Set->FindRole(ELevelTileRole::Core) : nullptr;
+		for (const FLevelTileSetEntry& Entry : Role ? Role->Entries : TArray<FLevelTileSetEntry>())
+		{
+			if (const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Entry.Tile))
+			{
+				Result[Block].Add({Cores.AddUnique(Core), Entry.Weight});
+			}
+		}
+	}
+	return Result;
 }
 
 TArray<FLevelCorePlacement> LevelRoomCores::FindFits(const FLevelRoomLayout& Layout, const int32 Block, const ULevelCoreTile& Core)
@@ -115,13 +124,14 @@ TArray<FLevelCorePlacement> LevelRoomCores::FindFits(const FLevelRoomLayout& Lay
 }
 
 TArray<FLevelCorePlacement> LevelRoomCores::Place(const FLevelRoomLayout& Layout, const TArray<const ULevelCoreTile*>& Cores,
-	const FLevelCoreChances& Chances, const int32 Seed)
+	const TArray<TArray<FLevelCoreCandidate>>& Candidates, const FLevelCoreChances& Chances, const int32 Seed)
 {
 	TArray<FLevelCorePlacement> Placements;
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
 		FRandomStream Random(HashCombine(GetTypeHash(Seed), GetTypeHash(Block)));
-		if (TOptional<FLevelCorePlacement> Placement = LevelRoomCoresImpl::PlaceInBlock(Layout, Block, Cores, Chances.Get(Layout.Blocks[Block].Kind), Random))
+		if (TOptional<FLevelCorePlacement> Placement = LevelRoomCoresImpl::PlaceInBlock(Layout, Block, Cores,
+			Candidates.IsValidIndex(Block) ? Candidates[Block] : TArray<FLevelCoreCandidate>(), Chances.Get(Layout.Blocks[Block].Kind), Random))
 		{
 			Placements.Add(MoveTemp(Placement.GetValue()));
 		}

@@ -8,7 +8,7 @@
 #include "LevelRoomsTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Components/PrimitiveComponent.h"
-#include "LevelGen/Rooms/LevelGrate.h"
+#include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "Shooting/ShotProjectile.h"
@@ -78,7 +78,11 @@ bool FLevelRoomsGrateCollisionTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
-	World.SpawnActor<ALevelGrate>(ALevelGrate::StaticClass(), FTransform::Identity);
+	// The grey floor in the Grate variant (BiomeSettings T2b).
+	ALevelGreyTile* Grate = World.SpawnActor<ALevelGreyTile>(ALevelGreyTile::StaticClass(), FTransform::Identity);
+	FLevelTilePrefabContext Context;
+	Context.Variant = ELevelTileVariant::Grate;
+	Grate->SetTileContext(Context);
 	const FVector Above(60.f, 40.f, 200.f);
 	const FVector Below(60.f, 40.f, -200.f);
 	FHitResult Hit;

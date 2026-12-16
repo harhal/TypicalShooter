@@ -1,12 +1,12 @@
 #include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
 
 #include "Algo/AllOf.h"
+#include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelRoomTwoLayerArenasImpl
 {
-	/** The terrace takes this share of the floor's cells (at least one cell, the floor keeps at least two). */
-	constexpr float TerraceShare = 0.5f;
-	constexpr int32 MinFloorCells = 4;
+	/** The terrace takes at least one cell, the floor keeps at least two: smaller floors have no room for both. */
+	constexpr int32 SmallestFloor = 3;
 
 	/** How far Cell lies along face Dir (cube coordinates dotted with the face's step). */
 	int32 Along(const FLevelCell& Cell, const ELevelCellDir Dir)
@@ -38,7 +38,7 @@ namespace LevelRoomTwoLayerArenasImpl
 	}
 
 	/** Floor cells under the terrace: the ones farthest along face Dir; empty if they are not joined. */
-	TArray<FLevelCell> PickTerraceColumns(const TArray<FLevelCell>& Floor, const ELevelCellDir Dir)
+	TArray<FLevelCell> PickTerraceColumns(const TArray<FLevelCell>& Floor, const ELevelCellDir Dir, const float TerraceShare)
 	{
 		TArray<FLevelCell> Sorted = Floor;
 		Sorted.StableSort([Dir](const FLevelCell& A, const FLevelCell& B) { return Along(A, Dir) > Along(B, Dir); });
@@ -88,12 +88,13 @@ namespace LevelRooms
 		return LevelCells::GetNeighbor(LevelCells::GetNeighbor(Ramp.Cell, ELevelCellDir::Up), Ramp.Uphill);
 	}
 
-	bool RaiseArena(FLevelRoomLayout& Layout, const int32 Arena, FRandomStream& Random)
+	bool RaiseArena(FLevelRoomLayout& Layout, const int32 Arena, const FLevelTwoLayerParams& Params, FRandomStream& Random)
 	{
 		using namespace LevelRoomTwoLayerArenasImpl;
 		const TArray<FLevelCell> Floor = Layout.Blocks[Arena].Cells;
 		const TArray<FLevelCell> Up = Above(Floor);
-		if (Floor.Num() < MinFloorCells || !Algo::AllOf(Up, [&Layout](const FLevelCell& Cell) { return Layout.IsFree(Cell); }))
+		if (Floor.Num() < FMath::Max(Params.MinFloorCells, SmallestFloor)
+			|| !Algo::AllOf(Up, [&Layout](const FLevelCell& Cell) { return Layout.IsFree(Cell); }))
 		{
 			return false;
 		}
@@ -101,7 +102,7 @@ namespace LevelRooms
 		const int32 FirstFace = Random.RandRange(0, HexFaces::Num - 1);
 		for (int32 Step = 0; Step < HexFaces::Num; ++Step)
 		{
-			const TArray<FLevelCell> Columns = PickTerraceColumns(Floor, LevelCells::FromIndex((FirstFace + Step) % HexFaces::Num));
+			const TArray<FLevelCell> Columns = PickTerraceColumns(Floor, LevelCells::FromIndex((FirstFace + Step) % HexFaces::Num), Params.TerraceShare);
 			const TArray<FLevelRamp> Ramps = Columns.IsEmpty() ? TArray<FLevelRamp>() : FindRamps(Layout, Floor, Columns);
 			if (!Ramps.IsEmpty())
 			{

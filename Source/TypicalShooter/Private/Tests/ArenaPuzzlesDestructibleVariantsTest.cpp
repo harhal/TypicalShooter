@@ -27,10 +27,9 @@ namespace ArenaPuzzlesDestructibleVariantsTest
 	}
 
 	/** Arenas whose puzzles are "destroy all objects"; Style (if any) on every arena. */
-	ALevelRoomsBuilder* Build(UWorld& World, const TArray<FArenaDestructibleVariant>& BiomeList, const ULevelArenaStyle* Style, const int32 Seed)
+	ALevelRoomsBuilder* Build(UWorld& World, const ULevelArenaStyle* Style, const int32 Seed)
 	{
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
-		Biome->Rooms.DestructibleVariants = BiomeList;
 		// Slot decor on every arena (in Style if given): puzzles need slots.
 		PuzzleSlotsTestDecor::AddSlotDecor(*Biome, const_cast<ULevelArenaStyle*>(Style));
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
@@ -114,14 +113,14 @@ bool FArenaPuzzlesDestructibleVariantsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The style's list first"), Styled ? Styled->Name : NAME_None, FName(TEXT("Crystal")));
 	TestNull(TEXT("No lists: none"), ArenaDestructibleVariants::Pick({}, {}, Random));
 
-	// Built: the biome's variants; the style's where it has them.
-	ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome, nullptr, 4);
-	const TMap<FName, int32> FromBiome = CountVariants(*Builder);
-	TestTrue(TEXT("Built from the biome's list"), FromBiome.Num() > 0 && !FromBiome.Contains(NAME_None) && !FromBiome.Contains(TEXT("Never")));
+	// Built: the plain look without a list (the biome has none, BiomeSettings R5); the style's where it has them.
+	ALevelRoomsBuilder* Builder = Build(*Fixture.World, nullptr, 4);
+	const TMap<FName, int32> Plain = CountVariants(*Builder);
+	TestTrue(TEXT("No list: the plain look"), Plain.Num() == 1 && Plain.Contains(NAME_None));
 	Builder->Destroy();
 	ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
 	Style->DestructibleVariants = {MakeVariant(TEXT("Crystal"))};
-	Builder = Build(*Fixture.World, Biome, Style, 4);
+	Builder = Build(*Fixture.World, Style, 4);
 	const TMap<FName, int32> FromStyle = CountVariants(*Builder);
 	FString Names;
 	for (const TPair<FName, int32>& Entry : FromStyle)

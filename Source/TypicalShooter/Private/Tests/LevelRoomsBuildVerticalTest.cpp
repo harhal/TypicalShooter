@@ -6,13 +6,15 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "LevelRoomsTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
-#include "LevelGen/Rooms/LevelRailing.h"
+#include "LevelGen/GreyBox/LevelGreyEdge.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -79,15 +81,10 @@ namespace LevelRoomsBuildVerticalTest
 
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = NewObject<ULevelBiome>();
-		const TSoftClassPtr<AActor> Piece(AStaticMeshActor::StaticClass());
-		Biome->Rooms.Floor = Piece;
-		Biome->Rooms.Ramp = Piece;
-		Biome->Rooms.Wall = Piece;
-		Biome->Rooms.Doorway = Piece;
-		Biome->Rooms.Stripe = Piece;
-		Biome->Rooms.DoorStripe = Piece;
-		Biome->Rooms.Chamfer = Piece;
+		// Grey walls: a wall tile turns into a railing over an overlook (BiomeSettings T2b).
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, TSoftClassPtr<AActor>(ALevelGreyEdge::StaticClass())}}));
+		// Tall arenas from the style (BiomeSettings R10a).
+		LevelBiomeTest::GetArenaStyle(*Biome).Height = ELevelRoomHeight::Tall;
 		return Biome;
 	}
 }
@@ -97,7 +94,7 @@ bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsBuildVerticalTest;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.TallRoomChance = 1.f;
+	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::Tall});
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{
 		FLevelRoomLayout Layout;
@@ -120,7 +117,6 @@ bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
 		Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = MakeBiome();
 		Builder->Seed = Seed;
-		Builder->Rooms.TallRoomChance = 1.f;
 		Builder->bGenerateOnBeginPlay = true;
 		Builder->FinishSpawning(FTransform::Identity);
 		if (!Builder->GetLayout().Overlooks.IsEmpty())
@@ -129,12 +125,19 @@ bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
 		}
 	}
 	int32 Railings = 0;
-	for (TActorIterator<ALevelRailing> It(Fixture.World); It; ++It)
+	for (const AActor* Piece : Builder->GetPieces())
 	{
-		++Railings;
+		const ALevelTilePrefabActor* Tile = Cast<ALevelTilePrefabActor>(Piece);
+		Railings += IsValid(Tile) && Tile->GetTileContext().Variant == ELevelTileVariant::Overlook ? 1 : 0;
 	}
 	TestTrue(TEXT("The level has overlooks"), Builder->GetLayout().Overlooks.Num() > 0);
-	TestEqual(TEXT("The builder spawns a railing per overlook (biome default: ALevelRailing)"), Railings, Builder->GetLayout().Overlooks.Num());
+	// Overlooks and two layer arena terraces have railings: every railing piece is a wall tile in the Overlook variant.
+	const int32 RailingPieces = LevelRoomPieces::Collect(Builder->GetLayout()).FilterByPredicate([](const FLevelRoomPiece& Piece)
+	{
+		return Piece.Kind == ELevelRoomPieceKind::Railing;
+	}).Num();
+	TestTrue(TEXT("A railing piece per overlook at least"), RailingPieces >= Builder->GetLayout().Overlooks.Num());
+	TestEqual(TEXT("The builder spawns a wall tile as a railing per railing piece (BiomeSettings T2b)"), Railings, RailingPieces);
 	return true;
 }
 

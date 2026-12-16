@@ -1,10 +1,11 @@
-// Enemies appear only at spawn points (LevelGenerationRules B4a, B6): spawn tiles on the fight blocks' cells (the grey
-// hatch without a tile in the set) and the cores' points; an arena without any skips its fight.
+// Enemies appear only at spawn points (LevelGenerationRules B4a, B6): spawn tiles of the set on the fight blocks' cells
+// and the cores' points; an arena without any skips its fight.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
@@ -45,10 +46,13 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 			++Hatches;
 			TestTrue(TEXT("A hatch on a spawn tile cell"), Builder->GetSpawnTileCells().Contains(CellOf(*Builder, It->GetActorTransform())));
 		}
-		TestTrue(TEXT("No spawn tile in the set: grey hatches on the picked cells"), Hatches > 0 && Hatches == Builder->GetSpawnTileCells().Num());
-		TArray<TObjectPtr<ALevelArena>> Fights = Builder->GetArenas();
-		Fights.Append(Builder->GetBlockArenas());
-		for (const ALevelArena* Arena : Fights)
+		TestTrue(TEXT("The set's spawn tiles on the picked cells"), Hatches > 0 && Hatches == Builder->GetSpawnTileCells().Num());
+		// Only arenas fight; a corridor's puzzle has no follow-up and no spawn points (BiomeSettings R6b).
+		for (const ALevelArena* Arena : Builder->GetBlockArenas())
+		{
+			TestTrue(Arena->GetName() + TEXT(": a corridor has no spawn points"), Arena->SpawnPoints.IsEmpty());
+		}
+		for (const ALevelArena* Arena : Builder->GetArenas())
 		{
 			const FString What = Arena->GetName();
 			TestTrue(What + TEXT(": has spawn points"), !Arena->SpawnPoints.IsEmpty());
@@ -84,12 +88,9 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 		// A core with its own spawn point: its point serves its arena beside the tiles'.
 		ShootingTest::FWorldFixture Fixture(true);
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
-		ULevelTileSet* Tiles = NewObject<ULevelTileSet>(Biome);
-		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Tiles);
-		Core->RoomKinds = {ELevelRoomKind::BigArena};
+		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Biome);
 		Core->Prefab = ALevelGreySpawnHatch::StaticClass();
-		Tiles->Tiles = {Core};
-		Biome->Rooms.TileSet = Tiles;
+		LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), Core);
 		ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome, 1.f);
 		int32 Checked = 0;
 		for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())

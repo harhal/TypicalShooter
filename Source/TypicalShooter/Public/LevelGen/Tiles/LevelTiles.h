@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 
 class ULevelTileSet;
 
@@ -20,6 +21,12 @@ struct TYPICALSHOOTER_API FLevelTileQuery
 namespace LevelTiles
 {
 	TYPICALSHOOTER_API ELevelTileRole GetRole(const FLevelRoomPiece& Piece);
+
+	/** The native class a prefab of Role must be: the actor the builder drives (a door, a cab...), else the static pieces' base. */
+	TYPICALSHOOTER_API UClass* GetPrefabClass(ELevelTileRole Role);
+
+	/** What the piece's place asks of its role's tile: a railing over an overlook, a grated floor (BiomeSettings T2b). */
+	TYPICALSHOOTER_API ELevelTileVariant GetVariant(const FLevelRoomPiece& Piece);
 
 	TYPICALSHOOTER_API FLevelTileQuery MakeQuery(const FLevelRoomPiece& Piece);
 

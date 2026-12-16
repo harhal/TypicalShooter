@@ -4,8 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelCell.h"
+#include "LevelGen/Rooms/LevelRoomHeight.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 #include "LevelRoomLayout.generated.h"
+
+enum class EPowerSourceRefill : uint8;
 
 /** What a block of the level is for (R5). */
 UENUM(BlueprintType)
@@ -88,13 +91,16 @@ struct TYPICALSHOOTER_API FLevelBlock
 	TArray<FLevelCell> Air;
 	/** Ramps between the block's own layers: a big arena over two layers (LevelGenerationRules A5). */
 	TArray<FLevelRamp> Ramps;
+	/** A big arena's entry in FLevelRoomsParams::BigArenaHeights (= the biome's big arena style entry); INDEX_NONE: none. */
+	int32 StyleEntry = INDEX_NONE;
+	/** The height its style asks for (BiomeSettings R10a); it may not have fitted. */
+	ELevelRoomHeight Height = ELevelRoomHeight::OneLayer;
 
 	bool IsCorridor() const { return Kind == ELevelRoomKind::Corridor; }
 	/** Two layers high (LevelStructures R11). */
 	bool IsTall() const { return !Air.IsEmpty(); }
 	bool IsArena() const { return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena; }
-	/** An elevator shaft: a column of cells over every layer, the door on one of them (LevelGenerationRules A1). */
-	/** An elevator shaft over every layer (LevelGenerationRules A1, A3a). */
+	/** An elevator shaft: a column of cells over every layer, the door on one of them (LevelGenerationRules A1, A3a). */
 	bool IsShaft() const { return Kind == ELevelRoomKind::Entrance || Kind == ELevelRoomKind::MainExit || Kind == ELevelRoomKind::BonusElevator; }
 	/** A one door room attached to its arena (may touch a room). */
 	bool IsArenaDeadEnd() const { return Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::BonusElevator; }
@@ -108,8 +114,6 @@ struct TYPICALSHOOTER_API FLevelDoor
 	int32 BlockA = INDEX_NONE;
 	int32 BlockB = INDEX_NONE;
 	ELevelDoorState State = ELevelDoorState::Open;
-	/** Stairs only: a lift shaft with a platform instead of a ramp (LevelStructures R2a). */
-	bool bLift = false;
 
 	FLevelCell GetOtherCell() const { return LevelCells::GetNeighbor(Cell, Dir); }
 	bool IsConnection() const { return State != ELevelDoorState::Broken; }
@@ -160,7 +164,7 @@ struct TYPICALSHOOTER_API FLevelArenaPuzzle
 	FArenaPuzzleSpec Spec;
 };
 
-/** A mechanism (R12): opens a mechanism door or helps launch a bonus elevator; its resource lies in KeyBlock (R17). */
+/** A mechanism (R12): opens a mechanism door or helps launch a bonus elevator; the player brings its resource (BiomeSettings R15). */
 struct TYPICALSHOOTER_API FLevelMechanismSpot
 {
 	FLevelCell Cell;
@@ -168,10 +172,10 @@ struct TYPICALSHOOTER_API FLevelMechanismSpot
 	int32 Door = INDEX_NONE;
 	/** The bonus elevator it helps launch, INDEX_NONE if it opens a door. */
 	int32 Elevator = INDEX_NONE;
-	/** Block with a container holding the resource; INDEX_NONE = the player brings it from the inventory. */
-	int32 KeyBlock = INDEX_NONE;
 	/** The PowerMechanisms puzzle it is a trigger of, INDEX_NONE if none. */
 	int32 Puzzle = INDEX_NONE;
+	/** What its tile takes, set by the builder; unset = the level's default (LevelRewardRarity). */
+	TOptional<EPowerSourceRefill> Resource;
 };
 
 /** A railing face (LevelStructures R12): face Dir of Cell (a room / corridor cell of an upper layer) opens on the air of
@@ -204,6 +208,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 {
 	int32 Seed = 0;
 	FLevelCellSpace Space;
+	/** How its corridors grow (FLevelRoomsParams::CorridorStraightChance). */
+	float CorridorStraightChance = 0.6f;
 	/** Block id = index. */
 	TArray<FLevelBlock> Blocks;
 	TArray<FLevelDoor> Doors;

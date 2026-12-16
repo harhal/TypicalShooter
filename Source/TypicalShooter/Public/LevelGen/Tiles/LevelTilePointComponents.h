@@ -5,9 +5,12 @@
 
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
+#include "LevelGen/LevelReward.h"
 #include "LevelTilePointComponents.generated.h"
 
 class UArrowComponent;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnLevelRewardActivated, AItemsContainer*, Container);
 
 UCLASS(Abstract)
 class TYPICALSHOOTER_API ULevelTilePointComponent : public USceneComponent
@@ -26,14 +29,40 @@ private:
 #endif
 };
 
-/** A reward container or a shop offer stands here (a podium, an altar, a counter). */
+/**
+ * A reward or a shop offer stands here (a podium, an altar, a counter). A reward waits until its event
+ * (a won fight, a solved puzzle) activates the point; how the container is given out is the point's own.
+ */
 UCLASS(ClassGroup = (LevelGen), meta = (BlueprintSpawnableComponent))
 class TYPICALSHOOTER_API ULevelRewardPointComponent : public ULevelTilePointComponent
 {
 	GENERATED_BODY()
 
+public:
+	ULevelRewardPointComponent();
+
+	/** The container it gives out. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reward")
+	TSoftClassPtr<AItemsContainer> ContainerClass;
+
+	/** Server: gives the reward out, once; later calls return the same container. nullptr without a container class. */
+	virtual AItemsContainer* Activate(const FLevelRewardSettings& Settings);
+
+	bool IsActivated() const { return bActivated; }
+	AItemsContainer* GetContainer() const { return Container; }
+
+	/** Server: after Activate, for the prefab's own effects. */
+	UPROPERTY(BlueprintAssignable, Category = "Reward")
+	FOnLevelRewardActivated OnActivated;
+
 protected:
 	virtual FColor GetArrowColor() const override { return FColor(255, 200, 0); }
+
+private:
+	UPROPERTY(Transient)
+	TObjectPtr<AItemsContainer> Container;
+
+	bool bActivated = false;
 };
 
 /** Wave enemies appear here (a hatch, a portal). */

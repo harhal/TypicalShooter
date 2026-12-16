@@ -3,66 +3,91 @@
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 
 #include "Engine/World.h"
+#include "TypicalShooter.h"
 #include "LevelGen/LevelGeometry.h"
-#include "LevelGen/Rooms/LevelCorridorDecor.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelGen/Tiles/LevelTile.h"
-#include "LevelGen/Rooms/LevelArenaWallNiches.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Rooms/LevelRoomStyle.h"
+#include "LevelGen/LevelTheme.h"
 
-FLevelPieceSpawner::FLevelPieceSpawner(UWorld& InWorld, const FLevelRoomsBiome& InSet, const FLevelRoomGeometry& InGeometry)
-	: World(InWorld), Set(InSet), Geometry(InGeometry)
+FLevelPieceSpawner::FLevelPieceSpawner(UWorld& InWorld, const FLevelRoomGeometry& InGeometry)
+	: World(InWorld), Geometry(InGeometry)
 {
 }
 
 void FLevelPieceSpawner::SpawnAll(const TArray<FLevelRoomPiece>& Pieces, const int32 Seed)
 {
-	const TMap<int32, FLevelCorridorDecorSlot> Niches = PickNiches(Pieces, Seed);
+	CurrentPieces = Pieces;
+	CurrentSeed = Seed;
 	for (int32 Index = 0; Index < Pieces.Num(); ++Index)
 	{
 		const int32 PieceSeed = LevelTiles::MakePieceSeed(Seed, Index);
-		if (const FLevelCorridorDecorSlot* Niche = Niches.Find(Index))
-		{
-			SpawnChamferWithNiche(Pieces[Index], *Niche, PieceSeed);
-		}
-		else
-		{
-			const FLevelWallNiche* WallNiche = WallNiches.Find(Index);
-			if (!WallNiche || !SpawnWallNiche(Pieces[Index], *WallNiche, PieceSeed))
-			{
-				SpawnPiece(Pieces[Index], PieceSeed);
-			}
-		}
+		SpawnPiece(Pieces[Index], PieceSeed);
 	}
 }
 
 AActor* FLevelPieceSpawner::SpawnPiece(const FLevelRoomPiece& Piece, const int32 PieceSeed)
 {
-	const ULevelTileSet* Override = GetTileSet ? GetTileSet(Piece) : nullptr;
-	AActor* Actor = Spawn(LevelRoomPiecePrefabs::GetPrefab(Set, Piece, PieceSeed, Override), GetPieceTransform(Geometry, Piece));
-	if (Actor)
+	const ULevelTileSet* Set = GetPieceTileSet(Piece);
+	const TSoftClassPtr<AActor> Prefab = LevelRoomPiecePrefabs::GetPrefab(Set, Piece, PieceSeed);
+	if (Prefab.IsNull())
 	{
-		ApplyTheme(*Actor, LevelTiles::GetRole(Piece), GetPieceTheme(Piece));
+		// A style without a tile of the role (an error of the style's validation): the piece is left out.
+		const ELevelTileRole MissingRole = LevelTiles::GetRole(Piece);
+		if (!ReportedMissing.Contains(MissingRole))
+		{
+			ReportedMissing.Add(MissingRole);
+			UE_LOG(LogTypicalShooter, Warning, TEXT("Level pieces: no %s tile in %s, such pieces are left out"),
+				*StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(MissingRole)), Set ? *Set->GetName() : TEXT("(no tile set)"));
+		}
+		return nullptr;
 	}
-	return Actor;
-}
-
-const ULevelTile* FLevelPieceSpawner::PickWallNicheTile(const FLevelRoomPiece& Piece, const FLevelWallNiche& Niche, const int32 PieceSeed) const
-{
-	FLevelTileQuery Query;
-	Query.Role = ELevelTileRole::WallNiche;
-	Query.RoomKind = Niche.RoomKind;
-	const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(Set, GetTileSet ? GetTileSet(Piece) : nullptr, Query, PieceSeed);
-	return Tile && !Tile->Prefab.IsNull() ? Tile : nullptr;
-}
-
-AActor* FLevelPieceSpawner::SpawnWallNiche(const FLevelRoomPiece& Piece, const FLevelWallNiche& Niche, const int32 PieceSeed)
-{
-	const ULevelTile* Tile = PickWallNicheTile(Piece, Niche, PieceSeed);
-	AActor* Actor = Tile ? Spawn(Tile->Prefab, Geometry.GetFaceTransform(Niche.Cell, Niche.Dir)) : nullptr;
+	AActor* Actor = Spawn(Prefab, GetPieceTransform(Geometry, Piece));
 	if (Actor)
 	{
-		ApplyTheme(*Actor, ELevelTileRole::WallNiche, GetPieceTheme(Piece));
+		const ELevelTileRole Role = LevelTiles::GetRole(Piece);
+		const ULevelRoomStyle* Style = GetPieceStyle(Piece);
+		// The context first: the prefab may rebuild its geometry for it, then the look covers what it built.
+		if (ALevelTilePrefabActor* TileActor = Cast<ALevelTilePrefabActor>(Actor))
+		{
+			FLevelTilePrefabContext Context;
+			Context.Role = Role;
+			Context.Variant = LevelTiles::GetVariant(Piece);
+			Context.LevelNumber = LevelNumber;
+			Context.Seed = HashCombine(::GetTypeHash(CurrentSeed), GetTypeHash(Piece.Cell));
+			Context.Cell = FIntVector(FMath::RoundToInt(Piece.Cell.Hex.GetQ()), FMath::RoundToInt(Piece.Cell.Hex.GetR()), Piece.Cell.Layer);
+			if (Theme)
+			{
+				Context.ThemeMaterial = Theme->ThemeMaterial;
+				Context.ThemeColors = Theme->Colors;
+			}
+			if (Style)
+			{
+				if (const FLevelMaterialOverride* Override = Style->FindMaterialOverride(Role))
+				{
+					Context.MaterialOverride = Override->Material;
+				}
+			}
+			for (const FLevelCell& NeighborCell : LevelCells::GetFaceNeighbors(Piece.Cell))
+			{
+				for (const FLevelRoomPiece& Candidate : CurrentPieces)
+				{
+					if (Candidate.Cell == NeighborCell)
+					{
+						FLevelTileNeighborContext& Neighbor = Context.Neighbors.AddDefaulted_GetRef();
+						Neighbor.Role = LevelTiles::GetRole(Candidate);
+						Neighbor.RelativeCell = FIntPoint(FMath::RoundToInt(NeighborCell.Hex.GetQ() - Piece.Cell.Hex.GetQ()), FMath::RoundToInt(NeighborCell.Hex.GetR() - Piece.Cell.Hex.GetR()));
+						Neighbor.LayerDelta = NeighborCell.Layer - Piece.Cell.Layer;
+					}
+				}
+			}
+			TileActor->SetTileContext(Context);
+		}
+		ApplyLook(*Actor, Role, Theme, Style);
+		ApplyLamps(*Actor, Theme);
 	}
 	return Actor;
 }
@@ -104,14 +129,19 @@ FTransform FLevelPieceSpawner::GetPieceTransform(const FLevelRoomGeometry& Place
 	case ELevelRoomPieceKind::Chamfer:
 		return Placement.GetChamferTransform(Piece.Cell, Piece.Chamfer, Piece.Layers);
 	case ELevelRoomPieceKind::Ramp:
-	case ELevelRoomPieceKind::Stripe:
 		return FTransform(FRotator(0.f, FLevelGeometry::GetFaceYaw(LevelCells::ToFace(Piece.Dir)), 0.f), Placement.GetCellLocation(Piece.Cell));
 	default:
 		return Placement.GetFaceTransform(Piece.Cell, Piece.Dir);
 	}
 }
 
-FLevelVisualTheme FLevelPieceSpawner::GetPieceTheme(const FLevelRoomPiece& Piece) const
+const ULevelRoomStyle* FLevelPieceSpawner::GetPieceStyle(const FLevelRoomPiece& Piece) const
 {
-	return GetTheme ? GetTheme(Piece) : FLevelVisualTheme();
+	return GetStyle ? GetStyle(Piece) : nullptr;
+}
+
+const ULevelTileSet* FLevelPieceSpawner::GetPieceTileSet(const FLevelRoomPiece& Piece) const
+{
+	const ULevelRoomStyle* Style = GetPieceStyle(Piece);
+	return Style && Style->TileSet ? Style->TileSet.Get() : TileSet;
 }

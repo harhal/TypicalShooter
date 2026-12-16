@@ -6,7 +6,7 @@
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelCell.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
-#include "LevelGen/Tiles/LevelTriggerSlots.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 
 /** A placed tile of the arena that may carry slots: decor, a pillar or a wall niche. */
 struct TYPICALSHOOTER_API FPuzzleSlotCarrier
@@ -14,7 +14,7 @@ struct TYPICALSHOOTER_API FPuzzleSlotCarrier
 	/** Where the tile's prefab stands. */
 	FTransform Transform;
 	/** Its slots, in its prefab's frame. */
-	TArray<FLevelTileTriggerSlot> Slots;
+	TArray<FLevelTileSlot> Slots;
 	/** The arena cell it belongs to (triggers are spread over cells). */
 	FLevelCell Cell;
 	/** Decor may be swapped for another decor tile with slots (R8). */
@@ -24,7 +24,7 @@ struct TYPICALSHOOTER_API FPuzzleSlotCarrier
 /** A decor tile the plan may put in a decor carrier's place. */
 struct TYPICALSHOOTER_API FPuzzleSlotDecorOption
 {
-	TArray<FLevelTileTriggerSlot> Slots;
+	TArray<FLevelTileSlot> Slots;
 	float Weight = 1.f;
 };
 

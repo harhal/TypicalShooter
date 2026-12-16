@@ -21,7 +21,7 @@ namespace PuzzleSlotPlanPrivate
 			Taken.SetNum(Carriers.Num());
 		}
 
-		const TArray<FLevelTileTriggerSlot>& GetSlots(const int32 Carrier) const
+		const TArray<FLevelTileSlot>& GetSlots(const int32 Carrier) const
 		{
 			const int32* Option = Plan.Swapped.Find(Carrier);
 			return Option ? Options[*Option].Slots : Carriers[Carrier].Slots;
@@ -72,7 +72,7 @@ namespace PuzzleSlotPlanPrivate
 			TArray<TPair<int32, int32>> Free;
 			for (int32 Carrier = 0; Carrier < Carriers.Num(); ++Carrier)
 			{
-				const TArray<FLevelTileTriggerSlot>& Slots = GetSlots(Carrier);
+				const TArray<FLevelTileSlot>& Slots = GetSlots(Carrier);
 				for (int32 Slot = 0; Slot < Slots.Num(); ++Slot)
 				{
 					if (!Taken[Carrier].Contains(Slot) && Slots[Slot].Accepts(Kind))
@@ -90,6 +90,8 @@ namespace PuzzleSlotPlanPrivate
 			CountTrigger(Carriers[Chosen->Key].Cell);
 			Pick.Carrier = Chosen->Key;
 			Pick.Transform = GetSlots(Chosen->Key)[Chosen->Value].Transform * Carriers[Chosen->Key].Transform;
+			// A chamfer is stretched to its length; what stands in its slot is not.
+			Pick.Transform.SetScale3D(GetSlots(Chosen->Key)[Chosen->Value].Transform.GetScale3D());
 			return true;
 		}
 
@@ -100,7 +102,7 @@ namespace PuzzleSlotPlanPrivate
 			float Total = 0.f;
 			for (int32 Option = 0; Option < Options.Num(); ++Option)
 			{
-				const bool bFits = Options[Option].Weight > 0.f && Options[Option].Slots.ContainsByPredicate([Kind](const FLevelTileTriggerSlot& Slot)
+				const bool bFits = Options[Option].Weight > 0.f && Options[Option].Slots.ContainsByPredicate([Kind](const FLevelTileSlot& Slot)
 				{
 					return Slot.Accepts(Kind);
 				});

@@ -3,12 +3,12 @@
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
-#include "LevelGen/Tiles/LevelTriggerSlotComponent.h"
+#include "LevelGen/Tiles/LevelSlotComponent.h"
 
 namespace LevelGreyCoresImpl
 {
-	const TArray<EArenaTriggerKind> ShotKinds = {EArenaTriggerKind::Target, EArenaTriggerKind::Destructible};
-	const TArray<EArenaTriggerKind> AllKinds = {EArenaTriggerKind::Target, EArenaTriggerKind::Destructible, EArenaTriggerKind::Button};
+	const TArray<ELevelSlotKind> ShotKinds = {ELevelSlotKind::Target, ELevelSlotKind::Destructible};
+	const TArray<ELevelSlotKind> AllKinds = {ELevelSlotKind::Target, ELevelSlotKind::Destructible, ELevelSlotKind::Button};
 
 	double YawOf(const FVector& Direction)
 	{
@@ -52,6 +52,13 @@ void ALevelGreyCore::AddRewardPoint(const FName Name, const FVector& Location)
 	Point->SetRelativeLocation(Location);
 }
 
+void ALevelGreyCore::AddArenaReward(const FName Name, const FVector& Location)
+{
+	constexpr double LampHeight = 220.0;
+	AddRewardPoint(Name, Location);
+	AddSlot(*(Name.ToString() + TEXT("Lamps")), FVector(Location.X, Location.Y, LampHeight), 0.0, {ELevelSlotKind::Lamps});
+}
+
 void ALevelGreyCore::AddSpawnPoint(const FName Name, const FVector& Location)
 {
 	ULevelSpawnPointComponent* Point = CreateDefaultSubobject<ULevelSpawnPointComponent>(Name);
@@ -59,16 +66,16 @@ void ALevelGreyCore::AddSpawnPoint(const FName Name, const FVector& Location)
 	Point->SetRelativeLocation(Location);
 }
 
-void ALevelGreyCore::AddSlot(const FName Name, const FVector& Location, const double Yaw, const TArray<EArenaTriggerKind>& Kinds)
+void ALevelGreyCore::AddSlot(const FName Name, const FVector& Location, const double Yaw, const TArray<ELevelSlotKind>& Kinds)
 {
-	ULevelTriggerSlotComponent* Slot = CreateDefaultSubobject<ULevelTriggerSlotComponent>(Name);
+	ULevelSlotComponent* Slot = CreateDefaultSubobject<ULevelSlotComponent>(Name);
 	Slot->SetupAttachment(RootComponent);
 	Slot->SetRelativeLocation(Location);
 	Slot->SetRelativeRotation(FRotator(0.0, Yaw, 0.0));
 	Slot->Kinds = 0;
-	for (const EArenaTriggerKind Kind : Kinds)
+	for (const ELevelSlotKind Kind : Kinds)
 	{
-		Slot->Kinds |= ULevelTriggerSlotComponent::MakeKinds({Kind});
+		Slot->Kinds |= ULevelSlotComponent::MakeKinds({Kind});
 	}
 }
 
@@ -116,12 +123,13 @@ ALevelGreyCoreConference::ALevelGreyCoreConference()
 {
 	using namespace LevelGreyCoresImpl;
 	const FVector End = GetCellOffset(2, 0);
-	AddRewardPoint(TEXT("RewardNear"), Along() * 120.0 + FVector(0.0, 0.0, 80.0));
-	AddRewardPoint(TEXT("RewardFar"), End - Along() * 120.0 + FVector(0.0, 0.0, 80.0));
+	AddArenaReward(TEXT("RewardNear"), Along() * 120.0 + FVector(0.0, 0.0, 80.0));
+	AddArenaReward(TEXT("RewardFar"), End - Along() * 120.0 + FVector(0.0, 0.0, 80.0));
 	for (const double Side : {-1.0, 1.0})
 	{
 		const FVector Out = Across() * Side;
 		AddSlot(Side < 0.0 ? TEXT("SlotRight") : TEXT("SlotLeft"), End / 2.0 + Out * 75.0 + FVector(0.0, 0.0, 50.0), YawOf(Out), AllKinds);
+		AddSlot(Side < 0.0 ? TEXT("MechanismRight") : TEXT("MechanismLeft"), End / 2.0 + Out * 190.0, YawOf(Out), {ELevelSlotKind::Mechanism});
 	}
 }
 
@@ -133,12 +141,14 @@ void ALevelGreyCoreConference::BuildGeometry()
 ALevelGreyCoreRitual::ALevelGreyCoreRitual()
 {
 	using namespace LevelGreyCoresImpl;
-	AddRewardPoint(TEXT("Reward"), RitualCentre() + FVector(0.0, 0.0, 100.0));
+	AddArenaReward(TEXT("Reward"), RitualCentre() + FVector(0.0, 0.0, 100.0));
 	for (int32 Index = 0; Index < 3; ++Index)
 	{
 		const FVector Obelisk = ObeliskAt(Index);
 		const FVector Out = (Obelisk - RitualCentre()).GetSafeNormal2D();
 		AddSlot(*FString::Printf(TEXT("Slot%d"), Index), Obelisk + Out * 35.0 + FVector(0.0, 0.0, 120.0), YawOf(Out), ShotKinds);
+		const FVector Aside(-Out.Y, Out.X, 0.0);
+		AddSlot(*FString::Printf(TEXT("Mechanism%d"), Index), Obelisk + Aside * 130.0, YawOf(Aside), {ELevelSlotKind::Mechanism});
 		const FVector Cell = GetCellOffset(RitualCells[Index].X, RitualCells[Index].Y);
 		AddSpawnPoint(*FString::Printf(TEXT("Portal%d"), Index), Cell + (Cell - RitualCentre()).GetSafeNormal2D() * 120.0);
 	}
@@ -157,11 +167,12 @@ void ALevelGreyCoreRitual::BuildGeometry()
 ALevelGreyCoreAccounting::ALevelGreyCoreAccounting()
 {
 	using namespace LevelGreyCoresImpl;
-	AddRewardPoint(TEXT("Reward"), -Along() * 200.0);
+	AddArenaReward(TEXT("Reward"), -Along() * 200.0);
 	for (int32 Index = 0; Index < 2; ++Index)
 	{
 		AddSlot(*FString::Printf(TEXT("Button%d"), Index), GetCellOffset(Index, 0) - Along() * 45.0 + FVector(0.0, 0.0, 80.0),
-			YawOf(-Along()), {EArenaTriggerKind::Button, EArenaTriggerKind::Target});
+			YawOf(-Along()), {ELevelSlotKind::Button, ELevelSlotKind::Target});
+		AddSlot(*FString::Printf(TEXT("Mechanism%d"), Index), GetCellOffset(Index, 0) + Along() * 130.0, YawOf(Along()), {ELevelSlotKind::Mechanism});
 	}
 }
 

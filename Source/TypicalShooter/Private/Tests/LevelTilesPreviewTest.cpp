@@ -7,7 +7,8 @@
 #include "ShootingTestFixture.h"
 #include "Components/LineBatchComponent.h"
 #include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
-#include "LevelGen/GreyBox/LevelGreyStripe.h"
+#include "LevelGen/GreyBox/LevelGreyChamfer.h"
+#include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -74,16 +75,18 @@ bool FLevelTilesTilePreviewTest::RunTest(const FString& Parameters)
 	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
 	const FTransform Origin(FRotator(0.0, 90.0, 0.0), FVector(1000.0, -500.0, 200.0));
 	ALevelTilePreview* Preview = Fixture.World->SpawnActor<ALevelTilePreview>(ALevelTilePreview::StaticClass(), Origin);
-	Preview->Tile = MakeTile(ELevelTileRole::Stripe, ALevelGreyStripe::StaticClass());
+	Preview->Tile = MakeTile(ELevelTileRole::Chamfer, ALevelGreyChamfer::StaticClass());
 	Preview->Rebuild();
 
 	const AActor* Shown = Preview->GetPrefabActor();
-	TestTrue(TEXT("The prefab is shown"), Shown && Shown->IsA<ALevelGreyStripe>());
-	FLevelRoomPiece Stripe;
-	Stripe.Kind = ELevelRoomPieceKind::Stripe;
-	Stripe.Dir = ELevelCellDir::Right;
-	const FTransform Expected = FLevelPieceSpawner::GetPieceTransform(Geometry, Stripe) * Origin;
-	TestTrue(TEXT("... where the builder puts a stripe, relative to the preview"),
+	TestTrue(TEXT("The prefab is shown"), Shown && Shown->IsA<ALevelGreyChamfer>());
+	FLevelRoomPiece Chamfer;
+	Chamfer.Kind = ELevelRoomPieceKind::Chamfer;
+	Chamfer.Dir = ELevelCellDir::Right;
+	Chamfer.Chamfer = LevelCorridorOutline::GetChamfers((1 << 0) | (1 << 3))[0];
+	Chamfer.Layers = 1;
+	const FTransform Expected = FLevelPieceSpawner::GetPieceTransform(Geometry, Chamfer) * Origin;
+	TestTrue(TEXT("... where the builder puts a chamfer, relative to the preview"),
 		Shown && Shown->GetActorTransform().Equals(Expected, 1.0));
 	TestTrue(TEXT("A fitting tile has no issues"), Preview->Issues.IsEmpty());
 	TestTrue(TEXT("... and a green envelope"), HasColor(*Preview, FLinearColor::Green));
@@ -101,9 +104,9 @@ bool FLevelTilesTilePreviewTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The lines stay while the world ticks (no lifetime)"), GetLines(*Preview).Num(), LineCount);
 	TestTrue(TEXT("... drawn thick enough to see"), GetLines(*Preview).ContainsByPredicate([](const FBatchedLine& Line) { return Line.Thickness > 0.f; }));
 
-	Preview->Tile = MakeTile(ELevelTileRole::Floor, ALevelGreyStripe::StaticClass());
+	Preview->Tile = MakeTile(ELevelTileRole::Floor, ALevelGreyChamfer::StaticClass());
 	Preview->Rebuild();
-	TestFalse(TEXT("A stripe as a floor has issues"), Preview->Issues.IsEmpty());
+	TestFalse(TEXT("A chamfer as a floor has issues"), Preview->Issues.IsEmpty());
 	TestTrue(TEXT("... and a red envelope"), HasColor(*Preview, FLinearColor::Red));
 	TestFalse(TEXT("... not a green one"), HasColor(*Preview, FLinearColor::Green));
 
@@ -123,11 +126,14 @@ bool FLevelTilesTilePreviewVariantsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesPreviewTest;
 	ShootingTest::FWorldFixture Fixture;
-	ULevelTile* First = MakeTile(ELevelTileRole::Stripe, ALevelGreyStripe::StaticClass());
-	ULevelTile* Floor = MakeTile(ELevelTileRole::Floor, ALevelGreyStripe::StaticClass());
-	ULevelTile* Second = MakeTile(ELevelTileRole::Stripe, ALevelGreyStripe::StaticClass());
+	ULevelTile* First = MakeTile(ELevelTileRole::Wall, ALevelGreyTile::StaticClass());
+	ULevelTile* Floor = MakeTile(ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
+	ULevelTile* Second = MakeTile(ELevelTileRole::Wall, ALevelGreyTile::StaticClass());
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	Set->Tiles = {First, Floor, nullptr, Second};
+	Set->AddTile(First);
+	Set->AddTile(Floor);
+	Set->AddTile(Second);
+	Set->Roles.FindByPredicate([](const FLevelTileSetRole& Role) { return Role.Role == ELevelTileRole::Wall; })->Entries.AddDefaulted();
 	ALevelTilePreview* Preview = Fixture.World->SpawnActor<ALevelTilePreview>();
 	Preview->Set = Set;
 	Preview->NextVariant();

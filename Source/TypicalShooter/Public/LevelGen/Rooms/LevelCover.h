@@ -4,7 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelCover.generated.h"
 
@@ -13,7 +13,7 @@ class USimpleDamageReceiverComponent;
 class UStaticMeshComponent;
 
 UCLASS()
-class TYPICALSHOOTER_API ALevelCover : public AActor
+class TYPICALSHOOTER_API ALevelCover : public ALevelTilePrefabActor
 {
 	GENERATED_BODY()
 

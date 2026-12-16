@@ -40,7 +40,7 @@ namespace LevelRoomVerticalImpl
 			&& Layout.Blocks[Upper].Kind != ELevelRoomKind::Secret && Layout.Blocks[Lower].Kind != ELevelRoomKind::Secret;
 	}
 
-	/** Cell may look down on Room: a normal room / corridor cell without stairs, Room not of a later zone. */
+	/** Cell may look down on Room: a corridor cell without stairs, Room not of a later zone. */
 	bool CanOverlook(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const int32 Room)
 	{
 		const int32 Block = Layout.GetBlockAt(Cell);
@@ -49,21 +49,19 @@ namespace LevelRoomVerticalImpl
 			return false;
 		}
 		const FLevelBlock& From = Layout.Blocks[Block];
-		return (From.IsCorridor() || From.Kind == ELevelRoomKind::Normal) && !Layout.IsStairCell(Cell) && Layout.Blocks[Room].Zone <= From.Zone;
+		return From.IsCorridor() && !Layout.IsStairCell(Cell) && Layout.Blocks[Room].Zone <= From.Zone;
 	}
 }
 
 namespace LevelRooms
 {
-	void RaiseTallRooms(FLevelRoomLayout& Layout, const float TallRoomChance)
+	void RaiseTallRooms(FLevelRoomLayout& Layout)
 	{
-		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomTall"));
 		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
 		{
-			const ELevelRoomKind Kind = Layout.Blocks[Id].Kind;
-			// Rolled for every block so one room's fit does not shift the others' rolls.
-			const bool bRoll = Random.FRand() < TallRoomChance;
-			if (!bRoll || (Kind != ELevelRoomKind::Normal && Kind != ELevelRoomKind::BigArena) || !Layout.Blocks[Id].Ramps.IsEmpty())
+			// The big arenas whose style is tall (BiomeSettings R10a).
+			const FLevelBlock& Block = Layout.Blocks[Id];
+			if (Block.Kind != ELevelRoomKind::BigArena || Block.Height != ELevelRoomHeight::Tall || !Block.Ramps.IsEmpty())
 			{
 				continue;
 			}

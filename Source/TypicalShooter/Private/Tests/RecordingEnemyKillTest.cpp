@@ -94,7 +94,7 @@ namespace RecordingEnemyKill
 			FRotator ViewRotation;
 			Controller->GetPlayerViewPoint(ViewLocation, ViewRotation);
 			const FRotator Desired = (Target->GetActorLocation() - ViewLocation).Rotation();
-			Controller->SetControlRotation(FMath::RInterpTo(Controller->GetControlRotation(), Desired, FrameTime, TurnSpeed));
+			Controller->SetControlRotation(FMath::RInterpTo(Controller->GetControlRotation(), Desired, static_cast<float>(FrameTime), static_cast<float>(TurnSpeed)));
 			return FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(ViewRotation.Vector() | Desired.Vector(), -1.f, 1.f)));
 		}
 

@@ -1,21 +1,20 @@
-// Tests for a level built from a biome's tile set (LevelTiles R3): tiles replace the biome's fields, filtered tiles win,
-// niches come from the set, the same level picks the same tiles.
+// Tests for a level built from a biome's tile set (LevelTiles R3): role tiles replace biome fields and picks stay deterministic.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/GreyBox/LevelGreyEdge.h"
-#include "LevelGen/GreyBox/LevelGreyNiche.h"
+#include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
-#include "LevelGen/GreyBox/LevelGreyStripe.h"
-#include "LevelGen/Rooms/LevelCorridorDecor.h"
-#include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -27,21 +26,16 @@ namespace LevelTilesBuiltTest
 		ULevelTile* Tile = NewObject<ULevelTile>();
 		Tile->Role = Role;
 		Tile->Prefab = Prefab;
-		Tile->RoomKinds = RoomKinds;
-		Set.Tiles.Add(Tile);
+		(void)RoomKinds;
+		Set.AddTile(Tile);
 		return Tile;
 	}
 
-	/** Every old field a plain static mesh actor; chamfers grey, niches only in TileSet. */
-	ULevelBiome* MakeBiome(const ULevelTileSet* TileSet)
+	/** TileSet with plain static mesh actors for the base roles it lacks; chamfers grey. */
+	ULevelBiome* MakeBiome(ULevelTileSet* TileSet)
 	{
-		ULevelBiome* Biome = NewObject<ULevelBiome>();
-		const TSoftClassPtr<AActor> Plain(AStaticMeshActor::StaticClass());
-		Biome->Rooms.Floor = Biome->Rooms.Ramp = Biome->Rooms.Wall = Biome->Rooms.Doorway = Plain;
-		Biome->Rooms.Stripe = Biome->Rooms.DoorStripe = Plain;
-		Biome->Rooms.Chamfer = TSoftClassPtr<AActor>(ALevelGreyChamfer::StaticClass());
-		Biome->Rooms.CorridorDecorShare = 1.f;
-		Biome->Rooms.TileSet = TileSet;
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
+		LevelBiomeTest::UseTileSet(*Biome, TileSet, {{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ALevelGreyChamfer::StaticClass())}});
 		return Biome;
 	}
 
@@ -80,7 +74,7 @@ namespace LevelTilesBuiltTest
 		TMap<FIntVector, UClass*> Result;
 		for (TActorIterator<ALevelGreyBox> It(&World); It; ++It)
 		{
-			if (It->IsA<ALevelGreyEdge>() || It->IsA<ALevelGreyStripe>())
+			if (It->IsA<ALevelGreyEdge>() || It->IsA<ALevelGreyChamfer>())
 			{
 				const FVector Location = It->GetActorLocation();
 				Result.Add(FIntVector(FMath::RoundToInt(Location.X), FMath::RoundToInt(Location.Y), FMath::RoundToInt(Location.Z)), It->GetClass());
@@ -99,22 +93,20 @@ bool FLevelTilesBuiltFromSetTest::RunTest(const FString& Parameters)
 	UWorld& World = *Fixture.World;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
 	AddTile(*Set, ELevelTileRole::Wall, ALevelGreyEdge::StaticClass());
-	AddTile(*Set, ELevelTileRole::Floor, ALevelGreyRamp::StaticClass(), {ELevelRoomKind::BigArena});
-	AddTile(*Set, ELevelTileRole::Niche, ALevelGreyNiche::StaticClass());
+	AddTile(*Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
 	const ULevelBiome* Biome = MakeBiome(Set);
 	ALevelRoomsBuilder* Builder = Build(World, Biome);
 
 	const TArray<FLevelRoomPiece> Pieces = LevelRoomPieces::Collect(Builder->GetLayout());
 	TestTrue(TEXT("The level has walls"), CountPieces(Pieces, ELevelRoomPieceKind::Wall) > 10);
-	TestEqual(TEXT("Every wall from the wall tile"), Count<ALevelGreyEdge>(World), CountPieces(Pieces, ELevelRoomPieceKind::Wall));
-	TestEqual(TEXT("Big arena floors from the arena floor tile, others from the biome"), Count<ALevelGreyRamp>(World),
-		CountPieces(Pieces, ELevelRoomPieceKind::Floor, ELevelRoomKind::BigArena));
+	// Railings are wall tiles, grates floor tiles in their variant (BiomeSettings T2b).
+	TestEqual(TEXT("Every wall from the wall tile"), Count<ALevelGreyEdge>(World),
+		CountPieces(Pieces, ELevelRoomPieceKind::Wall) + CountPieces(Pieces, ELevelRoomPieceKind::Railing));
+	TestEqual(TEXT("All floors use the floor role's prefab"), Count<ALevelGreyTile>(World),
+		CountPieces(Pieces, ELevelRoomPieceKind::Floor) + CountPieces(Pieces, ELevelRoomPieceKind::Grate));
 
-	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
-	const TArray<FLevelCorridorDecorSlot> Slots = LevelCorridorDecor::PickSlots(Pieces, Builder->GetLayout().Seed,
-		FLevelPieceSpawner::MakeCorridorDecorRoll(Biome->Rooms, Geometry.TileSize / UE_SQRT_3));
-	TestTrue(TEXT("Niche tiles alone give decor slots"), Slots.Num() > 5);
-	TestEqual(TEXT("A niche tile in every slot"), Count<ALevelGreyNiche>(World), Slots.Num());
+	const int32 Chamfers = CountPieces(Pieces, ELevelRoomPieceKind::Chamfer);
+	TestEqual(TEXT("Chamfer pieces form the cut corners directly"), Count<ALevelGreyChamfer>(World), Chamfers);
 	return true;
 }
 
@@ -125,7 +117,7 @@ bool FLevelTilesBuiltSameTilesTest::RunTest(const FString& Parameters)
 	using namespace LevelTilesBuiltTest;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
 	AddTile(*Set, ELevelTileRole::Wall, ALevelGreyEdge::StaticClass());
-	AddTile(*Set, ELevelTileRole::Wall, ALevelGreyStripe::StaticClass());
+	AddTile(*Set, ELevelTileRole::Wall, ALevelGreyChamfer::StaticClass());
 	const ULevelBiome* Biome = MakeBiome(Set);
 
 	TMap<FIntVector, UClass*> Builds[2];

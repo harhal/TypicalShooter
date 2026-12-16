@@ -12,7 +12,7 @@
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
-#include "LevelGen/Tiles/LevelTriggerSlots.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelCoresGreyCatalogueTest, "TypicalShooter.LevelCores.GreyCatalogue",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -28,7 +28,6 @@ bool FLevelCoresGreyCatalogueTest::RunTest(const FString& Parameters)
 		ULevelCoreTile* Tile = NewObject<ULevelCoreTile>();
 		Tile->Prefab = Entry.Class;
 		Tile->Footprint = Entry.Footprint;
-		Tile->RoomKinds = Entry.Kinds;
 		Tile->bAllowsDoorCells = Entry.bAllowsDoorCells;
 		for (const FLevelTileIssue& Issue : LevelTileValidation::CheckInWorld(*Fixture.World, *Tile, Geometry))
 		{
@@ -37,7 +36,7 @@ bool FLevelCoresGreyCatalogueTest::RunTest(const FString& Parameters)
 		const FLevelTilePoints Points = LevelTilePoints::Collect(Entry.Class);
 		const bool bArena = Entry.Kinds.Contains(ELevelRoomKind::BigArena) || Entry.Kinds.Contains(ELevelRoomKind::SmallArena);
 		TestTrue(What + TEXT(": reward points"), !Points.Rewards.IsEmpty());
-		TestEqual(What + TEXT(": trigger slots only on arena cores"), !LevelTriggerSlots::Collect(Entry.Class).IsEmpty(), bArena);
+		TestEqual(What + TEXT(": trigger slots only on arena cores"), !LevelSlots::Collect(Entry.Class).IsEmpty(), bArena);
 	}
 	return true;
 }

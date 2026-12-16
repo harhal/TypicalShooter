@@ -4,7 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "Shop/LevelShopBiome.h"
+#include "Shop/ShopPrices.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShopPriceRollTest, "TypicalShooter.Shop.PriceRoll",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

@@ -101,7 +101,7 @@ bool FLevelRoomsOverlooksTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsOverlooksTest;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.TallRoomChance = 1.f;
+	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::Tall});
 	int32 Overlooks = 0;
 	int32 CorridorOverlooks = 0;
 	int32 Bridges = 0;
@@ -118,7 +118,8 @@ bool FLevelRoomsOverlooksTest::RunTest(const FString& Parameters)
 			}
 		}
 	}
-	TestTrue(TEXT("Some balconies"), Overlooks > CorridorOverlooks);
+	// No normal rooms (BiomeSettings R10): corridors are the only blocks that look down into a tall arena.
+	TestEqual(TEXT("Every overlook is a corridor's"), CorridorOverlooks, Overlooks);
 	TestTrue(TEXT("Some corridors overlook"), CorridorOverlooks > 0);
 	TestTrue(TEXT("Some corridors bridge a tall room"), Bridges > 0);
 	return true;

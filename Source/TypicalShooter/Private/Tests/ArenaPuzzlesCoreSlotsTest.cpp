@@ -10,7 +10,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTriggerSlots.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 #include "ArenaPuzzlesTestSlotCore.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPuzzlesCoreSlotsTest, "TypicalShooter.ArenaPuzzles.CoreSlots", RunBuildTest::Flags)
@@ -18,13 +18,10 @@ bool FArenaPuzzlesCoreSlotsTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
-	ULevelTileSet* Set = NewObject<ULevelTileSet>(Biome);
-	ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Set);
+	ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Biome);
 	Core->Prefab = AArenaPuzzlesTestSlotCore::StaticClass();
-	Core->RoomKinds = {ELevelRoomKind::BigArena, ELevelRoomKind::SmallArena};
 	Core->bAllowsDoorCells = true;
-	Set->Tiles.Add(Core);
-	Biome->Rooms.TileSet = Set;
+	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), Core);
 	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;
@@ -37,7 +34,7 @@ bool FArenaPuzzlesCoreSlotsTest::RunTest(const FString& Parameters)
 	Builder->Rooms.Puzzles.UpgradedReward.WaveChance = Builder->Rooms.Puzzles.UpgradedReward.BossChance = 0.f;
 	Builder->FinishSpawning(FTransform::Identity);
 
-	const FTransform Slot = LevelTriggerSlots::Collect(AArenaPuzzlesTestSlotCore::StaticClass())[0].Transform;
+	const FTransform Slot = LevelSlots::Collect(AArenaPuzzlesTestSlotCore::StaticClass())[0].Transform;
 	int32 OnCores = 0;
 	for (int32 Seed = 1; Seed <= 3; ++Seed)
 	{

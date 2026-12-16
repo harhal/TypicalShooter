@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/GreyBox/LevelKitPart.h"
 #include "LevelGreyBox.generated.h"
 
@@ -12,7 +12,7 @@ class UStaticMesh;
 class UStaticMeshComponent;
 
 UCLASS(Abstract)
-class TYPICALSHOOTER_API ALevelGreyBox : public AActor
+class TYPICALSHOOTER_API ALevelGreyBox : public ALevelTilePrefabActor
 {
 	GENERATED_BODY()
 
@@ -32,6 +32,11 @@ public:
 	TArray<FLevelKitPart> KitParts;
 
 protected:
+	/** The context's variant changes the geometry: rebuild (BiomeSettings T2b). */
+	virtual void HandleTileContext() override;
+
+	ELevelTileVariant GetVariant() const { return GetTileContext().Variant; }
+
 	/** Removes the built boxes and builds them again (after a property change at runtime). */
 	void RebuildGeometry();
 

@@ -1,8 +1,23 @@
-// Slums content (SlumsBiome R4): structural tiles — grey pieces of the exact role size (themed by DA_TileStyle_Slums)
+// Slums content (SlumsBiome R4): structural tiles — grey pieces of the exact role size (themed by DA_Theme_Slums and the slums room styles)
 // dressed with kit meshes. Kit meshes attached to a wall stand along X with their back at Y = 0 and stick out to -Y;
 // yaw -90 turns them onto the wall's inner side (-X: the cell the wall belongs to).
 
 #include "LevelGen/Slums/SlumsContent.h"
+
+namespace
+{
+	TMap<const ULevelTile*, float> GeneratedTileWeights;
+}
+
+void SlumsContent::SetGeneratedTileWeight(const ULevelTile& Tile, const float Weight)
+{
+	GeneratedTileWeights.Add(&Tile, Weight);
+}
+
+float SlumsContent::GetGeneratedTileWeight(const ULevelTile& Tile)
+{
+	return GeneratedTileWeights.FindRef(&Tile);
+}
 
 #if WITH_EDITOR
 
@@ -10,11 +25,13 @@
 #include "LevelGen/LevelGenContentUtils.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/GreyBox/LevelGreyChamfer.h"
+#include "LevelGen/GreyBox/LevelGreyChamferNiche.h"
 #include "LevelGen/GreyBox/LevelGreyEdge.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
-#include "LevelGen/GreyBox/LevelGreyStripe.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Tiles/LevelTile.h"
 
 namespace SlumsTilesImpl
@@ -103,18 +120,27 @@ namespace SlumsTilesImpl
 	{
 		using namespace SlumsContent;
 		Tiles.Add(MakeTile(TEXT("Doorway"), ELevelTileRole::Doorway, Wall(TEXT("Doorway"), GetDefault<ALevelDoor>()->Size, DoorFrame())));
-		Tiles.Add(MakeTile(TEXT("Ramp"), ELevelTileRole::Ramp, Prefab<ALevelGreyRamp>(TEXT("Ramp"), [](ALevelGreyRamp&) {})));
+		Tiles.Add(MakeTile(TEXT("Ramp"), ELevelTileRole::Elevator, Prefab<ALevelGreyRamp>(TEXT("Ramp"), [](ALevelGreyRamp&) {})));
 		Tiles.Add(MakeTile(TEXT("Chamfer"), ELevelTileRole::Chamfer, Prefab<ALevelGreyChamfer>(TEXT("Chamfer"), [](ALevelGreyChamfer&) {})));
-		const FVector2D Door = GetDefault<ALevelDoor>()->Size;
-		Tiles.Add(MakeTile(TEXT("Stripe"), ELevelTileRole::Stripe, Prefab<ALevelGreyStripe>(TEXT("Stripe"), [](ALevelGreyStripe& Stripe)
+		Tiles.Add(MakeTile(TEXT("ChamferNiche"), ELevelTileRole::Chamfer, Prefab<ALevelGreyChamferNiche>(TEXT("ChamferNiche"), [](ALevelGreyChamferNiche&) {})));
+		Tiles.Add(MakeTile(TEXT("Cover"), ELevelTileRole::Cover, ALevelCover::StaticClass()));
+		Tiles.Add(MakeTile(TEXT("Pillar"), ELevelTileRole::Pillar, ALevelCover::StaticClass()));
+		Tiles.Add(MakeTile(TEXT("Door"), ELevelTileRole::Door, ALevelDoor::StaticClass()));
+		Tiles.Add(MakeTile(TEXT("ElevatorCab"), ELevelTileRole::ElevatorCab, ALevelElevatorCab::StaticClass()));
+	}
+
+	/** Shop offers: the grey tile's prefab for now, as a tile of the slums' own. */
+	void AddProps(TArray<TObjectPtr<const ULevelTile>>& Tiles)
+	{
+		for (const ELevelTileRole Role : {ELevelTileRole::ShopOffer})
 		{
-			Stripe.Width = 30.f;
-		})));
-		Tiles.Add(MakeTile(TEXT("DoorStripe"), ELevelTileRole::DoorStripe, Prefab<ALevelGreyStripe>(TEXT("DoorStripe"), [Door](ALevelGreyStripe& Stripe)
-		{
-			Stripe.Width = 50.f;
-			Stripe.CrossLength = Door.X * 0.8f;
-		})));
+			const FString Name = StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role));
+			const ULevelTile* Grey = LoadObject<ULevelTile>(nullptr, *FString::Printf(TEXT("%s/Tiles/DA_Tile_%s.DA_Tile_%s"), LevelGenContent::Root, *Name, *Name));
+			if (Grey)
+			{
+				Tiles.Add(SlumsContent::MakeTile(Name, Role, Grey->Prefab.LoadSynchronous()));
+			}
+		}
 	}
 }
 
@@ -123,14 +149,12 @@ FString SlumsContent::PrefabFolder()
 	return AssetPath(TEXT("Prefabs"));
 }
 
-const ULevelTile* SlumsContent::MakeTile(const FString& Name, const ELevelTileRole Role, UClass* Prefab, const float Weight, const TArray<ELevelRoomKind>& Kinds)
+const ULevelTile* SlumsContent::MakeTile(const FString& Name, const ELevelTileRole Role, UClass* Prefab, const float Weight)
 {
 	ULevelTile* Tile = HudAssetPackages::FindOrCreate<ULevelTile>(AssetPath(TEXT("Tiles/DA_Tile_Slums_") + Name));
 	Tile->Role = Role;
 	Tile->Prefab = TSoftClassPtr<AActor>(Prefab);
-	Tile->Weight = Weight;
-	Tile->RoomKinds = Kinds;
-	Tile->Layers = 0;
+	SetGeneratedTileWeight(*Tile, Weight);
 	HudAssetPackages::Save(*Tile);
 	return Tile;
 }
@@ -141,6 +165,7 @@ void SlumsContent::AddStructureTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles
 	AddFloors(Tiles);
 	AddWalls(Tiles);
 	AddPassages(Tiles);
+	AddProps(Tiles);
 }
 
 #endif

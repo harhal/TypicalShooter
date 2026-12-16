@@ -61,25 +61,6 @@ namespace LevelRoomPiecesImpl
 		return true;
 	}
 
-	/** A corridor cell but a stair cell: a stripe to every face open to its corridor and to every door (R22). */
-	void AddStripes(const FLevelRoomLayout& Layout, const int32 Block, const FLevelCell& Cell, TArray<FLevelRoomPiece>& Pieces)
-	{
-		if (Layout.Blocks[Block].Kind != ELevelRoomKind::Corridor || Layout.IsStairCell(Cell))
-		{
-			return;
-		}
-		for (int32 Index = 0; Index < HexFaces::Num; ++Index)
-		{
-			const ELevelCellDir Dir = LevelCells::FromIndex(Index);
-			const bool bAlong = Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, Dir)) == Block;
-			const int32 Door = bAlong ? INDEX_NONE : FindFaceDoor(Layout, Cell, Dir);
-			if (bAlong || Door != INDEX_NONE)
-			{
-				Pieces.Add({ELevelRoomPieceKind::Stripe, Cell, Dir, ELevelRoomKind::Corridor, Door});
-			}
-		}
-	}
-
 	/** Chamfers of a corridor cell with OpenMask open faces, Layers high (R1; the lower stair cell: its ramp's axis, 2, R2). */
 	void AddChamfers(const FLevelCell& Cell, const int32 OpenMask, const int32 Layers, TArray<FLevelRoomPiece>& Pieces)
 	{
@@ -116,16 +97,14 @@ namespace LevelRoomPiecesImpl
 				Pieces.Add({ELevelRoomPieceKind::Ramp, Cell, Ramp.Uphill, Kind});
 			}
 		}
-		// A lift shaft (R2a) is walled by the faces of both cells: no ramp, no chamfers, open above.
-		const bool bLift = Stairs && Stairs->bLift;
-		if (!bLift && bLowerStairs && Inner.Num() == 1)
+		if (bLowerStairs && Inner.Num() == 1)
 		{
 			const ELevelCellDir Uphill = LevelCells::Opposite(Inner[0]);
 			Pieces.Add({ELevelRoomPieceKind::Ramp, Cell, Uphill, Kind});
 			AddChamfers(Cell, (1 << static_cast<int32>(Uphill)) | (1 << static_cast<int32>(Inner[0])), 2, Pieces);
 		}
 		// Over a ramp the lower cell's two layer chamfers wall this cell in.
-		else if (!bLift && Kind == ELevelRoomKind::Corridor && !(bUpperStairs && Layout.GetInnerFaces(OtherEnd).Num() == 1))
+		else if (Kind == ELevelRoomKind::Corridor && !(bUpperStairs && Layout.GetInnerFaces(OtherEnd).Num() == 1))
 		{
 			AddChamfers(Cell, LevelRoomPieces::GetOpenFaces(Layout, Cell) | GetOverlookFaces(Layout, Cell), 1, Pieces);
 		}
@@ -180,7 +159,6 @@ namespace LevelRoomPieces
 			for (const FLevelCell& Cell : Layout.Blocks[Block].Cells)
 			{
 				LevelRoomPiecesImpl::AddCellPieces(Layout, Block, Cell, Pieces);
-				LevelRoomPiecesImpl::AddStripes(Layout, Block, Cell, Pieces);
 			}
 			for (const FLevelCell& Air : Layout.Blocks[Block].Air)
 			{

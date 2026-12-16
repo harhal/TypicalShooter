@@ -6,7 +6,6 @@ float FLevelCoreChances::Get(const ELevelRoomKind Kind) const
 	{
 	case ELevelRoomKind::BigArena: return BigArena;
 	case ELevelRoomKind::SmallArena: return SmallArena;
-	case ELevelRoomKind::Normal: return Normal;
 	case ELevelRoomKind::Shop: return Shop;
 	case ELevelRoomKind::Secret: return RewardRoom;
 	default: return 0.f;
@@ -16,6 +15,6 @@ float FLevelCoreChances::Get(const ELevelRoomKind Kind) const
 FLevelCoreChances FLevelCoreChances::All(const float Chance)
 {
 	FLevelCoreChances Chances;
-	Chances.BigArena = Chances.SmallArena = Chances.Normal = Chances.Shop = Chances.RewardRoom = Chance;
+	Chances.BigArena = Chances.SmallArena = Chances.Shop = Chances.RewardRoom = Chance;
 	return Chances;
 }
