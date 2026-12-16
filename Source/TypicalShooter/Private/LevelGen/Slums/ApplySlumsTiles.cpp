@@ -25,6 +25,7 @@ float SlumsContent::GetGeneratedTileWeight(const ULevelTile& Tile)
 #include "LevelGen/LevelGenContentUtils.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/GreyBox/LevelGreyChamfer.h"
+#include "LevelGen/GreyBox/LevelGreyChamferNiche.h"
 #include "LevelGen/GreyBox/LevelGreyEdge.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
@@ -121,6 +122,7 @@ namespace SlumsTilesImpl
 		Tiles.Add(MakeTile(TEXT("Doorway"), ELevelTileRole::Doorway, Wall(TEXT("Doorway"), GetDefault<ALevelDoor>()->Size, DoorFrame())));
 		Tiles.Add(MakeTile(TEXT("Ramp"), ELevelTileRole::Elevator, Prefab<ALevelGreyRamp>(TEXT("Ramp"), [](ALevelGreyRamp&) {})));
 		Tiles.Add(MakeTile(TEXT("Chamfer"), ELevelTileRole::Chamfer, Prefab<ALevelGreyChamfer>(TEXT("Chamfer"), [](ALevelGreyChamfer&) {})));
+		Tiles.Add(MakeTile(TEXT("ChamferNiche"), ELevelTileRole::Chamfer, Prefab<ALevelGreyChamferNiche>(TEXT("ChamferNiche"), [](ALevelGreyChamferNiche&) {})));
 		Tiles.Add(MakeTile(TEXT("Cover"), ELevelTileRole::Cover, ALevelCover::StaticClass()));
 		Tiles.Add(MakeTile(TEXT("Pillar"), ELevelTileRole::Pillar, ALevelCover::StaticClass()));
 		Tiles.Add(MakeTile(TEXT("Door"), ELevelTileRole::Door, ALevelDoor::StaticClass()));

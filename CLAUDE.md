@@ -377,7 +377,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style,
   replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
   the arena's decor (`SetTint`, slot objects of the block's set). Lamps and mechanisms stand only in slots too
-  (`FindLampPlace`, `PlaceDoorMechanisms`: doors, reward point tiles, cores; no slot = no puzzle / a broken bypass door). `AArenaPuzzle` (server, replicated
+  (`FindLampPlace`, `PlaceDoorMechanisms`: doors, reward point tiles, cores; no slot = no puzzle / a broken bypass door).
+  Corridors have slots in chamfer niches (`ALevelGreyChamferNiche`, a `Chamfer` tile variant); walls and floors have none. `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
   `ALevelArena::ActivateReward` / reward room wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by

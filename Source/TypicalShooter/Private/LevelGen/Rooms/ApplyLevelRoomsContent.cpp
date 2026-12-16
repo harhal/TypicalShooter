@@ -12,6 +12,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/GreyBox/LevelGreyChamfer.h"
+#include "LevelGen/GreyBox/LevelGreyChamferNiche.h"
 #include "LevelGen/GreyBox/LevelGreyEdge.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
@@ -74,6 +75,9 @@ namespace LevelRoomsContentImpl
 		// Corridor chamfers (LevelStructures R1, R2): wall material, so they read as walls of the corridor.
 		Pieces.Pieces.Emplace(ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyChamfer>(TEXT("BP_GreyRoom_Chamfer"),
 			[](ALevelGreyChamfer& Chamfer) { Chamfer.Material = GetDefault<ALevelGreyEdge>()->Material; })));
+		// With a niche for the corridors' puzzles (BiomeSettings R20).
+		Pieces.Pieces.Emplace(ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<ALevelGreyChamferNiche>(TEXT("BP_GreyRoom_ChamferNiche"),
+			[](ALevelGreyChamferNiche& Chamfer) { Chamfer.Material = GetDefault<ALevelGreyEdge>()->Material; })));
 	}
 
 	/** A stronger, bigger BP_Enemy (R14). */

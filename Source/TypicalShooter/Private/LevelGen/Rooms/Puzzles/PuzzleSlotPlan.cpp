@@ -90,6 +90,8 @@ namespace PuzzleSlotPlanPrivate
 			CountTrigger(Carriers[Chosen->Key].Cell);
 			Pick.Carrier = Chosen->Key;
 			Pick.Transform = GetSlots(Chosen->Key)[Chosen->Value].Transform * Carriers[Chosen->Key].Transform;
+			// A chamfer is stretched to its length; what stands in its slot is not.
+			Pick.Transform.SetScale3D(GetSlots(Chosen->Key)[Chosen->Value].Transform.GetScale3D());
 			return true;
 		}
 
