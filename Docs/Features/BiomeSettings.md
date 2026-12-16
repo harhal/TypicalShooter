@@ -75,7 +75,7 @@
   головоломки, механизм. Набор стиля держит их отдельным списком с весами; тайлом они не считаются.
 - R19. Объект слота встаёт только в слот своего вида (`ULevelSlotComponent` в префабе тайла), а не по отступам из кода. Слот
   ламп — на ревард поинте и на двери, слот механизма — на двери (обход) и на тайлах / ядрах (головоломка). Нет слота —
-  объекта нет: дверь обхода не появляется, головоломка подбирается под имеющиеся слоты (LevelGenerationRules B8, B9).
+  объекта нет: дверь обхода становится неисправной, головоломка подбирается под имеющиеся слоты (LevelGenerationRules B8, B9).
 
 **Вне рамок:** новые визуальные ассеты (скайбокс и лампы — серые заготовки по умолчанию); баланс противников; новые биомы.
 
@@ -323,7 +323,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `TypicalShooter.LevelRooms.RewardPoint`, `LevelRooms.BonusElevator.BossCab`, `LevelTiles.StyleRoles`
 - [x] 24. `ULevelSlotObject`: триггеры, лампы и механизм — не тайлы, а объекты слотов в своём списке набора (R18) — тесты:
   `TypicalShooter.LevelTiles.SlotObjects`, `LevelTiles.StyleRoles`
-- [ ] 25. Лампы и механизмы в слотах (R19) — тесты: `TypicalShooter.PuzzleSlots.Lamps`, `PuzzleSlots.Mechanisms`
+- [x] 25. Лампы и механизмы в слотах (R19) — тесты: `TypicalShooter.PuzzleSlots.Lamps`, `PuzzleSlots.Mechanisms`
 
 Итерации 3–12 меняют классы ассетов. Пока commandlet-ы не перезапущены (итерация 15), часть ассетов теряет значения
 удалённых полей. Каждая итерация перезапускает нужный commandlet, чтобы тесты оставались зелёными.
@@ -363,6 +363,13 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `Destructible`, `Button`, `Mechanism`, `Lamps`), `Prefab`}; набор держит их в `ULevelTileSet::SlotObjects` {объект, вес},
   `LevelSlotObjects::Pick / HasObject / CheckInWorld`. Строитель берёт их через `PickSlotObject`. Нужны наборам арен и
   коридоров (`CheckStyle`). Слот в префабе — `ULevelSlotComponent` (бывший `ULevelTriggerSlotComponent`). Ассеты `DA_Slot_*`.
+- **Лампы и механизмы в слотах** (R19). Слоты есть в самом классе `ALevelDoor` (лампы над проёмом, механизм с каждой
+  стороны), на сером подиуме награды (лампы) и на серых ядрах арен (лампы над каждой наградой, места механизмов на полу).
+  Лампы: `FindLampPlace` — ближайший к ревард поинту слот `Lamps` его тайла / ядра или слот двери; нет слота — головоломки нет
+  (предупреждение в логе, у стиля арены — ошибка `CheckStyle`). Механизм обхода: `PlaceDoorMechanisms` — слот двери со стороны
+  игрока, нет слота — дверь `Broken`. Механизмы головоломки: общий план слотов (`PlanPuzzleSlots`, `ArenaPuzzleFit` может
+  сменить вид или число), затем `PlacePuzzleMechanisms`; места — `MechanismPlaces`. В коридорах и аренах без ядра серых
+  слотов механизма нет: там «запитать механизмы» сменяется другой головоломкой или разрушаемой стеной.
 - **Награды** (`LevelGen/LevelReward.h`): `FLevelRewardSettings` (таблица, уровень, редкость, сид, имя),
   `LevelRewards::SpawnContainer`. Ревард поинт (`ULevelRewardPointComponent`: `ContainerClass`, виртуальный `Activate` —
   один раз, событие `OnActivated`) стоит в префабе тайла `RewardPoint` или ядра; строитель находит точку награды
@@ -384,6 +391,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - `/Game/LevelGen/Run/DA_Encounter_*`: противники стилей арен (генерируются, руками не править).
 
 ## Тесты
+- `TypicalShooter.PuzzleSlots.Lamps`, `PuzzleSlots.Mechanisms` (лампы и механизмы стоят в сдвинутых слотах двери / подиума /
+  тайлов; без слотов — нет головоломки, нет механизмов и дверей обхода), `LevelTiles.SlotObjects` (выбор по весу, класс префаба).
 - `TypicalShooter.LevelRooms.RewardPoint` (точка ждёт, выдаёт один раз контейнер своего класса; награды арен — в точках тайлов),
   `TypicalShooter.Run.Build.LootLevelFromRun` (голый мир).
 - `TypicalShooter.Run.Encounter.*` (без мира): броски волн из `ULevelEncounter`.

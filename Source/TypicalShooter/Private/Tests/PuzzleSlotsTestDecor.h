@@ -21,7 +21,8 @@ public:
 		Slot->SetupAttachment(RootComponent);
 		Slot->SetRelativeLocation(FVector(-30.0, 0.0, 80.0));
 		Slot->SetRelativeRotation(FRotator(0.0, 180.0, 0.0));
-		Slot->Kinds = ULevelSlotComponent::MakeKinds({ELevelSlotKind::Target, ELevelSlotKind::Destructible, ELevelSlotKind::Button});
+		Slot->Kinds = ULevelSlotComponent::MakeKinds({ELevelSlotKind::Target, ELevelSlotKind::Destructible, ELevelSlotKind::Button,
+			ELevelSlotKind::Mechanism});
 	}
 
 	UPROPERTY()

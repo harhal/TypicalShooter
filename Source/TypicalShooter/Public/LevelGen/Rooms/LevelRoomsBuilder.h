@@ -197,6 +197,11 @@ private:
 	struct FLevelArenaReward MakeReward(int32 Index) const;
 	/** What the mechanisms' tiles take -> the layout's spots (the rewards' rarity counts it). */
 	void ReadMechanismResources();
+	/** The bypass mechanisms in the slots of their doors (BiomeSettings R19); no slot on the player's side: the door is broken. */
+	void PlaceDoorMechanisms();
+	bool FindDoorMechanismPlace(const struct FLevelMechanismSpot& Spot, FTransform& OutPlace);
+	/** The mechanisms of the PowerMechanisms puzzles in the slots planned for them (PlanPuzzleSlots). */
+	void PlacePuzzleMechanisms();
 	/** The set a door comes from: an arena's wins over its neighbour's, like its walls (BiomeSettings R13). */
 	const ULevelRoomStyle* GetDoorStyle(const FLevelDoor& Door) const;
 	/** Warns once per role and build: the style's set has no usable tile of Role, such pieces are left out (BiomeSettings R13). */
@@ -269,8 +274,9 @@ private:
 	void SetUpPuzzles();
 	AArenaPuzzle* SpawnPuzzle(int32 Index);
 	AArenaPuzzleTrigger* SpawnTrigger(EArenaTriggerKind Kind, const FTransform& Transform, int32 Block);
-	/** Where a puzzle's lamp row hangs: over its reward cell, its secret wall or its elevator door. */
-	FTransform GetLampTransform(const struct FLevelArenaPuzzle& Puzzle) const;
+	/** Where a puzzle's lamp row hangs (BiomeSettings R19): the lamp slot of the tile or core with its reward point, or of its
+	 * secret wall / elevator door; false if there is none. */
+	bool FindLampPlace(const struct FLevelArenaPuzzle& Puzzle, FTransform& OutPlace) const;
 	TArray<FEnemyWave> MakeFollowUpWaves(EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const;
 	void OnPuzzleSolved(int32 Index);
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
@@ -379,6 +385,8 @@ private:
 	TArray<TObjectPtr<const ULevelRoomStyle>> RoomStyles;
 
 
+	/** By layout mechanism: the slot it stands in. */
+	TArray<FTransform> MechanismPlaces;
 	/** By layout puzzle: where its triggers stand (PuzzleSlots R7). */
 	TArray<TArray<FTransform>> PuzzleTriggerSpots;
 
@@ -393,9 +401,4 @@ private:
 
 	/** An exit stands this far inside its elevator from the wall it covers. */
 	static constexpr float ExitInset = 20.f;
-	/** A door mechanism stands this share of the tile size from its cell's centre towards the door. */
-	static constexpr float MechanismOffsetShare = 0.3f;
-	/** A puzzle's lamps hang this high over its reward cell / this far above its door's top. */
-	static constexpr float RewardLampHeight = 220.f;
-	static constexpr float DoorLampGap = 40.f;
 };

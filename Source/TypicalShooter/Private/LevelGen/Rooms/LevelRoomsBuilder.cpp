@@ -150,6 +150,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Geometry = FLevelRoomGeometry::FromSettings();
 	Geometry.Origin = Origin;
 	PickRoomStyles();
+	PlaceDoorMechanisms();
 	PlaceCores();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
 	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
@@ -166,6 +167,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	ApplyLights();
 	ApplySky();
 	PlanPuzzleSlots(AllPieces, Spawner);
+	PlacePuzzleMechanisms();
 	// Rarity along the way once the puzzles are fitted (LevelGenerationRules B10); the same on every machine.
 	ReadMechanismResources();
 	LevelRewardRarity::Apply(Layout, Rooms, GetDefault<ALevelMechanism>()->Resource);

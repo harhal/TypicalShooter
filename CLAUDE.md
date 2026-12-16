@@ -376,10 +376,11 @@ feature's doc and updated as they change; finished features are merged into `mai
   `PlanPuzzleSlots` + pure `PuzzleSlotPlanner` — doc `PuzzleSlots.md`): `AArenaTargetTrigger` (any hit),
   `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style,
   replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
-  the arena's decor (`SetTint`, trigger / lamp tiles of the block's set). `AArenaPuzzle` (server, replicated
+  the arena's decor (`SetTint`, slot objects of the block's set). Lamps and mechanisms stand only in slots too
+  (`FindLampPlace`, `PlaceDoorMechanisms`: doors, reward point tiles, cores; no slot = no puzzle / a broken bypass door). `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
-  `ALevelArena::SpawnReward` / reward room wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by
+  `ALevelArena::ActivateReward` / reward room wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by
   `-run=ApplyLevelGenContent` (`ApplyArenaPuzzlesContent.cpp`). Tests `TypicalShooter.ArenaPuzzles.*`, PIE `ArenaPuzzles.Flow`.
 - **Level structures** (`LevelGen/Rooms/`, `Shop/`, doc `Docs/Features/LevelStructures.md`): the rooms layout gains steps
   after the doors — `PlaceShop` (one `ELevelRoomKind::Shop` dead end off a corridor), `RaiseTallRooms` (big arenas two

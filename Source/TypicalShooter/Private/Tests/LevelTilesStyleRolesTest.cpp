@@ -12,6 +12,7 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelTileTestActors.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "Misc/DataValidation.h"
 
@@ -107,6 +108,13 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	AddTile(*Set, ELevelTileRole::SpawnPoint);
 	Arena->Encounter = NewObject<ULevelEncounter>();
 	TestEqual(TEXT("... then it is valid"), CountErrors(LevelTileValidation::CheckStyle(*Arena)), 0);
+	ULevelTile* Podium = NewObject<ULevelTile>();
+	Podium->Role = ELevelTileRole::RewardPoint;
+	Podium->Prefab = ALevelTileTestBarePodium::StaticClass();
+	Set->AddTile(Podium);
+	TestTrue(TEXT("A reward point needs a slot for its puzzle's lamps"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("lamp slot")));
+	Podium->Prefab = ALevelTileTestSlotPodium::StaticClass();
+	TestEqual(TEXT("... with one it is valid"), CountErrors(LevelTileValidation::CheckStyle(*Arena)), 0);
 	TestTrue(TEXT("A spawn point tile in a corridor's set is never placed: a warning"), LevelTileValidation::CheckStyle(*Corridor).ContainsByPredicate(
 		[](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Warning && Issue.Message.Contains(TEXT("SpawnPoint")); }));
 	return true;

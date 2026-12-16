@@ -28,6 +28,8 @@ public:
 
 protected:
 	void AddRewardPoint(FName Name, const FVector& Location);
+	/** An arena's reward point with the slot of its puzzle's lamps over it (BiomeSettings R19). */
+	void AddArenaReward(FName Name, const FVector& Location);
 	void AddSpawnPoint(FName Name, const FVector& Location);
 	/** A slot at Location facing Yaw (the trigger's front), taking Kinds. */
 	void AddSlot(FName Name, const FVector& Location, double Yaw, const TArray<ELevelSlotKind>& Kinds);

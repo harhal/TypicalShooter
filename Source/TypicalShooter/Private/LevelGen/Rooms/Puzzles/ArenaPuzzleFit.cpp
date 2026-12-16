@@ -24,6 +24,10 @@ namespace ArenaPuzzleFitImpl
 EArenaPuzzleKind ArenaPuzzleFit::WithTrigger(const EArenaPuzzleKind Kind, const EArenaTriggerKind Trigger)
 {
 	using namespace ArenaPuzzleFitImpl;
+	if (Trigger == T::Mechanism)
+	{
+		return K::PowerMechanisms;
+	}
 	switch (GetForm(Kind))
 	{
 	case EForm::One:
@@ -63,10 +67,6 @@ TArray<FArenaPuzzleSpec> ArenaPuzzleFit::Fit(const TArray<FArenaPuzzleSpec>& Spe
 	for (FArenaPuzzleSpec& Spec : Result)
 	{
 		const EArenaTriggerKind Own = ArenaPuzzles::GetTriggerKind(Spec.Kind);
-		if (Own == T::Mechanism)
-		{
-			continue;
-		}
 		int32 Placed = 0;
 		for (const EArenaTriggerKind Trigger : GetTriggerOrder(Own, Used))
 		{

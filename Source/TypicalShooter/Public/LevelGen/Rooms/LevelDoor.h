@@ -118,6 +118,9 @@ private:
 	static constexpr int32 BarCount = 5;
 	static constexpr float Thickness = 20.f;
 	/** Lamp rows: off the door plane (clear of a 40 cm wall) and above the doorway. */
+	/** Its slots (BiomeSettings R19): a puzzle's lamps over the doorway, a bypass mechanism on either side. */
+	static constexpr float LampSlotGap = 40.f;
+	static constexpr float MechanismSlotDistance = 160.f;
 	static constexpr float LampDepth = 32.f;
 	static constexpr float LampHeight = 25.f;
 	/** Pawns are sensed this often (server). */

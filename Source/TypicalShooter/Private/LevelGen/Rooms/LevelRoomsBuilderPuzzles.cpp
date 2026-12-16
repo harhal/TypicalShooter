@@ -5,7 +5,6 @@
 
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelGeometry.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -16,6 +15,9 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
+#include "LevelGen/Tiles/LevelSlots.h"
+#include "LevelGen/Tiles/LevelTilePointComponents.h"
+#include "TypicalShooter.h"
 
 namespace LevelRoomsBuilderPuzzles
 {
@@ -54,8 +56,7 @@ bool ALevelRoomsBuilder::MakeWallDestructible(const int32 Index)
 	// A reward room whose puzzle found no slots is closed by a wall to shoot through (LevelGenerationRules A8).
 	const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
 	const FLevelRewardSpot& Reward = Layout.Rewards[Spot.Reward];
-	const bool bNoSlots = ArenaPuzzles::GetTriggerKind(Spot.Spec.Kind) != EArenaTriggerKind::Mechanism
-		&& (!PuzzleTriggerSpots.IsValidIndex(Index) || PuzzleTriggerSpots[Index].IsEmpty());
+	const bool bNoSlots = !PuzzleTriggerSpots.IsValidIndex(Index) || PuzzleTriggerSpots[Index].IsEmpty();
 	if (!bNoSlots || Reward.Kind != ELevelRewardKind::Secret)
 	{
 		return false;
@@ -76,12 +77,18 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 	const ULevelRoomStyle* Style = GetRoomStyle(Spot.Block);
 	UClass* Class = PickSlotObject(ELevelSlotKind::Lamps, Style, Index);
 	// A puzzle without its triggers could not be solved: none then.
-	if (!Class || (Kind != EArenaTriggerKind::Mechanism && !PickSlotObject(LevelSlotObjects::FromTrigger(Kind), Style, 0)))
+	if (!Class || !PickSlotObject(LevelSlotObjects::FromTrigger(Kind), Style, 0))
 	{
 		return nullptr;
 	}
+	FTransform Transform;
+	if (!FindLampPlace(Spot, Transform))
+	{
+		UE_LOG(LogTypicalShooter, Warning, TEXT("Level puzzles: no lamp slot for puzzle %d (%s), it is left out"), Index,
+			*StaticEnum<EArenaPuzzleKind>()->GetNameStringByValue(static_cast<int64>(Spot.Spec.Kind)));
+		return nullptr;
+	}
 	ALevelArena* Arena = FindArena(Spot.Block);
-	const FTransform Transform = GetLampTransform(Spot);
 	AArenaPuzzle* Puzzle = GetWorld()->SpawnActorDeferred<AArenaPuzzle>(Class, Transform, this);
 	Puzzle->Spec = Spot.Spec;
 	Puzzle->Arena = Arena;
@@ -136,21 +143,42 @@ AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Ki
 	return Trigger;
 }
 
-FTransform ALevelRoomsBuilder::GetLampTransform(const FLevelArenaPuzzle& Puzzle) const
+bool ALevelRoomsBuilder::FindLampPlace(const FLevelArenaPuzzle& Puzzle, FTransform& OutPlace) const
 {
+	// On the tile giving the reward out, or on the door the puzzle opens (BiomeSettings R19).
 	const FLevelRewardSpot& Reward = Layout.Rewards[Puzzle.Reward];
-	const int32 DoorIndex = Reward.Kind == ELevelRewardKind::Upgraded ? INDEX_NONE
-		: LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Puzzle.Block);
-	if (!Layout.Doors.IsValidIndex(DoorIndex))
+	const AActor* Carrier = nullptr;
+	FVector Near = Geometry.GetCellLocation(Reward.Cell);
+	if (Reward.Kind == ELevelRewardKind::Upgraded)
 	{
-		return FTransform(Geometry.GetCellLocation(Reward.Cell) + FVector(0.f, 0.f, RewardLampHeight));
+		if (const ULevelRewardPointComponent* Point = GetRewardPoint(Puzzle.Reward))
+		{
+			Carrier = Point->GetOwner();
+			Near = Point->GetComponentLocation();
+		}
 	}
-	// Over the door, along the wall, on the arena side.
-	const FLevelDoor& Door = Layout.Doors[DoorIndex];
-	FTransform Transform = Geometry.GetFaceTransform(Door.Cell, Door.Dir);
-	const float DoorHeight = GetDefault<ALevelDoor>()->Size.Y;
-	Transform.AddToTranslation(FVector(0.f, 0.f, DoorHeight + DoorLampGap));
-	return Transform;
+	else
+	{
+		const int32 DoorIndex = LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Puzzle.Block);
+		Carrier = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
+	}
+	if (!Carrier)
+	{
+		return false;
+	}
+	// A core has several rewards: the slot nearest to this one's point.
+	double Best = TNumericLimits<double>::Max();
+	for (const FLevelTileSlot& Slot : LevelSlots::Collect(Carrier->GetClass()))
+	{
+		const FTransform Place = Slot.Transform * Carrier->GetActorTransform();
+		const double Distance = FVector::DistSquared(Place.GetLocation(), Near);
+		if (Slot.Accepts(ELevelSlotKind::Lamps) && Distance < Best)
+		{
+			Best = Distance;
+			OutPlace = Place;
+		}
+	}
+	return Best < TNumericLimits<double>::Max();
 }
 
 TArray<FEnemyWave> ALevelRoomsBuilder::MakeFollowUpWaves(const EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const

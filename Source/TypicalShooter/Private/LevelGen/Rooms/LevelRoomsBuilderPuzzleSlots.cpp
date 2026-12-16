@@ -53,7 +53,10 @@ namespace LevelRoomsBuilderPuzzleSlots
 		}
 		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
 		{
-			Raise(Mechanism.Cell, 2);
+			if (Mechanism.Door != INDEX_NONE)
+			{
+				Raise(Mechanism.Cell, 2);
+			}
 		}
 		return Tiers;
 	}
@@ -86,7 +89,7 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 		for (int32 Index = 0; Index < Layout.Puzzles.Num(); ++Index)
 		{
 			const FLevelArenaPuzzle& Puzzle = Layout.Puzzles[Index];
-			if (Puzzle.Block == Block && ArenaPuzzles::GetTriggerKind(Puzzle.Spec.Kind) != EArenaTriggerKind::Mechanism)
+			if (Puzzle.Block == Block)
 			{
 				ArenaPuzzles.Add(Index);
 				Specs.Add(Puzzle.Spec);

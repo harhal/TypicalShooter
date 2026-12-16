@@ -10,7 +10,9 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 
+#include "LevelGen/Tiles/LevelSlots.h"
 #include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
 #include "Misc/DataValidation.h"
@@ -30,6 +32,25 @@ namespace LevelTileSetValidationPrivate
 	{
 		const FLevelTileSetRole* Group = Set.Roles.FindByPredicate([Role](const FLevelTileSetRole& Candidate) { return Candidate.Role == Role; });
 		return Group && Group->Entries.ContainsByPredicate([](const FLevelTileSetEntry& Entry) { return Entry.Tile && Entry.Weight > 0.f; });
+	}
+
+	/** An arena's reward may be opened by a puzzle: its lamps need a slot at the reward (BiomeSettings R19). */
+	void CheckRewardLamps(const ULevelArenaStyle& Style, TArray<FLevelTileIssue>& Issues)
+	{
+		for (const ELevelTileRole Role : {ELevelTileRole::RewardPoint, ELevelTileRole::Core})
+		{
+			const FLevelTileSetRole* Group = Style.TileSet->FindRole(Role);
+			for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
+			{
+				const UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr;
+				if (Prefab && !LevelTilePoints::Collect(Prefab).Rewards.IsEmpty() && !LevelSlots::Collect(Prefab).ContainsByPredicate(
+					[](const FLevelTileSlot& Slot) { return Slot.Accepts(ELevelSlotKind::Lamps); }))
+				{
+					Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: %s has a reward point but no lamp slot; puzzles for its rewards are left out."),
+						*Style.GetName(), *Entry.Tile->GetName())});
+				}
+			}
+		}
 	}
 
 	/** Colour parameters the theme sets. */
@@ -122,6 +143,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	}
 	if (const ULevelArenaStyle* Arena = Cast<ULevelArenaStyle>(&Style))
 	{
+		CheckRewardLamps(*Arena, Issues);
 		// Only arenas fight, and every arena does: enemies come from the spawn tiles (BiomeSettings R6a, R6b).
 		Roles.Append({ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::SpawnPoint});
 		if (!Arena->Encounter)
