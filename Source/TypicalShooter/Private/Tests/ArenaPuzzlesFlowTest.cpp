@@ -28,6 +28,8 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
+#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
 #include "PowerGrid/PowerSourceItems.h"
@@ -78,10 +80,23 @@ namespace ArenaPuzzlesFlowTest
 
 		bool HasPuzzleContent() const
 		{
+			for (const ELevelTileRole Role : {ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton, ELevelTileRole::PuzzleLamps})
+			{
+				if (!GetTileClass(Role))
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+
+		/** Prefab of the (only) tile of Role in the first big arena style's set; the biome's styles share them. */
+		UClass* GetTileClass(const ELevelTileRole Role) const
+		{
 			const TArray<FLevelArenaStyleEntry>& Arenas = Builder->Biome->Rooms.BigArenaStyles;
 			const ULevelArenaStyle* Style = Arenas.IsEmpty() ? nullptr : Arenas[0].Style.Get();
-			return Style && !Style->TargetTrigger.IsNull() && !Style->DestructibleTrigger.IsNull() && !Style->ButtonTrigger.IsNull()
-				&& !GetDefault<ULevelGenSettings>()->PuzzleClass.IsNull();
+			const FLevelTileSetRole* Group = Style && Style->TileSet ? Style->TileSet->FindRole(Role) : nullptr;
+			return Group && Group->Entries.Num() == 1 && Group->Entries[0].Tile ? Group->Entries[0].Tile->Prefab.LoadSynchronous() : nullptr;
 		}
 
 		/**
@@ -106,16 +121,15 @@ namespace ArenaPuzzlesFlowTest
 			return false;
 		}
 
-		/** Its triggers are of the arena styles' prefab classes (the biome's styles share them), the puzzle of the settings' class. */
+		/** Its triggers and lamps are the arena set's tiles. */
 		bool TriggersOfBiomeClasses() const
 		{
-			const ULevelArenaStyle* Style = Builder->Biome->Rooms.BigArenaStyles[0].Style;
-			return !Puzzle->Triggers.ContainsByPredicate([Style](const AArenaPuzzleTrigger* Trigger)
+			return !Puzzle->Triggers.ContainsByPredicate([this](const AArenaPuzzleTrigger* Trigger)
 			{
-				const TSoftClassPtr<AArenaPuzzleTrigger>& Class = Trigger->GetKind() == EArenaTriggerKind::Target ? Style->TargetTrigger
-					: Trigger->GetKind() == EArenaTriggerKind::Destructible ? Style->DestructibleTrigger : Style->ButtonTrigger;
-				return Trigger->GetClass() != Class.LoadSynchronous();
-			}) && Puzzle->GetClass() == GetDefault<ULevelGenSettings>()->PuzzleClass.LoadSynchronous();
+				const ELevelTileRole Role = Trigger->GetKind() == EArenaTriggerKind::Target ? ELevelTileRole::PuzzleTarget
+					: Trigger->GetKind() == EArenaTriggerKind::Destructible ? ELevelTileRole::PuzzleDestructible : ELevelTileRole::PuzzleButton;
+				return Trigger->GetClass() != GetTileClass(Role);
+			}) && Puzzle->GetClass() == GetTileClass(ELevelTileRole::PuzzleLamps);
 		}
 
 		/** The player on the arena's cell Cell (or the next one where there is room: cover, a ramp), facing the lamps. */

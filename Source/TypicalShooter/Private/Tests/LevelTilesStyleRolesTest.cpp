@@ -9,6 +9,7 @@
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
+#include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -70,7 +71,18 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	AddTile(*Set, ELevelTileRole::Door);
 	TestTrue(TEXT("A corridor needs lifts"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("Lift")));
 	AddTile(*Set, ELevelTileRole::Lift);
+	for (const ELevelTileRole Role : {ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
+		ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::Container})
+	{
+		const FString Name = StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role));
+		TestTrue(TEXT("A corridor hosts puzzles, mechanisms and their keys: ") + Name, HasError(LevelTileValidation::CheckStyle(*Corridor), *Name));
+		AddTile(*Set, Role);
+	}
 	TestEqual(TEXT("All the corridor's roles: valid"), CountErrors(LevelTileValidation::CheckStyle(*Corridor)), 0);
+
+	ULevelShopStyle* Shop = NewObject<ULevelShopStyle>();
+	Shop->TileSet = Set;
+	TestTrue(TEXT("A shop needs offers"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("ShopOffer")));
 
 	ULevelElevatorStyle* Elevator = NewObject<ULevelElevatorStyle>();
 	Elevator->TileSet = Set;

@@ -34,6 +34,11 @@ namespace PuzzleSlotsBuildTest
 		{
 			AddFloor(APuzzleSlotsTestDecor::StaticClass(), SlotWeight);
 		}
+		// The arenas' own actors are tiles too (BiomeSettings R13).
+		for (const ELevelTileRole Role : {ELevelTileRole::PuzzleButton, ELevelTileRole::PuzzleLamps, ELevelTileRole::Container})
+		{
+			Set->AddTile(LevelBiomeTest::MakeTile(Role, LevelBiomeTest::GetPlainPrefab(Role)));
+		}
 		ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
 		Style->TileSet = Set;
 		Biome->Rooms.BigArenaStyles = Biome->Rooms.SmallArenaStyles = {{Style, 1.f}};

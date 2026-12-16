@@ -179,7 +179,8 @@ int32 UApplyLevelGenContentCommandlet::Main(const FString& Params)
 		return SlumsContent::Apply() ? 0 : 1;
 	}
 	ULevelBiome* Biome = LevelGenContent::MakeBiome();
-	const FLevelGreyPieces Pieces = LevelRoomsContent::MakePieces();
+	FLevelGreyPieces Pieces = LevelRoomsContent::MakePieces();
+	Pieces.PuzzlePieces = RunContent::MakePuzzlePrefabs();
 	const ULevelTileSet* GreySet = LevelTilesContent::MakeGreySet(Pieces);
 	const URunDefinition* Run = RunContent::Apply(*Biome, *GreySet, Pieces.Boss);
 	const ULevelBiome* Foundry = Run ? LoadObject<ULevelBiome>(nullptr, TEXT("/Game/LevelGen/Test/DA_Biome_Foundry.DA_Biome_Foundry")) : nullptr;

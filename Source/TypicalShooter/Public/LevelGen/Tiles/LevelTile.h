@@ -33,6 +33,20 @@ enum class ELevelTileRole : uint8
 	Lift,
 	/** The cab of an elevator shaft (an ALevelElevatorCab), used by elevator tile sets. */
 	ElevatorCab,
+	/** Puzzle triggers by kind, used by arena and corridor tile sets: a target to shoot (an AArenaTargetTrigger)... */
+	PuzzleTarget,
+	/** ... an object to destroy (an AArenaDestructibleTrigger)... */
+	PuzzleDestructible,
+	/** ... a button (an AArenaButtonTrigger). */
+	PuzzleButton,
+	/** A puzzle's lamp row over its reward (an AArenaPuzzle: it runs the puzzle too), of the same sets. */
+	PuzzleLamps,
+	/** A mechanism powered by a soul / battery (an ALevelMechanism), of the same sets. */
+	Mechanism,
+	/** A shop's offer (an ALevelShopOffer), used by shop tile sets. */
+	ShopOffer,
+	/** A container with a reward or a mechanism's key (an AItemsContainer), of every set but the shop's. */
+	Container,
 };
 
 UCLASS(BlueprintType)

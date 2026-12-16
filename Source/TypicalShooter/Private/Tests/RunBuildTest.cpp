@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelTileTestActors.h"
 #include "RunBuildTestFixture.h"
 #include "Components/TextRenderComponent.h"
 #include "EngineUtils.h"
@@ -162,17 +163,19 @@ bool FRunBuildLootLevelTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildRewardContainerTest, "TypicalShooter.Run.Build.RewardContainerFromSettings", RunBuildTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildRewardContainerTest, "TypicalShooter.Run.Build.RewardContainerFromTiles", RunBuildTest::Flags)
 bool FRunBuildRewardContainerTest::RunTest(const FString& Parameters)
 {
 	using namespace RunBuildTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	ULevelGenSettings* Settings = GetMutableDefault<ULevelGenSettings>();
-	const TSoftClassPtr<AItemsContainer> SavedClass = Settings->RewardContainerClass;
-	Settings->RewardContainerClass = ALevelShopOffer::StaticClass();
-	ON_SCOPE_EXIT { Settings->RewardContainerClass = SavedClass; };
-
+	// Each room's reward lies in its own set's container: a shop offer (arenas), a mechanism (reward rooms), elevators' own.
 	const FRun Run;
+	for (const ULevelBiome* Biome : Run.Biomes)
+	{
+		LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetArenaStyle(*Biome), ELevelTileRole::Container, ALevelShopOffer::StaticClass());
+		LevelBiomeTest::ReplaceTile(*Biome->Rooms.RewardRoomStyle, ELevelTileRole::Container, ALevelMechanism::StaticClass());
+		LevelBiomeTest::ReplaceTile(*Biome->Rooms.ElevatorStyle, ELevelTileRole::Container, ALevelTileTestContainer::StaticClass());
+	}
 	ALevelRoomsBuilder* Builder = nullptr;
 	for (int32 Seed = 1; Seed <= 40 && !Builder; ++Seed)
 	{
@@ -192,11 +195,16 @@ bool FRunBuildRewardContainerTest::RunTest(const FString& Parameters)
 	}
 	for (const ALevelArena* Arena : Builder->GetArenas())
 	{
-		TestTrue(TEXT("Arena rewards in the settings' container class"), Arena->ContainerClass == ALevelShopOffer::StaticClass());
+		for (const FLevelArenaReward& Reward : Arena->Rewards)
+		{
+			const int32 Block = Builder->GetLayout().GetBlockAt(Builder->GetGeometry().FindCell(Reward.Location + FVector(0.0, 0.0, 1.0)));
+			const bool bArena = Builder->GetLayout().Blocks.IsValidIndex(Block) && Builder->GetLayout().Blocks[Block].IsArena();
+			TestTrue(TEXT("A reward in its room's container tile"), Reward.ContainerClass == (bArena ? ALevelShopOffer::StaticClass() : ALevelMechanism::StaticClass()));
+		}
 	}
 	for (const ALevelBonusElevator* Elevator : Builder->GetBonusElevators())
 	{
-		TestTrue(TEXT("Bonus elevator reward in the settings' container class"), Elevator->ContainerClass == ALevelShopOffer::StaticClass());
+		TestTrue(TEXT("Bonus elevator reward in the elevator set's container"), Elevator->Reward.ContainerClass == ALevelTileTestContainer::StaticClass());
 	}
 	return true;
 }

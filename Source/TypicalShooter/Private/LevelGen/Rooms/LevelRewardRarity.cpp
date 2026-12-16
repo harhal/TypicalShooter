@@ -45,7 +45,7 @@ namespace LevelRewardRarityImpl
 		int32 Steps = 0;
 		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
 		{
-			Steps += Mechanism.Elevator == Elevator && Mechanism.Puzzle == INDEX_NONE ? LevelRewardRarity::GetMechanismStep(Params, Resource) : 0;
+			Steps += Mechanism.Elevator == Elevator && Mechanism.Puzzle == INDEX_NONE ? LevelRewardRarity::GetMechanismStep(Params, Mechanism.Resource.Get(Resource)) : 0;
 		}
 		return Steps;
 	}
@@ -67,7 +67,8 @@ int32 LevelRewardRarity::GetDoorStep(const FLevelRoomLayout& Layout, const FLeve
 	const FLevelDoor& Door = Layout.Doors[DoorIndex];
 	if (Door.State == ELevelDoorState::Mechanism)
 	{
-		return GetMechanismStep(Params, Resource);
+		const FLevelMechanismSpot* Mechanism = Layout.Mechanisms.FindByPredicate([DoorIndex](const FLevelMechanismSpot& Spot) { return Spot.Door == DoorIndex; });
+		return GetMechanismStep(Params, Mechanism ? Mechanism->Resource.Get(Resource) : Resource);
 	}
 	const int32 Puzzle = Door.State == ELevelDoorState::Secret ? FindRoomPuzzle(Layout, Door) : INDEX_NONE;
 	if (Puzzle == INDEX_NONE)

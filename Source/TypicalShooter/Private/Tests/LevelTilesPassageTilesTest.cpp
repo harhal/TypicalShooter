@@ -10,16 +10,6 @@
 
 namespace LevelTilesPassageTilesTest
 {
-	/** Style's set with Prefab as the only tile of Role. */
-	void ReplaceTile(const ULevelRoomStyle& Style, const ELevelTileRole Role, UClass* Prefab)
-	{
-		ULevelTileSet* Set = NewObject<ULevelTileSet>();
-		Set->Roles = Style.TileSet->Roles;
-		Set->Roles.RemoveAll([Role](const FLevelTileSetRole& Group) { return Group.Role == Role; });
-		Set->AddTile(LevelBiomeTest::MakeTile(Role, TSoftClassPtr<AActor>(Prefab)));
-		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
-	}
-
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome& Biome)
 	{
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
@@ -37,7 +27,7 @@ bool FLevelTilesDoorTilesTest::RunTest(const FString& Parameters)
 	using namespace LevelTilesPassageTilesTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
-	ReplaceTile(LevelBiomeTest::GetArenaStyle(*Biome), ELevelTileRole::Door, ALevelTileTestDoor::StaticClass());
+	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetArenaStyle(*Biome), ELevelTileRole::Door, ALevelTileTestDoor::StaticClass());
 	const ALevelRoomsBuilder* Builder = Build(*Fixture.World, *Biome);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	int32 ArenaDoors = 0;
@@ -67,8 +57,8 @@ bool FLevelTilesShaftTilesTest::RunTest(const FString& Parameters)
 	using namespace LevelTilesPassageTilesTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
-	ReplaceTile(LevelBiomeTest::GetCorridorStyle(*Biome), ELevelTileRole::Lift, ALevelTileTestLift::StaticClass());
-	ReplaceTile(LevelBiomeTest::GetElevatorStyle(*Biome), ELevelTileRole::ElevatorCab, ALevelTileTestCab::StaticClass());
+	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetCorridorStyle(*Biome), ELevelTileRole::Lift, ALevelTileTestLift::StaticClass());
+	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetElevatorStyle(*Biome), ELevelTileRole::ElevatorCab, ALevelTileTestCab::StaticClass());
 	const ALevelRoomsBuilder* Builder = Build(*Fixture.World, *Biome);
 	TestTrue(TEXT("The level has lifts"), Builder->GetLifts().Num() > 0);
 	for (const ALevelLift* Lift : Builder->GetLifts())
@@ -89,7 +79,8 @@ bool FLevelTilesActorClassTest::RunTest(const FString& Parameters)
 	const FLevelRoomGeometry Geometry;
 	ShootingTest::FWorldFixture Fixture(true);
 	for (const ELevelTileRole Role : {ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::Exit, ELevelTileRole::Door, ELevelTileRole::Lift,
-		ELevelTileRole::ElevatorCab})
+		ELevelTileRole::ElevatorCab, ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
+		ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer, ELevelTileRole::Container})
 	{
 		const FString Name = StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role));
 		const ULevelTile* Wrong = LevelBiomeTest::MakeTile(Role, TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass()));

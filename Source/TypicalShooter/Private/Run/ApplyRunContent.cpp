@@ -183,10 +183,9 @@ namespace RunContentImpl
 	{
 		const ULevelTileSet* Set = nullptr;
 		FMaterials Materials;
-		ArenaPuzzlesContent::FTriggers Triggers;
 	};
 
-	/** DA_ArenaStyle_<Name>: the grey tiles with its own cores (DA_TileSet_ArenaStyle_<Name>), the puzzle triggers, its fight. */
+	/** DA_ArenaStyle_<Name>: the grey tiles with its own cores (DA_TileSet_ArenaStyle_<Name>), its fight. */
 	ULevelArenaStyle* MakeArenaStyle(const TCHAR* Name, const FGreyContext& Grey, ULevelEncounter* Encounter, const ELevelRoomHeight Height)
 	{
 		const FString StyleName = FString::Printf(TEXT("DA_ArenaStyle_%s"), Name);
@@ -197,9 +196,6 @@ namespace RunContentImpl
 		Style->Encounter = Encounter;
 		// How high its big arenas stand (BiomeSettings R10a).
 		Style->Height = Height;
-		Style->TargetTrigger = Grey.Triggers.Target;
-		Style->DestructibleTrigger = Grey.Triggers.Destructible;
-		Style->ButtonTrigger = Grey.Triggers.Button;
 		HudAssetPackages::Save(*Style);
 		return Style;
 	}
@@ -327,6 +323,13 @@ namespace RunContentImpl
 	}
 }
 
+TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> RunContent::MakePuzzlePrefabs()
+{
+	using namespace RunContentImpl;
+	UMaterial* Surface = MakeThemeMaterial();
+	return ArenaPuzzlesContent::Make(MakeInstance(*Surface, TEXT("MI_LevelTheme_Accent"), AccentShare, 1.f), MakeLitInstance(*Surface));
+}
+
 const URunDefinition* RunContent::Apply(ULevelBiome& Halls, const ULevelTileSet& GreySet, UClass* Boss)
 {
 	using namespace RunContentImpl;
@@ -335,7 +338,6 @@ const URunDefinition* RunContent::Apply(ULevelBiome& Halls, const ULevelTileSet&
 	Grey.Set = &GreySet;
 	Grey.Materials = {Surface, MakeInstance(*Surface, TEXT("MI_LevelTheme_Floor"), Shade, FloorShade),
 		MakeInstance(*Surface, TEXT("MI_LevelTheme_Accent"), AccentShare, 1.f)};
-	Grey.Triggers = ArenaPuzzlesContent::Make(Grey.Materials.Accent, MakeLitInstance(*Surface));
 	UClass* Enemy = LoadClass<AEnemyCharacter>(nullptr, EnemyClass);
 	if (!Enemy)
 	{

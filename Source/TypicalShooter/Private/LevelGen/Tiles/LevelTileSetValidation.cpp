@@ -96,6 +96,13 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	{
 		Roles.Add(ELevelTileRole::ElevatorCab);
 	}
+	// Reward rooms hang off arenas and corridors: both host puzzles and mechanisms; keys lie in corridors.
+	if (Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>())
+	{
+		Roles.Append({ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton, ELevelTileRole::PuzzleLamps,
+			ELevelTileRole::Mechanism});
+	}
+	Roles.Add(Style.IsA<ULevelShopStyle>() ? ELevelTileRole::ShopOffer : ELevelTileRole::Container);
 	TArray<FLevelTileIssue> Issues;
 	if (const ULevelArenaStyle* Arena = Cast<ULevelArenaStyle>(&Style))
 	{

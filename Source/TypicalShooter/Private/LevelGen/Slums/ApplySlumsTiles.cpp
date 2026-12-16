@@ -128,6 +128,21 @@ namespace SlumsTilesImpl
 		Tiles.Add(MakeTile(TEXT("Lift"), ELevelTileRole::Lift, ALevelLift::StaticClass()));
 		Tiles.Add(MakeTile(TEXT("ElevatorCab"), ELevelTileRole::ElevatorCab, ALevelElevatorCab::StaticClass()));
 	}
+
+	/** Triggers, lamps, mechanisms, offers, containers: the grey tiles' prefabs for now, as tiles of the slums' own. */
+	void AddProps(TArray<TObjectPtr<const ULevelTile>>& Tiles)
+	{
+		for (const ELevelTileRole Role : {ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
+			ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer, ELevelTileRole::Container})
+		{
+			const FString Name = StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role));
+			const ULevelTile* Grey = LoadObject<ULevelTile>(nullptr, *FString::Printf(TEXT("%s/Tiles/DA_Tile_%s.DA_Tile_%s"), LevelGenContent::Root, *Name, *Name));
+			if (Grey)
+			{
+				Tiles.Add(SlumsContent::MakeTile(Name, Role, Grey->Prefab.LoadSynchronous()));
+			}
+		}
+	}
 }
 
 FString SlumsContent::PrefabFolder()
@@ -151,6 +166,7 @@ void SlumsContent::AddStructureTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles
 	AddFloors(Tiles);
 	AddWalls(Tiles);
 	AddPassages(Tiles);
+	AddProps(Tiles);
 }
 
 #endif

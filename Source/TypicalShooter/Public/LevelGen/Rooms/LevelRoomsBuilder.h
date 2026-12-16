@@ -184,10 +184,16 @@ private:
 	/** A point tile of the room's tile set for TileRole at Cell (null if the set has none), in the room's look. */
 	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed);
 	/**
-	 * Prefab of an actor tile (a door, a lift, a cab, an exit) from Style's set, null + ReportMissingTile without one.
+	 * Prefab of an actor tile (a door, a lift, an exit, a mechanism, a container...) from Style's set, null + ReportMissingTile without one.
 	 * Index = the actor's number among those of its role: the pick's seed.
 	 */
 	UClass* PickActorTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style, int32 Index);
+	/** The Mechanism tile of Layout.Mechanisms[Index], of the block it stands in. */
+	UClass* PickMechanismTile(int32 Index);
+	/** The Container tile of Layout.Rewards[Index], of the room it lies in. */
+	UClass* PickRewardContainer(int32 Index);
+	/** What the mechanisms' tiles take -> the layout's spots (the rewards' rarity counts it). */
+	void ReadMechanismResources();
 	/** The set a door comes from: an arena's wins over its neighbour's, like its walls (BiomeSettings R13). */
 	const ULevelRoomStyle* GetDoorStyle(const FLevelDoor& Door) const;
 	/** Warns once per role and build: the style's set has no usable tile of Role, such pieces are left out (BiomeSettings R13). */
@@ -239,8 +245,9 @@ private:
 	void SetUpShop();
 	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
 	void SetUpMechanisms();
-	ALevelMechanism* SpawnMechanism(const struct FLevelMechanismSpot& Spot);
-	AItemsContainer* SpawnKeyContainer(const FLevelMechanismSpot& Spot, const ALevelMechanism& Mechanism, int32 KeysInBlock);
+	/** nullptr without its tile in the set (BiomeSettings R13), as for SpawnKeyContainer, SpawnPuzzle and SpawnTrigger. */
+	ALevelMechanism* SpawnMechanism(int32 Index);
+	AItemsContainer* SpawnKeyContainer(const struct FLevelMechanismSpot& Spot, const ALevelMechanism& Mechanism, int32 KeysInBlock);
 	void OnMechanismChanged(ALevelMechanism* Mechanism);
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();

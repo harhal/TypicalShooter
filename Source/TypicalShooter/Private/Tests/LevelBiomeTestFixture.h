@@ -24,6 +24,7 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelGen/Tiles/LevelTiles.h"
 
 namespace LevelBiomeTest
 {
@@ -43,30 +44,19 @@ namespace LevelBiomeTest
 	{
 		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
 			ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::SpawnPoint, ELevelTileRole::Door, ELevelTileRole::Lift,
-			ELevelTileRole::ElevatorCab};
+			ELevelTileRole::ElevatorCab, ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
+			ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer, ELevelTileRole::Container};
 	}
 
 	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a static mesh actor. */
 	inline TSoftClassPtr<AActor> GetPlainPrefab(const ELevelTileRole Role)
 	{
-		switch (Role)
+		if (Role == ELevelTileRole::SpawnPoint)
 		{
-		case ELevelTileRole::Cover:
-		case ELevelTileRole::Pillar:
-			return TSoftClassPtr<AActor>(ALevelCover::StaticClass());
-		case ELevelTileRole::SpawnPoint:
 			return TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass());
-		case ELevelTileRole::Exit:
-			return TSoftClassPtr<AActor>(ALevelExit::StaticClass());
-		case ELevelTileRole::Door:
-			return TSoftClassPtr<AActor>(ALevelDoor::StaticClass());
-		case ELevelTileRole::Lift:
-			return TSoftClassPtr<AActor>(ALevelLift::StaticClass());
-		case ELevelTileRole::ElevatorCab:
-			return TSoftClassPtr<AActor>(ALevelElevatorCab::StaticClass());
-		default:
-			return TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass());
 		}
+		UClass* Class = LevelTiles::GetPrefabClass(Role);
+		return TSoftClassPtr<AActor>(Class == ALevelTilePrefabActor::StaticClass() ? AStaticMeshActor::StaticClass() : Class);
 	}
 
 	/** A tile per base role (the role's plain prefab unless Prefabs gives one), then Extra. */
@@ -102,6 +92,16 @@ namespace LevelBiomeTest
 			Set->Roles = Style.TileSet->Roles;
 		}
 		Set->AddTile(Tile, Weight);
+		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
+	}
+
+	/** Style alone gets Prefab as the only tile of Role. */
+	inline void ReplaceTile(const ULevelRoomStyle& Style, const ELevelTileRole Role, UClass* Prefab)
+	{
+		ULevelTileSet* Set = NewObject<ULevelTileSet>();
+		Set->Roles = Style.TileSet->Roles;
+		Set->Roles.RemoveAll([Role](const FLevelTileSetRole& Group) { return Group.Role == Role; });
+		Set->AddTile(MakeTile(Role, TSoftClassPtr<AActor>(Prefab)));
 		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
 	}
 

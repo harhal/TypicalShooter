@@ -1,6 +1,6 @@
 # Настройки биома: тема, стили комнат
 
-**Статус:** 🟢 готово в ветке `feature/biome-settings-cleanup` (не влито): тема, стили комнат с высотой, 11 ролей тайлов,
+**Статус:** 🟢 готово в ветке `feature/biome-settings-cleanup` (не влито): тема, стили комнат с высотой, 21 роль тайлов,
 уровень без обычных комнат; переименование `ULevelArenaStyle` отложено.
 
 ## Что это
@@ -184,13 +184,11 @@ UCLASS() class ULevelRoomStyle : public UPrimaryDataAsset
 
 UCLASS() class ULevelArenaStyle : public ULevelRoomStyle      // the class name stays: the arena assets keep it
 {
-    TSoftClassPtr<AArenaPuzzleTrigger> TargetTrigger, DestructibleTrigger, ButtonTrigger;
     TArray<FArenaDestructibleVariant> DestructibleVariants;
 };
 
 UCLASS() class ULevelShopStyle : public ULevelRoomStyle
 {
-    TSoftClassPtr<ALevelShopOffer> OfferClass;
     int32 BatteryOffers; bool bSoulOffer;
     FShopPriceRange ItemPrice, BatteryPrice, SoulPrice;          // the item comes from the biome's LootTable
 };
@@ -210,10 +208,7 @@ UCLASS() class ULevelEncounter : public UPrimaryDataAsset
 
 ### Project Settings (`ULevelGenSettings`)
 ```cpp
-TSoftClassPtr<AItemsContainer> RewardContainerClass;   // done (iteration 1)
 int32 DefaultLootLevel;                                 // done (iteration 1)
-TSoftClassPtr<ALevelMechanism> MechanismClass;
-TSoftClassPtr<AArenaPuzzle> PuzzleClass;
 float CoverLengthShare;
 TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile prefabs, the style editor's mini layout
 ```
@@ -304,7 +299,9 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `TypicalShooter.LevelTiles.NoStandIns`, `BiomePrefab`, `BiomeExitTiles`, `StyleRoles`
 - [x] 18. Роли `Door` (вместо `ULevelTheme::DoorClass`), `Lift` (вместо `ULevelCorridorStyle::LiftClass`), `ElevatorCab` —
   тесты: `TypicalShooter.LevelTiles.DoorTiles`, `ShaftTiles`, `ActorRolePrefabs`, `StyleRoles`, `NoStandIns`
-- [ ] 19. Роли триггеров головоломок, витрины, механизма и контейнера награды (вместо полей стилей и `ULevelGenSettings`)
+- [x] 19. Роли `PuzzleTarget` / `PuzzleDestructible` / `PuzzleButton`, `PuzzleLamps`, `Mechanism`, `ShopOffer`, `Container`
+  (вместо полей стилей и `ULevelGenSettings`) — тесты: `TypicalShooter.LevelTiles.PropTiles`, `StyleRoles`, `NoStandIns`,
+  `ActorRolePrefabs`, `TypicalShooter.Run.Build.RewardContainerFromTiles`, `TypicalShooter.ArenaPuzzles.Flow`
 
 Итерации 3–12 меняют классы ассетов. Пока commandlet-ы не перезапущены (итерация 15), часть ассетов теряет значения
 удалённых полей. Каждая итерация перезапускает нужный commandlet, чтобы тесты оставались зелёными.
@@ -323,9 +320,12 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - **Двери, лифты, кабины** (R13) — тайлы ролей `Door` / `Lift` / `ElevatorCab`: `ALevelRoomsBuilder::PickActorTile` берёт
   префаб из набора стиля (класс обязан быть `LevelTiles::GetPrefabClass(роль)`). Дверь — из набора арены, если хоть одна
   сторона арена, иначе из набора `BlockA` (`GetDoorStyle`); лифт — из набора коридоров; кабина — из набора лифтов.
-- **Акторы из стилей**: триггеры головоломок — из стиля арены, укрытия — тайлы её набора, лифты — из стиля коридора, босс — из стиля
-  лифта, предложения и цены магазина — из стиля магазина (предмет — из `LootTable` биома), волны — `Encounter` стиля
-  арены. Механизм, актор головоломки, наградный контейнер — `ULevelGenSettings`.
+- **Головоломки, механизмы, магазин, контейнеры** (R13) — тоже тайлы через `PickActorTile`: триггеры и лампы — из набора блока
+  головоломки (арена или коридор), механизм — блока, где стоит (что он берёт, строитель пишет в
+  `FLevelMechanismSpot::Resource` на всех машинах: от этого зависит редкость наград), предложение — из набора магазина,
+  контейнер — из набора комнаты, где лежит награда или ключ. Нет тайла ламп или триггера — головоломки нет, её награда закрыта.
+- **Данные стилей**: виды разрушаемых триггеров (`DestructibleVariants`) и волны (`Encounter`) — стиль арены, босс — стиль
+  лифта, цены и состав магазина — стиль магазина (предмет — из `LootTable` биома).
 - **Высота** (R10a): строитель кладёт высоты стилей `BigArenaStyles` в `FLevelRoomsParams::BigArenaHeights`
   (`LevelRoomStyles::GetHeightOptions`), план выбирает запись и поднимает арену (подробно — [LevelRooms](LevelRooms.md),
   [LevelStructures](LevelStructures.md) R11, [LevelGenerationRules](LevelGenerationRules.md) A5).
@@ -337,8 +337,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - **Проверки**: `LevelTileValidation::CheckStyle` (набор есть, в нём тайл каждой роли, которую строят комнаты стиля),
   `CheckBiome`; `IsDataValid` у ассетов, `-run=ValidateLevelTiles`. Кусок роли без тайла пропускается с предупреждением.
 - **Табличка выхода** показывает `Icon` биома назначения (`ALevelExit::GetBiomeIcon`).
-- Наградные контейнеры (арены, наградные комнаты, бонусные лифты) — класс `ULevelGenSettings::RewardContainerClass`
-  (по умолчанию `BP_ItemsContainer`), сборщик раздаёт его в `LevelRoomsBuilderArenas.cpp`. Уровень лута вне забега —
+- Наградные контейнеры (арены, наградные комнаты, бонусные лифты) — тайл `Container` комнаты (в сером наборе `BP_ItemsContainer`),
+  едет в `FLevelArenaReward::ContainerClass` (`PickRewardContainer`). Уровень лута вне забега —
   `ULevelGenSettings::DefaultLootLevel` (`ALevelRoomsBuilder::GetLootLevel`).
 - Противники боя — ассет `ULevelEncounter` (`LevelGen/Rooms/LevelEncounter.h`): пул `FLevelEncounterEnemy`, число волн,
   кривая бюджета, максимум в волне. Стиль арены ссылается на него (`Encounter`), `LevelArenaWaves::Roll` бросает волны из

@@ -16,16 +16,19 @@
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelLift.h"
+#include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
+#include "Shop/LevelShopOffer.h"
 
 namespace LevelTilesContentImpl
 {
 	const TCHAR* WorkshopPath = TEXT("/Game/LevelGen/Lvl_TileWorkshop");
+	const TCHAR* ContainerClass = TEXT("/Game/Inventory/Bllueprints/BP_ItemsContainer.BP_ItemsContainer_C");
 	/** Workshop layout: style previews side by side, tile previews in a row in front of them. */
 	const FVector FoundryOffset(0.0, 9000.0, 0.0);
 	const FVector TileRowStart(-6000.0, -3000.0, 0.0);
@@ -70,6 +73,13 @@ namespace LevelTilesContentImpl
 		Tiles.Add(MakeTile(TEXT("Door"), ELevelTileRole::Door, TSoftClassPtr<AActor>(ALevelDoor::StaticClass())));
 		Tiles.Add(MakeTile(TEXT("Lift"), ELevelTileRole::Lift, TSoftClassPtr<AActor>(ALevelLift::StaticClass())));
 		Tiles.Add(MakeTile(TEXT("ElevatorCab"), ELevelTileRole::ElevatorCab, TSoftClassPtr<AActor>(ALevelElevatorCab::StaticClass())));
+		for (const TPair<ELevelTileRole, TSoftClassPtr<AActor>>& Piece : Pieces.PuzzlePieces)
+		{
+			Tiles.Add(MakeTile(StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Piece.Key)), Piece.Key, Piece.Value));
+		}
+		Tiles.Add(MakeTile(TEXT("Mechanism"), ELevelTileRole::Mechanism, TSoftClassPtr<AActor>(ALevelMechanism::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("ShopOffer"), ELevelTileRole::ShopOffer, TSoftClassPtr<AActor>(ALevelShopOffer::StaticClass())));
+		Tiles.Add(MakeTile(TEXT("Container"), ELevelTileRole::Container, TSoftClassPtr<AActor>(FSoftObjectPath(ContainerClass))));
 		return Tiles;
 	}
 
@@ -197,6 +207,7 @@ namespace LevelTilesContentImpl
 	bool IsPlacedIn(const ELevelTileRole Role, const ELevelRoomKind Kind)
 	{
 		const bool bArena = Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena;
+		const bool bCorridor = Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal; // the corridor style's kind is either
 		switch (Role)
 		{
 		case ELevelTileRole::Cover:
@@ -207,7 +218,17 @@ namespace LevelTilesContentImpl
 		case ELevelTileRole::Core:
 			return bArena || Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::Shop;
 		case ELevelTileRole::Lift:
-			return Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal; // the corridor style's kind is either
+			return bCorridor;
+		case ELevelTileRole::PuzzleTarget:
+		case ELevelTileRole::PuzzleDestructible:
+		case ELevelTileRole::PuzzleButton:
+		case ELevelTileRole::PuzzleLamps:
+		case ELevelTileRole::Mechanism:
+			return bArena || bCorridor;
+		case ELevelTileRole::ShopOffer:
+			return Kind == ELevelRoomKind::Shop;
+		case ELevelTileRole::Container:
+			return Kind != ELevelRoomKind::Shop;
 		case ELevelTileRole::ElevatorCab:
 			return Kind == ELevelRoomKind::MainExit;
 		default:

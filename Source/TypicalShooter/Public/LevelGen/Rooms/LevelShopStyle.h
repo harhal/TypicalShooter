@@ -8,18 +8,12 @@
 #include "Shop/ShopPrices.h"
 #include "LevelShopStyle.generated.h"
 
-class ALevelShopOffer;
-
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API ULevelShopStyle : public ULevelRoomStyle
 {
 	GENERATED_BODY()
 
 public:
-	/** None = ALevelShopOffer. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
-	TSoftClassPtr<ALevelShopOffer> OfferClass;
-
 	/** Offers of one charged battery each. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop", meta = (ClampMin = 0))
 	int32 BatteryOffers = 2;

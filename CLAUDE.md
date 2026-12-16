@@ -376,7 +376,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `PlanPuzzleSlots` + pure `PuzzleSlotPlanner` — doc `PuzzleSlots.md`): `AArenaTargetTrigger` (any hit),
   `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style,
   replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
-  the arena's decor (`SetTint`, trigger classes on `ULevelArenaStyle`). `AArenaPuzzle` (server, replicated
+  the arena's decor (`SetTint`, trigger / lamp tiles of the block's set). `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
   `ALevelArena::SpawnReward` / reward room wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by
@@ -396,7 +396,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   (an `AItemsContainer`: junk on the full price inside → replaced by its goods once), stocked by
   `ULevelShopStyle` (an item from the biome `LootTable`, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
 - **Level tiles** (`Public|Private/LevelGen/Tiles/`, `LevelGen/Rooms/LevelPieceSpawner*`, doc `Docs/Features/LevelTiles.md`):
-  every static piece of the rooms has a tile role `ELevelTileRole` (14 roles; doors / lifts / cabs / exits / cover need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
+  every static piece of the rooms has a tile role `ELevelTileRole` (21 roles; doors / lifts / cabs / exits / cover / puzzle triggers and lamps / mechanisms / shop offers / containers need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
   `ULevelTile` = role + prefab; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
   its own set; `LevelTiles::Pick` (weighted, seed = level seed + piece index: same on clients). Looks: the biome's
   `ULevelTheme` (`ThemeMaterial` + `FLevelThemeColors` into `Theme.*`, sky, lamps) and per-role
@@ -438,7 +438,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   Nothing stands in for a missing tile: the piece is left out with a warning, validation reports an error.
   A level's shape (`FLevelRoomsParams`: counts, sizes, chances, puzzles, rarity steps) is the asset `ULevelLayoutProfile`
   (`DA_Layout_Default`) of the run level, not of the biome; the builder's `Rooms` is only the current level's copy.
-  Mechanism / puzzle / reward container classes and cover share live in `ULevelGenSettings`. Content by
+  Everything the generator places comes from the room style's tile set (`PickActorTile`); `ULevelGenSettings` keeps the cover share. Content by
   `-run=ApplyLevelGenContent` (`Private/Run/ApplyRunContent.cpp`). Tests `TypicalShooter.Run.*`, PIE `Run.Flow`.
 - **Locomotion** (`Public|Private/Animation/`, `Movement/`, doc `Docs/Features/Locomotion.md`, stage 1): body ABP
   `ABP_Humanoid_Base` (parent `UTSLocomotionAnimInstance`: `FLocomotionAnimState`, left hand two bone IK onto the held weapon's

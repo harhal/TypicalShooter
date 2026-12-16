@@ -9,13 +9,14 @@
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
+#include "LevelGen/Tiles/LevelTile.h"
 
 namespace ArenaPuzzlesContentImpl
 {
 	template <typename T>
-	TSoftClassPtr<AArenaPuzzleTrigger> MakeTrigger(const TCHAR* Name, UMaterialInterface* Idle, UMaterialInterface* Lit)
+	TSoftClassPtr<AActor> MakeTrigger(const TCHAR* Name, UMaterialInterface* Idle, UMaterialInterface* Lit)
 	{
-		return TSoftClassPtr<AArenaPuzzleTrigger>(LevelGenContent::MakePrefab<T>(Name, [Idle, Lit](T& Trigger)
+		return TSoftClassPtr<AActor>(LevelGenContent::MakePrefab<T>(Name, [Idle, Lit](T& Trigger)
 		{
 			Trigger.IdleMaterial = Idle;
 			Trigger.CountedMaterial = Lit;
@@ -23,21 +24,22 @@ namespace ArenaPuzzlesContentImpl
 	}
 }
 
-ArenaPuzzlesContent::FTriggers ArenaPuzzlesContent::Make(UMaterialInterface* Decor, UMaterialInterface* Lit)
+TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> ArenaPuzzlesContent::Make(UMaterialInterface* Decor, UMaterialInterface* Lit)
 {
 	using namespace ArenaPuzzlesContentImpl;
-	FTriggers Triggers;
-	Triggers.Target = MakeTrigger<AArenaTargetTrigger>(TEXT("BP_PuzzleTrigger_Target"), Decor, Lit);
-	Triggers.Destructible = MakeTrigger<AArenaDestructibleTrigger>(TEXT("BP_PuzzleTrigger_Destructible"), Decor, Lit);
-	Triggers.Button = MakeTrigger<AArenaButtonTrigger>(TEXT("BP_PuzzleTrigger_Button"), Decor, Lit);
-	LevelGenContent::MakePrefab<AArenaPuzzle>(TEXT("BP_ArenaPuzzle"), [](AArenaPuzzle& Puzzle)
+	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> Pieces;
+	Pieces.Emplace(ELevelTileRole::PuzzleTarget, MakeTrigger<AArenaTargetTrigger>(TEXT("BP_PuzzleTrigger_Target"), Decor, Lit));
+	Pieces.Emplace(ELevelTileRole::PuzzleDestructible, MakeTrigger<AArenaDestructibleTrigger>(TEXT("BP_PuzzleTrigger_Destructible"), Decor, Lit));
+	Pieces.Emplace(ELevelTileRole::PuzzleButton, MakeTrigger<AArenaButtonTrigger>(TEXT("BP_PuzzleTrigger_Button"), Decor, Lit));
+	UClass* Lamps = LevelGenContent::MakePrefab<AArenaPuzzle>(TEXT("BP_ArenaPuzzle"), [](AArenaPuzzle& Puzzle)
 	{
 		// Lamps: the indicator's own material in the interactive colour (StateIndicators R3a).
 		// Readable from across the arena (art direction: contrast).
 		Puzzle.LampScale = FVector(0.35f);
 		Puzzle.LampSpacing = 60.f;
 	});
-	return Triggers;
+	Pieces.Emplace(ELevelTileRole::PuzzleLamps, TSoftClassPtr<AActor>(Lamps));
+	return Pieces;
 }
 
 #endif

@@ -5,10 +5,10 @@
 #include "InventoryItemManifest.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/Tiles/LevelTile.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/PowerSourceItems.h"
 
@@ -26,12 +26,29 @@ namespace LevelRoomsBuilderImpl
 	}
 }
 
+UClass* ALevelRoomsBuilder::PickMechanismTile(const int32 Index)
+{
+	return PickActorTile(ELevelTileRole::Mechanism, GetRoomStyle(Layout.GetBlockAt(Layout.Mechanisms[Index].Cell)), Index);
+}
+
+void ALevelRoomsBuilder::ReadMechanismResources()
+{
+	for (int32 Index = 0; Index < Layout.Mechanisms.Num(); ++Index)
+	{
+		if (const UClass* Class = PickMechanismTile(Index))
+		{
+			Layout.Mechanisms[Index].Resource = Class->GetDefaultObject<ALevelMechanism>()->Resource;
+		}
+	}
+}
+
 void ALevelRoomsBuilder::SetUpMechanisms()
 {
 	TMap<int32, int32> KeysPerBlock;
-	for (const FLevelMechanismSpot& Spot : Layout.Mechanisms)
+	for (int32 Index = 0; Index < Layout.Mechanisms.Num(); ++Index)
 	{
-		ALevelMechanism* Mechanism = SpawnMechanism(Spot);
+		const FLevelMechanismSpot& Spot = Layout.Mechanisms[Index];
+		ALevelMechanism* Mechanism = SpawnMechanism(Index);
 		Mechanisms.Add(Mechanism);
 		AItemsContainer* Key = nullptr;
 		if (Mechanism && Layout.Blocks.IsValidIndex(Spot.KeyBlock))
@@ -43,8 +60,14 @@ void ALevelRoomsBuilder::SetUpMechanisms()
 	}
 }
 
-ALevelMechanism* ALevelRoomsBuilder::SpawnMechanism(const FLevelMechanismSpot& Spot)
+ALevelMechanism* ALevelRoomsBuilder::SpawnMechanism(const int32 Index)
 {
+	UClass* Class = PickMechanismTile(Index);
+	if (!Class)
+	{
+		return nullptr;
+	}
+	const FLevelMechanismSpot& Spot = Layout.Mechanisms[Index];
 	FVector Location = Geometry.GetCellLocation(Spot.Cell);
 	if (Layout.Doors.IsValidIndex(Spot.Door))
 	{
@@ -53,8 +76,6 @@ ALevelMechanism* ALevelRoomsBuilder::SpawnMechanism(const FLevelMechanismSpot& S
 		const FRotator Facing(0.f, FLevelGeometry::GetFaceYaw(LevelCells::ToFace(Towards)), 0.f);
 		Location += Facing.Vector() * (Geometry.TileSize * MechanismOffsetShare);
 	}
-	UClass* Class = GetDefault<ULevelGenSettings>()->MechanismClass.LoadSynchronous();
-	Class = Class ? Class : ALevelMechanism::StaticClass();
 	const FTransform Transform(Location);
 	ALevelMechanism* Mechanism = GetWorld()->SpawnActorDeferred<ALevelMechanism>(Class, Transform, this);
 	Mechanism->FinishSpawning(Transform);
@@ -69,10 +90,16 @@ AItemsContainer* ALevelRoomsBuilder::SpawnKeyContainer(const FLevelMechanismSpot
 	{
 		return nullptr;
 	}
+	// After the rewards' containers, so their picks do not depend on the keys.
+	UClass* Class = PickActorTile(ELevelTileRole::Container, GetRoomStyle(Spot.KeyBlock), Layout.Rewards.Num() + KeyContainers.Num());
+	if (!Class)
+	{
+		return nullptr;
+	}
 	const TArray<FLevelCell>& Cells = Layout.Blocks[Spot.KeyBlock].Cells;
 	const FLevelCell& Cell = Cells[KeysInBlock % Cells.Num()];
 	const FTransform Transform(Geometry.GetCellLocation(Cell) + FVector(KeySpacing * (KeysInBlock / Cells.Num()), 0.f, 0.f));
-	AItemsContainer* Container = GetWorld()->SpawnActorDeferred<AItemsContainer>(AItemsContainer::StaticClass(), Transform, this);
+	AItemsContainer* Container = GetWorld()->SpawnActorDeferred<AItemsContainer>(Class, Transform, this);
 	Container->DisplayName = NSLOCTEXT("TypicalShooter", "LevelRoomsKeyCache", "Cache");
 	for (int32 Index = 0; Index < Mechanism.ResourceCount; ++Index)
 	{

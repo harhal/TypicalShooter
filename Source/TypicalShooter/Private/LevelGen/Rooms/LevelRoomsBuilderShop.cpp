@@ -7,6 +7,7 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "Loot/LootTable.h"
 #include "PowerGrid/PowerSourceItems.h"
+#include "LevelGen/Tiles/LevelTile.h"
 #include "Shop/LevelShopOffer.h"
 
 namespace LevelRoomsBuilderShopImpl
@@ -70,8 +71,6 @@ void ALevelRoomsBuilder::SetUpShop()
 	{
 		Goods.Add({PowerSourceItems::MakeSoul(), &Shop.SoulPrice});
 	}
-	UClass* Class = Shop.OfferClass.LoadSynchronous();
-	Class = Class ? Class : ALevelShopOffer::StaticClass();
 	// The counter's reward points first (LevelGenerationRules B7); the rest spread over the shop's cells off the counter.
 	const TArray<FVector> Points = CoreRewardPoints.FindRef(ShopBlock);
 	TArray<FLevelCell> Cells = Layout.Blocks[ShopBlock].Cells.FilterByPredicate([this](const FLevelCell& Cell) { return !IsCoreCell(Cell); });
@@ -80,6 +79,11 @@ void ALevelRoomsBuilder::SetUpShop()
 	for (int32 Index = 0; Index < Goods.Num(); ++Index)
 	{
 		const FTransform Transform(Points.IsValidIndex(Index) ? Points[Index] : GetOfferLocation(Geometry, Cells, Index - Points.Num(), Rest));
+		UClass* Class = PickActorTile(ELevelTileRole::ShopOffer, Style, Index);
+		if (!Class)
+		{
+			return;
+		}
 		ALevelShopOffer* Offer = GetWorld()->SpawnActorDeferred<ALevelShopOffer>(Class, Transform, this);
 		Offer->SetOffer(Goods[Index].Manifest, ShopPrices::Roll(*Goods[Index].Price, Random));
 		Offer->FinishSpawning(Transform);

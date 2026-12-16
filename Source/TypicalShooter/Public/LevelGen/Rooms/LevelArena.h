@@ -7,6 +7,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Enemies/EnemyWaveSpawner.h"
+#include "ItemsContainer.h"
 #include "LevelGen/Rooms/LevelCell.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelArena.generated.h"
@@ -34,6 +35,10 @@ struct TYPICALSHOOTER_API FLevelArenaReward
 
 	UPROPERTY()
 	int32 Seed = 1;
+
+	/** The container it lies in; none = no reward (a room's set without a Container tile). */
+	UPROPERTY()
+	TSubclassOf<AItemsContainer> ContainerClass = AItemsContainer::StaticClass();
 };
 
 UENUM()
@@ -98,10 +103,6 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 1, ClampMax = 100))
 	int32 LootLevel = 1;
 
-	/** Reward containers; none = AItemsContainer. */
-	UPROPERTY(EditAnywhere, Category = "Arena")
-	TSubclassOf<AItemsContainer> ContainerClass;
-
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 0))
 	float FirstWaveDelay = 1.5f;
 
@@ -131,6 +132,7 @@ public:
 	const TArray<TObjectPtr<AItemsContainer>>& GetRewardContainers() const { return RewardContainers; }
 
 	/** Spawns a reward container now (a puzzle's reward, ArenaPuzzles R9); destroyed with the arena. */
+	/** nullptr without its container class. */
 	AItemsContainer* SpawnReward(const FLevelArenaReward& Reward);
 
 protected:

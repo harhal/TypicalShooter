@@ -73,9 +73,6 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Bonus Elevator", meta = (ClampMin = 1, ClampMax = 100))
 	int32 LootLevel = 1;
 
-	UPROPERTY(EditAnywhere, Category = "Bonus Elevator")
-	TSubclassOf<AItemsContainer> ContainerClass;
-
 	ELevelBonusElevatorState GetState() const { return State; }
 	AItemsContainer* GetRewardContainer() const { return RewardContainer; }
 

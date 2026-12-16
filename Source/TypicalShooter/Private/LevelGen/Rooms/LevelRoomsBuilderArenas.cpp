@@ -5,7 +5,6 @@
 #include "Enemies/EnemyCharacter.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
@@ -13,6 +12,7 @@
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/Tiles/LevelTile.h"
 
 void ALevelRoomsBuilder::SetUpArenas()
 {
@@ -89,15 +89,19 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		// puzzle, an elevator's after its boss.
 		if (Reward.Block == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
 		{
-			Arena->Rewards.Add({GetRewardLocation(Index), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index)});
+			Arena->Rewards.Add({GetRewardLocation(Index), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index), PickRewardContainer(Index)});
 		}
 	}
 	Arena->LootTable = Biome->LootTable;
 	Arena->LootLevel = GetLootLevel();
 	Arena->EnemyLevel = GetEnemyLevel();
-	Arena->ContainerClass = GetDefault<ULevelGenSettings>()->RewardContainerClass.LoadSynchronous();
 	Arena->FinishSpawning(Transform);
 	return Arena;
+}
+
+UClass* ALevelRoomsBuilder::PickRewardContainer(const int32 Index)
+{
+	return PickActorTile(ELevelTileRole::Container, GetRoomStyle(Layout.GetBlockAt(Layout.Rewards[Index].Cell)), Index);
 }
 
 void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random)
@@ -127,10 +131,10 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	{
 		return Reward.Block == Spot.Arena && Reward.Kind == ELevelRewardKind::Elevator;
 	});
-	Elevator->Reward = {Geometry.GetCellLocation(Cell), Spot.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, RewardIndex)};
+	Elevator->Reward = {Geometry.GetCellLocation(Cell), Spot.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, RewardIndex),
+		PickActorTile(ELevelTileRole::Container, GetRoomStyle(Spot.Block), RewardIndex)};
 	Elevator->LootTable = Biome->LootTable;
 	Elevator->LootLevel = GetLootLevel();
-	Elevator->ContainerClass = GetDefault<ULevelGenSettings>()->RewardContainerClass.LoadSynchronous();
 	Elevator->FinishSpawning(Transform);
 	BonusElevators.Add(Elevator);
 }

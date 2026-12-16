@@ -47,7 +47,6 @@ namespace LevelGenContent
 	bool MakeMap(const TCHAR* Path, UClass* BuilderClass, const FVector& NavCenter, TFunctionRef<bool(AActor&)> Configure);
 }
 
-class AArenaPuzzleTrigger;
 class AEnemyCharacter;
 class ULevelBiome;
 class ULevelCoreTile;
@@ -66,6 +65,8 @@ struct FLevelGreyPieces
 	TSoftClassPtr<AActor> Floor;
 	/** Elevator, wall, doorway and chamfer pieces. */
 	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> Pieces;
+	/** The puzzles' triggers and lamps (RunContent::MakePuzzlePrefabs). */
+	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> PuzzlePieces;
 	/** A stronger BP_Enemy: the bonus elevators' boss. */
 	UClass* Boss = nullptr;
 };
@@ -90,6 +91,9 @@ namespace LevelRoomsContent
 
 namespace RunContent
 {
+	/** The theme material and the puzzle prefabs in it: before the grey set, whose tiles they are. */
+	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> MakePuzzlePrefabs();
+
 	/**
 	 * Over the test biome: the theme material, themes, the grey room styles (arena styles with grey box decor and their
 	 * encounters), a second biome and DA_Run_Default (Run R18). Returns the run, nullptr on failure.
@@ -129,16 +133,8 @@ namespace SlumsContent
 
 namespace ArenaPuzzlesContent
 {
-	struct FTriggers
-	{
-		TSoftClassPtr<AArenaPuzzleTrigger> Target;
-		TSoftClassPtr<AArenaPuzzleTrigger> Destructible;
-		TSoftClassPtr<AArenaPuzzleTrigger> Button;
-	};
-
-	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) for the arena styles, the puzzle prefab BP_ArenaPuzzle (lamp
-	 *  size; ULevelGenSettings::PuzzleClass points at it). */
-	FTriggers Make(UMaterialInterface* Decor, UMaterialInterface* Lit);
+	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) and the puzzle prefab BP_ArenaPuzzle (lamp size), by tile role. */
+	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> Make(UMaterialInterface* Decor, UMaterialInterface* Lit);
 }
 
 #endif

@@ -39,8 +39,23 @@ namespace LevelTilePreviewPiecePrivate
 
 	bool HasFace(const ELevelTileRole Role)
 	{
-		return Role != ELevelTileRole::Floor && Role != ELevelTileRole::Pillar && Role != ELevelTileRole::Lift
-			&& Role != ELevelTileRole::ElevatorCab && !IsChamferRole(Role);
+		switch (Role)
+		{
+		case ELevelTileRole::Floor:
+		case ELevelTileRole::Pillar:
+		case ELevelTileRole::Lift:
+		case ELevelTileRole::ElevatorCab:
+		case ELevelTileRole::PuzzleTarget:
+		case ELevelTileRole::PuzzleDestructible:
+		case ELevelTileRole::PuzzleButton:
+		case ELevelTileRole::PuzzleLamps:
+		case ELevelTileRole::Mechanism:
+		case ELevelTileRole::ShopOffer:
+		case ELevelTileRole::Container:
+			return false;
+		default:
+			return !IsChamferRole(Role);
+		}
 	}
 }
 
@@ -61,6 +76,13 @@ FLevelRoomPiece LevelTilePreviewPiece::Make(const ELevelTileRole Role, const ELe
 	case ELevelTileRole::RewardPoint:
 	case ELevelTileRole::Lift:
 	case ELevelTileRole::ElevatorCab:
+	case ELevelTileRole::PuzzleTarget:
+	case ELevelTileRole::PuzzleDestructible:
+	case ELevelTileRole::PuzzleButton:
+	case ELevelTileRole::PuzzleLamps:
+	case ELevelTileRole::Mechanism:
+	case ELevelTileRole::ShopOffer:
+	case ELevelTileRole::Container:
 		Piece.Kind = ELevelRoomPieceKind::Floor; break;
 	case ELevelTileRole::Doorway: Piece.Kind = ELevelRoomPieceKind::Doorway; Piece.Door = 0; break;
 	case ELevelTileRole::Door:

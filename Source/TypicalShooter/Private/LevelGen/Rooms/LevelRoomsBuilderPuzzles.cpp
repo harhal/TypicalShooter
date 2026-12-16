@@ -5,7 +5,6 @@
 
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
@@ -14,31 +13,20 @@
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
-#include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
+#include "LevelGen/Tiles/LevelTile.h"
 
 namespace LevelRoomsBuilderPuzzles
 {
-	UClass* LoadOr(const TSoftClassPtr<AArenaPuzzleTrigger>& Class, UClass* Default)
+	/** The tile role of a kind's triggers; mechanisms are no triggers of their own. */
+	ELevelTileRole GetTriggerRole(const EArenaTriggerKind Kind)
 	{
-		return Class.IsNull() ? Default : Class.LoadSynchronous();
-	}
-
-	/** The arena style's trigger class of a kind; the C++ default without a style (reward rooms off corridors) or a class. */
-	UClass* GetTriggerClass(const ULevelArenaStyle* Style, const EArenaTriggerKind Kind)
-	{
-		static const TSoftClassPtr<AArenaPuzzleTrigger> None;
 		switch (Kind)
 		{
-		case EArenaTriggerKind::Target:
-			return LoadOr(Style ? Style->TargetTrigger : None, AArenaTargetTrigger::StaticClass());
-		case EArenaTriggerKind::Destructible:
-			return LoadOr(Style ? Style->DestructibleTrigger : None, AArenaDestructibleTrigger::StaticClass());
-		case EArenaTriggerKind::Button:
-			return LoadOr(Style ? Style->ButtonTrigger : None, AArenaButtonTrigger::StaticClass());
-		default:
-			return nullptr;
+		case EArenaTriggerKind::Target: return ELevelTileRole::PuzzleTarget;
+		case EArenaTriggerKind::Destructible: return ELevelTileRole::PuzzleDestructible;
+		default: return ELevelTileRole::PuzzleButton;
 		}
 	}
 
@@ -95,14 +83,19 @@ bool ALevelRoomsBuilder::MakeWallDestructible(const int32 Index)
 AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 {
 	const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
+	const EArenaTriggerKind Kind = ArenaPuzzles::GetTriggerKind(Spot.Spec.Kind);
+	const ULevelRoomStyle* Style = GetRoomStyle(Spot.Block);
+	UClass* Class = PickActorTile(ELevelTileRole::PuzzleLamps, Style, Index);
+	// A puzzle without its triggers could not be solved: none then.
+	if (!Class || (Kind != EArenaTriggerKind::Mechanism && !PickActorTile(LevelRoomsBuilderPuzzles::GetTriggerRole(Kind), Style, 0)))
+	{
+		return nullptr;
+	}
 	ALevelArena* Arena = FindArena(Spot.Block);
 	const FTransform Transform = GetLampTransform(Spot);
-	const TSoftClassPtr<AArenaPuzzle>& PuzzleClass = GetDefault<ULevelGenSettings>()->PuzzleClass;
-	UClass* Class = PuzzleClass.IsNull() ? AArenaPuzzle::StaticClass() : PuzzleClass.LoadSynchronous();
-	AArenaPuzzle* Puzzle = GetWorld()->SpawnActorDeferred<AArenaPuzzle>(Class ? Class : AArenaPuzzle::StaticClass(), Transform, this);
+	AArenaPuzzle* Puzzle = GetWorld()->SpawnActorDeferred<AArenaPuzzle>(Class, Transform, this);
 	Puzzle->Spec = Spot.Spec;
 	Puzzle->Arena = Arena;
-	const EArenaTriggerKind Kind = ArenaPuzzles::GetTriggerKind(Spot.Spec.Kind);
 	if (Kind != EArenaTriggerKind::Mechanism && PuzzleTriggerSpots.IsValidIndex(Index))
 	{
 		for (const FTransform& Place : PuzzleTriggerSpots[Index])
@@ -131,7 +124,7 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Kind, const FTransform& Transform, const int32 Block)
 {
 	const ULevelArenaStyle* Style = GetArenaStyle(Block);
-	UClass* Class = LevelRoomsBuilderPuzzles::GetTriggerClass(Style, Kind);
+	UClass* Class = PickActorTile(LevelRoomsBuilderPuzzles::GetTriggerRole(Kind), GetRoomStyle(Block), PuzzleTriggers.Num());
 	if (!Class)
 	{
 		return nullptr;
@@ -195,7 +188,8 @@ void ALevelRoomsBuilder::OnPuzzleSolved(const int32 Index)
 	{
 		if (ALevelArena* Arena = FindArena(Spot.Block))
 		{
-			Arena->SpawnReward({GetRewardLocation(Spot.Reward), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Spot.Reward)});
+			Arena->SpawnReward({GetRewardLocation(Spot.Reward), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Spot.Reward),
+				PickRewardContainer(Spot.Reward)});
 		}
 	}
 	else if (Reward.Kind == ELevelRewardKind::Secret)

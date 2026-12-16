@@ -128,8 +128,8 @@
   отдельный настенный декор и ниши не генерируются. См. [PuzzleSlots](PuzzleSlots.md). Генератор раскладки граней под триггеры не выбирает (бывший
   `PlaceArenaPuzzleTriggers` удалён).
 - **Сборщик** (`LevelRoomsBuilderPuzzles.cpp`, сервер, после `SetUpExits`): `AArenaPuzzle` на каждую головоломку
-  (`GetPuzzles()` по индексу): триггеры классов стиля арены
-  (`ULevelArenaStyle::TargetTrigger` / `DestructibleTrigger` / `ButtonTrigger`, пусто — C++-классы) на слотах тайлов
+  (`GetPuzzles()` по индексу): лампы и триггеры — тайлы набора блока
+  (роли `PuzzleLamps`, `PuzzleTarget` / `PuzzleDestructible` / `PuzzleButton`) на слотах тайлов
   (`PuzzleTriggerSpots`, [PuzzleSlots](PuzzleSlots.md)); механизмы с `Puzzle` = индекс; продолжение — первая волна арены
   или `BossClass` стиля лифта. Лампочки: над клеткой улучшенной награды (`RewardLampHeight`), над дверью комнаты с наградой / лифта
   вдоль стены (`DoorLampGap`). Арена несёт только базовую награду и награду комнаты с наградой (она — за стеной); решена → улучшенная

@@ -77,6 +77,10 @@ namespace LevelTileValidationPrivate
 	{
 		if (!Measure.Bounds.IsValid)
 		{
+			if (Tile.Role == ELevelTileRole::PuzzleLamps)
+			{
+				return; // its lamps appear with the puzzle: as many as it has triggers
+			}
 			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("The prefab has no visible geometry."));
 			return;
 		}

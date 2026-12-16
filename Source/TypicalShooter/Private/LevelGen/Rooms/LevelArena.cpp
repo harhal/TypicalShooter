@@ -148,7 +148,11 @@ void ALevelArena::SpawnRewards()
 
 AItemsContainer* ALevelArena::SpawnReward(const FLevelArenaReward& Reward)
 {
-	UClass* Class = ContainerClass ? ContainerClass.Get() : AItemsContainer::StaticClass();
+	UClass* Class = Reward.ContainerClass;
+	if (!Class)
+	{
+		return nullptr;
+	}
 	const FTransform Transform(Reward.Location);
 	AItemsContainer* Container = GetWorld()->SpawnActorDeferred<AItemsContainer>(Class, Transform, this);
 	Container->LootTable = LootTable;

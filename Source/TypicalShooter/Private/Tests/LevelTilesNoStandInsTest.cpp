@@ -8,7 +8,10 @@
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
 #include "LevelGen/GreyBox/LevelGreyBox.h"
+#include "ItemsContainer.h"
+#include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesNoStandInsTest, "TypicalShooter.LevelTiles.NoStandIns", RunBuildTest::Flags)
 bool FLevelTilesNoStandInsTest::RunTest(const FString& Parameters)
@@ -34,6 +37,12 @@ bool FLevelTilesNoStandInsTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("No doors"), static_cast<bool>(TActorIterator<ALevelDoor>(Fixture.World)));
 	TestFalse(TEXT("No lifts"), static_cast<bool>(TActorIterator<ALevelLift>(Fixture.World)));
 	TestFalse(TEXT("No cabs"), static_cast<bool>(TActorIterator<ALevelElevatorCab>(Fixture.World)));
+	TestFalse(TEXT("No containers, mechanisms, offers"), static_cast<bool>(TActorIterator<AItemsContainer>(Fixture.World)));
+	TestFalse(TEXT("No puzzles"), static_cast<bool>(TActorIterator<AArenaPuzzle>(Fixture.World)));
+	for (const ALevelArena* Arena : Builder->GetArenas())
+	{
+		TestFalse(TEXT("No reward in a stand-in container"), Arena->Rewards.ContainsByPredicate([](const FLevelArenaReward& Reward) { return static_cast<bool>(Reward.ContainerClass); }));
+	}
 	TestEqual(TEXT("Places of the doors kept"), Builder->GetDoors().Num(), Builder->GetLayout().Doors.Num());
 	TestEqual(TEXT("Places of the covers kept"), Builder->GetCovers().Num(), Builder->GetLayout().Covers.Num());
 	return true;
