@@ -73,7 +73,6 @@ bool FLevelTilesPropTilesTest::RunTest(const FString& Parameters)
 	}
 	TestAll<ALevelTileTestOffer>(*this, TEXT("offer"), Builder->GetShopOffers());
 	TestAll<ALevelTileTestMechanism>(*this, TEXT("mechanism"), Builder->GetMechanisms());
-	TestAll<ALevelTileTestContainer>(*this, TEXT("key container"), Builder->GetKeyContainers());
 	TestAll<ALevelTileTestLamps>(*this, TEXT("puzzle"), Builder->GetPuzzles());
 	TArray<const AActor*> Buttons;
 	for (const AArenaPuzzle* Puzzle : Builder->GetPuzzles())

@@ -151,18 +151,14 @@ bool FLevelRoomsLockedDoorsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Its door is a mechanism door"), Door->GetState(), ELevelDoorState::Mechanism);
 	TestFalse(TEXT("Sealed until powered"), Door->IsUnsealed() || Door->IsOpen());
 
-	AItemsContainer* Key = Builder->GetKeyContainers()[Spot];
-	if (!TestNotNull(TEXT("A key container"), Key))
+	// The player brings the resource from the loot or the shop (BiomeSettings R15): no keys lie in corridors.
+	for (TActorIterator<AItemsContainer> It(Fixture.World); It; ++It)
 	{
-		return false;
+		const int32 Block = Layout.GetBlockAt(Builder->GetGeometry().FindCell(It->GetActorLocation()));
+		TestTrue(TEXT("Only mechanisms are containers in corridors"),
+			It->IsA<ALevelMechanism>() || (Layout.Blocks.IsValidIndex(Block) && !Layout.Blocks[Block].IsCorridor()));
 	}
-	TestTrue(TEXT("The key lies in the key block"), Layout.GetBlockAt(Builder->GetGeometry().FindCell(Key->GetActorLocation())) == Mechanism.KeyBlock);
-	const TArray<TPair<UInventoryItem*, FHhAxialCoord>> Keys = Key->InventoryComponent->GetPlacedItems();
-	if (!TestEqual(TEXT("One soul inside"), Keys.Num(), 1))
-	{
-		return false;
-	}
-	Key->InventoryComponent->TransferItemToFreeLocation(Keys[0].Key, Actor->InventoryComponent);
+	Actor->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("The soul powers the mechanism"), Actor->IsActive());
 	TestTrue(TEXT("The mechanism unseals its door"), Door->IsUnsealed());
 

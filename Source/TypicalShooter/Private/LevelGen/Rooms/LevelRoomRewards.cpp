@@ -86,7 +86,6 @@ namespace LevelRoomRewardsImpl
 			Mechanism.Cell = Spots.IsEmpty() ? Fallback : Spots[0];
 			Mechanism.Elevator = Elevator;
 			Mechanism.Puzzle = PuzzleIndex;
-			Mechanism.KeyBlock = LevelRooms::PickKeyBlock(Layout, Layout.Blocks[Puzzle.Block].Zone, Random);
 			if (!Spots.IsEmpty())
 			{
 				Spots.RemoveAt(0);

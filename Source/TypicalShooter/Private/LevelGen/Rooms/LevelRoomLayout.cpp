@@ -110,7 +110,6 @@ void FLevelRoomLayout::RemoveBlocks(const TArray<int32>& BlockIds)
 	for (FLevelMechanismSpot& Mechanism : Mechanisms)
 	{
 		Mechanism.Elevator = Remap(Mechanism.Elevator);
-		Mechanism.KeyBlock = Remap(Mechanism.KeyBlock);
 	}
 }
 

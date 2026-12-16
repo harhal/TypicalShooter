@@ -129,8 +129,6 @@ public:
 	const TArray<TObjectPtr<ALevelShopOffer>>& GetShopOffers() const { return ShopOffers; }
 	/** Server: a mechanism per layout mechanism spot. */
 	const TArray<TObjectPtr<ALevelMechanism>>& GetMechanisms() const { return Mechanisms; }
-	/** Server: containers holding the mechanisms' keys, by layout mechanism spot (nullptr without a key block). */
-	const TArray<TObjectPtr<AItemsContainer>>& GetKeyContainers() const { return KeyContainers; }
 	/** Server: an arena actor per arena block, in block order. */
 	const TArray<TObjectPtr<ALevelArena>>& GetArenas() const { return Arenas; }
 	/** The rooms' cores (LevelGenerationRules B2), on clients too; Core indexes GetCores(). */
@@ -243,11 +241,10 @@ private:
 	FTransform GetCoverTransform(int32 Index) const;
 	/** Server: the shop's offers (LevelStructures R9). */
 	void SetUpShop();
-	/** Mechanisms on their spots, their keys in containers in the key blocks (R12, R17); a door mechanism unseals its door. */
+	/** Mechanisms on their spots (R12); a door mechanism unseals its door. */
 	void SetUpMechanisms();
-	/** nullptr without its tile in the set (BiomeSettings R13), as for SpawnKeyContainer, SpawnPuzzle and SpawnTrigger. */
+	/** nullptr without its tile in the set (BiomeSettings R13), as for SpawnPuzzle and SpawnTrigger. */
 	ALevelMechanism* SpawnMechanism(int32 Index);
-	AItemsContainer* SpawnKeyContainer(const struct FLevelMechanismSpot& Spot, const ALevelMechanism& Mechanism, int32 KeysInBlock);
 	void OnMechanismChanged(ALevelMechanism* Mechanism);
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();
@@ -345,9 +342,6 @@ private:
 	TArray<TObjectPtr<ALevelMechanism>> Mechanisms;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<AItemsContainer>> KeyContainers;
-
-	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelArena>> Arenas;
 	/** Arenas of corridors / normal rooms hosting reward room puzzles (SetUpBlockArenas). */
 	UPROPERTY(Transient)
@@ -398,8 +392,6 @@ private:
 	static constexpr float ExitInset = 20.f;
 	/** A door mechanism stands this share of the tile size from its cell's centre towards the door. */
 	static constexpr float MechanismOffsetShare = 0.3f;
-	/** Several keys in one cell are spread this far apart. */
-	static constexpr float KeySpacing = 120.f;
 	/** A puzzle's lamps hang this high over its reward cell / this far above its door's top. */
 	static constexpr float RewardLampHeight = 220.f;
 	static constexpr float DoorLampGap = 40.f;

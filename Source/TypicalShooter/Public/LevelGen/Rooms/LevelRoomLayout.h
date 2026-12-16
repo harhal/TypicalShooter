@@ -166,7 +166,7 @@ struct TYPICALSHOOTER_API FLevelArenaPuzzle
 	FArenaPuzzleSpec Spec;
 };
 
-/** A mechanism (R12): opens a mechanism door or helps launch a bonus elevator; its resource lies in KeyBlock (R17). */
+/** A mechanism (R12): opens a mechanism door or helps launch a bonus elevator; the player brings its resource (BiomeSettings R15). */
 struct TYPICALSHOOTER_API FLevelMechanismSpot
 {
 	FLevelCell Cell;
@@ -174,8 +174,6 @@ struct TYPICALSHOOTER_API FLevelMechanismSpot
 	int32 Door = INDEX_NONE;
 	/** The bonus elevator it helps launch, INDEX_NONE if it opens a door. */
 	int32 Elevator = INDEX_NONE;
-	/** Block with a container holding the resource; INDEX_NONE = the player brings it from the inventory. */
-	int32 KeyBlock = INDEX_NONE;
 	/** The PowerMechanisms puzzle it is a trigger of, INDEX_NONE if none. */
 	int32 Puzzle = INDEX_NONE;
 	/** What its tile takes, set by the builder; unset = the level's default (LevelRewardRarity). */

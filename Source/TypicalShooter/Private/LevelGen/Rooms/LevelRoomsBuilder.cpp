@@ -394,7 +394,6 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(ShopOffers);
 	DestroyAll(Exits);
 	DestroyAll(Mechanisms);
-	DestroyAll(KeyContainers);
 	DestroyAll(Arenas);
 	DestroyAll(BlockArenas);
 	DestroyAll(BonusElevators);

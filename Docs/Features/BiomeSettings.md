@@ -316,7 +316,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   (вместо полей стилей и `ULevelGenSettings`) — тесты: `TypicalShooter.LevelTiles.PropTiles`, `StyleRoles`, `NoStandIns`,
   `ActorRolePrefabs`, `TypicalShooter.Run.Build.RewardContainerFromTiles`, `TypicalShooter.ArenaPuzzles.Flow`
 - [x] 20. Прямота коридоров в стиле (R14) — тест: `TypicalShooter.LevelRooms.CorridorStraightness`
-- [ ] 21. Без ключей и контейнеров в коридорах (R15) — тесты: `TypicalShooter.LevelRooms.LockedDoors`, `LevelTiles.StyleRoles`
+- [x] 21. Без ключей и контейнеров в коридорах (R15) — тесты: `TypicalShooter.LevelRooms.LockedDoors`, `LevelTiles.StyleRoles`
 - [ ] 22. Лифт — тайл роли `Elevator` (R16) — тесты: `TypicalShooter.LevelRooms.Build.Lifts`, `LevelTiles.ShaftTiles`
 - [ ] 23. Ревард поинт с активацией (R17), роль `Container` удалена — тесты: `TypicalShooter.LevelRooms.RewardPoint`
 - [ ] 24. `ULevelSlotObject` и слоты всех видов (R18) — тесты: `TypicalShooter.LevelTiles.SlotObjects`
