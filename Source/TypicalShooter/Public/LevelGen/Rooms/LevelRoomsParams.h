@@ -263,6 +263,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY()
 	TArray<FLevelRoomHeightOption> BigArenaHeights;
 
+	/** The biome's corridor style's StraightChance (BiomeSettings R14), filled by the builder like BigArenaHeights. */
+	UPROPERTY()
+	float CorridorStraightChance = 0.6f;
+
 	/** Big arenas whose style is two layers high (LevelGenerationRules A5). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical")
 	FLevelTwoLayerParams TwoLayer;

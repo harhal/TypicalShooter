@@ -200,6 +200,7 @@ namespace LevelRooms
 		using namespace LevelRoomZonesImpl;
 		Layout.Space.Radius = Params.Radius;
 		Layout.Space.LayerCount = Params.LayerCount;
+		Layout.CorridorStraightChance = Params.CorridorStraightChance;
 		if (!PlaceEntrance(Layout, Params.EntranceFace, Random))
 		{
 			return false;

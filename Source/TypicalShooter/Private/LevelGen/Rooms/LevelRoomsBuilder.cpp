@@ -16,6 +16,7 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelLift.h"
@@ -78,8 +79,12 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	FLevelRoomLayout Generated;
 	if (Biome)
 	{
-		// The big arenas' heights come from the biome's styles (BiomeSettings R10a); they travel to clients in BuildInfo.Rooms.
+		// What the biome's styles say about the plan (BiomeSettings R10a, R14) travels to clients in BuildInfo.Rooms.
 		Rooms.BigArenaHeights = LevelRoomStyles::GetHeightOptions(Biome->Rooms.BigArenaStyles);
+		if (const ULevelCorridorStyle* Corridors = Biome->Rooms.CorridorStyle)
+		{
+			Rooms.CorridorStraightChance = Corridors->StraightChance;
+		}
 	}
 	if (!Biome || !LevelRooms::Generate(Rooms, UsedSeed, GetDefault<ULevelGenSettings>()->MaxAttempts, Generated))
 	{

@@ -212,6 +212,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 {
 	int32 Seed = 0;
 	FLevelCellSpace Space;
+	/** How its corridors grow (FLevelRoomsParams::CorridorStraightChance). */
+	float CorridorStraightChance = 0.6f;
 	/** Block id = index. */
 	TArray<FLevelBlock> Blocks;
 	TArray<FLevelDoor> Doors;

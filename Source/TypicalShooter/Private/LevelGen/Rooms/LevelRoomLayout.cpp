@@ -246,7 +246,7 @@ namespace LevelRoomLayoutImpl
 	{
 		auto IsFree = [&Layout](const FLevelCell& Cell) { return Layout.IsFree(Cell); };
 		return Kind == ELevelRoomKind::Corridor
-			? LevelRoomShapes::GrowCorridor(Seed, TargetSize, IsFree, Random, 0.6f, FirstDir)
+			? LevelRoomShapes::GrowCorridor(Seed, TargetSize, IsFree, Random, Layout.CorridorStraightChance, FirstDir)
 			: LevelRoomShapes::GrowRoom(Seed, TargetSize, Kind == ELevelRoomKind::BigArena, IsFree, Random);
 	}
 }
