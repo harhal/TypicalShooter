@@ -45,10 +45,9 @@ bool FLevelTilesBiomePrefabTest::RunTest(const FString& Parameters)
 	// A railing is a wall tile, a grate a floor tile: the prefab turns into them from its context (BiomeSettings T2b).
 	TestEqual(TEXT("a railing takes the wall tile"), Get(MakePiece(ELevelRoomPieceKind::Railing)), ALevelGreyTile::StaticClass());
 	TestEqual(TEXT("a grate takes the floor tile"), Get(MakePiece(ELevelRoomPieceKind::Grate)), AActor::StaticClass());
-	TestEqual(TEXT("without a set the railing is the grey wall"), LevelRoomPiecePrefabs::GetPrefab(nullptr, MakePiece(ELevelRoomPieceKind::Railing), 3).Get(),
-		ALevelGreyEdge::StaticClass());
-	TestEqual(TEXT("without a set the grate is the grey floor"), LevelRoomPiecePrefabs::GetPrefab(nullptr, MakePiece(ELevelRoomPieceKind::Grate), 3).Get(),
-		ALevelGreyTile::StaticClass());
+	// Nothing stands in for a missing tile (BiomeSettings R13).
+	TestNull(TEXT("no set: no railing"), LevelRoomPiecePrefabs::GetPrefab(nullptr, MakePiece(ELevelRoomPieceKind::Railing), 3).Get());
+	TestNull(TEXT("no set: no grate"), LevelRoomPiecePrefabs::GetPrefab(nullptr, MakePiece(ELevelRoomPieceKind::Grate), 3).Get());
 	TestNull(TEXT("no ramp tile: nothing"), Get(MakePiece(ELevelRoomPieceKind::Ramp)));
 	TestNull(TEXT("no set: nothing for a floor"), LevelRoomPiecePrefabs::GetPrefab(nullptr, MakePiece(ELevelRoomPieceKind::Floor), 3).Get());
 	return true;

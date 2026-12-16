@@ -3,7 +3,6 @@
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
-#include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -23,14 +22,13 @@ void ALevelRoomsBuilder::AddSpawnPoints(const int32 Block, const AActor& Piece)
 	}
 }
 
-AActor* ALevelRoomsBuilder::SpawnPointTile(const ELevelTileRole TileRole, const FLevelCell& Cell, const int32 TileSeed, const TSoftClassPtr<AActor>& Fallback)
+AActor* ALevelRoomsBuilder::SpawnPointTile(const ELevelTileRole TileRole, const FLevelCell& Cell, const int32 TileSeed)
 {
 	const int32 Block = Layout.GetBlockAt(Cell);
 	// The room style's set, as for every piece.
 	const FLevelTileQuery Query{TileRole, Layout.Blocks[Block].Kind, 1};
 	const ULevelTile* Tile = LevelRoomPiecePrefabs::PickTile(LevelRoomStyles::GetTileSet(GetRoomStyle(Block)), Query, TileSeed);
-	const TSoftClassPtr<AActor> Prefab = Tile ? Tile->Prefab : Fallback;
-	AActor* Actor = Prefab.IsNull() ? nullptr : SpawnPiece(Prefab, FTransform(Geometry.GetCellLocation(Cell)));
+	AActor* Actor = !Tile || Tile->Prefab.IsNull() ? nullptr : SpawnPiece(Tile->Prefab, FTransform(Geometry.GetCellLocation(Cell)));
 	if (Actor)
 	{
 		FLevelPieceSpawner::ApplyColors(*Actor, GetThemeColors());
@@ -50,11 +48,14 @@ void ALevelRoomsBuilder::SpawnPointTiles()
 	SpawnTileCells = LevelRoomPointTiles::PickSpawnCells(Layout, Taken, Rooms.PointTiles, TileSeed);
 	for (int32 Index = 0; Index < SpawnTileCells.Num(); ++Index)
 	{
-		// No spawn tile in the set: the grey hatch, so enemies still have somewhere to appear.
 		const FLevelCell& Cell = SpawnTileCells[Index];
-		if (const AActor* Actor = SpawnPointTile(ELevelTileRole::SpawnPoint, Cell, HashCombine(TileSeed, Index), ALevelGreySpawnHatch::StaticClass()))
+		if (const AActor* Actor = SpawnPointTile(ELevelTileRole::SpawnPoint, Cell, HashCombine(TileSeed, Index)))
 		{
 			AddSpawnPoints(Layout.GetBlockAt(Cell), *Actor);
+		}
+		else
+		{
+			ReportMissingTile(ELevelTileRole::SpawnPoint, GetRoomStyle(Layout.GetBlockAt(Cell)));
 		}
 	}
 }
@@ -72,7 +73,7 @@ void ALevelRoomsBuilder::SpawnRewardTiles()
 	{
 		// No reward tile in the set: none, the reward stands on the floor as before.
 		const FLevelCell& Cell = RewardTileCells[Index];
-		if (const AActor* Actor = SpawnPointTile(ELevelTileRole::RewardPoint, Cell, HashCombine(TileSeed, Index), TSoftClassPtr<AActor>()))
+		if (const AActor* Actor = SpawnPointTile(ELevelTileRole::RewardPoint, Cell, HashCombine(TileSeed, Index)))
 		{
 			const TArray<FTransform> Points = LevelTilePoints::Collect(Actor->GetClass()).Rewards;
 			if (!Points.IsEmpty())

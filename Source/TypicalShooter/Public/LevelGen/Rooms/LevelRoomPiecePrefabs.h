@@ -12,13 +12,9 @@ class ULevelTileSet;
 
 namespace LevelRoomPiecePrefabs
 {
-	/** Without a tile: railings / grates stand as the grey classes, other pieces are left out. */
-	TYPICALSHOOTER_API TSoftClassPtr<AActor> GetDefaultPrefab(const FLevelRoomPiece& Piece);
-
 	/** A tile for Query from Set (picked from Seed); null without a set or a fitting tile. */
 	TYPICALSHOOTER_API const ULevelTile* PickTile(const ULevelTileSet* Set, const FLevelTileQuery& Query, int32 Seed);
 
-	/** A tile of Set for the piece (picked from Seed), else GetDefaultPrefab. */
+	/** A tile of Set for the piece (picked from Seed); null without one: nothing stands in, the piece is left out (R13). */
 	TYPICALSHOOTER_API TSoftClassPtr<AActor> GetPrefab(const ULevelTileSet* Set, const FLevelRoomPiece& Piece, int32 Seed);
-
 }

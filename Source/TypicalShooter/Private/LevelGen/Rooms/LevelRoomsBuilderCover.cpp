@@ -3,7 +3,6 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelGenSettings.h"
-#include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
@@ -28,8 +27,8 @@ namespace LevelRoomsBuilderCoverImpl
 		return FTransform(Yaw, Geometry.GetCellLocation(Spot.Cell) + Yaw.Vector() * (Geometry.TileSize / UE_SQRT_3));
 	}
 
-	/** A cover or pillar tile from the room style's set. */
-	UClass* GetPillarClass(const ULevelRoomStyle* Style, const ELevelRoomKind Kind, const ELevelTileRole Role, const int32 Seed)
+	/** A cover or pillar tile from the room style's set; null without one that is an ALevelCover. */
+	UClass* PickCoverClass(const ULevelRoomStyle* Style, const ELevelRoomKind Kind, const ELevelTileRole Role, const int32 Seed)
 	{
 		FLevelTileQuery Query;
 		Query.Role = Role;
@@ -47,11 +46,7 @@ UClass* ALevelRoomsBuilder::GetCoverClass(const int32 Index) const
 	const ULevelRoomStyle* RoomStyle = GetRoomStyle(Block);
 	const ELevelRoomKind RoomKind = Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Normal;
 	const ELevelTileRole TileRole = Spot.IsPillar() ? ELevelTileRole::Pillar : ELevelTileRole::Cover;
-	UClass* TileCover = LevelRoomsBuilderCoverImpl::GetPillarClass(RoomStyle, RoomKind, TileRole,
-		LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index));
-	const ULevelArenaStyle* Style = GetArenaStyle(Block);
-	UClass* Class = TileCover ? TileCover : Style ? Style->CoverClass.LoadSynchronous() : nullptr;
-	return Class ? Class : ALevelCover::StaticClass();
+	return LevelRoomsBuilderCoverImpl::PickCoverClass(RoomStyle, RoomKind, TileRole, LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index));
 }
 
 FTransform ALevelRoomsBuilder::GetCoverTransform(const int32 Index) const
@@ -65,7 +60,14 @@ void ALevelRoomsBuilder::SetUpCover()
 	{
 		const FLevelCoverSpot& Spot = Layout.Covers[Index];
 		const FTransform Transform = GetCoverTransform(Index);
-		ALevelCover* Cover = GetWorld()->SpawnActorDeferred<ALevelCover>(GetCoverClass(Index), Transform, this);
+		UClass* Class = GetCoverClass(Index);
+		if (!Class)
+		{
+			ReportMissingTile(Spot.IsPillar() ? ELevelTileRole::Pillar : ELevelTileRole::Cover, GetRoomStyle(Layout.GetBlockAt(Spot.Cell)));
+			Covers.Add(nullptr);
+			continue;
+		}
+		ALevelCover* Cover = GetWorld()->SpawnActorDeferred<ALevelCover>(Class, Transform, this);
 		Cover->Length = Geometry.TileSize / UE_SQRT_3 * GetDefault<ULevelGenSettings>()->CoverLengthShare;
 		// Floor to ceiling: a tall room is two layers high (R3).
 		const bool bTall = Layout.Blocks.IsValidIndex(Layout.GetBlockAt(Spot.Cell)) && Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();

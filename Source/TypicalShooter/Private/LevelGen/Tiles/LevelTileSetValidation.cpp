@@ -92,7 +92,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	if (const ULevelArenaStyle* Arena = Cast<ULevelArenaStyle>(&Style))
 	{
 		// Only arenas fight, and every arena does: enemies come from the spawn tiles (BiomeSettings R6a, R6b).
-		Roles.Append({ELevelTileRole::Cover, ELevelTileRole::SpawnPoint});
+		Roles.Append({ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::SpawnPoint});
 		if (!Arena->Encounter)
 		{
 			Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s has no encounter: its arenas have no enemies."), *Style.GetName())});
@@ -182,12 +182,12 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome
 			Issues.Append(LevelCoreValidation::CheckRewardCores(*Style->TileSet));
 		}
 	}
-	// Exits are tiles of the elevator style only (BiomeSettings T5); without one the builder falls back to ALevelExit.
+	// Exits are tiles of the elevator style only (BiomeSettings T5), and the only way out of a level.
 	const ULevelRoomStyle* Elevator = Biome.Rooms.ElevatorStyle.Get();
 	const FLevelTileSetRole* ElevatorExits = Elevator && Elevator->TileSet ? Elevator->TileSet->FindRole(ELevelTileRole::Exit) : nullptr;
 	if (!ElevatorExits || ElevatorExits->Entries.IsEmpty())
 	{
-		Issues.Add({ELevelTileIssueSeverity::Warning, TEXT("The elevator style's tile set has no Exit tile: exits fall back to the plain ALevelExit.")});
+		Issues.Add({ELevelTileIssueSeverity::Error, TEXT("The elevator style's tile set has no Exit tile: the level has no exits.")});
 	}
 	TArray<const ULevelRoomStyle*> Others = {Biome.Rooms.CorridorStyle.Get(), Biome.Rooms.ShopStyle.Get(), Biome.Rooms.RewardRoomStyle.Get()};
 	for (const TArray<FLevelArenaStyleEntry>* List : {&Biome.Rooms.BigArenaStyles, &Biome.Rooms.SmallArenaStyles})

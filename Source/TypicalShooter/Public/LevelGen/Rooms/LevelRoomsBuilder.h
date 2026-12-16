@@ -123,7 +123,7 @@ public:
 	const TArray<TObjectPtr<ALevelLift>>& GetLifts() const { return Lifts; }
 	/** Server: the cabs of the entrance, the main exit and the bonus elevator shafts, in this order (LevelGenerationRules A2, A3a). */
 	const TArray<TObjectPtr<ALevelElevatorCab>>& GetElevatorCabs() const { return ElevatorCabs; }
-	/** Server: a cover actor per layout cover (LevelStructures R4), in layout order. */
+	/** Server: a cover actor per layout cover (LevelStructures R4), in layout order; null without a cover tile. */
 	const TArray<TObjectPtr<ALevelCover>>& GetCovers() const { return Covers; }
 	/** Server: the shop's offers (LevelStructures R9). */
 	const TArray<TObjectPtr<ALevelShopOffer>>& GetShopOffers() const { return ShopOffers; }
@@ -182,7 +182,9 @@ private:
 	/** Reward point tiles on the reward cells of rooms whose core has no reward point (B4a). */
 	void SpawnRewardTiles();
 	/** A point tile of the room's tile set for TileRole at Cell (null if the set has none), in the room's look. */
-	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed, const TSoftClassPtr<AActor>& Fallback);
+	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed);
+	/** Warns once per role and build: the style's set has no usable tile of Role, such pieces are left out (BiomeSettings R13). */
+	void ReportMissingTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style);
 	/** Adds the spawn points of a spawned point tile / core to its block. */
 	void AddSpawnPoints(int32 Block, const AActor& Piece);
 	/** The style of Block, null if it has none (or no such block). */
@@ -223,7 +225,7 @@ private:
 	void TryDepartPendingExit();
 	/** Server: cover on the arenas (LevelStructures R4). */
 	void SetUpCover();
-	/** Class and place of Layout.Covers[Index]: a pillar from a pillar tile if there is one (PuzzleSlots R4). */
+	/** Class (a cover / pillar tile of the room's set, null without one) and place of Layout.Covers[Index] (PuzzleSlots R4). */
 	UClass* GetCoverClass(int32 Index) const;
 	FTransform GetCoverTransform(int32 Index) const;
 	/** Server: the shop's offers (LevelStructures R9). */
@@ -315,6 +317,9 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelCover>> Covers;
+
+	/** Roles ReportMissingTile has warned about for this build. */
+	TSet<ELevelTileRole> ReportedMissingTiles;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelShopOffer>> ShopOffers;

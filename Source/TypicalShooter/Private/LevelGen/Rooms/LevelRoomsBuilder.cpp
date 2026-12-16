@@ -273,7 +273,9 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	}
 	if (!ExitClass || !ExitClass->IsChildOf<ALevelExit>())
 	{
-		ExitClass = ALevelExit::StaticClass();
+		ReportMissingTile(ELevelTileRole::Exit, ExitStyle);
+		Exits.Add(nullptr); // the exits' order is the cabs' one
+		return nullptr;
 	}
 	ALevelExit* Exit = GetWorld()->SpawnActorDeferred<ALevelExit>(ExitClass, Transform, this);
 	Exit->SetNextParams(Params);
@@ -416,4 +418,16 @@ void ALevelRoomsBuilder::Clear()
 	CoreRewardPoints.Reset();
 	TileRewardPoints.Reset();
 	SpawnPoints.Reset();
+	ReportedMissingTiles.Reset();
+}
+
+void ALevelRoomsBuilder::ReportMissingTile(const ELevelTileRole TileRole, const ULevelRoomStyle* Style)
+{
+	if (ReportedMissingTiles.Contains(TileRole))
+	{
+		return;
+	}
+	ReportedMissingTiles.Add(TileRole);
+	UE_LOG(LogTypicalShooter, Warning, TEXT("Room level: no usable %s tile in the set of %s, such pieces are left out"),
+		*StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(TileRole)), Style ? *Style->GetName() : TEXT("(no style)"));
 }

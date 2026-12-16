@@ -16,14 +16,25 @@
 
 namespace LevelTilesExitTileTest
 {
+	int32 CountErrors(const TArray<FLevelTileIssue>& Issues)
+	{
+		return Issues.FilterByPredicate([](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Error; }).Num();
+	}
+
 	int32 CountWarnings(const TArray<FLevelTileIssue>& Issues)
 	{
 		return Issues.FilterByPredicate([](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Warning; }).Num();
 	}
 
-	/** Style's set becomes a copy of the old one plus an Exit tile of the test exit. */
+	void RemoveExits(const ULevelRoomStyle& Style)
+	{
+		const_cast<ULevelTileSet&>(*Style.TileSet).Roles.RemoveAll([](const FLevelTileSetRole& Group) { return Group.Role == ELevelTileRole::Exit; });
+	}
+
+	/** Style's set becomes a copy of the old one with the test exit as its only Exit tile. */
 	void AddExit(const ULevelRoomStyle& Style)
 	{
+		RemoveExits(Style);
 		LevelBiomeTest::AddToStyle(Style, LevelBiomeTest::MakeTile(ELevelTileRole::Exit, TSoftClassPtr<AActor>(ALevelTilesTestExit::StaticClass())));
 	}
 }
@@ -56,9 +67,11 @@ bool FLevelTilesBiomeExitTilesTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesExitTileTest;
 	ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-	TestEqual(TEXT("An elevator style without an Exit tile is a warning"), CountWarnings(LevelTileValidation::CheckBiome(*Biome)), 1);
+	RemoveExits(LevelBiomeTest::GetElevatorStyle(*Biome));
+	TestEqual(TEXT("An elevator style without an Exit tile is an error: no way out"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 1);
 	AddExit(LevelBiomeTest::GetElevatorStyle(*Biome));
-	TestEqual(TEXT("With one it is fine"), CountWarnings(LevelTileValidation::CheckBiome(*Biome)), 0);
+	TestEqual(TEXT("With one it is fine"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 0);
+	TestEqual(TEXT("... no warnings either"), CountWarnings(LevelTileValidation::CheckBiome(*Biome)), 0);
 	AddExit(LevelBiomeTest::GetShopStyle(*Biome));
 	TestEqual(TEXT("An Exit tile outside the elevator style is a warning"), CountWarnings(LevelTileValidation::CheckBiome(*Biome)), 1);
 	return true;

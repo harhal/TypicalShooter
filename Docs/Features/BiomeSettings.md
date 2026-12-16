@@ -59,6 +59,9 @@
 - R12. Форма уровня (число и размеры арен, шансы, двери, укрытия, головоломки, шаги редкости, антресоли) — ассет
   `ULevelLayoutProfile`, на него ссылается уровень забега (`FRunLevel::LayoutProfile`), а не биом. Уровень забега без
   профиля — проблема валидатора забега; профиль, по которому уровень не помещается, — ошибка валидации.
+- R13. Всё, что генератор ставит на уровень, берётся из набора тайлов стиля комнаты; серых подмен в коде нет. Нет тайла
+  роли — место остаётся пустым (предупреждение в логе), а валидация сообщает об этом как об ошибке. Роли тайлов есть и у
+  дверей, лифтов-платформ, кабин, триггеров головоломок, витрин, механизмов и контейнеров наград.
 
 **Вне рамок:** новые визуальные ассеты (скайбокс и лампы — серые заготовки по умолчанию); баланс противников; новые биомы.
 
@@ -90,7 +93,7 @@
   `PreviewBoundsExtent`) — тест: `TypicalShooter.LevelTiles.PrefabContext`.
 - [x] T4. Контекст генерации тайла (`FLevelTilePrefabContext`): тема, оверрайды, соседи и seed от уровня/позиции,
   `OnTileContextApplied` / `HandleTileContext` — тест: `TypicalShooter.LevelTiles.PrefabContext`.
-- [x] T5. Роль `Exit` в лифтовых наборах: сборщик ставит выход из набора стиля лифта (иначе `ALevelExit`); у трущоб
+- [x] T5. Роль `Exit` в лифтовых наборах: сборщик ставит выход из набора стиля лифта; у трущоб
   свой набор лифта с `DA_Tile_Exit`; `LevelTileValidation::CheckBiome` предупреждает о лифте без `Exit` и о `Exit` в других
   стилях — тесты: `TypicalShooter.LevelTiles.ExitTileBuilt`, `BiomeExitTiles`, `Run.SlumsFirstLevel`.
 
@@ -182,7 +185,6 @@ UCLASS() class ULevelRoomStyle : public UPrimaryDataAsset
 
 UCLASS() class ULevelArenaStyle : public ULevelRoomStyle      // the class name stays: the arena assets keep it
 {
-    TSoftClassPtr<ALevelCover> CoverClass;
     TSoftClassPtr<AArenaPuzzleTrigger> TargetTrigger, DestructibleTrigger, ButtonTrigger;
     TArray<FArenaDestructibleVariant> DestructibleVariants;
 };
@@ -298,6 +300,12 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   акторе; шаги редкости головоломок (`FArenaPuzzleRewardSteps`) и числа двухслойных арен (`FLevelTwoLayerParams`) — в
   параметрах — тесты: `TypicalShooter.Run.Layout.*`, `TypicalShooter.Run.Data.Validate`
 
+- [x] 17. Без серых подмен (R13): люк спавна, перила / решётка, укрытие, выход — только тайлы набора;
+  `ULevelArenaStyle::CoverClass` удалён; арена без `Pillar`, лифт без `Exit`, укрытие не `ALevelCover` — ошибки — тесты:
+  `TypicalShooter.LevelTiles.NoStandIns`, `BiomePrefab`, `BiomeExitTiles`, `StyleRoles`
+- [ ] 18. Роли `Door` (вместо `ULevelTheme::DoorClass`), `Lift` (вместо `ULevelCorridorStyle::LiftClass`), `ElevatorCab`
+- [ ] 19. Роли триггеров головоломок, витрины, механизма и контейнера награды (вместо полей стилей и `ULevelGenSettings`)
+
 Итерации 3–12 меняют классы ассетов. Пока commandlet-ы не перезапущены (итерация 15), часть ассетов теряет значения
 удалённых полей. Каждая итерация перезапускает нужный commandlet, чтобы тесты оставались зелёными.
 
@@ -312,7 +320,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   (`ApplyLook`); лампы тайлов (`ULevelLampComponent`) получают точечный свет своего вида из `ULevelTheme::Lamps`
   (`LevelPieceSpawnerLamps.cpp`). `LightTint` — тон направленного света, `Sky` — материал небесной сферы вокруг уровня
   (`LevelRoomsBuilderSky.cpp`), `DoorClass` — класс дверей (`SetUpDoors`).
-- **Акторы из стилей**: укрытия и триггеры головоломок — из стиля арены, лифты — из стиля коридора, босс — из стиля
+- **Акторы из стилей**: триггеры головоломок — из стиля арены, укрытия — тайлы её набора, лифты — из стиля коридора, босс — из стиля
   лифта, предложения и цены магазина — из стиля магазина (предмет — из `LootTable` биома), волны — `Encounter` стиля
   арены. Механизм, актор головоломки, наградный контейнер — `ULevelGenSettings`.
 - **Высота** (R10a): строитель кладёт высоты стилей `BigArenaStyles` в `FLevelRoomsParams::BigArenaHeights`

@@ -1,4 +1,4 @@
-// Arena style (Run R12-R14, BiomeSettings R6): a room style with the arena's enemies and own actors — cover, the puzzle
+// Arena style (Run R12-R14, BiomeSettings R6): a room style with the arena's enemies and own actors — the puzzle
 // triggers and the looks of the destructible one. Big / small arenas pick theirs from the biome's weighted lists.
 
 #pragma once
@@ -9,7 +9,6 @@
 #include "LevelArenaStyle.generated.h"
 
 class AArenaPuzzleTrigger;
-class ALevelCover;
 class ULevelEncounter;
 
 UCLASS(BlueprintType)
@@ -22,10 +21,6 @@ public:
 	 *  from the biome's elevator style. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemies")
 	TObjectPtr<const ULevelEncounter> Encounter;
-
-	/** Arena cover (LevelStructures R3); None = ALevelCover. A pillar tile of the set that is a cover wins for pillars. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Arena")
-	TSoftClassPtr<ALevelCover> CoverClass;
 
 	/** Puzzle triggers by kind (ArenaPuzzles R2); None = AArenaTargetTrigger / AArenaDestructibleTrigger / AArenaButtonTrigger. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzles")

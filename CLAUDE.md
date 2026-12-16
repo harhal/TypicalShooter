@@ -435,6 +435,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   set (its `Core` entries are the only cores its rooms take, `LevelRoomCores::GatherCandidates`), material overrides, `Height`
   (`ELevelRoomHeight`: the plan picks a big arena's style entry first and raises it as the style says, `BigArenaHeights`). Only arenas fight: `ULevelArenaStyle::Encounter` (`ULevelEncounter`: enemy
   pool + level wave budget, `LevelArenaWaves::Roll`) and a `SpawnPoint` tile are required; the boss is the elevator style's.
+  Nothing stands in for a missing tile: the piece is left out with a warning, validation reports an error.
   A level's shape (`FLevelRoomsParams`: counts, sizes, chances, puzzles, rarity steps) is the asset `ULevelLayoutProfile`
   (`DA_Layout_Default`) of the run level, not of the biome; the builder's `Rooms` is only the current level's copy.
   Mechanism / puzzle / reward container classes and cover share live in `ULevelGenSettings`. Content by

@@ -71,6 +71,8 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	Arena->TileSet = Set;
 	TestTrue(TEXT("An arena needs cover"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("Cover")));
 	AddTile(*Set, ELevelTileRole::Cover);
+	TestTrue(TEXT("An arena needs pillars"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("Pillar")));
+	AddTile(*Set, ELevelTileRole::Pillar);
 	TestTrue(TEXT("An arena needs a spawn point tile"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("SpawnPoint")));
 	TestTrue(TEXT("An arena needs an encounter"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("encounter")));
 	TestFalse(TEXT("A corridor needs no encounter"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("encounter")));

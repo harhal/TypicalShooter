@@ -136,10 +136,10 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const U
 		LevelTileValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error,
 			TEXT("A tile prefab must inherit ALevelTilePrefabActor to receive bounds and generation context."));
 	}
-	if (Tile.Role == ELevelTileRole::Pillar && !Prefab->IsChildOf<ALevelCover>())
+	if ((Tile.Role == ELevelTileRole::Cover || Tile.Role == ELevelTileRole::Pillar) && !Prefab->IsChildOf<ALevelCover>())
 	{
 		LevelTileValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error,
-			TEXT("A pillar's prefab must be an ALevelCover (pillars are cover); this one is not used."));
+			TEXT("A cover's or pillar's prefab must be an ALevelCover; this one is not used."));
 	}
 	return Issues;
 }

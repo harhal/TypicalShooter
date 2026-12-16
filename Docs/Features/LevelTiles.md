@@ -99,8 +99,8 @@
   `Elevator`, перила → `Wall`, решётка → `Floor`), `GetVariant(кусок)` (`ELevelTileVariant`: перила — `Overlook`,
   решётка — `Grate`, иначе `Default`), `Pick(набор, запрос, сид)` — запись роли по весу (вес > 0) из `FRandomStream` от
   зерна, никого — `nullptr`; `MakePieceSeed(сид уровня, индекс куска)` — одинаково на сервере и клиентах.
-  `LevelRoomPiecePrefabs::GetPrefab(набор, кусок, сид)` — префаб выбранного тайла; `GetDefaultPrefab` — серый класс
-  для перил / решётки, когда набора нет (тесты, превью).
+  `LevelRoomPiecePrefabs::GetPrefab(набор, кусок, сид)` — префаб выбранного тайла; нет тайла — пусто,
+  кусок не ставится.
 - Префаб тайла — наследник `ALevelTilePrefabActor` ([LevelTilePrefabActor.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTilePrefabActor.h)):
   в редакторе — коробка границ роли (`BoundsPreview`); при сборке `SetTileContext(FLevelTilePrefabContext)` — роль,
   вариант места, соседи, номер уровня, сид, материал темы, цвета, оверрайд стиля; актёр отвечает в `HandleTileContext`
@@ -200,4 +200,4 @@
 - [ ] Подписи заготовок прямо над превью в мастерской (сейчас — имена в Outliner).
 
 ---
-_Сверено с кодом: 2026-12-15_
+_Сверено с кодом: 2026-12-16_

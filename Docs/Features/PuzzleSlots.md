@@ -109,7 +109,7 @@
 - **Декор** (`LevelRoomsBuilderDecor.cpp`): у стен клеток арены, как раньше, но заготовка роли Decor (`PickDecor`, запрос с
   типом комнаты арены); нет заготовки — у клетки нет декора. Список `ULevelArenaStyle::Decor` удалён.
 - **Колонны** (`LevelRoomsBuilderCover.cpp`): укрытие `Pillar` — из заготовки Pillar (набор стиля → биома, сид
-  `MakePieceSeed(Seed, -1 - номер)`), если её префаб — `ALevelCover`; иначе `CoverClass` биома.
+  `MakePieceSeed(Seed, -1 - номер)`), если её префаб — `ALevelCover`; иначе колонны нет.
 - **Ниши у комнат с наградой вне арен** (`LevelSideRoomNiches::Pick`, [LevelGenerationRules](LevelGenerationRules.md) A7):
   головоломка коридора / обычной комнаты получает по нише на триггер — стены хозяина, ближайшие к двери комнаты с
   наградой; строятся и заполняются слотами так же, как ниши арен.
@@ -185,4 +185,4 @@
 - [ ] Убрать запасной вариант «у голой стены», когда заработает G8 из [LevelGenerationRules](LevelGenerationRules.md).
 
 ---
-_Сверено с кодом: 2026-12-15_
+_Сверено с кодом: 2026-12-16_

@@ -1,5 +1,5 @@
-// Enemies appear only at spawn points (LevelGenerationRules B4a, B6): spawn tiles on the fight blocks' cells (the grey
-// hatch without a tile in the set) and the cores' points; an arena without any skips its fight.
+// Enemies appear only at spawn points (LevelGenerationRules B4a, B6): spawn tiles of the set on the fight blocks' cells
+// and the cores' points; an arena without any skips its fight.
 
 #include "Misc/AutomationTest.h"
 
@@ -46,7 +46,7 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 			++Hatches;
 			TestTrue(TEXT("A hatch on a spawn tile cell"), Builder->GetSpawnTileCells().Contains(CellOf(*Builder, It->GetActorTransform())));
 		}
-		TestTrue(TEXT("No spawn tile in the set: grey hatches on the picked cells"), Hatches > 0 && Hatches == Builder->GetSpawnTileCells().Num());
+		TestTrue(TEXT("The set's spawn tiles on the picked cells"), Hatches > 0 && Hatches == Builder->GetSpawnTileCells().Num());
 		// Only arenas fight; a corridor's puzzle has no follow-up and no spawn points (BiomeSettings R6b).
 		for (const ALevelArena* Arena : Builder->GetBlockArenas())
 		{

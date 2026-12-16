@@ -8,10 +8,13 @@
 #include "CoreMinimal.h"
 #include "Engine/StaticMeshActor.h"
 #include "Enemies/EnemyCharacter.h"
+#include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
@@ -36,17 +39,34 @@ namespace LevelBiomeTest
 	inline TArray<ELevelTileRole> GetBaseRoles()
 	{
 		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
-			ELevelTileRole::Cover, ELevelTileRole::Chamfer};
+			ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::SpawnPoint};
 	}
 
-	/** A tile per base role (a plain static mesh actor unless Prefabs gives one), then Extra. */
+	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a static mesh actor. */
+	inline TSoftClassPtr<AActor> GetPlainPrefab(const ELevelTileRole Role)
+	{
+		switch (Role)
+		{
+		case ELevelTileRole::Cover:
+		case ELevelTileRole::Pillar:
+			return TSoftClassPtr<AActor>(ALevelCover::StaticClass());
+		case ELevelTileRole::SpawnPoint:
+			return TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass());
+		case ELevelTileRole::Exit:
+			return TSoftClassPtr<AActor>(ALevelExit::StaticClass());
+		default:
+			return TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass());
+		}
+	}
+
+	/** A tile per base role (the role's plain prefab unless Prefabs gives one), then Extra. */
 	inline ULevelTileSet* MakeSet(const TMap<ELevelTileRole, TSoftClassPtr<AActor>>& Prefabs = {}, const TArray<const ULevelTile*>& Extra = {})
 	{
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		for (const ELevelTileRole Role : GetBaseRoles())
 		{
 			const TSoftClassPtr<AActor>* Prefab = Prefabs.Find(Role);
-			Set->AddTile(MakeTile(Role, Prefab ? *Prefab : TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass())));
+			Set->AddTile(MakeTile(Role, Prefab ? *Prefab : GetPlainPrefab(Role)));
 		}
 		for (const ULevelTile* Tile : Extra)
 		{
@@ -63,7 +83,29 @@ namespace LevelBiomeTest
 		return Style;
 	}
 
-	/** One arena style in both arena lists, a style per other kind, all on Set (none = MakeSet()). */
+	/** Tile added to Style alone (a core, an exit): its set becomes a copy of the old one plus the tile. */
+	inline void AddToStyle(const ULevelRoomStyle& Style, const ULevelTile* Tile, const float Weight = 1.f)
+	{
+		ULevelTileSet* Set = NewObject<ULevelTileSet>();
+		if (Style.TileSet)
+		{
+			Set->Roles = Style.TileSet->Roles;
+		}
+		Set->AddTile(Tile, Weight);
+		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
+	}
+
+	/** The elevator style gets a set of its own with the plain exit, unless its set has an Exit tile. */
+	inline void EnsureExit(const ULevelBiome& Biome)
+	{
+		const ULevelElevatorStyle* Style = Biome.Rooms.ElevatorStyle;
+		if (Style && !(Style->TileSet && Style->TileSet->FindRole(ELevelTileRole::Exit)))
+		{
+			AddToStyle(*Style, MakeTile(ELevelTileRole::Exit, GetPlainPrefab(ELevelTileRole::Exit)));
+		}
+	}
+
+	/** One arena style in both arena lists, a style per other kind, all on Set (none = MakeSet()); the elevators' has an exit. */
 	inline ULevelBiome* MakeBiome(const ULevelTileSet* Set = nullptr)
 	{
 		Set = Set ? Set : MakeSet();
@@ -75,6 +117,7 @@ namespace LevelBiomeTest
 		const ULevelArenaStyle* Arena = MakeStyle<ULevelArenaStyle>(Set);
 		Biome->Rooms.SmallArenaStyles = {{Arena, 1.f}};
 		Biome->Rooms.BigArenaStyles = {{Arena, 1.f}};
+		EnsureExit(*Biome);
 		return Biome;
 	}
 
@@ -153,6 +196,7 @@ namespace LevelBiomeTest
 		{
 			Style->TileSet = Set;
 		}
+		EnsureExit(Biome);
 	}
 
 	/** Set (with plain tiles added for the base roles it lacks) on every style of the biome: the old biome-wide tile set. */
@@ -164,22 +208,10 @@ namespace LevelBiomeTest
 			if (!Set->GetTiles().ContainsByPredicate([Role](const ULevelTile* Tile) { return Tile && Tile->Role == Role; }))
 			{
 				const TSoftClassPtr<AActor>* Prefab = Prefabs.Find(Role);
-				Set->AddTile(MakeTile(Role, Prefab ? *Prefab : TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass())));
+				Set->AddTile(MakeTile(Role, Prefab ? *Prefab : GetPlainPrefab(Role)));
 			}
 		}
 		SetTileSet(Biome, Set);
-	}
-
-	/** Tile added to Style alone (a core, an exit): its set becomes a copy of the old one plus the tile. */
-	inline void AddToStyle(const ULevelRoomStyle& Style, const ULevelTile* Tile, const float Weight = 1.f)
-	{
-		ULevelTileSet* Set = NewObject<ULevelTileSet>();
-		if (Style.TileSet)
-		{
-			Set->Roles = Style.TileSet->Roles;
-		}
-		Set->AddTile(Tile, Weight);
-		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
 	}
 
 	/** Tiles added to every set the biome's styles use. */

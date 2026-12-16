@@ -1,0 +1,38 @@
+// Everything the builder puts on a level is a tile of its room's set: nothing stands in for a role the set lacks
+// (BiomeSettings R13). Bare world.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "EngineUtils.h"
+#include "RunBuildTestFixture.h"
+#include "LevelGen/GreyBox/LevelGreyBox.h"
+#include "LevelGen/Rooms/LevelCover.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesNoStandInsTest, "TypicalShooter.LevelTiles.NoStandIns", RunBuildTest::Flags)
+bool FLevelTilesNoStandInsTest::RunTest(const FString& Parameters)
+{
+	ShootingTest::FWorldFixture Fixture(true);
+	ULevelBiome* Biome = RunBuildTest::MakeBiome();
+	ULevelTileSet* Empty = NewObject<ULevelTileSet>();
+	for (ULevelRoomStyle* Style : LevelBiomeTest::GetStyles(*Biome))
+	{
+		Style->TileSet = Empty;
+	}
+	const ALevelRoomsBuilder* Builder = RunBuildTest::SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
+	if (!TestTrue(TEXT("A layout with cover"), Builder->GetLayout().Covers.Num() > 0))
+	{
+		return false;
+	}
+	for (TActorIterator<ALevelGreyBox> It(Fixture.World); It; ++It)
+	{
+		AddError(FString::Printf(TEXT("A grey box without a tile: %s"), *It->GetClass()->GetName()));
+	}
+	TestFalse(TEXT("No cover"), static_cast<bool>(TActorIterator<ALevelCover>(Fixture.World)));
+	TestFalse(TEXT("No exits"), static_cast<bool>(TActorIterator<ALevelExit>(Fixture.World)));
+	TestEqual(TEXT("Places of the covers kept"), Builder->GetCovers().Num(), Builder->GetLayout().Covers.Num());
+	return true;
+}
+
+#endif
