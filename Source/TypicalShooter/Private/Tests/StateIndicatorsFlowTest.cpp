@@ -1,5 +1,5 @@
 // End-to-end check of state indicators in Play In Editor on Lvl_Rooms as a listen server with a client
-// (StateIndicators R5, R6), without enemy waves: every door, mechanism, lift, shop offer, exit and bonus elevator of the
+// (StateIndicators R5, R6), without enemy waves: every door, mechanism, shop offer, exit and bonus elevator of the
 // built level shows its state on the server; the client shows the same for the ones it has; a mechanism door unsealed
 // and an arena door locked on the server change on the client. In a rendering editor it saves
 // Saved/Screenshots/WindowsEditor/StateIndicatorsFlow_Mechanism.png and _Shop.png. Restores the play settings and loads
@@ -16,7 +16,6 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
-#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -34,7 +33,7 @@ namespace StateIndicatorsFlowTest
 	const TCHAR* RoomsMap = TEXT("/Game/LevelGen/Lvl_Rooms");
 	const TCHAR* DefaultMap = TEXT("/Game/FirstPerson/Lvl_FirstPerson");
 
-	/** Every lamp row of an actor (doors and lifts have two). */
+	/** Every lamp row of an actor (doors have two). */
 	TArray<const UStateIndicatorComponent*> RowsOf(const AActor& Actor)
 	{
 		TArray<UStateIndicatorComponent*> Rows;
@@ -76,10 +75,6 @@ namespace StateIndicatorsFlowTest
 		if (const ALevelBonusElevator* Elevator = Cast<ALevelBonusElevator>(&Actor))
 		{
 			return StateIndicatorMapping::ForBonusElevator(Elevator->GetState());
-		}
-		if (Actor.IsA<ALevelLift>())
-		{
-			return EStateIndicator::Working;
 		}
 		return {};
 	}

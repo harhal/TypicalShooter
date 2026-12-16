@@ -88,10 +88,6 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	}
 	TArray<ELevelTileRole> Roles = {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Chamfer,
 		ELevelTileRole::Elevator, ELevelTileRole::Door};
-	if (Style.IsA<ULevelCorridorStyle>())
-	{
-		Roles.Add(ELevelTileRole::Lift);
-	}
 	if (Style.IsA<ULevelElevatorStyle>())
 	{
 		Roles.Add(ELevelTileRole::ElevatorCab);

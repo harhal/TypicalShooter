@@ -23,14 +23,12 @@ enum class ELevelTileRole : uint8
 	SpawnPoint,
 	/** A prop on a reward's cell the reward container stands on (a podium, an altar, a safe); carries a reward point (B4a). */
 	RewardPoint,
-	/** Ramp and lift connections between room layers. */
+	/** Connections between layers: the stairs of corridors, the ramps of arenas. */
 	Elevator,
 	/** Location transition actor, used by elevator tile sets. */
 	Exit,
 	/** A door in a doorway (an ALevelDoor), of every set; an arena's door wins over its neighbour's. */
 	Door,
-	/** The platform of a lift shaft (an ALevelLift), used by corridor tile sets. */
-	Lift,
 	/** The cab of an elevator shaft (an ALevelElevatorCab), used by elevator tile sets. */
 	ElevatorCab,
 	/** Puzzle triggers by kind, used by arena and corridor tile sets: a target to shoot (an AArenaTargetTrigger)... */

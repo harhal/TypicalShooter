@@ -7,7 +7,6 @@
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
-#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
@@ -23,7 +22,6 @@ UClass* LevelTiles::GetPrefabClass(const ELevelTileRole Role)
 	case ELevelTileRole::Pillar: return ALevelCover::StaticClass();
 	case ELevelTileRole::Exit: return ALevelExit::StaticClass();
 	case ELevelTileRole::Door: return ALevelDoor::StaticClass();
-	case ELevelTileRole::Lift: return ALevelLift::StaticClass();
 	case ELevelTileRole::ElevatorCab: return ALevelElevatorCab::StaticClass();
 	case ELevelTileRole::PuzzleTarget: return AArenaTargetTrigger::StaticClass();
 	case ELevelTileRole::PuzzleDestructible: return AArenaDestructibleTrigger::StaticClass();

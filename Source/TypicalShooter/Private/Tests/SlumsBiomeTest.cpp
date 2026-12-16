@@ -82,7 +82,7 @@ bool FSlumsSetValidTest::RunTest(const FString& Parameters)
 		}
 	}
 	for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
-		ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::Door, ELevelTileRole::Lift,
+		ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::Door,
 		ELevelTileRole::ElevatorCab, ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
 		ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer, ELevelTileRole::Container})
 	{

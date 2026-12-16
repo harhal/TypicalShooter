@@ -97,16 +97,14 @@ namespace LevelRoomPiecesImpl
 				Pieces.Add({ELevelRoomPieceKind::Ramp, Cell, Ramp.Uphill, Kind});
 			}
 		}
-		// A lift shaft (R2a) is walled by the faces of both cells: no ramp, no chamfers, open above.
-		const bool bLift = Stairs && Stairs->bLift;
-		if (!bLift && bLowerStairs && Inner.Num() == 1)
+		if (bLowerStairs && Inner.Num() == 1)
 		{
 			const ELevelCellDir Uphill = LevelCells::Opposite(Inner[0]);
 			Pieces.Add({ELevelRoomPieceKind::Ramp, Cell, Uphill, Kind});
 			AddChamfers(Cell, (1 << static_cast<int32>(Uphill)) | (1 << static_cast<int32>(Inner[0])), 2, Pieces);
 		}
 		// Over a ramp the lower cell's two layer chamfers wall this cell in.
-		else if (!bLift && Kind == ELevelRoomKind::Corridor && !(bUpperStairs && Layout.GetInnerFaces(OtherEnd).Num() == 1))
+		else if (Kind == ELevelRoomKind::Corridor && !(bUpperStairs && Layout.GetInnerFaces(OtherEnd).Num() == 1))
 		{
 			AddChamfers(Cell, LevelRoomPieces::GetOpenFaces(Layout, Cell) | GetOverlookFaces(Layout, Cell), 1, Pieces);
 		}

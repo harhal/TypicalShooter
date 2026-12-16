@@ -90,7 +90,7 @@
 
 ## Как устроено
 - `ULevelTile` ([LevelTile.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTile.h)): роль `ELevelTileRole` (21:
-  `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`, `Door`, `Lift`,
+  `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`, `Door`,
   `ElevatorCab`, `PuzzleTarget`, `PuzzleDestructible`, `PuzzleButton`, `PuzzleLamps`, `Mechanism`, `ShopOffer`, `Container`) и
   префаб; у ролей с поведением префаб обязан быть своего класса (`LevelTiles::GetPrefabClass`). Веса и фильтров у тайла нет; `ULevelCoreTile` (ядро) добавляет занятые клетки `Footprint` и `bAllowsDoorCells`; ядра комнаты — записи `Core` набора её стиля.
 - `ULevelTileSet` ([LevelTileSet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileSet.h)): `Roles` — группы
@@ -129,7 +129,7 @@
   `Check(тайл, замер?, геометрия)` — нет префаба; с замером: нет геометрии, геометрия вне габаритов, верх пола не на
   Z = 0, пол / рампа не блокирует Pawn, слоты и точки ядра; `CheckSet` — пустые записи; `CheckTheme` — материал темы без
   параметров `Theme.*`; `CheckStyle` — нет набора, нет тайла роли, которую строят комнаты стиля (пол, стена, проём, скос,
-  `Elevator`; `Door`; у коридоров `Lift`, у лифтов `ElevatorCab`, у арен укрытие, колонна, точка появления,
+  `Elevator`; `Door`; у лифтов `ElevatorCab`, у арен укрытие, колонна, точка появления,
   у арен и коридоров триггеры, лампы и механизм, у магазина `ShopOffer`, у остальных `Container`); `CheckBiome` — стили биома, `Exit` только у лифта. `IsDataValid` тайла (замер в
   `FPreviewScene`), набора, темы, стиля, биома отдают это в Data Validation.
 - Замер `LevelTileMeasure::Measure(world, prefab)`: префаб в начале координат без масштаба, границы зарегистрированных

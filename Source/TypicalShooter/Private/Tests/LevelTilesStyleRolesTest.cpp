@@ -69,8 +69,6 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	AddTile(*Set, ELevelTileRole::Elevator);
 	TestTrue(TEXT("Every style needs doors"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("Door tile")));
 	AddTile(*Set, ELevelTileRole::Door);
-	TestTrue(TEXT("A corridor needs lifts"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("Lift")));
-	AddTile(*Set, ELevelTileRole::Lift);
 	for (const ELevelTileRole Role : {ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
 		ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism})
 	{

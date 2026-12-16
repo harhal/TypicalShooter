@@ -1,4 +1,4 @@
-// Doors, lifts and elevator cabs are tiles of a room style's set (BiomeSettings R13). Bare world.
+// Doors and elevator cabs are tiles of a room style's set (BiomeSettings R13). Bare world.
 
 #include "Misc/AutomationTest.h"
 
@@ -15,7 +15,6 @@ namespace LevelTilesPassageTilesTest
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = &Biome;
 		Builder->Seed = 7;
-		Builder->Rooms.LiftShare = 1.f;
 		Builder->FinishSpawning(FTransform::Identity);
 		return Builder;
 	}
@@ -57,14 +56,8 @@ bool FLevelTilesShaftTilesTest::RunTest(const FString& Parameters)
 	using namespace LevelTilesPassageTilesTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
-	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetCorridorStyle(*Biome), ELevelTileRole::Lift, ALevelTileTestLift::StaticClass());
 	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetElevatorStyle(*Biome), ELevelTileRole::ElevatorCab, ALevelTileTestCab::StaticClass());
 	const ALevelRoomsBuilder* Builder = Build(*Fixture.World, *Biome);
-	TestTrue(TEXT("The level has lifts"), Builder->GetLifts().Num() > 0);
-	for (const ALevelLift* Lift : Builder->GetLifts())
-	{
-		TestTrue(TEXT("A lift is the corridor set's"), Lift && Lift->IsA<ALevelTileTestLift>());
-	}
 	TestTrue(TEXT("The level has cabs"), Builder->GetElevatorCabs().Num() > 1);
 	for (const ALevelElevatorCab* Cab : Builder->GetElevatorCabs())
 	{
@@ -78,7 +71,7 @@ bool FLevelTilesActorClassTest::RunTest(const FString& Parameters)
 {
 	const FLevelRoomGeometry Geometry;
 	ShootingTest::FWorldFixture Fixture(true);
-	for (const ELevelTileRole Role : {ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::Exit, ELevelTileRole::Door, ELevelTileRole::Lift,
+	for (const ELevelTileRole Role : {ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::Exit, ELevelTileRole::Door,
 		ELevelTileRole::ElevatorCab, ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
 		ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer, ELevelTileRole::Container})
 	{

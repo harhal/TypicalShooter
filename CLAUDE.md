@@ -385,10 +385,10 @@ feature's doc and updated as they change; finished features are merged into `mai
   after the doors — `PlaceShop` (one `ELevelRoomKind::Shop` dead end off a corridor), `RaiseTallRooms` (big arenas two
   layers high; zones are corridors only, no normal rooms since BiomeSettings R10: `FLevelBlock::Air`, `GetAirBlockAt`; corridors over them are bridges), `FindOverlooks` (railing
   faces of rooms / corridors towards a tall room's air of the same or an earlier zone, so the jump down skips no big
-  arena), `PlaceGrates` (`Grates`: floors between two blocks), `AssignLifts` (some stairs are `ALevelLift`s), `PlaceCover`
+  arena), `PlaceGrates` (`Grates`: floors between two blocks), `PlaceCover`
   (`ELevelCoverKind` slabs / pillars on arenas). Pieces: corridor chamfers (elongated corridors), air walls,
   `Railing`, `Grate`. World actors are C++ grey boxes by default (`ALevelCover` destructible via
-  `USimpleDamageReceiverComponent`, `ALevelLift`); railings / grates are Wall / Floor tiles in an `ELevelTileVariant`
+  `USimpleDamageReceiverComponent`); railings / grates are Wall / Floor tiles in an `ELevelTileVariant`
   (`Overlook` / `Grate`, in `FLevelTilePrefabContext`) that the prefab adapts to (grey edge / tile: bars; a grate lets
   Visibility / Camera / Projectile pass).
   Shop: junk items (`FJunk_ItemFragment`, `EJunkKind` Scrap / Sulfur / Gossip, `ULootTable::JunkCount`), prices
@@ -396,7 +396,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   (an `AItemsContainer`: junk on the full price inside → replaced by its goods once), stocked by
   `ULevelShopStyle` (an item from the biome `LootTable`, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
 - **Level tiles** (`Public|Private/LevelGen/Tiles/`, `LevelGen/Rooms/LevelPieceSpawner*`, doc `Docs/Features/LevelTiles.md`):
-  every static piece of the rooms has a tile role `ELevelTileRole` (21 roles; doors / lifts / cabs / exits / cover / puzzle triggers and lamps / mechanisms / shop offers / containers need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
+  every static piece of the rooms has a tile role `ELevelTileRole` (20 roles; doors / cabs / exits / cover / puzzle triggers and lamps / mechanisms / shop offers / containers need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
   `ULevelTile` = role + prefab; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
   its own set; `LevelTiles::Pick` (weighted, seed = level seed + piece index: same on clients). Looks: the biome's
   `ULevelTheme` (`ThemeMaterial` + `FLevelThemeColors` into `Theme.*`, sky, lamps) and per-role
@@ -418,7 +418,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   shows `EStateIndicator` Working (cyan) / Fight (red, blinking) / NoPower (gold, middle lamp) / Broken (crimson, outer
   lamps, glitching) / Hidden; pattern `StateIndicatorPattern`, colours from `HudStyle`, per-lamp MIDs of
   `MI_LevelTheme_Lit`, ticks only while animated. `StateIndicatorMapping` maps doors (both sides; open doorways, reward
-  room walls and bonus elevator doors: none), exits, mechanisms, shop offers, lifts, bonus elevators (now replicated).
+  room walls and bonus elevator doors: none), exits, mechanisms, shop offers, bonus elevators (now replicated).
   Progress mode `SetProgress` (any number of lamps, own blink, gold) draws the arena puzzle lamps. Tests
   `TypicalShooter.StateIndicators.*`, PIE `StateIndicators.Flow` (listen server + client).
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`
@@ -550,7 +550,7 @@ stub, rebuild through elevators; covered by `TypicalShooter.LevelRooms.Flow`. Re
 arena puzzles (`Docs/Features/ArenaPuzzles.md`: grey box triggers disguised as decor, lamp rows; covered by
 `TypicalShooter.ArenaPuzzles.Flow`, screenshots `ArenaPuzzlesFlow_Lamps.png` / `_Solved.png`). Level structures
 (`Docs/Features/LevelStructures.md`, branch `feature/level-structures`): arena cover, a shop trading junk for an item /
-batteries / a soul, tall rooms with balconies / bridges, grated floors, lifts, elongated corridors; covered by
+batteries / a soul, tall rooms with balconies / bridges, grated floors, elongated corridors; covered by
 `TypicalShooter.LevelStructures.Flow` (screenshots `LevelStructuresFlow_Shop.png` / `_Balcony.png` / `_Grate.png`).
 Enemies do not use cover or jumps yet; terraces, hatches and a network check are open.
 The run (`Docs/Features/Run.md`) plays on `Lvl_Rooms` (`DA_Run_Default`, biomes `DA_Biome_Test` "Test Halls" /
@@ -565,7 +565,7 @@ Level tiles (`Docs/Features/LevelTiles.md`, branch `feature/level-tiles`): rooms
 `LevelTilesWorkshop_Style.png` / `_Tiles.png`); the assets open in their own editor windows
 (`TypicalShooter.LevelTileEditor.Screenshots`: `LevelTileEditor_Tile.png` / `_Set.png` / `_Style.png`).
 
-State indicators (`Docs/Features/StateIndicators.md`): doors, exits, mechanisms, shop offers, lifts and bonus elevators
+State indicators (`Docs/Features/StateIndicators.md`): doors, exits, mechanisms, shop offers and bonus elevators
 show their state with a lamp row, the arena puzzles their progress with the same component; checked on a listen server
 with a client by `TypicalShooter.StateIndicators.Flow` (screenshots `StateIndicatorsFlow_Mechanism.png` / `_Shop.png`).
 

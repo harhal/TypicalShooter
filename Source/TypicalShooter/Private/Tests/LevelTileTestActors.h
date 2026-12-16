@@ -6,7 +6,6 @@
 #include "ItemsContainer.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
-#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
@@ -15,12 +14,6 @@
 
 UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestDoor : public ALevelDoor
-{
-	GENERATED_BODY()
-};
-
-UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestLift : public ALevelLift
 {
 	GENERATED_BODY()
 };

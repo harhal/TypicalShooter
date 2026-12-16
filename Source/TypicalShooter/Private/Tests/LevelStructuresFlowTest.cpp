@@ -1,7 +1,7 @@
 // End-to-end check of level structures in Play In Editor on Lvl_Rooms (LevelStructures, iteration 16), without enemy
-// waves: a level with a lift, a balcony over a tall room and a grate is built; junk on the full price buys a battery at
-// the shop, the player walks through a railing's gap and lands in the tall room, stands on a grate seeing through it, and
-// rides a lift up. In a rendering editor it saves Saved/Screenshots/WindowsEditor/LevelStructuresFlow_Shop.png,
+// waves: a level with a balcony over a tall room and a grate is built; junk on the full price buys a battery at
+// the shop, the player walks through a railing's gap and lands in the tall room and stands on a grate seeing through it.
+// In a rendering editor it saves Saved/Screenshots/WindowsEditor/LevelStructuresFlow_Shop.png,
 // _Balcony.png and _Grate.png. Loads Lvl_FirstPerson back at the end.
 
 #include "Misc/AutomationTest.h"
@@ -15,7 +15,6 @@
 #include "GameFramework/PlayerController.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelGeometry.h"
-#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "PowerGrid/PowerResourceFragment.h"
@@ -43,8 +42,7 @@ namespace LevelStructuresFlowTest
 
 	bool HasStructures(const FLevelRoomLayout& Layout)
 	{
-		return FindBalcony(Layout) && !Layout.Grates.IsEmpty()
-			&& Layout.Doors.ContainsByPredicate([](const FLevelDoor& Door) { return Door.bLift; });
+		return FindBalcony(Layout) && !Layout.Grates.IsEmpty();
 	}
 
 	struct FState
@@ -79,7 +77,7 @@ namespace LevelStructuresFlowTest
 		const FLevelRoomGeometry& Geometry() const { return Builder->GetGeometry(); }
 		FLevelCell PlayerCell() const { return Geometry().FindCell(Player->GetActorLocation()); }
 
-		/** Rebuilds the level with the first seed that has a lift, a balcony over a tall arena and a grate. */
+		/** Rebuilds the level with the first seed that has a balcony over a tall arena and a grate. */
 		bool BuildWithStructures() const
 		{
 			const int32 MaxAttempts = GetDefault<ULevelGenSettings>()->MaxAttempts;
@@ -180,15 +178,6 @@ namespace LevelStructuresFlowTest
 			LastHit = bHit ? FString::Printf(TEXT("%s at Z %.0f, lower floor %.0f"), *GetNameSafe(Hit.GetActor()), Hit.Location.Z, LowerFloor) : TEXT("nothing");
 			return bHit && FMath::Abs(Hit.Location.Z - LowerFloor) < 60.f;
 		}
-
-		ALevelLift* Lift() const { return Builder->GetLifts().IsEmpty() ? nullptr : Builder->GetLifts()[0].Get(); }
-
-		bool StandOnLift() const
-		{
-			ALevelLift* Shaft = Lift();
-			return Shaft && Shaft->GetRestingFloor() == 0
-				&& Player->TeleportTo(Shaft->GetActorLocation() + FVector(0.f, 0.f, 120.f), FRotator::ZeroRotator);
-		}
 	};
 
 	void WaitUntil(FAutomationTestBase* Test, const TSharedRef<FState>& State, const FString& What, const double Timeout,
@@ -244,7 +233,7 @@ bool FLevelStructuresFlowTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
 	WaitUntil(this, State, TEXT("PIE built the level"), 20.0, [State]() { return State->TryResolve(); });
-	WaitUntil(this, State, TEXT("Rebuilt with a lift, a balcony over a tall room and a grate"), 10.0, [State]() { return State->BuildWithStructures(); });
+	WaitUntil(this, State, TEXT("Rebuilt with a balcony over a tall room and a grate"), 10.0, [State]() { return State->BuildWithStructures(); });
 
 	WaitUntil(this, State, TEXT("The battery's price in junk goes into its offer"), 2.0, [State]() { return State->PayAtShop(); });
 	WaitUntil(this, State, TEXT("The offer is sold: a battery in it, the junk gone"), 2.0, [State]()
@@ -278,13 +267,6 @@ bool FLevelStructuresFlowTest::RunTest(const FString& Parameters)
 		return bSees;
 	});
 	Screenshot(State, TEXT("LevelStructuresFlow_Grate"));
-
-	WaitUntil(this, State, TEXT("The player steps on a lift at its lower floor"), 5.0, [State]() { return State->StandOnLift(); });
-	WaitUntil(this, State, TEXT("The lift carries the player up"), 12.0, [State]()
-	{
-		const ALevelLift* Lift = State->Lift();
-		return Lift->GetRestingFloor() == 1 && State->Player->GetActorLocation().Z > Lift->GetActorLocation().Z + Lift->Rise;
-	});
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	EnemyWavesTestGuard::RestoreEnemyWaves();

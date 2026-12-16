@@ -1,4 +1,4 @@
-// Corridor style (BiomeSettings R6): the corridors, their stairs and lift shafts (its set has the Lift tiles).
+// Corridor style (BiomeSettings R6): the corridors, the stairs between their layers (its set's Elevator tiles).
 
 #pragma once
 

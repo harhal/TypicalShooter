@@ -19,7 +19,6 @@
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
-#include "LevelGen/Rooms/LevelLift.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
@@ -107,7 +106,6 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	FillRunBuildInfo();
 	ForceNetUpdate();
 	SetUpDoors();
-	SetUpLifts();
 	SetUpElevatorCabs();
 	SetUpCover();
 	SetUpShop();
@@ -388,7 +386,6 @@ void ALevelRoomsBuilder::Clear()
 	};
 	DestroyAll(Pieces);
 	DestroyAll(Doors);
-	DestroyAll(Lifts);
 	DestroyAll(ElevatorCabs);
 	DestroyAll(Covers);
 	DestroyAll(ShopOffers);

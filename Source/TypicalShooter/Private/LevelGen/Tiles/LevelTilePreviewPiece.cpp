@@ -43,7 +43,6 @@ namespace LevelTilePreviewPiecePrivate
 		{
 		case ELevelTileRole::Floor:
 		case ELevelTileRole::Pillar:
-		case ELevelTileRole::Lift:
 		case ELevelTileRole::ElevatorCab:
 		case ELevelTileRole::PuzzleTarget:
 		case ELevelTileRole::PuzzleDestructible:
@@ -74,7 +73,6 @@ FLevelRoomPiece LevelTilePreviewPiece::Make(const ELevelTileRole Role, const ELe
 	case ELevelTileRole::Core:
 	case ELevelTileRole::SpawnPoint:
 	case ELevelTileRole::RewardPoint:
-	case ELevelTileRole::Lift:
 	case ELevelTileRole::ElevatorCab:
 	case ELevelTileRole::PuzzleTarget:
 	case ELevelTileRole::PuzzleDestructible:

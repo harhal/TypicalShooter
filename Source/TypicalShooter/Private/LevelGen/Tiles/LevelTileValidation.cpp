@@ -22,7 +22,7 @@ namespace LevelTileValidationPrivate
 
 	bool IsWalkableRole(const ELevelTileRole Role)
 	{
-		return Role == ELevelTileRole::Floor || Role == ELevelTileRole::Elevator || Role == ELevelTileRole::Lift || Role == ELevelTileRole::ElevatorCab;
+		return Role == ELevelTileRole::Floor || Role == ELevelTileRole::Elevator || Role == ELevelTileRole::ElevatorCab;
 	}
 
 	void CheckSlots(const ULevelTile& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
@@ -62,7 +62,7 @@ namespace LevelTileValidationPrivate
 		}
 	}
 
-	/** The actor the builder drives for the role (a door, a lift, cover...), else a static piece with bounds and a context. */
+	/** The actor the builder drives for the role (a door, a cab, cover...), else a static piece with bounds and a context. */
 	void CheckPrefabClass(const ULevelTile& Tile, const UClass& Prefab, TArray<FLevelTileIssue>& Issues)
 	{
 		const UClass* Required = LevelTiles::GetPrefabClass(Tile.Role);

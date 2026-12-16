@@ -19,7 +19,6 @@ class AItemsContainer;
 class ALevelArena;
 class ALevelBonusElevator;
 class ALevelDoor;
-class ALevelLift;
 class ALevelElevatorCab;
 class ALevelCover;
 class ALevelShopOffer;
@@ -119,8 +118,6 @@ public:
 	UStaticMeshComponent* GetSkySphere() const { return SkySphere; }
 	/** Server: a door actor per layout door (nullptr for stairs), by layout door index. */
 	const TArray<TObjectPtr<ALevelDoor>>& GetDoors() const { return Doors; }
-	/** Server: a lift per lift stairs (LevelStructures R2a), in layout door order. */
-	const TArray<TObjectPtr<ALevelLift>>& GetLifts() const { return Lifts; }
 	/** Server: the cabs of the entrance, the main exit and the bonus elevator shafts, in this order (LevelGenerationRules A2, A3a). */
 	const TArray<TObjectPtr<ALevelElevatorCab>>& GetElevatorCabs() const { return ElevatorCabs; }
 	/** Server: a cover actor per layout cover (LevelStructures R4), in layout order; null without a cover tile. */
@@ -182,7 +179,7 @@ private:
 	/** A point tile of the room's tile set for TileRole at Cell (null if the set has none), in the room's look. */
 	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed);
 	/**
-	 * Prefab of an actor tile (a door, a lift, an exit, a mechanism, a container...) from Style's set, null + ReportMissingTile without one.
+	 * Prefab of an actor tile (a door, an exit, a mechanism, a container...) from Style's set, null + ReportMissingTile without one.
 	 * Index = the actor's number among those of its role: the pick's seed.
 	 */
 	UClass* PickActorTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style, int32 Index);
@@ -222,8 +219,6 @@ private:
 	TArray<struct FPuzzleSlotCarrier> GatherSlotCarriers(int32 Block, int32 Tier, const TMap<FLevelCell, int32>& CellTiers,
 		const TArray<struct FLevelRoomPiece>& Built, const class FLevelPieceSpawner& Spawner) const;
 	void SetUpDoors();
-	/** Server: a lift in every lift shaft (LevelStructures R2a). */
-	void SetUpLifts();
 	/** Server: a cab at the door's layer of the entrance and the main exit shafts (LevelGenerationRules A2). */
 	void SetUpElevatorCabs();
 	/** Server: the cab of exit ExitIndex's shaft leaves for its far end; returns the ride's seconds (0 without a cab). */
@@ -307,9 +302,6 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> SkySphere;
-
-	UPROPERTY(Transient)
-	TArray<TObjectPtr<ALevelLift>> Lifts;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelElevatorCab>> ElevatorCabs;

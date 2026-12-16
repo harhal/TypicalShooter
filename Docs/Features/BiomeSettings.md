@@ -65,8 +65,8 @@
 Уточнено 2026-12-16 (R14–R19):
 - R14. **Прямота коридоров** (`StraightChance`) — свойство стиля коридора.
 - R15. **Ключи** механизмов генератор не выдаёт: души и батареи игрок приносит сам (лут, магазин). Контейнеров в коридорах нет.
-- R16. **Переход между слоями** — тайл роли `Elevator`. Отдельной роли лифта и доли лифтов нет: рампа или платформа
-  (`ALevelLift`) — разные тайлы этой роли, выбор по весу.
+- R16. **Переход между слоями** — тайл роли `Elevator`. Лифт-платформа (`ALevelLift`, роль `Lift`, доля `LiftShare`)
+  удалён: на каждом переходе — тайл этой роли.
 - R17. **Награда** — ревард поинт комнаты: генератор сообщает ему, что выдать (таблица, уровень, сид, редкость), событие
   комнаты (бой, головоломка, босс) **активирует** его, а контейнер он выдаёт по своей логике. Роли `Container` нет;
   `RewardPoint` обязателен для арен, комнат наград и лифтов.
@@ -317,7 +317,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `ActorRolePrefabs`, `TypicalShooter.Run.Build.RewardContainerFromTiles`, `TypicalShooter.ArenaPuzzles.Flow`
 - [x] 20. Прямота коридоров в стиле (R14) — тест: `TypicalShooter.LevelRooms.CorridorStraightness`
 - [x] 21. Без ключей и контейнеров в коридорах (R15) — тесты: `TypicalShooter.LevelRooms.LockedDoors`, `LevelTiles.StyleRoles`
-- [ ] 22. Лифт — тайл роли `Elevator` (R16) — тесты: `TypicalShooter.LevelRooms.Build.Lifts`, `LevelTiles.ShaftTiles`
+- [x] 22. Лифты-платформы удалены, переход — тайл `Elevator` (R16) — тесты: `TypicalShooter.LevelRooms.Build.Pieces`, `LevelTiles.StyleRoles`
 - [ ] 23. Ревард поинт с активацией (R17), роль `Container` удалена — тесты: `TypicalShooter.LevelRooms.RewardPoint`
 - [ ] 24. `ULevelSlotObject` и слоты всех видов (R18) — тесты: `TypicalShooter.LevelTiles.SlotObjects`
 - [ ] 25. Лампы и механизмы в слотах (R19) — тесты: `TypicalShooter.PuzzleSlots.Lamps`, `PuzzleSlots.Mechanisms`
@@ -336,7 +336,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   (`ApplyLook`); лампы тайлов (`ULevelLampComponent`) получают точечный свет своего вида из `ULevelTheme::Lamps`
   (`LevelPieceSpawnerLamps.cpp`). `LightTint` — тон направленного света, `Sky` — материал небесной сферы вокруг уровня
   (`LevelRoomsBuilderSky.cpp`).
-- **Двери, лифты, кабины** (R13) — тайлы ролей `Door` / `Lift` / `ElevatorCab`: `ALevelRoomsBuilder::PickActorTile` берёт
+- **Двери, кабины** (R13) — тайлы ролей `Door` / `ElevatorCab`: `ALevelRoomsBuilder::PickActorTile` берёт
   префаб из набора стиля (класс обязан быть `LevelTiles::GetPrefabClass(роль)`). Дверь — из набора арены, если хоть одна
   сторона арена, иначе из набора `BlockA` (`GetDoorStyle`); лифт — из набора коридоров; кабина — из набора лифтов.
 - **Головоломки, механизмы, магазин, контейнеры** (R13) — тоже тайлы через `PickActorTile`: триггеры и лампы — из набора блока
