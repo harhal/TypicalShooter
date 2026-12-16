@@ -582,7 +582,7 @@ rewards and shop offers stand on reward points: the room's event activates the p
 block's slots after the tiles (any tile, cover, core; no slots → destructible wall or no bonus reward), reward
 rarity = sum of steps on the easiest way from the entrance (`LevelRewardRarity`).
 
-Biome settings (`Docs/Features/BiomeSettings.md`, branch `feature/biome-settings-cleanup`): a biome = name, icon (on the exit
+Biome settings (`Docs/Features/BiomeSettings.md`, merged into `main`): a biome = name, icon (on the exit
 sign), loot table, theme asset (material, colours, sky, lamp lights) and room styles (tile set with its cores,
 material overrides, height, encounter); no normal rooms, the big arenas' height comes from their style.
 
