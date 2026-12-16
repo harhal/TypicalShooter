@@ -73,7 +73,7 @@ bool FLevelTilesActorClassTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	for (const ELevelTileRole Role : {ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::Exit, ELevelTileRole::Door,
 		ELevelTileRole::ElevatorCab, ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
-		ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer, ELevelTileRole::Container})
+		ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer})
 	{
 		const FString Name = StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role));
 		const ULevelTile* Wrong = LevelBiomeTest::MakeTile(Role, TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass()));

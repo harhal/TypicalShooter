@@ -4,11 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "ItemsContainer.h"
+#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
+#include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "Shop/LevelShopOffer.h"
 #include "LevelTileTestActors.generated.h"
 
@@ -46,6 +48,19 @@ UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestContainer : public AItemsContainer
 {
 	GENERATED_BODY()
+};
+
+/** A reward podium giving out the test container. */
+UCLASS(NotBlueprintable, HideDropdown)
+class ALevelTileTestPodium : public ALevelGreyRewardPodium
+{
+	GENERATED_BODY()
+
+public:
+	ALevelTileTestPodium()
+	{
+		FindComponentByClass<ULevelRewardPointComponent>()->ContainerClass = ALevelTileTestContainer::StaticClass();
+	}
 };
 
 UCLASS(NotBlueprintable, HideDropdown)

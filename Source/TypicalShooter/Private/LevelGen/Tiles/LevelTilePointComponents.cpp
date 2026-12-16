@@ -2,6 +2,7 @@
 
 #include "Components/ArrowComponent.h"
 #include "Engine/World.h"
+#include "ItemsContainer.h"
 
 void ULevelTilePointComponent::OnRegister()
 {
@@ -20,4 +21,20 @@ void ULevelTilePointComponent::OnRegister()
 		Arrow->RegisterComponentWithWorld(GetWorld());
 	}
 #endif
+}
+
+ULevelRewardPointComponent::ULevelRewardPointComponent()
+{
+	ContainerClass = LevelRewards::GetDefaultContainerClass();
+}
+
+AItemsContainer* ULevelRewardPointComponent::Activate(const FLevelRewardSettings& Settings)
+{
+	if (!bActivated && GetOwner())
+	{
+		bActivated = true;
+		Container = LevelRewards::SpawnContainer(*GetOwner(), ContainerClass, FTransform(GetComponentRotation(), GetComponentLocation()), Settings);
+		OnActivated.Broadcast(Container);
+	}
+	return Container;
 }

@@ -77,7 +77,6 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 		AddTile(*Set, Role);
 	}
 	TestEqual(TEXT("All the corridor's roles, no container: valid"), CountErrors(LevelTileValidation::CheckStyle(*Corridor)), 0);
-	AddTile(*Set, ELevelTileRole::Container);
 
 	ULevelShopStyle* Shop = NewObject<ULevelShopStyle>();
 	Shop->TileSet = Set;
@@ -87,10 +86,16 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	Elevator->TileSet = Set;
 	TestTrue(TEXT("An elevator needs a cab"), HasError(LevelTileValidation::CheckStyle(*Elevator), TEXT("ElevatorCab")));
 	AddTile(*Set, ELevelTileRole::ElevatorCab);
-	TestEqual(TEXT("... then it is valid"), CountErrors(LevelTileValidation::CheckStyle(*Elevator)), 0);
+	TestEqual(TEXT("... then it is valid (its reward is given out by the exit)"), CountErrors(LevelTileValidation::CheckStyle(*Elevator)), 0);
+
+	ULevelRoomStyle* RewardRoom = NewObject<ULevelRoomStyle>();
+	RewardRoom->TileSet = Set;
+	TestTrue(TEXT("A reward room needs a reward point"), HasError(LevelTileValidation::CheckStyle(*RewardRoom), TEXT("RewardPoint")));
 
 	ULevelArenaStyle* Arena = NewObject<ULevelArenaStyle>();
 	Arena->TileSet = Set;
+	TestTrue(TEXT("An arena needs a reward point"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("RewardPoint")));
+	AddTile(*Set, ELevelTileRole::RewardPoint);
 	TestTrue(TEXT("An arena needs cover"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("Cover")));
 	AddTile(*Set, ELevelTileRole::Cover);
 	TestTrue(TEXT("An arena needs pillars"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("Pillar")));

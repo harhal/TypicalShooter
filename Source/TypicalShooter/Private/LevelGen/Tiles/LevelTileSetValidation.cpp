@@ -102,9 +102,10 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	{
 		Roles.Add(ELevelTileRole::ShopOffer);
 	}
-	else if (!Style.IsA<ULevelCorridorStyle>())
+	else if (!Style.IsA<ULevelCorridorStyle>() && !Style.IsA<ULevelElevatorStyle>())
 	{
-		Roles.Add(ELevelTileRole::Container);
+		// Arenas and reward rooms: rewards are given out at reward points (R17); a bonus elevator's by its exit.
+		Roles.Add(ELevelTileRole::RewardPoint);
 	}
 	TArray<FLevelTileIssue> Issues;
 	if (const ULevelArenaStyle* Arena = Cast<ULevelArenaStyle>(&Style))

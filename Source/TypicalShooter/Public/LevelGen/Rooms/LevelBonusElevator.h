@@ -63,7 +63,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Bonus Elevator")
 	TSubclassOf<AEnemyCharacter> BossClass;
 
-	/** The special reward, in the elevator. */
+	/** The special reward: its exit gives it out (no point). */
 	UPROPERTY(EditAnywhere, Category = "Bonus Elevator")
 	FLevelArenaReward Reward;
 

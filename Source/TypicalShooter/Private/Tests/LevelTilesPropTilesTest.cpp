@@ -1,4 +1,4 @@
-// Puzzle triggers and lamps, mechanisms, shop offers and containers are tiles of the room's set (BiomeSettings R13). Bare world.
+// Puzzle triggers and lamps, mechanisms and shop offers are tiles of the room's set (BiomeSettings R13). Bare world.
 
 #include "Misc/AutomationTest.h"
 
@@ -24,7 +24,6 @@ namespace LevelTilesPropTilesTest
 			LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::PuzzleLamps, ALevelTileTestLamps::StaticClass());
 			LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::Mechanism, ALevelTileTestMechanism::StaticClass());
 			LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::ShopOffer, ALevelTileTestOffer::StaticClass());
-			LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::Container, ALevelTileTestContainer::StaticClass());
 		}
 		return Biome;
 	}

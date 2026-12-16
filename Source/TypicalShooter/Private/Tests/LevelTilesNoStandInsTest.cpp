@@ -40,7 +40,7 @@ bool FLevelTilesNoStandInsTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("No puzzles"), static_cast<bool>(TActorIterator<AArenaPuzzle>(Fixture.World)));
 	for (const ALevelArena* Arena : Builder->GetArenas())
 	{
-		TestFalse(TEXT("No reward in a stand-in container"), Arena->Rewards.ContainsByPredicate([](const FLevelArenaReward& Reward) { return static_cast<bool>(Reward.ContainerClass); }));
+		TestFalse(TEXT("No reward point of a stand-in"), Arena->Rewards.ContainsByPredicate([](const FLevelArenaReward& Reward) { return Reward.Point != nullptr; }));
 	}
 	TestEqual(TEXT("Places of the doors kept"), Builder->GetDoors().Num(), Builder->GetLayout().Doors.Num());
 	TestEqual(TEXT("Places of the covers kept"), Builder->GetCovers().Num(), Builder->GetLayout().Covers.Num());

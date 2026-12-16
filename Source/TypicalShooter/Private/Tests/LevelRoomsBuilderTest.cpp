@@ -74,7 +74,8 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("A piece per layout piece and spawn tile"), Builder->GetPieces().Num(), LevelRoomPieces::Collect(Layout).Num() + Builder->GetSpawnTileCells().Num());
+	TestEqual(TEXT("A piece per layout piece, spawn tile and reward point tile"), Builder->GetPieces().Num(),
+		LevelRoomPieces::Collect(Layout).Num() + Builder->GetSpawnTileCells().Num() + Builder->GetRewardTileCells().Num());
 	TestTrue(TEXT("Pieces are tagged"), Builder->GetPieces()[0]->ActorHasTag(ALevelRoomsBuilder::PieceTag));
 	TestEqual(TEXT("A door slot per layout door"), Builder->GetDoors().Num(), Layout.Doors.Num());
 	int32 DoorActors = 0;
@@ -366,6 +367,8 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	const AItemsContainer* Reward = Elevator->GetRewardContainer();
 	if (TestNotNull(TEXT("The special reward"), Reward))
 	{
+		TestTrue(TEXT("Given out by the exit tile"), Reward->GetOwner() == Exit
+			&& Reward->GetActorLocation().Equals(Exit->GetActorTransform().TransformPosition(Exit->RewardOffset), 1.0));
 		TestTrue(TEXT("In the elevator"), Builder->GetGeometry().FindCell(Reward->GetActorLocation()) == Inside);
 		TestEqual(TEXT("Of the elevator's quality"), Reward->LootRarity, Spot.Quality);
 	}

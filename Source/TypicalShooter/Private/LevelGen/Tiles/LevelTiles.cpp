@@ -2,7 +2,6 @@
 
 #include "LevelGen/Tiles/LevelTiles.h"
 
-#include "ItemsContainer.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelDoor.h"
@@ -29,7 +28,6 @@ UClass* LevelTiles::GetPrefabClass(const ELevelTileRole Role)
 	case ELevelTileRole::PuzzleLamps: return AArenaPuzzle::StaticClass();
 	case ELevelTileRole::Mechanism: return ALevelMechanism::StaticClass();
 	case ELevelTileRole::ShopOffer: return ALevelShopOffer::StaticClass();
-	case ELevelTileRole::Container: return AItemsContainer::StaticClass();
 	default: return ALevelTilePrefabActor::StaticClass();
 	}
 }

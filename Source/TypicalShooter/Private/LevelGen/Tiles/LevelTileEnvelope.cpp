@@ -44,7 +44,6 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 		return FBox(FVector(-WallHalfThickness), FVector(WallHalfThickness));
 	case ELevelTileRole::Mechanism:
 	case ELevelTileRole::ShopOffer:
-	case ELevelTileRole::Container:
 	case ELevelTileRole::SpawnPoint:
 	case ELevelTileRole::RewardPoint:
 		// On the cell's floor, up to a layer.

@@ -69,15 +69,24 @@ TArray<FLevelCell> LevelRoomPointTiles::PickSpawnCells(const FLevelRoomLayout& L
 	return Result;
 }
 
-TArray<FLevelCell> LevelRoomPointTiles::PickRewardCells(const FLevelRoomLayout& Layout, const TSet<int32>& WithRewardPoints)
+TArray<FLevelCell> LevelRoomPointTiles::PickRewardCells(const FLevelRoomLayout& Layout, const TMap<int32, int32>& CorePoints)
 {
 	TArray<FLevelCell> Result;
+	TMap<int32, int32> Left = CorePoints;
 	for (const FLevelRewardSpot& Spot : Layout.Rewards)
 	{
-		if (Spot.Kind != ELevelRewardKind::Elevator && !WithRewardPoints.Contains(Layout.GetBlockAt(Spot.Cell)))
+		if (Spot.Kind == ELevelRewardKind::Elevator)
 		{
-			Result.AddUnique(Spot.Cell);
+			continue;
 		}
+		// The core's points go to the room's first rewards.
+		int32* Points = Left.Find(Layout.GetBlockAt(Spot.Cell));
+		if (Points && *Points > 0)
+		{
+			--*Points;
+			continue;
+		}
+		Result.AddUnique(Spot.Cell);
 	}
 	return Result;
 }

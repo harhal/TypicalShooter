@@ -8,6 +8,7 @@
 #include "CoreMinimal.h"
 #include "Engine/StaticMeshActor.h"
 #include "Enemies/EnemyCharacter.h"
+#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
 #include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
@@ -44,7 +45,7 @@ namespace LevelBiomeTest
 		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
 			ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::SpawnPoint, ELevelTileRole::Door,
 			ELevelTileRole::ElevatorCab, ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
-			ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer, ELevelTileRole::Container};
+			ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer, ELevelTileRole::RewardPoint};
 	}
 
 	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a static mesh actor. */
@@ -53,6 +54,10 @@ namespace LevelBiomeTest
 		if (Role == ELevelTileRole::SpawnPoint)
 		{
 			return TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass());
+		}
+		if (Role == ELevelTileRole::RewardPoint)
+		{
+			return TSoftClassPtr<AActor>(ALevelGreyRewardPodium::StaticClass());
 		}
 		UClass* Class = LevelTiles::GetPrefabClass(Role);
 		return TSoftClassPtr<AActor>(Class == ALevelTilePrefabActor::StaticClass() ? AStaticMeshActor::StaticClass() : Class);
@@ -101,6 +106,15 @@ namespace LevelBiomeTest
 		Set->Roles = Style.TileSet->Roles;
 		Set->Roles.RemoveAll([Role](const FLevelTileSetRole& Group) { return Group.Role == Role; });
 		Set->AddTile(MakeTile(Role, TSoftClassPtr<AActor>(Prefab)));
+		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
+	}
+
+	/** Style alone loses its tiles of Role. */
+	inline void RemoveTiles(const ULevelRoomStyle& Style, const ELevelTileRole Role)
+	{
+		ULevelTileSet* Set = NewObject<ULevelTileSet>();
+		Set->Roles = Style.TileSet->Roles;
+		Set->Roles.RemoveAll([Role](const FLevelTileSetRole& Group) { return Group.Role == Role; });
 		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
 	}
 

@@ -27,7 +27,6 @@
 namespace LevelTilesContentImpl
 {
 	const TCHAR* WorkshopPath = TEXT("/Game/LevelGen/Lvl_TileWorkshop");
-	const TCHAR* ContainerClass = TEXT("/Game/Inventory/Bllueprints/BP_ItemsContainer.BP_ItemsContainer_C");
 	/** Workshop layout: style previews side by side, tile previews in a row in front of them. */
 	const FVector FoundryOffset(0.0, 9000.0, 0.0);
 	const FVector TileRowStart(-6000.0, -3000.0, 0.0);
@@ -77,7 +76,6 @@ namespace LevelTilesContentImpl
 		}
 		Tiles.Add(MakeTile(TEXT("Mechanism"), ELevelTileRole::Mechanism, TSoftClassPtr<AActor>(ALevelMechanism::StaticClass())));
 		Tiles.Add(MakeTile(TEXT("ShopOffer"), ELevelTileRole::ShopOffer, TSoftClassPtr<AActor>(ALevelShopOffer::StaticClass())));
-		Tiles.Add(MakeTile(TEXT("Container"), ELevelTileRole::Container, TSoftClassPtr<AActor>(FSoftObjectPath(ContainerClass))));
 		return Tiles;
 	}
 
@@ -223,8 +221,6 @@ namespace LevelTilesContentImpl
 			return bArena || bCorridor;
 		case ELevelTileRole::ShopOffer:
 			return Kind == ELevelRoomKind::Shop;
-		case ELevelTileRole::Container:
-			return Kind != ELevelRoomKind::Shop;
 		case ELevelTileRole::ElevatorCab:
 			return Kind == ELevelRoomKind::MainExit;
 		default:

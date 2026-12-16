@@ -1,6 +1,6 @@
 # Настройки биома: тема, стили комнат
 
-**Статус:** 🟢 готово в ветке `feature/biome-settings-cleanup` (не влито): тема, стили комнат с высотой, 21 роль тайлов,
+**Статус:** 🟢 готово в ветке `feature/biome-settings-cleanup` (не влито): тема, стили комнат с высотой, 19 ролей тайлов,
 уровень без обычных комнат; переименование `ULevelArenaStyle` отложено.
 
 ## Что это
@@ -68,8 +68,9 @@
 - R16. **Переход между слоями** — тайл роли `Elevator`. Лифт-платформа (`ALevelLift`, роль `Lift`, доля `LiftShare`)
   удалён: на каждом переходе — тайл этой роли.
 - R17. **Награда** — ревард поинт комнаты: генератор сообщает ему, что выдать (таблица, уровень, сид, редкость), событие
-  комнаты (бой, головоломка, босс) **активирует** его, а контейнер он выдаёт по своей логике. Роли `Container` нет;
-  `RewardPoint` обязателен для арен, комнат наград и лифтов.
+  комнаты (бой, головоломка) **активирует** его, а контейнер он выдаёт по своей логике. Роли `Container` нет;
+  `RewardPoint` обязателен для арен и комнат наград. В кабине бонусного лифта ревард поинта нет: после победы над боссом
+  **тайл выхода** (`Exit`) выдаёт контейнер с наградой, а затем открывается и позволяет уехать.
 - R18. **Объекты слотов** — отдельная от тайлов сущность `ULevelSlotObject` (вид слота + префаб): три вида триггеров, лампы
   головоломки, механизм. Набор стиля держит их отдельным списком с весами; тайлом они не считаются.
 - R19. Объект слота встаёт только в слот своего вида (`ULevelSlotComponent` в префабе тайла), а не по отступам из кода. Слот
@@ -318,7 +319,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - [x] 20. Прямота коридоров в стиле (R14) — тест: `TypicalShooter.LevelRooms.CorridorStraightness`
 - [x] 21. Без ключей и контейнеров в коридорах (R15) — тесты: `TypicalShooter.LevelRooms.LockedDoors`, `LevelTiles.StyleRoles`
 - [x] 22. Лифты-платформы удалены, переход — тайл `Elevator` (R16) — тесты: `TypicalShooter.LevelRooms.Build.Pieces`, `LevelTiles.StyleRoles`
-- [ ] 23. Ревард поинт с активацией (R17), роль `Container` удалена — тесты: `TypicalShooter.LevelRooms.RewardPoint`
+- [x] 23. Ревард поинт с активацией, награда босса от тайла выхода (R17), роль `Container` удалена — тесты:
+  `TypicalShooter.LevelRooms.RewardPoint`, `LevelRooms.BonusElevator.BossCab`, `LevelTiles.StyleRoles`
 - [ ] 24. `ULevelSlotObject` и слоты всех видов (R18) — тесты: `TypicalShooter.LevelTiles.SlotObjects`
 - [ ] 25. Лампы и механизмы в слотах (R19) — тесты: `TypicalShooter.PuzzleSlots.Lamps`, `PuzzleSlots.Mechanisms`
 
@@ -356,8 +358,12 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - **Проверки**: `LevelTileValidation::CheckStyle` (набор есть, в нём тайл каждой роли, которую строят комнаты стиля),
   `CheckBiome`; `IsDataValid` у ассетов, `-run=ValidateLevelTiles`. Кусок роли без тайла пропускается с предупреждением.
 - **Табличка выхода** показывает `Icon` биома назначения (`ALevelExit::GetBiomeIcon`).
-- Наградные контейнеры (арены, наградные комнаты, бонусные лифты) — тайл `Container` комнаты (в сером наборе `BP_ItemsContainer`),
-  едет в `FLevelArenaReward::ContainerClass` (`PickRewardContainer`). Уровень лута вне забега —
+- **Награды** (`LevelGen/LevelReward.h`): `FLevelRewardSettings` (таблица, уровень, редкость, сид, имя),
+  `LevelRewards::SpawnContainer`. Ревард поинт (`ULevelRewardPointComponent`: `ContainerClass`, виртуальный `Activate` —
+  один раз, событие `OnActivated`) стоит в префабе тайла `RewardPoint` или ядра; строитель находит точку награды
+  (`GetRewardPoint`), арена активирует её (`ALevelArena::ActivateReward`). Нет точки — нет награды (предупреждение).
+  Награду босса выдаёт выход бонусного лифта: `ALevelExit::GiveRewardAndOpen` (`RewardContainerClass`, `RewardOffset`
+  — сбоку от двери), затем он открыт. Уровень лута вне забега —
   `ULevelGenSettings::DefaultLootLevel` (`ALevelRoomsBuilder::GetLootLevel`).
 - Противники боя — ассет `ULevelEncounter` (`LevelGen/Rooms/LevelEncounter.h`): пул `FLevelEncounterEnemy`, число волн,
   кривая бюджета, максимум в волне. Стиль арены ссылается на него (`Encounter`), `LevelArenaWaves::Roll` бросает волны из
@@ -373,7 +379,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - `/Game/LevelGen/Run/DA_Encounter_*`: противники стилей арен (генерируются, руками не править).
 
 ## Тесты
-- `TypicalShooter.Run.Build.RewardContainerFromSettings`, `TypicalShooter.Run.Build.LootLevelFromRun` (голый мир).
+- `TypicalShooter.LevelRooms.RewardPoint` (точка ждёт, выдаёт один раз контейнер своего класса; награды арен — в точках тайлов),
+  `TypicalShooter.Run.Build.LootLevelFromRun` (голый мир).
 - `TypicalShooter.Run.Encounter.*` (без мира): броски волн из `ULevelEncounter`.
 - Проверка 2026-12-15: сборка прошла; весь `TypicalShooter.LevelTiles.` — успешно после удаления фильтров `ULevelTile`.
 - После сведения enum: сборка проходит, но профильный набор выявил 10 регрессий, связанных с общей ролью `Cover` и

@@ -163,52 +163,6 @@ bool FRunBuildLootLevelTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildRewardContainerTest, "TypicalShooter.Run.Build.RewardContainerFromTiles", RunBuildTest::Flags)
-bool FRunBuildRewardContainerTest::RunTest(const FString& Parameters)
-{
-	using namespace RunBuildTest;
-	ShootingTest::FWorldFixture Fixture(true);
-	// Each room's reward lies in its own set's container: a shop offer (arenas), a mechanism (reward rooms), elevators' own.
-	const FRun Run;
-	for (const ULevelBiome* Biome : Run.Biomes)
-	{
-		LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetArenaStyle(*Biome), ELevelTileRole::Container, ALevelShopOffer::StaticClass());
-		LevelBiomeTest::ReplaceTile(*Biome->Rooms.RewardRoomStyle, ELevelTileRole::Container, ALevelMechanism::StaticClass());
-		LevelBiomeTest::ReplaceTile(*Biome->Rooms.ElevatorStyle, ELevelTileRole::Container, ALevelTileTestContainer::StaticClass());
-	}
-	ALevelRoomsBuilder* Builder = nullptr;
-	for (int32 Seed = 1; Seed <= 40 && !Builder; ++Seed)
-	{
-		ALevelRoomsBuilder* Candidate = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, Seed);
-		if (!Candidate->GetBonusElevators().IsEmpty() && !Candidate->GetArenas().IsEmpty())
-		{
-			Builder = Candidate;
-		}
-		else
-		{
-			Candidate->Destroy();
-		}
-	}
-	if (!TestNotNull(TEXT("Some seed has arenas and a bonus elevator"), Builder))
-	{
-		return false;
-	}
-	for (const ALevelArena* Arena : Builder->GetArenas())
-	{
-		for (const FLevelArenaReward& Reward : Arena->Rewards)
-		{
-			const int32 Block = Builder->GetLayout().GetBlockAt(Builder->GetGeometry().FindCell(Reward.Location + FVector(0.0, 0.0, 1.0)));
-			const bool bArena = Builder->GetLayout().Blocks.IsValidIndex(Block) && Builder->GetLayout().Blocks[Block].IsArena();
-			TestTrue(TEXT("A reward in its room's container tile"), Reward.ContainerClass == (bArena ? ALevelShopOffer::StaticClass() : ALevelMechanism::StaticClass()));
-		}
-	}
-	for (const ALevelBonusElevator* Elevator : Builder->GetBonusElevators())
-	{
-		TestTrue(TEXT("Bonus elevator reward in the elevator set's container"), Elevator->Reward.ContainerClass == ALevelTileTestContainer::StaticClass());
-	}
-	return true;
-}
-
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildExitSignTest, "TypicalShooter.Run.Build.ExitSign", RunBuildTest::Flags)
 bool FRunBuildExitSignTest::RunTest(const FString& Parameters)
 {

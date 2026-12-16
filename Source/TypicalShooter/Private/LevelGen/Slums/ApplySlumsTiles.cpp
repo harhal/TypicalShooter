@@ -131,7 +131,7 @@ namespace SlumsTilesImpl
 	void AddProps(TArray<TObjectPtr<const ULevelTile>>& Tiles)
 	{
 		for (const ELevelTileRole Role : {ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
-			ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer, ELevelTileRole::Container})
+			ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer})
 		{
 			const FString Name = StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role));
 			const ULevelTile* Grey = LoadObject<ULevelTile>(nullptr, *FString::Printf(TEXT("%s/Tiles/DA_Tile_%s.DA_Tile_%s"), LevelGenContent::Root, *Name, *Name));

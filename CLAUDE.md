@@ -396,7 +396,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   (an `AItemsContainer`: junk on the full price inside → replaced by its goods once), stocked by
   `ULevelShopStyle` (an item from the biome `LootTable`, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
 - **Level tiles** (`Public|Private/LevelGen/Tiles/`, `LevelGen/Rooms/LevelPieceSpawner*`, doc `Docs/Features/LevelTiles.md`):
-  every static piece of the rooms has a tile role `ELevelTileRole` (20 roles; doors / cabs / exits / cover / puzzle triggers and lamps / mechanisms / shop offers / containers need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
+  every static piece of the rooms has a tile role `ELevelTileRole` (19 roles; doors / cabs / exits / cover / puzzle triggers and lamps / mechanisms / shop offers need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
   `ULevelTile` = role + prefab; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
   its own set; `LevelTiles::Pick` (weighted, seed = level seed + piece index: same on clients). Looks: the biome's
   `ULevelTheme` (`ThemeMaterial` + `FLevelThemeColors` into `Theme.*`, sky, lamps) and per-role
@@ -576,7 +576,7 @@ rooms also off corridors: the puzzle active at once, its
 follow-up locks the block (`ALevelArena::bOnlyFollowUps`); no slots → destructible wall `ALevelDoor::MakeDestructible`),
 a style for every room (`LevelRoomStyles`, see BiomeSettings). Stage B is merged into `main`: optional multi-cell room cores (`ULevelCoreTile`, grey catalogue
 `LevelGen/GreyBox/LevelGreyCores.h` → `DA_Core_*`), spawn / reward point tiles (waves spawn only from tile spawn points,
-rewards and shop offers stand on reward points), puzzles fitted to the
+rewards and shop offers stand on reward points: the room's event activates the point and it gives its container out, no point = no reward; a boss's reward is given out by the exit tile, which then opens), puzzles fitted to the
 block's slots after the tiles (any tile, cover, core; no slots → destructible wall or no bonus reward), reward
 rarity = sum of steps on the easiest way from the entrance (`LevelRewardRarity`).
 

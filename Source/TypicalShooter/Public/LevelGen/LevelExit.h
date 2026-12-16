@@ -7,6 +7,7 @@
 #include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "InteractionComponent.h"
 #include "LevelGen/LevelParams.h"
+#include "LevelGen/LevelReward.h"
 #include "LevelExit.generated.h"
 
 class UExitHologramComponent;
@@ -45,6 +46,17 @@ public:
 	/** Server: opens the exit (replicated). */
 	UFUNCTION(BlueprintCallable, Category = "Exit")
 	void Open();
+
+	/** The container a boss's reward lies in (BiomeSettings R17). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
+	TSoftClassPtr<AItemsContainer> RewardContainerClass;
+
+	/** Where the reward stands, in the exit's frame (-X = the player's side): beside the door. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
+	FVector RewardOffset = FVector(-250.f, 180.f, 0.f);
+
+	/** Server: the boss is beaten - gives the reward's container out, then opens. */
+	AItemsContainer* GiveRewardAndOpen(const FLevelRewardSettings& Settings);
 
 	UFUNCTION(BlueprintPure, Category = "Exit")
 	bool IsOpen() const { return bOpen; }

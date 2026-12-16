@@ -8,6 +8,7 @@
 #include "Loot/LootTable.h"
 #include "PowerGrid/PowerSourceItems.h"
 #include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "Shop/LevelShopOffer.h"
 
 namespace LevelRoomsBuilderShopImpl
@@ -72,7 +73,14 @@ void ALevelRoomsBuilder::SetUpShop()
 		Goods.Add({PowerSourceItems::MakeSoul(), &Shop.SoulPrice});
 	}
 	// The counter's reward points first (LevelGenerationRules B7); the rest spread over the shop's cells off the counter.
-	const TArray<FVector> Points = CoreRewardPoints.FindRef(ShopBlock);
+	TArray<FVector> Points;
+	for (const TWeakObjectPtr<ULevelRewardPointComponent>& Point : CoreRewardPoints.FindRef(ShopBlock))
+	{
+		if (Point.IsValid())
+		{
+			Points.Add(Point->GetComponentLocation());
+		}
+	}
 	TArray<FLevelCell> Cells = Layout.Blocks[ShopBlock].Cells.FilterByPredicate([this](const FLevelCell& Cell) { return !IsCoreCell(Cell); });
 	Cells = Cells.IsEmpty() ? Layout.Blocks[ShopBlock].Cells : Cells;
 	const int32 Rest = FMath::Max(0, Goods.Num() - Points.Num());

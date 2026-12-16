@@ -81,7 +81,7 @@ bool FLevelRoomsTwoLayerArenaBuiltTest::RunTest(const FString& Parameters)
 				TestTrue(TEXT("Enemies appear on the terrace too"), Arena->GetSpawnCells().Contains(LevelRooms::GetRampTop(Ramp)));
 				for (const FLevelArenaReward& Reward : Arena->Rewards)
 				{
-					TestFalse(TEXT("No reward on the ramp"), Builder->GetGeometry().FindCell(Reward.Location) == Ramp.Cell);
+					TestFalse(TEXT("No reward on the ramp"), Builder->GetGeometry().FindCell(Reward.GetLocation()) == Ramp.Cell);
 				}
 				for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
 				{

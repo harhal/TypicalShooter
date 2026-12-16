@@ -13,6 +13,7 @@
 #include "LevelArena.generated.h"
 
 class AItemsContainer;
+class ULevelRewardPointComponent;
 class ALevelArena;
 class ALevelDoor;
 class ULevelArenaStyle;
@@ -20,14 +21,15 @@ class ULootTable;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelArenaFightOver, ALevelArena*);
 
-/** A reward container the arena spawns after its first fight. */
+/** A reward the arena has its point give out: after its first fight or with ActivateReward. */
 USTRUCT()
 struct TYPICALSHOOTER_API FLevelArenaReward
 {
 	GENERATED_BODY()
 
+	/** Where it is given out (a reward point tile, a core, a cab). */
 	UPROPERTY()
-	FVector Location = FVector::ZeroVector;
+	TObjectPtr<ULevelRewardPointComponent> Point;
 
 	/** Rarity rank (index into the loot table's rarities). */
 	UPROPERTY()
@@ -36,9 +38,10 @@ struct TYPICALSHOOTER_API FLevelArenaReward
 	UPROPERTY()
 	int32 Seed = 1;
 
-	/** The container it lies in; none = no reward (a room's set without a Container tile). */
-	UPROPERTY()
-	TSubclassOf<AItemsContainer> ContainerClass = AItemsContainer::StaticClass();
+	FVector GetLocation() const;
+
+	/** The point gives the reward out; nullptr without a point. */
+	AItemsContainer* Activate(const ULootTable* LootTable, int32 Level, const FText& DisplayName) const;
 };
 
 UENUM()
@@ -131,9 +134,8 @@ public:
 	AEnemyWaveSpawner* GetSpawner() const { return Spawner; }
 	const TArray<TObjectPtr<AItemsContainer>>& GetRewardContainers() const { return RewardContainers; }
 
-	/** Spawns a reward container now (a puzzle's reward, ArenaPuzzles R9); destroyed with the arena. */
-	/** nullptr without its container class. */
-	AItemsContainer* SpawnReward(const FLevelArenaReward& Reward);
+	/** Activates a reward now (a puzzle's, ArenaPuzzles R9); its container is destroyed with the arena. */
+	AItemsContainer* ActivateReward(const FLevelArenaReward& Reward);
 
 protected:
 	virtual void BeginPlay() override;
@@ -143,7 +145,7 @@ private:
 	void OnSpawnerCleared();
 	void FinishFight();
 	void SetDoorsLocked(bool bLocked);
-	void SpawnRewards();
+	void ActivateRewards();
 
 	UPROPERTY(Transient)
 	TObjectPtr<AEnemyWaveSpawner> Spawner;

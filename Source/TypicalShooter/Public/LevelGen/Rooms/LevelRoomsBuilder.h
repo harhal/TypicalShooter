@@ -146,6 +146,9 @@ public:
 	 * its cell, else (and for bonus elevators) the cell's centre.
 	 */
 	FVector GetRewardLocation(int32 RewardIndex) const;
+	/** The reward point Layout.Rewards[RewardIndex] is given out at: its room core's, else its reward point tile's; nullptr
+	 *  without one (no reward then, BiomeSettings R17) and for a bonus elevator's, which its exit gives out. */
+	class ULevelRewardPointComponent* GetRewardPoint(int32 RewardIndex) const;
 	/** World spawn points of a block's tiles and core (B6). */
 	TArray<FTransform> GetSpawnPoints(int32 Block) const { return SpawnPoints.FindRef(Block); }
 	/** Server: by the layout's bonus elevators. */
@@ -185,8 +188,8 @@ private:
 	UClass* PickActorTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style, int32 Index);
 	/** The Mechanism tile of Layout.Mechanisms[Index], of the block it stands in. */
 	UClass* PickMechanismTile(int32 Index);
-	/** The Container tile of Layout.Rewards[Index], of the room it lies in. */
-	UClass* PickRewardContainer(int32 Index);
+	/** Layout.Rewards[Index] for an arena or a bonus elevator to activate. */
+	struct FLevelArenaReward MakeReward(int32 Index) const;
 	/** What the mechanisms' tiles take -> the layout's spots (the rewards' rarity counts it). */
 	void ReadMechanismResources();
 	/** The set a door comes from: an arena's wins over its neighbour's, like its walls (BiomeSettings R13). */
@@ -357,9 +360,9 @@ private:
 	TArray<FLevelCell> SpawnTileCells;
 	TArray<FLevelCell> RewardTileCells;
 	/** By block: world reward points of its core. */
-	TMap<int32, TArray<FVector>> CoreRewardPoints;
+	TMap<int32, TArray<TWeakObjectPtr<ULevelRewardPointComponent>>> CoreRewardPoints;
 	/** By cell: the world reward point of its reward tile. */
-	TMap<FLevelCell, FVector> TileRewardPoints;
+	TMap<FLevelCell, TWeakObjectPtr<ULevelRewardPointComponent>> TileRewardPoints;
 	/** By block: world spawn points of its point tiles and core. */
 	TMap<int32, TArray<FTransform>> SpawnPoints;
 

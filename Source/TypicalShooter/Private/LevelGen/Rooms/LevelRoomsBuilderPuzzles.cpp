@@ -188,8 +188,7 @@ void ALevelRoomsBuilder::OnPuzzleSolved(const int32 Index)
 	{
 		if (ALevelArena* Arena = FindArena(Spot.Block))
 		{
-			Arena->SpawnReward({GetRewardLocation(Spot.Reward), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Spot.Reward),
-				PickRewardContainer(Spot.Reward)});
+			Arena->ActivateReward(MakeReward(Spot.Reward));
 		}
 	}
 	else if (Reward.Kind == ELevelRewardKind::Secret)

@@ -104,7 +104,7 @@ bool FLevelCoresPointTilesTest::RunTest(const FString& Parameters)
 		{
 			const int32 Covered = Layout.GetBlockAt(Layout.Rewards[0].Cell);
 			TestFalse(FString::Printf(TEXT("Seed %d: none in a room with reward points"), Seed),
-				LevelRoomPointTiles::PickRewardCells(Layout, {Covered}).ContainsByPredicate([&](const FLevelCell& Cell) { return Layout.GetBlockAt(Cell) == Covered; }));
+				LevelRoomPointTiles::PickRewardCells(Layout, {{Covered, 99}}).ContainsByPredicate([&](const FLevelCell& Cell) { return Layout.GetBlockAt(Cell) == Covered; }));
 		}
 	}
 	TestTrue(TEXT("Fight blocks were checked"), Arenas > 20);

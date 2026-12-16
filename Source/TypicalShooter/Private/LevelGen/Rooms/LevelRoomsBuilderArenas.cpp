@@ -89,7 +89,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		// puzzle, an elevator's after its boss.
 		if (Reward.Block == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
 		{
-			Arena->Rewards.Add({GetRewardLocation(Index), Reward.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, Index), PickRewardContainer(Index)});
+			Arena->Rewards.Add(MakeReward(Index));
 		}
 	}
 	Arena->LootTable = Biome->LootTable;
@@ -97,11 +97,6 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	Arena->EnemyLevel = GetEnemyLevel();
 	Arena->FinishSpawning(Transform);
 	return Arena;
-}
-
-UClass* ALevelRoomsBuilder::PickRewardContainer(const int32 Index)
-{
-	return PickActorTile(ELevelTileRole::Container, GetRoomStyle(Layout.GetBlockAt(Layout.Rewards[Index].Cell)), Index);
 }
 
 void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random)
@@ -131,8 +126,11 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	{
 		return Reward.Block == Spot.Arena && Reward.Kind == ELevelRewardKind::Elevator;
 	});
-	Elevator->Reward = {Geometry.GetCellLocation(Cell), Spot.Quality, LevelSeeds::MakeContainerSeed(Layout.Seed, RewardIndex),
-		PickActorTile(ELevelTileRole::Container, GetRoomStyle(Spot.Block), RewardIndex)};
+	if (Layout.Rewards.IsValidIndex(RewardIndex))
+	{
+		Elevator->Reward = MakeReward(RewardIndex);
+		Elevator->Reward.Quality = Spot.Quality;
+	}
 	Elevator->LootTable = Biome->LootTable;
 	Elevator->LootLevel = GetLootLevel();
 	Elevator->FinishSpawning(Transform);

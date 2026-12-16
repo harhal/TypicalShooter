@@ -11,7 +11,7 @@
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
-#include "LevelGen/Tiles/LevelTilePoints.h"
+#include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 bool ALevelRoomsBuilder::IsCoreCell(const FLevelCell& Cell) const
@@ -51,9 +51,10 @@ void ALevelRoomsBuilder::SpawnCores()
 		if (AActor* Actor = SpawnPiece(Core->Prefab, GetCoreTransform(Placement)))
 		{
 			AddSpawnPoints(Placement.Block, *Actor);
-			for (const FTransform& Point : LevelTilePoints::Collect(Actor->GetClass()).Rewards)
+			TInlineComponentArray<ULevelRewardPointComponent*> Points(Actor);
+			for (ULevelRewardPointComponent* Point : Points)
 			{
-				CoreRewardPoints.FindOrAdd(Placement.Block).Add((Point * Actor->GetActorTransform()).GetLocation());
+				CoreRewardPoints.FindOrAdd(Placement.Block).Add(Point);
 			}
 			FLevelPieceSpawner::ApplyColors(*Actor, GetThemeColors());
 			FLevelPieceSpawner::ApplyLamps(*Actor, Biome ? Biome->Theme.Get() : nullptr);

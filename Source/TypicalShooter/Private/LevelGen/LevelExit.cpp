@@ -71,6 +71,7 @@ ALevelExit::ALevelExit()
 	InteractionSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
 	InteractionSphere->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Overlap);
 
+	RewardContainerClass = LevelRewards::GetDefaultContainerClass();
 	ClosedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
 	OpenMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
 }
@@ -93,6 +94,18 @@ void ALevelExit::Open()
 	UpdateDoor();
 	UpdateSign();
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s opened: %s"), *GetName(), *GetInteractionName_Implementation().ToString());
+}
+
+AItemsContainer* ALevelExit::GiveRewardAndOpen(const FLevelRewardSettings& Settings)
+{
+	if (!HasAuthority() || bOpen)
+	{
+		return nullptr;
+	}
+	const FTransform At(GetActorRotation(), GetActorTransform().TransformPosition(RewardOffset));
+	AItemsContainer* Container = LevelRewards::SpawnContainer(*this, RewardContainerClass, At, Settings);
+	Open();
+	return Container;
 }
 
 void ALevelExit::Interact_Implementation(const EInteractionType InteractionType)

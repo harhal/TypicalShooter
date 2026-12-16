@@ -21,7 +21,7 @@ enum class ELevelTileRole : uint8
 	Core,
 	/** A floor prop on an arena cell enemies appear from (a hatch, a portal); carries spawn points (LevelGenerationRules B4a). */
 	SpawnPoint,
-	/** A prop on a reward's cell the reward container stands on (a podium, an altar, a safe); carries a reward point (B4a). */
+	/** A prop on a reward's cell (a podium, an altar, a safe) whose reward point gives the reward out when activated (B4a, BiomeSettings R17). */
 	RewardPoint,
 	/** Connections between layers: the stairs of corridors, the ramps of arenas. */
 	Elevator,
@@ -43,8 +43,6 @@ enum class ELevelTileRole : uint8
 	Mechanism,
 	/** A shop's offer (an ALevelShopOffer), used by shop tile sets. */
 	ShopOffer,
-	/** A container with a reward or a mechanism's key (an AItemsContainer), of every set but the shop's. */
-	Container,
 };
 
 UCLASS(BlueprintType)

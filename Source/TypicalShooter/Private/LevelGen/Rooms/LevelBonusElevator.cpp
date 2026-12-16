@@ -137,18 +137,8 @@ void ALevelBonusElevator::OpenElevator()
 	SetState(ELevelBonusElevatorState::Open);
 	if (IsValid(Exit))
 	{
-		Exit->Open();
-	}
-	if (Reward.ContainerClass)
-	{
-		const FTransform Transform(Reward.Location);
-		RewardContainer = GetWorld()->SpawnActorDeferred<AItemsContainer>(Reward.ContainerClass, Transform, this);
-		RewardContainer->LootTable = LootTable;
-		RewardContainer->LootLevel = LootLevel;
-		RewardContainer->LootSeed = Reward.Seed;
-		RewardContainer->LootRarity = Reward.Quality;
-		RewardContainer->DisplayName = NSLOCTEXT("TypicalShooter", "LevelBonusElevatorReward", "Boss reward");
-		RewardContainer->FinishSpawning(Transform);
+		RewardContainer = Exit->GiveRewardAndOpen({LootTable, LootLevel, Reward.Quality, Reward.Seed,
+			NSLOCTEXT("TypicalShooter", "LevelBonusElevatorReward", "Boss reward")});
 	}
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss is dead, the elevator leads on"), *GetName());
 }
