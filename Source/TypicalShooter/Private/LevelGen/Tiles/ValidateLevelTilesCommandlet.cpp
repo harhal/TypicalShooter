@@ -7,6 +7,7 @@
 #include "PreviewScene.h"
 #include "TypicalShooter.h"
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
@@ -69,6 +70,10 @@ int32 UValidateLevelTilesCommandlet::Main(const FString& Params)
 	for (const ULevelTile* Tile : LoadAll<ULevelTile>(Registry))
 	{
 		Report(*Tile, LevelTileValidation::CheckInWorld(*Scene.GetWorld(), *Tile, Geometry), Totals);
+	}
+	for (const ULevelSlotObject* Object : LoadAll<ULevelSlotObject>(Registry))
+	{
+		Report(*Object, LevelSlotObjects::CheckInWorld(*Scene.GetWorld(), *Object, Geometry), Totals);
 	}
 	for (const ULevelTileSet* Set : LoadAll<ULevelTileSet>(Registry))
 	{

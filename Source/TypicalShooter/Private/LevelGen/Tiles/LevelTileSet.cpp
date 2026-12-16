@@ -46,3 +46,13 @@ TArray<TObjectPtr<const ULevelTile>> ULevelTileSet::GetTiles() const
 	}
 	return Result;
 }
+
+void ULevelTileSet::AddSlotObject(const ULevelSlotObject* Object, const float Weight)
+{
+	if (Object)
+	{
+		FLevelSlotObjectEntry& Entry = SlotObjects.AddDefaulted_GetRef();
+		Entry.Object = Object;
+		Entry.Weight = Weight;
+	}
+}

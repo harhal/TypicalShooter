@@ -89,12 +89,12 @@
 - [x] 21. Документ, CLAUDE.md, скриншоты окон (рендер-редактор) — тест `LevelTileEditor.Screenshots`
 
 ## Как устроено
-- `ULevelTile` ([LevelTile.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTile.h)): роль `ELevelTileRole` (19:
+- `ULevelTile` ([LevelTile.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTile.h)): роль `ELevelTileRole` (14:
   `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`, `Door`,
-  `ElevatorCab`, `PuzzleTarget`, `PuzzleDestructible`, `PuzzleButton`, `PuzzleLamps`, `Mechanism`, `ShopOffer`) и
+  `ElevatorCab`, `ShopOffer`) и
   префаб; у ролей с поведением префаб обязан быть своего класса (`LevelTiles::GetPrefabClass`). Веса и фильтров у тайла нет; `ULevelCoreTile` (ядро) добавляет занятые клетки `Footprint` и `bAllowsDoorCells`; ядра комнаты — записи `Core` набора её стиля.
 - `ULevelTileSet` ([LevelTileSet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileSet.h)): `Roles` — группы
-  `FLevelTileSetRole` {роль, записи `FLevelTileSetEntry` {тайл, вес}}; `AddTile`, `FindRole`, `GetTiles`;
+  `FLevelTileSetRole` {роль, записи `FLevelTileSetEntry` {тайл, вес}}; `AddTile`, `FindRole`, `GetTiles`; `SlotObjects` — объекты слотов (триггеры, лампы, механизм: `ULevelSlotObject`, не тайлы, BiomeSettings R18);
   `FLevelTileSetRole::GetChance(i)` = вес / сумма годных весов роли (столбец Chance в окне набора).
 - `LevelTiles` ([LevelTiles.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTiles.h)): `GetRole(кусок)` (рампа →
   `Elevator`, перила → `Wall`, решётка → `Floor`), `GetVariant(кусок)` (`ELevelTileVariant`: перила — `Overlook`,
@@ -124,13 +124,13 @@
 - Габариты роли `LevelTileEnvelope::Get(роль, геометрия)` ([LevelTileEnvelope.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileEnvelope.h)) —
   коробка в собственных координатах префаба, запас — десятая часть тайла: пол — гекс ± полслоя; `Elevator` (рампа) —
   ячейка, слой вверх; стена / проём — грань, слой; скос — 100 см (+ стыки) по Y, слой; укрытие — грань; колонна — угол;
-  точки появления / награды, механизм, предложение — пол клетки до слоя; триггер — по четверти тайла вокруг слота; `Exit`, `ElevatorCab` — клетка от −полслоя до слоя; `Door` — грань; ядро — по своим клеткам (`GetCore`).
+  точки появления / награды, предложение — пол клетки до слоя; объект слота — по четверти тайла вокруг слота (`LevelSlotObjects::CheckInWorld`); `Exit`, `ElevatorCab` — клетка от −полслоя до слоя; `Door` — грань; ядро — по своим клеткам (`GetCore`).
 - `LevelTileValidation` ([LevelTileValidation.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileValidation.h)):
   `Check(тайл, замер?, геометрия)` — нет префаба; с замером: нет геометрии, геометрия вне габаритов, верх пола не на
   Z = 0, пол / рампа не блокирует Pawn, слоты и точки ядра; `CheckSet` — пустые записи; `CheckTheme` — материал темы без
   параметров `Theme.*`; `CheckStyle` — нет набора, нет тайла роли, которую строят комнаты стиля (пол, стена, проём, скос,
   `Elevator`; `Door`; у лифтов `ElevatorCab`, у арен укрытие, колонна, точка появления,
-  у арен и коридоров триггеры, лампы и механизм, у магазина `ShopOffer`, у арен и комнат наград `RewardPoint`); `CheckBiome` — стили биома, `Exit` только у лифта. `IsDataValid` тайла (замер в
+  у арен и коридоров объекты слотов всех видов, у магазина `ShopOffer`, у арен и комнат наград `RewardPoint`); `CheckBiome` — стили биома, `Exit` только у лифта. `IsDataValid` тайла (замер в
   `FPreviewScene`), набора, темы, стиля, биома отдают это в Data Validation.
 - Замер `LevelTileMeasure::Measure(world, prefab)`: префаб в начале координат без масштаба, границы зарегистрированных
   примитивов (кроме editor-only), `bBlocksPawn`, слоты триггеров, точки; актор сразу удаляется.

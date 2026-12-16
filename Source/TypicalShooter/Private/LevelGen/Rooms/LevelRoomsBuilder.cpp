@@ -405,6 +405,7 @@ void ALevelRoomsBuilder::Clear()
 	TileRewardPoints.Reset();
 	SpawnPoints.Reset();
 	ReportedMissingTiles.Reset();
+	ReportedMissingObjects.Reset();
 }
 
 UClass* ALevelRoomsBuilder::PickActorTile(const ELevelTileRole TileRole, const ULevelRoomStyle* Style, const int32 Index)
@@ -419,6 +420,25 @@ UClass* ALevelRoomsBuilder::PickActorTile(const ELevelTileRole TileRole, const U
 		ReportMissingTile(TileRole, Style);
 	}
 	return Class;
+}
+
+UClass* ALevelRoomsBuilder::PickSlotObject(const ELevelSlotKind Kind, const ULevelRoomStyle* Style, const int32 Index)
+{
+	const ULevelTileSet* Set = Style ? Style->TileSet.Get() : nullptr;
+	const int32 ObjectSeed = LevelSeeds::Salt(LevelTiles::MakePieceSeed(Layout.Seed, 1000 * static_cast<int32>(Kind) + Index), TEXT("LevelRoomSlotObjects"));
+	const ULevelSlotObject* Object = Set ? LevelSlotObjects::Pick(*Set, Kind, ObjectSeed) : nullptr;
+	UClass* Class = Object ? Object->Prefab.LoadSynchronous() : nullptr;
+	if (Class && Class->IsChildOf(LevelSlotObjects::GetPrefabClass(Kind)))
+	{
+		return Class;
+	}
+	if (!ReportedMissingObjects.Contains(Kind))
+	{
+		ReportedMissingObjects.Add(Kind);
+		UE_LOG(LogTypicalShooter, Warning, TEXT("Room level: no usable %s slot object in the set of %s, such slots stay empty"),
+			*LevelSlotObjects::GetKindName(Kind), Style ? *Style->GetName() : TEXT("(no style)"));
+	}
+	return nullptr;
 }
 
 void ALevelRoomsBuilder::ReportMissingTile(const ELevelTileRole TileRole, const ULevelRoomStyle* Style)

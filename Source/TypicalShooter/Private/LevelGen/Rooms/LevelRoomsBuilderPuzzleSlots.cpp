@@ -20,9 +20,9 @@
 
 namespace LevelRoomsBuilderPuzzleSlots
 {
-	TArray<FLevelTileTriggerSlot> GetSlots(const TSoftClassPtr<AActor>& Prefab)
+	TArray<FLevelTileSlot> GetSlots(const TSoftClassPtr<AActor>& Prefab)
 	{
-		return LevelTriggerSlots::Collect(Prefab.LoadSynchronous());
+		return LevelSlots::Collect(Prefab.LoadSynchronous());
 	}
 
 	/** How much a cell may hide a trigger at its walls: 0 quiet, 1 by a door, 2 something stands in it (a pillar, a reward,
@@ -133,7 +133,7 @@ TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Bl
 		}
 		const TSoftClassPtr<AActor> Prefab = LevelRoomPiecePrefabs::GetPrefab(Spawner.GetPieceTileSet(Piece), Piece,
 			LevelTiles::MakePieceSeed(Layout.Seed, Index));
-		const TArray<FLevelTileTriggerSlot> Slots = GetSlots(Prefab);
+		const TArray<FLevelTileSlot> Slots = GetSlots(Prefab);
 		if (!Slots.IsEmpty())
 		{
 			Carriers.Add({FLevelPieceSpawner::GetPieceTransform(Geometry, Piece), Slots, Piece.Cell, false});
@@ -144,7 +144,7 @@ TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Bl
 		const FLevelCoverSpot& Cover = Layout.Covers[Index];
 		if (Cover.IsPillar() && Layout.GetBlockAt(Cover.Cell) == Block && InTier(Cover.Cell))
 		{
-			Carriers.Add({GetCoverTransform(Index), LevelTriggerSlots::Collect(GetCoverClass(Index)), Cover.Cell, false});
+			Carriers.Add({GetCoverTransform(Index), LevelSlots::Collect(GetCoverClass(Index)), Cover.Cell, false});
 		}
 	}
 	// The room's core (LevelGenerationRules B8).

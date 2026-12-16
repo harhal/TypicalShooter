@@ -7,13 +7,13 @@
 #include "CoreMinimal.h"
 #include "LevelGen/GreyBox/LevelGreyBox.h"
 #include "LevelGen/Rooms/LevelCell.h"
-#include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
+#include "LevelGen/Tiles/LevelSlotKind.h"
 #include "LevelGreyCores.generated.h"
 
 enum class ELevelRoomKind : uint8;
 class ULevelRewardPointComponent;
 class ULevelSpawnPointComponent;
-class ULevelTriggerSlotComponent;
+class ULevelSlotComponent;
 
 UCLASS(Abstract)
 class TYPICALSHOOTER_API ALevelGreyCore : public ALevelGreyBox
@@ -30,7 +30,7 @@ protected:
 	void AddRewardPoint(FName Name, const FVector& Location);
 	void AddSpawnPoint(FName Name, const FVector& Location);
 	/** A slot at Location facing Yaw (the trigger's front), taking Kinds. */
-	void AddSlot(FName Name, const FVector& Location, double Yaw, const TArray<EArenaTriggerKind>& Kinds);
+	void AddSlot(FName Name, const FVector& Location, double Yaw, const TArray<ELevelSlotKind>& Kinds);
 	/** A box from A to B on the floor (centres), Width wide, Height high. */
 	void AddBeam(const FVector& A, const FVector& B, double Width, double Height);
 };

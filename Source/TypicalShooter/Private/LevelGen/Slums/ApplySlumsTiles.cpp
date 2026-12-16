@@ -127,11 +127,10 @@ namespace SlumsTilesImpl
 		Tiles.Add(MakeTile(TEXT("ElevatorCab"), ELevelTileRole::ElevatorCab, ALevelElevatorCab::StaticClass()));
 	}
 
-	/** Triggers, lamps, mechanisms, offers, containers: the grey tiles' prefabs for now, as tiles of the slums' own. */
+	/** Shop offers: the grey tile's prefab for now, as a tile of the slums' own. */
 	void AddProps(TArray<TObjectPtr<const ULevelTile>>& Tiles)
 	{
-		for (const ELevelTileRole Role : {ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
-			ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer})
+		for (const ELevelTileRole Role : {ELevelTileRole::ShopOffer})
 		{
 			const FString Name = StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role));
 			const ULevelTile* Grey = LoadObject<ULevelTile>(nullptr, *FString::Printf(TEXT("%s/Tiles/DA_Tile_%s.DA_Tile_%s"), LevelGenContent::Root, *Name, *Name));

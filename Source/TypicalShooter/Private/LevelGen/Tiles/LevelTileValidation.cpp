@@ -2,7 +2,6 @@
 
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
-#include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
@@ -31,19 +30,17 @@ namespace LevelTileValidationPrivate
 		{
 			return;
 		}
-		const int32 TriggerKinds = (1 << static_cast<int32>(EArenaTriggerKind::Target)) | (1 << static_cast<int32>(EArenaTriggerKind::Destructible))
-			| (1 << static_cast<int32>(EArenaTriggerKind::Button));
 		const FBox Envelope = LevelTileEnvelope::GetFor(Tile, Geometry);
 		for (int32 Index = 0; Index < Measure.Slots.Num(); ++Index)
 		{
-			const FLevelTileTriggerSlot& Slot = Measure.Slots[Index];
-			if ((Slot.Kinds & TriggerKinds) == 0)
+			const FLevelTileSlot& Slot = Measure.Slots[Index];
+			if (Slot.Kinds == 0)
 			{
-				Add(Issues, ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("Trigger slot %d takes no target, button or destructible."), Index));
+				Add(Issues, ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("Slot %d takes no kind of slot objects."), Index));
 			}
 			if (!Envelope.IsInsideOrOn(Slot.Transform.GetLocation()))
 			{
-				Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Trigger slot %d at %s is out of the role's space %s - %s."), Index,
+				Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Slot %d at %s is out of the role's space %s - %s."), Index,
 					*Slot.Transform.GetLocation().ToCompactString(), *Envelope.Min.ToCompactString(), *Envelope.Max.ToCompactString()));
 			}
 		}
@@ -77,10 +74,6 @@ namespace LevelTileValidationPrivate
 	{
 		if (!Measure.Bounds.IsValid)
 		{
-			if (Tile.Role == ELevelTileRole::PuzzleLamps)
-			{
-				return; // its lamps appear with the puzzle: as many as it has triggers
-			}
 			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("The prefab has no visible geometry."));
 			return;
 		}

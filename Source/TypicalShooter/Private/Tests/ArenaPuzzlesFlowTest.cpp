@@ -80,9 +80,9 @@ namespace ArenaPuzzlesFlowTest
 
 		bool HasPuzzleContent() const
 		{
-			for (const ELevelTileRole Role : {ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton, ELevelTileRole::PuzzleLamps})
+			for (const ELevelSlotKind Kind : {ELevelSlotKind::Target, ELevelSlotKind::Destructible, ELevelSlotKind::Button, ELevelSlotKind::Lamps})
 			{
-				if (!GetTileClass(Role))
+				if (!GetObjectClass(Kind))
 				{
 					return false;
 				}
@@ -90,13 +90,13 @@ namespace ArenaPuzzlesFlowTest
 			return true;
 		}
 
-		/** Prefab of the (only) tile of Role in the first big arena style's set; the biome's styles share them. */
-		UClass* GetTileClass(const ELevelTileRole Role) const
+		/** Prefab of the (only) slot object of Kind in the first big arena style's set; the biome's styles share them. */
+		UClass* GetObjectClass(const ELevelSlotKind Kind) const
 		{
 			const TArray<FLevelArenaStyleEntry>& Arenas = Builder->Biome->Rooms.BigArenaStyles;
 			const ULevelArenaStyle* Style = Arenas.IsEmpty() ? nullptr : Arenas[0].Style.Get();
-			const FLevelTileSetRole* Group = Style && Style->TileSet ? Style->TileSet->FindRole(Role) : nullptr;
-			return Group && Group->Entries.Num() == 1 && Group->Entries[0].Tile ? Group->Entries[0].Tile->Prefab.LoadSynchronous() : nullptr;
+			const ULevelSlotObject* Object = Style && Style->TileSet ? LevelSlotObjects::Pick(*Style->TileSet, Kind, 0) : nullptr;
+			return Object ? Object->Prefab.LoadSynchronous() : nullptr;
 		}
 
 		/**
@@ -121,15 +121,13 @@ namespace ArenaPuzzlesFlowTest
 			return false;
 		}
 
-		/** Its triggers and lamps are the arena set's tiles. */
+		/** Its triggers and lamps are the arena set's slot objects. */
 		bool TriggersOfBiomeClasses() const
 		{
 			return !Puzzle->Triggers.ContainsByPredicate([this](const AArenaPuzzleTrigger* Trigger)
 			{
-				const ELevelTileRole Role = Trigger->GetKind() == EArenaTriggerKind::Target ? ELevelTileRole::PuzzleTarget
-					: Trigger->GetKind() == EArenaTriggerKind::Destructible ? ELevelTileRole::PuzzleDestructible : ELevelTileRole::PuzzleButton;
-				return Trigger->GetClass() != GetTileClass(Role);
-			}) && Puzzle->GetClass() == GetTileClass(ELevelTileRole::PuzzleLamps);
+				return Trigger->GetClass() != GetObjectClass(LevelSlotObjects::FromTrigger(Trigger->GetKind()));
+			}) && Puzzle->GetClass() == GetObjectClass(ELevelSlotKind::Lamps);
 		}
 
 		/** The player on the arena's cell Cell (or the next one where there is room: cover, a ramp), facing the lamps. */

@@ -1,6 +1,6 @@
 # Настройки биома: тема, стили комнат
 
-**Статус:** 🟢 готово в ветке `feature/biome-settings-cleanup` (не влито): тема, стили комнат с высотой, 19 ролей тайлов,
+**Статус:** 🟢 готово в ветке `feature/biome-settings-cleanup` (не влито): тема, стили комнат с высотой, 14 ролей тайлов и 5 видов объектов слотов,
 уровень без обычных комнат; переименование `ULevelArenaStyle` отложено.
 
 ## Что это
@@ -321,7 +321,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - [x] 22. Лифты-платформы удалены, переход — тайл `Elevator` (R16) — тесты: `TypicalShooter.LevelRooms.Build.Pieces`, `LevelTiles.StyleRoles`
 - [x] 23. Ревард поинт с активацией, награда босса от тайла выхода (R17), роль `Container` удалена — тесты:
   `TypicalShooter.LevelRooms.RewardPoint`, `LevelRooms.BonusElevator.BossCab`, `LevelTiles.StyleRoles`
-- [ ] 24. `ULevelSlotObject` и слоты всех видов (R18) — тесты: `TypicalShooter.LevelTiles.SlotObjects`
+- [x] 24. `ULevelSlotObject`: триггеры, лампы и механизм — не тайлы, а объекты слотов в своём списке набора (R18) — тесты:
+  `TypicalShooter.LevelTiles.SlotObjects`, `LevelTiles.StyleRoles`
 - [ ] 25. Лампы и механизмы в слотах (R19) — тесты: `TypicalShooter.PuzzleSlots.Lamps`, `PuzzleSlots.Mechanisms`
 
 Итерации 3–12 меняют классы ассетов. Пока commandlet-ы не перезапущены (итерация 15), часть ассетов теряет значения
@@ -358,6 +359,10 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - **Проверки**: `LevelTileValidation::CheckStyle` (набор есть, в нём тайл каждой роли, которую строят комнаты стиля),
   `CheckBiome`; `IsDataValid` у ассетов, `-run=ValidateLevelTiles`. Кусок роли без тайла пропускается с предупреждением.
 - **Табличка выхода** показывает `Icon` биома назначения (`ALevelExit::GetBiomeIcon`).
+- **Объекты слотов** (`LevelGen/Tiles/LevelSlotObject.h`): `ULevelSlotObject` {`Kind` (`ELevelSlotKind`: `Target`,
+  `Destructible`, `Button`, `Mechanism`, `Lamps`), `Prefab`}; набор держит их в `ULevelTileSet::SlotObjects` {объект, вес},
+  `LevelSlotObjects::Pick / HasObject / CheckInWorld`. Строитель берёт их через `PickSlotObject`. Нужны наборам арен и
+  коридоров (`CheckStyle`). Слот в префабе — `ULevelSlotComponent` (бывший `ULevelTriggerSlotComponent`). Ассеты `DA_Slot_*`.
 - **Награды** (`LevelGen/LevelReward.h`): `FLevelRewardSettings` (таблица, уровень, редкость, сид, имя),
   `LevelRewards::SpawnContainer`. Ревард поинт (`ULevelRewardPointComponent`: `ContainerClass`, виртуальный `Activate` —
   один раз, событие `OnActivated`) стоит в префабе тайла `RewardPoint` или ядра; строитель находит точку награды

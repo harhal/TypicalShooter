@@ -22,6 +22,7 @@
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
@@ -44,8 +45,7 @@ namespace LevelBiomeTest
 	{
 		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
 			ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::SpawnPoint, ELevelTileRole::Door,
-			ELevelTileRole::ElevatorCab, ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
-			ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer, ELevelTileRole::RewardPoint};
+			ELevelTileRole::ElevatorCab, ELevelTileRole::ShopOffer, ELevelTileRole::RewardPoint};
 	}
 
 	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a static mesh actor. */
@@ -63,6 +63,23 @@ namespace LevelBiomeTest
 		return TSoftClassPtr<AActor>(Class == ALevelTilePrefabActor::StaticClass() ? AStaticMeshActor::StaticClass() : Class);
 	}
 
+	inline ULevelSlotObject* MakeSlotObject(const ELevelSlotKind Kind, UClass* Prefab = nullptr)
+	{
+		ULevelSlotObject* Object = NewObject<ULevelSlotObject>();
+		Object->Kind = Kind;
+		Object->Prefab = Prefab ? Prefab : LevelSlotObjects::GetPrefabClass(Kind);
+		return Object;
+	}
+
+	/** The native object of every kind. */
+	inline void AddSlotObjects(ULevelTileSet& Set)
+	{
+		for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
+		{
+			Set.AddSlotObject(MakeSlotObject(Kind));
+		}
+	}
+
 	/** A tile per base role (the role's plain prefab unless Prefabs gives one), then Extra. */
 	inline ULevelTileSet* MakeSet(const TMap<ELevelTileRole, TSoftClassPtr<AActor>>& Prefabs = {}, const TArray<const ULevelTile*>& Extra = {})
 	{
@@ -76,6 +93,7 @@ namespace LevelBiomeTest
 		{
 			Set->AddTile(Tile);
 		}
+		AddSlotObjects(*Set);
 		return Set;
 	}
 
@@ -94,6 +112,7 @@ namespace LevelBiomeTest
 		if (Style.TileSet)
 		{
 			Set->Roles = Style.TileSet->Roles;
+		Set->SlotObjects = Style.TileSet->SlotObjects;
 		}
 		Set->AddTile(Tile, Weight);
 		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
@@ -104,8 +123,20 @@ namespace LevelBiomeTest
 	{
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		Set->Roles = Style.TileSet->Roles;
+		Set->SlotObjects = Style.TileSet->SlotObjects;
 		Set->Roles.RemoveAll([Role](const FLevelTileSetRole& Group) { return Group.Role == Role; });
 		Set->AddTile(MakeTile(Role, TSoftClassPtr<AActor>(Prefab)));
+		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
+	}
+
+	/** Style alone gets Prefab as the only slot object of Kind. */
+	inline void ReplaceSlotObject(const ULevelRoomStyle& Style, const ELevelSlotKind Kind, UClass* Prefab)
+	{
+		ULevelTileSet* Set = NewObject<ULevelTileSet>();
+		Set->Roles = Style.TileSet->Roles;
+		Set->SlotObjects = Style.TileSet->SlotObjects;
+		Set->SlotObjects.RemoveAll([Kind](const FLevelSlotObjectEntry& Entry) { return Entry.Object && Entry.Object->Kind == Kind; });
+		Set->AddSlotObject(MakeSlotObject(Kind, Prefab));
 		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
 	}
 
@@ -114,6 +145,7 @@ namespace LevelBiomeTest
 	{
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		Set->Roles = Style.TileSet->Roles;
+		Set->SlotObjects = Style.TileSet->SlotObjects;
 		Set->Roles.RemoveAll([Role](const FLevelTileSetRole& Group) { return Group.Role == Role; });
 		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
 	}

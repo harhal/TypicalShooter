@@ -381,7 +381,7 @@
   `ULevelSpawnPointComponent` (красная) — компоненты сцены, их может нести любой префаб тайла; положение — точка, +X —
   куда смотрит. `LevelTilePoints::Collect(Class)` → `FLevelTilePoints` {`Rewards`, `Spawns`} в системе префаба, без
   спавна. Обход компонентов класса (нативных и блюпринтовых с переопределениями) — общий `LevelTileComponents::ForEach`,
-  на нём же `LevelTriggerSlots::Collect`.
+  на нём же `LevelSlots::Collect`.
 - **Расстановка ядер** (итерация 3, `LevelGen/Rooms/LevelRoomCores.h`, чисто): `LevelRoomCores::Place(Layout, Cores, Chances,
   Seed)` → `FLevelCorePlacement` {блок, индекс ядра, опорная клетка, поворот, клетки}. Каждый блок — свой поток
   случайности из сида и номера блока. С шансом вида (`FLevelRoomsParams::Cores` = `FLevelCoreChances`: большая / малая

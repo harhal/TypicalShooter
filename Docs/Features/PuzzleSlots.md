@@ -19,7 +19,7 @@
 
 ## Требования
 ### Слоты
-- R1. **Слот** — компонент в префабе заготовки (`ULevelTriggerSlotComponent`): место и поворот триггера и виды, которые
+- R1. **Слот** — компонент в префабе заготовки (`ULevelSlotComponent`): место и поворот триггера и виды, которые
   он принимает (мишень / кнопка / разрушаемый объект, любой набор). В одном префабе может быть несколько слотов.
 - R2. Слоты читаются **из класса префаба без спавна** (шаблоны компонентов блюпринта): одинаково на сервере и в
   редакторе, детерминированно.
@@ -91,16 +91,16 @@
   `main` в стабильном виде.
 
 ## Как устроено
-- `ULevelTriggerSlotComponent` (`LevelGen/Tiles/LevelTriggerSlotComponent.h`) — scene-компонент в префабе: `Kinds` =
+- `ULevelSlotComponent` (`LevelGen/Tiles/LevelSlotComponent.h`) — scene-компонент в префабе: `Kinds` =
   биты `EArenaTriggerKind` (`MakeKinds`, `Accepts`), +X — куда смотрит триггер. В редакторе рисует стрелку
   (editor-only, мерка габаритов её не видит).
-- `LevelTriggerSlots::Collect(Class)` (`LevelTriggerSlots.h`) — слоты класса без спавна: нативные компоненты CDO
+- `LevelSlots::Collect(Class)` (`LevelSlots.h`) — слоты класса без спавна: нативные компоненты CDO
   (цепочка `GetRelativeTransform` до корня) и узлы SCS всех блюпринтов иерархии от базового (шаблоны с учётом
   переопределений наследников, `GetActualComponentTemplate`); корень актора — кадр префаба.
 - Роли `ELevelTileRole::Decor` / `Pillar` / `WallNiche` (в конце перечисления). Габариты (`LevelTileEnvelope`): декор —
   от полпути к центру клетки до стены (`DecorWallShare` = 0.7, +X к стене), ширина грани, слой; колонна — пол-тайла в
   квадрате, два слоя; ниша стены — как стена. Материал темы: ниша стены — стенной, декор и колонна — свои.
-- Проверка заготовки (`LevelTileValidation::Check`, `FLevelTileMeasure::Slots`, в мире — из `LevelTriggerSlots::Collect`):
+- Проверка заготовки (`LevelTileValidation::Check`, `FLevelTileMeasure::Slots`, в мире — из `LevelSlots::Collect`):
   слот вне габаритов роли — ошибка; слот без мишени / кнопки / разрушаемого — предупреждение; слоты в роли, которая их
   не несёт, — предупреждение; колонна не из `ALevelCover` — ошибка (`CheckInWorld`).
 - **Набор стиля арены** (`ULevelArenaStyle::TileSet`): `LevelRoomPiecePrefabs::PickTile(Biome, Override, Query, Seed)` —

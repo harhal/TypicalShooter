@@ -13,7 +13,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTriggerSlots.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 
 namespace PuzzleSlotsBuildTest
 {
@@ -34,11 +34,9 @@ namespace PuzzleSlotsBuildTest
 		{
 			AddFloor(APuzzleSlotsTestDecor::StaticClass(), SlotWeight);
 		}
-		// The arenas' own actors are tiles too (BiomeSettings R13).
-		for (const ELevelTileRole Role : {ELevelTileRole::PuzzleButton, ELevelTileRole::PuzzleLamps, ELevelTileRole::RewardPoint})
-		{
-			Set->AddTile(LevelBiomeTest::MakeTile(Role, LevelBiomeTest::GetPlainPrefab(Role)));
-		}
+		// The arenas' rewards and what stands in their slots are of the set too (BiomeSettings R13, R18).
+		Set->AddTile(LevelBiomeTest::MakeTile(ELevelTileRole::RewardPoint, LevelBiomeTest::GetPlainPrefab(ELevelTileRole::RewardPoint)));
+		LevelBiomeTest::AddSlotObjects(*Set);
 		ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
 		Style->TileSet = Set;
 		Biome->Rooms.BigArenaStyles = Biome->Rooms.SmallArenaStyles = {{Style, 1.f}};
@@ -92,7 +90,7 @@ namespace PuzzleSlotsBuildTest
 	/** The trigger stands at the slot of one of the slot decor, with its rotation; no slot holds two. */
 	int32 CountOnSlots(const ALevelRoomsBuilder& Builder)
 	{
-		const FTransform Slot = LevelTriggerSlots::Collect(APuzzleSlotsTestDecor::StaticClass())[0].Transform;
+		const FTransform Slot = LevelSlots::Collect(APuzzleSlotsTestDecor::StaticClass())[0].Transform;
 		TArray<const AActor*> Free = GetOf(Builder, APuzzleSlotsTestDecor::StaticClass());
 		int32 Count = 0;
 		for (const AArenaPuzzleTrigger* Trigger : GetTriggers(Builder))

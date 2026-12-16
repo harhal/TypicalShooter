@@ -9,7 +9,7 @@
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
-#include "LevelGen/Tiles/LevelTriggerSlotComponent.h"
+#include "LevelGen/Tiles/LevelSlotComponent.h"
 
 namespace LevelTilesSlotRolesTest
 {
@@ -31,7 +31,7 @@ namespace LevelTilesSlotRolesTest
 		return Tile;
 	}
 
-	FLevelTileMeasure Measure(const FBox& Bounds, const TArray<FLevelTileTriggerSlot>& Slots)
+	FLevelTileMeasure Measure(const FBox& Bounds, const TArray<FLevelTileSlot>& Slots)
 	{
 		FLevelTileMeasure Result;
 		Result.Bounds = Bounds;
@@ -77,8 +77,8 @@ bool FLevelTilesValidateSlotsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesSlotRolesTest;
 	const FLevelRoomGeometry Geometry = MakeGeometry();
-	const int32 Button = ULevelTriggerSlotComponent::MakeKinds({EArenaTriggerKind::Button});
-	const FLevelTileTriggerSlot Front{FTransform(FRotator(0.0, 180.0, 0.0), FVector(-60.0, 0.0, 80.0)), Button};
+	const int32 Button = ULevelSlotComponent::MakeKinds({ELevelSlotKind::Button});
+	const FLevelTileSlot Front{FTransform(FRotator(0.0, 180.0, 0.0), FVector(-60.0, 0.0, 80.0)), Button};
 
 	const FLevelTileMeasure Good = Measure(GreyCrate, {Front});
 	const TArray<FLevelTileIssue> GoodIssues = LevelTileValidation::Check(*MakeTile(ELevelTileRole::Cover), &Good, Geometry);
@@ -92,8 +92,8 @@ bool FLevelTilesValidateSlotsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A slot out of the role's space is an error"),
 		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::Cover), &Far, Geometry), ELevelTileIssueSeverity::Error, TEXT("slot")));
 
-	const FLevelTileMeasure Empty = Measure(GreyCrate, {{Front.Transform, ULevelTriggerSlotComponent::MakeKinds({EArenaTriggerKind::Mechanism})}});
-	TestTrue(TEXT("A slot taking no trigger kind warns"),
+	const FLevelTileMeasure Empty = Measure(GreyCrate, {{Front.Transform, 0}});
+	TestTrue(TEXT("A slot taking nothing warns"),
 		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::Cover), &Empty, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
 
 	const FBox GreyWall(FVector(-20.0, -200.0, 0.0), FVector(20.0, 200.0, Geometry.LayerHeight));

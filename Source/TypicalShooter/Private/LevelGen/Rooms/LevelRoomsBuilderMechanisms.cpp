@@ -6,18 +6,18 @@
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 
-UClass* ALevelRoomsBuilder::PickMechanismTile(const int32 Index)
+UClass* ALevelRoomsBuilder::PickMechanism(const int32 Index)
 {
-	return PickActorTile(ELevelTileRole::Mechanism, GetRoomStyle(Layout.GetBlockAt(Layout.Mechanisms[Index].Cell)), Index);
+	return PickSlotObject(ELevelSlotKind::Mechanism, GetRoomStyle(Layout.GetBlockAt(Layout.Mechanisms[Index].Cell)), Index);
 }
 
 void ALevelRoomsBuilder::ReadMechanismResources()
 {
 	for (int32 Index = 0; Index < Layout.Mechanisms.Num(); ++Index)
 	{
-		if (const UClass* Class = PickMechanismTile(Index))
+		if (const UClass* Class = PickMechanism(Index))
 		{
 			Layout.Mechanisms[Index].Resource = Class->GetDefaultObject<ALevelMechanism>()->Resource;
 		}
@@ -34,7 +34,7 @@ void ALevelRoomsBuilder::SetUpMechanisms()
 
 ALevelMechanism* ALevelRoomsBuilder::SpawnMechanism(const int32 Index)
 {
-	UClass* Class = PickMechanismTile(Index);
+	UClass* Class = PickMechanism(Index);
 	if (!Class)
 	{
 		return nullptr;

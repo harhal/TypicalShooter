@@ -37,12 +37,6 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 		const double HalfLength = ChamferHalfLength + ChamferEndSpare;
 		return FBox(FVector(-WallHalfThickness, -HalfLength, -Spare), FVector(WallHalfThickness, HalfLength, Layer + Spare));
 	}
-	case ELevelTileRole::PuzzleTarget:
-	case ELevelTileRole::PuzzleDestructible:
-	case ELevelTileRole::PuzzleButton:
-		// Round its slot on a tile, a cover or a core.
-		return FBox(FVector(-WallHalfThickness), FVector(WallHalfThickness));
-	case ELevelTileRole::Mechanism:
 	case ELevelTileRole::ShopOffer:
 	case ELevelTileRole::SpawnPoint:
 	case ELevelTileRole::RewardPoint:
@@ -59,7 +53,7 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 		return FBox(FVector(-Half, -Half, -Spare), FVector(Half, Half, Layer * 2.0 + Spare));
 	}
 	default:
-		// Wall, doorway, door, puzzle lamps: on the face.
+		// Wall, doorway, door: on the face.
 		return FBox(FVector(-WallHalfThickness, -HalfFace, -Spare), FVector(WallHalfThickness, HalfFace, Layer + Spare));
 	}
 }

@@ -29,6 +29,20 @@ namespace SlumsContentImpl
 		}
 	}
 
+	/** Triggers, lamps, mechanisms: the grey objects' prefabs for now, as slot objects of the slums' own. */
+	void MakeSlotObjects(ULevelTileSet& Set)
+	{
+		Set.SlotObjects.Reset();
+		const ULevelTileSet* Grey = LoadObject<ULevelTileSet>(nullptr, *FString::Printf(TEXT("%s/Tiles/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"), LevelGenContent::Root));
+		for (const FLevelSlotObjectEntry& Entry : Grey ? Grey->SlotObjects : TArray<FLevelSlotObjectEntry>())
+		{
+			if (Entry.Object)
+			{
+				Set.AddSlotObject(LevelTilesContent::MakeSlotObject(SlumsContent::AssetPath(TEXT("Tiles/DA_Slot_Slums_")), Entry.Object->Kind, Entry.Object->Prefab));
+			}
+		}
+	}
+
 	void LogIssues(const UObject& Asset, const TArray<FLevelTileIssue>& Issues, int32& Errors)
 	{
 		for (const FLevelTileIssue& Issue : Issues)
@@ -57,6 +71,7 @@ bool SlumsContent::Apply()
 	AddDecorTiles(Tiles);
 	AddCoreTiles(Tiles);
 	GroupTilesByRole(*Set, Tiles);
+	MakeSlotObjects(*Set);
 	HudAssetPackages::Save(*Set);
 
 	int32 Errors = 0;

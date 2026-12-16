@@ -83,10 +83,13 @@ bool FSlumsSetValidTest::RunTest(const FString& Parameters)
 	}
 	for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
 		ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::Door,
-		ELevelTileRole::ElevatorCab, ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton,
-		ELevelTileRole::PuzzleLamps, ELevelTileRole::Mechanism, ELevelTileRole::ShopOffer})
+		ELevelTileRole::ElevatorCab, ELevelTileRole::ShopOffer})
 	{
 		TestTrue(FString::Printf(TEXT("A tile of role %d"), static_cast<int32>(Role)), Roles.Contains(Role));
+	}
+	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
+	{
+		TestTrue(TEXT("A slot object: ") + LevelSlotObjects::GetKindName(Kind), LevelSlotObjects::HasObject(*Set, Kind));
 	}
 	return true;
 }

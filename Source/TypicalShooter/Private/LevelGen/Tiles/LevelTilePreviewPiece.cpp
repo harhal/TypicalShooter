@@ -44,11 +44,6 @@ namespace LevelTilePreviewPiecePrivate
 		case ELevelTileRole::Floor:
 		case ELevelTileRole::Pillar:
 		case ELevelTileRole::ElevatorCab:
-		case ELevelTileRole::PuzzleTarget:
-		case ELevelTileRole::PuzzleDestructible:
-		case ELevelTileRole::PuzzleButton:
-		case ELevelTileRole::PuzzleLamps:
-		case ELevelTileRole::Mechanism:
 		case ELevelTileRole::ShopOffer:
 			return false;
 		default:
@@ -73,11 +68,6 @@ FLevelRoomPiece LevelTilePreviewPiece::Make(const ELevelTileRole Role, const ELe
 	case ELevelTileRole::SpawnPoint:
 	case ELevelTileRole::RewardPoint:
 	case ELevelTileRole::ElevatorCab:
-	case ELevelTileRole::PuzzleTarget:
-	case ELevelTileRole::PuzzleDestructible:
-	case ELevelTileRole::PuzzleButton:
-	case ELevelTileRole::PuzzleLamps:
-	case ELevelTileRole::Mechanism:
 	case ELevelTileRole::ShopOffer:
 		Piece.Kind = ELevelRoomPieceKind::Floor; break;
 	case ELevelTileRole::Doorway: Piece.Kind = ELevelRoomPieceKind::Doorway; Piece.Door = 0; break;

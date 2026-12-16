@@ -17,6 +17,7 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
+#include "LevelGen/Tiles/LevelSlotKind.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Materials/Material.h"
@@ -323,7 +324,7 @@ namespace RunContentImpl
 	}
 }
 
-TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> RunContent::MakePuzzlePrefabs()
+TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> RunContent::MakePuzzlePrefabs()
 {
 	using namespace RunContentImpl;
 	UMaterial* Surface = MakeThemeMaterial();

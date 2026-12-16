@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelTileSet.generated.h"
 
@@ -45,6 +46,12 @@ public:
 	/** Role-specific candidates and weights. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tiles")
 	TArray<FLevelTileSetRole> Roles;
+
+	/** What stands in the slots of the rooms' tiles, doors and cores (BiomeSettings R18). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slots", meta = (TitleProperty = "Object"))
+	TArray<FLevelSlotObjectEntry> SlotObjects;
+
+	void AddSlotObject(const ULevelSlotObject* Object, float Weight = 1.f);
 
 	/** Adds a tile to the group for its role. */
 	void AddTile(const ULevelTile* Tile, float Weight = 1.f);

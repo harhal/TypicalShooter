@@ -16,6 +16,7 @@
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
@@ -70,11 +71,6 @@ namespace LevelTilesContentImpl
 		Tiles.Add(MakeTile(TEXT("Pillar"), ELevelTileRole::Pillar, TSoftClassPtr<AActor>(ALevelCover::StaticClass())));
 		Tiles.Add(MakeTile(TEXT("Door"), ELevelTileRole::Door, TSoftClassPtr<AActor>(ALevelDoor::StaticClass())));
 		Tiles.Add(MakeTile(TEXT("ElevatorCab"), ELevelTileRole::ElevatorCab, TSoftClassPtr<AActor>(ALevelElevatorCab::StaticClass())));
-		for (const TPair<ELevelTileRole, TSoftClassPtr<AActor>>& Piece : Pieces.PuzzlePieces)
-		{
-			Tiles.Add(MakeTile(StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Piece.Key)), Piece.Key, Piece.Value));
-		}
-		Tiles.Add(MakeTile(TEXT("Mechanism"), ELevelTileRole::Mechanism, TSoftClassPtr<AActor>(ALevelMechanism::StaticClass())));
 		Tiles.Add(MakeTile(TEXT("ShopOffer"), ELevelTileRole::ShopOffer, TSoftClassPtr<AActor>(ALevelShopOffer::StaticClass())));
 		return Tiles;
 	}
@@ -193,6 +189,12 @@ ULevelTileSet* LevelTilesContent::MakeGreySet(const FLevelGreyPieces& Pieces)
 	TArray<TObjectPtr<const ULevelTile>> Tiles = MakeTiles(Pieces);
 	AddStageBTiles(Tiles);
 	Set->Roles = GroupTilesByRole(Tiles);
+	Set->SlotObjects.Reset();
+	for (const TPair<ELevelSlotKind, TSoftClassPtr<AActor>>& Piece : Pieces.PuzzlePieces)
+	{
+		Set->AddSlotObject(LevelTilesContent::MakeSlotObject(AssetPath(TEXT("DA_Slot_")), Piece.Key, Piece.Value));
+	}
+	Set->AddSlotObject(LevelTilesContent::MakeSlotObject(AssetPath(TEXT("DA_Slot_")), ELevelSlotKind::Mechanism, TSoftClassPtr<AActor>(ALevelMechanism::StaticClass())));
 	HudAssetPackages::Save(*Set);
 	return Set;
 }
@@ -203,7 +205,6 @@ namespace LevelTilesContentImpl
 	bool IsPlacedIn(const ELevelTileRole Role, const ELevelRoomKind Kind)
 	{
 		const bool bArena = Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena;
-		const bool bCorridor = Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal; // the corridor style's kind is either
 		switch (Role)
 		{
 		case ELevelTileRole::Cover:
@@ -213,12 +214,6 @@ namespace LevelTilesContentImpl
 		case ELevelTileRole::RewardPoint:
 		case ELevelTileRole::Core:
 			return bArena || Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::Shop;
-		case ELevelTileRole::PuzzleTarget:
-		case ELevelTileRole::PuzzleDestructible:
-		case ELevelTileRole::PuzzleButton:
-		case ELevelTileRole::PuzzleLamps:
-		case ELevelTileRole::Mechanism:
-			return bArena || bCorridor;
 		case ELevelTileRole::ShopOffer:
 			return Kind == ELevelRoomKind::Shop;
 		case ELevelTileRole::ElevatorCab:
@@ -227,6 +222,15 @@ namespace LevelTilesContentImpl
 			return true;
 		}
 	}
+}
+
+const ULevelSlotObject* LevelTilesContent::MakeSlotObject(const FString& Prefix, const ELevelSlotKind Kind, const TSoftClassPtr<AActor>& Prefab)
+{
+	ULevelSlotObject* Object = HudAssetPackages::FindOrCreate<ULevelSlotObject>(Prefix + LevelSlotObjects::GetKindName(Kind));
+	Object->Kind = Kind;
+	Object->Prefab = Prefab;
+	HudAssetPackages::Save(*Object);
+	return Object;
 }
 
 ULevelTileSet* LevelTilesContent::MakeElevatorSet(const ULevelTileSet& Base, const FString& Path)
@@ -263,6 +267,9 @@ ULevelTileSet* LevelTilesContent::MakeStyleSet(const ULevelTileSet& Base, const 
 {
 	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(Path);
 	Set->Roles = Base.Roles;
+	// Puzzles and mechanisms are in arenas and corridors only.
+	const bool bHosts = Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena || Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal;
+	Set->SlotObjects = bHosts ? Base.SlotObjects : TArray<FLevelSlotObjectEntry>();
 	for (FLevelTileSetRole& Group : Set->Roles)
 	{
 		if (Group.Role != ELevelTileRole::Core)

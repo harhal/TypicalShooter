@@ -9,8 +9,8 @@
 #include "Engine/SCS_Node.h"
 #include "Engine/SimpleConstructionScript.h"
 #include "Kismet2/KismetEditorUtilities.h"
-#include "LevelGen/Tiles/LevelTriggerSlotComponent.h"
-#include "LevelGen/Tiles/LevelTriggerSlots.h"
+#include "LevelGen/Tiles/LevelSlotComponent.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 #include "ShootingTestFixture.h"
 #include "UObject/Package.h"
 
@@ -32,8 +32,8 @@ namespace PuzzleSlotsCollectTest
 
 	USCS_Node* AddSlot(UBlueprint& Blueprint, const FName Name, const FTransform& Relative, const int32 Kinds)
 	{
-		USCS_Node* Node = AddNode(Blueprint, ULevelTriggerSlotComponent::StaticClass(), Name, Relative);
-		CastChecked<ULevelTriggerSlotComponent>(Node->ComponentTemplate)->Kinds = Kinds;
+		USCS_Node* Node = AddNode(Blueprint, ULevelSlotComponent::StaticClass(), Name, Relative);
+		CastChecked<ULevelSlotComponent>(Node->ComponentTemplate)->Kinds = Kinds;
 		return Node;
 	}
 
@@ -48,9 +48,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPuzzleSlotsCollectTest, "TypicalShooter.Puzzle
 bool FPuzzleSlotsCollectTest::RunTest(const FString& Parameters)
 {
 	using namespace PuzzleSlotsCollectTest;
-	const int32 TargetButton = ULevelTriggerSlotComponent::MakeKinds({EArenaTriggerKind::Target, EArenaTriggerKind::Button});
-	const int32 Destructible = ULevelTriggerSlotComponent::MakeKinds({EArenaTriggerKind::Destructible});
-	const int32 Button = ULevelTriggerSlotComponent::MakeKinds({EArenaTriggerKind::Button});
+	const int32 TargetButton = ULevelSlotComponent::MakeKinds({ELevelSlotKind::Target, ELevelSlotKind::Button});
+	const int32 Destructible = ULevelSlotComponent::MakeKinds({ELevelSlotKind::Destructible});
+	const int32 Button = ULevelSlotComponent::MakeKinds({ELevelSlotKind::Button});
 
 	// Base: root > body (moved, turned) > slot; a slot on the root.
 	UBlueprint* Base = MakeBlueprint(AActor::StaticClass(), TEXT("BP_SlotBase"));
@@ -69,18 +69,18 @@ bool FPuzzleSlotsCollectTest::RunTest(const FString& Parameters)
 	Derived->SimpleConstructionScript->AddNode(Inherited);
 	FKismetEditorUtilities::CompileBlueprint(Derived);
 
-	const TArray<FLevelTileTriggerSlot> Slots = LevelTriggerSlots::Collect(Derived->GeneratedClass);
+	const TArray<FLevelTileSlot> Slots = LevelSlots::Collect(Derived->GeneratedClass);
 	TestEqual(TEXT("All three slots"), Slots.Num(), 3);
-	TestTrue(TEXT("A plain actor class has none"), LevelTriggerSlots::Collect(AActor::StaticClass()).IsEmpty());
+	TestTrue(TEXT("A plain actor class has none"), LevelSlots::Collect(AActor::StaticClass()).IsEmpty());
 
 	ShootingTest::FWorldFixture Fixture;
 	const AActor* Spawned = Fixture.World->SpawnActor<AActor>(Derived->GeneratedClass, FTransform::Identity);
-	TArray<ULevelTriggerSlotComponent*> Components;
+	TArray<ULevelSlotComponent*> Components;
 	Spawned->GetComponents(Components);
 	TestEqual(TEXT("The spawned prefab has three slots"), Components.Num(), 3);
-	for (const ULevelTriggerSlotComponent* Component : Components)
+	for (const ULevelSlotComponent* Component : Components)
 	{
-		const FLevelTileTriggerSlot* Read = Slots.FindByPredicate([Component](const FLevelTileTriggerSlot& Slot) { return Slot.Kinds == Component->Kinds; });
+		const FLevelTileSlot* Read = Slots.FindByPredicate([Component](const FLevelTileSlot& Slot) { return Slot.Kinds == Component->Kinds; });
 		if (TestNotNull(*FString::Printf(TEXT("Slot %s is read"), *Component->GetName()), Read))
 		{
 			TestTrue(*FString::Printf(TEXT("%s: same place"), *Component->GetName()),

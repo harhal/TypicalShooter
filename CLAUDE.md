@@ -372,7 +372,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   arena's base one (upgraded reward / reward room / bonus elevator) is opened by a puzzle (`FLevelArenaPuzzle`: kind
   `EArenaPuzzleKind`, trigger count, time limit, follow-up wave / boss — rolled by `ArenaPuzzles::Roll` from
   `FLevelRoomsParams::Puzzles`; the rarity step comes from the difficulty + follow-up, `ArenaPuzzles::GetRewardStep`, numbers in `FLevelRoomsParams::RaritySteps.Puzzle`).
-  Triggers go to puzzle slots (`ULevelTriggerSlotComponent`) of any placed tile, cover or core of the block (the builder's
+  Triggers go to puzzle slots (`ULevelSlotComponent`) of any placed tile, cover or core of the block (the builder's
   `PlanPuzzleSlots` + pure `PuzzleSlotPlanner` — doc `PuzzleSlots.md`): `AArenaTargetTrigger` (any hit),
   `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style,
   replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
@@ -396,8 +396,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   (an `AItemsContainer`: junk on the full price inside → replaced by its goods once), stocked by
   `ULevelShopStyle` (an item from the biome `LootTable`, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
 - **Level tiles** (`Public|Private/LevelGen/Tiles/`, `LevelGen/Rooms/LevelPieceSpawner*`, doc `Docs/Features/LevelTiles.md`):
-  every static piece of the rooms has a tile role `ELevelTileRole` (19 roles; doors / cabs / exits / cover / puzzle triggers and lamps / mechanisms / shop offers need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
-  `ULevelTile` = role + prefab; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
+  every static piece of the rooms has a tile role `ELevelTileRole` (14 roles; doors / cabs / exits / cover / shop offers need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
+  `ULevelTile` = role + prefab; puzzle triggers / lamps / mechanisms are no tiles but `ULevelSlotObject`s (`ELevelSlotKind` + prefab, `ULevelTileSet::SlotObjects`) standing in `ULevelSlotComponent` slots; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
   its own set; `LevelTiles::Pick` (weighted, seed = level seed + piece index: same on clients). Looks: the biome's
   `ULevelTheme` (`ThemeMaterial` + `FLevelThemeColors` into `Theme.*`, sky, lamps) and per-role
   `MaterialOverrides` of the room style (`LevelRoomStyles::GetMaterial`).

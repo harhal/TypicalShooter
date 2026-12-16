@@ -9,6 +9,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
+#include "LevelGen/Tiles/LevelSlotKind.h"
 #include "LevelGen/Tiles/LevelTile.h"
 
 namespace ArenaPuzzlesContentImpl
@@ -24,13 +25,13 @@ namespace ArenaPuzzlesContentImpl
 	}
 }
 
-TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> ArenaPuzzlesContent::Make(UMaterialInterface* Decor, UMaterialInterface* Lit)
+TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> ArenaPuzzlesContent::Make(UMaterialInterface* Decor, UMaterialInterface* Lit)
 {
 	using namespace ArenaPuzzlesContentImpl;
-	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> Pieces;
-	Pieces.Emplace(ELevelTileRole::PuzzleTarget, MakeTrigger<AArenaTargetTrigger>(TEXT("BP_PuzzleTrigger_Target"), Decor, Lit));
-	Pieces.Emplace(ELevelTileRole::PuzzleDestructible, MakeTrigger<AArenaDestructibleTrigger>(TEXT("BP_PuzzleTrigger_Destructible"), Decor, Lit));
-	Pieces.Emplace(ELevelTileRole::PuzzleButton, MakeTrigger<AArenaButtonTrigger>(TEXT("BP_PuzzleTrigger_Button"), Decor, Lit));
+	TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> Pieces;
+	Pieces.Emplace(ELevelSlotKind::Target, MakeTrigger<AArenaTargetTrigger>(TEXT("BP_PuzzleTrigger_Target"), Decor, Lit));
+	Pieces.Emplace(ELevelSlotKind::Destructible, MakeTrigger<AArenaDestructibleTrigger>(TEXT("BP_PuzzleTrigger_Destructible"), Decor, Lit));
+	Pieces.Emplace(ELevelSlotKind::Button, MakeTrigger<AArenaButtonTrigger>(TEXT("BP_PuzzleTrigger_Button"), Decor, Lit));
 	UClass* Lamps = LevelGenContent::MakePrefab<AArenaPuzzle>(TEXT("BP_ArenaPuzzle"), [](AArenaPuzzle& Puzzle)
 	{
 		// Lamps: the indicator's own material in the interactive colour (StateIndicators R3a).
@@ -38,7 +39,7 @@ TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> ArenaPuzzlesContent::Make(U
 		Puzzle.LampScale = FVector(0.35f);
 		Puzzle.LampSpacing = 60.f;
 	});
-	Pieces.Emplace(ELevelTileRole::PuzzleLamps, TSoftClassPtr<AActor>(Lamps));
+	Pieces.Emplace(ELevelSlotKind::Lamps, TSoftClassPtr<AActor>(Lamps));
 	return Pieces;
 }
 

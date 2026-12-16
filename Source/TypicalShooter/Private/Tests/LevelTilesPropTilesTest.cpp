@@ -1,4 +1,4 @@
-// Puzzle triggers and lamps, mechanisms and shop offers are tiles of the room's set (BiomeSettings R13). Bare world.
+// Puzzle triggers and lamps, mechanisms are slot objects of the room's set, shop offers its tiles (BiomeSettings R13, R18). Bare world.
 
 #include "Misc/AutomationTest.h"
 
@@ -13,16 +13,16 @@
 
 namespace LevelTilesPropTilesTest
 {
-	/** Every style's tiles of the props are the test classes. */
+	/** Every style's props are the test classes. */
 	ULevelBiome* MakeBiome()
 	{
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
 		PuzzleSlotsTestDecor::AddSlotDecor(*Biome);
 		for (const ULevelRoomStyle* Style : LevelBiomeTest::GetStyles(*Biome))
 		{
-			LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::PuzzleButton, ALevelTileTestButton::StaticClass());
-			LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::PuzzleLamps, ALevelTileTestLamps::StaticClass());
-			LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::Mechanism, ALevelTileTestMechanism::StaticClass());
+			LevelBiomeTest::ReplaceSlotObject(*Style, ELevelSlotKind::Button, ALevelTileTestButton::StaticClass());
+			LevelBiomeTest::ReplaceSlotObject(*Style, ELevelSlotKind::Lamps, ALevelTileTestLamps::StaticClass());
+			LevelBiomeTest::ReplaceSlotObject(*Style, ELevelSlotKind::Mechanism, ALevelTileTestMechanism::StaticClass());
 			LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::ShopOffer, ALevelTileTestOffer::StaticClass());
 		}
 		return Biome;

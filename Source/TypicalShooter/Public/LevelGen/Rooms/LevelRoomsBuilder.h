@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Enemies/EnemyWaveSpawner.h"
+#include "LevelGen/Tiles/LevelSlotKind.h"
 #include "LevelGen/LevelParams.h"
 #include "LevelGen/LevelThemeColors.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
@@ -186,8 +187,12 @@ private:
 	 * Index = the actor's number among those of its role: the pick's seed.
 	 */
 	UClass* PickActorTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style, int32 Index);
+
+	/** Prefab of a slot object of Kind from Style's set (BiomeSettings R18), by weight from the level's seed and Index; null +
+	 *  a warning without one. */
+	UClass* PickSlotObject(ELevelSlotKind Kind, const ULevelRoomStyle* Style, int32 Index);
 	/** The Mechanism tile of Layout.Mechanisms[Index], of the block it stands in. */
-	UClass* PickMechanismTile(int32 Index);
+	UClass* PickMechanism(int32 Index);
 	/** Layout.Rewards[Index] for an arena or a bonus elevator to activate. */
 	struct FLevelArenaReward MakeReward(int32 Index) const;
 	/** What the mechanisms' tiles take -> the layout's spots (the rewards' rarity counts it). */
@@ -323,6 +328,9 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelCover>> Covers;
+
+	/** Slot kinds PickSlotObject has warned about for this build. */
+	TSet<ELevelSlotKind> ReportedMissingObjects;
 
 	/** Roles ReportMissingTile has warned about for this build. */
 	TSet<ELevelTileRole> ReportedMissingTiles;

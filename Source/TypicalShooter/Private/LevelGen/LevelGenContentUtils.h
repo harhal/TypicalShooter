@@ -52,12 +52,14 @@ class ULevelBiome;
 class ULevelCoreTile;
 class ULevelRoomStyle;
 class ULevelTheme;
+class ULevelSlotObject;
 class ULevelTile;
 class ULevelTileSet;
 class UMaterialInterface;
 class URunDefinition;
 enum class ELevelRoomKind : uint8;
 enum class ELevelTileRole : uint8;
+enum class ELevelSlotKind : uint8;
 
 /** The grey box room pieces (LevelRooms R14, R21) the grey tiles are made of. */
 struct FLevelGreyPieces
@@ -66,7 +68,7 @@ struct FLevelGreyPieces
 	/** Elevator, wall, doorway and chamfer pieces. */
 	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> Pieces;
 	/** The puzzles' triggers and lamps (RunContent::MakePuzzlePrefabs). */
-	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> PuzzlePieces;
+	TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> PuzzlePieces;
 	/** A stronger BP_Enemy: the bonus elevators' boss. */
 	UClass* Boss = nullptr;
 };
@@ -92,7 +94,7 @@ namespace LevelRoomsContent
 namespace RunContent
 {
 	/** The theme material and the puzzle prefabs in it: before the grey set, whose tiles they are. */
-	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> MakePuzzlePrefabs();
+	TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> MakePuzzlePrefabs();
 
 	/**
 	 * Over the test biome: the theme material, themes, the grey room styles (arena styles with grey box decor and their
@@ -108,6 +110,9 @@ namespace LevelTilesContent
 	/** The elevator set at Path (default: Tiles/DA_TileSet_Elevator_Grey) adds the location transition tile DA_Tile_Exit to
 	 *  the shared structural tiles (no cores). */
 	ULevelTileSet* MakeElevatorSet(const ULevelTileSet& Base, const FString& Path = FString());
+
+	/** A slot object (BiomeSettings R18): <Prefix><Kind>, e.g. Tiles/DA_Slot_Button. */
+	const ULevelSlotObject* MakeSlotObject(const FString& Prefix, ELevelSlotKind Kind, const TSoftClassPtr<AActor>& Prefab);
 
 	/** The grey catalogue entry whose class is (or is a parent of, for the dressed slums cores) the core's prefab. */
 	TOptional<FLevelGreyCoreEntry> FindGreyCore(const ULevelCoreTile& Core);
@@ -133,8 +138,8 @@ namespace SlumsContent
 
 namespace ArenaPuzzlesContent
 {
-	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) and the puzzle prefab BP_ArenaPuzzle (lamp size), by tile role. */
-	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> Make(UMaterialInterface* Decor, UMaterialInterface* Lit);
+	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) and the puzzle prefab BP_ArenaPuzzle (lamp size), by slot kind. */
+	TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> Make(UMaterialInterface* Decor, UMaterialInterface* Lit);
 }
 
 #endif

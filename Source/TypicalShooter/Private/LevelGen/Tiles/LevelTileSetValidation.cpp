@@ -59,6 +59,14 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 			}
 		}
 	}
+	for (const FLevelSlotObjectEntry& Entry : Set.SlotObjects)
+	{
+		Empty += Entry.Object ? 0 : 1;
+		if (Entry.Object && Entry.Weight <= 0.f)
+		{
+			Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s has weight 0 and is never picked."), *Entry.Object->GetName())});
+		}
+	}
 	if (Empty > 0)
 	{
 		Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%d empty entries in role groups."), Empty)});
@@ -93,10 +101,15 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 		Roles.Add(ELevelTileRole::ElevatorCab);
 	}
 	// Reward rooms hang off arenas and corridors: both host puzzles and mechanisms.
-	if (Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>())
+	TArray<FLevelTileIssue> Issues;
+	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 	{
-		Roles.Append({ELevelTileRole::PuzzleTarget, ELevelTileRole::PuzzleDestructible, ELevelTileRole::PuzzleButton, ELevelTileRole::PuzzleLamps,
-			ELevelTileRole::Mechanism});
+		const bool bUsed = Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>();
+		if (bUsed && !LevelSlotObjects::HasObject(*Style.TileSet, Kind))
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: no usable %s slot object in %s; its slots stay empty."),
+				*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName())});
+		}
 	}
 	if (Style.IsA<ULevelShopStyle>())
 	{
@@ -107,7 +120,6 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 		// Arenas and reward rooms: rewards are given out at reward points (R17); a bonus elevator's by its exit.
 		Roles.Add(ELevelTileRole::RewardPoint);
 	}
-	TArray<FLevelTileIssue> Issues;
 	if (const ULevelArenaStyle* Arena = Cast<ULevelArenaStyle>(&Style))
 	{
 		// Only arenas fight, and every arena does: enemies come from the spawn tiles (BiomeSettings R6a, R6b).

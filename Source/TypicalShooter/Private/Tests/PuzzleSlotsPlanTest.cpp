@@ -6,7 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelGen/Rooms/Puzzles/PuzzleSlotPlan.h"
-#include "LevelGen/Tiles/LevelTriggerSlotComponent.h"
+#include "LevelGen/Tiles/LevelSlotComponent.h"
 
 namespace PuzzleSlotsPlanTest
 {
@@ -19,12 +19,12 @@ namespace PuzzleSlotsPlanTest
 		return Result;
 	}
 
-	FLevelTileTriggerSlot Slot(const std::initializer_list<EArenaTriggerKind> Kinds, const FVector& At = FVector(-50.0, 0.0, 100.0))
+	FLevelTileSlot Slot(const std::initializer_list<ELevelSlotKind> Kinds, const FVector& At = FVector(-50.0, 0.0, 100.0))
 	{
-		return {FTransform(At), ULevelTriggerSlotComponent::MakeKinds(Kinds)};
+		return {FTransform(At), ULevelSlotComponent::MakeKinds(Kinds)};
 	}
 
-	FPuzzleSlotCarrier Carrier(const int32 Q, const TArray<FLevelTileTriggerSlot>& Slots, const bool bDecor)
+	FPuzzleSlotCarrier Carrier(const int32 Q, const TArray<FLevelTileSlot>& Slots, const bool bDecor)
 	{
 		FPuzzleSlotCarrier Result;
 		Result.Transform = FTransform(FVector(1000.0 * Q, 0.0, 0.0));
@@ -51,9 +51,9 @@ bool FPuzzleSlotsPlanAssignTest::RunTest(const FString& Parameters)
 	using namespace PuzzleSlotsPlanTest;
 	// Cell 0: a pillar with two button slots; cell 1: decor with a button + target slot; cell 2: a niche with a target slot.
 	const TArray<FPuzzleSlotCarrier> Carriers = {
-		Carrier(0, {Slot({EArenaTriggerKind::Button}), Slot({EArenaTriggerKind::Button}, FVector(50.0, 0.0, 100.0))}, false),
-		Carrier(1, {Slot({EArenaTriggerKind::Button, EArenaTriggerKind::Target})}, true),
-		Carrier(2, {Slot({EArenaTriggerKind::Target})}, false)};
+		Carrier(0, {Slot({ELevelSlotKind::Button}), Slot({ELevelSlotKind::Button}, FVector(50.0, 0.0, 100.0))}, false),
+		Carrier(1, {Slot({ELevelSlotKind::Button, ELevelSlotKind::Target})}, true),
+		Carrier(2, {Slot({ELevelSlotKind::Target})}, false)};
 	FRandomStream Random(3);
 	const FPuzzleSlotPlan Plan = PuzzleSlotPlanner::Plan(Carriers, {}, {{EArenaTriggerKind::Button, 2}, {EArenaTriggerKind::Target, 2}}, Random);
 	if (!TestEqual(TEXT("A pick list per need"), Plan.Triggers.Num(), 2))
@@ -81,12 +81,12 @@ bool FPuzzleSlotsPlanSupplyTest::RunTest(const FString& Parameters)
 {
 	using namespace PuzzleSlotsPlanTest;
 	// One destructible slot on a pillar; four plain decor; a pillar without slots.
-	TArray<FPuzzleSlotCarrier> Carriers = {Carrier(0, {Slot({EArenaTriggerKind::Destructible})}, false), Carrier(5, {}, false)};
+	TArray<FPuzzleSlotCarrier> Carriers = {Carrier(0, {Slot({ELevelSlotKind::Destructible})}, false), Carrier(5, {}, false)};
 	for (int32 Q = 1; Q <= 4; ++Q)
 	{
 		Carriers.Add(Carrier(Q, {}, true));
 	}
-	const TArray<FPuzzleSlotDecorOption> Options = {{{Slot({EArenaTriggerKind::Button})}, 1.f}, {{Slot({EArenaTriggerKind::Destructible})}, 1.f}};
+	const TArray<FPuzzleSlotDecorOption> Options = {{{Slot({ELevelSlotKind::Button})}, 1.f}, {{Slot({ELevelSlotKind::Destructible})}, 1.f}};
 	FRandomStream Random(11);
 	const FPuzzleSlotPlan Plan = PuzzleSlotPlanner::Plan(Carriers, Options, {{EArenaTriggerKind::Destructible, 3}}, Random);
 	TestEqual(TEXT("Three destructibles"), CountPicks(Plan), 3);
@@ -102,7 +102,7 @@ bool FPuzzleSlotsPlanSupplyTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("No options: as many as there are slots"), CountPicks(Fewer), 1);
 
 	// A decor carrier whose slot already took a trigger is not swapped.
-	const TArray<FPuzzleSlotCarrier> Busy = {Carrier(1, {Slot({EArenaTriggerKind::Button})}, true)};
+	const TArray<FPuzzleSlotCarrier> Busy = {Carrier(1, {Slot({ELevelSlotKind::Button})}, true)};
 	FRandomStream Busier(2);
 	const FPuzzleSlotPlan Kept = PuzzleSlotPlanner::Plan(Busy, Options, {{EArenaTriggerKind::Button, 1}, {EArenaTriggerKind::Destructible, 1}}, Busier);
 	TestEqual(TEXT("The button keeps its decor"), Kept.Swapped.Num(), 0);
@@ -117,7 +117,7 @@ bool FPuzzleSlotsPlanStableTest::RunTest(const FString& Parameters)
 	TArray<FPuzzleSlotCarrier> Carriers;
 	for (int32 Q = 0; Q < 8; ++Q)
 	{
-		Carriers.Add(Carrier(Q, {Slot({EArenaTriggerKind::Target, EArenaTriggerKind::Button})}, Q % 2 == 0));
+		Carriers.Add(Carrier(Q, {Slot({ELevelSlotKind::Target, ELevelSlotKind::Button})}, Q % 2 == 0));
 	}
 	const TArray<FPuzzleSlotNeed> Needs = {{EArenaTriggerKind::Target, 3}, {EArenaTriggerKind::Button, 2}};
 	auto Describe = [&](const int32 Seed)

@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LevelBiomeTestFixture.h"
-#include "LevelGen/Tiles/LevelTriggerSlotComponent.h"
+#include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "PuzzleSlotsTestDecor.generated.h"
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -17,15 +17,15 @@ public:
 	APuzzleSlotsTestDecor()
 	{
 		RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-		Slot = CreateDefaultSubobject<ULevelTriggerSlotComponent>(TEXT("Slot"));
+		Slot = CreateDefaultSubobject<ULevelSlotComponent>(TEXT("Slot"));
 		Slot->SetupAttachment(RootComponent);
 		Slot->SetRelativeLocation(FVector(-30.0, 0.0, 80.0));
 		Slot->SetRelativeRotation(FRotator(0.0, 180.0, 0.0));
-		Slot->Kinds = ULevelTriggerSlotComponent::MakeKinds({EArenaTriggerKind::Target, EArenaTriggerKind::Destructible, EArenaTriggerKind::Button});
+		Slot->Kinds = ULevelSlotComponent::MakeKinds({ELevelSlotKind::Target, ELevelSlotKind::Destructible, ELevelSlotKind::Button});
 	}
 
 	UPROPERTY()
-	TObjectPtr<ULevelTriggerSlotComponent> Slot;
+	TObjectPtr<ULevelSlotComponent> Slot;
 };
 
 #if WITH_DEV_AUTOMATION_TESTS

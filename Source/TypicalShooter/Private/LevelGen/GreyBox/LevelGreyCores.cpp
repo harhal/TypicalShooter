@@ -3,12 +3,12 @@
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
-#include "LevelGen/Tiles/LevelTriggerSlotComponent.h"
+#include "LevelGen/Tiles/LevelSlotComponent.h"
 
 namespace LevelGreyCoresImpl
 {
-	const TArray<EArenaTriggerKind> ShotKinds = {EArenaTriggerKind::Target, EArenaTriggerKind::Destructible};
-	const TArray<EArenaTriggerKind> AllKinds = {EArenaTriggerKind::Target, EArenaTriggerKind::Destructible, EArenaTriggerKind::Button};
+	const TArray<ELevelSlotKind> ShotKinds = {ELevelSlotKind::Target, ELevelSlotKind::Destructible};
+	const TArray<ELevelSlotKind> AllKinds = {ELevelSlotKind::Target, ELevelSlotKind::Destructible, ELevelSlotKind::Button};
 
 	double YawOf(const FVector& Direction)
 	{
@@ -59,16 +59,16 @@ void ALevelGreyCore::AddSpawnPoint(const FName Name, const FVector& Location)
 	Point->SetRelativeLocation(Location);
 }
 
-void ALevelGreyCore::AddSlot(const FName Name, const FVector& Location, const double Yaw, const TArray<EArenaTriggerKind>& Kinds)
+void ALevelGreyCore::AddSlot(const FName Name, const FVector& Location, const double Yaw, const TArray<ELevelSlotKind>& Kinds)
 {
-	ULevelTriggerSlotComponent* Slot = CreateDefaultSubobject<ULevelTriggerSlotComponent>(Name);
+	ULevelSlotComponent* Slot = CreateDefaultSubobject<ULevelSlotComponent>(Name);
 	Slot->SetupAttachment(RootComponent);
 	Slot->SetRelativeLocation(Location);
 	Slot->SetRelativeRotation(FRotator(0.0, Yaw, 0.0));
 	Slot->Kinds = 0;
-	for (const EArenaTriggerKind Kind : Kinds)
+	for (const ELevelSlotKind Kind : Kinds)
 	{
-		Slot->Kinds |= ULevelTriggerSlotComponent::MakeKinds({Kind});
+		Slot->Kinds |= ULevelSlotComponent::MakeKinds({Kind});
 	}
 }
 
@@ -161,7 +161,7 @@ ALevelGreyCoreAccounting::ALevelGreyCoreAccounting()
 	for (int32 Index = 0; Index < 2; ++Index)
 	{
 		AddSlot(*FString::Printf(TEXT("Button%d"), Index), GetCellOffset(Index, 0) - Along() * 45.0 + FVector(0.0, 0.0, 80.0),
-			YawOf(-Along()), {EArenaTriggerKind::Button, EArenaTriggerKind::Target});
+			YawOf(-Along()), {ELevelSlotKind::Button, ELevelSlotKind::Target});
 	}
 }
 

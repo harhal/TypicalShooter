@@ -15,21 +15,10 @@
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 
 namespace LevelRoomsBuilderPuzzles
 {
-	/** The tile role of a kind's triggers; mechanisms are no triggers of their own. */
-	ELevelTileRole GetTriggerRole(const EArenaTriggerKind Kind)
-	{
-		switch (Kind)
-		{
-		case EArenaTriggerKind::Target: return ELevelTileRole::PuzzleTarget;
-		case EArenaTriggerKind::Destructible: return ELevelTileRole::PuzzleDestructible;
-		default: return ELevelTileRole::PuzzleButton;
-		}
-	}
-
 	/** The door between a dead end room holding Cell and its arena; INDEX_NONE if none. */
 	int32 FindDeadEndDoor(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const int32 Arena)
 	{
@@ -85,9 +74,9 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 	const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
 	const EArenaTriggerKind Kind = ArenaPuzzles::GetTriggerKind(Spot.Spec.Kind);
 	const ULevelRoomStyle* Style = GetRoomStyle(Spot.Block);
-	UClass* Class = PickActorTile(ELevelTileRole::PuzzleLamps, Style, Index);
+	UClass* Class = PickSlotObject(ELevelSlotKind::Lamps, Style, Index);
 	// A puzzle without its triggers could not be solved: none then.
-	if (!Class || (Kind != EArenaTriggerKind::Mechanism && !PickActorTile(LevelRoomsBuilderPuzzles::GetTriggerRole(Kind), Style, 0)))
+	if (!Class || (Kind != EArenaTriggerKind::Mechanism && !PickSlotObject(LevelSlotObjects::FromTrigger(Kind), Style, 0)))
 	{
 		return nullptr;
 	}
@@ -124,7 +113,7 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Kind, const FTransform& Transform, const int32 Block)
 {
 	const ULevelArenaStyle* Style = GetArenaStyle(Block);
-	UClass* Class = PickActorTile(LevelRoomsBuilderPuzzles::GetTriggerRole(Kind), GetRoomStyle(Block), PuzzleTriggers.Num());
+	UClass* Class = PickSlotObject(LevelSlotObjects::FromTrigger(Kind), GetRoomStyle(Block), PuzzleTriggers.Num());
 	if (!Class)
 	{
 		return nullptr;
