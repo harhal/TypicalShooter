@@ -133,7 +133,7 @@ namespace LevelRoomZonesImpl
 			{
 				continue;
 			}
-			const bool bFits = Height == ELevelRoomHeight::TwoLayer ? LevelRooms::RaiseArena(Layout, Arena, Raise) : HasFreeAbove(Layout, Layout.Blocks[Arena]);
+			const bool bFits = Height == ELevelRoomHeight::TwoLayer ? LevelRooms::RaiseArena(Layout, Arena, Params.TwoLayer, Raise) : HasFreeAbove(Layout, Layout.Blocks[Arena]);
 			if (bFits)
 			{
 				return Arena;

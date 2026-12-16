@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: the run (Run R2-R5, R7, R8) — the first level's biome and level, the exits' next level parameters,
+// ALevelRoomsBuilder: the run (Run R2-R5, R7, R8) — the first level's biome, level and shape, the exits' next level parameters,
 // the loot and enemy level, the run's end and the next run.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -6,6 +6,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
+#include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
 #include "TypicalShooter.h"
@@ -18,6 +19,10 @@ const FRunLevel* ALevelRoomsBuilder::GetRunLevel(const int32 Index) const
 void ALevelRoomsBuilder::StartRun()
 {
 	const FRunLevel* First = GetRunLevel(0);
+	if (const ULevelLayoutProfile* Profile = First ? First->LayoutProfile : LayoutProfile)
+	{
+		Rooms = Profile->Rooms;
+	}
 	if (!First)
 	{
 		return;
@@ -50,7 +55,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 		FLevelParams& Params = Options.AddDefaulted_GetRef();
 		Params.Biome = NextBiome;
 		Params.Level = Next->Level;
-		Params.Rooms = Rooms;
+		Params.Rooms = Next->LayoutProfile ? Next->LayoutProfile->Rooms : Rooms;
 		Params.RunLevelNumber = LevelNumber + 2;
 		Params.RunLevelCount = Run->Levels.Num();
 	}

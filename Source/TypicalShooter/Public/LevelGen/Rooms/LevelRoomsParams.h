@@ -24,6 +24,25 @@ struct TYPICALSHOOTER_API FLevelRarityStepParams
 	/** A reward room's wall to shoot through (no slots for its puzzle). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
 	int32 DestructibleWall = 1;
+
+	/** A puzzle, by its difficulty and follow-up (ArenaPuzzles R10). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity")
+	FArenaPuzzleRewardSteps Puzzle;
+};
+
+/** Big arenas over two layers: the floor and a terrace over part of it (LevelGenerationRules A5). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelTwoLayerParams
+{
+	GENERATED_BODY()
+
+	/** The terrace takes this share of the floor's cells (at least one cell, the floor keeps at least two). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Two Layers", meta = (ClampMin = 0, ClampMax = 1))
+	float TerraceShare = 0.5f;
+
+	/** Arenas with fewer floor cells get no terrace. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Two Layers", meta = (ClampMin = 3))
+	int32 MinFloorCells = 4;
 };
 
 /** How much cover the arenas get and of which kinds (LevelStructures R4). */
@@ -244,6 +263,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY()
 	TArray<FLevelRoomHeightOption> BigArenaHeights;
 
+	/** Big arenas whose style is two layers high (LevelGenerationRules A5). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical")
+	FLevelTwoLayerParams TwoLayer;
+
 	/** Share of the floors between two blocks of adjacent layers made grates (LevelStructures R13). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
 	float GrateShare = 0.25f;
@@ -267,7 +290,7 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
 	FLevelPointTileParams PointTiles;
 
-	/** Rarity steps along the way to a reward (LevelGenerationRules B10); puzzles step by ArenaPuzzles::GetRewardStep. */
+	/** Rarity steps along the way to a reward (LevelGenerationRules B10), the puzzles' own too (ArenaPuzzles::GetRewardStep). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelRarityStepParams RaritySteps;
 

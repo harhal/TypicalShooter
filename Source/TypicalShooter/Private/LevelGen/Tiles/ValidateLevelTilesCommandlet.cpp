@@ -2,6 +2,8 @@
 
 #include "LevelGen/Tiles/ValidateLevelTilesCommandlet.h"
 
+#include "LevelGen/Rooms/LevelLayoutProfile.h"
+
 #include "PreviewScene.h"
 #include "TypicalShooter.h"
 #include "AssetRegistry/AssetRegistryModule.h"
@@ -79,6 +81,15 @@ int32 UValidateLevelTilesCommandlet::Main(const FString& Params)
 	for (const ULevelTheme* Theme : LoadAll<ULevelTheme>(Registry))
 	{
 		Report(*Theme, LevelTileValidation::CheckTheme(*Theme), Totals);
+	}
+	for (const ULevelLayoutProfile* Profile : LoadAll<ULevelLayoutProfile>(Registry))
+	{
+		TArray<FLevelTileIssue> Issues;
+		for (const FString& Problem : LevelLayoutProfiles::Check(*Profile))
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, Problem});
+		}
+		Report(*Profile, Issues, Totals);
 	}
 	UE_LOG(LogTypicalShooter, Display, TEXT("ValidateLevelTiles: %d assets, %d errors, %d warnings"), Totals.Assets, Totals.Errors, Totals.Warnings);
 	return Totals.Errors > 0 ? 1 : 0;

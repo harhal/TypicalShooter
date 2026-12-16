@@ -27,22 +27,22 @@ namespace ArenaPuzzleData
 		return Kinds[FMath::Clamp(static_cast<int32>(Kind), 0, ArenaPuzzles::NumKinds - 1)];
 	}
 
-	int32 DifficultyBonus(const EArenaPuzzleDifficulty Difficulty)
+	int32 DifficultyStep(const EArenaPuzzleDifficulty Difficulty, const FArenaPuzzleRewardSteps& Steps)
 	{
 		switch (Difficulty)
 		{
-		case EArenaPuzzleDifficulty::Medium: return 1;
-		case EArenaPuzzleDifficulty::Hard: return 2;
-		default: return 0;
+		case EArenaPuzzleDifficulty::Medium: return Steps.Medium;
+		case EArenaPuzzleDifficulty::Hard: return Steps.Hard;
+		default: return Steps.Easy;
 		}
 	}
 
-	int32 FollowUpBonus(const EArenaPuzzleFollowUp FollowUp)
+	int32 FollowUpStep(const EArenaPuzzleFollowUp FollowUp, const FArenaPuzzleRewardSteps& Steps)
 	{
 		switch (FollowUp)
 		{
-		case EArenaPuzzleFollowUp::Wave: return 1;
-		case EArenaPuzzleFollowUp::Boss: return 2;
+		case EArenaPuzzleFollowUp::Wave: return Steps.Wave;
+		case EArenaPuzzleFollowUp::Boss: return Steps.Boss;
 		default: return 0;
 		}
 	}
@@ -85,9 +85,9 @@ EArenaPuzzleKind ArenaPuzzles::WithoutButtons(const EArenaPuzzleKind Kind, const
 	}
 }
 
-int32 ArenaPuzzles::GetRewardStep(const EArenaPuzzleKind Kind, const EArenaPuzzleFollowUp FollowUp)
+int32 ArenaPuzzles::GetRewardStep(const EArenaPuzzleKind Kind, const EArenaPuzzleFollowUp FollowUp, const FArenaPuzzleRewardSteps& Steps)
 {
-	return 1 + ArenaPuzzleData::DifficultyBonus(GetDifficulty(Kind)) + ArenaPuzzleData::FollowUpBonus(FollowUp);
+	return ArenaPuzzleData::DifficultyStep(GetDifficulty(Kind), Steps) + ArenaPuzzleData::FollowUpStep(FollowUp, Steps);
 }
 
 int32 ArenaPuzzles::GetRewardQuality(const int32 BaseQuality, const EArenaPuzzleKind Kind, const EArenaPuzzleFollowUp FollowUp, const int32 MaxQuality)

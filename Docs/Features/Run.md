@@ -34,8 +34,8 @@
 
 ### Забег
 - R1. **Описание забега** (`URunDefinition`, data asset): массив `Levels` из `FRunLevel` {`Biomes`: биом + вес,
-  `Level` 1–100}. Длина задаёт число уровней (6 в контенте). Валидатор сообщает о пустом списке биомов и об уровне вне
-  диапазона 1–100.
+  `Level` 1–100, `LayoutProfile` — форма уровня, [BiomeSettings](BiomeSettings.md) R12}. Длина задаёт число уровней (6 в контенте). Валидатор сообщает о пустом списке биомов, об уровне вне
+  диапазона 1–100 и об уровне без профиля.
 - R2. **Текущий уровень**: сборщик уровней из комнат (`ALevelRoomsBuilder`) со ссылкой `Run` знает номер уровня в
   забеге (1-й — после первой сборки) и строит его из записи забега: биом первого уровня выбирается сидом забега из
   списка уровня 1. Номер и уровень реплицируются вместе с `FLevelBuildInfo`.
@@ -133,17 +133,17 @@
 
 ## Как устроено
 - **Описание забега** (`Run/RunDefinition.h`): `URunDefinition` (`UPrimaryDataAsset`) — `Levels` из `FRunLevel`
-  {`Biomes`: `FRunBiomeEntry` {`Biome`, `Weight`}, `Level` 1–100}.
+  {`Biomes`: `FRunBiomeEntry` {`Biome`, `Weight`}, `Level` 1–100, `LayoutProfile` (`ULevelLayoutProfile`)}.
 - **Чистые функции** (`Run/RunLevels.h`): `Validate(Run)` — по строке на проблему: нет уровней; у уровня нет биома с
-  положительным весом; уровень вне 1–100. `PickBiomes(Level, Count, Stream)` — `Count` биомов по весам **без
+  положительным весом; уровень вне 1–100; нет профиля. `PickBiomes(Level, Count, Stream)` — `Count` биомов по весам **без
   повторов**, пока пул не опустел, затем пул наполняется заново (повторы). Записи без биома или с весом ≤ 0 не
   выигрывают; если таких нет, результат пуст. Взвешенный выбор — `LootRandom::PickWeightedIndex`.
 - **Параметры уровня** (`LevelGen/LevelParams.h`): `FLevelParams::Level` — уровень, который обещает выход;
   `FLevelBuildInfo::RunLevelNumber` (1-based, 0 = без забега) и `Level` реплицируются вместе со сборкой.
 - **Сборщик** (`ALevelRoomsBuilder::Run`, логика забега — `LevelRoomsBuilderRun.cpp`): на `BeginPlay` сервера
-  `StartRun` берёт биом первой записи сидом `Hash(RunSeed, "RunFirstBiome")` и её уровень. Индекс записи =
+  `StartRun` берёт биом первой записи сидом `Hash(RunSeed, "RunFirstBiome")`, её уровень и параметры её профиля. Индекс записи =
   `LevelNumber` (0 — первый уровень). `GetExitOptions` — по `FLevelParams` на выход (главный, затем бонусные лифты):
-  `PickBiomes` следующей записи сидом `Hash(сид раскладки, "RunExits")`, её `Level`, текущие `Rooms`. Нет забега или
+  `PickBiomes` следующей записи сидом `Hash(сид раскладки, "RunExits")`, её `Level`, `Rooms` её профиля (нет профиля — текущие). Нет забега или
   следующей записи — прежний `GetShuffledOptions` (`NextLevelOptions` или тот же биом). Переход через выход с забегом
   берёт `Level` из параметров выхода. Геттеры `GetRunLevelNumber` / `GetDifficultyLevel` читают `BuildInfo`, поэтому
   работают и на клиенте (`GetLevel` занят `AActor`). `GetLootLevel` — уровень лута, который сборщик отдаёт аренам и
@@ -279,4 +279,4 @@
 - [ ] Экран итогов забега (сейчас только событие `OnRunCompleted` и лог).
 
 ---
-_Сверено с кодом: 2026-12-15_
+_Сверено с кодом: 2026-12-16_

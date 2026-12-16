@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
 
@@ -16,6 +17,7 @@ namespace RunDataTest
 	{
 		FRunLevel Result;
 		Result.Level = Level;
+		Result.LayoutProfile = NewObject<ULevelLayoutProfile>();
 		for (const ULevelBiome* Biome : Biomes)
 		{
 			Result.Biomes.Add({Biome, 1.f});
@@ -53,6 +55,10 @@ bool FRunDataValidateTest::RunTest(const FString& Parameters)
 	Run->Levels.Add(ZeroWeight);
 	Run->Levels.Add(MakeLevel({nullptr}, 5));
 	TestEqual(TEXT("Empty biome list, levels out of range, no usable biome: one problem each"), RunLevels::Validate(*Run).Num(), 5);
+
+	Run->Levels = {MakeLevel(Biomes, 1)};
+	Run->Levels[0].LayoutProfile = nullptr;
+	TestEqual(TEXT("A level without a layout profile: a problem"), RunLevels::Validate(*Run).Num(), 1);
 	return true;
 }
 

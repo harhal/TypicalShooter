@@ -16,6 +16,7 @@
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
+#include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Materials/Material.h"
@@ -290,15 +291,31 @@ namespace RunContentImpl
 		return Foundry;
 	}
 
-	/** Level 1 in the halls only, then both biomes. */
+	/** The levels' shared shape: created with the default numbers, then never touched (it is tuned by hand). */
+	const ULevelLayoutProfile* FindOrMakeLayoutProfile()
+	{
+		const FString Path = AssetPath(TEXT("DA_Layout_Default"));
+		if (FPackageName::DoesPackageExist(Path))
+		{
+			return LoadObject<ULevelLayoutProfile>(nullptr, *Path);
+		}
+		ULevelLayoutProfile* Profile = HudAssetPackages::FindOrCreate<ULevelLayoutProfile>(Path);
+		HudAssetPackages::Save(*Profile);
+		return Profile;
+	}
+
+	/** Level 1 in the halls only, then both biomes; layout profiles set by hand stay. */
 	URunDefinition* MakeRun(const ULevelBiome& Halls, const ULevelBiome& Foundry)
 	{
 		URunDefinition* Run = HudAssetPackages::FindOrCreate<URunDefinition>(AssetPath(TEXT("DA_Run_Default")));
+		const TArray<FRunLevel> Old = MoveTemp(Run->Levels);
+		const ULevelLayoutProfile* DefaultProfile = FindOrMakeLayoutProfile();
 		Run->Levels.Reset();
 		for (int32 Index = 0; Index < RunLevels.Num(); ++Index)
 		{
 			FRunLevel& Level = Run->Levels.AddDefaulted_GetRef();
 			Level.Level = RunLevels[Index];
+			Level.LayoutProfile = Old.IsValidIndex(Index) && Old[Index].LayoutProfile ? Old[Index].LayoutProfile.Get() : DefaultProfile;
 			Level.Biomes.Add({&Halls, 1.f});
 			if (Index > 0)
 			{

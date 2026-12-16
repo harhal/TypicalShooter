@@ -84,6 +84,31 @@ struct TYPICALSHOOTER_API FArenaPuzzleSpec
 	EArenaPuzzleFollowUp FollowUp = EArenaPuzzleFollowUp::None;
 };
 
+/** Rarity ranks a puzzle adds to its reward (ArenaPuzzles R10): by difficulty, plus its follow-up fight. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FArenaPuzzleRewardSteps
+{
+	GENERATED_BODY()
+
+	/** Very easy and easy puzzles. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 Easy = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 Medium = 2;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 Hard = 3;
+
+	/** Added for a follow-up wave. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 Wave = 1;
+
+	/** Added for a follow-up boss, a bonus elevator's one too. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	int32 Boss = 2;
+};
+
 namespace ArenaPuzzles
 {
 	constexpr int32 NumKinds = static_cast<int32>(EArenaPuzzleKind::PowerMechanisms) + 1;
@@ -102,8 +127,9 @@ namespace ArenaPuzzles
 	 */
 	TYPICALSHOOTER_API EArenaPuzzleKind WithoutButtons(EArenaPuzzleKind Kind, int32 Variant);
 
-	/** Rarity ranks above the arena's base (R10): 1 + medium 1 / hard 2 + wave 1 / boss 2. */
-	TYPICALSHOOTER_API int32 GetRewardStep(EArenaPuzzleKind Kind, EArenaPuzzleFollowUp FollowUp);
+	/** Rarity ranks above the arena's base (R10): the step of the kind's difficulty + of the follow-up. */
+	TYPICALSHOOTER_API int32 GetRewardStep(EArenaPuzzleKind Kind, EArenaPuzzleFollowUp FollowUp,
+		const FArenaPuzzleRewardSteps& Steps = FArenaPuzzleRewardSteps());
 	/** Base + GetRewardStep, at most MaxQuality (the loot table's highest rarity rank). */
 	TYPICALSHOOTER_API int32 GetRewardQuality(int32 BaseQuality, EArenaPuzzleKind Kind, EArenaPuzzleFollowUp FollowUp, int32 MaxQuality);
 }

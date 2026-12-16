@@ -31,6 +31,7 @@ class ULevelArenaStyle;
 class ULevelRoomStyle;
 class ULevelBiome;
 class ULevelCoreTile;
+class ULevelLayoutProfile;
 class URunDefinition;
 class UStaticMeshComponent;
 struct FRunLevel;
@@ -56,7 +57,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
 	TObjectPtr<const ULevelBiome> Biome;
 
+	/** Without a run: the first level's shape; none = Rooms as it is. A run's levels have their own (BiomeSettings R12). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Level Generation")
+	TObjectPtr<const ULevelLayoutProfile> LayoutProfile;
+
+	/** The current level's shape, set from its layout profile. */
+	UPROPERTY(Transient, BlueprintReadWrite, Category = "Level Generation")
 	FLevelRoomsParams Rooms;
 
 	/** Seed of the first level; 0 = random. */

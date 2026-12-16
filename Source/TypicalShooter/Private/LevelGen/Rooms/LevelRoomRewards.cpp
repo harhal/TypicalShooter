@@ -68,10 +68,10 @@ namespace LevelRoomRewardsImpl
 	}
 
 	/** Rarity of a reward behind Puzzle; a bonus elevator's boss waits below, so it counts as a boss (ArenaPuzzles R10). */
-	int32 PuzzleQuality(const int32 Base, const FArenaPuzzleSpec& Puzzle, const ELevelRewardKind Kind)
+	int32 PuzzleQuality(const FLevelRoomsParams& Params, const int32 Base, const FArenaPuzzleSpec& Puzzle, const ELevelRewardKind Kind)
 	{
 		const EArenaPuzzleFollowUp FollowUp = Kind == ELevelRewardKind::Elevator ? EArenaPuzzleFollowUp::Boss : Puzzle.FollowUp;
-		return Base + ArenaPuzzles::GetRewardStep(Puzzle.Kind, FollowUp); // the loot table clamps to its highest rarity
+		return Base + ArenaPuzzles::GetRewardStep(Puzzle.Kind, FollowUp, Params.RaritySteps.Puzzle); // the loot table clamps to its highest rarity
 	}
 
 	/** PowerMechanisms: its mechanisms on the arena's free cells (the first may fall back to Fallback); count = placed. */
@@ -133,7 +133,7 @@ namespace LevelRoomRewardsImpl
 		if (Rolls.bUpgraded && !Spots.IsEmpty())
 		{
 			const int32 Reward = AddReward(Layout, Spots[0], Arena, ELevelRewardKind::Upgraded,
-				PuzzleQuality(Quality, Rolls.UpgradedPuzzle, ELevelRewardKind::Upgraded));
+				PuzzleQuality(Params, Quality, Rolls.UpgradedPuzzle, ELevelRewardKind::Upgraded));
 			Spots.RemoveAt(0);
 			AddPuzzle(Layout, Reward, Rolls.UpgradedPuzzle, INDEX_NONE, Spots, BaseCell, Random);
 		}
@@ -194,7 +194,7 @@ namespace LevelRoomRewardsImpl
 			return false;
 		}
 		Layout.Blocks[Elevator].Owner = Arena;
-		const int32 Quality = PuzzleQuality(GetBaseQuality(Layout, Params, Arena), Puzzle, ELevelRewardKind::Elevator);
+		const int32 Quality = PuzzleQuality(Params, GetBaseQuality(Layout, Params, Arena), Puzzle, ELevelRewardKind::Elevator);
 		Layout.BonusElevators.Add({Elevator, Arena, Quality});
 		const int32 Reward = AddReward(Layout, Layout.GetElevatorCell(Elevator), Arena, ELevelRewardKind::Elevator, Quality);
 		TArray<FLevelCell> Spots = FreeSpots(Layout, Arena, Random);
@@ -213,7 +213,7 @@ namespace LevelRoomRewardsImpl
 			return false;
 		}
 		const int32 Reward = AddReward(Layout, Layout.Blocks[Room].Cells[0], Host, ELevelRewardKind::Secret,
-			PuzzleQuality(GetBaseQuality(Layout, Params, Host), Puzzle, ELevelRewardKind::Secret));
+			PuzzleQuality(Params, GetBaseQuality(Layout, Params, Host), Puzzle, ELevelRewardKind::Secret));
 		TArray<FLevelCell> Spots = FreeSpots(Layout, Host, Random);
 		AddPuzzle(Layout, Reward, Puzzle, INDEX_NONE, Spots, GetBaseCell(Layout, Host), Random);
 		return true;

@@ -56,6 +56,9 @@
   совпадает с выбором плана. Глобальные `TallRoomChance` / `TwoLayerArenaShare` удалены.
 - R11. Весь контент (биомы Test / Foundry / Slums, стили, темы) пересоздан commandlet-ами по новой схеме. `Run.Flow`,
   `LevelRooms.Flow`, `LevelStructures.Flow`, `ArenaPuzzles.Flow` зелёные.
+- R12. Форма уровня (число и размеры арен, шансы, двери, укрытия, головоломки, шаги редкости, антресоли) — ассет
+  `ULevelLayoutProfile`, на него ссылается уровень забега (`FRunLevel::LayoutProfile`), а не биом. Уровень забега без
+  профиля — проблема валидатора забега; профиль, по которому уровень не помещается, — ошибка валидации.
 
 **Вне рамок:** новые визуальные ассеты (скайбокс и лампы — серые заготовки по умолчанию); баланс противников; новые биомы.
 
@@ -226,10 +229,6 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - `ULevelTile::RoomKinds` и `Layers`: категория комнаты задаётся выбранным стилем, высоту обрабатывает актёр тайла.
 - `TallRoomChance`, `TwoLayerArenaShare` (R10a).
 
-### Открыто
-- `FLevelRoomsParams` (параметры раскладки на акторе-строителе) — кандидат в ассет `ULevelLayout` по уровню забега;
-  решение отдельно.
-
 ## План итераций
 - [x] 1. Удалить `FLevelParams::RewardTable`. `ContainerClass`, `LootLevel` → `ULevelGenSettings` — тесты:
   `TypicalShooter.Run.Build.RewardContainerFromSettings`, `TypicalShooter.Run.Build.LootLevelFromRun`
@@ -295,6 +294,10 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `LevelTileEditor.Screenshots`, `HudStyle.Flow`, `Interaction.ListScroll` / `ListWidget`, `Enemies.Coordination.Flow`
   (отдельно); документы переписаны под новую схему, в требованиях старых фич — пометки о замене)
 
+- [x] 16. Профиль раскладки (R12): `ULevelLayoutProfile` на уровне забега, `Rooms` строителя больше не правится на
+  акторе; шаги редкости головоломок (`FArenaPuzzleRewardSteps`) и числа двухслойных арен (`FLevelTwoLayerParams`) — в
+  параметрах — тесты: `TypicalShooter.Run.Layout.*`, `TypicalShooter.Run.Data.Validate`
+
 Итерации 3–12 меняют классы ассетов. Пока commandlet-ы не перезапущены (итерация 15), часть ассетов теряет значения
 удалённых полей. Каждая итерация перезапускает нужный commandlet, чтобы тесты оставались зелёными.
 
@@ -315,6 +318,11 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - **Высота** (R10a): строитель кладёт высоты стилей `BigArenaStyles` в `FLevelRoomsParams::BigArenaHeights`
   (`LevelRoomStyles::GetHeightOptions`), план выбирает запись и поднимает арену (подробно — [LevelRooms](LevelRooms.md),
   [LevelStructures](LevelStructures.md) R11, [LevelGenerationRules](LevelGenerationRules.md) A5).
+- **Форма уровня** (R12): `StartRun` кладёт в `Rooms` строителя параметры профиля первого уровня, выходы несут параметры
+  профиля следующего (`GetExitOptions`); клиентам они едут в `BuildInfo.Rooms`. Без забега — `LayoutProfile` строителя,
+  без профиля — текущие `Rooms`. Контент: один `Run/DA_Layout_Default` на все 6 уровней; commandlet создаёт его только
+  при отсутствии и сохраняет профили, выставленные уровням вручную. `LevelLayoutProfiles::Check` строит уровни на
+  нескольких сидах со всеми высотами арен (`IsDataValid`, `-run=ValidateLevelTiles`).
 - **Проверки**: `LevelTileValidation::CheckStyle` (набор есть, в нём тайл каждой роли, которую строят комнаты стиля),
   `CheckBiome`; `IsDataValid` у ассетов, `-run=ValidateLevelTiles`. Кусок роли без тайла пропускается с предупреждением.
 - **Табличка выхода** показывает `Icon` биома назначения (`ALevelExit::GetBiomeIcon`).
@@ -362,4 +370,4 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - [ ] Переименовать `ULevelArenaStyle` (пункт 3, отложено).
 
 ---
-_Сверено с кодом: 2026-12-15_
+_Сверено с кодом: 2026-12-16_

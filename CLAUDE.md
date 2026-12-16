@@ -371,7 +371,7 @@ feature's doc and updated as they change; finished features are merged into `mai
 - **Arena puzzles** (`Public|Private/LevelGen/Rooms/Puzzles/`, doc `Docs/Features/ArenaPuzzles.md`): every reward above an
   arena's base one (upgraded reward / reward room / bonus elevator) is opened by a puzzle (`FLevelArenaPuzzle`: kind
   `EArenaPuzzleKind`, trigger count, time limit, follow-up wave / boss — rolled by `ArenaPuzzles::Roll` from
-  `FLevelRoomsParams::Puzzles`; the rarity step comes from the difficulty + follow-up, `ArenaPuzzles::GetRewardStep`).
+  `FLevelRoomsParams::Puzzles`; the rarity step comes from the difficulty + follow-up, `ArenaPuzzles::GetRewardStep`, numbers in `FLevelRoomsParams::RaritySteps.Puzzle`).
   Triggers go to puzzle slots (`ULevelTriggerSlotComponent`) of any placed tile, cover or core of the block (the builder's
   `PlanPuzzleSlots` + pure `PuzzleSlotPlanner` — doc `PuzzleSlots.md`): `AArenaTargetTrigger` (any hit),
   `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style,
@@ -422,7 +422,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   Progress mode `SetProgress` (any number of lamps, own blink, gold) draws the arena puzzle lamps. Tests
   `TypicalShooter.StateIndicators.*`, PIE `StateIndicators.Flow` (listen server + client).
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`
-  (`DA_Run_Default`: 6 `FRunLevel`s = weighted biomes + level 1-100; `RunLevels::Validate / PickBiomes`). With
+  (`DA_Run_Default`: 6 `FRunLevel`s = weighted biomes + level 1-100 + `LayoutProfile`; `RunLevels::Validate / PickBiomes`). With
   `ALevelRoomsBuilder::Run` set the builder starts on the first run level, exits lead to different biomes of the next
   one (sign "Biome · N / 6"), the last level's exits complete the run (`OnRunCompleted`) and start a new one.
   `FLevelBuildInfo` replicates `RunLevelNumber` / `Level`; the level is the loot level and the enemy level.
@@ -435,6 +435,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   set (its `Core` entries are the only cores its rooms take, `LevelRoomCores::GatherCandidates`), material overrides, `Height`
   (`ELevelRoomHeight`: the plan picks a big arena's style entry first and raises it as the style says, `BigArenaHeights`). Only arenas fight: `ULevelArenaStyle::Encounter` (`ULevelEncounter`: enemy
   pool + level wave budget, `LevelArenaWaves::Roll`) and a `SpawnPoint` tile are required; the boss is the elevator style's.
+  A level's shape (`FLevelRoomsParams`: counts, sizes, chances, puzzles, rarity steps) is the asset `ULevelLayoutProfile`
+  (`DA_Layout_Default`) of the run level, not of the biome; the builder's `Rooms` is only the current level's copy.
   Mechanism / puzzle / reward container classes and cover share live in `ULevelGenSettings`. Content by
   `-run=ApplyLevelGenContent` (`Private/Run/ApplyRunContent.cpp`). Tests `TypicalShooter.Run.*`, PIE `Run.Flow`.
 - **Locomotion** (`Public|Private/Animation/`, `Movement/`, doc `Docs/Features/Locomotion.md`, stage 1): body ABP
