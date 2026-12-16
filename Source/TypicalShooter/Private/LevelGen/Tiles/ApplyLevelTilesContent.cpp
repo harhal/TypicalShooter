@@ -185,6 +185,27 @@ ULevelTileSet* LevelTilesContent::MakeGreySet(const FLevelGreyPieces& Pieces)
 	return Set;
 }
 
+namespace LevelTilesContentImpl
+{
+	/** Whether the builder ever places the role in rooms of Kind: a style's set holds only such roles (BiomeSettings R6b). */
+	bool IsPlacedIn(const ELevelTileRole Role, const ELevelRoomKind Kind)
+	{
+		const bool bArena = Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena;
+		switch (Role)
+		{
+		case ELevelTileRole::Cover:
+		case ELevelTileRole::Pillar:
+		case ELevelTileRole::SpawnPoint:
+			return bArena;
+		case ELevelTileRole::RewardPoint:
+		case ELevelTileRole::Core:
+			return bArena || Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::Shop;
+		default:
+			return true;
+		}
+	}
+}
+
 ULevelTileSet* LevelTilesContent::MakeElevatorSet(const ULevelTileSet& Base, const FString& Path)
 {
 	using namespace LevelTilesContentImpl;
@@ -195,7 +216,7 @@ ULevelTileSet* LevelTilesContent::MakeElevatorSet(const ULevelTileSet& Base, con
 
 	ULevelTileSet* Set = HudAssetPackages::FindOrCreate<ULevelTileSet>(Path.IsEmpty() ? AssetPath(TEXT("DA_TileSet_Elevator_Grey")) : Path);
 	Set->Roles = Base.Roles;
-	Set->Roles.RemoveAll([](const FLevelTileSetRole& Group) { return Group.Role == ELevelTileRole::Core; });
+	Set->Roles.RemoveAll([](const FLevelTileSetRole& Group) { return !IsPlacedIn(Group.Role, ELevelRoomKind::MainExit); });
 	Set->AddTile(Exit);
 	HudAssetPackages::Save(*Set);
 	return Set;
@@ -232,7 +253,10 @@ ULevelTileSet* LevelTilesContent::MakeStyleSet(const ULevelTileSet& Base, const 
 			return !Grey || (Grey->Style ? StyleName != Grey->Style : !Grey->Kinds.Contains(Kind));
 		});
 	}
-	Set->Roles.RemoveAll([](const FLevelTileSetRole& Group) { return Group.Entries.IsEmpty(); });
+	Set->Roles.RemoveAll([Kind](const FLevelTileSetRole& Group)
+	{
+		return Group.Entries.IsEmpty() || !LevelTilesContentImpl::IsPlacedIn(Group.Role, Kind);
+	});
 	HudAssetPackages::Save(*Set);
 	return Set;
 }

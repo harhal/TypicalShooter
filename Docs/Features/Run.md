@@ -172,7 +172,7 @@
   противников отложенно и вызывает `SetEnemyLevel` до `BeginPlay`. Босс бонусного лифта выходит через бой соседней
   арены, поэтому получает тот же уровень (R9а).
 - **Противники арены** — ассет `ULevelEncounter` (`LevelGen/Rooms/LevelEncounter.h`), на него ссылается стиль арены
-  (`ULevelArenaStyle::Encounter`; нет ссылки — у арены нет своих волн): `Enemies` (`FLevelEncounterEnemy` {`EnemyClass`,
+  (`ULevelArenaStyle::Encounter`; обязательна, BiomeSettings R6a): `Enemies` (`FLevelEncounterEnemy` {`EnemyClass`,
   `Weight`, `Cost` ≥ 0.1, `MinLevel`}), `MinWaves` / `MaxWaves`, `WaveBudget` (кривая от уровня; по умолчанию 3 → 12,
   линейно), `MaxEnemiesPerWave` (12). Бросок — `LevelArenaWaves::Roll(Encounter, Level, Stream)` (`LevelArenaWaves.cpp`):
   доступные противники (класс, вес > 0, `MinLevel` ≤ уровня; нет таких — волн нет), число волн в диапазоне, каждая

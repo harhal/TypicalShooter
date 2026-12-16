@@ -7,6 +7,7 @@
 
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -70,7 +71,14 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	Arena->TileSet = Set;
 	TestTrue(TEXT("An arena needs cover"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("Cover")));
 	AddTile(*Set, ELevelTileRole::Cover);
+	TestTrue(TEXT("An arena needs a spawn point tile"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("SpawnPoint")));
+	TestTrue(TEXT("An arena needs an encounter"), HasError(LevelTileValidation::CheckStyle(*Arena), TEXT("encounter")));
+	TestFalse(TEXT("A corridor needs no encounter"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("encounter")));
+	AddTile(*Set, ELevelTileRole::SpawnPoint);
+	Arena->Encounter = NewObject<ULevelEncounter>();
 	TestEqual(TEXT("... then it is valid"), CountErrors(LevelTileValidation::CheckStyle(*Arena)), 0);
+	TestTrue(TEXT("A spawn point tile in a corridor's set is never placed: a warning"), LevelTileValidation::CheckStyle(*Corridor).ContainsByPredicate(
+		[](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Warning && Issue.Message.Contains(TEXT("SpawnPoint")); }));
 	return true;
 }
 

@@ -21,18 +21,14 @@ void ALevelRoomsBuilder::PickRoomStyles()
 
 void ALevelRoomsBuilder::ApplyArenaStyle(ALevelArena& Arena, const int32 Block, FRandomStream& Random) const
 {
-	const bool bArena = Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena();
-	const ULevelRoomStyle* RoomStyle = GetRoomStyle(Block);
-	if (!RoomStyle || (!bArena && !Arena.bOnlyFollowUps))
+	// Null for a corridor hosting a puzzle: no fight there (BiomeSettings R6b).
+	const ULevelArenaStyle* ArenaStyle = GetArenaStyle(Block);
+	Arena.Style = ArenaStyle;
+	if (!ArenaStyle || !ArenaStyle->Encounter)
 	{
 		return;
 	}
-	Arena.Style = bArena ? GetArenaStyle(Block) : nullptr;
-	if (!RoomStyle->Encounter)
-	{
-		return;
-	}
-	TArray<FEnemyWave> Waves = LevelArenaWaves::Roll(*RoomStyle->Encounter, GetEnemyLevel(), Random);
+	TArray<FEnemyWave> Waves = LevelArenaWaves::Roll(*ArenaStyle->Encounter, GetEnemyLevel(), Random);
 	if (!Waves.IsEmpty())
 	{
 		Arena.Waves = MoveTemp(Waves);

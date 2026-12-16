@@ -17,9 +17,9 @@
 
 namespace LevelTileSetValidationPrivate
 {
-	/** Every piece of the builder has one of these; railings and grates have grey defaults. */
+	/** The roles every room is built of; what only arenas need is checked per style (CheckStyle). */
 	const ELevelTileRole RequiredRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
-		ELevelTileRole::Cover, ELevelTileRole::Chamfer};
+		ELevelTileRole::Chamfer};
 
 	FString GetRoleName(const ELevelTileRole Role)
 	{
@@ -71,12 +71,6 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 			Missing.Add(GetRoleName(Role));
 		}
 	}
-	// Enemies appear only at spawn points (LevelGenerationRules B6), of the spawn tiles: without one the grey hatch stands in.
-	const bool bHasSpawnPoint = HasGeneralTile(Set, ELevelTileRole::SpawnPoint);
-	if (!bHasSpawnPoint)
-	{
-		Issues.Add({ELevelTileIssueSeverity::Warning, TEXT("No Spawn Point tile: enemies appear from the grey spawn hatch on arenas (LevelGenerationRules B4a).")});
-	}
 	if (!Missing.IsEmpty())
 	{
 		Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(
@@ -94,11 +88,21 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	}
 	TArray<ELevelTileRole> Roles = {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Chamfer,
 		ELevelTileRole::Elevator};
-	if (Style.IsA<ULevelArenaStyle>())
-	{
-		Roles.Add(ELevelTileRole::Cover);
-	}
 	TArray<FLevelTileIssue> Issues;
+	if (const ULevelArenaStyle* Arena = Cast<ULevelArenaStyle>(&Style))
+	{
+		// Only arenas fight, and every arena does: enemies come from the spawn tiles (BiomeSettings R6a, R6b).
+		Roles.Append({ELevelTileRole::Cover, ELevelTileRole::SpawnPoint});
+		if (!Arena->Encounter)
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s has no encounter: its arenas have no enemies."), *Style.GetName())});
+		}
+	}
+	else if (HasGeneralTile(*Style.TileSet, ELevelTileRole::SpawnPoint))
+	{
+		Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s: the %s tiles of %s are never placed, only arenas fight."),
+			*Style.GetName(), *GetRoleName(ELevelTileRole::SpawnPoint), *Style.TileSet->GetName())});
+	}
 	for (const ELevelTileRole Role : Roles)
 	{
 		if (!HasGeneralTile(*Style.TileSet, Role))

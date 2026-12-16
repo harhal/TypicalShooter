@@ -1,6 +1,6 @@
 // Room style (BiomeSettings R6): what a room is built from — its tiles (cores included), materials laid over the
-// level's theme, the enemies of its fight. A reward room uses it as it is; arenas, the shop, elevators and corridors use
-// subclasses with their own actors.
+// level's theme, its height. A reward room uses it as it is; arenas (with the enemies of their fight), the shop, elevators
+// and corridors use subclasses with their own actors.
 
 #pragma once
 
@@ -11,7 +11,6 @@
 #include "LevelRoomStyle.generated.h"
 
 class UMaterialInterface;
-class ULevelEncounter;
 class ULevelTileSet;
 
 /** A material that replaces the materials of a tile role's pieces in a room (meshes without LevelTheme.Keep). */
@@ -44,10 +43,6 @@ public:
 	/** How high the room stands (BiomeSettings R10a); the plan raises big arenas only, where the layer above is free. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shape")
 	ELevelRoomHeight Height = ELevelRoomHeight::OneLayer;
-
-	/** The enemies of the room's fight; none = no fight of its own. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemies")
-	TObjectPtr<const ULevelEncounter> Encounter;
 
 	/** The override for Role; null if none. */
 	const FLevelMaterialOverride* FindMaterialOverride(ELevelTileRole Role) const;
