@@ -1,0 +1,88 @@
+#include "LevelGen/States/LevelStateComponent.h"
+
+#include "Net/UnrealNetwork.h"
+
+ULevelStateComponent::ULevelStateComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false;
+	SetIsReplicatedByDefault(true);
+}
+
+void ULevelStateComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ULevelStateComponent, Conditions);
+	DOREPLIFETIME(ULevelStateComponent, bPowering);
+	DOREPLIFETIME(ULevelStateComponent, Sources);
+}
+
+void ULevelStateComponent::SetBroken(const bool bBroken)
+{
+	FTileConditions New = Conditions;
+	New.bBroken = bBroken;
+	SetConditions(New);
+}
+
+void ULevelStateComponent::SetFight(const bool bFight)
+{
+	FTileConditions New = Conditions;
+	New.bFight = bFight;
+	SetConditions(New);
+}
+
+void ULevelStateComponent::SetPowering(const bool bInPowering)
+{
+	if (bPowering != bInPowering)
+	{
+		bPowering = bInPowering;
+		PoweringChanged.Broadcast(this);
+	}
+}
+
+bool ULevelStateComponent::AddSource(ULevelStateComponent* Source)
+{
+	if (!Source || Sources.Contains(Source) || DependsOnThis(*Source))
+	{
+		return false;
+	}
+	Sources.Add(Source);
+	Source->GetPoweringChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*) { RefreshPower(); });
+	RefreshPower();
+	return true;
+}
+
+bool ULevelStateComponent::DependsOnThis(const ULevelStateComponent& Source) const
+{
+	// No rings exist, so the walk ends.
+	return &Source == this || Source.Sources.ContainsByPredicate([this](const ULevelStateComponent* Next) { return IsValid(Next) && DependsOnThis(*Next); });
+}
+
+void ULevelStateComponent::SetConditions(const FTileConditions& InConditions)
+{
+	const ETileState Old = GetState();
+	Conditions = InConditions;
+	if (GetState() != Old)
+	{
+		StateChanged.Broadcast(this);
+	}
+}
+
+void ULevelStateComponent::RefreshPower()
+{
+	FTileConditions New = Conditions;
+	New.bPowered = !Sources.ContainsByPredicate([](const ULevelStateComponent* Source) { return !IsValid(Source) || !Source->IsPowering(); });
+	SetConditions(New);
+}
+
+void ULevelStateComponent::OnRep_Conditions(const FTileConditions& Old)
+{
+	if (TileStates::Resolve(Old, SupportedStates) != GetState())
+	{
+		StateChanged.Broadcast(this);
+	}
+}
+
+void ULevelStateComponent::OnRep_Powering()
+{
+	PoweringChanged.Broadcast(this);
+}

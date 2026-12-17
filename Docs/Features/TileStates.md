@@ -159,7 +159,7 @@
 
 ## План итераций
 - [x] 1. Состояния и переходы, чистая логика (R1–R4) — тест: `TypicalShooter.TileStates.Transitions`
-- [ ] 2. Питание: источники и цель, «все источники», пропажа питания (R8, R9) — тест: `TypicalShooter.TileStates.Power`
+- [x] 2. Питание: источники и цель, «все источники», пропажа питания (R8, R9) — тест: `TypicalShooter.TileStates.Power`
 - [ ] 3. Описание в префабе: поддерживаемые состояния и доступность, чтение из класса (R11, R12) — тест:
   `TypicalShooter.TileStates.Collect`
 - [ ] 4. Дверь на новых состояниях, лампы по состоянию (R5–R7) — тест: `TypicalShooter.TileStates.Door`
@@ -186,6 +186,9 @@
 ## Как устроено
 - **Состояния** (`LevelGen/States/TileState.h`, чистая логика): `ETileState` не хранится, а вычисляется из `FTileConditions`
   (сломан, бой, питание) функцией `TileStates::Resolve` с учётом поддерживаемых состояний; «Готова» поддерживают все.
+- **Питание** (`LevelGen/States/LevelStateComponent.h`): `ULevelStateComponent` — состояние объекта, его источники
+  (`AddSource`, кольца отклоняются) и признак `IsPowering`, который ставит владелец источника. Реплицируется; об изменениях
+  сообщают `GetStateChangedDelegate` / `GetPoweringChangedDelegate`.
 
 Что есть сейчас и будет заменено:
 - `ALevelDoor` (`LevelGen/Rooms/LevelDoor.h`): роль `ELevelDoorState` и флаги `bArenaLocked`, `bUnsealed`, `bDestructible`.
@@ -197,6 +200,7 @@
 
 ## Тесты
 - `TypicalShooter.TileStates.Transitions` — старшинство состояний, возврат после боя и починки, неподдерживаемые состояния.
+- `TypicalShooter.TileStates.Power` — нужны все источники, пропажа питания, источник питает в любом своём состоянии, кольца.
 
 ## Ограничения и грабли
 - Ряд ламп головоломки над дверью сейчас, по расчёту, спрятан в стене: слот в её середине, стена 40 см, лампы 35 см.

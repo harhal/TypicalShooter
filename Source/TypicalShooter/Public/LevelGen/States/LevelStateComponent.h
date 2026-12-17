@@ -1,0 +1,79 @@
+// The state of a level object and its power links (TileStates R1-R4, R8-R11): its owner asks GetState / CanUse and reacts
+// to the delegates. An object awaits power until every source linked to it powers; whether a source powers is the source's
+// own flag, set by its owner and independent of its state (a sealed mechanism keeps powering). Server-authoritative.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "LevelGen/States/TileState.h"
+#include "LevelStateComponent.generated.h"
+
+class ULevelStateComponent;
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelStateChanged, ULevelStateComponent*);
+
+UCLASS(ClassGroup = (LevelGen), meta = (BlueprintSpawnableComponent))
+class TYPICALSHOOTER_API ULevelStateComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	ULevelStateComponent();
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	/** States the object takes besides Ready (bits of ETileState, R11). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "State", meta = (Bitmask, BitmaskEnum = "/Script/TypicalShooter.ETileState"))
+	int32 SupportedStates = 0;
+
+	UFUNCTION(BlueprintPure, Category = "State")
+	ETileState GetState() const { return TileStates::Resolve(Conditions, SupportedStates); }
+
+	UFUNCTION(BlueprintPure, Category = "State")
+	bool CanUse() const { return TileStates::CanUse(GetState()); }
+
+	/** Server. */
+	void SetBroken(bool bBroken);
+	/** Server: a fight in the object's room. */
+	void SetFight(bool bFight);
+
+	/** This object gives power to those linked to it (R1a). */
+	UFUNCTION(BlueprintPure, Category = "State")
+	bool IsPowering() const { return bPowering; }
+	/** Server. */
+	void SetPowering(bool bInPowering);
+
+	/** Server: the object needs Source's power from now on; false for itself, a ring of sources (R9c) or a repeated link. */
+	bool AddSource(ULevelStateComponent* Source);
+	const TArray<TObjectPtr<ULevelStateComponent>>& GetSources() const { return Sources; }
+
+	/** Whenever GetState changes, on every machine. */
+	FOnLevelStateChanged& GetStateChangedDelegate() { return StateChanged; }
+	/** Whenever IsPowering changes, on every machine. */
+	FOnLevelStateChanged& GetPoweringChangedDelegate() { return PoweringChanged; }
+
+private:
+	/** Source is this object or takes power from it, directly or not. */
+	bool DependsOnThis(const ULevelStateComponent& Source) const;
+	void SetConditions(const FTileConditions& InConditions);
+	void RefreshPower();
+
+	UFUNCTION()
+	void OnRep_Conditions(const FTileConditions& Old);
+	UFUNCTION()
+	void OnRep_Powering();
+
+	UPROPERTY(ReplicatedUsing = OnRep_Conditions)
+	FTileConditions Conditions;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Powering)
+	bool bPowering = false;
+
+	/** Objects this one takes power from; a destroyed one gives none. */
+	UPROPERTY(Replicated)
+	TArray<TObjectPtr<ULevelStateComponent>> Sources;
+
+	FOnLevelStateChanged StateChanged;
+	FOnLevelStateChanged PoweringChanged;
+};
