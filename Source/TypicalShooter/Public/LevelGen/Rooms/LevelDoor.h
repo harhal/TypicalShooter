@@ -1,5 +1,6 @@
 // A door between two blocks of a layered level (LevelRooms R7): a panel filling a doorway, or bars for a broken door.
-// Server decides whether it is open (replicated); auto doors open while a pawn is near.
+// Shut in every tile state but Ready (TileStates R6): a ready door opens while a pawn is near or stays open. Its role in the
+// plan (ELevelDoorState) only sets its initial state and settings. The server decides whether it is open (replicated).
 
 #pragma once
 
@@ -8,6 +9,7 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelDoor.generated.h"
 
+class ULevelStateComponent;
 class UMaterialInterface;
 class UStaticMeshComponent;
 class UStateIndicatorComponent;
@@ -34,7 +36,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
 	TSoftObjectPtr<UMaterialInterface> ClosedMaterial;
 
-	/** An arena door during the fight, a sealed mechanism / elevator door. */
+	/** A door that cannot be used now. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
 	TSoftObjectPtr<UMaterialInterface> LockedMaterial;
 
@@ -50,23 +52,23 @@ public:
 	void MakeDestructible();
 	bool IsDestructible() const { return bDestructible; }
 
-	/** Server, before FinishSpawning. */
+	/** Server, before FinishSpawning: the role in the plan, turned into the initial state and settings (TileStates R7). */
 	void SetState(ELevelDoorState InState);
 	ELevelDoorState GetState() const { return State; }
 
 	UFUNCTION(BlueprintPure, Category = "Door")
 	bool IsOpen() const { return bOpen; }
 
-	/** Server: an arena door locks for the fight (closed, pawns or not) and unlocks after it. */
+	/** Server: a fight in its block starts / ends. */
 	void SetArenaLocked(bool bLocked);
-	bool IsArenaLocked() const { return bArenaLocked; }
+	/** Sealed by a fight. */
+	bool IsArenaLocked() const;
 
-	/** Server: a mechanism door then opens by itself, a secret wall / elevator door stays open. Others ignore it. */
+	/** Server: needs no power any more (a wall shot through). A door with sources linked keeps listening to them. */
 	void Unseal();
-	bool IsUnsealed() const { return bUnsealed; }
 
-	/** Whether the door would let a pawn through now (open, or auto and not locked). */
-	bool IsAuto() const;
+	/** Its state and power links (TileStates R5). */
+	ULevelStateComponent* GetStates() const { return States; }
 
 	UStaticMeshComponent* GetPanel() const { return Panel; }
 	const TArray<TObjectPtr<UStaticMeshComponent>>& GetBars() const { return Bars; }
@@ -79,8 +81,14 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	/** Server: open or close by the state, locks and pawns nearby. */
+	/** The role's settings, on every machine. */
+	void ApplyRole();
+	/** Ready, it stays open instead of opening for a pawn. */
+	bool StaysOpen() const;
+	/** Server: open or close by the state and pawns nearby. */
 	void UpdateOpen();
+	/** Somebody stands in the doorway: the door does not close on them (TileStates R6a). */
+	bool IsDoorwayTaken() const;
 	bool IsPawnNear() const;
 	void UpdateVisuals();
 
@@ -92,6 +100,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TArray<TObjectPtr<UStaticMeshComponent>> Bars;
+
+	UPROPERTY(VisibleAnywhere, Category = "Door")
+	TObjectPtr<ULevelStateComponent> States;
 
 	/** Lamp rows above the doorway on the +X / -X side (StateIndicators R6). */
 	UPROPERTY(VisibleAnywhere, Category = "Door")
@@ -105,12 +116,6 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	bool bOpen = false;
-
-	UPROPERTY(ReplicatedUsing = OnRep_Door)
-	bool bArenaLocked = false;
-
-	UPROPERTY(ReplicatedUsing = OnRep_Door)
-	bool bUnsealed = false;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	bool bDestructible = false;

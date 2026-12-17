@@ -16,6 +16,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -58,7 +59,8 @@ namespace StateIndicatorsFlowTest
 	{
 		if (const ALevelDoor* Door = Cast<ALevelDoor>(&Actor))
 		{
-			return StateIndicatorMapping::ForDoor(Door->GetState(), Door->IsArenaLocked(), Door->IsUnsealed());
+			return StateIndicatorMapping::ForDoor(Door->GetStates()->GetState(), Door->GetState() == ELevelDoorState::Open || Door->GetState() == ELevelDoorState::Secret
+				|| Door->GetState() == ELevelDoorState::Elevator);
 		}
 		if (const ALevelMechanism* Mechanism = Cast<ALevelMechanism>(&Actor))
 		{
@@ -163,7 +165,7 @@ namespace StateIndicatorsFlowTest
 		{
 			for (ALevelDoor* Door : Builder->GetDoors())
 			{
-				if (Door && Door->GetState() == Kind && !Door->IsUnsealed() && !Door->IsArenaLocked())
+				if (Door && Door->GetState() == Kind && Door->GetStates()->IsPowered() == (Kind != ELevelDoorState::Mechanism) && !Door->IsArenaLocked())
 				{
 					return Door;
 				}

@@ -14,6 +14,7 @@
 #include "ItemsContainer.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -105,7 +106,7 @@ bool FArenaPuzzlesBlockPuzzleTest::RunTest(const FString& Parameters)
 	Fixture.Tick(0.5f);
 	TestEqual(TEXT("Active at once, no fight first"), Puzzle->GetState(), EArenaPuzzleState::Active);
 	TestFalse(TEXT("No follow-up fight in a corridor, though the chances ask for a wave"), Puzzle->GetProgress().bFollowUp);
-	TestFalse(TEXT("The reward room is sealed"), Wall->IsUnsealed());
+	TestFalse(TEXT("The reward room is sealed"), Wall->GetStates()->IsPowered());
 	bool bReward = false;
 	for (TActorIterator<AItemsContainer> It(&World); It; ++It)
 	{
@@ -122,7 +123,7 @@ bool FArenaPuzzlesBlockPuzzleTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Solved at once"), Puzzle->IsSolved());
 	TestFalse(TEXT("The doors never lock"), HostDoors.ContainsByPredicate([](const ALevelDoor* Door) { return Door->IsArenaLocked(); }));
 	TestFalse(TEXT("No enemies come"), TActorIterator<AEnemyCharacter>(&World) ? true : false);
-	TestTrue(TEXT("The reward room opens"), Wall->IsUnsealed());
+	TestTrue(TEXT("The reward room opens"), Wall->GetStates()->IsPowered());
 	return true;
 }
 

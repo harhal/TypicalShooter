@@ -12,20 +12,18 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStateIndicatorsMappingTest, "TypicalShooter.St
 bool FStateIndicatorsMappingTest::RunTest(const FString& Parameters)
 {
 	using S = EStateIndicator;
-	using D = ELevelDoorState;
+	using T = ETileState;
 	using E = ELevelBonusElevatorState;
 	namespace M = StateIndicatorMapping;
 
-	TestEqual(TEXT("Open doorway: no panel, no lamps"), M::ForDoor(D::Open, false, false), S::Hidden);
-	TestEqual(TEXT("Auto door works"), M::ForDoor(D::Unlocked, false, false), S::Working);
-	TestEqual(TEXT("Arena door outside the fight works"), M::ForDoor(D::Arena, false, false), S::Working);
-	TestEqual(TEXT("Arena door during the fight"), M::ForDoor(D::Arena, true, false), S::Fight);
-	TestEqual(TEXT("Sealed mechanism door"), M::ForDoor(D::Mechanism, false, false), S::NoPower);
-	TestEqual(TEXT("Unsealed mechanism door"), M::ForDoor(D::Mechanism, false, true), S::Working);
-	TestEqual(TEXT("Broken door"), M::ForDoor(D::Broken, false, false), S::Broken);
-	TestEqual(TEXT("Reward room wall: puzzle row instead"), M::ForDoor(D::Secret, false, false), S::Hidden);
-	TestEqual(TEXT("Opened reward room wall"), M::ForDoor(D::Secret, false, true), S::Hidden);
-	TestEqual(TEXT("Bonus elevator door: puzzle row instead"), M::ForDoor(D::Elevator, false, false), S::Hidden);
+	TestEqual(TEXT("A ready door works"), M::ForDoor(T::Ready, false), S::Working);
+	TestEqual(TEXT("A ready door that stays open: no panel, no lamps"), M::ForDoor(T::Ready, true), S::Hidden);
+	for (const bool bStaysOpen : {false, true})
+	{
+		TestEqual(TEXT("Sealed door"), M::ForDoor(T::Sealed, bStaysOpen), S::Fight);
+		TestEqual(TEXT("Door without power"), M::ForDoor(T::AwaitingPower, bStaysOpen), S::NoPower);
+		TestEqual(TEXT("Broken door"), M::ForDoor(T::Broken, bStaysOpen), S::Broken);
+	}
 
 	TestEqual(TEXT("Active mechanism"), M::ForMechanism(true), S::Working);
 	TestEqual(TEXT("Mechanism without its resource"), M::ForMechanism(false), S::NoPower);

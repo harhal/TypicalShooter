@@ -29,10 +29,8 @@
   им цвет / яркость, тикает только пока что-то мигает. Сам не реплицируется: каждый объект выставляет состояние из
   своих уже реплицируемых свойств на сервере и в OnRep на клиентах.
 - R5. Сопоставление объект → состояние (чистые функции):
-  - дверь: Open (пустой проём без створки) → Hidden; Unlocked / Arena вне боя → Working; Arena во время боя → Fight; Mechanism до вскрытия → NoPower,
-    после → Working; Broken → Broken; Secret (стена комнаты с наградой) и Elevator (дверь бонусного лифта) → Hidden: их
-    открывает головоломка, состояние показывает её ряд прогресса (R3a); Open / Unlocked / Mechanism, запертые боем в
-    своём блоке (продолжение головоломки коридора, LevelGenerationRules A7) → Fight;
+  - дверь — по своему состоянию ([TileStates](TileStates.md)): «Готова» → Working (а если она остаётся открытой — Hidden),
+    «Запечатана» → Fight, «Ждёт питания» → NoPower (в том числе стена комнаты с наградой и дверь бонусного лифта), «Сломана» → Broken;
   - механизм: активен → Working, нет ресурса → NoPower;
   - предложение магазина: ждёт оплату → NoPower, продано → Working;
   - выход: закрыт (волны не зачищены) → Fight, открыт → Working, использован и ждёт всех игроков в кабине → NoPower;
@@ -70,7 +68,7 @@
 - `StateIndicators/StateIndicatorPattern.h` — `EStateIndicator` и чистый рисунок ряда: `GetLamps` (состояния ламп
   `EArenaLampState`, как у головоломок), `GetColor` (роль `EHudColor`), `IsLit(State, Index, Time)` (мигание Fight с
   `FightInterval`, сбой Broken на `GlitchLength` в начале каждого `GlitchPeriod`), `IsAnimated` (нужен ли тик).
-- `StateIndicators/StateIndicatorMapping.h` — чистые правила R5: `ForDoor(State, bArenaLocked, bUnsealed)`,
+- `StateIndicators/StateIndicatorMapping.h` — чистые правила R5: `ForState` / `ForDoor(состояние, остаётся открытой)`,
   `ForMechanism`, `ForShopOffer`, `ForExit`, `ForBonusElevator`. Объект вызывает их от своих реплицируемых свойств.
 - `StateIndicators/StateIndicatorComponent.h` — `UStateIndicatorComponent` (scene component, не реплицируется):
   `SetState` раскладывает лампы-кубы вдоль своей оси Y (`LampSpacing`, `LampScale`, без коллизии и теней; лишние
@@ -84,8 +82,8 @@
   Свои материалы ламп (`LitMaterial` / `UnlitMaterial`) у головоломки убраны; в старом `BP_ArenaPuzzle` они остались
   сохранёнными значениями и игнорируются до перегенерации `-run=ApplyLevelGenContent`.
 - Дверь (`ALevelDoor`): `FrontLamps` / `BackLamps` над проёмом с обеих сторон (`LampDepth` от плоскости двери — снаружи
-  стены 40 см, `LampHeight` над проёмом); состояние ставит `UpdateVisuals` (сервер и `OnRep_Door`; `bUnsealed` теперь
-  тоже с уведомлением). Выход (`ALevelExit`): `Lamps` на внутренней стороне между дверью и табличкой, `UpdateDoor`.
+  стены 40 см, `LampHeight` над проёмом); состояние ставит `UpdateVisuals` (сервер и
+  клиент, по уведомлению `ULevelStateComponent`). Выход (`ALevelExit`): `Lamps` на внутренней стороне между дверью и табличкой, `UpdateDoor`.
 - Механизм / предложение магазина: `Lamps` над корпусом (145 / 115 см), состояние в `UpdateBody` (сервер и OnRep).
   Бонусный лифт теперь реплицируется
   (`bAlwaysRelevant`, `State` с `OnRep_State`; логика по-прежнему на сервере), `Lamps` на высоте 350 см в своей

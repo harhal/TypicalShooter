@@ -45,6 +45,11 @@ public:
 	/** Server: a fight in the object's room. */
 	void SetFight(bool bFight);
 
+	/** Server: awaits power while it has no source either (a wall to shoot through, a door whose source comes later). */
+	void SetNeedsPower(bool bInNeedsPower);
+	/** Every source powers it, or it needs no power; whatever its state. */
+	bool IsPowered() const { return Conditions.bPowered; }
+
 	/** This object gives power to those linked to it (R1a). */
 	UFUNCTION(BlueprintPure, Category = "State")
 	bool IsPowering() const { return bPowering; }
@@ -80,6 +85,9 @@ private:
 	/** Objects this one takes power from; a destroyed one gives none. */
 	UPROPERTY(Replicated)
 	TArray<TObjectPtr<ULevelStateComponent>> Sources;
+
+	/** Server: only matters without sources. */
+	bool bNeedsPower = false;
 
 	FOnLevelStateChanged StateChanged;
 	FOnLevelStateChanged PoweringChanged;

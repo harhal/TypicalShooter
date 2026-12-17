@@ -39,6 +39,12 @@ void ULevelStateComponent::SetPowering(const bool bInPowering)
 	}
 }
 
+void ULevelStateComponent::SetNeedsPower(const bool bInNeedsPower)
+{
+	bNeedsPower = bInNeedsPower;
+	RefreshPower();
+}
+
 bool ULevelStateComponent::AddSource(ULevelStateComponent* Source)
 {
 	if (!Source || Sources.Contains(Source) || DependsOnThis(*Source))
@@ -70,7 +76,7 @@ void ULevelStateComponent::SetConditions(const FTileConditions& InConditions)
 void ULevelStateComponent::RefreshPower()
 {
 	FTileConditions New = Conditions;
-	New.bPowered = !Sources.ContainsByPredicate([](const ULevelStateComponent* Source) { return !IsValid(Source) || !Source->IsPowering(); });
+	New.bPowered = Sources.IsEmpty() ? !bNeedsPower : !Sources.ContainsByPredicate([](const ULevelStateComponent* Source) { return !IsValid(Source) || !Source->IsPowering(); });
 	SetConditions(New);
 }
 

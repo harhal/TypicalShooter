@@ -4,6 +4,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Pawn.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
@@ -30,6 +31,8 @@ ALevelDoor::ALevelDoor()
 	PrimaryActorTick.TickInterval = SenseInterval;
 	bReplicates = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
+	States->SupportedStates = TileStates::MakeStates({ETileState::Broken, ETileState::Sealed, ETileState::AwaitingPower});
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(LevelDoorImpl::CubePath);
 	UStaticMesh* Cube = CubeFinder.Object;
 	auto MakeBox = [this, Cube](const FName Name)
@@ -71,8 +74,6 @@ void ALevelDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ALevelDoor, State);
 	DOREPLIFETIME(ALevelDoor, bOpen);
-	DOREPLIFETIME(ALevelDoor, bArenaLocked);
-	DOREPLIFETIME(ALevelDoor, bUnsealed);
 	DOREPLIFETIME(ALevelDoor, bDestructible);
 }
 
@@ -93,6 +94,14 @@ void ALevelDoor::OnConstruction(const FTransform& Transform)
 void ALevelDoor::BeginPlay()
 {
 	Super::BeginPlay();
+	States->GetStateChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*)
+	{
+		if (HasAuthority())
+		{
+			UpdateOpen();
+		}
+		UpdateVisuals();
+	});
 	if (HasAuthority())
 	{
 		UpdateOpen();
@@ -103,15 +112,35 @@ void ALevelDoor::BeginPlay()
 void ALevelDoor::SetState(const ELevelDoorState InState)
 {
 	State = InState;
+	ApplyRole();
+	States->SetBroken(State == ELevelDoorState::Broken);
+	States->SetNeedsPower(State == ELevelDoorState::Mechanism || State == ELevelDoorState::Secret || State == ELevelDoorState::Elevator);
 	bOpen = State == ELevelDoorState::Open;
 	UpdateVisuals();
 }
 
+void ALevelDoor::ApplyRole()
+{
+	if (State == ELevelDoorState::Elevator)
+	{
+		// Shut during the boss fight it would cut the boss or the player off (TileStates R21a).
+		States->SupportedStates &= ~TileStates::MakeStates({ETileState::Sealed});
+	}
+}
+
+bool ALevelDoor::StaysOpen() const
+{
+	return State == ELevelDoorState::Open || State == ELevelDoorState::Secret || State == ELevelDoorState::Elevator;
+}
+
 void ALevelDoor::SetArenaLocked(const bool bLocked)
 {
-	bArenaLocked = bLocked;
-	UpdateOpen();
-	UpdateVisuals();
+	States->SetFight(bLocked);
+}
+
+bool ALevelDoor::IsArenaLocked() const
+{
+	return States->GetState() == ETileState::Sealed;
 }
 
 void ALevelDoor::MakeDestructible()
@@ -131,20 +160,7 @@ void ALevelDoor::MakeDestructible()
 
 void ALevelDoor::Unseal()
 {
-	bUnsealed = true;
-	UpdateOpen();
-	UpdateVisuals();
-}
-
-bool ALevelDoor::IsAuto() const
-{
-	switch (State)
-	{
-	case ELevelDoorState::Unlocked: return true;
-	case ELevelDoorState::Arena: return !bArenaLocked;
-	case ELevelDoorState::Mechanism: return bUnsealed;
-	default: return false;
-	}
+	States->SetNeedsPower(false);
 }
 
 void ALevelDoor::Tick(const float DeltaSeconds)
@@ -158,17 +174,8 @@ void ALevelDoor::Tick(const float DeltaSeconds)
 
 void ALevelDoor::UpdateOpen()
 {
-	bool bShouldOpen = false;
-	switch (State)
-	{
-	case ELevelDoorState::Open: bShouldOpen = true; break;
-	case ELevelDoorState::Secret:
-	case ELevelDoorState::Elevator: bShouldOpen = bUnsealed && !bArenaLocked; break;
-	case ELevelDoorState::Broken: bShouldOpen = false; break;
-	default: bShouldOpen = IsAuto() && IsPawnNear(); break;
-	}
-	// A fight in a block shuts every door of it, open doorways too (LevelGenerationRules A7).
-	bShouldOpen &= !bArenaLocked;
+	bool bShouldOpen = States->CanUse() && (StaysOpen() || IsPawnNear());
+	bShouldOpen |= bOpen && IsDoorwayTaken();
 	if (bShouldOpen != bOpen)
 	{
 		bOpen = bShouldOpen;
@@ -195,19 +202,35 @@ bool ALevelDoor::IsPawnNear() const
 	return false;
 }
 
+bool ALevelDoor::IsDoorwayTaken() const
+{
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	{
+		const FVector Local = GetActorTransform().InverseTransformPosition(It->GetActorLocation());
+		const float Radius = It->GetSimpleCollisionRadius();
+		if (It->GetActorEnableCollision() && FMath::Abs(Local.X) < Thickness * 0.5f + Radius && FMath::Abs(Local.Y) < Size.X * 0.5f + Radius
+			&& Local.Z > 0.f && Local.Z < Size.Y + It->GetSimpleCollisionHalfHeight())
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 void ALevelDoor::OnRep_Door()
 {
+	ApplyRole();
 	UpdateVisuals();
 }
 
 void ALevelDoor::UpdateVisuals()
 {
-	const bool bBroken = State == ELevelDoorState::Broken;
+	const ETileState Now = States->GetState();
+	const bool bBroken = Now == ETileState::Broken;
 	const bool bPanel = !bBroken && !bOpen;
 	Panel->SetVisibility(bPanel);
 	Panel->SetCollisionEnabled(bPanel ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
-	const bool bLockedLook = bArenaLocked || (bDestructible && !bUnsealed) || ((State == ELevelDoorState::Mechanism || State == ELevelDoorState::Elevator) && !bUnsealed);
-	const TSoftObjectPtr<UMaterialInterface>& Material = State == ELevelDoorState::Secret && !bDestructible ? SecretMaterial : bLockedLook ? LockedMaterial : ClosedMaterial;
+	const TSoftObjectPtr<UMaterialInterface>& Material = State == ELevelDoorState::Secret && !bDestructible ? SecretMaterial : Now != ETileState::Ready ? LockedMaterial : ClosedMaterial;
 	Panel->SetMaterial(0, Material.LoadSynchronous());
 	for (UStaticMeshComponent* Bar : Bars)
 	{
@@ -215,7 +238,7 @@ void ALevelDoor::UpdateVisuals()
 		Bar->SetCollisionEnabled(bBroken ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 		Bar->SetMaterial(0, LockedMaterial.LoadSynchronous());
 	}
-	const EStateIndicator Indicator = StateIndicatorMapping::ForDoor(State, bArenaLocked, bUnsealed);
+	const EStateIndicator Indicator = StateIndicatorMapping::ForDoor(Now, StaysOpen());
 	FrontLamps->SetState(Indicator);
 	BackLamps->SetState(Indicator);
 }

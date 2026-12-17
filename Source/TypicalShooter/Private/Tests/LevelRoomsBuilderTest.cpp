@@ -24,6 +24,7 @@
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "PowerGrid/PowerSourceItems.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
@@ -150,7 +151,7 @@ bool FLevelRoomsLockedDoorsTest::RunTest(const FString& Parameters)
 	ALevelDoor* Door = Builder->GetDoors()[Mechanism.Door];
 	TestTrue(TEXT("The mechanism stands on its cell"), Builder->GetGeometry().FindCell(Actor->GetActorLocation()) == Mechanism.Cell);
 	TestEqual(TEXT("Its door is a mechanism door"), Door->GetState(), ELevelDoorState::Mechanism);
-	TestFalse(TEXT("Sealed until powered"), Door->IsUnsealed() || Door->IsOpen());
+	TestFalse(TEXT("Sealed until powered"), Door->GetStates()->IsPowered() || Door->IsOpen());
 
 	// The player brings the resource from the loot or the shop (BiomeSettings R15): no keys lie in corridors.
 	for (TActorIterator<AItemsContainer> It(Fixture.World); It; ++It)
@@ -161,7 +162,7 @@ bool FLevelRoomsLockedDoorsTest::RunTest(const FString& Parameters)
 	}
 	Actor->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("The soul powers the mechanism"), Actor->IsActive());
-	TestTrue(TEXT("The mechanism unseals its door"), Door->IsUnsealed());
+	TestTrue(TEXT("The mechanism unseals its door"), Door->GetStates()->IsPowered());
 
 	for (int32 Index = 0; Index < Layout.Doors.Num(); ++Index)
 	{
@@ -230,7 +231,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	}
 	Fixture.Tick(0.5f);
 	TestTrue(TEXT("Cleared"), Arena->IsCleared());
-	TestFalse(TEXT("Clearing alone leaves the secret wall shut"), SecretDoor->IsUnsealed());
+	TestFalse(TEXT("Clearing alone leaves the secret wall shut"), SecretDoor->GetStates()->IsPowered());
 	const int32 PuzzleIndex = Layout.Puzzles.IndexOfByPredicate([&](const FLevelArenaPuzzle& Puzzle)
 	{
 		return Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Secret && Puzzle.Block == ArenaBlock;
@@ -327,7 +328,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	FightToTheEnd();
 	TestTrue(TEXT("The arena is cleared"), Arena->IsCleared());
 	TestEqual(TEXT("Unsolved puzzle: waiting"), Elevator->GetState(), ELevelBonusElevatorState::Waiting);
-	TestFalse(TEXT("The elevator door stays shut"), Elevator->Door->IsUnsealed());
+	TestFalse(TEXT("The elevator door stays shut"), Elevator->Door->GetStates()->IsPowered());
 	for (ALevelMechanism* Mechanism : Puzzle->Mechanisms)
 	{
 		Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
@@ -339,13 +340,13 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The puzzle is solved"), Puzzle->IsSolved());
 	TestEqual(TEXT("Solved: the cab arrives"), Elevator->GetState(), ELevelBonusElevatorState::Arriving);
 	TestTrue(TEXT("The cab rides to the door"), Cab->IsRiding());
-	TestFalse(TEXT("The elevator door stays shut while it rides"), Elevator->Door->IsUnsealed());
+	TestFalse(TEXT("The elevator door stays shut while it rides"), Elevator->Door->GetStates()->IsPowered());
 	TestFalse(TEXT("No boss fight before it arrives"), Arena->IsFighting());
 
 	Fixture.Tick(Cab->GetRideDuration() + 0.2f);
 	TestEqual(TEXT("Arrived: the boss fight"), Elevator->GetState(), ELevelBonusElevatorState::Launched);
 	TestEqual(TEXT("The cab at the door"), Cab->GetRideOffset(), 0.f, 0.1f);
-	TestTrue(TEXT("The elevator door opens"), Elevator->Door->IsUnsealed());
+	TestTrue(TEXT("The elevator door opens"), Elevator->Door->GetStates()->IsPowered());
 	TestTrue(TEXT("The arena fights the boss"), Arena->IsFighting());
 	Fixture.Tick(0.2f);
 	int32 BossesInCab = 0;

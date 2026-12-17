@@ -58,7 +58,7 @@ bool FStateIndicatorsDoorsTest::RunTest(const FString& Parameters)
 
 	TestTrue(TEXT("Broken door"), Shows(*SpawnDoor(World, ELevelDoorState::Broken), S::Broken));
 	TestTrue(TEXT("Open doorway: none"), Shows(*SpawnDoor(World, ELevelDoorState::Open), S::Hidden));
-	TestTrue(TEXT("Reward room wall: none (the puzzle row shows it)"), Shows(*SpawnDoor(World, ELevelDoorState::Secret), S::Hidden));
+	TestTrue(TEXT("Reward room wall: no power"), Shows(*SpawnDoor(World, ELevelDoorState::Secret), S::NoPower));
 
 	ALevelExit* Exit = World.SpawnActor<ALevelExit>();
 	const UStateIndicatorComponent* ExitRow = Exit->GetIndicator();
