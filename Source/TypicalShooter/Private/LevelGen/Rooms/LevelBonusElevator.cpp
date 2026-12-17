@@ -1,6 +1,5 @@
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 
-#include "EngineUtils.h"
 #include "ItemsContainer.h"
 #include "TypicalShooter.h"
 #include "Enemies/EnemyCharacter.h"
@@ -29,6 +28,7 @@ void ALevelBonusElevator::LinkPower()
 		// What powers the elevator points its laser at the door (TileStates R36).
 		States->LinkOffset = GetActorTransform().InverseTransformPosition(Door->GetStates()->GetLinkPoint());
 		Door->GetStates()->AddSource(States);
+		Door->SetHeldShut(true);
 	}
 	if (IsValid(Exit))
 	{
@@ -55,13 +55,14 @@ void ALevelBonusElevator::BeginPlay()
 	{
 		return;
 	}
+	Arena->GetFightStartedDelegate().AddUObject(this, &ALevelBonusElevator::OnArenaFightStarted);
 	Arena->GetFightOverDelegate().AddUObject(this, &ALevelBonusElevator::OnArenaFightOver);
 }
 
 void ALevelBonusElevator::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	Launch();
+	CallFight();
 }
 
 void ALevelBonusElevator::CallCab()
@@ -101,36 +102,37 @@ TArray<FEnemyWave> ALevelBonusElevator::GetFightWaves() const
 
 bool ALevelBonusElevator::IsPlayerAtDoor() const
 {
-	if (IsValid(Door) && !Door->IsOpen())
+	return Arena->GetPlayers().ContainsByPredicate([this](const APawn* Player)
 	{
-		return false;
-	}
-	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
-	{
-		const FLevelCell At = Geometry.FindCell(It->GetActorLocation());
-		if (!It->IsA<AEnemyCharacter>() && (At == Cell || Arena->Cells.Contains(At)))
-		{
-			return true;
-		}
-	}
-	return false;
+		return Arena->IsInside(*Player) && (!IsValid(Door) || Door->IsNear(*Player));
+	});
 }
 
-void ALevelBonusElevator::Launch()
+void ALevelBonusElevator::CallFight()
 {
-	if (bBossOut || !IsValid(Arena) || Arena->IsFighting() || !IsPlayerAtDoor())
+	if (bFightCalled || !IsValid(Arena) || !Arena->CanStartFight() || !IsPlayerAtDoor())
+	{
+		return;
+	}
+	bFightCalled = true;
+	SetActorTickEnabled(false);
+	const FVector CabFloor = IsValid(Cab) ? Cab->GetActorLocation() : GetActorLocation();
+	Arena->StartFightWithAll(GetFightWaves(), &CabFloor);
+}
+
+void ALevelBonusElevator::OnArenaFightStarted(ALevelArena* Started)
+{
+	if (!bFightCalled || bBossOut)
 	{
 		return;
 	}
 	bBossOut = true;
-	SetActorTickEnabled(false);
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss steps out of the cab"), *GetName());
 	if (IsValid(Door))
 	{
+		Door->SetHeldShut(false);
 		Door->SetHeldOpen(true);
 	}
-	const FVector CabFloor = IsValid(Cab) ? Cab->GetActorLocation() : GetActorLocation();
-	Arena->StartFight(GetFightWaves(), &CabFloor);
 }
 
 void ALevelBonusElevator::OnArenaFightOver(ALevelArena* Over)

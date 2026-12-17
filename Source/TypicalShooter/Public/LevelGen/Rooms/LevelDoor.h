@@ -64,6 +64,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Door")
 	bool IsOpen() const { return bOpen; }
 
+	/** Somebody stands in the doorway: the door does not close on them (TileStates R6a). */
+	bool IsDoorwayTaken() const;
+
 	/** Server: a fight in its block starts / ends. */
 	void SetArenaLocked(bool bLocked);
 	/** Sealed by a fight. */
@@ -72,6 +75,12 @@ public:
 	/** Server: while held it stays open and no fight seals it, else the boss fight would cut the boss or the player off (TileStates R21a). */
 	void SetHeldOpen(bool bHeld);
 	bool IsHeldOpen() const { return bHeldOpen; }
+
+	/** Server: while held it opens for nobody, ready or not (a boss waits behind it). */
+	void SetHeldShut(bool bHeld);
+
+	/** Who stands here has an automatic door open. */
+	bool IsNear(const AActor& Actor) const;
 
 	/** Server: needs no power any more (a wall shot through). A door with sources linked keeps listening to them. */
 	void Unseal();
@@ -99,8 +108,6 @@ private:
 	bool StaysOpen() const;
 	/** Server: open or close by the state and pawns nearby. */
 	void UpdateOpen();
-	/** Somebody stands in the doorway: the door does not close on them (TileStates R6a). */
-	bool IsDoorwayTaken() const;
 	bool IsPawnNear() const;
 	void UpdateVisuals();
 
@@ -140,6 +147,9 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	bool bHeldOpen = false;
+
+	/** Server only: clients see bOpen. */
+	bool bHeldShut = false;
 
 	static constexpr int32 BarCount = 5;
 	static constexpr float Thickness = 20.f;

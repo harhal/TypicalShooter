@@ -70,6 +70,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	const FTransform Transform(Geometry.GetCellLocation(Cells[0]));
 	ALevelArena* Arena = GetWorld()->SpawnActorDeferred<ALevelArena>(ALevelArena::StaticClass(), Transform, this);
 	Arena->Cells = Cells;
+	Arena->AirCells = Layout.Blocks[Block].Air;
 	for (const FLevelRamp& Ramp : Layout.Blocks[Block].Ramps)
 	{
 		Arena->RampCells.Add(Ramp.Cell);
@@ -84,10 +85,13 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	{
 		ALevelDoor* Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
 		const ELevelDoorState State = Layout.Doors[DoorIndex].State;
-		// A follow-up-only arena locks every door of its block but its reward rooms' sealed walls.
-		if (Door && (bOnlyFollowUps ? State != ELevelDoorState::Secret : State == ELevelDoorState::Arena))
+		// A bonus elevator's door is held open by its boss fight only. A follow-up-only arena locks every door of its block but its reward rooms' sealed walls.
+		if (Door && (bOnlyFollowUps ? State != ELevelDoorState::Secret : State == ELevelDoorState::Arena || State == ELevelDoorState::Elevator))
 		{
 			Arena->Doors.Add(Door);
+			const FLevelBlock& Behind = Layout.Blocks[Layout.Doors[DoorIndex].GetOtherBlock(Block)];
+			TArray<FLevelCell>& BehindCells = Arena->CellsBehindDoors.Add(Door, Behind.Cells);
+			BehindCells.Append(Behind.Air);
 		}
 	}
 	for (int32 Index = 0; Index < Layout.Mechanisms.Num(); ++Index)

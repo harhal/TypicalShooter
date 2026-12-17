@@ -351,7 +351,9 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	Fixture.Tick(0.5f);
 	TestTrue(TEXT("Arrived: the boss waits for a player at the door"), Elevator->GetStates()->IsPowering() && !Elevator->IsFightingBoss()
 		&& !Elevator->Door->IsOpen());
-	TestFalse(TEXT("No arena fight seals its door: it would trap a player in the shaft (TileStates R22)"), Arena->Doors.Contains(Elevator->Door));
+	TestTrue(TEXT("The arena's other fights seal its door like any other (TileStates R22)"), Arena->Doors.Contains(Elevator->Door));
+	const TArray<FLevelCell>* Behind = Arena->CellsBehindDoors.Find(Elevator->Door);
+	TestTrue(TEXT("The shaft is behind it"), Behind && Behind->Contains(Inside));
 	const FVector DoorAt = Elevator->Door->GetActorLocation();
 	const FVector Inwards = (DoorAt - Builder->GetGeometry().GetCellLocation(Inside)).GetSafeNormal2D();
 	Player->SetActorLocation(DoorAt + Inwards * 200.f + FVector(0.f, 0.f, 90.f));

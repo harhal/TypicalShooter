@@ -91,7 +91,11 @@ bool FTileStatesBonusElevatorTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The arena is won: the door is ready, shut until a player comes (R21)"), Door->GetStates()->CanUse() && !Door->IsOpen());
 	TestTrue(TEXT("The boss waits for the player"), !Arena->IsFighting() && Arena->GetFightsOver() == 1);
 
+	APawn* Late = World.SpawnActor<ADefaultPawn>(FVector(-1200.f, 0.f, 90.f), FRotator::ZeroRotator);
 	Player->SetActorLocation(AtDoor);
+	Fixture.Tick(1.f);
+	TestTrue(TEXT("Not all players are in the arena: the door does not let the boss out"), !Door->IsOpen() && !Elevator->IsFightingBoss() && !Arena->IsFighting());
+	Late->SetActorLocation(Far);
 	Fixture.Tick(0.5f);
 	Fixture.Tick(0.5f);
 	TestTrue(TEXT("The player at the door: it opens, the boss steps out"), Door->IsOpen() && Elevator->IsFightingBoss() && Arena->IsFighting());

@@ -151,6 +151,12 @@ void ALevelDoor::SetHeldOpen(const bool bHeld)
 	}
 }
 
+void ALevelDoor::SetHeldShut(const bool bHeld)
+{
+	bHeldShut = bHeld;
+	UpdateOpen();
+}
+
 void ALevelDoor::ApplyHeldOpen()
 {
 	const int32 Sealed = TileStates::MakeStates({ETileState::Sealed});
@@ -204,7 +210,7 @@ void ALevelDoor::Tick(const float DeltaSeconds)
 
 void ALevelDoor::UpdateOpen()
 {
-	bool bShouldOpen = States->CanUse() && (StaysOpen() || IsPawnNear());
+	bool bShouldOpen = States->CanUse() && !bHeldShut && (StaysOpen() || IsPawnNear());
 	bShouldOpen |= bOpen && IsDoorwayTaken();
 	if (bShouldOpen != bOpen)
 	{
@@ -220,16 +226,20 @@ bool ALevelDoor::IsPawnNear() const
 	{
 		return false;
 	}
-	const FVector Here = GetActorLocation() + FVector(0.f, 0.f, Size.Y * 0.5f);
 	for (TActorIterator<APawn> It(World); It; ++It)
 	{
-		const FVector Delta = It->GetActorLocation() - Here;
-		if (FVector2D(Delta).SizeSquared() <= FMath::Square(OpenRadius) && FMath::Abs(Delta.Z) <= Size.Y)
+		if (IsNear(**It))
 		{
 			return true;
 		}
 	}
 	return false;
+}
+
+bool ALevelDoor::IsNear(const AActor& Actor) const
+{
+	const FVector Delta = Actor.GetActorLocation() - GetActorLocation() - FVector(0.f, 0.f, Size.Y * 0.5f);
+	return FVector2D(Delta).SizeSquared() <= FMath::Square(OpenRadius) && FMath::Abs(Delta.Z) <= Size.Y;
 }
 
 bool ALevelDoor::IsDoorwayTaken() const

@@ -1,10 +1,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 
-#include "EngineUtils.h"
 #include "ItemsContainer.h"
 #include "TypicalShooter.h"
-#include "Enemies/EnemyCharacter.h"
-#include "GameFramework/Pawn.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
@@ -36,22 +33,18 @@ void ALevelArena::BeginPlay()
 void ALevelArena::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (HasAuthority() && State == ELevelArenaState::Idle && IsPlayerInside())
+	if (!HasAuthority())
 	{
-		StartFight(Waves);
+		return;
 	}
-}
-
-bool ALevelArena::IsPlayerInside() const
-{
-	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	if (State == ELevelArenaState::Gathering)
 	{
-		if (!It->IsA<AEnemyCharacter>() && Cells.Contains(Geometry.FindCell(It->GetActorLocation())))
-		{
-			return true;
-		}
+		UpdateGathering();
 	}
-	return false;
+	else if (State == ELevelArenaState::Idle && IsPlayerInside())
+	{
+		StartFightWithAll(Waves);
+	}
 }
 
 TArray<FLevelCell> ALevelArena::GetSpawnCells() const
@@ -61,23 +54,30 @@ TArray<FLevelCell> ALevelArena::GetSpawnCells() const
 
 bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt)
 {
-	if (State == ELevelArenaState::Fighting)
+	if (!CanStartFight())
 	{
 		return false;
 	}
+	BeginFight(InWaves, SpawnAt);
+	return true;
+}
+
+void ALevelArena::BeginFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt)
+{
 	State = ELevelArenaState::Fighting;
 	SetSealed(true);
+	FightStarted.Broadcast(this);
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: fight %d starts (%d waves)"), *GetName(), FightsOver + 1, InWaves.Num());
 	if (!AEnemyWaveSpawner::AreWavesEnabled())
 	{
 		FinishFight();
-		return true;
+		return;
 	}
 	if (!SpawnAt && SpawnPoints.IsEmpty())
 	{
 		UE_LOG(LogTypicalShooter, Error, TEXT("%s: no spawn points, the fight is skipped (LevelGenerationRules B6)"), *GetName());
 		FinishFight();
-		return true;
+		return;
 	}
 	const FTransform Transform(GetActorLocation());
 	Spawner = GetWorld()->SpawnActorDeferred<AEnemyWaveSpawner>(AEnemyWaveSpawner::StaticClass(), Transform, this);
@@ -100,7 +100,6 @@ bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves, const FVector* S
 	}
 	Spawner->GetAllWavesClearedDelegate().AddUObject(this, &ALevelArena::OnSpawnerCleared);
 	Spawner->FinishSpawning(Transform);
-	return true;
 }
 
 void ALevelArena::OnSpawnerCleared()

@@ -363,9 +363,10 @@ feature's doc and updated as they change; finished features are merged into `mai
   elevator, each with an arena puzzle) — everything working first (`BuildWorkingLevel`: rewards, loops, open bypasses, `MainRoute`), then `Complicate` (`PlacePower`: sources of power on the branches, `AddBrokenDoors` last).
   `ALevelRoomsBuilder` (map `Lvl_Rooms`, biome part `ULevelBiome::Rooms`, params `FLevelParams::Rooms`) spawns
   `LevelRoomPieces::Collect` pieces (clients too, from the replicated `FLevelBuildInfo`) and on the server `ALevelDoor`s,
-  `ALevelMechanism`s (an `AItemsContainer` powered by a soul or a battery), `ALevelArena`s (entering locks the doors and
+  `ALevelMechanism`s (an `AItemsContainer` powered by a soul or a battery), `ALevelArena`s (entering calls the fight; any fight, follow-ups and bosses too, starts only with
+  all players inside — `StartFightWithAll`; until then doors with nobody behind are sealed — then locks the doors and
   plays waves from its room style's `ULevelEncounter`; cleared = unlock, base / reward room rewards with `AItemsContainer::LootRarity`),
-  `ALevelBonusElevator`s (powered: the cab brings the boss → a player at the door opens it → boss fight, door held open → reward + exit, door as usual) and `ALevelExit`s (main exit open from the start);
+  `ALevelBonusElevator`s (powered: the cab brings the boss → a player at the door + all players in the arena → it opens, boss fight, door held open → reward + exit, door as usual) and `ALevelExit`s (main exit open from the start);
   an exit rebuilds in place. Grey box content by `-run=ApplyLevelGenContent` (`ApplyLevelRoomsContent.cpp`). Tests
   `TypicalShooter.LevelRooms.*` (pure / bare world) and `LevelRooms.Flow` (PIE).
 - **Arena puzzles** (`Public|Private/LevelGen/Rooms/Puzzles/`, doc `Docs/Features/ArenaPuzzles.md`): every reward above an

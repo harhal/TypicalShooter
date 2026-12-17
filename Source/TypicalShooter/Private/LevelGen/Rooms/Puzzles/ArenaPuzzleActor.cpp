@@ -143,9 +143,9 @@ void AArenaPuzzle::OnAllCounted()
 
 void AArenaPuzzle::StartFollowUp()
 {
-	// Set first: with waves turned off the fight is over (and the delegate fires) inside StartFight.
+	// Set first: with waves turned off the fight is over (and the delegate fires) inside the call.
 	bFollowUpStarted = true;
-	bFollowUpStarted = Arena->StartFight(FollowUpWaves) || Progress.State != EArenaPuzzleState::FollowUp;
+	bFollowUpStarted = Arena->StartFightWithAll(FollowUpWaves) || Progress.State != EArenaPuzzleState::FollowUp;
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: all triggers counted, follow-up %s"), *GetName(), bFollowUpStarted ? TEXT("starts") : TEXT("waits for the fight"));
 }
 
