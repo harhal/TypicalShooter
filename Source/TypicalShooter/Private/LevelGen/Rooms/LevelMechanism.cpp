@@ -41,9 +41,14 @@ ALevelMechanism::ALevelMechanism(const FObjectInitializer& ObjectInitializer)
 void ALevelMechanism::BeginPlay()
 {
 	Super::BeginPlay();
-	auto Update = [this](ULevelStateComponent*) { UpdateBody(); };
+	auto Update = [this](ULevelStateComponent*)
+	{
+		UpdateLock();
+		UpdateBody();
+	};
 	States->GetStateChangedDelegate().AddWeakLambda(this, Update);
 	States->GetPoweringChangedDelegate().AddWeakLambda(this, Update);
+	UpdateLock();
 	UpdateBody();
 	if (HasAuthority())
 	{
@@ -64,6 +69,13 @@ bool ALevelMechanism::IsPowering() const
 
 FText ALevelMechanism::GetInteractionName_Implementation() const
 {
+	switch (States->GetState())
+	{
+	case ETileState::Broken: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismBroken", "{0} · broken"), DisplayName);
+	case ETileState::Sealed: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismSealed", "{0} · sealed"), DisplayName);
+	case ETileState::AwaitingPower: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismNoPower", "{0} · no power"), DisplayName);
+	default: break;
+	}
 	if (IsPowering())
 	{
 		return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismPowering", "{0} · powering"), DisplayName);
@@ -72,6 +84,11 @@ FText ALevelMechanism::GetInteractionName_Implementation() const
 		? NSLOCTEXT("TypicalShooter", "LevelMechanismBattery", "a charged battery")
 		: NSLOCTEXT("TypicalShooter", "LevelMechanismSoul", "a soul");
 	return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismNeeds", "{0} · needs {1}"), DisplayName, What);
+}
+
+void ALevelMechanism::UpdateLock()
+{
+	InventoryComponent->SetLocked(!States->CanUse());
 }
 
 void ALevelMechanism::UpdateBody()

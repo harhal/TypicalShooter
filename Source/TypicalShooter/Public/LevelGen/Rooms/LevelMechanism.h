@@ -47,7 +47,7 @@ public:
 	/** Server: re-checks the contents (also done on every layout change of the inventory). */
 	void Refresh();
 
-	/** "Mechanism · needs a soul" / "Mechanism · powering". */
+	/** "Mechanism · needs a soul" / "· powering", or why it cannot be used: "· no power" / "· sealed" / "· broken". */
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Insert; }
 	virtual FText GetInteractionName_Implementation() const override;
 
@@ -55,6 +55,8 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	/** The element can be put in and taken out only while the mechanism can be used (TileStates R9b). */
+	void UpdateLock();
 	void UpdateBody();
 
 	UPROPERTY(VisibleAnywhere, Category = "Mechanism")

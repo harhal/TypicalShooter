@@ -48,6 +48,13 @@ public:
 	/** Server only. TransferItem to Target's first free cell; false if Target is full. */
 	bool TransferItemToFreeLocation(UInventoryItem* Item, UInventoryComponent* Target);
 
+	/**
+	 * Server: while locked, TransferItem and RotateItem refuse to touch its items, from either side (a mechanism without its
+	 * own power, TileStates R9b). AddItem / RemoveItem still work: the owner's own business.
+	 */
+	void SetLocked(bool bInLocked) { bLocked = bInLocked; }
+	bool IsLocked() const { return bLocked; }
+
 	void SetGridRadius(int32 InGridRadius);
 	bool IsLocationInBounds(const FHhAxialCoord& Location) const;
 
@@ -125,6 +132,9 @@ private:
 	FItemMovedDelegate OnItemMovedDelegate;
 	FInventoryLayoutChangedDelegate LayoutChangedDelegate;
 	FInventoryItemStateChangedDelegate ItemStateChangedDelegate;
+
+	/** Server. */
+	bool bLocked = false;
 
 	/** Open FScopedLayoutBatch count. */
 	int32 LayoutBatchDepth = 0;

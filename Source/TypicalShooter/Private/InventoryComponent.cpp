@@ -103,7 +103,7 @@ bool UInventoryComponent::TransferItem(UInventoryItem* Item, UInventoryComponent
 {
 	const AActor* Owner = GetOwner();
 	const AActor* TargetOwner = Target ? Target->GetOwner() : nullptr;
-	if (!Item || !Owner || !Owner->HasAuthority() || !TargetOwner || !TargetOwner->HasAuthority())
+	if (!Item || !Owner || !Owner->HasAuthority() || !TargetOwner || !TargetOwner->HasAuthority() || bLocked || Target->bLocked)
 	{
 		return false;
 	}
@@ -151,7 +151,7 @@ bool UInventoryComponent::TransferItem(UInventoryItem* Item, UInventoryComponent
 bool UInventoryComponent::RotateItem(UInventoryItem* Item, const int32 Steps)
 {
 	const AActor* Owner = GetOwner();
-	if (!Item || !Owner || !Owner->HasAuthority() || !GetItemLocation(Item).IsSet())
+	if (!Item || !Owner || !Owner->HasAuthority() || bLocked || !GetItemLocation(Item).IsSet())
 	{
 		return false;
 	}
