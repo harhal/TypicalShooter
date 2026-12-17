@@ -421,7 +421,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   shows `EStateIndicator` Working (cyan) / Fight (red, blinking) / NoPower (gold, middle lamp) / Broken (crimson, outer
   lamps, glitching) / Hidden; pattern `StateIndicatorPattern`, colours from `HudStyle`, per-lamp MIDs of
   `MI_LevelTheme_Lit`, ticks only while animated. `StateIndicatorMapping` maps doors (both sides; open doorways, reward
-  room walls and bonus elevator doors: none), exits, mechanisms, shop offers, bonus elevators (now replicated).
+  room walls and bonus elevator doors: none), exits, mechanisms, shop offers.
   Progress mode `SetProgress` (any number of lamps, own blink, gold) draws the arena puzzle lamps. Tests
   `TypicalShooter.StateIndicators.*`, PIE `StateIndicators.Flow` (listen server + client).
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`

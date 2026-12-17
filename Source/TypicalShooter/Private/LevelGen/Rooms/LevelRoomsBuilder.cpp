@@ -296,7 +296,19 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	Exit->SetTileContext(TileContext);
 	Exit->GetUsedDelegate().AddUObject(this, &ALevelRoomsBuilder::OnExitUsed);
 	Exits.Add(Exit);
+	SealExitInFights(*Exit, Elevator);
 	return Exit;
+}
+
+void ALevelRoomsBuilder::SealExitInFights(ALevelExit& Exit, const int32 Shaft) const
+{
+	for (const int32 Door : Layout.GetDoorsOf(Shaft))
+	{
+		if (ALevelArena* Arena = FindArena(Layout.Doors[Door].GetOtherBlock(Shaft)))
+		{
+			Arena->Objects.AddUnique(Exit.GetStates());
+		}
+	}
 }
 
 void ALevelRoomsBuilder::OnExitUsed(const ALevelExit* Exit)

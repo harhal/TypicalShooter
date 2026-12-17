@@ -14,7 +14,6 @@
 #include "GameFramework/PlayerController.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelExit.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
@@ -76,10 +75,6 @@ namespace StateIndicatorsFlowTest
 		if (const ALevelExit* Exit = Cast<ALevelExit>(&Actor))
 		{
 			return StateIndicatorMapping::ForExit(Exit->GetStates()->GetState(), Exit->IsWaiting());
-		}
-		if (const ALevelBonusElevator* Elevator = Cast<ALevelBonusElevator>(&Actor))
-		{
-			return StateIndicatorMapping::ForBonusElevator(Elevator->GetState());
 		}
 		return {};
 	}

@@ -6,8 +6,6 @@
 #include "LevelGen/States/TileState.h"
 #include "StateIndicators/StateIndicatorPattern.h"
 
-enum class ELevelBonusElevatorState : uint8;
-
 namespace StateIndicatorMapping
 {
 	TYPICALSHOOTER_API EStateIndicator ForState(ETileState State);
@@ -16,6 +14,4 @@ namespace StateIndicatorMapping
 	TYPICALSHOOTER_API EStateIndicator ForShopOffer(bool bSold);
 	/** A ready exit that was used waits for every player: Waiting (TileStates R19). */
 	TYPICALSHOOTER_API EStateIndicator ForExit(ETileState State, bool bWaiting);
-	/** Waiting for its puzzle: Hidden (the puzzle's progress row shows it). */
-	TYPICALSHOOTER_API EStateIndicator ForBonusElevator(ELevelBonusElevatorState State);
 }

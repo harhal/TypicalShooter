@@ -5,7 +5,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "StateIndicators/StateIndicatorMapping.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStateIndicatorsMappingTest, "TypicalShooter.StateIndicators.Mapping", ShootingTest::Flags)
@@ -13,7 +12,6 @@ bool FStateIndicatorsMappingTest::RunTest(const FString& Parameters)
 {
 	using S = EStateIndicator;
 	using T = ETileState;
-	using E = ELevelBonusElevatorState;
 	namespace M = StateIndicatorMapping;
 
 	TestEqual(TEXT("A ready door works"), M::ForDoor(T::Ready, false), S::Working);
@@ -36,11 +34,6 @@ bool FStateIndicatorsMappingTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Ready exit"), M::ForExit(T::Ready, false), S::Working);
 	TestEqual(TEXT("It waits for players"), M::ForExit(T::Ready, true), S::Waiting);
 	TestEqual(TEXT("Sealed while it waits"), M::ForExit(T::Sealed, true), S::Fight);
-
-	TestEqual(TEXT("Elevator waits for its puzzle"), M::ForBonusElevator(E::Waiting), S::Hidden);
-	TestEqual(TEXT("The cab brings the boss"), M::ForBonusElevator(E::Arriving), S::Working);
-	TestEqual(TEXT("Boss fight"), M::ForBonusElevator(E::Launched), S::Fight);
-	TestEqual(TEXT("Boss beaten"), M::ForBonusElevator(E::Open), S::Working);
 	return true;
 }
 

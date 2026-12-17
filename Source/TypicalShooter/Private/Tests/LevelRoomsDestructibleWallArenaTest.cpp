@@ -52,7 +52,7 @@ bool FLevelRoomsDestructibleWallArenaTest::RunTest(const FString& Parameters)
 		}
 		for (const ALevelBonusElevator* Elevator : Builder->GetBonusElevators())
 		{
-			TestEqual(FString::Printf(TEXT("Seed %d: the elevator stays shut"), Seed), Elevator->GetState(), ELevelBonusElevatorState::Waiting);
+			TestFalse(FString::Printf(TEXT("Seed %d: the elevator stays shut"), Seed), Elevator->GetStates()->CanUse());
 		}
 	}
 	TestTrue(TEXT("Reward rooms, upgraded rewards and elevators were checked"),

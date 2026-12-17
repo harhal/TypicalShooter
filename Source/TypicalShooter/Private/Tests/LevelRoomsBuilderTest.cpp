@@ -329,7 +329,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	Fixture.Tick(0.5f);
 	FightToTheEnd();
 	TestTrue(TEXT("The arena is cleared"), Arena->IsCleared());
-	TestEqual(TEXT("Unsolved puzzle: waiting"), Elevator->GetState(), ELevelBonusElevatorState::Waiting);
+	TestEqual(TEXT("Unsolved puzzle: waiting"), Elevator->GetStates()->GetState(), ETileState::AwaitingPower);
 	TestFalse(TEXT("The elevator door stays shut"), Elevator->Door->GetStates()->IsPowered());
 	for (ALevelMechanism* Mechanism : Puzzle->Mechanisms)
 	{
@@ -340,13 +340,13 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Its doors are locked"), Arena->Doors.IsEmpty() || Arena->Doors[0]->IsArenaLocked());
 	FightToTheEnd();
 	TestTrue(TEXT("The puzzle is solved"), Puzzle->IsSolved());
-	TestEqual(TEXT("Solved: the cab arrives"), Elevator->GetState(), ELevelBonusElevatorState::Arriving);
+	TestTrue(TEXT("Solved: the cab is called"), Elevator->GetStates()->CanUse() && !Elevator->GetStates()->IsPowering());
 	TestTrue(TEXT("The cab rides to the door"), Cab->IsRiding());
 	TestFalse(TEXT("The elevator door stays shut while it rides"), Elevator->Door->GetStates()->IsPowered());
 	TestFalse(TEXT("No boss fight before it arrives"), Arena->IsFighting());
 
 	Fixture.Tick(Cab->GetRideDuration() + 0.2f);
-	TestEqual(TEXT("Arrived: the boss fight"), Elevator->GetState(), ELevelBonusElevatorState::Launched);
+	TestTrue(TEXT("Arrived: the boss fight"), Elevator->IsFightingBoss());
 	TestEqual(TEXT("The cab at the door"), Cab->GetRideOffset(), 0.f, 0.1f);
 	TestTrue(TEXT("The elevator door opens"), Elevator->Door->GetStates()->IsPowered());
 	TestTrue(TEXT("The arena fights the boss"), Arena->IsFighting());
@@ -364,7 +364,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("The cab does not leave while the boss lives"), Cab->IsRiding());
 	TestEqual(TEXT("The same level"), Builder->GetLevelNumber(), 0);
 	FightToTheEnd();
-	TestEqual(TEXT("The boss is dead: open"), Elevator->GetState(), ELevelBonusElevatorState::Open);
+	TestTrue(TEXT("The boss is beaten"), Elevator->GetBossPower()->IsPowering() && !Elevator->IsFightingBoss());
 	TestEqual(TEXT("Three fights: the arena, the puzzle's wave, the boss"), Arena->GetFightsOver(), 3);
 	TestTrue(TEXT("The exit opens"), Exit->IsOpen());
 	const AItemsContainer* Reward = Elevator->GetRewardContainer();

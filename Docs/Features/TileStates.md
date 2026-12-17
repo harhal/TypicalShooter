@@ -171,7 +171,7 @@
 - [x] 6′. Лампы питания в самих элементах вместо слота `Lamps`, лазер засчитанного триггера (R38b–R38e) — тест:
   `TypicalShooter.TileStates.TriggerBeam`
 - [x] 6a. Выход: состояния, ожидание игроков, лампы (R16–R19) — тест: `TypicalShooter.TileStates.Exit`
-- [ ] 6b. Бонусный лифт как цепочка питания (R20–R22) — тест: `TypicalShooter.TileStates.BonusElevator`
+- [x] 6b. Бонусный лифт как цепочка питания (R20–R22) — тест: `TypicalShooter.TileStates.BonusElevator`
 - [ ] 6c. Предложение магазина и точка награды (R23, R24) — тест: `TypicalShooter.TileStates.ShopAndReward`
 - [ ] 7. Выбор тайлов по состояниям и проверка стиля (R13) — тест: `TypicalShooter.TileStates.Pick`
 - [ ] 8. Редкость по доступности вместо `FLevelRarityStepParams` (R14, R15) — тест: `TypicalShooter.TileStates.Rarity`
@@ -218,10 +218,15 @@
   актор головоломки перед открываемой дверью (`GetPuzzleLocation`). Точке награды источники отдаёт сборщик (`RewardLinks`).
 - **Лазер триггера**: ряд на каждой машине слушает триггеры своих головоломок и при засчитывании стреляет `ALevelPowerBeam` от
   корпуса триггера к загорающейся лампе на `BeamTime` (1 с). Засчитанное до привязки и сброс по таймеру лазера не дают.
-- **Дверь бонусного лифта** питает сам лифт, когда кабина приехала.
+- **Бонусный лифт** (`LevelGen/Rooms/LevelBonusElevator.h`) своих состояний не хранит: головоломка питает лифт, лифт с
+  приехавшей кабиной — дверь, побеждённый босс (`BossPower`) — выход. Выходы входят в `ALevelArena::Objects` комнаты, в
+  которую ведёт дверь их шахты (`SealExitInFights`).
 - **Выход** (`LevelGen/LevelExit.h`): состояние вместо «открыт / закрыт»; без источника он «Готова» (главный выход). Выход
   бонусного лифта питает победа над боссом (`ALevelBonusElevator::GetBossPower`). Ожидание игроков — отдельный признак
   (`SetWaiting`), лампы `EStateIndicator::Waiting`; кабина не уедет, пока выход запечатан.
+===
+- `TypicalShooter.TileStates.BonusElevator.Chain` — питание по цепочке, дверь открыта весь бой, босс ждёт свободной арены,
+  награда один раз; `.ShaftRoom` — бой в комнате у двери шахты запечатывает её выход.
 
 Что есть сейчас и будет заменено:
 - `ALevelDoor` (`LevelGen/Rooms/LevelDoor.h`): роль `ELevelDoorState` и флаги `bArenaLocked`, `bUnsealed`, `bDestructible`.

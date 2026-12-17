@@ -161,9 +161,9 @@ bool FTileStatesPuzzleTargetsTest::RunTest(const FString& Parameters)
 	ALevelBonusElevator* Elevator = Setup.Fixture.World->SpawnActor<ALevelBonusElevator>();
 	TestEqual(TEXT("The elevator awaits power"), Elevator->GetStates()->GetState(), ETileState::AwaitingPower);
 	Elevator->GetStates()->AddSource(Setup.Puzzle->GetStates());
-	TestEqual(TEXT("and waits"), Elevator->GetState(), ELevelBonusElevatorState::Waiting);
+	TestFalse(TEXT("and waits"), Elevator->GetStates()->IsPowering());
 	FSetup::Press(Buttons[0]);
-	TestEqual(TEXT("Solved: the elevator is called"), Elevator->GetState(), ELevelBonusElevatorState::Arriving);
+	TestTrue(TEXT("Solved: the cab (none here) is called and arrives"), Elevator->GetStates()->IsPowering());
 	return true;
 }
 

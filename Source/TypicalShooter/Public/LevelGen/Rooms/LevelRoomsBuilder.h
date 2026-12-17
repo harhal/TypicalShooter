@@ -300,6 +300,8 @@ private:
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
+	/** A fight in the room the shaft's door leads to seals its exit (TileStates R22). */
+	void SealExitInFights(ALevelExit& Exit, int32 Shaft) const;
 	TArray<FLevelParams> GetShuffledOptions() const;
 	/** Run level by 0-based index; nullptr without a run or past its end. */
 	const FRunLevel* GetRunLevel(int32 Index) const;

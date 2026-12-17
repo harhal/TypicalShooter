@@ -1,7 +1,5 @@
 #include "StateIndicators/StateIndicatorMapping.h"
 
-#include "LevelGen/Rooms/LevelBonusElevator.h"
-
 EStateIndicator StateIndicatorMapping::ForState(const ETileState State)
 {
 	switch (State)
@@ -26,14 +24,4 @@ EStateIndicator StateIndicatorMapping::ForShopOffer(const bool bSold)
 EStateIndicator StateIndicatorMapping::ForExit(const ETileState State, const bool bWaiting)
 {
 	return State == ETileState::Ready && bWaiting ? EStateIndicator::Waiting : ForState(State);
-}
-
-EStateIndicator StateIndicatorMapping::ForBonusElevator(const ELevelBonusElevatorState State)
-{
-	switch (State)
-	{
-	case ELevelBonusElevatorState::Waiting: return EStateIndicator::Hidden;
-	case ELevelBonusElevatorState::Launched: return EStateIndicator::Fight;
-	default: return EStateIndicator::Working;
-	}
 }
