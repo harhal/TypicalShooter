@@ -1,7 +1,7 @@
-// A bonus elevator of an arena (LevelRooms R11, R14, ArenaPuzzles R9, LevelGenerationRules A3a): its puzzle solved
-// (Unlock), the shaft's cab brings the boss to the door; the door opens, the boss steps out and the arena fights it. While
-// the boss lives the exit is closed (the cab cannot leave); when it is dead the special reward appears in the elevator and
-// its exit opens. Server only.
+// A bonus elevator of an arena (LevelRooms R11, ArenaPuzzles R9, LevelGenerationRules A3a): a chain of power (TileStates
+// R21). Its puzzle solved, the shaft's cab brings the boss to the door; arrived, it powers the door. A player
+// coming up to it calls the fight: once all players are in the arena the door opens, the boss steps out and is fought, the door held open; beaten, it powers the exit, which
+// gives the special reward out, and the door works like any other. Runs on the server.
 
 #pragma once
 
@@ -9,6 +9,7 @@
 #include "GameFramework/Actor.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelBonusElevator.generated.h"
 
 class AItemsContainer;
@@ -16,20 +17,6 @@ class ALevelDoor;
 class ALevelElevatorCab;
 class ALevelExit;
 class ULootTable;
-class UStateIndicatorComponent;
-
-UENUM()
-enum class ELevelBonusElevatorState : uint8
-{
-	/** Waits for its puzzle to be solved. */
-	Waiting,
-	/** Its puzzle is solved: the cab brings the boss to the door. */
-	Arriving,
-	/** The boss fight goes on. */
-	Launched,
-	/** The boss is dead: the reward is there and the exit leads on. */
-	Open,
-};
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelBonusElevator : public AActor
@@ -39,7 +26,6 @@ class TYPICALSHOOTER_API ALevelBonusElevator : public AActor
 public:
 	ALevelBonusElevator();
 
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Tick(float DeltaSeconds) override;
 
 	// Set by the builder before FinishSpawning.
@@ -73,47 +59,52 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Bonus Elevator", meta = (ClampMin = 1, ClampMax = 100))
 	int32 LootLevel = 1;
 
-	ELevelBonusElevatorState GetState() const { return State; }
+	/** Its boss is out and alive. */
+	bool IsFightingBoss() const { return bBossOut && !BossPower->IsPowering(); }
 	AItemsContainer* GetRewardContainer() const { return RewardContainer; }
 
-	/** Lamp row in the elevator, facing its door (StateIndicators R6). */
-	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
+	/** Powered (its puzzle solved), it calls the cab with the boss; the cab at the door, it powers the door (TileStates R20, R21). */
+	ULevelStateComponent* GetStates() const { return States; }
+
+	/** Powers the exit for good once the boss is beaten (TileStates R18). */
+	ULevelStateComponent* GetBossPower() const { return BossPower; }
 
 	/** The waves of the fight the cab brings: the boss alone. */
 	TArray<FEnemyWave> GetFightWaves() const;
-
-	/** Its puzzle is solved: the cab brings the boss. */
-	void Unlock();
 
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
-	/** The cab is at the door: it opens, the boss steps out (once the arena is free). */
+	/** Powered: the cab brings the boss. */
+	void CallCab();
+	/** The cab is at the door: the boss waits for a player. */
 	void OnCabArrived();
-	void Launch();
+	/** A player at the door calls the boss fight, once the arena is free; it starts with all players inside (LevelRooms R9a). */
+	void CallFight();
+	/** The boss fight starts: the door opens, the boss steps out. */
+	void OnArenaFightStarted(ALevelArena* Started);
+	/** A player of the arena is as near to the door as opens a usual one. */
+	bool IsPlayerAtDoor() const;
 	void OnArenaFightOver(ALevelArena* Over);
-	void OpenElevator();
-	void SetState(ELevelBonusElevatorState InState);
-	/** Server: turns the elevator to face its door (the lamp row then lies across the doorway). */
-	void FaceDoor();
-
-	UFUNCTION()
-	void OnRep_State();
+	void OnBossBeaten();
+	/** Links the elevator to its door and the boss to the exit. */
+	void LinkPower();
 
 	UPROPERTY(VisibleAnywhere, Category = "Bonus Elevator")
-	TObjectPtr<UStateIndicatorComponent> Lamps;
+	TObjectPtr<ULevelStateComponent> States;
+
+	UPROPERTY(VisibleAnywhere, Category = "Bonus Elevator")
+	TObjectPtr<ULevelStateComponent> BossPower;
 
 	UPROPERTY(Transient)
 	TObjectPtr<AItemsContainer> RewardContainer;
 
-	UPROPERTY(ReplicatedUsing = OnRep_State)
-	ELevelBonusElevatorState State = ELevelBonusElevatorState::Waiting;
+	bool bCabCalled = false;
+	bool bFightCalled = false;
+	bool bBossOut = false;
 
-	/** Lamp row height above the elevator floor: over the doorway. */
-	static constexpr float LampHeight = 350.f;
-
-	/** Players are sensed this often. */
+	/** The arrived boss looks this often for a player at the door. */
 	static constexpr float SenseInterval = 0.25f;
 };

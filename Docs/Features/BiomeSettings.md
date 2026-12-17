@@ -71,10 +71,10 @@
   комнаты (бой, головоломка) **активирует** его, а контейнер он выдаёт по своей логике. Роли `Container` нет;
   `RewardPoint` обязателен для арен и комнат наград. В кабине бонусного лифта ревард поинта нет: после победы над боссом
   **тайл выхода** (`Exit`) выдаёт контейнер с наградой, а затем открывается и позволяет уехать.
-- R18. **Объекты слотов** — отдельная от тайлов сущность `ULevelSlotObject` (вид слота + префаб): три вида триггеров, лампы
-  головоломки, механизм. Набор стиля держит их отдельным списком с весами; тайлом они не считаются.
-- R19. Объект слота встаёт только в слот своего вида (`ULevelSlotComponent` в префабе тайла), а не по отступам из кода. Слот
-  ламп — на ревард поинте и на двери, слот механизма — на двери (обход) и на тайлах / ядрах (головоломка). Нет слота —
+- R18. **Объекты слотов** — отдельная от тайлов сущность `ULevelSlotObject` (вид слота + префаб): три вида триггеров,
+  механизм. Набор стиля держит их отдельным списком с весами; тайлом они не считаются.
+- R19. Объект слота встаёт только в слот своего вида (`ULevelSlotComponent` в префабе тайла), а не по отступам из кода.
+  Лампы питания — не объект слота, а часть самого элемента ([TileStates](TileStates.md) R38b–R38e). Слот механизма — на двери (обход) и на тайлах / ядрах (головоломка). Нет слота —
   объекта нет: дверь обхода становится неисправной, головоломка подбирается под имеющиеся слоты (LevelGenerationRules B8, B9).
 - R20. **Ниши — варианты тайла скоса** (`Chamfer`) в коридорах, со слотом под любой триггер или механизм. Стены и пол
   слотов не получают (решение пользователя 2026-12-16).
@@ -307,7 +307,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   (отдельно); документы переписаны под новую схему, в требованиях старых фич — пометки о замене)
 
 - [x] 16. Профиль раскладки (R12): `ULevelLayoutProfile` на уровне забега, `Rooms` строителя больше не правится на
-  акторе; шаги редкости головоломок (`FArenaPuzzleRewardSteps`) и числа двухслойных арен (`FLevelTwoLayerParams`) — в
+  акторе; надбавки усилий головоломок (`FArenaPuzzleEfforts`) и числа двухслойных арен (`FLevelTwoLayerParams`) — в
   параметрах — тесты: `TypicalShooter.Run.Layout.*`, `TypicalShooter.Run.Data.Validate`
 
 - [x] 17. Без серых подмен (R13): люк спавна, перила / решётка, укрытие, выход — только тайлы набора;
@@ -345,10 +345,10 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - **Двери, кабины** (R13) — тайлы ролей `Door` / `ElevatorCab`: `ALevelRoomsBuilder::PickActorTile` берёт
   префаб из набора стиля (класс обязан быть `LevelTiles::GetPrefabClass(роль)`). Дверь — из набора арены, если хоть одна
   сторона арена, иначе из набора `BlockA` (`GetDoorStyle`); лифт — из набора коридоров; кабина — из набора лифтов.
-- **Головоломки, механизмы, магазин, контейнеры** (R13) — тоже тайлы через `PickActorTile`: триггеры и лампы — из набора блока
+- **Головоломки, механизмы, магазин, контейнеры** (R13) — тоже тайлы через `PickActorTile`: триггеры — из набора блока
   головоломки (арена или коридор), механизм — блока, где стоит (что он берёт, строитель пишет в
   `FLevelMechanismSpot::Resource` на всех машинах: от этого зависит редкость наград), предложение — из набора магазина,
-  контейнер — из набора комнаты, где лежит награда или ключ. Нет тайла ламп или триггера — головоломки нет, её награда закрыта.
+  контейнер — из набора комнаты, где лежит награда или ключ. Нет объекта триггера — головоломки нет, её награда закрыта.
 - **Данные стилей**: виды разрушаемых триггеров (`DestructibleVariants`) и волны (`Encounter`) — стиль арены, босс — стиль
   лифта, цены и состав магазина — стиль магазина (предмет — из `LootTable` биома).
 - **Высота** (R10a): строитель кладёт высоты стилей `BigArenaStyles` в `FLevelRoomsParams::BigArenaHeights`
@@ -363,16 +363,14 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `CheckBiome`; `IsDataValid` у ассетов, `-run=ValidateLevelTiles`. Кусок роли без тайла пропускается с предупреждением.
 - **Табличка выхода** показывает `Icon` биома назначения (`ALevelExit::GetBiomeIcon`).
 - **Объекты слотов** (`LevelGen/Tiles/LevelSlotObject.h`): `ULevelSlotObject` {`Kind` (`ELevelSlotKind`: `Target`,
-  `Destructible`, `Button`, `Mechanism`, `Lamps`), `Prefab`}; набор держит их в `ULevelTileSet::SlotObjects` {объект, вес},
+  `Destructible`, `Button`, `Mechanism`), `Prefab`}; набор держит их в `ULevelTileSet::SlotObjects` {объект, вес},
   `LevelSlotObjects::Pick / HasObject / CheckInWorld`. Строитель берёт их через `PickSlotObject`. Нужны наборам арен и
   коридоров (`CheckStyle`). Слот в префабе — `ULevelSlotComponent` (бывший `ULevelTriggerSlotComponent`). Ассеты `DA_Slot_*`.
-- **Лампы и механизмы в слотах** (R19). Слоты есть в самом классе `ALevelDoor` (лампы над проёмом, механизм с каждой
-  стороны), на сером подиуме награды (лампы) и на серых ядрах арен (лампы над каждой наградой, места механизмов на полу).
-  Лампы: `FindLampPlace` — ближайший к ревард поинту слот `Lamps` его тайла / ядра или слот двери; нет слота — головоломки нет
-  (предупреждение в логе, у стиля арены — ошибка `CheckStyle`). Механизм обхода: `PlaceDoorMechanisms` — слот двери со стороны
-  игрока, нет слота — дверь `Broken`. Механизмы головоломки: общий план слотов (`PlanPuzzleSlots`, `ArenaPuzzleFit` может
-  сменить вид или число), затем `PlacePuzzleMechanisms`; места — `MechanismPlaces`. В аренах без ядра слотов нет: улучшенной
-  награды и открываемого бонусного лифта там не бывает.
+- **Механизмы в слотах** (R19). Слоты есть в самом классе `ALevelDoor` (механизм с каждой стороны) и на серых ядрах арен
+  (места механизмов на полу). Механизм обхода: `PlaceDoorMechanisms` — слот двери со стороны
+  игрока, нет слота — обход остаётся открытым (TileStates R31). Механизмы головоломки: общий план слотов (`PlanPuzzleSlots`, `ArenaPuzzleFit` может
+  сменить вид или число), затем `PlacePuzzleMechanisms`; места — `MechanismPlaces`. В аренах без слотов улучшенная
+  награда и бонусный лифт приходят после зачистки (TileStates R31).
 - **Ниша скоса** (R20, `ALevelGreyChamferNiche`, `DA_Tile_ChamferNiche` / `DA_Tile_Slums_ChamferNiche`): проём 160 см с полкой
   на 40 см, один слот на любой вид триггера и механизм. Размер проёма не зависит от растяжения скоса, глубина подходит и
   самому короткому. Над лестницей скос сплошной, слоты клеток лестниц не используются. Частоту ниш задаёт вес в наборе.
@@ -380,7 +378,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `LevelRewards::SpawnContainer`. Ревард поинт (`ULevelRewardPointComponent`: `ContainerClass`, виртуальный `Activate` —
   один раз, событие `OnActivated`) стоит в префабе тайла `RewardPoint` или ядра; строитель находит точку награды
   (`GetRewardPoint`), арена активирует её (`ALevelArena::ActivateReward`). Нет точки — нет награды (предупреждение).
-  Награду босса выдаёт выход бонусного лифта: `ALevelExit::GiveRewardAndOpen` (`RewardContainerClass`, `RewardOffset`
+  Награду босса выдаёт выход бонусного лифта: `ALevelExit::GiveReward` (`RewardContainerClass`, `RewardOffset`
   — сбоку от двери), затем он открыт. Уровень лута вне забега —
   `ULevelGenSettings::DefaultLootLevel` (`ALevelRoomsBuilder::GetLootLevel`).
 - Противники боя — ассет `ULevelEncounter` (`LevelGen/Rooms/LevelEncounter.h`): пул `FLevelEncounterEnemy`, число волн,
@@ -397,8 +395,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - `/Game/LevelGen/Run/DA_Encounter_*`: противники стилей арен (генерируются, руками не править).
 
 ## Тесты
-- `TypicalShooter.PuzzleSlots.Lamps`, `PuzzleSlots.Mechanisms` (лампы и механизмы стоят в сдвинутых слотах двери / подиума /
-  тайлов; без слотов — нет головоломки, нет механизмов и дверей обхода), `LevelTiles.SlotObjects` (выбор по весу, класс префаба).
+- `TypicalShooter.PuzzleSlots.Lamps` (головоломку показывает тайл награды или одна сторона двери; без ламп она всё равно
+  есть), `PuzzleSlots.Mechanisms` (механизмы стоят в сдвинутых слотах двери / тайлов; без слотов нет ни их, ни дверей обхода), `LevelTiles.SlotObjects` (выбор по весу, класс префаба).
 - `TypicalShooter.LevelRooms.RewardPoint` (точка ждёт, выдаёт один раз контейнер своего класса; награды арен — в точках тайлов),
   `TypicalShooter.Run.Build.LootLevelFromRun` (голый мир).
 - `TypicalShooter.Run.Encounter.*` (без мира): броски волн из `ULevelEncounter`.

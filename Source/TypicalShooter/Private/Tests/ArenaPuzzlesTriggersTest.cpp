@@ -9,6 +9,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
@@ -25,11 +26,11 @@ namespace ArenaPuzzlesTriggersTest
 		IShotDamageReceiver::FindOnActor(&Actor)->ReceiveShotDamage(Damage, FHitResult());
 	}
 
-	/** Counts the trigger's Counted broadcasts. */
+	/** Counts how often the trigger gets counted. */
 	TSharedRef<int32> Listen(AArenaPuzzleTrigger& Trigger)
 	{
 		TSharedRef<int32> Count = MakeShared<int32>(0);
-		Trigger.GetCountedDelegate().AddLambda([Count](AArenaPuzzleTrigger*) { ++*Count; });
+		Trigger.GetStates()->GetPoweringChangedDelegate().AddLambda([Count](const ULevelStateComponent* States) { *Count += States->IsPowering() ? 1 : 0; });
 		return Count;
 	}
 }
@@ -43,11 +44,12 @@ bool FArenaPuzzlesTargetTest::RunTest(const FString& Parameters)
 	const TSharedRef<int32> Counted = Listen(*Target);
 	TestEqual(TEXT("Kind"), Target->GetKind(), EArenaTriggerKind::Target);
 
+	Target->GetStates()->SetNeedsPower(true);
 	Hit(*Target, 10.f);
-	TestFalse(TEXT("Unarmed: a hit does not count"), Target->IsCounted());
-	Target->SetArmed(true);
+	TestFalse(TEXT("No power: a hit does not count"), Target->IsCounted());
+	Target->GetStates()->SetNeedsPower(false);
 	Hit(*Target, 1.f);
-	TestTrue(TEXT("Armed: any hit counts"), Target->IsCounted());
+	TestTrue(TEXT("Powered: any hit counts"), Target->IsCounted());
 	Hit(*Target, 1.f);
 	TestEqual(TEXT("Counted once"), *Counted, 1);
 
@@ -68,11 +70,12 @@ bool FArenaPuzzlesDestructibleTest::RunTest(const FString& Parameters)
 	const float Durability = Object->GetDamageReceiver()->MaxDurability;
 	TestEqual(TEXT("Kind"), Object->GetKind(), EArenaTriggerKind::Destructible);
 
+	Object->GetStates()->SetNeedsPower(true);
 	Hit(*Object, Durability * 2.f);
-	TestFalse(TEXT("Unarmed: not destroyed"), Object->IsCounted());
-	TestEqual(TEXT("Unarmed: durability restored"), Object->GetDamageReceiver()->GetDurability(), Durability);
+	TestFalse(TEXT("No power: not destroyed"), Object->IsCounted());
+	TestEqual(TEXT("No power: durability restored"), Object->GetDamageReceiver()->GetDurability(), Durability);
 
-	Object->SetArmed(true);
+	Object->GetStates()->SetNeedsPower(false);
 	Hit(*Object, Durability * 0.5f);
 	TestFalse(TEXT("Damaged: still standing"), Object->IsCounted());
 	Hit(*Object, Durability * 0.5f);
@@ -97,11 +100,12 @@ bool FArenaPuzzlesButtonTest::RunTest(const FString& Parameters)
 	const TSharedRef<int32> Counted = Listen(*Button);
 	TestEqual(TEXT("Kind"), Button->GetKind(), EArenaTriggerKind::Button);
 
+	Button->GetStates()->SetNeedsPower(true);
 	IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);
-	TestFalse(TEXT("Unarmed: pressing does not count"), Button->IsCounted());
-	Button->SetArmed(true);
+	TestFalse(TEXT("No power: pressing does not count"), Button->IsCounted());
+	Button->GetStates()->SetNeedsPower(false);
 	IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);
-	TestTrue(TEXT("Armed: pressed"), Button->IsCounted());
+	TestTrue(TEXT("Powered: pressed"), Button->IsCounted());
 	IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);
 	TestEqual(TEXT("Counted once"), *Counted, 1);
 	TestTrue(TEXT("Its name says pressed"), IPlayerInteractive::Execute_GetInteractionName(Button).ToString().Contains(TEXT("pressed")));
@@ -137,7 +141,7 @@ bool FArenaPuzzlesTriggerLookTest::RunTest(const FString& Parameters)
 			TestTrue(Name + TEXT(": base colour"), Idle->GetVectorParameterValue(FMaterialParameterInfo(FLevelThemeColors::BaseParameter), Base)
 				&& Base.Equals(Theme.BaseColor));
 		}
-		Trigger->SetArmed(true);
+		Trigger->GetStates()->SetNeedsPower(false);
 		if (AArenaButtonTrigger* Button = Cast<AArenaButtonTrigger>(Trigger))
 		{
 			IPlayerInteractive::Execute_Interact(Button, EInteractionType::Open);

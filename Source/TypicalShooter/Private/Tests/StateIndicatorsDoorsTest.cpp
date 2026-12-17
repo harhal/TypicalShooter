@@ -7,6 +7,7 @@
 
 #include "ShootingTestFixture.h"
 #include "LevelGen/LevelExit.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 
@@ -58,15 +59,15 @@ bool FStateIndicatorsDoorsTest::RunTest(const FString& Parameters)
 
 	TestTrue(TEXT("Broken door"), Shows(*SpawnDoor(World, ELevelDoorState::Broken), S::Broken));
 	TestTrue(TEXT("Open doorway: none"), Shows(*SpawnDoor(World, ELevelDoorState::Open), S::Hidden));
-	TestTrue(TEXT("Reward room wall: none (the puzzle row shows it)"), Shows(*SpawnDoor(World, ELevelDoorState::Secret), S::Hidden));
+	TestTrue(TEXT("Reward room wall: no power"), Shows(*SpawnDoor(World, ELevelDoorState::Secret), S::NoPower));
 
 	ALevelExit* Exit = World.SpawnActor<ALevelExit>();
 	const UStateIndicatorComponent* ExitRow = Exit->GetIndicator();
-	TestTrue(TEXT("A closed exit: fight"), ExitRow && ExitRow->GetState() == S::Fight);
+	TestTrue(TEXT("A ready exit: working"), ExitRow && ExitRow->GetState() == S::Working);
 	TestTrue(TEXT("The exit row is on the inner side, above the door"),
 		ExitRow && ExitRow->GetRelativeLocation().X < 0.f && ExitRow->GetRelativeLocation().Z > Exit->DoorSize.Y);
-	Exit->Open();
-	TestTrue(TEXT("An open exit: working"), ExitRow && ExitRow->GetState() == S::Working);
+	Exit->GetStates()->SetFight(true);
+	TestTrue(TEXT("An exit in a fight"), ExitRow && ExitRow->GetState() == S::Fight);
 	return true;
 }
 

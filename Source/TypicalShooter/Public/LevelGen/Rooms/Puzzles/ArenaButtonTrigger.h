@@ -21,9 +21,9 @@ public:
 	FText DisplayName = NSLOCTEXT("TypicalShooter", "ArenaButtonName", "Button");
 
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Press; }
-	/** Server: counts the button if armed. */
+	/** Server: counts the button if it can be used. */
 	virtual void Interact_Implementation(EInteractionType InteractionType) override;
-	/** "Button" / "Button · pressed". */
+	/** "Button" / "Button · pressed" / "Button · no power". */
 	virtual FText GetInteractionName_Implementation() const override;
 
 private:

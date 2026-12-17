@@ -16,6 +16,8 @@ struct TYPICALSHOOTER_API FLevelTileQuery
 	ELevelRoomKind RoomKind = ELevelRoomKind::Normal;
 	/** Height in layers (chamfers: 1 or 2; other pieces: 1). */
 	int32 Layers = 1;
+	/** States its place needs the prefab to support (TileStateNeeds, TileStates R13); 0 = none. */
+	int32 States = 0;
 };
 
 namespace LevelTiles
@@ -37,7 +39,7 @@ namespace LevelTiles
 	TYPICALSHOOTER_API int32 MakePieceSeed(int32 LevelSeed, int32 PieceIndex);
 
 	/**
-	 * A tile of Set for Query, or null if none fits: among the matching tiles with a weight, only those with the most
+	 * A tile of Set for Query, or null if none fits (no tile of the role supports the states it needs): among the matching tiles with a weight, only those with the most
 	 * filters (room kinds, height) count; one of them by weight, from Seed (same seed, same tile).
 	 */
 	TYPICALSHOOTER_API const ULevelTile* Pick(const ULevelTileSet& Set, const FLevelTileQuery& Query, int32 Seed);

@@ -2,8 +2,8 @@
 
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
-#include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
+#include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -32,21 +32,20 @@ UClass* LevelSlotObjects::GetPrefabClass(const ELevelSlotKind Kind)
 	case ELevelSlotKind::Target: return AArenaTargetTrigger::StaticClass();
 	case ELevelSlotKind::Destructible: return AArenaDestructibleTrigger::StaticClass();
 	case ELevelSlotKind::Button: return AArenaButtonTrigger::StaticClass();
-	case ELevelSlotKind::Mechanism: return ALevelMechanism::StaticClass();
-	default: return AArenaPuzzle::StaticClass();
+	default: return ALevelMechanism::StaticClass();
 	}
 }
 
-bool LevelSlotObjects::HasObject(const ULevelTileSet& Set, const ELevelSlotKind Kind)
+bool LevelSlotObjects::HasObject(const ULevelTileSet& Set, const ELevelSlotKind Kind, const int32 States)
 {
-	return Pick(Set, Kind, 0) != nullptr;
+	return Pick(Set, Kind, 0, States) != nullptr;
 }
 
-const ULevelSlotObject* LevelSlotObjects::Pick(const ULevelTileSet& Set, const ELevelSlotKind Kind, const int32 Seed)
+const ULevelSlotObject* LevelSlotObjects::Pick(const ULevelTileSet& Set, const ELevelSlotKind Kind, const int32 Seed, const int32 States)
 {
-	const TArray<FLevelSlotObjectEntry> Candidates = Set.SlotObjects.FilterByPredicate([Kind](const FLevelSlotObjectEntry& Entry)
+	const TArray<FLevelSlotObjectEntry> Candidates = Set.SlotObjects.FilterByPredicate([Kind, States](const FLevelSlotObjectEntry& Entry)
 	{
-		return Entry.Object && Entry.Object->Kind == Kind && Entry.Weight > 0.f;
+		return Entry.Object && Entry.Object->Kind == Kind && Entry.Weight > 0.f && TileStateNeeds::IsMetBy(States, Entry.Object->Prefab);
 	});
 	float Total = 0.f;
 	for (const FLevelSlotObjectEntry& Candidate : Candidates)
@@ -79,10 +78,6 @@ TArray<FLevelTileIssue> LevelSlotObjects::CheckInWorld(UWorld& World, const ULev
 	{
 		return {{ELevelTileIssueSeverity::Error, FString::Printf(TEXT("The prefab must be an A%s (slot kind %s): this one is not used."),
 			*Required->GetName(), *GetKindName(Object.Kind))}};
-	}
-	if (Object.Kind == ELevelSlotKind::Lamps)
-	{
-		return {}; // its lamps appear with the puzzle: as many as it has triggers
 	}
 	const FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
 	if (!Measure.Bounds.IsValid)

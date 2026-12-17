@@ -1,8 +1,11 @@
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 
+#include "Algo/Sort.h"
 #include "Components/ArrowComponent.h"
 #include "Engine/World.h"
 #include "ItemsContainer.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
+#include "LevelGen/States/LevelStateComponent.h"
 
 void ULevelTilePointComponent::OnRegister()
 {
@@ -26,6 +29,28 @@ void ULevelTilePointComponent::OnRegister()
 ULevelRewardPointComponent::ULevelRewardPointComponent()
 {
 	ContainerClass = LevelRewards::GetDefaultContainerClass();
+}
+
+ULevelStateComponent& ULevelRewardPointComponent::GetStates()
+{
+	if (!States)
+	{
+		States = NewObject<ULevelStateComponent>(GetOwner(), NAME_None, RF_Transient);
+		States->SupportedStates = TileStates::MakeStates({ETileState::AwaitingPower});
+		// A chest's height over the point.
+		States->LinkOffset = GetOwner()->GetActorTransform().InverseTransformPosition(GetComponentLocation()) + FVector(0.0, 0.0, 40.0);
+		States->RegisterComponent();
+		States->SetNeedsPower(true);
+	}
+	return *States;
+}
+
+ULevelPowerLampsComponent* ULevelRewardPointComponent::FindPowerLamps() const
+{
+	TInlineComponentArray<ULevelPowerLampsComponent*> Rows(GetOwner());
+	const FVector Here = GetComponentLocation();
+	Algo::SortBy(Rows, [&Here](const ULevelPowerLampsComponent* Row) { return FVector::DistSquared(Row->GetComponentLocation(), Here); });
+	return Rows.IsEmpty() ? nullptr : Rows[0];
 }
 
 AItemsContainer* ULevelRewardPointComponent::Activate(const FLevelRewardSettings& Settings)

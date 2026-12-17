@@ -6,7 +6,7 @@
 #include "Misc/EnumRange.h"
 #include "LevelSlotKind.generated.h"
 
-/** The first four are EArenaTriggerKind's values. */
+/** EArenaTriggerKind's values. */
 UENUM(BlueprintType)
 enum class ELevelSlotKind : uint8
 {
@@ -18,7 +18,5 @@ enum class ELevelSlotKind : uint8
 	Button,
 	/** A mechanism powered by a soul / battery (an ALevelMechanism). */
 	Mechanism,
-	/** A puzzle's lamp row (an AArenaPuzzle: it runs the puzzle too). */
-	Lamps,
 };
-ENUM_RANGE_BY_FIRST_AND_LAST(ELevelSlotKind, ELevelSlotKind::Target, ELevelSlotKind::Lamps);
+ENUM_RANGE_BY_FIRST_AND_LAST(ELevelSlotKind, ELevelSlotKind::Target, ELevelSlotKind::Mechanism);

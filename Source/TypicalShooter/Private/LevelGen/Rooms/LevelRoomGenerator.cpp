@@ -3,7 +3,9 @@
 #include "TypicalShooter.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomDoorStates.h"
+#include "LevelGen/Rooms/LevelRoomPower.h"
 #include "LevelGen/Rooms/LevelRoomRewards.h"
+#include "LevelGen/Rooms/LevelRoomRoute.h"
 #include "LevelGen/Rooms/LevelRoomShop.h"
 #include "LevelGen/Rooms/LevelRoomVertical.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
@@ -21,8 +23,8 @@ namespace LevelRoomGeneratorImpl
 			UE_LOG(LogTypicalShooter, Verbose, TEXT("Room level seed %d: the plan does not fit"), Seed);
 			return false;
 		}
-		LevelRooms::PlaceArenaRewards(Layout, Params, Random);
-		LevelRooms::AssignDoors(Layout, Params, Random);
+		LevelRooms::BuildWorkingLevel(Layout, Params, Random);
+		LevelRooms::Complicate(Layout, Params, Random);
 		if (!LevelRooms::PlaceShop(Layout, Params))
 		{
 			return false;
@@ -37,6 +39,21 @@ namespace LevelRoomGeneratorImpl
 
 namespace LevelRooms
 {
+	void BuildWorkingLevel(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+	{
+		PlaceArenaRewards(Layout, Params, Random);
+		AddPassages(Layout, Params, Random);
+		Layout.MainRoute = FindMainRoute(Layout);
+	}
+
+	void Complicate(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+	{
+		PlacePower(Layout, Params, Random);
+		RemoveElements(Layout, Params, Random);
+		UnpowerMechanisms(Layout, Params, Random);
+		AddBrokenDoors(Layout, Params, Random);
+	}
+
 	bool Generate(const FLevelRoomsParams& Params, const int32 Seed, const int32 MaxAttempts, FLevelRoomLayout& OutLayout, int32* OutAttempts)
 	{
 		for (int32 Attempt = 0; Attempt < MaxAttempts; ++Attempt)

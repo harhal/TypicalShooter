@@ -1,4 +1,4 @@
-﻿#include "LevelGen/Rooms/LevelBonusElevator.h"
+#include "LevelGen/Rooms/LevelBonusElevator.h"
 
 #include "ItemsContainer.h"
 #include "TypicalShooter.h"
@@ -6,80 +6,73 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
-#include "Net/UnrealNetwork.h"
-#include "StateIndicators/StateIndicatorComponent.h"
-#include "StateIndicators/StateIndicatorMapping.h"
 
 ALevelBonusElevator::ALevelBonusElevator()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 	PrimaryActorTick.TickInterval = SenseInterval;
-	// Replicated for its lamp row (StateIndicators R6); the logic stays on the server.
+	// Replicated as a link of the power chain (the door's lamps show its puzzle); the logic stays on the server.
 	bReplicates = true;
 	bAlwaysRelevant = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
-	Lamps->SetupAttachment(RootComponent);
-	Lamps->SetRelativeLocation(FVector(0.f, 0.f, LampHeight));
+	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
+	States->SupportedStates = TileStates::MakeStates({ETileState::AwaitingPower});
+	BossPower = CreateDefaultSubobject<ULevelStateComponent>(TEXT("BossPower"));
 }
 
-void ALevelBonusElevator::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(ALevelBonusElevator, State);
-}
-
-void ALevelBonusElevator::SetState(const ELevelBonusElevatorState InState)
-{
-	State = InState;
-	OnRep_State();
-}
-
-void ALevelBonusElevator::OnRep_State()
-{
-	Lamps->SetState(StateIndicatorMapping::ForBonusElevator(State));
-}
-
-void ALevelBonusElevator::FaceDoor()
+void ALevelBonusElevator::LinkPower()
 {
 	if (IsValid(Door))
 	{
-		const FVector ToDoor = Door->GetActorLocation() - GetActorLocation();
-		SetActorRotation(FRotator(0.f, ToDoor.Rotation().Yaw, 0.f));
+		// What powers the elevator points its laser at the door (TileStates R36).
+		States->LinkOffset = GetActorTransform().InverseTransformPosition(Door->GetStates()->GetLinkPoint());
+		Door->GetStates()->AddSource(States);
+		Door->SetHeldShut(true);
+	}
+	if (IsValid(Exit))
+	{
+		Exit->GetStates()->AddSource(BossPower);
 	}
 }
 
 void ALevelBonusElevator::BeginPlay()
 {
 	Super::BeginPlay();
-	OnRep_State();
 	if (HasAuthority())
 	{
-		FaceDoor();
+		LinkPower();
+		States->SetNeedsPower(true);
+		States->GetStateChangedDelegate().AddWeakLambda(this, [this](const ULevelStateComponent* Changed)
+		{
+			if (Changed->CanUse())
+			{
+				CallCab();
+			}
+		});
 	}
 	if (!HasAuthority() || !IsValid(Arena))
 	{
 		return;
 	}
+	Arena->GetFightStartedDelegate().AddUObject(this, &ALevelBonusElevator::OnArenaFightStarted);
 	Arena->GetFightOverDelegate().AddUObject(this, &ALevelBonusElevator::OnArenaFightOver);
 }
 
 void ALevelBonusElevator::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	// The arena was busy when the cab arrived.
-	Launch();
+	CallFight();
 }
 
-void ALevelBonusElevator::Unlock()
+void ALevelBonusElevator::CallCab()
 {
-	if (State != ELevelBonusElevatorState::Waiting)
+	if (bCabCalled)
 	{
 		return;
 	}
-	SetState(ELevelBonusElevatorState::Arriving);
-	UE_LOG(LogTypicalShooter, Log, TEXT("%s: unlocked, the cab brings the boss"), *GetName());
+	bCabCalled = true;
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: powered, the cab brings the boss"), *GetName());
 	if (!IsValid(Cab))
 	{
 		OnCabArrived();
@@ -92,12 +85,8 @@ void ALevelBonusElevator::Unlock()
 
 void ALevelBonusElevator::OnCabArrived()
 {
-	if (IsValid(Door))
-	{
-		Door->Unseal();
-	}
-	Launch();
-	SetActorTickEnabled(State == ELevelBonusElevatorState::Arriving);
+	States->SetPowering(true);
+	SetActorTickEnabled(true);
 }
 
 TArray<FEnemyWave> ALevelBonusElevator::GetFightWaves() const
@@ -111,35 +100,61 @@ TArray<FEnemyWave> ALevelBonusElevator::GetFightWaves() const
 	return Waves;
 }
 
-void ALevelBonusElevator::Launch()
+bool ALevelBonusElevator::IsPlayerAtDoor() const
 {
-	if (State != ELevelBonusElevatorState::Arriving || !IsValid(Arena) || Arena->IsFighting())
+	return Arena->GetPlayers().ContainsByPredicate([this](const APawn* Player)
+	{
+		return Arena->IsInside(*Player) && (!IsValid(Door) || Door->IsNear(*Player));
+	});
+}
+
+void ALevelBonusElevator::CallFight()
+{
+	if (bFightCalled || !IsValid(Arena) || !Arena->CanStartFight() || !IsPlayerAtDoor())
 	{
 		return;
 	}
-	SetState(ELevelBonusElevatorState::Launched);
+	bFightCalled = true;
 	SetActorTickEnabled(false);
-	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss steps out of the cab"), *GetName());
 	const FVector CabFloor = IsValid(Cab) ? Cab->GetActorLocation() : GetActorLocation();
-	Arena->StartFight(GetFightWaves(), &CabFloor);
+	Arena->StartFightWithAll(GetFightWaves(), &CabFloor);
+}
+
+void ALevelBonusElevator::OnArenaFightStarted(ALevelArena* Started)
+{
+	if (!bFightCalled || bBossOut)
+	{
+		return;
+	}
+	bBossOut = true;
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss steps out of the cab"), *GetName());
+	if (IsValid(Door))
+	{
+		Door->SetHeldShut(false);
+		Door->SetHeldOpen(true);
+	}
 }
 
 void ALevelBonusElevator::OnArenaFightOver(ALevelArena* Over)
 {
-	if (State == ELevelBonusElevatorState::Launched)
+	if (IsFightingBoss())
 	{
-		OpenElevator();
+		OnBossBeaten();
 	}
 }
 
-void ALevelBonusElevator::OpenElevator()
+void ALevelBonusElevator::OnBossBeaten()
 {
-	SetState(ELevelBonusElevatorState::Open);
+	if (IsValid(Door))
+	{
+		Door->SetHeldOpen(false);
+	}
 	if (IsValid(Exit))
 	{
-		RewardContainer = Exit->GiveRewardAndOpen({LootTable, LootLevel, Reward.Quality, Reward.Seed,
+		RewardContainer = Exit->GiveReward({LootTable, LootLevel, Reward.Quality, Reward.Seed,
 			NSLOCTEXT("TypicalShooter", "LevelBonusElevatorReward", "Boss reward")});
 	}
+	BossPower->SetPowering(true);
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss is dead, the elevator leads on"), *GetName());
 }
 

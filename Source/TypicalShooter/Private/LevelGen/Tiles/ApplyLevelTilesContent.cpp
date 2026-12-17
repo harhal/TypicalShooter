@@ -15,6 +15,7 @@
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
+#include "LevelGen/Rooms/LevelBatteryMechanism.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
@@ -182,6 +183,12 @@ namespace LevelTilesContentImpl
 	}
 }
 
+namespace LevelTilesContentImpl
+{
+	const TCHAR* BatterySuffix = TEXT("_Battery");
+	constexpr float BatteryMechanismWeight = 1.5f;
+}
+
 ULevelTileSet* LevelTilesContent::MakeGreySet(const FLevelGreyPieces& Pieces)
 {
 	using namespace LevelTilesContentImpl;
@@ -195,6 +202,9 @@ ULevelTileSet* LevelTilesContent::MakeGreySet(const FLevelGreyPieces& Pieces)
 		Set->AddSlotObject(LevelTilesContent::MakeSlotObject(AssetPath(TEXT("DA_Slot_")), Piece.Key, Piece.Value));
 	}
 	Set->AddSlotObject(LevelTilesContent::MakeSlotObject(AssetPath(TEXT("DA_Slot_")), ELevelSlotKind::Mechanism, TSoftClassPtr<AActor>(ALevelMechanism::StaticClass())));
+	// Batteries are sold, souls are rarer: battery mechanisms come more often (TileStates R34).
+	Set->AddSlotObject(LevelTilesContent::MakeSlotObject(AssetPath(TEXT("DA_Slot_")), ELevelSlotKind::Mechanism,
+		TSoftClassPtr<AActor>(ALevelBatteryMechanism::StaticClass()), BatterySuffix), BatteryMechanismWeight);
 	HudAssetPackages::Save(*Set);
 	return Set;
 }
@@ -224,9 +234,10 @@ namespace LevelTilesContentImpl
 	}
 }
 
-const ULevelSlotObject* LevelTilesContent::MakeSlotObject(const FString& Prefix, const ELevelSlotKind Kind, const TSoftClassPtr<AActor>& Prefab)
+const ULevelSlotObject* LevelTilesContent::MakeSlotObject(const FString& Prefix, const ELevelSlotKind Kind, const TSoftClassPtr<AActor>& Prefab,
+	const FString& Suffix)
 {
-	ULevelSlotObject* Object = HudAssetPackages::FindOrCreate<ULevelSlotObject>(Prefix + LevelSlotObjects::GetKindName(Kind));
+	ULevelSlotObject* Object = HudAssetPackages::FindOrCreate<ULevelSlotObject>(Prefix + LevelSlotObjects::GetKindName(Kind) + Suffix);
 	Object->Kind = Kind;
 	Object->Prefab = Prefab;
 	HudAssetPackages::Save(*Object);

@@ -1,6 +1,8 @@
-// An arena of a layered level (LevelRooms R9, R10): a player entering it starts the fight - its doors lock, a wave
+// An arena of a layered level (LevelRooms R9, R10): a player entering it calls the fight, which starts once every
+// player is inside (StartFightWithAll) - its doors lock, a wave
 // spawner plays its waves on its cells; when they are dead the doors unlock and, the first time, its rewards appear and
-// its secret walls open. A bonus elevator starts a second fight (the boss) through StartFight. Server only.
+// its secret walls open. A bonus elevator starts a second fight (the boss), a puzzle its
+// follow-up, with all players too. Server only.
 
 #pragma once
 
@@ -16,10 +18,11 @@ class AItemsContainer;
 class ULevelRewardPointComponent;
 class ALevelArena;
 class ALevelDoor;
+class ULevelStateComponent;
 class ULevelArenaStyle;
 class ULootTable;
 
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelArenaFightOver, ALevelArena*);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelArenaFight, ALevelArena*);
 
 /** A reward the arena has its point give out: after its first fight or with ActivateReward. */
 USTRUCT()
@@ -48,6 +51,8 @@ UENUM()
 enum class ELevelArenaState : uint8
 {
 	Idle,
+	/** A fight waits for every player to be inside (LevelRooms R9a). */
+	Gathering,
 	Fighting,
 	Cleared,
 };
@@ -64,6 +69,8 @@ public:
 
 	// Set by the builder before FinishSpawning.
 	TArray<FLevelCell> Cells;
+	/** A tall arena's air over them: who jumps or stands high there is inside too. */
+	TArray<FLevelCell> AirCells;
 	/** Cells of its ramps (a two layer arena, LevelGenerationRules A5): no enemies appear there. */
 	TArray<FLevelCell> RampCells;
 	FLevelRoomGeometry Geometry;
@@ -93,10 +100,18 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<TObjectPtr<ALevelDoor>> Doors;
 
+	/** Cells of the room behind each of Doors; without them anybody outside counts as behind it. */
+	TMap<const ALevelDoor*, TArray<FLevelCell>> CellsBehindDoors;
+
+	/** Other objects of its room a fight seals (TileStates R3): mechanisms, puzzle triggers. */
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	TArray<TObjectPtr<ULevelStateComponent>> Objects;
+
 	/** Secret walls that open after the first fight. */
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<TObjectPtr<ALevelDoor>> SecretDoors;
 
+	/** Given out once the first fight is won. */
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<FLevelArenaReward> Rewards;
 
@@ -123,16 +138,35 @@ public:
 
 	/** Some non-enemy pawn stands on a cell of the arena. */
 	bool IsPlayerInside() const;
+	bool IsInside(const APawn& Player) const;
+	/** The pawns of the players. */
+	TArray<const APawn*> GetPlayers() const;
 
-	/** Starts a fight with InWaves (locks the doors); false while a fight goes on. With SpawnAt the enemies appear there
+	/** Starts a fight with InWaves (locks the doors); false while one goes on or waits. With SpawnAt the enemies appear there
 	    at once (a boss stepping out of a bonus elevator's cab), else on the arena's cells after FirstWaveDelay. */
 	bool StartFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt = nullptr);
 
+	/** StartFight once every player is inside, at once if they are (LevelRooms R9a); until then no enemies come and the
+	    doors with nobody behind them are sealed. False while a fight goes on or waits. */
+	bool StartFightWithAll(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt = nullptr);
+
+	/** No fight goes on or waits. */
+	bool CanStartFight() const { return State != ELevelArenaState::Fighting && State != ELevelArenaState::Gathering; }
+
+	/** A fight starts: its doors are sealed, no enemies yet. */
+	FOnLevelArenaFight& GetFightStartedDelegate() { return FightStarted; }
+
 	/** After every fight, when its enemies are dead and the doors unlocked. */
-	FOnLevelArenaFightOver& GetFightOverDelegate() { return FightOver; }
+	FOnLevelArenaFight& GetFightOverDelegate() { return FightOver; }
+
+	/** Powers its targets once the first fight is won, for good (TileStates R9h): what waits for the arena to be cleared. */
+	ULevelStateComponent* GetClearedPower() const { return ClearedPower; }
 
 	AEnemyWaveSpawner* GetSpawner() const { return Spawner; }
 	const TArray<TObjectPtr<AItemsContainer>>& GetRewardContainers() const { return RewardContainers; }
+
+	/** Gives Reward out once its point's sources power it (TileStates R24). */
+	void GiveWhenPowered(const FLevelArenaReward& Reward);
 
 	/** Activates a reward now (a puzzle's, ArenaPuzzles R9); its container is destroyed with the arena. */
 	AItemsContainer* ActivateReward(const FLevelArenaReward& Reward);
@@ -142,10 +176,21 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+	/** Seals the doors with nobody behind them; everybody inside: the waiting fight starts. */
+	void UpdateGathering();
+	void BeginFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt);
+	/** Everybody is inside, clear of the doorways. */
+	bool AreAllInside(const TArray<const APawn*>& Players) const;
+	bool IsAnyoneBehind(const ALevelDoor& Door, const TArray<const APawn*>& Players) const;
 	void OnSpawnerCleared();
 	void FinishFight();
-	void SetDoorsLocked(bool bLocked);
-	void ActivateRewards();
+	/** The fight seals / releases the doors and the objects. */
+	void SetSealed(bool bSealed);
+	/** Its own rewards await the won first fight (TileStates R24). */
+	void LinkRewards();
+
+	UPROPERTY(VisibleAnywhere, Category = "Arena")
+	TObjectPtr<ULevelStateComponent> ClearedPower;
 
 	UPROPERTY(Transient)
 	TObjectPtr<AEnemyWaveSpawner> Spawner;
@@ -153,9 +198,14 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AItemsContainer>> RewardContainers;
 
+	/** Of the fight that waits for the players. */
+	TArray<FEnemyWave> WaitingWaves;
+	TOptional<FVector> WaitingSpawnAt;
+
 	ELevelArenaState State = ELevelArenaState::Idle;
 	int32 FightsOver = 0;
-	FOnLevelArenaFightOver FightOver;
+	FOnLevelArenaFight FightOver;
+	FOnLevelArenaFight FightStarted;
 
 	/** Players are sensed this often. */
 	static constexpr float SenseInterval = 0.25f;

@@ -64,8 +64,8 @@ bool FEnemiesTypesCasterBurnTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("In sight and range"), S.Caster->CanAttack(S.Target));
 	S.Caster->UpdateAttack(S.Target, true);
 	TestTrue(TEXT("Telegraphed"), S.Caster->GetTelegraph()->GetKind() == EEnemyTelegraphKind::Mark);
-	AEnemyHazardZone* Zone = S.Zone();
-	if (!TestNotNull(TEXT("A mark on the floor"), Zone))
+	const TWeakObjectPtr<AEnemyHazardZone> Zone = S.Zone();
+	if (!TestTrue(TEXT("A mark on the floor"), Zone.IsValid()))
 	{
 		return false;
 	}
@@ -75,14 +75,14 @@ bool FEnemiesTypesCasterBurnTest::RunTest(const FString& Parameters)
 	F.Tick(S.Caster->MarkDelay * 0.8f);
 	TestEqual(TEXT("No damage during the mark"), S.TargetLost(), 0.f, 0.01f);
 	F.Tick(S.Caster->MarkDelay * 0.2f + 0.05f);
-	TestTrue(TEXT("Burning"), IsValid(Zone) && Zone->IsBurning());
+	TestTrue(TEXT("Burning"), Zone.IsValid() && Zone->IsBurning());
 	F.Tick(1.f);
 	const float PerSecond = S.Caster->ZoneDamagePerSecond;
 	TestTrue(TEXT("Hurts the player standing in it, about DPS per second"),
 		S.TargetLost() >= 0.7f * PerSecond && S.TargetLost() <= 1.4f * PerSecond);
 	TestEqual(TEXT("Not the enemies"), Ally->GetHealth()->GetHealth(), Ally->GetHealth()->GetMaxHealth());
 	F.Tick(S.Caster->ZoneTime);
-	TestFalse(TEXT("Burnt out"), IsValid(Zone));
+	TestFalse(TEXT("Burnt out"), Zone.IsValid());
 	const float Lost = S.TargetLost();
 	F.Tick(1.f);
 	TestEqual(TEXT("No more damage"), S.TargetLost(), Lost, 0.01f);
@@ -95,11 +95,11 @@ bool FEnemiesTypesCasterStepOutTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	const EnemiesTypesCasterTest::FScene S(F);
 	S.Caster->UpdateAttack(S.Target, true);
-	const AEnemyHazardZone* Zone = S.Zone();
-	const FVector Marked = Zone ? Zone->GetActorLocation() : FVector::ZeroVector;
+	const TWeakObjectPtr<AEnemyHazardZone> Zone = S.Zone();
+	const FVector Marked = Zone.IsValid() ? Zone->GetActorLocation() : FVector::ZeroVector;
 	S.Target->SetActorLocation(S.Target->GetActorLocation() + FVector(0.f, S.Caster->ZoneRadius + 200.f, 0.f));
 	F.Tick(S.Caster->MarkDelay + 1.f);
-	TestTrue(TEXT("The mark stayed where it was put"), IsValid(Zone) && FVector::Dist(Zone->GetActorLocation(), Marked) < 1.f);
+	TestTrue(TEXT("The mark stayed where it was put"), Zone.IsValid() && FVector::Dist(Zone->GetActorLocation(), Marked) < 1.f);
 	TestEqual(TEXT("Stepped out: unhurt"), S.TargetLost(), 0.f, 0.01f);
 	return true;
 }
@@ -113,12 +113,12 @@ bool FEnemiesTypesCasterStopTest::RunTest(const FString& Parameters)
 		S.Caster->UpdateAttack(S.Target, false);
 		TestNull(TEXT("No token: no mark"), S.Zone());
 		S.Caster->UpdateAttack(S.Target, true);
-		AEnemyHazardZone* Zone = S.Zone();
+		const TWeakObjectPtr<AEnemyHazardZone> Zone = S.Zone();
 		F.Tick(S.Caster->MarkDelay * 0.5f);
 		S.Caster->StopAttack(); // staggered
 		TestFalse(TEXT("No sign"), S.Caster->GetTelegraph()->IsTelegraphing());
 		F.Tick(0.1f);
-		TestFalse(TEXT("The mark is gone"), IsValid(Zone));
+		TestFalse(TEXT("The mark is gone"), Zone.IsValid());
 		F.Tick(S.Caster->MarkDelay + 1.f);
 		TestEqual(TEXT("Nothing burnt"), S.TargetLost(), 0.f, 0.01f);
 	}

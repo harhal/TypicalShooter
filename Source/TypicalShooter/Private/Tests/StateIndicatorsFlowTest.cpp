@@ -14,8 +14,9 @@
 #include "GameFramework/PlayerController.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelExit.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -38,6 +39,8 @@ namespace StateIndicatorsFlowTest
 	{
 		TArray<UStateIndicatorComponent*> Rows;
 		Actor.GetComponents(Rows);
+		// The power lamps show sources, not the state (TileStates R38b).
+		Rows.RemoveAll([](const UStateIndicatorComponent* Row) { return Row->IsA<ULevelPowerLampsComponent>(); });
 		return TArray<const UStateIndicatorComponent*>(Rows);
 	}
 
@@ -58,23 +61,20 @@ namespace StateIndicatorsFlowTest
 	{
 		if (const ALevelDoor* Door = Cast<ALevelDoor>(&Actor))
 		{
-			return StateIndicatorMapping::ForDoor(Door->GetState(), Door->IsArenaLocked(), Door->IsUnsealed());
+			return StateIndicatorMapping::ForDoor(Door->GetStates()->GetState(), Door->GetState() == ELevelDoorState::Open || Door->GetState() == ELevelDoorState::Secret
+				|| Door->IsHeldOpen());
 		}
 		if (const ALevelMechanism* Mechanism = Cast<ALevelMechanism>(&Actor))
 		{
-			return StateIndicatorMapping::ForMechanism(Mechanism->IsActive());
+			return StateIndicatorMapping::ForState(Mechanism->GetStates()->GetState());
 		}
 		if (const ALevelShopOffer* Offer = Cast<ALevelShopOffer>(&Actor))
 		{
-			return StateIndicatorMapping::ForShopOffer(Offer->IsSold());
+			return StateIndicatorMapping::ForState(Offer->GetStates()->GetState());
 		}
 		if (const ALevelExit* Exit = Cast<ALevelExit>(&Actor))
 		{
-			return StateIndicatorMapping::ForExit(Exit->IsOpen());
-		}
-		if (const ALevelBonusElevator* Elevator = Cast<ALevelBonusElevator>(&Actor))
-		{
-			return StateIndicatorMapping::ForBonusElevator(Elevator->GetState());
+			return StateIndicatorMapping::ForExit(Exit->GetStates()->GetState(), Exit->IsWaiting());
 		}
 		return {};
 	}
@@ -102,7 +102,14 @@ namespace StateIndicatorsFlowTest
 		{
 			return Layout.Doors.ContainsByPredicate([Kind](const FLevelDoor& Door) { return Door.State == Kind; });
 		};
-		return HasDoor(ELevelDoorState::Mechanism) && HasDoor(ELevelDoorState::Arena)
+		// Awaiting its element (or a puzzle), not held open by a full mechanism.
+		const bool bAwaiting = Layout.Doors.ContainsByPredicate([&Layout](const FLevelDoor& Door)
+		{
+			const int32 Index = static_cast<int32>(&Door - Layout.Doors.GetData());
+			return Door.State == ELevelDoorState::Mechanism
+				&& !Layout.Mechanisms.ContainsByPredicate([Index](const FLevelMechanismSpot& Spot) { return Spot.Door == Index && Spot.bHolds; });
+		});
+		return bAwaiting && HasDoor(ELevelDoorState::Arena)
 			&& Layout.Blocks.ContainsByPredicate([](const FLevelBlock& Block) { return Block.Kind == ELevelRoomKind::Shop; });
 	}
 
@@ -163,7 +170,7 @@ namespace StateIndicatorsFlowTest
 		{
 			for (ALevelDoor* Door : Builder->GetDoors())
 			{
-				if (Door && Door->GetState() == Kind && !Door->IsUnsealed() && !Door->IsArenaLocked())
+				if (Door && Door->GetState() == Kind && Door->GetStates()->IsPowered() == (Kind != ELevelDoorState::Mechanism) && !Door->IsArenaLocked())
 				{
 					return Door;
 				}
@@ -302,9 +309,12 @@ bool FStateIndicatorsFlowTest::RunTest(const FString& Parameters)
 	}));
 	Screenshot(State, TEXT("StateIndicatorsFlow_Shop"));
 
-	WaitUntil(this, State, TEXT("Unsealed and locked on the server, the client's doors follow"), 5.0, [State]()
+	WaitUntil(this, State, TEXT("Powered and locked on the server, the client's doors follow"), 5.0, [State]()
 	{
-		State->MechanismDoor->Unseal();
+		for (ULevelStateComponent* Source : State->MechanismDoor->GetStates()->GetSources())
+		{
+			Source->SetPowering(true);
+		}
 		State->ArenaDoor->SetArenaLocked(true);
 		const ALevelDoor* Mechanism = FState::OnClient(State->MechanismDoor.Get());
 		const ALevelDoor* Arena = FState::OnClient(State->ArenaDoor.Get());

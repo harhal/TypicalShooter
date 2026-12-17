@@ -323,7 +323,7 @@ bool FLevelRoomsShaftsWaitsForAllTest::RunTest(const FString& Parameters)
 	Fixture.Tick(1.f);
 	TestFalse(TEXT("One player is missing: the cab waits"), Cab->IsRiding());
 	TestTrue(TEXT("The exit shows it waits"), Exit->IsWaiting());
-	TestEqual(TEXT("Its lamps: waiting"), Exit->GetIndicator()->GetState(), EStateIndicator::NoPower);
+	TestEqual(TEXT("Its lamps: waiting (TileStates R19)"), Exit->GetIndicator()->GetState(), EStateIndicator::Waiting);
 	TestEqual(TEXT("The same level"), Builder->GetLevelNumber(), 0);
 
 	StandInCab(*Second, *Cab);

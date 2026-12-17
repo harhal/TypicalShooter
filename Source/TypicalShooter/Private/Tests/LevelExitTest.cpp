@@ -7,6 +7,7 @@
 #include "Components/TextRenderComponent.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "UI/Style/HudStyle.h"
 #include "LevelGen/LevelSeeds.h"
 #include "Tests/ShootingTestFixture.h"
@@ -52,12 +53,12 @@ bool FLevelExitSignTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The sign names the reward"), Text.Contains(TEXT("Weapons")));
 	TestTrue(TEXT("The interactive HUD colour (the biome icon comes later, BiomeSettings R2)"),
 		Sign->TextRenderColor == HudStyle::Color(EHudColor::Interactive).ToFColor(true));
-	TestTrue(TEXT("Visible while the exit is closed"), Sign->IsVisible() && !Sign->bHiddenInGame);
+	TestTrue(TEXT("Visible"), Sign->IsVisible() && !Sign->bHiddenInGame);
 	TestTrue(TEXT("Hangs above the door"), Sign->GetRelativeLocation().Z > Exit->DoorSize.Y);
 	TestTrue(TEXT("Faces into the level (-X)"), FMath::IsNearlyEqual(FMath::Abs(FRotator::NormalizeAxis(Sign->GetRelativeRotation().Yaw)), 180.0, 0.1));
 
-	Exit->Open();
-	TestNotEqual(TEXT("The sign shows that the exit opened"), Sign->Text.ToString(), Text);
+	Exit->GetStates()->SetNeedsPower(true);
+	TestNotEqual(TEXT("The sign shows that the exit has no power"), Sign->Text.ToString(), Text);
 
 	Exit->SetNextParams(MakeParams(MakeBiome(TEXT("Archive")), TEXT("Armor")));
 	TestTrue(TEXT("New parameters update the sign"), Sign->Text.ToString().Contains(TEXT("Archive")));

@@ -10,10 +10,13 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 
-#include "LevelGen/Tiles/LevelSlots.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
+#include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileComponents.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelGen/LevelTheme.h"
 #include "Misc/DataValidation.h"
 
@@ -34,7 +37,27 @@ namespace LevelTileSetValidationPrivate
 		return Group && Group->Entries.ContainsByPredicate([](const FLevelTileSetEntry& Entry) { return Entry.Tile && Entry.Weight > 0.f; });
 	}
 
-	/** An arena's reward may be opened by a puzzle: its lamps need a slot at the reward (BiomeSettings R19). */
+	/** A need of Role's places no tile of Set meets is an error (TileStates R13); a set without any tile of it is reported elsewhere. */
+	void CheckTileStates(const FString& Where, const ULevelTileSet& Set, const ELevelTileRole Role, TArray<FLevelTileIssue>& Issues)
+	{
+		if (!HasGeneralTile(Set, Role))
+		{
+			return;
+		}
+		for (const int32 States : TileStateNeeds::GetAll(Role))
+		{
+			FLevelTileQuery Query;
+			Query.Role = Role;
+			Query.States = States;
+			if (!LevelTiles::Pick(Set, Query, 0))
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: no %s tile in %s supports the states %s; its places stay empty."),
+					*Where, *GetRoleName(Role), *Set.GetName(), *TileStateNeeds::Describe(States))});
+			}
+		}
+	}
+
+	/** An arena's reward may be opened by a puzzle: without power lamps at the reward its progress is not seen (TileStates R38e). */
 	void CheckRewardLamps(const ULevelArenaStyle& Style, TArray<FLevelTileIssue>& Issues)
 	{
 		for (const ELevelTileRole Role : {ELevelTileRole::RewardPoint, ELevelTileRole::Core})
@@ -43,10 +66,9 @@ namespace LevelTileSetValidationPrivate
 			for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
 			{
 				const UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr;
-				if (Prefab && !LevelTilePoints::Collect(Prefab).Rewards.IsEmpty() && !LevelSlots::Collect(Prefab).ContainsByPredicate(
-					[](const FLevelTileSlot& Slot) { return Slot.Accepts(ELevelSlotKind::Lamps); }))
+				if (Prefab && !LevelTilePoints::Collect(Prefab).Rewards.IsEmpty() && LevelTileComponents::CollectTransforms<ULevelPowerLampsComponent>(Prefab).IsEmpty())
 				{
-					Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: %s has a reward point but no lamp slot; puzzles for its rewards are left out."),
+					Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s: %s has a reward point but no power lamps; the progress of its puzzle is not shown."),
 						*Style.GetName(), *Entry.Tile->GetName())});
 				}
 			}
@@ -126,14 +148,26 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 	{
 		const bool bUsed = Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>();
+		const int32 States = TileStateNeeds::ForSlotObject(Kind);
+		if (bUsed && LevelSlotObjects::HasObject(*Style.TileSet, Kind) && !LevelSlotObjects::HasObject(*Style.TileSet, Kind, States))
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: no %s slot object in %s supports the states %s; its slots stay empty."),
+				*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName(), *TileStateNeeds::Describe(States))});
+		}
 		if (bUsed && !LevelSlotObjects::HasObject(*Style.TileSet, Kind))
 		{
 			Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: no usable %s slot object in %s; its slots stay empty."),
 				*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName())});
 		}
 	}
+	if (Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>())
+	{
+		// Only their doors are sealed, powered or broken.
+		CheckTileStates(Style.GetName(), *Style.TileSet, ELevelTileRole::Door, Issues);
+	}
 	if (Style.IsA<ULevelShopStyle>())
 	{
+		CheckTileStates(Style.GetName(), *Style.TileSet, ELevelTileRole::ShopOffer, Issues);
 		Roles.Add(ELevelTileRole::ShopOffer);
 	}
 	else if (!Style.IsA<ULevelCorridorStyle>() && !Style.IsA<ULevelElevatorStyle>())
@@ -241,6 +275,10 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome
 	if (!ElevatorExits || ElevatorExits->Entries.IsEmpty())
 	{
 		Issues.Add({ELevelTileIssueSeverity::Error, TEXT("The elevator style's tile set has no Exit tile: the level has no exits.")});
+	}
+	else
+	{
+		LevelTileSetValidationPrivate::CheckTileStates(Elevator->GetName(), *Elevator->TileSet, ELevelTileRole::Exit, Issues);
 	}
 	TArray<const ULevelRoomStyle*> Others = {Biome.Rooms.CorridorStyle.Get(), Biome.Rooms.ShopStyle.Get(), Biome.Rooms.RewardRoomStyle.Get()};
 	for (const TArray<FLevelArenaStyleEntry>* List : {&Biome.Rooms.BigArenaStyles, &Biome.Rooms.SmallArenaStyles})

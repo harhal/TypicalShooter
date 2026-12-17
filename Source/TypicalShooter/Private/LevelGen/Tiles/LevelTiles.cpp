@@ -6,6 +6,7 @@
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
+#include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Shop/LevelShopOffer.h"
 
@@ -78,7 +79,7 @@ namespace LevelTilesPick
 		{
 			for (const FLevelTileSetEntry& Entry : Role->Entries)
 			{
-				if (Entry.Tile && Entry.Weight > 0.f)
+				if (Entry.Tile && Entry.Weight > 0.f && TileStateNeeds::IsMetBy(Query.States, Entry.Tile->Prefab))
 				{
 					Candidates.Add({Entry.Tile, Entry.Weight});
 				}

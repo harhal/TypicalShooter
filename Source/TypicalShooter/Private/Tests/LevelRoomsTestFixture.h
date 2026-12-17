@@ -3,10 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "LevelGen/Rooms/LevelRoomDoorStates.h"
+#include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomGraph.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
-#include "LevelGen/Rooms/LevelRoomRewards.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelRoomZones.h"
 #include "Misc/AutomationTest.h"
@@ -18,9 +17,21 @@ namespace LevelRoomsTest
 
 	/** Default params: no style heights, every arena one layer. Tall and two layer arenas (BiomeSettings R10a,
 	 *  LevelGenerationRules A5) are checked by the suites that set them with SetHeights. */
+	/** Every branch has its source and nothing is left to chance: an empty mechanism at a bypass, a puzzle for a reward. The
+	 * shares between them are the business of the TileStates tests. */
+	inline FLevelPowerParams MakeFixedPower()
+	{
+		FLevelPowerParams Power;
+		Power.MainRouteShare = Power.RewardMechanismShare = Power.UnpoweredShare = 0.f;
+		Power.BranchShare = Power.BypassMechanismShare = Power.EmptyShare = 1.f;
+		return Power;
+	}
+
 	inline FLevelRoomsParams MakeParams()
 	{
-		return FLevelRoomsParams();
+		FLevelRoomsParams Params;
+		Params.Power = MakeFixedPower();
+		return Params;
 	}
 
 	/** The big arenas' style heights, weight 1 each (FLevelRoomsParams::BigArenaHeights). */
@@ -42,7 +53,21 @@ namespace LevelRoomsTest
 		return LevelRooms::BuildPlan(Layout, Params, Random);
 	}
 
-	/** The plan, arena rewards and doors, in the generator's order; false if the plan did not fit for this seed. */
+	/** The plan and the working level, before it is made harder; false if the plan did not fit for this seed. */
+	inline bool BuildWorking(const int32 Seed, const FLevelRoomsParams& Params, FLevelRoomLayout& Layout, FRandomStream& Random)
+	{
+		Layout = FLevelRoomLayout();
+		Layout.Seed = Seed;
+		Random.Initialize(Seed);
+		if (!LevelRooms::BuildPlan(Layout, Params, Random))
+		{
+			return false;
+		}
+		LevelRooms::BuildWorkingLevel(Layout, Params, Random);
+		return true;
+	}
+
+	/** The plan, arena rewards, doors and what powers them, in the generator's order; false if the plan did not fit for this seed. */
 	inline bool BuildWithDoors(const int32 Seed, const FLevelRoomsParams& Params, FLevelRoomLayout& Layout)
 	{
 		Layout = FLevelRoomLayout();
@@ -52,8 +77,8 @@ namespace LevelRoomsTest
 		{
 			return false;
 		}
-		LevelRooms::PlaceArenaRewards(Layout, Params, Random);
-		LevelRooms::AssignDoors(Layout, Params, Random);
+		LevelRooms::BuildWorkingLevel(Layout, Params, Random);
+		LevelRooms::Complicate(Layout, Params, Random);
 		return true;
 	}
 

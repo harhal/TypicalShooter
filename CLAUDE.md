@@ -360,28 +360,30 @@ feature's doc and updated as they change; finished features are merged into `mai
   secret / elevator; stairs = vertical corridor↔corridor doors). `LevelRooms::Generate(Params, Seed, MaxAttempts)` is pure:
   `BuildPlan` grows zones from the entrance with big arenas between them (articulation points of the free graph), small
   arenas as dead ends, then `PlaceArenaRewards` (reward cells, independent bonuses: upgraded reward / reward room (code: `Secret`) / bonus
-  elevator, each with an arena puzzle) and `AssignDoors` (loops, mechanism bypasses with keys before them, broken doors).
+  elevator, each with an arena puzzle) — everything working first (`BuildWorkingLevel`: rewards, loops, open bypasses, `MainRoute`), then `Complicate` (`PlacePower`: sources of power on the branches, `AddBrokenDoors` last).
   `ALevelRoomsBuilder` (map `Lvl_Rooms`, biome part `ULevelBiome::Rooms`, params `FLevelParams::Rooms`) spawns
   `LevelRoomPieces::Collect` pieces (clients too, from the replicated `FLevelBuildInfo`) and on the server `ALevelDoor`s,
-  `ALevelMechanism`s (an `AItemsContainer` powered by a soul) + key caches, `ALevelArena`s (entering locks the doors and
+  `ALevelMechanism`s (an `AItemsContainer` powered by a soul or a battery), `ALevelArena`s (entering calls the fight; any fight, follow-ups and bosses too, starts only with
+  all players inside — `StartFightWithAll`; until then doors with nobody behind are sealed — then locks the doors and
   plays waves from its room style's `ULevelEncounter`; cleared = unlock, base / reward room rewards with `AItemsContainer::LootRarity`),
-  `ALevelBonusElevator`s (puzzle unlocks the door → player steps in → boss fight → reward + exit) and `ALevelExit`s (main exit open from the start);
+  `ALevelBonusElevator`s (powered: the cab brings the boss → a player at the door + all players in the arena → it opens, boss fight, door held open → reward + exit, door as usual) and `ALevelExit`s (main exit open from the start);
   an exit rebuilds in place. Grey box content by `-run=ApplyLevelGenContent` (`ApplyLevelRoomsContent.cpp`). Tests
   `TypicalShooter.LevelRooms.*` (pure / bare world) and `LevelRooms.Flow` (PIE).
 - **Arena puzzles** (`Public|Private/LevelGen/Rooms/Puzzles/`, doc `Docs/Features/ArenaPuzzles.md`): every reward above an
   arena's base one (upgraded reward / reward room / bonus elevator) is opened by a puzzle (`FLevelArenaPuzzle`: kind
   `EArenaPuzzleKind`, trigger count, time limit, follow-up wave / boss — rolled by `ArenaPuzzles::Roll` from
-  `FLevelRoomsParams::Puzzles`; the rarity step comes from the difficulty + follow-up, `ArenaPuzzles::GetRewardStep`, numbers in `FLevelRoomsParams::RaritySteps.Puzzle`).
+  `FLevelRoomsParams::Puzzles`; its effort for the reward's rarity = the hardest trigger's `Effort` + extras, `ArenaPuzzles::GetEffort`, `FLevelRoomsParams::PuzzleEfforts`).
   Triggers go to puzzle slots (`ULevelSlotComponent`) of any placed tile, cover or core of the block (the builder's
   `PlanPuzzleSlots` + pure `PuzzleSlotPlanner` — doc `PuzzleSlots.md`): `AArenaTargetTrigger` (any hit),
   `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style,
   replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
-  the arena's decor (`SetTint`, slot objects of the block's set). Lamps and mechanisms stand only in slots too
-  (`FindLampPlace`, `PlaceDoorMechanisms`: doors, reward point tiles, cores; no slot = no puzzle / a broken bypass door).
+  the arena's decor (`SetTint`, slot objects of the block's set). Mechanisms stand only in slots too
+  (`PlaceDoorMechanisms`: doors, cores, tiles; no slot = the bypass stays open).
   Corridors have slots in chamfer niches (`ALevelGreyChamferNiche`, a `Chamfer` tile variant); walls and floors have none. `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
-  a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
-  `ALevelArena::ActivateReward` / reward room wall `Unseal` / `ALevelBonusElevator::Unlock`. Content by
+  a follow-up fight runs in the arena; the power lamps of what it opens
+  (`ULevelPowerLampsComponent`: door, reward point tile, mechanism) show the progress, a counted trigger fires a laser at its lamp. Solved →
+  its state component powers what it opens (reward point / reward room wall / bonus elevator, doc `TileStates.md`). Content by
   `-run=ApplyLevelGenContent` (`ApplyArenaPuzzlesContent.cpp`). Tests `TypicalShooter.ArenaPuzzles.*`, PIE `ArenaPuzzles.Flow`.
 - **Level structures** (`LevelGen/Rooms/`, `Shop/`, doc `Docs/Features/LevelStructures.md`): the rooms layout gains steps
   after the doors — `PlaceShop` (one `ELevelRoomKind::Shop` dead end off a corridor), `RaiseTallRooms` (big arenas two
@@ -399,7 +401,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `ULevelShopStyle` (an item from the biome `LootTable`, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
 - **Level tiles** (`Public|Private/LevelGen/Tiles/`, `LevelGen/Rooms/LevelPieceSpawner*`, doc `Docs/Features/LevelTiles.md`):
   every static piece of the rooms has a tile role `ELevelTileRole` (14 roles; doors / cabs / exits / cover / shop offers need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
-  `ULevelTile` = role + prefab; puzzle triggers / lamps / mechanisms are no tiles but `ULevelSlotObject`s (`ELevelSlotKind` + prefab, `ULevelTileSet::SlotObjects`) standing in `ULevelSlotComponent` slots; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
+  `ULevelTile` = role + prefab; puzzle triggers / mechanisms are no tiles but `ULevelSlotObject`s (`ELevelSlotKind` + prefab, `ULevelTileSet::SlotObjects`) standing in `ULevelSlotComponent` slots; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
   its own set; `LevelTiles::Pick` (weighted, seed = level seed + piece index: same on clients). Looks: the biome's
   `ULevelTheme` (`ThemeMaterial` + `FLevelThemeColors` into `Theme.*`, sky, lamps) and per-role
   `MaterialOverrides` of the room style (`LevelRoomStyles::GetMaterial`).
@@ -415,12 +417,20 @@ feature's doc and updated as they change; finished features are merged into `mai
   Details, Issues; rebuilt on `OnObjectPropertyChanged` / undo), registered by `UAssetDefinition_LevelTile*`; tile editor
   toolbar: room kind, layers, Create Prefab (`LevelTilePrefabs`, parent from `ULevelGenSettings::TemplateTileSet`); set
   editor: tile list with weights / chances + Next Variant; theme editor: mini layout of the template set. Tests `TypicalShooter.LevelTileEditor.*`.
+- **Tile states and power** (`LevelGen/States/`, doc `Docs/Features/TileStates.md`): every interactive level object has a replicated
+  `ULevelStateComponent` with a derived state Broken / Sealed (a fight) / AwaitingPower / Ready and the separate flag `IsPowering`;
+  sources (mechanism, trigger, puzzle, cleared arena, elevator) are linked with `AddSource`, a target needs all of them.
+  Prefabs declare `SupportedStates` and `Effort` (read by `TileStates::Describe`; tile picks respect them, `TileStateNeeds`).
+  Reward rarity = the efforts on the easiest way (`LevelRewardRarity`). Generator steps over the working level: `PlacePower` →
+  `RemoveElements` → `UnpowerMechanisms` → `AddBrokenDoors`, shares in `FLevelRoomsParams::Power`; no slot = the complication is
+  dropped. Lamps `ULevelPowerLampsComponent` show the sources, lasers `ALevelPowerBeam`. Tests `TypicalShooter.TileStates.*`, PIE
+  `TileStates.Flow` (listen server + client).
 - **State indicators** (`Public|Private/StateIndicators/`, doc `Docs/Features/StateIndicators.md`): a row of three lamp
   cubes `UStateIndicatorComponent` (not replicated; the owner sets it from its own replicated state on every machine)
   shows `EStateIndicator` Working (cyan) / Fight (red, blinking) / NoPower (gold, middle lamp) / Broken (crimson, outer
   lamps, glitching) / Hidden; pattern `StateIndicatorPattern`, colours from `HudStyle`, per-lamp MIDs of
   `MI_LevelTheme_Lit`, ticks only while animated. `StateIndicatorMapping` maps doors (both sides; open doorways, reward
-  room walls and bonus elevator doors: none), exits, mechanisms, shop offers, bonus elevators (now replicated).
+  room walls and doors held open: none), exits, mechanisms, shop offers.
   Progress mode `SetProgress` (any number of lamps, own blink, gold) draws the arena puzzle lamps. Tests
   `TypicalShooter.StateIndicators.*`, PIE `StateIndicators.Flow` (listen server + client).
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`
@@ -581,6 +591,10 @@ a style for every room (`LevelRoomStyles`, see BiomeSettings). Stage B is merged
 rewards and shop offers stand on reward points: the room's event activates the point and it gives its container out, no point = no reward; a boss's reward is given out by the exit tile, which then opens), puzzles fitted to the
 block's slots after the tiles (any tile, cover, core; no slots → destructible wall or no bonus reward), reward
 rarity = sum of steps on the easiest way from the entrance (`LevelRewardRarity`).
+
+Tile states and power (`Docs/Features/TileStates.md`, merged into `main`): doors, mechanisms, puzzles, exits and offers share
+states and power links; levels are generated working, then complicated off the main route; every arena fight waits for all
+players. Repairing broken objects, a hint that a fight waits for players and a check with two real players are open.
 
 Biome settings (`Docs/Features/BiomeSettings.md`, merged into `main`): a biome = name, icon (on the exit
 sign), loot table, theme asset (material, colours, sky, lamp lights) and room styles (tile set with its cores,

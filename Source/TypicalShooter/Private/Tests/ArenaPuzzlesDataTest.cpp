@@ -50,21 +50,27 @@ bool FArenaPuzzlesKindsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPuzzlesRewardStepTest, "TypicalShooter.ArenaPuzzles.Data.RewardStep", ArenaPuzzlesDataTest::Flags)
-bool FArenaPuzzlesRewardStepTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPuzzlesEffortTest, "TypicalShooter.ArenaPuzzles.Data.Effort", ArenaPuzzlesDataTest::Flags)
+bool FArenaPuzzlesEffortTest::RunTest(const FString& Parameters)
 {
 	using P = EArenaPuzzleKind;
 	using F = EArenaPuzzleFollowUp;
-	TestEqual(TEXT("Very easy: +1"), ArenaPuzzles::GetRewardStep(P::PressButton, F::None), 1);
-	TestEqual(TEXT("Easy: +1"), ArenaPuzzles::GetRewardStep(P::PressAllButtons, F::None), 1);
-	TestEqual(TEXT("Medium: +2"), ArenaPuzzles::GetRewardStep(P::DestroyAllObjects, F::None), 2);
-	TestEqual(TEXT("Hard: +3"), ArenaPuzzles::GetRewardStep(P::PressAllButtonsTimed, F::None), 3);
-	TestEqual(TEXT("Very easy + wave: +2"), ArenaPuzzles::GetRewardStep(P::HitTarget, F::Wave), 2);
-	TestEqual(TEXT("Very easy + boss: +3"), ArenaPuzzles::GetRewardStep(P::DestroyObject, F::Boss), 3);
-	TestEqual(TEXT("Hard + boss: +5"), ArenaPuzzles::GetRewardStep(P::PressAllButtonsTimed, F::Boss), 5);
-
-	TestEqual(TEXT("Base + step"), ArenaPuzzles::GetRewardQuality(1, P::HitAllTargetsTimed, F::Wave, 10), 4);
-	TestEqual(TEXT("Capped at the highest rarity"), ArenaPuzzles::GetRewardQuality(1, P::PressAllButtonsTimed, F::Boss, 4), 4);
+	auto Effort = [](const P Kind, const int32 Count, const F FollowUp = F::None, const int32 Trigger = 1)
+	{
+		FArenaPuzzleSpec Spec;
+		Spec.Kind = Kind;
+		Spec.TriggerCount = Count;
+		Spec.FollowUp = FollowUp;
+		Spec.TriggerEffort = Trigger;
+		return ArenaPuzzles::GetEffort(Spec, FArenaPuzzleEfforts());
+	};
+	TestEqual(TEXT("One trigger: its own"), Effort(P::PressButton, 1), 1);
+	TestEqual(TEXT("Several: +1, however many"), Effort(P::PressAllButtons, 5), 2);
+	TestEqual(TEXT("Only one found a slot: nothing more"), Effort(P::DestroyAllObjects, 1), 1);
+	TestEqual(TEXT("Timed: +1"), Effort(P::PressAllButtonsTimed, 3), 3);
+	TestEqual(TEXT("A wave: +1"), Effort(P::HitTarget, 1, F::Wave), 2);
+	TestEqual(TEXT("A boss: +2"), Effort(P::PressAllButtonsTimed, 3, F::Boss), 5);
+	TestEqual(TEXT("Mechanisms: the hardest one"), Effort(P::PowerMechanisms, 2, F::None, 3), 4);
 	return true;
 }
 

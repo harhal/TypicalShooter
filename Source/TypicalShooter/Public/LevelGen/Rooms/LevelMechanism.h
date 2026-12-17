@@ -1,5 +1,5 @@
-// A mechanism of a layered level (LevelRooms R12): a small container that is active while it holds its resource
-// (souls / charged batteries). Opens a mechanism door or helps launch a bonus elevator (the builder wires that).
+// A mechanism of a layered level (LevelRooms R12): a small container that powers its targets (a door, a puzzle) while it
+// holds its resource (souls / charged batteries), whatever its own state (TileStates R1a, R8).
 
 #pragma once
 
@@ -8,12 +8,11 @@
 #include "PowerGrid/PowerGridFragment.h"
 #include "LevelMechanism.generated.h"
 
+class ULevelPowerLampsComponent;
+class ULevelStateComponent;
 class UMaterialInterface;
 class UStaticMeshComponent;
 class UStateIndicatorComponent;
-class ALevelMechanism;
-
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelMechanismChanged, ALevelMechanism*);
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelMechanism : public AItemsContainer
@@ -23,8 +22,6 @@ class TYPICALSHOOTER_API ALevelMechanism : public AItemsContainer
 public:
 	ALevelMechanism(const FObjectInitializer& ObjectInitializer);
 
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-
 	/** What it takes: souls or charged batteries. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mechanism")
 	EPowerSourceRefill Resource = EPowerSourceRefill::Soul;
@@ -33,24 +30,31 @@ public:
 	int32 ResourceCount = 1;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mechanism")
-	TSoftObjectPtr<UMaterialInterface> InactiveMaterial;
+	TSoftObjectPtr<UMaterialInterface> IdleMaterial;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mechanism")
-	TSoftObjectPtr<UMaterialInterface> ActiveMaterial;
+	TSoftObjectPtr<UMaterialInterface> PoweringMaterial;
 
+	/** The resource is inside. */
 	UFUNCTION(BlueprintPure, Category = "Mechanism")
-	bool IsActive() const { return bActive; }
+	bool IsPowering() const;
 
-	/** Server: whenever IsActive changes. */
-	FOnLevelMechanismChanged& GetActiveChangedDelegate() { return ActiveChanged; }
+	/** Its state and power links (TileStates R8): it powers its targets while the resource is inside, whatever its state. */
+	ULevelStateComponent* GetStates() const { return States; }
+
+	/** What powers the mechanism itself (TileStates R38b), above its state lamps. */
+	ULevelPowerLampsComponent* GetPowerLamps() const { return PowerLamps; }
 
 	/** Lamp row over the body (StateIndicators R6). */
 	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
 
+	/** Server: its element is inside from the start (TileStates R27), locked or not. */
+	void InsertElement();
+
 	/** Server: re-checks the contents (also done on every layout change of the inventory). */
 	void Refresh();
 
-	/** "Mechanism · needs a soul" / "Mechanism · active". */
+	/** "Mechanism · needs a soul" / "· powering", or why it cannot be used: "· no power" / "· sealed" / "· broken". */
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Insert; }
 	virtual FText GetInteractionName_Implementation() const override;
 
@@ -58,18 +62,20 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	UFUNCTION()
-	void OnRep_Active();
+	/** The element can be put in and taken out only while the mechanism can be used (TileStates R9b). */
+	void UpdateLock();
 	void UpdateBody();
 
 	UPROPERTY(VisibleAnywhere, Category = "Mechanism")
 	TObjectPtr<UStaticMeshComponent> Body;
 
 	UPROPERTY(VisibleAnywhere, Category = "Mechanism")
+	TObjectPtr<ULevelStateComponent> States;
+
+	UPROPERTY(VisibleAnywhere, Category = "Mechanism")
+	TObjectPtr<ULevelPowerLampsComponent> PowerLamps;
+
+	UPROPERTY(VisibleAnywhere, Category = "Mechanism")
 	TObjectPtr<UStateIndicatorComponent> Lamps;
 
-	UPROPERTY(ReplicatedUsing = OnRep_Active)
-	bool bActive = false;
-
-	FOnLevelMechanismChanged ActiveChanged;
 };

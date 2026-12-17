@@ -167,6 +167,7 @@ bool FInteractionFlowTest::RunTest(const FString& Parameters)
 
 	Step([State]() { State->Second->SetActorLocation(State->SecondLocation); }, 0.0f);
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	EnemyWavesTestGuard::RestoreEnemyWaves();
 	return true;
 }
 

@@ -18,6 +18,8 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
+#include "LevelGen/Tiles/LevelTilePointComponents.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
 
 namespace ArenaPuzzlesBuildTest
 {
@@ -90,9 +92,13 @@ bool FArenaPuzzlesBuildTest::RunTest(const FString& Parameters)
 			TestEqual(TEXT("In its arena"), Layout.GetBlockAt(Geometry.FindCell(Puzzle->Triggers[Trigger]->GetActorLocation() + FVector(0.f, 0.f, 1.f))),
 				Spot.Block);
 		}
-		TestEqual(TEXT("Lamps over its reward cell"), Geometry.FindCell(Puzzle->GetActorLocation() - FVector(0.f, 0.f, 200.f)), Layout.Rewards[Spot.Reward].Cell);
-		TestTrue(TEXT("Lamps up in the air"), Puzzle->GetActorLocation().Z > Geometry.GetCellLocation(Layout.Rewards[Spot.Reward].Cell).Z + 100.f);
-		TestEqual(TEXT("A lamp per trigger"), Puzzle->GetLamps().Num(), Spot.Spec.TriggerCount);
+		const ULevelRewardPointComponent* Point = Builder->GetRewardPoint(Spot.Reward);
+		const ULevelPowerLampsComponent* Lamps = Point ? Point->FindPowerLamps() : nullptr;
+		if (TestNotNull(TEXT("The reward point's power lamps"), Lamps))
+		{
+			TestTrue(TEXT("Lamps up in the air"), Lamps->GetComponentLocation().Z > Geometry.GetCellLocation(Layout.Rewards[Spot.Reward].Cell).Z + 100.f);
+			TestEqual(TEXT("A lamp per trigger"), Lamps->GetVisibleLampCount(), Spot.Spec.TriggerCount);
+		}
 	}
 
 	AArenaPuzzle* Puzzle = Builder->GetPuzzles()[0];

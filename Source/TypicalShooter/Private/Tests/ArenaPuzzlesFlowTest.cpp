@@ -80,7 +80,7 @@ namespace ArenaPuzzlesFlowTest
 
 		bool HasPuzzleContent() const
 		{
-			for (const ELevelSlotKind Kind : {ELevelSlotKind::Target, ELevelSlotKind::Destructible, ELevelSlotKind::Button, ELevelSlotKind::Lamps})
+			for (const ELevelSlotKind Kind : {ELevelSlotKind::Target, ELevelSlotKind::Destructible, ELevelSlotKind::Button})
 			{
 				if (!GetObjectClass(Kind))
 				{
@@ -110,7 +110,7 @@ namespace ArenaPuzzlesFlowTest
 			{
 				AArenaPuzzle* Candidate = Builder->GetPuzzles()[Index];
 				const FLevelArenaPuzzle& Spec = Layout.Puzzles[Index];
-				if (IsValid(Candidate) && Layout.Rewards[Spec.Reward].Kind == ELevelRewardKind::Upgraded
+				if (IsValid(Candidate) && Layout.Rewards.IsValidIndex(Spec.Reward) && Layout.Rewards[Spec.Reward].Kind == ELevelRewardKind::Upgraded
 					&& WantedKinds.Contains(ArenaPuzzles::GetTriggerKind(Spec.Spec.Kind)))
 				{
 					Puzzle = Candidate;
@@ -121,14 +121,17 @@ namespace ArenaPuzzlesFlowTest
 			return false;
 		}
 
-		/** Its triggers and lamps are the arena set's slot objects. */
+		/** Its triggers are the arena set's slot objects. */
 		bool TriggersOfBiomeClasses() const
 		{
 			return !Puzzle->Triggers.ContainsByPredicate([this](const AArenaPuzzleTrigger* Trigger)
 			{
 				return Trigger->GetClass() != GetObjectClass(LevelSlotObjects::FromTrigger(Trigger->GetKind()));
-			}) && Puzzle->GetClass() == GetObjectClass(ELevelSlotKind::Lamps);
+			});
 		}
+
+		/** Of a reward point's power lamps. */
+		static constexpr double LampHeight = 220.0;
 
 		/** The player on the arena's cell Cell (or the next one where there is room: cover, a ramp), facing the lamps. */
 		bool StandLookingAtLamps(const int32 Cell) const
@@ -137,7 +140,7 @@ namespace ArenaPuzzlesFlowTest
 			for (int32 Offset = 0; Offset < Arena->Cells.Num(); ++Offset)
 			{
 				const FVector Spot = Builder->GetGeometry().GetCellLocation(Arena->Cells[(Cell + Offset) % Arena->Cells.Num()]) + FVector(0.f, 0.f, 100.f);
-				const FRotator Look = (Puzzle->GetActorLocation() - Spot - FVector(0.f, 0.f, 60.f)).Rotation();
+				const FRotator Look = (Puzzle->GetActorLocation() + FVector(0.f, 0.f, LampHeight) - Spot - FVector(0.f, 0.f, 60.f)).Rotation();
 				if (Player->TeleportTo(Spot, FRotator(0.f, Look.Yaw, 0.f)))
 				{
 					Controller->SetControlRotation(Look);

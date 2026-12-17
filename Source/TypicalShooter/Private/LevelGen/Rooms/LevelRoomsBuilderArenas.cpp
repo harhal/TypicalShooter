@@ -35,13 +35,21 @@ void ALevelRoomsBuilder::SetUpBlockArenas()
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBlockArenas"));
 	FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBlockArenaWaves"));
 	TArray<int32> Hosts;
-	for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
+	auto AddHost = [this, &Hosts](const int32 Block)
 	{
-		const ELevelRoomKind Kind = Layout.Blocks[Puzzle.Block].Kind;
+		const ELevelRoomKind Kind = Layout.Blocks[Block].Kind;
 		if (Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal)
 		{
-			Hosts.AddUnique(Puzzle.Block);
+			Hosts.AddUnique(Block);
 		}
+	};
+	for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
+	{
+		AddHost(Puzzle.Block);
+	}
+	for (const FLevelRewardSpot& Reward : Layout.Rewards)
+	{
+		AddHost(Reward.Block);
 	}
 	Hosts.Sort();
 	for (const int32 Block : Hosts)
@@ -62,6 +70,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	const FTransform Transform(Geometry.GetCellLocation(Cells[0]));
 	ALevelArena* Arena = GetWorld()->SpawnActorDeferred<ALevelArena>(ALevelArena::StaticClass(), Transform, this);
 	Arena->Cells = Cells;
+	Arena->AirCells = Layout.Blocks[Block].Air;
 	for (const FLevelRamp& Ramp : Layout.Blocks[Block].Ramps)
 	{
 		Arena->RampCells.Add(Ramp.Cell);
@@ -76,18 +85,30 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	{
 		ALevelDoor* Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
 		const ELevelDoorState State = Layout.Doors[DoorIndex].State;
-		// A follow-up-only arena locks every door of its block but its reward rooms' sealed walls.
-		if (Door && (bOnlyFollowUps ? State != ELevelDoorState::Secret : State == ELevelDoorState::Arena))
+		// A bonus elevator's door is held open by its boss fight only. A follow-up-only arena locks every door of its block but its reward rooms' sealed walls.
+		if (Door && (bOnlyFollowUps ? State != ELevelDoorState::Secret : State == ELevelDoorState::Arena || State == ELevelDoorState::Elevator))
 		{
 			Arena->Doors.Add(Door);
+			const FLevelBlock& Behind = Layout.Blocks[Layout.Doors[DoorIndex].GetOtherBlock(Block)];
+			TArray<FLevelCell>& BehindCells = Arena->CellsBehindDoors.Add(Door, Behind.Cells);
+			BehindCells.Append(Behind.Air);
+		}
+	}
+	for (int32 Index = 0; Index < Layout.Mechanisms.Num(); ++Index)
+	{
+		if (Layout.GetBlockAt(Layout.Mechanisms[Index].Cell) == Block && Mechanisms.IsValidIndex(Index) && Mechanisms[Index])
+		{
+			Arena->Objects.Add(Mechanisms[Index]->GetStates());
 		}
 	}
 	for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 	{
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
 		// Base and secret rewards come with the first fight (the secret one behind its wall); the upgraded one with its
-		// puzzle, an elevator's after its boss.
-		if (Reward.Block == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
+		// puzzle, if it has one (TileStates R31), an elevator's after its boss.
+		const bool bWithFight = Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret
+			|| (Reward.Kind == ELevelRewardKind::Upgraded && !HasPuzzle(Index));
+		if (Reward.Block == Block && bWithFight)
 		{
 			Arena->Rewards.Add(MakeReward(Index));
 		}
@@ -134,5 +155,10 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	Elevator->LootTable = Biome->LootTable;
 	Elevator->LootLevel = GetLootLevel();
 	Elevator->FinishSpawning(Transform);
+	if (IsValid(Elevator->Arena))
+	{
+		// Not before the arena is cleared, even with a full mechanism or no other source (TileStates R31, R33).
+		Elevator->GetStates()->AddSource(Elevator->Arena->GetClearedPower());
+	}
 	BonusElevators.Add(Elevator);
 }

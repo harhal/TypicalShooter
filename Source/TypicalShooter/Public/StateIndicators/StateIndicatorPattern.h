@@ -21,12 +21,14 @@ enum class EStateIndicator : uint8
 	NoPower,
 	/** Out of order: the outer lamps on, glitching now and then. */
 	Broken,
+	/** Usable and used, waits for the other players: all lamps blink (TileStates R19). */
+	Waiting,
 };
 
 namespace StateIndicatorPattern
 {
 	constexpr int32 LampCount = 3;
-	/** Blink interval of a Fight row. */
+	/** Blink interval of a Fight / Waiting row. */
 	constexpr float FightInterval = 0.5f;
 	/** A Broken row goes dark for GlitchLength at the start of every GlitchPeriod. */
 	constexpr float GlitchPeriod = 3.f;

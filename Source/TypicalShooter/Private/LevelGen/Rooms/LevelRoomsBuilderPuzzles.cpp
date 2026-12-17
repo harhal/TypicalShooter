@@ -1,5 +1,4 @@
-// ALevelRoomsBuilder: arena puzzles (ArenaPuzzles R1, R2, R4, R8, R9) — triggers in their planned slots (PuzzleSlots R9), the puzzle with
-// its lamps over its reward, the reward opened when it is solved. Server.
+// ALevelRoomsBuilder: arena puzzles (ArenaPuzzles R1, R2, R4, R8, R9) — triggers in their planned slots (PuzzleSlots R9), the state of what it opens linked to it. Server.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -14,8 +13,9 @@
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
-#include "LevelGen/Tiles/LevelSlots.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "TypicalShooter.h"
 
@@ -44,52 +44,46 @@ void ALevelRoomsBuilder::SetUpPuzzles()
 {
 	for (int32 Index = 0; Index < Layout.Puzzles.Num(); ++Index)
 	{
-		// No slots for any trigger (LevelGenerationRules B9): a reward room gets a destructible wall, an upgraded reward or a
-		// bonus elevator no puzzle - it stays shut (no reward).
-		const bool bNoTriggers = ArenaPuzzles::HasNoTriggers(Layout.Puzzles[Index].Spec);
-		Puzzles.Add(MakeWallDestructible(Index) || bNoTriggers ? nullptr : SpawnPuzzle(Index));
+		// No slots for any trigger (LevelGenerationRules B9): what it would open works without it (TileStates R31).
+		Puzzles.Add(ArenaPuzzles::HasNoTriggers(Layout.Puzzles[Index].Spec) ? nullptr : SpawnPuzzle(Index));
 	}
+	LinkMechanisms();
+	MakeWallsDestructible();
 }
 
-bool ALevelRoomsBuilder::MakeWallDestructible(const int32 Index)
+bool ALevelRoomsBuilder::HasPuzzle(const int32 Reward) const
 {
-	// A reward room whose puzzle found no slots is closed by a wall to shoot through (LevelGenerationRules A8).
-	const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
-	const FLevelRewardSpot& Reward = Layout.Rewards[Spot.Reward];
-	const bool bNoSlots = !PuzzleTriggerSpots.IsValidIndex(Index) || PuzzleTriggerSpots[Index].IsEmpty();
-	if (!bNoSlots || Reward.Kind != ELevelRewardKind::Secret)
+	return Layout.Puzzles.ContainsByPredicate([Reward](const FLevelArenaPuzzle& Puzzle)
 	{
-		return false;
-	}
-	const int32 DoorIndex = LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Spot.Block);
-	if (!Doors.IsValidIndex(DoorIndex) || !IsValid(Doors[DoorIndex]))
+		return Puzzle.Reward == Reward && !ArenaPuzzles::HasNoTriggers(Puzzle.Spec);
+	});
+}
+
+void ALevelRoomsBuilder::MakeWallsDestructible()
+{
+	for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 	{
-		return false;
+		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
+		if (Reward.Kind != ELevelRewardKind::Secret || HasPuzzle(Index))
+		{
+			continue;
+		}
+		const int32 Door = LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Reward.Block);
+		const bool bMechanism = Layout.Mechanisms.ContainsByPredicate([Door](const FLevelMechanismSpot& Spot) { return Spot.Door == Door; });
+		if (!bMechanism && Doors.IsValidIndex(Door) && IsValid(Doors[Door]))
+		{
+			Doors[Door]->MakeDestructible();
+		}
 	}
-	Doors[DoorIndex]->MakeDestructible();
-	return true;
 }
 
 AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 {
 	const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
 	const EArenaTriggerKind Kind = ArenaPuzzles::GetTriggerKind(Spot.Spec.Kind);
-	const ULevelRoomStyle* Style = GetRoomStyle(Spot.Block);
-	UClass* Class = PickSlotObject(ELevelSlotKind::Lamps, Style, Index);
-	// A puzzle without its triggers could not be solved: none then.
-	if (!Class || !PickSlotObject(LevelSlotObjects::FromTrigger(Kind), Style, 0))
-	{
-		return nullptr;
-	}
-	FTransform Transform;
-	if (!FindLampPlace(Spot, Transform))
-	{
-		UE_LOG(LogTypicalShooter, Warning, TEXT("Level puzzles: no lamp slot for puzzle %d (%s), it is left out"), Index,
-			*StaticEnum<EArenaPuzzleKind>()->GetNameStringByValue(static_cast<int64>(Spot.Spec.Kind)));
-		return nullptr;
-	}
+	const FTransform Transform(GetPuzzleLocation(Index));
 	ALevelArena* Arena = FindArena(Spot.Block);
-	AArenaPuzzle* Puzzle = GetWorld()->SpawnActorDeferred<AArenaPuzzle>(Class, Transform, this);
+	AArenaPuzzle* Puzzle = GetWorld()->SpawnActorDeferred<AArenaPuzzle>(AArenaPuzzle::StaticClass(), Transform, this);
 	Puzzle->Spec = Spot.Spec;
 	Puzzle->Arena = Arena;
 	if (Kind != EArenaTriggerKind::Mechanism && PuzzleTriggerSpots.IsValidIndex(Index))
@@ -113,14 +107,26 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 	}
 	Puzzle->FollowUpWaves = MakeFollowUpWaves(Spot.Spec.FollowUp, Arena);
 	Puzzle->FinishSpawning(Transform);
-	Puzzle->GetSolvedDelegate().AddWeakLambda(this, [this, Index](AArenaPuzzle*) { OnPuzzleSolved(Index); });
+	if (Layout.Rewards.IsValidIndex(Spot.Reward) && Layout.Rewards[Spot.Reward].Kind == ELevelRewardKind::Upgraded)
+	{
+		LinkReward(Spot.Reward, *Puzzle->GetStates());
+	}
+	else if (ULevelStateComponent* Target = FindPuzzleTarget(Spot))
+	{
+		Target->AddSource(Puzzle->GetStates());
+	}
 	return Puzzle;
+}
+
+UClass* ALevelRoomsBuilder::PickTrigger(const EArenaTriggerKind Kind, const int32 Block, const int32 Index)
+{
+	return PickSlotObject(LevelSlotObjects::FromTrigger(Kind), GetRoomStyle(Block), Index);
 }
 
 AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Kind, const FTransform& Transform, const int32 Block)
 {
 	const ULevelArenaStyle* Style = GetArenaStyle(Block);
-	UClass* Class = PickSlotObject(LevelSlotObjects::FromTrigger(Kind), GetRoomStyle(Block), PuzzleTriggers.Num());
+	UClass* Class = PickTrigger(Kind, Block, PuzzleTriggers.Num());
 	if (!Class)
 	{
 		return nullptr;
@@ -143,42 +149,70 @@ AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Ki
 	return Trigger;
 }
 
-bool ALevelRoomsBuilder::FindLampPlace(const FLevelArenaPuzzle& Puzzle, FTransform& OutPlace) const
+int32 ALevelRoomsBuilder::FindPuzzleDoor(const FLevelArenaPuzzle& Puzzle) const
 {
-	// On the tile giving the reward out, or on the door the puzzle opens (BiomeSettings R19).
-	const FLevelRewardSpot& Reward = Layout.Rewards[Puzzle.Reward];
-	const AActor* Carrier = nullptr;
-	FVector Near = Geometry.GetCellLocation(Reward.Cell);
-	if (Reward.Kind == ELevelRewardKind::Upgraded)
+	return Layout.Rewards.IsValidIndex(Puzzle.Reward)
+		? LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Layout.Rewards[Puzzle.Reward].Cell, Puzzle.Block)
+		: Puzzle.Door;
+}
+
+FVector ALevelRoomsBuilder::GetPuzzleLocation(const int32 Index) const
+{
+	const FLevelArenaPuzzle& Puzzle = Layout.Puzzles[Index];
+	const int32 Mechanism = Layout.Mechanisms.IndexOfByPredicate([Index](const FLevelMechanismSpot& Spot) { return Spot.PoweredBy == Index; });
+	if (Mechanism != INDEX_NONE)
 	{
-		if (const ULevelRewardPointComponent* Point = GetRewardPoint(Puzzle.Reward))
+		return MechanismPlaces[Mechanism].GetLocation();
+	}
+	const bool bReward = Layout.Rewards.IsValidIndex(Puzzle.Reward);
+	const int32 Door = FindPuzzleDoor(Puzzle);
+	if (bReward && (Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Upgraded || !Layout.Doors.IsValidIndex(Door)))
+	{
+		return GetRewardLocation(Puzzle.Reward);
+	}
+	if (!Layout.Doors.IsValidIndex(Door))
+	{
+		return Geometry.GetCellLocation(Layout.Blocks[Puzzle.Block].Cells[0]);
+	}
+	const FLevelDoor& Opened = Layout.Doors[Door];
+	return Geometry.GetCellLocation(Opened.BlockA == Puzzle.Block ? Opened.Cell : Opened.GetOtherCell());
+}
+
+void ALevelRoomsBuilder::LinkReward(const int32 Reward, ULevelStateComponent& Source)
+{
+	ULevelRewardPointComponent* Point = GetRewardPoint(Reward);
+	ALevelArena* Arena = FindArena(Layout.Rewards[Reward].Block);
+	if (!Point || !Arena)
+	{
+		return;
+	}
+	Point->GetStates().AddSource(&Source);
+	Arena->GiveWhenPowered(MakeReward(Reward));
+	RewardLinks.Add({Reward, &Source});
+	ShowRewardLinks();
+}
+
+void ALevelRoomsBuilder::ShowRewardLinks() const
+{
+	TMap<ULevelPowerLampsComponent*, TArray<ULevelStateComponent*>> Rows;
+	for (const FLevelRewardLink& Link : RewardLinks)
+	{
+		const ULevelRewardPointComponent* Point = Layout.Rewards.IsValidIndex(Link.Reward) ? GetRewardPoint(Link.Reward) : nullptr;
+		ULevelPowerLampsComponent* Lamps = Point && Link.Source ? Point->FindPowerLamps() : nullptr;
+		if (Lamps)
 		{
-			Carrier = Point->GetOwner();
-			Near = Point->GetComponentLocation();
+			Rows.FindOrAdd(Lamps).Add(Link.Source);
 		}
 	}
-	else
+	for (const auto& Row : Rows)
 	{
-		const int32 DoorIndex = LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Puzzle.Block);
-		Carrier = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
+		Row.Key->ShowSources(Row.Value);
 	}
-	if (!Carrier)
-	{
-		return false;
-	}
-	// A core has several rewards: the slot nearest to this one's point.
-	double Best = TNumericLimits<double>::Max();
-	for (const FLevelTileSlot& Slot : LevelSlots::Collect(Carrier->GetClass()))
-	{
-		const FTransform Place = Slot.Transform * Carrier->GetActorTransform();
-		const double Distance = FVector::DistSquared(Place.GetLocation(), Near);
-		if (Slot.Accepts(ELevelSlotKind::Lamps) && Distance < Best)
-		{
-			Best = Distance;
-			OutPlace = Place;
-		}
-	}
-	return Best < TNumericLimits<double>::Max();
+}
+
+void ALevelRoomsBuilder::OnRep_RewardLinks()
+{
+	ShowRewardLinks();
 }
 
 TArray<FEnemyWave> ALevelRoomsBuilder::MakeFollowUpWaves(const EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const
@@ -197,34 +231,27 @@ TArray<FEnemyWave> ALevelRoomsBuilder::MakeFollowUpWaves(const EArenaPuzzleFollo
 	return {};
 }
 
-void ALevelRoomsBuilder::OnPuzzleSolved(const int32 Index)
+ALevelBonusElevator* ALevelRoomsBuilder::FindBonusElevator(const int32 Block) const
 {
-	const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
-	const FLevelRewardSpot& Reward = Layout.Rewards[Spot.Reward];
-	if (Reward.Kind == ELevelRewardKind::Upgraded)
+	if (!Layout.Blocks.IsValidIndex(Block))
 	{
-		if (ALevelArena* Arena = FindArena(Spot.Block))
-		{
-			Arena->ActivateReward(MakeReward(Spot.Reward));
-		}
+		return nullptr;
 	}
-	else if (Reward.Kind == ELevelRewardKind::Secret)
+	const FLevelCell Cell = Layout.GetElevatorCell(Block);
+	const TObjectPtr<ALevelBonusElevator>* Elevator = BonusElevators.FindByPredicate([&Cell](const ALevelBonusElevator* Item)
 	{
-		const int32 DoorIndex = LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Spot.Block);
-		if (Doors.IsValidIndex(DoorIndex) && IsValid(Doors[DoorIndex]))
-		{
-			Doors[DoorIndex]->Unseal();
-		}
-	}
-	else if (Reward.Kind == ELevelRewardKind::Elevator)
+		return IsValid(Item) && Item->Cell == Cell;
+	});
+	return Elevator ? Elevator->Get() : nullptr;
+}
+
+ULevelStateComponent* ALevelRoomsBuilder::FindPuzzleTarget(const FLevelArenaPuzzle& Puzzle) const
+{
+	if (Layout.Rewards.IsValidIndex(Puzzle.Reward) && Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Elevator)
 	{
-		const int32 Block = Layout.GetBlockAt(Reward.Cell);
-		for (ALevelBonusElevator* Elevator : BonusElevators)
-		{
-			if (IsValid(Elevator) && Elevator->Cell == Layout.GetElevatorCell(Block))
-			{
-				Elevator->Unlock();
-			}
-		}
+		const ALevelBonusElevator* Elevator = FindBonusElevator(Layout.GetBlockAt(Layout.Rewards[Puzzle.Reward].Cell));
+		return Elevator ? Elevator->GetStates() : nullptr;
 	}
+	const int32 Door = FindPuzzleDoor(Puzzle);
+	return Doors.IsValidIndex(Door) && IsValid(Doors[Door]) ? Doors[Door]->GetStates() : nullptr;
 }

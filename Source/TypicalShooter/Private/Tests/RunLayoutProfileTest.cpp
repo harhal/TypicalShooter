@@ -116,17 +116,12 @@ bool FRunLayoutTerraceTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunLayoutPuzzleStepsTest, "TypicalShooter.Run.Layout.PuzzleRaritySteps", RunBuildTest::Flags)
-bool FRunLayoutPuzzleStepsTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunLayoutPuzzleEffortsTest, "TypicalShooter.Run.Layout.PuzzleEfforts", RunBuildTest::Flags)
+bool FRunLayoutPuzzleEffortsTest::RunTest(const FString& Parameters)
 {
-	const FArenaPuzzleRewardSteps Steps{10, 20, 30, 1, 2};
-	TestEqual(TEXT("Easy"), ArenaPuzzles::GetRewardStep(EArenaPuzzleKind::PressButton, EArenaPuzzleFollowUp::None, Steps), 10);
-	TestEqual(TEXT("Medium and a wave"), ArenaPuzzles::GetRewardStep(EArenaPuzzleKind::DestroyAllObjects, EArenaPuzzleFollowUp::Wave, Steps), 21);
-	TestEqual(TEXT("Hard and a boss"), ArenaPuzzles::GetRewardStep(EArenaPuzzleKind::PressAllButtonsTimed, EArenaPuzzleFollowUp::Boss, Steps), 32);
-
-	// The steps of the level's params reach the rewards.
+	// The extra efforts of the level's params reach the rewards (TileStates R14).
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.RaritySteps.Puzzle = {100, 100, 100, 0, 0};
+	Params.PuzzleEfforts.Several = 100;
 	int32 Checked = 0;
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{
@@ -137,8 +132,9 @@ bool FRunLayoutPuzzleStepsTest::RunTest(const FString& Parameters)
 		}
 		for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
 		{
-			TestTrue(TEXT("A puzzle's reward rises by the params' step"), Layout.Rewards[Puzzle.Reward].Quality >= 100);
-			++Checked;
+			const bool bSeveral = Puzzle.Spec.TriggerCount > 1;
+			TestEqual(TEXT("A reward behind several triggers rises by the params' effort"), Layout.Rewards[Puzzle.Reward].Quality >= 100, bSeveral);
+			Checked += bSeveral ? 1 : 0;
 		}
 	}
 	TestTrue(TEXT("Puzzles checked"), Checked > 0);

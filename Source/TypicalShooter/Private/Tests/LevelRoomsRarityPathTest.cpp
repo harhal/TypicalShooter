@@ -1,4 +1,4 @@
-// Reward rarity = base + the steps on the easiest way from the entrance (LevelGenerationRules B10): puzzles on the way and
+// Reward rarity = base + the efforts on the easiest way from the entrance (LevelGenerationRules B10): puzzles on the way and
 // its own, mechanisms (soul 3 / battery 2), walls to shoot through (1).
 
 #include "Misc/AutomationTest.h"
@@ -8,7 +8,6 @@
 #include "LevelGen/Rooms/LevelRewardRarity.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
-#include "PowerGrid/PowerGridFragment.h"
 
 namespace LevelRoomsRarityPathTest
 {
@@ -65,7 +64,7 @@ namespace LevelRoomsRarityPathTest
 		AddPuzzle(Layout, 5, 5, EArenaPuzzleKind::PressButton, 1);
 		Layout.BonusElevators.Add({8, 5, 0});
 		FLevelMechanismSpot& Mechanism = Layout.Mechanisms.AddDefaulted_GetRef();
-		Mechanism.Elevator = 0;
+		Mechanism.Elevator = 8;
 		FLevelMechanismSpot& DoorMechanism = Layout.Mechanisms.AddDefaulted_GetRef();
 		DoorMechanism.Door = 3;
 		return Layout;
@@ -90,15 +89,12 @@ bool FLevelRoomsRarityPathTest::RunTest(const FString& Parameters)
 	FLevelRoomsParams Params;
 	Params.BigArenaQuality = 0;
 	Params.SmallArenaQuality = 1;
-	TestEqual(TEXT("Default steps: soul 3"), Params.RaritySteps.SoulMechanism, 3);
-	TestEqual(TEXT("Default steps: battery 2"), Params.RaritySteps.BatteryMechanism, 2);
-	TestEqual(TEXT("Default steps: wall 1"), Params.RaritySteps.DestructibleWall, 1);
-	const int32 TimedWave = ArenaPuzzles::GetRewardStep(EArenaPuzzleKind::PressAllButtonsTimed, EArenaPuzzleFollowUp::Wave);
-	const int32 Target = ArenaPuzzles::GetRewardStep(EArenaPuzzleKind::HitTarget, EArenaPuzzleFollowUp::None);
-	const int32 ButtonBoss = ArenaPuzzles::GetRewardStep(EArenaPuzzleKind::PressButton, EArenaPuzzleFollowUp::Boss);
+	const int32 TimedWave = 1 + 1 + 1 + 1; // a button, several, timed, a wave
+	const int32 Target = 1;
+	const int32 ButtonBoss = 1 + 2;
 
 	FLevelRoomLayout Layout = MakeLayout(false);
-	LevelRewardRarity::Apply(Layout, Params, EPowerSourceRefill::Soul);
+	LevelRewardRarity::Apply(Layout, Params);
 	TestEqual(TEXT("Soul mechanism on the way"), GetQualities(Layout), TArray<int32>{
 		0,                         // big arena's base: nothing on the way
 		TimedWave,                 // reward room: its puzzle with the wave
@@ -110,14 +106,15 @@ bool FLevelRoomsRarityPathTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The bonus elevator takes its reward's rarity"), Layout.BonusElevators[0].Quality, Layout.Rewards[5].Quality);
 
 	Layout = MakeLayout(false);
-	LevelRewardRarity::Apply(Layout, Params, EPowerSourceRefill::Battery);
-	TestEqual(TEXT("Battery mechanism: step 2"), Layout.Rewards[2].Quality, 1 + 2);
+	Layout.Mechanisms[1].Effort = 2;
+	LevelRewardRarity::Apply(Layout, Params);
+	TestEqual(TEXT("Battery mechanism: effort 2"), Layout.Rewards[2].Quality, 1 + 2);
 
 	Layout = MakeLayout(true);
-	LevelRewardRarity::Apply(Layout, Params, EPowerSourceRefill::Soul);
+	LevelRewardRarity::Apply(Layout, Params);
 	TestEqual(TEXT("The easiest way goes around the mechanism"), Layout.Rewards[2].Quality, 1);
 	TestEqual(TEXT("The side room too"), Layout.Rewards[4].Quality, 1);
-	TestEqual(TEXT("Behind a reward room wall: its puzzle step"), LevelRewardRarity::FindEasiestSteps(Layout, Params, EPowerSourceRefill::Soul).FindRef(3), TimedWave);
+	TestEqual(TEXT("Behind a reward room wall: its puzzle's effort"), LevelRewardRarity::FindEasiestEfforts(Layout, Params).FindRef(3), TimedWave);
 	return true;
 }
 

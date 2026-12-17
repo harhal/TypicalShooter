@@ -1,4 +1,4 @@
-// Doors beyond the plan's tree: loops, ways around arenas behind mechanisms, broken doors, door states (LevelRooms R7, R8, R17).
+// Doors beyond the plan's tree: loops, ways around arenas, broken doors (LevelRooms R7, R8, R17).
 
 #pragma once
 
@@ -10,10 +10,12 @@ struct FLevelRoomsParams;
 namespace LevelRooms
 {
 	/**
-	 * After BuildPlan: adds loop doors between touching corridors / normal rooms of one zone (LoopChance), makes UnlockedShare
-	 * of the plain free doors Unlocked, adds up to BypassCount Mechanism doors between touching corridors / normal rooms of
-	 * different zones with a mechanism on the lower zone's side (its resource is the player's own), then broken doors on BrokenDoorShare of the remaining touching unlinked pairs,
-	 * pairs with an arena first. Run before blocks are removed: mechanisms keep door indices.
+	 * Adds loop doors between touching corridors / normal rooms of one zone (LoopChance), makes UnlockedShare of the plain
+	 * free doors Unlocked, then adds up to BypassCount bypasses: open ways (bBypass) between touching corridors / normal
+	 * rooms of different zones, the door's cell on the lower zone's side.
 	 */
-	TYPICALSHOOTER_API void AssignDoors(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random);
+	TYPICALSHOOTER_API void AddPassages(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random);
+
+	/** Broken doors on BrokenDoorShare of the touching unlinked pairs, pairs with an arena first (TileStates R32). */
+	TYPICALSHOOTER_API void AddBrokenDoors(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random);
 }

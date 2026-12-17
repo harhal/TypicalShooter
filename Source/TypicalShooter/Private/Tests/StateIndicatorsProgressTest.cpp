@@ -1,5 +1,5 @@
-// Tests for the progress mode of the lamp row (StateIndicators R3a): any number of lamps with their own blink, the
-// arena puzzle draws its lamps through it.
+// Tests for the progress mode of the lamp row (StateIndicators R3a): any number of lamps with their own blink (the
+// power lamps use it, TileStates.PowerLamps).
 
 #include "Misc/AutomationTest.h"
 
@@ -7,8 +7,7 @@
 
 #include "ShootingTestFixture.h"
 #include "Components/StaticMeshComponent.h"
-#include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
-#include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleLamps.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "UI/Style/HudStyle.h"
 
@@ -42,19 +41,6 @@ bool FStateIndicatorsProgressTest::RunTest(const FString& Parameters)
 	Indicator->SetState(EStateIndicator::Working);
 	TestFalse(TEXT("A state replaces the progress"), Indicator->IsShowingProgress());
 	TestEqual(TEXT("State row"), Indicator->GetVisibleLampCount(), 3);
-
-	AArenaPuzzle* Puzzle = Fixture.World->SpawnActorDeferred<AArenaPuzzle>(AArenaPuzzle::StaticClass(), FTransform::Identity);
-	Puzzle->Spec.Kind = EArenaPuzzleKind::PressAllButtons;
-	for (int32 Index = 0; Index < 2; ++Index)
-	{
-		Puzzle->Triggers.Add(Fixture.World->SpawnActor<AArenaButtonTrigger>(FVector(0.f, 200.f * Index, 500.f), FRotator::ZeroRotator));
-	}
-	Puzzle->FinishSpawning(FTransform::Identity);
-	const UStateIndicatorComponent* PuzzleLamps = Puzzle->GetIndicator();
-	TestTrue(TEXT("The puzzle shows its progress through an indicator"), PuzzleLamps && PuzzleLamps->IsShowingProgress());
-	TestEqual(TEXT("A lamp per trigger"), PuzzleLamps ? PuzzleLamps->GetVisibleLampCount() : 0, 2);
-	TestEqual(TEXT("Puzzle lamps keep their scale"), PuzzleLamps && !PuzzleLamps->GetLamps().IsEmpty()
-		? PuzzleLamps->GetLamps()[0]->GetRelativeScale3D() : FVector::ZeroVector, Puzzle->LampScale);
 	return true;
 }
 

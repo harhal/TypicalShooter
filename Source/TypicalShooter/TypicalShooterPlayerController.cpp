@@ -15,7 +15,7 @@
 #include "InteractionComponent.h"
 #include "Interaction/InteractionHighlight.h"
 #include "ItemsContainer.h"
-#include "LevelGen/LevelExit.h"
+#include "LevelGen/States/LevelPowerLinksComponent.h"
 #include "TypicalShooter.h"
 #include "TypicalShooterCameraManager.h"
 #include "TypicalShooterCharacter.h"
@@ -23,6 +23,7 @@
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
 	PlayerCameraManagerClass = ATypicalShooterCameraManager::StaticClass();
+	PowerLinks = CreateDefaultSubobject<ULevelPowerLinksComponent>(TEXT("PowerLinks"));
 }
 
 void ATypicalShooterPlayerController::BeginPlay()
@@ -305,6 +306,7 @@ void ATypicalShooterPlayerController::UpdateInteractionHighlight()
 		InteractionHighlight::Apply(Target, true);
 		HighlightedTarget = Target;
 	}
+	PowerLinks->ShowLinksOf(Target);
 }
 
 void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
@@ -325,9 +327,9 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 
 	IPlayerInteractive::Execute_Interact(Target, IPlayerInteractive::Execute_GetInteractionType(Target));
 	PlayInteractAction();
-	if (ALevelExit* Exit = Cast<ALevelExit>(Target); Exit && !HasAuthority())
+	if (!HasAuthority() && !Target->IsA<AItemsContainer>())
 	{
-		ServerUseLevelExit(Exit);
+		ServerInteract(Target);
 	}
 
 	if (AItemsContainer* Container = Cast<AItemsContainer>(Target))
@@ -342,11 +344,12 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 	}
 }
 
-void ATypicalShooterPlayerController::ServerUseLevelExit_Implementation(ALevelExit* Exit)
+void ATypicalShooterPlayerController::ServerInteract_Implementation(AActor* Target)
 {
-	if (IsInInteractionRange(Exit))
+	// A container is opened by its player's own screen; its contents have their own requests.
+	if (IsInInteractionRange(Target) && Target->Implements<UPlayerInteractive>() && !Target->IsA<AItemsContainer>())
 	{
-		IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
+		IPlayerInteractive::Execute_Interact(Target, IPlayerInteractive::Execute_GetInteractionType(Target));
 	}
 }
 

@@ -1,6 +1,6 @@
-// Reward rarity along the way (LevelGenerationRules B10): base of the reward's block + the steps on the easiest way from
-// the entrance to it (puzzles, mechanisms, walls to shoot through) + its own puzzle. Pure: the builder runs it after the
-// puzzles are fitted to the slots.
+// Reward rarity along the way (LevelGenerationRules B10, TileStates R14): base of the reward's block + the efforts on the
+// easiest way from the entrance to it (what powers the doors, walls to shoot through) + its own source's. Pure: the builder
+// runs it after the puzzles are fitted to the slots and the efforts are read from the picked prefabs.
 
 #pragma once
 
@@ -8,27 +8,21 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 
 struct FLevelRoomsParams;
-enum class EPowerSourceRefill : uint8;
 
-/** Resource below = what the mechanisms whose spot does not say it (FLevelMechanismSpot::Resource) take. */
 namespace LevelRewardRarity
 {
-	/** Step of a mechanism taking Resource (soul / battery; others 0). */
-	TYPICALSHOOTER_API int32 GetMechanismStep(const FLevelRoomsParams& Params, EPowerSourceRefill Resource);
-
 	/**
-	 * Step of passing a door: a mechanism door by Resource, a reward room's wall by its puzzle (a wall to shoot through
-	 * when the puzzle has no triggers), 0 for the rest.
+	 * Effort of passing a door: its mechanism's (0 with the element inside; with its puzzle if it needs power), its puzzle's,
+	 * a reward room's wall without either is shot through; 0 for the rest.
 	 */
-	TYPICALSHOOTER_API int32 GetDoorStep(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, int32 Door, EPowerSourceRefill Resource);
+	TYPICALSHOOTER_API int32 GetDoorEffort(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, int32 Door);
 
-	/** Fewest steps from the entrance to every block it reaches (broken doors do not connect). */
-	TYPICALSHOOTER_API TMap<int32, int32> FindEasiestSteps(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, EPowerSourceRefill Resource);
+	/** Least effort from the entrance to every block it reaches (broken doors do not connect). */
+	TYPICALSHOOTER_API TMap<int32, int32> FindEasiestEfforts(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params);
 
-	/** Rarity of Layout.Rewards[Reward] given the easiest steps. */
-	TYPICALSHOOTER_API int32 GetQuality(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, int32 Reward,
-		const TMap<int32, int32>& Steps, EPowerSourceRefill Resource);
+	/** Rarity of Layout.Rewards[Reward] given the least efforts. */
+	TYPICALSHOOTER_API int32 GetQuality(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, int32 Reward, const TMap<int32, int32>& Efforts);
 
 	/** Rewrites the rewards' and bonus elevators' Quality. */
-	TYPICALSHOOTER_API void Apply(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, EPowerSourceRefill Resource);
+	TYPICALSHOOTER_API void Apply(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params);
 }

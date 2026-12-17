@@ -27,6 +27,8 @@
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
+#include "LevelGen/States/LevelStateComponent.h"
+#include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
@@ -52,6 +54,7 @@ void ALevelRoomsBuilder::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ALevelRoomsBuilder, BuildInfo);
+	DOREPLIFETIME(ALevelRoomsBuilder, RewardLinks);
 }
 
 void ALevelRoomsBuilder::BeginPlay()
@@ -97,6 +100,7 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 		Origin = CarriedCab->GetActorLocation() - FLevelRoomGeometry::FromSettings().GetCellLocation(Generated.GetElevatorCell(Generated.Entrance));
 		ElevatorCabs.Remove(CarriedCab);
 	}
+	RewardLinks.Reset();
 	BuildPieces(Generated, Origin);
 	BuildInfo.Origin = Origin;
 	BuildInfo.BuildNumber = AppliedBuildNumber = BuildInfo.BuildNumber + 1;
@@ -141,6 +145,7 @@ void ALevelRoomsBuilder::ApplyBuildInfo(const FLevelBuildInfo& Info)
 	// The pieces depend on the params beside the layout (room cores, LevelGenerationRules B2).
 	Rooms = Info.Rooms;
 	BuildPieces(Generated, Info.Origin);
+	ShowRewardLinks();
 }
 
 void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVector& Origin)
@@ -167,10 +172,11 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	ApplyLights();
 	ApplySky();
 	PlanPuzzleSlots(AllPieces, Spawner);
+	DropPuzzlesWithoutTriggers();
 	PlacePuzzleMechanisms();
 	// Rarity along the way once the puzzles are fitted (LevelGenerationRules B10); the same on every machine.
-	ReadMechanismResources();
-	LevelRewardRarity::Apply(Layout, Rooms, GetDefault<ALevelMechanism>()->Resource);
+	ReadEfforts();
+	LevelRewardRarity::Apply(Layout, Rooms);
 }
 
 AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform)
@@ -197,7 +203,7 @@ void ALevelRoomsBuilder::SetUpDoors()
 		const FLevelDoor& Door = Layout.Doors[Index];
 		ALevelDoor* Actor = nullptr;
 		// Stairs are an open ramp: no door actor.
-		UClass* Class = LevelCells::IsVertical(Door.Dir) ? nullptr : PickActorTile(ELevelTileRole::Door, GetDoorStyle(Door), Index);
+		UClass* Class = LevelCells::IsVertical(Door.Dir) ? nullptr : PickDoor(Index);
 		if (Class)
 		{
 			const FTransform Transform = Geometry.GetFaceTransform(Door.Cell, Door.Dir);
@@ -230,15 +236,17 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 void ALevelRoomsBuilder::SetUpExits()
 {
 	const TArray<FLevelParams> Options = GetExitOptions();
-	if (ALevelExit* Main = SpawnExit(Layout.MainExit, Options[0]))
-	{
-		Main->Open();
-	}
+	SpawnExit(Layout.MainExit, Options[0]);
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBonusElevators"));
 	for (int32 Index = 0; Index < Layout.BonusElevators.Num(); ++Index)
 	{
 		const FLevelBonusElevator& Spot = Layout.BonusElevators[Index];
-		SetUpBonusElevator(Spot, SpawnExit(Spot.Block, Options[(Index + 1) % Options.Num()]), Random);
+		ALevelExit* Exit = SpawnExit(Spot.Block, Options[(Index + 1) % Options.Num()]);
+		if (Exit)
+		{
+			Exit->GetStates()->SetNeedsPower(true); // its boss's (TileStates R18)
+		}
+		SetUpBonusElevator(Spot, Exit, Random);
 	}
 }
 
@@ -261,7 +269,7 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	Transform.AddToTranslation(-Transform.GetRotation().GetForwardVector() * ExitInset);
 	const ULevelBiome* ExitBiome = Params.Biome ? Params.Biome.Get() : Biome.Get();
 	const ULevelRoomStyle* ExitStyle = ExitBiome ? ExitBiome->Rooms.ElevatorStyle.Get() : nullptr;
-	UClass* ExitClass = PickActorTile(ELevelTileRole::Exit, ExitStyle, Elevator);
+	UClass* ExitClass = PickActorTile(ELevelTileRole::Exit, ExitStyle, Elevator, TileStateNeeds::ForExit(Elevator != Layout.MainExit));
 	if (!ExitClass)
 	{
 		Exits.Add(nullptr); // the exits' order is the cabs' one
@@ -290,7 +298,19 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	Exit->SetTileContext(TileContext);
 	Exit->GetUsedDelegate().AddUObject(this, &ALevelRoomsBuilder::OnExitUsed);
 	Exits.Add(Exit);
+	SealExitInFights(*Exit, Elevator);
 	return Exit;
+}
+
+void ALevelRoomsBuilder::SealExitInFights(ALevelExit& Exit, const int32 Shaft) const
+{
+	for (const int32 Door : Layout.GetDoorsOf(Shaft))
+	{
+		if (ALevelArena* Arena = FindArena(Layout.Doors[Door].GetOtherBlock(Shaft)))
+		{
+			Arena->Objects.AddUnique(Exit.GetStates());
+		}
+	}
 }
 
 void ALevelRoomsBuilder::OnExitUsed(const ALevelExit* Exit)
@@ -410,25 +430,37 @@ void ALevelRoomsBuilder::Clear()
 	ReportedMissingObjects.Reset();
 }
 
-UClass* ALevelRoomsBuilder::PickActorTile(const ELevelTileRole TileRole, const ULevelRoomStyle* Style, const int32 Index)
+UClass* ALevelRoomsBuilder::PickActorTile(const ELevelTileRole TileRole, const ULevelRoomStyle* Style, const int32 Index, const int32 States)
 {
 	FLevelTileQuery Query;
 	Query.Role = TileRole;
+	Query.States = States;
 	// Far from the static pieces' indices, a range per role.
 	const int32 TileSeed = LevelTiles::MakePieceSeed(Layout.Seed, 100000 * (1 + static_cast<int32>(TileRole)) + Index);
 	UClass* Class = LevelRoomPiecePrefabs::PickActorClass(Style, Query, TileSeed);
 	if (!Class)
 	{
-		ReportMissingTile(TileRole, Style);
+		ReportMissingTile(TileRole, Style, States);
 	}
 	return Class;
+}
+
+UClass* ALevelRoomsBuilder::PickDoor(const int32 Index)
+{
+	const FLevelDoor& Door = Layout.Doors[Index];
+	// A puzzle's follow-up fight in a corridor locks its doors but the reward rooms' walls.
+	const bool bFight = Door.State != ELevelDoorState::Secret && Layout.Puzzles.ContainsByPredicate([this, &Door](const FLevelArenaPuzzle& Puzzle)
+	{
+		return Door.Joins(Puzzle.Block) && !Layout.Blocks[Puzzle.Block].IsArena();
+	});
+	return PickActorTile(ELevelTileRole::Door, GetDoorStyle(Door), Index, TileStateNeeds::ForDoor(Door.bHeldOpen ? ELevelDoorState::Mechanism : Door.State, bFight));
 }
 
 UClass* ALevelRoomsBuilder::PickSlotObject(const ELevelSlotKind Kind, const ULevelRoomStyle* Style, const int32 Index)
 {
 	const ULevelTileSet* Set = Style ? Style->TileSet.Get() : nullptr;
 	const int32 ObjectSeed = LevelSeeds::Salt(LevelTiles::MakePieceSeed(Layout.Seed, 1000 * static_cast<int32>(Kind) + Index), TEXT("LevelRoomSlotObjects"));
-	const ULevelSlotObject* Object = Set ? LevelSlotObjects::Pick(*Set, Kind, ObjectSeed) : nullptr;
+	const ULevelSlotObject* Object = Set ? LevelSlotObjects::Pick(*Set, Kind, ObjectSeed, TileStateNeeds::ForSlotObject(Kind)) : nullptr;
 	UClass* Class = Object ? Object->Prefab.LoadSynchronous() : nullptr;
 	if (Class && Class->IsChildOf(LevelSlotObjects::GetPrefabClass(Kind)))
 	{
@@ -443,13 +475,14 @@ UClass* ALevelRoomsBuilder::PickSlotObject(const ELevelSlotKind Kind, const ULev
 	return nullptr;
 }
 
-void ALevelRoomsBuilder::ReportMissingTile(const ELevelTileRole TileRole, const ULevelRoomStyle* Style)
+void ALevelRoomsBuilder::ReportMissingTile(const ELevelTileRole TileRole, const ULevelRoomStyle* Style, const int32 States)
 {
 	if (ReportedMissingTiles.Contains(TileRole))
 	{
 		return;
 	}
 	ReportedMissingTiles.Add(TileRole);
-	UE_LOG(LogTypicalShooter, Warning, TEXT("Room level: no usable %s tile in the set of %s, such pieces are left out"),
-		*StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(TileRole)), Style ? *Style->GetName() : TEXT("(no style)"));
+	UE_LOG(LogTypicalShooter, Warning, TEXT("Room level: no usable %s tile in the set of %s%s, such pieces are left out"),
+		*StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(TileRole)), Style ? *Style->GetName() : TEXT("(no style)"),
+		States ? *FString::Printf(TEXT(" supporting %s"), *TileStateNeeds::Describe(States)) : TEXT(""));
 }

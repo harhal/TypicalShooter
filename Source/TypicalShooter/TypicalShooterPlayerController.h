@@ -14,6 +14,7 @@ class UInventoryItem;
 class UInputAction;
 class UInputMappingContext;
 class UInventoryUISubsystem;
+class ULevelPowerLinksComponent;
 class SKeyBindingsPanel;
 class SWidget;
 
@@ -156,9 +157,9 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerTakeItems(UInventoryComponent* Source, const TArray<UInventoryItem*>& Items);
 
-	/** Client: uses a level exit on the server (exits act only there), if it is in interaction range. */
+	/** Client: interacts with Target on the server (exits and puzzle buttons act only there), if it is in interaction range. */
 	UFUNCTION(Server, Reliable)
-	void ServerUseLevelExit(class ALevelExit* Exit);
+	void ServerInteract(AActor* Target);
 
 	/** Priority of InventoryIMC over the gameplay contexts (its actions consume their keys: A does not jump, the stick does not walk). */
 	UPROPERTY(EditDefaultsOnly, Category="Input")
@@ -251,6 +252,10 @@ private:
 	void UpdateInteractionHighlight();
 
 	TWeakObjectPtr<AActor> HighlightedTarget;
+
+	/** Lasers from the selected mechanism to what it powers (Docs/Features/TileStates.md, R36). */
+	UPROPERTY(VisibleAnywhere, Category="Interaction")
+	TObjectPtr<ULevelPowerLinksComponent> PowerLinks;
 
 	TWeakObjectPtr<AItemsContainer> OpenedContainer;
 	bool bContainerOpened = false;

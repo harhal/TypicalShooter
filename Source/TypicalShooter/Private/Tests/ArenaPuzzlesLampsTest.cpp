@@ -1,11 +1,10 @@
-// Tests for the lamps of an arena puzzle (ArenaPuzzles R8): states by progress, blinking, the lamp row of the puzzle.
+// Tests for the lamps of an arena puzzle (ArenaPuzzles R8): states by progress, blinking, the lamps a puzzle asks for.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
-#include "Components/StaticMeshComponent.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleLamps.h"
@@ -75,7 +74,11 @@ bool FArenaPuzzlesLampRowTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Its progress replicates"), Progress && Progress->HasAnyPropertyFlags(CPF_Net));
 	TestEqual(TEXT("Progress: triggers"), Puzzle->GetProgress().Triggers, 2);
 	TestTrue(TEXT("Progress: follow-up"), Puzzle->GetProgress().bFollowUp);
-	TestEqual(TEXT("A lamp per trigger + one for the follow-up"), Puzzle->GetLamps().Num(), 3);
+	TArray<EArenaLampState> LampStates;
+	TArray<float> Intervals;
+	Puzzle->AddLamps(LampStates, Intervals);
+	TestEqual(TEXT("A lamp per trigger + one for the follow-up"), LampStates.Num(), 3);
+	TestEqual(TEXT("... each with its blink interval"), Intervals.Num(), 3);
 	return true;
 }
 

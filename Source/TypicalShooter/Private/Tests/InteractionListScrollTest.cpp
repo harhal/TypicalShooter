@@ -82,6 +82,7 @@ bool FInteractionListScrollTest::RunTest(const FString& Parameters)
 		State->RestoreContainers();
 	}, 0.0f);
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	EnemyWavesTestGuard::RestoreEnemyWaves();
 	return true;
 }
 
