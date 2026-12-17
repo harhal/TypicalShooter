@@ -152,8 +152,9 @@
   ([забег](Run.md), `UEnemyLevelSettings`).
   Точки появления — `SpawnPoints` по очереди, иначе случайная точка в круге `SpawnRadius` вокруг очередной из
   `SpawnLocations` (координаты, по очереди), иначе вокруг спавнера (над точкой на
-  полвысоты капсулы, случайный поворот). Случайную точку спавнер пробует до 10 раз, пока капсула не поместится без
-  пересечения с `WorldStatic` / `WorldDynamic`. На `Lvl_FirstPerson` круг заходил в заднюю стену, и враг рождался застрявшим
+  полвысоты капсулы, случайный поворот). Случайную точку спавнер пробует до 30 раз, пока капсула не поместится без
+  пересечения с `WorldStatic` / `WorldDynamic` и с другими пешками: рождённого поверх союзника движок выталкивает, иногда
+  за пределы круга. Если в толпе свободной точки нет, годится любая вне геометрии. На `Lvl_FirstPerson` круг заходил в заднюю стену, и враг рождался застрявшим
   в ней. `OnWaveStarted(WaveIndex)`, `GetWaveIndex` / `GetWavesStarted` / `GetAliveCount`.
   Консольная переменная `TypicalShooter.Enemies.Waves 0` — спавнеры, начавшие игру, волн не запускают (отладка; PIE-тесты
   не про врагов выключают волны через [EnemyWavesTestGuard.h](../../Source/TypicalShooter/Private/Tests/EnemyWavesTestGuard.h)).
@@ -205,7 +206,8 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 без проверки получалось 30 см при радиусе капсулы 34).
 [EnemiesSpawnerTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesSpawnerTest.cpp): `TypicalShooter.Enemies.Spawner.FirstWaveAfterDelay`,
 `.NextWaveWhenAllDead` (и повтор списка), `.ClearedWithoutLoop`, `.NoWavesClearAfterDelay`, `.UsesSpawnLocations`, `.UsesSpawnPoints`, `.DisabledByConsoleVariable`, `.AvoidsLevelGeometry` (блок
-закрывает половину круга появления: из 20 врагов ни один не внутри; до исправления — 7).
+закрывает половину круга появления: из 20 врагов ни один не внутри; до исправления — 7), `.AvoidsOtherPawns` (половину круга занимает чужая пешка: 10 волн
+по 4 врага появляются на свободной половине и не дальше `SpawnRadius`).
 [EnemiesAvoidanceTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesAvoidanceTest.cpp): `TypicalShooter.Enemies.Movement.AvoidsStandingAlly`
 (враг обходит союзника, стоящего на прямой к цели; без RVO застревал в 6.7 м от неё).
 [EnemiesBehaviorTreeTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesBehaviorTreeTest.cpp): `TypicalShooter.Enemies.Behavior.TreeCompiles`.
@@ -244,4 +246,4 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
   уже покрыты (`Enemies.Types.Flow`, `Enemies.WeakSpots.Flow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-08; открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16); открытые задачи — 2026-12-16_

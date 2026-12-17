@@ -83,6 +83,40 @@ bool FEnemiesSpawnerClearTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesSpawnerPawnsTest, "TypicalShooter.Enemies.Spawner.AvoidsOtherPawns", ShootingTest::Flags)
+bool FEnemiesSpawnerPawnsTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesSpawnerTest;
+	const ShootingTest::FWorldFixture F(true);
+	EnemiesTest::SpawnFloor(F);
+	// A big pawn-type body covers the half of the spawn circle with X > 2000: a point taken by another pawn is not free
+	// either (the engine would push the enemy aside, out of the spawn radius).
+	AActor* Body = F.World->SpawnActor<AActor>();
+	UBoxComponent* Box = NewObject<UBoxComponent>(Body);
+	Box->SetBoxExtent(FVector(500.f, 1000.f, 300.f));
+	Box->SetCollisionProfileName(TEXT("Pawn"));
+	Body->SetRootComponent(Box);
+	Box->RegisterComponent();
+	Box->SetWorldLocation(FVector(2500.f, 0.f, 300.f));
+
+	SpawnSpawner(F, { 4 });
+	for (int32 WaveNumber = 0; WaveNumber < 10; ++WaveNumber) // random points: one wave may be lucky
+	{
+		F.Tick(1.1f);
+		const TArray<AEnemyCharacter*> Spawned = Enemies(F);
+		TestEqual(TEXT("The whole wave spawned"), Spawned.Num(), 4);
+		for (const AEnemyCharacter* Enemy : Spawned)
+		{
+			const FVector Location = Enemy->GetActorLocation();
+			TestTrue(FString::Printf(TEXT("%s is on the free half"), *Location.ToCompactString()), Location.X < 2000.0);
+			TestTrue(FString::Printf(TEXT("%s is within the radius"), *Location.ToCompactString()),
+				FVector::Dist2D(Location, FVector(2000.f, 0.f, 0.f)) <= 400.0 + 1.0);
+		}
+		KillAll(F);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesSpawnerFirstWaveTest, "TypicalShooter.Enemies.Spawner.FirstWaveAfterDelay", ShootingTest::Flags)
 bool FEnemiesSpawnerFirstWaveTest::RunTest(const FString& Parameters)
 {

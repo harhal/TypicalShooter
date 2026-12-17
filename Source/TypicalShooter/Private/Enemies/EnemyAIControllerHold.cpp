@@ -31,7 +31,7 @@ bool AEnemyAIController::UpdatePosition(const FEnemyStandSettings& Settings)
 	}
 	if (GetEnemy()->IsAttackLocked())
 	{
-		StopMovement(); // the type's attack moves the body (a crouch, a lunge, the pause after it)
+		InterruptMove(); // the type's attack moves the body (a crouch, a lunge, the pause after it)
 		return false;
 	}
 	const double Now = GetWorld()->GetTimeSeconds();
@@ -106,6 +106,13 @@ void AEnemyAIController::AdvanceMove(const FEnemyStandQuery& Query, const FEnemy
 {
 	if (!bHasStandPoint || bArrived)
 	{
+		return;
+	}
+	if (bMoveInterrupted)
+	{
+		bMoveInterrupted = false;
+		MoveGoal = ChooseMoveGoal(Query, Settings);
+		MoveToStandPoint(Settings);
 		return;
 	}
 	const bool bMoving = GetMoveStatus() == EPathFollowingStatus::Moving;
@@ -197,6 +204,7 @@ void AEnemyAIController::StartMoveTo(const FVector& Point, const FEnemyStandQuer
 	StandPoint = Point;
 	MoveGoal = ChooseMoveGoal(Query, Settings);
 	bArrived = false;
+	bMoveInterrupted = false;
 	TacticalState = bRetreating ? EEnemyTacticalState::Retreating : EEnemyTacticalState::Moving;
 	MoveToStandPoint(Settings);
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: %s, new %s %s"), *GetNameSafe(GetPawn()),

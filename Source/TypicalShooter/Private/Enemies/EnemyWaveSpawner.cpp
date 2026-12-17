@@ -176,26 +176,36 @@ FVector AEnemyWaveSpawner::PickSpawnLocation(const UCapsuleComponent& Capsule)
 		}
 	}
 	// A random point in the circle where the capsule fits: the circle may reach into level geometry, and an enemy born
-	// deep inside a wall stays stuck there. If nothing fits, the last try (spawning adjusts it if it can).
+	// deep inside a wall stays stuck there. Not on top of another pawn either: the engine would push the enemy aside, out
+	// of the circle. In a crowd any point off the geometry will do; else the last try (spawning adjusts it if it can).
 	const FVector Center = SpawnLocations.IsEmpty() ? GetActorLocation() : SpawnLocations[NextSpawnLocation++ % SpawnLocations.Num()];
 	FVector Location = Center + Lift;
+	TOptional<FVector> Crowded;
 	for (int32 Try = 0; Try < MaxSpawnTries; ++Try)
 	{
 		const FVector2D Offset = FVector2D(Random.GetUnitVector()).GetSafeNormal() * SpawnRadius * FMath::Sqrt(Random.FRand());
 		Location = Center + FVector(Offset, 0.f) + Lift;
-		if (HasRoomFor(Capsule, Location))
+		if (HasRoomFor(Capsule, Location, true))
 		{
-			break;
+			return Location;
+		}
+		if (!Crowded.IsSet() && HasRoomFor(Capsule, Location, false))
+		{
+			Crowded = Location;
 		}
 	}
-	return Location;
+	return Crowded.Get(Location);
 }
 
-bool AEnemyWaveSpawner::HasRoomFor(const UCapsuleComponent& Capsule, const FVector& Location) const
+bool AEnemyWaveSpawner::HasRoomFor(const UCapsuleComponent& Capsule, const FVector& Location, const bool bAvoidPawns) const
 {
 	FCollisionObjectQueryParams Objects;
 	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
 	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
+	if (bAvoidPawns)
+	{
+		Objects.AddObjectTypesToQuery(ECC_Pawn);
+	}
 	const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule.GetScaledCapsuleRadius(), Capsule.GetScaledCapsuleHalfHeight());
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(EnemySpawnRoom), false, this);
 	return !GetWorld()->OverlapAnyTestByObjectType(Location, FQuat::Identity, Objects, Shape, Params);

@@ -111,6 +111,33 @@ bool FEnemiesPositioningReachableTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesPositioningSectorWallTest, "TypicalShooter.Enemies.Positioning.SectorKeptNearWall", EnemiesPositioningTest::Flags)
+bool FEnemiesPositioningSectorWallTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesPositioningTest;
+	// A round arena of 1000 around the target, the band is 800-1600: its middle is behind the wall all around, but the
+	// sector still has room at the near part of the band.
+	FEnemyStandQuery Q = Query(FVector(-900.f, 0.f, 100.f));
+	Q.SectorYaw = 90.f;
+	Q.SectorHalfWidth = 45.f;
+	const auto InsideArena = [&Q](FVector& Point) { return Distance2D(Point, Q.Target) < 1000.f; };
+	for (int32 Seed = 0; Seed < 20; ++Seed)
+	{
+		FRandomStream Random(Seed);
+		FVector Point;
+		TestTrue(TEXT("Finds a point"), EnemyPositioning::ChooseReachableStandPoint(Q, Random, InsideArena, Point));
+		TestTrue(TEXT("Within the band"), Distance2D(Point, Q.Target) >= 800.f - 1.f);
+		TestTrue(TEXT("In its sector"), AngleDegrees(Point - Q.Target, FVector(0.f, 1.f, 0.f)) <= 45.f + 0.1f);
+	}
+
+	// The whole sector is blocked: around the target, as without a sector.
+	const auto OtherHalf = [](FVector& Point) { return Point.Y < 0.f; };
+	FRandomStream Random(1);
+	FVector Point;
+	TestTrue(TEXT("Nothing in the sector: turns out of it"), EnemyPositioning::ChooseReachableStandPoint(Q, Random, OtherHalf, Point));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesPositioningSameSpotTest, "TypicalShooter.Enemies.Positioning.OnTopOfTarget", EnemiesPositioningTest::Flags)
 bool FEnemiesPositioningSameSpotTest::RunTest(const FString& Parameters)
 {
