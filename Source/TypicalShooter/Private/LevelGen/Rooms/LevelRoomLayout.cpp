@@ -107,6 +107,11 @@ void FLevelRoomLayout::RemoveBlocks(const TArray<int32>& BlockIds)
 		Arena = Remap(Arena);
 	}
 	BigArenas.Remove(INDEX_NONE);
+	for (int32& Block : MainRoute)
+	{
+		Block = Remap(Block);
+	}
+	MainRoute.Remove(INDEX_NONE);
 	for (FLevelMechanismSpot& Mechanism : Mechanisms)
 	{
 		Mechanism.Elevator = Remap(Mechanism.Elevator);

@@ -225,7 +225,7 @@
   Поскольку зоны соединены только через арены, большие арены — точки сочленения по построению (R16).
   `LevelRoomGraph::FindDistances` — поиск в ширину по блокам с фильтром дверей и исключённым блоком
   (`AnyConnection` — все, кроме неисправных; `IsFreePassage` — открытые, не запертые и двери арен).
-- **Двери** (`LevelRoomDoorStates.h`, `LevelRooms::AssignDoors`): берёт по одной случайной грани на каждую пару
+- **Двери** (`LevelRoomDoorStates.h`, `LevelRooms::AddPassages`, затем `AddBrokenDoors`; питание обходов между ними — [TileStates](TileStates.md)): берёт по одной случайной грани на каждую пару
   соприкасающихся блоков; петли — дверь `Open` между коридорами одной зоны (`LoopChance`);
   `UnlockedShare` открытых дверей (кроме двери входа) становятся `Unlocked`; обходы — до `BypassCount` дверей
   `Mechanism` между коридорами **разных** зон, механизм (`FLevelMechanismSpot` в

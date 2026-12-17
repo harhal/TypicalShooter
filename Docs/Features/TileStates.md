@@ -175,7 +175,7 @@
 - [x] 6c. Предложение магазина и точка награды (R23, R24) — тест: `TypicalShooter.TileStates.ShopAndReward`
 - [x] 7. Выбор тайлов по состояниям и проверка стиля (R13) — тест: `TypicalShooter.TileStates.Pick`
 - [x] 8. Редкость по доступности вместо `FLevelRarityStepParams` (R14, R15) — тест: `TypicalShooter.TileStates.Rarity`
-- [ ] 9. Порядок генерации: рабочий уровень и основной маршрут (R25, R26, R30) — тест: `TypicalShooter.TileStates.Gen.Route`
+- [x] 9. Порядок генерации: рабочий уровень и основной маршрут (R25, R26, R30) — тест: `TypicalShooter.TileStates.Gen.Route`
 - [ ] 10. Питание, изъятие и обесточивание чистыми шагами над раскладкой, доли в профиле (R27–R29, R33, R35) — тест:
   `TypicalShooter.TileStates.Gen.Power`
 - [ ] 11. Сборка: вид питания из набора, элемент внутри, усложнения без слотов не применяются (R31, R34) — тест:
@@ -236,6 +236,9 @@
 - **Редкость по усилиям** (`LevelGen/Rooms/LevelRewardRarity.h`): после сборки `ALevelRoomsBuilder::ReadEfforts` читает усилия
   выбранных префабов — механизмов, триггеров, разрушаемых стен (`ALevelDoor::DestructibleEffort`) — в раскладку, затем
   ищется путь с наименьшей суммой. Надбавки головоломки — `FLevelRoomsParams::PuzzleEfforts`.
+- **Порядок генерации** (`LevelGen/Rooms/LevelRoomGenerator.h`): `BuildPlan` → `BuildWorkingLevel` (награды, петли и обходы — всё
+  открыто, затем `LevelRooms::FindMainRoute` → `FLevelRoomLayout::MainRoute`) → `Complicate`: питание (`LevelRoomPower.h`),
+  в самом конце сломанные двери. Обход помечен `FLevelDoor::bBypass`, основной маршрут через него не идёт.
 
 Что есть сейчас и будет заменено:
 - `ALevelDoor` (`LevelGen/Rooms/LevelDoor.h`): роль `ELevelDoorState` и флаги `bArenaLocked`, `bUnsealed`, `bDestructible`.
@@ -259,6 +262,8 @@
 - `TypicalShooter.TileStates.ShopAndReward.Offer` / `.RewardPoint` — оплата и зачистка как питание, выдача один раз.
 - `TypicalShooter.TileStates.Pick.ByStates` / `.Style` — подходящий тайл, даже редкий; нет подходящего — ошибка стиля и пустое место.
 - `TypicalShooter.TileStates.Rarity` — усилие головоломки берётся из префаба самого трудного триггера и доходит до награды.
+- `TypicalShooter.TileStates.Gen.Route` — рабочий уровень без источников и поломок; маршрут через все большие арены, усложнения его
+  не трогают; сломанные двери только там, где прохода не было.
 
 ## Ограничения и грабли
 - Подиумы и ядра с точками награды не реплицируются, поэтому их источники реплицирует сборщик

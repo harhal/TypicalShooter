@@ -360,10 +360,10 @@ feature's doc and updated as they change; finished features are merged into `mai
   secret / elevator; stairs = vertical corridor↔corridor doors). `LevelRooms::Generate(Params, Seed, MaxAttempts)` is pure:
   `BuildPlan` grows zones from the entrance with big arenas between them (articulation points of the free graph), small
   arenas as dead ends, then `PlaceArenaRewards` (reward cells, independent bonuses: upgraded reward / reward room (code: `Secret`) / bonus
-  elevator, each with an arena puzzle) and `AssignDoors` (loops, mechanism bypasses with keys before them, broken doors).
+  elevator, each with an arena puzzle) — everything working first (`BuildWorkingLevel`: rewards, loops, open bypasses, `MainRoute`), then `Complicate` (`PlacePower`: sources of power on the branches, `AddBrokenDoors` last).
   `ALevelRoomsBuilder` (map `Lvl_Rooms`, biome part `ULevelBiome::Rooms`, params `FLevelParams::Rooms`) spawns
   `LevelRoomPieces::Collect` pieces (clients too, from the replicated `FLevelBuildInfo`) and on the server `ALevelDoor`s,
-  `ALevelMechanism`s (an `AItemsContainer` powered by a soul) + key caches, `ALevelArena`s (entering locks the doors and
+  `ALevelMechanism`s (an `AItemsContainer` powered by a soul), `ALevelArena`s (entering locks the doors and
   plays waves from its room style's `ULevelEncounter`; cleared = unlock, base / reward room rewards with `AItemsContainer::LootRarity`),
   `ALevelBonusElevator`s (puzzle unlocks the door → player steps in → boss fight → reward + exit) and `ALevelExit`s (main exit open from the start);
   an exit rebuilds in place. Grey box content by `-run=ApplyLevelGenContent` (`ApplyLevelRoomsContent.cpp`). Tests

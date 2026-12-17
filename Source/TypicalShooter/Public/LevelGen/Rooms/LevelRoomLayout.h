@@ -114,6 +114,8 @@ struct TYPICALSHOOTER_API FLevelDoor
 	ELevelDoorState State = ELevelDoorState::Open;
 	/** Effort of shooting it through if it is a reward room's wall without a puzzle (ALevelDoor::DestructibleEffort). */
 	int32 DestructibleEffort = 1;
+	/** A way between zones around a big arena: a branch of the main route (TileStates R26). */
+	bool bBypass = false;
 
 	FLevelCell GetOtherCell() const { return LevelCells::GetNeighbor(Cell, Dir); }
 	bool IsConnection() const { return State != ELevelDoorState::Broken; }
@@ -217,6 +219,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	int32 MainExit = INDEX_NONE;
 	/** Big arenas from the entrance to the main exit. */
 	TArray<int32> BigArenas;
+	/** Blocks of the main route in walking order (LevelRooms::FindMainRoute). */
+	TArray<int32> MainRoute;
 	TArray<FLevelMechanismSpot> Mechanisms;
 	TArray<FLevelRewardSpot> Rewards;
 	TArray<FLevelBonusElevator> BonusElevators;

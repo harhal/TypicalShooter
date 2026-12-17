@@ -97,15 +97,13 @@ namespace LevelRoomDoorStatesImpl
 			{
 				continue;
 			}
-			// The mechanism stands on the side the player comes from: the lower zone.
+			// From the side the player comes from: the lower zone.
 			const bool bFromA = A.Zone < B.Zone;
 			const FLevelCell Cell = bFromA ? Touch.Cell : LevelCells::GetNeighbor(Touch.Cell, Touch.Dir);
-			const int32 Door = LevelRooms::AddDoor(Layout, Cell, bFromA ? Touch.Dir : LevelCells::Opposite(Touch.Dir), ELevelDoorState::Mechanism);
+			const int32 Door = LevelRooms::AddDoor(Layout, Cell, bFromA ? Touch.Dir : LevelCells::Opposite(Touch.Dir), ELevelDoorState::Unlocked);
 			if (Door != INDEX_NONE)
 			{
-				FLevelMechanismSpot& Mechanism = Layout.Mechanisms.AddDefaulted_GetRef();
-				Mechanism.Cell = Cell;
-				Mechanism.Door = Door;
+				Layout.Doors[Door].bBypass = true;
 				++Added;
 			}
 		}
@@ -116,7 +114,7 @@ namespace LevelRoomDoorStatesImpl
 		return Block.Kind != ELevelRoomKind::Entrance && Block.Kind != ELevelRoomKind::MainExit && !Block.IsArenaDeadEnd();
 	}
 
-	void AddBrokenDoors(FLevelRoomLayout& Layout, const TArray<FTouch>& Pairs, const float Share, FRandomStream& Random)
+	void BreakPairs(FLevelRoomLayout& Layout, const TArray<FTouch>& Pairs, const float Share, FRandomStream& Random)
 	{
 		TArray<FTouch> WithArena;
 		TArray<FTouch> Others;
@@ -142,13 +140,18 @@ namespace LevelRoomDoorStatesImpl
 
 namespace LevelRooms
 {
-	void AssignDoors(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+	void AddPassages(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
 	{
 		using namespace LevelRoomDoorStatesImpl;
 		const TArray<FTouch> Pairs = FindTouchingPairs(Layout, Random);
 		AddLoops(Layout, Pairs, Params.LoopChance, Random);
 		MakeUnlocked(Layout, Params.UnlockedShare, Random);
 		AddBypasses(Layout, Pairs, Params.BypassCount, Random);
-		AddBrokenDoors(Layout, Pairs, Params.BrokenDoorShare, Random);
+	}
+
+	void AddBrokenDoors(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+	{
+		using namespace LevelRoomDoorStatesImpl;
+		BreakPairs(Layout, FindTouchingPairs(Layout, Random), Params.BrokenDoorShare, Random);
 	}
 }
