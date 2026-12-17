@@ -1,6 +1,6 @@
 # Состояния тайлов и питание
 
-**Статус:** ⚪ требования описаны, код не начат (ветка `feature/tile-states`).
+**Статус:** 🟡 в работе, в игре пока ничего не меняется (ветка `feature/tile-states`).
 
 ## Что это
 Двери, механизмы, кнопки и другие объекты уровня живут по одним правилам: у каждого есть понятное игроку **состояние**,
@@ -158,7 +158,7 @@
 **Открытые вопросы:** нет.
 
 ## План итераций
-- [ ] 1. Состояния и переходы, чистая логика (R1–R4) — тест: `TypicalShooter.TileStates.Transitions`
+- [x] 1. Состояния и переходы, чистая логика (R1–R4) — тест: `TypicalShooter.TileStates.Transitions`
 - [ ] 2. Питание: источники и цель, «все источники», пропажа питания (R8, R9) — тест: `TypicalShooter.TileStates.Power`
 - [ ] 3. Описание в префабе: поддерживаемые состояния и доступность, чтение из класса (R11, R12) — тест:
   `TypicalShooter.TileStates.Collect`
@@ -184,13 +184,19 @@
   `TypicalShooter.TileStates.Flow`
 
 ## Как устроено
-Пока не реализовано. Что есть сейчас и будет заменено:
+- **Состояния** (`LevelGen/States/TileState.h`, чистая логика): `ETileState` не хранится, а вычисляется из `FTileConditions`
+  (сломан, бой, питание) функцией `TileStates::Resolve` с учётом поддерживаемых состояний; «Готова» поддерживают все.
+
+Что есть сейчас и будет заменено:
 - `ALevelDoor` (`LevelGen/Rooms/LevelDoor.h`): роль `ELevelDoorState` и флаги `bArenaLocked`, `bUnsealed`, `bDestructible`.
   Распечатанная дверь сейчас обратно не закрывается.
 - Свои способы у каждого объекта: `ALevelDoor::Unseal`, `ALevelBonusElevator::Unlock`, `ALevelExit::Open`,
   `ULevelRewardPointComponent::Activate`.
 - Лампы (`StateIndicatorMapping`) уже показывают близкий набор: `Working`, `NoPower`, `Fight`, `Broken`.
 - Шаги редкости: `FLevelRoomsParams::RaritySteps` в профиле раскладки, расчёт — `LevelRewardRarity`.
+
+## Тесты
+- `TypicalShooter.TileStates.Transitions` — старшинство состояний, возврат после боя и починки, неподдерживаемые состояния.
 
 ## Ограничения и грабли
 - Ряд ламп головоломки над дверью сейчас, по расчёту, спрятан в стене: слот в её середине, стена 40 см, лампы 35 см.
