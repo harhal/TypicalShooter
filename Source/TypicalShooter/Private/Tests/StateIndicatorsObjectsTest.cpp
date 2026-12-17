@@ -51,8 +51,8 @@ bool FStateIndicatorsObjectsTest::RunTest(const FString& Parameters)
 	const FProperty* State = FindFProperty<FProperty>(ALevelBonusElevator::StaticClass(), TEXT("State"));
 	TestTrue(TEXT("Its state replicates"), State && State->HasAnyPropertyFlags(CPF_Net));
 	TestTrue(TEXT("Waiting for its puzzle: none (the puzzle row shows it)"), Shows(Elevator->GetIndicator(), S::Hidden));
-	Elevator->Unlock();
-	TestTrue(TEXT("Unlocked: working"), Shows(Elevator->GetIndicator(), S::Working));
+	Elevator->GetStates()->SetNeedsPower(false);
+	TestTrue(TEXT("Powered: working"), Shows(Elevator->GetIndicator(), S::Working));
 	return true;
 }
 

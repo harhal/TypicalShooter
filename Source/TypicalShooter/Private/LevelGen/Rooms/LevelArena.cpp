@@ -15,6 +15,7 @@ ALevelArena::ALevelArena()
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickInterval = SenseInterval;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	ClearedPower = CreateDefaultSubobject<ULevelStateComponent>(TEXT("ClearedPower"));
 }
 
 void ALevelArena::BeginPlay()
@@ -23,6 +24,7 @@ void ALevelArena::BeginPlay()
 	if (HasAuthority() && bOnlyFollowUps)
 	{
 		State = ELevelArenaState::Cleared;
+		ClearedPower->SetPowering(true);
 		ActivateRewards();
 	}
 }
@@ -114,6 +116,7 @@ void ALevelArena::FinishFight()
 	const bool bFirst = FightsOver == 0 && !bOnlyFollowUps;
 	++FightsOver;
 	State = ELevelArenaState::Cleared;
+	ClearedPower->SetPowering(true);
 	if (bFirst)
 	{
 		ActivateRewards();
@@ -150,6 +153,26 @@ void ALevelArena::SetSealed(const bool bSealed)
 void ALevelArena::ActivateRewards()
 {
 	for (const FLevelArenaReward& Reward : Rewards)
+	{
+		ActivateReward(Reward);
+	}
+}
+
+void ALevelArena::GiveWhenPowered(const FLevelArenaReward& Reward)
+{
+	if (!Reward.Point)
+	{
+		return;
+	}
+	ULevelStateComponent& States = Reward.Point->GetStates();
+	States.GetStateChangedDelegate().AddWeakLambda(this, [this, Reward](const ULevelStateComponent* Changed)
+	{
+		if (Changed->CanUse())
+		{
+			ActivateReward(Reward);
+		}
+	});
+	if (States.CanUse())
 	{
 		ActivateReward(Reward);
 	}

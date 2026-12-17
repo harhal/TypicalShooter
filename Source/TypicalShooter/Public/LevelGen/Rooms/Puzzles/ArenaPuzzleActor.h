@@ -1,6 +1,6 @@
-// The live arena puzzle (ArenaPuzzles R5-R8): waits for its arena to be cleared, arms its triggers, counts them (a
+// The live arena puzzle (ArenaPuzzles R5-R8): waits for its arena to be cleared, counts its triggers (a
 // timed one from the first counted trigger, reset on timeout), then plays its follow-up fight in the arena and is
-// solved. Server logic; its progress replicates and drives a row of lamps along the actor's Y axis on every machine
+// solved: from then on it powers its targets (TileStates R8). Server logic; its progress replicates and drives a row of lamps along the actor's Y axis on every machine
 // (a UStateIndicatorComponent in progress mode, StateIndicators R3a).
 
 #pragma once
@@ -12,14 +12,12 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleLamps.h"
 #include "ArenaPuzzleActor.generated.h"
 
-class AArenaPuzzle;
 class AArenaPuzzleTrigger;
 class ALevelArena;
 class ALevelMechanism;
+class ULevelStateComponent;
 class UStaticMeshComponent;
 class UStateIndicatorComponent;
-
-DECLARE_MULTICAST_DELEGATE_OneParam(FOnArenaPuzzleSolved, AArenaPuzzle*);
 
 UCLASS()
 class TYPICALSHOOTER_API AArenaPuzzle : public AActor
@@ -69,16 +67,19 @@ public:
 	const TArray<TObjectPtr<UStaticMeshComponent>>& GetLamps() const;
 	UStateIndicatorComponent* GetIndicator() const { return Indicator; }
 
-	FOnArenaPuzzleSolved& GetSolvedDelegate() { return Solved; }
+	/** Its triggers and mechanisms are its sources; solved, it powers its targets for good (TileStates R8, R9f). */
+	ULevelStateComponent* GetStates() const { return States; }
 
 protected:
 	virtual void BeginPlay() override;
 
 private:
 	void OnArenaFightOver(ALevelArena* Over);
-	void OnTriggerCounted(AArenaPuzzleTrigger* Trigger);
+	/** Links the triggers and mechanisms as sources; the triggers await the cleared arena and are sealed by its fights (TileStates R9g, R3). */
+	void LinkSources();
 	void Activate();
-	void CountMechanisms();
+	/** The sources that power now; all of them: the follow-up or solved. */
+	void Recount();
 	void OnAllCounted();
 	void StartFollowUp();
 	void TimeOut();
@@ -100,6 +101,8 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Lamps")
 	TObjectPtr<UStateIndicatorComponent> Indicator;
 
+	UPROPERTY(VisibleAnywhere, Category = "State")
+	TObjectPtr<ULevelStateComponent> States;
+
 	bool bFollowUpStarted = false;
-	FOnArenaPuzzleSolved Solved;
 };

@@ -136,8 +136,14 @@ public:
 	/** After every fight, when its enemies are dead and the doors unlocked. */
 	FOnLevelArenaFightOver& GetFightOverDelegate() { return FightOver; }
 
+	/** Powers its targets once the first fight is won, for good (TileStates R9h): what waits for the arena to be cleared. */
+	ULevelStateComponent* GetClearedPower() const { return ClearedPower; }
+
 	AEnemyWaveSpawner* GetSpawner() const { return Spawner; }
 	const TArray<TObjectPtr<AItemsContainer>>& GetRewardContainers() const { return RewardContainers; }
+
+	/** Gives Reward out once its point's sources power it (TileStates R24). */
+	void GiveWhenPowered(const FLevelArenaReward& Reward);
 
 	/** Activates a reward now (a puzzle's, ArenaPuzzles R9); its container is destroyed with the arena. */
 	AItemsContainer* ActivateReward(const FLevelArenaReward& Reward);
@@ -152,6 +158,9 @@ private:
 	/** The fight seals / releases the doors and the objects. */
 	void SetSealed(bool bSealed);
 	void ActivateRewards();
+
+	UPROPERTY(VisibleAnywhere, Category = "Arena")
+	TObjectPtr<ULevelStateComponent> ClearedPower;
 
 	UPROPERTY(Transient)
 	TObjectPtr<AEnemyWaveSpawner> Spawner;

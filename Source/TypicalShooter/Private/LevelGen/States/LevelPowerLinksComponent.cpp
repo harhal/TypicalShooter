@@ -2,8 +2,32 @@
 
 #include "Engine/World.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/States/LevelPowerBeam.h"
 #include "LevelGen/States/LevelStateComponent.h"
+
+namespace LevelPowerLinks
+{
+	/** What Source gives power to; a puzzle has no look of its own: its targets stand for it. */
+	void AddTargets(const ULevelStateComponent& Source, TArray<const ULevelStateComponent*>& Targets)
+	{
+		for (const ULevelStateComponent* Target : Source.GetTargets())
+		{
+			if (!IsValid(Target) || !IsValid(Target->GetOwner()))
+			{
+				continue;
+			}
+			if (Target->GetOwner()->IsA<AArenaPuzzle>())
+			{
+				AddTargets(*Target, Targets);
+			}
+			else
+			{
+				Targets.AddUnique(Target);
+			}
+		}
+	}
+}
 
 ULevelPowerLinksComponent::ULevelPowerLinksComponent()
 {
@@ -17,13 +41,7 @@ void ULevelPowerLinksComponent::ShowLinksOf(const AActor* Selected)
 	TArray<const ULevelStateComponent*> Targets;
 	if (States)
 	{
-		for (const ULevelStateComponent* Target : States->GetTargets())
-		{
-			if (IsValid(Target) && IsValid(Target->GetOwner()))
-			{
-				Targets.Add(Target);
-			}
-		}
+		LevelPowerLinks::AddTargets(*States, Targets);
 	}
 	SetBeamCount(Targets.Num());
 	for (int32 Index = 0; Index < Beams.Num(); ++Index)

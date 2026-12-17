@@ -14,6 +14,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "PowerGrid/PowerSourceItems.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
@@ -68,7 +69,7 @@ namespace ArenaPuzzlesProgressTest
 			Puzzle->Spec.TriggerCount = Puzzle->GetTriggerCount();
 			Puzzle->FinishSpawning(FTransform::Identity);
 			TSharedRef<int32> Count = SolvedCount;
-			Puzzle->GetSolvedDelegate().AddLambda([Count](AArenaPuzzle*) { ++*Count; });
+			Puzzle->GetStates()->GetPoweringChangedDelegate().AddLambda([Count](ULevelStateComponent*) { ++*Count; });
 		}
 
 		void KillEnemies() const

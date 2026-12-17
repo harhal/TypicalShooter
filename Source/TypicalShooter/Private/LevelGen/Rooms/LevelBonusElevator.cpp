@@ -1,4 +1,4 @@
-﻿#include "LevelGen/Rooms/LevelBonusElevator.h"
+#include "LevelGen/Rooms/LevelBonusElevator.h"
 
 #include "ItemsContainer.h"
 #include "TypicalShooter.h"
@@ -6,6 +6,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
@@ -22,6 +23,8 @@ ALevelBonusElevator::ALevelBonusElevator()
 	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
 	Lamps->SetupAttachment(RootComponent);
 	Lamps->SetRelativeLocation(FVector(0.f, 0.f, LampHeight));
+	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
+	States->SupportedStates = TileStates::MakeStates({ETileState::AwaitingPower});
 }
 
 void ALevelBonusElevator::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -57,6 +60,14 @@ void ALevelBonusElevator::BeginPlay()
 	if (HasAuthority())
 	{
 		FaceDoor();
+		States->SetNeedsPower(true);
+		States->GetStateChangedDelegate().AddWeakLambda(this, [this](const ULevelStateComponent* Changed)
+		{
+			if (Changed->CanUse())
+			{
+				CallCab();
+			}
+		});
 	}
 	if (!HasAuthority() || !IsValid(Arena))
 	{
@@ -72,14 +83,14 @@ void ALevelBonusElevator::Tick(const float DeltaSeconds)
 	Launch();
 }
 
-void ALevelBonusElevator::Unlock()
+void ALevelBonusElevator::CallCab()
 {
 	if (State != ELevelBonusElevatorState::Waiting)
 	{
 		return;
 	}
 	SetState(ELevelBonusElevatorState::Arriving);
-	UE_LOG(LogTypicalShooter, Log, TEXT("%s: unlocked, the cab brings the boss"), *GetName());
+	UE_LOG(LogTypicalShooter, Log, TEXT("%s: powered, the cab brings the boss"), *GetName());
 	if (!IsValid(Cab))
 	{
 		OnCabArrived();

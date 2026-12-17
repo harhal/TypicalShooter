@@ -1,5 +1,5 @@
 // A bonus elevator of an arena (LevelRooms R11, R14, ArenaPuzzles R9, LevelGenerationRules A3a): its puzzle solved
-// (Unlock), the shaft's cab brings the boss to the door; the door opens, the boss steps out and the arena fights it. While
+// (its state component gets power), the shaft's cab brings the boss to the door; the door opens, the boss steps out and the arena fights it. While
 // the boss lives the exit is closed (the cab cannot leave); when it is dead the special reward appears in the elevator and
 // its exit opens. Server only.
 
@@ -15,6 +15,7 @@ class AItemsContainer;
 class ALevelDoor;
 class ALevelElevatorCab;
 class ALevelExit;
+class ULevelStateComponent;
 class ULootTable;
 class UStateIndicatorComponent;
 
@@ -76,20 +77,22 @@ public:
 	ELevelBonusElevatorState GetState() const { return State; }
 	AItemsContainer* GetRewardContainer() const { return RewardContainer; }
 
+	/** Powered (its puzzle solved), it calls the cab with the boss (TileStates R21). */
+	ULevelStateComponent* GetStates() const { return States; }
+
 	/** Lamp row in the elevator, facing its door (StateIndicators R6). */
 	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
 
 	/** The waves of the fight the cab brings: the boss alone. */
 	TArray<FEnemyWave> GetFightWaves() const;
 
-	/** Its puzzle is solved: the cab brings the boss. */
-	void Unlock();
-
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+	/** Powered: the cab brings the boss. */
+	void CallCab();
 	/** The cab is at the door: it opens, the boss steps out (once the arena is free). */
 	void OnCabArrived();
 	void Launch();
@@ -104,6 +107,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Bonus Elevator")
 	TObjectPtr<UStateIndicatorComponent> Lamps;
+
+	UPROPERTY(VisibleAnywhere, Category = "Bonus Elevator")
+	TObjectPtr<ULevelStateComponent> States;
 
 	UPROPERTY(Transient)
 	TObjectPtr<AItemsContainer> RewardContainer;

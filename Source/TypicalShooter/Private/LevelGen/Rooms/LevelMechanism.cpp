@@ -69,12 +69,9 @@ bool ALevelMechanism::IsPowering() const
 
 FText ALevelMechanism::GetInteractionName_Implementation() const
 {
-	switch (States->GetState())
+	if (!States->CanUse())
 	{
-	case ETileState::Broken: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismBroken", "{0} · broken"), DisplayName);
-	case ETileState::Sealed: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismSealed", "{0} · sealed"), DisplayName);
-	case ETileState::AwaitingPower: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismNoPower", "{0} · no power"), DisplayName);
-	default: break;
+		return States->AddStateTo(DisplayName);
 	}
 	if (IsPowering())
 	{

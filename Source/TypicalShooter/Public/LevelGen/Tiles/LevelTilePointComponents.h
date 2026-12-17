@@ -9,6 +9,7 @@
 #include "LevelTilePointComponents.generated.h"
 
 class UArrowComponent;
+class ULevelStateComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnLevelRewardActivated, AItemsContainer*, Container);
 
@@ -49,6 +50,9 @@ public:
 	virtual AItemsContainer* Activate(const FLevelRewardSettings& Settings);
 
 	bool IsActivated() const { return bActivated; }
+
+	/** The point's state: awaits the power of its event (TileStates R24). Made on first use, server only: tiles do not replicate. */
+	ULevelStateComponent& GetStates();
 	AItemsContainer* GetContainer() const { return Container; }
 
 	/** Server: after Activate, for the prefab's own effects. */
@@ -61,6 +65,9 @@ protected:
 private:
 	UPROPERTY(Transient)
 	TObjectPtr<AItemsContainer> Container;
+
+	UPROPERTY(Transient)
+	TObjectPtr<ULevelStateComponent> States;
 
 	bool bActivated = false;
 };

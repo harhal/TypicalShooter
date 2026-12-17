@@ -18,6 +18,17 @@ void ULevelStateComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(ULevelStateComponent, Targets);
 }
 
+FText ULevelStateComponent::AddStateTo(const FText& Name) const
+{
+	switch (GetState())
+	{
+	case ETileState::Broken: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelStateBroken", "{0} · broken"), Name);
+	case ETileState::Sealed: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelStateSealed", "{0} · sealed"), Name);
+	case ETileState::AwaitingPower: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelStateNoPower", "{0} · no power"), Name);
+	default: return Name;
+	}
+}
+
 void ULevelStateComponent::SetBroken(const bool bBroken)
 {
 	FTileConditions New = Conditions;

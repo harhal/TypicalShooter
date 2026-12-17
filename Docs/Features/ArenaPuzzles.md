@@ -132,20 +132,20 @@
   (объекты слотов `ULevelSlotObject`: `Lamps`, `Target` / `Destructible` / `Button`, BiomeSettings R18) на слотах тайлов
   (`PuzzleTriggerSpots`, [PuzzleSlots](PuzzleSlots.md)); механизмы с `Puzzle` = индекс; продолжение — первая волна арены
   или `BossClass` стиля лифта. Лампочки — в слоте `Lamps` (`FindLampPlace`): тайла / ядра с ревард поинтом улучшенной
-  награды, двери комнаты с наградой / лифта. Арена несёт только базовую награду и награду комнаты с наградой (она — за стеной); решена → улучшенная
-  награда `ALevelArena::ActivateReward` в ревард поинте своей клетки / стена комнаты с наградой `Unseal` / `ALevelBonusElevator::Unlock`. Стены комнат с наградой
+  награды, двери комнаты с наградой / лифта. Арена несёт только базовую награду и награду комнаты с наградой (она — за стеной); решена → она питает
+  состояние ревард поинта улучшенной награды, стены комнаты с наградой или бонусного лифта ([TileStates](TileStates.md)). Стены комнат с наградой
   больше не открываются зачисткой (`ALevelArena::SecretDoors` сборщик не заполняет).
-- **Бонусный лифт** (`ALevelBonusElevator`): своих механизмов и доп. волн больше нет. `Waiting` → головоломка решена →
-  `Unlock`: `Arriving` — кабина шахты везёт босса к двери (LevelGenerationRules A3a) → приехала: дверь `Unseal`,
+- **Бонусный лифт** (`ALevelBonusElevator`): своих механизмов и доп. волн больше нет. `Waiting` → головоломка решена, лифт запитан →
+  `Arriving` — кабина шахты везёт босса к двери (LevelGenerationRules A3a) → приехала: дверь `Unseal`,
   `Launched`: арена `StartFight` с одним боссом (`GetFightWaves`), он появляется в кабине; пока босс жив, выход закрыт
   (кабина не уезжает) → бой окончен: `Open`, тайл выхода выдаёт награду и открывается; выход использован → кабина уезжает, затем
   следующий уровень.
 - **Триггеры** (`ArenaPuzzleTrigger.h`, `ArenaShotTrigger.h`, `ArenaButtonTrigger.h`): `AArenaPuzzleTrigger` — корень
   `Root` на полу места у стены и куб `Body` на нём (`SetBodySize`: мишень — щит 10×60×90, объект — ящик 60³, кнопка —
-  пульт 40×50×100), `bCounted` реплицируется (вид: `IdleMaterial` / `CountedMaterial`; несработавший окрашен цветами
-  темы арены — `SetTint` до `FinishSpawning`, цвета реплицируются, на клиенте тот же вид; MID пересоздаётся при сбросе), `SetArmed` (сервер; невзведённый не
-  засчитывается), `ResetTrigger`, `GetCountedDelegate` (один раз за засчитывание). `AArenaShotTrigger` получает урон
-  через `USimpleDamageReceiverComponent` (`Restore()` — новый): исчерпал прочность взведённым — засчитан, невзведённым —
+  пульт 40×50×100), засчитан = питает (`ULevelStateComponent::IsPowering`, реплицируется; вид: `IdleMaterial` / `CountedMaterial`; несработавший окрашен цветами
+  темы арены — `SetTint` до `FinishSpawning`, цвета реплицируются, на клиенте тот же вид; MID пересоздаётся при сбросе), засчитывается только в «Готова»
+  (до зачистки ждёт питания, в бою запечатан), `ResetTrigger`. `AArenaShotTrigger` получает урон
+  через `USimpleDamageReceiverComponent` (`Restore()` — новый): исчерпал прочность в «Готова» — засчитан, иначе —
   прочность сразу восстанавливается. `AArenaTargetTrigger` — прочность 0.01 (любое попадание), `AArenaDestructibleTrigger`
   — 150, засчитанный скрыт и без коллизии. `AArenaButtonTrigger` — `IPlayerInteractive` (E / X, имя «Button · pressed»),
   сфера взаимодействия на канале PlayerInteraction. Механизм — существующий `ALevelMechanism`.
@@ -160,8 +160,8 @@
   `FollowUpWaves` задаёт сборщик. Состояния `EArenaPuzzleState`: Waiting → (арена зачищена: `FightOver` или уже
   `IsCleared` в BeginPlay; у коридора — `ALevelArena::bOnlyFollowUps`, зачищена сразу, продолжения у его головоломок нет
   (BiomeSettings R6b),
-  [LevelGenerationRules](LevelGenerationRules.md) A7) Active — триггеры взведены → (все засчитаны) FollowUp — `Arena->StartFight(FollowUpWaves)`;
-  если в арене уже идёт бой, ждёт его конца → (бой выигран) Solved, `GetSolvedDelegate`. Без продолжения — сразу Solved.
+  [LevelGenerationRules](LevelGenerationRules.md) A7) Active — триггеры «Готовы» → (все засчитаны) FollowUp — `Arena->StartFight(FollowUpWaves)`;
+  если в арене уже идёт бой, ждёт его конца → (бой выигран) Solved: головоломка питает свою цель навсегда. Без продолжения — сразу Solved.
   На время: первый засчитанный триггер ставит `TimerEnd` (тик включается только на время таймера), истёк — все триггеры
   `ResetTrigger`, счёт 0, остаётся Active. Механизмы считаются по `IsPowering` (душа вложена до зачистки — засчитается при
   активации; вынута — счёт падает). После «все засчитаны» триггеры разряжаются, решённая не сбрасывается.

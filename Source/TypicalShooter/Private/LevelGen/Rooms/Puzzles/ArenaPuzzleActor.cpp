@@ -19,6 +19,7 @@ AArenaPuzzle::AArenaPuzzle()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	Indicator = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
 	Indicator->SetupAttachment(RootComponent);
+	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
 }
 
 void AArenaPuzzle::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -37,20 +38,7 @@ void AArenaPuzzle::BeginPlay()
 		Progress.Triggers = GetTriggerCount();
 		Progress.bFollowUp = Spec.FollowUp != EArenaPuzzleFollowUp::None && !FollowUpWaves.IsEmpty();
 		Progress.TimeLimit = ArenaPuzzles::IsTimed(Spec.Kind) ? Spec.TimeLimit : 0.f;
-		for (AArenaPuzzleTrigger* Trigger : Triggers)
-		{
-			if (IsValid(Trigger))
-			{
-				Trigger->GetCountedDelegate().AddUObject(this, &AArenaPuzzle::OnTriggerCounted);
-			}
-		}
-		for (ALevelMechanism* Mechanism : Mechanisms)
-		{
-			if (IsValid(Mechanism))
-			{
-				Mechanism->GetStates()->GetPoweringChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*) { CountMechanisms(); });
-			}
-		}
+		LinkSources();
 		if (IsValid(Arena))
 		{
 			Arena->GetFightOverDelegate().AddUObject(this, &AArenaPuzzle::OnArenaFightOver);
@@ -71,6 +59,33 @@ void AArenaPuzzle::Tick(const float DeltaSeconds)
 		TimeOut();
 	}
 	UpdateLamps();
+}
+
+void AArenaPuzzle::LinkSources()
+{
+	for (AArenaPuzzleTrigger* Trigger : Triggers)
+	{
+		if (IsValid(Trigger))
+		{
+			States->AddSource(Trigger->GetStates());
+			if (IsValid(Arena))
+			{
+				Trigger->GetStates()->AddSource(Arena->GetClearedPower());
+				Arena->Objects.AddUnique(Trigger->GetStates());
+			}
+		}
+	}
+	for (ALevelMechanism* Mechanism : Mechanisms)
+	{
+		if (IsValid(Mechanism))
+		{
+			States->AddSource(Mechanism->GetStates());
+		}
+	}
+	for (ULevelStateComponent* Source : States->GetSources())
+	{
+		Source->GetPoweringChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*) { Recount(); });
+	}
 }
 
 int32 AArenaPuzzle::GetTriggerCount() const
@@ -99,24 +114,18 @@ void AArenaPuzzle::OnArenaFightOver(ALevelArena* Over)
 void AArenaPuzzle::Activate()
 {
 	SetState(EArenaPuzzleState::Active);
-	for (AArenaPuzzleTrigger* Trigger : Triggers)
-	{
-		if (IsValid(Trigger))
-		{
-			Trigger->SetArmed(true);
-		}
-	}
-	CountMechanisms();
+	Recount();
 }
 
-void AArenaPuzzle::OnTriggerCounted(AArenaPuzzleTrigger* Trigger)
+void AArenaPuzzle::Recount()
 {
 	if (Progress.State != EArenaPuzzleState::Active)
 	{
 		return;
 	}
-	SetCounted(Progress.Counted + 1);
-	if (Progress.Counted == 1 && Progress.TimeLimit > 0.f)
+	const int32 Before = Progress.Counted;
+	SetCounted(States->GetSources().FilterByPredicate([](const ULevelStateComponent* Source) { return IsValid(Source) && Source->IsPowering(); }).Num());
+	if (Before == 0 && Progress.Counted > 0 && Progress.TimeLimit > 0.f)
 	{
 		SetTimer(GetSyncedTime() + Progress.TimeLimit);
 	}
@@ -126,29 +135,9 @@ void AArenaPuzzle::OnTriggerCounted(AArenaPuzzleTrigger* Trigger)
 	}
 }
 
-void AArenaPuzzle::CountMechanisms()
-{
-	if (Progress.State != EArenaPuzzleState::Active || Mechanisms.IsEmpty())
-	{
-		return;
-	}
-	SetCounted(Mechanisms.FilterByPredicate([](const ALevelMechanism* Mechanism) { return IsValid(Mechanism) && Mechanism->IsPowering(); }).Num());
-	if (Progress.Counted >= GetTriggerCount())
-	{
-		OnAllCounted();
-	}
-}
-
 void AArenaPuzzle::OnAllCounted()
 {
 	SetTimer(-1.f);
-	for (AArenaPuzzleTrigger* Trigger : Triggers)
-	{
-		if (IsValid(Trigger))
-		{
-			Trigger->SetArmed(false);
-		}
-	}
 	if (!Progress.bFollowUp || !IsValid(Arena))
 	{
 		Solve();
@@ -169,7 +158,6 @@ void AArenaPuzzle::StartFollowUp()
 void AArenaPuzzle::TimeOut()
 {
 	SetTimer(-1.f);
-	SetCounted(0);
 	for (AArenaPuzzleTrigger* Trigger : Triggers)
 	{
 		if (IsValid(Trigger))
@@ -184,7 +172,7 @@ void AArenaPuzzle::Solve()
 {
 	SetState(EArenaPuzzleState::Solved);
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: solved"), *GetName());
-	Solved.Broadcast(this);
+	States->SetPowering(true);
 }
 
 void AArenaPuzzle::SetState(const EArenaPuzzleState State)
@@ -219,15 +207,15 @@ void AArenaPuzzle::OnRep_Progress()
 
 void AArenaPuzzle::UpdateLamps()
 {
-	const TArray<EArenaLampState> States = ArenaPuzzleLamps::GetStates(Progress);
+	const TArray<EArenaLampState> LampStates = ArenaPuzzleLamps::GetStates(Progress);
 	const float TimedInterval = ArenaPuzzleLamps::GetBlinkInterval(GetTimeLeft(), Progress.TimeLimit);
 	TArray<float> Intervals;
-	for (int32 Index = 0; Index < States.Num(); ++Index)
+	for (int32 Index = 0; Index < LampStates.Num(); ++Index)
 	{
 		const bool bFollowUpLamp = Progress.bFollowUp && Index == Progress.Triggers;
 		Intervals.Add(bFollowUpLamp ? ArenaPuzzleLamps::FollowUpInterval : TimedInterval);
 	}
-	Indicator->SetProgress(States, Intervals);
+	Indicator->SetProgress(LampStates, Intervals);
 	SetActorTickEnabled(Progress.IsTiming());
 }
 

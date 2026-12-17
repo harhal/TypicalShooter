@@ -2,6 +2,7 @@
 
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "LevelGen/States/LevelStateComponent.h"
 
 AArenaButtonTrigger::AArenaButtonTrigger()
 {
@@ -27,5 +28,5 @@ void AArenaButtonTrigger::Interact_Implementation(EInteractionType InteractionTy
 
 FText AArenaButtonTrigger::GetInteractionName_Implementation() const
 {
-	return IsCounted() ? FText::Format(NSLOCTEXT("TypicalShooter", "ArenaButtonPressed", "{0} · pressed"), DisplayName) : DisplayName;
+	return IsCounted() ? FText::Format(NSLOCTEXT("TypicalShooter", "ArenaButtonPressed", "{0} · pressed"), DisplayName) : States->AddStateTo(DisplayName);
 }

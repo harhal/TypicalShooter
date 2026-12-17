@@ -9,7 +9,7 @@
 
 class USimpleDamageReceiverComponent;
 
-/** Counted when its durability is used up while armed; an unarmed one shrugs the damage off (restored at once). */
+/** Counted when its durability is used up while it can be used; otherwise it shrugs the damage off (restored at once). */
 UCLASS(Abstract)
 class TYPICALSHOOTER_API AArenaShotTrigger : public AArenaPuzzleTrigger
 {

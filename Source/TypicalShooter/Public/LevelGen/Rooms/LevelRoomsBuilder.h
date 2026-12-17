@@ -268,8 +268,8 @@ private:
 	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
 	/** The arena actor of an arena block; nullptr if none. */
 	ALevelArena* FindArena(int32 Block) const;
-	/** A puzzle per layout puzzle: its triggers in their planned slots (PuzzleTriggerSpots), its mechanisms, follow-up, lamps; solving it opens its
-	 * reward (ArenaPuzzles R9). */
+	/** A puzzle per layout puzzle: its triggers in their planned slots (PuzzleTriggerSpots), its mechanisms, follow-up, lamps; solved, it powers
+	 * what it opens (ArenaPuzzles R9, TileStates R10). */
 	void SetUpPuzzles();
 	AArenaPuzzle* SpawnPuzzle(int32 Index);
 	AArenaPuzzleTrigger* SpawnTrigger(EArenaTriggerKind Kind, const FTransform& Transform, int32 Block);
@@ -277,7 +277,8 @@ private:
 	 * secret wall / elevator door; false if there is none. */
 	bool FindLampPlace(const struct FLevelArenaPuzzle& Puzzle, FTransform& OutPlace) const;
 	TArray<FEnemyWave> MakeFollowUpWaves(EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const;
-	void OnPuzzleSolved(int32 Index);
+	/** The state of what Puzzle opens: a reward room's wall, a bonus elevator, an upgraded reward's point (given out once powered). */
+	class ULevelStateComponent* FindPuzzleTarget(const struct FLevelArenaPuzzle& Puzzle) const;
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);

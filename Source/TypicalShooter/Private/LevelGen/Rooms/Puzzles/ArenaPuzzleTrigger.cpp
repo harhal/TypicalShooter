@@ -2,6 +2,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
@@ -16,6 +17,9 @@ AArenaPuzzleTrigger::AArenaPuzzleTrigger()
 	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
 	Body->SetupAttachment(Root);
 	Body->SetStaticMesh(Cube.Object);
+	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
+	States->SupportedStates = TileStates::MakeStates({ETileState::Sealed, ETileState::AwaitingPower});
+	States->Effort = 1;
 	SetBodySize(FVector(40.f, 40.f, 80.f));
 	IdleMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
 	CountedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
@@ -24,7 +28,6 @@ AArenaPuzzleTrigger::AArenaPuzzleTrigger()
 void AArenaPuzzleTrigger::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(AArenaPuzzleTrigger, bCounted);
 	DOREPLIFETIME(AArenaPuzzleTrigger, bTinted);
 	DOREPLIFETIME(AArenaPuzzleTrigger, TintBase);
 	DOREPLIFETIME(AArenaPuzzleTrigger, TintAccent);
@@ -33,25 +36,28 @@ void AArenaPuzzleTrigger::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 void AArenaPuzzleTrigger::BeginPlay()
 {
 	Super::BeginPlay();
+	States->GetPoweringChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*) { UpdateLook(); });
 	UpdateLook();
+}
+
+bool AArenaPuzzleTrigger::IsCounted() const
+{
+	return States->IsPowering();
 }
 
 void AArenaPuzzleTrigger::ResetTrigger()
 {
-	bCounted = false;
 	OnReset();
-	UpdateLook();
+	States->SetPowering(false);
 }
 
 bool AArenaPuzzleTrigger::MarkCounted()
 {
-	if (!HasAuthority() || !bArmed || bCounted)
+	if (!HasAuthority() || !States->CanUse() || IsCounted())
 	{
 		return false;
 	}
-	bCounted = true;
-	UpdateLook();
-	Counted.Broadcast(this);
+	States->SetPowering(true);
 	return true;
 }
 
@@ -71,8 +77,8 @@ void AArenaPuzzleTrigger::SetBodySize(const FVector& Size)
 
 void AArenaPuzzleTrigger::UpdateLook()
 {
-	UMaterialInterface* Material = (bCounted ? CountedMaterial : IdleMaterial).LoadSynchronous();
-	if (!bCounted && bTinted && Material)
+	UMaterialInterface* Material = (IsCounted() ? CountedMaterial : IdleMaterial).LoadSynchronous();
+	if (!IsCounted() && bTinted && Material)
 	{
 		UMaterialInstanceDynamic* Tinted = UMaterialInstanceDynamic::Create(Material, this);
 		Tinted->SetVectorParameterValue(FLevelThemeColors::BaseParameter, TintBase);
@@ -80,9 +86,4 @@ void AArenaPuzzleTrigger::UpdateLook()
 		Material = Tinted;
 	}
 	Body->SetMaterial(0, Material);
-}
-
-void AArenaPuzzleTrigger::OnRep_Counted()
-{
-	UpdateLook();
 }

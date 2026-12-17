@@ -40,6 +40,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "State")
 	bool CanUse() const { return TileStates::CanUse(GetState()); }
 
+	/** "Name · no power / sealed / broken" while it cannot be used, Name when ready: for the interaction list. */
+	FText AddStateTo(const FText& Name) const;
+
 	/** Server. */
 	void SetBroken(bool bBroken);
 	/** Server: a fight in the object's room. */
