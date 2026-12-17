@@ -90,15 +90,16 @@ namespace LevelRoomsCoverArrangementTest
 			{
 				++Shares.Slabs;
 				const TArray<FVector2D> Ends = GetEnds(Geometry, Slab);
+				// A chain: a piece in a neighbouring cell (TileOccupancy R3a).
 				const bool bChained = Slabs.ContainsByPredicate([&](const FLevelCoverSpot& Other)
 				{
-					if (Other == Slab)
+					return !(Other == Slab) && LevelRooms::GetCoverCells(Slab).ContainsByPredicate([&](const FLevelCell& Cell)
 					{
-						return false;
-					}
-					const TArray<FVector2D> OtherEnds = GetEnds(Geometry, Other);
-					return Ends[0].Equals(OtherEnds[0], 1.0) || Ends[0].Equals(OtherEnds[1], 1.0) || Ends[1].Equals(OtherEnds[0], 1.0)
-						|| Ends[1].Equals(OtherEnds[1], 1.0);
+						return LevelRooms::GetCoverCells(Other).ContainsByPredicate([&](const FLevelCell& OtherCell)
+						{
+							return OtherCell.Layer == Cell.Layer && UHhGridFunctions::GetHexDistance(OtherCell.Hex, Cell.Hex) == 1;
+						});
+					});
 				});
 				Shares.Chained += bChained ? 1 : 0;
 				const FVector2D Across = (Flat(Geometry.GetCellLocation(LevelCells::GetNeighbor(Slab.Cell, Slab.Dir))) - Flat(Geometry.GetCellLocation(Slab.Cell))).GetSafeNormal();
@@ -165,8 +166,9 @@ bool FLevelRoomsCoverArrangementTest::RunTest(const FString& Parameters)
 	const FShares Random = MeasureSeeds(Plain);
 	AddInfo(FString::Printf(TEXT("Slabs %d / %d; chained %.2f / %.2f; facing the middle %.2f / %.2f; near entrances %.2f / %.2f (arranged / plain)"),
 		Arranged.Slabs, Random.Slabs, Arranged.Chain(), Random.Chain(), Arranged.Middle(), Random.Middle(), Arranged.Entrance(), Random.Entrance()));
-	TestTrue(TEXT("Slabs were placed"), Arranged.Slabs > 300 && Random.Slabs > 300);
-	TestTrue(TEXT("More slabs continue a chain"), Arranged.Chain() >= Random.Chain() + 0.1);
+	TestTrue(TEXT("Slabs were placed"), Arranged.Slabs > 150 && Random.Slabs > 150);
+	// A chain is a piece in a neighbouring cell (TileOccupancy R3a): common on a hex grid even at random.
+	TestTrue(TEXT("More slabs continue a chain"), Arranged.Chain() >= Random.Chain() + 0.05);
 	TestTrue(TEXT("Most slabs are in chains"), Arranged.Chain() >= 0.5);
 	TestTrue(TEXT("More slabs face the arena's middle"), Arranged.Middle() >= Random.Middle() + 0.08);
 	TestTrue(TEXT("More slabs stand near the entrances"), Arranged.Entrance() >= Random.Entrance() + 0.05);

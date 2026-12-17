@@ -102,7 +102,7 @@ bool FLevelRoomsTwoLayerArenaPlanTest::RunTest(const FString& Parameters)
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{
 		FLevelRoomLayout Layout;
-		if (!LevelRooms::Generate(Params, Seed, 20, Layout))
+		if (!LevelRoomsTest::GenerateWithCover(Params, Seed, 20, Layout))
 		{
 			continue;
 		}
@@ -129,7 +129,7 @@ bool FLevelRoomsTwoLayerArenaPlanTest::RunTest(const FString& Parameters)
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{
 		FLevelRoomLayout Layout;
-		if (LevelRooms::Generate(Params, Seed, 20, Layout))
+		if (LevelRoomsTest::GenerateWithCover(Params, Seed, 20, Layout))
 		{
 			for (const int32 Arena : Layout.BigArenas)
 			{
@@ -169,7 +169,7 @@ bool FLevelRoomsTwoLayerArenaExitTest::RunTest(const FString& Parameters)
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{
 		FLevelRoomLayout Layout;
-		if (!LevelRooms::Generate(Params, Seed, 20, Layout))
+		if (!LevelRoomsTest::GenerateWithCover(Params, Seed, 20, Layout))
 		{
 			continue;
 		}

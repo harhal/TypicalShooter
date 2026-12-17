@@ -29,13 +29,6 @@ namespace LevelRoomsCoverBuiltTest
 		Builder->FinishSpawning(FTransform::Identity);
 		return Builder;
 	}
-
-	/** Corner Dir of Cell: between faces Dir and Dir + 1. */
-	FVector GetCorner(const FLevelRoomGeometry& Geometry, const FLevelCell& Cell, const ELevelCellDir Dir)
-	{
-		const float Circumradius = Geometry.TileSize / UE_SQRT_3;
-		return Geometry.GetCellLocation(Cell) + FRotator(0.f, 60.f * static_cast<int32>(Dir) + 30.f, 0.f).Vector() * Circumradius;
-	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsCoverBuiltTest, "TypicalShooter.LevelRooms.Cover.Built",
@@ -62,8 +55,7 @@ bool FLevelRoomsCoverBuiltTest::RunTest(const FString& Parameters)
 		TestEqual(Where + TEXT(": its kind"), Cover->GetKind(), Spot.Kind);
 		if (Spot.IsPillar())
 		{
-			const FVector Expected = Spot.bCentre ? Geometry.GetCellLocation(Spot.Cell) : GetCorner(Geometry, Spot.Cell, Spot.Dir);
-			TestTrue(Where + TEXT(": a pillar at its corner or in the middle of its cell"), Cover->GetActorLocation().Equals(Expected, 1.f));
+			TestTrue(Where + TEXT(": a pillar in the middle of its cell"), Cover->GetActorLocation().Equals(Geometry.GetCellLocation(Spot.Cell), 1.f));
 			const bool bTall = Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();
 			TestEqual(Where + TEXT(": up to the ceiling (two layers in a tall room)"), Cover->PillarHeight, Geometry.LayerHeight * (bTall ? 2.f : 1.f));
 			TestTrue(Where + TEXT(": wide enough to hide a character"), Cover->PillarSize >= 160.f);

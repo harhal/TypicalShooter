@@ -41,16 +41,12 @@ AActor* ALevelRoomsBuilder::SpawnPointTile(const ELevelTileRole TileRole, const 
 
 void ALevelRoomsBuilder::SpawnPointTiles()
 {
-	TSet<FLevelCell> Taken;
-	for (const FLevelCorePlacement& Placement : CorePlacements)
-	{
-		Taken.Append(Placement.Cells);
-	}
 	const int32 TileSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomPointTiles"));
-	SpawnTileCells = LevelRoomPointTiles::PickSpawnCells(Layout, Taken, Rooms.PointTiles, TileSeed);
+	SpawnTileCells = LevelRoomPointTiles::PickSpawnCells(Layout, Occupancy.GetCells(), Rooms.PointTiles, TileSeed);
 	for (int32 Index = 0; Index < SpawnTileCells.Num(); ++Index)
 	{
 		const FLevelCell& Cell = SpawnTileCells[Index];
+		Occupancy.Claim({Cell}, ELevelTileRole::SpawnPoint);
 		if (const AActor* Actor = SpawnPointTile(ELevelTileRole::SpawnPoint, Cell, HashCombine(TileSeed, Index)))
 		{
 			AddSpawnPoints(Layout.GetBlockAt(Cell), *Actor);
@@ -74,6 +70,7 @@ void ALevelRoomsBuilder::SpawnRewardTiles()
 	for (int32 Index = 0; Index < RewardTileCells.Num(); ++Index)
 	{
 		const FLevelCell& Cell = RewardTileCells[Index];
+		Occupancy.Claim({Cell}, ELevelTileRole::RewardPoint);
 		const AActor* Actor = SpawnPointTile(ELevelTileRole::RewardPoint, Cell, HashCombine(TileSeed, Index));
 		if (ULevelRewardPointComponent* Point = Actor ? Actor->FindComponentByClass<ULevelRewardPointComponent>() : nullptr)
 		{

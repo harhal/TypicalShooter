@@ -16,6 +16,7 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
@@ -152,6 +153,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 {
 	Clear();
 	Layout = Built;
+	Occupancy = LevelCellOccupancy::ClaimStructure(Layout);
 	Geometry = FLevelRoomGeometry::FromSettings();
 	Geometry.Origin = Origin;
 	PickRoomStyles();
@@ -169,6 +171,8 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	SpawnCores();
 	SpawnPointTiles();
 	SpawnRewardTiles();
+	// The last tiles, on the cells left (TileOccupancy R3); the same on every machine.
+	LevelRooms::PlaceCover(Layout, Rooms.Cover, Occupancy);
 	ApplyLights();
 	ApplySky();
 	PlanPuzzleSlots(AllPieces, Spawner);
@@ -421,6 +425,7 @@ void ALevelRoomsBuilder::Clear()
 	RoomStyles.Reset();
 	Cores.Reset();
 	CorePlacements.Reset();
+	Occupancy = FLevelCellOccupancy();
 	SpawnTileCells.Reset();
 	RewardTileCells.Reset();
 	CoreRewardPoints.Reset();

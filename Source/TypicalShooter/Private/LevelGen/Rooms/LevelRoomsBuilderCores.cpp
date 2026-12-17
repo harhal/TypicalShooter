@@ -1,5 +1,5 @@
 // ALevelRoomsBuilder: room cores (LevelGenerationRules B2, B5) — the Core entries of each room style's tile set, placed by
-// the level seed on every machine after the styles are picked, spawned with the pieces; cover keeps off their cells.
+// the level seed on every machine after the styles are picked, spawned with the pieces; their cells are taken (TileOccupancy).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -8,7 +8,6 @@
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
-#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
@@ -31,10 +30,10 @@ void ALevelRoomsBuilder::PlaceCores()
 	Cores = TArray<TObjectPtr<const ULevelCoreTile>>(Found);
 	const int32 CoreSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomCores"));
 	CorePlacements = LevelRoomCores::Place(Layout, Found, Candidates, Rooms.Cores, CoreSeed);
-	Layout.Covers.RemoveAll([this](const FLevelCoverSpot& Spot)
+	for (const FLevelCorePlacement& Placement : CorePlacements)
 	{
-		return LevelRooms::GetCoverCells(Spot).ContainsByPredicate([this](const FLevelCell& Cell) { return IsCoreCell(Cell); });
-	});
+		Occupancy.Claim(Placement.Cells, ELevelTileRole::Core);
+	}
 }
 
 FTransform ALevelRoomsBuilder::GetCoreTransform(const FLevelCorePlacement& Placement) const

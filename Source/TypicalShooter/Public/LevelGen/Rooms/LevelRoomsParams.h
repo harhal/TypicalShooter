@@ -60,17 +60,13 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 {
 	GENERATED_BODY()
 
-	/** Cover pieces per arena cell (rounded per arena); 0 = none. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
-	float PerCell = 0.6f;
+	/** Share of an arena's cells cover takes (rounded per arena; a slab takes two, a pillar one, TileOccupancy R3); 0 = none. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0, ClampMax = 1))
+	float PerCell = 0.35f;
 
-	/** Every arena gets at least this many cover pieces per cell (rounded up), as far as there is room (D7). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
-	float MinPerCell = 0.4f;
-
-	/** At most this many cover pieces touch one cell. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 1))
-	int32 MaxPerCell = 2;
+	/** Cover takes at least this share of every arena's cells (rounded up), as far as there is room (D7). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0, ClampMax = 1))
+	float MinPerCell = 0.25f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
 	float FullWeight = 1.f;

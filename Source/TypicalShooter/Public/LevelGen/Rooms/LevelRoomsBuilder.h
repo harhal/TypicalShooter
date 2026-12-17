@@ -9,6 +9,7 @@
 #include "LevelGen/Tiles/LevelSlotKind.h"
 #include "LevelGen/LevelParams.h"
 #include "LevelGen/LevelThemeColors.h"
+#include "LevelGen/Rooms/LevelCellOccupancy.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomCores.h"
@@ -152,6 +153,8 @@ public:
 	bool IsCoreCell(const FLevelCell& Cell) const;
 	/** Server: arenas of corridors / normal rooms hosting reward room puzzles. */
 	const TArray<TObjectPtr<ALevelArena>>& GetBlockArenas() const { return BlockArenas; }
+	/** Which tile took each cell (TileOccupancy), on clients too. */
+	const FLevelCellOccupancy& GetOccupancy() const { return Occupancy; }
 	/** Cells of the spawn point tiles (LevelGenerationRules B4a), on clients too. */
 	const TArray<FLevelCell>& GetSpawnTileCells() const { return SpawnTileCells; }
 	/** Cells of the reward point tiles (B4a), on clients too. */
@@ -186,7 +189,7 @@ private:
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
 	/** A style per block by the level seed, on clients too: the pieces depend on it (Run R12, BiomeSettings R5). */
 	void PickRoomStyles();
-	/** Cores of the biome's styles' tile sets placed in the rooms by the level seed; cover leaves their cells (B2, B5). */
+	/** Cores of the biome's styles' tile sets placed in the rooms by the level seed; they take their cells (B2, B5). */
 	void PlaceCores();
 	/** The placed cores as pieces, in their room's look; their spawn points go to SpawnPoints. */
 	void SpawnCores();
@@ -415,6 +418,9 @@ private:
 	TArray<TObjectPtr<const ULevelCoreTile>> Cores;
 
 	TArray<FLevelCorePlacement> CorePlacements;
+
+	/** The cells the tiles took, claimed in the order structure, cores, reward points, spawn points, cover (TileOccupancy R2). */
+	FLevelCellOccupancy Occupancy;
 
 	TArray<FLevelCell> SpawnTileCells;
 	TArray<FLevelCell> RewardTileCells;

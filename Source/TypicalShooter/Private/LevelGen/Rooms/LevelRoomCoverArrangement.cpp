@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelRoomCoverArrangement.h"
 
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelCoverArrangementImpl
@@ -29,19 +30,34 @@ namespace LevelCoverArrangementImpl
 		return true;
 	}
 
-	bool IsChained(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Slab, const TArray<FLevelCoverSpot>& Placed)
+	/** A cell of Spot shares a face with a cell of a piece in Placed (TileOccupancy R3a: no piece shares a cell). */
+	bool IsChained(const FLevelCoverSpot& Spot, const TArray<FLevelCoverSpot>& Placed)
 	{
-		FVector2D A, B;
-		if (!GetEnds(Frame, Slab, A, B))
+		TSet<FLevelCell> Next;
+		for (const FLevelCell& Cell : LevelRooms::GetCoverCells(Spot))
 		{
-			return false;
+			for (int32 Face = 0; Face < FaceCount; ++Face)
+			{
+				Next.Add(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face)));
+			}
 		}
-		return Placed.ContainsByPredicate([&](const FLevelCoverSpot& Other)
+		return Placed.ContainsByPredicate([&Next](const FLevelCoverSpot& Other)
 		{
-			FVector2D OtherA, OtherB;
-			return !Other.IsPillar() && GetEnds(Frame, Other, OtherA, OtherB)
-				&& (A.Equals(OtherA, 1e-3) || A.Equals(OtherB, 1e-3) || B.Equals(OtherA, 1e-3) || B.Equals(OtherB, 1e-3));
+			return LevelRooms::GetCoverCells(Other).ContainsByPredicate([&Next](const FLevelCell& Cell) { return Next.Contains(Cell); });
 		});
+	}
+
+	/** All six neighbours of Cell are cells of the arena: away from its walls. */
+	bool IsInner(const FLevelCoverArenaFrame& Frame, const FLevelCell& Cell)
+	{
+		for (int32 Face = 0; Face < FaceCount; ++Face)
+		{
+			if (!Frame.Positions.Contains(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face))))
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 	bool IsFacingMiddle(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Slab)
@@ -120,13 +136,18 @@ namespace LevelCoverArrangement
 		return Frame;
 	}
 
-	double GetSlabWeight(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Slab, const TArray<FLevelCoverSpot>& Placed,
+	double GetWeight(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Spot, const TArray<FLevelCoverSpot>& Placed,
 		const FLevelCoverParams& Params)
 	{
 		double Weight = 1.0;
-		Weight += LevelCoverArrangementImpl::IsChained(Frame, Slab, Placed) ? FMath::Max(0.f, Params.ChainWeight) : 0.0;
-		Weight += LevelCoverArrangementImpl::IsFacingMiddle(Frame, Slab) ? FMath::Max(0.f, Params.FacingMiddleWeight) : 0.0;
-		const bool bEntrance = Frame.Entrance.Contains(Slab.Cell) || Frame.Entrance.Contains(LevelCells::GetNeighbor(Slab.Cell, Slab.Dir));
+		Weight += LevelCoverArrangementImpl::IsChained(Spot, Placed) ? FMath::Max(0.f, Params.ChainWeight) : 0.0;
+		if (Spot.IsPillar())
+		{
+			// Pillars towards the middle (R3).
+			return Weight + (LevelCoverArrangementImpl::IsInner(Frame, Spot.Cell) ? FMath::Max(0.f, Params.FacingMiddleWeight) : 0.0);
+		}
+		Weight += LevelCoverArrangementImpl::IsFacingMiddle(Frame, Spot) ? FMath::Max(0.f, Params.FacingMiddleWeight) : 0.0;
+		const bool bEntrance = Frame.Entrance.Contains(Spot.Cell) || Frame.Entrance.Contains(LevelCells::GetNeighbor(Spot.Cell, Spot.Dir));
 		Weight += bEntrance ? FMath::Max(0.f, Params.EntranceWeight) : 0.0;
 		return Weight;
 	}

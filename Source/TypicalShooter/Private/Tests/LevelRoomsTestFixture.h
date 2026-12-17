@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomGraph.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
@@ -42,6 +43,17 @@ namespace LevelRoomsTest
 		{
 			Params.BigArenaHeights.Add({Height, 1.f});
 		}
+	}
+
+	/** Generate, then the cover over the structure alone (the builder places it after its other tiles, TileOccupancy R3). */
+	inline bool GenerateWithCover(const FLevelRoomsParams& Params, const int32 Seed, const int32 MaxAttempts, FLevelRoomLayout& Layout)
+	{
+		if (!LevelRooms::Generate(Params, Seed, MaxAttempts, Layout))
+		{
+			return false;
+		}
+		LevelRooms::PlaceCover(Layout, Params.Cover);
+		return true;
 	}
 
 	/** The plan step alone; false if it did not fit for this seed. */

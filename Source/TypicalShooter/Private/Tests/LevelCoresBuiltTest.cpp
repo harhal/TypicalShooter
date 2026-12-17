@@ -13,6 +13,7 @@
 #include "Engine/Note.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
@@ -93,8 +94,7 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 
 	for (const FLevelCoverSpot& Spot : Layout.Covers)
 	{
-		const TArray<FLevelCell> Touched = {Spot.Cell, LevelCells::GetNeighbor(Spot.Cell, Spot.Dir)};
-		TestFalse(TEXT("No cover on a core cell"), Builder->IsCoreCell(Spot.Cell) || (!Spot.bCentre && Builder->IsCoreCell(Touched[1])));
+		TestFalse(TEXT("No cover on a core cell"), LevelRooms::GetCoverCells(Spot).ContainsByPredicate([&](const FLevelCell& Cell) { return Builder->IsCoreCell(Cell); }));
 	}
 	return true;
 }

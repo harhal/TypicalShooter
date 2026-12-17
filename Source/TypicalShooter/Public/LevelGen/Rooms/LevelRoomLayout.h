@@ -197,20 +197,18 @@ struct FLevelOverlook
 	int32 Room = INDEX_NONE;
 };
 
-/** A cover piece: a slab along face Dir of Cell (between two arena cells), a pillar at corner Dir of Cell (the corner
- * between faces Dir and Dir + 1, shared by three arena cells). */
+/** A cover piece: a slab along face Dir of Cell (between two arena cells), or a pillar in the middle of Cell (Dir then
+ * means nothing). One tile per cell (TileOccupancy R3): no two pieces touch the same cell. */
 struct TYPICALSHOOTER_API FLevelCoverSpot
 {
 	FLevelCell Cell;
 	ELevelCellDir Dir = ELevelCellDir::Right;
 	ELevelCoverKind Kind = ELevelCoverKind::Full;
-	/** A pillar in the middle of Cell instead of at the corner after face Dir (D7); Dir then means nothing. */
-	bool bCentre = false;
 
 	bool IsPillar() const { return Kind == ELevelCoverKind::Pillar; }
 	bool operator==(const FLevelCoverSpot& Other) const
 	{
-		return Cell == Other.Cell && Kind == Other.Kind && bCentre == Other.bCentre && (bCentre || Dir == Other.Dir);
+		return Cell == Other.Cell && Kind == Other.Kind && (IsPillar() || Dir == Other.Dir);
 	}
 };
 
