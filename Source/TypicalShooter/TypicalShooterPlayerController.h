@@ -53,7 +53,7 @@ protected:
 
 	/**
 	 * Interacts with the selected interaction candidate. For a container this opens the inventory
-	 * together with the container; pressing again while a container is open closes the inventory.
+	 * together with the container; while a container is open does nothing (E / X move items then).
 	 */
 	UFUNCTION(BlueprintNativeEvent)
 	void PrimaryInteract();
@@ -127,7 +127,10 @@ public:
 	/** Asks the server to rotate Item (placed in Inventory) by Steps clockwise 60-degree steps; Inventory must be accessible. */
 	void RequestRotateItem(UInventoryComponent* Inventory, UInventoryItem* Item, int32 Steps = 1);
 
-	/** Rotates the focused item (cursor / selection, else the hovered one) a step clockwise (power grid R3). */
+	/** Asks the server to destroy Item; only items of the controlled pawn's own inventory. */
+	void RequestDestroyItem(UInventoryItem* Item);
+
+	/** Rotates the displayed item (UInventoryUISubsystem::GetDisplayedItem) a step clockwise (power grid R3). */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void RotateFocusedItem();
 
@@ -138,9 +141,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void TakeSelectedItem();
 
-	/** Like TakeSelectedItem, but for the item under the active gamepad / keyboard cursor if there is one. */
+	/**
+	 * E / X on the inventory screen: the displayed item goes from the opened container to the pawn's inventory or back.
+	 * Without an opened container interacts with the selected target, as outside the screen.
+	 */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	void TakeFocusedItem();
+	void QuickTransferDisplayedItem();
 
 	/** Moves every item of the opened container into the pawn's inventory (as many as fit). */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
@@ -152,6 +158,9 @@ protected:
 
 	UFUNCTION(Server, Reliable)
 	void ServerRotateItem(UInventoryComponent* Inventory, UInventoryItem* Item, int32 Steps);
+
+	UFUNCTION(Server, Reliable)
+	void ServerDestroyItem(UInventoryItem* Item);
 
 	/** Items == empty takes everything Source holds. */
 	UFUNCTION(Server, Reliable)

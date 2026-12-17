@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/Widget.h"
+#include "HhAxialCoord.h"
 #include "Styling/SlateBrush.h"
 #include "InventoryGridWidget.generated.h"
 
@@ -78,7 +79,8 @@ private:
 	void SyncSelection();
 
 	void HandleItemHovered(UInventoryItem* Item);
-	void HandleItemClicked(UInventoryItem* Item);
+	void HandleCellClicked(const FHhAxialCoord& Location);
+	void HandleCellDoubleClicked(const FHhAxialCoord& Location);
 	void HandleItemViewRemoved(UInventoryItem* Item);
 
 	UPROPERTY(Transient)

@@ -18,6 +18,8 @@
   - `TransferItem(Item, Target, Location)` — перенос внутри инвентаря или в другой; занятая клетка → **обмен**
     местами. Между инвентарями предмет пересоздаётся из манифеста (иного состояния у предметов пока нет);
   - `TransferItemToFreeLocation` — в первую свободную клетку цели.
+  - `DestroyItem` — уничтожить предмет (запрос UI — `ATypicalShooterPlayerController::RequestDestroyItem`, только из
+    инвентаря своей пешки).
 - [`FInventoryArray`](../../Source/TypicalShooter/Public/InventoryArray.h) — `FFastArraySerializer` записей
   `{Item, Location}`: одна клетка — один предмет, один предмет — одна запись, поиск линейный.
   Копирование массива намеренно не переносит `Owner` (BP-акторы копируют компонент из CDO).

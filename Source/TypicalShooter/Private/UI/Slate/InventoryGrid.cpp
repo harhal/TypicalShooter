@@ -284,7 +284,15 @@ void SInventoryGrid::ClickCell(const FHhAxialCoord& Location)
 {
 	if (UItemsContainer_Presenter* PinnedPresenter = Presenter.Get())
 	{
-		PinnedPresenter->HandleItemClicked(GetSlotAt(Location));
+		PinnedPresenter->HandleCellClicked(Location);
+	}
+}
+
+void SInventoryGrid::DoubleClickCell(const FHhAxialCoord& Location)
+{
+	if (UItemsContainer_Presenter* PinnedPresenter = Presenter.Get())
+	{
+		PinnedPresenter->HandleCellDoubleClicked(Location);
 	}
 }
 
@@ -361,6 +369,18 @@ FReply SInventoryGrid::OnMouseButtonDown(const FGeometry& MyGeometry, const FPoi
 		Reply.DetectDrag(SharedThis(this), EKeys::LeftMouseButton);
 	}
 	return Reply;
+}
+
+FReply SInventoryGrid::OnMouseButtonDoubleClick(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	// Slate sends this instead of the second press of a double click.
+	const FHhAxialCoord Location = GetCoordUnderCursor(MyGeometry, MouseEvent);
+	if (MouseEvent.GetEffectingButton() != EKeys::LeftMouseButton || !IsInGrid(Location))
+	{
+		return FReply::Unhandled();
+	}
+	DoubleClickCell(Location);
+	return FReply::Handled();
 }
 
 FReply SInventoryGrid::OnMouseButtonUp(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)

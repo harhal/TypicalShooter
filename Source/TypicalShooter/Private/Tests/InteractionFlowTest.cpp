@@ -163,7 +163,7 @@ bool FInteractionFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("E opens a container"), State->Controller->GetOpenedItemsContainer() != nullptr);
 		TestEqual(TEXT("E opens the selected container"), static_cast<AActor*>(State->Controller->GetOpenedItemsContainer()), Chosen->Get());
 	});
-	Tap(EKeys::E);
+	Tap(EKeys::Tab);
 
 	Step([State]() { State->Second->SetActorLocation(State->SecondLocation); }, 0.0f);
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());

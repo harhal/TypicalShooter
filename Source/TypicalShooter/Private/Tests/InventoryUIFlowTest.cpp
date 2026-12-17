@@ -270,12 +270,41 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Take All: player has every item"), PlayerInventory->GetNumItems(), State->NumStartingItems + State->NumContainerItems);
 	});
 
+	// E sends the displayed item to the other grid and back (R-S8); it no longer closes the screen, Tab does.
+	Step([State]()
+	{
+		UInventoryComponent* PlayerInventory = State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>();
+		State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(PlayerInventory->GetPlacedItems()[0].Key);
+	});
 	Tap(EKeys::E);
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
-		TestFalse(TEXT("Second E closes the inventory"), PC->IsInventoryOpened());
-		TestNull(TEXT("Second E closes the container"), PC->GetOpenedItemsContainer());
+		UInventoryComponent* ContainerInventory = State->Container->InventoryComponent;
+		TestTrue(TEXT("E keeps the inventory open"), PC->IsInventoryOpened());
+		if (TestEqual(TEXT("E sent the hovered item to the container"), ContainerInventory->GetNumItems(), 1))
+		{
+			PC->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(ContainerInventory->GetPlacedItems()[0].Key);
+		}
+	});
+	Tap(EKeys::E);
+	Step([this, State]() { TestEqual(TEXT("E brought it back"), State->Container->InventoryComponent->GetNumItems(), 0); });
+	// WASD moves the cursor, not the character (R-S9).
+	Step([State]() { State->SavedLocation = State->Controller->GetPawn()->GetActorLocation(); }, 0.0f);
+	Tap(EKeys::D);
+	Step([this, State]()
+	{
+		TestTrue(TEXT("D activates the cursor"), State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->IsCursorActive());
+		TestTrue(TEXT("D does not walk"), FVector::Dist2D(State->Controller->GetPawn()->GetActorLocation(), State->SavedLocation) < 1.f);
+	});
+	Tap(EKeys::A);
+
+	Tap(EKeys::Tab);
+	Step([this, State]()
+	{
+		ATypicalShooterPlayerController* PC = State->Controller.Get();
+		TestFalse(TEXT("Tab closes the inventory"), PC->IsInventoryOpened());
+		TestNull(TEXT("Tab closes the container"), PC->GetOpenedItemsContainer());
 		TestFalse(TEXT("Container grid hidden"), IsWidgetShown(State->GetHUD(), TEXT("BP_ContainerGrid")));
 	});
 

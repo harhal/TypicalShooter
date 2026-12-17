@@ -70,7 +70,7 @@ bool FInputBindableKeysTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Escape"), GameInputBindings::CanBindKey(EKeys::Escape));
 	TestEqual(TEXT("Reload: keyboard slot"), GameInput::GetKeyboardSlot(TEXT("IA_Reload")), EPlayerMappableKeySlot::First);
 	TestEqual(TEXT("Take: keyboard slot after the gamepad key"), GameInput::GetKeyboardSlot(TEXT("IA_InventoryTake")), EPlayerMappableKeySlot::Second);
-	TestEqual(TEXT("Take: default keyboard key"), GameInput::GetDefaultKeyboardKey(TEXT("IA_InventoryTake")), EKeys::R);
+	TestEqual(TEXT("Take: default keyboard key"), GameInput::GetDefaultKeyboardKey(TEXT("IA_InventoryTake")), EKeys::E);
 	return true;
 }
 
@@ -111,7 +111,7 @@ bool FInputRebindTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("Reload is no longer on R"), State->IsMapped(TEXT("IA_Reload"), EKeys::R));
 		TestTrue(TEXT("Reload keeps its gamepad key"), State->IsMapped(TEXT("IA_Reload"), EKeys::Gamepad_FaceButton_Right));
 		// The inventory context is not applied while the inventory is closed: check its binding instead.
-		TestEqual(TEXT("inventory Take stays on R"), State->GetSavedKey(TEXT("IA_InventoryTake")), EKeys::R);
+		TestEqual(TEXT("inventory Transfer stays on E"), State->GetSavedKey(TEXT("IA_InventoryTake")), EKeys::E);
 		TestEqual(TEXT("saved Reload key"), State->GetSavedKey(TEXT("IA_Reload")), EKeys::T);
 		GameInputBindings::ResetAll(*State->GetSettings());
 	}, 0.3f));

@@ -3,6 +3,7 @@
 #include "UI/InventoryUISubsystem.h"
 
 #include "HhGridFunctions.h"
+#include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "InventoryLayout.h"
 #include "UI/ItemsContainer/ItemsContainer_Model.h"
@@ -54,12 +55,11 @@ void UInventoryUISubsystem::ForgetItem(const UInventoryItem* Item)
 
 UInventoryItem* UInventoryUISubsystem::GetDisplayedItem() const
 {
-	if (IsCursorActive())
+	if (UInventoryItem* Selected = SelectedItem.Get())
 	{
-		return GetFocusedItem();
+		return Selected;
 	}
-	UInventoryItem* Hovered = HoveredItem.Get();
-	return Hovered ? Hovered : SelectedItem.Get();
+	return IsCursorActive() ? GetItemAtCursor() : HoveredItem.Get();
 }
 
 void UInventoryUISubsystem::NotifyChanged()
@@ -79,6 +79,18 @@ namespace InventoryUISubsystemPrivate
 	bool IsInBounds(const IItemsContainer_Model* Model, const FHhAxialCoord& Location)
 	{
 		return Model && UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0)) <= Model->GetGridRadius();
+	}
+
+	UInventoryItem* FindItemAt(const IItemsContainer_Model& Model, const FHhAxialCoord& Location)
+	{
+		for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Model.GetPlacedItems())
+		{
+			if (Placed.Value == Location)
+			{
+				return Placed.Key;
+			}
+		}
+		return nullptr;
 	}
 
 	FVector2D CellPoint(const FHhAxialCoord& Location)
@@ -268,35 +280,38 @@ void UInventoryUISubsystem::SwitchCursorContainer(const int32 Step)
 UInventoryItem* UInventoryUISubsystem::GetItemAtCursor() const
 {
 	const IItemsContainer_Model* Model = GetCursorModel();
-	if (!Model)
-	{
-		return nullptr;
-	}
-	for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Model->GetPlacedItems())
-	{
-		if (Placed.Value == CursorLocation)
-		{
-			return Placed.Key;
-		}
-	}
-	return nullptr;
+	return Model ? InventoryUISubsystemPrivate::FindItemAt(*Model, CursorLocation) : nullptr;
 }
 
 void UInventoryUISubsystem::ConfirmAtCursor()
 {
-	UObject* CursorContainer = GetCursorContainer();
-	if (!CursorContainer)
+	if (UObject* CursorContainer = GetCursorContainer())
+	{
+		bCursorActive = true;
+		ConfirmAt(CursorContainer, CursorLocation);
+	}
+}
+
+void UInventoryUISubsystem::ConfirmAtCell(UObject* Container, const FHhAxialCoord& Location)
+{
+	bCursorActive = false;
+	ConfirmAt(Container, Location);
+}
+
+void UInventoryUISubsystem::ConfirmAt(UObject* Container, const FHhAxialCoord& Location)
+{
+	const IItemsContainer_Model* Model = Cast<IItemsContainer_Model>(Container);
+	if (!InventoryUISubsystemPrivate::IsInBounds(Model, Location))
 	{
 		return;
 	}
-	bCursorActive = true;
 
 	UInventoryItem* Selected = SelectedItem.Get();
-	UInventoryItem* AtCursor = GetItemAtCursor();
-	if (!Selected || Selected == AtCursor)
+	UInventoryItem* AtCell = InventoryUISubsystemPrivate::FindItemAt(*Model, Location);
+	if (!Selected || Selected == AtCell)
 	{
-		// Pick up the item under the cursor, or put the selected one back down.
-		SelectedItem = Selected ? nullptr : AtCursor;
+		// Pick up the item in the cell, or put the selected one back down.
+		SelectedItem = Selected ? nullptr : AtCell;
 		NotifyChanged();
 		return;
 	}
@@ -305,9 +320,41 @@ void UInventoryUISubsystem::ConfirmAtCursor()
 	SelectedItem.Reset();
 	if (IItemsContainer_Model* Source = Cast<IItemsContainer_Model>(Selected->GetOuter()))
 	{
-		Source->RequestTransferItem(Selected, TScriptInterface<IItemsContainer_Model>(CursorContainer), CursorLocation);
+		Source->RequestTransferItem(Selected, TScriptInterface<IItemsContainer_Model>(Container), Location);
 	}
 	NotifyChanged();
+}
+
+bool UInventoryUISubsystem::QuickTransfer(UInventoryItem* Item)
+{
+	IItemsContainer_Model* Source = Item ? Cast<IItemsContainer_Model>(Item->GetOuter()) : nullptr;
+	const UInventoryComponent* SourceInventory = Item ? UInventoryComponent::FindInventory(Item->GetOuter()) : nullptr;
+	if (!Source || !SourceInventory)
+	{
+		return false;
+	}
+
+	bool bSourceListed = false;
+	UInventoryComponent* Target = nullptr;
+	for (const TWeakObjectPtr<UObject>& Container : NavigableContainers)
+	{
+		UInventoryComponent* Inventory = UInventoryComponent::FindInventory(Container.Get());
+		bSourceListed |= Inventory == SourceInventory;
+		Target = Inventory && Inventory != SourceInventory ? Inventory : Target;
+	}
+	const TOptional<FHhAxialCoord> FreeLocation = bSourceListed && Target ? Target->FindFreeLocation() : TOptional<FHhAxialCoord>();
+	if (!FreeLocation)
+	{
+		return false;
+	}
+
+	if (SelectedItem.Get() == Item)
+	{
+		SelectedItem.Reset();
+	}
+	Source->RequestTransferItem(Item, TScriptInterface<IItemsContainer_Model>(Target), *FreeLocation);
+	NotifyChanged();
+	return true;
 }
 
 bool UInventoryUISubsystem::CancelSelection()
@@ -319,10 +366,4 @@ bool UInventoryUISubsystem::CancelSelection()
 	SelectedItem.Reset();
 	NotifyChanged();
 	return true;
-}
-
-UInventoryItem* UInventoryUISubsystem::GetFocusedItem() const
-{
-	UInventoryItem* AtCursor = IsCursorActive() ? GetItemAtCursor() : nullptr;
-	return AtCursor ? AtCursor : SelectedItem.Get();
 }

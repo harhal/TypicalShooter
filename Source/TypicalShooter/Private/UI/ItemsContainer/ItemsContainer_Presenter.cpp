@@ -87,9 +87,14 @@ void UItemsContainer_Presenter::HandleItemHovered(const FGuid& SlotGuid)
 	OnItemHovered.Broadcast(GetItemInSlot(SlotGuid));
 }
 
-void UItemsContainer_Presenter::HandleItemClicked(const FGuid& SlotGuid)
+void UItemsContainer_Presenter::HandleCellClicked(const FHhAxialCoord& Location)
 {
-	OnItemClicked.Broadcast(GetItemInSlot(SlotGuid));
+	OnCellClicked.Broadcast(Location);
+}
+
+void UItemsContainer_Presenter::HandleCellDoubleClicked(const FHhAxialCoord& Location)
+{
+	OnCellDoubleClicked.Broadcast(Location);
 }
 
 void UItemsContainer_Presenter::UnbindModel()

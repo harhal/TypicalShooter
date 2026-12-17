@@ -18,7 +18,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDisplayedInventoryItemChanged, UI
  * Per local player inventory UI state shared by every grid:
  * - the hovered (mouse) and the selected (clicked / confirmed) item;
  * - the gamepad / keyboard cursor: a cell of one of the navigable containers (the open inventory screen's grids).
- * The item info panel shows the item under the active cursor, else the hovered item, else the selected one.
+ * Every command (move, rotate, quick transfer, destroy) acts on the displayed item, the one the info panel shows: the
+ * selected (picked up) item, else the one pointed at last - under the active cursor, or under the mouse.
  */
 UCLASS()
 class TYPICALSHOOTER_API UInventoryUISubsystem : public ULocalPlayerSubsystem
@@ -43,7 +44,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Inventory")
 	UInventoryItem* GetSelectedItem() const { return SelectedItem.Get(); }
 
-	/** Item under the active cursor if any, otherwise the hovered item, otherwise the selected one. */
+	/** The item commands act on: the selected one, otherwise the item under the active cursor, or the hovered one. */
 	UFUNCTION(BlueprintPure, Category = "Inventory")
 	UInventoryItem* GetDisplayedItem() const;
 
@@ -84,16 +85,21 @@ public:
 	UInventoryItem* GetItemAtCursor() const;
 
 	/**
-	 * Gamepad "A": with nothing selected selects the item under the cursor; on the selected item deselects it;
-	 * otherwise asks to move the selected item to the cursor cell (swap if occupied, any navigable container).
+	 * Gamepad "A" / Enter / left click: with nothing selected selects (picks up) the item at the cell; on the selected
+	 * item deselects it; otherwise asks to move the selected item to the cell (swap if occupied, any container).
 	 */
 	void ConfirmAtCursor();
+	/** ConfirmAtCursor for a clicked cell; Container implements IItemsContainer_Model. The mouse hides the cursor. */
+	void ConfirmAtCell(UObject* Container, const FHhAxialCoord& Location);
+
+	/**
+	 * Asks to move Item to the first free cell of the other navigable container (container <-> player inventory).
+	 * False if Item is in none of them, there is no other one, or it is full.
+	 */
+	bool QuickTransfer(UInventoryItem* Item);
 
 	/** Clears the selection; false if nothing was selected. */
 	bool CancelSelection();
-
-	/** What a "take" command acts on: the item under the active cursor, otherwise the selected item. */
-	UInventoryItem* GetFocusedItem() const;
 
 	/** Hover, selection or cursor changed. */
 	FOnInventorySelectionChanged OnSelectionChanged;
@@ -103,6 +109,7 @@ public:
 
 private:
 	void NotifyChanged();
+	void ConfirmAt(UObject* Container, const FHhAxialCoord& Location);
 	IItemsContainer_Model* GetCursorModel() const;
 	/** Puts the cursor into NavigableContainers[Index] at the cell remembered for it (centre by default). */
 	void EnterContainer(int32 Index);

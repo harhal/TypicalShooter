@@ -45,11 +45,14 @@ public:
 	/** Server only. Rotates Item (placed in this inventory) clockwise by Steps * 60 degrees (power grid R3). */
 	bool RotateItem(UInventoryItem* Item, int32 Steps = 1);
 
+	/** Server only. Removes Item (placed in this inventory) for good; refused while locked. */
+	bool DestroyItem(UInventoryItem* Item);
+
 	/** Server only. TransferItem to Target's first free cell; false if Target is full. */
 	bool TransferItemToFreeLocation(UInventoryItem* Item, UInventoryComponent* Target);
 
 	/**
-	 * Server: while locked, TransferItem and RotateItem refuse to touch its items, from either side (a mechanism without its
+	 * Server: while locked, TransferItem, RotateItem and DestroyItem refuse to touch its items, from either side (a mechanism without its
 	 * own power, TileStates R9b). AddItem / RemoveItem still work: the owner's own business.
 	 */
 	void SetLocked(bool bInLocked) { bLocked = bInLocked; }

@@ -185,7 +185,8 @@ void UInventoryGridWidget::BindPresenterEvents()
 		return;
 	}
 	Presenter->OnItemHovered.AddUObject(this, &UInventoryGridWidget::HandleItemHovered);
-	Presenter->OnItemClicked.AddUObject(this, &UInventoryGridWidget::HandleItemClicked);
+	Presenter->OnCellClicked.AddUObject(this, &UInventoryGridWidget::HandleCellClicked);
+	Presenter->OnCellDoubleClicked.AddUObject(this, &UInventoryGridWidget::HandleCellDoubleClicked);
 	Presenter->OnItemViewRemoved.AddUObject(this, &UInventoryGridWidget::HandleItemViewRemoved);
 }
 
@@ -196,7 +197,8 @@ void UInventoryGridWidget::UnbindPresenterEvents()
 		return;
 	}
 	Presenter->OnItemHovered.RemoveAll(this);
-	Presenter->OnItemClicked.RemoveAll(this);
+	Presenter->OnCellClicked.RemoveAll(this);
+	Presenter->OnCellDoubleClicked.RemoveAll(this);
 	Presenter->OnItemViewRemoved.RemoveAll(this);
 }
 
@@ -232,11 +234,22 @@ void UInventoryGridWidget::HandleItemHovered(UInventoryItem* Item)
 	}
 }
 
-void UInventoryGridWidget::HandleItemClicked(UInventoryItem* Item)
+void UInventoryGridWidget::HandleCellClicked(const FHhAxialCoord& Location)
 {
-	if (UInventoryUISubsystem* UISubsystem = GetUISubsystem())
+	if (UInventoryUISubsystem* UISubsystem = GetUISubsystem(); UISubsystem && Presenter)
 	{
-		UISubsystem->SelectItem(Item);
+		UISubsystem->ConfirmAtCell(Presenter->GetModel().GetObject(), Location);
+	}
+}
+
+void UInventoryGridWidget::HandleCellDoubleClicked(const FHhAxialCoord& Location)
+{
+	UInventoryUISubsystem* UISubsystem = GetUISubsystem();
+	const UInventoryComponent* Inventory = Presenter ? UInventoryComponent::FindInventory(Presenter->GetModel().GetObject()) : nullptr;
+	if (UISubsystem && Inventory && !UISubsystem->QuickTransfer(Inventory->GetItemAt(Location)))
+	{
+		// Nowhere to send it: just the second click of two.
+		HandleCellClicked(Location);
 	}
 }
 

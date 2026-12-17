@@ -197,7 +197,7 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(InventoryConfirmAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInventoryConfirm);
 	EnhancedInputComponent->BindAction(InventoryCancelAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInventoryCancel);
 	EnhancedInputComponent->BindAction(InventorySwitchGridAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInventorySwitchGrid);
-	EnhancedInputComponent->BindAction(InventoryTakeAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeFocusedItem);
+	EnhancedInputComponent->BindAction(InventoryTakeAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::QuickTransferDisplayedItem);
 	EnhancedInputComponent->BindAction(InventoryTakeAllAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeAllFromOpenedContainer);
 	EnhancedInputComponent->BindAction(InventoryRotateAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::RotateFocusedItem);
 	EnhancedInputComponent->BindAction(InteractionSelectAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInteractionSelect);
@@ -313,8 +313,6 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 {
 	if (bContainerOpened)
 	{
-		// The container was opened together with the inventory screen: close both.
-		CloseInventory();
 		return;
 	}
 
@@ -437,10 +435,32 @@ void ATypicalShooterPlayerController::TakeSelectedItem()
 	TakeItem(UI ? UI->GetSelectedItem() : nullptr);
 }
 
-void ATypicalShooterPlayerController::TakeFocusedItem()
+void ATypicalShooterPlayerController::QuickTransferDisplayedItem()
 {
-	const UInventoryUISubsystem* UI = GetInventoryUI();
-	TakeItem(UI ? UI->GetFocusedItem() : nullptr);
+	if (!bContainerOpened)
+	{
+		PrimaryInteract();
+		return;
+	}
+	if (UInventoryUISubsystem* UI = GetInventoryUI())
+	{
+		UI->QuickTransfer(UI->GetDisplayedItem());
+	}
+}
+
+void ATypicalShooterPlayerController::RequestDestroyItem(UInventoryItem* Item)
+{
+	// On the server (standalone / listen host) this runs immediately.
+	ServerDestroyItem(Item);
+}
+
+void ATypicalShooterPlayerController::ServerDestroyItem_Implementation(UInventoryItem* Item)
+{
+	UInventoryComponent* Inventory = GetPawnInventory();
+	if (!Inventory || !Inventory->DestroyItem(Item))
+	{
+		UE_LOG(LogTypicalShooter, Warning, TEXT("%s: rejected destroying %s (not in the pawn's inventory)"), *GetName(), *GetNameSafe(Item));
+	}
 }
 
 void ATypicalShooterPlayerController::TakeItem(UInventoryItem* Item)
@@ -529,8 +549,7 @@ void ATypicalShooterPlayerController::ServerRotateItem_Implementation(UInventory
 void ATypicalShooterPlayerController::RotateFocusedItem()
 {
 	const UInventoryUISubsystem* UI = GetInventoryUI();
-	UInventoryItem* Item = UI ? UI->GetFocusedItem() : nullptr;
-	Item = Item ? Item : (UI ? UI->GetHoveredItem() : nullptr);
+	UInventoryItem* Item = UI ? UI->GetDisplayedItem() : nullptr;
 	if (UInventoryComponent* Inventory = Item ? Item->GetTypedOuter<UInventoryComponent>() : nullptr)
 	{
 		RequestRotateItem(Inventory, Item);

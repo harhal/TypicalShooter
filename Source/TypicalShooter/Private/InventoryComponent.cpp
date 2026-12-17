@@ -161,6 +161,17 @@ bool UInventoryComponent::RotateItem(UInventoryItem* Item, const int32 Steps)
 	return true;
 }
 
+bool UInventoryComponent::DestroyItem(UInventoryItem* Item)
+{
+	const AActor* Owner = GetOwner();
+	if (!Item || !Owner || !Owner->HasAuthority() || bLocked || !GetItemLocation(Item).IsSet())
+	{
+		return false;
+	}
+	RemoveItem(Item);
+	return true;
+}
+
 bool UInventoryComponent::TransferItemToFreeLocation(UInventoryItem* Item, UInventoryComponent* Target)
 {
 	const TOptional<FHhAxialCoord> FreeLocation = Target ? Target->FindFreeLocation() : TOptional<FHhAxialCoord>();

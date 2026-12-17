@@ -138,9 +138,9 @@ bool FInventoryGridHoverTest::RunTest(const FString& Parameters)
 
 	const UInventoryItem* Hovered = nullptr;
 	int32 NumHoverEvents = 0;
-	const UInventoryItem* Clicked = nullptr;
+	TOptional<FHhAxialCoord> Clicked;
 	Bound.Presenter->OnItemHovered.AddLambda([&](const UInventoryItem* Item) { Hovered = Item; ++NumHoverEvents; });
-	Bound.Presenter->OnItemClicked.AddLambda([&](const UInventoryItem* Item) { Clicked = Item; });
+	Bound.Presenter->OnCellClicked.AddLambda([&](const FHhAxialCoord& Location) { Clicked = Location; });
 
 	Bound.Grid->SetHoveredCell(CellA);
 	TestTrue(TEXT("Hovering an item reports it"), Hovered == Medkit);
@@ -156,7 +156,7 @@ bool FInventoryGridHoverTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Leaving the grid clears the hover highlight"), Bound.Grid->GetCellHighlight(CellB), EInventoryCellHighlight::None);
 
 	Bound.Grid->ClickCell(CellA);
-	TestTrue(TEXT("Clicking an item reports it"), Clicked == Medkit);
+	TestTrue(TEXT("Clicking an item reports its cell"), Clicked == TOptional<FHhAxialCoord>(CellA));
 
 	Bound.Grid->SetSelectedSlot(Bound.Grid->GetSlotAt(CellA));
 	TestEqual(TEXT("Selected item's cell is highlighted"), Bound.Grid->GetCellHighlight(CellA), EInventoryCellHighlight::Selected);
@@ -185,11 +185,11 @@ bool FInventorySelectionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Hovered item is displayed"), Selection->GetDisplayedItem() == Medkit);
 
 	Selection->SelectItem(Ammo);
-	TestTrue(TEXT("Hover wins over selection"), Selection->GetDisplayedItem() == Medkit);
+	TestTrue(TEXT("The selected item wins over the hovered one (R-S6)"), Selection->GetDisplayedItem() == Ammo);
 	TestTrue(TEXT("Selection stored"), Selection->GetSelectedItem() == Ammo);
 
 	Selection->SetHoveredItem(nullptr);
-	TestTrue(TEXT("Without hover the selected item is displayed"), Selection->GetDisplayedItem() == Ammo);
+	TestTrue(TEXT("Without hover the selected item stays displayed"), Selection->GetDisplayedItem() == Ammo);
 
 	Selection->SelectItem(Ammo);
 	TestNull(TEXT("Clicking the selected item again deselects it"), Selection->GetSelectedItem());

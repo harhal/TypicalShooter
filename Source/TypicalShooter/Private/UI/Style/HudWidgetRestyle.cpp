@@ -98,6 +98,11 @@ namespace HudWidgetRestyle
 		Style.SetNormalPadding(HudStyle::FramePadding());
 		Style.SetPressedPadding(HudStyle::FramePadding());
 		Button.SetStyle(Style);
+		// A clicked button must not keep the keyboard focus: Slate would spend Tab / arrows / Enter on navigation
+		// (InventoryUI R-S10). The setter is protected.
+		const FBoolProperty* Focusable = FindFProperty<FBoolProperty>(UButton::StaticClass(), TEXT("IsFocusable"));
+		check(Focusable);
+		Focusable->SetPropertyValue_InContainer(&Button, false);
 	}
 
 	bool Restyle(const TCHAR* PackagePath)
