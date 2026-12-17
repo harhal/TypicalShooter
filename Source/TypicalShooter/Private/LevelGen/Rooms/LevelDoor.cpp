@@ -33,6 +33,7 @@ ALevelDoor::ALevelDoor()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
 	States->SupportedStates = TileStates::MakeStates({ETileState::Broken, ETileState::Sealed, ETileState::AwaitingPower});
+	States->LinkOffset = FVector(0.0, 0.0, Size.Y * 0.5);
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(LevelDoorImpl::CubePath);
 	UStaticMesh* Cube = CubeFinder.Object;
 	auto MakeBox = [this, Cube](const FName Name)

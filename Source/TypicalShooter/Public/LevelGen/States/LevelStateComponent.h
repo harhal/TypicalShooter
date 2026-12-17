@@ -60,6 +60,14 @@ public:
 	bool AddSource(ULevelStateComponent* Source);
 	const TArray<TObjectPtr<ULevelStateComponent>>& GetSources() const { return Sources; }
 
+	/** Objects this one gives power to, on every machine; some may be null on a client they are not relevant to. */
+	const TArray<TObjectPtr<ULevelStateComponent>>& GetTargets() const { return Targets; }
+
+	/** Where the lasers of its links start and end, in the owner's frame (TileStates R36). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "State")
+	FVector LinkOffset = FVector(0.f, 0.f, 100.f);
+	FVector GetLinkPoint() const;
+
 	/** Whenever GetState changes, on every machine. */
 	FOnLevelStateChanged& GetStateChangedDelegate() { return StateChanged; }
 	/** Whenever IsPowering changes, on every machine. */
@@ -85,6 +93,9 @@ private:
 	/** Objects this one takes power from; a destroyed one gives none. */
 	UPROPERTY(Replicated)
 	TArray<TObjectPtr<ULevelStateComponent>> Sources;
+
+	UPROPERTY(Replicated)
+	TArray<TObjectPtr<ULevelStateComponent>> Targets;
 
 	/** Server: only matters without sources. */
 	bool bNeedsPower = false;

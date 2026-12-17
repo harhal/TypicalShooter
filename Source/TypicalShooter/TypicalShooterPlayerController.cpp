@@ -16,6 +16,7 @@
 #include "Interaction/InteractionHighlight.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelExit.h"
+#include "LevelGen/States/LevelPowerLinksComponent.h"
 #include "TypicalShooter.h"
 #include "TypicalShooterCameraManager.h"
 #include "TypicalShooterCharacter.h"
@@ -23,6 +24,7 @@
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
 	PlayerCameraManagerClass = ATypicalShooterCameraManager::StaticClass();
+	PowerLinks = CreateDefaultSubobject<ULevelPowerLinksComponent>(TEXT("PowerLinks"));
 }
 
 void ATypicalShooterPlayerController::BeginPlay()
@@ -305,6 +307,7 @@ void ATypicalShooterPlayerController::UpdateInteractionHighlight()
 		InteractionHighlight::Apply(Target, true);
 		HighlightedTarget = Target;
 	}
+	PowerLinks->ShowLinksOf(Target);
 }
 
 void ATypicalShooterPlayerController::PrimaryInteract_Implementation()

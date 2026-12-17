@@ -166,7 +166,7 @@
 - [x] 5. Механизм — источник питания двери, печать в бою (R3, R8, R9) — тест: `TypicalShooter.TileStates.Mechanism`
 - [x] 5a. Обесточенный механизм: элемент нельзя положить и достать, вложенный продолжает питать (R9a–R9c) — тест:
   `TypicalShooter.TileStates.UnpoweredMechanism`
-- [ ] 5b. Лазер от выбранного механизма к целям (R36–R39) — тест: `TypicalShooter.TileStates.LinkBeam`
+- [x] 5b. Лазер от выбранного механизма к целям (R36–R39) — тест: `TypicalShooter.TileStates.LinkBeam`
 - [ ] 6. Триггеры и головоломка — источники (R8–R10) — тест: `TypicalShooter.TileStates.Puzzle`
 - [ ] 6′. Лампы питания в самих элементах вместо слота `Lamps`, лазер засчитанного триггера (R38b–R38e) — тест:
   `TypicalShooter.TileStates.TriggerBeam`
@@ -202,6 +202,10 @@
 - **Запертый элемент**: пока механизмом нельзя пользоваться, его инвентарь заперт (`UInventoryComponent::SetLocked`, сервер):
   `TransferItem` и `RotateItem` отказывают с любой стороны, в том числе «Взять всё» и обмен. Имя в списке говорит почему
   («no power» / «sealed» / «broken»).
+- **Лазер связи** (`LevelGen/States/LevelPowerLinksComponent.h` на контроллере игрока): каждый кадр получает выбранную цель
+  взаимодействия и для механизма держит по лучу `ALevelPowerBeam` (локальный актор с мешем) на каждую цель из
+  `ULevelStateComponent::GetTargets` (реплицируется). Концы луча — `GetLinkPoint` (`LinkOffset` в префабе). Как и контур,
+  пока открыт инвентарь, лазеров нет.
 
 Что есть сейчас и будет заменено:
 - `ALevelDoor` (`LevelGen/Rooms/LevelDoor.h`): роль `ELevelDoorState` и флаги `bArenaLocked`, `bUnsealed`, `bDestructible`.
@@ -218,6 +222,7 @@
 - `TypicalShooter.TileStates.Door` — дверь по состояниям: питание, бой, поломка, персонаж в проёме, лифт с боссом, лампы.
 - `TypicalShooter.TileStates.Mechanism` — дверь следует за элементом, бой запечатывает механизм, но тот питает дальше.
 - `TypicalShooter.TileStates.UnpoweredMechanism` — без питания, в бою и сломанным механизм не отдаёт и не берёт элемент, но питает.
+- `TypicalShooter.TileStates.LinkBeam` — луч на каждую цель, цвет по питанию, исчезает со сменой выбора.
 
 ## Ограничения и грабли
 - Ряд ламп головоломки над дверью сейчас, по расчёту, спрятан в стене: слот в её середине, стена 40 см, лампы 35 см.

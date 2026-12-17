@@ -1,5 +1,6 @@
 #include "LevelGen/States/LevelStateComponent.h"
 
+#include "GameFramework/Actor.h"
 #include "Net/UnrealNetwork.h"
 
 ULevelStateComponent::ULevelStateComponent()
@@ -14,6 +15,7 @@ void ULevelStateComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(ULevelStateComponent, Conditions);
 	DOREPLIFETIME(ULevelStateComponent, bPowering);
 	DOREPLIFETIME(ULevelStateComponent, Sources);
+	DOREPLIFETIME(ULevelStateComponent, Targets);
 }
 
 void ULevelStateComponent::SetBroken(const bool bBroken)
@@ -52,9 +54,15 @@ bool ULevelStateComponent::AddSource(ULevelStateComponent* Source)
 		return false;
 	}
 	Sources.Add(Source);
+	Source->Targets.Add(this);
 	Source->GetPoweringChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*) { RefreshPower(); });
 	RefreshPower();
 	return true;
+}
+
+FVector ULevelStateComponent::GetLinkPoint() const
+{
+	return GetOwner()->GetActorTransform().TransformPosition(LinkOffset);
 }
 
 bool ULevelStateComponent::DependsOnThis(const ULevelStateComponent& Source) const
