@@ -592,6 +592,10 @@ rewards and shop offers stand on reward points: the room's event activates the p
 block's slots after the tiles (any tile, cover, core; no slots → destructible wall or no bonus reward), reward
 rarity = sum of steps on the easiest way from the entrance (`LevelRewardRarity`).
 
+Tile states and power (`Docs/Features/TileStates.md`, merged into `main`): doors, mechanisms, puzzles, exits and offers share
+states and power links; levels are generated working, then complicated off the main route; every arena fight waits for all
+players. Repairing broken objects, a hint that a fight waits for players and a check with two real players are open.
+
 Biome settings (`Docs/Features/BiomeSettings.md`, merged into `main`): a biome = name, icon (on the exit
 sign), loot table, theme asset (material, colours, sky, lamp lights) and room styles (tile set with its cores,
 material overrides, height, encounter); no normal rooms, the big arenas' height comes from their style.
