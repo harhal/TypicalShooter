@@ -110,7 +110,7 @@ namespace ArenaPuzzlesFlowTest
 			{
 				AArenaPuzzle* Candidate = Builder->GetPuzzles()[Index];
 				const FLevelArenaPuzzle& Spec = Layout.Puzzles[Index];
-				if (IsValid(Candidate) && Layout.Rewards[Spec.Reward].Kind == ELevelRewardKind::Upgraded
+				if (IsValid(Candidate) && Layout.Rewards.IsValidIndex(Spec.Reward) && Layout.Rewards[Spec.Reward].Kind == ELevelRewardKind::Upgraded
 					&& WantedKinds.Contains(ArenaPuzzles::GetTriggerKind(Spec.Spec.Kind)))
 				{
 					Puzzle = Candidate;

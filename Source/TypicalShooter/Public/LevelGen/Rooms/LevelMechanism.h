@@ -48,6 +48,9 @@ public:
 	/** Lamp row over the body (StateIndicators R6). */
 	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
 
+	/** Server: its element is inside from the start (TileStates R27), locked or not. */
+	void InsertElement();
+
 	/** Server: re-checks the contents (also done on every layout change of the inventory). */
 	void Refresh();
 

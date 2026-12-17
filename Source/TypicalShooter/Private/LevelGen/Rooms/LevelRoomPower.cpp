@@ -171,6 +171,7 @@ namespace LevelRoomPowerImpl
 			{
 				// Behind the door: taking the element shuts only the way back (TileStates R30a).
 				Layout.Doors[Door].State = ELevelDoorState::Unlocked;
+				Layout.Doors[Door].bHeldOpen = true;
 				AddMechanism(Layout, GetSide(Layout, Door, Layout.MainRoute[Index]), Door);
 			}
 		}
@@ -179,7 +180,7 @@ namespace LevelRoomPowerImpl
 	/** A source of a branch: no trigger of a puzzle, not at a door of the main route. */
 	bool IsOnBranch(const FLevelRoomLayout& Layout, const FLevelMechanismSpot& Spot)
 	{
-		return Spot.Puzzle == INDEX_NONE && Layout.Doors[Spot.Door].State != ELevelDoorState::Unlocked;
+		return Spot.Puzzle == INDEX_NONE && !Layout.Doors[Spot.Door].bHeldOpen;
 	}
 }
 

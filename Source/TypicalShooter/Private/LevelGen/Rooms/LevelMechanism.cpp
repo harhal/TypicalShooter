@@ -7,6 +7,7 @@
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Materials/MaterialInterface.h"
+#include "PowerGrid/PowerSourceItems.h"
 #include "PowerGrid/PowerSourceResource.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
@@ -60,6 +61,20 @@ void ALevelMechanism::BeginPlay()
 		InventoryComponent->GetLayoutChangedDelegate().AddWeakLambda(this, [this](UInventoryComponent*, const FInventoryLayoutChange&) { Refresh(); });
 		Refresh();
 	}
+}
+
+void ALevelMechanism::InsertElement()
+{
+	const FInventoryItemManifest Element = Resource == EPowerSourceRefill::Battery ? PowerSourceItems::MakeBattery() : PowerSourceItems::MakeSoul();
+	for (int32 Index = 0; Index < ResourceCount; ++Index)
+	{
+		const TOptional<FHhAxialCoord> Location = InventoryComponent->FindFreeLocation();
+		if (Location)
+		{
+			InventoryComponent->AddItem(Element, *Location);
+		}
+	}
+	Refresh();
 }
 
 void ALevelMechanism::Refresh()

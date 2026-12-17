@@ -15,28 +15,28 @@ struct TYPICALSHOOTER_API FLevelPowerParams
 
 	/** Share of the main route's plain doors held open by a mechanism with its element inside, behind the door (R30a). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float MainRouteShare = 0.f;
+	float MainRouteShare = 0.25f;
 
 	/** Share of the branches (bypasses, reward rooms, bonus elevators, upgraded rewards) that get a source. Without one a
 	    bypass is open, a reward room is behind a wall to shoot through, the others come once the arena is cleared. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float BranchShare = 1.f;
+	float BranchShare = 0.85f;
 
 	/** Share of the powered bypasses whose source is a mechanism; a puzzle for the rest. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float BypassMechanismShare = 1.f;
+	float BypassMechanismShare = 0.7f;
 
 	/** The same for reward rooms and bonus elevators (upgraded rewards always take a puzzle). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float RewardMechanismShare = 0.f;
+	float RewardMechanismShare = 0.3f;
 
 	/** Share of the branches' mechanisms left without their element: the player brings one. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float EmptyShare = 1.f;
+	float EmptyShare = 0.6f;
 
 	/** Share of the branches' mechanisms that a puzzle has to power before their element goes in or out. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float UnpoweredShare = 0.f;
+	float UnpoweredShare = 0.3f;
 };
 
 /** Big arenas over two layers: the floor and a terrace over part of it (LevelGenerationRules A5). */

@@ -35,13 +35,21 @@ void ALevelRoomsBuilder::SetUpBlockArenas()
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBlockArenas"));
 	FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBlockArenaWaves"));
 	TArray<int32> Hosts;
-	for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
+	auto AddHost = [this, &Hosts](const int32 Block)
 	{
-		const ELevelRoomKind Kind = Layout.Blocks[Puzzle.Block].Kind;
+		const ELevelRoomKind Kind = Layout.Blocks[Block].Kind;
 		if (Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal)
 		{
-			Hosts.AddUnique(Puzzle.Block);
+			Hosts.AddUnique(Block);
 		}
+	};
+	for (const FLevelArenaPuzzle& Puzzle : Layout.Puzzles)
+	{
+		AddHost(Puzzle.Block);
+	}
+	for (const FLevelRewardSpot& Reward : Layout.Rewards)
+	{
+		AddHost(Reward.Block);
 	}
 	Hosts.Sort();
 	for (const int32 Block : Hosts)
@@ -93,8 +101,10 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	{
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
 		// Base and secret rewards come with the first fight (the secret one behind its wall); the upgraded one with its
-		// puzzle, an elevator's after its boss.
-		if (Reward.Block == Block && (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret))
+		// puzzle, if it has one (TileStates R31), an elevator's after its boss.
+		const bool bWithFight = Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret
+			|| (Reward.Kind == ELevelRewardKind::Upgraded && !HasPuzzle(Index));
+		if (Reward.Block == Block && bWithFight)
 		{
 			Arena->Rewards.Add(MakeReward(Index));
 		}
@@ -141,5 +151,10 @@ void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALe
 	Elevator->LootTable = Biome->LootTable;
 	Elevator->LootLevel = GetLootLevel();
 	Elevator->FinishSpawning(Transform);
+	if (IsValid(Elevator->Arena))
+	{
+		// Not before the arena is cleared, even with a full mechanism or no other source (TileStates R31, R33).
+		Elevator->GetStates()->AddSource(Elevator->Arena->GetClearedPower());
+	}
 	BonusElevators.Add(Elevator);
 }

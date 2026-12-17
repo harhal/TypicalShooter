@@ -172,6 +172,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	ApplyLights();
 	ApplySky();
 	PlanPuzzleSlots(AllPieces, Spawner);
+	DropPuzzlesWithoutTriggers();
 	PlacePuzzleMechanisms();
 	// Rarity along the way once the puzzles are fitted (LevelGenerationRules B10); the same on every machine.
 	ReadEfforts();
@@ -452,7 +453,7 @@ UClass* ALevelRoomsBuilder::PickDoor(const int32 Index)
 	{
 		return Door.Joins(Puzzle.Block) && !Layout.Blocks[Puzzle.Block].IsArena();
 	});
-	return PickActorTile(ELevelTileRole::Door, GetDoorStyle(Door), Index, TileStateNeeds::ForDoor(Door.State, bFight));
+	return PickActorTile(ELevelTileRole::Door, GetDoorStyle(Door), Index, TileStateNeeds::ForDoor(Door.bHeldOpen ? ELevelDoorState::Mechanism : Door.State, bFight));
 }
 
 UClass* ALevelRoomsBuilder::PickSlotObject(const ELevelSlotKind Kind, const ULevelRoomStyle* Style, const int32 Index)

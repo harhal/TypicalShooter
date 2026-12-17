@@ -1,10 +1,11 @@
 // What a puzzle opens shows its lamps (TileStates R38b); mechanisms stand in slots of their kind, not at heights and offsets
-// of the code (BiomeSettings R19); no slot, no object: the bypass door is broken, the puzzle is fitted or left out. Bare world.
+// of the code (BiomeSettings R19); no slot, no object: the bypass is open (TileStates R31), the puzzle is fitted or left out. Bare world.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelRoomsTestFixture.h"
 #include "LevelTileTestActors.h"
 #include "PuzzleSlotsTestDecor.h"
 #include "RunBuildTestFixture.h"
@@ -37,6 +38,7 @@ namespace PuzzleSlotsPropSlotsTest
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = &Biome;
 		Builder->Seed = Seed;
+		Builder->Rooms = LevelRoomsTest::MakeParams();
 		Builder->Rooms.BypassCount = 2;
 		Builder->Rooms.BigArenaBonuses = Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(1.f);
 		Builder->Rooms.Puzzles.UpgradedReward.Kinds = {{Kind, 1.f}};

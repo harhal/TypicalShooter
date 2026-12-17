@@ -17,9 +17,21 @@ namespace LevelRoomsTest
 
 	/** Default params: no style heights, every arena one layer. Tall and two layer arenas (BiomeSettings R10a,
 	 *  LevelGenerationRules A5) are checked by the suites that set them with SetHeights. */
+	/** Every branch has its source and nothing is left to chance: an empty mechanism at a bypass, a puzzle for a reward. The
+	 * shares between them are the business of the TileStates tests. */
+	inline FLevelPowerParams MakeFixedPower()
+	{
+		FLevelPowerParams Power;
+		Power.MainRouteShare = Power.RewardMechanismShare = Power.UnpoweredShare = 0.f;
+		Power.BranchShare = Power.BypassMechanismShare = Power.EmptyShare = 1.f;
+		return Power;
+	}
+
 	inline FLevelRoomsParams MakeParams()
 	{
-		return FLevelRoomsParams();
+		FLevelRoomsParams Params;
+		Params.Power = MakeFixedPower();
+		return Params;
 	}
 
 	/** The big arenas' style heights, weight 1 each (FLevelRoomsParams::BigArenaHeights). */

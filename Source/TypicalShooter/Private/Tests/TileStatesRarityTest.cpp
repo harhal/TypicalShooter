@@ -34,7 +34,7 @@ bool FTileStatesRarityTest::RunTest(const FString& Parameters)
 			}
 			const int32 Expected = Kind == EArenaTriggerKind::Button ? 7 : Kind == EArenaTriggerKind::Mechanism ? 3 : 1;
 			TestEqual(TEXT("A puzzle's effort is its hardest trigger prefab's"), Puzzle.Spec.TriggerEffort, Expected);
-			TestTrue(TEXT("Its reward is at least that rare"), Layout.Rewards[Puzzle.Reward].Quality >= Expected);
+			TestTrue(TEXT("Its reward is at least that rare"), !Layout.Rewards.IsValidIndex(Puzzle.Reward) || Layout.Rewards[Puzzle.Reward].Quality >= Expected);
 			(Kind == EArenaTriggerKind::Button ? Buttons : Others) += 1;
 		}
 		Builder->Destroy();

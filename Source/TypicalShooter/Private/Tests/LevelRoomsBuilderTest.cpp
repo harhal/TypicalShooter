@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelRoomsTestFixture.h"
 #include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "InteractionComponent.h"
@@ -133,6 +134,7 @@ bool FLevelRoomsLockedDoorsTest::RunTest(const FString& Parameters)
 	using namespace LevelRoomsBuilderTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, MakeBiome(), 0, false);
+	Builder->Rooms.Power = LevelRoomsTest::MakeFixedPower();
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	// A level with a mechanism door.
 	int32 Spot = INDEX_NONE;
@@ -236,7 +238,7 @@ bool FLevelRoomsSecretRoomTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Clearing alone leaves the secret wall shut"), SecretDoor->GetStates()->IsPowered());
 	const int32 PuzzleIndex = Layout.Puzzles.IndexOfByPredicate([&](const FLevelArenaPuzzle& Puzzle)
 	{
-		return Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Secret && Puzzle.Block == ArenaBlock;
+		return Layout.Rewards.IsValidIndex(Puzzle.Reward) && Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Secret && Puzzle.Block == ArenaBlock;
 	});
 	if (TestTrue(TEXT("The secret room has a puzzle"), Builder->GetPuzzles().IsValidIndex(PuzzleIndex) && IsValid(Builder->GetPuzzles()[PuzzleIndex])))
 	{
@@ -300,7 +302,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The cab waits at the far end of its shaft"), !Cab->IsRiding() && FMath::IsNearlyEqual(Cab->GetRideOffset(), FarHeight, 1.f));
 	const int32 PuzzleIndex = Layout.Puzzles.IndexOfByPredicate([&Layout](const FLevelArenaPuzzle& Item)
 	{
-		return Layout.Rewards[Item.Reward].Kind == ELevelRewardKind::Elevator;
+		return Layout.Rewards.IsValidIndex(Item.Reward) && Layout.Rewards[Item.Reward].Kind == ELevelRewardKind::Elevator;
 	});
 	AArenaPuzzle* Puzzle = Builder->GetPuzzles().IsValidIndex(PuzzleIndex) ? Builder->GetPuzzles()[PuzzleIndex].Get() : nullptr;
 	if (!TestNotNull(TEXT("The elevator's puzzle"), Puzzle))

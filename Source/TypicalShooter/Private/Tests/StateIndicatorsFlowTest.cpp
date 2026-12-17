@@ -102,7 +102,14 @@ namespace StateIndicatorsFlowTest
 		{
 			return Layout.Doors.ContainsByPredicate([Kind](const FLevelDoor& Door) { return Door.State == Kind; });
 		};
-		return HasDoor(ELevelDoorState::Mechanism) && HasDoor(ELevelDoorState::Arena)
+		// Awaiting its element (or a puzzle), not held open by a full mechanism.
+		const bool bAwaiting = Layout.Doors.ContainsByPredicate([&Layout](const FLevelDoor& Door)
+		{
+			const int32 Index = static_cast<int32>(&Door - Layout.Doors.GetData());
+			return Door.State == ELevelDoorState::Mechanism
+				&& !Layout.Mechanisms.ContainsByPredicate([Index](const FLevelMechanismSpot& Spot) { return Spot.Door == Index && Spot.bHolds; });
+		});
+		return bAwaiting && HasDoor(ELevelDoorState::Arena)
 			&& Layout.Blocks.ContainsByPredicate([](const FLevelBlock& Block) { return Block.Kind == ELevelRoomKind::Shop; });
 	}
 

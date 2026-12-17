@@ -215,8 +215,13 @@ private:
 	/** What the mechanisms' tiles take -> the layout's spots (the rewards' rarity counts it). */
 	/** The efforts of the picked mechanisms, triggers and walls into the layout: the rewards' rarity counts them (TileStates R14). */
 	void ReadEfforts();
-	/** The bypass mechanisms in the slots of their doors (BiomeSettings R19); no slot on the player's side: the door is broken. */
+	/** The mechanisms at doors in the slots of their doors (BiomeSettings R19); no slot on their side: the place works without
+	 * one (TileStates R31). */
 	void PlaceDoorMechanisms();
+	/** A door whose source found no place: an open way, as in the working level (TileStates R31); walls and shafts stay. */
+	void OpenWithoutPower(int32 Door);
+	/** Puzzles that found no slots or have no slot object: no triggers, what they would open works without them (TileStates R31). */
+	void DropPuzzlesWithoutTriggers();
 	bool FindDoorMechanismPlace(const struct FLevelMechanismSpot& Spot, FTransform& OutPlace);
 	/** The mechanisms of the PowerMechanisms puzzles in the slots planned for them (PlanPuzzleSlots). */
 	void PlacePuzzleMechanisms();
@@ -273,10 +278,14 @@ private:
 	ALevelMechanism* SpawnMechanism(int32 Index);
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();
-	/** A reward room's puzzle with no slots: its wall becomes destructible, no puzzle (LevelGenerationRules A8). */
-	bool MakeWallDestructible(int32 Index);
+	/** The walls of reward rooms without a source become destructible (LevelGenerationRules A8, TileStates R31). */
+	void MakeWallsDestructible();
+	/** Layout.Rewards[Reward] is opened by a puzzle that has triggers. */
+	bool HasPuzzle(int32 Reward) const;
+	/** Mechanisms power their elevators, puzzles their mechanisms (TileStates R29, R33). */
+	void LinkMechanisms();
 	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random, FRandomStream& StyleRandom, bool bOnlyFollowUps = false);
-	/** A follow-up-only arena (ALevelArena::bOnlyFollowUps) on every corridor / normal room hosting a puzzle (A7). */
+	/** A follow-up-only arena (ALevelArena::bOnlyFollowUps) on every corridor / normal room hosting a puzzle or a reward (A7). */
 	void SetUpBlockArenas();
 	/** A style of the biome for the arena's kind and the waves rolled from it at the enemy level; none = keep the pool's. */
 	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
@@ -294,14 +303,18 @@ private:
 	UClass* PickTrigger(EArenaTriggerKind Kind, int32 Block, int32 Index);
 	AArenaPuzzleTrigger* SpawnTrigger(EArenaTriggerKind Kind, const FTransform& Transform, int32 Block);
 	/** Where the puzzle's actor stands: in its block before the door it opens (the door's lamps show the sources of their side,
-	 * TileStates R38d), at the reward point of an upgraded reward. */
-	FVector GetPuzzleLocation(const struct FLevelArenaPuzzle& Puzzle) const;
+	 * TileStates R38d), at the mechanism it powers, at the reward point of an upgraded reward. */
+	FVector GetPuzzleLocation(int32 Index) const;
+	/** The door Puzzle opens (a bypass, a reward room's wall, an elevator's); INDEX_NONE if none. */
+	int32 FindPuzzleDoor(const struct FLevelArenaPuzzle& Puzzle) const;
+	/** The bonus elevator of a shaft block; nullptr if none. */
+	ALevelBonusElevator* FindBonusElevator(int32 Block) const;
 	/** Server: Source powers the reward point of Layout.Rewards[Reward]; its lamps show it on every machine. */
 	void LinkReward(int32 Reward, class ULevelStateComponent& Source);
 	/** The power lamps at the linked reward points show their sources. */
 	void ShowRewardLinks() const;
 	TArray<FEnemyWave> MakeFollowUpWaves(EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const;
-	/** The state of what Puzzle opens: a reward room's wall or a bonus elevator. */
+	/** The state of what Puzzle opens: a bypass, a reward room's wall or a bonus elevator. */
 	class ULevelStateComponent* FindPuzzleTarget(const struct FLevelArenaPuzzle& Puzzle) const;
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();

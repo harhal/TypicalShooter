@@ -16,13 +16,12 @@ namespace TileStatesGenPowerTest
 		FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
 		Params.BypassCount = 2;
 		Params.BigArenaBonuses = Params.SmallArenaBonuses = FLevelArenaBonusChances(1.f);
-		Params.Power = FLevelPowerParams();
 		return Params;
 	}
 
 	bool IsOnRoute(const FLevelRoomLayout& Layout, const FLevelMechanismSpot& Spot)
 	{
-		return Spot.Puzzle == INDEX_NONE && Spot.Elevator == INDEX_NONE && Layout.Doors[Spot.Door].State == ELevelDoorState::Unlocked;
+		return Spot.Puzzle == INDEX_NONE && Layout.Doors[Spot.Door].bHeldOpen;
 	}
 
 	TArray<int32> FindMechanisms(const FLevelRoomLayout& Layout, const bool bRoute)

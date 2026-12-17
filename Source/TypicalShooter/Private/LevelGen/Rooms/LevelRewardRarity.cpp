@@ -16,9 +16,11 @@ namespace LevelRewardRarityImpl
 		return Layout.Puzzles.IndexOfByPredicate([Reward](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Reward == Reward; });
 	}
 
+	/** 0 without triggers: there is nothing to solve (TileStates R31). */
 	int32 GetPuzzleEffort(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Puzzle)
 	{
-		return Layout.Puzzles.IsValidIndex(Puzzle) ? ArenaPuzzles::GetEffort(Layout.Puzzles[Puzzle].Spec, Params.PuzzleEfforts) : 0;
+		const bool bSolvable = Layout.Puzzles.IsValidIndex(Puzzle) && !ArenaPuzzles::HasNoTriggers(Layout.Puzzles[Puzzle].Spec);
+		return bSolvable ? ArenaPuzzles::GetEffort(Layout.Puzzles[Puzzle].Spec, Params.PuzzleEfforts) : 0;
 	}
 
 	/** The puzzle whose reward room is behind Door, INDEX_NONE if none. */

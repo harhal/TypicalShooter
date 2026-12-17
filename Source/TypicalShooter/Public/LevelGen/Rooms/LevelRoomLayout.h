@@ -116,6 +116,8 @@ struct TYPICALSHOOTER_API FLevelDoor
 	int32 DestructibleEffort = 1;
 	/** A way between zones around a big arena: a branch of the main route (TileStates R26). */
 	bool bBypass = false;
+	/** A door of the main route that a mechanism behind it powers from the start (TileStates R27, R30a). */
+	bool bHeldOpen = false;
 
 	FLevelCell GetOtherCell() const { return LevelCells::GetNeighbor(Cell, Dir); }
 	bool IsConnection() const { return State != ELevelDoorState::Broken; }
