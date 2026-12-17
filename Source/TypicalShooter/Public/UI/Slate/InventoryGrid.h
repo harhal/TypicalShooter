@@ -10,7 +10,6 @@
 #include "UI/ItemsContainer/ItemsContainer_View.h"
 #include "UI/PowerGrid/PowerGridDisplay.h"
 #include "UI/Style/HudColors.h"
-#include "UI/Style/HudColors.h"
 #include "Widgets/SCompoundWidget.h"
 
 class SHhGridPanel;
@@ -148,6 +147,9 @@ public:
 	void SetDestroyProgress(const FGuid& SlotGuid, float Progress);
 	float GetDestroyProgress() const { return DestroyProgress; }
 
+	/** Fill behind the item: the highlight, else a faint one that tells open cells from locked ones. */
+	FLinearColor GetCellFill(const FHhAxialCoord& Location) const;
+
 	EInventoryCellHighlight GetCellHighlight(const FHhAxialCoord& Location) const;
 
 	// SWidget
@@ -167,7 +169,7 @@ public:
 
 private:
 	void RebuildCells();
-	FSlateColor GetHighlightColor(FHhAxialCoord Location) const;
+	FSlateColor GetFillColor(FHhAxialCoord Location) const { return GetCellFill(Location); }
 	FHhAxialCoord GetCoordUnderCursor(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) const;
 	/** Power grid over the items: links, open faces, slot marks, power labels (R16). Returns the last layer used. */
 	int32 PaintPowerGrid(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;

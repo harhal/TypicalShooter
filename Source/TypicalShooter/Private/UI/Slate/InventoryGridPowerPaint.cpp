@@ -7,15 +7,12 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
+#include "UI/InventoryCellMetrics.h"
 #include "UI/PowerGrid/PowerGridTrace.h"
 #include "UI/Slate/PowerGridOverlay.h"
-#include "UI/Style/HudStyle.h"
 
 namespace InventoryGridPowerPaint
 {
-	constexpr float TraceThickness = 2.f;
-	constexpr float PadSize = 4.f;
-
 	void DrawText(FSlateWindowElementList& Elements, const int32 Layer, const FGeometry& Geometry, const FText& Text,
 		const FSlateFontInfo& Font, const FVector2D& Center, const FLinearColor& Color)
 	{
@@ -26,7 +23,7 @@ namespace InventoryGridPowerPaint
 	}
 
 	void DrawPad(FSlateWindowElementList& Elements, const int32 Layer, const FGeometry& Geometry, const FVector2D& Center,
-		const FLinearColor& Color)
+		const float PadSize, const FLinearColor& Color)
 	{
 		const FVector2D Size(PadSize, PadSize);
 		FSlateDrawElement::MakeBox(Elements, Layer, Geometry.ToPaintGeometry(Size, FSlateLayoutTransform(Center - Size * 0.5f)),
@@ -35,12 +32,12 @@ namespace InventoryGridPowerPaint
 
 	/** A PCB track between two neighbouring cells beside the spokes (U2): whole-pixel polyline (no anti-aliasing), a pad at each end. */
 	void DrawTrace(FSlateWindowElementList& Elements, const int32 Layer, const FGeometry& Geometry,
-		const FVector2D& FromCenter, const FVector2D& ToCenter, const FLinearColor& Color)
+		const FVector2D& FromCenter, const FVector2D& ToCenter, const FInventoryCellMetrics& Metrics, const FLinearColor& Color)
 	{
 		const TArray<FVector2D> Points = PowerGridTrace::RouteBeside(FromCenter, ToCenter);
-		FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(), Points, ESlateDrawEffect::None, Color, false, TraceThickness);
-		DrawPad(Elements, Layer, Geometry, Points[0], Color);
-		DrawPad(Elements, Layer, Geometry, Points.Last(), Color);
+		FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(), Points, ESlateDrawEffect::None, Color, false, Metrics.GetLineThickness());
+		DrawPad(Elements, Layer, Geometry, Points[0], Metrics.GetPadSize(), Color);
+		DrawPad(Elements, Layer, Geometry, Points.Last(), Metrics.GetPadSize(), Color);
 	}
 }
 
@@ -70,22 +67,23 @@ int32 SInventoryGrid::PaintPowerGrid(const FGeometry& Geometry, FSlateWindowElem
 	{
 		return LayerId;
 	}
+	const FInventoryCellMetrics Metrics(HexSize);
 	const FVector2D Size = Geometry.GetLocalSize();
 	auto Center = [this, &Size](const FHhAxialCoord& Coord) { return PowerGridOverlay::GetCellCenter(Coord, HexSize, Size); };
 
 	for (const FPowerLinkDisplay& Link : PowerGrid.Links)
 	{
-		DrawTrace(OutDrawElements, LayerId, Geometry, Center(Link.From), Center(Link.To),
+		DrawTrace(OutDrawElements, LayerId, Geometry, Center(Link.From), Center(Link.To), Metrics,
 			Link.bPowered ? PowerGridOverlay::PoweredColor() : PowerGridOverlay::UnpoweredColor());
 	}
 
-	const FSlateFontInfo Font = HudStyle::Font(EHudFont::Tiny);
+	const FSlateFontInfo Font = Metrics.GetLabelFont();
 	for (const FPowerCellDisplay& Cell : PowerGrid.Cells)
 	{
 		// Open faces are drawn by the item's own underlay (SInventoryGridItem), under its icon.
 		const FLinearColor Color = Cell.bPowered ? PowerGridOverlay::PoweredColor() : PowerGridOverlay::UnpoweredColor();
 		DrawText(OutDrawElements, LayerId + 1, Geometry, PowerGridOverlay::GetPowerLabel(Cell), Font,
-			Center(Cell.Location) + FVector2D(0.f, HexSize * 0.15f), Color); // above the item name
+			Center(Cell.Location) + FVector2D(0.f, Metrics.GetLabelOffset()), Color);
 	}
 
 	if (PowerGrid.bShowSlots)
@@ -94,7 +92,7 @@ int32 SInventoryGrid::PaintPowerGrid(const FGeometry& Geometry, FSlateWindowElem
 		{
 			const FHhAxialCoord Location = ReceiverSlots::GetLocation(Slot);
 			DrawText(OutDrawElements, LayerId + 1, Geometry, PowerGridOverlay::GetSlotLabel(Location), Font,
-				Center(Location) - FVector2D(0.f, HexSize * 0.5f), PowerGridOverlay::SlotColor());
+				Center(Location) - FVector2D(0.f, Metrics.GetLabelOffset()), PowerGridOverlay::SlotColor());
 		}
 	}
 	return LayerId + 1;

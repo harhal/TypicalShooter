@@ -62,7 +62,7 @@
 - [x] S6. Серверное уничтожение предмета (R-S11) — тест: `Inventory.Core.DestroyItem`
 - [x] S7. Удержание Delete / R3 и индикатор (R-S11) — тест: `Inventory.UI.HoldToDestroy`
 - [x] S8. Сетка на максимальный радиус с заблокированными кольцами, вписанная в экран (R-S2) — тесты: `Inventory.UI.GridFit`, `Inventory.UI.LockedRings`
-- [ ] S9. Клетка без имени, масштаб подписей, открытые клетки заметнее заблокированных (R-S3) — тест: `Inventory.UI.CellReadability`
+- [x] S9. Клетка без имени, масштаб подписей, открытые клетки заметнее заблокированных (R-S3) — тест: `Inventory.UI.CellReadability`
 - [ ] S10. Статы: модель, презентер, вид (R-S5) — тест: `Inventory.UI.CharacterStats`
 - [ ] S11. Превью персонажа (R-S4) — тест: `Inventory.UI.CharacterPreview`
 - [ ] S12. Новый экран с панелями в углах сетки, зона Destroy, подключение в `BP_HUD`, скрытие боевого HUD (R-S1, R-S5, R-S11) — тест: `Inventory.ScreenLayout`
@@ -169,8 +169,10 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 ```
 - `UItemsContainer_Presenter::CreatePresenter(Model)` → `UInventoryGridWidget::AssignPresenter`, либо
   `UInventoryGridWidget::bShowOwningPawnInventory` (сетка следует за инвентарём пешки).
-- `SInventoryGrid` рисует фоновые клетки и круглую подсветку (приоритет: цель drop → выбранный → курсор → наведение
-  мыши), сам обрабатывает мышь: hover, click, drag & drop (`FInventoryItemDragDropOp`).
+- `SInventoryGrid` рисует фоновые клетки (у открытых слабая заливка, у заблокированных только бледный контур и замок) и
+  круглую подсветку (приоритет: цель drop → выбранный → курсор → наведение мыши), сам обрабатывает мышь: hover, click, drag & drop (`FInventoryItemDragDropOp`).
+- Размеры внутри клетки (иконка, подписи, рамка, дорожки) — доли гекса, `FInventoryCellMetrics`; имени предмета в клетке
+  нет, оно в описании.
 - Hover / выбор / курсор общие для всех сеток через `UInventoryUISubsystem` (local player subsystem);
   `UInventoryGridWidget::SyncSelection` переносит их на Slate-сетку.
 - `UInventoryItemInfoWidget` (в `BP_ItemInfo`) показывает отображаемый предмет.

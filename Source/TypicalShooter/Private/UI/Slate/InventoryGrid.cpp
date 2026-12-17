@@ -45,7 +45,7 @@ TSharedPtr<SWidget> FInventoryItemDragDropOp::GetDefaultDecorator() const
 
 namespace
 {
-	constexpr float LockedCellOpacity = 0.35f;
+	constexpr float LockedCellOpacity = 0.25f;
 }
 
 BEGIN_SLATE_FUNCTION_BUILD_OPTIMIZATION
@@ -101,6 +101,10 @@ void SInventoryGrid::SetHexSize(const float InHexSize)
 	HighlightBrush = FSlateRoundedBoxBrush(FLinearColor::White, 0.75f * HexSize);
 	CellsPanel->SetHexSize(HexSize);
 	ItemsPanel->SetHexSize(HexSize);
+	for (const TPair<FGuid, TSharedRef<SInventoryGridItem>>& Pair : ItemWidgets)
+	{
+		Pair.Value->SetHexSize(HexSize);
+	}
 	RebuildCells();
 }
 
@@ -142,7 +146,7 @@ void SInventoryGrid::RebuildCells()
 			[
 				SNew(SImage)
 				.Image(&HighlightBrush)
-				.ColorAndOpacity(TAttribute<FSlateColor>::CreateSP(this, &SInventoryGrid::GetHighlightColor, Coord))
+				.ColorAndOpacity(TAttribute<FSlateColor>::CreateSP(this, &SInventoryGrid::GetFillColor, Coord))
 			]
 
 			+ SOverlay::Slot()
@@ -162,7 +166,7 @@ bool SInventoryGrid::IsInGrid(const FHhAxialCoord& Location) const
 
 FGuid SInventoryGrid::AddInventoryItem(UInventoryItem_Presenter* Item, const FHhAxialCoord& Location)
 {
-	const TSharedRef<SInventoryGridItem> ItemWidget = SNew(SInventoryGridItem);
+	const TSharedRef<SInventoryGridItem> ItemWidget = SNew(SInventoryGridItem).HexSize(HexSize);
 	ItemsPanel->AddSlot(Location)
 	[
 		ItemWidget
@@ -363,7 +367,7 @@ EInventoryCellHighlight SInventoryGrid::GetCellHighlight(const FHhAxialCoord& Lo
 	return EInventoryCellHighlight::None;
 }
 
-FSlateColor SInventoryGrid::GetHighlightColor(const FHhAxialCoord Location) const
+FLinearColor SInventoryGrid::GetCellFill(const FHhAxialCoord& Location) const
 {
 	switch (GetCellHighlight(Location))
 	{
@@ -376,7 +380,7 @@ FSlateColor SInventoryGrid::GetHighlightColor(const FHhAxialCoord Location) cons
 	case EInventoryCellHighlight::Hovered:
 		return HoveredCellColor;
 	default:
-		return FLinearColor::Transparent;
+		return IsInGrid(Location) ? HudColors::ForGrid().Open : FLinearColor::Transparent;
 	}
 }
 

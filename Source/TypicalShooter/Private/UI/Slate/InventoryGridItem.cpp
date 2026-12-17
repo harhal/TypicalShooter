@@ -3,16 +3,15 @@
 
 #include "UI/Slate/InventoryGridItem.h"
 
-#include "UI/Style/HudStyle.h"
+#include "UI/InventoryCellMetrics.h"
 
 #include "Rendering/DrawElements.h"
 #include "SlateOptMacros.h"
 #include "Styling/CoreStyle.h"
 #include "UI/Slate/PowerGridOverlay.h"
 #include "Widgets/Images/SImage.h"
-#include "Widgets/SOverlay.h"
+#include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScaleBox.h"
-#include "Widgets/Text/STextBlock.h"
 
 BEGIN_SLATE_FUNCTION_BUILD_OPTIMIZATION
 
@@ -20,17 +19,17 @@ void SInventoryGridItem::Construct(const FArguments& InArgs)
 {
 	SetVisibility(EVisibility::HitTestInvisible);
 
-	// The slot is the hex's bounding box; keep the content inside the hex. The icon sits in the centre, over the
-	// underlay (LootGeneration R11); the name stays at the bottom.
-	ChildSlot
-	.Padding(FMargin(12.f, 14.f))
-	[
-		SNew(SOverlay)
+	HexSize = InArgs._HexSize;
 
-		+ SOverlay::Slot()
-		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Center)
-		.Padding(TAttribute<FMargin>::CreateLambda([this]() { return FMargin(Underlay ? 16.f : 4.f); })) // power items: small icon, face spokes visible
+	// The slot is the hex's bounding box; the icon sits in its centre, over the underlay (LootGeneration R11).
+	const TAttribute<FOptionalSize> Side = TAttribute<FOptionalSize>::CreateLambda([this]() { return FOptionalSize(GetIconSize()); });
+	ChildSlot
+	.HAlign(HAlign_Center)
+	.VAlign(VAlign_Center)
+	[
+		SNew(SBox)
+		.WidthOverride(Side)
+		.HeightOverride(Side)
 		[
 			SNew(SScaleBox)
 			.Stretch(EStretch::ScaleToFit)
@@ -38,18 +37,6 @@ void SInventoryGridItem::Construct(const FArguments& InArgs)
 				SAssignNew(IconBrushWidget, SImage)
 				.Image(&IconBrush)
 			]
-		]
-
-		+ SOverlay::Slot()
-		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Bottom)
-		[
-			SAssignNew(NameTextBlock, STextBlock)
-			.Font(HudStyle::Font(EHudFont::Tiny))
-			.ColorAndOpacity(HudStyle::Color(EHudColor::Text))
-			.ShadowOffset(FVector2D(1.f, 1.f))
-			.Clipping(EWidgetClipping::ClipToBounds)
-			.Text(FText::GetEmpty())
 		]
 	];
 }
@@ -63,9 +50,15 @@ void SInventoryGridItem::SetIcon(const FSlateBrush& InIconBrush)
 	IconBrushWidget->SetVisibility(IconBrush.GetResourceObject() ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
 }
 
-void SInventoryGridItem::SetName(const FText& InName)
+void SInventoryGridItem::SetHexSize(const float InHexSize)
 {
-	NameTextBlock->SetText(InName);
+	HexSize = InHexSize;
+	Invalidate(EInvalidateWidgetReason::Layout);
+}
+
+float SInventoryGridItem::GetIconSize() const
+{
+	return FInventoryCellMetrics(HexSize).GetIconSize(Underlay.IsSet());
 }
 
 void SInventoryGridItem::SetDescription(const FText& InDescription)
@@ -95,7 +88,6 @@ void SInventoryGridItem::SetUnderlay(const TOptional<FItemUnderlay>& InUnderlay)
 
 namespace InventoryGridItemPaint
 {
-	constexpr float FrameThickness = 2.f;
 	/** Spoke width as a fraction of the hex size: thin like a circuit board track (HUD style R5). */
 	constexpr float SpokeWidth = 0.1f;
 
@@ -147,6 +139,7 @@ int32 SInventoryGridItem::OnPaint(const FPaintArgs& Args, const FGeometry& Allot
 	}
 	if (FrameColor)
 	{
+		const float FrameThickness = FInventoryCellMetrics(HexSize).GetLineThickness();
 		FSlateDrawElement::MakeLines(OutDrawElements, LayerId, AllottedGeometry.ToPaintGeometry(),
 			HexOutline(AllottedGeometry.GetLocalSize(), FrameThickness), ESlateDrawEffect::None, *FrameColor, true, FrameThickness);
 	}
