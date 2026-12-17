@@ -63,7 +63,7 @@
 - [x] S7. Удержание Delete / R3 и индикатор (R-S11) — тест: `Inventory.UI.HoldToDestroy`
 - [x] S8. Сетка на максимальный радиус с заблокированными кольцами, вписанная в экран (R-S2) — тесты: `Inventory.UI.GridFit`, `Inventory.UI.LockedRings`
 - [x] S9. Клетка без имени, масштаб подписей, открытые клетки заметнее заблокированных (R-S3) — тест: `Inventory.UI.CellReadability`
-- [ ] S10. Статы: модель, презентер, вид (R-S5) — тест: `Inventory.UI.CharacterStats`
+- [x] S10. Статы: модель, презентер, вид (R-S5) — тест: `Inventory.UI.CharacterStats`
 - [ ] S11. Превью персонажа (R-S4) — тест: `Inventory.UI.CharacterPreview`
 - [ ] S12. Новый экран с панелями в углах сетки, зона Destroy, подключение в `BP_HUD`, скрытие боевого HUD (R-S1, R-S5, R-S11) — тест: `Inventory.ScreenLayout`
 - [ ] S13. Подсказки клавиш (R-S12) — тест: `Inventory.UI.KeyHints`
@@ -176,6 +176,9 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 - Hover / выбор / курсор общие для всех сеток через `UInventoryUISubsystem` (local player subsystem);
   `UInventoryGridWidget::SyncSelection` переносит их на Slate-сетку.
 - `UInventoryItemInfoWidget` (в `BP_ItemInfo`) показывает отображаемый предмет.
+- Статы персонажа (`UI/CharacterSheet/`): модель `ICharacterStats_Model` (`UCharacterStatsStatusComponent` на персонаже,
+  слушает атрибуты здоровья и `UCharacterStatsAttributeSet`) → `UCharacterStats_Presenter` → `SCharacterStatsPanel`;
+  строки по группам General / Weapon / Grenade / Shield собирает `CharacterSheetRows`, нулевые приглушены.
 - Редкость ([LootGeneration.md](LootGeneration.md), R10): `IInventoryItem_Model::GetItemRarity` (у `UInventoryItem` —
   из `FLootOrigin_ItemFragment`) → `IInventoryItem_View::SetRarity`. `SInventoryGridItem` рисует гекс-рамку цветом
   редкости; `SInventoryItemInfo` красит имя и показывает строку с названием редкости. Без редкости — как раньше.
@@ -210,6 +213,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   крайней сеткой и вверх / вниз — не уходит),
   A: выбор / перенос / обмен / между инвентарями, B, подсветка курсора
   ([InventoryCursorTest.cpp](../../Source/TypicalShooter/Private/Tests/InventoryCursorTest.cpp)).
+- `TypicalShooter.Inventory.UI.CharacterStats` — группы и формат строк, приглушённые нули, обновление по событию атрибута.
 - `TypicalShooter.Inventory.UIFlow` (PIE, [InventoryUIFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp)):
   клавиши подаются через `UGameViewportClient::InputKey` (Enhanced Input проверяется, фокус ОС → Slate — нет).
   Tab, E у контейнера, перенос, Take / Take All, отказ сервера для дальнего контейнера; геймпад: X, D-pad
