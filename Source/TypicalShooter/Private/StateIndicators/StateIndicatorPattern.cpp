@@ -6,7 +6,8 @@ TArray<EArenaLampState> StateIndicatorPattern::GetLamps(const EStateIndicator St
 	switch (State)
 	{
 	case EStateIndicator::Working: return { L::On, L::On, L::On };
-	case EStateIndicator::Fight: return { L::Blinking, L::Blinking, L::Blinking };
+	case EStateIndicator::Fight:
+	case EStateIndicator::Waiting: return { L::Blinking, L::Blinking, L::Blinking };
 	case EStateIndicator::NoPower: return { L::Off, L::On, L::Off };
 	case EStateIndicator::Broken: return { L::On, L::Off, L::On };
 	default: return {};
@@ -37,5 +38,5 @@ bool StateIndicatorPattern::IsLit(const EStateIndicator State, const int32 Index
 
 bool StateIndicatorPattern::IsAnimated(const EStateIndicator State)
 {
-	return State == EStateIndicator::Fight || State == EStateIndicator::Broken;
+	return State == EStateIndicator::Fight || State == EStateIndicator::Waiting || State == EStateIndicator::Broken;
 }

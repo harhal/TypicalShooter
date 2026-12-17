@@ -80,6 +80,9 @@ public:
 	/** Powered (its puzzle solved), it calls the cab with the boss; the cab at the door, it powers the door (TileStates R20, R21). */
 	ULevelStateComponent* GetStates() const { return States; }
 
+	/** Powers the exit for good once the boss is beaten (TileStates R18). */
+	ULevelStateComponent* GetBossPower() const { return BossPower; }
+
 	/** Lamp row in the elevator, facing its door (StateIndicators R6). */
 	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
 
@@ -110,6 +113,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Bonus Elevator")
 	TObjectPtr<ULevelStateComponent> States;
+
+	UPROPERTY(VisibleAnywhere, Category = "Bonus Elevator")
+	TObjectPtr<ULevelStateComponent> BossPower;
 
 	UPROPERTY(Transient)
 	TObjectPtr<AItemsContainer> RewardContainer;

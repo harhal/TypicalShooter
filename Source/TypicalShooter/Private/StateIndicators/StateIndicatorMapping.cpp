@@ -23,9 +23,9 @@ EStateIndicator StateIndicatorMapping::ForShopOffer(const bool bSold)
 	return bSold ? EStateIndicator::Working : EStateIndicator::NoPower;
 }
 
-EStateIndicator StateIndicatorMapping::ForExit(const bool bOpen, const bool bWaiting)
+EStateIndicator StateIndicatorMapping::ForExit(const ETileState State, const bool bWaiting)
 {
-	return !bOpen ? EStateIndicator::Fight : bWaiting ? EStateIndicator::NoPower : EStateIndicator::Working;
+	return State == ETileState::Ready && bWaiting ? EStateIndicator::Waiting : ForState(State);
 }
 
 EStateIndicator StateIndicatorMapping::ForBonusElevator(const ELevelBonusElevatorState State)

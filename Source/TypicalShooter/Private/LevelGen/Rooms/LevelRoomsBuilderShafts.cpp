@@ -99,7 +99,8 @@ bool ALevelRoomsBuilder::AreAllPlayersAtExit(const int32 ExitIndex) const
 void ALevelRoomsBuilder::TryDepartPendingExit()
 {
 	ALevelExit* Exit = Exits.IsValidIndex(PendingExit) ? Exits[PendingExit].Get() : nullptr;
-	if (!AreAllPlayersAtExit(PendingExit))
+	// A fight may have sealed the exit meanwhile (TileStates R22).
+	if (!AreAllPlayersAtExit(PendingExit) || (IsValid(Exit) && !Exit->IsOpen()))
 	{
 		if (IsValid(Exit))
 		{

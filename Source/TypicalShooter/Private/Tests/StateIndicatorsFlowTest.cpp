@@ -75,7 +75,7 @@ namespace StateIndicatorsFlowTest
 		}
 		if (const ALevelExit* Exit = Cast<ALevelExit>(&Actor))
 		{
-			return StateIndicatorMapping::ForExit(Exit->IsOpen());
+			return StateIndicatorMapping::ForExit(Exit->GetStates()->GetState(), Exit->IsWaiting());
 		}
 		if (const ALevelBonusElevator* Elevator = Cast<ALevelBonusElevator>(&Actor))
 		{

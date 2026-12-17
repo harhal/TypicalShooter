@@ -1,5 +1,5 @@
-// Exit of a generated level (LevelGeneration R16): a door in an exit gate, closed until the level's waves are cleared,
-// leading to the level of NextParams. Using an open exit (server) fires the used delegate; the builder rebuilds.
+// Exit of a generated level (LevelGeneration R16): a door in an exit gate leading to the level of NextParams. Using a ready
+// exit (TileStates R16, server) fires the used delegate; the builder rebuilds.
 
 #pragma once
 
@@ -11,6 +11,7 @@
 #include "LevelExit.generated.h"
 
 class UExitHologramComponent;
+class ULevelStateComponent;
 class UStateIndicatorComponent;
 class UMaterialInterface;
 class USphereComponent;
@@ -43,10 +44,6 @@ public:
 	void SetNextParams(const FLevelParams& Params);
 	const FLevelParams& GetNextParams() const { return NextParams; }
 
-	/** Server: opens the exit (replicated). */
-	UFUNCTION(BlueprintCallable, Category = "Exit")
-	void Open();
-
 	/** The container a boss's reward lies in (BiomeSettings R17). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
 	TSoftClassPtr<AItemsContainer> RewardContainerClass;
@@ -55,11 +52,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
 	FVector RewardOffset = FVector(-250.f, 180.f, 0.f);
 
-	/** Server: the boss is beaten - gives the reward's container out, then opens. */
-	AItemsContainer* GiveRewardAndOpen(const FLevelRewardSettings& Settings);
+	/** Server: the boss is beaten - gives the reward's container out. */
+	AItemsContainer* GiveReward(const FLevelRewardSettings& Settings);
 
+	/** Ready: can be used. */
 	UFUNCTION(BlueprintPure, Category = "Exit")
-	bool IsOpen() const { return bOpen; }
+	bool IsOpen() const;
 
 	/** Used, but its cab waits for every player to step in (LevelGenerationRules A4c). */
 	bool IsWaiting() const { return bWaiting; }
@@ -67,6 +65,9 @@ public:
 	void SetWaiting(bool bInWaiting);
 
 	FOnLevelExitUsed& GetUsedDelegate() { return Used; }
+
+	/** Ready without a source; a bonus elevator's is powered by its beaten boss, a fight in its room seals it (TileStates R16-R18, R22). */
+	ULevelStateComponent* GetStates() const { return States; }
 
 	/** Sign over the door: destination and state, in the destination biome's colour (R16). */
 	UTextRenderComponent* GetSign() const { return Sign; }
@@ -81,17 +82,18 @@ public:
 	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
 
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Enter; }
-	/** Server: an open exit fires the used delegate; a closed one does nothing. */
+	/** Server: a ready exit fires the used delegate; another does nothing. */
 	virtual void Interact_Implementation(EInteractionType InteractionType) override;
-	/** "<biome> · <reward>", with "(locked)" while closed. */
+	/** "<biome> · <reward>", with the state unless ready. */
 	virtual FText GetInteractionName_Implementation() const override;
 
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
+	virtual void BeginPlay() override;
 
 private:
 	UFUNCTION()
-	void OnRep_Open();
+	void OnRep_Waiting();
 	UFUNCTION()
 	void OnRep_NextParams();
 	void UpdateSign();
@@ -116,13 +118,13 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Exit")
 	TObjectPtr<UStateIndicatorComponent> Lamps;
 
+	UPROPERTY(VisibleAnywhere, Category = "Exit")
+	TObjectPtr<ULevelStateComponent> States;
+
 	UPROPERTY(ReplicatedUsing = OnRep_NextParams)
 	FLevelParams NextParams;
 
-	UPROPERTY(ReplicatedUsing = OnRep_Open)
-	bool bOpen = false;
-
-	UPROPERTY(ReplicatedUsing = OnRep_Open)
+	UPROPERTY(ReplicatedUsing = OnRep_Waiting)
 	bool bWaiting = false;
 
 	FOnLevelExitUsed Used;

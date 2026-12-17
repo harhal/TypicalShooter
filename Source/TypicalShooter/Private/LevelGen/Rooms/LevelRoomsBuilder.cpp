@@ -27,6 +27,7 @@
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
@@ -233,15 +234,17 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 void ALevelRoomsBuilder::SetUpExits()
 {
 	const TArray<FLevelParams> Options = GetExitOptions();
-	if (ALevelExit* Main = SpawnExit(Layout.MainExit, Options[0]))
-	{
-		Main->Open();
-	}
+	SpawnExit(Layout.MainExit, Options[0]);
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBonusElevators"));
 	for (int32 Index = 0; Index < Layout.BonusElevators.Num(); ++Index)
 	{
 		const FLevelBonusElevator& Spot = Layout.BonusElevators[Index];
-		SetUpBonusElevator(Spot, SpawnExit(Spot.Block, Options[(Index + 1) % Options.Num()]), Random);
+		ALevelExit* Exit = SpawnExit(Spot.Block, Options[(Index + 1) % Options.Num()]);
+		if (Exit)
+		{
+			Exit->GetStates()->SetNeedsPower(true); // its boss's (TileStates R18)
+		}
+		SetUpBonusElevator(Spot, Exit, Random);
 	}
 }
 

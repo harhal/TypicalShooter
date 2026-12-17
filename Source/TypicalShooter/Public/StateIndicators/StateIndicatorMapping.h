@@ -14,8 +14,8 @@ namespace StateIndicatorMapping
 	/** A ready door that stays open has nothing to show (Hidden). */
 	TYPICALSHOOTER_API EStateIndicator ForDoor(ETileState State, bool bStaysOpen);
 	TYPICALSHOOTER_API EStateIndicator ForShopOffer(bool bSold);
-	/** An exit stays closed until the level's waves are cleared; used, its cab waits for every player: NoPower. */
-	TYPICALSHOOTER_API EStateIndicator ForExit(bool bOpen, bool bWaiting = false);
+	/** A ready exit that was used waits for every player: Waiting (TileStates R19). */
+	TYPICALSHOOTER_API EStateIndicator ForExit(ETileState State, bool bWaiting);
 	/** Waiting for its puzzle: Hidden (the puzzle's progress row shows it). */
 	TYPICALSHOOTER_API EStateIndicator ForBonusElevator(ELevelBonusElevatorState State);
 }

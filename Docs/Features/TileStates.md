@@ -170,7 +170,7 @@
 - [x] 6. Триггеры и головоломка — источники (R8–R10) — тест: `TypicalShooter.TileStates.Puzzle`
 - [x] 6′. Лампы питания в самих элементах вместо слота `Lamps`, лазер засчитанного триггера (R38b–R38e) — тест:
   `TypicalShooter.TileStates.TriggerBeam`
-- [ ] 6a. Выход: состояния, ожидание игроков, лампы (R16–R19) — тест: `TypicalShooter.TileStates.Exit`
+- [x] 6a. Выход: состояния, ожидание игроков, лампы (R16–R19) — тест: `TypicalShooter.TileStates.Exit`
 - [ ] 6b. Бонусный лифт как цепочка питания (R20–R22) — тест: `TypicalShooter.TileStates.BonusElevator`
 - [ ] 6c. Предложение магазина и точка награды (R23, R24) — тест: `TypicalShooter.TileStates.ShopAndReward`
 - [ ] 7. Выбор тайлов по состояниям и проверка стиля (R13) — тест: `TypicalShooter.TileStates.Pick`
@@ -219,12 +219,14 @@
 - **Лазер триггера**: ряд на каждой машине слушает триггеры своих головоломок и при засчитывании стреляет `ALevelPowerBeam` от
   корпуса триггера к загорающейся лампе на `BeamTime` (1 с). Засчитанное до привязки и сброс по таймеру лазера не дают.
 - **Дверь бонусного лифта** питает сам лифт, когда кабина приехала.
+- **Выход** (`LevelGen/LevelExit.h`): состояние вместо «открыт / закрыт»; без источника он «Готова» (главный выход). Выход
+  бонусного лифта питает победа над боссом (`ALevelBonusElevator::GetBossPower`). Ожидание игроков — отдельный признак
+  (`SetWaiting`), лампы `EStateIndicator::Waiting`; кабина не уедет, пока выход запечатан.
 
 Что есть сейчас и будет заменено:
 - `ALevelDoor` (`LevelGen/Rooms/LevelDoor.h`): роль `ELevelDoorState` и флаги `bArenaLocked`, `bUnsealed`, `bDestructible`.
   Распечатанная дверь сейчас обратно не закрывается.
-- Свои способы у каждого объекта: `ALevelDoor::Unseal`, `ALevelBonusElevator::Unlock`, `ALevelExit::Open`,
-  `ULevelRewardPointComponent::Activate`.
+- Свои способы у каждого объекта: `ALevelDoor::Unseal`, `ULevelRewardPointComponent::Activate`.
 - Лампы (`StateIndicatorMapping`) уже показывают близкий набор: `Working`, `NoPower`, `Fight`, `Broken`.
 - Шаги редкости: `FLevelRoomsParams::RaritySteps` в профиле раскладки, расчёт — `LevelRewardRarity`.
 
@@ -240,6 +242,7 @@
   лазер идёт к её цели, питание вызывает бонусный лифт.
 - `TypicalShooter.TileStates.PowerLamps` — лампы на стороне источника, механизм — одна лампа, без источников ряда нет.
 - `TypicalShooter.TileStates.TriggerBeam` — лазер от триггера к его лампе, гаснет сам, при сбросе и до привязки его нет.
+- `TypicalShooter.TileStates.Exit` — готов без источника, бой запечатывает, источник босса, ожидание игроков не меняет состояние.
 
 ## Ограничения и грабли
 - Подиумы и ядра с точками награды не реплицируются, поэтому их источники реплицирует сборщик

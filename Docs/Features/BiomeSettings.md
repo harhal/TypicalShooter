@@ -378,7 +378,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `LevelRewards::SpawnContainer`. Ревард поинт (`ULevelRewardPointComponent`: `ContainerClass`, виртуальный `Activate` —
   один раз, событие `OnActivated`) стоит в префабе тайла `RewardPoint` или ядра; строитель находит точку награды
   (`GetRewardPoint`), арена активирует её (`ALevelArena::ActivateReward`). Нет точки — нет награды (предупреждение).
-  Награду босса выдаёт выход бонусного лифта: `ALevelExit::GiveRewardAndOpen` (`RewardContainerClass`, `RewardOffset`
+  Награду босса выдаёт выход бонусного лифта: `ALevelExit::GiveReward` (`RewardContainerClass`, `RewardOffset`
   — сбоку от двери), затем он открыт. Уровень лута вне забега —
   `ULevelGenSettings::DefaultLootLevel` (`ALevelRoomsBuilder::GetLootLevel`).
 - Противники боя — ассет `ULevelEncounter` (`LevelGen/Rooms/LevelEncounter.h`): пул `FLevelEncounterEnemy`, число волн,

@@ -25,6 +25,7 @@ ALevelBonusElevator::ALevelBonusElevator()
 	Lamps->SetRelativeLocation(FVector(0.f, 0.f, LampHeight));
 	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
 	States->SupportedStates = TileStates::MakeStates({ETileState::AwaitingPower});
+	BossPower = CreateDefaultSubobject<ULevelStateComponent>(TEXT("BossPower"));
 }
 
 void ALevelBonusElevator::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -63,6 +64,10 @@ void ALevelBonusElevator::BeginPlay()
 	if (HasAuthority())
 	{
 		FaceDoor();
+		if (IsValid(Exit))
+		{
+			Exit->GetStates()->AddSource(BossPower);
+		}
 		States->SetNeedsPower(true);
 		States->GetStateChangedDelegate().AddWeakLambda(this, [this](const ULevelStateComponent* Changed)
 		{
@@ -148,9 +153,10 @@ void ALevelBonusElevator::OpenElevator()
 	SetState(ELevelBonusElevatorState::Open);
 	if (IsValid(Exit))
 	{
-		RewardContainer = Exit->GiveRewardAndOpen({LootTable, LootLevel, Reward.Quality, Reward.Seed,
+		RewardContainer = Exit->GiveReward({LootTable, LootLevel, Reward.Quality, Reward.Seed,
 			NSLOCTEXT("TypicalShooter", "LevelBonusElevatorReward", "Boss reward")});
 	}
+	BossPower->SetPowering(true);
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss is dead, the elevator leads on"), *GetName());
 }
 

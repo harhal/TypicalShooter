@@ -31,8 +31,11 @@ bool FStateIndicatorsMappingTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Offer waits for payment"), M::ForShopOffer(false), S::NoPower);
 	TestEqual(TEXT("Sold offer"), M::ForShopOffer(true), S::Working);
 
-	TestEqual(TEXT("Closed exit"), M::ForExit(false), S::Fight);
-	TestEqual(TEXT("Open exit"), M::ForExit(true), S::Working);
+	TestEqual(TEXT("Sealed exit"), M::ForExit(T::Sealed, false), S::Fight);
+	TestEqual(TEXT("Exit without power"), M::ForExit(T::AwaitingPower, false), S::NoPower);
+	TestEqual(TEXT("Ready exit"), M::ForExit(T::Ready, false), S::Working);
+	TestEqual(TEXT("It waits for players"), M::ForExit(T::Ready, true), S::Waiting);
+	TestEqual(TEXT("Sealed while it waits"), M::ForExit(T::Sealed, true), S::Fight);
 
 	TestEqual(TEXT("Elevator waits for its puzzle"), M::ForBonusElevator(E::Waiting), S::Hidden);
 	TestEqual(TEXT("The cab brings the boss"), M::ForBonusElevator(E::Arriving), S::Working);

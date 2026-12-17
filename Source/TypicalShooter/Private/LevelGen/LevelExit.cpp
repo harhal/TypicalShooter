@@ -7,6 +7,7 @@
 #include "Engine/StaticMesh.h"
 #include "LevelGen/ExitHologramComponent.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "UI/Style/HudStyle.h"
@@ -27,6 +28,17 @@ namespace LevelExitText
 		return Params.RunLevelCount > 0
 			? FText::Format(INVTEXT("{0} · {1} / {2}"), Biome, FText::AsNumber(Params.RunLevelNumber), FText::AsNumber(Params.RunLevelCount))
 			: Biome;
+	}
+
+	/** The sign's last line. */
+	FText State(const ETileState State)
+	{
+		switch (State)
+		{
+		case ETileState::Sealed: return INVTEXT("SEALED");
+		case ETileState::AwaitingPower: return INVTEXT("NO POWER");
+		default: return INVTEXT("OPEN");
+		}
 	}
 }
 
@@ -71,6 +83,10 @@ ALevelExit::ALevelExit()
 	InteractionSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
 	InteractionSphere->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Overlap);
 
+	// Usable unless something is linked to it: the main exit from the start (TileStates R17).
+	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
+	States->SupportedStates = TileStates::MakeStates({ETileState::Sealed, ETileState::AwaitingPower});
+
 	RewardContainerClass = LevelRewards::GetDefaultContainerClass();
 	ClosedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
 	OpenMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
@@ -80,32 +96,35 @@ void ALevelExit::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ALevelExit, NextParams);
-	DOREPLIFETIME(ALevelExit, bOpen);
 	DOREPLIFETIME(ALevelExit, bWaiting);
 }
 
-void ALevelExit::Open()
+void ALevelExit::BeginPlay()
 {
-	if (!HasAuthority() || bOpen)
+	Super::BeginPlay();
+	States->GetStateChangedDelegate().AddWeakLambda(this, [this](const ULevelStateComponent*)
 	{
-		return;
-	}
-	bOpen = true;
+		UpdateDoor();
+		UpdateSign();
+		UE_LOG(LogTypicalShooter, Log, TEXT("%s: %s"), *GetName(), *GetInteractionName_Implementation().ToString());
+	});
 	UpdateDoor();
 	UpdateSign();
-	UE_LOG(LogTypicalShooter, Log, TEXT("%s opened: %s"), *GetName(), *GetInteractionName_Implementation().ToString());
 }
 
-AItemsContainer* ALevelExit::GiveRewardAndOpen(const FLevelRewardSettings& Settings)
+bool ALevelExit::IsOpen() const
 {
-	if (!HasAuthority() || bOpen)
+	return States->CanUse();
+}
+
+AItemsContainer* ALevelExit::GiveReward(const FLevelRewardSettings& Settings)
+{
+	if (!HasAuthority())
 	{
 		return nullptr;
 	}
 	const FTransform At(GetActorRotation(), GetActorTransform().TransformPosition(RewardOffset));
-	AItemsContainer* Container = LevelRewards::SpawnContainer(*this, RewardContainerClass, At, Settings);
-	Open();
-	return Container;
+	return LevelRewards::SpawnContainer(*this, RewardContainerClass, At, Settings);
 }
 
 void ALevelExit::Interact_Implementation(const EInteractionType InteractionType)
@@ -115,9 +134,9 @@ void ALevelExit::Interact_Implementation(const EInteractionType InteractionType)
 	{
 		return;
 	}
-	if (!bOpen)
+	if (!IsOpen())
 	{
-		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s is locked"), *GetName());
+		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s cannot be used now"), *GetName());
 		return;
 	}
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s used"), *GetName());
@@ -128,7 +147,7 @@ FText ALevelExit::GetInteractionName_Implementation() const
 {
 	const FText Biome = LevelExitText::Destination(NextParams, INVTEXT("Run complete"));
 	const FText Destination = NextParams.RewardName.IsEmpty() ? Biome : FText::Format(INVTEXT("{0} · {1}"), Biome, NextParams.RewardName);
-	return bOpen ? Destination : FText::Format(INVTEXT("{0} (locked)"), Destination);
+	return States->AddStateTo(Destination);
 }
 
 void ALevelExit::OnConstruction(const FTransform& Transform)
@@ -160,7 +179,7 @@ void ALevelExit::OnRep_NextParams()
 void ALevelExit::UpdateSign()
 {
 	const FText Biome = LevelExitText::Destination(NextParams, INVTEXT("RUN COMPLETE"));
-	const FText State = bOpen ? INVTEXT("OPEN") : INVTEXT("LOCKED");
+	const FText State = LevelExitText::State(States->GetState());
 	Sign->SetText(NextParams.RewardName.IsEmpty()
 		? FText::Format(INVTEXT("{0}\n[{1}]"), Biome, State)
 		: FText::Format(INVTEXT("{0}\n{1}\n[{2}]"), Biome, NextParams.RewardName, State));
@@ -180,14 +199,13 @@ void ALevelExit::SetWaiting(const bool bInWaiting)
 	}
 }
 
-void ALevelExit::OnRep_Open()
+void ALevelExit::OnRep_Waiting()
 {
 	UpdateDoor();
-	UpdateSign();
 }
 
 void ALevelExit::UpdateDoor()
 {
-	Door->SetMaterial(0, (bOpen ? OpenMaterial : ClosedMaterial).LoadSynchronous());
-	Lamps->SetState(StateIndicatorMapping::ForExit(bOpen, bWaiting));
+	Door->SetMaterial(0, (IsOpen() ? OpenMaterial : ClosedMaterial).LoadSynchronous());
+	Lamps->SetState(StateIndicatorMapping::ForExit(States->GetState(), bWaiting));
 }
