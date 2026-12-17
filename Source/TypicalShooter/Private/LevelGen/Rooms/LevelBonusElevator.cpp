@@ -50,6 +50,9 @@ void ALevelBonusElevator::FaceDoor()
 	{
 		const FVector ToDoor = Door->GetActorLocation() - GetActorLocation();
 		SetActorRotation(FRotator(0.f, ToDoor.Rotation().Yaw, 0.f));
+		// What powers the elevator points its laser at the door (TileStates R36).
+		States->LinkOffset = GetActorTransform().InverseTransformPosition(Door->GetStates()->GetLinkPoint());
+		Door->GetStates()->AddSource(States);
 	}
 }
 
@@ -103,10 +106,7 @@ void ALevelBonusElevator::CallCab()
 
 void ALevelBonusElevator::OnCabArrived()
 {
-	if (IsValid(Door))
-	{
-		Door->Unseal();
-	}
+	States->SetPowering(true);
 	Launch();
 	SetActorTickEnabled(State == ELevelBonusElevatorState::Arriving);
 }

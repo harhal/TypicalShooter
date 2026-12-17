@@ -9,6 +9,7 @@
 #include "LevelTilePointComponents.generated.h"
 
 class UArrowComponent;
+class ULevelPowerLampsComponent;
 class ULevelStateComponent;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnLevelRewardActivated, AItemsContainer*, Container);
@@ -53,6 +54,9 @@ public:
 
 	/** The point's state: awaits the power of its event (TileStates R24). Made on first use, server only: tiles do not replicate. */
 	ULevelStateComponent& GetStates();
+
+	/** The power lamps of its tile standing for it: a core has several points, each takes the nearest row; null without any. */
+	ULevelPowerLampsComponent* FindPowerLamps() const;
 	AItemsContainer* GetContainer() const { return Container; }
 
 	/** Server: after Activate, for the prefab's own effects. */

@@ -1,7 +1,7 @@
 // The live arena puzzle (ArenaPuzzles R5-R8): waits for its arena to be cleared, counts its triggers (a
 // timed one from the first counted trigger, reset on timeout), then plays its follow-up fight in the arena and is
-// solved: from then on it powers its targets (TileStates R8). Server logic; its progress replicates and drives a row of lamps along the actor's Y axis on every machine
-// (a UStateIndicatorComponent in progress mode, StateIndicators R3a).
+// solved: from then on it powers its targets (TileStates R8). Server logic; its progress replicates
+// and what it powers shows it with its power lamps (TileStates R38e): the puzzle draws nothing and only counts.
 
 #pragma once
 
@@ -16,8 +16,8 @@ class AArenaPuzzleTrigger;
 class ALevelArena;
 class ALevelMechanism;
 class ULevelStateComponent;
-class UStaticMeshComponent;
-class UStateIndicatorComponent;
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnArenaPuzzleProgress, class AArenaPuzzle*);
 
 UCLASS()
 class TYPICALSHOOTER_API AArenaPuzzle : public AActor
@@ -49,14 +49,6 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Puzzle")
 	TArray<FEnemyWave> FollowUpWaves;
 
-	/** Distance between lamp centres. */
-	UPROPERTY(EditAnywhere, Category = "Lamps", meta = (ClampMin = 0))
-	float LampSpacing = 40.f;
-
-	/** Lamp size (cube scale). Both go to the indicator at BeginPlay. */
-	UPROPERTY(EditAnywhere, Category = "Lamps")
-	FVector LampScale = FVector(0.2f);
-
 	EArenaPuzzleState GetState() const { return Progress.State; }
 	bool IsSolved() const { return Progress.State == EArenaPuzzleState::Solved; }
 	int32 GetTriggerCount() const;
@@ -64,8 +56,11 @@ public:
 	/** Seconds left of a running timer, 0 if none runs. */
 	float GetTimeLeft() const;
 	const FArenaPuzzleProgress& GetProgress() const { return Progress; }
-	const TArray<TObjectPtr<UStaticMeshComponent>>& GetLamps() const;
-	UStateIndicatorComponent* GetIndicator() const { return Indicator; }
+
+	/** Adds a lamp per trigger and for the follow-up: their states and blink intervals now (ArenaPuzzles R8). */
+	void AddLamps(TArray<EArenaLampState>& LampStates, TArray<float>& Intervals) const;
+	/** On every machine when the lamps have to change; every frame while a timer runs (the blink speeds up). */
+	FOnArenaPuzzleProgress& GetProgressChangedDelegate() { return ProgressChanged; }
 
 	/** Its triggers and mechanisms are its sources; solved, it powers its targets for good (TileStates R8, R9f). */
 	ULevelStateComponent* GetStates() const { return States; }
@@ -92,17 +87,15 @@ private:
 	float GetSyncedTime() const;
 	UFUNCTION()
 	void OnRep_Progress();
-	/** Pushes the lamp states and blink intervals to the indicator; ticks while a timer runs (the blink speeds up). */
-	void UpdateLamps();
+	/** Tells who shows the progress; ticks while a timer runs. */
+	void NotifyProgress();
 
 	UPROPERTY(ReplicatedUsing = OnRep_Progress)
 	FArenaPuzzleProgress Progress;
-
-	UPROPERTY(VisibleAnywhere, Category = "Lamps")
-	TObjectPtr<UStateIndicatorComponent> Indicator;
 
 	UPROPERTY(VisibleAnywhere, Category = "State")
 	TObjectPtr<ULevelStateComponent> States;
 
 	bool bFollowUpStarted = false;
+	FOnArenaPuzzleProgress ProgressChanged;
 };

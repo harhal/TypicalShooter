@@ -376,11 +376,12 @@ feature's doc and updated as they change; finished features are merged into `mai
   `PlanPuzzleSlots` + pure `PuzzleSlotPlanner` — doc `PuzzleSlots.md`): `AArenaTargetTrigger` (any hit),
   `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style,
   replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
-  the arena's decor (`SetTint`, slot objects of the block's set). Lamps and mechanisms stand only in slots too
-  (`FindLampPlace`, `PlaceDoorMechanisms`: doors, reward point tiles, cores; no slot = no puzzle / a broken bypass door).
+  the arena's decor (`SetTint`, slot objects of the block's set). Mechanisms stand only in slots too
+  (`PlaceDoorMechanisms`: doors, cores, tiles; no slot = a broken bypass door).
   Corridors have slots in chamfer niches (`ALevelGreyChamferNiche`, a `Chamfer` tile variant); walls and floors have none. `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
-  a follow-up fight runs in the arena; its lamp row (`ArenaPuzzleLamps`) shows the progress. Solved →
+  a follow-up fight runs in the arena; the power lamps of what it opens
+  (`ULevelPowerLampsComponent`: door, reward point tile, mechanism) show the progress, a counted trigger fires a laser at its lamp. Solved →
   its state component powers what it opens (reward point / reward room wall / bonus elevator, doc `TileStates.md`). Content by
   `-run=ApplyLevelGenContent` (`ApplyArenaPuzzlesContent.cpp`). Tests `TypicalShooter.ArenaPuzzles.*`, PIE `ArenaPuzzles.Flow`.
 - **Level structures** (`LevelGen/Rooms/`, `Shop/`, doc `Docs/Features/LevelStructures.md`): the rooms layout gains steps
@@ -399,7 +400,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `ULevelShopStyle` (an item from the biome `LootTable`, batteries, a soul). Tests `TypicalShooter.Shop.*`, `LevelRooms.*`, PIE `LevelStructures.Flow`.
 - **Level tiles** (`Public|Private/LevelGen/Tiles/`, `LevelGen/Rooms/LevelPieceSpawner*`, doc `Docs/Features/LevelTiles.md`):
   every static piece of the rooms has a tile role `ELevelTileRole` (14 roles; doors / cabs / exits / cover / shop offers need their actor class, `LevelTiles::GetPrefabClass`; railings / grates are Wall / Floor tiles in a place variant).
-  `ULevelTile` = role + prefab; puzzle triggers / lamps / mechanisms are no tiles but `ULevelSlotObject`s (`ELevelSlotKind` + prefab, `ULevelTileSet::SlotObjects`) standing in `ULevelSlotComponent` slots; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
+  `ULevelTile` = role + prefab; puzzle triggers / mechanisms are no tiles but `ULevelSlotObject`s (`ELevelSlotKind` + prefab, `ULevelTileSet::SlotObjects`) standing in `ULevelSlotComponent` slots; `ULevelTileSet` groups weighted entries by role (`Roles`, `AddTile`); each room style has
   its own set; `LevelTiles::Pick` (weighted, seed = level seed + piece index: same on clients). Looks: the biome's
   `ULevelTheme` (`ThemeMaterial` + `FLevelThemeColors` into `Theme.*`, sky, lamps) and per-role
   `MaterialOverrides` of the room style (`LevelRoomStyles::GetMaterial`).

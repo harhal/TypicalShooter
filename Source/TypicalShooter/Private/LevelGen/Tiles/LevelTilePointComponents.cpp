@@ -1,8 +1,10 @@
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 
+#include "Algo/Sort.h"
 #include "Components/ArrowComponent.h"
 #include "Engine/World.h"
 #include "ItemsContainer.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
 
 void ULevelTilePointComponent::OnRegister()
@@ -41,6 +43,14 @@ ULevelStateComponent& ULevelRewardPointComponent::GetStates()
 		States->SetNeedsPower(true);
 	}
 	return *States;
+}
+
+ULevelPowerLampsComponent* ULevelRewardPointComponent::FindPowerLamps() const
+{
+	TInlineComponentArray<ULevelPowerLampsComponent*> Rows(GetOwner());
+	const FVector Here = GetComponentLocation();
+	Algo::SortBy(Rows, [&Here](const ULevelPowerLampsComponent* Row) { return FVector::DistSquared(Row->GetComponentLocation(), Here); });
+	return Rows.IsEmpty() ? nullptr : Rows[0];
 }
 
 AItemsContainer* ULevelRewardPointComponent::Activate(const FLevelRewardSettings& Settings)

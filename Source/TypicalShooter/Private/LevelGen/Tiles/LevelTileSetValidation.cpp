@@ -10,8 +10,9 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 
-#include "LevelGen/Tiles/LevelSlots.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileComponents.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
@@ -34,7 +35,7 @@ namespace LevelTileSetValidationPrivate
 		return Group && Group->Entries.ContainsByPredicate([](const FLevelTileSetEntry& Entry) { return Entry.Tile && Entry.Weight > 0.f; });
 	}
 
-	/** An arena's reward may be opened by a puzzle: its lamps need a slot at the reward (BiomeSettings R19). */
+	/** An arena's reward may be opened by a puzzle: without power lamps at the reward its progress is not seen (TileStates R38e). */
 	void CheckRewardLamps(const ULevelArenaStyle& Style, TArray<FLevelTileIssue>& Issues)
 	{
 		for (const ELevelTileRole Role : {ELevelTileRole::RewardPoint, ELevelTileRole::Core})
@@ -43,10 +44,9 @@ namespace LevelTileSetValidationPrivate
 			for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
 			{
 				const UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr;
-				if (Prefab && !LevelTilePoints::Collect(Prefab).Rewards.IsEmpty() && !LevelSlots::Collect(Prefab).ContainsByPredicate(
-					[](const FLevelTileSlot& Slot) { return Slot.Accepts(ELevelSlotKind::Lamps); }))
+				if (Prefab && !LevelTilePoints::Collect(Prefab).Rewards.IsEmpty() && LevelTileComponents::CollectTransforms<ULevelPowerLampsComponent>(Prefab).IsEmpty())
 				{
-					Issues.Add({ELevelTileIssueSeverity::Error, FString::Printf(TEXT("%s: %s has a reward point but no lamp slot; puzzles for its rewards are left out."),
+					Issues.Add({ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s: %s has a reward point but no power lamps; the progress of its puzzle is not shown."),
 						*Style.GetName(), *Entry.Tile->GetName())});
 				}
 			}

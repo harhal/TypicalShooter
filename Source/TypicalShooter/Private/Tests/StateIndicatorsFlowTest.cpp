@@ -16,6 +16,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
@@ -39,6 +40,8 @@ namespace StateIndicatorsFlowTest
 	{
 		TArray<UStateIndicatorComponent*> Rows;
 		Actor.GetComponents(Rows);
+		// The power lamps show sources, not the state (TileStates R38b).
+		Rows.RemoveAll([](const UStateIndicatorComponent* Row) { return Row->IsA<ULevelPowerLampsComponent>(); });
 		return TArray<const UStateIndicatorComponent*>(Rows);
 	}
 

@@ -94,7 +94,7 @@
   `ElevatorCab`, `ShopOffer`) и
   префаб; у ролей с поведением префаб обязан быть своего класса (`LevelTiles::GetPrefabClass`). Веса и фильтров у тайла нет; `ULevelCoreTile` (ядро) добавляет занятые клетки `Footprint` и `bAllowsDoorCells`; ядра комнаты — записи `Core` набора её стиля.
 - `ULevelTileSet` ([LevelTileSet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileSet.h)): `Roles` — группы
-  `FLevelTileSetRole` {роль, записи `FLevelTileSetEntry` {тайл, вес}}; `AddTile`, `FindRole`, `GetTiles`; `SlotObjects` — объекты слотов (триггеры, лампы, механизм: `ULevelSlotObject`, не тайлы, BiomeSettings R18);
+  `FLevelTileSetRole` {роль, записи `FLevelTileSetEntry` {тайл, вес}}; `AddTile`, `FindRole`, `GetTiles`; `SlotObjects` — объекты слотов (триггеры, механизм: `ULevelSlotObject`, не тайлы, BiomeSettings R18);
   `FLevelTileSetRole::GetChance(i)` = вес / сумма годных весов роли (столбец Chance в окне набора).
 - `LevelTiles` ([LevelTiles.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTiles.h)): `GetRole(кусок)` (рампа →
   `Elevator`, перила → `Wall`, решётка → `Floor`), `GetVariant(кусок)` (`ELevelTileVariant`: перила — `Overlook`,

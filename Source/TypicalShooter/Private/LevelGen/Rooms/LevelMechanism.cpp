@@ -4,6 +4,7 @@
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "PowerGrid/PowerSourceResource.h"
@@ -32,6 +33,9 @@ ALevelMechanism::ALevelMechanism(const FObjectInitializer& ObjectInitializer)
 	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
 	Lamps->SetupAttachment(RootComponent);
 	Lamps->SetRelativeLocation(FVector(0.f, 0.f, 145.f));
+	PowerLamps = CreateDefaultSubobject<ULevelPowerLampsComponent>(TEXT("PowerLamps"));
+	PowerLamps->SetupAttachment(RootComponent);
+	PowerLamps->SetRelativeLocation(FVector(0.f, 0.f, 190.f));
 	InventoryComponent->SetGridRadius(1);
 	DisplayName = NSLOCTEXT("TypicalShooter", "LevelMechanismName", "Mechanism");
 	IdleMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
@@ -41,6 +45,7 @@ ALevelMechanism::ALevelMechanism(const FObjectInitializer& ObjectInitializer)
 void ALevelMechanism::BeginPlay()
 {
 	Super::BeginPlay();
+	PowerLamps->Follow(*States);
 	auto Update = [this](ULevelStateComponent*)
 	{
 		UpdateLock();

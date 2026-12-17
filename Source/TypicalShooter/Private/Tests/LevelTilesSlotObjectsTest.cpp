@@ -16,7 +16,7 @@ bool FLevelTilesSlotObjectsTest::RunTest(const FString& Parameters)
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
 	const ULevelSlotObject* Rare = LevelBiomeTest::MakeSlotObject(ELevelSlotKind::Button, ALevelTileTestButton::StaticClass());
 	const ULevelSlotObject* Common = LevelBiomeTest::MakeSlotObject(ELevelSlotKind::Button);
-	const ULevelSlotObject* Never = LevelBiomeTest::MakeSlotObject(ELevelSlotKind::Lamps);
+	const ULevelSlotObject* Never = LevelBiomeTest::MakeSlotObject(ELevelSlotKind::Target);
 	Set->AddSlotObject(Rare, 1.f);
 	Set->AddSlotObject(Common, 3.f);
 	Set->AddSlotObject(Never, 0.f);
@@ -30,7 +30,7 @@ bool FLevelTilesSlotObjectsTest::RunTest(const FString& Parameters)
 		Rares += Picked == Rare ? 1 : 0;
 	}
 	TestTrue(FString::Printf(TEXT("By weight: about a quarter (%d of %d)"), Rares, Picks), Rares > Picks / 6 && Rares < Picks / 3);
-	TestNull(TEXT("Weight 0 is never picked"), LevelSlotObjects::Pick(*Set, ELevelSlotKind::Lamps, 1));
+	TestNull(TEXT("Weight 0 is never picked"), LevelSlotObjects::Pick(*Set, ELevelSlotKind::Target, 1));
 	TestFalse(TEXT("None of that kind"), LevelSlotObjects::HasObject(*Set, ELevelSlotKind::Mechanism));
 
 	const FLevelRoomGeometry Geometry;

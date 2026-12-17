@@ -77,7 +77,7 @@ public:
 	ELevelBonusElevatorState GetState() const { return State; }
 	AItemsContainer* GetRewardContainer() const { return RewardContainer; }
 
-	/** Powered (its puzzle solved), it calls the cab with the boss (TileStates R21). */
+	/** Powered (its puzzle solved), it calls the cab with the boss; the cab at the door, it powers the door (TileStates R20, R21). */
 	ULevelStateComponent* GetStates() const { return States; }
 
 	/** Lamp row in the elevator, facing its door (StateIndicators R6). */

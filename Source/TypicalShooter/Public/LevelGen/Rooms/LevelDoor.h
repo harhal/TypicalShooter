@@ -9,6 +9,7 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelDoor.generated.h"
 
+class ULevelPowerLampsComponent;
 class ULevelStateComponent;
 class UMaterialInterface;
 class UStaticMeshComponent;
@@ -76,6 +77,9 @@ public:
 	/** The lamp rows above the doorway, front and back (StateIndicators R6). */
 	TArray<UStateIndicatorComponent*> GetIndicators() const { return { FrontLamps, BackLamps }; }
 
+	/** Its power lamps above those, front and back: each shows the sources on its side (TileStates R38d). */
+	TArray<ULevelPowerLampsComponent*> GetPowerLamps() const;
+
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
@@ -111,6 +115,12 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TObjectPtr<UStateIndicatorComponent> BackLamps;
 
+	UPROPERTY(VisibleAnywhere, Category = "Door")
+	TObjectPtr<ULevelPowerLampsComponent> FrontPowerLamps;
+
+	UPROPERTY(VisibleAnywhere, Category = "Door")
+	TObjectPtr<ULevelPowerLampsComponent> BackPowerLamps;
+
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	ELevelDoorState State = ELevelDoorState::Unlocked;
 
@@ -122,11 +132,12 @@ private:
 
 	static constexpr int32 BarCount = 5;
 	static constexpr float Thickness = 20.f;
-	/** Lamp rows: off the door plane (clear of a 40 cm wall) and above the doorway. */
-	/** Its slots (BiomeSettings R19): a puzzle's lamps over the doorway, a bypass mechanism on either side. */
-	static constexpr float LampSlotGap = 40.f;
+	/** Its slots (BiomeSettings R19): a bypass mechanism on either side. */
 	static constexpr float MechanismSlotDistance = 160.f;
+	/** Lamp rows: off the door plane (clear of a 40 cm wall) and above the doorway, the power lamps above the state ones. */
 	static constexpr float LampDepth = 32.f;
+	static constexpr float PowerLampDepth = 45.f;
+	static constexpr float PowerLampHeight = 75.f;
 	static constexpr float LampHeight = 25.f;
 	/** Pawns are sensed this often (server). */
 	static constexpr float SenseInterval = 0.2f;

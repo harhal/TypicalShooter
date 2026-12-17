@@ -8,6 +8,7 @@
 #include "PowerGrid/PowerGridFragment.h"
 #include "LevelMechanism.generated.h"
 
+class ULevelPowerLampsComponent;
 class ULevelStateComponent;
 class UMaterialInterface;
 class UStaticMeshComponent;
@@ -41,6 +42,9 @@ public:
 	/** Its state and power links (TileStates R8): it powers its targets while the resource is inside, whatever its state. */
 	ULevelStateComponent* GetStates() const { return States; }
 
+	/** What powers the mechanism itself (TileStates R38b), above its state lamps. */
+	ULevelPowerLampsComponent* GetPowerLamps() const { return PowerLamps; }
+
 	/** Lamp row over the body (StateIndicators R6). */
 	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
 
@@ -64,6 +68,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Mechanism")
 	TObjectPtr<ULevelStateComponent> States;
+
+	UPROPERTY(VisibleAnywhere, Category = "Mechanism")
+	TObjectPtr<ULevelPowerLampsComponent> PowerLamps;
 
 	UPROPERTY(VisibleAnywhere, Category = "Mechanism")
 	TObjectPtr<UStateIndicatorComponent> Lamps;

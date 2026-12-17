@@ -5,10 +5,8 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "LevelGen/States/LevelStateComponent.h"
-#include "Components/StaticMeshComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "Net/UnrealNetwork.h"
-#include "StateIndicators/StateIndicatorComponent.h"
 
 AArenaPuzzle::AArenaPuzzle()
 {
@@ -17,8 +15,6 @@ AArenaPuzzle::AArenaPuzzle()
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	Indicator = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
-	Indicator->SetupAttachment(RootComponent);
 	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
 }
 
@@ -30,8 +26,6 @@ void AArenaPuzzle::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 
 void AArenaPuzzle::BeginPlay()
 {
-	Indicator->LampSpacing = LampSpacing;
-	Indicator->LampScale = LampScale;
 	Super::BeginPlay();
 	if (HasAuthority())
 	{
@@ -44,7 +38,7 @@ void AArenaPuzzle::BeginPlay()
 			Arena->GetFightOverDelegate().AddUObject(this, &AArenaPuzzle::OnArenaFightOver);
 		}
 	}
-	UpdateLamps();
+	NotifyProgress();
 	if (HasAuthority() && IsValid(Arena) && Arena->IsCleared())
 	{
 		Activate();
@@ -58,7 +52,7 @@ void AArenaPuzzle::Tick(const float DeltaSeconds)
 	{
 		TimeOut();
 	}
-	UpdateLamps();
+	NotifyProgress();
 }
 
 void AArenaPuzzle::LinkSources()
@@ -178,19 +172,19 @@ void AArenaPuzzle::Solve()
 void AArenaPuzzle::SetState(const EArenaPuzzleState State)
 {
 	Progress.State = State;
-	UpdateLamps();
+	NotifyProgress();
 }
 
 void AArenaPuzzle::SetCounted(const int32 Counted)
 {
 	Progress.Counted = Counted;
-	UpdateLamps();
+	NotifyProgress();
 }
 
 void AArenaPuzzle::SetTimer(const float End)
 {
 	Progress.TimerEnd = End;
-	UpdateLamps();
+	NotifyProgress();
 }
 
 float AArenaPuzzle::GetSyncedTime() const
@@ -202,24 +196,23 @@ float AArenaPuzzle::GetSyncedTime() const
 
 void AArenaPuzzle::OnRep_Progress()
 {
-	UpdateLamps();
+	NotifyProgress();
 }
 
-void AArenaPuzzle::UpdateLamps()
+void AArenaPuzzle::NotifyProgress()
 {
-	const TArray<EArenaLampState> LampStates = ArenaPuzzleLamps::GetStates(Progress);
-	const float TimedInterval = ArenaPuzzleLamps::GetBlinkInterval(GetTimeLeft(), Progress.TimeLimit);
-	TArray<float> Intervals;
-	for (int32 Index = 0; Index < LampStates.Num(); ++Index)
-	{
-		const bool bFollowUpLamp = Progress.bFollowUp && Index == Progress.Triggers;
-		Intervals.Add(bFollowUpLamp ? ArenaPuzzleLamps::FollowUpInterval : TimedInterval);
-	}
-	Indicator->SetProgress(LampStates, Intervals);
+	ProgressChanged.Broadcast(this);
 	SetActorTickEnabled(Progress.IsTiming());
 }
 
-const TArray<TObjectPtr<UStaticMeshComponent>>& AArenaPuzzle::GetLamps() const
+void AArenaPuzzle::AddLamps(TArray<EArenaLampState>& LampStates, TArray<float>& Intervals) const
 {
-	return Indicator->GetLamps();
+	const TArray<EArenaLampState> Own = ArenaPuzzleLamps::GetStates(Progress);
+	const float TimedInterval = ArenaPuzzleLamps::GetBlinkInterval(GetTimeLeft(), Progress.TimeLimit);
+	for (int32 Index = 0; Index < Own.Num(); ++Index)
+	{
+		const bool bFollowUpLamp = Progress.bFollowUp && Index == Progress.Triggers;
+		LampStates.Add(Own[Index]);
+		Intervals.Add(bFollowUpLamp ? ArenaPuzzleLamps::FollowUpInterval : TimedInterval);
+	}
 }

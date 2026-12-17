@@ -67,7 +67,7 @@ struct FLevelGreyPieces
 	TSoftClassPtr<AActor> Floor;
 	/** Elevator, wall, doorway and chamfer pieces. */
 	TArray<TPair<ELevelTileRole, TSoftClassPtr<AActor>>> Pieces;
-	/** The puzzles' triggers and lamps (RunContent::MakePuzzlePrefabs). */
+	/** The puzzles' triggers (RunContent::MakePuzzlePrefabs). */
 	TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> PuzzlePieces;
 	/** A stronger BP_Enemy: the bonus elevators' boss. */
 	UClass* Boss = nullptr;

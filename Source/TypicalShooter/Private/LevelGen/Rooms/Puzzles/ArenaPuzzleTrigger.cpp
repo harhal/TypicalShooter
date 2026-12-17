@@ -73,6 +73,7 @@ void AArenaPuzzleTrigger::SetBodySize(const FVector& Size)
 	// The engine cube is 100 cm, centred on its origin.
 	Body->SetRelativeScale3D(Size / 100.f);
 	Body->SetRelativeLocation(FVector(0.f, 0.f, Size.Z * 0.5f));
+	States->LinkOffset = Body->GetRelativeLocation();
 }
 
 void AArenaPuzzleTrigger::UpdateLook()

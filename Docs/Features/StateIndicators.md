@@ -22,8 +22,8 @@
   - Hidden — ламп нет.
 - R3. Цвета берутся из `UHudStyleSettings` (`HudStyle::Color`), а не задаются в индикаторе.
 - R3a. Режим **прогресса**: ряд из произвольного числа ламп с состояниями `EArenaLampState` (Off / On / Blinking со
-  своим интервалом), цвет `Interactive`. Головоломка арены (`AArenaPuzzle`) рисует свои лампы через этот режим
-  компонента вместо своих мешей; рисунок прогресса (`ArenaPuzzleLamps::GetStates`, ускорение мигания по таймеру) не
+  своим интервалом), цвет `Interactive`. Через него лампы питания элемента (`ULevelPowerLampsComponent`, [TileStates](TileStates.md) R38b)
+  показывают ход головоломки; рисунок прогресса (`ArenaPuzzleLamps::GetStates`, ускорение мигания по таймеру) не
   меняется.
 - R4. Единый компонент `UStateIndicatorComponent` (scene component): строит лампы, по состоянию и времени выставляет
   им цвет / яркость, тикает только пока что-то мигает. Сам не реплицируется: каждый объект выставляет состояние из
@@ -76,11 +76,9 @@
   `Theme.Accent` = цвет палитры, `Theme.Emissive` = цвет × `Glow`; тёмная — цвет × `DarkShade`, без свечения. Лампы
   создаются в `BeginPlay` (не в `OnRegister`); тик включён только пока `IsAnimated`.
 - Режим прогресса (R3a): `SetProgress(States, Intervals)` — лампа на каждое `EArenaLampState` со своим интервалом
-  мигания, цвет `Interactive`; `SetState` возвращает обычный режим. `AArenaPuzzle` держит компонент `Lamps`, в
-  `BeginPlay` отдаёт ему свои `LampSpacing` / `LampScale` и на каждое изменение прогресса шлёт состояния и интервалы
-  (`ArenaPuzzleLamps`); сама головоломка тикает только пока идёт таймер (мигание ускоряется), мигание — тик компонента.
-  Свои материалы ламп (`LitMaterial` / `UnlitMaterial`) у головоломки убраны; в старом `BP_ArenaPuzzle` они остались
-  сохранёнными значениями и игнорируются до перегенерации `-run=ApplyLevelGenContent`.
+  мигания, цвет `Interactive`; `SetState` возвращает обычный режим. Его наследник `ULevelPowerLampsComponent` собирает
+  ряд из источников своего элемента (`AArenaPuzzle::AddLamps`, механизм — одна лампа); головоломка тикает только пока идёт
+  таймер (мигание ускоряется), мигание — тик компонента.
 - Дверь (`ALevelDoor`): `FrontLamps` / `BackLamps` над проёмом с обеих сторон (`LampDepth` от плоскости двери — снаружи
   стены 40 см, `LampHeight` над проёмом); состояние ставит `UpdateVisuals` (сервер и
   клиент, по уведомлению `ULevelStateComponent`). Выход (`ALevelExit`): `Lamps` на внутренней стороне между дверью и табличкой, `UpdateDoor`.
@@ -92,16 +90,14 @@
 ## Настройка контента
 Ассетов у фичи нет: лампы — кубы движка с динамическими экземплярами `MI_LevelTheme_Lit` (`Theme.Accent` /
 `Theme.Emissive`), цвета — палитра HUD (Project Settings → Game → HUD Style). На компоненте крутятся `LampSpacing`,
-`LampScale`, `Glow`, `DarkShade`, `LampMaterial`; у головоломки — свои `LampSpacing` / `LampScale` (генератор контента
-ставит 60 см / 0.35). Позиции рядов на объектах — константы в их классах (`LampDepth` / `LampHeight` двери и т.д.).
+`LampScale`, `Glow`, `DarkShade`, `LampMaterial`; лампы питания крупнее (60 см / 0.35). Позиции рядов на объектах — константы в их классах (`LampDepth` / `LampHeight` двери и т.д.).
 
 ## Тесты
 - `TypicalShooter.StateIndicators.Pattern` — рисунок, цвета, мигание и сбой по времени.
 - `TypicalShooter.StateIndicators.Mapping` — состояние каждого вида объекта.
 - `TypicalShooter.StateIndicators.Component` (голый мир) — число и свечение ламп по состоянию, цвет из палитры, свой
   MID, мигание по тикам, тик только у анимированных, лампы переиспользуются.
-- `TypicalShooter.StateIndicators.Progress` (голый мир) — режим прогресса: число ламп, свои интервалы, цвет, тик;
-  головоломка показывает прогресс через компонент. Поведение ламп головоломок по-прежнему проверяют
+- `TypicalShooter.StateIndicators.Progress` (голый мир) — режим прогресса: число ламп, свои интервалы, цвет, тик. Поведение ламп головоломок по-прежнему проверяют
   `TypicalShooter.ArenaPuzzles.*` (скриншоты `ArenaPuzzlesFlow_Lamps.png` / `_Solved.png`).
 - `TypicalShooter.StateIndicators.Doors` (голый мир) — двери всех видов и выход: состояние, бой арены, вскрытие,
   открытие выхода; ряды по обе стороны над проёмом, у выхода — изнутри.

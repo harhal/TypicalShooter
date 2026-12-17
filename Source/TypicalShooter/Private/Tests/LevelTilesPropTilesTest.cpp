@@ -1,4 +1,4 @@
-// Puzzle triggers and lamps, mechanisms are slot objects of the room's set, shop offers its tiles (BiomeSettings R13, R18). Bare world.
+// Puzzle triggers, mechanisms are slot objects of the room's set, shop offers its tiles (BiomeSettings R13, R18). Bare world.
 
 #include "Misc/AutomationTest.h"
 
@@ -21,7 +21,6 @@ namespace LevelTilesPropTilesTest
 		for (const ULevelRoomStyle* Style : LevelBiomeTest::GetStyles(*Biome))
 		{
 			LevelBiomeTest::ReplaceSlotObject(*Style, ELevelSlotKind::Button, ALevelTileTestButton::StaticClass());
-			LevelBiomeTest::ReplaceSlotObject(*Style, ELevelSlotKind::Lamps, ALevelTileTestLamps::StaticClass());
 			LevelBiomeTest::ReplaceSlotObject(*Style, ELevelSlotKind::Mechanism, ALevelTileTestMechanism::StaticClass());
 			LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::ShopOffer, ALevelTileTestOffer::StaticClass());
 		}
@@ -72,7 +71,6 @@ bool FLevelTilesPropTilesTest::RunTest(const FString& Parameters)
 	}
 	TestAll<ALevelTileTestOffer>(*this, TEXT("offer"), Builder->GetShopOffers());
 	TestAll<ALevelTileTestMechanism>(*this, TEXT("mechanism"), Builder->GetMechanisms());
-	TestAll<ALevelTileTestLamps>(*this, TEXT("puzzle"), Builder->GetPuzzles());
 	TArray<const AActor*> Buttons;
 	for (const AArenaPuzzle* Puzzle : Builder->GetPuzzles())
 	{

@@ -1,5 +1,5 @@
-// A puzzle's lamps and the mechanisms stand in slots of their kind, not at heights and offsets of the code (BiomeSettings
-// R19); no slot, no object: the bypass door is broken, the puzzle is fitted or left out. Bare world.
+// What a puzzle opens shows its lamps (TileStates R38b); mechanisms stand in slots of their kind, not at heights and offsets
+// of the code (BiomeSettings R19); no slot, no object: the bypass door is broken, the puzzle is fitted or left out. Bare world.
 
 #include "Misc/AutomationTest.h"
 
@@ -10,6 +10,7 @@
 #include "RunBuildTestFixture.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
 
 namespace PuzzleSlotsPropSlotsTest
 {
@@ -68,10 +69,11 @@ bool FPuzzleSlotsLampsTest::RunTest(const FString& Parameters)
 {
 	using namespace PuzzleSlotsPropSlotsTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	const ULevelBiome* Biome = MakeBiome(ALevelTileTestSlotDoor::StaticClass(), ALevelTileTestSlotPodium::StaticClass());
+	const ULevelBiome* Biome = MakeBiome(ALevelTileTestSlotDoor::StaticClass(), ALevelGreyRewardPodium::StaticClass());
 	const ULevelBiome* Bare = MakeBiome(ALevelTileTestSlotDoor::StaticClass(), ALevelTileTestBarePodium::StaticClass());
 	int32 OnPoints = 0;
 	int32 OnDoors = 0;
+	int32 Unseen = 0;
 	for (int32 Seed = 1; Seed <= Seeds; ++Seed)
 	{
 		ALevelRoomsBuilder* Builder = Build(*Fixture.World, *Biome, Seed, EArenaPuzzleKind::PressAllButtons);
@@ -88,13 +90,28 @@ bool FPuzzleSlotsLampsTest::RunTest(const FString& Parameters)
 			{
 				++OnPoints;
 				const ULevelRewardPointComponent* Point = Builder->GetRewardPoint(Spot.Reward);
-				TestTrue(TEXT("Lamps in the slot of the reward point's tile"), Point && StandsInSlot(Point->GetOwner(), ELevelSlotKind::Lamps, *Puzzle));
+				const ULevelPowerLampsComponent* Lamps = Point ? Point->FindPowerLamps() : nullptr;
+				TestTrue(TEXT("The reward point's tile shows the puzzle"), Lamps && Lamps->IsShowing(*Puzzle->GetStates()));
 			}
 			else
 			{
 				++OnDoors;
 				const int32 Door = Layout.FindDoor(Layout.GetBlockAt(Layout.Rewards[Spot.Reward].Cell), Spot.Block);
-				TestTrue(TEXT("Lamps in the door's slot"), Builder->GetDoors().IsValidIndex(Door) && StandsInSlot(Builder->GetDoors()[Door], ELevelSlotKind::Lamps, *Puzzle));
+				if (!TestTrue(TEXT("The puzzle's door"), Builder->GetDoors().IsValidIndex(Door)))
+				{
+					continue;
+				}
+				int32 Rows = 0;
+				for (const ULevelPowerLampsComponent* Lamps : Builder->GetDoors()[Door]->GetPowerLamps())
+				{
+					if (Lamps->IsShowing(*Puzzle->GetStates()))
+					{
+						++Rows;
+						const FLevelCell Cell = Builder->GetGeometry().FindCell(Lamps->GetComponentLocation() - FVector(0.0, 0.0, 300.0));
+						TestEqual(TEXT("On the puzzle's side of the door (TileStates R38d)"), Layout.GetBlockAt(Cell), Spot.Block);
+					}
+				}
+				TestEqual(TEXT("One of the door's rows shows the puzzle"), Rows, 1);
 			}
 		}
 		Builder->Destroy();
@@ -102,11 +119,15 @@ bool FPuzzleSlotsLampsTest::RunTest(const FString& Parameters)
 		Builder = Build(*Fixture.World, *Bare, Seed, EArenaPuzzleKind::PressAllButtons);
 		for (int32 Index = 0; Index < Builder->GetPuzzles().Num(); ++Index)
 		{
-			TestTrue(TEXT("No lamp slot on the reward's tile: no puzzle"), !IsUpgraded(Builder->GetLayout(), Index) || !Builder->GetPuzzles()[Index]);
+			if (IsUpgraded(Builder->GetLayout(), Index) && !ArenaPuzzles::HasNoTriggers(Builder->GetLayout().Puzzles[Index].Spec))
+			{
+				++Unseen;
+				TestNotNull(TEXT("No lamps on the reward's tile: the puzzle is there all the same (TileStates R38e)"), Builder->GetPuzzles()[Index].Get());
+			}
 		}
 		Builder->Destroy();
 	}
-	TestTrue(TEXT("Lamps on reward points and doors seen"), OnPoints > 0 && OnDoors > 0);
+	TestTrue(TEXT("Lamps on reward points and doors seen, puzzles without them too"), OnPoints > 0 && OnDoors > 0 && Unseen > 0);
 	return true;
 }
 

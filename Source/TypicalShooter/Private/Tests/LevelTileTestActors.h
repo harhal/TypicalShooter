@@ -21,7 +21,7 @@ class ALevelTileTestDoor : public ALevelDoor
 	GENERATED_BODY()
 };
 
-/** A door whose slots (a puzzle's lamps, a bypass mechanism) are moved aside. */
+/** A door whose slots (a bypass mechanism) are moved aside. */
 UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestSlotDoor : public ALevelDoor
 {
@@ -55,35 +55,16 @@ public:
 	}
 };
 
-/** A reward podium with its lamp slot moved aside. */
+/** A reward point without power lamps. */
 UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestSlotPodium : public ALevelGreyRewardPodium
-{
-	GENERATED_BODY()
-
-public:
-	ALevelTileTestSlotPodium()
-	{
-		if (ULevelSlotComponent* Slot = FindComponentByClass<ULevelSlotComponent>())
-		{
-			Slot->SetRelativeLocation(FVector(60.0, 0.0, 310.0));
-		}
-	}
-};
-
-/** A reward podium without a lamp slot. */
-UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestBarePodium : public ALevelGreyRewardPodium
+class ALevelTileTestBarePodium : public ALevelGreyBox
 {
 	GENERATED_BODY()
 
 public:
 	ALevelTileTestBarePodium()
 	{
-		if (ULevelSlotComponent* Slot = FindComponentByClass<ULevelSlotComponent>())
-		{
-			Slot->Kinds = 0;
-		}
+		CreateDefaultSubobject<ULevelRewardPointComponent>(TEXT("RewardPoint"))->SetupAttachment(RootComponent);
 	}
 };
 
@@ -95,12 +76,6 @@ class ALevelTileTestCab : public ALevelElevatorCab
 
 UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestButton : public AArenaButtonTrigger
-{
-	GENERATED_BODY()
-};
-
-UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestLamps : public AArenaPuzzle
 {
 	GENERATED_BODY()
 };

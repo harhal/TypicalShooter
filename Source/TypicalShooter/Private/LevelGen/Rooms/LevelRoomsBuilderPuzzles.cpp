@@ -1,5 +1,4 @@
-// ALevelRoomsBuilder: arena puzzles (ArenaPuzzles R1, R2, R4, R8, R9) — triggers in their planned slots (PuzzleSlots R9), the puzzle with
-// its lamps over its reward, the state of what it opens linked to it. Server.
+// ALevelRoomsBuilder: arena puzzles (ArenaPuzzles R1, R2, R4, R8, R9) — triggers in their planned slots (PuzzleSlots R9), the state of what it opens linked to it. Server.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -14,9 +13,9 @@
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
-#include "LevelGen/Tiles/LevelSlots.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "TypicalShooter.h"
 
@@ -76,21 +75,14 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 	const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
 	const EArenaTriggerKind Kind = ArenaPuzzles::GetTriggerKind(Spot.Spec.Kind);
 	const ULevelRoomStyle* Style = GetRoomStyle(Spot.Block);
-	UClass* Class = PickSlotObject(ELevelSlotKind::Lamps, Style, Index);
 	// A puzzle without its triggers could not be solved: none then.
-	if (!Class || !PickSlotObject(LevelSlotObjects::FromTrigger(Kind), Style, 0))
+	if (!PickSlotObject(LevelSlotObjects::FromTrigger(Kind), Style, 0))
 	{
 		return nullptr;
 	}
-	FTransform Transform;
-	if (!FindLampPlace(Spot, Transform))
-	{
-		UE_LOG(LogTypicalShooter, Warning, TEXT("Level puzzles: no lamp slot for puzzle %d (%s), it is left out"), Index,
-			*StaticEnum<EArenaPuzzleKind>()->GetNameStringByValue(static_cast<int64>(Spot.Spec.Kind)));
-		return nullptr;
-	}
+	const FTransform Transform(GetPuzzleLocation(Spot));
 	ALevelArena* Arena = FindArena(Spot.Block);
-	AArenaPuzzle* Puzzle = GetWorld()->SpawnActorDeferred<AArenaPuzzle>(Class, Transform, this);
+	AArenaPuzzle* Puzzle = GetWorld()->SpawnActorDeferred<AArenaPuzzle>(AArenaPuzzle::StaticClass(), Transform, this);
 	Puzzle->Spec = Spot.Spec;
 	Puzzle->Arena = Arena;
 	if (Kind != EArenaTriggerKind::Mechanism && PuzzleTriggerSpots.IsValidIndex(Index))
@@ -114,7 +106,11 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 	}
 	Puzzle->FollowUpWaves = MakeFollowUpWaves(Spot.Spec.FollowUp, Arena);
 	Puzzle->FinishSpawning(Transform);
-	if (ULevelStateComponent* Target = FindPuzzleTarget(Spot))
+	if (Layout.Rewards[Spot.Reward].Kind == ELevelRewardKind::Upgraded)
+	{
+		LinkReward(Spot.Reward, *Puzzle->GetStates());
+	}
+	else if (ULevelStateComponent* Target = FindPuzzleTarget(Spot))
 	{
 		Target->AddSource(Puzzle->GetStates());
 	}
@@ -147,42 +143,53 @@ AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Ki
 	return Trigger;
 }
 
-bool ALevelRoomsBuilder::FindLampPlace(const FLevelArenaPuzzle& Puzzle, FTransform& OutPlace) const
+FVector ALevelRoomsBuilder::GetPuzzleLocation(const FLevelArenaPuzzle& Puzzle) const
 {
-	// On the tile giving the reward out, or on the door the puzzle opens (BiomeSettings R19).
 	const FLevelRewardSpot& Reward = Layout.Rewards[Puzzle.Reward];
-	const AActor* Carrier = nullptr;
-	FVector Near = Geometry.GetCellLocation(Reward.Cell);
-	if (Reward.Kind == ELevelRewardKind::Upgraded)
+	const int32 Door = LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Puzzle.Block);
+	if (Reward.Kind == ELevelRewardKind::Upgraded || !Layout.Doors.IsValidIndex(Door))
 	{
-		if (const ULevelRewardPointComponent* Point = GetRewardPoint(Puzzle.Reward))
+		return GetRewardLocation(Puzzle.Reward);
+	}
+	const FLevelDoor& Opened = Layout.Doors[Door];
+	return Geometry.GetCellLocation(Opened.BlockA == Puzzle.Block ? Opened.Cell : Opened.GetOtherCell());
+}
+
+void ALevelRoomsBuilder::LinkReward(const int32 Reward, ULevelStateComponent& Source)
+{
+	ULevelRewardPointComponent* Point = GetRewardPoint(Reward);
+	ALevelArena* Arena = FindArena(Layout.Rewards[Reward].Block);
+	if (!Point || !Arena)
+	{
+		return;
+	}
+	Point->GetStates().AddSource(&Source);
+	Arena->GiveWhenPowered(MakeReward(Reward));
+	RewardLinks.Add({Reward, &Source});
+	ShowRewardLinks();
+}
+
+void ALevelRoomsBuilder::ShowRewardLinks() const
+{
+	TMap<ULevelPowerLampsComponent*, TArray<ULevelStateComponent*>> Rows;
+	for (const FLevelRewardLink& Link : RewardLinks)
+	{
+		const ULevelRewardPointComponent* Point = Layout.Rewards.IsValidIndex(Link.Reward) ? GetRewardPoint(Link.Reward) : nullptr;
+		ULevelPowerLampsComponent* Lamps = Point && Link.Source ? Point->FindPowerLamps() : nullptr;
+		if (Lamps)
 		{
-			Carrier = Point->GetOwner();
-			Near = Point->GetComponentLocation();
+			Rows.FindOrAdd(Lamps).Add(Link.Source);
 		}
 	}
-	else
+	for (const auto& Row : Rows)
 	{
-		const int32 DoorIndex = LevelRoomsBuilderPuzzles::FindDeadEndDoor(Layout, Reward.Cell, Puzzle.Block);
-		Carrier = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
+		Row.Key->ShowSources(Row.Value);
 	}
-	if (!Carrier)
-	{
-		return false;
-	}
-	// A core has several rewards: the slot nearest to this one's point.
-	double Best = TNumericLimits<double>::Max();
-	for (const FLevelTileSlot& Slot : LevelSlots::Collect(Carrier->GetClass()))
-	{
-		const FTransform Place = Slot.Transform * Carrier->GetActorTransform();
-		const double Distance = FVector::DistSquared(Place.GetLocation(), Near);
-		if (Slot.Accepts(ELevelSlotKind::Lamps) && Distance < Best)
-		{
-			Best = Distance;
-			OutPlace = Place;
-		}
-	}
-	return Best < TNumericLimits<double>::Max();
+}
+
+void ALevelRoomsBuilder::OnRep_RewardLinks()
+{
+	ShowRewardLinks();
 }
 
 TArray<FEnemyWave> ALevelRoomsBuilder::MakeFollowUpWaves(const EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const
@@ -204,17 +211,6 @@ TArray<FEnemyWave> ALevelRoomsBuilder::MakeFollowUpWaves(const EArenaPuzzleFollo
 ULevelStateComponent* ALevelRoomsBuilder::FindPuzzleTarget(const FLevelArenaPuzzle& Puzzle) const
 {
 	const FLevelRewardSpot& Reward = Layout.Rewards[Puzzle.Reward];
-	if (Reward.Kind == ELevelRewardKind::Upgraded)
-	{
-		ULevelRewardPointComponent* Point = GetRewardPoint(Puzzle.Reward);
-		ALevelArena* Arena = FindArena(Puzzle.Block);
-		if (!Point || !Arena)
-		{
-			return nullptr;
-		}
-		Arena->GiveWhenPowered(MakeReward(Puzzle.Reward));
-		return &Point->GetStates();
-	}
 	if (Reward.Kind == ELevelRewardKind::Elevator)
 	{
 		const FLevelCell Cell = Layout.GetElevatorCell(Layout.GetBlockAt(Reward.Cell));

@@ -66,8 +66,8 @@ public:
 	/** Objects this one gives power to, on every machine; some may be null on a client they are not relevant to. */
 	const TArray<TObjectPtr<ULevelStateComponent>>& GetTargets() const { return Targets; }
 
-	/** Where the lasers of its links start and end, in the owner's frame (TileStates R36). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "State")
+	/** Where the lasers of its links start and end, in the owner's frame (TileStates R36). Replicated: an owner may set it when placed. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "State")
 	FVector LinkOffset = FVector(0.f, 0.f, 100.f);
 	FVector GetLinkPoint() const;
 
@@ -75,6 +75,8 @@ public:
 	FOnLevelStateChanged& GetStateChangedDelegate() { return StateChanged; }
 	/** Whenever IsPowering changes, on every machine. */
 	FOnLevelStateChanged& GetPoweringChangedDelegate() { return PoweringChanged; }
+	/** Whenever sources are linked (or become known to a client). */
+	FOnLevelStateChanged& GetSourcesChangedDelegate() { return SourcesChanged; }
 
 private:
 	/** Source is this object or takes power from it, directly or not. */
@@ -86,6 +88,8 @@ private:
 	void OnRep_Conditions(const FTileConditions& Old);
 	UFUNCTION()
 	void OnRep_Powering();
+	UFUNCTION()
+	void OnRep_Sources();
 
 	UPROPERTY(ReplicatedUsing = OnRep_Conditions)
 	FTileConditions Conditions;
@@ -94,7 +98,7 @@ private:
 	bool bPowering = false;
 
 	/** Objects this one takes power from; a destroyed one gives none. */
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing = OnRep_Sources)
 	TArray<TObjectPtr<ULevelStateComponent>> Sources;
 
 	UPROPERTY(Replicated)
@@ -105,4 +109,5 @@ private:
 
 	FOnLevelStateChanged StateChanged;
 	FOnLevelStateChanged PoweringChanged;
+	FOnLevelStateChanged SourcesChanged;
 };

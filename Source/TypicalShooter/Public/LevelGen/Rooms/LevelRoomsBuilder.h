@@ -38,6 +38,20 @@ struct FRunLevel;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRunCompletedDynamic);
 
+/** A source of a reward point's power (TileStates R24, R38b). */
+USTRUCT()
+struct FLevelRewardLink
+{
+	GENERATED_BODY()
+
+	/** Index into the layout's rewards. */
+	UPROPERTY()
+	int32 Reward = INDEX_NONE;
+
+	UPROPERTY()
+	TObjectPtr<class ULevelStateComponent> Source;
+};
+
 UCLASS()
 class TYPICALSHOOTER_API ALevelRoomsBuilder : public AActor
 {
@@ -268,16 +282,20 @@ private:
 	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
 	/** The arena actor of an arena block; nullptr if none. */
 	ALevelArena* FindArena(int32 Block) const;
-	/** A puzzle per layout puzzle: its triggers in their planned slots (PuzzleTriggerSpots), its mechanisms, follow-up, lamps; solved, it powers
+	/** A puzzle per layout puzzle: its triggers in their planned slots (PuzzleTriggerSpots), its mechanisms, follow-up; solved, it powers
 	 * what it opens (ArenaPuzzles R9, TileStates R10). */
 	void SetUpPuzzles();
 	AArenaPuzzle* SpawnPuzzle(int32 Index);
 	AArenaPuzzleTrigger* SpawnTrigger(EArenaTriggerKind Kind, const FTransform& Transform, int32 Block);
-	/** Where a puzzle's lamp row hangs (BiomeSettings R19): the lamp slot of the tile or core with its reward point, or of its
-	 * secret wall / elevator door; false if there is none. */
-	bool FindLampPlace(const struct FLevelArenaPuzzle& Puzzle, FTransform& OutPlace) const;
+	/** Where the puzzle's actor stands: in its block before the door it opens (the door's lamps show the sources of their side,
+	 * TileStates R38d), at the reward point of an upgraded reward. */
+	FVector GetPuzzleLocation(const struct FLevelArenaPuzzle& Puzzle) const;
+	/** Server: Source powers the reward point of Layout.Rewards[Reward]; its lamps show it on every machine. */
+	void LinkReward(int32 Reward, class ULevelStateComponent& Source);
+	/** The power lamps at the linked reward points show their sources. */
+	void ShowRewardLinks() const;
 	TArray<FEnemyWave> MakeFollowUpWaves(EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const;
-	/** The state of what Puzzle opens: a reward room's wall, a bonus elevator, an upgraded reward's point (given out once powered). */
+	/** The state of what Puzzle opens: a reward room's wall or a bonus elevator. */
 	class ULevelStateComponent* FindPuzzleTarget(const struct FLevelArenaPuzzle& Puzzle) const;
 	/** An exit in the main exit elevator, open from the start (R6, R11). */
 	void SetUpExits();
@@ -304,9 +322,15 @@ private:
 
 	UFUNCTION()
 	void OnRep_BuildInfo();
+	UFUNCTION()
+	void OnRep_RewardLinks();
 
 	UPROPERTY(ReplicatedUsing = OnRep_BuildInfo)
 	FLevelBuildInfo BuildInfo;
+
+	/** Reward points are parts of static tiles: their sources replicate here. */
+	UPROPERTY(ReplicatedUsing = OnRep_RewardLinks)
+	TArray<FLevelRewardLink> RewardLinks;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AActor>> Pieces;

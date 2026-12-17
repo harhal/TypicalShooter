@@ -4,6 +4,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Pawn.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "Materials/MaterialInterface.h"
@@ -55,6 +56,15 @@ ALevelDoor::ALevelDoor()
 	FrontLamps->SetupAttachment(RootComponent);
 	BackLamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("BackLamps"));
 	BackLamps->SetupAttachment(RootComponent);
+	auto MakePowerLamps = [this](const FName Name)
+	{
+		ULevelPowerLampsComponent* Lamps = CreateDefaultSubobject<ULevelPowerLampsComponent>(Name);
+		Lamps->SetupAttachment(RootComponent);
+		Lamps->bOwnSideOnly = true;
+		return Lamps;
+	};
+	FrontPowerLamps = MakePowerLamps(TEXT("FrontPowerLamps"));
+	BackPowerLamps = MakePowerLamps(TEXT("BackPowerLamps"));
 	auto MakeSlot = [this](const FName Name, const ELevelSlotKind Kind, const FVector& Location, const double Yaw)
 	{
 		ULevelSlotComponent* Slot = CreateDefaultSubobject<ULevelSlotComponent>(Name);
@@ -62,7 +72,6 @@ ALevelDoor::ALevelDoor()
 		Slot->SetRelativeLocationAndRotation(Location, FRotator(0.0, Yaw, 0.0));
 		Slot->Kinds = ULevelSlotComponent::MakeKinds({Kind});
 	};
-	MakeSlot(TEXT("PuzzleLampSlot"), ELevelSlotKind::Lamps, FVector(0.0, 0.0, Size.Y + LampSlotGap), 0.0);
 	MakeSlot(TEXT("FrontMechanismSlot"), ELevelSlotKind::Mechanism, FVector(MechanismSlotDistance, 0.0, 0.0), 0.0);
 	MakeSlot(TEXT("BackMechanismSlot"), ELevelSlotKind::Mechanism, FVector(-MechanismSlotDistance, 0.0, 0.0), 180.0);
 	ClosedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
@@ -89,12 +98,18 @@ void ALevelDoor::OnConstruction(const FTransform& Transform)
 	}
 	FrontLamps->SetRelativeLocation(FVector(LampDepth, 0.f, Size.Y + LampHeight));
 	BackLamps->SetRelativeLocation(FVector(-LampDepth, 0.f, Size.Y + LampHeight));
+	FrontPowerLamps->SetRelativeLocation(FVector(PowerLampDepth, 0.f, Size.Y + PowerLampHeight));
+	BackPowerLamps->SetRelativeLocation(FVector(-PowerLampDepth, 0.f, Size.Y + PowerLampHeight));
 	UpdateVisuals();
 }
 
 void ALevelDoor::BeginPlay()
 {
 	Super::BeginPlay();
+	for (ULevelPowerLampsComponent* Lamps : GetPowerLamps())
+	{
+		Lamps->Follow(*States);
+	}
 	States->GetStateChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*)
 	{
 		if (HasAuthority())
@@ -108,6 +123,11 @@ void ALevelDoor::BeginPlay()
 		UpdateOpen();
 	}
 	UpdateVisuals();
+}
+
+TArray<ULevelPowerLampsComponent*> ALevelDoor::GetPowerLamps() const
+{
+	return {FrontPowerLamps, BackPowerLamps};
 }
 
 void ALevelDoor::SetState(const ELevelDoorState InState)

@@ -52,6 +52,7 @@ void ALevelRoomsBuilder::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ALevelRoomsBuilder, BuildInfo);
+	DOREPLIFETIME(ALevelRoomsBuilder, RewardLinks);
 }
 
 void ALevelRoomsBuilder::BeginPlay()
@@ -97,6 +98,7 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 		Origin = CarriedCab->GetActorLocation() - FLevelRoomGeometry::FromSettings().GetCellLocation(Generated.GetElevatorCell(Generated.Entrance));
 		ElevatorCabs.Remove(CarriedCab);
 	}
+	RewardLinks.Reset();
 	BuildPieces(Generated, Origin);
 	BuildInfo.Origin = Origin;
 	BuildInfo.BuildNumber = AppliedBuildNumber = BuildInfo.BuildNumber + 1;
@@ -141,6 +143,7 @@ void ALevelRoomsBuilder::ApplyBuildInfo(const FLevelBuildInfo& Info)
 	// The pieces depend on the params beside the layout (room cores, LevelGenerationRules B2).
 	Rooms = Info.Rooms;
 	BuildPieces(Generated, Info.Origin);
+	ShowRewardLinks();
 }
 
 void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVector& Origin)

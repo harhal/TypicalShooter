@@ -1,6 +1,6 @@
 #include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
 
-#include "LevelGen/Tiles/LevelSlotComponent.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 
 ALevelGreyRewardPodium::ALevelGreyRewardPodium()
@@ -9,10 +9,9 @@ ALevelGreyRewardPodium::ALevelGreyRewardPodium()
 	Point = CreateDefaultSubobject<ULevelRewardPointComponent>(TEXT("RewardPoint"));
 	Point->SetupAttachment(RootComponent);
 	Point->SetRelativeLocation(FVector(0.0, 0.0, Height));
-	LampSlot = CreateDefaultSubobject<ULevelSlotComponent>(TEXT("LampSlot"));
-	LampSlot->SetupAttachment(RootComponent);
-	LampSlot->SetRelativeLocation(FVector(0.0, 0.0, LampSlotHeight));
-	LampSlot->Kinds = ULevelSlotComponent::MakeKinds({ELevelSlotKind::Lamps});
+	PowerLamps = CreateDefaultSubobject<ULevelPowerLampsComponent>(TEXT("PowerLamps"));
+	PowerLamps->SetupAttachment(RootComponent);
+	PowerLamps->SetRelativeLocation(FVector(0.0, 0.0, LampHeight));
 }
 
 void ALevelGreyRewardPodium::BuildGeometry()

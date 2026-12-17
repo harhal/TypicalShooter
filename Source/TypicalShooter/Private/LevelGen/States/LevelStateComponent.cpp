@@ -16,6 +16,7 @@ void ULevelStateComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(ULevelStateComponent, bPowering);
 	DOREPLIFETIME(ULevelStateComponent, Sources);
 	DOREPLIFETIME(ULevelStateComponent, Targets);
+	DOREPLIFETIME(ULevelStateComponent, LinkOffset);
 }
 
 FText ULevelStateComponent::AddStateTo(const FText& Name) const
@@ -68,6 +69,7 @@ bool ULevelStateComponent::AddSource(ULevelStateComponent* Source)
 	Source->Targets.Add(this);
 	Source->GetPoweringChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*) { RefreshPower(); });
 	RefreshPower();
+	SourcesChanged.Broadcast(this);
 	return true;
 }
 
@@ -110,4 +112,9 @@ void ULevelStateComponent::OnRep_Conditions(const FTileConditions& Old)
 void ULevelStateComponent::OnRep_Powering()
 {
 	PoweringChanged.Broadcast(this);
+}
+
+void ULevelStateComponent::OnRep_Sources()
+{
+	SourcesChanged.Broadcast(this);
 }

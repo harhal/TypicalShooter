@@ -3,6 +3,7 @@
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
+#include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
 
 namespace LevelGreyCoresImpl
@@ -56,7 +57,9 @@ void ALevelGreyCore::AddArenaReward(const FName Name, const FVector& Location)
 {
 	constexpr double LampHeight = 220.0;
 	AddRewardPoint(Name, Location);
-	AddSlot(*(Name.ToString() + TEXT("Lamps")), FVector(Location.X, Location.Y, LampHeight), 0.0, {ELevelSlotKind::Lamps});
+	ULevelPowerLampsComponent* Lamps = CreateDefaultSubobject<ULevelPowerLampsComponent>(*(Name.ToString() + TEXT("Lamps")));
+	Lamps->SetupAttachment(RootComponent);
+	Lamps->SetRelativeLocation(FVector(Location.X, Location.Y, LampHeight));
 }
 
 void ALevelGreyCore::AddSpawnPoint(const FName Name, const FVector& Location)
