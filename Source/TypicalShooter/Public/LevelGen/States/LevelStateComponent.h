@@ -27,6 +27,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "State", meta = (Bitmask, BitmaskEnum = "/Script/TypicalShooter.ETileState"))
 	int32 SupportedStates = 0;
 
+	/**
+	 * How hard it is for the player to have the object powered or to make it power others (R11): a constant of the prefab,
+	 * the larger the harder. Rewards behind it get rarer by it. 0 = no work of its own (its sources' work counts).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "State", meta = (ClampMin = 0))
+	int32 Effort = 0;
+
 	UFUNCTION(BlueprintPure, Category = "State")
 	ETileState GetState() const { return TileStates::Resolve(Conditions, SupportedStates); }
 
