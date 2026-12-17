@@ -27,22 +27,12 @@ namespace ArenaPuzzleData
 		return Kinds[FMath::Clamp(static_cast<int32>(Kind), 0, ArenaPuzzles::NumKinds - 1)];
 	}
 
-	int32 DifficultyStep(const EArenaPuzzleDifficulty Difficulty, const FArenaPuzzleRewardSteps& Steps)
-	{
-		switch (Difficulty)
-		{
-		case EArenaPuzzleDifficulty::Medium: return Steps.Medium;
-		case EArenaPuzzleDifficulty::Hard: return Steps.Hard;
-		default: return Steps.Easy;
-		}
-	}
-
-	int32 FollowUpStep(const EArenaPuzzleFollowUp FollowUp, const FArenaPuzzleRewardSteps& Steps)
+	int32 FollowUpEffort(const EArenaPuzzleFollowUp FollowUp, const FArenaPuzzleEfforts& Extra)
 	{
 		switch (FollowUp)
 		{
-		case EArenaPuzzleFollowUp::Wave: return Steps.Wave;
-		case EArenaPuzzleFollowUp::Boss: return Steps.Boss;
+		case EArenaPuzzleFollowUp::Wave: return Extra.Wave;
+		case EArenaPuzzleFollowUp::Boss: return Extra.Boss;
 		default: return 0;
 		}
 	}
@@ -85,12 +75,8 @@ EArenaPuzzleKind ArenaPuzzles::WithoutButtons(const EArenaPuzzleKind Kind, const
 	}
 }
 
-int32 ArenaPuzzles::GetRewardStep(const EArenaPuzzleKind Kind, const EArenaPuzzleFollowUp FollowUp, const FArenaPuzzleRewardSteps& Steps)
+int32 ArenaPuzzles::GetEffort(const FArenaPuzzleSpec& Spec, const FArenaPuzzleEfforts& Extra)
 {
-	return ArenaPuzzleData::DifficultyStep(GetDifficulty(Kind), Steps) + ArenaPuzzleData::FollowUpStep(FollowUp, Steps);
-}
-
-int32 ArenaPuzzles::GetRewardQuality(const int32 BaseQuality, const EArenaPuzzleKind Kind, const EArenaPuzzleFollowUp FollowUp, const int32 MaxQuality)
-{
-	return FMath::Min(BaseQuality + GetRewardStep(Kind, FollowUp), FMath::Max(BaseQuality, MaxQuality));
+	return Spec.TriggerEffort + (Spec.TriggerCount > 1 ? Extra.Several : 0) + (IsTimed(Spec.Kind) ? Extra.Timed : 0)
+		+ ArenaPuzzleData::FollowUpEffort(Spec.FollowUp, Extra);
 }

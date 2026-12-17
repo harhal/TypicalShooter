@@ -86,17 +86,6 @@ void ALevelRoomsBuilder::PlacePuzzleMechanisms()
 	}
 }
 
-void ALevelRoomsBuilder::ReadMechanismResources()
-{
-	for (int32 Index = 0; Index < Layout.Mechanisms.Num(); ++Index)
-	{
-		if (const UClass* Class = PickMechanism(Index))
-		{
-			Layout.Mechanisms[Index].Resource = Class->GetDefaultObject<ALevelMechanism>()->Resource;
-		}
-	}
-}
-
 void ALevelRoomsBuilder::SetUpMechanisms()
 {
 	for (int32 Index = 0; Index < Layout.Mechanisms.Num(); ++Index)

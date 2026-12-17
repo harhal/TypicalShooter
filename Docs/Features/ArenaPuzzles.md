@@ -58,10 +58,9 @@
   «запитать механизмы»). Продолжение «босс» лифту не выпадает: бой с боссом и так обязателен **внизу**, после спуска,
   как сейчас, и награда лифта — за него (в шаге редкости он считается как босс, +2). Есть ли бонус у арены —
   как сейчас, независимые броски (`ArenaBonusChances`).
-- R10. **Редкость** награды = базовая редкость арены + шаг: любая головоломка +1; средняя ещё +1, сложная ещё +2;
-  волна ещё +1, босс ещё +2; не выше наибольшей редкости таблицы лута. Это значения по
-  умолчанию, они настраиваются: `FLevelRoomsParams::RaritySteps.Puzzle` в профиле раскладки. Шаг заменяет нынешние случайные
-  `BonusQualityStep` / `ElevatorQualityStep`.
+- R10. **Редкость** награды = база комнаты + усилия на самом лёгком пути и свои (с 2026-12-17 — [TileStates](TileStates.md),
+  R14). Усилие головоломки = самый трудный её триггер (`Effort` префаба) + надбавки `FLevelRoomsParams::PuzzleEfforts`:
+  несколько триггеров 1, таймер 1, волна 1, босс 2. Бонусный лифт добавляет босса внизу. Потолок — таблица лута.
 - R11. **Настройки** — в профиле раскладки уровня (`ULevelLayoutProfile`, `FLevelRoomsParams::Puzzles`, рядом с шансами бонусов; доходят до
   клиентов вместе с параметрами уровня): веса видов головоломок по виду награды, шансы
   продолжений, число триггеров у «все …» (2–4) и механизмов (1–3), время на триггер у головоломок на время. Прочность разрушаемого объекта — свойство его класса
@@ -109,7 +108,7 @@
 - **Данные** (`Public/LevelGen/Rooms/Puzzles/ArenaPuzzle.h`): `EArenaTriggerKind` (Target / Destructible / Button /
   Mechanism), `EArenaPuzzleKind` (8 видов R3), `EArenaPuzzleDifficulty`, `EArenaPuzzleFollowUp` (None / Wave / Boss).
   `ArenaPuzzles::GetTriggerKind / GetDifficulty / IsTimed / IsSingle` — по таблице видов в `ArenaPuzzle.cpp`;
-  `GetRewardStep` = 1 + (средне 1 / сложно 2) + (волна 1 / босс 2), `GetRewardQuality` = база + шаг, не выше наибольшей.
+  `GetEffort(Spec, FArenaPuzzleEfforts)` — усилие головоломки (R10).
   `WithoutButtons(Kind, Variant)` — замена вида на кнопки (R12); `LevelRoomRewards.cpp` (`AvoidRepeatedButtons`) применяет её
   к броскам арены до наград, в порядке улучшенная / комната с наградой / лифт, вариант — по номеру арены.
 - **Бросок** (`ArenaPuzzleRoll.h`): `ArenaPuzzles::Roll(FArenaPuzzleRollParams, ELevelRewardKind, FRandomStream&)` →
@@ -120,8 +119,8 @@
   простые чаще, волна 0.3, босс 0.1 / 0.15.
 - **Генерация** (`LevelRoomRewards.cpp`): `PlaceArenaRewards` бросает для каждой арены три головоломки (всегда, ради
   стабильного потока) и отдаёт каждой выпавшей бонусной награде свою: `FLevelRoomLayout::Puzzles` (`FLevelArenaPuzzle`:
-  арена, индекс награды, `Spec`, слоты). Редкость награды = базовая + `GetRewardStep` (лифт считает босса внизу как
-  «босс», +2; потолок — таблица лута). «Запитать механизмы» ставит свои `FLevelMechanismSpot` (`Puzzle` = индекс, у лифта
+  арена, индекс награды, `Spec`, слоты). Редкость награды = базовая + усилие головоломки (потом её пересчитывает
+  `LevelRewardRarity`). «Запитать механизмы» ставит свои `FLevelMechanismSpot` (`Puzzle` = индекс, у лифта
   ещё `Elevator`) на свободные клетки арены с тайником души, как раньше механизмы лифта. Шаги `BonusQualityStep` / `ElevatorQualityStep` /
   `ElevatorMechanismsByStep` / `ElevatorExtraWaveStep` удалены.
 - **Места триггеров** выбирает сборщик по слотам любого размещённого тайла, укрытия или ядра;

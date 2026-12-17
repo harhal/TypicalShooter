@@ -67,11 +67,10 @@ namespace LevelRoomRewardsImpl
 		return Layout.Rewards.Add({Cell, Arena, Kind, Quality});
 	}
 
-	/** Rarity of a reward behind Puzzle; a bonus elevator's boss waits below, so it counts as a boss (ArenaPuzzles R10). */
+	/** Rarity of a reward behind Puzzle before the way to it is known (LevelRewardRarity); an elevator's boss waits below. */
 	int32 PuzzleQuality(const FLevelRoomsParams& Params, const int32 Base, const FArenaPuzzleSpec& Puzzle, const ELevelRewardKind Kind)
 	{
-		const EArenaPuzzleFollowUp FollowUp = Kind == ELevelRewardKind::Elevator ? EArenaPuzzleFollowUp::Boss : Puzzle.FollowUp;
-		return Base + ArenaPuzzles::GetRewardStep(Puzzle.Kind, FollowUp, Params.RaritySteps.Puzzle); // the loot table clamps to its highest rarity
+		return Base + ArenaPuzzles::GetEffort(Puzzle, Params.PuzzleEfforts) + (Kind == ELevelRewardKind::Elevator ? Params.PuzzleEfforts.Boss : 0);
 	}
 
 	/** PowerMechanisms: its mechanisms on the arena's free cells (the first may fall back to Fallback); count = placed. */
@@ -94,9 +93,9 @@ namespace LevelRoomRewardsImpl
 		Puzzle.Spec.TriggerCount = Placed;
 	}
 
-	/** The puzzle opening Reward; its triggers other than mechanisms are placed
-	 * into tile slots by the builder (PuzzleSlots R7). */
-	void AddPuzzle(FLevelRoomLayout& Layout, const int32 Reward, const FArenaPuzzleSpec& Spec, const int32 Elevator,
+	/** The puzzle opening Reward, whose rarity rises from its block's base by the triggers that fit; triggers other than
+	 * mechanisms are placed into tile slots by the builder (PuzzleSlots R7). */
+	void AddPuzzle(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Reward, const FArenaPuzzleSpec& Spec, const int32 Elevator,
 		TArray<FLevelCell>& Spots, const FLevelCell& Fallback, FRandomStream& Random)
 	{
 		const int32 Index = Layout.Puzzles.AddDefaulted();
@@ -108,6 +107,8 @@ namespace LevelRoomRewardsImpl
 		{
 			AddPuzzleMechanisms(Layout, Puzzle, Index, Elevator, Spots, Fallback, Random);
 		}
+		FLevelRewardSpot& Spot = Layout.Rewards[Reward];
+		Spot.Quality = PuzzleQuality(Params, Spot.Quality, Puzzle.Spec, Spot.Kind);
 	}
 
 	bool IsButtonPuzzle(const FArenaPuzzleSpec& Spec)
@@ -131,10 +132,9 @@ namespace LevelRoomRewardsImpl
 		Spots.RemoveAt(0);
 		if (Rolls.bUpgraded && !Spots.IsEmpty())
 		{
-			const int32 Reward = AddReward(Layout, Spots[0], Arena, ELevelRewardKind::Upgraded,
-				PuzzleQuality(Params, Quality, Rolls.UpgradedPuzzle, ELevelRewardKind::Upgraded));
+			const int32 Reward = AddReward(Layout, Spots[0], Arena, ELevelRewardKind::Upgraded, Quality);
 			Spots.RemoveAt(0);
-			AddPuzzle(Layout, Reward, Rolls.UpgradedPuzzle, INDEX_NONE, Spots, BaseCell, Random);
+			AddPuzzle(Layout, Params, Reward, Rolls.UpgradedPuzzle, INDEX_NONE, Spots, BaseCell, Random);
 		}
 	}
 
@@ -193,11 +193,11 @@ namespace LevelRoomRewardsImpl
 			return false;
 		}
 		Layout.Blocks[Elevator].Owner = Arena;
-		const int32 Quality = PuzzleQuality(Params, GetBaseQuality(Layout, Params, Arena), Puzzle, ELevelRewardKind::Elevator);
-		Layout.BonusElevators.Add({Elevator, Arena, Quality});
-		const int32 Reward = AddReward(Layout, Layout.GetElevatorCell(Elevator), Arena, ELevelRewardKind::Elevator, Quality);
+		const int32 Reward = AddReward(Layout, Layout.GetElevatorCell(Elevator), Arena, ELevelRewardKind::Elevator,
+			GetBaseQuality(Layout, Params, Arena));
 		TArray<FLevelCell> Spots = FreeSpots(Layout, Arena, Random);
-		AddPuzzle(Layout, Reward, Puzzle, Elevator, Spots, GetBaseCell(Layout, Arena), Random);
+		AddPuzzle(Layout, Params, Reward, Puzzle, Elevator, Spots, GetBaseCell(Layout, Arena), Random);
+		Layout.BonusElevators.Add({Elevator, Arena, Layout.Rewards[Reward].Quality});
 		return true;
 	}
 
@@ -212,9 +212,9 @@ namespace LevelRoomRewardsImpl
 			return false;
 		}
 		const int32 Reward = AddReward(Layout, Layout.Blocks[Room].Cells[0], Host, ELevelRewardKind::Secret,
-			PuzzleQuality(Params, GetBaseQuality(Layout, Params, Host), Puzzle, ELevelRewardKind::Secret));
+			GetBaseQuality(Layout, Params, Host));
 		TArray<FLevelCell> Spots = FreeSpots(Layout, Host, Random);
-		AddPuzzle(Layout, Reward, Puzzle, INDEX_NONE, Spots, GetBaseCell(Layout, Host), Random);
+		AddPuzzle(Layout, Params, Reward, Puzzle, INDEX_NONE, Spots, GetBaseCell(Layout, Host), Random);
 		return true;
 	}
 

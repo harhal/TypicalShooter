@@ -174,7 +174,7 @@
 - [x] 6b. Бонусный лифт как цепочка питания (R20–R22) — тест: `TypicalShooter.TileStates.BonusElevator`
 - [x] 6c. Предложение магазина и точка награды (R23, R24) — тест: `TypicalShooter.TileStates.ShopAndReward`
 - [x] 7. Выбор тайлов по состояниям и проверка стиля (R13) — тест: `TypicalShooter.TileStates.Pick`
-- [ ] 8. Редкость по доступности вместо `FLevelRarityStepParams` (R14, R15) — тест: `TypicalShooter.TileStates.Rarity`
+- [x] 8. Редкость по доступности вместо `FLevelRarityStepParams` (R14, R15) — тест: `TypicalShooter.TileStates.Rarity`
 - [ ] 9. Порядок генерации: рабочий уровень и основной маршрут (R25, R26, R30) — тест: `TypicalShooter.TileStates.Gen.Route`
 - [ ] 10. Питание, изъятие и обесточивание чистыми шагами над раскладкой, доли в профиле (R27–R29, R33, R35) — тест:
   `TypicalShooter.TileStates.Gen.Power`
@@ -233,13 +233,15 @@
 - **Выбор по состояниям** (`LevelGen/States/TileStateNeeds.h`): что нужно месту — двери по её роли и боям рядом, выходу, предложению,
   объекту слота. `LevelTiles::Pick` и `LevelSlotObjects::Pick` пропускают тех, кто этого не поддерживает; никто не подошёл —
   место пустое с предупреждением, `CheckStyle` / `CheckBiome` сообщают об ошибке.
+- **Редкость по усилиям** (`LevelGen/Rooms/LevelRewardRarity.h`): после сборки `ALevelRoomsBuilder::ReadEfforts` читает усилия
+  выбранных префабов — механизмов, триггеров, разрушаемых стен (`ALevelDoor::DestructibleEffort`) — в раскладку, затем
+  ищется путь с наименьшей суммой. Надбавки головоломки — `FLevelRoomsParams::PuzzleEfforts`.
 
 Что есть сейчас и будет заменено:
 - `ALevelDoor` (`LevelGen/Rooms/LevelDoor.h`): роль `ELevelDoorState` и флаги `bArenaLocked`, `bUnsealed`, `bDestructible`.
   Распечатанная дверь сейчас обратно не закрывается.
 - Свои способы у каждого объекта: `ALevelDoor::Unseal`, `ULevelRewardPointComponent::Activate`.
 - Лампы (`StateIndicatorMapping`) уже показывают близкий набор: `Working`, `NoPower`, `Fight`, `Broken`.
-- Шаги редкости: `FLevelRoomsParams::RaritySteps` в профиле раскладки, расчёт — `LevelRewardRarity`.
 
 ## Тесты
 - `TypicalShooter.TileStates.Transitions` — старшинство состояний, возврат после боя и починки, неподдерживаемые состояния.
@@ -256,6 +258,7 @@
 - `TypicalShooter.TileStates.Exit` — готов без источника, бой запечатывает, источник босса, ожидание игроков не меняет состояние.
 - `TypicalShooter.TileStates.ShopAndReward.Offer` / `.RewardPoint` — оплата и зачистка как питание, выдача один раз.
 - `TypicalShooter.TileStates.Pick.ByStates` / `.Style` — подходящий тайл, даже редкий; нет подходящего — ошибка стиля и пустое место.
+- `TypicalShooter.TileStates.Rarity` — усилие головоломки берётся из префаба самого трудного триггера и доходит до награды.
 
 ## Ограничения и грабли
 - Подиумы и ядра с точками награды не реплицируются, поэтому их источники реплицирует сборщик

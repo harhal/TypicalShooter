@@ -11,7 +11,6 @@
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
-#include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRewardRarity.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsRarityPathBuiltTest, "TypicalShooter.LevelRooms.RarityPath.Built", RunBuildTest::Flags)
@@ -27,7 +26,6 @@ bool FLevelRoomsRarityPathBuiltTest::RunTest(const FString& Parameters)
 	Builder->Rooms.BigArenaBonuses = Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(1.f);
 	Builder->Rooms.BypassCount = 3;
 	Builder->FinishSpawning(FTransform::Identity);
-	const EPowerSourceRefill Resource = GetDefault<ALevelMechanism>()->Resource;
 
 	int32 Raised = 0;
 	for (int32 Seed = 1; Seed <= 4; ++Seed)
@@ -35,8 +33,8 @@ bool FLevelRoomsRarityPathBuiltTest::RunTest(const FString& Parameters)
 		Builder->GenerateAndBuild(Seed);
 		const FLevelRoomLayout& Layout = Builder->GetLayout();
 		FLevelRoomLayout Expected = Layout;
-		LevelRewardRarity::Apply(Expected, Builder->Rooms, Resource);
-		const TMap<int32, int32> Steps = LevelRewardRarity::FindEasiestSteps(Layout, Builder->Rooms, Resource);
+		LevelRewardRarity::Apply(Expected, Builder->Rooms);
+		const TMap<int32, int32> Steps = LevelRewardRarity::FindEasiestEfforts(Layout, Builder->Rooms);
 		for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 		{
 			const FLevelRewardSpot& Reward = Layout.Rewards[Index];

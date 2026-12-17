@@ -7,29 +7,6 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
-/** Steps a reward's rarity rises by for what stands on the easiest way to it (LevelGenerationRules B10). */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FLevelRarityStepParams
-{
-	GENERATED_BODY()
-
-	/** A mechanism door or an elevator's mechanism taking a soul. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
-	int32 SoulMechanism = 3;
-
-	/** A mechanism door or an elevator's mechanism taking a battery. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
-	int32 BatteryMechanism = 2;
-
-	/** A reward room's wall to shoot through (no slots for its puzzle). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
-	int32 DestructibleWall = 1;
-
-	/** A puzzle, by its difficulty and follow-up (ArenaPuzzles R10). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity")
-	FArenaPuzzleRewardSteps Puzzle;
-};
-
 /** Big arenas over two layers: the floor and a terrace over part of it (LevelGenerationRules A5). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelTwoLayerParams
@@ -290,9 +267,9 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
 	FLevelPointTileParams PointTiles;
 
-	/** Rarity steps along the way to a reward (LevelGenerationRules B10), the puzzles' own too (ArenaPuzzles::GetRewardStep). */
+	/** What puzzles add to their triggers' effort: a reward's rarity rises by the efforts on the way to it (TileStates R14). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
-	FLevelRarityStepParams RaritySteps;
+	FArenaPuzzleEfforts PuzzleEfforts;
 
 	/** The puzzles opening the bonuses; their difficulty sets the bonus rarity (ArenaPuzzles R3, R4, R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")

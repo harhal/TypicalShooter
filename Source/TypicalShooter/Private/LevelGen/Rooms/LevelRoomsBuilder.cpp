@@ -174,8 +174,8 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	PlanPuzzleSlots(AllPieces, Spawner);
 	PlacePuzzleMechanisms();
 	// Rarity along the way once the puzzles are fitted (LevelGenerationRules B10); the same on every machine.
-	ReadMechanismResources();
-	LevelRewardRarity::Apply(Layout, Rooms, GetDefault<ALevelMechanism>()->Resource);
+	ReadEfforts();
+	LevelRewardRarity::Apply(Layout, Rooms);
 }
 
 AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform)

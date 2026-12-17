@@ -117,10 +117,15 @@ AArenaPuzzle* ALevelRoomsBuilder::SpawnPuzzle(const int32 Index)
 	return Puzzle;
 }
 
+UClass* ALevelRoomsBuilder::PickTrigger(const EArenaTriggerKind Kind, const int32 Block, const int32 Index)
+{
+	return PickSlotObject(LevelSlotObjects::FromTrigger(Kind), GetRoomStyle(Block), Index);
+}
+
 AArenaPuzzleTrigger* ALevelRoomsBuilder::SpawnTrigger(const EArenaTriggerKind Kind, const FTransform& Transform, const int32 Block)
 {
 	const ULevelArenaStyle* Style = GetArenaStyle(Block);
-	UClass* Class = PickSlotObject(LevelSlotObjects::FromTrigger(Kind), GetRoomStyle(Block), PuzzleTriggers.Num());
+	UClass* Class = PickTrigger(Kind, Block, PuzzleTriggers.Num());
 	if (!Class)
 	{
 		return nullptr;

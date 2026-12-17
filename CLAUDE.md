@@ -371,7 +371,7 @@ feature's doc and updated as they change; finished features are merged into `mai
 - **Arena puzzles** (`Public|Private/LevelGen/Rooms/Puzzles/`, doc `Docs/Features/ArenaPuzzles.md`): every reward above an
   arena's base one (upgraded reward / reward room / bonus elevator) is opened by a puzzle (`FLevelArenaPuzzle`: kind
   `EArenaPuzzleKind`, trigger count, time limit, follow-up wave / boss — rolled by `ArenaPuzzles::Roll` from
-  `FLevelRoomsParams::Puzzles`; the rarity step comes from the difficulty + follow-up, `ArenaPuzzles::GetRewardStep`, numbers in `FLevelRoomsParams::RaritySteps.Puzzle`).
+  `FLevelRoomsParams::Puzzles`; its effort for the reward's rarity = the hardest trigger's `Effort` + extras, `ArenaPuzzles::GetEffort`, `FLevelRoomsParams::PuzzleEfforts`).
   Triggers go to puzzle slots (`ULevelSlotComponent`) of any placed tile, cover or core of the block (the builder's
   `PlanPuzzleSlots` + pure `PuzzleSlotPlanner` — doc `PuzzleSlots.md`): `AArenaTargetTrigger` (any hit),
   `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style,

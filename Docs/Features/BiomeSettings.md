@@ -307,7 +307,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   (отдельно); документы переписаны под новую схему, в требованиях старых фич — пометки о замене)
 
 - [x] 16. Профиль раскладки (R12): `ULevelLayoutProfile` на уровне забега, `Rooms` строителя больше не правится на
-  акторе; шаги редкости головоломок (`FArenaPuzzleRewardSteps`) и числа двухслойных арен (`FLevelTwoLayerParams`) — в
+  акторе; надбавки усилий головоломок (`FArenaPuzzleEfforts`) и числа двухслойных арен (`FLevelTwoLayerParams`) — в
   параметрах — тесты: `TypicalShooter.Run.Layout.*`, `TypicalShooter.Run.Data.Validate`
 
 - [x] 17. Без серых подмен (R13): люк спавна, перила / решётка, укрытие, выход — только тайлы набора;

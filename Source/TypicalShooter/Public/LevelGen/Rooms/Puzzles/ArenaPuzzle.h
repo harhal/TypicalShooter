@@ -1,4 +1,4 @@
-// Arena puzzle data (ArenaPuzzles R2-R4, R10): trigger / puzzle kinds, difficulty, follow-up, reward rarity step.
+// Arena puzzle data (ArenaPuzzles R2-R4, R10): trigger / puzzle kinds, difficulty, follow-up, effort.
 
 #pragma once
 
@@ -82,30 +82,32 @@ struct TYPICALSHOOTER_API FArenaPuzzleSpec
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
 	EArenaPuzzleFollowUp FollowUp = EArenaPuzzleFollowUp::None;
+
+	/** Effort of its hardest trigger (ULevelStateComponent::Effort), read from the picked prefabs by the builder. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
+	int32 TriggerEffort = 1;
 };
 
-/** Rarity ranks a puzzle adds to its reward (ArenaPuzzles R10): by difficulty, plus its follow-up fight. */
+/** What a puzzle adds to the effort of its hardest trigger (TileStates R14, R15). */
 USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FArenaPuzzleRewardSteps
+struct TYPICALSHOOTER_API FArenaPuzzleEfforts
 {
 	GENERATED_BODY()
 
-	/** Very easy and easy puzzles. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
-	int32 Easy = 1;
+	/** More than one trigger to count. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Effort", meta = (ClampMin = 0))
+	int32 Several = 1;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
-	int32 Medium = 2;
+	/** Against the clock. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Effort", meta = (ClampMin = 0))
+	int32 Timed = 1;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
-	int32 Hard = 3;
-
-	/** Added for a follow-up wave. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	/** A follow-up wave. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Effort", meta = (ClampMin = 0))
 	int32 Wave = 1;
 
-	/** Added for a follow-up boss, a bonus elevator's one too. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Rarity", meta = (ClampMin = 0))
+	/** A follow-up boss; also the boss of a bonus elevator, beaten on top of its puzzle. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Effort", meta = (ClampMin = 0))
 	int32 Boss = 2;
 };
 
@@ -127,9 +129,6 @@ namespace ArenaPuzzles
 	 */
 	TYPICALSHOOTER_API EArenaPuzzleKind WithoutButtons(EArenaPuzzleKind Kind, int32 Variant);
 
-	/** Rarity ranks above the arena's base (R10): the step of the kind's difficulty + of the follow-up. */
-	TYPICALSHOOTER_API int32 GetRewardStep(EArenaPuzzleKind Kind, EArenaPuzzleFollowUp FollowUp,
-		const FArenaPuzzleRewardSteps& Steps = FArenaPuzzleRewardSteps());
-	/** Base + GetRewardStep, at most MaxQuality (the loot table's highest rarity rank). */
-	TYPICALSHOOTER_API int32 GetRewardQuality(int32 BaseQuality, EArenaPuzzleKind Kind, EArenaPuzzleFollowUp FollowUp, int32 MaxQuality);
+	/** Effort of solving it: its hardest trigger's + Extra for several triggers, the timer and the follow-up (TileStates R14). */
+	TYPICALSHOOTER_API int32 GetEffort(const FArenaPuzzleSpec& Spec, const FArenaPuzzleEfforts& Extra);
 }

@@ -18,7 +18,7 @@ namespace LevelRooms
 	 * (the other kind when one has no room), blocks of a kind in turns; reward and puzzle belong to the host block. Fewer
 	 * only if no block has room (logged). Every bonus gets
 	 * a puzzle (Params.Puzzles, ArenaPuzzles R9, at most one button puzzle per arena) that sets its quality (base +
-	 * ArenaPuzzles::GetRewardStep; an elevator counts its boss); a PowerMechanisms puzzle gets its mechanisms on free arena
+	 * ArenaPuzzles::GetEffort; an elevator counts its boss); a PowerMechanisms puzzle gets its mechanisms on free arena
 	 * cells.
 	 */
 	TYPICALSHOOTER_API void PlaceArenaRewards(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random);

@@ -39,9 +39,8 @@ namespace LevelRoomsRewardsTest
 	int32 ExpectedStep(const FLevelRoomLayout& Layout, const FLevelRewardSpot& Reward)
 	{
 		const FLevelArenaPuzzle* Puzzle = FindPuzzle(Layout, Reward);
-		const EArenaPuzzleFollowUp FollowUp = Reward.Kind == ELevelRewardKind::Elevator ? EArenaPuzzleFollowUp::Boss
-			: Puzzle ? Puzzle->Spec.FollowUp : EArenaPuzzleFollowUp::None;
-		return Puzzle ? ArenaPuzzles::GetRewardStep(Puzzle->Spec.Kind, FollowUp) : -1;
+		const FArenaPuzzleEfforts Extra;
+		return Puzzle ? ArenaPuzzles::GetEffort(Puzzle->Spec, Extra) + (Reward.Kind == ELevelRewardKind::Elevator ? Extra.Boss : 0) : -1;
 	}
 
 	/** One base reward inside every arena, upgraded rewards on other arena cells. */

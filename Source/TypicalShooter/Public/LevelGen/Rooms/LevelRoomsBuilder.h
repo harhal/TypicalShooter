@@ -213,7 +213,8 @@ private:
 	/** Layout.Rewards[Index] for an arena or a bonus elevator to activate. */
 	struct FLevelArenaReward MakeReward(int32 Index) const;
 	/** What the mechanisms' tiles take -> the layout's spots (the rewards' rarity counts it). */
-	void ReadMechanismResources();
+	/** The efforts of the picked mechanisms, triggers and walls into the layout: the rewards' rarity counts them (TileStates R14). */
+	void ReadEfforts();
 	/** The bypass mechanisms in the slots of their doors (BiomeSettings R19); no slot on the player's side: the door is broken. */
 	void PlaceDoorMechanisms();
 	bool FindDoorMechanismPlace(const struct FLevelMechanismSpot& Spot, FTransform& OutPlace);
@@ -289,6 +290,8 @@ private:
 	 * what it opens (ArenaPuzzles R9, TileStates R10). */
 	void SetUpPuzzles();
 	AArenaPuzzle* SpawnPuzzle(int32 Index);
+	/** Index = the trigger's number in the level. */
+	UClass* PickTrigger(EArenaTriggerKind Kind, int32 Block, int32 Index);
 	AArenaPuzzleTrigger* SpawnTrigger(EArenaTriggerKind Kind, const FTransform& Transform, int32 Block);
 	/** Where the puzzle's actor stands: in its block before the door it opens (the door's lamps show the sources of their side,
 	 * TileStates R38d), at the reward point of an upgraded reward. */

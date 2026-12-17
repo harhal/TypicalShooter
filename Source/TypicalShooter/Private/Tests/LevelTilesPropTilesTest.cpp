@@ -84,17 +84,17 @@ bool FLevelTilesPropTilesTest::RunTest(const FString& Parameters)
 	}
 	TestAll<ALevelTileTestButton>(*this, TEXT("button"), Buttons);
 
-	// A mechanism door's step in the rewards' rarity is by what the set's mechanism takes.
-	FLevelRoomLayout Expected = Builder->GetLayout();
-	for (FLevelMechanismSpot& Spot : Expected.Mechanisms)
+	// A mechanism door's effort in the rewards' rarity is the set's mechanism's.
+	const FLevelRoomLayout& Layout = Builder->GetLayout();
+	for (const FLevelMechanismSpot& Spot : Layout.Mechanisms)
 	{
-		TestTrue(TEXT("The spot knows what its tile takes"), Spot.Resource == EPowerSourceRefill::Battery);
-		Spot.Resource.Reset();
+		TestEqual(TEXT("The spot knows its tile's effort"), Spot.Effort, 2);
 	}
-	LevelRewardRarity::Apply(Expected, Builder->Rooms, EPowerSourceRefill::Battery);
+	FLevelRoomLayout Expected = Layout;
+	LevelRewardRarity::Apply(Expected, Builder->Rooms);
 	for (int32 Index = 0; Index < Expected.Rewards.Num(); ++Index)
 	{
-		TestEqual(FString::Printf(TEXT("Reward %d: rarity by the set's mechanism"), Index), Builder->GetLayout().Rewards[Index].Quality, Expected.Rewards[Index].Quality);
+		TestEqual(FString::Printf(TEXT("Reward %d: rarity by the set's mechanism"), Index), Layout.Rewards[Index].Quality, Expected.Rewards[Index].Quality);
 	}
 	return true;
 }

@@ -8,6 +8,7 @@
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
@@ -78,6 +79,9 @@ UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestButton : public AArenaButtonTrigger
 {
 	GENERATED_BODY()
+
+public:
+	ALevelTileTestButton() { GetStates()->Effort = 7; }
 };
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -115,5 +119,6 @@ public:
 		: Super(ObjectInitializer)
 	{
 		Resource = EPowerSourceRefill::Battery;
+		GetStates()->Effort = 2;
 	}
 };

@@ -8,8 +8,6 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
 #include "LevelRoomLayout.generated.h"
 
-enum class EPowerSourceRefill : uint8;
-
 /** What a block of the level is for (R5). */
 UENUM(BlueprintType)
 enum class ELevelRoomKind : uint8
@@ -114,6 +112,8 @@ struct TYPICALSHOOTER_API FLevelDoor
 	int32 BlockA = INDEX_NONE;
 	int32 BlockB = INDEX_NONE;
 	ELevelDoorState State = ELevelDoorState::Open;
+	/** Effort of shooting it through if it is a reward room's wall without a puzzle (ALevelDoor::DestructibleEffort). */
+	int32 DestructibleEffort = 1;
 
 	FLevelCell GetOtherCell() const { return LevelCells::GetNeighbor(Cell, Dir); }
 	bool IsConnection() const { return State != ELevelDoorState::Broken; }
@@ -174,8 +174,8 @@ struct TYPICALSHOOTER_API FLevelMechanismSpot
 	int32 Elevator = INDEX_NONE;
 	/** The PowerMechanisms puzzle it is a trigger of, INDEX_NONE if none. */
 	int32 Puzzle = INDEX_NONE;
-	/** What its tile takes, set by the builder; unset = the level's default (LevelRewardRarity). */
-	TOptional<EPowerSourceRefill> Resource;
+	/** Effort of bringing its resource (ULevelStateComponent::Effort), read from the picked prefab by the builder. */
+	int32 Effort = 3;
 };
 
 /** A railing face (LevelStructures R12): face Dir of Cell (a room / corridor cell of an upper layer) opens on the air of

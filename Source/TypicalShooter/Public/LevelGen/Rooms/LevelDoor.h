@@ -49,6 +49,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door", meta = (ClampMin = 1))
 	float DestructibleDurability = 300.f;
 
+	/** Effort of shooting it through (TileStates R15), like ULevelStateComponent::Effort. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door", meta = (ClampMin = 0))
+	int32 DestructibleEffort = 1;
+
 	/** Server: a secret wall that opens when shot through (its puzzle found no slots, LevelGenerationRules A8). */
 	void MakeDestructible();
 	bool IsDestructible() const { return bDestructible; }
