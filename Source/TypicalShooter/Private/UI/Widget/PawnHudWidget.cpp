@@ -1,6 +1,7 @@
 #include "UI/Widget/PawnHudWidget.h"
 
 #include "GameFramework/PlayerController.h"
+#include "TypicalShooterPlayerController.h"
 
 void UPawnHudWidget::ReleaseSlateResources(const bool bReleaseChildren)
 {
@@ -8,7 +9,12 @@ void UPawnHudWidget::ReleaseSlateResources(const bool bReleaseChildren)
 	if (APlayerController* Player = FollowedPlayer.Get())
 	{
 		Player->OnPossessedPawnChanged.RemoveDynamic(this, &UPawnHudWidget::HandlePossessedPawnChanged);
+		if (ATypicalShooterPlayerController* ShooterPlayer = Cast<ATypicalShooterPlayerController>(Player))
+		{
+			ShooterPlayer->GetInventoryOpenedChangedDelegate().Remove(InventoryOpenedHandle);
+		}
 	}
+	InventoryOpenedHandle.Reset();
 	FollowedPlayer.Reset();
 }
 
@@ -21,6 +27,25 @@ void UPawnHudWidget::FollowOwningPawn()
 	}
 	FollowedPlayer = Player;
 	HandlePawnChanged(Player ? Player->GetPawn() : nullptr);
+	if (ATypicalShooterPlayerController* ShooterPlayer = Cast<ATypicalShooterPlayerController>(Player); ShooterPlayer && !InventoryOpenedHandle.IsValid())
+	{
+		InventoryOpenedHandle = ShooterPlayer->GetInventoryOpenedChangedDelegate().AddUObject(this, &UPawnHudWidget::HandleInventoryOpened);
+		HandleInventoryOpened(ShooterPlayer->IsInventoryOpened());
+	}
+}
+
+void UPawnHudWidget::HandleInventoryOpened(const bool bOpened)
+{
+	if (bOpened && !VisibilityBeforeInventory)
+	{
+		VisibilityBeforeInventory = GetVisibility();
+		SetVisibility(ESlateVisibility::Collapsed);
+	}
+	else if (!bOpened && VisibilityBeforeInventory)
+	{
+		SetVisibility(*VisibilityBeforeInventory);
+		VisibilityBeforeInventory.Reset();
+	}
 }
 
 UObject* UPawnHudWidget::FindModel(const APawn* Pawn, const TSubclassOf<UInterface> InterfaceClass)

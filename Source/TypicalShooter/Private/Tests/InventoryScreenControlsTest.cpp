@@ -1,18 +1,13 @@
 // Inventory screen controls (Docs/Features/InventoryUI.md, R-S6 - R-S11): one item all commands act on, a click working
-// like gamepad A, the quick transfer between two grids, destroying an item, buttons leaving the focus to the game.
+// like gamepad A, the quick transfer between two grids, destroying an item.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "Blueprint/WidgetTree.h"
-#include "Components/Button.h"
 #include "Engine/LocalPlayer.h"
 #include "Tests/InventoryTestFixture.h"
 #include "UI/InventoryUISubsystem.h"
-#if WITH_EDITOR
-#include "WidgetBlueprint.h"
-#endif
 
 namespace InventoryScreenControlsTest
 {
@@ -186,32 +181,5 @@ bool FInventoryHoldToDestroyTest::RunTest(const FString& Parameters)
 	TestNull(TEXT("Items of a container are not destroyed"), Tick(true, 10.f));
 	return true;
 }
-
-#if WITH_EDITOR
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryButtonsFocusTest, "TypicalShooter.Inventory.UI.KeysAfterButtonClick", InventoryCoreTest::Flags)
-bool FInventoryButtonsFocusTest::RunTest(const FString& Parameters)
-{
-	// A focused button makes Slate spend Tab / arrows / Enter on navigation: they never reach the game.
-	for (const TCHAR* Path : {TEXT("/Game/Inventory/UI/BP_InventoryGrid.BP_InventoryGrid"), TEXT("/Game/Inventory/UI/BP_ContainerGrid.BP_ContainerGrid")})
-	{
-		const UWidgetBlueprint* Blueprint = LoadObject<UWidgetBlueprint>(nullptr, Path);
-		if (!TestNotNull(Path, Blueprint))
-		{
-			continue;
-		}
-		int32 NumButtons = 0;
-		Blueprint->WidgetTree->ForEachWidget([this, &NumButtons](UWidget* Widget)
-		{
-			if (const UButton* Button = Cast<UButton>(Widget))
-			{
-				++NumButtons;
-				TestFalse(FString::Printf(TEXT("%s does not take the focus"), *Button->GetName()), Button->GetIsFocusable());
-			}
-		});
-		TestTrue(FString::Printf(TEXT("%s has buttons"), Path), NumButtons > 0);
-	}
-	return true;
-}
-#endif
 
 #endif // WITH_DEV_AUTOMATION_TESTS

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Fonts/SlateFontInfo.h"
 #include "Styling/SlateBrush.h"
+#include "Styling/SlateTypes.h"
 #include "UI/Style/HudStyleSettings.h"
 
 namespace HudStyle
@@ -18,6 +19,9 @@ namespace HudStyle
 
 	/** Pixel panel frame (9-slice of FrameTexture) tinted with a palette colour; a flat tinted box without the texture. */
 	TYPICALSHOOTER_API FSlateBrush FrameBrush(EHudColor Tint);
+
+	/** Framed button: Normal at rest, the interactive colour when hovered / pressed. */
+	TYPICALSHOOTER_API FButtonStyle ButtonStyle(EHudColor Normal);
 
 	/** Inventory cell "seal" image (CellTexture, white = tinted by the grid's cell colour); empty without the texture. */
 	TYPICALSHOOTER_API FSlateBrush CellBrush();

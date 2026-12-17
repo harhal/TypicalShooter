@@ -4,9 +4,9 @@
 
 namespace InventoryCellMetrics
 {
-	constexpr float IconSize = 1.15f;
-	constexpr float PowerIconSize = 0.8f;
-	constexpr float LabelOffset = 0.62f;
+	constexpr float IconSize = 1.25f;
+	constexpr float PowerIconSize = 1.05f;
+	constexpr float LabelOffset = 0.7f;
 	constexpr float LineThickness = 0.04f;
 	/** Hex size the HUD style's Tiny font was chosen for. */
 	constexpr float FontHexSize = 50.f;

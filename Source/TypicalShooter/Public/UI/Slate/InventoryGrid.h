@@ -110,6 +110,8 @@ public:
 	const FItemsContainerCaption& GetCaption() const { return Caption; }
 	FOnContainerCaptionChanged OnCaptionChanged;
 	int32 GetGridRadius() const { return GridRadius; }
+	/** Rings drawn, the locked ones included. */
+	int32 GetShownRadius() const { return ShownRadius; }
 	/** Cells drawn, the locked ones included. */
 	int32 GetNumCells() const { return NumCells; }
 	/** The cell waits for a capacity upgrade: shown, but out of the grid for every action. */

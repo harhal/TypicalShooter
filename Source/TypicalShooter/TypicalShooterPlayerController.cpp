@@ -278,7 +278,7 @@ void ATypicalShooterPlayerController::OpenInventory()
 	}
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Opened inventory"));
-	OnInventoryOpened();
+	InventoryOpenedChanged.Broadcast(true);
 }
 
 void ATypicalShooterPlayerController::CloseInventory()
@@ -300,7 +300,7 @@ void ATypicalShooterPlayerController::CloseInventory()
 	bDestroyHeld = false;
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Closed inventory"));
-	OnInventoryClosed();
+	InventoryOpenedChanged.Broadcast(false);
 }
 
 void ATypicalShooterPlayerController::PlayerTick(float DeltaTime)
@@ -356,7 +356,6 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		bContainerOpened = true;
 		UpdateNavigableContainers();
 		UE_LOG(LogTypicalShooter, Log, TEXT("Opened items container %s"), *Container->GetName());
-		OnItemsContainerOpened(Container);
 		OpenedItemsContainerChanged.Broadcast(Container);
 	}
 }
@@ -390,7 +389,6 @@ void ATypicalShooterPlayerController::CloseItemsContainer()
 	OpenedContainer.Reset();
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Closed items container"));
-	OnItemsContainerClosed();
 	OpenedItemsContainerChanged.Broadcast(nullptr);
 }
 

@@ -65,7 +65,7 @@
 - [x] S9. Клетка без имени, масштаб подписей, открытые клетки заметнее заблокированных (R-S3) — тест: `Inventory.UI.CellReadability`
 - [x] S10. Статы: модель, презентер, вид (R-S5) — тест: `Inventory.UI.CharacterStats`
 - [x] S11. Превью персонажа (R-S4) — тест: `Inventory.UI.CharacterPreview`
-- [ ] S12. Новый экран с панелями в углах сетки, зона Destroy, подключение в `BP_HUD`, скрытие боевого HUD (R-S1, R-S5, R-S11) — тест: `Inventory.ScreenLayout`
+- [x] S12. Новый экран с панелями в углах сетки, зона Destroy, подключение в `BP_HUD`, скрытие боевого HUD (R-S1, R-S5, R-S11) — тесты: `Inventory.UI.ScreenLayout`, `ScreenParts`, `DestroyZone`, `Inventory.UIFlow`
 - [ ] S13. Подсказки клавиш (R-S12) — тест: `Inventory.UI.KeyHints`
 - [ ] S14. Скриншоты с тремя заблокированными кольцами и полностью открытой сетки, с контейнером и без; документация — тест: `Inventory.ScreenFlow`
 
@@ -79,9 +79,9 @@
 | Отменить выбор / закрыть инвентарь (если ничего не выбрано) | ПКМ | B |
 | Переключить сетку (игрок ↔ контейнер) | движение за край сетки | LB / RB, D-pad / стик за край сетки |
 | Перекинуть предмет контейнер ↔ инвентарь (без контейнера — взаимодействие с выбранной целью) | E, двойной клик ЛКМ | X |
-| Забрать всё | F (или кнопка Take All) | Y |
+| Забрать всё | F (или кнопка Take all) | Y |
 | Повернуть предмет на 60° по часовой | Q | RT |
-| Уничтожить предмет своего инвентаря (без возврата) | удерживать Delete (0,8 с) | удерживать R3 |
+| Уничтожить предмет своего инвентаря (без возврата) | удерживать Delete (0,8 с), перетащить в зону Destroy | удерживать R3 |
 | Экран переназначения клавиш (открыть / закрыть) | F1 (или кнопка Close) | — |
 
 Поверх предметов сетка рисует энергосеть: открытые грани, соединения, мощность (у приёмника «подано/нужно», у
@@ -98,7 +98,7 @@
   который указали последним — под активным курсором или под мышью.
 - Сетка игрока показывает все клетки до `MaxGridRadius` (5); клетки за `GridRadius` — с замком, для мыши, курсора и
   перетаскивания их нет. Апгрейд вместимости — серверный `UInventoryComponent::SetGridRadius` (реплицируется, экран
-  перестраивается по событию модели). До S12 сетка стоит в старой раскладке и заходит на панель описания.
+  перестраивается по событию модели).
 - Esc в PIE завершает сессию — для UI не использовать.
 
 ## Доработки после прогона 2026-12-09 (ветка `feature/todo-medium-fixes`)
@@ -115,14 +115,24 @@
 ### Поток экрана
 Всё в `ATypicalShooterPlayerController` (локально на клиенте):
 - `OpenInventory` / `CloseInventory`: режим ввода (`GameAndUI` + курсор мыши / `GameOnly`), добавление/удаление
-  контекста ввода инвентаря, BP-события `OnInventoryOpened/Closed` (показ `HUD.InventoryScreen`).
-- `PrimaryInteract` у контейнера открывает инвентарь и контейнер (`OnItemsContainerOpened` показывает
-  `HUD.BP_ContainerGrid`; её сетка с `bShowOpenedContainer` берёт контейнер из делегата контроллера
-  `GetOpenedItemsContainerChangedDelegate` — любой класс `AItemsContainer`, в т. ч. предложения магазина);
+  контекста ввода инвентаря, делегат `GetInventoryOpenedChangedDelegate` — по нему экран показывает себя, а боевой HUD
+  (наследники `UPawnHudWidget`) прячется.
+- `PrimaryInteract` у контейнера открывает инвентарь и контейнер: делегат `GetOpenedItemsContainerChangedDelegate`
+  (любой класс `AItemsContainer`, в т. ч. предложения магазина), на экране появляются панель контейнера и Take all;
   выход из радиуса закрывает только контейнер ([Interaction.md](Interaction.md)).
 - После каждого открытия/закрытия контроллер сообщает подсистеме UI список навигируемых сеток
   (`UpdateNavigableContainers`: инвентарь пешки, затем контейнер).
 - Лог: `LogTypicalShooter: Opened/Closed inventory|items container`.
+
+### Экран
+- `UInventoryScreenWidget` (в `BP_HUD` под именем `InventoryScreen`, логики в блюпринте нет) собирает части: сетку игрока,
+  описание, превью, контейнер, статы, Take all, зону Destroy. `SInventoryScreen` затемняет игру, рисует скошенные панели и
+  ставит части по `FInventoryScreenLayout` — чистой геометрии от размера экрана и радиуса сетки.
+- `SDestroyZone` принимает перетащенный предмет только своего инвентаря → `RequestDestroyItem` (проверяет сервер).
+- Корень экрана не перехватывает мышь: ПКМ мимо клеток доходит до игры (Enhanced Input).
+- Коммандлет `-run=ApplyInventoryScreen` поставил экран в `BP_HUD` и убрал узлы показа старых панелей; повторный запуск
+  ничего не меняет. Старые `BP_InventoryGrid` / `BP_ContainerGrid` / `BP_ItemInfo` не используются
+  ([ContentCleanup](../ContentCleanup.md)).
 
 ### Ввод геймпада/клавиатуры
 - Действия и контексты Enhanced Input — **ассеты** в `/Game/Input/Generated` (I1): таблица
@@ -175,7 +185,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   нет, оно в описании.
 - Hover / выбор / курсор общие для всех сеток через `UInventoryUISubsystem` (local player subsystem);
   `UInventoryGridWidget::SyncSelection` переносит их на Slate-сетку.
-- `UInventoryItemInfoWidget` (в `BP_ItemInfo`) показывает отображаемый предмет.
+- `UInventoryItemInfoWidget` показывает отображаемый предмет.
 - Статы персонажа (`UI/CharacterSheet/`): модель `ICharacterStats_Model` (`UCharacterStatsStatusComponent` на персонаже,
   слушает атрибуты здоровья и `UCharacterStatsAttributeSet`) → `UCharacterStats_Presenter` → `SCharacterStatsPanel`;
   строки по группам General / Weapon / Grenade / Shield собирает `CharacterSheetRows`, нулевые приглушены.
@@ -184,9 +194,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 - Редкость ([LootGeneration.md](LootGeneration.md), R10): `IInventoryItem_Model::GetItemRarity` (у `UInventoryItem` —
   из `FLootOrigin_ItemFragment`) → `IInventoryItem_View::SetRarity`. `SInventoryGridItem` рисует гекс-рамку цветом
   редкости; `SInventoryItemInfo` красит имя и показывает строку с названием редкости. Без редкости — как раньше.
-- Сетка контейнера: `BP_ContainerGrid.InventoryGridWidget_237` с `bShowOpenedContainer` (сама создаёт презентер
-  открытого контейнера; `BP_HUD.SetContainer` остался, но контроллер его больше не вызывает). Кнопки Take / Take All в
-  `BP_ContainerGrid`.
+- Сетка контейнера: `UInventoryGridWidget` с `bShowOpenedContainer` сама создаёт презентер открытого контейнера.
 - Инфо-панель фиксированной ширины (`UInventoryItemInfoWidget::InfoWidth` = 320): имя и описание переносятся по ней
   (`WrapTextAt`), панель не растёт и не обрезается (тест `TypicalShooter.HudStyle.ItemInfoWraps`).
 
@@ -217,6 +225,11 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   ([InventoryCursorTest.cpp](../../Source/TypicalShooter/Private/Tests/InventoryCursorTest.cpp)).
 - `TypicalShooter.Inventory.UI.CharacterStats` — группы и формат строк, приглушённые нули, обновление по событию атрибута.
 - `TypicalShooter.Inventory.UI.CharacterPreview` — превью снимает только владельца, `Close` убирает всё за собой.
+- `TypicalShooter.Inventory.UI.ScreenLayout` — панели не заходят на клетки и друг на друга при разных экранах.
+- `TypicalShooter.Inventory.UI.ScreenParts` / `KeysAfterButtonClick` / `DestroyZone` — части экрана, кнопка без фокуса, зона
+  принимает только свой предмет.
+- `TypicalShooter.Inventory.ScreenFlow` (PIE) — сетка не двигается с контейнером и без, с закрытыми и открытыми кольцами;
+  в рендерящем редакторе сохраняет `InventoryScreen_*.png` (и `*_1080.png` — экран отдельно в 1920×1080).
 - `TypicalShooter.Inventory.UIFlow` (PIE, [InventoryUIFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp)):
   клавиши подаются через `UGameViewportClient::InputKey` (Enhanced Input проверяется, фокус ОС → Slate — нет).
   Tab, E у контейнера, перенос, Take / Take All, отказ сервера для дальнего контейнера; геймпад: X, D-pad

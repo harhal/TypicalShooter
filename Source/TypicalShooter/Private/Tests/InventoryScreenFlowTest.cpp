@@ -1,0 +1,207 @@
+// PIE scenario of the inventory screen's look (InventoryUI R-S1 - R-S5): with and without a container, with locked rings
+// and fully opened. The grid keeps its place and size in all of them. Saves screenshots for a visual check (rendering
+// editors only): Saved/Screenshots/WindowsEditor/InventoryScreen_Locked / _Container / _Full / _FullContainer.png and the
+// same alone at full HD: ..._1080.png.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
+#include "ImageUtils.h"
+#include "InputKeyEventArgs.h"
+#include "InventoryComponent.h"
+#include "InventoryItem.h"
+#include "ItemsContainer.h"
+#include "Misc/App.h"
+#include "Misc/Paths.h"
+#include "Slate/WidgetRenderer.h"
+#include "Tests/AutomationEditorCommon.h"
+#include "Tests/EnemyWavesTestGuard.h"
+#include "Tests/PIETestWorld.h"
+#include "TypicalShooterPlayerController.h"
+#include "UI/InventoryUISubsystem.h"
+#include "UI/Slate/InventoryGrid.h"
+#include "UI/Slate/InventoryScreen.h"
+#include "UI/Widget/InventoryGridWidget.h"
+#include "UI/Widget/InventoryScreenWidget.h"
+#include "UnrealClient.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UObjectIterator.h"
+
+namespace InventoryScreenFlowTest
+{
+	struct FState
+	{
+		bool bReady = false;
+		double WaitStarted = 0.0;
+		TWeakObjectPtr<UWorld> World;
+		TWeakObjectPtr<ATypicalShooterPlayerController> Controller;
+		TWeakObjectPtr<ACharacter> Character;
+		TWeakObjectPtr<AItemsContainer> Container;
+
+		bool TryResolve()
+		{
+			World = PIETestWorld::FindAuthority();
+			Controller = World.IsValid() ? Cast<ATypicalShooterPlayerController>(World->GetFirstPlayerController()) : nullptr;
+			Character = Controller.IsValid() ? Cast<ACharacter>(Controller->GetPawn()) : nullptr;
+			return Character.IsValid() && Character->GetCharacterMovement()->IsMovingOnGround();
+		}
+
+		const UInventoryScreenWidget* GetScreen() const
+		{
+			for (TObjectIterator<UInventoryScreenWidget> It; It; ++It)
+			{
+				if (It->GetWorld() == World.Get() && It->GetCachedWidget().IsValid())
+				{
+					return *It;
+				}
+			}
+			return nullptr;
+		}
+
+		UInventoryComponent* GetInventory() const { return Character->FindComponentByClass<UInventoryComponent>(); }
+
+		void SendKey(const FKey& Key, const EInputEvent Event) const
+		{
+			if (UGameViewportClient* ViewportClient = World.IsValid() ? World->GetGameViewport() : nullptr)
+			{
+				const FInputDeviceId Device = IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+				ViewportClient->InputKey(FInputKeyEventArgs(ViewportClient->Viewport, Device, Key, Event, FPlatformTime::Cycles64()));
+			}
+		}
+	};
+}
+
+namespace InventoryScreenFlowTest
+{
+	/** Draws the screen alone at 1920x1080, whatever the size of the editor's viewport. */
+	void SaveFullHd(const UInventoryScreenWidget& Screen, const FString& Name)
+	{
+		if (!FApp::CanEverRender())
+		{
+			return;
+		}
+		const FVector2D Size(1920.f, 1080.f);
+		const TStrongObjectPtr<UTextureRenderTarget2D> Target(FWidgetRenderer::CreateTargetFor(Size, TF_Bilinear, true));
+		FWidgetRenderer Renderer(false); // the image is converted to sRGB when saved
+		for (int32 Frame = 0; Frame < 3; ++Frame) // the layout follows the size a frame later
+		{
+			Renderer.DrawWidget(Target.Get(), Screen.GetSlateScreen().ToSharedRef(), Size, 0.1f);
+		}
+		FImage Image;
+		if (FImageUtils::GetRenderTargetImage(Target.Get(), Image))
+		{
+			FImageUtils::SaveImageByExtension(*(FPaths::ScreenShotDir() / Name + TEXT(".png")), Image);
+		}
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryScreenFlowTest, "TypicalShooter.Inventory.ScreenFlow",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
+{
+	using namespace InventoryScreenFlowTest;
+	const TSharedRef<FState> State = MakeShared<FState>();
+	auto Step = [State](TFunction<void()> Fn, const float Delay = 0.3f)
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State, Fn = MoveTemp(Fn)]()
+		{
+			if (State->bReady)
+			{
+				Fn();
+			}
+		}, Delay));
+	};
+
+	EnemyWavesTestGuard::DisableEnemyWaves();
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
+	{
+		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
+		if (State->TryResolve())
+		{
+			State->bReady = true;
+			return true;
+		}
+		if (FPlatformTime::Seconds() - State->WaitStarted > 15.0)
+		{
+			AddError(TEXT("PIE did not provide a grounded player character within 15 s."));
+			return true;
+		}
+		return false;
+	}));
+
+	const TSharedRef<FVector2D> GridPosition = MakeShared<FVector2D>(FVector2D::ZeroVector);
+	// Checks that the player's grid stays where it was, then takes a picture.
+	auto Look = [this, State, GridPosition, Step](const TCHAR* Name, const bool bContainer, const int32 OpenRadius)
+	{
+		Step([this, State, GridPosition, Name, bContainer, OpenRadius]()
+		{
+			const UInventoryScreenWidget* Screen = State->GetScreen();
+			if (!TestNotNull(TEXT("BP_HUD holds the screen"), Screen) || !TestTrue(TEXT("The screen is open"), Screen->IsVisible()))
+			{
+				return;
+			}
+			TestEqual(FString::Printf(TEXT("%s: container panel"), Name), Screen->IsContainerShown(), bContainer);
+			const TSharedPtr<SInventoryGrid> Grid = Screen->GetPlayerGrid()->GetSlateGrid();
+			TestEqual(FString::Printf(TEXT("%s: every ring is drawn"), Name), Grid->GetShownRadius(), 5);
+			TestEqual(FString::Printf(TEXT("%s: open rings"), Name), Grid->GetGridRadius(), OpenRadius);
+			const FVector2D Position(Grid->GetTickSpaceGeometry().GetAbsolutePosition());
+			if (GridPosition->IsZero())
+			{
+				*GridPosition = Position;
+			}
+			TestTrue(FString::Printf(TEXT("%s: the grid does not move"), Name), Position.Equals(*GridPosition, 1.f));
+			FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("InventoryScreen_%s"), Name), true, false);
+		}, 1.f);
+		Step([State, Name]()
+		{
+			if (const UInventoryScreenWidget* Screen = State->GetScreen())
+			{
+				SaveFullHd(*Screen, FString::Printf(TEXT("InventoryScreen_%s_1080"), Name));
+			}
+		}, 1.f); // after the screenshot was taken
+	};
+
+	Step([this, State]()
+	{
+		State->Controller->OpenInventory();
+		if (UInventoryComponent* Inventory = State->GetInventory(); TestNotNull(TEXT("The player has an inventory"), Inventory) && Inventory->GetNumItems() > 0)
+		{
+			State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(Inventory->GetPlacedItems()[0].Key);
+		}
+	}, 1.f);
+	Look(TEXT("Locked"), false, 2);
+	Step([State]() { State->GetInventory()->SetGridRadius(5); });
+	Look(TEXT("Full"), false, 5);
+	Step([this, State]()
+	{
+		State->Controller->CloseInventory();
+		TActorIterator<AItemsContainer> It(State->World.Get());
+		if (TestTrue(TEXT("A level container exists"), static_cast<bool>(It)))
+		{
+			State->Container = *It;
+			State->Character->TeleportTo(It->GetActorLocation() + FVector(-60.f, 0.f, 50.f), State->Character->GetActorRotation());
+		}
+	});
+	Step([State]() { State->SendKey(EKeys::E, IE_Pressed); }, 1.f);
+	Step([State]() { State->SendKey(EKeys::E, IE_Released); }, 0.1f);
+	Look(TEXT("FullContainer"), true, 5);
+	Step([State]() { State->GetInventory()->SetGridRadius(2); });
+	Look(TEXT("Container"), true, 2);
+
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	EnemyWavesTestGuard::RestoreEnemyWaves();
+	return true;
+}
+
+#endif

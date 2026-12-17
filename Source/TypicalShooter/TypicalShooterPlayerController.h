@@ -20,6 +20,8 @@ class SWidget;
 
 /** The container opened on the inventory screen changed (nullptr = closed). */
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnOpenedItemsContainerChanged, AItemsContainer*);
+/** The inventory screen opened (true) or closed (false). */
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnInventoryOpenedChanged, bool);
 struct FInputActionValue;
 
 UCLASS(abstract, config="Game")
@@ -60,22 +62,6 @@ protected:
 
 	void ToggleInventory();
 
-	/** Called (locally) when the inventory screen opens. Show the inventory UI here. */
-	UFUNCTION(BlueprintImplementableEvent, Category="Inventory")
-	void OnInventoryOpened();
-
-	/** Called (locally) when the inventory screen closes (the container, if any, is closed first). */
-	UFUNCTION(BlueprintImplementableEvent, Category="Inventory")
-	void OnInventoryClosed();
-
-	/** Called (locally) after a container was opened by interaction. Show the container UI here. */
-	UFUNCTION(BlueprintImplementableEvent, Category="Inventory")
-	void OnItemsContainerOpened(AItemsContainer* Container);
-
-	/** Called (locally) when the opened container is closed or went out of interaction range. Hide the UI here. */
-	UFUNCTION(BlueprintImplementableEvent, Category="Inventory")
-	void OnItemsContainerClosed();
-
 public:
 	/** Shows the inventory screen: mouse cursor on, game + UI input. */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
@@ -114,9 +100,12 @@ public:
 	UFUNCTION(BlueprintPure, Category="Inventory")
 	AItemsContainer* GetOpenedItemsContainer() const { return OpenedContainer.Get(); }
 
-	/** Fired after OnItemsContainerOpened / Closed: grids with bShowOpenedContainer follow it (any AItemsContainer
+	/** Local player only, null = closed: grids with bShowOpenedContainer follow it (any AItemsContainer
 	 *  class, e.g. shop offers, LevelStructures D1). */
 	FOnOpenedItemsContainerChanged& GetOpenedItemsContainerChangedDelegate() { return OpenedItemsContainerChanged; }
+
+	/** Local player only. The inventory screen shows itself by it, the combat HUD hides. */
+	FOnInventoryOpenedChanged& GetInventoryOpenedChangedDelegate() { return InventoryOpenedChanged; }
 
 	/**
 	 * Asks the server to put Item (placed in Source) at Location of Target (may equal Source; an occupied cell swaps).
@@ -242,6 +231,7 @@ private:
 	TObjectPtr<UInputAction> KeyBindingsAction;
 
 	FOnOpenedItemsContainerChanged OpenedItemsContainerChanged;
+	FOnInventoryOpenedChanged InventoryOpenedChanged;
 
 	/** The key bindings screen while open: the panel and the centred box added to the viewport. */
 	TSharedPtr<SKeyBindingsPanel> KeyBindingsPanel;

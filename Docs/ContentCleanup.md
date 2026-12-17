@@ -19,3 +19,10 @@
 | `Content/Variant_Shooter/Anims/*` (`ABP_TP_Rifle`, `ABP_TP_Pistol`, `ABP_FP_*`, `FP_Rifle_Shoot_Montage`, `Ctrl_HandAdjusment*`) | Анимации шаблонного оружия; `ABP_TP_*` были для NPC |
 | `Content/Variant_Shooter/Input/*`, `Content/Variant_Shooter/UI/*` | Ввод и UI шаблонного оружия |
 | `Source/TypicalShooter/Variant_Shooter/` (`ShooterCharacter`, `ShooterGameMode`, `ShooterPlayerController`, `Weapons/`, `UI/`) | C++ за этим контентом; удалять вместе с ним |
+
+## После переработки экрана инвентаря ([InventoryUI](Features/InventoryUI.md), 2026-12-17)
+
+| Что | Почему кандидат |
+|-----|-----------------|
+| `Content/Inventory/UI/BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo` | Старые панели; экран собирает `UInventoryScreenWidget` |
+| `Content/Inventory/UI/BP_Slot_InventoryGrid` | Старый фон клетки; сетка рисует клетки сама |

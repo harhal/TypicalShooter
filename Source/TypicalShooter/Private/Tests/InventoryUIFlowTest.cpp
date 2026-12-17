@@ -29,7 +29,9 @@
 #include "PowerGrid/DefaultLoadout.h"
 #include "UI/InventoryUISubsystem.h"
 #include "UI/Slate/InventoryGrid.h"
+#include "UI/CharacterSheet/CharacterPreviewComponent.h"
 #include "UI/Widget/InventoryGridWidget.h"
+#include "UI/Widget/InventoryScreenWidget.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "UObject/UObjectIterator.h"
 
@@ -57,7 +59,12 @@ namespace InventoryUIFlowTest
 		return Widget && Widget->IsVisible();
 	}
 
-	/** The HUD grid bound to the pawn's own inventory (lives inside BP_InventoryGrid). */
+	const UInventoryScreenWidget* GetScreen(const UObject* Hud)
+	{
+		return Cast<UInventoryScreenWidget>(GetObjectProperty(Hud, TEXT("InventoryScreen")));
+	}
+
+	/** The screen's grid bound to the pawn's own inventory. */
 	const UInventoryGridWidget* FindPawnInventoryGrid(const UWorld* World)
 	{
 		for (TObjectIterator<UInventoryGridWidget> It; It; ++It)
@@ -185,7 +192,13 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Tab opens the inventory"), PC->IsInventoryOpened());
 		TestTrue(TEXT("Mouse cursor shown with inventory"), PC->bShowMouseCursor);
 		TestTrue(TEXT("InventoryScreen shown"), IsWidgetShown(State->GetHUD(), TEXT("InventoryScreen")));
-		TestFalse(TEXT("Container grid hidden without a container"), IsWidgetShown(State->GetHUD(), TEXT("BP_ContainerGrid")));
+		const UInventoryScreenWidget* Screen = GetScreen(State->GetHUD());
+		if (TestNotNull(TEXT("BP_HUD holds the C++ screen"), Screen))
+		{
+			TestFalse(TEXT("Container panel hidden without a container"), Screen->IsContainerShown());
+			TestNotNull(TEXT("The character is pictured"), Screen->GetPreview());
+		}
+		TestFalse(TEXT("The combat HUD is hidden"), IsWidgetShown(State->GetHUD(), TEXT("HealthCounter")));
 	});
 	Tap(EKeys::Tab);
 	Step([this, State]()
@@ -194,6 +207,9 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("Second Tab closes the inventory"), PC->IsInventoryOpened());
 		TestFalse(TEXT("Mouse cursor hidden again"), PC->bShowMouseCursor);
 		TestFalse(TEXT("InventoryScreen hidden again"), IsWidgetShown(State->GetHUD(), TEXT("InventoryScreen")));
+		TestTrue(TEXT("The combat HUD is back"), IsWidgetShown(State->GetHUD(), TEXT("HealthCounter")));
+		const UInventoryScreenWidget* Screen = GetScreen(State->GetHUD());
+		TestTrue(TEXT("The preview is gone"), Screen && !Screen->GetPreview());
 	});
 
 	// 3. Walk up to a container (teleport), let the async interaction overlap update, press E.
@@ -212,10 +228,10 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("E at a container opens the inventory"), PC->IsInventoryOpened());
 		TestTrue(TEXT("E at a container opens that container"), PC->GetOpenedItemsContainer() == State->Container.Get());
 		TestTrue(TEXT("InventoryScreen shown"), IsWidgetShown(HUD, TEXT("InventoryScreen")));
-		TestTrue(TEXT("Container grid shown"), IsWidgetShown(HUD, TEXT("BP_ContainerGrid")));
+		const UInventoryScreenWidget* Screen = GetScreen(HUD);
+		TestTrue(TEXT("Container panel shown"), Screen && Screen->IsContainerShown());
 
-		const UInventoryGridWidget* Grid = Cast<UInventoryGridWidget>(
-			GetObjectProperty(GetObjectProperty(HUD, TEXT("BP_ContainerGrid")), TEXT("InventoryGridWidget_237")));
+		const UInventoryGridWidget* Grid = Screen ? Screen->GetContainerGrid() : nullptr;
 		const int32 ExpectedItems = State->Container->InventoryComponent->GetNumItems();
 		TestTrue(TEXT("Container has items"), ExpectedItems > 0);
 		if (TestNotNull(TEXT("Container item grid widget"), Grid))
@@ -334,7 +350,8 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
 		TestFalse(TEXT("Tab closes the inventory"), PC->IsInventoryOpened());
 		TestNull(TEXT("Tab closes the container"), PC->GetOpenedItemsContainer());
-		TestFalse(TEXT("Container grid hidden"), IsWidgetShown(State->GetHUD(), TEXT("BP_ContainerGrid")));
+		const UInventoryScreenWidget* Screen = GetScreen(State->GetHUD());
+		TestTrue(TEXT("Container panel hidden"), Screen && !Screen->IsContainerShown());
 	});
 
 	// 3b. The server refuses transfers into a container the pawn is not next to.

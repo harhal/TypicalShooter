@@ -46,7 +46,7 @@ UCharacterPreviewComponent* UCharacterPreviewComponent::Open(ACharacter& Charact
 	Preview->FOVAngle = CharacterPreview::GetHorizontalFov(TargetSize);
 
 	UTextureRenderTarget2D* Target = NewObject<UTextureRenderTarget2D>(Preview);
-	Target->RenderTargetFormat = RTF_RGBA8_SRGB;
+	Target->RenderTargetFormat = RTF_RGBA16f; // 8 bits turn the tonemapper's dithering into visible noise on black
 	Target->ClearColor = FLinearColor::Black;
 	Target->Filter = TF_Nearest;
 	Target->InitAutoFormat(TargetSize.X, TargetSize.Y);
