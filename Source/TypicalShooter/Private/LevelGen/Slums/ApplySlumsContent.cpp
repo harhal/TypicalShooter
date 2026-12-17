@@ -38,7 +38,10 @@ namespace SlumsContentImpl
 		{
 			if (Entry.Object)
 			{
-				Set.AddSlotObject(LevelTilesContent::MakeSlotObject(SlumsContent::AssetPath(TEXT("Tiles/DA_Slot_Slums_")), Entry.Object->Kind, Entry.Object->Prefab));
+				// Two mechanisms, for souls and batteries: the grey name after the kind tells them apart.
+				const FString Suffix = Entry.Object->GetName().RightChop(FString(TEXT("DA_Slot_") + LevelSlotObjects::GetKindName(Entry.Object->Kind)).Len());
+				Set.AddSlotObject(LevelTilesContent::MakeSlotObject(SlumsContent::AssetPath(TEXT("Tiles/DA_Slot_Slums_")), Entry.Object->Kind,
+					Entry.Object->Prefab, Suffix), Entry.Weight);
 			}
 		}
 	}

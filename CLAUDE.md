@@ -377,7 +377,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `AArenaDestructibleTrigger` (durability; look variants `FArenaDestructibleVariant` from the arena style,
   replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
   the arena's decor (`SetTint`, slot objects of the block's set). Mechanisms stand only in slots too
-  (`PlaceDoorMechanisms`: doors, cores, tiles; no slot = a broken bypass door).
+  (`PlaceDoorMechanisms`: doors, cores, tiles; no slot = the bypass stays open).
   Corridors have slots in chamfer niches (`ALevelGreyChamferNiche`, a `Chamfer` tile variant); walls and floors have none. `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; the power lamps of what it opens
@@ -416,6 +416,14 @@ feature's doc and updated as they change; finished features are merged into `mai
   Details, Issues; rebuilt on `OnObjectPropertyChanged` / undo), registered by `UAssetDefinition_LevelTile*`; tile editor
   toolbar: room kind, layers, Create Prefab (`LevelTilePrefabs`, parent from `ULevelGenSettings::TemplateTileSet`); set
   editor: tile list with weights / chances + Next Variant; theme editor: mini layout of the template set. Tests `TypicalShooter.LevelTileEditor.*`.
+- **Tile states and power** (`LevelGen/States/`, doc `Docs/Features/TileStates.md`): every interactive level object has a replicated
+  `ULevelStateComponent` with a derived state Broken / Sealed (a fight) / AwaitingPower / Ready and the separate flag `IsPowering`;
+  sources (mechanism, trigger, puzzle, cleared arena, elevator) are linked with `AddSource`, a target needs all of them.
+  Prefabs declare `SupportedStates` and `Effort` (read by `TileStates::Describe`; tile picks respect them, `TileStateNeeds`).
+  Reward rarity = the efforts on the easiest way (`LevelRewardRarity`). Generator steps over the working level: `PlacePower` →
+  `RemoveElements` → `UnpowerMechanisms` → `AddBrokenDoors`, shares in `FLevelRoomsParams::Power`; no slot = the complication is
+  dropped. Lamps `ULevelPowerLampsComponent` show the sources, lasers `ALevelPowerBeam`. Tests `TypicalShooter.TileStates.*`, PIE
+  `TileStates.Flow` (listen server + client).
 - **State indicators** (`Public|Private/StateIndicators/`, doc `Docs/Features/StateIndicators.md`): a row of three lamp
   cubes `UStateIndicatorComponent` (not replicated; the owner sets it from its own replicated state on every machine)
   shows `EStateIndicator` Working (cyan) / Fight (red, blinking) / NoPower (gold, middle lamp) / Broken (crimson, outer

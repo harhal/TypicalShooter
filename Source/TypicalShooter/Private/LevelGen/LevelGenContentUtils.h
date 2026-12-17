@@ -111,8 +111,8 @@ namespace LevelTilesContent
 	 *  the shared structural tiles (no cores). */
 	ULevelTileSet* MakeElevatorSet(const ULevelTileSet& Base, const FString& Path = FString());
 
-	/** A slot object (BiomeSettings R18): <Prefix><Kind>, e.g. Tiles/DA_Slot_Button. */
-	const ULevelSlotObject* MakeSlotObject(const FString& Prefix, ELevelSlotKind Kind, const TSoftClassPtr<AActor>& Prefab);
+	/** A slot object (BiomeSettings R18): <Prefix><Kind><Suffix>, e.g. Tiles/DA_Slot_Button, DA_Slot_Mechanism_Battery. */
+	const ULevelSlotObject* MakeSlotObject(const FString& Prefix, ELevelSlotKind Kind, const TSoftClassPtr<AActor>& Prefab, const FString& Suffix = FString());
 
 	/** The grey catalogue entry whose class is (or is a parent of, for the dressed slums cores) the core's prefab. */
 	TOptional<FLevelGreyCoreEntry> FindGreyCore(const ULevelCoreTile& Core);
