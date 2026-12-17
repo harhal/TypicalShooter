@@ -101,6 +101,31 @@ bool FEnemiesTacticsHoldsPointTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTacticsInterruptTest, "TypicalShooter.Enemies.Tactics.WalksOnAfterInterrupt", ShootingTest::Flags)
+bool FEnemiesTacticsInterruptTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTacticsHoldTest::FScene S(F, FVector(2500.f, 0.f, 0.f));
+	if (!TestNotNull(TEXT("AI controller"), S.Controller))
+	{
+		return false;
+	}
+	// A role change right after the first step swaps the StateTree states and stops the walk (seen on Lvl_FirstPerson:
+	// the flanker of every wave stayed where it was born, far out of its band).
+	S.Step();
+	const FVector Point = S.Controller->GetStandPoint();
+	S.Controller->InterruptMove();
+	S.Step();
+	TestEqual(TEXT("Still on its way"), S.Controller->GetTacticalState(), EEnemyTacticalState::Moving);
+
+	int32 Changes = 0;
+	TestTrue(TEXT("Reaches a stand point"), S.WalkToPoint(10.f, Changes));
+	TestTrue(TEXT("The same one"), S.Controller->GetStandPoint().Equals(Point, 1.f));
+	const double Off = FVector::Dist2D(S.Enemy->GetActorLocation(), Point);
+	TestTrue(FString::Printf(TEXT("Stands at it (%.0f cm off)"), Off), Off < 200.0);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTacticsHoldTimeTest, "TypicalShooter.Enemies.Tactics.HoldsMinTime", ShootingTest::Flags)
 bool FEnemiesTacticsHoldTimeTest::RunTest(const FString& Parameters)
 {

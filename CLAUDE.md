@@ -554,7 +554,7 @@ arena puzzles (`Docs/Features/ArenaPuzzles.md`: grey box triggers disguised as d
 (`Docs/Features/LevelStructures.md`, branch `feature/level-structures`): arena cover, a shop trading junk for an item /
 batteries / a soul, tall rooms with balconies / bridges, grated floors, elongated corridors; covered by
 `TypicalShooter.LevelStructures.Flow` (screenshots `LevelStructuresFlow_Shop.png` / `_Balcony.png` / `_Grate.png`).
-Enemies do not use cover or jumps yet; terraces, hatches and a network check are open.
+Enemies use cover but do not jump down yet; same-layer terraces, hatches and a network check are open.
 The run (`Docs/Features/Run.md`) plays on `Lvl_Rooms` (`DA_Run_Default`, biomes `DA_Biome_Test` "Test Halls" /
 `DA_Biome_Foundry`, arena styles Security / Ritual / Hellfire): 6 levels at levels 1-50, stronger enemies and higher
 loot per level, coloured grey box themes with styled arenas; covered by `TypicalShooter.Run.Flow` (screenshots

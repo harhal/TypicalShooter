@@ -30,7 +30,8 @@
 `TypicalShooter.Loot.Container.*` — наполнение из лут-таблицы.
 
 ## Открытые задачи
-- [ ] Забирать/класть предметы (зависит от drag & drop и RPC).
+- [x] Забирать / класть предметы: drag & drop, Take / Take All, `ServerTransferItem` / `ServerTakeItems` —
+  [InventoryUI](InventoryUI.md), [Inventory](Inventory.md).
 
 ---
-_Сверено с кодом: 2026-11-26_
+_Сверено с кодом: 2026-11-26; открытые задачи — 2026-12-16_

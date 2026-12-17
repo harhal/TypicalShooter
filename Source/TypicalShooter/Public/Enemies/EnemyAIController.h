@@ -116,6 +116,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Enemy AI")
 	void StopCombat();
 
+	/** Stop walking for now (a StateTree state change, an attack): the walk to the stand point goes on at the next
+	 *  UpdatePosition - standing still short of the point is not an arrival. */
+	void InterruptMove();
+
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
 	virtual void OnUnPossess() override;
@@ -184,6 +188,8 @@ private:
 	EEnemyRepositionReason LastRepositionReason = EEnemyRepositionReason::None;
 	bool bHasStandPoint = false;
 	bool bArrived = false;
+	/** Stopped on the way (InterruptMove): walk on, this is not the arrival. */
+	bool bMoveInterrupted = false;
 	double ArrivedTime = 0.0;
 	bool bSeesTarget = true;
 	bool bStaggerPending = false;

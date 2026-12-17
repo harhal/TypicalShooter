@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Algo/AllOf.h"
 #include "Algo/Count.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/Coordination/EnemySectors.h"
@@ -115,6 +116,19 @@ namespace EnemiesCoordinationFlowTest
 				}
 			}
 			return false;
+		}
+
+		/** Every enemy stands in its role's band (walls and the acceptance radius give a tolerance). */
+		bool AllInBand(const float Tolerance) const
+		{
+			const TArray<AEnemyCharacter*> Live = Enemies();
+			return !Live.IsEmpty() && Algo::AllOf(Live, [this, Tolerance](const AEnemyCharacter* Enemy)
+			{
+				const FEnemyAssignment* A = Director()->GetAssignment(Enemy);
+				const FEnemyDistanceBand Band = A ? Enemy->GetRoleBand(A->Role) : FEnemyDistanceBand(0.f, 0.f);
+				const float Distance = FVector::Dist2D(Enemy->GetActorLocation(), Player->GetActorLocation());
+				return Distance >= Band.Min - Tolerance && Distance <= Band.Max + Tolerance;
+			});
 		}
 
 		/** One line per enemy: role, token, actual / sector yaw, distance, stand point distance, move status. */
@@ -257,6 +271,16 @@ bool FEnemiesCoordinationFlowTest::RunTest(const FString& Parameters)
 	{
 		AddInfo(FString::Printf(TEXT("Most enemies firing at once: %d (tokens for 4: %d)"), State->MaxFiring, Settings->GetTokenCount(4)));
 		return State->MaxFiring <= Settings->GetTokenCount(4) && State->MaxFiring > 0;
+	});
+	WaitUntil(this, State, TEXT("Everybody reached the distance band of its role"), 15.0, [this, State]()
+	{
+		static double LastReport = 0.0;
+		if (FPlatformTime::Seconds() - LastReport > 5.0)
+		{
+			LastReport = FPlatformTime::Seconds();
+			AddInfo(FString::Printf(TEXT("On the way to the bands:%s"), *State->Describe()));
+		}
+		return State->AllInBand(150.f);
 	});
 	WaitUntil(this, State, TEXT("The four spread around the player (>= 40 degrees apart)"), 15.0, [this, State]()
 	{

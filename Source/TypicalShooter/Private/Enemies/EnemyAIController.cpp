@@ -198,6 +198,12 @@ void AEnemyAIController::ApplyCoordination(FEnemyStandQuery& Query) const
 	EnemyRoleStand::Apply(Query, Input);
 }
 
+void AEnemyAIController::InterruptMove()
+{
+	StopMovement();
+	bMoveInterrupted = bHasStandPoint && !bArrived;
+}
+
 void AEnemyAIController::StopCombat()
 {
 	ReleaseAttackToken();

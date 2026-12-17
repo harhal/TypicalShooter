@@ -64,10 +64,8 @@
   тайлов (G8), когда согласуем каталог ядер.
 
 **Открытые вопросы:**
-- `Enemies.Coordination.Flow` (не про генерацию, `Lvl_FirstPerson`) падает в части полных прогонов тестов (враги
-  не расходятся за 15 с) и проходит отдельно — нестабильный тест, стоит разобрать отдельно.
-  Так же однажды упал `Enemies.Spawner.UsesSpawnLocations` (голый мир, без комнат). И `Enemies.Spawner.AvoidsLevelGeometry` (2026-12-13, при
-  повторе прошёл).
+- ~~Нестабильные тесты `Enemies.Coordination.Flow`, `Enemies.Spawner.UsesSpawnLocations` и `.AvoidsLevelGeometry`~~ — разобраны
+  2026-12-16, причины в коде врагов и спавнера: [EnemyCoordination](EnemyCoordination.md), [Enemies](Enemies.md).
 
 ## Этап A: требования
 - A1 (G2). Вход и главный выход — блоки-шахты: колонна из `LayerCount` клеток одной гекс-клетки (3 слоя), дверь на одном

@@ -119,9 +119,10 @@ private:
 	/** Spawn location (capsule centre): the next spawn point, or a random point with room for Capsule in SpawnRadius
 	 *  around the next spawn location (or the spawner). */
 	FVector PickSpawnLocation(const UCapsuleComponent& Capsule);
-	bool HasRoomFor(const UCapsuleComponent& Capsule, const FVector& Location) const;
+	/** No level geometry at Location, nor (bAvoidPawns) another pawn. */
+	bool HasRoomFor(const UCapsuleComponent& Capsule, const FVector& Location, bool bAvoidPawns) const;
 
-	static constexpr int32 MaxSpawnTries = 10;
+	static constexpr int32 MaxSpawnTries = 30;
 	void OnEnemyGone(AEnemyCharacter* Enemy);
 
 	/** An enemy destroyed without dying (level unload, editor) also leaves the wave. */

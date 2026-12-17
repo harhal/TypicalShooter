@@ -1,5 +1,5 @@
 // End-to-end cover check in Play In Editor on Lvl_FirstPerson (enemy tactics R6-R12): a half slab in front of the player
-// and a BP_Enemy past it that always takes cover. With the runtime navmesh and the real StateTree it reaches the slab's
+// (on flat floor) and a BP_Enemy past it that always takes cover. With the runtime navmesh and the real StateTree it reaches the slab's
 // far side (InCover), peeks and fires with its token (Peeking), and leaves when the slab is destroyed.
 
 #include "Misc/AutomationTest.h"
@@ -53,10 +53,59 @@ namespace EnemiesCoverFlowTest
 				? Hit.ImpactPoint.Z : Point.Z;
 		}
 
+		/** Level floor and a free line from From (on the floor) along Forward: room for the slab and the enemy. */
+		bool IsOpenLane(const FVector& From, const FVector& Forward) const
+		{
+			const FVector Side(-Forward.Y, Forward.X, 0.0);
+			for (double Ahead = 0.0; Ahead <= 1100.0; Ahead += 100.0)
+			{
+				for (const double Aside : {-150.0, 0.0, 150.0})
+				{
+					if (FMath::Abs(FloorAt(From + Forward * Ahead + Side * Aside) - From.Z) > 5.0)
+					{
+						return false;
+					}
+				}
+			}
+			FCollisionQueryParams Params(SCENE_QUERY_STAT(CoverFlowLane), false, Player.Get());
+			const FVector Up(0.0, 0.0, 100.0);
+			return !World->SweepTestByChannel(From + Up, From + Forward * 1100.0 + Up, FQuat::Identity, ECC_Pawn,
+				FCollisionShape::MakeSphere(80.f), Params);
+		}
+
+		/** Puts the player at the start of an open lane: he starts on a platform with ramps around it, and on a ramp the slab
+		 *  hides the enemy's line of fire. */
+		bool MovePlayerToOpenLane(FVector& OutForward) const
+		{
+			const FVector Start = Player->GetActorLocation();
+			for (const double X : {-1300.0, 1300.0, -1100.0, 1100.0, 0.0})
+			{
+				for (const double Y : {-1300.0, 1300.0, -1100.0, 1100.0, 0.0})
+				{
+					FVector From = Start + FVector(X, Y, 0.0);
+					From.Z = FloorAt(From);
+					for (int32 Step = 0; Step < 8; ++Step)
+					{
+						OutForward = FVector(1.0, 0.0, 0.0).RotateAngleAxis(45.0 * Step, FVector::UpVector);
+						if (IsOpenLane(From, OutForward))
+						{
+							Player->GetController()->SetControlRotation(OutForward.Rotation());
+							return Player->TeleportTo(From + FVector(0.0, 0.0, 100.0), OutForward.Rotation());
+						}
+					}
+				}
+			}
+			return false;
+		}
+
 		/** The slab 700 cm ahead of the player, facing him; the enemy 1000 cm ahead. */
 		bool SpawnScene()
 		{
-			const FVector Forward = Player->GetActorForwardVector().GetSafeNormal2D();
+			FVector Forward;
+			if (!MovePlayerToOpenLane(Forward))
+			{
+				return false;
+			}
 			const FVector From = Player->GetActorLocation();
 			FVector CoverLocation = From + Forward * 700.0;
 			CoverLocation.Z = FloorAt(CoverLocation);
@@ -96,6 +145,12 @@ namespace EnemiesCoverFlowTest
 			const UEnemyCoverSubsystem* Registry = World->GetSubsystem<UEnemyCoverSubsystem>();
 			const TOptional<FEnemyCoverSpotHandle> Handle = Registry ? Registry->GetReservation(Enemy.Get()) : TOptional<FEnemyCoverSpotHandle>();
 			return Handle.IsSet() && Handle->Cover == Cover;
+		}
+
+		/** Really walked to its stand point (not just "arrived" wherever it stopped). */
+		bool IsAtStandPoint() const
+		{
+			return Controller() && FVector::Dist2D(Enemy->GetActorLocation(), Controller()->GetStandPoint()) <= 100.0;
 		}
 
 		/** On the far side of the slab from the player. */
@@ -165,7 +220,7 @@ bool FEnemiesCoverFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, State, TEXT("A half slab and an enemy that always takes cover are spawned"), 1.0, [State]() { return State->SpawnScene(); });
 	WaitUntil(this, State, TEXT("The enemy reaches the slab's far side: InCover"), 20.0, [State]()
 	{
-		return State->HoldsSlab() && State->InTreeState(TEXT("InCover")) && State->BehindSlab();
+		return State->HoldsSlab() && State->InTreeState(TEXT("InCover")) && State->BehindSlab() && State->IsAtStandPoint();
 	});
 	WaitUntil(this, State, TEXT("With its token it peeks and fires"), 10.0, [State]()
 	{

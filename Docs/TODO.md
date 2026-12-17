@@ -1,7 +1,7 @@
 # TODO
 
 Сводный список задач по всем фичам. Источники: «Открытые задачи» документов в `Docs/Features/` и заметки по прогону
-2026-12-09. Когда задачу берут в работу, её переносят в план итераций нужной фичи, а отсюда вычёркивают.
+2026-12-09; сверено с кодом и документами 2026-12-16. Когда задачу берут в работу, её переносят в план итераций нужной фичи, а отсюда вычёркивают.
 
 **Категории**
 - **Доработка** — исправить или улучшить уже сделанное.
@@ -21,20 +21,32 @@
 ## Доработки
 
 ### S
-Нет — сделаны в ветке `feature/todo-small-fixes` (2026-12-09).
+- **Укрытия врагов** ([EnemyTactics](Features/EnemyTactics.md)): враг, не нашедший укрытия, ищет его снова только по
+  следующей причине; за укрытием ниже цели (пандус) выглядывает с токеном, но не стреляет.
+- **Слоты** ([PuzzleSlots](Features/PuzzleSlots.md))
+  - Маркеры слотов в превью и окне заготовки.
+  - Варианты разрушаемого объекта в стилях арен: код есть, списки в контенте пустые.
+- **Механизм** ([LevelRooms](Features/LevelRooms.md)): реакция на заряд батареи без перекладки.
+- **Подписи заготовок** над превью в мастерской ([LevelTiles](Features/LevelTiles.md)).
+- **Переименование** `ULevelArenaStyle` / `FLevelArenaStyleEntry`, отложено ([BiomeSettings](Features/BiomeSettings.md)).
+- **Переназначение клавиш** ([InventoryUI](Features/InventoryUI.md)): предупреждать о занятой клавише; геймпад, оси, Tab / E.
+- **Дорожки энергосети** частично перекрываются спицами соседей ([HudStyle](Features/HudStyle.md)).
 
 ### M
-Сделаны в ветке `feature/todo-medium-fixes` (2026-12-09): магазин (сетка предложения, шапка, подсказка), укрытия
-(цепочки, к центру, у входов, плотность), читаемость UI, рамка списка целей, дорожки энергосети, ввод в ассетах +
-переназначение клавиш (F1), таблица баланса ([Balance](Features/Balance.md)). Осталось:
 - **Баланс** ([Balance](Features/Balance.md)): подобрать числа в игре по предложениям P1–P5 (плейтест).
+- **Киберсобака** ([EnemyTactics](Features/EnemyTactics.md)): исправить физ-ассет и вернуть рэгдолл; клипы попадания и
+  появления.
 
 ### L
 - **Графика** (арт-направление): заменить серые заготовки ассетами.
-  - Биомы и стили арен ([Run](Features/Run.md)).
-  - Триггеры и лампочки головоломок ([ArenaPuzzles](Features/ArenaPuzzles.md)).
+  - Биомы и стили арен ([Run](Features/Run.md)); трущобы собраны из пака, осталась стилизация
+    ([SlumsBiome](Features/SlumsBiome.md)).
+  - Скайбоксы, лампы и иконки биомов ([BiomeSettings](Features/BiomeSettings.md)).
+  - Триггеры и лампочки головоломок ([ArenaPuzzles](Features/ArenaPuzzles.md)), лампы состояния и их звук
+    ([StateIndicators](Features/StateIndicators.md)).
   - Снаряд ([Shooting](Features/Shooting.md)).
-  - Анимации стрельбы и смерти, звук, VFX, оружие в руках у врагов ([Enemies](Features/Enemies.md)).
+  - Звук и VFX врагов ([Enemies](Features/Enemies.md)), звук попадания в уязвимую зону
+    ([EnemyTactics](Features/EnemyTactics.md)).
 
 ---
 
@@ -45,18 +57,15 @@
   есть (`FLevelParams::RewardIcon`), но награды выходам пока никто не задаёт.
 
 ### M
-- ~~**Индикаторы состояния**~~ — сделаны: [StateIndicators](Features/StateIndicators.md).
-- **Враги** ([Enemies](Features/Enemies.md))
-  - ★ Уязвимые зоны: голова или ядро с множителем урона.
-  - Попадание в зону видно и слышно.
-  - Связать с критом снаряда.
-- **Уровни** ([LevelStructures](Features/LevelStructures.md), [ArenaPuzzles](Features/ArenaPuzzles.md))
-  - Террасы.
+- **Уровни** ([LevelRooms](Features/LevelRooms.md))
+  - Террасы в пределах одного слоя.
   - Люки.
-  - Комната внизу бонусного лифта. Сейчас «спуск» — бой с боссом в той же арене.
+  - Подсказка на стене комнаты с наградой, вид механизма.
+  - Особая наградная таблица бонусного лифта.
+- **Знак выхода** ([LevelGeneration](Features/LevelGeneration.md)): пиксельный шрифт, эффект голограммы.
 - **Лут** ([LootGeneration](Features/LootGeneration.md))
-  - Дроп с врагов и награда за волну через `ULootTable`.
-  - Уровень лута от прогресса забега и модификаторов персонажа ([Run](Features/Run.md)).
+  - Дроп с врагов через `ULootTable`.
+  - Модификаторы уровня лута от персонажа ([Run](Features/Run.md)).
 - **Источники энергии** ([PowerSources](Features/PowerSources.md))
   - Генераторы батарей.
   - Источники душ.
@@ -72,15 +81,15 @@
 - **Инвентарь** ([Inventory](Features/Inventory.md)): выбрасывание предметов в мир.
 
 ### L
-- **Враги и укрытия** ([EnemyCoordination](Features/EnemyCoordination.md), [LevelStructures](Features/LevelStructures.md))
-  - Роль Cover занимает укрытия арен: точки укрытий или EQS вместо круга вокруг цели.
+- **Поведение врагов** ([EnemyTactics](Features/EnemyTactics.md))
   - Уклонение.
-  - Прыжки с балконов.
-- **Типы врагов** ([Enemies](Features/Enemies.md), [EnemyCoordination](Features/EnemyCoordination.md))
-  - Свои `AttackStats`, паттерны и полосы дистанций.
-  - Ближний бой и камикадзе.
-  - Боссы со свитой и своими правилами токенов.
-  - Дроны с летающей навигацией ([Locomotion](Features/Locomotion.md)).
+  - Прыжки с балконов ([LevelStructures](Features/LevelStructures.md)).
+  - Перебежки под прикрытием, подавление огнём.
+- **Боссы** ([EnemyCoordination](Features/EnemyCoordination.md), [LevelRooms](Features/LevelRooms.md)): настоящие боссы со
+  свитой и своими правилами токенов. Сейчас босс — усиленный `BP_Enemy`.
+- **Навигация дронов** ([Locomotion](Features/Locomotion.md)): летающий путь. Сейчас имп-дрон обходит препятствия локально.
+- **Распределение врагов между игроками** ([EnemyCoordination](Features/EnemyCoordination.md)).
+- **Движение игрока** ([Locomotion](Features/Locomotion.md)): рывок, подкат, бег по стене.
 - **Забег** ([Run](Features/Run.md), [Enemies](Features/Enemies.md))
   - Смерть игрока как конец забега.
   - Сброс снаряжения.
@@ -108,22 +117,29 @@
 ## Заметки
 
 ### Сеть (M на каждую фичу)
-Ни одна фича не проверена с реальным клиентом. Стоит собрать один сетевой PIE-прогон на сценарий. Не проверены:
+На listen server с клиентом тестами покрыты: огонь клиента и точка вылета (`Shooting.ClientFire`, `Shooting.MuzzleFlow`),
+уязвимые зоны, хитмаркер и здоровье в HUD (`Enemies.WeakSpots.Flow`), знаки типов врагов (`Enemies.Types.Flow`),
+состояния дверей, механизмов, магазина, лифтов и выходов (`StateIndicators.Flow`). Не проверены:
 - инвентарь и событие раскладки на клиенте;
 - выбор цели взаимодействия;
-- стрельба и снаряды;
+- полёт снарядов на клиенте;
 - заряды и перезарядка;
 - липкие снаряды и увод прицела;
-- враги и координация;
+- движение врагов и координация с несколькими игроками;
 - перестройка уровня;
 - темы, свет и декор забега на клиенте;
-- магазин, укрытия, лифты.
+- покупка в магазине, разрушение укрытий, поездка в лифте.
 
 ### Решить
 - **Спринт по L3** не выключается сам при остановке. Нужно ли? ([Locomotion](Features/Locomotion.md))
 - **Неуязвимость** во время спавн-анимации врага ([Enemies](Features/Enemies.md)).
+- **Фильтр тайлов** «стена наружу / между блоками» ([LevelTiles](Features/LevelTiles.md)).
+- **Арт-направление**: пикселизация, контуры, освещение, анимация врагов, вид игрока ([ArtDirection](ArtDirection.md)).
 
 ### Проверить
+- Рывок при пересборке уровня во время поездки в лифте; если есть — собирать уровень по частям
+  ([LevelGenerationRules](Features/LevelGenerationRules.md), 7c).
+- Скриншоты серых ядер и ниши у комнаты с наградой ([LevelGenerationRules](Features/LevelGenerationRules.md)).
 - Отладочную отрисовку координации глазами в PIE ([EnemyCoordination](Features/EnemyCoordination.md)).
 - Источники анимаций после просмотра паков, затем обновить таблицы «Сейчас» ([Locomotion](Features/Locomotion.md)).
 
@@ -135,4 +151,4 @@
 
 ### Известные особенности
 - Луч сквозь решётку над коридором упирается в скосы нижней клетки у срезанных углов
-  ([LevelStructures](Features/LevelStructures.md)). Это уйдёт вместе с доработкой скосов.
+  ([LevelStructures](Features/LevelStructures.md)). Так и задумано.

@@ -64,6 +64,6 @@ void FEnemyKeepDistanceTask::ExitState(FStateTreeExecutionContext& Context, cons
 {
 	if (AEnemyAIController* Controller = EnemyStateTreeTasks::GetController<FInstanceDataType>(Context, *this))
 	{
-		Controller->StopMovement();
+		Controller->InterruptMove(); // a role change swaps the states: the new one walks on to the same stand point
 	}
 }
