@@ -12,8 +12,8 @@ struct FLevelRoomsParams;
 namespace LevelRewardRarity
 {
 	/**
-	 * Effort of passing a door: its mechanism's, a reward room's wall by its puzzle (shooting it through when the puzzle
-	 * has no triggers), 0 for the rest.
+	 * Effort of passing a door: its mechanism's (0 with the element inside; with its puzzle if it needs power), its puzzle's,
+	 * a reward room's wall without either is shot through; 0 for the rest.
 	 */
 	TYPICALSHOOTER_API int32 GetDoorEffort(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, int32 Door);
 

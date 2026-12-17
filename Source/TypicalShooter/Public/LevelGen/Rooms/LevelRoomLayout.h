@@ -160,8 +160,10 @@ struct TYPICALSHOOTER_API FLevelArenaPuzzle
 {
 	/** The block whose reward it opens and whose slots / cells hold its triggers: an arena, a corridor or a normal room. */
 	int32 Block = INDEX_NONE;
-	/** Index into FLevelRoomLayout::Rewards. */
+	/** What it opens: index into FLevelRoomLayout::Rewards, INDEX_NONE if it is a bypass or a mechanism's power. */
 	int32 Reward = INDEX_NONE;
+	/** The bypass door it opens, INDEX_NONE if none (TileStates R27). */
+	int32 Door = INDEX_NONE;
 	/** Spec.TriggerCount triggers as rolled; the builder places them into tile slots of the arena (PuzzleSlots R7). */
 	FArenaPuzzleSpec Spec;
 };
@@ -170,12 +172,16 @@ struct TYPICALSHOOTER_API FLevelArenaPuzzle
 struct TYPICALSHOOTER_API FLevelMechanismSpot
 {
 	FLevelCell Cell;
-	/** The mechanism door it opens, INDEX_NONE if it serves an elevator. */
+	/** The door it stands at, on Cell's side; it powers the door, or the elevator behind it. INDEX_NONE for a puzzle's trigger. */
 	int32 Door = INDEX_NONE;
-	/** The bonus elevator it helps launch, INDEX_NONE if it opens a door. */
+	/** The bonus elevator (block) it calls or helps to call, INDEX_NONE if none. */
 	int32 Elevator = INDEX_NONE;
 	/** The PowerMechanisms puzzle it is a trigger of, INDEX_NONE if none. */
 	int32 Puzzle = INDEX_NONE;
+	/** The element is inside from the start; else the player brings one (TileStates R28). */
+	bool bHolds = false;
+	/** The puzzle that powers the mechanism itself (TileStates R29), INDEX_NONE if it needs none. */
+	int32 PoweredBy = INDEX_NONE;
 	/** Effort of bringing its resource (ULevelStateComponent::Effort), read from the picked prefab by the builder. */
 	int32 Effort = 3;
 };

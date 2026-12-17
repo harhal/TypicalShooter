@@ -86,19 +86,52 @@ namespace LevelRoomPowerImpl
 		return Puzzle;
 	}
 
-	/** The mechanism of a bypass stands on the side the player comes from: the lower zone, the door's own cell. */
-	void PowerBypass(FLevelRoomLayout& Layout, const int32 Door)
+	/** A puzzle that opens a way or powers a mechanism: no mechanisms among its triggers, they would be a second way to the same. */
+	int32 AddAccessPuzzle(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Block, FRandomStream& Random)
 	{
-		Layout.Doors[Door].State = ELevelDoorState::Mechanism;
-		FLevelMechanismSpot& Mechanism = Layout.Mechanisms.AddDefaulted_GetRef();
-		Mechanism.Cell = Layout.Doors[Door].Cell;
-		Mechanism.Door = Door;
+		FArenaPuzzleSpec Spec = RollPuzzle(Layout, Params, ELevelRewardKind::Secret, Block, Random);
+		if (ArenaPuzzles::GetTriggerKind(Spec.Kind) == EArenaTriggerKind::Mechanism)
+		{
+			Spec.Kind = EArenaPuzzleKind::DestroyAllObjects;
+		}
+		const int32 Index = Layout.Puzzles.AddDefaulted();
+		Layout.Puzzles[Index].Block = Block;
+		Layout.Puzzles[Index].Spec = Spec;
+		return Index;
 	}
 
-	void PowerReward(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Reward, FRandomStream& Random)
+	FLevelMechanismSpot& AddMechanism(FLevelRoomLayout& Layout, const FLevelCell& Cell, const int32 Door)
+	{
+		FLevelMechanismSpot& Mechanism = Layout.Mechanisms.AddDefaulted_GetRef();
+		Mechanism.Cell = Cell;
+		Mechanism.Door = Door;
+		Mechanism.bHolds = true;
+		return Mechanism;
+	}
+
+	/** The door's cell on Block's side. */
+	FLevelCell GetSide(const FLevelRoomLayout& Layout, const int32 Door, const int32 Block)
+	{
+		const FLevelDoor& Item = Layout.Doors[Door];
+		return Item.BlockA == Block ? Item.Cell : Item.GetOtherCell();
+	}
+
+	/** The door's own cell is on the side the player comes from: the lower zone. */
+	void PowerBypass(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Door, FRandomStream& Random)
+	{
+		Layout.Doors[Door].State = ELevelDoorState::Mechanism;
+		if (Random.FRand() < Params.Power.BypassMechanismShare)
+		{
+			AddMechanism(Layout, Layout.Doors[Door].Cell, Door);
+			return;
+		}
+		const int32 Puzzle = AddAccessPuzzle(Layout, Params, Layout.Doors[Door].BlockA, Random);
+		Layout.Puzzles[Puzzle].Door = Door;
+	}
+
+	void AddRewardPuzzle(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Reward, const int32 Elevator, FRandomStream& Random)
 	{
 		const FLevelRewardSpot Spot = Layout.Rewards[Reward];
-		const int32 Elevator = Spot.Kind == ELevelRewardKind::Elevator ? Layout.GetBlockAt(Spot.Cell) : INDEX_NONE;
 		const FArenaPuzzleSpec Puzzle = RollPuzzle(Layout, Params, Spot.Kind, Spot.Block, Random);
 		TArray<FLevelCell> Spots = LevelRoomCells::RankFree(Layout, Spot.Block, Random);
 		AddPuzzle(Layout, Params, Reward, Puzzle, Elevator, Spots, GetBaseCell(Layout, Spot.Block), Random);
@@ -107,23 +140,87 @@ namespace LevelRoomPowerImpl
 			Item.Quality = Item.Block == Elevator ? Layout.Rewards[Reward].Quality : Item.Quality;
 		}
 	}
+
+	void PowerReward(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Reward, FRandomStream& Random)
+	{
+		const FLevelRewardSpot& Spot = Layout.Rewards[Reward];
+		const int32 Room = Layout.GetBlockAt(Spot.Cell);
+		const int32 Elevator = Spot.Kind == ELevelRewardKind::Elevator ? Room : INDEX_NONE;
+		if (Spot.Kind != ELevelRewardKind::Upgraded && Random.FRand() < Params.Power.RewardMechanismShare)
+		{
+			const int32 Door = Layout.FindDoor(Room, Spot.Block);
+			AddMechanism(Layout, GetSide(Layout, Door, Spot.Block), Door).Elevator = Elevator;
+			return;
+		}
+		AddRewardPuzzle(Layout, Params, Reward, Elevator, Random);
+	}
+
+	/** Only a door between two blocks of one layer that nothing locks; the shafts' doors stay as they are. */
+	bool IsPlainDoor(const FLevelRoomLayout& Layout, const FLevelDoor& Door)
+	{
+		const bool bPlain = Door.State == ELevelDoorState::Open || Door.State == ELevelDoorState::Unlocked;
+		return bPlain && !LevelCells::IsVertical(Door.Dir) && !Door.Joins(Layout.Entrance) && !Door.Joins(Layout.MainExit);
+	}
+
+	void PowerMainRoute(FLevelRoomLayout& Layout, const float Share, FRandomStream& Random)
+	{
+		for (int32 Index = 1; Index < Layout.MainRoute.Num(); ++Index)
+		{
+			const int32 Door = Layout.FindDoor(Layout.MainRoute[Index - 1], Layout.MainRoute[Index]);
+			if (IsPlainDoor(Layout, Layout.Doors[Door]) && Random.FRand() < Share)
+			{
+				// Behind the door: taking the element shuts only the way back (TileStates R30a).
+				Layout.Doors[Door].State = ELevelDoorState::Unlocked;
+				AddMechanism(Layout, GetSide(Layout, Door, Layout.MainRoute[Index]), Door);
+			}
+		}
+	}
+
+	/** A source of a branch: no trigger of a puzzle, not at a door of the main route. */
+	bool IsOnBranch(const FLevelRoomLayout& Layout, const FLevelMechanismSpot& Spot)
+	{
+		return Spot.Puzzle == INDEX_NONE && Layout.Doors[Spot.Door].State != ELevelDoorState::Unlocked;
+	}
 }
 
 void LevelRooms::PlacePower(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
 {
 	using namespace LevelRoomPowerImpl;
+	PowerMainRoute(Layout, Params.Power.MainRouteShare, Random);
 	for (int32 Door = 0; Door < Layout.Doors.Num(); ++Door)
 	{
-		if (Layout.Doors[Door].bBypass)
+		if (Layout.Doors[Door].bBypass && Random.FRand() < Params.Power.BranchShare)
 		{
-			PowerBypass(Layout, Door);
+			PowerBypass(Layout, Params, Door, Random);
 		}
 	}
 	for (int32 Reward = 0; Reward < Layout.Rewards.Num(); ++Reward)
 	{
-		if (Layout.Rewards[Reward].Kind != ELevelRewardKind::Base)
+		if (Layout.Rewards[Reward].Kind != ELevelRewardKind::Base && Random.FRand() < Params.Power.BranchShare)
 		{
 			PowerReward(Layout, Params, Reward, Random);
+		}
+	}
+}
+
+void LevelRooms::RemoveElements(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+{
+	for (FLevelMechanismSpot& Spot : Layout.Mechanisms)
+	{
+		if (LevelRoomPowerImpl::IsOnBranch(Layout, Spot) && Random.FRand() < Params.Power.EmptyShare)
+		{
+			Spot.bHolds = false;
+		}
+	}
+}
+
+void LevelRooms::UnpowerMechanisms(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+{
+	for (FLevelMechanismSpot& Spot : Layout.Mechanisms)
+	{
+		if (LevelRoomPowerImpl::IsOnBranch(Layout, Spot) && Random.FRand() < Params.Power.UnpoweredShare)
+		{
+			Spot.PoweredBy = LevelRoomPowerImpl::AddAccessPuzzle(Layout, Params, Layout.GetBlockAt(Spot.Cell), Random);
 		}
 	}
 }

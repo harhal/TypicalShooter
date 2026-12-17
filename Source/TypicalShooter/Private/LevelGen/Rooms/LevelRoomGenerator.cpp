@@ -49,6 +49,8 @@ namespace LevelRooms
 	void Complicate(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
 	{
 		PlacePower(Layout, Params, Random);
+		RemoveElements(Layout, Params, Random);
+		UnpowerMechanisms(Layout, Params, Random);
 		AddBrokenDoors(Layout, Params, Random);
 	}
 

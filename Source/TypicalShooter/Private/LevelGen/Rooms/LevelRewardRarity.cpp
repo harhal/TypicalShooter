@@ -26,18 +26,28 @@ namespace LevelRewardRarityImpl
 	{
 		return Layout.Puzzles.IndexOfByPredicate([&](const FLevelArenaPuzzle& Puzzle)
 		{
+			if (!Layout.Rewards.IsValidIndex(Puzzle.Reward))
+			{
+				return false;
+			}
 			const FLevelRewardSpot& Reward = Layout.Rewards[Puzzle.Reward];
 			return Reward.Kind == ELevelRewardKind::Secret && Door.Joins(Puzzle.Block) && Door.Joins(Layout.GetBlockAt(Reward.Cell));
 		});
 	}
 
+	/** Nothing to do with its element inside, else bring one; without power its puzzle comes first. */
+	int32 GetMechanismEffort(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const FLevelMechanismSpot& Mechanism)
+	{
+		return Mechanism.bHolds ? 0 : Mechanism.Effort + GetPuzzleEffort(Layout, Params, Mechanism.PoweredBy);
+	}
+
 	/** Efforts of the mechanisms calling a bonus elevator (its block) besides its puzzle's own. */
-	int32 GetElevatorMechanismEfforts(const FLevelRoomLayout& Layout, const int32 Elevator)
+	int32 GetElevatorMechanismEfforts(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Elevator)
 	{
 		int32 Efforts = 0;
 		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
 		{
-			Efforts += Mechanism.Elevator == Elevator && Mechanism.Puzzle == INDEX_NONE ? Mechanism.Effort : 0;
+			Efforts += Mechanism.Elevator == Elevator && Mechanism.Puzzle == INDEX_NONE ? GetMechanismEffort(Layout, Params, Mechanism) : 0;
 		}
 		return Efforts;
 	}
@@ -47,17 +57,18 @@ int32 LevelRewardRarity::GetDoorEffort(const FLevelRoomLayout& Layout, const FLe
 {
 	using namespace LevelRewardRarityImpl;
 	const FLevelDoor& Door = Layout.Doors[DoorIndex];
-	if (Door.State == ELevelDoorState::Mechanism)
+	const FLevelMechanismSpot* Mechanism = Layout.Mechanisms.FindByPredicate([DoorIndex](const FLevelMechanismSpot& Spot) { return Spot.Door == DoorIndex; });
+	if (Mechanism)
 	{
-		const FLevelMechanismSpot* Mechanism = Layout.Mechanisms.FindByPredicate([DoorIndex](const FLevelMechanismSpot& Spot) { return Spot.Door == DoorIndex; });
-		return Mechanism ? Mechanism->Effort : 0;
+		return GetMechanismEffort(Layout, Params, *Mechanism);
 	}
-	const int32 Puzzle = Door.State == ELevelDoorState::Secret ? FindRoomPuzzle(Layout, Door) : INDEX_NONE;
-	if (Puzzle == INDEX_NONE)
+	if (Door.State != ELevelDoorState::Secret)
 	{
-		return 0;
+		return GetPuzzleEffort(Layout, Params, Layout.Puzzles.IndexOfByPredicate([DoorIndex](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Door == DoorIndex; }));
 	}
-	return ArenaPuzzles::HasNoTriggers(Layout.Puzzles[Puzzle].Spec) ? Door.DestructibleEffort : GetPuzzleEffort(Layout, Params, Puzzle);
+	const int32 Puzzle = FindRoomPuzzle(Layout, Door);
+	const bool bShotThrough = Puzzle == INDEX_NONE || ArenaPuzzles::HasNoTriggers(Layout.Puzzles[Puzzle].Spec);
+	return bShotThrough ? Door.DestructibleEffort : GetPuzzleEffort(Layout, Params, Puzzle);
 }
 
 TMap<int32, int32> LevelRewardRarity::FindEasiestEfforts(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params)
@@ -115,7 +126,7 @@ int32 LevelRewardRarity::GetQuality(const FLevelRoomLayout& Layout, const FLevel
 	case ELevelRewardKind::Elevator:
 		// Called by its puzzle or mechanisms, then its boss is to be beaten (TileStates R15).
 		return Base + Efforts.FindRef(Reward.Block) + GetPuzzleEffort(Layout, Params, FindPuzzleOf(Layout, RewardIndex))
-			+ GetElevatorMechanismEfforts(Layout, Layout.GetBlockAt(Reward.Cell)) + Params.PuzzleEfforts.Boss;
+			+ GetElevatorMechanismEfforts(Layout, Params, Layout.GetBlockAt(Reward.Cell)) + Params.PuzzleEfforts.Boss;
 	default:
 		return Base + Efforts.FindRef(Reward.Block) + GetPuzzleEffort(Layout, Params, FindPuzzleOf(Layout, RewardIndex));
 	}

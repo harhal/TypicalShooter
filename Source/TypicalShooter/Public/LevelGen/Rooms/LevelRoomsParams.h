@@ -7,6 +7,38 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
+/** How much of a working level is put behind sources of power, step by step (TileStates R27-R29, R35). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelPowerParams
+{
+	GENERATED_BODY()
+
+	/** Share of the main route's plain doors held open by a mechanism with its element inside, behind the door (R30a). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
+	float MainRouteShare = 0.f;
+
+	/** Share of the branches (bypasses, reward rooms, bonus elevators, upgraded rewards) that get a source. Without one a
+	    bypass is open, a reward room is behind a wall to shoot through, the others come once the arena is cleared. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
+	float BranchShare = 1.f;
+
+	/** Share of the powered bypasses whose source is a mechanism; a puzzle for the rest. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
+	float BypassMechanismShare = 1.f;
+
+	/** The same for reward rooms and bonus elevators (upgraded rewards always take a puzzle). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
+	float RewardMechanismShare = 0.f;
+
+	/** Share of the branches' mechanisms left without their element: the player brings one. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
+	float EmptyShare = 1.f;
+
+	/** Share of the branches' mechanisms that a puzzle has to power before their element goes in or out. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
+	float UnpoweredShare = 0.f;
+};
+
 /** Big arenas over two layers: the floor and a terrace over part of it (LevelGenerationRules A5). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelTwoLayerParams
@@ -270,6 +302,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	/** What puzzles add to their triggers' effort: a reward's rarity rises by the efforts on the way to it (TileStates R14). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FArenaPuzzleEfforts PuzzleEfforts;
+
+	/** What stands between the player and the branches (TileStates R35). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
+	FLevelPowerParams Power;
 
 	/** The puzzles opening the bonuses; their difficulty sets the bonus rarity (ArenaPuzzles R3, R4, R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")

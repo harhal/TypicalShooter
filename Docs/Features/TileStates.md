@@ -176,7 +176,7 @@
 - [x] 7. Выбор тайлов по состояниям и проверка стиля (R13) — тест: `TypicalShooter.TileStates.Pick`
 - [x] 8. Редкость по доступности вместо `FLevelRarityStepParams` (R14, R15) — тест: `TypicalShooter.TileStates.Rarity`
 - [x] 9. Порядок генерации: рабочий уровень и основной маршрут (R25, R26, R30) — тест: `TypicalShooter.TileStates.Gen.Route`
-- [ ] 10. Питание, изъятие и обесточивание чистыми шагами над раскладкой, доли в профиле (R27–R29, R33, R35) — тест:
+- [x] 10. Питание, изъятие и обесточивание чистыми шагами над раскладкой, доли в профиле (R27–R29, R33, R35) — тест:
   `TypicalShooter.TileStates.Gen.Power`
 - [ ] 11. Сборка: вид питания из набора, элемент внутри, усложнения без слотов не применяются (R31, R34) — тест:
   `TypicalShooter.TileStates.Gen.Build`
@@ -239,6 +239,11 @@
 - **Порядок генерации** (`LevelGen/Rooms/LevelRoomGenerator.h`): `BuildPlan` → `BuildWorkingLevel` (награды, петли и обходы — всё
   открыто, затем `LevelRooms::FindMainRoute` → `FLevelRoomLayout::MainRoute`) → `Complicate`: питание (`LevelRoomPower.h`),
   в самом конце сломанные двери. Обход помечен `FLevelDoor::bBypass`, основной маршрут через него не идёт.
+- **Питание шагами** (`LevelGen/Rooms/LevelRoomPower.h`): `PlacePower` (источник ветке и части дверей маршрута) → `RemoveElements` →
+  `UnpowerMechanisms`; доли — `FLevelRoomsParams::Power` в профиле раскладки. Механизм всегда стоит у двери
+  (`FLevelMechanismSpot::Door`), у бонусного лифта — у двери шахты; улучшенная награда получает только головоломку, вид
+  «запитать механизмы» и есть её вариант с механизмами. Головоломка обхода — `FLevelArenaPuzzle::Door`, обесточенного механизма —
+  `FLevelMechanismSpot::PoweredBy`. Механизм с элементом внутри усилий не стоит.
 
 Что есть сейчас и будет заменено:
 - `ALevelDoor` (`LevelGen/Rooms/LevelDoor.h`): роль `ELevelDoorState` и флаги `bArenaLocked`, `bUnsealed`, `bDestructible`.
@@ -264,6 +269,8 @@
 - `TypicalShooter.TileStates.Rarity` — усилие головоломки берётся из префаба самого трудного триггера и доходит до награды.
 - `TypicalShooter.TileStates.Gen.Route` — рабочий уровень без источников и поломок; маршрут через все большие арены, усложнения его
   не трогают; сломанные двери только там, где прохода не было.
+- `TypicalShooter.TileStates.Gen.Power.Sources` / `.Steps` / `.Rarity` — один источник на ветку, механизм маршрута за своей дверью и с
+  элементом; изъятие и обесточивание только на ветках; усилия пустого, полного и обесточенного механизма.
 
 ## Ограничения и грабли
 - Подиумы и ядра с точками награды не реплицируются, поэтому их источники реплицирует сборщик
