@@ -28,7 +28,7 @@
 **Открытые вопросы:** нет.
 
 ## План итераций
-- [ ] 1. `FLevelCellOccupancy` + захват структуры (пандусы, лестницы) — тест: `TypicalShooter.TileOccupancy.Claim`
+- [x] 1. `FLevelCellOccupancy` + захват структуры (пандусы, лестницы) — тест: `TypicalShooter.TileOccupancy.Claim`
 - [ ] 2. Укрытия после точек: `PlaceCover` получает занятые клетки и занимает свои, вызывается строителем после точек
   спавна; ядра больше не вычищают укрытия — тест: `TypicalShooter.TileOccupancy.CoverAvoidsClaimed`
 - [ ] 3. Точки наград до спавна, сдвиг с клеток ядра, ядро оставляет место под них — тест:
@@ -38,10 +38,12 @@
   существующие `LevelRooms.CoverBuilt` / `LevelTiles.*` + скриншот `LevelStructuresFlow`
 
 ## Как устроено
-_Заполняется по ходу итераций._
+- `FLevelCellOccupancy` (`LevelGen/Rooms/LevelCellOccupancy.h`): клетка → роль тайла; `Claim(Cells, Role)` берёт все
+  клетки или ни одной, `IsFree` / `AreFree` / `GetRole` / `GetCells`. `LevelCellOccupancy::ClaimStructure(Layout)` —
+  первым делом клетки пандусов и лестниц (роль `Elevator`).
 
 ## Тесты
-_Заполняется по ходу итераций._
+- `TypicalShooter.TileOccupancy.Claim` — захват клеток, неудачный захват ничего не берёт, структура = пандусы и лестницы.
 
 ## Открытые задачи
 - [ ] ...
