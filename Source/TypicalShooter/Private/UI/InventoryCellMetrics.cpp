@@ -26,8 +26,12 @@ float FInventoryCellMetrics::GetIconSize(const bool bOnPowerGrid) const
 FSlateFontInfo FInventoryCellMetrics::GetLabelFont() const
 {
 	FSlateFontInfo Font = HudStyle::Font(EHudFont::Tiny);
-	Font.TypefaceFontName = TEXT("Bold"); // the regular pixel face falls apart into rows when enlarged
-	Font.Size = FMath::Max(InventoryCellMetrics::MinFontSize, FMath::RoundToFloat(Font.Size * HexSize / InventoryCellMetrics::FontHexSize));
+	// Half steps of the font's pixel grid: whole ones are too coarse for small cells. Rounded down, so that
+	// a label does not reach into the next cell.
+	const float Step = 0.5f * HudStyle::Get().FontGridSize;
+	const float Smallest = FMath::CeilToFloat(InventoryCellMetrics::MinFontSize / Step);
+	const float Steps = FMath::FloorToFloat(Font.Size * HexSize / InventoryCellMetrics::FontHexSize / Step + UE_KINDA_SMALL_NUMBER);
+	Font.Size = FMath::Max(Smallest, Steps) * Step;
 	return Font;
 }
 

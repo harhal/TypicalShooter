@@ -462,9 +462,9 @@ feature's doc and updated as they change; finished features are merged into `mai
   `UCharacterActionAnimComponent` + `UCharacterAnimSet`; death ragdoll `UDeathRagdollComponent`.
 - **HUD style** (`Public|Private/UI/Style/`, doc `Docs/Features/HudStyle.md`): one place for UI looks —
   `UHudStyleSettings` (Project Settings → Game → HUD Style: palette `EHudColor`, font roles `EHudFont` Tiny / Small / Body /
-  Heading / Counter over the Handjet pixel font, frame / cell textures); code reads it via `HudStyle::Color / Font /
+  Heading / Counter over the VT323 pixel font (no Cyrillic: Tiny5 is the choice for it), sizes = multiples of `FontGridSize`, frame / cell textures); code reads it via `HudStyle::Color / Font /
   FrameBrush / CellBrush` and state colours via `HudColors` (health, grid highlights, power steps, interaction rows).
-  Assets are generated, never hand-edited: `SourceArt/` (Handjet TTF + OFL, `UI/Generate-HudTextures.ps1`,
+  Assets are generated, never hand-edited: `SourceArt/` (VT323 TTF + OFL, `UI/Generate-HudTextures.ps1`,
   `UI/Icons/Generate-ItemIcons.ps1`) → `UnrealEditor-Cmd <uproject> -run=ImportHudAssets` imports font / textures / icons,
   sets rarity colours, puts icons on items by name (`ItemIcons::ForName`, also the level containers' external actors) and
   restyles the text blocks / buttons of the interaction widget blueprints (`HudWidgetRestyle`). Re-run it after
@@ -549,7 +549,7 @@ Locomotion stage 1 is merged (sprint, first person arms with weapon aim IK, huma
 networked PIE tests (`Shooting.MuzzleFlow`, `Shooting.ClientFire`) switch the play settings to a listen server with a client
 (`Tests/NetPIETestSettings.h`) and restore them.
 
-The HUD and inventory follow the art direction (`Docs/Features/HudStyle.md`): Handjet pixel font, palette (cyan player /
+The HUD and inventory follow the art direction (`Docs/Features/HudStyle.md`): VT323 pixel font, palette (cyan player /
 gold interactive / red danger), pixel frames, crosshair, seal cells, PCB power traces, pixel item icons;
 `TypicalShooter.HudStyle.Flow` saves `Saved/Screenshots/WindowsEditor/HudStyleFlow_Combat.png` and
 `HudStyleFlow_Inventory.png` in a rendering editor.

@@ -1,8 +1,8 @@
 // Editor commandlet that (re)imports the HUD style's source art from SourceArt/ into Content/UI, so the assets stay
 // reproducible:
 //   UnrealEditor-Cmd.exe <uproject> -run=ImportHudAssets -unattended -nopause
-// Fonts: SourceArt/Fonts/Handjet/Handjet-{Regular,Bold}.ttf -> FF_Handjet_* font faces (monochrome hinting = crisp
-// pixels, data inline) + composite font F_Handjet, which becomes UHudStyleSettings::FontFamily.
+// Fonts: SourceArt/Fonts/VT323/VT323-Regular.ttf -> FF_VT323_Regular font face (monochrome hinting = crisp
+// pixels, data inline) + composite font F_VT323, which becomes UHudStyleSettings::FontFamily.
 // Frame: SourceArt/UI/T_UI_Frame.png -> T_UI_Frame (nearest, no mips), which becomes UHudStyleSettings::FrameTexture.
 // Rarity: DA_Rarity_* colours set to the palette's rarity scale.
 // Icons: SourceArt/UI/Icons/*.png -> /Game/UI/Icons, put on items by name (HudItemIconsStep, ItemIcons::ForName).
@@ -22,7 +22,7 @@ class TYPICALSHOOTER_API UImportHudAssetsCommandlet : public UCommandlet
 	GENERATED_BODY()
 
 public:
-	static constexpr const TCHAR* FontPath = TEXT("/Game/UI/Fonts/F_Handjet");
+	static constexpr const TCHAR* FontPath = TEXT("/Game/UI/Fonts/F_VT323");
 	static constexpr const TCHAR* FramePath = TEXT("/Game/UI/Textures/T_UI_Frame");
 	static constexpr const TCHAR* CellSealPath = TEXT("/Game/UI/Textures/T_UI_CellSeal");
 

@@ -4,7 +4,7 @@
 
 namespace HudStyleDefaults
 {
-	FHudFontRole Role(const int32 Size, const TCHAR* Typeface)
+	FHudFontRole Role(const float Size, const TCHAR* Typeface)
 	{
 		FHudFontRole Result;
 		Result.Size = Size;
@@ -25,11 +25,12 @@ UHudStyleSettings::UHudStyleSettings()
 	Hell = HudStyle::FromHex(TEXT("8E1B2E"));
 
 	// Readable over busy backgrounds (HudStyle U1): the pixel font is narrow, so the small roles are not below 14 / 16.
-	Tiny = HudStyleDefaults::Role(14, TEXT("Regular"));
-	Small = HudStyleDefaults::Role(16, TEXT("Regular"));
-	Body = HudStyleDefaults::Role(18, TEXT("Regular"));
-	Heading = HudStyleDefaults::Role(22, TEXT("Bold"));
-	Counter = HudStyleDefaults::Role(28, TEXT("Bold"));
+	// VT323 is 12.5 of its pixels high: 2 / 3 / 4 screen pixels per font pixel.
+	Tiny = HudStyleDefaults::Role(18.75f, TEXT("Regular"));
+	Small = HudStyleDefaults::Role(18.75f, TEXT("Regular"));
+	Body = HudStyleDefaults::Role(18.75f, TEXT("Regular"));
+	Heading = HudStyleDefaults::Role(28.125f, TEXT("Bold"));
+	Counter = HudStyleDefaults::Role(37.5f, TEXT("Bold"));
 }
 
 FLinearColor UHudStyleSettings::GetColor(const EHudColor Color) const

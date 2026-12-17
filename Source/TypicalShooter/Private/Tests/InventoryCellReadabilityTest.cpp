@@ -21,6 +21,8 @@ bool FInventoryCellReadabilityTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The icon scales with the cell"), Big.GetIconSize(false), 2.f * Old.GetIconSize(false));
 	TestEqual(TEXT("The label font is the style's at the reference size"), Old.GetLabelFont().Size, HudStyle::Font(EHudFont::Tiny).Size);
 	TestEqual(TEXT("and scales with the cell"), Big.GetLabelFont().Size, 2.f * Old.GetLabelFont().Size);
+	const float HalfPixels = 2.f * FInventoryCellMetrics(59.f).GetLabelFont().Size / HudStyle::Get().FontGridSize;
+	TestTrue(TEXT("in steps of half a font pixel"), FMath::IsNearlyEqual(HalfPixels, FMath::RoundToFloat(HalfPixels), 0.001f));
 	TestTrue(TEXT("but stays readable"), FInventoryCellMetrics(10.f).GetLabelFont().Size >= 10.f);
 	TestTrue(TEXT("Labels lie outside the power grid icon"), Old.GetLabelOffset() > 0.5f * Old.GetIconSize(true));
 	TestTrue(TEXT("and inside the hex"), Old.GetLabelOffset() + 0.5f * Old.GetLabelFont().Size < 50.f);

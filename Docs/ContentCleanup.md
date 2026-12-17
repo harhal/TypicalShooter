@@ -26,3 +26,4 @@
 |-----|-----------------|
 | `Content/Inventory/UI/BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo` | Старые панели; экран собирает `UInventoryScreenWidget` |
 | `Content/Inventory/UI/BP_Slot_InventoryGrid` | Старый фон клетки; сетка рисует клетки сама |
+| `Content/UI/Fonts/F_Handjet`, `FF_Handjet_*`, `SourceArt/Fonts/Handjet` | Прежний шрифт HUD, заменён на VT323; ссылаются только старые панели выше |

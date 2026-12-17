@@ -36,7 +36,7 @@ bool FHudStyleReadabilityTest::RunTest(const FString& Parameters)
 	const UHudStyleSettings& Settings = HudStyle::Get();
 	TestTrue(TEXT("Tiny text is at least 14 px (the pixel font is narrow)"), Settings.Tiny.Size >= 14);
 	TestTrue(TEXT("Small text is at least 16 px"), Settings.Small.Size >= 16);
-	TestTrue(TEXT("Body text is bigger than small"), Settings.Body.Size > Settings.Small.Size);
+	TestTrue(TEXT("Body text is not smaller than small"), Settings.Body.Size >= Settings.Small.Size);
 
 	for (const EHudFont Role : {EHudFont::Tiny, EHudFont::Small})
 	{
