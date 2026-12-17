@@ -13,7 +13,6 @@
 #include "UI/CharacterSheet/CharacterPreviewComponent.h"
 #include "UI/CharacterSheet/CharacterStats_Presenter.h"
 #include "UI/Slate/CharacterStatsPanel.h"
-#include "UI/Slate/DestroyZone.h"
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Slate/InventoryKeyHintsLine.h"
 #include "UI/Slate/InventoryScreen.h"
@@ -57,7 +56,6 @@ TSharedRef<SWidget> UInventoryScreenWidget::RebuildWidget()
 		.Container()[MakeContainerPart()]
 		.Stats()[StatsPanel.ToSharedRef()]
 		.TakeAll()[MakeTakeAllPart()]
-		.Destroy()[DestroyZone.ToSharedRef()]
 		.Hints()[SAssignNew(KeyHints, SInventoryKeyHintsLine)];
 	RefreshKeyHints();
 	FollowOwningPawn();
@@ -85,12 +83,6 @@ void UInventoryScreenWidget::MakeParts()
 	StatsPresenter = NewObject<UCharacterStats_Presenter>(this);
 	StatsPresenter->SetView(StatsPanel);
 
-	DestroyBrush = HudStyle::FrameBrush(EHudColor::Text);
-	DestroyBrush.TintColor = FLinearColor::White;
-	SAssignNew(DestroyZone, SDestroyZone)
-		.FrameBrush(&DestroyBrush)
-		.CanDestroy_UObject(this, &UInventoryScreenWidget::CanDestroyItem)
-		.OnItemDropped_UObject(this, &UInventoryScreenWidget::DestroyItem);
 	ButtonStyle = HudStyle::ButtonStyle(EHudColor::Frame);
 }
 
@@ -171,7 +163,6 @@ void UInventoryScreenWidget::ReleaseSlateResources(const bool bReleaseChildren)
 		}
 	}
 	Screen.Reset();
-	DestroyZone.Reset();
 	StatsPanel.Reset();
 	KeyHints.Reset();
 }
@@ -296,22 +287,6 @@ FText UInventoryScreenWidget::GetContainerName() const
 	const TSharedPtr<SInventoryGrid> Grid = ContainerGrid ? ContainerGrid->GetSlateGrid() : nullptr;
 	AItemsContainer* Container = GetOpenedContainer();
 	return Container && Grid.IsValid() && Grid->GetCaption().IsEmpty() ? IPlayerInteractive::Execute_GetInteractionName(Container) : FText::GetEmpty();
-}
-
-bool UInventoryScreenWidget::CanDestroyItem(const UInventoryItem* Item) const
-{
-	const APlayerController* Player = GetOwningPlayer();
-	const APawn* Pawn = Player ? Player->GetPawn() : nullptr;
-	const UInventoryComponent* Inventory = Pawn ? Pawn->FindComponentByClass<UInventoryComponent>() : nullptr;
-	return Inventory && Inventory->GetPlacedItems().ContainsByPredicate([Item](const TPair<UInventoryItem*, FHhAxialCoord>& Placed) { return Placed.Key == Item; });
-}
-
-void UInventoryScreenWidget::DestroyItem(UInventoryItem* Item)
-{
-	if (ATypicalShooterPlayerController* Controller = GetShooterController())
-	{
-		Controller->RequestDestroyItem(Item);
-	}
 }
 
 #undef LOCTEXT_NAMESPACE

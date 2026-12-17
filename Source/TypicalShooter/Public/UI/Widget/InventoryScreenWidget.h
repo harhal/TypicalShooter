@@ -12,7 +12,6 @@
 class AItemsContainer;
 class ATypicalShooterPlayerController;
 class SCharacterStatsPanel;
-class SDestroyZone;
 class SInventoryKeyHintsLine;
 class SInventoryScreen;
 class UCharacterPreviewComponent;
@@ -40,7 +39,6 @@ public:
 	/** Picture of the character; exists only while the screen is open. */
 	const UCharacterPreviewComponent* GetPreview() const { return Preview.Get(); }
 	TSharedPtr<SInventoryScreen> GetSlateScreen() const { return Screen; }
-	TSharedPtr<SDestroyZone> GetDestroyZone() const { return DestroyZone; }
 	TSharedPtr<SCharacterStatsPanel> GetStatsPanel() const { return StatsPanel; }
 	TSharedPtr<SInventoryKeyHintsLine> GetKeyHints() const { return KeyHints; }
 
@@ -71,8 +69,6 @@ private:
 	AItemsContainer* GetOpenedContainer() const;
 	int32 GetShownGridRadius() const;
 	FText GetContainerName() const;
-	bool CanDestroyItem(const UInventoryItem* Item) const;
-	void DestroyItem(UInventoryItem* Item);
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInventoryGridWidget> PlayerGrid;
@@ -93,16 +89,12 @@ private:
 	FSlateBrush PreviewBrush;
 
 	UPROPERTY(Transient)
-	FSlateBrush DestroyBrush;
-
-	UPROPERTY(Transient)
 	FSlateBrush PreviewFrame;
 
 	UPROPERTY(Transient)
 	FButtonStyle ButtonStyle;
 
 	TSharedPtr<SInventoryScreen> Screen;
-	TSharedPtr<SDestroyZone> DestroyZone;
 	TSharedPtr<SCharacterStatsPanel> StatsPanel;
 	TSharedPtr<SInventoryKeyHintsLine> KeyHints;
 	FDelegateHandle DeviceChangedHandle;

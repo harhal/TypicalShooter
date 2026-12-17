@@ -79,11 +79,10 @@ namespace InventoryScreenLayoutTest
 			Test.TestTrue(Name + TEXT(": wide enough"), Layout.GetContent(Panel).GetSize().X >= 300.f);
 			Test.TestFalse(Name + TEXT(": above the hints"), Outline.ContainsByPredicate([&Layout](const FVector2D& Point) { return Point.Y > Layout.Hints.Top + 0.5f; }));
 		}
-		for (const TPair<FSlateRect, EInventoryPanel>& Corner : {MakeTuple(Layout.TakeAll, EInventoryPanel::Container), MakeTuple(Layout.Destroy, EInventoryPanel::Stats)})
 		{
-			const TArray<FVector2D>& Outline = Layout.GetPanel(Corner.Value);
-			Test.TestFalse(TEXT("Corner box is inside its panel") + Where, CornersOf(Corner.Key).ContainsByPredicate([&Outline](const FVector2D& Point) { return !IsInside(Outline, Point); }));
-			Test.TestFalse(TEXT("and beside its content") + Where, Overlap(Corner.Key, Layout.GetContent(Corner.Value)));
+			const TArray<FVector2D>& Outline = Layout.GetPanel(EInventoryPanel::Container);
+			Test.TestFalse(TEXT("Take all is inside its panel") + Where, CornersOf(Layout.TakeAll).ContainsByPredicate([&Outline](const FVector2D& Point) { return !IsInside(Outline, Point); }));
+			Test.TestFalse(TEXT("and beside its content") + Where, Overlap(Layout.TakeAll, Layout.GetContent(EInventoryPanel::Container)));
 		}
 	}
 }

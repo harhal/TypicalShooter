@@ -181,6 +181,17 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 		}
 	}, 1.f);
 	Look(TEXT("Locked"), false, 2);
+	Step([State]() { State->SendKey(EKeys::Delete, IE_Pressed); });
+	Step([this, State]()
+	{
+		if (const UInventoryScreenWidget* Screen = State->GetScreen())
+		{
+			const float Progress = Screen->GetPlayerGrid()->GetSlateGrid()->GetDestroyProgress();
+			TestTrue(FString::Printf(TEXT("Holding Delete fills the item's cell (%.2f)"), Progress), Progress > 0.f && Progress < 1.f);
+			SaveFullHd(*Screen, TEXT("InventoryScreen_Destroying_1080"));
+		}
+		State->SendKey(EKeys::Delete, IE_Released);
+	}, 0.4f);
 	Step([State]() { State->GetInventory()->SetGridRadius(5); });
 	Look(TEXT("Full"), false, 5);
 	Step([this, State]()

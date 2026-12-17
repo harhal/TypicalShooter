@@ -7,7 +7,6 @@ namespace InventoryScreenLayout
 	constexpr float Cos30 = 0.8660254f;
 	constexpr float Sin30 = 0.5f;
 	const FVector2D TakeAllSize(170.f, 40.f);
-	const FVector2D DestroySize(140.f, 92.f);
 
 	/** Other direction around the same first point. */
 	void Flip(TArray<FVector2D>& Points)
@@ -86,13 +85,8 @@ FInventoryScreenLayout FInventoryScreenLayout::Make(const FVector2D& Size, const
 	Set(EInventoryPanel::Stats, MirrorX(Lower, Size.X), MirrorX(LowerContent, Size.X));
 
 	// Against the slanted side, where the panel is wider than its content.
-	auto InCorner = [&Out, &LowerContent](const FVector2D& BoxSize)
-	{
-		const float Top = LowerContent.Bottom - BoxSize.Y;
-		const float Right = FMath::Max(Out.GetLeftSide(Top) - Padding, LowerContent.Right + Padding + BoxSize.X);
-		return FSlateRect(Right - BoxSize.X, Top, Right, LowerContent.Bottom);
-	};
-	Out.TakeAll = InCorner(TakeAllSize);
-	Out.Destroy = MirrorX(InCorner(DestroySize), Size.X);
+	const float Top = LowerContent.Bottom - TakeAllSize.Y;
+	const float Right = FMath::Max(Out.GetLeftSide(Top) - Padding, LowerContent.Right + Padding + TakeAllSize.X);
+	Out.TakeAll = FSlateRect(Right - TakeAllSize.X, Top, Right, LowerContent.Bottom);
 	return Out;
 }

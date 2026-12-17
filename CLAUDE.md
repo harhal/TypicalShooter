@@ -213,7 +213,7 @@ feature's doc and updated as they change; finished features are merged into `mai
     meanwhile. `SInventoryScreen` places the parts by `FInventoryScreenLayout` (pure geometry): player grid at full height,
     slanted panels in its corners = item info, character preview (`UCharacterPreviewComponent`, exists only while open),
     container (with Take all; only when one is open, via `GetOpenedItemsContainerChangedDelegate`, any `AItemsContainer`
-    class), stats (`ICharacterStats_Model` → `SCharacterStatsPanel`), `SDestroyZone`, key hints (`InventoryKeyHints`).
+    class), stats (`ICharacterStats_Model` → `SCharacterStatsPanel`), key hints (`InventoryKeyHints`).
     The player grid always shows `MaxGridRadius` (5) rings; those beyond `GridRadius` are locked until a capacity upgrade.
   - Esc can't be used for UI in PIE (it ends the session).
   - Gamepad / keyboard: Enhanced Input actions + contexts are **generated assets** (`/Game/Input/Generated`, table
@@ -225,7 +225,7 @@ feature's doc and updated as they change; finished features are merged into `mai
     while the inventory is open, `InventoryIMCPriority` = 1, consumes keys): D-pad / left stick / arrows / WASD =
     cursor, A / Enter / click = confirm, B / right mouse = deselect or close, LB/RB = switch grid, X / E / double click =
     transfer the displayed item to the other grid, Y / F = take all, RT / Q = rotate it (`ServerRotateItem`), holding
-    R3 / Delete or a drop on the Destroy zone = destroy it (`RequestDestroyItem`, own inventory only). Keyboard Tab / E stay
+    R3 / Delete = destroy it (its cell fills up red meanwhile; `RequestDestroyItem`, own inventory only). Keyboard Tab / E stay
     in the `IMC_Default` asset.
   - The cursor lives in `UInventoryUISubsystem` (`SetNavigableContainers` — grids left to right as on screen: the
     controller passes the opened container, then the pawn inventory; a left / right move past a grid edge enters the

@@ -6,9 +6,7 @@
 
 #include "InventoryTestFixture.h"
 #include "SlateTreeTestUtils.h"
-#include "UI/ItemsContainer/ItemsContainer_Presenter.h"
-#include "UI/Slate/DestroyZone.h"
-#include "UI/Slate/InventoryGrid.h"
+#include "UI/Slate/SlatePolygon.h"
 #include "UI/Widget/InventoryScreenWidget.h"
 #include "UObject/StrongObjectPtr.h"
 #include "Widgets/Input/SButton.h"
@@ -38,36 +36,29 @@ bool FInventoryButtonsFocusTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryDestroyZoneTest, "TypicalShooter.Inventory.UI.DestroyZone", InventoryCoreTest::Flags)
-bool FInventoryDestroyZoneTest::RunTest(const FString& Parameters)
+// The cell of an item being destroyed fills up from the bottom (R-S11).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryDestroyFillTest, "TypicalShooter.Inventory.UI.DestroyFill", InventoryCoreTest::Flags)
+bool FInventoryDestroyFillTest::RunTest(const FString& Parameters)
 {
-	using namespace InventoryCoreTest;
-	FFixture F;
-	UInventoryComponent* Other = F.MakeInventory();
-	UInventoryItem* Own = F.Inventory->AddItem(NamedManifest(TEXT("Own")), CellA);
-	Other->AddItem(NamedManifest(TEXT("Foreign")), CellA);
-	const TStrongObjectPtr<UItemsContainer_Presenter> OwnPresenter(UItemsContainer_Presenter::CreatePresenter(F.Inventory));
-	const TStrongObjectPtr<UItemsContainer_Presenter> OtherPresenter(UItemsContainer_Presenter::CreatePresenter(Other));
-	const TSharedRef<SInventoryGrid> OwnGrid = SNew(SInventoryGrid);
-	const TSharedRef<SInventoryGrid> OtherGrid = SNew(SInventoryGrid);
-	OwnPresenter->SetView(OwnGrid);
-	OtherPresenter->SetView(OtherGrid);
-
-	UInventoryItem* Dropped = nullptr;
-	const TSharedRef<SDestroyZone> Zone = SNew(SDestroyZone)
-		.CanDestroy_Lambda([Own](const UInventoryItem* Item) { return Item == Own; })
-		.OnItemDropped_Lambda([&Dropped](UInventoryItem* Item) { Dropped = Item; });
-
-	const TOptional<FInventoryItemDragPayload> Foreign = OtherGrid->MakeDragPayload(CellA);
-	const TOptional<FInventoryItemDragPayload> Payload = OwnGrid->MakeDragPayload(CellA);
-	if (!TestTrue(TEXT("Both items can be dragged"), Foreign.IsSet() && Payload.IsSet()))
+	const FVector2D Center(200.f, 100.f);
+	auto GetTop = [&Center](const float Fraction)
 	{
-		return false;
-	}
-	TestFalse(TEXT("A container's item is refused"), Zone->DropPayload(*Foreign));
-	TestNull(TEXT("and not reported"), Dropped);
-	TestTrue(TEXT("An own item is accepted"), Zone->DropPayload(*Payload));
-	TestTrue(TEXT("and reported"), Dropped == Own);
+		double Top = UE_BIG_NUMBER;
+		for (const FVector2D& Point : SlatePolygon::MakeHexFill(Center, 50.f, Fraction))
+		{
+			Top = FMath::Min(Top, Point.Y);
+		}
+		return Top;
+	};
+	TestEqual(TEXT("Nothing at the start"), SlatePolygon::MakeHexFill(Center, 50.f, 0.f).Num(), 0);
+	TestEqual(TEXT("A quarter of the height"), GetTop(0.25f), 125.0, 0.01);
+	TestEqual(TEXT("Half"), GetTop(0.5f), 100.0, 0.01);
+	TestEqual(TEXT("Three quarters"), GetTop(0.75f), 75.0, 0.01);
+	const TArray<FVector2D> Half = SlatePolygon::MakeHexFill(Center, 50.f, 0.5f);
+	TestTrue(TEXT("It starts at the bottom corner"), Half[0].Equals(FVector2D(200.f, 150.f), 0.01));
+	TestEqual(TEXT("Half: three corners and the level's two ends"), Half.Num(), 5);
+	TestEqual(TEXT("The whole hex at the end"), SlatePolygon::MakeHexFill(Center, 50.f, 1.f).Num(), 6);
+	TestEqual(TEXT("up to its top corner"), GetTop(1.f), 50.0, 0.01);
 	return true;
 }
 

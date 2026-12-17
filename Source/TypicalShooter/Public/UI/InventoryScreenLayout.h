@@ -31,9 +31,8 @@ struct TYPICALSHOOTER_API FInventoryScreenLayout
 	FSlateRect Grid;
 	/** Line of key hints under everything. */
 	FSlateRect Hints;
-	/** Between the grid and the container / the stats, in the corners the panels leave free. */
+	/** Between the grid and the container, in the corner its panel leaves free. */
 	FSlateRect TakeAll;
-	FSlateRect Destroy;
 
 	/** Background outline of a panel, clockwise; point 0 is at the corner of the screen and sees every other point (a
 	 *  triangle fan from it fills the panel, which is not convex). */

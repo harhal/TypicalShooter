@@ -26,7 +26,6 @@ public:
 		SLATE_NAMED_SLOT(FArguments, Container)
 		SLATE_NAMED_SLOT(FArguments, Stats)
 		SLATE_NAMED_SLOT(FArguments, TakeAll)
-		SLATE_NAMED_SLOT(FArguments, Destroy)
 		SLATE_NAMED_SLOT(FArguments, Hints)
 	SLATE_END_ARGS()
 

@@ -145,7 +145,7 @@ public:
 	/** Cell drawn as the gamepad / keyboard cursor (unset = no cursor in this grid). */
 	void SetCursorCell(const TOptional<FHhAxialCoord>& Location);
 
-	/** Hold-to-destroy indicator around the item in SlotGuid (0 = none). */
+	/** Hold-to-destroy indicator: the cell of the item in SlotGuid fills up (0 = none). */
 	void SetDestroyProgress(const FGuid& SlotGuid, float Progress);
 	float GetDestroyProgress() const { return DestroyProgress; }
 
