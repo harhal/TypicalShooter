@@ -20,6 +20,8 @@ class SWidget;
 
 /** The container opened on the inventory screen changed (nullptr = closed). */
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnOpenedItemsContainerChanged, AItemsContainer*);
+/** The inventory screen opened (true) or closed (false). */
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnInventoryOpenedChanged, bool);
 struct FInputActionValue;
 
 UCLASS(abstract, config="Game")
@@ -53,28 +55,12 @@ protected:
 
 	/**
 	 * Interacts with the selected interaction candidate. For a container this opens the inventory
-	 * together with the container; pressing again while a container is open closes the inventory.
+	 * together with the container; while a container is open does nothing (E / X move items then).
 	 */
 	UFUNCTION(BlueprintNativeEvent)
 	void PrimaryInteract();
 
 	void ToggleInventory();
-
-	/** Called (locally) when the inventory screen opens. Show the inventory UI here. */
-	UFUNCTION(BlueprintImplementableEvent, Category="Inventory")
-	void OnInventoryOpened();
-
-	/** Called (locally) when the inventory screen closes (the container, if any, is closed first). */
-	UFUNCTION(BlueprintImplementableEvent, Category="Inventory")
-	void OnInventoryClosed();
-
-	/** Called (locally) after a container was opened by interaction. Show the container UI here. */
-	UFUNCTION(BlueprintImplementableEvent, Category="Inventory")
-	void OnItemsContainerOpened(AItemsContainer* Container);
-
-	/** Called (locally) when the opened container is closed or went out of interaction range. Hide the UI here. */
-	UFUNCTION(BlueprintImplementableEvent, Category="Inventory")
-	void OnItemsContainerClosed();
 
 public:
 	/** Shows the inventory screen: mouse cursor on, game + UI input. */
@@ -114,9 +100,12 @@ public:
 	UFUNCTION(BlueprintPure, Category="Inventory")
 	AItemsContainer* GetOpenedItemsContainer() const { return OpenedContainer.Get(); }
 
-	/** Fired after OnItemsContainerOpened / Closed: grids with bShowOpenedContainer follow it (any AItemsContainer
+	/** Local player only, null = closed: grids with bShowOpenedContainer follow it (any AItemsContainer
 	 *  class, e.g. shop offers, LevelStructures D1). */
 	FOnOpenedItemsContainerChanged& GetOpenedItemsContainerChangedDelegate() { return OpenedItemsContainerChanged; }
+
+	/** Local player only. The inventory screen shows itself by it, the combat HUD hides. */
+	FOnInventoryOpenedChanged& GetInventoryOpenedChangedDelegate() { return InventoryOpenedChanged; }
 
 	/**
 	 * Asks the server to put Item (placed in Source) at Location of Target (may equal Source; an occupied cell swaps).
@@ -127,7 +116,10 @@ public:
 	/** Asks the server to rotate Item (placed in Inventory) by Steps clockwise 60-degree steps; Inventory must be accessible. */
 	void RequestRotateItem(UInventoryComponent* Inventory, UInventoryItem* Item, int32 Steps = 1);
 
-	/** Rotates the focused item (cursor / selection, else the hovered one) a step clockwise (power grid R3). */
+	/** Asks the server to destroy Item; only items of the controlled pawn's own inventory. */
+	void RequestDestroyItem(UInventoryItem* Item);
+
+	/** Rotates the displayed item (UInventoryUISubsystem::GetDisplayedItem) a step clockwise (power grid R3). */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void RotateFocusedItem();
 
@@ -138,9 +130,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void TakeSelectedItem();
 
-	/** Like TakeSelectedItem, but for the item under the active gamepad / keyboard cursor if there is one. */
+	/**
+	 * E / X on the inventory screen: the displayed item goes from the opened container to the pawn's inventory or back.
+	 * Without an opened container interacts with the selected target, as outside the screen.
+	 */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
-	void TakeFocusedItem();
+	void QuickTransferDisplayedItem();
 
 	/** Moves every item of the opened container into the pawn's inventory (as many as fit). */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
@@ -152,6 +147,9 @@ protected:
 
 	UFUNCTION(Server, Reliable)
 	void ServerRotateItem(UInventoryComponent* Inventory, UInventoryItem* Item, int32 Steps);
+
+	UFUNCTION(Server, Reliable)
+	void ServerDestroyItem(UInventoryItem* Item);
 
 	/** Items == empty takes everything Source holds. */
 	UFUNCTION(Server, Reliable)
@@ -219,12 +217,21 @@ private:
 	TObjectPtr<UInputAction> InventoryRotateAction;
 
 	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> InventoryDestroyAction;
+
+	/** The destroy key is down (InventoryUI R-S11); PlayerTick counts the hold. */
+	bool bDestroyHeld = false;
+	void HandleInventoryDestroy(const FInputActionValue& Value);
+	void UpdateDestroyHold(float DeltaTime);
+
+	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> InteractionSelectAction;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> KeyBindingsAction;
 
 	FOnOpenedItemsContainerChanged OpenedItemsContainerChanged;
+	FOnInventoryOpenedChanged InventoryOpenedChanged;
 
 	/** The key bindings screen while open: the panel and the centred box added to the viewport. */
 	TSharedPtr<SKeyBindingsPanel> KeyBindingsPanel;

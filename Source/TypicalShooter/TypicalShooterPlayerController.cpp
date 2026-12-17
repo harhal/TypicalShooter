@@ -82,6 +82,7 @@ void ATypicalShooterPlayerController::CreateInventoryInput()
 	InventoryTakeAction = GameInput::LoadAction(TEXT("IA_InventoryTake"));
 	InventoryTakeAllAction = GameInput::LoadAction(TEXT("IA_InventoryTakeAll"));
 	InventoryRotateAction = GameInput::LoadAction(TEXT("IA_InventoryRotate"));
+	InventoryDestroyAction = GameInput::LoadAction(TEXT("IA_InventoryDestroy"));
 }
 
 UInventoryUISubsystem* ATypicalShooterPlayerController::GetInventoryUI() const
@@ -163,6 +164,20 @@ void ATypicalShooterPlayerController::HandleInventoryCancel()
 	}
 }
 
+void ATypicalShooterPlayerController::HandleInventoryDestroy(const FInputActionValue& Value)
+{
+	bDestroyHeld = Value.Get<bool>();
+}
+
+void ATypicalShooterPlayerController::UpdateDestroyHold(const float DeltaTime)
+{
+	UInventoryUISubsystem* UI = GetInventoryUI();
+	if (UInventoryItem* Item = UI ? UI->TickDestroyHold(bDestroyHeld && bInventoryOpened, GetPawnInventory(), DeltaTime) : nullptr)
+	{
+		RequestDestroyItem(Item);
+	}
+}
+
 void ATypicalShooterPlayerController::HandleInventorySwitchGrid(const FInputActionValue& Value)
 {
 	const float Step = Value.Get<float>();
@@ -197,9 +212,11 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(InventoryConfirmAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInventoryConfirm);
 	EnhancedInputComponent->BindAction(InventoryCancelAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInventoryCancel);
 	EnhancedInputComponent->BindAction(InventorySwitchGridAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInventorySwitchGrid);
-	EnhancedInputComponent->BindAction(InventoryTakeAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeFocusedItem);
+	EnhancedInputComponent->BindAction(InventoryTakeAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::QuickTransferDisplayedItem);
 	EnhancedInputComponent->BindAction(InventoryTakeAllAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeAllFromOpenedContainer);
 	EnhancedInputComponent->BindAction(InventoryRotateAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::RotateFocusedItem);
+	EnhancedInputComponent->BindAction(InventoryDestroyAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInventoryDestroy);
+	EnhancedInputComponent->BindAction(InventoryDestroyAction, ETriggerEvent::Completed, this, &ATypicalShooterPlayerController::HandleInventoryDestroy);
 	EnhancedInputComponent->BindAction(InteractionSelectAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInteractionSelect);
 	EnhancedInputComponent->BindAction(KeyBindingsAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::ToggleKeyBindings);
 }
@@ -261,7 +278,7 @@ void ATypicalShooterPlayerController::OpenInventory()
 	}
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Opened inventory"));
-	OnInventoryOpened();
+	InventoryOpenedChanged.Broadcast(true);
 }
 
 void ATypicalShooterPlayerController::CloseInventory()
@@ -280,9 +297,10 @@ void ATypicalShooterPlayerController::CloseInventory()
 		Input->RemoveMappingContext(InventoryIMC);
 	}
 	bNavigationHeld = false;
+	bDestroyHeld = false;
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Closed inventory"));
-	OnInventoryClosed();
+	InventoryOpenedChanged.Broadcast(false);
 }
 
 void ATypicalShooterPlayerController::PlayerTick(float DeltaTime)
@@ -295,6 +313,7 @@ void ATypicalShooterPlayerController::PlayerTick(float DeltaTime)
 		CloseItemsContainer();
 	}
 	UpdateInteractionHighlight();
+	UpdateDestroyHold(DeltaTime);
 }
 
 void ATypicalShooterPlayerController::UpdateInteractionHighlight()
@@ -313,8 +332,6 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 {
 	if (bContainerOpened)
 	{
-		// The container was opened together with the inventory screen: close both.
-		CloseInventory();
 		return;
 	}
 
@@ -339,7 +356,6 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		bContainerOpened = true;
 		UpdateNavigableContainers();
 		UE_LOG(LogTypicalShooter, Log, TEXT("Opened items container %s"), *Container->GetName());
-		OnItemsContainerOpened(Container);
 		OpenedItemsContainerChanged.Broadcast(Container);
 	}
 }
@@ -373,7 +389,6 @@ void ATypicalShooterPlayerController::CloseItemsContainer()
 	OpenedContainer.Reset();
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Closed items container"));
-	OnItemsContainerClosed();
 	OpenedItemsContainerChanged.Broadcast(nullptr);
 }
 
@@ -437,10 +452,32 @@ void ATypicalShooterPlayerController::TakeSelectedItem()
 	TakeItem(UI ? UI->GetSelectedItem() : nullptr);
 }
 
-void ATypicalShooterPlayerController::TakeFocusedItem()
+void ATypicalShooterPlayerController::QuickTransferDisplayedItem()
 {
-	const UInventoryUISubsystem* UI = GetInventoryUI();
-	TakeItem(UI ? UI->GetFocusedItem() : nullptr);
+	if (!bContainerOpened)
+	{
+		PrimaryInteract();
+		return;
+	}
+	if (UInventoryUISubsystem* UI = GetInventoryUI())
+	{
+		UI->QuickTransfer(UI->GetDisplayedItem());
+	}
+}
+
+void ATypicalShooterPlayerController::RequestDestroyItem(UInventoryItem* Item)
+{
+	// On the server (standalone / listen host) this runs immediately.
+	ServerDestroyItem(Item);
+}
+
+void ATypicalShooterPlayerController::ServerDestroyItem_Implementation(UInventoryItem* Item)
+{
+	UInventoryComponent* Inventory = GetPawnInventory();
+	if (!Inventory || !Inventory->DestroyItem(Item))
+	{
+		UE_LOG(LogTypicalShooter, Warning, TEXT("%s: rejected destroying %s (not in the pawn's inventory)"), *GetName(), *GetNameSafe(Item));
+	}
 }
 
 void ATypicalShooterPlayerController::TakeItem(UInventoryItem* Item)
@@ -529,8 +566,7 @@ void ATypicalShooterPlayerController::ServerRotateItem_Implementation(UInventory
 void ATypicalShooterPlayerController::RotateFocusedItem()
 {
 	const UInventoryUISubsystem* UI = GetInventoryUI();
-	UInventoryItem* Item = UI ? UI->GetFocusedItem() : nullptr;
-	Item = Item ? Item : (UI ? UI->GetHoveredItem() : nullptr);
+	UInventoryItem* Item = UI ? UI->GetDisplayedItem() : nullptr;
 	if (UInventoryComponent* Inventory = Item ? Item->GetTypedOuter<UInventoryComponent>() : nullptr)
 	{
 		RequestRotateItem(Inventory, Item);

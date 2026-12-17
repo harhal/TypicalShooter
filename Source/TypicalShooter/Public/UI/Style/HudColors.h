@@ -10,6 +10,8 @@
 struct FHudGridColors
 {
 	FLinearColor Cell;
+	/** Faint fill of a cell that can hold an item (locked ones have none). */
+	FLinearColor Open;
 	FLinearColor Hovered;
 	FLinearColor Selected;
 	FLinearColor DropTarget;

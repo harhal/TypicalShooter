@@ -51,8 +51,10 @@ void UInventoryGridWidget::ReleaseSlateResources(bool bReleaseChildren)
 	if (UInventoryUISubsystem* UISubsystem = GetUISubsystem())
 	{
 		UISubsystem->OnSelectionChanged.Remove(SelectionChangedHandle);
+		UISubsystem->OnDestroyHoldChanged.Remove(DestroyHoldHandle);
 	}
 	SelectionChangedHandle.Reset();
+	DestroyHoldHandle.Reset();
 
 	if (APlayerController* PC = GetOwningPlayer())
 	{
@@ -76,12 +78,14 @@ TSharedRef<SWidget> UInventoryGridWidget::RebuildWidget()
 	CellBrush = HudStyle::CellBrush();
 	SlateGrid = SNew(SInventoryGrid) // cell / highlight colours default to the HUD style palette
 		.HexSize(HexSize)
+		.FitToSize(bFitToSize)
 		.GridRadius(PreviewGridRadius)
 		.CellBrush(CellBrush.GetResourceObject() ? &CellBrush : nullptr);
 
 	if (UInventoryUISubsystem* UISubsystem = GetUISubsystem(); UISubsystem && !SelectionChangedHandle.IsValid())
 	{
 		SelectionChangedHandle = UISubsystem->OnSelectionChanged.AddUObject(this, &UInventoryGridWidget::SyncSelection);
+		DestroyHoldHandle = UISubsystem->OnDestroyHoldChanged.AddUObject(this, &UInventoryGridWidget::SyncDestroyHold);
 	}
 
 	if (bShowOwningPawnInventory)
@@ -103,17 +107,19 @@ TSharedRef<SWidget> UInventoryGridWidget::RebuildWidget()
 	TSharedRef<SContainerCaption> Caption = SNew(SContainerCaption);
 	Caption->SetCaption(SlateGrid->GetCaption());
 	SlateGrid->OnCaptionChanged.AddSP(Caption, &SContainerCaption::SetCaption);
-	return SNew(SVerticalBox)
+	const TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)
 		+ SVerticalBox::Slot()
 		.AutoHeight()
 		[
 			Caption
-		]
-		+ SVerticalBox::Slot()
-		.AutoHeight()
-		[
-			SlateGrid.ToSharedRef()
 		];
+	SVerticalBox::FScopedWidgetSlotArguments GridSlot = Box->AddSlot();
+	if (!bFitToSize)
+	{
+		GridSlot.AutoHeight(); // otherwise the grid gets all the space left and fits itself into it
+	}
+	GridSlot[SlateGrid.ToSharedRef()];
+	return Box;
 }
 
 void UInventoryGridWidget::BindOwningPawnInventory()
@@ -185,7 +191,8 @@ void UInventoryGridWidget::BindPresenterEvents()
 		return;
 	}
 	Presenter->OnItemHovered.AddUObject(this, &UInventoryGridWidget::HandleItemHovered);
-	Presenter->OnItemClicked.AddUObject(this, &UInventoryGridWidget::HandleItemClicked);
+	Presenter->OnCellClicked.AddUObject(this, &UInventoryGridWidget::HandleCellClicked);
+	Presenter->OnCellDoubleClicked.AddUObject(this, &UInventoryGridWidget::HandleCellDoubleClicked);
 	Presenter->OnItemViewRemoved.AddUObject(this, &UInventoryGridWidget::HandleItemViewRemoved);
 }
 
@@ -196,7 +203,8 @@ void UInventoryGridWidget::UnbindPresenterEvents()
 		return;
 	}
 	Presenter->OnItemHovered.RemoveAll(this);
-	Presenter->OnItemClicked.RemoveAll(this);
+	Presenter->OnCellClicked.RemoveAll(this);
+	Presenter->OnCellDoubleClicked.RemoveAll(this);
 	Presenter->OnItemViewRemoved.RemoveAll(this);
 }
 
@@ -217,6 +225,16 @@ void UInventoryGridWidget::SyncSelection()
 	SlateGrid->SetCursorCell(bCursorHere ? TOptional<FHhAxialCoord>(UISubsystem->GetCursorLocation()) : TOptional<FHhAxialCoord>());
 }
 
+void UInventoryGridWidget::SyncDestroyHold()
+{
+	const UInventoryUISubsystem* UISubsystem = GetUISubsystem();
+	if (SlateGrid.IsValid() && Presenter && UISubsystem)
+	{
+		const FHoldToDestroy& Hold = UISubsystem->GetDestroyHold();
+		SlateGrid->SetDestroyProgress(Presenter->GetSlotOfItem(Hold.GetItem()), Hold.GetProgress());
+	}
+}
+
 void UInventoryGridWidget::HandleItemHovered(UInventoryItem* Item)
 {
 	if (UInventoryUISubsystem* UISubsystem = GetUISubsystem())
@@ -232,11 +250,22 @@ void UInventoryGridWidget::HandleItemHovered(UInventoryItem* Item)
 	}
 }
 
-void UInventoryGridWidget::HandleItemClicked(UInventoryItem* Item)
+void UInventoryGridWidget::HandleCellClicked(const FHhAxialCoord& Location)
 {
-	if (UInventoryUISubsystem* UISubsystem = GetUISubsystem())
+	if (UInventoryUISubsystem* UISubsystem = GetUISubsystem(); UISubsystem && Presenter)
 	{
-		UISubsystem->SelectItem(Item);
+		UISubsystem->ConfirmAtCell(Presenter->GetModel().GetObject(), Location);
+	}
+}
+
+void UInventoryGridWidget::HandleCellDoubleClicked(const FHhAxialCoord& Location)
+{
+	UInventoryUISubsystem* UISubsystem = GetUISubsystem();
+	const UInventoryComponent* Inventory = Presenter ? UInventoryComponent::FindInventory(Presenter->GetModel().GetObject()) : nullptr;
+	if (UISubsystem && Inventory && !UISubsystem->QuickTransfer(Inventory->GetItemAt(Location)))
+	{
+		// Nowhere to send it: just the second click of two.
+		HandleCellClicked(Location);
 	}
 }
 

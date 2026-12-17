@@ -29,7 +29,10 @@
 #include "PowerGrid/DefaultLoadout.h"
 #include "UI/InventoryUISubsystem.h"
 #include "UI/Slate/InventoryGrid.h"
+#include "UI/CharacterSheet/CharacterPreviewComponent.h"
+#include "UI/Slate/InventoryKeyHintsLine.h"
 #include "UI/Widget/InventoryGridWidget.h"
+#include "UI/Widget/InventoryScreenWidget.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "UObject/UObjectIterator.h"
 
@@ -57,7 +60,12 @@ namespace InventoryUIFlowTest
 		return Widget && Widget->IsVisible();
 	}
 
-	/** The HUD grid bound to the pawn's own inventory (lives inside BP_InventoryGrid). */
+	const UInventoryScreenWidget* GetScreen(const UObject* Hud)
+	{
+		return Cast<UInventoryScreenWidget>(GetObjectProperty(Hud, TEXT("InventoryScreen")));
+	}
+
+	/** The screen's grid bound to the pawn's own inventory. */
 	const UInventoryGridWidget* FindPawnInventoryGrid(const UWorld* World)
 	{
 		for (TObjectIterator<UInventoryGridWidget> It; It; ++It)
@@ -82,6 +90,7 @@ namespace InventoryUIFlowTest
 		/** Items of the character's starting loadout (power grid), already in the player inventory. */
 		int32 NumStartingItems = 0;
 
+		int32 NumItemsBeforeDestroy = 0;
 		UObject* GetHUD() const { return GetObjectProperty(Controller.Get(), TEXT("HUD")); }
 
 		/** Tries to resolve PIE objects; true once everything (incl. the BP-created HUD) exists. */
@@ -184,7 +193,13 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Tab opens the inventory"), PC->IsInventoryOpened());
 		TestTrue(TEXT("Mouse cursor shown with inventory"), PC->bShowMouseCursor);
 		TestTrue(TEXT("InventoryScreen shown"), IsWidgetShown(State->GetHUD(), TEXT("InventoryScreen")));
-		TestFalse(TEXT("Container grid hidden without a container"), IsWidgetShown(State->GetHUD(), TEXT("BP_ContainerGrid")));
+		const UInventoryScreenWidget* Screen = GetScreen(State->GetHUD());
+		if (TestNotNull(TEXT("BP_HUD holds the C++ screen"), Screen))
+		{
+			TestFalse(TEXT("Container panel hidden without a container"), Screen->IsContainerShown());
+			TestNotNull(TEXT("The character is pictured"), Screen->GetPreview());
+		}
+		TestFalse(TEXT("The combat HUD is hidden"), IsWidgetShown(State->GetHUD(), TEXT("HealthCounter")));
 	});
 	Tap(EKeys::Tab);
 	Step([this, State]()
@@ -193,6 +208,9 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("Second Tab closes the inventory"), PC->IsInventoryOpened());
 		TestFalse(TEXT("Mouse cursor hidden again"), PC->bShowMouseCursor);
 		TestFalse(TEXT("InventoryScreen hidden again"), IsWidgetShown(State->GetHUD(), TEXT("InventoryScreen")));
+		TestTrue(TEXT("The combat HUD is back"), IsWidgetShown(State->GetHUD(), TEXT("HealthCounter")));
+		const UInventoryScreenWidget* Screen = GetScreen(State->GetHUD());
+		TestTrue(TEXT("The preview is gone"), Screen && !Screen->GetPreview());
 	});
 
 	// 3. Walk up to a container (teleport), let the async interaction overlap update, press E.
@@ -211,10 +229,11 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("E at a container opens the inventory"), PC->IsInventoryOpened());
 		TestTrue(TEXT("E at a container opens that container"), PC->GetOpenedItemsContainer() == State->Container.Get());
 		TestTrue(TEXT("InventoryScreen shown"), IsWidgetShown(HUD, TEXT("InventoryScreen")));
-		TestTrue(TEXT("Container grid shown"), IsWidgetShown(HUD, TEXT("BP_ContainerGrid")));
+		const UInventoryScreenWidget* Screen = GetScreen(HUD);
+		TestTrue(TEXT("Container panel shown"), Screen && Screen->IsContainerShown());
+		TestTrue(TEXT("Key hints name the container's commands"), Screen && Screen->GetKeyHints()->GetHints().Num() == 7);
 
-		const UInventoryGridWidget* Grid = Cast<UInventoryGridWidget>(
-			GetObjectProperty(GetObjectProperty(HUD, TEXT("BP_ContainerGrid")), TEXT("InventoryGridWidget_237")));
+		const UInventoryGridWidget* Grid = Screen ? Screen->GetContainerGrid() : nullptr;
 		const int32 ExpectedItems = State->Container->InventoryComponent->GetNumItems();
 		TestTrue(TEXT("Container has items"), ExpectedItems > 0);
 		if (TestNotNull(TEXT("Container item grid widget"), Grid))
@@ -270,13 +289,71 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Take All: player has every item"), PlayerInventory->GetNumItems(), State->NumStartingItems + State->NumContainerItems);
 	});
 
+	// E sends the displayed item to the other grid and back (R-S8); it no longer closes the screen, Tab does.
+	Step([State]()
+	{
+		UInventoryComponent* PlayerInventory = State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>();
+		State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(PlayerInventory->GetPlacedItems()[0].Key);
+	});
 	Tap(EKeys::E);
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
-		TestFalse(TEXT("Second E closes the inventory"), PC->IsInventoryOpened());
-		TestNull(TEXT("Second E closes the container"), PC->GetOpenedItemsContainer());
-		TestFalse(TEXT("Container grid hidden"), IsWidgetShown(State->GetHUD(), TEXT("BP_ContainerGrid")));
+		UInventoryComponent* ContainerInventory = State->Container->InventoryComponent;
+		TestTrue(TEXT("E keeps the inventory open"), PC->IsInventoryOpened());
+		if (TestEqual(TEXT("E sent the hovered item to the container"), ContainerInventory->GetNumItems(), 1))
+		{
+			PC->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(ContainerInventory->GetPlacedItems()[0].Key);
+		}
+	});
+	Tap(EKeys::E);
+	Step([this, State]() { TestEqual(TEXT("E brought it back"), State->Container->InventoryComponent->GetNumItems(), 0); });
+	// WASD moves the cursor, not the character (R-S9).
+	Step([State]() { State->SavedLocation = State->Controller->GetPawn()->GetActorLocation(); }, 0.0f);
+	Tap(EKeys::D);
+	Step([this, State]()
+	{
+		TestTrue(TEXT("D activates the cursor"), State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->IsCursorActive());
+		TestTrue(TEXT("D does not walk"), FVector::Dist2D(State->Controller->GetPawn()->GetActorLocation(), State->SavedLocation) < 1.f);
+	});
+	Tap(EKeys::A);
+	// Holding Delete destroys an item of the player's inventory (R-S11); a tap does not.
+	Step([State]()
+	{
+		UInventoryUISubsystem* UI = State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>();
+		UInventoryComponent* PlayerInventory = State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>();
+		State->NumItemsBeforeDestroy = PlayerInventory->GetNumItems();
+		UI->SetCursorActive(false);
+		// Not the one in the centre: the gamepad steps below need it.
+		for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : PlayerInventory->GetPlacedItems())
+		{
+			if (!(Placed.Value == FHhAxialCoord(0, 0)))
+			{
+				UI->SetHoveredItem(Placed.Key);
+			}
+		}
+	});
+	Tap(EKeys::Delete);
+	Step([this, State]()
+	{
+		TestEqual(TEXT("A tap destroys nothing"), State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>()->GetNumItems(), State->NumItemsBeforeDestroy);
+		State->SendKey(EKeys::Delete, IE_Pressed);
+	});
+	Step([this, State]()
+	{
+		State->SendKey(EKeys::Delete, IE_Released);
+		TestEqual(TEXT("Holding Delete destroys the item"), State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>()->GetNumItems(), State->NumItemsBeforeDestroy - 1);
+		--State->NumStartingItems; // the counts below are without it
+	}, 1.2f);
+
+	Tap(EKeys::Tab);
+	Step([this, State]()
+	{
+		ATypicalShooterPlayerController* PC = State->Controller.Get();
+		TestFalse(TEXT("Tab closes the inventory"), PC->IsInventoryOpened());
+		TestNull(TEXT("Tab closes the container"), PC->GetOpenedItemsContainer());
+		const UInventoryScreenWidget* Screen = GetScreen(State->GetHUD());
+		TestTrue(TEXT("Container panel hidden"), Screen && !Screen->IsContainerShown());
 	});
 
 	// 3b. The server refuses transfers into a container the pawn is not next to.

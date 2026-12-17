@@ -76,3 +76,15 @@ FLinearColor HudStyle::FromHex(const TCHAR* Hex)
 {
 	return FLinearColor(FColor::FromHex(Hex));
 }
+
+FButtonStyle HudStyle::ButtonStyle(const EHudColor Normal)
+{
+	FButtonStyle Style;
+	Style.SetNormal(FrameBrush(Normal));
+	Style.SetHovered(FrameBrush(EHudColor::Interactive));
+	Style.SetPressed(FrameBrush(EHudColor::Interactive));
+	Style.SetDisabled(FrameBrush(EHudColor::TextDim));
+	Style.SetNormalPadding(FramePadding());
+	Style.SetPressedPadding(FramePadding());
+	return Style;
+}

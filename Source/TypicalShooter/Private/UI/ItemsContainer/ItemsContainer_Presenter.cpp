@@ -36,6 +36,10 @@ void UItemsContainer_Presenter::SetModel(const TScriptInterface<IItemsContainer_
 		{
 			CaptionChangedHandle = CaptionChanged->AddWeakLambda(this, [this]() { UpdateCaptionView(); });
 		}
+		if (FSimpleMulticastDelegate* RadiusChanged = Model->GetGridRadiusChangedDelegate())
+		{
+			GridRadiusChangedHandle = RadiusChanged->AddUObject(this, &UItemsContainer_Presenter::UpdateGridRadiusView);
+		}
 	}
 	BindPowerGrid();
 
@@ -87,9 +91,14 @@ void UItemsContainer_Presenter::HandleItemHovered(const FGuid& SlotGuid)
 	OnItemHovered.Broadcast(GetItemInSlot(SlotGuid));
 }
 
-void UItemsContainer_Presenter::HandleItemClicked(const FGuid& SlotGuid)
+void UItemsContainer_Presenter::HandleCellClicked(const FHhAxialCoord& Location)
 {
-	OnItemClicked.Broadcast(GetItemInSlot(SlotGuid));
+	OnCellClicked.Broadcast(Location);
+}
+
+void UItemsContainer_Presenter::HandleCellDoubleClicked(const FHhAxialCoord& Location)
+{
+	OnCellDoubleClicked.Broadcast(Location);
 }
 
 void UItemsContainer_Presenter::UnbindModel()
@@ -103,8 +112,13 @@ void UItemsContainer_Presenter::UnbindModel()
 		{
 			CaptionChanged->Remove(CaptionChangedHandle);
 		}
+		if (FSimpleMulticastDelegate* RadiusChanged = Model->GetGridRadiusChangedDelegate())
+		{
+			RadiusChanged->Remove(GridRadiusChangedHandle);
+		}
 	}
 	CaptionChangedHandle.Reset();
+	GridRadiusChangedHandle.Reset();
 	UnbindPowerGrid();
 	Model = nullptr;
 }
@@ -130,11 +144,20 @@ void UItemsContainer_Presenter::RebuildView()
 		return;
 	}
 
-	PinnedView->SetGridRadius(Model->GetGridRadius());
+	UpdateGridRadiusView();
 
 	for (const TPair<UInventoryItem*, FHhAxialCoord>& PlacedItem : Model->GetPlacedItems())
 	{
 		AddItemToView(PlacedItem.Key, PlacedItem.Value);
+	}
+}
+
+void UItemsContainer_Presenter::UpdateGridRadiusView()
+{
+	const TSharedPtr<IItemsContainer_View> PinnedView = View.Pin();
+	if (PinnedView.IsValid() && IsValid(Model.GetObject()))
+	{
+		PinnedView->SetGridRadius(Model->GetGridRadius(), Model->GetMaxGridRadius());
 	}
 }
 

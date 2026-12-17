@@ -45,17 +45,23 @@ public:
 	/** Server only. Rotates Item (placed in this inventory) clockwise by Steps * 60 degrees (power grid R3). */
 	bool RotateItem(UInventoryItem* Item, int32 Steps = 1);
 
+	/** Server only. Removes Item (placed in this inventory) for good; refused while locked. */
+	bool DestroyItem(UInventoryItem* Item);
+
 	/** Server only. TransferItem to Target's first free cell; false if Target is full. */
 	bool TransferItemToFreeLocation(UInventoryItem* Item, UInventoryComponent* Target);
 
 	/**
-	 * Server: while locked, TransferItem and RotateItem refuse to touch its items, from either side (a mechanism without its
+	 * Server: while locked, TransferItem, RotateItem and DestroyItem refuse to touch its items, from either side (a mechanism without its
 	 * own power, TileStates R9b). AddItem / RemoveItem still work: the owner's own business.
 	 */
 	void SetLocked(bool bInLocked) { bLocked = bInLocked; }
 	bool IsLocked() const { return bLocked; }
 
+	/** Server: the capacity (replicated); items outside a smaller grid stay where they are. */
 	void SetGridRadius(int32 InGridRadius);
+	/** The radius capacity upgrades can reach; the UI shows the cells up to it, locked beyond GridRadius. */
+	void SetMaxGridRadius(int32 InMaxGridRadius);
 	bool IsLocationInBounds(const FHhAxialCoord& Location) const;
 
 	/** First free cell in spiral order from the centre, unset if the grid is full. */
@@ -116,13 +122,24 @@ public:
 	virtual FItemRemovedDelegate& GetItemRemovedDelegate() override { return OnItemRemovedDelegate; }
 	virtual FItemMovedDelegate& GetItemMovedDelegate() override { return OnItemMovedDelegate; }
 	virtual int32 GetGridRadius() const override { return GridRadius; }
+	virtual int32 GetMaxGridRadius() const override { return FMath::Max(GridRadius, MaxGridRadius); }
+	virtual FSimpleMulticastDelegate* GetGridRadiusChangedDelegate() override { return &GridRadiusChangedDelegate; }
 	/** Routed through the local ATypicalShooterPlayerController's server RPC; applied directly with authority and no controller. */
 	virtual void RequestTransferItem(UInventoryItem* Item, const TScriptInterface<IItemsContainer_Model>& Target, const FHhAxialCoord& Location) override;
 
 private:
-	/** Size of the hex grid: cells within this distance of the centre. Not replicated: set on the class / placed instance. */
-	UPROPERTY(EditAnywhere, Category = "Inventory", meta = (ClampMin = 0, ClampMax = 8))
+	UFUNCTION()
+	void OnRep_GridRadius() { GridRadiusChangedDelegate.Broadcast(); }
+
+	/** Size of the hex grid: cells within this distance of the centre. */
+	UPROPERTY(ReplicatedUsing = OnRep_GridRadius, EditAnywhere, Category = "Inventory", meta = (ClampMin = 0, ClampMax = 8))
 	int32 GridRadius = 2;
+
+	/** Cells up to this radius are shown locked until GridRadius reaches them; 0 = the grid never grows. Not replicated. */
+	UPROPERTY(EditAnywhere, Category = "Inventory", meta = (ClampMin = 0, ClampMax = 8))
+	int32 MaxGridRadius = 0;
+
+	FSimpleMulticastDelegate GridRadiusChangedDelegate;
 
 	UPROPERTY(Replicated)
 	FInventoryArray InventoryArray;

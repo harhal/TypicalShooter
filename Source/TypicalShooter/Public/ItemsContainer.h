@@ -30,6 +30,8 @@ public:
 	virtual FItemRemovedDelegate& GetItemRemovedDelegate() override;
 	virtual FItemMovedDelegate& GetItemMovedDelegate() override;
 	virtual int32 GetGridRadius() const override;
+	virtual int32 GetMaxGridRadius() const override;
+	virtual FSimpleMulticastDelegate* GetGridRadiusChangedDelegate() override;
 	virtual void RequestTransferItem(UInventoryItem* Item, const TScriptInterface<IItemsContainer_Model>& Target, const FHhAxialCoord& Location) override;
 
 	// IPlayerInteractive

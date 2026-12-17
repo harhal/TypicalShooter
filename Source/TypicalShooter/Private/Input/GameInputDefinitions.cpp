@@ -30,9 +30,10 @@ namespace GameInputPrivate
 			{TEXT("IA_InventoryConfirm"), EType::Boolean, LOCTEXT("InventoryConfirm", "Select / move item")},
 			{TEXT("IA_InventoryCancel"), EType::Boolean, LOCTEXT("InventoryCancel", "Back")},
 			{TEXT("IA_InventorySwitchGrid"), EType::Axis1D, LOCTEXT("InventorySwitchGrid", "Switch grid")},
-			{TEXT("IA_InventoryTake"), EType::Boolean, LOCTEXT("InventoryTake", "Take item")},
+			{TEXT("IA_InventoryTake"), EType::Boolean, LOCTEXT("InventoryQuickTransfer", "Transfer item")},
 			{TEXT("IA_InventoryTakeAll"), EType::Boolean, LOCTEXT("InventoryTakeAll", "Take all")},
 			{TEXT("IA_InventoryRotate"), EType::Boolean, LOCTEXT("InventoryRotate", "Rotate item")},
+			{TEXT("IA_InventoryDestroy"), EType::Boolean, LOCTEXT("InventoryDestroy", "Destroy item (hold)")},
 		};
 	}
 
@@ -45,7 +46,8 @@ namespace GameInputPrivate
 			{TEXT("IA_PrimaryAttack"), Combat}, {TEXT("IA_Grenade"), Combat}, {TEXT("IA_Shield"), Combat},
 			{TEXT("IA_Sprint"), Combat}, {TEXT("IA_Reload"), Combat},
 			{TEXT("IA_InventoryConfirm"), InventoryGroup}, {TEXT("IA_InventoryTake"), InventoryGroup},
-			{TEXT("IA_InventoryTakeAll"), InventoryGroup}, {TEXT("IA_InventoryRotate"), InventoryGroup}};
+			{TEXT("IA_InventoryTakeAll"), InventoryGroup}, {TEXT("IA_InventoryRotate"), InventoryGroup},
+			{TEXT("IA_InventoryDestroy"), InventoryGroup}};
 		for (const TPair<const TCHAR*, FText>& Entry : Mappable)
 		{
 			FGameInputActionDef* Action = Actions.FindByPredicate([&Entry](const FGameInputActionDef& Each) { return Each.Name == Entry.Key; });
@@ -79,19 +81,26 @@ namespace GameInputPrivate
 			{TEXT("IA_InventoryNavigate"), EKeys::Up, EAxis::Swizzle},
 			{TEXT("IA_InventoryNavigate"), EKeys::Down, EAxis::SwizzleNegate},
 			{TEXT("IA_InventoryNavigate"), EKeys::Gamepad_Left2D},
+			{TEXT("IA_InventoryNavigate"), EKeys::D},
+			{TEXT("IA_InventoryNavigate"), EKeys::A, EAxis::Negate},
+			{TEXT("IA_InventoryNavigate"), EKeys::W, EAxis::Swizzle},
+			{TEXT("IA_InventoryNavigate"), EKeys::S, EAxis::SwizzleNegate},
 			{TEXT("IA_InventoryConfirm"), EKeys::Gamepad_FaceButton_Bottom},
 			{TEXT("IA_InventoryConfirm"), EKeys::Enter},
 			{TEXT("IA_InventoryCancel"), EKeys::Gamepad_FaceButton_Right},
+			{TEXT("IA_InventoryCancel"), EKeys::RightMouseButton},
 			{TEXT("IA_InventorySwitchGrid"), EKeys::Gamepad_RightShoulder},
 			{TEXT("IA_InventorySwitchGrid"), EKeys::Gamepad_LeftShoulder, EAxis::Negate},
 			{TEXT("IA_InventoryTake"), EKeys::Gamepad_FaceButton_Left},
-			{TEXT("IA_InventoryTake"), EKeys::R},
+			{TEXT("IA_InventoryTake"), EKeys::E},
 			{TEXT("IA_InventoryTakeAll"), EKeys::Gamepad_FaceButton_Top},
 			{TEXT("IA_InventoryTakeAll"), EKeys::F},
 			{TEXT("IA_InventoryRotate"), EKeys::Gamepad_RightTrigger},
-			{TEXT("IA_InventoryRotate"), EKeys::Q}}};
+			{TEXT("IA_InventoryRotate"), EKeys::Q},
+			{TEXT("IA_InventoryDestroy"), EKeys::Gamepad_RightThumbstick},
+			{TEXT("IA_InventoryDestroy"), EKeys::Delete}}};
 
-		// Q / LB rotate / switch grids and R / B take / deselect in the inventory: its context has a higher priority and
+		// Q / LB rotate / switch grids and B / right mouse deselect in the inventory: its context has a higher priority and
 		// consumes them there.
 		FGameInputContextDef Attack{EGameInputContext::Attack, TEXT("IMC_Attack"), {
 			{TEXT("IA_PrimaryAttack"), EKeys::LeftMouseButton},

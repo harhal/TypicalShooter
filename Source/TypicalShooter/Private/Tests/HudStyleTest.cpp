@@ -28,14 +28,20 @@ bool FHudStyleDefaultsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Text is brighter than the panel"),
 		Fresh.GetColor(EHudColor::Text).GetLuminance() > Fresh.GetColor(EHudColor::Panel).GetLuminance() + 0.5f);
 
-	TestTrue(TEXT("Small < Body"), Fresh.GetFontRole(EHudFont::Small).Size < Fresh.GetFontRole(EHudFont::Body).Size);
+	for (const EHudFont Role : {EHudFont::Tiny, EHudFont::Small, EHudFont::Body, EHudFont::Heading, EHudFont::Counter})
+	{
+		const float Pixels = Fresh.GetFontRole(Role).Size / Fresh.FontGridSize;
+		TestTrue(FString::Printf(TEXT("Role %d: whole screen pixels per font pixel"), int32(Role)), FMath::IsNearlyEqual(Pixels, FMath::RoundToFloat(Pixels), 0.001f));
+	}
+	// Two steps of the pixel font's grid serve both: small text differs by its outline.
+	TestTrue(TEXT("Small <= Body"), Fresh.GetFontRole(EHudFont::Small).Size <= Fresh.GetFontRole(EHudFont::Body).Size);
 	TestTrue(TEXT("Body < Heading"), Fresh.GetFontRole(EHudFont::Body).Size < Fresh.GetFontRole(EHudFont::Heading).Size);
 	TestTrue(TEXT("Heading < Counter"), Fresh.GetFontRole(EHudFont::Heading).Size < Fresh.GetFontRole(EHudFont::Counter).Size);
 
 	TestEqual(TEXT("HudStyle::Color reads the settings"), HudStyle::Color(EHudColor::Player), HudStyle::Get().Player);
 	const FSlateFontInfo Body = HudStyle::Font(EHudFont::Body);
 	TestTrue(TEXT("Body font is usable"), Body.HasValidFont());
-	TestEqual(TEXT("Body font size comes from the settings"), static_cast<int32>(Body.Size), HudStyle::Get().Body.Size);
+	TestEqual(TEXT("Body font size comes from the settings"), Body.Size, HudStyle::Get().Body.Size);
 	return true;
 }
 

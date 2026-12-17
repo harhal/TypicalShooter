@@ -16,6 +16,7 @@ FHudGridColors HudColors::ForGrid()
 {
 	FHudGridColors Colors;
 	Colors.Cell = HudStyle::Color(EHudColor::Frame);
+	Colors.Open = HudStyle::Color(EHudColor::Frame).CopyWithNewOpacity(0.35f);
 	Colors.Hovered = HudStyle::Color(EHudColor::Text).CopyWithNewOpacity(0.15f);
 	Colors.Selected = HudStyle::Color(EHudColor::Interactive).CopyWithNewOpacity(0.4f);
 	Colors.DropTarget = HudStyle::Color(EHudColor::Interactive).CopyWithNewOpacity(0.7f);

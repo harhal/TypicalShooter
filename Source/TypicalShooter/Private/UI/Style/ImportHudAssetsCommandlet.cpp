@@ -20,15 +20,15 @@ namespace ImportHudAssets
 {
 	struct FFaceSource
 	{
-		const TCHAR* Typeface;
 		const TCHAR* File;
 		const TCHAR* PackagePath;
 	};
 
-	constexpr FFaceSource FontFaces[] = {
-		{TEXT("Regular"), TEXT("SourceArt/Fonts/Handjet/Handjet-Regular.ttf"), TEXT("/Game/UI/Fonts/FF_Handjet_Regular")},
-		{TEXT("Bold"), TEXT("SourceArt/Fonts/Handjet/Handjet-Bold.ttf"), TEXT("/Game/UI/Fonts/FF_Handjet_Bold")},
-	};
+	constexpr FFaceSource FontFace =
+		{TEXT("SourceArt/Fonts/VT323/VT323-Regular.ttf"), TEXT("/Game/UI/Fonts/FF_VT323_Regular")};
+
+	/** The font has one weight: headings stand out by size and colour. */
+	constexpr const TCHAR* Typefaces[] = {TEXT("Regular"), TEXT("Bold")};
 
 	UFontFace* ImportFace(const FFaceSource& Source)
 	{
@@ -53,16 +53,16 @@ bool UImportHudAssetsCommandlet::ImportFont()
 	using namespace ImportHudAssets;
 	UFont* Font = HudAssetPackages::FindOrCreate<UFont>(FontPath);
 	Font->FontCacheType = EFontCacheType::Runtime;
+	UFontFace* Face = ImportFace(FontFace);
+	if (!Face)
+	{
+		return false;
+	}
 	TArray<FTypefaceEntry>& Entries = Font->GetMutableInternalCompositeFont().DefaultTypeface.Fonts;
 	Entries.Reset();
-	for (const FFaceSource& Source : FontFaces)
+	for (const TCHAR* Typeface : Typefaces)
 	{
-		UFontFace* Face = ImportFace(Source);
-		if (!Face)
-		{
-			return false;
-		}
-		FTypefaceEntry& Entry = Entries.Emplace_GetRef(Source.Typeface);
+		FTypefaceEntry& Entry = Entries.Emplace_GetRef(Typeface);
 		Entry.Font = FFontData(Face);
 	}
 	if (!HudAssetPackages::Save(*Font))

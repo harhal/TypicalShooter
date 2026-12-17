@@ -32,9 +32,9 @@
 иконки кнопок геймпада, анимированные VFX интерфейса (кроме простого мигания), локализация.
 
 **Открытые вопросы:**
-- ~~Какой шрифт~~ — **Handjet** (узкий матричный, кириллица; выбран по превью
-  [Hellcorp HUD Fonts](https://claude.ai/artifact/Hs7Le7RAbkLZrqEpKgXCq4)). Шрифт вариативный — в проект кладём
-  статические начертания (Regular / Bold).
+- ~~Какой шрифт~~ — с 2026-12-17 **VT323** (выбран по скриншотам экрана инвентаря с пятью шрифтами; кириллицы в нём
+  нет — когда она понадобится, берём **Tiny5**). Раньше — Handjet (узкий матричный, кириллица; выбран по превью
+  [Hellcorp HUD Fonts](https://claude.ai/artifact/Hs7Le7RAbkLZrqEpKgXCq4)).
 - ~~Как импортировать без ручной работы в редакторе~~ — свой коммандлет `ImportHudAssets` (исходники в `SourceArt/`).
 
 ## План итераций
@@ -73,15 +73,17 @@
 - Стиль: [`UHudStyleSettings`](../../Source/TypicalShooter/Public/UI/Style/HudStyleSettings.h) (Config=Game,
   Project Settings → Game → HUD Style) — палитра `EHudColor` (Panel, Frame, Text, TextDim, Player, Interactive, Danger,
   Hell; по умолчанию — значения из превью, sRGB hex) и роли шрифтов `EHudFont` (Tiny / Small / Body / Heading / Counter:
-  размер + начертание) поверх `FontFamily` (`UFont`). Размеры по умолчанию (U1): Tiny 14, Small 16, Body 18, Heading 22,
-  Counter 28 (пиксельный шрифт узкий — мельче не читается); `HudStyle::Font` даёт Tiny / Small тёмную обводку 1 px
+  размер + начертание) поверх `FontFamily` (`UFont`). Размеры кратны `FontGridSize` (9.375 — один экранный
+  пиксель на пиксель шрифта при 1080p), иначе штрихи разной толщины: Tiny / Small / Body 18.75, Heading 28.125,
+  Counter 37.5; подписи в клетках сетки — с шагом в половину (`FInventoryCellMetrics::GetLabelFont`); `HudStyle::Font` даёт Tiny / Small тёмную обводку 1 px
   (чёрный, 0.85), чтобы мелкий текст читался поверх дорожек энергосети и сцены. Размеры заданы и в
   `Config/DefaultGame.ini`; после их смены перезапускается `-run=ImportHudAssets` (перестилизует тексты блюпринтов).
 - Доступ из кода: [`HudStyle::Color` / `HudStyle::Font`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h);
   без `FontFamily` — шрифт движка того же размера.
-- Шрифт: Handjet (SIL OFL 1.1, статические Regular / Bold с Google Fonts) — исходники и лицензия в
-  `SourceArt/Fonts/Handjet/`; ассеты `Content/UI/Fonts/FF_Handjet_Regular|Bold` (`UFontFace`, хинтинг **Monochrome** —
-  растеризация без сглаживания, данные внутри ассета) и `F_Handjet` (`UFont`, Runtime, начертания Regular / Bold).
+- Шрифт: VT323 (SIL OFL 1.1, Google Fonts, одно начертание, без кириллицы) — исходник и лицензия в
+  `SourceArt/Fonts/VT323/`; ассеты `Content/UI/Fonts/FF_VT323_Regular` (`UFontFace`, хинтинг **Monochrome** —
+  растеризация без сглаживания, данные внутри ассета) и `F_VT323` (`UFont`, Runtime, начертания Regular / Bold
+  на одном файле). Прежние ассеты Handjet не используются (`Docs/ContentCleanup.md`).
 - Цвета по состоянию: [`HudColors`](../../Source/TypicalShooter/Public/UI/Style/HudColors.h) — `ForHealth` (цвет игрока,
   при доле ≤ `LowHealthFraction` (0.3) — опасность, без максимума — TextDim).
 - Счётчики `UHealthCounterWidget` / `UAmmoCounterWidget`: вместо своих `Font` / `ColorAndOpacity` — `FontRole`
@@ -124,7 +126,7 @@
   привязываются к целым физическим пикселям (`PixelCrosshair::SnapToPixels`, не меньше пикселя).
   Вокруг центра прицел рисует хитмаркеры (`PixelHitMarker`, `ShowHitMarker`): `UCrosshairWidget` — `UPawnHudWidget`,
   следит за `UHitMarkerComponent` пешки (см. `EnemyTactics.md`, R26).
-- Тексты в UMG-блюпринтах (`BP_InteractionItem`, `BP_KeyHint`, `BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo`)
+- Тексты в UMG-блюпринтах (`BP_InteractionItem`, `BP_KeyHint`; экран инвентаря собран в C++ и берёт стиль сам)
   красит шаг коммандлета [`HudWidgetRestyle`](../../Source/TypicalShooter/Private/UI/Style/HudWidgetRestyle.h)
   (`HudTextStyle::Apply` = роль шрифта + цвет палитры): явные правила (заголовки панелей и `KeyText` — Heading, клавиша —
   золотом), текст внутри кнопки — Body / Interactive, остальное — Body / Text. После смены стиля — перезапустить
@@ -134,9 +136,8 @@
   [`HudStyle::FrameBrush(EHudColor)`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h) — 9-slice (`FrameSlice` 4 из
   `FrameSize` 12, масштаб `FrameScale` 2), с тинтом Frame заливка выходит близкой к Panel. Импорт — `T_UI_Frame`
   (Nearest, без мипов, группа UI, UserInterface2D), путь — `UHudStyleSettings::FrameTexture`.
-- Где рамка: счётчики здоровья / боеприпасов (свой `SBorder`, `FramePadding`); корни `BP_InventoryGrid`,
-  `BP_ContainerGrid`, `BP_ItemInfo` обёрнуты коммандлетом в `UBorder` `HudFrame` (тинт Frame); все кнопки этих BP —
-  рамка Frame, при наведении / нажатии — Interactive; клавиша в `BP_KeyHint` — всегда Interactive.
+- Где рамка: счётчики здоровья / боеприпасов (свой `SBorder`, `FramePadding`); превью персонажа и кнопка
+  Take all на экране инвентаря (`HudStyle::ButtonStyle`: рамка Frame, при наведении / нажатии — Interactive); клавиша в `BP_KeyHint` — всегда Interactive.
 - Сетка инвентаря: под каждой ячейкой — «печать» `T_UI_CellSeal` (28×32 pointy-top гекс: контур, 6 «заклёпок» в
   углах, полый ромб в центре; тоже из `Generate-HudTextures.ps1`), путь — `UHudStyleSettings::CellTexture`, кисть —
   `HudStyle::CellBrush()`. Цвета ячеек и подсветок — `HudColors::ForGrid()` (ячейка Frame, наведение — бледный Text,
@@ -256,4 +257,4 @@
 - [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.
 
 ---
-_Сверено с кодом: 2026-12-10; открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-17 (шрифт), остальное 2026-12-10; открытые задачи — 2026-12-16_

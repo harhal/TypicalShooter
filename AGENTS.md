@@ -206,13 +206,15 @@ feature's doc and updated as they change; finished features are merged into `mai
   - `IA_ToggleInventory` (**Tab**) → `OpenInventory` / `CloseInventory`. Open = game+UI input mode
     with cursor; closed = game-only input (also applied in `BeginPlay`, which gives the viewport focus).
   - `IA_Interact` (**E**) → `PrimaryInteract`: the selected interaction candidate → `Interact`; for an
-    `AItemsContainer` it opens the inventory *and* the container. E again closes both; leaving
+    `AItemsContainer` it opens the inventory *and* the container. While open, E transfers the displayed item between the grids (Tab closes); leaving
     interaction range closes only the container; closing the inventory closes the container too.
-  - BP events implemented in `BP_FirstPersonPlayerController`: `OnInventoryOpened/Closed` show/hide
-    `HUD.InventoryScreen` (grid panel with `BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo`;
-    collapsed by default); `OnItemsContainerOpened/Closed` show/hide `HUD.BP_ContainerGrid`, whose grid
-    (`bShowOpenedContainer`) follows the controller's `GetOpenedItemsContainerChangedDelegate` (any `AItemsContainer`
-    class, e.g. shop offers; never cast to `BP_ItemsContainer`). `BP_InventoryGrid`'s Close button calls `CloseInventory`.
+  - The screen is C++ (doc `Docs/Features/InventoryUI.md`): `UInventoryScreenWidget` (`BP_HUD.InventoryScreen`, no blueprint
+    logic) shows itself by the controller's `GetInventoryOpenedChangedDelegate`; every `UPawnHudWidget` (combat HUD) hides
+    meanwhile. `SInventoryScreen` places the parts by `FInventoryScreenLayout` (pure geometry): player grid at full height,
+    slanted panels in its corners = item info, character preview (`UCharacterPreviewComponent`, exists only while open),
+    container (with Take all; only when one is open, via `GetOpenedItemsContainerChangedDelegate`, any `AItemsContainer`
+    class), stats (`ICharacterStats_Model` → `SCharacterStatsPanel`), key hints (`InventoryKeyHints`).
+    The player grid always shows `MaxGridRadius` (5) rings; those beyond `GridRadius` are locked until a capacity upgrade.
   - Esc can't be used for UI in PIE (it ends the session).
   - Gamepad / keyboard: Enhanced Input actions + contexts are **generated assets** (`/Game/Input/Generated`, table
     `GameInput` in `Input/GameInputDefinitions.h` → `-run=ApplyInputContent`; re-run it after changing the table; simple
@@ -220,9 +222,10 @@ feature's doc and updated as they change; finished features are merged into `mai
     `SKeyBindingsPanel` opened by the controller, attacks ignored while it is open),
     loaded by `CreateInventoryInput` / `UAttackInputComponent`: `GamepadIMC` (always, prio 0: View = toggle inventory, X = interact, D-pad up / down and mouse wheel
     = choose the interaction target while the inventory is closed) and `InventoryIMC` (added
-    while the inventory is open, `InventoryIMCPriority` = 1, consumes keys): D-pad / left stick / arrows =
-    cursor, A / Enter = confirm, B = deselect or close, LB/RB = switch grid, X / R = take focused item,
-    Y / F = take all, RT / Q = rotate the focused item (`RotateFocusedItem` → `ServerRotateItem`). Keyboard Tab / E stay
+    while the inventory is open, `InventoryIMCPriority` = 1, consumes keys): D-pad / left stick / arrows / WASD =
+    cursor, A / Enter / click = confirm, B / right mouse = deselect or close, LB/RB = switch grid, X / E / double click =
+    transfer the displayed item to the other grid, Y / F = take all, RT / Q = rotate it (`ServerRotateItem`), holding
+    R3 / Delete = destroy it (its cell fills up red meanwhile; `RequestDestroyItem`, own inventory only). Keyboard Tab / E stay
     in the `IMC_Default` asset.
   - The cursor lives in `UInventoryUISubsystem` (`SetNavigableContainers` — grids left to right as on screen: the
     controller passes the opened container, then the pawn inventory; a left / right move past a grid edge enters the
@@ -242,11 +245,10 @@ feature's doc and updated as they change; finished features are merged into `mai
     slot). Cell under the cursor: `UHhGridFunctions::PointToHexAxialCoord`. Drops call
     `UItemsContainer_Presenter::HandleItemDropped` → source model `RequestTransferItem`.
   - Hover / selection are shared by all grids via `UInventoryUISubsystem` (local player subsystem):
-    displayed item = hovered, else selected; items leaving a grid are forgotten. Clicking the selected
-    item or an empty cell deselects.
+    displayed item = selected, else the one pointed at last (cursor or mouse); every command acts on it (`GetDisplayedItem`).
+    Items leaving a grid are forgotten. A click works like A: pick up, place, swap; on the selected item it deselects.
   - `UInventoryItemInfoWidget` (UMG wrapper of `SInventoryItemInfo`, an `IInventoryItem_View`) shows
-    the displayed item's icon / name / description plus its power grid info (type, power, effect steps); it lives in
-    `BP_ItemInfo`.
+    the displayed item's icon / name / description plus its power grid info (type, power, effect steps).
   - Power grid on screen (`UI/PowerGrid/PowerGridDisplay.h`, `UI/Slate/PowerGridOverlay.h`): the container presenter
     pushes `PowerGridDisplay::Build(grid)` into `SInventoryGrid::SetPowerGrid` on every grid change; the grid paints
     links, power / charge labels and slot marks over the items (`InventoryGridPowerPaint.cpp`) and pushes each cell's
@@ -439,9 +441,9 @@ feature's doc and updated as they change; finished features are merged into `mai
   `UCharacterActionAnimComponent` + `UCharacterAnimSet`; death ragdoll `UDeathRagdollComponent`.
 - **HUD style** (`Public|Private/UI/Style/`, doc `Docs/Features/HudStyle.md`): one place for UI looks —
   `UHudStyleSettings` (Project Settings → Game → HUD Style: palette `EHudColor`, font roles `EHudFont` Tiny / Small / Body /
-  Heading / Counter over the Handjet pixel font, frame / cell textures); code reads it via `HudStyle::Color / Font /
+  Heading / Counter over the VT323 pixel font (no Cyrillic: Tiny5 is the choice for it), sizes = multiples of `FontGridSize`, frame / cell textures); code reads it via `HudStyle::Color / Font /
   FrameBrush / CellBrush` and state colours via `HudColors` (health, grid highlights, power steps, interaction rows).
-  Assets are generated, never hand-edited: `SourceArt/` (Handjet TTF + OFL, `UI/Generate-HudTextures.ps1`,
+  Assets are generated, never hand-edited: `SourceArt/` (VT323 TTF + OFL, `UI/Generate-HudTextures.ps1`,
   `UI/Icons/Generate-ItemIcons.ps1`) → `UnrealEditor-Cmd <uproject> -run=ImportHudAssets` imports font / textures / icons,
   sets rarity colours, puts icons on items by name (`ItemIcons::ForName`, also the level containers' external actors) and
   restyles the text blocks / buttons / panel frames of the inventory widget blueprints (`HudWidgetRestyle`). Re-run it after
@@ -464,13 +466,9 @@ their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The i
 been seen on screen (player grid, container grid, info panel, selection highlight). Multiplayer
 replication (client → server RPCs over a real connection) is untested.
 
-UI widgets: `BP_ContainerGrid.InventoryGridWidget_237` (`bShowOpenedContainer`) shows the opened container
-(`BP_HUD.SetContainer` is left unused). `BP_ItemInfo`'s panel has a fixed width (`InfoWidth`) and wraps its text. `BP_InventoryGrid` holds `PlayerGrid`
-(`UInventoryGridWidget`, `bShowOwningPawnInventory`). Both grids draw their own cells (the old
-`BP_Slot_InventoryGrid` / `HhGridPanelWidget` background is gone; `BP_Slot_InventoryGrid` is unused).
-`BP_ContainerGrid` buttons **Take** / **Take All** call `TakeSelectedItem` /
-`TakeAllFromOpenedContainer` (keys: R / F, gamepad X / Y). `BP_ItemInfo` holds `ItemInfo`
-(`UInventoryItemInfoWidget`).
+The inventory screen is assembled in C++ (`UInventoryScreenWidget`, see "Inventory screen flow"); the old `BP_InventoryGrid` /
+`BP_ContainerGrid` / `BP_ItemInfo` / `BP_Slot_InventoryGrid` are unused (`Docs/ContentCleanup.md`). `TypicalShooter.Inventory.ScreenFlow`
+saves `InventoryScreen_*.png` in a rendering editor, also the screen alone at full HD (`*_1080.png`).
 
 The two level containers hold test items (`Test Medkit/Ammo/Grenade`, `Test Armor/Scope`) with
 `FInfo_ItemFragment` (pixel icons `/Game/UI/Icons`, set by `-run=ImportHudAssets`) plus a soul converter and souls; the
@@ -530,7 +528,7 @@ Locomotion stage 1 is merged (sprint, first person arms with weapon aim IK, huma
 networked PIE tests (`Shooting.MuzzleFlow`, `Shooting.ClientFire`) switch the play settings to a listen server with a client
 (`Tests/NetPIETestSettings.h`) and restore them.
 
-The HUD and inventory follow the art direction (`Docs/Features/HudStyle.md`): Handjet pixel font, palette (cyan player /
+The HUD and inventory follow the art direction (`Docs/Features/HudStyle.md`): VT323 pixel font, palette (cyan player /
 gold interactive / red danger), pixel frames, crosshair, seal cells, PCB power traces, pixel item icons;
 `TypicalShooter.HudStyle.Flow` saves `Saved/Screenshots/WindowsEditor/HudStyleFlow_Combat.png` and
 `HudStyleFlow_Inventory.png` in a rendering editor.

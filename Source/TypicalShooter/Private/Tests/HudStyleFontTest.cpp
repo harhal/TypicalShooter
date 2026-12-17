@@ -1,5 +1,5 @@
-// Tests for the HUD pixel font (Docs/Features/HudStyle.md R3): the style points to the imported Handjet font, which has
-// Regular / Bold faces with monochrome hinting (crisp pixels), and HudStyle::Font hands it out per role.
+// Tests for the HUD pixel font (Docs/Features/HudStyle.md R3): the style points to the imported VT323 font, which has
+// Regular / Bold typefaces (one face: the font has a single weight) with monochrome hinting (crisp pixels), and HudStyle::Font hands it out per role.
 
 #include "Misc/AutomationTest.h"
 
@@ -33,6 +33,7 @@ bool FHudStyleFontTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	TestEqual(TEXT("The chosen font"), Font->GetName(), FString(TEXT("F_VT323")));
 	TestEqual(TEXT("Runtime font cache"), Font->FontCacheType, EFontCacheType::Runtime);
 
 	for (const TCHAR* Typeface : { TEXT("Regular"), TEXT("Bold") })

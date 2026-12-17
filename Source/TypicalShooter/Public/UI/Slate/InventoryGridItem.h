@@ -8,17 +8,19 @@
 #include "Widgets/SCompoundWidget.h"
 
 class SImage;
-class STextBlock;
 
 /**
- * Visual of one item in SInventoryGrid: icon with a short name. Input is handled by the grid.
+ * Visual of one item in SInventoryGrid: icon over its power grid faces, rarity frame. Its name is
+ * in the item info panel only (InventoryUI R-S3). Input is handled by the grid.
  */
 class TYPICALSHOOTER_API SInventoryGridItem : public SCompoundWidget, public IInventoryItem_View
 {
 public:
 	SLATE_BEGIN_ARGS(SInventoryGridItem)
+		: _HexSize(50.f)
 		{
 		}
+		SLATE_ARGUMENT(float, HexSize)
 
 	SLATE_END_ARGS()
 
@@ -26,11 +28,14 @@ public:
 	void Construct(const FArguments& InArgs);
 
 	virtual void SetIcon(const FSlateBrush& InIconBrush) override;
-	virtual void SetName(const FText& InName) override;
+	virtual void SetName(const FText& InName) override {} // shown by the item info panel
 	virtual void SetDescription(const FText& InDescription) override;
 	virtual void SetCount(int32 InCount) override;
 	virtual void SetPowerInfo(const FItemPowerInfo& Info) override {}
 	virtual void SetRarity(const TOptional<FItemRarityDisplay>& InRarity) override;
+
+	void SetHexSize(float InHexSize);
+	float GetIconSize() const;
 
 	const FSlateBrush& GetIconBrush() const { return IconBrush; }
 	/** Color of the hex frame around the item; unset = no frame. */
@@ -52,5 +57,5 @@ private:
 	int32 Count = 0;
 
 	TSharedPtr<SImage> IconBrushWidget;
-	TSharedPtr<STextBlock> NameTextBlock;
+	float HexSize = 50.f;
 };

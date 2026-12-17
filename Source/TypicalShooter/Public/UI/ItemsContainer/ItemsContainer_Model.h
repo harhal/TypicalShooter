@@ -33,6 +33,10 @@ public:
 
 	/** Cells within this hex distance of (0,0) belong to the grid. */
 	virtual int32 GetGridRadius() const = 0;
+	/** The radius the grid can grow to: cells beyond GetGridRadius are shown locked (InventoryUI R-S2). */
+	virtual int32 GetMaxGridRadius() const { return GetGridRadius(); }
+	/** Fires when either radius changes (nullptr = they never do). */
+	virtual FSimpleMulticastDelegate* GetGridRadiusChangedDelegate() { return nullptr; }
 
 	/**
 	 * Asks to put Item (placed in this container) at Location of Target (may be this container). An occupied target

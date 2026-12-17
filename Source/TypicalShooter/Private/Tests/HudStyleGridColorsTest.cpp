@@ -1,5 +1,5 @@
 // Tests for the inventory grid in the HUD style (Docs/Features/HudStyle.md R5): cell / highlight colours from the
-// palette, the "seal" cell texture, item labels in the style font.
+// palette, the "seal" cell texture, cell labels in the style font.
 
 #include "Misc/AutomationTest.h"
 
@@ -7,6 +7,7 @@
 
 #include "Engine/Texture2D.h"
 #include "SlateTreeTestUtils.h"
+#include "UI/InventoryCellMetrics.h"
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Slate/InventoryGridItem.h"
 #include "UI/Style/HudColors.h"
@@ -43,13 +44,10 @@ bool FHudStyleGridColorsTest::RunTest(const FString& Parameters)
 	Grid->TakeWidget();
 	TestEqual(TEXT("Grid widget draws the seal"), Grid->GetCellBrush().GetResourceObject(), static_cast<UObject*>(const_cast<UTexture2D*>(Seal)));
 
+	// The item's name is in the info panel only (InventoryUI R-S3); the cell keeps the power / slot labels.
 	const TSharedRef<SInventoryGridItem> Item = SNew(SInventoryGridItem);
-	const TSharedPtr<STextBlock> Label = SlateTreeTestUtils::FindFirst<STextBlock>(Item, TEXT("STextBlock"));
-	if (TestTrue(TEXT("Item has a label"), Label.IsValid()))
-	{
-		TestEqual(TEXT("Label: style font"), Label->GetFont().FontObject.Get(), HudStyle::Font(EHudFont::Tiny).FontObject.Get());
-		TestEqual(TEXT("Label: tiny size"), Label->GetFont().Size, HudStyle::Font(EHudFont::Tiny).Size);
-	}
+	TestFalse(TEXT("Item has no name label"), SlateTreeTestUtils::FindFirst<STextBlock>(Item, TEXT("STextBlock")).IsValid());
+	TestEqual(TEXT("Cell labels: style font"), FInventoryCellMetrics(50.f).GetLabelFont().FontObject.Get(), HudStyle::Font(EHudFont::Tiny).FontObject.Get());
 	return true;
 }
 

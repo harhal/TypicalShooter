@@ -10,7 +10,6 @@
 #include "UI/ItemsContainer/ItemsContainer_View.h"
 #include "UI/PowerGrid/PowerGridDisplay.h"
 #include "UI/Style/HudColors.h"
-#include "UI/Style/HudColors.h"
 #include "Widgets/SCompoundWidget.h"
 
 class SHhGridPanel;
@@ -63,6 +62,7 @@ class TYPICALSHOOTER_API SInventoryGrid : public SCompoundWidget, public IItemsC
 public:
 	SLATE_BEGIN_ARGS(SInventoryGrid)
 		: _HexSize(50.f)
+		, _FitToSize(false)
 		, _GridRadius(1)
 		, _CellBrush(nullptr)
 		, _CellColor(HudColors::ForGrid().Cell)
@@ -72,6 +72,8 @@ public:
 		, _CursorCellColor(HudColors::ForGrid().Cursor)
 	{ }
 		SLATE_ARGUMENT(float, HexSize)
+		/** Pick the hex size so that the whole grid fills the widget (InventoryGridFit), HexSize being the biggest one. */
+		SLATE_ARGUMENT(bool, FitToSize)
 		/** Radius shown until a presenter sets the model's one. */
 		SLATE_ARGUMENT(int32, GridRadius)
 		/** Brush of a background cell (a hex image / material); a plain box if null. Must outlive the widget. */
@@ -87,7 +89,7 @@ public:
 
 	// IItemsContainer_View
 	virtual void SetPresenter(UItemsContainer_Presenter* InPresenter) override;
-	virtual void SetGridRadius(int32 Radius) override;
+	virtual void SetGridRadius(int32 Radius, int32 MaxRadius) override;
 	virtual FGuid AddInventoryItem(UInventoryItem_Presenter* Item, const FHhAxialCoord& Location) override;
 	virtual void MoveInventoryItem(const FGuid& SlotGuid, const FHhAxialCoord& Location) override;
 	virtual void RemoveInventoryItem(const FGuid& SlotGuid) override;
@@ -108,7 +110,14 @@ public:
 	const FItemsContainerCaption& GetCaption() const { return Caption; }
 	FOnContainerCaptionChanged OnCaptionChanged;
 	int32 GetGridRadius() const { return GridRadius; }
+	/** Rings drawn, the locked ones included. */
+	int32 GetShownRadius() const { return ShownRadius; }
+	/** Cells drawn, the locked ones included. */
 	int32 GetNumCells() const { return NumCells; }
+	/** The cell waits for a capacity upgrade: shown, but out of the grid for every action. */
+	bool IsLockedCell(const FHhAxialCoord& Location) const;
+	float GetHexSize() const { return HexSize; }
+	void SetHexSize(float InHexSize);
 	int32 GetNumItemViews() const { return ItemWidgets.Num(); }
 	bool IsInGrid(const FHhAxialCoord& Location) const;
 
@@ -127,6 +136,7 @@ public:
 	/** Unset = the cursor left the grid. */
 	void SetHoveredCell(const TOptional<FHhAxialCoord>& Location);
 	void ClickCell(const FHhAxialCoord& Location);
+	void DoubleClickCell(const FHhAxialCoord& Location);
 	void SetDropTargetCell(const TOptional<FHhAxialCoord>& Location);
 
 	/** Item view drawn as selected (invalid guid = none). */
@@ -135,12 +145,21 @@ public:
 	/** Cell drawn as the gamepad / keyboard cursor (unset = no cursor in this grid). */
 	void SetCursorCell(const TOptional<FHhAxialCoord>& Location);
 
+	/** Hold-to-destroy indicator: the cell of the item in SlotGuid fills up (0 = none). */
+	void SetDestroyProgress(const FGuid& SlotGuid, float Progress);
+	float GetDestroyProgress() const { return DestroyProgress; }
+
+	/** Fill behind the item: the highlight, else a faint one that tells open cells from locked ones. */
+	FLinearColor GetCellFill(const FHhAxialCoord& Location) const;
+
 	EInventoryCellHighlight GetCellHighlight(const FHhAxialCoord& Location) const;
 
 	// SWidget
+	virtual void Tick(const FGeometry& AllottedGeometry, double InCurrentTime, float InDeltaTime) override;
 	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
 	virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
+	virtual FReply OnMouseButtonDoubleClick(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual FReply OnMouseButtonUp(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual FReply OnMouseMove(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual void OnMouseLeave(const FPointerEvent& MouseEvent) override;
@@ -152,10 +171,12 @@ public:
 
 private:
 	void RebuildCells();
-	FSlateColor GetHighlightColor(FHhAxialCoord Location) const;
+	FSlateColor GetFillColor(FHhAxialCoord Location) const { return GetCellFill(Location); }
 	FHhAxialCoord GetCoordUnderCursor(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) const;
 	/** Power grid over the items: links, open faces, slot marks, power labels (R16). Returns the last layer used. */
 	int32 PaintPowerGrid(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
+	int32 PaintLocks(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
+	int32 PaintDestroyProgress(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	TOptional<FHhAxialCoord> GetSlotLocation(const FGuid& SlotGuid) const;
 	/** Pushes the power grid cells' faces into the item views at their locations (LootGeneration R11). */
 	void ApplyUnderlays();
@@ -169,7 +190,11 @@ private:
 	TWeakObjectPtr<UItemsContainer_Presenter> Presenter;
 
 	float HexSize = 50.f;
+	bool bFitToSize = false;
+	float MaxHexSize = 0.f;
 	int32 GridRadius = 1;
+	/** Radius drawn; cells beyond GridRadius are locked. */
+	int32 ShownRadius = 1;
 	int32 NumCells = 0;
 
 	const FSlateBrush* CellBrush = nullptr;
@@ -184,6 +209,8 @@ private:
 	TOptional<FHhAxialCoord> HoveredCell;
 	FGuid HoveredSlot;
 	FGuid SelectedSlot;
+	FGuid DestroySlot;
+	float DestroyProgress = 0.f;
 	TOptional<FHhAxialCoord> DropTargetCell;
 	TOptional<FHhAxialCoord> CursorCell;
 	/** Cell the left mouse button went down on (click / drag source). */

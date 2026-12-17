@@ -38,7 +38,7 @@ struct FHudFontRole
 	GENERATED_BODY()
 
 	UPROPERTY(Config, EditAnywhere, Category = "Font", meta = (ClampMin = "1"))
-	int32 Size = 16;
+	float Size = 16.f;
 
 	/** Typeface name in the composite font ("Regular", "Bold", ...). */
 	UPROPERTY(Config, EditAnywhere, Category = "Font")
@@ -93,6 +93,11 @@ public:
 	/** Pixel font (UFont). Unset or not loadable = the engine default font. */
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts", meta = (AllowedClasses = "/Script/Engine.Font"))
 	FSoftObjectPath FontFamily;
+
+	/** Font size at which a pixel of the font is one screen pixel (at 1080p). Role sizes are multiples of it, so that all
+	 *  strokes are equally thick. */
+	UPROPERTY(Config, EditAnywhere, Category = "Fonts", meta = (ClampMin = "0.1"))
+	float FontGridSize = 9.375f;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Tiny;
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Small;

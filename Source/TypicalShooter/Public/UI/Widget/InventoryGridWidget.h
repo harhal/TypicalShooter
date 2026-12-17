@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/Widget.h"
+#include "HhAxialCoord.h"
 #include "Styling/SlateBrush.h"
 #include "InventoryGridWidget.generated.h"
 
@@ -26,6 +27,10 @@ class TYPICALSHOOTER_API UInventoryGridWidget : public UWidget
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid")
 	float HexSize = 50.f;
+
+	/** Pick the hex size so that the whole grid (locked cells included) fills the widget, HexSize at most. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid")
+	bool bFitToSize = false;
 
 	/** Grid radius shown in the designer / before a model is assigned. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid")
@@ -76,9 +81,11 @@ private:
 	void BindPresenterEvents();
 	void UnbindPresenterEvents();
 	void SyncSelection();
+	void SyncDestroyHold();
 
 	void HandleItemHovered(UInventoryItem* Item);
-	void HandleItemClicked(UInventoryItem* Item);
+	void HandleCellClicked(const FHhAxialCoord& Location);
+	void HandleCellDoubleClicked(const FHhAxialCoord& Location);
 	void HandleItemViewRemoved(UInventoryItem* Item);
 
 	UPROPERTY(Transient)
@@ -91,4 +98,5 @@ private:
 	FSlateBrush CellBrush;
 
 	FDelegateHandle SelectionChangedHandle;
+	FDelegateHandle DestroyHoldHandle;
 };
