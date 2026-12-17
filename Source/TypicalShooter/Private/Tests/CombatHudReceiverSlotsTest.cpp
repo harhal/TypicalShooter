@@ -13,6 +13,7 @@
 #include "Shooting/ShootingTags.h"
 #include "Tests/PowerGridTestFixture.h"
 #include "UI/CombatHud/ReceiverSlots_Presenter.h"
+#include "UObject/StrongObjectPtr.h"
 #include "UI/CombatHud/ReceiverSlots_View.h"
 #include "UI/Slate/ReceiverSlotBars.h"
 #include "UI/Style/HudColors.h"
@@ -45,7 +46,8 @@ bool FCombatHudReceiverSlotsTest::RunTest(const FString& Parameters)
 	Model->RegisterComponent();
 
 	const TSharedRef<FFakeView> View = MakeShared<FFakeView>();
-	UReceiverSlots_Presenter* Presenter = NewObject<UReceiverSlots_Presenter>();
+	// Ticking the world may collect garbage; nothing else references the presenter.
+	const TStrongObjectPtr<UReceiverSlots_Presenter> Presenter(NewObject<UReceiverSlots_Presenter>());
 	Presenter->SetView(View);
 	TestEqual(TEXT("No model: grenade hidden"), View->Shown.FindRef(EReceiverSlot::Grenade).State, EReceiverSlotState::Hidden);
 	TestEqual(TEXT("No model: shield hidden"), View->Shown.FindRef(EReceiverSlot::Shield).State, EReceiverSlotState::Hidden);

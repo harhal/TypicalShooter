@@ -33,6 +33,7 @@ namespace GameInputPrivate
 			{TEXT("IA_InventoryTake"), EType::Boolean, LOCTEXT("InventoryQuickTransfer", "Transfer item")},
 			{TEXT("IA_InventoryTakeAll"), EType::Boolean, LOCTEXT("InventoryTakeAll", "Take all")},
 			{TEXT("IA_InventoryRotate"), EType::Boolean, LOCTEXT("InventoryRotate", "Rotate item")},
+			{TEXT("IA_InventoryDestroy"), EType::Boolean, LOCTEXT("InventoryDestroy", "Destroy item (hold)")},
 		};
 	}
 
@@ -45,7 +46,8 @@ namespace GameInputPrivate
 			{TEXT("IA_PrimaryAttack"), Combat}, {TEXT("IA_Grenade"), Combat}, {TEXT("IA_Shield"), Combat},
 			{TEXT("IA_Sprint"), Combat}, {TEXT("IA_Reload"), Combat},
 			{TEXT("IA_InventoryConfirm"), InventoryGroup}, {TEXT("IA_InventoryTake"), InventoryGroup},
-			{TEXT("IA_InventoryTakeAll"), InventoryGroup}, {TEXT("IA_InventoryRotate"), InventoryGroup}};
+			{TEXT("IA_InventoryTakeAll"), InventoryGroup}, {TEXT("IA_InventoryRotate"), InventoryGroup},
+			{TEXT("IA_InventoryDestroy"), InventoryGroup}};
 		for (const TPair<const TCHAR*, FText>& Entry : Mappable)
 		{
 			FGameInputActionDef* Action = Actions.FindByPredicate([&Entry](const FGameInputActionDef& Each) { return Each.Name == Entry.Key; });
@@ -94,7 +96,9 @@ namespace GameInputPrivate
 			{TEXT("IA_InventoryTakeAll"), EKeys::Gamepad_FaceButton_Top},
 			{TEXT("IA_InventoryTakeAll"), EKeys::F},
 			{TEXT("IA_InventoryRotate"), EKeys::Gamepad_RightTrigger},
-			{TEXT("IA_InventoryRotate"), EKeys::Q}}};
+			{TEXT("IA_InventoryRotate"), EKeys::Q},
+			{TEXT("IA_InventoryDestroy"), EKeys::Gamepad_RightThumbstick},
+			{TEXT("IA_InventoryDestroy"), EKeys::Delete}}};
 
 		// Q / LB rotate / switch grids and B / right mouse deselect in the inventory: its context has a higher priority and
 		// consumes them there.

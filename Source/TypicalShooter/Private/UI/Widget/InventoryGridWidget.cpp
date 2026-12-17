@@ -51,8 +51,10 @@ void UInventoryGridWidget::ReleaseSlateResources(bool bReleaseChildren)
 	if (UInventoryUISubsystem* UISubsystem = GetUISubsystem())
 	{
 		UISubsystem->OnSelectionChanged.Remove(SelectionChangedHandle);
+		UISubsystem->OnDestroyHoldChanged.Remove(DestroyHoldHandle);
 	}
 	SelectionChangedHandle.Reset();
+	DestroyHoldHandle.Reset();
 
 	if (APlayerController* PC = GetOwningPlayer())
 	{
@@ -82,6 +84,7 @@ TSharedRef<SWidget> UInventoryGridWidget::RebuildWidget()
 	if (UInventoryUISubsystem* UISubsystem = GetUISubsystem(); UISubsystem && !SelectionChangedHandle.IsValid())
 	{
 		SelectionChangedHandle = UISubsystem->OnSelectionChanged.AddUObject(this, &UInventoryGridWidget::SyncSelection);
+		DestroyHoldHandle = UISubsystem->OnDestroyHoldChanged.AddUObject(this, &UInventoryGridWidget::SyncDestroyHold);
 	}
 
 	if (bShowOwningPawnInventory)
@@ -217,6 +220,16 @@ void UInventoryGridWidget::SyncSelection()
 	const bool bCursorHere = UISubsystem && UISubsystem->IsCursorActive() && GridInventory
 		&& UInventoryComponent::FindInventory(UISubsystem->GetCursorContainer()) == GridInventory;
 	SlateGrid->SetCursorCell(bCursorHere ? TOptional<FHhAxialCoord>(UISubsystem->GetCursorLocation()) : TOptional<FHhAxialCoord>());
+}
+
+void UInventoryGridWidget::SyncDestroyHold()
+{
+	const UInventoryUISubsystem* UISubsystem = GetUISubsystem();
+	if (SlateGrid.IsValid() && Presenter && UISubsystem)
+	{
+		const FHoldToDestroy& Hold = UISubsystem->GetDestroyHold();
+		SlateGrid->SetDestroyProgress(Presenter->GetSlotOfItem(Hold.GetItem()), Hold.GetProgress());
+	}
 }
 
 void UInventoryGridWidget::HandleItemHovered(UInventoryItem* Item)

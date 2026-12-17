@@ -5,10 +5,12 @@
 #include "CoreMinimal.h"
 #include "HhAxialCoord.h"
 #include "Subsystems/LocalPlayerSubsystem.h"
+#include "UI/HoldToDestroy.h"
 #include "UObject/ObjectKey.h"
 #include "InventoryUISubsystem.generated.h"
 
 class IItemsContainer_Model;
+class UInventoryComponent;
 class UInventoryItem;
 
 DECLARE_MULTICAST_DELEGATE(FOnInventorySelectionChanged);
@@ -101,6 +103,15 @@ public:
 	/** Clears the selection; false if nothing was selected. */
 	bool CancelSelection();
 
+	/**
+	 * One frame of the destroy key (R-S11) over the displayed item; only items of OwnInventory are destroyed. Returns
+	 * the item when its hold is complete.
+	 */
+	UInventoryItem* TickDestroyHold(bool bHeld, const UInventoryComponent* OwnInventory, float DeltaTime);
+	const FHoldToDestroy& GetDestroyHold() const { return DestroyHold; }
+	/** The hold's progress changed (fires every frame while the key is held). */
+	FSimpleMulticastDelegate OnDestroyHoldChanged;
+
 	/** Hover, selection or cursor changed. */
 	FOnInventorySelectionChanged OnSelectionChanged;
 
@@ -128,4 +139,5 @@ private:
 	double CursorAnchorX = 0.0;
 	TMap<TObjectKey<UObject>, FHhAxialCoord> RememberedCursorLocations;
 	bool bCursorActive = false;
+	FHoldToDestroy DestroyHold;
 };

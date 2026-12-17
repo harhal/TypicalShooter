@@ -82,6 +82,7 @@ void ATypicalShooterPlayerController::CreateInventoryInput()
 	InventoryTakeAction = GameInput::LoadAction(TEXT("IA_InventoryTake"));
 	InventoryTakeAllAction = GameInput::LoadAction(TEXT("IA_InventoryTakeAll"));
 	InventoryRotateAction = GameInput::LoadAction(TEXT("IA_InventoryRotate"));
+	InventoryDestroyAction = GameInput::LoadAction(TEXT("IA_InventoryDestroy"));
 }
 
 UInventoryUISubsystem* ATypicalShooterPlayerController::GetInventoryUI() const
@@ -163,6 +164,20 @@ void ATypicalShooterPlayerController::HandleInventoryCancel()
 	}
 }
 
+void ATypicalShooterPlayerController::HandleInventoryDestroy(const FInputActionValue& Value)
+{
+	bDestroyHeld = Value.Get<bool>();
+}
+
+void ATypicalShooterPlayerController::UpdateDestroyHold(const float DeltaTime)
+{
+	UInventoryUISubsystem* UI = GetInventoryUI();
+	if (UInventoryItem* Item = UI ? UI->TickDestroyHold(bDestroyHeld && bInventoryOpened, GetPawnInventory(), DeltaTime) : nullptr)
+	{
+		RequestDestroyItem(Item);
+	}
+}
+
 void ATypicalShooterPlayerController::HandleInventorySwitchGrid(const FInputActionValue& Value)
 {
 	const float Step = Value.Get<float>();
@@ -200,6 +215,8 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(InventoryTakeAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::QuickTransferDisplayedItem);
 	EnhancedInputComponent->BindAction(InventoryTakeAllAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::TakeAllFromOpenedContainer);
 	EnhancedInputComponent->BindAction(InventoryRotateAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::RotateFocusedItem);
+	EnhancedInputComponent->BindAction(InventoryDestroyAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInventoryDestroy);
+	EnhancedInputComponent->BindAction(InventoryDestroyAction, ETriggerEvent::Completed, this, &ATypicalShooterPlayerController::HandleInventoryDestroy);
 	EnhancedInputComponent->BindAction(InteractionSelectAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInteractionSelect);
 	EnhancedInputComponent->BindAction(KeyBindingsAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::ToggleKeyBindings);
 }
@@ -280,6 +297,7 @@ void ATypicalShooterPlayerController::CloseInventory()
 		Input->RemoveMappingContext(InventoryIMC);
 	}
 	bNavigationHeld = false;
+	bDestroyHeld = false;
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Closed inventory"));
 	OnInventoryClosed();
@@ -295,6 +313,7 @@ void ATypicalShooterPlayerController::PlayerTick(float DeltaTime)
 		CloseItemsContainer();
 	}
 	UpdateInteractionHighlight();
+	UpdateDestroyHold(DeltaTime);
 }
 
 void ATypicalShooterPlayerController::UpdateInteractionHighlight()

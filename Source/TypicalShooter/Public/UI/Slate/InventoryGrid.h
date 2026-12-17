@@ -136,6 +136,10 @@ public:
 	/** Cell drawn as the gamepad / keyboard cursor (unset = no cursor in this grid). */
 	void SetCursorCell(const TOptional<FHhAxialCoord>& Location);
 
+	/** Hold-to-destroy indicator around the item in SlotGuid (0 = none). */
+	void SetDestroyProgress(const FGuid& SlotGuid, float Progress);
+	float GetDestroyProgress() const { return DestroyProgress; }
+
 	EInventoryCellHighlight GetCellHighlight(const FHhAxialCoord& Location) const;
 
 	// SWidget
@@ -158,6 +162,7 @@ private:
 	FHhAxialCoord GetCoordUnderCursor(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) const;
 	/** Power grid over the items: links, open faces, slot marks, power labels (R16). Returns the last layer used. */
 	int32 PaintPowerGrid(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
+	int32 PaintDestroyProgress(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	TOptional<FHhAxialCoord> GetSlotLocation(const FGuid& SlotGuid) const;
 	/** Pushes the power grid cells' faces into the item views at their locations (LootGeneration R11). */
 	void ApplyUnderlays();
@@ -186,6 +191,8 @@ private:
 	TOptional<FHhAxialCoord> HoveredCell;
 	FGuid HoveredSlot;
 	FGuid SelectedSlot;
+	FGuid DestroySlot;
+	float DestroyProgress = 0.f;
 	TOptional<FHhAxialCoord> DropTargetCell;
 	TOptional<FHhAxialCoord> CursorCell;
 	/** Cell the left mouse button went down on (click / drag source). */

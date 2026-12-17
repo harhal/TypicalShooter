@@ -58,7 +58,8 @@ int32 SInventoryGrid::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	FSlateWindowElementList& OutDrawElements, const int32 LayerId, const FWidgetStyle& InWidgetStyle, const bool bParentEnabled) const
 {
 	const int32 ChildrenLayer = SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
-	return PaintPowerGrid(AllottedGeometry, OutDrawElements, ChildrenLayer + 1);
+	const int32 PowerLayer = PaintPowerGrid(AllottedGeometry, OutDrawElements, ChildrenLayer + 1);
+	return PaintDestroyProgress(AllottedGeometry, OutDrawElements, PowerLayer + 1);
 }
 
 int32 SInventoryGrid::PaintPowerGrid(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, const int32 LayerId) const

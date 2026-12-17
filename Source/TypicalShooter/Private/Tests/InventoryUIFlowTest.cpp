@@ -82,6 +82,7 @@ namespace InventoryUIFlowTest
 		/** Items of the character's starting loadout (power grid), already in the player inventory. */
 		int32 NumStartingItems = 0;
 
+		int32 NumItemsBeforeDestroy = 0;
 		UObject* GetHUD() const { return GetObjectProperty(Controller.Get(), TEXT("HUD")); }
 
 		/** Tries to resolve PIE objects; true once everything (incl. the BP-created HUD) exists. */
@@ -298,6 +299,34 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("D does not walk"), FVector::Dist2D(State->Controller->GetPawn()->GetActorLocation(), State->SavedLocation) < 1.f);
 	});
 	Tap(EKeys::A);
+	// Holding Delete destroys an item of the player's inventory (R-S11); a tap does not.
+	Step([State]()
+	{
+		UInventoryUISubsystem* UI = State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>();
+		UInventoryComponent* PlayerInventory = State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>();
+		State->NumItemsBeforeDestroy = PlayerInventory->GetNumItems();
+		UI->SetCursorActive(false);
+		// Not the one in the centre: the gamepad steps below need it.
+		for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : PlayerInventory->GetPlacedItems())
+		{
+			if (!(Placed.Value == FHhAxialCoord(0, 0)))
+			{
+				UI->SetHoveredItem(Placed.Key);
+			}
+		}
+	});
+	Tap(EKeys::Delete);
+	Step([this, State]()
+	{
+		TestEqual(TEXT("A tap destroys nothing"), State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>()->GetNumItems(), State->NumItemsBeforeDestroy);
+		State->SendKey(EKeys::Delete, IE_Pressed);
+	});
+	Step([this, State]()
+	{
+		State->SendKey(EKeys::Delete, IE_Released);
+		TestEqual(TEXT("Holding Delete destroys the item"), State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>()->GetNumItems(), State->NumItemsBeforeDestroy - 1);
+		--State->NumStartingItems; // the counts below are without it
+	}, 1.2f);
 
 	Tap(EKeys::Tab);
 	Step([this, State]()

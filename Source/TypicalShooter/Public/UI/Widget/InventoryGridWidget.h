@@ -77,6 +77,7 @@ private:
 	void BindPresenterEvents();
 	void UnbindPresenterEvents();
 	void SyncSelection();
+	void SyncDestroyHold();
 
 	void HandleItemHovered(UInventoryItem* Item);
 	void HandleCellClicked(const FHhAxialCoord& Location);
@@ -93,4 +94,5 @@ private:
 	FSlateBrush CellBrush;
 
 	FDelegateHandle SelectionChangedHandle;
+	FDelegateHandle DestroyHoldHandle;
 };

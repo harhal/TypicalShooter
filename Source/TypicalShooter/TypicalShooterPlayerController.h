@@ -228,6 +228,14 @@ private:
 	TObjectPtr<UInputAction> InventoryRotateAction;
 
 	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> InventoryDestroyAction;
+
+	/** The destroy key is down (InventoryUI R-S11); PlayerTick counts the hold. */
+	bool bDestroyHeld = false;
+	void HandleInventoryDestroy(const FInputActionValue& Value);
+	void UpdateDestroyHold(float DeltaTime);
+
+	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> InteractionSelectAction;
 
 	UPROPERTY(Transient)

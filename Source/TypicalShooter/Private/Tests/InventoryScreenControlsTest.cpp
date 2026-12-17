@@ -144,6 +144,49 @@ bool FInventoryDestroyItemTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryHoldToDestroyTest, "TypicalShooter.Inventory.UI.HoldToDestroy", InventoryCoreTest::Flags)
+bool FInventoryHoldToDestroyTest::RunTest(const FString& Parameters)
+{
+	using namespace InventoryCoreTest;
+	FFixture F;
+	UInventoryComponent* Container = F.MakeInventory();
+	UInventoryItem* Medkit = F.Add(CellA);
+	UInventoryItem* Ammo = F.Add(CellB);
+	UInventoryItem* Foreign = Container->AddItem(FInventoryItemManifest(), CellA);
+	UInventoryUISubsystem* UI = InventoryScreenControlsTest::MakeUI();
+	UI->SetNavigableContainers({ Container, F.Inventory });
+	int32 NumEvents = 0;
+	UI->OnDestroyHoldChanged.AddLambda([&NumEvents]() { ++NumEvents; });
+	const float Half = FHoldToDestroy::Duration * 0.5f;
+	auto Tick = [&](const bool bHeld, const float Time) { return UI->TickDestroyHold(bHeld, F.Inventory, Time); };
+
+	UI->SetHoveredItem(Medkit);
+	TestNull(TEXT("Not held: nothing"), Tick(false, 10.f));
+	TestNull(TEXT("Half of the hold: not yet"), Tick(true, Half));
+	TestEqual(TEXT("The indicator shows half"), UI->GetDestroyHold().GetProgress(), 0.5f, 0.01f);
+	TestTrue(TEXT("The indicator is on the item"), UI->GetDestroyHold().GetItem() == Medkit);
+	TestEqual(TEXT("The views are told"), NumEvents, 1);
+
+	TestNull(TEXT("Released early"), Tick(false, 0.f));
+	TestEqual(TEXT("The hold is dropped"), UI->GetDestroyHold().GetProgress(), 0.f);
+	TestNull(TEXT("It starts over"), Tick(true, Half * 1.5f));
+	TestTrue(TEXT("The whole hold destroys the item"), Tick(true, Half) == Medkit);
+	TestNull(TEXT("Still held: the next item is safe"), Tick(true, 10.f));
+
+	Tick(false, 0.f);
+	Tick(true, Half);
+	UI->SetHoveredItem(Ammo);
+	TestNull(TEXT("Another item: the hold is cancelled"), Tick(true, 10.f));
+	TestNull(TEXT("Until the key is released"), Tick(true, 10.f));
+	Tick(false, 0.f);
+	TestTrue(TEXT("A new hold takes the new item"), Tick(true, 10.f) == Ammo);
+
+	Tick(false, 0.f);
+	UI->SetHoveredItem(Foreign);
+	TestNull(TEXT("Items of a container are not destroyed"), Tick(true, 10.f));
+	return true;
+}
+
 #if WITH_EDITOR
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryButtonsFocusTest, "TypicalShooter.Inventory.UI.KeysAfterButtonClick", InventoryCoreTest::Flags)
 bool FInventoryButtonsFocusTest::RunTest(const FString& Parameters)

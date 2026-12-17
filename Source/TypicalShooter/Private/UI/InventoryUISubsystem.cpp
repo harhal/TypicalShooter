@@ -357,6 +357,19 @@ bool UInventoryUISubsystem::QuickTransfer(UInventoryItem* Item)
 	return true;
 }
 
+UInventoryItem* UInventoryUISubsystem::TickDestroyHold(const bool bHeld, const UInventoryComponent* OwnInventory, const float DeltaTime)
+{
+	UInventoryItem* Displayed = GetDisplayedItem();
+	const bool bOwn = Displayed && OwnInventory && UInventoryComponent::FindInventory(Displayed->GetOuter()) == OwnInventory;
+	const float OldProgress = DestroyHold.GetProgress();
+	UInventoryItem* Completed = DestroyHold.Tick(bHeld, bOwn ? Displayed : nullptr, DeltaTime);
+	if (DestroyHold.GetProgress() != OldProgress)
+	{
+		OnDestroyHoldChanged.Broadcast();
+	}
+	return Completed;
+}
+
 bool UInventoryUISubsystem::CancelSelection()
 {
 	if (!SelectedItem.IsValid())
