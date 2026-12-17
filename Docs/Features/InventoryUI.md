@@ -66,7 +66,7 @@
 - [x] S10. Статы: модель, презентер, вид (R-S5) — тест: `Inventory.UI.CharacterStats`
 - [x] S11. Превью персонажа (R-S4) — тест: `Inventory.UI.CharacterPreview`
 - [x] S12. Новый экран с панелями в углах сетки, зона Destroy, подключение в `BP_HUD`, скрытие боевого HUD (R-S1, R-S5, R-S11) — тесты: `Inventory.UI.ScreenLayout`, `ScreenParts`, `DestroyZone`, `Inventory.UIFlow`
-- [ ] S13. Подсказки клавиш (R-S12) — тест: `Inventory.UI.KeyHints`
+- [x] S13. Подсказки клавиш (R-S12) — тест: `Inventory.UI.KeyHints`
 - [ ] S14. Скриншоты с тремя заблокированными кольцами и полностью открытой сетки, с контейнером и без; документация — тест: `Inventory.ScreenFlow`
 
 ## Управление
@@ -130,6 +130,8 @@
   ставит части по `FInventoryScreenLayout` — чистой геометрии от размера экрана и радиуса сетки.
 - `SDestroyZone` принимает перетащенный предмет только своего инвентаря → `RequestDestroyItem` (проверяет сервер).
 - Корень экрана не перехватывает мышь: ПКМ мимо клеток доходит до игры (Enhanced Input).
+- Подсказки внизу: `InventoryKeyHints::Make` (устройство, есть ли контейнер, привязки игрока) → `SInventoryKeyHintsLine`;
+  обновляются по событиям смены устройства, контейнера и привязок, пока экран открыт.
 - Коммандлет `-run=ApplyInventoryScreen` поставил экран в `BP_HUD` и убрал узлы показа старых панелей; повторный запуск
   ничего не меняет. Старые `BP_InventoryGrid` / `BP_ContainerGrid` / `BP_ItemInfo` не используются
   ([ContentCleanup](../ContentCleanup.md)).
@@ -228,6 +230,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 - `TypicalShooter.Inventory.UI.ScreenLayout` — панели не заходят на клетки и друг на друга при разных экранах.
 - `TypicalShooter.Inventory.UI.ScreenParts` / `KeysAfterButtonClick` / `DestroyZone` — части экрана, кнопка без фокуса, зона
   принимает только свой предмет.
+- `TypicalShooter.Inventory.UI.KeyHints` — клавиши по устройству, команды контейнера только с контейнером.
 - `TypicalShooter.Inventory.ScreenFlow` (PIE) — сетка не двигается с контейнером и без, с закрытыми и открытыми кольцами;
   в рендерящем редакторе сохраняет `InventoryScreen_*.png` (и `*_1080.png` — экран отдельно в 1920×1080).
 - `TypicalShooter.Inventory.UIFlow` (PIE, [InventoryUIFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp)):
@@ -247,7 +250,6 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 ## Открытые задачи
 - [ ] Переназначение геймпада; переназначение осей и Tab / E.
 - [ ] Предупреждать о клавише, уже занятой другим действием той же группы.
-- [ ] Подсказки кнопок геймпада на экране.
 
 ---
 _Сверено с кодом: 2026-12-09_

@@ -1,7 +1,11 @@
 #include "UI/Widget/InventoryScreenWidget.h"
 
+#include "Engine/LocalPlayer.h"
 #include "Engine/TextureRenderTarget2D.h"
+#include "EnhancedInputSubsystems.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/InputDeviceSubsystem.h"
+#include "Interaction/InteractionKeyHint.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "ItemsContainer.h"
@@ -11,10 +15,12 @@
 #include "UI/Slate/CharacterStatsPanel.h"
 #include "UI/Slate/DestroyZone.h"
 #include "UI/Slate/InventoryGrid.h"
+#include "UI/Slate/InventoryKeyHintsLine.h"
 #include "UI/Slate/InventoryScreen.h"
 #include "UI/Style/HudStyle.h"
 #include "UI/Widget/InventoryGridWidget.h"
 #include "UI/Widget/InventoryItemInfoWidget.h"
+#include "UserSettings/EnhancedInputUserSettings.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
@@ -51,7 +57,9 @@ TSharedRef<SWidget> UInventoryScreenWidget::RebuildWidget()
 		.Container()[MakeContainerPart()]
 		.Stats()[StatsPanel.ToSharedRef()]
 		.TakeAll()[MakeTakeAllPart()]
-		.Destroy()[DestroyZone.ToSharedRef()];
+		.Destroy()[DestroyZone.ToSharedRef()]
+		.Hints()[SAssignNew(KeyHints, SInventoryKeyHintsLine)];
+	RefreshKeyHints();
 	FollowOwningPawn();
 	return Screen.ToSharedRef();
 }
@@ -154,6 +162,7 @@ void UInventoryScreenWidget::ReleaseSlateResources(const bool bReleaseChildren)
 {
 	Super::ReleaseSlateResources(bReleaseChildren);
 	ClosePreview();
+	StopFollowingKeys();
 	for (UWidget* Part : TArray<UWidget*>{PlayerGrid, ContainerGrid, ItemInfo})
 	{
 		if (Part)
@@ -164,6 +173,7 @@ void UInventoryScreenWidget::ReleaseSlateResources(const bool bReleaseChildren)
 	Screen.Reset();
 	DestroyZone.Reset();
 	StatsPanel.Reset();
+	KeyHints.Reset();
 }
 
 void UInventoryScreenWidget::HandlePawnChanged(APawn* Pawn)
@@ -180,10 +190,67 @@ void UInventoryScreenWidget::HandleInventoryOpened(const bool bOpened)
 {
 	SetVisibility(bOpened ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
 	ClosePreview();
+	StopFollowingKeys();
 	if (bOpened)
 	{
 		OpenPreview();
+		FollowKeys();
 	}
+}
+
+void UInventoryScreenWidget::FollowKeys()
+{
+	if (UInputDeviceSubsystem* Devices = UInputDeviceSubsystem::Get())
+	{
+		DeviceChangedHandle = Devices->OnInputHardwareDeviceChangedNative.AddWeakLambda(this, [this](FPlatformUserId, FInputDeviceId) { RefreshKeyHints(); });
+	}
+	if (ATypicalShooterPlayerController* Controller = GetShooterController())
+	{
+		ContainerChangedHandle = Controller->GetOpenedItemsContainerChangedDelegate().AddWeakLambda(this, [this](AItemsContainer*) { RefreshKeyHints(); });
+	}
+	if (UEnhancedInputUserSettings* Settings = GetInputSettings())
+	{
+		Settings->OnSettingsChanged.AddUniqueDynamic(this, &UInventoryScreenWidget::HandleBindingsChanged);
+	}
+	RefreshKeyHints();
+}
+
+void UInventoryScreenWidget::StopFollowingKeys()
+{
+	if (UInputDeviceSubsystem* Devices = UInputDeviceSubsystem::Get())
+	{
+		Devices->OnInputHardwareDeviceChangedNative.Remove(DeviceChangedHandle);
+	}
+	if (ATypicalShooterPlayerController* Controller = GetShooterController())
+	{
+		Controller->GetOpenedItemsContainerChangedDelegate().Remove(ContainerChangedHandle);
+	}
+	if (UEnhancedInputUserSettings* Settings = GetInputSettings())
+	{
+		Settings->OnSettingsChanged.RemoveDynamic(this, &UInventoryScreenWidget::HandleBindingsChanged);
+	}
+	DeviceChangedHandle.Reset();
+	ContainerChangedHandle.Reset();
+}
+
+void UInventoryScreenWidget::RefreshKeyHints()
+{
+	if (KeyHints.IsValid())
+	{
+		KeyHints->SetHints(InventoryKeyHints::Make(InteractionKeyHint::LastUsedDevice(GetOwningPlayer()), IsContainerShown(), GetInputSettings()));
+	}
+}
+
+UEnhancedInputUserSettings* UInventoryScreenWidget::GetInputSettings() const
+{
+	const APlayerController* Player = GetOwningPlayer();
+	const UEnhancedInputLocalPlayerSubsystem* Input = Player ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player->GetLocalPlayer()) : nullptr;
+	return Input ? Input->GetUserSettings() : nullptr;
+}
+
+void UInventoryScreenWidget::HandleBindingsChanged(UEnhancedInputUserSettings* Settings)
+{
+	RefreshKeyHints();
 }
 
 void UInventoryScreenWidget::OpenPreview()

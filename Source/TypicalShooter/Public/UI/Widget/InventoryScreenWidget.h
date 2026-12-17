@@ -13,9 +13,11 @@ class AItemsContainer;
 class ATypicalShooterPlayerController;
 class SCharacterStatsPanel;
 class SDestroyZone;
+class SInventoryKeyHintsLine;
 class SInventoryScreen;
 class UCharacterPreviewComponent;
 class UCharacterStats_Presenter;
+class UEnhancedInputUserSettings;
 class UInventoryGridWidget;
 class UInventoryItem;
 class UInventoryItemInfoWidget;
@@ -40,6 +42,7 @@ public:
 	TSharedPtr<SInventoryScreen> GetSlateScreen() const { return Screen; }
 	TSharedPtr<SDestroyZone> GetDestroyZone() const { return DestroyZone; }
 	TSharedPtr<SCharacterStatsPanel> GetStatsPanel() const { return StatsPanel; }
+	TSharedPtr<SInventoryKeyHintsLine> GetKeyHints() const { return KeyHints; }
 
 	virtual void ReleaseSlateResources(bool bReleaseChildren) override;
 
@@ -55,6 +58,14 @@ private:
 	TSharedRef<SWidget> MakeCharacterPart();
 	void OpenPreview();
 	void ClosePreview();
+
+	/** The key hints follow the last used device, the opened container and the player's bindings while the screen is open. */
+	void FollowKeys();
+	void StopFollowingKeys();
+	void RefreshKeyHints();
+	UEnhancedInputUserSettings* GetInputSettings() const;
+	UFUNCTION()
+	void HandleBindingsChanged(UEnhancedInputUserSettings* Settings);
 
 	ATypicalShooterPlayerController* GetShooterController() const;
 	AItemsContainer* GetOpenedContainer() const;
@@ -93,4 +104,7 @@ private:
 	TSharedPtr<SInventoryScreen> Screen;
 	TSharedPtr<SDestroyZone> DestroyZone;
 	TSharedPtr<SCharacterStatsPanel> StatsPanel;
+	TSharedPtr<SInventoryKeyHintsLine> KeyHints;
+	FDelegateHandle DeviceChangedHandle;
+	FDelegateHandle ContainerChangedHandle;
 };

@@ -30,6 +30,7 @@
 #include "UI/InventoryUISubsystem.h"
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/CharacterSheet/CharacterPreviewComponent.h"
+#include "UI/Slate/InventoryKeyHintsLine.h"
 #include "UI/Widget/InventoryGridWidget.h"
 #include "UI/Widget/InventoryScreenWidget.h"
 #include "GameFramework/PawnMovementComponent.h"
@@ -230,6 +231,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("InventoryScreen shown"), IsWidgetShown(HUD, TEXT("InventoryScreen")));
 		const UInventoryScreenWidget* Screen = GetScreen(HUD);
 		TestTrue(TEXT("Container panel shown"), Screen && Screen->IsContainerShown());
+		TestTrue(TEXT("Key hints name the container's commands"), Screen && Screen->GetKeyHints()->GetHints().Num() == 7);
 
 		const UInventoryGridWidget* Grid = Screen ? Screen->GetContainerGrid() : nullptr;
 		const int32 ExpectedItems = State->Container->InventoryComponent->GetNumItems();
