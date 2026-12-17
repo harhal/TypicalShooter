@@ -5,6 +5,7 @@
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "Net/UnrealNetwork.h"
 #include "StateIndicators/StateIndicatorComponent.h"
@@ -30,6 +31,8 @@ ALevelShopOffer::ALevelShopOffer(const FObjectInitializer& ObjectInitializer)
 	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
 	Lamps->SetupAttachment(RootComponent);
 	Lamps->SetRelativeLocation(FVector(0.f, 0.f, 115.f));
+	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
+	States->SupportedStates = TileStates::MakeStates({ETileState::AwaitingPower});
 	InventoryComponent->SetGridRadius(1);
 	DisplayName = NSLOCTEXT("TypicalShooter", "LevelShopOfferName", "Shop");
 	OfferMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
@@ -41,7 +44,21 @@ void ALevelShopOffer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ALevelShopOffer, Price);
 	DOREPLIFETIME(ALevelShopOffer, GoodsName);
-	DOREPLIFETIME(ALevelShopOffer, bSold);
+}
+
+void ALevelShopOffer::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	if (HasAuthority())
+	{
+		// The payment is its source of power.
+		States->SetNeedsPower(true);
+	}
+}
+
+bool ALevelShopOffer::IsSold() const
+{
+	return States->CanUse();
 }
 
 void ALevelShopOffer::SetOffer(const FInventoryItemManifest& InGoods, const TArray<FJunkAmount>& InPrice)
@@ -54,7 +71,7 @@ void ALevelShopOffer::SetOffer(const FInventoryItemManifest& InGoods, const TArr
 
 FText ALevelShopOffer::GetInteractionName_Implementation() const
 {
-	if (bSold)
+	if (IsSold())
 	{
 		return FText::Format(NSLOCTEXT("TypicalShooter", "LevelShopOfferSold", "{0} · {1} · sold"), DisplayName, GoodsName);
 	}
@@ -66,7 +83,7 @@ FItemsContainerCaption ALevelShopOffer::GetCaption() const
 {
 	FItemsContainerCaption Caption;
 	Caption.Title = GoodsName;
-	if (bSold)
+	if (IsSold())
 	{
 		Caption.Detail = NSLOCTEXT("TypicalShooter", "LevelShopOfferCaptionSold", "Sold");
 		Caption.Hint = NSLOCTEXT("TypicalShooter", "LevelShopOfferHintSold", "Take the goods.");
@@ -85,6 +102,11 @@ FItemsContainerCaption ALevelShopOffer::GetCaption() const
 void ALevelShopOffer::BeginPlay()
 {
 	Super::BeginPlay();
+	States->GetStateChangedDelegate().AddWeakLambda(this, [this](const ULevelStateComponent*)
+	{
+		UpdateBody();
+		CaptionChanged.Broadcast();
+	});
 	UpdateBody();
 	if (HasAuthority())
 	{
@@ -94,7 +116,7 @@ void ALevelShopOffer::BeginPlay()
 
 void ALevelShopOffer::TrySell()
 {
-	if (bSold)
+	if (IsSold())
 	{
 		return;
 	}
@@ -109,8 +131,7 @@ void ALevelShopOffer::TrySell()
 		return;
 	}
 	// Set first: the changes below fire layout events that come back here.
-	bSold = true;
-	CaptionChanged.Broadcast();
+	States->SetNeedsPower(false);
 	UInventoryComponent::FScopedLayoutBatch Batch(InventoryComponent);
 	for (const UInventoryItem* Item : Payment)
 	{
@@ -120,17 +141,10 @@ void ALevelShopOffer::TrySell()
 	{
 		InventoryComponent->AddItem(Goods, *Free);
 	}
-	UpdateBody();
-}
-
-void ALevelShopOffer::OnRep_Sold()
-{
-	UpdateBody();
-	CaptionChanged.Broadcast();
 }
 
 void ALevelShopOffer::UpdateBody()
 {
-	Body->SetMaterial(0, (bSold ? SoldMaterial : OfferMaterial).LoadSynchronous());
-	Lamps->SetState(StateIndicatorMapping::ForShopOffer(bSold));
+	Body->SetMaterial(0, (IsSold() ? SoldMaterial : OfferMaterial).LoadSynchronous());
+	Lamps->SetState(StateIndicatorMapping::ForState(States->GetState()));
 }

@@ -102,6 +102,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<TObjectPtr<ALevelDoor>> SecretDoors;
 
+	/** Given out once the first fight is won. */
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<FLevelArenaReward> Rewards;
 
@@ -157,7 +158,8 @@ private:
 	void FinishFight();
 	/** The fight seals / releases the doors and the objects. */
 	void SetSealed(bool bSealed);
-	void ActivateRewards();
+	/** Its own rewards await the won first fight (TileStates R24). */
+	void LinkRewards();
 
 	UPROPERTY(VisibleAnywhere, Category = "Arena")
 	TObjectPtr<ULevelStateComponent> ClearedPower;

@@ -172,7 +172,7 @@
   `TypicalShooter.TileStates.TriggerBeam`
 - [x] 6a. Выход: состояния, ожидание игроков, лампы (R16–R19) — тест: `TypicalShooter.TileStates.Exit`
 - [x] 6b. Бонусный лифт как цепочка питания (R20–R22) — тест: `TypicalShooter.TileStates.BonusElevator`
-- [ ] 6c. Предложение магазина и точка награды (R23, R24) — тест: `TypicalShooter.TileStates.ShopAndReward`
+- [x] 6c. Предложение магазина и точка награды (R23, R24) — тест: `TypicalShooter.TileStates.ShopAndReward`
 - [ ] 7. Выбор тайлов по состояниям и проверка стиля (R13) — тест: `TypicalShooter.TileStates.Pick`
 - [ ] 8. Редкость по доступности вместо `FLevelRarityStepParams` (R14, R15) — тест: `TypicalShooter.TileStates.Rarity`
 - [ ] 9. Порядок генерации: рабочий уровень и основной маршрут (R25, R26, R30) — тест: `TypicalShooter.TileStates.Gen.Route`
@@ -227,6 +227,9 @@
 ===
 - `TypicalShooter.TileStates.BonusElevator.Chain` — питание по цепочке, дверь открыта весь бой, босс ждёт свободной арены,
   награда один раз; `.ShaftRoom` — бой в комнате у двери шахты запечатывает её выход.
+- **Предложение магазина** (`Shop/LevelShopOffer.h`): `IsSold` — это «Готова» его состояния; оплата снимает `SetNeedsPower`.
+- **Точка награды**: награды арены питает её `ClearedPower` (`ALevelArena::LinkRewards`), улучшенную — головоломка; выдача
+  одна (`GiveWhenPowered`), контейнер остаётся и без питания.
 
 Что есть сейчас и будет заменено:
 - `ALevelDoor` (`LevelGen/Rooms/LevelDoor.h`): роль `ELevelDoorState` и флаги `bArenaLocked`, `bUnsealed`, `bDestructible`.
@@ -248,6 +251,7 @@
 - `TypicalShooter.TileStates.PowerLamps` — лампы на стороне источника, механизм — одна лампа, без источников ряда нет.
 - `TypicalShooter.TileStates.TriggerBeam` — лазер от триггера к его лампе, гаснет сам, при сбросе и до привязки его нет.
 - `TypicalShooter.TileStates.Exit` — готов без источника, бой запечатывает, источник босса, ожидание игроков не меняет состояние.
+- `TypicalShooter.TileStates.ShopAndReward.Offer` / `.RewardPoint` — оплата и зачистка как питание, выдача один раз.
 
 ## Ограничения и грабли
 - Подиумы и ядра с точками награды не реплицируются, поэтому их источники реплицирует сборщик

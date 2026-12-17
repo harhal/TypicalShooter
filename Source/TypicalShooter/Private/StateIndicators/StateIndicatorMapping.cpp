@@ -16,11 +16,6 @@ EStateIndicator StateIndicatorMapping::ForDoor(const ETileState State, const boo
 	return State == ETileState::Ready && bStaysOpen ? EStateIndicator::Hidden : ForState(State);
 }
 
-EStateIndicator StateIndicatorMapping::ForShopOffer(const bool bSold)
-{
-	return bSold ? EStateIndicator::Working : EStateIndicator::NoPower;
-}
-
 EStateIndicator StateIndicatorMapping::ForExit(const ETileState State, const bool bWaiting)
 {
 	return State == ETileState::Ready && bWaiting ? EStateIndicator::Waiting : ForState(State);

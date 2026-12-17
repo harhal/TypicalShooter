@@ -11,6 +11,7 @@
 class UMaterialInterface;
 class UStaticMeshComponent;
 class UStateIndicatorComponent;
+class ULevelStateComponent;
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelShopOffer : public AItemsContainer
@@ -20,6 +21,7 @@ class TYPICALSHOOTER_API ALevelShopOffer : public AItemsContainer
 public:
 	ALevelShopOffer(const FObjectInitializer& ObjectInitializer);
 
+	virtual void PostInitializeComponents() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Server, before FinishSpawning. */
@@ -36,7 +38,10 @@ public:
 	TSoftObjectPtr<UMaterialInterface> SoldMaterial;
 
 	UFUNCTION(BlueprintPure, Category = "Shop")
-	bool IsSold() const { return bSold; }
+	bool IsSold() const;
+
+	/** Awaits power until the price is paid, then ready for good (TileStates R23). */
+	ULevelStateComponent* GetStates() const { return States; }
 
 	/** Lamp row over the body (StateIndicators R6). */
 	UStateIndicatorComponent* GetIndicator() const { return Lamps; }
@@ -56,8 +61,6 @@ private:
 	/** Server: takes the price and puts the goods once the junk inside pays it. */
 	void TrySell();
 
-	UFUNCTION()
-	void OnRep_Sold();
 	void UpdateBody();
 
 	UPROPERTY(VisibleAnywhere, Category = "Shop")
@@ -66,6 +69,9 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Shop")
 	TObjectPtr<UStateIndicatorComponent> Lamps;
 
+	UPROPERTY(VisibleAnywhere, Category = "Shop")
+	TObjectPtr<ULevelStateComponent> States;
+
 	FInventoryItemManifest Goods;
 
 	UPROPERTY(Replicated)
@@ -73,9 +79,6 @@ private:
 
 	UPROPERTY(Replicated)
 	FText GoodsName;
-
-	UPROPERTY(ReplicatedUsing = OnRep_Sold)
-	bool bSold = false;
 
 	FSimpleMulticastDelegate CaptionChanged;
 };

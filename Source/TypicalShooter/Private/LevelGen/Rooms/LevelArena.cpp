@@ -21,11 +21,15 @@ ALevelArena::ALevelArena()
 void ALevelArena::BeginPlay()
 {
 	Super::BeginPlay();
-	if (HasAuthority() && bOnlyFollowUps)
+	if (!HasAuthority())
+	{
+		return;
+	}
+	LinkRewards();
+	if (bOnlyFollowUps)
 	{
 		State = ELevelArenaState::Cleared;
 		ClearedPower->SetPowering(true);
-		ActivateRewards();
 	}
 }
 
@@ -119,7 +123,6 @@ void ALevelArena::FinishFight()
 	ClearedPower->SetPowering(true);
 	if (bFirst)
 	{
-		ActivateRewards();
 		for (ALevelDoor* Door : SecretDoors)
 		{
 			if (IsValid(Door))
@@ -150,11 +153,15 @@ void ALevelArena::SetSealed(const bool bSealed)
 	}
 }
 
-void ALevelArena::ActivateRewards()
+void ALevelArena::LinkRewards()
 {
 	for (const FLevelArenaReward& Reward : Rewards)
 	{
-		ActivateReward(Reward);
+		if (Reward.Point)
+		{
+			Reward.Point->GetStates().AddSource(ClearedPower);
+			GiveWhenPowered(Reward);
+		}
 	}
 }
 

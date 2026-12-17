@@ -70,7 +70,7 @@ namespace StateIndicatorsFlowTest
 		}
 		if (const ALevelShopOffer* Offer = Cast<ALevelShopOffer>(&Actor))
 		{
-			return StateIndicatorMapping::ForShopOffer(Offer->IsSold());
+			return StateIndicatorMapping::ForState(Offer->GetStates()->GetState());
 		}
 		if (const ALevelExit* Exit = Cast<ALevelExit>(&Actor))
 		{
