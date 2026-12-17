@@ -86,8 +86,8 @@ bool FEnemiesTypesSummonerRitualTest::RunTest(const FString& Parameters)
 	S.Summoner->UpdateAttack(S.Target, true);
 	TestTrue(TEXT("A ritual"), S.Summoner->IsInRitual());
 	TestTrue(TEXT("Telegraphed"), S.Summoner->GetTelegraph()->GetKind() == EEnemyTelegraphKind::Ritual);
-	const AEnemyHazardZone* Circle = S.Summoner->GetRitualCircle();
-	TestTrue(TEXT("A circle on the floor"), Circle && FVector::Dist2D(Circle->GetActorLocation(), S.Summoner->GetActorLocation()) < 5.f);
+	const TWeakObjectPtr<const AEnemyHazardZone> Circle = S.Summoner->GetRitualCircle();
+	TestTrue(TEXT("A circle on the floor"), Circle.IsValid() && FVector::Dist2D(Circle->GetActorLocation(), S.Summoner->GetActorLocation()) < 5.f);
 	TestTrue(TEXT("Stands still"), S.Summoner->IsAttackLocked());
 	F.Tick(S.Summoner->RitualTime * 0.8f);
 	TestEqual(TEXT("Nobody yet"), S.Summoned.Num(), 0);
@@ -102,7 +102,7 @@ bool FEnemiesTypesSummonerRitualTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("In the group"), Minion && F.World->GetSubsystem<UEnemyDirectorSubsystem>()->GetEnemies().Contains(Minion));
 	}
 	TestFalse(TEXT("Ritual over"), S.Summoner->IsInRitual());
-	TestFalse(TEXT("The circle is gone"), IsValid(Circle));
+	TestFalse(TEXT("The circle is gone"), Circle.IsValid());
 	return true;
 }
 

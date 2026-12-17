@@ -18,7 +18,7 @@ namespace EnemiesTypesKamikazeDashTest
 	/** An active drone flying near a target 450 cm away (inside dash reach). */
 	struct FScene
 	{
-		AEnemyImpDrone* Drone = nullptr;
+		TWeakObjectPtr<AEnemyImpDrone> Drone; // destroyed by its blast
 		ACharacter* Target = nullptr;
 		USimpleDamageReceiverComponent* Receiver = nullptr;
 
@@ -67,7 +67,7 @@ bool FEnemiesTypesKamikazeDashHitsTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
 	const EnemiesTypesKamikazeDashTest::FScene S(F);
-	AEnemyImpDrone* Drone = S.Drone;
+	const TWeakObjectPtr<AEnemyImpDrone> Drone = S.Drone;
 	Drone->UpdateAttack(S.Target, true);
 	TestEqual(TEXT("Dash mode"), Drone->GetMode(), EImpDroneMode::Dash);
 	TestTrue(TEXT("Hovers with a sign"), Drone->GetTelegraph()->GetKind() == EEnemyTelegraphKind::WindUp);
@@ -89,7 +89,7 @@ bool FEnemiesTypesKamikazeDashHitsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Not yet: time to run"), S.TargetLost(), 0.f, 0.01f);
 	F.Tick(Drone->FuseTime + 0.1f);
 	TestTrue(TEXT("Exploded on the player"), S.TargetLost() > 0.f);
-	TestTrue(TEXT("Gone with it"), !IsValid(Drone) || Drone->IsDead());
+	TestTrue(TEXT("Gone with it"), !Drone.IsValid() || Drone->IsDead());
 	return true;
 }
 
@@ -103,7 +103,7 @@ bool FEnemiesTypesKamikazeDashDodgeTest::RunTest(const FString& Parameters)
 	// The dash goes for where the player stood; the player steps well aside.
 	S.Target->SetActorLocation(S.Target->GetActorLocation() + FVector(0.f, S.Drone->ExplosionRadius + 300.f, 0.f));
 	F.Tick(S.Drone->MaxDashTime + S.Drone->FuseTime + 0.3f);
-	TestTrue(TEXT("It blew up anyway"), !IsValid(S.Drone) || S.Drone->IsDead());
+	TestTrue(TEXT("It blew up anyway"), !S.Drone.IsValid() || S.Drone->IsDead());
 	TestEqual(TEXT("Out of the blast"), S.TargetLost(), 0.f, 0.01f);
 	return true;
 }
