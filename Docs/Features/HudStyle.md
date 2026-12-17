@@ -126,7 +126,7 @@
   привязываются к целым физическим пикселям (`PixelCrosshair::SnapToPixels`, не меньше пикселя).
   Вокруг центра прицел рисует хитмаркеры (`PixelHitMarker`, `ShowHitMarker`): `UCrosshairWidget` — `UPawnHudWidget`,
   следит за `UHitMarkerComponent` пешки (см. `EnemyTactics.md`, R26).
-- Тексты в UMG-блюпринтах (`BP_InteractionItem`, `BP_KeyHint`, `BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo`)
+- Тексты в UMG-блюпринтах (`BP_InteractionItem`, `BP_KeyHint`; экран инвентаря собран в C++ и берёт стиль сам)
   красит шаг коммандлета [`HudWidgetRestyle`](../../Source/TypicalShooter/Private/UI/Style/HudWidgetRestyle.h)
   (`HudTextStyle::Apply` = роль шрифта + цвет палитры): явные правила (заголовки панелей и `KeyText` — Heading, клавиша —
   золотом), текст внутри кнопки — Body / Interactive, остальное — Body / Text. После смены стиля — перезапустить
@@ -136,9 +136,8 @@
   [`HudStyle::FrameBrush(EHudColor)`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h) — 9-slice (`FrameSlice` 4 из
   `FrameSize` 12, масштаб `FrameScale` 2), с тинтом Frame заливка выходит близкой к Panel. Импорт — `T_UI_Frame`
   (Nearest, без мипов, группа UI, UserInterface2D), путь — `UHudStyleSettings::FrameTexture`.
-- Где рамка: счётчики здоровья / боеприпасов (свой `SBorder`, `FramePadding`); корни `BP_InventoryGrid`,
-  `BP_ContainerGrid`, `BP_ItemInfo` обёрнуты коммандлетом в `UBorder` `HudFrame` (тинт Frame); все кнопки этих BP —
-  рамка Frame, при наведении / нажатии — Interactive; клавиша в `BP_KeyHint` — всегда Interactive.
+- Где рамка: счётчики здоровья / боеприпасов (свой `SBorder`, `FramePadding`); превью персонажа и кнопка
+  Take all на экране инвентаря (`HudStyle::ButtonStyle`: рамка Frame, при наведении / нажатии — Interactive); клавиша в `BP_KeyHint` — всегда Interactive.
 - Сетка инвентаря: под каждой ячейкой — «печать» `T_UI_CellSeal` (28×32 pointy-top гекс: контур, 6 «заклёпок» в
   углах, полый ромб в центре; тоже из `Generate-HudTextures.ps1`), путь — `UHudStyleSettings::CellTexture`, кисть —
   `HudStyle::CellBrush()`. Цвета ячеек и подсветок — `HudColors::ForGrid()` (ячейка Frame, наведение — бледный Text,

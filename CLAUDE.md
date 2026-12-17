@@ -480,7 +480,7 @@ feature's doc and updated as they change; finished features are merged into `mai
 - Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
   `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
 
-## Current state (as of 2026-12-10)
+## Current state (as of 2026-12-17)
 
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has

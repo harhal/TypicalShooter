@@ -7,7 +7,7 @@
 ## Что это
 Экран с сеткой инвентаря игрока, а вокруг неё — описание предмета, персонаж и его статы, открытый контейнер.
 
-## Переработка экрана (ветка `feature/inventory-screen-rework`)
+## Переработка экрана (2026-12-17, влита в `main`)
 
 ### Требования
 - R-S1. **Раскладка** (1920×1080): сетка игрока по центру во всю высоту экрана; панели стоят по углам и заходят в
@@ -121,7 +121,7 @@
   (любой класс `AItemsContainer`, в т. ч. предложения магазина), на экране появляются панель контейнера и Take all;
   выход из радиуса закрывает только контейнер ([Interaction.md](Interaction.md)).
 - После каждого открытия/закрытия контроллер сообщает подсистеме UI список навигируемых сеток
-  (`UpdateNavigableContainers`: инвентарь пешки, затем контейнер).
+  (`UpdateNavigableContainers`: контейнер, затем инвентарь пешки — слева направо, как на экране).
 - Лог: `LogTypicalShooter: Opened/Closed inventory|items container`.
 
 ### Экран
@@ -147,8 +147,8 @@
   (пока открыт инвентарь, приоритет `InventoryIMCPriority` = 1). Клавиатурные Tab/E — в ассете `IMC_Default`. После
   правки таблицы — перезапустить коммандлет.
 - **Переназначение** (I2): включены Enhanced Input User Settings (`bEnableUserSettings` в `DefaultInput.ini`). Простые
-  действия таблицы с `bPlayerMappable` (огонь, граната, щит, спринт, перезарядка; в инвентаре — выбор, взять, взять всё,
-  поворот) получают в ассете `UPlayerMappableKeySettings` (имя = имя ассета без `IA_`, название и группа для экрана).
+  действия таблицы с `bPlayerMappable` (огонь, граната, щит, спринт, перезарядка; в инвентаре — выбор, перекинуть, взять всё,
+  поворот, уничтожить) получают в ассете `UPlayerMappableKeySettings` (имя = имя ассета без `IA_`, название и группа для экрана).
   Оси (курсор, смена сетки, выбор цели) и шаблонные Tab / E не переназначаются. Контроллер регистрирует все контексты в
   настройках (`GameInputBindings::RegisterContexts`), так что ключи игрока действуют и в контексте инвентаря.
   [`GameInputBindings`](../../Source/TypicalShooter/Public/Input/GameInputBindings.h): `GetKeyboardBindings` (действие,
@@ -198,7 +198,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   из `FLootOrigin_ItemFragment`) → `IInventoryItem_View::SetRarity`. `SInventoryGridItem` рисует гекс-рамку цветом
   редкости; `SInventoryItemInfo` красит имя и показывает строку с названием редкости. Без редкости — как раньше.
 - Сетка контейнера: `UInventoryGridWidget` с `bShowOpenedContainer` сама создаёт презентер открытого контейнера.
-- Инфо-панель фиксированной ширины (`UInventoryItemInfoWidget::InfoWidth` = 320): имя и описание переносятся по ней
+- Инфо-панель фиксированной ширины (`UInventoryItemInfoWidget::InfoWidth`, на экране инвентаря 300): имя и описание переносятся по ней
   (`WrapTextAt`), панель не растёт и не обрезается (тест `TypicalShooter.HudStyle.ItemInfoWraps`).
 
 Код: [`Source/TypicalShooter/Public/UI/`](../../Source/TypicalShooter/Public/UI/),
@@ -217,7 +217,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   ожидающей строке переназначает перезарядку по-настоящему, сброс, F1 закрывает. В рендерящем редакторе сохраняет
   `Saved/Screenshots/WindowsEditor/InputRebindScreen.png`.
 - `TypicalShooter.Input.Rebind` (PIE, I2) — перезарядка R → T: в раскладке T вместо R, геймпадная клавиша осталась,
-  «взять» в инвентаре осталась на R, T сохранена в слоте; отказ для геймпадной клавиши и неназначаемого действия;
+  «перекинуть» в инвентаре осталась на E, T сохранена в слоте; отказ для геймпадной клавиши и неназначаемого действия;
   сброс возвращает R (и в сохранении). Тест оставляет сохранёнными стандартные клавиши.
 - `TypicalShooter.Inventory.UI.*` — презентер + Slate-сетка без окна: hover/click, drag & drop внутри и между
   сетками (ниже слоя событий Slate), панель описания, подсистема выбора.
@@ -232,7 +232,8 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 - `TypicalShooter.Inventory.UI.ScreenParts` / `KeysAfterButtonClick` / `DestroyFill` — части экрана, кнопка без фокуса, уровень
   заполнения ячейки.
 - `TypicalShooter.Inventory.UI.KeyHints` — клавиши по устройству, команды контейнера только с контейнером.
-- `TypicalShooter.Inventory.ScreenFlow` (PIE) — сетка не двигается с контейнером и без, с закрытыми и открытыми кольцами;
+- `TypicalShooter.Inventory.ScreenFlow` (PIE) — сетка не двигается с контейнером и без, с закрытыми и открытыми кольцами,
+  удержание Delete заполняет ячейку;
   в рендерящем редакторе сохраняет `InventoryScreen_*.png` (и `*_1080.png` — экран отдельно в 1920×1080).
 - `TypicalShooter.Inventory.UIFlow` (PIE, [InventoryUIFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp)):
   клавиши подаются через `UGameViewportClient::InputKey` (Enhanced Input проверяется, фокус ОС → Slate — нет).
@@ -251,6 +252,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 ## Открытые задачи
 - [ ] Апгрейд вместимости (`SetGridRadius`) — фича вне этого экрана.
 - [ ] Контекстное меню предмета (повернуть, уничтожить, …) — отдельная фича, см. [энергосеть](ItemPowerGrid.md).
+- [ ] Удалить старые блюпринты экрана и ассеты Handjet ([ContentCleanup](../ContentCleanup.md)).
 - [ ] Проверить по сети уничтожение предмета и смену радиуса.
 - [ ] Переназначение геймпада; переназначение осей и Tab / E.
 - [ ] Предупреждать о клавише, уже занятой другим действием той же группы.

@@ -12,7 +12,7 @@
 - `UHhGridFunctions::MakeHexAxialCoordFromSpiral(n)` — n-я клетка спирали от центра; раскладка
   предметов в [контейнерах](ItemsContainer.md). Также `GetHexSpiralLength(r)`, `HexAxialCoordToPoint`.
 - `SHhGridPanel` / `UHhGridPanelWidget` — панель, раскладывающая детей по гексам: основа `SInventoryGrid`
-  и фоновых клеток в `BP_ContainerGrid` / `BP_InventoryGrid` ([InventoryUI.md](InventoryUI.md)).
+  (и клеток, и предметов) ([InventoryUI.md](InventoryUI.md)).
 
 ## Как менять
 Изменения плагина — два коммита: сначала внутри сабмодуля (и push), затем указатель сабмодуля здесь
