@@ -140,9 +140,11 @@ bool FEnemiesTypesKamikazeDeathFuseTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("So is an enemy in the radius"), Ally->GetHealth()->GetHealth() < Ally->GetHealth()->GetMaxHealth());
 	TestEqual(TEXT("Not one outside it"), FarAlly->GetHealth()->GetHealth(), FarAlly->GetHealth()->GetMaxHealth());
 	const float Lost = S.TargetLost();
+	// Weak: the world's tick may collect the destroyed drone.
+	const TWeakObjectPtr<AActor> Drone = S.Drone;
 	F.Tick(1.f);
 	TestEqual(TEXT("One explosion"), S.TargetLost(), Lost, 0.01f);
-	TestFalse(TEXT("The drone is gone"), IsValid(S.Drone));
+	TestFalse(TEXT("The drone is gone"), Drone.IsValid());
 	return true;
 }
 
