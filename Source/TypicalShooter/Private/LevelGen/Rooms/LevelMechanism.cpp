@@ -4,8 +4,8 @@
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "Materials/MaterialInterface.h"
-#include "Net/UnrealNetwork.h"
 #include "PowerGrid/PowerSourceResource.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
@@ -25,25 +25,25 @@ ALevelMechanism::ALevelMechanism(const FObjectInitializer& ObjectInitializer)
 		RootComponent = SphereCollision;
 	}
 	Body->SetupAttachment(RootComponent);
+	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
+	States->SupportedStates = TileStates::MakeStates({ETileState::Broken, ETileState::Sealed, ETileState::AwaitingPower});
+	States->Effort = 3;
 	// Over the body (top at 120 cm).
 	Lamps = CreateDefaultSubobject<UStateIndicatorComponent>(TEXT("Lamps"));
 	Lamps->SetupAttachment(RootComponent);
 	Lamps->SetRelativeLocation(FVector(0.f, 0.f, 145.f));
 	InventoryComponent->SetGridRadius(1);
 	DisplayName = NSLOCTEXT("TypicalShooter", "LevelMechanismName", "Mechanism");
-	InactiveMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
-	ActiveMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
-}
-
-void ALevelMechanism::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(ALevelMechanism, bActive);
+	IdleMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
+	PoweringMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_DefaultColorway.MI_DefaultColorway")));
 }
 
 void ALevelMechanism::BeginPlay()
 {
 	Super::BeginPlay();
+	auto Update = [this](ULevelStateComponent*) { UpdateBody(); };
+	States->GetStateChangedDelegate().AddWeakLambda(this, Update);
+	States->GetPoweringChangedDelegate().AddWeakLambda(this, Update);
 	UpdateBody();
 	if (HasAuthority())
 	{
@@ -54,20 +54,19 @@ void ALevelMechanism::BeginPlay()
 
 void ALevelMechanism::Refresh()
 {
-	const bool bNow = PowerSourceResource::FindItems(*InventoryComponent, Resource, ResourceCount).Num() >= ResourceCount;
-	if (bNow != bActive)
-	{
-		bActive = bNow;
-		UpdateBody();
-		ActiveChanged.Broadcast(this);
-	}
+	States->SetPowering(PowerSourceResource::FindItems(*InventoryComponent, Resource, ResourceCount).Num() >= ResourceCount);
+}
+
+bool ALevelMechanism::IsPowering() const
+{
+	return States->IsPowering();
 }
 
 FText ALevelMechanism::GetInteractionName_Implementation() const
 {
-	if (bActive)
+	if (IsPowering())
 	{
-		return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismActive", "{0} · active"), DisplayName);
+		return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismPowering", "{0} · powering"), DisplayName);
 	}
 	const FText What = Resource == EPowerSourceRefill::Battery
 		? NSLOCTEXT("TypicalShooter", "LevelMechanismBattery", "a charged battery")
@@ -75,13 +74,8 @@ FText ALevelMechanism::GetInteractionName_Implementation() const
 	return FText::Format(NSLOCTEXT("TypicalShooter", "LevelMechanismNeeds", "{0} · needs {1}"), DisplayName, What);
 }
 
-void ALevelMechanism::OnRep_Active()
-{
-	UpdateBody();
-}
-
 void ALevelMechanism::UpdateBody()
 {
-	Body->SetMaterial(0, (bActive ? ActiveMaterial : InactiveMaterial).LoadSynchronous());
-	Lamps->SetState(StateIndicatorMapping::ForMechanism(bActive));
+	Body->SetMaterial(0, (IsPowering() ? PoweringMaterial : IdleMaterial).LoadSynchronous());
+	Lamps->SetState(StateIndicatorMapping::ForState(States->GetState()));
 }

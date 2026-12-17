@@ -31,7 +31,7 @@
 - R5. Сопоставление объект → состояние (чистые функции):
   - дверь — по своему состоянию ([TileStates](TileStates.md)): «Готова» → Working (а если она остаётся открытой — Hidden),
     «Запечатана» → Fight, «Ждёт питания» → NoPower (в том числе стена комнаты с наградой и дверь бонусного лифта), «Сломана» → Broken;
-  - механизм: активен → Working, нет ресурса → NoPower;
+  - механизм — по своему состоянию, как дверь; пустой механизм без своего источника «Готова» → Working;
   - предложение магазина: ждёт оплату → NoPower, продано → Working;
   - выход: закрыт (волны не зачищены) → Fight, открыт → Working, использован и ждёт всех игроков в кабине → NoPower;
   - бонусный лифт: Waiting (головоломка не решена) → Hidden (виден ряд прогресса), Arriving (кабина везёт босса) → Working, Launched → Fight,
@@ -69,7 +69,7 @@
   `EArenaLampState`, как у головоломок), `GetColor` (роль `EHudColor`), `IsLit(State, Index, Time)` (мигание Fight с
   `FightInterval`, сбой Broken на `GlitchLength` в начале каждого `GlitchPeriod`), `IsAnimated` (нужен ли тик).
 - `StateIndicators/StateIndicatorMapping.h` — чистые правила R5: `ForState` / `ForDoor(состояние, остаётся открытой)`,
-  `ForMechanism`, `ForShopOffer`, `ForExit`, `ForBonusElevator`. Объект вызывает их от своих реплицируемых свойств.
+  `ForShopOffer`, `ForExit`, `ForBonusElevator`. Объект вызывает их от своих реплицируемых свойств.
 - `StateIndicators/StateIndicatorComponent.h` — `UStateIndicatorComponent` (scene component, не реплицируется):
   `SetState` раскладывает лампы-кубы вдоль своей оси Y (`LampSpacing`, `LampScale`, без коллизии и теней; лишние
   скрываются и переиспользуются), каждой — свой MID от `LampMaterial` (по умолчанию `MI_LevelTheme_Lit`): горящая —

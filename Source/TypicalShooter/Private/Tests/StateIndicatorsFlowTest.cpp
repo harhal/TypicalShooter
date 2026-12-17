@@ -64,7 +64,7 @@ namespace StateIndicatorsFlowTest
 		}
 		if (const ALevelMechanism* Mechanism = Cast<ALevelMechanism>(&Actor))
 		{
-			return StateIndicatorMapping::ForMechanism(Mechanism->IsActive());
+			return StateIndicatorMapping::ForState(Mechanism->GetStates()->GetState());
 		}
 		if (const ALevelShopOffer* Offer = Cast<ALevelShopOffer>(&Actor))
 		{
@@ -304,9 +304,12 @@ bool FStateIndicatorsFlowTest::RunTest(const FString& Parameters)
 	}));
 	Screenshot(State, TEXT("StateIndicatorsFlow_Shop"));
 
-	WaitUntil(this, State, TEXT("Unsealed and locked on the server, the client's doors follow"), 5.0, [State]()
+	WaitUntil(this, State, TEXT("Powered and locked on the server, the client's doors follow"), 5.0, [State]()
 	{
-		State->MechanismDoor->Unseal();
+		for (ULevelStateComponent* Source : State->MechanismDoor->GetStates()->GetSources())
+		{
+			Source->SetPowering(true);
+		}
 		State->ArenaDoor->SetArenaLocked(true);
 		const ALevelDoor* Mechanism = FState::OnClient(State->MechanismDoor.Get());
 		const ALevelDoor* Arena = FState::OnClient(State->ArenaDoor.Get());

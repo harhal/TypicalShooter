@@ -6,6 +6,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelSlots.h"
 #include "TypicalShooter.h"
@@ -114,20 +115,10 @@ ALevelMechanism* ALevelRoomsBuilder::SpawnMechanism(const int32 Index)
 	const FTransform Transform = MechanismPlaces[Index];
 	ALevelMechanism* Mechanism = GetWorld()->SpawnActorDeferred<ALevelMechanism>(Class, Transform, this);
 	Mechanism->FinishSpawning(Transform);
-	Mechanism->GetActiveChangedDelegate().AddUObject(this, &ALevelRoomsBuilder::OnMechanismChanged);
-	return Mechanism;
-}
-
-void ALevelRoomsBuilder::OnMechanismChanged(ALevelMechanism* Mechanism)
-{
-	const int32 Index = Mechanisms.IndexOfByKey(Mechanism);
-	if (!Mechanism->IsActive() || !Layout.Mechanisms.IsValidIndex(Index))
-	{
-		return;
-	}
 	const int32 Door = Layout.Mechanisms[Index].Door;
 	if (Doors.IsValidIndex(Door) && IsValid(Doors[Door]))
 	{
-		Doors[Door]->Unseal();
+		Doors[Door]->GetStates()->AddSource(Mechanism->GetStates());
 	}
+	return Mechanism;
 }

@@ -6,6 +6,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "GameFramework/Pawn.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "Loot/LootTable.h"
 
@@ -59,7 +60,7 @@ bool ALevelArena::StartFight(const TArray<FEnemyWave>& InWaves, const FVector* S
 		return false;
 	}
 	State = ELevelArenaState::Fighting;
-	SetDoorsLocked(true);
+	SetSealed(true);
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: fight %d starts (%d waves)"), *GetName(), FightsOver + 1, InWaves.Num());
 	if (!AEnemyWaveSpawner::AreWavesEnabled())
 	{
@@ -109,7 +110,7 @@ void ALevelArena::FinishFight()
 		Spawner->Destroy();
 	}
 	Spawner = nullptr;
-	SetDoorsLocked(false);
+	SetSealed(false);
 	const bool bFirst = FightsOver == 0 && !bOnlyFollowUps;
 	++FightsOver;
 	State = ELevelArenaState::Cleared;
@@ -128,13 +129,20 @@ void ALevelArena::FinishFight()
 	FightOver.Broadcast(this);
 }
 
-void ALevelArena::SetDoorsLocked(const bool bLocked)
+void ALevelArena::SetSealed(const bool bSealed)
 {
 	for (ALevelDoor* Door : Doors)
 	{
 		if (IsValid(Door))
 		{
-			Door->SetArenaLocked(bLocked);
+			Door->SetArenaLocked(bSealed);
+		}
+	}
+	for (ULevelStateComponent* Object : Objects)
+	{
+		if (IsValid(Object))
+		{
+			Object->SetFight(bSealed);
 		}
 	}
 }

@@ -249,11 +249,10 @@ private:
 	FTransform GetCoverTransform(int32 Index) const;
 	/** Server: the shop's offers (LevelStructures R9). */
 	void SetUpShop();
-	/** Mechanisms on their spots (R12); a door mechanism unseals its door. */
+	/** Mechanisms on their spots (R12); a bypass mechanism powers its door. */
 	void SetUpMechanisms();
 	/** nullptr without its tile in the set (BiomeSettings R13), as for SpawnPuzzle and SpawnTrigger. */
 	ALevelMechanism* SpawnMechanism(int32 Index);
-	void OnMechanismChanged(ALevelMechanism* Mechanism);
 	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
 	void SetUpArenas();
 	/** A reward room's puzzle with no slots: its wall becomes destructible, no puzzle (LevelGenerationRules A8). */

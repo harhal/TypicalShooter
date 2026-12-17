@@ -4,6 +4,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/GameStateBase.h"
 #include "Net/UnrealNetwork.h"
@@ -47,7 +48,7 @@ void AArenaPuzzle::BeginPlay()
 		{
 			if (IsValid(Mechanism))
 			{
-				Mechanism->GetActiveChangedDelegate().AddWeakLambda(this, [this](ALevelMechanism*) { CountMechanisms(); });
+				Mechanism->GetStates()->GetPoweringChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*) { CountMechanisms(); });
 			}
 		}
 		if (IsValid(Arena))
@@ -131,7 +132,7 @@ void AArenaPuzzle::CountMechanisms()
 	{
 		return;
 	}
-	SetCounted(Mechanisms.FilterByPredicate([](const ALevelMechanism* Mechanism) { return IsValid(Mechanism) && Mechanism->IsActive(); }).Num());
+	SetCounted(Mechanisms.FilterByPredicate([](const ALevelMechanism* Mechanism) { return IsValid(Mechanism) && Mechanism->IsPowering(); }).Num());
 	if (Progress.Counted >= GetTriggerCount())
 	{
 		OnAllCounted();

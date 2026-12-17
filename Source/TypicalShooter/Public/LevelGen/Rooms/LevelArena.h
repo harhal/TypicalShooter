@@ -16,6 +16,7 @@ class AItemsContainer;
 class ULevelRewardPointComponent;
 class ALevelArena;
 class ALevelDoor;
+class ULevelStateComponent;
 class ULevelArenaStyle;
 class ULootTable;
 
@@ -93,6 +94,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<TObjectPtr<ALevelDoor>> Doors;
 
+	/** Other objects of its room a fight seals (TileStates R3): mechanisms, puzzle triggers. */
+	UPROPERTY(EditAnywhere, Category = "Arena")
+	TArray<TObjectPtr<ULevelStateComponent>> Objects;
+
 	/** Secret walls that open after the first fight. */
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<TObjectPtr<ALevelDoor>> SecretDoors;
@@ -144,7 +149,8 @@ protected:
 private:
 	void OnSpawnerCleared();
 	void FinishFight();
-	void SetDoorsLocked(bool bLocked);
+	/** The fight seals / releases the doors and the objects. */
+	void SetSealed(bool bSealed);
 	void ActivateRewards();
 
 	UPROPERTY(Transient)

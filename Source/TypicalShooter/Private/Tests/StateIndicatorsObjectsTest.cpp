@@ -8,6 +8,7 @@
 #include "ShootingTestFixture.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "PowerGrid/PowerSourceItems.h"
 #include "Shop/JunkItems.h"
 #include "Shop/LevelShopOffer.h"
@@ -30,10 +31,12 @@ bool FStateIndicatorsObjectsTest::RunTest(const FString& Parameters)
 	UWorld& World = *Fixture.World;
 
 	ALevelMechanism* Mechanism = World.SpawnActor<ALevelMechanism>(FVector(0.f, 0.f, 0.f), FRotator::ZeroRotator);
-	TestTrue(TEXT("An empty mechanism: no power"), Shows(Mechanism->GetIndicator(), S::NoPower));
+	TestTrue(TEXT("An empty mechanism can be used: working"), Shows(Mechanism->GetIndicator(), S::Working));
 	TestTrue(TEXT("The mechanism row is above its body"), Mechanism->GetIndicator() && Mechanism->GetIndicator()->GetRelativeLocation().Z > 120.f);
 	Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("A soul: working"), Shows(Mechanism->GetIndicator(), S::Working));
+	Mechanism->GetStates()->SetNeedsPower(true);
+	TestTrue(TEXT("Without its own power: no power"), Shows(Mechanism->GetIndicator(), S::NoPower));
 
 	const FTransform OfferAt(FVector(500.f, 0.f, 0.f));
 	ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(ALevelShopOffer::StaticClass(), OfferAt);

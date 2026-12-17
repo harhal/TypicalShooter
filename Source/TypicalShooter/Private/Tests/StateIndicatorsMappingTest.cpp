@@ -25,8 +25,8 @@ bool FStateIndicatorsMappingTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Broken door"), M::ForDoor(T::Broken, bStaysOpen), S::Broken);
 	}
 
-	TestEqual(TEXT("Active mechanism"), M::ForMechanism(true), S::Working);
-	TestEqual(TEXT("Mechanism without its resource"), M::ForMechanism(false), S::NoPower);
+	TestEqual(TEXT("A ready mechanism, empty or not"), M::ForState(T::Ready), S::Working);
+	TestEqual(TEXT("A mechanism without power"), M::ForState(T::AwaitingPower), S::NoPower);
 
 	TestEqual(TEXT("Offer waits for payment"), M::ForShopOffer(false), S::NoPower);
 	TestEqual(TEXT("Sold offer"), M::ForShopOffer(true), S::Working);

@@ -163,7 +163,7 @@
   [LevelGenerationRules](LevelGenerationRules.md) A7) Active — триггеры взведены → (все засчитаны) FollowUp — `Arena->StartFight(FollowUpWaves)`;
   если в арене уже идёт бой, ждёт его конца → (бой выигран) Solved, `GetSolvedDelegate`. Без продолжения — сразу Solved.
   На время: первый засчитанный триггер ставит `TimerEnd` (тик включается только на время таймера), истёк — все триггеры
-  `ResetTrigger`, счёт 0, остаётся Active. Механизмы считаются по `IsActive` (душа вложена до зачистки — засчитается при
+  `ResetTrigger`, счёт 0, остаётся Active. Механизмы считаются по `IsPowering` (душа вложена до зачистки — засчитается при
   активации; вынута — счёт падает). После «все засчитаны» триггеры разряжаются, решённая не сбрасывается.
 - **Лампочки** (`ArenaPuzzleLamps.h`): прогресс `FArenaPuzzleProgress` (состояние, засчитано, триггеров, есть ли
   продолжение, `TimeLimit`, `TimerEnd` во времени сервера — `AGameStateBase::GetServerWorldTimeSeconds`) реплицируется у

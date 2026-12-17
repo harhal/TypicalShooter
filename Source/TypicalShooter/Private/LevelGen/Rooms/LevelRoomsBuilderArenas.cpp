@@ -82,6 +82,13 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 			Arena->Doors.Add(Door);
 		}
 	}
+	for (int32 Index = 0; Index < Layout.Mechanisms.Num(); ++Index)
+	{
+		if (Layout.GetBlockAt(Layout.Mechanisms[Index].Cell) == Block && Mechanisms.IsValidIndex(Index) && Mechanisms[Index])
+		{
+			Arena->Objects.Add(Mechanisms[Index]->GetStates());
+		}
+	}
 	for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 	{
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];

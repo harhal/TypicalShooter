@@ -161,8 +161,10 @@ bool FLevelRoomsLockedDoorsTest::RunTest(const FString& Parameters)
 			It->IsA<ALevelMechanism>() || (Layout.Blocks.IsValidIndex(Block) && !Layout.Blocks[Block].IsCorridor()));
 	}
 	Actor->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
-	TestTrue(TEXT("The soul powers the mechanism"), Actor->IsActive());
-	TestTrue(TEXT("The mechanism unseals its door"), Door->GetStates()->IsPowered());
+	TestTrue(TEXT("The soul powers the mechanism"), Actor->IsPowering());
+	TestTrue(TEXT("The mechanism powers its door"), Door->GetStates()->IsPowered());
+	Actor->InventoryComponent->RemoveItem(FHhAxialCoord(0, 0));
+	TestFalse(TEXT("Without the soul the door awaits power again (TileStates R9)"), Door->GetStates()->IsPowered());
 
 	for (int32 Index = 0; Index < Layout.Doors.Num(); ++Index)
 	{
