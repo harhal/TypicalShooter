@@ -133,17 +133,23 @@ namespace RunFlowTest
 			return Player->TeleportTo(Spot, Facing);
 		}
 
-		/** The player on the first arena's first cell, looking across the arena. */
+		/** The player on the first arena's first cell with room (the seed is random: cover or a ramp may stand there), looking across it. */
 		bool EnterArena()
 		{
 			Arena = Builder->GetArenas()[0];
-			const FLevelRoomGeometry& Geometry = Builder->GetGeometry();
-			const FVector Spot = Geometry.GetCellLocation(Arena->Cells[0]);
 			const FVector Center = GetArenaCenter(*Arena);
-			const FVector Across = FVector(Center.X - Spot.X, Center.Y - Spot.Y, 0.0);
-			const float Yaw = Across.Size() > 100.0 ? Across.Rotation().Yaw : 0.f;
-			Controller->SetControlRotation(FRotator(-10.f, Yaw, 0.f));
-			return Player->TeleportTo(Spot + FVector(0.f, 0.f, 100.f), FRotator(0.f, Yaw, 0.f));
+			for (const FLevelCell& Cell : Arena->Cells)
+			{
+				const FVector Spot = Builder->GetGeometry().GetCellLocation(Cell);
+				const FVector Across = FVector(Center.X - Spot.X, Center.Y - Spot.Y, 0.0);
+				const float Yaw = Across.Size() > 100.0 ? Across.Rotation().Yaw : 0.f;
+				if (Player->TeleportTo(Spot + FVector(0.f, 0.f, 100.f), FRotator(0.f, Yaw, 0.f)))
+				{
+					Controller->SetControlRotation(FRotator(-10.f, Yaw, 0.f));
+					return true;
+				}
+			}
+			return false;
 		}
 
 		/** Live enemies of the world; false if any is not at the level's level or has no extra health. */
