@@ -55,11 +55,11 @@ namespace LevelSlotObjects
 	/** The native class an object of Kind must be: the actor the builder drives. */
 	TYPICALSHOOTER_API UClass* GetPrefabClass(ELevelSlotKind Kind);
 
-	/** Set has a usable object of Kind (an object, weight > 0). */
-	TYPICALSHOOTER_API bool HasObject(const ULevelTileSet& Set, ELevelSlotKind Kind);
+	/** Set has a usable object of Kind (an object, weight > 0) supporting States. */
+	TYPICALSHOOTER_API bool HasObject(const ULevelTileSet& Set, ELevelSlotKind Kind, int32 States = 0);
 
-	/** One of Set's objects of Kind by weight, from Seed (same seed, same object); nullptr if it has none. */
-	TYPICALSHOOTER_API const ULevelSlotObject* Pick(const ULevelTileSet& Set, ELevelSlotKind Kind, int32 Seed);
+	/** One of Set's objects of Kind supporting States (bits of ETileState, 0 = any) by weight, from Seed (same seed, same object); nullptr if it has none. */
+	TYPICALSHOOTER_API const ULevelSlotObject* Pick(const ULevelTileSet& Set, ELevelSlotKind Kind, int32 Seed, int32 States = 0);
 
 	/** Errors: no prefab, another actor's prefab, geometry too big for its slot. Measured in World. */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckInWorld(UWorld& World, const ULevelSlotObject& Object, const FLevelRoomGeometry& Geometry);

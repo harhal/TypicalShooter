@@ -12,6 +12,7 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelTileTestActors.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "Misc/DataValidation.h"
@@ -22,7 +23,8 @@ namespace LevelTilesStyleRolesTest
 	{
 		ULevelTile* Tile = NewObject<ULevelTile>();
 		Tile->Role = Role;
-		Tile->Prefab = AActor::StaticClass();
+		// Roles whose places need states (TileStates R13) have their own actors.
+		Tile->Prefab = Role == ELevelTileRole::Door || Role == ELevelTileRole::ShopOffer ? LevelTiles::GetPrefabClass(Role) : AActor::StaticClass();
 		Set.AddTile(Tile);
 	}
 
@@ -76,6 +78,7 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("A corridor hosts puzzles and mechanisms: ") + Name, HasError(LevelTileValidation::CheckStyle(*Corridor), *Name));
 		ULevelSlotObject* Object = NewObject<ULevelSlotObject>();
 		Object->Kind = Kind;
+		Object->Prefab = LevelSlotObjects::GetPrefabClass(Kind);
 		Set->AddSlotObject(Object);
 	}
 	TestEqual(TEXT("All the corridor's roles, no container: valid"), CountErrors(LevelTileValidation::CheckStyle(*Corridor)), 0);

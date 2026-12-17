@@ -19,7 +19,7 @@ UClass* ALevelRoomsBuilder::PickMechanism(const int32 Index)
 bool ALevelRoomsBuilder::FindDoorMechanismPlace(const FLevelMechanismSpot& Spot, FTransform& OutPlace)
 {
 	const FLevelDoor& Door = Layout.Doors[Spot.Door];
-	const UClass* Class = PickActorTile(ELevelTileRole::Door, GetDoorStyle(Door), Spot.Door);
+	const UClass* Class = PickDoor(Spot.Door);
 	if (!Class)
 	{
 		return false;

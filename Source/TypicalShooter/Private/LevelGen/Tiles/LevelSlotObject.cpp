@@ -3,6 +3,7 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
+#include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -35,16 +36,16 @@ UClass* LevelSlotObjects::GetPrefabClass(const ELevelSlotKind Kind)
 	}
 }
 
-bool LevelSlotObjects::HasObject(const ULevelTileSet& Set, const ELevelSlotKind Kind)
+bool LevelSlotObjects::HasObject(const ULevelTileSet& Set, const ELevelSlotKind Kind, const int32 States)
 {
-	return Pick(Set, Kind, 0) != nullptr;
+	return Pick(Set, Kind, 0, States) != nullptr;
 }
 
-const ULevelSlotObject* LevelSlotObjects::Pick(const ULevelTileSet& Set, const ELevelSlotKind Kind, const int32 Seed)
+const ULevelSlotObject* LevelSlotObjects::Pick(const ULevelTileSet& Set, const ELevelSlotKind Kind, const int32 Seed, const int32 States)
 {
-	const TArray<FLevelSlotObjectEntry> Candidates = Set.SlotObjects.FilterByPredicate([Kind](const FLevelSlotObjectEntry& Entry)
+	const TArray<FLevelSlotObjectEntry> Candidates = Set.SlotObjects.FilterByPredicate([Kind, States](const FLevelSlotObjectEntry& Entry)
 	{
-		return Entry.Object && Entry.Object->Kind == Kind && Entry.Weight > 0.f;
+		return Entry.Object && Entry.Object->Kind == Kind && Entry.Weight > 0.f && TileStateNeeds::IsMetBy(States, Entry.Object->Prefab);
 	});
 	float Total = 0.f;
 	for (const FLevelSlotObjectEntry& Candidate : Candidates)

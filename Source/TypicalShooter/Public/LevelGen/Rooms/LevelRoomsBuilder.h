@@ -198,9 +198,12 @@ private:
 	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed);
 	/**
 	 * Prefab of an actor tile (a door, an exit, a mechanism, a container...) from Style's set, null + ReportMissingTile without one.
-	 * Index = the actor's number among those of its role: the pick's seed.
+	 * Index = the actor's number among those of its role: the pick's seed. States: what its place needs (TileStateNeeds).
 	 */
-	UClass* PickActorTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style, int32 Index);
+	UClass* PickActorTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style, int32 Index, int32 States = 0);
+
+	/** A door's tile: its place needs the states its role and the fights beside it ask (TileStates R13). */
+	UClass* PickDoor(int32 Index);
 
 	/** Prefab of a slot object of Kind from Style's set (BiomeSettings R18), by weight from the level's seed and Index; null +
 	 *  a warning without one. */
@@ -219,7 +222,7 @@ private:
 	/** The set a door comes from: an arena's wins over its neighbour's, like its walls (BiomeSettings R13). */
 	const ULevelRoomStyle* GetDoorStyle(const FLevelDoor& Door) const;
 	/** Warns once per role and build: the style's set has no usable tile of Role, such pieces are left out (BiomeSettings R13). */
-	void ReportMissingTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style);
+	void ReportMissingTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style, int32 States = 0);
 	/** Adds the spawn points of a spawned point tile / core to its block. */
 	void AddSpawnPoints(int32 Block, const AActor& Piece);
 	/** The style of Block, null if it has none (or no such block). */
