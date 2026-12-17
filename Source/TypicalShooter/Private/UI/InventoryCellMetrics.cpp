@@ -26,6 +26,7 @@ float FInventoryCellMetrics::GetIconSize(const bool bOnPowerGrid) const
 FSlateFontInfo FInventoryCellMetrics::GetLabelFont() const
 {
 	FSlateFontInfo Font = HudStyle::Font(EHudFont::Tiny);
+	Font.TypefaceFontName = TEXT("Bold"); // the regular pixel face falls apart into rows when enlarged
 	Font.Size = FMath::Max(InventoryCellMetrics::MinFontSize, FMath::RoundToFloat(Font.Size * HexSize / InventoryCellMetrics::FontHexSize));
 	return Font;
 }
