@@ -108,6 +108,7 @@ bool FInteractionListWidgetTest::RunTest(const FString& Parameters)
 		State->Second->DisplayName = FText::GetEmpty();
 	}, 0.0f);
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	EnemyWavesTestGuard::RestoreEnemyWaves();
 	return true;
 }
 
