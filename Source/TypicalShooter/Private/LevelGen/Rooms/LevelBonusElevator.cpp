@@ -1,5 +1,6 @@
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 
+#include "EngineUtils.h"
 #include "ItemsContainer.h"
 #include "TypicalShooter.h"
 #include "Enemies/EnemyCharacter.h"
@@ -60,7 +61,6 @@ void ALevelBonusElevator::BeginPlay()
 void ALevelBonusElevator::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	// The arena was busy when the cab arrived.
 	Launch();
 }
 
@@ -85,8 +85,7 @@ void ALevelBonusElevator::CallCab()
 void ALevelBonusElevator::OnCabArrived()
 {
 	States->SetPowering(true);
-	Launch();
-	SetActorTickEnabled(!bBossOut);
+	SetActorTickEnabled(true);
 }
 
 TArray<FEnemyWave> ALevelBonusElevator::GetFightWaves() const
@@ -100,15 +99,36 @@ TArray<FEnemyWave> ALevelBonusElevator::GetFightWaves() const
 	return Waves;
 }
 
+bool ALevelBonusElevator::IsPlayerAtDoor() const
+{
+	if (IsValid(Door) && !Door->IsOpen())
+	{
+		return false;
+	}
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
+	{
+		const FLevelCell At = Geometry.FindCell(It->GetActorLocation());
+		if (!It->IsA<AEnemyCharacter>() && (At == Cell || Arena->Cells.Contains(At)))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 void ALevelBonusElevator::Launch()
 {
-	if (bBossOut || !IsValid(Arena) || Arena->IsFighting())
+	if (bBossOut || !IsValid(Arena) || Arena->IsFighting() || !IsPlayerAtDoor())
 	{
 		return;
 	}
 	bBossOut = true;
 	SetActorTickEnabled(false);
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss steps out of the cab"), *GetName());
+	if (IsValid(Door))
+	{
+		Door->SetHeldOpen(true);
+	}
 	const FVector CabFloor = IsValid(Cab) ? Cab->GetActorLocation() : GetActorLocation();
 	Arena->StartFight(GetFightWaves(), &CabFloor);
 }
@@ -123,6 +143,10 @@ void ALevelBonusElevator::OnArenaFightOver(ALevelArena* Over)
 
 void ALevelBonusElevator::OnBossBeaten()
 {
+	if (IsValid(Door))
+	{
+		Door->SetHeldOpen(false);
+	}
 	if (IsValid(Exit))
 	{
 		RewardContainer = Exit->GiveReward({LootTable, LootLevel, Reward.Quality, Reward.Seed,

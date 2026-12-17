@@ -85,6 +85,7 @@ void ALevelDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 	DOREPLIFETIME(ALevelDoor, State);
 	DOREPLIFETIME(ALevelDoor, bOpen);
 	DOREPLIFETIME(ALevelDoor, bDestructible);
+	DOREPLIFETIME(ALevelDoor, bHeldOpen);
 }
 
 void ALevelDoor::OnConstruction(const FTransform& Transform)
@@ -133,25 +134,33 @@ TArray<ULevelPowerLampsComponent*> ALevelDoor::GetPowerLamps() const
 void ALevelDoor::SetState(const ELevelDoorState InState)
 {
 	State = InState;
-	ApplyRole();
 	States->SetBroken(State == ELevelDoorState::Broken);
 	States->SetNeedsPower(State == ELevelDoorState::Mechanism || State == ELevelDoorState::Secret || State == ELevelDoorState::Elevator);
 	bOpen = State == ELevelDoorState::Open;
 	UpdateVisuals();
 }
 
-void ALevelDoor::ApplyRole()
+void ALevelDoor::SetHeldOpen(const bool bHeld)
 {
-	if (State == ELevelDoorState::Elevator)
+	if (bHeldOpen != bHeld)
 	{
-		// Shut during the boss fight it would cut the boss or the player off (TileStates R21a).
-		States->SupportedStates &= ~TileStates::MakeStates({ETileState::Sealed});
+		bHeldOpen = bHeld;
+		ApplyHeldOpen();
+		UpdateOpen();
+		UpdateVisuals();
 	}
+}
+
+void ALevelDoor::ApplyHeldOpen()
+{
+	const int32 Sealed = TileStates::MakeStates({ETileState::Sealed});
+	const int32 OfPrefab = GetClass()->GetDefaultObject<ALevelDoor>()->States->SupportedStates;
+	States->SupportedStates = bHeldOpen ? OfPrefab & ~Sealed : OfPrefab;
 }
 
 bool ALevelDoor::StaysOpen() const
 {
-	return State == ELevelDoorState::Open || State == ELevelDoorState::Secret || State == ELevelDoorState::Elevator;
+	return State == ELevelDoorState::Open || State == ELevelDoorState::Secret || bHeldOpen;
 }
 
 void ALevelDoor::SetArenaLocked(const bool bLocked)
@@ -240,7 +249,7 @@ bool ALevelDoor::IsDoorwayTaken() const
 
 void ALevelDoor::OnRep_Door()
 {
-	ApplyRole();
+	ApplyHeldOpen();
 	UpdateVisuals();
 }
 

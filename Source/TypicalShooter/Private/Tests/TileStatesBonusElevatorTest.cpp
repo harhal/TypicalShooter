@@ -1,5 +1,6 @@
 // Tests for the bonus elevator as a chain of power (TileStates R20-R22): its puzzle calls the cab, the arrived cab powers
-// the door, the beaten boss powers the exit; the door stays open in the boss fight, the exit is sealed by it.
+// the door, a player coming up to it lets the boss out, the beaten boss powers the exit; the door stays open in the boss
+// fight only, else it works like any other; the fight seals the exit.
 
 #include "Misc/AutomationTest.h"
 
@@ -10,6 +11,7 @@
 #include "RunBuildTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
+#include "GameFramework/DefaultPawn.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
@@ -61,6 +63,8 @@ bool FTileStatesBonusElevatorTest::RunTest(const FString& Parameters)
 	const FTransform At(FVector(800.f, 0.f, 0.f));
 	ALevelBonusElevator* Elevator = World.SpawnActorDeferred<ALevelBonusElevator>(ALevelBonusElevator::StaticClass(), At);
 	Elevator->Arena = Arena;
+	Elevator->Geometry = Arena->Geometry;
+	Elevator->Cell = Arena->Geometry.FindCell(At.GetLocation());
 	Elevator->Door = Door;
 	Elevator->Exit = Exit;
 	Elevator->BossClass = AEnemyCharacter::StaticClass();
@@ -77,20 +81,44 @@ bool FTileStatesBonusElevatorTest::RunTest(const FString& Parameters)
 	Arena->StartFight({Wave});
 	Puzzle->State->SetPowering(true);
 	TestTrue(TEXT("The arrived cab powers the door"), Elevator->GetStates()->IsPowering());
-	TestTrue(TEXT("An elevator's door is never sealed (R21a)"), Door->GetStates()->CanUse() && Door->IsOpen());
+	TestTrue(TEXT("A common fight seals it like any door (R21a)"), Door->IsArenaLocked() && !Door->IsOpen());
 	TestEqual(TEXT("The boss waits for the arena"), Arena->GetFightsOver(), 0);
 	WinFight(Fixture);
+	const FVector Far(-200.f, 0.f, 90.f);
+	const FVector AtDoor(150.f, 0.f, 90.f);
+	APawn* Player = World.SpawnActor<ADefaultPawn>(Far, FRotator::ZeroRotator);
+	Fixture.Tick(1.f);
+	TestTrue(TEXT("The arena is won: the door is ready, shut until a player comes (R21)"), Door->GetStates()->CanUse() && !Door->IsOpen());
+	TestTrue(TEXT("The boss waits for the player"), !Arena->IsFighting() && Arena->GetFightsOver() == 1);
+
+	Player->SetActorLocation(AtDoor);
 	Fixture.Tick(0.5f);
-	TestTrue(TEXT("Then it fights"), Arena->IsFighting() && Arena->GetFightsOver() == 1);
-	TestTrue(TEXT("The door stays open all the fight (R21)"), Door->IsOpen());
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("The player at the door: it opens, the boss steps out"), Door->IsOpen() && Elevator->IsFightingBoss() && Arena->IsFighting());
+	Player->SetActorLocation(Far);
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("The door stays open all the fight"), Door->IsOpen() && !Door->IsArenaLocked());
 	TestEqual(TEXT("The fight seals the exit (R22)"), Exit->GetStates()->GetState(), ETileState::Sealed);
 	TestNull(TEXT("No reward yet"), Elevator->GetRewardContainer());
 
 	WinFight(Fixture);
 	TestTrue(TEXT("The beaten boss powers the exit"), Elevator->GetBossPower()->IsPowering() && Exit->GetStates()->GetState() == ETileState::Ready);
 	TestNotNull(TEXT("The reward is given out"), Elevator->GetRewardContainer());
+	for (TActorIterator<AEnemyCharacter> It(&World); It; ++It)
+	{
+		It->Destroy();
+	}
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("The boss beaten, the door works like any other: shut with nobody near"), Door->GetStates()->CanUse() && !Door->IsOpen());
+	Player->SetActorLocation(AtDoor);
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("... open for a player"), Door->IsOpen());
+	TestFalse(TEXT("... with no second boss"), Arena->IsFighting());
+	Player->SetActorLocation(Far);
 	const AItemsContainer* Reward = Elevator->GetRewardContainer();
 	Arena->StartFight({Wave});
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("... and sealed by a fight"), Door->IsArenaLocked() && !Door->IsOpen());
 	WinFight(Fixture);
 	TestTrue(TEXT("Once"), Elevator->GetRewardContainer() == Reward);
 	return true;

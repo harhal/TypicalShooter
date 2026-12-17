@@ -69,6 +69,10 @@ public:
 	/** Sealed by a fight. */
 	bool IsArenaLocked() const;
 
+	/** Server: while held it stays open and no fight seals it, else the boss fight would cut the boss or the player off (TileStates R21a). */
+	void SetHeldOpen(bool bHeld);
+	bool IsHeldOpen() const { return bHeldOpen; }
+
 	/** Server: needs no power any more (a wall shot through). A door with sources linked keeps listening to them. */
 	void Unseal();
 
@@ -89,8 +93,8 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	/** The role's settings, on every machine. */
-	void ApplyRole();
+	/** Held open it cannot be sealed, on every machine. */
+	void ApplyHeldOpen();
 	/** Ready, it stays open instead of opening for a pawn. */
 	bool StaysOpen() const;
 	/** Server: open or close by the state and pawns nearby. */
@@ -133,6 +137,9 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	bool bDestructible = false;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Door)
+	bool bHeldOpen = false;
 
 	static constexpr int32 BarCount = 5;
 	static constexpr float Thickness = 20.f;

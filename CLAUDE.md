@@ -365,7 +365,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `LevelRoomPieces::Collect` pieces (clients too, from the replicated `FLevelBuildInfo`) and on the server `ALevelDoor`s,
   `ALevelMechanism`s (an `AItemsContainer` powered by a soul or a battery), `ALevelArena`s (entering locks the doors and
   plays waves from its room style's `ULevelEncounter`; cleared = unlock, base / reward room rewards with `AItemsContainer::LootRarity`),
-  `ALevelBonusElevator`s (puzzle unlocks the door → player steps in → boss fight → reward + exit) and `ALevelExit`s (main exit open from the start);
+  `ALevelBonusElevator`s (powered: the cab brings the boss → a player at the door opens it → boss fight, door held open → reward + exit, door as usual) and `ALevelExit`s (main exit open from the start);
   an exit rebuilds in place. Grey box content by `-run=ApplyLevelGenContent` (`ApplyLevelRoomsContent.cpp`). Tests
   `TypicalShooter.LevelRooms.*` (pure / bare world) and `LevelRooms.Flow` (PIE).
 - **Arena puzzles** (`Public|Private/LevelGen/Rooms/Puzzles/`, doc `Docs/Features/ArenaPuzzles.md`): every reward above an
@@ -429,7 +429,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   shows `EStateIndicator` Working (cyan) / Fight (red, blinking) / NoPower (gold, middle lamp) / Broken (crimson, outer
   lamps, glitching) / Hidden; pattern `StateIndicatorPattern`, colours from `HudStyle`, per-lamp MIDs of
   `MI_LevelTheme_Lit`, ticks only while animated. `StateIndicatorMapping` maps doors (both sides; open doorways, reward
-  room walls and bonus elevator doors: none), exits, mechanisms, shop offers.
+  room walls and doors held open: none), exits, mechanisms, shop offers.
   Progress mode `SetProgress` (any number of lamps, own blink, gold) draws the arena puzzle lamps. Tests
   `TypicalShooter.StateIndicators.*`, PIE `StateIndicators.Flow` (listen server + client).
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`

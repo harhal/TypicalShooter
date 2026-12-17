@@ -348,7 +348,16 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("No boss fight before it arrives"), Arena->IsFighting());
 
 	Fixture.Tick(Cab->GetRideDuration() + 0.2f);
-	TestTrue(TEXT("Arrived: the boss fight"), Elevator->IsFightingBoss());
+	Fixture.Tick(0.5f);
+	TestTrue(TEXT("Arrived: the boss waits for a player at the door"), Elevator->GetStates()->IsPowering() && !Elevator->IsFightingBoss()
+		&& !Elevator->Door->IsOpen());
+	TestFalse(TEXT("No arena fight seals its door: it would trap a player in the shaft (TileStates R22)"), Arena->Doors.Contains(Elevator->Door));
+	const FVector DoorAt = Elevator->Door->GetActorLocation();
+	const FVector Inwards = (DoorAt - Builder->GetGeometry().GetCellLocation(Inside)).GetSafeNormal2D();
+	Player->SetActorLocation(DoorAt + Inwards * 200.f + FVector(0.f, 0.f, 90.f));
+	Fixture.Tick(0.3f);
+	Fixture.Tick(0.3f);
+	TestTrue(TEXT("A player at the door: the boss fight"), Elevator->IsFightingBoss());
 	TestEqual(TEXT("The cab at the door"), Cab->GetRideOffset(), 0.f, 0.1f);
 	TestTrue(TEXT("The elevator door opens"), Elevator->Door->GetStates()->IsPowered());
 	TestTrue(TEXT("The arena fights the boss"), Arena->IsFighting());
@@ -366,6 +375,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("The cab does not leave while the boss lives"), Cab->IsRiding());
 	TestEqual(TEXT("The same level"), Builder->GetLevelNumber(), 0);
 	FightToTheEnd();
+	TestFalse(TEXT("The boss beaten, its door is not held open any more"), Elevator->Door->IsHeldOpen());
 	TestTrue(TEXT("The boss is beaten"), Elevator->GetBossPower()->IsPowering() && !Elevator->IsFightingBoss());
 	TestEqual(TEXT("Three fights: the arena, the puzzle's wave, the boss"), Arena->GetFightsOver(), 3);
 	TestTrue(TEXT("The exit opens"), Exit->IsOpen());

@@ -1,6 +1,7 @@
 // A bonus elevator of an arena (LevelRooms R11, ArenaPuzzles R9, LevelGenerationRules A3a): a chain of power (TileStates
-// R21). Its puzzle solved, the shaft's cab brings the boss to the door; arrived, it powers the door, the boss steps out and
-// the arena fights it; beaten, it powers the exit, which gives the special reward out. Runs on the server.
+// R21). Its puzzle solved, the shaft's cab brings the boss to the door; arrived, it powers the door. The door opens for a
+// player coming up to it: the boss steps out and the arena fights it, the door held open; beaten, it powers the exit, which
+// gives the special reward out, and the door works like any other. Runs on the server.
 
 #pragma once
 
@@ -78,9 +79,12 @@ protected:
 private:
 	/** Powered: the cab brings the boss. */
 	void CallCab();
-	/** The cab is at the door: it opens, the boss steps out (once the arena is free). */
+	/** The cab is at the door: the boss waits for a player. */
 	void OnCabArrived();
+	/** The boss steps out, once the arena is free and a player has the door open. */
 	void Launch();
+	/** The door is open and a player is in its arena (or ran past the door): one behind a wall opens it too. */
+	bool IsPlayerAtDoor() const;
 	void OnArenaFightOver(ALevelArena* Over);
 	void OnBossBeaten();
 	/** Links the elevator to its door and the boss to the exit. */
@@ -98,6 +102,6 @@ private:
 	bool bCabCalled = false;
 	bool bBossOut = false;
 
-	/** The arrived boss looks this often whether the arena is free. */
+	/** The arrived boss looks this often for a player at the door. */
 	static constexpr float SenseInterval = 0.25f;
 };
