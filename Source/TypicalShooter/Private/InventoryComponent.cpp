@@ -92,6 +92,7 @@ void UInventoryComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(ThisClass, InventoryArray);
+	DOREPLIFETIME(ThisClass, GridRadius);
 }
 
 TArray<TPair<UInventoryItem*, FHhAxialCoord>> UInventoryComponent::GetPlacedItems() const
@@ -181,6 +182,13 @@ bool UInventoryComponent::TransferItemToFreeLocation(UInventoryItem* Item, UInve
 void UInventoryComponent::SetGridRadius(const int32 InGridRadius)
 {
 	GridRadius = FMath::Max(0, InGridRadius);
+	GridRadiusChangedDelegate.Broadcast();
+}
+
+void UInventoryComponent::SetMaxGridRadius(const int32 InMaxGridRadius)
+{
+	MaxGridRadius = FMath::Max(0, InMaxGridRadius);
+	GridRadiusChangedDelegate.Broadcast();
 }
 
 bool UInventoryComponent::IsLocationInBounds(const FHhAxialCoord& Location) const

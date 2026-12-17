@@ -7,6 +7,7 @@
 #include "HhGridPanel.h"
 #include "SlateOptMacros.h"
 #include "Styling/CoreStyle.h"
+#include "UI/InventoryGridFit.h"
 #include "UI/InventoryItem/InventoryItem_Presenter.h"
 #include "UI/ItemsContainer/ItemsContainer_Presenter.h"
 #include "UI/Slate/InventoryGridItem.h"
@@ -42,11 +43,18 @@ TSharedPtr<SWidget> FInventoryItemDragDropOp::GetDefaultDecorator() const
 // ---------------------------------------------------------------------------------------------------------------------
 // SInventoryGrid
 
+namespace
+{
+	constexpr float LockedCellOpacity = 0.35f;
+}
+
 BEGIN_SLATE_FUNCTION_BUILD_OPTIMIZATION
 
 void SInventoryGrid::Construct(const FArguments& InArgs)
 {
 	HexSize = InArgs._HexSize > 0.f ? InArgs._HexSize : 50.f;
+	bFitToSize = InArgs._FitToSize;
+	MaxHexSize = HexSize;
 	HighlightBrush = FSlateRoundedBoxBrush(FLinearColor::White, 0.75f * HexSize);
 	CellBrush = InArgs._CellBrush;
 	CellColor = InArgs._CellColor;
@@ -73,7 +81,7 @@ void SInventoryGrid::Construct(const FArguments& InArgs)
 		]
 	];
 
-	SetGridRadius(FMath::Max(0, InArgs._GridRadius));
+	SetGridRadius(InArgs._GridRadius, InArgs._GridRadius);
 }
 
 END_SLATE_FUNCTION_BUILD_OPTIMIZATION
@@ -83,10 +91,33 @@ void SInventoryGrid::SetPresenter(UItemsContainer_Presenter* InPresenter)
 	Presenter = InPresenter;
 }
 
-void SInventoryGrid::SetGridRadius(const int32 Radius)
+void SInventoryGrid::SetHexSize(const float InHexSize)
+{
+	if (InHexSize <= 0.f || InHexSize == HexSize)
+	{
+		return;
+	}
+	HexSize = InHexSize;
+	HighlightBrush = FSlateRoundedBoxBrush(FLinearColor::White, 0.75f * HexSize);
+	CellsPanel->SetHexSize(HexSize);
+	ItemsPanel->SetHexSize(HexSize);
+	RebuildCells();
+}
+
+void SInventoryGrid::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
+{
+	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+	if (bFitToSize && AllottedGeometry.GetLocalSize().GetMin() > 0.f)
+	{
+		SetHexSize(InventoryGridFit::GetHexSize(ShownRadius, AllottedGeometry.GetLocalSize(), MaxHexSize));
+	}
+}
+
+void SInventoryGrid::SetGridRadius(const int32 Radius, const int32 MaxRadius)
 {
 	GridRadius = FMath::Max(0, Radius);
-	const int32 Diameter = 2 * GridRadius + 1;
+	ShownRadius = FMath::Max(GridRadius, MaxRadius);
+	const int32 Diameter = 2 * ShownRadius + 1;
 	CellsPanel->SetGridSize(Diameter, Diameter);
 	ItemsPanel->SetGridSize(Diameter, Diameter);
 	RebuildCells();
@@ -95,7 +126,7 @@ void SInventoryGrid::SetGridRadius(const int32 Radius)
 void SInventoryGrid::RebuildCells()
 {
 	CellsPanel->ClearChildren();
-	NumCells = UHhGridFunctions::GetHexSpiralLength(GridRadius);
+	NumCells = UHhGridFunctions::GetHexSpiralLength(ShownRadius);
 
 	const FSlateBrush* Brush = CellBrush ? CellBrush : FCoreStyle::Get().GetBrush("WhiteBrush");
 	for (int32 N = 0; N < NumCells; ++N)
@@ -118,7 +149,7 @@ void SInventoryGrid::RebuildCells()
 			[
 				SNew(SImage)
 				.Image(Brush)
-				.ColorAndOpacity(CellColor)
+				.ColorAndOpacity(IsLockedCell(Coord) ? CellColor.CopyWithNewOpacity(CellColor.A * LockedCellOpacity) : CellColor)
 			]
 		];
 	}

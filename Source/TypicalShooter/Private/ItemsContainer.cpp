@@ -125,6 +125,16 @@ int32 AItemsContainer::GetGridRadius() const
 	return InventoryComponent->GetGridRadius();
 }
 
+int32 AItemsContainer::GetMaxGridRadius() const
+{
+	return InventoryComponent->GetMaxGridRadius();
+}
+
+FSimpleMulticastDelegate* AItemsContainer::GetGridRadiusChangedDelegate()
+{
+	return InventoryComponent->GetGridRadiusChangedDelegate();
+}
+
 void AItemsContainer::RequestTransferItem(UInventoryItem* Item, const TScriptInterface<IItemsContainer_Model>& Target, const FHhAxialCoord& Location)
 {
 	InventoryComponent->RequestTransferItem(Item, Target, Location);

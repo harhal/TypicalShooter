@@ -78,6 +78,7 @@ TSharedRef<SWidget> UInventoryGridWidget::RebuildWidget()
 	CellBrush = HudStyle::CellBrush();
 	SlateGrid = SNew(SInventoryGrid) // cell / highlight colours default to the HUD style palette
 		.HexSize(HexSize)
+		.FitToSize(bFitToSize)
 		.GridRadius(PreviewGridRadius)
 		.CellBrush(CellBrush.GetResourceObject() ? &CellBrush : nullptr);
 
@@ -106,17 +107,19 @@ TSharedRef<SWidget> UInventoryGridWidget::RebuildWidget()
 	TSharedRef<SContainerCaption> Caption = SNew(SContainerCaption);
 	Caption->SetCaption(SlateGrid->GetCaption());
 	SlateGrid->OnCaptionChanged.AddSP(Caption, &SContainerCaption::SetCaption);
-	return SNew(SVerticalBox)
+	const TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)
 		+ SVerticalBox::Slot()
 		.AutoHeight()
 		[
 			Caption
-		]
-		+ SVerticalBox::Slot()
-		.AutoHeight()
-		[
-			SlateGrid.ToSharedRef()
 		];
+	SVerticalBox::FScopedWidgetSlotArguments GridSlot = Box->AddSlot();
+	if (!bFitToSize)
+	{
+		GridSlot.AutoHeight(); // otherwise the grid gets all the space left and fits itself into it
+	}
+	GridSlot[SlateGrid.ToSharedRef()];
+	return Box;
 }
 
 void UInventoryGridWidget::BindOwningPawnInventory()

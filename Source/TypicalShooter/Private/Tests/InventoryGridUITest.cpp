@@ -7,6 +7,8 @@
 
 #include "Engine/LocalPlayer.h"
 #include "Tests/InventoryTestFixture.h"
+#include "TypicalShooterCharacter.h"
+#include "UI/InventoryGridFit.h"
 #include "UObject/StrongObjectPtr.h"
 #include "UI/InventoryItem/InventoryItem_Presenter.h"
 #include "UI/InventoryUISubsystem.h"
@@ -52,8 +54,75 @@ bool FInventoryGridCellsTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Empty cell has no slot"), Bound.Grid->GetSlotAt(CellC).IsValid());
 
 	F.Inventory->SetGridRadius(2);
-	Bound.Presenter->SetView(Bound.Grid);
-	TestEqual(TEXT("Rebuilding picks up a new radius"), Bound.Grid->GetNumCells(), 19);
+	TestEqual(TEXT("The shown grid follows a new radius"), Bound.Grid->GetNumCells(), 19);
+	TestEqual(TEXT("The items stay"), Bound.Grid->GetNumItemViews(), 2);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryGridLockedRingsTest, "TypicalShooter.Inventory.UI.LockedRings", InventoryCoreTest::Flags)
+bool FInventoryGridLockedRingsTest::RunTest(const FString& Parameters)
+{
+	using namespace InventoryCoreTest;
+	TestEqual(TEXT("The player's grid can grow to radius 5"), GetDefault<ATypicalShooterCharacter>()->FindComponentByClass<UInventoryComponent>()->GetMaxGridRadius(), 5);
+	TestEqual(TEXT("It starts with radius 2"), GetDefault<ATypicalShooterCharacter>()->FindComponentByClass<UInventoryComponent>()->GetGridRadius(), 2);
+
+	FFixture F;
+	TestEqual(TEXT("A container has no locked cells"), F.Inventory->GetMaxGridRadius(), F.Inventory->GetGridRadius());
+	F.Inventory->SetGridRadius(2);
+	F.Inventory->SetMaxGridRadius(5);
+	UInventoryItem* Medkit = F.Add(CellA);
+	InventoryGridUITest::FBoundGrid Bound(F.Inventory);
+	const FHhAxialCoord Open(2, 0);
+	const FHhAxialCoord Locked(3, 0);
+	TestEqual(TEXT("The whole grid is shown"), Bound.Grid->GetNumCells(), 91);
+	TestFalse(TEXT("Ring 2 is open"), Bound.Grid->IsLockedCell(Open));
+	TestTrue(TEXT("Ring 3 is locked"), Bound.Grid->IsLockedCell(Locked));
+	TestTrue(TEXT("Ring 5 is locked"), Bound.Grid->IsLockedCell(FHhAxialCoord(0, 5)));
+	TestFalse(TEXT("Beyond the grid there is nothing"), Bound.Grid->IsLockedCell(FHhAxialCoord(6, 0)));
+
+	// Locked cells take part in nothing.
+	Bound.Grid->SetHoveredCell(Locked);
+	Bound.Grid->SetCursorCell(Locked);
+	Bound.Grid->SetDropTargetCell(Locked);
+	TestEqual(TEXT("No highlight"), Bound.Grid->GetCellHighlight(Locked), EInventoryCellHighlight::None);
+	const TOptional<FInventoryItemDragPayload> Payload = Bound.Grid->MakeDragPayload(CellA);
+	TestFalse(TEXT("No drop"), Payload && Bound.Grid->DropPayload(*Payload, Locked));
+	UInventoryUISubsystem* UI = NewObject<UInventoryUISubsystem>(NewObject<ULocalPlayer>(GEngine));
+	UI->SetNavigableContainers({ F.Inventory });
+	UI->ConfirmAtCell(F.Inventory, CellA);
+	UI->ConfirmAtCell(F.Inventory, Locked);
+	TestTrue(TEXT("The held item is not put there"), F.LocationOf(Medkit) == TOptional<FHhAxialCoord>(CellA) && UI->GetSelectedItem() == Medkit);
+	for (int32 Step = 0; Step < 5; ++Step)
+	{
+		UI->MoveCursor(FVector2D(1.f, 0.f));
+	}
+	TestTrue(TEXT("The cursor stops at the last open cell"), UI->GetCursorLocation() == Open);
+
+	// The upgrade opens the cells of the shown grid at once.
+	F.Inventory->SetGridRadius(3);
+	TestFalse(TEXT("Ring 3 is open now"), Bound.Grid->IsLockedCell(Locked));
+	TestTrue(TEXT("Ring 4 is still locked"), Bound.Grid->IsLockedCell(FHhAxialCoord(4, 0)));
+	TestEqual(TEXT("The same cells"), Bound.Grid->GetNumCells(), 91);
+	UI->ConfirmAtCell(F.Inventory, Locked);
+	TestTrue(TEXT("The held item goes there"), F.LocationOf(Medkit) == TOptional<FHhAxialCoord>(Locked));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryGridFitTest, "TypicalShooter.Inventory.UI.GridFit", InventoryCoreTest::Flags)
+bool FInventoryGridFitTest::RunTest(const FString& Parameters)
+{
+	const FVector2D Screen(1920.f, 1000.f); // 1080p without the hints line
+	const float Full = InventoryGridFit::GetHexSize(5, Screen);
+	TestTrue(TEXT("The whole grid is readable at 1080p"), Full >= 55.f);
+	TestTrue(TEXT("And fits the height"), InventoryGridFit::GetGridSize(5, Full).Y <= Screen.Y);
+	TestTrue(TEXT("A narrow space limits by width"), InventoryGridFit::GetGridSize(5, InventoryGridFit::GetHexSize(5, FVector2D(600.f, 1000.f))).X <= 600.f);
+	TestEqual(TEXT("Not bigger than asked"), InventoryGridFit::GetHexSize(1, Screen, 60.f), 60.f);
+
+	const TSharedRef<SInventoryGrid> Grid = SNew(SInventoryGrid).HexSize(100.f).FitToSize(true);
+	Grid->SetGridRadius(2, 5);
+	Grid->Tick(FGeometry::MakeRoot(Screen, FSlateLayoutTransform()), 0.0, 0.f);
+	TestEqual(TEXT("The grid fits itself, locked cells included"), Grid->GetHexSize(), Full);
+	TestTrue(TEXT("Cells are hit at the new size"), Grid->GetCoordAtLocalPosition(Screen * 0.5f + FVector2D(0.f, 3.f * Full), Screen) == FHhAxialCoord(-1, 2));
 	return true;
 }
 

@@ -81,6 +81,8 @@ private:
 	TWeakObjectPtr<UPowerGridComponent> PowerGrid;
 	FDelegateHandle PowerGridChangedHandle;
 	FDelegateHandle CaptionChangedHandle;
+	FDelegateHandle GridRadiusChangedHandle;
+	void UpdateGridRadiusView();
 
 	/** Item presenters by view slot; UPROPERTY keeps them alive. */
 	UPROPERTY()
