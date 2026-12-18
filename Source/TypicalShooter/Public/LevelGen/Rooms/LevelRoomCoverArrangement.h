@@ -25,7 +25,8 @@ namespace LevelCoverArrangement
 	/**
 	 * Weight of a cover spot: 1, plus ChainWeight if a cell of it shares a face with a cell of a piece in Placed (a chain,
 	 * TileOccupancy R3a); a slab plus FacingMiddleWeight if it stands across the line to the arena's middle and
-	 * EntranceWeight if it touches an entrance cell; a pillar plus FacingMiddleWeight in a cell away from the walls (R3).
+	 * EntranceWeight in an entrance cell; a corner plus FacingMiddleWeight with its point to the middle and EntranceWeight
+	 * in an entrance cell; a pillar plus FacingMiddleWeight in a cell away from the walls (R3).
 	 */
 	TYPICALSHOOTER_API double GetWeight(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Spot,
 		const TArray<FLevelCoverSpot>& Placed, const FLevelCoverParams& Params);

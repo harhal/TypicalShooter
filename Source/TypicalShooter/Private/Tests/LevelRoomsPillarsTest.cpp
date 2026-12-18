@@ -8,6 +8,7 @@
 #include "LevelRoomsTestFixture.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
+#include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
 
 namespace LevelRoomsPillarsTest
 {
@@ -32,6 +33,7 @@ namespace LevelRoomsPillarsTest
 			for (const FLevelRamp& Ramp : Block.Ramps)
 			{
 				Forbidden.Add(Ramp.Cell);
+				Forbidden.Add(LevelRooms::GetRampTop(Ramp));
 			}
 		}
 		return Forbidden;
@@ -68,16 +70,31 @@ bool FLevelRoomsPillarsInnerTest::RunTest(const FString& Parameters)
 			continue;
 		}
 		const TSet<FLevelCell> Forbidden = GetForbiddenCells(Layout);
-		for (const FLevelBlock& Block : Layout.Blocks)
+		// Only arenas with a free cell away from the walls have the choice (small arenas have none and take more pillars
+		// per cell, which would only dilute the shares).
+		TSet<int32> WithChoice;
+		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{
-			for (const FLevelCell& Cell : Block.IsArena() ? Block.Cells : TArray<FLevelCell>())
+			int32 Free = 0, Inner = 0;
+			for (const FLevelCell& Cell : Layout.Blocks[Block].IsArena() ? Layout.Blocks[Block].Cells : TArray<FLevelCell>())
 			{
-				Cells += Forbidden.Contains(Cell) ? 0 : 1;
-				InnerCells += !Forbidden.Contains(Cell) && IsInner(Layout, Cell) ? 1 : 0;
+				Free += Forbidden.Contains(Cell) ? 0 : 1;
+				Inner += !Forbidden.Contains(Cell) && IsInner(Layout, Cell) ? 1 : 0;
+			}
+			if (Inner > 0)
+			{
+				WithChoice.Add(Block);
+				Cells += Free;
+				InnerCells += Inner;
 			}
 		}
 		for (const FLevelCoverSpot& Spot : Layout.Covers)
 		{
+			if (!WithChoice.Contains(Layout.GetBlockAt(Spot.Cell)))
+			{
+				TestTrue(FString::Printf(TEXT("Seed %d: a pillar takes its own cell"), Seed), Spot.IsPillar() && LevelRooms::GetCoverCells(Spot) == TArray<FLevelCell>{Spot.Cell});
+				continue;
+			}
 			TestTrue(FString::Printf(TEXT("Seed %d: a pillar takes its own cell"), Seed), Spot.IsPillar() && LevelRooms::GetCoverCells(Spot) == TArray<FLevelCell>{Spot.Cell});
 			++Pillars;
 			InnerPillars += IsInner(Layout, Spot.Cell) ? 1 : 0;

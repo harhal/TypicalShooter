@@ -60,8 +60,8 @@ enum class ELevelCoverKind : uint8
 	DestructibleHalf,
 	/** Floor to ceiling, in the middle of its cell. */
 	Pillar,
-	/** Two walls at 120 degrees along two neighbouring faces of its cell, from their shared corner (Dir: the corner between
-	 *  faces Dir and Dir + 1): cover from two ways at once (TileOccupancy R7). */
+	/** Two walls at 120 degrees from the middle of its cell to its corners Dir - 1 and Dir + 1, open towards corner Dir
+	 *  (faces Dir and Dir + 1): cover from two ways at once (TileOccupancy R7, R8). */
 	Corner,
 };
 
@@ -200,8 +200,8 @@ struct FLevelOverlook
 	int32 Room = INDEX_NONE;
 };
 
-/** A cover piece: a slab along face Dir of Cell (between two arena cells), a pillar in the middle of Cell (Dir then
- * means nothing) or a corner at corner Dir of Cell. One tile per cell (TileOccupancy R3): no two pieces touch the same cell. */
+/** A cover piece inside Cell (TileOccupancy R8): a slab through its middle from corner Dir to corner Dir + 3 (Dir 0 .. 2),
+ * a pillar in its middle (Dir then means nothing) or a corner open towards corner Dir. One tile per cell (R3). */
 struct TYPICALSHOOTER_API FLevelCoverSpot
 {
 	FLevelCell Cell;
@@ -210,8 +210,6 @@ struct TYPICALSHOOTER_API FLevelCoverSpot
 
 	bool IsPillar() const { return Kind == ELevelCoverKind::Pillar; }
 	bool IsCorner() const { return Kind == ELevelCoverKind::Corner; }
-	/** A pillar or a corner: takes its own cell only. */
-	bool IsSingleCell() const { return IsPillar() || IsCorner(); }
 	bool operator==(const FLevelCoverSpot& Other) const
 	{
 		return Cell == Other.Cell && Kind == Other.Kind && (IsPillar() || Dir == Other.Dir);

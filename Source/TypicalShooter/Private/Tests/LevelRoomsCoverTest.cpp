@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "CoverWalkTestUtils.h"
 #include "LevelRoomsTestFixture.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
@@ -29,30 +30,6 @@ namespace LevelRoomsCoverTest
 			Forbidden.Add(Mechanism.Cell);
 		}
 		return Forbidden;
-	}
-
-	/** Whether the arena's cells are joined through faces without a slab. */
-	bool IsWalkable(const FLevelRoomLayout& Layout, const int32 Arena)
-	{
-		const TArray<FLevelCell>& Cells = Layout.Blocks[Arena].Cells;
-		TSet<FLevelCell> Reached{Cells[0]};
-		TArray<FLevelCell> Open{Cells[0]};
-		while (!Open.IsEmpty())
-		{
-			const FLevelCell Cell = Open.Pop();
-			for (int32 Face = 0; Face < 6; ++Face)
-			{
-				const ELevelCellDir Dir = LevelCells::FromIndex(Face);
-				const FLevelCell Next = LevelCells::GetNeighbor(Cell, Dir);
-				if (Layout.GetBlockAt(Next) != Arena || Reached.Contains(Next) || LevelRooms::HasSlab(Layout, Cell, Dir))
-				{
-					continue;
-				}
-				Reached.Add(Next);
-				Open.Add(Next);
-			}
-		}
-		return Reached.Num() == Cells.Num();
 	}
 
 	int32 CountCover(const FLevelRoomLayout& Layout, const ELevelCoverKind Kind)
@@ -84,14 +61,14 @@ bool FLevelRoomsCoverPlacementTest::RunTest(const FString& Parameters)
 			const TArray<FLevelCell> Touched = LevelRooms::GetCoverCells(Spot);
 			const int32 Block = Layout.GetBlockAt(Spot.Cell);
 			TestTrue(Where + TEXT(": in an arena"), Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena());
-			TestEqual(Where + TEXT(": touches its cells"), Touched.Num(), Spot.IsSingleCell() ? 1 : 2);
+			TestEqual(Where + TEXT(": inside its own cell (TileOccupancy R8)"), Touched.Num(), 1);
 			for (const FLevelCell& Cell : Touched)
 			{
 				TestEqual(Where + TEXT(": inside its arena"), Layout.GetBlockAt(Cell), Block);
 				TestFalse(Where + TEXT(": off doors, rewards and mechanisms"), Forbidden.Contains(Cell));
 				PerCell.FindOrAdd(Cell)++;
 			}
-			const FString Key = Spot.IsSingleCell() ? Spot.Cell.ToString() + TEXT(" one cell") : Where + TEXT(" slab");
+			const FString Key = Spot.Cell.ToString();
 			TestFalse(Where + TEXT(": one cover per spot"), Seen.Contains(Key));
 			Seen.Add(Key);
 			Kinds.Add(Spot.Kind);
@@ -104,7 +81,7 @@ bool FLevelRoomsCoverPlacementTest::RunTest(const FString& Parameters)
 		{
 			if (Layout.Blocks[Block].IsArena())
 			{
-				TestTrue(FString::Printf(TEXT("Seed %d: arena %d stays walkable"), Seed, Block), IsWalkable(Layout, Block));
+				TestTrue(FString::Printf(TEXT("Seed %d: arena %d stays walkable"), Seed, Block), CoverWalkTest::IsWalkable(Layout, Block));
 			}
 		}
 		Total += Layout.Covers.Num();

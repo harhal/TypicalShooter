@@ -225,7 +225,7 @@ UCLASS() class ULevelEncounter : public UPrimaryDataAsset
 ### Project Settings (`ULevelGenSettings`)
 ```cpp
 int32 DefaultLootLevel;                                 // done (iteration 1)
-float CoverLengthShare;
+float CoverLengthShare;                                 // removed: cover runs corner to corner (TileOccupancy R8)
 TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile prefabs, the style editor's mini layout
 ```
 

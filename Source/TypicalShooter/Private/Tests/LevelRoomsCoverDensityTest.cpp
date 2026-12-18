@@ -82,7 +82,7 @@ bool FLevelRoomsCoverMinDensityTest::RunTest(const FString& Parameters)
 			for (const FLevelCoverSpot& Spot : Layout.Covers)
 			{
 				Pillars += Spot.IsPillar() ? 1 : 0;
-				TestEqual(TEXT("A pillar or a corner takes its own cell only"), LevelRooms::GetCoverCells(Spot).Num(), Spot.IsSingleCell() ? 1 : 2);
+				TestEqual(TEXT("Every piece takes its own cell only (TileOccupancy R8)"), LevelRooms::GetCoverCells(Spot).Num(), 1);
 			}
 			Covers += Layout.Covers.Num();
 		}

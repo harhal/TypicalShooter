@@ -1,5 +1,5 @@
-// Corner cover (TileOccupancy R7): two walls at 120 degrees along two neighbouring faces of one cell, from their shared
-// corner; it stands where both faces open on the arena, takes its cell only and covers its inside from two ways.
+// Corner cover (TileOccupancy R7, R8): two walls at 120 degrees from the middle of its cell to two of its corners; it opens
+// on the arena through the two faces between them, takes its cell only and covers its inside from two ways.
 
 #include "Misc/AutomationTest.h"
 
@@ -55,7 +55,7 @@ bool FTileOccupancyCornerPlacementTest::RunTest(const FString& Parameters)
 			Taken.Add(Spot.Cell);
 			const int32 Arena = Layout.GetBlockAt(Spot.Cell);
 			const int32 Corner = static_cast<int32>(Spot.Dir);
-			TestTrue(Where + TEXT(": both its faces open on the arena"),
+			TestTrue(Where + TEXT(": both faces of its inside open on the arena"),
 				Layout.GetBlockAt(LevelCells::GetNeighbor(Spot.Cell, LevelCells::FromIndex(Corner))) == Arena
 				&& Layout.GetBlockAt(LevelCells::GetNeighbor(Spot.Cell, LevelCells::FromIndex((Corner + 1) % 6))) == Arena);
 			++Corners;
@@ -84,21 +84,25 @@ bool FTileOccupancyCornerActorTest::RunTest(const FString& Parameters)
 	using namespace TileOccupancyCornerTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
-	// The corner at the origin, +X out through it: its cell lies towards -X.
+	// In the middle of its cell, +X towards the corner it opens on: walls to the corners at +-60 degrees, as long as the
+	// cell's side (Length is the slab's, corner to corner).
 	const FTransform Transform;
 	ALevelCover* Cover = World.SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), Transform);
-	Cover->Length = 230.f;
+	const float Side = 800.f / UE_SQRT_3;
+	Cover->Length = 2.f * Side;
 	Cover->SetKind(ELevelCoverKind::Corner);
 	Cover->FinishSpawning(Transform);
 
 	TestEqual(TEXT("Full height"), Cover->GetHeight(), Cover->FullHeight);
 	TestEqual(TEXT("Two walls"), Cover->GetFootprints().Num(), 2);
-	const FVector Inside(-120.f, 0.f, 170.f);
-	TestTrue(TEXT("Covers its inside from beyond one face"), IsBlocked(World, Inside, 30.f));
-	TestTrue(TEXT("and from beyond the other"), IsBlocked(World, Inside, -30.f));
-	TestTrue(TEXT("and from straight past the point"), IsBlocked(World, Inside, 0.f));
-	TestFalse(TEXT("Open from inside its cell"), IsBlocked(World, Inside, 180.f));
-	TestFalse(TEXT("Nothing beyond the far end of a wall"), IsBlocked(World, FVector(-170.f, 300.f, 170.f), 30.f));
+	const FVector Inside(150.f, 0.f, 170.f);
+	TestTrue(TEXT("Covers its inside from beyond one wall"), IsBlocked(World, Inside, 120.f));
+	TestTrue(TEXT("and from beyond the other"), IsBlocked(World, Inside, -120.f));
+	TestTrue(TEXT("and from straight past the point"), IsBlocked(World, Inside, 180.f));
+	TestFalse(TEXT("Open towards the corner it faces"), IsBlocked(World, Inside, 0.f));
+	const FVector2D WallEnd = FVector2D(0.5f, 0.5f * UE_SQRT_3) * Side;
+	TestTrue(TEXT("A wall reaches its corner"), IsBlocked(World, FVector(WallEnd * 0.97f, 170.f), -30.f));
+	TestFalse(TEXT("but not beyond it"), IsBlocked(World, FVector(WallEnd * 1.1f, 170.f), -30.f));
 	return true;
 }
 

@@ -24,7 +24,7 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-	/** Slab length (along local Y), also each wall of a corner, cm. */
+	/** Slab length (along local Y, corner to corner of its cell); a corner's two walls are half of it each, cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "Cover", meta = (ClampMin = 10, Units = "cm"))
 	float Length = 250.f;
 
@@ -72,7 +72,7 @@ public:
 
 	/**
 	 * Server, a pillar only (TileOccupancy R3b): slides from where it stands towards the nearest of Beside (cover in the
-	 * neighbouring cells) until it touches it, at most MaxShift (within its cell). Slabs stay put.
+	 * neighbouring cells) until it touches it, at most MaxShift (within its cell). Slabs and corners stay put.
 	 */
 	void MagnetTo(const TArray<const ALevelCover*>& Beside, float MaxShift);
 

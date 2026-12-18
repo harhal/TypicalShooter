@@ -3,7 +3,6 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "HhGridFunctions.h"
-#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
@@ -16,11 +15,16 @@ namespace LevelRoomsBuilderCoverImpl
 	 *  its cell's corner, +X out through it (R7). */
 	FTransform GetCoverTransform(const FLevelRoomGeometry& Geometry, const FLevelCoverSpot& Spot)
 	{
-		if (Spot.IsCorner())
+		// Every piece in the middle of its cell (TileOccupancy R8): a corner with +X towards the corner it opens on, a slab
+		// with +X across it (face Dir + 2), so that local Y runs to corners Dir and Dir + 3.
+		const FVector Centre = Geometry.GetCellLocation(Spot.Cell);
+		const int32 Dir = static_cast<int32>(Spot.Dir);
+		if (Spot.IsPillar())
 		{
-			return Geometry.GetCornerTransform(Spot.Cell, static_cast<int32>(Spot.Dir));
+			return FTransform(Centre);
 		}
-		return Spot.IsPillar() ? FTransform(Geometry.GetCellLocation(Spot.Cell)) : Geometry.GetFaceTransform(Spot.Cell, Spot.Dir);
+		const FTransform Edge = Spot.IsCorner() ? Geometry.GetCornerTransform(Spot.Cell, Dir) : Geometry.GetFaceTransform(Spot.Cell, LevelCells::FromIndex((Dir + 2) % 6));
+		return FTransform(Edge.GetRotation(), Centre);
 	}
 }
 
@@ -53,7 +57,8 @@ void ALevelRoomsBuilder::SetUpCover()
 			continue;
 		}
 		ALevelCover* Cover = GetWorld()->SpawnActorDeferred<ALevelCover>(Class, Transform, this);
-		Cover->Length = Geometry.TileSize / UE_SQRT_3 * GetDefault<ULevelGenSettings>()->CoverLengthShare;
+		// Corner to opposite corner of its cell (TileOccupancy R8).
+		Cover->Length = 2.f * Geometry.TileSize / UE_SQRT_3;
 		// Floor to ceiling: a tall room is two layers high (R3).
 		const bool bTall = Layout.Blocks.IsValidIndex(Layout.GetBlockAt(Spot.Cell)) && Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();
 		Cover->PillarHeight = Geometry.LayerHeight * (bTall ? 2.f : 1.f);

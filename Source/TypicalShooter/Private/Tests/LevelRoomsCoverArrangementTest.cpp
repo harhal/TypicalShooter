@@ -30,13 +30,12 @@ namespace LevelRoomsCoverArrangementTest
 
 	FVector2D Flat(const FVector& Location) { return FVector2D(Location.X, Location.Y); }
 
-	/** The two ends of a slab's face. */
-	TArray<FVector2D> GetEnds(const FLevelRoomGeometry& Geometry, const FLevelCoverSpot& Spot)
+	/** Across a slab: it runs from corner Dir to corner Dir + 3 through its cell's middle (TileOccupancy R8). */
+	FVector2D GetAcross(const FLevelRoomGeometry& Geometry, const FLevelCoverSpot& Spot)
 	{
-		const double Circumradius = Geometry.TileSize / UE_SQRT_3;
 		const FVector2D Centre = Flat(Geometry.GetCellLocation(Spot.Cell));
-		const int32 Face = static_cast<int32>(Spot.Dir);
-		return {Centre + LevelCorridorOutline::GetCorner(Face - 1) * Circumradius, Centre + LevelCorridorOutline::GetCorner(Face) * Circumradius};
+		const FVector2D Along = (Flat(Geometry.GetCornerTransform(Spot.Cell, static_cast<int32>(Spot.Dir)).GetLocation()) - Centre).GetSafeNormal();
+		return FVector2D(-Along.Y, Along.X);
 	}
 
 	/** Arena cells next to the arena's own door cells (the first step in from a door). */
@@ -89,7 +88,6 @@ namespace LevelRoomsCoverArrangementTest
 			for (const FLevelCoverSpot& Slab : Slabs)
 			{
 				++Shares.Slabs;
-				const TArray<FVector2D> Ends = GetEnds(Geometry, Slab);
 				// A chain: a piece in a neighbouring cell (TileOccupancy R3a).
 				const bool bChained = Slabs.ContainsByPredicate([&](const FLevelCoverSpot& Other)
 				{
@@ -102,11 +100,9 @@ namespace LevelRoomsCoverArrangementTest
 					});
 				});
 				Shares.Chained += bChained ? 1 : 0;
-				const FVector2D Across = (Flat(Geometry.GetCellLocation(LevelCells::GetNeighbor(Slab.Cell, Slab.Dir))) - Flat(Geometry.GetCellLocation(Slab.Cell))).GetSafeNormal();
-				const FVector2D ToMiddle = (Middle - (Ends[0] + Ends[1]) * 0.5).GetSafeNormal();
-				Shares.FacingMiddle += FMath::Abs(FVector2D::DotProduct(Across, ToMiddle)) >= 0.75 ? 1 : 0;
-				const FLevelCell Other = LevelCells::GetNeighbor(Slab.Cell, Slab.Dir);
-				Shares.NearEntrance += Entrance.Contains(Slab.Cell) || Entrance.Contains(Other) ? 1 : 0;
+				const FVector2D ToMiddle = Middle - Flat(Geometry.GetCellLocation(Slab.Cell));
+				Shares.FacingMiddle += ToMiddle.Size() > 1.0 && FMath::Abs(FVector2D::DotProduct(GetAcross(Geometry, Slab), ToMiddle.GetSafeNormal())) >= 0.75 ? 1 : 0;
+				Shares.NearEntrance += Entrance.Contains(Slab.Cell) ? 1 : 0;
 			}
 		}
 	}
@@ -156,10 +152,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsCoverArrangementTest, "TypicalShoote
 bool FLevelRoomsCoverArrangementTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsCoverArrangementTest;
-	// Only slabs, few enough that the arena does not fill up.
+	// Only slabs, few enough that the arena does not fill up: a slab takes one cell (TileOccupancy R8), as many slabs as
+	// 0.3 of the cells gave with two cells each.
 	FLevelCoverParams Params = LevelRoomsTest::MakeParams().Cover;
 	Params.PillarWeight = Params.CornerWeight = 0.f;
-	Params.PerCell = Params.MinPerCell = 0.3f;
+	Params.PerCell = Params.MinPerCell = 0.15f;
 	FLevelCoverParams Plain = Params;
 	Plain.ChainWeight = Plain.FacingMiddleWeight = Plain.EntranceWeight = 0.f;
 	const FShares Arranged = MeasureSeeds(Params);

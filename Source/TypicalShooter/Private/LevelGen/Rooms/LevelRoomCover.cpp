@@ -28,12 +28,13 @@ namespace LevelRoomCoverImpl
 		{
 			Forbidden.Add(Mechanism.Cell);
 		}
-		// A two layer arena's ramp stays free (LevelGenerationRules A5).
+		// A two layer arena's ramp stays free, both its ends (LevelGenerationRules A5).
 		for (const FLevelBlock& Block : Layout.Blocks)
 		{
 			for (const FLevelRamp& Ramp : Block.Ramps)
 			{
 				Forbidden.Add(Ramp.Cell);
+				Forbidden.Add(LevelRooms::GetRampTop(Ramp));
 			}
 		}
 		return Forbidden;
@@ -47,7 +48,7 @@ namespace LevelRoomCoverImpl
 		return Kind == ELevelCoverKind::Pillar ? ECoverShape::Pillar : Kind == ELevelCoverKind::Corner ? ECoverShape::Corner : ECoverShape::Slab;
 	}
 
-	/** Both faces of Cell's corner Corner (faces Corner and Corner + 1) open on cells of Arena: not against a wall (R7). */
+	/** The inside of a corner open towards Cell's corner Corner (faces Corner and Corner + 1) opens on cells of Arena (R7). */
 	bool IsOpenCorner(const FLevelRoomLayout& Layout, const int32 Arena, const FLevelCell& Cell, const int32 Corner)
 	{
 		return Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Corner))) == Arena
@@ -55,12 +56,12 @@ namespace LevelRoomCoverImpl
 	}
 
 	/**
-	 * Spots of Arena (the kind marks the shape: Full a slab, Pillar, Corner): a pillar in every cell, corners (with a weight)
-	 * where both their faces open on the arena, slabs on faces between two of its cells (each listed once, from its first cell in
-	 * block order), none touching a forbidden cell.
+	 * Spots of Arena (the kind marks the shape: Full a slab, Pillar, Corner), all inside one cell that is not forbidden
+	 * (TileOccupancy R8): a pillar, slabs three ways through the middle, corners whose inside opens on the arena; a shape
+	 * without weight is not listed.
 	 */
 	TArray<FLevelCoverSpot> GetCandidates(const FLevelRoomLayout& Layout, const int32 Arena, const TSet<FLevelCell>& Forbidden,
-		const bool bCorners)
+		const bool bSlabs, const bool bCorners)
 	{
 		const TArray<FLevelCell>& Cells = Layout.Blocks[Arena].Cells;
 		TArray<FLevelCoverSpot> Spots;
@@ -71,53 +72,19 @@ namespace LevelRoomCoverImpl
 				continue;
 			}
 			Spots.Add({Cells[Index], ELevelCellDir::Right, ELevelCoverKind::Pillar});
-			for (int32 Face = 0; Face < FaceCount; ++Face)
+			for (int32 Corner = 0; Corner < FaceCount; ++Corner)
 			{
-				if (bCorners && IsOpenCorner(Layout, Arena, Cells[Index], Face))
+				if (bCorners && IsOpenCorner(Layout, Arena, Cells[Index], Corner))
 				{
-					Spots.Add({Cells[Index], LevelCells::FromIndex(Face), ELevelCoverKind::Corner});
+					Spots.Add({Cells[Index], LevelCells::FromIndex(Corner), ELevelCoverKind::Corner});
 				}
-				const FLevelCell Other = LevelCells::GetNeighbor(Cells[Index], LevelCells::FromIndex(Face));
-				if (Layout.GetBlockAt(Other) == Arena && Cells.IndexOfByKey(Other) > Index && !Forbidden.Contains(Other))
+				if (bSlabs && Corner < FaceCount / 2)
 				{
-					Spots.Add({Cells[Index], LevelCells::FromIndex(Face), ELevelCoverKind::Full});
+					Spots.Add({Cells[Index], LevelCells::FromIndex(Corner), ELevelCoverKind::Full});
 				}
 			}
 		}
 		return Spots;
-	}
-
-	/** Whether Arena's cells stay joined through faces without a slab. */
-	bool IsWalkable(const FLevelRoomLayout& Layout, const int32 Arena)
-	{
-		const TArray<FLevelCell>& Cells = Layout.Blocks[Arena].Cells;
-		TSet<FLevelCell> Reached{Cells[0]};
-		TArray<FLevelCell> Open{Cells[0]};
-		while (!Open.IsEmpty())
-		{
-			const FLevelCell Cell = Open.Pop();
-			for (int32 Face = 0; Face < FaceCount; ++Face)
-			{
-				const ELevelCellDir Dir = LevelCells::FromIndex(Face);
-				const FLevelCell Next = LevelCells::GetNeighbor(Cell, Dir);
-				if (Layout.GetBlockAt(Next) == Arena && !Reached.Contains(Next) && !LevelRooms::HasSlab(Layout, Cell, Dir))
-				{
-					Reached.Add(Next);
-					Open.Add(Next);
-				}
-			}
-			// Up a two layer arena's ramp onto its terrace (LevelGenerationRules A5).
-			for (const FLevelRamp& Ramp : Layout.Blocks[Arena].Ramps)
-			{
-				const FLevelCell Top = LevelRooms::GetRampTop(Ramp);
-				if (Ramp.Cell == Cell && !Reached.Contains(Top))
-				{
-					Reached.Add(Top);
-					Open.Add(Top);
-				}
-			}
-		}
-		return Reached.Num() == Cells.Num();
 	}
 
 	ELevelCoverKind RollKind(const FLevelCoverParams& Params, FRandomStream& Random)
@@ -206,7 +173,7 @@ namespace LevelRoomCoverImpl
 		FLevelCoverSpot Spot = Placement.Candidates[Index];
 		Spot.Kind = Kind;
 		Layout.Covers.Add(Spot);
-		if (!Spot.IsSingleCell() && !IsWalkable(Layout, Placement.Arena))
+		if (!Spot.IsPillar() && !LevelRooms::IsArenaWalkable(Layout, Placement.Arena))
 		{
 			Layout.Covers.Pop();
 			return false;
@@ -269,7 +236,8 @@ namespace LevelRoomCoverImpl
 		Placement.Occupancy = &Occupancy;
 		Placement.Frame = LevelCoverArrangement::MakeFrame(Layout, Arena);
 		TArray<FLevelCoverSpot>& Candidates = Placement.Candidates;
-		Candidates = GetCandidates(Layout, Arena, Forbidden, Params.CornerWeight > 0.f);
+		const bool bSlabs = Params.FullWeight > 0.f || Params.HalfWeight > 0.f || Params.DestructibleFullWeight > 0.f || Params.DestructibleHalfWeight > 0.f;
+		Candidates = GetCandidates(Layout, Arena, Forbidden, bSlabs, Params.CornerWeight > 0.f);
 		for (int32 Index = Candidates.Num() - 1; Index > 0; --Index)
 		{
 			Candidates.Swap(Index, Random.RandRange(0, Index));
@@ -317,20 +285,88 @@ namespace LevelRooms
 
 	TArray<FLevelCell> GetCoverCells(const FLevelCoverSpot& Spot)
 	{
-		if (Spot.IsSingleCell())
-		{
-			return {Spot.Cell};
-		}
-		return {Spot.Cell, LevelCells::GetNeighbor(Spot.Cell, Spot.Dir)};
+		return {Spot.Cell};
 	}
 
-	bool HasSlab(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const ELevelCellDir Dir)
+	TArray<int32> GetCoverWallCorners(const FLevelCoverSpot& Spot)
 	{
-		const FLevelCell Other = LevelCells::GetNeighbor(Cell, Dir);
-		const ELevelCellDir Back = LevelCells::Opposite(Dir);
-		return Layout.Covers.ContainsByPredicate([&](const FLevelCoverSpot& Spot)
+		const int32 Dir = static_cast<int32>(Spot.Dir);
+		if (Spot.IsPillar())
 		{
-			return !Spot.IsSingleCell() && ((Spot.Cell == Cell && Spot.Dir == Dir) || (Spot.Cell == Other && Spot.Dir == Back));
-		});
+			return {};
+		}
+		TArray<int32> Corners = Spot.IsCorner() ? TArray<int32>{(Dir + 5) % 6, (Dir + 1) % 6} : TArray<int32>{Dir % 3, Dir % 3 + 3};
+		Corners.Sort();
+		return Corners;
+	}
+
+	int32 GetCoverSideCount(const FLevelCoverSpot& Spot)
+	{
+		return Spot.IsPillar() ? 1 : 2;
+	}
+
+	int32 GetCoverSide(const FLevelCoverSpot& Spot, const int32 Face)
+	{
+		const TArray<int32> Walls = GetCoverWallCorners(Spot);
+		if (Walls.Num() != 2)
+		{
+			return 0;
+		}
+		// Face F lies between corners F - 1 and F: on side 1 when both are on the walk from the first wall to the second.
+		const int32 Corner = ((Face - 1) % 6 + 6) % 6;
+		return Corner >= Walls[0] && Corner < Walls[1] ? 1 : 0;
+	}
+
+	bool IsArenaWalkable(const FLevelRoomLayout& Layout, const int32 Arena)
+	{
+		const TArray<FLevelCell>& Cells = Layout.Blocks[Arena].Cells;
+		TMap<FLevelCell, const FLevelCoverSpot*> CoverAt;
+		for (const FLevelCoverSpot& Spot : Layout.Covers)
+		{
+			CoverAt.Add(Spot.Cell, &Spot);
+		}
+		auto SideOf = [&CoverAt](const FLevelCell& Cell, const int32 Face)
+		{
+			const FLevelCoverSpot* const* Spot = CoverAt.Find(Cell);
+			return Spot ? GetCoverSide(**Spot, Face) : 0;
+		};
+		int32 Parts = 0;
+		for (const FLevelCell& Cell : Cells)
+		{
+			const FLevelCoverSpot* const* Spot = CoverAt.Find(Cell);
+			Parts += Spot ? GetCoverSideCount(**Spot) : 1;
+		}
+		using FPart = TPair<FLevelCell, int32>;
+		TSet<FPart> Reached{FPart(Cells[0], 0)};
+		TArray<FPart> Open{FPart(Cells[0], 0)};
+		auto Visit = [&Reached, &Open](const FPart& Part)
+		{
+			if (!Reached.Contains(Part))
+			{
+				Reached.Add(Part);
+				Open.Add(Part);
+			}
+		};
+		while (!Open.IsEmpty())
+		{
+			const FPart Part = Open.Pop();
+			for (int32 Face = 0; Face < LevelRoomCoverImpl::FaceCount; ++Face)
+			{
+				const FLevelCell Next = LevelCells::GetNeighbor(Part.Key, LevelCells::FromIndex(Face));
+				if (SideOf(Part.Key, Face) == Part.Value && Layout.GetBlockAt(Next) == Arena)
+				{
+					Visit(FPart(Next, SideOf(Next, (Face + 3) % 6)));
+				}
+			}
+			// Up or down a two layer arena's ramp (LevelGenerationRules A5); no cover on either end.
+			for (const FLevelRamp& Ramp : Layout.Blocks[Arena].Ramps)
+			{
+				if (Ramp.Cell == Part.Key || GetRampTop(Ramp) == Part.Key)
+				{
+					Visit(FPart(Ramp.Cell == Part.Key ? GetRampTop(Ramp) : Ramp.Cell, 0));
+				}
+			}
+		}
+		return Reached.Num() == Parts;
 	}
 }

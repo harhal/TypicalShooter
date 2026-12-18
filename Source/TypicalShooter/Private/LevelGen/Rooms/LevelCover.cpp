@@ -142,13 +142,14 @@ TArray<ALevelCover::FPartShape> ALevelCover::GetPartShapes() const
 	}
 	if (Kind == ELevelCoverKind::Corner)
 	{
-		// From the corner (+X points out of the cell through it) along the two faces at +-120°, inside the cell (R7).
+		// From the cell's middle to its corners at +-60° (+X: the corner it opens towards), half of Length each; each wall
+		// reaches back past the middle by half its thickness so the point has no notch (TileOccupancy R7, R8).
+		const float Arm = Length * 0.5f;
 		TArray<FPartShape> Walls;
 		for (const float Side : {1.f, -1.f})
 		{
-			const FVector2D Along = FVector2D(FMath::Cos(FMath::DegreesToRadians(120.f * Side)), FMath::Sin(FMath::DegreesToRadians(120.f * Side)));
-			const FVector2D Out = FVector2D(FMath::Cos(FMath::DegreesToRadians(30.f * Side)), FMath::Sin(FMath::DegreesToRadians(30.f * Side)));
-			Walls.Add({FVector(Thickness, Length, Height), Along * (Length * 0.5f) - Out * (Thickness * 0.5f), 120.f * Side - 90.f});
+			const FVector2D Along = FVector2D(FMath::Cos(FMath::DegreesToRadians(60.f * Side)), FMath::Sin(FMath::DegreesToRadians(60.f * Side)));
+			Walls.Add({FVector(Thickness, Arm + Thickness * 0.5f, Height), Along * ((Arm - Thickness * 0.5f) * 0.5f), 60.f * Side - 90.f});
 		}
 		return Walls;
 	}

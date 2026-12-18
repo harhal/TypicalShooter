@@ -32,7 +32,7 @@ struct TYPICALSHOOTER_API FEnemyCoverSpotSettings
 };
 
 /** Shape of a cover: transform on its floor; a slab is Thickness along local X and Length along local Y; a corner's two
- *  walls (Length each) run from the origin at +-120° (+X points out through the corner, TileOccupancy R7). */
+ *  walls (Length each) run from the origin at +-60° (+X: the way it opens, TileOccupancy R7, R8). */
 struct FEnemyCoverShape
 {
 	FTransform Transform;

@@ -1,5 +1,6 @@
 // Tests for the cover the rooms builder puts on arenas (LevelStructures R3, R4): one actor per layout cover on the
-// server, slabs across their face, pillars at their corner up to the ceiling (two layers in a tall room), none on clients, gone on a rebuild.
+// server, inside their cell (TileOccupancy R8): slabs through its middle corner to corner, corners from its middle, pillars
+// up to the ceiling (two layers in a tall room); none on clients, gone on a rebuild.
 
 #include "Misc/AutomationTest.h"
 
@@ -72,20 +73,20 @@ bool FLevelRoomsCoverBuiltTest::RunTest(const FString& Parameters)
 			TallPillars += bTall ? 1 : 0;
 			continue;
 		}
+		const FVector Centre = Geometry.GetCellLocation(Spot.Cell);
+		TestTrue(Where + TEXT(": in the middle of its cell"), Cover->GetActorLocation().Equals(Centre, 1.f));
+		TestEqual(Where + TEXT(": corner to corner"), Cover->Length, 2.f * Geometry.TileSize / UE_SQRT_3, 1.f);
 		if (Spot.IsCorner())
 		{
-			// At its cell's corner, pointing out through it (TileOccupancy R7).
-			const FTransform Corner = Geometry.GetCornerTransform(Spot.Cell, static_cast<int32>(Spot.Dir));
-			TestTrue(Where + TEXT(": a corner at its cell's corner"), Cover->GetActorLocation().Equals(Corner.GetLocation(), 1.f));
-			TestTrue(Where + TEXT(": out through it"), (Cover->GetActorForwardVector() | Corner.GetUnitAxis(EAxis::X)) > 0.99f);
-			TestTrue(Where + TEXT(": its walls leave a way along both faces"), Cover->Length < Geometry.TileSize / UE_SQRT_3 - 100.f);
+			// Towards the corner it opens on (TileOccupancy R7).
+			const FVector Towards = (Geometry.GetCornerTransform(Spot.Cell, static_cast<int32>(Spot.Dir)).GetLocation() - Centre).GetSafeNormal2D();
+			TestTrue(Where + TEXT(": open towards its corner"), (Cover->GetActorForwardVector() | Towards) > 0.99f);
 			++Corners;
 			continue;
 		}
-		const FTransform Face = Geometry.GetFaceTransform(Spot.Cell, Spot.Dir);
-		TestTrue(Where + TEXT(": a slab on its face"), Cover->GetActorLocation().Equals(Face.GetLocation(), 1.f));
-		TestTrue(Where + TEXT(": across the face"), FMath::Abs(Cover->GetActorForwardVector() | Face.GetUnitAxis(EAxis::X)) > 0.99f);
-		TestTrue(Where + TEXT(": leaves a way round on both ends"), Cover->Length < Geometry.TileSize / UE_SQRT_3 - 2.f * 100.f);
+		// Along local Y from corner Dir to corner Dir + 3.
+		const FVector Along = (Geometry.GetCornerTransform(Spot.Cell, static_cast<int32>(Spot.Dir)).GetLocation() - Centre).GetSafeNormal2D();
+		TestTrue(Where + TEXT(": a slab from corner to corner"), FMath::Abs(Cover->GetActorRightVector() | Along) > 0.99f);
 	}
 
 	AddInfo(FString::Printf(TEXT("%d pillars, %d in tall rooms, %d drawn to cover beside; %d corners"), Pillars, TallPillars, Moved, Corners));
