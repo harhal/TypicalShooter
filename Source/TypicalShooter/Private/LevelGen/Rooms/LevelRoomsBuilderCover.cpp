@@ -2,8 +2,10 @@
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
+#include "HhGridFunctions.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTiles.h"
@@ -53,5 +55,36 @@ void ALevelRoomsBuilder::SetUpCover()
 		Cover->SetKind(Spot.Kind);
 		Cover->FinishSpawning(Transform);
 		Covers.Add(Cover);
+	}
+	MagnetPillars();
+}
+
+TArray<const ALevelCover*> ALevelRoomsBuilder::GetCoversBeside(const FLevelCell& Cell) const
+{
+	TArray<const ALevelCover*> Beside;
+	for (int32 Index = 0; Index < Layout.Covers.Num() && Index < Covers.Num(); ++Index)
+	{
+		const bool bNext = LevelRooms::GetCoverCells(Layout.Covers[Index]).ContainsByPredicate([&Cell](const FLevelCell& Other)
+		{
+			return Other.Layer == Cell.Layer && UHhGridFunctions::GetHexDistance(Other.Hex, Cell.Hex) == 1;
+		});
+		if (bNext && IsValid(Covers[Index]))
+		{
+			Beside.Add(Covers[Index]);
+		}
+	}
+	return Beside;
+}
+
+void ALevelRoomsBuilder::MagnetPillars()
+{
+	for (int32 Index = 0; Index < Layout.Covers.Num() && Index < Covers.Num(); ++Index)
+	{
+		if (Layout.Covers[Index].IsPillar() && IsValid(Covers[Index]))
+		{
+			// Within its cell: from the middle to the inner circle, less the pillar's half (TileOccupancy R3b).
+			const float MaxShift = Geometry.TileSize * 0.5f - Covers[Index]->PillarSize * 0.5f;
+			Covers[Index]->MagnetTo(GetCoversBeside(Layout.Covers[Index].Cell), MaxShift);
+		}
 	}
 }

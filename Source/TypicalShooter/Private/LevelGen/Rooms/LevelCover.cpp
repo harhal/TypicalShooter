@@ -68,6 +68,33 @@ float ALevelCover::GetHeight() const
 	}
 }
 
+FLevelCoverFootprint ALevelCover::GetFootprint() const
+{
+	FLevelCoverFootprint Footprint;
+	Footprint.Centre = FVector2D(GetActorLocation());
+	Footprint.Yaw = GetActorRotation().Yaw;
+	Footprint.HalfExtents = Kind == ELevelCoverKind::Pillar ? FVector2D(PillarSize, PillarSize) * 0.5f : FVector2D(Thickness, Length) * 0.5f;
+	return Footprint;
+}
+
+void ALevelCover::MagnetTo(const TArray<const ALevelCover*>& Beside, const float MaxShift)
+{
+	if (Kind != ELevelCoverKind::Pillar)
+	{
+		return;
+	}
+	TArray<FLevelCoverFootprint> Footprints;
+	for (const ALevelCover* Other : Beside)
+	{
+		if (IsValid(Other) && Other != this)
+		{
+			Footprints.Add(Other->GetFootprint());
+		}
+	}
+	const FVector2D Shift = LevelCoverMagnet::GetShift(FVector2D(GetActorLocation()), PillarSize * 0.5f, Footprints, MaxShift);
+	SetActorLocation(GetActorLocation() + FVector(Shift, 0.f));
+}
+
 void ALevelCover::OnDepleted()
 {
 	if (!IsDestructible())

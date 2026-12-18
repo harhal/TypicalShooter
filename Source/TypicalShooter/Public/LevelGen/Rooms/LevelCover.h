@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Rooms/LevelCoverMagnet.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelCover.generated.h"
 
@@ -60,6 +61,15 @@ public:
 
 	/** Top of the cover above its floor. */
 	float GetHeight() const;
+
+	/** Seen from above: the slab's or the pillar's rectangle around the actor. */
+	FLevelCoverFootprint GetFootprint() const;
+
+	/**
+	 * Server, a pillar only (TileOccupancy R3b): slides from where it stands towards the nearest of Beside (cover in the
+	 * neighbouring cells) until it touches it, at most MaxShift (within its cell). Slabs stay put.
+	 */
+	void MagnetTo(const TArray<const ALevelCover*>& Beside, float MaxShift);
 
 	/** A destructible cover used up its durability. */
 	UFUNCTION(BlueprintPure, Category = "Cover")

@@ -270,6 +270,10 @@ private:
 	void TryDepartPendingExit();
 	/** Server: cover on the arenas (LevelStructures R4). */
 	void SetUpCover();
+	/** Server: the cover actors in the cells beside Cell (same layer). */
+	TArray<const ALevelCover*> GetCoversBeside(const FLevelCell& Cell) const;
+	/** Server: every pillar drawn to the cover beside it (TileOccupancy R3b). */
+	void MagnetPillars();
 	/** Class (a cover / pillar tile of the room's set, null without one) and place of Layout.Covers[Index] (PuzzleSlots R4). */
 	UClass* GetCoverClass(int32 Index) const;
 	FTransform GetCoverTransform(int32 Index) const;
