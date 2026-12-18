@@ -104,7 +104,8 @@ FEnemyCoverShape EnemyCoverSpots::ShapeOf(const ALevelCover& Cover)
 	FEnemyCoverShape Shape;
 	Shape.Transform = FTransform(Cover.GetActorRotation(), Cover.GetActorLocation());
 	Shape.bPillar = Kind == ELevelCoverKind::Pillar;
-	Shape.bLow = Kind == ELevelCoverKind::Half || Kind == ELevelCoverKind::DestructibleHalf;
+	// By height: half cover stands full height while there is no crouching (TileOccupancy R6).
+	Shape.bLow = !Shape.bPillar && Cover.IsLow();
 	Shape.Thickness = Cover.Thickness;
 	Shape.Length = Cover.Length;
 	Shape.PillarSize = Cover.PillarSize;

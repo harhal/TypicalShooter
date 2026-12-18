@@ -20,6 +20,9 @@
 
 namespace EnemiesCoverTest
 {
+	/** A half cover lowered to about a metre: what enemies crouch behind. */
+	inline constexpr float LowCoverHeight = 110.f;
+
 	/** No attack tokens while it lives (an enemy with a token does not run for cover under fire). */
 	struct FNoTokens
 	{
@@ -54,6 +57,8 @@ namespace EnemiesCoverTest
 			EnemiesTest::SpawnFloor(F);
 			const FTransform CoverTransform(FRotator::ZeroRotator, FVector(100.f, 0.f, 0.f));
 			Cover = F.World->SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), CoverTransform);
+			// Low cover (enemies crouch behind it): the level's half cover stands full height for now (TileOccupancy R6).
+			Cover->HalfHeight = EnemiesCoverTest::LowCoverHeight;
 			Cover->SetKind(Kind);
 			Cover->FinishSpawning(CoverTransform);
 

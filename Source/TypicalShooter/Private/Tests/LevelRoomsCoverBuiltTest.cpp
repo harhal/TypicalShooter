@@ -64,7 +64,7 @@ bool FLevelRoomsCoverBuiltTest::RunTest(const FString& Parameters)
 			Moved += FVector::Dist2D(Cover->GetActorLocation(), Centre) > 1.f ? 1 : 0;
 			const bool bTall = Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();
 			TestEqual(Where + TEXT(": up to the ceiling (two layers in a tall room)"), Cover->PillarHeight, Geometry.LayerHeight * (bTall ? 2.f : 1.f));
-			TestTrue(Where + TEXT(": wide enough to hide a character"), Cover->PillarSize >= 160.f);
+			TestTrue(Where + TEXT(": still wider than a character"), Cover->PillarSize >= 100.f);
 			++Pillars;
 			TallPillars += bTall ? 1 : 0;
 			continue;

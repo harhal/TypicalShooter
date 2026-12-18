@@ -1,4 +1,4 @@
-// Cover on an arena (LevelStructures R3, R5): a slab (full / half, maybe destructible) or a pillar. The server spawns it
+// Cover on an arena (LevelStructures R3, R5): a slab (full / half, maybe destructible) or a hexagonal pillar. The server spawns it
 // (replicated); destructible cover breaks for everyone at zero durability and stops blocking.
 
 #pragma once
@@ -33,12 +33,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = 10, Units = "cm"))
 	float FullHeight = 220.f;
 
+	/** As high as full cover while there is no crouching (TileOccupancy R6); lower it (~110) once there is. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = 10, Units = "cm"))
-	float HalfHeight = 110.f;
+	float HalfHeight = 220.f;
 
-	/** Wide enough to hide a whole character (R3). */
+	/** Across the flats of the hexagonal pillar (flats facing local X); still hides a character (R3, TileOccupancy R6). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = 10, Units = "cm"))
-	float PillarSize = 160.f;
+	float PillarSize = 160.f / 1.5f;
 
 	/** Floor to ceiling; the builder sets the room height (one layer, two in a tall room). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "Cover", meta = (ClampMin = 10, Units = "cm"))
@@ -61,6 +62,9 @@ public:
 
 	/** Top of the cover above its floor. */
 	float GetHeight() const;
+
+	/** Lower than full cover: a character behind it is seen standing (enemies peek over it). */
+	bool IsLow() const { return GetHeight() < FullHeight; }
 
 	/** Seen from above: the slab's or the pillar's rectangle around the actor. */
 	FLevelCoverFootprint GetFootprint() const;
@@ -92,6 +96,16 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Cover")
 	TObjectPtr<UStaticMeshComponent> Body;
+
+	/** With Body (turned 0°) the pillar's hexagon: the same bar turned 60° and 120°; hidden on slabs. */
+	UPROPERTY(VisibleAnywhere, Category = "Cover")
+	TObjectPtr<UStaticMeshComponent> PillarSide60;
+
+	UPROPERTY(VisibleAnywhere, Category = "Cover")
+	TObjectPtr<UStaticMeshComponent> PillarSide120;
+
+	/** Body and the pillar sides. */
+	TArray<UStaticMeshComponent*> GetParts() const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Cover")
 	TObjectPtr<USimpleDamageReceiverComponent> DamageReceiver;

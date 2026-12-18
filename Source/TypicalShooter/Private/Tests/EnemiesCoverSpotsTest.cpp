@@ -122,10 +122,12 @@ bool FEnemiesCoverSpotsFromActorTest::RunTest(const FString& Parameters)
 	const FTransform Transform(FRotator::ZeroRotator, FVector(500.f, 0.f, 0.f));
 	ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), Transform);
 	Cover->SetKind(ELevelCoverKind::DestructibleHalf);
+	TestFalse(TEXT("Half cover stands full height for now: no low cover (TileOccupancy R6)"), EnemyCoverSpots::ShapeOf(*Cover).bLow);
+	Cover->HalfHeight = 110.f;
 	Cover->FinishSpawning(Transform);
 
 	const FEnemyCoverShape Shape = EnemyCoverSpots::ShapeOf(*Cover);
-	TestTrue(TEXT("Destructible half cover is low"), Shape.bLow);
+	TestTrue(TEXT("A lowered half cover is low"), Shape.bLow);
 	TestFalse(TEXT("Not a pillar"), Shape.bPillar);
 	TestEqual(TEXT("Length from the actor"), Shape.Length, Cover->Length);
 	TestTrue(TEXT("Spots of a standing cover"), EnemyCoverSpots::FromCover(*Cover, FEnemyCoverSpotSettings()).Num() > 0);

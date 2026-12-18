@@ -15,6 +15,13 @@ ALevelCover::ALevelCover()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	Body->SetStaticMesh(CubeFinder.Object);
 	Body->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+	for (TObjectPtr<UStaticMeshComponent>* Side : {&PillarSide60, &PillarSide120})
+	{
+		*Side = CreateDefaultSubobject<UStaticMeshComponent>(Side == &PillarSide60 ? TEXT("PillarSide60") : TEXT("PillarSide120"));
+		(*Side)->SetupAttachment(RootComponent);
+		(*Side)->SetStaticMesh(CubeFinder.Object);
+		(*Side)->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+	}
 	DamageReceiver = CreateDefaultSubobject<USimpleDamageReceiverComponent>(TEXT("DamageReceiver"));
 	Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
 	DestructibleMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
@@ -111,24 +118,39 @@ void ALevelCover::OnRep_Cover()
 	UpdateShape();
 }
 
+TArray<UStaticMeshComponent*> ALevelCover::GetParts() const
+{
+	return {Body.Get(), PillarSide60.Get(), PillarSide120.Get()};
+}
+
 void ALevelCover::UpdateShape()
 {
 	const bool bPillar = Kind == ELevelCoverKind::Pillar;
 	const float Height = GetHeight();
-	const FVector Size = bPillar ? FVector(PillarSize, PillarSize, Height) : FVector(Thickness, Length, Height);
-	Body->SetRelativeLocation(FVector(0.f, 0.f, Height * 0.5f));
-	Body->SetRelativeScale3D(Size / 100.f);
-	Body->SetMaterial(0, (IsDestructible() ? DestructibleMaterial : Material).LoadSynchronous());
+	// A regular hexagon = three bars across its flats, a side long, turned by 60° (TileOccupancy R6).
+	const FVector Size = bPillar ? FVector(PillarSize, PillarSize / UE_SQRT_3, Height) : FVector(Thickness, Length, Height);
+	UMaterialInterface* Look = (IsDestructible() ? DestructibleMaterial : Material).LoadSynchronous();
+	const TArray<UStaticMeshComponent*> Parts = GetParts();
+	for (int32 Index = 0; Index < Parts.Num(); ++Index)
+	{
+		Parts[Index]->SetRelativeLocation(FVector(0.f, 0.f, Height * 0.5f));
+		Parts[Index]->SetRelativeRotation(FRotator(0.f, 60.f * Index, 0.f));
+		Parts[Index]->SetRelativeScale3D(Size / 100.f);
+		Parts[Index]->SetMaterial(0, Look);
+	}
 	UpdateBroken();
 }
 
 void ALevelCover::UpdateBroken()
 {
-	Body->SetVisibility(!bBroken);
-	Body->SetCollisionEnabled(bBroken ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
-	if (bBroken)
+	const TArray<UStaticMeshComponent*> Parts = GetParts();
+	for (int32 Index = 0; Index < Parts.Num(); ++Index)
 	{
-		// Takes the cover out of the navmesh (generated at runtime).
-		Body->SetCanEverAffectNavigation(false);
+		// The pillar sides only on a pillar.
+		const bool bShown = !bBroken && (Index == 0 || Kind == ELevelCoverKind::Pillar);
+		Parts[Index]->SetVisibility(bShown);
+		Parts[Index]->SetCollisionEnabled(bShown ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+		// A hidden part (broken, or a pillar side of a slab) stays out of the navmesh (generated at runtime).
+		Parts[Index]->SetCanEverAffectNavigation(bShown);
 	}
 }

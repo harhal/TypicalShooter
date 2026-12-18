@@ -1,5 +1,6 @@
-// Tests for ALevelCover in a bare world (LevelStructures R3, R5): heights by kind, sight over half cover, destructible
-// cover breaks for good at zero durability, the rest shrugs damage off.
+// Tests for ALevelCover in a bare world (LevelStructures R3, R5): heights by kind (half cover stands full height until
+// crouching exists, TileOccupancy R6), a hexagonal pillar, destructible cover breaks for good at zero durability, the
+// rest shrugs damage off.
 
 #include "Misc/AutomationTest.h"
 
@@ -40,6 +41,15 @@ namespace LevelRoomsCoverActorTest
 		FHitResult Result;
 		return World.LineTraceSingleByChannel(Result, Base - FVector(300.f, 0.f, 0.f), Base + FVector(300.f, 0.f, 0.f), ECC_Visibility);
 	}
+
+	/** A sight line through Offset from the cover's centre (at head height) along Dir. */
+	bool IsLineBlocked(const UWorld& World, const ALevelCover& Cover, const FVector2D& Offset, const FVector2D& Dir)
+	{
+		const FVector Through = Cover.GetActorLocation() + FVector(Offset, 170.f);
+		const FVector Along = FVector(Dir.GetSafeNormal(), 0.f) * 300.f;
+		FHitResult Result;
+		return World.LineTraceSingleByChannel(Result, Through - Along, Through + Along, ECC_Visibility);
+	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsCoverActorTest, "TypicalShooter.LevelRooms.Cover.Destructible", LevelRoomsCoverActorTest::Flags)
@@ -55,15 +65,24 @@ bool FLevelRoomsCoverActorTest::RunTest(const FString& Parameters)
 	ALevelCover* BreakableFull = SpawnCover(World, ELevelCoverKind::DestructibleFull, FVector(0.f, 4000.f, 0.f));
 	TestTrue(TEXT("Cover replicates"), Full->GetIsReplicated());
 	TestTrue(TEXT("Full cover is taller than a pawn"), Full->GetHeight() >= 200.f);
-	TestTrue(TEXT("Half cover is about a metre"), Half->GetHeight() >= 90.f && Half->GetHeight() <= 130.f);
+	TestEqual(TEXT("Half cover stands full height (no crouching yet)"), Half->GetHeight(), Full->GetHeight());
+	TestFalse(TEXT("so it is no low cover"), Half->IsLow());
 	TestEqual(TEXT("A destructible half cover as high as a half cover"), Breakable->GetHeight(), Half->GetHeight());
 	TestEqual(TEXT("A destructible full cover as high as a full one"), BreakableFull->GetHeight(), Full->GetHeight());
 	TestTrue(TEXT("A pillar reaches the ceiling"), Pillar->GetHeight() >= Pillar->PillarHeight - 1.f);
 
 	TestTrue(TEXT("Full cover blocks sight at head height"), IsSightBlocked(World, *Full, 170.f));
 	TestTrue(TEXT("Half cover blocks sight low"), IsSightBlocked(World, *Half, 60.f));
-	TestFalse(TEXT("Sight passes over half cover"), IsSightBlocked(World, *Half, 170.f));
+	TestTrue(TEXT("and at head height"), IsSightBlocked(World, *Half, 170.f));
 	TestTrue(TEXT("A pillar blocks sight"), IsSightBlocked(World, *Pillar, 170.f));
+
+	// A hexagonal pillar 160 / 1.5 across the flats (flats facing X): a vertex reaches past the flats along Y, a square's
+	// corner would not be cut off.
+	const float Apothem = Pillar->PillarSize * 0.5f;
+	TestEqual(TEXT("A pillar is 1.5 times narrower than before (160 cm)"), Pillar->PillarSize, 160.f / 1.5f, 1.f);
+	TestTrue(TEXT("Blocks a line beyond its flats, at its vertex"), IsLineBlocked(World, *Pillar, FVector2D(0.f, Apothem * 1.1f), FVector2D(1.f, 0.f)));
+	TestFalse(TEXT("Not beyond the vertex"), IsLineBlocked(World, *Pillar, FVector2D(0.f, Apothem * 1.2f), FVector2D(1.f, 0.f)));
+	TestFalse(TEXT("A square's corner is cut off"), IsLineBlocked(World, *Pillar, FVector2D(Apothem * 0.92f, Apothem * 0.92f), FVector2D(1.f, -1.f)));
 
 	Hit(*Full, 100000.f);
 	Hit(*Pillar, 100000.f);
