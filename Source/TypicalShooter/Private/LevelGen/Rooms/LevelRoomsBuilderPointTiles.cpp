@@ -39,10 +39,25 @@ AActor* ALevelRoomsBuilder::SpawnPointTile(const ELevelTileRole TileRole, const 
 	return Actor;
 }
 
+TMap<int32, int32> ALevelRoomsBuilder::GetSpawnTileCounts() const
+{
+	// By the arena's style (TileOccupancy R4a); a missing style reports its missing tiles, the count stays the default.
+	TMap<int32, int32> Counts;
+	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
+	{
+		if (LevelRoomPointTiles::IsFightBlock(Layout, Block))
+		{
+			const ULevelArenaStyle* Style = GetArenaStyle(Block);
+			Counts.Add(Block, (Style ? Style : GetDefault<ULevelArenaStyle>())->GetSpawnTileCount(Layout.Blocks[Block].Kind));
+		}
+	}
+	return Counts;
+}
+
 void ALevelRoomsBuilder::SpawnPointTiles()
 {
 	const int32 TileSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomPointTiles"));
-	SpawnTileCells = LevelRoomPointTiles::PickSpawnCells(Layout, Occupancy.GetCells(), Rooms.PointTiles, TileSeed);
+	SpawnTileCells = LevelRoomPointTiles::PickSpawnCells(Layout, Occupancy.GetCells(), GetSpawnTileCounts(), TileSeed);
 	for (int32 Index = 0; Index < SpawnTileCells.Num(); ++Index)
 	{
 		const FLevelCell& Cell = SpawnTileCells[Index];
@@ -66,15 +81,15 @@ void ALevelRoomsBuilder::SpawnRewardTiles()
 		CorePoints.Add(Pair.Key, Pair.Value.Num());
 	}
 	const int32 TileSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomRewardTiles"));
-	RewardTileCells = LevelRoomPointTiles::PickRewardCells(Layout, CorePoints);
-	for (int32 Index = 0; Index < RewardTileCells.Num(); ++Index)
+	const TArray<FLevelRewardTile> Tiles = LevelRoomPointTiles::PlaceRewardTiles(Layout, CorePoints, Occupancy);
+	for (int32 Index = 0; Index < Tiles.Num(); ++Index)
 	{
-		const FLevelCell& Cell = RewardTileCells[Index];
-		Occupancy.Claim({Cell}, ELevelTileRole::RewardPoint);
+		const FLevelCell& Cell = Tiles[Index].Cell;
+		RewardTileCells.Add(Cell);
 		const AActor* Actor = SpawnPointTile(ELevelTileRole::RewardPoint, Cell, HashCombine(TileSeed, Index));
 		if (ULevelRewardPointComponent* Point = Actor ? Actor->FindComponentByClass<ULevelRewardPointComponent>() : nullptr)
 		{
-			TileRewardPoints.Add(Cell, Point);
+			TileRewardPoints.Add(Tiles[Index].Reward, Point);
 		}
 		else
 		{
@@ -105,7 +120,7 @@ ULevelRewardPointComponent* ALevelRoomsBuilder::GetRewardPoint(const int32 Rewar
 			return (*Points)[Turn].Get();
 		}
 	}
-	return TileRewardPoints.FindRef(Reward.Cell).Get();
+	return TileRewardPoints.FindRef(RewardIndex).Get();
 }
 
 FVector ALevelRoomsBuilder::GetRewardLocation(const int32 RewardIndex) const

@@ -7,6 +7,7 @@
 #include "Algo/AllOf.h"
 #include "HhGridFunctions.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
+#include "LevelGen/Rooms/LevelCellOccupancy.h"
 #include "LevelGen/Rooms/LevelRoomPointTiles.h"
 #include "LevelRoomsTestFixture.h"
 
@@ -36,7 +37,6 @@ bool FLevelCoresPointTilesTest::RunTest(const FString& Parameters)
 	using namespace LevelCoresPointTilesTest;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
 	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::OneLayer, ELevelRoomHeight::TwoLayer});
-	TestTrue(TEXT("Defaults: some per cell, at least one per arena"), Params.PointTiles.SpawnPerCell > 0.f && Params.PointTiles.MinSpawnPerArena >= 1);
 	int32 Arenas = 0;
 	for (int32 Seed = 1; Seed <= 20; ++Seed)
 	{
@@ -54,8 +54,17 @@ bool FLevelCoresPointTilesTest::RunTest(const FString& Parameters)
 				Taken.Add(Block.Cells[0]);
 			}
 		}
-		const TArray<FLevelCell> Spawns = LevelRoomPointTiles::PickSpawnCells(Layout, Taken, Params.PointTiles, Seed);
-		TestTrue(FString::Printf(TEXT("Seed %d: same cells again"), Seed), LevelRoomPointTiles::PickSpawnCells(Layout, Taken, Params.PointTiles, Seed) == Spawns);
+		// As the arena styles would ask: 2 in a small arena, 4 in a big one; every third arena is left out and gets none.
+		TMap<int32, int32> Counts;
+		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
+		{
+			if (Layout.Blocks[Block].IsArena() && Block % 3 != 0)
+			{
+				Counts.Add(Block, Layout.Blocks[Block].Kind == ELevelRoomKind::BigArena ? 4 : 2);
+			}
+		}
+		const TArray<FLevelCell> Spawns = LevelRoomPointTiles::PickSpawnCells(Layout, Taken, Counts, Seed);
+		TestTrue(FString::Printf(TEXT("Seed %d: same cells again"), Seed), LevelRoomPointTiles::PickSpawnCells(Layout, Taken, Counts, Seed) == Spawns);
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{
 			const FLevelBlock& Arena = Layout.Blocks[Block];
@@ -72,7 +81,7 @@ bool FLevelCoresPointTilesTest::RunTest(const FString& Parameters)
 			{
 				return !Layout.IsRampCell(Cell) && !Layout.IsStairCell(Cell) && !Taken.Contains(Cell) && !IsRewardCell(Layout, Cell);
 			});
-			const int32 Wanted = FMath::Max(Params.PointTiles.MinSpawnPerArena, FMath::RoundToInt32(Params.PointTiles.SpawnPerCell * Arena.Cells.Num()));
+			const int32 Wanted = Counts.FindRef(Block);
 			TestEqual(What + TEXT(": as many as wanted, as far as there are free cells"), Mine.Num(), FMath::Min(Wanted, Free.Num()));
 			int32 NearestPicked = MAX_int32;
 			for (const FLevelCell& Cell : Mine)
@@ -86,25 +95,29 @@ bool FLevelCoresPointTilesTest::RunTest(const FString& Parameters)
 			}
 		}
 
-		// Reward tiles: on every reward's cell, unless its room has reward points (a core's); none in an elevator's cab.
-		const TArray<FLevelCell> All = LevelRoomPointTiles::PickRewardCells(Layout, {});
-		for (const FLevelRewardSpot& Spot : Layout.Rewards)
+		// Reward tiles: on every reward's cell (nothing taken), unless its room has reward points (a core's); none in an
+		// elevator's cab.
+		FLevelCellOccupancy Free;
+		const TArray<FLevelRewardTile> All = LevelRoomPointTiles::PlaceRewardTiles(Layout, {}, Free);
+		for (int32 Reward = 0; Reward < Layout.Rewards.Num(); ++Reward)
 		{
-			if (Spot.Kind != ELevelRewardKind::Elevator)
+			const FLevelRewardSpot& Spot = Layout.Rewards[Reward];
+			const FLevelRewardTile* Tile = All.FindByPredicate([Reward](const FLevelRewardTile& Found) { return Found.Reward == Reward; });
+			if (Spot.Kind == ELevelRewardKind::Elevator)
 			{
-				TestTrue(FString::Printf(TEXT("Seed %d: a reward tile on the reward's cell"), Seed), All.Contains(Spot.Cell));
+				TestNull(FString::Printf(TEXT("Seed %d: no reward tile for an elevator"), Seed), Tile);
+			}
+			else if (TestNotNull(FString::Printf(TEXT("Seed %d: a reward tile for the reward"), Seed), Tile))
+			{
+				TestTrue(FString::Printf(TEXT("Seed %d: on the reward's own cell"), Seed), Tile->Cell == Spot.Cell);
 			}
 		}
-		TestTrue(FString::Printf(TEXT("Seed %d: reward tiles only on reward cells, not elevators'"), Seed),
-			Algo::AllOf(All, [&Layout](const FLevelCell& Cell)
-			{
-				return Layout.Rewards.ContainsByPredicate([&Cell](const FLevelRewardSpot& Spot) { return Spot.Cell == Cell && Spot.Kind != ELevelRewardKind::Elevator; });
-			}));
 		if (!Layout.Rewards.IsEmpty())
 		{
 			const int32 Covered = Layout.GetBlockAt(Layout.Rewards[0].Cell);
+			FLevelCellOccupancy Empty;
 			TestFalse(FString::Printf(TEXT("Seed %d: none in a room with reward points"), Seed),
-				LevelRoomPointTiles::PickRewardCells(Layout, {{Covered, 99}}).ContainsByPredicate([&](const FLevelCell& Cell) { return Layout.GetBlockAt(Cell) == Covered; }));
+				LevelRoomPointTiles::PlaceRewardTiles(Layout, {{Covered, 99}}, Empty).ContainsByPredicate([&](const FLevelRewardTile& Tile) { return Layout.GetBlockAt(Tile.Cell) == Covered; }));
 		}
 	}
 	TestTrue(TEXT("Fight blocks were checked"), Arenas > 20);

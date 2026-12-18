@@ -121,21 +121,6 @@ struct TYPICALSHOOTER_API FLevelCoreChances
 	static FLevelCoreChances All(float Chance);
 };
 
-/** Spawn point tiles on the arenas (LevelGenerationRules B4a). */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FLevelPointTileParams
-{
-	GENERATED_BODY()
-
-	/** Spawn tiles per arena cell (rounded per arena). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Point Tiles", meta = (ClampMin = 0))
-	float SpawnPerCell = 0.5f;
-
-	/** Every arena gets at least this many spawn tiles, as far as it has free cells. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Point Tiles", meta = (ClampMin = 0))
-	int32 MinSpawnPerArena = 2;
-};
-
 /** Inclusive integer range. */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelSizeRange
@@ -290,10 +275,6 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	/** Room cores (LevelGenerationRules B2). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
 	FLevelCoreChances Cores;
-
-	/** Spawn point tiles on the arenas (LevelGenerationRules B4a). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
-	FLevelPointTileParams PointTiles;
 
 	/** What puzzles add to their triggers' effort: a reward's rarity rises by the efforts on the way to it (TileStates R14). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")

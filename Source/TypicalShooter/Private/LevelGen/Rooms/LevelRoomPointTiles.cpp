@@ -2,7 +2,7 @@
 
 #include "HhGridFunctions.h"
 #include "Algo/StableSort.h"
-#include "LevelGen/Rooms/LevelRoomsParams.h"
+#include "LevelGen/Rooms/LevelCellOccupancy.h"
 
 namespace LevelRoomPointTilesImpl
 {
@@ -27,7 +27,24 @@ namespace LevelRoomPointTilesImpl
 		return Nearest;
 	}
 
-	void PickInArena(const FLevelRoomLayout& Layout, const int32 Block, const TSet<FLevelCell>& Taken, const FLevelPointTileParams& Params,
+	/** The free cell of From's block nearest to From (hex distance + layers; ties in block order). */
+	TOptional<FLevelCell> FindNearestFree(const FLevelRoomLayout& Layout, const FLevelCell& From, const FLevelCellOccupancy& Occupancy)
+	{
+		TOptional<FLevelCell> Nearest;
+		int32 Best = MAX_int32;
+		for (const FLevelCell& Cell : Layout.Blocks[Layout.GetBlockAt(From)].Cells)
+		{
+			const int32 Distance = UHhGridFunctions::GetHexDistance(Cell.Hex, From.Hex) + FMath::Abs(Cell.Layer - From.Layer);
+			if (Occupancy.IsFree(Cell) && Distance < Best)
+			{
+				Best = Distance;
+				Nearest = Cell;
+			}
+		}
+		return Nearest;
+	}
+
+	void PickInArena(const FLevelRoomLayout& Layout, const int32 Block, const TSet<FLevelCell>& Taken, const int32 Wanted,
 		FRandomStream& Random, TArray<FLevelCell>& Out)
 	{
 		TArray<FLevelCell> Cells = Layout.Blocks[Block].Cells.FilterByPredicate([&](const FLevelCell& Cell) { return LevelRoomPointTiles::IsSpawnCell(Layout, Cell, Taken); });
@@ -37,7 +54,6 @@ namespace LevelRoomPointTilesImpl
 		}
 		const TArray<FLevelCell> Doors = GetDoorCells(Layout, Block);
 		Algo::StableSortBy(Cells, [&Doors](const FLevelCell& Cell) { return -GetDoorDistance(Cell, Doors); });
-		const int32 Wanted = FMath::Max(Params.MinSpawnPerArena, FMath::RoundToInt32(Params.SpawnPerCell * Layout.Blocks[Block].Cells.Num()));
 		Out.Append(Cells.GetData(), FMath::Min(Wanted, Cells.Num()));
 	}
 }
@@ -55,38 +71,60 @@ bool LevelRoomPointTiles::IsSpawnCell(const FLevelRoomLayout& Layout, const FLev
 }
 
 TArray<FLevelCell> LevelRoomPointTiles::PickSpawnCells(const FLevelRoomLayout& Layout, const TSet<FLevelCell>& Taken,
-	const FLevelPointTileParams& Params, const int32 Seed)
+	const TMap<int32, int32>& Counts, const int32 Seed)
 {
 	TArray<FLevelCell> Result;
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
-		if (IsFightBlock(Layout, Block))
+		const int32 Wanted = Counts.FindRef(Block);
+		if (IsFightBlock(Layout, Block) && Wanted > 0)
 		{
 			FRandomStream Random(HashCombine(GetTypeHash(Seed), GetTypeHash(Block)));
-			LevelRoomPointTilesImpl::PickInArena(Layout, Block, Taken, Params, Random, Result);
+			LevelRoomPointTilesImpl::PickInArena(Layout, Block, Taken, Wanted, Random, Result);
 		}
 	}
 	return Result;
 }
 
-TArray<FLevelCell> LevelRoomPointTiles::PickRewardCells(const FLevelRoomLayout& Layout, const TMap<int32, int32>& CorePoints)
+TArray<FLevelRewardTile> LevelRoomPointTiles::PlaceRewardTiles(const FLevelRoomLayout& Layout, const TMap<int32, int32>& CorePoints,
+	FLevelCellOccupancy& Occupancy)
 {
-	TArray<FLevelCell> Result;
+	// The rewards that need a tile: the core's points go to the room's first rewards.
+	TArray<int32> Wanted;
 	TMap<int32, int32> Left = CorePoints;
-	for (const FLevelRewardSpot& Spot : Layout.Rewards)
+	for (int32 Reward = 0; Reward < Layout.Rewards.Num(); ++Reward)
 	{
-		if (Spot.Kind == ELevelRewardKind::Elevator)
-		{
-			continue;
-		}
-		// The core's points go to the room's first rewards.
+		const FLevelRewardSpot& Spot = Layout.Rewards[Reward];
 		int32* Points = Left.Find(Layout.GetBlockAt(Spot.Cell));
-		if (Points && *Points > 0)
+		if (Spot.Kind == ELevelRewardKind::Elevator || (Points && (*Points)-- > 0))
 		{
-			--*Points;
 			continue;
 		}
-		Result.AddUnique(Spot.Cell);
+		Wanted.Add(Reward);
 	}
-	return Result;
+	// Own cells first, so a moved tile takes no other reward's cell.
+	TArray<FLevelRewardTile> Tiles;
+	TArray<int32> Moved;
+	for (const int32 Reward : Wanted)
+	{
+		const FLevelCell& Cell = Layout.Rewards[Reward].Cell;
+		if (Occupancy.Claim({Cell}, ELevelTileRole::RewardPoint))
+		{
+			Tiles.Add({Reward, Cell});
+		}
+		else
+		{
+			Moved.Add(Reward);
+		}
+	}
+	for (const int32 Reward : Moved)
+	{
+		if (const TOptional<FLevelCell> Cell = LevelRoomPointTilesImpl::FindNearestFree(Layout, Layout.Rewards[Reward].Cell, Occupancy))
+		{
+			Occupancy.Claim({*Cell}, ELevelTileRole::RewardPoint);
+			Tiles.Add({Reward, *Cell});
+		}
+	}
+	Tiles.Sort([](const FLevelRewardTile& A, const FLevelRewardTile& B) { return A.Reward < B.Reward; });
+	return Tiles;
 }

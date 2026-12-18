@@ -157,7 +157,7 @@ public:
 	const FLevelCellOccupancy& GetOccupancy() const { return Occupancy; }
 	/** Cells of the spawn point tiles (LevelGenerationRules B4a), on clients too. */
 	const TArray<FLevelCell>& GetSpawnTileCells() const { return SpawnTileCells; }
-	/** Cells of the reward point tiles (B4a), on clients too. */
+	/** Cells of the reward point tiles (B4a), on clients too; a reward whose cell a core took has its tile nearby. */
 	const TArray<FLevelCell>& GetRewardTileCells() const { return RewardTileCells; }
 	/**
 	 * Where a layout reward's container stands (B7): its room core's reward points in turn, else the reward point tile on
@@ -195,7 +195,9 @@ private:
 	void SpawnCores();
 	/** Spawn point tiles on the fight blocks' cells apart from the cores (B4a); their points go to SpawnPoints. */
 	void SpawnPointTiles();
-	/** Reward point tiles on the reward cells of rooms whose core has no reward point (B4a). */
+	/** By fight block: the spawn point tiles its arena style wants (TileOccupancy R4a). */
+	TMap<int32, int32> GetSpawnTileCounts() const;
+	/** Reward point tiles of the rewards their room's core has no point for (B4a), on their cells or the nearest free ones (TileOccupancy R4). */
 	void SpawnRewardTiles();
 	/** A point tile of the room's tile set for TileRole at Cell (null if the set has none), in the room's look. */
 	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed);
@@ -430,8 +432,8 @@ private:
 	TArray<FLevelCell> RewardTileCells;
 	/** By block: world reward points of its core. */
 	TMap<int32, TArray<TWeakObjectPtr<ULevelRewardPointComponent>>> CoreRewardPoints;
-	/** By cell: the world reward point of its reward tile. */
-	TMap<FLevelCell, TWeakObjectPtr<ULevelRewardPointComponent>> TileRewardPoints;
+	/** By layout reward: the world reward point of its reward tile. */
+	TMap<int32, TWeakObjectPtr<ULevelRewardPointComponent>> TileRewardPoints;
 	/** By block: world spawn points of its point tiles and core. */
 	TMap<int32, TArray<FTransform>> SpawnPoints;
 

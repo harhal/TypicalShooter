@@ -42,17 +42,39 @@ namespace LevelRoomCoresImpl
 		return INDEX_NONE;
 	}
 
-	/** Enemies must have somewhere to appear (B6): in a fight block a core without spawn points leaves a spawn cell free. */
-	void KeepSpawnCell(const FLevelRoomLayout& Layout, const int32 Block, const ULevelCoreTile& Core, TArray<FLevelCorePlacement>& Fits)
+	/** Rewards of Block that need a tile of their own beside a core with CorePoints reward points (TileOccupancy R4). */
+	int32 CountRewardTiles(const FLevelRoomLayout& Layout, const int32 Block, const int32 CorePoints)
 	{
-		if (!LevelRoomPointTiles::IsFightBlock(Layout, Block) || !LevelTilePoints::Collect(Core.Prefab.Get()).Spawns.IsEmpty())
+		const int32 Rewards = Layout.Rewards.FilterByPredicate([&Layout, Block](const FLevelRewardSpot& Spot)
+		{
+			return Spot.Kind != ELevelRewardKind::Elevator && Layout.GetBlockAt(Spot.Cell) == Block;
+		}).Num();
+		return FMath::Max(0, Rewards - CorePoints);
+	}
+
+	/**
+	 * One tile per cell (TileOccupancy R4): a core leaves free cells for the reward tiles of the rewards it has no point
+	 * for and, in a fight block, a spawn cell if it has no spawn points itself (B6).
+	 */
+	void KeepRoom(const FLevelRoomLayout& Layout, const int32 Block, const ULevelCoreTile& Core, TArray<FLevelCorePlacement>& Fits)
+	{
+		const FLevelTilePoints Points = LevelTilePoints::Collect(Core.Prefab.Get());
+		const int32 RewardTiles = CountRewardTiles(Layout, Block, Points.Rewards.Num());
+		const int32 SpawnCells = LevelRoomPointTiles::IsFightBlock(Layout, Block) && Points.Spawns.IsEmpty() ? 1 : 0;
+		if (RewardTiles + SpawnCells == 0)
 		{
 			return;
 		}
-		Fits.RemoveAll([&Layout, Block](const FLevelCorePlacement& Fit)
+		Fits.RemoveAll([&](const FLevelCorePlacement& Fit)
 		{
 			const TSet<FLevelCell> Taken(Fit.Cells);
-			return !Layout.Blocks[Block].Cells.ContainsByPredicate([&](const FLevelCell& Cell) { return LevelRoomPointTiles::IsSpawnCell(Layout, Cell, Taken); });
+			const TArray<FLevelCell>& Cells = Layout.Blocks[Block].Cells;
+			const int32 Free = Cells.FilterByPredicate([&](const FLevelCell& Cell)
+			{
+				return !Taken.Contains(Cell) && !Layout.IsRampCell(Cell) && !Layout.IsStairCell(Cell);
+			}).Num();
+			const bool bSpawn = SpawnCells == 0 || Cells.ContainsByPredicate([&](const FLevelCell& Cell) { return LevelRoomPointTiles::IsSpawnCell(Layout, Cell, Taken); });
+			return Free < RewardTiles + SpawnCells || !bSpawn;
 		});
 	}
 
@@ -67,7 +89,7 @@ namespace LevelRoomCoresImpl
 		for (int32 Core = TakeByWeight(Candidates, Random); Core != INDEX_NONE; Core = TakeByWeight(Candidates, Random))
 		{
 			TArray<FLevelCorePlacement> Fits = LevelRoomCores::FindFits(Layout, Block, *Cores[Core]);
-			KeepSpawnCell(Layout, Block, *Cores[Core], Fits);
+			KeepRoom(Layout, Block, *Cores[Core], Fits);
 			if (!Fits.IsEmpty())
 			{
 				FLevelCorePlacement Placement = MoveTemp(Fits[Random.RandRange(0, Fits.Num() - 1)]);

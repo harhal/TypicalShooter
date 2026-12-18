@@ -6,7 +6,17 @@
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 
-struct FLevelPointTileParams;
+struct FLevelCellOccupancy;
+
+/** A reward point tile: the layout reward it gives out and the cell it stands on. */
+struct TYPICALSHOOTER_API FLevelRewardTile
+{
+	/** Index into FLevelRoomLayout::Rewards. */
+	int32 Reward = INDEX_NONE;
+	FLevelCell Cell;
+
+	bool operator==(const FLevelRewardTile& Other) const { return Reward == Other.Reward && Cell == Other.Cell; }
+};
 
 namespace LevelRoomPointTiles
 {
@@ -17,15 +27,18 @@ namespace LevelRoomPointTiles
 	TYPICALSHOOTER_API bool IsSpawnCell(const FLevelRoomLayout& Layout, const FLevelCell& Cell, const TSet<FLevelCell>& Taken);
 
 	/**
-	 * Spawn tile cells of every fight block: max(MinSpawnPerArena, round(SpawnPerCell * cells)) of its cells that are no ramp,
+	 * Spawn tile cells of every fight block: Counts[block] (TileOccupancy R4a: from its arena style; none listed = none) of its cells that are no ramp,
 	 * stairs, core (Taken) or reward cell, the farthest from the arena's door cells first (ties at random), as many as there are.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelCell> PickSpawnCells(const FLevelRoomLayout& Layout, const TSet<FLevelCell>& Taken,
-		const FLevelPointTileParams& Params, int32 Seed);
+		const TMap<int32, int32>& Counts, int32 Seed);
 
 	/**
-	 * Reward tile cells: the cell of every reward spot whose room (the block of its cell) is not in WithRewardPoints; none
-	 * for bonus elevator rewards (their container appears in the cab).
+	 * Reward point tiles (TileOccupancy R4): one for every reward spot but bonus elevators' (their container appears in the
+	 * cab) and the first ones of a room whose core has reward points (CorePoints: block -> count). A tile takes its reward's
+	 * cell in Occupancy, else (taken by a core) the nearest free cell of the same block (ties in block order) once every
+	 * reward has tried its own; none when the block has no free cell left.
 	 */
-	TYPICALSHOOTER_API TArray<FLevelCell> PickRewardCells(const FLevelRoomLayout& Layout, const TMap<int32, int32>& CorePoints);
+	TYPICALSHOOTER_API TArray<FLevelRewardTile> PlaceRewardTiles(const FLevelRoomLayout& Layout, const TMap<int32, int32>& CorePoints,
+		FLevelCellOccupancy& Occupancy);
 }

@@ -195,6 +195,9 @@ namespace RunContentImpl
 		Style->TileSet = LevelTilesContent::MakeGreyStyleSet(*Grey.Set, StyleName, ELevelRoomKind::BigArena);
 		SetGreyMaterials(*Style, Grey.Materials);
 		Style->Encounter = Encounter;
+		// Where its enemies come from: two hatches in a small arena, four in a big one (TileOccupancy R4a).
+		Style->SmallArenaSpawnTiles = 2;
+		Style->BigArenaSpawnTiles = 4;
 		// How high its big arenas stand (BiomeSettings R10a).
 		Style->Height = Height;
 		HudAssetPackages::Save(*Style);

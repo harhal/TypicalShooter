@@ -169,8 +169,9 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
 	Pieces.Append(Spawner.GetSpawned());
 	SpawnCores();
-	SpawnPointTiles();
+	// One tile per cell, from the needed to the filling (TileOccupancy R2): rewards before spawns, cover last.
 	SpawnRewardTiles();
+	SpawnPointTiles();
 	// The last tiles, on the cells left (TileOccupancy R3); the same on every machine.
 	LevelRooms::PlaceCover(Layout, Rooms.Cover, Occupancy);
 	ApplyLights();
