@@ -72,6 +72,19 @@ namespace LevelCoverArrangementImpl
 			&& FMath::Abs(FVector2D::DotProduct(FaceDirection(static_cast<int32>(Slab.Dir)), ToMiddle.GetSafeNormal())) >= FacingCos;
 	}
 
+	/** The corner's point turned to the arena's middle: it covers its inside from the middle (R7). */
+	bool IsCornerFacingMiddle(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Corner)
+	{
+		const FVector2D* Centre = Frame.Positions.Find(Corner.Cell);
+		if (!Centre)
+		{
+			return false;
+		}
+		const FVector2D ToMiddle = Frame.Middle - *Centre;
+		return ToMiddle.Size() > 0.1
+			&& FVector2D::DotProduct(LevelCorridorOutline::GetCorner(static_cast<int32>(Corner.Dir)).GetSafeNormal(), ToMiddle.GetSafeNormal()) >= FacingCos;
+	}
+
 	TSet<FLevelCell> FindEntrance(const FLevelRoomLayout& Layout, const int32 Arena)
 	{
 		TSet<FLevelCell> DoorCells;
@@ -145,6 +158,11 @@ namespace LevelCoverArrangement
 		{
 			// Pillars towards the middle (R3).
 			return Weight + (LevelCoverArrangementImpl::IsInner(Frame, Spot.Cell) ? FMath::Max(0.f, Params.FacingMiddleWeight) : 0.0);
+		}
+		if (Spot.IsCorner())
+		{
+			Weight += LevelCoverArrangementImpl::IsCornerFacingMiddle(Frame, Spot) ? FMath::Max(0.f, Params.FacingMiddleWeight) : 0.0;
+			return Weight + (Frame.Entrance.Contains(Spot.Cell) ? FMath::Max(0.f, Params.EntranceWeight) : 0.0);
 		}
 		Weight += LevelCoverArrangementImpl::IsFacingMiddle(Frame, Spot) ? FMath::Max(0.f, Params.FacingMiddleWeight) : 0.0;
 		const bool bEntrance = Frame.Entrance.Contains(Spot.Cell) || Frame.Entrance.Contains(LevelCells::GetNeighbor(Spot.Cell, Spot.Dir));

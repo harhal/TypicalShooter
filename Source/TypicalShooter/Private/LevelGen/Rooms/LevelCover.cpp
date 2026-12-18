@@ -75,13 +75,21 @@ float ALevelCover::GetHeight() const
 	}
 }
 
-FLevelCoverFootprint ALevelCover::GetFootprint() const
+TArray<FLevelCoverFootprint> ALevelCover::GetFootprints() const
 {
-	FLevelCoverFootprint Footprint;
-	Footprint.Centre = FVector2D(GetActorLocation());
-	Footprint.Yaw = GetActorRotation().Yaw;
-	Footprint.HalfExtents = Kind == ELevelCoverKind::Pillar ? FVector2D(PillarSize, PillarSize) * 0.5f : FVector2D(Thickness, Length) * 0.5f;
-	return Footprint;
+	if (Kind == ELevelCoverKind::Pillar)
+	{
+		// The pillar as its square across the flats (the magnet keeps a pillar off by its apothem).
+		return {{FVector2D(GetActorLocation()), FVector2D(PillarSize, PillarSize) * 0.5f, float(GetActorRotation().Yaw)}};
+	}
+	TArray<FLevelCoverFootprint> Footprints;
+	const FTransform Transform = GetActorTransform();
+	for (const FPartShape& Part : GetPartShapes())
+	{
+		const FVector Centre = Transform.TransformPosition(FVector(Part.Offset, 0.f));
+		Footprints.Add({FVector2D(Centre), FVector2D(Part.Size.X, Part.Size.Y) * 0.5f, float(GetActorRotation().Yaw) + Part.Yaw});
+	}
+	return Footprints;
 }
 
 void ALevelCover::MagnetTo(const TArray<const ALevelCover*>& Beside, const float MaxShift)
@@ -95,7 +103,7 @@ void ALevelCover::MagnetTo(const TArray<const ALevelCover*>& Beside, const float
 	{
 		if (IsValid(Other) && Other != this)
 		{
-			Footprints.Add(Other->GetFootprint());
+			Footprints.Append(Other->GetFootprints());
 		}
 	}
 	const FVector2D Shift = LevelCoverMagnet::GetShift(FVector2D(GetActorLocation()), PillarSize * 0.5f, Footprints, MaxShift);
@@ -123,19 +131,42 @@ TArray<UStaticMeshComponent*> ALevelCover::GetParts() const
 	return {Body.Get(), PillarSide60.Get(), PillarSide120.Get()};
 }
 
+TArray<ALevelCover::FPartShape> ALevelCover::GetPartShapes() const
+{
+	const float Height = GetHeight();
+	if (Kind == ELevelCoverKind::Pillar)
+	{
+		// A regular hexagon = three bars across its flats, a side long, turned by 60° (TileOccupancy R6).
+		const FVector Bar(PillarSize, PillarSize / UE_SQRT_3, Height);
+		return {{Bar, FVector2D::ZeroVector, 0.f}, {Bar, FVector2D::ZeroVector, 60.f}, {Bar, FVector2D::ZeroVector, 120.f}};
+	}
+	if (Kind == ELevelCoverKind::Corner)
+	{
+		// From the corner (+X points out of the cell through it) along the two faces at +-120°, inside the cell (R7).
+		TArray<FPartShape> Walls;
+		for (const float Side : {1.f, -1.f})
+		{
+			const FVector2D Along = FVector2D(FMath::Cos(FMath::DegreesToRadians(120.f * Side)), FMath::Sin(FMath::DegreesToRadians(120.f * Side)));
+			const FVector2D Out = FVector2D(FMath::Cos(FMath::DegreesToRadians(30.f * Side)), FMath::Sin(FMath::DegreesToRadians(30.f * Side)));
+			Walls.Add({FVector(Thickness, Length, Height), Along * (Length * 0.5f) - Out * (Thickness * 0.5f), 120.f * Side - 90.f});
+		}
+		return Walls;
+	}
+	return {{FVector(Thickness, Length, Height), FVector2D::ZeroVector, 0.f}};
+}
+
 void ALevelCover::UpdateShape()
 {
-	const bool bPillar = Kind == ELevelCoverKind::Pillar;
 	const float Height = GetHeight();
-	// A regular hexagon = three bars across its flats, a side long, turned by 60° (TileOccupancy R6).
-	const FVector Size = bPillar ? FVector(PillarSize, PillarSize / UE_SQRT_3, Height) : FVector(Thickness, Length, Height);
 	UMaterialInterface* Look = (IsDestructible() ? DestructibleMaterial : Material).LoadSynchronous();
 	const TArray<UStaticMeshComponent*> Parts = GetParts();
+	const TArray<FPartShape> Shapes = GetPartShapes();
 	for (int32 Index = 0; Index < Parts.Num(); ++Index)
 	{
-		Parts[Index]->SetRelativeLocation(FVector(0.f, 0.f, Height * 0.5f));
-		Parts[Index]->SetRelativeRotation(FRotator(0.f, 60.f * Index, 0.f));
-		Parts[Index]->SetRelativeScale3D(Size / 100.f);
+		const FPartShape& Shape = Shapes[FMath::Min(Index, Shapes.Num() - 1)];
+		Parts[Index]->SetRelativeLocation(FVector(Shape.Offset, Height * 0.5f));
+		Parts[Index]->SetRelativeRotation(FRotator(0.f, Shape.Yaw, 0.f));
+		Parts[Index]->SetRelativeScale3D(Shape.Size / 100.f);
 		Parts[Index]->SetMaterial(0, Look);
 	}
 	UpdateBroken();
@@ -146,8 +177,8 @@ void ALevelCover::UpdateBroken()
 	const TArray<UStaticMeshComponent*> Parts = GetParts();
 	for (int32 Index = 0; Index < Parts.Num(); ++Index)
 	{
-		// The pillar sides only on a pillar.
-		const bool bShown = !bBroken && (Index == 0 || Kind == ELevelCoverKind::Pillar);
+		// As many parts as the kind has: a slab one, a corner two, a pillar three.
+		const bool bShown = !bBroken && Index < GetPartShapes().Num();
 		Parts[Index]->SetVisibility(bShown);
 		Parts[Index]->SetCollisionEnabled(bShown ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 		// A hidden part (broken, or a pillar side of a slab) stays out of the navmesh (generated at runtime).

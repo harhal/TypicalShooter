@@ -71,7 +71,7 @@ namespace TileOccupancyNoOverlapTest
 		{
 			for (const FLevelCell& Cell : LevelRooms::GetCoverCells(Spot))
 			{
-				Take(Cell, Spot.IsPillar() ? TEXT("pillar") : TEXT("slab"));
+				Take(Cell, Spot.IsPillar() ? TEXT("pillar") : Spot.IsCorner() ? TEXT("corner") : TEXT("slab"));
 			}
 		}
 		++Tally.Levels;

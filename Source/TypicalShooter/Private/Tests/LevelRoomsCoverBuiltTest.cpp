@@ -26,6 +26,8 @@ namespace LevelRoomsCoverBuiltTest
 		Builder->Biome = Biome;
 		Builder->Seed = 7;
 		Builder->bGenerateOnBeginPlay = bGenerate;
+		// Corners often enough to see the builder place them (TileOccupancy R7).
+		Builder->Rooms.Cover.CornerWeight = 3.f;
 		Builder->FinishSpawning(FTransform::Identity);
 		return Builder;
 	}
@@ -48,6 +50,7 @@ bool FLevelRoomsCoverBuiltTest::RunTest(const FString& Parameters)
 	int32 Pillars = 0;
 	int32 TallPillars = 0;
 	int32 Moved = 0;
+	int32 Corners = 0;
 	for (int32 Index = 0; Index < Layout.Covers.Num(); ++Index)
 	{
 		const FLevelCoverSpot& Spot = Layout.Covers[Index];
@@ -69,13 +72,25 @@ bool FLevelRoomsCoverBuiltTest::RunTest(const FString& Parameters)
 			TallPillars += bTall ? 1 : 0;
 			continue;
 		}
+		if (Spot.IsCorner())
+		{
+			// At its cell's corner, pointing out through it (TileOccupancy R7).
+			const FTransform Corner = Geometry.GetCornerTransform(Spot.Cell, static_cast<int32>(Spot.Dir));
+			TestTrue(Where + TEXT(": a corner at its cell's corner"), Cover->GetActorLocation().Equals(Corner.GetLocation(), 1.f));
+			TestTrue(Where + TEXT(": out through it"), (Cover->GetActorForwardVector() | Corner.GetUnitAxis(EAxis::X)) > 0.99f);
+			TestTrue(Where + TEXT(": its walls leave a way along both faces"), Cover->Length < Geometry.TileSize / UE_SQRT_3 - 100.f);
+			++Corners;
+			continue;
+		}
 		const FTransform Face = Geometry.GetFaceTransform(Spot.Cell, Spot.Dir);
 		TestTrue(Where + TEXT(": a slab on its face"), Cover->GetActorLocation().Equals(Face.GetLocation(), 1.f));
 		TestTrue(Where + TEXT(": across the face"), FMath::Abs(Cover->GetActorForwardVector() | Face.GetUnitAxis(EAxis::X)) > 0.99f);
 		TestTrue(Where + TEXT(": leaves a way round on both ends"), Cover->Length < Geometry.TileSize / UE_SQRT_3 - 2.f * 100.f);
 	}
 
-	AddInfo(FString::Printf(TEXT("%d pillars, %d in tall rooms, %d drawn to cover beside"), Pillars, TallPillars, Moved));
+	AddInfo(FString::Printf(TEXT("%d pillars, %d in tall rooms, %d drawn to cover beside; %d corners"), Pillars, TallPillars, Moved, Corners));
+
+	TestTrue(TEXT("Corners were built"), Corners > 0);
 
 	ALevelRoomsBuilder* Client = SpawnBuilder(*Fixture.World, nullptr, false);
 	Client->ApplyBuildInfo(Builder->GetBuildInfo());

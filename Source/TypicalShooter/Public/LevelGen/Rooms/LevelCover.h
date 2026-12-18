@@ -1,4 +1,5 @@
-// Cover on an arena (LevelStructures R3, R5): a slab (full / half, maybe destructible) or a hexagonal pillar. The server spawns it
+// Cover on an arena (LevelStructures R3, R5): a slab (full / half, maybe destructible), a hexagonal pillar or a corner of
+// two walls (TileOccupancy R7). The server spawns it
 // (replicated); destructible cover breaks for everyone at zero durability and stops blocking.
 
 #pragma once
@@ -23,7 +24,7 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-	/** Slab length (along local Y), cm. */
+	/** Slab length (along local Y), also each wall of a corner, cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "Cover", meta = (ClampMin = 10, Units = "cm"))
 	float Length = 250.f;
 
@@ -66,8 +67,8 @@ public:
 	/** Lower than full cover: a character behind it is seen standing (enemies peek over it). */
 	bool IsLow() const { return GetHeight() < FullHeight; }
 
-	/** Seen from above: the slab's or the pillar's rectangle around the actor. */
-	FLevelCoverFootprint GetFootprint() const;
+	/** Seen from above: the slab's or the pillar's rectangle around the actor, a corner's two walls. */
+	TArray<FLevelCoverFootprint> GetFootprints() const;
 
 	/**
 	 * Server, a pillar only (TileOccupancy R3b): slides from where it stands towards the nearest of Beside (cover in the
@@ -97,7 +98,8 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Cover")
 	TObjectPtr<UStaticMeshComponent> Body;
 
-	/** With Body (turned 0°) the pillar's hexagon: the same bar turned 60° and 120°; hidden on slabs. */
+	/** With Body (turned 0°) the pillar's hexagon: the same bar turned 60° and 120°; on a corner Body and PillarSide60 are
+	 *  its two walls; hidden on slabs. */
 	UPROPERTY(VisibleAnywhere, Category = "Cover")
 	TObjectPtr<UStaticMeshComponent> PillarSide60;
 
@@ -106,6 +108,15 @@ private:
 
 	/** Body and the pillar sides. */
 	TArray<UStaticMeshComponent*> GetParts() const;
+
+	/** Size, place and yaw of each part shown for the kind (relative to the actor). */
+	struct FPartShape
+	{
+		FVector Size;
+		FVector2D Offset;
+		float Yaw = 0.f;
+	};
+	TArray<FPartShape> GetPartShapes() const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Cover")
 	TObjectPtr<USimpleDamageReceiverComponent> DamageReceiver;

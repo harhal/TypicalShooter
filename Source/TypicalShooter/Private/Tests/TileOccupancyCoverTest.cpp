@@ -88,6 +88,7 @@ bool FTileOccupancyPillarChainsTest::RunTest(const FString& Parameters)
 {
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
 	Params.Cover.FullWeight = Params.Cover.HalfWeight = Params.Cover.DestructibleFullWeight = Params.Cover.DestructibleHalfWeight = 0.f;
+	Params.Cover.CornerWeight = 0.f;
 	Params.Cover.PerCell = Params.Cover.MinPerCell = 0.25f;
 	FLevelRoomsParams Plain = Params;
 	Plain.Cover.ChainWeight = 0.f;

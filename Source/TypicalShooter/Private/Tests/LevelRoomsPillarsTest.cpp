@@ -56,6 +56,7 @@ bool FLevelRoomsPillarsInnerTest::RunTest(const FString& Parameters)
 	using namespace LevelRoomsPillarsTest;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
 	Params.Cover.FullWeight = Params.Cover.HalfWeight = Params.Cover.DestructibleFullWeight = Params.Cover.DestructibleHalfWeight = 0.f;
+	Params.Cover.CornerWeight = 0.f;
 	Params.Cover.ChainWeight = 0.f;
 	Params.Cover.PerCell = Params.Cover.MinPerCell = 0.2f;
 	int32 Pillars = 0, InnerPillars = 0, Cells = 0, InnerCells = 0;

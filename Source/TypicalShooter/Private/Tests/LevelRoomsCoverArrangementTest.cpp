@@ -158,7 +158,7 @@ bool FLevelRoomsCoverArrangementTest::RunTest(const FString& Parameters)
 	using namespace LevelRoomsCoverArrangementTest;
 	// Only slabs, few enough that the arena does not fill up.
 	FLevelCoverParams Params = LevelRoomsTest::MakeParams().Cover;
-	Params.PillarWeight = 0.f;
+	Params.PillarWeight = Params.CornerWeight = 0.f;
 	Params.PerCell = Params.MinPerCell = 0.3f;
 	FLevelCoverParams Plain = Params;
 	Plain.ChainWeight = Plain.FacingMiddleWeight = Plain.EntranceWeight = 0.f;

@@ -52,6 +52,7 @@ bool FLevelRoomsCoverMinDensityTest::RunTest(const FString& Parameters)
 
 	FLevelRoomsParams OnlyPillars = Defaults;
 	OnlyPillars.Cover.FullWeight = OnlyPillars.Cover.HalfWeight = OnlyPillars.Cover.DestructibleFullWeight = OnlyPillars.Cover.DestructibleHalfWeight = 0.f;
+	OnlyPillars.Cover.CornerWeight = 0.f;
 	const FLevelRoomsParams* const Variants[] = {&Defaults, &OnlyPillars};
 	for (const FLevelRoomsParams* Params : Variants)
 	{
@@ -81,7 +82,7 @@ bool FLevelRoomsCoverMinDensityTest::RunTest(const FString& Parameters)
 			for (const FLevelCoverSpot& Spot : Layout.Covers)
 			{
 				Pillars += Spot.IsPillar() ? 1 : 0;
-				TestEqual(TEXT("A pillar takes its own cell only"), LevelRooms::GetCoverCells(Spot).Num(), Spot.IsPillar() ? 1 : 2);
+				TestEqual(TEXT("A pillar or a corner takes its own cell only"), LevelRooms::GetCoverCells(Spot).Num(), Spot.IsSingleCell() ? 1 : 2);
 			}
 			Covers += Layout.Covers.Num();
 		}

@@ -59,6 +59,21 @@ namespace EnemyCoverSpots::Private
 		}
 	}
 
+	/** Corner: one spot inside it, on its bisector, clear of both walls; peek past the far end of either wall. */
+	void AddCorner(const FEnemyCoverShape& Shape, const FEnemyCoverSpotSettings& Settings, TArray<FEnemyCoverSpot>& Out)
+	{
+		const float Clear = 0.5f * Shape.Thickness + Settings.StandOff;
+		// A wall at 120° is sin(60°) of the way off the bisector.
+		FEnemyCoverSpot Spot = Local(FVector(-Clear / (0.5f * UE_SQRT_3), 0.f, 0.f), FVector(-1.f, 0.f, 0.f), false);
+		for (const float Side : {1.f, -1.f})
+		{
+			const FVector Along(FMath::Cos(FMath::DegreesToRadians(120.f * Side)), FMath::Sin(FMath::DegreesToRadians(120.f * Side)), 0.f);
+			const FVector In(-FMath::Cos(FMath::DegreesToRadians(30.f * Side)), -FMath::Sin(FMath::DegreesToRadians(30.f * Side)), 0.f);
+			Spot.PeekPoints.Add(Along * (Shape.Length + Settings.PeekStep) + In * Clear);
+		}
+		Out.Add(Spot);
+	}
+
 	/** Pillar: a spot in the middle of each side; peek past either edge. */
 	void AddPillar(const FEnemyCoverShape& Shape, const FEnemyCoverSpotSettings& Settings, TArray<FEnemyCoverSpot>& Out)
 	{
@@ -83,6 +98,10 @@ TArray<FEnemyCoverSpot> EnemyCoverSpots::Build(const FEnemyCoverShape& Shape, co
 	{
 		Private::AddPillar(Shape, Settings, Spots);
 	}
+	else if (Shape.bCorner)
+	{
+		Private::AddCorner(Shape, Settings, Spots);
+	}
 	else if (Shape.bLow)
 	{
 		Private::AddHalfSlab(Shape, Settings, Spots);
@@ -104,8 +123,9 @@ FEnemyCoverShape EnemyCoverSpots::ShapeOf(const ALevelCover& Cover)
 	FEnemyCoverShape Shape;
 	Shape.Transform = FTransform(Cover.GetActorRotation(), Cover.GetActorLocation());
 	Shape.bPillar = Kind == ELevelCoverKind::Pillar;
+	Shape.bCorner = Kind == ELevelCoverKind::Corner;
 	// By height: half cover stands full height while there is no crouching (TileOccupancy R6).
-	Shape.bLow = !Shape.bPillar && Cover.IsLow();
+	Shape.bLow = !Shape.bPillar && !Shape.bCorner && Cover.IsLow();
 	Shape.Thickness = Cover.Thickness;
 	Shape.Length = Cover.Length;
 	Shape.PillarSize = Cover.PillarSize;

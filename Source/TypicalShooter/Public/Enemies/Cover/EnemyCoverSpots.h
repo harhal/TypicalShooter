@@ -31,11 +31,13 @@ struct TYPICALSHOOTER_API FEnemyCoverSpotSettings
 	float AcceptanceRadius = 25.f;
 };
 
-/** Shape of a cover: transform on its floor; a slab is Thickness along local X and Length along local Y. */
+/** Shape of a cover: transform on its floor; a slab is Thickness along local X and Length along local Y; a corner's two
+ *  walls (Length each) run from the origin at +-120° (+X points out through the corner, TileOccupancy R7). */
 struct FEnemyCoverShape
 {
 	FTransform Transform;
 	bool bPillar = false;
+	bool bCorner = false;
 	/** Half height: hide crouching, shoot standing. */
 	bool bLow = false;
 	float Thickness = 40.f;

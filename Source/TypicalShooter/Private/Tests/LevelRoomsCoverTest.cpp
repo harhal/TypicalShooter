@@ -84,14 +84,14 @@ bool FLevelRoomsCoverPlacementTest::RunTest(const FString& Parameters)
 			const TArray<FLevelCell> Touched = LevelRooms::GetCoverCells(Spot);
 			const int32 Block = Layout.GetBlockAt(Spot.Cell);
 			TestTrue(Where + TEXT(": in an arena"), Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena());
-			TestEqual(Where + TEXT(": touches its cells"), Touched.Num(), Spot.IsPillar() ? 1 : 2);
+			TestEqual(Where + TEXT(": touches its cells"), Touched.Num(), Spot.IsSingleCell() ? 1 : 2);
 			for (const FLevelCell& Cell : Touched)
 			{
 				TestEqual(Where + TEXT(": inside its arena"), Layout.GetBlockAt(Cell), Block);
 				TestFalse(Where + TEXT(": off doors, rewards and mechanisms"), Forbidden.Contains(Cell));
 				PerCell.FindOrAdd(Cell)++;
 			}
-			const FString Key = Spot.IsPillar() ? Spot.Cell.ToString() + TEXT(" pillar") : Where + TEXT(" slab");
+			const FString Key = Spot.IsSingleCell() ? Spot.Cell.ToString() + TEXT(" one cell") : Where + TEXT(" slab");
 			TestFalse(Where + TEXT(": one cover per spot"), Seen.Contains(Key));
 			Seen.Add(Key);
 			Kinds.Add(Spot.Kind);
@@ -122,10 +122,11 @@ bool FLevelRoomsCoverPlacementTest::RunTest(const FString& Parameters)
 		TestEqual(FString::Printf(TEXT("Seed %d: the same rewards"), Seed), Bare.Rewards.Num(), Layout.Rewards.Num());
 	}
 	TestTrue(TEXT("Arenas get cover"), Total > 20);
-	TestEqual(TEXT("Every kind turns up"), Kinds.Num(), 5);
+	TestEqual(TEXT("Every kind turns up"), Kinds.Num(), 6);
 
 	FLevelRoomsParams Pillars = Params;
 	Pillars.Cover.FullWeight = Pillars.Cover.HalfWeight = Pillars.Cover.DestructibleFullWeight = Pillars.Cover.DestructibleHalfWeight = 0.f;
+	Pillars.Cover.CornerWeight = 0.f;
 	int32 PillarCount = 0;
 	for (int32 Seed = 1; Seed <= 5; ++Seed)
 	{

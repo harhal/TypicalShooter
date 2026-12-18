@@ -39,11 +39,28 @@ namespace LevelRoomCoverImpl
 		return Forbidden;
 	}
 
+	/** The shape of a kind: what spots it stands on. */
+	enum class ECoverShape : uint8 { Slab, Pillar, Corner };
+
+	ECoverShape GetShape(const ELevelCoverKind Kind)
+	{
+		return Kind == ELevelCoverKind::Pillar ? ECoverShape::Pillar : Kind == ELevelCoverKind::Corner ? ECoverShape::Corner : ECoverShape::Slab;
+	}
+
+	/** Both faces of Cell's corner Corner (faces Corner and Corner + 1) open on cells of Arena: not against a wall (R7). */
+	bool IsOpenCorner(const FLevelRoomLayout& Layout, const int32 Arena, const FLevelCell& Cell, const int32 Corner)
+	{
+		return Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Corner))) == Arena
+			&& Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex((Corner + 1) % FaceCount))) == Arena;
+	}
+
 	/**
-	 * Spots of Arena (kind still unset; Pillar marks a pillar spot): a pillar in every cell, slabs on faces between two of
-	 * its cells (each listed once, from its first cell in block order), none touching a forbidden cell.
+	 * Spots of Arena (the kind marks the shape: Full a slab, Pillar, Corner): a pillar in every cell, corners (with a weight)
+	 * where both their faces open on the arena, slabs on faces between two of its cells (each listed once, from its first cell in
+	 * block order), none touching a forbidden cell.
 	 */
-	TArray<FLevelCoverSpot> GetCandidates(const FLevelRoomLayout& Layout, const int32 Arena, const TSet<FLevelCell>& Forbidden)
+	TArray<FLevelCoverSpot> GetCandidates(const FLevelRoomLayout& Layout, const int32 Arena, const TSet<FLevelCell>& Forbidden,
+		const bool bCorners)
 	{
 		const TArray<FLevelCell>& Cells = Layout.Blocks[Arena].Cells;
 		TArray<FLevelCoverSpot> Spots;
@@ -56,6 +73,10 @@ namespace LevelRoomCoverImpl
 			Spots.Add({Cells[Index], ELevelCellDir::Right, ELevelCoverKind::Pillar});
 			for (int32 Face = 0; Face < FaceCount; ++Face)
 			{
+				if (bCorners && IsOpenCorner(Layout, Arena, Cells[Index], Face))
+				{
+					Spots.Add({Cells[Index], LevelCells::FromIndex(Face), ELevelCoverKind::Corner});
+				}
 				const FLevelCell Other = LevelCells::GetNeighbor(Cells[Index], LevelCells::FromIndex(Face));
 				if (Layout.GetBlockAt(Other) == Arena && Cells.IndexOfByKey(Other) > Index && !Forbidden.Contains(Other))
 				{
@@ -104,7 +125,8 @@ namespace LevelRoomCoverImpl
 		const TPair<ELevelCoverKind, float> Weights[] = {
 			{ELevelCoverKind::Full, Params.FullWeight}, {ELevelCoverKind::Half, Params.HalfWeight},
 			{ELevelCoverKind::DestructibleFull, Params.DestructibleFullWeight},
-			{ELevelCoverKind::DestructibleHalf, Params.DestructibleHalfWeight}, {ELevelCoverKind::Pillar, Params.PillarWeight}};
+			{ELevelCoverKind::DestructibleHalf, Params.DestructibleHalfWeight}, {ELevelCoverKind::Pillar, Params.PillarWeight},
+			{ELevelCoverKind::Corner, Params.CornerWeight}};
 		float Total = 0.f;
 		for (const TPair<ELevelCoverKind, float>& Weight : Weights)
 		{
@@ -128,7 +150,8 @@ namespace LevelRoomCoverImpl
 		TArray<TPair<ELevelCoverKind, float>> Weights = {
 			{ELevelCoverKind::Full, Params.FullWeight}, {ELevelCoverKind::Half, Params.HalfWeight},
 			{ELevelCoverKind::DestructibleFull, Params.DestructibleFullWeight},
-			{ELevelCoverKind::DestructibleHalf, Params.DestructibleHalfWeight}, {ELevelCoverKind::Pillar, Params.PillarWeight}};
+			{ELevelCoverKind::DestructibleHalf, Params.DestructibleHalfWeight}, {ELevelCoverKind::Pillar, Params.PillarWeight},
+			{ELevelCoverKind::Corner, Params.CornerWeight}};
 		Algo::StableSortBy(Weights, [](const TPair<ELevelCoverKind, float>& Weight) { return -Weight.Value; });
 		TArray<ELevelCoverKind> Kinds;
 		for (const TPair<ELevelCoverKind, float>& Weight : Weights)
@@ -183,7 +206,7 @@ namespace LevelRoomCoverImpl
 		FLevelCoverSpot Spot = Placement.Candidates[Index];
 		Spot.Kind = Kind;
 		Layout.Covers.Add(Spot);
-		if (!Spot.IsPillar() && !IsWalkable(Layout, Placement.Arena))
+		if (!Spot.IsSingleCell() && !IsWalkable(Layout, Placement.Arena))
 		{
 			Layout.Covers.Pop();
 			return false;
@@ -198,13 +221,12 @@ namespace LevelRoomCoverImpl
 	bool TryPlace(FLevelRoomLayout& Layout, FArenaPlacement& Placement, const ELevelCoverKind Kind, const FLevelCoverParams& Params,
 		FRandomStream& Random)
 	{
-		const bool bPillar = Kind == ELevelCoverKind::Pillar;
 		TArray<int32> Fitting;
 		TArray<double> Weights;
 		for (int32 Index = 0; Index < Placement.Candidates.Num(); ++Index)
 		{
 			const FLevelCoverSpot& Spot = Placement.Candidates[Index];
-			if (Spot.IsPillar() == bPillar && Placement.Occupancy->AreFree(LevelRooms::GetCoverCells(Spot)))
+			if (GetShape(Spot.Kind) == GetShape(Kind) && Placement.Occupancy->AreFree(LevelRooms::GetCoverCells(Spot)))
 			{
 				Fitting.Add(Index);
 				Weights.Add(LevelCoverArrangement::GetWeight(Placement.Frame, Spot, Placement.Placed, Params));
@@ -247,7 +269,7 @@ namespace LevelRoomCoverImpl
 		Placement.Occupancy = &Occupancy;
 		Placement.Frame = LevelCoverArrangement::MakeFrame(Layout, Arena);
 		TArray<FLevelCoverSpot>& Candidates = Placement.Candidates;
-		Candidates = GetCandidates(Layout, Arena, Forbidden);
+		Candidates = GetCandidates(Layout, Arena, Forbidden, Params.CornerWeight > 0.f);
 		for (int32 Index = Candidates.Num() - 1; Index > 0; --Index)
 		{
 			Candidates.Swap(Index, Random.RandRange(0, Index));
@@ -295,7 +317,7 @@ namespace LevelRooms
 
 	TArray<FLevelCell> GetCoverCells(const FLevelCoverSpot& Spot)
 	{
-		if (Spot.IsPillar())
+		if (Spot.IsSingleCell())
 		{
 			return {Spot.Cell};
 		}
@@ -308,7 +330,7 @@ namespace LevelRooms
 		const ELevelCellDir Back = LevelCells::Opposite(Dir);
 		return Layout.Covers.ContainsByPredicate([&](const FLevelCoverSpot& Spot)
 		{
-			return !Spot.IsPillar() && ((Spot.Cell == Cell && Spot.Dir == Dir) || (Spot.Cell == Other && Spot.Dir == Back));
+			return !Spot.IsSingleCell() && ((Spot.Cell == Cell && Spot.Dir == Dir) || (Spot.Cell == Other && Spot.Dir == Back));
 		});
 	}
 }

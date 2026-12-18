@@ -12,9 +12,14 @@
 
 namespace LevelRoomsBuilderCoverImpl
 {
-	/** A slab straddles its face (+X across it); a pillar stands in the middle of its cell (TileOccupancy R3a). */
+	/** A slab straddles its face (+X across it); a pillar stands in the middle of its cell (TileOccupancy R3a); a corner at
+	 *  its cell's corner, +X out through it (R7). */
 	FTransform GetCoverTransform(const FLevelRoomGeometry& Geometry, const FLevelCoverSpot& Spot)
 	{
+		if (Spot.IsCorner())
+		{
+			return Geometry.GetCornerTransform(Spot.Cell, static_cast<int32>(Spot.Dir));
+		}
 		return Spot.IsPillar() ? FTransform(Geometry.GetCellLocation(Spot.Cell)) : Geometry.GetFaceTransform(Spot.Cell, Spot.Dir);
 	}
 }

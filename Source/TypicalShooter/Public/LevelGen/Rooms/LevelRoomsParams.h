@@ -60,7 +60,7 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 {
 	GENERATED_BODY()
 
-	/** Share of an arena's cells cover takes (rounded per arena; a slab takes two, a pillar one, TileOccupancy R3); 0 = none. */
+	/** Share of an arena's cells cover takes (rounded per arena; a slab takes two, a pillar or a corner one, TileOccupancy R3); 0 = none. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0, ClampMax = 1))
 	float PerCell = 0.35f;
 
@@ -82,6 +82,10 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
 	float PillarWeight = 1.f;
+
+	/** Corner cover: two walls in one cell covering two ways (TileOccupancy R7). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float CornerWeight = 1.f;
 
 	/** Extra weight of a slab spot sharing an end with a slab already on the arena: chains of slabs (D8). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover|Arrangement", meta = (ClampMin = 0))

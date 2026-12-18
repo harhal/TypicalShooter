@@ -105,6 +105,36 @@ bool FEnemiesCoverSpotsPillarTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCoverSpotsCornerTest, "TypicalShooter.Enemies.Cover.Spots.Corner", EnemiesCoverSpotsTest::PureFlags)
+bool FEnemiesCoverSpotsCornerTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesCoverSpotsTest;
+	FEnemyCoverShape Shape;
+	Shape.bCorner = true;
+	Shape.Length = 230.f;
+	const TArray<FEnemyCoverSpot> Spots = EnemyCoverSpots::Build(Shape, Settings());
+	if (!TestEqual(TEXT("One spot inside the corner"), Spots.Num(), 1))
+	{
+		return false;
+	}
+	const FEnemyCoverSpot& Spot = Spots[0];
+	TestTrue(TEXT("On its bisector, inside (away from the point)"), Spot.Location.X < 0.f && FMath::IsNearlyZero(Spot.Location.Y, 0.1));
+	TestTrue(TEXT("Normal points into the cell"), Spot.Normal.Equals(FVector(-1.f, 0.f, 0.f), 0.01));
+	for (const float Side : {1.f, -1.f})
+	{
+		// Clear of the wall at 120 * Side: its distance to the wall's line.
+		const FVector2D Along(FMath::Cos(FMath::DegreesToRadians(120.f * Side)), FMath::Sin(FMath::DegreesToRadians(120.f * Side)));
+		const double Off = FMath::Abs(FVector2D::CrossProduct(Along, FVector2D(Spot.Location)));
+		TestTrue(FString::Printf(TEXT("Clear of the wall at %.0f (%.0f)"), 120.f * Side, Off), Off >= 0.5 * Shape.Thickness + Settings().StandOff - 0.1);
+	}
+	TestEqual(TEXT("Peeks past either wall's end"), Spot.PeekPoints.Num(), 2);
+	for (const FVector& Peek : Spot.PeekPoints)
+	{
+		TestTrue(TEXT("Past the end of a wall"), Peek.Size2D() > Shape.Length);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCoverSpotsRotatedTest, "TypicalShooter.Enemies.Cover.Spots.Rotated", EnemiesCoverSpotsTest::PureFlags)
 bool FEnemiesCoverSpotsRotatedTest::RunTest(const FString& Parameters)
 {
