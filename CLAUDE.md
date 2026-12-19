@@ -614,4 +614,10 @@ Tile occupancy (`Docs/Features/TileOccupancy.md`, merged into `main`): level til
 `TypicalShooter.TileOccupancy.NoOverlap`); cover is full height, in-cell walls joining at the cell corners. Open: cover
 density (~12% of arena cells), room for spawn points next to a core, rewards without a free cell.
 
+Core editor and structures (`Docs/Features/CoreEditor.md`, branch `feature/core-editor`): a core's cells have roles
+(Solid / Cover / Walkable / Free / SpawnPoint / RewardPoint) painted in its editor window (Cells tab: hex grid, slot marks,
+rotation; overlay in the viewport); `ULevelStructureTile` = a rigid template of parts on cells, placed by the builder in
+arenas / corridors after the cores (`LevelRoomStructures`); grey example `DA_Structure_LaserProps` (emitter + catcher props).
+The laser's behaviour (hazard / puzzle / power) is deferred.
+
 Game design (roguelike arena loop) has not been started.
