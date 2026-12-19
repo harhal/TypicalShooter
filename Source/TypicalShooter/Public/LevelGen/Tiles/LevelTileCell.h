@@ -51,6 +51,9 @@ namespace LevelTileCells
 	/** Solid and Cover cells block the way (CoreEditor R2). */
 	TYPICALSHOOTER_API bool IsBlocking(ELevelTileCellRole Role);
 
+	/** The role's colour in the editor's cell grid and the tile preview (CoreEditor R4). */
+	TYPICALSHOOTER_API FLinearColor GetColor(ELevelTileCellRole Role);
+
 	/** Every offset as a Solid cell, in order (the old core footprint). */
 	TYPICALSHOOTER_API TArray<FLevelTileCell> MakeSolid(const TArray<FHhAxialCoord>& Offsets);
 

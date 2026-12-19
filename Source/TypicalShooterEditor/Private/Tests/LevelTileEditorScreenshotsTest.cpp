@@ -69,10 +69,10 @@ bool FLevelTileEditorScreenshotsTest::RunTest(const FString& Parameters)
 	using namespace LevelTileEditorScreenshotsTest;
 	ULevelTile* Tile = LoadObject<ULevelTile>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_Tile_Ramp.DA_Tile_Ramp"));
 	ULevelTileSet* Set = LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"));
-	ULevelCoreTile* Core = LoadObject<ULevelCoreTile>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_Core_Counter.DA_Core_Counter"));
+	ULevelCoreTile* Core = LoadObject<ULevelCoreTile>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_Core_Conference.DA_Core_Conference"));
 	ULevelTheme* Style = LoadObject<ULevelTheme>(nullptr, TEXT("/Game/LevelGen/Run/DA_Theme_Foundry.DA_Theme_Foundry"));
 	if (!TestNotNull(TEXT("Grey ramp tile"), Tile) || !TestNotNull(TEXT("Grey set"), Set) || !TestNotNull(TEXT("Foundry theme"), Style)
-		|| !TestNotNull(TEXT("Grey counter core"), Core))
+		|| !TestNotNull(TEXT("Grey conference core"), Core))
 	{
 		return false;
 	}

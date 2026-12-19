@@ -1,6 +1,6 @@
 # Редактор ядер и составных структур
 
-**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`, `SpawnPoint`, слоты по клеткам; в окне ядра — вкладка «Cells».
+**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`, `SpawnPoint`, слоты по клеткам; в окне ядра — вкладка «Cells», роли и поворот во вьюпорте; составные структуры не начаты.
 
 ## Что это
 Ядро комнаты (`ULevelCoreTile`, LevelGenerationRules B1) сейчас — префаб плюс плоский список клеток `Footprint`: генератор
@@ -72,7 +72,7 @@
 - [x] 7. Редактор: модель сетки клеток (чистая: ЛКМ / ПКМ / палитра / «From Prefab» / транзакции) — тест:
   `TypicalShooter.LevelTileEditor.CoreCells`
 - [x] 8. Редактор: вкладка «Cells» (`SHhGridPanel`) в окне ядра — тест: `TypicalShooter.LevelTileEditor.CoreCellsTab` (+ скриншот)
-- [ ] 9. Редактор: подсветка ролей и поворот во вьюпорте — тест: `TypicalShooter.LevelTileEditor.CoreOverlay` (+ скриншот)
+- [x] 9. Редактор: подсветка ролей и поворот во вьюпорте — тест: `TypicalShooter.LevelTileEditor.CoreOverlay` (+ скриншот)
 - [ ] 10. `ULevelStructureTile` (роль `Structure`, части), проверка частей — тест: `TypicalShooter.LevelStructures.Template`
 - [ ] 11. Чистая расстановка структур по блокам (шанс, лимит, сид, свободные клетки) — тест: `TypicalShooter.LevelStructures.Place`
 - [ ] 12. Сборщик ставит части структур (сервер и клиенты) — тест: `TypicalShooter.LevelStructures.Built`
@@ -136,6 +136,12 @@
   закрасить ролью кисти, ПКМ — стереть; ячейки читают роль из ассета при отрисовке, так что Undo / правка в Details
   видны сразу. Ось: +X вправо, +Y вниз, как во вьюпорте сверху.
 
+- **Вьюпорт ядра** (итерация 9): `ALevelTilePreview` для ядра ставит префаб как строитель (`LevelTilePreviewCore::GetTransform`
+  = `GetCoreTransform` с опорной на (0, 0, 0)), поворачивает его на `CoreRotation` и рисует клетки
+  (`LevelTilePreviewCore::DrawCells`: заливка `DrawMesh` + контур цветом роли `LevelTileCells::GetColor`, общие с сеткой
+  вкладки). Рамка габаритов — `LevelTileEnvelope::GetFor` (у ядра — по всем клеткам; раньше превью рисовало рамку одной
+  клетки). Панель инструментов окна ядра: «Rotation» 0–5 (`FLevelTileAssetEditor::SetCoreRotation`).
+
 Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
 `LevelGen/Rooms/LevelRoomCores.h`, `LevelCellOccupancy.h`, `LevelRoomCover.h`, `LevelRoomsBuilderCores.cpp`,
 редактор `Source/TypicalShooterEditor/Private/LevelTileEditor/`.
@@ -158,7 +164,9 @@ _Будет заполнено._
 - `TypicalShooter.LevelTileEditor.CoreCells` — закраска, повтор, перекраска, удаление (не опорной), Undo / Redo,
   уведомление окна, «From Prefab» на пьедестале (`Solid` остаётся, `Walkable` → `RewardPoint`).
 - `TypicalShooter.LevelTileEditor.CoreCellsTab` — вкладка есть только у ядра, 37 ячеек, ЛКМ / ПКМ правят ассет, опорная
-  не стирается, From Prefab. `LevelTileEditor.Screenshots` снимает и окно ядра (`LevelTileEditor_Core.png`).
+  не стирается, From Prefab. `LevelTileEditor.Screenshots` снимает и окно ядра (`LevelTileEditor_Core.png`, ядро `DA_Core_Conference`).
+- `TypicalShooter.LevelTileEditor.CoreOverlay` — клетки ядра во вьюпорте (заливка цветом роли), поворот двигает клетки и
+  префаб, новая клетка видна после перестройки.
 
 ## Ограничения и грабли
 - Ядро, сделанное вручную до этой фичи, теряет отпечаток (поле `Footprint` больше не читается): такие ассеты пересобирать

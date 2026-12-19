@@ -20,8 +20,11 @@ class TYPICALSHOOTEREDITOR_API FLevelTileEditorScene : public FPreviewScene
 public:
 	FLevelTileEditorScene();
 
-	/** Shows Tile where the builder puts it in a room of RoomKind (Layers: chamfer height); Set feeds "Next Variant". */
-	void ShowTile(const ULevelTile* Tile, const ULevelTileSet* Set, ELevelRoomKind RoomKind, int32 Layers);
+	/**
+	 * Shows Tile where the builder puts it in a room of RoomKind (Layers: chamfer height; CoreRotation: a core's turn);
+	 * Set feeds "Next Variant".
+	 */
+	void ShowTile(const ULevelTile* Tile, const ULevelTileSet* Set, ELevelRoomKind RoomKind, int32 Layers, int32 CoreRotation = 0);
 
 	/** Builds the mini layout from Set in Style; Biome supplies what the set lacks (may be null). */
 	void ShowTheme(const ULevelTheme* Theme, const ULevelTileSet* Set, const ULevelBiome* Biome);

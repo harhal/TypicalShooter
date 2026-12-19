@@ -5,8 +5,10 @@
 #include "Components/ChildActorComponent.h"
 #include "Components/LineBatchComponent.h"
 #include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
+#include "LevelGen/Tiles/LevelTilePreviewCore.h"
 #include "LevelGen/Tiles/LevelTilePreviewPiece.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -121,7 +123,9 @@ void ALevelTilePreview::Rebuild()
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const ELevelTileRole TileRole = Tile ? Tile->Role : ELevelTileRole::Floor;
 	const FLevelRoomPiece Piece = LevelTilePreviewPiece::Make(TileRole, RoomKind, LayerCount);
-	const FTransform Placement = LevelTilePreviewPiece::GetTransform(Geometry, TileRole, Piece);
+	const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Tile);
+	const FTransform Placement = Core ? LevelTilePreviewCore::GetTransform(Geometry, CoreRotation) : LevelTilePreviewPiece::GetTransform(Geometry, TileRole, Piece);
+	CoreCells = Core ? Core->GetPlacedCells(FLevelCell(0, 0, 0), CoreRotation) : TArray<FLevelPlacedTileCell>();
 
 	Prefab->SetRelativeTransform(Placement);
 	Prefab->SetChildActorClass(Tile ? Tile->Prefab.LoadSynchronous() : nullptr);
@@ -150,9 +154,11 @@ void ALevelTilePreview::Rebuild()
 	AddAll(Batch, Origin, Cell, CellColor);
 	AddAll(Batch, Origin, Face, FaceColor);
 	AddArrow(Batch, Placement * Origin);
-	AddBox(Batch, Placement * Origin, LevelTileEnvelope::Get(TileRole, Geometry), bError ? FLinearColor::Red : FLinearColor::Green);
+	const FBox Envelope = Tile ? LevelTileEnvelope::GetFor(*Tile, Geometry) : LevelTileEnvelope::Get(TileRole, Geometry);
+	AddBox(Batch, Placement * Origin, Envelope, bError ? FLinearColor::Red : FLinearColor::Green);
 	Lines->Flush();
 	Lines->DrawLines(Batch);
+	LevelTilePreviewCore::DrawCells(Geometry, CoreCells, Origin, *Lines);
 }
 
 AActor* ALevelTilePreview::GetPrefabActor() const

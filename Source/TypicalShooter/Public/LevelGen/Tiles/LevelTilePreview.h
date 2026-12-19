@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Tiles/LevelTileCell.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "LevelTilePreview.generated.h"
 
@@ -37,6 +38,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tile Preview", meta = (ClampMin = 1, ClampMax = 2))
 	int32 LayerCount = 1;
 
+	/** A room core's turn in 60 degree steps, as the builder turns it (its cells turn along). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tile Preview", meta = (ClampMin = 0, ClampMax = 5))
+	int32 CoreRotation = 0;
+
 	/** Problems of the tile found by the last rebuild (LevelTileValidation). */
 	UPROPERTY(VisibleAnywhere, Transient, Category = "Tile Preview")
 	TArray<FString> Issues;
@@ -56,6 +61,8 @@ public:
 	const ULineBatchComponent* GetLines() const { return Lines; }
 	/** Issues found by the last rebuild, with their severity. */
 	const TArray<FLevelTileIssue>& GetIssueList() const { return IssueList; }
+	/** A room core's cells as drawn by the last rebuild (anchor at cell (0, 0, 0)); empty for other tiles. */
+	const TArray<FLevelPlacedTileCell>& GetCoreCells() const { return CoreCells; }
 
 	virtual void OnConstruction(const FTransform& Transform) override;
 
@@ -67,4 +74,5 @@ private:
 	TObjectPtr<ULineBatchComponent> Lines;
 
 	TArray<FLevelTileIssue> IssueList;
+	TArray<FLevelPlacedTileCell> CoreCells;
 };

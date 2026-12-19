@@ -90,9 +90,15 @@ void FLevelTileAssetEditor::SetContext(ELevelRoomKind InRoomKind, int32 InLayers
 	Refresh();
 }
 
+void FLevelTileAssetEditor::SetCoreRotation(const int32 Steps)
+{
+	CoreRotation = ((Steps % 6) + 6) % 6;
+	Refresh();
+}
+
 void FLevelTileAssetEditor::ShowAsset(FLevelTileEditorScene& InScene)
 {
-	InScene.ShowTile(GetTile(), nullptr, RoomKind, Layers);
+	InScene.ShowTile(GetTile(), nullptr, RoomKind, Layers, CoreRotation);
 }
 
 void FLevelTileAssetEditor::ExtendToolbar(FToolBarBuilder& Builder)
@@ -119,6 +125,25 @@ void FLevelTileAssetEditor::ExtendToolbar(FToolBarBuilder& Builder)
 				.ToolTipText(LOCTEXT("LayersTip", "Height of a chamfer in layers"))
 			]
 		]);
+	if (GetCore())
+	{
+		Builder.AddWidget(SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 4.f, 0.f)
+			[
+				SNew(STextBlock).Text(LOCTEXT("RotationLabel", "Rotation"))
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SBox).MinDesiredWidth(50.f)
+				[
+					SNew(SSpinBox<int32>)
+					.MinValue(0).MaxValue(5)
+					.Value_Lambda([this] { return CoreRotation; })
+					.OnValueCommitted_Lambda([this](int32 Value, ETextCommit::Type) { SetCoreRotation(Value); })
+					.ToolTipText(LOCTEXT("RotationTip", "The core's turn in 60 degree steps, as the builder may place it; its cells turn along"))
+				]
+			]);
+	}
 	Builder.AddToolBarButton(
 		FUIAction(FExecuteAction::CreateSP(this, &FLevelTileAssetEditor::CreatePrefab), FCanExecuteAction::CreateSP(this, &FLevelTileAssetEditor::CanCreatePrefab)),
 		NAME_None, LOCTEXT("CreatePrefab", "Create Prefab"),

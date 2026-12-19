@@ -26,6 +26,12 @@ public:
 	ELevelRoomKind RoomKind = ELevelRoomKind::Corridor;
 	int32 Layers = 1;
 
+	/** A core's turn in 60 degree steps (0-5), as the builder may turn it. */
+	int32 CoreRotation = 0;
+
+	/** Turns a core's preview (prefab and cells). */
+	void SetCoreRotation(int32 Steps);
+
 	/** Sets the preview context and shows the tile in it. */
 	void SetContext(ELevelRoomKind InRoomKind, int32 InLayers);
 
