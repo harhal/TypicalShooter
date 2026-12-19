@@ -13,6 +13,7 @@
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomCores.h"
+#include "LevelGen/Rooms/LevelRoomStructures.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelRoomsBuilder.generated.h"
@@ -32,6 +33,7 @@ class ULevelArenaStyle;
 class ULevelRoomStyle;
 class ULevelBiome;
 class ULevelCoreTile;
+class ULevelStructureTile;
 class ULevelLayoutProfile;
 class URunDefinition;
 class UStaticMeshComponent;
@@ -151,6 +153,9 @@ public:
 	FTransform GetCoreTransform(const FLevelCorePlacement& Placement) const;
 	/** A core stands on Cell. */
 	bool IsCoreCell(const FLevelCell& Cell) const;
+	/** The multi-tile structures (CoreEditor R5), on clients too; Structure indexes GetStructures(). */
+	const TArray<FLevelStructurePlacement>& GetStructurePlacements() const { return StructurePlacements; }
+	const TArray<TObjectPtr<const ULevelStructureTile>>& GetStructures() const { return Structures; }
 	/** Server: arenas of corridors / normal rooms hosting reward room puzzles. */
 	const TArray<TObjectPtr<ALevelArena>>& GetBlockArenas() const { return BlockArenas; }
 	/** Which tile took each cell (TileOccupancy), on clients too. */
@@ -195,6 +200,12 @@ private:
 	void PlaceCores();
 	/** The placed cores as pieces, in their room's look; their spawn points go to SpawnPoints. */
 	void SpawnCores();
+	/** Each block's room style's tile set (null without a style), on every machine. */
+	TArray<const ULevelTileSet*> GetBlockTileSets() const;
+	/** Structures of the styles' sets placed in arenas and corridors after the cores; they take their cells (CoreEditor R5). */
+	void PlaceStructures();
+	/** The placed structures' parts as pieces, in their room's look. */
+	void SpawnStructures();
 	/** Spawn point tiles on the fight blocks' cells apart from the cores (B4a); their points go to SpawnPoints. */
 	void SpawnPointTiles();
 	/** Reward point tiles of the rewards their room's core has no point for (B4a), on their cells or the nearest free ones (TileOccupancy R4). */
@@ -424,6 +435,12 @@ private:
 	TArray<TObjectPtr<const ULevelCoreTile>> Cores;
 
 	TArray<FLevelCorePlacement> CorePlacements;
+
+	/** The structure tiles of the styles' tile sets (FLevelStructurePlacement::Structure indexes them). */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<const ULevelStructureTile>> Structures;
+
+	TArray<FLevelStructurePlacement> StructurePlacements;
 
 	/** The cells the tiles took, claimed in the order structure, cores, reward points, spawn points, cover (TileOccupancy R2). */
 	FLevelCellOccupancy Occupancy;

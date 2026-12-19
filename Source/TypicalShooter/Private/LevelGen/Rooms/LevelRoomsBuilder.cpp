@@ -159,6 +159,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	PickRoomStyles();
 	PlaceDoorMechanisms();
 	PlaceCores();
+	PlaceStructures();
 	const TArray<FLevelRoomPiece> AllPieces = LevelRoomPieces::Collect(Layout);
 	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
 	Spawner.LevelNumber = LevelNumber;
@@ -169,6 +170,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
 	Pieces.Append(Spawner.GetSpawned());
 	SpawnCores();
+	SpawnStructures();
 	// One tile per cell, from the needed to the filling (TileOccupancy R2): rewards before spawns, cover last.
 	SpawnRewardTiles();
 	SpawnPointTiles();
@@ -426,6 +428,8 @@ void ALevelRoomsBuilder::Clear()
 	RoomStyles.Reset();
 	Cores.Reset();
 	CorePlacements.Reset();
+	Structures.Reset();
+	StructurePlacements.Reset();
 	Occupancy = FLevelCellOccupancy();
 	SpawnTileCells.Reset();
 	RewardTileCells.Reset();
