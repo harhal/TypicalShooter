@@ -1,6 +1,6 @@
 # Редактор ядер и составных структур
 
-**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`.
+**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`.
 
 ## Что это
 Ядро комнаты (`ULevelCoreTile`, LevelGenerationRules B1) сейчас — префаб плюс плоский список клеток `Footprint`: генератор
@@ -63,7 +63,7 @@
 - [x] 1. `FLevelTileCell` / `ELevelTileCellRole`, `ULevelCoreTile::Cells` вместо `Footprint` + пересохранение ядер, повороты клеток —
   тест: `TypicalShooter.LevelCores.CellRoles`
 - [x] 2. Занятость по ролям: `Free` не занимается ядром, укрытия / точки встают на неё — тест: `TypicalShooter.LevelCores.FreeCells`
-- [ ] 3. Проходимость арены и доля укрытий учитывают `Solid` / `Cover` клетки ядра — тест: `TypicalShooter.LevelCores.CoverCells`
+- [x] 3. Проходимость арены и доля укрытий учитывают `Solid` / `Cover` клетки ядра — тест: `TypicalShooter.LevelCores.CoverCells`
 - [ ] 4. `SpawnPoint` клетки ядра засчитываются блоку, тайлов спавна меньше — тест: `TypicalShooter.LevelCores.SpawnCells`
 - [ ] 5. Проверка ролей клеток и слотов по компонентам префаба (R3) — тест: `TypicalShooter.LevelTiles.CoreCellValidation`
 - [ ] 6. Клетки слотов ядра вычисляются, планировщик головоломок видит их по своим клеткам (R3a) — тест:
@@ -99,6 +99,13 @@
   комнаты, но сборщик занимает в `FLevelCellOccupancy` и считает клетками ядра (`IsCoreCell`) только занятые: на `Free`
   встают укрытия, тайлы спавна и наград; `KeepRoom` (место под тайлы наград / спавна) тоже считает `Free` свободными.
 
+- **Непроходимые клетки и укрытия** (итерация 3): `LevelTileCells::IsBlocking` (`Solid`, `Cover`);
+  `FLevelCorePlacement::GetBlockingCells` / `GetCellsOf`. Сборщик помечает их в `FLevelCellOccupancy::MarkBlocked`
+  (`Cover` — ещё и как укрытие, `CountCover`). `LevelRooms::IsArenaWalkable(Layout, Arena, Blocked)` не ходит через
+  помеченные клетки и не требует до них дойти; `PlaceCover` проверяет проходимость с ними и начинает счёт доли укрытий
+  арены с клеток `Cover` ядра. `LevelRoomCores::Place` отбрасывает места ядра, которые разрезают арену (`KeepWalkable`).
+  `TileOccupancy.NoOverlap` после этого: клеток ядер 154 из 582 клеток арен (было 147).
+
 Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
 `LevelGen/Rooms/LevelRoomCores.h`, `LevelCellOccupancy.h`, `LevelRoomCover.h`, `LevelRoomsBuilderCores.cpp`,
 редактор `Source/TypicalShooterEditor/Private/LevelTileEditor/`.
@@ -111,6 +118,8 @@ _Будет заполнено._
   смещений в `Solid` (`MakeSolid`).
 - `TypicalShooter.LevelCores.FreeCells` — 6 сидов, ядро «Solid + 2 Free» в аренах: ядро занимает одну клетку, свободные
   не его, на части из них стоят другие тайлы.
+- `TypicalShooter.LevelCores.CoverCells` — проходимость с закрытыми клетками; стена из трёх `Solid` не разрезает арену
+  (40 сидов); клетки `Cover` ядра входят в долю укрытий арены.
 
 ## Ограничения и грабли
 - Ядро, сделанное вручную до этой фичи, теряет отпечаток (поле `Footprint` больше не читается): такие ассеты пересобирать

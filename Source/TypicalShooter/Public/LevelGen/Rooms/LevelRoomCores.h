@@ -35,6 +35,12 @@ struct TYPICALSHOOTER_API FLevelCorePlacement
 
 	/** The cells the core takes from other tiles: all but the Free ones (CoreEditor R2). */
 	TArray<FLevelCell> GetTakenCells() const;
+
+	/** The cells of these roles. */
+	TArray<FLevelCell> GetCellsOf(TFunctionRef<bool(ELevelTileCellRole)> Filter) const;
+
+	/** Solid and Cover cells: nobody walks through them. */
+	TArray<FLevelCell> GetBlockingCells() const;
 };
 
 namespace LevelRoomCores

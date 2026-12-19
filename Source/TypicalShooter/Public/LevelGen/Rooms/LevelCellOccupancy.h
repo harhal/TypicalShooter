@@ -25,8 +25,19 @@ struct TYPICALSHOOTER_API FLevelCellOccupancy
 	/** Every taken cell. */
 	TSet<FLevelCell> GetCells() const;
 
+	/** Marks Cells as blocking the way (a core's Solid / Cover cells, CoreEditor R2); bCover: they count as cover too. */
+	void MarkBlocked(const TArray<FLevelCell>& Cells, bool bCover);
+
+	/** Cells nobody walks through, besides cover pieces (LevelRooms::IsArenaWalkable). */
+	const TSet<FLevelCell>& GetBlocked() const { return Blocked; }
+
+	/** How many of Cells were marked as cover. */
+	int32 CountCover(const TArray<FLevelCell>& Cells) const;
+
 private:
 	TMap<FLevelCell, ELevelTileRole> Roles;
+	TSet<FLevelCell> Blocked;
+	TSet<FLevelCell> CoverCells;
 };
 
 namespace LevelCellOccupancy

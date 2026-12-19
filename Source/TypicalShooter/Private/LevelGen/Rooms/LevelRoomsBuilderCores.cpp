@@ -33,6 +33,8 @@ void ALevelRoomsBuilder::PlaceCores()
 	for (const FLevelCorePlacement& Placement : CorePlacements)
 	{
 		Occupancy.Claim(Placement.GetTakenCells(), ELevelTileRole::Core);
+		Occupancy.MarkBlocked(Placement.GetBlockingCells(), false);
+		Occupancy.MarkBlocked(Placement.GetCellsOf([](const ELevelTileCellRole CellRole) { return CellRole == ELevelTileCellRole::Cover; }), true);
 	}
 }
 

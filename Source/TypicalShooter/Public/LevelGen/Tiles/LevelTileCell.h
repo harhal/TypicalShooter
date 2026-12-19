@@ -48,6 +48,9 @@ struct TYPICALSHOOTER_API FLevelPlacedTileCell
 
 namespace LevelTileCells
 {
+	/** Solid and Cover cells block the way (CoreEditor R2). */
+	TYPICALSHOOTER_API bool IsBlocking(ELevelTileCellRole Role);
+
 	/** Every offset as a Solid cell, in order (the old core footprint). */
 	TYPICALSHOOTER_API TArray<FLevelTileCell> MakeSolid(const TArray<FHhAxialCoord>& Offsets);
 

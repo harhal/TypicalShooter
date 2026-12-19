@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelRoomCores.h"
 
 #include "Algo/AllOf.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomPointTiles.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
@@ -78,6 +79,15 @@ namespace LevelRoomCoresImpl
 		});
 	}
 
+	/** In an arena, a core's Solid / Cover cells leave the rest walkable (CoreEditor R2). */
+	void KeepWalkable(const FLevelRoomLayout& Layout, const int32 Block, TArray<FLevelCorePlacement>& Fits)
+	{
+		if (Layout.Blocks[Block].IsArena())
+		{
+			Fits.RemoveAll([&](const FLevelCorePlacement& Fit) { return !LevelRooms::IsArenaWalkable(Layout, Block, TSet<FLevelCell>(Fit.GetBlockingCells())); });
+		}
+	}
+
 	TOptional<FLevelCorePlacement> PlaceInBlock(const FLevelRoomLayout& Layout, const int32 Block,
 		const TArray<const ULevelCoreTile*>& Cores, TArray<FLevelCoreCandidate> Candidates, const float Chance, FRandomStream& Random)
 	{
@@ -90,6 +100,7 @@ namespace LevelRoomCoresImpl
 		{
 			TArray<FLevelCorePlacement> Fits = LevelRoomCores::FindFits(Layout, Block, *Cores[Core]);
 			KeepRoom(Layout, Block, *Cores[Core], Fits);
+			KeepWalkable(Layout, Block, Fits);
 			if (!Fits.IsEmpty())
 			{
 				FLevelCorePlacement Placement = MoveTemp(Fits[Random.RandRange(0, Fits.Num() - 1)]);
@@ -102,17 +113,27 @@ namespace LevelRoomCoresImpl
 	}
 }
 
-TArray<FLevelCell> FLevelCorePlacement::GetTakenCells() const
+TArray<FLevelCell> FLevelCorePlacement::GetCellsOf(const TFunctionRef<bool(ELevelTileCellRole)> Filter) const
 {
-	TArray<FLevelCell> Taken;
+	TArray<FLevelCell> Result;
 	for (int32 Index = 0; Index < Cells.Num(); ++Index)
 	{
-		if (!Roles.IsValidIndex(Index) || Roles[Index] != ELevelTileCellRole::Free)
+		if (Filter(Roles.IsValidIndex(Index) ? Roles[Index] : ELevelTileCellRole::Solid))
 		{
-			Taken.Add(Cells[Index]);
+			Result.Add(Cells[Index]);
 		}
 	}
-	return Taken;
+	return Result;
+}
+
+TArray<FLevelCell> FLevelCorePlacement::GetTakenCells() const
+{
+	return GetCellsOf([](const ELevelTileCellRole Role) { return Role != ELevelTileCellRole::Free; });
+}
+
+TArray<FLevelCell> FLevelCorePlacement::GetBlockingCells() const
+{
+	return GetCellsOf(&LevelTileCells::IsBlocking);
 }
 
 bool LevelRoomCores::CanHoldCore(const ELevelRoomKind Kind)
