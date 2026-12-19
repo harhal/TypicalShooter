@@ -46,6 +46,7 @@ void SLevelCoreCell::Construct(const FArguments& InArgs)
 	Offset = InArgs._Offset;
 	Role = InArgs._Role;
 	SlotCount = InArgs._SlotCount;
+	PartFacings = InArgs._PartFacings;
 	OnClicked = InArgs._OnClicked;
 }
 
@@ -79,6 +80,19 @@ int32 SLevelCoreCell::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry,
 			FAppStyle::GetBrush("WhiteBrush"), ESlateDrawEffect::None, FLinearColor(1.f, 0.8f, 0.1f));
 		FSlateDrawElement::MakeText(OutDrawElements, LayerId + 3, Geometry.ToPaintGeometry(Mark, FSlateLayoutTransform(At + FVector2D(4.0, -1.0))),
 			FText::AsNumber(Slots), FAppStyle::GetFontStyle("SmallFont"), ESlateDrawEffect::None, FLinearColor::Black);
+	}
+	for (const int32 Facing : PartFacings.Get())
+	{
+		// A part: an arrow from the centre to the face its +X points at (screen +X right, +Y down, as the grid).
+		const double Angle = FMath::DegreesToRadians(60.0 * Facing);
+		const FVector2D Centre = Geometry.GetLocalSize() * 0.5;
+		const FVector2D Dir(FMath::Cos(Angle), FMath::Sin(Angle));
+		const FVector2D Side(-Dir.Y, Dir.X);
+		const double Length = Geometry.GetLocalSize().Y * 0.36;
+		const FVector2D Tip = Centre + Dir * Length;
+		const TArray<FVector2D> Arrow = {Centre, Tip, Tip - Dir * 6.0 + Side * 4.0, Tip, Tip - Dir * 6.0 - Side * 4.0};
+		FSlateDrawElement::MakeLines(OutDrawElements, LayerId + 3, Geometry.ToPaintGeometry(), Arrow, ESlateDrawEffect::None,
+			FLinearColor(0.f, 0.9f, 1.f), true, 2.5f);
 	}
 	return LayerId + 3;
 }

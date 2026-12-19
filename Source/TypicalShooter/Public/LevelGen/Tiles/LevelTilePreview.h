@@ -58,6 +58,8 @@ public:
 	void Rebuild();
 
 	AActor* GetPrefabActor() const;
+	/** A structure's parts as shown (CoreEditor R6), in Parts order; empty for other tiles. */
+	TArray<AActor*> GetPartActors() const;
 	const ULineBatchComponent* GetLines() const { return Lines; }
 	/** Issues found by the last rebuild, with their severity. */
 	const TArray<FLevelTileIssue>& GetIssueList() const { return IssueList; }
@@ -72,6 +74,12 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Tile Preview")
 	TObjectPtr<ULineBatchComponent> Lines;
+
+	/** A structure's parts, made again on every rebuild. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UChildActorComponent>> Parts;
+
+	void RebuildParts(const FLevelRoomGeometry& Geometry);
 
 	TArray<FLevelTileIssue> IssueList;
 	TArray<FLevelPlacedTileCell> CoreCells;

@@ -1,6 +1,6 @@
 # Редактор ядер и составных структур
 
-**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`, `SpawnPoint`, слоты по клеткам; в окне ядра — вкладка «Cells», роли и поворот во вьюпорте; структуры ставятся сборщиком; редактор структуры и серый контент не начаты.
+**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`, `SpawnPoint`, слоты по клеткам; в окне ядра — вкладка «Cells», роли и поворот во вьюпорте; структуры ставятся сборщиком и правятся в своём окне; серый контент не начат.
 
 ## Что это
 Ядро комнаты (`ULevelCoreTile`, LevelGenerationRules B1) сейчас — префаб плюс плоский список клеток `Footprint`: генератор
@@ -76,7 +76,7 @@
 - [x] 10. `ULevelStructureTile` (роль `Structure`, части), проверка частей — тест: `TypicalShooter.StructureTiles.Template`
 - [x] 11. Чистая расстановка структур по блокам (шанс, лимит, сид, свободные клетки) — тест: `TypicalShooter.StructureTiles.Place`
 - [x] 12. Сборщик ставит части структур (сервер и клиенты) — тест: `TypicalShooter.StructureTiles.Built`
-- [ ] 13. Редактор структуры: список частей, части во вьюпорте — тест: `TypicalShooter.LevelTileEditor.StructureParts`
+- [x] 13. Редактор структуры: список частей, части во вьюпорте — тест: `TypicalShooter.LevelTileEditor.StructureParts`
 - [ ] 14. Серый контент (ядро с ролями, `DA_Structure_LaserProps`), валидация, PIE `LevelRooms.Flow` / `Run.Flow` — тест:
   `TypicalShooter.LevelStructures.GreyContent`
 
@@ -175,6 +175,12 @@
   уровня), красит темой и лампами. Всё это в `BuildPieces` — на сервере и клиентах одинаково. У частей пока нет слотов
   головоломок (носители — только тайлы, укрытия и ядра).
 
+- **Окно структуры** (итерация 13): то же окно тайла, что у ядра (вкладка «Cells», поворот). Список частей — массив
+  `Parts` в Details. На сетке каждая часть — голубая стрелка из центра своей клетки к грани, куда смотрит её +X
+  (`SLevelCoreCellsPanel::GetPartFacings`). Во вьюпорте `ALevelTilePreview::RebuildParts` на каждой перестройке заново
+  создаёт по `UChildActorComponent` на часть (`PlaceParts` от клетки (0, 0, 0) с поворотом превью). Ошибки частей
+  (`LevelStructureValidation`) — во вкладке Issues.
+
 Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
 `LevelGen/Rooms/LevelRoomCores.h`, `LevelCellOccupancy.h`, `LevelRoomCover.h`, `LevelRoomsBuilderCores.cpp`,
 редактор `Source/TypicalShooterEditor/Private/LevelTileEditor/`.
@@ -202,6 +208,8 @@ _Будет заполнено._
   блока без рамп / лестниц / дверей / занятых клеток, проходимость, запас свободных клеток, детерминизм, шанс 0.
 - `TypicalShooter.StructureTiles.Built` — сборщик с лазером в стиле арен: части на клетках с гранями, клетки заняты
   ролью `Structure`, на них нет тайлов точек, ядер и укрытий, тот же сид — те же места.
+- `TypicalShooter.LevelTileEditor.StructureParts` — окно структуры: стрелки частей на сетке, части во вьюпорте на
+  клетках с гранями (с поворотом и без), часть вне клеток — ошибка в Issues, удалённая часть пропадает.
 - `TypicalShooter.LevelTileEditor.CoreCellsTab` — вкладка есть только у ядра, 37 ячеек, ЛКМ / ПКМ правят ассет, опорная
   не стирается, From Prefab, метки слотов ритуального ядра по клеткам. `LevelTileEditor.Screenshots` снимает и окно ядра (`LevelTileEditor_Core.png`, ядро `DA_Core_Conference`).
 - `TypicalShooter.LevelTileEditor.CoreOverlay` — клетки ядра во вьюпорте (заливка цветом роли), поворот двигает клетки и

@@ -19,6 +19,8 @@ public:
 		SLATE_ATTRIBUTE(TOptional<ELevelTileCellRole>, Role)
 		/** Puzzle slots of the prefab on this cell (a gold mark with their count). */
 		SLATE_ATTRIBUTE(int32, SlotCount)
+		/** Facings (0-5) of a structure's parts on this cell (a cyan arrow each). */
+		SLATE_ATTRIBUTE(TArray<int32>, PartFacings)
 		SLATE_EVENT(FOnLevelCoreCellClicked, OnClicked)
 	SLATE_END_ARGS()
 
@@ -36,5 +38,6 @@ private:
 	FHhAxialCoord Offset;
 	TAttribute<TOptional<ELevelTileCellRole>> Role;
 	TAttribute<int32> SlotCount;
+	TAttribute<TArray<int32>> PartFacings;
 	FOnLevelCoreCellClicked OnClicked;
 };

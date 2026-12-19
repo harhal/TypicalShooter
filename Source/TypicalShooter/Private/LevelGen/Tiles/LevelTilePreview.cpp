@@ -6,6 +6,7 @@
 #include "Components/LineBatchComponent.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Tiles/LevelCellsTile.h"
+#include "LevelGen/Tiles/LevelStructureTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Tiles/LevelTilePreviewCore.h"
@@ -130,6 +131,7 @@ void ALevelTilePreview::Rebuild()
 	Prefab->SetRelativeTransform(Placement);
 	Prefab->SetChildActorClass(Tile ? Tile->Prefab.LoadSynchronous() : nullptr);
 	AActor* Shown = GetPrefabActor();
+	RebuildParts(Geometry);
 
 	TArray<FLevelTileIssue> Found;
 	if (Tile)
@@ -159,6 +161,43 @@ void ALevelTilePreview::Rebuild()
 	Lines->Flush();
 	Lines->DrawLines(Batch);
 	LevelTilePreviewCore::DrawCells(Geometry, CoreCells, Origin, *Lines);
+}
+
+void ALevelTilePreview::RebuildParts(const FLevelRoomGeometry& Geometry)
+{
+	for (UChildActorComponent* Part : Parts)
+	{
+		if (Part)
+		{
+			Part->DestroyComponent();
+		}
+	}
+	Parts.Reset();
+	const ULevelStructureTile* Structure = Cast<ULevelStructureTile>(Tile);
+	if (!Structure)
+	{
+		return;
+	}
+	// Placed with the anchor on cell (0, 0, 0), turned as the builder may turn the structure.
+	for (const FLevelStructurePartPlacement& Placement : Structure->PlaceParts(FLevelCell(0, 0, 0), CoreRotation))
+	{
+		UChildActorComponent* Part = NewObject<UChildActorComponent>(this, NAME_None, RF_Transient);
+		Part->SetupAttachment(RootComponent);
+		Part->SetRelativeTransform(ULevelStructureTile::GetPartTransform(Placement, Geometry));
+		Part->RegisterComponent();
+		Part->SetChildActorClass(Placement.Prefab.LoadSynchronous());
+		Parts.Add(Part);
+	}
+}
+
+TArray<AActor*> ALevelTilePreview::GetPartActors() const
+{
+	TArray<AActor*> Actors;
+	for (const UChildActorComponent* Part : Parts)
+	{
+		Actors.Add(Part ? Part->GetChildActor() : nullptr);
+	}
+	return Actors;
 }
 
 AActor* ALevelTilePreview::GetPrefabActor() const

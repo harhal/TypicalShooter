@@ -5,6 +5,7 @@
 #include "LevelGen/Rooms/LevelCoreSlots.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelSlots.h"
+#include "LevelGen/Tiles/LevelStructureTile.h"
 #include "LevelGen/Tiles/LevelCellsTile.h"
 #include "LevelTileEditor/LevelCoreCellColors.h"
 #include "LevelTileEditor/LevelCoreCellsEdit.h"
@@ -34,7 +35,7 @@ void SLevelCoreCellsPanel::Construct(const FArguments& InArgs)
 		+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 0.f)
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("Hint", "Left click: paint the role. Right click: erase. Black dot: the anchor (prefab origin). Gold marks: the prefab's puzzle slots. +X right, +Y down."))
+			.Text(LOCTEXT("Hint", "Left click: paint the role. Right click: erase. Black dot: the anchor (prefab origin). Gold marks: the prefab's puzzle slots. Cyan arrows: a structure's parts, pointing where they face. +X right, +Y down."))
 			.AutoWrapText(true)
 		]
 		+ SVerticalBox::Slot().FillHeight(1.f).Padding(4.f)
@@ -102,6 +103,7 @@ TSharedRef<SWidget> SLevelCoreCellsPanel::MakeGrid()
 				.Offset(Offset)
 				.Role_Lambda([this, Offset] { return GetShownRole(Offset); })
 				.SlotCount_Lambda([this, Offset] { return GetSlotCount(Offset); })
+				.PartFacings_Lambda([this, Offset] { return GetPartFacings(Offset); })
 				.OnClicked(this, &SLevelCoreCellsPanel::HandleCellClicked);
 			Cells.Add(Cell);
 			Grid->AddSlot(Offset)[Cell];
@@ -157,6 +159,22 @@ int32 SLevelCoreCellsPanel::GetSlotCount(const FHhAxialCoord& Offset) const
 	}
 	const int32* Count = SlotCounts.Find(Offset);
 	return Count ? *Count : 0;
+}
+
+TArray<int32> SLevelCoreCellsPanel::GetPartFacings(const FHhAxialCoord& Offset) const
+{
+	TArray<int32> Facings;
+	if (const ULevelStructureTile* Structure = Cast<ULevelStructureTile>(Core.Get()))
+	{
+		for (const FLevelStructurePart& Part : Structure->Parts)
+		{
+			if (Part.Offset == Offset)
+			{
+				Facings.Add(Part.Facing);
+			}
+		}
+	}
+	return Facings;
 }
 
 #undef LOCTEXT_NAMESPACE

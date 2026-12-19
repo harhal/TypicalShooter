@@ -39,6 +39,8 @@ public:
 	TOptional<ELevelTileCellRole> GetShownRole(const FHhAxialCoord& Offset) const;
 	/** The prefab's puzzle slots standing on the cell at Offset (LevelCoreSlots; view only). */
 	int32 GetSlotCount(const FHhAxialCoord& Offset) const;
+	/** The facings (0-5) of a structure's parts standing on the cell at Offset (CoreEditor R6); empty for cores. */
+	TArray<int32> GetPartFacings(const FHhAxialCoord& Offset) const;
 
 private:
 	TSharedRef<SWidget> MakePalette();
