@@ -3,6 +3,7 @@
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
 #include "LevelGen/Tiles/LevelCoreValidation.h"
+#include "LevelGen/Tiles/LevelStructureValidation.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
@@ -99,6 +100,11 @@ TArray<FLevelTileIssue> LevelTileValidation::Check(const ULevelTile& Tile, const
 {
 	using namespace LevelTileValidationPrivate;
 	TArray<FLevelTileIssue> Issues;
+	if (Tile.Role == ELevelTileRole::Structure)
+	{
+		// A structure is its parts' prefabs.
+		return LevelStructureValidation::Check(Tile);
+	}
 	if (Tile.Prefab.IsNull())
 	{
 		Add(Issues, ELevelTileIssueSeverity::Error, TEXT("No prefab."));

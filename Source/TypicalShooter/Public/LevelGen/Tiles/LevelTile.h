@@ -33,6 +33,8 @@ enum class ELevelTileRole : uint8
 	ElevatorCab,
 	/** A shop's offer (an ALevelShopOffer), used by shop tile sets. */
 	ShopOffer,
+	/** A rigid multi-tile structure (ULevelStructureTile): parts standing on the cells of its template (CoreEditor R5). */
+	Structure,
 };
 
 UCLASS(BlueprintType)
