@@ -9,6 +9,7 @@
 #include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomShapes.h"
+#include "LevelGen/GreyBox/LevelGreyCores.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelRoomsTestFixture.h"
 
@@ -44,6 +45,9 @@ namespace LevelCoresPlaceTest
 			Add({ELevelRoomKind::SmallArena}, {O, FHhAxialCoord(1, 0)}, false);                      // 2: accounting
 			Add({ELevelRoomKind::Shop}, {}, true);                                                    // 3: counter
 			Add({ELevelRoomKind::Secret}, {}, true);                                                  // 4: pedestal
+			// Their prefabs' reward points (3 offers, 1 reward) spare the room's rewards a tile each (TileOccupancy R4).
+			const_cast<ULevelCoreTile*>(List[3])->Prefab = ALevelGreyCoreCounter::StaticClass();
+			const_cast<ULevelCoreTile*>(List[4])->Prefab = ALevelGreyCorePedestal::StaticClass();
 			Add({ELevelRoomKind::BigArena}, {O}, false, 0.f);                                         // 5: weight 0
 			Add({}, {O}, true);                                                                       // 6: every style
 		}
@@ -130,7 +134,18 @@ bool FLevelCoresPlaceTest::RunTest(const FString& Parameters)
 			Placed += Blocks.Contains(Block) ? 1 : 0;
 			if (Kind == ELevelRoomKind::Shop || Kind == ELevelRoomKind::Secret)
 			{
-				TestTrue(FString::Printf(TEXT("Seed %d block %d: one cell cores allowing doors always fit"), Seed, Block), Blocks.Contains(Block));
+				// A reward the core has no point for keeps a cell for its tile (TileOccupancy R4).
+				const int32 Points = Kind == ELevelRoomKind::Shop ? 3 : 1;
+				const int32 Rewards = Layout.Rewards.FilterByPredicate([&](const FLevelRewardSpot& Spot)
+				{
+					return Spot.Kind != ELevelRewardKind::Elevator && Layout.GetBlockAt(Spot.Cell) == Block;
+				}).Num();
+				const int32 Floor = Layout.Blocks[Block].Cells.FilterByPredicate([&](const FLevelCell& Cell)
+				{
+					return !Layout.IsRampCell(Cell) && !Layout.IsStairCell(Cell);
+				}).Num();
+				TestEqual(FString::Printf(TEXT("Seed %d block %d: a one cell core allowing doors fits when the reward tiles have their cells"), Seed, Block),
+					Blocks.Contains(Block), Floor - 1 >= FMath::Max(0, Rewards - Points));
 			}
 		}
 

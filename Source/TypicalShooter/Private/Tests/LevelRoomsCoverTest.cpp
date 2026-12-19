@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "CoverWalkTestUtils.h"
 #include "LevelRoomsTestFixture.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
@@ -31,30 +32,6 @@ namespace LevelRoomsCoverTest
 		return Forbidden;
 	}
 
-	/** Whether the arena's cells are joined through faces without a slab. */
-	bool IsWalkable(const FLevelRoomLayout& Layout, const int32 Arena)
-	{
-		const TArray<FLevelCell>& Cells = Layout.Blocks[Arena].Cells;
-		TSet<FLevelCell> Reached{Cells[0]};
-		TArray<FLevelCell> Open{Cells[0]};
-		while (!Open.IsEmpty())
-		{
-			const FLevelCell Cell = Open.Pop();
-			for (int32 Face = 0; Face < 6; ++Face)
-			{
-				const ELevelCellDir Dir = LevelCells::FromIndex(Face);
-				const FLevelCell Next = LevelCells::GetNeighbor(Cell, Dir);
-				if (Layout.GetBlockAt(Next) != Arena || Reached.Contains(Next) || LevelRooms::HasSlab(Layout, Cell, Dir))
-				{
-					continue;
-				}
-				Reached.Add(Next);
-				Open.Add(Next);
-			}
-		}
-		return Reached.Num() == Cells.Num();
-	}
-
 	int32 CountCover(const FLevelRoomLayout& Layout, const ELevelCoverKind Kind)
 	{
 		return Layout.Covers.FilterByPredicate([Kind](const FLevelCoverSpot& Spot) { return Spot.Kind == Kind; }).Num();
@@ -71,7 +48,7 @@ bool FLevelRoomsCoverPlacementTest::RunTest(const FString& Parameters)
 	for (int32 Seed = 1; Seed <= 20; ++Seed)
 	{
 		FLevelRoomLayout Layout;
-		if (!LevelRooms::Generate(Params, Seed, 10, Layout))
+		if (!LevelRoomsTest::GenerateWithCover(Params, Seed, 10, Layout))
 		{
 			continue;
 		}
@@ -84,58 +61,58 @@ bool FLevelRoomsCoverPlacementTest::RunTest(const FString& Parameters)
 			const TArray<FLevelCell> Touched = LevelRooms::GetCoverCells(Spot);
 			const int32 Block = Layout.GetBlockAt(Spot.Cell);
 			TestTrue(Where + TEXT(": in an arena"), Layout.Blocks.IsValidIndex(Block) && Layout.Blocks[Block].IsArena());
-			TestEqual(Where + TEXT(": touches its cells"), Touched.Num(), Spot.bCentre ? 1 : Spot.IsPillar() ? 3 : 2);
+			TestEqual(Where + TEXT(": inside its own cell (TileOccupancy R8)"), Touched.Num(), 1);
 			for (const FLevelCell& Cell : Touched)
 			{
 				TestEqual(Where + TEXT(": inside its arena"), Layout.GetBlockAt(Cell), Block);
 				TestFalse(Where + TEXT(": off doors, rewards and mechanisms"), Forbidden.Contains(Cell));
 				PerCell.FindOrAdd(Cell)++;
 			}
-			const FString Key = Spot.bCentre ? Spot.Cell.ToString() + TEXT(" centre") : Where + (Spot.IsPillar() ? TEXT(" pillar") : TEXT(" slab"));
+			const FString Key = Spot.Cell.ToString();
 			TestFalse(Where + TEXT(": one cover per spot"), Seen.Contains(Key));
 			Seen.Add(Key);
 			Kinds.Add(Spot.Kind);
 		}
 		for (const TPair<FLevelCell, int32>& Count : PerCell)
 		{
-			TestTrue(FString::Printf(TEXT("Seed %d: at most %d covers touch %s"), Seed, Params.Cover.MaxPerCell, *Count.Key.ToString()),
-				Count.Value <= Params.Cover.MaxPerCell);
+			TestEqual(FString::Printf(TEXT("Seed %d: one cover per cell (TileOccupancy R3) at %s"), Seed, *Count.Key.ToString()), Count.Value, 1);
 		}
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{
 			if (Layout.Blocks[Block].IsArena())
 			{
-				TestTrue(FString::Printf(TEXT("Seed %d: arena %d stays walkable"), Seed, Block), IsWalkable(Layout, Block));
+				TestTrue(FString::Printf(TEXT("Seed %d: arena %d stays walkable"), Seed, Block), CoverWalkTest::IsWalkable(Layout, Block));
 			}
 		}
 		Total += Layout.Covers.Num();
 
 		FLevelRoomLayout Again;
-		LevelRooms::Generate(Params, Seed, 10, Again);
+		LevelRoomsTest::GenerateWithCover(Params, Seed, 10, Again);
 		TestTrue(FString::Printf(TEXT("Seed %d: the same seed, the same cover"), Seed), Again.Covers == Layout.Covers);
 
 		FLevelRoomsParams NoCover = Params;
 		NoCover.Cover.PerCell = 0.f;
 		FLevelRoomLayout Bare;
-		LevelRooms::Generate(NoCover, Seed, 10, Bare);
+		LevelRoomsTest::GenerateWithCover(NoCover, Seed, 10, Bare);
 		TestTrue(FString::Printf(TEXT("Seed %d: density 0 - no cover"), Seed), Bare.Covers.IsEmpty());
 		TestEqual(FString::Printf(TEXT("Seed %d: the plan does not depend on cover"), Seed), Bare.Doors.Num(), Layout.Doors.Num());
 		TestEqual(FString::Printf(TEXT("Seed %d: the same rewards"), Seed), Bare.Rewards.Num(), Layout.Rewards.Num());
 	}
 	TestTrue(TEXT("Arenas get cover"), Total > 20);
-	TestEqual(TEXT("Every kind turns up"), Kinds.Num(), 5);
+	TestEqual(TEXT("Every kind turns up"), Kinds.Num(), 6);
 
 	FLevelRoomsParams Pillars = Params;
 	Pillars.Cover.FullWeight = Pillars.Cover.HalfWeight = Pillars.Cover.DestructibleFullWeight = Pillars.Cover.DestructibleHalfWeight = 0.f;
+	Pillars.Cover.CornerWeight = 0.f;
 	int32 PillarCount = 0;
 	for (int32 Seed = 1; Seed <= 5; ++Seed)
 	{
 		FLevelRoomLayout Layout;
-		LevelRooms::Generate(Pillars, Seed, 10, Layout);
+		LevelRoomsTest::GenerateWithCover(Pillars, Seed, 10, Layout);
 		TestEqual(FString::Printf(TEXT("Seed %d: only pillars by the weights"), Seed), CountCover(Layout, ELevelCoverKind::Pillar), Layout.Covers.Num());
 		PillarCount += Layout.Covers.Num();
 	}
-	TestTrue(TEXT("Pillars stand at inner corners"), PillarCount > 0);
+	TestTrue(TEXT("Pillars stand in cells"), PillarCount > 0);
 	return true;
 }
 

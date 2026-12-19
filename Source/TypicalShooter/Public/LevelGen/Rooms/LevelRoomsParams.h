@@ -60,17 +60,13 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 {
 	GENERATED_BODY()
 
-	/** Cover pieces per arena cell (rounded per arena); 0 = none. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
-	float PerCell = 0.6f;
+	/** Share of an arena's cells cover takes (rounded per arena; a slab takes two, a pillar or a corner one, TileOccupancy R3); 0 = none. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0, ClampMax = 1))
+	float PerCell = 0.35f;
 
-	/** Every arena gets at least this many cover pieces per cell (rounded up), as far as there is room (D7). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
-	float MinPerCell = 0.4f;
-
-	/** At most this many cover pieces touch one cell. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 1))
-	int32 MaxPerCell = 2;
+	/** Cover takes at least this share of every arena's cells (rounded up), as far as there is room (D7). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0, ClampMax = 1))
+	float MinPerCell = 0.25f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
 	float FullWeight = 1.f;
@@ -86,6 +82,10 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
 	float PillarWeight = 1.f;
+
+	/** Corner cover: two walls in one cell covering two ways (TileOccupancy R7). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
+	float CornerWeight = 1.f;
 
 	/** Extra weight of a slab spot sharing an end with a slab already on the arena: chains of slabs (D8). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover|Arrangement", meta = (ClampMin = 0))
@@ -123,21 +123,6 @@ struct TYPICALSHOOTER_API FLevelCoreChances
 	float Get(ELevelRoomKind Kind) const;
 
 	static FLevelCoreChances All(float Chance);
-};
-
-/** Spawn point tiles on the arenas (LevelGenerationRules B4a). */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FLevelPointTileParams
-{
-	GENERATED_BODY()
-
-	/** Spawn tiles per arena cell (rounded per arena). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Point Tiles", meta = (ClampMin = 0))
-	float SpawnPerCell = 0.5f;
-
-	/** Every arena gets at least this many spawn tiles, as far as it has free cells. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Point Tiles", meta = (ClampMin = 0))
-	int32 MinSpawnPerArena = 2;
 };
 
 /** Inclusive integer range. */
@@ -294,10 +279,6 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	/** Room cores (LevelGenerationRules B2). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
 	FLevelCoreChances Cores;
-
-	/** Spawn point tiles on the arenas (LevelGenerationRules B4a). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
-	FLevelPointTileParams PointTiles;
 
 	/** What puzzles add to their triggers' effort: a reward's rarity rises by the efforts on the way to it (TileStates R14). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")

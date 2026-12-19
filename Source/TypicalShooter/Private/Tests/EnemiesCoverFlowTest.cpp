@@ -111,6 +111,8 @@ namespace EnemiesCoverFlowTest
 			CoverLocation.Z = FloorAt(CoverLocation);
 			const FTransform CoverTransform(Forward.Rotation(), CoverLocation);
 			ALevelCover* NewCover = World->SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), CoverTransform);
+			// Low cover (enemies crouch behind it): the level's half cover stands full height for now (TileOccupancy R6).
+			NewCover->HalfHeight = 110.f;
 			NewCover->SetKind(ELevelCoverKind::DestructibleHalf);
 			NewCover->FinishSpawning(CoverTransform);
 			Cover = NewCover;

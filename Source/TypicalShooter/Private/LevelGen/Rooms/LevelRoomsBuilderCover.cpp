@@ -2,28 +2,29 @@
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
-#include "LevelGen/LevelGenSettings.h"
+#include "HhGridFunctions.h"
 #include "LevelGen/Rooms/LevelCover.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 
 namespace LevelRoomsBuilderCoverImpl
 {
-	/** A slab straddles its face (+X across it); a pillar stands at its corner (between faces Dir and Dir + 1) or in the
-	 *  middle of its cell (D7). */
+	/** A slab straddles its face (+X across it); a pillar stands in the middle of its cell (TileOccupancy R3a); a corner at
+	 *  its cell's corner, +X out through it (R7). */
 	FTransform GetCoverTransform(const FLevelRoomGeometry& Geometry, const FLevelCoverSpot& Spot)
 	{
-		if (!Spot.IsPillar())
+		// Every piece in the middle of its cell (TileOccupancy R8): a corner with +X towards the corner it opens on, a slab
+		// with +X across it (face Dir + 2), so that local Y runs to corners Dir and Dir + 3.
+		const FVector Centre = Geometry.GetCellLocation(Spot.Cell);
+		const int32 Dir = static_cast<int32>(Spot.Dir);
+		if (Spot.IsPillar())
 		{
-			return Geometry.GetFaceTransform(Spot.Cell, Spot.Dir);
+			return FTransform(Centre);
 		}
-		if (Spot.bCentre)
-		{
-			return FTransform(Geometry.GetCellLocation(Spot.Cell));
-		}
-		const FRotator Yaw(0.f, 60.f * static_cast<int32>(Spot.Dir) + 30.f, 0.f);
-		return FTransform(Yaw, Geometry.GetCellLocation(Spot.Cell) + Yaw.Vector() * (Geometry.TileSize / UE_SQRT_3));
+		const FTransform Edge = Spot.IsCorner() ? Geometry.GetCornerTransform(Spot.Cell, Dir) : Geometry.GetFaceTransform(Spot.Cell, LevelCells::FromIndex((Dir + 2) % 6));
+		return FTransform(Edge.GetRotation(), Centre);
 	}
 }
 
@@ -56,12 +57,44 @@ void ALevelRoomsBuilder::SetUpCover()
 			continue;
 		}
 		ALevelCover* Cover = GetWorld()->SpawnActorDeferred<ALevelCover>(Class, Transform, this);
-		Cover->Length = Geometry.TileSize / UE_SQRT_3 * GetDefault<ULevelGenSettings>()->CoverLengthShare;
+		// Corner to opposite corner of its cell (TileOccupancy R8).
+		Cover->Length = 2.f * Geometry.TileSize / UE_SQRT_3;
 		// Floor to ceiling: a tall room is two layers high (R3).
 		const bool bTall = Layout.Blocks.IsValidIndex(Layout.GetBlockAt(Spot.Cell)) && Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();
 		Cover->PillarHeight = Geometry.LayerHeight * (bTall ? 2.f : 1.f);
 		Cover->SetKind(Spot.Kind);
 		Cover->FinishSpawning(Transform);
 		Covers.Add(Cover);
+	}
+	MagnetPillars();
+}
+
+TArray<const ALevelCover*> ALevelRoomsBuilder::GetCoversBeside(const FLevelCell& Cell) const
+{
+	TArray<const ALevelCover*> Beside;
+	for (int32 Index = 0; Index < Layout.Covers.Num() && Index < Covers.Num(); ++Index)
+	{
+		const bool bNext = LevelRooms::GetCoverCells(Layout.Covers[Index]).ContainsByPredicate([&Cell](const FLevelCell& Other)
+		{
+			return Other.Layer == Cell.Layer && UHhGridFunctions::GetHexDistance(Other.Hex, Cell.Hex) == 1;
+		});
+		if (bNext && IsValid(Covers[Index]))
+		{
+			Beside.Add(Covers[Index]);
+		}
+	}
+	return Beside;
+}
+
+void ALevelRoomsBuilder::MagnetPillars()
+{
+	for (int32 Index = 0; Index < Layout.Covers.Num() && Index < Covers.Num(); ++Index)
+	{
+		if (Layout.Covers[Index].IsPillar() && IsValid(Covers[Index]))
+		{
+			// Within its cell: from the middle to the inner circle, less the pillar's half (TileOccupancy R3b).
+			const float MaxShift = Geometry.TileSize * 0.5f - Covers[Index]->PillarSize * 0.5f;
+			Covers[Index]->MagnetTo(GetCoversBeside(Layout.Covers[Index].Cell), MaxShift);
+		}
 	}
 }

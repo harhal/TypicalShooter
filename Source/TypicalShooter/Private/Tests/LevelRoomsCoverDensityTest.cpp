@@ -1,5 +1,5 @@
-// Tests for the cover density on arenas (LevelStructures D7): every arena gets at least MinPerCell cover per cell, also
-// when the rolled kind has no room; pillars may stand in the middle of a cell.
+// Tests for the cover density on arenas (LevelStructures D7, TileOccupancy R3): cover takes at least MinPerCell of every
+// arena's cells, also when the rolled kind has no room; a pillar takes its own cell, a slab two.
 
 #include "Misc/AutomationTest.h"
 
@@ -31,9 +31,15 @@ namespace LevelRoomsCoverDensityTest
 		return Layout.Blocks[Arena].Cells.FilterByPredicate([&Forbidden](const FLevelCell& Cell) { return !Forbidden.Contains(Cell); }).Num();
 	}
 
+	/** Cells of Arena cover takes (one piece per cell, TileOccupancy R3). */
 	int32 CountOn(const FLevelRoomLayout& Layout, const int32 Arena)
 	{
-		return Layout.Covers.FilterByPredicate([&](const FLevelCoverSpot& Spot) { return Layout.GetBlockAt(Spot.Cell) == Arena; }).Num();
+		int32 Cells = 0;
+		for (const FLevelCoverSpot& Spot : Layout.Covers)
+		{
+			Cells += Layout.GetBlockAt(Spot.Cell) == Arena ? LevelRooms::GetCoverCells(Spot).Num() : 0;
+		}
+		return Cells;
 	}
 }
 
@@ -46,15 +52,16 @@ bool FLevelRoomsCoverMinDensityTest::RunTest(const FString& Parameters)
 
 	FLevelRoomsParams OnlyPillars = Defaults;
 	OnlyPillars.Cover.FullWeight = OnlyPillars.Cover.HalfWeight = OnlyPillars.Cover.DestructibleFullWeight = OnlyPillars.Cover.DestructibleHalfWeight = 0.f;
+	OnlyPillars.Cover.CornerWeight = 0.f;
 	const FLevelRoomsParams* const Variants[] = {&Defaults, &OnlyPillars};
 	for (const FLevelRoomsParams* Params : Variants)
 	{
 		const TCHAR* Label = Params == &Defaults ? TEXT("Default weights") : TEXT("Pillars only");
-		int32 Arenas = 0, Pillars = 0, Centred = 0, Covers = 0, ArenaCells = 0, FreeCells = 0;
+		int32 Arenas = 0, Pillars = 0, Covers = 0, ArenaCells = 0, FreeCells = 0;
 		for (int32 Seed = 1; Seed <= 20; ++Seed)
 		{
 			FLevelRoomLayout Layout;
-			if (!LevelRooms::Generate(*Params, Seed, 10, Layout))
+			if (!LevelRoomsTest::GenerateWithCover(*Params, Seed, 10, Layout))
 			{
 				continue;
 			}
@@ -69,28 +76,20 @@ bool FLevelRoomsCoverMinDensityTest::RunTest(const FString& Parameters)
 				ArenaCells += Cells;
 				FreeCells += CountFreeCells(Layout, Block);
 				const int32 Minimum = FMath::Min(FMath::CeilToInt(Params->Cover.MinPerCell * Cells), CountFreeCells(Layout, Block));
-				TestTrue(FString::Printf(TEXT("%s, seed %d arena %d (%d cells): at least %d cover"), Label, Seed, Block, Cells, Minimum),
+				TestTrue(FString::Printf(TEXT("%s, seed %d arena %d (%d cells): cover takes at least %d"), Label, Seed, Block, Cells, Minimum),
 					CountOn(Layout, Block) >= Minimum);
 			}
 			for (const FLevelCoverSpot& Spot : Layout.Covers)
 			{
 				Pillars += Spot.IsPillar() ? 1 : 0;
-				Centred += Spot.bCentre ? 1 : 0;
-				TestTrue(TEXT("Only pillars stand in the middle of a cell"), !Spot.bCentre || Spot.IsPillar());
-				if (Spot.bCentre)
-				{
-					const TArray<FLevelCell> Touched = LevelRooms::GetCoverCells(Spot);
-					TestTrue(TEXT("A centred pillar touches its own cell only"), Touched.Num() == 1 && Touched[0] == Spot.Cell);
-				}
+				TestEqual(TEXT("Every piece takes its own cell only (TileOccupancy R8)"), LevelRooms::GetCoverCells(Spot).Num(), 1);
 			}
 			Covers += Layout.Covers.Num();
 		}
-		AddInfo(FString::Printf(TEXT("%s: %d arenas (%d cells, %d free), %d cover, %d pillars (%d in the middle of a cell)"), Label, Arenas,
-			ArenaCells, FreeCells, Covers, Pillars, Centred));
+		AddInfo(FString::Printf(TEXT("%s: %d arenas (%d cells, %d free), %d cover, %d pillars"), Label, Arenas,
+			ArenaCells, FreeCells, Covers, Pillars));
 		TestTrue(FString::Printf(TEXT("%s: arenas were checked"), Label), Arenas > 20);
 		TestTrue(FString::Printf(TEXT("%s: pillars are no rarity"), Label), Pillars * 10 >= Covers);
-		TestTrue(FString::Printf(TEXT("%s: some pillars stand in the middle of a cell"), Label), Centred > 0);
-		TestTrue(FString::Printf(TEXT("%s: some pillars stand at corners"), Label), Centred < Pillars);
 	}
 	return true;
 }

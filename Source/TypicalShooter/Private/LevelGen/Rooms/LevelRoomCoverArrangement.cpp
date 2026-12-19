@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelRoomCoverArrangement.h"
 
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelCoverArrangementImpl
@@ -15,45 +16,63 @@ namespace LevelCoverArrangementImpl
 		return FVector2D(FMath::Cos(Yaw), FMath::Sin(Yaw));
 	}
 
-	/** The two ends of the slab's face; false when its cell is not in the frame. */
-	bool GetEnds(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Slab, FVector2D& OutA, FVector2D& OutB)
+	/** A cell of Spot shares a face with a cell of a piece in Placed (TileOccupancy R3a: no piece shares a cell). */
+	bool IsChained(const FLevelCoverSpot& Spot, const TArray<FLevelCoverSpot>& Placed)
 	{
-		const FVector2D* Centre = Frame.Positions.Find(Slab.Cell);
-		if (!Centre)
+		TSet<FLevelCell> Next;
+		for (const FLevelCell& Cell : LevelRooms::GetCoverCells(Spot))
 		{
-			return false;
+			for (int32 Face = 0; Face < FaceCount; ++Face)
+			{
+				Next.Add(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face)));
+			}
 		}
-		const int32 Face = static_cast<int32>(Slab.Dir);
-		OutA = *Centre + LevelCorridorOutline::GetCorner(Face - 1);
-		OutB = *Centre + LevelCorridorOutline::GetCorner(Face);
-		return true;
-	}
-
-	bool IsChained(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Slab, const TArray<FLevelCoverSpot>& Placed)
-	{
-		FVector2D A, B;
-		if (!GetEnds(Frame, Slab, A, B))
+		return Placed.ContainsByPredicate([&Next](const FLevelCoverSpot& Other)
 		{
-			return false;
-		}
-		return Placed.ContainsByPredicate([&](const FLevelCoverSpot& Other)
-		{
-			FVector2D OtherA, OtherB;
-			return !Other.IsPillar() && GetEnds(Frame, Other, OtherA, OtherB)
-				&& (A.Equals(OtherA, 1e-3) || A.Equals(OtherB, 1e-3) || B.Equals(OtherA, 1e-3) || B.Equals(OtherB, 1e-3));
+			return LevelRooms::GetCoverCells(Other).ContainsByPredicate([&Next](const FLevelCell& Cell) { return Next.Contains(Cell); });
 		});
 	}
 
-	bool IsFacingMiddle(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Slab)
+	/** All six neighbours of Cell are cells of the arena: away from its walls. */
+	bool IsInner(const FLevelCoverArenaFrame& Frame, const FLevelCell& Cell)
 	{
-		FVector2D A, B;
-		if (!GetEnds(Frame, Slab, A, B))
+		for (int32 Face = 0; Face < FaceCount; ++Face)
+		{
+			if (!Frame.Positions.Contains(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face))))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** The way from Spot's cell to the arena's middle (unit), false in the middle itself or out of the frame. */
+	bool GetToMiddle(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Spot, FVector2D& OutToMiddle)
+	{
+		const FVector2D* Centre = Frame.Positions.Find(Spot.Cell);
+		if (!Centre || (Frame.Middle - *Centre).Size() <= 0.1)
 		{
 			return false;
 		}
-		const FVector2D ToMiddle = Frame.Middle - (A + B) * 0.5;
-		return ToMiddle.Size() > 0.1
-			&& FMath::Abs(FVector2D::DotProduct(FaceDirection(static_cast<int32>(Slab.Dir)), ToMiddle.GetSafeNormal())) >= FacingCos;
+		OutToMiddle = (Frame.Middle - *Centre).GetSafeNormal();
+		return true;
+	}
+
+	/** The slab (corner Dir to corner Dir + 3 through its cell's middle, TileOccupancy R8) stands across the way to the middle. */
+	bool IsFacingMiddle(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Slab)
+	{
+		FVector2D ToMiddle;
+		// Across the slab: face Dir + 2, square to corner Dir.
+		return GetToMiddle(Frame, Slab, ToMiddle)
+			&& FMath::Abs(FVector2D::DotProduct(FaceDirection(static_cast<int32>(Slab.Dir) + 2), ToMiddle)) >= FacingCos;
+	}
+
+	/** The corner's point turned to the arena's middle, its inside away from it: it covers its inside from the middle (R7). */
+	bool IsCornerFacingMiddle(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Corner)
+	{
+		FVector2D ToMiddle;
+		return GetToMiddle(Frame, Corner, ToMiddle)
+			&& FVector2D::DotProduct(-LevelCorridorOutline::GetCorner(static_cast<int32>(Corner.Dir)).GetSafeNormal(), ToMiddle) >= FacingCos;
 	}
 
 	TSet<FLevelCell> FindEntrance(const FLevelRoomLayout& Layout, const int32 Arena)
@@ -120,14 +139,23 @@ namespace LevelCoverArrangement
 		return Frame;
 	}
 
-	double GetSlabWeight(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Slab, const TArray<FLevelCoverSpot>& Placed,
+	double GetWeight(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Spot, const TArray<FLevelCoverSpot>& Placed,
 		const FLevelCoverParams& Params)
 	{
 		double Weight = 1.0;
-		Weight += LevelCoverArrangementImpl::IsChained(Frame, Slab, Placed) ? FMath::Max(0.f, Params.ChainWeight) : 0.0;
-		Weight += LevelCoverArrangementImpl::IsFacingMiddle(Frame, Slab) ? FMath::Max(0.f, Params.FacingMiddleWeight) : 0.0;
-		const bool bEntrance = Frame.Entrance.Contains(Slab.Cell) || Frame.Entrance.Contains(LevelCells::GetNeighbor(Slab.Cell, Slab.Dir));
-		Weight += bEntrance ? FMath::Max(0.f, Params.EntranceWeight) : 0.0;
+		Weight += LevelCoverArrangementImpl::IsChained(Spot, Placed) ? FMath::Max(0.f, Params.ChainWeight) : 0.0;
+		if (Spot.IsPillar())
+		{
+			// Pillars towards the middle (R3).
+			return Weight + (LevelCoverArrangementImpl::IsInner(Frame, Spot.Cell) ? FMath::Max(0.f, Params.FacingMiddleWeight) : 0.0);
+		}
+		if (Spot.IsCorner())
+		{
+			Weight += LevelCoverArrangementImpl::IsCornerFacingMiddle(Frame, Spot) ? FMath::Max(0.f, Params.FacingMiddleWeight) : 0.0;
+			return Weight + (Frame.Entrance.Contains(Spot.Cell) ? FMath::Max(0.f, Params.EntranceWeight) : 0.0);
+		}
+		Weight += LevelCoverArrangementImpl::IsFacingMiddle(Frame, Spot) ? FMath::Max(0.f, Params.FacingMiddleWeight) : 0.0;
+		Weight += Frame.Entrance.Contains(Spot.Cell) ? FMath::Max(0.f, Params.EntranceWeight) : 0.0;
 		return Weight;
 	}
 }

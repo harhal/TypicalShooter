@@ -1,7 +1,6 @@
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 
 #include "TypicalShooter.h"
-#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomDoorStates.h"
 #include "LevelGen/Rooms/LevelRoomPower.h"
 #include "LevelGen/Rooms/LevelRoomRewards.h"
@@ -32,7 +31,6 @@ namespace LevelRoomGeneratorImpl
 		LevelRooms::RaiseTallRooms(Layout);
 		LevelRooms::FindOverlooks(Layout);
 		LevelRooms::PlaceGrates(Layout, Params.GrateShare);
-		LevelRooms::PlaceCover(Layout, Params.Cover);
 		return true;
 	}
 }

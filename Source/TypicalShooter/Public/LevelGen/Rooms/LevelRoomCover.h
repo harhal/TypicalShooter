@@ -5,22 +5,39 @@
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 
+struct FLevelCellOccupancy;
 struct FLevelCoverParams;
 
 namespace LevelRooms
 {
 	/**
-	 * Puts cover on every arena, from its own stream of the layout seed (the plan does not depend on it): about
-	 * PerCell pieces per cell, kinds by weight (a rolled kind without room gives way to the others), at least MinPerCell
-	 * per cell where there is room (D7); slabs on faces between two arena cells, pillars at corners of three or in the
-	 * middle of a cell. No cover touches a door cell, a reward, or a mechanism, at most MaxPerCell
-	 * touch a cell, and the arena's cells stay joined through faces without a slab. The last step of Generate.
+	 * Puts cover on every arena, from its own stream of the layout seed (the plan does not depend on it): pieces until
+	 * they take about PerCell of the arena's cells, at least MinPerCell where there is room (D7), kinds by weight (a
+	 * rolled kind without room gives way to the others). Every piece stands inside one free cell (TileOccupancy R3, R8):
+	 * a slab from corner to opposite corner through its middle, a corner of two walls from its middle, a pillar; no
+	 * cover on a door cell, a reward, a mechanism or a ramp, and every side of every wall stays reachable over the
+	 * arena (R8). The last tiles of a level: the builder calls it after the cores and point tiles.
 	 */
+	TYPICALSHOOTER_API void PlaceCover(FLevelRoomLayout& Layout, const FLevelCoverParams& Params, FLevelCellOccupancy& Occupancy);
+
+	/** PlaceCover over the layout's structure alone (LevelCellOccupancy::ClaimStructure). */
 	TYPICALSHOOTER_API void PlaceCover(FLevelRoomLayout& Layout, const FLevelCoverParams& Params);
 
-	/** Cells a cover piece touches: a slab's two, a corner pillar's three, a centred pillar's own. */
+	/** Cells a cover piece takes: its own (TileOccupancy R3). */
 	TYPICALSHOOTER_API TArray<FLevelCell> GetCoverCells(const FLevelCoverSpot& Spot);
 
-	/** Whether a slab stands on the face of Cell through Dir (listed from either side). */
-	TYPICALSHOOTER_API bool HasSlab(const FLevelRoomLayout& Layout, const FLevelCell& Cell, ELevelCellDir Dir);
+	/**
+	 * Corners of its cell (LevelCorridorOutline::GetCorner) the walls of Spot run to from the cell's middle (TileOccupancy
+	 * R8), ascending: a slab's Dir and Dir + 3, a corner's Dir - 1 and Dir + 1, none for a pillar.
+	 */
+	TYPICALSHOOTER_API TArray<int32> GetCoverWallCorners(const FLevelCoverSpot& Spot);
+
+	/** How many parts the walls of Spot cut its cell into: 2 for a slab or a corner, 1 for a pillar. */
+	TYPICALSHOOTER_API int32 GetCoverSideCount(const FLevelCoverSpot& Spot);
+
+	/** The part of Spot's cell face Face opens on (0 .. GetCoverSideCount - 1): faces of one part are joined inside the cell. */
+	TYPICALSHOOTER_API int32 GetCoverSide(const FLevelCoverSpot& Spot, int32 Face);
+
+	/** Whether every part of every cell of Arena (cut by its cover's walls) is reached from the others through faces. */
+	TYPICALSHOOTER_API bool IsArenaWalkable(const FLevelRoomLayout& Layout, int32 Arena);
 }

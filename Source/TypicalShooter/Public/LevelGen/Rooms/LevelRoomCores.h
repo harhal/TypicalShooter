@@ -49,8 +49,9 @@ namespace LevelRoomCores
 
 	/**
 	 * At most one core per room: with its kind's chance, one of the block's candidates by weight; a core
-	 * that fits nowhere is dropped and another picked (in a fight block a core whose loaded prefab has no spawn points must
-	 * leave a spawn cell, LevelRoomPointTiles::IsSpawnCell); its place at random among the fits. Each block has its own random
+	 * that fits nowhere is dropped and another picked (a core leaves free cells for the reward tiles of the rewards its loaded
+	 * prefab has no reward point for, and in a fight block without spawn points of its own a spawn cell,
+	 * LevelRoomPointTiles::IsSpawnCell; TileOccupancy R4); its place at random among the fits. Each block has its own random
 	 * stream from Seed, so one room's pick does not shift another's.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelCorePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ULevelCoreTile*>& Cores,

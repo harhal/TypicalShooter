@@ -9,6 +9,7 @@
 #include "LevelGen/Tiles/LevelSlotKind.h"
 #include "LevelGen/LevelParams.h"
 #include "LevelGen/LevelThemeColors.h"
+#include "LevelGen/Rooms/LevelCellOccupancy.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomCores.h"
@@ -152,9 +153,11 @@ public:
 	bool IsCoreCell(const FLevelCell& Cell) const;
 	/** Server: arenas of corridors / normal rooms hosting reward room puzzles. */
 	const TArray<TObjectPtr<ALevelArena>>& GetBlockArenas() const { return BlockArenas; }
+	/** Which tile took each cell (TileOccupancy), on clients too. */
+	const FLevelCellOccupancy& GetOccupancy() const { return Occupancy; }
 	/** Cells of the spawn point tiles (LevelGenerationRules B4a), on clients too. */
 	const TArray<FLevelCell>& GetSpawnTileCells() const { return SpawnTileCells; }
-	/** Cells of the reward point tiles (B4a), on clients too. */
+	/** Cells of the reward point tiles (B4a), on clients too; a reward whose cell a core took has its tile nearby. */
 	const TArray<FLevelCell>& GetRewardTileCells() const { return RewardTileCells; }
 	/**
 	 * Where a layout reward's container stands (B7): its room core's reward points in turn, else the reward point tile on
@@ -186,13 +189,15 @@ private:
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
 	/** A style per block by the level seed, on clients too: the pieces depend on it (Run R12, BiomeSettings R5). */
 	void PickRoomStyles();
-	/** Cores of the biome's styles' tile sets placed in the rooms by the level seed; cover leaves their cells (B2, B5). */
+	/** Cores of the biome's styles' tile sets placed in the rooms by the level seed; they take their cells (B2, B5). */
 	void PlaceCores();
 	/** The placed cores as pieces, in their room's look; their spawn points go to SpawnPoints. */
 	void SpawnCores();
 	/** Spawn point tiles on the fight blocks' cells apart from the cores (B4a); their points go to SpawnPoints. */
 	void SpawnPointTiles();
-	/** Reward point tiles on the reward cells of rooms whose core has no reward point (B4a). */
+	/** By fight block: the spawn point tiles its arena style wants (TileOccupancy R4a). */
+	TMap<int32, int32> GetSpawnTileCounts() const;
+	/** Reward point tiles of the rewards their room's core has no point for (B4a), on their cells or the nearest free ones (TileOccupancy R4). */
 	void SpawnRewardTiles();
 	/** A point tile of the room's tile set for TileRole at Cell (null if the set has none), in the room's look. */
 	AActor* SpawnPointTile(ELevelTileRole TileRole, const FLevelCell& Cell, int32 TileSeed);
@@ -267,6 +272,10 @@ private:
 	void TryDepartPendingExit();
 	/** Server: cover on the arenas (LevelStructures R4). */
 	void SetUpCover();
+	/** Server: the cover actors in the cells beside Cell (same layer). */
+	TArray<const ALevelCover*> GetCoversBeside(const FLevelCell& Cell) const;
+	/** Server: every pillar drawn to the cover beside it (TileOccupancy R3b). */
+	void MagnetPillars();
 	/** Class (a cover / pillar tile of the room's set, null without one) and place of Layout.Covers[Index] (PuzzleSlots R4). */
 	UClass* GetCoverClass(int32 Index) const;
 	FTransform GetCoverTransform(int32 Index) const;
@@ -416,12 +425,15 @@ private:
 
 	TArray<FLevelCorePlacement> CorePlacements;
 
+	/** The cells the tiles took, claimed in the order structure, cores, reward points, spawn points, cover (TileOccupancy R2). */
+	FLevelCellOccupancy Occupancy;
+
 	TArray<FLevelCell> SpawnTileCells;
 	TArray<FLevelCell> RewardTileCells;
 	/** By block: world reward points of its core. */
 	TMap<int32, TArray<TWeakObjectPtr<ULevelRewardPointComponent>>> CoreRewardPoints;
-	/** By cell: the world reward point of its reward tile. */
-	TMap<FLevelCell, TWeakObjectPtr<ULevelRewardPointComponent>> TileRewardPoints;
+	/** By layout reward: the world reward point of its reward tile. */
+	TMap<int32, TWeakObjectPtr<ULevelRewardPointComponent>> TileRewardPoints;
 	/** By block: world spawn points of its point tiles and core. */
 	TMap<int32, TArray<FTransform>> SpawnPoints;
 
