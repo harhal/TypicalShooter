@@ -125,6 +125,30 @@ struct TYPICALSHOOTER_API FLevelCoreChances
 	static FLevelCoreChances All(float Chance);
 };
 
+/** How often arenas and corridors get multi-tile structures (CoreEditor R5): each of up to Max tries succeeds with the chance. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLevelStructureChances
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Structures", meta = (ClampMin = 0, ClampMax = 1))
+	float Arena = 0.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Structures", meta = (ClampMin = 0))
+	int32 MaxPerArena = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Structures", meta = (ClampMin = 0, ClampMax = 1))
+	float Corridor = 0.25f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Structures", meta = (ClampMin = 0))
+	int32 MaxPerCorridor = 1;
+
+	/** The chance of each try in a block of Kind; 0 for other kinds. */
+	float GetChance(ELevelRoomKind Kind) const;
+	/** Tries in a block of Kind; 0 for other kinds. */
+	int32 GetMax(ELevelRoomKind Kind) const;
+};
+
 /** Inclusive integer range. */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelSizeRange
@@ -279,6 +303,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	/** Room cores (LevelGenerationRules B2). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores")
 	FLevelCoreChances Cores;
+
+	/** Multi-tile structures of the room styles' sets (CoreEditor R5). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Structures")
+	FLevelStructureChances Structures;
 
 	/** What puzzles add to their triggers' effort: a reward's rarity rises by the efforts on the way to it (TileStates R14). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")

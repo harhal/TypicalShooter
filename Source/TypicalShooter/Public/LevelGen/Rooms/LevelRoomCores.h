@@ -45,6 +45,9 @@ struct TYPICALSHOOTER_API FLevelCorePlacement
 
 namespace LevelRoomCores
 {
+	/** One of Candidates by weight, removed from them; INDEX_NONE if none has a weight. */
+	TYPICALSHOOTER_API int32 TakeByWeight(TArray<FLevelCoreCandidate>& Candidates, FRandomStream& Random);
+
 	/** Corridors and elevator shafts never hold a core (LevelGenerationRules B2). */
 	TYPICALSHOOTER_API bool CanHoldCore(ELevelRoomKind Kind);
 

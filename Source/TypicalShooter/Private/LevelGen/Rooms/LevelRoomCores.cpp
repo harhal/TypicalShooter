@@ -17,32 +17,6 @@ namespace LevelRoomCoresImpl
 			&& (bDoorsAllowed || !Layout.HasDoorAt(Cell));
 	}
 
-	/** A core of Candidates by weight, removed from Candidates; INDEX_NONE if none has a weight. */
-	int32 TakeByWeight(TArray<FLevelCoreCandidate>& Candidates, FRandomStream& Random)
-	{
-		float Total = 0.f;
-		for (const FLevelCoreCandidate& Candidate : Candidates)
-		{
-			Total += Candidate.Weight;
-		}
-		if (Total <= 0.f)
-		{
-			return INDEX_NONE;
-		}
-		float Roll = Random.FRandRange(0.f, Total);
-		for (int32 Slot = 0; Slot < Candidates.Num(); ++Slot)
-		{
-			Roll -= Candidates[Slot].Weight;
-			if (Roll <= 0.f || Slot == Candidates.Num() - 1)
-			{
-				const int32 Picked = Candidates[Slot].Core;
-				Candidates.RemoveAt(Slot);
-				return Picked;
-			}
-		}
-		return INDEX_NONE;
-	}
-
 	/** Rewards of Block that need a tile of their own beside a core with CorePoints reward points (TileOccupancy R4). */
 	int32 CountRewardTiles(const FLevelRoomLayout& Layout, const int32 Block, const int32 CorePoints)
 	{
@@ -96,7 +70,7 @@ namespace LevelRoomCoresImpl
 			return {};
 		}
 		Candidates.RemoveAll([&Cores](const FLevelCoreCandidate& Candidate) { return !Cores.IsValidIndex(Candidate.Core) || !Cores[Candidate.Core] || Candidate.Weight <= 0.f; });
-		for (int32 Core = TakeByWeight(Candidates, Random); Core != INDEX_NONE; Core = TakeByWeight(Candidates, Random))
+		for (int32 Core = LevelRoomCores::TakeByWeight(Candidates, Random); Core != INDEX_NONE; Core = LevelRoomCores::TakeByWeight(Candidates, Random))
 		{
 			TArray<FLevelCorePlacement> Fits = LevelRoomCores::FindFits(Layout, Block, *Cores[Core]);
 			KeepRoom(Layout, Block, *Cores[Core], Fits);
@@ -134,6 +108,31 @@ TArray<FLevelCell> FLevelCorePlacement::GetTakenCells() const
 TArray<FLevelCell> FLevelCorePlacement::GetBlockingCells() const
 {
 	return GetCellsOf(&LevelTileCells::IsBlocking);
+}
+
+int32 LevelRoomCores::TakeByWeight(TArray<FLevelCoreCandidate>& Candidates, FRandomStream& Random)
+{
+	float Total = 0.f;
+	for (const FLevelCoreCandidate& Candidate : Candidates)
+	{
+		Total += Candidate.Weight;
+	}
+	if (Total <= 0.f)
+	{
+		return INDEX_NONE;
+	}
+	float Roll = Random.FRandRange(0.f, Total);
+	for (int32 Slot = 0; Slot < Candidates.Num(); ++Slot)
+	{
+		Roll -= Candidates[Slot].Weight;
+		if (Roll <= 0.f || Slot == Candidates.Num() - 1)
+		{
+			const int32 Picked = Candidates[Slot].Core;
+			Candidates.RemoveAt(Slot);
+			return Picked;
+		}
+	}
+	return INDEX_NONE;
 }
 
 bool LevelRoomCores::CanHoldCore(const ELevelRoomKind Kind)
