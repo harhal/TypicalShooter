@@ -5,7 +5,7 @@
 #include "LevelGen/Rooms/LevelCoreSlots.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelSlots.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCellsTile.h"
 #include "LevelTileEditor/LevelCoreCellColors.h"
 #include "LevelTileEditor/LevelCoreCellsEdit.h"
 #include "SLevelCoreCell.h"
@@ -114,7 +114,7 @@ TSharedRef<SWidget> SLevelCoreCellsPanel::MakeGrid()
 
 void SLevelCoreCellsPanel::HandleCellClicked(const FHhAxialCoord& Offset, const FKey& Button)
 {
-	ULevelCoreTile* Tile = Core.Get();
+	ULevelCellsTile* Tile = Core.Get();
 	if (!Tile)
 	{
 		return;
@@ -131,19 +131,19 @@ void SLevelCoreCellsPanel::HandleCellClicked(const FHhAxialCoord& Offset, const 
 
 int32 SLevelCoreCellsPanel::FillFromPrefab()
 {
-	ULevelCoreTile* Tile = Core.Get();
+	ULevelCellsTile* Tile = Core.Get();
 	return Tile ? LevelCoreCellsEdit::FillFromPrefab(*Tile, FLevelRoomGeometry::FromSettings()) : 0;
 }
 
 TOptional<ELevelTileCellRole> SLevelCoreCellsPanel::GetShownRole(const FHhAxialCoord& Offset) const
 {
-	const ULevelCoreTile* Tile = Core.Get();
+	const ULevelCellsTile* Tile = Core.Get();
 	return Tile ? LevelCoreCellsEdit::GetRole(*Tile, Offset) : TOptional<ELevelTileCellRole>();
 }
 
 int32 SLevelCoreCellsPanel::GetSlotCount(const FHhAxialCoord& Offset) const
 {
-	const ULevelCoreTile* Tile = Core.Get();
+	const ULevelCellsTile* Tile = Core.Get();
 	const UClass* Prefab = Tile ? Tile->Prefab.LoadSynchronous() : nullptr;
 	if (!bSlotsCounted || CountedPrefab.Get() != Prefab)
 	{

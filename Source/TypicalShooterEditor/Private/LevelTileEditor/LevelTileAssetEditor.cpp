@@ -3,7 +3,7 @@
 #include "Editor.h"
 #include "Engine/Blueprint.h"
 #include "Framework/MultiBox/MultiBoxBuilder.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCellsTile.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
 #include "LevelTileEditor/LevelTilePrefabs.h"
@@ -34,19 +34,19 @@ ULevelTile* FLevelTileAssetEditor::GetTile() const
 	return Cast<ULevelTile>(GetAsset());
 }
 
-ULevelCoreTile* FLevelTileAssetEditor::GetCore() const
+ULevelCellsTile* FLevelTileAssetEditor::GetCellsTile() const
 {
-	return Cast<ULevelCoreTile>(GetAsset());
+	return Cast<ULevelCellsTile>(GetAsset());
 }
 
 FName FLevelTileAssetEditor::GetLayoutName() const
 {
-	return GetCore() ? TEXT("LevelCoreAssetEditor_Layout_v1") : TEXT("LevelTileAssetEditor_Layout_v1");
+	return GetCellsTile() ? TEXT("LevelCoreAssetEditor_Layout_v1") : TEXT("LevelTileAssetEditor_Layout_v1");
 }
 
 TSharedRef<FTabManager::FLayout> FLevelTileAssetEditor::MakeLayout() const
 {
-	if (!GetCore())
+	if (!GetCellsTile())
 	{
 		return FLevelTileEditorToolkit::MakeLayout();
 	}
@@ -63,9 +63,9 @@ TSharedRef<FTabManager::FLayout> FLevelTileAssetEditor::MakeLayout() const
 void FLevelTileAssetEditor::RegisterTabSpawners(const TSharedRef<FTabManager>& InTabManager)
 {
 	FLevelTileEditorToolkit::RegisterTabSpawners(InTabManager);
-	if (ULevelCoreTile* Core = GetCore())
+	if (ULevelCellsTile* Tile = GetCellsTile())
 	{
-		CellsPanel = SNew(SLevelCoreCellsPanel).Core(Core);
+		CellsPanel = SNew(SLevelCoreCellsPanel).Core(Tile);
 		const TSharedRef<SLevelCoreCellsPanel> Panel = CellsPanel.ToSharedRef();
 		InTabManager->RegisterTabSpawner(CellsTabId, FOnSpawnTab::CreateLambda([Panel](const FSpawnTabArgs&) { return SNew(SDockTab)[Panel]; }))
 			.SetDisplayName(LOCTEXT("Cells", "Cells")).SetGroup(WorkspaceMenuCategory.ToSharedRef());
@@ -125,7 +125,7 @@ void FLevelTileAssetEditor::ExtendToolbar(FToolBarBuilder& Builder)
 				.ToolTipText(LOCTEXT("LayersTip", "Height of a chamfer in layers"))
 			]
 		]);
-	if (GetCore())
+	if (GetCellsTile())
 	{
 		Builder.AddWidget(SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 4.f, 0.f)

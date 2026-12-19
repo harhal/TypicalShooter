@@ -6,7 +6,7 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelTileEditor/LevelTileEditorToolkit.h"
 
-class ULevelCoreTile;
+class ULevelCellsTile;
 class ULevelTile;
 class SLevelCoreCellsPanel;
 
@@ -14,12 +14,13 @@ class TYPICALSHOOTEREDITOR_API FLevelTileAssetEditor : public FLevelTileEditorTo
 {
 public:
 	static const FName ToolkitName;
-	/** The "Cells" tab, only for room cores (CoreEditor R4). */
+	/** The "Cells" tab, only for multi-cell tiles (cores, structures; CoreEditor R4). */
 	static const FName CellsTabId;
 
 	ULevelTile* GetTile() const;
-	ULevelCoreTile* GetCore() const;
-	/** The cell grid of a core; null for other tiles. */
+	/** The asset if it is a multi-cell tile (ULevelCellsTile). */
+	ULevelCellsTile* GetCellsTile() const;
+	/** The cell grid of a multi-cell tile; null for other tiles. */
 	TSharedPtr<SLevelCoreCellsPanel> GetCellsPanel() const { return CellsPanel; }
 
 	/** Context of the preview: the kind of the room the piece stands in and a chamfer's height in layers. */

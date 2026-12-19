@@ -1,7 +1,7 @@
 #include "LevelTileEditor/LevelCoreCellsEdit.h"
 
 #include "LevelGen/Tiles/LevelCoreFootprint.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCellsTile.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "ScopedTransaction.h"
 
@@ -13,11 +13,11 @@ namespace LevelCoreCellsEditPrivate
 
 	FProperty* GetCellsProperty()
 	{
-		return FindFProperty<FProperty>(ULevelCoreTile::StaticClass(), GET_MEMBER_NAME_CHECKED(ULevelCoreTile, Cells));
+		return FindFProperty<FProperty>(ULevelCellsTile::StaticClass(), GET_MEMBER_NAME_CHECKED(ULevelCellsTile, Cells));
 	}
 
 	/** Opens the edit: the property is about to change (Modify records it for undo). */
-	void Begin(ULevelCoreTile& Core)
+	void Begin(ULevelCellsTile& Core)
 	{
 		Core.Modify();
 		Core.PreEditChange(GetCellsProperty());
@@ -27,13 +27,13 @@ namespace LevelCoreCellsEditPrivate
 		}
 	}
 
-	void End(ULevelCoreTile& Core)
+	void End(ULevelCellsTile& Core)
 	{
 		FPropertyChangedEvent Event(GetCellsProperty(), EPropertyChangeType::ValueSet);
 		Core.PostEditChangeProperty(Event);
 	}
 
-	FLevelTileCell* Find(ULevelCoreTile& Core, const FHhAxialCoord& Offset)
+	FLevelTileCell* Find(ULevelCellsTile& Core, const FHhAxialCoord& Offset)
 	{
 		return Core.Cells.FindByPredicate([&Offset](const FLevelTileCell& Cell) { return Cell.Offset == Offset; });
 	}
@@ -44,7 +44,7 @@ namespace LevelCoreCellsEditPrivate
 	}
 }
 
-TOptional<ELevelTileCellRole> LevelCoreCellsEdit::GetRole(const ULevelCoreTile& Core, const FHhAxialCoord& Offset)
+TOptional<ELevelTileCellRole> LevelCoreCellsEdit::GetRole(const ULevelCellsTile& Core, const FHhAxialCoord& Offset)
 {
 	if (Core.Cells.IsEmpty())
 	{
@@ -54,7 +54,7 @@ TOptional<ELevelTileCellRole> LevelCoreCellsEdit::GetRole(const ULevelCoreTile& 
 	return Cell ? TOptional<ELevelTileCellRole>(Cell->Role) : TOptional<ELevelTileCellRole>();
 }
 
-bool LevelCoreCellsEdit::Paint(ULevelCoreTile& Core, const FHhAxialCoord& Offset, const ELevelTileCellRole Role)
+bool LevelCoreCellsEdit::Paint(ULevelCellsTile& Core, const FHhAxialCoord& Offset, const ELevelTileCellRole Role)
 {
 	using namespace LevelCoreCellsEditPrivate;
 	if (GetRole(Core, Offset) == Role)
@@ -75,7 +75,7 @@ bool LevelCoreCellsEdit::Paint(ULevelCoreTile& Core, const FHhAxialCoord& Offset
 	return true;
 }
 
-bool LevelCoreCellsEdit::Erase(ULevelCoreTile& Core, const FHhAxialCoord& Offset)
+bool LevelCoreCellsEdit::Erase(ULevelCellsTile& Core, const FHhAxialCoord& Offset)
 {
 	using namespace LevelCoreCellsEditPrivate;
 	if (Offset == Anchor || !GetRole(Core, Offset).IsSet())
@@ -89,7 +89,7 @@ bool LevelCoreCellsEdit::Erase(ULevelCoreTile& Core, const FHhAxialCoord& Offset
 	return true;
 }
 
-int32 LevelCoreCellsEdit::FillFromPrefab(ULevelCoreTile& Core, const FLevelRoomGeometry& Geometry)
+int32 LevelCoreCellsEdit::FillFromPrefab(ULevelCellsTile& Core, const FLevelRoomGeometry& Geometry)
 {
 	using namespace LevelCoreCellsEditPrivate;
 	const FLevelTilePoints Points = LevelTilePoints::Collect(Core.Prefab.LoadSynchronous());

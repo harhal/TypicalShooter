@@ -144,6 +144,11 @@
   вкладки). Рамка габаритов — `LevelTileEnvelope::GetFor` (у ядра — по всем клеткам; раньше превью рисовало рамку одной
   клетки). Панель инструментов окна ядра: «Rotation» 0–5 (`FLevelTileAssetEditor::SetCoreRotation`).
 
+- **Общая база** (рефакторинг перед структурами): `Cells`, `GetCells`, `GetPlacedCells` живут в абстрактном
+  `ULevelCellsTile` (`LevelGen/Tiles/LevelCellsTile.h`), от него — `ULevelCoreTile` (и `ULevelStructureTile`). Правки
+  клеток, вкладка «Cells», вьюпорт и поворот работают с любым `ULevelCellsTile`. Ассеты не пересохранялись: свойство
+  ищется по имени во всей иерархии классов.
+
 Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
 `LevelGen/Rooms/LevelRoomCores.h`, `LevelCellOccupancy.h`, `LevelRoomCover.h`, `LevelRoomsBuilderCores.cpp`,
 редактор `Source/TypicalShooterEditor/Private/LevelTileEditor/`.

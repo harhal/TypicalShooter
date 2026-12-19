@@ -9,7 +9,7 @@
 #include "LevelGen/Tiles/LevelTileCell.h"
 #include "Widgets/SCompoundWidget.h"
 
-class ULevelCoreTile;
+class ULevelCellsTile;
 class SLevelCoreCell;
 
 class TYPICALSHOOTEREDITOR_API SLevelCoreCellsPanel : public SCompoundWidget
@@ -19,7 +19,7 @@ public:
 	static constexpr int32 Radius = 3;
 
 	SLATE_BEGIN_ARGS(SLevelCoreCellsPanel) {}
-		SLATE_ARGUMENT(TWeakObjectPtr<ULevelCoreTile>, Core)
+		SLATE_ARGUMENT(TWeakObjectPtr<ULevelCellsTile>, Core)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -44,7 +44,7 @@ private:
 	TSharedRef<SWidget> MakePalette();
 	TSharedRef<SWidget> MakeGrid();
 
-	TWeakObjectPtr<ULevelCoreTile> Core;
+	TWeakObjectPtr<ULevelCellsTile> Core;
 	ELevelTileCellRole Brush = ELevelTileCellRole::Solid;
 	TArray<TSharedRef<SLevelCoreCell>> Cells;
 	/** Slots per offset of the prefab they were counted for. */

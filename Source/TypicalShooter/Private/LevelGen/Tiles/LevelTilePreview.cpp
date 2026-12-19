@@ -5,7 +5,7 @@
 #include "Components/ChildActorComponent.h"
 #include "Components/LineBatchComponent.h"
 #include "LevelGen/LevelGenSettings.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCellsTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Tiles/LevelTilePreviewCore.h"
@@ -123,7 +123,7 @@ void ALevelTilePreview::Rebuild()
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const ELevelTileRole TileRole = Tile ? Tile->Role : ELevelTileRole::Floor;
 	const FLevelRoomPiece Piece = LevelTilePreviewPiece::Make(TileRole, RoomKind, LayerCount);
-	const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Tile);
+	const ULevelCellsTile* Core = Cast<ULevelCellsTile>(Tile);
 	const FTransform Placement = Core ? LevelTilePreviewCore::GetTransform(Geometry, CoreRotation) : LevelTilePreviewPiece::GetTransform(Geometry, TileRole, Piece);
 	CoreCells = Core ? Core->GetPlacedCells(FLevelCell(0, 0, 0), CoreRotation) : TArray<FLevelPlacedTileCell>();
 
