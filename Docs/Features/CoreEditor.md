@@ -1,6 +1,6 @@
 # Редактор ядер и составных структур
 
-**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация их пока не учитывает.
+**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`.
 
 ## Что это
 Ядро комнаты (`ULevelCoreTile`, LevelGenerationRules B1) сейчас — префаб плюс плоский список клеток `Footprint`: генератор
@@ -62,7 +62,7 @@
 ## План итераций
 - [x] 1. `FLevelTileCell` / `ELevelTileCellRole`, `ULevelCoreTile::Cells` вместо `Footprint` + пересохранение ядер, повороты клеток —
   тест: `TypicalShooter.LevelCores.CellRoles`
-- [ ] 2. Занятость по ролям: `Free` не занимается ядром, укрытия / точки встают на неё — тест: `TypicalShooter.LevelCores.FreeCells`
+- [x] 2. Занятость по ролям: `Free` не занимается ядром, укрытия / точки встают на неё — тест: `TypicalShooter.LevelCores.FreeCells`
 - [ ] 3. Проходимость арены и доля укрытий учитывают `Solid` / `Cover` клетки ядра — тест: `TypicalShooter.LevelCores.CoverCells`
 - [ ] 4. `SpawnPoint` клетки ядра засчитываются блоку, тайлов спавна меньше — тест: `TypicalShooter.LevelCores.SpawnCells`
 - [ ] 5. Проверка ролей клеток и слотов по компонентам префаба (R3) — тест: `TypicalShooter.LevelTiles.CoreCellValidation`
@@ -94,6 +94,11 @@
   `-run=ApplyLevelGenContent` с клетками `Solid`.
   Каталог серых ядер (`FLevelGreyCoreEntry::Footprint`) пока задаёт смещения, коммандлеты пишут их клетками `Solid`.
 
+- **Свободные клетки** (итерация 2): `FLevelCorePlacement` хранит роли своих `Cells` (`Roles`, заполняет
+  `LevelRoomCores::FindFits`); `GetTakenCells()` — все, кроме `Free`. Отпечаток целиком (с `Free`) должен лежать на полу
+  комнаты, но сборщик занимает в `FLevelCellOccupancy` и считает клетками ядра (`IsCoreCell`) только занятые: на `Free`
+  встают укрытия, тайлы спавна и наград; `KeepRoom` (место под тайлы наград / спавна) тоже считает `Free` свободными.
+
 Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
 `LevelGen/Rooms/LevelRoomCores.h`, `LevelCellOccupancy.h`, `LevelRoomCover.h`, `LevelRoomsBuilderCores.cpp`,
 редактор `Source/TypicalShooterEditor/Private/LevelTileEditor/`.
@@ -104,6 +109,8 @@ _Будет заполнено._
 ## Тесты
 - `TypicalShooter.LevelCores.CellRoles` — роли клеток при повороте, повтор смещения, ядро без клеток, миграция
   смещений в `Solid` (`MakeSolid`).
+- `TypicalShooter.LevelCores.FreeCells` — 6 сидов, ядро «Solid + 2 Free» в аренах: ядро занимает одну клетку, свободные
+  не его, на части из них стоят другие тайлы.
 
 ## Ограничения и грабли
 - Ядро, сделанное вручную до этой фичи, теряет отпечаток (поле `Footprint` больше не читается): такие ассеты пересобирать

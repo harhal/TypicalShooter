@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Tiles/LevelTileCell.h"
 
 class ULevelCoreTile;
 class ULevelTileSet;
@@ -29,6 +30,11 @@ struct TYPICALSHOOTER_API FLevelCorePlacement
 	int32 Rotation = 0;
 	/** The footprint's cells in the room. */
 	TArray<FLevelCell> Cells;
+	/** The role of each of Cells (CoreEditor R1); empty = all Solid. */
+	TArray<ELevelTileCellRole> Roles;
+
+	/** The cells the core takes from other tiles: all but the Free ones (CoreEditor R2). */
+	TArray<FLevelCell> GetTakenCells() const;
 };
 
 namespace LevelRoomCores

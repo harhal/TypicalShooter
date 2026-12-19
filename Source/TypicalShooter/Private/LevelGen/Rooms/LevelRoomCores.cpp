@@ -67,7 +67,7 @@ namespace LevelRoomCoresImpl
 		}
 		Fits.RemoveAll([&](const FLevelCorePlacement& Fit)
 		{
-			const TSet<FLevelCell> Taken(Fit.Cells);
+			const TSet<FLevelCell> Taken(Fit.GetTakenCells());
 			const TArray<FLevelCell>& Cells = Layout.Blocks[Block].Cells;
 			const int32 Free = Cells.FilterByPredicate([&](const FLevelCell& Cell)
 			{
@@ -100,6 +100,19 @@ namespace LevelRoomCoresImpl
 		}
 		return {};
 	}
+}
+
+TArray<FLevelCell> FLevelCorePlacement::GetTakenCells() const
+{
+	TArray<FLevelCell> Taken;
+	for (int32 Index = 0; Index < Cells.Num(); ++Index)
+	{
+		if (!Roles.IsValidIndex(Index) || Roles[Index] != ELevelTileCellRole::Free)
+		{
+			Taken.Add(Cells[Index]);
+		}
+	}
+	return Taken;
 }
 
 bool LevelRoomCores::CanHoldCore(const ELevelRoomKind Kind)
@@ -135,10 +148,15 @@ TArray<FLevelCorePlacement> LevelRoomCores::FindFits(const FLevelRoomLayout& Lay
 	{
 		for (int32 Rotation = 0; Rotation < HexFaces::Num; ++Rotation)
 		{
-			TArray<FLevelCell> Cells = Core.GetCells(Anchor, Rotation);
-			if (Algo::AllOf(Cells, [&](const FLevelCell& Cell) { return LevelRoomCoresImpl::IsFloorFor(Layout, Block, Cell, Core.bAllowsDoorCells); }))
+			const TArray<FLevelPlacedTileCell> Placed = Core.GetPlacedCells(Anchor, Rotation);
+			if (Algo::AllOf(Placed, [&](const FLevelPlacedTileCell& Cell) { return LevelRoomCoresImpl::IsFloorFor(Layout, Block, Cell.Cell, Core.bAllowsDoorCells); }))
 			{
-				Fits.Add({Block, INDEX_NONE, Anchor, Rotation, MoveTemp(Cells)});
+				FLevelCorePlacement& Fit = Fits.Add_GetRef({Block, INDEX_NONE, Anchor, Rotation});
+				for (const FLevelPlacedTileCell& Cell : Placed)
+				{
+					Fit.Cells.Add(Cell.Cell);
+					Fit.Roles.Add(Cell.Role);
+				}
 			}
 		}
 	}

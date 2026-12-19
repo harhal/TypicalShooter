@@ -15,7 +15,7 @@
 
 bool ALevelRoomsBuilder::IsCoreCell(const FLevelCell& Cell) const
 {
-	return CorePlacements.ContainsByPredicate([&Cell](const FLevelCorePlacement& Placement) { return Placement.Cells.Contains(Cell); });
+	return CorePlacements.ContainsByPredicate([&Cell](const FLevelCorePlacement& Placement) { return Placement.GetTakenCells().Contains(Cell); });
 }
 
 void ALevelRoomsBuilder::PlaceCores()
@@ -32,7 +32,7 @@ void ALevelRoomsBuilder::PlaceCores()
 	CorePlacements = LevelRoomCores::Place(Layout, Found, Candidates, Rooms.Cores, CoreSeed);
 	for (const FLevelCorePlacement& Placement : CorePlacements)
 	{
-		Occupancy.Claim(Placement.Cells, ELevelTileRole::Core);
+		Occupancy.Claim(Placement.GetTakenCells(), ELevelTileRole::Core);
 	}
 }
 
