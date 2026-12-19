@@ -15,16 +15,17 @@ namespace LevelCoreValidationPrivate
 
 	void CheckFootprint(const ULevelCoreTile& Core, TArray<FLevelTileIssue>& Issues)
 	{
-		if (Core.Footprint.IsEmpty())
+		const TArray<FHhAxialCoord> Offsets = LevelTileCells::GetOffsets(Core.Cells);
+		if (Offsets.IsEmpty())
 		{
 			return;
 		}
-		if (!Core.Footprint.Contains(FHhAxialCoord(0, 0)))
+		if (!Offsets.Contains(FHhAxialCoord(0, 0)))
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("The footprint leaves out its anchor (0, 0), the cell of the prefab's origin."));
 		}
 		const TArray<FLevelCell> Cells = Core.GetCells(FLevelCell(0, 0, 0), 0);
-		if (Cells.Num() < Core.Footprint.Num())
+		if (Cells.Num() < Offsets.Num())
 		{
 			Add(Issues, ELevelTileIssueSeverity::Warning, TEXT("The footprint lists a cell more than once."));
 		}

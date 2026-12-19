@@ -1,6 +1,6 @@
 # Редактор ядер и составных структур
 
-**Статус:** ⚪ описано, реализация не начата (ветка `feature/core-editor`).
+**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация их пока не учитывает.
 
 ## Что это
 Ядро комнаты (`ULevelCoreTile`, LevelGenerationRules B1) сейчас — префаб плюс плоский список клеток `Footprint`: генератор
@@ -17,7 +17,7 @@
   `Walkable` (проходимый пол структуры, других тайлов нет), `Free` (проходима, генератор может поставить сюда свой тайл —
   укрытие, точку), `SpawnPoint` / `RewardPoint` (проходимы, в клетке стоит точка префаба). Роль `Hazard` (опасная клетка луча) —
   вместе с лазером, отложена. Ядро хранит `Cells` вместо `Footprint`; старые ассеты
-  мигрируют при загрузке: каждая клетка → `Solid`, сгенерированный контент пересобирается коммандлетом.
+  не мигрируют при загрузке — все ядра генерируются коммандлетами, они пересохранены с клетками `Solid`.
 - R2. Генерация учитывает роли: в `FLevelCellOccupancy` ядро занимает все клетки, кроме `Free`; на `Free` могут встать
   укрытия и тайлы точек; клетки `Cover` идут в долю укрытий (`PlaceCover` ставит меньше своих); проходимость арены
   (`IsArenaWalkable`) считает `Solid` / `Cover` непроходимыми; клетки `SpawnPoint` ядра засчитываются блоку как места
@@ -60,7 +60,7 @@
   преграда, которую выключает механизм (питание излучателя)? Пока генератор ставит лазеры всегда включёнными, без цели.
 
 ## План итераций
-- [ ] 1. `FLevelTileCell` / `ELevelTileCellRole`, `ULevelCoreTile::Cells` вместо `Footprint` + миграция, повороты клеток —
+- [x] 1. `FLevelTileCell` / `ELevelTileCellRole`, `ULevelCoreTile::Cells` вместо `Footprint` + пересохранение ядер, повороты клеток —
   тест: `TypicalShooter.LevelCores.CellRoles`
 - [ ] 2. Занятость по ролям: `Free` не занимается ядром, укрытия / точки встают на неё — тест: `TypicalShooter.LevelCores.FreeCells`
 - [ ] 3. Проходимость арены и доля укрытий учитывают `Solid` / `Cover` клетки ядра — тест: `TypicalShooter.LevelCores.CoverCells`
@@ -86,7 +86,15 @@
 - [ ] L3. `DA_Structure_Laser` с поведением вместо статичного примера; как генератор использует лазер (открытый вопрос)
 
 ## Как устроено
-_Будет заполнено по ходу итераций._ Отправные точки: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
+- **Клетки шаблона** (итерация 1, `LevelGen/Tiles/LevelTileCell.h`): `FLevelTileCell` {`Offset`, `Role`
+  `ELevelTileCellRole`}; `LevelTileCells::Place(Cells, Anchor, Steps)` → `FLevelPlacedTileCell` {клетка уровня, роль}:
+  повороты — `LevelCoreFootprint::Rotate`, повтор смещения оставляет первую роль, пусто = опорная `Solid`;
+  `MakeSolid` / `GetOffsets` — переход со списка смещений. `ULevelCoreTile::Cells` (`GetCells` — клетки, `GetPlacedCells` —
+  с ролями). Старое поле `Footprint` не читается: ассеты ядер (`DA_Core_*`, `DA_Tile_Slums_Core_*`) пересохранены
+  `-run=ApplyLevelGenContent` с клетками `Solid`.
+  Каталог серых ядер (`FLevelGreyCoreEntry::Footprint`) пока задаёт смещения, коммандлеты пишут их клетками `Solid`.
+
+Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
 `LevelGen/Rooms/LevelRoomCores.h`, `LevelCellOccupancy.h`, `LevelRoomCover.h`, `LevelRoomsBuilderCores.cpp`,
 редактор `Source/TypicalShooterEditor/Private/LevelTileEditor/`.
 
@@ -94,9 +102,12 @@ _Будет заполнено по ходу итераций._ Отправны
 _Будет заполнено._
 
 ## Тесты
-_Будет заполнено._
+- `TypicalShooter.LevelCores.CellRoles` — роли клеток при повороте, повтор смещения, ядро без клеток, миграция
+  смещений в `Solid` (`MakeSolid`).
 
 ## Ограничения и грабли
+- Ядро, сделанное вручную до этой фичи, теряет отпечаток (поле `Footprint` больше не читается): такие ассеты пересобирать
+  коммандлетом или размечать заново. Редирект `[CoreRedirects]` на `Footprint_DEPRECATED` не сработал при загрузке.
 
 ## Открытые задачи
 - [ ] ...

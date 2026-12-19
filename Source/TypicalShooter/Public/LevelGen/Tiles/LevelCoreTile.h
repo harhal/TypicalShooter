@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "HhAxialCoord.h"
 #include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileCell.h"
 #include "LevelCoreTile.generated.h"
 
 UCLASS(BlueprintType)
@@ -16,14 +17,18 @@ class TYPICALSHOOTER_API ULevelCoreTile : public ULevelTile
 public:
 	ULevelCoreTile();
 
-	/** Cells the core covers, axial offsets from its anchor cell (the prefab's origin), one layer; empty = the anchor alone. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Core")
-	TArray<FHhAxialCoord> Footprint;
+	/** Cells the core covers with their roles (CoreEditor R1), offsets from its anchor cell (the prefab's origin), one
+	 *  layer; empty = the anchor alone, Solid. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Core", meta = (TitleProperty = "{Role} {Offset}"))
+	TArray<FLevelTileCell> Cells;
 
 	/** May cover cells with doors (it keeps their way in free, e.g. a pedestal in the middle). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Core")
 	bool bAllowsDoorCells = false;
 
-	/** Footprint cells rotated by Steps (LevelCoreFootprint::GetCells). */
+	/** Every cell's level cell, rotated by Steps (LevelTileCells::Place). */
 	TArray<FLevelCell> GetCells(const FLevelCell& Anchor, int32 Steps) const;
+
+	/** The cells with their roles, rotated by Steps. */
+	TArray<FLevelPlacedTileCell> GetPlacedCells(const FLevelCell& Anchor, int32 Steps) const;
 };

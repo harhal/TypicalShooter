@@ -370,7 +370,7 @@
 
 ## Как устроено (этап B)
 - **Ядро** (итерация 1) — `ULevelCoreTile` (`LevelGen/Tiles/LevelCoreTile.h`), подкласс `ULevelTile` с ролью
-  `ELevelTileRole::Core`: `Footprint` — осевые смещения клеток от опорной (начало префаба; пусто = одна опорная),
+  `ELevelTileRole::Core`: `Cells` (было `Footprint`, роли клеток — [CoreEditor](CoreEditor.md)) — осевые смещения клеток от опорной (начало префаба; пусто = одна опорная),
   `bAllowsDoorCells`, `Styles` (`FLevelCoreStyle` {`ULevelArenaStyle`, вес}). Клетки — `GetCells(Anchor, Steps)` →
   `LevelCoreFootprint::GetCells`: смещения повёрнуты по часовой на `Steps` × 60° (`LevelCoreFootprint::Rotate`, тот же
   порядок граней, что у `HexFaces::RotateMask`) и сдвинуты к опорной, на её слое. Габариты префаба ядра пока не

@@ -81,7 +81,7 @@ namespace LevelTilesContentImpl
 	{
 		ULevelCoreTile* Core = HudAssetPackages::FindOrCreate<ULevelCoreTile>(AssetPath(FString(TEXT("DA_Core_")) + Entry.Name));
 		Core->Prefab = Entry.Class;
-		Core->Footprint = Entry.Footprint;
+		Core->Cells = LevelTileCells::MakeSolid(Entry.Footprint);
 		Core->bAllowsDoorCells = Entry.bAllowsDoorCells;
 		HudAssetPackages::Save(*Core);
 		return Core;

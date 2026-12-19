@@ -1,7 +1,5 @@
 #include "LevelGen/Tiles/LevelCoreTile.h"
 
-#include "LevelGen/Tiles/LevelCoreFootprint.h"
-
 ULevelCoreTile::ULevelCoreTile()
 {
 	Role = ELevelTileRole::Core;
@@ -9,5 +7,15 @@ ULevelCoreTile::ULevelCoreTile()
 
 TArray<FLevelCell> ULevelCoreTile::GetCells(const FLevelCell& Anchor, const int32 Steps) const
 {
-	return LevelCoreFootprint::GetCells(Footprint, Anchor, Steps);
+	TArray<FLevelCell> Result;
+	for (const FLevelPlacedTileCell& Placed : GetPlacedCells(Anchor, Steps))
+	{
+		Result.Add(Placed.Cell);
+	}
+	return Result;
+}
+
+TArray<FLevelPlacedTileCell> ULevelCoreTile::GetPlacedCells(const FLevelCell& Anchor, const int32 Steps) const
+{
+	return LevelTileCells::Place(Cells, Anchor, Steps);
 }

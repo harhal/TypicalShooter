@@ -23,7 +23,7 @@ namespace LevelCoresBuiltTest
 	{
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Outer);
 		Core->Prefab = Prefab;
-		Core->Footprint = Footprint;
+		Core->Cells = LevelTileCells::MakeSolid(Footprint);
 		Core->bAllowsDoorCells = bDoors;
 		return Core;
 	}

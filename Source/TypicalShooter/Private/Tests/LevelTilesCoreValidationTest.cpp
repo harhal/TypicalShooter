@@ -24,7 +24,7 @@ namespace LevelTilesCoreValidationTest
 	{
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
 		Core->Prefab = AActor::StaticClass();
-		Core->Footprint = {FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)};
+		Core->Cells = LevelTileCells::MakeSolid({FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)});
 		return Core;
 	}
 
@@ -70,13 +70,13 @@ bool FLevelTilesCoreValidationTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("A point out of the footprint is an error"), Count(LevelTileValidation::Check(*Hall, &FarPoint, Geometry), ESeverity::Error), 1);
 
 	ULevelCoreTile* Detached = MakeCore();
-	Detached->Footprint = {FHhAxialCoord(0, 0), FHhAxialCoord(2, 0)};
+	Detached->Cells = LevelTileCells::MakeSolid({FHhAxialCoord(0, 0), FHhAxialCoord(2, 0)});
 	TestEqual(TEXT("A footprint in pieces is an error"), Count(LevelTileValidation::Check(*Detached, nullptr, Geometry), ESeverity::Error), 1);
 	ULevelCoreTile* NoAnchor = MakeCore();
-	NoAnchor->Footprint = {FHhAxialCoord(1, 0), FHhAxialCoord(2, 0)};
+	NoAnchor->Cells = LevelTileCells::MakeSolid({FHhAxialCoord(1, 0), FHhAxialCoord(2, 0)});
 	TestEqual(TEXT("A footprint without its anchor is an error"), Count(LevelTileValidation::Check(*NoAnchor, nullptr, Geometry), ESeverity::Error), 1);
 	ULevelCoreTile* Twice = MakeCore();
-	Twice->Footprint.Add(FHhAxialCoord(1, 0));
+	Twice->Cells.Add({FHhAxialCoord(1, 0), ELevelTileCellRole::Solid});
 	TestEqual(TEXT("A repeated cell is a warning"), Count(LevelTileValidation::Check(*Twice, nullptr, Geometry), ESeverity::Warning), 1);
 
 
