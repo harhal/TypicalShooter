@@ -189,6 +189,16 @@ void ALevelGreyCoreAccounting::BuildGeometry()
 	}
 }
 
+TArray<FLevelTileCell> FLevelGreyCoreEntry::GetCells() const
+{
+	TArray<FLevelTileCell> Cells = LevelTileCells::MakeSolid(Footprint);
+	for (int32 Index = 0; Index < Cells.Num() && Index < Roles.Num(); ++Index)
+	{
+		Cells[Index].Role = Roles[Index];
+	}
+	return Cells;
+}
+
 TArray<FLevelGreyCoreEntry> LevelGreyCores::GetCatalogue()
 {
 	const FHhAxialCoord Anchor(0, 0);
@@ -198,8 +208,10 @@ TArray<FLevelGreyCoreEntry> LevelGreyCores::GetCatalogue()
 		{TEXT("Pedestal"), ALevelGreyCorePedestal::StaticClass(), {Anchor}, {ELevelRoomKind::Secret}, true, nullptr},
 		{TEXT("Conference"), ALevelGreyCoreConference::StaticClass(), {Anchor, FHhAxialCoord(1, 0), FHhAxialCoord(2, 0)},
 			{ELevelRoomKind::BigArena}, false, TEXT("DA_ArenaStyle_Security")},
+		// The altar's cell is solid; enemies come out of the portals of the other two (CoreEditor R8).
 		{TEXT("Ritual"), ALevelGreyCoreRitual::StaticClass(), {Anchor, FHhAxialCoord(1, 0), FHhAxialCoord(0, 1)},
-			{ELevelRoomKind::BigArena}, false, TEXT("DA_ArenaStyle_Ritual")},
+			{ELevelRoomKind::BigArena}, false, TEXT("DA_ArenaStyle_Ritual"),
+			{ELevelTileCellRole::Solid, ELevelTileCellRole::SpawnPoint, ELevelTileCellRole::SpawnPoint}},
 		{TEXT("Accounting"), ALevelGreyCoreAccounting::StaticClass(), {Anchor, FHhAxialCoord(1, 0)}, {ELevelRoomKind::SmallArena}, false,
 			TEXT("DA_ArenaStyle_Security")},
 	};

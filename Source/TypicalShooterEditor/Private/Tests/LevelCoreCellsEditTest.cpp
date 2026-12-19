@@ -1,0 +1,77 @@
+// Edits of a room core's cells in the core editor (CoreEditor R4): paint, erase, undo, cells from the prefab's points.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Editor.h"
+#include "LevelGen/GreyBox/LevelGreyCores.h"
+#include "LevelGen/Rooms/LevelRoomGeometry.h"
+#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelTileEditor/LevelCoreCellsEdit.h"
+#include "UObject/Package.h"
+
+namespace LevelCoreCellsEditTest
+{
+	ULevelCoreTile* MakeCore(const TCHAR* Name)
+	{
+		UPackage* Package = CreatePackage(*FString::Printf(TEXT("/Temp/LevelCoreCellsEditTest/%s"), Name));
+		return NewObject<ULevelCoreTile>(Package, Name, RF_Public | RF_Standalone | RF_Transactional);
+	}
+
+	void Discard(UObject* Asset)
+	{
+		Asset->ClearFlags(RF_Public | RF_Standalone);
+		Asset->MarkAsGarbage();
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorCoreCellsTest, "TypicalShooter.LevelTileEditor.CoreCells",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLevelTileEditorCoreCellsTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelCoreCellsEditTest;
+	using ERole = ELevelTileCellRole;
+	ULevelCoreTile* Core = MakeCore(TEXT("DA_Core_EditTest"));
+	int32 Changes = 0;
+	const FDelegateHandle Handle = FCoreUObjectDelegates::OnObjectPropertyChanged.AddLambda([&](UObject* Object, FPropertyChangedEvent&)
+	{
+		Changes += Object == Core ? 1 : 0;
+	});
+
+	TestTrue(TEXT("An empty core is its Solid anchor"), LevelCoreCellsEdit::GetRole(*Core, FHhAxialCoord(0, 0)) == ERole::Solid);
+	TestTrue(TEXT("Paint a free cell"), LevelCoreCellsEdit::Paint(*Core, FHhAxialCoord(1, 0), ERole::Free));
+	TestEqual(TEXT("The anchor came first"), Core->Cells.Num(), 2);
+	TestTrue(TEXT("Anchor Solid"), LevelCoreCellsEdit::GetRole(*Core, FHhAxialCoord(0, 0)) == ERole::Solid);
+	TestTrue(TEXT("Painted Free"), LevelCoreCellsEdit::GetRole(*Core, FHhAxialCoord(1, 0)) == ERole::Free);
+	TestEqual(TEXT("The window heard of it"), Changes, 1);
+	TestFalse(TEXT("The same role again changes nothing"), LevelCoreCellsEdit::Paint(*Core, FHhAxialCoord(1, 0), ERole::Free));
+	TestEqual(TEXT("No change, no notice"), Changes, 1);
+
+	TestTrue(TEXT("Repaint as cover"), LevelCoreCellsEdit::Paint(*Core, FHhAxialCoord(1, 0), ERole::Cover));
+	TestEqual(TEXT("Repainting keeps the count"), Core->Cells.Num(), 2);
+	TestFalse(TEXT("The anchor is never erased"), LevelCoreCellsEdit::Erase(*Core, FHhAxialCoord(0, 0)));
+	TestFalse(TEXT("A missing cell is not erased"), LevelCoreCellsEdit::Erase(*Core, FHhAxialCoord(3, 3)));
+	TestTrue(TEXT("Erase the cover cell"), LevelCoreCellsEdit::Erase(*Core, FHhAxialCoord(1, 0)));
+	TestFalse(TEXT("Erased"), LevelCoreCellsEdit::GetRole(*Core, FHhAxialCoord(1, 0)).IsSet());
+
+	TestTrue(TEXT("Undo the erase"), GEditor->UndoTransaction());
+	TestTrue(TEXT("Undone: the cover cell is back"), LevelCoreCellsEdit::GetRole(*Core, FHhAxialCoord(1, 0)) == ERole::Cover);
+	TestTrue(TEXT("Redo it"), GEditor->RedoTransaction());
+	TestFalse(TEXT("Redone: erased again"), LevelCoreCellsEdit::GetRole(*Core, FHhAxialCoord(1, 0)).IsSet());
+
+	// The pedestal's reward point stands over its anchor: a Walkable anchor becomes a reward cell, a Solid one stays.
+	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
+	Core->Prefab = ALevelGreyCorePedestal::StaticClass();
+	TestEqual(TEXT("A Solid anchor keeps its role"), LevelCoreCellsEdit::FillFromPrefab(*Core, Geometry), 0);
+	LevelCoreCellsEdit::Paint(*Core, FHhAxialCoord(0, 0), ERole::Walkable);
+	TestEqual(TEXT("A Walkable anchor takes the reward point"), LevelCoreCellsEdit::FillFromPrefab(*Core, Geometry), 1);
+	TestTrue(TEXT("The anchor is a reward cell"), LevelCoreCellsEdit::GetRole(*Core, FHhAxialCoord(0, 0)) == ERole::RewardPoint);
+	TestEqual(TEXT("Nothing left to mark"), LevelCoreCellsEdit::FillFromPrefab(*Core, Geometry), 0);
+
+	FCoreUObjectDelegates::OnObjectPropertyChanged.Remove(Handle);
+	Discard(Core);
+	return true;
+}
+
+#endif

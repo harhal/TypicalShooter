@@ -1,6 +1,7 @@
 #include "LevelGen/Tiles/LevelCoreFootprint.h"
 
 #include "Hex/HexFaces.h"
+#include "LevelGen/Rooms/LevelRoomGeometry.h"
 
 namespace LevelCoreFootprint
 {
@@ -32,5 +33,12 @@ namespace LevelCoreFootprint
 			Cells.AddUnique(FLevelCell(Anchor.Hex.CellCoord.X + Rotated.CellCoord.X, Anchor.Hex.CellCoord.Y + Rotated.CellCoord.Y, Anchor.Layer));
 		}
 		return Cells;
+	}
+
+	FHhAxialCoord FindOffset(const FVector& Local, const FLevelRoomGeometry& Geometry)
+	{
+		FLevelRoomGeometry AtOrigin = Geometry;
+		AtOrigin.Origin = FVector::ZeroVector;
+		return AtOrigin.FindCell(Local + AtOrigin.GetCellLocation(FLevelCell(0, 0, 0))).Hex;
 	}
 }

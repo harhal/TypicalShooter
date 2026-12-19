@@ -8,6 +8,7 @@
 #include "LevelGen/GreyBox/LevelGreyBox.h"
 #include "LevelGen/Rooms/LevelCell.h"
 #include "LevelGen/Tiles/LevelSlotKind.h"
+#include "LevelGen/Tiles/LevelTileCell.h"
 #include "LevelGreyCores.generated.h"
 
 enum class ELevelRoomKind : uint8;
@@ -113,6 +114,11 @@ struct FLevelGreyCoreEntry
 	bool bAllowsDoorCells = false;
 	/** Asset name of the arena style built around it (for when styles name their cores, BiomeSettings R7); none = any. */
 	const TCHAR* Style = nullptr;
+	/** The role of each Footprint cell (CoreEditor R1); missing = Solid. */
+	TArray<ELevelTileCellRole> Roles;
+
+	/** Footprint with Roles, as the core tile's cells. */
+	TArray<FLevelTileCell> GetCells() const;
 };
 
 namespace LevelGreyCores

@@ -95,7 +95,7 @@ bool FSlumsCoresTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("%s: dresses the grey %s"), Expected.Tile, Expected.Grey), Prefab && Prefab->IsChildOf(Grey->Class));
 		TestTrue(FString::Printf(TEXT("%s: kit parts"), Expected.Tile), Default && !Default->KitParts.IsEmpty());
 		TestTrue(FString::Printf(TEXT("%s: in a style of its room"), Expected.Tile), IsInStyleOf(*Biome, Expected.Kind, *Core));
-		TestTrue(FString::Printf(TEXT("%s: the grey footprint"), Expected.Tile), Core->Footprint == Grey->Footprint
+		TestTrue(FString::Printf(TEXT("%s: the grey footprint"), Expected.Tile), LevelTileCells::GetOffsets(Core->Cells) == Grey->Footprint
 			&& Core->bAllowsDoorCells == Grey->bAllowsDoorCells);
 	}
 	return true;

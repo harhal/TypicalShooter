@@ -1,5 +1,6 @@
 // Spawn point tiles by the arena style (TileOccupancy R4a): a built level gives each arena as many spawn tiles as its
-// style asks for its kind (small / big), as far as cells are left after the structure, cores and reward tiles.
+// style asks for its kind (small / big) less the core's own spawn cells (CoreEditor R2), as far as cells are left after the
+// level structure, cores, multi-tile structures and reward tiles.
 
 #include "Misc/AutomationTest.h"
 
@@ -8,6 +9,7 @@
 #include "ShootingTestFixture.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomPointTiles.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -57,6 +59,13 @@ namespace TileOccupancySpawnCountTest
 		{
 			Taken.Append(Placement.Cells);
 		}
+		for (const FLevelStructurePlacement& Placement : Builder.GetStructurePlacements())
+		{
+			for (const FLevelPlacedTileCell& Cell : Placement.Cells)
+			{
+				Taken.Add(Cell.Cell);
+			}
+		}
 		return Layout.Blocks[Block].Cells.FilterByPredicate([&](const FLevelCell& Cell)
 		{
 			return LevelRoomPointTiles::IsSpawnCell(Layout, Cell, Taken);
@@ -98,7 +107,8 @@ bool FTileOccupancySpawnCountTest::RunTest(const FString& Parameters)
 			{
 				continue;
 			}
-			const int32 Wanted = Layout.Blocks[Block].Kind == ELevelRoomKind::BigArena ? Big : Small;
+			const int32 CoreSpawns = LevelRoomCores::CountCells(Builder->GetCorePlacements(), Block, ELevelTileCellRole::SpawnPoint);
+			const int32 Wanted = FMath::Max(0, (Layout.Blocks[Block].Kind == ELevelRoomKind::BigArena ? Big : Small) - CoreSpawns);
 			const int32 Open = CountOpenCells(*Builder, Block);
 			const int32 Got = Builder->GetSpawnTileCells().FilterByPredicate([&](const FLevelCell& Cell) { return Layout.GetBlockAt(Cell) == Block; }).Num();
 			TestEqual(FString::Printf(TEXT("Seed %d block %d: the style's count, as far as cells are open"), Seed, Block), Got, FMath::Min(Wanted, Open));

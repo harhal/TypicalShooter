@@ -42,7 +42,7 @@ bool FLevelCoresFootprintTest::RunTest(const FString& Parameters)
 
 	ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
 	TestEqual(TEXT("A core tile has the Core role"), Core->Role, ELevelTileRole::Core);
-	Core->Footprint = Triangle;
+	Core->Cells = LevelTileCells::MakeSolid(Triangle);
 	TestTrue(TEXT("Core cells = footprint cells"), Core->GetCells(Anchor, 1) == Turned);
 	return true;
 }

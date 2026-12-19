@@ -21,7 +21,7 @@ FLevelTileEditorScene::FLevelTileEditorScene()
 {
 }
 
-void FLevelTileEditorScene::ShowTile(const ULevelTile* Tile, const ULevelTileSet* Set, ELevelRoomKind RoomKind, int32 Layers)
+void FLevelTileEditorScene::ShowTile(const ULevelTile* Tile, const ULevelTileSet* Set, ELevelRoomKind RoomKind, int32 Layers, int32 CoreRotation)
 {
 	ClearStyle();
 	if (!TilePreview)
@@ -32,6 +32,7 @@ void FLevelTileEditorScene::ShowTile(const ULevelTile* Tile, const ULevelTileSet
 	TilePreview->Set = Set;
 	TilePreview->RoomKind = RoomKind;
 	TilePreview->LayerCount = Layers;
+	TilePreview->CoreRotation = CoreRotation;
 	TilePreview->Rebuild();
 	Issues = Tile ? TilePreview->GetIssueList() : TArray<FLevelTileIssue>();
 }

@@ -34,6 +34,20 @@ TSet<FLevelCell> FLevelCellOccupancy::GetCells() const
 	return Cells;
 }
 
+void FLevelCellOccupancy::MarkBlocked(const TArray<FLevelCell>& Cells, const bool bCover)
+{
+	Blocked.Append(Cells);
+	if (bCover)
+	{
+		CoverCells.Append(Cells);
+	}
+}
+
+int32 FLevelCellOccupancy::CountCover(const TArray<FLevelCell>& Cells) const
+{
+	return Cells.FilterByPredicate([this](const FLevelCell& Cell) { return CoverCells.Contains(Cell); }).Num();
+}
+
 FLevelCellOccupancy LevelCellOccupancy::ClaimStructure(const FLevelRoomLayout& Layout)
 {
 	FLevelCellOccupancy Occupancy;

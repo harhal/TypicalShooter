@@ -2,6 +2,7 @@
 
 #include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomShapes.h"
+#include "LevelGen/Tiles/LevelCoreFootprint.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -15,22 +16,80 @@ namespace LevelCoreValidationPrivate
 
 	void CheckFootprint(const ULevelCoreTile& Core, TArray<FLevelTileIssue>& Issues)
 	{
-		if (Core.Footprint.IsEmpty())
+		const TArray<FHhAxialCoord> Offsets = LevelTileCells::GetOffsets(Core.Cells);
+		if (Offsets.IsEmpty())
 		{
 			return;
 		}
-		if (!Core.Footprint.Contains(FHhAxialCoord(0, 0)))
+		if (!Offsets.Contains(FHhAxialCoord(0, 0)))
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("The footprint leaves out its anchor (0, 0), the cell of the prefab's origin."));
 		}
 		const TArray<FLevelCell> Cells = Core.GetCells(FLevelCell(0, 0, 0), 0);
-		if (Cells.Num() < Core.Footprint.Num())
+		if (Cells.Num() < Offsets.Num())
 		{
 			Add(Issues, ELevelTileIssueSeverity::Warning, TEXT("The footprint lists a cell more than once."));
 		}
 		if (!LevelRoomShapes::IsConnected(Cells))
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("The footprint's cells are not connected: it fits no room."));
+		}
+	}
+
+	/** The role of the core's cell under Local (a location in the prefab's frame); unset outside its cells. */
+	TOptional<ELevelTileCellRole> GetRoleAt(const ULevelCoreTile& Core, const FVector& Local, const FLevelRoomGeometry& Geometry)
+	{
+		const FHhAxialCoord Offset = LevelCoreFootprint::FindOffset(Local, Geometry);
+		if (Core.Cells.IsEmpty())
+		{
+			return Offset == FHhAxialCoord(0, 0) ? TOptional<ELevelTileCellRole>(ELevelTileCellRole::Solid) : TOptional<ELevelTileCellRole>();
+		}
+		const FLevelTileCell* Cell = Core.Cells.FindByPredicate([&Offset](const FLevelTileCell& Each) { return Each.Offset == Offset; });
+		return Cell ? TOptional<ELevelTileCellRole>(Cell->Role) : TOptional<ELevelTileCellRole>();
+	}
+
+	FString Describe(const FHhAxialCoord& Offset)
+	{
+		return FString::Printf(TEXT("(%d, %d)"), Offset.CellCoord.X, Offset.CellCoord.Y);
+	}
+
+	/** A SpawnPoint / RewardPoint cell needs a point of its kind; a point on a Free cell may end up under another tile (CoreEditor R3). */
+	void CheckPointCells(const ULevelCoreTile& Core, const TArray<FTransform>& Points, const ELevelTileCellRole Role, const TCHAR* What,
+		const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
+	{
+		for (const FLevelTileCell& Cell : Core.Cells)
+		{
+			if (Cell.Role == Role && !Points.ContainsByPredicate([&](const FTransform& Point) { return LevelCoreFootprint::FindOffset(Point.GetLocation(), Geometry) == Cell.Offset; }))
+			{
+				Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Cell %s is marked %s but the prefab has no %s point there."),
+					*Describe(Cell.Offset), *UEnum::GetDisplayValueAsText(Role).ToString(), What));
+			}
+		}
+		for (int32 Index = 0; Index < Points.Num(); ++Index)
+		{
+			if (GetRoleAt(Core, Points[Index].GetLocation(), Geometry) == ELevelTileCellRole::Free)
+			{
+				Add(Issues, ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("%s point %d stands on a Free cell: another tile may take it."), What, Index));
+			}
+		}
+	}
+
+	/** Slots stand on the core's cells (CoreEditor R3, R3a): outside them an error, on a Free cell a warning. */
+	void CheckSlotCells(const ULevelCoreTile& Core, const TArray<FLevelTileSlot>& Slots, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
+	{
+		for (int32 Index = 0; Index < Slots.Num(); ++Index)
+		{
+			const FVector Location = Slots[Index].Transform.GetLocation();
+			const TOptional<ELevelTileCellRole> Role = GetRoleAt(Core, Location, Geometry);
+			if (!Role.IsSet())
+			{
+				Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Slot %d stands over cell %s, which is not the core's."),
+					Index, *Describe(LevelCoreFootprint::FindOffset(Location, Geometry))));
+			}
+			else if (*Role == ELevelTileCellRole::Free)
+			{
+				Add(Issues, ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("Slot %d stands on a Free cell: another tile may take it."), Index));
+			}
 		}
 	}
 
@@ -67,6 +126,9 @@ TArray<FLevelTileIssue> LevelCoreValidation::Check(const ULevelTile& Tile, const
 	if (Measure)
 	{
 		CheckPoints(*Core, Measure->Points, Geometry, Issues);
+		CheckPointCells(*Core, Measure->Points.Spawns, ELevelTileCellRole::SpawnPoint, TEXT("spawn"), Geometry, Issues);
+		CheckPointCells(*Core, Measure->Points.Rewards, ELevelTileCellRole::RewardPoint, TEXT("reward"), Geometry, Issues);
+		CheckSlotCells(*Core, Measure->Slots, Geometry, Issues);
 	}
 	return Issues;
 }

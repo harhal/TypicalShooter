@@ -173,7 +173,7 @@ namespace LevelRoomCoverImpl
 		FLevelCoverSpot Spot = Placement.Candidates[Index];
 		Spot.Kind = Kind;
 		Layout.Covers.Add(Spot);
-		if (!Spot.IsPillar() && !LevelRooms::IsArenaWalkable(Layout, Placement.Arena))
+		if (!Spot.IsPillar() && !LevelRooms::IsArenaWalkable(Layout, Placement.Arena, Placement.Occupancy->GetBlocked()))
 		{
 			Layout.Covers.Pop();
 			return false;
@@ -244,7 +244,8 @@ namespace LevelRoomCoverImpl
 		}
 		const int32 Cells = Layout.Blocks[Arena].Cells.Num();
 		const int32 Target = FMath::Max(FMath::RoundToInt(Params.PerCell * Cells), FMath::CeilToInt(Params.MinPerCell * Cells));
-		int32 Taken = 0;
+		// A core's Cover cells are part of the share (CoreEditor R2).
+		int32 Taken = Occupancy.CountCover(Layout.Blocks[Arena].Cells);
 		while (Taken < Target)
 		{
 			// Every attempt rolls a kind: the stream does not depend on how many fit.
@@ -317,9 +318,13 @@ namespace LevelRooms
 		return Corner >= Walls[0] && Corner < Walls[1] ? 1 : 0;
 	}
 
-	bool IsArenaWalkable(const FLevelRoomLayout& Layout, const int32 Arena)
+	bool IsArenaWalkable(const FLevelRoomLayout& Layout, const int32 Arena, const TSet<FLevelCell>& Blocked)
 	{
-		const TArray<FLevelCell>& Cells = Layout.Blocks[Arena].Cells;
+		const TArray<FLevelCell> Cells = Layout.Blocks[Arena].Cells.FilterByPredicate([&Blocked](const FLevelCell& Cell) { return !Blocked.Contains(Cell); });
+		if (Cells.IsEmpty())
+		{
+			return true;
+		}
 		TMap<FLevelCell, const FLevelCoverSpot*> CoverAt;
 		for (const FLevelCoverSpot& Spot : Layout.Covers)
 		{
@@ -353,7 +358,7 @@ namespace LevelRooms
 			for (int32 Face = 0; Face < LevelRoomCoverImpl::FaceCount; ++Face)
 			{
 				const FLevelCell Next = LevelCells::GetNeighbor(Part.Key, LevelCells::FromIndex(Face));
-				if (SideOf(Part.Key, Face) == Part.Value && Layout.GetBlockAt(Next) == Arena)
+				if (SideOf(Part.Key, Face) == Part.Value && Layout.GetBlockAt(Next) == Arena && !Blocked.Contains(Next))
 				{
 					Visit(FPart(Next, SideOf(Next, (Face + 3) % 6)));
 				}

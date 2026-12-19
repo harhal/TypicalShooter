@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelRoomCores.h"
 
 #include "Algo/AllOf.h"
+#include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomPointTiles.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
@@ -14,32 +15,6 @@ namespace LevelRoomCoresImpl
 	{
 		return Layout.GetBlockAt(Cell) == Block && !Layout.IsRampCell(Cell) && !Layout.IsStairCell(Cell)
 			&& (bDoorsAllowed || !Layout.HasDoorAt(Cell));
-	}
-
-	/** A core of Candidates by weight, removed from Candidates; INDEX_NONE if none has a weight. */
-	int32 TakeByWeight(TArray<FLevelCoreCandidate>& Candidates, FRandomStream& Random)
-	{
-		float Total = 0.f;
-		for (const FLevelCoreCandidate& Candidate : Candidates)
-		{
-			Total += Candidate.Weight;
-		}
-		if (Total <= 0.f)
-		{
-			return INDEX_NONE;
-		}
-		float Roll = Random.FRandRange(0.f, Total);
-		for (int32 Slot = 0; Slot < Candidates.Num(); ++Slot)
-		{
-			Roll -= Candidates[Slot].Weight;
-			if (Roll <= 0.f || Slot == Candidates.Num() - 1)
-			{
-				const int32 Picked = Candidates[Slot].Core;
-				Candidates.RemoveAt(Slot);
-				return Picked;
-			}
-		}
-		return INDEX_NONE;
 	}
 
 	/** Rewards of Block that need a tile of their own beside a core with CorePoints reward points (TileOccupancy R4). */
@@ -67,7 +42,7 @@ namespace LevelRoomCoresImpl
 		}
 		Fits.RemoveAll([&](const FLevelCorePlacement& Fit)
 		{
-			const TSet<FLevelCell> Taken(Fit.Cells);
+			const TSet<FLevelCell> Taken(Fit.GetTakenCells());
 			const TArray<FLevelCell>& Cells = Layout.Blocks[Block].Cells;
 			const int32 Free = Cells.FilterByPredicate([&](const FLevelCell& Cell)
 			{
@@ -78,6 +53,15 @@ namespace LevelRoomCoresImpl
 		});
 	}
 
+	/** In an arena, a core's Solid / Cover cells leave the rest walkable (CoreEditor R2). */
+	void KeepWalkable(const FLevelRoomLayout& Layout, const int32 Block, TArray<FLevelCorePlacement>& Fits)
+	{
+		if (Layout.Blocks[Block].IsArena())
+		{
+			Fits.RemoveAll([&](const FLevelCorePlacement& Fit) { return !LevelRooms::IsArenaWalkable(Layout, Block, TSet<FLevelCell>(Fit.GetBlockingCells())); });
+		}
+	}
+
 	TOptional<FLevelCorePlacement> PlaceInBlock(const FLevelRoomLayout& Layout, const int32 Block,
 		const TArray<const ULevelCoreTile*>& Cores, TArray<FLevelCoreCandidate> Candidates, const float Chance, FRandomStream& Random)
 	{
@@ -86,10 +70,11 @@ namespace LevelRoomCoresImpl
 			return {};
 		}
 		Candidates.RemoveAll([&Cores](const FLevelCoreCandidate& Candidate) { return !Cores.IsValidIndex(Candidate.Core) || !Cores[Candidate.Core] || Candidate.Weight <= 0.f; });
-		for (int32 Core = TakeByWeight(Candidates, Random); Core != INDEX_NONE; Core = TakeByWeight(Candidates, Random))
+		for (int32 Core = LevelRoomCores::TakeByWeight(Candidates, Random); Core != INDEX_NONE; Core = LevelRoomCores::TakeByWeight(Candidates, Random))
 		{
 			TArray<FLevelCorePlacement> Fits = LevelRoomCores::FindFits(Layout, Block, *Cores[Core]);
 			KeepRoom(Layout, Block, *Cores[Core], Fits);
+			KeepWalkable(Layout, Block, Fits);
 			if (!Fits.IsEmpty())
 			{
 				FLevelCorePlacement Placement = MoveTemp(Fits[Random.RandRange(0, Fits.Num() - 1)]);
@@ -100,6 +85,54 @@ namespace LevelRoomCoresImpl
 		}
 		return {};
 	}
+}
+
+TArray<FLevelCell> FLevelCorePlacement::GetCellsOf(const TFunctionRef<bool(ELevelTileCellRole)> Filter) const
+{
+	TArray<FLevelCell> Result;
+	for (int32 Index = 0; Index < Cells.Num(); ++Index)
+	{
+		if (Filter(Roles.IsValidIndex(Index) ? Roles[Index] : ELevelTileCellRole::Solid))
+		{
+			Result.Add(Cells[Index]);
+		}
+	}
+	return Result;
+}
+
+TArray<FLevelCell> FLevelCorePlacement::GetTakenCells() const
+{
+	return GetCellsOf([](const ELevelTileCellRole Role) { return Role != ELevelTileCellRole::Free; });
+}
+
+TArray<FLevelCell> FLevelCorePlacement::GetBlockingCells() const
+{
+	return GetCellsOf(&LevelTileCells::IsBlocking);
+}
+
+int32 LevelRoomCores::TakeByWeight(TArray<FLevelCoreCandidate>& Candidates, FRandomStream& Random)
+{
+	float Total = 0.f;
+	for (const FLevelCoreCandidate& Candidate : Candidates)
+	{
+		Total += Candidate.Weight;
+	}
+	if (Total <= 0.f)
+	{
+		return INDEX_NONE;
+	}
+	float Roll = Random.FRandRange(0.f, Total);
+	for (int32 Slot = 0; Slot < Candidates.Num(); ++Slot)
+	{
+		Roll -= Candidates[Slot].Weight;
+		if (Roll <= 0.f || Slot == Candidates.Num() - 1)
+		{
+			const int32 Picked = Candidates[Slot].Core;
+			Candidates.RemoveAt(Slot);
+			return Picked;
+		}
+	}
+	return INDEX_NONE;
 }
 
 bool LevelRoomCores::CanHoldCore(const ELevelRoomKind Kind)
@@ -135,10 +168,15 @@ TArray<FLevelCorePlacement> LevelRoomCores::FindFits(const FLevelRoomLayout& Lay
 	{
 		for (int32 Rotation = 0; Rotation < HexFaces::Num; ++Rotation)
 		{
-			TArray<FLevelCell> Cells = Core.GetCells(Anchor, Rotation);
-			if (Algo::AllOf(Cells, [&](const FLevelCell& Cell) { return LevelRoomCoresImpl::IsFloorFor(Layout, Block, Cell, Core.bAllowsDoorCells); }))
+			const TArray<FLevelPlacedTileCell> Placed = Core.GetPlacedCells(Anchor, Rotation);
+			if (Algo::AllOf(Placed, [&](const FLevelPlacedTileCell& Cell) { return LevelRoomCoresImpl::IsFloorFor(Layout, Block, Cell.Cell, Core.bAllowsDoorCells); }))
 			{
-				Fits.Add({Block, INDEX_NONE, Anchor, Rotation, MoveTemp(Cells)});
+				FLevelCorePlacement& Fit = Fits.Add_GetRef({Block, INDEX_NONE, Anchor, Rotation});
+				for (const FLevelPlacedTileCell& Cell : Placed)
+				{
+					Fit.Cells.Add(Cell.Cell);
+					Fit.Roles.Add(Cell.Role);
+				}
 			}
 		}
 	}
@@ -159,6 +197,16 @@ TArray<FLevelCorePlacement> LevelRoomCores::Place(const FLevelRoomLayout& Layout
 		}
 	}
 	return Placements;
+}
+
+int32 LevelRoomCores::CountCells(const TArray<FLevelCorePlacement>& Placements, const int32 Block, const ELevelTileCellRole Role)
+{
+	int32 Count = 0;
+	for (const FLevelCorePlacement& Placement : Placements)
+	{
+		Count += Placement.Block == Block ? Placement.GetCellsOf([Role](const ELevelTileCellRole Other) { return Other == Role; }).Num() : 0;
+	}
+	return Count;
 }
 
 TArray<const ULevelCoreTile*> LevelRoomCores::GetBlockCores(const TArray<FLevelCorePlacement>& Placements,

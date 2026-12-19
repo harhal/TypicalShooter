@@ -39,7 +39,7 @@ namespace SlumsCoresImpl
 		const FLevelGreyCoreEntry* Entry = Catalogue.FindByPredicate([Grey](const FLevelGreyCoreEntry& Core) { return FCString::Strcmp(Core.Name, Grey) == 0; });
 		ULevelCoreTile* Core = HudAssetPackages::FindOrCreate<ULevelCoreTile>(SlumsContent::AssetPath(TEXT("Tiles/DA_Tile_Slums_Core_") + Name));
 		Core->Prefab = TSoftClassPtr<AActor>(Prefab);
-		Core->Footprint = Entry ? Entry->Footprint : TArray<FHhAxialCoord>();
+		Core->Cells = LevelTileCells::MakeSolid(Entry ? Entry->Footprint : TArray<FHhAxialCoord>());
 		Core->bAllowsDoorCells = Entry && Entry->bAllowsDoorCells;
 		HudAssetPackages::Save(*Core);
 		return Core;

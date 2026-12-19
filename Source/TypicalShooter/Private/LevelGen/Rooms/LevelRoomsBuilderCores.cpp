@@ -15,24 +15,31 @@
 
 bool ALevelRoomsBuilder::IsCoreCell(const FLevelCell& Cell) const
 {
-	return CorePlacements.ContainsByPredicate([&Cell](const FLevelCorePlacement& Placement) { return Placement.Cells.Contains(Cell); });
+	return CorePlacements.ContainsByPredicate([&Cell](const FLevelCorePlacement& Placement) { return Placement.GetTakenCells().Contains(Cell); });
 }
 
-void ALevelRoomsBuilder::PlaceCores()
+TArray<const ULevelTileSet*> ALevelRoomsBuilder::GetBlockTileSets() const
 {
 	TArray<const ULevelTileSet*> BlockSets;
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
 		BlockSets.Add(LevelRoomStyles::GetTileSet(GetRoomStyle(Block)));
 	}
+	return BlockSets;
+}
+
+void ALevelRoomsBuilder::PlaceCores()
+{
 	TArray<const ULevelCoreTile*> Found;
-	const TArray<TArray<FLevelCoreCandidate>> Candidates = LevelRoomCores::GatherCandidates(Layout, BlockSets, Found);
+	const TArray<TArray<FLevelCoreCandidate>> Candidates = LevelRoomCores::GatherCandidates(Layout, GetBlockTileSets(), Found);
 	Cores = TArray<TObjectPtr<const ULevelCoreTile>>(Found);
 	const int32 CoreSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomCores"));
 	CorePlacements = LevelRoomCores::Place(Layout, Found, Candidates, Rooms.Cores, CoreSeed);
 	for (const FLevelCorePlacement& Placement : CorePlacements)
 	{
-		Occupancy.Claim(Placement.Cells, ELevelTileRole::Core);
+		Occupancy.Claim(Placement.GetTakenCells(), ELevelTileRole::Core);
+		Occupancy.MarkBlocked(Placement.GetBlockingCells(), false);
+		Occupancy.MarkBlocked(Placement.GetCellsOf([](const ELevelTileCellRole CellRole) { return CellRole == ELevelTileCellRole::Cover; }), true);
 	}
 }
 

@@ -52,7 +52,8 @@ bool FLevelTilesWorkshopTest::RunTest(const FString& Parameters)
 		{
 			++TilePreviews;
 			Set = It->Set;
-			TestTrue(FString::Printf(TEXT("%s shows its tile"), *It->GetActorLabel()), It->GetPrefabActor() != nullptr);
+			// A structure has no prefab of its own: its parts show it (CoreEditor R6).
+			TestTrue(FString::Printf(TEXT("%s shows its tile"), *It->GetActorLabel()), It->GetPrefabActor() != nullptr || !It->GetPartActors().IsEmpty());
 			TestTrue(FString::Printf(TEXT("%s has no issues: %s"), *It->GetActorLabel(), *FString::Join(It->Issues, TEXT("; "))), It->Issues.IsEmpty());
 		}
 		TestEqual(TEXT("Both biomes"), StylePreviews, 2);

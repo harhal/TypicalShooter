@@ -7,11 +7,13 @@
 #include "LevelGen/LevelGenContentUtils.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreyCores.h"
+#include "LevelGen/GreyBox/LevelGreyLaserProps.h"
 #include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
 #include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelStructureTile.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
@@ -81,10 +83,27 @@ namespace LevelTilesContentImpl
 	{
 		ULevelCoreTile* Core = HudAssetPackages::FindOrCreate<ULevelCoreTile>(AssetPath(FString(TEXT("DA_Core_")) + Entry.Name));
 		Core->Prefab = Entry.Class;
-		Core->Footprint = Entry.Footprint;
+		Core->Cells = Entry.GetCells();
 		Core->bAllowsDoorCells = Entry.bAllowsDoorCells;
 		HudAssetPackages::Save(*Core);
 		return Core;
+	}
+
+	/** The grey laser structure (CoreEditor R8): an emitter and a catcher facing each other over a Free cell. */
+	const ULevelTile* MakeLaserProps()
+	{
+		using ERole = ELevelTileCellRole;
+		ULevelStructureTile* Structure = HudAssetPackages::FindOrCreate<ULevelStructureTile>(AssetPath(TEXT("DA_Structure_LaserProps")));
+		Structure->Cells = {{FHhAxialCoord(0, 0), ERole::Solid}, {FHhAxialCoord(1, 0), ERole::Free}, {FHhAxialCoord(2, 0), ERole::Solid}};
+		FLevelStructurePart Emitter;
+		Emitter.Prefab = ALevelGreyLaserEmitter::StaticClass();
+		FLevelStructurePart Catcher;
+		Catcher.Prefab = ALevelGreyLaserCatcher::StaticClass();
+		Catcher.Offset = FHhAxialCoord(2, 0);
+		Catcher.Facing = 3;
+		Structure->Parts = {Emitter, Catcher};
+		HudAssetPackages::Save(*Structure);
+		return Structure;
 	}
 
 	/** Stage B tiles (LevelGenerationRules B1, B4a, B11): point tiles, room decor, corner decor, the grey cores. */
@@ -96,6 +115,7 @@ namespace LevelTilesContentImpl
 		{
 			Tiles.Add(MakeCore(Entry));
 		}
+		Tiles.Add(MakeLaserProps());
 	}
 
 	TArray<FLevelTileSetRole> GroupTilesByRole(const TArray<TObjectPtr<const ULevelTile>>& Tiles)
@@ -226,6 +246,9 @@ namespace LevelTilesContentImpl
 			return bArena || Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::Shop;
 		case ELevelTileRole::ShopOffer:
 			return Kind == ELevelRoomKind::Shop;
+		case ELevelTileRole::Structure:
+			// The corridor style's set is made for Normal (corridors, CoreEditor R5).
+			return bArena || Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal;
 		case ELevelTileRole::ElevatorCab:
 			return Kind == ELevelRoomKind::MainExit;
 		default:

@@ -8,6 +8,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelRoomPointTiles.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
@@ -48,7 +49,10 @@ TMap<int32, int32> ALevelRoomsBuilder::GetSpawnTileCounts() const
 		if (LevelRoomPointTiles::IsFightBlock(Layout, Block))
 		{
 			const ULevelArenaStyle* Style = GetArenaStyle(Block);
-			Counts.Add(Block, (Style ? Style : GetDefault<ULevelArenaStyle>())->GetSpawnTileCount(Layout.Blocks[Block].Kind));
+			const int32 Wanted = (Style ? Style : GetDefault<ULevelArenaStyle>())->GetSpawnTileCount(Layout.Blocks[Block].Kind);
+			// The core's SpawnPoint cells are spawn places of their own (CoreEditor R2).
+			const int32 CoreSpawns = LevelRoomCores::CountCells(CorePlacements, Block, ELevelTileCellRole::SpawnPoint);
+			Counts.Add(Block, FMath::Max(0, Wanted - CoreSpawns));
 		}
 	}
 	return Counts;

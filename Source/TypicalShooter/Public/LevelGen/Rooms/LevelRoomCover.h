@@ -38,6 +38,9 @@ namespace LevelRooms
 	/** The part of Spot's cell face Face opens on (0 .. GetCoverSideCount - 1): faces of one part are joined inside the cell. */
 	TYPICALSHOOTER_API int32 GetCoverSide(const FLevelCoverSpot& Spot, int32 Face);
 
-	/** Whether every part of every cell of Arena (cut by its cover's walls) is reached from the others through faces. */
-	TYPICALSHOOTER_API bool IsArenaWalkable(const FLevelRoomLayout& Layout, int32 Arena);
+	/**
+	 * Whether every part of every cell of Arena (cut by its cover's walls) is reached from the others through faces;
+	 * Blocked cells (a core's Solid / Cover cells, CoreEditor R2) are walked neither through nor to.
+	 */
+	TYPICALSHOOTER_API bool IsArenaWalkable(const FLevelRoomLayout& Layout, int32 Arena, const TSet<FLevelCell>& Blocked = TSet<FLevelCell>());
 }

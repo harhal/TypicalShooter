@@ -12,6 +12,18 @@ float FLevelCoreChances::Get(const ELevelRoomKind Kind) const
 	}
 }
 
+float FLevelStructureChances::GetChance(const ELevelRoomKind Kind) const
+{
+	const bool bArena = Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena;
+	return bArena ? Arena : Kind == ELevelRoomKind::Corridor ? Corridor : 0.f;
+}
+
+int32 FLevelStructureChances::GetMax(const ELevelRoomKind Kind) const
+{
+	const bool bArena = Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena;
+	return bArena ? MaxPerArena : Kind == ELevelRoomKind::Corridor ? MaxPerCorridor : 0;
+}
+
 FLevelCoreChances FLevelCoreChances::All(const float Chance)
 {
 	FLevelCoreChances Chances;

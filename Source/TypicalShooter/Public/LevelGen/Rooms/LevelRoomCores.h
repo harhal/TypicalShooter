@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Tiles/LevelTileCell.h"
 
 class ULevelCoreTile;
 class ULevelTileSet;
@@ -29,10 +30,24 @@ struct TYPICALSHOOTER_API FLevelCorePlacement
 	int32 Rotation = 0;
 	/** The footprint's cells in the room. */
 	TArray<FLevelCell> Cells;
+	/** The role of each of Cells (CoreEditor R1); empty = all Solid. */
+	TArray<ELevelTileCellRole> Roles;
+
+	/** The cells the core takes from other tiles: all but the Free ones (CoreEditor R2). */
+	TArray<FLevelCell> GetTakenCells() const;
+
+	/** The cells of these roles. */
+	TArray<FLevelCell> GetCellsOf(TFunctionRef<bool(ELevelTileCellRole)> Filter) const;
+
+	/** Solid and Cover cells: nobody walks through them. */
+	TArray<FLevelCell> GetBlockingCells() const;
 };
 
 namespace LevelRoomCores
 {
+	/** One of Candidates by weight, removed from them; INDEX_NONE if none has a weight. */
+	TYPICALSHOOTER_API int32 TakeByWeight(TArray<FLevelCoreCandidate>& Candidates, FRandomStream& Random);
+
 	/** Corridors and elevator shafts never hold a core (LevelGenerationRules B2). */
 	TYPICALSHOOTER_API bool CanHoldCore(ELevelRoomKind Kind);
 
@@ -56,6 +71,9 @@ namespace LevelRoomCores
 	 */
 	TYPICALSHOOTER_API TArray<FLevelCorePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ULevelCoreTile*>& Cores,
 		const TArray<TArray<FLevelCoreCandidate>>& Candidates, const FLevelCoreChances& Chances, int32 Seed);
+
+	/** How many cells of Role the cores of Block have (CoreEditor R2: SpawnPoint cells spare spawn tiles). */
+	TYPICALSHOOTER_API int32 CountCells(const TArray<FLevelCorePlacement>& Placements, int32 Block, ELevelTileCellRole Role);
 
 	/** The core of each of BlockCount blocks (nullptr = none). */
 	TYPICALSHOOTER_API TArray<const ULevelCoreTile*> GetBlockCores(const TArray<FLevelCorePlacement>& Placements,

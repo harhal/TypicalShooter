@@ -18,7 +18,7 @@ namespace LevelCoresPlaceTest
 	ULevelCoreTile* MakeCore(const TArray<FHhAxialCoord>& Footprint, const bool bDoors)
 	{
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
-		Core->Footprint = Footprint;
+		Core->Cells = LevelTileCells::MakeSolid(Footprint);
 		Core->bAllowsDoorCells = bDoors;
 		return Core;
 	}
