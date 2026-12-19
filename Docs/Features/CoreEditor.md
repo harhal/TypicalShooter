@@ -1,6 +1,6 @@
 # Редактор ядер и составных структур
 
-**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`, `SpawnPoint`, слоты по клеткам; редактор не начат.
+**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`, `SpawnPoint`, слоты по клеткам; в редакторе — правки клеток без интерфейса.
 
 ## Что это
 Ядро комнаты (`ULevelCoreTile`, LevelGenerationRules B1) сейчас — префаб плюс плоский список клеток `Footprint`: генератор
@@ -69,7 +69,7 @@
 - [x] 5. Проверка ролей клеток и слотов по компонентам префаба (R3) — тест: `TypicalShooter.LevelTiles.CoreCellValidation`
 - [x] 6. Клетки слотов ядра вычисляются, планировщик головоломок видит их по своим клеткам (R3a) — тест:
   `TypicalShooter.ArenaPuzzles.CoreSlotCells`
-- [ ] 7. Редактор: модель сетки клеток (чистая: ЛКМ / ПКМ / палитра / «From Prefab» / транзакции) — тест:
+- [x] 7. Редактор: модель сетки клеток (чистая: ЛКМ / ПКМ / палитра / «From Prefab» / транзакции) — тест:
   `TypicalShooter.LevelTileEditor.CoreCells`
 - [ ] 8. Редактор: вкладка «Cells» (`SHhGridPanel`) в окне ядра — тест: `TypicalShooter.LevelTileEditor.CoreCellsTab` (+ скриншот)
 - [ ] 9. Редактор: подсветка ролей и поворот во вьюпорте — тест: `TypicalShooter.LevelTileEditor.CoreOverlay` (+ скриншот)
@@ -122,6 +122,13 @@
   `ALevelRoomsBuilder::GatherSlotCarriers` даёт планировщику по носителю на каждую клетку ядра со слотами (раньше — один
   на опорной), уровень «спокойствия» — по клетке слота.
 
+- **Правки клеток** (итерация 7, модуль `TypicalShooterEditor`, `LevelTileEditor/LevelCoreCellsEdit.h`):
+  `GetRole`, `Paint(Core, Offset, Role)` (пустое ядро сначала получает опорную `Solid`; та же роль — ничего),
+  `Erase` (опорную нельзя), `FillFromPrefab(Core, Geometry)` — клетки под точками префаба становятся `SpawnPoint` /
+  `RewardPoint`, если их нет или они `Free` / `Walkable` (`Solid` / `Cover` с точкой — конструкция, остаются). Каждая
+  правка — одна транзакция (`Modify`, Undo / Redo) и `PostEditChangeProperty(Cells)`, по нему окно перестраивается.
+  Модулю добавлена зависимость `HarhalHexagonalGrid`.
+
 Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
 `LevelGen/Rooms/LevelRoomCores.h`, `LevelCellOccupancy.h`, `LevelRoomCover.h`, `LevelRoomsBuilderCores.cpp`,
 редактор `Source/TypicalShooterEditor/Private/LevelTileEditor/`.
@@ -141,6 +148,8 @@ _Будет заполнено._
 - `TypicalShooter.LevelTiles.CoreCellValidation` — `FindOffset` на 25 клетках; клетки точек без точек, точка на `Solid` /
   `Free`, слот на клетке ядра / на `Free` / вне клеток.
 - `TypicalShooter.ArenaPuzzles.CoreSlotCells` — слоты на опорной / правой / верхней правой клетке, без поворота и с поворотом.
+- `TypicalShooter.LevelTileEditor.CoreCells` — закраска, повтор, перекраска, удаление (не опорной), Undo / Redo,
+  уведомление окна, «From Prefab» на пьедестале (`Solid` остаётся, `Walkable` → `RewardPoint`).
 
 ## Ограничения и грабли
 - Ядро, сделанное вручную до этой фичи, теряет отпечаток (поле `Footprint` больше не читается): такие ассеты пересобирать

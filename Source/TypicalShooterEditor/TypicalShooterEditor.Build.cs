@@ -19,7 +19,8 @@ public class TypicalShooterEditor : ModuleRules
 			"ToolMenus",
 			"AssetTools",
 			"AssetRegistry",
-			"TypicalShooter"
+			"TypicalShooter",
+			"HarhalHexagonalGrid"
 		});
 	}
 }
