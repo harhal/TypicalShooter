@@ -7,6 +7,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelCoreSlots.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
@@ -152,12 +153,20 @@ TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Bl
 			Carriers.Add({GetCoverTransform(Index), LevelSlots::Collect(GetCoverClass(Index)), Cover.Cell, false});
 		}
 	}
-	// The room's core (LevelGenerationRules B8).
+	// The room's core (LevelGenerationRules B8), its slots on their own cells (CoreEditor R3a).
 	for (const FLevelCorePlacement& Placement : CorePlacements)
 	{
-		if (Placement.Block == Block && InTier(Placement.Anchor))
+		if (Placement.Block != Block)
 		{
-			Carriers.Add({GetCoreTransform(Placement), GetSlots(Cores[Placement.Core]->Prefab), Placement.Anchor, false});
+			continue;
+		}
+		const TArray<FLevelTileSlot> Slots = GetSlots(Cores[Placement.Core]->Prefab);
+		for (const FLevelCoreSlotCell& Group : LevelCoreSlots::GroupByCell(Slots, Placement.Anchor, Placement.Rotation, Geometry))
+		{
+			if (InTier(Group.Cell))
+			{
+				Carriers.Add({GetCoreTransform(Placement), Group.Slots, Group.Cell, false});
+			}
 		}
 	}
 	return Carriers;

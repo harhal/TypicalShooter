@@ -1,6 +1,6 @@
 # Редактор ядер и составных структур
 
-**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`, `SpawnPoint`.
+**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`, `SpawnPoint`, слоты по клеткам; редактор не начат.
 
 ## Что это
 Ядро комнаты (`ULevelCoreTile`, LevelGenerationRules B1) сейчас — префаб плюс плоский список клеток `Footprint`: генератор
@@ -67,7 +67,7 @@
 - [x] 3. Проходимость арены и доля укрытий учитывают `Solid` / `Cover` клетки ядра — тест: `TypicalShooter.LevelCores.CoverCells`
 - [x] 4. `SpawnPoint` клетки ядра засчитываются блоку, тайлов спавна меньше — тест: `TypicalShooter.LevelCores.SpawnCells`
 - [x] 5. Проверка ролей клеток и слотов по компонентам префаба (R3) — тест: `TypicalShooter.LevelTiles.CoreCellValidation`
-- [ ] 6. Клетки слотов ядра вычисляются, планировщик головоломок видит их по своим клеткам (R3a) — тест:
+- [x] 6. Клетки слотов ядра вычисляются, планировщик головоломок видит их по своим клеткам (R3a) — тест:
   `TypicalShooter.ArenaPuzzles.CoreSlotCells`
 - [ ] 7. Редактор: модель сетки клеток (чистая: ЛКМ / ПКМ / палитра / «From Prefab» / транзакции) — тест:
   `TypicalShooter.LevelTileEditor.CoreCells`
@@ -117,6 +117,11 @@
   `SpawnPoint` / `RewardPoint` без своей точки — ошибка; точка на `Free` — предупреждение; слот вне клеток ядра — ошибка
   (с координатами клетки), на `Free` — предупреждение.
 
+- **Слоты по клеткам** (итерация 6, `LevelGen/Rooms/LevelCoreSlots.h`, чисто): `LevelCoreSlots::GetCell` — клетка слота =
+  `FindOffset` его места в префабе, повёрнутая с ядром и сдвинутая к опорной; `GroupByCell` — слоты по клеткам.
+  `ALevelRoomsBuilder::GatherSlotCarriers` даёт планировщику по носителю на каждую клетку ядра со слотами (раньше — один
+  на опорной), уровень «спокойствия» — по клетке слота.
+
 Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
 `LevelGen/Rooms/LevelRoomCores.h`, `LevelCellOccupancy.h`, `LevelRoomCover.h`, `LevelRoomsBuilderCores.cpp`,
 редактор `Source/TypicalShooterEditor/Private/LevelTileEditor/`.
@@ -135,6 +140,7 @@ _Будет заполнено._
   арене с ядром — 1.
 - `TypicalShooter.LevelTiles.CoreCellValidation` — `FindOffset` на 25 клетках; клетки точек без точек, точка на `Solid` /
   `Free`, слот на клетке ядра / на `Free` / вне клеток.
+- `TypicalShooter.ArenaPuzzles.CoreSlotCells` — слоты на опорной / правой / верхней правой клетке, без поворота и с поворотом.
 
 ## Ограничения и грабли
 - Ядро, сделанное вручную до этой фичи, теряет отпечаток (поле `Footprint` больше не читается): такие ассеты пересобирать
