@@ -17,6 +17,8 @@ public:
 		SLATE_ARGUMENT(FHhAxialCoord, Offset)
 		/** The cell's role now; unset = not the core's. */
 		SLATE_ATTRIBUTE(TOptional<ELevelTileCellRole>, Role)
+		/** Puzzle slots of the prefab on this cell (a gold mark with their count). */
+		SLATE_ATTRIBUTE(int32, SlotCount)
 		SLATE_EVENT(FOnLevelCoreCellClicked, OnClicked)
 	SLATE_END_ARGS()
 
@@ -33,5 +35,6 @@ public:
 private:
 	FHhAxialCoord Offset;
 	TAttribute<TOptional<ELevelTileCellRole>> Role;
+	TAttribute<int32> SlotCount;
 	FOnLevelCoreCellClicked OnClicked;
 };

@@ -8,6 +8,9 @@
 #include "InputCoreTypes.h"
 #include "LevelGen/GreyBox/LevelGreyCores.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "LevelGen/Rooms/LevelCoreSlots.h"
+#include "LevelGen/Rooms/LevelRoomGeometry.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelTileEditor/LevelCoreCellsEdit.h"
@@ -82,6 +85,20 @@ bool FLevelTileEditorCoreCellsTabTest::RunTest(const FString& Parameters)
 		Panel->HandleCellClicked(FHhAxialCoord(0, 0), EKeys::LeftMouseButton);
 		TestEqual(TEXT("From Prefab marks the pedestal's reward cell"), Panel->FillFromPrefab(), 1);
 		TestTrue(TEXT("The anchor holds the reward"), Panel->GetShownRole(FHhAxialCoord(0, 0)) == ERole::RewardPoint);
+
+		// Slot markers: the prefab's slots counted on their cells (view only), following a prefab change.
+		Core->Prefab = ALevelGreyCoreRitual::StaticClass();
+		const TArray<FLevelCoreSlotCell> Groups = LevelCoreSlots::GroupByCell(LevelSlots::Collect(ALevelGreyCoreRitual::StaticClass()),
+			FLevelCell(0, 0, 0), 0, FLevelRoomGeometry::FromSettings());
+		TestTrue(TEXT("The ritual core has slots"), !Groups.IsEmpty());
+		int32 Marked = 0;
+		for (const FLevelCoreSlotCell& Group : Groups)
+		{
+			TestEqual(TEXT("Its cell counts its slots"), Panel->GetSlotCount(Group.Cell.Hex), Group.Slots.Num());
+			Marked += Panel->GetSlotCount(Group.Cell.Hex);
+		}
+		TestTrue(TEXT("Every slot is marked"), Marked > 0);
+		TestEqual(TEXT("A cell without slots has none"), Panel->GetSlotCount(FHhAxialCoord(-3, 0)), 0);
 	}
 
 	Discard(Floor);

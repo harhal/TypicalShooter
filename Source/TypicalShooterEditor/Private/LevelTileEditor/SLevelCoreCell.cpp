@@ -45,6 +45,7 @@ void SLevelCoreCell::Construct(const FArguments& InArgs)
 {
 	Offset = InArgs._Offset;
 	Role = InArgs._Role;
+	SlotCount = InArgs._SlotCount;
 	OnClicked = InArgs._OnClicked;
 }
 
@@ -69,7 +70,17 @@ int32 SLevelCoreCell::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry,
 		FSlateDrawElement::MakeBox(OutDrawElements, LayerId + 2, Geometry.ToPaintGeometry(Dot, FSlateLayoutTransform((Geometry.GetLocalSize() - Dot) * 0.5)),
 			FAppStyle::GetBrush("WhiteBrush"), ESlateDrawEffect::None, FLinearColor::Black);
 	}
-	return LayerId + 2;
+	if (const int32 Slots = SlotCount.Get(); Slots > 0)
+	{
+		// Slots: a gold Mark with their count over the cell's top.
+		const FVector2D Mark(16.0, 14.0);
+		const FVector2D At((Geometry.GetLocalSize().X - Mark.X) * 0.5, Geometry.GetLocalSize().Y * 0.18);
+		FSlateDrawElement::MakeBox(OutDrawElements, LayerId + 2, Geometry.ToPaintGeometry(Mark, FSlateLayoutTransform(At)),
+			FAppStyle::GetBrush("WhiteBrush"), ESlateDrawEffect::None, FLinearColor(1.f, 0.8f, 0.1f));
+		FSlateDrawElement::MakeText(OutDrawElements, LayerId + 3, Geometry.ToPaintGeometry(Mark, FSlateLayoutTransform(At + FVector2D(4.0, -1.0))),
+			FText::AsNumber(Slots), FAppStyle::GetFontStyle("SmallFont"), ESlateDrawEffect::None, FLinearColor::Black);
+	}
+	return LayerId + 3;
 }
 
 FReply SLevelCoreCell::OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event)

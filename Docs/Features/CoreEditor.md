@@ -135,6 +135,8 @@
   кольца вокруг опорной (`SHhGridPanel` из плагина, ячейки `SLevelCoreCell`, сетка масштабируется под вкладку). ЛКМ —
   закрасить ролью кисти, ПКМ — стереть; ячейки читают роль из ассета при отрисовке, так что Undo / правка в Details
   видны сразу. Ось: +X вправо, +Y вниз, как во вьюпорте сверху.
+  Слоты префаба — золотые метки с числом на своих клетках (`GetSlotCount`: `LevelCoreSlots::GroupByCell` без поворота,
+  пересчёт при смене префаба), только просмотр.
 
 - **Вьюпорт ядра** (итерация 9): `ALevelTilePreview` для ядра ставит префаб как строитель (`LevelTilePreviewCore::GetTransform`
   = `GetCoreTransform` с опорной на (0, 0, 0)), поворачивает его на `CoreRotation` и рисует клетки
@@ -164,7 +166,7 @@ _Будет заполнено._
 - `TypicalShooter.LevelTileEditor.CoreCells` — закраска, повтор, перекраска, удаление (не опорной), Undo / Redo,
   уведомление окна, «From Prefab» на пьедестале (`Solid` остаётся, `Walkable` → `RewardPoint`).
 - `TypicalShooter.LevelTileEditor.CoreCellsTab` — вкладка есть только у ядра, 37 ячеек, ЛКМ / ПКМ правят ассет, опорная
-  не стирается, From Prefab. `LevelTileEditor.Screenshots` снимает и окно ядра (`LevelTileEditor_Core.png`, ядро `DA_Core_Conference`).
+  не стирается, From Prefab, метки слотов ритуального ядра по клеткам. `LevelTileEditor.Screenshots` снимает и окно ядра (`LevelTileEditor_Core.png`, ядро `DA_Core_Conference`).
 - `TypicalShooter.LevelTileEditor.CoreOverlay` — клетки ядра во вьюпорте (заливка цветом роли), поворот двигает клетки и
   префаб, новая клетка видна после перестройки.
 

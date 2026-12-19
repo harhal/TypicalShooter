@@ -37,6 +37,8 @@ public:
 	const TArray<TSharedRef<SLevelCoreCell>>& GetCells() const { return Cells; }
 	/** The role the grid shows at Offset (unset: not the core's or off the grid). */
 	TOptional<ELevelTileCellRole> GetShownRole(const FHhAxialCoord& Offset) const;
+	/** The prefab's puzzle slots standing on the cell at Offset (LevelCoreSlots; view only). */
+	int32 GetSlotCount(const FHhAxialCoord& Offset) const;
 
 private:
 	TSharedRef<SWidget> MakePalette();
@@ -45,4 +47,8 @@ private:
 	TWeakObjectPtr<ULevelCoreTile> Core;
 	ELevelTileCellRole Brush = ELevelTileCellRole::Solid;
 	TArray<TSharedRef<SLevelCoreCell>> Cells;
+	/** Slots per offset of the prefab they were counted for. */
+	mutable TMap<FHhAxialCoord, int32> SlotCounts;
+	mutable TWeakObjectPtr<const UClass> CountedPrefab;
+	mutable bool bSlotsCounted = false;
 };

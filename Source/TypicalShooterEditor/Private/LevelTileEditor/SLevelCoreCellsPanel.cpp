@@ -2,7 +2,9 @@
 
 #include "HhGridFunctions.h"
 #include "HhGridPanel.h"
+#include "LevelGen/Rooms/LevelCoreSlots.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelTileEditor/LevelCoreCellColors.h"
 #include "LevelTileEditor/LevelCoreCellsEdit.h"
@@ -32,7 +34,7 @@ void SLevelCoreCellsPanel::Construct(const FArguments& InArgs)
 		+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 0.f)
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("Hint", "Left click: paint the role. Right click: erase. Black dot: the anchor (prefab origin). +X right, +Y down."))
+			.Text(LOCTEXT("Hint", "Left click: paint the role. Right click: erase. Black dot: the anchor (prefab origin). Gold marks: the prefab's puzzle slots. +X right, +Y down."))
 			.AutoWrapText(true)
 		]
 		+ SVerticalBox::Slot().FillHeight(1.f).Padding(4.f)
@@ -99,6 +101,7 @@ TSharedRef<SWidget> SLevelCoreCellsPanel::MakeGrid()
 			TSharedRef<SLevelCoreCell> Cell = SNew(SLevelCoreCell)
 				.Offset(Offset)
 				.Role_Lambda([this, Offset] { return GetShownRole(Offset); })
+				.SlotCount_Lambda([this, Offset] { return GetSlotCount(Offset); })
 				.OnClicked(this, &SLevelCoreCellsPanel::HandleCellClicked);
 			Cells.Add(Cell);
 			Grid->AddSlot(Offset)[Cell];
@@ -136,6 +139,24 @@ TOptional<ELevelTileCellRole> SLevelCoreCellsPanel::GetShownRole(const FHhAxialC
 {
 	const ULevelCoreTile* Tile = Core.Get();
 	return Tile ? LevelCoreCellsEdit::GetRole(*Tile, Offset) : TOptional<ELevelTileCellRole>();
+}
+
+int32 SLevelCoreCellsPanel::GetSlotCount(const FHhAxialCoord& Offset) const
+{
+	const ULevelCoreTile* Tile = Core.Get();
+	const UClass* Prefab = Tile ? Tile->Prefab.LoadSynchronous() : nullptr;
+	if (!bSlotsCounted || CountedPrefab.Get() != Prefab)
+	{
+		SlotCounts.Reset();
+		for (const FLevelCoreSlotCell& Group : LevelCoreSlots::GroupByCell(LevelSlots::Collect(Prefab), FLevelCell(0, 0, 0), 0, FLevelRoomGeometry::FromSettings()))
+		{
+			SlotCounts.Add(Group.Cell.Hex, Group.Slots.Num());
+		}
+		CountedPrefab = Prefab;
+		bSlotsCounted = true;
+	}
+	const int32* Count = SlotCounts.Find(Offset);
+	return Count ? *Count : 0;
 }
 
 #undef LOCTEXT_NAMESPACE
