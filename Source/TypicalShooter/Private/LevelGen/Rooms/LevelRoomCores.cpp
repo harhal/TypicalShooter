@@ -200,6 +200,16 @@ TArray<FLevelCorePlacement> LevelRoomCores::Place(const FLevelRoomLayout& Layout
 	return Placements;
 }
 
+int32 LevelRoomCores::CountCells(const TArray<FLevelCorePlacement>& Placements, const int32 Block, const ELevelTileCellRole Role)
+{
+	int32 Count = 0;
+	for (const FLevelCorePlacement& Placement : Placements)
+	{
+		Count += Placement.Block == Block ? Placement.GetCellsOf([Role](const ELevelTileCellRole Other) { return Other == Role; }).Num() : 0;
+	}
+	return Count;
+}
+
 TArray<const ULevelCoreTile*> LevelRoomCores::GetBlockCores(const TArray<FLevelCorePlacement>& Placements,
 	const TArray<const ULevelCoreTile*>& Cores, const int32 BlockCount)
 {

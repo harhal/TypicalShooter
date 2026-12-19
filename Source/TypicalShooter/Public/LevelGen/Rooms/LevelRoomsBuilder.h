@@ -157,6 +157,8 @@ public:
 	const FLevelCellOccupancy& GetOccupancy() const { return Occupancy; }
 	/** Cells of the spawn point tiles (LevelGenerationRules B4a), on clients too. */
 	const TArray<FLevelCell>& GetSpawnTileCells() const { return SpawnTileCells; }
+	/** By fight block: the spawn point tiles its arena style wants (TileOccupancy R4a) less its core's SpawnPoint cells (CoreEditor R2). */
+	TMap<int32, int32> GetSpawnTileCounts() const;
 	/** Cells of the reward point tiles (B4a), on clients too; a reward whose cell a core took has its tile nearby. */
 	const TArray<FLevelCell>& GetRewardTileCells() const { return RewardTileCells; }
 	/**
@@ -195,8 +197,6 @@ private:
 	void SpawnCores();
 	/** Spawn point tiles on the fight blocks' cells apart from the cores (B4a); their points go to SpawnPoints. */
 	void SpawnPointTiles();
-	/** By fight block: the spawn point tiles its arena style wants (TileOccupancy R4a). */
-	TMap<int32, int32> GetSpawnTileCounts() const;
 	/** Reward point tiles of the rewards their room's core has no point for (B4a), on their cells or the nearest free ones (TileOccupancy R4). */
 	void SpawnRewardTiles();
 	/** A point tile of the room's tile set for TileRole at Cell (null if the set has none), in the room's look. */

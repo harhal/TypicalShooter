@@ -1,6 +1,6 @@
 # Редактор ядер и составных структур
 
-**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`.
+**Статус:** 🟡 в работе (ветка `feature/core-editor`): роли клеток ядра в данных; генерация учитывает `Free`, `Solid` / `Cover`, `SpawnPoint`.
 
 ## Что это
 Ядро комнаты (`ULevelCoreTile`, LevelGenerationRules B1) сейчас — префаб плюс плоский список клеток `Footprint`: генератор
@@ -64,7 +64,7 @@
   тест: `TypicalShooter.LevelCores.CellRoles`
 - [x] 2. Занятость по ролям: `Free` не занимается ядром, укрытия / точки встают на неё — тест: `TypicalShooter.LevelCores.FreeCells`
 - [x] 3. Проходимость арены и доля укрытий учитывают `Solid` / `Cover` клетки ядра — тест: `TypicalShooter.LevelCores.CoverCells`
-- [ ] 4. `SpawnPoint` клетки ядра засчитываются блоку, тайлов спавна меньше — тест: `TypicalShooter.LevelCores.SpawnCells`
+- [x] 4. `SpawnPoint` клетки ядра засчитываются блоку, тайлов спавна меньше — тест: `TypicalShooter.LevelCores.SpawnCells`
 - [ ] 5. Проверка ролей клеток и слотов по компонентам префаба (R3) — тест: `TypicalShooter.LevelTiles.CoreCellValidation`
 - [ ] 6. Клетки слотов ядра вычисляются, планировщик головоломок видит их по своим клеткам (R3a) — тест:
   `TypicalShooter.ArenaPuzzles.CoreSlotCells`
@@ -106,6 +106,11 @@
   арены с клеток `Cover` ядра. `LevelRoomCores::Place` отбрасывает места ядра, которые разрезают арену (`KeepWalkable`).
   `TileOccupancy.NoOverlap` после этого: клеток ядер 154 из 582 клеток арен (было 147).
 
+- **Клетки спавна** (итерация 4): `LevelRoomCores::CountCells(Placements, Block, Role)`;
+  `ALevelRoomsBuilder::GetSpawnTileCounts` (теперь public) вычитает клетки `SpawnPoint` ядра блока из числа тайлов спавна
+  стиля арены (не меньше 0). Клетки `SpawnPoint` ядро занимает, тайлы туда не встают; сами точки спавна берутся из
+  компонентов префаба ядра, как раньше (соответствие клетки и компонента — итерация 5).
+
 Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
 `LevelGen/Rooms/LevelRoomCores.h`, `LevelCellOccupancy.h`, `LevelRoomCover.h`, `LevelRoomsBuilderCores.cpp`,
 редактор `Source/TypicalShooterEditor/Private/LevelTileEditor/`.
@@ -120,6 +125,8 @@ _Будет заполнено._
   не его, на части из них стоят другие тайлы.
 - `TypicalShooter.LevelCores.CoverCells` — проходимость с закрытыми клетками; стена из трёх `Solid` не разрезает арену
   (40 сидов); клетки `Cover` ядра входят в долю укрытий арены.
+- `TypicalShooter.LevelCores.SpawnCells` — 6 сидов, ядро с двумя клетками `SpawnPoint`, стиль хочет 3 тайла спавна:
+  арене с ядром — 1.
 
 ## Ограничения и грабли
 - Ядро, сделанное вручную до этой фичи, теряет отпечаток (поле `Footprint` больше не читается): такие ассеты пересобирать

@@ -69,6 +69,9 @@ namespace LevelRoomCores
 	TYPICALSHOOTER_API TArray<FLevelCorePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ULevelCoreTile*>& Cores,
 		const TArray<TArray<FLevelCoreCandidate>>& Candidates, const FLevelCoreChances& Chances, int32 Seed);
 
+	/** How many cells of Role the cores of Block have (CoreEditor R2: SpawnPoint cells spare spawn tiles). */
+	TYPICALSHOOTER_API int32 CountCells(const TArray<FLevelCorePlacement>& Placements, int32 Block, ELevelTileCellRole Role);
+
 	/** The core of each of BlockCount blocks (nullptr = none). */
 	TYPICALSHOOTER_API TArray<const ULevelCoreTile*> GetBlockCores(const TArray<FLevelCorePlacement>& Placements,
 		const TArray<const ULevelCoreTile*>& Cores, int32 BlockCount);
