@@ -3,9 +3,12 @@
 #include "Editor.h"
 #include "Engine/Blueprint.h"
 #include "Framework/MultiBox/MultiBoxBuilder.h"
+#include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
 #include "LevelTileEditor/LevelTilePrefabs.h"
+#include "LevelTileEditor/SLevelCoreCellsPanel.h"
+#include "Widgets/Docking/SDockTab.h"
 #include "Styling/AppStyle.h"
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "Widgets/Input/SSpinBox.h"
@@ -16,6 +19,7 @@
 #define LOCTEXT_NAMESPACE "LevelTileEditor"
 
 const FName FLevelTileAssetEditor::ToolkitName(TEXT("LevelTileAssetEditor"));
+const FName FLevelTileAssetEditor::CellsTabId(TEXT("LevelTileEditor_CoreCells"));
 
 namespace LevelTileAssetEditorPrivate
 {
@@ -28,6 +32,50 @@ namespace LevelTileAssetEditorPrivate
 ULevelTile* FLevelTileAssetEditor::GetTile() const
 {
 	return Cast<ULevelTile>(GetAsset());
+}
+
+ULevelCoreTile* FLevelTileAssetEditor::GetCore() const
+{
+	return Cast<ULevelCoreTile>(GetAsset());
+}
+
+FName FLevelTileAssetEditor::GetLayoutName() const
+{
+	return GetCore() ? TEXT("LevelCoreAssetEditor_Layout_v1") : TEXT("LevelTileAssetEditor_Layout_v1");
+}
+
+TSharedRef<FTabManager::FLayout> FLevelTileAssetEditor::MakeLayout() const
+{
+	if (!GetCore())
+	{
+		return FLevelTileEditorToolkit::MakeLayout();
+	}
+	// Viewport | cells over details over issues.
+	return FTabManager::NewLayout(GetLayoutName())
+		->AddArea(FTabManager::NewPrimaryArea()->SetOrientation(Orient_Horizontal)
+			->Split(FTabManager::NewStack()->SetSizeCoefficient(0.6f)->AddTab(ViewportTabId, ETabState::OpenedTab)->SetHideTabWell(true))
+			->Split(FTabManager::NewSplitter()->SetOrientation(Orient_Vertical)->SetSizeCoefficient(0.4f)
+				->Split(FTabManager::NewStack()->SetSizeCoefficient(0.5f)->AddTab(CellsTabId, ETabState::OpenedTab))
+				->Split(FTabManager::NewStack()->SetSizeCoefficient(0.3f)->AddTab(DetailsTabId, ETabState::OpenedTab))
+				->Split(FTabManager::NewStack()->SetSizeCoefficient(0.2f)->AddTab(IssuesTabId, ETabState::OpenedTab))));
+}
+
+void FLevelTileAssetEditor::RegisterTabSpawners(const TSharedRef<FTabManager>& InTabManager)
+{
+	FLevelTileEditorToolkit::RegisterTabSpawners(InTabManager);
+	if (ULevelCoreTile* Core = GetCore())
+	{
+		CellsPanel = SNew(SLevelCoreCellsPanel).Core(Core);
+		const TSharedRef<SLevelCoreCellsPanel> Panel = CellsPanel.ToSharedRef();
+		InTabManager->RegisterTabSpawner(CellsTabId, FOnSpawnTab::CreateLambda([Panel](const FSpawnTabArgs&) { return SNew(SDockTab)[Panel]; }))
+			.SetDisplayName(LOCTEXT("Cells", "Cells")).SetGroup(WorkspaceMenuCategory.ToSharedRef());
+	}
+}
+
+void FLevelTileAssetEditor::UnregisterTabSpawners(const TSharedRef<FTabManager>& InTabManager)
+{
+	FLevelTileEditorToolkit::UnregisterTabSpawners(InTabManager);
+	InTabManager->UnregisterTabSpawner(CellsTabId);
 }
 
 FText FLevelTileAssetEditor::GetBaseToolkitName() const

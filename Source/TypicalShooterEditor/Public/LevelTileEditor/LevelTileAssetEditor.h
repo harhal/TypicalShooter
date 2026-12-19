@@ -6,14 +6,21 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelTileEditor/LevelTileEditorToolkit.h"
 
+class ULevelCoreTile;
 class ULevelTile;
+class SLevelCoreCellsPanel;
 
 class TYPICALSHOOTEREDITOR_API FLevelTileAssetEditor : public FLevelTileEditorToolkit
 {
 public:
 	static const FName ToolkitName;
+	/** The "Cells" tab, only for room cores (CoreEditor R4). */
+	static const FName CellsTabId;
 
 	ULevelTile* GetTile() const;
+	ULevelCoreTile* GetCore() const;
+	/** The cell grid of a core; null for other tiles. */
+	TSharedPtr<SLevelCoreCellsPanel> GetCellsPanel() const { return CellsPanel; }
 
 	/** Context of the preview: the kind of the room the piece stands in and a chamfer's height in layers. */
 	ELevelRoomKind RoomKind = ELevelRoomKind::Corridor;
@@ -24,14 +31,19 @@ public:
 
 	virtual FName GetToolkitFName() const override { return ToolkitName; }
 	virtual FText GetBaseToolkitName() const override;
+	virtual void RegisterTabSpawners(const TSharedRef<FTabManager>& InTabManager) override;
+	virtual void UnregisterTabSpawners(const TSharedRef<FTabManager>& InTabManager) override;
 
 protected:
 	virtual void ShowAsset(FLevelTileEditorScene& InScene) override;
-	virtual FName GetLayoutName() const override { return TEXT("LevelTileAssetEditor_Layout_v1"); }
+	virtual FName GetLayoutName() const override;
+	virtual TSharedRef<FTabManager::FLayout> MakeLayout() const override;
 	virtual void ExtendToolbar(FToolBarBuilder& Builder) override;
 
 private:
 	TSharedRef<SWidget> MakeRoomKindMenu();
 	void CreatePrefab();
 	bool CanCreatePrefab() const;
+
+	TSharedPtr<SLevelCoreCellsPanel> CellsPanel;
 };
