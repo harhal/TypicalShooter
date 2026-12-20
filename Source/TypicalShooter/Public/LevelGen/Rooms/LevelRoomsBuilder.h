@@ -350,6 +350,10 @@ private:
 	void StartRun();
 	/** Next level parameters per exit (main, then bonus): from the next run level, else GetShuffledOptions. */
 	TArray<FLevelParams> GetExitOptions() const;
+	/** Per exit of the next run level: unvisited biomes, the main exit first (a repeat only if none is left for it). */
+	TArray<const ULevelBiome*> PickExitBiomes(const FRunLevel& Next, int32 ExitCount, FRandomStream& Random) const;
+	/** A run exit leading to no biome (none left for it) is broken: it never leaves the level (RunBiomes R9). */
+	void BreakIfLeadsNowhere(ALevelExit& Exit) const;
 	/** The option of exit ExitIndex (0 = main, then the bonus elevators) among Options. */
 	static const FLevelParams& GetExitOption(const TArray<FLevelParams>& Options, int32 ExitIndex);
 	/** Per exit: the biome GetExitOptions leads it to. */
@@ -479,6 +483,10 @@ private:
 	int32 AppliedBuildNumber = 0;
 	int32 RunSeed = 0;
 	int32 LevelNumber = 0;
+
+	/** Server: the biomes of this run's levels so far; exits never lead back to them (RunBiomes R9). */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<const ULevelBiome>> VisitedBiomes;
 	int32 DifficultyLevel = 1;
 	FSimpleMulticastDelegate RunCompleted;
 	int32 PendingExit = INDEX_NONE;

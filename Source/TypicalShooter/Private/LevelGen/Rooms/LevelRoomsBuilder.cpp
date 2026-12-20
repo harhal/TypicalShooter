@@ -257,6 +257,7 @@ void ALevelRoomsBuilder::SetUpExits()
 		if (Exit)
 		{
 			Exit->GetStates()->SetNeedsPower(true); // its boss's (TileStates R18)
+			BreakIfLeadsNowhere(*Exit);
 		}
 		SetUpBonusElevator(Spot, Exit, Random);
 	}
@@ -353,6 +354,7 @@ void ALevelRoomsBuilder::TravelThroughPendingExit()
 	if (Next.Biome)
 	{
 		Biome = Next.Biome;
+		VisitedBiomes.AddUnique(Biome);
 	}
 	Rooms = Next.Rooms;
 	if (Run)

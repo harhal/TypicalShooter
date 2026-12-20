@@ -1,9 +1,11 @@
-// ALevelRoomsBuilder: the run (Run R2-R5, R7, R8) — the first level's biome, level and shape, the exits' next level parameters,
+// ALevelRoomsBuilder: the run (Run R2-R5, R7, R8, RunBiomes R9) — the first level's biome, level and shape, the exits' next level parameters,
 // the loot and enemy level, the run's end and the next run.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelExit.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
@@ -33,6 +35,7 @@ void ALevelRoomsBuilder::StartRun()
 	{
 		Biome = Picked[0];
 	}
+	VisitedBiomes = {Biome};
 	DifficultyLevel = First->Level;
 }
 
@@ -50,7 +53,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 	}
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("RunExits"));
 	TArray<FLevelParams> Options;
-	for (const ULevelBiome* NextBiome : RunLevels::PickBiomes(*Next, ExitCount, Random))
+	for (const ULevelBiome* NextBiome : PickExitBiomes(*Next, ExitCount, Random))
 	{
 		FLevelParams& Params = Options.AddDefaulted_GetRef();
 		Params.Biome = NextBiome;
@@ -60,6 +63,28 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 		Params.RunLevelCount = Run->Levels.Num();
 	}
 	return Options.IsEmpty() ? GetShuffledOptions() : Options;
+}
+
+TArray<const ULevelBiome*> ALevelRoomsBuilder::PickExitBiomes(const FRunLevel& Next, const int32 ExitCount, FRandomStream& Random) const
+{
+	const TArray<const ULevelBiome*> Visited(VisitedBiomes);
+	TArray<const ULevelBiome*> Picked = RunLevels::PickUnvisited(Next, ExitCount, Visited, Random);
+	if (!Picked.IsEmpty() && !Picked[0])
+	{
+		// The way on never breaks: the main exit repeats a biome rather than lead nowhere.
+		const TArray<const ULevelBiome*> Any = RunLevels::PickBiomes(Next, 1, Random);
+		Picked[0] = Any.IsEmpty() ? nullptr : Any[0];
+	}
+	return Picked;
+}
+
+void ALevelRoomsBuilder::BreakIfLeadsNowhere(ALevelExit& Exit) const
+{
+	const FLevelParams& Params = Exit.GetNextParams();
+	if (Run && !Params.Biome && !Params.bEndsRun)
+	{
+		Exit.GetStates()->SetBroken(true);
+	}
 }
 
 const FLevelParams& ALevelRoomsBuilder::GetExitOption(const TArray<FLevelParams>& Options, const int32 ExitIndex)

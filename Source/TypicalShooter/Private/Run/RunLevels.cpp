@@ -89,3 +89,16 @@ TArray<const ULevelBiome*> RunLevels::PickBiomes(const FRunLevel& Level, const i
 	}
 	return Result;
 }
+
+TArray<const ULevelBiome*> RunLevels::PickUnvisited(const FRunLevel& Level, const int32 Count, const TArray<const ULevelBiome*>& Visited,
+	FRandomStream& Stream)
+{
+	TArray<const FRunBiomeEntry*> Pool = RunLevelsPrivate::UsableEntries(Level);
+	Pool.RemoveAll([&Visited](const FRunBiomeEntry* Entry) { return Visited.Contains(Entry->Biome); });
+	TArray<const ULevelBiome*> Result;
+	while (Result.Num() < Count)
+	{
+		Result.Add(Pool.IsEmpty() ? nullptr : RunLevelsPrivate::TakeWeighted(Pool, Stream));
+	}
+	return Result;
+}

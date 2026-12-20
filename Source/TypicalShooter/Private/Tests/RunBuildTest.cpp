@@ -87,10 +87,13 @@ bool FRunBuildExitsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Run level number 2"), Builder->GetRunLevelNumber(), 2);
 	TestEqual(TEXT("Level of the second level"), Builder->GetDifficultyLevel(), 20);
 	TestTrue(TEXT("The chosen exit's biome"), Builder->Biome == Chosen);
-	for (const ALevelExit* NextExit : Builder->GetExits())
+	for (int32 Index = 0; Index < Builder->GetExits().Num(); ++Index)
 	{
-		TestTrue(TEXT("Next exits lead to the third level's biome"), NextExit->GetNextParams().Biome == Run.Biomes[4]);
-		TestEqual(TEXT("Next exits carry the third level's level"), NextExit->GetNextParams().Level, 30);
+		const FLevelParams& Next = Builder->GetExits()[Index]->GetNextParams();
+		// Its only biome goes to the main exit; the bonus lifts have none left (RunBiomes R9).
+		TestTrue(TEXT("The next main exit leads to the third level's biome, bonus ones nowhere"),
+			Next.Biome == (Index == 0 ? Run.Biomes[4] : nullptr));
+		TestEqual(TEXT("Next exits carry the third level's level"), Next.Level, 30);
 	}
 	return true;
 }

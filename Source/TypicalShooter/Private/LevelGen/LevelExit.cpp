@@ -35,6 +35,7 @@ namespace LevelExitText
 	{
 		switch (State)
 		{
+		case ETileState::Broken: return INVTEXT("OUT OF ORDER");
 		case ETileState::Sealed: return INVTEXT("SEALED");
 		case ETileState::AwaitingPower: return INVTEXT("NO POWER");
 		default: return INVTEXT("OPEN");
@@ -85,7 +86,8 @@ ALevelExit::ALevelExit()
 
 	// Usable unless something is linked to it: the main exit from the start (TileStates R17).
 	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
-	States->SupportedStates = TileStates::MakeStates({ETileState::Sealed, ETileState::AwaitingPower});
+	// Broken: a run lift with no biome left to go to (RunBiomes R9).
+	States->SupportedStates = TileStates::MakeStates({ETileState::Broken, ETileState::Sealed, ETileState::AwaitingPower});
 
 	RewardContainerClass = LevelRewards::GetDefaultContainerClass();
 	ClosedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));

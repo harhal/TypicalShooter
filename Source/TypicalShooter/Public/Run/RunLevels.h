@@ -22,4 +22,11 @@ namespace RunLevels
 	 * (the pool refills). Entries without a biome or with a non-positive weight never win.
 	 */
 	TYPICALSHOOTER_API TArray<const ULevelBiome*> PickBiomes(const FRunLevel& Level, int32 Count, FRandomStream& Stream);
+
+	/**
+	 * Count slots, one per exit (the main exit first): distinct biomes of Level by weight, none of Visited (RunBiomes R9);
+	 * slots left when they run out are null (a broken lift).
+	 */
+	TYPICALSHOOTER_API TArray<const ULevelBiome*> PickUnvisited(const FRunLevel& Level, int32 Count, const TArray<const ULevelBiome*>& Visited,
+		FRandomStream& Stream);
 }
