@@ -204,7 +204,7 @@
 - [x] 4. Полный забег в `DA_Run_Default`, Slums и Foundry по каталогу, чистка легаси (R5, R6) — тест:
   `TypicalShooter.RunBiomes.MainRun`; PIE — существующие `Run.Flow`, `LevelRooms.Flow` и др. на `Lvl_Rooms` (отдельный
   `RunBiomes.Flow` не понадобился: они уже играют новый забег)
-- [ ] 5. Выходные лифты в стиле лифта биома назначения (R8) — тест: `TypicalShooter.RunBiomes.ExitLiftStyle` (голый мир:
+- [x] 5. Выходные лифты в стиле лифта биома назначения (R8) — тест: `TypicalShooter.RunBiomes.ExitLiftStyle` (голый мир:
   шахта выхода — тайлы лифта биома назначения) + проверка в `Run.Flow` после переезда на уровень 2
 - [ ] 6. Выбор биома выходов без повторов, неисправные лифты (R9) — тесты: `TypicalShooter.RunBiomes.PickUnvisited`
   (чисто), `TypicalShooter.RunBiomes.BrokenExit` (голый мир: босс и награда есть, выход без биома не уезжает)
@@ -238,6 +238,12 @@
   `DA_Run_Default` = `MakeLevels` над ассетами биомов с профилем `DA_Layout_Default`, один раз; затем `RunLevels::Validate`
   (ошибки — в лог, код выхода 1). `-run=ApplyLevelGenContent` ставит его в `Lvl_Rooms`, если он уже есть — после первого
   `ApplyBiomesContent` запустить `ApplyLevelGenContent` ещё раз. `ApplyRunContent` пишет только серые стили Test Halls.
+- **Стиль выходных лифтов** (R8, [LevelRoomsBuilderStyles.cpp](../../Source/TypicalShooter/Private/LevelGen/Rooms/LevelRoomsBuilderStyles.cpp)):
+  сервер до постройки кусков считает биомы назначения выходов (`MakeExitBiomes`: вариант выхода `k` = `GetExitOption(Options, k)`,
+  0 — главный, затем бонусные; так же их берёт `SetUpExits`) и реплицирует их в `FLevelBuildInfo::ExitBiomes`; клиент берёт
+  их оттуда. `ApplyExitLiftStyles` после выбора стилей ставит блоку главного выхода и бонусных лифтов стиль лифта
+  биома назначения (тайлы шахты, кабина, выход, босс бонусного лифта); выход без биома (конец забега) — стиль своего биома.
+  Вход — стиль лифта своего биома, т. е. тот же, что был у выхода: переезд бесшовный.
 - **Папки биомов** ([BiomeContentBiomes.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentBiomes.cpp), после стилей):
   для 12 биомов и финала — `/Game/Biomes/<Biome>/DA_Biome_<Biome>` (имя, иконка-заглушка, лут `DA_LootTable_TestCrate`,
   стили по `GetBiomeStyles` с весами), `DA_Theme_<Biome>` (основной / акцентный цвет и тон света из каталога, свечение —
@@ -259,6 +265,10 @@ _Появится в итерации 5._
   `CheckStyle` всех его стилей и `CheckTheme` — без ошибок (R7).
 - `TypicalShooter.RunBiomes.MainRun` — контент: `DA_Run_Default` проходит `Validate`, его уровни = `MakeLevels` над
   ассетами `/Game/Biomes` (уровни, биомы, веса, профиль), `Lvl_Rooms` играет его.
+- `TypicalShooter.RunBiomes.ExitLiftStyle` — голый мир, два биома назначения: блоки главного выхода и бонусных лифтов — в
+  стиле лифта биома своего выхода, вход — своего биома; клиент (`ApplyBuildInfo`) — то же.
+- `TypicalShooter.Run.Flow` дополнительно: главный выход уровня 1 — в стиле лифта биома назначения, вход уровня 2 — в том
+  же стиле.
 - `TypicalShooter.ArenaPuzzles.Flow` теперь ждёт префабы триггеров из наборов стилей биома (у каждого стиля свои), а не
   из первого стиля большой арены; `TileOccupancy.NoOverlap` и `LevelTileEditor.Screenshots` берут биомы из `/Game/Biomes`.
 - Ручная проверка R4 (2026-12-20): второй запуск коммандлета — ни один файл в `Content/RoomStyles` и `Content/Biomes` не изменился.

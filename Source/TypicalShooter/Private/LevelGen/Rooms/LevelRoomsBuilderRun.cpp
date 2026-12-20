@@ -62,6 +62,22 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 	return Options.IsEmpty() ? GetShuffledOptions() : Options;
 }
 
+const FLevelParams& ALevelRoomsBuilder::GetExitOption(const TArray<FLevelParams>& Options, const int32 ExitIndex)
+{
+	return Options[ExitIndex % Options.Num()];
+}
+
+TArray<TObjectPtr<const ULevelBiome>> ALevelRoomsBuilder::MakeExitBiomes() const
+{
+	const TArray<FLevelParams> Options = GetExitOptions();
+	TArray<TObjectPtr<const ULevelBiome>> Biomes;
+	for (int32 Index = 0; Index <= Layout.BonusElevators.Num(); ++Index)
+	{
+		Biomes.Add(GetExitOption(Options, Index).Biome);
+	}
+	return Biomes;
+}
+
 TArray<FLevelParams> ALevelRoomsBuilder::MakeRunEndOptions(const int32 ExitCount) const
 {
 	FLevelParams End;

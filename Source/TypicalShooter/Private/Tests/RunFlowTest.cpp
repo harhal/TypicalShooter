@@ -20,6 +20,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -44,6 +45,8 @@ namespace RunFlowTest
 		TWeakObjectPtr<ALevelArena> Arena;
 		double StepStarted = 0.0;
 		bool bFailed = false;
+		/** The main exit's lift style on level 1 (RunBiomes R8). */
+		TWeakObjectPtr<const ULevelRoomStyle> ExitLift;
 
 		bool TryResolve()
 		{
@@ -232,6 +235,12 @@ bool FRunFlowTest::RunTest(const FString& Parameters)
 	{
 		return State->Builder->GetExits()[0]->GetNextParams().RunLevelNumber == 2;
 	});
+	WaitUntil(this, State, TEXT("The main exit's lift in its destination's lift style"), 1.0, [State]()
+	{
+		const ULevelBiome* Next = State->Builder->GetExits()[0]->GetNextParams().Biome;
+		State->ExitLift = State->Builder->GetRoomStyle(State->Builder->GetLayout().MainExit);
+		return Next && State->ExitLift.Get() == Next->Rooms.ElevatorStyle;
+	});
 	// Let the game viewport draw a few frames before the first screenshot.
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(2.f));
 	Screenshot(State, TEXT("RunFlow_Entrance"));
@@ -250,6 +259,10 @@ bool FRunFlowTest::RunTest(const FString& Parameters)
 	{
 		return State->Builder->GetRunLevelNumber() == 2 && State->Builder->GetDifficultyLevel() == State->Builder->Run->Levels[1].Level
 			&& State->BiomeOfRunLevel(1);
+	});
+	WaitUntil(this, State, TEXT("The entrance in the lift style the exit had: a seamless ride"), 1.0, [State]()
+	{
+		return State->ExitLift.IsValid() && State->Builder->GetRoomStyle(State->Builder->GetLayout().Entrance) == State->ExitLift.Get();
 	});
 	WaitUntil(this, State, TEXT("The arenas' loot and enemies at the higher level"), 1.0, [State]() { return State->ArenasAtLevel(); });
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));

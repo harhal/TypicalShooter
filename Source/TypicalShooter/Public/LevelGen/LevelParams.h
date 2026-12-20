@@ -42,6 +42,11 @@ struct TYPICALSHOOTER_API FLevelBuildInfo
 	/** Where the level stands (FLevelRoomGeometry::Origin). */
 	UPROPERTY(BlueprintReadOnly, Category = "Level")
 	FVector Origin = FVector::ZeroVector;
+
+	/** Per exit (main, then bonus elevators): the biome it leads to, null = none (the run's end); its lift's style
+	 *  (RunBiomes R8). */
+	UPROPERTY(BlueprintReadOnly, Category = "Level")
+	TArray<TObjectPtr<const ULevelBiome>> ExitBiomes;
 };
 
 USTRUCT(BlueprintType)
