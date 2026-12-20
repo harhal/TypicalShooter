@@ -222,6 +222,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	FLevelCellSpace Space;
 	/** How its corridors grow (FLevelRoomsParams::CorridorStraightChance). */
 	float CorridorStraightChance = 0.6f;
+	/** The run's finale (RunBiomes R10): no corridors, the entrance opens straight into the arena. */
+	bool bFinale = false;
 	/** Block id = index. */
 	TArray<FLevelBlock> Blocks;
 	TArray<FLevelDoor> Doors;

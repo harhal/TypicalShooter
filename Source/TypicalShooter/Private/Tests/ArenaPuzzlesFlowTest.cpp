@@ -29,6 +29,8 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
@@ -90,7 +92,34 @@ namespace ArenaPuzzlesFlowTest
 			return true;
 		}
 
-		/** Prefab of the (only) slot object of Kind in the first big arena style's set; the biome's styles share them. */
+		/** Prefabs of the slot objects of Kind in the sets of the biome's arena and corridor styles (each style has its own,
+		 *  RunBiomes R3). */
+		TArray<UClass*> GetObjectClasses(const ELevelSlotKind Kind) const
+		{
+			const FLevelBiomeRooms& Rooms = Builder->Biome->Rooms;
+			TArray<const ULevelRoomStyle*> Styles = {Rooms.CorridorStyle};
+			for (const TArray<FLevelArenaStyleEntry>* Arenas : {&Rooms.BigArenaStyles, &Rooms.SmallArenaStyles})
+			{
+				for (const FLevelArenaStyleEntry& Entry : *Arenas)
+				{
+					Styles.Add(Entry.Style);
+				}
+			}
+			TArray<UClass*> Classes;
+			for (const ULevelRoomStyle* Style : Styles)
+			{
+				for (const FLevelSlotObjectEntry& Entry : Style && Style->TileSet ? Style->TileSet->SlotObjects : TArray<FLevelSlotObjectEntry>())
+				{
+					if (Entry.Object && Entry.Object->Kind == Kind)
+					{
+						Classes.AddUnique(Entry.Object->Prefab.LoadSynchronous());
+					}
+				}
+			}
+			return Classes;
+		}
+
+		/** Prefab of the (only) slot object of Kind in the first big arena style's set. */
 		UClass* GetObjectClass(const ELevelSlotKind Kind) const
 		{
 			const TArray<FLevelArenaStyleEntry>& Arenas = Builder->Biome->Rooms.BigArenaStyles;
@@ -126,7 +155,7 @@ namespace ArenaPuzzlesFlowTest
 		{
 			return !Puzzle->Triggers.ContainsByPredicate([this](const AArenaPuzzleTrigger* Trigger)
 			{
-				return Trigger->GetClass() != GetObjectClass(LevelSlotObjects::FromTrigger(Trigger->GetKind()));
+				return !GetObjectClasses(LevelSlotObjects::FromTrigger(Trigger->GetKind())).Contains(Trigger->GetClass());
 			});
 		}
 

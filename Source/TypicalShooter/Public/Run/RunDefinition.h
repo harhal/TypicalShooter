@@ -49,4 +49,11 @@ public:
 	/** The run's levels in order; the run ends after the last one. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Run")
 	TArray<FRunLevel> Levels;
+
+	/** After the last level, if it has a biome (RunBiomes R10): every exit of the last level leads here; its layout
+	 *  profile should be a finale one (FLevelRoomsParams::bFinale); its boss won completes the run. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Run")
+	FRunLevel Finale;
+
+	bool HasFinale() const { return !Finale.Biomes.IsEmpty(); }
 };

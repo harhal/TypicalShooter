@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: room styles (Run R12, LevelGenerationRules A9, BiomeSettings R5) — a style per block by its kind
+// ALevelRoomsBuilder: room styles (Run R12, LevelGenerationRules A9, BiomeSettings R5, RunBiomes R8) — a style per block by its kind
 // (on clients too); an arena's fight waves are rolled from its style's encounter.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -7,6 +7,8 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelArenaWaves.h"
+#include "Enemies/EnemyCharacter.h"
+#include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 
@@ -17,6 +19,25 @@ void ALevelRoomsBuilder::PickRoomStyles()
 	{
 		RoomStyles.Add(Style);
 	}
+	ApplyExitLiftStyles();
+}
+
+void ALevelRoomsBuilder::ApplyExitLiftStyles()
+{
+	TArray<int32> Blocks = {Layout.MainExit};
+	for (const FLevelBonusElevator& Spot : Layout.BonusElevators)
+	{
+		Blocks.Add(Spot.Block);
+	}
+	for (int32 Index = 0; Index < Blocks.Num(); ++Index)
+	{
+		const ULevelBiome* Next = ExitBiomes.IsValidIndex(Index) ? ExitBiomes[Index].Get() : nullptr;
+		const ULevelRoomStyle* Lift = Next ? Next->Rooms.ElevatorStyle.Get() : nullptr;
+		if (Lift && RoomStyles.IsValidIndex(Blocks[Index]))
+		{
+			RoomStyles[Blocks[Index]] = Lift;
+		}
+	}
 }
 
 void ALevelRoomsBuilder::ApplyArenaStyle(ALevelArena& Arena, const int32 Block, FRandomStream& Random) const
@@ -24,6 +45,11 @@ void ALevelRoomsBuilder::ApplyArenaStyle(ALevelArena& Arena, const int32 Block, 
 	// Null for a corridor hosting a puzzle: no fight there (BiomeSettings R6b).
 	const ULevelArenaStyle* ArenaStyle = GetArenaStyle(Block);
 	Arena.Style = ArenaStyle;
+	if (Rooms.bFinale && GetBossClass())
+	{
+		Arena.Waves = MakeFinaleWaves();
+		return;
+	}
 	if (!ArenaStyle || !ArenaStyle->Encounter)
 	{
 		return;

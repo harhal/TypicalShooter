@@ -102,12 +102,16 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 		ElevatorCabs.Remove(CarriedCab);
 	}
 	RewardLinks.Reset();
+	// The exits' destinations from the new layout, before its pieces: their lifts' style (RunBiomes R8).
+	Layout = Generated;
+	ExitBiomes = MakeExitBiomes();
 	BuildPieces(Generated, Origin);
 	BuildInfo.Origin = Origin;
 	BuildInfo.BuildNumber = AppliedBuildNumber = BuildInfo.BuildNumber + 1;
 	BuildInfo.Seed = Generated.Seed;
 	BuildInfo.Biome = Biome;
 	BuildInfo.Rooms = Rooms;
+	BuildInfo.ExitBiomes = ExitBiomes;
 	FillRunBuildInfo();
 	ForceNetUpdate();
 	SetUpDoors();
@@ -145,6 +149,7 @@ void ALevelRoomsBuilder::ApplyBuildInfo(const FLevelBuildInfo& Info)
 	Biome = Info.Biome;
 	// The pieces depend on the params beside the layout (room cores, LevelGenerationRules B2).
 	Rooms = Info.Rooms;
+	ExitBiomes = Info.ExitBiomes;
 	BuildPieces(Generated, Info.Origin);
 	ShowRewardLinks();
 }
@@ -242,16 +247,22 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 
 void ALevelRoomsBuilder::SetUpExits()
 {
+	if (Rooms.bFinale)
+	{
+		SetUpFinale();
+		return;
+	}
 	const TArray<FLevelParams> Options = GetExitOptions();
-	SpawnExit(Layout.MainExit, Options[0]);
+	SpawnExit(Layout.MainExit, GetExitOption(Options, 0));
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBonusElevators"));
 	for (int32 Index = 0; Index < Layout.BonusElevators.Num(); ++Index)
 	{
 		const FLevelBonusElevator& Spot = Layout.BonusElevators[Index];
-		ALevelExit* Exit = SpawnExit(Spot.Block, Options[(Index + 1) % Options.Num()]);
+		ALevelExit* Exit = SpawnExit(Spot.Block, GetExitOption(Options, Index + 1));
 		if (Exit)
 		{
 			Exit->GetStates()->SetNeedsPower(true); // its boss's (TileStates R18)
+			BreakIfLeadsNowhere(*Exit);
 		}
 		SetUpBonusElevator(Spot, Exit, Random);
 	}
@@ -348,6 +359,7 @@ void ALevelRoomsBuilder::TravelThroughPendingExit()
 	if (Next.Biome)
 	{
 		Biome = Next.Biome;
+		VisitedBiomes.AddUnique(Biome);
 	}
 	Rooms = Next.Rooms;
 	if (Run)

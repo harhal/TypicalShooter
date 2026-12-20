@@ -31,8 +31,9 @@
   как у серых ядер: **Ларёк** (магазин: прилавок, три товара), **Гараж-тайник** (комната с наградой: ворота, верстак,
   награда на столе), **Цех** (большая арена: станки, сварка, прожектор), **Свалка** (большая арена: покрышки, мусор,
   бочки), **Сток канализации** (малая арена: трубы, решётки, бочки).
-- R6. Биом `DA_Biome_Slums` («Slums»): набор и стиль трущоб, стили комнат и арен существующие (враги, волны) с
-  переопределением вида под трущобы; первый уровень забега `DA_Run_Default` — только трущобы.
+- R6. ~~Биом `DA_Biome_Slums` («Slums»): набор и стиль трущоб, стили комнат и арен существующие (враги, волны) с
+  переопределением вида под трущобы; первый уровень забега `DA_Run_Default` — только трущобы.~~ Заменено биомами
+  забега ([RunBiomes.md](RunBiomes.md), R5).
 - R7. Всё делает коммандлет `-run=ApplyLevelGenContent` (ручные правки ассетов перезаписываются).
 - R8. В git (LFS) из `Content/PA_UrbanCity` — только то, на что ссылается закоммиченный контент (меши, материалы,
   текстуры); остальное в репозиторий не попадает (локальная копия пака не удаляется — изменено 2026-12-14).
@@ -50,7 +51,7 @@
 - [x] 5. Декор, угловой декор, ниши, стена с нишей, точки врагов / награды — тесты `SlumsSetValid`, `TypicalShooter.LevelTiles.KitPropWithoutBox` (колонна — серая по умолчанию; вид в игре — с итерацией 7)
 - [x] 6. Ядра Ларёк, Гараж-тайник, Цех, Свалка, Сток канализации (6 и 6a слиты: один шаг генерации) — тесты
   `TypicalShooter.LevelTiles.SlumsCores`, `SlumsSetValid`, снимки `SlumsWorkshop_Core1..5`
-- [x] 7. Биом `DA_Biome_Slums`, первый уровень забега — тест `TypicalShooter.Run.SlumsFirstLevel`, `Run.Flow` (скриншоты `RunFlow_Entrance` / `_FirstArena`)
+- [x] 7. ~~Биом `DA_Biome_Slums`, первый уровень забега — тест `TypicalShooter.Run.SlumsFirstLevel`~~ (удалено в RunBiomes), `Run.Flow` (скриншоты `RunFlow_Entrance` / `_FirstArena`)
 - [x] 8. Используемая часть пака (227 файлов, 192 МБ вместо 2.9 ГБ), текстуры до 1K, LFS — проверка: `ValidateLevelTiles`, тесты `TypicalShooter.LevelTiles.*`, `TypicalShooter.Run.*`
 
 ## Как устроено
@@ -93,12 +94,8 @@
     (мимо порталов);
   - **Sewer** (малая арена, серый `Accounting`): столы — бетонные блоки, большая труба вдоль, бочки, решётка под
     наградой.
-- Биом `DA_Biome_Slums` ([ApplySlumsBiome.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsBiome.cpp)):
-  лут и списки стилей — как у `DA_Biome_Test`, тема `DA_Theme_Slums`. Каждый стиль Halls копируется в
-  `/Game/LevelGen/Slums/Styles/<имя>_Slums` (противники, высота, триггеры — те же) со своим набором трущоб
-  `DA_TileSet_Slums_<стиль>` (ядра — только свои; у лифта — набор с `Exit`) и оверрайдами: пол по стилю (магазин —
-  узорная плитка, наградная комната — плитка, Security — бетон, прочие — грунт), рампы и укрытия — бетон.
-  `DA_Run_Default`: первый уровень — только трущобы, к остальным трущобы добавлены с весом 1.
+- Биом трущоб в забеге — `/Game/Biomes/Slums/DA_Biome_Slums` из [RunBiomes.md](RunBiomes.md). Прежний биом с копиями
+  стилей (`Slums/Styles`, `DA_TileSet_Slums_<стиль>`) удалён 2026-12-20; ядра трущоб остаются в `DA_TileSet_Slums`.
 - `Lvl_SlumsWorkshop` ([ApplySlumsWorkshop.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsWorkshop.cpp)):
   превью темы (набор + тема трущоб), ряд превью тайлов (шаг 1600) и отдельный ряд ядер (шаг 3200: до трёх клеток),
   пересоздаётся каждым прогоном.
@@ -125,12 +122,10 @@
 - `TypicalShooter.LevelTiles.KitPropWithoutBox` — удалён вместе с `ALevelGreyProp` (2026-12-15); детали кита на серой коробке
   проверяет `KitPartsBuilt`.
 - `TypicalShooter.LevelTiles.SlumsSetValid` — каждый тайл набора без ошибок `CheckInWorld`, есть все обязательные роли.
-- `TypicalShooter.Run.SlumsFirstLevel` — первый уровень забега только в трущобах, у биома набор и стиль трущоб, у
-  каждого переопределения стиля — набор трущоб и текстурный пол.
 - `TypicalShooter.Run.Flow` (см. [Run.md](Run.md)) — `RunFlow_Entrance.png` и `RunFlow_FirstArena.png` показывают
   трущобы на первом уровне.
 - `TypicalShooter.LevelTiles.SlumsCores` — пять ядер в наборе: тайл ядра, блюпринт нужного серого ядра с деталями
-  пака, его вид комнаты, отпечаток и `bAllowsDoorCells`.
+  пака, отпечаток и `bAllowsDoorCells` (в стилях забега ядра трущоб пока не стоят).
 - `TypicalShooter.LevelTiles.SlumsWorkshopFlow` — мастерская в редакторе: превью стиля и тайлов без замечаний; в
   рендерящем редакторе — `SlumsWorkshop_Style.png`, `_Tiles1..3.png`, `_Core1..5.png`. Снимки (`Tests/SceneShotTestUtils.h`, общий с
   `WorkshopFlow`) ждут компиляции шейдеров и подгрузки текстур.

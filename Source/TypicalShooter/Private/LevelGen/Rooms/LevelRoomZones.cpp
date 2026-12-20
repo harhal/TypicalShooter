@@ -246,6 +246,26 @@ namespace LevelRooms
 		return true;
 	}
 
+	bool BuildFinalePlan(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+	{
+		Layout.Space.Radius = Params.Radius;
+		Layout.Space.LayerCount = Params.LayerCount;
+		Layout.bFinale = true;
+		if (!LevelRoomZonesImpl::PlaceEntrance(Layout, Params.EntranceFace, Random))
+		{
+			return false;
+		}
+		const int32 Arena = AttachBlock(Layout, Layout.Entrance, ELevelRoomKind::BigArena, Params.BigArenaSize.Min, Params.BigArenaSize.Roll(Random),
+			0, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random, Params.EntranceFace);
+		if (Arena == INDEX_NONE)
+		{
+			return false;
+		}
+		Layout.BigArenas.Add(Arena);
+		Layout.MainRoute = {Layout.Entrance, Arena};
+		return true;
+	}
+
 	void PruneDeadEndCorridors(FLevelRoomLayout& Layout)
 	{
 		while (true)

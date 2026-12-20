@@ -1,9 +1,14 @@
-// ALevelRoomsBuilder: the run (Run R2-R5, R7, R8) — the first level's biome, level and shape, the exits' next level parameters,
+// ALevelRoomsBuilder: the run (Run R2-R5, R7, R8, RunBiomes R9) — the first level's biome, level and shape, the exits' next level parameters,
 // the loot and enemy level, the run's end and the next run.
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
+#include "Enemies/EnemyCharacter.h"
+#include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelExit.h"
+#include "LevelGen/Rooms/LevelArena.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
@@ -13,6 +18,10 @@
 
 const FRunLevel* ALevelRoomsBuilder::GetRunLevel(const int32 Index) const
 {
+	if (Run && Index == Run->Levels.Num() && Run->HasFinale())
+	{
+		return &Run->Finale;
+	}
 	return Run && Run->Levels.IsValidIndex(Index) ? &Run->Levels[Index] : nullptr;
 }
 
@@ -33,6 +42,7 @@ void ALevelRoomsBuilder::StartRun()
 	{
 		Biome = Picked[0];
 	}
+	VisitedBiomes = {Biome};
 	DifficultyLevel = First->Level;
 }
 
@@ -50,16 +60,57 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 	}
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("RunExits"));
 	TArray<FLevelParams> Options;
-	for (const ULevelBiome* NextBiome : RunLevels::PickBiomes(*Next, ExitCount, Random))
+	// Every exit of the last level leads to the finale (RunBiomes R10).
+	const bool bToFinale = Next == &Run->Finale;
+	const TArray<const ULevelBiome*> Biomes = bToFinale ? RunLevels::PickBiomes(*Next, ExitCount, Random) : PickExitBiomes(*Next, ExitCount, Random);
+	for (const ULevelBiome* NextBiome : Biomes)
 	{
 		FLevelParams& Params = Options.AddDefaulted_GetRef();
 		Params.Biome = NextBiome;
 		Params.Level = Next->Level;
 		Params.Rooms = Next->LayoutProfile ? Next->LayoutProfile->Rooms : Rooms;
 		Params.RunLevelNumber = LevelNumber + 2;
-		Params.RunLevelCount = Run->Levels.Num();
+		Params.RunLevelCount = bToFinale ? 0 : Run->Levels.Num(); // the finale's sign: its name alone
 	}
 	return Options.IsEmpty() ? GetShuffledOptions() : Options;
+}
+
+TArray<const ULevelBiome*> ALevelRoomsBuilder::PickExitBiomes(const FRunLevel& Next, const int32 ExitCount, FRandomStream& Random) const
+{
+	const TArray<const ULevelBiome*> Visited(VisitedBiomes);
+	TArray<const ULevelBiome*> Picked = RunLevels::PickUnvisited(Next, ExitCount, Visited, Random);
+	if (!Picked.IsEmpty() && !Picked[0])
+	{
+		// The way on never breaks: the main exit repeats a biome rather than lead nowhere.
+		const TArray<const ULevelBiome*> Any = RunLevels::PickBiomes(Next, 1, Random);
+		Picked[0] = Any.IsEmpty() ? nullptr : Any[0];
+	}
+	return Picked;
+}
+
+void ALevelRoomsBuilder::BreakIfLeadsNowhere(ALevelExit& Exit) const
+{
+	const FLevelParams& Params = Exit.GetNextParams();
+	if (Run && !Params.Biome && !Params.bEndsRun)
+	{
+		Exit.GetStates()->SetBroken(true);
+	}
+}
+
+const FLevelParams& ALevelRoomsBuilder::GetExitOption(const TArray<FLevelParams>& Options, const int32 ExitIndex)
+{
+	return Options[ExitIndex % Options.Num()];
+}
+
+TArray<TObjectPtr<const ULevelBiome>> ALevelRoomsBuilder::MakeExitBiomes() const
+{
+	const TArray<FLevelParams> Options = GetExitOptions();
+	TArray<TObjectPtr<const ULevelBiome>> Biomes;
+	for (int32 Index = 0; Index <= Layout.BonusElevators.Num(); ++Index)
+	{
+		Biomes.Add(GetExitOption(Options, Index).Biome);
+	}
+	return Biomes;
 }
 
 TArray<FLevelParams> ALevelRoomsBuilder::MakeRunEndOptions(const int32 ExitCount) const
@@ -71,6 +122,31 @@ TArray<FLevelParams> ALevelRoomsBuilder::MakeRunEndOptions(const int32 ExitCount
 	TArray<FLevelParams> Options;
 	Options.Init(End, ExitCount);
 	return Options;
+}
+
+void ALevelRoomsBuilder::SetUpFinale()
+{
+	for (ALevelArena* Arena : Arenas)
+	{
+		if (IsValid(Arena))
+		{
+			// Not while the arena still runs its fight's end: the run's next level replaces it.
+			Arena->GetFightOverDelegate().AddWeakLambda(this, [this](ALevelArena*)
+			{
+				GetWorldTimerManager().SetTimerForNextTick(this, &ALevelRoomsBuilder::CompleteRun);
+			});
+		}
+	}
+}
+
+TArray<FEnemyWave> ALevelRoomsBuilder::MakeFinaleWaves() const
+{
+	FEnemyWaveEntry Boss;
+	Boss.EnemyClass = GetBossClass();
+	Boss.Count = 1;
+	FEnemyWave Wave;
+	Wave.Enemies.Add(Boss);
+	return {Wave};
 }
 
 void ALevelRoomsBuilder::CompleteRun()

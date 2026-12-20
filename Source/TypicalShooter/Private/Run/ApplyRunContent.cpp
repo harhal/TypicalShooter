@@ -1,6 +1,7 @@
 // Grey box content of the run (Run R18), run by -run=ApplyLevelGenContent after the grey tiles: the theme material
 // (M_LevelTheme: base / accent / emissive parameters), biome themes, the grey room styles (three arena styles with grey
-// box decor and their encounters), a second biome and DA_Run_Default (6 levels at 1, 10, 20, 30, 40, 50).
+// box decor and their encounters) of the test halls: the templates of the run's styles. The run itself, DA_Run_Default,
+// is made by -run=ApplyBiomesContent (RunBiomes R5).
 
 #include "LevelGen/LevelGenContentUtils.h"
 
@@ -16,7 +17,6 @@
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
-#include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "LevelGen/Tiles/LevelSlotKind.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -26,8 +26,6 @@
 #include "Materials/MaterialExpressionScalarParameter.h"
 #include "Materials/MaterialExpressionVectorParameter.h"
 #include "Materials/MaterialInstanceConstant.h"
-#include "Run/RunDefinition.h"
-#include "Run/RunLevels.h"
 #include "UI/Style/ItemIcons.h"
 
 namespace RunContentImpl
@@ -38,8 +36,6 @@ namespace RunContentImpl
 	const FName Shade(TEXT("Theme.Shade"));
 	/** Floors darker than walls, for contrast (art direction). */
 	constexpr float FloorShade = 0.45f;
-	/** Levels of the run's six levels (decision: linear, step 10). */
-	const TArray<int32> RunLevels = {1, 10, 20, 30, 40, 50};
 
 	FString AssetPath(const TCHAR* Name)
 	{
@@ -276,55 +272,6 @@ namespace RunContentImpl
 		return Rooms;
 	}
 
-	/** The test biome's rooms in another look and another mix of arena styles. */
-	ULevelBiome* MakeFoundry(const ULevelBiome& Halls, const FMaterials& Materials, const FStyles& Styles)
-	{
-		ULevelBiome* Foundry = HudAssetPackages::FindOrCreate<ULevelBiome>(FString::Printf(TEXT("%s/Test/DA_Biome_Foundry"), LevelGenContent::Root));
-		Foundry->DisplayName = INVTEXT("Infernal Foundry");
-		Foundry->Icon = ItemIcons::Find(TEXT("Sulfur"));
-		Foundry->Rooms = Halls.Rooms;
-		Foundry->LootTable = Halls.LootTable;
-		Foundry->Theme = MakeTheme(TEXT("Foundry"), Materials, FLinearColor(0.22f, 0.1f, 0.07f), FLinearColor(1.f, 0.4f, 0.05f), FLinearColor(1.f, 0.75f, 0.55f));
-		Foundry->Rooms.BigArenaStyles = {Entry(Styles.Hellfire, 2.f), Entry(Styles.Ritual, 1.f)};
-		Foundry->Rooms.SmallArenaStyles = {Entry(Styles.Ritual, 1.f), Entry(Styles.Hellfire, 1.f)};
-		HudAssetPackages::Save(*Foundry);
-		return Foundry;
-	}
-
-	/** The levels' shared shape: created with the default numbers, then never touched (it is tuned by hand). */
-	const ULevelLayoutProfile* FindOrMakeLayoutProfile()
-	{
-		const FString Path = AssetPath(TEXT("DA_Layout_Default"));
-		if (FPackageName::DoesPackageExist(Path))
-		{
-			return LoadObject<ULevelLayoutProfile>(nullptr, *Path);
-		}
-		ULevelLayoutProfile* Profile = HudAssetPackages::FindOrCreate<ULevelLayoutProfile>(Path);
-		HudAssetPackages::Save(*Profile);
-		return Profile;
-	}
-
-	/** Level 1 in the halls only, then both biomes; layout profiles set by hand stay. */
-	URunDefinition* MakeRun(const ULevelBiome& Halls, const ULevelBiome& Foundry)
-	{
-		URunDefinition* Run = HudAssetPackages::FindOrCreate<URunDefinition>(AssetPath(TEXT("DA_Run_Default")));
-		const TArray<FRunLevel> Old = MoveTemp(Run->Levels);
-		const ULevelLayoutProfile* DefaultProfile = FindOrMakeLayoutProfile();
-		Run->Levels.Reset();
-		for (int32 Index = 0; Index < RunLevels.Num(); ++Index)
-		{
-			FRunLevel& Level = Run->Levels.AddDefaulted_GetRef();
-			Level.Level = RunLevels[Index];
-			Level.LayoutProfile = Old.IsValidIndex(Index) && Old[Index].LayoutProfile ? Old[Index].LayoutProfile.Get() : DefaultProfile;
-			Level.Biomes.Add({&Halls, 1.f});
-			if (Index > 0)
-			{
-				Level.Biomes.Add({&Foundry, 1.f});
-			}
-		}
-		HudAssetPackages::Save(*Run);
-		return Run;
-	}
 }
 
 TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> RunContent::MakePuzzlePrefabs()
@@ -334,7 +281,7 @@ TArray<TPair<ELevelSlotKind, TSoftClassPtr<AActor>>> RunContent::MakePuzzlePrefa
 	return ArenaPuzzlesContent::Make(MakeInstance(*Surface, TEXT("MI_LevelTheme_Accent"), AccentShare, 1.f), MakeLitInstance(*Surface));
 }
 
-const URunDefinition* RunContent::Apply(ULevelBiome& Halls, const ULevelTileSet& GreySet, UClass* Boss)
+bool RunContent::Apply(ULevelBiome& Halls, const ULevelTileSet& GreySet, UClass* Boss)
 {
 	using namespace RunContentImpl;
 	UMaterial* Surface = MakeThemeMaterial();
@@ -346,7 +293,7 @@ const URunDefinition* RunContent::Apply(ULevelBiome& Halls, const ULevelTileSet&
 	if (!Enemy)
 	{
 		UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: no enemy class %s"), EnemyClass);
-		return nullptr;
+		return false;
 	}
 	const FStyles Styles = MakeArenaStyles(Grey, Enemy, Boss);
 	Halls.Theme = MakeTheme(TEXT("TestHalls"), Grey.Materials, FLinearColor(0.16f, 0.18f, 0.22f), FLinearColor(0.f, 0.75f, 0.9f), FLinearColor(0.85f, 0.92f, 1.f));
@@ -354,15 +301,7 @@ const URunDefinition* RunContent::Apply(ULevelBiome& Halls, const ULevelTileSet&
 	Halls.Rooms.BigArenaStyles = {Entry(Styles.Security, 2.f), Entry(Styles.Ritual, 1.f)};
 	Halls.Rooms.SmallArenaStyles = {Entry(Styles.Security, 1.f), Entry(Styles.Hellfire, 1.f)};
 	HudAssetPackages::Save(Halls);
-	const URunDefinition* Run = MakeRun(Halls, *MakeFoundry(Halls, Grey.Materials, Styles));
-	const TArray<FString> Problems = RunLevels::Validate(*Run);
-	for (const FString& Problem : Problems)
-	{
-		UE_LOG(LogTypicalShooter, Error, TEXT("ApplyLevelGenContent: run %s: %s"), *Run->GetName(), *Problem);
-	}
-	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyLevelGenContent: run %s: %d levels, validator: %s"), *Run->GetName(), Run->Levels.Num(),
-		Problems.IsEmpty() ? TEXT("ok") : TEXT("problems found"));
-	return Problems.IsEmpty() ? Run : nullptr;
+	return true;
 }
 
 #endif

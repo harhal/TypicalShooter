@@ -166,11 +166,14 @@ namespace LevelTilesContentImpl
 	}
 
 	/** Both biomes in style previews, a tile preview per tile of the set. */
-	bool MakeWorkshopMap(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome& Foundry)
+	bool MakeWorkshopMap(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome* Foundry)
 	{
 		UWorld* World = LevelGenContent::CreateMap(WorkshopPath, FVector::ZeroVector);
 		Spawn<ALevelStylePreview>(*World, FVector::ZeroVector, TEXT("StylePreview_TestHalls"))->Biome = &Halls;
-		Spawn<ALevelStylePreview>(*World, FoundryOffset, TEXT("StylePreview_Foundry"))->Biome = &Foundry;
+		if (Foundry)
+		{
+			Spawn<ALevelStylePreview>(*World, FoundryOffset, TEXT("StylePreview_Foundry"))->Biome = Foundry;
+		}
 		const TArray<TObjectPtr<const ULevelTile>> Tiles = Set.GetTiles();
 		for (int32 Index = 0; Index < Tiles.Num(); ++Index)
 		{
@@ -331,13 +334,17 @@ ULevelTileSet* LevelTilesContent::MakeGreyStyleSet(const ULevelTileSet& Base, co
 	return MakeStyleSet(Base, Path, StyleName, Kind);
 }
 
-bool LevelTilesContent::MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome& Foundry)
+bool LevelTilesContent::MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome* Foundry)
 {
 	using namespace LevelTilesContentImpl;
 	int32 Errors = 0;
 	LogIssues(Set, LevelTileValidation::CheckSet(Set), Errors);
-	for (const ULevelBiome* Biome : {&Halls, &Foundry})
+	for (const ULevelBiome* Biome : {&Halls, Foundry})
 	{
+		if (!Biome)
+		{
+			continue;
+		}
 		if (Biome->Theme)
 		{
 			LogIssues(*Biome->Theme, LevelTileValidation::CheckTheme(*Biome->Theme), Errors);

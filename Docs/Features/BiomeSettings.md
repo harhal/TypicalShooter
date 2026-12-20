@@ -387,7 +387,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `-run=ApplyEnemyContent`.
 
 ## Настройка контента
-- Биомы `DA_Biome_Test` / `DA_Biome_Foundry` (`/Game/LevelGen/Test`), `DA_Biome_Slums`; темы `DA_Theme_*`, стили
+- Биом `DA_Biome_Test` (`/Game/LevelGen/Test`; биомы забега — `/Game/Biomes`, см. [RunBiomes.md](RunBiomes.md)); темы `DA_Theme_*`, стили
   `DA_*Style_*`, наборы `DA_TileSet_*` — генерируются `-run=ApplyLevelGenContent` (`ApplyRunContent.cpp`, трущобы —
   `Private/LevelGen/Slums/`), руками не править: поменять код и перезапустить. Высоты арен: Security — высокая, Ritual —
   два слоя, Hellfire — один слой.

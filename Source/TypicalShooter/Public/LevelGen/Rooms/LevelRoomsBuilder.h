@@ -180,6 +180,8 @@ public:
 	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
 	/** Server: the main exit first, then the bonus elevators' exits. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
+	/** The style of Block, null if it has none (or no such block); exit lifts: the destination's (RunBiomes R8). */
+	const ULevelRoomStyle* GetRoomStyle(int32 Block) const;
 	/** Server: a puzzle per layout puzzle, by index (ArenaPuzzles); null where its reward room's wall became destructible
 	 *  instead (no slots, LevelGenerationRules A8). */
 	const TArray<TObjectPtr<AArenaPuzzle>>& GetPuzzles() const { return Puzzles; }
@@ -196,6 +198,8 @@ private:
 	AActor* SpawnPiece(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
 	/** A style per block by the level seed, on clients too: the pieces depend on it (Run R12, BiomeSettings R5). */
 	void PickRoomStyles();
+	/** Exit lift blocks in the elevator style of the biome their exit leads to (RunBiomes R8); none: their own. */
+	void ApplyExitLiftStyles();
 	/** Cores of the biome's styles' tile sets placed in the rooms by the level seed; they take their cells (B2, B5). */
 	void PlaceCores();
 	/** The placed cores as pieces, in their room's look; their spawn points go to SpawnPoints. */
@@ -247,8 +251,6 @@ private:
 	void ReportMissingTile(ELevelTileRole TileRole, const ULevelRoomStyle* Style, int32 States = 0);
 	/** Adds the spawn points of a spawned point tile / core to its block. */
 	void AddSpawnPoints(int32 Block, const AActor& Piece);
-	/** The style of Block, null if it has none (or no such block). */
-	const ULevelRoomStyle* GetRoomStyle(int32 Block) const;
 	/** The style of Block if it is an arena style. */
 	const ULevelArenaStyle* GetArenaStyle(int32 Block) const;
 	/** The style of the block the piece belongs to; a wall or doorway of a block without one takes the other side's. */
@@ -348,7 +350,19 @@ private:
 	void StartRun();
 	/** Next level parameters per exit (main, then bonus): from the next run level, else GetShuffledOptions. */
 	TArray<FLevelParams> GetExitOptions() const;
+	/** Per exit of the next run level: unvisited biomes, the main exit first (a repeat only if none is left for it). */
+	TArray<const ULevelBiome*> PickExitBiomes(const FRunLevel& Next, int32 ExitCount, FRandomStream& Random) const;
+	/** A run exit leading to no biome (none left for it) is broken: it never leaves the level (RunBiomes R9). */
+	void BreakIfLeadsNowhere(ALevelExit& Exit) const;
+	/** The option of exit ExitIndex (0 = main, then the bonus elevators) among Options. */
+	static const FLevelParams& GetExitOption(const TArray<FLevelParams>& Options, int32 ExitIndex);
+	/** Per exit: the biome GetExitOptions leads it to. */
+	TArray<TObjectPtr<const ULevelBiome>> MakeExitBiomes() const;
 	void FillRunBuildInfo();
+	/** The finale (RunBiomes R10): its arena's won fight completes the run. */
+	void SetUpFinale();
+	/** The finale arena's fight: the boss of the biome's lift style alone. */
+	TArray<struct FEnemyWave> MakeFinaleWaves() const;
 	/** Every exit of the run's last level completes the run. */
 	TArray<FLevelParams> MakeRunEndOptions(int32 ExitCount) const;
 	/** Server: broadcasts the run's end and starts a new run with the next run seed on its first level. */
@@ -454,9 +468,13 @@ private:
 	/** By block: world spawn points of its point tiles and core. */
 	TMap<int32, TArray<FTransform>> SpawnPoints;
 
-	/** By block (LevelRoomStyles::Pick). */
+	/** By block (LevelRoomStyles::Pick; exit lifts: ApplyExitLiftStyles). */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<const ULevelRoomStyle>> RoomStyles;
+
+	/** Per exit (main, then bonus): the biome it leads to (FLevelBuildInfo::ExitBiomes). */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<const ULevelBiome>> ExitBiomes;
 
 
 	/** By layout mechanism: the slot it stands in. */
@@ -469,6 +487,10 @@ private:
 	int32 AppliedBuildNumber = 0;
 	int32 RunSeed = 0;
 	int32 LevelNumber = 0;
+
+	/** Server: the biomes of this run's levels so far; exits never lead back to them (RunBiomes R9). */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<const ULevelBiome>> VisitedBiomes;
 	int32 DifficultyLevel = 1;
 	FSimpleMulticastDelegate RunCompleted;
 	int32 PendingExit = INDEX_NONE;

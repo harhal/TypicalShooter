@@ -188,6 +188,11 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 {
 	GENERATED_BODY()
 
+	/** The run's finale (RunBiomes R10): only the entrance and one big arena (BigArenaSize), its fight the boss of the
+	 *  biome's lift style, no exit; the other counts are ignored. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape")
+	bool bFinale = false;
+
 	/** Every layer is a hex of this radius around the origin. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 2))
 	int32 Radius = 5;

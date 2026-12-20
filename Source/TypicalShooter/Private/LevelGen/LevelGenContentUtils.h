@@ -98,9 +98,9 @@ namespace RunContent
 
 	/**
 	 * Over the test biome: the theme material, themes, the grey room styles (arena styles with grey box decor and their
-	 * encounters), a second biome and DA_Run_Default (Run R18). Returns the run, nullptr on failure.
+	 * encounters): the templates of the run's styles (RunBiomes R3). DA_Run_Default is made by -run=ApplyBiomesContent.
 	 */
-	const URunDefinition* Apply(ULevelBiome& Halls, const ULevelTileSet& GreySet, UClass* Boss);
+	bool Apply(ULevelBiome& Halls, const ULevelTileSet& GreySet, UClass* Boss);
 }
 
 namespace LevelTilesContent
@@ -126,13 +126,15 @@ namespace LevelTilesContent
 	/** MakeStyleSet for a grey style: Tiles/DA_TileSet_<StyleName without DA_>. */
 	ULevelTileSet* MakeGreyStyleSet(const ULevelTileSet& Base, const FString& StyleName, ELevelRoomKind Kind);
 
-	/** Checks of the set and the themes, the map Lvl_TileWorkshop: both biomes in previews, a tile preview per tile. */
-	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome& Foundry);
+	/** Checks of the set and the themes, the map Lvl_TileWorkshop: the biomes in previews (Foundry: the run's, if made
+	 *  already), a tile preview per tile. */
+	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome* Foundry);
 }
 
 namespace SlumsContent
 {
-	/** The slums biome (SlumsBiome R7): materials, style, tiles, DA_Biome_Slums, the run's first level, Lvl_SlumsWorkshop. */
+	/** The slums tiles (SlumsBiome R7): materials, theme, tiles and cores, Lvl_SlumsWorkshop. The run's Slums biome is
+	 *  made by -run=ApplyBiomesContent (RunBiomes). */
 	bool Apply();
 }
 
