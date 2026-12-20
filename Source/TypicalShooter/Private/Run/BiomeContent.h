@@ -12,6 +12,7 @@
 #include "UI/Style/HudAssetPackages.h"
 
 class ULevelTileSet;
+class URunDefinition;
 
 namespace BiomeContent
 {
@@ -44,6 +45,9 @@ namespace BiomeContent
 
 	/** DA_Run_Default (R5): the catalogue's levels (RunBiomeCatalogue::MakeLevels) over the biomes, DA_Layout_Default. */
 	bool MakeRun();
+
+	/** The run's finale (R10), only what is missing: Boardroom, DA_Layout_Finale, its boss BP_Boss_Finale. */
+	void MakeFinale(URunDefinition& Run);
 
 	/** Every style of the catalogue: its folder with prefabs, tiles, set and style asset. Returns false on errors. */
 	bool MakeStyles();

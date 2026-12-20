@@ -247,6 +247,11 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 
 void ALevelRoomsBuilder::SetUpExits()
 {
+	if (Rooms.bFinale)
+	{
+		SetUpFinale();
+		return;
+	}
 	const TArray<FLevelParams> Options = GetExitOptions();
 	SpawnExit(Layout.MainExit, GetExitOption(Options, 0));
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBonusElevators"));

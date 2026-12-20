@@ -208,8 +208,10 @@
   шахта выхода — тайлы лифта биома назначения) + проверка в `Run.Flow` после переезда на уровень 2
 - [x] 6. Выбор биома выходов без повторов, неисправные лифты (R9) — тесты: `TypicalShooter.RunBiomes.PickUnvisited`
   (чисто), `TypicalShooter.RunBiomes.BrokenExit` (голый мир: босс и награда есть, выход без биома не уезжает)
-- [ ] 7. Финал Boardroom: этап после последнего уровня, профиль раскладки, босс завершает забег (R10) — тесты:
-  `TypicalShooter.RunBiomes.FinaleLayout` (чисто: только вход и арена), PIE `TypicalShooter.RunBiomes.FinaleFlow`
+- [x] 7. Финал Boardroom: этап после последнего уровня, профиль раскладки, босс завершает забег (R10) — тесты:
+  `TypicalShooter.RunBiomes.FinaleLayout` (чисто: только вход и арена), `TypicalShooter.RunBiomes.FinaleRun` (голый мир;
+  вместо PIE `FinaleFlow`: путь до финала через 6 уровней в PIE долог, а бой арены уже покрыт `LevelRooms.Flow`),
+  контент — в `RunBiomes.MainRun`
 - [ ] 8. Руководство по ручному наполнению, README, CLAUDE.md (R11)
 
 ## Как устроено
@@ -251,6 +253,16 @@
   Если не осталось ни одного, главный выход всё же берёт биом с повтором (`PickBiomes`): путь вперёд не обрывается.
   Выход забега без биома (и не конец забега) — `SetBroken` (`BreakIfLeadsNowhere`): босс и награда бонусного лифта как обычно,
   табличка «OUT OF ORDER», выехать нельзя; лифт — в стиле своего биома (R8). Клиенту состояние приходит репликацией.
+- **Финал** (R10, [BiomeContentFinale.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentFinale.cpp)):
+  `URunDefinition::Finale` (`FRunLevel`; пусто = без финала) — уровень после последнего: `GetRunLevel(Levels.Num())`.
+  Все выходы последнего уровня ведут туда (`PickBiomes` с повтором, без неисправных; табличка — только имя биома).
+  Профиль `DA_Layout_Finale` с `FLevelRoomsParams::bFinale`: `LevelRooms::BuildFinalePlan` — вход и одна большая арена
+  (`BigArenaSize`) за дверью Arena прямо из шахты (`FLevelRoomLayout::bFinale` снимает правило «шахта — только к
+  коридору»), без выхода, наград, магазина и лифтов. Бой арены — одна волна из босса стиля лифта биома
+  (`MakeFinaleWaves`; у ExecutiveLift — `BP_Boss_Finale`, потомок `BP_Boss` с утроенным здоровьем, лежит в
+  `/Game/Biomes/Boardroom`); конец боя (`FightOver`) на следующем тике — `CompleteRun` и новый забег. Уровень финала —
+  последний + 5 (55). `ApplyBiomesContent` создаёт только недостающее: босса (и ставит его в ExecutiveLift), профиль,
+  `Finale` забега, если в нём нет биома.
 - **Папки биомов** ([BiomeContentBiomes.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentBiomes.cpp), после стилей):
   для 12 биомов и финала — `/Game/Biomes/<Biome>/DA_Biome_<Biome>` (имя, иконка-заглушка, лут `DA_LootTable_TestCrate`,
   стили по `GetBiomeStyles` с весами), `DA_Theme_<Biome>` (основной / акцентный цвет и тон света из каталога, свечение —
@@ -280,6 +292,12 @@ _Появится в итерации 5._
   в новый, бонусные никуда не ведут, Broken, `CanUse` ложно, босс и выход бонусного лифта на месте, стиль лифта своего биома
   (и на клиенте).
 - `TypicalShooter.Run.Build.ExitsFromNextLevel` обновлён под R9: в пуле третьего уровня один биом — его берёт главный выход.
+- `TypicalShooter.RunBiomes.FinaleLayout` — чисто: раскладка финала = вход + большая арена, одна дверь Arena, ничего
+  больше (10 сидов).
+- `TypicalShooter.RunBiomes.FinaleRun` — голый мир, забег из одного уровня + финал: все выходы ведут в финал, ни один
+  не сломан; в финале 2 блока, нет выходов, бой арены — один босс; конец боя завершает забег и начинает новый.
+- `TypicalShooter.RunBiomes.MainRun` дополнительно: у `DA_Run_Default` финал Boardroom после последнего уровня, профиль
+  с `bFinale`, босс — потомок `BP_Boss` с большим здоровьем.
 - `TypicalShooter.Run.Flow` дополнительно: главный выход уровня 1 — в стиле лифта биома назначения, вход уровня 2 — в том
   же стиле.
 - `TypicalShooter.ArenaPuzzles.Flow` теперь ждёт префабы триггеров из наборов стилей биома (у каждого стиля свои), а не

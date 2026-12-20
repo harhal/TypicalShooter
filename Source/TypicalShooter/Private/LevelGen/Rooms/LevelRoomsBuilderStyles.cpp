@@ -7,6 +7,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelArenaWaves.h"
+#include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
@@ -44,6 +45,11 @@ void ALevelRoomsBuilder::ApplyArenaStyle(ALevelArena& Arena, const int32 Block, 
 	// Null for a corridor hosting a puzzle: no fight there (BiomeSettings R6b).
 	const ULevelArenaStyle* ArenaStyle = GetArenaStyle(Block);
 	Arena.Style = ArenaStyle;
+	if (Rooms.bFinale && GetBossClass())
+	{
+		Arena.Waves = MakeFinaleWaves();
+		return;
+	}
 	if (!ArenaStyle || !ArenaStyle->Encounter)
 	{
 		return;

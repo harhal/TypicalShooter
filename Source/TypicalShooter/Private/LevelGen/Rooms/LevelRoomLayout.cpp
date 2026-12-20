@@ -281,7 +281,7 @@ namespace LevelRooms
 		const FLevelCell Other = LevelCells::GetNeighbor(Cell, Dir);
 		const bool bOnStairs = !LevelCells::IsVertical(Dir)
 			&& (Layout.IsStairCell(Cell) || Layout.IsStairCell(Other) || Layout.IsRampCell(Cell) || Layout.IsRampCell(Other));
-		if (bPairTaken || bOnStairs || (!bBroken && !CanConnect(Layout.Blocks[BlockA], Layout.Blocks[BlockB], Dir)) || (bBroken && LevelCells::IsVertical(Dir)))
+		if (bPairTaken || bOnStairs || (!bBroken && !Layout.bFinale && !CanConnect(Layout.Blocks[BlockA], Layout.Blocks[BlockB], Dir)) || (bBroken && LevelCells::IsVertical(Dir)))
 		{
 			return INDEX_NONE;
 		}
@@ -296,7 +296,7 @@ namespace LevelRooms
 		Probe.Kind = Kind;
 		for (const FDoorSpot& Spot : FindDoorSpots(Layout, Anchor, Dirs, Random, OnlyFace, OnlyLayer))
 		{
-			if (!CanConnect(Layout.Blocks[Anchor], Probe, Spot.Dir))
+			if (!Layout.bFinale && !CanConnect(Layout.Blocks[Anchor], Probe, Spot.Dir))
 			{
 				continue;
 			}

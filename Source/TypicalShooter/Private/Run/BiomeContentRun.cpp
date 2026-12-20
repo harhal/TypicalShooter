@@ -44,6 +44,10 @@ bool BiomeContent::MakeRun()
 		Run->Levels = RunBiomeCatalogue::MakeLevels(LoadBiome, LoadOrCreateProfile());
 		HudAssetPackages::Save(*Run);
 	}
+	if (Run)
+	{
+		MakeFinale(*Run);
+	}
 	const TArray<FString> Problems = Run ? RunLevels::Validate(*Run) : TArray<FString>{TEXT("no run")};
 	for (const FString& Problem : Problems)
 	{
