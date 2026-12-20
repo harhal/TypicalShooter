@@ -197,7 +197,7 @@
   `TypicalShooter.RunBiomes.LevelPools`
 - [x] 2. Коммандлет `ApplyBiomesContent`: «создать, если нет» (R4), папки стилей: префабы, тайлы, набор, ассет стиля (R3) —
   тест: `TypicalShooter.RunBiomes.StyleAssets` (после коммандлета) + ручная проверка повторного запуска
-- [ ] 3. Темы и ассеты биомов, валидация (R3, R7) — тест: `TypicalShooter.RunBiomes.BiomesValid`
+- [x] 3. Темы и ассеты биомов, валидация (R3, R7) — тест: `TypicalShooter.RunBiomes.BiomesValid`
 - [ ] 4. Полный забег в `DA_Run_Default`, Slums и Foundry по каталогу, тесты на прежние биомы (R5, R6) — тесты:
   `TypicalShooter.RunBiomes.MainRun`, PIE `TypicalShooter.RunBiomes.Flow` (первый уровень `Lvl_Rooms` — биом яруса 1)
 - [ ] 5. Выходные лифты в стиле лифта биома назначения (R8) — тест: `TypicalShooter.RunBiomes.ExitLiftStyle` (голый мир:
@@ -230,6 +230,10 @@
 - «Создать, если нет» (R4, [BiomeContentAssets.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentAssets.cpp)):
   `BiomeContent::LoadOrCreate` / `LoadOrCreateChildPrefab` только загружают ассет, пакет которого есть, и ничего в нём не
   пишут. Повторный запуск не меняет ни одного файла; удалённый ассет создаётся заново (стиль — с тем набором, что есть).
+- **Папки биомов** ([BiomeContentBiomes.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentBiomes.cpp), после стилей):
+  для 12 биомов и финала — `/Game/Biomes/<Biome>/DA_Biome_<Biome>` (имя, иконка-заглушка, лут `DA_LootTable_TestCrate`,
+  стили по `GetBiomeStyles` с весами), `DA_Theme_<Biome>` (основной / акцентный цвет и тон света из каталога, свечение —
+  чёрное) и `Materials/MI_<Biome>_Surface` — инстанс `M_LevelTheme` без своих параметров: место для текстур биома.
 
 ## Настройка контента
 _Появится в итерации 5._
@@ -242,7 +246,10 @@ _Появится в итерации 5._
 - `TypicalShooter.RunBiomes.StyleAssets` — контент (после `-run=ApplyBiomesContent`): у каждого стиля каталога есть ассет
   нужного класса в своей папке, набор в ней же с полом; собственные тайлы / слоты — в `Tiles/`, их префабы — блупринты из
   `Prefabs/`; у арены энкаунтер, высота из каталога и тайл спавна, у лифта босс и тайл выхода, у магазина тайл витрины.
-- Ручная проверка R4 (2026-12-20): второй запуск коммандлета — ни один файл в `Content/RoomStyles` не изменился.
+- `TypicalShooter.RunBiomes.BiomesValid` — контент: у каждого биома и финала ассет в своей папке с именем, иконкой, лутом,
+  темой (цвета каталога, материал — инстанс `M_LevelTheme` в `Materials/`) и стилями по каталогу с весами; `CheckBiome`,
+  `CheckStyle` всех его стилей и `CheckTheme` — без ошибок (R7).
+- Ручная проверка R4 (2026-12-20): второй запуск коммандлета — ни один файл в `Content/RoomStyles` и `Content/Biomes` не изменился.
 
 ## Ограничения и грабли
 

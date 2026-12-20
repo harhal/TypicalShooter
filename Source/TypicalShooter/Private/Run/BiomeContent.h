@@ -1,4 +1,4 @@
-// Content of the run's biomes (RunBiomes R3, R4), made by -run=ApplyLevelGenContent [-BiomesOnly]: a folder per room
+// Content of the run's biomes (RunBiomes R3, R4), made by -run=ApplyBiomesContent: a folder per room
 // style (Content/RoomStyles/<Kind>/<Style>) and per biome (Content/Biomes/<Biome>). Every asset is made only when its
 // package does not exist yet: what is there is loaded and left as it is, so hand edits stay.
 
@@ -33,6 +33,14 @@ namespace BiomeContent
 	FString GetStyleAssetName(const RunBiomeCatalogue::FStyle& Style);
 	/** The package of the style asset. */
 	FString GetStylePath(const RunBiomeCatalogue::FStyle& Style);
+
+	/** /Game/Biomes/<Name>. */
+	FString GetBiomeFolder(const RunBiomeCatalogue::FBiome& Biome);
+	/** /Game/Biomes/<Name>/DA_Biome_<Name>. */
+	FString GetBiomePath(const RunBiomeCatalogue::FBiome& Biome);
+
+	/** Every biome of the catalogue and the finale: DA_Biome_, DA_Theme_, Materials/MI_<Name>_Surface. Run after MakeStyles. */
+	bool MakeBiomes();
 
 	/** Every style of the catalogue: its folder with prefabs, tiles, set and style asset. Returns false on errors. */
 	bool MakeStyles();

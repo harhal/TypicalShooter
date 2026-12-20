@@ -1,6 +1,7 @@
 // Editor commandlet that makes the run's biome content once (RunBiomes R3, R4), after -run=ApplyLevelGenContent:
 //   UnrealEditor-Cmd.exe <uproject> -run=ApplyBiomesContent -unattended -nopause
-// A folder per room style of RunBiomeCatalogue under /Game/RoomStyles; assets that exist are left as they are.
+// A folder per room style of RunBiomeCatalogue under /Game/RoomStyles and per biome under /Game/Biomes; assets that
+// exist are left as they are.
 
 #pragma once
 

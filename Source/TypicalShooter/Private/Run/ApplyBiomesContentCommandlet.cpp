@@ -6,7 +6,9 @@
 
 int32 UApplyBiomesContentCommandlet::Main(const FString& Params)
 {
-	return BiomeContent::MakeStyles() ? 0 : 1;
+	const bool bStyles = BiomeContent::MakeStyles();
+	const bool bBiomes = bStyles && BiomeContent::MakeBiomes();
+	return bBiomes ? 0 : 1;
 }
 
 #else
