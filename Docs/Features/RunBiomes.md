@@ -167,11 +167,14 @@
 - R5. Существующее переписывается (решение 2026-12-20: контент пока незначителен):
   - `DA_Run_Default` — полный забег по R2 из 12 биомов, профиль раскладки `DA_Layout_Default`, проходит
     `RunLevels::Validate`; его играет `Lvl_Rooms`. `ApplyRunContent` и шаг трущоб больше не пишут забег;
-  - `DA_Biome_Slums` — по каталогу, как остальные (тема и тайлы трущоб остаются за шагом трущоб; коридор Slums
-    начинается с готовых тайлов пака, копии арен Security / Ritual / Hellfire уходят);
-  - тестовый `DA_Biome_Foundry` заменяется настоящим Foundry; `DA_Biome_Test` (Test Halls) остаётся тестовым, вне забега;
-  - PIE-тесты на `Lvl_Rooms`, которым нужен прежний набор биомов, переводятся на тестовый забег (поведение меняется
-    намеренно — сначала обновляется тест).
+  - `DA_Biome_Slums` — по каталогу, как остальные (`/Game/Biomes/Slums`; коридор Slums начинается с готовых тайлов пака).
+    Легаси удалено (решение 2026-12-20: не переносить, почистить): прежний `/Game/LevelGen/Slums/DA_Biome_Slums`, копии
+    стилей `Slums/Styles/*_Slums` и их наборы `DA_TileSet_Slums_<стиль>`. Шаг трущоб делает только материалы, тему, тайлы,
+    ядра и `Lvl_SlumsWorkshop`; ядра трущоб в стили забега не переносятся (останутся для ручного наполнения);
+  - тестовый `DA_Biome_Foundry` и `DA_Theme_Foundry` удалены, мастерская тайлов и тесты берут настоящий Foundry;
+    `DA_Biome_Test` (Test Halls) остаётся тестовым, вне забега, его серые стили — шаблоны стилей забега;
+  - PIE-тесты на `Lvl_Rooms` играют новый забег (на прежний набор биомов ни один не завязан); `Run.SlumsFirstLevel`
+    удалён — его заменяет `RunBiomes.MainRun`.
 - R6. Биомы, стили и забег создаются один раз (R4) и дальше правятся вручную; заново создаётся только удалённое.
 - R7. Все новые биомы и стили проходят валидацию тайлов (`LevelTileValidation::CheckBiome` без ошибок).
 - R8. Выходные лифты (главный и бонусные блоки, их тайлы и выход) строятся в стиле лифта биома назначения, вход — в
@@ -198,10 +201,11 @@
 - [x] 2. Коммандлет `ApplyBiomesContent`: «создать, если нет» (R4), папки стилей: префабы, тайлы, набор, ассет стиля (R3) —
   тест: `TypicalShooter.RunBiomes.StyleAssets` (после коммандлета) + ручная проверка повторного запуска
 - [x] 3. Темы и ассеты биомов, валидация (R3, R7) — тест: `TypicalShooter.RunBiomes.BiomesValid`
-- [ ] 4. Полный забег в `DA_Run_Default`, Slums и Foundry по каталогу, тесты на прежние биомы (R5, R6) — тесты:
-  `TypicalShooter.RunBiomes.MainRun`, PIE `TypicalShooter.RunBiomes.Flow` (первый уровень `Lvl_Rooms` — биом яруса 1)
+- [x] 4. Полный забег в `DA_Run_Default`, Slums и Foundry по каталогу, чистка легаси (R5, R6) — тест:
+  `TypicalShooter.RunBiomes.MainRun`; PIE — существующие `Run.Flow`, `LevelRooms.Flow` и др. на `Lvl_Rooms` (отдельный
+  `RunBiomes.Flow` не понадобился: они уже играют новый забег)
 - [ ] 5. Выходные лифты в стиле лифта биома назначения (R8) — тест: `TypicalShooter.RunBiomes.ExitLiftStyle` (голый мир:
-  шахта выхода — тайлы лифта биома назначения) + проверка в `RunBiomes.Flow` после переезда на уровень 2
+  шахта выхода — тайлы лифта биома назначения) + проверка в `Run.Flow` после переезда на уровень 2
 - [ ] 6. Выбор биома выходов без повторов, неисправные лифты (R9) — тесты: `TypicalShooter.RunBiomes.PickUnvisited`
   (чисто), `TypicalShooter.RunBiomes.BrokenExit` (голый мир: босс и награда есть, выход без биома не уезжает)
 - [ ] 7. Финал Boardroom: этап после последнего уровня, профиль раскладки, босс завершает забег (R10) — тесты:
@@ -222,14 +226,18 @@
 - **Папки стилей**: `UnrealEditor-Cmd <uproject> -run=ApplyBiomesContent` (после `-run=ApplyLevelGenContent`;
   [BiomeContent.cpp](../../Source/TypicalShooter/Private/Run/BiomeContent.cpp)) для каждого стиля каталога копирует серый стиль
   своего вида из `/Game/LevelGen/Run` (коридор — `DA_CorridorStyle_Grey`, арена — `DA_ArenaStyle_<бой>`, магазин —
-  `Market`, наградная — `Vault`, лифт — `DA_ElevatorStyle_Grey`; коридор Slums — набор трущоб
-  `DA_TileSet_Slums_CorridorStyle_Grey`): ассет стиля того же класса (энкаунтер, точки спавна, босс, цены, материалы — как у
+  `Market`, наградная — `Vault`, лифт — `DA_ElevatorStyle_Grey`; тайлы коридора Slums сделаны один раз из набора трущоб,
+  их префабы — наследники кусков пака): ассет стиля того же класса (энкаунтер, точки спавна, босс, цены, материалы — как у
   серого; высота большой арены — из каталога), набор `DA_TileSet_<Style>` с теми же ролями и весами, где каждый тайл и объект
   слота — своя копия `Tiles/DA_Tile_<Style>_<Piece>` / `DA_Slot_<Style>_<Piece>` с префабом `Prefabs/BP_<Style>_<Piece>` —
   блупринтом-наследником серого куска (C++-класса или `BP_GreyRoom_*`). Ядра и структуры остаются общими серыми.
 - «Создать, если нет» (R4, [BiomeContentAssets.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentAssets.cpp)):
   `BiomeContent::LoadOrCreate` / `LoadOrCreateChildPrefab` только загружают ассет, пакет которого есть, и ничего в нём не
   пишут. Повторный запуск не меняет ни одного файла; удалённый ассет создаётся заново (стиль — с тем набором, что есть).
+- **Забег** ([BiomeContentRun.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentRun.cpp), после биомов):
+  `DA_Run_Default` = `MakeLevels` над ассетами биомов с профилем `DA_Layout_Default`, один раз; затем `RunLevels::Validate`
+  (ошибки — в лог, код выхода 1). `-run=ApplyLevelGenContent` ставит его в `Lvl_Rooms`, если он уже есть — после первого
+  `ApplyBiomesContent` запустить `ApplyLevelGenContent` ещё раз. `ApplyRunContent` пишет только серые стили Test Halls.
 - **Папки биомов** ([BiomeContentBiomes.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentBiomes.cpp), после стилей):
   для 12 биомов и финала — `/Game/Biomes/<Biome>/DA_Biome_<Biome>` (имя, иконка-заглушка, лут `DA_LootTable_TestCrate`,
   стили по `GetBiomeStyles` с весами), `DA_Theme_<Biome>` (основной / акцентный цвет и тон света из каталога, свечение —
@@ -249,6 +257,10 @@ _Появится в итерации 5._
 - `TypicalShooter.RunBiomes.BiomesValid` — контент: у каждого биома и финала ассет в своей папке с именем, иконкой, лутом,
   темой (цвета каталога, материал — инстанс `M_LevelTheme` в `Materials/`) и стилями по каталогу с весами; `CheckBiome`,
   `CheckStyle` всех его стилей и `CheckTheme` — без ошибок (R7).
+- `TypicalShooter.RunBiomes.MainRun` — контент: `DA_Run_Default` проходит `Validate`, его уровни = `MakeLevels` над
+  ассетами `/Game/Biomes` (уровни, биомы, веса, профиль), `Lvl_Rooms` играет его.
+- `TypicalShooter.ArenaPuzzles.Flow` теперь ждёт префабы триггеров из наборов стилей биома (у каждого стиля свои), а не
+  из первого стиля большой арены; `TileOccupancy.NoOverlap` и `LevelTileEditor.Screenshots` берут биомы из `/Game/Biomes`.
 - Ручная проверка R4 (2026-12-20): второй запуск коммандлета — ни один файл в `Content/RoomStyles` и `Content/Biomes` не изменился.
 
 ## Ограничения и грабли

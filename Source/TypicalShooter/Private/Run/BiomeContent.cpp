@@ -18,7 +18,6 @@ namespace BiomeContentImpl
 	using namespace RunBiomeCatalogue;
 
 	const TCHAR* GreyStyles = TEXT("/Game/LevelGen/Run");
-	const TCHAR* SlumsTiles = TEXT("/Game/LevelGen/Slums/Tiles");
 
 	template <typename T>
 	T* LoadAsset(const FString& PackagePath)
@@ -50,19 +49,6 @@ namespace BiomeContentImpl
 		}
 	}
 
-	/** The set the style's set starts from: the grey style's, the slums corridor from the pack's tiles (R5). */
-	const ULevelTileSet* GetBaseSet(const FStyle& Style, const ULevelRoomStyle& Grey)
-	{
-		if (Style.Kind == EStyleKind::Corridor && Style.Name == TEXT("Slums"))
-		{
-			if (const ULevelTileSet* Slums = LoadAsset<ULevelTileSet>(FString(SlumsTiles) / TEXT("DA_TileSet_Slums_CorridorStyle_Grey")))
-			{
-				return Slums;
-			}
-		}
-		return Grey.TileSet;
-	}
-
 	/** Copies every property of Source into Target (same class). */
 	void CopyProperties(const UObject& Source, UObject& Target)
 	{
@@ -75,12 +61,11 @@ namespace BiomeContentImpl
 		}
 	}
 
-	/** The part of a grey asset's name that names the piece: DA_Tile_Slums_Wall → Wall. */
+	/** The part of a grey asset's name that names the piece: DA_Tile_Wall → Wall. */
 	FString GetPieceName(const UObject& Source, const TCHAR* Prefix)
 	{
 		FString Name = Source.GetName();
 		Name.RemoveFromStart(Prefix);
-		Name.RemoveFromStart(TEXT("Slums_"));
 		return Name;
 	}
 
@@ -144,7 +129,7 @@ namespace BiomeContentImpl
 	bool MakeStyle(const FStyle& Style)
 	{
 		const ULevelRoomStyle* Grey = LoadAsset<ULevelRoomStyle>(FString(GreyStyles) / GetGreyStyleName(Style));
-		const ULevelTileSet* Base = Grey ? GetBaseSet(Style, *Grey) : nullptr;
+		const ULevelTileSet* Base = Grey ? Grey->TileSet.Get() : nullptr;
 		if (!Base)
 		{
 			UE_LOG(LogTypicalShooter, Error, TEXT("ApplyBiomesContent: %s: no grey style %s or its set"), *Style.Name, *GetGreyStyleName(Style));

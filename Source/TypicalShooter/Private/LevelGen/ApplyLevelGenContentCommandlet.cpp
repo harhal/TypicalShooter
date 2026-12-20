@@ -19,6 +19,7 @@
 #include "GameFramework/PlayerStart.h"
 #include "Kismet2/KismetEditorUtilities.h"
 #include "LevelGen/LevelBiome.h"
+#include "Run/RunDefinition.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Misc/PackageName.h"
@@ -29,6 +30,8 @@
 
 namespace LevelGenContent
 {
+	const TCHAR* FoundryPath = TEXT("/Game/Biomes/Foundry/DA_Biome_Foundry.DA_Biome_Foundry");
+	const TCHAR* RunPath = TEXT("/Game/LevelGen/Run/DA_Run_Default.DA_Run_Default");
 	const TCHAR* LootTablePath = TEXT("/Game/Inventory/Loot/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
 	/** Navmesh bounds around the builder: wide enough for a level of radius 8, high enough for the levels. */
 	const FVector NavBoundsSize(16000.0, 16000.0, 4000.0);
@@ -175,19 +178,21 @@ int32 UApplyLevelGenContentCommandlet::Main(const FString& Params)
 {
 	if (FParse::Param(*Params, TEXT("SlumsOnly")))
 	{
-		// Only the slums biome, over the grey content already applied.
+		// Only the slums tiles, over the grey content already applied.
 		return SlumsContent::Apply() ? 0 : 1;
 	}
 	ULevelBiome* Biome = LevelGenContent::MakeBiome();
 	FLevelGreyPieces Pieces = LevelRoomsContent::MakePieces();
 	Pieces.PuzzlePieces = RunContent::MakePuzzlePrefabs();
 	const ULevelTileSet* GreySet = LevelTilesContent::MakeGreySet(Pieces);
-	const URunDefinition* Run = RunContent::Apply(*Biome, *GreySet, Pieces.Boss);
-	const ULevelBiome* Foundry = Run ? LoadObject<ULevelBiome>(nullptr, TEXT("/Game/LevelGen/Test/DA_Biome_Foundry.DA_Biome_Foundry")) : nullptr;
-	const bool bTiles = Foundry && LevelTilesContent::MakeWorkshop(*GreySet, *Biome, *Foundry);
+	const bool bStyles = RunContent::Apply(*Biome, *GreySet, Pieces.Boss);
+	// The run's biomes and DA_Run_Default come from -run=ApplyBiomesContent (RunBiomes R5): used if made already.
+	const ULevelBiome* Foundry = LoadObject<ULevelBiome>(nullptr, LevelGenContent::FoundryPath);
+	const URunDefinition* Run = LoadObject<URunDefinition>(nullptr, LevelGenContent::RunPath);
+	const bool bTiles = bStyles && LevelTilesContent::MakeWorkshop(*GreySet, *Biome, Foundry);
 	const bool bRooms = LevelRoomsContent::MakeMap(*Biome, Run);
 	const bool bSlums = bTiles && SlumsContent::Apply();
-	return Run && bTiles && bRooms && bSlums ? 0 : 1;
+	return bTiles && bRooms && bSlums ? 0 : 1;
 }
 
 #else

@@ -8,7 +8,8 @@ int32 UApplyBiomesContentCommandlet::Main(const FString& Params)
 {
 	const bool bStyles = BiomeContent::MakeStyles();
 	const bool bBiomes = bStyles && BiomeContent::MakeBiomes();
-	return bBiomes ? 0 : 1;
+	const bool bRun = bBiomes && BiomeContent::MakeRun();
+	return bRun ? 0 : 1;
 }
 
 #else

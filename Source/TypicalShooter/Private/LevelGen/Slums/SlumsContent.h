@@ -66,12 +66,6 @@ namespace SlumsContent
 	/** Room cores: kiosk, garage stash, workshop, junkyard, sewer outfall — the grey cores dressed (SlumsBiome R5). */
 	void AddCoreTiles(TArray<TObjectPtr<const ULevelTile>>& Tiles);
 
-	/** DA_Biome_Slums: the test halls' room styles copied into the slums tiles and materials, the slums theme. */
-	ULevelBiome* MakeBiome(const ULevelTileSet& Set, const ULevelTheme& Theme, const FMaterials& Materials);
-
-	/** DA_Run_Default: the first level in the slums only, the slums among the biomes of the others. */
-	bool PutIntoRun(const ULevelBiome& Biome);
-
 	/** Lvl_SlumsWorkshop: a style preview of the set and a tile preview per tile; errors counted. */
 	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelTheme& Theme, int32& Errors);
 }

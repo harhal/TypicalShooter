@@ -4,8 +4,8 @@
 // - /Game/LevelGen/Test/DA_Biome_Test: name, loot (DA_LootTable_TestCrate, junk for the shop);
 // - layered levels (LevelRooms, ApplyLevelRoomsContent.cpp): BP_GreyRoom_* pieces, DA_Biome_Test.Rooms (arena waves,
 //   the BP_Boss stub) and /Game/LevelGen/Lvl_Rooms with an ALevelRoomsBuilder;
-// - arena puzzles (ApplyArenaPuzzlesContent.cpp) and the run (Private/Run/ApplyRunContent.cpp: DA_Run_Default, the
-//   Foundry biome, arena styles, their encounters DA_Encounter_*).
+// - arena puzzles (ApplyArenaPuzzlesContent.cpp) and the grey room styles (Private/Run/ApplyRunContent.cpp: arena styles,
+//   their encounters DA_Encounter_*). Lvl_Rooms plays DA_Run_Default of -run=ApplyBiomesContent, if made already.
 
 #pragma once
 

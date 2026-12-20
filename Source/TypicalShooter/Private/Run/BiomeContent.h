@@ -42,6 +42,9 @@ namespace BiomeContent
 	/** Every biome of the catalogue and the finale: DA_Biome_, DA_Theme_, Materials/MI_<Name>_Surface. Run after MakeStyles. */
 	bool MakeBiomes();
 
+	/** DA_Run_Default (R5): the catalogue's levels (RunBiomeCatalogue::MakeLevels) over the biomes, DA_Layout_Default. */
+	bool MakeRun();
+
 	/** Every style of the catalogue: its folder with prefabs, tiles, set and style asset. Returns false on errors. */
 	bool MakeStyles();
 

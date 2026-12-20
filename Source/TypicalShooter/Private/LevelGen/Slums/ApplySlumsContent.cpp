@@ -81,15 +81,9 @@ bool SlumsContent::Apply()
 	// Theme colours on kit-textured materials only: a warning there means a colour is lost.
 	LogIssues(*Theme, LevelTileValidation::CheckTheme(*Theme), Errors);
 	LogIssues(*Set, LevelTileValidation::CheckSet(*Set), Errors);
-	const ULevelBiome* Biome = MakeBiome(*Set, *Theme, Materials);
-	if (Biome)
-	{
-		LogIssues(*Biome, LevelTileValidation::CheckBiome(*Biome), Errors);
-	}
-	const bool bRun = Biome && PutIntoRun(*Biome);
 	const bool bWorkshop = MakeWorkshop(*Set, *Theme, Errors);
 	UE_LOG(LogTypicalShooter, Display, TEXT("ApplyLevelGenContent: slums: %d tiles in %s, %d errors"), Set->GetTiles().Num(), *Set->GetName(), Errors);
-	return bRun && bWorkshop && Errors == 0;
+	return bWorkshop && Errors == 0;
 }
 
 #endif
