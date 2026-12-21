@@ -47,6 +47,7 @@ bool FGameLoopStationScreenTest::RunTest(const FString& Parameters)
 
 	Screens->Open(Station);
 	TestTrue(TEXT("Opened"), Screens->IsOpen());
+	TestTrue(TEXT("Open: the player stands still, like in the inventory"), Controller->IsMoveInputIgnored() && Controller->IsLookInputIgnored());
 	TestEqual(TEXT("Opened station"), Screens->GetOpenedStation(), Station);
 	TestTrue(TEXT("In reach"), Screens->IsInReach());
 	F.Tick(0.1f);
@@ -55,11 +56,14 @@ bool FGameLoopStationScreenTest::RunTest(const FString& Parameters)
 	Pawn->SetActorLocation(FVector(5000.f, 0.f, 0.f));
 	F.Tick(0.1f);
 	TestFalse(TEXT("Out of reach closes it"), Screens->IsOpen());
+	TestFalse(TEXT("Closed: the player moves again"), Controller->IsMoveInputIgnored() || Controller->IsLookInputIgnored());
 
 	Pawn->SetActorLocation(FVector::ZeroVector);
 	Screens->Open(Station);
+	Screens->Open(Station);
 	Screens->Close();
 	TestFalse(TEXT("Close"), Screens->IsOpen());
+	TestFalse(TEXT("Reopening keeps the input balanced"), Controller->IsMoveInputIgnored());
 	Screens->Open(nullptr);
 	TestFalse(TEXT("No station: nothing opens"), Screens->IsOpen());
 	return true;

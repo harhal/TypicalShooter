@@ -1,12 +1,11 @@
 #include "GameLoop/LobbyStationScreenComponent.h"
 
-#include "EnhancedInputSubsystems.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameLoop/LobbyStation.h"
-#include "Input/GameInputDefinitions.h"
+#include "GameLoop/ModalScreenInput.h"
 #include "Meta/MetaProgressSubsystem.h"
 #include "TypicalShooter.h"
 #include "UI/Slate/StationScreen.h"
@@ -104,25 +103,7 @@ void ULobbyStationScreenComponent::HideScreen()
 
 void ULobbyStationScreenComponent::SetDialogInput(const bool bEnabled)
 {
-	const APlayerController* Controller = Cast<APlayerController>(GetOwner());
-	UEnhancedInputLocalPlayerSubsystem* Input = Controller
-		? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Controller->GetLocalPlayer()) : nullptr;
-	if (!Input)
-	{
-		return;
-	}
-	if (!DialogIMC)
-	{
-		DialogIMC = GameInput::LoadContext(EGameInputContext::Dialog);
-	}
-	if (DialogIMC && bEnabled)
-	{
-		Input->AddMappingContext(DialogIMC, DialogIMCPriority);
-	}
-	else if (DialogIMC)
-	{
-		Input->RemoveMappingContext(DialogIMC);
-	}
+	ModalScreenInput::Set(Cast<APlayerController>(GetOwner()), DialogIMC, DialogIMCPriority, bEnabled);
 }
 
 void ULobbyStationScreenComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)

@@ -12,9 +12,11 @@ void UPawnHudWidget::ReleaseSlateResources(const bool bReleaseChildren)
 		if (ATypicalShooterPlayerController* ShooterPlayer = Cast<ATypicalShooterPlayerController>(Player))
 		{
 			ShooterPlayer->GetInventoryOpenedChangedDelegate().Remove(InventoryOpenedHandle);
+			ShooterPlayer->GetScreenOpenChangedDelegate().Remove(ScreenOpenHandle);
 		}
 	}
 	InventoryOpenedHandle.Reset();
+	ScreenOpenHandle.Reset();
 	FollowedPlayer.Reset();
 }
 
@@ -31,20 +33,22 @@ void UPawnHudWidget::FollowOwningPawn()
 	{
 		InventoryOpenedHandle = ShooterPlayer->GetInventoryOpenedChangedDelegate().AddUObject(this, &UPawnHudWidget::HandleInventoryOpened);
 		HandleInventoryOpened(ShooterPlayer->IsInventoryOpened());
+		ScreenOpenHandle = ShooterPlayer->GetScreenOpenChangedDelegate().AddUObject(this, &UPawnHudWidget::HandleScreenOpen);
+		HandleScreenOpen(ShooterPlayer->IsScreenOpen());
 	}
 }
 
-void UPawnHudWidget::HandleInventoryOpened(const bool bOpened)
+void UPawnHudWidget::HandleScreenOpen(const bool bOpen)
 {
-	if (bOpened && !VisibilityBeforeInventory)
+	if (bOpen && !VisibilityBeforeScreen)
 	{
-		VisibilityBeforeInventory = GetVisibility();
+		VisibilityBeforeScreen = GetVisibility();
 		SetVisibility(ESlateVisibility::Collapsed);
 	}
-	else if (!bOpened && VisibilityBeforeInventory)
+	else if (!bOpen && VisibilityBeforeScreen)
 	{
-		SetVisibility(*VisibilityBeforeInventory);
-		VisibilityBeforeInventory.Reset();
+		SetVisibility(*VisibilityBeforeScreen);
+		VisibilityBeforeScreen.Reset();
 	}
 }
 

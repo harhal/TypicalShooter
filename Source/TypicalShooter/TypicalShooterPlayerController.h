@@ -27,6 +27,7 @@ class SWidget;
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnOpenedItemsContainerChanged, AItemsContainer*);
 /** The inventory screen opened (true) or closed (false). */
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnInventoryOpenedChanged, bool);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnScreenOpenChanged, bool);
 struct FInputActionValue;
 
 UCLASS(abstract, config="Game")
@@ -102,7 +103,18 @@ public:
 	/** The key bindings panel while the screen is open. */
 	TSharedPtr<SKeyBindingsPanel> GetKeyBindingsPanel() const { return KeyBindingsPanel; }
 
-	/** A screen (inventory, key bindings, pause menu) has the input: gameplay keys such as attacks are ignored. */
+	/** A screen covers the game (inventory, lobby station, pause menu): the combat HUD, crosshair, interaction list and
+	 *  target outline hide (GameLoop R4, R17). */
+	bool IsScreenOpen() const;
+
+	/** IsScreenOpen changed; local player only. */
+	FOnScreenOpenChanged& GetScreenOpenChangedDelegate() { return ScreenOpenChanged; }
+
+	/** A screen opened / closed: input mode and the screen delegate (the screens' components call it). */
+	void RefreshScreens();
+
+	/** A screen (inventory, key bindings, pause menu, lobby station) has the input: gameplay keys such as attacks are
+	 *  ignored. */
 	bool IsGameInputBlocked() const;
 
 	/** Closes only the container part of the inventory screen. */
@@ -299,4 +311,8 @@ private:
 	TWeakObjectPtr<AItemsContainer> OpenedContainer;
 	bool bContainerOpened = false;
 	bool bInventoryOpened = false;
+	void UpdateScreenOpen();
+	/** IsScreenOpen as last broadcast. */
+	bool bScreenOpen = false;
+	FOnScreenOpenChanged ScreenOpenChanged;
 };

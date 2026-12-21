@@ -1,5 +1,6 @@
 // Base of the combat HUD widgets (MVP): follows the owning player's pawn and hands it to the subclass, which points its
-// presenter at the model found on the pawn (FindModel). Hidden while the inventory screen is open (InventoryUI R-S5). No owning player (e.g. a widget made in a test) = no pawn.
+// presenter at the model found on the pawn (FindModel). Hidden while a screen covers the game (inventory, InventoryUI R-S5;
+// lobby station, pause menu, GameLoop R4 / R17). No owning player (e.g. a widget made in a test) = no pawn.
 
 #pragma once
 
@@ -24,7 +25,11 @@ protected:
 	virtual void HandlePawnChanged(APawn* Pawn) {}
 
 	/** The inventory screen of the owning player opened / closed; also called once when the player is found. */
-	virtual void HandleInventoryOpened(bool bOpened);
+	virtual void HandleInventoryOpened(bool bOpened) {}
+
+	/** A screen (ATypicalShooterPlayerController::IsScreenOpen) opened / closed; also called once when the player is
+	 *  found. Collapses the widget meanwhile. */
+	virtual void HandleScreenOpen(bool bOpen);
 
 	/** First component of Pawn implementing the model interface InterfaceClass, or null. */
 	static UObject* FindModel(const APawn* Pawn, TSubclassOf<UInterface> InterfaceClass);
@@ -35,6 +40,7 @@ private:
 
 	TWeakObjectPtr<APlayerController> FollowedPlayer;
 	FDelegateHandle InventoryOpenedHandle;
-	/** Visibility to come back to after the inventory closes; set while it is open. */
-	TOptional<ESlateVisibility> VisibilityBeforeInventory;
+	FDelegateHandle ScreenOpenHandle;
+	/** Visibility to come back to after the screen closes; set while one is open. */
+	TOptional<ESlateVisibility> VisibilityBeforeScreen;
 };

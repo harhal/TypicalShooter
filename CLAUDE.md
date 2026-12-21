@@ -200,7 +200,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `GetCandidateLabel` = action of `GetInteractionType` (OPEN / TRADE / PRESS / POWER / ENTER) + name.
   HUD list `UInteractionListWidget` (`BP_InteractionHint`, rows `UInteractionListRowWidget` = `BP_InteractionItem` +
   `BP_KeyHint`): a drum (`InteractionListLayout`, selected row fixed, translucent edges, rows slide), hidden while
-  the inventory is open; key hint E / X by the last used device; the selected actor gets an outline
+  a screen is open (inventory, lobby station, pause menu: the controller's `IsScreenOpen`); key hint E / X by the last used device; the selected actor gets an outline
   (`InteractionHighlight`: custom depth stencil 1 → `M_PP_InteractionOutline` on the player camera, `r.CustomDepth=3`).
 - **Inventory screen flow** (all in `ATypicalShooterPlayerController`, client-local UI):
   - `IA_ToggleInventory` (**Tab**) → `OpenInventory` / `CloseInventory`. Open = game+UI input mode
@@ -210,7 +210,7 @@ feature's doc and updated as they change; finished features are merged into `mai
     interaction range closes only the container; closing the inventory closes the container too.
   - The screen is C++ (doc `Docs/Features/InventoryUI.md`): `UInventoryScreenWidget` (`BP_HUD.InventoryScreen`, no blueprint
     logic) shows itself by the controller's `GetInventoryOpenedChangedDelegate`; every `UPawnHudWidget` (combat HUD) hides
-    meanwhile. `SInventoryScreen` places the parts by `FInventoryScreenLayout` (pure geometry): player grid at full height,
+    meanwhile (also while a lobby station screen or the pause menu is open: `IsScreenOpen` / `GetScreenOpenChangedDelegate`). `SInventoryScreen` places the parts by `FInventoryScreenLayout` (pure geometry): player grid at full height,
     slanted panels in its corners = item info, character preview (`UCharacterPreviewComponent`, exists only while open),
     container (with Take all; only when one is open, via `GetOpenedItemsContainerChangedDelegate`, any `AItemsContainer`
     class), stats (`ICharacterStats_Model` → `SCharacterStatsPanel`), key hints (`InventoryKeyHints`).

@@ -60,6 +60,8 @@ bool FGameLoopSurrenderConfirmTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Alive in a run: may surrender"), P.Surrender->CanSurrender());
 	P.Menu->Toggle();
 	TestTrue(TEXT("The key opens the menu"), P.Menu->IsOpen());
+	const AController* Controller = P.Life->GetOwner<APawn>()->GetController();
+	TestTrue(TEXT("Open: the player stands still"), Controller->IsMoveInputIgnored() && Controller->IsLookInputIgnored());
 	TestTrue(TEXT("In a run the menu has clock out"), P.Menu->GetState().Items.Contains(EPauseMenuItem::ClockOut));
 	P.Menu->Close();
 	PickClockOut(P);
@@ -85,6 +87,8 @@ bool FGameLoopSurrenderCancelTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Cancelling goes back to the items"), P.Menu->IsOpen() && P.Menu->GetState().Page == EPauseMenuPage::Items);
 	P.Menu->Cancel();
 	TestFalse(TEXT("Cancelling again closes the menu"), P.Menu->IsOpen());
+	const AController* Controller = P.Life->GetOwner<APawn>()->GetController();
+	TestFalse(TEXT("Closed: the player moves again"), Controller->IsMoveInputIgnored() || Controller->IsLookInputIgnored());
 	TestFalse(TEXT("Cancelling keeps the player alive"), P.Life->IsDead());
 	P.Menu->Toggle();
 	P.Menu->Toggle();

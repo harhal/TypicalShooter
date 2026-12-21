@@ -1,6 +1,7 @@
 // Shows a lobby station's screen on the interacting player's own machine (GameLoop R3, R4): the controller opens it
-// when E / X picks an ALobbyStation; B / right mouse (the dialog context), E again or walking out of the station's
-// reach close it. Client-local UI, nothing replicated.
+// when E / X picks an ALobbyStation; B / right mouse (the dialog context), E again or leaving the station's reach close
+// it. While open it holds the player like the inventory (ModalScreenInput: no movement / look, cursor; the combat HUD,
+// crosshair and interaction list hide). Client-local UI, nothing replicated.
 
 #pragma once
 

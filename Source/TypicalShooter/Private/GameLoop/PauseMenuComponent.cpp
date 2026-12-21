@@ -3,10 +3,9 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
-#include "EnhancedInputSubsystems.h"
 #include "GameLoop/LobbyStationScreenComponent.h"
 #include "GameLoop/SurrenderComponent.h"
-#include "Input/GameInputDefinitions.h"
+#include "GameLoop/ModalScreenInput.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "TypicalShooter.h"
 #include "TypicalShooterPlayerController.h"
@@ -208,35 +207,7 @@ void UPauseMenuComponent::HideWidget()
 
 void UPauseMenuComponent::SetMenuInput(const bool bEnabled)
 {
-	APlayerController* Controller = Cast<APlayerController>(GetOwner());
-	if (!Controller)
-	{
-		return;
-	}
-	// The game goes on: the menu only holds the pawn still.
-	Controller->SetIgnoreMoveInput(bEnabled);
-	Controller->SetIgnoreLookInput(bEnabled);
-	if (ATypicalShooterPlayerController* ShooterController = Cast<ATypicalShooterPlayerController>(Controller))
-	{
-		ShooterController->RefreshInputMode();
-	}
-	UEnhancedInputLocalPlayerSubsystem* Input = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Controller->GetLocalPlayer());
-	if (!Input)
-	{
-		return;
-	}
-	if (!DialogIMC)
-	{
-		DialogIMC = GameInput::LoadContext(EGameInputContext::Dialog);
-	}
-	if (DialogIMC && bEnabled)
-	{
-		Input->AddMappingContext(DialogIMC, DialogIMCPriority);
-	}
-	else if (DialogIMC)
-	{
-		Input->RemoveMappingContext(DialogIMC);
-	}
+	ModalScreenInput::Set(Cast<APlayerController>(GetOwner()), DialogIMC, DialogIMCPriority, bEnabled);
 }
 
 void UPauseMenuComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)

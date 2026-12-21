@@ -27,7 +27,8 @@
 - R3. **Станции** — объекты взаимодействия (E / X, общий список целей): магазин мета-прогресса, гардероб, NPC, архив
   документов, доска контрактов. У каждой своё действие в строке списка (TRADE / CUSTOMIZE / TALK / READ / REVIEW) и
   имя. Взаимодействие открывает экран станции; его закрывают B / правая кнопка / E или выход из радиуса.
-- R4. **Экран-заглушка**: заголовок станции и «Скоро». Стиль — [HUD style](HudStyle.md).
+- R4. **Экран-заглушка**: заголовок станции и «Скоро». Стиль — [HUD style](HudStyle.md). Пока экран открыт, он
+  держит игрока как инвентарь: персонаж стоит, курсор виден, боевой HUD, прицел, список целей и контур цели скрыты.
 - R5. **Магазин мета-прогресса** показывает мета-валюту игрока и пустой список («Пока нечего купить»).
 - R6. **Мета-прогресс** хранится в сохранении (`USaveGame`, локально у каждого игрока): мета-валюта (пока 0, никто её
   не начисляет). Загружается при запуске игры, сохраняется при изменении.
@@ -97,6 +98,8 @@
   `TypicalShooter.GameLoop.UI.RunEndScreen`, `.ShopShowsCurrency`
 - [x] 15. Меню паузы с Clock out вместо F10 (R16, R17) — тесты: `TypicalShooter.GameLoop.PauseMenu.Items`,
   `.Selection`, `.Actions`, `TypicalShooter.GameLoop.Surrender.*` (через меню), PIE `GameLoop.Flow` / `.NetFlow`
+- [x] 16. Экран станции и меню паузы держат игрока как инвентарь (R4, R17) — тесты:
+  `TypicalShooter.GameLoop.UI.StationScreen`, `.Surrender.ConfirmCountsAsDeath` / `.CancelKeepsPlaying`, PIE `GameLoop.Flow`
 
 ## Как устроено
 - **Мета-прогресс** (`Meta/`): `UMetaProgressSaveGame` (мета-валюта) в слоте `MetaProgress` (пользователь 0, локально у
@@ -151,7 +154,10 @@
   «BENEFITS POINTS: N» (мета-валюта из `UMetaProgressSubsystem`) и «NOTHING TO BUY YET», доска — основной контракт «MAIN: COMPLETE
   A RUN AND GET THE CONTRACT TERMS AMENDED», остальные — «COMING SOON». Пока экран открыт, добавлен `IMC_Dialog`:
   `IA_DialogCancel` (B / правая кнопка) закрывает, E / X тоже; компонент тикает, пока открыт, и закрывает экран, когда
-  пешка дальше `ALobbyStation::GetReach()` (сфера + `ReachTolerance`). Двигаться при открытом экране можно.
+  пешка дальше `ALobbyStation::GetReach()` (сфера + `ReachTolerance`). Пока экран (или меню паузы) открыт,
+  `ModalScreenInput::Set` держит персонажа (игнор движения и обзора, `IMC_Dialog`) и зовёт
+  `ATypicalShooterPlayerController::RefreshScreens`: курсор, `IsScreenOpen` → `GetScreenOpenChangedDelegate` — все
+  `UPawnHudWidget` (боевой HUD, прицел) свёрнуты, `UInteractionListWidget` пуст, контура цели нет; атаки игнорируются.
 - **Лифт старта забега** (`GameLoop/LobbyRunLift`, `ALobbyRunLift`): коробка кабины (4 × 4 × 3 м, без коллизии) над
   серой плитой. Сервер каждый тик проверяет, что у каждого контроллера игрока есть пешка и она внутри кабины; тогда через
   `DepartDelay` (2 с; кто-то вышел — отсчёт сброшен) один раз `ServerTravel` на `UGameLoopSettings::RunMap` с новым
@@ -198,7 +204,6 @@
 
 ## Ограничения и грабли
 - В лобби персонаж держит модель оружия шаблона (атак нет — нет приёмников), так нарисованы руки от первого лица.
-- Экран станции не останавливает движение и не скрывает список целей.
 
 ## Открытые задачи
 - [ ] Покупки за мета-валюту и её начисление за забег.

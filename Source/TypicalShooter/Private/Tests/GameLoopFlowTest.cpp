@@ -32,6 +32,9 @@
 #include "Tests/PIETestWorld.h"
 #include "TypicalShooterPlayerController.h"
 #include "UI/Slate/StationScreen.h"
+#include "UI/Widget/CrosshairWidget.h"
+#include "UI/Widget/InteractionListWidget.h"
+#include "UObject/UObjectIterator.h"
 #include "UnrealClient.h"
 
 namespace GameLoopFlowTest
@@ -134,6 +137,34 @@ namespace GameLoopFlowTest
 
 		FKey HeldKey;
 
+		/** Widgets of class T of this world that are not collapsed / hidden. */
+		template <typename T>
+		int32 CountVisible() const
+		{
+			int32 Count = 0;
+			for (TObjectIterator<T> It; It; ++It)
+			{
+				if (It->GetWorld() == World.Get() && It->IsVisible())
+				{
+					++Count;
+				}
+			}
+			return Count;
+		}
+
+		/** The HUD's interaction list shows some target. */
+		bool ListsTargets() const
+		{
+			for (TObjectIterator<UInteractionListWidget> It; It; ++It)
+			{
+				if (It->GetWorld() == World.Get() && It->ShowsTargets())
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
 		bool InRun()
 		{
 			if (!Resolve() || GameLoopRules::IsLobby(World.Get()))
@@ -229,11 +260,24 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 			return Line.EqualTo(StationScreenTexts::MainContract());
 		});
 	});
+	WaitUntil(this, State, TEXT("The board holds the player: still, cursor, no crosshair or target list"), 1.0, [State]()
+	{
+		const ATypicalShooterPlayerController* Shooter = Cast<ATypicalShooterPlayerController>(State->Controller.Get());
+		return Shooter && Shooter->IsScreenOpen() && Shooter->IsMoveInputIgnored() && Shooter->IsLookInputIgnored()
+			&& Shooter->ShouldShowMouseCursor() && State->CountVisible<UCrosshairWidget>() == 0 && !State->ListsTargets();
+	});
 	Screenshot(State, TEXT("GameLoopFlow_Station"));
 	WaitUntil(this, State, TEXT("Right mouse closes the board"), 1.0, [State]()
 	{
 		State->Press(EKeys::RightMouseButton);
 		return !State->GetStationScreen()->IsOpen();
+	});
+	WaitUntil(this, State, TEXT("Closed: the crosshair and the target list are back"), 1.0, [State]()
+	{
+		const ATypicalShooterPlayerController* Shooter = Cast<ATypicalShooterPlayerController>(State->Controller.Get());
+		// The list fills only where widgets tick (not under -NullRHI).
+		return Shooter && !Shooter->IsScreenOpen() && !Shooter->IsMoveInputIgnored() && !Shooter->ShouldShowMouseCursor()
+			&& State->CountVisible<UCrosshairWidget>() > 0 && (State->ListsTargets() || !FApp::CanEverRender());
 	});
 
 	WaitUntil(this, State, TEXT("The player steps into the run lift"), 1.0, [State]()

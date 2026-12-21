@@ -267,12 +267,32 @@ void ATypicalShooterPlayerController::HandleDialogNavigate(const FInputActionVal
 
 bool ATypicalShooterPlayerController::IsGameInputBlocked() const
 {
-	return bInventoryOpened || IsKeyBindingsOpened() || PauseMenu->IsOpen();
+	return IsScreenOpen() || IsKeyBindingsOpened();
 }
 
 void ATypicalShooterPlayerController::RefreshInputMode()
 {
 	ApplyInputMode(bInventoryOpened);
+}
+
+bool ATypicalShooterPlayerController::IsScreenOpen() const
+{
+	return bInventoryOpened || StationScreen->IsOpen() || PauseMenu->IsOpen();
+}
+
+void ATypicalShooterPlayerController::RefreshScreens()
+{
+	RefreshInputMode();
+	UpdateScreenOpen();
+}
+
+void ATypicalShooterPlayerController::UpdateScreenOpen()
+{
+	if (const bool bOpen = IsScreenOpen(); bOpen != bScreenOpen)
+	{
+		bScreenOpen = bOpen;
+		ScreenOpenChanged.Broadcast(bOpen);
+	}
 }
 
 void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)
@@ -298,7 +318,7 @@ void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputAction
 void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)
 {
 	// The key bindings screen keeps the cursor even when the inventory closes under it.
-	bUIVisible |= IsKeyBindingsOpened() || PauseMenu->IsOpen();
+	bUIVisible |= IsKeyBindingsOpened() || PauseMenu->IsOpen() || StationScreen->IsOpen();
 	if (bUIVisible)
 	{
 		FInputModeGameAndUI InputMode;
@@ -345,6 +365,7 @@ void ATypicalShooterPlayerController::OpenInventory()
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Opened inventory"));
 	InventoryOpenedChanged.Broadcast(true);
+	UpdateScreenOpen();
 }
 
 void ATypicalShooterPlayerController::CloseInventory()
@@ -367,6 +388,7 @@ void ATypicalShooterPlayerController::CloseInventory()
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Closed inventory"));
 	InventoryOpenedChanged.Broadcast(false);
+	UpdateScreenOpen();
 }
 
 void ATypicalShooterPlayerController::PlayerTick(float DeltaTime)
@@ -384,7 +406,7 @@ void ATypicalShooterPlayerController::PlayerTick(float DeltaTime)
 
 void ATypicalShooterPlayerController::UpdateInteractionHighlight()
 {
-	AActor* Target = IsLocalController() && !bInventoryOpened ? FindInteractionTarget() : nullptr;
+	AActor* Target = IsLocalController() && !IsScreenOpen() ? FindInteractionTarget() : nullptr;
 	if (Target != HighlightedTarget.Get())
 	{
 		InteractionHighlight::Apply(HighlightedTarget.Get(), false);
