@@ -1,0 +1,91 @@
+#include "GameLoop/RunSession.h"
+
+#include "Engine/World.h"
+#include "GameLoop/PlayerLifeComponent.h"
+#include "TypicalShooter.h"
+
+namespace RunSessionCVars
+{
+	static TAutoConsoleVariable<bool> CVarPlayersMortal(TEXT("TypicalShooter.GameLoop.PlayersMortal"), true,
+		TEXT("Players die in a run when their health runs out (0 = immortal; for tests and debugging)."));
+}
+
+bool URunSession::ArePlayersMortal()
+{
+	return RunSessionCVars::CVarPlayersMortal.GetValueOnGameThread();
+}
+
+void URunSession::SetPlayersMortal(const bool bMortal)
+{
+	RunSessionCVars::CVarPlayersMortal->Set(bMortal, ECVF_SetByCode);
+}
+
+void URunSession::BeginRun()
+{
+	bRunActive = true;
+	Outcome = ERunOutcome::None;
+	for (const TWeakObjectPtr<UPlayerLifeComponent>& Life : Lives)
+	{
+		if (Life.IsValid())
+		{
+			Life->SetMortal(ArePlayersMortal());
+		}
+	}
+}
+
+void URunSession::WinRun()
+{
+	if (bRunActive)
+	{
+		Decide(ERunOutcome::Won);
+	}
+}
+
+void URunSession::RegisterLife(UPlayerLifeComponent& Life)
+{
+	Lives.RemoveAll([](const TWeakObjectPtr<UPlayerLifeComponent>& Known) { return !Known.IsValid(); });
+	Lives.AddUnique(&Life);
+	Life.GetDiedDelegate().AddUObject(this, &URunSession::OnPlayerDied);
+	if (bRunActive)
+	{
+		Life.SetMortal(ArePlayersMortal());
+	}
+}
+
+URunSession* URunSession::Get(const UObject* WorldContext)
+{
+	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	return World ? World->GetSubsystem<URunSession>() : nullptr;
+}
+
+void URunSession::OnPlayerDied(UPlayerLifeComponent& Life)
+{
+	if (bRunActive && AreAllPlayersDead())
+	{
+		Decide(ERunOutcome::Lost);
+	}
+}
+
+bool URunSession::AreAllPlayersDead() const
+{
+	for (const TWeakObjectPtr<UPlayerLifeComponent>& Life : Lives)
+	{
+		if (Life.IsValid() && !Life->IsDead())
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+void URunSession::Decide(const ERunOutcome InOutcome)
+{
+	if (Outcome != ERunOutcome::None)
+	{
+		return;
+	}
+	Outcome = InOutcome;
+	UE_LOG(LogTypicalShooter, Log, TEXT("Run %s"), InOutcome == ERunOutcome::Won ? TEXT("won: the contract's terms change")
+		: TEXT("lost: the overtime clause takes effect"));
+	OutcomeDelegate.Broadcast(Outcome);
+}

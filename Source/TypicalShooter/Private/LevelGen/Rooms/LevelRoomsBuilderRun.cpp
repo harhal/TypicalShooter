@@ -15,6 +15,7 @@
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
 #include "Run/RunTravel.h"
+#include "GameLoop/RunSession.h"
 #include "GameFramework/GameModeBase.h"
 #include "TypicalShooter.h"
 
@@ -163,6 +164,10 @@ TArray<FEnemyWave> ALevelRoomsBuilder::MakeFinaleWaves() const
 void ALevelRoomsBuilder::CompleteRun()
 {
 	UE_LOG(LogTypicalShooter, Log, TEXT("Run completed: %d levels, run seed %d"), LevelNumber + 1, RunSeed);
+	if (URunSession* Session = URunSession::Get(this))
+	{
+		Session->WinRun();
+	}
 	RunCompleted.Broadcast();
 	OnRunCompleted.Broadcast();
 	// Positive, never 0 (0 = random).

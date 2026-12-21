@@ -1,0 +1,59 @@
+// The run's session on the server (GameLoop R12, R14, R15): while a run is on, the players are mortal; all of them
+// dead = the run is lost (the overtime clause takes effect), the finale won = the run is won (the contract's terms change).
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "RunSession.generated.h"
+
+class UPlayerLifeComponent;
+
+UENUM(BlueprintType)
+enum class ERunOutcome : uint8
+{
+	None,
+	/** The finale won: the contract's terms change. */
+	Won,
+	/** Every player died: the overtime clause takes effect. */
+	Lost,
+};
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FRunOutcomeDelegate, ERunOutcome);
+
+UCLASS()
+class TYPICALSHOOTER_API URunSession : public UWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	/** Server: a run starts in this world; every player (now and later) becomes mortal. */
+	void BeginRun();
+	bool IsRunActive() const { return bRunActive; }
+
+	/** Server: the finale is won. */
+	void WinRun();
+
+	ERunOutcome GetOutcome() const { return Outcome; }
+	/** Fires once, when the outcome is decided. */
+	FRunOutcomeDelegate& GetOutcomeDelegate() { return OutcomeDelegate; }
+
+	/** Server: a player's life component began play (UPlayerLifeComponent). */
+	void RegisterLife(UPlayerLifeComponent& Life);
+
+	static URunSession* Get(const UObject* WorldContext);
+
+	/** Cvar TypicalShooter.GameLoop.PlayersMortal: 0 keeps the players immortal in a run (tests, debugging). */
+	static bool ArePlayersMortal();
+	static void SetPlayersMortal(bool bMortal);
+
+private:
+	void OnPlayerDied(UPlayerLifeComponent& Life);
+	bool AreAllPlayersDead() const;
+	void Decide(ERunOutcome InOutcome);
+
+	TArray<TWeakObjectPtr<UPlayerLifeComponent>> Lives;
+	bool bRunActive = false;
+	ERunOutcome Outcome = ERunOutcome::None;
+	FRunOutcomeDelegate OutcomeDelegate;
+};

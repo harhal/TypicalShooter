@@ -38,6 +38,7 @@
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/PIETestWorld.h"
+#include "Tests/PlayerMortalityTestGuard.h"
 #include "UnrealClient.h"
 
 namespace ArenaPuzzlesFlowTest
@@ -411,6 +412,7 @@ bool FArenaPuzzlesFlowTest::RunTest(const FString& Parameters)
 	using namespace ArenaPuzzlesFlowTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
 	AEnemyWaveSpawner::SetWavesEnabled(true);
+	PlayerMortalityTestGuard::KeepPlayersImmortal();
 	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(RoomsMap));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
@@ -421,6 +423,7 @@ bool FArenaPuzzlesFlowTest::RunTest(const FString& Parameters)
 		{EArenaTriggerKind::Target, EArenaTriggerKind::Destructible}, false);
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	PlayerMortalityTestGuard::RestoreMortality();
 	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
 	return true;
 }

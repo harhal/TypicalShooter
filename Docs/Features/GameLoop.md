@@ -70,7 +70,7 @@
   `TypicalShooter.GameLoop.Run.SeedFromOptions`, `.FirstLevelTierOne`
 - [x] 3. Смерть игрока в забеге: здоровье без восполнения, состояние «погиб» (R12) — тест:
   `TypicalShooter.GameLoop.Death.PlayerDies`
-- [ ] 4. Исход забега: все погибли → поражение, финал выигран → победа (R14, R15, логика без перехода) — тесты:
+- [x] 4. Исход забега: все погибли → поражение, финал выигран → победа (R14, R15, логика без перехода) — тесты:
   `TypicalShooter.GameLoop.Outcome.AllDeadFails`, `.OneAliveContinues`, `.FinaleWins`
 - [ ] 5. Возврат в лобби через `RunEndDelay` (переход сервера с клиентами) (R14, R15) — тест:
   `TypicalShooter.GameLoop.Outcome.ReturnsAfterDelay`
@@ -99,6 +99,11 @@
   раньше (`UHealthComponent::bRefillWhenDepleted`); `SetMortal(true)` (сервер) выключает восполнение, и опустевшее
   здоровье вызывает `Die()`: реплицируемый `bDead`, рэгдолл (если есть `UDeathRagdollComponent`), на каждой машине —
   `DisableMovement`, отмена способностей, у своего игрока выключен ввод пешки; `GetDiedDelegate()`.
+- **Исход забега** (`GameLoop/RunSession`, подсистема мира, сервер): `ALevelRoomsBuilder` с `Run` в `BeginPlay` зовёт
+  `BeginRun` — все компоненты жизни (уже начавшие игру и новые, `RegisterLife`) становятся смертными. Все погибли →
+  `ERunOutcome::Lost`; `CompleteRun` (финал выигран) → `WinRun` → `Won`. Исход решается один раз,
+  `GetOutcomeDelegate()`. Cvar `TypicalShooter.GameLoop.PlayersMortal 0` оставляет игроков бессмертными: PIE-тесты с
+  боями на `Lvl_Rooms` не про конец забега берут `Tests/PlayerMortalityTestGuard.h`.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -109,6 +114,7 @@ _Заполняется по ходу итераций._
   ровно 4 биома первого яруса).
 - `TypicalShooter.GameLoop.Death.*` — смертный игрок погибает без восполнения, бессмертный восполняется, компонент есть у
   персонажа.
+- `TypicalShooter.GameLoop.Outcome.AllDeadFails` / `.OneAliveContinues` / `.FinaleWins` — исход по смертям и финалу.
 
 ## Ограничения и грабли
 

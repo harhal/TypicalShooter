@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "GameLoop/RunSession.h"
+#include "GameLoop/RunSession.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/HealthComponent.h"
 #include "TypicalShooter.h"
@@ -36,6 +38,10 @@ void UPlayerLifeComponent::BeginPlay()
 		bRefillWhenImmortal = Health->bRefillWhenDepleted;
 		Health->GetDepletedDelegate().AddUObject(this, &UPlayerLifeComponent::OnHealthDepleted);
 		ApplyMortality();
+	}
+	if (URunSession* Session = GetOwner()->HasAuthority() ? URunSession::Get(this) : nullptr)
+	{
+		Session->RegisterLife(*this);
 	}
 }
 

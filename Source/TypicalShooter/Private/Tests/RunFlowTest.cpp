@@ -29,6 +29,7 @@
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/PIETestWorld.h"
+#include "Tests/PlayerMortalityTestGuard.h"
 #include "UnrealClient.h"
 
 namespace RunFlowTest
@@ -221,6 +222,7 @@ bool FRunFlowTest::RunTest(const FString& Parameters)
 	using namespace RunFlowTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
 	AEnemyWaveSpawner::SetWavesEnabled(true);
+	PlayerMortalityTestGuard::KeepPlayersImmortal();
 	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(RoomsMap));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
@@ -282,6 +284,7 @@ bool FRunFlowTest::RunTest(const FString& Parameters)
 	Screenshot(State, TEXT("RunFlow_Arena"));
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	PlayerMortalityTestGuard::RestoreMortality();
 	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
 	return true;
 }
