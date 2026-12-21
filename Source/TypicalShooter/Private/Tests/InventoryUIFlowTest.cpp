@@ -1,6 +1,6 @@
 // End-to-end check of the inventory screen / container flow in Play In Editor.
 //
-// Starts PIE on the currently open map (expects Lvl_FirstPerson with at least one AItemsContainer).
+// Starts PIE on the test map Lvl_TestSandbox (TestMaps::Sandbox: at least one AItemsContainer).
 // Keys are fed through UGameViewportClient::InputKey, i.e. the entry point real keyboard input uses
 // after Slate, so the Enhanced Input mappings (IMC_Default: Tab, E, W, SpaceBar) and the
 // controller / BP wiring are exercised for real.
@@ -35,6 +35,8 @@
 #include "UI/Widget/InventoryScreenWidget.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "UObject/UObjectIterator.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace InventoryUIFlowTest
 {
@@ -156,7 +158,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 
 	// 0. Start PIE and wait (up to 15 s) for the controller, pawn, HUD and a container.
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		if (State->WaitStarted == 0.0)
@@ -186,7 +188,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 	}, 0.5f);
 
 	// 2. Tab opens and closes the inventory.
-	Tap(EKeys::Tab);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
@@ -201,7 +203,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		}
 		TestFalse(TEXT("The combat HUD is hidden"), IsWidgetShown(State->GetHUD(), TEXT("HealthCounter")));
 	});
-	Tap(EKeys::Tab);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
@@ -221,7 +223,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		Pawn->TeleportTo(Target, Pawn->GetActorRotation());
 	}, 0.0f);
 	Step([]() {}, 0.5f);
-	Tap(EKeys::E);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_Interact")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
@@ -295,7 +297,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		UInventoryComponent* PlayerInventory = State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>();
 		State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(PlayerInventory->GetPlacedItems()[0].Key);
 	});
-	Tap(EKeys::E);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_InventoryTake")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
@@ -306,7 +308,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 			PC->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(ContainerInventory->GetPlacedItems()[0].Key);
 		}
 	});
-	Tap(EKeys::E);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_InventoryTake")));
 	Step([this, State]() { TestEqual(TEXT("E brought it back"), State->Container->InventoryComponent->GetNumItems(), 0); });
 	// WASD moves the cursor, not the character (R-S9).
 	Step([State]() { State->SavedLocation = State->Controller->GetPawn()->GetActorLocation(); }, 0.0f);
@@ -333,20 +335,20 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 			}
 		}
 	});
-	Tap(EKeys::Delete);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_InventoryDestroy")));
 	Step([this, State]()
 	{
 		TestEqual(TEXT("A tap destroys nothing"), State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>()->GetNumItems(), State->NumItemsBeforeDestroy);
-		State->SendKey(EKeys::Delete, IE_Pressed);
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_InventoryDestroy")), IE_Pressed);
 	});
 	Step([this, State]()
 	{
-		State->SendKey(EKeys::Delete, IE_Released);
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_InventoryDestroy")), IE_Released);
 		TestEqual(TEXT("Holding Delete destroys the item"), State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>()->GetNumItems(), State->NumItemsBeforeDestroy - 1);
 		--State->NumStartingItems; // the counts below are without it
 	}, 1.2f);
 
-	Tap(EKeys::Tab);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
@@ -382,7 +384,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 	// 3c. Gamepad: X interacts, the D-pad moves the cursor, A picks up / puts down, RB switches grids, Y takes all,
 	//     B closes; View toggles the inventory. The player now holds every item, the container is empty.
 	Step([]() {}, 0.5f); // let the interaction overlap see the container again
-	Tap(EKeys::Gamepad_FaceButton_Left);
+	Tap(InputTestKeys::Gamepad(TEXT("IA_Interact")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
@@ -406,7 +408,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		}
 	});
 	Tap(EKeys::Gamepad_DPad_Left);
-	Tap(EKeys::Gamepad_FaceButton_Bottom);
+	Tap(InputTestKeys::Gamepad(TEXT("IA_InventoryConfirm")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
@@ -417,13 +419,13 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("The focused item starts unrotated"), PlayerInventory->GetItemAt(FHhAxialCoord(0, 0))->GetRotation(), 0);
 	});
 	// Q / RT rotate the focused item a step clockwise (power grid R3; server RPC path).
-	Tap(EKeys::Q);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_InventoryRotate")));
 	Step([this, State]()
 	{
 		UInventoryComponent* PlayerInventory = State->Controller->GetPawn()->FindComponentByClass<UInventoryComponent>();
 		TestEqual(TEXT("Q rotates the focused item"), PlayerInventory->GetItemAt(FHhAxialCoord(0, 0))->GetRotation(), 1);
 	});
-	Tap(EKeys::Gamepad_RightTrigger);
+	Tap(InputTestKeys::Gamepad(TEXT("IA_InventoryRotate")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
@@ -432,7 +434,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Rotating keeps the selection"), PC->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->GetSelectedItem() != nullptr);
 	});
 	Tap(EKeys::Gamepad_RightShoulder);
-	Tap(EKeys::Gamepad_FaceButton_Bottom);
+	Tap(InputTestKeys::Gamepad(TEXT("IA_InventoryConfirm")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
@@ -462,14 +464,14 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		PC->RequestRotateItem(Container->InventoryComponent, Moved, -1);
 		TestEqual(TEXT("Rotating in the opened container works, also counter-clockwise"), Moved->GetRotation(), 1);
 	});
-	Tap(EKeys::Gamepad_FaceButton_Top);
+	Tap(InputTestKeys::Gamepad(TEXT("IA_InventoryTakeAll")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
 		TestEqual(TEXT("Gamepad Y takes all"), State->Container->InventoryComponent->GetNumItems(), 0);
 		TestEqual(TEXT("Player has every item again"), PC->GetPawn()->FindComponentByClass<UInventoryComponent>()->GetNumItems(), State->NumStartingItems + State->NumContainerItems);
 	});
-	Tap(EKeys::Gamepad_FaceButton_Right);
+	Tap(InputTestKeys::Gamepad(TEXT("IA_InventoryCancel")));
 	Step([this, State]()
 	{
 		ATypicalShooterPlayerController* PC = State->Controller.Get();
@@ -477,9 +479,9 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		TestNull(TEXT("...and the container"), PC->GetOpenedItemsContainer());
 		TestNull(TEXT("Closed inventory: no cursor"), PC->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->GetCursorContainer());
 	});
-	Tap(EKeys::Gamepad_Special_Left);
+	Tap(InputTestKeys::Gamepad(TEXT("IA_ToggleInventory")));
 	Step([this, State]() { TestTrue(TEXT("Gamepad View opens the inventory"), State->Controller->IsInventoryOpened()); });
-	Tap(EKeys::Gamepad_Special_Left);
+	Tap(InputTestKeys::Gamepad(TEXT("IA_ToggleInventory")));
 	Step([this, State]() { TestFalse(TEXT("Gamepad View closes the inventory"), State->Controller->IsInventoryOpened()); });
 
 	// 4. Movement and jump work with the inventory closed.
@@ -493,10 +495,10 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 			FVector::Dist2D(Now, State->SavedLocation) > 20.f);
 		State->SavedLocation = Now;
 	}, 0.1f);
-	Step([State]() { State->SendKey(EKeys::SpaceBar, IE_Pressed); }, 0.0f);
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Jump")), IE_Pressed); }, 0.0f);
 	Step([this, State]()
 	{
-		State->SendKey(EKeys::SpaceBar, IE_Released);
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Jump")), IE_Released);
 		const float Rise = State->Controller->GetPawn()->GetActorLocation().Z - State->SavedLocation.Z;
 		TestTrue(FString::Printf(TEXT("SpaceBar jumps (rose %.1f)"), Rise), Rise > 5.f);
 	}, 0.2f);

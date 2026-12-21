@@ -1,8 +1,8 @@
 // End-to-end check of the power chain in Play In Editor on Lvl_Rooms as a listen server with a client (TileStates R9, R29,
 // R38), without enemy waves: a mechanism without power stands at its door; the client presses the buttons of its puzzle
 // (sees the lasers and the lamps), then puts the element in, and its door opens on both machines. In a rendering editor it
-// saves Saved/Screenshots/WindowsEditor/TileStatesFlow_Mechanism.png. Restores the play settings and loads Lvl_FirstPerson
-// back at the end.
+// saves Saved/Screenshots/WindowsEditor/TileStatesFlow_Mechanism.png. Restores the play settings
+// at the end.
 
 #include "Misc/AutomationTest.h"
 
@@ -29,6 +29,7 @@
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/NetPIETestSettings.h"
 #include "UnrealClient.h"
+#include "Tests/TestMaps.h"
 
 namespace TileStatesFlowTest
 {
@@ -280,7 +281,7 @@ bool FTileStatesFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	State->Saved = NetPIETest::FPlaySettings::Read();
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms")));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Rooms));
 	EnemyWavesTestGuard::DisableEnemyWaves();
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
@@ -356,7 +357,6 @@ bool FTileStatesFlowTest::RunTest(const FString& Parameters)
 		State->Saved.Apply();
 		return true;
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson")));
 	return true;
 }
 

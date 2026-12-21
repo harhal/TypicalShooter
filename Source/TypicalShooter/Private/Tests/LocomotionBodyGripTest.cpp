@@ -15,6 +15,7 @@
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
+#include "Tests/TestMaps.h"
 
 namespace LocomotionBodyGripTest
 {
@@ -49,7 +50,7 @@ bool FLocomotionBodyGripTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;

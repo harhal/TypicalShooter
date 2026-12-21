@@ -27,6 +27,8 @@
 #include "UI/Widget/InteractionListWidget.h"
 #include "UnrealClient.h"
 #include "UObject/UObjectIterator.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace HudStyleFlowTest
 {
@@ -104,7 +106,7 @@ bool FHudStyleFlowTest::RunTest(const FString& Parameters)
 	};
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
@@ -176,8 +178,8 @@ bool FHudStyleFlowTest::RunTest(const FString& Parameters)
 	Step([]() {}, 1.f); // let the screenshot be taken
 
 	// 2. E opens the container and the inventory; its items carry the pixel icons.
-	Step([State]() { State->SendKey(EKeys::E, IE_Pressed); }, 0.3f);
-	Step([State]() { State->SendKey(EKeys::E, IE_Released); }, 0.1f);
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Pressed); }, 0.3f);
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Released); }, 0.1f);
 	Step([this, State]()
 	{
 		TestTrue(TEXT("E opens the container"), State->Controller->GetOpenedItemsContainer() == State->Container.Get());

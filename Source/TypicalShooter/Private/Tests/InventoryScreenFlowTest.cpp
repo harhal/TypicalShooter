@@ -35,6 +35,8 @@
 #include "UnrealClient.h"
 #include "UObject/StrongObjectPtr.h"
 #include "UObject/UObjectIterator.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace InventoryScreenFlowTest
 {
@@ -123,7 +125,7 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 	};
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
@@ -181,7 +183,7 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 		}
 	}, 1.f);
 	Look(TEXT("Locked"), false, 2);
-	Step([State]() { State->SendKey(EKeys::Delete, IE_Pressed); });
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_InventoryDestroy")), IE_Pressed); });
 	Step([this, State]()
 	{
 		if (const UInventoryScreenWidget* Screen = State->GetScreen())
@@ -190,7 +192,7 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 			TestTrue(FString::Printf(TEXT("Holding Delete fills the item's cell (%.2f)"), Progress), Progress > 0.f && Progress < 1.f);
 			SaveFullHd(*Screen, TEXT("InventoryScreen_Destroying_1080"));
 		}
-		State->SendKey(EKeys::Delete, IE_Released);
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_InventoryDestroy")), IE_Released);
 	}, 0.4f);
 	Step([State]() { State->GetInventory()->SetGridRadius(5); });
 	Look(TEXT("Full"), false, 5);
@@ -204,8 +206,8 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 			State->Character->TeleportTo(It->GetActorLocation() + FVector(-60.f, 0.f, 50.f), State->Character->GetActorRotation());
 		}
 	});
-	Step([State]() { State->SendKey(EKeys::E, IE_Pressed); }, 1.f);
-	Step([State]() { State->SendKey(EKeys::E, IE_Released); }, 0.1f);
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Pressed); }, 1.f);
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Released); }, 0.1f);
 	Look(TEXT("FullContainer"), true, 5);
 	Step([State]() { State->GetInventory()->SetGridRadius(2); });
 	Look(TEXT("Container"), true, 2);

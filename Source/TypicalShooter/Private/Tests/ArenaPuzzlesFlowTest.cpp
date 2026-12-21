@@ -4,7 +4,7 @@
 // and the upgraded reward appears. The player counts the triggers as a player would: stands in front of each, aims at
 // it, shoots a target / destructible (LMB) and presses E at a button, with real key events
 // (UGameViewportClient::InputKey); mechanisms get their soul put in directly. In a rendering editor it saves Saved/Screenshots/WindowsEditor/
-// ArenaPuzzlesFlow_Lamps.png and ArenaPuzzlesFlow_Solved.png. Loads Lvl_FirstPerson back at the end.
+// ArenaPuzzlesFlow_Lamps.png and ArenaPuzzlesFlow_Solved.png.
 
 #include "Misc/AutomationTest.h"
 
@@ -40,11 +40,11 @@
 #include "Tests/PIETestWorld.h"
 #include "Tests/PlayerMortalityTestGuard.h"
 #include "UnrealClient.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace ArenaPuzzlesFlowTest
 {
-	const TCHAR* RoomsMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
-	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	struct FState
 	{
@@ -262,7 +262,7 @@ namespace ArenaPuzzlesFlowTest
 			}
 			if (Current.IsValid() && Current->IsCounted())
 			{
-				SendKey(EKeys::LeftMouseButton, IE_Released);
+				SendKey(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")), IE_Released);
 				Current.Reset();
 			}
 			if (!Current.IsValid())
@@ -280,14 +280,14 @@ namespace ArenaPuzzlesFlowTest
 			if (Current->GetKind() != EArenaTriggerKind::Button)
 			{
 				// Fire as fast as taps allow; semi-automatic weapons need a release between shots.
-				SendKey(EKeys::LeftMouseButton, Polls % 2 == 0 ? IE_Pressed : IE_Released);
+				SendKey(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")), Polls % 2 == 0 ? IE_Pressed : IE_Released);
 				KeyPresses += Polls % 2 == 0 ? 1 : 0;
 				return false;
 			}
 			const UInteractionComponent* Interaction = CastChecked<ATypicalShooterCharacter>(Player.Get())->GetInteractionComponent();
 			if (Interaction->GetSelectedCandidate() == Current.Get())
 			{
-				SendKey(EKeys::E, Polls % 2 == 0 ? IE_Pressed : IE_Released);
+				SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), Polls % 2 == 0 ? IE_Pressed : IE_Released);
 				KeyPresses += Polls % 2 == 0 ? 1 : 0;
 			}
 			else if (Polls % 10 == 0)
@@ -383,7 +383,7 @@ namespace ArenaPuzzlesFlowTest
 		WaitUntil(Test, State, TEXT("The player shoots / presses every trigger"), 60.0, [State]() { return State->CountTriggersAsPlayer(); });
 		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([Test, State]()
 		{
-			State->SendKey(EKeys::LeftMouseButton, IE_Released);
+			State->SendKey(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")), IE_Released);
 			Test->AddInfo(FString::Printf(TEXT("%d key presses"), State->KeyPresses));
 			Test->TestTrue(TEXT("The triggers were counted through key presses"), State->bFailed || State->KeyPresses > 0);
 			return true;
@@ -413,7 +413,7 @@ bool FArenaPuzzlesFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	AEnemyWaveSpawner::SetWavesEnabled(true);
 	PlayerMortalityTestGuard::KeepPlayersImmortal();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(RoomsMap));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Rooms));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
 	WaitUntil(this, State, TEXT("PIE built a level"), 20.0, [State]() { return State->TryResolve(); });
@@ -424,7 +424,6 @@ bool FArenaPuzzlesFlowTest::RunTest(const FString& Parameters)
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	PlayerMortalityTestGuard::RestoreMortality();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
 	return true;
 }
 

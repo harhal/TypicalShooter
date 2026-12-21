@@ -18,6 +18,7 @@
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/NetPIETestSettings.h"
 #include "TypicalShooterCharacter.h"
+#include "Tests/TestMaps.h"
 
 namespace ShootingMuzzleFlowTest
 {
@@ -85,7 +86,7 @@ bool FShootingMuzzleFlowTest::RunTest(const FString& Parameters)
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;

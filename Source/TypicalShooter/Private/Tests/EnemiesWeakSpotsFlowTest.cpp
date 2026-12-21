@@ -1,4 +1,4 @@
-// Weak spots over the network (enemy tactics R23-R26) in Play In Editor on Lvl_FirstPerson as a listen server with a
+// Weak spots over the network (enemy tactics R23-R26) in Play In Editor on Lvl_TestSandbox as a listen server with a
 // client: a BP_Enemy in front of the client's player, a server projectile of the client's pawn into its head. The head
 // sits at the top of BP_Enemy's capsule, the hit deals x2, the client's enemy copy flashes its head, and only the
 // client's player gets the weak spot hit marker. The client's HUD shows its health too (it used to stay empty: the
@@ -31,6 +31,7 @@
 #include "UI/Widget/HealthCounterWidget.h"
 #include "UObject/UObjectIterator.h"
 #include "Widgets/SViewport.h"
+#include "Tests/TestMaps.h"
 
 namespace EnemiesWeakSpotsFlowTest
 {
@@ -199,7 +200,7 @@ bool FEnemiesWeakSpotsFlowTest::RunTest(const FString& Parameters)
 	State->Saved = NetPIETest::FPlaySettings::Read();
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 
 	WaitUntil(this, State, TEXT("PIE runs as a listen server, the client's player is in"), 30.0, [State]() { return State->TryResolve(); });
 	WaitUntil(this, State, TEXT("A BP_Enemy in front of the client's player"), 1.0, [State]() { return State->SpawnEnemy(); });

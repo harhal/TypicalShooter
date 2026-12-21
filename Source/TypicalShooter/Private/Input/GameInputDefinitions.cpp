@@ -1,5 +1,6 @@
 #include "Input/GameInputDefinitions.h"
 
+#include "AssetRegistry/AssetRegistryModule.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "PlayerMappableKeySettings.h"
@@ -134,4 +135,22 @@ FKey GameInput::FindGamepadKey(const EGameInputContext Context, const FName Acti
 	const FEnhancedActionKeyMapping* Mapping = GameInputPrivate::GetMappings(Context).FindByPredicate(
 		[Action](const FEnhancedActionKeyMapping& Each) { return GameInputPrivate::IsAction(Each, Action) && Each.Key.IsGamepadKey(); });
 	return Mapping ? Mapping->Key : EKeys::Invalid;
+}
+
+FKey GameInput::FindKeyInAnyContext(const FName Action, const bool bGamepad)
+{
+	TArray<FAssetData> Contexts;
+	FAssetRegistryModule::GetRegistry().GetAssetsByPath(FName(GetContextsFolder()), Contexts);
+	Contexts.Sort([](const FAssetData& A, const FAssetData& B) { return A.AssetName.LexicalLess(B.AssetName); });
+	for (const FAssetData& Asset : Contexts)
+	{
+		const UInputMappingContext* Context = Cast<UInputMappingContext>(Asset.GetAsset());
+		const FEnhancedActionKeyMapping* Mapping = Context ? Context->GetMappings().FindByPredicate([Action, bGamepad](const FEnhancedActionKeyMapping& Each)
+			{ return GameInputPrivate::IsAction(Each, Action) && Each.Key.IsGamepadKey() == bGamepad; }) : nullptr;
+		if (Mapping)
+		{
+			return Mapping->Key;
+		}
+	}
+	return EKeys::Invalid;
 }

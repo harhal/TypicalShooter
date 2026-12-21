@@ -16,6 +16,7 @@
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
 #include "UserSettings/EnhancedInputUserSettings.h"
+#include "Tests/TestMaps.h"
 
 namespace InputRebindTest
 {
@@ -107,7 +108,7 @@ bool FInputRebindTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, NewKey]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;

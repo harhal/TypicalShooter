@@ -74,7 +74,7 @@ TArray<FInventoryKeyHint> InventoryKeyHints::Make(const EHardwareDevicePrimaryTy
 	AddAction(TEXT("IA_InventoryDestroy"), LOCTEXT("Destroy", "Hold: destroy"));
 	AddAction(TEXT("IA_InventoryCancel"), LOCTEXT("Back", "Back"));
 	// Not rebindable; the keyboard key lives in the template's IMC_Default.
-	Add(bGamepad ? EKeys::Gamepad_Special_Left : EKeys::Tab, LOCTEXT("Close", "Close"));
+	Add(GameInput::FindKeyInAnyContext(TEXT("IA_ToggleInventory"), bGamepad), LOCTEXT("Close", "Close"));
 	return Hints;
 }
 

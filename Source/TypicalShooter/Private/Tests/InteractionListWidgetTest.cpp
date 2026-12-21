@@ -7,6 +7,8 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Tests/InteractionListTestState.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInteractionListWidgetTest, "TypicalShooter.Interaction.ListWidget",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
@@ -33,7 +35,7 @@ bool FInteractionListWidgetTest::RunTest(const FString& Parameters)
 	};
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
@@ -93,13 +95,13 @@ bool FInteractionListWidgetTest::RunTest(const FString& Parameters)
 	});
 
 	// Inventory open: hidden, no outline.
-	Tap(EKeys::Tab);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 	Step([this, State]()
 	{
 		TestEqual(TEXT("Hidden while the inventory is open"), State->Rows(), TArray<FString>{TEXT("-"), TEXT("-"), TEXT("-"), TEXT("-"), TEXT("-")});
 		TestFalse(TEXT("No outline while the inventory is open"), State->IsHighlighted(0) || State->IsHighlighted(1));
 	});
-	Tap(EKeys::Tab);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 
 	Step([State]()
 	{

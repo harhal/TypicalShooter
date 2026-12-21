@@ -19,6 +19,8 @@
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace InteractionFlowTest
 {
@@ -100,7 +102,7 @@ bool FInteractionFlowTest::RunTest(const FString& Parameters)
 	};
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
@@ -146,7 +148,7 @@ bool FInteractionFlowTest::RunTest(const FString& Parameters)
 	});
 
 	// While the inventory is open the selection does not move.
-	Tap(EKeys::Tab);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 	Tap(EKeys::MouseScrollUp);
 	Tap(EKeys::Gamepad_DPad_Up);
 	Step([this, State, Chosen]()
@@ -154,16 +156,16 @@ bool FInteractionFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Inventory opened"), State->Controller->IsInventoryOpened());
 		TestEqual(TEXT("Selection unchanged while the inventory is open"), State->Selected(), Chosen->Get());
 	});
-	Tap(EKeys::Tab);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 
 	// E opens the selected container, not the nearest one.
-	Tap(EKeys::E);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_Interact")));
 	Step([this, State, Chosen]()
 	{
 		TestTrue(TEXT("E opens a container"), State->Controller->GetOpenedItemsContainer() != nullptr);
 		TestEqual(TEXT("E opens the selected container"), static_cast<AActor*>(State->Controller->GetOpenedItemsContainer()), Chosen->Get());
 	});
-	Tap(EKeys::Tab);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 
 	Step([State]() { State->Second->SetActorLocation(State->SecondLocation); }, 0.0f);
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());

@@ -49,4 +49,7 @@ namespace GameInput
 	TYPICALSHOOTER_API FKey GetDefaultKeyboardKey(FName Action);
 	/** The action's first gamepad key in the context; EKeys::Invalid if none. */
 	TYPICALSHOOTER_API FKey FindGamepadKey(EGameInputContext Context, FName Action);
+	/** The action's first gamepad / keyboard-and-mouse key in any IMC_* of the contexts folder (IMC_Default included,
+	 *  the contexts in name order): for keys that are not rebound, such as the template's Tab / E; EKeys::Invalid if none. */
+	TYPICALSHOOTER_API FKey FindKeyInAnyContext(FName Action, bool bGamepad);
 }

@@ -1,4 +1,4 @@
-// Recording scenario (not part of the TypicalShooter. suites): in PIE on Lvl_FirstPerson the player turns to the nearest
+// Recording scenario (not part of the TypicalShooter. suites): in PIE on Lvl_TestSandbox the player turns to the nearest
 // enemy of the first wave and shoots it dead with the rifle (LMB through UGameViewportClient::InputKey). Runs with a fixed
 // 1/30 s time step and saves every frame to Saved/Recordings/EnemyKill/frame_NNNN.png (rendering editor only):
 //   UnrealEditor.exe <uproject> -ExecCmds="Automation RunTests TypicalShooterRecordings.EnemyKill;Quit" -unattended -nopause
@@ -23,6 +23,8 @@
 #include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "UnrealClient.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace RecordingEnemyKill
 {
@@ -83,7 +85,7 @@ namespace RecordingEnemyKill
 			if (bFire != bFiring)
 			{
 				bFiring = bFire;
-				SendKey(EKeys::LeftMouseButton, bFire ? IE_Pressed : IE_Released);
+				SendKey(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")), bFire ? IE_Pressed : IE_Released);
 			}
 		}
 
@@ -158,7 +160,7 @@ bool FRecordingEnemyKillTest::RunTest(const FString& Parameters)
 	AEnemyWaveSpawner::SetWavesEnabled(true);
 	FApp::SetUseFixedTimeStep(true);
 	FApp::SetFixedDeltaTime(FrameTime);
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		const bool bDone = State->Step();

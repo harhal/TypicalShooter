@@ -2,7 +2,7 @@
 // level (number 1, level 1, its biome, loot and enemies at level 1); E at the main exit builds the run's second level
 // (number 2, its level, one of its biomes, loot at its level); in an arena there the fight's enemies come at that level,
 // with more health. In a rendering editor it saves Saved/Screenshots/WindowsEditor/RunFlow_Entrance.png,
-// RunFlow_FirstArena.png (the first level's arena from above: the run's first biome) and RunFlow_Arena.png. Loads Lvl_FirstPerson back at the end.
+// RunFlow_FirstArena.png (the first level's arena from above: the run's first biome) and RunFlow_Arena.png.
 
 #include "Misc/AutomationTest.h"
 
@@ -31,11 +31,11 @@
 #include "Tests/PIETestWorld.h"
 #include "Tests/PlayerMortalityTestGuard.h"
 #include "UnrealClient.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace RunFlowTest
 {
-	const TCHAR* RoomsMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
-	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	struct FState
 	{
@@ -223,7 +223,7 @@ bool FRunFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	AEnemyWaveSpawner::SetWavesEnabled(true);
 	PlayerMortalityTestGuard::KeepPlayersImmortal();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(RoomsMap));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Rooms));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
 	WaitUntil(this, State, TEXT("PIE built the run's first level"), 20.0, [State]() { return State->TryResolve(); });
@@ -253,8 +253,8 @@ bool FRunFlowTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 	WaitUntil(this, State, TEXT("E at the open exit"), 1.0, [State]()
 	{
-		State->SendKey(EKeys::E, IE_Pressed);
-		State->SendKey(EKeys::E, IE_Released);
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Pressed);
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Released);
 		return true;
 	});
 	WaitUntil(this, State, TEXT("Run level 2 at the second run level's level, in one of its biomes"), 5.0, [State]()
@@ -285,7 +285,6 @@ bool FRunFlowTest::RunTest(const FString& Parameters)
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	PlayerMortalityTestGuard::RestoreMortality();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
 	return true;
 }
 

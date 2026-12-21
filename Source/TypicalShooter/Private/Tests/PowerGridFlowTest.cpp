@@ -29,6 +29,8 @@
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Widget/InventoryGridWidget.h"
 #include "UObject/UObjectIterator.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace PowerGridFlowTest
 {
@@ -112,7 +114,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 	};
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
@@ -171,8 +173,8 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		const FVector Target = State->Container->GetActorLocation() + FVector(-60.f, 0.f, 50.f);
 		State->Character->TeleportTo(Target, State->Character->GetActorRotation());
 	}, 1.f);
-	Step([State]() { State->SendKey(EKeys::E, IE_Pressed); }, 0.5f);
-	Step([State]() { State->SendKey(EKeys::E, IE_Released); }, 0.1f);
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Pressed); }, 0.5f);
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Released); }, 0.1f);
 	Step([this, State]()
 	{
 		if (!State->Container.IsValid())

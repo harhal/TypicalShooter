@@ -1,4 +1,4 @@
-// The enemy types over the network (enemy tactics R21, R22) in Play In Editor on Lvl_FirstPerson as a listen server with
+// The enemy types over the network (enemy tactics R21, R22) in Play In Editor on Lvl_TestSandbox as a listen server with
 // a client. The level's wave spawner fields every type after its shooter waves. The six type blueprints (and a BP_Enemy)
 // are spawned around the client's player with their AI: each type attacks it its own way, and the client sees every
 // sign - the dog's and the drone's wind-up, the caster's mark, the hacker's channel, the buffer's link, the summoner's
@@ -21,6 +21,7 @@
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/NetPIETestSettings.h"
+#include "Tests/TestMaps.h"
 
 namespace EnemiesTypesFlowTest
 {
@@ -201,7 +202,7 @@ bool FEnemiesTypesFlowTest::RunTest(const FString& Parameters)
 	State->Saved = NetPIETest::FPlaySettings::Read();
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 
 	WaitUntil(this, State, TEXT("PIE runs as a listen server, the client's player is in"), 30.0, [State]() { return State->TryResolve(); });
 	WaitUntil(this, State, TEXT("The level's wave spawner fields every type"), 1.0, [State]() { return State->LevelFieldsEveryType(); });

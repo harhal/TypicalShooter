@@ -17,6 +17,8 @@
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Widget/InventoryGridWidget.h"
 #include "UObject/UObjectIterator.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace LevelStructuresShopGridTest
 {
@@ -71,7 +73,7 @@ bool FLevelStructuresShopGridTest::RunTest(const FString& Parameters)
 	using namespace LevelStructuresShopGridTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
@@ -91,14 +93,14 @@ bool FLevelStructuresShopGridTest::RunTest(const FString& Parameters)
 	{
 		if (State->Controller.IsValid())
 		{
-			State->SendKey(EKeys::E, IE_Pressed);
+			State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Pressed);
 		}
 	}, 0.5f));
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State]()
 	{
 		if (State->Controller.IsValid())
 		{
-			State->SendKey(EKeys::E, IE_Released);
+			State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Released);
 		}
 	}, 0.1f));
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State]()

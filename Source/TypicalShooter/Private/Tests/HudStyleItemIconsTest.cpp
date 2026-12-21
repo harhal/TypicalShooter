@@ -17,11 +17,12 @@
 #include "Loot/LootItemTemplate.h"
 #include "Items/ItemDefinition.h"
 #include "Tests/StartingItemsTestContent.h"
+#include "Tests/TestMaps.h"
 
 namespace HudStyleItemIconsTest
 {
 	/** The level whose containers hold hand-made test items. */
-	const TCHAR* LevelPath = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson.Lvl_FirstPerson");
+	const TCHAR* LevelPath = TestMaps::Sandbox;
 
 	/** Every asset of Class under Folder (recursive). */
 	TArray<FAssetData> GetAssets(const TCHAR* Folder, const UClass* Class)
@@ -105,7 +106,7 @@ bool FHudStyleItemIconsTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	if (const UWorld* Level = LoadObject<UWorld>(nullptr, LevelPath))
+	if (const UWorld* Level = LoadObject<UWorld>(nullptr, *TestMaps::ObjectPath(LevelPath)))
 	{
 		int32 Containers = 0;
 		for (const AActor* Actor : Level->PersistentLevel->Actors)

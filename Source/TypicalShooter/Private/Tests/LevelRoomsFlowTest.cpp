@@ -1,7 +1,7 @@
 // End-to-end check of layered levels in Play In Editor on Lvl_Rooms (LevelRooms, iteration 15): the level is built with
 // floors the player stands on, the player starts in the entrance elevator, the main exit elevator is open and E there
 // rebuilds the level. In a rendering editor it saves Saved/Screenshots/WindowsEditor/LevelRoomsFlow_Entrance.png.
-// Loads Lvl_FirstPerson back at the end.
+//
 
 #include "Misc/AutomationTest.h"
 
@@ -23,11 +23,11 @@
 #include "Tests/PIETestWorld.h"
 #include "Tests/PlayerMortalityTestGuard.h"
 #include "UnrealClient.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace LevelRoomsFlowTest
 {
-	const TCHAR* RoomsMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
-	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	struct FState
 	{
@@ -137,7 +137,7 @@ bool FLevelRoomsFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	AEnemyWaveSpawner::SetWavesEnabled(true);
 	PlayerMortalityTestGuard::KeepPlayersImmortal();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(RoomsMap));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Rooms));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
 	WaitUntil(this, State, TEXT("PIE built the level: player, builder, pieces, exits"), 20.0, [State]() { return State->TryResolve(); });
@@ -175,8 +175,8 @@ bool FLevelRoomsFlowTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 	WaitUntil(this, State, TEXT("E at the open exit"), 1.0, [State]()
 	{
-		State->SendKey(EKeys::E, IE_Pressed);
-		State->SendKey(EKeys::E, IE_Released);
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Pressed);
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Released);
 		return true;
 	});
 	WaitUntil(this, State, TEXT("The level is rebuilt: level 1, a new seed"), 5.0, [State]()
@@ -190,7 +190,6 @@ bool FLevelRoomsFlowTest::RunTest(const FString& Parameters)
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	PlayerMortalityTestGuard::RestoreMortality();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
 	return true;
 }
 

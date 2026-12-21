@@ -1,4 +1,4 @@
-// End-to-end enemy check in Play In Editor on Lvl_FirstPerson: the wave spawner brings enemies, their StateTree tracks
+// End-to-end enemy check in Play In Editor on Lvl_TestSandbox: the wave spawner brings enemies, their StateTree tracks
 // the player, they keep the distance band and hurt the player; when the wave dies, the next one comes.
 
 #include "Misc/AutomationTest.h"
@@ -21,6 +21,7 @@
 #include "Shooting/ShotDamageReceiver.h"
 #include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
+#include "Tests/TestMaps.h"
 
 namespace EnemiesFlowTest
 {
@@ -149,7 +150,7 @@ bool FEnemiesFlowTest::RunTest(const FString& Parameters)
 	using namespace EnemiesFlowTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
 	AEnemyWaveSpawner::SetWavesEnabled(true);
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 
 	WaitUntil(this, State, TEXT("PIE has the player pawn and a wave spawner"), 15.0, [State]() { return State->TryResolve(); });
 	WaitUntil(this, State, TEXT("The first wave spawned"), 15.0, [State]() { return State->Enemies().Num() > 0; });
