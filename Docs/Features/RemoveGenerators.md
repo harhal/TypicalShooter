@@ -32,7 +32,7 @@
 - [x] 2. Тесты поведения врагов на ассете `ST_Enemy`, удалить `BuildEnemyStateTree` — тест: `TypicalShooter.Enemies.Behavior.*`
 - [x] 3. Контентные тесты на ассетах, удалить генераторы уровней / биомов / врагов / лобби / источников, каталоги, код
   `ContentLayout` — тест: `TypicalShooter.RunBiomes.*`, `LevelCores.*`, `Enemies.Types.*`
-- [ ] 4. Удалить `ImportHudAssets`, его шаги и скрипты текстур — тест: `TypicalShooter.HudStyle.*`
+- [x] 4. Удалить `ImportHudAssets`, его шаги и скрипты текстур — тест: `TypicalShooter.HudStyle.*`
 - [ ] 5. Ввод из ассетов, удалить `ApplyInputContent` и таблицу клавиш — тест: `TypicalShooter.Input.*`
 - [ ] 6. Батарея, душа, стартовые предметы — ассеты; `PowerSourceItems` / `DefaultLoadout` — в тесты — тест:
   `TypicalShooter.PowerSources.*`, `Shop.*`
@@ -50,6 +50,11 @@
 - Удалены: генераторы уровней / тайлов / головоломок / забега / биомов / врагов / лобби / источников, каталоги
   `RunBiomeCatalogue`, `BiomeContent`, `EnemyTypesContent`, `LevelGreyCores::GetCatalogue`, код `ContentLayout` и его
   тесты, тесты каталога `RunBiomes.Catalogue` / `LevelPools`.
+- Шрифт, текстуры HUD и иконки предметов — обычные ассеты, правятся в редакторе; `SourceArt/` хранит только исходники
+  (PNG, TTF). `ItemIcons` оставил поиск иконки по имени (`ForName`, `Find`); `HudStyle.ItemIcons` проверяет, что у
+  стартовых предметов, шаблонов лута (все `ULootItemTemplate` в `/Game/Items/LootTemplates`) и контейнеров уровня
+  есть иконки. Удалены `ImportHudAssets`, `HudItemIconsStep`, `HudTextureImport`, `HudWidgetRestyle`, скрипты
+  `Generate-HudTextures.ps1` / `Generate-ItemIcons.ps1`.
 
 ## Тесты
 Весь набор `TypicalShooter.` + `HarhalHexagonalGrid.` после каждой итерации.

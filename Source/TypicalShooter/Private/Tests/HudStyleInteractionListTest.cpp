@@ -1,5 +1,5 @@
 // Tests for the interaction list in the HUD style (Docs/Features/HudStyle.md R2, R4): row colours, text styling, and
-// the restyled widget blueprints (run -run=ImportHudAssets after changing the style).
+// the widget blueprints styled by hand to match.
 
 #include "Misc/AutomationTest.h"
 

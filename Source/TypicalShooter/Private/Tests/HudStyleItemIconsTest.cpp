@@ -1,11 +1,12 @@
 // Tests for the pixel item icons (Docs/Features/HudStyle.md R6): name -> icon table, imported icons are crisp, and no
 // item of the starting loadout, the level containers, the character / container blueprints or the loot templates keeps
-// the T_UE_Logo_M placeholder (run -run=ImportHudAssets after adding items).
+// the T_UE_Logo_M placeholder (icons are set by hand on new items).
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AssetRegistry/AssetRegistryModule.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -20,6 +21,33 @@
 
 namespace HudStyleItemIconsTest
 {
+	/** The level whose containers hold hand-made test items. */
+	const TCHAR* LevelPath = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson.Lvl_FirstPerson");
+
+	/** ATypicalShooterCharacter::StartingItems of Character (protected; read by reflection), null if absent. */
+	const TArray<FStartingInventoryItem>* GetStartingItems(const UObject& Character)
+	{
+		const FArrayProperty* Property = CastField<FArrayProperty>(Character.GetClass()->FindPropertyByName(TEXT("StartingItems")));
+		const FStructProperty* Inner = Property ? CastField<FStructProperty>(Property->Inner) : nullptr;
+		if (!Inner || Inner->Struct != FStartingInventoryItem::StaticStruct())
+		{
+			return nullptr;
+		}
+		return Property->ContainerPtrToValuePtr<TArray<FStartingInventoryItem>>(&Character);
+	}
+
+	/** Every loot template under /Game/Items/LootTemplates. */
+	TArray<FAssetData> GetLootTemplates()
+	{
+		TArray<FAssetData> Assets;
+		FARFilter Filter;
+		Filter.PackagePaths.Add(TEXT("/Game/Items/LootTemplates"));
+		Filter.bRecursivePaths = true;
+		Filter.ClassPaths.Add(ULootItemTemplate::StaticClass()->GetClassPathName());
+		FAssetRegistryModule::GetRegistry().GetAssets(Filter, Assets);
+		return Assets;
+	}
+
 	bool IsPlaceholder(const UTexture2D* Icon)
 	{
 		return !Icon || Icon->GetName() == TEXT("T_UE_Logo_M");
@@ -76,7 +104,7 @@ bool FHudStyleItemIconsTest::RunTest(const FString& Parameters)
 	}
 	if (const UClass* Character = LoadClass<ATypicalShooterCharacter>(nullptr, TEXT("/Game/Characters/Blueprints/Common/Common/Common/BP_FirstPersonCharacter.BP_FirstPersonCharacter_C")))
 	{
-		const TArray<FStartingInventoryItem>* StartingItems = ItemIcons::GetStartingItems(*Character->GetDefaultObject());
+		const TArray<FStartingInventoryItem>* StartingItems = GetStartingItems(*Character->GetDefaultObject());
 		if (TestNotNull(TEXT("Character has StartingItems"), StartingItems))
 		{
 			for (const FStartingInventoryItem& Item : *StartingItems)
@@ -86,16 +114,19 @@ bool FHudStyleItemIconsTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	for (const TCHAR* Template : ItemIcons::LootTemplates)
+	const TArray<FAssetData> Templates = GetLootTemplates();
+	TestFalse(TEXT("Loot templates found"), Templates.IsEmpty());
+	for (const FAssetData& Template : Templates)
 	{
-		const ULootItemTemplate* Loot = LoadObject<ULootItemTemplate>(nullptr, Template);
-		if (TestNotNull(FString::Printf(TEXT("%s loads"), Template), Loot))
+		const ULootItemTemplate* Loot = Cast<ULootItemTemplate>(Template.GetAsset());
+		const FString Name = Template.AssetName.ToString();
+		if (TestNotNull(FString::Printf(TEXT("%s loads"), *Name), Loot))
 		{
-			TestFalse(FString::Printf(TEXT("%s: default icon"), Template), IsPlaceholder(Loot->DefaultIcon));
+			TestFalse(FString::Printf(TEXT("%s: default icon"), *Name), IsPlaceholder(Loot->DefaultIcon));
 		}
 	}
 
-	if (const UWorld* Level = LoadObject<UWorld>(nullptr, ItemIcons::LevelPath))
+	if (const UWorld* Level = LoadObject<UWorld>(nullptr, LevelPath))
 	{
 		int32 Containers = 0;
 		for (const AActor* Actor : Level->PersistentLevel->Actors)

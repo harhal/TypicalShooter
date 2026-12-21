@@ -37,7 +37,6 @@ public class TypicalShooter : ModuleRules
 		if (Target.bBuildEditor)
 		{
 			PrivateDependencyModuleNames.Add("UnrealEd"); // PIE latent commands in automation tests
-			PrivateDependencyModuleNames.Add("UMGEditor"); // ImportHudAssets commandlet (restyles widget blueprints)
 		}
 
 		PublicIncludePaths.AddRange(new string[] {

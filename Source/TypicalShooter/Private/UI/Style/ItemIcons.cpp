@@ -1,9 +1,6 @@
 #include "UI/Style/ItemIcons.h"
 
 #include "Engine/Texture2D.h"
-#include "InventoryItemManifest.h"
-#include "ItemFragment.h"
-#include "PowerGrid/DefaultLoadout.h"
 
 namespace ItemIconsDetail
 {
@@ -61,33 +58,4 @@ UTexture2D* ItemIcons::Find(const FString& Name)
 	}
 	const FString Path = FString::Printf(TEXT("%s/T_Icon_%s.T_Icon_%s"), Folder, *Name, *Name);
 	return LoadObject<UTexture2D>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
-}
-
-bool ItemIcons::AssignIcon(FInventoryItemManifest& Manifest)
-{
-	for (TInstancedStruct<FItemFragment>& Fragment : Manifest.Fragments)
-	{
-		if (FInfo_ItemFragment* Info = Fragment.GetMutablePtr<FInfo_ItemFragment>())
-		{
-			UTexture2D* Icon = Find(ForName(Info->DisplayName.ToString()));
-			if (Icon && Info->Icon != Icon)
-			{
-				Info->Icon = Icon;
-				return true;
-			}
-			return false;
-		}
-	}
-	return false;
-}
-
-TArray<FStartingInventoryItem>* ItemIcons::GetStartingItems(UObject& Character)
-{
-	const FArrayProperty* Property = CastField<FArrayProperty>(Character.GetClass()->FindPropertyByName(TEXT("StartingItems")));
-	const FStructProperty* Inner = Property ? CastField<FStructProperty>(Property->Inner) : nullptr;
-	if (!Inner || Inner->Struct != FStartingInventoryItem::StaticStruct())
-	{
-		return nullptr;
-	}
-	return Property->ContainerPtrToValuePtr<TArray<FStartingInventoryItem>>(&Character);
 }
