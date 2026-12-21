@@ -1,6 +1,6 @@
 # Удаление генераторов контента
 
-**Статус:** 🟡 в работе (ветка `feature/remove-generators`).
+**Статус:** ✅ готово, влито в `main` (2026-12-21).
 
 ## Что это
 Всё, что создавали генераторы (команды `-run=Apply*Content`, `BuildEnemyStateTree`, `ImportHudAssets`, скрипты

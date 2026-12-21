@@ -523,6 +523,9 @@ feature's doc and updated as they change; finished features are merged into `mai
 
 ## Current state (as of 2026-12-21)
 
+Content generators are gone (`Docs/Features/RemoveGenerators.md`, merged into `main`): every asset is edited by hand, tests
+check rules of the assets, input keys and the items the game hands out come from assets, PIE tests play on `Lvl_TestSandbox`.
+
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has
 been seen on screen (player grid, container grid, info panel, selection highlight). Multiplayer
