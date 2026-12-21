@@ -15,7 +15,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopRunEndScreenTest, "TypicalShooter.Game
 bool FGameLoopRunEndScreenTest::RunTest(const FString& Parameters)
 {
 	TestEqual(TEXT("Won: the contract's terms change"), RunEndTexts::Title(ERunOutcome::Won).ToString(), FString(TEXT("CONTRACT TERMS AMENDED")));
-	TestEqual(TEXT("Lost: the overtime clause"), RunEndTexts::Title(ERunOutcome::Lost).ToString(), FString(TEXT("OVERTIME CLAUSE IN EFFECT")));
+	TestEqual(TEXT("Lost: the contract terms are extended"), RunEndTexts::Title(ERunOutcome::Lost).ToString(), FString(TEXT("CONTRACT TERMS EXTENDED")));
 	TestTrue(TEXT("No outcome: no title"), RunEndTexts::Title(ERunOutcome::None).IsEmpty());
 	TestFalse(TEXT("Lost: a subtitle"), RunEndTexts::Subtitle(ERunOutcome::Lost).IsEmpty());
 	TestFalse(TEXT("Won: a subtitle"), RunEndTexts::Subtitle(ERunOutcome::Won).IsEmpty());

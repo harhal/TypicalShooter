@@ -12,7 +12,7 @@ FText RunEndTexts::Title(const ERunOutcome Outcome)
 	switch (Outcome)
 	{
 	case ERunOutcome::Won: return LOCTEXT("Won", "CONTRACT TERMS AMENDED");
-	case ERunOutcome::Lost: return LOCTEXT("Lost", "OVERTIME CLAUSE IN EFFECT");
+	case ERunOutcome::Lost: return LOCTEXT("Lost", "CONTRACT TERMS EXTENDED");
 	default: return FText::GetEmpty();
 	}
 }

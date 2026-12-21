@@ -70,7 +70,7 @@ bool FGameLoopShopShowsCurrencyTest::RunTest(const FString& Parameters)
 {
 	using namespace GameLoopStationScreenTest;
 	const TArray<FText> Lines = StationScreenTexts::Lines(ELobbyStationKind::MetaShop, 42);
-	TestTrue(TEXT("The shop shows the meta currency"), HasLine(Lines, TEXT("CREDITS: 42")));
+	TestTrue(TEXT("The shop shows the meta currency"), HasLine(Lines, TEXT("BENEFITS POINTS: 42")));
 	TestTrue(TEXT("Nothing to buy yet"), HasLine(Lines, TEXT("NOTHING TO BUY YET")));
 	TestFalse(TEXT("The shop is no coming soon stub"), HasLine(Lines, TEXT("COMING SOON")));
 	return true;

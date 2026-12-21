@@ -9,7 +9,7 @@
 
 namespace RunEndTexts
 {
-	/** "CONTRACT TERMS AMENDED" / "OVERTIME CLAUSE IN EFFECT"; empty for no outcome. */
+	/** "CONTRACT TERMS AMENDED" / "CONTRACT TERMS EXTENDED"; empty for no outcome. */
 	TYPICALSHOOTER_API FText Title(ERunOutcome Outcome);
 	TYPICALSHOOTER_API FText Subtitle(ERunOutcome Outcome);
 }

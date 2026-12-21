@@ -14,7 +14,7 @@ FText StationScreenTexts::ComingSoon()
 
 FText StationScreenTexts::Currency(const int32 Amount)
 {
-	return FText::Format(LOCTEXT("Currency", "CREDITS: {0}"), FText::AsNumber(Amount, &FNumberFormattingOptions::DefaultNoGrouping()));
+	return FText::Format(LOCTEXT("Currency", "BENEFITS POINTS: {0}"), FText::AsNumber(Amount, &FNumberFormattingOptions::DefaultNoGrouping()));
 }
 
 FText StationScreenTexts::ShopEmpty()

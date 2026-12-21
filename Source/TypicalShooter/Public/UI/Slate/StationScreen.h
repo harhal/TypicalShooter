@@ -12,7 +12,7 @@
 namespace StationScreenTexts
 {
 	TYPICALSHOOTER_API FText ComingSoon();
-	/** "CREDITS: N". */
+	/** "BENEFITS POINTS: N". */
 	TYPICALSHOOTER_API FText Currency(int32 Amount);
 	TYPICALSHOOTER_API FText ShopEmpty();
 	TYPICALSHOOTER_API FText MainContract();
