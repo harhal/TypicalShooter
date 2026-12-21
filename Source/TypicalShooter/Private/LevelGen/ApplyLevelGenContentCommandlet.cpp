@@ -32,7 +32,7 @@ namespace LevelGenContent
 {
 	const TCHAR* FoundryPath = TEXT("/Game/Levels/Biomes/Tier2/Foundry/Common/DA_Biome_Foundry.DA_Biome_Foundry");
 	const TCHAR* RunPath = TEXT("/Game/Levels/Runs/Common/Common/Common/DA_Run_Default.DA_Run_Default");
-	const TCHAR* LootTablePath = TEXT("/Game/Inventory/Loot/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
+	const TCHAR* LootTablePath = TEXT("/Game/Items/LootTables/Common/Common/Common/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
 	/** Navmesh bounds around the builder: wide enough for a level of radius 8, high enough for the levels. */
 	const FVector NavBoundsSize(16000.0, 16000.0, 4000.0);
 

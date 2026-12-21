@@ -37,7 +37,7 @@ namespace LevelGreyCoresImpl
 
 ALevelGreyCore::ALevelGreyCore()
 {
-	Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
+	Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Prototyping/Materials/Common/Common/Common/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
 }
 
 FVector ALevelGreyCore::GetCellOffset(const int32 Q, const int32 R)

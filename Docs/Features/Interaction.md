@@ -120,13 +120,13 @@
 реализация `IPlayerInteractive`. Имя в списке — `GetInteractionName` (у контейнера — свойство `DisplayName`,
 категория Interaction).
 
-Список в HUD: `Content/Inventory/UI/BP_InteractionHint` (корень — вертикальный бокс `Rows`; настройки `RowClass`,
+Список в HUD: `Content/UI/Widgets/Common/Common/Common/BP_InteractionHint` (корень — вертикальный бокс `Rows`; настройки `RowClass`,
 `VisibleSlots`, `SelectedSlot`, `EdgeSlotOpacity`, `ScrollAnimTime`), вид строки — `BP_InteractionItem`, подсказка —
 `BP_KeyHint` (текст `KeyText`). **Грабли:** экземпляр `BP_InteractionHint` внутри `BP_HUD` хранит свои значения
 свойств — правка дефолтов класса на него не переносится, `RowClass` выставлен на самом экземпляре (без него строки не
 создаются, в лог идёт предупреждение `no rows created`).
 
-Контур: `Content/Inventory/Materials/M_PP_InteractionOutline` (Post Process, после тонмаппинга; параметры `Thickness` —
+Контур: `Content/UI/Materials/Common/Common/Common/M_PP_InteractionOutline` (Post Process, после тонмаппинга; параметры `Thickness` —
 толщина в текселях, по умолчанию 2, `OutlineColor` — золотой, «интерактивное» по [арт-направлению](../ArtDirection.md)):
 соседние сэмплы `CustomStencil` минус центр. Подключён в `PostProcessSettings.WeightedBlendables` камеры
 `First Person Camera` у `BP_FirstPersonCharacter`. Требует в Project Settings → Rendering «Custom Depth-Stencil Pass»

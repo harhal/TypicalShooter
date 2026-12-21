@@ -21,7 +21,7 @@ namespace BiomeContentBiomesImpl
 	using namespace RunBiomeCatalogue;
 
 	const TCHAR* ThemeMaterialPath = TEXT("/Game/Levels/Materials/Common/Common/Common/M_LevelTheme.M_LevelTheme");
-	const TCHAR* LootTablePath = TEXT("/Game/Inventory/Loot/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
+	const TCHAR* LootTablePath = TEXT("/Game/Items/LootTables/Common/Common/Common/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
 
 	template <typename T>
 	const T* LoadStyle(const FStyle* Style)

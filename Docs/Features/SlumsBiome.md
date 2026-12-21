@@ -39,7 +39,7 @@
   переопределением вида под трущобы; первый уровень забега `DA_Run_Default` — только трущобы.~~ Заменено биомами
   забега ([RunBiomes.md](RunBiomes.md), R5).
 - R7. Всё делает коммандлет `-run=ApplyLevelGenContent` (ручные правки ассетов перезаписываются).
-- R8. В git (LFS) из `Content/PA_UrbanCity` — только то, на что ссылается закоммиченный контент (меши, материалы,
+- R8. В git (LFS) из `Content/ThirdParty/PA_UrbanCity` — только то, на что ссылается закоммиченный контент (меши, материалы,
   текстуры); остальное в репозиторий не попадает (локальная копия пака не удаляется — изменено 2026-12-14).
 
 **Вне рамок:** стилизация под пиксель-арт и палитру, свой свет / туман биома, новые враги, звук.
@@ -109,8 +109,8 @@
   `/Game/LevelGen/Slums` перезаписываются.
 - Новые меши пака в заготовках: после генерации в репозиторий добавить их зависимости и уменьшить новые текстуры
   ([SourceArt/PackSubset](../../SourceArt/PackSubset/)):
-  1. `python -I SourceArt/PackSubset/pack_closure.py PA_UrbanCity` — список используемых файлов пака
-     (`Saved/PackClosure.txt`: ссылки `/Game/PA_UrbanCity/...` в закоммиченных ассетах и рекурсивно в самом паке);
+  1. `python -I SourceArt/PackSubset/pack_closure.py ThirdParty/PA_UrbanCity` — список используемых файлов пака
+     (`Saved/PackClosure.txt`: ссылки `/Game/ThirdParty/PA_UrbanCity/...` в закоммиченных ассетах и рекурсивно в самом паке);
   2. `UnrealEditor-Cmd <uproject> -EnablePlugins=PythonScriptPlugin -run=pythonscript -script=<проект>/SourceArt/PackSubset/shrink_textures.py -unattended -nopause -NullRHI`
      — исходники текстур из списка ≤ 1024 px (`ResizeTextureSource`, LODBias правит движок);
   3. `git add --pathspec-from-file=Saved/PackClosure.txt`.

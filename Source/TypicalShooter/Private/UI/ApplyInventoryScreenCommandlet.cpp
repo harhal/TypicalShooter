@@ -114,8 +114,8 @@ int32 UApplyInventoryScreenCommandlet::Main(const FString& Params)
 {
 #if WITH_EDITOR
 	using namespace ApplyInventoryScreen;
-	UBlueprint* Controller = LoadObject<UBlueprint>(nullptr, TEXT("/Game/FirstPerson/Blueprints/BP_FirstPersonPlayerController.BP_FirstPersonPlayerController"));
-	UWidgetBlueprint* Hud = LoadObject<UWidgetBlueprint>(nullptr, TEXT("/Game/Inventory/UI/BP_HUD.BP_HUD"));
+	UBlueprint* Controller = LoadObject<UBlueprint>(nullptr, TEXT("/Game/Framework/Blueprints/Common/Common/Common/BP_FirstPersonPlayerController.BP_FirstPersonPlayerController"));
+	UWidgetBlueprint* Hud = LoadObject<UWidgetBlueprint>(nullptr, TEXT("/Game/UI/Widgets/Common/Common/Common/BP_HUD.BP_HUD"));
 	if (!Controller || !Hud)
 	{
 		return 1;

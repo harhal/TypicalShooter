@@ -88,7 +88,7 @@ namespace HudItemIconsStep
 	bool AssignBlueprintDefaults()
 	{
 		bool bOk = true;
-		if (UClass* Character = LoadClass<UObject>(nullptr, TEXT("/Game/FirstPerson/Blueprints/BP_FirstPersonCharacter.BP_FirstPersonCharacter_C")))
+		if (UClass* Character = LoadClass<UObject>(nullptr, TEXT("/Game/Characters/Blueprints/Common/Common/Common/BP_FirstPersonCharacter.BP_FirstPersonCharacter_C")))
 		{
 			bool bChanged = false;
 			if (TArray<FStartingInventoryItem>* Items = ItemIcons::GetStartingItems(*Character->GetDefaultObject()))
@@ -103,7 +103,7 @@ namespace HudItemIconsStep
 				bOk &= HudAssetPackages::Save(*Character->ClassGeneratedBy);
 			}
 		}
-		if (UClass* Container = LoadClass<AItemsContainer>(nullptr, TEXT("/Game/Inventory/Bllueprints/BP_ItemsContainer.BP_ItemsContainer_C")))
+		if (UClass* Container = LoadClass<AItemsContainer>(nullptr, TEXT("/Game/Items/Blueprints/Common/Common/Common/BP_ItemsContainer.BP_ItemsContainer_C")))
 		{
 			if (AssignAll(Container->GetDefaultObject<AItemsContainer>()->ItemsManifest))
 			{

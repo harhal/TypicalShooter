@@ -28,7 +28,7 @@ namespace LevelRoomsContentImpl
 	const TCHAR* MapPath = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
 	const TCHAR* EnemyClass = TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C");
 	const TCHAR* BossPath = TEXT("/Game/Enemies/Blueprints/Common/Test/Common/BP_Boss");
-	const TCHAR* Materials = TEXT("/Game/LevelPrototyping/Materials/");
+	const TCHAR* Materials = TEXT("/Game/Prototyping/Materials/Common/Common/Common/");
 	/** Floors are thin: they are the ceilings of the cells below. */
 	constexpr float FloorDepth = 40.f;
 	constexpr float BossHealthScale = 6.f;

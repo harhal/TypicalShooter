@@ -13,6 +13,20 @@ namespace ContentLayout
 	/** The domain of level content: rooms, biomes, the run, maps. */
 	inline const TCHAR* Levels = TEXT("Levels");
 	inline const TCHAR* Enemies = TEXT("Enemies");
+	/** Items: their blueprints, loot templates / modifiers / rarities / tables, icons. */
+	inline const TCHAR* Items = TEXT("Items");
+	/** HUD widgets, fonts, UI textures and materials. */
+	inline const TCHAR* UserInterface = TEXT("UI");
+	/** Characters shared by the player and humanoid enemies: meshes, animations, rigs, anim sets. */
+	inline const TCHAR* Characters = TEXT("Characters");
+	inline const TCHAR* Weapons = TEXT("Weapons");
+	inline const TCHAR* Input = TEXT("Input");
+	/** Gameplay framework blueprints: game mode, player controller. */
+	inline const TCHAR* Framework = TEXT("Framework");
+	/** Template prototyping meshes and grid materials (grey box). */
+	inline const TCHAR* Prototyping = TEXT("Prototyping");
+	/** Bought packs, each in ThirdParty/<Pack> with its own structure. */
+	inline const TCHAR* ThirdParty = TEXT("ThirdParty");
 
 	/** Where an asset belongs: tier folder (Tier1-3, Finale), biome, room; Common where it is shared. */
 	struct FScope
@@ -30,6 +44,12 @@ namespace ContentLayout
 
 	/** /Game/<Domain>/<Type>/<Tier>/<Biome>/<Room>. */
 	TYPICALSHOOTER_API FString GetFolder(const TCHAR* Domain, const FString& Type, const FScope& Scope);
+
+	/** GetFolder(Domain, Type, FScope()): /Game/<Domain>/<Type>/Common/Common/Common. */
+	TYPICALSHOOTER_API FString GetSharedFolder(const TCHAR* Domain, const FString& Type);
+
+	/** GetSharedFolder(Domain, Type) / AssetName. */
+	TYPICALSHOOTER_API FString GetSharedPath(const TCHAR* Domain, const FString& Type, const FString& AssetName);
 
 	/** The package of a level asset: /Game/Levels/<GetLevelsType(Name)>/<Tier>/<Biome>/<Room>/<Name>. */
 	TYPICALSHOOTER_API FString GetLevelsPath(const FScope& Scope, const FString& AssetName);

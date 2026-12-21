@@ -58,4 +58,19 @@ bool FContentLayoutPathsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FContentLayoutSharedPathsTest, "TypicalShooter.ContentLayout.SharedPaths",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FContentLayoutSharedPathsTest::RunTest(const FString& Parameters)
+{
+	using namespace ContentLayout;
+	TestEqual(TEXT("loot template"), GetSharedPath(Items, TEXT("LootTemplates"), TEXT("DA_Loot_PainConverter")),
+		FString(TEXT("/Game/Items/LootTemplates/Common/Common/Common/DA_Loot_PainConverter")));
+	TestEqual(TEXT("item icons"), GetSharedFolder(Items, TEXT("Icons")), FString(TEXT("/Game/Items/Icons/Common/Common/Common")));
+	TestEqual(TEXT("input actions"), GetSharedFolder(Input, TEXT("Actions")), FString(TEXT("/Game/Input/Actions/Common/Common/Common")));
+	TestEqual(TEXT("ui font"), GetSharedPath(UserInterface, TEXT("Fonts"), TEXT("F_VT323")), FString(TEXT("/Game/UI/Fonts/Common/Common/Common/F_VT323")));
+	TestEqual(TEXT("prototyping"), GetSharedFolder(Prototyping, TEXT("Materials")), FString(TEXT("/Game/Prototyping/Materials/Common/Common/Common")));
+	TestEqual(TEXT("enemy meshes"), GetSharedFolder(Enemies, TEXT("Meshes")), FString(TEXT("/Game/Enemies/Meshes/Common/Common/Common")));
+	return true;
+}
+
 #endif

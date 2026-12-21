@@ -138,7 +138,7 @@
   ([ContentCleanup](../ContentCleanup.md)).
 
 ### Ввод геймпада/клавиатуры
-- Действия и контексты Enhanced Input — **ассеты** в `/Game/Input/Generated` (I1): таблица
+- Действия и контексты Enhanced Input — **ассеты** в `/Game/Input/Actions|Contexts/Common/Common/Common` (I1): таблица
   [`GameInput`](../../Source/TypicalShooter/Public/Input/GameInputDefinitions.h) (действия с типом значения и именем для
   экрана переназначения, контексты `IMC_Gamepad` / `IMC_Inventory` / `IMC_Attack` с клавишами и модификаторами
   Negate / Swizzle) → коммандлет `-run=ApplyInputContent` пишет `IA_*` / `IMC_*` (шаблонные `IA_ToggleInventory` /
@@ -202,7 +202,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   (`WrapTextAt`), панель не растёт и не обрезается (тест `TypicalShooter.HudStyle.ItemInfoWraps`).
 
 Код: [`Source/TypicalShooter/Public/UI/`](../../Source/TypicalShooter/Public/UI/),
-[`TypicalShooterPlayerController`](../../Source/TypicalShooter/TypicalShooterPlayerController.h). Контент: `Content/Inventory`.
+[`TypicalShooterPlayerController`](../../Source/TypicalShooter/TypicalShooterPlayerController.h). Контент: `Content/Items`, виджеты — `Content/UI/Widgets`.
 
 ## Тесты
 - `TypicalShooter.Input.Assets` (`InputAssetsTest.cpp`, I1) — каждое действие и контекст таблицы `GameInput` есть ассетом,

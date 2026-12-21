@@ -332,7 +332,7 @@
   (сбивание, выход из боя, смерть) отменяет телеграф и рывок. Пока `IsAttackLocked()` (не Idle), контроллер не
   двигает врага (`UpdatePosition` → `StopMovement`). Облик — см. «Облики типов», BP — итерация 23.
 - **Киберсобака: меш** (`EnemyCyberDog.cpp`, `Enemies/Types/CyberDogAnimation.h`, `Animation/ClipBlendAnimInstance.h`):
-  тело — скелетный меш `/Game/Characters/Prototypes/kobo_shiba_inu` (импорт смотрит по +Y, пивот в ногах, 77 × 26 × 60 см)
+  тело — скелетный меш `/Game/Enemies/Meshes/Common/Common/Common/kobo_shiba_inu` (импорт смотрит по +Y, пивот в ногах, 77 × 26 × 60 см)
   с поворотом −90°, масштабом 1.4 и сдвигом назад на 9 см (стоит на дне капсулы, по центру); свою палитру-текстуру
   сохраняет (`bTintBodyMesh` выключен). Анимирует нативный `UClipBlendAnimInstance` без графа: один клип за раз с
   кроссфейдом (`FClipBlend`: тот же клип продолжается, новый стартует с начала, одноразовый держит последний кадр;
@@ -564,7 +564,7 @@
 - Укрытие на наклонном полу: точка за плитой может оказаться ниже, и враг выглядывает (`Peeking`), но не стреляет —
   `FindVisiblePeek` проверяет линию от глаз к глазам, а `CanShootAt` — от дула к центру цели (открытая задача).
 
-- Ассеты собаки лежат в `Content/Characters/Prototypes` с именами импорта (`kobo_shiba_inukobo_shiba_inu_rig_<Клип>`);
+- Ассеты собаки лежат в `Content/Enemies/<Meshes|Animations|Materials|Textures>/Common/Common/Common` с именами импорта (`kobo_shiba_inukobo_shiba_inu_rig_<Клип>`);
   пути зашиты в `EnemyCyberDog.cpp` (`EnemyCyberDogAssets`) — при переименовании / переносе обновить их (или задать
   `Clips` и меш в `BP_Enemy_CyberDog`).
 - `-run=ApplyLevelGenContent` пересохраняет все серые BP и `Lvl_Rooms`, даже если меняется только материал темы: после

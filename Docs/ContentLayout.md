@@ -11,9 +11,12 @@ _Сверено с контентом: 2026-12-21_
 Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комната|Common>/<Ассет>
 ```
 
-- **Домен** — крупная область игры: `Levels`, `Enemies`; дальше (в работе) `Items`, `UI`, `Characters`, `Input`, `ThirdParty`.
+- **Домен** — крупная область игры: `Levels`, `Enemies`, `Items`, `UI`, `Characters`, `Weapons`, `Input`, `Framework`,
+  `Prototyping`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
 - **Тип** — вид ассета. В `Levels` его задаёт префикс имени (`ContentLayout::GetLevelsType`), так что генераторы
-  знают только место (ярус / биом / комнату) и имя.
+  знают только место (ярус / биом / комнату) и имя; в остальных доменах — таблицы ниже.
+- Ассет вне комнат и биомов лежит в `Common/Common/Common` (`ContentLayout::GetSharedFolder / GetSharedPath`); уровни
+  ниже типа сохранены, чтобы ассет, который станет своим для яруса или биома (лут биома, враг яруса), просто сменил место.
 - **Ярус** — `Tier1`, `Tier2`, `Tier3`, `Finale`; `Common` — общий для всех ярусов.
 - **Биом** — имя биома каталога (`Slums`, `Foundry`…), `Test` — тестовый биом; `Common` — общий для яруса.
 - **Комната** — стиль комнаты `<Вид>_<Стиль>` (`Arena_Market`, `Corridor_Slums`, `Shop_Pawnshop`, `RewardRoom_Stash`,
@@ -53,19 +56,51 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 |-----|-----|
 | `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`; `Common/Test/Common/BP_Boss` (заглушка босса); `Finale/Boardroom/Common/BP_Boss_Finale` |
 | `AI` | `Common/Common/Common/ST_Enemy` (генерируется `-run=BuildEnemyStateTree`) |
+| `Meshes` | модель собаки `kobo_shiba_inu` (+ скелет, физика) |
+| `Animations` | клипы собаки `kobo_shiba_inukobo_shiba_inu_rig_*` (их пути собирает `EnemyCyberDog.cpp`) |
+| `Materials` / `Textures` | `palette321` / `palette32` (палитра собаки) |
 
-## Пока по-старому (следующая итерация)
+Всё — в `Common/Common/Common`, кроме боссов (см. `Blueprints`).
 
-`Inventory` (предметы, лут, HUD-блупринты), `UI` (шрифты, иконки, текстуры), `Characters`, `Weapons`, `Locomotion`,
-`FirstPerson` (персонаж, режим игры), `Input`, `LevelPrototyping`, `PA_UrbanCity`.
+## Остальные домены
+
+Всё в `<Домен>/<Тип>/Common/Common/Common`.
+
+| Домен | Тип | Что |
+|-------|-----|-----|
+| `Items` | `Blueprints` | `BP_ItemsContainer` |
+| | `LootTemplates` | `DA_Loot_*` (шаблоны предметов, `-run=ApplyPowerSourcesContent` делает конвертеры) |
+| | `LootModifiers` | `DA_Mod_*` |
+| | `Rarities` | `DA_Rarity_*` |
+| | `LootTables` | `DA_LootTable_*` |
+| | `Icons` | `T_Icon_*` (`-run=ImportHudAssets`, `ItemIcons::Folder`) |
+| `UI` | `Widgets` | `BP_HUD`, `BP_InteractionHint`, `BP_InteractionItem`, `BP_KeyHint` |
+| | `Fonts` | `F_VT323`, `FF_VT323_Regular` |
+| | `Textures` | `T_UI_Frame`, `T_UI_CellSeal` |
+| | `Materials` | `M_PP_InteractionOutline` |
+| `Characters` | `Blueprints` | `BP_FirstPersonCharacter` |
+| | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin` |
+| | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*` |
+| | `AnimSets` | `DA_AnimSet_*` |
+| | `Rigs` | `CR_Mannequin_Body`, `CtrlRig_FPWarp` |
+| | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway` |
+| `Weapons` | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`) |
+| `Input` | `Actions` | `IA_*` (сгенерированные `-run=ApplyInputContent` и шаблонные) |
+| | `Contexts` | `IMC_*` |
+| | `Blueprints` | `BPI_TouchInterface` |
+| `Framework` | `Blueprints` | `BP_FirstPersonGameMode`, `BP_FirstPersonPlayerController` |
+| `Prototyping` | `Meshes` / `Materials` / `Textures` | шаблонные `SM_Cube` / `SM_Ramp`…, сетка `M_PrototypeGrid`, `MI_PrototypeGrid_*` (серые коробки) |
+| `ThirdParty` | `PA_UrbanCity/<Materials|StaticMeshes|Textures>` | используемая часть пака (`SourceArt/PackSubset`) |
+
+`Collections` и `Developers` — служебные папки редактора, вне правила.
 
 ## Как переносить
 
 Скрипты в [SourceArt/ContentLayout](../SourceArt/ContentLayout/) (редактор закрыт):
-1. План `old,new`: `python -I SourceArt/ContentLayout/plan_levels.py > Saved/ContentLayoutMoves.csv`.
+1. План `old,new`: `plan_levels.py` (уровни, враги) / `plan_rest.py` (остальное) `> Saved/<план>.csv`.
 2. Пути в коде, конфигах и доках: `python -I SourceArt/ContentLayout/rewrite_paths.py <план> Source Config Docs CLAUDE.md`,
    затем сборка — дефолты классов должны ссылаться уже на новые пути, иначе движок отменяет перенос.
-3. Перенос: `UnrealEditor-Cmd <uproject> -run=pythonscript -script="<путь без пробелов>/move_assets.py <план>" -unattended -nopause -NullRHI`.
+3. Перенос (одной пачкой: `CONTENT_LAYOUT_BATCH=0`, по умолчанию; пачки по частям теряли ссылки): `UnrealEditor-Cmd <uproject> -run=pythonscript -script="<путь без пробелов>/move_assets.py <план>" -unattended -nopause -NullRHI`.
    Карту с внешними актёрами (OFPA) переносить загруженной (`load_map`, затем переименование), иначе переедут не все актёры.
 4. Ссылки, оставшиеся на старых путях: временно добавить в `DefaultEngine.ini` `[CoreRedirects]` `+PackageRedirects=(OldName=…,NewName=…)`
    на весь план, пересохранить найденные `find_stale.py` пакеты, убрать редиректы.

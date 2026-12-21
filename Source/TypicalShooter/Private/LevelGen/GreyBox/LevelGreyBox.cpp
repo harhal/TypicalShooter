@@ -9,7 +9,7 @@ ALevelGreyBox::ALevelGreyBox()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	BoxMesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Cube.Cube")));
-	Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray.MI_PrototypeGrid_Gray")));
+	Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Prototyping/Materials/Common/Common/Common/MI_PrototypeGrid_Gray.MI_PrototypeGrid_Gray")));
 }
 
 void ALevelGreyBox::OnConstruction(const FTransform& Transform)

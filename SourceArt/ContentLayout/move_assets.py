@@ -3,10 +3,12 @@ referencer it can. Batches of one show which rename the engine refuses (an asset
 Run in the editor (editor closed):
 UnrealEditor-Cmd <uproject> -run=pythonscript -script="<project>/SourceArt/ContentLayout/move_assets.py <plan.csv>"
   -unattended -nopause -NullRHI"""
+import os
 import sys
 import unreal
 
-BATCH = 1
+# Renames per call; 0 = all at once (the engine then fixes up every referencer of the plan together).
+BATCH = int(os.environ.get('CONTENT_LAYOUT_BATCH', '0'))
 
 
 def read_plan(path):
@@ -23,8 +25,9 @@ def rename(tools, moves):
             continue
         folder, name = new.rsplit('/', 1)
         data.append(unreal.AssetRenameData(asset, folder, name))
-    for start in range(0, len(data), BATCH):
-        if not tools.rename_assets(data[start:start + BATCH]):
+    step = BATCH or len(data)
+    for start in range(0, len(data), step):
+        if not tools.rename_assets(data[start:start + step]):
             unreal.log_error('ContentLayout: rename batch %d failed' % start)
         unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     return len(data)

@@ -5,7 +5,7 @@
 // pixels, data inline) + composite font F_VT323, which becomes UHudStyleSettings::FontFamily.
 // Frame: SourceArt/UI/T_UI_Frame.png -> T_UI_Frame (nearest, no mips), which becomes UHudStyleSettings::FrameTexture.
 // Rarity: DA_Rarity_* colours set to the palette's rarity scale.
-// Icons: SourceArt/UI/Icons/*.png -> /Game/UI/Icons, put on items by name (HudItemIconsStep, ItemIcons::ForName).
+// Icons: SourceArt/UI/Icons/*.png -> /Game/Items/Icons/Common/Common/Common, put on items by name (HudItemIconsStep, ItemIcons::ForName).
 // Widgets: text blocks of the HUD / inventory widget blueprints get the style's fonts and colours (HudWidgetRestyle).
 
 #pragma once
@@ -22,9 +22,9 @@ class TYPICALSHOOTER_API UImportHudAssetsCommandlet : public UCommandlet
 	GENERATED_BODY()
 
 public:
-	static constexpr const TCHAR* FontPath = TEXT("/Game/UI/Fonts/F_VT323");
-	static constexpr const TCHAR* FramePath = TEXT("/Game/UI/Textures/T_UI_Frame");
-	static constexpr const TCHAR* CellSealPath = TEXT("/Game/UI/Textures/T_UI_CellSeal");
+	static constexpr const TCHAR* FontPath = TEXT("/Game/UI/Fonts/Common/Common/Common/F_VT323");
+	static constexpr const TCHAR* FramePath = TEXT("/Game/UI/Textures/Common/Common/Common/T_UI_Frame");
+	static constexpr const TCHAR* CellSealPath = TEXT("/Game/UI/Textures/Common/Common/Common/T_UI_CellSeal");
 
 	virtual int32 Main(const FString& Params) override;
 

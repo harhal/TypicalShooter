@@ -64,6 +64,16 @@ FString ContentLayout::GetFolder(const TCHAR* Domain, const FString& Type, const
 	return FString::Printf(TEXT("/Game/%s/%s/%s/%s/%s"), Domain, *Type, *Scope.Tier, *Scope.Biome, *Scope.Room);
 }
 
+FString ContentLayout::GetSharedFolder(const TCHAR* Domain, const FString& Type)
+{
+	return GetFolder(Domain, Type, FScope());
+}
+
+FString ContentLayout::GetSharedPath(const TCHAR* Domain, const FString& Type, const FString& AssetName)
+{
+	return GetSharedFolder(Domain, Type) / AssetName;
+}
+
 FString ContentLayout::GetLevelsPath(const FScope& Scope, const FString& AssetName)
 {
 	return GetFolder(Levels, GetLevelsType(AssetName), Scope) / AssetName;

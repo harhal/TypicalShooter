@@ -34,11 +34,11 @@ namespace EnemyCyberDogTuning
 
 namespace EnemyCyberDogAssets
 {
-	const TCHAR* const Mesh = TEXT("/Game/Characters/Prototypes/kobo_shiba_inu.kobo_shiba_inu");
+	const TCHAR* const Mesh = TEXT("/Game/Enemies/Meshes/Common/Common/Common/kobo_shiba_inu.kobo_shiba_inu");
 
 	FString Clip(const TCHAR* Name)
 	{
-		return FString::Printf(TEXT("/Game/Characters/Prototypes/kobo_shiba_inukobo_shiba_inu_rig_%s.kobo_shiba_inukobo_shiba_inu_rig_%s"), Name, Name);
+		return FString::Printf(TEXT("/Game/Enemies/Animations/Common/Common/Common/kobo_shiba_inukobo_shiba_inu_rig_%s.kobo_shiba_inukobo_shiba_inu_rig_%s"), Name, Name);
 	}
 
 	UAnimSequenceBase* FindClip(const TCHAR* Name)
