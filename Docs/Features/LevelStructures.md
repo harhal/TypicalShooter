@@ -289,7 +289,7 @@
 
 ## Настройка контента
 Серый контент генерирует `UnrealEditor-Cmd <uproject> -run=ApplyLevelGenContent -unattended -nopause`
-(`ApplyLevelRoomsContent.cpp`): `/Game/LevelGen/GreyBox/BP_GreyRoom_Chamfer` (материал стен граней) прописывается в
+(`ApplyLevelRoomsContent.cpp`): `/Game/Levels/Prefabs/Common/Common/Common/BP_GreyRoom_Chamfer` (материал стен граней) прописывается в
 `Rooms.Chamfer` биомов `DA_Biome_Test` / `DA_Biome_Foundry`; ниши `BP_GreyNiche_Lamp` (светящаяся лампа наверху,
 `MI_LevelTheme_Lit`), `BP_GreyNiche_Pipes` (трубы до перемычки), `BP_GreyNiche_Panel` (щиток на уровне руки,
 `MI_LevelTheme_Accent`), `BP_GreyNiche_Altar` (низкий алтарь), `BP_GreyNiche_Screen` (светящийся экран) — в

@@ -14,7 +14,7 @@ UStateIndicatorComponent::UStateIndicatorComponent()
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	LampMesh = Cube.Object;
-	LampMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelGen/Run/MI_LevelTheme_Lit.MI_LevelTheme_Lit")));
+	LampMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit")));
 }
 
 void UStateIndicatorComponent::BeginPlay()

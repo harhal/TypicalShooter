@@ -156,10 +156,10 @@
 - Проверка: Data Validation при сохранении или ПКМ → Asset Actions → Validate; весь контент без редактора —
   `UnrealEditor-Cmd.exe <uproject> -run=ValidateLevelTiles -unattended -nopause -NullRHI`.
 - Серый контент генерируется `-run=ApplyLevelGenContent` ([ApplyLevelTilesContent.cpp](../../Source/TypicalShooter/Private/LevelGen/Tiles/ApplyLevelTilesContent.cpp)),
-  в `/Game/LevelGen/Tiles`: `DA_Tile_*`, `DA_Core_*`, набор `DA_TileSet_GreyRooms` и наборы стилей
+  в `/Game/Levels/<Тип>/Common/Common/<Common|Вид_Стиль>` ([ContentLayout](../ContentLayout.md)): `DA_Tile_*`, `DA_Core_*`, набор `DA_TileSet_GreyRooms` и наборы стилей
   (`DA_TileSet_ArenaStyle_*`, `_CorridorStyle_Grey`, `_Elevator` …, ядра — только свои). Ручные правки коммандлет
   перезаписывает.
-- Мастерская `/Game/LevelGen/Lvl_TileWorkshop` (пересоздаётся тем же коммандлетом): превью темы обоих биомов и ряд
+- Мастерская `/Game/Levels/Maps/Common/Common/Common/Lvl_TileWorkshop` (пересоздаётся тем же коммандлетом): превью темы обоих биомов и ряд
   превью тайлов набора (`StylePreview_*` / `TilePreview_*` в Outliner). Своя заготовка: создать ассет, перетащить
   `LevelTilePreview` на карту, указать `Tile` (и `Set`).
 

@@ -15,7 +15,7 @@ namespace LevelGreyEdge
 
 ALevelGreyEdge::ALevelGreyEdge()
 {
-	Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
+	Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Prototyping/Materials/Common/Common/Common/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
 }
 
 void ALevelGreyEdge::BuildRailing()

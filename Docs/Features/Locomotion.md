@@ -247,7 +247,7 @@
 
 ## Настройка контента
 
-Всё своё — в `Content/Locomotion` (собрано через Unreal MCP: копии шаблонных ассетов + правка графов и свойств).
+Всё своё — в `Content/Characters/<Animations|AnimSets>/Common/Common/Common` (собрано через Unreal MCP: копии шаблонных ассетов + правка графов и свойств).
 
 - `ABP_Humanoid_Base` (родитель `UTSLocomotionAnimInstance`, скелет Manny) — полное тело игрока и `BP_Enemy`:
   `BS_Rifle_Locomotion` (X = `DirectionAngle`, Y = `GroundSpeed`) и `MM_Rifle_Jump_Fall_Loop` через «Blend Poses by

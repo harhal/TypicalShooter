@@ -12,8 +12,8 @@
 
 namespace BiomeContentRunImpl
 {
-	const TCHAR* RunPath = TEXT("/Game/LevelGen/Run/DA_Run_Default");
-	const TCHAR* ProfilePath = TEXT("/Game/LevelGen/Run/DA_Layout_Default");
+	const TCHAR* RunPath = TEXT("/Game/Levels/Runs/Common/Common/Common/DA_Run_Default");
+	const TCHAR* ProfilePath = TEXT("/Game/Levels/Runs/Common/Common/Common/DA_Layout_Default");
 
 	const ULevelBiome* LoadBiome(const RunBiomeCatalogue::FBiome& Biome)
 	{

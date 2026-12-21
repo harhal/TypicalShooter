@@ -17,7 +17,7 @@ class TYPICALSHOOTER_API UBuildEnemyStateTreeCommandlet : public UCommandlet
 
 public:
 	/** Package of the generated asset. */
-	static constexpr const TCHAR* AssetPath = TEXT("/Game/Enemies/AI/ST_Enemy");
+	static constexpr const TCHAR* AssetPath = TEXT("/Game/Enemies/AI/Common/Common/Common/ST_Enemy");
 
 	virtual int32 Main(const FString& Params) override;
 

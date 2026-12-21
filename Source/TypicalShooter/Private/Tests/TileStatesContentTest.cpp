@@ -14,7 +14,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTileStatesContentTest, "TypicalShooter.TileSta
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FTileStatesContentTest::RunTest(const FString& Parameters)
 {
-	for (TObjectPtr<const ULevelTileSet> Set : {LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"))})
+	for (TObjectPtr<const ULevelTileSet> Set : {LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/Levels/TileSets/Common/Common/Common/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"))})
 	{
 		if (!TestNotNull(TEXT("The set"), Set.Get()))
 		{

@@ -66,7 +66,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesCheckThemeTest, "TypicalShooter.Leve
 bool FLevelTilesCheckThemeTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesSetStyleCheckTest;
-	UMaterialInterface* Themed = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/LevelGen/Run/MI_LevelTheme_Accent.MI_LevelTheme_Accent"));
+	UMaterialInterface* Themed = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Accent.MI_LevelTheme_Accent"));
 	if (!TestNotNull(TEXT("Theme material"), Themed))
 	{
 		return false;

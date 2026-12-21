@@ -11,7 +11,7 @@ UI редкости и подложки; тестовый лут в контей
 сильнее модификаторы (шаги порогов энергосети).
 
 ## Требования
-Ассеты (все — `UPrimaryDataAsset`, лежат в `Content/Inventory/Loot`):
+Ассеты (все — `UPrimaryDataAsset`, лежат в `Content/Items/<LootTemplates|LootModifiers|Rarities|LootTables>/Common/Common/Common`):
 
 - R1. **Шаблон предмета** (`ULootItemTemplate`) задаёт: жёсткий тип в энергосети (`EPowerItemType`) и его неслучайные
   поля (`AmmoType`, `Ability` приёмника); взвешенный список форм выходов (масок `OpenFaces`) и флаг случайного
@@ -148,7 +148,7 @@ UI редкости и подложки; тестовый лут в контей
 - Project Settings → Game → Loot: кривая множителя уровня.
 - Data Assets классов `LootItemTemplate`, `LootModifier`, `LootRarity`, `LootTable`.
 - Экземпляр `BP_ItemsContainer` на уровне: категория Loot — `LootTable`, `LootLevel`, `LootSeed`.
-- Тестовый контент в `Content/Inventory/Loot` (иконки — пиксельные `/Game/UI/Icons`, цвета редкостей — шкала палитры, см. [HudStyle.md](HudStyle.md)):
+- Тестовый контент в `Content/Items/...` (иконки — пиксельные `/Game/Items/Icons/Common/Common/Common`, цвета редкостей — шкала палитры, см. [HudStyle.md](HudStyle.md)):
   - редкости `DA_Rarity_Common` (серая, слот тир 1), `DA_Rarity_Rare` (синяя, 2 слота тир 1), `DA_Rarity_Epic`
     (фиолетовая, тир 2 + тир 1); все слоты — `Loot.Modifier.Attack`;
   - модификаторы — бонусы характеристик персонажа (`DA_Mod_WeaponDamage_T1/T2`, `FireRate_T1`, `GrenadeRadius_T1`,

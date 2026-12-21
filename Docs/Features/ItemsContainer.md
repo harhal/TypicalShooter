@@ -22,7 +22,7 @@
   модель в свой `InventoryComponent` — поэтому UI может принимать сам контейнер как модель.
 
 ## Настройка контента
-`Content/Inventory/Bllueprints/BP_ItemsContainer` (опечатка в имени папки историческая).
+`Content/Items/Blueprints/Common/Common/Common/BP_ItemsContainer`.
 Два экземпляра на `Lvl_FirstPerson` с тестовыми предметами. Радиус сферы задаётся в экземпляре/BP.
 
 ## Тесты

@@ -55,7 +55,7 @@ void AEnemyWeakSpotSparks::Tick(const float DeltaSeconds)
 void AEnemyWeakSpotSparks::Build(const FLinearColor& Color)
 {
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
-	UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/LevelGen/Run/MI_LevelTheme_Lit.MI_LevelTheme_Lit"));
+	UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit"));
 	for (int32 Index = 0; Index < EnemyWeakSpotSparksLook::Count; ++Index)
 	{
 		UStaticMeshComponent* Piece = NewObject<UStaticMeshComponent>(this);

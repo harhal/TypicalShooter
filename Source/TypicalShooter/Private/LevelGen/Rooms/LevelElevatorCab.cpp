@@ -44,7 +44,7 @@ ALevelElevatorCab::ALevelElevatorCab()
 		PlatformParts.Add(MakeBox(*this, FName(*FString::Printf(TEXT("PlatformPart%d"), Index)), Platform, CubeFinder.Object, true));
 	}
 	Gate = MakeBox(*this, TEXT("Gate"), RootComponent, CubeFinder.Object, true);
-	BarMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/LevelGen/Run/MI_LevelTheme_Lit.MI_LevelTheme_Lit")));
+	BarMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit")));
 	for (int32 Face = 0; Face < FaceCount; ++Face)
 	{
 		TubeWalls.Add(MakeBox(*this, FName(*FString::Printf(TEXT("TubeWall%d"), Face)), RootComponent, CubeFinder.Object, false));

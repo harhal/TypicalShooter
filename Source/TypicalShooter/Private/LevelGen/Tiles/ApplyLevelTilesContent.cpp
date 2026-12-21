@@ -30,7 +30,7 @@
 
 namespace LevelTilesContentImpl
 {
-	const TCHAR* WorkshopPath = TEXT("/Game/LevelGen/Lvl_TileWorkshop");
+	const TCHAR* WorkshopPath = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_TileWorkshop");
 	/** Workshop layout: style previews side by side, tile previews in a row in front of them. */
 	const FVector FoundryOffset(0.0, 9000.0, 0.0);
 	const FVector TileRowStart(-6000.0, -3000.0, 0.0);
@@ -38,7 +38,7 @@ namespace LevelTilesContentImpl
 
 	FString AssetPath(const FString& Name)
 	{
-		return FString::Printf(TEXT("%s/Tiles/%s"), LevelGenContent::Root, *Name);
+		return LevelGenContent::AssetPath(Name);
 	}
 
 	/** Tile name from its prefab. */

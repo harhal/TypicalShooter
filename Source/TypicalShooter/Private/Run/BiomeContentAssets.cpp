@@ -19,17 +19,24 @@ namespace BiomeContentAssetsImpl
 		return PackagePath + TEXT(".") + FPackageName::GetShortName(PackagePath);
 	}
 
-	const TCHAR* GetKindFolder(const EStyleKind Kind)
+	bool IsOwnedBy(const FBiome& Biome, const FStyle& Style)
 	{
-		switch (Kind)
+		const bool bArena = Style.Kind == EStyleKind::BigArena ? Biome.BigArenas.Contains(Style.Name)
+			: Style.Kind == EStyleKind::SmallArena && Biome.SmallArena == Style.Name;
+		return bArena || (Style.Kind == EStyleKind::Corridor && Biome.Corridor == Style.Name);
+	}
+
+	/** The biome a signature style belongs to; the finale's tier has one biome, its lift included. */
+	FString FindOwner(const FStyle& Style)
+	{
+		for (const FBiome& Biome : GetBiomes())
 		{
-		case EStyleKind::Corridor: return TEXT("Corridors");
-		case EStyleKind::BigArena:
-		case EStyleKind::SmallArena: return TEXT("Arenas");
-		case EStyleKind::Shop: return TEXT("Shops");
-		case EStyleKind::RewardRoom: return TEXT("RewardRooms");
-		default: return TEXT("Elevators");
+			if (IsOwnedBy(Biome, Style))
+			{
+				return Biome.Name;
+			}
 		}
+		return Style.Tier == FinaleTier ? GetFinale().Name : FString(ContentLayout::Common);
 	}
 
 	const TCHAR* GetKindPrefix(const EStyleKind Kind)
@@ -83,9 +90,21 @@ UClass* BiomeContent::LoadOrCreateChildPrefab(const FString& Folder, const FStri
 	return Blueprint->GeneratedClass;
 }
 
-FString BiomeContent::GetStyleFolder(const RunBiomeCatalogue::FStyle& Style)
+ContentLayout::FScope BiomeContent::GetStyleScope(const RunBiomeCatalogue::FStyle& Style)
 {
-	return FString::Printf(TEXT("/Game/RoomStyles/%s/%s"), BiomeContentAssetsImpl::GetKindFolder(Style.Kind), *Style.Name);
+	ContentLayout::FScope Scope;
+	Scope.Tier = ContentLayout::GetTierFolder(Style.Tier);
+	if (Style.bSignature)
+	{
+		Scope.Biome = BiomeContentAssetsImpl::FindOwner(Style);
+	}
+	Scope.Room = FString::Printf(TEXT("%s_%s"), BiomeContentAssetsImpl::GetKindPrefix(Style.Kind), *Style.Name);
+	return Scope;
+}
+
+FString BiomeContent::GetStyleAssetPath(const RunBiomeCatalogue::FStyle& Style, const FString& AssetName)
+{
+	return ContentLayout::GetLevelsPath(GetStyleScope(Style), AssetName);
 }
 
 FString BiomeContent::GetStyleAssetName(const RunBiomeCatalogue::FStyle& Style)
@@ -95,7 +114,7 @@ FString BiomeContent::GetStyleAssetName(const RunBiomeCatalogue::FStyle& Style)
 
 FString BiomeContent::GetStylePath(const RunBiomeCatalogue::FStyle& Style)
 {
-	return GetStyleFolder(Style) / GetStyleAssetName(Style);
+	return GetStyleAssetPath(Style, GetStyleAssetName(Style));
 }
 
 #endif

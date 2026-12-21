@@ -138,7 +138,7 @@ bool FInventoryOwnerFromArchetypeTest::RunTest(const FString& Parameters)
 	using namespace InventoryCoreTest;
 	FFixture F;
 
-	UClass* ContainerClass = LoadClass<AItemsContainer>(nullptr, TEXT("/Game/Inventory/Bllueprints/BP_ItemsContainer.BP_ItemsContainer_C"));
+	UClass* ContainerClass = LoadClass<AItemsContainer>(nullptr, TEXT("/Game/Items/Blueprints/Common/Common/Common/BP_ItemsContainer.BP_ItemsContainer_C"));
 	if (!TestNotNull(TEXT("BP_ItemsContainer class loads"), ContainerClass))
 	{
 		return false;

@@ -30,9 +30,9 @@
 
 namespace LevelGenContent
 {
-	const TCHAR* FoundryPath = TEXT("/Game/Biomes/Foundry/DA_Biome_Foundry.DA_Biome_Foundry");
-	const TCHAR* RunPath = TEXT("/Game/LevelGen/Run/DA_Run_Default.DA_Run_Default");
-	const TCHAR* LootTablePath = TEXT("/Game/Inventory/Loot/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
+	const TCHAR* FoundryPath = TEXT("/Game/Levels/Biomes/Tier2/Foundry/Common/DA_Biome_Foundry.DA_Biome_Foundry");
+	const TCHAR* RunPath = TEXT("/Game/Levels/Runs/Common/Common/Common/DA_Run_Default.DA_Run_Default");
+	const TCHAR* LootTablePath = TEXT("/Game/Items/LootTables/Common/Common/Common/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
 	/** Navmesh bounds around the builder: wide enough for a level of radius 8, high enough for the levels. */
 	const FVector NavBoundsSize(16000.0, 16000.0, 4000.0);
 
@@ -62,7 +62,7 @@ namespace LevelGenContent
 
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = HudAssetPackages::FindOrCreate<ULevelBiome>(FString::Printf(TEXT("%s/Test/DA_Biome_Test"), Root));
+		ULevelBiome* Biome = HudAssetPackages::FindOrCreate<ULevelBiome>(AssetPath(TEXT("DA_Biome_Test")));
 		Biome->DisplayName = INVTEXT("Test Halls");
 		Biome->Icon = ItemIcons::Find(TEXT("Core")); // placeholder pixel icons until biome icons are drawn
 		Biome->LootTable = LoadObject<ULootTable>(nullptr, LootTablePath);

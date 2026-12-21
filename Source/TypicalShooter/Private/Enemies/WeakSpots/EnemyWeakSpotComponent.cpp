@@ -13,7 +13,7 @@
 
 namespace EnemyWeakSpotLook
 {
-	const TCHAR* const MarkerMaterialPath = TEXT("/Game/LevelGen/Run/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
+	const TCHAR* const MarkerMaterialPath = TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
 	constexpr float MarkerSize = 1.2f;  // cube side in zone radii
 	constexpr float Glow = 2.f;
 	constexpr float FlashGlow = 8.f;

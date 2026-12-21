@@ -16,7 +16,7 @@
 
 namespace EnemyHazardZoneLook
 {
-	const TCHAR* const MaterialPath = TEXT("/Game/LevelGen/Run/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
+	const TCHAR* const MaterialPath = TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
 	/** The circle is a flat cylinder this thick (cm), just above the floor. */
 	constexpr float Thickness = 2.f;
 	constexpr float MarkGlow = 1.f;

@@ -64,9 +64,14 @@ Regenerate IDE project files (`.sln` / `.slnx` are gitignored):
 - `Plugins/HarhalHexagonalGrid/` — **git submodule** (separate repository): user's own hex-grid
   library: axial coords (`HhAxialCoord`), grid math (`HhGridFunctions`), Slate panel (`HhGridPanel`)
   + UMG wrapper (`HhGridPanelWidget`), `HhGridPlane`. See "Git" for the submodule workflow.
-- `Content/` — game content (`Biomes`, `RoomStyles`, `LevelGen`, `Inventory`, `Enemies`, `GameLoop`, `UI`, `Input`) plus
-  the template remains still in use (`FirstPerson`, `Weapons/Rifle`, `Characters`, `LevelPrototyping`). Template variants,
-  unused template weapons / animations and the old inventory UI were removed (`Docs/ContentCleanup.md`).
+- `Content/` — laid out by `Docs/ContentLayout.md` (keep it current: updated at the end of every feature, before the PR):
+  `/Game/<Domain>/<Type>/<Tier|Common>/<Biome|Common>/<Room|Common>/<Asset>`, the type of a level asset from its name prefix
+  (`ContentLayout::GetLevelsType`; code `Public|Private/Content/ContentLayout`). Domains: `Levels` (styles, tile sets, tiles,
+  slot objects, prefabs, encounters, biomes, materials, runs, maps), `Enemies`, `Items` (loot, icons), `UI` (widgets, fonts),
+  `Characters` (mannequins, animations, player BP), `Weapons`, `Input`, `Framework` (game mode, controller), `Prototyping`;
+  shared assets in `<Domain>/<Type>/Common/Common/Common` (`ContentLayout::GetSharedPath`); bought packs in
+  `ThirdParty/<Pack>` (doc `Docs/Features/ContentLayout.md`).
+  Template variants, unused template weapons / animations and the old inventory UI were removed (`Docs/ContentCleanup.md`).
   Uses One File Per Actor (`__ExternalActors__`, `__ExternalObjects__`).
 
 Note: `Build.cs` adds the module root to `PublicIncludePaths`, so headers there are included by bare filename.
@@ -214,7 +219,7 @@ feature's doc and updated as they change; finished features are merged into `mai
     class), stats (`ICharacterStats_Model` → `SCharacterStatsPanel`), key hints (`InventoryKeyHints`).
     The player grid always shows `MaxGridRadius` (5) rings; those beyond `GridRadius` are locked until a capacity upgrade.
   - Esc can't be used for UI in PIE (it ends the session).
-  - Gamepad / keyboard: Enhanced Input actions + contexts are **generated assets** (`/Game/Input/Generated`, table
+  - Gamepad / keyboard: Enhanced Input actions + contexts are **generated assets** (`/Game/Input/Actions|Contexts/Common/Common/Common`, table
     `GameInput` in `Input/GameInputDefinitions.h` → `-run=ApplyInputContent`; re-run it after changing the table; simple
     actions are Player Mappable Keys, keyboard rebinding + save via `GameInputBindings`, F1 = key bindings screen
     `SKeyBindingsPanel` opened by the controller, attacks ignored while it is open),
@@ -252,7 +257,7 @@ feature's doc and updated as they change; finished features are merged into `mai
     links, power / charge labels and slot marks over the items (`InventoryGridPowerPaint.cpp`) and pushes each cell's
     rotated faces into its `SInventoryGridItem`, which draws them as an underlay (spokes) under the centred icon
     (`InventoryGridUnderlay.cpp`); generated items also get a rarity-colored hex frame.
-- Custom content lives in `Content/Inventory` (note the folder typo `Bllueprints`).
+- Item content lives in `Content/Items` (blueprints, loot templates / modifiers / rarities / tables, icons), HUD widgets in `Content/UI/Widgets`.
 - **Shooting** (`Public|Private/Shooting/`, doc `Docs/Features/Shooting.md`): primary / alternate attacks are
   server-only GAS abilities (`UAttackGameplayAbility`, slot = `EAttackSlot`) driven by
   attributes: `UAttackAttributeSet` (`Primary_*` / `Alternate_*`; only the weapon slot drives `Primary_*` for now, read via `GetAttribute(Slot, EAttackAttribute)` /
@@ -311,7 +316,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   plain `FInventoryItemManifest` + `FLootOrigin_ItemFragment`; all randomness from `FRandomStream(Seed)`; level 1–100,
   scaling ranges use the `ULootSettings` curve (Project Settings → Game → Loot). `AItemsContainer` `LootTable` /
   `LootLevel` / `LootSeed` (0 = random) adds rolled items after its hand-made manifest. Threshold step GEs apply with
-  `FPowerThresholdEffect::CharacterEffectLevel` (loot: the item level). Test content in `Content/Inventory/Loot`.
+  `FPowerThresholdEffect::CharacterEffectLevel` (loot: the item level). Test content in `Content/Items/<LootTemplates|LootModifiers|Rarities|LootTables>`.
 - **Health**: `UHealthComponent` (`Shooting/HealthComponent.h`) on the player (`bRefillWhenDepleted`: immortal outside a run; in a run `UPlayerLifeComponent` makes the player mortal)
   and on enemies: sets `UHealthAttributeSet` health at BeginPlay, fires `GetDepletedDelegate()` once per depletion.
   `BP_HUD.HealthCounter` (`UHealthCounterWidget`) shows it.
@@ -416,7 +421,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `-run=ValidateLevelTiles`, exit 1 on errors). Editor-only previews: `ALevelTilePreview` (prefab on a hex cell, lines,
   envelope box, Validate / Next Variant), `ALevelStylePreview` (mini layout `LevelStylePreviewLayout`, transient pieces);
   map `Lvl_TileWorkshop`. Grey tiles / set / styles + the workshop by `-run=ApplyLevelGenContent`
-  (`ApplyLevelTilesContent.cpp`, `/Game/LevelGen/Tiles`). Tests `TypicalShooter.LevelTiles.*` (`WorkshopFlow` in the editor).
+  (`ApplyLevelTilesContent.cpp`, grey assets in `/Game/Levels/<Type>/Common/Common/Common`). Tests `TypicalShooter.LevelTiles.*` (`WorkshopFlow` in the editor).
   Asset editor windows (module `TypicalShooterEditor`, `LevelTileEditor/`): double-click a tile / set / theme →
   `FLevelTileEditorToolkit` subclasses (Viewport on `FLevelTileEditorScene` = `FPreviewScene` with the preview actors,
   Details, Issues; rebuilt on `OnObjectPropertyChanged` / undo), registered by `UAssetDefinition_LevelTile*`; tile editor
@@ -475,8 +480,9 @@ feature's doc and updated as they change; finished features are merged into `mai
 - **Run biomes** (`Public|Private/Run/RunBiome*`, `BiomeContent*`, doc `Docs/Features/RunBiomes.md`): the pure catalogue
   `RunBiomeCatalogue` (12 biomes in 3 tiers + the finale Boardroom, 70 room styles, `MakeLevels` = the 6 run levels)
   is turned into assets by `-run=ApplyBiomesContent`, **made once** and then filled by hand (a rerun only re-creates deleted
-  ones): `/Game/RoomStyles/<Kind>/<Style>/` (style, tile set, own tiles / slot objects, `Prefabs/BP_*` children of the grey
-  prefabs; cores / structures stay shared grey), `/Game/Biomes/<Biome>/` (biome, theme, `MI_<Biome>_Surface`),
+  ones), placed by the content layout (`Docs/ContentLayout.md`): a style's assets (style, tile set, own tiles / slot objects,
+  `BP_*` children of the grey prefabs; cores / structures stay shared grey) in `/Game/Levels/<Type>/<Tier>/<Biome|Common>/<Kind>_<Style>`,
+  a biome's (biome, theme, `MI_<Biome>_Surface`) in `/Game/Levels/<Type>/<Tier>/<Biome>/Common`,
   `DA_Run_Default` + `Finale`. Order: `ApplyBiomesContent` → `ApplyLevelGenContent` (puts the run into `Lvl_Rooms`).
   Exit lifts take the destination biome's elevator style (`FLevelBuildInfo::ExitBiomes`, replicated); exits lead to
   unvisited biomes (`VisitedBiomes`, `RunLevels::PickUnvisited`), a bonus lift with none left is Broken; after the last
@@ -519,7 +525,7 @@ The inventory screen is assembled in C++ (`UInventoryScreenWidget`, see "Invento
 saves `InventoryScreen_*.png` in a rendering editor, also the screen alone at full HD (`*_1080.png`).
 
 The two level containers hold test items (`Test Medkit/Ammo/Grenade`, `Test Armor/Scope`) with
-`FInfo_ItemFragment` (pixel icons `/Game/UI/Icons`, set by `-run=ImportHudAssets`) plus a soul converter and souls; the
+`FInfo_ItemFragment` (pixel icons `/Game/Items/Icons/Common/Common/Common`, set by `-run=ImportHudAssets`) plus a soul converter and souls; the
 second one also holds power grid test items (an energy converter with batteries, `Straight` / `Bent Conduit`,
 `Damage Amplifier` with threshold steps); the converters / batteries / souls are put there by
 `-run=ApplyPowerSourcesContent`. `TypicalShooter.PowerGrid.Flow` saves `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` when
@@ -626,10 +632,10 @@ sign), loot table, theme asset (material, colours, sky, lamp lights) and room st
 material overrides, height, encounter); no normal rooms, the big arenas' height comes from their style.
 
 The slums pieces (`Docs/Features/SlumsBiome.md`, archived): their generator, workshop, set and cores were removed
-2026-12-21; left are the 10 prefabs `/Game/LevelGen/Slums/Prefabs/BP_Slums_*` (grey box actors dressed with `PA_UrbanCity`
-meshes via `KitParts`, tag `LevelTheme.Keep` keeps their materials), parents of the run's `RoomStyles/Corridors/Slums`
+2026-12-21; left are the 10 prefabs `BP_Slums_*` (`/Game/Levels/Prefabs/Common/Common/Common`) (grey box actors dressed with `PA_UrbanCity`
+meshes via `KitParts`, tag `LevelTheme.Keep` keeps their materials), parents of the run's Slums corridor style
 prefabs — edited by hand now. Only the used part of the pack is in git (textures downsized to 1K); add new dependencies with
-`SourceArt/PackSubset/` (`pack_closure.py` → `shrink_textures.py` → `git add --pathspec-from-file`), never the whole pack.
+`SourceArt/PackSubset/` (`pack_closure.py ThirdParty/PA_UrbanCity` → `shrink_textures.py` → `git add --pathspec-from-file`), never the whole pack.
 
 Tile occupancy (`Docs/Features/TileOccupancy.md`, merged into `main`): level tiles never share a cell (audited by
 `TypicalShooter.TileOccupancy.NoOverlap`); cover is full height, in-cell walls joining at the cell corners. Open: cover

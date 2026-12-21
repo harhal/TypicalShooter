@@ -137,7 +137,7 @@
   «Enemy», контекст — `AIController`): `Enemy: Track Target`, `Enemy: Shoot When Visible` (на выходе отпускает атаку),
   `Enemy: Keep Distance` (параметры `FEnemyStandSettings`: полоса 800–1600, разброс 20° / 60°, на выходе останавливается).
   Все бегут бесконечно — кладутся в одно состояние и работают параллельно.
-- Дерево `/Game/Enemies/AI/ST_Enemy` (схема StateTree AI Component) собирается из кода:
+- Дерево `/Game/Enemies/AI/Common/Common/Common/ST_Enemy` (схема StateTree AI Component) собирается из кода:
   [`UBuildEnemyStateTreeCommandlet`](../../Source/TypicalShooter/Public/Enemies/BuildEnemyStateTreeCommandlet.h) —
   Root → Combat {Track Target, Shoot When Visible} → по состоянию на роль (`Pressure` / `Flank` / `Cover`, условие
   `Enemy: Has Role`) и `Free`, в каждом Keep Distance (схема — в [EnemyCoordination.md](EnemyCoordination.md)); контекст

@@ -16,8 +16,8 @@
 namespace HudWidgetRestyle
 {
 	const TCHAR* const Blueprints[] = {
-		TEXT("/Game/Inventory/UI/BP_InteractionItem"),
-		TEXT("/Game/Inventory/UI/BP_KeyHint"),
+		TEXT("/Game/UI/Widgets/Common/Common/Common/BP_InteractionItem"),
+		TEXT("/Game/UI/Widgets/Common/Common/Common/BP_KeyHint"),
 	};
 
 	struct FTextRule

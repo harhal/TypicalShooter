@@ -249,7 +249,7 @@
   2.5° / 0.6°, +1° (макс. 3°, спад 4°/с).
 
 ## Настройка контента
-- Модификаторы лута (`Content/Inventory/Loot`, все с тегом `Loot.Modifier.Attack`, чтобы подходить к слотам редкостей):
+- Модификаторы лута (`Content/Items/LootModifiers/Common/Common/Common`, все с тегом `Loot.Modifier.Attack`, чтобы подходить к слотам редкостей):
   тир 1 — `DA_Mod_WeaponDamage_T1` (8–15 %), `DA_Mod_FireRate_T1` (6–12 %), `DA_Mod_GrenadeRadius_T1` (10–20 %),
   `DA_Mod_ShieldStrength_T1` (10–20 %), `DA_Mod_Armor_T1` (10–20 очков); тир 2 — `DA_Mod_WeaponDamage_T2` (15–25 %),
   `DA_Mod_Crit_T2` (шанс 5–10 + крит. урон 20–40 %), `DA_Mod_Grenadier_T2` (урон гранат 15–25 % + перезарядка 10–15 %),

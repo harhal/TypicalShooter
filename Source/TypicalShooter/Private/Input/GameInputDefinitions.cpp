@@ -1,5 +1,6 @@
 #include "Input/GameInputDefinitions.h"
 
+#include "Content/ContentLayout.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
@@ -16,8 +17,8 @@ namespace GameInputPrivate
 	TArray<FGameInputActionDef> MakeActions()
 	{
 		return {
-			{TEXT("IA_ToggleInventory"), EType::Boolean, LOCTEXT("ToggleInventory", "Inventory"), TEXT("/Game/Input/Actions/IA_ToggleInventory.IA_ToggleInventory")},
-			{TEXT("IA_Interact"), EType::Boolean, LOCTEXT("Interact", "Interact"), TEXT("/Game/Input/Actions/IA_Interact.IA_Interact")},
+			{TEXT("IA_ToggleInventory"), EType::Boolean, LOCTEXT("ToggleInventory", "Inventory"), TEXT("/Game/Input/Actions/Common/Common/Common/IA_ToggleInventory.IA_ToggleInventory")},
+			{TEXT("IA_Interact"), EType::Boolean, LOCTEXT("Interact", "Interact"), TEXT("/Game/Input/Actions/Common/Common/Common/IA_Interact.IA_Interact")},
 			{TEXT("IA_InteractionSelect"), EType::Axis1D, LOCTEXT("InteractionSelect", "Choose target")},
 			{TEXT("IA_KeyBindings"), EType::Boolean, LOCTEXT("KeyBindings", "Key bindings")},
 			{TEXT("IA_PrimaryAttack"), EType::Boolean, LOCTEXT("PrimaryAttack", "Fire")},
@@ -139,9 +140,14 @@ namespace GameInputPrivate
 	}
 }
 
-FString GameInput::GetFolder()
+FString GameInput::GetActionsFolder()
 {
-	return TEXT("/Game/Input/Generated");
+	return ContentLayout::GetSharedFolder(ContentLayout::Input, TEXT("Actions"));
+}
+
+FString GameInput::GetContextsFolder()
+{
+	return ContentLayout::GetSharedFolder(ContentLayout::Input, TEXT("Contexts"));
 }
 
 const TArray<FGameInputActionDef>& GameInput::GetActions()
@@ -176,12 +182,12 @@ const FGameInputContextDef& GameInput::GetContextDef(const EGameInputContext Con
 FString GameInput::GetActionPath(const FGameInputActionDef& Action)
 {
 	return Action.ExistingPath ? FString(Action.ExistingPath)
-		: FString::Printf(TEXT("%s/%s.%s"), *GetFolder(), *Action.Name.ToString(), *Action.Name.ToString());
+		: FString::Printf(TEXT("%s/%s.%s"), *GetActionsFolder(), *Action.Name.ToString(), *Action.Name.ToString());
 }
 
 FString GameInput::GetContextPath(const FGameInputContextDef& Context)
 {
-	return FString::Printf(TEXT("%s/%s.%s"), *GetFolder(), *Context.Name.ToString(), *Context.Name.ToString());
+	return FString::Printf(TEXT("%s/%s.%s"), *GetContextsFolder(), *Context.Name.ToString(), *Context.Name.ToString());
 }
 
 UInputAction* GameInput::LoadAction(const FName Name)

@@ -30,8 +30,8 @@ bool FStructureTilesGreyContentTest::RunTest(const FString& Parameters)
 {
 	using namespace StructureTilesGreyContentTest;
 	using ERole = ELevelTileCellRole;
-	const ULevelCoreTile* Ritual = LoadObject<ULevelCoreTile>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_Core_Ritual.DA_Core_Ritual"));
-	const ULevelStructureTile* Laser = LoadObject<ULevelStructureTile>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_Structure_LaserProps.DA_Structure_LaserProps"));
+	const ULevelCoreTile* Ritual = LoadObject<ULevelCoreTile>(nullptr, TEXT("/Game/Levels/Tiles/Common/Common/Common/DA_Core_Ritual.DA_Core_Ritual"));
+	const ULevelStructureTile* Laser = LoadObject<ULevelStructureTile>(nullptr, TEXT("/Game/Levels/Tiles/Common/Common/Common/DA_Structure_LaserProps.DA_Structure_LaserProps"));
 	if (!TestNotNull(TEXT("Grey ritual core"), Ritual) || !TestNotNull(TEXT("Grey laser props"), Laser))
 	{
 		return false;
@@ -59,9 +59,9 @@ bool FStructureTilesGreyContentTest::RunTest(const FString& Parameters)
 			AddError(FString::Printf(TEXT("%s: %s"), *Tile->GetName(), *Issue.Message));
 		}
 	}
-	TestTrue(TEXT("In the corridor set"), HasTile(TEXT("/Game/LevelGen/Tiles/DA_TileSet_CorridorStyle_Grey.DA_TileSet_CorridorStyle_Grey"), Laser));
-	TestTrue(TEXT("In an arena set"), HasTile(TEXT("/Game/LevelGen/Tiles/DA_TileSet_ArenaStyle_Security.DA_TileSet_ArenaStyle_Security"), Laser));
-	TestFalse(TEXT("Not in the shop set"), HasTile(TEXT("/Game/LevelGen/Tiles/DA_TileSet_ShopStyle_Market.DA_TileSet_ShopStyle_Market"), Laser));
+	TestTrue(TEXT("In the corridor set"), HasTile(TEXT("/Game/Levels/TileSets/Common/Common/Corridor_Grey/DA_TileSet_CorridorStyle_Grey.DA_TileSet_CorridorStyle_Grey"), Laser));
+	TestTrue(TEXT("In an arena set"), HasTile(TEXT("/Game/Levels/TileSets/Common/Common/Arena_Security/DA_TileSet_ArenaStyle_Security.DA_TileSet_ArenaStyle_Security"), Laser));
+	TestFalse(TEXT("Not in the shop set"), HasTile(TEXT("/Game/Levels/TileSets/Common/Common/Shop_Market/DA_TileSet_ShopStyle_Market.DA_TileSet_ShopStyle_Market"), Laser));
 	return true;
 }
 

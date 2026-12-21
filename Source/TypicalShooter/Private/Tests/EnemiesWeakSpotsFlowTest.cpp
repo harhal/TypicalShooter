@@ -80,7 +80,7 @@ namespace EnemiesWeakSpotsFlowTest
 		/** BP_Enemy 600 cm ahead of the client's player, facing it, held in the air (no fall, no AI move). */
 		bool SpawnEnemy()
 		{
-			UClass* EnemyClass = LoadClass<AEnemyCharacter>(nullptr, TEXT("/Game/Enemies/Blueprints/BP_Enemy.BP_Enemy_C"));
+			UClass* EnemyClass = LoadClass<AEnemyCharacter>(nullptr, TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C"));
 			if (!EnemyClass)
 			{
 				return false;

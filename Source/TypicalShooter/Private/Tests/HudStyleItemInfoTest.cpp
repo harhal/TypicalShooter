@@ -50,9 +50,9 @@ bool FHudStyleItemInfoTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("No rarity: text colour"), Info->GetNameColor(), HudStyle::Color(EHudColor::Text));
 
-	CheckRarity(*this, TEXT("/Game/Inventory/Loot/DA_Rarity_Common.DA_Rarity_Common"), TEXT("B8BFCC"));
-	CheckRarity(*this, TEXT("/Game/Inventory/Loot/DA_Rarity_Rare.DA_Rarity_Rare"), TEXT("4F8CFF"));
-	CheckRarity(*this, TEXT("/Game/Inventory/Loot/DA_Rarity_Epic.DA_Rarity_Epic"), TEXT("B45CFF"));
+	CheckRarity(*this, TEXT("/Game/Items/Rarities/Common/Common/Common/DA_Rarity_Common.DA_Rarity_Common"), TEXT("B8BFCC"));
+	CheckRarity(*this, TEXT("/Game/Items/Rarities/Common/Common/Common/DA_Rarity_Rare.DA_Rarity_Rare"), TEXT("4F8CFF"));
+	CheckRarity(*this, TEXT("/Game/Items/Rarities/Common/Common/Common/DA_Rarity_Epic.DA_Rarity_Epic"), TEXT("B45CFF"));
 	return true;
 }
 

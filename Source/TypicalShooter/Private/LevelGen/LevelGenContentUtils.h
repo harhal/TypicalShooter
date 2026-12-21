@@ -8,19 +8,24 @@
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Engine/Blueprint.h"
+#include "Content/ContentLayout.h"
 #include "Kismet2/KismetEditorUtilities.h"
 #include "LevelGen/GreyBox/LevelGreyCores.h"
 #include "UI/Style/HudAssetPackages.h"
 
 namespace LevelGenContent
 {
-	inline const TCHAR* Root = TEXT("/Game/LevelGen");
+	/** The package of a grey / test level asset (ContentLayout::GetGreyPath). */
+	inline FString AssetPath(const FString& Name)
+	{
+		return ContentLayout::GetGreyPath(Name);
+	}
 
-	/** A blueprint of Parent under Folder (default: GreyBox/), compiled; Configure sets its class defaults. */
+	/** A blueprint of Parent under Folder (default: its grey path), compiled; Configure sets its class defaults. */
 	template <typename T>
 	UClass* MakePrefab(const FString& Name, TFunctionRef<void(T&)> Configure, const FString& Folder = FString())
 	{
-		const FString PackagePath = Folder.IsEmpty() ? FString::Printf(TEXT("%s/GreyBox/%s"), Root, *Name) : Folder / Name;
+		const FString PackagePath = Folder.IsEmpty() ? AssetPath(Name) : Folder / Name;
 		UPackage* Package = CreatePackage(*PackagePath);
 		Package->FullyLoad();
 		UBlueprint* Blueprint = FindObject<UBlueprint>(Package, *Name);

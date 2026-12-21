@@ -2,7 +2,7 @@
 
 namespace LevelGreyLaserPropsImpl
 {
-	const TCHAR* const Material = TEXT("/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02");
+	const TCHAR* const Material = TEXT("/Game/Prototyping/Materials/Common/Common/Common/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02");
 	constexpr double PostHalf = 25.0;
 
 	/** A post from the floor up to the beam with a foot plate. */

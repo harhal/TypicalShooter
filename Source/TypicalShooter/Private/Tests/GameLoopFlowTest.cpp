@@ -44,7 +44,7 @@
 
 namespace GameLoopFlowTest
 {
-	const TCHAR* DefaultMap = TEXT("/Game/FirstPerson/Lvl_FirstPerson");
+	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	struct FState
 	{

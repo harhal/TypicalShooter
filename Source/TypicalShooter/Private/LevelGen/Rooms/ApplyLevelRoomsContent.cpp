@@ -1,6 +1,7 @@
 // Grey box content of layered levels (LevelRooms R14, R21), run by -run=ApplyLevelGenContent: room pieces, the boss stub
 // and the map Lvl_Rooms with an ALevelRoomsBuilder playing the test run.
 
+#include "Content/ContentLayout.h"
 #include "LevelGen/LevelGenContentUtils.h"
 
 #if WITH_EDITOR
@@ -24,10 +25,10 @@
 
 namespace LevelRoomsContentImpl
 {
-	const TCHAR* MapPath = TEXT("/Game/LevelGen/Lvl_Rooms");
-	const TCHAR* EnemyClass = TEXT("/Game/Enemies/Blueprints/BP_Enemy.BP_Enemy_C");
-	const TCHAR* BossPath = TEXT("/Game/LevelGen/Test/BP_Boss");
-	const TCHAR* Materials = TEXT("/Game/LevelPrototyping/Materials/");
+	const TCHAR* MapPath = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
+	const TCHAR* EnemyClass = TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C");
+	const TCHAR* BossPath = TEXT("/Game/Enemies/Blueprints/Common/Test/Common/BP_Boss");
+	const TCHAR* Materials = TEXT("/Game/Prototyping/Materials/Common/Common/Common/");
 	/** Floors are thin: they are the ceilings of the cells below. */
 	constexpr float FloorDepth = 40.f;
 	constexpr float BossHealthScale = 6.f;
@@ -63,7 +64,7 @@ namespace LevelRoomsContentImpl
 
 	TSoftObjectPtr<UMaterialInterface> RunMaterial(const TCHAR* Name)
 	{
-		return TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(FString::Printf(TEXT("/Game/LevelGen/Run/%s.%s"), Name, Name)));
+		return TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(ContentLayout::ToObjectPath(ContentLayout::GetGreyPath(Name))));
 	}
 
 	void MakeRoomPieces(FLevelGreyPieces& Pieces)

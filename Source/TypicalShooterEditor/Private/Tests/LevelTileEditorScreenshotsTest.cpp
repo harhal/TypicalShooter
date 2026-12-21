@@ -67,10 +67,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorScreenshotsTest, "TypicalShoote
 bool FLevelTileEditorScreenshotsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTileEditorScreenshotsTest;
-	ULevelTile* Tile = LoadObject<ULevelTile>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_Tile_Ramp.DA_Tile_Ramp"));
-	ULevelTileSet* Set = LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"));
-	ULevelCoreTile* Core = LoadObject<ULevelCoreTile>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_Core_Conference.DA_Core_Conference"));
-	ULevelTheme* Style = LoadObject<ULevelTheme>(nullptr, TEXT("/Game/Biomes/Foundry/DA_Theme_Foundry.DA_Theme_Foundry"));
+	ULevelTile* Tile = LoadObject<ULevelTile>(nullptr, TEXT("/Game/Levels/Tiles/Common/Common/Common/DA_Tile_Ramp.DA_Tile_Ramp"));
+	ULevelTileSet* Set = LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/Levels/TileSets/Common/Common/Common/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"));
+	ULevelCoreTile* Core = LoadObject<ULevelCoreTile>(nullptr, TEXT("/Game/Levels/Tiles/Common/Common/Common/DA_Core_Conference.DA_Core_Conference"));
+	ULevelTheme* Style = LoadObject<ULevelTheme>(nullptr, TEXT("/Game/Levels/Biomes/Tier2/Foundry/Common/DA_Theme_Foundry.DA_Theme_Foundry"));
 	if (!TestNotNull(TEXT("Grey ramp tile"), Tile) || !TestNotNull(TEXT("Grey set"), Set) || !TestNotNull(TEXT("Foundry theme"), Style)
 		|| !TestNotNull(TEXT("Grey conference core"), Core))
 	{

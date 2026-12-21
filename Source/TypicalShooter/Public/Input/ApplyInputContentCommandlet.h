@@ -1,6 +1,6 @@
 // Editor commandlet that writes the game's input assets from GameInput's table (InventoryUI R-I1):
 //   UnrealEditor-Cmd.exe <uproject> -run=ApplyInputContent -unattended -nopause
-// Creates / updates IA_* and IMC_* in /Game/Input/Generated (template actions such as IA_ToggleInventory are only
+// Creates / updates IA_* and IMC_* in /Game/Input/Actions|Contexts/Common/Common/Common (template actions such as IA_ToggleInventory are only
 // referenced). Re-run after changing GameInputDefinitions.cpp.
 
 #pragma once

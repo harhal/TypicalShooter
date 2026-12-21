@@ -9,7 +9,7 @@
 
 namespace EnemyBeamLook
 {
-	const TCHAR* const MaterialPath = TEXT("/Game/LevelGen/Run/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
+	const TCHAR* const MaterialPath = TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
 	constexpr float Glow = 6.f;
 }
 

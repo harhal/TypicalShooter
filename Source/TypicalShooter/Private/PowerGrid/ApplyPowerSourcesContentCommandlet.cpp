@@ -23,9 +23,9 @@
 
 namespace ApplyPowerSourcesContent
 {
-	constexpr const TCHAR* CharacterPath = TEXT("/Game/FirstPerson/Blueprints/BP_FirstPersonCharacter.BP_FirstPersonCharacter_C");
-	constexpr const TCHAR* ParticleCorePath = TEXT("/Game/Inventory/Loot/DA_Loot_ParticleCore.DA_Loot_ParticleCore");
-	constexpr const TCHAR* TablePath = TEXT("/Game/Inventory/Loot/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
+	constexpr const TCHAR* CharacterPath = TEXT("/Game/Characters/Blueprints/Common/Common/Common/BP_FirstPersonCharacter.BP_FirstPersonCharacter_C");
+	constexpr const TCHAR* ParticleCorePath = TEXT("/Game/Items/LootTemplates/Common/Common/Common/DA_Loot_ParticleCore.DA_Loot_ParticleCore");
+	constexpr const TCHAR* TablePath = TEXT("/Game/Items/LootTables/Common/Common/Common/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
 
 	bool ApplyStartingItems()
 	{
@@ -142,7 +142,7 @@ namespace ApplyPowerSourcesContent
 
 	FString PackageOf(const FConverterTemplate& Converter)
 	{
-		return FString::Printf(TEXT("/Game/Inventory/Loot/DA_Loot_%s"), *FString(Converter.Name).Replace(TEXT(" "), TEXT("")));
+		return FString::Printf(TEXT("/Game/Items/LootTemplates/Common/Common/Common/DA_Loot_%s"), *FString(Converter.Name).Replace(TEXT(" "), TEXT("")));
 	}
 
 	ULootItemTemplate* MakeTemplate(const ULootItemTemplate& Base, const FConverterTemplate& Converter)

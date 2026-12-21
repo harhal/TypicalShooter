@@ -16,7 +16,7 @@
 namespace TileOccupancySpawnCountTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
-	const TCHAR* const BiomePath = TEXT("/Game/LevelGen/Test/DA_Biome_Test.DA_Biome_Test");
+	const TCHAR* const BiomePath = TEXT("/Game/Levels/Biomes/Common/Test/Common/DA_Biome_Test.DA_Biome_Test");
 
 	/** The biome's arena styles with their counts, put back when the test ends. */
 	struct FStyleCounts

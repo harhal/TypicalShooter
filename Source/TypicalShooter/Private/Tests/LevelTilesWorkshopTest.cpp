@@ -17,8 +17,8 @@
 
 namespace LevelTilesWorkshopTest
 {
-	const TCHAR* WorkshopMap = TEXT("/Game/LevelGen/Lvl_TileWorkshop");
-	const TCHAR* DefaultMap = TEXT("/Game/FirstPerson/Lvl_FirstPerson");
+	const TCHAR* WorkshopMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_TileWorkshop");
+	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	UWorld* GetEditorWorld()
 	{

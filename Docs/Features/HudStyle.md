@@ -159,7 +159,7 @@
   `Legendary FF8A1F` — ассетов пока нет); цвета `DA_Rarity_*` выставляет шаг коммандлета `ApplyRarityPalette` (сохраняет
   только изменившиеся).
 - Иконки предметов: 13 пиксельных 32×32 (`SourceArt/UI/Icons/Generate-ItemIcons.ps1`: примитивы в палитре + авто-обводка
-  #0B0D12) → `/Game/UI/Icons/T_Icon_*` (Nearest, без мипов). Какая иконка у предмета — по имени:
+  #0B0D12) → `/Game/Items/Icons/Common/Common/Common/T_Icon_*` (Nearest, без мипов). Какая иконка у предмета — по имени:
   [`ItemIcons::ForName`](../../Source/TypicalShooter/Public/UI/Style/ItemIcons.h) (подстрока, более точные правила первыми:
   «Grenade Receiver» раньше «Grenade»). Стартовый набор получает иконки в `DefaultLoadout::MakeManifest`; шаг коммандлета
   `HudItemIconsStep` ставит их в `DefaultIcon` (и заглушки `IconsByRarity`) шаблонов лута, в умолчания

@@ -15,9 +15,9 @@ namespace TileOccupancyNoOverlapTest
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 
 	const TCHAR* const BiomePaths[] = {
-		TEXT("/Game/Biomes/Slums/DA_Biome_Slums.DA_Biome_Slums"),
-		TEXT("/Game/LevelGen/Test/DA_Biome_Test.DA_Biome_Test"),
-		TEXT("/Game/Biomes/Foundry/DA_Biome_Foundry.DA_Biome_Foundry"),
+		TEXT("/Game/Levels/Biomes/Tier1/Slums/Common/DA_Biome_Slums.DA_Biome_Slums"),
+		TEXT("/Game/Levels/Biomes/Common/Test/Common/DA_Biome_Test.DA_Biome_Test"),
+		TEXT("/Game/Levels/Biomes/Tier2/Foundry/Common/DA_Biome_Foundry.DA_Biome_Foundry"),
 	};
 
 	struct FTally

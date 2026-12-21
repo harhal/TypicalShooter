@@ -117,7 +117,7 @@ namespace EnemiesCoverFlowTest
 			NewCover->FinishSpawning(CoverTransform);
 			Cover = NewCover;
 
-			UClass* EnemyClass = LoadClass<AEnemyCharacter>(nullptr, TEXT("/Game/Enemies/Blueprints/BP_Enemy.BP_Enemy_C"));
+			UClass* EnemyClass = LoadClass<AEnemyCharacter>(nullptr, TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C"));
 			if (!EnemyClass)
 			{
 				return false;

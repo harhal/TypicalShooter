@@ -25,7 +25,7 @@ namespace ImportHudAssets
 	};
 
 	constexpr FFaceSource FontFace =
-		{TEXT("SourceArt/Fonts/VT323/VT323-Regular.ttf"), TEXT("/Game/UI/Fonts/FF_VT323_Regular")};
+		{TEXT("SourceArt/Fonts/VT323/VT323-Regular.ttf"), TEXT("/Game/UI/Fonts/Common/Common/Common/FF_VT323_Regular")};
 
 	/** The font has one weight: headings stand out by size and colour. */
 	constexpr const TCHAR* Typefaces[] = {TEXT("Regular"), TEXT("Bold")};
@@ -83,9 +83,9 @@ bool UImportHudAssetsCommandlet::ApplyRarityPalette()
 		const TCHAR* Hex; // sRGB, Docs/Features/HudStyle.md (rarity scale of the palette)
 	};
 	static constexpr FRarityColor Rarities[] = {
-		{TEXT("/Game/Inventory/Loot/DA_Rarity_Common.DA_Rarity_Common"), TEXT("B8BFCC")},
-		{TEXT("/Game/Inventory/Loot/DA_Rarity_Rare.DA_Rarity_Rare"), TEXT("4F8CFF")},
-		{TEXT("/Game/Inventory/Loot/DA_Rarity_Epic.DA_Rarity_Epic"), TEXT("B45CFF")},
+		{TEXT("/Game/Items/Rarities/Common/Common/Common/DA_Rarity_Common.DA_Rarity_Common"), TEXT("B8BFCC")},
+		{TEXT("/Game/Items/Rarities/Common/Common/Common/DA_Rarity_Rare.DA_Rarity_Rare"), TEXT("4F8CFF")},
+		{TEXT("/Game/Items/Rarities/Common/Common/Common/DA_Rarity_Epic.DA_Rarity_Epic"), TEXT("B45CFF")},
 	};
 	bool bOk = true;
 	for (const FRarityColor& Entry : Rarities)

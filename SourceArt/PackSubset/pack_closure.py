@@ -1,6 +1,6 @@
 """Lists the files of a Fab pack that tracked content uses (SlumsBiome R8).
 
-Run from the project root: python -I SourceArt/PackSubset/pack_closure.py PA_UrbanCity
+Run from the project root: python -I SourceArt/PackSubset/pack_closure.py ThirdParty/PA_UrbanCity
 Follows /Game/<Pack>/... package names inside the tracked .uasset / .umap files and, recursively, inside the pack's
 own files; writes the list to Saved/PackClosure.txt (input of shrink_textures.py) and prints sizes. Commit exactly
 those files: `git add --pathspec-from-file=Saved/PackClosure.txt`.

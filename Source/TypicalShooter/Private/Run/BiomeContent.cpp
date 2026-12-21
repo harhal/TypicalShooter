@@ -17,8 +17,6 @@ namespace BiomeContentImpl
 {
 	using namespace RunBiomeCatalogue;
 
-	const TCHAR* GreyStyles = TEXT("/Game/LevelGen/Run");
-
 	template <typename T>
 	T* LoadAsset(const FString& PackagePath)
 	{
@@ -72,9 +70,9 @@ namespace BiomeContentImpl
 	class FStyleFolder
 	{
 	public:
-		FStyleFolder(const FStyle& InStyle) : Style(InStyle), Folder(BiomeContent::GetStyleFolder(InStyle)) {}
+		FStyleFolder(const FStyle& InStyle) : Style(InStyle) {}
 
-		/** The own copy of a grey tile: Tiles/DA_Tile_<Style>_<Piece> with Prefabs/BP_<Style>_<Piece>. */
+		/** The own copy of a grey tile: DA_Tile_<Style>_<Piece> with BP_<Style>_<Piece>. */
 		const ULevelTile* GetTile(const ULevelTile& Grey)
 		{
 			if (Grey.IsA<ULevelCoreTile>() || Grey.IsA<ULevelStructureTile>())
@@ -87,7 +85,7 @@ namespace BiomeContentImpl
 			}
 			const FString Piece = GetPieceName(Grey, TEXT("DA_Tile_"));
 			bool bCreated = false;
-			ULevelTile* Tile = BiomeContent::LoadOrCreate<ULevelTile>(Folder / TEXT("Tiles") / (TEXT("DA_Tile_") + Style.Name + TEXT("_") + Piece), bCreated);
+			ULevelTile* Tile = BiomeContent::LoadOrCreate<ULevelTile>(BiomeContent::GetStyleAssetPath(Style, TEXT("DA_Tile_") + Style.Name + TEXT("_") + Piece), bCreated);
 			if (Tile && bCreated)
 			{
 				CopyProperties(Grey, *Tile);
@@ -98,12 +96,12 @@ namespace BiomeContentImpl
 			return Tile;
 		}
 
-		/** The own copy of a grey slot object: Tiles/DA_Slot_<Style>_<Kind…>. */
+		/** The own copy of a grey slot object: DA_Slot_<Style>_<Kind…>. */
 		const ULevelSlotObject* GetSlotObject(const ULevelSlotObject& Grey)
 		{
 			const FString Piece = GetPieceName(Grey, TEXT("DA_Slot_"));
 			bool bCreated = false;
-			ULevelSlotObject* Object = BiomeContent::LoadOrCreate<ULevelSlotObject>(Folder / TEXT("Tiles") / (TEXT("DA_Slot_") + Style.Name + TEXT("_") + Piece), bCreated);
+			ULevelSlotObject* Object = BiomeContent::LoadOrCreate<ULevelSlotObject>(BiomeContent::GetStyleAssetPath(Style, TEXT("DA_Slot_") + Style.Name + TEXT("_") + Piece), bCreated);
 			if (Object && bCreated)
 			{
 				CopyProperties(Grey, *Object);
@@ -117,18 +115,19 @@ namespace BiomeContentImpl
 		TSoftClassPtr<AActor> GetPrefab(const TSoftClassPtr<AActor>& Grey, const FString& Piece)
 		{
 			UClass* Parent = Grey.LoadSynchronous();
-			return BiomeContent::LoadOrCreateChildPrefab(Folder / TEXT("Prefabs"), TEXT("BP_") + Style.Name + TEXT("_") + Piece, Parent);
+			const FString Name = TEXT("BP_") + Style.Name + TEXT("_") + Piece;
+			const FString Folder = FPackageName::GetLongPackagePath(BiomeContent::GetStyleAssetPath(Style, Name));
+			return BiomeContent::LoadOrCreateChildPrefab(Folder, Name, Parent);
 		}
 
 		const FStyle& Style;
-		const FString Folder;
 		TMap<const ULevelTile*, TObjectPtr<const ULevelTile>> Tiles;
 	};
 
 	/** The style asset, made from its grey style: own set, the catalogue's height. */
 	bool MakeStyle(const FStyle& Style)
 	{
-		const ULevelRoomStyle* Grey = LoadAsset<ULevelRoomStyle>(FString(GreyStyles) / GetGreyStyleName(Style));
+		const ULevelRoomStyle* Grey = LoadAsset<ULevelRoomStyle>(ContentLayout::GetGreyPath(GetGreyStyleName(Style)));
 		const ULevelTileSet* Base = Grey ? Grey->TileSet.Get() : nullptr;
 		if (!Base)
 		{
@@ -153,7 +152,7 @@ ULevelTileSet* BiomeContent::MakeStyleSet(const RunBiomeCatalogue::FStyle& Style
 {
 	using namespace BiomeContentImpl;
 	bool bCreated = false;
-	ULevelTileSet* Set = LoadOrCreate<ULevelTileSet>(GetStyleFolder(Style) / (TEXT("DA_TileSet_") + Style.Name), bCreated);
+	ULevelTileSet* Set = LoadOrCreate<ULevelTileSet>(GetStyleAssetPath(Style, TEXT("DA_TileSet_") + Style.Name), bCreated);
 	if (!Set || !bCreated)
 	{
 		return Set;

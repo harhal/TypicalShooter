@@ -387,12 +387,12 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `-run=ApplyEnemyContent`.
 
 ## Настройка контента
-- Биом `DA_Biome_Test` (`/Game/LevelGen/Test`; биомы забега — `/Game/Biomes`, см. [RunBiomes.md](RunBiomes.md)); темы `DA_Theme_*`, стили
+- Биом `DA_Biome_Test` (`/Game/Levels/Biomes/Common/Test/Common`; биомы забега — `/Game/Levels/Biomes/<Ярус>/<Биом>/Common`, см. [RunBiomes.md](RunBiomes.md), [ContentLayout](../ContentLayout.md)); темы `DA_Theme_*`, стили
   `DA_*Style_*`, наборы `DA_TileSet_*` — генерируются `-run=ApplyLevelGenContent` (`ApplyRunContent.cpp`, трущобы —
   `Private/LevelGen/Slums/`), руками не править: поменять код и перезапустить. Высоты арен: Security — высокая, Ritual —
   два слоя, Hellfire — один слой.
 - Project Settings → Game → Level Generation → Rewards: класс наградного контейнера, уровень лута вне забега.
-- `/Game/LevelGen/Run/DA_Encounter_*`: противники стилей арен (генерируются, руками не править).
+- `/Game/Levels/Encounters/Common/Common/Common/DA_Encounter_*`: противники стилей арен (генерируются, руками не править).
 
 ## Тесты
 - `TypicalShooter.PuzzleSlots.Lamps` (головоломку показывает тайл награды или одна сторона двери; без ламп она всё равно

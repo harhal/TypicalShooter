@@ -26,7 +26,7 @@ void ALevelPowerBeam::Show(const FVector& InStart, const FVector& InEnd, const b
 	Color = bPowering ? EHudColor::Player : EHudColor::Interactive;
 	if (!Material)
 	{
-		Material = Bar->CreateDynamicMaterialInstance(0, LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/LevelGen/Run/MI_LevelTheme_Lit.MI_LevelTheme_Lit")));
+		Material = Bar->CreateDynamicMaterialInstance(0, LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit")));
 	}
 	if (Material)
 	{
