@@ -1,6 +1,6 @@
-// Tests for the pixel item icons (Docs/Features/HudStyle.md R6): name -> icon table, imported icons are crisp, and no
-// item of the starting loadout, the level containers, the character / container blueprints or the loot templates keeps
-// the T_UE_Logo_M placeholder (icons are set by hand on new items).
+// Tests for the pixel item icons (Docs/Features/HudStyle.md R6): every icon texture in /Game/Items/Icons is crisp (nearest
+// filter, no mips), and no item of the starting set, the game's item definitions, the level containers or the loot
+// templates keeps the T_UE_Logo_M placeholder (icons are set by hand on new items).
 
 #include "Misc/AutomationTest.h"
 
@@ -15,35 +15,22 @@
 #include "StructUtils/InstancedStruct.h"
 #include "ItemsContainer.h"
 #include "Loot/LootItemTemplate.h"
-#include "PowerGrid/DefaultLoadout.h"
-#include "TypicalShooterCharacter.h"
-#include "UI/Style/ItemIcons.h"
+#include "Items/ItemDefinition.h"
+#include "Tests/StartingItemsTestContent.h"
 
 namespace HudStyleItemIconsTest
 {
 	/** The level whose containers hold hand-made test items. */
 	const TCHAR* LevelPath = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson.Lvl_FirstPerson");
 
-	/** ATypicalShooterCharacter::StartingItems of Character (protected; read by reflection), null if absent. */
-	const TArray<FStartingInventoryItem>* GetStartingItems(const UObject& Character)
-	{
-		const FArrayProperty* Property = CastField<FArrayProperty>(Character.GetClass()->FindPropertyByName(TEXT("StartingItems")));
-		const FStructProperty* Inner = Property ? CastField<FStructProperty>(Property->Inner) : nullptr;
-		if (!Inner || Inner->Struct != FStartingInventoryItem::StaticStruct())
-		{
-			return nullptr;
-		}
-		return Property->ContainerPtrToValuePtr<TArray<FStartingInventoryItem>>(&Character);
-	}
-
-	/** Every loot template under /Game/Items/LootTemplates. */
-	TArray<FAssetData> GetLootTemplates()
+	/** Every asset of Class under Folder (recursive). */
+	TArray<FAssetData> GetAssets(const TCHAR* Folder, const UClass* Class)
 	{
 		TArray<FAssetData> Assets;
 		FARFilter Filter;
-		Filter.PackagePaths.Add(TEXT("/Game/Items/LootTemplates"));
+		Filter.PackagePaths.Add(Folder);
 		Filter.bRecursivePaths = true;
-		Filter.ClassPaths.Add(ULootItemTemplate::StaticClass()->GetClassPathName());
+		Filter.ClassPaths.Add(Class->GetClassPathName());
 		FAssetRegistryModule::GetRegistry().GetAssets(Filter, Assets);
 		return Assets;
 	}
@@ -79,42 +66,34 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHudStyleItemIconsTest, "TypicalShooter.HudStyl
 bool FHudStyleItemIconsTest::RunTest(const FString& Parameters)
 {
 	using namespace HudStyleItemIconsTest;
-	TestEqual(TEXT("Medkit"), ItemIcons::ForName(TEXT("Test Medkit")), FString(TEXT("Medkit")));
-	TestEqual(TEXT("Grenade receiver before grenade"), ItemIcons::ForName(TEXT("Grenade Receiver")), FString(TEXT("GrenadeReceiver")));
-	TestEqual(TEXT("Grenade"), ItemIcons::ForName(TEXT("Test Grenade")), FString(TEXT("Grenade")));
-	TestEqual(TEXT("Bent conduit"), ItemIcons::ForName(TEXT("Bent Conduit")), FString(TEXT("ConduitBent")));
-	TestEqual(TEXT("Conduit"), ItemIcons::ForName(TEXT("Straight Conduit")), FString(TEXT("ConduitStraight")));
-	TestEqual(TEXT("Core"), ItemIcons::ForName(TEXT("Starter Core")), FString(TEXT("Core")));
-	TestEqual(TEXT("Unknown"), ItemIcons::ForName(TEXT("Mystery Box")), FString());
-	// Loot templates are matched by their asset path, where the words run together.
-	TestEqual(TEXT("Energy converter template"), ItemIcons::ForName(TEXT("/Game/Items/LootTemplates/Common/Common/Common/DA_Loot_EnergyConverter.DA_Loot_EnergyConverter")), FString(TEXT("EnergyConverter")));
-	TestEqual(TEXT("Pain converter template"), ItemIcons::ForName(TEXT("/Game/Items/LootTemplates/Common/Common/Common/DA_Loot_PainConverter.DA_Loot_PainConverter")), FString(TEXT("PainConverter")));
-	TestEqual(TEXT("Soul converter template, not a soul"), ItemIcons::ForName(TEXT("/Game/Items/LootTemplates/Common/Common/Common/DA_Loot_SoulConverter.DA_Loot_SoulConverter")), FString(TEXT("SoulConverter")));
-
-	const UTexture2D* Icon = ItemIcons::Find(TEXT("Medkit"));
-	if (TestNotNull(TEXT("Medkit icon imported"), Icon))
+	const TArray<FAssetData> Icons = GetAssets(TEXT("/Game/Items/Icons"), UTexture2D::StaticClass());
+	TestFalse(TEXT("Icons found"), Icons.IsEmpty());
+	for (const FAssetData& Asset : Icons)
 	{
-		TestEqual(TEXT("Icon: nearest"), Icon->Filter.GetValue(), TF_Nearest);
-		TestEqual(TEXT("Icon: no mips"), Icon->MipGenSettings.GetValue(), TMGS_NoMipmaps);
-	}
-
-	for (const FStartingInventoryItem& Item : DefaultLoadout::MakeStartingItems())
-	{
-		CheckManifest(*this, Item.Manifest, TEXT("Default loadout"));
-	}
-	if (const UClass* Character = LoadClass<ATypicalShooterCharacter>(nullptr, TEXT("/Game/Characters/Blueprints/Common/Common/Common/BP_FirstPersonCharacter.BP_FirstPersonCharacter_C")))
-	{
-		const TArray<FStartingInventoryItem>* StartingItems = GetStartingItems(*Character->GetDefaultObject());
-		if (TestNotNull(TEXT("Character has StartingItems"), StartingItems))
+		if (const UTexture2D* Icon = Cast<UTexture2D>(Asset.GetAsset()))
 		{
-			for (const FStartingInventoryItem& Item : *StartingItems)
-			{
-				CheckManifest(*this, Item.Manifest, TEXT("BP_FirstPersonCharacter"));
-			}
+			TestEqual(Icon->GetName() + TEXT(": nearest"), Icon->Filter.GetValue(), TF_Nearest);
+			TestEqual(Icon->GetName() + TEXT(": no mips"), Icon->MipGenSettings.GetValue(), TMGS_NoMipmaps);
 		}
 	}
 
-	const TArray<FAssetData> Templates = GetLootTemplates();
+	const TArray<FStartingInventoryItem> StartingItems = StartingItemsTest::Get();
+	TestFalse(TEXT("BP_FirstPersonCharacter has starting items"), StartingItems.IsEmpty());
+	for (const FStartingInventoryItem& Item : StartingItems)
+	{
+		CheckManifest(*this, Item.Manifest, TEXT("BP_FirstPersonCharacter"));
+	}
+	const TArray<FAssetData> Definitions = GetAssets(TEXT("/Game/Items/Definitions"), UItemDefinition::StaticClass());
+	TestFalse(TEXT("Item definitions found"), Definitions.IsEmpty());
+	for (const FAssetData& Asset : Definitions)
+	{
+		if (const UItemDefinition* Definition = Cast<UItemDefinition>(Asset.GetAsset()))
+		{
+			CheckManifest(*this, Definition->Manifest, Definition->GetName());
+		}
+	}
+
+	const TArray<FAssetData> Templates = GetAssets(TEXT("/Game/Items/LootTemplates"), ULootItemTemplate::StaticClass());
 	TestFalse(TEXT("Loot templates found"), Templates.IsEmpty());
 	for (const FAssetData& Template : Templates)
 	{

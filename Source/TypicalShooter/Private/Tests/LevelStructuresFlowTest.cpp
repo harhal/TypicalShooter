@@ -18,6 +18,7 @@
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "PowerGrid/PowerResourceFragment.h"
+#include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
 #include "Shop/LevelShopOffer.h"
 #include "Tests/AutomationCommon.h"
@@ -127,7 +128,7 @@ namespace LevelStructuresFlowTest
 				for (int32 Index = 0; Index < Amount.Count; ++Index)
 				{
 					const TOptional<FHhAxialCoord> Free = Inventory->FindFreeLocation();
-					UInventoryItem* Junk = Free ? Inventory->AddItem(JunkItems::Make(Amount.Kind), *Free) : nullptr;
+					UInventoryItem* Junk = Free ? Inventory->AddItem(GameItems::MakeJunk(Amount.Kind), *Free) : nullptr;
 					if (!Junk || !Inventory->TransferItemToFreeLocation(Junk, Offer->InventoryComponent))
 					{
 						return false;

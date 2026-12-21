@@ -218,11 +218,11 @@
   (`60·Dir + 30°` на радиусе описанной окружности) высотой в слой, в высокой комнате — в два. Клиенты получают укрытия репликацией; перестройка
   уровня их убирает.
 
-- **Хлам** (`Shop/JunkItems.h`): `FJunk_ItemFragment` с `EJunkKind` (лом / сера / сплетни); `JunkItems::Make(Kind)` —
-  манифест с `FInfo_ItemFragment` (имя «Scrap Metal» / «Sulfur Lump» / «Whispered Gossip», описание «Junk: <вид>…»,
-  пиксельная иконка по имени, `ItemIcons::ForName`: `T_Icon_Scrap` / `Sulfur` / `Gossip` из
-  `SourceArt/UI/Icons/Generate-ItemIcons.ps1`, импорт `-run=ImportHudAssets`) и фрагментом хлама; `GetKind(Item)` — вид или пусто; `GetKindName` — имя вида.
-  `ULootTable::Roll` после предметов добавляет `JunkCount` хлама (вид — равновероятно) из потока
+- **Хлам** (`Shop/JunkItems.h`): `FJunk_ItemFragment` с `EJunkKind` (лом / сера / сплетни); предметы хлама —
+  ассеты `DA_Item_Scrap` / `Sulfur` / `Gossip` (`/Game/Items/Definitions/Common/Common/Common`, список
+  `UGameItemSettings::Junk`, `GameItems::MakeJunk(Kind)` / `PickJunk`): `FInfo_ItemFragment` (имя «Scrap Metal» /
+  «Sulfur Lump» / «Whispered Gossip», описание «Junk: <вид>…», иконка `T_Icon_Scrap` / `Sulfur` / `Gossip`) и фрагмент хлама; `GetKind(Item)` — вид или пусто; `GetKindName` — имя вида.
+  `ULootTable::Roll` после предметов добавляет `JunkCount` хлама (равновероятно из `UGameItemSettings::Junk`) из потока
   `Hash(сид, "LootJunk")`, так что предметы таблицы от хлама не меняются; по умолчанию 0.
 
 - **Цена** (`Shop/JunkPrice.h`): `FJunkAmount {Kind, Count}`, цена — `TArray<FJunkAmount>` (количества одного вида
@@ -298,7 +298,7 @@
 Остальные заготовки структур — C++ серые боксы по умолчанию, ассетов не требуют: укрытия, лифты и
 предложения — тайлы набора с этими классами; перила и решётка — варианты тайлов стены / пола
 (берут их материал), укрытия / лифты / предложения — свои
-материалы прототипа. Иконки хлама — `SourceArt/UI/Icons/Generate-ItemIcons.ps1` + `-run=ImportHudAssets`.
+материалы прототипа. Иконки хлама выставлены в ассетах `DA_Item_*`.
 
 ## Тесты
 - `TypicalShooter.LevelStructures.ShopGrid` (PIE, D1) — перед игроком (в радиусе взаимодействия, 100 см) ставится C++

@@ -158,7 +158,7 @@
   остались без хозяина до абилки гранаты.
 - **Удалено** (R3): `EAttackSlot::Air` и атрибуты `Air_*`, атрибут `Recoil` и толчок `LaunchCharacter`,
   `UDoubleJumpAbility` / приёмник двойного прыжка, `bSpawnsProjectiles`. 7 дробин — `UShotgunAttackAbility` (бывшая
-  `UAlternateAttackAbility`, теперь оружие). Стартовый набор (`DefaultLoadout`): ядро `(0,0)`, винтовка в слоте оружия,
+  `UAlternateAttackAbility`, теперь оружие). Стартовый набор (`BP_FirstPersonCharacter.StartingItems`): ядро `(0,0)`, винтовка в слоте оружия,
   запасной дробовик `(1,-1)`.
 - **Характеристики** (`Stats/CharacterStatsAttributeSet.h`, R6): `UCharacterStatsAttributeSet` — по атрибуту на
   `ECharacterStat` (имя свойства = имя значения enum, `GetAttribute(Stat)`), все 0 по умолчанию; проценты, `Armor` —
@@ -242,7 +242,7 @@
 - **Инфо-панель** (R1, R20): `PowerGridDisplay::DescribeItem` — у приёмника строка типа «Receiver: Grenade»,
   `FItemPowerInfo::CurseName` / `CurseText` (имя проклятья и описание для типа приёмника); `SInventoryItemInfo` рисует
   их фиолетовым под строками мощности. Бонусы шагов показываются как «Weapon Damage +5%» (итерация 4).
-- **Стартовый набор** (`DefaultLoadout`): ядро `(0,0)`, винтовка / граната (`MakeGrenadeReceiver`: 1 граната, 40 физ.,
+- **Стартовый набор** (`BP_FirstPersonCharacter.StartingItems`): ядро `(0,0)`, винтовка / граната (1 граната, 40 физ.,
   радиус 400, таймер 1.5 с, перезарядка 6 с) / щит (`MakeShieldReceiver`: блок 60, 4 с, перезарядка 8 с) в своих
   слотах, запасной дробовик `(1,-1)`. Граната: упругость 0.3, трение 0.6 (с 0.4 / 0.3 отскок от врага укатывался на 6 м).
   Отдача: винтовка — увод 0.35° вверх / до 0.15° вбок, разброс +0.25° за выстрел (макс. 2.5°, спад 6°/с); дробовик —

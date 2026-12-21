@@ -15,7 +15,7 @@
 #include "LevelGen/States/LevelPowerBeam.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 
 namespace TileStatesPowerLampsTest
 {
@@ -61,7 +61,7 @@ bool FTileStatesPowerLampsTest::RunTest(const FString& Parameters)
 	Door->GetStates()->AddSource(Mechanism->GetStates());
 	TestEqual(TEXT("A lamp for the mechanism on its side"), Back->GetVisibleLampCount(), 1);
 	TestFalse(TEXT("Dark while empty"), Back->IsLampLit(0));
-	Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+	Mechanism->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("Lit once it powers"), Back->IsLampLit(0));
 	TestNull(TEXT("A mechanism fires no laser"), Back->GetBeam());
 

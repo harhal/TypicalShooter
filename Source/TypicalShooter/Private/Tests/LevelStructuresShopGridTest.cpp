@@ -8,7 +8,7 @@
 #include "Engine/GameViewportClient.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "InputKeyEventArgs.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "Shop/LevelShopOffer.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
@@ -39,7 +39,7 @@ namespace LevelStructuresShopGridTest
 			const FVector Forward = Pawn->GetActorForwardVector().GetSafeNormal2D();
 			const FTransform Transform(FRotator::ZeroRotator, Pawn->GetActorLocation() + Forward * 60.f);
 			ALevelShopOffer* Spawned = Controller->GetWorld()->SpawnActorDeferred<ALevelShopOffer>(ALevelShopOffer::StaticClass(), Transform);
-			Spawned->SetOffer(PowerSourceItems::MakeSoul(), {});
+			Spawned->SetOffer(GameItems::MakeSoul(), {});
 			Spawned->FinishSpawning(Transform);
 			Offer = Spawned;
 		}

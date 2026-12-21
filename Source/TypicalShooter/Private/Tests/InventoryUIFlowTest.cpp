@@ -26,7 +26,7 @@
 #include "Engine/LocalPlayer.h"
 #include "InventoryItem.h"
 #include "TypicalShooterPlayerController.h"
-#include "PowerGrid/DefaultLoadout.h"
+#include "Tests/StartingItemsTestContent.h"
 #include "UI/InventoryUISubsystem.h"
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/CharacterSheet/CharacterPreviewComponent.h"
@@ -255,7 +255,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		}
 		State->NumContainerItems = ContainerInventory->GetNumItems();
 		State->NumStartingItems = PlayerInventory->GetNumItems();
-		TestEqual(TEXT("Player inventory starts with the starting loadout"), State->NumStartingItems, DefaultLoadout::MakeStartingItems().Num());
+		TestEqual(TEXT("Player inventory starts with the starting loadout"), State->NumStartingItems, StartingItemsTest::Get().Num());
 		TestEqual(TEXT("Player grid shows the starting loadout"), PlayerGrid->GetNumDisplayedItems(), State->NumStartingItems);
 
 		UInventoryItem* First = ContainerInventory->GetPlacedItems()[0].Key;

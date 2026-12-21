@@ -15,7 +15,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
 #include "LevelGen/States/LevelStateComponent.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
@@ -201,11 +201,11 @@ bool FArenaPuzzlesProgressMechanismsTest::RunTest(const FString& Parameters)
 	Setup.SpawnPuzzle(EArenaPuzzleKind::PowerMechanisms, [&](AArenaPuzzle& Puzzle) { Puzzle.Mechanisms = Mechanisms; });
 	AArenaPuzzle* Puzzle = Setup.Puzzle;
 
-	Mechanisms[0]->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+	Mechanisms[0]->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 0));
 	TestEqual(TEXT("Waiting: mechanisms not counted yet"), Puzzle->GetCountedCount(), 0);
 	Setup.WinFight({Setup.MakeWave()});
 	TestEqual(TEXT("Cleared: the powered mechanism counts"), Puzzle->GetCountedCount(), 1);
-	Mechanisms[1]->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+	Mechanisms[1]->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("All powered: solved"), Puzzle->IsSolved());
 	return true;
 }

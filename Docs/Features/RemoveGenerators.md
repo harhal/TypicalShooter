@@ -34,8 +34,8 @@
   `ContentLayout` — тест: `TypicalShooter.RunBiomes.*`, `LevelCores.*`, `Enemies.Types.*`
 - [x] 4. Удалить `ImportHudAssets`, его шаги и скрипты текстур — тест: `TypicalShooter.HudStyle.*`
 - [x] 5. Ввод из ассетов, удалить `ApplyInputContent` и таблицу клавиш — тест: `TypicalShooter.Input.*`
-- [ ] 6. Батарея, душа, стартовые предметы — ассеты; `PowerSourceItems` / `DefaultLoadout` — в тесты — тест:
-  `TypicalShooter.PowerSources.*`, `Shop.*`
+- [x] 6. Батарея, душа, хлам, стартовые предметы — ассеты; `PowerSourceItems` / `DefaultLoadout` / `ItemIcons` удалены —
+  тест: `TypicalShooter.PowerSources.Content.*`, `HudStyle.ItemIcons`, `Shop.*`
 - [ ] 7. Документация
 
 ## Как устроено
@@ -51,13 +51,19 @@
   `RunBiomeCatalogue`, `BiomeContent`, `EnemyTypesContent`, `LevelGreyCores::GetCatalogue`, код `ContentLayout` и его
   тесты, тесты каталога `RunBiomes.Catalogue` / `LevelPools`.
 - Шрифт, текстуры HUD и иконки предметов — обычные ассеты, правятся в редакторе; `SourceArt/` хранит только исходники
-  (PNG, TTF). `ItemIcons` оставил поиск иконки по имени (`ForName`, `Find`); `HudStyle.ItemIcons` проверяет, что у
-  стартовых предметов, шаблонов лута (все `ULootItemTemplate` в `/Game/Items/LootTemplates`) и контейнеров уровня
-  есть иконки. Удалены `ImportHudAssets`, `HudItemIconsStep`, `HudTextureImport`, `HudWidgetRestyle`, скрипты
+  (PNG, TTF). `HudStyle.ItemIcons` проверяет, что иконки чёткие и что у стартовых предметов, ассетов `DA_Item_*`,
+  шаблонов лута (все `ULootItemTemplate` в `/Game/Items/LootTemplates`) и контейнеров тестовой карты они есть. Удалены `ImportHudAssets`, `HudItemIconsStep`, `HudTextureImport`, `HudWidgetRestyle`, скрипты
   `Generate-HudTextures.ps1` / `Generate-ItemIcons.ps1`.
 - Ввод: `GameInput` знает только контексты, которые добавляет код, и имена привязываемых действий; клавиши, слоты
   переназначения, названия и группы читаются из `IA_*` / `IMC_*` (`Input.KeysFromAssets`); `Input.Assets` проверяет правила
   ассетов вместо сравнения с таблицей. Удалены таблица, `ApplyInputContent`, `HudAssetPackages`.
+- Предметы: игра не собирает их в коде. Батарея, душа и хлам — `UItemDefinition` (`DA_Item_*` в
+  `/Game/Items/Definitions/Common/Common/Common`), найденные через `UGameItemSettings` (Project Settings → Game → Game
+  Items; `GameItems::MakeBattery / MakeSoul / MakeJunk / PickJunk`); стартовый набор — `BP_FirstPersonCharacter.StartingItems`
+  (`FStartingInventoryItem` в `PowerGrid/StartingInventoryItem.h`, значения по умолчанию в C++ нет). Тесты берут набор из
+  блупринта (`Tests/StartingItemsTestContent.h`); `PowerSources.Content.*` проверяет правила (один источник, на боли;
+  у оружия магазин; батарея / душа / каждый вид хлама есть, с именем и иконкой). Удалены `PowerSourceItems`,
+  `DefaultLoadout`, `JunkItems::Make`, `ItemIcons`.
 
 ## Тесты
 Весь набор `TypicalShooter.` + `HarhalHexagonalGrid.` после каждой итерации.

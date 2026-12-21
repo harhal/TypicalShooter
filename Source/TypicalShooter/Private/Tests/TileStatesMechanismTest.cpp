@@ -14,7 +14,7 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/States/TileStateInfo.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTileStatesMechanismTest, "TypicalShooter.TileStates.Mechanism",
@@ -36,12 +36,12 @@ bool FTileStatesMechanismTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Empty: ready, gives no power"), States.CanUse() && !States.IsPowering());
 	TestEqual(TEXT("Gold lamps only mean awaiting power"), Mechanism->GetIndicator()->GetState(), EStateIndicator::Working);
 	TestTrue(TEXT("Its door awaits power"), DoorStates.GetState() == ETileState::AwaitingPower);
-	Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), Cell);
+	Mechanism->InventoryComponent->AddItem(GameItems::MakeSoul(), Cell);
 	TestTrue(TEXT("A soul inside: powers its door"), States.IsPowering() && DoorStates.GetState() == ETileState::Ready);
 	Mechanism->InventoryComponent->RemoveItem(Cell);
 	TestTrue(TEXT("Taken out: the door awaits power again"), !States.IsPowering() && DoorStates.GetState() == ETileState::AwaitingPower);
 
-	Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), Cell);
+	Mechanism->InventoryComponent->AddItem(GameItems::MakeSoul(), Cell);
 	ALevelArena* Arena = World.SpawnActor<ALevelArena>();
 	Arena->Objects = {Mechanism->GetStates()};
 	FEnemyWave Wave;

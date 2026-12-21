@@ -1,4 +1,5 @@
-// Junk (LevelStructures R7): loot that is good for nothing but trade at a shop. Three kinds; one item = one unit.
+// Junk (LevelStructures R7): loot that is good for nothing but trade at a shop. Three kinds; one item = one unit. The junk
+// items are UItemDefinition assets (UGameItemSettings::Junk, GameItems::MakeJunk / PickJunk).
 
 #pragma once
 
@@ -29,9 +30,6 @@ struct TYPICALSHOOTER_API FJunk_ItemFragment : public FItemFragment
 namespace JunkItems
 {
 	constexpr int32 KindCount = 3;
-
-	/** A junk item of Kind: name, a description naming the kind, a pixel icon. */
-	TYPICALSHOOTER_API FInventoryItemManifest Make(EJunkKind Kind);
 
 	TYPICALSHOOTER_API FText GetKindName(EJunkKind Kind);
 

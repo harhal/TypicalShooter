@@ -20,7 +20,7 @@
 #include "Loot/LootOriginFragment.h"
 #include "UnrealClient.h"
 #include "UI/InventoryUISubsystem.h"
-#include "PowerGrid/DefaultLoadout.h"
+#include "Tests/StartingItemsTestContent.h"
 #include "PowerGrid/PowerGridComponent.h"
 #include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
@@ -133,7 +133,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 	Step([this, State]()
 	{
 		const UPowerGridComponent* Grid = State->Grid();
-		TestEqual(TEXT("Starting set: core, rifle, grenade, shield, spare shotgun"), Grid->GetNodeItems().Num(), DefaultLoadout::MakeStartingItems().Num());
+		TestEqual(TEXT("Starting set: core, rifle, grenade, shield, spare shotgun"), Grid->GetNodeItems().Num(), StartingItemsTest::Get().Num());
 		TestNotNull(TEXT("Weapon slot works"), Grid->GetActiveReceiver(EReceiverSlot::Weapon));
 		TestNotNull(TEXT("Grenade slot works"), Grid->GetActiveReceiver(EReceiverSlot::Grenade));
 		TestNotNull(TEXT("Shield slot works"), Grid->GetActiveReceiver(EReceiverSlot::Shield));
@@ -146,7 +146,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		if (TestNotNull(TEXT("HUD has the player's inventory grid"), Widget))
 		{
 			const FPowerGridDisplay& Display = Widget->GetSlateGrid()->GetPowerGrid();
-			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), DefaultLoadout::MakeStartingItems().Num());
+			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), StartingItemsTest::Get().Num());
 			TestTrue(TEXT("Grid marks the receiver slots"), Display.bShowSlots);
 			TestEqual(TEXT("Grid draws the core's links to the four receivers"), Display.Links.Num(), 4);
 		}

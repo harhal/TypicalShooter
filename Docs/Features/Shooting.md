@@ -209,7 +209,7 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   (`UReceiverAbilitiesComponent`, [энергосеть](ItemPowerGrid.md) R5, R6a), а базовые параметры атаки — база
   атрибутов слота от приёмника (R5a). На сервере в `BeginPlay` персонаж применяет `AttackDefaultsEffect`
   (`UDefaultAttackStatsEffect`: только запас — 120 пуль, 24 частицы) и кладёт в инвентарь `StartingItems`
-  ([DefaultLoadout.h](../../Source/TypicalShooter/Public/PowerGrid/DefaultLoadout.h)): источник в центре, приёмник
+  (`BP_FirstPersonCharacter.StartingItems`, правится в блупринте): источник в центре, приёмник
   «винтовка» (`UPrimaryAttackAbility`: интервал 0.12 с при удержании, 10 физ., 8000 см/с, 8000 см) в основном слоте,
   «дробовик» (`UAlternateAttackAbility`: 7 снарядов — центр + кольцо 3°, интервал 0.8 с, 6 физ. за снаряд, 6000 см/с,
   3000 см, гравитация 0.2) в альтернативном. Классы абилок — в [DefaultAttackSetup.h](../../Source/TypicalShooter/Public/Shooting/DefaultAttackSetup.h).

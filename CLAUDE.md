@@ -268,8 +268,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   through `IShotDamageReceiver` components (`UGasDamageReceiverComponent` → `UShotDamageEffect` SetByCaller per
   `Damage.Type.*` → `UHealthAttributeSet`; `USimpleDamageReceiverComponent` for plain durability). The character
   gets its attacks only from power grid receivers (`UReceiverAbilitiesComponent`; the receiver's `BaseStats` become
-  the slot attributes' base values) and places `StartingItems` (`DefaultLoadout`: pain converter + rifle in the weapon slot
-  + grenade + shield + spare shotgun; the blueprint keeps its own copy, rewritten by `-run=ApplyPowerSourcesContent`) at
+  the slot attributes' base values) and places `StartingItems` (edited in `BP_FirstPersonCharacter`, no C++ default: pain converter + rifle in the weapon slot
+  + grenade + shield + spare shotgun) at
   BeginPlay, paid for (`UReceiverChargeComponent::CompleteReloadsNow`, then `PowerSourceCharge::FillSources`: the pain converter starts 4/4); input is generated in `UAttackInputComponent`
   (LMB / RT weapon, RMB / LT grenade, Q / LB shield → ability InputIDs, R / B reload; ignored while the inventory is open).
   Items change attacks only through the power grid (threshold effects, receiver ability pattern). `ATargetDummy` is a refilling GAS target;
@@ -297,8 +297,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   feeding source pays 1 (`PowerSourceCharge::SpendForUse`); a weapon loads over `ReloadTime` (the weapon slot cooldown);
   `UPowerGridComponent::GetUsableReceiver` = powered **or** charged → ability. Grenade series / shield raise spend the
   stored charge (after `EndAbility`). HUD: `UPowerSourcesStatusComponent` → `SPowerSourceList`; slot rows in
-  `SReceiverSlotBars` (AMMO "8/12" / RELOAD / NO POWER). Items: `PowerSourceItems` (pain / energy / soul converters,
-  battery, soul); content applied by `-run=ApplyPowerSourcesContent`.
+  `SReceiverSlotBars` (AMMO "8/12" / RELOAD / NO POWER). Items the game hands out itself (battery, soul, junk) are
+  `UItemDefinition` assets `DA_Item_*` found through `UGameItemSettings` (Project Settings → Game → Game Items, `GameItems::Make*`).
 - **Receiver abilities** (doc `Docs/Features/ReceiverAbilities.md`, code ready, assets not re-authored): the three
   slots are weapon / grenade / shield; `UCharacterStatsAttributeSet` (`Stats/`, percent stats + armor points, formulas
   in `CharacterStats.h`) is fed by item `StatBonuses`. Weapon = `UAttackGameplayAbility` reading `WeaponStats::Read`

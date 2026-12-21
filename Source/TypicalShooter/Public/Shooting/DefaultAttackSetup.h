@@ -1,4 +1,4 @@
-// Attack abilities of the starting weapon receivers (power grid DefaultLoadout): a single-projectile ability and a
+// Attack abilities of the starting weapon receivers (the starting set, BP_FirstPersonCharacter): a single-projectile ability and a
 // 7-pellet one.
 
 #pragma once

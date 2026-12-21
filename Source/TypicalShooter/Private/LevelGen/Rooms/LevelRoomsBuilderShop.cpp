@@ -6,7 +6,7 @@
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "Loot/LootTable.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
@@ -67,11 +67,11 @@ void ALevelRoomsBuilder::SetUpShop()
 	}
 	for (int32 Index = 0; Index < Shop.BatteryOffers; ++Index)
 	{
-		Goods.Add({PowerSourceItems::MakeBattery(), &Shop.BatteryPrice});
+		Goods.Add({GameItems::MakeBattery(), &Shop.BatteryPrice});
 	}
 	if (Shop.bSoulOffer)
 	{
-		Goods.Add({PowerSourceItems::MakeSoul(), &Shop.SoulPrice});
+		Goods.Add({GameItems::MakeSoul(), &Shop.SoulPrice});
 	}
 	// The counter's reward points first (LevelGenerationRules B7); the rest spread over the shop's cells off the counter.
 	TArray<FVector> Points;

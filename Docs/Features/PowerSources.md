@@ -182,23 +182,22 @@
   случайную последовательность: тот же сид даёт другой предмет, чем до фичи.
 
 ## Настройка контента
-Контент не правится руками, а применяется коммандлетом (повторный запуск ничего не меняет):
-`UnrealEditor-Cmd <uproject> -run=ApplyPowerSourcesContent -unattended -nopause` (`ApplyPowerSourcesContentCommandlet`).
-- **Предметы** — `PowerSourceItems` (`PowerGrid/PowerSourceItems.h`): преобразователь боли (мощность 1, 4 заряда,
-  1.5 с, 5 % здоровья), энергии (2, 6, 2 с, 1 батарея), душ (3, 10, 1 с, 1 душа), батарея, душа — с именами,
-  описаниями и иконками.
-- **Стартовый набор** (`DefaultLoadout`): преобразователь боли в центре вместо бесконечного «Starter Core»; винтовка —
-  магазин 30, перезарядка 1.5 с; дробовик — 6 и 2 с. Коммандлет переписывает `StartingItems` в
-  `BP_FirstPersonCharacter` (блупринт хранит свою копию) и пересохраняет его (уходят данные удалённых `Source Ammo` /
-  `AttackDefaultsEffect`).
+Контент правится руками в редакторе (коммандлет `ApplyPowerSourcesContent`, который его создал, удалён, см.
+[RemoveGenerators.md](RemoveGenerators.md)).
+- **Предметы**: батарея и душа — ассеты `UItemDefinition` (`DA_Item_Battery` / `DA_Item_Soul` в
+  `/Game/Items/Definitions/Common/Common/Common`), игра берёт их из Project Settings → Game → Game Items
+  (`UGameItemSettings`, `GameItems::MakeBattery / MakeSoul`: механизмы, магазин). Преобразователи боли (мощность 1,
+  4 заряда, 1.5 с, 5 % здоровья), энергии (2, 6, 2 с, 1 батарея) и душ (3, 10, 1 с, 1 душа) лежат в стартовом наборе,
+  в контейнерах уровня и в шаблонах лута.
+- **Стартовый набор** — `StartingItems` в `BP_FirstPersonCharacter` (правится в блупринте; в C++ значения по умолчанию
+  нет): преобразователь боли в центре; винтовка — магазин 30, перезарядка 1.5 с; дробовик — 6 и 2 с.
 - **Контейнеры `Lvl_FirstPerson`**: в контейнере с бывшим «Particle Core» — преобразователь энергии и 3 батареи, в другом —
   преобразователь душ и 2 души.
 - **Лут**: `DA_Loot_PainConverter` / `EnergyConverter` / `SoulConverter` сделаны из `DA_Loot_ParticleCore` (формы граней и
   редкости сохранены, мощность растёт с уровнем, ёмкость 3–5 / 5–8 / 8–12); `DA_LootTable_TestCrate` выбирает их вместо
   него (души реже); `DA_Loot_ParticleCore` удалён.
-- **Иконки**: `SourceArt/UI/Icons/Generate-ItemIcons.ps1` рисует `PainConverter` (капля), `EnergyConverter` (молния),
-  `SoulConverter` (призрак), `Battery`, `Soul`; импорт — `-run=ImportHudAssets` (его пересохранённые блупринты виджетов
-  откатить), правила по имени — `ItemIcons::ForName`.
+- **Иконки**: `T_Icon_PainConverter` (капля), `EnergyConverter` (молния), `SoulConverter` (призрак), `Battery`, `Soul` —
+  выставлены в самих предметах (`FInfo_ItemFragment::Icon`).
 
 ## Тесты
 - `TypicalShooter.PowerSources.Charge.*` (`Private/Tests/PowerSourcesChargeTest.cpp`): `DrivesGrid` (новый источник

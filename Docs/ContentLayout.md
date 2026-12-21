@@ -69,11 +69,12 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | Домен | Тип | Что |
 |-------|-----|-----|
 | `Items` | `Blueprints` | `BP_ItemsContainer` |
-| | `LootTemplates` | `DA_Loot_*` (шаблоны предметов, `-run=ApplyPowerSourcesContent` делает конвертеры) |
+| | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам; Project Settings → Game → Game Items) |
+| | `LootTemplates` | `DA_Loot_*` (шаблоны предметов) |
 | | `LootModifiers` | `DA_Mod_*` |
 | | `Rarities` | `DA_Rarity_*` |
 | | `LootTables` | `DA_LootTable_*` |
-| | `Icons` | `T_Icon_*` (`-run=ImportHudAssets`, `ItemIcons::Folder`) |
+| | `Icons` | `T_Icon_*` (Nearest, без мипов; ставятся в предметы руками) |
 | `UI` | `Widgets` | `BP_HUD`, `BP_InteractionHint`, `BP_InteractionItem`, `BP_KeyHint` |
 | | `Fonts` | `F_VT323`, `FF_VT323_Regular` |
 | | `Textures` | `T_UI_Frame`, `T_UI_CellSeal` |

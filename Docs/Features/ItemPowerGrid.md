@@ -246,7 +246,7 @@
   Не Override-GE: эффекты предметов (итерация 10) складываются поверх базы.
 - **Персонаж**: `UReceiverAbilitiesComponent` (`ReceiverAbilities`); статическая выдача атак убрана
   (`FAttackAbilityGrant` удалён), `UDefaultAttackStatsEffect` даёт только запас. На сервере в `BeginPlay` кладёт
-  `StartingItems` — по умолчанию [`DefaultLoadout`](../../Source/TypicalShooter/Public/PowerGrid/DefaultLoadout.h):
+  `StartingItems` (тогда — по умолчанию `DefaultLoadout`; теперь набор правится в `BP_FirstPersonCharacter`):
   «Starter Core» (источник 1, все грани, без боеприпасов) в центре, «Rifle Receiver» (`UPrimaryAttackAbility`, база
   прежней ЛКМ-атаки) в основном слоте, «Shotgun Receiver» (`UAlternateAttackAbility`, база прежней ПКМ) в
   альтернативном, «Double Jump Receiver» (`UDoubleJumpAbility`: без снаряда, интервал 0.5 с, отдача
@@ -336,7 +336,7 @@
   идёт через `DoJumpStart/End` → `AbilityLocalInputPressed/Released`.
 
 ## Настройка контента
-- **Стартовый инвентарь персонажа** (готово, `DefaultLoadout`, свойство `Starting Items` в `BP_FirstPersonCharacter`): источник без боеприпасов в центре (мощность 1, все грани открыты);
+- **Стартовый инвентарь персонажа** (готово, свойство `Starting Items` в `BP_FirstPersonCharacter`, правится в блупринте): источник без боеприпасов в центре (мощность 1, все грани открыты);
   приёмник «винтовка» в слоте основного выстрела, «дробовик» в слоте альтернативного (повторяют нынешние
   ЛКМ / ПКМ), «двойной прыжок» в воздушном слоте (сильная отдача вверх, без снаряда).
 - **Контейнер на `Lvl_FirstPerson`** (`BP_ItemsContainer_C_UAID_9C6B00C9E611DCFA02_1975089215`, рядом с «Test Armor» /

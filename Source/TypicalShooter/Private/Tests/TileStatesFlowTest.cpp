@@ -23,7 +23,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
@@ -239,7 +239,7 @@ namespace TileStatesFlowTest
 
 		FInventoryItemManifest GetElement() const
 		{
-			return Mechanism->Resource == EPowerSourceRefill::Battery ? PowerSourceItems::MakeBattery() : PowerSourceItems::MakeSoul();
+			return Mechanism->Resource == EPowerSourceRefill::Battery ? GameItems::MakeBattery() : GameItems::MakeSoul();
 		}
 	};
 

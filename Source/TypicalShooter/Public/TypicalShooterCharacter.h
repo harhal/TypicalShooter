@@ -6,7 +6,7 @@
 #include "AbilitySystemInterface.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
-#include "PowerGrid/DefaultLoadout.h"
+#include "PowerGrid/StartingInventoryItem.h"
 #include "Shooting/AttackTypes.h"
 #include "Shooting/ShotMuzzle.h"
 #include "TypicalShooterCharacter.generated.h"

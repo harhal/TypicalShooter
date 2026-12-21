@@ -23,7 +23,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
@@ -162,7 +162,7 @@ bool FLevelRoomsLockedDoorsTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Only mechanisms are containers in corridors"),
 			It->IsA<ALevelMechanism>() || (Layout.Blocks.IsValidIndex(Block) && !Layout.Blocks[Block].IsCorridor()));
 	}
-	Actor->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+	Actor->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("The soul powers the mechanism"), Actor->IsPowering());
 	TestTrue(TEXT("The mechanism powers its door"), Door->GetStates()->IsPowered());
 	Actor->InventoryComponent->RemoveItem(FHhAxialCoord(0, 0));
@@ -335,7 +335,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("The elevator door stays shut"), Elevator->Door->GetStates()->IsPowered());
 	for (ALevelMechanism* Mechanism : Puzzle->Mechanisms)
 	{
-		Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+		Mechanism->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 0));
 	}
 	TestEqual(TEXT("Powered: the puzzle's wave"), Puzzle->GetState(), EArenaPuzzleState::FollowUp);
 	TestTrue(TEXT("The arena fights again"), Arena->IsFighting());

@@ -11,7 +11,7 @@
 #include "ShootingTestFixture.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/States/LevelStateComponent.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "TileStatesTestActors.h"
 
 namespace TileStatesUnpoweredMechanismTest
@@ -47,8 +47,8 @@ bool FTileStatesUnpoweredMechanismTest::RunTest(const FString& Parameters)
 	ULevelStateComponent* Source = World.SpawnActor<ATileStatesTestObject>()->State;
 	ULevelStateComponent* States = Mechanism->GetStates();
 	auto NameHas = [Mechanism](const TCHAR* Word) { return IPlayerInteractive::Execute_GetInteractionName(Mechanism).ToString().Contains(Word); };
-	Inside.AddItem(PowerSourceItems::MakeSoul(), Cell);
-	Bag.AddItem(PowerSourceItems::MakeSoul(), Cell);
+	Inside.AddItem(GameItems::MakeSoul(), Cell);
+	Bag.AddItem(GameItems::MakeSoul(), Cell);
 
 	TestTrue(TEXT("Linked to a source without power"), States->AddSource(Source));
 	CheckLocked(*this, TEXT("No power"), *Mechanism, Bag);

@@ -159,12 +159,9 @@
   `Legendary FF8A1F` — ассетов пока нет); цвета `DA_Rarity_*` выставляет шаг коммандлета `ApplyRarityPalette` (сохраняет
   только изменившиеся).
 - Иконки предметов: 13 пиксельных 32×32 (`SourceArt/UI/Icons/Generate-ItemIcons.ps1`: примитивы в палитре + авто-обводка
-  #0B0D12) → `/Game/Items/Icons/Common/Common/Common/T_Icon_*` (Nearest, без мипов). Какая иконка у предмета — по имени:
-  [`ItemIcons::ForName`](../../Source/TypicalShooter/Public/UI/Style/ItemIcons.h) (подстрока, более точные правила первыми:
-  «Grenade Receiver» раньше «Grenade»). Стартовый набор получает иконки в `DefaultLoadout::MakeManifest`; шаг коммандлета
-  `HudItemIconsStep` ставит их в `DefaultIcon` (и заглушки `IconsByRarity`) шаблонов лута, в умолчания
-  `BP_FirstPersonCharacter.StartingItems` и `BP_ItemsContainer.ItemsManifest` и в манифесты контейнеров уровня (внешние
-  акторы One File Per Actor грузит сам). У предметов энергосети иконка в ячейке меньше (отступ 16 вместо 4), чтобы
+  #0B0D12) → `/Game/Items/Icons/Common/Common/Common/T_Icon_*` (Nearest, без мипов). Иконка выставляется в самом предмете руками (`FInfo_ItemFragment::Icon`
+  у ассетов `DA_Item_*`, `BP_FirstPersonCharacter.StartingItems`, контейнеров уровня; `DefaultIcon` шаблонов лута);
+  подбор по имени (`ItemIcons::ForName`) удалён вместе с генераторами (2026-12-21). У предметов энергосети иконка в ячейке меньше (отступ 16 вместо 4), чтобы
   спицы граней оставались видны.
 - Строка списка целей (`UInteractionListRowWidget::ShowEntry`) красит имя `HudColors::ForInteractionRow`: выбранная —
   золотом (Interactive), остальные — Text.
@@ -207,9 +204,9 @@
 - `TypicalShooter.HudStyle.Readability` (`HudStyleReadabilityTest.cpp`, U1) — Tiny ≥ 14, Small ≥ 16, Body крупнее
   Small; у Tiny / Small тёмная обводка ≥ 1 px; контраст Text / Panel ≥ 10, TextDim / Panel ≥ 4.5; описание в панели
   предмета — Body.
-- `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — таблица имён (и пути шаблонов лута со слитными
-  словами: `DA_Loot_EnergyConverter` → EnergyConverter, конвертер душ — не душа), импорт (Nearest, без мипов), ни у
-  одного предмета стартового набора, `BP_FirstPersonCharacter`, шаблонов лута и контейнеров `Lvl_FirstPerson` нет
+- `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — каждая иконка в `/Game/Items/Icons` чёткая
+  (Nearest, без мипов), ни у одного предмета `BP_FirstPersonCharacter.StartingItems`, ассетов `DA_Item_*`, шаблонов лута и
+  контейнеров тестовой карты нет
   заглушки `T_UE_Logo_M`.
 - `TypicalShooter.CombatHud.Health` (`CombatHudHealthTest.cpp`) — презентер с фейковым видом: пусто без модели,
   здоровье при назначении модели, обновление при смене Health / MaxHealth, отписка от старой модели; текст, полоса и
@@ -247,8 +244,7 @@
   каждом запуске — проверяйте `git status` (если правила не менялись, их пересохранение можно откатить).
 - В коммандлете уровень грузится без внешних акторов (One File Per Actor) — их пакеты из
   `Content/__ExternalActors__/<путь уровня>` догружаются явно.
-- Новый предмет с `FInfo_ItemFragment` получит иконку, только если его имя подходит под правило `ItemIcons::ForName`
-  (и после перезапуска коммандлета для ассетов / уровня).
+- Новому предмету с `FInfo_ItemFragment` иконку ставят руками; `HudStyle.ItemIcons` падает, если её нет.
 
 ## Открытые задачи
 - [x] Рамка списка целей — рисуется поверх в `NativePaint` (U3), раскладка не меняется.

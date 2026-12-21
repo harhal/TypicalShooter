@@ -34,7 +34,7 @@
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/PIETestWorld.h"
@@ -257,7 +257,7 @@ namespace ArenaPuzzlesFlowTest
 			{
 				if (Mechanism->InventoryComponent->GetNumItems() == 0)
 				{
-					Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+					Mechanism->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 0));
 				}
 			}
 			if (Current.IsValid() && Current->IsCounted())

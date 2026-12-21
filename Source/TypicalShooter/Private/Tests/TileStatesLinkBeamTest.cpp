@@ -11,7 +11,7 @@
 #include "LevelGen/States/LevelPowerBeam.h"
 #include "LevelGen/States/LevelPowerLinksComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "TileStatesTestActors.h"
 #include "TypicalShooterPlayerController.h"
 
@@ -53,7 +53,7 @@ bool FTileStatesLinkBeamTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The bar spans the link"), Beams[0]->GetBar()->Bounds.GetBox().ExpandBy(5.0).IsInside(Beams[0]->GetEnd()));
 	TestFalse(TEXT("Only on this machine"), Beams[0]->GetIsReplicated());
 
-	Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+	Mechanism->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 0));
 	Links->ShowLinksOf(Mechanism);
 	TestEqual(TEXT("Powering: cyan at once"), Beams[1]->GetColor(), EHudColor::Player);
 	Mechanism->GetStates()->SetBroken(true);
