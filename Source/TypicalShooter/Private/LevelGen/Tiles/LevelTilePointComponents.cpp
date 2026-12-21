@@ -53,7 +53,7 @@ ULevelPowerLampsComponent* ULevelRewardPointComponent::FindPowerLamps() const
 	return Rows.IsEmpty() ? nullptr : Rows[0];
 }
 
-AItemsContainer* ULevelRewardPointComponent::Activate(const FLevelRewardSettings& Settings)
+AItemsContainer* ULevelRewardPointComponent::ActivateReward(const FLevelRewardSettings& Settings)
 {
 	if (!bActivated && GetOwner())
 	{

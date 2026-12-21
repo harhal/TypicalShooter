@@ -14,8 +14,8 @@
 #include "Shooting/ShotDamage.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsDestructibleWallTest, "TypicalShooter.LevelRooms.DestructibleWall", RunBuildTest::Flags)
-bool FLevelRoomsDestructibleWallTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsDestructibleWallCorridorTest, "TypicalShooter.LevelRooms.DestructibleWall.Corridor", RunBuildTest::Flags)
+bool FLevelRoomsDestructibleWallCorridorTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
@@ -41,7 +41,7 @@ bool FLevelRoomsDestructibleWallTest::RunTest(const FString& Parameters)
 		{
 			const FLevelArenaPuzzle& Spot = Layout.Puzzles[Index];
 			const ELevelRoomKind Kind = Layout.Blocks[Spot.Block].Kind;
-			if (Kind != ELevelRoomKind::Corridor && Kind != ELevelRoomKind::Normal)
+			if (Kind != ELevelRoomKind::Corridor)
 			{
 				continue;
 			}

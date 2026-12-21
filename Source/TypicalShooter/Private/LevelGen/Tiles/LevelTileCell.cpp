@@ -7,16 +7,6 @@ bool LevelTileCells::IsBlocking(const ELevelTileCellRole Role)
 	return Role == ELevelTileCellRole::Solid || Role == ELevelTileCellRole::Cover;
 }
 
-TArray<FLevelTileCell> LevelTileCells::MakeSolid(const TArray<FHhAxialCoord>& Offsets)
-{
-	TArray<FLevelTileCell> Cells;
-	for (const FHhAxialCoord& Offset : Offsets)
-	{
-		Cells.Add({Offset, ELevelTileCellRole::Solid});
-	}
-	return Cells;
-}
-
 TArray<FHhAxialCoord> LevelTileCells::GetOffsets(const TArray<FLevelTileCell>& Cells)
 {
 	TArray<FHhAxialCoord> Offsets;

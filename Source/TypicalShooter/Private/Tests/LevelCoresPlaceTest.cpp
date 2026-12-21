@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelCoresTestFixture.h"
 #include "Algo/AllOf.h"
 #include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
@@ -18,7 +19,7 @@ namespace LevelCoresPlaceTest
 	ULevelCoreTile* MakeCore(const TArray<FHhAxialCoord>& Footprint, const bool bDoors)
 	{
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
-		Core->Cells = LevelTileCells::MakeSolid(Footprint);
+		Core->Cells = LevelCoresTest::MakeSolid(Footprint);
 		Core->bAllowsDoorCells = bDoors;
 		return Core;
 	}
