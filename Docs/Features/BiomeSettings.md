@@ -258,7 +258,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - [x] 4. Ядра из набора тайлов стиля комнаты (роль `Core`, вес записи; поле `ULevelRoomStyle::Core`, `ULevelCoreTile::Weight`
   / `RoomKinds` удалены). Контент: у каждого стиля свой набор (`DA_TileSet_<стиль>`, у трущоб `Slums/Tiles/DA_TileSet_Slums_<стиль>`)
   с ядрами каталога `LevelGreyCores` по полю `Style`, иначе по виду комнаты — тесты: `TypicalShooter.LevelCores.Place` / `Built`,
-  `TypicalShooter.LevelTiles.BiomeRewardCores`, `LevelTiles.SlumsCores`
+  `TypicalShooter.LevelTiles.BiomeRewardCores` (`LevelTiles.SlumsCores` удалён вместе с трущобами, 2026-12-21)
 - [x] 5. Оверрайды материалов стиля по ролям (заменяют материалы тайла) вместо `Theme` / `TileStyle` / `BlendWeight`,
   удалить `StyleOverrides` — тест: `TypicalShooter.Run.RoomStyles.Material` (`LevelRoomStyles::GetMaterial`)
 - [x] 6. `ULevelTileStyle` → `ULevelTheme` (redirect). В биоме `Theme` = ассет, удалить встроенную тему и `Style` — тест:

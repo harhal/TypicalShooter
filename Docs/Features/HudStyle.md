@@ -83,7 +83,7 @@
 - Шрифт: VT323 (SIL OFL 1.1, Google Fonts, одно начертание, без кириллицы) — исходник и лицензия в
   `SourceArt/Fonts/VT323/`; ассеты `Content/UI/Fonts/FF_VT323_Regular` (`UFontFace`, хинтинг **Monochrome** —
   растеризация без сглаживания, данные внутри ассета) и `F_VT323` (`UFont`, Runtime, начертания Regular / Bold
-  на одном файле). Прежние ассеты Handjet не используются (`Docs/ContentCleanup.md`).
+  на одном файле). Прежние ассеты Handjet удалены (`Docs/ContentCleanup.md`).
 - Цвета по состоянию: [`HudColors`](../../Source/TypicalShooter/Public/UI/Style/HudColors.h) — `ForHealth` (цвет игрока,
   при доле ≤ `LowHealthFraction` (0.3) — опасность, без максимума — TextDim).
 - Счётчики `UHealthCounterWidget` / `UAmmoCounterWidget`: вместо своих `Font` / `ColorAndOpacity` — `FontRole`

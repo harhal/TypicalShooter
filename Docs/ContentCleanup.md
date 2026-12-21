@@ -1,29 +1,35 @@
-# Кандидаты на удаление
+# Чистка контента
 
-Контент и код, которые игра больше не использует. Удаляем, когда станет ясно, что они не пригодятся
-(или когда мешают). Перед удалением — проверить ссылки (Reference Viewer / поиск пути пакета в `Content/`).
+Контент и код, которые игра больше не использует. Перед удалением — проверить ссылки (Reference Viewer / поиск пути
+пакета в `Content/`; надёжнее — граф ссылок по всем пакетам от карт `Lvl_Lobby`, `Lvl_Rooms`, `Lvl_FirstPerson`,
+`Lvl_TileWorkshop` и путей `/Game/...` в C++ / `Config`, а после удаления — `-run=CompileAllBlueprints` без
+`Failed to load`).
 
-## После удаления шаблонных NPC (фича [врагов](Features/Enemies.md), 2026-11-26)
+## Удалено 2026-12-21 (всё, что не относится к забегу)
 
-Удалены вместе с C++-классами `Variant_Shooter/AI` (без них не загружаются): `BP_ShooterNPC`,
-`BP_ShooterAIController`, `BP_ShooterNPCSpawner`, `ST_Shooter`, `ST_Shooter_ShootAtTarget`,
-`EQS_FindRoamLocation`, `EQS_FindSnipingLocation` и два спавнера NPC на `Lvl_Shooter`.
+- Шаблонные варианты: `Content/Variant_Shooter` (с `Lvl_Shooter`), `Content/Variant_Horror` (с `Lvl_Horror`), их
+  `__ExternalActors__` / `__ExternalObjects__` и C++ `Source/TypicalShooter/Variant_Shooter/`, `Variant_Horror/`
+  (+ пути в `TypicalShooter.Build.cs`).
+- Шаблонное оружие: `Content/Weapons/GrenadeLauncher`, `Weapons/Pistol`, из `Weapons/Rifle` — `SM_Rifle`, `M_Weapon`.
+- `LevelPrototyping/Interactable` (JumpPad, Door, WobbleTarget), меши `SM_ChamferCube`, `SM_Plane`,
+  `SM_QuarterCylinderOuter`; `Input/Touch`.
+- Старый экран инвентаря: `Inventory/UI/BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo`, `BP_Slot_InventoryGrid`,
+  `Inventory/Materials/M_UI_InventoryCell`, `M_UI_InventoryGrid`; шрифт Handjet (`UI/Fonts/F_Handjet`, `FF_Handjet_*`,
+  `SourceArt/Fonts/Handjet`).
+- 77 неиспользуемых анимаций `Characters/Mannequins/Anims`, `CR_Mannequin_FootIK` / `CR_Mannequin_Procedural`,
+  `T_Manny_02_N`.
+- Трущобы ([SlumsBiome](Features/SlumsBiome.md)): генератор `Private/LevelGen/Slums/` (`-SlumsOnly`), тесты
+  `LevelTiles.SlumsSetValid` / `SlumsThemeValid` / `SlumsCores` / `SlumsWorkshopFlow`, `Lvl_SlumsWorkshop`, набор, тема,
+  ядра и тайлы `/Game/LevelGen/Slums` и неиспользуемая часть `PA_UrbanCity`.
+  **Оставлено:** 10 префабов `/Game/LevelGen/Slums/Prefabs/BP_Slums_*` — родители префабов стиля коридора биома забега
+  `RoomStyles/Corridors/Slums`, — и 49 ассетов `PA_UrbanCity`, на которые они ссылаются. Генератора у них больше нет:
+  правятся вручную.
 
-Остались без пользователя в игре (только шаблонный уровень `Lvl_Shooter`, который не является картой игры):
+Оставлены сознательно: `Lvl_FirstPerson` (стартовая карта редактора, на нём PIE-тесты и `-run=ApplyEnemyContent`),
+`Lvl_TileWorkshop` (мастерская тайлов), анимации `kobo_shiba_inu_rig_*` (их пути собирает `EnemyCyberDog.cpp`).
 
-| Что | Почему кандидат |
-|-----|-----------------|
-| `Content/Variant_Shooter/Lvl_Shooter` (+ его `__ExternalActors__` / `__ExternalObjects__`) | Шаблонная арена без врагов; игра стартует на `Lvl_FirstPerson` |
-| `Content/Variant_Shooter/Blueprints/BP_ShooterGameMode`, `BP_ShooterCharacter`, `BP_ShooterPlayerController` | Используются только `Lvl_Shooter` |
-| `Content/Variant_Shooter/Blueprints/Pickups/*` (оружие, снаряды, `DT_WeaponData`) | Шаблонное оружие `AShooterWeapon`; наша стрельба — GAS-атаки. Пистолет раньше держал NPC |
-| `Content/Variant_Shooter/Anims/*` (`ABP_TP_Rifle`, `ABP_TP_Pistol`, `ABP_FP_*`, `FP_Rifle_Shoot_Montage`, `Ctrl_HandAdjusment*`) | Анимации шаблонного оружия; `ABP_TP_*` были для NPC |
-| `Content/Variant_Shooter/Input/*`, `Content/Variant_Shooter/UI/*` | Ввод и UI шаблонного оружия |
-| `Source/TypicalShooter/Variant_Shooter/` (`ShooterCharacter`, `ShooterGameMode`, `ShooterPlayerController`, `Weapons/`, `UI/`) | C++ за этим контентом; удалять вместе с ним |
+## Удалено раньше
 
-## После переработки экрана инвентаря ([InventoryUI](Features/InventoryUI.md), 2026-12-17)
-
-| Что | Почему кандидат |
-|-----|-----------------|
-| `Content/Inventory/UI/BP_InventoryGrid`, `BP_ContainerGrid`, `BP_ItemInfo` | Старые панели; экран собирает `UInventoryScreenWidget` |
-| `Content/Inventory/UI/BP_Slot_InventoryGrid` | Старый фон клетки; сетка рисует клетки сама |
-| `Content/UI/Fonts/F_Handjet`, `FF_Handjet_*`, `SourceArt/Fonts/Handjet` | Прежний шрифт HUD, заменён на VT323; ссылаются только старые панели выше |
+- 2026-11-26 (фича [врагов](Features/Enemies.md)): шаблонные NPC вместе с C++-классами `Variant_Shooter/AI` —
+  `BP_ShooterNPC`, `BP_ShooterAIController`, `BP_ShooterNPCSpawner`, `ST_Shooter`, `ST_Shooter_ShootAtTarget`,
+  `EQS_FindRoamLocation`, `EQS_FindSnipingLocation`.

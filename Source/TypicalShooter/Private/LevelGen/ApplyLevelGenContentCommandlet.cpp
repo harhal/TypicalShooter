@@ -176,11 +176,6 @@ namespace LevelGenContent
 
 int32 UApplyLevelGenContentCommandlet::Main(const FString& Params)
 {
-	if (FParse::Param(*Params, TEXT("SlumsOnly")))
-	{
-		// Only the slums tiles, over the grey content already applied.
-		return SlumsContent::Apply() ? 0 : 1;
-	}
 	ULevelBiome* Biome = LevelGenContent::MakeBiome();
 	FLevelGreyPieces Pieces = LevelRoomsContent::MakePieces();
 	Pieces.PuzzlePieces = RunContent::MakePuzzlePrefabs();
@@ -191,8 +186,7 @@ int32 UApplyLevelGenContentCommandlet::Main(const FString& Params)
 	const URunDefinition* Run = LoadObject<URunDefinition>(nullptr, LevelGenContent::RunPath);
 	const bool bTiles = bStyles && LevelTilesContent::MakeWorkshop(*GreySet, *Biome, Foundry);
 	const bool bRooms = LevelRoomsContent::MakeMap(*Biome, Run);
-	const bool bSlums = bTiles && SlumsContent::Apply();
-	return bTiles && bRooms && bSlums ? 0 : 1;
+	return bTiles && bRooms ? 0 : 1;
 }
 
 #else
