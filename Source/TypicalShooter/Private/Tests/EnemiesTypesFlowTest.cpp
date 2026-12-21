@@ -10,7 +10,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyCharacter.h"
-#include "Enemies/EnemyTypesContent.h"
+#include "Tests/EnemyTypesTestContent.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemyLookComponent.h"
@@ -31,12 +31,12 @@ namespace EnemiesTypesFlowTest
 	};
 
 	const FExpected Expected[] = {
-		{EnemyTypesContent::CyberDog, EEnemyTelegraphKind::WindUp},
-		{EnemyTypesContent::ImpDrone, EEnemyTelegraphKind::WindUp},
-		{EnemyTypesContent::Caster, EEnemyTelegraphKind::Mark},
-		{EnemyTypesContent::Hacker, EEnemyTelegraphKind::Channel},
-		{EnemyTypesContent::Buffer, EEnemyTelegraphKind::Link},
-		{EnemyTypesContent::Summoner, EEnemyTelegraphKind::Ritual},
+		{EnemyTypesTestContent::CyberDog, EEnemyTelegraphKind::WindUp},
+		{EnemyTypesTestContent::ImpDrone, EEnemyTelegraphKind::WindUp},
+		{EnemyTypesTestContent::Caster, EEnemyTelegraphKind::Mark},
+		{EnemyTypesTestContent::Hacker, EEnemyTelegraphKind::Channel},
+		{EnemyTypesTestContent::Buffer, EEnemyTelegraphKind::Link},
+		{EnemyTypesTestContent::Summoner, EEnemyTelegraphKind::Ritual},
 	};
 
 	struct FState
@@ -85,9 +85,9 @@ namespace EnemiesTypesFlowTest
 					}
 				}
 				bool bAll = true;
-				for (const TCHAR* Name : EnemyTypesContent::GetTypeNames())
+				for (const TCHAR* Name : EnemyTypesTestContent::GetTypeNames())
 				{
-					bAll &= Classes.Contains(EnemyTypesContent::LoadTypeClass(Name));
+					bAll &= Classes.Contains(EnemyTypesTestContent::LoadTypeClass(Name));
 				}
 				if (bAll)
 				{
@@ -100,10 +100,10 @@ namespace EnemiesTypesFlowTest
 		/** The types and a BP_Enemy on a half ring 900 cm in front of the client's player, with their AI. */
 		bool SpawnTypes()
 		{
-			TArray<UClass*> Classes = {LoadClass<AEnemyCharacter>(nullptr, EnemyTypesContent::ShooterPath)};
+			TArray<UClass*> Classes = {LoadClass<AEnemyCharacter>(nullptr, EnemyTypesTestContent::ShooterPath)};
 			for (const FExpected& Entry : Expected)
 			{
-				Classes.Add(EnemyTypesContent::LoadTypeClass(Entry.Name));
+				Classes.Add(EnemyTypesTestContent::LoadTypeClass(Entry.Name));
 			}
 			const FVector Forward = ClientPlayer->GetActorForwardVector().GetSafeNormal2D();
 			for (int32 Index = 0; Index < Classes.Num(); ++Index)

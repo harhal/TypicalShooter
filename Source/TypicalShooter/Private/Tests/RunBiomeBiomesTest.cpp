@@ -1,42 +1,18 @@
-// Content test for the run's biome folders (RunBiomes R3, R7): needs -run=ApplyBiomesContent first.
+// Content test of the run's biomes (RunBiomes R3, R7, R10; edited by hand): every biome of DA_Run_Default has a name, an
+// icon, a loot table and a valid theme in its scope, the room styles its levels need, and passes validation.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
-#include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelTheme.h"
-#include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Rooms/LevelCorridorStyle.h"
-#include "LevelGen/Rooms/LevelElevatorStyle.h"
-#include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "Materials/MaterialInstanceConstant.h"
-#include "Run/BiomeContent.h"
+#include "Tests/RunContentTestFixture.h"
 
 namespace RunBiomeBiomesTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
-	using namespace RunBiomeCatalogue;
-
-	bool IsStyle(const UObject* Asset, const FStyle* Expected)
-	{
-		return Expected ? Asset && Asset->GetPackage()->GetName() == BiomeContent::GetStylePath(*Expected) : Asset == nullptr;
-	}
-
-	void CheckArenas(FAutomationTestBase& Test, const FString& What, const TArray<FLevelArenaStyleEntry>& Actual,
-		const TArray<TPair<const FStyle*, float>>& Expected)
-	{
-		if (!Test.TestEqual(What + TEXT(" count"), Actual.Num(), Expected.Num()))
-		{
-			return;
-		}
-		for (int32 Index = 0; Index < Expected.Num(); ++Index)
-		{
-			Test.TestTrue(What + TEXT(" style"), IsStyle(Actual[Index].Style, Expected[Index].Key));
-			Test.TestEqual(What + TEXT(" weight"), Actual[Index].Weight, Expected[Index].Value);
-		}
-	}
 
 	void CheckNoErrors(FAutomationTestBase& Test, const FString& What, const TArray<FLevelTileIssue>& Issues)
 	{
@@ -46,63 +22,48 @@ namespace RunBiomeBiomesTest
 		}
 	}
 
-	void CheckTheme(FAutomationTestBase& Test, const FBiome& Biome, const ULevelTheme* Theme)
+	void CheckTheme(FAutomationTestBase& Test, const ULevelBiome& Biome, const ULevelTheme* Theme)
 	{
-		if (!Test.TestTrue(Biome.Name + TEXT(": theme in its scope"), Theme && Theme->GetPackage()->GetName() == BiomeContent::GetBiomeAssetPath(Biome, TEXT("DA_Theme_") + Biome.Name)))
+		const FString What = Biome.GetName();
+		if (!Test.TestTrue(What + TEXT(": theme in the biome's scope"), Theme && RunContentTest::GetScope(Theme) == RunContentTest::GetScope(&Biome)))
 		{
 			return;
 		}
-		Test.TestEqual(Biome.Name + TEXT(": base colour"), Theme->Colors.BaseColor, Biome.BaseColor);
-		Test.TestEqual(Biome.Name + TEXT(": accent colour"), Theme->Colors.AccentColor, Biome.AccentColor);
-		Test.TestEqual(Biome.Name + TEXT(": light tint"), Theme->LightTint, Biome.LightTint);
 		const UMaterialInstanceConstant* Surface = Cast<UMaterialInstanceConstant>(Theme->ThemeMaterial.LoadSynchronous());
-		Test.TestTrue(Biome.Name + TEXT(": surface material"), Surface
-			&& Surface->GetPackage()->GetName() == BiomeContent::GetBiomeAssetPath(Biome, TEXT("MI_") + Biome.Name + TEXT("_Surface"))
-			&& Surface->Parent && Surface->Parent->GetName() == TEXT("M_LevelTheme"));
-		CheckNoErrors(Test, Biome.Name + TEXT(" theme"), LevelTileValidation::CheckTheme(*Theme));
+		Test.TestTrue(What + TEXT(": surface material over M_LevelTheme"), Surface && Surface->Parent && Surface->Parent->GetName() == TEXT("M_LevelTheme"));
+		CheckNoErrors(Test, What + TEXT(" theme"), LevelTileValidation::CheckTheme(*Theme));
 	}
 
-	void CheckRooms(FAutomationTestBase& Test, const FBiome& Biome, const FLevelBiomeRooms& Rooms)
+	/** A level biome needs every kind of room; the finale's only its lift and a big arena (RunBiomes R10). */
+	void CheckRooms(FAutomationTestBase& Test, const ULevelBiome& Biome, const bool bFinale)
 	{
-		const FBiomeStyles Expected = GetBiomeStyles(Biome);
-		Test.TestTrue(Biome.Name + TEXT(": corridor"), IsStyle(Rooms.CorridorStyle, Expected.Corridor));
-		Test.TestTrue(Biome.Name + TEXT(": elevator"), IsStyle(Rooms.ElevatorStyle, Expected.Elevator));
-		Test.TestTrue(Biome.Name + TEXT(": shop"), IsStyle(Rooms.ShopStyle, Expected.Shop));
-		Test.TestTrue(Biome.Name + TEXT(": reward room"), IsStyle(Rooms.RewardRoomStyle, Expected.RewardRoom));
-		CheckArenas(Test, Biome.Name + TEXT(": big arena"), Rooms.BigArenaStyles, Expected.BigArenas);
-		CheckArenas(Test, Biome.Name + TEXT(": small arena"), Rooms.SmallArenaStyles, Expected.SmallArenas);
-		TArray<const ULevelRoomStyle*> Styles = {Rooms.CorridorStyle, Rooms.ElevatorStyle, Rooms.ShopStyle, Rooms.RewardRoomStyle};
-		for (const FLevelArenaStyleEntry& Entry : Rooms.BigArenaStyles)
+		const FString What = Biome.GetName();
+		const FLevelBiomeRooms& Rooms = Biome.Rooms;
+		Test.TestNotNull(What + TEXT(": elevator"), Rooms.ElevatorStyle.Get());
+		Test.TestTrue(What + TEXT(": a big arena"), Rooms.BigArenaStyles.ContainsByPredicate([](const FLevelArenaStyleEntry& Entry) { return Entry.Style && Entry.Weight > 0.f; }));
+		if (!bFinale)
 		{
-			Styles.Add(Entry.Style);
+			Test.TestNotNull(What + TEXT(": corridor"), Rooms.CorridorStyle.Get());
+			Test.TestNotNull(What + TEXT(": shop"), Rooms.ShopStyle.Get());
+			Test.TestNotNull(What + TEXT(": reward room"), Rooms.RewardRoomStyle.Get());
+			Test.TestTrue(What + TEXT(": a small arena"), Rooms.SmallArenaStyles.ContainsByPredicate([](const FLevelArenaStyleEntry& Entry) { return Entry.Style && Entry.Weight > 0.f; }));
 		}
-		for (const FLevelArenaStyleEntry& Entry : Rooms.SmallArenaStyles)
+		for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(Biome))
 		{
-			Styles.Add(Entry.Style);
-		}
-		for (const ULevelRoomStyle* Style : Styles)
-		{
-			if (Style)
-			{
-				CheckNoErrors(Test, Style->GetName(), LevelTileValidation::CheckStyle(*Style));
-			}
+			CheckNoErrors(Test, Style->GetName(), LevelTileValidation::CheckStyle(*Style));
 		}
 	}
 
-	void CheckBiome(FAutomationTestBase& Test, const FBiome& Biome)
+	void CheckBiome(FAutomationTestBase& Test, const ULevelBiome& Biome, const bool bFinale)
 	{
-		const FString Path = BiomeContent::GetBiomePath(Biome);
-		const ULevelBiome* Asset = LoadObject<ULevelBiome>(nullptr, *(Path + TEXT(".") + FPackageName::GetShortName(Path)));
-		if (!Test.TestNotNull(Biome.Name + TEXT(": biome asset ") + Path, Asset))
-		{
-			return;
-		}
-		Test.TestEqual(Biome.Name + TEXT(": display name"), Asset->DisplayName.ToString(), Biome.DisplayName);
-		Test.TestNotNull(Biome.Name + TEXT(": icon"), Asset->Icon.Get());
-		Test.TestNotNull(Biome.Name + TEXT(": loot table"), Asset->LootTable.Get());
-		CheckTheme(Test, Biome, Asset->Theme);
-		CheckRooms(Test, Biome, Asset->Rooms);
-		CheckNoErrors(Test, Biome.Name, LevelTileValidation::CheckBiome(*Asset));
+		const FString What = Biome.GetName();
+		Test.TestTrue(What + TEXT(": in /Game/Levels/Biomes"), RunContentTest::GetPackage(&Biome).StartsWith(TEXT("/Game/Levels/Biomes/")));
+		Test.TestFalse(What + TEXT(": display name"), Biome.DisplayName.IsEmpty());
+		Test.TestNotNull(What + TEXT(": icon"), Biome.Icon.Get());
+		Test.TestNotNull(What + TEXT(": loot table"), Biome.LootTable.Get());
+		CheckTheme(Test, Biome, Biome.Theme);
+		CheckRooms(Test, Biome, bFinale);
+		CheckNoErrors(Test, What, LevelTileValidation::CheckBiome(Biome));
 	}
 }
 
@@ -110,11 +71,20 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBiomeBiomesValidTest, "TypicalShooter.RunBi
 bool FRunBiomeBiomesValidTest::RunTest(const FString& Parameters)
 {
 	using namespace RunBiomeBiomesTest;
-	for (const FBiome& Biome : GetBiomes())
+	const URunDefinition* Run = RunContentTest::LoadRun();
+	if (!TestNotNull(TEXT("DA_Run_Default"), Run))
 	{
-		CheckBiome(*this, Biome);
+		return false;
 	}
-	CheckBiome(*this, GetFinale());
+	for (const bool bFinale : {false, true})
+	{
+		const TArray<const ULevelBiome*> Biomes = RunContentTest::GetBiomes(*Run, bFinale);
+		TestFalse(bFinale ? TEXT("A finale biome") : TEXT("Level biomes"), Biomes.IsEmpty());
+		for (const ULevelBiome* Biome : Biomes)
+		{
+			CheckBiome(*this, *Biome, bFinale);
+		}
+	}
 	return true;
 }
 

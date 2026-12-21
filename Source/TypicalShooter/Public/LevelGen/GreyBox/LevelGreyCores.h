@@ -1,6 +1,6 @@
 // Grey box room cores (LevelGenerationRules B1, catalogue of stage B): a shop counter, a reward room safe / pedestal, a
 // conference hall and a ritual hall for big arenas, an accounting office for small ones. A few boxes each, with the points
-// and trigger slots their tile needs; the catalogue lists the footprint, room kinds and style of each.
+// and trigger slots their tile needs; their tiles (DA_Core_*: footprint, cell roles) are edited by hand.
 
 #pragma once
 
@@ -103,25 +103,3 @@ public:
 protected:
 	virtual void BuildGeometry() override;
 };
-
-/** A grey core of the catalogue: what its tile needs. */
-struct FLevelGreyCoreEntry
-{
-	const TCHAR* Name = nullptr;
-	UClass* Class = nullptr;
-	TArray<FHhAxialCoord> Footprint;
-	TArray<ELevelRoomKind> Kinds;
-	bool bAllowsDoorCells = false;
-	/** Asset name of the arena style built around it (for when styles name their cores, BiomeSettings R7); none = any. */
-	const TCHAR* Style = nullptr;
-	/** The role of each Footprint cell (CoreEditor R1); missing = Solid. */
-	TArray<ELevelTileCellRole> Roles;
-
-	/** Footprint with Roles, as the core tile's cells. */
-	TArray<FLevelTileCell> GetCells() const;
-};
-
-namespace LevelGreyCores
-{
-	TYPICALSHOOTER_API TArray<FLevelGreyCoreEntry> GetCatalogue();
-}

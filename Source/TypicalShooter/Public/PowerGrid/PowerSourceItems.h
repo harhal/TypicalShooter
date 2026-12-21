@@ -1,6 +1,5 @@
 // Ready-made power source items (power sources R4, R6, R16, R17): the three converters, batteries and souls, with names,
-// descriptions and pixel icons. Used by the starting loadout and the ApplyPowerSourcesContent commandlet (level
-// containers).
+// descriptions and pixel icons. Used by the starting loadout, the shop and the mechanisms.
 
 #pragma once
 

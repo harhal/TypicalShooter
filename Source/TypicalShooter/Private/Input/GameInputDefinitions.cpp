@@ -1,6 +1,5 @@
 #include "Input/GameInputDefinitions.h"
 
-#include "Content/ContentLayout.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
@@ -142,12 +141,12 @@ namespace GameInputPrivate
 
 FString GameInput::GetActionsFolder()
 {
-	return ContentLayout::GetSharedFolder(ContentLayout::Input, TEXT("Actions"));
+	return TEXT("/Game/Input/Actions/Common/Common/Common");
 }
 
 FString GameInput::GetContextsFolder()
 {
-	return ContentLayout::GetSharedFolder(ContentLayout::Input, TEXT("Contexts"));
+	return TEXT("/Game/Input/Contexts/Common/Common/Common");
 }
 
 const TArray<FGameInputActionDef>& GameInput::GetActions()

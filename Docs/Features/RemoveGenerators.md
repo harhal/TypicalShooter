@@ -30,7 +30,7 @@
 ## План итераций
 - [x] 1. Удалить `ApplyInventoryScreen` и разовые скрипты переноса — тест: весь набор
 - [x] 2. Тесты поведения врагов на ассете `ST_Enemy`, удалить `BuildEnemyStateTree` — тест: `TypicalShooter.Enemies.Behavior.*`
-- [ ] 3. Контентные тесты на ассетах, удалить генераторы уровней / биомов / врагов / лобби / источников, каталоги, код
+- [x] 3. Контентные тесты на ассетах, удалить генераторы уровней / биомов / врагов / лобби / источников, каталоги, код
   `ContentLayout` — тест: `TypicalShooter.RunBiomes.*`, `LevelCores.*`, `Enemies.Types.*`
 - [ ] 4. Удалить `ImportHudAssets`, его шаги и скрипты текстур — тест: `TypicalShooter.HudStyle.*`
 - [ ] 5. Ввод из ассетов, удалить `ApplyInputContent` и таблицу клавиш — тест: `TypicalShooter.Input.*`
@@ -41,6 +41,15 @@
 ## Как устроено
 - `ST_Enemy` правится в редакторе StateTree; тесты поведения берут сам ассет (`EnemiesTest::LoadBehavior`),
   `Enemies.Behavior.TreeCompiles` — что дерево готово к запуску и содержит состояния ролей и укрытий.
+- Контент забега проверяется по самим ассетам (`Tests/RunContentTestFixture.h`: `DA_Run_Default` → биомы → стили комнат):
+  `RunBiomes.BiomesValid` (иконка, лут, тема в области биома, нужные стили, валидация), `RunBiomes.StyleAssets` (свой
+  набор тайлов, свои тайлы / префабы / слот-объекты в области стиля = путь после `<Домен>/<Тип>`, что нужно виду комнаты),
+  `RunBiomes.MainRun` (уровни растут, у каждого макет и биомы, финал с боссом сильнее заглушки), `LevelCores.RunCores`
+  (ядра стилей забега проходят валидацию, слоты триггеров — ровно на ядрах арен), `GameLoop.Run.FirstLevelTierOne`
+  (первый уровень — биомы яруса 1). Пути типов врагов — `Tests/EnemyTypesTestContent.h`.
+- Удалены: генераторы уровней / тайлов / головоломок / забега / биомов / врагов / лобби / источников, каталоги
+  `RunBiomeCatalogue`, `BiomeContent`, `EnemyTypesContent`, `LevelGreyCores::GetCatalogue`, код `ContentLayout` и его
+  тесты, тесты каталога `RunBiomes.Catalogue` / `LevelPools`.
 
 ## Тесты
 Весь набор `TypicalShooter.` + `HarhalHexagonalGrid.` после каждой итерации.

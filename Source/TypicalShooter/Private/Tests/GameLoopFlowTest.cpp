@@ -14,9 +14,8 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
-#include "GameLoop/ApplyGameLoopContentCommandlet.h"
-#include "GameLoop/GameLoopRules.h"
 #include "GameLoop/GameLoopSettings.h"
+#include "GameLoop/GameLoopRules.h"
 #include "GameLoop/LobbyRunLift.h"
 #include "GameLoop/LobbyStation.h"
 #include "GameLoop/LobbyStationScreenComponent.h"
@@ -242,13 +241,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopFlowTest, "TypicalShooter.GameLoop.Flo
 bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 {
 	using namespace GameLoopFlowTest;
-	if (!TestEqual(TEXT("Lvl_Lobby is the lobby (-run=ApplyGameLoopContent)"), GetDefault<UGameLoopSettings>()->GetLobbyURL(),
-		FString(GameLoopContent::LobbyMapPath)))
+	if (!TestEqual(TEXT("Lvl_Lobby is the lobby"), GetDefault<UGameLoopSettings>()->GetLobbyURL(),
+		FString(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Lobby"))))
 	{
 		return false;
 	}
 	const TSharedRef<FState> State = MakeShared<FState>();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(GameLoopContent::LobbyMapPath));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Lobby")));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
 	WaitUntil(this, State, TEXT("PIE starts in the lobby"), 20.0, [State]() { return State->InLobby(); });
