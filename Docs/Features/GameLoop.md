@@ -25,7 +25,7 @@
 - R2. **Правила лобби** (свой режим игры): персонаж ходит, прыгает, бегает; атак нет (без стартового снаряжения и
   приёмников), инвентарь (Tab / View) не открывается, волн противников нет.
 - R3. **Станции** — объекты взаимодействия (E / X, общий список целей): магазин мета-прогресса, гардероб, NPC, архив
-  документов, доска контрактов. У каждой своё действие в строке списка (TRADE / CUSTOMIZE / TALK / READ / CONTRACTS) и
+  документов, доска контрактов. У каждой своё действие в строке списка (TRADE / CUSTOMIZE / TALK / READ / REVIEW) и
   имя. Взаимодействие открывает экран станции; его закрывают B / правая кнопка / E или выход из радиуса.
 - R4. **Экран-заглушка**: заголовок станции и «Скоро». Стиль — [HUD style](HudStyle.md).
 - R5. **Магазин мета-прогресса** показывает мета-валюту игрока и пустой список («Пока нечего купить»).
@@ -79,7 +79,7 @@
 - [x] 7а. Покинуть смену: действие ввода, окно подтверждения с предупреждением, сдавшийся = погибший (R16) — тесты:
   `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath`, `.CancelKeepsPlaying`
 - [x] 8. Режим лобби: без атак, инвентаря и волн (R2) — тест: `TypicalShooter.GameLoop.Lobby.Rules`
-- [ ] 9. Станции лобби: виды, действия в списке целей, имена (R3) — тест: `TypicalShooter.GameLoop.Lobby.StationLabels`
+- [x] 9. Станции лобби: виды, действия в списке целей, имена (R3) — тест: `TypicalShooter.GameLoop.Lobby.StationLabels`
 - [ ] 10. Экран станции: заглушка «Скоро», магазин с валютой, доска с основным контрактом (R4, R5, R7) — тесты:
   `TypicalShooter.GameLoop.UI.StationScreen`, `.ShopShowsCurrency`, `.ContractsBoard`
 - [ ] 11. Лифт старта забега: ждёт всех игроков, переход с новым сидом (R8) — тест:
@@ -125,6 +125,10 @@
   сервер и клиенты решают одинаково, отдельный режим игры не нужен. В лобби персонаж получает прыжок и бег, но не
   стартовые предметы (`GrantStartingLoadout`: значит, и атак нет), инвентарь не открывается (`OpenInventory`), спавнеры
   волн не запускаются.
+- **Станции** (`GameLoop/LobbyStation`, `ALobbyStation`): серый куб со сферой взаимодействия (канал PlayerInteraction),
+  `Kind` (`ELobbyStationKind`: MetaShop / Wardrobe / Npc / Archive / Contracts) задаёт действие строки списка
+  (`EInteractionType` Trade / Customize / Talk / Read / Review — дописаны в конец перечисления) и имя по умолчанию
+  (Meta shop / Wardrobe / Colleague / Archive / Contracts); `DisplayName` его заменяет.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -143,6 +147,7 @@ _Заполняется по ходу итераций._
 - `TypicalShooter.GameLoop.UI.RunEndScreen` (тексты), `.RunEndNotice` (контроллер узнаёт исход).
 - `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath` / `.CancelKeepsPlaying` / `.OnlyInRun`.
 - `TypicalShooter.GameLoop.Lobby.Rules` — что разрешено в лобби и вне его.
+- `TypicalShooter.GameLoop.Lobby.StationLabels` — строки списка целей у станций каждого вида и с заданным именем.
 
 ## Ограничения и грабли
 

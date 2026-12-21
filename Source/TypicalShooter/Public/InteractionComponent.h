@@ -17,7 +17,12 @@ enum EInteractionType
 	Press,
 	/** Put an item in (a mechanism's soul); shown as POWER. */
 	Insert,
-	Enter
+	Enter,
+	/** Lobby stations (GameLoop R3). */
+	Customize,
+	Talk,
+	Read,
+	Review
 };
 
 UINTERFACE(Blueprintable, BlueprintType)
