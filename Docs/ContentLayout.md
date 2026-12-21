@@ -85,7 +85,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Rigs` | `CR_Mannequin_Body`, `CtrlRig_FPWarp` |
 | | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway` |
 | `Weapons` | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`) |
-| `Input` | `Actions` | `IA_*` (сгенерированные `-run=ApplyInputContent` и шаблонные) |
+| `Input` | `Actions` | `IA_*` (игры и шаблонные) |
 | | `Contexts` | `IMC_*` |
 | | `Blueprints` | `BPI_TouchInterface` |
 | `Framework` | `Blueprints` | `BP_FirstPersonGameMode`, `BP_FirstPersonPlayerController` |

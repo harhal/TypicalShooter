@@ -3,7 +3,9 @@
 #include "EnhancedInputSubsystems.h"
 #include "GameplayTagContainer.h"
 #include "Input/GameInputDefinitions.h"
+#include "InputAction.h"
 #include "InputMappingContext.h"
+#include "PlayerMappableKeySettings.h"
 #include "TypicalShooter.h"
 #include "UserSettings/EnhancedInputUserSettings.h"
 
@@ -14,9 +16,9 @@ void GameInputBindings::RegisterContexts(UEnhancedInputLocalPlayerSubsystem& Sub
 	{
 		return;
 	}
-	for (const FGameInputContextDef& Def : GameInput::GetContexts())
+	for (const EGameInputContext Each : GameInput::GetContexts())
 	{
-		if (const UInputMappingContext* Context = GameInput::LoadContext(Def.Context))
+		if (const UInputMappingContext* Context = GameInput::LoadContext(Each))
 		{
 			Settings->RegisterInputMappingContext(Context);
 		}
@@ -27,23 +29,20 @@ TArray<FGameInputBinding> GameInputBindings::GetKeyboardBindings(const UEnhanced
 {
 	const UEnhancedPlayerMappableKeyProfile* Profile = Settings.GetActiveKeyProfile();
 	TArray<FGameInputBinding> Bindings;
-	for (const FGameInputActionDef& Def : GameInput::GetActions())
+	for (const UInputAction* Action : GameInput::GetMappableActions())
 	{
-		if (!Def.bPlayerMappable)
-		{
-			continue;
-		}
+		const UPlayerMappableKeySettings* KeySettings = Action->GetPlayerMappableKeySettings();
 		FGameInputBinding& Binding = Bindings.AddDefaulted_GetRef();
-		Binding.Action = Def.Name;
-		Binding.MappingName = GameInput::GetMappingName(Def);
-		Binding.DisplayName = Def.DisplayName;
-		Binding.Category = Def.Category;
-		Binding.DefaultKey = GameInput::GetDefaultKeyboardKey(Def.Name);
+		Binding.Action = Action->GetFName();
+		Binding.MappingName = KeySettings->Name;
+		Binding.DisplayName = KeySettings->DisplayName;
+		Binding.Category = KeySettings->DisplayCategory;
+		Binding.DefaultKey = GameInput::GetDefaultKeyboardKey(Binding.Action);
 		Binding.Key = Binding.DefaultKey;
 
 		FMapPlayerKeyArgs Args;
 		Args.MappingName = Binding.MappingName;
-		Args.Slot = GameInput::GetKeyboardSlot(Def.Name);
+		Args.Slot = GameInput::GetKeyboardSlot(Binding.Action);
 		if (const FPlayerKeyMapping* Mapping = Profile ? Profile->FindKeyMapping(Args) : nullptr)
 		{
 			Binding.Key = Mapping->GetCurrentKey();
@@ -60,13 +59,14 @@ bool GameInputBindings::CanBindKey(const FKey& Key)
 
 bool GameInputBindings::Rebind(UEnhancedInputUserSettings& Settings, const FName Action, const FKey& Key)
 {
-	const FGameInputActionDef* Def = GameInput::FindAction(Action);
-	if (!Def || !Def->bPlayerMappable || !CanBindKey(Key))
+	const UInputAction* Asset = GameInput::LoadAction(Action);
+	const FName MappingName = Asset ? GameInput::GetMappingName(*Asset) : NAME_None;
+	if (MappingName.IsNone() || !CanBindKey(Key))
 	{
 		return false;
 	}
 	FMapPlayerKeyArgs Args;
-	Args.MappingName = GameInput::GetMappingName(*Def);
+	Args.MappingName = MappingName;
 	Args.Slot = GameInput::GetKeyboardSlot(Action);
 	Args.NewKey = Key;
 	FGameplayTagContainer Failure;

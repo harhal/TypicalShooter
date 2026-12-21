@@ -40,7 +40,7 @@ void UAttackInputComponent::CreateInput()
 	{
 		return;
 	}
-	// Assets generated from GameInput's table (-run=ApplyInputContent, InventoryUI R-I1).
+	// The game's input assets (GameInput, InventoryUI R-I1).
 	PrimaryAction = GameInput::LoadAction(TEXT("IA_PrimaryAttack"));
 	GrenadeAction = GameInput::LoadAction(TEXT("IA_Grenade"));
 	ShieldAction = GameInput::LoadAction(TEXT("IA_Shield"));

@@ -29,7 +29,7 @@ namespace GameInputBindings
 	/** Registers all game contexts with the user settings, so their mappable keys exist before a context is added. */
 	TYPICALSHOOTER_API void RegisterContexts(UEnhancedInputLocalPlayerSubsystem& Subsystem);
 
-	/** The mappable actions in table order with their current keyboard / mouse keys. */
+	/** The mappable actions (context and mapping order of the assets) with their current keyboard / mouse keys. */
 	TYPICALSHOOTER_API TArray<FGameInputBinding> GetKeyboardBindings(const UEnhancedInputUserSettings& Settings);
 
 	/** Keys a rebind accepts: keyboard and mouse buttons, not axes, the gamepad or Escape. */

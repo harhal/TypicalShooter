@@ -11,6 +11,7 @@
 #include "Input/GameInputBindings.h"
 #include "Input/GameInputDefinitions.h"
 #include "InputAction.h"
+#include "InputMappingContext.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
@@ -68,9 +69,24 @@ bool FInputBindableKeysTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("a gamepad button"), GameInputBindings::CanBindKey(EKeys::Gamepad_FaceButton_Bottom));
 	TestFalse(TEXT("the mouse axis"), GameInputBindings::CanBindKey(EKeys::MouseX));
 	TestFalse(TEXT("Escape"), GameInputBindings::CanBindKey(EKeys::Escape));
-	TestEqual(TEXT("Reload: keyboard slot"), GameInput::GetKeyboardSlot(TEXT("IA_Reload")), EPlayerMappableKeySlot::First);
-	TestEqual(TEXT("Take: keyboard slot after the gamepad key"), GameInput::GetKeyboardSlot(TEXT("IA_InventoryTake")), EPlayerMappableKeySlot::Second);
-	TestEqual(TEXT("Take: default keyboard key"), GameInput::GetDefaultKeyboardKey(TEXT("IA_InventoryTake")), EKeys::E);
+	// The keyboard slot = the index of the keyboard mapping among the action's mappings in its context (gamepad ones count).
+	if (const UInputMappingContext* Inventory = GameInput::LoadContext(EGameInputContext::Inventory))
+	{
+		int32 Slot = 0;
+		for (const FEnhancedActionKeyMapping& Mapping : Inventory->GetMappings())
+		{
+			if (Mapping.Action && Mapping.Action->GetFName() == TEXT("IA_InventoryTake"))
+			{
+				if (!Mapping.Key.IsGamepadKey())
+				{
+					break;
+				}
+				++Slot;
+			}
+		}
+		TestEqual(TEXT("Take: keyboard slot counts the gamepad keys before it"), GameInput::GetKeyboardSlot(TEXT("IA_InventoryTake")),
+			static_cast<EPlayerMappableKeySlot>(Slot));
+	}
 	return true;
 }
 
@@ -80,9 +96,19 @@ bool FInputRebindTest::RunTest(const FString& Parameters)
 {
 	using namespace InputRebindTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
+	// Defaults come from the input assets (edited by hand); the test rebinds Reload to a key none of them uses.
+	const FKey Reload = GameInput::GetDefaultKeyboardKey(TEXT("IA_Reload"));
+	const FKey GamepadReload = GameInput::FindGamepadKey(EGameInputContext::Attack, TEXT("IA_Reload"));
+	const FKey Take = GameInput::GetDefaultKeyboardKey(TEXT("IA_InventoryTake"));
+	const FKey NewKey = EKeys::F12;
+	if (!TestTrue(TEXT("Reload has keyboard and gamepad keys, Take a keyboard key"), Reload.IsValid() && GamepadReload.IsValid() && Take.IsValid())
+		|| !TestTrue(TEXT("The new key is no default"), Reload != NewKey && Take != NewKey))
+	{
+		return false;
+	}
 	EnemyWavesTestGuard::DisableEnemyWaves();
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
-	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, NewKey]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
 		if (State->TryResolve())
@@ -90,8 +116,8 @@ bool FInputRebindTest::RunTest(const FString& Parameters)
 			UEnhancedInputUserSettings& Settings = *State->GetSettings();
 			GameInputBindings::ResetAll(Settings);
 			TestFalse(TEXT("a gamepad key is refused"), GameInputBindings::Rebind(Settings, TEXT("IA_Reload"), EKeys::Gamepad_FaceButton_Top));
-			TestFalse(TEXT("an action that is not mappable is refused"), GameInputBindings::Rebind(Settings, TEXT("IA_InventoryNavigate"), EKeys::T));
-			TestTrue(TEXT("Reload -> T"), GameInputBindings::Rebind(Settings, TEXT("IA_Reload"), EKeys::T));
+			TestFalse(TEXT("an action that is not mappable is refused"), GameInputBindings::Rebind(Settings, TEXT("IA_InventoryNavigate"), NewKey));
+			TestTrue(TEXT("Reload -> the new key"), GameInputBindings::Rebind(Settings, TEXT("IA_Reload"), NewKey));
 			return true;
 		}
 		if (FPlatformTime::Seconds() - State->WaitStarted > 20.0)
@@ -101,29 +127,29 @@ bool FInputRebindTest::RunTest(const FString& Parameters)
 		}
 		return false;
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State]()
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State, Reload, GamepadReload, Take, NewKey]()
 	{
 		if (!State->GetSettings())
 		{
 			return;
 		}
-		TestTrue(TEXT("Reload is on T"), State->IsMapped(TEXT("IA_Reload"), EKeys::T));
-		TestFalse(TEXT("Reload is no longer on R"), State->IsMapped(TEXT("IA_Reload"), EKeys::R));
-		TestTrue(TEXT("Reload keeps its gamepad key"), State->IsMapped(TEXT("IA_Reload"), EKeys::Gamepad_FaceButton_Right));
+		TestTrue(TEXT("Reload is on the new key"), State->IsMapped(TEXT("IA_Reload"), NewKey));
+		TestFalse(TEXT("Reload is no longer on its default"), State->IsMapped(TEXT("IA_Reload"), Reload));
+		TestTrue(TEXT("Reload keeps its gamepad key"), State->IsMapped(TEXT("IA_Reload"), GamepadReload));
 		// The inventory context is not applied while the inventory is closed: check its binding instead.
-		TestEqual(TEXT("inventory Transfer stays on E"), State->GetSavedKey(TEXT("IA_InventoryTake")), EKeys::E);
-		TestEqual(TEXT("saved Reload key"), State->GetSavedKey(TEXT("IA_Reload")), EKeys::T);
+		TestEqual(TEXT("inventory Transfer keeps its key"), State->GetSavedKey(TEXT("IA_InventoryTake")), Take);
+		TestEqual(TEXT("saved Reload key"), State->GetSavedKey(TEXT("IA_Reload")), NewKey);
 		GameInputBindings::ResetAll(*State->GetSettings());
 	}, 0.3f));
-	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State]()
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State, Reload, NewKey]()
 	{
 		if (!State->GetSettings())
 		{
 			return;
 		}
-		TestTrue(TEXT("after the reset Reload is on R"), State->IsMapped(TEXT("IA_Reload"), EKeys::R));
-		TestFalse(TEXT("after the reset Reload is not on T"), State->IsMapped(TEXT("IA_Reload"), EKeys::T));
-		TestEqual(TEXT("saved Reload key after the reset"), State->GetSavedKey(TEXT("IA_Reload")), EKeys::R);
+		TestTrue(TEXT("after the reset Reload is on its default"), State->IsMapped(TEXT("IA_Reload"), Reload));
+		TestFalse(TEXT("after the reset Reload is not on the new key"), State->IsMapped(TEXT("IA_Reload"), NewKey));
+		TestEqual(TEXT("saved Reload key after the reset"), State->GetSavedKey(TEXT("IA_Reload")), Reload);
 	}, 0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	EnemyWavesTestGuard::RestoreEnemyWaves();

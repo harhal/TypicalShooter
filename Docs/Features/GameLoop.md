@@ -142,8 +142,8 @@
   открывает экран клавиш, Quit — `UKismetSystemLibrary::QuitGame` (в редакторе завершает PIE; тестам — `SetQuitOverride`).
 - **Clock out** (`GameLoop/SurrenderComponent` у контроллера): пункт меню есть, если своя пешка жива и смертна
   (`CanSurrender`, `UPlayerLifeComponent::bMortal` реплицируется); подтверждение «CLOCK OUT? / ALL LOOT FOUND WILL BE
-  LOST» → `ClockOut` → `ServerSurrender` → `Die()` (как смерть: наблюдение, поражение, если погибли все). Ассеты ввода —
-  `-run=ApplyInputContent`.
+  LOST» → `ClockOut` → `ServerSurrender` → `Die()` (как смерть: наблюдение, поражение, если погибли все). Ассеты ввода
+  (`IA_PauseMenu`, `IMC_Dialog`) правятся в редакторе.
 - **Правила лобби** (`GameLoop/GameLoopRules`): лобби = мир карты `UGameLoopSettings::LobbyMap` (без PIE-префикса), так что
   сервер и клиенты решают одинаково, отдельный режим игры не нужен. В лобби персонаж получает прыжок и бег, но не
   стартовые предметы (`GrantStartingLoadout`: значит, и атак нет), инвентарь не открывается (`OpenInventory`), спавнеры

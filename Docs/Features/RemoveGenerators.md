@@ -33,7 +33,7 @@
 - [x] 3. Контентные тесты на ассетах, удалить генераторы уровней / биомов / врагов / лобби / источников, каталоги, код
   `ContentLayout` — тест: `TypicalShooter.RunBiomes.*`, `LevelCores.*`, `Enemies.Types.*`
 - [x] 4. Удалить `ImportHudAssets`, его шаги и скрипты текстур — тест: `TypicalShooter.HudStyle.*`
-- [ ] 5. Ввод из ассетов, удалить `ApplyInputContent` и таблицу клавиш — тест: `TypicalShooter.Input.*`
+- [x] 5. Ввод из ассетов, удалить `ApplyInputContent` и таблицу клавиш — тест: `TypicalShooter.Input.*`
 - [ ] 6. Батарея, душа, стартовые предметы — ассеты; `PowerSourceItems` / `DefaultLoadout` — в тесты — тест:
   `TypicalShooter.PowerSources.*`, `Shop.*`
 - [ ] 7. Документация
@@ -55,6 +55,9 @@
   стартовых предметов, шаблонов лута (все `ULootItemTemplate` в `/Game/Items/LootTemplates`) и контейнеров уровня
   есть иконки. Удалены `ImportHudAssets`, `HudItemIconsStep`, `HudTextureImport`, `HudWidgetRestyle`, скрипты
   `Generate-HudTextures.ps1` / `Generate-ItemIcons.ps1`.
+- Ввод: `GameInput` знает только контексты, которые добавляет код, и имена привязываемых действий; клавиши, слоты
+  переназначения, названия и группы читаются из `IA_*` / `IMC_*` (`Input.KeysFromAssets`); `Input.Assets` проверяет правила
+  ассетов вместо сравнения с таблицей. Удалены таблица, `ApplyInputContent`, `HudAssetPackages`.
 
 ## Тесты
 Весь набор `TypicalShooter.` + `HarhalHexagonalGrid.` после каждой итерации.

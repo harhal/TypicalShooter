@@ -9,9 +9,7 @@ namespace InventoryKeyHints
 {
 	FKey FindGamepadKey(const FName Action)
 	{
-		const FGameInputMappingDef* Mapping = GameInput::GetContextDef(EGameInputContext::Inventory).Mappings.FindByPredicate(
-			[Action](const FGameInputMappingDef& Each) { return Each.Action == Action && Each.Key.IsGamepadKey(); });
-		return Mapping ? Mapping->Key : EKeys::Invalid;
+		return GameInput::FindGamepadKey(EGameInputContext::Inventory, Action);
 	}
 
 	FKey FindKeyboardKey(const FName Action, const UEnhancedInputUserSettings* Settings)
