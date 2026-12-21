@@ -82,7 +82,7 @@
 - [x] 9. Станции лобби: виды, действия в списке целей, имена (R3) — тест: `TypicalShooter.GameLoop.Lobby.StationLabels`
 - [x] 10. Экран станции: заглушка «Скоро», магазин с валютой, доска с основным контрактом (R4, R5, R7) — тесты:
   `TypicalShooter.GameLoop.UI.StationScreen`, `.ShopShowsCurrency`, `.ContractsBoard`
-- [ ] 11. Лифт старта забега: ждёт всех игроков, переход с новым сидом (R8) — тест:
+- [x] 11. Лифт старта забега: ждёт всех игроков, переход с новым сидом (R8) — тест:
   `TypicalShooter.GameLoop.Lobby.RunLiftWaitsForAll`
 - [ ] 12. Контент: `Lvl_Lobby` коммандлетом, карта по умолчанию (R1) — PIE `TypicalShooter.GameLoop.Flow`
   (лобби → станция → лифт → `Lvl_Rooms` → смерть → лобби), скриншот `GameLoopFlow_Lobby.png`
@@ -135,6 +135,10 @@
   A RUN AND GET THE CONTRACT TERMS AMENDED», остальные — «COMING SOON». Пока экран открыт, добавлен `IMC_Dialog`:
   `IA_DialogCancel` (B / правая кнопка) закрывает, E / X тоже; компонент тикает, пока открыт, и закрывает экран, когда
   пешка дальше `ALobbyStation::GetReach()` (сфера + `ReachTolerance`). Двигаться при открытом экране можно.
+- **Лифт старта забега** (`GameLoop/LobbyRunLift`, `ALobbyRunLift`): коробка кабины (4 × 4 × 3 м, без коллизии) над
+  серой плитой. Сервер каждый тик проверяет, что у каждого контроллера игрока есть пешка и она внутри кабины; тогда через
+  `DepartDelay` (2 с; кто-то вышел — отсчёт сброшен) один раз `ServerTravel` на `UGameLoopSettings::RunMap` с новым
+  случайным сидом (`RunTravel::MakeRunURL`). Без `RunMap` лифт пишет предупреждение и стоит.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -156,6 +160,8 @@ _Заполняется по ходу итераций._
 - `TypicalShooter.GameLoop.Lobby.StationLabels` — строки списка целей у станций каждого вида и с заданным именем.
 - `TypicalShooter.GameLoop.UI.StationScreen` (тексты-заглушки, открытие / закрытие по радиусу), `.ShopShowsCurrency`,
   `.ContractsBoard`.
+- `TypicalShooter.GameLoop.Lobby.RunLiftWaitsForAll` (двое игроков: ждёт обоих, выход отменяет, переход один раз с сидом),
+  `.RunLiftNeedsRunMap`.
 
 ## Ограничения и грабли
 

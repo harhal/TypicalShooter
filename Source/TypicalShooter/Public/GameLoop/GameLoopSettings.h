@@ -24,4 +24,11 @@ public:
 
 	/** Travel URL of the lobby: its package name; empty when LobbyMap is unset. */
 	FString GetLobbyURL() const;
+
+	/** Where the lobby's run lift takes the players (GameLoop R8). Unset: the lift never departs. */
+	UPROPERTY(Config, EditAnywhere, Category = "Lobby", meta = (AllowedClasses = "/Script/Engine.World"))
+	FSoftObjectPath RunMap;
+
+	/** The run map's package name; empty when RunMap is unset. */
+	FString GetRunMapURL() const;
 };
