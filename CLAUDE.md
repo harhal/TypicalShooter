@@ -442,7 +442,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `TypicalShooter.StateIndicators.*`, PIE `StateIndicators.Flow` (listen server + client).
 - **Game loop** (`Public|Private/GameLoop/`, `Meta/`, doc `Docs/Features/GameLoop.md`): `UGameLoopSettings` (Project
   Settings → Game → Game Loop: `LobbyMap` = `Lvl_Lobby`, `RunMap` = `Lvl_Rooms`, `RunEndDelay`); `GameLoopRules::IsLobby`
-  (world = `LobbyMap`): no starting items, inventory or waves there. Lobby: `ALobbyStation` (kind → TRADE / CUSTOMIZE / TALK /
+  (world = `LobbyMap`): no starting items, inventory or waves there, no held weapon model,
+  first person arms or combat HUD (`ShowsHeldWeapon` / `ShowsFirstPersonArms` / `ShowsCombatHud`). Lobby: `ALobbyStation` (kind → TRADE / CUSTOMIZE / TALK /
   READ / REVIEW row, `ULobbyStationScreenComponent` on the controller shows `SStationScreen`), `ALobbyRunLift` (all players
   inside for `DepartDelay` → `ServerTravel` `RunMap?RunSeed=N`, `RunTravel`). Run: `ALevelRoomsBuilder` takes the seed from
   the travel options, the first biome by `RunLevels::PickFirstBiome`, calls `URunSession::BeginRun` (world subsystem: player

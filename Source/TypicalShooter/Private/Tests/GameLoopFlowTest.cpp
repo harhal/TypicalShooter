@@ -33,6 +33,11 @@
 #include "TypicalShooterPlayerController.h"
 #include "UI/Slate/StationScreen.h"
 #include "UI/Widget/CrosshairWidget.h"
+#include "UI/Widget/HealthCounterWidget.h"
+#include "Animation/FirstPersonWeaponAim.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Shooting/ShotAim.h"
+#include "TypicalShooterCharacter.h"
 #include "UI/Widget/InteractionListWidget.h"
 #include "UObject/UObjectIterator.h"
 #include "UnrealClient.h"
@@ -152,6 +157,22 @@ namespace GameLoopFlowTest
 			return Count;
 		}
 
+		/** A held weapon model hangs on the player's first person arms. */
+		bool HoldsWeapon() const
+		{
+			const ATypicalShooterCharacter* Character = Cast<ATypicalShooterCharacter>(Player.Get());
+			const USkeletalMeshComponent* Arms = Character ? Character->GetFirstPersonMesh() : nullptr;
+			return Arms && FirstPersonWeaponAim::FindHeldWeapon(*Arms, FShotAim::MuzzleTag) != nullptr;
+		}
+
+		/** The player's first person arms are drawn. */
+		bool ShowsArms() const
+		{
+			const ATypicalShooterCharacter* Character = Cast<ATypicalShooterCharacter>(Player.Get());
+			const USkeletalMeshComponent* Arms = Character ? Character->GetFirstPersonMesh() : nullptr;
+			return Arms && Arms->IsVisible();
+		}
+
 		/** The HUD's interaction list shows some target. */
 		bool ListsTargets() const
 		{
@@ -239,6 +260,11 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.f));
 	Screenshot(State, TEXT("GameLoopFlow_Lobby"));
 
+	WaitUntil(this, State, TEXT("Empty hands and no combat HUD in the lobby"), 2.0, [State]()
+	{
+		return State->Resolve() && !State->HoldsWeapon() && !State->ShowsArms() && State->CountVisible<UCrosshairWidget>() == 0
+			&& State->CountVisible<UHealthCounterWidget>() == 0;
+	});
 	WaitUntil(this, State, TEXT("Tab keeps the inventory shut in the lobby"), 1.0, [State]()
 	{
 		State->Press(EKeys::Tab);
@@ -277,7 +303,7 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 		const ATypicalShooterPlayerController* Shooter = Cast<ATypicalShooterPlayerController>(State->Controller.Get());
 		// The list fills only where widgets tick (not under -NullRHI).
 		return Shooter && !Shooter->IsScreenOpen() && !Shooter->IsMoveInputIgnored() && !Shooter->ShouldShowMouseCursor()
-			&& State->CountVisible<UCrosshairWidget>() > 0 && (State->ListsTargets() || !FApp::CanEverRender());
+			&& (State->ListsTargets() || !FApp::CanEverRender());
 	});
 
 	WaitUntil(this, State, TEXT("The player steps into the run lift"), 1.0, [State]()
@@ -292,6 +318,10 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 		return Builder && Builder->GetRunSeed() != 0;
 	});
 	WaitUntil(this, State, TEXT("The starting items are back in the run"), 3.0, [State]() { return State->CountItems() > 0; });
+	WaitUntil(this, State, TEXT("A weapon in hand and the combat HUD in the run"), 2.0, [State]()
+	{
+		return State->HoldsWeapon() && State->ShowsArms() && State->CountVisible<UCrosshairWidget>() > 0 && State->CountVisible<UHealthCounterWidget>() > 0;
+	});
 
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 	// Plain Esc is the editor's Stop in PIE (Shift+Esc reaches the game, but the test can't hold Shift): gamepad Menu.

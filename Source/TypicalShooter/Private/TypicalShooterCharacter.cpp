@@ -159,6 +159,11 @@ void ATypicalShooterCharacter::BeginPlay()
 	// Before the components' BeginPlay: the power grid components apply abilities and item effects to the ASC there.
 	Gas->InitAbilityActorInfo(this, this);
 	Super::BeginPlay();
+	if (!GameLoopRules::ShowsFirstPersonArms(this))
+	{
+		// The arms have no empty-handed pose yet: in the lobby they would hold an invisible rifle (GameLoop R2).
+		FirstPersonMesh->SetVisibility(false, true);
+	}
 	if (HasAuthority())
 	{
 		GrantStartingLoadout();

@@ -1,6 +1,6 @@
 // Base of the combat HUD widgets (MVP): follows the owning player's pawn and hands it to the subclass, which points its
 // presenter at the model found on the pawn (FindModel). Hidden while a screen covers the game (inventory, InventoryUI R-S5;
-// lobby station, pause menu, GameLoop R4 / R17). No owning player (e.g. a widget made in a test) = no pawn.
+// lobby station, pause menu, GameLoop R4 / R17) and in the lobby (GameLoop R2). No owning player (e.g. a widget made in a test) = no pawn.
 
 #pragma once
 
@@ -28,7 +28,7 @@ protected:
 	virtual void HandleInventoryOpened(bool bOpened) {}
 
 	/** A screen (ATypicalShooterPlayerController::IsScreenOpen) opened / closed; also called once when the player is
-	 *  found. Collapses the widget meanwhile. */
+	 *  found. Collapses the widget meanwhile, and always in the lobby (GameLoopRules::ShowsCombatHud). */
 	virtual void HandleScreenOpen(bool bOpen);
 
 	/** First component of Pawn implementing the model interface InterfaceClass, or null. */

@@ -48,7 +48,8 @@ private:
 	UFUNCTION(NetMulticast, Unreliable)
 	void MulticastPlayAction(FGameplayTag Action, bool bSkipLocalOwner);
 
-	/** Attaches AnimSet's held weapon to the full body mesh and to the first person meshes. */
+	/** Attaches AnimSet's held weapon to the full body mesh and to the first person meshes; none in the lobby (empty
+	 *  hands, GameLoop R2). */
 	void AttachHeldWeapon();
 	void PlayActionHere(FGameplayTag Action);
 	void PlayOnMesh(USkeletalMeshComponent& Mesh, FGameplayTag Action, ECharacterView View) const;

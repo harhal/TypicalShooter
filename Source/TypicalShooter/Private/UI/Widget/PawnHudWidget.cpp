@@ -1,6 +1,7 @@
 #include "UI/Widget/PawnHudWidget.h"
 
 #include "GameFramework/PlayerController.h"
+#include "GameLoop/GameLoopRules.h"
 #include "TypicalShooterPlayerController.h"
 
 void UPawnHudWidget::ReleaseSlateResources(const bool bReleaseChildren)
@@ -38,8 +39,10 @@ void UPawnHudWidget::FollowOwningPawn()
 	}
 }
 
-void UPawnHudWidget::HandleScreenOpen(const bool bOpen)
+void UPawnHudWidget::HandleScreenOpen(const bool bScreenOpen)
 {
+	// The lobby has no combat HUD at all (GameLoop R2).
+	const bool bOpen = bScreenOpen || !GameLoopRules::ShowsCombatHud(GetWorld());
 	if (bOpen && !VisibilityBeforeScreen)
 	{
 		VisibilityBeforeScreen = GetVisibility();

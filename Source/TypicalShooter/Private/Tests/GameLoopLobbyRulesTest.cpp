@@ -1,4 +1,5 @@
-// Tests for the lobby's rules (GameLoop R2): no starting items, no inventory, no enemy waves in the lobby map only.
+// Tests for the lobby's rules (GameLoop R2): no starting items, no inventory, no enemy waves, empty hands and no combat
+// HUD in the lobby map only.
 
 #include "Misc/AutomationTest.h"
 
@@ -38,6 +39,9 @@ bool FGameLoopLobbyRulesTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Elsewhere: starting items"), GameLoopRules::ShouldGrantStartingItems(F.World));
 		TestTrue(TEXT("Elsewhere: inventory"), GameLoopRules::CanOpenInventory(F.World));
 		TestTrue(TEXT("Elsewhere: enemy waves"), GameLoopRules::AllowsEnemyWaves(F.World));
+		TestTrue(TEXT("Elsewhere: a weapon in hand"), GameLoopRules::ShowsHeldWeapon(F.World));
+		TestTrue(TEXT("Elsewhere: first person arms"), GameLoopRules::ShowsFirstPersonArms(F.World));
+		TestTrue(TEXT("Elsewhere: the combat HUD"), GameLoopRules::ShowsCombatHud(F.World));
 	}
 	{
 		const FLobbyScope Scope(GetMapPath(*F.World));
@@ -45,6 +49,9 @@ bool FGameLoopLobbyRulesTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("Lobby: no starting items (no attacks)"), GameLoopRules::ShouldGrantStartingItems(F.World));
 		TestFalse(TEXT("Lobby: no inventory"), GameLoopRules::CanOpenInventory(F.World));
 		TestFalse(TEXT("Lobby: no enemy waves"), GameLoopRules::AllowsEnemyWaves(F.World));
+		TestFalse(TEXT("Lobby: empty hands"), GameLoopRules::ShowsHeldWeapon(F.World));
+		TestFalse(TEXT("Lobby: no first person arms"), GameLoopRules::ShowsFirstPersonArms(F.World));
+		TestFalse(TEXT("Lobby: no combat HUD"), GameLoopRules::ShowsCombatHud(F.World));
 	}
 	{
 		const FLobbyScope Scope{FString()};
