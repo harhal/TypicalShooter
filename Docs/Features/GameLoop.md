@@ -76,7 +76,7 @@
   `TypicalShooter.GameLoop.Outcome.ReturnsAfterDelay`
 - [x] 6. Наблюдение за живыми (R13) — тест: `TypicalShooter.GameLoop.Death.SpectatesAlive`
 - [x] 7. Экран конца забега «Вступает в силу пункт о сверхурочных» / «Условия контракта изменены» (R14, R15) — тест: `TypicalShooter.GameLoop.UI.RunEndScreen`
-- [ ] 7а. Покинуть смену: действие ввода, окно подтверждения с предупреждением, сдавшийся = погибший (R16) — тесты:
+- [x] 7а. Покинуть смену: действие ввода, окно подтверждения с предупреждением, сдавшийся = погибший (R16) — тесты:
   `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath`, `.CancelKeepsPlaying`
 - [ ] 8. Режим лобби: без атак, инвентаря и волн (R2) — тест: `TypicalShooter.GameLoop.Lobby.Rules`
 - [ ] 9. Станции лобби: виды, действия в списке целей, имена (R3) — тест: `TypicalShooter.GameLoop.Lobby.StationLabels`
@@ -116,6 +116,11 @@
   исходе зовёт `NotifyOutcome` у каждого контроллера → client RPC → своя машина кладёт `SRunEndScreen` поверх вьюпорта
   (ZOrder 50; затемнение, заголовок «CONTRACT TERMS AMENDED» / «OVERTIME CLAUSE IN EFFECT», строка о возврате в лобби).
   Тексты на экране английские: пиксельный шрифт VT323 без кириллицы.
+- **Покинуть смену** (`GameLoop/SurrenderComponent` у контроллера, `UI/Slate/SurrenderDialog`): `IA_Surrender` (F10 /
+  Menu, контекст `IMC_Gamepad`) открывает окно «LEAVE THE SHIFT? / ALL LOOT FOUND WILL BE LOST», если своя пешка жива и
+  смертна (`UPlayerLifeComponent::bMortal` реплицируется). Пока окно открыто, добавлен `IMC_Dialog` (приоритет 2,
+  поглощает): `IA_DialogConfirm` A / Enter → `ServerSurrender` → `Die()` (как смерть: наблюдение, поражение, если
+  погибли все); `IA_DialogCancel` B / правая кнопка, повторный F10 / Menu — закрыть. Ассеты ввода — `-run=ApplyInputContent`.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -132,6 +137,7 @@ _Заполняется по ходу итераций._
 - `TypicalShooter.GameLoop.Death.SpectatorTargets` (перебор по кругу), `.SpectatesAlive` (три игрока: погибший смотрит
   на живого, шаг, смерть того, на кого смотрят).
 - `TypicalShooter.GameLoop.UI.RunEndScreen` (тексты), `.RunEndNotice` (контроллер узнаёт исход).
+- `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath` / `.CancelKeepsPlaying` / `.OnlyInRun`.
 
 ## Ограничения и грабли
 

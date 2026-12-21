@@ -30,6 +30,8 @@ enum class EGameInputContext : uint8
 	Inventory,
 	/** The pawn's attacks, sprint, reload. */
 	Attack,
+	/** While a confirmation dialog is open (leave the shift); consumes its keys. */
+	Dialog,
 };
 
 struct FGameInputActionDef

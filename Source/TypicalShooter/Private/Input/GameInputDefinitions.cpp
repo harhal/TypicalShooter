@@ -34,6 +34,9 @@ namespace GameInputPrivate
 			{TEXT("IA_InventoryTakeAll"), EType::Boolean, LOCTEXT("InventoryTakeAll", "Take all")},
 			{TEXT("IA_InventoryRotate"), EType::Boolean, LOCTEXT("InventoryRotate", "Rotate item")},
 			{TEXT("IA_InventoryDestroy"), EType::Boolean, LOCTEXT("InventoryDestroy", "Destroy item (hold)")},
+			{TEXT("IA_Surrender"), EType::Boolean, LOCTEXT("Surrender", "Leave the shift")},
+			{TEXT("IA_DialogConfirm"), EType::Boolean, LOCTEXT("DialogConfirm", "Confirm")},
+			{TEXT("IA_DialogCancel"), EType::Boolean, LOCTEXT("DialogCancel", "Cancel")},
 		};
 	}
 
@@ -69,7 +72,9 @@ namespace GameInputPrivate
 			{TEXT("IA_InteractionSelect"), EKeys::Gamepad_DPad_Up, EAxis::Negate},
 			{TEXT("IA_InteractionSelect"), EKeys::MouseScrollDown},
 			{TEXT("IA_InteractionSelect"), EKeys::MouseScrollUp, EAxis::Negate},
-			{TEXT("IA_KeyBindings"), EKeys::F1}}};
+			{TEXT("IA_KeyBindings"), EKeys::F1},
+			{TEXT("IA_Surrender"), EKeys::F10},
+			{TEXT("IA_Surrender"), EKeys::Gamepad_Special_Right}}};
 
 		FGameInputContextDef Inventory{EGameInputContext::Inventory, TEXT("IMC_Inventory"), {
 			{TEXT("IA_InventoryNavigate"), EKeys::Gamepad_DPad_Right},
@@ -114,7 +119,14 @@ namespace GameInputPrivate
 			{TEXT("IA_Reload"), EKeys::R},
 			{TEXT("IA_Reload"), EKeys::Gamepad_FaceButton_Right}}};
 
-		return {Gameplay, Inventory, Attack};
+		// Leave the shift confirmation (GameLoop R16): above the inventory, consumes A / Enter / B / right mouse.
+		FGameInputContextDef Dialog{EGameInputContext::Dialog, TEXT("IMC_Dialog"), {
+			{TEXT("IA_DialogConfirm"), EKeys::Gamepad_FaceButton_Bottom},
+			{TEXT("IA_DialogConfirm"), EKeys::Enter},
+			{TEXT("IA_DialogCancel"), EKeys::Gamepad_FaceButton_Right},
+			{TEXT("IA_DialogCancel"), EKeys::RightMouseButton}}};
+
+		return {Gameplay, Inventory, Attack, Dialog};
 	}
 }
 

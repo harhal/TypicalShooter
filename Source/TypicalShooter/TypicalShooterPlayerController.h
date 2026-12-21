@@ -17,6 +17,7 @@ class UInventoryUISubsystem;
 class ULevelPowerLinksComponent;
 class URunSpectatorComponent;
 class URunOutcomeNoticeComponent;
+class USurrenderComponent;
 class SKeyBindingsPanel;
 class SWidget;
 
@@ -79,6 +80,8 @@ public:
 	/** Key bindings screen (Docs/Features/InventoryUI.md, R-I2): F1 toggles it; game + UI input while open. */
 	UFUNCTION(BlueprintCallable, Category="Input")
 	void ToggleKeyBindings();
+	/** F10 / Menu, the dialog's confirm / cancel -> the surrender component (GameLoop R16). */
+	void BindSurrenderInput(class UEnhancedInputComponent& Input);
 
 	UFUNCTION(BlueprintCallable, Category="Input")
 	void OpenKeyBindings();
@@ -273,6 +276,10 @@ private:
 	/** The run's end screen (GameLoop R14, R15). */
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<URunOutcomeNoticeComponent> OutcomeNotice;
+
+	/** Leaving the shift (GameLoop R16). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<USurrenderComponent> Surrender;
 
 	TWeakObjectPtr<AItemsContainer> OpenedContainer;
 	bool bContainerOpened = false;

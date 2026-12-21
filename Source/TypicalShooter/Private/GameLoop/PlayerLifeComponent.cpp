@@ -22,6 +22,7 @@ void UPlayerLifeComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UPlayerLifeComponent, bDead);
+	DOREPLIFETIME(UPlayerLifeComponent, bMortal);
 }
 
 UPlayerLifeComponent* UPlayerLifeComponent::Find(const AActor* Actor)

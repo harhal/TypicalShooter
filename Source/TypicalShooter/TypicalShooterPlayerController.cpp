@@ -21,6 +21,7 @@
 #include "TypicalShooterCharacter.h"
 #include "GameLoop/RunSpectatorComponent.h"
 #include "GameLoop/RunOutcomeNoticeComponent.h"
+#include "GameLoop/SurrenderComponent.h"
 
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
@@ -28,6 +29,7 @@ ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 	PowerLinks = CreateDefaultSubobject<ULevelPowerLinksComponent>(TEXT("PowerLinks"));
 	Spectator = CreateDefaultSubobject<URunSpectatorComponent>(TEXT("Spectator"));
 	OutcomeNotice = CreateDefaultSubobject<URunOutcomeNoticeComponent>(TEXT("Outcome Notice"));
+	Surrender = CreateDefaultSubobject<USurrenderComponent>(TEXT("Surrender"));
 }
 
 void ATypicalShooterPlayerController::BeginPlay()
@@ -223,6 +225,22 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(InventoryDestroyAction, ETriggerEvent::Completed, this, &ATypicalShooterPlayerController::HandleInventoryDestroy);
 	EnhancedInputComponent->BindAction(InteractionSelectAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInteractionSelect);
 	EnhancedInputComponent->BindAction(KeyBindingsAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::ToggleKeyBindings);
+	BindSurrenderInput(*EnhancedInputComponent);
+}
+
+void ATypicalShooterPlayerController::BindSurrenderInput(UEnhancedInputComponent& Input)
+{
+	const TPair<const TCHAR*, void (USurrenderComponent::*)()> Bindings[] = {
+		{TEXT("IA_Surrender"), &USurrenderComponent::ToggleDialog},
+		{TEXT("IA_DialogConfirm"), &USurrenderComponent::Confirm},
+		{TEXT("IA_DialogCancel"), &USurrenderComponent::Cancel}};
+	for (const TPair<const TCHAR*, void (USurrenderComponent::*)()>& Binding : Bindings)
+	{
+		if (const UInputAction* Action = GameInput::LoadAction(Binding.Key))
+		{
+			Input.BindAction(Action, ETriggerEvent::Started, Surrender.Get(), Binding.Value);
+		}
+	}
 }
 
 void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)

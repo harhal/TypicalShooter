@@ -55,6 +55,8 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_Dead)
 	bool bDead = false;
 
+	/** Replicated: the owning client knows it is in a run (surrender, GameLoop R16). */
+	UPROPERTY(Replicated)
 	bool bMortal = false;
 	/** The health component's own refill setting, used while not mortal. */
 	bool bRefillWhenImmortal = true;
