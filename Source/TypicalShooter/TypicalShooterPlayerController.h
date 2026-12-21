@@ -15,6 +15,7 @@ class UInputAction;
 class UInputMappingContext;
 class UInventoryUISubsystem;
 class ULevelPowerLinksComponent;
+class URunSpectatorComponent;
 class SKeyBindingsPanel;
 class SWidget;
 
@@ -263,6 +264,10 @@ private:
 	/** Lasers from the selected mechanism to what it powers (Docs/Features/TileStates.md, R36). */
 	UPROPERTY(VisibleAnywhere, Category="Interaction")
 	TObjectPtr<ULevelPowerLinksComponent> PowerLinks;
+
+	/** Watching the players still alive after the own pawn died in a run (GameLoop R13). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<URunSpectatorComponent> Spectator;
 
 	TWeakObjectPtr<AItemsContainer> OpenedContainer;
 	bool bContainerOpened = false;

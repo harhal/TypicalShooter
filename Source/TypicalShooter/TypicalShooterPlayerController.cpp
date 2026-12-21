@@ -19,11 +19,13 @@
 #include "TypicalShooter.h"
 #include "TypicalShooterCameraManager.h"
 #include "TypicalShooterCharacter.h"
+#include "GameLoop/RunSpectatorComponent.h"
 
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
 	PlayerCameraManagerClass = ATypicalShooterCameraManager::StaticClass();
 	PowerLinks = CreateDefaultSubobject<ULevelPowerLinksComponent>(TEXT("PowerLinks"));
+	Spectator = CreateDefaultSubobject<URunSpectatorComponent>(TEXT("Spectator"));
 }
 
 void ATypicalShooterPlayerController::BeginPlay()
@@ -224,6 +226,14 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)
 {
 	const float Direction = Value.Get<float>();
+	if (Spectator->IsSpectating())
+	{
+		if (!FMath::IsNearlyZero(Direction))
+		{
+			Spectator->RequestStep(Direction > 0.f ? 1 : -1);
+		}
+		return;
+	}
 	const ATypicalShooterCharacter* ShooterCharacter = Cast<ATypicalShooterCharacter>(GetPawn());
 	UInteractionComponent* Interaction = ShooterCharacter ? ShooterCharacter->GetInteractionComponent() : nullptr;
 	if (bInventoryOpened || !Interaction || FMath::IsNearlyZero(Direction))

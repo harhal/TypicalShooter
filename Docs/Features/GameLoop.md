@@ -74,7 +74,7 @@
   `TypicalShooter.GameLoop.Outcome.AllDeadFails`, `.OneAliveContinues`, `.FinaleWins`
 - [x] 5. Возврат в лобби через `RunEndDelay` (переход сервера с клиентами) (R14, R15) — тест:
   `TypicalShooter.GameLoop.Outcome.ReturnsAfterDelay`
-- [ ] 6. Наблюдение за живыми (R13) — тест: `TypicalShooter.GameLoop.Death.SpectatesAlive`
+- [x] 6. Наблюдение за живыми (R13) — тест: `TypicalShooter.GameLoop.Death.SpectatesAlive`
 - [ ] 7. Экран конца забега «Вступает в силу пункт о сверхурочных» / «Условия контракта изменены» (R14, R15) — тест: `TypicalShooter.GameLoop.UI.RunEndScreen`
 - [ ] 7а. Покинуть смену: действие ввода, окно подтверждения с предупреждением, сдавшийся = погибший (R16) — тесты:
   `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath`, `.CancelKeepsPlaying`
@@ -107,6 +107,11 @@
 - **Возврат в лобби**: `UGameLoopSettings` (Project Settings → Game → Game Loop: `LobbyMap`, `RunEndDelay` = 5 с). С
   заданным лобби исход через `RunEndDelay` зовёт `UWorld::ServerTravel` в лобби (клиенты переходят вместе с сервером), а
   `CompleteRun` не начинает новый забег на месте; без лобби — как раньше (новый забег, `BeginRun` снова).
+- **Наблюдение** (`GameLoop/RunSpectatorComponent` у `ATypicalShooterPlayerController`): после каждой смерти сессия
+  (`UpdateSpectators`) даёт погибшим цель обзора — живого игрока (`SpectatorTargets::Next` по `GetAlivePlayers`, порядок
+  подключения); если смотрел на погибшего — следующего живого. Колесо / D-pad вверх-вниз (`IA_InteractionSelect`) у
+  погибшего переключают живых (`RequestStep` → `ServerStep`). Цель обзора ставит сервер (`SetViewTarget`), клиенту она
+  реплицируется.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -120,6 +125,8 @@ _Заполняется по ходу итераций._
 - `TypicalShooter.GameLoop.Outcome.AllDeadFails` / `.OneAliveContinues` / `.FinaleWins` — исход по смертям и финалу.
 - `TypicalShooter.GameLoop.Outcome.ReturnsAfterDelay` / `.StaysWithoutLobby` — переход в лобби через задержку, один раз
   (переход подменён: `URunSession::SetTravelOverride`).
+- `TypicalShooter.GameLoop.Death.SpectatorTargets` (перебор по кругу), `.SpectatesAlive` (три игрока: погибший смотрит
+  на живого, шаг, смерть того, на кого смотрят).
 
 ## Ограничения и грабли
 

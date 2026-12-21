@@ -44,6 +44,9 @@ public:
 	/** Tests: Travel is called with the lobby URL instead of the server travelling. */
 	void SetTravelOverride(TFunction<void(const FString&)> Travel) { TravelOverride = MoveTemp(Travel); }
 
+	/** The pawns of the players still alive, in joining order. */
+	TArray<AActor*> GetAlivePlayers() const;
+
 	/** Server: a player's life component began play (UPlayerLifeComponent). */
 	void RegisterLife(UPlayerLifeComponent& Life);
 
@@ -56,6 +59,8 @@ public:
 private:
 	void OnPlayerDied(UPlayerLifeComponent& Life);
 	bool AreAllPlayersDead() const;
+	/** The dead players watch someone still alive (GameLoop R13). */
+	void UpdateSpectators() const;
 	void Decide(ERunOutcome InOutcome);
 	void ReturnToLobby();
 

@@ -3,6 +3,8 @@
 #include "Engine/World.h"
 #include "GameLoop/GameLoopSettings.h"
 #include "GameLoop/PlayerLifeComponent.h"
+#include "GameLoop/RunSpectatorComponent.h"
+#include "GameFramework/Pawn.h"
 #include "TimerManager.h"
 #include "TypicalShooter.h"
 
@@ -79,8 +81,34 @@ URunSession* URunSession::Get(const UObject* WorldContext)
 	return World ? World->GetSubsystem<URunSession>() : nullptr;
 }
 
+TArray<AActor*> URunSession::GetAlivePlayers() const
+{
+	TArray<AActor*> Result;
+	for (const TWeakObjectPtr<UPlayerLifeComponent>& Life : Lives)
+	{
+		if (Life.IsValid() && !Life->IsDead())
+		{
+			Result.Add(Life->GetOwner());
+		}
+	}
+	return Result;
+}
+
+void URunSession::UpdateSpectators() const
+{
+	for (const TWeakObjectPtr<UPlayerLifeComponent>& Life : Lives)
+	{
+		const APawn* Pawn = Life.IsValid() && Life->IsDead() ? Cast<APawn>(Life->GetOwner()) : nullptr;
+		if (URunSpectatorComponent* Spectator = Pawn ? URunSpectatorComponent::Find(Pawn->GetController()) : nullptr)
+		{
+			Spectator->Watch(0);
+		}
+	}
+}
+
 void URunSession::OnPlayerDied(UPlayerLifeComponent& Life)
 {
+	UpdateSpectators();
 	if (bRunActive && AreAllPlayersDead())
 	{
 		Decide(ERunOutcome::Lost);
