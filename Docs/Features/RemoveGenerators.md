@@ -29,7 +29,7 @@
 
 ## План итераций
 - [x] 1. Удалить `ApplyInventoryScreen` и разовые скрипты переноса — тест: весь набор
-- [ ] 2. Тесты поведения врагов на ассете `ST_Enemy`, удалить `BuildEnemyStateTree` — тест: `TypicalShooter.Enemies.Behavior.*`
+- [x] 2. Тесты поведения врагов на ассете `ST_Enemy`, удалить `BuildEnemyStateTree` — тест: `TypicalShooter.Enemies.Behavior.*`
 - [ ] 3. Контентные тесты на ассетах, удалить генераторы уровней / биомов / врагов / лобби / источников, каталоги, код
   `ContentLayout` — тест: `TypicalShooter.RunBiomes.*`, `LevelCores.*`, `Enemies.Types.*`
 - [ ] 4. Удалить `ImportHudAssets`, его шаги и скрипты текстур — тест: `TypicalShooter.HudStyle.*`
@@ -39,7 +39,8 @@
 - [ ] 7. Документация
 
 ## Как устроено
-_Заполняется по ходу итераций._
+- `ST_Enemy` правится в редакторе StateTree; тесты поведения берут сам ассет (`EnemiesTest::LoadBehavior`),
+  `Enemies.Behavior.TreeCompiles` — что дерево готово к запуску и содержит состояния ролей и укрытий.
 
 ## Тесты
 Весь набор `TypicalShooter.` + `HarhalHexagonalGrid.` после каждой итерации.

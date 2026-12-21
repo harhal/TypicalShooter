@@ -324,8 +324,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `UAttackGameplayAbility` with weaker `AttackStats`, `SetFiring` / `CanShootAt` = range + Visibility line from the
   muzzle; its capsule blocks Visibility; dies at zero health) possessed by `AEnemyAIController`
   (`UStateTreeAIComponent` running `Behavior`; steps `UpdateTarget` / `UpdateFire` / `UpdatePosition`). StateTree tasks
-  (`EnemyStateTreeTasks.h`) are thin wrappers; `ST_Enemy` is **generated** by `-run=BuildEnemyStateTree` (MCP can't edit
-  StateTrees) — change the tree in `UBuildEnemyStateTreeCommandlet::BuildTree`. Stand points: `EnemyPositioning`
+  (`EnemyStateTreeTasks.h`) are thin wrappers; `ST_Enemy` is edited by hand in the StateTree editor (MCP can't
+  edit StateTrees; `Enemies.Behavior.TreeCompiles` checks its states). Stand points: `EnemyPositioning`
   (distance band, jitter, sector, navmesh-reachable with room for the capsule; `NextArcWaypoint` = go around the target
   along the band instead of through it). Enemies use RVO avoidance. `AEnemyWaveSpawner` spawns waves (next after the
   whole wave died, list loops; random points only where the capsule fits); cvar `TypicalShooter.Enemies.Waves 0`

@@ -33,6 +33,11 @@ int32 FInventoryArray::FindIndexByLocation(const FHhAxialCoord& Location) const
 	});
 }
 
+void FInventoryArray::SetOwner(UInventoryComponent* InOwner)
+{
+	Owner = InOwner;
+}
+
 UInventoryItem* FInventoryArray::AddItem(const FInventoryItemManifest& ItemManifest, const FHhAxialCoord& Location)
 {
 	if (!HasAuthority() || IsLocationOccupied(Location) || !Owner->IsLocationInBounds(Location))

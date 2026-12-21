@@ -1,11 +1,10 @@
-// Runs the generated enemy StateTree in a bare world: the active child of Combat follows the role the director gives the
+// Runs the enemy StateTree asset ST_Enemy in a bare world: the active child of Combat follows the role the director gives the
 // enemy (Free without coordination), and a role change does not restart Combat (the attack token is kept).
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
-#include "Enemies/BuildEnemyStateTreeCommandlet.h"
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "GameFramework/Character.h"
@@ -44,8 +43,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesBehaviorRoleStatesTest, "TypicalShooter
 bool FEnemiesBehaviorRoleStatesTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesBehaviorRoleStatesTest;
-	UStateTree* Tree = NewObject<UStateTree>(GetTransientPackage());
-	if (!TestTrue(TEXT("The enemy tree compiles"), UBuildEnemyStateTreeCommandlet::BuildTree(*Tree)))
+	UStateTree* Tree = EnemiesTest::LoadBehavior();
+	if (!TestTrue(TEXT("ST_Enemy is ready to run"), Tree && Tree->IsReadyToRun()))
 	{
 		return false;
 	}
