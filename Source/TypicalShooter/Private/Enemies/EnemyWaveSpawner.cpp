@@ -6,6 +6,7 @@
 #include "HAL/IConsoleManager.h"
 #include "TimerManager.h"
 #include "TypicalShooter.h"
+#include "GameLoop/GameLoopRules.h"
 
 namespace EnemyWaveSpawnerCVars
 {
@@ -42,6 +43,10 @@ void AEnemyWaveSpawner::BeginPlay()
 	if (!AreWavesEnabled())
 	{
 		UE_LOG(LogTypicalShooter, Log, TEXT("%s: waves disabled (TypicalShooter.Enemies.Waves 0)"), *GetName());
+	}
+	else if (!GameLoopRules::AllowsEnemyWaves(this))
+	{
+		UE_LOG(LogTypicalShooter, Log, TEXT("%s: no waves in the lobby"), *GetName());
 	}
 	else if (HasAuthority() && (Waves.Num() > 0 || !bLoopWaves))
 	{

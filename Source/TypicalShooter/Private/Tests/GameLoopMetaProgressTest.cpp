@@ -1,0 +1,58 @@
+// Tests for the meta progress save (GameLoop R6).
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Engine/GameInstance.h"
+#include "Kismet/GameplayStatics.h"
+#include "Meta/MetaProgressSubsystem.h"
+
+namespace GameLoopMetaProgressTest
+{
+	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+	const TCHAR* TestSlot = TEXT("MetaProgress_AutomationTest");
+
+	UMetaProgressSubsystem* MakeLoaded()
+	{
+		// A subsystem lives inside a game instance; Load stands in for Initialize.
+		UMetaProgressSubsystem* Subsystem = NewObject<UMetaProgressSubsystem>(NewObject<UGameInstance>());
+		Subsystem->Load(TestSlot);
+		return Subsystem;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopMetaProgressDefaultsTest, "TypicalShooter.GameLoop.MetaProgress.DefaultsWithoutSave",
+	GameLoopMetaProgressTest::Flags)
+bool FGameLoopMetaProgressDefaultsTest::RunTest(const FString& Parameters)
+{
+	using namespace GameLoopMetaProgressTest;
+	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
+	const UMetaProgressSubsystem* Subsystem = MakeLoaded();
+	TestEqual(TEXT("No save: no currency"), Subsystem->GetMetaCurrency(), 0);
+	TestFalse(TEXT("Loading does not create a save"), UGameplayStatics::DoesSaveGameExist(TestSlot, 0));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopMetaProgressSaveLoadTest, "TypicalShooter.GameLoop.MetaProgress.SaveLoad",
+	GameLoopMetaProgressTest::Flags)
+bool FGameLoopMetaProgressSaveLoadTest::RunTest(const FString& Parameters)
+{
+	using namespace GameLoopMetaProgressTest;
+	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
+	UMetaProgressSubsystem* Writer = MakeLoaded();
+	int32 Broadcasts = 0;
+	Writer->GetChangedDelegate().AddLambda([&Broadcasts] { ++Broadcasts; });
+	Writer->AddMetaCurrency(7);
+	Writer->AddMetaCurrency(-10);
+	Writer->AddMetaCurrency(5);
+	TestEqual(TEXT("Never below zero"), Writer->GetMetaCurrency(), 5);
+	TestEqual(TEXT("Every change is broadcast"), Broadcasts, 3);
+
+	const UMetaProgressSubsystem* Reader = MakeLoaded();
+	TestEqual(TEXT("A new load reads the saved currency"), Reader->GetMetaCurrency(), 5);
+	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
+	return true;
+}
+
+#endif

@@ -2,6 +2,7 @@
 
 #include "Components/CapsuleComponent.h"
 #include "EngineUtils.h"
+#include "GameLoop/RunSession.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
@@ -63,9 +64,13 @@ void ALevelRoomsBuilder::BeginPlay()
 	Super::BeginPlay();
 	if (bGenerateOnBeginPlay && HasAuthority())
 	{
-		RunSeed = Seed != 0 ? Seed : FMath::Max(1, FMath::Rand());
+		RunSeed = GetStartRunSeed();
 		LevelNumber = 0;
 		StartRun();
+		if (URunSession* Session = Run ? URunSession::Get(this) : nullptr)
+		{
+			Session->BeginRun();
+		}
 		GenerateAndBuild(RunSeed);
 	}
 }

@@ -9,6 +9,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelGen/Rooms/LevelArena.h"
+#include "Tests/GameLoopNoLobbyScope.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "LevelGen/States/LevelStateComponent.h"
@@ -43,6 +44,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBiomeFinaleRunTest, "TypicalShooter.RunBiom
 bool FRunBiomeFinaleRunTest::RunTest(const FString& Parameters)
 {
 	using namespace RunBiomeFinaleRunTest;
+	// Without a lobby (GameLoop): the run restarts in place.
+	const GameLoopTest::FNoLobbyScope NoLobby;
 	ShootingTest::FWorldFixture Fixture(true);
 	const FFinaleRun Run;
 	ALevelRoomsBuilder* Builder = RunBuildTest::SpawnBuilder(*Fixture.World, Run.Definition, nullptr, 7);

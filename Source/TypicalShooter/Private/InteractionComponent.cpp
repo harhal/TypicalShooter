@@ -139,6 +139,10 @@ FText UInteractionComponent::GetActionLabel(const EInteractionType Type)
 	case EInteractionType::Press: return NSLOCTEXT("Interaction", "ActionPress", "PRESS");
 	case EInteractionType::Insert: return NSLOCTEXT("Interaction", "ActionInsert", "POWER");
 	case EInteractionType::Enter: return NSLOCTEXT("Interaction", "ActionEnter", "ENTER");
+	case EInteractionType::Customize: return NSLOCTEXT("Interaction", "ActionCustomize", "CUSTOMIZE");
+	case EInteractionType::Talk: return NSLOCTEXT("Interaction", "ActionTalk", "TALK");
+	case EInteractionType::Read: return NSLOCTEXT("Interaction", "ActionRead", "READ");
+	case EInteractionType::Review: return NSLOCTEXT("Interaction", "ActionReview", "REVIEW");
 	default: return FText::GetEmpty();
 	}
 }

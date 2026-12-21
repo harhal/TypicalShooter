@@ -36,6 +36,8 @@
 #include "Stats/CharacterStatsAttributeSet.h"
 #include "Stats/CharacterStatsStatusComponent.h"
 #include "Shooting/HealthComponent.h"
+#include "GameLoop/PlayerLifeComponent.h"
+#include "GameLoop/GameLoopRules.h"
 #include "Shooting/ShotAim.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "TypicalShooter.h"
@@ -85,6 +87,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	HealthAttributes = CreateDefaultSubobject<UHealthAttributeSet>(TEXT("Health Attributes"));
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
 	Health->bRefillWhenDepleted = true;
+	Life = CreateDefaultSubobject<UPlayerLifeComponent>(TEXT("Life"));
 	HitMarkers = CreateDefaultSubobject<UHitMarkerComponent>(TEXT("Hit Markers"));
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	MovementAttributeSet = CreateDefaultSubobject<UMovementAttributeSet>(TEXT("Movement Attribute Set"));
@@ -156,6 +159,11 @@ void ATypicalShooterCharacter::BeginPlay()
 	// Before the components' BeginPlay: the power grid components apply abilities and item effects to the ASC there.
 	Gas->InitAbilityActorInfo(this, this);
 	Super::BeginPlay();
+	if (!GameLoopRules::ShowsFirstPersonArms(this))
+	{
+		// The arms have no empty-handed pose yet: in the lobby they would hold an invisible rifle (GameLoop R2).
+		FirstPersonMesh->SetVisibility(false, true);
+	}
 	if (HasAuthority())
 	{
 		GrantStartingLoadout();
@@ -171,6 +179,11 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 	if (SprintAbility)
 	{
 		Gas->GiveAbility(FGameplayAbilitySpec(SprintAbility, 1, static_cast<int32>(EAttackInputID::Sprint), this));
+	}
+	if (!GameLoopRules::ShouldGrantStartingItems(this))
+	{
+		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: the lobby gives no starting items"), *GetName());
+		return;
 	}
 	// Receivers among the starting items grant the attacks through ReceiverAbilities (power grid R6a).
 	for (const FStartingInventoryItem& Item : StartingItems)
@@ -231,7 +244,12 @@ void ATypicalShooterCharacter::DoMove(float Right, float Forward)
 
 void ATypicalShooterCharacter::DoJumpStart()
 {
-	// The jump is a GAS ability (power grid R6c): the press activates it, the release ends it.
+	// The jump is a GAS ability (power grid R6c): the press activates it, the release ends it. Not while a screen
+	// (pause menu, lobby station) holds the movement.
+	if (Controller && Controller->IsMoveInputIgnored())
+	{
+		return;
+	}
 	Gas->AbilityLocalInputPressed(static_cast<int32>(EAttackInputID::Jump));
 }
 

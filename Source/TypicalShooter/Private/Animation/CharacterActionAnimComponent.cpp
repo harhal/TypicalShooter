@@ -5,6 +5,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/Character.h"
+#include "GameLoop/GameLoopRules.h"
 
 UCharacterActionAnimComponent::UCharacterActionAnimComponent()
 {
@@ -21,7 +22,7 @@ void UCharacterActionAnimComponent::BeginPlay()
 void UCharacterActionAnimComponent::AttachHeldWeapon()
 {
 	USkeletalMesh* Weapon = AnimSet ? AnimSet->HeldWeaponMesh.Get() : nullptr;
-	if (!Weapon)
+	if (!Weapon || !GameLoopRules::ShowsHeldWeapon(this))
 	{
 		return;
 	}

@@ -79,7 +79,7 @@ void UInteractionListWidget::NativeTick(const FGeometry& MyGeometry, const float
 	Refresh();
 
 	// R6: after the selection moved, the rows start where they were and slide into place.
-	const UInteractionComponent* Interaction = IsInventoryOpened() ? nullptr : FindInteraction();
+	const UInteractionComponent* Interaction = IsScreenOpen() ? nullptr : FindInteraction();
 	AActor* Selected = Interaction ? Interaction->GetSelectedCandidate() : nullptr;
 	if (Selected != LastSelected.Get())
 	{
@@ -119,7 +119,7 @@ void UInteractionListWidget::CreateRows()
 void UInteractionListWidget::Refresh()
 {
 	const UInteractionComponent* Interaction = FindInteraction();
-	const bool bShow = Interaction && !IsInventoryOpened();
+	const bool bShow = Interaction && !IsScreenOpen();
 	const TArray<TWeakObjectPtr<AActor>> NoCandidates;
 	const TArray<TWeakObjectPtr<AActor>>& Candidates = bShow ? Interaction->GetCandidates() : NoCandidates;
 	const int32 SelectedIndex = bShow ? Interaction->GetSelectedIndex() : INDEX_NONE;
@@ -153,8 +153,8 @@ UInteractionComponent* UInteractionListWidget::FindInteraction() const
 	return Character ? Character->GetInteractionComponent() : nullptr;
 }
 
-bool UInteractionListWidget::IsInventoryOpened() const
+bool UInteractionListWidget::IsScreenOpen() const
 {
 	const ATypicalShooterPlayerController* Player = Cast<ATypicalShooterPlayerController>(GetOwningPlayer());
-	return Player && Player->IsInventoryOpened();
+	return Player && Player->IsScreenOpen();
 }

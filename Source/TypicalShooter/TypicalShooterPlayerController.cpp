@@ -19,11 +19,23 @@
 #include "TypicalShooter.h"
 #include "TypicalShooterCameraManager.h"
 #include "TypicalShooterCharacter.h"
+#include "GameLoop/RunSpectatorComponent.h"
+#include "GameLoop/RunOutcomeNoticeComponent.h"
+#include "GameLoop/PauseMenuComponent.h"
+#include "GameLoop/SurrenderComponent.h"
+#include "GameLoop/GameLoopRules.h"
+#include "GameLoop/LobbyStation.h"
+#include "GameLoop/LobbyStationScreenComponent.h"
 
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
 	PlayerCameraManagerClass = ATypicalShooterCameraManager::StaticClass();
 	PowerLinks = CreateDefaultSubobject<ULevelPowerLinksComponent>(TEXT("PowerLinks"));
+	Spectator = CreateDefaultSubobject<URunSpectatorComponent>(TEXT("Spectator"));
+	OutcomeNotice = CreateDefaultSubobject<URunOutcomeNoticeComponent>(TEXT("Outcome Notice"));
+	Surrender = CreateDefaultSubobject<USurrenderComponent>(TEXT("Surrender"));
+	PauseMenu = CreateDefaultSubobject<UPauseMenuComponent>(TEXT("Pause Menu"));
+	StationScreen = CreateDefaultSubobject<ULobbyStationScreenComponent>(TEXT("Station Screen"));
 }
 
 void ATypicalShooterPlayerController::BeginPlay()
@@ -219,11 +231,81 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(InventoryDestroyAction, ETriggerEvent::Completed, this, &ATypicalShooterPlayerController::HandleInventoryDestroy);
 	EnhancedInputComponent->BindAction(InteractionSelectAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInteractionSelect);
 	EnhancedInputComponent->BindAction(KeyBindingsAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::ToggleKeyBindings);
+	BindDialogInput(*EnhancedInputComponent);
+}
+
+void ATypicalShooterPlayerController::BindDialogInput(UEnhancedInputComponent& Input)
+{
+	const TPair<const TCHAR*, void (UPauseMenuComponent::*)()> Bindings[] = {
+		{TEXT("IA_PauseMenu"), &UPauseMenuComponent::Toggle},
+		{TEXT("IA_DialogConfirm"), &UPauseMenuComponent::Confirm},
+		{TEXT("IA_DialogCancel"), &UPauseMenuComponent::Cancel}};
+	for (const TPair<const TCHAR*, void (UPauseMenuComponent::*)()>& Binding : Bindings)
+	{
+		if (const UInputAction* Action = GameInput::LoadAction(Binding.Key))
+		{
+			Input.BindAction(Action, ETriggerEvent::Started, PauseMenu.Get(), Binding.Value);
+		}
+	}
+	if (const UInputAction* Navigate = GameInput::LoadAction(TEXT("IA_DialogNavigate")))
+	{
+		Input.BindAction(Navigate, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleDialogNavigate);
+	}
+	if (const UInputAction* Cancel = GameInput::LoadAction(TEXT("IA_DialogCancel")))
+	{
+		Input.BindAction(Cancel, ETriggerEvent::Started, StationScreen.Get(), &ULobbyStationScreenComponent::Close);
+	}
+}
+
+void ATypicalShooterPlayerController::HandleDialogNavigate(const FInputActionValue& Value)
+{
+	if (const float Direction = Value.Get<float>(); !FMath::IsNearlyZero(Direction))
+	{
+		PauseMenu->Navigate(Direction > 0.f ? 1 : -1);
+	}
+}
+
+bool ATypicalShooterPlayerController::IsGameInputBlocked() const
+{
+	return IsScreenOpen() || IsKeyBindingsOpened();
+}
+
+void ATypicalShooterPlayerController::RefreshInputMode()
+{
+	ApplyInputMode(bInventoryOpened);
+}
+
+bool ATypicalShooterPlayerController::IsScreenOpen() const
+{
+	return bInventoryOpened || StationScreen->IsOpen() || PauseMenu->IsOpen();
+}
+
+void ATypicalShooterPlayerController::RefreshScreens()
+{
+	RefreshInputMode();
+	UpdateScreenOpen();
+}
+
+void ATypicalShooterPlayerController::UpdateScreenOpen()
+{
+	if (const bool bOpen = IsScreenOpen(); bOpen != bScreenOpen)
+	{
+		bScreenOpen = bOpen;
+		ScreenOpenChanged.Broadcast(bOpen);
+	}
 }
 
 void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)
 {
 	const float Direction = Value.Get<float>();
+	if (Spectator->IsSpectating())
+	{
+		if (!FMath::IsNearlyZero(Direction))
+		{
+			Spectator->RequestStep(Direction > 0.f ? 1 : -1);
+		}
+		return;
+	}
 	const ATypicalShooterCharacter* ShooterCharacter = Cast<ATypicalShooterCharacter>(GetPawn());
 	UInteractionComponent* Interaction = ShooterCharacter ? ShooterCharacter->GetInteractionComponent() : nullptr;
 	if (bInventoryOpened || !Interaction || FMath::IsNearlyZero(Direction))
@@ -236,7 +318,7 @@ void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputAction
 void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)
 {
 	// The key bindings screen keeps the cursor even when the inventory closes under it.
-	bUIVisible |= IsKeyBindingsOpened();
+	bUIVisible |= IsKeyBindingsOpened() || PauseMenu->IsOpen() || StationScreen->IsOpen();
 	if (bUIVisible)
 	{
 		FInputModeGameAndUI InputMode;
@@ -253,6 +335,10 @@ void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)
 
 void ATypicalShooterPlayerController::ToggleInventory()
 {
+	if (PauseMenu->IsOpen())
+	{
+		return;
+	}
 	if (bInventoryOpened)
 	{
 		CloseInventory();
@@ -265,7 +351,7 @@ void ATypicalShooterPlayerController::ToggleInventory()
 
 void ATypicalShooterPlayerController::OpenInventory()
 {
-	if (bInventoryOpened)
+	if (bInventoryOpened || !GameLoopRules::CanOpenInventory(this))
 	{
 		return;
 	}
@@ -279,6 +365,7 @@ void ATypicalShooterPlayerController::OpenInventory()
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Opened inventory"));
 	InventoryOpenedChanged.Broadcast(true);
+	UpdateScreenOpen();
 }
 
 void ATypicalShooterPlayerController::CloseInventory()
@@ -301,6 +388,7 @@ void ATypicalShooterPlayerController::CloseInventory()
 	UpdateNavigableContainers();
 	UE_LOG(LogTypicalShooter, Log, TEXT("Closed inventory"));
 	InventoryOpenedChanged.Broadcast(false);
+	UpdateScreenOpen();
 }
 
 void ATypicalShooterPlayerController::PlayerTick(float DeltaTime)
@@ -318,7 +406,7 @@ void ATypicalShooterPlayerController::PlayerTick(float DeltaTime)
 
 void ATypicalShooterPlayerController::UpdateInteractionHighlight()
 {
-	AActor* Target = IsLocalController() && !bInventoryOpened ? FindInteractionTarget() : nullptr;
+	AActor* Target = IsLocalController() && !IsScreenOpen() ? FindInteractionTarget() : nullptr;
 	if (Target != HighlightedTarget.Get())
 	{
 		InteractionHighlight::Apply(HighlightedTarget.Get(), false);
@@ -330,6 +418,15 @@ void ATypicalShooterPlayerController::UpdateInteractionHighlight()
 
 void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 {
+	if (PauseMenu->IsOpen())
+	{
+		return;
+	}
+	if (StationScreen->IsOpen())
+	{
+		StationScreen->Close();
+		return;
+	}
 	if (bContainerOpened)
 	{
 		return;
@@ -357,6 +454,10 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		UpdateNavigableContainers();
 		UE_LOG(LogTypicalShooter, Log, TEXT("Opened items container %s"), *Container->GetName());
 		OpenedItemsContainerChanged.Broadcast(Container);
+	}
+	else if (ALobbyStation* Station = Cast<ALobbyStation>(Target))
+	{
+		StationScreen->Open(Station);
 	}
 }
 

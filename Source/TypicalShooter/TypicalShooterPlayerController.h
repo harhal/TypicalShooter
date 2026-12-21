@@ -15,6 +15,11 @@ class UInputAction;
 class UInputMappingContext;
 class UInventoryUISubsystem;
 class ULevelPowerLinksComponent;
+class URunSpectatorComponent;
+class URunOutcomeNoticeComponent;
+class USurrenderComponent;
+class UPauseMenuComponent;
+class ULobbyStationScreenComponent;
 class SKeyBindingsPanel;
 class SWidget;
 
@@ -22,6 +27,7 @@ class SWidget;
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnOpenedItemsContainerChanged, AItemsContainer*);
 /** The inventory screen opened (true) or closed (false). */
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnInventoryOpenedChanged, bool);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnScreenOpenChanged, bool);
 struct FInputActionValue;
 
 UCLASS(abstract, config="Game")
@@ -77,6 +83,13 @@ public:
 	/** Key bindings screen (Docs/Features/InventoryUI.md, R-I2): F1 toggles it; game + UI input while open. */
 	UFUNCTION(BlueprintCallable, Category="Input")
 	void ToggleKeyBindings();
+	/** Esc / Menu and the dialog context's up / down, confirm, cancel -> the pause menu (GameLoop R17), cancel also
+	 *  closes a lobby station screen. */
+	void BindDialogInput(class UEnhancedInputComponent& Input);
+	void HandleDialogNavigate(const FInputActionValue& Value);
+
+	/** Re-applies the input mode after a screen (pause menu) opened or closed. */
+	void RefreshInputMode();
 
 	UFUNCTION(BlueprintCallable, Category="Input")
 	void OpenKeyBindings();
@@ -90,8 +103,19 @@ public:
 	/** The key bindings panel while the screen is open. */
 	TSharedPtr<SKeyBindingsPanel> GetKeyBindingsPanel() const { return KeyBindingsPanel; }
 
-	/** A screen (inventory, key bindings) has the input: gameplay keys such as attacks are ignored. */
-	bool IsGameInputBlocked() const { return bInventoryOpened || IsKeyBindingsOpened(); }
+	/** A screen covers the game (inventory, lobby station, pause menu): the combat HUD, crosshair, interaction list and
+	 *  target outline hide (GameLoop R4, R17). */
+	bool IsScreenOpen() const;
+
+	/** IsScreenOpen changed; local player only. */
+	FOnScreenOpenChanged& GetScreenOpenChangedDelegate() { return ScreenOpenChanged; }
+
+	/** A screen opened / closed: input mode and the screen delegate (the screens' components call it). */
+	void RefreshScreens();
+
+	/** A screen (inventory, key bindings, pause menu, lobby station) has the input: gameplay keys such as attacks are
+	 *  ignored. */
+	bool IsGameInputBlocked() const;
 
 	/** Closes only the container part of the inventory screen. */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
@@ -264,7 +288,31 @@ private:
 	UPROPERTY(VisibleAnywhere, Category="Interaction")
 	TObjectPtr<ULevelPowerLinksComponent> PowerLinks;
 
+	/** Watching the players still alive after the own pawn died in a run (GameLoop R13). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<URunSpectatorComponent> Spectator;
+
+	/** The run's end screen (GameLoop R14, R15). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<URunOutcomeNoticeComponent> OutcomeNotice;
+
+	/** Leaving the shift (GameLoop R16). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<USurrenderComponent> Surrender;
+
+	/** Esc / Menu (GameLoop R17). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UPauseMenuComponent> PauseMenu;
+
+	/** The lobby station screen (GameLoop R3, R4). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<ULobbyStationScreenComponent> StationScreen;
+
 	TWeakObjectPtr<AItemsContainer> OpenedContainer;
 	bool bContainerOpened = false;
 	bool bInventoryOpened = false;
+	void UpdateScreenOpen();
+	/** IsScreenOpen as last broadcast. */
+	bool bScreenOpen = false;
+	FOnScreenOpenChanged ScreenOpenChanged;
 };

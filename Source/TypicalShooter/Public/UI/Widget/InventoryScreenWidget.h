@@ -48,6 +48,8 @@ protected:
 	virtual TSharedRef<SWidget> RebuildWidget() override;
 	virtual void HandlePawnChanged(APawn* Pawn) override;
 	virtual void HandleInventoryOpened(bool bOpened) override;
+	/** The screen shows by the inventory alone, not hidden by it like the combat HUD. */
+	virtual void HandleScreenOpen(bool bOpen) override {}
 
 private:
 	void MakeParts();

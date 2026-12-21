@@ -346,6 +346,8 @@ private:
 	TArray<FLevelParams> GetShuffledOptions() const;
 	/** Run level by 0-based index; nullptr without a run or past its end. */
 	const FRunLevel* GetRunLevel(int32 Index) const;
+	/** The first run's seed: Seed if set, else the travel URL's RunSeed (GameLoop R9), else random. */
+	int32 GetStartRunSeed() const;
 	/** Server, run start: the first run level's biome (by the run seed) and level. */
 	void StartRun();
 	/** Next level parameters per exit (main, then bonus): from the next run level, else GetShuffledOptions. */

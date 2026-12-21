@@ -27,6 +27,7 @@ class UGameplayEffect;
 class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
 class UHealthComponent;
+class UPlayerLifeComponent;
 class UMovementAttributeSet;
 class UMovementAttributesComponent;
 class UInteractionComponent;
@@ -117,6 +118,10 @@ protected:
 	/** Refills at zero for now: the player is immortal. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Health", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UHealthComponent> Health;
+
+	/** Death in a run (GameLoop R12); immortal unless the run makes it mortal. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Health", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UPlayerLifeComponent> Life;
 
 	/** Hit markers of this pawn's shots, shown by the crosshair (enemy tactics R26). */
 	UPROPERTY(VisibleAnywhere, Category ="Shooting", meta = (AllowPrivateAccess = "true"))

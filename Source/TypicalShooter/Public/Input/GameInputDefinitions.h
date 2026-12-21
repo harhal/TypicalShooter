@@ -30,6 +30,8 @@ enum class EGameInputContext : uint8
 	Inventory,
 	/** The pawn's attacks, sprint, reload. */
 	Attack,
+	/** While the pause menu or a lobby station screen is open; consumes its keys. */
+	Dialog,
 };
 
 struct FGameInputActionDef

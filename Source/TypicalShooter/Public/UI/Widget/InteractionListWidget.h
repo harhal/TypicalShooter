@@ -1,6 +1,6 @@
 // HUD list of interaction targets in reach (Docs/Features/Interaction.md, R5-R7): a drum of VisibleSlots rows laid out
 // by InteractionListLayout, read every frame from the owning pawn's UInteractionComponent. Nothing is shown while the
-// list is empty or the inventory screen is open. Base class of BP_InteractionHint.
+// list is empty or a screen (inventory, lobby station, pause menu) is open. Base class of BP_InteractionHint.
 
 #pragma once
 
@@ -53,6 +53,9 @@ public:
 
 	const TArray<TObjectPtr<UInteractionListRowWidget>>& GetRows() const { return RowWidgets; }
 
+	/** Some target is listed now. */
+	bool ShowsTargets() const { return bShowsTargets; }
+
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
@@ -67,7 +70,8 @@ private:
 	void CreateRows();
 	void Refresh();
 	UInteractionComponent* FindInteraction() const;
-	bool IsInventoryOpened() const;
+	/** A screen (inventory, lobby station, pause menu) covers the game: no targets listed. */
+	bool IsScreenOpen() const;
 	/** Where the frame goes, in this widget's space: round the rows at rest, as wide as the widest row. */
 	FSlateRect GetFrameRect() const;
 
