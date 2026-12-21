@@ -314,7 +314,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   scaling ranges use the `ULootSettings` curve (Project Settings → Game → Loot). `AItemsContainer` `LootTable` /
   `LootLevel` / `LootSeed` (0 = random) adds rolled items after its hand-made manifest. Threshold step GEs apply with
   `FPowerThresholdEffect::CharacterEffectLevel` (loot: the item level). Test content in `Content/Inventory/Loot`.
-- **Health**: `UHealthComponent` (`Shooting/HealthComponent.h`) on the player (`bRefillWhenDepleted`: immortal for now)
+- **Health**: `UHealthComponent` (`Shooting/HealthComponent.h`) on the player (`bRefillWhenDepleted`: immortal outside a run; in a run `UPlayerLifeComponent` makes the player mortal)
   and on enemies: sets `UHealthAttributeSet` health at BeginPlay, fires `GetDepletedDelegate()` once per depletion.
   `BP_HUD.HealthCounter` (`UHealthCounterWidget`) shows it.
 - **Enemies** (`Public|Private/Enemies/`, doc `Docs/Features/Enemies.md`): `AEnemyCharacter` (ASC, health, the same
@@ -440,6 +440,19 @@ feature's doc and updated as they change; finished features are merged into `mai
   room walls and doors held open: none), exits, mechanisms, shop offers.
   Progress mode `SetProgress` (any number of lamps, own blink, gold) draws the arena puzzle lamps. Tests
   `TypicalShooter.StateIndicators.*`, PIE `StateIndicators.Flow` (listen server + client).
+- **Game loop** (`Public|Private/GameLoop/`, `Meta/`, doc `Docs/Features/GameLoop.md`): `UGameLoopSettings` (Project
+  Settings → Game → Game Loop: `LobbyMap` = `Lvl_Lobby`, `RunMap` = `Lvl_Rooms`, `RunEndDelay`); `GameLoopRules::IsLobby`
+  (world = `LobbyMap`): no starting items, inventory or waves there. Lobby: `ALobbyStation` (kind → TRADE / CUSTOMIZE / TALK /
+  READ / REVIEW row, `ULobbyStationScreenComponent` on the controller shows `SStationScreen`), `ALobbyRunLift` (all players
+  inside for `DepartDelay` → `ServerTravel` `RunMap?RunSeed=N`, `RunTravel`). Run: `ALevelRoomsBuilder` takes the seed from
+  the travel options, the first biome by `RunLevels::PickFirstBiome`, calls `URunSession::BeginRun` (world subsystem: player
+  lives `UPlayerLifeComponent` mortal, all dead → Lost, `CompleteRun` → Won; then `ServerTravel` to the lobby after
+  `RunEndDelay`; without `LobbyMap` the run restarts in place — tests of that use `Tests/GameLoopNoLobbyScope.h`). Cvar
+  `TypicalShooter.GameLoop.PlayersMortal 0` keeps players immortal (PIE tests with fights: `Tests/PlayerMortalityTestGuard.h`).
+  Controller components: `URunSpectatorComponent` (the dead watch the living), `URunOutcomeNoticeComponent` (`SRunEndScreen`),
+  `USurrenderComponent` (F10 / Menu → `SSurrenderDialog`, `IMC_Dialog`). Meta progress: `UMetaProgressSubsystem` +
+  `UMetaProgressSaveGame` (slot `MetaProgress`). Content: `-run=ApplyGameLoopContent` (lobby map made once; `GameDefaultMap`
+  set by hand).
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`
   (`DA_Run_Default`: 6 `FRunLevel`s = weighted biomes + level 1-100 + `LayoutProfile`; `RunLevels::Validate / PickBiomes`). With
   `ALevelRoomsBuilder::Run` set the builder starts on the first run level, exits lead to different biomes of the next
@@ -631,4 +644,9 @@ rotation; overlay in the viewport); `ULevelStructureTile` = a rigid template of 
 arenas / corridors after the cores (`LevelRoomStructures`); grey example `DA_Structure_LaserProps` (emitter + catcher props).
 The laser's behaviour (hazard / puzzle / power) is deferred.
 
-Game design (roguelike arena loop) has not been started.
+The game loop (`Docs/Features/GameLoop.md`, branch `feature/game-loop`): the game starts in `Lvl_Lobby` (grey box, stations
+with "coming soon" screens, meta shop with the saved meta currency, contracts board), the run lift takes all players to
+`Lvl_Rooms` with a new run seed (first level = a tier-1 biome), players are mortal in a run (spectate the living, leave the
+shift with F10 / Menu), the run's outcome (all down = overtime clause, finale won = contract terms amended) brings everyone
+back to the lobby; covered by `TypicalShooter.GameLoop.Flow` and `.NetFlow` (listen server + client). Purchases, meta
+currency rewards, customization, NPCs, documents, real contracts and limited respawns are open.
