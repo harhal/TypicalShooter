@@ -29,4 +29,7 @@ namespace RunLevels
 	 */
 	TYPICALSHOOTER_API TArray<const ULevelBiome*> PickUnvisited(const FRunLevel& Level, int32 Count, const TArray<const ULevelBiome*>& Visited,
 		FRandomStream& Stream);
+
+	/** The first run level's biome for RunSeed, by weight (GameLoop R10); nullptr if First has none. */
+	TYPICALSHOOTER_API const ULevelBiome* PickFirstBiome(const FRunLevel& First, int32 RunSeed);
 }

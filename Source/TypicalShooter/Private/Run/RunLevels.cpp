@@ -1,5 +1,6 @@
 #include "Run/RunLevels.h"
 
+#include "LevelGen/LevelSeeds.h"
 #include "Loot/LootRandom.h"
 #include "Run/RunDefinition.h"
 
@@ -101,4 +102,11 @@ TArray<const ULevelBiome*> RunLevels::PickUnvisited(const FRunLevel& Level, cons
 		Result.Add(Pool.IsEmpty() ? nullptr : RunLevelsPrivate::TakeWeighted(Pool, Stream));
 	}
 	return Result;
+}
+
+const ULevelBiome* RunLevels::PickFirstBiome(const FRunLevel& First, const int32 RunSeed)
+{
+	FRandomStream Random = LevelSeeds::MakeStream(RunSeed, TEXT("RunFirstBiome"));
+	const TArray<const ULevelBiome*> Picked = PickBiomes(First, 1, Random);
+	return Picked.IsEmpty() ? nullptr : Picked[0];
 }

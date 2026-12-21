@@ -14,6 +14,8 @@
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
+#include "Run/RunTravel.h"
+#include "GameFramework/GameModeBase.h"
 #include "TypicalShooter.h"
 
 const FRunLevel* ALevelRoomsBuilder::GetRunLevel(const int32 Index) const
@@ -23,6 +25,17 @@ const FRunLevel* ALevelRoomsBuilder::GetRunLevel(const int32 Index) const
 		return &Run->Finale;
 	}
 	return Run && Run->Levels.IsValidIndex(Index) ? &Run->Levels[Index] : nullptr;
+}
+
+int32 ALevelRoomsBuilder::GetStartRunSeed() const
+{
+	if (Seed != 0)
+	{
+		return Seed;
+	}
+	const AGameModeBase* GameMode = GetWorld() ? GetWorld()->GetAuthGameMode() : nullptr;
+	const int32 TravelSeed = GameMode ? RunTravel::ParseRunSeed(GameMode->OptionsString) : 0;
+	return TravelSeed != 0 ? TravelSeed : FMath::Max(1, FMath::Rand());
 }
 
 void ALevelRoomsBuilder::StartRun()
@@ -36,11 +49,9 @@ void ALevelRoomsBuilder::StartRun()
 	{
 		return;
 	}
-	FRandomStream Random = LevelSeeds::MakeStream(RunSeed, TEXT("RunFirstBiome"));
-	const TArray<const ULevelBiome*> Picked = RunLevels::PickBiomes(*First, 1, Random);
-	if (!Picked.IsEmpty())
+	if (const ULevelBiome* Picked = RunLevels::PickFirstBiome(*First, RunSeed))
 	{
-		Biome = Picked[0];
+		Biome = Picked;
 	}
 	VisitedBiomes = {Biome};
 	DifficultyLevel = First->Level;

@@ -66,7 +66,7 @@
 ## План итераций
 - [x] 1. Мета-прогресс: сохранение с валютой, подсистема загрузки / записи (R6) — тесты:
   `TypicalShooter.GameLoop.MetaProgress.SaveLoad`, `.DefaultsWithoutSave`
-- [ ] 2. Сид забега из параметров перехода; первый уровень — первый ярус (R9, R10) — тесты:
+- [x] 2. Сид забега из параметров перехода; первый уровень — первый ярус (R9, R10) — тесты:
   `TypicalShooter.GameLoop.Run.SeedFromOptions`, `.FirstLevelTierOne`
 - [ ] 3. Смерть игрока в забеге: здоровье без восполнения, состояние «погиб» (R12) — тест:
   `TypicalShooter.GameLoop.Death.PlayerDies`
@@ -92,12 +92,17 @@
 - **Мета-прогресс** (`Meta/`): `UMetaProgressSaveGame` (мета-валюта) в слоте `MetaProgress` (пользователь 0, локально у
   каждого игрока). `UMetaProgressSubsystem` (подсистема экземпляра игры) загружает слот при запуске; `AddMetaCurrency`
   (не ниже 0) сразу сохраняет и шлёт `GetChangedDelegate()`; `Get(WorldContext)` — подсистема текущей игры.
+- **Старт забега** (`Run/RunTravel.h`): сид едет в URL перехода (`Lvl_Rooms?RunSeed=N`, `MakeRunURL` / `ParseRunSeed`).
+  `ALevelRoomsBuilder::GetStartRunSeed`: свой `Seed`, иначе `RunSeed` из `OptionsString` режима игры, иначе случайный.
+  Биом первого уровня — `RunLevels::PickFirstBiome(первая запись забега, сид)`.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
 
 ## Тесты
 - `TypicalShooter.GameLoop.MetaProgress.*` — сохранение и загрузка мета-валюты (тестовый слот, удаляется после теста).
+- `TypicalShooter.GameLoop.Run.SeedFromOptions` (разбор сида), `.FirstLevelTierOne` (`DA_Run_Default`: 400 сидов дают
+  ровно 4 биома первого яруса).
 
 ## Ограничения и грабли
 

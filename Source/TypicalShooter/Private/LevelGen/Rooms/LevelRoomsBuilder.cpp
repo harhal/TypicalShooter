@@ -63,7 +63,7 @@ void ALevelRoomsBuilder::BeginPlay()
 	Super::BeginPlay();
 	if (bGenerateOnBeginPlay && HasAuthority())
 	{
-		RunSeed = Seed != 0 ? Seed : FMath::Max(1, FMath::Rand());
+		RunSeed = GetStartRunSeed();
 		LevelNumber = 0;
 		StartRun();
 		GenerateAndBuild(RunSeed);
