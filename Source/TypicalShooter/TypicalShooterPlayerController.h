@@ -18,6 +18,7 @@ class ULevelPowerLinksComponent;
 class URunSpectatorComponent;
 class URunOutcomeNoticeComponent;
 class USurrenderComponent;
+class ULobbyStationScreenComponent;
 class SKeyBindingsPanel;
 class SWidget;
 
@@ -280,6 +281,10 @@ private:
 	/** Leaving the shift (GameLoop R16). */
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<USurrenderComponent> Surrender;
+
+	/** The lobby station screen (GameLoop R3, R4). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<ULobbyStationScreenComponent> StationScreen;
 
 	TWeakObjectPtr<AItemsContainer> OpenedContainer;
 	bool bContainerOpened = false;

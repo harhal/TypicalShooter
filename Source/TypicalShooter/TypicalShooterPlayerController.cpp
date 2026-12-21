@@ -23,6 +23,8 @@
 #include "GameLoop/RunOutcomeNoticeComponent.h"
 #include "GameLoop/SurrenderComponent.h"
 #include "GameLoop/GameLoopRules.h"
+#include "GameLoop/LobbyStation.h"
+#include "GameLoop/LobbyStationScreenComponent.h"
 
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
@@ -31,6 +33,7 @@ ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 	Spectator = CreateDefaultSubobject<URunSpectatorComponent>(TEXT("Spectator"));
 	OutcomeNotice = CreateDefaultSubobject<URunOutcomeNoticeComponent>(TEXT("Outcome Notice"));
 	Surrender = CreateDefaultSubobject<USurrenderComponent>(TEXT("Surrender"));
+	StationScreen = CreateDefaultSubobject<ULobbyStationScreenComponent>(TEXT("Station Screen"));
 }
 
 void ATypicalShooterPlayerController::BeginPlay()
@@ -242,6 +245,10 @@ void ATypicalShooterPlayerController::BindSurrenderInput(UEnhancedInputComponent
 			Input.BindAction(Action, ETriggerEvent::Started, Surrender.Get(), Binding.Value);
 		}
 	}
+	if (const UInputAction* Cancel = GameInput::LoadAction(TEXT("IA_DialogCancel")))
+	{
+		Input.BindAction(Cancel, ETriggerEvent::Started, StationScreen.Get(), &ULobbyStationScreenComponent::Close);
+	}
 }
 
 void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)
@@ -361,6 +368,11 @@ void ATypicalShooterPlayerController::UpdateInteractionHighlight()
 
 void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 {
+	if (StationScreen->IsOpen())
+	{
+		StationScreen->Close();
+		return;
+	}
 	if (bContainerOpened)
 	{
 		return;
@@ -388,6 +400,10 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		UpdateNavigableContainers();
 		UE_LOG(LogTypicalShooter, Log, TEXT("Opened items container %s"), *Container->GetName());
 		OpenedItemsContainerChanged.Broadcast(Container);
+	}
+	else if (ALobbyStation* Station = Cast<ALobbyStation>(Target))
+	{
+		StationScreen->Open(Station);
 	}
 }
 

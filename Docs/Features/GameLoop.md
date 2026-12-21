@@ -80,7 +80,7 @@
   `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath`, `.CancelKeepsPlaying`
 - [x] 8. Режим лобби: без атак, инвентаря и волн (R2) — тест: `TypicalShooter.GameLoop.Lobby.Rules`
 - [x] 9. Станции лобби: виды, действия в списке целей, имена (R3) — тест: `TypicalShooter.GameLoop.Lobby.StationLabels`
-- [ ] 10. Экран станции: заглушка «Скоро», магазин с валютой, доска с основным контрактом (R4, R5, R7) — тесты:
+- [x] 10. Экран станции: заглушка «Скоро», магазин с валютой, доска с основным контрактом (R4, R5, R7) — тесты:
   `TypicalShooter.GameLoop.UI.StationScreen`, `.ShopShowsCurrency`, `.ContractsBoard`
 - [ ] 11. Лифт старта забега: ждёт всех игроков, переход с новым сидом (R8) — тест:
   `TypicalShooter.GameLoop.Lobby.RunLiftWaitsForAll`
@@ -129,6 +129,12 @@
   `Kind` (`ELobbyStationKind`: MetaShop / Wardrobe / Npc / Archive / Contracts) задаёт действие строки списка
   (`EInteractionType` Trade / Customize / Talk / Read / Review — дописаны в конец перечисления) и имя по умолчанию
   (Meta shop / Wardrobe / Colleague / Archive / Contracts); `DisplayName` его заменяет.
+- **Экран станции** (`GameLoop/LobbyStationScreenComponent` у контроллера, `UI/Slate/StationScreen`): E / X на станции
+  (`PrimaryInteract`) открывает на своей машине рамку с именем станции и строками `StationScreenTexts::Lines`: магазин —
+  «CREDITS: N» (мета-валюта из `UMetaProgressSubsystem`) и «NOTHING TO BUY YET», доска — основной контракт «MAIN: COMPLETE
+  A RUN AND GET THE CONTRACT TERMS AMENDED», остальные — «COMING SOON». Пока экран открыт, добавлен `IMC_Dialog`:
+  `IA_DialogCancel` (B / правая кнопка) закрывает, E / X тоже; компонент тикает, пока открыт, и закрывает экран, когда
+  пешка дальше `ALobbyStation::GetReach()` (сфера + `ReachTolerance`). Двигаться при открытом экране можно.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -148,6 +154,8 @@ _Заполняется по ходу итераций._
 - `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath` / `.CancelKeepsPlaying` / `.OnlyInRun`.
 - `TypicalShooter.GameLoop.Lobby.Rules` — что разрешено в лобби и вне его.
 - `TypicalShooter.GameLoop.Lobby.StationLabels` — строки списка целей у станций каждого вида и с заданным именем.
+- `TypicalShooter.GameLoop.UI.StationScreen` (тексты-заглушки, открытие / закрытие по радиусу), `.ShopShowsCurrency`,
+  `.ContractsBoard`.
 
 ## Ограничения и грабли
 
