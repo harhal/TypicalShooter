@@ -23,6 +23,7 @@
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Run/RunDefinition.h"
+#include "Tests/GameLoopNoLobbyScope.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildFirstLevelTest, "TypicalShooter.Run.Build.FirstLevelFromRun", RunBuildTest::Flags)
 bool FRunBuildFirstLevelTest::RunTest(const FString& Parameters)
@@ -193,6 +194,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildCompletesTest, "TypicalShooter.Run.Bui
 bool FRunBuildCompletesTest::RunTest(const FString& Parameters)
 {
 	using namespace RunBuildTest;
+	// Without a lobby (GameLoop): the run restarts in place.
+	const GameLoopTest::FNoLobbyScope NoLobby;
 	ShootingTest::FWorldFixture Fixture(true);
 	const FRun Run;
 	ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, 7);

@@ -1,0 +1,255 @@
+// End-to-end check of the game loop in Play In Editor (GameLoop iteration 12): PIE starts in Lvl_Lobby (no starting
+// items, the inventory stays shut), E at the contracts board shows the main contract and right mouse closes it, the
+// run lift takes the player to Lvl_Rooms with a run seed (the starting items are back), leaving the shift (F10, Enter)
+// ends the run and the player is back in the lobby after RunEndDelay. In a rendering editor it saves
+// Saved/Screenshots/WindowsEditor/GameLoopFlow_Lobby.png, GameLoopFlow_Station.png and GameLoopFlow_RunEnd.png. Loads
+// Lvl_FirstPerson back at the end.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "GameLoop/ApplyGameLoopContentCommandlet.h"
+#include "GameLoop/GameLoopRules.h"
+#include "GameLoop/GameLoopSettings.h"
+#include "GameLoop/LobbyRunLift.h"
+#include "GameLoop/LobbyStation.h"
+#include "GameLoop/LobbyStationScreenComponent.h"
+#include "GameLoop/RunOutcomeNoticeComponent.h"
+#include "GameLoop/RunSession.h"
+#include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
+#include "InputKeyEventArgs.h"
+#include "InventoryComponent.h"
+#include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "Tests/AutomationCommon.h"
+#include "Tests/AutomationEditorCommon.h"
+#include "Tests/PIETestWorld.h"
+#include "TypicalShooterPlayerController.h"
+#include "UI/Slate/StationScreen.h"
+#include "UnrealClient.h"
+
+namespace GameLoopFlowTest
+{
+	const TCHAR* DefaultMap = TEXT("/Game/FirstPerson/Lvl_FirstPerson");
+
+	struct FState
+	{
+		TWeakObjectPtr<UWorld> World;
+		TWeakObjectPtr<APlayerController> Controller;
+		TWeakObjectPtr<APawn> Player;
+		TWeakObjectPtr<ALobbyStation> Board;
+		double StepStarted = 0.0;
+		bool bFailed = false;
+
+		bool Resolve()
+		{
+			World = PIETestWorld::FindAuthority();
+			if (!World.IsValid())
+			{
+				return false;
+			}
+			PIETestWorld::RemoveOtherPlayerPawns(*World);
+			Controller = World->GetFirstPlayerController();
+			Player = Controller.IsValid() ? Controller->GetPawn() : nullptr;
+			return Player.IsValid() && Player->HasActorBegunPlay();
+		}
+
+		bool InLobby()
+		{
+			return Resolve() && GameLoopRules::IsLobby(World.Get());
+		}
+
+		int32 CountItems() const
+		{
+			const UInventoryComponent* Inventory = Player.IsValid() ? Player->FindComponentByClass<UInventoryComponent>() : nullptr;
+			return Inventory ? Inventory->GetPlacedItems().Num() : INDEX_NONE;
+		}
+
+		template <typename T>
+		T* FindActor() const
+		{
+			for (TActorIterator<T> It(World.Get()); It; ++It)
+			{
+				return *It;
+			}
+			return nullptr;
+		}
+
+		bool FindBoard()
+		{
+			for (TActorIterator<ALobbyStation> It(World.Get()); It; ++It)
+			{
+				if (It->Kind == ELobbyStationKind::Contracts)
+				{
+					Board = *It;
+				}
+			}
+			return Board.IsValid();
+		}
+
+		/** The player 2 m in front of the board, looking at it. */
+		bool StandBeforeBoard() const
+		{
+			const FVector Forward = Board->GetActorForwardVector().GetSafeNormal2D();
+			const FVector Spot = Board->GetActorLocation() + Forward * 200.f + FVector(0.f, 0.f, 50.f);
+			const FRotator Facing = (-Forward).Rotation();
+			Controller->SetControlRotation(Facing);
+			return Player->TeleportTo(Spot, Facing);
+		}
+
+		ULobbyStationScreenComponent* GetStationScreen() const { return ULobbyStationScreenComponent::Find(Controller.Get()); }
+
+		void Press(const FKey& Key) const
+		{
+			UGameViewportClient* ViewportClient = World.IsValid() ? World->GetGameViewport() : nullptr;
+			if (ViewportClient)
+			{
+				const FInputDeviceId Device = IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+				ViewportClient->InputKey(FInputKeyEventArgs(ViewportClient->Viewport, Device, Key, IE_Pressed, FPlatformTime::Cycles64()));
+				ViewportClient->InputKey(FInputKeyEventArgs(ViewportClient->Viewport, Device, Key, IE_Released, FPlatformTime::Cycles64()));
+			}
+		}
+
+		bool InRun()
+		{
+			if (!Resolve() || GameLoopRules::IsLobby(World.Get()))
+			{
+				return false;
+			}
+			const ALevelRoomsBuilder* Builder = FindActor<ALevelRoomsBuilder>();
+			return Builder && Builder->Run && Builder->GetRunLevelNumber() == 1 && Builder->GetPieces().Num() > 0;
+		}
+	};
+
+	void WaitUntil(FAutomationTestBase* Test, const TSharedRef<FState>& State, const FString& What, const double Timeout,
+		TFunction<bool()> Condition)
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([Test, State, What, Timeout, Condition = MoveTemp(Condition)]()
+		{
+			if (State->bFailed)
+			{
+				return true;
+			}
+			const double Now = FPlatformTime::Seconds();
+			State->StepStarted = State->StepStarted == 0.0 ? Now : State->StepStarted;
+			if (Condition())
+			{
+				Test->AddInfo(FString::Printf(TEXT("%s (%.1f s)"), *What, Now - State->StepStarted));
+				State->StepStarted = 0.0;
+				return true;
+			}
+			if (Now - State->StepStarted > Timeout)
+			{
+				Test->AddError(FString::Printf(TEXT("Not within %.0f s: %s"), Timeout, *What));
+				State->bFailed = true;
+				return true;
+			}
+			return false;
+		}));
+	}
+
+	void Screenshot(const TSharedRef<FState>& State, const TCHAR* Name)
+	{
+		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State, Name]()
+		{
+			if (!State->bFailed && FApp::CanEverRender())
+			{
+				FScreenshotRequest::RequestScreenshot(Name, true, false);
+			}
+		}, 0.5f));
+		ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopFlowTest, "TypicalShooter.GameLoop.Flow", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FGameLoopFlowTest::RunTest(const FString& Parameters)
+{
+	using namespace GameLoopFlowTest;
+	if (!TestEqual(TEXT("Lvl_Lobby is the lobby (-run=ApplyGameLoopContent)"), GetDefault<UGameLoopSettings>()->GetLobbyURL(),
+		FString(GameLoopContent::LobbyMapPath)))
+	{
+		return false;
+	}
+	const TSharedRef<FState> State = MakeShared<FState>();
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(GameLoopContent::LobbyMapPath));
+	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+
+	WaitUntil(this, State, TEXT("PIE starts in the lobby"), 20.0, [State]() { return State->InLobby(); });
+	WaitUntil(this, State, TEXT("No starting items in the lobby"), 1.0, [State]() { return State->CountItems() == 0; });
+	WaitUntil(this, State, TEXT("The lobby has its contracts board and run lift"), 1.0, [State]()
+	{
+		return State->FindBoard() && State->FindActor<ALobbyRunLift>() != nullptr;
+	});
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.f));
+	Screenshot(State, TEXT("GameLoopFlow_Lobby"));
+
+	WaitUntil(this, State, TEXT("Tab keeps the inventory shut in the lobby"), 1.0, [State]()
+	{
+		State->Press(EKeys::Tab);
+		const ATypicalShooterPlayerController* Controller = Cast<ATypicalShooterPlayerController>(State->Controller.Get());
+		return Controller && !Controller->IsInventoryOpened();
+	});
+	WaitUntil(this, State, TEXT("The player stands before the contracts board"), 1.0, [State]() { return State->StandBeforeBoard(); });
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	WaitUntil(this, State, TEXT("E opens the board: the main contract"), 3.0, [State]()
+	{
+		const ULobbyStationScreenComponent* Screens = State->GetStationScreen();
+		if (Screens && !Screens->IsOpen())
+		{
+			State->Press(EKeys::E);
+		}
+		const TSharedPtr<SStationScreen> Screen = Screens ? Screens->GetScreen() : nullptr;
+		return Screen.IsValid() && Screen->GetLines().ContainsByPredicate([](const FText& Line)
+		{
+			return Line.EqualTo(StationScreenTexts::MainContract());
+		});
+	});
+	Screenshot(State, TEXT("GameLoopFlow_Station"));
+	WaitUntil(this, State, TEXT("Right mouse closes the board"), 1.0, [State]()
+	{
+		State->Press(EKeys::RightMouseButton);
+		return !State->GetStationScreen()->IsOpen();
+	});
+
+	WaitUntil(this, State, TEXT("The player steps into the run lift"), 1.0, [State]()
+	{
+		const ALobbyRunLift* Lift = State->FindActor<ALobbyRunLift>();
+		return Lift && State->Player->TeleportTo(Lift->GetActorLocation(), State->Player->GetActorRotation());
+	});
+	WaitUntil(this, State, TEXT("The lift takes the player to the run's first level"), 30.0, [State]() { return State->InRun(); });
+	WaitUntil(this, State, TEXT("A run seed from the lift's travel"), 1.0, [State]()
+	{
+		const ALevelRoomsBuilder* Builder = State->FindActor<ALevelRoomsBuilder>();
+		return Builder && Builder->GetRunSeed() != 0;
+	});
+	WaitUntil(this, State, TEXT("The starting items are back in the run"), 3.0, [State]() { return State->CountItems() > 0; });
+
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
+	WaitUntil(this, State, TEXT("F10, Enter: the player leaves the shift"), 3.0, [State]()
+	{
+		State->Press(EKeys::F10);
+		State->Press(EKeys::Enter);
+		const URunSession* Session = State->World.IsValid() ? State->World->GetSubsystem<URunSession>() : nullptr;
+		return Session && Session->GetOutcome() == ERunOutcome::Lost;
+	});
+	WaitUntil(this, State, TEXT("The run end screen shows the overtime clause"), 2.0, [State]()
+	{
+		const URunOutcomeNoticeComponent* Notice = URunOutcomeNoticeComponent::Find(State->Controller.Get());
+		return Notice && Notice->GetOutcome() == ERunOutcome::Lost && Notice->IsScreenShown();
+	});
+	Screenshot(State, TEXT("GameLoopFlow_RunEnd"));
+	WaitUntil(this, State, TEXT("Back in the lobby after RunEndDelay"), 30.0, [State]() { return State->InLobby(); });
+	WaitUntil(this, State, TEXT("No starting items in the lobby again"), 2.0, [State]() { return State->CountItems() == 0; });
+
+	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
+	return true;
+}
+
+#endif

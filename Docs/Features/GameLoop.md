@@ -84,7 +84,7 @@
   `TypicalShooter.GameLoop.UI.StationScreen`, `.ShopShowsCurrency`, `.ContractsBoard`
 - [x] 11. Лифт старта забега: ждёт всех игроков, переход с новым сидом (R8) — тест:
   `TypicalShooter.GameLoop.Lobby.RunLiftWaitsForAll`
-- [ ] 12. Контент: `Lvl_Lobby` коммандлетом, карта по умолчанию (R1) — PIE `TypicalShooter.GameLoop.Flow`
+- [x] 12. Контент: `Lvl_Lobby` коммандлетом, карта по умолчанию (R1) — PIE `TypicalShooter.GameLoop.Flow`
   (лобби → станция → лифт → `Lvl_Rooms` → смерть → лобби), скриншот `GameLoopFlow_Lobby.png`
 - [ ] 13. Документация: статус, CLAUDE.md, сетевая проверка цикла (listen server + клиент)
 
@@ -141,7 +141,13 @@
   случайным сидом (`RunTravel::MakeRunURL`). Без `RunMap` лифт пишет предупреждение и стоит.
 
 ## Настройка контента
-_Заполняется по ходу итераций._
+- `UnrealEditor-Cmd <uproject> -run=ApplyGameLoopContent -unattended -nopause` создаёт `/Game/GameLoop/Lvl_Lobby` **один
+  раз** (окружение, серая плита 30 × 30 м, пять станций дугой в 8 м перед точкой старта, лифт забега позади; дальше
+  карта наполняется руками, повторный запуск её не трогает) и пишет в `DefaultGame.ini` `LobbyMap` = `Lvl_Lobby`, `RunMap`
+  = `/Game/LevelGen/Lvl_Rooms`.
+- `GameDefaultMap` = `Lvl_Lobby` поставлен в `DefaultEngine.ini` руками (запись секции из кода переписывает её целиком);
+  карта при запуске редактора осталась `Lvl_FirstPerson`.
+- Тесты забега без лобби (новый забег на месте) очищают `LobbyMap` на время теста: `Tests/GameLoopNoLobbyScope.h`.
 
 ## Тесты
 - `TypicalShooter.GameLoop.MetaProgress.*` — сохранение и загрузка мета-валюты (тестовый слот, удаляется после теста).
@@ -162,8 +168,14 @@ _Заполняется по ходу итераций._
   `.ContractsBoard`.
 - `TypicalShooter.GameLoop.Lobby.RunLiftWaitsForAll` (двое игроков: ждёт обоих, выход отменяет, переход один раз с сидом),
   `.RunLiftNeedsRunMap`.
+- `TypicalShooter.GameLoop.Flow` (PIE, `Lvl_Lobby`): без стартовых предметов, Tab не открывает инвентарь, E у доски —
+  основной контракт, правая кнопка закрывает, лифт → `Lvl_Rooms?RunSeed=N` (первый уровень, стартовые предметы), F10 +
+  Enter → поражение и экран конца → лобби через `RunEndDelay`. В рендерящем редакторе — `GameLoopFlow_Lobby.png`,
+  `_Station.png`, `_RunEnd.png`.
 
 ## Ограничения и грабли
+- В лобби персонаж держит модель оружия шаблона (атак нет — нет приёмников), так нарисованы руки от первого лица.
+- Экран станции не останавливает движение и не скрывает список целей.
 
 ## Открытые задачи
 - [ ] Покупки за мета-валюту и её начисление за забег.
