@@ -15,8 +15,8 @@
 
 namespace BiomeContentFinaleImpl
 {
-	const TCHAR* ProfilePath = TEXT("/Game/LevelGen/Run/DA_Layout_Finale");
-	const TCHAR* BossStubPath = TEXT("/Game/LevelGen/Test/BP_Boss.BP_Boss_C");
+	const TCHAR* ProfilePath = TEXT("/Game/Levels/Runs/Common/Common/Common/DA_Layout_Finale");
+	const TCHAR* BossStubPath = TEXT("/Game/Enemies/Blueprints/Common/Test/Common/BP_Boss.BP_Boss_C");
 	const TCHAR* BossName = TEXT("BP_Boss_Finale");
 	/** The finale boss stub: BP_Boss with this much more health. */
 	constexpr float BossHealthScale = 3.f;
@@ -35,10 +35,10 @@ namespace BiomeContentFinaleImpl
 		return Profile;
 	}
 
-	/** The finale boss next to its biome; made now: stronger than the stub and put into the biome's lift style. */
+	/** The finale boss in the finale's enemy folder; made now: stronger than the stub and put into the biome's lift style. */
 	void MakeBoss(const ULevelBiome& Boardroom)
 	{
-		const FString Folder = FPackageName::GetLongPackagePath(Boardroom.GetPackage()->GetName());
+		const FString Folder = ContentLayout::GetFolder(ContentLayout::Enemies, TEXT("Blueprints"), BiomeContent::GetBiomeScope(RunBiomeCatalogue::GetFinale()));
 		if (FPackageName::DoesPackageExist(Folder / BossName))
 		{
 			return;

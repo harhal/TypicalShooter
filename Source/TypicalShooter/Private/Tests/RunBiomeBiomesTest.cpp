@@ -48,8 +48,7 @@ namespace RunBiomeBiomesTest
 
 	void CheckTheme(FAutomationTestBase& Test, const FBiome& Biome, const ULevelTheme* Theme)
 	{
-		const FString Folder = BiomeContent::GetBiomeFolder(Biome);
-		if (!Test.TestTrue(Biome.Name + TEXT(": theme in its folder"), Theme && Theme->GetPackage()->GetName() == Folder / (TEXT("DA_Theme_") + Biome.Name)))
+		if (!Test.TestTrue(Biome.Name + TEXT(": theme in its scope"), Theme && Theme->GetPackage()->GetName() == BiomeContent::GetBiomeAssetPath(Biome, TEXT("DA_Theme_") + Biome.Name)))
 		{
 			return;
 		}
@@ -58,7 +57,7 @@ namespace RunBiomeBiomesTest
 		Test.TestEqual(Biome.Name + TEXT(": light tint"), Theme->LightTint, Biome.LightTint);
 		const UMaterialInstanceConstant* Surface = Cast<UMaterialInstanceConstant>(Theme->ThemeMaterial.LoadSynchronous());
 		Test.TestTrue(Biome.Name + TEXT(": surface material"), Surface
-			&& Surface->GetPackage()->GetName() == Folder / TEXT("Materials") / (TEXT("MI_") + Biome.Name + TEXT("_Surface"))
+			&& Surface->GetPackage()->GetName() == BiomeContent::GetBiomeAssetPath(Biome, TEXT("MI_") + Biome.Name + TEXT("_Surface"))
 			&& Surface->Parent && Surface->Parent->GetName() == TEXT("M_LevelTheme"));
 		CheckNoErrors(Test, Biome.Name + TEXT(" theme"), LevelTileValidation::CheckTheme(*Theme));
 	}

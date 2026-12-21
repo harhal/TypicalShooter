@@ -38,5 +38,5 @@ public:
 
 	/** Tiles the tile editors start from: parents of new prefabs, the set a style is previewed with. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tiles")
-	TSoftObjectPtr<ULevelTileSet> TemplateTileSet = TSoftObjectPtr<ULevelTileSet>(FSoftObjectPath(TEXT("/Game/LevelGen/Tiles/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms")));
+	TSoftObjectPtr<ULevelTileSet> TemplateTileSet = TSoftObjectPtr<ULevelTileSet>(FSoftObjectPath(TEXT("/Game/Levels/TileSets/Common/Common/Common/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms")));
 };

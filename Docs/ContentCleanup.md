@@ -21,7 +21,7 @@
 - Трущобы ([SlumsBiome](Features/SlumsBiome.md)): генератор `Private/LevelGen/Slums/` (`-SlumsOnly`), тесты
   `LevelTiles.SlumsSetValid` / `SlumsThemeValid` / `SlumsCores` / `SlumsWorkshopFlow`, `Lvl_SlumsWorkshop`, набор, тема,
   ядра и тайлы `/Game/LevelGen/Slums` и неиспользуемая часть `PA_UrbanCity`.
-  **Оставлено:** 10 префабов `/Game/LevelGen/Slums/Prefabs/BP_Slums_*` — родители префабов стиля коридора биома забега
+  **Оставлено:** 10 префабов `BP_Slums_*` (с 2026-12-21 — `/Game/Levels/Prefabs/Common/Common/Common`) — родители префабов стиля коридора биома забега
   `RoomStyles/Corridors/Slums`, — и 49 ассетов `PA_UrbanCity`, на которые они ссылаются. Генератора у них больше нет:
   правятся вручную.
 

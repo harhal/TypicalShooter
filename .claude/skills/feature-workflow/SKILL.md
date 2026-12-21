@@ -56,6 +56,7 @@ For each unchecked plan item:
    - short functions (≈ ≤ 40 lines), named helpers instead of long inline blocks;
    - tests in their own file per area (`Private/Tests/<Area>Tests.cpp`), shared setup in fixtures;
    - no speculative code for later iterations.
+   New assets go where `Docs/ContentLayout.md` says (generators: `ContentLayout::GetLevelsPath` / `GetGreyPath`).
 3. **Verify**: build (or Live Coding), run the whole `TypicalShooter.` + `HarhalHexagonalGrid.` suites.
    Never weaken a failing test.
 4. **Update the doc in the same commit**: tick the plan item, adjust "Как устроено" / "Тесты" /
@@ -76,6 +77,10 @@ Keep each diff readable on its own: no drive-by reformatting, no mixing refactor
 1. All plan items ticked (or moved to "Открытые задачи" with the user's agreement); requirements reflect
    what was actually built; status in the doc and README table updated; full test suites green.
    Update CLAUDE.md "Current state" if the feature changes it.
+   **Update `Docs/ContentLayout.md`** (the Content folder layout) together with the other docs, before the PR: every asset
+   the feature added or moved is in its place by the rule there (`/Game/<Domain>/<Type>/<Tier|Common>/<Biome|Common>/<Room|Common>`);
+   new types / domains / examples go into its tables, its "Сверено с контентом" date is today. Check with
+   `git diff main...HEAD --name-only -- Content` that nothing landed outside the layout.
 2. Show the user a summary: `git log main..HEAD --oneline` and `git diff main...HEAD --stat`.
    **Ask for confirmation before merging and before any push.**
 3. Merge, keeping the iteration history:

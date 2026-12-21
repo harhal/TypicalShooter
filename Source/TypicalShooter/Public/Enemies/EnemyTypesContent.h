@@ -13,9 +13,9 @@ struct FEnemyWave;
 namespace EnemyTypesContent
 {
 	/** Blueprint folder of the enemies (BP_Enemy = the shooter). */
-	inline constexpr const TCHAR* Folder = TEXT("/Game/Enemies/Blueprints");
+	inline constexpr const TCHAR* Folder = TEXT("/Game/Enemies/Blueprints/Common/Common/Common");
 
-	inline constexpr const TCHAR* ShooterPath = TEXT("/Game/Enemies/Blueprints/BP_Enemy.BP_Enemy_C");
+	inline constexpr const TCHAR* ShooterPath = TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C");
 
 	/** Type names: BP_Enemy_<Name>. */
 	inline constexpr const TCHAR* CyberDog = TEXT("CyberDog");

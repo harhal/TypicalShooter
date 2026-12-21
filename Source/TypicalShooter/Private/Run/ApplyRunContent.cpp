@@ -30,7 +30,7 @@
 
 namespace RunContentImpl
 {
-	const TCHAR* EnemyClass = TEXT("/Game/Enemies/Blueprints/BP_Enemy.BP_Enemy_C");
+	const TCHAR* EnemyClass = TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C");
 	/** Scalar parameters of M_LevelTheme: 0 = base colour, 1 = accent colour; brightness of the colour. */
 	const FName AccentShare(TEXT("Theme.AccentShare"));
 	const FName Shade(TEXT("Theme.Shade"));
@@ -39,7 +39,7 @@ namespace RunContentImpl
 
 	FString AssetPath(const TCHAR* Name)
 	{
-		return FString::Printf(TEXT("%s/Run/%s"), LevelGenContent::Root, Name);
+		return LevelGenContent::AssetPath(Name);
 	}
 
 	template <typename T>

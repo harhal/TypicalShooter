@@ -169,10 +169,10 @@
   случайным сидом (`RunTravel::MakeRunURL`). Без `RunMap` лифт пишет предупреждение и стоит.
 
 ## Настройка контента
-- `UnrealEditor-Cmd <uproject> -run=ApplyGameLoopContent -unattended -nopause` создаёт `/Game/GameLoop/Lvl_Lobby` **один
+- `UnrealEditor-Cmd <uproject> -run=ApplyGameLoopContent -unattended -nopause` создаёт `/Game/Levels/Maps/Common/Common/Common/Lvl_Lobby` **один
   раз** (окружение, серая плита 30 × 30 м, пять станций дугой в 8 м перед точкой старта, лифт забега позади; дальше
   карта наполняется руками, повторный запуск её не трогает) и пишет в `DefaultGame.ini` `LobbyMap` = `Lvl_Lobby`, `RunMap`
-  = `/Game/LevelGen/Lvl_Rooms`.
+  = `/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms`.
 - `GameDefaultMap` = `Lvl_Lobby` поставлен в `DefaultEngine.ini` руками (запись секции из кода переписывает её целиком);
   карта при запуске редактора осталась `Lvl_FirstPerson`.
 - Тесты забега без лобби (новый забег на месте) очищают `LobbyMap` на время теста: `Tests/GameLoopNoLobbyScope.h`.

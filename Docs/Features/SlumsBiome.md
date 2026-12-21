@@ -98,7 +98,7 @@
     (мимо порталов);
   - **Sewer** (малая арена, серый `Accounting`): столы — бетонные блоки, большая труба вдоль, бочки, решётка под
     наградой.
-- Биом трущоб в забеге — `/Game/Biomes/Slums/DA_Biome_Slums` из [RunBiomes.md](RunBiomes.md). Прежний биом с копиями
+- Биом трущоб в забеге — `/Game/Levels/Biomes/Tier1/Slums/Common/DA_Biome_Slums` из [RunBiomes.md](RunBiomes.md). Прежний биом с копиями
   стилей (`Slums/Styles`, `DA_TileSet_Slums_<стиль>`) удалён 2026-12-20; ядра трущоб остаются в `DA_TileSet_Slums`.
 - `Lvl_SlumsWorkshop` ([ApplySlumsWorkshop.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsWorkshop.cpp)):
   превью темы (набор + тема трущоб), ряд превью тайлов (шаг 1600) и отдельный ряд ядер (шаг 3200: до трёх клеток),

@@ -28,8 +28,8 @@
 
 namespace LevelStructuresFlowTest
 {
-	const TCHAR* RoomsMap = TEXT("/Game/LevelGen/Lvl_Rooms");
-	const TCHAR* DefaultMap = TEXT("/Game/FirstPerson/Lvl_FirstPerson");
+	const TCHAR* RoomsMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
+	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	/** A balcony over a tall room: a big arena, the only rooms that rise (BiomeSettings R10). */
 	const FLevelOverlook* FindBalcony(const FLevelRoomLayout& Layout)

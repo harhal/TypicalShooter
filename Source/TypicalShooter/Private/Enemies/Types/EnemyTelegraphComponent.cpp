@@ -12,7 +12,7 @@
 
 namespace EnemyTelegraphLook
 {
-	const TCHAR* const MarkerMaterialPath = TEXT("/Game/LevelGen/Run/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
+	const TCHAR* const MarkerMaterialPath = TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
 	constexpr float Glow = 2.f;
 	constexpr float EndGlow = 10.f;
 }

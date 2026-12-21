@@ -20,7 +20,7 @@ namespace BiomeContentBiomesImpl
 {
 	using namespace RunBiomeCatalogue;
 
-	const TCHAR* ThemeMaterialPath = TEXT("/Game/LevelGen/Run/M_LevelTheme.M_LevelTheme");
+	const TCHAR* ThemeMaterialPath = TEXT("/Game/Levels/Materials/Common/Common/Common/M_LevelTheme.M_LevelTheme");
 	const TCHAR* LootTablePath = TEXT("/Game/Inventory/Loot/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
 
 	template <typename T>
@@ -63,7 +63,7 @@ namespace BiomeContentBiomesImpl
 	UMaterialInterface* MakeSurface(const FBiome& Biome)
 	{
 		bool bCreated = false;
-		const FString Path = BiomeContent::GetBiomeFolder(Biome) / TEXT("Materials") / (TEXT("MI_") + Biome.Name + TEXT("_Surface"));
+		const FString Path = BiomeContent::GetBiomeAssetPath(Biome, TEXT("MI_") + Biome.Name + TEXT("_Surface"));
 		UMaterialInstanceConstant* Surface = BiomeContent::LoadOrCreate<UMaterialInstanceConstant>(Path, bCreated);
 		if (Surface && bCreated)
 		{
@@ -78,7 +78,7 @@ namespace BiomeContentBiomesImpl
 	const ULevelTheme* MakeTheme(const FBiome& Biome)
 	{
 		bool bCreated = false;
-		ULevelTheme* Theme = BiomeContent::LoadOrCreate<ULevelTheme>(BiomeContent::GetBiomeFolder(Biome) / (TEXT("DA_Theme_") + Biome.Name), bCreated);
+		ULevelTheme* Theme = BiomeContent::LoadOrCreate<ULevelTheme>(BiomeContent::GetBiomeAssetPath(Biome, TEXT("DA_Theme_") + Biome.Name), bCreated);
 		if (Theme && bCreated)
 		{
 			Theme->ThemeMaterial = MakeSurface(Biome);
@@ -110,14 +110,22 @@ namespace BiomeContentBiomesImpl
 	}
 }
 
-FString BiomeContent::GetBiomeFolder(const RunBiomeCatalogue::FBiome& Biome)
+ContentLayout::FScope BiomeContent::GetBiomeScope(const RunBiomeCatalogue::FBiome& Biome)
 {
-	return TEXT("/Game/Biomes/") + Biome.Name;
+	ContentLayout::FScope Scope;
+	Scope.Tier = ContentLayout::GetTierFolder(Biome.Tier);
+	Scope.Biome = Biome.Name;
+	return Scope;
+}
+
+FString BiomeContent::GetBiomeAssetPath(const RunBiomeCatalogue::FBiome& Biome, const FString& AssetName)
+{
+	return ContentLayout::GetLevelsPath(GetBiomeScope(Biome), AssetName);
 }
 
 FString BiomeContent::GetBiomePath(const RunBiomeCatalogue::FBiome& Biome)
 {
-	return GetBiomeFolder(Biome) / (TEXT("DA_Biome_") + Biome.Name);
+	return GetBiomeAssetPath(Biome, TEXT("DA_Biome_") + Biome.Name);
 }
 
 bool BiomeContent::MakeBiomes()

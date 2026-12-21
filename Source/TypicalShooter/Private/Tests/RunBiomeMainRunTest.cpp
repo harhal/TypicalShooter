@@ -20,8 +20,8 @@ namespace RunBiomeMainRunTest
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 	using namespace RunBiomeCatalogue;
 
-	const TCHAR* RunPath = TEXT("/Game/LevelGen/Run/DA_Run_Default.DA_Run_Default");
-	const TCHAR* MapPath = TEXT("/Game/LevelGen/Lvl_Rooms");
+	const TCHAR* RunPath = TEXT("/Game/Levels/Runs/Common/Common/Common/DA_Run_Default.DA_Run_Default");
+	const TCHAR* MapPath = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
 
 	FString GetBiomePackage(const ULevelBiome* Biome)
 	{
@@ -44,7 +44,7 @@ namespace RunBiomeMainRunTest
 		}
 	}
 
-	/** The catalogue's levels over the biome assets of /Game/Biomes. */
+	/** The catalogue's levels over the biome assets (BiomeContent::GetBiomePath). */
 	TArray<FRunLevel> MakeExpectedLevels(const ULevelLayoutProfile* Profile)
 	{
 		return MakeLevels([](const FBiome& Biome)
@@ -64,7 +64,7 @@ namespace RunBiomeMainRunTest
 		Test.TestTrue(TEXT("finale: a finale layout"), Finale.LayoutProfile && Finale.LayoutProfile->Rooms.bFinale);
 		const ULevelElevatorStyle* Lift = Boardroom ? Boardroom->Rooms.ElevatorStyle.Get() : nullptr;
 		const UClass* Boss = Lift ? Lift->BossClass.LoadSynchronous() : nullptr;
-		const UClass* Stub = LoadClass<AEnemyCharacter>(nullptr, TEXT("/Game/LevelGen/Test/BP_Boss.BP_Boss_C"));
+		const UClass* Stub = LoadClass<AEnemyCharacter>(nullptr, TEXT("/Game/Enemies/Blueprints/Common/Test/Common/BP_Boss.BP_Boss_C"));
 		if (!Test.TestTrue(TEXT("finale: its boss derives BP_Boss"), Boss && Stub && Boss != Stub && Boss->IsChildOf(Stub)))
 		{
 			return;

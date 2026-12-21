@@ -143,7 +143,7 @@
 
 ## Настройка контента
 - Варианты разрушаемого объекта — `DestructibleVariants` в стиле арены или в биоме (сейчас серый контент их не задаёт).
-- Декор арены — заготовки роли Decor в наборе стиля арены (`DA_TileSet_Arena<Style>` в `/Game/LevelGen/Tiles`, серые
+- Декор арены — заготовки роли Decor в наборе стиля арены (`DA_TileSet_Arena<Style>` в `/Game/Levels/TileSets/Common/Common/Arena_<Стиль>`, серые
   `DA_Tile_Decor_*` создаёт `-run=ApplyLevelGenContent`) или в наборе биома.
 
 ## Тесты

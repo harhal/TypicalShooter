@@ -1,6 +1,7 @@
 #include "Enemies/ApplyEnemyContentCommandlet.h"
 
 #include "TypicalShooter.h"
+#include "Content/ContentLayout.h"
 
 #if WITH_EDITOR
 #include "AIController.h"
@@ -26,7 +27,7 @@
 
 namespace ApplyEnemyContent
 {
-	constexpr const TCHAR* LevelPath = TEXT("/Game/FirstPerson/Lvl_FirstPerson.Lvl_FirstPerson");
+	constexpr const TCHAR* LevelPath = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson.Lvl_FirstPerson");
 	constexpr int32 ShooterWaves = 3;
 
 	UClass* ParentOf(const TCHAR* Name)
@@ -89,7 +90,7 @@ namespace ApplyEnemyContent
 		bool bOk = true;
 		for (const TPair<const TCHAR*, EArenaStyle>& Entry : Encounters)
 		{
-			const FString Path = FString::Printf(TEXT("/Game/LevelGen/Run/%s.%s"), Entry.Key, Entry.Key);
+			const FString Path = ContentLayout::ToObjectPath(ContentLayout::GetGreyPath(Entry.Key));
 			ULevelEncounter* Encounter = LoadObject<ULevelEncounter>(nullptr, *Path);
 			if (!Encounter)
 			{

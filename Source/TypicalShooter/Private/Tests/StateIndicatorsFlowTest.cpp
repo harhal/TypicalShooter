@@ -31,8 +31,8 @@
 
 namespace StateIndicatorsFlowTest
 {
-	const TCHAR* RoomsMap = TEXT("/Game/LevelGen/Lvl_Rooms");
-	const TCHAR* DefaultMap = TEXT("/Game/FirstPerson/Lvl_FirstPerson");
+	const TCHAR* RoomsMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
+	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	/** Every lamp row of an actor (doors have two). */
 	TArray<const UStateIndicatorComponent*> RowsOf(const AActor& Actor)

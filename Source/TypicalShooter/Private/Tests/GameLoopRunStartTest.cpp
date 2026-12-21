@@ -14,7 +14,7 @@
 namespace GameLoopRunStartTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
-	const TCHAR* RunPath = TEXT("/Game/LevelGen/Run/DA_Run_Default.DA_Run_Default");
+	const TCHAR* RunPath = TEXT("/Game/Levels/Runs/Common/Common/Common/DA_Run_Default.DA_Run_Default");
 
 	TSet<FString> GetTierOneBiomePackages()
 	{
@@ -41,8 +41,8 @@ bool FGameLoopRunSeedFromOptionsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Not a number"), RunTravel::ParseRunSeed(TEXT("?RunSeed=abc")), 0);
 	TestEqual(TEXT("Not positive"), RunTravel::ParseRunSeed(TEXT("?RunSeed=-5")), 0);
 
-	const FString URL = RunTravel::MakeRunURL(TEXT("/Game/LevelGen/Lvl_Rooms"), 123456);
-	TestTrue(TEXT("URL starts with the map"), URL.StartsWith(TEXT("/Game/LevelGen/Lvl_Rooms?")));
+	const FString URL = RunTravel::MakeRunURL(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms"), 123456);
+	TestTrue(TEXT("URL starts with the map"), URL.StartsWith(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms?")));
 	TestEqual(TEXT("URL round trip"), RunTravel::ParseRunSeed(URL.Mid(URL.Find(TEXT("?")))), 123456);
 	return true;
 }

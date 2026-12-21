@@ -17,7 +17,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorStableExposureTest, "TypicalSho
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FLevelTileEditorStableExposureTest::RunTest(const FString& Parameters)
 {
-	ULevelTile* Tile = LoadObject<ULevelTile>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_Tile_Ramp.DA_Tile_Ramp"));
+	ULevelTile* Tile = LoadObject<ULevelTile>(nullptr, TEXT("/Game/Levels/Tiles/Common/Common/Common/DA_Tile_Ramp.DA_Tile_Ramp"));
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Tile);
 	FLevelTileAssetEditor* Editor = static_cast<FLevelTileAssetEditor*>(Editors->FindEditorForAsset(Tile, false));

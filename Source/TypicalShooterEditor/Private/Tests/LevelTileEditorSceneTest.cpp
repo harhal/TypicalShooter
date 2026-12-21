@@ -64,7 +64,7 @@ bool FLevelTileEditorTileSceneTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorThemeSceneTest, "TypicalShooter.LevelTileEditor.ThemeScene", LevelTileEditorSceneTest::Flags)
 bool FLevelTileEditorThemeSceneTest::RunTest(const FString& Parameters)
 {
-	const ULevelTileSet* Set = LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/LevelGen/Tiles/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"));
+	const ULevelTileSet* Set = LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/Levels/TileSets/Common/Common/Common/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"));
 	if (!TestNotNull(TEXT("Grey tile set"), Set))
 	{
 		return false;

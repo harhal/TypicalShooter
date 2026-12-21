@@ -280,7 +280,7 @@ bool FTileStatesFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	State->Saved = NetPIETest::FPlaySettings::Read();
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/LevelGen/Lvl_Rooms")));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms")));
 	EnemyWavesTestGuard::DisableEnemyWaves();
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
@@ -356,7 +356,7 @@ bool FTileStatesFlowTest::RunTest(const FString& Parameters)
 		State->Saved.Apply();
 		return true;
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/FirstPerson/Lvl_FirstPerson")));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson")));
 	return true;
 }
 

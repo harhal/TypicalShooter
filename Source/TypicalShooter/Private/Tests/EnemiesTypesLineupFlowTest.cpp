@@ -69,7 +69,7 @@ namespace EnemiesTypesLineupFlowTest
 		{
 			TArray<UClass*> Classes = {
 				AEnemySummoner::StaticClass(), AEnemyCyberDog::StaticClass(), AEnemyImpDrone::StaticClass(),
-				LoadClass<AEnemyCharacter>(nullptr, TEXT("/Game/Enemies/Blueprints/BP_Enemy.BP_Enemy_C")),
+				LoadClass<AEnemyCharacter>(nullptr, TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C")),
 				AEnemyCaster::StaticClass(), AEnemyHacker::StaticClass(), AEnemyBuffer::StaticClass()};
 			const FVector Forward = Player->GetActorForwardVector().GetSafeNormal2D();
 			const FVector Right = FVector::CrossProduct(FVector::UpVector, Forward);

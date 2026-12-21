@@ -64,9 +64,12 @@ Regenerate IDE project files (`.sln` / `.slnx` are gitignored):
 - `Plugins/HarhalHexagonalGrid/` — **git submodule** (separate repository): user's own hex-grid
   library: axial coords (`HhAxialCoord`), grid math (`HhGridFunctions`), Slate panel (`HhGridPanel`)
   + UMG wrapper (`HhGridPanelWidget`), `HhGridPlane`. See "Git" for the submodule workflow.
-- `Content/` — game content (`Biomes`, `RoomStyles`, `LevelGen`, `Inventory`, `Enemies`, `GameLoop`, `UI`, `Input`) plus
-  the template remains still in use (`FirstPerson`, `Weapons/Rifle`, `Characters`, `LevelPrototyping`). Template variants,
-  unused template weapons / animations and the old inventory UI were removed (`Docs/ContentCleanup.md`).
+- `Content/` — laid out by `Docs/ContentLayout.md` (keep it current: updated at the end of every feature, before the PR):
+  `/Game/<Domain>/<Type>/<Tier|Common>/<Biome|Common>/<Room|Common>/<Asset>`, the type of a level asset from its name prefix
+  (`ContentLayout::GetLevelsType`; code `Public|Private/Content/ContentLayout`). Done: `Levels` (styles, tile sets, tiles,
+  slot objects, prefabs, encounters, biomes, materials, runs, maps) and `Enemies`; not yet: `Inventory`, `UI`, `Characters`,
+  `Weapons`, `Locomotion`, `FirstPerson`, `Input`, `LevelPrototyping`, `PA_UrbanCity` (doc `Docs/Features/ContentLayout.md`).
+  Template variants, unused template weapons / animations and the old inventory UI were removed (`Docs/ContentCleanup.md`).
   Uses One File Per Actor (`__ExternalActors__`, `__ExternalObjects__`).
 
 Note: `Build.cs` adds the module root to `PublicIncludePaths`, so headers there are included by bare filename.
@@ -416,7 +419,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `-run=ValidateLevelTiles`, exit 1 on errors). Editor-only previews: `ALevelTilePreview` (prefab on a hex cell, lines,
   envelope box, Validate / Next Variant), `ALevelStylePreview` (mini layout `LevelStylePreviewLayout`, transient pieces);
   map `Lvl_TileWorkshop`. Grey tiles / set / styles + the workshop by `-run=ApplyLevelGenContent`
-  (`ApplyLevelTilesContent.cpp`, `/Game/LevelGen/Tiles`). Tests `TypicalShooter.LevelTiles.*` (`WorkshopFlow` in the editor).
+  (`ApplyLevelTilesContent.cpp`, grey assets in `/Game/Levels/<Type>/Common/Common/Common`). Tests `TypicalShooter.LevelTiles.*` (`WorkshopFlow` in the editor).
   Asset editor windows (module `TypicalShooterEditor`, `LevelTileEditor/`): double-click a tile / set / theme →
   `FLevelTileEditorToolkit` subclasses (Viewport on `FLevelTileEditorScene` = `FPreviewScene` with the preview actors,
   Details, Issues; rebuilt on `OnObjectPropertyChanged` / undo), registered by `UAssetDefinition_LevelTile*`; tile editor
@@ -475,8 +478,9 @@ feature's doc and updated as they change; finished features are merged into `mai
 - **Run biomes** (`Public|Private/Run/RunBiome*`, `BiomeContent*`, doc `Docs/Features/RunBiomes.md`): the pure catalogue
   `RunBiomeCatalogue` (12 biomes in 3 tiers + the finale Boardroom, 70 room styles, `MakeLevels` = the 6 run levels)
   is turned into assets by `-run=ApplyBiomesContent`, **made once** and then filled by hand (a rerun only re-creates deleted
-  ones): `/Game/RoomStyles/<Kind>/<Style>/` (style, tile set, own tiles / slot objects, `Prefabs/BP_*` children of the grey
-  prefabs; cores / structures stay shared grey), `/Game/Biomes/<Biome>/` (biome, theme, `MI_<Biome>_Surface`),
+  ones), placed by the content layout (`Docs/ContentLayout.md`): a style's assets (style, tile set, own tiles / slot objects,
+  `BP_*` children of the grey prefabs; cores / structures stay shared grey) in `/Game/Levels/<Type>/<Tier>/<Biome|Common>/<Kind>_<Style>`,
+  a biome's (biome, theme, `MI_<Biome>_Surface`) in `/Game/Levels/<Type>/<Tier>/<Biome>/Common`,
   `DA_Run_Default` + `Finale`. Order: `ApplyBiomesContent` → `ApplyLevelGenContent` (puts the run into `Lvl_Rooms`).
   Exit lifts take the destination biome's elevator style (`FLevelBuildInfo::ExitBiomes`, replicated); exits lead to
   unvisited biomes (`VisitedBiomes`, `RunLevels::PickUnvisited`), a bonus lift with none left is Broken; after the last
@@ -626,8 +630,8 @@ sign), loot table, theme asset (material, colours, sky, lamp lights) and room st
 material overrides, height, encounter); no normal rooms, the big arenas' height comes from their style.
 
 The slums pieces (`Docs/Features/SlumsBiome.md`, archived): their generator, workshop, set and cores were removed
-2026-12-21; left are the 10 prefabs `/Game/LevelGen/Slums/Prefabs/BP_Slums_*` (grey box actors dressed with `PA_UrbanCity`
-meshes via `KitParts`, tag `LevelTheme.Keep` keeps their materials), parents of the run's `RoomStyles/Corridors/Slums`
+2026-12-21; left are the 10 prefabs `BP_Slums_*` (`/Game/Levels/Prefabs/Common/Common/Common`) (grey box actors dressed with `PA_UrbanCity`
+meshes via `KitParts`, tag `LevelTheme.Keep` keeps their materials), parents of the run's Slums corridor style
 prefabs — edited by hand now. Only the used part of the pack is in git (textures downsized to 1K); add new dependencies with
 `SourceArt/PackSubset/` (`pack_closure.py` → `shrink_textures.py` → `git add --pathspec-from-file`), never the whole pack.
 

@@ -28,7 +28,7 @@ namespace ItemIcons
 	};
 
 	/** The level whose containers hold hand-made test items. */
-	inline constexpr const TCHAR* LevelPath = TEXT("/Game/FirstPerson/Lvl_FirstPerson.Lvl_FirstPerson");
+	inline constexpr const TCHAR* LevelPath = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson.Lvl_FirstPerson");
 
 	/** Icon name for an item display name ("Grenade Receiver" -> "GrenadeReceiver"); empty if none fits. */
 	TYPICALSHOOTER_API FString ForName(const FString& DisplayName);

@@ -194,19 +194,19 @@
 ## Настройка контента
 Серый контент забега **генерируется** коммандлетом `UnrealEditor-Cmd <uproject> -run=ApplyLevelGenContent -unattended
 -nopause` после контента комнат (`Private/Run/ApplyRunContent.cpp`; в логе — `run DA_Run_Default: 6 levels, validator: ok`):
-- `/Game/LevelGen/Run/M_LevelTheme`: цвет = lerp(`Theme.Base`, `Theme.Accent`, скаляр `Theme.AccentShare`) × скаляр
+- `/Game/Levels/Materials/Common/Common/Common/M_LevelTheme`: цвет = lerp(`Theme.Base`, `Theme.Accent`, скаляр `Theme.AccentShare`) × скаляр
   `Theme.Shade`, свечение = `Theme.Emissive`; `MI_LevelTheme_Accent` — доля акцента 1 (проёмы, рампы, декор),
   `MI_LevelTheme_Floor` — `Shade` 0.45 (пол темнее стен, ради контраста).
 - Темы `DA_Theme_TestHalls` (биом `DA_Biome_Test` «Test Halls»: холодный серо-синий, акцент циан, свет холодный
   белый; биомы и забег `DA_Run_Default` — из [RunBiomes.md](RunBiomes.md), тестовый Foundry удалён); мастер-материал `M_LevelTheme`. Стили задают оверрайды: пол — `MI_LevelTheme_Floor`, проёмы, рампы и укрытия —
   `MI_LevelTheme_Accent`.
-- Стили арен `/Game/LevelGen/Run/DA_ArenaStyle_*` (свой набор тайлов с ядрами `DA_TileSet_ArenaStyle_*`, противники
+- Серые стили арен `DA_ArenaStyle_*` (`/Game/Levels/Styles/Common/Common/Arena_*`) (свой набор тайлов с ядрами `DA_TileSet_ArenaStyle_*`, противники
   `DA_Encounter_*`, высота): `Security` (`BP_Enemy`; высокая), `Ritual` (`BP_Enemy` ×3 и `BP_Boss` ценой 4 с уровня 30;
   два слоя), `Hellfire` (`BP_Enemy`, бюджет 4 → 14; один слой). Стили коридора, лифта (с боссом `BP_Boss`), магазина и
   наградной комнаты — `DA_CorridorStyle_Grey`, `DA_ElevatorStyle_Grey`, `DA_ShopStyle_Market`, `DA_RewardRoomStyle_Vault`.
   Halls: большие арены Security 2 / Ritual 1, малые Security / Hellfire; Foundry: большие Hellfire 2 / Ritual 1, малые
   Ritual / Hellfire.
-- `/Game/LevelGen/Run/DA_Run_Default`: 6 уровней с уровнями 1, 10, 20, 30, 40, 50; первый — только Halls, дальше Halls
+- `/Game/Levels/Runs/Common/Common/Common/DA_Run_Default`: 6 уровней с уровнями 1, 10, 20, 30, 40, 50; первый — только Halls, дальше Halls
   и Foundry поровну. Сборщик `Lvl_Rooms` играет этот забег. Шаг трущоб (`-SlumsOnly`, [SlumsBiome.md](SlumsBiome.md); удалён 2026-12-21)
   ставил первым уровнем только `DA_Biome_Slums` и добавляет трущобы (вес 1) к остальным.
 - Базовый разброс врага (0.5° за выстрел, до 2°) — в умолчаниях `AEnemyCharacter`, чтобы кривой точности было что

@@ -1,4 +1,4 @@
-// Content test for the run's room style folders (RunBiomes R3): needs -run=ApplyLevelGenContent [-BiomesOnly] first.
+// Content test for the run's room style assets at their places in the content layout (RunBiomes R3, ContentLayout R2): needs -run=ApplyLevelGenContent [-BiomesOnly] first.
 
 #include "Misc/AutomationTest.h"
 
@@ -19,9 +19,10 @@ namespace RunBiomeStyleAssetsTest
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 	using namespace RunBiomeCatalogue;
 
-	bool IsIn(const UObject* Object, const FString& Folder)
+	/** The object is the style's own asset: at its place in the style's scope. */
+	bool IsOwn(const UObject* Object, const FStyle& Style)
 	{
-		return Object && Object->GetPackage()->GetName().StartsWith(Folder + TEXT("/"));
+		return Object && Object->GetPackage()->GetName() == BiomeContent::GetStyleAssetPath(Style, Object->GetName());
 	}
 
 	UClass* GetExpectedClass(const EStyleKind Kind)
@@ -37,24 +38,23 @@ namespace RunBiomeStyleAssetsTest
 		}
 	}
 
-	/** The style's own tiles (not the shared cores / structures) and their prefabs are in its folder. */
+	/** The style's own tiles (not the shared cores / structures) and their prefabs are in its scope. */
 	void CheckSet(FAutomationTestBase& Test, const FStyle& Style, const ULevelTileSet& Set)
 	{
-		const FString Folder = BiomeContent::GetStyleFolder(Style);
 		for (const ULevelTile* Tile : Set.GetTiles())
 		{
 			if (!Tile || Tile->IsA<ULevelCoreTile>() || Tile->IsA<ULevelStructureTile>())
 			{
 				continue;
 			}
-			Test.TestTrue(Style.Name + TEXT(": own tile ") + Tile->GetName(), IsIn(Tile, Folder + TEXT("/Tiles")));
+			Test.TestTrue(Style.Name + TEXT(": own tile ") + Tile->GetName(), IsOwn(Tile, Style));
 			const UClass* Prefab = Tile->Prefab.LoadSynchronous();
-			const bool bOwnPrefab = Prefab && Cast<UBlueprint>(Prefab->ClassGeneratedBy) && IsIn(Prefab->ClassGeneratedBy, Folder + TEXT("/Prefabs"));
+			const bool bOwnPrefab = Prefab && Cast<UBlueprint>(Prefab->ClassGeneratedBy) && IsOwn(Prefab->ClassGeneratedBy, Style);
 			Test.TestTrue(Style.Name + TEXT(": own prefab of ") + Tile->GetName(), bOwnPrefab);
 		}
 		for (const FLevelSlotObjectEntry& Entry : Set.SlotObjects)
 		{
-			Test.TestTrue(Style.Name + TEXT(": own slot object"), IsIn(Entry.Object, Folder + TEXT("/Tiles")));
+			Test.TestTrue(Style.Name + TEXT(": own slot object"), IsOwn(Entry.Object, Style));
 		}
 	}
 
@@ -93,7 +93,7 @@ bool FRunBiomeStyleAssetsTest::RunTest(const FString& Parameters)
 		}
 		TestTrue(Style.Name + TEXT(": style class"), Asset->GetClass() == GetExpectedClass(Style.Kind));
 		const ULevelTileSet* Set = Asset->TileSet;
-		if (TestTrue(Style.Name + TEXT(": its tile set in its folder"), IsIn(Set, BiomeContent::GetStyleFolder(Style))))
+		if (TestTrue(Style.Name + TEXT(": its own tile set"), IsOwn(Set, Style)))
 		{
 			TestTrue(Style.Name + TEXT(": floors"), Set->FindRole(ELevelTileRole::Floor) != nullptr);
 			CheckSet(*this, Style, *Set);

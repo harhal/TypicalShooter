@@ -2,6 +2,7 @@
 // controller (the behaviour StateTree), the summoner calling the cyber dog blueprint, and every type in some arena style's
 // pool next to BP_Enemy.
 
+#include "Content/ContentLayout.h"
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
@@ -32,7 +33,7 @@ namespace EnemiesTypesContentTest
 
 	const ULevelArenaStyle* LoadStyle(const TCHAR* Name)
 	{
-		return LoadObject<ULevelArenaStyle>(nullptr, *FString::Printf(TEXT("/Game/LevelGen/Run/%s.%s"), Name, Name));
+		return LoadObject<ULevelArenaStyle>(nullptr, *ContentLayout::ToObjectPath(ContentLayout::GetGreyPath(Name)));
 	}
 
 	bool InPool(const ULevelArenaStyle* Style, const UClass* Class)
