@@ -23,10 +23,10 @@ namespace InteractionListScroll
 		return OldIndex == INDEX_NONE ? 0 : Interaction->GetSelectedIndex() - OldIndex;
 	}
 
-	/** Moves Offset (rows) linearly to 0, one row per AnimTime. */
-	float Settle(const float Offset, const float DeltaTime, const float AnimTime)
+	/** Offset (rows) moved linearly towards 0 for Elapsed seconds, one row per AnimTime. */
+	float Settle(const float Offset, const float Elapsed, const float AnimTime)
 	{
-		return AnimTime > 0.f ? FMath::FInterpConstantTo(Offset, 0.f, DeltaTime, 1.f / AnimTime) : 0.f;
+		return AnimTime > 0.f ? FMath::FInterpConstantTo(Offset, 0.f, Elapsed, 1.f / AnimTime) : 0.f;
 	}
 }
 
@@ -70,28 +70,105 @@ void UInteractionListWidget::NativeConstruct()
 	Super::NativeConstruct();
 	FrameBrush = MakeFrameBrush();
 	CreateRows();
-	Refresh();
+	FollowOwningPlayer();
+	HandleListChanged();
+}
+
+void UInteractionListWidget::NativeDestruct()
+{
+	StopFollowing();
+	Super::NativeDestruct();
 }
 
 void UInteractionListWidget::NativeTick(const FGeometry& MyGeometry, const float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
-	Refresh();
-
-	// R6: after the selection moved, the rows start where they were and slide into place.
-	const UInteractionComponent* Interaction = IsScreenOpen() ? nullptr : FindInteraction();
-	AActor* Selected = Interaction ? Interaction->GetSelectedCandidate() : nullptr;
-	if (Selected != LastSelected.Get())
-	{
-		const int32 Shift = InteractionListScroll::SelectionShift(Interaction, LastSelected.Get(), Selected);
-		ScrollOffset = FMath::Clamp(ScrollOffset + Shift, -static_cast<float>(VisibleSlots), static_cast<float>(VisibleSlots));
-		LastSelected = Selected;
-	}
-	ScrollOffset = InteractionListScroll::Settle(ScrollOffset, InDeltaTime, ScrollAnimTime);
 	if (Rows && !RowWidgets.IsEmpty())
 	{
-		Rows->SetRenderTranslation(FVector2D(0.f, ScrollOffset * RowWidgets[0]->GetDesiredSize().Y));
+		Rows->SetRenderTranslation(FVector2D(0.f, GetScrollOffset() * RowWidgets[0]->GetDesiredSize().Y));
 	}
+}
+
+float UInteractionListWidget::GetScrollOffset() const
+{
+	return InteractionListScroll::Settle(ScrollStartOffset, static_cast<float>(FPlatformTime::Seconds() - ScrollStartTime), ScrollAnimTime);
+}
+
+void UInteractionListWidget::FollowOwningPlayer()
+{
+	APlayerController* Player = GetOwningPlayer();
+	if (!Player || FollowedPlayer.Get() == Player)
+	{
+		return;
+	}
+	StopFollowing();
+	FollowedPlayer = Player;
+	Player->OnPossessedPawnChanged.AddUniqueDynamic(this, &UInteractionListWidget::HandlePossessedPawnChanged);
+	if (ATypicalShooterPlayerController* ShooterPlayer = Cast<ATypicalShooterPlayerController>(Player))
+	{
+		ScreenOpenHandle = ShooterPlayer->GetScreenOpenChangedDelegate().AddWeakLambda(this, [this](bool) { HandleListChanged(); });
+	}
+	FollowInteraction(FindInteraction());
+}
+
+void UInteractionListWidget::StopFollowing()
+{
+	FollowInteraction(nullptr);
+	if (APlayerController* Player = FollowedPlayer.Get())
+	{
+		Player->OnPossessedPawnChanged.RemoveDynamic(this, &UInteractionListWidget::HandlePossessedPawnChanged);
+		if (ATypicalShooterPlayerController* ShooterPlayer = Cast<ATypicalShooterPlayerController>(Player))
+		{
+			ShooterPlayer->GetScreenOpenChangedDelegate().Remove(ScreenOpenHandle);
+		}
+	}
+	FollowedPlayer.Reset();
+	ScreenOpenHandle.Reset();
+}
+
+void UInteractionListWidget::HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn)
+{
+	FollowInteraction(FindInteraction());
+	HandleListChanged();
+}
+
+void UInteractionListWidget::FollowInteraction(UInteractionComponent* Interaction)
+{
+	if (FollowedInteraction.Get() == Interaction)
+	{
+		return;
+	}
+	if (UInteractionComponent* Old = FollowedInteraction.Get())
+	{
+		Old->GetCandidatesChangedDelegate().Remove(CandidatesHandle);
+	}
+	CandidatesHandle.Reset();
+	FollowedInteraction = Interaction;
+	if (Interaction)
+	{
+		CandidatesHandle = Interaction->GetCandidatesChangedDelegate().AddUObject(this, &UInteractionListWidget::HandleListChanged);
+	}
+}
+
+void UInteractionListWidget::HandleListChanged()
+{
+	UpdateScroll();
+	Refresh();
+}
+
+void UInteractionListWidget::UpdateScroll()
+{
+	// R6: after the selection moved, the rows start where they were and slide into place.
+	const UInteractionComponent* Interaction = IsScreenOpen() ? nullptr : FollowedInteraction.Get();
+	AActor* Selected = Interaction ? Interaction->GetSelectedCandidate() : nullptr;
+	if (Selected == LastSelected.Get())
+	{
+		return;
+	}
+	const int32 Shift = InteractionListScroll::SelectionShift(Interaction, LastSelected.Get(), Selected);
+	ScrollStartOffset = FMath::Clamp(GetScrollOffset() + Shift, -static_cast<float>(VisibleSlots), static_cast<float>(VisibleSlots));
+	ScrollStartTime = FPlatformTime::Seconds();
+	LastSelected = Selected;
 }
 
 void UInteractionListWidget::CreateRows()
@@ -118,7 +195,7 @@ void UInteractionListWidget::CreateRows()
 
 void UInteractionListWidget::Refresh()
 {
-	const UInteractionComponent* Interaction = FindInteraction();
+	const UInteractionComponent* Interaction = FollowedInteraction.Get();
 	const bool bShow = Interaction && !IsScreenOpen();
 	const TArray<TWeakObjectPtr<AActor>> NoCandidates;
 	const TArray<TWeakObjectPtr<AActor>>& Candidates = bShow ? Interaction->GetCandidates() : NoCandidates;

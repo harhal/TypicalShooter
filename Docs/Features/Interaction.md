@@ -95,7 +95,11 @@
   `EdgeSlotOpacity` (выбранный не тускнеет).
 - HUD: [`UInteractionListWidget`](../../Source/TypicalShooter/Public/UI/Widget/InteractionListWidget.h) (родитель
   `BP_InteractionHint` в `BP_HUD`) в `NativeConstruct` создаёт `VisibleSlots` строк `RowClass` в панель `Rows`
-  (BindWidget) и каждый кадр раскладывает в них кандидатов пешки владельца по `InteractionListLayout::Build`. Пока есть
+  (BindWidget) и раскладывает в них кандидатов пешки владельца по `InteractionListLayout::Build` — по событиям, без опроса
+  каждый кадр: следит за пешкой игрока (`OnPossessedPawnChanged`), сигналом её компонента «кандидаты / выбор изменились»
+  (`GetCandidatesChangedDelegate`) и открытием / закрытием экранов (`GetScreenOpenChangedDelegate`). Сдвиг строк —
+  функция времени с момента смены выбора (`GetScrollOffset`), `NativeTick` только двигает строки на экране, поэтому
+  список работает и проверяется одинаково с отрисовкой и без (`-NullRHI`). Пока есть
   цели, `NativePaint` рисует поверх пиксельную рамку HUD (`bDrawFrame`, `MakeFrameBrush`: только края, цвет Frame) вокруг
   строк в покое — от левого верхнего угла виджета, ширина самой широкой строки × все слоты + `FramePadding`; раскладка и
   скольжение строк от неё не зависят (HudStyle U3).

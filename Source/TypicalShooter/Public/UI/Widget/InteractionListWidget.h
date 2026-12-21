@@ -1,6 +1,8 @@
 // HUD list of interaction targets in reach (Docs/Features/Interaction.md, R5-R7): a drum of VisibleSlots rows laid out
-// by InteractionListLayout, read every frame from the owning pawn's UInteractionComponent. Nothing is shown while the
-// list is empty or a screen (inventory, lobby station, pause menu) is open. Base class of BP_InteractionHint.
+// by InteractionListLayout. Event driven, like the combat HUD: it follows the owning player's pawn and refreshes when its
+// UInteractionComponent reports new candidates / selection or a screen opens or closes - nothing is polled per frame, so
+// it works whether or not the HUD is painted. Nothing is shown while the list is empty or a screen (inventory, lobby
+// station, pause menu) is open. Base class of BP_InteractionHint.
 
 #pragma once
 
@@ -48,8 +50,9 @@ public:
 	/** The HUD frame, edges only: it is painted over the rows and must not hide them. */
 	static FSlateBrush MakeFrameBrush();
 
-	/** Current slide of the rows, in rows (positive = still shifted down); 0 when settled. */
-	float GetScrollOffset() const { return ScrollOffset; }
+	/** Current slide of the rows, in rows (positive = still shifted down); 0 when settled. A function of time since the
+	 *  selection moved, not of painted frames. */
+	float GetScrollOffset() const;
 
 	const TArray<TObjectPtr<UInteractionListRowWidget>>& GetRows() const { return RowWidgets; }
 
@@ -58,6 +61,8 @@ public:
 
 protected:
 	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
+	/** Visual only: moves the rows by GetScrollOffset. */
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
@@ -68,6 +73,15 @@ protected:
 
 private:
 	void CreateRows();
+	/** Starts following the owning player: its pawn's interaction component and its screens. */
+	void FollowOwningPlayer();
+	void StopFollowing();
+	UFUNCTION()
+	void HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
+	void FollowInteraction(UInteractionComponent* Interaction);
+	/** Candidates, selection or a screen changed: slide by the selection's move, fill the rows. */
+	void HandleListChanged();
+	void UpdateScroll();
 	void Refresh();
 	UInteractionComponent* FindInteraction() const;
 	/** A screen (inventory, lobby station, pause menu) covers the game: no targets listed. */
@@ -78,8 +92,13 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UInteractionListRowWidget>> RowWidgets;
 
-	/** Scroll animation state (R6): rows slide from ScrollOffset rows towards 0. */
-	float ScrollOffset = 0.f;
+	/** Scroll animation (R6): rows slide from ScrollStartOffset rows (at ScrollStartTime, platform seconds) towards 0. */
+	float ScrollStartOffset = 0.f;
+	double ScrollStartTime = 0.0;
+	TWeakObjectPtr<APlayerController> FollowedPlayer;
+	TWeakObjectPtr<UInteractionComponent> FollowedInteraction;
+	FDelegateHandle CandidatesHandle;
+	FDelegateHandle ScreenOpenHandle;
 	/** Some target is listed (set by Refresh): the frame is drawn only then. */
 	bool bShowsTargets = false;
 	FSlateBrush FrameBrush;
