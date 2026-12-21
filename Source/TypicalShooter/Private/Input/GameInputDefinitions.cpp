@@ -34,7 +34,8 @@ namespace GameInputPrivate
 			{TEXT("IA_InventoryTakeAll"), EType::Boolean, LOCTEXT("InventoryTakeAll", "Take all")},
 			{TEXT("IA_InventoryRotate"), EType::Boolean, LOCTEXT("InventoryRotate", "Rotate item")},
 			{TEXT("IA_InventoryDestroy"), EType::Boolean, LOCTEXT("InventoryDestroy", "Destroy item (hold)")},
-			{TEXT("IA_Surrender"), EType::Boolean, LOCTEXT("Surrender", "Leave the shift")},
+			{TEXT("IA_PauseMenu"), EType::Boolean, LOCTEXT("PauseMenu", "Menu")},
+			{TEXT("IA_DialogNavigate"), EType::Axis1D, LOCTEXT("DialogNavigate", "Choose (menu)")},
 			{TEXT("IA_DialogConfirm"), EType::Boolean, LOCTEXT("DialogConfirm", "Confirm")},
 			{TEXT("IA_DialogCancel"), EType::Boolean, LOCTEXT("DialogCancel", "Cancel")},
 		};
@@ -64,7 +65,8 @@ namespace GameInputPrivate
 	{
 		// Gameplay (always on): View opens the inventory, X interacts (keyboard Tab / E live in IMC_Default); the
 		// interaction target choice, +1 = next (down the list). While the inventory is open its context consumes the D-pad.
-		// F1 toggles the key bindings screen.
+		// F1 toggles the key bindings screen; Esc / Menu the pause menu (in the editor Esc ends PIE: Shift+Esc reaches the
+		// game, the mapping has no modifiers).
 		FGameInputContextDef Gameplay{EGameInputContext::Gameplay, TEXT("IMC_Gamepad"), {
 			{TEXT("IA_ToggleInventory"), EKeys::Gamepad_Special_Left},
 			{TEXT("IA_Interact"), EKeys::Gamepad_FaceButton_Left},
@@ -73,8 +75,8 @@ namespace GameInputPrivate
 			{TEXT("IA_InteractionSelect"), EKeys::MouseScrollDown},
 			{TEXT("IA_InteractionSelect"), EKeys::MouseScrollUp, EAxis::Negate},
 			{TEXT("IA_KeyBindings"), EKeys::F1},
-			{TEXT("IA_Surrender"), EKeys::F10},
-			{TEXT("IA_Surrender"), EKeys::Gamepad_Special_Right}}};
+			{TEXT("IA_PauseMenu"), EKeys::Escape},
+			{TEXT("IA_PauseMenu"), EKeys::Gamepad_Special_Right}}};
 
 		FGameInputContextDef Inventory{EGameInputContext::Inventory, TEXT("IMC_Inventory"), {
 			{TEXT("IA_InventoryNavigate"), EKeys::Gamepad_DPad_Right},
@@ -119,8 +121,15 @@ namespace GameInputPrivate
 			{TEXT("IA_Reload"), EKeys::R},
 			{TEXT("IA_Reload"), EKeys::Gamepad_FaceButton_Right}}};
 
-		// Leave the shift confirmation (GameLoop R16): above the inventory, consumes A / Enter / B / right mouse.
+		// Pause menu and lobby station screens (GameLoop R4, R17): above the inventory, consumes up / down (+1 = down),
+		// A / Enter, B / right mouse.
 		FGameInputContextDef Dialog{EGameInputContext::Dialog, TEXT("IMC_Dialog"), {
+			{TEXT("IA_DialogNavigate"), EKeys::Gamepad_DPad_Down},
+			{TEXT("IA_DialogNavigate"), EKeys::Gamepad_DPad_Up, EAxis::Negate},
+			{TEXT("IA_DialogNavigate"), EKeys::Down},
+			{TEXT("IA_DialogNavigate"), EKeys::Up, EAxis::Negate},
+			{TEXT("IA_DialogNavigate"), EKeys::S},
+			{TEXT("IA_DialogNavigate"), EKeys::W, EAxis::Negate},
 			{TEXT("IA_DialogConfirm"), EKeys::Gamepad_FaceButton_Bottom},
 			{TEXT("IA_DialogConfirm"), EKeys::Enter},
 			{TEXT("IA_DialogCancel"), EKeys::Gamepad_FaceButton_Right},

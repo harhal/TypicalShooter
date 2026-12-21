@@ -239,7 +239,12 @@ void ATypicalShooterCharacter::DoMove(float Right, float Forward)
 
 void ATypicalShooterCharacter::DoJumpStart()
 {
-	// The jump is a GAS ability (power grid R6c): the press activates it, the release ends it.
+	// The jump is a GAS ability (power grid R6c): the press activates it, the release ends it. Not while a screen
+	// (pause menu, lobby station) holds the movement.
+	if (Controller && Controller->IsMoveInputIgnored())
+	{
+		return;
+	}
 	Gas->AbilityLocalInputPressed(static_cast<int32>(EAttackInputID::Jump));
 }
 

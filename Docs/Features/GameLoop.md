@@ -50,17 +50,23 @@
   секунд (5) все переходят в лобби.
 - R15. **Победа**: выигранный бой финала — экран «Условия контракта изменены», через `RunEndDelay` все переходят в лобби
   (вместо немедленного нового забега, как сейчас, [Run](Run.md) / [RunBiomes R10](RunBiomes.md)).
-- R16. **Покинуть смену** (сдаться): в забеге игрок может добровольно вернуться в лобби (клавиатура F10, геймпад Menu). Сначала окно
-  подтверждения с предупреждением: «Весь найденный лут будет потерян» (A / Enter — сдаться, B / правая кнопка —
-  отмена). Сдавшийся считается погибшим (R12–R14): в одиночной игре сразу поражение и лобби, в сетевой он наблюдает,
-  пока живы другие.
+- R16. **Clock out** (сдаться, «покинуть смену»): в забеге живой игрок может добровольно вернуться в лобби — пункт меню
+  паузы (R17). Сначала окно подтверждения с предупреждением «Весь найденный лут будет потерян» (A / Enter — сдаться,
+  B / правая кнопка — назад в меню). Сдавшийся считается погибшим (R12–R14): в одиночной игре сразу поражение и лобби,
+  в сетевой он наблюдает, пока живы другие.
+- R17. **Меню паузы**: Esc (в редакторе Shift+Esc — голый Esc останавливает PIE) / геймпад Menu открывает и закрывает
+  меню: Resume, Key bindings (экран клавиш, как F1), Clock out (только в забеге, пока жив), Quit (выход из игры). Вверх /
+  вниз — выбор, A / Enter — выбрать, B / правая кнопка — назад; мышь: наведение выбирает, щелчок выбирает пункт. Игра
+  не останавливается (забег бывает сетевым): пока меню открыто, персонаж стоит (движение, обзор, прыжок, атаки
+  игнорируются), курсор виден.
 
 **Вне рамок (позже):** покупки и начисление мета-валюты (BENEFITS POINTS); кастомизация персонажа; диалоги NPC; найденные документы;
 контракты с условиями и наградами (основной + побочные); ограниченные возрождения; экран итогов забега; финальный
 облик лобби; выпадение предметов погибшего; мета-цель «Разорвать контракт».
 
 **Решения:**
-- Сдаться можно, но с предупреждением о полной потере лута (R16).
+- Сдаться можно, но с предупреждением о полной потере лута (R16); вызывается из меню паузы по Esc и называется
+  Clock out (R17), F10 убран.
 - Термины исхода забега — из контракта (см. «Термины»); «Разорвать контракт» не исход забега, а цель всей игры.
 
 ## План итераций
@@ -87,6 +93,10 @@
 - [x] 12. Контент: `Lvl_Lobby` коммандлетом, карта по умолчанию (R1) — PIE `TypicalShooter.GameLoop.Flow`
   (лобби → станция → лифт → `Lvl_Rooms` → смерть → лобби), скриншот `GameLoopFlow_Lobby.png`
 - [x] 13. Документация: статус, CLAUDE.md, сетевая проверка цикла (listen server + клиент)
+- [x] 14. Тексты по ответам: поражение «CONTRACT TERMS EXTENDED», мета-валюта «BENEFITS POINTS» — тесты:
+  `TypicalShooter.GameLoop.UI.RunEndScreen`, `.ShopShowsCurrency`
+- [x] 15. Меню паузы с Clock out вместо F10 (R16, R17) — тесты: `TypicalShooter.GameLoop.PauseMenu.Items`,
+  `.Selection`, `.Actions`, `TypicalShooter.GameLoop.Surrender.*` (через меню), PIE `GameLoop.Flow` / `.NetFlow`
 
 ## Как устроено
 - **Мета-прогресс** (`Meta/`): `UMetaProgressSaveGame` (мета-валюта) в слоте `MetaProgress` (пользователь 0, локально у
@@ -116,11 +126,18 @@
   исходе зовёт `NotifyOutcome` у каждого контроллера → client RPC → своя машина кладёт `SRunEndScreen` поверх вьюпорта
   (ZOrder 50; затемнение, заголовок «CONTRACT TERMS AMENDED» / «CONTRACT TERMS EXTENDED», строка о возврате в лобби).
   Тексты на экране английские: пиксельный шрифт VT323 без кириллицы.
-- **Покинуть смену** (`GameLoop/SurrenderComponent` у контроллера, `UI/Slate/SurrenderDialog`): `IA_Surrender` (F10 /
-  Menu, контекст `IMC_Gamepad`) открывает окно «LEAVE THE SHIFT? / ALL LOOT FOUND WILL BE LOST», если своя пешка жива и
-  смертна (`UPlayerLifeComponent::bMortal` реплицируется). Пока окно открыто, добавлен `IMC_Dialog` (приоритет 2,
-  поглощает): `IA_DialogConfirm` A / Enter → `ServerSurrender` → `Die()` (как смерть: наблюдение, поражение, если
-  погибли все); `IA_DialogCancel` B / правая кнопка, повторный F10 / Menu — закрыть. Ассеты ввода — `-run=ApplyInputContent`.
+- **Меню паузы** (`GameLoop/PauseMenu` — чистое состояние `FPauseMenuState`: пункты, выбор, страница подтверждения;
+  `GameLoop/PauseMenuComponent` у контроллера; `UI/Slate/PauseMenuPanel` — `SPauseMenu`): `IA_PauseMenu` (Esc / Menu,
+  контекст `IMC_Gamepad`) переключает меню на своей машине (ZOrder 40). Пока оно открыто, добавлен `IMC_Dialog`
+  (приоритет 2, поглощает): `IA_DialogNavigate` (D-pad / стрелки / W S вверх-вниз), `IA_DialogConfirm` (A / Enter),
+  `IA_DialogCancel` (B / правая кнопка); контроллер игнорирует движение и обзор (`SetIgnoreMoveInput` /
+  `SetIgnoreLookInput`, прыжок проверяет `IsMoveInputIgnored`), `IsGameInputBlocked` (атаки), режим ввода игра + UI с
+  курсором. Открытие закрывает экран станции; пока меню открыто, Tab и E ничего не делают. Key bindings закрывает меню и
+  открывает экран клавиш, Quit — `UKismetSystemLibrary::QuitGame` (в редакторе завершает PIE; тестам — `SetQuitOverride`).
+- **Clock out** (`GameLoop/SurrenderComponent` у контроллера): пункт меню есть, если своя пешка жива и смертна
+  (`CanSurrender`, `UPlayerLifeComponent::bMortal` реплицируется); подтверждение «CLOCK OUT? / ALL LOOT FOUND WILL BE
+  LOST» → `ClockOut` → `ServerSurrender` → `Die()` (как смерть: наблюдение, поражение, если погибли все). Ассеты ввода —
+  `-run=ApplyInputContent`.
 - **Правила лобби** (`GameLoop/GameLoopRules`): лобби = мир карты `UGameLoopSettings::LobbyMap` (без PIE-префикса), так что
   сервер и клиенты решают одинаково, отдельный режим игры не нужен. В лобби персонаж получает прыжок и бег, но не
   стартовые предметы (`GrantStartingLoadout`: значит, и атак нет), инвентарь не открывается (`OpenInventory`), спавнеры
@@ -161,7 +178,9 @@
 - `TypicalShooter.GameLoop.Death.SpectatorTargets` (перебор по кругу), `.SpectatesAlive` (три игрока: погибший смотрит
   на живого, шаг, смерть того, на кого смотрят).
 - `TypicalShooter.GameLoop.UI.RunEndScreen` (тексты), `.RunEndNotice` (контроллер узнаёт исход).
-- `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath` / `.CancelKeepsPlaying` / `.OnlyInRun`.
+- `TypicalShooter.GameLoop.PauseMenu.Items` / `.Selection` / `.Actions` — пункты (с Clock out и без), выбор, действия.
+- `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath` / `.CancelKeepsPlaying` / `.OnlyInRun` / `.QuitLeavesGame` —
+  через компонент меню.
 - `TypicalShooter.GameLoop.Lobby.Rules` — что разрешено в лобби и вне его.
 - `TypicalShooter.GameLoop.Lobby.StationLabels` — строки списка целей у станций каждого вида и с заданным именем.
 - `TypicalShooter.GameLoop.UI.StationScreen` (тексты-заглушки, открытие / закрытие по радиусу), `.ShopShowsCurrency`,
@@ -169,9 +188,10 @@
 - `TypicalShooter.GameLoop.Lobby.RunLiftWaitsForAll` (двое игроков: ждёт обоих, выход отменяет, переход один раз с сидом),
   `.RunLiftNeedsRunMap`.
 - `TypicalShooter.GameLoop.Flow` (PIE, `Lvl_Lobby`): без стартовых предметов, Tab не открывает инвентарь, E у доски —
-  основной контракт, правая кнопка закрывает, лифт → `Lvl_Rooms?RunSeed=N` (первый уровень, стартовые предметы), F10 +
-  Enter → поражение и экран конца → лобби через `RunEndDelay`. В рендерящем редакторе — `GameLoopFlow_Lobby.png`,
-  `_Station.png`, `_RunEnd.png`.
+  основной контракт, правая кнопка закрывает, лифт → `Lvl_Rooms?RunSeed=N` (первый уровень, стартовые предметы),
+  Menu → меню паузы, вниз до Clock out, Enter, Enter → поражение и экран конца → лобби через `RunEndDelay` (голый Esc в
+  PIE — Stop редактора, поэтому тест жмёт Menu геймпада). В рендерящем редакторе — `GameLoopFlow_Lobby.png`,
+  `_Station.png`, `_Menu.png`, `_RunEnd.png`.
 - `TypicalShooter.GameLoop.NetFlow` (PIE, listen server + клиент): оба в лобби, лифт ждёт обоих и везёт обоих в забег,
   клиент покидает смену (запрос идёт на сервер) и наблюдает за хостом, хост тоже — у клиента экран поражения, оба снова
   в лобби. Настройки игры в редакторе восстанавливаются.

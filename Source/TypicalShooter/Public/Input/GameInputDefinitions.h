@@ -30,7 +30,7 @@ enum class EGameInputContext : uint8
 	Inventory,
 	/** The pawn's attacks, sprint, reload. */
 	Attack,
-	/** While a confirmation dialog is open (leave the shift); consumes its keys. */
+	/** While the pause menu or a lobby station screen is open; consumes its keys. */
 	Dialog,
 };
 

@@ -450,7 +450,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `RunEndDelay`; without `LobbyMap` the run restarts in place — tests of that use `Tests/GameLoopNoLobbyScope.h`). Cvar
   `TypicalShooter.GameLoop.PlayersMortal 0` keeps players immortal (PIE tests with fights: `Tests/PlayerMortalityTestGuard.h`).
   Controller components: `URunSpectatorComponent` (the dead watch the living), `URunOutcomeNoticeComponent` (`SRunEndScreen`),
-  `USurrenderComponent` (F10 / Menu → `SSurrenderDialog`, `IMC_Dialog`). Meta progress: `UMetaProgressSubsystem` +
+  `UPauseMenuComponent` (Esc, Shift+Esc in PIE / Menu → `SPauseMenu`: Resume / Key bindings / Clock out / Quit, `IMC_Dialog`;
+  Clock out → `USurrenderComponent::ClockOut`). Meta progress: `UMetaProgressSubsystem` +
   `UMetaProgressSaveGame` (slot `MetaProgress`). Content: `-run=ApplyGameLoopContent` (lobby map made once; `GameDefaultMap`
   set by hand).
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`
@@ -646,7 +647,7 @@ The laser's behaviour (hazard / puzzle / power) is deferred.
 
 The game loop (`Docs/Features/GameLoop.md`, branch `feature/game-loop`): the game starts in `Lvl_Lobby` (grey box, stations
 with "coming soon" screens, meta shop with the saved meta currency, contracts board), the run lift takes all players to
-`Lvl_Rooms` with a new run seed (first level = a tier-1 biome), players are mortal in a run (spectate the living, leave the
-shift with F10 / Menu), the run's outcome (all down = contract terms extended, finale won = contract terms amended) brings everyone
+`Lvl_Rooms` with a new run seed (first level = a tier-1 biome), players are mortal in a run (spectate the living, clock out from
+the Esc / Menu pause menu), the run's outcome (all down = contract terms extended, finale won = contract terms amended) brings everyone
 back to the lobby; covered by `TypicalShooter.GameLoop.Flow` and `.NetFlow` (listen server + client). Purchases, meta
 currency rewards, customization, NPCs, documents, real contracts and limited respawns are open.

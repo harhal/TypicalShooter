@@ -21,6 +21,7 @@
 #include "TypicalShooterCharacter.h"
 #include "GameLoop/RunSpectatorComponent.h"
 #include "GameLoop/RunOutcomeNoticeComponent.h"
+#include "GameLoop/PauseMenuComponent.h"
 #include "GameLoop/SurrenderComponent.h"
 #include "GameLoop/GameLoopRules.h"
 #include "GameLoop/LobbyStation.h"
@@ -33,6 +34,7 @@ ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 	Spectator = CreateDefaultSubobject<URunSpectatorComponent>(TEXT("Spectator"));
 	OutcomeNotice = CreateDefaultSubobject<URunOutcomeNoticeComponent>(TEXT("Outcome Notice"));
 	Surrender = CreateDefaultSubobject<USurrenderComponent>(TEXT("Surrender"));
+	PauseMenu = CreateDefaultSubobject<UPauseMenuComponent>(TEXT("Pause Menu"));
 	StationScreen = CreateDefaultSubobject<ULobbyStationScreenComponent>(TEXT("Station Screen"));
 }
 
@@ -229,26 +231,48 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 	EnhancedInputComponent->BindAction(InventoryDestroyAction, ETriggerEvent::Completed, this, &ATypicalShooterPlayerController::HandleInventoryDestroy);
 	EnhancedInputComponent->BindAction(InteractionSelectAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleInteractionSelect);
 	EnhancedInputComponent->BindAction(KeyBindingsAction, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::ToggleKeyBindings);
-	BindSurrenderInput(*EnhancedInputComponent);
+	BindDialogInput(*EnhancedInputComponent);
 }
 
-void ATypicalShooterPlayerController::BindSurrenderInput(UEnhancedInputComponent& Input)
+void ATypicalShooterPlayerController::BindDialogInput(UEnhancedInputComponent& Input)
 {
-	const TPair<const TCHAR*, void (USurrenderComponent::*)()> Bindings[] = {
-		{TEXT("IA_Surrender"), &USurrenderComponent::ToggleDialog},
-		{TEXT("IA_DialogConfirm"), &USurrenderComponent::Confirm},
-		{TEXT("IA_DialogCancel"), &USurrenderComponent::Cancel}};
-	for (const TPair<const TCHAR*, void (USurrenderComponent::*)()>& Binding : Bindings)
+	const TPair<const TCHAR*, void (UPauseMenuComponent::*)()> Bindings[] = {
+		{TEXT("IA_PauseMenu"), &UPauseMenuComponent::Toggle},
+		{TEXT("IA_DialogConfirm"), &UPauseMenuComponent::Confirm},
+		{TEXT("IA_DialogCancel"), &UPauseMenuComponent::Cancel}};
+	for (const TPair<const TCHAR*, void (UPauseMenuComponent::*)()>& Binding : Bindings)
 	{
 		if (const UInputAction* Action = GameInput::LoadAction(Binding.Key))
 		{
-			Input.BindAction(Action, ETriggerEvent::Started, Surrender.Get(), Binding.Value);
+			Input.BindAction(Action, ETriggerEvent::Started, PauseMenu.Get(), Binding.Value);
 		}
+	}
+	if (const UInputAction* Navigate = GameInput::LoadAction(TEXT("IA_DialogNavigate")))
+	{
+		Input.BindAction(Navigate, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleDialogNavigate);
 	}
 	if (const UInputAction* Cancel = GameInput::LoadAction(TEXT("IA_DialogCancel")))
 	{
 		Input.BindAction(Cancel, ETriggerEvent::Started, StationScreen.Get(), &ULobbyStationScreenComponent::Close);
 	}
+}
+
+void ATypicalShooterPlayerController::HandleDialogNavigate(const FInputActionValue& Value)
+{
+	if (const float Direction = Value.Get<float>(); !FMath::IsNearlyZero(Direction))
+	{
+		PauseMenu->Navigate(Direction > 0.f ? 1 : -1);
+	}
+}
+
+bool ATypicalShooterPlayerController::IsGameInputBlocked() const
+{
+	return bInventoryOpened || IsKeyBindingsOpened() || PauseMenu->IsOpen();
+}
+
+void ATypicalShooterPlayerController::RefreshInputMode()
+{
+	ApplyInputMode(bInventoryOpened);
 }
 
 void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)
@@ -274,7 +298,7 @@ void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputAction
 void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)
 {
 	// The key bindings screen keeps the cursor even when the inventory closes under it.
-	bUIVisible |= IsKeyBindingsOpened();
+	bUIVisible |= IsKeyBindingsOpened() || PauseMenu->IsOpen();
 	if (bUIVisible)
 	{
 		FInputModeGameAndUI InputMode;
@@ -291,6 +315,10 @@ void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)
 
 void ATypicalShooterPlayerController::ToggleInventory()
 {
+	if (PauseMenu->IsOpen())
+	{
+		return;
+	}
 	if (bInventoryOpened)
 	{
 		CloseInventory();
@@ -368,6 +396,10 @@ void ATypicalShooterPlayerController::UpdateInteractionHighlight()
 
 void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 {
+	if (PauseMenu->IsOpen())
+	{
+		return;
+	}
 	if (StationScreen->IsOpen())
 	{
 		StationScreen->Close();

@@ -1,9 +1,9 @@
 // End-to-end check of the game loop in Play In Editor (GameLoop iteration 12): PIE starts in Lvl_Lobby (no starting
 // items, the inventory stays shut), E at the contracts board shows the main contract and right mouse closes it, the
-// run lift takes the player to Lvl_Rooms with a run seed (the starting items are back), leaving the shift (F10, Enter)
-// ends the run and the player is back in the lobby after RunEndDelay. In a rendering editor it saves
-// Saved/Screenshots/WindowsEditor/GameLoopFlow_Lobby.png, GameLoopFlow_Station.png and GameLoopFlow_RunEnd.png. Loads
-// Lvl_FirstPerson back at the end.
+// run lift takes the player to Lvl_Rooms with a run seed (the starting items are back), clocking out from the pause
+// menu (gamepad Menu, Down to Clock out, Enter, Enter) ends the run and the player is back in the lobby after
+// RunEndDelay. In a rendering editor it saves Saved/Screenshots/WindowsEditor/GameLoopFlow_Lobby.png,
+// GameLoopFlow_Station.png, GameLoopFlow_Menu.png and GameLoopFlow_RunEnd.png. Loads Lvl_FirstPerson back at the end.
 
 #include "Misc/AutomationTest.h"
 
@@ -20,6 +20,7 @@
 #include "GameLoop/LobbyRunLift.h"
 #include "GameLoop/LobbyStation.h"
 #include "GameLoop/LobbyStationScreenComponent.h"
+#include "GameLoop/PauseMenuComponent.h"
 #include "GameLoop/RunOutcomeNoticeComponent.h"
 #include "GameLoop/RunSession.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
@@ -114,6 +115,24 @@ namespace GameLoopFlowTest
 				ViewportClient->InputKey(FInputKeyEventArgs(ViewportClient->Viewport, Device, Key, IE_Released, FPlatformTime::Cycles64()));
 			}
 		}
+
+		/** A key held down over a frame (axes ignore a press released in the same frame); every call either presses
+		 *  Key or releases the key pressed before. */
+		void TapOverFrames(const FKey& Key)
+		{
+			UGameViewportClient* ViewportClient = World.IsValid() ? World->GetGameViewport() : nullptr;
+			if (!ViewportClient)
+			{
+				return;
+			}
+			const FInputDeviceId Device = IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
+			const bool bRelease = HeldKey.IsValid();
+			const FKey Sent = bRelease ? HeldKey : Key;
+			ViewportClient->InputKey(FInputKeyEventArgs(ViewportClient->Viewport, Device, Sent, bRelease ? IE_Released : IE_Pressed, FPlatformTime::Cycles64()));
+			HeldKey = bRelease ? FKey() : Key;
+		}
+
+		FKey HeldKey;
 
 		bool InRun()
 		{
@@ -231,14 +250,30 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, State, TEXT("The starting items are back in the run"), 3.0, [State]() { return State->CountItems() > 0; });
 
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
-	WaitUntil(this, State, TEXT("F10, Enter: the player leaves the shift"), 3.0, [State]()
+	// Plain Esc is the editor's Stop in PIE (Shift+Esc reaches the game, but the test can't hold Shift): gamepad Menu.
+	WaitUntil(this, State, TEXT("Menu opens the pause menu with clock out"), 2.0, [State]()
 	{
-		State->Press(EKeys::F10);
-		State->Press(EKeys::Enter);
+		const UPauseMenuComponent* Menu = UPauseMenuComponent::Find(State->Controller.Get());
+		if (Menu && !Menu->IsOpen())
+		{
+			State->Press(EKeys::Gamepad_Special_Right);
+		}
+		return Menu && Menu->IsOpen() && Menu->GetState().Items.Contains(EPauseMenuItem::ClockOut);
+	});
+	Screenshot(State, TEXT("GameLoopFlow_Menu"));
+	WaitUntil(this, State, TEXT("Down to clock out, Enter, Enter: the player clocks out"), 3.0, [State]()
+	{
+		const UPauseMenuComponent* Menu = UPauseMenuComponent::Find(State->Controller.Get());
+		if (Menu && (Menu->IsOpen() || State->HeldKey.IsValid()))
+		{
+			const bool bOnClockOut = Menu->GetState().Page == EPauseMenuPage::ConfirmClockOut
+				|| Menu->GetState().GetSelectedItem() == EPauseMenuItem::ClockOut;
+			State->TapOverFrames(bOnClockOut ? EKeys::Enter : EKeys::Down);
+		}
 		const URunSession* Session = State->World.IsValid() ? State->World->GetSubsystem<URunSession>() : nullptr;
 		return Session && Session->GetOutcome() == ERunOutcome::Lost;
 	});
-	WaitUntil(this, State, TEXT("The run end screen shows the overtime clause"), 2.0, [State]()
+	WaitUntil(this, State, TEXT("The run end screen shows the extended contract terms"), 2.0, [State]()
 	{
 		const URunOutcomeNoticeComponent* Notice = URunOutcomeNoticeComponent::Find(State->Controller.Get());
 		return Notice && Notice->GetOutcome() == ERunOutcome::Lost && Notice->IsScreenShown();

@@ -1,6 +1,6 @@
 // The game loop over the network (GameLoop iteration 13), PIE as a listen server with one client: both start in the
 // lobby, the run lift waits for both and takes both to the run's first level, the client leaves the shift (its request
-// goes to the server) and spectates the host, the host leaves too, both see the overtime clause and both are back in the
+// goes to the server) and spectates the host, the host leaves too, both see the extended contract terms and both are back in the
 // lobby. Restores the editor play settings and loads Lvl_FirstPerson at the end.
 
 #include "Misc/AutomationTest.h"
@@ -17,6 +17,7 @@
 #include "GameLoop/PlayerLifeComponent.h"
 #include "GameLoop/RunOutcomeNoticeComponent.h"
 #include "GameLoop/RunSession.h"
+#include "GameLoop/PauseMenuComponent.h"
 #include "GameLoop/SurrenderComponent.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Tests/AutomationCommon.h"
@@ -109,16 +110,18 @@ namespace GameLoopNetFlowTest
 			return Life && Life->IsDead();
 		}
 
-		/** The controller leaves the shift through its own dialog (a client's goes to the server). */
+		/** The controller clocks out through its own pause menu (a client's request goes to the server). */
 		static bool Surrender(APlayerController* Controller)
 		{
-			USurrenderComponent* Surrender = USurrenderComponent::Find(Controller);
-			if (!Surrender || !Surrender->CanSurrender())
+			const USurrenderComponent* Surrender = USurrenderComponent::Find(Controller);
+			UPauseMenuComponent* Menu = UPauseMenuComponent::Find(Controller);
+			if (!Surrender || !Menu || !Surrender->CanSurrender())
 			{
 				return false;
 			}
-			Surrender->OpenDialog();
-			Surrender->Confirm();
+			Menu->Open();
+			Menu->ActivateItem(EPauseMenuItem::ClockOut);
+			Menu->Confirm();
 			return true;
 		}
 	};
@@ -188,7 +191,7 @@ bool FGameLoopNetFlowTest::RunTest(const FString& Parameters)
 		const URunSession* Session = FState::Server()->GetSubsystem<URunSession>();
 		return Session && Session->GetOutcome() == ERunOutcome::Lost;
 	});
-	WaitUntil(this, State, TEXT("The client shows the overtime clause"), 5.0, []()
+	WaitUntil(this, State, TEXT("The client shows the extended contract terms"), 5.0, []()
 	{
 		const URunOutcomeNoticeComponent* Notice = URunOutcomeNoticeComponent::Find(FState::ClientController());
 		return Notice && Notice->GetOutcome() == ERunOutcome::Lost && Notice->IsScreenShown();

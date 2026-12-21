@@ -18,6 +18,7 @@ class ULevelPowerLinksComponent;
 class URunSpectatorComponent;
 class URunOutcomeNoticeComponent;
 class USurrenderComponent;
+class UPauseMenuComponent;
 class ULobbyStationScreenComponent;
 class SKeyBindingsPanel;
 class SWidget;
@@ -81,8 +82,13 @@ public:
 	/** Key bindings screen (Docs/Features/InventoryUI.md, R-I2): F1 toggles it; game + UI input while open. */
 	UFUNCTION(BlueprintCallable, Category="Input")
 	void ToggleKeyBindings();
-	/** F10 / Menu, the dialog's confirm / cancel -> the surrender component (GameLoop R16). */
-	void BindSurrenderInput(class UEnhancedInputComponent& Input);
+	/** Esc / Menu and the dialog context's up / down, confirm, cancel -> the pause menu (GameLoop R17), cancel also
+	 *  closes a lobby station screen. */
+	void BindDialogInput(class UEnhancedInputComponent& Input);
+	void HandleDialogNavigate(const FInputActionValue& Value);
+
+	/** Re-applies the input mode after a screen (pause menu) opened or closed. */
+	void RefreshInputMode();
 
 	UFUNCTION(BlueprintCallable, Category="Input")
 	void OpenKeyBindings();
@@ -96,8 +102,8 @@ public:
 	/** The key bindings panel while the screen is open. */
 	TSharedPtr<SKeyBindingsPanel> GetKeyBindingsPanel() const { return KeyBindingsPanel; }
 
-	/** A screen (inventory, key bindings) has the input: gameplay keys such as attacks are ignored. */
-	bool IsGameInputBlocked() const { return bInventoryOpened || IsKeyBindingsOpened(); }
+	/** A screen (inventory, key bindings, pause menu) has the input: gameplay keys such as attacks are ignored. */
+	bool IsGameInputBlocked() const;
 
 	/** Closes only the container part of the inventory screen. */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
@@ -281,6 +287,10 @@ private:
 	/** Leaving the shift (GameLoop R16). */
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<USurrenderComponent> Surrender;
+
+	/** Esc / Menu (GameLoop R17). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UPauseMenuComponent> PauseMenu;
 
 	/** The lobby station screen (GameLoop R3, R4). */
 	UPROPERTY(VisibleAnywhere)
