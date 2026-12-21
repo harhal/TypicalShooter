@@ -59,7 +59,6 @@ namespace LevelRoomsZonesTest
 				Test.TestEqual(FString::Printf(TEXT("Seed %d: small arena is a dead end"), Seed), Layout.GetDoorsOf(Id).Num(), 1);
 				Test.TestTrue(FString::Printf(TEXT("Seed %d: small arena size"), Seed), Params.SmallArenaSize.Contains(Block.Cells.Num()));
 			}
-			Test.TestNotEqual(FString::Printf(TEXT("Seed %d: no normal rooms (BiomeSettings R10)"), Seed), Block.Kind, ELevelRoomKind::Normal);
 		}
 		for (const FLevelDoor& Door : Layout.Doors)
 		{

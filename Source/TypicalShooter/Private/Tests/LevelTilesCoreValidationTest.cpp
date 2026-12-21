@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelCoresTestFixture.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
@@ -24,7 +25,7 @@ namespace LevelTilesCoreValidationTest
 	{
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
 		Core->Prefab = AActor::StaticClass();
-		Core->Cells = LevelTileCells::MakeSolid({FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)});
+		Core->Cells = LevelCoresTest::MakeSolid({FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)});
 		return Core;
 	}
 
@@ -70,10 +71,10 @@ bool FLevelTilesCoreValidationTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("A point out of the footprint is an error"), Count(LevelTileValidation::Check(*Hall, &FarPoint, Geometry), ESeverity::Error), 1);
 
 	ULevelCoreTile* Detached = MakeCore();
-	Detached->Cells = LevelTileCells::MakeSolid({FHhAxialCoord(0, 0), FHhAxialCoord(2, 0)});
+	Detached->Cells = LevelCoresTest::MakeSolid({FHhAxialCoord(0, 0), FHhAxialCoord(2, 0)});
 	TestEqual(TEXT("A footprint in pieces is an error"), Count(LevelTileValidation::Check(*Detached, nullptr, Geometry), ESeverity::Error), 1);
 	ULevelCoreTile* NoAnchor = MakeCore();
-	NoAnchor->Cells = LevelTileCells::MakeSolid({FHhAxialCoord(1, 0), FHhAxialCoord(2, 0)});
+	NoAnchor->Cells = LevelCoresTest::MakeSolid({FHhAxialCoord(1, 0), FHhAxialCoord(2, 0)});
 	TestEqual(TEXT("A footprint without its anchor is an error"), Count(LevelTileValidation::Check(*NoAnchor, nullptr, Geometry), ESeverity::Error), 1);
 	ULevelCoreTile* Twice = MakeCore();
 	Twice->Cells.Add({FHhAxialCoord(1, 0), ELevelTileCellRole::Solid});

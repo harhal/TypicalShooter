@@ -47,7 +47,7 @@ struct TYPICALSHOOTER_API FArenaPuzzleRollParams
 	FArenaPuzzleChances UpgradedReward;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
-	FArenaPuzzleChances SecretRoom;
+	FArenaPuzzleChances RewardRoom;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
 	FArenaPuzzleChances BonusElevator;
@@ -70,7 +70,7 @@ struct TYPICALSHOOTER_API FArenaPuzzleRollParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 0, Units = "s"))
 	float TimePerTrigger = 6.f;
 
-	/** Defaults: simple puzzles more often, wave 0.3, boss 0.1 (secret room 0.15, never for an elevator). */
+	/** Defaults: simple puzzles more often, wave 0.3, boss 0.1 (reward room 0.15, never for an elevator). */
 	FArenaPuzzleRollParams();
 
 	const FArenaPuzzleChances& GetChances(ELevelRewardKind Reward) const;

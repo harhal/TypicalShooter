@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelCoresTestFixture.h"
 #include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
@@ -23,7 +24,7 @@ namespace LevelCoresBuiltTest
 	{
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Outer);
 		Core->Prefab = Prefab;
-		Core->Cells = LevelTileCells::MakeSolid(Footprint);
+		Core->Cells = LevelCoresTest::MakeSolid(Footprint);
 		Core->bAllowsDoorCells = bDoors;
 		return Core;
 	}

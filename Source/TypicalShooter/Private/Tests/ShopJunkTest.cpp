@@ -8,6 +8,7 @@
 #include "InventoryItem.h"
 #include "ItemFragment.h"
 #include "PowerGrid/PowerGridFragment.h"
+#include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
 #include "Tests/InventoryTestFixture.h"
 #include "UI/InventoryItem/InventoryItem_Presenter.h"
@@ -29,7 +30,7 @@ bool FShopJunkTest::RunTest(const FString& Parameters)
 	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Kinds); ++Index)
 	{
 		const EJunkKind Kind = Kinds[Index];
-		const FInventoryItemManifest Manifest = JunkItems::Make(Kind);
+		const FInventoryItemManifest Manifest = GameItems::MakeJunk(Kind);
 		const FString Where = JunkItems::GetKindName(Kind).ToString();
 		const FJunk_ItemFragment* Junk = Manifest.GetFragmentOfType<FJunk_ItemFragment>();
 		TestTrue(Where + TEXT(": a junk fragment of its kind"), Junk && Junk->Kind == Kind);
@@ -59,7 +60,7 @@ bool FShopJunkKindInfoTest::RunTest(const FString& Parameters)
 	Presenter->SetView(Info);
 	for (int32 Index = 0; Index < UE_ARRAY_COUNT(Kinds); ++Index)
 	{
-		Presenter->SetModel(F.Inventory->AddItem(JunkItems::Make(Kinds[Index]), FHhAxialCoord(Index, 0)));
+		Presenter->SetModel(F.Inventory->AddItem(GameItems::MakeJunk(Kinds[Index]), FHhAxialCoord(Index, 0)));
 		const FString Kind = JunkItems::GetKindName(Kinds[Index]).ToString();
 		TestFalse(TEXT("The kind has a name"), Kind.IsEmpty());
 		TestTrue(FString::Printf(TEXT("The info panel names the kind: %s"), *Kind), Info->GetDisplayedDescription().ToString().Contains(Kind));

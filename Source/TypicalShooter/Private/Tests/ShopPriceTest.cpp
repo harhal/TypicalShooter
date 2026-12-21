@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "InventoryItem.h"
+#include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
 #include "Shop/JunkPrice.h"
 #include "Tests/InventoryTestFixture.h"
@@ -27,11 +28,11 @@ bool FShopPriceTest::RunTest(const FString& Parameters)
 	InventoryCoreTest::FFixture F;
 	TArray<UInventoryItem*> Items;
 	auto Add = [&](const FInventoryItemManifest& Manifest) { Items.Add(F.Inventory->AddItem(Manifest, FHhAxialCoord(Items.Num() - 2, 0))); };
-	Add(JunkItems::Make(EJunkKind::Scrap));
+	Add(GameItems::MakeJunk(EJunkKind::Scrap));
 	Add(InventoryCoreTest::NamedManifest(TEXT("Medkit")));
-	Add(JunkItems::Make(EJunkKind::Scrap));
-	Add(JunkItems::Make(EJunkKind::Sulfur));
-	Add(JunkItems::Make(EJunkKind::Scrap));
+	Add(GameItems::MakeJunk(EJunkKind::Scrap));
+	Add(GameItems::MakeJunk(EJunkKind::Sulfur));
+	Add(GameItems::MakeJunk(EJunkKind::Scrap));
 	if (!TestEqual(TEXT("Fixture items placed"), Items.FilterByPredicate([](const UInventoryItem* Item) { return Item != nullptr; }).Num(), 5))
 	{
 		return false;

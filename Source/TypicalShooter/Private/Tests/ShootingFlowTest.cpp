@@ -28,6 +28,8 @@
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "TypicalShooterPlayerController.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace ShootingFlowTest
 {
@@ -127,7 +129,7 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	};
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
@@ -159,7 +161,7 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 
 	// 2. LMB fires the primary attack at the dummy.
 	Save();
-	Tap(EKeys::LeftMouseButton);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")));
 	Step([this, State]()
 	{
 		TestEqual(TEXT("LMB fires one primary projectile"), State->Projectiles - State->SavedProjectiles, 1);
@@ -170,7 +172,7 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	//    after its fuse. The view is lowered for the throw and levelled again afterwards.
 	Save();
 	Step([State]() { State->Controller->SetControlRotation(State->Controller->GetControlRotation() + FRotator(-50.f, 0.f, 0.f)); }, 0.0f);
-	Tap(EKeys::RightMouseButton);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_Grenade")));
 	Step([State]() { State->Controller->SetControlRotation(State->Controller->GetControlRotation() + FRotator(50.f, 0.f, 0.f)); }, 0.0f);
 	Step([this, State]()
 	{
@@ -186,7 +188,7 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	}, 1.8f);
 
 	// 3a. Q raises the shield (R5, R17); the HUD counter shows it (R19).
-	Tap(EKeys::Q);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_Shield")));
 	Step([this, State]()
 	{
 		const UShieldComponent* Shield = State->PlayerPawn()->FindComponentByClass<UShieldComponent>();
@@ -197,7 +199,7 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 
 	// 4. R reloads the partly spent magazine (power sources R10): the rounds left are dropped, it loads after the reload time.
 	Save();
-	Tap(EKeys::R);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_Reload")));
 	Step([this, State]()
 	{
 		const UReceiverChargeComponent* Charge = State->PlayerPawn()->FindComponentByClass<UReceiverChargeComponent>();
@@ -211,19 +213,19 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	}, 2.f);
 
 	// 5. No firing with the inventory open.
-	Tap(EKeys::Tab);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 	Save();
-	Tap(EKeys::LeftMouseButton);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")));
 	Step([this, State]()
 	{
 		TestTrue(TEXT("Inventory is open"), State->Controller->IsInventoryOpened());
 		TestEqual(TEXT("LMB does not fire with the inventory open"), State->Projectiles, State->SavedProjectiles);
 	}, 0.4f);
-	Tap(EKeys::Tab);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 
 	// 6. Gamepad right trigger fires the primary attack.
 	Save();
-	Tap(EKeys::Gamepad_RightTrigger);
+	Tap(InputTestKeys::Gamepad(TEXT("IA_PrimaryAttack")));
 	Step([this, State]()
 	{
 		TestEqual(TEXT("RT fires one primary projectile"), State->Projectiles - State->SavedProjectiles, 1);

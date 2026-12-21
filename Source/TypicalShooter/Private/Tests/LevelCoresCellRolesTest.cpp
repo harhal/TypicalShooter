@@ -43,10 +43,8 @@ bool FLevelCoresCellRolesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Top right turns to right, keeps its role"), TopRight && TopRight->Role == ELevelTileCellRole::SpawnPoint);
 	TestTrue(TEXT("GetCells = the placed cells"), Core->GetCells(Anchor, 1).Num() == 3 && Core->GetCells(Anchor, 1).Contains(FLevelCell(3, 3, 1)));
 
-	// The old plain footprint as Solid cells (content commandlets).
-	const TArray<FLevelTileCell> Solid = LevelTileCells::MakeSolid({FHhAxialCoord(0, 0), FHhAxialCoord(0, 1)});
-	TestTrue(TEXT("MakeSolid: offsets in order"), LevelTileCells::GetOffsets(Solid) == TArray<FHhAxialCoord>({FHhAxialCoord(0, 0), FHhAxialCoord(0, 1)}));
-	TestTrue(TEXT("MakeSolid: Solid"), Solid.Num() == 2 && Solid[0].Role == ELevelTileCellRole::Solid && Solid[1].Role == ELevelTileCellRole::Solid);
+	const TArray<FLevelTileCell> Cells = {{FHhAxialCoord(0, 0), ELevelTileCellRole::Solid}, {FHhAxialCoord(0, 1), ELevelTileCellRole::Free}};
+	TestTrue(TEXT("GetOffsets: offsets in order"), LevelTileCells::GetOffsets(Cells) == TArray<FHhAxialCoord>({FHhAxialCoord(0, 0), FHhAxialCoord(0, 1)}));
 	return true;
 }
 

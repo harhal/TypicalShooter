@@ -2,8 +2,7 @@
 // (StateIndicators R5, R6), without enemy waves: every door, mechanism, shop offer, exit and bonus elevator of the
 // built level shows its state on the server; the client shows the same for the ones it has; a mechanism door unsealed
 // and an arena door locked on the server change on the client. In a rendering editor it saves
-// Saved/Screenshots/WindowsEditor/StateIndicatorsFlow_Mechanism.png and _Shop.png. Restores the play settings and loads
-// Lvl_FirstPerson back at the end.
+// Saved/Screenshots/WindowsEditor/StateIndicatorsFlow_Mechanism.png and _Shop.png. Restores the play settings at the end.
 
 #include "Misc/AutomationTest.h"
 
@@ -28,11 +27,10 @@
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/NetPIETestSettings.h"
 #include "UnrealClient.h"
+#include "Tests/TestMaps.h"
 
 namespace StateIndicatorsFlowTest
 {
-	const TCHAR* RoomsMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
-	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	/** Every lamp row of an actor (doors have two). */
 	TArray<const UStateIndicatorComponent*> RowsOf(const AActor& Actor)
@@ -61,7 +59,7 @@ namespace StateIndicatorsFlowTest
 	{
 		if (const ALevelDoor* Door = Cast<ALevelDoor>(&Actor))
 		{
-			return StateIndicatorMapping::ForDoor(Door->GetStates()->GetState(), Door->GetState() == ELevelDoorState::Open || Door->GetState() == ELevelDoorState::Secret
+			return StateIndicatorMapping::ForDoor(Door->GetStates()->GetState(), Door->GetState() == ELevelDoorState::Open || Door->GetState() == ELevelDoorState::RewardRoomWall
 				|| Door->IsHeldOpen());
 		}
 		if (const ALevelMechanism* Mechanism = Cast<ALevelMechanism>(&Actor))
@@ -264,7 +262,7 @@ bool FStateIndicatorsFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	State->Saved = NetPIETest::FPlaySettings::Read();
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(RoomsMap));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Rooms));
 	EnemyWavesTestGuard::DisableEnemyWaves();
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
@@ -331,7 +329,6 @@ bool FStateIndicatorsFlowTest::RunTest(const FString& Parameters)
 		State->Saved.Apply();
 		return true;
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
 	return true;
 }
 

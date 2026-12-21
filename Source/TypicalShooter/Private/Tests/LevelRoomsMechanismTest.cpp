@@ -9,7 +9,7 @@
 #include "ShootingTestFixture.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/States/LevelStateComponent.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsMechanismTest, "TypicalShooter.LevelRooms.Mechanism",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -23,9 +23,9 @@ bool FLevelRoomsMechanismTest::RunTest(const FString& Parameters)
 	int32 Changes = 0;
 	Mechanism->GetStates()->GetPoweringChangedDelegate().AddLambda([&Changes](ULevelStateComponent*) { ++Changes; });
 
-	Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeBattery(), FHhAxialCoord(0, 0));
+	Mechanism->InventoryComponent->AddItem(GameItems::MakeBattery(), FHhAxialCoord(0, 0));
 	TestFalse(TEXT("A battery does not feed a soul mechanism"), Mechanism->IsPowering());
-	Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(1, 0));
+	Mechanism->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(1, 0));
 	TestTrue(TEXT("A soul makes it power"), Mechanism->IsPowering());
 	TestEqual(TEXT("Change broadcast once"), Changes, 1);
 	TestTrue(TEXT("Name says it powers"), IPlayerInteractive::Execute_GetInteractionName(Mechanism).ToString().Contains(TEXT("powering")));
@@ -42,7 +42,7 @@ bool FLevelRoomsMechanismTest::RunTest(const FString& Parameters)
 	ALevelMechanism* BatteryMechanism = Fixture.World->SpawnActorDeferred<ALevelMechanism>(ALevelMechanism::StaticClass(), FTransform::Identity);
 	BatteryMechanism->Resource = EPowerSourceRefill::Battery;
 	BatteryMechanism->FinishSpawning(FTransform::Identity);
-	BatteryMechanism->InventoryComponent->AddItem(PowerSourceItems::MakeBattery(), FHhAxialCoord(0, 0));
+	BatteryMechanism->InventoryComponent->AddItem(GameItems::MakeBattery(), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("A charged battery feeds a battery mechanism"), BatteryMechanism->IsPowering());
 	return true;
 }

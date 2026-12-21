@@ -12,10 +12,17 @@
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/ShotProjectile.h"
+#include "StateTree.h"
 #include "Tests/ShootingTestFixture.h"
 
 namespace EnemiesTest
 {
+	/** The enemy behaviour asset (edited by hand in the StateTree editor). */
+	inline UStateTree* LoadBehavior()
+	{
+		return LoadObject<UStateTree>(nullptr, TEXT("/Game/Enemies/AI/Common/Common/Common/ST_Enemy.ST_Enemy"));
+	}
+
 	/** Static box floor with its top at Z = 0. */
 	inline AActor* SpawnFloor(const ShootingTest::FWorldFixture& F, const FVector& Extent = FVector(5000.f, 5000.f, 10.f))
 	{

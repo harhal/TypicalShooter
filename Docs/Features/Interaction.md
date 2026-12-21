@@ -86,7 +86,7 @@
   2. иначе берёт **выбранного** кандидата (`FindInteractionTarget` → `GetSelectedCandidate`) и вызывает `Interact`;
   3. если это `AItemsContainer` — открывает экран инвентаря и контейнер ([InventoryUI.md](InventoryUI.md)).
 - `PlayerTick` закрывает контейнер (но не инвентарь), если игрок вышел из радиуса или контейнер уничтожен.
-- Выбор цели: `IA_InteractionSelect` (Axis1D, +1 = вниз по списку) в `IMC_Gamepad` (ассеты из таблицы `GameInput`,
+- Выбор цели: `IA_InteractionSelect` (Axis1D, +1 = вниз по списку) в `IMC_Gamepad` (ассеты ввода, правятся в редакторе,
   см. [InventoryUI.md](InventoryUI.md)): D-pad вниз / вверх, колесо мыши вниз / вверх (`MouseScrollDown` / `MouseScrollUp`) →
   `HandleInteractionSelect` → `StepSelection`. При открытом инвентаре игнорируется (D-pad к тому же съедает `InventoryIMC`).
 - Раскладка списка-барабана — чистая функция [`InteractionListLayout::Build`](../../Source/TypicalShooter/Public/Interaction/InteractionListLayout.h)
@@ -95,7 +95,11 @@
   `EdgeSlotOpacity` (выбранный не тускнеет).
 - HUD: [`UInteractionListWidget`](../../Source/TypicalShooter/Public/UI/Widget/InteractionListWidget.h) (родитель
   `BP_InteractionHint` в `BP_HUD`) в `NativeConstruct` создаёт `VisibleSlots` строк `RowClass` в панель `Rows`
-  (BindWidget) и каждый кадр раскладывает в них кандидатов пешки владельца по `InteractionListLayout::Build`. Пока есть
+  (BindWidget) и раскладывает в них кандидатов пешки владельца по `InteractionListLayout::Build` — по событиям, без опроса
+  каждый кадр: следит за пешкой игрока (`OnPossessedPawnChanged`), сигналом её компонента «кандидаты / выбор изменились»
+  (`GetCandidatesChangedDelegate`) и открытием / закрытием экранов (`GetScreenOpenChangedDelegate`). Сдвиг строк —
+  функция времени с момента смены выбора (`GetScrollOffset`), `NativeTick` только двигает строки на экране, поэтому
+  список работает и проверяется одинаково с отрисовкой и без (`-NullRHI`). Пока есть
   цели, `NativePaint` рисует поверх пиксельную рамку HUD (`bDrawFrame`, `MakeFrameBrush`: только края, цвет Frame) вокруг
   строк в покое — от левого верхнего угла виджета, ширина самой широкой строки × все слоты + `FramePadding`; раскладка и
   скольжение строк от неё не зависят (HudStyle U3).
@@ -164,7 +168,7 @@
   тестов (`InputKey`) его не меняет: подпись проверена чистой функцией, «E» — вручную в PIE, «X» с живым геймпадом не
   проверялась.
 - `IPlayerInteractive` акторы без видимых примитивов (только коллизия) контура не получат.
-- Ввод выбора цели — ассет `IA_InteractionSelect`, генерируемый из таблицы `GameInput` (`-run=ApplyInputContent`).
+- Ввод выбора цели — ассет `IA_InteractionSelect` в `IMC_Gamepad`, правится в редакторе.
 
 ## Открытые задачи
 - [ ] Другие типы взаимодействия (подбор предмета с земли и т.п.).

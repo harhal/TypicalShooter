@@ -1,7 +1,7 @@
 // An arena of a layered level (LevelRooms R9, R10): a player entering it calls the fight, which starts once every
 // player is inside (StartFightWithAll) - its doors lock, a wave
 // spawner plays its waves on its cells; when they are dead the doors unlock and, the first time, its rewards appear and
-// its secret walls open. A bonus elevator starts a second fight (the boss), a puzzle its
+// its reward room walls open. A bonus elevator starts a second fight (the boss), a puzzle its
 // follow-up, with all players too. Server only.
 
 #pragma once
@@ -107,9 +107,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<TObjectPtr<ULevelStateComponent>> Objects;
 
-	/** Secret walls that open after the first fight. */
+	/** Reward room walls that open after the first fight. */
 	UPROPERTY(EditAnywhere, Category = "Arena")
-	TArray<TObjectPtr<ALevelDoor>> SecretDoors;
+	TArray<TObjectPtr<ALevelDoor>> RewardRoomWalls;
 
 	/** Given out once the first fight is won. */
 	UPROPERTY(EditAnywhere, Category = "Arena")

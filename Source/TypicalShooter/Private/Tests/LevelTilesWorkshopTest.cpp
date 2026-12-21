@@ -1,6 +1,6 @@
 // The tile workshop map in the editor (LevelTiles R7, R8, R9): opened, its style previews show both biomes' mini layouts
 // and every tile preview shows its tile without issues. In a rendering editor it saves
-// Saved/Screenshots/WindowsEditor/LevelTilesWorkshop_Style.png and _Tiles.png (unlit scene captures). Loads Lvl_FirstPerson back.
+// Saved/Screenshots/WindowsEditor/LevelTilesWorkshop_Style.png and _Tiles.png (unlit scene captures).
 
 #include "Misc/AutomationTest.h"
 
@@ -14,11 +14,10 @@
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
+#include "Tests/TestMaps.h"
 
 namespace LevelTilesWorkshopTest
 {
-	const TCHAR* WorkshopMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_TileWorkshop");
-	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	UWorld* GetEditorWorld()
 	{
@@ -31,7 +30,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesWorkshopTest, "TypicalShooter.LevelT
 bool FLevelTilesWorkshopTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesWorkshopTest;
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(WorkshopMap));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::TileWorkshop));
 	// Let the editor tick once: previews build after loading.
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(1.f));
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this]()
@@ -65,7 +64,6 @@ bool FLevelTilesWorkshopTest::RunTest(const FString& Parameters)
 		}
 		return true;
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
 	return true;
 }
 

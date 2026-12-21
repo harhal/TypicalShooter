@@ -47,8 +47,10 @@ on a `feature/*` branch → **Iterate** (or **Finish** when the plan is done / t
 
 For each unchecked plan item:
 
-1. **Test first** (CLAUDE.md "Testing"): write the failing automation test, run it, confirm it fails
-   for the expected reason. Purely content/Blueprint steps get a manual check instead, written in the doc.
+1. **Test first** (CLAUDE.md "Testing", rules in `Docs/Testing.md`): write the failing automation test, run it, confirm
+   it fails for the expected reason. Purely content/Blueprint steps get a manual check instead, written in the doc.
+   Before writing it check the test rules: a leaf name in the design's words; content checked by rules, not exact values;
+   keys from `InputTestKeys`; PIE on its own map (`TestMaps::StartPIE`); passes under `-NullRHI`.
 2. **Implement the minimum** to pass. Keep code split into small units so later reads are cheap:
    - one class / one responsibility per file pair; prefer a new focused file over growing a large one
      (aim for files under ~300–400 lines; if a file you touch is already large, put new logic in a
@@ -56,9 +58,11 @@ For each unchecked plan item:
    - short functions (≈ ≤ 40 lines), named helpers instead of long inline blocks;
    - tests in their own file per area (`Private/Tests/<Area>Tests.cpp`), shared setup in fixtures;
    - no speculative code for later iterations.
-   New assets go where `Docs/ContentLayout.md` says (generators: `ContentLayout::GetLevelsPath` / `GetGreyPath`).
-3. **Verify**: build (or Live Coding), run the whole `TypicalShooter.` + `HarhalHexagonalGrid.` suites.
-   Never weaken a failing test.
+   New assets go where `Docs/ContentLayout.md` says and are made by hand in the editor (or via Unreal MCP): no
+   committed generator commandlets / scripts, no C++ tables mirroring assets (`Docs/Conventions.md`). Names follow the
+   design doc's terms; a renamed term is renamed in code with `[CoreRedirects]`.
+3. **Verify**: build (or Live Coding; no new `warning C`), run the whole `TypicalShooter.` + `HarhalHexagonalGrid.`
+   suites under `-NullRHI`. Never weaken a failing test.
 4. **Update the doc in the same commit**: tick the plan item, adjust "Как устроено" / "Тесты" /
    "Сверено с кодом" date. If something learned during the step changes the requirements or the plan
    (new constraint, split step, dropped scope), edit "Требования" / "План итераций" now and tell the user

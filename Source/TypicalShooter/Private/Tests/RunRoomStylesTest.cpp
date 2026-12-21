@@ -79,7 +79,7 @@ bool FRunRoomStylesPickTest::RunTest(const FString& Parameters)
 			case ELevelRoomKind::BigArena: TestTrue(TEXT("A big arena's style"), Big.Has(Style)); break;
 			case ELevelRoomKind::SmallArena: TestTrue(TEXT("A small arena's style"), Small.Has(Style)); break;
 			case ELevelRoomKind::Shop: TestTrue(TEXT("The shop style"), Style == Rooms.ShopStyle); break;
-			case ELevelRoomKind::Secret: TestTrue(TEXT("The reward room style"), Style == Rooms.RewardRoomStyle); break;
+			case ELevelRoomKind::RewardRoom: TestTrue(TEXT("The reward room style"), Style == Rooms.RewardRoomStyle); break;
 			case ELevelRoomKind::Entrance:
 			case ELevelRoomKind::MainExit:
 			case ELevelRoomKind::BonusElevator: TestTrue(TEXT("The elevator style"), Style == Rooms.ElevatorStyle); break;

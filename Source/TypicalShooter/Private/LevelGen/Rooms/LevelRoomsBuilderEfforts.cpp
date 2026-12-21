@@ -47,7 +47,7 @@ void ALevelRoomsBuilder::ReadEfforts()
 	}
 	for (int32 Index = 0; Index < Layout.Doors.Num(); ++Index)
 	{
-		const UClass* Class = Layout.Doors[Index].State == ELevelDoorState::Secret ? PickDoor(Index) : nullptr;
+		const UClass* Class = Layout.Doors[Index].State == ELevelDoorState::RewardRoomWall ? PickDoor(Index) : nullptr;
 		if (Class)
 		{
 			Layout.Doors[Index].DestructibleEffort = Class->GetDefaultObject<ALevelDoor>()->DestructibleEffort;

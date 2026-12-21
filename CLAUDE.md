@@ -78,7 +78,16 @@ Note: `Build.cs` adds the module root to `PublicIncludePaths`, so headers there 
 
 ## Conventions
 
+Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and `Docs/Testing.md` (tests). The short form:
+
 - Follow Unreal coding standard (prefixes `U/A/F/S/E/I`, `UPROPERTY`/`UFUNCTION` reflection).
+- Code uses the design's words (doc says "reward room" → `RewardRoom`, not `Secret`); a renamed design term is renamed in
+  code too, with `[CoreRedirects]` in `DefaultEngine.ini`; a dropped concept is deleted, not left as a default value.
+  No method names that hide engine virtuals (`Activate` on a component); file name = its class / test; no new `warning C`.
+- **Content is the truth and is edited by hand.** There are no content generators (`-run=Apply*Content`,
+  `ImportHudAssets`, `SourceArt` scripts were removed): never add a committed commandlet / script that creates or rewrites
+  assets, never keep a C++ table of what assets "should" contain. A one-off scaffold (copy a map, make similar assets) is
+  an uncommitted throwaway. Before removing a C++ default that a blueprint relies on, write the value into the asset.
 - Prefer C++ for systems; Blueprints for content/tuning.
 - Keep the hex-grid plugin independent of game code (no dependency on `TypicalShooter`).
 
@@ -125,13 +134,19 @@ feature's doc and updated as they change; finished features are merged into `mai
   `Replicated TMaps are not supported.` and drops it — see `FShotDamage::NetSerialize`).
 - Headless alternative (editor closed, also runs the PIE test):
   `UnrealEditor-Cmd.exe <uproject> "-ExecCmds=Automation RunTests TypicalShooter.+HarhalHexagonalGrid.;Quit" -unattended -nopause -NullRHI -abslog=<file>`
-  and grep the log for `Test Completed. Result=`. `Interaction.ListWidget` / `ListScroll` and `HudStyle.Flow` fail under `-NullRHI`
-  (no widget layout / custom depth) — rerun them without `-NullRHI`. PIE tests use the editor play settings; to run them as listen
+  and grep the log for `Test Completed. Result=`. Every test must pass under `-NullRHI` (nothing is painted there: UI logic in
+  `NativeTick` / `NativePaint` never runs, see `Docs/Testing.md`); screenshots are only saved in a rendering editor. PIE tests use the editor play settings; to run them as listen
   server without touching the user's settings add
   `"-ini:EditorPerProjectUserSettings:[/Script/UnrealEd.LevelEditorPlaySettings]:PlayNetMode=PIE_ListenServer,[/Script/UnrealEd.LevelEditorPlaySettings]:PlayNumberOfClients=2"`.
   PIE tests take their world from `Tests/PIETestWorld.h` (`FindAuthority` = first non-client PIE world; with listen
   server there are several PIE worlds). Single-player scenarios remove the other clients' pawns on every poll
   (`RemoveOtherPlayerPawns`; clients join after PIE starts), see `Enemies.Coordination.Flow`.
+- Rules (`Docs/Testing.md`): test names are leaves (`Tests.NamesAreLeaves`); content tests check rules of the hand-edited
+  assets, never exact values or a C++ copy of them; test-only helpers / data live in `Private/Tests/` fixtures; keys come from
+  the input assets (`Tests/InputTestKeys.h`: `InputTestKeys::Keyboard(TEXT("IA_Interact"))`, direction keys of axis actions
+  excepted); every PIE test loads its own map (`TestMaps::StartPIE(TestMaps::Sandbox)`, `Tests/TestMaps.h`; `Lvl_TestSandbox`
+  is the tests' copy, `Lvl_FirstPerson` is free for hand editing) and never restores one; UI logic is event-driven so it
+  runs under `-NullRHI`.
 - Building while *any* editor with Live Coding runs fails ("Unable to build while Live Coding is
   active"), even for another checkout/worktree. Copying a file back with `Copy-Item` keeps its old
   timestamp, so UBT may skip it — touch it first.
@@ -194,7 +209,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `ATypicalShooterCharacter` has its own `InventoryComponent`.
 - **World**: `AItemsContainer` (implements `IPlayerInteractive` and `IItemsContainer_Model`, forwarding
   to its `InventoryComponent`) fills its inventory from `ItemsManifest` on the server, laying items out
-  in a hex spiral. Two `BP_ItemsContainer` instances are placed in `Lvl_FirstPerson`.
+  in a hex spiral. Two `BP_ItemsContainer` instances are placed in `Lvl_FirstPerson` (and in the tests' copy `Lvl_TestSandbox`).
 - **Interaction** (`Public|Private/Interaction/`, doc `Docs/Features/Interaction.md`): `UInteractionComponent` on the
   character does an async sphere overlap on `ECC_GameTraceChannel2` ("PlayerInteraction") every tick and keeps the
   `IPlayerInteractive` actors in reach as ordered **candidates** (`InteractionCandidates::Score` = weighted camera
@@ -219,9 +234,9 @@ feature's doc and updated as they change; finished features are merged into `mai
     class), stats (`ICharacterStats_Model` → `SCharacterStatsPanel`), key hints (`InventoryKeyHints`).
     The player grid always shows `MaxGridRadius` (5) rings; those beyond `GridRadius` are locked until a capacity upgrade.
   - Esc can't be used for UI in PIE (it ends the session).
-  - Gamepad / keyboard: Enhanced Input actions + contexts are **generated assets** (`/Game/Input/Actions|Contexts/Common/Common/Common`, table
-    `GameInput` in `Input/GameInputDefinitions.h` → `-run=ApplyInputContent`; re-run it after changing the table; simple
-    actions are Player Mappable Keys, keyboard rebinding + save via `GameInputBindings`, F1 = key bindings screen
+  - Gamepad / keyboard: Enhanced Input actions + contexts are hand-edited assets (`/Game/Input/Actions|Contexts/Common/Common/Common`;
+    `GameInput` in `Input/GameInputDefinitions.h` knows only the contexts the code adds and the action names it binds, keys /
+    slots / names / groups are read from the assets; simple actions are Player Mappable Keys, keyboard rebinding + save via `GameInputBindings`, F1 = key bindings screen
     `SKeyBindingsPanel` opened by the controller, attacks ignored while it is open),
     loaded by `CreateInventoryInput` / `UAttackInputComponent`: `GamepadIMC` (always, prio 0: View = toggle inventory, X = interact, D-pad up / down and mouse wheel
     = choose the interaction target while the inventory is closed) and `InventoryIMC` (added
@@ -268,8 +283,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   through `IShotDamageReceiver` components (`UGasDamageReceiverComponent` → `UShotDamageEffect` SetByCaller per
   `Damage.Type.*` → `UHealthAttributeSet`; `USimpleDamageReceiverComponent` for plain durability). The character
   gets its attacks only from power grid receivers (`UReceiverAbilitiesComponent`; the receiver's `BaseStats` become
-  the slot attributes' base values) and places `StartingItems` (`DefaultLoadout`: pain converter + rifle in the weapon slot
-  + grenade + shield + spare shotgun; the blueprint keeps its own copy, rewritten by `-run=ApplyPowerSourcesContent`) at
+  the slot attributes' base values) and places `StartingItems` (edited in `BP_FirstPersonCharacter`, no C++ default: pain converter + rifle in the weapon slot
+  + grenade + shield + spare shotgun) at
   BeginPlay, paid for (`UReceiverChargeComponent::CompleteReloadsNow`, then `PowerSourceCharge::FillSources`: the pain converter starts 4/4); input is generated in `UAttackInputComponent`
   (LMB / RT weapon, RMB / LT grenade, Q / LB shield → ability InputIDs, R / B reload; ignored while the inventory is open).
   Items change attacks only through the power grid (threshold effects, receiver ability pattern). `ATargetDummy` is a refilling GAS target;
@@ -297,8 +312,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   feeding source pays 1 (`PowerSourceCharge::SpendForUse`); a weapon loads over `ReloadTime` (the weapon slot cooldown);
   `UPowerGridComponent::GetUsableReceiver` = powered **or** charged → ability. Grenade series / shield raise spend the
   stored charge (after `EndAbility`). HUD: `UPowerSourcesStatusComponent` → `SPowerSourceList`; slot rows in
-  `SReceiverSlotBars` (AMMO "8/12" / RELOAD / NO POWER). Items: `PowerSourceItems` (pain / energy / soul converters,
-  battery, soul); content applied by `-run=ApplyPowerSourcesContent`.
+  `SReceiverSlotBars` (AMMO "8/12" / RELOAD / NO POWER). Items the game hands out itself (battery, soul, junk) are
+  `UItemDefinition` assets `DA_Item_*` found through `UGameItemSettings` (Project Settings → Game → Game Items, `GameItems::Make*`).
 - **Receiver abilities** (doc `Docs/Features/ReceiverAbilities.md`, code ready, assets not re-authored): the three
   slots are weapon / grenade / shield; `UCharacterStatsAttributeSet` (`Stats/`, percent stats + armor points, formulas
   in `CharacterStats.h`) is fed by item `StatBonuses`. Weapon = `UAttackGameplayAbility` reading `WeaponStats::Read`
@@ -324,8 +339,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `UAttackGameplayAbility` with weaker `AttackStats`, `SetFiring` / `CanShootAt` = range + Visibility line from the
   muzzle; its capsule blocks Visibility; dies at zero health) possessed by `AEnemyAIController`
   (`UStateTreeAIComponent` running `Behavior`; steps `UpdateTarget` / `UpdateFire` / `UpdatePosition`). StateTree tasks
-  (`EnemyStateTreeTasks.h`) are thin wrappers; `ST_Enemy` is **generated** by `-run=BuildEnemyStateTree` (MCP can't edit
-  StateTrees) — change the tree in `UBuildEnemyStateTreeCommandlet::BuildTree`. Stand points: `EnemyPositioning`
+  (`EnemyStateTreeTasks.h`) are thin wrappers; `ST_Enemy` is edited by hand in the StateTree editor (MCP can't
+  edit StateTrees; `Enemies.Behavior.TreeCompiles` checks its states). Stand points: `EnemyPositioning`
   (distance band, jitter, sector, navmesh-reachable with room for the capsule; `NextArcWaypoint` = go around the target
   along the band instead of through it). Enemies use RVO avoidance. `AEnemyWaveSpawner` spawns waves (next after the
   whole wave died, list loops; random points only where the capsule fits); cvar `TypicalShooter.Enemies.Waves 0`
@@ -351,7 +366,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   `AEnemyCaster` (burning floor mark `AEnemyHazardZone`), `AEnemyHacker` (channel beam, disables a receiver slot),
   `AEnemyBuffer` (link halving an ally's damage), `AEnemySummoner` (ritual, minions counted by the wave). Grey box looks:
   `UEnemyLookComponent` + `EnemyLooks::*` (primitive parts, accent colour per type; BP_Enemy's mannequin tinted).
-  Content (`BP_Enemy_<Type>`, arena pools, `Lvl_FirstPerson` waves 4-7) by `-run=ApplyEnemyContent` (`EnemyTypesContent.h`).
+  Content: `BP_Enemy_<Type>`, arena pools, `Lvl_FirstPerson` waves 4-7 (hand-edited; type paths for tests in `Tests/EnemyTypesTestContent.h`).
 
 - **Level generation** (`Public|Private/LevelGen/`, doc `Docs/Features/LevelGeneration.md`, archived): the stage 1 hex
   tile generator (`ALevelBuilder`, `Lvl_Generated`) was removed; level rooms + the run replace it. Shared pieces left in
@@ -364,7 +379,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   (hex + layer, 3 layers) joined by doors (`FLevelDoor`, `ELevelDoorState`: open / auto / mechanism / broken / arena /
   secret / elevator; stairs = vertical corridor↔corridor doors). `LevelRooms::Generate(Params, Seed, MaxAttempts)` is pure:
   `BuildPlan` grows zones from the entrance with big arenas between them (articulation points of the free graph), small
-  arenas as dead ends, then `PlaceArenaRewards` (reward cells, independent bonuses: upgraded reward / reward room (code: `Secret`) / bonus
+  arenas as dead ends, then `PlaceArenaRewards` (reward cells, independent bonuses: upgraded reward / reward room (`ELevelRoomKind::RewardRoom`) / bonus
   elevator, each with an arena puzzle) — everything working first (`BuildWorkingLevel`: rewards, loops, open bypasses, `MainRoute`), then `Complicate` (`PlacePower`: sources of power on the branches, `AddBrokenDoors` last).
   `ALevelRoomsBuilder` (map `Lvl_Rooms`, biome part `ULevelBiome::Rooms`, params `FLevelParams::Rooms`) spawns
   `LevelRoomPieces::Collect` pieces (clients too, from the replicated `FLevelBuildInfo`) and on the server `ALevelDoor`s,
@@ -372,7 +387,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   all players inside — `StartFightWithAll`; until then doors with nobody behind are sealed — then locks the doors and
   plays waves from its room style's `ULevelEncounter`; cleared = unlock, base / reward room rewards with `AItemsContainer::LootRarity`),
   `ALevelBonusElevator`s (powered: the cab brings the boss → a player at the door + all players in the arena → it opens, boss fight, door held open → reward + exit, door as usual) and `ALevelExit`s (main exit open from the start);
-  an exit rebuilds in place. Grey box content by `-run=ApplyLevelGenContent` (`ApplyLevelRoomsContent.cpp`). Tests
+  an exit rebuilds in place. Grey box content is hand-edited. Tests
   `TypicalShooter.LevelRooms.*` (pure / bare world) and `LevelRooms.Flow` (PIE).
 - **Arena puzzles** (`Public|Private/LevelGen/Rooms/Puzzles/`, doc `Docs/Features/ArenaPuzzles.md`): every reward above an
   arena's base one (upgraded reward / reward room / bonus elevator) is opened by a puzzle (`FLevelArenaPuzzle`: kind
@@ -388,8 +403,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; the power lamps of what it opens
   (`ULevelPowerLampsComponent`: door, reward point tile, mechanism) show the progress, a counted trigger fires a laser at its lamp. Solved →
-  its state component powers what it opens (reward point / reward room wall / bonus elevator, doc `TileStates.md`). Content by
-  `-run=ApplyLevelGenContent` (`ApplyArenaPuzzlesContent.cpp`). Tests `TypicalShooter.ArenaPuzzles.*`, PIE `ArenaPuzzles.Flow`.
+  its state component powers what it opens (reward point / reward room wall / bonus elevator, doc `TileStates.md`). Tests `TypicalShooter.ArenaPuzzles.*`, PIE `ArenaPuzzles.Flow`.
 - **Level structures** (`LevelGen/Rooms/`, `Shop/`, doc `Docs/Features/LevelStructures.md`): the rooms layout gains steps
   after the doors — `PlaceShop` (one `ELevelRoomKind::Shop` dead end off a corridor), `RaiseTallRooms` (big arenas two
   layers high; zones are corridors only, no normal rooms since BiomeSettings R10: `FLevelBlock::Air`, `GetAirBlockAt`; corridors over them are bridges), `FindOverlooks` (railing
@@ -420,8 +434,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   error; such pieces are left out with a warning) / `CheckBiome` (`IsDataValid` on the assets, commandlet
   `-run=ValidateLevelTiles`, exit 1 on errors). Editor-only previews: `ALevelTilePreview` (prefab on a hex cell, lines,
   envelope box, Validate / Next Variant), `ALevelStylePreview` (mini layout `LevelStylePreviewLayout`, transient pieces);
-  map `Lvl_TileWorkshop`. Grey tiles / set / styles + the workshop by `-run=ApplyLevelGenContent`
-  (`ApplyLevelTilesContent.cpp`, grey assets in `/Game/Levels/<Type>/Common/Common/Common`). Tests `TypicalShooter.LevelTiles.*` (`WorkshopFlow` in the editor).
+  map `Lvl_TileWorkshop`. Grey tiles / set / styles in `/Game/Levels/<Type>/Common/Common/Common`. Tests `TypicalShooter.LevelTiles.*` (`WorkshopFlow` in the editor).
   Asset editor windows (module `TypicalShooterEditor`, `LevelTileEditor/`): double-click a tile / set / theme →
   `FLevelTileEditorToolkit` subclasses (Viewport on `FLevelTileEditorScene` = `FPreviewScene` with the preview actors,
   Details, Issues; rebuilt on `OnObjectPropertyChanged` / undo), registered by `UAssetDefinition_LevelTile*`; tile editor
@@ -456,8 +469,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   Controller components: `URunSpectatorComponent` (the dead watch the living), `URunOutcomeNoticeComponent` (`SRunEndScreen`),
   `UPauseMenuComponent` (Esc, Shift+Esc in PIE / Menu → `SPauseMenu`: Resume / Key bindings / Clock out / Quit, `IMC_Dialog`;
   Clock out → `USurrenderComponent::ClockOut`). Meta progress: `UMetaProgressSubsystem` +
-  `UMetaProgressSaveGame` (slot `MetaProgress`). Content: `-run=ApplyGameLoopContent` (lobby map made once; `GameDefaultMap`
-  set by hand).
+  `UMetaProgressSaveGame` (slot `MetaProgress`). The lobby map and `GameDefaultMap` are set by hand.
 - **Run** (`Public|Private/Run/`, `LevelGen/Rooms/LevelRoomsBuilder*.cpp`, doc `Docs/Features/Run.md`): `URunDefinition`
   (`DA_Run_Default`: 6 `FRunLevel`s = weighted biomes + level 1-100 + `LayoutProfile`; `RunLevels::Validate / PickBiomes`). With
   `ALevelRoomsBuilder::Run` set the builder starts on the first run level, exits lead to different biomes of the next
@@ -475,15 +487,13 @@ feature's doc and updated as they change; finished features are merged into `mai
   Nothing stands in for a missing tile: the piece is left out with a warning, validation reports an error.
   A level's shape (`FLevelRoomsParams`: counts, sizes, chances, puzzles, rarity steps) is the asset `ULevelLayoutProfile`
   (`DA_Layout_Default`) of the run level, not of the biome; the builder's `Rooms` is only the current level's copy.
-  Everything the generator places comes from the room style's tile set (`PickActorTile`); `ULevelGenSettings` keeps the cover share. Content by
-  `-run=ApplyLevelGenContent` (`Private/Run/ApplyRunContent.cpp`). Tests `TypicalShooter.Run.*`, PIE `Run.Flow`.
-- **Run biomes** (`Public|Private/Run/RunBiome*`, `BiomeContent*`, doc `Docs/Features/RunBiomes.md`): the pure catalogue
-  `RunBiomeCatalogue` (12 biomes in 3 tiers + the finale Boardroom, 70 room styles, `MakeLevels` = the 6 run levels)
-  is turned into assets by `-run=ApplyBiomesContent`, **made once** and then filled by hand (a rerun only re-creates deleted
-  ones), placed by the content layout (`Docs/ContentLayout.md`): a style's assets (style, tile set, own tiles / slot objects,
+  Everything the generator places comes from the room style's tile set (`PickActorTile`); `ULevelGenSettings` keeps the cover share. Tests `TypicalShooter.Run.*`, PIE `Run.Flow`.
+- **Run biomes** (`Public|Private/Run/`, doc `Docs/Features/RunBiomes.md`): `DA_Run_Default` = 12 biomes in 3 tiers + the
+  finale Boardroom, 70 room styles, 6 run levels — assets once made from a catalogue (removed), filled by hand; tests check
+  them through `Tests/RunContentTestFixture.h`. Placed by the content layout (`Docs/ContentLayout.md`): a style's assets (style, tile set, own tiles / slot objects,
   `BP_*` children of the grey prefabs; cores / structures stay shared grey) in `/Game/Levels/<Type>/<Tier>/<Biome|Common>/<Kind>_<Style>`,
   a biome's (biome, theme, `MI_<Biome>_Surface`) in `/Game/Levels/<Type>/<Tier>/<Biome>/Common`,
-  `DA_Run_Default` + `Finale`. Order: `ApplyBiomesContent` → `ApplyLevelGenContent` (puts the run into `Lvl_Rooms`).
+  `DA_Run_Default` + `Finale` (set on `Lvl_Rooms`' builder).
   Exit lifts take the destination biome's elevator style (`FLevelBuildInfo::ExitBiomes`, replicated); exits lead to
   unvisited biomes (`VisitedBiomes`, `RunLevels::PickUnvisited`), a bonus lift with none left is Broken; after the last
   level every exit leads to `URunDefinition::Finale` (`FLevelRoomsParams::bFinale`: entrance + one big arena, its fight =
@@ -498,11 +508,8 @@ feature's doc and updated as they change; finished features are merged into `mai
   `UHudStyleSettings` (Project Settings → Game → HUD Style: palette `EHudColor`, font roles `EHudFont` Tiny / Small / Body /
   Heading / Counter over the VT323 pixel font (no Cyrillic: Tiny5 is the choice for it), sizes = multiples of `FontGridSize`, frame / cell textures); code reads it via `HudStyle::Color / Font /
   FrameBrush / CellBrush` and state colours via `HudColors` (health, grid highlights, power steps, interaction rows).
-  Assets are generated, never hand-edited: `SourceArt/` (VT323 TTF + OFL, `UI/Generate-HudTextures.ps1`,
-  `UI/Icons/Generate-ItemIcons.ps1`) → `UnrealEditor-Cmd <uproject> -run=ImportHudAssets` imports font / textures / icons,
-  sets rarity colours, puts icons on items by name (`ItemIcons::ForName`, also the level containers' external actors) and
-  restyles the text blocks / buttons of the interaction widget blueprints (`HudWidgetRestyle`). Re-run it after
-  changing the style; it re-saves those blueprints every run (revert if the rules did not change). `UCrosshairWidget`
+  Font, textures, icons and widget looks are ordinary hand-edited assets (`SourceArt/` keeps only the sources: VT323 TTF +
+  OFL, PNGs); an item's icon is set on the item itself. `UCrosshairWidget`
   (`SPixelCrosshair`) sits in `BP_HUD`; power grid links are drawn as PCB traces (`PowerGridTrace::Route`).
 - **Combat HUD (MVP)** (`UI/CombatHud/`): counters are MVP like the inventory, no per-frame polling. UMG wrappers derive
   `UPawnHudWidget` (follows the owning player's pawn, `FindModel` = component implementing the model interface) and push
@@ -516,6 +523,9 @@ feature's doc and updated as they change; finished features are merged into `mai
 
 ## Current state (as of 2026-12-21)
 
+Content generators are gone (`Docs/Features/RemoveGenerators.md`, merged into `main`): every asset is edited by hand, tests
+check rules of the assets, input keys and the items the game hands out come from assets, PIE tests play on `Lvl_TestSandbox`.
+
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has
 been seen on screen (player grid, container grid, info panel, selection highlight). Multiplayer
@@ -525,10 +535,9 @@ The inventory screen is assembled in C++ (`UInventoryScreenWidget`, see "Invento
 saves `InventoryScreen_*.png` in a rendering editor, also the screen alone at full HD (`*_1080.png`).
 
 The two level containers hold test items (`Test Medkit/Ammo/Grenade`, `Test Armor/Scope`) with
-`FInfo_ItemFragment` (pixel icons `/Game/Items/Icons/Common/Common/Common`, set by `-run=ImportHudAssets`) plus a soul converter and souls; the
+`FInfo_ItemFragment` (pixel icons `/Game/Items/Icons/Common/Common/Common`) plus a soul converter and souls; the
 second one also holds power grid test items (an energy converter with batteries, `Straight` / `Bent Conduit`,
-`Damage Amplifier` with threshold steps); the converters / batteries / souls are put there by
-`-run=ApplyPowerSourcesContent`. `TypicalShooter.PowerGrid.Flow` saves `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` when
+`Damage Amplifier` with threshold steps). PIE tests play on their own copy `Lvl_TestSandbox` (`Tests/TestMaps.h`). `TypicalShooter.PowerGrid.Flow` saves `Saved/Screenshots/WindowsEditor/PowerGridFlow.png` when
 run in a rendering editor (visual check of the power grid overlay and info panel).
 
 Inventory screen (Tab) and container opening (E) are wired and covered by the automation test

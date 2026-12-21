@@ -2,7 +2,7 @@
 // waves: a level with a balcony over a tall room and a grate is built; junk on the full price buys a battery at
 // the shop, the player walks through a railing's gap and lands in the tall room and stands on a grate seeing through it.
 // In a rendering editor it saves Saved/Screenshots/WindowsEditor/LevelStructuresFlow_Shop.png,
-// _Balcony.png and _Grate.png. Loads Lvl_FirstPerson back at the end.
+// _Balcony.png and _Grate.png.
 
 #include "Misc/AutomationTest.h"
 
@@ -18,6 +18,7 @@
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "PowerGrid/PowerResourceFragment.h"
+#include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
 #include "Shop/LevelShopOffer.h"
 #include "Tests/AutomationCommon.h"
@@ -25,11 +26,10 @@
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
 #include "UnrealClient.h"
+#include "Tests/TestMaps.h"
 
 namespace LevelStructuresFlowTest
 {
-	const TCHAR* RoomsMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
-	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	/** A balcony over a tall room: a big arena, the only rooms that rise (BiomeSettings R10). */
 	const FLevelOverlook* FindBalcony(const FLevelRoomLayout& Layout)
@@ -127,7 +127,7 @@ namespace LevelStructuresFlowTest
 				for (int32 Index = 0; Index < Amount.Count; ++Index)
 				{
 					const TOptional<FHhAxialCoord> Free = Inventory->FindFreeLocation();
-					UInventoryItem* Junk = Free ? Inventory->AddItem(JunkItems::Make(Amount.Kind), *Free) : nullptr;
+					UInventoryItem* Junk = Free ? Inventory->AddItem(GameItems::MakeJunk(Amount.Kind), *Free) : nullptr;
 					if (!Junk || !Inventory->TransferItemToFreeLocation(Junk, Offer->InventoryComponent))
 					{
 						return false;
@@ -228,7 +228,7 @@ bool FLevelStructuresFlowTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelStructuresFlowTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(RoomsMap));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Rooms));
 	EnemyWavesTestGuard::DisableEnemyWaves();
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
@@ -270,7 +270,6 @@ bool FLevelStructuresFlowTest::RunTest(const FString& Parameters)
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	EnemyWavesTestGuard::RestoreEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
 	return true;
 }
 

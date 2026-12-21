@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelCoresTestFixture.h"
 #include "HhGridFunctions.h"
 #include "LevelGen/Rooms/LevelCellOccupancy.h"
 #include "LevelGen/Rooms/LevelRoomCores.h"
@@ -84,7 +85,7 @@ bool FLevelCoresCoverCellsTest::RunTest(const FString& Parameters)
 	// A wall of three Solid cells never cuts an arena apart.
 	{
 		ULevelCoreTile* Wall = NewObject<ULevelCoreTile>();
-		Wall->Cells = LevelTileCells::MakeSolid({FHhAxialCoord(-1, 0), FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)});
+		Wall->Cells = LevelCoresTest::MakeSolid({FHhAxialCoord(-1, 0), FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)});
 		const TArray<const ULevelCoreTile*> Cores = {Wall};
 		int32 InArenas = 0;
 		for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)

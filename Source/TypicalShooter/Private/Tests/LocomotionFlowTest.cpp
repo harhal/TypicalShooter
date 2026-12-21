@@ -22,6 +22,8 @@
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
 #include "TypicalShooterPlayerController.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace LocomotionFlowTest
 {
@@ -96,7 +98,7 @@ bool FLocomotionFlowTest::RunTest(const FString& Parameters)
 	};
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
@@ -116,7 +118,7 @@ bool FLocomotionFlowTest::RunTest(const FString& Parameters)
 
 	// 1. W + Left Shift held: sprinting, faster max speed, wider view.
 	Key(EKeys::W, IE_Pressed, 0.5f);
-	Key(EKeys::LeftShift, IE_Pressed);
+	Key(InputTestKeys::Keyboard(TEXT("IA_Sprint")), IE_Pressed);
 	Step([this, State]()
 	{
 		TestTrue(TEXT("Shift activates the sprint ability"), State->IsSprintAbilityActive());
@@ -127,24 +129,24 @@ bool FLocomotionFlowTest::RunTest(const FString& Parameters)
 	}, 0.8f);
 
 	// 2. A shot ends the sprint although Shift is still held.
-	Tap(EKeys::LeftMouseButton);
+	Tap(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")));
 	Step([this, State]()
 	{
 		TestFalse(TEXT("The shot cancels the sprint ability"), State->IsSprintAbilityActive());
 		TestFalse(TEXT("No sprint after the shot"), State->IsSprinting());
 	}, 0.3f);
-	Key(EKeys::LeftShift, IE_Released);
+	Key(InputTestKeys::Keyboard(TEXT("IA_Sprint")), IE_Released);
 
 	// 3. Gamepad L3 toggles the sprint on and off. Shift and L3 share the sprint input: a Shift release in the same
 	//    frame would end the sprint L3 just started, so the gamepad part starts a moment later.
-	Key(EKeys::Gamepad_LeftThumbstick, IE_Pressed, 0.3f);
-	Key(EKeys::Gamepad_LeftThumbstick, IE_Released, 0.05f);
+	Key(InputTestKeys::Gamepad(TEXT("IA_SprintToggle")), IE_Pressed, 0.3f);
+	Key(InputTestKeys::Gamepad(TEXT("IA_SprintToggle")), IE_Released, 0.05f);
 	Step([this, State]()
 	{
 		TestTrue(TEXT("L3 turns the sprint on"), State->IsSprintAbilityActive());
 		TestTrue(TEXT("Sprinting after L3"), State->IsSprinting());
 	}, 0.5f);
-	Tap(EKeys::Gamepad_LeftThumbstick);
+	Tap(InputTestKeys::Gamepad(TEXT("IA_SprintToggle")));
 	Step([this, State]()
 	{
 		TestFalse(TEXT("L3 again turns the sprint off"), State->IsSprintAbilityActive());

@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Tests/InteractionListTestState.h"
+#include "Tests/TestMaps.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInteractionListScrollTest, "TypicalShooter.Interaction.ListScroll",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
@@ -27,7 +28,7 @@ bool FInteractionListScrollTest::RunTest(const FString& Parameters)
 	};
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;

@@ -80,7 +80,7 @@ void ATypicalShooterPlayerController::CreateInventoryInput()
 	{
 		return;
 	}
-	// Assets generated from GameInput's table (-run=ApplyInputContent, InventoryUI R-I1). Gameplay (always on): View
+	// The game's input assets (GameInput, InventoryUI R-I1). Gameplay (always on): View
 	// opens the inventory, X interacts, choosing the interaction target; keyboard Tab / E live in IMC_Default. The
 	// inventory context has a higher priority while open and consumes its keys.
 	GamepadIMC = GameInput::LoadContext(EGameInputContext::Gameplay);

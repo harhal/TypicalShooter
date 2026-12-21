@@ -3,7 +3,7 @@
 // run lift takes the player to Lvl_Rooms with a run seed (the starting items are back), clocking out from the pause
 // menu (gamepad Menu, Down to Clock out, Enter, Enter) ends the run and the player is back in the lobby after
 // RunEndDelay. In a rendering editor it saves Saved/Screenshots/WindowsEditor/GameLoopFlow_Lobby.png,
-// GameLoopFlow_Station.png, GameLoopFlow_Menu.png and GameLoopFlow_RunEnd.png. Loads Lvl_FirstPerson back at the end.
+// GameLoopFlow_Station.png, GameLoopFlow_Menu.png and GameLoopFlow_RunEnd.png.
 
 #include "Misc/AutomationTest.h"
 
@@ -14,9 +14,8 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
-#include "GameLoop/ApplyGameLoopContentCommandlet.h"
-#include "GameLoop/GameLoopRules.h"
 #include "GameLoop/GameLoopSettings.h"
+#include "GameLoop/GameLoopRules.h"
 #include "GameLoop/LobbyRunLift.h"
 #include "GameLoop/LobbyStation.h"
 #include "GameLoop/LobbyStationScreenComponent.h"
@@ -41,10 +40,11 @@
 #include "UI/Widget/InteractionListWidget.h"
 #include "UObject/UObjectIterator.h"
 #include "UnrealClient.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace GameLoopFlowTest
 {
-	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	struct FState
 	{
@@ -242,13 +242,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopFlowTest, "TypicalShooter.GameLoop.Flo
 bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 {
 	using namespace GameLoopFlowTest;
-	if (!TestEqual(TEXT("Lvl_Lobby is the lobby (-run=ApplyGameLoopContent)"), GetDefault<UGameLoopSettings>()->GetLobbyURL(),
-		FString(GameLoopContent::LobbyMapPath)))
+	if (!TestEqual(TEXT("Lvl_Lobby is the lobby"), GetDefault<UGameLoopSettings>()->GetLobbyURL(),
+		FString(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Lobby"))))
 	{
 		return false;
 	}
 	const TSharedRef<FState> State = MakeShared<FState>();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(GameLoopContent::LobbyMapPath));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Lobby));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
 	WaitUntil(this, State, TEXT("PIE starts in the lobby"), 20.0, [State]() { return State->InLobby(); });
@@ -267,7 +267,7 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 	});
 	WaitUntil(this, State, TEXT("Tab keeps the inventory shut in the lobby"), 1.0, [State]()
 	{
-		State->Press(EKeys::Tab);
+		State->Press(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 		const ATypicalShooterPlayerController* Controller = Cast<ATypicalShooterPlayerController>(State->Controller.Get());
 		return Controller && !Controller->IsInventoryOpened();
 	});
@@ -278,7 +278,7 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 		const ULobbyStationScreenComponent* Screens = State->GetStationScreen();
 		if (Screens && !Screens->IsOpen())
 		{
-			State->Press(EKeys::E);
+			State->Press(InputTestKeys::Keyboard(TEXT("IA_Interact")));
 		}
 		const TSharedPtr<SStationScreen> Screen = Screens ? Screens->GetScreen() : nullptr;
 		return Screen.IsValid() && Screen->GetLines().ContainsByPredicate([](const FText& Line)
@@ -330,7 +330,7 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 		const UPauseMenuComponent* Menu = UPauseMenuComponent::Find(State->Controller.Get());
 		if (Menu && !Menu->IsOpen())
 		{
-			State->Press(EKeys::Gamepad_Special_Right);
+			State->Press(InputTestKeys::Gamepad(TEXT("IA_PauseMenu")));
 		}
 		return Menu && Menu->IsOpen() && Menu->GetState().Items.Contains(EPauseMenuItem::ClockOut);
 	});
@@ -357,7 +357,6 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, State, TEXT("No starting items in the lobby again"), 2.0, [State]() { return State->CountItems() == 0; });
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
 	return true;
 }
 

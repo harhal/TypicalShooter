@@ -4,7 +4,7 @@
 #include "Loot/LootItemTemplate.h"
 #include "Loot/LootRandom.h"
 #include "Loot/LootSettings.h"
-#include "Shop/JunkItems.h"
+#include "Items/GameItemSettings.h"
 
 namespace LootTablePrivate
 {
@@ -41,7 +41,7 @@ void ULootTable::AddJunk(const int32 Seed, TArray<FInventoryItemManifest>& Items
 	const int32 Count = JunkCount.Roll(Stream, 1.f);
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		Items.Add(JunkItems::Make(static_cast<EJunkKind>(Stream.RandRange(0, JunkItems::KindCount - 1))));
+		Items.Add(GameItems::PickJunk(Stream));
 	}
 }
 

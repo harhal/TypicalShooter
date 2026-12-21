@@ -22,7 +22,7 @@ namespace LevelTilesPickTest
 		return Tile;
 	}
 
-	FLevelTileQuery MakeQuery(const ELevelTileRole Role, const ELevelRoomKind RoomKind = ELevelRoomKind::Normal, const int32 Layers = 1)
+	FLevelTileQuery MakeQuery(const ELevelTileRole Role, const ELevelRoomKind RoomKind = ELevelRoomKind::Corridor, const int32 Layers = 1)
 	{
 		FLevelTileQuery Query;
 		Query.Role = Role;

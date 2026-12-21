@@ -53,7 +53,7 @@ namespace LevelRoomDoorStatesImpl
 
 	bool IsPlain(const FLevelBlock& Block)
 	{
-		return Block.IsCorridor() || Block.Kind == ELevelRoomKind::Normal;
+		return Block.IsCorridor();
 	}
 
 	bool HasDoor(const FLevelRoomLayout& Layout, const FTouch& Touch)

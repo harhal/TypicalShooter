@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelCoresTestFixture.h"
 #include "Hex/HexFaces.h"
 #include "LevelGen/Rooms/LevelRoomShapes.h"
 #include "LevelGen/Tiles/LevelCoreFootprint.h"
@@ -42,7 +43,7 @@ bool FLevelCoresFootprintTest::RunTest(const FString& Parameters)
 
 	ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
 	TestEqual(TEXT("A core tile has the Core role"), Core->Role, ELevelTileRole::Core);
-	Core->Cells = LevelTileCells::MakeSolid(Triangle);
+	Core->Cells = LevelCoresTest::MakeSolid(Triangle);
 	TestTrue(TEXT("Core cells = footprint cells"), Core->GetCells(Anchor, 1) == Turned);
 	return true;
 }

@@ -2,6 +2,10 @@
 
 **Статус:** 🟢 готово в серых заготовках (влито в `main`). Продолжение [комнат уровня](LevelRooms.md).
 
+> **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
+> `ImportHudAssets` и их `.cpp`, упомянутые ниже, больше не существуют: ассеты, которые они создали, правятся руками в
+> редакторе. Упоминания — история того, как ассеты появились.
+
 > **2026-12-15:** данные биома переделаны ([BiomeSettings](BiomeSettings.md)): тема — ассет `ULevelTheme`, у каждой комнаты свой стиль
 > (`ULevelRoomStyle`: набор тайлов с ядрами, оверрайды материалов, высота, `ULevelEncounter`), куски — тайлы 21 роли.
 > Требования и план ниже — история фичи; «Как устроено» описывает текущий код.
@@ -218,11 +222,11 @@
   (`60·Dir + 30°` на радиусе описанной окружности) высотой в слой, в высокой комнате — в два. Клиенты получают укрытия репликацией; перестройка
   уровня их убирает.
 
-- **Хлам** (`Shop/JunkItems.h`): `FJunk_ItemFragment` с `EJunkKind` (лом / сера / сплетни); `JunkItems::Make(Kind)` —
-  манифест с `FInfo_ItemFragment` (имя «Scrap Metal» / «Sulfur Lump» / «Whispered Gossip», описание «Junk: <вид>…»,
-  пиксельная иконка по имени, `ItemIcons::ForName`: `T_Icon_Scrap` / `Sulfur` / `Gossip` из
-  `SourceArt/UI/Icons/Generate-ItemIcons.ps1`, импорт `-run=ImportHudAssets`) и фрагментом хлама; `GetKind(Item)` — вид или пусто; `GetKindName` — имя вида.
-  `ULootTable::Roll` после предметов добавляет `JunkCount` хлама (вид — равновероятно) из потока
+- **Хлам** (`Shop/JunkItems.h`): `FJunk_ItemFragment` с `EJunkKind` (лом / сера / сплетни); предметы хлама —
+  ассеты `DA_Item_Scrap` / `Sulfur` / `Gossip` (`/Game/Items/Definitions/Common/Common/Common`, список
+  `UGameItemSettings::Junk`, `GameItems::MakeJunk(Kind)` / `PickJunk`): `FInfo_ItemFragment` (имя «Scrap Metal» /
+  «Sulfur Lump» / «Whispered Gossip», описание «Junk: <вид>…», иконка `T_Icon_Scrap` / `Sulfur` / `Gossip`) и фрагмент хлама; `GetKind(Item)` — вид или пусто; `GetKindName` — имя вида.
+  `ULootTable::Roll` после предметов добавляет `JunkCount` хлама (равновероятно из `UGameItemSettings::Junk`) из потока
   `Hash(сид, "LootJunk")`, так что предметы таблицы от хлама не меняются; по умолчанию 0.
 
 - **Цена** (`Shop/JunkPrice.h`): `FJunkAmount {Kind, Count}`, цена — `TArray<FJunkAmount>` (количества одного вида
@@ -298,7 +302,7 @@
 Остальные заготовки структур — C++ серые боксы по умолчанию, ассетов не требуют: укрытия, лифты и
 предложения — тайлы набора с этими классами; перила и решётка — варианты тайлов стены / пола
 (берут их материал), укрытия / лифты / предложения — свои
-материалы прототипа. Иконки хлама — `SourceArt/UI/Icons/Generate-ItemIcons.ps1` + `-run=ImportHudAssets`.
+материалы прототипа. Иконки хлама выставлены в ассетах `DA_Item_*`.
 
 ## Тесты
 - `TypicalShooter.LevelStructures.ShopGrid` (PIE, D1) — перед игроком (в радиусе взаимодействия, 100 см) ставится C++
@@ -403,4 +407,4 @@
 - [ ] Прыжки врагов с балконов (навмеш-связи балкон → высокая комната).
 
 ---
-_Сверено с кодом: 2026-12-16_
+_Сверено с кодом: 2026-12-21_

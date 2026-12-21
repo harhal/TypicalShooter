@@ -3,6 +3,10 @@
 **Статус:** ✅ готово, влито в `main`: стиль в одном месте, пиксельный шрифт, палитра, рамки, прицел,
 печати ячеек, дорожки энергосети, пиксельные иконки; покрыто тестами `TypicalShooter.HudStyle.*` и скриншот-тестом.
 
+> **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
+> `ImportHudAssets` и их `.cpp`, упомянутые ниже, больше не существуют: ассеты, которые они создали, правятся руками в
+> редакторе. Упоминания — история того, как ассеты появились.
+
 ## Что это
 Приводим весь интерфейс (боевой HUD, список целей, экран инвентаря, иконки предметов) к
 [арт-направлению](../ArtDirection.md): пиксельный шрифт, ограниченная контрастная палитра, пиксельные рамки и иконки,
@@ -77,7 +81,7 @@
   пиксель на пиксель шрифта при 1080p), иначе штрихи разной толщины: Tiny / Small / Body 18.75, Heading 28.125,
   Counter 37.5; подписи в клетках сетки — с шагом в половину (`FInventoryCellMetrics::GetLabelFont`); `HudStyle::Font` даёт Tiny / Small тёмную обводку 1 px
   (чёрный, 0.85), чтобы мелкий текст читался поверх дорожек энергосети и сцены. Размеры заданы и в
-  `Config/DefaultGame.ini`; после их смены перезапускается `-run=ImportHudAssets` (перестилизует тексты блюпринтов).
+  `Config/DefaultGame.ini`; тексты блюпринтов виджетов после их смены перестилизуются руками.
 - Доступ из кода: [`HudStyle::Color` / `HudStyle::Font`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h);
   без `FontFamily` — шрифт движка того же размера.
 - Шрифт: VT323 (SIL OFL 1.1, Google Fonts, одно начертание, без кириллицы) — исходник и лицензия в
@@ -159,23 +163,16 @@
   `Legendary FF8A1F` — ассетов пока нет); цвета `DA_Rarity_*` выставляет шаг коммандлета `ApplyRarityPalette` (сохраняет
   только изменившиеся).
 - Иконки предметов: 13 пиксельных 32×32 (`SourceArt/UI/Icons/Generate-ItemIcons.ps1`: примитивы в палитре + авто-обводка
-  #0B0D12) → `/Game/Items/Icons/Common/Common/Common/T_Icon_*` (Nearest, без мипов). Какая иконка у предмета — по имени:
-  [`ItemIcons::ForName`](../../Source/TypicalShooter/Public/UI/Style/ItemIcons.h) (подстрока, более точные правила первыми:
-  «Grenade Receiver» раньше «Grenade»). Стартовый набор получает иконки в `DefaultLoadout::MakeManifest`; шаг коммандлета
-  `HudItemIconsStep` ставит их в `DefaultIcon` (и заглушки `IconsByRarity`) шаблонов лута, в умолчания
-  `BP_FirstPersonCharacter.StartingItems` и `BP_ItemsContainer.ItemsManifest` и в манифесты контейнеров уровня (внешние
-  акторы One File Per Actor грузит сам). У предметов энергосети иконка в ячейке меньше (отступ 16 вместо 4), чтобы
+  #0B0D12) → `/Game/Items/Icons/Common/Common/Common/T_Icon_*` (Nearest, без мипов). Иконка выставляется в самом предмете руками (`FInfo_ItemFragment::Icon`
+  у ассетов `DA_Item_*`, `BP_FirstPersonCharacter.StartingItems`, контейнеров уровня; `DefaultIcon` шаблонов лута);
+  подбор по имени (`ItemIcons::ForName`) удалён вместе с генераторами (2026-12-21). У предметов энергосети иконка в ячейке меньше (отступ 16 вместо 4), чтобы
   спицы граней оставались видны.
 - Строка списка целей (`UInteractionListRowWidget::ShowEntry`) красит имя `HudColors::ForInteractionRow`: выбранная —
   золотом (Interactive), остальные — Text.
 
 ## Настройка контента
-- Ассеты стиля генерируются коммандлетом
-  [`UImportHudAssetsCommandlet`](../../Source/TypicalShooter/Public/UI/Style/ImportHudAssetsCommandlet.h) из
-  `SourceArt/` (редактор закрыт):
-  `UnrealEditor-Cmd.exe <uproject> -run=ImportHudAssets -unattended -nopause -NullRHI`. Он же прописывает
-  `FontFamily` в `DefaultGame.ini` и перекрашивает тексты UMG-блюпринтов HUD. Править исходники и правила, а не
-  ассеты — повторный запуск перезаписывает ассеты (шрифтовые — байт-в-байт, если исходники не менялись).
+- Шрифт, текстуры HUD, иконки и тексты UMG-блюпринтов — обычные ассеты, правятся в редакторе (их когда-то импортировал
+  удалённый `ImportHudAssets`); `SourceArt/` хранит исходники (TTF + OFL, PNG). `FontFamily` — в `DefaultGame.ini`.
 - Цвета и размеры шрифтов — Project Settings → Game → HUD Style.
 
 ## Тесты
@@ -207,9 +204,9 @@
 - `TypicalShooter.HudStyle.Readability` (`HudStyleReadabilityTest.cpp`, U1) — Tiny ≥ 14, Small ≥ 16, Body крупнее
   Small; у Tiny / Small тёмная обводка ≥ 1 px; контраст Text / Panel ≥ 10, TextDim / Panel ≥ 4.5; описание в панели
   предмета — Body.
-- `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — таблица имён (и пути шаблонов лута со слитными
-  словами: `DA_Loot_EnergyConverter` → EnergyConverter, конвертер душ — не душа), импорт (Nearest, без мипов), ни у
-  одного предмета стартового набора, `BP_FirstPersonCharacter`, шаблонов лута и контейнеров `Lvl_FirstPerson` нет
+- `TypicalShooter.HudStyle.ItemIcons` (`HudStyleItemIconsTest.cpp`) — каждая иконка в `/Game/Items/Icons` чёткая
+  (Nearest, без мипов), ни у одного предмета `BP_FirstPersonCharacter.StartingItems`, ассетов `DA_Item_*`, шаблонов лута и
+  контейнеров тестовой карты нет
   заглушки `T_UE_Logo_M`.
 - `TypicalShooter.CombatHud.Health` (`CombatHudHealthTest.cpp`) — презентер с фейковым видом: пусто без модели,
   здоровье при назначении модели, обновление при смене Health / MaxHealth, отписка от старой модели; текст, полоса и
@@ -247,8 +244,7 @@
   каждом запуске — проверяйте `git status` (если правила не менялись, их пересохранение можно откатить).
 - В коммандлете уровень грузится без внешних акторов (One File Per Actor) — их пакеты из
   `Content/__ExternalActors__/<путь уровня>` догружаются явно.
-- Новый предмет с `FInfo_ItemFragment` получит иконку, только если его имя подходит под правило `ItemIcons::ForName`
-  (и после перезапуска коммандлета для ассетов / уровня).
+- Новому предмету с `FInfo_ItemFragment` иконку ставят руками; `HudStyle.ItemIcons` падает, если её нет.
 
 ## Открытые задачи
 - [x] Рамка списка целей — рисуется поверх в `NativePaint` (U3), раскладка не меняется.

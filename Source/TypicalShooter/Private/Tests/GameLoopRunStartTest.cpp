@@ -5,8 +5,6 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "LevelGen/LevelBiome.h"
-#include "Run/BiomeContent.h"
-#include "Run/RunBiomeCatalogue.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
 #include "Run/RunTravel.h"
@@ -16,14 +14,15 @@ namespace GameLoopRunStartTest
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 	const TCHAR* RunPath = TEXT("/Game/Levels/Runs/Common/Common/Common/DA_Run_Default.DA_Run_Default");
 
-	TSet<FString> GetTierOneBiomePackages()
+	/** The first run level's biomes that can be picked. */
+	TSet<FString> GetFirstLevelBiomePackages(const FRunLevel& Level)
 	{
 		TSet<FString> Result;
-		for (const RunBiomeCatalogue::FBiome& Biome : RunBiomeCatalogue::GetBiomes())
+		for (const FRunBiomeEntry& Entry : Level.Biomes)
 		{
-			if (Biome.Tier == 1)
+			if (Entry.Biome && Entry.Weight > 0.f)
 			{
-				Result.Add(BiomeContent::GetBiomePath(Biome));
+				Result.Add(Entry.Biome->GetPackage()->GetName());
 			}
 		}
 		return Result;
@@ -63,10 +62,13 @@ bool FGameLoopFirstLevelTierOneTest::RunTest(const FString& Parameters)
 		const ULevelBiome* Biome = RunLevels::PickFirstBiome(Run->Levels[0], Seed);
 		Seen.Add(Biome ? Biome->GetPackage()->GetName() : FString(TEXT("<none>")));
 	}
-	const TSet<FString> Expected = GetTierOneBiomePackages();
-	TestEqual(TEXT("Four tier one biomes"), Expected.Num(), 4);
-	TestTrue(TEXT("Only tier one biomes start a run"), Seen.Difference(Expected).IsEmpty());
-	TestTrue(TEXT("Every tier one biome can start a run"), Expected.Difference(Seen).IsEmpty());
+	const TSet<FString> Expected = GetFirstLevelBiomePackages(Run->Levels[0]);
+	for (const FString& Package : Expected)
+	{
+		TestTrue(TEXT("The first level's biomes are of tier one: ") + Package, Package.StartsWith(TEXT("/Game/Levels/Biomes/Tier1/")));
+	}
+	TestTrue(TEXT("Only the first level's biomes start a run"), Seen.Difference(Expected).IsEmpty());
+	TestTrue(TEXT("Every first level biome can start a run"), Expected.Difference(Seen).IsEmpty());
 	TestEqual(TEXT("Same seed, same biome"), RunLevels::PickFirstBiome(Run->Levels[0], 99), RunLevels::PickFirstBiome(Run->Levels[0], 99));
 	return true;
 }

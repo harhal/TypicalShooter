@@ -3,6 +3,10 @@
 **Статус:** 🟢 готово, влито в `main`: тема, стили комнат с высотой, 14 ролей тайлов и 5 видов объектов слотов,
 уровень без обычных комнат; переименование `ULevelArenaStyle` отложено.
 
+> **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
+> `ImportHudAssets` и их `.cpp`, упомянутые ниже, больше не существуют: ассеты, которые они создали, правятся руками в
+> редакторе. Упоминания — история того, как ассеты появились.
+
 ## Что это
 Чистка настроек генерации. Сейчас ассет биома (`ULevelBiome`) смешивает четыре вещи: вид, запасные префабы,
 классы акторов и числа генерации. После переработки в биоме остаются только имя, иконка, лут, тема и стили комнат.
@@ -236,8 +240,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `TileStyle` / `BlendWeight`.
 - `ULevelCoreTile::Styles`, `FLevelCoreStyle`.
 
-- Обычные комнаты (R10): генератор их не строит; `NormalSize`, `CorridorChance`, `Cores.Normal` удалены (сам
-  `ELevelRoomKind::Normal` остаётся значением по умолчанию у блока).
+- Обычные комнаты (R10): генератор их не строит; `NormalSize`, `CorridorChance`, `Cores.Normal` удалены, а с ними
+  и сам `ELevelRoomKind::Normal` (2026-12-21; по умолчанию у блока теперь `Corridor`, редирект в `DefaultEngine.ini`).
 - `ULevelTile::RoomKinds` и `Layers`: категория комнаты задаётся выбранным стилем, высоту обрабатывает актёр тайла.
 - `TallRoomChance`, `TwoLayerArenaShare` (R10a).
 
@@ -281,7 +285,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   Роль `Exit` получила свои рамки (клетка от пола до слоя, тест `TypicalShooter.LevelTiles.ExitEnvelope`). Из Content
   удалены старые наборы `DA_TileSet_Arena*` / `DA_TileSet_ElevatorStyle_Grey` и тайлы, на которые ничего не ссылается
   (полосы, ниши, перила, декор, полы по видам комнат); `ValidateLevelTiles` — 0 ошибок, 0 предупреждений.
-- [x] 13. Генератор без обычных комнат (R10): сначала обновить тесты раскладки — тест: `TypicalShooter.LevelRooms.NoNormalRooms`
+- [x] 13. Генератор без обычных комнат (R10): сначала обновить тесты раскладки — тест: `TypicalShooter.LevelRooms.TallOnlyBigArenas` (был `NoNormalRooms`, пока вид существовал)
   (зоны растут только коридорами; высокими бывают только большие арены; ключи механизмов — в коридорах; боковые комнаты
   с наградой — от коридоров, у арен — свои; балконы — только коридоры; `NormalSize`, `CorridorChance` и шанс ядра
   обычной комнаты удалены; двухслойная арена сначала ищет место, где встаёт в два слоя — 54 из 80 вместо ~40)
@@ -425,4 +429,4 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - [ ] Переименовать `ULevelArenaStyle` (пункт 3, отложено).
 
 ---
-_Сверено с кодом: 2026-12-16_
+_Сверено с кодом: 2026-12-21_

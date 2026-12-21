@@ -1,4 +1,5 @@
-// Content test for the full run (RunBiomes R5): DA_Run_Default is the catalogue's run and Lvl_Rooms plays it.
+// Content test for the full run (RunBiomes R5, R10; edited by hand): DA_Run_Default is valid, its levels grow in level and
+// each has a layout and biomes, the finale comes after them with a stronger boss, and Lvl_Rooms plays it.
 
 #include "Misc/AutomationTest.h"
 
@@ -6,52 +7,23 @@
 
 #include "EngineUtils.h"
 #include "Enemies/EnemyCharacter.h"
-#include "LevelGen/LevelBiome.h"
-#include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "Shooting/HealthComponent.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "Run/BiomeContent.h"
-#include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
+#include "Tests/RunContentTestFixture.h"
 
 namespace RunBiomeMainRunTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
-	using namespace RunBiomeCatalogue;
-
-	const TCHAR* RunPath = TEXT("/Game/Levels/Runs/Common/Common/Common/DA_Run_Default.DA_Run_Default");
 	const TCHAR* MapPath = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms");
 
-	FString GetBiomePackage(const ULevelBiome* Biome)
-	{
-		return Biome ? Biome->GetPackage()->GetName() : FString();
-	}
-
-	void CheckLevel(FAutomationTestBase& Test, const int32 Index, const FRunLevel& Actual, const FRunLevel& Expected)
+	void CheckLevel(FAutomationTestBase& Test, const int32 Index, const FRunLevel& Level, const int32 PreviousLevel)
 	{
 		const FString What = FString::Printf(TEXT("level %d"), Index + 1);
-		Test.TestEqual(What + TEXT(": level"), Actual.Level, Expected.Level);
-		Test.TestNotNull(What + TEXT(": layout profile"), Actual.LayoutProfile.Get());
-		if (!Test.TestEqual(What + TEXT(": biome count"), Actual.Biomes.Num(), Expected.Biomes.Num()))
-		{
-			return;
-		}
-		for (int32 Biome = 0; Biome < Expected.Biomes.Num(); ++Biome)
-		{
-			Test.TestEqual(What + TEXT(": biome"), GetBiomePackage(Actual.Biomes[Biome].Biome), GetBiomePackage(Expected.Biomes[Biome].Biome));
-			Test.TestEqual(What + TEXT(": weight"), Actual.Biomes[Biome].Weight, Expected.Biomes[Biome].Weight);
-		}
-	}
-
-	/** The catalogue's levels over the biome assets (BiomeContent::GetBiomePath). */
-	TArray<FRunLevel> MakeExpectedLevels(const ULevelLayoutProfile* Profile)
-	{
-		return MakeLevels([](const FBiome& Biome)
-		{
-			const FString Path = BiomeContent::GetBiomePath(Biome);
-			return LoadObject<ULevelBiome>(nullptr, *(Path + TEXT(".") + FPackageName::GetShortName(Path)));
-		}, Profile);
+		Test.TestTrue(What + TEXT(": higher than the one before"), Level.Level > PreviousLevel);
+		Test.TestNotNull(What + TEXT(": layout profile"), Level.LayoutProfile.Get());
+		Test.TestTrue(What + TEXT(": biomes"), Level.Biomes.ContainsByPredicate([](const FRunBiomeEntry& Entry) { return Entry.Biome && Entry.Weight > 0.f; }));
 	}
 
 	/** The finale (RunBiomes R10): Boardroom after the last level, a finale layout, a boss stronger than BP_Boss. */
@@ -59,7 +31,7 @@ namespace RunBiomeMainRunTest
 	{
 		const FRunLevel& Finale = Run.Finale;
 		const ULevelBiome* Boardroom = Finale.Biomes.Num() == 1 ? Finale.Biomes[0].Biome.Get() : nullptr;
-		Test.TestEqual(TEXT("finale: the Boardroom biome"), GetBiomePackage(Boardroom), BiomeContent::GetBiomePath(GetFinale()));
+		Test.TestNotNull(TEXT("finale: one biome"), Boardroom);
 		Test.TestTrue(TEXT("finale: after the last level"), !Run.Levels.IsEmpty() && Finale.Level > Run.Levels.Last().Level);
 		Test.TestTrue(TEXT("finale: a finale layout"), Finale.LayoutProfile && Finale.LayoutProfile->Rooms.bFinale);
 		const ULevelElevatorStyle* Lift = Boardroom ? Boardroom->Rooms.ElevatorStyle.Get() : nullptr;
@@ -93,19 +65,16 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBiomeMainRunTest, "TypicalShooter.RunBiomes
 bool FRunBiomeMainRunTest::RunTest(const FString& Parameters)
 {
 	using namespace RunBiomeMainRunTest;
-	const URunDefinition* Run = LoadObject<URunDefinition>(nullptr, RunPath);
+	const URunDefinition* Run = RunContentTest::LoadRun();
 	if (!TestNotNull(TEXT("DA_Run_Default"), Run))
 	{
-		return true;
+		return false;
 	}
 	TestEqual(TEXT("valid run"), RunLevels::Validate(*Run).Num(), 0);
-	const TArray<FRunLevel> Expected = MakeExpectedLevels(Run->Levels.IsEmpty() ? nullptr : Run->Levels[0].LayoutProfile.Get());
-	if (TestEqual(TEXT("levels"), Run->Levels.Num(), Expected.Num()))
+	TestEqual(TEXT("6 levels"), Run->Levels.Num(), 6);
+	for (int32 Index = 0; Index < Run->Levels.Num(); ++Index)
 	{
-		for (int32 Index = 0; Index < Expected.Num(); ++Index)
-		{
-			CheckLevel(*this, Index, Run->Levels[Index], Expected[Index]);
-		}
+		CheckLevel(*this, Index, Run->Levels[Index], Index > 0 ? Run->Levels[Index - 1].Level : 0);
 	}
 	CheckFinale(*this, *Run);
 	TestTrue(TEXT("Lvl_Rooms plays DA_Run_Default"), FindMapRun() == Run);

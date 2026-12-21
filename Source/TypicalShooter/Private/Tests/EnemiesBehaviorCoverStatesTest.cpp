@@ -1,11 +1,10 @@
-// Runs the generated enemy StateTree with an arena cover (enemy tactics R12): under the role state the enemy is Open
+// Runs the enemy StateTree asset ST_Enemy with an arena cover (enemy tactics R12): under the role state the enemy is Open
 // while out of cover, InCover/Hidden at its spot without a token and InCover/Peeking with it.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
-#include "Enemies/BuildEnemyStateTreeCommandlet.h"
 #include "StateTree.h"
 #include "Tests/EnemiesCoverTestFixture.h"
 
@@ -34,8 +33,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesBehaviorCoverStatesTest, "TypicalShoote
 bool FEnemiesBehaviorCoverStatesTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesBehaviorCoverStatesTest;
-	UStateTree* Tree = NewObject<UStateTree>(GetTransientPackage());
-	if (!TestTrue(TEXT("The enemy tree compiles"), UBuildEnemyStateTreeCommandlet::BuildTree(*Tree)))
+	UStateTree* Tree = EnemiesTest::LoadBehavior();
+	if (!TestTrue(TEXT("ST_Enemy is ready to run"), Tree && Tree->IsReadyToRun()))
 	{
 		return false;
 	}

@@ -13,7 +13,6 @@ UENUM(BlueprintType)
 enum class ELevelRoomKind : uint8
 {
 	Corridor,
-	Normal,
 	/** The elevator the level starts in. */
 	Entrance,
 	/** The elevator of the main exit. */
@@ -21,7 +20,7 @@ enum class ELevelRoomKind : uint8
 	BigArena,
 	SmallArena,
 	/** A one cell dead end behind a hinted wall of an arena. */
-	Secret,
+	RewardRoom,
 	/** A one cell dead end of an arena: a second exit through a boss fight. */
 	BonusElevator,
 	/** A dead end off a corridor where junk buys goods (LevelStructures R8); one per level. */
@@ -43,7 +42,7 @@ enum class ELevelDoorState : uint8
 	/** Behaves as Unlocked until its arena is activated, then locked until the fight is over. */
 	Arena,
 	/** A hinted wall of an arena that opens once the arena is cleared. */
-	Secret,
+	RewardRoomWall,
 	/** The door of a bonus elevator: opens once the elevator's boss is beaten. */
 	Elevator,
 };
@@ -82,11 +81,11 @@ struct FLevelRamp
 
 struct TYPICALSHOOTER_API FLevelBlock
 {
-	ELevelRoomKind Kind = ELevelRoomKind::Normal;
+	ELevelRoomKind Kind = ELevelRoomKind::Corridor;
 	TArray<FLevelCell> Cells;
 	/** Part of the level between two big arenas the block belongs to (0 = from the entrance). */
 	int32 Zone = 0;
-	/** Arena a secret room / bonus elevator belongs to; INDEX_NONE for other blocks. */
+	/** Arena a reward room / bonus elevator belongs to; INDEX_NONE for other blocks. */
 	int32 Owner = INDEX_NONE;
 	/** A tall room's cells of the next layer up: its air, no block's cells (LevelStructures R11). */
 	TArray<FLevelCell> Air;
@@ -104,7 +103,7 @@ struct TYPICALSHOOTER_API FLevelBlock
 	/** An elevator shaft: a column of cells over every layer, the door on one of them (LevelGenerationRules A1, A3a). */
 	bool IsShaft() const { return Kind == ELevelRoomKind::Entrance || Kind == ELevelRoomKind::MainExit || Kind == ELevelRoomKind::BonusElevator; }
 	/** A one door room attached to its arena (may touch a room). */
-	bool IsArenaDeadEnd() const { return Kind == ELevelRoomKind::Secret || Kind == ELevelRoomKind::BonusElevator; }
+	bool IsArenaDeadEnd() const { return Kind == ELevelRoomKind::RewardRoom || Kind == ELevelRoomKind::BonusElevator; }
 };
 
 /** A door on one face (or floor / ceiling) between two blocks; Cell belongs to BlockA, its neighbour in Dir to BlockB. */
@@ -135,8 +134,8 @@ enum class ELevelRewardKind : uint8
 	Base,
 	/** The upgraded reward bonus. */
 	Upgraded,
-	/** Inside a secret room. */
-	Secret,
+	/** Inside a reward room. */
+	RewardRoom,
 	/** The special reward of a bonus elevator's boss. */
 	Elevator,
 };
@@ -291,7 +290,7 @@ namespace LevelRooms
 {
 	/**
 	 * Whether a door may join A and B through Dir (R4): a corridor joins anything; a room joins a room only if one of them
-	 * is a secret room / bonus elevator; through floors and ceilings only corridors (stairs).
+	 * is a reward room / bonus elevator; through floors and ceilings only corridors (stairs).
 	 */
 	TYPICALSHOOTER_API bool CanConnect(const FLevelBlock& A, const FLevelBlock& B, ELevelCellDir Dir);
 

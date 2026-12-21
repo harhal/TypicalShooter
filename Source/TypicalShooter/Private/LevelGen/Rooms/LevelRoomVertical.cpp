@@ -30,14 +30,14 @@ namespace LevelRoomVerticalImpl
 		return Air;
 	}
 
-	/** A floor between two blocks: Cell and the one below are cells of two different blocks, no stairs, no secret room. */
+	/** A floor between two blocks: Cell and the one below are cells of two different blocks, no stairs, no reward room. */
 	bool CanBeGrate(const FLevelRoomLayout& Layout, const FLevelCell& Cell)
 	{
 		const FLevelCell Below = LevelCells::GetNeighbor(Cell, ELevelCellDir::Down);
 		const int32 Upper = Layout.GetBlockAt(Cell);
 		const int32 Lower = Layout.GetBlockAt(Below);
 		return Upper != INDEX_NONE && Lower != INDEX_NONE && Upper != Lower && !Layout.IsStairCell(Cell) && !Layout.IsStairCell(Below)
-			&& Layout.Blocks[Upper].Kind != ELevelRoomKind::Secret && Layout.Blocks[Lower].Kind != ELevelRoomKind::Secret;
+			&& Layout.Blocks[Upper].Kind != ELevelRoomKind::RewardRoom && Layout.Blocks[Lower].Kind != ELevelRoomKind::RewardRoom;
 	}
 
 	/** Cell may look down on Room: a corridor cell without stairs, Room not of a later zone. */

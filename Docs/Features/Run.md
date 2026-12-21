@@ -2,6 +2,10 @@
 
 **Статус:** ✅ работает в серых заготовках на `Lvl_Rooms`: 6 уровней забега, биомы по уровням, уровень лута и противников, стили арен (волны, тема, декор, свет), конец забега и новый забег. Сетевая проверка и финальная графика — открыты. Продолжение [уровней из комнат](LevelRooms.md).
 
+> **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
+> `ImportHudAssets` и их `.cpp`, упомянутые ниже, больше не существуют: ассеты, которые они создали, правятся руками в
+> редакторе. Упоминания — история того, как ассеты появились.
+
 > **2026-12-15:** данные биома переделаны ([BiomeSettings](BiomeSettings.md)): тема — ассет `ULevelTheme`, у каждой комнаты свой стиль
 > (`ULevelRoomStyle`: набор тайлов с ядрами, оверрайды материалов, высота, `ULevelEncounter`); смешивания тем, пула волн
 > биома и отдельного декора больше нет. Требования и план ниже — история фичи; «Как устроено» описывает текущий код.
@@ -192,8 +196,7 @@
   [BiomeSettings](BiomeSettings.md).
 
 ## Настройка контента
-Серый контент забега **генерируется** коммандлетом `UnrealEditor-Cmd <uproject> -run=ApplyLevelGenContent -unattended
--nopause` после контента комнат (`Private/Run/ApplyRunContent.cpp`; в логе — `run DA_Run_Default: 6 levels, validator: ok`):
+Серый контент забега правится руками (создан удалённым `ApplyLevelGenContent`):
 - `/Game/Levels/Materials/Common/Common/Common/M_LevelTheme`: цвет = lerp(`Theme.Base`, `Theme.Accent`, скаляр `Theme.AccentShare`) × скаляр
   `Theme.Shade`, свечение = `Theme.Emissive`; `MI_LevelTheme_Accent` — доля акцента 1 (проёмы, рампы, декор),
   `MI_LevelTheme_Floor` — `Shade` 0.45 (пол темнее стен, ради контраста).
@@ -278,4 +281,4 @@
 - [ ] Экран итогов забега (сейчас только событие `OnRunCompleted` и лог).
 
 ---
-_Сверено с кодом: 2026-12-16_
+_Сверено с кодом: 2026-12-21_

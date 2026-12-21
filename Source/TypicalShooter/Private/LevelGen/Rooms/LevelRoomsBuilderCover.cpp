@@ -34,7 +34,7 @@ UClass* ALevelRoomsBuilder::GetCoverClass(const int32 Index) const
 	const int32 Block = Layout.GetBlockAt(Spot.Cell);
 	FLevelTileQuery Query;
 	Query.Role = Spot.IsPillar() ? ELevelTileRole::Pillar : ELevelTileRole::Cover;
-	Query.RoomKind = Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Normal;
+	Query.RoomKind = Layout.Blocks.IsValidIndex(Block) ? Layout.Blocks[Block].Kind : ELevelRoomKind::Corridor;
 	return LevelRoomPiecePrefabs::PickActorClass(GetRoomStyle(Block), Query, LevelTiles::MakePieceSeed(Layout.Seed, -1 - Index));
 }
 

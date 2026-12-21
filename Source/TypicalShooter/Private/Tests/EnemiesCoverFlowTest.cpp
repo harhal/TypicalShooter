@@ -1,4 +1,4 @@
-// End-to-end cover check in Play In Editor on Lvl_FirstPerson (enemy tactics R6-R12): a half slab in front of the player
+// End-to-end cover check in Play In Editor on Lvl_TestSandbox (enemy tactics R6-R12): a half slab in front of the player
 // (on flat floor) and a BP_Enemy past it that always takes cover. With the runtime navmesh and the real StateTree it reaches the slab's
 // far side (InCover), peeks and fires with its token (Peeking), and leaves when the slab is destroyed.
 
@@ -19,6 +19,7 @@
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
+#include "Tests/TestMaps.h"
 
 namespace EnemiesCoverFlowTest
 {
@@ -216,7 +217,7 @@ bool FEnemiesCoverFlowTest::RunTest(const FString& Parameters)
 	using namespace EnemiesCoverFlowTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 
 	WaitUntil(this, State, TEXT("PIE has the player pawn"), 15.0, [State]() { return State->TryResolve(); });
 	WaitUntil(this, State, TEXT("A half slab and an enemy that always takes cover are spawned"), 1.0, [State]() { return State->SpawnScene(); });

@@ -25,7 +25,7 @@
   `RoomStyles/Corridors/Slums`, — и 49 ассетов `PA_UrbanCity`, на которые они ссылаются. Генератора у них больше нет:
   правятся вручную.
 
-Оставлены сознательно: `Lvl_FirstPerson` (стартовая карта редактора, на нём PIE-тесты и `-run=ApplyEnemyContent`),
+Оставлены сознательно: `Lvl_FirstPerson` (стартовая карта редактора; PIE-тесты играют на её копии `Lvl_TestSandbox`),
 `Lvl_TileWorkshop` (мастерская тайлов), анимации `kobo_shiba_inu_rig_*` (их пути собирает `EnemyCyberDog.cpp`).
 
 ## Удалено раньше

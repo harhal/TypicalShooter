@@ -23,7 +23,7 @@ namespace LevelRooms
 
 	/**
 	 * Grates: GrateShare of the floors between two blocks (the cell and the one below are blocks' cells, neither a stair
-	 * cell nor a secret room's) become grates. Own stream of the layout seed, a roll per candidate.
+	 * cell nor a reward room's) become grates. Own stream of the layout seed, a roll per candidate.
 	 */
 	TYPICALSHOOTER_API void PlaceGrates(FLevelRoomLayout& Layout, float GrateShare);
 }

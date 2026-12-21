@@ -14,7 +14,7 @@ int32 TileStateNeeds::ForDoor(const ELevelDoorState State, const bool bFight)
 	case ELevelDoorState::Arena: States |= TileStates::MakeStates({ETileState::Sealed}); break;
 	case ELevelDoorState::Broken: States |= TileStates::MakeStates({ETileState::Broken}); break;
 	case ELevelDoorState::Mechanism:
-	case ELevelDoorState::Secret: States |= TileStates::MakeStates({ETileState::AwaitingPower}); break;
+	case ELevelDoorState::RewardRoomWall: States |= TileStates::MakeStates({ETileState::AwaitingPower}); break;
 	case ELevelDoorState::Elevator: States |= TileStates::MakeStates({ETileState::Sealed, ETileState::AwaitingPower}); break;
 	default: break;
 	}

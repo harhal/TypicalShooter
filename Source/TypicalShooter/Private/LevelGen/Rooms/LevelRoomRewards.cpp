@@ -58,16 +58,16 @@ namespace LevelRoomRewardsImpl
 		return true;
 	}
 
-	/** A reward room (one free cell next to Host, Secret door) with its reward, the host's; false if no cell
+	/** A reward room (one free cell next to Host, RewardRoomWall door) with its reward, the host's; false if no cell
 	 *  is free. */
 	bool PlaceRewardRoom(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Host, FRandomStream& Random)
 	{
-		const int32 Room = AttachDeadEnd(Layout, Host, ELevelRoomKind::Secret, ELevelDoorState::Secret, Random);
+		const int32 Room = AttachDeadEnd(Layout, Host, ELevelRoomKind::RewardRoom, ELevelDoorState::RewardRoomWall, Random);
 		if (Room == INDEX_NONE)
 		{
 			return false;
 		}
-		AddReward(Layout, Layout.Blocks[Room].Cells[0], Host, ELevelRewardKind::Secret, GetBaseQuality(Layout, Params, Host));
+		AddReward(Layout, Layout.Blocks[Room].Cells[0], Host, ELevelRewardKind::RewardRoom, GetBaseQuality(Layout, Params, Host));
 		return true;
 	}
 

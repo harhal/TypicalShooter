@@ -19,7 +19,7 @@ bool FLevelRoomsRewardPointTest::RunTest(const FString& Parameters)
 	Settings.Level = 7;
 	Settings.Rarity = 2;
 	Settings.Seed = 11;
-	const AItemsContainer* Container = Point->Activate(Settings);
+	const AItemsContainer* Container = Point->ActivateReward(Settings);
 	if (!TestNotNull(TEXT("Activated: the container"), Container))
 	{
 		return false;
@@ -29,7 +29,7 @@ bool FLevelRoomsRewardPointTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Level"), Container->LootLevel, 7);
 	TestEqual(TEXT("Rarity"), Container->LootRarity, 2);
 	TestEqual(TEXT("Seed"), Container->LootSeed, 11);
-	TestTrue(TEXT("Only once"), Point->Activate(Settings) == Container);
+	TestTrue(TEXT("Only once"), Point->ActivateReward(Settings) == Container);
 
 	// A level's arenas give their rewards out at the points of their tiles.
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();

@@ -1,6 +1,6 @@
-// Content of the power sources (power sources R16, R17): the starting loadout runs on a pain converter (no endless
-// source left) and its weapons have magazines; the converters, batteries and souls made for the level and loot get
-// their refill kinds and pixel icons.
+// Content of the power sources (power sources R6, R16, R17), as authored: the starting set (BP_FirstPersonCharacter) runs
+// on a pain converter (no endless source left) and its weapons have magazines; the battery, the soul and the junk the
+// game hands out (Project Settings -> Game -> Game Items) are items of their kind with an icon.
 
 #include "Misc/AutomationTest.h"
 
@@ -8,11 +8,11 @@
 
 #include "InventoryItemManifest.h"
 #include "ItemFragment.h"
-#include "PowerGrid/DefaultLoadout.h"
+#include "Items/GameItemSettings.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/PowerResourceFragment.h"
-#include "PowerGrid/PowerSourceItems.h"
-#include "UI/Style/ItemIcons.h"
+#include "Shop/JunkItems.h"
+#include "Tests/StartingItemsTestContent.h"
 
 namespace PowerSourcesContentTest
 {
@@ -26,6 +26,19 @@ namespace PowerSourcesContentTest
 		const FInfo_ItemFragment* Info = Manifest.GetFragmentOfType<FInfo_ItemFragment>();
 		return Info ? Info->DisplayName.ToString() : FString();
 	}
+
+	bool HasIcon(const FInventoryItemManifest& Manifest)
+	{
+		const FInfo_ItemFragment* Info = Manifest.GetFragmentOfType<FInfo_ItemFragment>();
+		return Info && Info->Icon && !Info->DisplayName.IsEmpty();
+	}
+
+	void CheckResource(FAutomationTestBase& Test, const FInventoryItemManifest& Manifest, const EPowerResourceKind Kind, const TCHAR* What)
+	{
+		const FPowerResource_ItemFragment* Resource = Manifest.GetFragmentOfType<FPowerResource_ItemFragment>();
+		Test.TestTrue(FString::Printf(TEXT("%s is a resource of its kind (R6)"), What), Resource && Resource->Kind == Kind);
+		Test.TestTrue(FString::Printf(TEXT("%s has a name and an icon"), What), HasIcon(Manifest));
+	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerSourcesContentLoadoutTest, "TypicalShooter.PowerSources.Content.StartingLoadout",
@@ -34,7 +47,8 @@ bool FPowerSourcesContentLoadoutTest::RunTest(const FString& Parameters)
 {
 	using namespace PowerSourcesContentTest;
 	int32 Sources = 0;
-	for (const FStartingInventoryItem& Item : DefaultLoadout::MakeStartingItems())
+	int32 Weapons = 0;
+	for (const FStartingInventoryItem& Item : StartingItemsTest::Get())
 	{
 		const FPowerGrid_ItemFragment* Power = PowerOf(Item.Manifest);
 		if (Power && Power->ItemType == EPowerItemType::Source)
@@ -45,11 +59,13 @@ bool FPowerSourcesContentLoadoutTest::RunTest(const FString& Parameters)
 		}
 		if (Power && Power->ItemType == EPowerItemType::Receiver && Power->Receiver.Type == EReceiverSlot::Weapon)
 		{
+			++Weapons;
 			TestTrue(FString::Printf(TEXT("%s has a magazine and a reload time"), *NameOf(Item.Manifest)),
 				Power->Receiver.MagazineSize > 1 && Power->Receiver.ReloadTime > 0.f);
 		}
 	}
 	TestEqual(TEXT("One source"), Sources, 1);
+	TestTrue(TEXT("A weapon"), Weapons > 0);
 	return true;
 }
 
@@ -58,36 +74,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPowerSourcesContentItemsTest, "TypicalShooter.
 bool FPowerSourcesContentItemsTest::RunTest(const FString& Parameters)
 {
 	using namespace PowerSourcesContentTest;
-	struct FConverter { FInventoryItemManifest Manifest; EPowerSourceRefill Refill; const TCHAR* Icon; };
-	const FConverter Converters[] = {
-		{ PowerSourceItems::MakePainConverter(), EPowerSourceRefill::Pain, TEXT("PainConverter") },
-		{ PowerSourceItems::MakeEnergyConverter(), EPowerSourceRefill::Battery, TEXT("EnergyConverter") },
-		{ PowerSourceItems::MakeSoulConverter(), EPowerSourceRefill::Soul, TEXT("SoulConverter") } };
-	int32 LastPower = 0;
-	int32 LastCapacity = 0;
-	for (const FConverter& Converter : Converters)
+	CheckResource(*this, GameItems::MakeBattery(), EPowerResourceKind::Battery, TEXT("The battery"));
+	CheckResource(*this, GameItems::MakeSoul(), EPowerResourceKind::Soul, TEXT("The soul"));
+	for (int32 Kind = 0; Kind < JunkItems::KindCount; ++Kind)
 	{
-		const FPowerGrid_ItemFragment* Power = PowerOf(Converter.Manifest);
-		if (!TestTrue(TEXT("A converter is a source"), Power && Power->ItemType == EPowerItemType::Source))
-		{
-			continue;
-		}
-		TestEqual(TEXT("Refill kind (R4)"), Power->Source.Refill, Converter.Refill);
-		TestTrue(TEXT("Each converter is stronger and holds more than the one before (R4c: souls the most)"),
-			Power->Source.Power > LastPower && Power->Source.Capacity > LastCapacity);
-		TestEqual(TEXT("Pixel icon by name"), ItemIcons::ForName(NameOf(Converter.Manifest)), FString(Converter.Icon));
-		LastPower = Power->Source.Power;
-		LastCapacity = Power->Source.Capacity;
+		const FInventoryItemManifest Junk = GameItems::MakeJunk(static_cast<EJunkKind>(Kind));
+		TestTrue(FString::Printf(TEXT("Junk of kind %d exists with a name and an icon"), Kind), HasIcon(Junk));
 	}
-
-	const FInventoryItemManifest Battery = PowerSourceItems::MakeBattery();
-	const FPowerResource_ItemFragment* BatteryResource = Battery.GetFragmentOfType<FPowerResource_ItemFragment>();
-	TestTrue(TEXT("Battery item (R6)"), BatteryResource && BatteryResource->Kind == EPowerResourceKind::Battery);
-	TestEqual(TEXT("Battery icon"), ItemIcons::ForName(NameOf(Battery)), FString(TEXT("Battery")));
-	const FInventoryItemManifest Soul = PowerSourceItems::MakeSoul();
-	const FPowerResource_ItemFragment* SoulResource = Soul.GetFragmentOfType<FPowerResource_ItemFragment>();
-	TestTrue(TEXT("Soul item (R6)"), SoulResource && SoulResource->Kind == EPowerResourceKind::Soul);
-	TestEqual(TEXT("Soul icon"), ItemIcons::ForName(NameOf(Soul)), FString(TEXT("Soul")));
 	return true;
 }
 

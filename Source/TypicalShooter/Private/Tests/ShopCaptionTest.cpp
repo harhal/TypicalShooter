@@ -8,7 +8,7 @@
 #include "InventoryComponent.h"
 #include "ShootingTestFixture.h"
 #include "ItemsContainer.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
 #include "Shop/JunkPrice.h"
 #include "Shop/LevelShopOffer.h"
@@ -43,7 +43,7 @@ namespace ShopCaptionTest
 	{
 		const FTransform Transform(FVector::ZeroVector);
 		ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(ALevelShopOffer::StaticClass(), Transform);
-		Offer->SetOffer(PowerSourceItems::MakeSoul(), Price);
+		Offer->SetOffer(GameItems::MakeSoul(), Price);
 		Offer->FinishSpawning(Transform);
 		return Offer;
 	}
@@ -73,10 +73,10 @@ bool FShopCaptionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The detail shows the price"), Caption.Detail.ToString().Contains(TEXT("Scrap 0/2 + Sulfur 0/1")));
 	TestFalse(TEXT("A hint says how to trade"), Caption.Hint.IsEmpty());
 
-	Put(*Offer, JunkItems::Make(EJunkKind::Scrap));
+	Put(*Offer, GameItems::MakeJunk(EJunkKind::Scrap));
 	TestTrue(TEXT("The detail follows the junk put inside"), Bound.Grid->GetCaption().Detail.ToString().Contains(TEXT("Scrap 1/2 + Sulfur 0/1")));
-	Put(*Offer, JunkItems::Make(EJunkKind::Scrap));
-	Put(*Offer, JunkItems::Make(EJunkKind::Sulfur));
+	Put(*Offer, GameItems::MakeJunk(EJunkKind::Scrap));
+	Put(*Offer, GameItems::MakeJunk(EJunkKind::Sulfur));
 	TestTrue(TEXT("Sold"), Offer->IsSold());
 	TestTrue(TEXT("The detail says sold"), Bound.Grid->GetCaption().Detail.ToString().Contains(TEXT("Sold")));
 	TestTrue(TEXT("The title stays the goods"), Bound.Grid->GetCaption().Title.ToString().Contains(TEXT("Soul")));

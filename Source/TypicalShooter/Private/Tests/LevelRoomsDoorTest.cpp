@@ -62,7 +62,7 @@ bool FLevelRoomsDoorLocksTest::RunTest(const FString& Parameters)
 	ALevelDoor* Arena = SpawnDoor(*Fixture.World, ELevelDoorState::Arena);
 	ALevelDoor* Mechanism = SpawnDoor(*Fixture.World, ELevelDoorState::Mechanism, FVector(0.f, 1000.f, 0.f));
 	ALevelDoor* Broken = SpawnDoor(*Fixture.World, ELevelDoorState::Broken, FVector(0.f, 2000.f, 0.f));
-	ALevelDoor* Secret = SpawnDoor(*Fixture.World, ELevelDoorState::Secret, FVector(0.f, 3000.f, 0.f));
+	ALevelDoor* Wall = SpawnDoor(*Fixture.World, ELevelDoorState::RewardRoomWall, FVector(0.f, 3000.f, 0.f));
 	for (const float Y : {0.f, 1000.f, 2000.f, 3000.f})
 	{
 		Fixture.World->SpawnActor<ADefaultPawn>(FVector(100.f, Y, 90.f), FRotator::ZeroRotator);
@@ -72,7 +72,7 @@ bool FLevelRoomsDoorLocksTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("A mechanism door stays shut"), Mechanism->IsOpen());
 	TestFalse(TEXT("A broken door never opens"), Broken->IsOpen());
 	TestTrue(TEXT("A broken door blocks with bars"), Blocks(*Broken) && Broken->GetBars()[0]->IsVisible() && !Broken->GetPanel()->IsVisible());
-	TestFalse(TEXT("A secret wall stays shut"), Secret->IsOpen());
+	TestFalse(TEXT("A reward room wall stays shut"), Wall->IsOpen());
 
 	Arena->SetArenaLocked(true);
 	Fixture.Tick(0.5f);
@@ -83,11 +83,11 @@ bool FLevelRoomsDoorLocksTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Unlocked after the fight it is auto again"), Arena->IsOpen());
 
 	Mechanism->Unseal();
-	Secret->Unseal();
+	Wall->Unseal();
 	Broken->Unseal();
 	Fixture.Tick(0.5f);
 	TestTrue(TEXT("An unsealed mechanism door opens for a pawn"), Mechanism->IsOpen());
-	TestTrue(TEXT("An unsealed secret wall is open"), Secret->IsOpen() && !Blocks(*Secret));
+	TestTrue(TEXT("An unsealed reward room wall is open"), Wall->IsOpen() && !Blocks(*Wall));
 	TestFalse(TEXT("A broken door ignores unsealing"), Broken->IsOpen());
 	return true;
 }

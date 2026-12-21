@@ -1,4 +1,4 @@
-// The enemy types side by side in Play In Editor on Lvl_FirstPerson (enemy tactics R20): summoner, cyber dog, imp drone,
+// The enemy types side by side in Play In Editor on Lvl_TestSandbox (enemy tactics R20): summoner, cyber dog, imp drone,
 // BP_Enemy (shooter), caster, hacker and buffer stand in a row in front of the player, without AI. Every type has its
 // grey box look built, the shooter's mannequin is painted in the body colour. In a rendering editor it saves Saved/Screenshots/WindowsEditor/EnemyTypesFlow_Lineup.png and the
 // same view in shades of grey, EnemyTypesFlow_LineupGrey.png (the art direction's check: enemies still stand out).
@@ -30,6 +30,7 @@
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
 #include "Widgets/SViewport.h"
+#include "Tests/TestMaps.h"
 
 namespace EnemiesTypesLineupFlowTest
 {
@@ -178,7 +179,7 @@ bool FEnemiesTypesLineupFlowTest::RunTest(const FString& Parameters)
 	using namespace EnemiesTypesLineupFlowTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 
 	WaitUntil(this, State, TEXT("PIE has the player pawn"), 15.0, [State]() { return State->TryResolve(); });
 	WaitUntil(this, State, TEXT("The seven types stand in a row"), 1.0, [State]() { return State->SpawnLineup(); });

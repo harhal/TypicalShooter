@@ -48,7 +48,7 @@ public:
 	TSoftClassPtr<AItemsContainer> ContainerClass;
 
 	/** Server: gives the reward out, once; later calls return the same container. nullptr without a container class. */
-	virtual AItemsContainer* Activate(const FLevelRewardSettings& Settings);
+	virtual AItemsContainer* ActivateReward(const FLevelRewardSettings& Settings);
 
 	bool IsActivated() const { return bActivated; }
 

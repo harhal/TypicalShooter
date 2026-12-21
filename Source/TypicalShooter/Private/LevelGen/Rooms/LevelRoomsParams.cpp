@@ -7,7 +7,7 @@ float FLevelCoreChances::Get(const ELevelRoomKind Kind) const
 	case ELevelRoomKind::BigArena: return BigArena;
 	case ELevelRoomKind::SmallArena: return SmallArena;
 	case ELevelRoomKind::Shop: return Shop;
-	case ELevelRoomKind::Secret: return RewardRoom;
+	case ELevelRoomKind::RewardRoom: return RewardRoom;
 	default: return 0.f;
 	}
 }

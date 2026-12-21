@@ -1,14 +1,13 @@
-// The enemy types' content (enemy tactics R21), made by -run=ApplyEnemyContent: a blueprint per type with BP_Enemy's AI
+// The enemy types' content (enemy tactics R21, edited by hand): a blueprint per type with BP_Enemy's AI
 // controller (the behaviour StateTree), the summoner calling the cyber dog blueprint, and every type in some arena style's
 // pool next to BP_Enemy.
 
-#include "Content/ContentLayout.h"
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Enemies/EnemyCharacter.h"
-#include "Enemies/EnemyTypesContent.h"
+#include "Tests/EnemyTypesTestContent.h"
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyCaster.h"
 #include "Enemies/Types/EnemyCyberDog.h"
@@ -23,7 +22,7 @@ namespace EnemiesTypesContentTest
 {
 	UClass* ParentOf(const FString& Name)
 	{
-		using namespace EnemyTypesContent;
+		using namespace EnemyTypesTestContent;
 		const TMap<FString, UClass*> Parents = {
 			{CyberDog, AEnemyCyberDog::StaticClass()}, {ImpDrone, AEnemyImpDrone::StaticClass()},
 			{Caster, AEnemyCaster::StaticClass()}, {Hacker, AEnemyHacker::StaticClass()},
@@ -33,7 +32,9 @@ namespace EnemiesTypesContentTest
 
 	const ULevelArenaStyle* LoadStyle(const TCHAR* Name)
 	{
-		return LoadObject<ULevelArenaStyle>(nullptr, *ContentLayout::ToObjectPath(ContentLayout::GetGreyPath(Name)));
+		const FString Kind = FString(Name).RightChop(FCString::Strlen(TEXT("DA_ArenaStyle_")));
+		return LoadObject<ULevelArenaStyle>(nullptr,
+			*FString::Printf(TEXT("/Game/Levels/Styles/Common/Common/Arena_%s/%s.%s"), *Kind, Name, Name));
 	}
 
 	bool InPool(const ULevelArenaStyle* Style, const UClass* Class)
@@ -49,7 +50,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesContentTest, "TypicalShooter.Enemi
 bool FEnemiesTypesContentTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesTypesContentTest;
-	const UClass* Shooter = LoadClass<AEnemyCharacter>(nullptr, EnemyTypesContent::ShooterPath);
+	const UClass* Shooter = LoadClass<AEnemyCharacter>(nullptr, EnemyTypesTestContent::ShooterPath);
 	if (!TestNotNull(TEXT("BP_Enemy"), Shooter))
 	{
 		return false;
@@ -61,9 +62,9 @@ bool FEnemiesTypesContentTest::RunTest(const FString& Parameters)
 	{
 		TestTrue(TEXT("An arena style keeps BP_Enemy"), InPool(Style, Shooter));
 	}
-	for (const TCHAR* Name : EnemyTypesContent::GetTypeNames())
+	for (const TCHAR* Name : EnemyTypesTestContent::GetTypeNames())
 	{
-		const UClass* Class = EnemyTypesContent::LoadTypeClass(Name);
+		const UClass* Class = EnemyTypesTestContent::LoadTypeClass(Name);
 		if (!TestNotNull(FString::Printf(TEXT("BP_Enemy_%s"), Name), Class))
 		{
 			continue;
@@ -74,8 +75,8 @@ bool FEnemiesTypesContentTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("BP_Enemy_%s fights in some arena style"), Name),
 			InPool(Styles[0], Class) || InPool(Styles[1], Class) || InPool(Styles[2], Class));
 	}
-	const UClass* Summoner = EnemyTypesContent::LoadTypeClass(EnemyTypesContent::Summoner);
-	const UClass* Dog = EnemyTypesContent::LoadTypeClass(EnemyTypesContent::CyberDog);
+	const UClass* Summoner = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Summoner);
+	const UClass* Dog = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog);
 	if (Summoner && Dog)
 	{
 		TestTrue(TEXT("The summoner calls BP_Enemy_CyberDog"), Summoner->GetDefaultObject<AEnemySummoner>()->MinionClass.Get() == Dog);

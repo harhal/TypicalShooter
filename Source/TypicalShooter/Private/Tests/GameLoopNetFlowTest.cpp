@@ -1,7 +1,7 @@
 // The game loop over the network (GameLoop iteration 13), PIE as a listen server with one client: both start in the
 // lobby, the run lift waits for both and takes both to the run's first level, the client leaves the shift (its request
 // goes to the server) and spectates the host, the host leaves too, both see the extended contract terms and both are back in the
-// lobby. Restores the editor play settings and loads Lvl_FirstPerson at the end.
+// lobby. Restores the editor play settings at the end.
 
 #include "Misc/AutomationTest.h"
 
@@ -11,7 +11,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
-#include "GameLoop/ApplyGameLoopContentCommandlet.h"
+#include "GameLoop/GameLoopSettings.h"
 #include "GameLoop/GameLoopRules.h"
 #include "GameLoop/LobbyRunLift.h"
 #include "GameLoop/PlayerLifeComponent.h"
@@ -23,10 +23,10 @@
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/NetPIETestSettings.h"
+#include "Tests/TestMaps.h"
 
 namespace GameLoopNetFlowTest
 {
-	const TCHAR* DefaultMap = TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson");
 
 	struct FState
 	{
@@ -162,7 +162,7 @@ bool FGameLoopNetFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	State->Saved = NetPIETest::FPlaySettings::Read();
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(GameLoopContent::LobbyMapPath));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Lobby));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
 	WaitUntil(this, State, TEXT("Host and client start in the lobby"), 30.0, []() { return FState::BothInLobby(); });
@@ -204,7 +204,6 @@ bool FGameLoopNetFlowTest::RunTest(const FString& Parameters)
 		State->Saved.Apply();
 		return true;
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(DefaultMap));
 	return true;
 }
 

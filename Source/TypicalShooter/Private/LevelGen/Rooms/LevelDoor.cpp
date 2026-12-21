@@ -76,7 +76,7 @@ ALevelDoor::ALevelDoor()
 	MakeSlot(TEXT("BackMechanismSlot"), ELevelSlotKind::Mechanism, FVector(-MechanismSlotDistance, 0.0, 0.0), 180.0);
 	ClosedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Prototyping/Materials/Common/Common/Common/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
 	LockedMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Prototyping/Materials/Common/Common/Common/MI_DefaultColorway.MI_DefaultColorway")));
-	SecretMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Prototyping/Materials/Common/Common/Common/MI_PrototypeGrid_Gray_Round.MI_PrototypeGrid_Gray_Round")));
+	RewardRoomWallMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Prototyping/Materials/Common/Common/Common/MI_PrototypeGrid_Gray_Round.MI_PrototypeGrid_Gray_Round")));
 }
 
 void ALevelDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -135,7 +135,7 @@ void ALevelDoor::SetState(const ELevelDoorState InState)
 {
 	State = InState;
 	States->SetBroken(State == ELevelDoorState::Broken);
-	States->SetNeedsPower(State == ELevelDoorState::Mechanism || State == ELevelDoorState::Secret || State == ELevelDoorState::Elevator);
+	States->SetNeedsPower(State == ELevelDoorState::Mechanism || State == ELevelDoorState::RewardRoomWall || State == ELevelDoorState::Elevator);
 	bOpen = State == ELevelDoorState::Open;
 	UpdateVisuals();
 }
@@ -166,7 +166,7 @@ void ALevelDoor::ApplyHeldOpen()
 
 bool ALevelDoor::StaysOpen() const
 {
-	return State == ELevelDoorState::Open || State == ELevelDoorState::Secret || bHeldOpen;
+	return State == ELevelDoorState::Open || State == ELevelDoorState::RewardRoomWall || bHeldOpen;
 }
 
 void ALevelDoor::SetArenaLocked(const bool bLocked)
@@ -270,7 +270,7 @@ void ALevelDoor::UpdateVisuals()
 	const bool bPanel = !bBroken && !bOpen;
 	Panel->SetVisibility(bPanel);
 	Panel->SetCollisionEnabled(bPanel ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
-	const TSoftObjectPtr<UMaterialInterface>& Material = State == ELevelDoorState::Secret && !bDestructible ? SecretMaterial : Now != ETileState::Ready ? LockedMaterial : ClosedMaterial;
+	const TSoftObjectPtr<UMaterialInterface>& Material = State == ELevelDoorState::RewardRoomWall && !bDestructible ? RewardRoomWallMaterial : Now != ETileState::Ready ? LockedMaterial : ClosedMaterial;
 	Panel->SetMaterial(0, Material.LoadSynchronous());
 	for (UStaticMeshComponent* Bar : Bars)
 	{

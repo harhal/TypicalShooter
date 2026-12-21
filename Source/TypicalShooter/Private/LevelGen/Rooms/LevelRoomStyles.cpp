@@ -53,15 +53,13 @@ const ULevelRoomStyle* LevelRoomStyles::GetFixedStyle(const FLevelBiomeRooms& Ro
 {
 	switch (Kind)
 	{
-	case ELevelRoomKind::Corridor:
-	case ELevelRoomKind::Normal:
-		return Rooms.CorridorStyle;
+	case ELevelRoomKind::Corridor: return Rooms.CorridorStyle;
 	case ELevelRoomKind::Entrance:
 	case ELevelRoomKind::MainExit:
 	case ELevelRoomKind::BonusElevator:
 		return Rooms.ElevatorStyle;
 	case ELevelRoomKind::Shop: return Rooms.ShopStyle;
-	case ELevelRoomKind::Secret: return Rooms.RewardRoomStyle;
+	case ELevelRoomKind::RewardRoom: return Rooms.RewardRoomStyle;
 	default: return nullptr;
 	}
 }

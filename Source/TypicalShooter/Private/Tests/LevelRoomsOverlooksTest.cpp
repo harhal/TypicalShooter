@@ -14,7 +14,7 @@ namespace LevelRoomsOverlooksTest
 	{
 		const int32 Block = Layout.GetBlockAt(Cell);
 		const FLevelBlock& From = Layout.Blocks[Block];
-		return (From.IsCorridor() || From.Kind == ELevelRoomKind::Normal) && !Layout.IsStairCell(Cell)
+		return From.IsCorridor() && !Layout.IsStairCell(Cell)
 			&& Layout.Blocks[Room].Zone <= From.Zone;
 	}
 

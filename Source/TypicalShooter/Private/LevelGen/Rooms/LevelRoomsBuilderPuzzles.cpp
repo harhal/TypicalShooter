@@ -64,7 +64,7 @@ void ALevelRoomsBuilder::MakeWallsDestructible()
 	for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 	{
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
-		if (Reward.Kind != ELevelRewardKind::Secret || HasPuzzle(Index))
+		if (Reward.Kind != ELevelRewardKind::RewardRoom || HasPuzzle(Index))
 		{
 			continue;
 		}

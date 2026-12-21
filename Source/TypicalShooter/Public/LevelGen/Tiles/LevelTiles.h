@@ -13,7 +13,7 @@ class ULevelTileSet;
 struct TYPICALSHOOTER_API FLevelTileQuery
 {
 	ELevelTileRole Role = ELevelTileRole::Floor;
-	ELevelRoomKind RoomKind = ELevelRoomKind::Normal;
+	ELevelRoomKind RoomKind = ELevelRoomKind::Corridor;
 	/** Height in layers (chamfers: 1 or 2; other pieces: 1). */
 	int32 Layers = 1;
 	/** States its place needs the prefab to support (TileStateNeeds, TileStates R13); 0 = none. */

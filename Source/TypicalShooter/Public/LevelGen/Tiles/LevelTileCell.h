@@ -54,9 +54,6 @@ namespace LevelTileCells
 	/** The role's colour in the editor's cell grid and the tile preview (CoreEditor R4). */
 	TYPICALSHOOTER_API FLinearColor GetColor(ELevelTileCellRole Role);
 
-	/** Every offset as a Solid cell, in order (the old core footprint). */
-	TYPICALSHOOTER_API TArray<FLevelTileCell> MakeSolid(const TArray<FHhAxialCoord>& Offsets);
-
 	/** The offsets of Cells, in order (repeats kept). */
 	TYPICALSHOOTER_API TArray<FHhAxialCoord> GetOffsets(const TArray<FLevelTileCell>& Cells);
 

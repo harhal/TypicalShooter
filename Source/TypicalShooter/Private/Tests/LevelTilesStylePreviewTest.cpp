@@ -72,11 +72,11 @@ bool FLevelTilesStylePreviewLayoutTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("The mini layout has a %s"), *StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role))),
 			Pieces.ContainsByPredicate([Role](const FLevelRoomPiece& Piece) { return LevelTiles::GetRole(Piece) == Role; }));
 	}
-	for (const ELevelRoomKind Kind : {ELevelRoomKind::Normal, ELevelRoomKind::Corridor, ELevelRoomKind::BigArena})
+	for (const ELevelRoomKind Kind : {ELevelRoomKind::SmallArena, ELevelRoomKind::Corridor, ELevelRoomKind::BigArena})
 	{
-		TestTrue(TEXT("Room, corridors and an arena"), Layout.Blocks.ContainsByPredicate([Kind](const FLevelBlock& Block) { return Block.Kind == Kind; }));
+		TestTrue(TEXT("Corridors and arenas"), Layout.Blocks.ContainsByPredicate([Kind](const FLevelBlock& Block) { return Block.Kind == Kind; }));
 	}
-	TestTrue(TEXT("A tall room"), Layout.Blocks.ContainsByPredicate([](const FLevelBlock& Block) { return Block.IsTall(); }));
+	TestTrue(TEXT("A tall arena"), Layout.Blocks.ContainsByPredicate([](const FLevelBlock& Block) { return Block.IsTall(); }));
 	return true;
 }
 

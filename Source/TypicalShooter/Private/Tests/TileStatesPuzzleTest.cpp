@@ -18,7 +18,7 @@
 #include "LevelGen/States/LevelPowerBeam.h"
 #include "LevelGen/States/LevelPowerLinksComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "TileStatesTestActors.h"
 
 namespace TileStatesPuzzleTest
@@ -141,7 +141,7 @@ bool FTileStatesPuzzleMechanismsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The laser goes past the puzzle to what it opens"), Links->GetBeams().Num() == 1
 		&& Links->GetBeams()[0]->GetEnd().Equals(Setup.Target->State->GetLinkPoint()));
 
-	Mechanism->InventoryComponent->AddItem(PowerSourceItems::MakeSoul(), FHhAxialCoord(0, 0));
+	Mechanism->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("Corridor puzzle: solved at once"), Setup.Target->State->CanUse());
 	Mechanism->InventoryComponent->RemoveItem(FHhAxialCoord(0, 0));
 	TestFalse(TEXT("The soul taken back"), Mechanism->IsPowering());

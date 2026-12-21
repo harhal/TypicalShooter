@@ -74,7 +74,7 @@
 - R15. Combat в `ST_Enemy` получает дочерние состояния `Pressure`, `Flank` и `Cover`. Активное состояние выбирается
   условием `Enemy: Has Role`. В Combat работают Track Target и стрельба (теперь с токеном), в дочерних
   состояниях — Keep Distance с параметрами своей роли. Если роль меняется, дерево переходит в другое состояние.
-  Дерево по-прежнему генерируется коммандлетом `BuildEnemyStateTree`.
+  Дерево правится руками (генератор удалён).
 
 **Настройка и отладка**
 - R16. Все параметры (R2, R3, R5–R7, R9, R12–R14) собраны в `UEnemyCoordinationSettings` (Project Settings → Game →
@@ -249,7 +249,7 @@
     нет, и `ReleaseAttackToken` ничего не делает.
   - `GetCoordinatedRole(OutRole)` — роль от директора (false без координации); `GetActiveStateNames()` — активные
     состояния StateTree (отладка, тесты).
-- StateTree `ST_Enemy` (генерирует `UBuildEnemyStateTreeCommandlet::BuildTree` / `AddRoleStates`):
+- StateTree `ST_Enemy` (правится руками):
   ```
   Root
   └─ Combat            Track Target, Shoot When Visible (с токеном)

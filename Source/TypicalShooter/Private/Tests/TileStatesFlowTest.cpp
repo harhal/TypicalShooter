@@ -1,8 +1,8 @@
 // End-to-end check of the power chain in Play In Editor on Lvl_Rooms as a listen server with a client (TileStates R9, R29,
 // R38), without enemy waves: a mechanism without power stands at its door; the client presses the buttons of its puzzle
 // (sees the lasers and the lamps), then puts the element in, and its door opens on both machines. In a rendering editor it
-// saves Saved/Screenshots/WindowsEditor/TileStatesFlow_Mechanism.png. Restores the play settings and loads Lvl_FirstPerson
-// back at the end.
+// saves Saved/Screenshots/WindowsEditor/TileStatesFlow_Mechanism.png. Restores the play settings
+// at the end.
 
 #include "Misc/AutomationTest.h"
 
@@ -23,12 +23,13 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
-#include "PowerGrid/PowerSourceItems.h"
+#include "Items/GameItemSettings.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/NetPIETestSettings.h"
 #include "UnrealClient.h"
+#include "Tests/TestMaps.h"
 
 namespace TileStatesFlowTest
 {
@@ -114,8 +115,8 @@ namespace TileStatesFlowTest
 			FLevelRoomsParams& Rooms = Builder->Rooms;
 			Rooms.BypassCount = 3;
 			Rooms.Power.BranchShare = Rooms.Power.BypassMechanismShare = Rooms.Power.EmptyShare = Rooms.Power.UnpoweredShare = 1.f;
-			Rooms.Puzzles.SecretRoom.Kinds = {{EArenaPuzzleKind::PressAllButtons, 1.f}};
-			Rooms.Puzzles.SecretRoom.WaveChance = Rooms.Puzzles.SecretRoom.BossChance = 0.f;
+			Rooms.Puzzles.RewardRoom.Kinds = {{EArenaPuzzleKind::PressAllButtons, 1.f}};
+			Rooms.Puzzles.RewardRoom.WaveChance = Rooms.Puzzles.RewardRoom.BossChance = 0.f;
 			if (!Builder->GenerateAndBuild(++Seed))
 			{
 				return false;
@@ -239,7 +240,7 @@ namespace TileStatesFlowTest
 
 		FInventoryItemManifest GetElement() const
 		{
-			return Mechanism->Resource == EPowerSourceRefill::Battery ? PowerSourceItems::MakeBattery() : PowerSourceItems::MakeSoul();
+			return Mechanism->Resource == EPowerSourceRefill::Battery ? GameItems::MakeBattery() : GameItems::MakeSoul();
 		}
 	};
 
@@ -280,7 +281,7 @@ bool FTileStatesFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	State->Saved = NetPIETest::FPlaySettings::Read();
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms")));
+	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Rooms));
 	EnemyWavesTestGuard::DisableEnemyWaves();
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
@@ -356,7 +357,6 @@ bool FTileStatesFlowTest::RunTest(const FString& Parameters)
 		State->Saved.Apply();
 		return true;
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TEXT("/Game/Levels/Maps/Common/Common/Common/Lvl_FirstPerson")));
 	return true;
 }
 

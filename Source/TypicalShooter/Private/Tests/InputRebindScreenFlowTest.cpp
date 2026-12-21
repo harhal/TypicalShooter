@@ -20,6 +20,8 @@
 #include "Tests/PIETestWorld.h"
 #include "TypicalShooterPlayerController.h"
 #include "UI/Slate/KeyBindingsPanel.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace InputRebindScreenFlowTest
 {
@@ -56,14 +58,14 @@ bool FInputRebindScreenFlowTest::RunTest(const FString& Parameters)
 	using namespace InputRebindScreenFlowTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
 		if (State->TryResolve())
 		{
 			TestFalse(TEXT("closed at start"), State->Controller->IsKeyBindingsOpened());
-			State->SendKey(EKeys::F1);
+			State->SendKey(InputTestKeys::Keyboard(TEXT("IA_KeyBindings")));
 			return true;
 		}
 		if (FPlatformTime::Seconds() - State->WaitStarted > 20.0)
@@ -116,8 +118,8 @@ bool FInputRebindScreenFlowTest::RunTest(const FString& Parameters)
 		{
 			return;
 		}
-		TestTrue(TEXT("Reset: Reload back on R"), State->IsReloadOn(EKeys::R));
-		State->SendKey(EKeys::F1);
+		TestTrue(TEXT("Reset: Reload back on its default key"), State->IsReloadOn(GameInput::GetDefaultKeyboardKey(TEXT("IA_Reload"))));
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_KeyBindings")));
 	}, 0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State]()
 	{

@@ -45,8 +45,8 @@
 
 **Открытые вопросы:** нужно ли отдельное состояние для проданного предложения (сейчас Working).
 
-Термин: «комната с наградой» = комната-тупик за стеной арены (в коде `ELevelRoomKind::Secret`,
-`ELevelDoorState::Secret`); раньше называлась секретной.
+Термин: «комната с наградой» = комната-тупик за стеной арены (в коде `ELevelRoomKind::RewardRoom`,
+`ELevelDoorState::RewardRoomWall`); раньше называлась секретной.
 
 ## План итераций
 - [x] 1. `EStateIndicator` + чистый рисунок `StateIndicatorPattern::Get(State)` / `IsLit(Lamp, Time)` —

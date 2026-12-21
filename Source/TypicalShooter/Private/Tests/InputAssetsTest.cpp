@@ -1,6 +1,6 @@
-// Tests for the game's input assets (InventoryUI R-I1): every action and context of GameInput's table exists as an asset
-// (run -run=ApplyInputContent after changing the table), mappable actions carry their Player Mappable Keys settings, and
-// the contexts map exactly the table's keys and modifiers.
+// Rules of the game's input assets (InventoryUI R-I1, R-I2; RemoveGenerators R4), edited by hand in the editor: every
+// action the code binds exists, the contexts map only the game's actions, every rebindable action has a unique Player
+// Mappable Keys name, a display name, a group and a keyboard / mouse key, and the inventory works on a gamepad.
 
 #include "Misc/AutomationTest.h"
 
@@ -9,67 +9,66 @@
 #include "Input/GameInputDefinitions.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
-#include "InputModifiers.h"
 #include "PlayerMappableKeySettings.h"
 
 namespace InputAssetsTest
 {
-	EGameInputAxis GetAxis(const FEnhancedActionKeyMapping& Mapping)
-	{
-		bool bSwizzle = false;
-		bool bNegate = false;
-		for (const TObjectPtr<UInputModifier>& Modifier : Mapping.Modifiers)
-		{
-			bSwizzle |= Modifier && Modifier->IsA<UInputModifierSwizzleAxis>();
-			bNegate |= Modifier && Modifier->IsA<UInputModifierNegate>();
-		}
-		return bSwizzle ? (bNegate ? EGameInputAxis::SwizzleNegate : EGameInputAxis::Swizzle) : (bNegate ? EGameInputAxis::Negate : EGameInputAxis::AsIs);
-	}
+	/** The actions the controller and the attack input bind by name. */
+	const TCHAR* const BoundActions[] = {TEXT("IA_InteractionSelect"), TEXT("IA_KeyBindings"), TEXT("IA_PauseMenu"),
+		TEXT("IA_PrimaryAttack"), TEXT("IA_Grenade"), TEXT("IA_Shield"), TEXT("IA_Sprint"), TEXT("IA_SprintToggle"), TEXT("IA_Reload"),
+		TEXT("IA_InventoryNavigate"), TEXT("IA_InventoryConfirm"), TEXT("IA_InventoryCancel"), TEXT("IA_InventorySwitchGrid"),
+		TEXT("IA_InventoryTake"), TEXT("IA_InventoryTakeAll"), TEXT("IA_InventoryRotate"), TEXT("IA_InventoryDestroy"),
+		TEXT("IA_DialogNavigate"), TEXT("IA_DialogConfirm"), TEXT("IA_DialogCancel")};
+
+	/** Inventory commands a gamepad must reach. */
+	const TCHAR* const GamepadInventoryActions[] = {TEXT("IA_InventoryConfirm"), TEXT("IA_InventoryCancel"),
+		TEXT("IA_InventorySwitchGrid"), TEXT("IA_InventoryTake"), TEXT("IA_InventoryTakeAll"), TEXT("IA_InventoryRotate"),
+		TEXT("IA_InventoryDestroy")};
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInputAssetsTest, "TypicalShooter.Input.Assets",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FInputAssetsTest::RunTest(const FString& Parameters)
 {
-	for (const FGameInputActionDef& Def : GameInput::GetActions())
+	using namespace InputAssetsTest;
+	for (const TCHAR* Name : BoundActions)
 	{
-		const UInputAction* Action = LoadObject<UInputAction>(nullptr, *GameInput::GetActionPath(Def));
-		if (TestNotNull(FString::Printf(TEXT("%s exists"), *Def.Name.ToString()), Action))
+		TestNotNull(FString::Printf(TEXT("%s exists"), Name), GameInput::LoadAction(Name));
+	}
+	for (const EGameInputContext Context : GameInput::GetContexts())
+	{
+		const FString ContextName = GameInput::GetContextName(Context).ToString();
+		const UInputMappingContext* Asset = GameInput::LoadContext(Context);
+		if (!TestNotNull(ContextName + TEXT(" exists"), Asset))
 		{
-			TestEqual(FString::Printf(TEXT("%s: value type"), *Def.Name.ToString()), Action->ValueType, Def.ValueType);
-			// Generated actions carry their Player Mappable Keys settings (InventoryUI R-I2); template ones are left alone.
-			const UPlayerMappableKeySettings* Settings = Action->GetPlayerMappableKeySettings();
-			if (!Def.ExistingPath && Def.bPlayerMappable && TestNotNull(FString::Printf(TEXT("%s: mappable settings"), *Def.Name.ToString()), Settings))
+			continue;
+		}
+		for (const FEnhancedActionKeyMapping& Mapping : Asset->GetMappings())
+		{
+			const FString Where = ContextName + TEXT(" ") + Mapping.Key.ToString();
+			if (TestNotNull(Where + TEXT(": has an action"), Mapping.Action.Get()))
 			{
-				TestEqual(FString::Printf(TEXT("%s: mapping name"), *Def.Name.ToString()), Settings->Name, GameInput::GetMappingName(Def));
-				TestEqual(FString::Printf(TEXT("%s: display name"), *Def.Name.ToString()), Settings->DisplayName.ToString(), Def.DisplayName.ToString());
-			}
-			if (!Def.ExistingPath && !Def.bPlayerMappable)
-			{
-				TestNull(FString::Printf(TEXT("%s: not mappable"), *Def.Name.ToString()), Settings);
+				TestTrue(Where + TEXT(": the action lives in the game's actions folder"),
+					Mapping.Action->GetPathName().StartsWith(GameInput::GetActionsFolder() + TEXT("/")));
 			}
 		}
 	}
-	for (const FGameInputContextDef& Def : GameInput::GetContexts())
+	TSet<FName> MappingNames;
+	for (const UInputAction* Action : GameInput::GetMappableActions())
 	{
-		const UInputMappingContext* Context = GameInput::LoadContext(Def.Context);
-		if (!TestNotNull(FString::Printf(TEXT("%s exists"), *Def.Name.ToString()), Context))
-		{
-			continue;
-		}
-		const TArray<FEnhancedActionKeyMapping>& Mappings = Context->GetMappings();
-		if (!TestEqual(FString::Printf(TEXT("%s: mapping count"), *Def.Name.ToString()), Mappings.Num(), Def.Mappings.Num()))
-		{
-			continue;
-		}
-		for (int32 Index = 0; Index < Mappings.Num(); ++Index)
-		{
-			const FGameInputMappingDef& Expected = Def.Mappings[Index];
-			const FString Where = FString::Printf(TEXT("%s #%d (%s)"), *Def.Name.ToString(), Index, *Expected.Key.ToString());
-			TestEqual(Where + TEXT(": action"), GetNameSafe(Mappings[Index].Action), Expected.Action.ToString());
-			TestEqual(Where + TEXT(": key"), Mappings[Index].Key, Expected.Key);
-			TestTrue(Where + TEXT(": modifiers"), InputAssetsTest::GetAxis(Mappings[Index]) == Expected.Axis);
-		}
+		const FString Name = Action->GetName();
+		const UPlayerMappableKeySettings* Settings = Action->GetPlayerMappableKeySettings();
+		bool bDuplicate = false;
+		MappingNames.Add(Settings->Name, &bDuplicate);
+		TestFalse(Name + TEXT(": has a unique mapping name"), Settings->Name.IsNone() || bDuplicate);
+		TestFalse(Name + TEXT(": has a display name"), Settings->DisplayName.IsEmpty());
+		TestFalse(Name + TEXT(": has a group"), Settings->DisplayCategory.IsEmpty());
+		TestTrue(Name + TEXT(": has a keyboard / mouse key"), GameInput::GetDefaultKeyboardKey(Action->GetFName()).IsValid());
+	}
+	TestTrue(TEXT("Some actions are rebindable"), MappingNames.Num() > 0);
+	for (const TCHAR* Name : GamepadInventoryActions)
+	{
+		TestTrue(FString::Printf(TEXT("%s has a gamepad key"), Name), GameInput::FindGamepadKey(EGameInputContext::Inventory, Name).IsValid());
 	}
 	return true;
 }

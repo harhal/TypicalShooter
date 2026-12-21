@@ -122,7 +122,7 @@ void ALevelArena::FinishFight()
 	ClearedPower->SetPowering(true);
 	if (bFirst)
 	{
-		for (ALevelDoor* Door : SecretDoors)
+		for (ALevelDoor* Door : RewardRoomWalls)
 		{
 			if (IsValid(Door))
 			{
@@ -201,7 +201,7 @@ FVector FLevelArenaReward::GetLocation() const
 
 AItemsContainer* FLevelArenaReward::Activate(const ULootTable* LootTable, const int32 Level, const FText& DisplayName) const
 {
-	return Point ? Point->Activate({LootTable, Level, Quality, Seed, DisplayName}) : nullptr;
+	return Point ? Point->ActivateReward({LootTable, Level, Quality, Seed, DisplayName}) : nullptr;
 }
 
 void ALevelArena::EndPlay(const EEndPlayReason::Type EndPlayReason)

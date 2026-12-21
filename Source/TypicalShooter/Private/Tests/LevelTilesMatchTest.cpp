@@ -20,7 +20,7 @@ namespace LevelTilesMatchTest
 		return Tile;
 	}
 
-	FLevelRoomPiece MakePiece(const ELevelRoomPieceKind Kind, const ELevelRoomKind RoomKind = ELevelRoomKind::Normal)
+	FLevelRoomPiece MakePiece(const ELevelRoomPieceKind Kind, const ELevelRoomKind RoomKind = ELevelRoomKind::Corridor)
 	{
 		FLevelRoomPiece Piece;
 		Piece.Kind = Kind;

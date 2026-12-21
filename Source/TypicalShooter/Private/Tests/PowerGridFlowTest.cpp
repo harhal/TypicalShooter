@@ -20,7 +20,7 @@
 #include "Loot/LootOriginFragment.h"
 #include "UnrealClient.h"
 #include "UI/InventoryUISubsystem.h"
-#include "PowerGrid/DefaultLoadout.h"
+#include "Tests/StartingItemsTestContent.h"
 #include "PowerGrid/PowerGridComponent.h"
 #include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
@@ -29,6 +29,8 @@
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Widget/InventoryGridWidget.h"
 #include "UObject/UObjectIterator.h"
+#include "Tests/InputTestKeys.h"
+#include "Tests/TestMaps.h"
 
 namespace PowerGridFlowTest
 {
@@ -112,7 +114,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 	};
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State]()
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
@@ -133,7 +135,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 	Step([this, State]()
 	{
 		const UPowerGridComponent* Grid = State->Grid();
-		TestEqual(TEXT("Starting set: core, rifle, grenade, shield, spare shotgun"), Grid->GetNodeItems().Num(), DefaultLoadout::MakeStartingItems().Num());
+		TestEqual(TEXT("Starting set: core, rifle, grenade, shield, spare shotgun"), Grid->GetNodeItems().Num(), StartingItemsTest::Get().Num());
 		TestNotNull(TEXT("Weapon slot works"), Grid->GetActiveReceiver(EReceiverSlot::Weapon));
 		TestNotNull(TEXT("Grenade slot works"), Grid->GetActiveReceiver(EReceiverSlot::Grenade));
 		TestNotNull(TEXT("Shield slot works"), Grid->GetActiveReceiver(EReceiverSlot::Shield));
@@ -146,7 +148,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		if (TestNotNull(TEXT("HUD has the player's inventory grid"), Widget))
 		{
 			const FPowerGridDisplay& Display = Widget->GetSlateGrid()->GetPowerGrid();
-			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), DefaultLoadout::MakeStartingItems().Num());
+			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), StartingItemsTest::Get().Num());
 			TestTrue(TEXT("Grid marks the receiver slots"), Display.bShowSlots);
 			TestEqual(TEXT("Grid draws the core's links to the four receivers"), Display.Links.Num(), 4);
 		}
@@ -171,8 +173,8 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		const FVector Target = State->Container->GetActorLocation() + FVector(-60.f, 0.f, 50.f);
 		State->Character->TeleportTo(Target, State->Character->GetActorRotation());
 	}, 1.f);
-	Step([State]() { State->SendKey(EKeys::E, IE_Pressed); }, 0.5f);
-	Step([State]() { State->SendKey(EKeys::E, IE_Released); }, 0.1f);
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Pressed); }, 0.5f);
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Released); }, 0.1f);
 	Step([this, State]()
 	{
 		if (!State->Container.IsValid())

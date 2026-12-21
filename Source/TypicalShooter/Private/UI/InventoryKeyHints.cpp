@@ -9,9 +9,7 @@ namespace InventoryKeyHints
 {
 	FKey FindGamepadKey(const FName Action)
 	{
-		const FGameInputMappingDef* Mapping = GameInput::GetContextDef(EGameInputContext::Inventory).Mappings.FindByPredicate(
-			[Action](const FGameInputMappingDef& Each) { return Each.Action == Action && Each.Key.IsGamepadKey(); });
-		return Mapping ? Mapping->Key : EKeys::Invalid;
+		return GameInput::FindGamepadKey(EGameInputContext::Inventory, Action);
 	}
 
 	FKey FindKeyboardKey(const FName Action, const UEnhancedInputUserSettings* Settings)
@@ -76,7 +74,7 @@ TArray<FInventoryKeyHint> InventoryKeyHints::Make(const EHardwareDevicePrimaryTy
 	AddAction(TEXT("IA_InventoryDestroy"), LOCTEXT("Destroy", "Hold: destroy"));
 	AddAction(TEXT("IA_InventoryCancel"), LOCTEXT("Back", "Back"));
 	// Not rebindable; the keyboard key lives in the template's IMC_Default.
-	Add(bGamepad ? EKeys::Gamepad_Special_Left : EKeys::Tab, LOCTEXT("Close", "Close"));
+	Add(GameInput::FindKeyInAnyContext(TEXT("IA_ToggleInventory"), bGamepad), LOCTEXT("Close", "Close"));
 	return Hints;
 }
 

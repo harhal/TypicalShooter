@@ -1,4 +1,4 @@
-// End-to-end coordination check in Play In Editor on Lvl_FirstPerson: the wave of four (third wave) shares the attack
+// End-to-end coordination check in Play In Editor on Lvl_TestSandbox: the wave of four (third wave) shares the attack
 // tokens, takes roles by the weights, spreads around the player with the flanker outside his view, and is recomputed at
 // once when one of them dies.
 
@@ -28,6 +28,7 @@
 #include "Shooting/ShotDamageReceiver.h"
 #include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
+#include "Tests/TestMaps.h"
 
 namespace EnemiesCoordinationFlowTest
 {
@@ -252,7 +253,7 @@ bool FEnemiesCoordinationFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	const UEnemyCoordinationSettings* Settings = GetDefault<UEnemyCoordinationSettings>();
 	AEnemyWaveSpawner::SetWavesEnabled(true);
-	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+	TestMaps::StartPIE(TestMaps::Sandbox);
 
 	WaitUntil(this, State, TEXT("PIE has the player pawn and a wave spawner"), 15.0, [State]() { return State->TryResolve(); });
 	KillWave(this, State, 2);

@@ -78,7 +78,7 @@ struct TYPICALSHOOTER_API FInventoryArray : public FFastArraySerializer
 		return *this;
 	}
 
-	void SetOwner(UInventoryComponent* InOwner) { Owner = InOwner; }
+	void SetOwner(UInventoryComponent* InOwner);
 
 	UInventoryItem* AddItem(const struct FInventoryItemManifest& ItemManifest, const FHhAxialCoord& Location);
 	bool AddItem(UInventoryItem* Item, const FHhAxialCoord& Location);

@@ -1,4 +1,4 @@
-// PIE tests that are not about enemies run Lvl_FirstPerson without enemy waves: enqueue DisableEnemyWaves() before
+// PIE tests that are not about enemies run Lvl_TestSandbox without enemy waves: enqueue DisableEnemyWaves() before
 // FStartPIECommand and RestoreEnemyWaves() after FEndPlayMapCommand.
 
 #pragma once

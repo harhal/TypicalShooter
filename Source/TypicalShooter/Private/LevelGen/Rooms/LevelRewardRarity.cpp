@@ -33,7 +33,7 @@ namespace LevelRewardRarityImpl
 				return false;
 			}
 			const FLevelRewardSpot& Reward = Layout.Rewards[Puzzle.Reward];
-			return Reward.Kind == ELevelRewardKind::Secret && Door.Joins(Puzzle.Block) && Door.Joins(Layout.GetBlockAt(Reward.Cell));
+			return Reward.Kind == ELevelRewardKind::RewardRoom && Door.Joins(Puzzle.Block) && Door.Joins(Layout.GetBlockAt(Reward.Cell));
 		});
 	}
 
@@ -64,7 +64,7 @@ int32 LevelRewardRarity::GetDoorEffort(const FLevelRoomLayout& Layout, const FLe
 	{
 		return GetMechanismEffort(Layout, Params, *Mechanism);
 	}
-	if (Door.State != ELevelDoorState::Secret)
+	if (Door.State != ELevelDoorState::RewardRoomWall)
 	{
 		return GetPuzzleEffort(Layout, Params, Layout.Puzzles.IndexOfByPredicate([DoorIndex](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Door == DoorIndex; }));
 	}
@@ -122,7 +122,7 @@ int32 LevelRewardRarity::GetQuality(const FLevelRoomLayout& Layout, const FLevel
 	const int32 Base = GetBaseQuality(Layout, Params, Reward.Block);
 	switch (Reward.Kind)
 	{
-	case ELevelRewardKind::Secret:
+	case ELevelRewardKind::RewardRoom:
 		// Its room's wall (the puzzle or a wall to shoot through) is on the way.
 		return Base + Efforts.FindRef(Layout.GetBlockAt(Reward.Cell), Efforts.FindRef(Reward.Block));
 	case ELevelRewardKind::Elevator:

@@ -112,7 +112,7 @@ bool FTileStatesGenBuildSourcesTest::RunTest(const FString& Parameters)
 			TestTrue(What + TEXT("powers its door"), Door && HasSource(Door->GetStates(), Mechanism->GetStates()));
 			TestEqual(What + TEXT("the door works with the element inside"), Door && Door->GetStates()->CanUse(), Spot.bHolds);
 			Route += Layout.Doors[Spot.Door].bHeldOpen ? 1 : 0;
-			Rooms += Layout.Doors[Spot.Door].State == ELevelDoorState::Secret ? 1 : 0;
+			Rooms += Layout.Doors[Spot.Door].State == ELevelDoorState::RewardRoomWall ? 1 : 0;
 		}
 		for (int32 Index = 0; Index < Layout.Puzzles.Num(); ++Index)
 		{
@@ -163,7 +163,7 @@ bool FTileStatesGenBuildNoSlotsTest::RunTest(const FString& Parameters)
 		{
 			const FLevelRewardSpot& Reward = Layout.Rewards[Index];
 			const int32 Room = Layout.GetBlockAt(Reward.Cell);
-			if (Reward.Kind == ELevelRewardKind::Secret)
+			if (Reward.Kind == ELevelRewardKind::RewardRoom)
 			{
 				++Rooms;
 				TestTrue(What + TEXT("a reward room's wall is shot through"), Builder->GetDoors()[Layout.FindDoor(Room, Reward.Block)]->IsDestructible());
