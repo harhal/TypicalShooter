@@ -78,7 +78,7 @@
 - [x] 7. Экран конца забега «Вступает в силу пункт о сверхурочных» / «Условия контракта изменены» (R14, R15) — тест: `TypicalShooter.GameLoop.UI.RunEndScreen`
 - [x] 7а. Покинуть смену: действие ввода, окно подтверждения с предупреждением, сдавшийся = погибший (R16) — тесты:
   `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath`, `.CancelKeepsPlaying`
-- [ ] 8. Режим лобби: без атак, инвентаря и волн (R2) — тест: `TypicalShooter.GameLoop.Lobby.Rules`
+- [x] 8. Режим лобби: без атак, инвентаря и волн (R2) — тест: `TypicalShooter.GameLoop.Lobby.Rules`
 - [ ] 9. Станции лобби: виды, действия в списке целей, имена (R3) — тест: `TypicalShooter.GameLoop.Lobby.StationLabels`
 - [ ] 10. Экран станции: заглушка «Скоро», магазин с валютой, доска с основным контрактом (R4, R5, R7) — тесты:
   `TypicalShooter.GameLoop.UI.StationScreen`, `.ShopShowsCurrency`, `.ContractsBoard`
@@ -121,6 +121,10 @@
   смертна (`UPlayerLifeComponent::bMortal` реплицируется). Пока окно открыто, добавлен `IMC_Dialog` (приоритет 2,
   поглощает): `IA_DialogConfirm` A / Enter → `ServerSurrender` → `Die()` (как смерть: наблюдение, поражение, если
   погибли все); `IA_DialogCancel` B / правая кнопка, повторный F10 / Menu — закрыть. Ассеты ввода — `-run=ApplyInputContent`.
+- **Правила лобби** (`GameLoop/GameLoopRules`): лобби = мир карты `UGameLoopSettings::LobbyMap` (без PIE-префикса), так что
+  сервер и клиенты решают одинаково, отдельный режим игры не нужен. В лобби персонаж получает прыжок и бег, но не
+  стартовые предметы (`GrantStartingLoadout`: значит, и атак нет), инвентарь не открывается (`OpenInventory`), спавнеры
+  волн не запускаются.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -138,6 +142,7 @@ _Заполняется по ходу итераций._
   на живого, шаг, смерть того, на кого смотрят).
 - `TypicalShooter.GameLoop.UI.RunEndScreen` (тексты), `.RunEndNotice` (контроллер узнаёт исход).
 - `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath` / `.CancelKeepsPlaying` / `.OnlyInRun`.
+- `TypicalShooter.GameLoop.Lobby.Rules` — что разрешено в лобби и вне его.
 
 ## Ограничения и грабли
 

@@ -22,6 +22,7 @@
 #include "GameLoop/RunSpectatorComponent.h"
 #include "GameLoop/RunOutcomeNoticeComponent.h"
 #include "GameLoop/SurrenderComponent.h"
+#include "GameLoop/GameLoopRules.h"
 
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
@@ -295,7 +296,7 @@ void ATypicalShooterPlayerController::ToggleInventory()
 
 void ATypicalShooterPlayerController::OpenInventory()
 {
-	if (bInventoryOpened)
+	if (bInventoryOpened || !GameLoopRules::CanOpenInventory(this))
 	{
 		return;
 	}

@@ -37,6 +37,7 @@
 #include "Stats/CharacterStatsStatusComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "GameLoop/PlayerLifeComponent.h"
+#include "GameLoop/GameLoopRules.h"
 #include "Shooting/ShotAim.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "TypicalShooter.h"
@@ -173,6 +174,11 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 	if (SprintAbility)
 	{
 		Gas->GiveAbility(FGameplayAbilitySpec(SprintAbility, 1, static_cast<int32>(EAttackInputID::Sprint), this));
+	}
+	if (!GameLoopRules::ShouldGrantStartingItems(this))
+	{
+		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: the lobby gives no starting items"), *GetName());
+		return;
 	}
 	// Receivers among the starting items grant the attacks through ReceiverAbilities (power grid R6a).
 	for (const FStartingInventoryItem& Item : StartingItems)
