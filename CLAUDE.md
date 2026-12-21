@@ -510,7 +510,7 @@ feature's doc and updated as they change; finished features are merged into `mai
 - Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
   `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
 
-## Current state (as of 2026-12-17)
+## Current state (as of 2026-12-21)
 
 C++ and all project blueprints compile. In PIE (standalone, server) both level containers fill
 their inventories (`LogTypicalShooter: ... placed N of N manifest items`). The inventory screen has
@@ -646,8 +646,8 @@ rotation; overlay in the viewport); `ULevelStructureTile` = a rigid template of 
 arenas / corridors after the cores (`LevelRoomStructures`); grey example `DA_Structure_LaserProps` (emitter + catcher props).
 The laser's behaviour (hazard / puzzle / power) is deferred.
 
-The game loop (`Docs/Features/GameLoop.md`, branch `feature/game-loop`): the game starts in `Lvl_Lobby` (grey box, stations
-with "coming soon" screens, meta shop with the saved meta currency, contracts board), the run lift takes all players to
+The game loop (`Docs/Features/GameLoop.md`, merged into `main`): the game starts in `Lvl_Lobby` (grey box, stations
+with "coming soon" screens, meta shop with the saved meta currency (BENEFITS POINTS), contracts board; empty hands, no combat HUD), the run lift takes all players to
 `Lvl_Rooms` with a new run seed (first level = a tier-1 biome), players are mortal in a run (spectate the living, clock out from
 the Esc / Menu pause menu), the run's outcome (all down = contract terms extended, finale won = contract terms amended) brings everyone
 back to the lobby; covered by `TypicalShooter.GameLoop.Flow` and `.NetFlow` (listen server + client). Purchases, meta
