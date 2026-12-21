@@ -20,12 +20,14 @@
 #include "TypicalShooterCameraManager.h"
 #include "TypicalShooterCharacter.h"
 #include "GameLoop/RunSpectatorComponent.h"
+#include "GameLoop/RunOutcomeNoticeComponent.h"
 
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
 	PlayerCameraManagerClass = ATypicalShooterCameraManager::StaticClass();
 	PowerLinks = CreateDefaultSubobject<ULevelPowerLinksComponent>(TEXT("PowerLinks"));
 	Spectator = CreateDefaultSubobject<URunSpectatorComponent>(TEXT("Spectator"));
+	OutcomeNotice = CreateDefaultSubobject<URunOutcomeNoticeComponent>(TEXT("Outcome Notice"));
 }
 
 void ATypicalShooterPlayerController::BeginPlay()

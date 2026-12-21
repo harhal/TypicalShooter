@@ -4,6 +4,8 @@
 #include "GameLoop/GameLoopSettings.h"
 #include "GameLoop/PlayerLifeComponent.h"
 #include "GameLoop/RunSpectatorComponent.h"
+#include "GameLoop/RunOutcomeNoticeComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 #include "TimerManager.h"
 #include "TypicalShooter.h"
@@ -137,6 +139,13 @@ void URunSession::Decide(const ERunOutcome InOutcome)
 	UE_LOG(LogTypicalShooter, Log, TEXT("Run %s"), InOutcome == ERunOutcome::Won ? TEXT("won: the contract's terms change")
 		: TEXT("lost: the overtime clause takes effect"));
 	OutcomeDelegate.Broadcast(Outcome);
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		if (URunOutcomeNoticeComponent* Notice = URunOutcomeNoticeComponent::Find(It->Get()))
+		{
+			Notice->NotifyOutcome(Outcome);
+		}
+	}
 	if (WillReturnToLobby())
 	{
 		const float Delay = GetDefault<UGameLoopSettings>()->RunEndDelay;

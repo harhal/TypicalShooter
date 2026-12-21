@@ -16,6 +16,7 @@ class UInputMappingContext;
 class UInventoryUISubsystem;
 class ULevelPowerLinksComponent;
 class URunSpectatorComponent;
+class URunOutcomeNoticeComponent;
 class SKeyBindingsPanel;
 class SWidget;
 
@@ -268,6 +269,10 @@ private:
 	/** Watching the players still alive after the own pawn died in a run (GameLoop R13). */
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<URunSpectatorComponent> Spectator;
+
+	/** The run's end screen (GameLoop R14, R15). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<URunOutcomeNoticeComponent> OutcomeNotice;
 
 	TWeakObjectPtr<AItemsContainer> OpenedContainer;
 	bool bContainerOpened = false;

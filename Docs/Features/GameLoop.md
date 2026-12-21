@@ -75,7 +75,7 @@
 - [x] 5. Возврат в лобби через `RunEndDelay` (переход сервера с клиентами) (R14, R15) — тест:
   `TypicalShooter.GameLoop.Outcome.ReturnsAfterDelay`
 - [x] 6. Наблюдение за живыми (R13) — тест: `TypicalShooter.GameLoop.Death.SpectatesAlive`
-- [ ] 7. Экран конца забега «Вступает в силу пункт о сверхурочных» / «Условия контракта изменены» (R14, R15) — тест: `TypicalShooter.GameLoop.UI.RunEndScreen`
+- [x] 7. Экран конца забега «Вступает в силу пункт о сверхурочных» / «Условия контракта изменены» (R14, R15) — тест: `TypicalShooter.GameLoop.UI.RunEndScreen`
 - [ ] 7а. Покинуть смену: действие ввода, окно подтверждения с предупреждением, сдавшийся = погибший (R16) — тесты:
   `TypicalShooter.GameLoop.Surrender.ConfirmCountsAsDeath`, `.CancelKeepsPlaying`
 - [ ] 8. Режим лобби: без атак, инвентаря и волн (R2) — тест: `TypicalShooter.GameLoop.Lobby.Rules`
@@ -112,6 +112,10 @@
   подключения); если смотрел на погибшего — следующего живого. Колесо / D-pad вверх-вниз (`IA_InteractionSelect`) у
   погибшего переключают живых (`RequestStep` → `ServerStep`). Цель обзора ставит сервер (`SetViewTarget`), клиенту она
   реплицируется.
+- **Экран конца забега** (`UI/Slate/RunEndScreen`, `GameLoop/RunOutcomeNoticeComponent` у контроллера): сессия при
+  исходе зовёт `NotifyOutcome` у каждого контроллера → client RPC → своя машина кладёт `SRunEndScreen` поверх вьюпорта
+  (ZOrder 50; затемнение, заголовок «CONTRACT TERMS AMENDED» / «OVERTIME CLAUSE IN EFFECT», строка о возврате в лобби).
+  Тексты на экране английские: пиксельный шрифт VT323 без кириллицы.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -127,6 +131,7 @@ _Заполняется по ходу итераций._
   (переход подменён: `URunSession::SetTravelOverride`).
 - `TypicalShooter.GameLoop.Death.SpectatorTargets` (перебор по кругу), `.SpectatesAlive` (три игрока: погибший смотрит
   на живого, шаг, смерть того, на кого смотрят).
+- `TypicalShooter.GameLoop.UI.RunEndScreen` (тексты), `.RunEndNotice` (контроллер узнаёт исход).
 
 ## Ограничения и грабли
 
