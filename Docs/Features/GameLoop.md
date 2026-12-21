@@ -72,7 +72,7 @@
   `TypicalShooter.GameLoop.Death.PlayerDies`
 - [x] 4. Исход забега: все погибли → поражение, финал выигран → победа (R14, R15, логика без перехода) — тесты:
   `TypicalShooter.GameLoop.Outcome.AllDeadFails`, `.OneAliveContinues`, `.FinaleWins`
-- [ ] 5. Возврат в лобби через `RunEndDelay` (переход сервера с клиентами) (R14, R15) — тест:
+- [x] 5. Возврат в лобби через `RunEndDelay` (переход сервера с клиентами) (R14, R15) — тест:
   `TypicalShooter.GameLoop.Outcome.ReturnsAfterDelay`
 - [ ] 6. Наблюдение за живыми (R13) — тест: `TypicalShooter.GameLoop.Death.SpectatesAlive`
 - [ ] 7. Экран конца забега «Вступает в силу пункт о сверхурочных» / «Условия контракта изменены» (R14, R15) — тест: `TypicalShooter.GameLoop.UI.RunEndScreen`
@@ -104,6 +104,9 @@
   `ERunOutcome::Lost`; `CompleteRun` (финал выигран) → `WinRun` → `Won`. Исход решается один раз,
   `GetOutcomeDelegate()`. Cvar `TypicalShooter.GameLoop.PlayersMortal 0` оставляет игроков бессмертными: PIE-тесты с
   боями на `Lvl_Rooms` не про конец забега берут `Tests/PlayerMortalityTestGuard.h`.
+- **Возврат в лобби**: `UGameLoopSettings` (Project Settings → Game → Game Loop: `LobbyMap`, `RunEndDelay` = 5 с). С
+  заданным лобби исход через `RunEndDelay` зовёт `UWorld::ServerTravel` в лобби (клиенты переходят вместе с сервером), а
+  `CompleteRun` не начинает новый забег на месте; без лобби — как раньше (новый забег, `BeginRun` снова).
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -115,6 +118,8 @@ _Заполняется по ходу итераций._
 - `TypicalShooter.GameLoop.Death.*` — смертный игрок погибает без восполнения, бессмертный восполняется, компонент есть у
   персонажа.
 - `TypicalShooter.GameLoop.Outcome.AllDeadFails` / `.OneAliveContinues` / `.FinaleWins` — исход по смертям и финалу.
+- `TypicalShooter.GameLoop.Outcome.ReturnsAfterDelay` / `.StaysWithoutLobby` — переход в лобби через задержку, один раз
+  (переход подменён: `URunSession::SetTravelOverride`).
 
 ## Ограничения и грабли
 

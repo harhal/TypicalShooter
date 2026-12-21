@@ -38,6 +38,12 @@ public:
 	/** Fires once, when the outcome is decided. */
 	FRunOutcomeDelegate& GetOutcomeDelegate() { return OutcomeDelegate; }
 
+	/** The run's end brings the players to the lobby (UGameLoopSettings::LobbyMap is set). */
+	bool WillReturnToLobby() const;
+
+	/** Tests: Travel is called with the lobby URL instead of the server travelling. */
+	void SetTravelOverride(TFunction<void(const FString&)> Travel) { TravelOverride = MoveTemp(Travel); }
+
 	/** Server: a player's life component began play (UPlayerLifeComponent). */
 	void RegisterLife(UPlayerLifeComponent& Life);
 
@@ -51,9 +57,12 @@ private:
 	void OnPlayerDied(UPlayerLifeComponent& Life);
 	bool AreAllPlayersDead() const;
 	void Decide(ERunOutcome InOutcome);
+	void ReturnToLobby();
 
 	TArray<TWeakObjectPtr<UPlayerLifeComponent>> Lives;
 	bool bRunActive = false;
 	ERunOutcome Outcome = ERunOutcome::None;
 	FRunOutcomeDelegate OutcomeDelegate;
+	TFunction<void(const FString&)> TravelOverride;
+	FTimerHandle ReturnTimer;
 };

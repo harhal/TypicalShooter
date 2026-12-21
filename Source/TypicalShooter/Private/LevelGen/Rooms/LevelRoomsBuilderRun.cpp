@@ -164,16 +164,25 @@ TArray<FEnemyWave> ALevelRoomsBuilder::MakeFinaleWaves() const
 void ALevelRoomsBuilder::CompleteRun()
 {
 	UE_LOG(LogTypicalShooter, Log, TEXT("Run completed: %d levels, run seed %d"), LevelNumber + 1, RunSeed);
-	if (URunSession* Session = URunSession::Get(this))
+	URunSession* Session = URunSession::Get(this);
+	if (Session)
 	{
 		Session->WinRun();
 	}
 	RunCompleted.Broadcast();
 	OnRunCompleted.Broadcast();
+	if (Session && Session->WillReturnToLobby())
+	{
+		return; // GameLoop R15: the players go to the lobby; no new run here
+	}
 	// Positive, never 0 (0 = random).
 	RunSeed = FMath::Max(1, static_cast<int32>(LevelSeeds::Salt(RunSeed, TEXT("NextRun")) & 0x7fffffff));
 	LevelNumber = 0;
 	StartRun();
+	if (Session)
+	{
+		Session->BeginRun();
+	}
 	GenerateAndBuild(RunSeed);
 }
 

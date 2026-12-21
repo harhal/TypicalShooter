@@ -1,7 +1,9 @@
 #include "GameLoop/RunSession.h"
 
 #include "Engine/World.h"
+#include "GameLoop/GameLoopSettings.h"
 #include "GameLoop/PlayerLifeComponent.h"
+#include "TimerManager.h"
 #include "TypicalShooter.h"
 
 namespace RunSessionCVars
@@ -38,6 +40,25 @@ void URunSession::WinRun()
 	if (bRunActive)
 	{
 		Decide(ERunOutcome::Won);
+	}
+}
+
+bool URunSession::WillReturnToLobby() const
+{
+	return !GetDefault<UGameLoopSettings>()->GetLobbyURL().IsEmpty();
+}
+
+void URunSession::ReturnToLobby()
+{
+	const FString URL = GetDefault<UGameLoopSettings>()->GetLobbyURL();
+	UE_LOG(LogTypicalShooter, Log, TEXT("Run over: back to the lobby %s"), *URL);
+	if (TravelOverride)
+	{
+		TravelOverride(URL);
+	}
+	else
+	{
+		GetWorld()->ServerTravel(URL);
 	}
 }
 
@@ -88,4 +109,10 @@ void URunSession::Decide(const ERunOutcome InOutcome)
 	UE_LOG(LogTypicalShooter, Log, TEXT("Run %s"), InOutcome == ERunOutcome::Won ? TEXT("won: the contract's terms change")
 		: TEXT("lost: the overtime clause takes effect"));
 	OutcomeDelegate.Broadcast(Outcome);
+	if (WillReturnToLobby())
+	{
+		const float Delay = GetDefault<UGameLoopSettings>()->RunEndDelay;
+		GetWorld()->GetTimerManager().SetTimer(ReturnTimer, FTimerDelegate::CreateUObject(this, &URunSession::ReturnToLobby),
+			FMath::Max(Delay, KINDA_SMALL_NUMBER), false);
+	}
 }
