@@ -39,8 +39,8 @@ namespace LevelRoomsRarityPathTest
 	FLevelRoomLayout MakeLayout(const bool bBypass)
 	{
 		FLevelRoomLayout Layout;
-		const ELevelRoomKind Kinds[] = {ELevelRoomKind::Entrance, ELevelRoomKind::Corridor, ELevelRoomKind::BigArena, ELevelRoomKind::Secret,
-			ELevelRoomKind::Corridor, ELevelRoomKind::SmallArena, ELevelRoomKind::Corridor, ELevelRoomKind::Secret, ELevelRoomKind::BonusElevator};
+		const ELevelRoomKind Kinds[] = {ELevelRoomKind::Entrance, ELevelRoomKind::Corridor, ELevelRoomKind::BigArena, ELevelRoomKind::RewardRoom,
+			ELevelRoomKind::Corridor, ELevelRoomKind::SmallArena, ELevelRoomKind::Corridor, ELevelRoomKind::RewardRoom, ELevelRoomKind::BonusElevator};
 		for (int32 Index = 0; Index < UE_ARRAY_COUNT(Kinds); ++Index)
 		{
 			Layout.AddBlock(Kinds[Index], {FLevelCell(Index, 0, 0)}, 0);
@@ -48,16 +48,16 @@ namespace LevelRoomsRarityPathTest
 		Layout.Entrance = 0;
 		Link(Layout, 0, 1, ELevelDoorState::Open);
 		Link(Layout, 1, 2, ELevelDoorState::Arena);
-		Link(Layout, 2, 3, ELevelDoorState::Secret);
+		Link(Layout, 2, 3, ELevelDoorState::RewardRoomWall);
 		Link(Layout, 2, 4, ELevelDoorState::Mechanism);
 		Link(Layout, 4, 5, ELevelDoorState::Arena);
 		Link(Layout, 1, 6, ELevelDoorState::Open);
 		Link(Layout, 6, 4, bBypass ? ELevelDoorState::Open : ELevelDoorState::Broken);
-		Link(Layout, 4, 7, ELevelDoorState::Secret);
+		Link(Layout, 4, 7, ELevelDoorState::RewardRoomWall);
 		Link(Layout, 5, 8, ELevelDoorState::Elevator);
 		auto Cell = [](const int32 Block) { return FLevelCell(Block, 0, 0); };
-		Layout.Rewards = {{Cell(2), 2, ELevelRewardKind::Base}, {Cell(3), 2, ELevelRewardKind::Secret}, {Cell(5), 5, ELevelRewardKind::Base},
-			{Cell(5), 5, ELevelRewardKind::Upgraded}, {Cell(7), 4, ELevelRewardKind::Secret}, {Cell(8), 5, ELevelRewardKind::Elevator}};
+		Layout.Rewards = {{Cell(2), 2, ELevelRewardKind::Base}, {Cell(3), 2, ELevelRewardKind::RewardRoom}, {Cell(5), 5, ELevelRewardKind::Base},
+			{Cell(5), 5, ELevelRewardKind::Upgraded}, {Cell(7), 4, ELevelRewardKind::RewardRoom}, {Cell(8), 5, ELevelRewardKind::Elevator}};
 		AddPuzzle(Layout, 2, 1, EArenaPuzzleKind::PressAllButtonsTimed, 3, EArenaPuzzleFollowUp::Wave);
 		AddPuzzle(Layout, 5, 3, EArenaPuzzleKind::HitTarget, 1);
 		AddPuzzle(Layout, 4, 4, EArenaPuzzleKind::HitTarget, 0);

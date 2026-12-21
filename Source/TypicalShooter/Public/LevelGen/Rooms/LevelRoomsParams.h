@@ -115,7 +115,7 @@ struct TYPICALSHOOTER_API FLevelCoreChances
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
 	float Shop = 1.f;
 
-	/** Reward rooms (ELevelRoomKind::Secret). */
+	/** Reward rooms (ELevelRoomKind::RewardRoom). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
 	float RewardRoom = 1.f;
 
@@ -264,7 +264,7 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelSizeRange BonusElevatorCount = {1, 2};
 
-	/** Reward rooms (ELevelRoomKind::Secret) of the level (LevelGenerationRules A6): one free cell next to an arena each,
+	/** Reward rooms (ELevelRoomKind::RewardRoom) of the level (LevelGenerationRules A6): one free cell next to an arena each,
 	    arenas taken in turns; fewer only if no arena has room. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
 	FLevelSizeRange RewardRoomCount = {2, 3};

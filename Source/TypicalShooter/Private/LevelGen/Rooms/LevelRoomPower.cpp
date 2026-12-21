@@ -89,7 +89,7 @@ namespace LevelRoomPowerImpl
 	/** A puzzle that opens a way or powers a mechanism: no mechanisms among its triggers, they would be a second way to the same. */
 	int32 AddAccessPuzzle(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Block, FRandomStream& Random)
 	{
-		FArenaPuzzleSpec Spec = RollPuzzle(Layout, Params, ELevelRewardKind::Secret, Block, Random);
+		FArenaPuzzleSpec Spec = RollPuzzle(Layout, Params, ELevelRewardKind::RewardRoom, Block, Random);
 		if (ArenaPuzzles::GetTriggerKind(Spec.Kind) == EArenaTriggerKind::Mechanism)
 		{
 			Spec.Kind = EArenaPuzzleKind::DestroyAllObjects;

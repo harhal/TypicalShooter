@@ -15,14 +15,14 @@
 
 namespace LevelRoomsGratesTest
 {
-	/** A floor between two blocks a grate may take: the cell and the one below are blocks' cells, no stairs, no secret. */
+	/** A floor between two blocks a grate may take: the cell and the one below are blocks' cells, no stairs, no reward room. */
 	bool CanBeGrate(const FLevelRoomLayout& Layout, const FLevelCell& Cell)
 	{
 		const FLevelCell Below = LevelCells::GetNeighbor(Cell, ELevelCellDir::Down);
 		const int32 Upper = Layout.GetBlockAt(Cell);
 		const int32 Lower = Layout.GetBlockAt(Below);
 		return Upper != INDEX_NONE && Lower != INDEX_NONE && Upper != Lower && !Layout.IsStairCell(Cell) && !Layout.IsStairCell(Below)
-			&& Layout.Blocks[Upper].Kind != ELevelRoomKind::Secret && Layout.Blocks[Lower].Kind != ELevelRoomKind::Secret;
+			&& Layout.Blocks[Upper].Kind != ELevelRoomKind::RewardRoom && Layout.Blocks[Lower].Kind != ELevelRoomKind::RewardRoom;
 	}
 
 	int32 CountKind(const TArray<FLevelRoomPiece>& Pieces, const FLevelCell& Cell, const ELevelRoomPieceKind Kind)

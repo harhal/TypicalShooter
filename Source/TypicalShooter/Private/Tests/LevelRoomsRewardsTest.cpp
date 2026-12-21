@@ -11,7 +11,7 @@ namespace LevelRoomsRewardsTest
 	struct FCounts
 	{
 		int32 Upgraded = 0;
-		int32 Secret = 0;
+		int32 RewardRoom = 0;
 		int32 Elevator = 0;
 		int32 ExtraWaves = 0;
 	};
@@ -22,11 +22,10 @@ namespace LevelRoomsRewardsTest
 		return Host.Kind == ELevelRoomKind::SmallArena ? Params.SmallArenaQuality : Params.BigArenaQuality;
 	}
 
-	/** Reward rooms open from arenas, corridors or normal rooms (LevelGenerationRules A6); bonus elevators from arenas. */
+	/** Reward rooms open from arenas or corridors (LevelGenerationRules A6); bonus elevators from arenas. */
 	bool IsHostOf(const FLevelBlock& DeadEnd, const FLevelBlock& Host)
 	{
-		const bool bSide = Host.Kind == ELevelRoomKind::Corridor || Host.Kind == ELevelRoomKind::Normal;
-		return Host.IsArena() || (DeadEnd.Kind == ELevelRoomKind::Secret && bSide);
+		return Host.IsArena() || (DeadEnd.Kind == ELevelRoomKind::RewardRoom && Host.Kind == ELevelRoomKind::Corridor);
 	}
 
 	const FLevelArenaPuzzle* FindPuzzle(const FLevelRoomLayout& Layout, const FLevelRewardSpot& Reward)
@@ -76,7 +75,7 @@ namespace LevelRoomsRewardsTest
 		}
 	}
 
-	/** Secret rooms (one cell) and bonus elevators (shafts, LevelGenerationRules A3a): one special door to their arena,
+	/** Reward rooms (one cell) and bonus elevators (shafts, LevelGenerationRules A3a): one special door to their arena,
 	    a reward inside (an elevator's at its door's layer). */
 	void CheckDeadEnds(FAutomationTestBase& Test, const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FCounts& Counts)
 	{
@@ -88,9 +87,9 @@ namespace LevelRoomsRewardsTest
 			{
 				continue;
 			}
-			const bool bSecret = Block.Kind == ELevelRoomKind::Secret;
-			(bSecret ? Counts.Secret : Counts.Elevator) += 1;
-			Test.TestEqual(FString::Printf(TEXT("Seed %d: dead end of one cell or a shaft"), Seed), Block.Cells.Num(), bSecret ? 1 : Layout.Space.LayerCount);
+			const bool bRewardRoom = Block.Kind == ELevelRoomKind::RewardRoom;
+			(bRewardRoom ? Counts.RewardRoom : Counts.Elevator) += 1;
+			Test.TestEqual(FString::Printf(TEXT("Seed %d: dead end of one cell or a shaft"), Seed), Block.Cells.Num(), bRewardRoom ? 1 : Layout.Space.LayerCount);
 			if (!Test.TestTrue(FString::Printf(TEXT("Seed %d: owned by its host"), Seed), Layout.Blocks.IsValidIndex(Block.Owner)
 				&& IsHostOf(Block, Layout.Blocks[Block.Owner])))
 			{
@@ -101,7 +100,7 @@ namespace LevelRoomsRewardsTest
 			{
 				const FLevelDoor& Door = Layout.Doors[Doors[0]];
 				Test.TestEqual(FString::Printf(TEXT("Seed %d: door to its host"), Seed), Door.GetOtherBlock(Id), Block.Owner);
-				Test.TestEqual(FString::Printf(TEXT("Seed %d: special door"), Seed), Door.State, bSecret ? ELevelDoorState::Secret : ELevelDoorState::Elevator);
+				Test.TestEqual(FString::Printf(TEXT("Seed %d: special door"), Seed), Door.State, bRewardRoom ? ELevelDoorState::RewardRoomWall : ELevelDoorState::Elevator);
 			}
 			const FLevelCell Inside = Layout.GetElevatorCell(Id);
 			const FLevelRewardSpot* Reward = Layout.Rewards.FindByPredicate([&Inside](const FLevelRewardSpot& Spot) { return Spot.Cell == Inside; });
@@ -158,13 +157,13 @@ bool FLevelRoomsArenaRewardsTest::RunTest(const FString& Parameters)
 		CheckElevators(*this, Layout, Params, Counts);
 		for (const int32 Arena : Layout.BigArenas)
 		{
-			TestFalse(FString::Printf(TEXT("Seed %d: secret rooms / elevators open no way around (R16)"), Seed),
+			TestFalse(FString::Printf(TEXT("Seed %d: reward rooms / elevators open no way around (R16)"), Seed),
 				LevelRoomsTest::Reaches(Layout, Layout.MainExit, LevelRoomGraph::IsFreePassage, Arena));
 		}
 	}
-	AddInfo(FString::Printf(TEXT("Bonuses: %d upgraded, %d secret rooms, %d elevators (%d with an extra wave)"),
-		Counts.Upgraded, Counts.Secret, Counts.Elevator, Counts.ExtraWaves));
-	TestTrue(TEXT("Every bonus kind appears"), Counts.Upgraded > 0 && Counts.Secret > 0 && Counts.Elevator > 0);
+	AddInfo(FString::Printf(TEXT("Bonuses: %d upgraded, %d reward rooms, %d elevators (%d with an extra wave)"),
+		Counts.Upgraded, Counts.RewardRoom, Counts.Elevator, Counts.ExtraWaves));
+	TestTrue(TEXT("Every bonus kind appears"), Counts.Upgraded > 0 && Counts.RewardRoom > 0 && Counts.Elevator > 0);
 
 	FLevelRoomsParams Always = Params;
 	Always.BigArenaBonuses = FLevelArenaBonusChances(1.f);
@@ -183,7 +182,7 @@ bool FLevelRoomsArenaRewardsTest::RunTest(const FString& Parameters)
 		const int32 Arenas = Layout.Blocks.FilterByPredicate([](const FLevelBlock& Block) { return Block.IsArena(); }).Num();
 		TestEqual(TEXT("Chance 1: every arena has an upgraded reward"),
 			Layout.Rewards.FilterByPredicate([](const FLevelRewardSpot& Spot) { return Spot.Kind == ELevelRewardKind::Upgraded; }).Num(), Arenas);
-		TestTrue(TEXT("Chance 1: secret rooms and elevators"), LevelRoomsTest::CountKind(Layout, ELevelRoomKind::Secret) > 0 && !Layout.BonusElevators.IsEmpty());
+		TestTrue(TEXT("Chance 1: reward rooms and elevators"), LevelRoomsTest::CountKind(Layout, ELevelRoomKind::RewardRoom) > 0 && !Layout.BonusElevators.IsEmpty());
 	}
 	if (TestTrue(TEXT("Plan without bonuses fits"), LevelRoomsTest::BuildWithDoors(1, Never, Layout) || LevelRoomsTest::BuildWithDoors(2, Never, Layout)))
 	{

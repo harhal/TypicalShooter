@@ -1,5 +1,4 @@
-// The generator builds no normal rooms (BiomeSettings R10): zones are corridors with arenas between them, tall rooms rise
-// only from big arenas, reward rooms leave corridors or arenas.
+// Only big arenas are tall (BiomeSettings R10): zones are corridors with arenas between them, no other block rises.
 
 #include "Misc/AutomationTest.h"
 
@@ -8,8 +7,8 @@
 #include "LevelRoomsTestFixture.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsNoNormalRoomsTest, "TypicalShooter.LevelRooms.NoNormalRooms", LevelRoomsTest::Flags)
-bool FLevelRoomsNoNormalRoomsTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsTallBigArenasTest, "TypicalShooter.LevelRooms.TallOnlyBigArenas", LevelRoomsTest::Flags)
+bool FLevelRoomsTallBigArenasTest::RunTest(const FString& Parameters)
 {
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
 	LevelRoomsTest::SetHeights(Params, {ELevelRoomHeight::Tall});
@@ -23,7 +22,6 @@ bool FLevelRoomsNoNormalRoomsTest::RunTest(const FString& Parameters)
 		}
 		++Levels;
 		const FString Where = FString::Printf(TEXT("Seed %d"), Seed);
-		TestEqual(Where + TEXT(": no normal rooms"), LevelRoomsTest::CountKind(Layout, ELevelRoomKind::Normal), 0);
 		for (const FLevelBlock& Block : Layout.Blocks)
 		{
 			if (Block.IsTall())

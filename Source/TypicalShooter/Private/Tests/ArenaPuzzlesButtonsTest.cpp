@@ -19,7 +19,7 @@ namespace ArenaPuzzlesButtonsTest
 		Params.RewardRoomCount = {8, 8};
 		Params.SideRewardRoomShare = 0.f; // reward rooms at arenas first
 		Params.BonusElevatorCount = {8, 8};
-		for (FArenaPuzzleChances* Chances : {&Params.Puzzles.UpgradedReward, &Params.Puzzles.SecretRoom, &Params.Puzzles.BonusElevator})
+		for (FArenaPuzzleChances* Chances : {&Params.Puzzles.UpgradedReward, &Params.Puzzles.RewardRoom, &Params.Puzzles.BonusElevator})
 		{
 			Chances->Kinds = {{Kind, 1.f}};
 		}

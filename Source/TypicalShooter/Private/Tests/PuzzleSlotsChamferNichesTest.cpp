@@ -32,7 +32,7 @@ namespace PuzzleSlotsChamferNichesTest
 		Builder->Biome = &Biome;
 		Builder->Seed = Seed;
 		Builder->Rooms.RewardRoomCount = {3, 3};
-		Builder->Rooms.Puzzles.SecretRoom.Kinds = {{Kind, 1.f}};
+		Builder->Rooms.Puzzles.RewardRoom.Kinds = {{Kind, 1.f}};
 		Builder->FinishSpawning(FTransform::Identity);
 		return Builder;
 	}

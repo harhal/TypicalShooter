@@ -30,7 +30,7 @@ namespace LevelRoomsBonusesTest
 
 	int32 CountRewardRooms(const FLevelRoomLayout& Layout)
 	{
-		return Layout.Blocks.FilterByPredicate([](const FLevelBlock& Block) { return Block.Kind == ELevelRoomKind::Secret; }).Num();
+		return Layout.Blocks.FilterByPredicate([](const FLevelBlock& Block) { return Block.Kind == ELevelRoomKind::RewardRoom; }).Num();
 	}
 
 	/** Every level of Counts has exactly Wanted, but for a few short ones (no room, A6); never more. */
@@ -44,7 +44,7 @@ namespace LevelRoomsBonusesTest
 			Counts.ContainsByPredicate([Wanted](const int32 Count) { return Count > Wanted; }));
 	}
 
-	/** Every reward room is a one cell dead end owned by a block (its host, checked by SideRooms), with its Secret reward
+	/** Every reward room is a one cell dead end owned by a block (its host, checked by SideRooms), with its RewardRoom reward
 	 *  inside. */
 	void CheckRewardRooms(FAutomationTestBase& Test, const FLevelRoomsParams& Params)
 	{
@@ -58,14 +58,14 @@ namespace LevelRoomsBonusesTest
 			for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 			{
 				const FLevelBlock& Room = Layout.Blocks[Block];
-				if (Room.Kind != ELevelRoomKind::Secret)
+				if (Room.Kind != ELevelRoomKind::RewardRoom)
 				{
 					continue;
 				}
 				Test.TestEqual(FString::Printf(TEXT("Seed %d: one cell"), Seed), Room.Cells.Num(), 1);
 				Test.TestTrue(FString::Printf(TEXT("Seed %d: owned by a block"), Seed), Layout.Blocks.IsValidIndex(Room.Owner));
 				Test.TestTrue(FString::Printf(TEXT("Seed %d: its reward inside"), Seed), Layout.Rewards.ContainsByPredicate(
-					[&Room](const FLevelRewardSpot& Spot) { return Spot.Kind == ELevelRewardKind::Secret && Spot.Cell == Room.Cells[0]; }));
+					[&Room](const FLevelRewardSpot& Spot) { return Spot.Kind == ELevelRewardKind::RewardRoom && Spot.Cell == Room.Cells[0]; }));
 			}
 		}
 	}
@@ -162,7 +162,6 @@ namespace LevelRoomsBonusesTest
 	{
 		int32 Arena = 0;
 		int32 Corridor = 0;
-		int32 Normal = 0;
 	};
 
 	/** A reward room's host, its door, reward, puzzle and mechanisms all belong together (A6, A7). */
@@ -178,9 +177,8 @@ namespace LevelRoomsBonusesTest
 		const ELevelRoomKind Kind = Layout.Blocks[Host].Kind;
 		Hosts.Arena += Layout.Blocks[Host].IsArena() ? 1 : 0;
 		Hosts.Corridor += Kind == ELevelRoomKind::Corridor ? 1 : 0;
-		Hosts.Normal += Kind == ELevelRoomKind::Normal ? 1 : 0;
-		Test.TestTrue(FString::Printf(TEXT("Seed %d: host is an arena, a corridor or a normal room"), Seed),
-			Layout.Blocks[Host].IsArena() || Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal);
+		Test.TestTrue(FString::Printf(TEXT("Seed %d: host is an arena or a corridor"), Seed),
+			Layout.Blocks[Host].IsArena() || Kind == ELevelRoomKind::Corridor);
 		const TArray<int32> Doors = Layout.GetDoorsOf(Room);
 		Test.TestTrue(FString::Printf(TEXT("Seed %d: one door, to its host"), Seed), Doors.Num() == 1 && Layout.FindDoor(Room, Host) == Doors[0]);
 		const int32 Reward = Layout.Rewards.IndexOfByPredicate([&Block](const FLevelRewardSpot& Spot) { return Spot.Cell == Block.Cells[0]; });
@@ -216,7 +214,7 @@ namespace LevelRoomsBonusesTest
 			}
 			for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 			{
-				if (Layout.Blocks[Block].Kind == ELevelRoomKind::Secret)
+				if (Layout.Blocks[Block].Kind == ELevelRoomKind::RewardRoom)
 				{
 					CheckSideRoom(Test, Layout, Block, Hosts);
 				}
@@ -236,19 +234,17 @@ bool FLevelRoomsBonusesSideRoomsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Default: some reward rooms off corridors"), Params.SideRewardRoomShare > 0.f && Params.SideRewardRoomShare < 1.f);
 
 	const FHostCounts Mixed = CheckSideRooms(*this, Params);
-	AddInfo(FString::Printf(TEXT("Hosts: %d arenas, %d corridors, %d normal rooms"), Mixed.Arena, Mixed.Corridor, Mixed.Normal));
-	// No normal rooms any more (BiomeSettings R10): reward rooms leave arenas and corridors.
+	AddInfo(FString::Printf(TEXT("Hosts: %d arenas, %d corridors"), Mixed.Arena, Mixed.Corridor));
 	TestTrue(TEXT("Default: rooms at arenas and corridors"), Mixed.Arena > 0 && Mixed.Corridor > 0);
-	TestEqual(TEXT("... never at a normal room"), Mixed.Normal, 0);
 
 	// Share 0: off corridors only where the arenas have no room left.
 	Params.SideRewardRoomShare = 0.f;
 	const FHostCounts Arenas = CheckSideRooms(*this, Params);
-	TestTrue(TEXT("Share 0: nearly all at arenas"), Arenas.Arena * 10 >= (Arenas.Arena + Arenas.Corridor + Arenas.Normal) * 9);
+	TestTrue(TEXT("Share 0: nearly all at arenas"), Arenas.Arena * 10 >= (Arenas.Arena + Arenas.Corridor) * 9);
 
 	Params.SideRewardRoomShare = 1.f;
 	const FHostCounts Sides = CheckSideRooms(*this, Params);
-	TestTrue(TEXT("Share 1: nearly all off corridors"), (Sides.Corridor + Sides.Normal) * 10 >= (Sides.Arena + Sides.Corridor + Sides.Normal) * 9);
+	TestTrue(TEXT("Share 1: nearly all off corridors"), Sides.Corridor * 10 >= (Sides.Arena + Sides.Corridor) * 9);
 	return true;
 }
 

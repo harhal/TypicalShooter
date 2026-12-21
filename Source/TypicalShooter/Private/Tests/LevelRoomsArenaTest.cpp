@@ -1,5 +1,5 @@
 // Tests for ALevelArena in a bare world: entering starts the fight, doors lock, clearing unlocks them and gives rewards
-// and opens secret walls; a second fight through StartFight (LevelRooms R9, R10).
+// and opens reward room walls; a second fight through StartFight (LevelRooms R9, R10).
 
 #include "Misc/AutomationTest.h"
 
@@ -47,7 +47,7 @@ bool FLevelRoomsArenaFightTest::RunTest(const FString& Parameters)
 	UWorld& World = *Fixture.World;
 	const FLevelRoomGeometry Geometry{800.f, 600.f};
 	ALevelDoor* Door = SpawnDoor(World, ELevelDoorState::Arena, Geometry.GetFaceTransform(FLevelCell(1, 0, 0), ELevelCellDir::Right).GetLocation());
-	ALevelDoor* Secret = SpawnDoor(World, ELevelDoorState::Secret, Geometry.GetFaceTransform(FLevelCell(0, 0, 0), ELevelCellDir::Left).GetLocation());
+	ALevelDoor* Wall = SpawnDoor(World, ELevelDoorState::RewardRoomWall, Geometry.GetFaceTransform(FLevelCell(0, 0, 0), ELevelCellDir::Left).GetLocation());
 
 	ALevelArena* Arena = World.SpawnActorDeferred<ALevelArena>(ALevelArena::StaticClass(), FTransform(Geometry.GetCellLocation(FLevelCell(0, 0, 0))));
 	Arena->Cells = {FLevelCell(0, 0, 0), FLevelCell(1, 0, 0)};
@@ -57,7 +57,7 @@ bool FLevelRoomsArenaFightTest::RunTest(const FString& Parameters)
 	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 2});
 	Arena->Waves = {Wave};
 	Arena->Doors = {Door};
-	Arena->SecretDoors = {Secret};
+	Arena->RewardRoomWalls = {Wall};
 	const ALevelGreyRewardPodium* Podium = World.SpawnActor<ALevelGreyRewardPodium>(Geometry.GetCellLocation(FLevelCell(1, 0, 0)), FRotator::ZeroRotator);
 	FLevelArenaReward& Waiting = Arena->Rewards.AddDefaulted_GetRef();
 	Waiting.Point = Podium->FindComponentByClass<ULevelRewardPointComponent>();
@@ -84,7 +84,7 @@ bool FLevelRoomsArenaFightTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Cleared after the wave died"), Arena->IsCleared());
 	TestEqual(TEXT("Fight over broadcast"), Fights, 1);
 	TestFalse(TEXT("Doors unlock"), Door->IsArenaLocked());
-	TestTrue(TEXT("The secret wall opens"), Secret->IsOpen());
+	TestTrue(TEXT("The reward room wall opens"), Wall->IsOpen());
 	if (TestEqual(TEXT("The reward appears"), Arena->GetRewardContainers().Num(), 1))
 	{
 		const AItemsContainer* Reward = Arena->GetRewardContainers()[0];

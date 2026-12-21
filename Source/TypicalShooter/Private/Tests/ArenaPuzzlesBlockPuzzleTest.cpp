@@ -36,7 +36,7 @@ namespace ArenaPuzzlesBlockPuzzleTest
 		Builder->Rooms.BonusElevatorCount = {0, 0};
 		Builder->Rooms.RewardRoomCount = {1, 1};
 		Builder->Rooms.SideRewardRoomShare = 1.f;
-		FArenaPuzzleChances& Chances = Builder->Rooms.Puzzles.SecretRoom;
+		FArenaPuzzleChances& Chances = Builder->Rooms.Puzzles.RewardRoom;
 		Chances.Kinds = {{EArenaPuzzleKind::PressAllButtons, 1.f}};
 		Chances.WaveChance = 1.f;
 		Chances.BossChance = 0.f;
@@ -52,7 +52,7 @@ namespace ArenaPuzzlesBlockPuzzleTest
 		for (int32 Index = 0; Index < Layout.Puzzles.Num(); ++Index)
 		{
 			const ELevelRoomKind Kind = Layout.Blocks[Layout.Puzzles[Index].Block].Kind;
-			const bool bSide = Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal;
+			const bool bSide = Kind == ELevelRoomKind::Corridor;
 			// None where a reward room's wall is destructible instead (LevelGenerationRules A8).
 			const AArenaPuzzle* Puzzle = Builder.GetPuzzles().IsValidIndex(Index) ? Builder.GetPuzzles()[Index].Get() : nullptr;
 			if (bSide && Puzzle && !Puzzle->Triggers.IsEmpty())
@@ -70,7 +70,7 @@ namespace ArenaPuzzlesBlockPuzzleTest
 		for (const int32 Door : Builder.GetLayout().GetDoorsOf(Host))
 		{
 			ALevelDoor* Actor = Builder.GetDoors().IsValidIndex(Door) ? Builder.GetDoors()[Door].Get() : nullptr;
-			if (Actor && Actor->GetState() != ELevelDoorState::Secret)
+			if (Actor && Actor->GetState() != ELevelDoorState::RewardRoomWall)
 			{
 				Result.Add(Actor);
 			}

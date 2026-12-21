@@ -31,7 +31,7 @@ bool FRunRoomStylesBuiltTest::RunTest(const FString& Parameters)
 
 	TMap<ELevelRoomKind, UClass*> Expected = {{ELevelRoomKind::BigArena, ATargetPoint::StaticClass()},
 		{ELevelRoomKind::SmallArena, ATargetPoint::StaticClass()}, {ELevelRoomKind::Shop, ATextRenderActor::StaticClass()},
-		{ELevelRoomKind::Secret, ADecalActor::StaticClass()}, {ELevelRoomKind::Entrance, AInfo::StaticClass()},
+		{ELevelRoomKind::RewardRoom, ADecalActor::StaticClass()}, {ELevelRoomKind::Entrance, AInfo::StaticClass()},
 		{ELevelRoomKind::MainExit, AInfo::StaticClass()}, {ELevelRoomKind::BonusElevator, AInfo::StaticClass()}};
 	// Floors stand on their cell's centre (the elevators' shafts are their own pieces: only their floor cells count).
 	TMap<FVector, ELevelRoomKind> CellKinds;
@@ -63,7 +63,7 @@ bool FRunRoomStylesBuiltTest::RunTest(const FString& Parameters)
 		Floors.FindOrAdd(*Kind)++;
 	}
 	TestEqual(TEXT("Every floor from its room's style"), Wrong, 0);
-	for (const ELevelRoomKind Kind : {ELevelRoomKind::BigArena, ELevelRoomKind::Shop, ELevelRoomKind::Secret, ELevelRoomKind::Corridor})
+	for (const ELevelRoomKind Kind : {ELevelRoomKind::BigArena, ELevelRoomKind::Shop, ELevelRoomKind::RewardRoom, ELevelRoomKind::Corridor})
 	{
 		TestTrue(FString::Printf(TEXT("Floors of kind %d built"), int32(Kind)), Floors.FindRef(Kind) > 0);
 	}

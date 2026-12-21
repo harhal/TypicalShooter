@@ -13,7 +13,7 @@ bool FLevelRoomsSidePuzzleFollowUpTest::RunTest(const FString& Parameters)
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
 	Params.SideRewardRoomShare = 1.f;
 	Params.RewardRoomCount = {3, 3};
-	for (FArenaPuzzleChances* Chances : {&Params.Puzzles.SecretRoom, &Params.Puzzles.UpgradedReward})
+	for (FArenaPuzzleChances* Chances : {&Params.Puzzles.RewardRoom, &Params.Puzzles.UpgradedReward})
 	{
 		Chances->WaveChance = 0.5f;
 		Chances->BossChance = 0.5f;

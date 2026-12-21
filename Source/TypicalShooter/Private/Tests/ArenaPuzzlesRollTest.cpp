@@ -25,7 +25,7 @@ namespace ArenaPuzzlesRollTest
 	{
 		FArenaPuzzleRollParams Params;
 		Params.UpgradedReward = Only(EArenaPuzzleKind::DestroyAllObjects);
-		Params.SecretRoom = Only(EArenaPuzzleKind::PressAllButtonsTimed, 1.f);
+		Params.RewardRoom = Only(EArenaPuzzleKind::PressAllButtonsTimed, 1.f);
 		Params.BonusElevator = Only(EArenaPuzzleKind::PowerMechanisms, 0.f, 1.f);
 		return Params;
 	}
@@ -41,10 +41,10 @@ bool FArenaPuzzlesRollTest::RunTest(const FString& Parameters)
 	for (int32 Index = 0; Index < Rolls; ++Index)
 	{
 		const FArenaPuzzleSpec Upgraded = ArenaPuzzles::Roll(Params, ELevelRewardKind::Upgraded, Random);
-		const FArenaPuzzleSpec Secret = ArenaPuzzles::Roll(Params, ELevelRewardKind::Secret, Random);
+		const FArenaPuzzleSpec RewardRoom = ArenaPuzzles::Roll(Params, ELevelRewardKind::RewardRoom, Random);
 		const FArenaPuzzleSpec Elevator = ArenaPuzzles::Roll(Params, ELevelRewardKind::Elevator, Random);
 		if (!TestEqual(TEXT("Upgraded kind by its weights"), Upgraded.Kind, EArenaPuzzleKind::DestroyAllObjects)
-			|| !TestEqual(TEXT("Secret kind by its weights"), Secret.Kind, EArenaPuzzleKind::PressAllButtonsTimed)
+			|| !TestEqual(TEXT("RewardRoom kind by its weights"), RewardRoom.Kind, EArenaPuzzleKind::PressAllButtonsTimed)
 			|| !TestEqual(TEXT("Elevator kind by its weights"), Elevator.Kind, EArenaPuzzleKind::PowerMechanisms))
 		{
 			return true;
@@ -52,9 +52,9 @@ bool FArenaPuzzlesRollTest::RunTest(const FString& Parameters)
 		Counts.Add(Upgraded.TriggerCount);
 		MechanismCounts.Add(Elevator.TriggerCount);
 		TestEqual(TEXT("Not timed: no limit"), Upgraded.TimeLimit, 0.f);
-		TestEqual(TEXT("Timed: limit per trigger"), Secret.TimeLimit, Secret.TriggerCount * Params.TimePerTrigger);
+		TestEqual(TEXT("Timed: limit per trigger"), RewardRoom.TimeLimit, RewardRoom.TriggerCount * Params.TimePerTrigger);
 		TestEqual(TEXT("No follow-up at zero chances"), Upgraded.FollowUp, EArenaPuzzleFollowUp::None);
-		TestEqual(TEXT("Wave at wave chance 1"), Secret.FollowUp, EArenaPuzzleFollowUp::Wave);
+		TestEqual(TEXT("Wave at wave chance 1"), RewardRoom.FollowUp, EArenaPuzzleFollowUp::Wave);
 		TestEqual(TEXT("An elevator never gets a boss"), Elevator.FollowUp, EArenaPuzzleFollowUp::None);
 	}
 	TArray<int32> Sorted = Counts.Array(), SortedMechanisms = MechanismCounts.Array();
@@ -90,7 +90,7 @@ bool FArenaPuzzlesStableStreamTest::RunTest(const FString& Parameters)
 	const FArenaPuzzleRollParams Params = ArenaPuzzlesRollTest::MakeParams();
 	FRandomStream Single(5), Timed(5);
 	ArenaPuzzles::Roll(Params, ELevelRewardKind::Upgraded, Single);
-	ArenaPuzzles::Roll(Params, ELevelRewardKind::Secret, Timed);
+	ArenaPuzzles::Roll(Params, ELevelRewardKind::RewardRoom, Timed);
 	TestEqual(TEXT("Stream advanced equally"), Single.GetCurrentSeed(), Timed.GetCurrentSeed());
 	return true;
 }

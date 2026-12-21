@@ -122,7 +122,7 @@ void ALevelArena::FinishFight()
 	ClearedPower->SetPowering(true);
 	if (bFirst)
 	{
-		for (ALevelDoor* Door : SecretDoors)
+		for (ALevelDoor* Door : RewardRoomWalls)
 		{
 			if (IsValid(Door))
 			{

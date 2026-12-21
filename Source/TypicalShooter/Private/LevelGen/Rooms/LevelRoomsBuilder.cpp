@@ -476,7 +476,7 @@ UClass* ALevelRoomsBuilder::PickDoor(const int32 Index)
 {
 	const FLevelDoor& Door = Layout.Doors[Index];
 	// A puzzle's follow-up fight in a corridor locks its doors but the reward rooms' walls.
-	const bool bFight = Door.State != ELevelDoorState::Secret && Layout.Puzzles.ContainsByPredicate([this, &Door](const FLevelArenaPuzzle& Puzzle)
+	const bool bFight = Door.State != ELevelDoorState::RewardRoomWall && Layout.Puzzles.ContainsByPredicate([this, &Door](const FLevelArenaPuzzle& Puzzle)
 	{
 		return Door.Joins(Puzzle.Block) && !Layout.Blocks[Puzzle.Block].IsArena();
 	});

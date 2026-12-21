@@ -32,7 +32,7 @@ struct TYPICALSHOOTER_API FLevelRoomPiece
 	/** Walls / doorways: the face (listed once, from one side); ramps: the uphill face. */
 	ELevelCellDir Dir = ELevelCellDir::Right;
 	/** Kind of the block the piece belongs to (themed floors). */
-	ELevelRoomKind RoomKind = ELevelRoomKind::Normal;
+	ELevelRoomKind RoomKind = ELevelRoomKind::Corridor;
 	/** Doorways: index of the door in the layout. */
 	int32 Door = INDEX_NONE;
 	/** Chamfers: the wall in the cell's plane (hex circumradius 1, see LevelCorridorOutline). */

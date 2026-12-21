@@ -38,7 +38,7 @@ void ALevelRoomsBuilder::SetUpBlockArenas()
 	auto AddHost = [this, &Hosts](const int32 Block)
 	{
 		const ELevelRoomKind Kind = Layout.Blocks[Block].Kind;
-		if (Kind == ELevelRoomKind::Corridor || Kind == ELevelRoomKind::Normal)
+		if (Kind == ELevelRoomKind::Corridor)
 		{
 			Hosts.AddUnique(Block);
 		}
@@ -86,7 +86,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		ALevelDoor* Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
 		const ELevelDoorState State = Layout.Doors[DoorIndex].State;
 		// A bonus elevator's door is held open by its boss fight only. A follow-up-only arena locks every door of its block but its reward rooms' sealed walls.
-		if (Door && (bOnlyFollowUps ? State != ELevelDoorState::Secret : State == ELevelDoorState::Arena || State == ELevelDoorState::Elevator))
+		if (Door && (bOnlyFollowUps ? State != ELevelDoorState::RewardRoomWall : State == ELevelDoorState::Arena || State == ELevelDoorState::Elevator))
 		{
 			Arena->Doors.Add(Door);
 			const FLevelBlock& Behind = Layout.Blocks[Layout.Doors[DoorIndex].GetOtherBlock(Block)];
@@ -104,9 +104,9 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 	{
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
-		// Base and secret rewards come with the first fight (the secret one behind its wall); the upgraded one with its
+		// Base and reward room rewards come with the first fight (the reward room one behind its wall); the upgraded one with its
 		// puzzle, if it has one (TileStates R31), an elevator's after its boss.
-		const bool bWithFight = Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret
+		const bool bWithFight = Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::RewardRoom
 			|| (Reward.Kind == ELevelRewardKind::Upgraded && !HasPuzzle(Index));
 		if (Reward.Block == Block && bWithFight)
 		{

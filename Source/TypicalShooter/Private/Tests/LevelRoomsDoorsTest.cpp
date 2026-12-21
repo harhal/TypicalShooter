@@ -24,11 +24,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsDoorRulesTest, "TypicalShooter.Level
 bool FLevelRoomsDoorRulesTest::RunTest(const FString& Parameters)
 {
 	FLevelRoomLayout Layout = LevelRoomsDoorsTest::MakeLayout();
-	const int32 RoomA = Layout.AddBlock(ELevelRoomKind::Normal, {FLevelCell(0, 0, 1)}, 0);
-	const int32 RoomB = Layout.AddBlock(ELevelRoomKind::Normal, {FLevelCell(1, 0, 1)}, 0);
+	const int32 RoomA = Layout.AddBlock(ELevelRoomKind::SmallArena, {FLevelCell(0, 0, 1)}, 0);
+	const int32 RoomB = Layout.AddBlock(ELevelRoomKind::SmallArena, {FLevelCell(1, 0, 1)}, 0);
 	const int32 Corridor = Layout.AddBlock(ELevelRoomKind::Corridor, {FLevelCell(0, 1, 1), FLevelCell(0, 2, 1)}, 0);
 	const int32 Upper = Layout.AddBlock(ELevelRoomKind::Corridor, {FLevelCell(0, 1, 2)}, 0);
-	const int32 UpperRoom = Layout.AddBlock(ELevelRoomKind::Normal, {FLevelCell(0, 0, 2)}, 0);
+	const int32 UpperRoom = Layout.AddBlock(ELevelRoomKind::SmallArena, {FLevelCell(0, 0, 2)}, 0);
 
 	TestEqual(TEXT("Room and room do not join"), LevelRooms::AddDoor(Layout, FLevelCell(0, 0, 1), ELevelCellDir::Right, ELevelDoorState::Open), INDEX_NONE);
 	TestNotEqual(TEXT("A broken door may stand between them"), LevelRooms::AddDoor(Layout, FLevelCell(0, 0, 1), ELevelCellDir::Right, ELevelDoorState::Broken), int32(INDEX_NONE));
@@ -46,14 +46,14 @@ bool FLevelRoomsDoorRulesTest::RunTest(const FString& Parameters)
 	LevelCells::DirTowards(FLevelCell(0, 1, 1), FLevelCell(0, 2, 1), Along);
 	TestEqual(TEXT("No door inside a block"), LevelRooms::AddDoor(Layout, FLevelCell(0, 1, 1), Along, ELevelDoorState::Open), INDEX_NONE);
 
-	const int32 Secret = Layout.AddBlock(ELevelRoomKind::Secret, {FLevelCell(-1, 0, 1)}, 0);
-	TestNotEqual(TEXT("A secret room joins a room"), LevelRooms::AddDoor(Layout, FLevelCell(-1, 0, 1), ELevelCellDir::Right, ELevelDoorState::Secret), int32(INDEX_NONE));
+	const int32 RewardRoom = Layout.AddBlock(ELevelRoomKind::RewardRoom, {FLevelCell(-1, 0, 1)}, 0);
+	TestNotEqual(TEXT("A reward room joins a room"), LevelRooms::AddDoor(Layout, FLevelCell(-1, 0, 1), ELevelCellDir::Right, ELevelDoorState::RewardRoomWall), int32(INDEX_NONE));
 
 	Layout.RemoveBlocks({RoomB});
 	TestEqual(TEXT("Removing renumbers the blocks"), Layout.GetBlockAt(FLevelCell(0, 1, 1)), Corridor - 1);
 	TestEqual(TEXT("Removing frees the cells"), Layout.GetBlockAt(FLevelCell(1, 0, 1)), INDEX_NONE);
 	TestEqual(TEXT("Removing drops the doors"), Layout.Doors.Num(), 3);
-	TestEqual(TEXT("Doors are renumbered"), Layout.GetLinkedBlocks(Secret - 1), TArray<int32>{RoomA});
+	TestEqual(TEXT("Doors are renumbered"), Layout.GetLinkedBlocks(RewardRoom - 1), TArray<int32>{RoomA});
 	(void)Upper;
 	(void)UpperRoom;
 	return true;
@@ -66,9 +66,9 @@ bool FLevelRoomsAttachTest::RunTest(const FString& Parameters)
 	{
 		FLevelRoomLayout Layout = LevelRoomsDoorsTest::MakeLayout();
 		FRandomStream Random(Seed);
-		const int32 Room = Layout.AddBlock(ELevelRoomKind::Normal, {FLevelCell(0, 0, 1), FLevelCell(1, 0, 1)}, 0);
+		const int32 Room = Layout.AddBlock(ELevelRoomKind::SmallArena, {FLevelCell(0, 0, 1), FLevelCell(1, 0, 1)}, 0);
 		TestEqual(FString::Printf(TEXT("Seed %d: a room does not attach to a room"), Seed),
-			LevelRooms::AttachBlock(Layout, Room, ELevelRoomKind::Normal, 2, 3, 0, ELevelDoorState::Open, ELevelAttachDirs::Any, Random), INDEX_NONE);
+			LevelRooms::AttachBlock(Layout, Room, ELevelRoomKind::SmallArena, 2, 3, 0, ELevelDoorState::Open, ELevelAttachDirs::Any, Random), INDEX_NONE);
 
 		const int32 Corridor = LevelRooms::AttachBlock(Layout, Room, ELevelRoomKind::Corridor, 3, 4, 0, ELevelDoorState::Open, ELevelAttachDirs::Any, Random);
 		if (!TestNotEqual(FString::Printf(TEXT("Seed %d: a corridor attaches to a room"), Seed), Corridor, int32(INDEX_NONE)))

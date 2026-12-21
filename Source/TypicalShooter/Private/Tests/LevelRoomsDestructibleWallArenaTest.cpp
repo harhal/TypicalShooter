@@ -25,7 +25,7 @@ bool FLevelRoomsDestructibleWallArenaTest::RunTest(const FString& Parameters)
 	Builder->Rooms.BonusElevatorCount = {1, 1};
 	Builder->Rooms.RewardRoomCount = {2, 2};
 	Builder->Rooms.SideRewardRoomShare = 0.f;
-	for (FArenaPuzzleChances* Chances : {&Builder->Rooms.Puzzles.SecretRoom, &Builder->Rooms.Puzzles.UpgradedReward, &Builder->Rooms.Puzzles.BonusElevator})
+	for (FArenaPuzzleChances* Chances : {&Builder->Rooms.Puzzles.RewardRoom, &Builder->Rooms.Puzzles.UpgradedReward, &Builder->Rooms.Puzzles.BonusElevator})
 	{
 		Chances->Kinds = {{EArenaPuzzleKind::HitTarget, 1.f}};
 	}
@@ -44,7 +44,7 @@ bool FLevelRoomsDestructibleWallArenaTest::RunTest(const FString& Parameters)
 			TestEqual(What + TEXT(": no triggers"), Spot.Spec.TriggerCount, 0);
 			TestFalse(What + TEXT(": no puzzle actor"), IsValid(Builder->GetPuzzles()[Index]));
 			++Checked.FindOrAdd(Reward.Kind);
-			if (Reward.Kind == ELevelRewardKind::Secret)
+			if (Reward.Kind == ELevelRewardKind::RewardRoom)
 			{
 				const ALevelDoor* Wall = Builder->GetDoors()[Layout.FindDoor(Layout.GetBlockAt(Reward.Cell), Spot.Block)];
 				TestTrue(What + TEXT(": the reward room off an arena gets a destructible wall"), Layout.Blocks[Spot.Block].IsArena() && Wall->IsDestructible());
@@ -56,7 +56,7 @@ bool FLevelRoomsDestructibleWallArenaTest::RunTest(const FString& Parameters)
 		}
 	}
 	TestTrue(TEXT("Reward rooms, upgraded rewards and elevators were checked"),
-		Checked.FindRef(ELevelRewardKind::Secret) > 2 && Checked.FindRef(ELevelRewardKind::Upgraded) > 2 && Checked.FindRef(ELevelRewardKind::Elevator) > 0);
+		Checked.FindRef(ELevelRewardKind::RewardRoom) > 2 && Checked.FindRef(ELevelRewardKind::Upgraded) > 2 && Checked.FindRef(ELevelRewardKind::Elevator) > 0);
 	return true;
 }
 

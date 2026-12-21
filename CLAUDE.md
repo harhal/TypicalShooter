@@ -364,7 +364,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   (hex + layer, 3 layers) joined by doors (`FLevelDoor`, `ELevelDoorState`: open / auto / mechanism / broken / arena /
   secret / elevator; stairs = vertical corridor↔corridor doors). `LevelRooms::Generate(Params, Seed, MaxAttempts)` is pure:
   `BuildPlan` grows zones from the entrance with big arenas between them (articulation points of the free graph), small
-  arenas as dead ends, then `PlaceArenaRewards` (reward cells, independent bonuses: upgraded reward / reward room (code: `Secret`) / bonus
+  arenas as dead ends, then `PlaceArenaRewards` (reward cells, independent bonuses: upgraded reward / reward room (`ELevelRoomKind::RewardRoom`) / bonus
   elevator, each with an arena puzzle) — everything working first (`BuildWorkingLevel`: rewards, loops, open bypasses, `MainRoute`), then `Complicate` (`PlacePower`: sources of power on the branches, `AddBrokenDoors` last).
   `ALevelRoomsBuilder` (map `Lvl_Rooms`, biome part `ULevelBiome::Rooms`, params `FLevelParams::Rooms`) spawns
   `LevelRoomPieces::Collect` pieces (clients too, from the replicated `FLevelBuildInfo`) and on the server `ALevelDoor`s,

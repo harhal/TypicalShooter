@@ -94,7 +94,7 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 			TestTrue(What + TEXT(": on the podium on its cell ") + (Builder->GetGeometry().GetCellLocation(Reward.Cell) + Lift).ToCompactString(), Location.Equals(Builder->GetGeometry().GetCellLocation(Reward.Cell) + Lift, 1.0));
 			++OnTiles;
 		}
-		if (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Secret)
+		if (Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::RewardRoom)
 		{
 			TestTrue(What + TEXT(": its arena puts the container there"), HasArenaReward(*Builder, Location));
 		}

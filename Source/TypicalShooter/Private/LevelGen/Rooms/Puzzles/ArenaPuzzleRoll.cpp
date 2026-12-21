@@ -73,7 +73,7 @@ namespace ArenaPuzzleRollDefaults
 
 FArenaPuzzleRollParams::FArenaPuzzleRollParams()
 	: UpgradedReward(ArenaPuzzleRollDefaults::MakeChances(0.3f, 0.1f))
-	, SecretRoom(ArenaPuzzleRollDefaults::MakeChances(0.3f, 0.15f))
+	, RewardRoom(ArenaPuzzleRollDefaults::MakeChances(0.3f, 0.15f))
 	, BonusElevator(ArenaPuzzleRollDefaults::MakeChances(0.3f, 0.f))
 {
 }
@@ -82,7 +82,7 @@ const FArenaPuzzleChances& FArenaPuzzleRollParams::GetChances(const ELevelReward
 {
 	switch (Reward)
 	{
-	case ELevelRewardKind::Secret: return SecretRoom;
+	case ELevelRewardKind::RewardRoom: return RewardRoom;
 	case ELevelRewardKind::Elevator: return BonusElevator;
 	default: return UpgradedReward;
 	}

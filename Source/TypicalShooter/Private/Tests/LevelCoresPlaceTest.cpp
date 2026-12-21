@@ -45,7 +45,7 @@ namespace LevelCoresPlaceTest
 			Add({ELevelRoomKind::BigArena}, {O, FHhAxialCoord(1, 0)}, false);                        // 1: ritual
 			Add({ELevelRoomKind::SmallArena}, {O, FHhAxialCoord(1, 0)}, false);                      // 2: accounting
 			Add({ELevelRoomKind::Shop}, {}, true);                                                    // 3: counter
-			Add({ELevelRoomKind::Secret}, {}, true);                                                  // 4: pedestal
+			Add({ELevelRoomKind::RewardRoom}, {}, true);                                                  // 4: pedestal
 			// Their prefabs' reward points (3 offers, 1 reward) spare the room's rewards a tile each (TileOccupancy R4).
 			const_cast<ULevelCoreTile*>(List[3])->Prefab = ALevelGreyCoreCounter::StaticClass();
 			const_cast<ULevelCoreTile*>(List[4])->Prefab = ALevelGreyCorePedestal::StaticClass();
@@ -133,7 +133,7 @@ bool FLevelCoresPlaceTest::RunTest(const FString& Parameters)
 			}
 			++Rooms;
 			Placed += Blocks.Contains(Block) ? 1 : 0;
-			if (Kind == ELevelRoomKind::Shop || Kind == ELevelRoomKind::Secret)
+			if (Kind == ELevelRoomKind::Shop || Kind == ELevelRoomKind::RewardRoom)
 			{
 				// A reward the core has no point for keeps a cell for its tile (TileOccupancy R4).
 				const int32 Points = Kind == ELevelRoomKind::Shop ? 3 : 1;

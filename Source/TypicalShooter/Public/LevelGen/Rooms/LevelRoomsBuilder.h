@@ -298,7 +298,7 @@ private:
 	void SetUpMechanisms();
 	/** nullptr without its tile in the set (BiomeSettings R13), as for SpawnPuzzle and SpawnTrigger. */
 	ALevelMechanism* SpawnMechanism(int32 Index);
-	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, secret walls (R9, R10). */
+	/** An arena on every arena block: waves from the biome's pool (by the level seed), its doors, rewards, reward room walls (R9, R10). */
 	void SetUpArenas();
 	/** The walls of reward rooms without a source become destructible (LevelGenerationRules A8, TileStates R31). */
 	void MakeWallsDestructible();

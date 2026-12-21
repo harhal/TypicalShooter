@@ -41,11 +41,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
 	TSoftObjectPtr<UMaterialInterface> LockedMaterial;
 
-	/** A secret wall: looks like a wall, a bit off. */
+	/** A reward room wall: looks like a wall, a bit off. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
-	TSoftObjectPtr<UMaterialInterface> SecretMaterial;
+	TSoftObjectPtr<UMaterialInterface> RewardRoomWallMaterial;
 
-	/** Durability of a destructible secret wall (LevelGenerationRules A8). */
+	/** Durability of a destructible reward room wall (LevelGenerationRules A8). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door", meta = (ClampMin = 1))
 	float DestructibleDurability = 300.f;
 
@@ -53,7 +53,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door", meta = (ClampMin = 0))
 	int32 DestructibleEffort = 1;
 
-	/** Server: a secret wall that opens when shot through (its puzzle found no slots, LevelGenerationRules A8). */
+	/** Server: a reward room wall that opens when shot through (its puzzle found no slots, LevelGenerationRules A8). */
 	void MakeDestructible();
 	bool IsDestructible() const { return bDestructible; }
 

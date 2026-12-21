@@ -159,11 +159,11 @@ bool FTileStatesGenPowerRarityTest::RunTest(const FString& Parameters)
 	FLevelRoomLayout Layout;
 	Layout.AddBlock(ELevelRoomKind::Entrance, {FLevelCell(0, 0, 0)}, 0);
 	Layout.AddBlock(ELevelRoomKind::Corridor, {FLevelCell(1, 0, 0)}, 0);
-	Layout.AddBlock(ELevelRoomKind::Secret, {FLevelCell(2, 0, 0)}, 0);
+	Layout.AddBlock(ELevelRoomKind::RewardRoom, {FLevelCell(2, 0, 0)}, 0);
 	Layout.Entrance = 0;
 	LevelRooms::AddDoor(Layout, FLevelCell(0, 0, 0), ELevelCellDir::Right, ELevelDoorState::Open);
-	const int32 Wall = LevelRooms::AddDoor(Layout, FLevelCell(1, 0, 0), ELevelCellDir::Right, ELevelDoorState::Secret);
-	Layout.Rewards = {{FLevelCell(2, 0, 0), 1, ELevelRewardKind::Secret}};
+	const int32 Wall = LevelRooms::AddDoor(Layout, FLevelCell(1, 0, 0), ELevelCellDir::Right, ELevelDoorState::RewardRoomWall);
+	Layout.Rewards = {{FLevelCell(2, 0, 0), 1, ELevelRewardKind::RewardRoom}};
 	const FLevelRoomsParams Params;
 	auto GetQuality = [&Layout, &Params]()
 	{

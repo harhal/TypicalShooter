@@ -90,7 +90,7 @@ bool FTileStatesDoorTest::RunTest(const FString& Parameters)
 	Fixture.Tick(0.5f);
 	TestTrue(TEXT("After it: ready again"), !Elevator->IsOpen() && Shows(*Elevator, S::Working));
 
-	ALevelDoor* Wall = SpawnDoor(World, ELevelDoorState::Secret, 4000.f);
+	ALevelDoor* Wall = SpawnDoor(World, ELevelDoorState::RewardRoomWall, 4000.f);
 	TestTrue(TEXT("A reward room wall awaits power"), Wall->GetStates()->GetState() == ETileState::AwaitingPower && Shows(*Wall, S::NoPower));
 	TestTrue(TEXT("A broken door's state"), SpawnDoor(World, ELevelDoorState::Broken, 6000.f)->GetStates()->GetState() == ETileState::Broken);
 	TestTrue(TEXT("An open doorway is ready"), SpawnDoor(World, ELevelDoorState::Open, 8000.f)->GetStates()->GetState() == ETileState::Ready);

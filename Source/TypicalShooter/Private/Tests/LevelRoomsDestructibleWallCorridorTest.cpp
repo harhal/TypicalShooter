@@ -29,7 +29,7 @@ bool FLevelRoomsDestructibleWallCorridorTest::RunTest(const FString& Parameters)
 	Builder->Rooms.BonusElevatorCount = {0, 0};
 	Builder->Rooms.RewardRoomCount = {2, 2};
 	Builder->Rooms.SideRewardRoomShare = 1.f;
-	Builder->Rooms.Puzzles.SecretRoom.Kinds = {{EArenaPuzzleKind::PressAllButtons, 1.f}};
+	Builder->Rooms.Puzzles.RewardRoom.Kinds = {{EArenaPuzzleKind::PressAllButtons, 1.f}};
 	Builder->FinishSpawning(FTransform::Identity);
 
 	int32 Walls = 0;
