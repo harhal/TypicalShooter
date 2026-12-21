@@ -28,7 +28,7 @@
 **Вне рамок:** перенос оставшихся команд в модуль `TypicalShooterEditor`; наполнение серых заготовок.
 
 ## План итераций
-- [ ] 1. Удалить `ApplyInventoryScreen` и разовые скрипты переноса — тест: весь набор
+- [x] 1. Удалить `ApplyInventoryScreen` и разовые скрипты переноса — тест: весь набор
 - [ ] 2. Тесты поведения врагов на ассете `ST_Enemy`, удалить `BuildEnemyStateTree` — тест: `TypicalShooter.Enemies.Behavior.*`
 - [ ] 3. Контентные тесты на ассетах, удалить генераторы уровней / биомов / врагов / лобби / источников, каталоги, код
   `ContentLayout` — тест: `TypicalShooter.RunBiomes.*`, `LevelCores.*`, `Enemies.Types.*`

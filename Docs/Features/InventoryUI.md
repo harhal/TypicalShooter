@@ -133,8 +133,7 @@
 - Корень экрана не перехватывает мышь: ПКМ мимо клеток доходит до игры (Enhanced Input).
 - Подсказки внизу: `InventoryKeyHints::Make` (устройство, есть ли контейнер, привязки игрока) → `SInventoryKeyHintsLine`;
   обновляются по событиям смены устройства, контейнера и привязок, пока экран открыт.
-- Коммандлет `-run=ApplyInventoryScreen` поставил экран в `BP_HUD` и убрал узлы показа старых панелей; повторный запуск
-  ничего не меняет. Старые `BP_InventoryGrid` / `BP_ContainerGrid` / `BP_ItemInfo` удалены
+- Экран стоит в `BP_HUD` (`InventoryScreen`); старые `BP_InventoryGrid` / `BP_ContainerGrid` / `BP_ItemInfo` удалены
   ([ContentCleanup](../ContentCleanup.md)).
 
 ### Ввод геймпада/клавиатуры

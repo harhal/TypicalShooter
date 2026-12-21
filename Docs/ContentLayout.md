@@ -55,7 +55,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | Тип | Что |
 |-----|-----|
 | `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`; `Common/Test/Common/BP_Boss` (заглушка босса); `Finale/Boardroom/Common/BP_Boss_Finale` |
-| `AI` | `Common/Common/Common/ST_Enemy` (генерируется `-run=BuildEnemyStateTree`) |
+| `AI` | `Common/Common/Common/ST_Enemy` |
 | `Meshes` | модель собаки `kobo_shiba_inu` (+ скелет, физика) |
 | `Animations` | клипы собаки `kobo_shiba_inukobo_shiba_inu_rig_*` (их пути собирает `EnemyCyberDog.cpp`) |
 | `Materials` / `Textures` | `palette321` / `palette32` (палитра собаки) |
@@ -96,19 +96,16 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 
 ## Как переносить
 
-Скрипты в [SourceArt/ContentLayout](../SourceArt/ContentLayout/) (редактор закрыт):
-1. План `old,new`: `plan_levels.py` (уровни, враги) / `plan_rest.py` (остальное) `> Saved/<план>.csv`.
-2. Пути в коде, конфигах и доках: `python -I SourceArt/ContentLayout/rewrite_paths.py <план> Source Config Docs CLAUDE.md`,
-   затем сборка — дефолты классов должны ссылаться уже на новые пути, иначе движок отменяет перенос.
-3. Перенос (одной пачкой: `CONTENT_LAYOUT_BATCH=0`, по умолчанию; пачки по частям теряли ссылки): `UnrealEditor-Cmd <uproject> -run=pythonscript -script="<путь без пробелов>/move_assets.py <план>" -unattended -nopause -NullRHI`.
-   Карту с внешними актёрами (OFPA) переносить загруженной (`load_map`, затем переименование), иначе переедут не все актёры.
-4. Ссылки, оставшиеся на старых путях: временно добавить в `DefaultEngine.ini` `[CoreRedirects]` `+PackageRedirects=(OldName=…,NewName=…)`
-   на весь план, пересохранить найденные `find_stale.py` пакеты, убрать редиректы.
-5. Проверка: `find_stale.py` пуст (кроме строк шаблона в картах — см. ниже), `compare_refs.py` — ни один ассет не потерял
-   ссылку (потерявшие — наборы тайлов — чинит `repair_tilesets.py` из оригинала с временными редиректами),
+Руками в редакторе (скриптов переноса нет — см. [RemoveGenerators](Features/RemoveGenerators.md)):
+1. Пути в коде и конфигах (`grep` по старой папке в `Source`, `Config`, `Docs`, `CLAUDE.md`) поменять заранее и собрать
+   проект — дефолты классов должны ссылаться уже на новые пути, иначе движок отменяет перенос.
+2. Перенести ассеты в Content Browser одним действием (выделить всё, перетащить в новую папку): перенос по частям терял
+   ссылки наборов тайлов на свои тайлы. Карту с внешними актёрами (OFPA) переносить открытой, иначе переедут не все актёры.
+3. На старой папке — Fix Up Redirectors in Folder; затем удалить пустые папки.
+4. Проверка: в `Source` / `Config` нет старых путей, Reference Viewer наборов тайлов и карт показывает те же связи,
    `-run=CompileAllBlueprints` без `Failed to load`, все тесты.
-6. Карта, пересохранённая в коммандлете, теряет построенный навмеш (PIE остаётся без навигации — враги стоят):
-   `UnrealEditor-Cmd <uproject> "-ExecCmds=py <путь>/rebuild_navigation.py" -unattended -nopause -NullRHI`, `MAP` = пакет карты.
+5. Пересохранённая карта может потерять навмеш (PIE без навигации — враги стоят): открыть карту, Build → Build Paths,
+   сохранить.
 
 `Lvl_Lobby` / `Lvl_Rooms` / `Lvl_TileWorkshop` содержат строку `/Game/FirstPerson/Lvl_FirstPerson` — след создания из шаблона,
 не ссылка.

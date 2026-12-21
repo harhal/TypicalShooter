@@ -40,8 +40,8 @@
 - `ContentLayout::GetSharedFolder` / `GetSharedPath` — ассеты вне комнат (`GameInput::GetActionsFolder` /
   `GetContextsFolder`).
 - `LevelGenContent::AssetPath` (серые генераторы) = `ContentLayout::GetGreyPath`.
-- Перенос — скрипты [SourceArt/ContentLayout](../../SourceArt/ContentLayout/), порядок и грабли — в
-  [Docs/ContentLayout.md](../ContentLayout.md#как-переносить).
+- Перенос делали скрипты `SourceArt/ContentLayout/` (удалены вместе с генераторами, [RemoveGenerators](RemoveGenerators.md));
+  ручной порядок — в [Docs/ContentLayout.md](../ContentLayout.md#как-переносить).
 
 ## Тесты
 `TypicalShooter.ContentLayout.Types`, `.Paths`, `.SharedPaths`; контент — `TypicalShooter.RunBiomes.*`,
