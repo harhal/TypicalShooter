@@ -68,7 +68,7 @@
   `TypicalShooter.GameLoop.MetaProgress.SaveLoad`, `.DefaultsWithoutSave`
 - [x] 2. Сид забега из параметров перехода; первый уровень — первый ярус (R9, R10) — тесты:
   `TypicalShooter.GameLoop.Run.SeedFromOptions`, `.FirstLevelTierOne`
-- [ ] 3. Смерть игрока в забеге: здоровье без восполнения, состояние «погиб» (R12) — тест:
+- [x] 3. Смерть игрока в забеге: здоровье без восполнения, состояние «погиб» (R12) — тест:
   `TypicalShooter.GameLoop.Death.PlayerDies`
 - [ ] 4. Исход забега: все погибли → поражение, финал выигран → победа (R14, R15, логика без перехода) — тесты:
   `TypicalShooter.GameLoop.Outcome.AllDeadFails`, `.OneAliveContinues`, `.FinaleWins`
@@ -95,6 +95,10 @@
 - **Старт забега** (`Run/RunTravel.h`): сид едет в URL перехода (`Lvl_Rooms?RunSeed=N`, `MakeRunURL` / `ParseRunSeed`).
   `ALevelRoomsBuilder::GetStartRunSeed`: свой `Seed`, иначе `RunSeed` из `OptionsString` режима игры, иначе случайный.
   Биом первого уровня — `RunLevels::PickFirstBiome(первая запись забега, сид)`.
+- **Смерть** (`GameLoop/PlayerLifeComponent`, у `ATypicalShooterCharacter`): пока не смертен, здоровье восполняется как
+  раньше (`UHealthComponent::bRefillWhenDepleted`); `SetMortal(true)` (сервер) выключает восполнение, и опустевшее
+  здоровье вызывает `Die()`: реплицируемый `bDead`, рэгдолл (если есть `UDeathRagdollComponent`), на каждой машине —
+  `DisableMovement`, отмена способностей, у своего игрока выключен ввод пешки; `GetDiedDelegate()`.
 
 ## Настройка контента
 _Заполняется по ходу итераций._
@@ -103,6 +107,8 @@ _Заполняется по ходу итераций._
 - `TypicalShooter.GameLoop.MetaProgress.*` — сохранение и загрузка мета-валюты (тестовый слот, удаляется после теста).
 - `TypicalShooter.GameLoop.Run.SeedFromOptions` (разбор сида), `.FirstLevelTierOne` (`DA_Run_Default`: 400 сидов дают
   ровно 4 биома первого яруса).
+- `TypicalShooter.GameLoop.Death.*` — смертный игрок погибает без восполнения, бессмертный восполняется, компонент есть у
+  персонажа.
 
 ## Ограничения и грабли
 

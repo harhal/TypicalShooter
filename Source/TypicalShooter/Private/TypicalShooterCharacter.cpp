@@ -36,6 +36,7 @@
 #include "Stats/CharacterStatsAttributeSet.h"
 #include "Stats/CharacterStatsStatusComponent.h"
 #include "Shooting/HealthComponent.h"
+#include "GameLoop/PlayerLifeComponent.h"
 #include "Shooting/ShotAim.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "TypicalShooter.h"
@@ -85,6 +86,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	HealthAttributes = CreateDefaultSubobject<UHealthAttributeSet>(TEXT("Health Attributes"));
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
 	Health->bRefillWhenDepleted = true;
+	Life = CreateDefaultSubobject<UPlayerLifeComponent>(TEXT("Life"));
 	HitMarkers = CreateDefaultSubobject<UHitMarkerComponent>(TEXT("Hit Markers"));
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	MovementAttributeSet = CreateDefaultSubobject<UMovementAttributeSet>(TEXT("Movement Attribute Set"));
