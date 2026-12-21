@@ -2,6 +2,10 @@
 
 **Статус:** ✅ влито в `main` (лобби-заглушки, меню паузы с Clock out, забег, смерть, возврат; сеть проверена PIE).
 
+> **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
+> `ImportHudAssets` и их `.cpp`, упомянутые ниже, больше не существуют: ассеты, которые они создали, правятся руками в
+> редакторе. Упоминания — история того, как ассеты появились.
+
 ## Что это
 Полный цикл игры. Игрок начинает в **лобби** — хабе штаб-квартиры. Там можно побегать, заглянуть на станции (магазин
 мета-прогресса, гардероб, NPC, архив документов, доска контрактов — пока заглушки) и сесть в **лифт**, который
@@ -169,10 +173,9 @@
   случайным сидом (`RunTravel::MakeRunURL`). Без `RunMap` лифт пишет предупреждение и стоит.
 
 ## Настройка контента
-- `UnrealEditor-Cmd <uproject> -run=ApplyGameLoopContent -unattended -nopause` создаёт `/Game/Levels/Maps/Common/Common/Common/Lvl_Lobby` **один
-  раз** (окружение, серая плита 30 × 30 м, пять станций дугой в 8 м перед точкой старта, лифт забега позади; дальше
-  карта наполняется руками, повторный запуск её не трогает) и пишет в `DefaultGame.ini` `LobbyMap` = `Lvl_Lobby`, `RunMap`
-  = `/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms`.
+- `/Game/Levels/Maps/Common/Common/Common/Lvl_Lobby` наполняется руками (создан один раз удалённым коммандлетом:
+  окружение, серая плита 30 × 30 м, пять станций дугой в 8 м перед точкой старта, лифт забега позади); в `DefaultGame.ini`
+  `LobbyMap` = `Lvl_Lobby`, `RunMap` = `/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms`.
 - `GameDefaultMap` = `Lvl_Lobby` поставлен в `DefaultEngine.ini` руками (запись секции из кода переписывает её целиком);
   карта при запуске редактора осталась `Lvl_FirstPerson`.
 - Тесты забега без лобби (новый забег на месте) очищают `LobbyMap` на время теста: `Tests/GameLoopNoLobbyScope.h`.

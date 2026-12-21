@@ -24,6 +24,9 @@
   (правятся в редакторе); готовые предметы для тестов — в тестовых фикстурах.
 - R6. Документация (CLAUDE.md, доки фич) не говорит «сгенерировано, руками не править» и «перезапусти генератор»; правило
   раскладки остаётся в `Docs/ContentLayout.md` без кода `ContentLayout`.
+- R7 (аудит тестов, 2026-12-21). Тесты не прячутся (имена — листья), проходят под `-NullRHI` (UI по событиям), берут
+  клавиши из ассетов ввода и играют на своей карте `Lvl_TestSandbox`; код называет понятия словами дизайна (нет `Secret`,
+  нет мёртвого `Normal`). Правила записаны в `Docs/Testing.md` и `Docs/Conventions.md`.
 
 **Вне рамок:** перенос оставшихся команд в модуль `TypicalShooterEditor`; наполнение серых заготовок.
 
@@ -36,7 +39,15 @@
 - [x] 5. Ввод из ассетов, удалить `ApplyInputContent` и таблицу клавиш — тест: `TypicalShooter.Input.*`
 - [x] 6. Батарея, душа, хлам, стартовые предметы — ассеты; `PowerSourceItems` / `DefaultLoadout` / `ItemIcons` удалены —
   тест: `TypicalShooter.PowerSources.Content.*`, `HudStyle.ItemIcons`, `Shop.*`
-- [ ] 7. Документация
+- [x] 7. Скрытый тест `DestructibleWall` запущен, сторож имён `Tests.NamesAreLeaves`, правила вместо точных значений
+  (`TileStates.Content`), `MakeSolid` — в фикстуру, `ActivateReward` вместо скрывающего `Activate` — тест: весь набор
+- [x] 8. Список взаимодействия по событиям, а не опросом в `NativeTick` (проходит под `-NullRHI`) — тест:
+  `TypicalShooter.Interaction.*`, `HudStyle.Flow`
+- [x] 9. Убрать `ELevelRoomKind::Normal`, `Secret` → `RewardRoom` / `RewardRoomWall` с редиректами — тест:
+  `TypicalShooter.LevelRooms.*`, `LevelRooms.TallOnlyBigArenas`
+- [x] 10. Flow-тесты берут клавиши из ассетов (`Tests/InputTestKeys.h`, `GameInput::FindKeyInAnyContext`), PIE-тесты —
+  свою карту `Lvl_TestSandbox` (`Tests/TestMaps.h`) — тест: весь набор, `Tests.SandboxMapContent`
+- [x] 11. Документация: `Docs/Testing.md`, `Docs/Conventions.md`, CLAUDE.md, скилл `feature-workflow`, заметка в доках фич
 
 ## Как устроено
 - `ST_Enemy` правится в редакторе StateTree; тесты поведения берут сам ассет (`EnemiesTest::LoadBehavior`),

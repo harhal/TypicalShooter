@@ -2,6 +2,10 @@
 
 **Статус:** 🟢 готово в серых заготовках (влито в `main`, 2026-12-08). Продолжение [генерации уровней](LevelGeneration.md):
 
+> **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
+> `ImportHudAssets` и их `.cpp`, упомянутые ниже, больше не существуют: ассеты, которые они создали, правятся руками в
+> редакторе. Упоминания — история того, как ассеты появились.
+
 > **2026-12-15:** данные биома переделаны ([BiomeSettings](BiomeSettings.md)): тема — ассет `ULevelTheme`, у каждой комнаты свой стиль
 > (`ULevelRoomStyle`: набор тайлов с ядрами, оверрайды материалов, высота, `ULevelEncounter`); обычных комнат больше нет
 > (зоны — только коридоры). Требования ниже — история фичи; «Как устроено» описывает текущий код.
@@ -291,9 +295,7 @@
   двери из одного `FRandomStream`; не влез план — попытка с сидом `Seed + K`, после `MaxAttempts` — Error в лог (R18).
 
 ## Настройка контента
-Серый контент **генерируется** коммандлетом `UnrealEditor-Cmd <uproject> -run=ApplyLevelGenContent
--unattended -nopause` (часть про комнаты — `Private/LevelGen/Rooms/ApplyLevelRoomsContent.cpp`, общие помощники —
-`Private/LevelGen/LevelGenContentUtils.h`):
+Серый контент правится руками (создан удалённым `ApplyLevelGenContent`):
 - `/Game/Levels/Prefabs/Common/Common/Common/BP_GreyRoom_*`: пол (`ALevelGreyTile` с тонкой плитой 40 см — он же потолок нижней клетки;
   полы арен / комнаты с наградой / лифтов другими материалами), рампа (`ALevelGreyRamp`: плита на всю клетку вверх на
   `LayerHeight`), стена и стена с проёмом (`ALevelGreyEdge` высотой `LayerHeight`, проём = `ALevelDoor::Size`), полос больше нет
@@ -371,4 +373,4 @@
 - Механизм: реакция на заряд батареи без перекладки.
 
 ---
-_Сверено с кодом: 2026-12-17_
+_Сверено с кодом: 2026-12-21_
