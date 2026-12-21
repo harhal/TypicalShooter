@@ -1,0 +1,18 @@
+// What the player keeps between runs (GameLoop R6): stored locally per player in a save slot.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/SaveGame.h"
+#include "MetaProgressSaveGame.generated.h"
+
+UCLASS()
+class TYPICALSHOOTER_API UMetaProgressSaveGame : public USaveGame
+{
+	GENERATED_BODY()
+
+public:
+	/** Meta currency for the lobby shop; nothing awards it yet. */
+	UPROPERTY(SaveGame)
+	int32 MetaCurrency = 0;
+};
