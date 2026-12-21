@@ -43,12 +43,7 @@ public class TypicalShooter : ModuleRules
 		}
 
 		PublicIncludePaths.AddRange(new string[] {
-			"TypicalShooter",
-			"TypicalShooter/Variant_Horror",
-			"TypicalShooter/Variant_Horror/UI",
-			"TypicalShooter/Variant_Shooter",
-			"TypicalShooter/Variant_Shooter/UI",
-			"TypicalShooter/Variant_Shooter/Weapons"
+			"TypicalShooter"
 		});
 
 		// Uncomment if you are using Slate UI

@@ -131,13 +131,6 @@ namespace LevelTilesContent
 	bool MakeWorkshop(const ULevelTileSet& Set, const ULevelBiome& Halls, const ULevelBiome* Foundry);
 }
 
-namespace SlumsContent
-{
-	/** The slums tiles (SlumsBiome R7): materials, theme, tiles and cores, Lvl_SlumsWorkshop. The run's Slums biome is
-	 *  made by -run=ApplyBiomesContent (RunBiomes). */
-	bool Apply();
-}
-
 namespace ArenaPuzzlesContent
 {
 	/** Puzzle trigger prefabs (idle = Decor, counted = Lit) and the puzzle prefab BP_ArenaPuzzle (lamp size), by slot kind. */

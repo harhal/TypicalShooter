@@ -207,8 +207,8 @@
   Halls: большие арены Security 2 / Ritual 1, малые Security / Hellfire; Foundry: большие Hellfire 2 / Ritual 1, малые
   Ritual / Hellfire.
 - `/Game/LevelGen/Run/DA_Run_Default`: 6 уровней с уровнями 1, 10, 20, 30, 40, 50; первый — только Halls, дальше Halls
-  и Foundry поровну. Сборщик `Lvl_Rooms` играет этот забег. Шаг трущоб (`-SlumsOnly`, [SlumsBiome.md](SlumsBiome.md))
-  ставит первым уровнем только `DA_Biome_Slums` и добавляет трущобы (вес 1) к остальным.
+  и Foundry поровну. Сборщик `Lvl_Rooms` играет этот забег. Шаг трущоб (`-SlumsOnly`, [SlumsBiome.md](SlumsBiome.md); удалён 2026-12-21)
+  ставил первым уровнем только `DA_Biome_Slums` и добавляет трущобы (вес 1) к остальным.
 - Базовый разброс врага (0.5° за выстрел, до 2°) — в умолчаниях `AEnemyCharacter`, чтобы кривой точности было что
   уменьшать.
 

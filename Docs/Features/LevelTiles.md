@@ -172,9 +172,8 @@
   `PrefabContext`, `ExitTileBuilt`, `KitPartsBuilt` (детали кита на сером полу), `ThemeKeepsTagged`.
 - Проверки: `EnvelopeFloor`, `EnvelopeFaces`, `EnvelopeDecorPillar`, `ExitEnvelope`, `ValidateGood`, `ValidatePrefab`,
   `ValidateGeometry`, `ValidateSlots`, `ValidateExit`, `CoreValidation`, `MeasurePrefab`, `CheckInWorld`, `DataValidation`,
-  `CheckSet`, `CheckTheme`, `StyleRoles` (стиль без тайла роли — ошибка), `BiomeExitTiles`, `BiomeRewardCores`,
-  `SlumsSetValid`, `SlumsThemeValid`, `SlumsCores`.
-- Превью: `TilePreview`, `TilePreviewVariants`, `StylePreviewLayout`, `StylePreview`; `WorkshopFlow` / `SlumsWorkshopFlow`
+  `CheckSet`, `CheckTheme`, `StyleRoles` (стиль без тайла роли — ошибка), `BiomeExitTiles`, `BiomeRewardCores`.
+- Превью: `TilePreview`, `TilePreviewVariants`, `StylePreviewLayout`, `StylePreview`; `WorkshopFlow`
   (редактор, без PIE) — мастерские без проблем; в рендерящем редакторе `LevelTilesWorkshop_Style.png` / `_Tiles.png`.
 - Окна: `TypicalShooter.LevelTileEditor.ModuleLoaded`, `TileScene`, `ThemeScene`, `TileEditorOpens`, `CreatePrefab`,
   `TileContext`, `SetEditor`, `ThemeEditor`, `StableExposure`, `Screenshots` (`LevelTileEditor_Tile.png` / `_Set.png` /
