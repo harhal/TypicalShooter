@@ -1,0 +1,59 @@
+// A hypothetical fight of a setup against waves of enemies (BalanceLab R0a-R0b1): the player kills them one by one, the
+// living attack by their tokens; the grenade and the shield are used as soon as they are ready.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Enemies/EnemyWaveSpawner.h"
+
+struct FBalanceEnemy;
+struct FBalanceSetupStats;
+
+struct FBalanceEncounter
+{
+	/** As the game's arenas have them (LevelArenaWaves::Roll). */
+	TArray<FEnemyWave> Waves;
+	int32 Level = 1;
+	/** From the death of a wave to the next one, seconds. */
+	float WaveDelay = 3.f;
+};
+
+struct FBalanceEncounterParams
+{
+	float PlayerHealth = 100.f;
+	/** Chance of every projectile of the player to hit, 0-1, and share of the hits that land in the head. */
+	float PlayerAccuracy = 0.5f;
+	float HeadShare = 0.2f;
+	/** Share of the enemies' hits that reach the player, 0-1. */
+	float EnemyAccuracy = 0.5f;
+	/** Enemies one grenade catches at full damage. */
+	int32 GrenadeTargets = 2;
+	bool bUseGrenade = true;
+	bool bUseShield = true;
+	/** A longer fight is given up, seconds. */
+	float MaxTime = 300.f;
+};
+
+/** Over many fights with rolled hits from a fixed seed. */
+struct FBalanceEncounterResult
+{
+	/** Health lost in the whole fight, after the shield and armor; it goes on past the player's health. */
+	float Damage = 0.f;
+	/** 1 fight of 10 costs this much or more. */
+	float DamageWorst10Percent = 0.f;
+	float ClearTime = 0.f;
+	/** Share of fights in which the player outlives every wave, 0-1. */
+	float WinShare = 0.f;
+	/** Share of fights with every wave killed before MaxTime, 0-1. */
+	float ClearedShare = 0.f;
+};
+
+namespace BalanceEncounters
+{
+	TYPICALSHOOTEREDITOR_API FBalanceEncounterResult Run(const FBalanceEncounter& Encounter, const FBalanceSetupStats& Setup,
+		const FBalanceEncounterParams& Params);
+
+	/** The same with resolved enemies, wave by wave. */
+	TYPICALSHOOTEREDITOR_API FBalanceEncounterResult Run(TConstArrayView<TArray<FBalanceEnemy>> Waves, float WaveDelay,
+		const FBalanceSetupStats& Setup, const FBalanceEncounterParams& Params);
+}

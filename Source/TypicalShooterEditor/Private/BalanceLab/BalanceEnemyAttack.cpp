@@ -82,6 +82,7 @@ namespace BalanceEnemyAttacksPrivate
 		const float Interval = FMath::Max(ZoneClass.GetDefaultObject()->DamageInterval, 0.05f);
 		FBalanceAttackCycle Cycle = MakeCycle(Caster.ZoneDamagePerSecond * Interval, Level);
 		AddSteps(Cycle, Caster.MarkDelay, Caster.ZoneTime, Interval);
+		Cycle.CommitTime = Caster.MarkDelay;
 		Cycle.Length = Caster.MarkDelay + Caster.CastCooldown;
 		return Cycle;
 	}

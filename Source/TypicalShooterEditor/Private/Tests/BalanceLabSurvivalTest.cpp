@@ -34,14 +34,13 @@ namespace BalanceLabSurvivalTest
 	/** Shots before Seconds. */
 	int32 CountShots(const FBalanceEnemy& Enemy, const int32 Count, const float Seconds)
 	{
-		FBalanceEnemyFire Fire(Enemy, Count);
+		TArray<FBalanceEnemy> Group;
+		Group.Init(Enemy, Count);
+		FBalanceEnemyFire Fire(Group);
 		int32 Shots = 0;
-		while (Fire.GetTime() < Seconds)
+		while (Fire.Step(Seconds).IsSet())
 		{
-			for (const float Time : Fire.Advance())
-			{
-				Shots += Time < Seconds ? 1 : 0;
-			}
+			++Shots;
 		}
 		return Shots;
 	}

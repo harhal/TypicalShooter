@@ -2,42 +2,58 @@
 
 #pragma once
 
-#include "BalanceLab/BalanceEnemyAttack.h"
 #include "CoreMinimal.h"
 #include "Enemies/Coordination/EnemyTokenPool.h"
 
 struct FBalanceEnemy;
+struct FShotDamage;
 
-/** Count enemies of one kind, all seeing the player and in the player's view. */
+struct FBalanceHit
+{
+	float Time = 0.f;
+	const FShotDamage* Damage = nullptr;
+};
+
+/** The enemies all see the player and are in the player's view. */
 class TYPICALSHOOTEREDITOR_API FBalanceEnemyFire
 {
 public:
-	FBalanceEnemyFire(const FBalanceEnemy& Enemy, int32 Count);
+	/** Enemies must outlive this object; an enemy's id is its index. */
+	explicit FBalanceEnemyFire(TConstArrayView<FBalanceEnemy> Enemies, float StartTime = 0.f);
 
-	/** Times of the hits of the next token update interval, in order. */
-	TArray<float> Advance();
+	/** The next hit before Until; unset = none. */
+	TOptional<FBalanceHit> Step(float Until);
 
-	/** Every hit before this time has been given out. */
-	float GetTime() const { return Time; }
+	void Kill(int32 Id, float Time);
+	/** A kamikaze also dies by itself. */
+	bool IsAlive(const int32 Id) const { return Members[Id].bAlive; }
 
 private:
 	struct FMember
 	{
+		bool bAlive = true;
+		bool bHasToken = false;
 		/** Earliest start of its next attack. */
 		float ReadyTime = 0.f;
-		/** It blows itself up then. */
-		float DeathTime = UE_BIG_NUMBER;
 	};
 
-	void UpdateTokens();
-	void StartAttacks(FMember& Member, float End);
+	struct FPendingHit
+	{
+		FBalanceHit Hit;
+		int32 Member = INDEX_NONE;
+		/** The member's death from this time on does not stop it. */
+		float CommitTime = 0.f;
+	};
 
-	FBalanceAttackCycle Attack;
-	int32 Level;
-	float Time = 0.f;
-	FEnemyTokenPool Tokens;
-	/** The index is the enemy's token id. */
+	void UpdateTokens(float Time);
+	void StartAttack(int32 Id);
+	/** Index of the soonest pending hit / of the token holder ready first, INDEX_NONE if none. */
+	int32 FindNextHit() const;
+	int32 FindNextAttacker() const;
+
+	TConstArrayView<FBalanceEnemy> Enemies;
 	TArray<FMember> Members;
-	/** Of started attacks, not given out yet. */
-	TArray<float> PendingHits;
+	TArray<FPendingHit> PendingHits;
+	FEnemyTokenPool Tokens;
+	float NextUpdate;
 };

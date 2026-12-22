@@ -16,6 +16,8 @@ struct FBalanceAttackCycle
 	TArray<float> HitTimes;
 	/** Seconds until the enemy can start the next cycle. */
 	float Length = 0.f;
+	/** From this moment on the death of the enemy does not stop the hits (a mark that burns by itself). */
+	float CommitTime = UE_BIG_NUMBER;
 	/** The enemy dies with the last hit (a kamikaze). */
 	bool bOnce = false;
 };

@@ -15,11 +15,13 @@ namespace BalanceSurvivalPrivate
 	/** Hits of the whole fight if none missed: the player does not answer, so they are the same in every one. */
 	TArray<float> CollectHits(const FBalanceEnemy& Enemy, const int32 Count, const float MaxTime)
 	{
-		FBalanceEnemyFire Fire(Enemy, Count);
+		TArray<FBalanceEnemy> Group;
+		Group.Init(Enemy, FMath::Max(Count, 0));
+		FBalanceEnemyFire Fire(Group);
 		TArray<float> Hits;
-		while (Fire.GetTime() < MaxTime)
+		while (const TOptional<FBalanceHit> Hit = Fire.Step(MaxTime))
 		{
-			Hits.Append(Fire.Advance());
+			Hits.Add(Hit->Time);
 		}
 		return Hits;
 	}

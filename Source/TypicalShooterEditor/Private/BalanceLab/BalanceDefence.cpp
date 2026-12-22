@@ -33,6 +33,15 @@ float FBalanceDefence::TakeHit(const float Time, const FShotDamage& Damage)
 	return Passed.GetTotal() * DamageShare;
 }
 
+void FBalanceDefence::Rest(const float From, const float Until)
+{
+	if (Shield.IsSet())
+	{
+		Advance(From);
+		RestUntil = Until;
+	}
+}
+
 void FBalanceDefence::Advance(const float Time)
 {
 	while (NextChange <= Time)
@@ -40,6 +49,10 @@ void FBalanceDefence::Advance(const float Time)
 		if (bUp)
 		{
 			Lower(NextChange);
+		}
+		else if (NextChange < RestUntil)
+		{
+			NextChange = RestUntil;
 		}
 		else
 		{

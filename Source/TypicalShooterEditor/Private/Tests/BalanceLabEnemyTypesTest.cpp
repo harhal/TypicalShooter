@@ -70,11 +70,11 @@ namespace BalanceLabEnemyTypesTest
 	{
 		const FString Name = Class->GetName();
 		const FBalanceEnemy Enemy = BalanceEnemies::Resolve(Class, Level);
-		FBalanceEnemyFire Fire(Enemy, 1);
+		FBalanceEnemyFire Fire(MakeArrayView(&Enemy, 1));
 		TArray<float> Predicted;
-		while (Fire.GetTime() <= Seconds) // a hit right at the end counts in the game
+		while (const TOptional<FBalanceHit> Hit = Fire.Step(Seconds + 0.5f)) // a hit right at the end counts in the game
 		{
-			Predicted.Append(Fire.Advance());
+			Predicted.Add(Hit->Time);
 		}
 		const TArray<FHit> Hits = AttackInGame(Class, Distance, Seconds);
 		if (!Test.TestTrue(*(Name + TEXT(": it hits in the game")), !Hits.IsEmpty())

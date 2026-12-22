@@ -16,6 +16,10 @@ public:
 	/** Time of the next shot, seconds; fires it. */
 	float Fire();
 
+	float GetNextShotTime() const { return NextShotTime; }
+	/** Nothing to shoot at before Time; a reload goes on meanwhile. */
+	void WaitUntil(const float Time) { NextShotTime = FMath::Max(NextShotTime, Time); }
+
 private:
 	int32 ShotsPerBurst;
 	float ShotInterval;
