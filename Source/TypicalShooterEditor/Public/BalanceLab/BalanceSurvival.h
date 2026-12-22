@@ -10,7 +10,7 @@ struct FBalanceSetupStats;
 struct FBalanceSurvivalParams
 {
 	float PlayerHealth = 100.f;
-	/** Chance of every enemy projectile to hit, 0-1. */
+	/** Share of the enemies' hits that reach the player, 0-1: rolled for every projectile, bite, blast, burn tick. */
 	float EnemyAccuracy = 0.5f;
 	bool bUseShield = true;
 	/** Longer fights count as survived, seconds. */

@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "BalanceLab/BalanceSetup.h"
+#include "BalanceLab/BalanceEnemyAttack.h"
 #include "CoreMinimal.h"
 #include "Templates/SubclassOf.h"
 
@@ -15,8 +15,9 @@ struct FBalanceEnemy
 	float Health = 0.f;
 	/** Damage multiplier of a hit in the head weak spot (the drone's is its tank). */
 	float HeadMultiplier = 1.f;
-	/** The attack ability at Level; enemies have no magazine. */
-	FBalanceWeapon Attack;
+	FBalanceAttackCycle Attack;
+	/** It also does something the lab does not count: hacks a slot, protects allies, summons (R12). */
+	bool bHasUncountedEffects = false;
 };
 
 namespace BalanceEnemies

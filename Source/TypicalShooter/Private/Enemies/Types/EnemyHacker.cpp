@@ -18,12 +18,6 @@
 #include "Shooting/ShotDamageReceiver.h"
 #include "TypicalShooter.h"
 
-namespace EnemyHackerTuning
-{
-	/** The channel's damage to the player is dealt in steps this many seconds apart. */
-	constexpr float DamageInterval = 0.25f;
-}
-
 AEnemyHacker::AEnemyHacker()
 {
 	GetLook()->Look = EnemyLooks::Hacker();
@@ -97,7 +91,7 @@ void AEnemyHacker::StartChannel(const AActor& Target)
 	bChanneling = true;
 	HealthAtStart = GetHealthNow();
 	LastSeenTime = Now;
-	NextDamageTime = Now + EnemyHackerTuning::DamageInterval;
+	NextDamageTime = Now + DamageInterval;
 	GetCharacterMovement()->StopMovementImmediately();
 	Telegraph->Start(EEnemyTelegraphKind::Channel, ChannelTime, FVector::ZeroVector, ChannelTarget.Get());
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: hacker channels at %s"), *GetName(), *Target.GetName());
@@ -128,9 +122,9 @@ void AEnemyHacker::UpdateChannel(const double Now)
 		return;
 	}
 	IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(Target);
-	const float Step = ChannelDamagePerSecond * EnemyHackerTuning::DamageInterval
+	const float Step = ChannelDamagePerSecond * DamageInterval
 		* GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(GetEnemyLevel());
-	for (; NextDamageTime <= Now; NextDamageTime += EnemyHackerTuning::DamageInterval)
+	for (; NextDamageTime <= Now; NextDamageTime += DamageInterval)
 	{
 		if (Receiver && bSeen) // the beam hurts only while it reaches the player
 		{

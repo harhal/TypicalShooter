@@ -8,6 +8,7 @@
 #include "BalanceLab/BalanceDefence.h"
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceEnemyFire.h"
+#include "BalanceLab/BalanceSetup.h"
 #include "BalanceLab/BalanceSurvival.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/EnemyLevelSettings.h"
@@ -24,10 +25,9 @@ namespace BalanceLabSurvivalTest
 	{
 		FBalanceEnemy Enemy;
 		Enemy.Level = Level;
-		Enemy.Attack.Stats.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
-		Enemy.Attack.Stats.ShotsPerBurst = 1;
-		Enemy.Attack.Stats.BurstInterval = 0.5f;
-		Enemy.Attack.MagazineSize = MAX_int32;
+		Enemy.Attack.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
+		Enemy.Attack.HitTimes = { 0.f };
+		Enemy.Attack.Length = 0.5f;
 		return Enemy;
 	}
 
@@ -72,12 +72,14 @@ bool FBalanceLabSurvivalEnemyAttackTest::RunTest(const FString& Parameters)
 		const FString Name = FString::Printf(TEXT("Level %d: "), Level);
 		TestTrue(*(Name + TEXT("the enemy deals damage")), Expected.Damage.GetTotal() > 0.f);
 		TestEqual(*(Name + TEXT("level")), Predicted.Level, Level);
-		TestEqual(*(Name + TEXT("damage")), Predicted.Attack.Stats.Damage.GetTotal(), Expected.Damage.GetTotal(), 0.001f);
-		TestEqual(*(Name + TEXT("shots per burst")), Predicted.Attack.Stats.ShotsPerBurst, Expected.ShotsPerBurst);
-		TestEqual(*(Name + TEXT("shot interval")), Predicted.Attack.Stats.ShotInterval, Expected.ShotInterval, 0.0001f);
-		TestEqual(*(Name + TEXT("burst interval")), Predicted.Attack.Stats.BurstInterval, Expected.BurstInterval, 0.0001f);
-		TestEqual(*(Name + TEXT("projectiles")), Predicted.Attack.NumProjectiles,
-			Enemy->AttackAbility.GetDefaultObject()->Pattern.GetNumProjectiles());
+		TestEqual(*(Name + TEXT("damage")), Predicted.Attack.Damage.GetTotal(), Expected.Damage.GetTotal(), 0.001f);
+		const int32 NumProjectiles = Enemy->AttackAbility.GetDefaultObject()->Pattern.GetNumProjectiles();
+		const float BurstLength = (Expected.ShotsPerBurst - 1) * Expected.ShotInterval;
+		if (TestEqual(*(Name + TEXT("projectiles of a burst")), Predicted.Attack.HitTimes.Num(), Expected.ShotsPerBurst * NumProjectiles))
+		{
+			TestEqual(*(Name + TEXT("time of the last shot")), Predicted.Attack.HitTimes.Last(), BurstLength, 0.0001f);
+		}
+		TestEqual(*(Name + TEXT("time to the next burst")), Predicted.Attack.Length, BurstLength + Expected.BurstInterval, 0.0001f);
 	}
 	return true;
 }

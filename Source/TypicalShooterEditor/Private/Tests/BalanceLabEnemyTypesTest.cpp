@@ -1,0 +1,116 @@
+// Attack cycles of the enemy types in the balance lab (BalanceLab R12): every type attacks a standing target in a bare world,
+// the hits are compared with the predicted ones.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "BalanceLab/BalanceEnemy.h"
+#include "BalanceLab/BalanceEnemyFire.h"
+#include "Enemies/Types/EnemyBuffer.h"
+#include "Enemies/Types/EnemyCaster.h"
+#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Types/EnemyHacker.h"
+#include "Enemies/Types/EnemyImpDrone.h"
+#include "Enemies/Types/EnemySummoner.h"
+#include "GameFramework/Character.h"
+#include "Shooting/SimpleDamageReceiverComponent.h"
+#include "Tests/EnemiesTestFixture.h"
+
+namespace BalanceLabEnemyTypesTest
+{
+	constexpr int32 Level = 20;
+
+	struct FHit
+	{
+		float Time = 0.f;
+		float Damage = 0.f;
+	};
+
+	/** Hits a target Distance away takes for Seconds from the moment the enemy may attack. */
+	TArray<FHit> AttackInGame(UClass* Class, const float Distance, const float Seconds)
+	{
+		const ShootingTest::FWorldFixture F(true);
+		EnemiesTest::SpawnFloor(F);
+		const FTransform Transform(FVector(0.f, 0.f, 100.f));
+		AEnemyCharacter* Spawned = F.World->SpawnActorDeferred<AEnemyCharacter>(Class, Transform, nullptr, nullptr,
+			ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+		Spawned->SetEnemyLevel(Level);
+		Spawned->FinishSpawning(Transform);
+		const TWeakObjectPtr<AEnemyCharacter> Enemy = Spawned; // a kamikaze is gone after its blast
+		ACharacter* Target = F.World->SpawnActor<ACharacter>(FVector(Distance, 0.f, 100.f), FRotator::ZeroRotator);
+		USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
+		Receiver->MaxDurability = 5000.f;
+		Receiver->RegisterComponent();
+		F.Tick(0.3f);
+		Enemy->UpdateAttack(Target, false); // the drone takes off
+		F.Tick(0.5f);
+
+		TArray<FHit> Hits;
+		constexpr float Step = 0.002f;
+		float Durability = Receiver->GetDurability();
+		for (int32 Frame = 1; Frame * Step <= Seconds; ++Frame)
+		{
+			if (Enemy.IsValid() && !Enemy->IsDead())
+			{
+				Enemy->UpdateAttack(Target, true);
+			}
+			F.Tick(Step * 0.5f, Step);
+			if (const float Left = Receiver->GetDurability(); Left < Durability)
+			{
+				Hits.Add({ Frame * Step, Durability - Left });
+				Durability = Left;
+			}
+		}
+		return Hits;
+	}
+
+	/** Compares two attacks and more; the last moments are left out: a hit may fall on either side of the end. */
+	void Compare(FAutomationTestBase& Test, UClass* Class, const float Distance, const float Seconds, const float TimeTolerance = 0.06f)
+	{
+		const FString Name = Class->GetName();
+		const FBalanceEnemy Enemy = BalanceEnemies::Resolve(Class, Level);
+		FBalanceEnemyFire Fire(Enemy, 1);
+		TArray<float> Predicted;
+		while (Fire.GetTime() <= Seconds) // a hit right at the end counts in the game
+		{
+			Predicted.Append(Fire.Advance());
+		}
+		const TArray<FHit> Hits = AttackInGame(Class, Distance, Seconds);
+		if (!Test.TestTrue(*(Name + TEXT(": it hits in the game")), !Hits.IsEmpty())
+			|| !Test.TestTrue(*(Name + TEXT(": all hits are predicted")), Predicted.Num() >= Hits.Num()))
+		{
+			return;
+		}
+		for (int32 Index = 0; Index < Hits.Num(); ++Index)
+		{
+			Test.TestEqual(*FString::Printf(TEXT("%s: time of hit %d"), *Name, Index + 1), Predicted[Index], Hits[Index].Time, TimeTolerance);
+			Test.TestEqual(*FString::Printf(TEXT("%s: damage of hit %d"), *Name, Index + 1), Enemy.Attack.Damage.GetTotal(), Hits[Index].Damage,
+				0.05f * Hits[Index].Damage);
+		}
+		if (Predicted.Num() > Hits.Num())
+		{
+			Test.TestTrue(*(Name + TEXT(": no extra hits are predicted")), Predicted[Hits.Num()] > Seconds - TimeTolerance);
+		}
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabSurvivalEnemyTypesTest, "TypicalShooter.BalanceLab.Survival.EnemyTypes", ShootingTest::Flags)
+bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
+{
+	using namespace BalanceLabEnemyTypesTest;
+	Compare(*this, AEnemyCyberDog::StaticClass(), 100.f, 6.f);
+	// Its flight weaves: the dash is a little shorter or longer.
+	Compare(*this, AEnemyImpDrone::StaticClass(), 450.f, 3.f, 0.15f);
+	Compare(*this, AEnemyCaster::StaticClass(), 900.f, 8.5f);
+	Compare(*this, AEnemyHacker::StaticClass(), 900.f, 9.5f);
+
+	for (UClass* Class : { AEnemyBuffer::StaticClass(), AEnemySummoner::StaticClass(), AEnemyHacker::StaticClass() })
+	{
+		TestTrue(*(Class->GetName() + TEXT(": what it does besides damage is marked")), BalanceEnemies::Resolve(Class, Level).bHasUncountedEffects);
+	}
+	TestFalse(TEXT("The shooter only shoots"), BalanceEnemies::Resolve(AEnemyCharacter::StaticClass(), Level).bHasUncountedEffects);
+	return true;
+}
+
+#endif

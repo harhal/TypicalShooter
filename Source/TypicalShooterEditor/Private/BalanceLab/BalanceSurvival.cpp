@@ -3,6 +3,7 @@
 #include "BalanceLab/BalanceDefence.h"
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceEnemyFire.h"
+#include "BalanceLab/BalanceSetup.h"
 
 namespace BalanceSurvivalPrivate
 {
@@ -11,31 +12,28 @@ namespace BalanceSurvivalPrivate
 	/** Health left by float rounding counts as none. */
 	constexpr float HealthTolerance = 0.001f;
 
-	/** Shots of the whole fight: the player does not answer, so they are the same in every one. */
-	TArray<float> CollectShots(const FBalanceEnemy& Enemy, const int32 Count, const float MaxTime)
+	/** Hits of the whole fight if none missed: the player does not answer, so they are the same in every one. */
+	TArray<float> CollectHits(const FBalanceEnemy& Enemy, const int32 Count, const float MaxTime)
 	{
 		FBalanceEnemyFire Fire(Enemy, Count);
-		TArray<float> Shots;
+		TArray<float> Hits;
 		while (Fire.GetTime() < MaxTime)
 		{
-			Shots.Append(Fire.Advance());
+			Hits.Append(Fire.Advance());
 		}
-		return Shots;
+		return Hits;
 	}
 
 	/** Time of death in one fight, MaxTime if the player lives. */
-	float Fight(const TArray<float>& Shots, const FBalanceWeapon& Attack, FBalanceDefence Defence, const FBalanceSurvivalParams& Params,
+	float Fight(const TArray<float>& Hits, const FShotDamage& Damage, FBalanceDefence Defence, const FBalanceSurvivalParams& Params,
 		FRandomStream& Random)
 	{
 		float Health = Params.PlayerHealth;
-		for (const float Time : Shots)
+		for (const float Time : Hits)
 		{
-			for (int32 Projectile = 0; Projectile < Attack.NumProjectiles; ++Projectile)
+			if (Random.FRand() < Params.EnemyAccuracy)
 			{
-				if (Random.FRand() < Params.EnemyAccuracy)
-				{
-					Health -= Defence.TakeHit(Time, Attack.Stats.Damage);
-				}
+				Health -= Defence.TakeHit(Time, Damage);
 			}
 			if (Health <= HealthTolerance)
 			{
@@ -50,14 +48,14 @@ FBalanceSurvival BalanceSurvival::GetPlayerDeath(const FBalanceEnemy& Enemy, con
 	const FBalanceSurvivalParams& Params)
 {
 	using namespace BalanceSurvivalPrivate;
-	const TArray<float> Shots = CollectShots(Enemy, Count, Params.MaxTime);
+	const TArray<float> Hits = CollectHits(Enemy, Count, Params.MaxTime);
 	const FBalanceDefence Defence(Setup.Bonuses.Get(ECharacterStat::Armor), Params.bUseShield ? Setup.Shield : TOptional<FShieldSnapshot>());
 	FRandomStream Random(Seed);
 	TArray<float> Deaths;
 	Deaths.Reserve(NumFights);
 	for (int32 Index = 0; Index < NumFights; ++Index)
 	{
-		Deaths.Add(Fight(Shots, Enemy.Attack, Defence, Params, Random));
+		Deaths.Add(Fight(Hits, Enemy.Attack.Damage, Defence, Params, Random));
 	}
 	Deaths.Sort();
 	auto GetShare = [&Deaths, &Params](const int32 Percent)
