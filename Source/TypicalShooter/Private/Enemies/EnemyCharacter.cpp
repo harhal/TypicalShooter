@@ -83,34 +83,6 @@ void AEnemyCharacter::SetEnemyLevel(const int32 Level)
 	EnemyLevel = UEnemyLevelSettings::ClampLevel(Level);
 }
 
-namespace EnemyCharacterLevel
-{
-	bool IsDamage(const EAttackAttribute Attribute)
-	{
-		return Attribute >= EAttackAttribute::DamagePhysical && Attribute < EAttackAttribute::Count;
-	}
-
-	/** How an attack attribute grows with the enemy's level (Run R9, R10). */
-	float Multiplier(const EAttackAttribute Attribute, const int32 Level)
-	{
-		const UEnemyLevelSettings* Settings = GetDefault<UEnemyLevelSettings>();
-		if (IsDamage(Attribute))
-		{
-			return Settings->GetDamageMultiplier(Level);
-		}
-		switch (Attribute)
-		{
-		case EAttackAttribute::SpreadPerShot:
-		case EAttackAttribute::SpreadMax:
-			return Settings->GetSpreadMultiplier(Level);
-		case EAttackAttribute::BurstInterval:
-			return Settings->GetBurstIntervalMultiplier(Level);
-		default:
-			return 1.f;
-		}
-	}
-}
-
 void AEnemyCharacter::SetHasTarget(const bool bHasTarget)
 {
 	ApplyOrientationMode(bHasTarget ? CombatOrientation : EEnemyOrientationMode::OrientToMovement);
@@ -260,7 +232,7 @@ void AEnemyCharacter::GrantAttack()
 {
 	for (const FAttackStatBonus& Stat : AttackStats)
 	{
-		const float Value = Stat.Value * EnemyCharacterLevel::Multiplier(Stat.Attribute, EnemyLevel);
+		const float Value = Stat.Value * GetDefault<UEnemyLevelSettings>()->GetAttackMultiplier(Stat.Attribute, EnemyLevel);
 		Gas->SetNumericAttributeBase(UAttackAttributeSet::GetAttribute(EAttackSlot::Primary, Stat.Attribute), Value);
 	}
 	if (AttackAbility)
