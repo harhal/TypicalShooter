@@ -98,9 +98,17 @@ FGameplayAttribute UAttackAttributeSet::GetAttribute(const EAttackSlot Slot, con
 
 FAttackStats UAttackAttributeSet::ReadStats(const UAbilitySystemComponent& Asc, const EAttackSlot Slot)
 {
-	auto Read = [&Asc, Slot](const EAttackAttribute Attribute)
+	return ResolveStats([&Asc, Slot](const EAttackAttribute Attribute)
 	{
-		return ClampValue(Attribute, Asc.GetNumericAttribute(GetAttribute(Slot, Attribute)));
+		return Asc.GetNumericAttribute(GetAttribute(Slot, Attribute));
+	});
+}
+
+FAttackStats UAttackAttributeSet::ResolveStats(const TFunctionRef<float(EAttackAttribute)> GetValue)
+{
+	auto Read = [&GetValue](const EAttackAttribute Attribute)
+	{
+		return ClampValue(Attribute, GetValue(Attribute));
 	};
 
 	FAttackStats Stats;

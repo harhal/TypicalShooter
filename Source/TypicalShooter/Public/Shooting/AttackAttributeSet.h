@@ -24,6 +24,8 @@ public:
 	/** Reads all parameters of Slot from Asc, clamped (R3). */
 	static FAttackStats ReadStats(const UAbilitySystemComponent& Asc, EAttackSlot Slot);
 
+	/** Resolves all parameters from raw values, clamped (R3): what ReadStats does with the attributes. */
+	static FAttackStats ResolveStats(TFunctionRef<float(EAttackAttribute)> GetValue);
 
 	/** Clamps a parameter value. */
 	static float ClampValue(EAttackAttribute Attribute, float Value);
