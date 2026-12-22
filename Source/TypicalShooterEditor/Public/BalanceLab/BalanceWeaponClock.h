@@ -16,6 +16,12 @@ public:
 	/** Time of the next shot, seconds; fires it. */
 	float Fire();
 
+	float GetNextShotTime() const { return NextShotTime; }
+	/** Shots of a started burst are left: they go out even with the trigger released. */
+	bool IsMidBurst() const { return ShotsLeftInBurst < ShotsPerBurst; }
+	/** The trigger is pressed at Time after a break: the next shot is not earlier. */
+	void Press(const float Time) { NextShotTime = FMath::Max(NextShotTime, Time); }
+
 private:
 	int32 ShotsPerBurst;
 	float ShotInterval;

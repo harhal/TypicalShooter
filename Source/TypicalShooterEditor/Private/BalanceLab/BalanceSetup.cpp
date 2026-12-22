@@ -8,6 +8,16 @@
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/WeaponStats.h"
 
+FAttackStats BalanceSetup::ResolveAttack(const TConstArrayView<FAttackStatBonus> BaseStats)
+{
+	return UAttackAttributeSet::ResolveStats([BaseStats](const EAttackAttribute Attribute)
+	{
+		// The last value of an attribute wins, as in the game.
+		const int32 Index = BaseStats.FindLastByPredicate([Attribute](const FAttackStatBonus& Stat) { return Stat.Attribute == Attribute; });
+		return Index != INDEX_NONE ? BaseStats[Index].Value : UAttackAttributeSet::GetDefaultValue(Attribute);
+	});
+}
+
 namespace BalanceSetupPrivate
 {
 	/** What the power grid gives an item. */
@@ -88,12 +98,7 @@ namespace BalanceSetupPrivate
 	FBalanceWeapon MakeWeapon(const FPowerReceiverParams& Receiver, const FCharacterStatValues& Bonuses)
 	{
 		FBalanceWeapon Weapon;
-		Weapon.Stats = UAttackAttributeSet::ResolveStats([&Receiver](const EAttackAttribute Attribute)
-		{
-			// The last value of an attribute wins, as in the game.
-			const int32 Index = Receiver.BaseStats.FindLastByPredicate([Attribute](const FAttackStatBonus& Stat) { return Stat.Attribute == Attribute; });
-			return Index != INDEX_NONE ? Receiver.BaseStats[Index].Value : UAttackAttributeSet::GetDefaultValue(Attribute);
-		});
+		Weapon.Stats = BalanceSetup::ResolveAttack(Receiver.BaseStats);
 		WeaponStats::Apply(Weapon.Stats, Bonuses);
 		const TSubclassOf<UAttackGameplayAbility> Attack(*Receiver.Ability);
 		Weapon.NumProjectiles = Attack ? Attack.GetDefaultObject()->Pattern.GetNumProjectiles() : 1;

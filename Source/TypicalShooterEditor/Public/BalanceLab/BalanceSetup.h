@@ -9,6 +9,7 @@
 #include "InventoryItemManifest.h"
 #include "Shield/ShieldTypes.h"
 #include "Shooting/AttackTypes.h"
+#include "Shooting/ShotModifier.h"
 #include "Stats/CharacterStats.h"
 
 /** An item of a setup lying on the grid. */
@@ -48,4 +49,7 @@ namespace BalanceSetup
 {
 	/** Resolves Items with every source charged. */
 	TYPICALSHOOTEREDITOR_API FBalanceSetupStats Resolve(TConstArrayView<FBalanceSetupItem> Items);
+
+	/** Attack parameters of a receiver or an enemy: BaseStats, the rest neutral. */
+	TYPICALSHOOTEREDITOR_API FAttackStats ResolveAttack(TConstArrayView<FAttackStatBonus> BaseStats);
 }

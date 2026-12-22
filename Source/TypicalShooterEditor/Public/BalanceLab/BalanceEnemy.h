@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "BalanceLab/BalanceSetup.h"
 #include "CoreMinimal.h"
 #include "Templates/SubclassOf.h"
 
@@ -10,9 +11,12 @@ class AEnemyCharacter;
 
 struct FBalanceEnemy
 {
+	int32 Level = 1;
 	float Health = 0.f;
 	/** Damage multiplier of a hit in the head weak spot (the drone's is its tank). */
 	float HeadMultiplier = 1.f;
+	/** The attack ability at Level; enemies have no magazine. */
+	FBalanceWeapon Attack;
 };
 
 namespace BalanceEnemies
