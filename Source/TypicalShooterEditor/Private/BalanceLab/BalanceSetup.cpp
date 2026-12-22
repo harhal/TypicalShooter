@@ -10,8 +10,16 @@
 
 namespace BalanceSetupPrivate
 {
-	/** Power fed to every item, parallel to Items; 0 for items outside the power grid. */
-	TArray<int32> SolvePower(const TConstArrayView<FBalanceSetupItem> Items)
+	/** What the power grid gives an item. */
+	struct FItemPower
+	{
+		int32 Power = 0;
+		/** Sources with charges among those feeding it. */
+		int32 NumChargedSources = 0;
+	};
+
+	/** Parallel to Items; nothing for items outside the power grid. */
+	TArray<FItemPower> SolvePower(const TConstArrayView<FBalanceSetupItem> Items)
 	{
 		TArray<FPowerGridNode> Nodes;
 		TArray<int32> NodeItems;
@@ -27,12 +35,18 @@ namespace BalanceSetupPrivate
 				NodeItems.Add(Index);
 			}
 		}
-		TArray<int32> Power;
-		Power.Init(0, Items.Num());
+		TArray<FItemPower> Power;
+		Power.AddDefaulted(Items.Num());
 		const FPowerGridSolution Solution = PowerGridSolver::Solve(Nodes);
 		for (int32 Node = 0; Node < NodeItems.Num(); ++Node)
 		{
-			Power[NodeItems[Node]] = Solution.Nodes[Node].Power;
+			FItemPower& ItemPower = Power[NodeItems[Node]];
+			ItemPower.Power = Solution.Nodes[Node].Power;
+			for (const int32 Source : Solution.Nodes[Node].Sources)
+			{
+				const FPowerGrid_ItemFragment* Fragment = Items[NodeItems[Source]].Manifest.GetFragmentOfType<FPowerGrid_ItemFragment>();
+				ItemPower.NumChargedSources += Fragment->Source.UsesCharge() ? 1 : 0;
+			}
 		}
 		return Power;
 	}
@@ -93,15 +107,15 @@ FBalanceSetupStats BalanceSetup::Resolve(const TConstArrayView<FBalanceSetupItem
 {
 	using namespace BalanceSetupPrivate;
 	FBalanceSetupStats Stats;
-	const TArray<int32> Power = SolvePower(Items);
+	const TArray<FItemPower> Power = SolvePower(Items);
 	for (int32 Index = 0; Index < Items.Num(); ++Index)
 	{
-		AddReachedSteps(Items[Index], Power[Index], Stats);
+		AddReachedSteps(Items[Index], Power[Index].Power, Stats);
 	}
 	// After all bonuses: the receivers use their sum.
 	for (int32 Index = 0; Index < Items.Num(); ++Index)
 	{
-		const FPowerReceiverParams* Receiver = FindWorkingReceiver(Items[Index], Power[Index]);
+		const FPowerReceiverParams* Receiver = FindWorkingReceiver(Items[Index], Power[Index].Power);
 		if (!Receiver)
 		{
 			continue;
@@ -110,6 +124,7 @@ FBalanceSetupStats BalanceSetup::Resolve(const TConstArrayView<FBalanceSetupItem
 		{
 		case EReceiverSlot::Weapon:
 			Stats.Weapon = MakeWeapon(*Receiver, Stats.Bonuses);
+			Stats.Weapon->NumChargedSources = Power[Index].NumChargedSources;
 			break;
 		case EReceiverSlot::Grenade:
 			Stats.Grenade = Receiver->Grenade;

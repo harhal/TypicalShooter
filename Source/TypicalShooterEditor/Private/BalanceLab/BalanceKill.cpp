@@ -2,6 +2,8 @@
 
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceSetup.h"
+#include "BalanceLab/BalanceWeaponClock.h"
+#include "Grenade/GrenadeStats.h"
 #include "Stats/CharacterStats.h"
 
 namespace BalanceKillPrivate
@@ -23,6 +25,68 @@ namespace BalanceKillPrivate
 		}
 		return Shots;
 	}
+
+	/** Hits without crits that take Health down; Damage is above zero. */
+	int32 CountHits(const float Health, const float Damage)
+	{
+		return FMath::Max(FMath::CeilToInt32((Health - HealthTolerance) / Damage), 1);
+	}
+
+	/** Shots of simulated kills, fewest first. */
+	struct FKills
+	{
+		int32 WithoutCrits = 0;
+		TArray<int32> Shots;
+
+		int32 GetWorst10Percent() const { return Shots[NumKills * 9 / 10 - 1]; }
+
+		/** Average of Value(shots) over the kills. */
+		float Average(const TFunctionRef<float(int32)> Value) const
+		{
+			double Sum = 0.0;
+			for (const int32 Count : Shots)
+			{
+				Sum += Value(Count);
+			}
+			return static_cast<float>(Sum / Shots.Num());
+		}
+	};
+
+	/** Unset if the shots deal no damage. */
+	TOptional<FKills> Simulate(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses, const FBalanceEnemy& Enemy,
+		const FBalanceShotHits& Hits)
+	{
+		const float BodyDamage = Weapon.Stats.Damage.GetTotal();
+		const float HeadDamage = BodyDamage * Enemy.HeadMultiplier;
+		const float ShotDamage = BodyDamage * Hits.Body + HeadDamage * Hits.Head;
+		if (ShotDamage <= 0.f)
+		{
+			return {};
+		}
+		const float Chance = Bonuses.Get(ECharacterStat::CritChance);
+		const float CritDamage = Bonuses.Get(ECharacterStat::CritDamage);
+		FRandomStream Random(Seed);
+		auto RollShot = [&]
+		{
+			float Damage = 0.f;
+			for (int32 Projectile = 0; Projectile < Hits.Body + Hits.Head; ++Projectile)
+			{
+				Damage += (Projectile < Hits.Body ? BodyDamage : HeadDamage) * CharacterStats::RollCritMultiplier(Chance, CritDamage, Random.FRand());
+			}
+			return Damage;
+		};
+		FKills Kills;
+		Kills.WithoutCrits = CountHits(Enemy.Health, ShotDamage);
+		// A negative Crit Damage can make a crit weaker than a plain hit; ten times the crit-free number is plenty.
+		const int32 MaxShots = Kills.WithoutCrits * 10;
+		Kills.Shots.Reserve(NumKills);
+		for (int32 Kill = 0; Kill < NumKills; ++Kill)
+		{
+			Kills.Shots.Add(CountShots(Enemy.Health, MaxShots, RollShot));
+		}
+		Kills.Shots.Sort();
+		return Kills;
+	}
 }
 
 FBalanceShotHits FBalanceShotHits::Make(const FBalanceWeapon& Weapon, const int32 Hitting, const int32 Head)
@@ -37,40 +101,48 @@ FBalanceShotHits FBalanceShotHits::Make(const FBalanceWeapon& Weapon, const int3
 TOptional<FBalanceShotsToKill> BalanceKill::GetShots(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses,
 	const FBalanceEnemy& Enemy, const FBalanceShotHits& Hits)
 {
-	using namespace BalanceKillPrivate;
-	const float BodyDamage = Weapon.Stats.Damage.GetTotal();
-	const float HeadDamage = BodyDamage * Enemy.HeadMultiplier;
-	const float ShotDamage = BodyDamage * Hits.Body + HeadDamage * Hits.Head;
-	if (ShotDamage <= 0.f)
+	const TOptional<BalanceKillPrivate::FKills> Kills = BalanceKillPrivate::Simulate(Weapon, Bonuses, Enemy, Hits);
+	if (!Kills.IsSet())
 	{
 		return {};
 	}
 	FBalanceShotsToKill Result;
-	Result.WithoutCrits = FMath::Max(FMath::CeilToInt32((Enemy.Health - HealthTolerance) / ShotDamage), 1);
-
-	const float Chance = Bonuses.Get(ECharacterStat::CritChance);
-	const float CritDamage = Bonuses.Get(ECharacterStat::CritDamage);
-	FRandomStream Random(Seed);
-	auto RollShot = [&]
-	{
-		float Damage = 0.f;
-		for (int32 Projectile = 0; Projectile < Hits.Body + Hits.Head; ++Projectile)
-		{
-			Damage += (Projectile < Hits.Body ? BodyDamage : HeadDamage) * CharacterStats::RollCritMultiplier(Chance, CritDamage, Random.FRand());
-		}
-		return Damage;
-	};
-	// A negative Crit Damage can make a crit weaker than a plain hit; ten times the crit-free number is plenty.
-	const int32 MaxShots = Result.WithoutCrits * 10;
-	TArray<int32> Kills;
-	Kills.Reserve(NumKills);
-	int64 Sum = 0;
-	for (int32 Kill = 0; Kill < NumKills; ++Kill)
-	{
-		Sum += Kills.Add_GetRef(CountShots(Enemy.Health, MaxShots, RollShot));
-	}
-	Kills.Sort();
-	Result.Average = static_cast<float>(static_cast<double>(Sum) / NumKills);
-	Result.Worst10Percent = Kills[NumKills * 9 / 10 - 1];
+	Result.WithoutCrits = Kills->WithoutCrits;
+	Result.Average = Kills->Average([](const int32 Shots) { return static_cast<float>(Shots); });
+	Result.Worst10Percent = Kills->GetWorst10Percent();
 	return Result;
+}
+
+TOptional<FBalanceTimeToKill> BalanceKill::GetTime(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses,
+	const FBalanceEnemy& Enemy, const FBalanceShotHits& Hits)
+{
+	const TOptional<BalanceKillPrivate::FKills> Kills = BalanceKillPrivate::Simulate(Weapon, Bonuses, Enemy, Hits);
+	if (!Kills.IsSet())
+	{
+		return {};
+	}
+	// Times[N] = time of shot N + 1.
+	TArray<float> Times;
+	FBalanceWeaponClock Clock(Weapon);
+	for (int32 Shot = 0; Shot < FMath::Max(Kills->WithoutCrits, Kills->Shots.Last()); ++Shot)
+	{
+		Times.Add(Clock.Fire());
+	}
+	FBalanceTimeToKill Result;
+	Result.WithoutCrits = Times[Kills->WithoutCrits - 1];
+	Result.Average = Kills->Average([&Times](const int32 Shots) { return Times[Shots - 1]; });
+	Result.Worst10Percent = Times[Kills->GetWorst10Percent() - 1];
+	const float MagazineSize = FMath::Max(Weapon.MagazineSize, 1);
+	Result.Magazines = Kills->Average([MagazineSize](const int32 Shots) { return Shots / MagazineSize; });
+	Result.SourceCharges = Result.Magazines * Weapon.NumChargedSources;
+	return Result;
+}
+
+TOptional<int32> BalanceKill::GetGrenades(const FGrenadeParams& Grenade, const FCharacterStatValues& Bonuses, const FBalanceEnemy& Enemy)
+{
+	// Only the damage counts here: the bonus chance to crit is left out by taking it away.
+	FCharacterStatValues NoCrits = Bonuses;
+	NoCrits.Add(ECharacterStat::CritChance, -Bonuses.Get(ECharacterStat::CritChance));
+	const float Damage = GrenadeStats::MakeSnapshot(Grenade, NoCrits, 1.f).Damage.GetTotal();
+	return Damage > 0.f ? BalanceKillPrivate::CountHits(Enemy.Health, Damage) : TOptional<int32>();
 }

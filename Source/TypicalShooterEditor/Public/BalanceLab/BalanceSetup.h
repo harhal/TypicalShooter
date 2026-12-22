@@ -28,6 +28,8 @@ struct FBalanceWeapon
 	int32 NumProjectiles = 1;
 	int32 MagazineSize = 1;
 	float ReloadTime = 0.f;
+	/** Feeding sources with charges: each pays one per magazine (power sources R8). */
+	int32 NumChargedSources = 0;
 };
 
 /** What a setup gives the player. A receiver that would not work in the game is unset. */

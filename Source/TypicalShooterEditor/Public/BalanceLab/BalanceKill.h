@@ -1,4 +1,4 @@
-// How many shots of a setup's weapon kill an enemy (BalanceLab R4, R5, R7).
+// How many shots of a setup's weapon, or its grenades, kill an enemy and how long it takes (BalanceLab R4-R8).
 
 #pragma once
 
@@ -7,6 +7,7 @@
 struct FBalanceEnemy;
 struct FBalanceWeapon;
 struct FCharacterStatValues;
+struct FGrenadeParams;
 
 /** Where the projectiles of one shot land. */
 struct FBalanceShotHits
@@ -27,10 +28,30 @@ struct FBalanceShotsToKill
 	int32 Worst10Percent = 0;
 };
 
+/** Seconds from the first shot to the killing one, every shot hitting. */
+struct FBalanceTimeToKill
+{
+	float WithoutCrits = 0.f;
+	float Average = 0.f;
+	/** 9 kills of 10 take at most this long. */
+	float Worst10Percent = 0.f;
+	/** Spent per kill on average: magazines, and charges of all sources feeding the weapon. */
+	float Magazines = 0.f;
+	float SourceCharges = 0.f;
+};
+
 namespace BalanceKill
 {
 	/** Unset if the shots deal no damage. Crits are rolled per projectile from a fixed seed: the same input always gives
 	 *  the same answer. */
 	TYPICALSHOOTEREDITOR_API TOptional<FBalanceShotsToKill> GetShots(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses,
 		const FBalanceEnemy& Enemy, const FBalanceShotHits& Hits);
+
+	/** The same kills as GetShots, timed by the weapon's bursts and reloads. */
+	TYPICALSHOOTEREDITOR_API TOptional<FBalanceTimeToKill> GetTime(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses,
+		const FBalanceEnemy& Enemy, const FBalanceShotHits& Hits);
+
+	/** Grenades exploding at the enemy until it dies, without crits; unset if they deal no damage. */
+	TYPICALSHOOTEREDITOR_API TOptional<int32> GetGrenades(const FGrenadeParams& Grenade, const FCharacterStatValues& Bonuses,
+		const FBalanceEnemy& Enemy);
 }
