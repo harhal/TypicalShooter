@@ -1,0 +1,142 @@
+// Presets of the balance lab (BalanceLab R1, R3, R0a, R17): items, loot level, the character's own set, the fight.
+
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "BalanceLab/BalancePreset.h"
+#include "Enemies/EnemyCharacter.h"
+#include "LevelGen/Rooms/LevelEncounter.h"
+#include "Loot/LootGenerator.h"
+#include "PowerGrid/ReceiverSlots.h"
+#include "Shooting/HealthComponent.h"
+#include "Tests/LootTestFixture.h"
+#include "Tests/StartingItemsTestContent.h"
+#include "TypicalShooterCharacter.h"
+
+namespace BalanceLabPresetTest
+{
+	FBalancePresetItem FixedItem(const FHhAxialCoord& Location)
+	{
+		FBalancePresetItem Item;
+		Item.Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FPowerGrid_ItemFragment>(FPowerGrid_ItemFragment()));
+		Item.Location = Location;
+		return Item;
+	}
+
+	FBalancePresetItem RolledItem(ULootItemTemplate* Template, const FHhAxialCoord& Location)
+	{
+		FBalancePresetItem Item;
+		Item.Template = Template;
+		Item.Seed = 7;
+		Item.Location = Location;
+		return Item;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabPresetLootLevelTest, "TypicalShooter.BalanceLab.Preset.LootLevel", LootTestFixture::Flags)
+bool FBalanceLabPresetLootLevelTest::RunTest(const FString& Parameters)
+{
+	using namespace BalanceLabPresetTest;
+	ULootItemTemplate* Template = LootTestFixture::MakeTemplate(EPowerItemType::Source,
+		{ LootTestFixture::Shape(1), LootTestFixture::Shape(3), LootTestFixture::Shape(7) }, true);
+	UBalancePreset* Preset = NewObject<UBalancePreset>();
+	Preset->Items = { FixedItem(FHhAxialCoord(1, 0)) };
+	TestFalse(TEXT("Fixed items do not depend on the level"), Preset->DependsOnLootLevel());
+	Preset->Items.Add(RolledItem(Template, FHhAxialCoord(0, 0)));
+	Preset->Items[1].Rotation = 2;
+	TestTrue(TEXT("Rolled ones do"), Preset->DependsOnLootLevel());
+
+	const TArray<FBalanceSetupItem> Low = Preset->MakeItems(1);
+	const TArray<FBalanceSetupItem> High = Preset->MakeItems(60);
+	if (!TestEqual(TEXT("Items"), Low.Num(), 2) || !TestEqual(TEXT("Items at the higher level"), High.Num(), 2))
+	{
+		return false;
+	}
+	TestTrue(TEXT("Cell and rotation are kept"), Low[1].Location == FHhAxialCoord(0, 0) && Low[1].Rotation == 2);
+	const FLootOrigin_ItemFragment* Origin = High[1].Manifest.GetFragmentOfType<FLootOrigin_ItemFragment>();
+	if (TestNotNull(TEXT("A rolled item knows its origin"), Origin))
+	{
+		TestEqual(TEXT("Rolled for the asked level"), Origin->Level, 60);
+		TestEqual(TEXT("... with the preset's seed"), Origin->Seed, 7);
+	}
+	const int32 Faces = LootTestFixture::PowerGridOf(High[1].Manifest)->OpenFaces;
+	TestEqual(TEXT("The same seed gives the same faces on every level"), Faces, LootTestFixture::PowerGridOf(Low[1].Manifest)->OpenFaces);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabPresetStartingItemsTest, "TypicalShooter.BalanceLab.Preset.StartingItems", LootTestFixture::Flags)
+bool FBalanceLabPresetStartingItemsTest::RunTest(const FString& Parameters)
+{
+	using namespace BalanceLabPresetTest;
+	UBalancePreset* Preset = NewObject<UBalancePreset>();
+	TestEqual(TEXT("Health without a character"), Preset->GetPlayerHealth(), 100.f);
+	Preset->Character = LoadClass<ATypicalShooterCharacter>(nullptr, StartingItemsTest::CharacterPath);
+	if (!TestNotNull(TEXT("The player's class"), Preset->Character.Get()))
+	{
+		return false;
+	}
+	TestEqual(TEXT("The character's health"), Preset->GetPlayerHealth(),
+		Preset->Character.GetDefaultObject()->FindComponentByClass<UHealthComponent>()->MaxHealth);
+	TestTrue(TEXT("Its items only when asked for"), Preset->MakeItems(1).IsEmpty());
+
+	Preset->bUseStartingItems = true;
+	const TArray<FStartingInventoryItem> Expected = StartingItemsTest::Get();
+	const TArray<FBalanceSetupItem> Items = Preset->MakeItems(1);
+	TestEqual(TEXT("Every starting item"), Items.Num(), Expected.Num());
+	const FBalanceSetupStats Stats = BalanceSetup::Resolve(Items);
+	TestTrue(TEXT("The starting set shoots, throws and shields"), Stats.Weapon.IsSet() && Stats.Grenade.IsSet() && Stats.Shield.IsSet());
+	TestTrue(TEXT("It has a usable preset"), Preset->FindProblems().Num() == 1); // no fight yet
+
+	Preset->Items = { FixedItem(ReceiverSlots::GetLocation(EReceiverSlot::Grenade)) };
+	const TArray<FBalanceSetupItem> Replaced = Preset->MakeItems(1);
+	TestEqual(TEXT("An own item takes the place of the starting one"), Replaced.Num(), Expected.Num());
+	TestFalse(TEXT("... so there is no grenade"), BalanceSetup::Resolve(Replaced).Grenade.IsSet());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabPresetFightTest, "TypicalShooter.BalanceLab.Preset.Fight", LootTestFixture::Flags)
+bool FBalanceLabPresetFightTest::RunTest(const FString& Parameters)
+{
+	UBalancePreset* Preset = NewObject<UBalancePreset>();
+	FEnemyWaveEntry& Entry = Preset->Waves.AddDefaulted_GetRef().Enemies.AddDefaulted_GetRef();
+	Entry.EnemyClass = AEnemyCharacter::StaticClass();
+	Entry.Count = 3;
+	const FBalanceEncounter Own = Preset->MakeEncounter(20);
+	TestEqual(TEXT("The asked level"), Own.Level, 20);
+	TestTrue(TEXT("The preset's waves"), Own.Waves.Num() == 1 && Own.Waves[0].Enemies.Num() == 1 && Own.Waves[0].Enemies[0].Count == 3);
+
+	ULevelEncounter* Encounter = NewObject<ULevelEncounter>();
+	Encounter->Enemies.AddDefaulted_GetRef().EnemyClass = AEnemyCharacter::StaticClass();
+	Encounter->MinWaves = 4;
+	Encounter->MaxWaves = 4;
+	Preset->Encounter = Encounter;
+	TestEqual(TEXT("An encounter's waves come first"), Preset->MakeEncounter(20).Waves.Num(), 4);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabPresetProblemsTest, "TypicalShooter.BalanceLab.Preset.Problems", LootTestFixture::Flags)
+bool FBalanceLabPresetProblemsTest::RunTest(const FString& Parameters)
+{
+	using namespace BalanceLabPresetTest;
+	UBalancePreset* Preset = NewObject<UBalancePreset>();
+	Preset->Waves.AddDefaulted_GetRef().Enemies.AddDefaulted_GetRef().EnemyClass = AEnemyCharacter::StaticClass();
+	Preset->Items = { FixedItem(FHhAxialCoord(0, 0)), FixedItem(FHhAxialCoord(1, 0)) };
+	TestEqual(TEXT("Nothing wrong"), Preset->FindProblems().Num(), 0);
+	Preset->Items[1].Location = FHhAxialCoord(0, 0);
+	TestEqual(TEXT("Two items in one cell"), Preset->FindProblems().Num(), 1);
+	Preset->Items[1].Location = FHhAxialCoord(3, 0);
+	TestEqual(TEXT("Outside the grid"), Preset->FindProblems().Num(), 1);
+	Preset->Items[1] = FBalancePresetItem();
+	Preset->Items[1].Location = FHhAxialCoord(1, 0);
+	TestEqual(TEXT("An empty item"), Preset->FindProblems().Num(), 1);
+	Preset->Items.SetNum(1);
+	Preset->bUseStartingItems = true;
+	TestEqual(TEXT("Starting items of nobody"), Preset->FindProblems().Num(), 1);
+	Preset->bUseStartingItems = false;
+	Preset->Waves.Reset();
+	TestEqual(TEXT("Nobody to fight"), Preset->FindProblems().Num(), 1);
+	return true;
+}
+
+#endif
