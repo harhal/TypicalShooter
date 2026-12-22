@@ -46,6 +46,9 @@ FBalanceEncounterResult BalanceEncounters::Run(const TConstArrayView<TArray<FBal
 	FRandomStream Random(Seed);
 	FBalanceEncounterResult Result;
 	TArray<float> Damages;
+	double DamageSum = 0.0;
+	double PaidSum = 0.0;
+	double TimeSum = 0.0;
 	for (int32 Index = 0; Index < NumFights; ++Index)
 	{
 		FBalanceFight Fight(Setup, Params, Random);
@@ -59,11 +62,15 @@ FBalanceEncounterResult BalanceEncounters::Run(const TConstArrayView<TArray<FBal
 		}
 		const float Damage = Fight.GetDamage();
 		Damages.Add(Damage);
-		Result.Damage += Damage / NumFights;
-		Result.ClearTime += ClearTime / NumFights;
+		DamageSum += Damage;
+		PaidSum += Fight.GetHealthPaid();
+		TimeSum += ClearTime;
 		Result.ClearedShare += bCleared ? 1.f : 0.f;
 		Result.WinShare += bCleared && Damage < Params.PlayerHealth - KINDA_SMALL_NUMBER ? 1.f : 0.f;
 	}
+	Result.Damage = static_cast<float>(DamageSum / NumFights);
+	Result.HealthPaid = static_cast<float>(PaidSum / NumFights);
+	Result.ClearTime = static_cast<float>(TimeSum / NumFights);
 	Result.ClearedShare /= NumFights;
 	Result.WinShare /= NumFights;
 	Damages.Sort();

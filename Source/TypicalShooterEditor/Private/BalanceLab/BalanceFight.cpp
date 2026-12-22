@@ -17,7 +17,8 @@ FBalanceFight::FBalanceFight(const FBalanceSetupStats& InSetup, const FBalanceEn
 	: Setup(InSetup)
 	, Params(InParams)
 	, Random(InRandom)
-	, Defence(InSetup.Bonuses.Get(ECharacterStat::Armor), InParams.bUseShield ? InSetup.Shield : TOptional<FShieldSnapshot>())
+	, Defence(InSetup.Bonuses.Get(ECharacterStat::Armor), InParams.bUseShield ? InSetup.Shield : TOptional<FShieldSnapshot>(), true)
+	, Power(InSetup.Supply, InParams.PlayerHealth)
 {
 	if (Setup.Weapon.IsSet())
 	{
@@ -46,7 +47,7 @@ bool FBalanceFight::FightWave(const TArray<FBalanceEnemy>& Wave)
 	}
 	while (FindAlive() != INDEX_NONE)
 	{
-		const float NextAction = FMath::Max(GetNextActionTime(), Time);
+		const float NextAction = FMath::Max(FMath::Min(GetNextActionTime(), GetNextSupplyTime()), Time);
 		if (const TOptional<FBalanceHit> Hit = Fire->Step(FMath::Min(NextAction, Params.MaxTime)))
 		{
 			Time = Hit->Time;
@@ -60,8 +61,10 @@ bool FBalanceFight::FightWave(const TArray<FBalanceEnemy>& Wave)
 		else
 		{
 			Time = NextAction;
+			UpdateSupply();
 			Act();
 		}
+		UpdateSupply(); // what was just used or lost
 	}
 	return true;
 }
@@ -70,12 +73,21 @@ void FBalanceFight::Rest(const float Delay)
 {
 	const float End = Time + Delay;
 	Defence.Rest(Time, End);
-	while (const TOptional<FBalanceHit> Hit = Fire->Step(End))
+	while (Time < End)
 	{
-		TakeHit(*Hit);
+		const float Next = FMath::Clamp(GetNextSupplyTime(), Time, End);
+		if (const TOptional<FBalanceHit> Hit = Fire->Step(Next))
+		{
+			Time = Hit->Time;
+			TakeHit(*Hit);
+		}
+		else
+		{
+			Time = Next;
+		}
+		UpdateSupply();
 	}
 	ExplosionTimes.RemoveAll([End](const float Explosion) { return Explosion < End; });
-	Time = End;
 }
 
 void FBalanceFight::TakeHit(const FBalanceHit& Hit)
@@ -88,9 +100,39 @@ void FBalanceFight::TakeHit(const FBalanceHit& Hit)
 
 float FBalanceFight::GetNextActionTime() const
 {
-	const float NextShot = Weapon.IsSet() ? Weapon->GetNextShotTime() : UE_BIG_NUMBER;
+	const float NextShot = Weapon.IsSet() && !bWeaponWaits ? Weapon->GetNextShotTime() : UE_BIG_NUMBER;
+	const float NextThrow = bGrenadeCharged ? GrenadeReady : UE_BIG_NUMBER;
 	const float NextExplosion = ExplosionTimes.IsEmpty() ? UE_BIG_NUMBER : ExplosionTimes[0];
-	return FMath::Min3(NextShot, NextExplosion, GrenadeReady);
+	return FMath::Min3(NextShot, NextExplosion, NextThrow);
+}
+
+float FBalanceFight::GetNextSupplyTime() const
+{
+	// Cooled down already and still uncharged, the grenade waits for a refill.
+	const float GrenadeDue = !bGrenadeCharged && GrenadeReady > Time ? GrenadeReady : UE_BIG_NUMBER;
+	return FMath::Min3(GrenadeDue, Defence.GetNextChangeTime(Time), Power.GetNextRefillTime());
+}
+
+void FBalanceFight::UpdateSupply()
+{
+	Defence.Advance(Time);
+	Power.Update(Time, DamageTaken);
+	// In the order the game charges the slots in.
+	if (bWeaponWaits && Power.TryCharge(EReceiverSlot::Weapon))
+	{
+		bWeaponWaits = false;
+		Weapon->Reload(Time);
+	}
+	if (!bGrenadeCharged && GrenadeReady <= Time)
+	{
+		bGrenadeCharged = Power.TryCharge(EReceiverSlot::Grenade);
+	}
+	if (Defence.NeedsCharge(Time) && Power.TryCharge(EReceiverSlot::Shield))
+	{
+		Defence.Charge(Time);
+		Defence.Advance(Time);
+	}
+	Power.Update(Time, DamageTaken); // the sources just emptied
 }
 
 void FBalanceFight::Act()
@@ -99,11 +141,11 @@ void FBalanceFight::Act()
 	{
 		Explode();
 	}
-	else if (GrenadeReady <= Time)
+	else if (bGrenadeCharged && GrenadeReady <= Time)
 	{
 		ThrowSeries();
 	}
-	else
+	else if (Weapon.IsSet() && !bWeaponWaits && Weapon->GetNextShotTime() <= Time)
 	{
 		Shoot();
 	}
@@ -112,6 +154,7 @@ void FBalanceFight::Act()
 void FBalanceFight::Shoot()
 {
 	Weapon->Fire();
+	bWeaponWaits = Weapon->HasJustEmptied();
 	const int32 Target = FindAlive();
 	const float Base = Setup.Weapon->Stats.Damage.GetTotal();
 	float Dealt = 0.f;
@@ -140,6 +183,7 @@ void FBalanceFight::ThrowSeries()
 	// The cooldown counts from the end of the series (receiver abilities R16).
 	const float Cooldown = CharacterStats::Cooldown(Grenade.Cooldown, Setup.Bonuses.Get(ECharacterStat::GrenadeCooldown));
 	GrenadeReady = Time + FMath::Max(Grenade.GetSeriesDuration() + Cooldown, BalanceFightPrivate::MinGrenadeInterval);
+	bGrenadeCharged = false;
 }
 
 void FBalanceFight::Explode()

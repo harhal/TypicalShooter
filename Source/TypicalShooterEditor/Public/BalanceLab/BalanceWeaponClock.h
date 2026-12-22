@@ -17,6 +17,10 @@ public:
 	float Fire();
 
 	float GetNextShotTime() const { return NextShotTime; }
+	/** The last shot emptied the magazine; Fire has already started the reload. */
+	bool HasJustEmptied() const { return bJustEmptied; }
+	/** Reloads from Time on (a reload that could not start with the last shot). */
+	void Reload(float Time);
 	/** Nothing to shoot at before Time; a reload goes on meanwhile. */
 	void WaitUntil(const float Time) { NextShotTime = FMath::Max(NextShotTime, Time); }
 
@@ -30,4 +34,5 @@ private:
 	float NextShotTime = 0.f;
 	int32 ShotsLeftInBurst;
 	int32 Rounds;
+	bool bJustEmptied = false;
 };

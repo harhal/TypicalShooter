@@ -8,9 +8,10 @@ namespace BalanceDefencePrivate
 	constexpr float MinDuration = 1.f / 60.f;
 }
 
-FBalanceDefence::FBalanceDefence(const float Armor, const TOptional<FShieldSnapshot>& InShield)
+FBalanceDefence::FBalanceDefence(const float Armor, const TOptional<FShieldSnapshot>& InShield, const bool bInPaidRaises)
 	: DamageShare(1.f - CharacterStats::ArmorReduction(Armor))
 	, Shield(InShield)
+	, bPaidRaises(bInPaidRaises)
 {
 }
 
@@ -44,7 +45,7 @@ void FBalanceDefence::Rest(const float From, const float Until)
 
 void FBalanceDefence::Advance(const float Time)
 {
-	while (NextChange <= Time)
+	while (Shield.IsSet() && NextChange <= Time && !NeedsCharge(Time))
 	{
 		if (bUp)
 		{
@@ -63,9 +64,26 @@ void FBalanceDefence::Advance(const float Time)
 	}
 }
 
+bool FBalanceDefence::NeedsCharge(const float Time) const
+{
+	return Shield.IsSet() && !bUp && !bCharged && NextChange <= Time;
+}
+
+void FBalanceDefence::Charge(const float Time)
+{
+	bCharged = true;
+	NextChange = FMath::Max(NextChange, Time);
+}
+
+float FBalanceDefence::GetNextChangeTime(const float Time) const
+{
+	return Shield.IsSet() && !NeedsCharge(Time) ? NextChange : UE_BIG_NUMBER;
+}
+
 void FBalanceDefence::Lower(const float Time)
 {
 	bUp = false;
+	bCharged = !bPaidRaises;
 	// The cooldown starts when the shield goes down (receiver abilities R17).
 	NextChange = Time + FMath::Max(Shield->Cooldown, 0.f);
 }

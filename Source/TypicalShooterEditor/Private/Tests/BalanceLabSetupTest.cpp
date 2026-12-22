@@ -8,6 +8,8 @@
 #include "BalanceLab/BalanceSetup.h"
 #include "PowerGrid/PowerEffectsComponent.h"
 #include "PowerGrid/PowerEffectsFragment.h"
+#include "PowerGrid/PowerResourceFragment.h"
+#include "PowerGrid/ReceiverSlots.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/WeaponStats.h"
 #include "Tests/PowerGridTestFixture.h"
@@ -90,6 +92,15 @@ namespace BalanceLabSetupTest
 		Test.TestEqual(*Label(TEXT("weapon works")), Stats.Weapon.IsSet(), Holder.Grid->GetActiveReceiver(EReceiverSlot::Weapon) != nullptr);
 		Test.TestEqual(*Label(TEXT("grenade works")), Stats.Grenade.IsSet(), Holder.Grid->GetActiveReceiver(EReceiverSlot::Grenade) != nullptr);
 		Test.TestEqual(*Label(TEXT("shield works")), Stats.Shield.IsSet(), Holder.Grid->GetActiveReceiver(EReceiverSlot::Shield) != nullptr);
+		for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
+		{
+			const UInventoryItem* Active = Holder.Grid->GetActiveReceiver(Slot);
+			const FBalanceSupply::FReceiver* Supply = Stats.Supply.Receivers.Find(Slot);
+			if (Test.TestEqual(*Label(TEXT("receiver has a supply")), Supply != nullptr, Active != nullptr) && Supply)
+			{
+				Test.TestEqual(*Label(TEXT("sources feeding it")), Supply->Sources.Num(), Holder.Grid->GetFeedingSources(Active).Num());
+			}
+		}
 		if (Stats.Weapon.IsSet())
 		{
 			const FAttackStats Expected = WeaponStats::Read(*Holder.Asc, EAttackSlot::Primary);
@@ -130,6 +141,26 @@ bool FBalanceLabSetupMatchesCharacterTest::RunTest(const FString& Parameters)
 		Fed += Stats.Bonuses.Get(ECharacterStat::WeaponDamage) == 50.f && Stats.Bonuses.Get(ECharacterStat::FireRate) == 0.f ? 1 : 0;
 	}
 	TestEqual(TEXT("Rotations that feed the amplifier"), Fed, 1);
+
+	FBalanceSetupItem Converter = Source(2);
+	Power(Converter.Manifest).Source.Capacity = 4;
+	auto Resource = [](const EPowerResourceKind Kind)
+	{
+		FPowerResource_ItemFragment Fragment;
+		Fragment.Kind = Kind;
+		FBalanceSetupItem Item;
+		Item.Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FPowerResource_ItemFragment>(Fragment));
+		return Item;
+	};
+	const FBalanceSupply Supply = BalanceSetup::Resolve({ Converter, Weapon, Resource(EPowerResourceKind::Battery),
+		Resource(EPowerResourceKind::Battery), Resource(EPowerResourceKind::Soul) }).Supply;
+	TestEqual(TEXT("Batteries"), Supply.NumBatteries, 2);
+	TestEqual(TEXT("Souls"), Supply.NumSouls, 1);
+	if (TestEqual(TEXT("Sources"), Supply.Sources.Num(), 1) && TestTrue(TEXT("The weapon is fed"), Supply.Receivers.Contains(S::Weapon)))
+	{
+		TestEqual(TEXT("Capacity of the source"), Supply.Sources[0].Capacity, 4);
+		TestEqual(TEXT("Power the weapon needs"), Supply.Receivers[S::Weapon].RequiredPower, 2);
+	}
 	return true;
 }
 

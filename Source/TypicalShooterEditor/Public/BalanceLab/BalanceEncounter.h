@@ -41,6 +41,8 @@ struct FBalanceEncounterResult
 	float Damage = 0.f;
 	/** 1 fight of 10 costs this much or more. */
 	float DamageWorst10Percent = 0.f;
+	/** Part of Damage taken by the setup's own pain converters. */
+	float HealthPaid = 0.f;
 	float ClearTime = 0.f;
 	/** Share of fights in which the player outlives every wave, 0-1. */
 	float WinShare = 0.f;

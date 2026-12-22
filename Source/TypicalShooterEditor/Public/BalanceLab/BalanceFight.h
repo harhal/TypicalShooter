@@ -5,6 +5,7 @@
 
 #include "BalanceLab/BalanceDefence.h"
 #include "BalanceLab/BalanceEnemyFire.h"
+#include "BalanceLab/BalancePower.h"
 #include "BalanceLab/BalanceWeaponClock.h"
 #include "CoreMinimal.h"
 
@@ -26,10 +27,17 @@ public:
 	float GetTime() const { return Time; }
 	/** Health lost so far. */
 	float GetDamage() const { return DamageTaken; }
+	/** Part of it taken by the setup's pain converters. */
+	float GetHealthPaid() const { return Power.GetHealthPaid(); }
 
 private:
 	void TakeHit(const FBalanceHit& Hit);
+	/** The soonest shot, throw or explosion. */
 	float GetNextActionTime() const;
+	/** The soonest moment a receiver may get its charge or the shield changes. */
+	float GetNextSupplyTime() const;
+	/** Refills the sources and charges the receivers that are due now. */
+	void UpdateSupply();
 	/** Does one thing the player has due now. */
 	void Act();
 	void Shoot();
@@ -44,10 +52,15 @@ private:
 	const FBalanceEncounterParams& Params;
 	FRandomStream& Random;
 	FBalanceDefence Defence;
+	FBalancePower Power;
 	TOptional<FBalanceWeaponClock> Weapon;
+	/** The magazine is empty and its reload is not paid. */
+	bool bWeaponWaits = false;
 	/** Of one explosion, without a crit. */
 	float GrenadeDamage = 0.f;
+	/** End of the cooldown. */
 	float GrenadeReady = UE_BIG_NUMBER;
+	bool bGrenadeCharged = true;
 	/** Of the thrown grenades, soonest first. */
 	TArray<float> ExplosionTimes;
 

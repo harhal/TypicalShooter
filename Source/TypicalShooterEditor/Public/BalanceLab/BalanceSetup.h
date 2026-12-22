@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "BalanceLab/BalancePower.h"
 #include "CoreMinimal.h"
 #include "Grenade/GrenadeTypes.h"
 #include "HhAxialCoord.h"
@@ -41,6 +42,8 @@ struct TYPICALSHOOTEREDITOR_API FBalanceSetupStats
 	TOptional<FGrenadeParams> Grenade;
 	TOptional<FShieldSnapshot> Shield;
 	FCharacterStatValues Bonuses;
+	/** What the uses of the receivers cost. */
+	FBalanceSupply Supply;
 	/** A reached step applies a gameplay effect the lab does not count (R2, assumptions). */
 	bool bHasUncountedEffects = false;
 };

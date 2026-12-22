@@ -30,15 +30,21 @@ float FBalanceWeaponClock::Fire()
 	{
 		ShotsLeftInBurst = ShotsPerBurst;
 	}
-	if (Rounds <= 0)
+	bJustEmptied = Rounds <= 0;
+	if (bJustEmptied)
 	{
-		// The reload starts with the last shot; one longer than the pause cuts the burst: a new one starts after it.
-		Rounds = MagazineSize;
-		if (Time + ReloadTime > NextShotTime)
-		{
-			NextShotTime = Time + ReloadTime;
-			ShotsLeftInBurst = ShotsPerBurst;
-		}
+		Reload(Time); // starts with the last shot
 	}
 	return Time;
+}
+
+void FBalanceWeaponClock::Reload(const float Time)
+{
+	Rounds = MagazineSize;
+	// A reload longer than the pause cuts the burst: a new one starts after it.
+	if (Time + ReloadTime > NextShotTime)
+	{
+		NextShotTime = Time + ReloadTime;
+		ShotsLeftInBurst = ShotsPerBurst;
+	}
 }

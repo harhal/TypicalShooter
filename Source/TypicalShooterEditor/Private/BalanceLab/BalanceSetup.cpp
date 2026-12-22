@@ -3,6 +3,7 @@
 #include "PowerGrid/PowerEffectsFragment.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/PowerGridSolver.h"
+#include "PowerGrid/PowerResourceFragment.h"
 #include "PowerGrid/ReceiverSlots.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
@@ -24,8 +25,8 @@ namespace BalanceSetupPrivate
 	struct FItemPower
 	{
 		int32 Power = 0;
-		/** Sources with charges among those feeding it. */
-		int32 NumChargedSources = 0;
+		/** Indices in Items of the sources feeding it. */
+		TArray<int32> Sources;
 	};
 
 	/** Parallel to Items; nothing for items outside the power grid. */
@@ -54,8 +55,7 @@ namespace BalanceSetupPrivate
 			ItemPower.Power = Solution.Nodes[Node].Power;
 			for (const int32 Source : Solution.Nodes[Node].Sources)
 			{
-				const FPowerGrid_ItemFragment* Fragment = Items[NodeItems[Source]].Manifest.GetFragmentOfType<FPowerGrid_ItemFragment>();
-				ItemPower.NumChargedSources += Fragment->Source.UsesCharge() ? 1 : 0;
+				ItemPower.Sources.Add(NodeItems[Source]);
 			}
 		}
 		return Power;
@@ -95,6 +95,40 @@ namespace BalanceSetupPrivate
 		return Slot == Fragment->Receiver.Type && Power >= Fragment->Receiver.RequiredPower ? &Fragment->Receiver : nullptr;
 	}
 
+	/** The setup's sources and what they refill from; SupplySources = item index -> index in the supply. */
+	FBalanceSupply MakeSupply(const TConstArrayView<FBalanceSetupItem> Items, TMap<int32, int32>& SupplySources)
+	{
+		FBalanceSupply Supply;
+		for (int32 Index = 0; Index < Items.Num(); ++Index)
+		{
+			const FPowerGrid_ItemFragment* Power = Items[Index].Manifest.GetFragmentOfType<FPowerGrid_ItemFragment>();
+			if (Power && Power->ItemType == EPowerItemType::Source)
+			{
+				SupplySources.Add(Index, Supply.Sources.Add(Power->Source));
+			}
+			if (const FPowerResource_ItemFragment* Resource = Items[Index].Manifest.GetFragmentOfType<FPowerResource_ItemFragment>())
+			{
+				++(Resource->Kind == EPowerResourceKind::Battery ? Supply.NumBatteries : Supply.NumSouls);
+			}
+		}
+		return Supply;
+	}
+
+	/** Lets the sources of Power pay for Receiver; returns how many of them have charges. */
+	int32 AddReceiver(FBalanceSupply& Supply, const FPowerReceiverParams& Receiver, const FItemPower& Power, const TMap<int32, int32>& SupplySources)
+	{
+		FBalanceSupply::FReceiver& Entry = Supply.Receivers.Add(Receiver.Type);
+		Entry.RequiredPower = Receiver.RequiredPower;
+		int32 NumCharged = 0;
+		for (const int32 Item : Power.Sources)
+		{
+			const int32 Source = SupplySources[Item];
+			Entry.Sources.Add(Source);
+			NumCharged += Supply.Sources[Source].UsesCharge() ? 1 : 0;
+		}
+		return NumCharged;
+	}
+
 	FBalanceWeapon MakeWeapon(const FPowerReceiverParams& Receiver, const FCharacterStatValues& Bonuses)
 	{
 		FBalanceWeapon Weapon;
@@ -113,6 +147,8 @@ FBalanceSetupStats BalanceSetup::Resolve(const TConstArrayView<FBalanceSetupItem
 	using namespace BalanceSetupPrivate;
 	FBalanceSetupStats Stats;
 	const TArray<FItemPower> Power = SolvePower(Items);
+	TMap<int32, int32> SupplySources;
+	Stats.Supply = MakeSupply(Items, SupplySources);
 	for (int32 Index = 0; Index < Items.Num(); ++Index)
 	{
 		AddReachedSteps(Items[Index], Power[Index].Power, Stats);
@@ -125,11 +161,12 @@ FBalanceSetupStats BalanceSetup::Resolve(const TConstArrayView<FBalanceSetupItem
 		{
 			continue;
 		}
+		const int32 NumChargedSources = AddReceiver(Stats.Supply, *Receiver, Power[Index], SupplySources);
 		switch (Receiver->Type)
 		{
 		case EReceiverSlot::Weapon:
 			Stats.Weapon = MakeWeapon(*Receiver, Stats.Bonuses);
-			Stats.Weapon->NumChargedSources = Power[Index].NumChargedSources;
+			Stats.Weapon->NumChargedSources = NumChargedSources;
 			break;
 		case EReceiverSlot::Grenade:
 			Stats.Grenade = Receiver->Grenade;
