@@ -90,6 +90,8 @@
 - `BalanceSetup::Resolve(предметы)` → `FBalanceSetupStats`: работающие оружие / граната / щит и сумма бонусов. Источники
   считаются заряженными. Формулы общие с игрой: `FCharacterStatValues` (бонусы без GAS) принимают `WeaponStats::Apply`,
   `GrenadeStats::MakeSnapshot`, `FShieldSnapshot::Make`; параметры атаки — `UAttackAttributeSet::ResolveStats`.
+- `BalanceEnemies::Resolve(класс, уровень)` — здоровье и множитель головы из значений класса. `BalanceKill::GetShots` —
+  выстрелы до убийства: криты бросаются на каждую дробину той же функцией, что в игре, 4000 убийств с постоянным seed.
 - Циклы особых атак (R12) описываются в расчёте заново по параметрам классов; их сверяют тесты с настоящими врагами.
 
 ## Находки прототипа (2026-12-22)
@@ -108,7 +110,7 @@
 ## План итераций
 - [x] 1. Рост параметров противника с уровнем в общем коде (`UEnemyLevelSettings::GetAttackMultiplier`) — тест: `TypicalShooter.Run.Enemies.AttackMultiplier`
 - [x] 2. Итог сетапа: питание, слоты, бонусы — тест: `TypicalShooter.BalanceLab.Setup.MatchesCharacter`
-- [ ] 3. Выстрелы до убийства: корпус / голова / криты / дробины — `BalanceLab.Kill.*`
+- [x] 3. Выстрелы до убийства: корпус / голова / криты / дробины — `BalanceLab.Kill.*`
 - [ ] 4. Время до убийства, перезарядки, заряды, граната — `BalanceLab.KillTime.*`
 - [ ] 5. Гибель игрока от n стрелков: жетоны, броня, щит — `BalanceLab.Survival.*`
 - [ ] 6. Циклы остальных типов противников — `BalanceLab.Survival.EnemyTypes`

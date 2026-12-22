@@ -24,6 +24,8 @@ struct FBalanceSetupItem
 struct FBalanceWeapon
 {
 	FAttackStats Stats;
+	/** Projectiles of one shot: the points of the ability's pattern. */
+	int32 NumProjectiles = 1;
 	int32 MagazineSize = 1;
 	float ReloadTime = 0.f;
 };

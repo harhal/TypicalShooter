@@ -5,6 +5,7 @@
 #include "PowerGrid/PowerGridSolver.h"
 #include "PowerGrid/ReceiverSlots.h"
 #include "Shooting/AttackAttributeSet.h"
+#include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/WeaponStats.h"
 
 namespace BalanceSetupPrivate
@@ -80,6 +81,8 @@ namespace BalanceSetupPrivate
 			return Index != INDEX_NONE ? Receiver.BaseStats[Index].Value : UAttackAttributeSet::GetDefaultValue(Attribute);
 		});
 		WeaponStats::Apply(Weapon.Stats, Bonuses);
+		const TSubclassOf<UAttackGameplayAbility> Attack(*Receiver.Ability);
+		Weapon.NumProjectiles = Attack ? Attack.GetDefaultObject()->Pattern.GetNumProjectiles() : 1;
 		Weapon.MagazineSize = Receiver.MagazineSize;
 		Weapon.ReloadTime = Receiver.ReloadTime;
 		return Weapon;
