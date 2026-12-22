@@ -1,5 +1,7 @@
 #include "Enemies/EnemyLevelSettings.h"
 
+#include "Shooting/AttackTypes.h"
+
 namespace EnemyLevelSettingsDefaults
 {
 	/** Linear from x1 at level 1: health +4 % per level, damage +3 % per level; at level 100 spread x0.4, pause between
@@ -66,6 +68,24 @@ float UEnemyLevelSettings::GetBurstIntervalMultiplier(const int32 Level) const
 float UEnemyLevelSettings::GetMoveSpeedMultiplier(const int32 Level) const
 {
 	return EnemyLevelSettingsDefaults::Eval(MoveSpeedMultiplier, Level);
+}
+
+float UEnemyLevelSettings::GetAttackMultiplier(const EAttackAttribute Attribute, const int32 Level) const
+{
+	if (Attribute >= EAttackAttribute::DamagePhysical && Attribute < EAttackAttribute::Count)
+	{
+		return GetDamageMultiplier(Level);
+	}
+	switch (Attribute)
+	{
+	case EAttackAttribute::SpreadPerShot:
+	case EAttackAttribute::SpreadMax:
+		return GetSpreadMultiplier(Level);
+	case EAttackAttribute::BurstInterval:
+		return GetBurstIntervalMultiplier(Level);
+	default:
+		return 1.f;
+	}
 }
 
 int32 UEnemyLevelSettings::GetTokenBonus(const int32 Level) const

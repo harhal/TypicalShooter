@@ -10,6 +10,7 @@
 #include "ShieldTypes.generated.h"
 
 class UAbilitySystemComponent;
+struct FCharacterStatValues;
 
 /** What a raised shield does with a hit. */
 USTRUCT(BlueprintType)
@@ -79,5 +80,6 @@ struct TYPICALSHOOTER_API FShieldSnapshot
 	TInstancedStruct<FReceiverCurse> Curse;
 
 	/** Shield Strength scales the capacity, Shield Duration the duration, Shield Cooldown shortens the cooldown. */
+	static FShieldSnapshot Make(const FShieldParams& Params, const FCharacterStatValues& Bonuses);
 	static FShieldSnapshot Make(const FShieldParams& Params, const UAbilitySystemComponent& Owner);
 };

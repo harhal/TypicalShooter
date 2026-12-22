@@ -65,6 +65,23 @@ bool FRunEnemiesHealthDamageTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunEnemiesAttackMultiplierTest, "TypicalShooter.Run.Enemies.AttackMultiplier", ShootingTest::Flags)
+bool FRunEnemiesAttackMultiplierTest::RunTest(const FString& Parameters)
+{
+	using namespace RunEnemiesTest;
+	const ShootingTest::FWorldFixture F(true);
+	EnemiesTest::SpawnFloor(F);
+	const UEnemyLevelSettings* Settings = GetDefault<UEnemyLevelSettings>();
+	const AEnemyCharacter* Base = SpawnAtLevel(F, FVector::ZeroVector, 1);
+	const AEnemyCharacter* Strong = SpawnAtLevel(F, FVector(500.f, 0.f, 0.f), 50);
+	for (const FAttackStatBonus& BaseStat : Base->AttackStats)
+	{
+		TestEqual(*FString::Printf(TEXT("%s of a spawned enemy = base x multiplier"), *UEnum::GetValueAsString(BaseStat.Attribute)),
+			Stat(Strong, BaseStat.Attribute), Stat(Base, BaseStat.Attribute) * Settings->GetAttackMultiplier(BaseStat.Attribute, 50), 0.01f);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunEnemiesBehaviorTest, "TypicalShooter.Run.Enemies.BehaviorScale", ShootingTest::Flags)
 bool FRunEnemiesBehaviorTest::RunTest(const FString& Parameters)
 {

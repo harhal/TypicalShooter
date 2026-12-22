@@ -35,6 +35,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "1", Units = "CentimetersPerSecond"))
 	float LungeSpeed = 1500.f;
 
+	/** Even a lunge at a target right in front lasts this long, seconds. */
+	static constexpr float MinLungeTime = 0.05f;
+
 	/** The lunge never lasts longer, seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0.05"))
 	float MaxLungeTime = 0.5f;

@@ -1,3 +1,4 @@
+using System.IO;
 using UnrealBuildTool;
 
 public class TypicalShooterEditor : ModuleRules
@@ -20,7 +21,12 @@ public class TypicalShooterEditor : ModuleRules
 			"AssetTools",
 			"AssetRegistry",
 			"TypicalShooter",
+			"GameplayAbilities",
+			"GameplayTags",
 			"HarhalHexagonalGrid"
 		});
+
+		// Test fixtures of the game module (Tests/*Fixture.h).
+		PrivateIncludePaths.Add(Path.GetFullPath(Path.Combine(ModuleDirectory, "../TypicalShooter/Private")));
 	}
 }

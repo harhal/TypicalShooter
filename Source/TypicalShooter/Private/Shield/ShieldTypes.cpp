@@ -20,12 +20,17 @@ FShieldParams::FShieldParams()
 	Behavior = TInstancedStruct<FShieldBehavior>::Make<FBlockShieldBehavior>();
 }
 
-FShieldSnapshot FShieldSnapshot::Make(const FShieldParams& Params, const UAbilitySystemComponent& Owner)
+FShieldSnapshot FShieldSnapshot::Make(const FShieldParams& Params, const FCharacterStatValues& Bonuses)
 {
 	FShieldSnapshot Snapshot;
-	Snapshot.Capacity = CharacterStats::Scale(Params.Capacity, CharacterStats::Get(Owner, ECharacterStat::ShieldStrength));
-	Snapshot.Duration = CharacterStats::Scale(Params.Duration, CharacterStats::Get(Owner, ECharacterStat::ShieldDuration));
-	Snapshot.Cooldown = CharacterStats::Cooldown(Params.Cooldown, CharacterStats::Get(Owner, ECharacterStat::ShieldCooldown));
+	Snapshot.Capacity = CharacterStats::Scale(Params.Capacity, Bonuses.Get(ECharacterStat::ShieldStrength));
+	Snapshot.Duration = CharacterStats::Scale(Params.Duration, Bonuses.Get(ECharacterStat::ShieldDuration));
+	Snapshot.Cooldown = CharacterStats::Cooldown(Params.Cooldown, Bonuses.Get(ECharacterStat::ShieldCooldown));
 	Snapshot.Behavior = Params.Behavior;
 	return Snapshot;
+}
+
+FShieldSnapshot FShieldSnapshot::Make(const FShieldParams& Params, const UAbilitySystemComponent& Owner)
+{
+	return Make(Params, CharacterStats::Read(Owner));
 }

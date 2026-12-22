@@ -33,6 +33,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (ClampMin = "0"))
 	float ChannelDamagePerSecond = 4.f;
 
+	/** The channel's damage to the player is dealt in steps this many seconds apart. */
+	static constexpr float DamageInterval = 0.25f;
+
 	/** Damage taken during one channel that breaks it, at level 1 (scaled like the enemy's health). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (ClampMin = "0"))
 	float ChannelBreakDamage = 20.f;

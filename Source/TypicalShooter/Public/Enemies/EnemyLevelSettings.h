@@ -7,6 +7,8 @@
 #include "Engine/DeveloperSettings.h"
 #include "EnemyLevelSettings.generated.h"
 
+enum class EAttackAttribute : uint8;
+
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Enemy Level"))
 class TYPICALSHOOTER_API UEnemyLevelSettings : public UDeveloperSettings
 {
@@ -27,6 +29,9 @@ public:
 	float GetSpreadMultiplier(int32 Level) const;
 	float GetBurstIntervalMultiplier(int32 Level) const;
 	float GetMoveSpeedMultiplier(int32 Level) const;
+	/** How an attack attribute grows with the enemy's level: damage, spread and the pause between bursts by their curves,
+	 * the rest x1. The game and the balance lab both use it. */
+	float GetAttackMultiplier(EAttackAttribute Attribute, int32 Level) const;
 	/** Attack tokens added to a group whose highest enemy level is Level (rounded curve value, at least 0). */
 	int32 GetTokenBonus(int32 Level) const;
 

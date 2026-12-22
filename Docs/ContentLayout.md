@@ -3,7 +3,7 @@
 Где лежит каждый ассет в `Content/`. Живой документ: обновляется в конце каждой фичи перед PR, вместе с остальной
 документацией (шаг в `.claude/skills/feature-workflow`). Фича, которая ввела раскладку, — [ContentLayout](Features/ContentLayout.md).
 
-_Сверено с контентом: 2026-12-21_
+_Сверено с контентом: 2026-12-22_
 
 ## Правило
 
@@ -12,7 +12,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 ```
 
 - **Домен** — крупная область игры: `Levels`, `Enemies`, `Items`, `UI`, `Characters`, `Weapons`, `Input`, `Framework`,
-  `Prototyping`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
+  `Prototyping`, `Balance`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
 - **Тип** — вид ассета. В `Levels` его задаёт префикс имени (`ContentLayout::GetLevelsType`), так что генераторы
   знают только место (ярус / биом / комнату) и имя; в остальных доменах — таблицы ниже.
 - Ассет вне комнат и биомов лежит в `Common/Common/Common` (`ContentLayout::GetSharedFolder / GetSharedPath`); уровни
@@ -91,6 +91,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Blueprints` | `BPI_TouchInterface` |
 | `Framework` | `Blueprints` | `BP_FirstPersonGameMode`, `BP_FirstPersonPlayerController` |
 | `Prototyping` | `Meshes` / `Materials` / `Textures` | шаблонные `SM_Cube` / `SM_Ramp`…, сетка `M_PrototypeGrid`, `MI_PrototypeGrid_*` (серые коробки) |
+| `Balance` | `Presets` | `DA_Preset_*` — сетапы лаборатории баланса, только для редактора |
 | `ThirdParty` | `PA_UrbanCity/<Materials|StaticMeshes|Textures>` | используемая часть пака (`SourceArt/PackSubset`) |
 
 `Collections` и `Developers` — служебные папки редактора, вне правила.

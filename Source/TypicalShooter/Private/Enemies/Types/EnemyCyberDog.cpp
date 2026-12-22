@@ -213,7 +213,7 @@ void AEnemyCyberDog::StartLunge()
 	LungeDirection = ToGoal.IsNearlyZero() ? GetActorForwardVector() : ToGoal.GetSafeNormal();
 	SetActorRotation(LungeDirection.Rotation());
 	const float Length = FMath::Max(ToGoal.Size() - EnemyCyberDogTuning::LungeStopFraction * BiteReach, 0.f);
-	StateEnd = Now() + FMath::Clamp(Length / LungeSpeed, 0.05f, MaxLungeTime);
+	StateEnd = Now() + FMath::Clamp(Length / LungeSpeed, MinLungeTime, MaxLungeTime);
 	MeleeState = EEnemyMeleeState::Lunge;
 	GetCharacterMovement()->SetMovementMode(MOVE_Flying); // no friction or gravity: a straight dash at full speed
 	GetCharacterMovement()->Velocity = LungeDirection * LungeSpeed;

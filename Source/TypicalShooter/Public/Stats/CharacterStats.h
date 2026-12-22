@@ -8,8 +8,23 @@
 
 class UAbilitySystemComponent;
 
+/** Values of every character stat, detached from an ability system component: what the formulas need. All 0 by default. */
+struct TYPICALSHOOTER_API FCharacterStatValues
+{
+	FCharacterStatValues() { Values.Init(0.f, static_cast<int32>(ECharacterStat::Count)); }
+
+	float Get(const ECharacterStat Stat) const { return Values[static_cast<int32>(Stat)]; }
+	void Add(const ECharacterStat Stat, const float Value) { Values[static_cast<int32>(Stat)] += Value; }
+
+private:
+	TArray<float> Values;
+};
+
 namespace CharacterStats
 {
+	/** Current values of all stats of Asc. */
+	TYPICALSHOOTER_API FCharacterStatValues Read(const UAbilitySystemComponent& Asc);
+
 	/** Current value of Stat; 0 if Asc has no stats set (enemies have no bonuses, R24). */
 	TYPICALSHOOTER_API float Get(const UAbilitySystemComponent& Asc, ECharacterStat Stat);
 

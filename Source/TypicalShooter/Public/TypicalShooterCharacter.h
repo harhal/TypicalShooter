@@ -227,6 +227,8 @@ protected:
 
 public:
 
+	const TArray<FStartingInventoryItem>& GetStartingItems() const { return StartingItems; }
+
 	/** Returns the first person mesh **/
 	USkeletalMeshComponent* GetFirstPersonMesh() const { return FirstPersonMesh; }
 

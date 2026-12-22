@@ -18,6 +18,17 @@ namespace CharacterStats
 		return Attribute.IsValid() && Asc.HasAttributeSetForAttribute(Attribute) ? Asc.GetNumericAttribute(Attribute) : 0.f;
 	}
 
+	FCharacterStatValues Read(const UAbilitySystemComponent& Asc)
+	{
+		FCharacterStatValues Values;
+		for (int32 Index = 0; Index < static_cast<int32>(ECharacterStat::Count); ++Index)
+		{
+			const ECharacterStat Stat = static_cast<ECharacterStat>(Index);
+			Values.Add(Stat, Get(Asc, Stat));
+		}
+		return Values;
+	}
+
 	float Scale(const float Base, const float BonusPercent)
 	{
 		return Base * FMath::Max(1.f + BonusPercent / 100.f, 0.f);
