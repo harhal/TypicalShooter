@@ -87,6 +87,9 @@
 - Модуль `TypicalShooterEditor`, папка `BalanceLab/`: расчёт (чистые функции) отдельно от окна (Slate).
 - Рост параметров атаки с уровнем — `UEnemyLevelSettings::GetAttackMultiplier`:
   игра и расчёт берут одно и то же.
+- `BalanceSetup::Resolve(предметы)` → `FBalanceSetupStats`: работающие оружие / граната / щит и сумма бонусов. Источники
+  считаются заряженными. Формулы общие с игрой: `FCharacterStatValues` (бонусы без GAS) принимают `WeaponStats::Apply`,
+  `GrenadeStats::MakeSnapshot`, `FShieldSnapshot::Make`; параметры атаки — `UAttackAttributeSet::ResolveStats`.
 - Циклы особых атак (R12) описываются в расчёте заново по параметрам классов; их сверяют тесты с настоящими врагами.
 
 ## Находки прототипа (2026-12-22)
@@ -104,7 +107,7 @@
 
 ## План итераций
 - [x] 1. Рост параметров противника с уровнем в общем коде (`UEnemyLevelSettings::GetAttackMultiplier`) — тест: `TypicalShooter.Run.Enemies.AttackMultiplier`
-- [ ] 2. Итог сетапа: питание, слоты, бонусы — тест: `TypicalShooter.BalanceLab.Setup.MatchesCharacter`
+- [x] 2. Итог сетапа: питание, слоты, бонусы — тест: `TypicalShooter.BalanceLab.Setup.MatchesCharacter`
 - [ ] 3. Выстрелы до убийства: корпус / голова / криты / дробины — `BalanceLab.Kill.*`
 - [ ] 4. Время до убийства, перезарядки, заряды, граната — `BalanceLab.KillTime.*`
 - [ ] 5. Гибель игрока от n стрелков: жетоны, броня, щит — `BalanceLab.Survival.*`
