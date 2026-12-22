@@ -88,6 +88,12 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
   `ImportHudAssets`, `SourceArt` scripts were removed): never add a committed commandlet / script that creates or rewrites
   assets, never keep a C++ table of what assets "should" contain. A one-off scaffold (copy a map, make similar assets) is
   an uncommitted throwaway. Before removing a C++ default that a blueprint relies on, write the value into the asset.
+- **No constant numbers or strings in C++** (no literals in logic, no `constexpr` / `static const` values, no working values as
+  `UPROPERTY` defaults or in constructors, no asset paths): values live in the object's data asset / blueprint, project-wide
+  ones in Project Settings written to `DefaultGame.ini`; sizes, timings, limits, colours, texts, socket and material parameter
+  names included. A missing required value is caught by `IsDataValid`. Only exceptions: neutral 0 / 1 / -1 / empty, numbers of
+  a mathematical formula itself (half, sqrt(3) of a hex), names the engine wants in code (subobjects, native tags, console
+  commands, `UPROPERTY` meta), log / assert messages, tests. Older code still breaks this: don't copy it; it moves out separately.
 - Prefer C++ for systems; Blueprints for content/tuning.
 - Keep the hex-grid plugin independent of game code (no dependency on `TypicalShooter`).
 
