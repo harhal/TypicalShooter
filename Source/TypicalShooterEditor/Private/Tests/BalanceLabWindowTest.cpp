@@ -19,10 +19,10 @@
 
 namespace BalanceLabWindowTest
 {
-	float GetTotalDamage(const FBalanceLabModel& Model)
+	float GetTotalDamage(const FBalanceLabSetup& Setup)
 	{
 		float Total = 0.f;
-		for (const FBalanceCurvePoint& Point : Model.GetCurve())
+		for (const FBalanceCurvePoint& Point : Setup.Curve)
 		{
 			Total += Point.Result.Damage;
 		}
@@ -77,33 +77,88 @@ bool FBalanceLabWindowAimTest::RunTest(const FString& Parameters)
 	FBalanceLabModel Model;
 	int32 Changes = 0;
 	Model.GetChangedDelegate().AddLambda([&Changes] { ++Changes; });
-	if (!TestTrue(TEXT("There is a curve at once"), Model.GetCurve().Num() > 10))
+	if (!TestTrue(TEXT("There is a curve at once"), Model.GetCurrent().Curve.Num() > 10))
 	{
 		return false;
 	}
-	TestEqual(TEXT("... up to the last level"), Model.GetCurve().Last().X, static_cast<float>(FBalanceLabModel::MaxLevel));
-	if (const FBalanceLimit& Limit = Model.GetLimit(); Limit.Crossing.IsSet())
+	TestEqual(TEXT("... up to the last level"), Model.GetCurrent().Curve.Last().X, static_cast<float>(FBalanceLabModel::MaxLevel));
+	if (const FBalanceLimit& Limit = Model.GetCurrent().Limit; Limit.Crossing.IsSet())
 	{
 		const int32 Held = FMath::FloorToInt32(*Limit.Crossing) - FBalanceLabModel::MinLevel;
-		TestTrue(TEXT("The told level is survived"), Model.GetCurve()[Held].Result.Damage < Model.GetPlayerHealth());
-		TestTrue(TEXT("... the next one is not"), Model.GetCurve()[Held + 1].Result.Damage >= Model.GetPlayerHealth());
+		TestTrue(TEXT("The told level is survived"), Model.GetCurrent().Curve[Held].Result.Damage < Model.GetCurrent().PlayerHealth);
+		TestTrue(TEXT("... the next one is not"), Model.GetCurrent().Curve[Held + 1].Result.Damage >= Model.GetCurrent().PlayerHealth);
 	}
 	Model.SetAccuracy(0.3f);
 	Model.SetHeadShare(0.f);
-	const float Poor = GetTotalDamage(Model);
+	const float Poor = GetTotalDamage(Model.GetCurrent());
 	Model.SetAccuracy(0.8f);
-	const float Accurate = GetTotalDamage(Model);
+	const float Accurate = GetTotalDamage(Model.GetCurrent());
 	const double Start = FPlatformTime::Seconds();
 	Model.SetHeadShare(0.6f);
 	AddInfo(FString::Printf(TEXT("One recalculation: %.0f ms"), (FPlatformTime::Seconds() - Start) * 1000.0));
 	TestTrue(TEXT("A better aim costs less health"), Accurate < Poor);
-	TestTrue(TEXT("More headshots cost even less"), GetTotalDamage(Model) < Accurate);
+	TestTrue(TEXT("More headshots cost even less"), GetTotalDamage(Model.GetCurrent()) < Accurate);
 	TestEqual(TEXT("Every change recalculates"), Changes, 4);
 	Model.SetHeadShare(0.6f);
 	TestEqual(TEXT("The same value does not"), Changes, 4);
 	Model.SetAccuracy(7.f);
 	TestEqual(TEXT("At most every shot hits"), Model.GetAccuracy(), 1.f);
-	TestFalse(TEXT("The limit is told in words"), Model.GetSummary().IsEmpty());
+	TestFalse(TEXT("The limit is told in words"), Model.GetCurrent().GetSummary().IsEmpty());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabWindowSwitchesTest, "TypicalShooter.BalanceLab.Window.Switches", ShootingTest::Flags)
+bool FBalanceLabWindowSwitchesTest::RunTest(const FString& Parameters)
+{
+	using namespace BalanceLabWindowTest;
+	FBalanceLabModel Model;
+	const float Both = GetTotalDamage(Model.GetCurrent());
+	Model.SetUseGrenade(false);
+	const float WithoutGrenade = GetTotalDamage(Model.GetCurrent());
+	TestTrue(TEXT("Without the grenade the fight costs more"), WithoutGrenade > Both);
+	Model.SetUseShield(false);
+	TestTrue(TEXT("... and without the shield even more"), GetTotalDamage(Model.GetCurrent()) > WithoutGrenade);
+	Model.SetUseGrenade(true);
+	Model.SetUseShield(true);
+	TestEqual(TEXT("Back to the same numbers"), GetTotalDamage(Model.GetCurrent()), Both);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabWindowCompareTest, "TypicalShooter.BalanceLab.Window.Compare", ShootingTest::Flags)
+bool FBalanceLabWindowCompareTest::RunTest(const FString& Parameters)
+{
+	using namespace BalanceLabWindowTest;
+	FBalanceLabModel Model;
+	const float Before = GetTotalDamage(Model.GetCurrent());
+	Model.Remember();
+	if (!TestEqual(TEXT("The setup is remembered"), Model.GetRemembered().Num(), 1))
+	{
+		return false;
+	}
+	Model.SetUseShield(false);
+	TestEqual(TEXT("It stays as it was"), GetTotalDamage(Model.GetRemembered()[0]), Before);
+	TestTrue(TEXT("... while the edited one changes"), GetTotalDamage(Model.GetCurrent()) > Before);
+	Model.SetAccuracy(1.f);
+	TestTrue(TEXT("The aim is common"), GetTotalDamage(Model.GetRemembered()[0]) < Before);
+	Model.GetPreset().Waves.SetNum(1);
+	const float TwoWaves = GetTotalDamage(Model.GetRemembered()[0]);
+	Model.Recalculate();
+	TestTrue(TEXT("... and so is the fight"), GetTotalDamage(Model.GetRemembered()[0]) < TwoWaves);
+
+	Model.GetPreset().Note = FText::FromString(TEXT("Bare"));
+	Model.Remember();
+	TestFalse(TEXT("No more colours"), Model.CanRemember());
+	Model.Remember();
+	if (!TestEqual(TEXT("... so no more setups"), Model.GetRemembered().Num(), 2))
+	{
+		return false;
+	}
+	TestEqual(TEXT("Named by its note"), Model.GetRemembered()[1].Name.ToString(), FString(TEXT("Bare")));
+	const int32 Slot = Model.GetRemembered()[1].Slot;
+	Model.Forget(0);
+	TestEqual(TEXT("The other one keeps its colour"), Model.GetRemembered()[0].Slot, Slot);
+	Model.Remember();
+	TestNotEqual(TEXT("A new one takes the free colour"), Model.GetRemembered()[1].Slot, Slot);
 	return true;
 }
 
@@ -160,6 +215,12 @@ bool FBalanceLabWindowTabTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	TestEqual(TEXT("... with the balance lab"), Tab->GetContent()->GetType(), FName(TEXT("SBalanceLabWindow")));
+	if (!bWasOpen)
+	{
+		FBalanceLabModel& Model = StaticCastSharedRef<SBalanceLabWindow>(Tab->GetContent())->GetModel();
+		Model.Remember();
+		Model.SetUseShield(false);
+	}
 	const TWeakPtr<SDockTab> WeakTab = Tab;
 	if (FApp::CanEverRender())
 	{

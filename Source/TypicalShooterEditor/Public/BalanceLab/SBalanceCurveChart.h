@@ -1,8 +1,9 @@
-// Line chart of the balance lab: damage of a fight by enemy level against the player's health (BalanceLab R0c).
+// Line chart of the balance lab: damage of a fight by enemy level against the player's health, a line per setup
+// (BalanceLab R0c, R0e).
 
 #pragma once
 
-#include "BalanceLab/BalanceCurve.h"
+#include "BalanceLab/BalanceLabModel.h"
 #include "CoreMinimal.h"
 #include "Widgets/SLeafWidget.h"
 
@@ -21,6 +22,12 @@ struct TYPICALSHOOTEREDITOR_API FBalanceChartScale
 	float ToX(float LocalX) const;
 };
 
+namespace BalanceChartColors
+{
+	/** Of a setup's line, by FBalanceLabSetup::Slot. */
+	FLinearColor Get(int32 Slot);
+}
+
 class SBalanceCurveChart : public SLeafWidget
 {
 public:
@@ -28,7 +35,8 @@ public:
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
-	void SetCurve(const TArray<FBalanceCurvePoint>& InCurve, const FBalanceLimit& InLimit, float InPlayerHealth);
+	/** The first one is the edited one: its health line and its limit are labelled. */
+	void SetSetups(TArray<FBalanceLabSetup> InSetups);
 
 	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(480.0, 300.0); }
 	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Culling, FSlateWindowElementList& Out,
@@ -43,9 +51,11 @@ private:
 	void PaintCurve(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
 	void PaintMarks(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
 
-	TArray<FBalanceCurvePoint> Curve;
-	FBalanceLimit Limit;
-	float PlayerHealth = 100.f;
+	/** All curves have the same X. */
+	const TArray<FBalanceCurvePoint>& GetFirstCurve() const;
+	float GetPlayerHealth() const { return Setups.IsEmpty() ? 100.f : Setups[0].PlayerHealth; }
+
+	TArray<FBalanceLabSetup> Setups;
 	/** Point under the mouse. */
 	int32 Hovered = INDEX_NONE;
 };

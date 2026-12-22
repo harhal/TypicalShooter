@@ -52,10 +52,13 @@ struct FBalanceEncounterResult
 
 namespace BalanceEncounters
 {
+	/** The enemies of the encounter at its level, wave by wave. Reads assets: game thread only. */
+	TYPICALSHOOTEREDITOR_API TArray<TArray<FBalanceEnemy>> ResolveWaves(const FBalanceEncounter& Encounter);
+
 	TYPICALSHOOTEREDITOR_API FBalanceEncounterResult Run(const FBalanceEncounter& Encounter, const FBalanceSetupStats& Setup,
 		const FBalanceEncounterParams& Params);
 
-	/** The same with resolved enemies, wave by wave. */
+	/** The same with resolved enemies, wave by wave; may run on any thread. */
 	TYPICALSHOOTEREDITOR_API FBalanceEncounterResult Run(TConstArrayView<TArray<FBalanceEnemy>> Waves, float WaveDelay,
 		const FBalanceSetupStats& Setup, const FBalanceEncounterParams& Params);
 }

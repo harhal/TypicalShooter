@@ -11,7 +11,6 @@ namespace BalanceCurveChartPrivate
 	const FMargin Labels(44.f, 12.f, 16.f, 36.f);
 	/** Higher damage leaves the plot: how far past death does not matter. */
 	constexpr float HealthsShown = 2.5f;
-	const FLinearColor Series = FLinearColor(FColor(0x39, 0x87, 0xE5));
 	const FLinearColor Threshold(0.85f, 0.85f, 0.85f);
 	const FLinearColor Grid(1.f, 1.f, 1.f, 0.08f);
 	const FLinearColor Ink(0.6f, 0.6f, 0.6f);
@@ -37,6 +36,14 @@ namespace BalanceCurveChartPrivate
 	}
 }
 
+FLinearColor BalanceChartColors::Get(const int32 Slot)
+{
+	// Told apart in every pair, also by the colour blind; a fourth one would not be (FBalanceLabModel::MaxSetups).
+	static const FLinearColor Colors[FBalanceLabModel::MaxSetups] = { FLinearColor(FColor(0x33, 0x8C, 0xED)),
+		FLinearColor(FColor(0xE7, 0x66, 0x24)), FLinearColor(FColor(0x00, 0xA8, 0x88)) };
+	return Colors[FMath::Clamp(Slot, 0, FBalanceLabModel::MaxSetups - 1)];
+}
+
 FVector2f FBalanceChartScale::ToLocal(const float X, const float Y) const
 {
 	const float ShareX = (X - MinX) / FMath::Max(MaxX - MinX, UE_KINDA_SMALL_NUMBER);
@@ -54,24 +61,29 @@ void SBalanceCurveChart::Construct(const FArguments& InArgs)
 	SetToolTipText(TAttribute<FText>::CreateSP(this, &SBalanceCurveChart::GetHoverText));
 }
 
-void SBalanceCurveChart::SetCurve(const TArray<FBalanceCurvePoint>& InCurve, const FBalanceLimit& InLimit, const float InPlayerHealth)
+const TArray<FBalanceCurvePoint>& SBalanceCurveChart::GetFirstCurve() const
 {
-	Curve = InCurve;
-	Limit = InLimit;
-	PlayerHealth = InPlayerHealth;
-	Hovered = Curve.IsValidIndex(Hovered) ? Hovered : INDEX_NONE;
+	static const TArray<FBalanceCurvePoint> None;
+	return Setups.IsEmpty() ? None : Setups[0].Curve;
+}
+
+void SBalanceCurveChart::SetSetups(TArray<FBalanceLabSetup> InSetups)
+{
+	Setups = MoveTemp(InSetups);
+	Hovered = GetFirstCurve().IsValidIndex(Hovered) ? Hovered : INDEX_NONE;
 	Invalidate(EInvalidateWidgetReason::Paint);
 }
 
 FBalanceChartScale SBalanceCurveChart::MakeScale(const FVector2f& WidgetSize) const
 {
 	using namespace BalanceCurveChartPrivate;
+	const TArray<FBalanceCurvePoint>& Curve = GetFirstCurve();
 	FBalanceChartScale Scale;
 	Scale.Origin = FVector2f(Labels.Left, Labels.Top);
 	Scale.Size = FVector2f(FMath::Max(WidgetSize.X - Labels.Left - Labels.Right, 1.f), FMath::Max(WidgetSize.Y - Labels.Top - Labels.Bottom, 1.f));
 	Scale.MinX = Curve.IsEmpty() ? 0.f : Curve[0].X;
 	Scale.MaxX = Curve.IsEmpty() ? 1.f : Curve.Last().X;
-	Scale.MaxY = PlayerHealth * HealthsShown;
+	Scale.MaxY = GetPlayerHealth() * HealthsShown;
 	return Scale;
 }
 
@@ -90,7 +102,7 @@ int32 SBalanceCurveChart::OnPaint(const FPaintArgs& Args, const FGeometry& Geome
 void SBalanceCurveChart::PaintAxes(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, const int32 Layer) const
 {
 	using namespace BalanceCurveChartPrivate;
-	const float StepY = PlayerHealth * 0.5f;
+	const float StepY = GetPlayerHealth() * 0.5f;
 	for (int32 Index = 0; Index * StepY <= Scale.MaxY + UE_KINDA_SMALL_NUMBER && StepY > 0.f; ++Index)
 	{
 		const float Y = Index * StepY;
@@ -107,41 +119,60 @@ void SBalanceCurveChart::PaintAxes(const FGeometry& Geometry, const FBalanceChar
 void SBalanceCurveChart::PaintCurve(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, const int32 Layer) const
 {
 	using namespace BalanceCurveChartPrivate;
-	Line(Out, Layer, Geometry, { Scale.ToLocal(Scale.MinX, PlayerHealth), Scale.ToLocal(Scale.MaxX, PlayerHealth) }, Threshold, 1.f);
-	TArray<FVector2f> Points;
-	for (const FBalanceCurvePoint& Point : Curve)
+	const float Health = GetPlayerHealth();
+	Line(Out, Layer, Geometry, { Scale.ToLocal(Scale.MinX, Health), Scale.ToLocal(Scale.MaxX, Health) }, Threshold, 1.f);
+	if (GetFirstCurve().IsValidIndex(Hovered))
 	{
-		Points.Add(Scale.ToLocal(Point.X, Point.Result.Damage));
-	}
-	if (Points.Num() > 1)
-	{
-		Line(Out, Layer, Geometry, Points, Series, 2.f);
-	}
-	if (Curve.IsValidIndex(Hovered))
-	{
-		const float X = Curve[Hovered].X;
+		const float X = GetFirstCurve()[Hovered].X;
 		Line(Out, Layer, Geometry, { Scale.ToLocal(X, 0.f), Scale.ToLocal(X, Scale.MaxY) }, Ink, 1.f);
-		Dot(Out, Layer, Geometry, Points[Hovered], Series);
+	}
+	// The edited setup on top.
+	for (int32 Index = Setups.Num() - 1; Index >= 0; --Index)
+	{
+		const FLinearColor Color = BalanceChartColors::Get(Setups[Index].Slot);
+		TArray<FVector2f> Points;
+		for (const FBalanceCurvePoint& Point : Setups[Index].Curve)
+		{
+			Points.Add(Scale.ToLocal(Point.X, Point.Result.Damage));
+		}
+		if (Points.Num() > 1)
+		{
+			Line(Out, Layer, Geometry, Points, Color, 2.f);
+		}
+		if (Points.IsValidIndex(Hovered))
+		{
+			Dot(Out, Layer, Geometry, Points[Hovered], Color);
+		}
 	}
 }
 
 void SBalanceCurveChart::PaintMarks(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, const int32 Layer) const
 {
 	using namespace BalanceCurveChartPrivate;
-	Text(Out, Layer, Geometry, Scale.ToLocal(Scale.MinX, PlayerHealth) + FVector2f(6.f, -18.f),
-		FText::Format(LOCTEXT("Health", "Player health {0}"), FText::AsNumber(FMath::RoundToInt32(PlayerHealth))), Threshold);
-	if (Limit.Crossing.IsSet())
+	const float Health = GetPlayerHealth();
+	Text(Out, Layer, Geometry, Scale.ToLocal(Scale.MinX, Health) + FVector2f(6.f, -18.f),
+		FText::Format(LOCTEXT("Health", "Player health {0}"), FText::AsNumber(FMath::RoundToInt32(Health))), Threshold);
+	for (int32 Index = Setups.Num() - 1; Index >= 0; --Index)
 	{
-		const FVector2f At = Scale.ToLocal(*Limit.Crossing, PlayerHealth);
-		Dot(Out, Layer, Geometry, At, Threshold);
-		Text(Out, Layer, Geometry, At + FVector2f(8.f, 6.f),
-			FText::Format(LOCTEXT("Crossing", "Level {0}"), FMath::FloorToInt32(*Limit.Crossing)), Threshold);
+		const FBalanceLabSetup& Setup = Setups[Index];
+		if (!Setup.Limit.Crossing.IsSet())
+		{
+			continue;
+		}
+		const FVector2f At = Scale.ToLocal(*Setup.Limit.Crossing, Setup.PlayerHealth);
+		Dot(Out, Layer, Geometry, At, Index == 0 ? Threshold : BalanceChartColors::Get(Setup.Slot));
+		if (Index == 0)
+		{
+			Text(Out, Layer, Geometry, At + FVector2f(8.f, 6.f),
+				FText::Format(LOCTEXT("Crossing", "Level {0}"), FMath::FloorToInt32(*Setup.Limit.Crossing)), Threshold);
+		}
 	}
 }
 
 FReply SBalanceCurveChart::OnMouseMove(const FGeometry& Geometry, const FPointerEvent& Event)
 {
 	const float X = MakeScale(FVector2f(Geometry.GetLocalSize())).ToX(Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition()).X);
+	const TArray<FBalanceCurvePoint>& Curve = GetFirstCurve();
 	int32 Nearest = INDEX_NONE;
 	for (int32 Index = 0; Index < Curve.Num(); ++Index)
 	{
@@ -167,14 +198,19 @@ void SBalanceCurveChart::OnMouseLeave(const FPointerEvent& Event)
 
 FText SBalanceCurveChart::GetHoverText() const
 {
-	if (!Curve.IsValidIndex(Hovered))
+	if (!GetFirstCurve().IsValidIndex(Hovered))
 	{
 		return FText::GetEmpty();
 	}
-	const FBalanceCurvePoint& Point = Curve[Hovered];
-	return FText::Format(LOCTEXT("Hover", "Enemy level {0}\nDamage {1} (1 fight of 10: {2} or more)\nWon {3}\nCleared in {4} s"),
-		FMath::RoundToInt32(Point.X), FMath::RoundToInt32(Point.Result.Damage), FMath::RoundToInt32(Point.Result.DamageWorst10Percent),
-		FText::AsPercent(Point.Result.WinShare), FMath::RoundToInt32(Point.Result.ClearTime));
+	TArray<FText> Lines = { FText::Format(LOCTEXT("HoverLevel", "Enemy level {0}"), FMath::RoundToInt32(GetFirstCurve()[Hovered].X)) };
+	for (const FBalanceLabSetup& Setup : Setups)
+	{
+		const FBalanceEncounterResult& Result = Setup.Curve[Hovered].Result;
+		Lines.Add(FText::Format(LOCTEXT("HoverSetup", "{0}: damage {1} (1 fight of 10: {2} or more), won {3}, cleared in {4} s"), Setup.Name,
+			FMath::RoundToInt32(Result.Damage), FMath::RoundToInt32(Result.DamageWorst10Percent), FText::AsPercent(Result.WinShare),
+			FMath::RoundToInt32(Result.ClearTime)));
+	}
+	return FText::Join(FText::FromString(TEXT("\n")), Lines);
 }
 
 #undef LOCTEXT_NAMESPACE

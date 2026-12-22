@@ -28,15 +28,20 @@ namespace BalanceEncounterPrivate
 	}
 }
 
-FBalanceEncounterResult BalanceEncounters::Run(const FBalanceEncounter& Encounter, const FBalanceSetupStats& Setup,
-	const FBalanceEncounterParams& Params)
+TArray<TArray<FBalanceEnemy>> BalanceEncounters::ResolveWaves(const FBalanceEncounter& Encounter)
 {
 	TArray<TArray<FBalanceEnemy>> Waves;
 	for (const FEnemyWave& Wave : Encounter.Waves)
 	{
 		Waves.Add(BalanceEncounterPrivate::ResolveWave(Wave, Encounter.Level));
 	}
-	return Run(Waves, Encounter.WaveDelay, Setup, Params);
+	return Waves;
+}
+
+FBalanceEncounterResult BalanceEncounters::Run(const FBalanceEncounter& Encounter, const FBalanceSetupStats& Setup,
+	const FBalanceEncounterParams& Params)
+{
+	return Run(ResolveWaves(Encounter), Encounter.WaveDelay, Setup, Params);
 }
 
 FBalanceEncounterResult BalanceEncounters::Run(const TConstArrayView<TArray<FBalanceEnemy>> Waves, const float WaveDelay,

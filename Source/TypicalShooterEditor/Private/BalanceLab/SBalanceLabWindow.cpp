@@ -10,6 +10,9 @@
 #include "Styling/CoreStyle.h"
 #include "ToolMenus.h"
 #include "Widgets/Docking/SDockTab.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Input/SCheckBox.h"
 #include "Widgets/Input/SSlider.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SSplitter.h"
@@ -31,10 +34,14 @@ void SBalanceLabWindow::Construct(const FArguments& InArgs)
 				MakeSlider(LOCTEXT("Accuracy", "Accuracy"), LOCTEXT("AccuracyTip", "Share of the player's projectiles that hit"),
 					&FBalanceLabModel::GetAccuracy, &FBalanceLabModel::SetAccuracy)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 2.f, 8.f, 8.f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 2.f)
 			[
 				MakeSlider(LOCTEXT("Headshots", "Headshots"), LOCTEXT("HeadshotsTip", "Share of those hits that land in the head"),
 					&FBalanceLabModel::GetHeadShare, &FBalanceLabModel::SetHeadShare)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 4.f, 8.f, 8.f)
+			[
+				MakeSwitches()
 			]
 			+ SVerticalBox::Slot().FillHeight(1.f)
 			[
@@ -46,9 +53,9 @@ void SBalanceLabWindow::Construct(const FArguments& InArgs)
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(12.f, 8.f, 12.f, 0.f)
 			[
-				SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).Text_Lambda([this] { return Model.GetSummary(); })
+				SAssignNew(SetupRows, SVerticalBox)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(12.f, 0.f, 12.f, 4.f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(12.f, 4.f)
 			[
 				SNew(STextBlock).ColorAndOpacity(FSlateColor::UseSubduedForeground())
 				.Text(LOCTEXT("ChartTitle", "Damage the player takes in the whole fight, by enemy level"))
@@ -59,8 +66,8 @@ void SBalanceLabWindow::Construct(const FArguments& InArgs)
 			]
 		]
 	];
-	Model.GetChangedDelegate().AddSP(this, &SBalanceLabWindow::ShowCurve);
-	ShowCurve();
+	Model.GetChangedDelegate().AddSP(this, &SBalanceLabWindow::ShowSetups);
+	ShowSetups();
 }
 
 TSharedRef<SWidget> SBalanceLabWindow::MakeSlider(const FText& Name, const FText& ToolTip, float (FBalanceLabModel::*Get)() const,
@@ -88,6 +95,62 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeSlider(const FText& Name, const FText
 		];
 }
 
+TSharedRef<SWidget> SBalanceLabWindow::MakeSwitches()
+{
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+			SNew(SCheckBox)
+			.IsChecked_Lambda([this] { return Model.GetCurrent().bUseGrenade ? ECheckBoxState::Checked : ECheckBoxState::Unchecked; })
+			.OnCheckStateChanged_Lambda([this](const ECheckBoxState State) { Model.SetUseGrenade(State == ECheckBoxState::Checked); })
+			[
+				SNew(STextBlock).Text(LOCTEXT("Grenade", "Grenade"))
+			]
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f)
+		[
+			SNew(SCheckBox)
+			.IsChecked_Lambda([this] { return Model.GetCurrent().bUseShield ? ECheckBoxState::Checked : ECheckBoxState::Unchecked; })
+			.OnCheckStateChanged_Lambda([this](const ECheckBoxState State) { Model.SetUseShield(State == ECheckBoxState::Checked); })
+			[
+				SNew(STextBlock).Text(LOCTEXT("Shield", "Shield"))
+			]
+		]
+		+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right)
+		[
+			SNew(SButton)
+			.Text(LOCTEXT("Remember", "Remember setup"))
+			.ToolTipText(LOCTEXT("RememberTip", "Keeps this setup on the chart to compare the next changes with; named by its Note. The fight and the aim stay common."))
+			.IsEnabled_Lambda([this] { return Model.CanRemember(); })
+			.OnClicked_Lambda([this] { Model.Remember(); return FReply::Handled(); })
+		];
+}
+
+TSharedRef<SWidget> SBalanceLabWindow::MakeSetupRow(const FBalanceLabSetup& Setup, const int32 Remembered)
+{
+	const bool bEdited = Remembered == INDEX_NONE;
+	const FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle(bEdited ? "Bold" : "Regular", bEdited ? 14 : 11);
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
+		[
+			SNew(SBox).WidthOverride(14.f).HeightOverride(4.f)
+			[
+				SNew(SImage).Image(FAppStyle::GetBrush("WhiteBrush")).ColorAndOpacity(BalanceChartColors::Get(Setup.Slot))
+			]
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+			SNew(STextBlock).Font(Font).Text(FText::Format(LOCTEXT("SetupRow", "{0}: {1}"), Setup.Name, Setup.GetSummary()))
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)
+		[
+			SNew(SButton)
+			.Visibility(bEdited ? EVisibility::Collapsed : EVisibility::Visible)
+			.Text(LOCTEXT("Forget", "Remove"))
+			.OnClicked_Lambda([this, Remembered] { Model.Forget(Remembered); return FReply::Handled(); })
+		];
+}
+
 TSharedRef<SWidget> SBalanceLabWindow::MakeDetails()
 {
 	FDetailsViewArgs Args;
@@ -104,9 +167,16 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeDetails()
 	return Details;
 }
 
-void SBalanceLabWindow::ShowCurve()
+void SBalanceLabWindow::ShowSetups()
 {
-	Chart->SetCurve(Model.GetCurve(), Model.GetLimit(), Model.GetPlayerHealth());
+	TArray<FBalanceLabSetup> Setups = { Model.GetCurrent() };
+	Setups.Append(Model.GetRemembered());
+	SetupRows->ClearChildren();
+	for (int32 Index = 0; Index < Setups.Num(); ++Index)
+	{
+		SetupRows->AddSlot().AutoHeight().Padding(0.f, 1.f)[MakeSetupRow(Setups[Index], Index == 0 ? INDEX_NONE : Index - 1)];
+	}
+	Chart->SetSetups(MoveTemp(Setups));
 }
 
 namespace BalanceLabTabPrivate
