@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AssetRegistry/AssetRegistryModule.h"
 #include "BalanceLab/BalancePreset.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
@@ -136,6 +137,28 @@ bool FBalanceLabPresetProblemsTest::RunTest(const FString& Parameters)
 	Preset->bUseStartingItems = false;
 	Preset->Waves.Reset();
 	TestEqual(TEXT("Nobody to fight"), Preset->FindProblems().Num(), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabPresetAssetsTest, "TypicalShooter.BalanceLab.Preset.AssetsAreValid", LootTestFixture::Flags)
+bool FBalanceLabPresetAssetsTest::RunTest(const FString& Parameters)
+{
+	TArray<FAssetData> Assets;
+	FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry").Get().GetAssetsByClass(UBalancePreset::StaticClass()->GetClassPathName(), Assets);
+	TestFalse(TEXT("There are presets"), Assets.IsEmpty());
+	for (const FAssetData& Asset : Assets)
+	{
+		const FString Name = Asset.AssetName.ToString();
+		const UBalancePreset* Preset = Cast<UBalancePreset>(Asset.GetAsset());
+		if (!TestNotNull(*Name, Preset))
+		{
+			continue;
+		}
+		TestTrue(*FString::Printf(TEXT("%s: in the presets' folder"), *Name), Asset.PackagePath.ToString().StartsWith(TEXT("/Game/Balance/Presets/")));
+		TestEqual(*FString::Printf(TEXT("%s: %s"), *Name, *FString::Join(Preset->FindProblems(), TEXT("; "))), Preset->FindProblems().Num(), 0);
+		TestFalse(*FString::Printf(TEXT("%s: its note names it on the chart"), *Name), Preset->Note.IsEmptyOrWhitespace());
+		TestTrue(*FString::Printf(TEXT("%s: has a working weapon"), *Name), BalanceSetup::Resolve(Preset->MakeItems(Preset->LootLevel)).Weapon.IsSet());
+	}
 	return true;
 }
 

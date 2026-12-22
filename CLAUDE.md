@@ -68,7 +68,7 @@ Regenerate IDE project files (`.sln` / `.slnx` are gitignored):
   `/Game/<Domain>/<Type>/<Tier|Common>/<Biome|Common>/<Room|Common>/<Asset>`, the type of a level asset from its name prefix
   (`ContentLayout::GetLevelsType`; code `Public|Private/Content/ContentLayout`). Domains: `Levels` (styles, tile sets, tiles,
   slot objects, prefabs, encounters, biomes, materials, runs, maps), `Enemies`, `Items` (loot, icons), `UI` (widgets, fonts),
-  `Characters` (mannequins, animations, player BP), `Weapons`, `Input`, `Framework` (game mode, controller), `Prototyping`;
+  `Characters` (mannequins, animations, player BP), `Weapons`, `Input`, `Framework` (game mode, controller), `Prototyping`, `Balance` (balance lab presets, editor only);
   shared assets in `<Domain>/<Type>/Common/Common/Common` (`ContentLayout::GetSharedPath`); bought packs in
   `ThirdParty/<Pack>` (doc `Docs/Features/ContentLayout.md`).
   Template variants, unused template weapons / animations and the old inventory UI were removed (`Docs/ContentCleanup.md`).
@@ -521,7 +521,16 @@ feature's doc and updated as they change; finished features are merged into `mai
 - Client input to server-only abilities: GAS never sends the release of an ability inactive on the client;
   `UAttackInputComponent::HandleReleased` sends `ServerSetInputReleased` itself (`Shooting.ClientFire`).
 
-## Current state (as of 2026-12-21)
+- **Balance lab** (module `TypicalShooterEditor`, `BalanceLab/`, doc `Docs/Features/BalanceLab.md`): Tools → Typical Shooter →
+  Balance Lab (console `TypicalShooter.BalanceLab`) predicts fights from the real assets with the game's own formulas: a
+  hypothetical encounter against a setup, where its damage crosses the player's health = the setup's limit; choice of axis /
+  measure, kill table of every enemy, random setups and their spread, CSV into `Saved/BalanceLab`. Pure calculation
+  (`BalanceSetup`, `BalanceKill`, `BalanceSurvival`, `BalanceEncounters`, `BalanceCurves`, `BalanceRandomizer`) → `FBalanceLabModel`
+  (no Slate) → `SBalanceLabWindow`. Setups = `UBalancePreset` assets `/Game/Balance/Presets/…/DA_Preset_*`. A changed attack
+  cycle, shield, grenade or power rule of the game must be changed there too (tests compare them with real actors). Tests
+  `TypicalShooter.BalanceLab.*`.
+
+## Current state (as of 2026-12-22)
 
 Content generators are gone (`Docs/Features/RemoveGenerators.md`, merged into `main`): every asset is edited by hand, tests
 check rules of the assets, input keys and the items the game hands out come from assets, PIE tests play on `Lvl_TestSandbox`.
