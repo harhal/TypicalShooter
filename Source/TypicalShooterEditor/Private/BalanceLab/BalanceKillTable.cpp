@@ -3,6 +3,7 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceSetup.h"
+#include "Engine/Blueprint.h"
 #include "Enemies/EnemyCharacter.h"
 
 namespace BalanceKillTablePrivate
@@ -30,7 +31,10 @@ TArray<TSubclassOf<AEnemyCharacter>> BalanceKillTable::FindEnemyClasses()
 	{
 		if (Name.GetPackageName().ToString().StartsWith(TEXT("/Game/")))
 		{
-			if (UClass* Class = LoadClass<AEnemyCharacter>(nullptr, *Name.ToString()))
+			UClass* Class = LoadClass<AEnemyCharacter>(nullptr, *Name.ToString());
+			const UBlueprint* Blueprint = Class ? Cast<UBlueprint>(Class->ClassGeneratedBy) : nullptr;
+			// A loaded blueprint also has a skeleton class: only the real one counts.
+			if (Blueprint && Blueprint->GeneratedClass == Class)
 			{
 				Classes.Add(Class);
 			}

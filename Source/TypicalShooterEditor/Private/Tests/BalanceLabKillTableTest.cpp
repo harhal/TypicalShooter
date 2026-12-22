@@ -35,6 +35,11 @@ bool FBalanceLabKillTableRowsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	// The model has loaded them all: their skeleton classes are in memory by now.
+	for (const TSubclassOf<AEnemyCharacter>& Class : BalanceKillTable::FindEnemyClasses())
+	{
+		TestFalse(*FString::Printf(TEXT("%s is not a helper class of the editor"), *Class->GetName()), Class->GetName().StartsWith(TEXT("SKEL_")));
+	}
 	for (const FBalanceKillRow& Row : Rows)
 	{
 		TestTrue(*FString::Printf(TEXT("%s dies"), *Row.Enemy.ToString()), Row.Health > 0.f && Row.Body.IsSet() && Row.Head.IsSet() && Row.Grenades.IsSet());

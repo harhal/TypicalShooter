@@ -221,6 +221,7 @@ bool FBalanceLabWindowTabTest::RunTest(const FString& Parameters)
 		FBalanceLabModel& Model = StaticCastSharedRef<SBalanceLabWindow>(Tab->GetContent())->GetModel();
 		Model.Remember();
 		Model.SetUseShield(false);
+		Model.SetShowSpread(true);
 	}
 	const TWeakPtr<SDockTab> WeakTab = Tab;
 	if (FApp::CanEverRender())

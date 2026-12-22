@@ -176,7 +176,7 @@ void SBalanceCurveChart::PaintSpread(const FGeometry& Geometry, const FBalanceCh
 	using namespace BalanceCurveChartPrivate;
 	const TTuple<TOptional<float> FBalanceSpreadPoint::*, FText, float> Lines[] = {
 		{ &FBalanceSpreadPoint::Low, LOCTEXT("SpreadLow", "10%"), 1.f },
-		{ &FBalanceSpreadPoint::Median, LOCTEXT("SpreadMedian", "random setups, median"), 2.f },
+		{ &FBalanceSpreadPoint::Median, LOCTEXT("SpreadMedian", "median"), 2.f },
 		{ &FBalanceSpreadPoint::High, LOCTEXT("SpreadHigh", "90%"), 1.f } };
 	for (const auto& [Member, Label, Width] : Lines)
 	{
