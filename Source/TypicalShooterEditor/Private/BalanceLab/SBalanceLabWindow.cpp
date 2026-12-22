@@ -1,6 +1,9 @@
 #include "BalanceLab/SBalanceLabWindow.h"
 
+#include "BalanceLab/BalanceCsv.h"
 #include "BalanceLab/SBalanceCurveChart.h"
+#include "BalanceLab/SBalanceKillTable.h"
+#include "HAL/PlatformProcess.h"
 #include "IDetailsView.h"
 #include "Modules/ModuleManager.h"
 #include "PropertyEditorModule.h"
@@ -65,6 +68,14 @@ void SBalanceLabWindow::Construct(const FArguments& InArgs)
 			+ SVerticalBox::Slot().FillHeight(1.f).Padding(4.f)
 			[
 				SAssignNew(Chart, SBalanceCurveChart)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(12.f, 8.f, 12.f, 4.f)
+			[
+				MakeTableHeader()
+			]
+			+ SVerticalBox::Slot().AutoHeight().MaxHeight(260.f).Padding(4.f, 0.f, 4.f, 8.f)
+			[
+				SAssignNew(Kills, SBalanceKillTable)
 			]
 		]
 	];
@@ -164,6 +175,45 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeAxisChoice()
 		];
 }
 
+TSharedRef<SWidget> SBalanceLabWindow::MakeTableHeader()
+{
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+			SNew(STextBlock).Text_Lambda([this]
+			{
+				return FText::Format(LOCTEXT("TableTitle", "Current setup against every enemy at level {0}, every shot hitting"), Model.GetPreset().EnemyLevel);
+			})
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f, 4.f, 0.f)
+		[
+			SNew(STextBlock).Text(LOCTEXT("Pellets", "Pellets that hit (0 = all)"))
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+			SNew(SBox).WidthOverride(50.f)
+			[
+				SNew(SSpinBox<int32>).MinValue(0).MaxValue(20)
+				.Value_Lambda([this] { return Model.GetPellets(); })
+				.OnValueChanged_Lambda([this](const int32 Count) { Model.SetPellets(Count); })
+			]
+		]
+		+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right)
+		[
+			SNew(SButton)
+			.Text(LOCTEXT("SaveCsv", "Save CSV"))
+			.ToolTipText(LOCTEXT("SaveCsvTip", "Writes the curves and the table into Saved/BalanceLab and opens the folder"))
+			.OnClicked_Lambda([this]
+			{
+				if (const FString Folder = BalanceCsv::Save(Model); !Folder.IsEmpty())
+				{
+					FPlatformProcess::ExploreFolder(*Folder);
+				}
+				return FReply::Handled();
+			})
+		];
+}
+
 TSharedRef<SWidget> SBalanceLabWindow::MakeSetupRow(const FBalanceLabSetup& Setup, const int32 Remembered)
 {
 	const bool bEdited = Remembered == INDEX_NONE;
@@ -209,6 +259,7 @@ void SBalanceLabWindow::ShowSetups()
 	{
 		SetupRows->AddSlot().AutoHeight().Padding(0.f, 1.f)[MakeSetupRow(Setups[Index], Index == 0 ? INDEX_NONE : Index - 1)];
 	}
+	Kills->SetRows(Model.GetKills());
 	Chart->SetData({ MoveTemp(Setups), BalanceAxes::Get(Model.GetAxis()), Model.GetMeasure() == EBalanceMeasure::Damage });
 }
 

@@ -5,6 +5,7 @@
 
 #include "BalanceLab/BalanceAxis.h"
 #include "BalanceLab/BalanceCurve.h"
+#include "BalanceLab/BalanceKillTable.h"
 #include "BalanceLab/BalancePreset.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "CoreMinimal.h"
@@ -80,7 +81,13 @@ public:
 	const FBalanceLabSetup& GetCurrent() const { return Current; }
 	const TArray<FBalanceLabSetup>& GetRemembered() const { return Remembered; }
 
-	/** The curves are new. */
+	/** Of the edited setup against every enemy class at the preset's enemy level. */
+	const TArray<FBalanceKillRow>& GetKills() const { return Kills; }
+	/** Projectiles of a shot that hit in the table, 0 = all. */
+	void SetPellets(int32 Count);
+	int32 GetPellets() const { return Pellets; }
+
+	/** The curves or the table are new. */
 	FSimpleMulticastDelegate& GetChangedDelegate() { return ChangedDelegate; }
 
 private:
@@ -95,12 +102,14 @@ private:
 	};
 
 	void SetShare(float& Share, float Value);
+	void RunFights();
 	/** Reads assets: game thread only. */
 	FPoint MakePoint(float X) const;
 	TArray<FPoint> MakePoints() const;
 	/** Runs on any thread. */
 	void MeasurePoint(const FPoint& Point, const FBalanceSetupStats& Stats, FBalanceLabSetup& Setup, int32 Index) const;
 	void FinishCurve(FBalanceLabSetup& Setup) const;
+	void UpdateKills();
 
 	FBalanceEncounterParams Params;
 	EBalanceAxis Axis = EBalanceAxis::EnemyLevel;
@@ -108,5 +117,8 @@ private:
 	FBalanceLabSetup Current;
 	TArray<FBalanceLabSetup> Remembered;
 	int32 NumEverRemembered = 0;
+	TArray<TSubclassOf<AEnemyCharacter>> EnemyClasses;
+	TArray<FBalanceKillRow> Kills;
+	int32 Pellets = 0;
 	FSimpleMulticastDelegate ChangedDelegate;
 };

@@ -55,6 +55,7 @@ FBalanceLabModel::FBalanceLabModel()
 	}
 	Current.Name = LOCTEXT("Current", "Current");
 	Current.Preset.Reset(Preset);
+	EnemyClasses = BalanceKillTable::FindEnemyClasses();
 	Recalculate();
 }
 
@@ -64,7 +65,7 @@ void FBalanceLabModel::SetShare(float& Share, const float Value)
 	if (Clamped != Share)
 	{
 		Share = Clamped;
-		Recalculate();
+		RunFights();
 	}
 }
 
@@ -73,7 +74,7 @@ void FBalanceLabModel::SetGrenadeTargets(const int32 Count)
 	if (Count != Params.GrenadeTargets && Count > 0)
 	{
 		Params.GrenadeTargets = Count;
-		Recalculate();
+		RunFights();
 	}
 }
 
@@ -82,7 +83,7 @@ void FBalanceLabModel::SetUseGrenade(const bool bUse)
 	if (bUse != Current.bUseGrenade)
 	{
 		Current.bUseGrenade = bUse;
-		Recalculate();
+		RunFights();
 	}
 }
 
@@ -91,7 +92,7 @@ void FBalanceLabModel::SetUseShield(const bool bUse)
 	if (bUse != Current.bUseShield)
 	{
 		Current.bUseShield = bUse;
-		Recalculate();
+		RunFights();
 	}
 }
 
@@ -100,7 +101,7 @@ void FBalanceLabModel::SetAxis(const EBalanceAxis InAxis)
 	if (InAxis != Axis)
 	{
 		Axis = InAxis;
-		Recalculate();
+		RunFights();
 	}
 }
 
@@ -109,7 +110,7 @@ void FBalanceLabModel::SetMeasure(const EBalanceMeasure InMeasure)
 	if (InMeasure != Measure)
 	{
 		Measure = InMeasure;
-		Recalculate();
+		RunFights();
 	}
 }
 
@@ -182,6 +183,12 @@ TArray<FBalanceLabModel::FPoint> FBalanceLabModel::MakePoints() const
 
 void FBalanceLabModel::Recalculate()
 {
+	UpdateKills();
+	RunFights();
+}
+
+void FBalanceLabModel::RunFights()
+{
 	const TArray<FPoint> Points = MakePoints();
 	TArray<FBalanceLabSetup*> Setups = { &Current };
 	for (FBalanceLabSetup& Setup : Remembered)
@@ -215,6 +222,22 @@ void FBalanceLabModel::Recalculate()
 		FinishCurve(*Setup);
 	}
 	ChangedDelegate.Broadcast();
+}
+
+void FBalanceLabModel::UpdateKills()
+{
+	const UBalancePreset& Preset = *Current.Preset;
+	Kills = BalanceKillTable::Make(EnemyClasses, Preset.EnemyLevel, BalanceSetup::Resolve(Preset.MakeItems(Preset.LootLevel)), Pellets);
+}
+
+void FBalanceLabModel::SetPellets(const int32 Count)
+{
+	if (Count != Pellets)
+	{
+		Pellets = FMath::Max(Count, 0);
+		UpdateKills();
+		ChangedDelegate.Broadcast();
+	}
 }
 
 void FBalanceLabModel::MeasurePoint(const FPoint& Point, const FBalanceSetupStats& Stats, FBalanceLabSetup& Setup, const int32 Index) const

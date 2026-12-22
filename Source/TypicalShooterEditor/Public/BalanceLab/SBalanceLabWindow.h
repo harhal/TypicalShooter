@@ -8,6 +8,7 @@
 #include "Widgets/SCompoundWidget.h"
 
 class SBalanceCurveChart;
+class SBalanceKillTable;
 class SVerticalBox;
 
 class TYPICALSHOOTEREDITOR_API SBalanceLabWindow : public SCompoundWidget
@@ -24,6 +25,7 @@ private:
 	TSharedRef<SWidget> MakeSlider(const FText& Name, const FText& ToolTip, float (FBalanceLabModel::*Get)() const, void (FBalanceLabModel::*Set)(float));
 	TSharedRef<SWidget> MakeSwitches();
 	TSharedRef<SWidget> MakeAxisChoice();
+	TSharedRef<SWidget> MakeTableHeader();
 	TSharedRef<SWidget> MakeDetails();
 	/** The legend: the setup's colour, name and limit; Remembered = its index, INDEX_NONE = the edited one. */
 	TSharedRef<SWidget> MakeSetupRow(const FBalanceLabSetup& Setup, int32 Remembered);
@@ -32,6 +34,7 @@ private:
 	FBalanceLabModel Model;
 	TSharedPtr<SBalanceCurveChart> Chart;
 	TSharedPtr<SVerticalBox> SetupRows;
+	TSharedPtr<SBalanceKillTable> Kills;
 	/** Names of EBalanceAxis / EBalanceMeasure, in enum order. */
 	TArray<TSharedPtr<FString>> AxisNames;
 	TArray<TSharedPtr<FString>> MeasureNames;
