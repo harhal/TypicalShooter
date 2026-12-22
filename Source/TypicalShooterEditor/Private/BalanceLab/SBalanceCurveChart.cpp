@@ -14,6 +14,7 @@ namespace BalanceCurveChartPrivate
 	const FLinearColor Threshold(0.85f, 0.85f, 0.85f);
 	const FLinearColor Grid(1.f, 1.f, 1.f, 0.08f);
 	const FLinearColor Ink(0.6f, 0.6f, 0.6f);
+	const FLinearColor Spread(0.35f, 0.35f, 0.35f);
 
 	void Line(FSlateWindowElementList& Out, const int32 Layer, const FGeometry& Geometry, const TArray<FVector2f>& Points, const FLinearColor& Color,
 		const float Width)
@@ -116,6 +117,10 @@ float SBalanceCurveChart::GetMaxY() const
 			Highest = FMath::Max(Highest, Value.Get(0.f));
 		}
 	}
+	for (const FBalanceSpreadPoint& Point : Data.Spread)
+	{
+		Highest = FMath::Max(Highest, Point.High.Get(0.f));
+	}
 	return Highest > 0.f ? Highest * 1.1f : 1.f;
 }
 
@@ -137,6 +142,7 @@ int32 SBalanceCurveChart::OnPaint(const FPaintArgs& Args, const FGeometry& Geome
 	const FBalanceChartScale Scale = MakeScale(FVector2f(Geometry.GetLocalSize()));
 	PaintAxes(Geometry, Scale, Out, Layer);
 	Out.PushClip(FSlateClippingZone(Geometry.MakeChild(Scale.Size, FSlateLayoutTransform(Scale.Origin))));
+	PaintSpread(Geometry, Scale, Out, Layer + 1);
 	PaintCurves(Geometry, Scale, Out, Layer + 1);
 	Out.PopClip();
 	if (Data.bShowHealth)
@@ -163,6 +169,37 @@ void SBalanceCurveChart::PaintAxes(const FGeometry& Geometry, const FBalanceChar
 		Text(Out, Layer, Geometry, Scale.ToLocal(X, 0.f) + FVector2f(-6.f, 3.f), Data.Axis.Format(X), Ink);
 	}
 	Text(Out, Layer, Geometry, Scale.ToLocal(Scale.MinX, 0.f) + FVector2f(0.f, 18.f), Data.Axis.Name, Ink);
+}
+
+void SBalanceCurveChart::PaintSpread(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, const int32 Layer) const
+{
+	using namespace BalanceCurveChartPrivate;
+	const TTuple<TOptional<float> FBalanceSpreadPoint::*, FText, float> Lines[] = {
+		{ &FBalanceSpreadPoint::Low, LOCTEXT("SpreadLow", "10%"), 1.f },
+		{ &FBalanceSpreadPoint::Median, LOCTEXT("SpreadMedian", "random setups, median"), 2.f },
+		{ &FBalanceSpreadPoint::High, LOCTEXT("SpreadHigh", "90%"), 1.f } };
+	for (const auto& [Member, Label, Width] : Lines)
+	{
+		TArray<TOptional<FVector2f>> Points;
+		// The label goes to the last point inside the plot.
+		TOptional<FVector2f> LabelAt;
+		for (const FBalanceSpreadPoint& Point : Data.Spread)
+		{
+			const TOptional<float>& Value = Point.*Member;
+			Points.Add(Value.IsSet() ? Scale.ToLocal(Point.X, *Value) : TOptional<FVector2f>());
+			if (Value.IsSet() && *Value < Scale.MaxY)
+			{
+				LabelAt = Points.Last();
+			}
+		}
+		Curve(Out, Layer, Geometry, Points, Spread, Width);
+		if (LabelAt.IsSet())
+		{
+			// Right-aligned inside the plot.
+			const float Length = Label.ToString().Len() * 6.5f;
+			Text(Out, Layer, Geometry, *LabelAt + FVector2f(-Length, -16.f), Label, Ink);
+		}
+	}
 }
 
 void SBalanceCurveChart::PaintCurves(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, const int32 Layer) const

@@ -46,6 +46,11 @@ FString BalanceCsv::MakeCurves(const FBalanceLabModel& Model)
 	{
 		Header.Add(Quote(FString::Printf(TEXT("%s: %s"), *Setup->Name.ToString(), *Measure)));
 	}
+	const TArray<FBalanceSpreadPoint>& Spread = Model.GetSpread();
+	if (!Spread.IsEmpty())
+	{
+		Header.Append({ TEXT("Random setups 10%"), TEXT("Random setups median"), TEXT("Random setups 90%") });
+	}
 	FString Csv = Line(Header);
 	for (int32 Point = 0; Point < Setups[0]->Curve.Num(); ++Point)
 	{
@@ -53,6 +58,14 @@ FString BalanceCsv::MakeCurves(const FBalanceLabModel& Model)
 		for (const FBalanceLabSetup* Setup : Setups)
 		{
 			Cells.Add(Number(Setup->Values[Point]));
+		}
+		if (!Spread.IsEmpty())
+		{
+			// Only some points of the axis have a spread.
+			const float X = Setups[0]->Curve[Point].X;
+			const FBalanceSpreadPoint* Random = Spread.FindByPredicate([X](const FBalanceSpreadPoint& Other) { return Other.X == X; });
+			Cells.Append({ Number(Random ? Random->Low : TOptional<float>()), Number(Random ? Random->Median : TOptional<float>()),
+				Number(Random ? Random->High : TOptional<float>()) });
 		}
 		Csv += Line(Cells);
 	}

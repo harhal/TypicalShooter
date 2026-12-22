@@ -26,7 +26,6 @@ private:
 	TSharedRef<SWidget> MakeSwitches();
 	TSharedRef<SWidget> MakeAxisChoice();
 	TSharedRef<SWidget> MakeTableHeader();
-	TSharedRef<SWidget> MakeDetails();
 	/** The legend: the setup's colour, name and limit; Remembered = its index, INDEX_NONE = the edited one. */
 	TSharedRef<SWidget> MakeSetupRow(const FBalanceLabSetup& Setup, int32 Remembered);
 	void ShowSetups();

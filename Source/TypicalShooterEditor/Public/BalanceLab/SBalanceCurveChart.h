@@ -36,6 +36,8 @@ struct FBalanceChartData
 	TArray<FBalanceLabSetup> Setups;
 	FBalanceAxisInfo Axis;
 	bool bShowHealth = true;
+	/** Of random setups, behind the lines. */
+	TArray<FBalanceSpreadPoint> Spread;
 };
 
 class SBalanceCurveChart : public SLeafWidget
@@ -61,6 +63,7 @@ private:
 	FBalanceChartScale MakeScale(const FVector2f& WidgetSize) const;
 	FText GetHoverText() const;
 	void PaintAxes(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
+	void PaintSpread(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
 	void PaintCurves(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
 	void PaintLimits(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
 

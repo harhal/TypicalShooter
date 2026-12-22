@@ -3,10 +3,8 @@
 #include "BalanceLab/BalanceCsv.h"
 #include "BalanceLab/SBalanceCurveChart.h"
 #include "BalanceLab/SBalanceKillTable.h"
+#include "BalanceLab/SBalanceSetupPanel.h"
 #include "HAL/PlatformProcess.h"
-#include "IDetailsView.h"
-#include "Modules/ModuleManager.h"
-#include "PropertyEditorModule.h"
 #include "Styling/AppStyle.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
@@ -51,7 +49,7 @@ void SBalanceLabWindow::Construct(const FArguments& InArgs)
 			]
 			+ SVerticalBox::Slot().FillHeight(1.f)
 			[
-				MakeDetails()
+				SNew(SBalanceSetupPanel, Model)
 			]
 		]
 		+ SSplitter::Slot().Value(0.65f)
@@ -239,17 +237,6 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeSetupRow(const FBalanceLabSetup& Setu
 		];
 }
 
-TSharedRef<SWidget> SBalanceLabWindow::MakeDetails()
-{
-	FDetailsViewArgs Args;
-	Args.bAllowSearch = false;
-	Args.NameAreaSettings = FDetailsViewArgs::HideNameArea;
-	const TSharedRef<IDetailsView> Details = FModuleManager::LoadModuleChecked<FPropertyEditorModule>("PropertyEditor").CreateDetailView(Args);
-	Details->SetObject(&Model.GetPreset());
-	Details->OnFinishedChangingProperties().AddSPLambda(this, [this](const FPropertyChangedEvent&) { Model.Recalculate(); });
-	return Details;
-}
-
 void SBalanceLabWindow::ShowSetups()
 {
 	TArray<FBalanceLabSetup> Setups = { Model.GetCurrent() };
@@ -260,7 +247,7 @@ void SBalanceLabWindow::ShowSetups()
 		SetupRows->AddSlot().AutoHeight().Padding(0.f, 1.f)[MakeSetupRow(Setups[Index], Index == 0 ? INDEX_NONE : Index - 1)];
 	}
 	Kills->SetRows(Model.GetKills());
-	Chart->SetData({ MoveTemp(Setups), BalanceAxes::Get(Model.GetAxis()), Model.GetMeasure() == EBalanceMeasure::Damage });
+	Chart->SetData({ MoveTemp(Setups), BalanceAxes::Get(Model.GetAxis()), Model.GetMeasure() == EBalanceMeasure::Damage, Model.GetSpread() });
 }
 
 #undef LOCTEXT_NAMESPACE

@@ -5,6 +5,7 @@
 #include "BalanceLab/BalanceKill.h"
 #include "BalanceLab/BalanceSurvival.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Loot/LootTable.h"
 #include "TypicalShooterCharacter.h"
 
 #define LOCTEXT_NAMESPACE "BalanceLab"
@@ -14,6 +15,7 @@ namespace BalanceLabModelPrivate
 	/** The first fight on screen; everything in it can be edited. */
 	const TCHAR* CharacterPath = TEXT("/Game/Characters/Blueprints/Common/Common/Common/BP_FirstPersonCharacter.BP_FirstPersonCharacter_C");
 	const TCHAR* EnemyPath = TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C");
+	const TCHAR* LootTablePath = TEXT("/Game/Items/LootTables/Common/Common/Common/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
 	constexpr int32 NumWaves = 2;
 	constexpr int32 EnemiesPerWave = 3;
 	constexpr int32 EnemyLevel = 10;
@@ -55,6 +57,8 @@ FBalanceLabModel::FBalanceLabModel()
 	}
 	Current.Name = LOCTEXT("Current", "Current");
 	Current.Preset.Reset(Preset);
+	Randomizer.Reset(NewObject<UBalanceRandomizerSettings>(GetTransientPackage(), NAME_None, RF_Transactional));
+	Randomizer->LootTable = LoadObject<ULootTable>(nullptr, LootTablePath);
 	EnemyClasses = BalanceKillTable::FindEnemyClasses();
 	Recalculate();
 }
@@ -215,12 +219,15 @@ void FBalanceLabModel::RunFights()
 	{
 		const int32 Setup = Index / Points.Num();
 		const FPoint& Point = Points[Index % Points.Num()];
-		MeasurePoint(Point, StatsByLootLevel[Setup][Point.LootLevel], *Setups[Setup], Index % Points.Num());
+		FBalanceCurvePoint& CurvePoint = Setups[Setup]->Curve[Index % Points.Num()];
+		CurvePoint = { Point.X };
+		Setups[Setup]->Values[Index % Points.Num()] = MeasurePoint(Point, StatsByLootLevel[Setup][Point.LootLevel], *Setups[Setup], CurvePoint.Result);
 	});
 	for (FBalanceLabSetup* Setup : Setups)
 	{
 		FinishCurve(*Setup);
 	}
+	UpdateSpread(Points);
 	ChangedDelegate.Broadcast();
 }
 
@@ -240,25 +247,21 @@ void FBalanceLabModel::SetPellets(const int32 Count)
 	}
 }
 
-void FBalanceLabModel::MeasurePoint(const FPoint& Point, const FBalanceSetupStats& Stats, FBalanceLabSetup& Setup, const int32 Index) const
+TOptional<float> FBalanceLabModel::MeasurePoint(const FPoint& Point, const FBalanceSetupStats& Stats, const FBalanceLabSetup& Setup,
+	FBalanceEncounterResult& Fight) const
 {
-	FBalanceCurvePoint& CurvePoint = Setup.Curve[Index];
-	TOptional<float>& Value = Setup.Values[Index];
-	CurvePoint = { Point.X };
-	Value.Reset();
 	if (Measure == EBalanceMeasure::Damage)
 	{
 		FBalanceEncounterParams FightParams = Point.Params;
 		FightParams.PlayerHealth = Setup.PlayerHealth;
 		FightParams.bUseGrenade = Setup.bUseGrenade;
 		FightParams.bUseShield = Setup.bUseShield;
-		CurvePoint.Result = BalanceEncounters::Run(Point.Waves, Point.WaveDelay, Stats, FightParams);
-		Value = CurvePoint.Result.Damage;
-		return;
+		Fight = BalanceEncounters::Run(Point.Waves, Point.WaveDelay, Stats, FightParams);
+		return Fight.Damage;
 	}
 	if (Point.Waves.IsEmpty() || Point.Waves[0].IsEmpty())
 	{
-		return;
+		return {};
 	}
 	const FBalanceEnemy& Enemy = Point.Waves[0][0];
 	if (Measure == EBalanceMeasure::TimeToDeath)
@@ -267,9 +270,9 @@ void FBalanceLabModel::MeasurePoint(const FPoint& Point, const FBalanceSetupStat
 		SurvivalParams.PlayerHealth = Setup.PlayerHealth;
 		SurvivalParams.EnemyAccuracy = Point.Params.EnemyAccuracy;
 		SurvivalParams.bUseShield = Setup.bUseShield;
-		Value = BalanceSurvival::GetPlayerDeath(Enemy, Point.Waves[0].Num(), Stats, SurvivalParams).Median;
+		return BalanceSurvival::GetPlayerDeath(Enemy, Point.Waves[0].Num(), Stats, SurvivalParams).Median;
 	}
-	else if (Stats.Weapon.IsSet())
+	if (Stats.Weapon.IsSet())
 	{
 		const int32 All = Stats.Weapon->NumProjectiles;
 		const FBalanceShotHits Hits = FBalanceShotHits::Make(*Stats.Weapon, All, Measure == EBalanceMeasure::HeadShotsToKill ? All : 0);
@@ -277,14 +280,15 @@ void FBalanceLabModel::MeasurePoint(const FPoint& Point, const FBalanceSetupStat
 		{
 			if (const TOptional<FBalanceTimeToKill> Time = BalanceKill::GetTime(*Stats.Weapon, Stats.Bonuses, Enemy, Hits))
 			{
-				Value = Time->Average;
+				return Time->Average;
 			}
 		}
 		else if (const TOptional<FBalanceShotsToKill> Shots = BalanceKill::GetShots(*Stats.Weapon, Stats.Bonuses, Enemy, Hits))
 		{
-			Value = Shots->Average;
+			return Shots->Average;
 		}
 	}
+	return {};
 }
 
 void FBalanceLabModel::FinishCurve(FBalanceLabSetup& Setup) const

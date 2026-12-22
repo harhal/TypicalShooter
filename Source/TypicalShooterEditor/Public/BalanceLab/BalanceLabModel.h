@@ -7,6 +7,7 @@
 #include "BalanceLab/BalanceCurve.h"
 #include "BalanceLab/BalanceKillTable.h"
 #include "BalanceLab/BalancePreset.h"
+#include "BalanceLab/BalanceRandomizer.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "CoreMinimal.h"
 #include "UObject/StrongObjectPtr.h"
@@ -32,6 +33,17 @@ struct FBalanceLabSetup
 	FBalanceLimit Limit;
 	/** The limit, or the ends of the curve, in words. */
 	FText Summary;
+};
+
+/** Values of random setups at a point of the axis; unset = never. */
+struct FBalanceSpreadPoint
+{
+	float X = 0.f;
+	/** 1 setup of 10 is below. */
+	TOptional<float> Low;
+	TOptional<float> Median;
+	/** 1 setup of 10 is above. */
+	TOptional<float> High;
 };
 
 class TYPICALSHOOTEREDITOR_API FBalanceLabModel
@@ -72,6 +84,19 @@ public:
 	UBalancePreset& GetPreset() const { return *Current.Preset; }
 	void Recalculate();
 
+	/** Edits a copy of Preset from now on, its fight included. */
+	void LoadPreset(const UBalancePreset& Preset);
+
+	/** How random setups are made; call ResetRandomSetups after editing it. */
+	UBalanceRandomizerSettings& GetRandomizer() const { return *Randomizer; }
+	void ResetRandomSetups();
+	/** Replaces the items of the edited setup by random ones at its loot level, the next ones on every call. */
+	void RollSetup();
+	/** Random setups in the same fight, over a few points of the axis (R24). */
+	void SetShowSpread(bool bShow);
+	bool IsSpreadShown() const { return bShowSpread; }
+	const TArray<FBalanceSpreadPoint>& GetSpread() const { return Spread; }
+
 	/** Keeps the edited setup as it is now to compare with; the fight and the aim stay common. */
 	void Remember();
 	bool CanRemember() const { return Remembered.Num() + 1 < MaxSetups; }
@@ -107,7 +132,10 @@ private:
 	FPoint MakePoint(float X) const;
 	TArray<FPoint> MakePoints() const;
 	/** Runs on any thread. */
-	void MeasurePoint(const FPoint& Point, const FBalanceSetupStats& Stats, FBalanceLabSetup& Setup, int32 Index) const;
+	TOptional<float> MeasurePoint(const FPoint& Point, const FBalanceSetupStats& Stats, const FBalanceLabSetup& Setup, FBalanceEncounterResult& Fight) const;
+	void UpdateSpread(const TArray<FPoint>& Points);
+	/** Makes the random setups of these loot levels that are not made yet. */
+	void MakeRandomSetups(const TArray<int32>& LootLevels);
 	void FinishCurve(FBalanceLabSetup& Setup) const;
 	void UpdateKills();
 
@@ -120,5 +148,10 @@ private:
 	TArray<TSubclassOf<AEnemyCharacter>> EnemyClasses;
 	TArray<FBalanceKillRow> Kills;
 	int32 Pellets = 0;
+	TStrongObjectPtr<UBalanceRandomizerSettings> Randomizer;
+	/** By loot level. */
+	TMap<int32, TArray<FBalanceSetupStats>> RandomSetups;
+	TArray<FBalanceSpreadPoint> Spread;
+	bool bShowSpread = false;
 	FSimpleMulticastDelegate ChangedDelegate;
 };
