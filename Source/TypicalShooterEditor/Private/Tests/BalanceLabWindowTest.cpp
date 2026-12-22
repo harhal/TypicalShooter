@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "BalanceLab/BalanceLabTab.h"
 #include "BalanceLab/SBalanceCurveChart.h"
 #include "BalanceLab/SBalanceLabWindow.h"
 #include "Framework/Application/SlateApplication.h"
@@ -81,10 +82,10 @@ bool FBalanceLabWindowAimTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("... up to the last level"), Model.GetCurrent().Curve.Last().X, static_cast<float>(FBalanceLabModel::MaxLevel));
+	TestEqual(TEXT("... up to the last level"), Model.GetCurrent().Curve.Last().X, BalanceAxes::Get(EBalanceAxis::EnemyLevel).To);
 	if (const FBalanceLimit& Limit = Model.GetCurrent().Limit; Limit.Crossing.IsSet())
 	{
-		const int32 Held = FMath::FloorToInt32(*Limit.Crossing) - FBalanceLabModel::MinLevel;
+		const int32 Held = FMath::FloorToInt32(*Limit.Crossing) - 1;
 		TestTrue(TEXT("The told level is survived"), Model.GetCurrent().Curve[Held].Result.Damage < Model.GetCurrent().PlayerHealth);
 		TestTrue(TEXT("... the next one is not"), Model.GetCurrent().Curve[Held + 1].Result.Damage >= Model.GetCurrent().PlayerHealth);
 	}
@@ -103,7 +104,7 @@ bool FBalanceLabWindowAimTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The same value does not"), Changes, 4);
 	Model.SetAccuracy(7.f);
 	TestEqual(TEXT("At most every shot hits"), Model.GetAccuracy(), 1.f);
-	TestFalse(TEXT("The limit is told in words"), Model.GetCurrent().GetSummary().IsEmpty());
+	TestFalse(TEXT("The limit is told in words"), Model.GetCurrent().Summary.IsEmpty());
 	return true;
 }
 
@@ -169,7 +170,7 @@ bool FBalanceLabWindowSlidersTest::RunTest(const FString& Parameters)
 	Window->SlatePrepass(1.f);
 	TArray<TSharedRef<SSlider>> Sliders;
 	BalanceLabWindowTest::FindSliders(Window, Sliders);
-	if (!TestEqual(TEXT("Accuracy and headshots"), Sliders.Num(), 2))
+	if (!TestEqual(TEXT("Accuracy, headshots, the enemies' accuracy"), Sliders.Num(), 3))
 	{
 		return false;
 	}

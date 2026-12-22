@@ -31,4 +31,7 @@ namespace BalanceCurves
 
 	/** The first crossing. A point where the average fight costs the health or most fights are never cleared is lost. */
 	TYPICALSHOOTEREDITOR_API FBalanceLimit FindLimit(TConstArrayView<FBalanceCurvePoint> Curve, float PlayerHealth);
+
+	/** The same for an axis that makes the fight easier, from its end: lost at the start = lost even at the last point. */
+	TYPICALSHOOTEREDITOR_API FBalanceLimit FindLimitFromEnd(TConstArrayView<FBalanceCurvePoint> Curve, float PlayerHealth);
 }

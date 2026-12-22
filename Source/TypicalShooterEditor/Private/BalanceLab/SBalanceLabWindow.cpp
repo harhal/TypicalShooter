@@ -1,19 +1,17 @@
 #include "BalanceLab/SBalanceLabWindow.h"
 
 #include "BalanceLab/SBalanceCurveChart.h"
-#include "Framework/Docking/TabManager.h"
-#include "HAL/IConsoleManager.h"
 #include "IDetailsView.h"
 #include "Modules/ModuleManager.h"
 #include "PropertyEditorModule.h"
 #include "Styling/AppStyle.h"
 #include "Styling/CoreStyle.h"
-#include "ToolMenus.h"
-#include "Widgets/Docking/SDockTab.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SCheckBox.h"
 #include "Widgets/Input/SSlider.h"
+#include "Widgets/Input/SSpinBox.h"
+#include "Widgets/Input/STextComboBox.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SSplitter.h"
 #include "Widgets/SBoxPanel.h"
@@ -39,6 +37,11 @@ void SBalanceLabWindow::Construct(const FArguments& InArgs)
 				MakeSlider(LOCTEXT("Headshots", "Headshots"), LOCTEXT("HeadshotsTip", "Share of those hits that land in the head"),
 					&FBalanceLabModel::GetHeadShare, &FBalanceLabModel::SetHeadShare)
 			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 2.f)
+			[
+				MakeSlider(LOCTEXT("EnemyAccuracy", "Enemy accuracy"), LOCTEXT("EnemyAccuracyTip", "Share of the enemies' hits that reach the player"),
+					&FBalanceLabModel::GetEnemyAccuracy, &FBalanceLabModel::SetEnemyAccuracy)
+			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 4.f, 8.f, 8.f)
 			[
 				MakeSwitches()
@@ -57,8 +60,7 @@ void SBalanceLabWindow::Construct(const FArguments& InArgs)
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(12.f, 4.f)
 			[
-				SNew(STextBlock).ColorAndOpacity(FSlateColor::UseSubduedForeground())
-				.Text(LOCTEXT("ChartTitle", "Damage the player takes in the whole fight, by enemy level"))
+				MakeAxisChoice()
 			]
 			+ SVerticalBox::Slot().FillHeight(1.f).Padding(4.f)
 			[
@@ -77,7 +79,7 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeSlider(const FText& Name, const FText
 		.ToolTipText(ToolTip)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(80.f)[SNew(STextBlock).Text(Name)]
+			SNew(SBox).WidthOverride(100.f)[SNew(STextBlock).Text(Name)]
 		]
 		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(4.f, 0.f)
 		[
@@ -107,6 +109,15 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeSwitches()
 				SNew(STextBlock).Text(LOCTEXT("Grenade", "Grenade"))
 			]
 		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)
+		[
+			SNew(SBox).WidthOverride(50.f).ToolTipText(LOCTEXT("GrenadeTargetsTip", "Enemies one grenade catches"))
+			[
+				SNew(SSpinBox<int32>).MinValue(1).MaxValue(12)
+				.Value_Lambda([this] { return Model.GetGrenadeTargets(); })
+				.OnValueChanged_Lambda([this](const int32 Count) { Model.SetGrenadeTargets(Count); })
+			]
+		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f)
 		[
 			SNew(SCheckBox)
@@ -126,6 +137,33 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeSwitches()
 		];
 }
 
+TSharedRef<SWidget> SBalanceLabWindow::MakeAxisChoice()
+{
+	for (int32 Index = 0; Index < static_cast<int32>(EBalanceAxis::Num); ++Index)
+	{
+		AxisNames.Add(MakeShared<FString>(BalanceAxes::Get(static_cast<EBalanceAxis>(Index)).Name.ToString()));
+	}
+	for (int32 Index = 0; Index < static_cast<int32>(EBalanceMeasure::Num); ++Index)
+	{
+		MeasureNames.Add(MakeShared<FString>(BalanceAxes::GetName(static_cast<EBalanceMeasure>(Index)).ToString()));
+	}
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			SNew(STextComboBox).OptionsSource(&MeasureNames).InitiallySelectedItem(MeasureNames[static_cast<int32>(Model.GetMeasure())])
+			.OnSelectionChanged_Lambda([this](const TSharedPtr<FString> Name, ESelectInfo::Type) { Model.SetMeasure(static_cast<EBalanceMeasure>(MeasureNames.Find(Name))); })
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)
+		[
+			SNew(STextBlock).Text(LOCTEXT("By", "by"))
+		]
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			SNew(STextComboBox).OptionsSource(&AxisNames).InitiallySelectedItem(AxisNames[static_cast<int32>(Model.GetAxis())])
+			.OnSelectionChanged_Lambda([this](const TSharedPtr<FString> Name, ESelectInfo::Type) { Model.SetAxis(static_cast<EBalanceAxis>(AxisNames.Find(Name))); })
+		];
+}
+
 TSharedRef<SWidget> SBalanceLabWindow::MakeSetupRow(const FBalanceLabSetup& Setup, const int32 Remembered)
 {
 	const bool bEdited = Remembered == INDEX_NONE;
@@ -140,7 +178,7 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeSetupRow(const FBalanceLabSetup& Setu
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(STextBlock).Font(Font).Text(FText::Format(LOCTEXT("SetupRow", "{0}: {1}"), Setup.Name, Setup.GetSummary()))
+			SNew(STextBlock).Font(Font).Text(FText::Format(LOCTEXT("SetupRow", "{0}: {1}"), Setup.Name, Setup.Summary))
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)
 		[
@@ -157,11 +195,6 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeDetails()
 	Args.bAllowSearch = false;
 	Args.NameAreaSettings = FDetailsViewArgs::HideNameArea;
 	const TSharedRef<IDetailsView> Details = FModuleManager::LoadModuleChecked<FPropertyEditorModule>("PropertyEditor").CreateDetailView(Args);
-	// The curve goes through every enemy level itself.
-	Details->SetIsPropertyVisibleDelegate(FIsPropertyVisible::CreateLambda([](const FPropertyAndParent& Property)
-	{
-		return Property.Property.GetFName() != GET_MEMBER_NAME_CHECKED(UBalancePreset, EnemyLevel);
-	}));
 	Details->SetObject(&Model.GetPreset());
 	Details->OnFinishedChangingProperties().AddSPLambda(this, [this](const FPropertyChangedEvent&) { Model.Recalculate(); });
 	return Details;
@@ -176,53 +209,7 @@ void SBalanceLabWindow::ShowSetups()
 	{
 		SetupRows->AddSlot().AutoHeight().Padding(0.f, 1.f)[MakeSetupRow(Setups[Index], Index == 0 ? INDEX_NONE : Index - 1)];
 	}
-	Chart->SetSetups(MoveTemp(Setups));
-}
-
-namespace BalanceLabTabPrivate
-{
-	const FName TabName = TEXT("BalanceLab");
-
-	TSharedRef<SDockTab> Spawn(const FSpawnTabArgs& Args)
-	{
-		return SNew(SDockTab).TabRole(ETabRole::NomadTab)[SNew(SBalanceLabWindow)];
-	}
-
-	void AddToMenu()
-	{
-		UToolMenu* Menu = UToolMenus::Get()->ExtendMenu("LevelEditor.MainMenu.Tools");
-		FToolMenuSection& Section = Menu->FindOrAddSection("TypicalShooter", LOCTEXT("MenuSection", "Typical Shooter"));
-		Section.AddMenuEntry(TabName, LOCTEXT("MenuEntry", "Balance Lab"), LOCTEXT("MenuEntryTip", "How far a setup gets in a fight, and what it depends on"),
-			FSlateIcon(), FUIAction(FExecuteAction::CreateStatic(&BalanceLabTab::Open)));
-	}
-
-	FAutoConsoleCommand OpenCommand(TEXT("TypicalShooter.BalanceLab"), TEXT("Opens the balance lab"), FConsoleCommandDelegate::CreateStatic(&BalanceLabTab::Open));
-}
-
-void BalanceLabTab::Register()
-{
-	using namespace BalanceLabTabPrivate;
-	FGlobalTabmanager::Get()->RegisterNomadTabSpawner(TabName, FOnSpawnTab::CreateStatic(&Spawn))
-		.SetDisplayName(LOCTEXT("TabTitle", "Balance Lab"))
-		.SetMenuType(ETabSpawnerMenuType::Hidden); // opened from the Tools menu entry
-	UToolMenus::RegisterStartupCallback(FSimpleMulticastDelegate::FDelegate::CreateStatic(&AddToMenu));
-}
-
-void BalanceLabTab::Unregister()
-{
-	if (FSlateApplication::IsInitialized())
-	{
-		FGlobalTabmanager::Get()->UnregisterNomadTabSpawner(BalanceLabTabPrivate::TabName);
-	}
-}
-
-void BalanceLabTab::Open()
-{
-	if (!FGlobalTabmanager::Get()->HasTabSpawner(BalanceLabTabPrivate::TabName))
-	{
-		Register(); // compiled into a running editor
-	}
-	FGlobalTabmanager::Get()->TryInvokeTab(BalanceLabTabPrivate::TabName);
+	Chart->SetData({ MoveTemp(Setups), BalanceAxes::Get(Model.GetAxis()), Model.GetMeasure() == EBalanceMeasure::Damage });
 }
 
 #undef LOCTEXT_NAMESPACE

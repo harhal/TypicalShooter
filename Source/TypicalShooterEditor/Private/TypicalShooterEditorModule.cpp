@@ -1,6 +1,6 @@
 #include "TypicalShooterEditorModule.h"
 
-#include "BalanceLab/SBalanceLabWindow.h"
+#include "BalanceLab/BalanceLabTab.h"
 #include "Modules/ModuleManager.h"
 
 IMPLEMENT_MODULE(FTypicalShooterEditorModule, TypicalShooterEditor)

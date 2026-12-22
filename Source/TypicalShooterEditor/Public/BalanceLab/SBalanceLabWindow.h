@@ -23,6 +23,7 @@ public:
 private:
 	TSharedRef<SWidget> MakeSlider(const FText& Name, const FText& ToolTip, float (FBalanceLabModel::*Get)() const, void (FBalanceLabModel::*Set)(float));
 	TSharedRef<SWidget> MakeSwitches();
+	TSharedRef<SWidget> MakeAxisChoice();
 	TSharedRef<SWidget> MakeDetails();
 	/** The legend: the setup's colour, name and limit; Remembered = its index, INDEX_NONE = the edited one. */
 	TSharedRef<SWidget> MakeSetupRow(const FBalanceLabSetup& Setup, int32 Remembered);
@@ -31,12 +32,7 @@ private:
 	FBalanceLabModel Model;
 	TSharedPtr<SBalanceCurveChart> Chart;
 	TSharedPtr<SVerticalBox> SetupRows;
+	/** Names of EBalanceAxis / EBalanceMeasure, in enum order. */
+	TArray<TSharedPtr<FString>> AxisNames;
+	TArray<TSharedPtr<FString>> MeasureNames;
 };
-
-namespace BalanceLabTab
-{
-	/** The tab and its entry in the Tools menu. */
-	void Register();
-	void Unregister();
-	TYPICALSHOOTEREDITOR_API void Open();
-}

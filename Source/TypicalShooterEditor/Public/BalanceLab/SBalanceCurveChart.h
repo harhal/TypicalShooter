@@ -1,5 +1,4 @@
-// Line chart of the balance lab: damage of a fight by enemy level against the player's health, a line per setup
-// (BalanceLab R0c, R0e).
+// Line chart of the balance lab, a line per setup; the damage is shown against the player's health (BalanceLab R0c-R0e).
 
 #pragma once
 
@@ -20,6 +19,9 @@ struct TYPICALSHOOTEREDITOR_API FBalanceChartScale
 
 	FVector2f ToLocal(float X, float Y) const;
 	float ToX(float LocalX) const;
+
+	/** A round distance (1, 2 or 5 of a power of ten) between about five grid lines up to MaxY. */
+	static float GetGridStep(float MaxY);
 };
 
 namespace BalanceChartColors
@@ -28,6 +30,14 @@ namespace BalanceChartColors
 	FLinearColor Get(int32 Slot);
 }
 
+struct FBalanceChartData
+{
+	/** The first one is the edited one: its health line and its limit are labelled. */
+	TArray<FBalanceLabSetup> Setups;
+	FBalanceAxisInfo Axis;
+	bool bShowHealth = true;
+};
+
 class SBalanceCurveChart : public SLeafWidget
 {
 public:
@@ -35,8 +45,7 @@ public:
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
-	/** The first one is the edited one: its health line and its limit are labelled. */
-	void SetSetups(TArray<FBalanceLabSetup> InSetups);
+	void SetData(FBalanceChartData InData);
 
 	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(480.0, 300.0); }
 	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Culling, FSlateWindowElementList& Out,
@@ -45,17 +54,17 @@ public:
 	virtual void OnMouseLeave(const FPointerEvent& Event) override;
 
 private:
+	/** All curves have the same X. */
+	const TArray<FBalanceCurvePoint>& GetFirstCurve() const;
+	float GetPlayerHealth() const { return Data.Setups.IsEmpty() ? 100.f : Data.Setups[0].PlayerHealth; }
+	float GetMaxY() const;
 	FBalanceChartScale MakeScale(const FVector2f& WidgetSize) const;
 	FText GetHoverText() const;
 	void PaintAxes(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
-	void PaintCurve(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
-	void PaintMarks(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
+	void PaintCurves(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
+	void PaintLimits(const FGeometry& Geometry, const FBalanceChartScale& Scale, FSlateWindowElementList& Out, int32 Layer) const;
 
-	/** All curves have the same X. */
-	const TArray<FBalanceCurvePoint>& GetFirstCurve() const;
-	float GetPlayerHealth() const { return Setups.IsEmpty() ? 100.f : Setups[0].PlayerHealth; }
-
-	TArray<FBalanceLabSetup> Setups;
+	FBalanceChartData Data;
 	/** Point under the mouse. */
 	int32 Hovered = INDEX_NONE;
 };

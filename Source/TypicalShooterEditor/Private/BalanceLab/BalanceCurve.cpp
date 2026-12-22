@@ -1,5 +1,6 @@
 #include "BalanceLab/BalanceCurve.h"
 
+#include "Algo/Reverse.h"
 #include "BalanceLab/BalanceSetup.h"
 
 namespace BalanceCurvePrivate
@@ -57,4 +58,11 @@ FBalanceLimit BalanceCurves::FindLimit(const TConstArrayView<FBalanceCurvePoint>
 		? (PlayerHealth - Before.Result.Damage) / (After.Result.Damage - Before.Result.Damage) : 1.f;
 	Limit.Crossing = FMath::Lerp(Before.X, After.X, Share);
 	return Limit;
+}
+
+FBalanceLimit BalanceCurves::FindLimitFromEnd(const TConstArrayView<FBalanceCurvePoint> Curve, const float PlayerHealth)
+{
+	TArray<FBalanceCurvePoint> Reversed(Curve);
+	Algo::Reverse(Reversed);
+	return FindLimit(Reversed, PlayerHealth);
 }
