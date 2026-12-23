@@ -6,7 +6,7 @@
 
 #include "Editor.h"
 #include "LevelGen/Rooms/LevelCover.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "Tests/TileTestContent.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -42,8 +42,8 @@ bool FLevelTileEditorSetEditorTest::RunTest(const FString& Parameters)
 	UPackage* Package = CreatePackage(TEXT("/Temp/LevelTileSetEditorTest/DA_TileSet_Test"));
 	ULevelTileSet* Set = NewObject<ULevelTileSet>(Package, TEXT("DA_TileSet_Test"), RF_Public | RF_Standalone | RF_Transactional);
 	ULevelTile* Cover = MakeTile(Set, ELevelTileRole::Cover, ALevelCover::StaticClass());
-	ULevelTile* Floor = MakeTile(Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
-	ULevelTile* ArenaFloor = MakeTile(Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
+	ULevelTile* Floor = MakeTile(Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	ULevelTile* ArenaFloor = MakeTile(Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	Set->AddTile(Cover);
 	Set->AddTile(Floor);
 	Set->AddTile(ArenaFloor);

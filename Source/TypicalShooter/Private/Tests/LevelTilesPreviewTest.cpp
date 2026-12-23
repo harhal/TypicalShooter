@@ -8,7 +8,7 @@
 #include "ChamferTestContent.h"
 #include "Components/LineBatchComponent.h"
 #include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -126,9 +126,9 @@ bool FLevelTilesTilePreviewVariantsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesPreviewTest;
 	ShootingTest::FWorldFixture Fixture;
-	ULevelTile* First = MakeTile(ELevelTileRole::Wall, ALevelGreyTile::StaticClass());
-	ULevelTile* Floor = MakeTile(ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
-	ULevelTile* Second = MakeTile(ELevelTileRole::Wall, ALevelGreyTile::StaticClass());
+	ULevelTile* First = MakeTile(ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	ULevelTile* Floor = MakeTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	ULevelTile* Second = MakeTile(ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
 	Set->AddTile(First);
 	Set->AddTile(Floor);

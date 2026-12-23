@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Tiles/LevelTilePrefabActor.h"
-#include "LevelGen/GreyBox/LevelKitPart.h"
 #include "LevelGreyBox.generated.h"
 
 class UMaterialInterface;
@@ -27,10 +26,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Grey Box")
 	TSoftObjectPtr<UMaterialInterface> Material;
 
-	/** Art kit meshes built after the grey geometry (SlumsBiome R2). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Kit")
-	TArray<FLevelKitPart> KitParts;
-
 protected:
 	/** The context's variant changes the geometry: rebuild (BiomeSettings T2b). */
 	virtual void HandleTileContext() override;
@@ -50,8 +45,6 @@ protected:
 	void AddBuiltComponent(UActorComponent* Component);
 
 private:
-	void BuildKitParts();
-
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UActorComponent>> BuiltComponents;
 };

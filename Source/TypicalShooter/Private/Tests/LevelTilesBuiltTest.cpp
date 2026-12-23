@@ -11,7 +11,6 @@
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -91,7 +90,7 @@ bool FLevelTilesBuiltFromSetTest::RunTest(const FString& Parameters)
 	UWorld& World = *Fixture.World;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
 	AddTile(*Set, ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Wall));
-	AddTile(*Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
+	AddTile(*Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	const ULevelBiome* Biome = MakeBiome(Set);
 	ALevelRoomsBuilder* Builder = Build(World, Biome);
 
@@ -100,7 +99,7 @@ bool FLevelTilesBuiltFromSetTest::RunTest(const FString& Parameters)
 	// Railings are wall tiles, grates floor tiles in their variant (BiomeSettings T2b).
 	TestEqual(TEXT("Every wall from the wall tile"), Count(World, TileTestContent::GetPrefab(ELevelTileRole::Wall)),
 		CountPieces(Pieces, ELevelRoomPieceKind::Wall) + CountPieces(Pieces, ELevelRoomPieceKind::Railing));
-	TestEqual(TEXT("All floors use the floor role's prefab"), Count(World, ALevelGreyTile::StaticClass()),
+	TestEqual(TEXT("All floors use the floor role's prefab"), Count(World, TileTestContent::GetPrefab(ELevelTileRole::Floor)),
 		CountPieces(Pieces, ELevelRoomPieceKind::Floor) + CountPieces(Pieces, ELevelRoomPieceKind::Grate));
 
 	const int32 Chamfers = CountPieces(Pieces, ELevelRoomPieceKind::Chamfer);

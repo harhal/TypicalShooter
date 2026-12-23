@@ -282,11 +282,11 @@
   `ELevelTileVariant::Overlook` (BiomeSettings T2b): в блюпринте стены под группой `Overlook` (`ULevelTileVariantComponent`) лежат две балки ~1 м по краям
   грани, проём 35 % посередине, BlockAll; стиль арены берётся и для стен её воздуха.
 
-- **Решётки** (`LevelRoomVertical.h`, `LevelGreyTile.h`): `LevelRooms::PlaceGrates` после балконов, поток
+- **Решётки** (`LevelRoomVertical.h`): `LevelRooms::PlaceGrates` после балконов, поток
   `Hash(сид, "LevelRoomGrates")`, бросок `GrateShare` (0.25) на каждую клетку блоков по порядку; годится пол между двумя
   блоками (клетка и клетка под ней — клетки блоков, ни одна не лестница, ни одна не тайная комната) →
   `FLevelRoomLayout::Grates` / `IsGrate`. Кусок `ELevelRoomPieceKind::Grate` вместо `Floor` (материал пола темы).
-  Решётка — тайл роли `Floor` в варианте `ELevelTileVariant::Grate`: серый пол `ALevelGreyTile` строит видимые тонкие балки поперёк гекса без коллизии
+  Решётка — тайл роли `Floor` в варианте `ELevelTileVariant::Grate`: в блюпринте пола под группой `Grate` лежат видимые тонкие балки поперёк гекса без коллизии
   (сквозь щели видно) + невидимый гекс из трёх плит, верх на 0: BlockAll, но Visibility / Camera / Projectile —
   Ignore (видимость врагов и выстрелы проходят, пешки стоят).
 

@@ -7,7 +7,7 @@
 
 #include "LevelBiomeTestFixture.h"
 #include "GameFramework/Actor.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 
 namespace LevelTilesBiomePrefabTest
@@ -30,7 +30,7 @@ bool FLevelTilesBiomePrefabTest::RunTest(const FString& Parameters)
 	using namespace LevelTilesBiomePrefabTest;
 	using namespace LevelBiomeTest;
 	const TSoftClassPtr<AActor> Plain(AActor::StaticClass());
-	const TSoftClassPtr<AActor> Grey(ALevelGreyTile::StaticClass());
+	const TSoftClassPtr<AActor> Grey(TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
 	Set->AddTile(MakeTile(ELevelTileRole::Floor, Plain));
 	Set->AddTile(MakeTile(ELevelTileRole::Wall, Grey));
@@ -40,9 +40,9 @@ bool FLevelTilesBiomePrefabTest::RunTest(const FString& Parameters)
 	const auto Get = [Set](const FLevelRoomPiece& Piece) { return LevelRoomPiecePrefabs::GetPrefab(Set, Piece, 3).Get(); };
 	TestEqual(TEXT("floor"), Get(MakePiece(ELevelRoomPieceKind::Floor)), AActor::StaticClass());
 	TestEqual(TEXT("room kind does not filter a tile"), Get(MakePiece(ELevelRoomPieceKind::Floor, ELevelRoomKind::BigArena)), AActor::StaticClass());
-	TestEqual(TEXT("wall"), Get(MakePiece(ELevelRoomPieceKind::Wall)), ALevelGreyTile::StaticClass());
+	TestEqual(TEXT("wall"), Get(MakePiece(ELevelRoomPieceKind::Wall)), TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	// A railing is a wall tile, a grate a floor tile: the prefab turns into them from its context (BiomeSettings T2b).
-	TestEqual(TEXT("a railing takes the wall tile"), Get(MakePiece(ELevelRoomPieceKind::Railing)), ALevelGreyTile::StaticClass());
+	TestEqual(TEXT("a railing takes the wall tile"), Get(MakePiece(ELevelRoomPieceKind::Railing)), TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	TestEqual(TEXT("a grate takes the floor tile"), Get(MakePiece(ELevelRoomPieceKind::Grate)), AActor::StaticClass());
 	// Nothing stands in for a missing tile (BiomeSettings R13).
 	TestNull(TEXT("no set: no railing"), LevelRoomPiecePrefabs::GetPrefab(nullptr, MakePiece(ELevelRoomPieceKind::Railing), 3).Get());

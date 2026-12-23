@@ -7,7 +7,7 @@
 #include "Editor.h"
 #include "InputCoreTypes.h"
 #include "LevelGen/GreyBox/LevelGreyCores.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "Tests/TileTestContent.h"
 #include "LevelGen/Rooms/LevelCoreSlots.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelSlots.h"
@@ -52,7 +52,7 @@ bool FLevelTileEditorCoreCellsTabTest::RunTest(const FString& Parameters)
 	using ERole = ELevelTileCellRole;
 	ULevelTile* Floor = MakeAsset<ULevelTile>(TEXT("DA_Tile_CellsTabFloor"));
 	Floor->Role = ELevelTileRole::Floor;
-	Floor->Prefab = ALevelGreyTile::StaticClass();
+	Floor->Prefab = TileTestContent::GetPrefab(ELevelTileRole::Floor);
 	ULevelCoreTile* Core = MakeAsset<ULevelCoreTile>(TEXT("DA_Core_CellsTab"));
 	Core->Prefab = ALevelGreyCorePedestal::StaticClass();
 

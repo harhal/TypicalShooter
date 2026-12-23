@@ -2,7 +2,6 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInterface.h"
 
 ALevelGreyBox::ALevelGreyBox()
@@ -29,38 +28,11 @@ void ALevelGreyBox::RebuildGeometry()
 	}
 	BuiltComponents.Reset();
 	BuildGeometry();
-	// Art kit meshes dress the plain piece; a railing or a grate stays a grey box for now.
-	if (GetVariant() == ELevelTileVariant::Default)
-	{
-		BuildKitParts();
-	}
 }
 
 void ALevelGreyBox::HandleTileContext()
 {
 	RebuildGeometry();
-}
-
-void ALevelGreyBox::BuildKitParts()
-{
-	for (const FLevelKitPart& Part : KitParts)
-	{
-		UStaticMesh* Mesh = Part.Mesh.LoadSynchronous();
-		if (!Mesh)
-		{
-			continue;
-		}
-		UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
-		Component->SetStaticMesh(Mesh);
-		Component->SetCollisionProfileName(Part.bCollision ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
-		Component->SetupAttachment(RootComponent);
-		Component->SetRelativeTransform(Part.Transform);
-		if (Part.bKeepMaterial)
-		{
-			Component->ComponentTags.Add(FLevelThemeColors::KeepMaterialTag);
-		}
-		AddBuiltComponent(Component);
-	}
 }
 
 UStaticMeshComponent* ALevelGreyBox::AddBox(const FVector& Center, const FVector& HalfSize, const FRotator& Rotation)

@@ -8,7 +8,6 @@
 #include "ShootingTestFixture.h"
 #include "TileTestContent.h"
 #include "Components/StaticMeshComponent.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Tiles/LevelTileVariantComponent.h"
 
 namespace LevelTilesPrefabVariantsTest
@@ -66,7 +65,11 @@ bool FLevelTilesPrefabVariantsTest::RunTest(const FString& Parameters)
 	SetVariant(*Wall, ELevelTileVariant::Grate);
 	TestEqual(TEXT("A variant the tile has no parts for: the default ones"), CountShown(*Wall, ELevelTileVariant::Default), Parts);
 
-	ALevelGreyTile* Floor = Fixture.World->SpawnActor<ALevelGreyTile>(ALevelGreyTile::StaticClass(), FTransform::Identity);
+	ALevelTilePrefabActor* Floor = Fixture.World->SpawnActor<ALevelTilePrefabActor>(TileTestContent::GetPrefab(ELevelTileRole::Floor), FTransform::Identity);
+	if (!TestNotNull(TEXT("The grey floor"), Floor))
+	{
+		return false;
+	}
 	const FVector Above(60.0, 40.0, 200.0);
 	const FVector Below(60.0, 40.0, -200.0);
 	TestTrue(TEXT("A plain floor blocks sight"), Fixture.World->LineTraceSingleByChannel(Hit, Above, Below, ECC_Visibility));

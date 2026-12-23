@@ -172,8 +172,8 @@
   `SetChance` (шансы записей); `MatchesRoomKinds` / `MatchesLayers` / `PickFilteredFirst` / `ValidateFilters` — что
   старых фильтров больше нет (подбор только по роли).
 - Сборка (голый мир): `BuiltFromSet` (стены / перила из тайла `Wall`, полы / решётки из `Floor`), `BuiltSameTiles`,
-  `BiomePrefab` (серые классы без набора), `PrefabVariants` (серые стена / пол перестраиваются по варианту места),
-  `PrefabContext`, `ExitTileBuilt`, `KitPartsBuilt` (детали кита на сером полу), `ThemeKeepsTagged`.
+  `BiomePrefab` (серые классы без набора), `PrefabVariants` (стена / пол показывают части нужного вида),
+  `PrefabContext`, `ExitTileBuilt`, `ThemeKeepsTagged`.
 - Проверки: `EnvelopeFloor`, `EnvelopeFaces`, `EnvelopeDecorPillar`, `ExitEnvelope`, `ValidateGood`, `ValidatePrefab`,
   `ValidateGeometry`, `ValidateSlots`, `ValidateExit`, `CoreValidation`, `MeasurePrefab`, `CheckInWorld`, `DataValidation`,
   `CheckSet`, `CheckTheme`, `StyleRoles` (стиль без тайла роли — ошибка), `BiomeExitTiles`, `BiomeRewardCores`.
