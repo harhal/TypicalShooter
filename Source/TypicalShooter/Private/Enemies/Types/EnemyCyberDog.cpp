@@ -32,7 +32,6 @@ AEnemyCyberDog::AEnemyCyberDog()
 	Body->SetAnimInstanceClass(UClipBlendAnimInstance::StaticClass());
 
 	AllowedRoles = {EEnemyRole::Pressure, EEnemyRole::Flank};
-	AttackAbility = nullptr; // it bites, it does not shoot
 }
 
 bool AEnemyCyberDog::CanAttack(const AActor* Target) const

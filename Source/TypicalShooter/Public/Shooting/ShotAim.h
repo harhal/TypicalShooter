@@ -17,8 +17,8 @@ struct TYPICALSHOOTER_API FShotAim
 	/** View direction (fallback when muzzle and aim point coincide). */
 	FVector ViewDirection = FVector::ForwardVector;
 
-	/** Component tag that marks the muzzle point. */
-	static const FName MuzzleTag;
+	/** Component tag / weapon socket that marks the muzzle point (Project Settings -> Game -> Shooting). */
+	static FName GetMuzzleTag();
 
 	/** Traces the avatar's view (Visibility channel, ignoring the avatar) up to Range. */
 	static FShotAim Compute(const AActor& Avatar, float Range);

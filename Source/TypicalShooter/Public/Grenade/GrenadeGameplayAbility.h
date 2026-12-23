@@ -24,7 +24,11 @@ public:
 
 	/** Grenades appear this far from the muzzle along their direction, cm. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Grenade", meta = (ClampMin = 0))
-	float SpawnDistance = 40.f;
+	float SpawnDistance = 0.f;
+
+	/** The throw aims at what the thrower looks at within this distance, cm. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Grenade", meta = (ClampMin = 1))
+	float AimRange = 0.f;
 
 	/** Not while the grenade slot cools down. */
 	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -38,6 +42,10 @@ public:
 
 	/** Grenade base of the receiver item granting the ability (null if it has none). */
 	static const FGrenadeParams* FindParams(const UObject* ReceiverItem);
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
+#endif
 
 private:
 	void ThrowNext();

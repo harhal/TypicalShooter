@@ -29,7 +29,6 @@ AEnemyBuffer::AEnemyBuffer()
 
 	AllowedRoles = {EEnemyRole::Cover};
 	CoverUse.Cover = EEnemyCoverUse::Always;
-	AttackAbility = nullptr; // it links, it does not shoot
 }
 
 void AEnemyBuffer::UpdateAttack(const AActor* Target, const bool bMayAttack)

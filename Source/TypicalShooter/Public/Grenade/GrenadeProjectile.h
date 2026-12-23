@@ -20,15 +20,19 @@ class TYPICALSHOOTER_API AGrenadeProjectile : public AActor
 public:
 	AGrenadeProjectile();
 
-	/** Spawns a grenade at Location flying with Velocity; the fuse starts now. Owner / instigator: the thrower. */
+	/** Spawns a grenade of Class at Location flying with Velocity; the fuse starts now. Owner / instigator: the thrower. */
 	static AGrenadeProjectile* Throw(UWorld* World, const FVector& Location, const FVector& Velocity,
-		const FGrenadeSnapshot& Snapshot, AActor* Thrower, TSubclassOf<AGrenadeProjectile> Class = nullptr);
+		const FGrenadeSnapshot& Snapshot, AActor* Thrower, TSubclassOf<AGrenadeProjectile> Class);
 
 	const FGrenadeSnapshot& GetSnapshot() const { return Snapshot; }
 	bool IsStuck() const { return bStuck; }
 
 	/** Runs the explosion behavior here and removes the grenade (server). */
 	void Explode();
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
+#endif
 
 protected:
 	virtual void BeginPlay() override;

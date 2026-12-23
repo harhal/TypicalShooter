@@ -1,5 +1,6 @@
 #include "Shooting/ShotAim.h"
 
+#include "Shooting/ShootingSettings.h"
 #include "Shooting/ShotMuzzle.h"
 
 #include "Components/SceneComponent.h"
@@ -7,7 +8,10 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 
-const FName FShotAim::MuzzleTag(TEXT("Muzzle"));
+FName FShotAim::GetMuzzleTag()
+{
+	return GetDefault<UShootingSettings>()->MuzzleName;
+}
 
 FShotAim FShotAim::Compute(const AActor& Avatar, const float Range)
 {
@@ -20,7 +24,7 @@ FShotAim FShotAim::Compute(const AActor& Avatar, const float Range)
 	const IShotMuzzle* MuzzleSource = Cast<IShotMuzzle>(&Avatar);
 	if (!MuzzleSource || !MuzzleSource->FindShotMuzzle(Aim.Muzzle))
 	{
-		const USceneComponent* MuzzleComponent = Avatar.FindComponentByTag<USceneComponent>(MuzzleTag);
+		const USceneComponent* MuzzleComponent = Avatar.FindComponentByTag<USceneComponent>(GetMuzzleTag());
 		Aim.Muzzle = MuzzleComponent ? MuzzleComponent->GetComponentLocation() : EyeLocation;
 	}
 

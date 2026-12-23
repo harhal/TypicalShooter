@@ -3,6 +3,7 @@
 #include "Shooting/HealthDisplay.h"
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
+#include "UI/Style/HudStyleSettings.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
@@ -42,7 +43,7 @@ void SHealthCounter::SetHealth(const FHudHealth& InHealth)
 
 FText SHealthCounter::GetText() const
 {
-	return Health.Max > 0.f ? HealthDisplay::FormatHealth(Health.Health, Health.Max) : FText::GetEmpty();
+	return Health.Max > 0.f ? HealthDisplay::FormatHealth(GetDefault<UHudStyleSettings>()->HealthFormat, Health.Health, Health.Max) : FText::GetEmpty();
 }
 
 TOptional<float> SHealthCounter::GetFraction() const

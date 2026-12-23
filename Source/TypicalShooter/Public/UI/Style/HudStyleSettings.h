@@ -102,4 +102,8 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Body;
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Heading;
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Counter;
+
+	/** Text of the health counter: {0} = health, {1} = max health. */
+	UPROPERTY(Config, EditAnywhere, Category = "Text")
+	FText HealthFormat;
 };

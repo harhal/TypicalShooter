@@ -12,6 +12,7 @@
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/TargetDummy.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestShooting.h"
 
 namespace ShootingAbilityTest
 {
@@ -30,7 +31,7 @@ namespace ShootingAbilityTest
 			Asc->InitAbilityActorInfo(Actor, Actor);
 			Asc->AddSpawnedAttribute(NewObject<UAttackAttributeSet>(Actor));
 
-			Handle = Asc->GiveAbility(FGameplayAbilitySpec(UAttackGameplayAbility::StaticClass()));
+			Handle = Asc->GiveAbility(FGameplayAbilitySpec(UTestAttackAbility::StaticClass()));
 			UAttackGameplayAbility* Ability = Cast<UAttackGameplayAbility>(Spec()->GetPrimaryInstance());
 			Ability->Slot = Slot;
 			Ability->Pattern = Pattern;
@@ -71,7 +72,7 @@ namespace ShootingAbilityTest
 	/** Dummy with 1000 health at X = 500. */
 	inline ATargetDummy* SpawnDummy(const ShootingTest::FWorldFixture& F)
 	{
-		ATargetDummy* Dummy = F.World->SpawnActor<ATargetDummy>(FVector(500.f, 0.f, 0.f), FRotator::ZeroRotator);
+		ATargetDummy* Dummy = F.World->SpawnActor<ATestDummy>(FVector(500.f, 0.f, 0.f), FRotator::ZeroRotator);
 		Dummy->MaxHealth = 1000.f; // BeginPlay already ran: set the attributes too
 		Dummy->GetAbilitySystemComponent()->SetNumericAttributeBase(UHealthAttributeSet::GetMaxHealthAttribute(), 1000.f);
 		Dummy->GetAbilitySystemComponent()->SetNumericAttributeBase(UHealthAttributeSet::GetHealthAttribute(), 1000.f);

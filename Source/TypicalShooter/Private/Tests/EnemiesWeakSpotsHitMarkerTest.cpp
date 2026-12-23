@@ -11,6 +11,7 @@
 #include "UI/Slate/PixelCrosshair.h"
 #include "UI/Slate/PixelHitMarker.h"
 #include "UI/Style/HudStyle.h"
+#include "Tests/TestShooting.h"
 
 namespace EnemiesWeakSpotsHitMarkerTest
 {
@@ -27,10 +28,10 @@ namespace EnemiesWeakSpotsHitMarkerTest
 
 	void Fire(const ShootingTest::FWorldFixture& F, const float Height, APawn* Shooter, const bool bCrit)
 	{
-		FProjectileShotParams Params;
+		FProjectileShotParams Params = TestShooting::ShotParams();
 		Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 1.f);
 		Params.bCrit = bCrit;
-		AShotProjectile::SpawnShot(F.World, AShotProjectile::StaticClass(), FTransform(FVector(0.f, 0.f, Height)), Params, Shooter, Shooter);
+		AShotProjectile::SpawnShot(F.World, ATestShotProjectile::StaticClass(), FTransform(FVector(0.f, 0.f, Height)), Params, Shooter, Shooter);
 		F.Tick(0.2f);
 	}
 }

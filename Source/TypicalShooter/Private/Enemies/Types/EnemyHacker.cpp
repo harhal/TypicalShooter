@@ -29,7 +29,6 @@ AEnemyHacker::AEnemyHacker()
 	Antenna->Kind = EEnemyWeakSpotKind::Core;
 	Antenna->MarkerColor = EHudColor::Danger;
 
-	AttackAbility = nullptr; // it channels, it does not shoot
 }
 
 bool AEnemyHacker::CanAttack(const AActor* Target) const

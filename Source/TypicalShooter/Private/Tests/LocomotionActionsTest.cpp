@@ -16,6 +16,7 @@
 #include "Tests/LocomotionTestFixture.h"
 #include "TypicalShooterCharacter.h"
 #include "Tests/TestEnemies.h"
+#include "Tests/TestShooting.h"
 
 namespace LocomotionActionsTest
 {
@@ -71,7 +72,7 @@ bool FLocomotionFireActionTest::RunTest(const FString& Parameters)
 	Asc->AddSpawnedAttribute(NewObject<UAttackAttributeSet>(R.Character));
 	Asc->SetNumericAttributeBase(UAttackAttributeSet::GetAttribute(EAttackSlot::Primary, EAttackAttribute::ShotsPerBurst), 1.f);
 	Asc->SetNumericAttributeBase(UAttackAttributeSet::GetAttribute(EAttackSlot::Primary, EAttackAttribute::ProjectileSpeed), 10000.f);
-	const FGameplayAbilitySpecHandle Attack = Asc->GiveAbility(FGameplayAbilitySpec(UAttackGameplayAbility::StaticClass()));
+	const FGameplayAbilitySpecHandle Attack = Asc->GiveAbility(FGameplayAbilitySpec(UTestAttackAbility::StaticClass()));
 
 	TestTrue(TEXT("Attack activates"), Asc->TryActivateAbility(Attack));
 	TestTrue(TEXT("The shot plays the fire action"), Played->Contains(CharacterActionTags::Action_Fire));

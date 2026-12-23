@@ -14,12 +14,13 @@
 #include "Shooting/TargetDummy.h"
 #include "Stats/CharacterStatsAttributeSet.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestShooting.h"
 
 namespace GrenadeTest
 {
 	ATargetDummy* SpawnDummy(const ShootingTest::FWorldFixture& F, const FVector& Location)
 	{
-		return F.World->SpawnActor<ATargetDummy>(Location, FRotator::ZeroRotator);
+		return F.World->SpawnActor<ATestDummy>(Location, FRotator::ZeroRotator);
 	}
 
 	float Lost(const ATargetDummy* Dummy)
@@ -115,7 +116,7 @@ bool FGrenadeProjectileTest::RunTest(const FString& Parameters)
 
 	const FGrenadeSnapshot Thrown = Snapshot(30.f, 400.f, 1.f);
 	const TWeakObjectPtr<AGrenadeProjectile> Grenade =
-		AGrenadeProjectile::Throw(F.World, FVector(0.f, 0.f, 100.f), FVector(300.f, 0.f, -400.f), Thrown, nullptr);
+		AGrenadeProjectile::Throw(F.World, FVector(0.f, 0.f, 100.f), FVector(300.f, 0.f, -400.f), Thrown, nullptr, ATestGrenade::StaticClass());
 	if (!TestTrue(TEXT("The grenade is thrown"), Grenade.IsValid()))
 	{
 		return false;
@@ -152,7 +153,7 @@ bool FGrenadeThrowDirectionTest::RunTest(const FString& Parameters)
 	for (const FVector& Velocity : { FVector(0.f, 600.f, 300.f), FVector(-500.f, -500.f, 200.f), FVector(400.f, 0.f, 0.f) })
 	{
 		const AGrenadeProjectile* Grenade =
-			AGrenadeProjectile::Throw(F.World, FVector(0.f, 0.f, 1000.f), Velocity, Snapshot(30.f, 400.f, 1.f), nullptr);
+			AGrenadeProjectile::Throw(F.World, FVector(0.f, 0.f, 1000.f), Velocity, Snapshot(30.f, 400.f, 1.f), nullptr, ATestGrenade::StaticClass());
 		if (TestNotNull(TEXT("The grenade is thrown"), Grenade))
 		{
 			TestTrue(FString::Printf(TEXT("Thrown with %s, flies with %s"), *Velocity.ToCompactString(),

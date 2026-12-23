@@ -14,7 +14,6 @@ AEnemySummoner::AEnemySummoner()
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	AllowedRoles = {EEnemyRole::Cover};
 	CoverUse.Cover = EEnemyCoverUse::Always;
-	AttackAbility = nullptr; // it summons, it does not shoot
 }
 
 int32 AEnemySummoner::GetAliveMinions() const

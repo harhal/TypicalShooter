@@ -5,11 +5,11 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
-#include "Engine/StaticMesh.h"
+#include "Misc/DataValidation.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
+#include "Shooting/HealthDisplay.h"
 #include "TimerManager.h"
-#include "UObject/ConstructorHelpers.h"
 
 ATargetDummy::ATargetDummy()
 {
@@ -17,25 +17,16 @@ ATargetDummy::ATargetDummy()
 	bReplicates = true;
 
 	Collision = CreateDefaultSubobject<UCapsuleComponent>(TEXT("Collision"));
-	Collision->InitCapsuleSize(40.f, 90.f);
 	Collision->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
 	RootComponent = Collision;
 
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(Collision);
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Mesh->SetRelativeScale3D(FVector(0.8f, 0.8f, 1.8f));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	if (CylinderMesh.Succeeded())
-	{
-		Mesh->SetStaticMesh(CylinderMesh.Object);
-	}
 
 	HealthText = CreateDefaultSubobject<UTextRenderComponent>(TEXT("HealthText"));
 	HealthText->SetupAttachment(Collision);
-	HealthText->SetRelativeLocation(FVector(0.f, 0.f, 110.f));
 	HealthText->SetHorizontalAlignment(EHTA_Center);
-	HealthText->SetWorldSize(24.f);
 
 	AbilitySystem = CreateDefaultSubobject<UTS_GAS>(TEXT("AbilitySystem"));
 	AbilitySystem->SetIsReplicated(true);
@@ -101,5 +92,16 @@ void ATargetDummy::Refill()
 void ATargetDummy::UpdateHealthText() const
 {
 	const float Max = AbilitySystem->GetNumericAttribute(UHealthAttributeSet::GetMaxHealthAttribute());
-	HealthText->SetText(FText::FromString(FString::Printf(TEXT("%.0f / %.0f"), FMath::CeilToFloat(GetHealth()), Max)));
+	HealthText->SetText(HealthDisplay::FormatHealth(HealthFormat, GetHealth(), Max));
 }
+
+#if WITH_EDITOR
+EDataValidationResult ATargetDummy::IsDataValid(FDataValidationContext& Context) const
+{
+	if (MaxHealth <= 0.f)
+	{
+		Context.AddError(INVTEXT("The dummy has no health: Max Health."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

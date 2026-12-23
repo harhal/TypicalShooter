@@ -26,7 +26,6 @@ AEnemyImpDrone::AEnemyImpDrone()
 	CoverUse.Pressure = EEnemyCoverUse::Never;
 	CoverUse.Flank = EEnemyCoverUse::Never;
 	CoverUse.Cover = EEnemyCoverUse::Never;
-	AttackAbility = nullptr; // it explodes, it does not shoot
 }
 
 void AEnemyImpDrone::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

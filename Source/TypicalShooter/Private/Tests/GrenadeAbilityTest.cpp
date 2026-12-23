@@ -14,6 +14,7 @@
 #include "Stats/CharacterStatsAttributeSet.h"
 #include "Tests/PowerGridTestFixture.h"
 #include "TypicalShooterCharacter.h"
+#include "Tests/TestShooting.h"
 
 namespace GrenadeAbilityTest
 {
@@ -22,7 +23,7 @@ namespace GrenadeAbilityTest
 	{
 		FInventoryItemManifest Result = PowerGridTest::Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Grenade);
 		FPowerReceiverParams& Receiver = Result.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver;
-		Receiver.Ability = UGrenadeGameplayAbility::StaticClass();
+		Receiver.Ability = UTestGrenadeAbility::StaticClass();
 		Receiver.Grenade.Pattern.Offsets = { FVector2D(-5.f, 0.f), FVector2D(5.f, 0.f) };
 		Receiver.Grenade.ThrowsPerSeries = 2;
 		Receiver.Grenade.ThrowInterval = 0.1f;

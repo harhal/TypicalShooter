@@ -11,7 +11,6 @@
 AEnemyCaster::AEnemyCaster()
 {
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
-	AttackAbility = nullptr; // it casts, it does not shoot
 }
 
 bool AEnemyCaster::CanAttack(const AActor* Target) const

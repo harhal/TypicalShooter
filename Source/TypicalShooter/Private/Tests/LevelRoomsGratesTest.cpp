@@ -13,6 +13,7 @@
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "Shooting/ShotProjectile.h"
+#include "Tests/TestShooting.h"
 
 namespace LevelRoomsGratesTest
 {
@@ -100,7 +101,7 @@ bool FLevelRoomsGrateCollisionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A pawn stands on it"), bStands);
 	TestTrue(TEXT("on its top"), bStands && FMath::IsNearlyEqual(Hit.Location.Z - 88.f, 0.f, 5.f));
 
-	const UPrimitiveComponent* Shot = Cast<UPrimitiveComponent>(GetDefault<AShotProjectile>()->GetRootComponent());
+	const UPrimitiveComponent* Shot = Cast<UPrimitiveComponent>(GetDefault<ATestShotProjectile>()->GetRootComponent());
 	if (TestNotNull(TEXT("The projectile's collision"), Shot))
 	{
 		FCollisionQueryParams Query;

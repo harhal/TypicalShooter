@@ -23,14 +23,14 @@ struct TYPICALSHOOTER_API FProjectileShotParams
 	FShotDamage Damage;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 1, Units = "cm/s"))
-	float Speed = 5000.f;
+	float Speed = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot")
 	float GravityScale = 0.f;
 
 	/** Path length after which the projectile is destroyed. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, Units = "cm"))
-	float MaxTravelDistance = 10000.f;
+	float MaxTravelDistance = 0.f;
 
 	/** Share of the remaining damage lost on every hit; 1 = stops at the first hit. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, ClampMax = 1))
@@ -55,7 +55,7 @@ public:
 
 	/** Seconds a projectile stuck by the sticky curse stays before it is removed (R22). */
 	UPROPERTY(EditDefaultsOnly, Category = "Shot", meta = (ClampMin = 0, Units = "s"))
-	float StuckLifetime = 5.f;
+	float StuckLifetime = 0.f;
 
 	/** Spawns a projectile flying along SpawnTransform's forward axis. Call on the server. */
 	static AShotProjectile* SpawnShot(UWorld* World, TSubclassOf<AShotProjectile> Class, const FTransform& SpawnTransform,
@@ -69,6 +69,10 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void PostNetReceiveVelocity(const FVector& NewVelocity) override;
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
+#endif
 
 protected:
 	virtual void BeginPlay() override;

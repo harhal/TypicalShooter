@@ -10,6 +10,7 @@
 #include "PowerGrid/PowerSourceCharge.h"
 #include "Shooting/ShotAim.h"
 #include "Stats/CharacterStats.h"
+#include "Misc/DataValidation.h"
 #include "TimerManager.h"
 
 namespace GrenadeAbilityPrivate
@@ -24,7 +25,6 @@ UGrenadeGameplayAbility::UGrenadeGameplayAbility()
 {
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
-	GrenadeClass = AGrenadeProjectile::StaticClass();
 	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Sprint); // locomotion R2: attacking ends a sprint
 }
 
@@ -112,7 +112,7 @@ void UGrenadeGameplayAbility::ThrowOnce(const FGrenadeParams& Params)
 {
 	AActor* Avatar = GetAvatarActorFromActorInfo();
 	const UAbilitySystemComponent& Asc = *GetAbilitySystemComponentFromActorInfo();
-	const FShotAim Aim = FShotAim::Compute(*Avatar, 2000.f);
+	const FShotAim Aim = FShotAim::Compute(*Avatar, AimRange);
 	const FVector AimDirection = ShotMath::AimDirection(Aim.Muzzle, Aim.AimPoint, Aim.ViewDirection);
 	const FPowerReceiverParams* Receiver = FPowerReceiverParams::Find(GetCurrentSourceObject());
 	for (const FVector& Direction : ShotMath::ProjectileDirections(AimDirection, Params.Pattern, 1.f))
@@ -129,3 +129,18 @@ void UGrenadeGameplayAbility::Finish()
 {
 	EndAbility(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), true, false);
 }
+
+#if WITH_EDITOR
+EDataValidationResult UGrenadeGameplayAbility::IsDataValid(FDataValidationContext& Context) const
+{
+	if (!GrenadeClass)
+	{
+		Context.AddError(INVTEXT("Nothing is thrown: Grenade Class."));
+	}
+	if (AimRange <= 0.f)
+	{
+		Context.AddError(INVTEXT("The throw does not aim: Aim Range."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

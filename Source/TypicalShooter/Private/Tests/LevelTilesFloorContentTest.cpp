@@ -14,6 +14,7 @@
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "Shooting/ShotProjectile.h"
+#include "Tests/TestShooting.h"
 
 namespace LevelTilesFloorContentTest
 {
@@ -70,7 +71,7 @@ bool FLevelTilesFloorContentTest::RunTest(const FString& Parameters)
 	using namespace LevelTilesFloorContentTest;
 	const TArray<UClass*> Prefabs = RunContentTest::GetPrefabs(ELevelTileRole::Floor);
 	TestTrue(TEXT("The run's styles have floors"), Prefabs.Num() > 1);
-	const UPrimitiveComponent* Shot = Cast<UPrimitiveComponent>(GetDefault<AShotProjectile>()->GetRootComponent());
+	const UPrimitiveComponent* Shot = Cast<UPrimitiveComponent>(GetDefault<ATestShotProjectile>()->GetRootComponent());
 	if (!TestNotNull(TEXT("The projectile's collision"), Shot))
 	{
 		return false;

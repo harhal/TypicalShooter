@@ -1,6 +1,7 @@
 #include "Shooting/AttackAttributeSet.h"
 
 #include "Net/UnrealNetwork.h"
+#include "Shooting/ShootingSettings.h"
 #include "Shooting/ShootingTags.h"
 
 namespace AttackAttributeSetPrivate
@@ -9,6 +10,20 @@ namespace AttackAttributeSetPrivate
 	constexpr int32 NumAttributes = static_cast<int32>(EAttackAttribute::Count);
 
 	using FTable = TStaticArray<TStaticArray<FGameplayAttribute, NumAttributes>, NumSlots>;
+
+	/** The attribute "<Slot>_<Parameter>": its name is the two names and a separator. */
+	FProperty* FindAttribute(const FString& Slot, const FString& Parameter)
+	{
+		for (TFieldIterator<FProperty> It(UAttackAttributeSet::StaticClass(), EFieldIteratorFlags::ExcludeSuper); It; ++It)
+		{
+			const FString Name = It->GetName();
+			if (Name.Len() == Slot.Len() + Parameter.Len() + 1 && Name.StartsWith(Slot) && Name.EndsWith(Parameter))
+			{
+				return *It;
+			}
+		}
+		return nullptr;
+	}
 
 	/** Attributes by [slot][parameter], found by property name "<Slot>_<Parameter>". */
 	const FTable& GetTable()
@@ -22,8 +37,8 @@ namespace AttackAttributeSetPrivate
 			{
 				for (int32 Index = 0; Index < NumAttributes; ++Index)
 				{
-					const FString Name = SlotEnum->GetNameStringByValue(Slot) + TEXT("_") + AttributeEnum->GetNameStringByValue(Index);
-					FProperty* Property = FindFProperty<FProperty>(UAttackAttributeSet::StaticClass(), *Name);
+					const FString Name = AttributeEnum->GetNameStringByValue(Index);
+					FProperty* Property = FindAttribute(SlotEnum->GetNameStringByValue(Slot), Name);
 					checkf(Property, TEXT("UAttackAttributeSet is missing attribute %s"), *Name);
 					Result[Slot][Index] = FGameplayAttribute(Property);
 				}
@@ -51,19 +66,6 @@ namespace AttackAttributeSetPrivate
 		}
 		return false;
 	}
-
-	float DefaultValue(const EAttackAttribute Attribute)
-	{
-		switch (Attribute)
-		{
-		case EAttackAttribute::FireEndDistance: return 10000.f;
-		case EAttackAttribute::PatternScale: return 1.f;
-		case EAttackAttribute::ShotsPerBurst: return 1.f;
-		case EAttackAttribute::ProjectileSpeed: return 5000.f;
-		case EAttackAttribute::DamageLoss: return 1.f;
-		default: return 0.f;
-		}
-	}
 }
 
 UAttackAttributeSet::UAttackAttributeSet()
@@ -74,7 +76,7 @@ UAttackAttributeSet::UAttackAttributeSet()
 		for (int32 Index = 0; Index < NumAttributes; ++Index)
 		{
 			FGameplayAttributeData* Data = GetTable()[Slot][Index].GetGameplayAttributeData(this);
-			const float Value = DefaultValue(static_cast<EAttackAttribute>(Index));
+			const float Value = GetDefaultValue(static_cast<EAttackAttribute>(Index));
 			Data->SetBaseValue(Value);
 			Data->SetCurrentValue(Value);
 		}
@@ -83,7 +85,7 @@ UAttackAttributeSet::UAttackAttributeSet()
 
 float UAttackAttributeSet::GetDefaultValue(const EAttackAttribute Attribute)
 {
-	return AttackAttributeSetPrivate::DefaultValue(Attribute);
+	return GetDefault<UShootingSettings>()->AttackDefaults.FindRef(Attribute);
 }
 
 FGameplayAttribute UAttackAttributeSet::GetAttribute(const EAttackSlot Slot, const EAttackAttribute Attribute)

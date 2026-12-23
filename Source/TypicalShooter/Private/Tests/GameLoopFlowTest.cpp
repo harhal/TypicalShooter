@@ -162,7 +162,7 @@ namespace GameLoopFlowTest
 		{
 			const ATypicalShooterCharacter* Character = Cast<ATypicalShooterCharacter>(Player.Get());
 			const USkeletalMeshComponent* Arms = Character ? Character->GetFirstPersonMesh() : nullptr;
-			return Arms && FirstPersonWeaponAim::FindHeldWeapon(*Arms, FShotAim::MuzzleTag) != nullptr;
+			return Arms && FirstPersonWeaponAim::FindHeldWeapon(*Arms, FShotAim::GetMuzzleTag()) != nullptr;
 		}
 
 		/** The player's first person arms are drawn. */

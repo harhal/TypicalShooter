@@ -100,7 +100,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
 	Muzzle->SetupAttachment(FirstPersonCameraComponent);
 	Muzzle->SetRelativeLocation(FVector(40.f, 15.f, -12.f));
-	Muzzle->ComponentTags.Add(FShotAim::MuzzleTag);
+	Muzzle->ComponentTags.Add(FShotAim::GetMuzzleTag());
 
 	AttackInput = CreateDefaultSubobject<UAttackInputComponent>(TEXT("Attack Input"));
 	WeaponKick = CreateDefaultSubobject<UWeaponKickComponent>(TEXT("Weapon Kick"));
@@ -259,13 +259,13 @@ void ATypicalShooterCharacter::DoJumpEnd()
 
 bool ATypicalShooterCharacter::FindShotMuzzle(FVector& OutLocation) const
 {
-	const USceneComponent* Weapon = FirstPersonWeaponAim::FindHeldWeapon(*FirstPersonMesh, FShotAim::MuzzleTag);
+	const USceneComponent* Weapon = FirstPersonWeaponAim::FindHeldWeapon(*FirstPersonMesh, FShotAim::GetMuzzleTag());
 	if (!Weapon)
 	{
 		return false;
 	}
 	// The first person arms are posed on every machine (the server too), so the server shoots from the same point.
 	OutLocation = FirstPersonWeaponAim::OnScreenMuzzle(*FirstPersonCameraComponent, GetViewRotation(),
-		Weapon->GetSocketLocation(FShotAim::MuzzleTag));
+		Weapon->GetSocketLocation(FShotAim::GetMuzzleTag()));
 	return true;
 }

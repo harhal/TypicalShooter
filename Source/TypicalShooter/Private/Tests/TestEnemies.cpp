@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
+#include "Tests/TestShooting.h"
 
 namespace TestEnemiesPrivate
 {
@@ -59,6 +60,7 @@ ATestEnemy::ATestEnemy(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
 	TestEnemiesPrivate::SetUp(*this);
+	AttackAbility = UTestAttackAbility::StaticClass();
 	using A = EAttackAttribute;
 	AttackStats = {
 		{ A::FireEndDistance, 5000.f }, { A::ShotsPerBurst, 3.f }, { A::ShotInterval, 0.15f }, { A::BurstInterval, 1.5f },

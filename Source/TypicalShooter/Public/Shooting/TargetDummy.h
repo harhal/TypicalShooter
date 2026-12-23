@@ -24,7 +24,11 @@ public:
 
 	/** Health at start and after every refill. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Target Dummy", meta = (ClampMin = 1))
-	float MaxHealth = 100.f;
+	float MaxHealth = 0.f;
+
+	/** Label over the dummy: {0} = health, {1} = max health. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Target Dummy")
+	FText HealthFormat;
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 
@@ -40,6 +44,10 @@ public:
 	float GetTotalDamageTaken() const { return TotalDamageTaken; }
 
 	UTextRenderComponent* GetHealthText() const { return HealthText; }
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
+#endif
 
 protected:
 	virtual void BeginPlay() override;

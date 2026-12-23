@@ -18,7 +18,7 @@
 #include "Movement/TSCharacterMovementComponent.h"
 #include "TypicalShooter.h"
 #include "Shooting/AttackAttributeSet.h"
-#include "Shooting/DefaultAttackSetup.h"
+#include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
@@ -49,7 +49,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
 	Muzzle->SetupAttachment(GetCapsuleComponent());
-	Muzzle->ComponentTags.Add(FShotAim::MuzzleTag);
+	Muzzle->ComponentTags.Add(FShotAim::GetMuzzleTag());
 
 	HeadWeakSpot = CreateDefaultSubobject<UEnemyWeakSpotComponent>(TEXT("Head Weak Spot"));
 	HeadWeakSpot->SetupAttachment(GetCapsuleComponent());
@@ -63,7 +63,6 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	AIControllerClass = AEnemyAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
-	AttackAbility = UPrimaryAttackAbility::StaticClass();
 }
 
 void AEnemyCharacter::SetEnemyLevel(const int32 Level)

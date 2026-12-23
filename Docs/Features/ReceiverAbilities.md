@@ -157,7 +157,7 @@
   атака, ЛКМ / RT); приёмники гранаты и щита пока ничего не дают (R3). Атрибуты `Alternate_*` и ввод ПКМ / LT
   остались без хозяина до абилки гранаты.
 - **Удалено** (R3): `EAttackSlot::Air` и атрибуты `Air_*`, атрибут `Recoil` и толчок `LaunchCharacter`,
-  `UDoubleJumpAbility` / приёмник двойного прыжка, `bSpawnsProjectiles`. 7 дробин — `UShotgunAttackAbility` (бывшая
+  `UDoubleJumpAbility` / приёмник двойного прыжка, `bSpawnsProjectiles`. 7 дробин — `GA_ShotgunAttack` (бывшая
   `UAlternateAttackAbility`, теперь оружие). Стартовый набор (`BP_FirstPersonCharacter.StartingItems`): ядро `(0,0)`, винтовка в слоте оружия,
   запасной дробовик `(1,-1)`.
 - **Характеристики** (`Stats/CharacterStatsAttributeSet.h`, R6): `UCharacterStatsAttributeSet` — по атрибуту на
@@ -192,8 +192,8 @@
 - **Граната** (R13–R15, `Grenade/`): `FGrenadeParams` — база приёмника (`ThrowSpeed`, `FuseTime`, `Radius`, `Damage` по
   типам, `Explosion` = `TInstancedStruct<FGrenadeExplosion>`, по умолчанию радиальный урон). `GrenadeStats::MakeSnapshot`
   (момент броска) → `FGrenadeSnapshot`: урон × «Урон гранат» × один бросок крита, радиус × «Радиус взрыва», таймер и
-  поведение. `AGrenadeProjectile::Throw(World, Location, Velocity, Snapshot, Thrower)` — сфера 8 см, профиль
-  `Projectile`, `UProjectileMovementComponent` с отскоком (0.4) и трением (0.3), хранит снимок; по таймеру (сервер)
+  поведение. `AGrenadeProjectile::Throw(World, Location, Velocity, Snapshot, Thrower, Class)` — сфера и
+  `UProjectileMovementComponent` с отскоком и трением (числа — в `BP_GrenadeProjectile`), хранит снимок; по таймеру (сервер)
   `Explode()` → поведение → `Destroy`. `FRadialDamageExplosion` (`EdgeDamageShare`, по умолчанию 0.25): цели —
   актёры с `IShotDamageReceiver`, чья коллизия пересекает сферу; доля урона линейно от 1 в центре до
   `EdgeDamageShare` на радиусе (по расстоянию до центра актёра); Visibility-трасса от центра к актёру — стена

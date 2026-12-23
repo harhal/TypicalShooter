@@ -2,14 +2,14 @@
 
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
+#include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/HitMarkerComponent.h"
+#include "Shooting/ShotCollision.h"
 #include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/ShotProjectileMovementComponent.h"
-#include "UObject/ConstructorHelpers.h"
 
 AShotProjectile::AShotProjectile()
 {
@@ -19,23 +19,12 @@ AShotProjectile::AShotProjectile()
 	SetReplicatingMovement(true);
 
 	Collision = CreateDefaultSubobject<USphereComponent>(TEXT("Collision"));
-	Collision->InitSphereRadius(5.f);
-	Collision->SetCollisionProfileName(TEXT("Projectile"));
-	Collision->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Ignore); // other projectiles
-	Collision->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
-	Collision->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
-	Collision->CanCharacterStepUpOn = ECB_No;
+	ShotCollision::Apply(*Collision);
 	RootComponent = Collision;
 
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(Collision);
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Mesh->SetRelativeScale3D(FVector(0.1f));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-	if (SphereMesh.Succeeded())
-	{
-		Mesh->SetStaticMesh(SphereMesh.Object);
-	}
 
 	Movement = CreateDefaultSubobject<UShotProjectileMovementComponent>(TEXT("Movement"));
 	Movement->SetUpdatedComponent(Collision);
@@ -180,3 +169,18 @@ void AShotProjectile::OnRep_Flight()
 {
 	ApplyParams();
 }
+
+#if WITH_EDITOR
+EDataValidationResult AShotProjectile::IsDataValid(FDataValidationContext& Context) const
+{
+	if (!Mesh->GetStaticMesh())
+	{
+		Context.AddError(INVTEXT("The projectile is invisible: Mesh -> Static Mesh."));
+	}
+	if (StuckLifetime <= 0.f)
+	{
+		Context.AddError(INVTEXT("A stuck projectile never goes away: Stuck Lifetime."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

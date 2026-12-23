@@ -33,6 +33,7 @@ namespace EnemiesTypesCasterTest
 			Caster = F.World->SpawnActor<ATestEnemyCaster>(FVector(0.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Target = F.World->SpawnActor<ACharacter>(FVector(800.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
+			Receiver->MaxDurability = 100.f;
 			Receiver->RegisterComponent();
 			F.Tick(0.3f);
 		}

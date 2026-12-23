@@ -247,7 +247,7 @@
 - **Персонаж**: `UReceiverAbilitiesComponent` (`ReceiverAbilities`); статическая выдача атак убрана
   (`FAttackAbilityGrant` удалён), `UDefaultAttackStatsEffect` даёт только запас. На сервере в `BeginPlay` кладёт
   `StartingItems` (тогда — по умолчанию `DefaultLoadout`; теперь набор правится в `BP_FirstPersonCharacter`):
-  «Starter Core» (источник 1, все грани, без боеприпасов) в центре, «Rifle Receiver» (`UPrimaryAttackAbility`, база
+  «Starter Core» (источник 1, все грани, без боеприпасов) в центре, «Rifle Receiver» (`GA_PrimaryAttack`, база
   прежней ЛКМ-атаки) в основном слоте, «Shotgun Receiver» (`UAlternateAttackAbility`, база прежней ПКМ) в
   альтернативном, «Double Jump Receiver» (`UDoubleJumpAbility`: без снаряда, интервал 0.5 с, отдача
   900 см/с) в воздушном. Стрельба в PIE прежняя (`Shooting.Flow`), пробел в воздухе — двойной прыжок (`PowerGrid.Flow`).

@@ -56,7 +56,7 @@ namespace ShootingMuzzleFlowTest
 		{
 			for (const USceneComponent* Child : Pawn.GetFirstPersonMesh()->GetAttachChildren())
 			{
-				if (Child && Child->DoesSocketExist(FShotAim::MuzzleTag))
+				if (Child && Child->DoesSocketExist(FShotAim::GetMuzzleTag()))
 				{
 					return Child;
 				}
@@ -122,7 +122,7 @@ bool FShootingMuzzleFlowTest::RunTest(const FString& Parameters)
 			const ATypicalShooterCharacter& Client = *State->ClientPawn;
 			const FMinimalViewInfo View = State->ClientController->PlayerCameraManager->GetCameraCacheView();
 			const FVector Drawn = View.TransformWorldToFirstPerson(
-				FState::FindWeapon(Client)->GetSocketLocation(FShotAim::MuzzleTag), true);
+				FState::FindWeapon(Client)->GetSocketLocation(FShotAim::GetMuzzleTag()), true);
 			const float ScreenError = FVector::Dist(FShotAim::Compute(Client, 10000.f).Muzzle, Drawn);
 			TestTrue(FString::Printf(TEXT("Pitch %.0f: client shot origin is %.1f cm off the drawn muzzle"), Pitch, ScreenError),
 				ScreenError < 1.f);

@@ -152,13 +152,13 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   сопротивления). [`UGasDamageReceiverComponent`](../../Source/TypicalShooter/Public/Shooting/GasDamageReceiverComponent.h)
   находит ASC владельца, проставляет все типы (отсутствующие = 0) и применяет `DamageEffect` к нему; в контекст
   эффекта кладутся инстигатор и хит.
-- [`ATargetDummy`](../../Source/TypicalShooter/Public/Shooting/TargetDummy.h) — манекен: капсула коллизии
+- [`ATargetDummy`](../../Source/TypicalShooter/Public/Shooting/TargetDummy.h) (`BP_TargetDummy`: размеры, меш, здоровье, надпись) — манекен: капсула коллизии
   (`BlockAllDynamic`, блокирует и снаряды, и трассы прицела), цилиндр-меш без коллизии, `UTS_GAS` +
   `UHealthAttributeSet` + `UGasDamageReceiverComponent`, надпись `UTextRenderComponent` «здоровье / максимум»
   (обновляется по изменению атрибута, в т.ч. на клиентах). Сервер: считает `TotalDamageTaken`, пишет каждое
   попадание в `LogTypicalShooter`, при нуле `++Defeats` и на следующем тике восстанавливает здоровье
   (не внутри исполнения эффекта).
-- [`AShotProjectile`](../../Source/TypicalShooter/Public/Shooting/ShotProjectile.h) — снаряд. Создаётся на сервере
+- [`AShotProjectile`](../../Source/TypicalShooter/Public/Shooting/ShotProjectile.h) — снаряд (меш и радиус — в `BP_ShotProjectile`). Создаётся на сервере
   `AShotProjectile::SpawnShot(World, Class, Transform, FProjectileShotParams, Owner, Instigator)` и летит вдоль
   оси X трансформа. `FProjectileShotParams`: урон (`FShotDamage`), скорость, коэффициент гравитации, длина пути
   `MaxTravelDistance` (абилка передаст «конец огня − начало огня»), потеря урона за попадание. Коллизия — сфера
@@ -174,7 +174,7 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   атрибут ищется по имени свойства: `GetAttribute(Slot, Attribute)`. Клампы R3 — `ClampValue` в
   `PreAttributeChange` / `PreAttributeBaseChange`.
   `ReadStats(Asc, Slot)` → `FAttackStats` (всё, с чем работает абилка; конец огня ≥ начала, урон по тегам).
-  Значения по умолчанию: очередь 1, масштаб паттерна 1, скорость 5000, конец огня 10000, потеря 1.
+  Значения параметров, которых предмет не задал, — Project Settings → Shooting (`AttackDefaults`), там же имя дула.
   Реплицируются все атрибуты (без событий изменения на клиентах).
 - Математика выстрела — [ShotPattern.h](../../Source/TypicalShooter/Public/Shooting/ShotPattern.h): `FShotPattern` —
   угловые смещения (X = рыскание вправо, Y = тангаж вверх, градусы), по снаряду на точку (пусто = один по центру).
@@ -210,9 +210,9 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   атрибутов слота от приёмника (R5a). На сервере в `BeginPlay` персонаж применяет `AttackDefaultsEffect`
   (`UDefaultAttackStatsEffect`: только запас — 120 пуль, 24 частицы) и кладёт в инвентарь `StartingItems`
   (`BP_FirstPersonCharacter.StartingItems`, правится в блупринте): источник в центре, приёмник
-  «винтовка» (`UPrimaryAttackAbility`: интервал 0.12 с при удержании, 10 физ., 8000 см/с, 8000 см) в основном слоте,
-  «дробовик» (`UAlternateAttackAbility`: 7 снарядов — центр + кольцо 3°, интервал 0.8 с, 6 физ. за снаряд, 6000 см/с,
-  3000 см, гравитация 0.2) в альтернативном. Классы абилок — в [DefaultAttackSetup.h](../../Source/TypicalShooter/Public/Shooting/DefaultAttackSetup.h).
+  «винтовка» (`GA_PrimaryAttack`: интервал 0.12 с при удержании, 10 физ., 8000 см/с, 8000 см) в основном слоте,
+  «дробовик» (`GA_ShotgunAttack`: 7 снарядов — центр + кольцо 3°, интервал 0.8 с, 6 физ. за снаряд, 6000 см/с,
+  3000 см, гравитация 0.2) в альтернативном. Абилки — блюпринты в `/Game/Weapons/Blueprints`.
 - Ввод — [`UAttackInputComponent`](../../Source/TypicalShooter/Public/Shooting/AttackInputComponent.h) на персонаже,
   действия и контекст генерируются в коде (как у инвентаря): ЛКМ / RT → `PrimaryAttack`, ПКМ / LT →
   `AlternateAttack`. Нажатие → `AbilityLocalInputPressed(InputID)` (активирует
@@ -292,4 +292,4 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   (`Shooting.ClientFire`, `Shooting.MuzzleFlow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-05 (репликация `FShotDamage`, отпускание огня клиентом); открытые задачи — 2026-12-22_
+_Сверено с кодом: 2026-12-23 (где лежат числа), 2026-12-05 (репликация `FShotDamage`, отпускание огня клиентом); открытые задачи — 2026-12-22_

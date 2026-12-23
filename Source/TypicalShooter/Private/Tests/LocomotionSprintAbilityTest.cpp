@@ -10,6 +10,7 @@
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/AttackTypes.h"
 #include "Tests/LocomotionTestFixture.h"
+#include "Tests/TestShooting.h"
 
 namespace LocomotionSprintAbilityTest
 {
@@ -67,7 +68,7 @@ bool FLocomotionSprintAttackCancelsTest::RunTest(const FString& Parameters)
 	Set(EAttackAttribute::ProjectileSpeed, 10000.f);
 
 	const FGameplayAbilitySpecHandle Sprint = GiveSprint(*Asc);
-	const FGameplayAbilitySpecHandle Attack = Asc->GiveAbility(FGameplayAbilitySpec(UAttackGameplayAbility::StaticClass()));
+	const FGameplayAbilitySpecHandle Attack = Asc->GiveAbility(FGameplayAbilitySpec(UTestAttackAbility::StaticClass()));
 
 	Asc->AbilityLocalInputPressed(SprintInput);
 	R.Run(0.f, 0.3f);

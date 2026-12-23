@@ -37,6 +37,7 @@ namespace EnemiesTypesHackerTest
 			Hacker = F.World->SpawnActor<ATestEnemyHacker>(FVector(0.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Target = F.World->SpawnActor<ACharacter>(FVector(900.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
+			Receiver->MaxDurability = 100.f;
 			Receiver->RegisterComponent();
 			Cooldowns = NewObject<UReceiverCooldownsComponent>(Target);
 			Cooldowns->RegisterComponent();
