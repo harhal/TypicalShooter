@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalancePreset.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
@@ -72,7 +73,7 @@ bool FBalanceLabPresetStartingItemsTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabPresetTest;
 	UBalancePreset* Preset = NewObject<UBalancePreset>();
-	TestEqual(TEXT("Health without a character"), Preset->GetPlayerHealth(), 100.f);
+	TestEqual(TEXT("Health without a character"), Preset->GetPlayerHealth(), UBalanceLabSettings::Get().PlayerHealth);
 	Preset->Character = LoadClass<ATypicalShooterCharacter>(nullptr, StartingItemsTest::CharacterPath);
 	if (!TestNotNull(TEXT("The player's class"), Preset->Character.Get()))
 	{
@@ -122,6 +123,7 @@ bool FBalanceLabPresetProblemsTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabPresetTest;
 	UBalancePreset* Preset = NewObject<UBalancePreset>();
+	Preset->GridRadius = 2;
 	Preset->Waves.AddDefaulted_GetRef().Enemies.AddDefaulted_GetRef().EnemyClass = ATestEnemy::StaticClass();
 	Preset->Items = { FixedItem(FHhAxialCoord(0, 0)), FixedItem(FHhAxialCoord(1, 0)) };
 	TestEqual(TEXT("Nothing wrong"), Preset->FindProblems().Num(), 0);

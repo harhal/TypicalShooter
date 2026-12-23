@@ -1,13 +1,14 @@
 #include "BalanceLab/BalanceCurve.h"
 
 #include "Algo/Reverse.h"
+#include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
 
 namespace BalanceCurvePrivate
 {
 	bool IsLost(const FBalanceCurvePoint& Point, const float PlayerHealth)
 	{
-		return Point.Result.Damage >= PlayerHealth || Point.Result.ClearedShare < 0.5f;
+		return Point.Result.Damage >= PlayerHealth || Point.Result.ClearedShare < UBalanceLabSettings::Get().MinClearedShare;
 	}
 }
 

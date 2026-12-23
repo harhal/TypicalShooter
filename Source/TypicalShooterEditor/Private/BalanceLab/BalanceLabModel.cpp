@@ -3,62 +3,57 @@
 #include "Async/ParallelFor.h"
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceKill.h"
+#include "BalanceLab/BalanceLabLookSettings.h"
+#include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSurvival.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Loot/LootTable.h"
 #include "TypicalShooterCharacter.h"
 
-#define LOCTEXT_NAMESPACE "BalanceLab"
-
 namespace BalanceLabModelPrivate
 {
-	/** The first fight on screen; everything in it can be edited. */
-	const TCHAR* CharacterPath = TEXT("/Game/Characters/Blueprints/Common/Common/Common/BP_FirstPersonCharacter.BP_FirstPersonCharacter_C");
-	const TCHAR* EnemyPath = TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C");
-	const TCHAR* LootTablePath = TEXT("/Game/Items/LootTables/Common/Common/Common/DA_LootTable_TestCrate.DA_LootTable_TestCrate");
-	constexpr int32 NumWaves = 2;
-	constexpr int32 EnemiesPerWave = 3;
-	constexpr int32 EnemyLevel = 10;
-
 	FText FormatValue(const TOptional<float>& Value)
 	{
-		return Value.IsSet() ? BalanceAxes::FormatValue(*Value) : LOCTEXT("Never", "never");
+		return Value.IsSet() ? BalanceAxes::FormatValue(*Value) : BalanceText::Get(EBalanceText::Never);
 	}
 
 	FText SummarizeLimit(const FBalanceLimit& Limit, const FBalanceAxisInfo& Axis)
 	{
 		if (Limit.bLosesAtStart)
 		{
-			return Axis.bEasier ? FText::Format(LOCTEXT("LosesAtEnd", "loses even at {0} {1}"), Axis.Name, Axis.Format(Axis.To))
-				: FText::Format(LOCTEXT("LosesAtStart", "loses already at {0} {1}"), Axis.Name, Axis.Format(Axis.From));
+			return Axis.bEasier ? FText::Format(BalanceText::Get(EBalanceText::LosesAtEnd), Axis.Name, Axis.Format(Axis.To))
+				: FText::Format(BalanceText::Get(EBalanceText::LosesAtStart), Axis.Name, Axis.Format(Axis.From));
 		}
 		if (Limit.Crossing.IsSet())
 		{
 			const FText Held = Axis.Format(Axis.GetHeld(*Limit.Crossing));
-			return Axis.bEasier ? FText::Format(LOCTEXT("Needs", "needs {0} {1}"), Axis.Name, Held)
-				: FText::Format(LOCTEXT("HoldsUpTo", "holds up to {0} {1}"), Axis.Name, Held);
+			return Axis.bEasier ? FText::Format(BalanceText::Get(EBalanceText::Needs), Axis.Name, Held)
+				: FText::Format(BalanceText::Get(EBalanceText::HoldsUpTo), Axis.Name, Held);
 		}
-		return FText::Format(LOCTEXT("HoldsEverywhere", "holds from {0} {1} to {2}"), Axis.Name, Axis.Format(Axis.From), Axis.Format(Axis.To));
+		return FText::Format(BalanceText::Get(EBalanceText::HoldsEverywhere), Axis.Name, Axis.Format(Axis.From), Axis.Format(Axis.To));
 	}
 }
 
 FBalanceLabModel::FBalanceLabModel()
 {
-	using namespace BalanceLabModelPrivate;
+	const UBalanceLabSettings& Settings = UBalanceLabSettings::Get();
 	UBalancePreset* Preset = NewObject<UBalancePreset>(GetTransientPackage(), NAME_None, RF_Transactional);
-	Preset->Character = LoadClass<ATypicalShooterCharacter>(nullptr, CharacterPath);
+	Preset->Character = Settings.Character.LoadSynchronous();
 	Preset->bUseStartingItems = true;
-	Preset->EnemyLevel = EnemyLevel;
-	for (int32 Wave = 0; Wave < NumWaves; ++Wave)
+	Preset->GridRadius = Settings.GridRadius;
+	Preset->EnemyLevel = Settings.EnemyLevel;
+	for (int32 Wave = 0; Wave < Settings.NumWaves; ++Wave)
 	{
 		FEnemyWaveEntry& Entry = Preset->Waves.AddDefaulted_GetRef().Enemies.AddDefaulted_GetRef();
-		Entry.EnemyClass = LoadClass<AEnemyCharacter>(nullptr, EnemyPath);
-		Entry.Count = EnemiesPerWave;
+		Entry.EnemyClass = Settings.Enemy.LoadSynchronous();
+		Entry.Count = Settings.EnemiesPerWave;
 	}
-	Current.Name = LOCTEXT("Current", "Current");
+	Current.Name = BalanceText::Get(EBalanceText::CurrentName);
 	Current.Preset.Reset(Preset);
 	Randomizer.Reset(NewObject<UBalanceRandomizerSettings>(GetTransientPackage(), NAME_None, RF_Transactional));
-	Randomizer->LootTable = LoadObject<ULootTable>(nullptr, LootTablePath);
+	Randomizer->LootTable = Settings.LootTable.LoadSynchronous();
+	Randomizer->NumItems = Settings.NumRandomItems;
+	Randomizer->NumSetups = Settings.NumRandomSetups;
 	EnemyClasses = BalanceKillTable::FindEnemyClasses();
 	Recalculate();
 }
@@ -118,6 +113,11 @@ void FBalanceLabModel::SetMeasure(const EBalanceMeasure InMeasure)
 	}
 }
 
+bool FBalanceLabModel::CanRemember() const
+{
+	return Remembered.Num() + 1 < UBalanceLabLookSettings::Get().SetupColors.Num();
+}
+
 void FBalanceLabModel::Remember()
 {
 	if (!CanRemember())
@@ -128,7 +128,7 @@ void FBalanceLabModel::Remember()
 	Setup.Preset.Reset(DuplicateObject<UBalancePreset>(Current.Preset.Get(), GetTransientPackage()));
 	++NumEverRemembered;
 	const FText& Note = Current.Preset->Note;
-	Setup.Name = Note.IsEmptyOrWhitespace() ? FText::Format(LOCTEXT("Remembered", "Remembered {0}"), NumEverRemembered) : Note;
+	Setup.Name = Note.IsEmptyOrWhitespace() ? FText::Format(BalanceText::Get(EBalanceText::RememberedName), NumEverRemembered) : Note;
 	// The first colour no other line has.
 	Setup.Slot = 1;
 	while (Remembered.ContainsByPredicate([&Setup](const FBalanceLabSetup& Other) { return Other.Slot == Setup.Slot; }))
@@ -304,9 +304,7 @@ void FBalanceLabModel::FinishCurve(FBalanceLabSetup& Setup) const
 	}
 	else
 	{
-		Setup.Summary = FText::Format(LOCTEXT("Ends", "{0} at {1}, {2} at {3}"), FormatValue(Setup.Values[0]), Info.Format(Info.From),
+		Setup.Summary = FText::Format(BalanceText::Get(EBalanceText::Ends), FormatValue(Setup.Values[0]), Info.Format(Info.From),
 			FormatValue(Setup.Values.Last()), Info.Format(Info.To));
 	}
 }
-
-#undef LOCTEXT_NAMESPACE

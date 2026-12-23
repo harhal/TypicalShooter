@@ -3,11 +3,10 @@
 #include "Async/ParallelFor.h"
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceLabModel.h"
+#include "BalanceLab/BalanceLabSettings.h"
 
 namespace BalanceLabModelRandomPrivate
 {
-	constexpr int32 NumSpreadPoints = 10;
-
 	/** Value of the setup at Share of the sorted ones; "never" sorts last. */
 	TOptional<float> GetQuantile(const TArray<float>& Sorted, const float Share)
 	{
@@ -94,7 +93,7 @@ void FBalanceLabModel::UpdateSpread(const TArray<FPoint>& Points)
 	{
 		return;
 	}
-	const int32 Step = FMath::Max(FMath::DivideAndRoundUp(Points.Num() - 1, NumSpreadPoints), 1);
+	const int32 Step = FMath::Max(FMath::DivideAndRoundUp(Points.Num() - 1, UBalanceLabSettings::Get().SpreadPoints), 1);
 	TArray<const FPoint*> Shown;
 	TArray<int32> LootLevels;
 	for (int32 Index = 0; Index < Points.Num(); Index = Index == Points.Num() - 1 ? Points.Num() : FMath::Min(Index + Step, Points.Num() - 1))
@@ -112,10 +111,11 @@ void FBalanceLabModel::UpdateSpread(const TArray<FPoint>& Points)
 		FBalanceEncounterResult Fight;
 		Values[Index] = MeasurePoint(*Shown[Point], RandomSetups[LootLevels[Point]][Index % NumSetups], Current, Fight).Get(UE_BIG_NUMBER);
 	});
+	const float Tail = UBalanceLabSettings::Get().TailShare;
 	for (int32 Point = 0; Point < Shown.Num(); ++Point)
 	{
 		TArray<float> Sorted(MakeArrayView(Values).Mid(Point * NumSetups, NumSetups));
 		Sorted.Sort();
-		Spread.Add({ Shown[Point]->X, GetQuantile(Sorted, 0.1f), GetQuantile(Sorted, 0.5f), GetQuantile(Sorted, 0.9f) });
+		Spread.Add({ Shown[Point]->X, GetQuantile(Sorted, Tail), GetQuantile(Sorted, 1.f / 2.f), GetQuantile(Sorted, 1.f - Tail) });
 	}
 }

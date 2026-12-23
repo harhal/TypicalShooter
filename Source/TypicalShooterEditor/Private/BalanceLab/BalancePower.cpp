@@ -1,5 +1,8 @@
 #include "BalanceLab/BalancePower.h"
 
+#include "BalanceLab/BalanceLabSettings.h"
+#include "Math/UnitConversion.h"
+
 FBalancePower::FBalancePower(const FBalanceSupply& InSupply, const float InMaxHealth)
 	: Supply(InSupply)
 	, MaxHealth(InMaxHealth)
@@ -58,7 +61,7 @@ void FBalancePower::Update(const float Time, float& DamageTaken)
 		const bool bRefilling = State.RefillEnd < UE_BIG_NUMBER;
 		if (!IsWorking(Index) && !bRefilling && TryTakeResource(Source, DamageTaken))
 		{
-			State.RefillEnd = Time + FMath::Max(Source.RefillTime, 1.f / 60.f); // no time = the next frame
+			State.RefillEnd = Time + FMath::Max(Source.RefillTime, UBalanceLabSettings::Get().GetFrameTime()); // no time = the next frame
 		}
 	}
 }
@@ -69,7 +72,7 @@ bool FBalancePower::TryTakeResource(const FPowerSourceParams& Source, float& Dam
 	{
 	case EPowerSourceRefill::Pain:
 	{
-		const float Cost = MaxHealth * Source.HealthCostPercent / 100.f;
+		const float Cost = MaxHealth * FUnitConversion::Convert(Source.HealthCostPercent, EUnit::Percentage, EUnit::Multiplier);
 		const bool bDead = DamageTaken >= MaxHealth;
 		if (!bDead && MaxHealth - DamageTaken - Cost <= 0.f)
 		{

@@ -2,7 +2,9 @@
 
 #include "AssetRegistry/AssetData.h"
 #include "AssetToolsModule.h"
+#include "BalanceLab/BalanceLabLookSettings.h"
 #include "BalanceLab/BalanceLabModel.h"
+#include "EditorLook/EditorLook.h"
 #include "IAssetTools.h"
 #include "IDetailsView.h"
 #include "Modules/ModuleManager.h"
@@ -14,8 +16,6 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
-#define LOCTEXT_NAMESPACE "BalanceLab"
-
 void SBalanceSetupPanel::Construct(const FArguments& InArgs, FBalanceLabModel& InModel)
 {
 	Model = &InModel;
@@ -24,11 +24,11 @@ void SBalanceSetupPanel::Construct(const FArguments& InArgs, FBalanceLabModel& I
 	ChildSlot
 	[
 		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 4.f)
+		+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Normal, EEditorSpace::Small))
 		[
 			MakePresetRow()
 		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 4.f)
+		+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Normal, EEditorSpace::Small))
 		[
 			MakeRandomRow()
 		]
@@ -44,9 +44,9 @@ void SBalanceSetupPanel::Construct(const FArguments& InArgs, FBalanceLabModel& I
 TSharedRef<SWidget> SBalanceSetupPanel::MakePresetRow()
 {
 	return SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::None, EEditorSpace::None, EEditorSpace::Normal, EEditorSpace::None))
 		[
-			SNew(STextBlock).Text(LOCTEXT("Preset", "Preset"))
+			SNew(STextBlock).Text(BalanceText::Get(EBalanceText::Preset))
 		]
 		+ SHorizontalBox::Slot().FillWidth(1.f)
 		[
@@ -56,11 +56,11 @@ TSharedRef<SWidget> SBalanceSetupPanel::MakePresetRow()
 			.ObjectPath_Lambda([this] { return PresetPath; })
 			.OnObjectChanged(this, &SBalanceSetupPanel::LoadPreset)
 		]
-		+ SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f, 0.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().Padding(EditorLook::Padding(EEditorSpace::Small, EEditorSpace::None, EEditorSpace::None, EEditorSpace::None))
 		[
 			SNew(SButton)
-			.Text(LOCTEXT("SavePreset", "Save as..."))
-			.ToolTipText(LOCTEXT("SavePresetTip", "The setup and the fight as a new preset asset. The loaded asset is never changed from here."))
+			.Text(BalanceText::Get(EBalanceText::SavePreset))
+			.ToolTipText(BalanceText::Get(EBalanceText::SavePresetTip))
 			.OnClicked_Lambda([this] { SavePreset(); return FReply::Handled(); })
 		];
 }
@@ -71,8 +71,8 @@ TSharedRef<SWidget> SBalanceSetupPanel::MakeRandomRow()
 		+ SHorizontalBox::Slot().AutoWidth()
 		[
 			SNew(SButton)
-			.Text(LOCTEXT("Roll", "Roll setup"))
-			.ToolTipText(LOCTEXT("RollTip", "Replaces the items by the starting ones plus random loot of the Loot Level, laid out for damage"))
+			.Text(BalanceText::Get(EBalanceText::Roll))
+			.ToolTipText(BalanceText::Get(EBalanceText::RollTip))
 			.OnClicked_Lambda([this]
 			{
 				Model->RollSetup();
@@ -80,14 +80,14 @@ TSharedRef<SWidget> SBalanceSetupPanel::MakeRandomRow()
 				return FReply::Handled();
 			})
 		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Wide, EEditorSpace::None))
 		[
 			SNew(SCheckBox)
-			.ToolTipText(LOCTEXT("SpreadTip", "Where random setups end up: 1 of 10 is below, half, 1 of 10 is above"))
+			.ToolTipText(BalanceText::Get(EBalanceText::SpreadTip))
 			.IsChecked_Lambda([this] { return Model->IsSpreadShown() ? ECheckBoxState::Checked : ECheckBoxState::Unchecked; })
 			.OnCheckStateChanged_Lambda([this](const ECheckBoxState State) { Model->SetShowSpread(State == ECheckBoxState::Checked); })
 			[
-				SNew(STextBlock).Text(LOCTEXT("Spread", "Spread of random setups"))
+				SNew(STextBlock).Text(BalanceText::Get(EBalanceText::Spread))
 			]
 		];
 }
@@ -116,13 +116,10 @@ void SBalanceSetupPanel::LoadPreset(const FAssetData& Asset)
 
 void SBalanceSetupPanel::SavePreset()
 {
-	IAssetTools& Tools = FModuleManager::LoadModuleChecked<FAssetToolsModule>("AssetTools").Get();
-	// Docs/ContentLayout.md
-	const FString Folder = TEXT("/Game/Balance/Presets/Common/Common/Common");
-	if (const UObject* Saved = Tools.DuplicateAssetWithDialog(TEXT("DA_Preset_New"), Folder, &Model->GetPreset()))
+	IAssetTools& Tools = FAssetToolsModule::GetModule().Get();
+	const UBalanceLabLookSettings& Look = UBalanceLabLookSettings::Get();
+	if (const UObject* Saved = Tools.DuplicateAssetWithDialog(Look.NewPresetName, Look.PresetFolder, &Model->GetPreset()))
 	{
 		PresetPath = Saved->GetPathName();
 	}
 }
-
-#undef LOCTEXT_NAMESPACE

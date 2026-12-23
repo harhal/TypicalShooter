@@ -68,7 +68,7 @@ public:
 
 	/** Cells of the inventory: a hexagon of this radius. */
 	UPROPERTY(EditAnywhere, Category = "Setup", meta = (ClampMin = 0, ClampMax = 8))
-	int32 GridRadius = 2;
+	int32 GridRadius = 0;
 
 	/** Waves are rolled from it for the enemy level, as an arena does; unset = Waves. */
 	UPROPERTY(EditAnywhere, Category = "Fight")
@@ -87,7 +87,7 @@ public:
 	TArray<FBalanceSetupItem> MakeItems(int32 AtLootLevel) const;
 	/** Has items that change with the loot level (R3). */
 	bool DependsOnLootLevel() const;
-	/** Of the character, 100 without one. */
+	/** Of the character; without one the settings' (UBalanceLabSettings). */
 	float GetPlayerHealth() const;
 	FBalanceEncounter MakeEncounter(int32 AtEnemyLevel) const;
 

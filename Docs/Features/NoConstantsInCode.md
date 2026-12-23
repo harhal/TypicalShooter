@@ -125,7 +125,9 @@
   `Inventory.*`, `HudStyle.*`, `PowerGrid.*`, `Enemies.WeakSpots.HitMarker*`, `GameLoop.*`
 
 ### Этап 5. Модуль редактора
-- [ ] 28. Balance Lab
+- [x] 28. Balance Lab: точность расчёта, оси, первый бой и случайные сетапы — новая страница Balance Lab; тексты, цвета, график и
+  CSV — Balance Lab Look; отступы окон редактора — Editor Look; радиус сетки — в пресетах — тесты: `BalanceLab.*`, новый
+  `BalanceLab.Window.Settings`
 - [ ] 29. Окна тайлов, наборов и тем
 
 ## Как устроено

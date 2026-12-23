@@ -1,6 +1,7 @@
 #include "BalanceLab/BalanceKill.h"
 
 #include "BalanceLab/BalanceEnemy.h"
+#include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "BalanceLab/BalanceWeaponClock.h"
 #include "Grenade/GrenadeStats.h"
@@ -8,17 +9,13 @@
 
 namespace BalanceKillPrivate
 {
-	constexpr int32 NumKills = 4000;
-	constexpr int32 Seed = 1;
-	/** Health left by float rounding counts as none. */
-	constexpr float HealthTolerance = 0.001f;
-
 	/** Shots until the damage RollShot returns adds up to Health, MaxShots at most. */
 	int32 CountShots(const float Health, const int32 MaxShots, const TFunctionRef<float()> RollShot)
 	{
+		const float Tolerance = UBalanceLabSettings::Get().HealthTolerance;
 		float Left = Health;
 		int32 Shots = 0;
-		while (Left > HealthTolerance && Shots < MaxShots)
+		while (Left > Tolerance && Shots < MaxShots)
 		{
 			Left -= RollShot();
 			++Shots;
@@ -29,7 +26,7 @@ namespace BalanceKillPrivate
 	/** Hits without crits that take Health down; Damage is above zero. */
 	int32 CountHits(const float Health, const float Damage)
 	{
-		return FMath::Max(FMath::CeilToInt32((Health - HealthTolerance) / Damage), 1);
+		return FMath::Max(FMath::CeilToInt32((Health - UBalanceLabSettings::Get().HealthTolerance) / Damage), 1);
 	}
 
 	/** Shots of simulated kills, fewest first. */
@@ -38,7 +35,7 @@ namespace BalanceKillPrivate
 		int32 WithoutCrits = 0;
 		TArray<int32> Shots;
 
-		int32 GetWorst10Percent() const { return Shots[NumKills * 9 / 10 - 1]; }
+		int32 GetWorstTail() const { return Shots[UBalanceLabSettings::GetIndexAt(Shots.Num(), 1.f - UBalanceLabSettings::Get().TailShare)]; }
 
 		/** Average of Value(shots) over the kills. */
 		float Average(const TFunctionRef<float(int32)> Value) const
@@ -65,7 +62,8 @@ namespace BalanceKillPrivate
 		}
 		const float Chance = Bonuses.Get(ECharacterStat::CritChance);
 		const float CritDamage = Bonuses.Get(ECharacterStat::CritDamage);
-		FRandomStream Random(Seed);
+		const UBalanceLabSettings& Settings = UBalanceLabSettings::Get();
+		FRandomStream Random(Settings.Seed);
 		auto RollShot = [&]
 		{
 			float Damage = 0.f;
@@ -77,10 +75,10 @@ namespace BalanceKillPrivate
 		};
 		FKills Kills;
 		Kills.WithoutCrits = CountHits(Enemy.Health, ShotDamage);
-		// A negative Crit Damage can make a crit weaker than a plain hit; ten times the crit-free number is plenty.
-		const int32 MaxShots = Kills.WithoutCrits * 10;
-		Kills.Shots.Reserve(NumKills);
-		for (int32 Kill = 0; Kill < NumKills; ++Kill)
+		// A negative Crit Damage can make a crit weaker than a plain hit.
+		const int32 MaxShots = Kills.WithoutCrits * Settings.MaxShotsFactor;
+		Kills.Shots.Reserve(Settings.NumKills);
+		for (int32 Kill = 0; Kill < Settings.NumKills; ++Kill)
 		{
 			Kills.Shots.Add(CountShots(Enemy.Health, MaxShots, RollShot));
 		}
@@ -109,7 +107,7 @@ TOptional<FBalanceShotsToKill> BalanceKill::GetShots(const FBalanceWeapon& Weapo
 	FBalanceShotsToKill Result;
 	Result.WithoutCrits = Kills->WithoutCrits;
 	Result.Average = Kills->Average([](const int32 Shots) { return static_cast<float>(Shots); });
-	Result.Worst10Percent = Kills->GetWorst10Percent();
+	Result.WorstTail = Kills->GetWorstTail();
 	return Result;
 }
 
@@ -131,7 +129,7 @@ TOptional<FBalanceTimeToKill> BalanceKill::GetTime(const FBalanceWeapon& Weapon,
 	FBalanceTimeToKill Result;
 	Result.WithoutCrits = Times[Kills->WithoutCrits - 1];
 	Result.Average = Kills->Average([&Times](const int32 Shots) { return Times[Shots - 1]; });
-	Result.Worst10Percent = Times[Kills->GetWorst10Percent() - 1];
+	Result.WorstTail = Times[Kills->GetWorstTail() - 1];
 	const float MagazineSize = FMath::Max(Weapon.MagazineSize, 1);
 	Result.Magazines = Kills->Average([MagazineSize](const int32 Shots) { return Shots / MagazineSize; });
 	Result.SourceCharges = Result.Magazines * Weapon.NumChargedSources;

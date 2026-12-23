@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "BalanceLab/BalanceLabSettings.h"
 #include "CoreMinimal.h"
 #include "Enemies/EnemyWaveSpawner.h"
 
@@ -15,23 +16,24 @@ struct FBalanceEncounter
 	TArray<FEnemyWave> Waves;
 	int32 Level = 1;
 	/** From the death of a wave to the next one, seconds. */
-	float WaveDelay = 3.f;
+	float WaveDelay = UBalanceLabSettings::Get().WaveDelay;
 };
 
+/** Unless told otherwise, the first fight of the window (UBalanceLabSettings). */
 struct FBalanceEncounterParams
 {
-	float PlayerHealth = 100.f;
+	float PlayerHealth = UBalanceLabSettings::Get().PlayerHealth;
 	/** Chance of every projectile of the player to hit, 0-1, and share of the hits that land in the head. */
-	float PlayerAccuracy = 0.5f;
-	float HeadShare = 0.2f;
+	float PlayerAccuracy = UBalanceLabSettings::Get().PlayerAccuracy;
+	float HeadShare = UBalanceLabSettings::Get().HeadShare;
 	/** Share of the enemies' hits that reach the player, 0-1. */
-	float EnemyAccuracy = 0.5f;
+	float EnemyAccuracy = UBalanceLabSettings::Get().EnemyAccuracy;
 	/** Enemies one grenade catches at full damage. */
-	int32 GrenadeTargets = 2;
+	int32 GrenadeTargets = UBalanceLabSettings::Get().GrenadeTargets;
 	bool bUseGrenade = true;
 	bool bUseShield = true;
 	/** A longer fight is given up, seconds. */
-	float MaxTime = 300.f;
+	float MaxTime = UBalanceLabSettings::Get().MaxFightTime;
 };
 
 /** Over many fights with rolled hits from a fixed seed. */
@@ -39,8 +41,8 @@ struct FBalanceEncounterResult
 {
 	/** Health lost in the whole fight, after the shield and armor; it goes on past the player's health. */
 	float Damage = 0.f;
-	/** 1 fight of 10 costs this much or more. */
-	float DamageWorst10Percent = 0.f;
+	/** The unluckiest fights (TailShare of UBalanceLabSettings) cost this much or more. */
+	float DamageWorstTail = 0.f;
 	/** Part of Damage taken by the setup's own pain converters. */
 	float HealthPaid = 0.f;
 	float ClearTime = 0.f;

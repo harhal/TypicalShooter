@@ -1,5 +1,6 @@
 #include "BalanceLab/BalanceEnemyAttack.h"
 
+#include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyLevelSettings.h"
@@ -81,7 +82,7 @@ namespace BalanceEnemyAttacksPrivate
 	FBalanceAttackCycle MakeCast(const AEnemyCaster& Caster, const int32 Level)
 	{
 		const TSubclassOf<AEnemyHazardZone> ZoneClass = Caster.ZoneClass ? Caster.ZoneClass : TSubclassOf<AEnemyHazardZone>(AEnemyHazardZone::StaticClass());
-		const float Interval = FMath::Max(ZoneClass.GetDefaultObject()->DamageInterval, 0.05f);
+		const float Interval = FMath::Max(ZoneClass.GetDefaultObject()->DamageInterval, UBalanceLabSettings::Get().MinInterval);
 		FBalanceAttackCycle Cycle = MakeCycle(Caster.ZoneDamagePerSecond * Interval, Level);
 		AddSteps(Cycle, Caster.MarkDelay, Caster.ZoneTime, Interval);
 		Cycle.CommitTime = Caster.MarkDelay;

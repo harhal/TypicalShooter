@@ -77,6 +77,9 @@ namespace BalanceLabEncounterTest
 		Params.PlayerAccuracy = 1.f;
 		Params.HeadShare = 0.f;
 		Params.EnemyAccuracy = 1.f;
+		Params.PlayerHealth = 100.f;
+		Params.GrenadeTargets = 2;
+		Params.MaxTime = 300.f;
 		return Params;
 	}
 
@@ -198,7 +201,7 @@ bool FBalanceLabEncounterRealEnemiesTest::RunTest(const FString& Parameters)
 	const FBalanceEncounterResult Low = BalanceEncounters::Run(Encounter, Rifle(), Params);
 	TestEqual(TEXT("Cleared"), Low.ClearedShare, 1.f);
 	TestTrue(TEXT("It costs health"), Low.Damage > 0.f);
-	TestTrue(TEXT("The unlucky fights cost more"), Low.DamageWorst10Percent > Low.Damage);
+	TestTrue(TEXT("The unlucky fights cost more"), Low.DamageWorstTail > Low.Damage);
 	TestEqual(TEXT("The same input gives the same answer"), BalanceEncounters::Run(Encounter, Rifle(), Params).Damage, Low.Damage);
 	Encounter.Level = 40;
 	const FBalanceEncounterResult High = BalanceEncounters::Run(Encounter, Rifle(), Params);

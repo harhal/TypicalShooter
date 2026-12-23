@@ -24,7 +24,7 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 | `TypicalShooter.BalanceLab` | открывает лабораторию баланса (редактор) |
 
 ## Настройки проекта
-Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Character Stats, Combat HUD, Curses, Difficulty Level, Enemy Coordination, Enemy Level,
+Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Balance Lab, Balance Lab Look, Character Stats, Combat HUD, Curses, Difficulty Level, Editor Look, Enemy Coordination, Enemy Level,
 Enemy Look, Enemy Weak Spots, Game Items, Game Loop,
 Game Input, HUD Style, Interaction, Inventory UI, Level Generation, Level States, Level Theme, Level Tile Preview, Loot, Meta Progress, Power Grid, Shooting, Shop, State Indicators.
 

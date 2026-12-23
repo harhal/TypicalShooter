@@ -1,12 +1,15 @@
 #include "BalanceLab/SBalanceLabWindow.h"
 
 #include "BalanceLab/BalanceCsv.h"
+#include "BalanceLab/BalanceLabLookSettings.h"
 #include "BalanceLab/SBalanceCurveChart.h"
 #include "BalanceLab/SBalanceKillTable.h"
 #include "BalanceLab/SBalanceSetupPanel.h"
+#include "EditorLook/EditorLook.h"
 #include "HAL/PlatformProcess.h"
 #include "Styling/AppStyle.h"
 #include "Styling/CoreStyle.h"
+#include "UI/Style/HudStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SCheckBox.h"
@@ -18,32 +21,30 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
-#define LOCTEXT_NAMESPACE "BalanceLab"
-
 void SBalanceLabWindow::Construct(const FArguments& InArgs)
 {
 	ChildSlot
 	[
 		SNew(SSplitter)
-		+ SSplitter::Slot().Value(0.35f)
+		+ SSplitter::Slot().Value(UBalanceLabLookSettings::Get().SetupsShare)
 		[
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 8.f, 8.f, 2.f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Normal, EEditorSpace::Normal, EEditorSpace::Normal, EEditorSpace::Tiny))
 			[
-				MakeSlider(LOCTEXT("Accuracy", "Accuracy"), LOCTEXT("AccuracyTip", "Share of the player's projectiles that hit"),
+				MakeSlider(BalanceText::Get(EBalanceText::Accuracy), BalanceText::Get(EBalanceText::AccuracyTip),
 					&FBalanceLabModel::GetAccuracy, &FBalanceLabModel::SetAccuracy)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 2.f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Normal, EEditorSpace::Tiny))
 			[
-				MakeSlider(LOCTEXT("Headshots", "Headshots"), LOCTEXT("HeadshotsTip", "Share of those hits that land in the head"),
+				MakeSlider(BalanceText::Get(EBalanceText::Headshots), BalanceText::Get(EBalanceText::HeadshotsTip),
 					&FBalanceLabModel::GetHeadShare, &FBalanceLabModel::SetHeadShare)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 2.f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Normal, EEditorSpace::Tiny))
 			[
-				MakeSlider(LOCTEXT("EnemyAccuracy", "Enemy accuracy"), LOCTEXT("EnemyAccuracyTip", "Share of the enemies' hits that reach the player"),
+				MakeSlider(BalanceText::Get(EBalanceText::EnemyAccuracy), BalanceText::Get(EBalanceText::EnemyAccuracyTip),
 					&FBalanceLabModel::GetEnemyAccuracy, &FBalanceLabModel::SetEnemyAccuracy)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 4.f, 8.f, 8.f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Normal, EEditorSpace::Small, EEditorSpace::Normal, EEditorSpace::Normal))
 			[
 				MakeSwitches()
 			]
@@ -52,26 +53,26 @@ void SBalanceLabWindow::Construct(const FArguments& InArgs)
 				SNew(SBalanceSetupPanel, Model)
 			]
 		]
-		+ SSplitter::Slot().Value(0.65f)
+		+ SSplitter::Slot().Value(1.f - UBalanceLabLookSettings::Get().SetupsShare)
 		[
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(12.f, 8.f, 12.f, 0.f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Wide, EEditorSpace::Normal, EEditorSpace::Wide, EEditorSpace::None))
 			[
 				SAssignNew(SetupRows, SVerticalBox)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(12.f, 4.f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Wide, EEditorSpace::Small))
 			[
 				MakeAxisChoice()
 			]
-			+ SVerticalBox::Slot().FillHeight(1.f).Padding(4.f)
+			+ SVerticalBox::Slot().FillHeight(1.f).Padding(EditorLook::Padding(EEditorSpace::Small))
 			[
 				SAssignNew(Chart, SBalanceCurveChart)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(12.f, 8.f, 12.f, 4.f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Wide, EEditorSpace::Normal, EEditorSpace::Wide, EEditorSpace::Small))
 			[
 				MakeTableHeader()
 			]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(260.f).Padding(4.f, 0.f, 4.f, 8.f)
+			+ SVerticalBox::Slot().AutoHeight().MaxHeight(UBalanceLabLookSettings::Get().KillTableHeight).Padding(EditorLook::Padding(EEditorSpace::Small, EEditorSpace::None, EEditorSpace::Small, EEditorSpace::Normal))
 			[
 				SAssignNew(Kills, SBalanceKillTable)
 			]
@@ -88,18 +89,17 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeSlider(const FText& Name, const FText
 		.ToolTipText(ToolTip)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(100.f)[SNew(STextBlock).Text(Name)]
+			SNew(SBox).WidthOverride(UBalanceLabLookSettings::Get().SliderNameWidth)[SNew(STextBlock).Text(Name)]
 		]
-		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(4.f, 0.f)
+		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Small, EEditorSpace::None))
 		[
 			SNew(SSlider)
 			.Value_Lambda([this, Get] { return (Model.*Get)(); })
-			// Whole percents: a drag recalculates only when the shown number changes.
-			.OnValueChanged_Lambda([this, Set](const float Value) { (Model.*Set)(FMath::RoundToFloat(Value * 100.f) / 100.f); })
+			.OnValueChanged_Lambda([this, Set](const float Value) { (Model.*Set)(FMath::GridSnap(Value, UBalanceLabLookSettings::Get().SliderStep)); })
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(40.f).HAlign(HAlign_Right)
+			SNew(SBox).WidthOverride(UBalanceLabLookSettings::Get().SliderValueWidth).HAlign(HAlign_Right)
 			[
 				SNew(STextBlock).Text_Lambda([this, Get] { return FText::AsPercent((Model.*Get)()); })
 			]
@@ -115,32 +115,32 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeSwitches()
 			.IsChecked_Lambda([this] { return Model.GetCurrent().bUseGrenade ? ECheckBoxState::Checked : ECheckBoxState::Unchecked; })
 			.OnCheckStateChanged_Lambda([this](const ECheckBoxState State) { Model.SetUseGrenade(State == ECheckBoxState::Checked); })
 			[
-				SNew(STextBlock).Text(LOCTEXT("Grenade", "Grenade"))
+				SNew(STextBlock).Text(BalanceText::Get(EBalanceText::Grenade))
 			]
 		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Medium, EEditorSpace::None))
 		[
-			SNew(SBox).WidthOverride(50.f).ToolTipText(LOCTEXT("GrenadeTargetsTip", "Enemies one grenade catches"))
+			SNew(SBox).WidthOverride(UBalanceLabLookSettings::Get().NumberWidth).ToolTipText(BalanceText::Get(EBalanceText::GrenadeTargetsTip))
 			[
-				SNew(SSpinBox<int32>).MinValue(1).MaxValue(12)
+				SNew(SSpinBox<int32>).MinValue(1).MaxValue(UBalanceLabLookSettings::Get().MaxGrenadeTargets)
 				.Value_Lambda([this] { return Model.GetGrenadeTargets(); })
 				.OnValueChanged_Lambda([this](const int32 Count) { Model.SetGrenadeTargets(Count); })
 			]
 		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Wide, EEditorSpace::None))
 		[
 			SNew(SCheckBox)
 			.IsChecked_Lambda([this] { return Model.GetCurrent().bUseShield ? ECheckBoxState::Checked : ECheckBoxState::Unchecked; })
 			.OnCheckStateChanged_Lambda([this](const ECheckBoxState State) { Model.SetUseShield(State == ECheckBoxState::Checked); })
 			[
-				SNew(STextBlock).Text(LOCTEXT("Shield", "Shield"))
+				SNew(STextBlock).Text(BalanceText::Get(EBalanceText::Shield))
 			]
 		]
 		+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right)
 		[
 			SNew(SButton)
-			.Text(LOCTEXT("Remember", "Remember setup"))
-			.ToolTipText(LOCTEXT("RememberTip", "Keeps this setup on the chart to compare the next changes with; named by its Note. The fight and the aim stay common."))
+			.Text(BalanceText::Get(EBalanceText::Remember))
+			.ToolTipText(BalanceText::Get(EBalanceText::RememberTip))
 			.IsEnabled_Lambda([this] { return Model.CanRemember(); })
 			.OnClicked_Lambda([this] { Model.Remember(); return FReply::Handled(); })
 		];
@@ -162,9 +162,9 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeAxisChoice()
 			SNew(STextComboBox).OptionsSource(&MeasureNames).InitiallySelectedItem(MeasureNames[static_cast<int32>(Model.GetMeasure())])
 			.OnSelectionChanged_Lambda([this](const TSharedPtr<FString> Name, ESelectInfo::Type) { Model.SetMeasure(static_cast<EBalanceMeasure>(MeasureNames.Find(Name))); })
 		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Normal, EEditorSpace::None))
 		[
-			SNew(STextBlock).Text(LOCTEXT("By", "by"))
+			SNew(STextBlock).Text(BalanceText::Get(EBalanceText::By))
 		]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[
@@ -180,18 +180,18 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeTableHeader()
 		[
 			SNew(STextBlock).Text_Lambda([this]
 			{
-				return FText::Format(LOCTEXT("TableTitle", "Current setup against every enemy at level {0}, every shot hitting"), Model.GetPreset().EnemyLevel);
+				return FText::Format(BalanceText::Get(EBalanceText::TableTitle), Model.GetPreset().EnemyLevel);
 			})
 		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f, 4.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Huge, EEditorSpace::None, EEditorSpace::Small, EEditorSpace::None))
 		[
-			SNew(STextBlock).Text(LOCTEXT("Pellets", "Pellets that hit (0 = all)"))
+			SNew(STextBlock).Text(BalanceText::Get(EBalanceText::Pellets))
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(50.f)
+			SNew(SBox).WidthOverride(UBalanceLabLookSettings::Get().NumberWidth)
 			[
-				SNew(SSpinBox<int32>).MinValue(0).MaxValue(20)
+				SNew(SSpinBox<int32>).MinValue(0).MaxValue(UBalanceLabLookSettings::Get().MaxPellets)
 				.Value_Lambda([this] { return Model.GetPellets(); })
 				.OnValueChanged_Lambda([this](const int32 Count) { Model.SetPellets(Count); })
 			]
@@ -199,8 +199,8 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeTableHeader()
 		+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right)
 		[
 			SNew(SButton)
-			.Text(LOCTEXT("SaveCsv", "Save CSV"))
-			.ToolTipText(LOCTEXT("SaveCsvTip", "Writes the curves and the table into Saved/BalanceLab and opens the folder"))
+			.Text(BalanceText::Get(EBalanceText::SaveCsv))
+			.ToolTipText(BalanceText::Get(EBalanceText::SaveCsvTip))
 			.OnClicked_Lambda([this]
 			{
 				if (const FString Folder = BalanceCsv::Save(Model); !Folder.IsEmpty())
@@ -214,25 +214,26 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeTableHeader()
 
 TSharedRef<SWidget> SBalanceLabWindow::MakeSetupRow(const FBalanceLabSetup& Setup, const int32 Remembered)
 {
+	const UBalanceLabLookSettings& Look = UBalanceLabLookSettings::Get();
 	const bool bEdited = Remembered == INDEX_NONE;
-	const FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle(bEdited ? "Bold" : "Regular", bEdited ? 14 : 11);
+	const FSlateFontInfo Font = (bEdited ? Look.EditedFont : Look.RememberedFont).Get();
 	return SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::None, EEditorSpace::None, EEditorSpace::Normal, EEditorSpace::None))
 		[
-			SNew(SBox).WidthOverride(14.f).HeightOverride(4.f)
+			SNew(SBox).WidthOverride(Look.SwatchSize.X).HeightOverride(Look.SwatchSize.Y)
 			[
-				SNew(SImage).Image(FAppStyle::GetBrush("WhiteBrush")).ColorAndOpacity(BalanceChartColors::Get(Setup.Slot))
+				SNew(SImage).Image(HudStyle::WhiteBrush()).ColorAndOpacity(BalanceChartColors::Get(Setup.Slot))
 			]
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(STextBlock).Font(Font).Text(FText::Format(LOCTEXT("SetupRow", "{0}: {1}"), Setup.Name, Setup.Summary))
+			SNew(STextBlock).Font(Font).Text(FText::Format(BalanceText::Get(EBalanceText::SetupRow), Setup.Name, Setup.Summary))
 		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Normal, EEditorSpace::None))
 		[
 			SNew(SButton)
 			.Visibility(bEdited ? EVisibility::Collapsed : EVisibility::Visible)
-			.Text(LOCTEXT("Forget", "Remove"))
+			.Text(BalanceText::Get(EBalanceText::Forget))
 			.OnClicked_Lambda([this, Remembered] { Model.Forget(Remembered); return FReply::Handled(); })
 		];
 }
@@ -249,5 +250,3 @@ void SBalanceLabWindow::ShowSetups()
 	Kills->SetRows(Model.GetKills());
 	Chart->SetData({ MoveTemp(Setups), BalanceAxes::Get(Model.GetAxis()), Model.GetMeasure() == EBalanceMeasure::Damage, Model.GetSpread() });
 }
-
-#undef LOCTEXT_NAMESPACE

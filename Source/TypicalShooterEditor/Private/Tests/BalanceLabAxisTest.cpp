@@ -67,7 +67,7 @@ bool FBalanceLabAxisAxesTest::RunTest(const FString& Parameters)
 	using namespace BalanceLabAxisTest;
 	FBalanceLabModel Model;
 	Model.SetAxis(EBalanceAxis::EnemyCount);
-	TestEqual(TEXT("1 to 12 enemies"), Model.GetCurrent().Curve.Num(), 12);
+	TestEqual(TEXT("A point per number of enemies"), Model.GetCurrent().Curve.Num(), BalanceAxes::Get(EBalanceAxis::EnemyCount).GetNumPoints());
 	TestTrue(TEXT("More enemies hurt more"), Last(Model) > First(Model));
 	Model.SetAxis(EBalanceAxis::Accuracy);
 	TestTrue(TEXT("A better aim hurts less"), Last(Model) < First(Model));

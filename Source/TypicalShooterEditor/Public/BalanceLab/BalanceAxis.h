@@ -3,9 +3,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BalanceAxis.generated.h"
 
 struct FEnemyWave;
 
+UENUM()
 enum class EBalanceAxis : uint8
 {
 	EnemyLevel,
@@ -19,9 +21,10 @@ enum class EBalanceAxis : uint8
 	LootLag,
 	Accuracy,
 	EnemyAccuracy,
-	Num
+	Num UMETA(Hidden)
 };
 
+UENUM()
 enum class EBalanceMeasure : uint8
 {
 	/** Of the whole fight, against the player's health. */
@@ -32,19 +35,36 @@ enum class EBalanceMeasure : uint8
 	TimeToKill,
 	/** Under the first enemies of the first wave, as many as the wave has; the player does not answer. */
 	TimeToDeath,
-	Num
+	Num UMETA(Hidden)
 };
 
+/** An axis of the chart, set up in UBalanceLabSettings. */
+USTRUCT()
 struct TYPICALSHOOTEREDITOR_API FBalanceAxisInfo
 {
+	GENERATED_BODY()
+
+	UPROPERTY(Config, EditAnywhere, Category = "Axis")
 	FText Name;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Axis")
 	float From = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Axis")
 	float To = 1.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Axis", meta = (ClampMin = 0.001))
 	float Step = 1.f;
+
 	/** Between two labels. */
+	UPROPERTY(Config, EditAnywhere, Category = "Axis", meta = (ClampMin = 0.001))
 	float Tick = 1.f;
+
 	/** More of it makes the fight easier. */
+	UPROPERTY(Config, EditAnywhere, Category = "Axis")
 	bool bEasier = false;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Axis")
 	bool bPercent = false;
 
 	int32 GetNumPoints() const { return FMath::RoundToInt32((To - From) / Step) + 1; }

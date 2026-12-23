@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "BalanceLab/BalanceLabSettings.h"
 #include "CoreMinimal.h"
 
 struct FBalanceEnemy;
@@ -9,22 +10,22 @@ struct FBalanceSetupStats;
 
 struct FBalanceSurvivalParams
 {
-	float PlayerHealth = 100.f;
+	float PlayerHealth = UBalanceLabSettings::Get().PlayerHealth;
 	/** Share of the enemies' hits that reach the player, 0-1: rolled for every projectile, bite, blast, burn tick. */
-	float EnemyAccuracy = 0.5f;
+	float EnemyAccuracy = UBalanceLabSettings::Get().EnemyAccuracy;
 	bool bUseShield = true;
 	/** Longer fights count as survived, seconds. */
-	float MaxTime = 120.f;
+	float MaxTime = UBalanceLabSettings::Get().MaxSurvivalTime;
 };
 
 /** Seconds until the player dies; unset = alive at MaxTime. */
 struct FBalanceSurvival
 {
-	/** 1 fight of 10 ends this fast or faster. */
-	TOptional<float> Worst10Percent;
+	/** The unluckiest fights (TailShare of UBalanceLabSettings) end this fast or faster. */
+	TOptional<float> WorstTail;
 	TOptional<float> Median;
-	/** 9 fights of 10 end by this time. */
-	TOptional<float> Best10Percent;
+	/** All but the luckiest ones end by this time. */
+	TOptional<float> BestTail;
 };
 
 namespace BalanceSurvival

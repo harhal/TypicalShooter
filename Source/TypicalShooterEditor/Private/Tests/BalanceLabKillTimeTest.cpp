@@ -166,7 +166,7 @@ bool FBalanceLabKillTimeCritsTest::RunTest(const FString& Parameters)
 	// 5.125 shots on average (see BalanceLab.Kill.Crits), 0.5 s apart.
 	const FBalanceTimeToKill Half = Time(Rifle(30, 2.f), 50.f);
 	TestEqual(TEXT("Half crits: average"), Half.Average, 4.125f * 0.5f, 0.03f);
-	TestEqual(TEXT("Half crits: the unlucky tenth"), Half.Worst10Percent, 2.5f, 0.001f);
+	TestEqual(TEXT("Half crits: the unlucky tenth"), Half.WorstTail, 2.5f, 0.001f);
 	return true;
 }
 

@@ -146,14 +146,16 @@ bool FBalanceLabSurvivalDeathTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabSurvivalTest;
 	FBalanceSurvivalParams Params;
+	Params.PlayerHealth = 100.f;
+	Params.MaxTime = 120.f;
 	Params.EnemyAccuracy = 1.f;
 	FBalanceSetupStats Setup;
 	auto Death = [&] { return BalanceSurvival::GetPlayerDeath(Shooter(), 1, Setup, Params); };
 
 	const FBalanceSurvival Certain = Death();
 	TestEqual(TEXT("10 hits of 10, the first at once"), Certain.Median.Get(0.f), 4.5f, 0.001f);
-	TestEqual(TEXT("Nothing is random: the best case is the same"), Certain.Best10Percent.Get(0.f), 4.5f, 0.001f);
-	TestEqual(TEXT("... and the worst"), Certain.Worst10Percent.Get(0.f), 4.5f, 0.001f);
+	TestEqual(TEXT("Nothing is random: the best case is the same"), Certain.BestTail.Get(0.f), 4.5f, 0.001f);
+	TestEqual(TEXT("... and the worst"), Certain.WorstTail.Get(0.f), 4.5f, 0.001f);
 
 	Setup.Shield = Shield(60.f, 1000.f, 1000.f);
 	TestEqual(TEXT("The shield stops 6 hits"), Death().Median.Get(0.f), 7.5f, 0.001f);
@@ -166,8 +168,8 @@ bool FBalanceLabSurvivalDeathTest::RunTest(const FString& Parameters)
 	Params.EnemyAccuracy = 0.5f;
 	const FBalanceSurvival Half = Death();
 	TestEqual(TEXT("Half the shots hit: about 20 shots"), Half.Median.Get(0.f), 9.5f, 0.75f);
-	TestTrue(TEXT("The luck spreads the time"), Half.Worst10Percent.Get(0.f) < Half.Median.Get(0.f) && Half.Median.Get(0.f) < Half.Best10Percent.Get(0.f));
-	TestEqual(TEXT("The same input gives the same answer"), Death().Best10Percent.Get(0.f), Half.Best10Percent.Get(0.f));
+	TestTrue(TEXT("The luck spreads the time"), Half.WorstTail.Get(0.f) < Half.Median.Get(0.f) && Half.Median.Get(0.f) < Half.BestTail.Get(0.f));
+	TestEqual(TEXT("The same input gives the same answer"), Death().BestTail.Get(0.f), Half.BestTail.Get(0.f));
 
 	Params.EnemyAccuracy = 0.f;
 	TestFalse(TEXT("Nobody hits: the player lives"), Death().Median.IsSet());
