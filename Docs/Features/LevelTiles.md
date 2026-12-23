@@ -169,6 +169,8 @@
   `LevelTilePreview` на карту, указать `Tile` (и `Set`).
 
 ## Тесты
+- `TypicalShooter.LevelTiles.FloorMaterials` — материалам на инстансах пола разрешено Instanced Static Meshes: без флага
+  в редакторе всё выглядит верно, а в собранной игре пол получает стандартный материал.
 - Чистая логика: `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `PickNone`, `PickWeighted`, `PickDeterministic`,
   `SetChance` (шансы записей); `MatchesRoomKinds` / `MatchesLayers` / `PickFilteredFirst` / `ValidateFilters` — что
   старых фильтров больше нет (подбор только по роли).
