@@ -17,6 +17,7 @@ enum class EReceiverSlot : uint8
 	Grenade,
 	/** Right (1,0). */
 	Shield,
+	Count UMETA(Hidden),
 };
 
 namespace ReceiverSlots

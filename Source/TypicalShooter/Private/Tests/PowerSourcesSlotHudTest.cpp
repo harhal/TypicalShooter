@@ -53,7 +53,6 @@ bool FPowerSourcesSlotHudStatusTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Uncharged without power: no power, not hidden (R14)"), Status(EReceiverSlot::Grenade).State == EReceiverSlotState::NoPower);
 	Gun->SetCharge(0);
 	TestTrue(TEXT("Empty weapon without power: no power"), Status(EReceiverSlot::Weapon).State == EReceiverSlotState::NoPower);
-	TestTrue(TEXT("The text says it"), ReceiverStatusDisplay::GetText(*A.Character).ToString().Contains(TEXT("Grenade: no power")));
 	return true;
 }
 

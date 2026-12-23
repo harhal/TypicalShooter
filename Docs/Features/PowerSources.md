@@ -178,7 +178,7 @@
   `AttackDefaultsEffect`), теги `Ammo.*`.
 - **Лут** — `FLootSourceParams`: `Power`, `Capacity`, `Refill` (фиксирован в шаблоне), `RefillTime`, `HealthCostPercent`,
   `ItemsPerRefill`; `FLootReceiverParams`: + `MagazineSize`, `ReloadTime` (оружие). Плейсхолдеры описания
-  `{RefillTime}`, `{Magazine}`, `{ReloadTime}` (вместо `{CostPerUse}` / `{RechargeDelay}`). Новые броски сдвигают
+  `{RefillTime}`, `{MagazineSize}`, `{ReloadTime}` (вместо `{CostPerUse}` / `{RechargeDelay}`). Новые броски сдвигают
   случайную последовательность: тот же сид даёт другой предмет, чем до фичи.
 
 ## Настройка контента

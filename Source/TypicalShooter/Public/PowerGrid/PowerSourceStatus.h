@@ -38,6 +38,6 @@ namespace PowerSourceStatus
 	/** Every source with charges in Inventory; Refill (may be null) tells the running refills apart. */
 	TYPICALSHOOTER_API TArray<FPowerSourceStatus> Build(const UInventoryComponent& Inventory, const UPowerSourceRefillComponent* Refill);
 
-	/** What a waiting source lacks: "NO HEALTH" / "NO BATTERIES" / "NO SOULS"; "EMPTY" without a refill kind. */
+	/** What a waiting source lacks (Project Settings -> Game -> Power Grid). */
 	TYPICALSHOOTER_API FText DescribeLack(EPowerSourceRefill Refill);
 }

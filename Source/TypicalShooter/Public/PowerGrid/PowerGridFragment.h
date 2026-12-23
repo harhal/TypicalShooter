@@ -59,12 +59,12 @@ struct TYPICALSHOOTER_API FPowerSourceParams
 
 	/** Time an emptied source stays off while refilling, seconds (R3). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source", meta = (ClampMin = 0, Units = "s"))
-	float RefillTime = 2.f;
+	float RefillTime = 0.f;
 
 	/** Pain converter: percent of the holder's max health taken per refill (R4a). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source", meta = (ClampMin = 0, ClampMax = 100,
 		EditCondition = "Refill == EPowerSourceRefill::Pain", EditConditionHides))
-	float HealthCostPercent = 10.f;
+	float HealthCostPercent = 0.f;
 
 	/** Energy / soul converter: batteries or souls taken per refill (R4b, R4c). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Source", meta = (ClampMin = 1,
@@ -99,11 +99,11 @@ struct TYPICALSHOOTER_API FPowerReceiverParams
 
 	/** Weapon: rounds of a full magazine, its stored charge (power sources R7, R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (ClampMin = 1, EditCondition = "Type == EReceiverSlot::Weapon", EditConditionHides))
-	int32 MagazineSize = 12;
+	int32 MagazineSize = 1;
 
 	/** Weapon: time from paying for a magazine to having it loaded, seconds (power sources R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (ClampMin = 0, Units = "s", EditCondition = "Type == EReceiverSlot::Weapon", EditConditionHides))
-	float ReloadTime = 1.5f;
+	float ReloadTime = 0.f;
 
 	/** Base of a grenade receiver (receiver abilities R13-R16). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power Receiver", meta = (EditCondition = "Type == EReceiverSlot::Grenade", EditConditionHides))

@@ -57,5 +57,5 @@ private:
 	TWeakObjectPtr<UPowerGridComponent> PowerGrid;
 	TWeakObjectPtr<UAbilitySystemComponent> Asc;
 	FDelegateHandle GridChangedHandle;
-	TStaticArray<FSlotGrant, 3> Grants;
+	TStaticArray<FSlotGrant, static_cast<int32>(EReceiverSlot::Count)> Grants;
 };

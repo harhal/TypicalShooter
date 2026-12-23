@@ -16,6 +16,7 @@ enum class EJunkKind : uint8
 	Scrap,
 	Sulfur,
 	Gossip,
+	Count UMETA(Hidden),
 };
 
 USTRUCT(BlueprintType)
@@ -29,7 +30,7 @@ struct TYPICALSHOOTER_API FJunk_ItemFragment : public FItemFragment
 
 namespace JunkItems
 {
-	constexpr int32 KindCount = 3;
+	constexpr int32 KindCount = static_cast<int32>(EJunkKind::Count);
 
 	TYPICALSHOOTER_API FText GetKindName(EJunkKind Kind);
 

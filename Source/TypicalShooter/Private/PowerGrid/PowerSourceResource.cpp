@@ -3,6 +3,7 @@
 #include "AbilitySystemComponent.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "Math/UnitConversion.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/PowerResourceFragment.h"
 #include "Shooting/HealthAttributeSet.h"
@@ -15,7 +16,8 @@ bool PowerSourceResource::TryTakeHealth(UAbilitySystemComponent& Asc, const floa
 		return false;
 	}
 	// Straight off the health, past shield and armor.
-	const float Cost = Asc.GetNumericAttribute(UHealthAttributeSet::GetMaxHealthAttribute()) * HealthCostPercent / 100.f;
+	const float Cost = Asc.GetNumericAttribute(UHealthAttributeSet::GetMaxHealthAttribute()) 
+		* FUnitConversion::Convert(HealthCostPercent, EUnit::Percentage, EUnit::Multiplier);
 	const float Left = Asc.GetNumericAttributeBase(Health) - Cost;
 	if (Left <= 0.f)
 	{

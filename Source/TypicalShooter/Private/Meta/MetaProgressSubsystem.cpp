@@ -4,11 +4,12 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Meta/MetaProgressSaveGame.h"
+#include "Meta/MetaProgressSettings.h"
 
 void UMetaProgressSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
-	Load(DefaultSlotName);
+	Load(GetDefault<UMetaProgressSettings>()->SlotName);
 }
 
 void UMetaProgressSubsystem::Load(const FString& Slot)

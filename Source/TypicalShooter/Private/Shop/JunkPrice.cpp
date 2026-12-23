@@ -1,6 +1,6 @@
 #include "Shop/JunkPrice.h"
 
-#define LOCTEXT_NAMESPACE "JunkPrice"
+#include "Shop/ShopSettings.h"
 
 namespace JunkPriceImpl
 {
@@ -69,11 +69,11 @@ FText JunkPrice::DescribeProgress(const TArray<FJunkAmount>& Price, const TArray
 		if (Needed[Kind] > 0 && !Listed.Contains(Amount.Kind))
 		{
 			Listed.Add(Amount.Kind);
-			Parts.Add(FText::Format(LOCTEXT("Progress", "{0} {1}/{2}"), JunkItems::GetKindName(Amount.Kind), FText::AsNumber(Held[Kind]),
+			Parts.Add(FText::Format(GetDefault<UShopSettings>()->ProgressFormat, JunkItems::GetKindName(Amount.Kind), FText::AsNumber(Held[Kind]),
 				FText::AsNumber(Needed[Kind])));
 		}
 	}
-	return FText::Join(LOCTEXT("Separator", " + "), Parts);
+	return FText::Join(GetDefault<UShopSettings>()->Separator, Parts);
 }
 
 FText JunkPrice::Describe(const TArray<FJunkAmount>& Price)
@@ -83,10 +83,8 @@ FText JunkPrice::Describe(const TArray<FJunkAmount>& Price)
 	{
 		if (Amount.Count > 0)
 		{
-			Parts.Add(FText::Format(LOCTEXT("Amount", "{0} {1}"), FText::AsNumber(Amount.Count), JunkItems::GetKindName(Amount.Kind)));
+			Parts.Add(FText::Format(GetDefault<UShopSettings>()->AmountFormat, FText::AsNumber(Amount.Count), JunkItems::GetKindName(Amount.Kind)));
 		}
 	}
-	return FText::Join(LOCTEXT("Separator", " + "), Parts);
+	return FText::Join(GetDefault<UShopSettings>()->Separator, Parts);
 }
-
-#undef LOCTEXT_NAMESPACE

@@ -16,8 +16,6 @@ class TYPICALSHOOTER_API UMetaProgressSubsystem : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 public:
-	static constexpr const TCHAR* DefaultSlotName = TEXT("MetaProgress");
-
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
 	/** Reads Slot (defaults when it holds no save); later changes are written to it. */
@@ -38,6 +36,6 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UMetaProgressSaveGame> Progress;
 
-	FString SlotName = DefaultSlotName;
+	FString SlotName;
 	FMetaProgressChangedDelegate ChangedDelegate;
 };

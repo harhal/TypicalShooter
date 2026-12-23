@@ -21,4 +21,16 @@ public:
 	/** X = loot level, Y = multiplier. Empty curve = 1. */
 	UPROPERTY(Config, EditAnywhere, Category = "Level")
 	FRuntimeFloatCurve LevelMultiplier;
+
+	/** Placeholder of a modifier's bonus in its description line; its number follows: {Bonus0}, {Bonus1}, ... */
+	UPROPERTY(Config, EditAnywhere, Category = "Texts")
+	FString BonusPlaceholder;
+
+	/** Digits after the point of the numbers in descriptions. */
+	UPROPERTY(Config, EditAnywhere, Category = "Texts", meta = (ClampMin = "0"))
+	int32 FractionDigits = 0;
+
+	/** Between the lines of a description. */
+	UPROPERTY(Config, EditAnywhere, Category = "Texts")
+	FText LineSeparator;
 };

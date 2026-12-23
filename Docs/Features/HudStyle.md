@@ -123,8 +123,7 @@
 - Граната / щит: строка на слот — подпись (`SlotFontRole`, TextDim) и полоса `SlotBarSize`; заливка: готово = 1,
   кулдаун = прошедшая доля, поднятый щит = ёмкость / максимум; цвет — `HudColors::ForReceiverSlot` (готово — игрок,
   кулдаун — опасность, щит поднят — текст; пустой магазин — опасность и в готовом состоянии,
-  `ForReceiverSlot(FReceiverSlotStatus)`). Без рабочего приёмника в слоте строка свёрнута. Текстовый
-  `ReceiverStatusDisplay::GetText` остался для тестов.
+  `ForReceiverSlot(FReceiverSlotStatus)`). Без рабочего приёмника в слоте строка свёрнута.
 - Прицел: [`SPixelCrosshair`](../../Source/TypicalShooter/Public/UI/Slate/PixelCrosshair.h) рисует 4 штриха (+ точку в
   центре) плоскими прямоугольниками в целых пикселях (`PixelCrosshair::Rects`, форма `FPixelCrosshairShape`: Gap /
   Length / Thickness / bCenterDot); UMG-обёртка `UCrosshairWidget` (цвет игрока) стоит в `BP_HUD.Crosshair` —

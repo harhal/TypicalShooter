@@ -1,5 +1,4 @@
-// HUD text of the grenade and shield slots (receiver abilities R19): for each working grenade / shield receiver its
-// state - ready, cooling down (seconds left), or a raised shield's capacity and time.
+// HUD state of the grenade and shield slots (receiver abilities R19): ready, cooling down, or a raised shield's capacity.
 
 #include "Misc/AutomationTest.h"
 
@@ -11,8 +10,8 @@
 #include "Shooting/ShootingTags.h"
 #include "Tests/PowerGridTestFixture.h"
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShieldHudTextTest, "TypicalShooter.Shield.HudText", ShootingTest::Flags)
-bool FShieldHudTextTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShieldHudStateTest, "TypicalShooter.Shield.HudState", ShootingTest::Flags)
+bool FShieldHudStateTest::RunTest(const FString& Parameters)
 {
 	using namespace PowerGridTest;
 	const ShootingTest::FWorldFixture F(true);
@@ -20,17 +19,20 @@ bool FShieldHudTextTest::RunTest(const FString& Parameters)
 	UShieldComponent* Shield = NewObject<UShieldComponent>(A.Character);
 	Shield->RegisterComponent();
 	UReceiverCooldownsComponent* Cooldowns = A.Character->FindComponentByClass<UReceiverCooldownsComponent>();
-	auto Text = [&A]() { return ReceiverStatusDisplay::GetText(*A.Character).ToString(); };
+	auto Status = [&A](const EReceiverSlot Slot) { return ReceiverStatusDisplay::GetStatus(*A.Character, Slot); };
 
-	TestEqual(TEXT("No grenade or shield receiver: nothing"), Text(), FString());
+	TestTrue(TEXT("No grenade or shield receiver: nothing"), Status(EReceiverSlot::Grenade).State == EReceiverSlotState::Hidden
+		&& Status(EReceiverSlot::Shield).State == EReceiverSlotState::Hidden);
 
 	A.Inventory->AddItem(Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
 	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Grenade), ReceiverSlots::GetLocation(EReceiverSlot::Grenade));
-	TestEqual(TEXT("A working grenade receiver is shown ready"), Text(), FString(TEXT("Grenade: ready")));
+	TestTrue(TEXT("A working grenade receiver is shown ready"), Status(EReceiverSlot::Grenade).State == EReceiverSlotState::Ready);
 
 	Cooldowns->StartCooldown(EReceiverSlot::Grenade, 3.f);
 	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Shield), ReceiverSlots::GetLocation(EReceiverSlot::Shield));
-	TestEqual(TEXT("Cooldowns show the seconds left (R19)"), Text(), FString(TEXT("Grenade: 3.0 s\nShield: ready")));
+	TestTrue(TEXT("A cooldown fills over its duration (R19)"), Status(EReceiverSlot::Grenade).State == EReceiverSlotState::Cooldown
+		&& FMath::IsNearlyEqual(Status(EReceiverSlot::Grenade).FillRate, 1.f / 3.f));
+	TestTrue(TEXT("... the other slot stays ready"), Status(EReceiverSlot::Shield).State == EReceiverSlotState::Ready);
 
 	FShieldSnapshot Raised;
 	Raised.Capacity = 40.f;
@@ -38,7 +40,8 @@ bool FShieldHudTextTest::RunTest(const FString& Parameters)
 	Raised.Behavior = FShieldParams().Behavior;
 	Shield->Raise(Raised);
 	Shield->Absorb([] { FShotDamage Damage; Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 15.f); return Damage; }());
-	TestEqual(TEXT("A raised shield shows its capacity and time (R19)"), Text(), FString(TEXT("Grenade: 3.0 s\nShield: 25/40, 2.0 s")));
+	TestTrue(TEXT("A raised shield shows the capacity left (R19)"), Status(EReceiverSlot::Shield).State == EReceiverSlotState::Active
+		&& FMath::IsNearlyEqual(Status(EReceiverSlot::Shield).Fraction, 25.f / 40.f));
 	return true;
 }
 

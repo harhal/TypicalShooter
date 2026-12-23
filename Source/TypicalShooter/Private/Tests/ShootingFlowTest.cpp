@@ -194,8 +194,8 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	{
 		const UShieldComponent* Shield = State->PlayerPawn()->FindComponentByClass<UShieldComponent>();
 		TestTrue(TEXT("Q raises the starting shield"), Shield && Shield->IsUp());
-		const FString Hud = ReceiverStatusDisplay::GetText(*State->PlayerPawn()).ToString();
-		TestTrue(FString::Printf(TEXT("The HUD shows the shield (%s)"), *Hud), Hud.Contains(TEXT("Shield: 60/60")));
+		const FReceiverSlotStatus Hud = ReceiverStatusDisplay::GetStatus(*State->PlayerPawn(), EReceiverSlot::Shield);
+		TestTrue(TEXT("The HUD shows the shield, full"), Hud.State == EReceiverSlotState::Active && Hud.Fraction == 1.f);
 	}, 0.2f);
 
 	// 4. R reloads the partly spent magazine (power sources R10): the rounds left are dropped, it loads after the reload time.

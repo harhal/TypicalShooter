@@ -63,7 +63,7 @@ private:
 	FDelegateHandle CooldownsChangedHandle;
 	FTimerHandle CooldownEndTimer;
 	/** Per slot: the receiver whose paid charge is loading. */
-	TStaticArray<TWeakObjectPtr<UInventoryItem>, 3> PendingReloads;
+	TStaticArray<TWeakObjectPtr<UInventoryItem>, static_cast<int32>(EReceiverSlot::Count)> PendingReloads;
 	/** Charging changes charges, which re-solves the grid and calls back. */
 	bool bCharging = false;
 };
