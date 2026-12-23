@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 
 #include "ItemsContainer.h"
+#include "LevelGen/States/LevelStateSettings.h"
 #include "TypicalShooter.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelExit.h"
@@ -34,6 +35,13 @@ void ALevelBonusElevator::LinkPower()
 	{
 		Exit->GetStates()->AddSource(BossPower);
 	}
+}
+
+void ALevelBonusElevator::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	States->LinkOffset = ULevelStateSettings::Get().GetLinkOffset();
+	BossPower->LinkOffset = States->LinkOffset;
 }
 
 void ALevelBonusElevator::BeginPlay()

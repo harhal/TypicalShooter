@@ -6,6 +6,8 @@
 #include "ItemsContainer.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
+#include "LevelGen/Tiles/LevelTilePreviewSettings.h"
+#include "Misc/DataValidation.h"
 
 void ULevelTilePointComponent::OnRegister()
 {
@@ -19,17 +21,35 @@ void ULevelTilePointComponent::OnRegister()
 		Arrow->SetIsVisualizationComponent(true);
 		Arrow->bIsEditorOnly = true;
 		Arrow->ArrowColor = GetArrowColor();
-		Arrow->ArrowSize = 0.5f;
+		Arrow->ArrowSize = ULevelTilePreviewSettings::Get().PointArrowSize;
 		Arrow->CreationMethod = CreationMethod;
 		Arrow->RegisterComponentWithWorld(GetWorld());
 	}
 #endif
 }
 
-ULevelRewardPointComponent::ULevelRewardPointComponent()
+FColor ULevelRewardPointComponent::GetArrowColor() const
 {
-	ContainerClass = LevelRewards::GetDefaultContainerClass();
+	return ULevelTilePreviewSettings::Get().RewardArrowColor;
 }
+
+FColor ULevelSpawnPointComponent::GetArrowColor() const
+{
+	return ULevelTilePreviewSettings::Get().SpawnArrowColor;
+}
+
+#if WITH_EDITOR
+EDataValidationResult ULevelRewardPointComponent::IsDataValid(FDataValidationContext& Context) const
+{
+	const EDataValidationResult Result = Super::IsDataValid(Context);
+	if (ContainerClass.IsNull())
+	{
+		Context.AddError(INVTEXT("A reward point needs the container it gives out (ContainerClass)."));
+		return EDataValidationResult::Invalid;
+	}
+	return Result;
+}
+#endif
 
 ULevelStateComponent& ULevelRewardPointComponent::GetStates()
 {
@@ -37,8 +57,7 @@ ULevelStateComponent& ULevelRewardPointComponent::GetStates()
 	{
 		States = NewObject<ULevelStateComponent>(GetOwner(), NAME_None, RF_Transient);
 		States->SupportedStates = TileStates::MakeStates({ETileState::AwaitingPower});
-		// A chest's height over the point.
-		States->LinkOffset = GetOwner()->GetActorTransform().InverseTransformPosition(GetComponentLocation()) + FVector(0.0, 0.0, 40.0);
+		States->LinkOffset = GetOwner()->GetActorTransform().InverseTransformPosition(GetComponentLocation()) + FVector(0.0, 0.0, LinkHeight);
 		States->RegisterComponent();
 		States->SetNeedsPower(true);
 	}

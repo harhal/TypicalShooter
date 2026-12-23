@@ -68,7 +68,7 @@ public:
 
 	/** Where the lasers of its links start and end, in the owner's frame (TileStates R36). Replicated: an owner may set it when placed. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "State")
-	FVector LinkOffset = FVector(0.f, 0.f, 100.f);
+	FVector LinkOffset = FVector::ZeroVector;
 	FVector GetLinkPoint() const;
 
 	/** Whenever GetState changes, on every machine. */

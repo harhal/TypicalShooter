@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelGen/LevelThemeSettings.h"
 #include "RunBuildTestFixture.h"
 #include "Components/StaticMeshComponent.h"
 #include "LevelGen/LevelTheme.h"
@@ -55,9 +56,9 @@ bool FLevelThemeSkyTest::RunTest(const FString& Parameters)
 	if (TestNotNull(TEXT("... with an instance of the theme's sky material"), Sky))
 	{
 		TestTrue(TEXT("... of it"), Sky->Parent == SkyMaterial);
-		TestTrue(TEXT("... the zenith colour"), HasColor(*Sky, LevelThemeSky::ZenithColorName, Theme->Sky.ZenithColor));
+		TestTrue(TEXT("... the zenith colour"), HasColor(*Sky, ULevelThemeSettings::Get().ZenithParameter, Theme->Sky.ZenithColor));
 		TestFalse(TEXT("... no horizon colour (not set)"), Sky->VectorParameterValues.ContainsByPredicate(
-			[](const FVectorParameterValue& Value) { return Value.ParameterInfo.Name == LevelThemeSky::HorizonColorName; }));
+			[](const FVectorParameterValue& Value) { return Value.ParameterInfo.Name == ULevelThemeSettings::Get().HorizonParameter; }));
 	}
 
 	Theme->Sky.SkyMaterial.Reset();

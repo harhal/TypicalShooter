@@ -79,7 +79,7 @@ public:
 	ALevelTilePrefabActor();
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tile|Bounds", meta = (ClampMin = "1"))
-	FVector PreviewBoundsExtent = FVector(400.0, 462.0, 300.0);
+	FVector PreviewBoundsExtent = FVector::OneVector;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Tile|Bounds")
 	TObjectPtr<UBoxComponent> BoundsPreview;

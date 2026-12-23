@@ -66,6 +66,7 @@ public:
 	ULevelStateComponent* GetStates() const { return States; }
 
 protected:
+	virtual void PostInitializeComponents() override;
 	virtual void BeginPlay() override;
 
 private:

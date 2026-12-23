@@ -42,8 +42,6 @@
 #include "TimerManager.h"
 #include "TypicalShooter.h"
 
-const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
-
 ALevelRoomsBuilder::ALevelRoomsBuilder()
 {
 	PrimaryActorTick.bCanEverTick = false;
@@ -174,7 +172,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
 	Spawner.LevelNumber = LevelNumber;
 	Spawner.Owner = this;
-	Spawner.Tag = PieceTag;
+	Spawner.Tag = ULevelGenSettings::Get().PieceTag;
 	Spawner.Theme = Biome->Theme;
 	Spawner.GetStyle = [this](const FLevelRoomPiece& Piece) { return GetPieceStyle(Piece); };
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
@@ -204,7 +202,7 @@ AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, cons
 	}
 	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
 	Spawner.Owner = this;
-	Spawner.Tag = PieceTag;
+	Spawner.Tag = ULevelGenSettings::Get().PieceTag;
 	AActor* Actor = Spawner.Spawn(Prefab, Transform);
 	if (Actor)
 	{

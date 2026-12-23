@@ -12,13 +12,6 @@ struct TYPICALSHOOTER_API FLevelThemeColors
 {
 	GENERATED_BODY()
 
-	/** Material names the colours are handed to (vector parameters). */
-	static const FName BaseParameter;
-	static const FName AccentParameter;
-	static const FName EmissiveParameter;
-	/** Mesh components with this tag keep their own materials and colours under a theme (SlumsBiome R1). */
-	static const FName KeepMaterialTag;
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Theme", meta = (InlineEditConditionToggle))
 	bool bBaseColor = false;
 
@@ -40,6 +33,6 @@ struct TYPICALSHOOTER_API FLevelThemeColors
 	/** Some colour is set: the pieces need dynamic material instances. */
 	bool HasColors() const { return bBaseColor || bAccentColor || bEmissiveColor; }
 
-	/** The set colours into Instance's parameters; the others stay the material's own. */
+	/** The set colours into Instance's parameters (ULevelThemeSettings); the others stay the material's own. */
 	void ApplyTo(UMaterialInstanceDynamic& Instance) const;
 };

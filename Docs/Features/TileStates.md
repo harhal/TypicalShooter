@@ -208,7 +208,8 @@
   («no power» / «sealed» / «broken»).
 - **Лазер связи** (`LevelGen/States/LevelPowerLinksComponent.h` на контроллере игрока): каждый кадр получает выбранную цель
   взаимодействия и для механизма держит по лучу `ALevelPowerBeam` (локальный актор с мешем) на каждую цель из
-  `ULevelStateComponent::GetTargets` (реплицируется). Концы луча — `GetLinkPoint` (`LinkOffset` в префабе). Как и контур,
+  `ULevelStateComponent::GetTargets` (реплицируется). Концы луча — `GetLinkPoint` (`LinkOffset` в префабе, у точки награды `LinkHeight`; у арены,
+  головоломки и бонусного лифта — `Link Height` из Level States). Вид луча — там же. Как и контур,
   пока открыт инвентарь, лазеров нет.
 - **Головоломка — источник** (`LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h`): её источники — триггеры и механизмы, засчитан =
   питает; решённая, она питает цели навсегда. Зачистка арены — тоже источник (`ALevelArena::GetClearedPower`): от неё

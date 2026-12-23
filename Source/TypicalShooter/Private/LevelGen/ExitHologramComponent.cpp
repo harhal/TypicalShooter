@@ -5,7 +5,6 @@
 UExitHologramComponent::UExitHologramComponent()
 {
 	SetWidgetSpace(EWidgetSpace::World);
-	SetDrawSize(FVector2D(128.f, 128.f));
 	SetBlendMode(EWidgetBlendMode::Transparent);
 	SetTwoSided(true);
 	SetCollisionEnabled(ECollisionEnabled::NoCollision);

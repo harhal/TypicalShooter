@@ -2,6 +2,7 @@
 
 #include "Components/ArrowComponent.h"
 #include "Engine/World.h"
+#include "LevelGen/Tiles/LevelTilePreviewSettings.h"
 
 int32 ULevelSlotComponent::MakeKinds(const std::initializer_list<ELevelSlotKind> List)
 {
@@ -24,8 +25,8 @@ void ULevelSlotComponent::OnRegister()
 		Arrow->SetupAttachment(this);
 		Arrow->SetIsVisualizationComponent(true);
 		Arrow->bIsEditorOnly = true;
-		Arrow->ArrowColor = FColor(255, 0, 200);
-		Arrow->ArrowSize = 0.5f;
+		Arrow->ArrowColor = ULevelTilePreviewSettings::Get().SlotArrowColor;
+		Arrow->ArrowSize = ULevelTilePreviewSettings::Get().PointArrowSize;
 		Arrow->CreationMethod = CreationMethod;
 		Arrow->RegisterComponentWithWorld(GetWorld());
 	}

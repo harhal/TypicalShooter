@@ -16,9 +16,9 @@ namespace LevelTilePreviewPiecePrivate
 
 	void AddHex(const FLevelRoomGeometry& Geometry, const FLevelCell& Cell, FLines& Out)
 	{
-		for (int32 Index = 0; Index < 6; ++Index)
+		for (int32 Index = 0; Index < HexFaces::Num; ++Index)
 		{
-			Out.Emplace(GetCorner(Geometry, Cell, Index), GetCorner(Geometry, Cell, (Index + 1) % 6));
+			Out.Emplace(GetCorner(Geometry, Cell, Index), GetCorner(Geometry, Cell, (Index + 1) % HexFaces::Num));
 		}
 	}
 
@@ -75,9 +75,9 @@ FLevelRoomPiece LevelTilePreviewPiece::Make(const ELevelTileRole Role, const ELe
 	case ELevelTileRole::Exit: Piece.Kind = ELevelRoomPieceKind::Doorway; Piece.Door = 0; break;
 	case ELevelTileRole::Chamfer:
 		Piece.Kind = ELevelRoomPieceKind::Chamfer;
-		// A straight corridor through faces 0 and 3: its chamfers run the length of the cell.
-		Piece.Chamfer = LevelCorridorOutline::GetChamfers((1 << 0) | (1 << 3))[0];
-		Piece.Layers = FMath::Clamp(Layers, 1, 2);
+		// A straight corridor through opposite faces: its chamfers run the length of the cell.
+		Piece.Chamfer = LevelCorridorOutline::GetChamfers(HexFaces::Bit(EHexFace::Right) | HexFaces::Bit(EHexFace::Left))[0];
+		Piece.Layers = FMath::Max(Layers, 1);
 		break;
 	}
 	return Piece;
@@ -102,7 +102,7 @@ void LevelTilePreviewPiece::AddCellLines(const FLevelRoomGeometry& Geometry, con
 	{
 		// Face F lies between corners F - 1 and F.
 		const int32 Face = static_cast<int32>(LevelCells::ToFace(Piece.Dir));
-		AddPanel(GetCorner(Geometry, Piece.Cell, (Face + 5) % 6), GetCorner(Geometry, Piece.Cell, Face), Height, OutFace);
+		AddPanel(GetCorner(Geometry, Piece.Cell, (Face + HexFaces::Num - 1) % HexFaces::Num), GetCorner(Geometry, Piece.Cell, Face), Height, OutFace);
 	}
 	else if (IsChamferRole(Role))
 	{

@@ -3,7 +3,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "LevelGen/LevelThemeColors.h"
+#include "LevelGen/LevelThemeSettings.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "StateIndicators/StateIndicatorSettings.h"
 #include "UI/Style/HudStyle.h"
@@ -130,8 +130,8 @@ void UStateIndicatorComponent::ApplyLamp(const int32 Index, const bool bLit)
 	}
 	const UStateIndicatorSettings* Settings = GetDefault<UStateIndicatorSettings>();
 	const FLinearColor Color = GetLampColor();
-	Material->SetVectorParameterValue(FLevelThemeColors::AccentParameter, bLit ? Color : Color * Settings->DarkShade);
-	Material->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, bLit ? Color * Settings->Glow : FLinearColor::Black);
+	Material->SetVectorParameterValue(ULevelThemeSettings::Get().AccentParameter, bLit ? Color : Color * Settings->DarkShade);
+	Material->SetVectorParameterValue(ULevelThemeSettings::Get().EmissiveParameter, bLit ? Color * Settings->Glow : FLinearColor::Black);
 }
 
 float UStateIndicatorComponent::GetTime() const

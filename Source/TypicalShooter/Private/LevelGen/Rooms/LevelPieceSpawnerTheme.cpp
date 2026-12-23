@@ -5,6 +5,7 @@
 
 #include "Components/MeshComponent.h"
 #include "LevelGen/LevelTheme.h"
+#include "LevelGen/LevelThemeSettings.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
@@ -14,7 +15,7 @@ namespace LevelPieceSpawnerTheme
 	TInlineComponentArray<UMeshComponent*> GetThemedMeshes(AActor& Actor)
 	{
 		TInlineComponentArray<UMeshComponent*> Meshes(&Actor);
-		Meshes.RemoveAll([](const UMeshComponent* Mesh) { return Mesh->ComponentHasTag(FLevelThemeColors::KeepMaterialTag); });
+		Meshes.RemoveAll([](const UMeshComponent* Mesh) { return Mesh->ComponentHasTag(ULevelThemeSettings::Get().KeepMaterialTag); });
 		return Meshes;
 	}
 }

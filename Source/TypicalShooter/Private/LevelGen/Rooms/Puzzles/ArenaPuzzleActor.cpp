@@ -1,5 +1,6 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 
+#include "LevelGen/States/LevelStateSettings.h"
 #include "TypicalShooter.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
@@ -22,6 +23,12 @@ void AArenaPuzzle::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AArenaPuzzle, Progress);
+}
+
+void AArenaPuzzle::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	States->LinkOffset = ULevelStateSettings::Get().GetLinkOffset();
 }
 
 void AArenaPuzzle::BeginPlay()

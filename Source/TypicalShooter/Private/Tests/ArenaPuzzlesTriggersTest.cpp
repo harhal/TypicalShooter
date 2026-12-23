@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelGen/LevelThemeSettings.h"
 #include "ShootingTestFixture.h"
 #include "TileTestContent.h"
 #include "Components/StaticMeshComponent.h"
@@ -140,7 +141,7 @@ bool FArenaPuzzlesTriggerLookTest::RunTest(const FString& Parameters)
 		FLinearColor Base;
 		if (TestNotNull(Name + TEXT(": idle look tinted by the arena's theme"), Idle))
 		{
-			TestTrue(Name + TEXT(": base colour"), Idle->GetVectorParameterValue(FMaterialParameterInfo(FLevelThemeColors::BaseParameter), Base)
+			TestTrue(Name + TEXT(": base colour"), Idle->GetVectorParameterValue(FMaterialParameterInfo(ULevelThemeSettings::Get().BaseParameter), Base)
 				&& Base.Equals(Theme.BaseColor));
 		}
 		Trigger->GetStates()->SetNeedsPower(false);
@@ -156,7 +157,7 @@ bool FArenaPuzzlesTriggerLookTest::RunTest(const FString& Parameters)
 		TestFalse(Name + TEXT(": counted look is not the idle one"), TileTestContent::GetBody(*Trigger)->GetMaterial(0) == Idle);
 		Trigger->ResetTrigger();
 		const UMaterialInstanceDynamic* Again = Cast<UMaterialInstanceDynamic>(TileTestContent::GetBody(*Trigger)->GetMaterial(0));
-		TestTrue(Name + TEXT(": reset: tinted again"), Again && Again->GetVectorParameterValue(FMaterialParameterInfo(FLevelThemeColors::BaseParameter), Base)
+		TestTrue(Name + TEXT(": reset: tinted again"), Again && Again->GetVectorParameterValue(FMaterialParameterInfo(ULevelThemeSettings::Get().BaseParameter), Base)
 			&& Base.Equals(Theme.BaseColor));
 	}
 	return true;

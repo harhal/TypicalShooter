@@ -82,7 +82,8 @@ public:
 		Block->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
 		Block->SetRelativeTransform(FTransform(FQuat::Identity, FVector(0.0, 0.0, Height / 2.0), FVector(1.6, 1.6, Height / 100.0)));
 		Block->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
-		USceneComponent* Point = CreateDefaultSubobject<ULevelRewardPointComponent>(TEXT("RewardPoint"));
+		ULevelRewardPointComponent* Point = CreateDefaultSubobject<ULevelRewardPointComponent>(TEXT("RewardPoint"));
+		Point->ContainerClass = AItemsContainer::StaticClass();
 		Point->SetupAttachment(RootComponent);
 		Point->SetRelativeLocation(FVector(0.0, 0.0, Height));
 		USceneComponent* Lamps = CreateDefaultSubobject<ULevelPowerLampsComponent>(TEXT("PowerLamps"));

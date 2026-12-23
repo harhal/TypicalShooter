@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 
 #include "ItemsContainer.h"
+#include "LevelGen/States/LevelStateSettings.h"
 #include "TypicalShooter.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/States/LevelStateComponent.h"
@@ -13,6 +14,12 @@ ALevelArena::ALevelArena()
 	PrimaryActorTick.TickInterval = SenseInterval;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	ClearedPower = CreateDefaultSubobject<ULevelStateComponent>(TEXT("ClearedPower"));
+}
+
+void ALevelArena::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	ClearedPower->LinkOffset = ULevelStateSettings::Get().GetLinkOffset();
 }
 
 void ALevelArena::BeginPlay()

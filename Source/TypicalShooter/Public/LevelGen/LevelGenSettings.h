@@ -16,6 +16,8 @@ class TYPICALSHOOTER_API ULevelGenSettings : public UDeveloperSettings
 public:
 	virtual FName GetCategoryName() const override { return GetClass()->ClassConfigName; }
 
+	static const ULevelGenSettings& Get() { return *GetDefault<ULevelGenSettings>(); }
+
 	/** Distance between the centres of two neighbouring tiles (= the tile's width across its flat sides), cm. */
 	UPROPERTY(Config, EditAnywhere, Category = "Geometry", meta = (ClampMin = 100, Units = "cm"))
 	float TileSize = 0.f;
@@ -35,4 +37,35 @@ public:
 	/** Tiles the tile editors start from: parents of new prefabs, the set a style is previewed with. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tiles")
 	TSoftObjectPtr<ULevelTileSet> TemplateTileSet;
+
+	/** Actor tag of the pieces a level is built of. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tiles")
+	FName PieceTag;
+
+	/** Length a chamfer prefab is made with; the builder scales it to the chamfer. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tiles", meta = (ClampMin = 1, Units = "cm"))
+	float ChamferPrefabLength = 1.f;
+
+	/** How far a prefab may stick out of its cell or face, in tile widths. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tile checks", meta = (ClampMin = 0))
+	float SpareShare = 0.f;
+
+	/** The space a wall may take across its face, in tile widths. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tile checks", meta = (ClampMin = 0))
+	float WallThicknessShare = 0.f;
+
+	/** The space of a pillar and of a slot's object, in tile widths. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tile checks", meta = (ClampMin = 0))
+	float PillarWidthShare = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Tile checks", meta = (ClampMin = 0))
+	float SlotSpaceShare = 0.f;
+
+	/** Chamfer ends may overlap their neighbours by about a wall thickness. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tile checks", meta = (ClampMin = 0, Units = "cm"))
+	float ChamferEndSpare = 0.f;
+
+	/** How far a floor's top may be off the origin. */
+	UPROPERTY(Config, EditAnywhere, Category = "Tile checks", meta = (ClampMin = 0, Units = "cm"))
+	float FloorTopTolerance = 0.f;
 };

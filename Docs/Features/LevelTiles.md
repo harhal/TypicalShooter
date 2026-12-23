@@ -122,11 +122,10 @@
   `LevelTileValidation::Check` с замером показанного актора, список — `Issues`. Кнопки **Validate**, **Next Variant**
   (следующий тайл той же роли из `Set`).
 - Превью темы `ALevelStylePreview` ([LevelStylePreview.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelStylePreview.h),
-  editor-only актор): мини-раскладка `LevelStylePreviewLayout::Make` (коридор с лестницей, перила над высокой комнатой,
-  арена с решёткой) через `FLevelPieceSpawner`; куски — из `TileSet` (иначе набора стиля биома), вид — `Theme` (иначе
+  editor-only актор): мини-раскладка `LevelStylePreviewLayout::Make` (комнаты, двери, перила и решётки — Project Settings → Level Tile Preview) через `FLevelPieceSpawner`; куски — из `TileSet` (иначе набора стиля биома), вид — `Theme` (иначе
   тема биома), `Seed` выбирает варианты. Куски транзиентные, перестройка в `OnConstruction` и кнопкой **Rebuild**.
 - Габариты роли `LevelTileEnvelope::Get(роль, геометрия)` ([LevelTileEnvelope.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileEnvelope.h)) —
-  коробка в собственных координатах префаба, запас — десятая часть тайла: пол — гекс ± полслоя; `Elevator` (рампа) —
+  коробка в собственных координатах префаба, запас — доля тайла `Spare Share` (Level Generation): пол — гекс ± полслоя; `Elevator` (рампа) —
   ячейка, слой вверх; стена / проём — грань, слой; скос — 100 см (+ стыки) по Y, слой; укрытие — грань; колонна — угол;
   точки появления / награды, предложение — пол клетки до слоя; объект слота — по четверти тайла вокруг слота (`LevelSlotObjects::CheckInWorld`); `Exit`, `ElevatorCab` — клетка от −полслоя до слоя; `Door` — грань; ядро — по своим клеткам (`GetCore`).
 - `LevelTileValidation` ([LevelTileValidation.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileValidation.h)):
@@ -203,4 +202,4 @@
 - [ ] Подписи заготовок прямо над превью в мастерской (сейчас — имена в Outliner).
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-23_

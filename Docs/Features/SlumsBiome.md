@@ -64,7 +64,7 @@
 - [x] 8. Используемая часть пака (227 файлов, 192 МБ вместо 2.9 ГБ), текстуры до 1K, LFS — проверка: `ValidateLevelTiles`, тесты `TypicalShooter.LevelTiles.*`, `TypicalShooter.Run.*`
 
 ## Как устроено
-- Тег `FLevelThemeColors::KeepMaterialTag` (`LevelTheme.Keep`): `FLevelPieceSpawner::ApplyTheme` / `ApplyColors`
+- Тег `LevelTheme.Keep` (Level Theme → Keep Material Tag): `FLevelPieceSpawner::ApplyTheme` / `ApplyColors`
   ([LevelPieceSpawnerTheme.cpp](../../Source/TypicalShooter/Private/LevelGen/Rooms/LevelPieceSpawnerTheme.cpp)) пропускают
   меш-компоненты с ним — ни материала роли, ни динамических инстансов с цветами.
 - `FLevelKitPart` (удалён) {меш, трансформ,

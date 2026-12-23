@@ -5,6 +5,7 @@
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/LevelThemeColors.h"
+#include "LevelGen/LevelThemeSettings.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 UMaterialInterface* EnemyShape::LoadMaterial()
@@ -41,7 +42,7 @@ void EnemyShape::Paint(UMaterialInstanceDynamic* Material, const FLinearColor& C
 {
 	if (Material)
 	{
-		Material->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Color);
-		Material->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, Color * Glow);
+		Material->SetVectorParameterValue(ULevelThemeSettings::Get().AccentParameter, Color);
+		Material->SetVectorParameterValue(ULevelThemeSettings::Get().EmissiveParameter, Color * Glow);
 	}
 }

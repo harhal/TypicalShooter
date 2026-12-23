@@ -12,7 +12,6 @@ ALevelTilePrefabActor::ALevelTilePrefabActor()
 	BoundsPreview->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	BoundsPreview->SetHiddenInGame(true);
 	BoundsPreview->SetIsVisualizationComponent(true);
-	BoundsPreview->ShapeColor = FColor(40, 220, 100);
 }
 
 void ALevelTilePrefabActor::OnConstruction(const FTransform& Transform)

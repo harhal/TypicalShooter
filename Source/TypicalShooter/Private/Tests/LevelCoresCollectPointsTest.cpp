@@ -8,6 +8,7 @@
 #include "Engine/BlueprintGeneratedClass.h"
 #include "Engine/SCS_Node.h"
 #include "Engine/SimpleConstructionScript.h"
+#include "ItemsContainer.h"
 #include "Kismet2/KismetEditorUtilities.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
@@ -38,7 +39,9 @@ bool FLevelCoresCollectPointsTest::RunTest(const FString& Parameters)
 	Blueprint->SimpleConstructionScript->AddNode(Root);
 	USCS_Node* Podium = AddNode(*Blueprint, USceneComponent::StaticClass(), TEXT("Podium"), FTransform(FVector(100.0, 0.0, 40.0)));
 	Root->AddChildNode(Podium);
-	Podium->AddChildNode(AddNode(*Blueprint, ULevelRewardPointComponent::StaticClass(), TEXT("Reward"), FTransform(FVector(0.0, 0.0, 10.0))));
+	USCS_Node* Reward = AddNode(*Blueprint, ULevelRewardPointComponent::StaticClass(), TEXT("Reward"), FTransform(FVector(0.0, 0.0, 10.0)));
+	CastChecked<ULevelRewardPointComponent>(Reward->ComponentTemplate)->ContainerClass = AItemsContainer::StaticClass();
+	Podium->AddChildNode(Reward);
 	Root->AddChildNode(AddNode(*Blueprint, ULevelSpawnPointComponent::StaticClass(), TEXT("HatchA"), FTransform(FVector(-200.0, 0.0, 0.0))));
 	Root->AddChildNode(AddNode(*Blueprint, ULevelSpawnPointComponent::StaticClass(), TEXT("HatchB"), FTransform(FVector(0.0, 200.0, 0.0))));
 	Root->AddChildNode(AddNode(*Blueprint, ULevelSlotComponent::StaticClass(), TEXT("Slot"), FTransform::Identity));

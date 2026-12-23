@@ -4,6 +4,7 @@
 
 #include "Components/ChildActorComponent.h"
 #include "Components/LineBatchComponent.h"
+#include "Content/ProblemText.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Tiles/LevelCellsTile.h"
 #include "LevelGen/Tiles/LevelStructureTile.h"
@@ -11,22 +12,16 @@
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Tiles/LevelTilePreviewCore.h"
 #include "LevelGen/Tiles/LevelTilePreviewPiece.h"
+#include "LevelGen/Tiles/LevelTilePreviewSettings.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "TypicalShooter.h"
 
 namespace LevelTilePreviewPrivate
 {
-	const FLinearColor CellColor(0.9f, 0.9f, 0.9f);
-	const FLinearColor NeighborColor(0.3f, 0.3f, 0.3f);
-	const FLinearColor FaceColor(1.f, 0.8f, 0.f);
-	const FLinearColor ArrowColor(1.f, 0.35f, 0.f);
-	constexpr float Thickness = 2.f;
-	constexpr double ArrowLength = 100.0;
-
 	void Add(TArray<FBatchedLine>& Out, const FTransform& Frame, const FVector& Start, const FVector& End, const FLinearColor& Color)
 	{
-		Out.Emplace(Frame.TransformPosition(Start), Frame.TransformPosition(End), Color, 0.f /* lifetime: until rebuilt */, Thickness, SDPG_Foreground);
+		Out.Emplace(Frame.TransformPosition(Start), Frame.TransformPosition(End), Color, 0.f /* lifetime: until rebuilt */, ULevelTilePreviewSettings::Get().LineThickness, SDPG_Foreground);
 	}
 
 	void AddAll(TArray<FBatchedLine>& Out, const FTransform& Frame, const TArray<TPair<FVector, FVector>>& Lines, const FLinearColor& Color)
@@ -40,18 +35,24 @@ namespace LevelTilePreviewPrivate
 	/** The twelve edges of Box placed by Frame. */
 	void AddBox(TArray<FBatchedLine>& Out, const FTransform& Frame, const FBox& Box, const FLinearColor& Color)
 	{
-		auto Corner = [&Box](const int32 Bits)
+		const FVector& A = Box.Min;
+		const FVector& B = Box.Max;
+		for (const double Z : {A.Z, B.Z})
 		{
-			return FVector(Bits & 1 ? Box.Max.X : Box.Min.X, Bits & 2 ? Box.Max.Y : Box.Min.Y, Bits & 4 ? Box.Max.Z : Box.Min.Z);
-		};
-		for (int32 Bits = 0; Bits < 8; ++Bits)
-		{
-			for (const int32 Axis : {1, 2, 4})
+			for (const double Y : {A.Y, B.Y})
 			{
-				if (!(Bits & Axis))
-				{
-					Add(Out, Frame, Corner(Bits), Corner(Bits | Axis), Color);
-				}
+				Add(Out, Frame, FVector(A.X, Y, Z), FVector(B.X, Y, Z), Color);
+			}
+			for (const double X : {A.X, B.X})
+			{
+				Add(Out, Frame, FVector(X, A.Y, Z), FVector(X, B.Y, Z), Color);
+			}
+		}
+		for (const double X : {A.X, B.X})
+		{
+			for (const double Y : {A.Y, B.Y})
+			{
+				Add(Out, Frame, FVector(X, Y, A.Z), FVector(X, Y, B.Z), Color);
 			}
 		}
 	}
@@ -59,15 +60,16 @@ namespace LevelTilePreviewPrivate
 	void AddArrow(TArray<FBatchedLine>& Out, const FTransform& Frame)
 	{
 		const FTransform Unscaled(Frame.GetRotation(), Frame.GetLocation());
-		const FVector Tip(ArrowLength, 0.0, 0.0);
-		Add(Out, Unscaled, FVector::ZeroVector, Tip, ArrowColor);
-		Add(Out, Unscaled, Tip, Tip + FVector(-ArrowLength * 0.25, ArrowLength * 0.15, 0.0), ArrowColor);
-		Add(Out, Unscaled, Tip, Tip + FVector(-ArrowLength * 0.25, -ArrowLength * 0.15, 0.0), ArrowColor);
+		const ULevelTilePreviewSettings& Settings = ULevelTilePreviewSettings::Get();
+		const FVector Tip(Settings.ArrowLength, 0.0, 0.0);
+		Add(Out, Unscaled, FVector::ZeroVector, Tip, Settings.FrontColor);
+		Add(Out, Unscaled, Tip, Tip + FVector(-Settings.ArrowHead.X, Settings.ArrowHead.Y, 0.0), Settings.FrontColor);
+		Add(Out, Unscaled, Tip, Tip + FVector(-Settings.ArrowHead.X, -Settings.ArrowHead.Y, 0.0), Settings.FrontColor);
 	}
 
 	FString Describe(const FLevelTileIssue& Issue)
 	{
-		return FString::Printf(TEXT("%s: %s"), Issue.Severity == ELevelTileIssueSeverity::Error ? TEXT("Error") : TEXT("Warning"), *Issue.Message);
+		return PROBLEM_TEXT(TEXT("%s: %s"), Issue.Severity == ELevelTileIssueSeverity::Error ? TEXT("Error") : TEXT("Warning"), *Issue.Message);
 	}
 }
 
@@ -151,13 +153,14 @@ void ALevelTilePreview::Rebuild()
 	TArray<TPair<FVector, FVector>> Cell, Neighbors, Face;
 	LevelTilePreviewPiece::AddCellLines(Geometry, TileRole, Piece, Cell, Neighbors, Face);
 	const FTransform Origin = GetActorTransform();
+	const ULevelTilePreviewSettings& Settings = ULevelTilePreviewSettings::Get();
 	TArray<FBatchedLine> Batch;
-	AddAll(Batch, Origin, Neighbors, NeighborColor);
-	AddAll(Batch, Origin, Cell, CellColor);
-	AddAll(Batch, Origin, Face, FaceColor);
+	AddAll(Batch, Origin, Neighbors, Settings.NeighborColor);
+	AddAll(Batch, Origin, Cell, Settings.CellColor);
+	AddAll(Batch, Origin, Face, Settings.FaceColor);
 	AddArrow(Batch, Placement * Origin);
 	const FBox Envelope = Tile ? LevelTileEnvelope::GetFor(*Tile, Geometry) : LevelTileEnvelope::Get(TileRole, Geometry);
-	AddBox(Batch, Placement * Origin, Envelope, bError ? FLinearColor::Red : FLinearColor::Green);
+	AddBox(Batch, Placement * Origin, Envelope, bError ? Settings.ErrorColor : Settings.ValidColor);
 	Lines->Flush();
 	Lines->DrawLines(Batch);
 	LevelTilePreviewCore::DrawCells(Geometry, CoreCells, Origin, *Lines);

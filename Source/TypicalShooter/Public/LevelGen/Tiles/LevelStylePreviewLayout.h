@@ -1,4 +1,4 @@
-// The fixed mini layout a style preview builds (LevelTiles R8): a room, a corridor with stairs to the second layer, a
+// The mini layout a style preview builds (LevelTiles R8): a room, a corridor with stairs to the second layer, a
 // tall room with a railing over it, an arena with doorways and a grated cell — every structural tile role.
 
 #pragma once

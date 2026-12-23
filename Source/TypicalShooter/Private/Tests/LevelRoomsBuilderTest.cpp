@@ -12,6 +12,7 @@
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "ItemsContainer.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "PuzzleSlotsTestDecor.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
@@ -38,8 +39,7 @@ namespace LevelRoomsBuilderTest
 {
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-		return Biome;
+		return LevelBiomeTest::MakeBiome();
 	}
 
 	ALevelRoomsBuilder* SpawnBuilder(UWorld& World, const ULevelBiome* Biome, const int32 Seed, const bool bGenerate)
@@ -78,7 +78,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("A piece per layout piece, spawn tile and reward point tile"), Builder->GetPieces().Num(),
 		LevelRoomPieces::Collect(Layout).Num() + Builder->GetSpawnTileCells().Num() + Builder->GetRewardTileCells().Num());
-	TestTrue(TEXT("Pieces are tagged"), Builder->GetPieces()[0]->ActorHasTag(ALevelRoomsBuilder::PieceTag));
+	TestTrue(TEXT("Pieces are tagged"), Builder->GetPieces()[0]->ActorHasTag(ULevelGenSettings::Get().PieceTag));
 	TestEqual(TEXT("A door slot per layout door"), Builder->GetDoors().Num(), Layout.Doors.Num());
 	int32 DoorActors = 0;
 	for (int32 Index = 0; Index < Layout.Doors.Num(); ++Index)

@@ -61,9 +61,6 @@ class TYPICALSHOOTER_API ALevelRoomsBuilder : public AActor
 	GENERATED_BODY()
 
 public:
-	/** Tag on spawned static pieces. */
-	static const FName PieceTag;
-
 	ALevelRoomsBuilder();
 
 	/** The run this builder plays: its levels choose the biomes and levels; none = Biome and NextLevelOptions (Run R2, R6). */
