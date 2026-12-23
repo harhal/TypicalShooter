@@ -393,7 +393,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   tile generator (`ALevelBuilder`, `Lvl_Generated`) was removed; level rooms + the run replace it. Shared pieces left in
   `LevelGen/`: `ALevelExit` (sign, hologram), `FLevelParams` / `FLevelBuildInfo`, `ULevelBiome`, `FLevelGeometry`
   (cell → world), `LevelSeeds` (`MakeLevelSeed(run seed, level, exit)`, `MakeContainerSeed`), grey box actors
-  (`GreyBox/`: cores; point tiles, floors, grates, walls, railings, ramps and chamfers are put together in their blueprints), `ULevelGenSettings`. Tests
+  (`GreyBox/`: laser props; cores, point tiles, floors, grates, walls, railings, ramps and chamfers are put together in their blueprints), `ULevelGenSettings`. Tests
   `TypicalShooter.LevelGen.*` (exit sign / hologram, seeds, grey box pieces).
 - **Level rooms** (`Public|Private/LevelGen/Rooms/`, doc `Docs/Features/LevelRooms.md`, replaces stage 2 of level
   generation): a level is a plan of **blocks** (rooms of `ELevelRoomKind` + corridor chains) on cells `FLevelCell`
@@ -656,8 +656,8 @@ Target level generation rules (`Docs/Features/LevelGenerationRules.md`, agreed 2
 arenas over two layers (mezzanine + ramp), fixed bonus counts (`BonusElevatorCount` 1-2, `RewardRoomCount` 2-3; reward
 rooms also off corridors: the puzzle active at once, its
 follow-up locks the block (`ALevelArena::bOnlyFollowUps`); no slots → destructible wall `ALevelDoor::MakeDestructible`),
-a style for every room (`LevelRoomStyles`, see BiomeSettings). Stage B is merged into `main`: optional multi-cell room cores (`ULevelCoreTile`, grey catalogue
-`LevelGen/GreyBox/LevelGreyCores.h` → `DA_Core_*`), spawn / reward point tiles (waves spawn only from tile spawn points,
+a style for every room (`LevelRoomStyles`, see BiomeSettings). Stage B is merged into `main`: optional multi-cell room cores (`ULevelCoreTile`, grey ones
+`BP_GreyRoom_Core_*` / `DA_Core_*`), spawn / reward point tiles (waves spawn only from tile spawn points,
 rewards and shop offers stand on reward points: the room's event activates the point and it gives its container out, no point = no reward; a boss's reward is given out by the exit tile, which then opens), puzzles fitted to the
 block's slots after the tiles (any tile, cover, core; no slots → destructible wall or no bonus reward), reward
 rarity = sum of steps on the easiest way from the entrance (`LevelRewardRarity`).
