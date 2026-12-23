@@ -174,16 +174,4 @@ private:
 	bool bToldOpen = false;
 	bool bToldDestructible = false;
 	ETileState ToldState = ETileState::Ready;
-
-	static constexpr int32 BarCount = 5;
-	static constexpr float Thickness = 20.f;
-	/** Its slots (BiomeSettings R19): a bypass mechanism on either side. */
-	static constexpr float MechanismSlotDistance = 160.f;
-	/** Lamp rows: off the door plane (clear of a 40 cm wall) and above the doorway, the power lamps above the state ones. */
-	static constexpr float LampDepth = 32.f;
-	static constexpr float PowerLampDepth = 45.f;
-	static constexpr float PowerLampHeight = 75.f;
-	static constexpr float LampHeight = 25.f;
-	/** Pawns are sensed this often (server). */
-	static constexpr float SenseInterval = 0.2f;
 };

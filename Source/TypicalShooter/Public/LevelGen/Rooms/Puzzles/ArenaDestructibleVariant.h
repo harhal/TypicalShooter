@@ -16,15 +16,17 @@ struct TYPICALSHOOTER_API FArenaDestructibleVariant
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzle")
 	FName Name;
 
-	/** None = the engine cube. Scaled to Size as if it were a 100 cm cube standing on its origin's floor. */
+	/** None = the mesh of the trigger's blueprint. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzle")
 	TSoftObjectPtr<UStaticMesh> Mesh;
 
+	/** The mesh is scaled to it, standing on the floor, cm; zero = as in the blueprint. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzle")
-	FVector Size = FVector(60.0, 60.0, 60.0);
+	FVector Size = FVector::ZeroVector;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzle", meta = (ClampMin = 0.01))
-	float Durability = 150.f;
+	/** 0 = as in the blueprint. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzle", meta = (ClampMin = 0))
+	float Durability = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzle", meta = (ClampMin = 0))
 	float Weight = 1.f;

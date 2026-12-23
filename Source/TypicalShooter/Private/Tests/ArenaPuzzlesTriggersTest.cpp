@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
+#include "TileTestContent.h"
 #include "Components/StaticMeshComponent.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
@@ -40,7 +41,7 @@ bool FArenaPuzzlesTargetTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaPuzzlesTriggersTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	AArenaTargetTrigger* Target = Fixture.World->SpawnActor<AArenaTargetTrigger>();
+	AArenaTargetTrigger* Target = TileTestContent::SpawnSlotObject<AArenaTargetTrigger>(*Fixture.World, ELevelSlotKind::Target);
 	const TSharedRef<int32> Counted = Listen(*Target);
 	TestEqual(TEXT("Kind"), Target->GetKind(), EArenaTriggerKind::Target);
 
@@ -66,7 +67,7 @@ bool FArenaPuzzlesDestructibleTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaPuzzlesTriggersTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	AArenaDestructibleTrigger* Object = Fixture.World->SpawnActor<AArenaDestructibleTrigger>();
+	AArenaDestructibleTrigger* Object = TileTestContent::SpawnSlotObject<AArenaDestructibleTrigger>(*Fixture.World, ELevelSlotKind::Destructible);
 	const float Durability = Object->GetDamageReceiver()->MaxDurability;
 	TestEqual(TEXT("Kind"), Object->GetKind(), EArenaTriggerKind::Destructible);
 
@@ -80,13 +81,13 @@ bool FArenaPuzzlesDestructibleTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Damaged: still standing"), Object->IsCounted());
 	Hit(*Object, Durability * 0.5f);
 	TestTrue(TEXT("Durability used up: counted"), Object->IsCounted());
-	TestFalse(TEXT("Destroyed: hidden"), Object->GetBody()->IsVisible());
-	TestEqual(TEXT("Destroyed: no collision"), Object->GetBody()->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+	TestFalse(TEXT("Destroyed: hidden"), TileTestContent::GetBody(*Object)->IsVisible());
+	TestEqual(TEXT("Destroyed: no collision"), TileTestContent::GetBody(*Object)->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 
 	Object->ResetTrigger();
 	TestFalse(TEXT("Reset: not counted"), Object->IsCounted());
-	TestTrue(TEXT("Reset: visible again"), Object->GetBody()->IsVisible());
-	TestNotEqual(TEXT("Reset: blocks again"), Object->GetBody()->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+	TestTrue(TEXT("Reset: visible again"), TileTestContent::GetBody(*Object)->IsVisible());
+	TestNotEqual(TEXT("Reset: blocks again"), TileTestContent::GetBody(*Object)->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 	TestEqual(TEXT("Reset: full durability"), Object->GetDamageReceiver()->GetDurability(), Durability);
 	return true;
 }
@@ -96,7 +97,7 @@ bool FArenaPuzzlesButtonTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaPuzzlesTriggersTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	AArenaButtonTrigger* Button = Fixture.World->SpawnActor<AArenaButtonTrigger>();
+	AArenaButtonTrigger* Button = TileTestContent::SpawnSlotObject<AArenaButtonTrigger>(*Fixture.World, ELevelSlotKind::Button);
 	const TSharedRef<int32> Counted = Listen(*Button);
 	TestEqual(TEXT("Kind"), Button->GetKind(), EArenaTriggerKind::Button);
 
@@ -125,16 +126,17 @@ bool FArenaPuzzlesTriggerLookTest::RunTest(const FString& Parameters)
 	Theme.bBaseColor = Theme.bAccentColor = true;
 	Theme.BaseColor = FLinearColor(0.2f, 0.1f, 0.05f);
 	Theme.AccentColor = FLinearColor(1.f, 0.4f, 0.f);
-	for (UClass* Class : {AArenaTargetTrigger::StaticClass(), AArenaDestructibleTrigger::StaticClass(), AArenaButtonTrigger::StaticClass()})
+	for (UClass* Class : {TileTestContent::GetSlotPrefab(ELevelSlotKind::Target), TileTestContent::GetSlotPrefab(ELevelSlotKind::Destructible),
+		TileTestContent::GetSlotPrefab(ELevelSlotKind::Button)})
 	{
 		AArenaPuzzleTrigger* Trigger = Fixture.World->SpawnActorDeferred<AArenaPuzzleTrigger>(Class, FTransform(Spot));
 		Trigger->SetTint(Theme);
 		Trigger->FinishSpawning(FTransform(Spot));
 		const FString Name = Class->GetName();
-		const FBox Bounds = Trigger->GetBody()->Bounds.GetBox();
+		const FBox Bounds = TileTestContent::GetBody(*Trigger)->Bounds.GetBox();
 		TestTrue(Name + TEXT(": stands on the floor of its spot"), FMath::IsNearlyEqual(Bounds.Min.Z, Spot.Z, 1.0));
 		TestTrue(Name + TEXT(": decor-sized, not a whole tile cube"), Bounds.GetSize().GetMin() < 99.0 && Bounds.GetSize().Z > 30.0);
-		const UMaterialInstanceDynamic* Idle = Cast<UMaterialInstanceDynamic>(Trigger->GetBody()->GetMaterial(0));
+		const UMaterialInstanceDynamic* Idle = Cast<UMaterialInstanceDynamic>(TileTestContent::GetBody(*Trigger)->GetMaterial(0));
 		FLinearColor Base;
 		if (TestNotNull(Name + TEXT(": idle look tinted by the arena's theme"), Idle))
 		{
@@ -151,9 +153,9 @@ bool FArenaPuzzlesTriggerLookTest::RunTest(const FString& Parameters)
 			Hit(*Trigger, 1000.f);
 		}
 		TestTrue(Name + TEXT(": counted"), Trigger->IsCounted());
-		TestFalse(Name + TEXT(": counted look is not the idle one"), Trigger->GetBody()->GetMaterial(0) == Idle);
+		TestFalse(Name + TEXT(": counted look is not the idle one"), TileTestContent::GetBody(*Trigger)->GetMaterial(0) == Idle);
 		Trigger->ResetTrigger();
-		const UMaterialInstanceDynamic* Again = Cast<UMaterialInstanceDynamic>(Trigger->GetBody()->GetMaterial(0));
+		const UMaterialInstanceDynamic* Again = Cast<UMaterialInstanceDynamic>(TileTestContent::GetBody(*Trigger)->GetMaterial(0));
 		TestTrue(Name + TEXT(": reset: tinted again"), Again && Again->GetVectorParameterValue(FMaterialParameterInfo(FLevelThemeColors::BaseParameter), Base)
 			&& Base.Equals(Theme.BaseColor));
 	}

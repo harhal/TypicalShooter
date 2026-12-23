@@ -6,7 +6,9 @@
 
 #include "InventoryComponent.h"
 #include "ShootingTestFixture.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/States/LevelObjectLamps.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
@@ -15,6 +17,12 @@
 
 namespace StateIndicatorsObjectsTest
 {
+	const UStateIndicatorComponent* Row(const AActor* Object)
+	{
+		const TArray<UStateIndicatorComponent*> Rows = LevelObjectLamps::GetStateRows(*Object);
+		return Rows.Num() == 1 ? Rows[0] : nullptr;
+	}
+
 	bool Shows(const UStateIndicatorComponent* Row, const EStateIndicator State)
 	{
 		return Row && Row->GetState() == State;
@@ -29,13 +37,13 @@ bool FStateIndicatorsObjectsTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 
-	ALevelMechanism* Mechanism = World.SpawnActor<ALevelMechanism>(FVector(0.f, 0.f, 0.f), FRotator::ZeroRotator);
-	TestTrue(TEXT("An empty mechanism can be used: working"), Shows(Mechanism->GetIndicator(), S::Working));
-	TestTrue(TEXT("The mechanism row is above its body"), Mechanism->GetIndicator() && Mechanism->GetIndicator()->GetRelativeLocation().Z > 120.f);
+	ALevelMechanism* Mechanism = TileTestContent::SpawnSlotObject<ALevelMechanism>(World, ELevelSlotKind::Mechanism);
+	TestTrue(TEXT("An empty mechanism can be used: working"), Shows(Row(Mechanism), S::Working));
+	TestTrue(TEXT("The mechanism row is above its body"), Row(Mechanism) && Row(Mechanism)->GetRelativeLocation().Z > 120.f);
 	Mechanism->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 0));
-	TestTrue(TEXT("A soul: working"), Shows(Mechanism->GetIndicator(), S::Working));
+	TestTrue(TEXT("A soul: working"), Shows(Row(Mechanism), S::Working));
 	Mechanism->GetStates()->SetNeedsPower(true);
-	TestTrue(TEXT("Without its own power: no power"), Shows(Mechanism->GetIndicator(), S::NoPower));
+	TestTrue(TEXT("Without its own power: no power"), Shows(Row(Mechanism), S::NoPower));
 
 	const FTransform OfferAt(FVector(500.f, 0.f, 0.f));
 	ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(ALevelShopOffer::StaticClass(), OfferAt);

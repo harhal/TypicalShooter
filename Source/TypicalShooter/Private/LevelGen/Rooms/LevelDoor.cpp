@@ -5,12 +5,11 @@
 #include "Components/SphereComponent.h"
 #include "GameFramework/Pawn.h"
 #include "LevelGen/Rooms/LevelPawnZone.h"
-#include "LevelGen/States/LevelPowerLampsComponent.h"
+#include "LevelGen/States/LevelObjectLamps.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
-#include "StateIndicators/StateIndicatorComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
 
 ALevelDoor::ALevelDoor()
@@ -46,10 +45,7 @@ void ALevelDoor::OnConstruction(const FTransform& Transform)
 void ALevelDoor::BeginPlay()
 {
 	Super::BeginPlay();
-	for (ULevelPowerLampsComponent* Lamps : GetPowerLamps())
-	{
-		Lamps->Follow(*States);
-	}
+	LevelObjectLamps::FollowSources(*this, *States);
 	States->GetStateChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*)
 	{
 		Refresh();
@@ -63,17 +59,12 @@ void ALevelDoor::BeginPlay()
 
 TArray<UStateIndicatorComponent*> ALevelDoor::GetIndicators() const
 {
-	TArray<UStateIndicatorComponent*> Rows;
-	GetComponents(Rows);
-	Rows.RemoveAll([](const UStateIndicatorComponent* Row) { return Row->IsA<ULevelPowerLampsComponent>(); });
-	return Rows;
+	return LevelObjectLamps::GetStateRows(*this);
 }
 
 TArray<ULevelPowerLampsComponent*> ALevelDoor::GetPowerLamps() const
 {
-	TArray<ULevelPowerLampsComponent*> Lamps;
-	GetComponents(Lamps);
-	return Lamps;
+	return LevelObjectLamps::GetPowerRows(*this);
 }
 
 void ALevelDoor::SetState(const ELevelDoorState InState)
@@ -288,11 +279,7 @@ void ALevelDoor::OnBecameDestructible_Implementation()
 
 void ALevelDoor::UpdateLamps()
 {
-	const EStateIndicator Indicator = StateIndicatorMapping::ForDoor(States->GetState(), ShouldStayOpen());
-	for (UStateIndicatorComponent* Row : GetIndicators())
-	{
-		Row->SetState(Indicator);
-	}
+	LevelObjectLamps::ShowState(*this, StateIndicatorMapping::ForDoor(States->GetState(), ShouldStayOpen()));
 }
 
 #if WITH_EDITOR

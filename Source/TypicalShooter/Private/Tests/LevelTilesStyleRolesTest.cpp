@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
@@ -78,7 +79,7 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("A corridor hosts puzzles and mechanisms: ") + Name, HasError(LevelTileValidation::CheckStyle(*Corridor), *Name));
 		ULevelSlotObject* Object = NewObject<ULevelSlotObject>();
 		Object->Kind = Kind;
-		Object->Prefab = LevelSlotObjects::GetPrefabClass(Kind);
+		Object->Prefab = TileTestContent::GetSlotPrefab(Kind);
 		Set->AddSlotObject(Object);
 	}
 	TestEqual(TEXT("All the corridor's roles, no container: valid"), CountErrors(LevelTileValidation::CheckStyle(*Corridor)), 0);

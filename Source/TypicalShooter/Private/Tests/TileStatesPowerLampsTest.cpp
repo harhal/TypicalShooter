@@ -14,6 +14,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/States/LevelPowerBeam.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
+#include "LevelGen/States/LevelObjectLamps.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Items/GameItemSettings.h"
 
@@ -26,7 +27,7 @@ namespace TileStatesPowerLampsTest
 		Puzzle->Spec.Kind = EArenaPuzzleKind::PressAllButtons;
 		for (int32 Index = 0; Index < Count; ++Index)
 		{
-			Puzzle->Triggers.Add(World.SpawnActor<AArenaButtonTrigger>(Location + FVector(300.f, 200.f * Index, 0.f), FRotator::ZeroRotator));
+			Puzzle->Triggers.Add(TileTestContent::SpawnSlotObject<AArenaButtonTrigger>(World, ELevelSlotKind::Button, Location + FVector(300.f, 200.f * Index, 0.f)));
 		}
 		Puzzle->FinishSpawning(FTransform(Location));
 		return Puzzle;
@@ -68,7 +69,7 @@ bool FTileStatesPowerLampsTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Of the row's size"), Front->GetLamps()[0]->GetRelativeScale3D(), Front->LampScale);
 	}
 
-	ALevelMechanism* Mechanism = World.SpawnActor<ALevelMechanism>(FVector(-400.f, 0.f, 0.f), FRotator::ZeroRotator);
+	ALevelMechanism* Mechanism = TileTestContent::SpawnSlotObject<ALevelMechanism>(World, ELevelSlotKind::Mechanism, FVector(-400.0, 0.0, 0.0));
 	Door->GetStates()->AddSource(Mechanism->GetStates());
 	TestEqual(TEXT("A lamp for the mechanism on its side"), Back->GetVisibleLampCount(), 1);
 	TestFalse(TEXT("Dark while empty"), Back->IsLampLit(0));
@@ -76,9 +77,9 @@ bool FTileStatesPowerLampsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Lit once it powers"), Back->IsLampLit(0));
 	TestNull(TEXT("A mechanism fires no laser"), Back->GetBeam());
 
-	TestEqual(TEXT("A mechanism without sources has no power lamps"), Mechanism->GetPowerLamps()->GetVisibleLampCount(), 0);
+	TestEqual(TEXT("A mechanism without sources has no power lamps"), LevelObjectLamps::GetPowerRows(*Mechanism)[0]->GetVisibleLampCount(), 0);
 	Mechanism->GetStates()->AddSource(Puzzle->GetStates());
-	TestEqual(TEXT("A mechanism shows its puzzle itself"), Mechanism->GetPowerLamps()->GetVisibleLampCount(), 3);
+	TestEqual(TEXT("A mechanism shows its puzzle itself"), LevelObjectLamps::GetPowerRows(*Mechanism)[0]->GetVisibleLampCount(), 3);
 	return true;
 }
 

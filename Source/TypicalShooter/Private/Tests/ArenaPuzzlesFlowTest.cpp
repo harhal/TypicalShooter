@@ -10,6 +10,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "TileTestContent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "InventoryComponent.h"
@@ -30,7 +31,6 @@
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
-#include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
@@ -234,7 +234,7 @@ namespace ArenaPuzzlesFlowTest
 		void StandInFrontOf(const AArenaPuzzleTrigger& Trigger) const
 		{
 			const FLevelRoomGeometry& Geometry = Builder->GetGeometry();
-			const FVector Target = Trigger.GetBody()->Bounds.Origin;
+			const FVector Target = TileTestContent::GetBody(Trigger)->Bounds.Origin;
 			FVector Cell = Geometry.GetCellLocation(Puzzle->Arena->Cells[0]);
 			for (const FLevelCell& Candidate : Puzzle->Arena->Cells)
 			{

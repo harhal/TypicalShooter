@@ -1,18 +1,15 @@
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 
 #include "Components/SphereComponent.h"
-#include "Components/StaticMeshComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
+#include "Misc/DataValidation.h"
 
 AArenaButtonTrigger::AArenaButtonTrigger()
 {
 	Kind = EArenaTriggerKind::Button;
-	// A console with the button on top.
-	SetBodySize(FVector(40.f, 50.f, 100.f));
 	InteractionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("InteractionSphere"));
 	InteractionSphere->SetupAttachment(RootComponent);
 	InteractionSphere->SetUsingAbsoluteScale(true);
-	InteractionSphere->SetSphereRadius(150.f);
 	InteractionSphere->SetCollisionObjectType(ECC_GameTraceChannel2);
 	InteractionSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
 	InteractionSphere->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Overlap);
@@ -20,13 +17,26 @@ AArenaButtonTrigger::AArenaButtonTrigger()
 
 void AArenaButtonTrigger::Interact_Implementation(EInteractionType InteractionType)
 {
-	if (HasAuthority())
+	if (HasAuthority() && !IsCounted())
 	{
-		MarkCounted();
+		OnUsed();
 	}
 }
 
 FText AArenaButtonTrigger::GetInteractionName_Implementation() const
 {
-	return IsCounted() ? FText::Format(NSLOCTEXT("TypicalShooter", "ArenaButtonPressed", "{0} · pressed"), DisplayName) : States->AddStateTo(DisplayName);
+	return IsCounted() ? FText::Format(PressedNameFormat, DisplayName) : States->AddStateTo(DisplayName);
 }
+
+#if WITH_EDITOR
+EDataValidationResult AArenaButtonTrigger::IsDataValid(FDataValidationContext& Context) const
+{
+	const EDataValidationResult Result = Super::IsDataValid(Context);
+	if (DisplayName.IsEmpty() || PressedNameFormat.IsEmpty())
+	{
+		Context.AddError(INVTEXT("A button needs its names in the interaction list (DisplayName, PressedNameFormat)."));
+		return EDataValidationResult::Invalid;
+	}
+	return Result;
+}
+#endif

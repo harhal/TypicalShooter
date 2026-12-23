@@ -142,7 +142,8 @@
 - **Варианты разрушаемого объекта** (`Puzzles/ArenaDestructibleVariant.h`): `FArenaDestructibleVariant` (имя, меш, размер
   тела, прочность, вес); список `ULevelArenaStyle::DestructibleVariants` (списка биома больше нет).
   `ArenaDestructibleVariants::Pick` берёт вариант из него по весу. Сборщик
-  бросает поток `HashCombine(сид уровня, номер триггера)`; `AArenaDestructibleTrigger::SetVariant` ставит прочность и вид.
+  бросает поток `HashCombine(сид уровня, номер триггера)`; `AArenaDestructibleTrigger::SetVariant` ставит прочность, меш ставит узел `Show Variant` в графе
+  `BP_PuzzleTrigger_Destructible`; нулевые размер и прочность варианта = как в блюпринте.
   Вариант реплицируется (`OnRep_Variant`: меш и размер тела на клиенте). Пустые списки — прежний серый ящик.
 
 ## Настройка контента
@@ -193,4 +194,4 @@
 - [x] Запасной вариант «у голой стены» убран этапом B ([LevelGenerationRules](LevelGenerationRules.md), G8).
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-23_

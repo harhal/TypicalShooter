@@ -1,9 +1,10 @@
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
 
 #include "Components/StaticMeshComponent.h"
-#include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Engine/StaticMesh.h"
+#include "LevelGen/States/LevelStateComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Shooting/SimpleDamageReceiverComponent.h"
 
 AArenaShotTrigger::AArenaShotTrigger()
 {
@@ -21,7 +22,8 @@ void AArenaShotTrigger::BeginPlay()
 
 void AArenaShotTrigger::OnDepleted()
 {
-	if (!MarkCounted())
+	OnUsed();
+	if (!IsCounted())
 	{
 		DamageReceiver->Restore();
 	}
@@ -32,31 +34,14 @@ void AArenaShotTrigger::OnReset()
 	DamageReceiver->Restore();
 }
 
-void AArenaShotTrigger::UpdateLook()
-{
-	Super::UpdateLook();
-	if (bHideWhenCounted)
-	{
-		Body->SetVisibility(!IsCounted());
-		Body->SetCollisionEnabled(IsCounted() ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
-	}
-}
-
 AArenaTargetTrigger::AArenaTargetTrigger()
 {
 	Kind = EArenaTriggerKind::Target;
-	DamageReceiver->MaxDurability = 0.01f;
-	// A standing target board.
-	SetBodySize(FVector(10.f, 60.f, 90.f));
 }
 
 AArenaDestructibleTrigger::AArenaDestructibleTrigger()
 {
 	Kind = EArenaTriggerKind::Destructible;
-	DamageReceiver->MaxDurability = 150.f;
-	bHideWhenCounted = true;
-	// A crate.
-	SetBodySize(FVector(60.f, 60.f, 60.f));
 }
 
 void AArenaDestructibleTrigger::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -68,16 +53,35 @@ void AArenaDestructibleTrigger::GetLifetimeReplicatedProps(TArray<FLifetimePrope
 void AArenaDestructibleTrigger::SetVariant(const FArenaDestructibleVariant& InVariant)
 {
 	Variant = InVariant;
-	DamageReceiver->MaxDurability = Variant.Durability;
-	DamageReceiver->Restore();
-	OnRep_Variant();
+	if (Variant.Durability > 0.f)
+	{
+		DamageReceiver->MaxDurability = Variant.Durability;
+		DamageReceiver->Restore();
+	}
+	if (!Variant.Size.IsZero())
+	{
+		// The middle of the body.
+		States->LinkOffset = FVector(0.f, 0.f, Variant.Size.Z * 0.5f);
+	}
 }
 
-void AArenaDestructibleTrigger::OnRep_Variant()
+void AArenaDestructibleTrigger::ShowVariant(UStaticMeshComponent* Mesh) const
 {
-	if (UStaticMesh* Mesh = Variant.Mesh.LoadSynchronous())
+	if (!Mesh)
 	{
-		Body->SetStaticMesh(Mesh);
+		return;
 	}
-	SetBodySize(Variant.Size);
+	if (UStaticMesh* Look = Variant.Mesh.LoadSynchronous())
+	{
+		Mesh->SetStaticMesh(Look);
+	}
+	const UStaticMesh* Shown = Mesh->GetStaticMesh();
+	if (!Shown || Variant.Size.IsZero())
+	{
+		return;
+	}
+	const FBox Box = Shown->GetBoundingBox();
+	const FVector Scale = Variant.Size / Box.GetSize().ComponentMax(FVector(UE_KINDA_SMALL_NUMBER));
+	Mesh->SetRelativeScale3D(Scale);
+	Mesh->SetRelativeLocation(-FVector(Box.GetCenter().X, Box.GetCenter().Y, Box.Min.Z) * Scale);
 }

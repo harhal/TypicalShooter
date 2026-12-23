@@ -72,11 +72,11 @@ namespace LevelBiomeTest
 	{
 		ULevelSlotObject* Object = NewObject<ULevelSlotObject>();
 		Object->Kind = Kind;
-		Object->Prefab = Prefab ? Prefab : LevelSlotObjects::GetPrefabClass(Kind);
+		Object->Prefab = Prefab ? Prefab : TileTestContent::GetSlotPrefab(Kind);
 		return Object;
 	}
 
-	/** The native object of every kind. */
+	/** The grey object of every kind. */
 	inline void AddSlotObjects(ULevelTileSet& Set)
 	{
 		for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())

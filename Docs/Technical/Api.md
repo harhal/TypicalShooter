@@ -43,7 +43,11 @@ C++ хранит состояние и правила, поведение пиш
   [NoConstantsInCode](../Features/NoConstantsInCode.md).
 - Код уровня управляет дверью через `SetState` (до `FinishSpawning`), `SetArenaLocked`, `SetHeldOpen`, `SetHeldShut` и связи
   питания `GetStates()->AddSource`; о мешах и размерах не знает.
+- `AArenaPuzzleTrigger`: команда `RequestCount`, события `OnUsed` (сервер), `OnCountedChanged`, `OnTileStateChanged`. `ALevelMechanism`:
+  события `OnPoweringChanged`, `OnTileStateChanged`; элемент кладёт `InsertElement`.
 - `ULevelTilePartsLibrary::ShowParts` (узел `Show Parts`) — показать или убрать всё, что висит под компонентом, вместе с коллизией.
+- `ULevelTilePartsLibrary::ShowMaterial` (узел `Show Material`) — материал в цветах темы уровня; в C++ то же делает `FLevelThemeColors::ApplyTo`.
+- `LevelObjectLamps` — ряды ламп блюпринта: `ShowState` (своё состояние), `FollowSources` (питание), `GetStateRows`, `GetPowerRows`.
 - `LevelPawnZone::SetUp / Contains / Touches` — зоны, которые чувствуют только пешек; их форма задаётся в блюпринте.
 
 ## Враги — `Enemies/`

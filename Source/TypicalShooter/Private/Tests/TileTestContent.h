@@ -1,4 +1,4 @@
-// The grey prefab of a tile role (the template set's first tile of it), for tests that need a real one.
+// The grey prefab of a tile role or a slot kind (the template set's first one), for tests that need a real one.
 
 #pragma once
 
@@ -8,6 +8,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 
@@ -29,6 +30,28 @@ namespace TileTestContent
 		});
 		Actor->Destroy();
 		return bBlueprint;
+	}
+
+	/** Its first mesh put together in the blueprint. */
+	inline UStaticMeshComponent* GetBody(const AActor& Actor)
+	{
+		TInlineComponentArray<UStaticMeshComponent*> Meshes(&Actor);
+		UStaticMeshComponent** Found = Meshes.FindByPredicate([](const UStaticMeshComponent* Mesh) { return Mesh->CreationMethod == EComponentCreationMethod::SimpleConstructionScript; });
+		return Found ? *Found : nullptr;
+	}
+
+	inline UClass* GetSlotPrefab(const ELevelSlotKind Kind)
+	{
+		const ULevelTileSet* Set = GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous();
+		const FLevelSlotObjectEntry* Entry = Set ? Set->SlotObjects.FindByPredicate([Kind](const FLevelSlotObjectEntry& Each) { return Each.Object && Each.Object->Kind == Kind; }) : nullptr;
+		return Entry ? Entry->Object->Prefab.LoadSynchronous() : nullptr;
+	}
+
+	/** The slot object as the game has it: values and behaviour of its blueprint. */
+	template <typename T>
+	T* SpawnSlotObject(UWorld& World, const ELevelSlotKind Kind, const FVector& At = FVector::ZeroVector)
+	{
+		return World.SpawnActor<T>(GetSlotPrefab(Kind), At, FRotator::ZeroRotator);
 	}
 
 	inline UClass* GetPrefab(const ELevelTileRole Role)

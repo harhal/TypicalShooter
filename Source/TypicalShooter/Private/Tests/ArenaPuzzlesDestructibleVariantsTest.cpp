@@ -81,21 +81,21 @@ bool FArenaPuzzlesDestructibleVariantsTest::RunTest(const FString& Parameters)
 	Barrel.Mesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(CylinderPath));
 	Barrel.Size = FVector(50.0, 50.0, 90.0);
 	Barrel.Durability = 40.f;
-	AArenaDestructibleTrigger* Object = Fixture.World->SpawnActorDeferred<AArenaDestructibleTrigger>(AArenaDestructibleTrigger::StaticClass(), FTransform::Identity);
+	AArenaDestructibleTrigger* Object = Fixture.World->SpawnActorDeferred<AArenaDestructibleTrigger>(TileTestContent::GetSlotPrefab(ELevelSlotKind::Destructible), FTransform::Identity);
 	Object->SetVariant(Barrel);
 	Object->FinishSpawning(FTransform::Identity);
 	TestNotNull(TEXT("The test mesh loads"), Barrel.Mesh.LoadSynchronous());
-	TestEqual(TEXT("The variant's mesh"), Object->GetBody()->GetStaticMesh().Get(), Barrel.Mesh.LoadSynchronous());
-	TestTrue(TEXT("Scaled to its size"), Object->GetBody()->GetRelativeScale3D().Equals(FVector(0.5, 0.5, 0.9), 0.001));
-	TestTrue(TEXT("Standing on the floor"), FMath::IsNearlyEqual(Object->GetBody()->GetRelativeLocation().Z, 45.0, 0.01));
+	TestEqual(TEXT("The variant's mesh"), TileTestContent::GetBody(*Object)->GetStaticMesh().Get(), Barrel.Mesh.LoadSynchronous());
+	TestTrue(TEXT("Scaled to its size"), TileTestContent::GetBody(*Object)->GetRelativeScale3D().Equals(FVector(0.5, 0.5, 0.9), 0.001));
+	TestTrue(TEXT("Standing on the floor"), FMath::IsNearlyEqual(TileTestContent::GetBody(*Object)->GetRelativeLocation().Z, 45.0, 0.01));
 	TestEqual(TEXT("Its durability"), Object->GetDamageReceiver()->MaxDurability, 40.f);
 	TestEqual(TEXT("... full"), Object->GetDamageReceiver()->GetDurability(), 40.f);
 	Object->ResetTrigger();
 	TestEqual(TEXT("Reset: its durability"), Object->GetDamageReceiver()->GetDurability(), 40.f);
 
-	// Replicated with a notify, so clients show the same look.
+	// Replicated and set before the trigger appears, so clients show the same look.
 	const FProperty* Property = AArenaDestructibleTrigger::StaticClass()->FindPropertyByName(TEXT("Variant"));
-	TestTrue(TEXT("The variant replicates"), Property && Property->HasAnyPropertyFlags(CPF_Net | CPF_RepNotify));
+	TestTrue(TEXT("The variant replicates"), Property && Property->HasAnyPropertyFlags(CPF_Net));
 
 	// Pick: weights, the style's list over the biome's.
 	FRandomStream Random(3);

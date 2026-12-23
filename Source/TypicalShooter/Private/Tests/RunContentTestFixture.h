@@ -12,6 +12,7 @@
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Run/RunDefinition.h"
 
@@ -81,11 +82,14 @@ namespace RunContentTest
 		}
 	}
 
-	/** Prefabs of Role in the grey template set and in every style of the run and its finale, each once. */
-	inline TArray<UClass*> GetPrefabs(const ELevelTileRole Role)
+	/** The grey template set and the set of every style of the run and its finale, each once. */
+	inline TArray<const ULevelTileSet*> GetTileSets()
 	{
-		TArray<UClass*> Prefabs;
-		AddPrefabs(GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous(), Role, Prefabs);
+		TArray<const ULevelTileSet*> Sets;
+		if (const ULevelTileSet* Template = GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous())
+		{
+			Sets.Add(Template);
+		}
 		const URunDefinition* Run = LoadRun();
 		for (const bool bFinale : {false, true})
 		{
@@ -93,7 +97,38 @@ namespace RunContentTest
 			{
 				for (const ULevelRoomStyle* Style : GetStyles(*Biome))
 				{
-					AddPrefabs(Style->TileSet, Role, Prefabs);
+					if (Style->TileSet)
+					{
+						Sets.AddUnique(Style->TileSet);
+					}
+				}
+			}
+		}
+		return Sets;
+	}
+
+	/** Prefabs of Role in GetTileSets(), each once. */
+	inline TArray<UClass*> GetPrefabs(const ELevelTileRole Role)
+	{
+		TArray<UClass*> Prefabs;
+		for (const ULevelTileSet* Set : GetTileSets())
+		{
+			AddPrefabs(Set, Role, Prefabs);
+		}
+		return Prefabs;
+	}
+
+	/** Prefabs of the slot objects of Kind in GetTileSets(), each once. */
+	inline TArray<UClass*> GetSlotPrefabs(const ELevelSlotKind Kind)
+	{
+		TArray<UClass*> Prefabs;
+		for (const ULevelTileSet* Set : GetTileSets())
+		{
+			for (const FLevelSlotObjectEntry& Entry : Set->SlotObjects)
+			{
+				if (UClass* Prefab = Entry.Object && Entry.Object->Kind == Kind ? Entry.Object->Prefab.LoadSynchronous() : nullptr)
+				{
+					Prefabs.AddUnique(Prefab);
 				}
 			}
 		}

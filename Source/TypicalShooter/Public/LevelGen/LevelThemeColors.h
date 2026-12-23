@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "LevelThemeColors.generated.h"
 
+class UMaterialInstanceDynamic;
+
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelThemeColors
 {
@@ -37,4 +39,7 @@ struct TYPICALSHOOTER_API FLevelThemeColors
 
 	/** Some colour is set: the pieces need dynamic material instances. */
 	bool HasColors() const { return bBaseColor || bAccentColor || bEmissiveColor; }
+
+	/** The set colours into Instance's parameters; the others stay the material's own. */
+	void ApplyTo(UMaterialInstanceDynamic& Instance) const;
 };
