@@ -1,5 +1,7 @@
 #include "LevelGen/Rooms/LevelRoomZones.h"
 
+#include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelRoomGraph.h"
 #include "LevelGen/Rooms/LevelRoomShafts.h"
 #include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
@@ -9,11 +11,6 @@
 
 namespace LevelRoomZonesImpl
 {
-	/** Tries per wanted block before a zone gives up growing (it keeps what it has). */
-	constexpr int32 TriesPerBlock = 6;
-	/** Extra blocks a zone may grow when what comes after it (arena / exit) does not fit. */
-	constexpr int32 ExtraGrowth = 8;
-
 	TArray<int32> FindCorridors(const FLevelRoomLayout& Layout, const int32 Zone)
 	{
 		TArray<int32> Corridors;
@@ -63,7 +60,7 @@ namespace LevelRoomZonesImpl
 		}
 		TArray<int32> ZoneBlocks{First};
 		const int32 Target = Params.ZoneBlocks.Roll(Random);
-		for (int32 Try = 0; Try < Target * TriesPerBlock && ZoneBlocks.Num() < Target; ++Try)
+		for (int32 Try = 0; Try < Target * ULevelGenSettings::Get().ZoneTriesPerBlock && ZoneBlocks.Num() < Target; ++Try)
 		{
 			const int32 Block = GrowOne(Layout, Params, Zone, ZoneBlocks, Random);
 			if (Block != INDEX_NONE)
@@ -94,11 +91,11 @@ namespace LevelRoomZonesImpl
 		return INDEX_NONE;
 	}
 
-	/** PlaceAfterZone; while it does not fit the zone grows one more block (ExtraGrowth times at most). */
+	/** PlaceAfterZone; while it does not fit the zone grows one more block (ZoneExtraGrowth times at most). */
 	int32 PlaceAfterGrownZone(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const ELevelRoomKind Kind,
 		const FLevelSizeRange& Size, const ELevelDoorState Door, FRandomStream& Random)
 	{
-		for (int32 Extra = 0; Extra <= ExtraGrowth; ++Extra)
+		for (int32 Extra = 0; Extra <= ULevelGenSettings::Get().ZoneExtraGrowth; ++Extra)
 		{
 			const int32 Block = PlaceAfterZone(Layout, Zone, Kind, Size, Door, Random);
 			if (Block != INDEX_NONE)
@@ -215,7 +212,7 @@ namespace LevelRooms
 			}
 			const bool bLast = Zone == Params.ArenaCount;
 			// Its own stream: the style pick does not shift the rest of the plan's rolls (LevelGenerationRules A5).
-			FRandomStream Raise(HashCombine(GetTypeHash(Layout.Seed), HashCombine(GetTypeHash(Zone), GetTypeHash(FStringView(TEXT("LevelRoomTwoLayer"))))));
+			FRandomStream Raise(HashCombine(GetTypeHash(Layout.Seed), LevelSeeds::Salt(Zone, ELevelSeedStream::LevelRoomTwoLayer)));
 			// The arena's style entry first: its height decides how the arena is placed (BiomeSettings R10a).
 			const int32 Entry = bLast ? INDEX_NONE : PickHeightOption(Params.BigArenaHeights, Raise);
 			const ELevelRoomHeight Height = Entry != INDEX_NONE ? Params.BigArenaHeights[Entry].Height : ELevelRoomHeight::OneLayer;
@@ -273,7 +270,7 @@ namespace LevelRooms
 			TArray<int32> DeadEnds;
 			for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
 			{
-				if (Layout.Blocks[Id].IsCorridor() && Layout.GetLinkedBlocks(Id).Num() < 2)
+				if (Layout.Blocks[Id].IsCorridor() && Layout.GetLinkedBlocks(Id).Num() <= 1)
 				{
 					DeadEnds.Add(Id);
 				}

@@ -82,7 +82,8 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 		Params.Biome = NextBiome;
 		Params.Level = Next->Level;
 		Params.Rooms = Next->LayoutProfile ? Next->LayoutProfile->Rooms : Rooms;
-		Params.RunLevelNumber = LevelNumber + 2;
+		// LevelNumber counts from 0, the shown number of the next level from 1.
+		Params.RunLevelNumber = LevelNumber + 1 + 1;
 		Params.RunLevelCount = bToFinale ? 0 : Run->Levels.Num(); // the finale's sign: its name alone
 	}
 	return Options.IsEmpty() ? GetShuffledOptions() : Options;

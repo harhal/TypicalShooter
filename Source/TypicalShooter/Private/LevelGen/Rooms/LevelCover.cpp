@@ -2,6 +2,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Hex/HexFaces.h"
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
@@ -142,7 +143,12 @@ TArray<ALevelCover::FWall> ALevelCover::GetWalls() const
 	{
 		// A regular hexagon = three bars across its flats, a side long, turned by 60° (TileOccupancy R6).
 		const FVector Bar(PillarSize, PillarSize / UE_SQRT_3, Height);
-		return {{Bar, FVector2D::ZeroVector, 0.f}, {Bar, FVector2D::ZeroVector, 60.f}, {Bar, FVector2D::ZeroVector, 120.f}};
+		TArray<FWall> Bars;
+		for (int32 Index = 0; Index < HexFaces::Half; ++Index)
+		{
+			Bars.Add({Bar, FVector2D::ZeroVector, static_cast<float>(HexFaces::StepDegrees * Index)});
+		}
+		return Bars;
 	}
 	if (Kind == ELevelCoverKind::Corner)
 	{
@@ -152,8 +158,9 @@ TArray<ALevelCover::FWall> ALevelCover::GetWalls() const
 		TArray<FWall> Walls;
 		for (const float Side : {1.f, -1.f})
 		{
-			const FVector2D Along = FVector2D(FMath::Cos(FMath::DegreesToRadians(60.f * Side)), FMath::Sin(FMath::DegreesToRadians(60.f * Side)));
-			Walls.Add({FVector(Thickness, Arm + Thickness * 0.5f, Height), Along * ((Arm - Thickness * 0.5f) * 0.5f), 60.f * Side - 90.f});
+			const float Yaw = HexFaces::StepDegrees * Side;
+			const FVector2D Along = FVector2D(FMath::Cos(FMath::DegreesToRadians(Yaw)), FMath::Sin(FMath::DegreesToRadians(Yaw)));
+			Walls.Add({FVector(Thickness, Arm + Thickness * 0.5f, Height), Along * ((Arm - Thickness * 0.5f) * 0.5f), Yaw - 180.f / 2.f});
 		}
 		return Walls;
 	}

@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 
 #include "ItemsContainer.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/States/LevelStateSettings.h"
 #include "TypicalShooter.h"
 #include "Enemies/EnemyCharacter.h"
@@ -12,7 +13,6 @@ ALevelBonusElevator::ALevelBonusElevator()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
-	PrimaryActorTick.TickInterval = SenseInterval;
 	// Replicated as a link of the power chain (the door's lamps show its puzzle); the logic stays on the server.
 	bReplicates = true;
 	bAlwaysRelevant = true;
@@ -40,6 +40,7 @@ void ALevelBonusElevator::LinkPower()
 void ALevelBonusElevator::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
+	SetActorTickInterval(ULevelGenSettings::Get().PlayerCheckInterval);
 	States->LinkOffset = ULevelStateSettings::Get().GetLinkOffset();
 	BossPower->LinkOffset = States->LinkOffset;
 }
@@ -159,8 +160,7 @@ void ALevelBonusElevator::OnBossBeaten()
 	}
 	if (IsValid(Exit))
 	{
-		RewardContainer = Exit->GiveReward({LootTable, LootLevel, Reward.Quality, Reward.Seed,
-			NSLOCTEXT("TypicalShooter", "LevelBonusElevatorReward", "Boss reward")});
+		RewardContainer = Exit->GiveReward({LootTable, LootLevel, Reward.Quality, Reward.Seed, ULevelGenSettings::Get().BossRewardName});
 	}
 	BossPower->SetPowering(true);
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: the boss is dead, the elevator leads on"), *GetName());

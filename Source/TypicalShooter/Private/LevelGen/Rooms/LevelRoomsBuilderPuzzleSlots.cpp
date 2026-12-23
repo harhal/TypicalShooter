@@ -26,8 +26,11 @@ namespace LevelRoomsBuilderPuzzleSlots
 		return LevelSlots::Collect(Prefab.LoadSynchronous());
 	}
 
-	/** How much a cell may hide a trigger at its walls: 0 quiet, 1 by a door, 2 something stands in it (a pillar, a reward,
-	 * a mechanism). */
+	/** How little a cell may hide a trigger at its walls: quiet, by a door, something stands in it (a pillar, a reward, a
+	 *  mechanism). */
+	enum ECellTier : int32 { Quiet, ByDoor, Occupied, TierCount };
+
+	/** The tiers of the cells that are not quiet. */
 	TMap<FLevelCell, int32> GetCellTiers(const FLevelRoomLayout& Layout)
 	{
 		TMap<FLevelCell, int32> Tiers;
@@ -38,25 +41,25 @@ namespace LevelRoomsBuilderPuzzleSlots
 		};
 		for (const FLevelDoor& Door : Layout.Doors)
 		{
-			Raise(Door.Cell, 1);
-			Raise(Door.GetOtherCell(), 1);
+			Raise(Door.Cell, ByDoor);
+			Raise(Door.GetOtherCell(), ByDoor);
 		}
 		for (const FLevelCoverSpot& Spot : Layout.Covers)
 		{
 			for (const FLevelCell& Cell : Spot.IsPillar() ? LevelRooms::GetCoverCells(Spot) : TArray<FLevelCell>())
 			{
-				Raise(Cell, 2);
+				Raise(Cell, Occupied);
 			}
 		}
 		for (const FLevelRewardSpot& Reward : Layout.Rewards)
 		{
-			Raise(Reward.Cell, 2);
+			Raise(Reward.Cell, Occupied);
 		}
 		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
 		{
 			if (Mechanism.Door != INDEX_NONE)
 			{
-				Raise(Mechanism.Cell, 2);
+				Raise(Mechanism.Cell, Occupied);
 			}
 		}
 		return Tiers;
@@ -114,7 +117,7 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 
 		// The slots of the decor, pillars and wall niches (decor swapped when short); quiet cells first, cells where
 		// something stands last.
-		for (int32 Tier = 0; Tier <= 2; ++Tier)
+		for (int32 Tier = Quiet; Tier < TierCount; ++Tier)
 		{
 			PlanSlotPass(Block, Tier, CellTiers, Built, Spawner, Options, ArenaPuzzles, Rest, Random);
 		}

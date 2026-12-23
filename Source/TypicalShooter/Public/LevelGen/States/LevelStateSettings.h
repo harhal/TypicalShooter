@@ -46,5 +46,16 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Laser", meta = (Units = "cm"))
 	float LinkHeight = 0.f;
 
+	/** Seconds between blinks of the follow-up fight's lamp. */
+	UPROPERTY(Config, EditAnywhere, Category = "Puzzle lamps", meta = (ClampMin = 0, Units = "s"))
+	float PuzzleFollowUpBlink = 0.f;
+
+	/** Blink interval of a timed puzzle with the whole time left / with none left. */
+	UPROPERTY(Config, EditAnywhere, Category = "Puzzle lamps", meta = (ClampMin = 0, Units = "s"))
+	float PuzzleSlowBlink = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Puzzle lamps", meta = (ClampMin = 0, Units = "s"))
+	float PuzzleFastBlink = 0.f;
+
 	FVector GetLinkOffset() const { return FVector(0.f, 0.f, LinkHeight); }
 };

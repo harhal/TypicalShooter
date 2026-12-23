@@ -207,9 +207,4 @@ private:
 	int32 FightsOver = 0;
 	FOnLevelArenaFight FightOver;
 	FOnLevelArenaFight FightStarted;
-
-	/** Players are sensed this often. */
-	static constexpr float SenseInterval = 0.25f;
-	/** Enemies spread over this share of the tile size around a spawn point, or StartFight's SpawnAt (within a cab). */
-	static constexpr float SpawnAtSpreadShare = 0.1f;
 };

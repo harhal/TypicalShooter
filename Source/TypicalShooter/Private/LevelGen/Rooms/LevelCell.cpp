@@ -4,7 +4,7 @@
 
 FString FLevelCell::ToString() const
 {
-	return FString::Printf(TEXT("(%d, %d, L%d)"), Hex.CellCoord.X, Hex.CellCoord.Y, Layer);
+	return FIntVector(Hex.CellCoord.X, Hex.CellCoord.Y, Layer).ToString();
 }
 
 namespace LevelCells

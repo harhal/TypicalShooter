@@ -3,6 +3,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "Loot/LootTable.h"
@@ -39,8 +40,8 @@ namespace LevelRoomsBuilderShopImpl
 	{
 		const int32 PerCell = FMath::DivideAndRoundUp(Count, Cells.Num());
 		const int32 Slot = Index / Cells.Num();
-		const FRotator Yaw(0.f, 360.f * Slot / PerCell + 30.f, 0.f);
-		return Geometry.GetCellLocation(Cells[Index % Cells.Num()]) + Yaw.Vector() * (PerCell > 1 ? Geometry.TileSize * 0.25f : 0.f);
+		const FRotator Yaw(0.f, 360.f * Slot / PerCell + HexFaces::StepDegrees / 2.f, 0.f);
+		return Geometry.GetCellLocation(Cells[Index % Cells.Num()]) + Yaw.Vector() * (PerCell > 1 ? Geometry.TileSize * ULevelGenSettings::Get().ShopOfferSpread : 0.f);
 	}
 }
 

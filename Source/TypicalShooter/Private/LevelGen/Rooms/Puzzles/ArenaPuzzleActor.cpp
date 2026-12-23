@@ -220,6 +220,6 @@ void AArenaPuzzle::AddLamps(TArray<EArenaLampState>& LampStates, TArray<float>& 
 	{
 		const bool bFollowUpLamp = Progress.bFollowUp && Index == Progress.Triggers;
 		LampStates.Add(Own[Index]);
-		Intervals.Add(bFollowUpLamp ? ArenaPuzzleLamps::FollowUpInterval : TimedInterval);
+		Intervals.Add(bFollowUpLamp ? ULevelStateSettings::Get().PuzzleFollowUpBlink : TimedInterval);
 	}
 }

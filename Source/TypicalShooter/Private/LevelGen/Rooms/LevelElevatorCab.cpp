@@ -1,6 +1,7 @@
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 
 #include "GameFramework/GameStateBase.h"
+#include "Hex/HexFaces.h"
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
 
@@ -70,7 +71,7 @@ float ALevelElevatorCab::GetShaftScroll(const float Spacing) const
 
 FRotator ALevelElevatorCab::GetDoorRotation() const
 {
-	return HasDoor() ? FRotator(0.f, 60.f * DoorFace, 0.f) : FRotator::ZeroRotator;
+	return HasDoor() ? FRotator(0.f, HexFaces::StepDegrees * DoorFace, 0.f) : FRotator::ZeroRotator;
 }
 
 void ALevelElevatorCab::BeginPlay()

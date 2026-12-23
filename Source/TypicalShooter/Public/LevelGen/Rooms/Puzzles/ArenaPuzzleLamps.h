@@ -46,12 +46,6 @@ struct TYPICALSHOOTER_API FArenaPuzzleProgress
 
 namespace ArenaPuzzleLamps
 {
-	/** Seconds between blinks of a follow-up lamp. */
-	constexpr float FollowUpInterval = 0.5f;
-	/** Blink interval with the whole time left / with none left. */
-	constexpr float SlowInterval = 0.6f;
-	constexpr float FastInterval = 0.08f;
-
 	/** Triggers lamps, then the follow-up lamp if any. */
 	TYPICALSHOOTER_API TArray<EArenaLampState> GetStates(const FArenaPuzzleProgress& Progress);
 	/** Blink interval of the counted lamps of a timed puzzle: shorter as TimeLeft goes to 0. */

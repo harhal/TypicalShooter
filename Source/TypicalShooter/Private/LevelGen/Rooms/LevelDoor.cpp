@@ -122,7 +122,7 @@ void ALevelDoor::MakeDestructible()
 		return;
 	}
 	bDestructible = true;
-	USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(this, TEXT("WallDurability"));
+	USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(this);
 	Receiver->MaxDurability = DestructibleDurability;
 	Receiver->GetDepletedDelegate().AddUObject(this, &ALevelDoor::BreakThrough);
 	AddInstanceComponent(Receiver);

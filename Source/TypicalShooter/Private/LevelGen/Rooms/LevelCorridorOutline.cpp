@@ -14,8 +14,6 @@ namespace LevelCorridorOutlineImpl
 		return Count;
 	}
 
-	int32 Wrap(const int32 Index) { return (Index % HexFaces::Num + HexFaces::Num) % HexFaces::Num; }
-
 	/** Middle of face Face: between corners Face - 1 and Face. */
 	FVector2D FaceMiddle(const int32 Face)
 	{
@@ -25,7 +23,7 @@ namespace LevelCorridorOutlineImpl
 	/** Corner Corner lies between faces Corner and Corner + 1: unused when both are closed. */
 	bool IsUnused(const int32 OpenMask, const int32 Corner)
 	{
-		return !((OpenMask >> Wrap(Corner)) & 1) && !((OpenMask >> Wrap(Corner + 1)) & 1);
+		return !((OpenMask >> HexFaces::Wrap(Corner)) & 1) && !((OpenMask >> HexFaces::Wrap(Corner + 1)) & 1);
 	}
 
 	/** The chord from corner Corner - 1 to Corner + 1: cuts off exactly Corner. */
@@ -41,20 +39,21 @@ namespace LevelCorridorOutlineImpl
 	 */
 	void CutRun(const int32 First, const int32 Length, TArray<FLevelChamfer>& OutChamfers)
 	{
-		if (Length == 1)
+		const int32 Last = First + Length - 1;
+		if (Last == First)
 		{
 			OutChamfers.Add(CutCorner(First));
 		}
-		else if (Length == 2)
+		else if (Last == First + 1)
 		{
-			const FVector2D Middle = FaceMiddle(First + 1);
+			const FVector2D Middle = FaceMiddle(Last);
 			OutChamfers.Add({LevelCorridorOutline::GetCorner(First - 1), Middle});
-			OutChamfers.Add({Middle, LevelCorridorOutline::GetCorner(First + 2)});
+			OutChamfers.Add({Middle, LevelCorridorOutline::GetCorner(Last + 1)});
 		}
 		else
 		{
 			OutChamfers.Add(CutCorner(First));
-			OutChamfers.Add(CutCorner(First + Length - 1));
+			OutChamfers.Add(CutCorner(Last));
 		}
 	}
 }
@@ -63,7 +62,7 @@ namespace LevelCorridorOutline
 {
 	FVector2D GetCorner(const int32 Index)
 	{
-		const double Yaw = FMath::DegreesToRadians(60.0 * Index + 30.0);
+		const double Yaw = FMath::DegreesToRadians(HexFaces::StepDegrees * Index + HexFaces::StepDegrees / 2.0);
 		return FVector2D(FMath::Cos(Yaw), FMath::Sin(Yaw));
 	}
 
@@ -94,7 +93,7 @@ namespace LevelCorridorOutline
 			{
 				++Length;
 			}
-			LevelCorridorOutlineImpl::CutRun(LevelCorridorOutlineImpl::Wrap(Corner), Length, Chamfers);
+			LevelCorridorOutlineImpl::CutRun(HexFaces::Wrap(Corner), Length, Chamfers);
 		}
 		return Chamfers;
 	}

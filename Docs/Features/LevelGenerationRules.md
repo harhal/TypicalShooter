@@ -421,7 +421,7 @@
 - **Точки спавна в мире** (итерация 7a): `ALevelRoomsBuilder::SpawnPointTiles` (на всех машинах, после ядер) ставит на
   выбранные клетки тайл `SpawnPoint` из набора стиля комнаты (иначе биома), без него — `BP_GreyRoom_SpawnHatch` (плоская
   рамка с точкой спавна); мировые точки тайлов и ядер копятся по блокам (`GetSpawnPoints(Block)`) и уходят в
-  `ALevelArena::SpawnPoints`. Враги боя появляются только вокруг них (разброс `SpawnAtSpreadShare` = 0,1 тайла); арена без
+  `ALevelArena::SpawnPoints`. Враги боя появляются только вокруг них (разброс `Spawn Spread` тайла: Project Settings → Game → Level Generation); арена без
   точек пропускает бой с ошибкой в логе. Тайл точки берётся из набора стиля комнаты, затем биома
   (`LevelRoomPiecePrefabs::PickTile`, как у всех кусков).
 - **Награды в точках** (итерация 8): `SpawnRewardTiles` ставит тайл `RewardPoint` на клетки `PickRewardCells` (нет тайла в
