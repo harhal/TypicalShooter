@@ -8,8 +8,7 @@
 #include "CoreMinimal.h"
 #include "Engine/StaticMeshActor.h"
 #include "Enemies/EnemyCharacter.h"
-#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
-#include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
+#include "LevelTileTestActors.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
@@ -53,11 +52,11 @@ namespace LevelBiomeTest
 	{
 		if (Role == ELevelTileRole::SpawnPoint)
 		{
-			return TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass());
+			return TSoftClassPtr<AActor>(ALevelTileTestSpawnHatch::StaticClass());
 		}
 		if (Role == ELevelTileRole::RewardPoint)
 		{
-			return TSoftClassPtr<AActor>(ALevelGreyRewardPodium::StaticClass());
+			return TSoftClassPtr<AActor>(ALevelTileTestRewardPodium::StaticClass());
 		}
 		UClass* Class = LevelTiles::GetPrefabClass(Role);
 		return TSoftClassPtr<AActor>(Class == ALevelTilePrefabActor::StaticClass() ? AStaticMeshActor::StaticClass() : Class);

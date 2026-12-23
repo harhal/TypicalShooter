@@ -75,7 +75,7 @@ bool FLevelTilesActorClassTest::RunTest(const FString& Parameters)
 		ELevelTileRole::ElevatorCab, ELevelTileRole::ShopOffer})
 	{
 		const FString Name = StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role));
-		const ULevelTile* Wrong = LevelBiomeTest::MakeTile(Role, TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass()));
+		const ULevelTile* Wrong = LevelBiomeTest::MakeTile(Role, TSoftClassPtr<AActor>(ALevelTileTestSpawnHatch::StaticClass()));
 		TestTrue(Name + TEXT(": another actor's prefab is an error"), LevelTileValidation::CheckInWorld(*Fixture.World, *Wrong, Geometry).ContainsByPredicate(
 			[](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Error && Issue.Message.Contains(TEXT("must be a")); }));
 		const ULevelTile* Plain = LevelBiomeTest::MakeTile(Role, LevelBiomeTest::GetPlainPrefab(Role));

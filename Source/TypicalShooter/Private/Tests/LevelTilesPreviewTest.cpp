@@ -7,7 +7,7 @@
 #include "ShootingTestFixture.h"
 #include "ChamferTestContent.h"
 #include "Components/LineBatchComponent.h"
-#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
+#include "LevelTileTestActors.h"
 #include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
@@ -111,7 +111,7 @@ bool FLevelTilesTilePreviewTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("... not a green one"), HasColor(*Preview, FLinearColor::Green));
 
 	// Points come from the prefab's class, as the builder reads them (LevelGenerationRules B4).
-	Preview->Tile = MakeTile(ELevelTileRole::RewardPoint, ALevelGreyRewardPodium::StaticClass());
+	Preview->Tile = MakeTile(ELevelTileRole::RewardPoint, ALevelTileTestRewardPodium::StaticClass());
 	Preview->Rebuild();
 	for (const FString& Issue : Preview->Issues)
 	{

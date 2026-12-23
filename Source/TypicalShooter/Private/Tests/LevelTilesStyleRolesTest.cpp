@@ -124,7 +124,7 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	};
 	TestTrue(TEXT("A reward point without power lamps: a warning"), HasLampWarning());
 	TestEqual(TEXT("... but no error (TileStates R38e)"), CountErrors(LevelTileValidation::CheckStyle(*Arena)), 0);
-	Podium->Prefab = ALevelGreyRewardPodium::StaticClass();
+	Podium->Prefab = ALevelTileTestRewardPodium::StaticClass();
 	TestFalse(TEXT("With them: none"), HasLampWarning());
 	TestTrue(TEXT("A spawn point tile in a corridor's set is never placed: a warning"), LevelTileValidation::CheckStyle(*Corridor).ContainsByPredicate(
 		[](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Warning && Issue.Message.Contains(TEXT("SpawnPoint")); }));

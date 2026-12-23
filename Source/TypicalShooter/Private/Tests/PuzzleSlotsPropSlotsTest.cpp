@@ -71,7 +71,7 @@ bool FPuzzleSlotsLampsTest::RunTest(const FString& Parameters)
 {
 	using namespace PuzzleSlotsPropSlotsTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	const ULevelBiome* Biome = MakeBiome(ALevelTileTestSlotDoor::StaticClass(), ALevelGreyRewardPodium::StaticClass());
+	const ULevelBiome* Biome = MakeBiome(ALevelTileTestSlotDoor::StaticClass(), ALevelTileTestRewardPodium::StaticClass());
 	const ULevelBiome* Bare = MakeBiome(ALevelTileTestSlotDoor::StaticClass(), ALevelTileTestBarePodium::StaticClass());
 	int32 OnPoints = 0;
 	int32 OnDoors = 0;
@@ -138,8 +138,8 @@ bool FPuzzleSlotsMechanismsTest::RunTest(const FString& Parameters)
 {
 	using namespace PuzzleSlotsPropSlotsTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	const ULevelBiome* Biome = MakeBiome(ALevelTileTestSlotDoor::StaticClass(), ALevelGreyRewardPodium::StaticClass());
-	const ULevelBiome* Bare = MakeBiome(ALevelTileTestBareDoor::StaticClass(), ALevelGreyRewardPodium::StaticClass(), false);
+	const ULevelBiome* Biome = MakeBiome(ALevelTileTestSlotDoor::StaticClass(), ALevelTileTestRewardPodium::StaticClass());
+	const ULevelBiome* Bare = MakeBiome(ALevelTileTestBareDoor::StaticClass(), ALevelTileTestRewardPodium::StaticClass(), false);
 	int32 AtDoors = 0;
 	int32 OnTiles = 0;
 	for (int32 Seed = 1; Seed <= Seeds; ++Seed)

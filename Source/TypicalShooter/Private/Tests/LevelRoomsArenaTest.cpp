@@ -10,7 +10,7 @@
 #include "ShootingTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
 #include "GameFramework/DefaultPawn.h"
-#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
+#include "LevelTileTestActors.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
@@ -58,7 +58,7 @@ bool FLevelRoomsArenaFightTest::RunTest(const FString& Parameters)
 	Arena->Waves = {Wave};
 	Arena->Doors = {Door};
 	Arena->RewardRoomWalls = {Wall};
-	const ALevelGreyRewardPodium* Podium = World.SpawnActor<ALevelGreyRewardPodium>(Geometry.GetCellLocation(FLevelCell(1, 0, 0)), FRotator::ZeroRotator);
+	const ALevelTileTestRewardPodium* Podium = World.SpawnActor<ALevelTileTestRewardPodium>(Geometry.GetCellLocation(FLevelCell(1, 0, 0)), FRotator::ZeroRotator);
 	FLevelArenaReward& Waiting = Arena->Rewards.AddDefaulted_GetRef();
 	Waiting.Point = Podium->FindComponentByClass<ULevelRewardPointComponent>();
 	Waiting.Quality = 2;

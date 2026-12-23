@@ -419,7 +419,7 @@
   которой (блок её клетки) не хватило точек награды ядра; клетку занял ядро — ближайшая свободная (TileOccupancy R4).
   Ядро без точек спавна в блоке боя ставится только так, чтобы осталась клетка под тайл спавна (`IsSpawnCell`).
 - **Точки спавна в мире** (итерация 7a): `ALevelRoomsBuilder::SpawnPointTiles` (на всех машинах, после ядер) ставит на
-  выбранные клетки тайл `SpawnPoint` из набора стиля комнаты (иначе биома), без него — `ALevelGreySpawnHatch` (плоская
+  выбранные клетки тайл `SpawnPoint` из набора стиля комнаты (иначе биома), без него — `BP_GreyRoom_SpawnHatch` (плоская
   рамка с точкой спавна); мировые точки тайлов и ядер копятся по блокам (`GetSpawnPoints(Block)`) и уходят в
   `ALevelArena::SpawnPoints`. Враги боя появляются только вокруг них (разброс `SpawnAtSpreadShare` = 0,1 тайла); арена без
   точек пропускает бой с ошибкой в логе. Тайл точки берётся из набора стиля комнаты, затем биома
@@ -427,7 +427,7 @@
 - **Награды в точках** (итерация 8): `SpawnRewardTiles` ставит тайл `RewardPoint` на клетки `PickRewardCells` (нет тайла в
   наборе — предупреждение, награды нет); `GetRewardLocation(Index)` — точки награды ядра комнаты по очереди (по порядку наград комнаты), иначе
   точка тайла на клетке награды (`GetRewardPoint`), иначе центр клетки. Базовые / скрытые награды арен
-  и награда головоломки активируют эту точку (BiomeSettings R17). Серый тайл — `ALevelGreyRewardPodium` (низкий блок, точка сверху).
+  и награда головоломки активируют эту точку (BiomeSettings R17). Серый тайл — `BP_GreyRoom_RewardPodium` (низкий блок, точка сверху).
 - **Подгонка головоломок под слоты** (итерации 10–11): `PlanPuzzleSlots` для блока собирает все носители слотов
   (`GatherSlotCarriers`, все уровни клеток) и варианты замены декора, затем `ArenaPuzzleFit::Fit` (чисто) по очереди
   головоломок блока пробует виды триггера `GetTriggerOrder` (свой; затем не занятые другими головоломками блока; затем
@@ -466,7 +466,7 @@
   3 обелиска со слотами под выстрел, 3 портала-точки спавна; стиль Ritual), `Accounting` (малая арена, 2 клетки, столы с
   кнопками; стиль Security). `LevelGreyCores::GetCatalogue()` — отпечаток, виды комнат, двери, стиль; по нему
   `-run=ApplyLevelGenContent` (`ApplyLevelTilesContent.cpp`, `AddStageBTiles`) делает `DA_Core_*`, а также `DA_Tile_SpawnHatch`
-  (`ALevelGreySpawnHatch`), `DA_Tile_RewardPodium`, `DA_Tile_Decor_Locker` и `DA_Tile_Corner_Pipe` (серые `ALevelGreyProp`; декор и `ALevelGreyProp` удалены 2026-12-15) в
+  (`BP_GreyRoom_SpawnHatch`), `DA_Tile_RewardPodium`, `DA_Tile_Decor_Locker` и `DA_Tile_Corner_Pipe` (серые `ALevelGreyProp`; декор и `ALevelGreyProp` удалены 2026-12-15) в
   `DA_TileSet_GreyRooms` (29 тайлов). `ValidateLevelTiles`: 0 ошибок; 6 известных предупреждений наборов арен (нет общих
   тайлов и тайла спавна — берутся из набора биома). Превью тайла (`ALevelTilePreview`) теперь читает точки и слоты из класса
   префаба, как сборщик (иначе тайлы точек и ядра светились ошибкой в мастерской).

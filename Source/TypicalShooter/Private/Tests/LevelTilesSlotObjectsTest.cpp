@@ -38,7 +38,7 @@ bool FLevelTilesSlotObjectsTest::RunTest(const FString& Parameters)
 	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 	{
 		const FString Name = LevelSlotObjects::GetKindName(Kind);
-		const ULevelSlotObject* Wrong = LevelBiomeTest::MakeSlotObject(Kind, ALevelGreySpawnHatch::StaticClass());
+		const ULevelSlotObject* Wrong = LevelBiomeTest::MakeSlotObject(Kind, ALevelTileTestSpawnHatch::StaticClass());
 		TestTrue(Name + TEXT(": another actor's prefab is an error"), LevelSlotObjects::CheckInWorld(*Fixture.World, *Wrong, Geometry).ContainsByPredicate(
 			[](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Error && Issue.Message.Contains(TEXT("must be a")); }));
 		for (const FLevelTileIssue& Issue : LevelSlotObjects::CheckInWorld(*Fixture.World, *LevelBiomeTest::MakeSlotObject(Kind), Geometry))

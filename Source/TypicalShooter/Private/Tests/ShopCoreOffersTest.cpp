@@ -7,7 +7,7 @@
 
 #include "LevelBiomeTestFixture.h"
 #include "RunBuildTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
+#include "LevelTileTestActors.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Shop/LevelShopOffer.h"
@@ -19,7 +19,7 @@ bool FShopCoreOffersTest::RunTest(const FString& Parameters)
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
 	// A one cell counter with one reward point, in the shop style's set.
 	ULevelCoreTile* Counter = NewObject<ULevelCoreTile>(Biome);
-	Counter->Prefab = ALevelGreyRewardPodium::StaticClass();
+	Counter->Prefab = ALevelTileTestRewardPodium::StaticClass();
 	Counter->bAllowsDoorCells = true;
 	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetShopStyle(*Biome), Counter);
 	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
@@ -37,7 +37,7 @@ bool FShopCoreOffersTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	const FVector Point = Builder->GetGeometry().GetCellLocation(Core->Anchor) + FVector(0.0, 0.0, ALevelGreyRewardPodium::Height);
+	const FVector Point = Builder->GetGeometry().GetCellLocation(Core->Anchor) + FVector(0.0, 0.0, ALevelTileTestRewardPodium::Height);
 	TestTrue(TEXT("The first offer stands at the counter's point"), Offers[0]->GetActorLocation().Equals(Point, 1.0));
 	for (int32 Index = 1; Index < Offers.Num(); ++Index)
 	{
