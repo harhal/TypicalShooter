@@ -1,12 +1,11 @@
 #include "UI/Slate/ReceiverSlotBars.h"
 
+#include "UI/CombatHud/CombatHudSettings.h"
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
-
-#define LOCTEXT_NAMESPACE "ReceiverSlotBars"
 
 void SReceiverSlotBars::Construct(const FArguments& InArgs)
 {
@@ -14,31 +13,34 @@ void SReceiverSlotBars::Construct(const FArguments& InArgs)
 	ChildSlot
 	[
 		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[BuildRow(EReceiverSlot::Weapon, LOCTEXT("Weapon", "AMMO"), InArgs)]
-		+ SVerticalBox::Slot().AutoHeight()[BuildRow(EReceiverSlot::Grenade, LOCTEXT("Grenade", "GRENADE"), InArgs)]
-		+ SVerticalBox::Slot().AutoHeight()[BuildRow(EReceiverSlot::Shield, LOCTEXT("Shield", "SHIELD"), InArgs)]
+		+ SVerticalBox::Slot().AutoHeight()[BuildRow(EReceiverSlot::Weapon, InArgs)]
+		+ SVerticalBox::Slot().AutoHeight()[BuildRow(EReceiverSlot::Grenade, InArgs)]
+		+ SVerticalBox::Slot().AutoHeight()[BuildRow(EReceiverSlot::Shield, InArgs)]
 	];
 }
 
-TSharedRef<SWidget> SReceiverSlotBars::BuildRow(const EReceiverSlot Slot, const FText& Label, const FArguments& InArgs)
+TSharedRef<SWidget> SReceiverSlotBars::BuildRow(const EReceiverSlot Slot, const FArguments& InArgs)
 {
+	const UCombatHudSettings& Settings = UCombatHudSettings::Get();
+	const float Line = HudStyle::Space(EHudSpace::Line);
+	const FMargin ColumnPadding(0.f, Line, HudStyle::Space(EHudSpace::Group), Line);
 	return SNew(SHorizontalBox)
 		.Visibility(this, &SReceiverSlotBars::GetRowVisibility, Slot)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 2.f, 6.f, 2.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(ColumnPadding)
 		[
 			SNew(SBox)
-			.MinDesiredWidth(56.f)
+			.MinDesiredWidth(Settings.SlotNameWidth)
 			[
 				SNew(STextBlock)
 				.Font(HudStyle::Font(InArgs._FontRole))
 				.ColorAndOpacity(HudStyle::Color(EHudColor::TextDim))
-				.Text(Label)
+				.Text(Settings.SlotNames.FindRef(Slot))
 			]
 		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 2.f, 6.f, 2.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(ColumnPadding)
 		[
 			SNew(SBox)
-			.MinDesiredWidth(48.f)
+			.MinDesiredWidth(Settings.SlotStatusWidth)
 			[
 				SNew(STextBlock)
 				.Font(HudStyle::Font(InArgs._FontRole))
@@ -48,7 +50,7 @@ TSharedRef<SWidget> SReceiverSlotBars::BuildRow(const EReceiverSlot Slot, const 
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			HudBar::Make(BarStyle, InArgs._BarSize, 2.f,
+			HudBar::Make(BarStyle, InArgs._BarSize, Settings.BarFrame,
 				TAttribute<TOptional<float>>::CreateLambda([WeakThis = SharedThis(this).ToWeakPtr(), Slot]()
 				{
 					const TSharedPtr<SReceiverSlotBars> Pinned = StaticCastSharedPtr<SReceiverSlotBars>(WeakThis.Pin());
@@ -96,12 +98,10 @@ FText SReceiverSlotBars::GetStatusText(const EReceiverSlot Slot) const
 	const FReceiverSlotStatus Status = Find(Slot).Status;
 	switch (Status.State)
 	{
-	case EReceiverSlotState::NoPower: return LOCTEXT("NoPower", "NO POWER");
-	case EReceiverSlotState::Cooldown: return Slot == EReceiverSlot::Weapon ? LOCTEXT("Reload", "RELOAD") : FText::GetEmpty();
+	case EReceiverSlotState::NoPower: return UCombatHudSettings::Get().NoPowerText;
+	case EReceiverSlotState::Cooldown: return Slot == EReceiverSlot::Weapon ? UCombatHudSettings::Get().ReloadText : FText::GetEmpty();
 	case EReceiverSlotState::Ready:
-		return Slot == EReceiverSlot::Weapon ? FText::Format(LOCTEXT("Rounds", "{0}/{1}"), Status.Rounds, Status.Magazine) : FText::GetEmpty();
+		return Slot == EReceiverSlot::Weapon ? FText::Format(UCombatHudSettings::Get().MagazineFormat, Status.Rounds, Status.Magazine) : FText::GetEmpty();
 	default: return FText::GetEmpty();
 	}
 }
-
-#undef LOCTEXT_NAMESPACE

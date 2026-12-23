@@ -22,7 +22,7 @@ void SCharacterStatsPanel::SetCharacterSheet(const FCharacterSheet& Sheet)
 	{
 		Box->AddSlot()
 		.AutoHeight()
-		.Padding(FMargin(0.f, Box->NumSlots() ? 6.f : 0.f, 0.f, 0.f))
+		.Padding(FMargin(0.f, Box->NumSlots() ? HudStyle::Space(EHudSpace::Group) : 0.f, 0.f, 0.f))
 		[
 			SNew(STextBlock)
 			.Text(Group.Title)

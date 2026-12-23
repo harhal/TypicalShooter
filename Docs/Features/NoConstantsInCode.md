@@ -119,7 +119,10 @@
   `LevelRooms.*`, `ArenaPuzzles.*`, `TileOccupancy.*`, `LevelStructures.Flow`
 - [x] 26c. Параметры уровней и стилей: числа `FLevelRoomsParams`, головоломок, стилей и столкновений — только в ассетах
   (73 ассета), паузы волн арены — Level Generation — тесты: `LevelRooms.*`, `Run.*`, новый `Run.Encounter.Validation`
-- [ ] 27. UI: виджеты, лист персонажа, сетка инвентаря
+- [x] 27. UI: экран инвентаря (размеры, клетки, замки, подсказки, лист персонажа, превью) — новая страница Inventory UI; тексты строк
+  и метка попадания — новая страница Combat HUD; отступы, экран привязок, голограмма выхода — HUD Style; тексты станций и конца
+  забега — Game Loop; размеры полос, прицел и список взаимодействий — в `BP_HUD`, `BP_InteractionHint`, `BP_InteractionItem` — тесты:
+  `Inventory.*`, `HudStyle.*`, `PowerGrid.*`, `Enemies.WeakSpots.HitMarker*`, `GameLoop.*`
 
 ### Этап 5. Модуль редактора
 - [ ] 28. Balance Lab

@@ -16,7 +16,7 @@ class SVerticalBox;
 class TYPICALSHOOTER_API SPowerSourceList : public SCompoundWidget, public IPowerSources_View
 {
 public:
-	SLATE_BEGIN_ARGS(SPowerSourceList) : _FontRole(EHudFont::Small), _BarSize(120.f, 6.f) {}
+	SLATE_BEGIN_ARGS(SPowerSourceList) : _FontRole(EHudFont::Small), _BarSize(FVector2D::ZeroVector) {}
 		/** Font of the row texts. */
 		SLATE_ARGUMENT(EHudFont, FontRole)
 		/** Bar size in screen pixels. */
@@ -48,5 +48,5 @@ private:
 	TSharedPtr<SVerticalBox> Rows;
 	FHudBarStyle BarStyle;
 	EHudFont FontRole = EHudFont::Small;
-	FVector2D BarSize = FVector2D(120.f, 6.f);
+	FVector2D BarSize = FVector2D::ZeroVector;
 };

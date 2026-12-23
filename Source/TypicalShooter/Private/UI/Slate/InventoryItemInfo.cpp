@@ -43,7 +43,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 
 		+ SVerticalBox::Slot()
 		.AutoHeight()
-		.Padding(FMargin(0.f, 8.f, 0.f, 4.f))
+		.Padding(FMargin(0.f, HudStyle::Space(EHudSpace::Block), 0.f, HudStyle::Space(EHudSpace::Row)))
 		[
 			SAssignNew(NameText, STextBlock)
 			.Font(HudStyle::Font(EHudFont::Heading))
@@ -53,7 +53,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 
 		+ SVerticalBox::Slot()
 		.AutoHeight()
-		.Padding(FMargin(0.f, 0.f, 0.f, 4.f))
+		.Padding(FMargin(0.f, 0.f, 0.f, HudStyle::Space(EHudSpace::Row)))
 		[
 			SAssignNew(RarityText, STextBlock)
 			.Font(HudStyle::Font(EHudFont::Small))
@@ -72,7 +72,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 
 		+ SVerticalBox::Slot()
 		.AutoHeight()
-		.Padding(FMargin(0.f, 8.f, 0.f, 0.f))
+		.Padding(FMargin(0.f, HudStyle::Space(EHudSpace::Block), 0.f, 0.f))
 		[
 			SAssignNew(PowerLines, SVerticalBox)
 		]

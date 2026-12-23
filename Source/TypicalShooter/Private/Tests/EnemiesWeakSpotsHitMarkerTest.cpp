@@ -8,6 +8,7 @@
 #include "GameFramework/Character.h"
 #include "Shooting/HitMarkerComponent.h"
 #include "Tests/EnemiesWeakSpotsTestFixture.h"
+#include "UI/CombatHud/CombatHudSettings.h"
 #include "UI/Slate/PixelCrosshair.h"
 #include "UI/Slate/PixelHitMarker.h"
 #include "UI/Style/HudStyle.h"
@@ -40,14 +41,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesWeakSpotsHitMarkerLookTest, "TypicalSho
 bool FEnemiesWeakSpotsHitMarkerLookTest::RunTest(const FString& Parameters)
 {
 	using namespace PixelHitMarker;
+	const float Duration = UCombatHudSettings::Get().HitMarkerTime;
 	const FHitMarker Plain;
 	const FHitMarker Zone{ true, false };
 	const FHitMarker Crit{ false, true };
 	TestTrue(TEXT("Plain: small"), For(Plain).Length > 0 && For(Plain).Length < For(Zone).Length);
-	TestEqual(TEXT("Plain: white text colour"), For(Plain).Color, HudStyle::Color(EHudColor::Text));
-	TestEqual(TEXT("Weak spot: gold"), For(Zone).Color, HudStyle::Color(EHudColor::Interactive));
-	TestEqual(TEXT("Crit: red"), For(Crit).Color, HudStyle::Color(EHudColor::Danger));
-	TestEqual(TEXT("Crit on a weak spot is a crit"), For({ true, true }).Color, HudStyle::Color(EHudColor::Danger));
+	TestTrue(TEXT("Plain: white text colour"), For(Plain).Color == EHudColor::Text);
+	TestTrue(TEXT("Weak spot: gold"), For(Zone).Color == EHudColor::Interactive);
+	TestTrue(TEXT("Crit: red"), For(Crit).Color == EHudColor::Danger);
+	TestTrue(TEXT("Crit on a weak spot is a crit"), For({ true, true }).Color == EHudColor::Danger);
 	TestEqual(TEXT("An X: 4 arms of Length pixels"), Rects(Zone).Num(), 4 * For(Zone).Length);
 	TestEqual(TEXT("Crit: 4 more ticks"), Rects(Crit).Num(), 4 * For(Crit).Length + 4);
 	TestEqual(TEXT("Full at once"), Alpha(0.f), 1.f);
@@ -90,7 +92,7 @@ bool FEnemiesWeakSpotsHitMarkerCrosshairTest::RunTest(const FString& Parameters)
 	Crosshair->ShowHitMarker({ true, false }, 10.0);
 	const TOptional<FHitMarker> Shown = Crosshair->GetActiveHitMarker(10.1);
 	TestTrue(TEXT("The weak spot marker is shown"), Shown.IsSet() && Shown->bWeakSpot);
-	TestFalse(TEXT("Gone after the duration"), Crosshair->GetActiveHitMarker(10.0 + PixelHitMarker::Duration + 0.01).IsSet());
+	TestFalse(TEXT("Gone after the duration"), Crosshair->GetActiveHitMarker(10.0 + UCombatHudSettings::Get().HitMarkerTime + 0.01).IsSet());
 	return true;
 }
 

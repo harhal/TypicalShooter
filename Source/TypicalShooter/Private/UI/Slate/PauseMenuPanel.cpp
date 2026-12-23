@@ -1,12 +1,11 @@
 #include "UI/Slate/PauseMenuPanel.h"
 
+#include "GameLoop/GameLoopSettings.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
-
-#define LOCTEXT_NAMESPACE "PauseMenu"
 
 void SPauseMenu::Construct(const FArguments& InArgs)
 {
@@ -26,7 +25,7 @@ void SPauseMenu::Construct(const FArguments& InArgs)
 	[
 		SAssignNew(Panel, SBorder)
 		.BorderImage(&ItemsFrame)
-		.Padding(HudStyle::FramePadding() * 3.f)
+		.Padding(HudStyle::FramePadding() * HudStyle::Get().DialogPadding)
 	];
 }
 
@@ -47,7 +46,7 @@ TSharedRef<SWidget> SPauseMenu::MakeText(const FText& Text, const EHudFont Font,
 TSharedRef<SWidget> SPauseMenu::MakeItems(const FPauseMenuState& State)
 {
 	const TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
-	Box->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 12.f)
+	Box->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, HudStyle::Space(EHudSpace::Section))
 	[
 		MakeText(PauseMenuTexts::Title(), EHudFont::Heading, EHudColor::Text)
 	];
@@ -56,9 +55,9 @@ TSharedRef<SWidget> SPauseMenu::MakeItems(const FPauseMenuState& State)
 		const EPauseMenuItem Item = State.Items[Index];
 		const bool bSelected = Index == State.Selected;
 		const FText Label = bSelected
-			? FText::Format(LOCTEXT("SelectedRow", "> {0} <"), PauseMenuTexts::Label(Item))
+			? FText::Format(GetDefault<UGameLoopSettings>()->SelectedItemFormat, PauseMenuTexts::Label(Item))
 			: PauseMenuTexts::Label(Item);
-		Box->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f)
+		Box->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, HudStyle::Space(EHudSpace::Row))
 		[
 			SNew(SButton)
 			.ButtonStyle(&RowStyle)
@@ -69,7 +68,7 @@ TSharedRef<SWidget> SPauseMenu::MakeItems(const FPauseMenuState& State)
 			]
 		];
 	}
-	Box->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)
+	Box->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, HudStyle::Space(EHudSpace::Section), 0.f, 0.f)
 	[
 		MakeText(PauseMenuTexts::ItemsHints(), EHudFont::Small, EHudColor::TextDim)
 	];
@@ -83,7 +82,7 @@ TSharedRef<SWidget> SPauseMenu::MakeConfirm()
 		[
 			MakeText(PauseMenuTexts::ConfirmTitle(), EHudFont::Heading, EHudColor::Text)
 		]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, HudStyle::Space(EHudSpace::Buttons))
 		[
 			MakeText(PauseMenuTexts::ConfirmWarning(), EHudFont::Body, EHudColor::Danger)
 		]
@@ -92,5 +91,3 @@ TSharedRef<SWidget> SPauseMenu::MakeConfirm()
 			MakeText(PauseMenuTexts::ConfirmHints(), EHudFont::Small, EHudColor::Interactive)
 		];
 }
-
-#undef LOCTEXT_NAMESPACE

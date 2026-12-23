@@ -41,15 +41,7 @@ struct TYPICALSHOOTER_API FInventoryScreenLayout
 	const FSlateRect& GetContent(EInventoryPanel Panel) const { return Contents[static_cast<int32>(Panel)]; }
 
 	/** Distance from the grid's centre to its slanted sides' line, along the normal at 30 degrees; also half its height. */
-	static float GetApothem(int32 GridRadius, float HexSize) { return (1.5f * GridRadius + 1.f) * HexSize; }
-
-	static constexpr float Margin = 16.f;
-	/** Free space between the cells and the panels. */
-	static constexpr float Gap = 14.f;
-	static constexpr float Padding = 14.f;
-	static constexpr float HintsHeight = 36.f;
-	/** The panels are at least this wide: on a narrow screen the grid gets smaller instead. */
-	static constexpr float MinPanelWidth = 330.f;
+	static float GetApothem(int32 GridRadius, float HexSize) { return (GridRadius + 0.5f * GridRadius + 1.f) * HexSize; }
 
 private:
 	/** x of the left slanted side at height Y, the grid's gap included. */

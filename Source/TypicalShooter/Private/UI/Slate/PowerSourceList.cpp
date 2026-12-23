@@ -1,12 +1,11 @@
 #include "UI/Slate/PowerSourceList.h"
 
+#include "UI/CombatHud/CombatHudSettings.h"
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
-
-#define LOCTEXT_NAMESPACE "PowerSourceList"
 
 void SPowerSourceList::Construct(const FArguments& InArgs)
 {
@@ -43,7 +42,7 @@ TSharedRef<SWidget> SPowerSourceList::BuildRow(const int32 Index)
 {
 	const FSlateFontInfo Font = HudStyle::Font(FontRole);
 	return SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, HudStyle::Space(EHudSpace::Line), 0.f, 0.f)
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f)
@@ -53,7 +52,7 @@ TSharedRef<SWidget> SPowerSourceList::BuildRow(const int32 Index)
 				.ColorAndOpacity(HudStyle::Color(EHudColor::TextDim))
 				.Text(this, &SPowerSourceList::GetName, Index)
 			]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(6.f, 0.f, 0.f, 0.f)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(HudStyle::Space(EHudSpace::Group), 0.f, 0.f, 0.f)
 			[
 				SNew(STextBlock)
 				.Font(Font)
@@ -61,9 +60,9 @@ TSharedRef<SWidget> SPowerSourceList::BuildRow(const int32 Index)
 				.Text(this, &SPowerSourceList::GetStatusText, Index)
 			]
 		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 1.f, 0.f, 2.f)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 1.f, 0.f, HudStyle::Space(EHudSpace::Line))
 		[
-			HudBar::Make(BarStyle, BarSize, 2.f,
+			HudBar::Make(BarStyle, BarSize, UCombatHudSettings::Get().BarFrame,
 				TAttribute<TOptional<float>>::CreateLambda([WeakThis = SharedThis(this).ToWeakPtr(), Index]()
 				{
 					const TSharedPtr<SPowerSourceList> Pinned = StaticCastSharedPtr<SPowerSourceList>(WeakThis.Pin());
@@ -82,9 +81,9 @@ FText SPowerSourceList::MakeStatusText(const FPowerSourceStatus& Status)
 {
 	switch (Status.State)
 	{
-	case EPowerSourceState::Refilling: return LOCTEXT("Refill", "REFILL");
+	case EPowerSourceState::Refilling: return UCombatHudSettings::Get().RefillText;
 	case EPowerSourceState::Waiting: return PowerSourceStatus::DescribeLack(Status.Refill);
-	default: return FText::Format(LOCTEXT("Charges", "{0}/{1}"), Status.Charge, Status.Capacity);
+	default: return FText::Format(UCombatHudSettings::Get().ChargesFormat, Status.Charge, Status.Capacity);
 	}
 }
 
@@ -112,5 +111,3 @@ FSlateColor SPowerSourceList::GetColor(const int32 Index) const
 	const FPowerSourceStatus* Status = Find(Index);
 	return HudColors::ForPowerSource(Status ? Status->State : EPowerSourceState::Waiting);
 }
-
-#undef LOCTEXT_NAMESPACE

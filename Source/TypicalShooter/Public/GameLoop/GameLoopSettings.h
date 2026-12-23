@@ -6,6 +6,7 @@
 #include "Engine/DeveloperSettings.h"
 #include "GameLoop/LobbyStation.h"
 #include "GameLoop/PauseMenu.h"
+#include "GameLoop/RunSession.h"
 #include "GameLoopSettings.generated.h"
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Game Loop"))
@@ -75,4 +76,34 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "Layers")
 	int32 RunEndLayer = 0;
+
+	/** The selected row: {0} = its text. */
+	UPROPERTY(Config, EditAnywhere, Category = "Pause Menu")
+	FText SelectedItemFormat;
+
+	/** A station that does nothing yet. */
+	UPROPERTY(Config, EditAnywhere, Category = "Lobby")
+	FText StationSoonText;
+
+	/** {0} = the meta currency. */
+	UPROPERTY(Config, EditAnywhere, Category = "Lobby")
+	FText CurrencyFormat;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Lobby")
+	FText ShopEmptyText;
+
+	/** On the contracts board. */
+	UPROPERTY(Config, EditAnywhere, Category = "Lobby")
+	FText MainContractText;
+
+	/** Keys that close a station's screen. */
+	UPROPERTY(Config, EditAnywhere, Category = "Lobby")
+	FText StationHints;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Run End")
+	TMap<ERunOutcome, FText> RunEndTitles;
+
+	/** Under the title. */
+	UPROPERTY(Config, EditAnywhere, Category = "Run End")
+	TMap<ERunOutcome, FText> RunEndLines;
 };

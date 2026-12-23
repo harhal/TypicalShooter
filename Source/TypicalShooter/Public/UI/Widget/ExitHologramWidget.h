@@ -17,10 +17,6 @@ class TYPICALSHOOTER_API UExitHologramWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	/** Icon size on the hologram, widget pixels. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Hologram")
-	FVector2D IconSize = FVector2D(96.f, 96.f);
-
 	void SetContent(UTexture2D* InIcon, const FLinearColor& InColor);
 	UTexture2D* GetIcon() const { return Icon; }
 	const FLinearColor& GetColor() const { return Color; }

@@ -33,7 +33,7 @@ public:
 
 	/** Grenade / shield / power source bar size in screen pixels (inside the frame). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
-	FVector2D SlotBarSize = FVector2D(120.f, 6.f);
+	FVector2D SlotBarSize = FVector2D::ZeroVector;
 
 	virtual void ReleaseSlateResources(bool bReleaseChildren) override;
 

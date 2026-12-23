@@ -3,6 +3,7 @@
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "UI/Slate/PixelHitMarker.h"
+#include "UI/Style/HudStyle.h"
 
 int32 PixelCrosshair::Size(const FPixelCrosshairShape& Shape)
 {
@@ -81,7 +82,7 @@ FVector2D SPixelCrosshair::ComputeDesiredSize(float) const
 int32 SPixelCrosshair::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeometry, const FSlateRect&,
 	FSlateWindowElementList& OutDrawElements, const int32 LayerId, const FWidgetStyle& InWidgetStyle, bool) const
 {
-	const FSlateBrush* Brush = FCoreStyle::Get().GetBrush("WhiteBrush");
+	const FSlateBrush* Brush = HudStyle::WhiteBrush();
 	const FLinearColor Tint = Color.Get().GetColor(InWidgetStyle) * InWidgetStyle.GetColorAndOpacityTint();
 	for (const FSlateRect& Shaped : PixelCrosshair::Rects(Shape))
 	{
@@ -95,7 +96,7 @@ int32 SPixelCrosshair::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeome
 	{
 		// Around the centre of the crosshair square, may reach past its bounds.
 		const FVector2f Center = AllottedGeometry.GetLocalSize() * 0.5f;
-		FLinearColor MarkerTint = PixelHitMarker::For(*Marker).Color * InWidgetStyle.GetColorAndOpacityTint();
+		FLinearColor MarkerTint = HudStyle::Color(PixelHitMarker::For(*Marker).Color) * InWidgetStyle.GetColorAndOpacityTint();
 		MarkerTint.A *= PixelHitMarker::Alpha(static_cast<float>(Now - HitMarkerShown));
 		for (const FSlateRect& Shaped : PixelHitMarker::Rects(*Marker))
 		{

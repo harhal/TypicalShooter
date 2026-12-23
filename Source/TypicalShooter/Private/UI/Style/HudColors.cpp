@@ -1,5 +1,6 @@
 #include "UI/Style/HudColors.h"
 
+#include "UI/InventoryUISettings.h"
 #include "UI/Style/HudStyle.h"
 
 FLinearColor HudColors::ForHealth(const float Health, const float Max)
@@ -14,13 +15,14 @@ FLinearColor HudColors::ForHealth(const float Health, const float Max)
 
 FHudGridColors HudColors::ForGrid()
 {
+	const UInventoryUISettings& Settings = UInventoryUISettings::Get();
 	FHudGridColors Colors;
 	Colors.Cell = HudStyle::Color(EHudColor::Frame);
-	Colors.Open = HudStyle::Color(EHudColor::Frame).CopyWithNewOpacity(0.35f);
-	Colors.Hovered = HudStyle::Color(EHudColor::Text).CopyWithNewOpacity(0.15f);
-	Colors.Selected = HudStyle::Color(EHudColor::Interactive).CopyWithNewOpacity(0.4f);
-	Colors.DropTarget = HudStyle::Color(EHudColor::Interactive).CopyWithNewOpacity(0.7f);
-	Colors.Cursor = HudStyle::Color(EHudColor::Player).CopyWithNewOpacity(0.5f);
+	Colors.Open = HudStyle::Color(EHudColor::Frame).CopyWithNewOpacity(Settings.OpenOpacity);
+	Colors.Hovered = HudStyle::Color(EHudColor::Text).CopyWithNewOpacity(Settings.HoveredOpacity);
+	Colors.Selected = HudStyle::Color(EHudColor::Interactive).CopyWithNewOpacity(Settings.SelectedOpacity);
+	Colors.DropTarget = HudStyle::Color(EHudColor::Interactive).CopyWithNewOpacity(Settings.DropTargetOpacity);
+	Colors.Cursor = HudStyle::Color(EHudColor::Player).CopyWithNewOpacity(Settings.CursorOpacity);
 	return Colors;
 }
 

@@ -4,17 +4,16 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "GameFramework/Character.h"
+#include "UI/InventoryUISettings.h"
 #include "UI/Style/HudStyle.h"
 
 namespace CharacterPreview
 {
-	/** Vertical extent the picture has to hold: a person with a margin, cm. */
-	constexpr float VisibleHeight = 210.f;
-
 	float GetHorizontalFov(const FIntPoint& Size)
 	{
-		const float Width = VisibleHeight * Size.X / Size.Y;
-		return FMath::RadiansToDegrees(2.f * FMath::Atan(0.5f * Width / UCharacterPreviewComponent::Distance));
+		const UInventoryUISettings& Settings = UInventoryUISettings::Get();
+		const float Width = Settings.PreviewVisibleHeight * Size.X / Size.Y;
+		return FMath::RadiansToDegrees(2.f * FMath::Atan(0.5f * Width / Settings.PreviewDistance));
 	}
 }
 
@@ -42,7 +41,7 @@ UCharacterPreviewComponent* UCharacterPreviewComponent::Open(ACharacter& Charact
 {
 	UCharacterPreviewComponent* Preview = NewObject<UCharacterPreviewComponent>(&Character);
 	Preview->SetupAttachment(Character.GetRootComponent());
-	Preview->SetRelativeLocationAndRotation(FVector(Distance, 0.f, 0.f), FRotator(0.f, 180.f, 0.f));
+	Preview->SetRelativeLocationAndRotation(FVector(UInventoryUISettings::Get().PreviewDistance, 0.f, 0.f), FVector::BackwardVector.Rotation());
 	Preview->FOVAngle = CharacterPreview::GetHorizontalFov(TargetSize);
 
 	UTextureRenderTarget2D* Target = NewObject<UTextureRenderTarget2D>(Preview);
@@ -55,8 +54,10 @@ UCharacterPreviewComponent* UCharacterPreviewComponent::Open(ACharacter& Charact
 	// Bodies of the owner only; the first person arms are for the owner's eyes and stay out of a capture.
 	Preview->ShowOnlyActorComponents(&Character, true);
 	Preview->RegisterComponent();
-	Preview->AddLight(FVector(-60.f, 110.f, 90.f), 60.f, FLinearColor::White);
-	Preview->AddLight(FVector(380.f, -120.f, 80.f), 120.f, HudStyle::Color(EHudColor::Player));
+	for (const FCharacterPreviewLight& Light : UInventoryUISettings::Get().PreviewLights)
+	{
+		Preview->AddLight(Light.Offset, Light.Intensity, Light.bPlayerColor ? HudStyle::Color(EHudColor::Player) : Light.Color);
+	}
 	Preview->SetBodyLit(true);
 	return Preview;
 }
@@ -80,7 +81,7 @@ void UCharacterPreviewComponent::AddLight(const FVector& Offset, const float Int
 	Light->SetIntensityUnits(ELightUnits::Candelas);
 	Light->SetIntensity(Intensity);
 	Light->SetLightColor(Color);
-	Light->SetAttenuationRadius(600.f);
+	Light->SetAttenuationRadius(UInventoryUISettings::Get().PreviewLightRadius);
 	Light->SetCastShadows(false);
 	Light->SetLightingChannels(false, false, true);
 	Light->RegisterComponent();

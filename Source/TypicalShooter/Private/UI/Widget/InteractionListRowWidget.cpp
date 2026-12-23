@@ -7,11 +7,11 @@
 
 namespace InteractionListRow
 {
-	/** The "KeyText" text block inside the key hint widget (BP_KeyHint), if any. */
-	UTextBlock* FindKeyText(UWidget* KeyHint)
+	/** The text block Name inside the key hint widget (BP_KeyHint), if any. */
+	UTextBlock* FindKeyText(UWidget* KeyHint, const FName Name)
 	{
 		const UUserWidget* HintWidget = Cast<UUserWidget>(KeyHint);
-		return HintWidget && HintWidget->WidgetTree ? HintWidget->WidgetTree->FindWidget<UTextBlock>(TEXT("KeyText")) : nullptr;
+		return HintWidget && HintWidget->WidgetTree ? HintWidget->WidgetTree->FindWidget<UTextBlock>(Name) : nullptr;
 	}
 }
 
@@ -28,7 +28,7 @@ void UInteractionListRowWidget::ShowEntry(const FText& Name, const bool bSelecte
 	{
 		KeyHint->SetVisibility(bSelected ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Hidden);
 	}
-	if (UTextBlock* KeyText = bSelected ? InteractionListRow::FindKeyText(KeyHint) : nullptr)
+	if (UTextBlock* KeyText = bSelected ? InteractionListRow::FindKeyText(KeyHint, KeyTextName) : nullptr)
 	{
 		KeyText->SetText(InteractionKeyHint::Label(InteractionKeyHint::LastUsedDevice(GetOwningPlayer())));
 	}

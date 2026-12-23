@@ -179,6 +179,7 @@
   `LobbyMap` = `Lvl_Lobby`, `RunMap` = `/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms`.
 - `GameDefaultMap` = `Lvl_Lobby` поставлен в `DefaultEngine.ini` руками (запись секции из кода переписывает её целиком);
   карта при запуске редактора осталась `Lvl_FirstPerson`.
+- Тексты станций, паузы и экрана конца забега — Project Settings → Game → Game Loop.
 - Тесты забега без лобби (новый забег на месте) очищают `LobbyMap` на время теста: `Tests/GameLoopNoLobbyScope.h`.
 
 ## Тесты

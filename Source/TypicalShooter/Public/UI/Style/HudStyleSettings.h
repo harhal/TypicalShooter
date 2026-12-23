@@ -32,6 +32,20 @@ enum class EHudFont : uint8
 	Counter, // big HUD numbers
 };
 
+/** Free space between the parts of the panels; one scale for every screen. */
+UENUM()
+enum class EHudSpace : uint8
+{
+	Line,    // between lines of one block
+	Row,     // between rows of a menu
+	Group,   // between groups of rows, a label and its value
+	Block,   // between blocks of a panel
+	Buttons, // above the buttons of a panel
+	Section, // under a title, above the hints
+	Hint,    // between the hints of a line
+	Column,  // between columns
+};
+
 USTRUCT(BlueprintType)
 struct FHudFontRole
 {
@@ -103,6 +117,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Heading;
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Counter;
 
+	/** Outline of the Tiny and Small roles: they read over the power traces and the scene. */
+	UPROPERTY(Config, EditAnywhere, Category = "Fonts")
+	FLinearColor SmallTextOutline = FLinearColor::Transparent;
+
 	/** Text of the health counter: {0} = health, {1} = max health. */
 	UPROPERTY(Config, EditAnywhere, Category = "Text")
 	FText HealthFormat;
@@ -114,4 +132,61 @@ public:
 	/** Order of the key bindings screen on the viewport, higher = on top (the other screens: Game Loop). */
 	UPROPERTY(Config, EditAnywhere, Category = "Layers")
 	int32 KeyBindingsLayer = 0;
+
+	/** Free space between the parts of the panels, slate units at 1080p. */
+	UPROPERTY(Config, EditAnywhere, Category = "Layout")
+	TMap<EHudSpace, float> Spaces;
+
+	/** Padding of the dialogs (pause menu, stations), in paddings of the frame. */
+	UPROPERTY(Config, EditAnywhere, Category = "Layout", meta = (ClampMin = 0))
+	float DialogPadding = 0.f;
+
+	/** Shadow of the title of a full screen message. */
+	UPROPERTY(Config, EditAnywhere, Category = "Layout", meta = (ClampMin = 0))
+	float TitleShadow = 0.f;
+
+	/** Opacity of the background of a full screen message. */
+	UPROPERTY(Config, EditAnywhere, Category = "Layout", meta = (ClampMin = 0, ClampMax = 1))
+	float VeilOpacity = 0.f;
+
+	/** Engine style brush the filled polygons are drawn with: white and with a texture. */
+	UPROPERTY(Config, EditAnywhere, Category = "Layout")
+	FName PolygonBrush;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Key Bindings")
+	FText KeyBindingsTitle;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Key Bindings")
+	FText KeyBindingsHint;
+
+	/** Buttons of the screen. */
+	UPROPERTY(Config, EditAnywhere, Category = "Key Bindings")
+	FText KeyBindingsReset;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Key Bindings")
+	FText KeyBindingsClose;
+
+	/** Shown instead of the key that is being changed. */
+	UPROPERTY(Config, EditAnywhere, Category = "Key Bindings")
+	FText KeyBindingsListening;
+
+	/** Opacity of the background. */
+	UPROPERTY(Config, EditAnywhere, Category = "Key Bindings", meta = (ClampMin = 0, ClampMax = 1))
+	float KeyBindingsOpacity = 0.f;
+
+	/** The buttons with the keys are at least this wide. */
+	UPROPERTY(Config, EditAnywhere, Category = "Key Bindings", meta = (ClampMin = 0))
+	float KeyBindingsKeyWidth = 0.f;
+
+	/** Icon over a level exit, widget pixels. */
+	UPROPERTY(Config, EditAnywhere, Category = "Exit Hologram", meta = (ClampMin = 0))
+	float HologramIconSize = 0.f;
+
+	/** Between the icon and its frame, widget pixels. */
+	UPROPERTY(Config, EditAnywhere, Category = "Exit Hologram", meta = (ClampMin = 0))
+	float HologramPadding = 0.f;
+
+	/** Holograms are see-through. */
+	UPROPERTY(Config, EditAnywhere, Category = "Exit Hologram", meta = (ClampMin = 0, ClampMax = 1))
+	float HologramOpacity = 0.f;
 };

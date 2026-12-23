@@ -2,8 +2,7 @@
 
 #include "Input/GameInputBindings.h"
 #include "Input/GameInputDefinitions.h"
-
-#define LOCTEXT_NAMESPACE "InventoryKeyHints"
+#include "UI/InventoryUISettings.h"
 
 namespace InventoryKeyHints
 {
@@ -38,31 +37,31 @@ TArray<FInventoryKeyHint> InventoryKeyHints::Make(const EHardwareDevicePrimaryTy
 {
 	const bool bGamepad = Device == EHardwareDevicePrimaryType::Gamepad;
 	TArray<FInventoryKeyHint> Hints;
-	auto Add = [&Hints](const FKey& Key, const FText& Label)
+	auto Add = [&Hints](const EGameInputAction Action, const FKey& Key)
 	{
 		if (Key.IsValid())
 		{
-			Hints.Add({GetKeyLabel(Key), Label});
+			Hints.Add({GetKeyLabel(Key), UInventoryUISettings::Get().KeyHintLabels.FindRef(Action)});
 		}
 	};
-	auto AddAction = [&Add, bGamepad, Settings](const FName Action, const FText& Label)
+	auto AddAction = [&Add, bGamepad, Settings](const EGameInputAction Action)
 	{
-		Add(bGamepad ? FindGamepadKey(Action) : FindKeyboardKey(Action, Settings), Label);
+		const FName Name = GameInput::GetActionName(Action);
+		Add(Action, bGamepad ? FindGamepadKey(Name) : FindKeyboardKey(Name, Settings));
 	};
 
 	// The mouse click works whatever key confirms on the keyboard.
-	Add(bGamepad ? FindGamepadKey(GameInput::GetActionName(EGameInputAction::InventoryConfirm)) : EKeys::LeftMouseButton, LOCTEXT("Confirm", "Pick up / place"));
+	using enum EGameInputAction;
+	Add(InventoryConfirm, bGamepad ? FindGamepadKey(GameInput::GetActionName(InventoryConfirm)) : EKeys::LeftMouseButton);
 	if (bContainerShown)
 	{
-		AddAction(GameInput::GetActionName(EGameInputAction::InventoryTake), LOCTEXT("Transfer", "Transfer"));
-		AddAction(GameInput::GetActionName(EGameInputAction::InventoryTakeAll), LOCTEXT("TakeAll", "Take all"));
+		AddAction(InventoryTake);
+		AddAction(InventoryTakeAll);
 	}
-	AddAction(GameInput::GetActionName(EGameInputAction::InventoryRotate), LOCTEXT("Rotate", "Rotate"));
-	AddAction(GameInput::GetActionName(EGameInputAction::InventoryDestroy), LOCTEXT("Destroy", "Hold: destroy"));
-	AddAction(GameInput::GetActionName(EGameInputAction::InventoryCancel), LOCTEXT("Back", "Back"));
+	AddAction(InventoryRotate);
+	AddAction(InventoryDestroy);
+	AddAction(InventoryCancel);
 	// Not rebindable; the keyboard key lives in the template's IMC_Default.
-	Add(GameInput::FindKeyInAnyContext(GameInput::GetActionName(EGameInputAction::ToggleInventory), bGamepad), LOCTEXT("Close", "Close"));
+	Add(ToggleInventory, GameInput::FindKeyInAnyContext(GameInput::GetActionName(ToggleInventory), bGamepad));
 	return Hints;
 }
-
-#undef LOCTEXT_NAMESPACE

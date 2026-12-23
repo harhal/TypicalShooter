@@ -17,7 +17,7 @@ class TYPICALSHOOTER_API SInventoryGridItem : public SCompoundWidget, public IIn
 {
 public:
 	SLATE_BEGIN_ARGS(SInventoryGridItem)
-		: _HexSize(50.f)
+		: _HexSize(1.f)
 		{
 		}
 		SLATE_ARGUMENT(float, HexSize)
@@ -57,5 +57,5 @@ private:
 	int32 Count = 0;
 
 	TSharedPtr<SImage> IconBrushWidget;
-	float HexSize = 50.f;
+	float HexSize = 1.f;
 };

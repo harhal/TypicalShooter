@@ -8,6 +8,7 @@
 #include "Rendering/DrawElements.h"
 #include "SlateOptMacros.h"
 #include "Styling/CoreStyle.h"
+#include "UI/InventoryUISettings.h"
 #include "UI/Slate/PowerGridOverlay.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBox.h"
@@ -88,9 +89,6 @@ void SInventoryGridItem::SetUnderlay(const TOptional<FItemUnderlay>& InUnderlay)
 
 namespace InventoryGridItemPaint
 {
-	/** Spoke width as a fraction of the hex size: thin like a circuit board track (HUD style R5). */
-	constexpr float SpokeWidth = 0.1f;
-
 	float HexSizeOf(const FVector2D& Size)
 	{
 		return FMath::Min(Size.Y * 0.5f, Size.X / UE_SQRT_3);
@@ -109,7 +107,7 @@ namespace InventoryGridItemPaint
 			{
 				const TPair<FVector2D, FVector2D> Spoke = PowerGridOverlay::GetFaceSpoke(Size * 0.5f, HexSize, Face);
 				FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(), { Spoke.Key, Spoke.Value },
-					ESlateDrawEffect::None, Color, false, HexSize * SpokeWidth);
+					ESlateDrawEffect::None, Color, false, HexSize * UInventoryUISettings::Get().SpokeWidth);
 			}
 		}
 	}
@@ -120,9 +118,9 @@ namespace InventoryGridItemPaint
 		const FVector2D Center = Size * 0.5f;
 		const float Radius = HexSizeOf(Size) - Inset;
 		TArray<FVector2D> Points;
-		for (int32 Corner = 0; Corner <= 6; ++Corner)
+		for (int32 Corner = 0; Corner <= HexFaces::Num; ++Corner)
 		{
-			const float Angle = FMath::DegreesToRadians(60.f * Corner - 30.f);
+			const double Angle = FMath::DegreesToRadians(HexFaces::StepDegrees * Corner - HexFaces::StepDegrees / 2.0);
 			Points.Add(Center + Radius * FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)));
 		}
 		return Points;

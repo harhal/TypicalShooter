@@ -40,7 +40,7 @@ public:
 
 private:
 	FSlateBrush Icon;
-	FVector2D IconSize = FVector2D(64.f);
+	FVector2D IconSize = FVector2D::ZeroVector;
 };
 
 enum class EInventoryCellHighlight : uint8
@@ -61,7 +61,7 @@ class TYPICALSHOOTER_API SInventoryGrid : public SCompoundWidget, public IItemsC
 {
 public:
 	SLATE_BEGIN_ARGS(SInventoryGrid)
-		: _HexSize(50.f)
+		: _HexSize(0.f)
 		, _FitToSize(false)
 		, _GridRadius(1)
 		, _CellBrush(nullptr)
@@ -71,6 +71,7 @@ public:
 		, _DropTargetCellColor(HudColors::ForGrid().DropTarget)
 		, _CursorCellColor(HudColors::ForGrid().Cursor)
 	{ }
+		/** 0 = UInventoryUISettings::DefaultHexSize. */
 		SLATE_ARGUMENT(float, HexSize)
 		/** Pick the hex size so that the whole grid fills the widget (InventoryGridFit), HexSize being the biggest one. */
 		SLATE_ARGUMENT(bool, FitToSize)
@@ -189,7 +190,7 @@ private:
 
 	TWeakObjectPtr<UItemsContainer_Presenter> Presenter;
 
-	float HexSize = 50.f;
+	float HexSize = 1.f;
 	bool bFitToSize = false;
 	float MaxHexSize = 0.f;
 	int32 GridRadius = 1;

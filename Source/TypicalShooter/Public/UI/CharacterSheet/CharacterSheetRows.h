@@ -21,7 +21,7 @@ struct FCharacterSheetGroup
 
 namespace CharacterSheetRows
 {
-	/** General (health, armor, crit damage), weapon, grenade, shield; every stat exactly once. */
+	/** The groups of UInventoryUISettings::StatGroups: general (with health), weapon, grenade, shield. */
 	TYPICALSHOOTER_API TArray<FCharacterSheetGroup> Build(const FCharacterSheet& Sheet);
 
 	/** "+15%"; a cooldown bonus makes the cooldown shorter: "-10%"; armor: "50 (-33% dmg)". */

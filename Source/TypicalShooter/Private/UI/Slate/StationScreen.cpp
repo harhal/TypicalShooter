@@ -1,35 +1,34 @@
 #include "UI/Slate/StationScreen.h"
 
+#include "GameLoop/GameLoopSettings.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
-#define LOCTEXT_NAMESPACE "StationScreen"
-
 FText StationScreenTexts::ComingSoon()
 {
-	return LOCTEXT("ComingSoon", "COMING SOON");
+	return GetDefault<UGameLoopSettings>()->StationSoonText;
 }
 
 FText StationScreenTexts::Currency(const int32 Amount)
 {
-	return FText::Format(LOCTEXT("Currency", "BENEFITS POINTS: {0}"), FText::AsNumber(Amount, &FNumberFormattingOptions::DefaultNoGrouping()));
+	return FText::Format(GetDefault<UGameLoopSettings>()->CurrencyFormat, FText::AsNumber(Amount, &FNumberFormattingOptions::DefaultNoGrouping()));
 }
 
 FText StationScreenTexts::ShopEmpty()
 {
-	return LOCTEXT("ShopEmpty", "NOTHING TO BUY YET");
+	return GetDefault<UGameLoopSettings>()->ShopEmptyText;
 }
 
 FText StationScreenTexts::MainContract()
 {
-	return LOCTEXT("MainContract", "MAIN: COMPLETE A RUN AND GET THE CONTRACT TERMS AMENDED");
+	return GetDefault<UGameLoopSettings>()->MainContractText;
 }
 
 FText StationScreenTexts::Hints()
 {
-	return LOCTEXT("Hints", "B / Right mouse / E - close");
+	return GetDefault<UGameLoopSettings>()->StationHints;
 }
 
 TArray<FText> StationScreenTexts::Lines(const ELobbyStationKind Kind, const int32 MetaCurrency)
@@ -49,7 +48,7 @@ void SStationScreen::Construct(const FArguments& InArgs)
 	FrameBrush = HudStyle::FrameBrush(EHudColor::Interactive);
 
 	const TSharedRef<SVerticalBox> Body = SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 12.f)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, HudStyle::Space(EHudSpace::Section))
 		[
 			SNew(STextBlock)
 			.Font(HudStyle::Font(EHudFont::Heading))
@@ -58,7 +57,7 @@ void SStationScreen::Construct(const FArguments& InArgs)
 		];
 	for (const FText& Line : Lines)
 	{
-		Body->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f)
+		Body->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, HudStyle::Space(EHudSpace::Row))
 		[
 			SNew(STextBlock)
 			.Font(HudStyle::Font(EHudFont::Body))
@@ -66,7 +65,7 @@ void SStationScreen::Construct(const FArguments& InArgs)
 			.Text(Line)
 		];
 	}
-	Body->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)
+	Body->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, HudStyle::Space(EHudSpace::Section), 0.f, 0.f)
 	[
 		SNew(STextBlock)
 		.Font(HudStyle::Font(EHudFont::Small))
@@ -80,11 +79,9 @@ void SStationScreen::Construct(const FArguments& InArgs)
 	[
 		SNew(SBorder)
 		.BorderImage(&FrameBrush)
-		.Padding(HudStyle::FramePadding() * 3.f)
+		.Padding(HudStyle::FramePadding() * HudStyle::Get().DialogPadding)
 		[
 			Body
 		]
 	];
 }
-
-#undef LOCTEXT_NAMESPACE

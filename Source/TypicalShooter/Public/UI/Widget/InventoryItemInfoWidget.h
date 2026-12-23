@@ -21,11 +21,11 @@ class TYPICALSHOOTER_API UInventoryItemInfoWidget : public UWidget
 
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ItemInfo")
-	float IconSize = 128.f;
+	float IconSize = 0.f;
 
 	/** Fixed panel width: a long description wraps into lines instead of widening (and clipping) the panel. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ItemInfo")
-	float InfoWidth = 320.f;
+	float InfoWidth = 0.f;
 
 	/** Show what the owning player hovers / selects in inventory grids. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="ItemInfo")

@@ -7,8 +7,7 @@
 #include "PowerGrid/PowerResourceFragment.h"
 #include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/ReceiverAbilitiesComponent.h"
-
-#define LOCTEXT_NAMESPACE "PowerGridDisplay"
+#include "UI/InventoryUISettings.h"
 
 namespace PowerGridDisplayPrivate
 {
@@ -47,9 +46,9 @@ namespace PowerGridDisplayPrivate
 	{
 		if (Receiver.Type == EReceiverSlot::Weapon)
 		{
-			return FText::Format(LOCTEXT("Rounds", "rounds {0}/{1}"), Item.GetCharge(), UReceiverChargeComponent::GetFullCharge(Receiver));
+			return FText::Format(UInventoryUISettings::Get().RoundsFormat, Item.GetCharge(), UReceiverChargeComponent::GetFullCharge(Receiver));
 		}
-		return Item.GetCharge() > 0 ? LOCTEXT("Charged", "charged") : LOCTEXT("Empty", "empty");
+		return Item.GetCharge() > 0 ? UInventoryUISettings::Get().ReceiverChargedText : UInventoryUISettings::Get().ReceiverEmptyText;
 	}
 
 	/** Batteries and souls: a type line, a battery its state (power sources R6). */
@@ -58,22 +57,22 @@ namespace PowerGridDisplayPrivate
 		Info.TypeText = StaticEnum<EPowerResourceKind>()->GetDisplayNameTextByValue(static_cast<int64>(Resource.Kind));
 		if (Resource.Kind == EPowerResourceKind::Battery)
 		{
-			Info.PowerText = Item.GetCharge() > 0 ? LOCTEXT("BatteryCharged", "Charged") : LOCTEXT("BatteryDischarged", "Discharged");
+			Info.PowerText = Item.GetCharge() > 0 ? UInventoryUISettings::Get().BatteryChargedText : UInventoryUISettings::Get().BatteryDischargedText;
 		}
 	}
 
 	FText DescribePower(const UInventoryItem& Item, const FPowerGrid_ItemFragment& Fragment, const int32 Power)
 	{
 		FText Text = Fragment.ItemType == EPowerItemType::Receiver
-			? FText::Format(LOCTEXT("ReceiverPower", "Power {0} / {1}"), Power, Fragment.Receiver.RequiredPower)
-			: FText::Format(LOCTEXT("Power", "Power {0}"), Power);
+			? FText::Format(UInventoryUISettings::Get().ReceiverPowerFormat, Power, Fragment.Receiver.RequiredPower)
+			: FText::Format(UInventoryUISettings::Get().PowerFormat, Power);
 		if (const TOptional<FIntPoint> Charge = GetCharge(Item, Fragment))
 		{
-			Text = FText::Format(LOCTEXT("PowerAndCharge", "{0}, charge {1}/{2}"), Text, FText::AsNumber(Charge->X), FText::AsNumber(Charge->Y));
+			Text = FText::Format(UInventoryUISettings::Get().ChargeFormat, Text, FText::AsNumber(Charge->X), FText::AsNumber(Charge->Y));
 		}
 		if (Fragment.ItemType == EPowerItemType::Receiver)
 		{
-			Text = FText::Format(LOCTEXT("PowerAndStored", "{0}, {1}"), Text, DescribeStoredCharge(Item, Fragment.Receiver));
+			Text = FText::Format(UInventoryUISettings::Get().StoredChargeFormat, Text, DescribeStoredCharge(Item, Fragment.Receiver));
 		}
 		return Text;
 	}
@@ -82,7 +81,7 @@ namespace PowerGridDisplayPrivate
 	void DescribeReceiver(const FPowerReceiverParams& Receiver, FItemPowerInfo& Info)
 	{
 		const FText Type = StaticEnum<EReceiverSlot>()->GetDisplayNameTextByValue(static_cast<int64>(Receiver.Type));
-		Info.TypeText = FText::Format(LOCTEXT("ReceiverType", "{0}: {1}"), Info.TypeText, Type);
+		Info.TypeText = FText::Format(UInventoryUISettings::Get().ReceiverTypeFormat, Info.TypeText, Type);
 		if (const FReceiverCurse* Curse = Receiver.Curse.GetPtr<FReceiverCurse>())
 		{
 			Info.CurseName = Curse->GetDisplayName();
@@ -101,7 +100,7 @@ namespace PowerGridDisplayPrivate
 		{
 			Parts.Add(Step.CharacterEffect->GetDisplayNameText());
 		}
-		return FText::Format(LOCTEXT("Step", "Power {0}+: {1}"), Step.Threshold, FText::Join(FText::FromString(TEXT(", ")), Parts));
+		return FText::Format(UInventoryUISettings::Get().PowerStepFormat, Step.Threshold, FText::Join(UInventoryUISettings::Get().EffectSeparator, Parts));
 	}
 }
 
@@ -206,5 +205,3 @@ namespace PowerGridDisplay
 		return Found ? *Found : nullptr;
 	}
 }
-
-#undef LOCTEXT_NAMESPACE

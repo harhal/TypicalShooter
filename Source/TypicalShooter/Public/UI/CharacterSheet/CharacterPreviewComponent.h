@@ -25,13 +25,8 @@ public:
 	/** Destroys the component with its lights and gives the body its own lighting back. */
 	void Close();
 
-	/** The lights of the preview shine only on this lighting channel, shared with the body while open. */
-	static constexpr int32 LightingChannel = 2;
-
-	/** Distance in front of the body's middle, cm. */
-	static constexpr float Distance = 260.f;
-
 private:
+	/** Shines only on lighting channel 2, which the body has while the preview is open. */
 	void AddLight(const FVector& Offset, float Intensity, const FLinearColor& Color);
 	void SetBodyLit(bool bLit) const;
 

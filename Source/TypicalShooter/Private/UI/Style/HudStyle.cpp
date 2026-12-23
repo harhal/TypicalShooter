@@ -1,5 +1,6 @@
 #include "UI/Style/HudStyle.h"
 
+#include "Brushes/SlateColorBrush.h"
 #include "Engine/Font.h"
 #include "Styling/CoreStyle.h"
 
@@ -21,8 +22,7 @@ namespace HudStyleImpl
 		{
 			return FSlateFontInfo(Family, FontRole.Size, FontRole.Typeface);
 		}
-		const bool bBold = FontRole.Typeface == TEXT("Bold");
-		return FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", FontRole.Size);
+		return FCoreStyle::GetDefaultFontStyle(FontRole.Typeface, FontRole.Size);
 	}
 }
 
@@ -34,7 +34,7 @@ FSlateFontInfo HudStyle::Font(const EHudFont Role)
 	if (Role == EHudFont::Tiny || Role == EHudFont::Small)
 	{
 		Font.OutlineSettings.OutlineSize = 1;
-		Font.OutlineSettings.OutlineColor = FLinearColor(0.f, 0.f, 0.f, 0.85f);
+		Font.OutlineSettings.OutlineColor = Settings.SmallTextOutline;
 	}
 	return Font;
 }
@@ -64,6 +64,17 @@ FSlateBrush HudStyle::CellBrush()
 		Brush.SetResourceObject(Texture);
 	}
 	return Brush;
+}
+
+float HudStyle::Space(const EHudSpace Space)
+{
+	return Get().Spaces.FindRef(Space);
+}
+
+const FSlateBrush* HudStyle::WhiteBrush()
+{
+	static const FSlateColorBrush Brush(FLinearColor::White);
+	return &Brush;
 }
 
 FMargin HudStyle::FramePadding()

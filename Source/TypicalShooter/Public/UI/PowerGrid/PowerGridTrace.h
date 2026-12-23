@@ -7,15 +7,8 @@
 
 namespace PowerGridTrace
 {
-	/** Where the trace starts / ends, as a fraction of the way between the two cell centres. */
-	constexpr float StartFraction = 0.3f;
-	constexpr float EndFraction = 0.7f;
-
 	/** Polyline from FromCenter's side to ToCenter's side: 2 points if axis-aligned or 45 degrees, else 3. */
 	TYPICALSHOOTER_API TArray<FVector2D> Route(const FVector2D& FromCenter, const FVector2D& ToCenter);
-
-	/** How far the drawn trace runs beside the centre line, as a fraction of the distance between the centres (U2). */
-	constexpr float SideFraction = 0.2f;
 
 	/**
 	 * Route shifted to the side of the line between the centres (to the right going From -> To), so it does not cover
