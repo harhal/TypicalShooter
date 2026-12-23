@@ -63,6 +63,52 @@ namespace CodeStructureKnown
 			{TEXT("Stats <-> UI"), 1},
 		};
 	}
+
+	/** Folders with constant numbers and strings -> how many; lower the number in the commit that moves some out. */
+	inline CodeStructure::FMeasures Constants()
+	{
+		return {
+			{TEXT("TypicalShooter"), 88},
+			{TEXT("TypicalShooter/Animation"), 36},
+			{TEXT("TypicalShooter/Curses"), 17},
+			{TEXT("TypicalShooter/Enemies"), 72},
+			{TEXT("TypicalShooter/Enemies/Coordination"), 37},
+			{TEXT("TypicalShooter/Enemies/Cover"), 26},
+			{TEXT("TypicalShooter/Enemies/Tactics"), 17},
+			{TEXT("TypicalShooter/Enemies/Types"), 403},
+			{TEXT("TypicalShooter/Enemies/WeakSpots"), 20},
+			{TEXT("TypicalShooter/GameLoop"), 48},
+			{TEXT("TypicalShooter/Grenade"), 15},
+			{TEXT("TypicalShooter/Hex"), 1},
+			{TEXT("TypicalShooter/Input"), 7},
+			{TEXT("TypicalShooter/Interaction"), 10},
+			{TEXT("TypicalShooter/Items"), 1},
+			{TEXT("TypicalShooter/LevelGen"), 67},
+			{TEXT("TypicalShooter/LevelGen/GreyBox"), 152},
+			{TEXT("TypicalShooter/LevelGen/Rooms"), 260},
+			{TEXT("TypicalShooter/LevelGen/Rooms/Puzzles"), 50},
+			{TEXT("TypicalShooter/LevelGen/States"), 20},
+			{TEXT("TypicalShooter/LevelGen/Tiles"), 151},
+			{TEXT("TypicalShooter/Loot"), 25},
+			{TEXT("TypicalShooter/Meta"), 1},
+			{TEXT("TypicalShooter/Movement"), 5},
+			{TEXT("TypicalShooter/PowerGrid"), 29},
+			{TEXT("TypicalShooter/Run"), 8},
+			{TEXT("TypicalShooter/Shield"), 3},
+			{TEXT("TypicalShooter/Shooting"), 45},
+			{TEXT("TypicalShooter/Shop"), 50},
+			{TEXT("TypicalShooter/StateIndicators"), 10},
+			{TEXT("TypicalShooter/Stats"), 15},
+			{TEXT("TypicalShooter/UI"), 56},
+			{TEXT("TypicalShooter/UI/CharacterSheet"), 52},
+			{TEXT("TypicalShooter/UI/PowerGrid"), 26},
+			{TEXT("TypicalShooter/UI/Slate"), 182},
+			{TEXT("TypicalShooter/UI/Style"), 35},
+			{TEXT("TypicalShooter/UI/Widget"), 29},
+			{TEXT("TypicalShooterEditor/BalanceLab"), 367},
+			{TEXT("TypicalShooterEditor/LevelTileEditor"), 222},
+		};
+	}
 }
 
 #endif

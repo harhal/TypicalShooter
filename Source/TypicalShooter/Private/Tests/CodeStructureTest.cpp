@@ -2,6 +2,7 @@
 // CodeStructureKnown.h and may only shrink.
 
 #include "Misc/AutomationTest.h"
+#include "Tests/CodeConstantsScan.h"
 #include "Tests/CodeStructureKnown.h"
 #include "Tests/CodeStructureScan.h"
 
@@ -60,6 +61,17 @@ bool FCodeStructureOneWayTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The sources are found"), Files.Num() > 0);
 	CodeStructureTest::ReportViolations(*this, TEXT("Systems including each other"),
 		CodeStructure::FindViolations(CodeStructure::CountMutualIncludes(Files), 0, CodeStructureKnown::MutualSystems()));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCodeStructureNoConstantsTest, "TypicalShooter.CodeStructure.Project.NoConstants",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FCodeStructureNoConstantsTest::RunTest(const FString& Parameters)
+{
+	const TArray<CodeStructure::FSourceFile> Files = CodeStructure::LoadSources();
+	TestTrue(TEXT("The sources are found"), Files.Num() > 0);
+	CodeStructureTest::ReportViolations(*this, TEXT("Constant numbers and strings of a folder"),
+		CodeStructure::FindViolations(CodeConstants::CountPerFolder(Files), 0, CodeStructureKnown::Constants()));
 	return true;
 }
 
