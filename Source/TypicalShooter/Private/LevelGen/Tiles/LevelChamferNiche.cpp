@@ -1,41 +1,19 @@
 #include "LevelGen/Tiles/LevelChamferNiche.h"
 
 #include "Components/PrimitiveComponent.h"
+#include "LevelGen/Tiles/LevelTileParts.h"
 
 namespace LevelChamferNichePrivate
 {
-	template <typename TFunction>
-	void ForEachPart(const USceneComponent& Group, TFunction&& Visit)
-	{
-		TArray<USceneComponent*> Children;
-		Group.GetChildrenComponents(true, Children);
-		for (USceneComponent* Child : Children)
-		{
-			if (UPrimitiveComponent* Part = Cast<UPrimitiveComponent>(Child))
-			{
-				Visit(*Part);
-			}
-		}
-	}
-
 	/** The size of Group's parts in world units, along the axes of Frame. */
 	FVector GetSize(const USceneComponent& Group, const FTransform& Frame)
 	{
 		FBox Box(ForceInit);
-		ForEachPart(Group, [&Box, &Frame](const UPrimitiveComponent& Part)
+		LevelTileParts::ForEach(Group, [&Box, &Frame](const UPrimitiveComponent& Part)
 		{
 			Box += Part.CalcBounds(Part.GetComponentTransform().GetRelativeTransform(Frame)).GetBox();
 		});
 		return Box.IsValid ? Box.GetSize() : FVector::ZeroVector;
-	}
-
-	void Hide(const USceneComponent& Group)
-	{
-		ForEachPart(Group, [](UPrimitiveComponent& Part)
-		{
-			Part.SetVisibility(false);
-			Part.SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		});
 	}
 }
 
@@ -53,8 +31,8 @@ void ALevelChamferNiche::OnConstruction(const FTransform& Transform)
 	// The builder stretches the actor to the chamfer's length and layers; the niche is not.
 	Niche->SetRelativeScale3D(FTransform::GetSafeScaleReciprocal(GetActorScale3D()));
 	bHasNiche = FitsNiche();
-	// The blueprint's parts are made anew by every construction, shown.
-	LevelChamferNichePrivate::Hide(bHasNiche ? *Plain : *Niche);
+	LevelTileParts::SetShown(*Niche, bHasNiche);
+	LevelTileParts::SetShown(*Plain, !bHasNiche);
 }
 
 bool ALevelChamferNiche::FitsNiche() const

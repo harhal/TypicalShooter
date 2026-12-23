@@ -1,6 +1,7 @@
 #include "LevelGen/Tiles/LevelTilePrefabActor.h"
 
 #include "Components/BoxComponent.h"
+#include "LevelGen/Tiles/LevelTileVariantComponent.h"
 
 ALevelTilePrefabActor::ALevelTilePrefabActor()
 {
@@ -21,11 +22,13 @@ void ALevelTilePrefabActor::OnConstruction(const FTransform& Transform)
 	{
 		BoundsPreview->SetBoxExtent(PreviewBoundsExtent);
 	}
+	ULevelTileVariantComponent::Show(*this, TileContext.Variant);
 }
 
 void ALevelTilePrefabActor::SetTileContext(const FLevelTilePrefabContext& Context)
 {
 	TileContext = Context;
+	ULevelTileVariantComponent::Show(*this, TileContext.Variant);
 	HandleTileContext();
 	OnTileContextApplied(Context);
 }

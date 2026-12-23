@@ -7,13 +7,13 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelBiomeTestFixture.h"
+#include "TileTestContent.h"
 #include "EngineUtils.h"
 #include "LevelRoomsTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
-#include "LevelGen/GreyBox/LevelGreyEdge.h"
 #include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
@@ -82,7 +82,7 @@ namespace LevelRoomsBuildVerticalTest
 	ULevelBiome* MakeBiome()
 	{
 		// Grey walls: a wall tile turns into a railing over an overlook (BiomeSettings T2b).
-		ULevelBiome* Biome = LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, TSoftClassPtr<AActor>(ALevelGreyEdge::StaticClass())}}));
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, TSoftClassPtr<AActor>(TileTestContent::GetPrefab(ELevelTileRole::Wall))}}));
 		// Tall arenas from the style (BiomeSettings R10a).
 		LevelBiomeTest::GetArenaStyle(*Biome).Height = ELevelRoomHeight::Tall;
 		return Biome;

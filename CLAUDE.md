@@ -393,7 +393,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   tile generator (`ALevelBuilder`, `Lvl_Generated`) was removed; level rooms + the run replace it. Shared pieces left in
   `LevelGen/`: `ALevelExit` (sign, hologram), `FLevelParams` / `FLevelBuildInfo`, `ULevelBiome`, `FLevelGeometry`
   (cell → world), `LevelSeeds` (`MakeLevelSeed(run seed, level, exit)`, `MakeContainerSeed`), grey box actors
-  (`GreyBox/`: tile / edge = room floors and walls (railings / grates as their place variant), ramp, chamfer, cores, point tiles), `ULevelGenSettings`. Tests
+  (`GreyBox/`: tile = room floors with their grates, cores, point tiles; walls, railings, ramps and chamfers are put together in their blueprints), `ULevelGenSettings`. Tests
   `TypicalShooter.LevelGen.*` (exit sign / hologram, seeds, grey box pieces).
 - **Level rooms** (`Public|Private/LevelGen/Rooms/`, doc `Docs/Features/LevelRooms.md`, replaces stage 2 of level
   generation): a level is a plan of **blocks** (rooms of `ELevelRoomKind` + corridor chains) on cells `FLevelCell`
@@ -432,7 +432,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   arena), `PlaceGrates` (`Grates`: floors between two blocks); cover is placed by the builder last (see Tile occupancy). Pieces: corridor chamfers (elongated corridors), air walls,
   `Railing`, `Grate`. World actors are C++ grey boxes by default (`ALevelCover` destructible via
   `USimpleDamageReceiverComponent`); railings / grates are Wall / Floor tiles in an `ELevelTileVariant`
-  (`Overlook` / `Grate`, in `FLevelTilePrefabContext`) that the prefab adapts to (grey edge / tile: bars; a grate lets
+  (`Overlook` / `Grate`, in `FLevelTilePrefabContext`) that the prefab adapts to (a wall shows the parts of its `ULevelTileVariantComponent` group; a grate lets
   Visibility / Camera / Projectile pass).
   Shop: junk items (`FJunk_ItemFragment`, `EJunkKind` Scrap / Sulfur / Gossip, `ULootTable::JunkCount`), prices
   `TArray<FJunkAmount>` (`JunkPrice::PickPayment` = exactly the price, `ShopPrices::Roll`), `ALevelShopOffer`
@@ -672,7 +672,7 @@ material overrides, height, encounter); no normal rooms, the big arenas' height 
 
 The slums pieces (`Docs/Features/SlumsBiome.md`, archived): their generator, workshop, set and cores were removed
 2026-12-21; left are the 10 prefabs `BP_Slums_*` (`/Game/Levels/Prefabs/Common/Common/Common`) (grey box actors dressed with `PA_UrbanCity`
-meshes via `KitParts`, tag `LevelTheme.Keep` keeps their materials), parents of the run's Slums corridor style
+meshes, tag `LevelTheme.Keep` keeps their materials), parents of the run's Slums corridor style
 prefabs — edited by hand now. Only the used part of the pack is in git (textures downsized to 1K); add new dependencies with
 `SourceArt/PackSubset/` (`pack_closure.py ThirdParty/PA_UrbanCity` → `shrink_textures.py` → `git add --pathspec-from-file`), never the whole pack.
 

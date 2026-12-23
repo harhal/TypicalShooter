@@ -4,8 +4,8 @@
 граней) был готов, но его заменили [комнаты](LevelRooms.md) и [забег](Run.md); **код, тесты и ассеты этапа 1 удалены
 2026-12-09**. От него остались и используются комнатами: `ALevelExit` (табличка, голограмма), `FLevelParams` /
 `FLevelBuildInfo` (без `Shape`), `ULevelBiome` (без шаблонов, граней и волн), `FLevelGeometry` (клетка → мир),
-`LevelSeeds` (`MakeLevelSeed` / `MakeContainerSeed`), серые заготовки `ALevelGreyTile` / `ALevelGreyEdge` (пол и стены
-комнат), `ULevelGenSettings`. Этап 2 заменён комнатами; этап 3 (опасные зоны) — в [TODO](../TODO.md).
+`LevelSeeds` (`MakeLevelSeed` / `MakeContainerSeed`), серые заготовки `ALevelGreyTile` (пол; стены — `BP_GreyRoom_Wall`) для
+комнат, `ULevelGenSettings`. Этап 2 заменён комнатами; этап 3 (опасные зоны) — в [TODO](../TODO.md).
 Ниже — исторический документ этапа 1; имена классов в нём могут больше не существовать.
 
 > **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /

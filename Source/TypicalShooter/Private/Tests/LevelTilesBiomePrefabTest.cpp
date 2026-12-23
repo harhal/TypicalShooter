@@ -8,7 +8,6 @@
 #include "LevelBiomeTestFixture.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
-#include "LevelGen/GreyBox/LevelGreyEdge.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 
 namespace LevelTilesBiomePrefabTest

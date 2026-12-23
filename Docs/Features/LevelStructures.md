@@ -279,8 +279,8 @@
   в пустоту и к воздуху другой высокой комнаты (один раз — от меньшего id), грани к блокам ставят сами блоки — стену, а
   на грани-балконе `ELevelRoomPieceKind::Railing`. Так стены высокой комнаты — в два слоя. Скосы коридора считают грани
   перил открытыми (не закрывают их). Перила — тайл роли `Wall` стиля комнаты в варианте
-  `ELevelTileVariant::Overlook` (BiomeSettings T2b): серая стена `ALevelGreyEdge` сама строит две балки ~1 м по краям
-  грани, проём 35 % посередине, BlockAll; без набора — `ALevelGreyEdge`; стиль арены берётся и для стен её воздуха.
+  `ELevelTileVariant::Overlook` (BiomeSettings T2b): в блюпринте стены под группой `Overlook` (`ULevelTileVariantComponent`) лежат две балки ~1 м по краям
+  грани, проём 35 % посередине, BlockAll; стиль арены берётся и для стен её воздуха.
 
 - **Решётки** (`LevelRoomVertical.h`, `LevelGreyTile.h`): `LevelRooms::PlaceGrates` после балконов, поток
   `Hash(сид, "LevelRoomGrates")`, бросок `GrateShare` (0.25) на каждую клетку блоков по порядку; годится пол между двумя
