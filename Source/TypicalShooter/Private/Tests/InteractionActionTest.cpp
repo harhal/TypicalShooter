@@ -10,7 +10,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "Tests/ShootingTestFixture.h"
 
 namespace InteractionActionTest

@@ -19,7 +19,7 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
 #include "Tests/AutomationCommon.h"

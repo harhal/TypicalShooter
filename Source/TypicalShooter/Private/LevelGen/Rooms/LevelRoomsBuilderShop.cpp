@@ -10,7 +10,7 @@
 #include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 
 namespace LevelRoomsBuilderShopImpl
 {

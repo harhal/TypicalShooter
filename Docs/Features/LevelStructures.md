@@ -232,10 +232,10 @@
   складываются). `JunkPrice::PickPayment(Price, Items)` — ровно цена: первые предметы каждого вида по порядку, не-хлам и
   лишнее не трогаются; не хватает — пусто. `CanPay` — хватает ли. `Describe` — «2 Scrap + 1 Sulfur».
 
-- **Предложение** (`Shop/LevelShopOffer.h`): `ALevelShopOffer` — наследник `AItemsContainer` (реплицируется, сетка
-  радиуса 1, тело-стойка: цветная до продажи, тёмная после). `SetOffer(товар, цена)` до `FinishSpawning`; цена и имя
+- **Предложение** (`LevelGen/Rooms/LevelShopOffer.h`): `ALevelShopOffer` — наследник `AItemsContainer` (реплицируется, сетка
+  радиуса 1; вид, тексты и поведение — в `BP_GreyRoom_ShopOffer`, [NoConstantsInCode](NoConstantsInCode.md)). `SetOffer(товар, цена)` до `FinishSpawning`; цена и имя
   товара реплицируются для имени в списке взаимодействия («Shop · Soul for 2 Scrap + 1 Sulfur» / «… · sold»). Сервер на
-  каждое событие раскладки: пока не продано и `JunkPrice::PickPayment` не пусто — `bSold` (сначала: изменения ниже
+  каждое событие раскладки: пока не продано и `JunkPrice::PickPayment` не пусто — «Готова» (сначала: изменения ниже
   снова зовут обработчик), одной пачкой (`FScopedLayoutBatch`) убирает оплату и кладёт товар в свободную клетку. Дальше —
   обычный контейнер.
 - **Шапка над сеткой** (D2, D3; `UI/ItemsContainer/ItemsContainerCaption.h`, `UI/Slate/ContainerCaption.h`): модель
@@ -247,7 +247,7 @@
   пустая шапка свёрнута) **над** сеткой, вне её геометрии (попадание мыши по клеткам считается от центра сетки).
   `ALevelShopOffer::GetCaption`: товар; «Price: Scrap 1/2 + Sulfur 0/1» (`JunkPrice::DescribeProgress` — сколько каждого
   вида цены лежит внутри) и «Put the junk of the price here: it turns into the goods.»; после продажи — «Sold» и «Take
-  the goods.» (делегат — в `TrySell` и `OnRep_Sold`).
+  the goods.» (делегат — при смене состояния).
 
 - **Магазин в плане** (`LevelRoomShop.h`): `LevelRooms::PlaceShop` — после триггеров головоломок, до лифтов и укрытий;
   поток `Hash(сид уровня, "LevelRoomShop")`. Коридоры зоны `ShopZone` (нет таких или -1 — все) в случайном порядке;
@@ -406,4 +406,4 @@
 - [ ] Прыжки врагов с балконов (навмеш-связи балкон → высокая комната).
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-23_

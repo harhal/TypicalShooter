@@ -17,6 +17,7 @@
 #include "Shooting/ShotDamage.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "TileTestContent.h"
 
 namespace EnemiesCoverTest
 {
@@ -56,7 +57,7 @@ namespace EnemiesCoverTest
 			EnemiesTest::AddNavigation(F);
 			EnemiesTest::SpawnFloor(F);
 			const FTransform CoverTransform(FRotator::ZeroRotator, FVector(100.f, 0.f, 0.f));
-			Cover = F.World->SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), CoverTransform);
+			Cover = F.World->SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), CoverTransform);
 			// Low cover (enemies crouch behind it): the level's half cover stands full height for now (TileOccupancy R6).
 			Cover->HalfHeight = EnemiesCoverTest::LowCoverHeight;
 			Cover->SetKind(Kind);

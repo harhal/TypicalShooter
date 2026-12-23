@@ -9,7 +9,7 @@
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "InputKeyEventArgs.h"
 #include "Items/GameItemSettings.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
@@ -19,6 +19,7 @@
 #include "UObject/UObjectIterator.h"
 #include "Tests/InputTestKeys.h"
 #include "Tests/TestMaps.h"
+#include "TileTestContent.h"
 
 namespace LevelStructuresShopGridTest
 {
@@ -40,7 +41,7 @@ namespace LevelStructuresShopGridTest
 			const APawn* Pawn = Controller->GetPawn();
 			const FVector Forward = Pawn->GetActorForwardVector().GetSafeNormal2D();
 			const FTransform Transform(FRotator::ZeroRotator, Pawn->GetActorLocation() + Forward * 60.f);
-			ALevelShopOffer* Spawned = Controller->GetWorld()->SpawnActorDeferred<ALevelShopOffer>(ALevelShopOffer::StaticClass(), Transform);
+			ALevelShopOffer* Spawned = Controller->GetWorld()->SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetPrefab(ELevelTileRole::ShopOffer), Transform);
 			Spawned->SetOffer(GameItems::MakeSoul(), {});
 			Spawned->FinishSpawning(Transform);
 			Offer = Spawned;

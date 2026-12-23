@@ -17,7 +17,7 @@
 #include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/Tiles/LevelTilePrefabActor.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "LevelTileTestActors.generated.h"
 
 UCLASS(NotBlueprintable, HideDropdown)

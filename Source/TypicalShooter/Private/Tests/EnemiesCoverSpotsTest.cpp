@@ -11,6 +11,7 @@
 #include "Shooting/ShotDamage.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/ShootingTestFixture.h"
+#include "TileTestContent.h"
 
 namespace EnemiesCoverSpotsTest
 {
@@ -151,7 +152,7 @@ bool FEnemiesCoverSpotsFromActorTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
 	const FTransform Transform(FRotator::ZeroRotator, FVector(500.f, 0.f, 0.f));
-	ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), Transform);
+	ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), Transform);
 	Cover->SetKind(ELevelCoverKind::DestructibleHalf);
 	TestFalse(TEXT("Half cover stands full height for now: no low cover (TileOccupancy R6)"), EnemyCoverSpots::ShapeOf(*Cover).bLow);
 	Cover->HalfHeight = 110.f;

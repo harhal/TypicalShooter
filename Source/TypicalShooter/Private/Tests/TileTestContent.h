@@ -61,6 +61,16 @@ namespace TileTestContent
 		const ULevelTile* Tile = Group && !Group->Entries.IsEmpty() ? Group->Entries[0].Tile.Get() : nullptr;
 		return Tile ? Tile->Prefab.LoadSynchronous() : nullptr;
 	}
+
+	/** The tile as the game has it, its grey prefab; SetUp runs before its construction script. */
+	template <typename T>
+	T* SpawnTile(UWorld& World, const ELevelTileRole Role, const FTransform& At, TFunctionRef<void(T&)> SetUp)
+	{
+		T* Tile = World.SpawnActorDeferred<T>(GetPrefab(Role), At);
+		SetUp(*Tile);
+		Tile->FinishSpawning(At);
+		return Tile;
+	}
 }
 
 #endif

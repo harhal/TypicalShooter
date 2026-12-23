@@ -1,4 +1,4 @@
-// The API of puzzle triggers and mechanisms for their blueprints (NoConstantsInCode R7c, R7d): commands obey the level's
+// The API of puzzle triggers, mechanisms, covers and shop offers for their blueprints (NoConstantsInCode R7c-R7f): commands obey the level's
 // rules whatever the graph asks, events come once per change, the first ones as instant.
 
 #include "Misc/AutomationTest.h"
@@ -10,6 +10,9 @@
 #include "ShootingTestFixture.h"
 #include "Items/GameItemSettings.h"
 #include "LevelGen/States/LevelStateComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Shop/JunkItems.h"
 
 namespace LevelObjectApiTest
 {
@@ -67,6 +70,57 @@ bool FLevelRoomsMechanismApiTest::RunTest(const FString& Parameters)
 	Full->InventoryComponent->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 0));
 	Full->FinishSpawning(FTransform::Identity);
 	TestTrue(TEXT("One with its element inside appears powering"), Full->Events == FEvents({State(ETileState::Ready, TEXT("!")), TEXT("powering!")}));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsCoverApiTest, "TypicalShooter.LevelRooms.Cover.Api", ShootingTest::Flags)
+bool FLevelRoomsCoverApiTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelObjectApiTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	auto Spawn = [&Fixture](const ELevelCoverKind Kind)
+	{
+		ALevelObjectTestCover* Cover = Fixture.World->SpawnActorDeferred<ALevelObjectTestCover>(ALevelObjectTestCover::StaticClass(), FTransform::Identity);
+		Cover->SetKind(Kind);
+		Cover->FinishSpawning(FTransform::Identity);
+		return Cover;
+	};
+	auto AddMesh = [](AActor& Owner)
+	{
+		UStaticMeshComponent* Mesh = NewObject<UStaticMeshComponent>(&Owner);
+		Mesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		Mesh->SetupAttachment(Owner.GetRootComponent());
+		Mesh->RegisterComponent();
+		return Mesh;
+	};
+	ALevelObjectTestCover* Slab = Spawn(ELevelCoverKind::DestructibleFull);
+	TestTrue(TEXT("The graph hears of its shape"), Slab->Events == FEvents({TEXT("shape")}));
+	UStaticMeshComponent* Mesh = AddMesh(*Slab);
+	TestTrue(TEXT("A slab has one wall"), Slab->FitWall(Mesh, 0) && !Slab->FitWall(AddMesh(*Slab), 1));
+	TestTrue(TEXT("... of its size, on its floor"), Mesh->Bounds.GetBox().Equals(FBox(FVector(-20.0, -100.0, 0.0), FVector(20.0, 100.0, 100.0)), 1.0));
+	TestTrue(TEXT("A corner has two walls"), Spawn(ELevelCoverKind::Corner)->FitWall(AddMesh(*Slab), 1) && !Spawn(ELevelCoverKind::Corner)->FitWall(AddMesh(*Slab), 2));
+	TestTrue(TEXT("A pillar has three"), Spawn(ELevelCoverKind::Pillar)->FitWall(AddMesh(*Slab), 2));
+
+	ALevelObjectTestCover* Plain = Spawn(ELevelCoverKind::Full);
+	TestTrue(TEXT("Plain cover does not break whatever the graph asks"), !Plain->Break() && !Plain->IsBroken());
+	Slab->Events.Reset();
+	TestTrue(TEXT("Destructible cover does, once"), Slab->Break() && !Slab->Break() && Slab->Events == FEvents({TEXT("broken")}));
+	TestTrue(TEXT("A broken one shows and blocks nothing"), !Slab->FitWall(Mesh, 0) && !Mesh->IsVisible() && !Mesh->IsCollisionEnabled());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShopOfferApiTest, "TypicalShooter.Shop.OfferApi", ShootingTest::Flags)
+bool FShopOfferApiTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelObjectApiTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ALevelObjectTestOffer* Offer = Fixture.World->SpawnActorDeferred<ALevelObjectTestOffer>(ALevelObjectTestOffer::StaticClass(), FTransform::Identity);
+	Offer->SetOffer(GameItems::MakeSoul(), {{EJunkKind::Scrap, 1}});
+	Offer->FinishSpawning(FTransform::Identity);
+	TestTrue(TEXT("Appears waiting for its price"), Offer->Events == FEvents({State(ETileState::AwaitingPower, TEXT("!"))}));
+	Offer->Events.Reset();
+	Offer->InventoryComponent->AddItem(GameItems::MakeJunk(EJunkKind::Scrap), FHhAxialCoord(0, 0));
+	TestTrue(TEXT("The graph hears it is sold, once"), Offer->IsSold() && Offer->Events == FEvents({State(ETileState::Ready), TEXT("sold")}));
 	return true;
 }
 

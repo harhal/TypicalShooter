@@ -14,6 +14,7 @@
 #include "LevelTileEditor/LevelTileSetAssetEditor.h"
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "UObject/Package.h"
+#include "Tests/TileTestContent.h"
 
 namespace LevelTileSetEditorTest
 {
@@ -41,7 +42,7 @@ bool FLevelTileEditorSetEditorTest::RunTest(const FString& Parameters)
 	using namespace LevelTileSetEditorTest;
 	UPackage* Package = CreatePackage(TEXT("/Temp/LevelTileSetEditorTest/DA_TileSet_Test"));
 	ULevelTileSet* Set = NewObject<ULevelTileSet>(Package, TEXT("DA_TileSet_Test"), RF_Public | RF_Standalone | RF_Transactional);
-	ULevelTile* Cover = MakeTile(Set, ELevelTileRole::Cover, ALevelCover::StaticClass());
+	ULevelTile* Cover = MakeTile(Set, ELevelTileRole::Cover, TileTestContent::GetPrefab(ELevelTileRole::Cover));
 	ULevelTile* Floor = MakeTile(Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	ULevelTile* ArenaFloor = MakeTile(Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	Set->AddTile(Cover);

@@ -2,29 +2,14 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "Materials/MaterialInterface.h"
+#include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
-#include "UObject/ConstructorHelpers.h"
 
 ALevelCover::ALevelCover()
 {
 	bReplicates = true;
-	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
-	Body->SetupAttachment(RootComponent);
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	Body->SetStaticMesh(CubeFinder.Object);
-	Body->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
-	for (TObjectPtr<UStaticMeshComponent>* Side : {&PillarSide60, &PillarSide120})
-	{
-		*Side = CreateDefaultSubobject<UStaticMeshComponent>(Side == &PillarSide60 ? TEXT("PillarSide60") : TEXT("PillarSide120"));
-		(*Side)->SetupAttachment(RootComponent);
-		(*Side)->SetStaticMesh(CubeFinder.Object);
-		(*Side)->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
-	}
 	DamageReceiver = CreateDefaultSubobject<USimpleDamageReceiverComponent>(TEXT("DamageReceiver"));
-	Material = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Prototyping/Materials/Common/Common/Common/MI_PrototypeGrid_Gray_02.MI_PrototypeGrid_Gray_02")));
-	DestructibleMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Prototyping/Materials/Common/Common/Common/MI_PrototypeGrid_TopDark.MI_PrototypeGrid_TopDark")));
 }
 
 void ALevelCover::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -36,12 +21,6 @@ void ALevelCover::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 	DOREPLIFETIME(ALevelCover, bBroken);
 }
 
-void ALevelCover::OnConstruction(const FTransform& Transform)
-{
-	Super::OnConstruction(Transform);
-	UpdateShape();
-}
-
 void ALevelCover::BeginPlay()
 {
 	Super::BeginPlay();
@@ -49,14 +28,16 @@ void ALevelCover::BeginPlay()
 	{
 		DamageReceiver->GetDepletedDelegate().AddUObject(this, &ALevelCover::OnDepleted);
 	}
-	UpdateShape();
+	OnShapeChanged();
+	if (bBroken)
+	{
+		OnBroken(true);
+	}
 }
 
 void ALevelCover::SetKind(const ELevelCoverKind InKind)
 {
 	Kind = InKind;
-	DamageReceiver->MaxDurability = IsDestructible() ? DestructibleDurability : 1.f;
-	UpdateShape();
 }
 
 bool ALevelCover::IsDestructible() const
@@ -84,10 +65,10 @@ TArray<FLevelCoverFootprint> ALevelCover::GetFootprints() const
 	}
 	TArray<FLevelCoverFootprint> Footprints;
 	const FTransform Transform = GetActorTransform();
-	for (const FPartShape& Part : GetPartShapes())
+	for (const FWall& Wall : GetWalls())
 	{
-		const FVector Centre = Transform.TransformPosition(FVector(Part.Offset, 0.f));
-		Footprints.Add({FVector2D(Centre), FVector2D(Part.Size.X, Part.Size.Y) * 0.5f, float(GetActorRotation().Yaw) + Part.Yaw});
+		const FVector Centre = Transform.TransformPosition(FVector(Wall.Offset, 0.f));
+		Footprints.Add({FVector2D(Centre), FVector2D(Wall.Size.X, Wall.Size.Y) * 0.5f, float(GetActorRotation().Yaw) + Wall.Yaw});
 	}
 	return Footprints;
 }
@@ -112,26 +93,49 @@ void ALevelCover::MagnetTo(const TArray<const ALevelCover*>& Beside, const float
 
 void ALevelCover::OnDepleted()
 {
-	if (!IsDestructible())
+	if (!Break())
 	{
 		DamageReceiver->Restore();
-		return;
+	}
+}
+
+bool ALevelCover::Break()
+{
+	if (!HasAuthority() || !IsDestructible() || bBroken)
+	{
+		return false;
 	}
 	bBroken = true;
-	UpdateBroken();
+	OnRep_Broken();
+	return true;
 }
 
-void ALevelCover::OnRep_Cover()
+void ALevelCover::OnRep_Shape()
 {
-	UpdateShape();
+	// Before BeginPlay: that tells it.
+	if (HasActorBegunPlay())
+	{
+		OnShapeChanged();
+	}
 }
 
-TArray<UStaticMeshComponent*> ALevelCover::GetParts() const
+void ALevelCover::OnRep_Broken()
 {
-	return {Body.Get(), PillarSide60.Get(), PillarSide120.Get()};
+	if (HasActorBegunPlay() && bBroken)
+	{
+		OnBroken(false);
+	}
 }
 
-TArray<ALevelCover::FPartShape> ALevelCover::GetPartShapes() const
+void ALevelCover::OnShapeChanged_Implementation()
+{
+}
+
+void ALevelCover::OnBroken_Implementation(bool bInstant)
+{
+}
+
+TArray<ALevelCover::FWall> ALevelCover::GetWalls() const
 {
 	const float Height = GetHeight();
 	if (Kind == ELevelCoverKind::Pillar)
@@ -145,7 +149,7 @@ TArray<ALevelCover::FPartShape> ALevelCover::GetPartShapes() const
 		// From the cell's middle to its corners at +-60° (+X: the corner it opens towards), half of Length each; each wall
 		// reaches back past the middle by half its thickness so the point has no notch (TileOccupancy R7, R8).
 		const float Arm = Length * 0.5f;
-		TArray<FPartShape> Walls;
+		TArray<FWall> Walls;
 		for (const float Side : {1.f, -1.f})
 		{
 			const FVector2D Along = FVector2D(FMath::Cos(FMath::DegreesToRadians(60.f * Side)), FMath::Sin(FMath::DegreesToRadians(60.f * Side)));
@@ -156,33 +160,45 @@ TArray<ALevelCover::FPartShape> ALevelCover::GetPartShapes() const
 	return {{FVector(Thickness, Length, Height), FVector2D::ZeroVector, 0.f}};
 }
 
-void ALevelCover::UpdateShape()
+bool ALevelCover::FitWall(UStaticMeshComponent* Mesh, const int32 Index)
 {
-	const float Height = GetHeight();
-	UMaterialInterface* Look = (IsDestructible() ? DestructibleMaterial : Material).LoadSynchronous();
-	const TArray<UStaticMeshComponent*> Parts = GetParts();
-	const TArray<FPartShape> Shapes = GetPartShapes();
-	for (int32 Index = 0; Index < Parts.Num(); ++Index)
+	if (!Mesh || !Mesh->GetStaticMesh())
 	{
-		const FPartShape& Shape = Shapes[FMath::Min(Index, Shapes.Num() - 1)];
-		Parts[Index]->SetRelativeLocation(FVector(Shape.Offset, Height * 0.5f));
-		Parts[Index]->SetRelativeRotation(FRotator(0.f, Shape.Yaw, 0.f));
-		Parts[Index]->SetRelativeScale3D(Shape.Size / 100.f);
-		Parts[Index]->SetMaterial(0, Look);
+		return false;
 	}
-	UpdateBroken();
+	const TArray<FWall> Walls = GetWalls();
+	const bool bShown = !bBroken && Walls.IsValidIndex(Index);
+	if (bShown)
+	{
+		const FWall& Wall = Walls[Index];
+		const FBox Own = Mesh->GetStaticMesh()->GetBoundingBox();
+		const FVector Scale = Wall.Size / Own.GetSize().ComponentMax(FVector(UE_KINDA_SMALL_NUMBER));
+		const FRotator Rotation(0.f, Wall.Yaw, 0.f);
+		const FVector Middle(Wall.Offset, Wall.Size.Z * 0.5f);
+		Mesh->SetRelativeTransform(FTransform(Rotation, Middle - Rotation.RotateVector(Own.GetCenter() * Scale), Scale));
+	}
+	Mesh->SetVisibility(bShown);
+	Mesh->SetCollisionEnabled(bShown ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	// A hidden wall stays out of the navmesh (generated at runtime).
+	Mesh->SetCanEverAffectNavigation(bShown);
+	return bShown;
 }
 
-void ALevelCover::UpdateBroken()
+#if WITH_EDITOR
+EDataValidationResult ALevelCover::IsDataValid(FDataValidationContext& Context) const
 {
-	const TArray<UStaticMeshComponent*> Parts = GetParts();
-	for (int32 Index = 0; Index < Parts.Num(); ++Index)
+	const EDataValidationResult Result = Super::IsDataValid(Context);
+	const float Smallest = FMath::Min(FMath::Min3(Length, Thickness, FullHeight), FMath::Min3(HalfHeight, PillarSize, PillarHeight));
+	if (Smallest <= 0.f)
 	{
-		// As many parts as the kind has: a slab one, a corner two, a pillar three.
-		const bool bShown = !bBroken && Index < GetPartShapes().Num();
-		Parts[Index]->SetVisibility(bShown);
-		Parts[Index]->SetCollisionEnabled(bShown ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
-		// A hidden part (broken, or a pillar side of a slab) stays out of the navmesh (generated at runtime).
-		Parts[Index]->SetCanEverAffectNavigation(bShown);
+		Context.AddError(INVTEXT("A cover needs all its sizes (Length, Thickness, FullHeight, HalfHeight, PillarSize, PillarHeight)."));
+		return EDataValidationResult::Invalid;
 	}
+	if (DamageReceiver->MaxDurability <= 0.f)
+	{
+		Context.AddError(INVTEXT("A cover needs the durability of its destructible kinds (DamageReceiver)."));
+		return EDataValidationResult::Invalid;
+	}
+	return Result;
 }
+#endif

@@ -13,6 +13,7 @@
 #include "LevelGen/LevelTheme.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
 #include "Materials/Material.h"
+#include "Tests/TileTestContent.h"
 
 namespace LevelTileEditorSceneTest
 {
@@ -37,7 +38,7 @@ bool FLevelTileEditorTileSceneTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTileEditorSceneTest;
 	FLevelTileEditorScene Scene;
-	Scene.ShowTile(MakeTile(ELevelTileRole::Cover, ALevelCover::StaticClass()), nullptr, ELevelRoomKind::Corridor, 1);
+	Scene.ShowTile(MakeTile(ELevelTileRole::Cover, TileTestContent::GetPrefab(ELevelTileRole::Cover)), nullptr, ELevelRoomKind::Corridor, 1);
 
 	const ALevelTilePreview* Preview = Scene.GetTilePreview();
 	if (!TestNotNull(TEXT("A tile preview in the scene"), Preview))

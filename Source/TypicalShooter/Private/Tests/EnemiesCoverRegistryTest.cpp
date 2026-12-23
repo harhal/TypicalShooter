@@ -12,13 +12,14 @@
 #include "Shooting/ShotDamage.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/ShootingTestFixture.h"
+#include "TileTestContent.h"
 
 namespace EnemiesCoverRegistryTest
 {
 	ALevelCover* SpawnCover(const ShootingTest::FWorldFixture& F, const FVector& Location, const ELevelCoverKind Kind)
 	{
 		const FTransform Transform(FRotator::ZeroRotator, Location);
-		ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), Transform);
+		ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), Transform);
 		Cover->SetKind(Kind);
 		Cover->FinishSpawning(Transform);
 		return Cover;

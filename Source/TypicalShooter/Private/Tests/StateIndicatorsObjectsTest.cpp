@@ -12,7 +12,7 @@
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 
 namespace StateIndicatorsObjectsTest
@@ -46,12 +46,12 @@ bool FStateIndicatorsObjectsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Without its own power: no power"), Shows(Row(Mechanism), S::NoPower));
 
 	const FTransform OfferAt(FVector(500.f, 0.f, 0.f));
-	ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(ALevelShopOffer::StaticClass(), OfferAt);
+	ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetPrefab(ELevelTileRole::ShopOffer), OfferAt);
 	Offer->SetOffer(GameItems::MakeSoul(), {{EJunkKind::Scrap, 1}});
 	Offer->FinishSpawning(OfferAt);
-	TestTrue(TEXT("An offer waits for payment: no power"), Shows(Offer->GetIndicator(), S::NoPower));
+	TestTrue(TEXT("An offer waits for payment: no power"), Shows(Row(Offer), S::NoPower));
 	Offer->InventoryComponent->AddItem(GameItems::MakeJunk(EJunkKind::Scrap), FHhAxialCoord(0, 0));
-	TestTrue(TEXT("Sold: working"), Offer->IsSold() && Shows(Offer->GetIndicator(), S::Working));
+	TestTrue(TEXT("Sold: working"), Offer->IsSold() && Shows(Row(Offer), S::Working));
 	return true;
 }
 

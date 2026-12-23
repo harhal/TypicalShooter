@@ -10,7 +10,7 @@
 #include "LevelTileTestActors.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShopCoreOffersTest, "TypicalShooter.Shop.CoreOffers", RunBuildTest::Flags)
 bool FShopCoreOffersTest::RunTest(const FString& Parameters)

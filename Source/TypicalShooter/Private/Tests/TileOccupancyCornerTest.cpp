@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelRoomsTestFixture.h"
@@ -87,7 +88,7 @@ bool FTileOccupancyCornerActorTest::RunTest(const FString& Parameters)
 	// In the middle of its cell, +X towards the corner it opens on: walls to the corners at +-60 degrees, as long as the
 	// cell's side (Length is the slab's, corner to corner).
 	const FTransform Transform;
-	ALevelCover* Cover = World.SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), Transform);
+	ALevelCover* Cover = World.SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), Transform);
 	const float Side = 800.f / UE_SQRT_3;
 	Cover->Length = 2.f * Side;
 	Cover->SetKind(ELevelCoverKind::Corner);

@@ -45,6 +45,8 @@ C++ хранит состояние и правила, поведение пиш
   питания `GetStates()->AddSource`; о мешах и размерах не знает.
 - `AArenaPuzzleTrigger`: команда `RequestCount`, события `OnUsed` (сервер), `OnCountedChanged`, `OnTileStateChanged`. `ALevelMechanism`:
   события `OnPoweringChanged`, `OnTileStateChanged`; элемент кладёт `InsertElement`.
+- `ALevelCover`: `FitWall` ставит меш на место стенки, команда `Break`, события `OnShapeChanged`, `OnBroken`; `GetFootprints` — стенки сверху.
+  `ALevelShopOffer`: события `OnSold`, `OnTileStateChanged`; `SetOffer` до `FinishSpawning`.
 - `ULevelTilePartsLibrary::ShowParts` (узел `Show Parts`) — показать или убрать всё, что висит под компонентом, вместе с коллизией.
 - `ULevelTilePartsLibrary::ShowMaterial` (узел `Show Material`) — материал в цветах темы уровня; в C++ то же делает `FLevelThemeColors::ApplyTo`.
 - `LevelObjectLamps` — ряды ламп блюпринта: `ShowState` (своё состояние), `FollowSources` (питание), `GetStateRows`, `GetPowerRows`.

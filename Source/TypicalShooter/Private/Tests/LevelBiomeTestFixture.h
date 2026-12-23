@@ -51,11 +51,6 @@ namespace LevelBiomeTest
 	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a static mesh actor. */
 	inline TSoftClassPtr<AActor> GetPlainPrefab(const ELevelTileRole Role)
 	{
-		if (Role == ELevelTileRole::Door)
-		{
-			// Its blueprint is what opens it.
-			return TSoftClassPtr<AActor>(TileTestContent::GetPrefab(Role));
-		}
 		if (Role == ELevelTileRole::SpawnPoint)
 		{
 			return TSoftClassPtr<AActor>(ALevelTileTestSpawnHatch::StaticClass());
@@ -65,7 +60,13 @@ namespace LevelBiomeTest
 			return TSoftClassPtr<AActor>(ALevelTileTestRewardPodium::StaticClass());
 		}
 		UClass* Class = LevelTiles::GetPrefabClass(Role);
-		return TSoftClassPtr<AActor>(Class == ALevelTilePrefabActor::StaticClass() ? AStaticMeshActor::StaticClass() : Class);
+		if (Class == ALevelTilePrefabActor::StaticClass())
+		{
+			return TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass());
+		}
+		// The look and behaviour of a door, a cover, an offer... are its blueprint's.
+		UClass* Grey = TileTestContent::GetPrefab(Role);
+		return TSoftClassPtr<AActor>(Grey ? Grey : Class);
 	}
 
 	inline ULevelSlotObject* MakeSlotObject(const ELevelSlotKind Kind, UClass* Prefab = nullptr)
