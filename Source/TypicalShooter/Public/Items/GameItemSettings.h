@@ -18,7 +18,7 @@ class TYPICALSHOOTER_API UGameItemSettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
-	virtual FName GetCategoryName() const override { return TEXT("Game"); }
+	virtual FName GetCategoryName() const override { return GetClass()->ClassConfigName; }
 
 	/** A charged battery: a mechanism's element, sold at the shop. */
 	UPROPERTY(Config, EditAnywhere, Category = "Power")

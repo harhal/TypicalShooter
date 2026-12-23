@@ -16,19 +16,19 @@ struct TYPICALSHOOTER_API FEnemyCoverSpotSettings
 
 	/** Distance of a spot from the cover's face (room for the capsule). */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", Units = "cm"))
-	float StandOff = 60.f;
+	float StandOff = 0.f;
 
 	/** Spots along a half slab at least this far apart. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "10", Units = "cm"))
-	float SpotSpacing = 120.f;
+	float SpotSpacing = 0.f;
 
 	/** A peek point beside a full cover lies this far past its edge. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", Units = "cm"))
-	float PeekStep = 70.f;
+	float PeekStep = 0.f;
 
 	/** Walking to a cover spot or peek point ends this close to it (a stand point allows much more). */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "5", Units = "cm"))
-	float AcceptanceRadius = 25.f;
+	float AcceptanceRadius = 0.f;
 };
 
 /** Shape of a cover: transform on its floor; a slab is Thickness along local X and Length along local Y; a corner's two
@@ -40,9 +40,9 @@ struct FEnemyCoverShape
 	bool bCorner = false;
 	/** Half height: hide crouching, shoot standing. */
 	bool bLow = false;
-	float Thickness = 40.f;
-	float Length = 250.f;
-	float PillarSize = 160.f;
+	float Thickness = 0.f;
+	float Length = 0.f;
+	float PillarSize = 0.f;
 };
 
 struct FEnemyCoverSpot

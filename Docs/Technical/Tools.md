@@ -24,7 +24,7 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 | `TypicalShooter.BalanceLab` | открывает лабораторию баланса (редактор) |
 
 ## Настройки проекта
-Project Settings → Game, хранятся в `Config/DefaultGame.ini`: Enemy Coordination, Enemy Level, Game Items, Game Loop,
+Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Difficulty Level, Enemy Coordination, Enemy Level, Game Items, Game Loop,
 HUD Style, Level Generation, Loot.
 
 ## Командная строка

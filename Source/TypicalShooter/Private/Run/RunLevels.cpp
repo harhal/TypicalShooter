@@ -1,5 +1,6 @@
 #include "Run/RunLevels.h"
 
+#include "Difficulty/DifficultyLevelSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "Loot/LootRandom.h"
 #include "Run/RunDefinition.h"
@@ -58,9 +59,9 @@ TArray<FString> RunLevels::Validate(const URunDefinition& Run)
 		{
 			Problems.Add(FString::Printf(TEXT("Level %d has no biome with a positive weight"), Index + 1));
 		}
-		if (Level.Level < MinLevel || Level.Level > MaxLevel)
+		if (Level.Level != DifficultyLevel::Clamp(Level.Level))
 		{
-			Problems.Add(FString::Printf(TEXT("Level %d: level %d is out of %d-%d"), Index + 1, Level.Level, MinLevel, MaxLevel));
+			Problems.Add(FString::Printf(TEXT("Level %d: level %d is out of %d-%d"), Index + 1, Level.Level, 1, DifficultyLevel::GetMax()));
 		}
 		if (!Level.LayoutProfile)
 		{

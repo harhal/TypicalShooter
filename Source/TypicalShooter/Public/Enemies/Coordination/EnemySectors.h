@@ -15,15 +15,15 @@ struct TYPICALSHOOTER_API FEnemySectorSettings
 
 	/** Flankers stand further than this from the target's horizontal view direction. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sectors", meta = (ClampMin = "0", ClampMax = "180"))
-	float FlankViewHalfAngle = 60.f;
+	float FlankViewHalfAngle = 0.f;
 
 	/** Flank sectors follow the target's view only after it turned this far since the last time (hysteresis). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sectors", meta = (ClampMin = "0", ClampMax = "180"))
-	float FlankReaimDegrees = 30.f;
+	float FlankReaimDegrees = 0.f;
 
 	/** Stand points of neighbouring sectors keep at least this far apart, while the sectors are wide enough. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sectors", meta = (ClampMin = "0", Units = "cm"))
-	float MinSeparation = 250.f;
+	float MinSeparation = 0.f;
 };
 
 struct FEnemySectorMember
@@ -38,7 +38,7 @@ struct FEnemySectorQuery
 	TArray<FEnemySectorMember> Members;
 	/** Horizontal view yaw of the target the flank sectors are based on. */
 	float ViewYaw = 0.f;
-	float FlankViewHalfAngle = 60.f;
+	float FlankViewHalfAngle = 0.f;
 };
 
 namespace EnemySectors

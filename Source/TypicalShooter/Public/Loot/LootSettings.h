@@ -13,16 +13,9 @@ class TYPICALSHOOTER_API ULootSettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
-	static constexpr int32 MinLevel = 1;
-	static constexpr int32 MaxLevel = 100;
+	virtual FName GetCategoryName() const override { return GetClass()->ClassConfigName; }
 
-	ULootSettings();
-
-	virtual FName GetCategoryName() const override { return TEXT("Game"); }
-
-	static int32 ClampLevel(int32 Level);
-
-	/** Multiplier for ranges that scale with level; the level is clamped to [MinLevel, MaxLevel]. */
+	/** Multiplier for ranges that scale with level; the level is clamped to the scale (DifficultyLevel::Clamp). */
 	float GetLevelMultiplier(int32 Level) const;
 
 	/** X = loot level, Y = multiplier. Empty curve = 1. */

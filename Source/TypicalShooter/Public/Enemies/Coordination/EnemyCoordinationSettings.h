@@ -15,21 +15,51 @@
 #include "Enemies/Tactics/EnemyThreat.h"
 #include "EnemyCoordinationSettings.generated.h"
 
+/** Looks of the coordination debug drawing (TypicalShooter.Enemies.Debug.Coordination 1). */
+USTRUCT()
+struct TYPICALSHOOTER_API FEnemyCoordinationDebugSettings
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category = "Debug", meta = (ClampMin = "0", Units = "cm"))
+	float ViewConeLength = 0.f;
+
+	UPROPERTY(EditAnywhere, Category = "Debug", meta = (ClampMin = "0"))
+	float StandPointLineThickness = 0.f;
+
+	UPROPERTY(EditAnywhere, Category = "Debug", meta = (ClampMin = "0", Units = "cm"))
+	float WaypointRadius = 0.f;
+
+	UPROPERTY(EditAnywhere, Category = "Debug", meta = (ClampMin = "0"))
+	int32 WaypointSegments = 0;
+
+	/** Above the enemy's centre. */
+	UPROPERTY(EditAnywhere, Category = "Debug", meta = (ClampMin = "0", Units = "cm"))
+	float LabelHeight = 0.f;
+
+	/** {0} = role, {1} = tactical state. */
+	UPROPERTY(EditAnywhere, Category = "Debug")
+	FString LabelFormat;
+
+	/** The same for an enemy with an attack token. */
+	UPROPERTY(EditAnywhere, Category = "Debug")
+	FString TokenLabelFormat;
+};
+
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Enemy Coordination"))
 class TYPICALSHOOTER_API UEnemyCoordinationSettings : public UDeveloperSettings
 {
 	GENERATED_BODY()
 
 public:
-	virtual FName GetCategoryName() const override { return TEXT("Game"); }
+	virtual FName GetCategoryName() const override { return GetClass()->ClassConfigName; }
 
-	/** Attack tokens for a group of GroupSize enemies. */
-	/** Bonus: extra tokens by the group's level (UEnemyLevelSettings::GetTokenBonus). */
+	/** Attack tokens for a group of GroupSize enemies. Bonus: extra tokens by the group's level (UEnemyLevelSettings::GetTokenBonus). */
 	int32 GetTokenCount(int32 GroupSize, int32 Bonus = 0) const;
 
 	/** Groups are recomputed this often (and at once on register / death / target change). */
 	UPROPERTY(Config, EditAnywhere, Category = "Groups", meta = (ClampMin = "0.05", Units = "s"))
-	float UpdateInterval = 0.5f;
+	float UpdateInterval = 0.f;
 
 	/** How many enemies of one target group may attack at once. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tokens", meta = (ShowOnlyInnerProperties))
@@ -66,4 +96,7 @@ public:
 	/** Wounded enemies retreat (enemy tactics R4). */
 	UPROPERTY(Config, EditAnywhere, Category = "Tactics", meta = (ShowOnlyInnerProperties))
 	FEnemyThreatSettings Threat;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Debug", meta = (ShowOnlyInnerProperties))
+	FEnemyCoordinationDebugSettings Debug;
 };

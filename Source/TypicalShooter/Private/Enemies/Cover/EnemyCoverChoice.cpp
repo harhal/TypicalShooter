@@ -35,7 +35,7 @@ namespace EnemyCoverChoice::Private
 	}
 
 	/** Onto the navmesh with a path from the enemy; any point when there is no navigation data (tests). */
-	bool ReachOnNavmesh(UWorld& World, FEnemyCoverSpot& Spot, const FEnemyCoverRequest& Request)
+	bool ReachOnNavmesh(UWorld& World, FEnemyCoverSpot& Spot, const FEnemyCoverRequest& Request, const FEnemyCoverScoreSettings& Settings)
 	{
 		UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(&World);
 		ANavigationData* Data = Nav ? Nav->GetDefaultNavDataInstance() : nullptr;
@@ -44,13 +44,12 @@ namespace EnemyCoverChoice::Private
 			return true;
 		}
 		FNavLocation Projected;
-		if (!Nav->ProjectPointToNavigation(Spot.Location, Projected, FVector(50.f, 50.f, 300.f)))
+		if (!Nav->ProjectPointToNavigation(Spot.Location, Projected, Settings.SpotNavExtent))
 		{
 			return false;
 		}
-		// The enemy's own location is its capsule centre (or in the air after a spawn): onto the navmesh too.
 		FNavLocation Start;
-		if (!Nav->ProjectPointToNavigation(Request.Self, Start, FVector(100.f, 100.f, 500.f)))
+		if (!Nav->ProjectPointToNavigation(Request.Self, Start, Settings.SelfNavExtent))
 		{
 			return false;
 		}
@@ -93,7 +92,7 @@ TOptional<float> EnemyCoverChoice::Score(const FEnemyCoverSpot& Spot, const FEne
 	const float OffSector = Request.SectorYaw.IsSet()
 		? FMath::Abs(FMath::FindDeltaAngleDegrees(*Request.SectorYaw, Private::YawAround(Request.Target, Spot.Location))) : 0.f;
 	const float Walk = FVector::Dist2D(Request.Self, Spot.Location);
-	return Settings.SectorWeight * OffSector / 180.f + Settings.TravelWeight * Walk / 1000.f
+	return Settings.SectorWeight * OffSector / 180.f + Settings.TravelWeight * Walk / FMath::Max(Settings.TravelDistance, 1.f)
 		- (bPeekSeesTarget ? Settings.PeekSightBonus : 0.f);
 }
 
@@ -141,7 +140,7 @@ TOptional<FEnemyCoverCandidate> EnemyCoverChoice::FindBest(UWorld& World, const 
 				*Candidate.Spot.Location.ToCompactString(), *Request.TargetEyes.ToCompactString());
 			return false;
 		}
-		if (!Private::ReachOnNavmesh(World, Candidate.Spot, Request))
+		if (!Private::ReachOnNavmesh(World, Candidate.Spot, Request, Settings))
 		{
 			UE_LOG(LogTypicalShooter, VeryVerbose, TEXT("%s: cover spot %s not reachable"), *GetNameSafe(Requester),
 				*Candidate.Spot.Location.ToCompactString());

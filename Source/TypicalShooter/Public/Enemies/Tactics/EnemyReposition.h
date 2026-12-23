@@ -39,15 +39,15 @@ struct TYPICALSHOOTER_API FEnemyRepositionSettings
 
 	/** A reached stand point is held at least this long, unless an urgent reason comes. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Reposition", meta = (ClampMin = "0", Units = "s"))
-	float MinHoldTime = 3.f;
+	float MinHoldTime = 0.f;
 
 	/** The target out of sight this long is a reason to move. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Reposition", meta = (ClampMin = "0", Units = "s"))
-	float LostSightTime = 1.5f;
+	float LostSightTime = 0.f;
 
 	/** The stand point may lie this far outside the band before it counts as out of band. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Reposition", meta = (ClampMin = "0", Units = "cm"))
-	float BandTolerance = 150.f;
+	float BandTolerance = 0.f;
 };
 
 struct FEnemyRepositionInput

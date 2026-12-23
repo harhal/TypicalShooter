@@ -9,8 +9,8 @@
 /** World placement of a hex grid: tile size and height step, cm. Hex faces map to yaw 60 * face index. */
 struct TYPICALSHOOTER_API FLevelGeometry
 {
-	float TileSize = 800.f;
-	float HeightStep = 200.f;
+	float TileSize = 0.f;
+	float HeightStep = 0.f;
 
 	/** Centre of Tile's floor at a height level. */
 	FVector GetTileLocation(const FHhAxialCoord& Tile, int32 Level) const;

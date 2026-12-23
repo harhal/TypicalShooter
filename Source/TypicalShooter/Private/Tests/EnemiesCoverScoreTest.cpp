@@ -21,7 +21,11 @@ namespace EnemiesCoverScoreTest
 		S.ProtectAngle = 60.f;
 		S.SectorWeight = 1.f;
 		S.TravelWeight = 1.f;
+		S.TravelDistance = 1000.f;
 		S.PeekSightBonus = 0.5f;
+		S.HiddenEyeHeightLow = 70.f;
+		S.HiddenEyeHeightHigh = 150.f;
+		S.PeekEyeHeight = 150.f;
 		return S;
 	}
 

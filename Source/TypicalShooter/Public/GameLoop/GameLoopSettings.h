@@ -12,7 +12,7 @@ class TYPICALSHOOTER_API UGameLoopSettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
-	virtual FName GetCategoryName() const override { return TEXT("Game"); }
+	virtual FName GetCategoryName() const override { return GetClass()->ClassConfigName; }
 
 	/** Where a run's end brings the players (GameLoop R14, R15). Unset: a won run starts a new one in place. */
 	UPROPERTY(Config, EditAnywhere, Category = "Lobby", meta = (AllowedClasses = "/Script/Engine.World"))
@@ -20,7 +20,7 @@ public:
 
 	/** Seconds the run's end screen shows before the players go to the lobby. */
 	UPROPERTY(Config, EditAnywhere, Category = "Run End", meta = (ClampMin = 0, Units = "s"))
-	float RunEndDelay = 5.f;
+	float RunEndDelay = 0.f;
 
 	/** Travel URL of the lobby: its package name; empty when LobbyMap is unset. */
 	FString GetLobbyURL() const;

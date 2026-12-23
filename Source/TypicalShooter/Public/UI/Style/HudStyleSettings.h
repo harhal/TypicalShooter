@@ -38,11 +38,11 @@ struct FHudFontRole
 	GENERATED_BODY()
 
 	UPROPERTY(Config, EditAnywhere, Category = "Font", meta = (ClampMin = "1"))
-	float Size = 16.f;
+	float Size = 0.f;
 
 	/** Typeface name in the composite font ("Regular", "Bold", ...). */
 	UPROPERTY(Config, EditAnywhere, Category = "Font")
-	FName Typeface = TEXT("Regular");
+	FName Typeface;
 };
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "HUD Style"))
@@ -51,25 +51,23 @@ class TYPICALSHOOTER_API UHudStyleSettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
-	UHudStyleSettings();
-
-	virtual FName GetCategoryName() const override { return TEXT("Game"); }
+	virtual FName GetCategoryName() const override { return GetClass()->ClassConfigName; }
 
 	FLinearColor GetColor(EHudColor Color) const;
 	const FHudFontRole& GetFontRole(EHudFont Role) const;
 
-	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Panel;
-	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Frame;
-	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Text;
-	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor TextDim;
-	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Player;
-	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Interactive;
-	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Danger;
-	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Hell;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Panel = FLinearColor::Black;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Frame = FLinearColor::Black;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Text = FLinearColor::Black;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor TextDim = FLinearColor::Black;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Player = FLinearColor::Black;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Interactive = FLinearColor::Black;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Danger = FLinearColor::Black;
+	UPROPERTY(Config, EditAnywhere, Category = "Palette") FLinearColor Hell = FLinearColor::Black;
 
 	/** Health at or below this fraction of max is shown in the danger colour. */
 	UPROPERTY(Config, EditAnywhere, Category = "Thresholds", meta = (ClampMin = "0", ClampMax = "1"))
-	float LowHealthFraction = 0.3f;
+	float LowHealthFraction = 0.f;
 
 	/** Greyscale pixel frame (UTexture2D, 9-slice), tinted per use with a palette colour (HudStyle::FrameBrush). */
 	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (AllowedClasses = "/Script/Engine.Texture2D"))
@@ -81,14 +79,14 @@ public:
 
 	/** Frame texture side and its 9-slice margin, texture pixels. */
 	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (ClampMin = "1"))
-	int32 FrameSize = 12;
+	int32 FrameSize = 0;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (ClampMin = "0"))
-	int32 FrameSlice = 4;
+	int32 FrameSlice = 0;
 
 	/** Screen pixels per frame texture pixel. */
 	UPROPERTY(Config, EditAnywhere, Category = "Frame", meta = (ClampMin = "1"))
-	int32 FrameScale = 2;
+	int32 FrameScale = 0;
 
 	/** Pixel font (UFont). Unset or not loadable = the engine default font. */
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts", meta = (AllowedClasses = "/Script/Engine.Font"))
@@ -97,7 +95,7 @@ public:
 	/** Font size at which a pixel of the font is one screen pixel (at 1080p). Role sizes are multiples of it, so that all
 	 *  strokes are equally thick. */
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts", meta = (ClampMin = "0.1"))
-	float FontGridSize = 9.375f;
+	float FontGridSize = 0.f;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Tiny;
 	UPROPERTY(Config, EditAnywhere, Category = "Fonts") FHudFontRole Small;

@@ -1,5 +1,6 @@
 #include "Enemies/EnemyCharacter.h"
 
+#include "Difficulty/DifficultyLevelSettings.h"
 #include "TS_GAS.h"
 #include "Animation/CharacterActionAnimComponent.h"
 #include "Animation/DeathRagdollComponent.h"
@@ -80,7 +81,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 
 void AEnemyCharacter::SetEnemyLevel(const int32 Level)
 {
-	EnemyLevel = UEnemyLevelSettings::ClampLevel(Level);
+	EnemyLevel = DifficultyLevel::Clamp(Level);
 }
 
 void AEnemyCharacter::SetHasTarget(const bool bHasTarget)

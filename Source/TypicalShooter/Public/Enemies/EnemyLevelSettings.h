@@ -15,14 +15,7 @@ class TYPICALSHOOTER_API UEnemyLevelSettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
-	static constexpr int32 MinLevel = 1;
-	static constexpr int32 MaxLevel = 100;
-
-	UEnemyLevelSettings();
-
-	virtual FName GetCategoryName() const override { return TEXT("Game"); }
-
-	static int32 ClampLevel(int32 Level);
+	virtual FName GetCategoryName() const override { return GetClass()->ClassConfigName; }
 
 	float GetHealthMultiplier(int32 Level) const;
 	float GetDamageMultiplier(int32 Level) const;

@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Loot/LootRange.h"
+#include "Difficulty/DifficultyLevelSettings.h"
 #include "Loot/LootSettings.h"
 
 namespace LootRangeTest
@@ -86,13 +87,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLootSettingsLevelMultiplierTest, "TypicalShoot
 bool FLootSettingsLevelMultiplierTest::RunTest(const FString& Parameters)
 {
 	const ULootSettings* Settings = GetDefault<ULootSettings>();
-	TestEqual(TEXT("Level is clamped from below"), ULootSettings::ClampLevel(0), 1);
-	TestEqual(TEXT("Level is clamped from above"), ULootSettings::ClampLevel(150), 100);
-	TestEqual(TEXT("Level inside the range is kept"), ULootSettings::ClampLevel(42), 42);
-	TestEqual(TEXT("Default multiplier at level 1"), Settings->GetLevelMultiplier(1), 1.f, 0.001f);
-	TestEqual(TEXT("Default multiplier at level 100"), Settings->GetLevelMultiplier(100), 5.95f, 0.001f);
-	TestEqual(TEXT("Default multiplier grows 5% per level"), Settings->GetLevelMultiplier(21), 2.f, 0.001f);
-	TestEqual(TEXT("Multiplier uses the clamped level"), Settings->GetLevelMultiplier(500), 5.95f, 0.001f);
+	const int32 Max = DifficultyLevel::GetMax();
+	TestTrue(TEXT("The scale has levels"), Max > 1);
+	TestEqual(TEXT("Level is clamped from below"), DifficultyLevel::Clamp(0), 1);
+	TestEqual(TEXT("Level is clamped from above"), DifficultyLevel::Clamp(Max + 50), Max);
+	TestEqual(TEXT("Level inside the range is kept"), DifficultyLevel::Clamp(Max / 2), Max / 2);
+	TestEqual(TEXT("Loot starts unscaled"), Settings->GetLevelMultiplier(1), 1.f, 0.001f);
+	TestTrue(TEXT("Loot grows with the level"), Settings->GetLevelMultiplier(Max / 2) > 1.f && Settings->GetLevelMultiplier(Max) > Settings->GetLevelMultiplier(Max / 2));
+	TestEqual(TEXT("Multiplier uses the clamped level"), Settings->GetLevelMultiplier(Max + 400), Settings->GetLevelMultiplier(Max), 0.001f);
 
 	ULootSettings* Empty = NewObject<ULootSettings>();
 	Empty->LevelMultiplier.GetRichCurve()->Reset();

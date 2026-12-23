@@ -24,13 +24,13 @@ struct TYPICALSHOOTER_API FEnemyRoleWeights
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Roles", meta = (ClampMin = "0"))
-	float Pressure = 2.f;
+	float Pressure = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Roles", meta = (ClampMin = "0"))
-	float Flank = 1.f;
+	float Flank = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Roles", meta = (ClampMin = "0"))
-	float Cover = 1.f;
+	float Cover = 0.f;
 
 	float Get(EEnemyRole Role) const;
 };

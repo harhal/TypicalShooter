@@ -12,13 +12,13 @@ struct TYPICALSHOOTER_API FEnemyTokenCountSettings
 
 	/** Share of the group that may attack at once (rounded). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tokens", meta = (ClampMin = "0", ClampMax = "1"))
-	float TokenFraction = 0.4f;
+	float TokenFraction = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tokens", meta = (ClampMin = "0"))
-	int32 MinTokens = 1;
+	int32 MinTokens = 0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tokens", meta = (ClampMin = "0"))
-	int32 MaxTokens = 3;
+	int32 MaxTokens = 0;
 };
 
 namespace EnemyCoordination

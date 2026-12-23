@@ -16,7 +16,8 @@ namespace CodeConstantsScanPrivate
 			TEXT("TAutoConsoleVariable"), TEXT("FAutoConsoleVariable"), TEXT("FAutoConsoleVariableRef"), TEXT("FAutoConsoleCommand"),
 			TEXT("FAutoConsoleCommandWithWorld"), TEXT("FAutoConsoleCommandWithWorldAndArgs"),
 			TEXT("UE_LOG"), TEXT("UE_LOGFMT"), TEXT("UE_CLOG"), TEXT("UE_VLOG"), TEXT("static_assert"), TEXT("checkf"), TEXT("check"), TEXT("verify"),
-			TEXT("verifyf"), TEXT("ensure"), TEXT("ensureMsgf"), TEXT("ensureAlways"), TEXT("ensureAlwaysMsgf")};
+			TEXT("verifyf"), TEXT("ensure"), TEXT("ensureMsgf"), TEXT("ensureAlways"), TEXT("ensureAlwaysMsgf"),
+			TEXT("AddError"), TEXT("AddWarning")}; // of FDataValidationContext
 		return Names.Contains(Name);
 	}
 

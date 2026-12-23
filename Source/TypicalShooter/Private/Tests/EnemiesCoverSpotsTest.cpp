@@ -162,13 +162,13 @@ bool FEnemiesCoverSpotsFromActorTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A lowered half cover is low"), Shape.bLow);
 	TestFalse(TEXT("Not a pillar"), Shape.bPillar);
 	TestEqual(TEXT("Length from the actor"), Shape.Length, Cover->Length);
-	TestTrue(TEXT("Spots of a standing cover"), EnemyCoverSpots::FromCover(*Cover, FEnemyCoverSpotSettings()).Num() > 0);
+	TestTrue(TEXT("Spots of a standing cover"), EnemyCoverSpots::FromCover(*Cover, EnemiesCoverSpotsTest::Settings()).Num() > 0);
 
 	FShotDamage Damage;
 	Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 1000.f);
 	Cover->GetDamageReceiver()->ReceiveShotDamage(Damage, FHitResult());
 	TestTrue(TEXT("Broken"), Cover->IsBroken());
-	TestEqual(TEXT("A broken cover gives no spots"), EnemyCoverSpots::FromCover(*Cover, FEnemyCoverSpotSettings()).Num(), 0);
+	TestEqual(TEXT("A broken cover gives no spots"), EnemyCoverSpots::FromCover(*Cover, EnemiesCoverSpotsTest::Settings()).Num(), 0);
 	return true;
 }
 

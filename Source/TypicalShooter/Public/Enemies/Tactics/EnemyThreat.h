@@ -14,19 +14,19 @@ struct TYPICALSHOOTER_API FEnemyThreatSettings
 
 	/** Below this share of max health an enemy that can retreat does (AEnemyCharacter::bCanRetreat). */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Threat", meta = (ClampMin = "0", ClampMax = "1"))
-	float RetreatHealthFraction = 0.3f;
+	float RetreatHealthFraction = 0.f;
 
 	/** A retreating enemy stands in this far share of its role band. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Threat", meta = (ClampMin = "0.05", ClampMax = "1"))
-	float RetreatBandShare = 0.25f;
+	float RetreatBandShare = 0.f;
 
 	/** Hit within this time: under fire (R4). */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Threat", meta = (ClampMin = "0", Units = "s"))
-	float UnderFireTime = 2.f;
+	float UnderFireTime = 0.f;
 
 	/** A hidden enemy the target sees this long has its cover flanked (R11). */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Threat", meta = (ClampMin = "0", Units = "s"))
-	float FlankedTime = 1.f;
+	float FlankedTime = 0.f;
 };
 
 namespace EnemyThreat
