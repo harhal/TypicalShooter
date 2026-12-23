@@ -7,7 +7,7 @@
 
 #include "RunContentTestFixture.h"
 #include "ShootingTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyBox.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
@@ -34,7 +34,7 @@ bool FLevelTilesRewardPointContentTest::RunTest(const FString& Parameters)
 	for (UClass* Prefab : Prefabs)
 	{
 		const FString Name = Prefab->GetName();
-		TestFalse(Name + TEXT(" is put together in the blueprint"), Prefab->IsChildOf<ALevelGreyBox>());
+		TestTrue(Name + TEXT(" is put together in the blueprint"), TileTestContent::IsPutTogetherInBlueprint(*Fixture.World, Prefab));
 		// The builder reads the points from the class, without an actor.
 		const TArray<FTransform> Points = LevelTilePoints::Collect(Prefab).Rewards;
 		if (!TestTrue(Name + TEXT(" has one reward point in its cell"), IsInCell(Points)))
@@ -63,7 +63,7 @@ bool FLevelTilesSpawnPointContentTest::RunTest(const FString& Parameters)
 	for (UClass* Prefab : Prefabs)
 	{
 		const FString Name = Prefab->GetName();
-		TestFalse(Name + TEXT(" is put together in the blueprint"), Prefab->IsChildOf<ALevelGreyBox>());
+		TestTrue(Name + TEXT(" is put together in the blueprint"), TileTestContent::IsPutTogetherInBlueprint(*Fixture.World, Prefab));
 		const TArray<FTransform> Points = LevelTilePoints::Collect(Prefab).Spawns;
 		if (!TestTrue(Name + TEXT(" has one spawn point in its cell"), IsInCell(Points)))
 		{

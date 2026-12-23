@@ -5,11 +5,30 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CoreMinimal.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/World.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 namespace TileTestContent
 {
+	/** Prefab has meshes and all of them are components of its blueprint: none is made by code. */
+	inline bool IsPutTogetherInBlueprint(UWorld& World, UClass* Prefab)
+	{
+		AActor* Actor = Prefab ? World.SpawnActor<AActor>(Prefab, FTransform::Identity) : nullptr;
+		if (!Actor)
+		{
+			return false;
+		}
+		TInlineComponentArray<UStaticMeshComponent*> Meshes(Actor);
+		const bool bBlueprint = !Meshes.IsEmpty() && !Meshes.ContainsByPredicate([](const UStaticMeshComponent* Mesh)
+		{
+			return Mesh->CreationMethod != EComponentCreationMethod::SimpleConstructionScript;
+		});
+		Actor->Destroy();
+		return bBlueprint;
+	}
+
 	inline UClass* GetPrefab(const ELevelTileRole Role)
 	{
 		const ULevelTileSet* Set = GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous();

@@ -7,7 +7,8 @@
 
 #include "RunContentTestFixture.h"
 #include "ShootingTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyBox.h"
+#include "TileTestContent.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 
 namespace LevelTilesWallContentTest
@@ -36,7 +37,7 @@ namespace LevelTilesWallContentTest
 
 	ALevelTilePrefabActor* Spawn(FAutomationTestBase& Test, UWorld& World, UClass* Prefab)
 	{
-		Test.TestFalse(Prefab->GetName() + TEXT(" is put together in the blueprint"), Prefab->IsChildOf<ALevelGreyBox>());
+		Test.TestTrue(Prefab->GetName() + TEXT(" is put together in the blueprint"), TileTestContent::IsPutTogetherInBlueprint(World, Prefab));
 		ALevelTilePrefabActor* Actor = World.SpawnActor<ALevelTilePrefabActor>(Prefab, FTransform::Identity);
 		Test.TestNotNull(Prefab->GetName() + TEXT(" is a tile prefab"), Actor);
 		return Actor;

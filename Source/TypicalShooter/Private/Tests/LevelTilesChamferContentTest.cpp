@@ -8,7 +8,7 @@
 #include "RunContentTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Hex/HexFaces.h"
-#include "LevelGen/GreyBox/LevelGreyBox.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelSlots.h"
 
@@ -62,7 +62,7 @@ bool FLevelTilesChamferContentTest::RunTest(const FString& Parameters)
 	const double Overlap = 15.0;
 	for (UClass* Prefab : Prefabs)
 	{
-		TestFalse(Prefab->GetName() + TEXT(" is put together in the blueprint"), Prefab->IsChildOf<ALevelGreyBox>());
+		TestTrue(Prefab->GetName() + TEXT(" is put together in the blueprint"), TileTestContent::IsPutTogetherInBlueprint(*Fixture.World, Prefab));
 		for (const FLevelChamfer& Chamfer : Lengths)
 		{
 			for (const int32 Layers : {1, 2})

@@ -9,7 +9,8 @@
 #include "ShootingTestFixture.h"
 #include "Components/StaticMeshComponent.h"
 #include "Hex/HexFaces.h"
-#include "LevelGen/GreyBox/LevelGreyBox.h"
+#include "TileTestContent.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "Shooting/ShotProjectile.h"
@@ -81,7 +82,7 @@ bool FLevelTilesFloorContentTest::RunTest(const FString& Parameters)
 	for (UClass* Prefab : Prefabs)
 	{
 		const FString Name = Prefab->GetName();
-		TestFalse(Name + TEXT(" is put together in the blueprint"), Prefab->IsChildOf<ALevelGreyBox>());
+		TestTrue(Name + TEXT(" is put together in the blueprint"), TileTestContent::IsPutTogetherInBlueprint(*Fixture.World, Prefab));
 		ALevelTilePrefabActor* Floor = Fixture.World->SpawnActor<ALevelTilePrefabActor>(Prefab, FTransform::Identity);
 		if (!TestNotNull(Name + TEXT(" is a tile prefab"), Floor))
 		{

@@ -7,7 +7,7 @@
 
 #include "RunContentTestFixture.h"
 #include "ShootingTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyBox.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 
 namespace LevelTilesRampContentTest
@@ -37,7 +37,7 @@ bool FLevelTilesRampContentTest::RunTest(const FString& Parameters)
 	for (UClass* Prefab : Prefabs)
 	{
 		const FString Name = Prefab->GetName();
-		TestFalse(Name + TEXT(" is put together in the blueprint"), Prefab->IsChildOf<ALevelGreyBox>());
+		TestTrue(Name + TEXT(" is put together in the blueprint"), TileTestContent::IsPutTogetherInBlueprint(*Fixture.World, Prefab));
 		AActor* Actor = Fixture.World->SpawnActor<AActor>(Prefab, FTransform::Identity);
 		// Along the middle and both sides of the face it starts from.
 		for (const double Y : {-Half / 2.0, 0.0, Half / 2.0})

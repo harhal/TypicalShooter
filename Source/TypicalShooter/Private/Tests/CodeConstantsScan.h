@@ -13,7 +13,7 @@ namespace CodeConstants
 	/** The constants of one source text the rule forbids, as written: numbers and quoted strings. */
 	TArray<FString> Find(const FString& Text);
 
-	/** Folder without its Public / Private part ("TypicalShooter/LevelGen/GreyBox") -> constants in its files, tests left out. */
+	/** Folder without its Public / Private part ("TypicalShooter/LevelGen/Rooms") -> constants in its files, tests left out. */
 	CodeStructure::FMeasures CountPerFolder(const TArray<CodeStructure::FSourceFile>& Files);
 }
 

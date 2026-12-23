@@ -392,8 +392,9 @@ feature's doc and updated as they change; finished features are merged into `mai
 - **Level generation** (`Public|Private/LevelGen/`, doc `Docs/Features/LevelGeneration.md`, archived): the stage 1 hex
   tile generator (`ALevelBuilder`, `Lvl_Generated`) was removed; level rooms + the run replace it. Shared pieces left in
   `LevelGen/`: `ALevelExit` (sign, hologram), `FLevelParams` / `FLevelBuildInfo`, `ULevelBiome`, `FLevelGeometry`
-  (cell → world), `LevelSeeds` (`MakeLevelSeed(run seed, level, exit)`, `MakeContainerSeed`), grey box actors
-  (`GreyBox/`: laser props; cores, point tiles, floors, grates, walls, railings, ramps and chamfers are put together in their blueprints), `ULevelGenSettings`. Tests
+  (cell → world), `LevelSeeds` (`MakeLevelSeed(run seed, level, exit)`, `MakeContainerSeed`), `ULevelGenSettings`;
+  the grey tiles (`BP_GreyRoom_*`: cores, point tiles, floors, grates, walls, railings, ramps, chamfers, laser props) are put together in
+  their blueprints, code makes no meshes for them. Tests
   `TypicalShooter.LevelGen.*` (exit sign / hologram, seeds, grey box pieces).
 - **Level rooms** (`Public|Private/LevelGen/Rooms/`, doc `Docs/Features/LevelRooms.md`, replaces stage 2 of level
   generation): a level is a plan of **blocks** (rooms of `ELevelRoomKind` + corridor chains) on cells `FLevelCell`

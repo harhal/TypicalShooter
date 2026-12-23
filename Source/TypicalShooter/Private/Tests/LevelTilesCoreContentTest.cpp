@@ -7,7 +7,7 @@
 
 #include "RunContentTestFixture.h"
 #include "ShootingTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyBox.h"
+#include "TileTestContent.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/Tiles/LevelSlots.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
@@ -67,7 +67,7 @@ bool FLevelTilesRoomCoreContentTest::RunTest(const FString& Parameters)
 	for (UClass* Prefab : Prefabs)
 	{
 		const FString Name = Prefab->GetName();
-		TestFalse(Name + TEXT(" is put together in the blueprint"), Prefab->IsChildOf<ALevelGreyBox>());
+		TestTrue(Name + TEXT(" is put together in the blueprint"), TileTestContent::IsPutTogetherInBlueprint(*Fixture.World, Prefab));
 		TestTrue(Name + TEXT(" is seen"), LevelTileMeasure::Measure(*Fixture.World, *Prefab).Bounds.IsValid != 0);
 		const TArray<FTransform> Rewards = LevelTilePoints::Collect(Prefab).Rewards;
 		TestFalse(Name + TEXT(" has reward points"), Rewards.IsEmpty());
@@ -91,7 +91,7 @@ bool FLevelTilesArenaCoreContentTest::RunTest(const FString& Parameters)
 	for (UClass* Prefab : Prefabs)
 	{
 		const FString Name = Prefab->GetName();
-		TestFalse(Name + TEXT(" is put together in the blueprint"), Prefab->IsChildOf<ALevelGreyBox>());
+		TestTrue(Name + TEXT(" is put together in the blueprint"), TileTestContent::IsPutTogetherInBlueprint(*Fixture.World, Prefab));
 		TestTrue(Name + TEXT(" is seen"), LevelTileMeasure::Measure(*Fixture.World, *Prefab).Bounds.IsValid != 0);
 		AActor* Core = Fixture.World->SpawnActor<AActor>(Prefab, FTransform::Identity);
 		TInlineComponentArray<ULevelRewardPointComponent*> Rewards(Core);

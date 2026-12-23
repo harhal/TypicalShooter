@@ -7,7 +7,7 @@
 
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyBox.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "ItemsContainer.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelCover.h"

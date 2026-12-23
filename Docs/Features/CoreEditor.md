@@ -187,8 +187,8 @@
 
 - **Серый контент** (итерация 14, `-run=ApplyLevelGenContent`): `FLevelGreyCoreEntry::Roles` задаёт роли клеток ядра
   каталога (`GetCells`; не указано = Solid): у ритуального зала алтарь — Solid, клетки порталов — SpawnPoint (они
-  вычитаются из числа люков стиля, R2). `DA_Structure_LaserProps` — излучатель `ALevelGreyLaserEmitter` и уловитель
-  `ALevelGreyLaserCatcher` (`LevelGreyLaserProps.h`, без поведения) друг напротив друга через Free-клетку; роль
+  вычитаются из числа люков стиля, R2). `DA_Structure_LaserProps` — излучатель `BP_GreyRoom_LaserEmitter` и уловитель
+  `BP_GreyRoom_LaserCatcher` (без поведения) друг напротив друга через Free-клетку; роль
   `Structure` попадает в сеты арен и коридора (`IsPlacedIn`; сет коридора собирается для вида `Normal`).
 
 Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
