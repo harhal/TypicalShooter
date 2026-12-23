@@ -297,7 +297,7 @@
 ## Настройка контента
 Серый контент правится руками (создан удалённым `ApplyLevelGenContent`):
 - `/Game/Levels/Prefabs/Common/Common/Common/BP_GreyRoom_*`: пол (`ALevelGreyTile` с тонкой плитой 40 см — он же потолок нижней клетки;
-  полы арен / комнаты с наградой / лифтов другими материалами), рампа (`ALevelGreyRamp`: плита на всю клетку вверх на
+  полы арен / комнаты с наградой / лифтов другими материалами), рампа (`BP_GreyRoom_Ramp`: плита на всю клетку вверх на
   `LayerHeight`), стена и стена с проёмом (`ALevelGreyEdge` высотой `LayerHeight`, проём = `ALevelDoor::Size`), полос больше нет
   (`ALevelGreyStripe` и его заготовки удалены 2026-12-15).
   Двери и механизмы — классы C++ (`ALevelDoor`, `ALevelMechanism`) без блюпринтов.

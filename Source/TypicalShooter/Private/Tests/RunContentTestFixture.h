@@ -7,10 +7,12 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "Run/RunDefinition.h"
 
 namespace RunContentTest
@@ -65,6 +67,37 @@ namespace RunContentTest
 			}
 		}
 		return Result;
+	}
+
+	inline void AddPrefabs(const ULevelTileSet* Set, const ELevelTileRole Role, TArray<UClass*>& Prefabs)
+	{
+		const FLevelTileSetRole* Group = Set ? Set->FindRole(Role) : nullptr;
+		for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
+		{
+			if (UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr)
+			{
+				Prefabs.AddUnique(Prefab);
+			}
+		}
+	}
+
+	/** Prefabs of Role in the grey template set and in every style of the run and its finale, each once. */
+	inline TArray<UClass*> GetPrefabs(const ELevelTileRole Role)
+	{
+		TArray<UClass*> Prefabs;
+		AddPrefabs(GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous(), Role, Prefabs);
+		const URunDefinition* Run = LoadRun();
+		for (const bool bFinale : {false, true})
+		{
+			for (const ULevelBiome* Biome : Run ? GetBiomes(*Run, bFinale) : TArray<const ULevelBiome*>())
+			{
+				for (const ULevelRoomStyle* Style : GetStyles(*Biome))
+				{
+					AddPrefabs(Style->TileSet, Role, Prefabs);
+				}
+			}
+		}
+		return Prefabs;
 	}
 
 	/** The folder of an asset's package ("" for none). */

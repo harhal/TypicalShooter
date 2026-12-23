@@ -84,7 +84,7 @@ namespace CodeStructureKnown
 			{TEXT("TypicalShooter/Interaction"), 10},
 			{TEXT("TypicalShooter/Items"), 1},
 			{TEXT("TypicalShooter/LevelGen"), 67},
-			{TEXT("TypicalShooter/LevelGen/GreyBox"), 140},
+			{TEXT("TypicalShooter/LevelGen/GreyBox"), 139},
 			{TEXT("TypicalShooter/LevelGen/Rooms"), 260},
 			{TEXT("TypicalShooter/LevelGen/Rooms/Puzzles"), 50},
 			{TEXT("TypicalShooter/LevelGen/States"), 20},

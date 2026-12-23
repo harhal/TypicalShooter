@@ -8,43 +8,15 @@
 #include "RunContentTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Hex/HexFaces.h"
-#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/GreyBox/LevelGreyBox.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelSlots.h"
-#include "LevelGen/Tiles/LevelTileSet.h"
 
 namespace LevelTilesChamferContentTest
 {
-	void AddPlainChamfers(const ULevelTileSet* Set, TArray<UClass*>& Prefabs)
-	{
-		const FLevelTileSetRole* Role = Set ? Set->FindRole(ELevelTileRole::Chamfer) : nullptr;
-		for (const FLevelTileSetEntry& Entry : Role ? Role->Entries : TArray<FLevelTileSetEntry>())
-		{
-			UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr;
-			if (Prefab && LevelSlots::Collect(Prefab).IsEmpty())
-			{
-				Prefabs.AddUnique(Prefab);
-			}
-		}
-	}
-
 	TArray<UClass*> GetPlainChamfers()
 	{
-		TArray<UClass*> Prefabs;
-		AddPlainChamfers(GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous(), Prefabs);
-		const URunDefinition* Run = RunContentTest::LoadRun();
-		for (const bool bFinale : {false, true})
-		{
-			for (const ULevelBiome* Biome : Run ? RunContentTest::GetBiomes(*Run, bFinale) : TArray<const ULevelBiome*>())
-			{
-				for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
-				{
-					AddPlainChamfers(Style->TileSet, Prefabs);
-				}
-			}
-		}
-		return Prefabs;
+		return RunContentTest::GetPrefabs(ELevelTileRole::Chamfer).FilterByPredicate([](const UClass* Prefab) { return LevelSlots::Collect(Prefab).IsEmpty(); });
 	}
 
 	/** One chamfer of each length a corridor can have. */

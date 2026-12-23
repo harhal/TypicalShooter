@@ -12,7 +12,6 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/GreyBox/LevelGreyEdge.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
-#include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
