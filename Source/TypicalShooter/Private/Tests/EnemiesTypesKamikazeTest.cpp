@@ -17,6 +17,7 @@
 #include "Shooting/HealthComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTypesKamikazeTest
 {
@@ -31,7 +32,7 @@ namespace EnemiesTypesKamikazeTest
 			EnemiesTest::SpawnFloor(F);
 			FActorSpawnParameters Params;
 			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			Drone = F.World->SpawnActor<AEnemyImpDrone>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
+			Drone = F.World->SpawnActor<ATestEnemyImpDrone>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
 			Target = F.World->SpawnActor<ACharacter>(FVector(TargetDistance, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
 			Receiver->RegisterComponent();
@@ -78,8 +79,8 @@ bool FEnemiesTypesKamikazeModesTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeDefaultsTest, "TypicalShooter.Enemies.Types.Kamikaze.Defaults", ShootingTest::Flags)
 bool FEnemiesTypesKamikazeDefaultsTest::RunTest(const FString& Parameters)
 {
-	const AEnemyImpDrone* Drone = GetDefault<AEnemyImpDrone>();
-	const AEnemyCharacter* Shooter = GetDefault<AEnemyCharacter>();
+	const AEnemyImpDrone* Drone = GetDefault<ATestEnemyImpDrone>();
+	const AEnemyCharacter* Shooter = GetDefault<ATestEnemy>();
 	TestTrue(TEXT("Pressure / Flank only"), Drone->AllowedRoles.Num() == 2 && Drone->AllowedRoles.Contains(EEnemyRole::Pressure)
 		&& Drone->AllowedRoles.Contains(EEnemyRole::Flank));
 	TestFalse(TEXT("Never retreats"), Drone->bCanRetreat);

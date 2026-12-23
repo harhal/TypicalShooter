@@ -17,6 +17,7 @@
 #include "Shooting/WeaponStats.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/PowerGridTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace BalanceLabSurvivalTest
 {
@@ -63,11 +64,11 @@ bool FBalanceLabSurvivalEnemyAttackTest::RunTest(const FString& Parameters)
 		const ShootingTest::FWorldFixture F(true);
 		EnemiesTest::SpawnFloor(F);
 		const FTransform Transform(FVector(0.f, 0.f, 100.f));
-		AEnemyCharacter* Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(), Transform);
+		AEnemyCharacter* Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(ATestEnemy::StaticClass(), Transform);
 		Enemy->SetEnemyLevel(Level);
 		Enemy->FinishSpawning(Transform);
 		const FAttackStats Expected = WeaponStats::Read(*Enemy->GetAbilitySystemComponent(), EAttackSlot::Primary);
-		const FBalanceEnemy Predicted = BalanceEnemies::Resolve(AEnemyCharacter::StaticClass(), Level);
+		const FBalanceEnemy Predicted = BalanceEnemies::Resolve(ATestEnemy::StaticClass(), Level);
 		const FString Name = FString::Printf(TEXT("Level %d: "), Level);
 		TestTrue(*(Name + TEXT("the enemy deals damage")), Expected.Damage.GetTotal() > 0.f);
 		TestEqual(*(Name + TEXT("level")), Predicted.Level, Level);

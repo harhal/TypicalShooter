@@ -27,7 +27,7 @@ struct FEnemyGroupAssignment
 {
 	EEnemyRole Role = EEnemyRole::Pressure;
 	float SectorYaw = 0.f;
-	float SectorHalfWidth = 180.f;
+	float SectorHalfWidth = 0.f;
 };
 
 class TYPICALSHOOTER_API FEnemyGroupCoordinator

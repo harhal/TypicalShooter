@@ -6,7 +6,7 @@ namespace EnemyPositioning::Private
 	FVector AwayFromTarget(const FEnemyStandQuery& Query, FRandomStream& Random)
 	{
 		const FVector Away = (Query.Self - Query.Target).GetSafeNormal2D();
-		return Away.IsNearlyZero() ? FVector(1.f, 0.f, 0.f).RotateAngleAxis(Random.FRandRange(0.f, 360.f), FVector::UpVector) : Away;
+		return Away.IsNearlyZero() ? FVector(1.f, 0.f, 0.f).RotateAngleAxis(360.f * Random.FRand(), FVector::UpVector) : Away;
 	}
 
 	/** The sector's direction when the coordinator gave one, otherwise away from the target. */
@@ -120,13 +120,23 @@ bool EnemyPositioning::ChooseReachableStandPoint(const FEnemyStandQuery& Query, 
 		return true;
 	}
 	// The preferred point first, then further and further around the target, alternating sides.
-	static constexpr float Sweep[] = { 0.f, 30.f, -30.f, 60.f, -60.f, 90.f, -90.f, 120.f, -120.f, 150.f, -150.f, 180.f };
-	for (const float Extra : Sweep)
+	const float Radius = Private::StandRadius(Query);
+	const auto Try = [&](const float Extra)
 	{
-		FVector Point = Private::PointAt(Query, Away, Turn + Extra, Private::StandRadius(Query));
-		if (Accept(Point))
+		FVector Point = Private::PointAt(Query, Away, Turn + Extra, Radius);
+		const bool bAccepted = Accept(Point);
+		OutPoint = bAccepted ? Point : OutPoint;
+		return bAccepted;
+	};
+	if (Try(0.f))
+	{
+		return true;
+	}
+	const int32 Steps = Query.SweepStepDegrees > 0.f ? FMath::FloorToInt32(UE_PI / FMath::DegreesToRadians(Query.SweepStepDegrees) + UE_KINDA_SMALL_NUMBER) : 0;
+	for (int32 Step = 1; Step <= Steps; ++Step)
+	{
+		if (Try(Step * Query.SweepStepDegrees) || Try(-Step * Query.SweepStepDegrees))
 		{
-			OutPoint = Point;
 			return true;
 		}
 	}

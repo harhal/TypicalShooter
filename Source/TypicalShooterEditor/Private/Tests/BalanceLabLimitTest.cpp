@@ -9,6 +9,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Shooting/ShootingTags.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace BalanceLabLimitTest
 {
@@ -51,7 +52,7 @@ bool FBalanceLabEncounterLimitTest::RunTest(const FString& Parameters)
 
 	FBalanceEncounter Encounter;
 	FEnemyWaveEntry& Entry = Encounter.Waves.AddDefaulted_GetRef().Enemies.AddDefaulted_GetRef();
-	Entry.EnemyClass = AEnemyCharacter::StaticClass();
+	Entry.EnemyClass = ATestEnemy::StaticClass();
 	Entry.Count = 3;
 	FBalanceSetupStats Setup;
 	FBalanceWeapon& Weapon = Setup.Weapon.Emplace();

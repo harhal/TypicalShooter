@@ -14,6 +14,7 @@
 #include "Tests/LootTestFixture.h"
 #include "Tests/StartingItemsTestContent.h"
 #include "TypicalShooterCharacter.h"
+#include "Tests/TestEnemies.h"
 
 namespace BalanceLabPresetTest
 {
@@ -101,14 +102,14 @@ bool FBalanceLabPresetFightTest::RunTest(const FString& Parameters)
 {
 	UBalancePreset* Preset = NewObject<UBalancePreset>();
 	FEnemyWaveEntry& Entry = Preset->Waves.AddDefaulted_GetRef().Enemies.AddDefaulted_GetRef();
-	Entry.EnemyClass = AEnemyCharacter::StaticClass();
+	Entry.EnemyClass = ATestEnemy::StaticClass();
 	Entry.Count = 3;
 	const FBalanceEncounter Own = Preset->MakeEncounter(20);
 	TestEqual(TEXT("The asked level"), Own.Level, 20);
 	TestTrue(TEXT("The preset's waves"), Own.Waves.Num() == 1 && Own.Waves[0].Enemies.Num() == 1 && Own.Waves[0].Enemies[0].Count == 3);
 
 	ULevelEncounter* Encounter = NewObject<ULevelEncounter>();
-	Encounter->Enemies.AddDefaulted_GetRef().EnemyClass = AEnemyCharacter::StaticClass();
+	Encounter->Enemies.AddDefaulted_GetRef().EnemyClass = ATestEnemy::StaticClass();
 	Encounter->MinWaves = 4;
 	Encounter->MaxWaves = 4;
 	Preset->Encounter = Encounter;
@@ -121,7 +122,7 @@ bool FBalanceLabPresetProblemsTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabPresetTest;
 	UBalancePreset* Preset = NewObject<UBalancePreset>();
-	Preset->Waves.AddDefaulted_GetRef().Enemies.AddDefaulted_GetRef().EnemyClass = AEnemyCharacter::StaticClass();
+	Preset->Waves.AddDefaulted_GetRef().Enemies.AddDefaulted_GetRef().EnemyClass = ATestEnemy::StaticClass();
 	Preset->Items = { FixedItem(FHhAxialCoord(0, 0)), FixedItem(FHhAxialCoord(1, 0)) };
 	TestEqual(TEXT("Nothing wrong"), Preset->FindProblems().Num(), 0);
 	Preset->Items[1].Location = FHhAxialCoord(0, 0);

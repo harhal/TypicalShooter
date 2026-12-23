@@ -18,6 +18,7 @@
 #include "LevelGen/States/TileStateInfo.h"
 #include "Items/GameItemSettings.h"
 #include "StateIndicators/StateIndicatorComponent.h"
+#include "Tests/TestEnemies.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTileStatesMechanismTest, "TypicalShooter.TileStates.Mechanism",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -48,7 +49,7 @@ bool FTileStatesMechanismTest::RunTest(const FString& Parameters)
 	Arena->Objects = {Mechanism->GetStates()};
 	FEnemyWave Wave;
 	const FVector At(0.f, 3000.f, 0.f);
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+	Wave.Enemies.Add({ATestEnemy::StaticClass(), 1});
 	Arena->StartFight({Wave}, &At);
 	TestTrue(TEXT("The fight seals it"), States.GetState() == ETileState::Sealed);
 	TestEqual(TEXT("Fight lamps"), LevelObjectLamps::GetStateRows(*Mechanism)[0]->GetState(), EStateIndicator::Fight);

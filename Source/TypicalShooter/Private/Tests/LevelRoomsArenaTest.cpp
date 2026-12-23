@@ -14,6 +14,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelDoorTestContent.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
+#include "Tests/TestEnemies.h"
 
 namespace LevelRoomsArenaTest
 {
@@ -51,7 +52,7 @@ bool FLevelRoomsArenaFightTest::RunTest(const FString& Parameters)
 	Arena->Geometry = Geometry;
 	Arena->SpawnPoints = {FTransform(Geometry.GetCellLocation(FLevelCell(0, 0, 0)))};
 	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 2});
+	Wave.Enemies.Add({ATestEnemy::StaticClass(), 2});
 	Arena->Waves = {Wave};
 	Arena->Doors = {Door};
 	Arena->RewardRoomWalls = {Wall};

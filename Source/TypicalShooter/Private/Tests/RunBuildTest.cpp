@@ -25,6 +25,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Run/RunDefinition.h"
 #include "Tests/GameLoopNoLobbyScope.h"
+#include "Tests/TestEnemies.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildFirstLevelTest, "TypicalShooter.Run.Build.FirstLevelFromRun", RunBuildTest::Flags)
 bool FRunBuildFirstLevelTest::RunTest(const FString& Parameters)
@@ -244,7 +245,7 @@ bool FRunBuildEnemyLevelTest::RunTest(const FString& Parameters)
 
 	// A fight spawns its enemies (the boss of a bonus elevator too) at the arena's level.
 	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 2});
+	Wave.Enemies.Add({ATestEnemy::StaticClass(), 2});
 	ALevelArena* Arena = Builder->GetArenas()[0];
 	TestTrue(TEXT("The fight starts"), Arena->StartFight({Wave}));
 	Fixture.Tick(Arena->FirstWaveDelay + 0.5f);
@@ -278,7 +279,7 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 		ULevelEncounter* Encounter = NewObject<ULevelEncounter>(Style);
 		Encounter->MinWaves = Encounter->MaxWaves = WaveCount;
 		FLevelEncounterEnemy& Enemy = Encounter->Enemies.AddDefaulted_GetRef();
-		Enemy.EnemyClass = AEnemyCharacter::StaticClass();
+		Enemy.EnemyClass = ATestEnemy::StaticClass();
 		Style->Encounter = Encounter;
 		return Style;
 	};

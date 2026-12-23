@@ -3,7 +3,7 @@
 Где лежит каждый ассет в `Content/`. Живой документ: обновляется в конце каждой фичи перед PR, вместе с остальной
 документацией (шаг в `.claude/skills/feature-workflow`). Фича, которая ввела раскладку, — [ContentLayout](Features/ContentLayout.md).
 
-_Сверено с контентом: 2026-12-22_
+_Сверено с контентом: 2026-12-23_
 
 ## Правило
 
@@ -54,10 +54,10 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 
 | Тип | Что |
 |-----|-----|
-| `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`; `Common/Test/Common/BP_Boss` (заглушка босса); `Finale/Boardroom/Common/BP_Boss_Finale` |
+| `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`, `BP_EnemyHazardZone` (горящий круг); `Common/Test/Common/BP_Boss` (заглушка босса); `Finale/Boardroom/Common/BP_Boss_Finale` |
 | `AI` | `Common/Common/Common/ST_Enemy` |
 | `Meshes` | модель собаки `kobo_shiba_inu` (+ скелет, физика) |
-| `Animations` | клипы собаки `kobo_shiba_inukobo_shiba_inu_rig_*` (их пути собирает `EnemyCyberDog.cpp`) |
+| `Animations` | клипы собаки `kobo_shiba_inukobo_shiba_inu_rig_*` (заданы в `BP_Enemy_CyberDog` → `Clips`) |
 | `Materials` / `Textures` | `palette321` / `palette32` (палитра собаки) |
 
 Всё — в `Common/Common/Common`, кроме боссов (см. `Blueprints`).

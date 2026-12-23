@@ -20,7 +20,6 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/LevelExit.h"
-#include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "Items/GameItemSettings.h"
@@ -33,6 +32,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
+#include "Tests/TestEnemies.h"
 
 namespace LevelRoomsBuilderTest
 {
@@ -186,7 +186,7 @@ bool FLevelRoomsRewardRoomTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	ULevelBiome* Biome = MakeBiome();
-	LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
+	LevelBiomeTest::SetOneEnemyEncounter(*Biome, ATestEnemy::StaticClass());
 	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;
@@ -267,8 +267,8 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	ULevelBiome* Biome = MakeBiome();
-	LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
-	LevelBiomeTest::GetElevatorStyle(*Biome).BossClass = AEnemyCharacter::StaticClass();
+	LevelBiomeTest::SetOneEnemyEncounter(*Biome, ATestEnemy::StaticClass());
+	LevelBiomeTest::GetElevatorStyle(*Biome).BossClass = ATestEnemy::StaticClass();
 	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 	Builder->Biome = Biome;

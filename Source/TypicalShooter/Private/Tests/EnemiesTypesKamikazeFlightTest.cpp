@@ -12,6 +12,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTypesKamikazeFlightTest
 {
@@ -57,7 +58,7 @@ namespace EnemiesTypesKamikazeFlightTest
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeFlightWeaveTest, "TypicalShooter.Enemies.Types.KamikazeFlightWeave", ShootingTest::Flags)
 bool FEnemiesTypesKamikazeFlightWeaveTest::RunTest(const FString& Parameters)
 {
-	const FImpDroneFlightSettings Settings;
+	const FImpDroneFlightSettings Settings = GetDefault<ATestEnemyImpDrone>()->Flight;
 	const EnemiesTypesKamikazeFlightTest::FTrack Track = EnemiesTypesKamikazeFlightTest::Fly(Settings, FVector(3000.f, 0.f, Settings.MinHeight), 12.f, 4.f);
 	const float Slack = 40.f;
 	TestTrue(TEXT("Stays above the corridor's floor"), Track.MinZ >= Settings.MinHeight - Slack);
@@ -74,7 +75,7 @@ bool FEnemiesTypesKamikazeFlightWeaveTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeFlightCorridorTest, "TypicalShooter.Enemies.Types.KamikazeFlightCorridor", ShootingTest::Flags)
 bool FEnemiesTypesKamikazeFlightCorridorTest::RunTest(const FString& Parameters)
 {
-	const FImpDroneFlightSettings Settings;
+	const FImpDroneFlightSettings Settings = GetDefault<ATestEnemyImpDrone>()->Flight;
 	ImpDroneFlight::FInput In;
 	In.Target = FVector(0.f, 0.f, 90.f);
 	In.FloorZ = 200.f; // a raised floor: the corridor follows it
@@ -98,12 +99,12 @@ bool FEnemiesTypesKamikazeFlightAvoidTest::RunTest(const FString& Parameters)
 {
 	const FVector WallNormal(-1.f, 0.f, 0.f); // a wall ahead along +X
 	const FVector Into(600.f, 0.f, 0.f);
-	const FVector Slid = ImpDroneFlight::Avoid(Into, WallNormal, 1.f);
+	const FVector Slid = ImpDroneFlight::Avoid(Into, WallNormal, 1.f, GetDefault<ATestEnemyImpDrone>()->Flight);
 	TestTrue(TEXT("No longer into the wall"), FVector::DotProduct(Slid, -WallNormal) <= 0.f);
 	TestTrue(TEXT("Slides along it, keeping its speed"), FMath::Abs(Slid.Y) > 0.5f * Into.Size());
-	TestTrue(TEXT("The side hint picks the way"), ImpDroneFlight::Avoid(Into, WallNormal, -1.f).Y < 0.f && Slid.Y > 0.f);
+	TestTrue(TEXT("The side hint picks the way"), ImpDroneFlight::Avoid(Into, WallNormal, -1.f, GetDefault<ATestEnemyImpDrone>()->Flight).Y < 0.f && Slid.Y > 0.f);
 	const FVector Glancing(400.f, 400.f, 0.f);
-	const FVector Kept = ImpDroneFlight::Avoid(Glancing, WallNormal, -1.f);
+	const FVector Kept = ImpDroneFlight::Avoid(Glancing, WallNormal, -1.f, GetDefault<ATestEnemyImpDrone>()->Flight);
 	TestTrue(TEXT("A glancing course keeps its own side"), Kept.Y > 0.f && FVector::DotProduct(Kept, -WallNormal) <= 0.f);
 	return true;
 }
@@ -115,7 +116,7 @@ bool FEnemiesTypesKamikazeFlightWorldTest::RunTest(const FString& Parameters)
 	EnemiesTest::SpawnFloor(F);
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	AEnemyImpDrone* Drone = F.World->SpawnActor<AEnemyImpDrone>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
+	AEnemyImpDrone* Drone = F.World->SpawnActor<ATestEnemyImpDrone>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
 	ACharacter* Target = F.World->SpawnActor<ACharacter>(FVector(2000.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 	// A tall wall half way, in the straight line: it has to go around.
 	AActor* Wall = F.World->SpawnActor<AActor>();

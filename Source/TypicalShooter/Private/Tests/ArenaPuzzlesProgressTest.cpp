@@ -20,6 +20,7 @@
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
+#include "Tests/TestEnemies.h"
 
 namespace ArenaPuzzlesProgressTest
 {
@@ -45,7 +46,7 @@ namespace ArenaPuzzlesProgressTest
 		FEnemyWave MakeWave() const
 		{
 			FEnemyWave Wave;
-			Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+			Wave.Enemies.Add({ATestEnemy::StaticClass(), 1});
 			return Wave;
 		}
 

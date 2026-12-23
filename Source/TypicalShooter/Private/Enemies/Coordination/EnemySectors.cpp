@@ -98,7 +98,7 @@ TArray<float> EnemySectors::Assign(const FEnemySectorQuery& Query)
 	if (CountOutOfView(Query, Slots) < Flankers.Num())
 	{
 		// Not enough room outside the view: put one slot right behind the target (most slots fall into the back arc).
-		Slots = MakeSlots(Query.ViewYaw + 180.f, N);
+		Slots = MakeSlots(Query.ViewYaw + SectorHalfWidth(1), N);
 	}
 
 	TArray<bool> OutOfView;
@@ -128,7 +128,7 @@ TArray<float> EnemySectors::Assign(const FEnemySectorQuery& Query)
 
 float EnemySectors::SectorHalfWidth(const int32 GroupSize)
 {
-	return GroupSize > 0 ? 180.f / GroupSize : 180.f;
+	return 180.f / FMath::Max(GroupSize, 1);
 }
 
 float EnemySectors::YawAround(const FVector& Target, const FVector& Point)

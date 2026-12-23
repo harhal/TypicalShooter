@@ -16,18 +16,18 @@ struct TYPICALSHOOTER_API FEnemyStaggerSettings
 
 	/** Share of max health that staggers when taken within Window. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stagger", meta = (ClampMin = "0.01", ClampMax = "1"))
-	float Threshold = 0.25f;
+	float Threshold = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stagger", meta = (ClampMin = "0.05", Units = "s"))
-	float Window = 1.f;
+	float Window = 0.f;
 
 	/** How long a stagger stops the enemy. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stagger", meta = (ClampMin = "0", Units = "s"))
-	float Duration = 0.8f;
+	float Duration = 0.f;
 
 	/** After a stagger ends, no new one for this long. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stagger", meta = (ClampMin = "0", Units = "s"))
-	float Cooldown = 2.f;
+	float Cooldown = 0.f;
 };
 
 struct TYPICALSHOOTER_API FEnemyStaggerMeter

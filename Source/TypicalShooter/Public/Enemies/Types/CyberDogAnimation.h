@@ -63,29 +63,29 @@ struct TYPICALSHOOTER_API FCyberDogAnimTuning
 
 	/** Below this ground speed it stands (idle), cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation", meta = (Units = "CentimetersPerSecond"))
-	float IdleSpeed = 20.f;
+	float IdleSpeed = 0.f;
 
 	/** From this ground speed on it runs, cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation", meta = (Units = "CentimetersPerSecond"))
-	float RunSpeed = 300.f;
+	float RunSpeed = 0.f;
 
 	/** Ground speed the walk clip was made for (rate 1), cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation", meta = (Units = "CentimetersPerSecond"))
-	float WalkClipSpeed = 150.f;
+	float WalkClipSpeed = 0.f;
 
 	/** Ground speed the run clip was made for (rate 1), cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation", meta = (Units = "CentimetersPerSecond"))
-	float RunClipSpeed = 600.f;
+	float RunClipSpeed = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation", meta = (ClampMin = "0.1"))
-	float MinRate = 0.6f;
+	float MinRate = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation", meta = (ClampMin = "0.1"))
-	float MaxRate = 1.8f;
+	float MaxRate = 0.f;
 
 	/** Crossfade between clips, seconds. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation", meta = (ClampMin = "0"))
-	float BlendTime = 0.15f;
+	float BlendTime = 0.f;
 };
 
 namespace CyberDogAnimation

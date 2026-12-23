@@ -19,6 +19,7 @@
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTypesBufferTest
 {
@@ -43,7 +44,7 @@ namespace EnemiesTypesBufferTest
 			EnemiesTest::SpawnFloor(F);
 			FActorSpawnParameters Params;
 			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			Buffer = F.World->SpawnActor<AEnemyBuffer>(FVector(0.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
+			Buffer = F.World->SpawnActor<ATestEnemyBuffer>(FVector(0.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Target = F.World->SpawnActor<ACharacter>(FVector(1500.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Far = EnemiesTest::SpawnEnemy(F, FVector(300.f, 300.f, 0.f));
 			Near = EnemiesTest::SpawnEnemy(F, FVector(1000.f, -300.f, 0.f));
@@ -106,8 +107,8 @@ bool FEnemiesTypesBufferScaleTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	AEnemyCharacter* Enemy = EnemiesTest::SpawnEnemy(F);
 	UGasDamageReceiverComponent* Receiver = Enemy->FindComponentByClass<UGasDamageReceiverComponent>();
-	const UObject* SourceA = GetDefault<AEnemyBuffer>();
-	const UObject* SourceB = GetDefault<AEnemyCharacter>();
+	const UObject* SourceA = GetDefault<ATestEnemyBuffer>();
+	const UObject* SourceB = GetDefault<ATestEnemy>();
 	TestEqual(TEXT("Full damage by default"), EnemiesTypesBufferTest::FScene::LossFromHit(Enemy), 10.f, 0.01f);
 	Receiver->SetIncomingScale(SourceA, 0.5f);
 	TestEqual(TEXT("Scaled"), Receiver->GetIncomingScale(), 0.5f, 0.001f);
@@ -123,7 +124,7 @@ bool FEnemiesTypesBufferScaleTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesBufferDefaultsTest, "TypicalShooter.Enemies.Types.Buffer.Defaults", ShootingTest::Flags)
 bool FEnemiesTypesBufferDefaultsTest::RunTest(const FString& Parameters)
 {
-	const AEnemyBuffer* Buffer = GetDefault<AEnemyBuffer>();
+	const AEnemyBuffer* Buffer = GetDefault<ATestEnemyBuffer>();
 	TestTrue(TEXT("No gun"), Buffer->AttackAbility == nullptr);
 	TestTrue(TEXT("Far behind: the cover role only"), Buffer->AllowedRoles.Num() == 1 && Buffer->AllowedRoles[0] == EEnemyRole::Cover);
 	TestTrue(TEXT("Prefers cover"), Buffer->CoverUse.Cover == EEnemyCoverUse::Always);

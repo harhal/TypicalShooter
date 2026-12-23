@@ -8,6 +8,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesControllerTest
 {
@@ -36,7 +37,7 @@ namespace EnemiesControllerTest
 
 	FEnemyStandSettings Settings()
 	{
-		FEnemyStandSettings S;
+		FEnemyStandSettings S = TestEnemies::StandSettings();
 		S.MinDistance = 800.f;
 		S.MaxDistance = 1600.f;
 		return S;

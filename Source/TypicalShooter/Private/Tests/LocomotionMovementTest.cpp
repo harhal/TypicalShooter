@@ -14,6 +14,7 @@
 #include "Movement/TSCharacterMovementComponent.h"
 #include "Tests/ShootingTestFixture.h"
 #include "TypicalShooterCharacter.h"
+#include "Tests/TestEnemies.h"
 
 namespace LocomotionMovementTest
 {
@@ -82,7 +83,7 @@ bool FLocomotionOnCharactersTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Player uses the locomotion movement component"),
 		Cast<UTSCharacterMovementComponent>(GetDefault<ATypicalShooterCharacter>()->GetCharacterMovement()) != nullptr);
 	TestTrue(TEXT("Enemies use the locomotion movement component"),
-		Cast<UTSCharacterMovementComponent>(GetDefault<AEnemyCharacter>()->GetCharacterMovement()) != nullptr);
+		Cast<UTSCharacterMovementComponent>(GetDefault<ATestEnemy>()->GetCharacterMovement()) != nullptr);
 	return true;
 }
 

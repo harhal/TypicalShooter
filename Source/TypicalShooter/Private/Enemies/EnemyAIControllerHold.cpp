@@ -64,6 +64,7 @@ FEnemyStandQuery AEnemyAIController::MakeStandQuery(const FEnemyStandSettings& S
 	Query.MinDistance = Settings.MinDistance;
 	Query.MaxDistance = FMath::Max(Settings.MinDistance, Settings.MaxDistance);
 	Query.JitterDegrees = Settings.JitterDegrees;
+	Query.SweepStepDegrees = GetDefault<UEnemyCoordinationSettings>()->Placement.SweepStepDegrees;
 	Query.FlankDegrees = Settings.FlankDegrees;
 	Query.bHasLineOfSight = Enemy->CanShootAt(Target);
 	ApplyCoordination(Query);
@@ -118,7 +119,7 @@ void AEnemyAIController::AdvanceMove(const FEnemyStandQuery& Query, const FEnemy
 	const bool bMoving = GetMoveStatus() == EPathFollowingStatus::Moving;
 	const bool bOnArc = !MoveGoal.Equals(StandPoint, 1.f);
 	// An arc waypoint is only a step on the way: pick the next one before arriving, so the enemy keeps running.
-	const bool bNearWaypoint = bOnArc && FVector::Dist2D(Query.Self, MoveGoal) < Settings.AcceptanceRadius + 150.f;
+	const bool bNearWaypoint = bOnArc && FVector::Dist2D(Query.Self, MoveGoal) < Settings.AcceptanceRadius + GetDefault<UEnemyCoordinationSettings>()->Placement.WaypointLead;
 	if (bOnArc && (bNearWaypoint || !bMoving))
 	{
 		MoveGoal = ChooseMoveGoal(Query, Settings);

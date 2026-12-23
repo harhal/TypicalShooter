@@ -20,13 +20,14 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
+#include "Tests/TestEnemies.h"
 
 namespace ArenaPuzzlesBuildTest
 {
 	ALevelRoomsBuilder* SpawnBuilder(UWorld& World)
 	{
 		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-		LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
+		LevelBiomeTest::SetOneEnemyEncounter(*Biome, ATestEnemy::StaticClass());
 		PuzzleSlotsTestDecor::AddSlotDecor(*Biome);
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Biome = Biome;

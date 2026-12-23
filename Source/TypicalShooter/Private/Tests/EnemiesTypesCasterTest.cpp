@@ -15,6 +15,7 @@
 #include "Shooting/HealthComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTypesCasterTest
 {
@@ -29,7 +30,7 @@ namespace EnemiesTypesCasterTest
 			EnemiesTest::SpawnFloor(F);
 			FActorSpawnParameters Params;
 			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			Caster = F.World->SpawnActor<AEnemyCaster>(FVector(0.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
+			Caster = F.World->SpawnActor<ATestEnemyCaster>(FVector(0.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Target = F.World->SpawnActor<ACharacter>(FVector(800.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
 			Receiver->RegisterComponent();
@@ -45,7 +46,7 @@ namespace EnemiesTypesCasterTest
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesCasterDefaultsTest, "TypicalShooter.Enemies.Types.Caster.Defaults", ShootingTest::Flags)
 bool FEnemiesTypesCasterDefaultsTest::RunTest(const FString& Parameters)
 {
-	const AEnemyCaster* Caster = GetDefault<AEnemyCaster>();
+	const AEnemyCaster* Caster = GetDefault<ATestEnemyCaster>();
 	TestTrue(TEXT("No gun"), Caster->AttackAbility == nullptr);
 	TestNotNull(TEXT("A telegraph"), Caster->GetTelegraph());
 	TestNotNull(TEXT("A head"), Caster->GetHeadWeakSpot());

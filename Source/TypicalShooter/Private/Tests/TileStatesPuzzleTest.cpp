@@ -20,6 +20,7 @@
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Items/GameItemSettings.h"
 #include "TileStatesTestActors.h"
+#include "Tests/TestEnemies.h"
 
 namespace TileStatesPuzzleTest
 {
@@ -68,7 +69,7 @@ namespace TileStatesPuzzleTest
 		void StartFight() const
 		{
 			FEnemyWave Wave;
-			Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+			Wave.Enemies.Add({ATestEnemy::StaticClass(), 1});
 			Arena->StartFight({Wave});
 		}
 

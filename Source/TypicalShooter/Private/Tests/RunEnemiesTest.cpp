@@ -11,13 +11,14 @@
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace RunEnemiesTest
 {
 	AEnemyCharacter* SpawnAtLevel(const ShootingTest::FWorldFixture& F, const FVector& Location, const int32 Level, const bool bWithSpread = false)
 	{
 		const FTransform Transform(Location + FVector(0.f, 0.f, 100.f));
-		AEnemyCharacter* Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(), Transform, nullptr, nullptr,
+		AEnemyCharacter* Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(ATestEnemy::StaticClass(), Transform, nullptr, nullptr,
 			ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 		if (Level > 0)
 		{

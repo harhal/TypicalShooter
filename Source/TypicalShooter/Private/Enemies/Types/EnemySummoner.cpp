@@ -1,7 +1,7 @@
 #include "Enemies/Types/EnemySummoner.h"
 
 #include "Components/CapsuleComponent.h"
-#include "Enemies/Types/EnemyCyberDog.h"
+#include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Engine/World.h"
@@ -9,20 +9,12 @@
 #include "Shooting/AttackGameplayAbility.h"
 #include "TypicalShooter.h"
 
-namespace EnemySummonerTuning
-{
-	/** Minions appear on a ring at this share of SummonRadius, spread evenly. */
-	constexpr float RingShare = 0.8f;
-}
-
 AEnemySummoner::AEnemySummoner()
 {
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
-	MinionClass = AEnemyCyberDog::StaticClass();
 	AllowedRoles = {EEnemyRole::Cover};
 	CoverUse.Cover = EEnemyCoverUse::Always;
 	AttackAbility = nullptr; // it summons, it does not shoot
-	AttackStats.Reset();
 }
 
 int32 AEnemySummoner::GetAliveMinions() const
@@ -76,7 +68,7 @@ void AEnemySummoner::StartRitual()
 	// The circle: a hazard zone that only marks (it never burns) and is gone at the end.
 	FActorSpawnParameters Params;
 	Params.Owner = this;
-	if (AEnemyHazardZone* NewCircle = GetWorld()->SpawnActor<AEnemyHazardZone>(Floor, FRotator::ZeroRotator, Params))
+	if (AEnemyHazardZone* NewCircle = GetWorld()->SpawnActor<AEnemyHazardZone>(CircleClass, Floor, FRotator::ZeroRotator, Params))
 	{
 		NewCircle->Arm(SummonRadius, RitualTime, 0.f, 0.f, this);
 		Circle = NewCircle;
@@ -123,10 +115,10 @@ void AEnemySummoner::Summon()
 AEnemyCharacter* AEnemySummoner::SummonOne(const int32 Index, const int32 Count)
 {
 	const AEnemyCharacter* Defaults = MinionClass.GetDefaultObject();
-	const float Yaw = GetActorRotation().Yaw + 360.f * (Index + 0.5f) / FMath::Max(Count, 1);
+	const float Yaw = GetActorRotation().Yaw + (2 * Index + 1) * 180.f / FMath::Max(Count, 1);
 	const float Lift = Defaults->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()
-		- GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 5.f;
-	const FVector Location = GetActorLocation() + FRotator(0.f, Yaw, 0.f).Vector() * SummonRadius * EnemySummonerTuning::RingShare
+		- GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + GetDefault<UEnemyCoordinationSettings>()->Placement.SpawnLift;
+	const FVector Location = GetActorLocation() + FRotator(0.f, Yaw, 0.f).Vector() * SummonRadius * RingShare
 		+ FVector(0.f, 0.f, Lift);
 	const FTransform Transform(FRotator(0.f, Yaw, 0.f), Location);
 	// Deferred: its level before its BeginPlay; moved aside if the spot is taken.

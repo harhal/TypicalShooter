@@ -8,6 +8,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelArenaWaves.h"
+#include "Tests/TestEnemies.h"
 
 namespace RunEncounterTest
 {
@@ -59,7 +60,7 @@ bool FRunEncounterBudgetTest::RunTest(const FString& Parameters)
 {
 	using namespace RunEncounterTest;
 	ULevelEncounter* Encounter = MakeEncounter();
-	Encounter->Enemies = {Enemy(AEnemyCharacter::StaticClass(), 1.f)};
+	Encounter->Enemies = {Enemy(ATestEnemy::StaticClass(), 1.f)};
 
 	FRandomStream Low(1);
 	const TArray<FEnemyWave> AtLevel1 = LevelArenaWaves::Roll(*Encounter, 1, Low);
@@ -74,7 +75,7 @@ bool FRunEncounterBudgetTest::RunTest(const FString& Parameters)
 	const TArray<FEnemyWave> AtLevel100 = LevelArenaWaves::Roll(*Encounter, 100, High);
 	TestEqual(TEXT("Level 100: budget 12"), FirstCount(AtLevel100), 12);
 
-	Encounter->Enemies = {Enemy(AEnemyCharacter::StaticClass(), 2.f)};
+	Encounter->Enemies = {Enemy(ATestEnemy::StaticClass(), 2.f)};
 	FRandomStream Costly(1);
 	TestEqual(TEXT("Cost 2, budget 3: one enemy, the rest does not buy another"), FirstCount(LevelArenaWaves::Roll(*Encounter, 1, Costly)), 1);
 
@@ -95,7 +96,7 @@ bool FRunEncounterMinLevelTest::RunTest(const FString& Parameters)
 	using namespace RunEncounterTest;
 	ULevelEncounter* Encounter = MakeEncounter();
 	// The same class twice: told apart by cost (cheap = 1 per enemy, from level 1; elite = 3, from level 50).
-	Encounter->Enemies = {Enemy(AEnemyCharacter::StaticClass(), 1.f), Enemy(AEnemyCharacter::StaticClass(), 3.f, 50)};
+	Encounter->Enemies = {Enemy(ATestEnemy::StaticClass(), 1.f), Enemy(ATestEnemy::StaticClass(), 3.f, 50)};
 	Encounter->MaxEnemiesPerWave = 100;
 
 	for (int32 Seed = 1; Seed <= 20; ++Seed)
@@ -124,12 +125,12 @@ bool FRunEncounterAtLeastOneTest::RunTest(const FString& Parameters)
 {
 	using namespace RunEncounterTest;
 	ULevelEncounter* Encounter = MakeEncounter();
-	Encounter->Enemies = {Enemy(AEnemyCharacter::StaticClass(), 5.f), Enemy(AEnemyCharacter::StaticClass(), 20.f)};
+	Encounter->Enemies = {Enemy(ATestEnemy::StaticClass(), 5.f), Enemy(ATestEnemy::StaticClass(), 20.f)};
 	FRandomStream Stream(1);
 	const TArray<FEnemyWave> Waves = LevelArenaWaves::Roll(*Encounter, 1, Stream);
 	TestEqual(TEXT("Budget 3 buys nothing: the cheapest enemy anyway"), FirstCount(Waves), 1);
 
-	Encounter->Enemies = {Enemy(nullptr, 1.f), Enemy(AEnemyCharacter::StaticClass(), 1.f, 90)};
+	Encounter->Enemies = {Enemy(nullptr, 1.f), Enemy(ATestEnemy::StaticClass(), 1.f, 90)};
 	FRandomStream None(1);
 	TestEqual(TEXT("No enemy available at the level: no waves"), LevelArenaWaves::Roll(*Encounter, 1, None).Num(), 0);
 	return true;
@@ -142,7 +143,7 @@ bool FRunEncounterDeterministicTest::RunTest(const FString& Parameters)
 	ULevelEncounter* Encounter = MakeEncounter();
 	Encounter->MinWaves = 1;
 	Encounter->MaxWaves = 4;
-	Encounter->Enemies = {Enemy(AEnemyCharacter::StaticClass(), 1.f), Enemy(AEnemyCharacter::StaticClass(), 2.f)};
+	Encounter->Enemies = {Enemy(ATestEnemy::StaticClass(), 1.f), Enemy(ATestEnemy::StaticClass(), 2.f)};
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{
 		FRandomStream First(Seed);

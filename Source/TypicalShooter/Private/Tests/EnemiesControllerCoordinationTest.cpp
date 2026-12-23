@@ -11,6 +11,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesControllerCoordinationTest
 {
@@ -29,7 +30,7 @@ namespace EnemiesControllerCoordinationTest
 		const TFunctionRef<void(AEnemyCharacter&)> Setup)
 	{
 		const FTransform Transform(FRotator::ZeroRotator, Location + FVector(0.f, 0.f, 100.f));
-		AEnemyCharacter* Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(), Transform, nullptr,
+		AEnemyCharacter* Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(ATestEnemy::StaticClass(), Transform, nullptr,
 			nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 		Setup(*Enemy);
 		Enemy->FinishSpawning(Transform);
@@ -104,7 +105,7 @@ bool FEnemiesControllerRoleBandTest::RunTest(const FString& Parameters)
 
 	AEnemyAIController* Controller = ControllerOf(Enemy);
 	Controller->UpdateTarget();
-	TestTrue(TEXT("Too close for cover: moves"), Controller->UpdatePosition(FEnemyStandSettings()));
+	TestTrue(TEXT("Too close for cover: moves"), Controller->UpdatePosition(TestEnemies::StandSettings()));
 	const FEnemyDistanceBand Band = GetDefault<UEnemyCoordinationSettings>()->RoleBands.Cover;
 	TestEqual(TEXT("Stand point in the middle of the cover band"), float(FVector::Dist2D(Controller->GetStandPoint(), Player->GetActorLocation())),
 		0.5f * (Band.Min + Band.Max), 1.f);
@@ -135,7 +136,7 @@ bool FEnemiesControllerArcTest::RunTest(const FString& Parameters)
 	for (int32 Frame = 0; Frame < 60 * 10; ++Frame)
 	{
 		Controller->UpdateTarget();
-		Controller->UpdatePosition(FEnemyStandSettings());
+		Controller->UpdatePosition(TestEnemies::StandSettings());
 		F.Tick(1.f / 60.f);
 		Closest = FMath::Min(Closest, float(FVector::Dist2D(Flanker->GetActorLocation(), Player->GetActorLocation())));
 	}
@@ -175,7 +176,7 @@ bool FEnemiesControllerBandOverrideTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	Controller->UpdateTarget();
-	TestTrue(TEXT("Far from the target: moves"), Controller->UpdatePosition(FEnemyStandSettings()));
+	TestTrue(TEXT("Far from the target: moves"), Controller->UpdatePosition(TestEnemies::StandSettings()));
 	TestEqual(TEXT("Stand point right next to the target"), float(FVector::Dist2D(Controller->GetStandPoint(), Player->GetActorLocation())), 75.f, 1.f);
 	return true;
 }

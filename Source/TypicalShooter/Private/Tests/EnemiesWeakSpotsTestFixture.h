@@ -12,6 +12,7 @@
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotProjectile.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesWeakSpotsTest
 {
@@ -23,7 +24,7 @@ namespace EnemiesWeakSpotsTest
 		explicit FScene(const ShootingTest::FWorldFixture& F)
 		{
 			const FTransform Transform(FRotator(0.f, 180.f, 0.f), FVector(400.f, 0.f, 0.f));
-			Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(), Transform, nullptr, nullptr,
+			Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(ATestEnemy::StaticClass(), Transform, nullptr, nullptr,
 				ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 			Enemy->FinishSpawning(Transform);
 			Enemy->GetCharacterMovement()->SetMovementMode(MOVE_Flying); // no floor: hold still

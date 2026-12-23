@@ -8,13 +8,6 @@
 
 namespace EnemyImpDroneFlightPrivate
 {
-	/** The floor is looked for this far down. */
-	constexpr float FloorProbe = 3000.f;
-	/** Without a floor below: the target's feet, this far under its centre. */
-	constexpr float TargetFeet = 90.f;
-	/** A sideways speed below this does not pick the side to go around a wall. */
-	constexpr float SideSpeed = 50.f;
-
 	FCollisionObjectQueryParams Geometry()
 	{
 		FCollisionObjectQueryParams Objects;
@@ -67,11 +60,11 @@ float AEnemyImpDrone::FindFloorZ(const AActor& Target) const
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(ImpDroneFloor), false, this);
 	FHitResult Hit;
 	const FVector From = GetActorLocation();
-	if (GetWorld()->LineTraceSingleByObjectType(Hit, From, From - FVector(0.f, 0.f, FloorProbe), Geometry(), Params))
+	if (GetWorld()->LineTraceSingleByObjectType(Hit, From, From - FVector(0.f, 0.f, Flight.FloorProbe), Geometry(), Params))
 	{
 		return Hit.ImpactPoint.Z;
 	}
-	return Target.GetActorLocation().Z - TargetFeet;
+	return Target.GetActorLocation().Z - Target.GetSimpleCollisionHalfHeight();
 }
 
 FVector AEnemyImpDrone::AvoidWalls(const FVector& Desired) const
@@ -93,6 +86,6 @@ FVector AEnemyImpDrone::AvoidWalls(const FVector& Desired) const
 	// Go around on the side it already drifts to (stable while it slides along the wall).
 	const FVector Side = FVector::CrossProduct(Hit.ImpactNormal, FVector::UpVector).GetSafeNormal();
 	const float Drift = FVector::DotProduct(GetCharacterMovement()->Velocity, Side);
-	const float Hint = FMath::Abs(Drift) > SideSpeed ? Drift : (FlightPhase < UE_PI ? 1.f : -1.f);
-	return ImpDroneFlight::Avoid(Desired, Hit.ImpactNormal, Hint);
+	const float Hint = FMath::Abs(Drift) > Flight.MinDriftSpeed ? Drift : (FlightPhase < UE_PI ? 1.f : -1.f);
+	return ImpDroneFlight::Avoid(Desired, Hit.ImpactNormal, Hint, Flight);
 }

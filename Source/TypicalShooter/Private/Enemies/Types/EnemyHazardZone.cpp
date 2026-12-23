@@ -2,28 +2,17 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/Types/EnemyLook.h"
+#include "Enemies/Types/EnemyShape.h"
 #include "Engine/OverlapResult.h"
-#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
-#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
 #include "UI/Style/HudStyle.h"
-
-namespace EnemyHazardZoneLook
-{
-	const TCHAR* const MaterialPath = TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
-	/** The circle is a flat cylinder this thick (cm), just above the floor. */
-	constexpr float Thickness = 2.f;
-	constexpr float MarkGlow = 1.f;
-	constexpr float BurnGlow = 8.f;
-	/** Who stands in it: this high above the floor counts. */
-	constexpr float ReachHeight = 200.f;
-}
 
 AEnemyHazardZone::AEnemyHazardZone()
 {
@@ -74,7 +63,7 @@ void AEnemyHazardZone::Tick(const float DeltaSeconds)
 		return;
 	}
 	const double Now = GetServerTime();
-	while (NextDamageTime <= Now && NextDamageTime <= BurnEnd)
+	while (DamageInterval > 0.f && NextDamageTime <= Now && NextDamageTime <= BurnEnd)
 	{
 		Burn();
 		NextDamageTime += DamageInterval;
@@ -87,7 +76,6 @@ void AEnemyHazardZone::Tick(const float DeltaSeconds)
 
 void AEnemyHazardZone::Burn() const
 {
-	using namespace EnemyHazardZoneLook;
 	TArray<FOverlapResult> Overlaps;
 	const FVector Centre = GetActorLocation() + FVector(0.f, 0.f, 0.5f * ReachHeight);
 	GetWorld()->OverlapMultiByObjectType(Overlaps, Centre, FQuat::Identity, FCollisionObjectQueryParams::AllObjects,
@@ -122,36 +110,25 @@ double AEnemyHazardZone::GetServerTime() const
 
 void AEnemyHazardZone::BuildCircle()
 {
-	Circle = NewObject<UStaticMeshComponent>(this);
-	Circle->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")));
-	Circle->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Circle = EnemyShape::Make(*this, EEnemyLookShape::Cylinder, GetRootComponent());
 	Circle->SetCastShadow(false);
-	Circle->SetupAttachment(GetRootComponent());
 	Circle->RegisterComponent();
-	if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, EnemyHazardZoneLook::MaterialPath))
-	{
-		CircleMaterial = Circle->CreateDynamicMaterialInstance(0, Material);
-	}
+	CircleMaterial = EnemyShape::CreateMaterial(*Circle);
 	UpdateCircle();
 }
 
 void AEnemyHazardZone::UpdateCircle() const
 {
-	using namespace EnemyHazardZoneLook;
 	if (!Circle)
 	{
 		return;
 	}
-	// The basic cylinder is 100 cm wide and high, centred: scale to the radius, flat, resting on the floor.
+	// A flat cylinder of the zone's radius resting on the floor.
 	const bool bBurning = IsBurning();
-	const float Grow = bBurning ? 1.f : FMath::Clamp(1.f - static_cast<float>(BurnStart - GetServerTime()), 0.5f, 1.f);
+	const float Grow = bBurning ? 1.f : FMath::Clamp(1.f - static_cast<float>(BurnStart - GetServerTime()), MarkStartShare, 1.f);
+	const float Width = 2.f * Radius * Grow;
 	Circle->SetVisibility(Radius > 0.f);
-	Circle->SetRelativeScale3D(FVector(2.f * Radius * Grow / 100.f, 2.f * Radius * Grow / 100.f, Thickness / 100.f));
+	Circle->SetRelativeScale3D(EnemyShape::GetScale(*Circle, FVector(Width, Width, Thickness)));
 	Circle->SetRelativeLocation(FVector(0.f, 0.f, 0.5f * Thickness + 1.f));
-	if (CircleMaterial)
-	{
-		const FLinearColor Color = HudStyle::Color(EHudColor::Danger);
-		CircleMaterial->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Color);
-		CircleMaterial->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, Color * (bBurning ? BurnGlow : MarkGlow));
-	}
+	EnemyShape::Paint(CircleMaterial, HudStyle::Color(Color), bBurning ? BurnGlow : MarkGlow);
 }

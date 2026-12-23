@@ -22,6 +22,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesCyberDogBodyTest
 {
@@ -85,7 +86,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCyberDogAnimPickTest, "TypicalShooter.E
 bool FEnemiesCyberDogAnimPickTest::RunTest(const FString& Parameters)
 {
 	using CyberDogAnimation::Pick;
-	const FCyberDogAnimTuning Tuning;
+	const FCyberDogAnimTuning Tuning = GetDefault<ATestEnemyCyberDog>()->AnimTuning;
 	TestEqual(TEXT("Standing: idle"), Pick(EEnemyMeleeState::Idle, 0.f, Tuning).Clip, ECyberDogClip::Idle);
 	const CyberDogAnimation::FPick Walk = Pick(EEnemyMeleeState::Idle, 0.5f * (Tuning.IdleSpeed + Tuning.RunSpeed), Tuning);
 	TestTrue(TEXT("Slow: walk, looped"), Walk.Clip == ECyberDogClip::Walk && Walk.bLoop);

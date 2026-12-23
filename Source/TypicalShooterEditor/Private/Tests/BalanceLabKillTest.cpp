@@ -12,6 +12,7 @@
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace BalanceLabKillTest
 {
@@ -66,7 +67,7 @@ bool FBalanceLabKillRealEnemiesTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabKillTest;
 	const FBalanceWeapon Rifle = Weapon(10.f);
-	for (UClass* Class : { AEnemyCharacter::StaticClass(), AEnemyCyberDog::StaticClass(), AEnemyImpDrone::StaticClass() })
+	for (UClass* Class : { ATestEnemy::StaticClass(), ATestEnemyCyberDog::StaticClass(), ATestEnemyImpDrone::StaticClass() })
 	{
 		for (const int32 Level : { 1, 37 })
 		{

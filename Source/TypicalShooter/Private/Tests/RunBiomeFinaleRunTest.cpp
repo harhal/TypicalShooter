@@ -13,6 +13,7 @@
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "LevelGen/States/LevelStateComponent.h"
+#include "Tests/TestEnemies.h"
 
 namespace RunBiomeFinaleRunTest
 {
@@ -24,7 +25,7 @@ namespace RunBiomeFinaleRunTest
 
 		FFinaleRun()
 		{
-			LevelBiomeTest::GetElevatorStyle(*Finale).BossClass = AEnemyCharacter::StaticClass();
+			LevelBiomeTest::GetElevatorStyle(*Finale).BossClass = ATestEnemy::StaticClass();
 			ULevelLayoutProfile* Profile = NewObject<ULevelLayoutProfile>();
 			Profile->Rooms.bFinale = true;
 			Definition->Levels = {RunBuildTest::MakeLevel({First}, 5)};
@@ -35,7 +36,7 @@ namespace RunBiomeFinaleRunTest
 
 	bool IsBossFight(const ALevelArena& Arena)
 	{
-		return Arena.Waves.Num() == 1 && Arena.Waves[0].Enemies.Num() == 1 && Arena.Waves[0].Enemies[0].EnemyClass == AEnemyCharacter::StaticClass()
+		return Arena.Waves.Num() == 1 && Arena.Waves[0].Enemies.Num() == 1 && Arena.Waves[0].Enemies[0].EnemyClass == ATestEnemy::StaticClass()
 			&& Arena.Waves[0].Enemies[0].Count == 1;
 	}
 }

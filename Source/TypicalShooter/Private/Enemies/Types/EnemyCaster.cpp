@@ -8,19 +8,10 @@
 #include "Shooting/AttackGameplayAbility.h"
 #include "TypicalShooter.h"
 
-namespace EnemyCasterTuning
-{
-	/** The floor under the player is looked for this far down; without one, the player's feet. */
-	constexpr float FloorProbe = 1000.f;
-	constexpr float TargetFeet = 90.f;
-}
-
 AEnemyCaster::AEnemyCaster()
 {
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
-	ZoneClass = AEnemyHazardZone::StaticClass();
 	AttackAbility = nullptr; // it casts, it does not shoot
-	AttackStats.Reset();
 }
 
 bool AEnemyCaster::CanAttack(const AActor* Target) const
@@ -73,8 +64,7 @@ void AEnemyCaster::StartCast(const AActor& Target)
 	FActorSpawnParameters Params;
 	Params.Owner = this;
 	Params.Instigator = this;
-	AEnemyHazardZone* NewZone = GetWorld()->SpawnActor<AEnemyHazardZone>(ZoneClass ? *ZoneClass : AEnemyHazardZone::StaticClass(),
-		Spot, FRotator::ZeroRotator, Params);
+	AEnemyHazardZone* NewZone = GetWorld()->SpawnActor<AEnemyHazardZone>(ZoneClass, Spot, FRotator::ZeroRotator, Params);
 	if (!NewZone)
 	{
 		return;
@@ -99,7 +89,6 @@ void AEnemyCaster::HandleTelegraphFinished(const EEnemyTelegraphKind Kind)
 
 FVector AEnemyCaster::FindFloorUnder(const AActor& Target) const
 {
-	using namespace EnemyCasterTuning;
 	FCollisionObjectQueryParams Objects;
 	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
 	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
@@ -110,5 +99,5 @@ FVector AEnemyCaster::FindFloorUnder(const AActor& Target) const
 	{
 		return Hit.ImpactPoint;
 	}
-	return From - FVector(0.f, 0.f, TargetFeet);
+	return From - FVector(0.f, 0.f, Target.GetSimpleCollisionHalfHeight());
 }

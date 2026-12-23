@@ -15,6 +15,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTypesMeleeTest
 {
@@ -29,7 +30,7 @@ namespace EnemiesTypesMeleeTest
 			EnemiesTest::SpawnFloor(F);
 			FActorSpawnParameters Params;
 			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			Dog = F.World->SpawnActor<AEnemyCyberDog>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
+			Dog = F.World->SpawnActor<ATestEnemyCyberDog>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
 			Target = F.World->SpawnActor<ACharacter>(FVector(TargetDistance, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
 			Receiver->RegisterComponent();
@@ -57,8 +58,8 @@ bool FEnemiesTypesMeleeArcTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesMeleeDefaultsTest, "TypicalShooter.Enemies.Types.Melee.Defaults", ShootingTest::Flags)
 bool FEnemiesTypesMeleeDefaultsTest::RunTest(const FString& Parameters)
 {
-	const AEnemyCyberDog* Dog = GetDefault<AEnemyCyberDog>();
-	const AEnemyCharacter* Shooter = GetDefault<AEnemyCharacter>();
+	const AEnemyCyberDog* Dog = GetDefault<ATestEnemyCyberDog>();
+	const AEnemyCharacter* Shooter = GetDefault<ATestEnemy>();
 	TestTrue(TEXT("Pressure / Flank only"), Dog->AllowedRoles.Num() == 2 && Dog->AllowedRoles.Contains(EEnemyRole::Pressure)
 		&& Dog->AllowedRoles.Contains(EEnemyRole::Flank));
 	for (const EEnemyRole Role : {EEnemyRole::Pressure, EEnemyRole::Flank})

@@ -26,37 +26,42 @@ public:
 
 	/** Lunges only at a target this close (horizontal) and in sight. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0", Units = "cm"))
-	float LeapRange = 500.f;
+	float LeapRange = 0.f;
 
 	/** Crouch before the lunge, seconds (the player sees it coming). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0"))
-	float WindUpTime = 0.6f;
+	float WindUpTime = 0.f;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "1", Units = "CentimetersPerSecond"))
-	float LungeSpeed = 1500.f;
+	float LungeSpeed = 0.f;
 
 	/** Even a lunge at a target right in front lasts this long, seconds. */
-	static constexpr float MinLungeTime = 0.05f;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0"))
+	float MinLungeTime = 0.f;
+
+	/** The lunge stops this close to where the target stood, as a share of BiteReach. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0", ClampMax = "1"))
+	float LungeStopShare = 0.f;
 
 	/** The lunge never lasts longer, seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0.05"))
-	float MaxLungeTime = 0.5f;
+	float MaxLungeTime = 0.f;
 
 	/** The bite reaches this far (horizontal, centre to centre) ... */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0", Units = "cm"))
-	float BiteReach = 130.f;
+	float BiteReach = 0.f;
 
 	/** ... within this half angle of the lunge's direction. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0", ClampMax = "180", Units = "Degrees"))
-	float BiteHalfAngle = 50.f;
+	float BiteHalfAngle = 0.f;
 
 	/** Physical damage of a bite at level 1 (the enemy level scales it like shots). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0"))
-	float BiteDamage = 15.f;
+	float BiteDamage = 0.f;
 
 	/** Standing still after the lunge, seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0"))
-	float RecoverTime = 1.2f;
+	float RecoverTime = 0.f;
 
 	/** Body clips (the skinned mesh is animated by UClipBlendAnimInstance). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog|Animation")

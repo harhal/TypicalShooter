@@ -53,7 +53,7 @@ struct FEnemyCoverSpot
 	FVector Normal = FVector::ForwardVector;
 	bool bLow = false;
 	/** Where to step to shoot (Location itself for a low cover: stand up). */
-	TArray<FVector, TInlineAllocator<2>> PeekPoints;
+	TArray<FVector> PeekPoints;
 };
 
 namespace EnemyCoverSpots

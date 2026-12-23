@@ -20,6 +20,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "TileStatesTestActors.h"
+#include "Tests/TestEnemies.h"
 
 namespace TileStatesBonusElevatorTest
 {
@@ -66,7 +67,7 @@ bool FTileStatesBonusElevatorTest::RunTest(const FString& Parameters)
 	Elevator->Cell = Arena->Geometry.FindCell(At.GetLocation());
 	Elevator->Door = Door;
 	Elevator->Exit = Exit;
-	Elevator->BossClass = AEnemyCharacter::StaticClass();
+	Elevator->BossClass = ATestEnemy::StaticClass();
 	Elevator->FinishSpawning(At);
 	ATileStatesTestObject* Puzzle = World.SpawnActor<ATileStatesTestObject>();
 	Elevator->GetStates()->AddSource(Puzzle->State);
@@ -76,7 +77,7 @@ bool FTileStatesBonusElevatorTest::RunTest(const FString& Parameters)
 
 	// The cab comes while the arena still fights: the boss waits.
 	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+	Wave.Enemies.Add({ATestEnemy::StaticClass(), 1});
 	Arena->StartFight({Wave});
 	Puzzle->State->SetPowering(true);
 	TestTrue(TEXT("The arrived cab powers the door"), Elevator->GetStates()->IsPowering());

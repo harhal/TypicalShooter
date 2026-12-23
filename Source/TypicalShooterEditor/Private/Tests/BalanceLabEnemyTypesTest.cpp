@@ -16,6 +16,7 @@
 #include "GameFramework/Character.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace BalanceLabEnemyTypesTest
 {
@@ -99,17 +100,17 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabSurvivalEnemyTypesTest, "TypicalShoo
 bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabEnemyTypesTest;
-	Compare(*this, AEnemyCyberDog::StaticClass(), 100.f, 6.f);
+	Compare(*this, ATestEnemyCyberDog::StaticClass(), 100.f, 6.f);
 	// Its flight weaves: the dash is a little shorter or longer.
-	Compare(*this, AEnemyImpDrone::StaticClass(), 450.f, 3.f, 0.15f);
-	Compare(*this, AEnemyCaster::StaticClass(), 900.f, 8.5f);
-	Compare(*this, AEnemyHacker::StaticClass(), 900.f, 9.5f);
+	Compare(*this, ATestEnemyImpDrone::StaticClass(), 450.f, 3.f, 0.15f);
+	Compare(*this, ATestEnemyCaster::StaticClass(), 900.f, 8.5f);
+	Compare(*this, ATestEnemyHacker::StaticClass(), 900.f, 9.5f);
 
-	for (UClass* Class : { AEnemyBuffer::StaticClass(), AEnemySummoner::StaticClass(), AEnemyHacker::StaticClass() })
+	for (UClass* Class : { ATestEnemyBuffer::StaticClass(), ATestEnemySummoner::StaticClass(), ATestEnemyHacker::StaticClass() })
 	{
 		TestTrue(*(Class->GetName() + TEXT(": what it does besides damage is marked")), BalanceEnemies::Resolve(Class, Level).bHasUncountedEffects);
 	}
-	TestFalse(TEXT("The shooter only shoots"), BalanceEnemies::Resolve(AEnemyCharacter::StaticClass(), Level).bHasUncountedEffects);
+	TestFalse(TEXT("The shooter only shoots"), BalanceEnemies::Resolve(ATestEnemy::StaticClass(), Level).bHasUncountedEffects);
 	return true;
 }
 

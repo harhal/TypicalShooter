@@ -50,7 +50,7 @@ namespace EnemyRoleStand
 		/** The enemy's band for its role (its class may override the project's). */
 		FEnemyDistanceBand Band;
 		float SectorYaw = 0.f;
-		float SectorHalfWidth = 180.f;
+		float SectorHalfWidth = 0.f;
 		float MinSeparation = 0.f;
 	};
 

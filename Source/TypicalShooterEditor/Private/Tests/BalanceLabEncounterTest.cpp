@@ -11,6 +11,7 @@
 #include "Enemies/Types/EnemyCyberDog.h"
 #include "Shooting/ShootingTags.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace BalanceLabEncounterTest
 {
@@ -191,8 +192,8 @@ bool FBalanceLabEncounterRealEnemiesTest::RunTest(const FString& Parameters)
 	};
 	FBalanceEncounter Encounter;
 	Encounter.Waves.AddDefaulted(2);
-	Encounter.Waves[0].Enemies = { Entry(AEnemyCharacter::StaticClass(), 3) };
-	Encounter.Waves[1].Enemies = { Entry(AEnemyCharacter::StaticClass(), 2), Entry(AEnemyCyberDog::StaticClass(), 1) };
+	Encounter.Waves[0].Enemies = { Entry(ATestEnemy::StaticClass(), 3) };
+	Encounter.Waves[1].Enemies = { Entry(ATestEnemy::StaticClass(), 2), Entry(ATestEnemyCyberDog::StaticClass(), 1) };
 	const FBalanceEncounterParams Params;
 	const FBalanceEncounterResult Low = BalanceEncounters::Run(Encounter, Rifle(), Params);
 	TestEqual(TEXT("Cleared"), Low.ClearedShare, 1.f);

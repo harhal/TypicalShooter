@@ -15,6 +15,7 @@
 #include "Shooting/AttackGameplayAbility.h"
 #include "Tests/LocomotionTestFixture.h"
 #include "TypicalShooterCharacter.h"
+#include "Tests/TestEnemies.h"
 
 namespace LocomotionActionsTest
 {
@@ -81,7 +82,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionActionsOnCharactersTest, "TypicalSho
 bool FLocomotionActionsOnCharactersTest::RunTest(const FString& Parameters)
 {
 	TestNotNull(TEXT("Player plays actions"), GetDefault<ATypicalShooterCharacter>()->FindComponentByClass<UCharacterActionAnimComponent>());
-	TestNotNull(TEXT("Enemies play actions"), GetDefault<AEnemyCharacter>()->FindComponentByClass<UCharacterActionAnimComponent>());
+	TestNotNull(TEXT("Enemies play actions"), GetDefault<ATestEnemy>()->FindComponentByClass<UCharacterActionAnimComponent>());
 	return true;
 }
 

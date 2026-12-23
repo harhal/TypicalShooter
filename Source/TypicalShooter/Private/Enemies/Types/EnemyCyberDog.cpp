@@ -5,98 +5,34 @@
 #include "Animation/ClipBlendAnimInstance.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "Engine/SkeletalMesh.h"
 #include "Net/UnrealNetwork.h"
-#include "UObject/ConstructorHelpers.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Types/EnemyMeleeBite.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
-#include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
 
-namespace EnemyCyberDogTuning
-{
-	constexpr float Radius = 40.f;
-	constexpr float HalfHeight = 45.f;
-	constexpr float SpeedFactor = 1.6f;
-	/** The lunge stops this close to where the target stood (fraction of BiteReach). */
-	constexpr float LungeStopFraction = 0.5f;
-
-	/** The imported mesh faces +Y with its pivot at the feet, 77 x 26 x 60 cm: scaled up to the type's size, centred. */
-	constexpr float MeshScale = 1.4f;
-	constexpr float MeshBackOffset = 9.f;
-}
-
-namespace EnemyCyberDogAssets
-{
-	const TCHAR* const Mesh = TEXT("/Game/Enemies/Meshes/Common/Common/Common/kobo_shiba_inu.kobo_shiba_inu");
-
-	FString Clip(const TCHAR* Name)
-	{
-		return FString::Printf(TEXT("/Game/Enemies/Animations/Common/Common/Common/kobo_shiba_inukobo_shiba_inu_rig_%s.kobo_shiba_inukobo_shiba_inu_rig_%s"), Name, Name);
-	}
-
-	UAnimSequenceBase* FindClip(const TCHAR* Name)
-	{
-		const FString Path = Clip(Name); // the finder keeps the pointer: the string must outlive it
-		ConstructorHelpers::FObjectFinder<UAnimSequenceBase> Finder(*Path);
-		return Finder.Object;
-	}
-}
-
 AEnemyCyberDog::AEnemyCyberDog()
 {
-	using namespace EnemyCyberDogTuning;
 	GetLook()->bTintBodyMesh = false; // the mesh keeps its own palette texture
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
-	Telegraph->MarkerOffset = FVector(0.f, 0.f, HalfHeight + 25.f);
-
-	// Low and long: a small capsule, the head at its front top (inside the capsule, so a capsule hit finds it).
-	GetCapsuleComponent()->InitCapsuleSize(Radius, HalfHeight);
-	GetHeadWeakSpot()->SetSphereRadius(14.f);
-	GetHeadWeakSpot()->SetRelativeLocation(FVector(Radius - 16.f, 0.f, HalfHeight - 20.f));
-	GetCharacterMovement()->MaxWalkSpeed *= SpeedFactor;
 	CombatOrientation = EEnemyOrientationMode::OrientToMovement; // a dog runs where it goes
 
-	static ConstructorHelpers::FObjectFinderOptional<USkeletalMesh> MeshFinder(EnemyCyberDogAssets::Mesh);
+	// The imported physics asset is unusable: no collision, bounds of the mesh itself, and no ragdoll - the death clip plays
+	// while the body stays.
 	USkeletalMeshComponent* Body = GetMesh();
-	Body->SetSkeletalMeshAsset(MeshFinder.Get());
-	Body->SetRelativeTransform(FTransform(FRotator(0.f, -90.f, 0.f), FVector(-MeshBackOffset, 0.f, -HalfHeight), FVector(MeshScale)));
-	// The imported physics asset is two 70 cm capsules (the rig is scaled by 100): no collision, bounds of the mesh itself,
-	// and no ragdoll - the death clip plays while the body stays.
 	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Body->bComponentUseFixedSkelBounds = true;
 	GetDeathRagdoll()->bRagdollOnDeath = false;
 	Body->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	Body->SetAnimInstanceClass(UClipBlendAnimInstance::StaticClass());
-	static struct FClipFinders
-	{
-		FCyberDogClips Clips;
-		FClipFinders()
-		{
-			using EnemyCyberDogAssets::FindClip;
-			Clips.Idle = FindClip(TEXT("Idle"));
-			Clips.Walk = FindClip(TEXT("Walk"));
-			Clips.Run = FindClip(TEXT("Run"));
-			Clips.WindUp = FindClip(TEXT("Jump_Start"));
-			Clips.Lunge = FindClip(TEXT("Jump_Air"));
-			Clips.Recover = FindClip(TEXT("Attack"));
-			Clips.Death = FindClip(TEXT("Death"));
-		}
-	} ClipFinders;
-	Clips = ClipFinders.Clips;
-	DeathLifeSpan = (Clips.Death ? Clips.Death->GetPlayLength() : 0.f) + 1.5f;
 
 	AllowedRoles = {EEnemyRole::Pressure, EEnemyRole::Flank};
-	RoleBandOverrides.Add(EEnemyRole::Pressure, FEnemyDistanceBand(0.f, 150.f));
-	RoleBandOverrides.Add(EEnemyRole::Flank, FEnemyDistanceBand(0.f, 150.f));
 	AttackAbility = nullptr; // it bites, it does not shoot
-	AttackStats.Reset();
 }
 
 bool AEnemyCyberDog::CanAttack(const AActor* Target) const
@@ -145,7 +81,7 @@ void AEnemyCyberDog::Tick(const float DeltaSeconds)
 	}
 	if (MeleeState == EEnemyMeleeState::Lunge)
 	{
-		const bool bArrived = FVector::Dist2D(GetActorLocation(), LungeGoal) <= EnemyCyberDogTuning::LungeStopFraction * BiteReach;
+		const bool bArrived = FVector::Dist2D(GetActorLocation(), LungeGoal) <= LungeStopShare * BiteReach;
 		if (bArrived || Now() >= StateEnd)
 		{
 			EndLunge();
@@ -211,7 +147,7 @@ void AEnemyCyberDog::StartLunge()
 	const FVector ToGoal = (LungeGoal - GetActorLocation()) * FVector(1.f, 1.f, 0.f);
 	LungeDirection = ToGoal.IsNearlyZero() ? GetActorForwardVector() : ToGoal.GetSafeNormal();
 	SetActorRotation(LungeDirection.Rotation());
-	const float Length = FMath::Max(ToGoal.Size() - EnemyCyberDogTuning::LungeStopFraction * BiteReach, 0.f);
+	const float Length = FMath::Max(ToGoal.Size() - LungeStopShare * BiteReach, 0.f);
 	StateEnd = Now() + FMath::Clamp(Length / LungeSpeed, MinLungeTime, MaxLungeTime);
 	MeleeState = EEnemyMeleeState::Lunge;
 	GetCharacterMovement()->SetMovementMode(MOVE_Flying); // no friction or gravity: a straight dash at full speed

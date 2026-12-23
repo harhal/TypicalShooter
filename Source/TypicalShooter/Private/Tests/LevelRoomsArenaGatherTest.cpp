@@ -13,6 +13,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
+#include "Tests/TestEnemies.h"
 
 namespace LevelRoomsArenaGatherTest
 {
@@ -57,7 +58,7 @@ namespace LevelRoomsArenaGatherTest
 		static FEnemyWave MakeWave()
 		{
 			FEnemyWave Wave;
-			Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+			Wave.Enemies.Add({ATestEnemy::StaticClass(), 1});
 			return Wave;
 		}
 

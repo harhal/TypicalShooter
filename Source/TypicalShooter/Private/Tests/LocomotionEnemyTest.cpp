@@ -9,6 +9,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace LocomotionEnemyTest
 {
@@ -77,7 +78,7 @@ bool FLocomotionEnemyOrientationTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionEnemyCombatOrientationTest, "TypicalShooter.Locomotion.Enemy.CombatOrientationPerClass", ShootingTest::Flags)
 bool FLocomotionEnemyCombatOrientationTest::RunTest(const FString& Parameters)
 {
-	TestEqual(TEXT("Shooters strafe in combat by default"), GetDefault<AEnemyCharacter>()->CombatOrientation, EEnemyOrientationMode::Strafe);
+	TestEqual(TEXT("Shooters strafe in combat by default"), GetDefault<ATestEnemy>()->CombatOrientation, EEnemyOrientationMode::Strafe);
 
 	const ShootingTest::FWorldFixture F(true);
 	const LocomotionEnemyTest::FScene S(F);

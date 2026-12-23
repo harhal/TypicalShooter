@@ -17,6 +17,7 @@
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTypesSummonerTest
 {
@@ -38,7 +39,7 @@ namespace EnemiesTypesSummonerTest
 			else
 			{
 				const FTransform Transform(FVector(0.f, 0.f, 100.f));
-				Summoner = F.World->SpawnActorDeferred<AEnemySummoner>(AEnemySummoner::StaticClass(), Transform, nullptr, nullptr,
+				Summoner = F.World->SpawnActorDeferred<AEnemySummoner>(ATestEnemySummoner::StaticClass(), Transform, nullptr, nullptr,
 					ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 				Summoner->SetEnemyLevel(7);
 				Summoner->FinishSpawning(Transform);
@@ -59,7 +60,7 @@ namespace EnemiesTypesSummonerTest
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesSummonerDefaultsTest, "TypicalShooter.Enemies.Types.Summoner.Defaults", ShootingTest::Flags)
 bool FEnemiesTypesSummonerDefaultsTest::RunTest(const FString& Parameters)
 {
-	const AEnemySummoner* Summoner = GetDefault<AEnemySummoner>();
+	const AEnemySummoner* Summoner = GetDefault<ATestEnemySummoner>();
 	TestTrue(TEXT("No gun"), Summoner->AttackAbility == nullptr);
 	TestTrue(TEXT("Far behind: the cover role only"), Summoner->AllowedRoles.Num() == 1 && Summoner->AllowedRoles[0] == EEnemyRole::Cover);
 	TestTrue(TEXT("Prefers cover"), Summoner->CoverUse.Cover == EEnemyCoverUse::Always);
@@ -176,7 +177,7 @@ bool FEnemiesTypesSummonerWaveTest::RunTest(const FString& Parameters)
 	EnemiesTest::SpawnFloor(F);
 	AEnemyWaveSpawner* Spawner = F.World->SpawnActorDeferred<AEnemyWaveSpawner>(AEnemyWaveSpawner::StaticClass(), FTransform());
 	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemySummoner::StaticClass(), 1});
+	Wave.Enemies.Add({ATestEnemySummoner::StaticClass(), 1});
 	Spawner->Waves = {Wave};
 	Spawner->FirstWaveDelay = 0.1f;
 	Spawner->bLoopWaves = false;

@@ -3,15 +3,17 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Enemies/EnemyCharacter.h"
+#include "Tests/TestEnemies.h"
 #include "EnemiesTypesTestEnemy.generated.h"
 
 UCLASS(NotBlueprintable, HideDropdown)
-class AEnemiesTypesTestEnemy : public AEnemyCharacter
+class AEnemiesTypesTestEnemy : public ATestEnemy
 {
 	GENERATED_BODY()
 
 public:
+	AEnemiesTypesTestEnemy(const FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer) {}
+
 	/** bMayAttack of every UpdateAttack call. */
 	TArray<bool> Updates;
 	int32 Stops = 0;

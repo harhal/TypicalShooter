@@ -9,13 +9,14 @@
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesSpawnerTest
 {
 	FEnemyWave Wave(const int32 Count)
 	{
 		FEnemyWave Wave;
-		Wave.Enemies.Add({ AEnemyCharacter::StaticClass(), Count });
+		Wave.Enemies.Add({ ATestEnemy::StaticClass(), Count });
 		return Wave;
 	}
 

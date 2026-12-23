@@ -11,6 +11,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesStandClearanceTest
 {
@@ -49,7 +50,7 @@ bool FEnemiesStandClearanceTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	Controller->UpdateTarget();
-	TestTrue(TEXT("Too close: moves"), Controller->UpdatePosition(FEnemyStandSettings()));
+	TestTrue(TEXT("Too close: moves"), Controller->UpdatePosition(TestEnemies::StandSettings()));
 	const float Radius = Enemy->GetCapsuleComponent()->GetScaledCapsuleRadius();
 	const double FromWall = Controller->GetStandPoint().X - (-410.0);
 	TestTrue(FString::Printf(TEXT("Stand point leaves room for the capsule (%.0f cm from the wall, radius %.0f)"), FromWall, Radius),

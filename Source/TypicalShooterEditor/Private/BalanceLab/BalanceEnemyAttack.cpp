@@ -58,7 +58,7 @@ namespace BalanceEnemyAttacksPrivate
 	FBalanceAttackCycle MakeBite(const AEnemyCyberDog& Dog, const int32 Level)
 	{
 		FBalanceAttackCycle Cycle = MakeCycle(Dog.BiteDamage, Level);
-		Cycle.HitTimes = { Dog.WindUpTime + AEnemyCyberDog::MinLungeTime };
+		Cycle.HitTimes = { Dog.WindUpTime + Dog.MinLungeTime };
 		Cycle.Length = Cycle.HitTimes[0] + Dog.RecoverTime;
 		return Cycle;
 	}
@@ -66,7 +66,9 @@ namespace BalanceEnemyAttacksPrivate
 	/** Hover, dash from its full reach, fuse, blast at contact distance. */
 	FBalanceAttackCycle MakeBlast(const AEnemyImpDrone& Drone, const int32 Level)
 	{
-		const float Share = FRadialDamageExplosion().GetShare(Drone.ContactDistance, Drone.ExplosionRadius);
+		FRadialDamageExplosion Blast;
+		Blast.EdgeDamageShare = Drone.ExplosionEdgeShare;
+		const float Share = Blast.GetShare(Drone.ContactDistance, Drone.ExplosionRadius);
 		const float DashTime = FMath::Clamp((Drone.DashDistance - Drone.ContactDistance) / Drone.DashSpeed, 0.f, Drone.MaxDashTime);
 		FBalanceAttackCycle Cycle = MakeCycle(Drone.ExplosionDamage * Share, Level);
 		Cycle.HitTimes = { Drone.DashWindUp + DashTime + Drone.FuseTime };
@@ -89,8 +91,8 @@ namespace BalanceEnemyAttacksPrivate
 
 	FBalanceAttackCycle MakeChannel(const AEnemyHacker& Hacker, const int32 Level)
 	{
-		FBalanceAttackCycle Cycle = MakeCycle(Hacker.ChannelDamagePerSecond * AEnemyHacker::DamageInterval, Level);
-		AddSteps(Cycle, 0.f, Hacker.ChannelTime, AEnemyHacker::DamageInterval);
+		FBalanceAttackCycle Cycle = MakeCycle(Hacker.ChannelDamagePerSecond * Hacker.DamageInterval, Level);
+		AddSteps(Cycle, 0.f, Hacker.ChannelTime, Hacker.DamageInterval);
 		Cycle.Length = Hacker.ChannelTime + Hacker.ChannelCooldown;
 		return Cycle;
 	}

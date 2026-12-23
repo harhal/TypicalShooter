@@ -13,40 +13,20 @@
 #include "Shooting/HealthComponent.h"
 #include "TypicalShooter.h"
 
-namespace EnemyImpDroneTuning
-{
-	constexpr float Radius = 30.f;
-	constexpr float HalfHeight = 30.f;
-	constexpr float StealthSpeedFactor = 0.5f;
-	constexpr float MaxHealth = 30.f;
-	/** The body stays this long after the explosion (the fuse runs on the dead drone). */
-	constexpr float BodyAfterExplosion = 0.2f;
-}
-
 AEnemyImpDrone::AEnemyImpDrone()
 {
-	using namespace EnemyImpDroneTuning;
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
-	Telegraph->MarkerOffset = FVector(0.f, 0.f, HalfHeight + 20.f);
 
-	GetCapsuleComponent()->InitCapsuleSize(Radius, HalfHeight);
-	GetHealth()->MaxHealth = EnemyImpDroneTuning::MaxHealth;
 	// No head: the zone is its tank, in the middle of the body (R25: a hit detonates it).
 	GetHeadWeakSpot()->Kind = EEnemyWeakSpotKind::Core;
-	GetHeadWeakSpot()->SetSphereRadius(14.f);
-	GetHeadWeakSpot()->SetRelativeLocation(FVector::ZeroVector);
-	GetCharacterMovement()->MaxWalkSpeed *= StealthSpeedFactor;
 
 	AllowedRoles = {EEnemyRole::Pressure, EEnemyRole::Flank};
-	RoleBandOverrides.Add(EEnemyRole::Pressure, FEnemyDistanceBand(200.f, 600.f));
-	RoleBandOverrides.Add(EEnemyRole::Flank, FEnemyDistanceBand(200.f, 600.f));
 	bCanRetreat = false;
 	CoverUse = FEnemyCoverUseByRole();
 	CoverUse.Pressure = EEnemyCoverUse::Never;
 	CoverUse.Flank = EEnemyCoverUse::Never;
 	CoverUse.Cover = EEnemyCoverUse::Never;
 	AttackAbility = nullptr; // it explodes, it does not shoot
-	AttackStats.Reset();
 }
 
 void AEnemyImpDrone::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -157,7 +137,7 @@ void AEnemyImpDrone::HandleDied(AEnemyCharacter* Enemy)
 	{
 		Telegraph->Start(EEnemyTelegraphKind::Fuse, DeathFuseTime);
 	}
-	SetLifeSpan(Telegraph->GetRemaining() + EnemyImpDroneTuning::BodyAfterExplosion);
+	SetLifeSpan(Telegraph->GetRemaining() + BodyAfterExplosion);
 }
 
 void AEnemyImpDrone::HandleTelegraphFinished(const EEnemyTelegraphKind Kind)
@@ -184,9 +164,9 @@ void AEnemyImpDrone::Explode()
 	{
 		Die(); // before the blast: its own capsule must not catch it
 	}
-	SetLifeSpan(EnemyImpDroneTuning::BodyAfterExplosion);
+	SetLifeSpan(BodyAfterExplosion);
 	const float Damage = ExplosionDamage * GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(GetEnemyLevel());
-	EnemyExplosion::Explode(*GetWorld(), GetActorLocation(), ExplosionRadius, Damage, this);
+	EnemyExplosion::Explode(*GetWorld(), GetActorLocation(), ExplosionRadius, Damage, this, ExplosionEdgeShare);
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: imp drone exploded"), *GetName());
 }
 

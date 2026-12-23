@@ -1,5 +1,6 @@
 #include "Enemies/EnemyWaveSpawner.h"
 
+#include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Engine/World.h"
@@ -29,12 +30,6 @@ AEnemyWaveSpawner::AEnemyWaveSpawner()
 	PrimaryActorTick.bCanEverTick = false;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	Random.GenerateNewSeed();
-	for (const int32 Count : { 2, 3, 4 })
-	{
-		FEnemyWave Wave;
-		Wave.Enemies.Add({ AEnemyCharacter::StaticClass(), Count });
-		Waves.Add(Wave);
-	}
 }
 
 void AEnemyWaveSpawner::BeginPlay()
@@ -138,7 +133,7 @@ void AEnemyWaveSpawner::SpawnEnemy(const TSubclassOf<AEnemyCharacter> EnemyClass
 		return;
 	}
 	const FVector Location = PickSpawnLocation(*EnemyClass.GetDefaultObject()->GetCapsuleComponent());
-	const FRotator Rotation(0.f, Random.FRandRange(-180.f, 180.f), 0.f);
+	const FRotator Rotation(0.f, 360.f * Random.FRand(), 0.f);
 
 	// Deferred: the level must be set before the enemy's BeginPlay.
 	const FTransform Transform(Rotation, Location);
@@ -171,7 +166,8 @@ void AEnemyWaveSpawner::OnEnemySummoned(AEnemyCharacter* Summoner, AEnemyCharact
 
 FVector AEnemyWaveSpawner::PickSpawnLocation(const UCapsuleComponent& Capsule)
 {
-	const FVector Lift(0.f, 0.f, Capsule.GetScaledCapsuleHalfHeight() + 5.f);
+	const FEnemyPlacementSettings& Placement = GetDefault<UEnemyCoordinationSettings>()->Placement;
+	const FVector Lift(0.f, 0.f, Capsule.GetScaledCapsuleHalfHeight() + Placement.SpawnLift);
 	for (int32 Tries = 0; Tries < SpawnPoints.Num(); ++Tries)
 	{
 		const AActor* Point = SpawnPoints[NextSpawnPoint++ % SpawnPoints.Num()];
@@ -186,7 +182,7 @@ FVector AEnemyWaveSpawner::PickSpawnLocation(const UCapsuleComponent& Capsule)
 	const FVector Center = SpawnLocations.IsEmpty() ? GetActorLocation() : SpawnLocations[NextSpawnLocation++ % SpawnLocations.Num()];
 	FVector Location = Center + Lift;
 	TOptional<FVector> Crowded;
-	for (int32 Try = 0; Try < MaxSpawnTries; ++Try)
+	for (int32 Try = 0; Try < Placement.SpawnTries; ++Try)
 	{
 		const FVector2D Offset = FVector2D(Random.GetUnitVector()).GetSafeNormal() * SpawnRadius * FMath::Sqrt(Random.FRand());
 		Location = Center + FVector(Offset, 0.f) + Lift;

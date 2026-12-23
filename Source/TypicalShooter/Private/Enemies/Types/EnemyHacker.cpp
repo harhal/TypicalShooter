@@ -28,11 +28,8 @@ AEnemyHacker::AEnemyHacker()
 	Antenna->SetupAttachment(GetCapsuleComponent());
 	Antenna->Kind = EEnemyWeakSpotKind::Core;
 	Antenna->MarkerColor = EHudColor::Danger;
-	Antenna->SetSphereRadius(10.f);
-	Antenna->SetRelativeLocation(FVector(-16.f, 0.f, 45.f));
 
 	AttackAbility = nullptr; // it channels, it does not shoot
-	AttackStats.Reset();
 }
 
 bool AEnemyHacker::CanAttack(const AActor* Target) const
@@ -52,7 +49,7 @@ void AEnemyHacker::StopAttack()
 {
 	if (bChanneling)
 	{
-		BreakChannel(TEXT("stopped"));
+		BreakChannel();
 	}
 }
 
@@ -60,7 +57,7 @@ void AEnemyHacker::ReactToWeakSpotHit(const UEnemyWeakSpotComponent& Spot, const
 {
 	if (Spot.Kind == EEnemyWeakSpotKind::Core && bChanneling)
 	{
-		BreakChannel(TEXT("antenna hit"));
+		BreakChannel();
 	}
 }
 
@@ -100,13 +97,13 @@ void AEnemyHacker::UpdateChannel(const double Now)
 	AActor* Target = ChannelTarget.Get();
 	if (!Target)
 	{
-		BreakChannel(TEXT("target gone"));
+		BreakChannel();
 		return;
 	}
 	const float BreakDamage = ChannelBreakDamage * GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(GetEnemyLevel());
 	if (HealthAtStart - GetHealthNow() >= BreakDamage)
 	{
-		BreakChannel(TEXT("damage"));
+		BreakChannel();
 		return;
 	}
 	const bool bSeen = SeesTarget(*Target);
@@ -116,13 +113,13 @@ void AEnemyHacker::UpdateChannel(const double Now)
 	}
 	else if (Now - LastSeenTime > ChannelGraceTime)
 	{
-		BreakChannel(TEXT("lost sight"));
+		BreakChannel();
 		return;
 	}
 	IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(Target);
 	const float Step = ChannelDamagePerSecond * DamageInterval
 		* GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(GetEnemyLevel());
-	for (; NextDamageTime <= Now; NextDamageTime += DamageInterval)
+	for (; DamageInterval > 0.f && NextDamageTime <= Now; NextDamageTime += DamageInterval)
 	{
 		if (Receiver && bSeen) // the beam hurts only while it reaches the player
 		{
@@ -134,11 +131,11 @@ void AEnemyHacker::UpdateChannel(const double Now)
 	}
 }
 
-void AEnemyHacker::BreakChannel(const TCHAR* Why)
+void AEnemyHacker::BreakChannel()
 {
 	Telegraph->Cancel();
 	EndChannel();
-	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: hacker channel broken (%s)"), *GetName(), Why);
+	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: hacker channel broken"), *GetName());
 }
 
 void AEnemyHacker::EndChannel()

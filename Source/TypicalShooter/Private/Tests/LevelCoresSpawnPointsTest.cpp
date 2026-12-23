@@ -14,6 +14,7 @@
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
+#include "Tests/TestEnemies.h"
 
 namespace LevelCoresSpawnPointsTest
 {
@@ -65,7 +66,7 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 		if (TestNotNull(TEXT("An arena"), Arena))
 		{
 			FEnemyWave Wave;
-			Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+			Wave.Enemies.Add({ATestEnemy::StaticClass(), 1});
 			Arena->StartFight({Wave});
 			if (TestNotNull(TEXT("The fight has a spawner"), Arena->GetSpawner()))
 			{

@@ -13,6 +13,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTacticsThreatTest
 {
@@ -41,7 +42,7 @@ namespace EnemiesTacticsThreatTest
 			EnemiesTest::AddNavigation(F);
 			EnemiesTest::SpawnFloor(F);
 			const FTransform Transform(FRotator::ZeroRotator, FVector(0.f, 0.f, 100.f));
-			Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(), Transform, nullptr, nullptr,
+			Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(ATestEnemy::StaticClass(), Transform, nullptr, nullptr,
 				ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 			Enemy->bCanRetreat = bCanRetreat;
 			Enemy->GetStagger()->Settings.bEnabled = false; // only the retreat here
@@ -59,7 +60,7 @@ namespace EnemiesTacticsThreatTest
 			for (int32 Frame = 0; Frame < int32(Seconds * 60.f); ++Frame)
 			{
 				Controller->UpdateTarget();
-				Controller->UpdatePosition(FEnemyStandSettings());
+				Controller->UpdatePosition(TestEnemies::StandSettings());
 				F.Tick(1.f / 60.f);
 			}
 		}
