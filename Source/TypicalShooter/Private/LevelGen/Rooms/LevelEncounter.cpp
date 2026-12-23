@@ -1,21 +1,32 @@
 #include "LevelGen/Rooms/LevelEncounter.h"
 
-namespace LevelEncounterDefaults
-{
-	/** Wave budget: 3 at level 1, 12 at level 100, linear. */
-	constexpr float BudgetAtMinLevel = 3.f;
-	constexpr float BudgetAtMaxLevel = 12.f;
-}
-
-ULevelEncounter::ULevelEncounter()
-{
-	FRichCurve* Budget = WaveBudget.GetRichCurve();
-	Budget->SetKeyInterpMode(Budget->AddKey(1.f, LevelEncounterDefaults::BudgetAtMinLevel), RCIM_Linear);
-	Budget->SetKeyInterpMode(Budget->AddKey(100.f, LevelEncounterDefaults::BudgetAtMaxLevel), RCIM_Linear);
-}
+#include "Difficulty/DifficultyLevelSettings.h"
+#include "Enemies/EnemyCharacter.h"
+#include "Misc/DataValidation.h"
 
 float ULevelEncounter::GetWaveBudget(const int32 Level) const
 {
 	const FRichCurve* Budget = WaveBudget.GetRichCurveConst();
-	return Budget && Budget->GetNumKeys() > 0 ? Budget->Eval(static_cast<float>(FMath::Clamp(Level, 1, 100))) : 1.f;
+	return Budget && Budget->GetNumKeys() > 0 ? Budget->Eval(static_cast<float>(DifficultyLevel::Clamp(Level))) : 1.f;
 }
+
+#if WITH_EDITOR
+EDataValidationResult ULevelEncounter::IsDataValid(FDataValidationContext& Context) const
+{
+	const uint32 ErrorsBefore = Context.GetNumErrors();
+	if (!Enemies.ContainsByPredicate([](const FLevelEncounterEnemy& Enemy) { return Enemy.EnemyClass && Enemy.Weight > 0.f; }))
+	{
+		Context.AddError(INVTEXT("No enemy to field"));
+	}
+	const FRichCurve* Budget = WaveBudget.GetRichCurveConst();
+	if (!Budget || Budget->GetNumKeys() == 0)
+	{
+		Context.AddError(INVTEXT("Wave Budget is empty"));
+	}
+	if (MaxWaves < MinWaves)
+	{
+		Context.AddError(INVTEXT("Max Waves is below Min Waves"));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > ErrorsBefore ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

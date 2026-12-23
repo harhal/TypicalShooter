@@ -45,7 +45,7 @@ namespace PuzzleSlotsTestDecor
 		const ULevelTileSet* Set = LevelBiomeTest::MakeSet({}, {LevelBiomeTest::MakeTile(ELevelTileRole::Floor, SlotTile)});
 		if (!Style)
 		{
-			Style = NewObject<ULevelArenaStyle>(&Biome);
+			Style = LevelParamsTest::MakeStyle<ULevelArenaStyle>(&Biome);
 			Style->Encounter = Old ? Old->Encounter : nullptr;
 		}
 		Style->TileSet = Set;

@@ -40,7 +40,7 @@ namespace RunBiomeBrokenExitTest
 
 	ALevelRoomsBuilder* SpawnBuilder(UWorld& World, const URunDefinition* Run, const bool bGenerate)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Run = Run;
 		Builder->Seed = 7;
 		Builder->bGenerateOnBeginPlay = bGenerate;

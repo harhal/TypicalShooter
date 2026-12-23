@@ -47,7 +47,7 @@ bool FLevelTilesExitTileBuiltTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
 	AddExit(LevelBiomeTest::GetElevatorStyle(*Biome));
-	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 	Builder->Biome = Biome;
 	Builder->Seed = 3;
 	Builder->FinishSpawning(FTransform::Identity);

@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "EngineUtils.h"
+#include "LevelParamsTestDefaults.h"
 #include "RunBuildTestFixture.h"
 #include "Hex/HexFaces.h"
 #include "ChamferTestContent.h"
@@ -31,7 +32,7 @@ namespace PuzzleSlotsChamferNichesTest
 
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome& Biome, const int32 Seed, const EArenaPuzzleKind Kind)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = &Biome;
 		Builder->Seed = Seed;
 		Builder->Rooms.RewardRoomCount = {3, 3};
@@ -77,7 +78,7 @@ bool FPuzzleSlotsChamferNicheShapeTest::RunTest(const FString& Parameters)
 {
 	using namespace PuzzleSlotsChamferNichesTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	const FLevelRoomGeometry Geometry;
+	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const FVector Centre = Geometry.GetCellLocation(FLevelCell(0, 0, 0));
 	double NicheWidth = 0.0;
 	// A dead end / straight corridor, a sharp and a wide turn: long and short chamfers.
@@ -122,7 +123,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPuzzleSlotsChamferNichePlainTest, "TypicalShoo
 bool FPuzzleSlotsChamferNichePlainTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture(true);
-	const FLevelRoomGeometry Geometry;
+	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const FLevelChamfer Chamfer = LevelCorridorOutline::GetChamfers((1 << 0) | (1 << 3))[0];
 	const FTransform Tall = Geometry.GetChamferTransform(FLevelCell(0, 0, 0), Chamfer, 2);
 	const FTransform Short(Tall.GetRotation(), Tall.GetLocation(), FVector::OneVector);

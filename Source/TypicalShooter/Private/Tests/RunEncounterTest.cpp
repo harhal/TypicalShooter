@@ -8,6 +8,8 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelArenaWaves.h"
+#include "LevelParamsTestDefaults.h"
+#include "Misc/DataValidation.h"
 #include "Tests/TestEnemies.h"
 
 namespace RunEncounterTest
@@ -17,7 +19,7 @@ namespace RunEncounterTest
 	/** Budget 3 at level 1, 12 at level 100 (linear); 2 waves. */
 	ULevelEncounter* MakeEncounter()
 	{
-		ULevelEncounter* Encounter = NewObject<ULevelEncounter>();
+		ULevelEncounter* Encounter = LevelParamsTest::MakeEncounter();
 		Encounter->MinWaves = 2;
 		Encounter->MaxWaves = 2;
 		FRichCurve* Budget = Encounter->WaveBudget.GetRichCurve();
@@ -133,6 +135,27 @@ bool FRunEncounterAtLeastOneTest::RunTest(const FString& Parameters)
 	Encounter->Enemies = {Enemy(nullptr, 1.f), Enemy(ATestEnemy::StaticClass(), 1.f, 90)};
 	FRandomStream None(1);
 	TestEqual(TEXT("No enemy available at the level: no waves"), LevelArenaWaves::Roll(*Encounter, 1, None).Num(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunEncounterValidationTest, "TypicalShooter.Run.Encounter.Validation", RunEncounterTest::Flags)
+bool FRunEncounterValidationTest::RunTest(const FString& Parameters)
+{
+	using namespace RunEncounterTest;
+	auto IsValid = [](const ULevelEncounter& Encounter)
+	{
+		FDataValidationContext Context;
+		return Encounter.IsDataValid(Context) != EDataValidationResult::Invalid;
+	};
+	ULevelEncounter* Encounter = MakeEncounter();
+	TestFalse(TEXT("Nobody to field"), IsValid(*Encounter));
+	Encounter->Enemies = {Enemy(ATestEnemy::StaticClass(), 1.f)};
+	TestTrue(TEXT("Enemies, a budget and waves"), IsValid(*Encounter));
+	Encounter->MaxWaves = Encounter->MinWaves - 1;
+	TestFalse(TEXT("Fewer waves at most than at least"), IsValid(*Encounter));
+	Encounter->MaxWaves = Encounter->MinWaves;
+	Encounter->WaveBudget.GetRichCurve()->Reset();
+	TestFalse(TEXT("No budget"), IsValid(*Encounter));
 	return true;
 }
 

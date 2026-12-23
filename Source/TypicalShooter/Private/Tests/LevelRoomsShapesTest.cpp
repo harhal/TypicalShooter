@@ -45,7 +45,7 @@ bool FLevelRoomsShapesTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("Seed %d: arena contains the seed"), Seed32), Arena.Contains(Seed));
 		TestTrue(FString::Printf(TEXT("Seed %d: arena is free"), Seed32), Algo::AllOf(Arena, IsFree));
 
-		const TArray<FLevelCell> Corridor = LevelRoomShapes::GrowCorridor(Seed, 4, IsFree, Random);
+		const TArray<FLevelCell> Corridor = LevelRoomShapes::GrowCorridor(Seed, 4, IsFree, Random, 0.6f);
 		TestEqual(FString::Printf(TEXT("Seed %d: corridor reaches its length"), Seed32), Corridor.Num(), 4);
 		TestEqual(FString::Printf(TEXT("Seed %d: corridor starts at the seed"), Seed32), Corridor[0], Seed);
 		TestTrue(FString::Printf(TEXT("Seed %d: corridor is a chain"), Seed32), LevelRoomShapes::IsChain(Corridor));

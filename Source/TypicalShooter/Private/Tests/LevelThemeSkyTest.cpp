@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelGen/LevelThemeSettings.h"
+#include "LevelParamsTestDefaults.h"
 #include "RunBuildTestFixture.h"
 #include "Components/StaticMeshComponent.h"
 #include "LevelGen/LevelTheme.h"
@@ -15,7 +16,7 @@ namespace LevelThemeSkyTest
 {
 	ALevelRoomsBuilder* Build(UWorld& World, ULevelBiome* Biome)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = 3;
 		Builder->FinishSpawning(FTransform::Identity);

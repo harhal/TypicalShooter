@@ -37,17 +37,15 @@ class TYPICALSHOOTER_API ULevelEncounter : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
-	ULevelEncounter();
-
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
 	TArray<FLevelEncounterEnemy> Enemies;
 
 	/** A fight has MinWaves-MaxWaves waves. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))
-	int32 MinWaves = 2;
+	int32 MinWaves = 1;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))
-	int32 MaxWaves = 3;
+	int32 MaxWaves = 1;
 
 	/** X = level, Y = budget of one wave (sum of enemy costs). Empty curve = 1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter")
@@ -55,7 +53,12 @@ public:
 
 	/** A wave never has more enemies than this, whatever the budget. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Encounter", meta = (ClampMin = 1))
-	int32 MaxEnemiesPerWave = 12;
+	int32 MaxEnemiesPerWave = 1;
 
 	float GetWaveBudget(int32 Level) const;
+
+#if WITH_EDITOR
+	/** Has enemies, a wave budget and a range of waves that makes sense. */
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 };

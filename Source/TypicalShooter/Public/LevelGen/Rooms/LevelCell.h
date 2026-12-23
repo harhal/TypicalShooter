@@ -61,8 +61,8 @@ namespace LevelCells
 /** All cells a level may use: LayerCount layers (0 = lowest), each a hex of Radius around the origin. */
 struct TYPICALSHOOTER_API FLevelCellSpace
 {
-	int32 Radius = 4;
-	int32 LayerCount = 3;
+	int32 Radius = 0;
+	int32 LayerCount = 1;
 
 	bool Contains(const FLevelCell& Cell) const;
 

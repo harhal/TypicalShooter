@@ -24,11 +24,11 @@ public:
 
 	/** Spawn point tiles of a small arena of this style, as far as it has free cells (TileOccupancy R4a). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemies", meta = (ClampMin = 1))
-	int32 SmallArenaSpawnTiles = 2;
+	int32 SmallArenaSpawnTiles = 1;
 
 	/** Spawn point tiles of a big arena of this style, as far as it has free cells (TileOccupancy R4a). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemies", meta = (ClampMin = 1))
-	int32 BigArenaSpawnTiles = 4;
+	int32 BigArenaSpawnTiles = 1;
 
 	/** The spawn point tiles an arena of Kind wants (a style serves big and small arenas). */
 	int32 GetSpawnTileCount(const ELevelRoomKind Kind) const

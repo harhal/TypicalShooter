@@ -21,7 +21,7 @@ bool FLevelRoomsDestructibleWallCorridorTest::RunTest(const FString& Parameters)
 	UWorld& World = *Fixture.World;
 	// No wall niche tile: the corridors' puzzles find no slots.
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
-	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;
 	Builder->Rooms = LevelRoomsTest::MakeParams();

@@ -8,6 +8,7 @@
 #include "LevelGen/Rooms/LevelRewardRarity.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
+#include "LevelParamsTestDefaults.h"
 
 namespace LevelRoomsRarityPathTest
 {
@@ -65,8 +66,10 @@ namespace LevelRoomsRarityPathTest
 		Layout.BonusElevators.Add({8, 5, 0});
 		FLevelMechanismSpot& Mechanism = Layout.Mechanisms.AddDefaulted_GetRef();
 		Mechanism.Elevator = 8;
+		Mechanism.Effort = 3;
 		FLevelMechanismSpot& DoorMechanism = Layout.Mechanisms.AddDefaulted_GetRef();
 		DoorMechanism.Door = 3;
+		DoorMechanism.Effort = 3;
 		return Layout;
 	}
 
@@ -86,7 +89,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsRarityPathTest, "TypicalShooter.Leve
 bool FLevelRoomsRarityPathTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsRarityPathTest;
-	FLevelRoomsParams Params;
+	FLevelRoomsParams Params = LevelParamsTest::Rooms();
 	Params.BigArenaQuality = 0;
 	Params.SmallArenaQuality = 1;
 	const int32 TimedWave = 1 + 1 + 1 + 1; // a button, several, timed, a wave

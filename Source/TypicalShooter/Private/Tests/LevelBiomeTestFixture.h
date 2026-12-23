@@ -8,6 +8,7 @@
 #include "CoreMinimal.h"
 #include "Engine/StaticMeshActor.h"
 #include "Enemies/EnemyCharacter.h"
+#include "LevelParamsTestDefaults.h"
 #include "LevelTileTestActors.h"
 #include "TileTestContent.h"
 #include "LevelGen/LevelBiome.h"
@@ -104,7 +105,7 @@ namespace LevelBiomeTest
 	template <typename T>
 	T* MakeStyle(const ULevelTileSet* Set)
 	{
-		T* Style = NewObject<T>();
+		T* Style = LevelParamsTest::MakeStyle<T>();
 		Style->TileSet = Set;
 		return Style;
 	}

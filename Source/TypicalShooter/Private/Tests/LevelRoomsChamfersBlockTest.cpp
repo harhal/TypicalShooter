@@ -68,7 +68,7 @@ bool FLevelRoomsChamfersBlockTest::RunTest(const FString& Parameters)
 	using namespace LevelRoomsChamfersBlockTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
-	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 	Builder->Biome = MakeBiome();
 	Builder->Seed = 7;
 	Builder->bGenerateOnBeginPlay = true;

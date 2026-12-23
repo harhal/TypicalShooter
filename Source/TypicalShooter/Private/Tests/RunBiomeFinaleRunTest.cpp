@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelParamsTestDefaults.h"
 #include "RunBuildTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyWaveSpawner.h"
@@ -26,7 +27,7 @@ namespace RunBiomeFinaleRunTest
 		FFinaleRun()
 		{
 			LevelBiomeTest::GetElevatorStyle(*Finale).BossClass = ATestEnemy::StaticClass();
-			ULevelLayoutProfile* Profile = NewObject<ULevelLayoutProfile>();
+			ULevelLayoutProfile* Profile = LevelParamsTest::MakeProfile();
 			Profile->Rooms.bFinale = true;
 			Definition->Levels = {RunBuildTest::MakeLevel({First}, 5)};
 			Definition->Finale = RunBuildTest::MakeLevel({Finale}, 55);

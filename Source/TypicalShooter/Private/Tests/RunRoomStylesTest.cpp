@@ -29,9 +29,9 @@ namespace RunRoomStylesTest
 	/** Styles of one arena kind: two picked, one never (weight 0). */
 	struct FKindStyles
 	{
-		ULevelArenaStyle* A = NewObject<ULevelArenaStyle>();
-		ULevelArenaStyle* B = NewObject<ULevelArenaStyle>();
-		ULevelArenaStyle* Never = NewObject<ULevelArenaStyle>();
+		ULevelArenaStyle* A = LevelParamsTest::MakeStyle<ULevelArenaStyle>();
+		ULevelArenaStyle* B = LevelParamsTest::MakeStyle<ULevelArenaStyle>();
+		ULevelArenaStyle* Never = LevelParamsTest::MakeStyle<ULevelArenaStyle>();
 		TArray<FLevelArenaStyleEntry> Entries() const { return {Entry(A), Entry(B), Entry(Never, 0.f)}; }
 		bool Has(const ULevelRoomStyle* Style) const { return Style == A || Style == B; }
 	};
@@ -46,9 +46,9 @@ bool FRunRoomStylesPickTest::RunTest(const FString& Parameters)
 	FLevelBiomeRooms Rooms;
 	Rooms.BigArenaStyles = Big.Entries();
 	Rooms.SmallArenaStyles = Small.Entries();
-	Rooms.CorridorStyle = NewObject<ULevelCorridorStyle>();
+	Rooms.CorridorStyle = LevelParamsTest::MakeStyle<ULevelCorridorStyle>();
 	Rooms.ElevatorStyle = NewObject<ULevelElevatorStyle>();
-	Rooms.ShopStyle = NewObject<ULevelShopStyle>();
+	Rooms.ShopStyle = LevelParamsTest::MakeStyle<ULevelShopStyle>();
 	Rooms.RewardRoomStyle = NewObject<ULevelRoomStyle>();
 	FLevelBiomeRooms ArenasOnly;
 	ArenasOnly.BigArenaStyles = Rooms.BigArenaStyles;

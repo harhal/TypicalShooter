@@ -27,7 +27,7 @@ namespace LevelRoomsTwoLayerArenaBuiltTest
 	/** The first two layer arena of the level and its builder; nullptr if this seed has none. */
 	ALevelRoomsBuilder* Build(UWorld& World, const int32 Seed)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		ULevelBiome* Biome = MakeBiome();
 		// Two layer arenas from the style (BiomeSettings R10a).
 		LevelBiomeTest::GetArenaStyle(*Biome).Height = ELevelRoomHeight::TwoLayer;

@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelParamsTestDefaults.h"
 #include "ShootingTestFixture.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
@@ -97,7 +98,7 @@ bool FTileOccupancyNoOverlapTest::RunTest(const FString& Parameters)
 		for (int32 Seed = 1; Seed <= 6; ++Seed)
 		{
 			ShootingTest::FWorldFixture Fixture(true);
-			ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+			ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 			Builder->Biome = Biome;
 			Builder->Seed = Seed;
 			Builder->Rooms.Cores = FLevelCoreChances::All(1.f);

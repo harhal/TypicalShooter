@@ -35,7 +35,7 @@ namespace PuzzleSlotsPropSlotsTest
 
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome& Biome, const int32 Seed, const EArenaPuzzleKind Kind)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = &Biome;
 		Builder->Seed = Seed;
 		Builder->Rooms = LevelRoomsTest::MakeParams();

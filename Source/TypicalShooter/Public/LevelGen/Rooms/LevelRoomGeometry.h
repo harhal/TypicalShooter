@@ -9,8 +9,8 @@
 /** World placement of layered cells: tile size and layer height, cm. Faces map to yaw 60 * face index (as FLevelGeometry). */
 struct TYPICALSHOOTER_API FLevelRoomGeometry
 {
-	float TileSize = 800.f;
-	float LayerHeight = 600.f;
+	float TileSize = 0.f;
+	float LayerHeight = 0.f;
 	/** World location of hex (0, 0) on layer 0: levels after the first are built around the exit cab (LevelGenerationRules A4a). */
 	FVector Origin = FVector::ZeroVector;
 

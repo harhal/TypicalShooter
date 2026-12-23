@@ -114,7 +114,7 @@ bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
 		{
 			Builder->Destroy();
 		}
-		Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 		Builder->Biome = MakeBiome();
 		Builder->Seed = Seed;
 		Builder->bGenerateOnBeginPlay = true;

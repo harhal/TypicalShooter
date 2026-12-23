@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelParamsTestDefaults.h"
 #include "LevelTileTestActors.h"
 #include "RunBuildTestFixture.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -12,7 +13,7 @@ namespace LevelTilesPassageTilesTest
 {
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome& Biome)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = &Biome;
 		Builder->Seed = 7;
 		Builder->FinishSpawning(FTransform::Identity);
@@ -69,7 +70,7 @@ bool FLevelTilesShaftTilesTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesActorClassTest, "TypicalShooter.LevelTiles.ActorRolePrefabs", RunBuildTest::Flags)
 bool FLevelTilesActorClassTest::RunTest(const FString& Parameters)
 {
-	const FLevelRoomGeometry Geometry;
+	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	ShootingTest::FWorldFixture Fixture(true);
 	for (const ELevelTileRole Role : {ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::Exit, ELevelTileRole::Door,
 		ELevelTileRole::ElevatorCab, ELevelTileRole::ShopOffer})

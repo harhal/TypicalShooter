@@ -67,7 +67,7 @@ namespace LevelRoomsShaftsBuiltTest
 		APlayerController* Controller = World.SpawnActor<APlayerController>();
 		OutPlayer = World.SpawnActor<ADefaultPawn>(FVector(0.f, 0.f, 5000.f), FRotator::ZeroRotator);
 		Controller->Possess(OutPlayer);
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = MakeBiome();
 		Builder->Seed = 7;
 		Builder->bGenerateOnBeginPlay = true;
@@ -151,7 +151,7 @@ bool FLevelRoomsShaftsBuiltTest::RunTest(const FString& Parameters)
 		{
 			Builder->Destroy();
 		}
-		Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = MakeBiome();
 		Builder->Seed = Seed;
 		Builder->bGenerateOnBeginPlay = true;
@@ -305,7 +305,7 @@ bool FLevelRoomsShaftsSeamlessTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The origin is replicated"), Builder->GetBuildInfo().Origin.Equals(Builder->GetGeometry().Origin));
 
 	// A client builds the new level in the same place.
-	ALevelRoomsBuilder* Client = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Client = LevelParamsTest::SpawnBuilder(World);
 	Client->bGenerateOnBeginPlay = false;
 	Client->FinishSpawning(FTransform::Identity);
 	Client->ApplyBuildInfo(Builder->GetBuildInfo());

@@ -85,6 +85,13 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Rooms", meta = (ClampMin = 0))
 	float SpawnSpread = 0.f;
 
+	/** Seconds from an arena's start of a fight to its first wave / from a wave beaten to the next. */
+	UPROPERTY(Config, EditAnywhere, Category = "Rooms", meta = (ClampMin = 0, Units = "s"))
+	float FirstWaveDelay = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Rooms", meta = (ClampMin = 0, Units = "s"))
+	float WaveDelay = 0.f;
+
 	/** Several shop offers of one cell stand this far from its middle, in tile widths. */
 	UPROPERTY(Config, EditAnywhere, Category = "Rooms", meta = (ClampMin = 0))
 	float ShopOfferSpread = 0.f;

@@ -33,7 +33,7 @@ bool FLevelTilesSlotObjectsTest::RunTest(const FString& Parameters)
 	TestNull(TEXT("Weight 0 is never picked"), LevelSlotObjects::Pick(*Set, ELevelSlotKind::Target, 1));
 	TestFalse(TEXT("None of that kind"), LevelSlotObjects::HasObject(*Set, ELevelSlotKind::Mechanism));
 
-	const FLevelRoomGeometry Geometry;
+	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	ShootingTest::FWorldFixture Fixture(true);
 	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 	{

@@ -187,7 +187,7 @@ struct TYPICALSHOOTER_API FLevelMechanismSpot
 	/** The puzzle that powers the mechanism itself (TileStates R29), INDEX_NONE if it needs none. */
 	int32 PoweredBy = INDEX_NONE;
 	/** Effort of bringing its resource (ULevelStateComponent::Effort), read from the picked prefab by the builder. */
-	int32 Effort = 3;
+	int32 Effort = 0;
 };
 
 /** A railing face (LevelStructures R12): face Dir of Cell (a room / corridor cell of an upper layer) opens on the air of
@@ -220,7 +220,7 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	int32 Seed = 0;
 	FLevelCellSpace Space;
 	/** How its corridors grow (FLevelRoomsParams::CorridorStraightChance). */
-	float CorridorStraightChance = 0.6f;
+	float CorridorStraightChance = 0.f;
 	/** The run's finale (RunBiomes R10): no corridors, the entrance opens straight into the arena. */
 	bool bFinale = false;
 	/** Block id = index. */

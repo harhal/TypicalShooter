@@ -7,12 +7,13 @@
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
+#include "LevelParamsTestDefaults.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBiomeFinaleLayoutTest, "TypicalShooter.RunBiomes.FinaleLayout",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRunBiomeFinaleLayoutTest::RunTest(const FString& Parameters)
 {
-	FLevelRoomsParams Params;
+	FLevelRoomsParams Params = LevelParamsTest::Rooms();
 	Params.bFinale = true;
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{

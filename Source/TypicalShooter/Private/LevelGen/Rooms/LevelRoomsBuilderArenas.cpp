@@ -5,6 +5,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
@@ -77,6 +78,8 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	}
 	Arena->Geometry = Geometry;
 	Arena->SpawnPoints = GetSpawnPoints(Block);
+	Arena->FirstWaveDelay = ULevelGenSettings::Get().FirstWaveDelay;
+	Arena->WaveDelay = ULevelGenSettings::Get().WaveDelay;
 	Arena->bOnlyFollowUps = bOnlyFollowUps;
 	// Kept so the stream stays as it was (the waves come from the arena style's encounter).
 	Random.RandRange(0, 0);

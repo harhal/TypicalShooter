@@ -9,6 +9,7 @@
 #include "LevelExitTestContent.h"
 #include "EngineUtils.h"
 #include "ItemsContainer.h"
+#include "LevelParamsTestDefaults.h"
 #include "RunBuildTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
@@ -136,7 +137,7 @@ bool FTileStatesShaftRoomTest::RunTest(const FString& Parameters)
 	int32 Checked = 0;
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{
-		ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 		Builder->Biome = Biome;
 		Builder->Seed = Seed;
 		Builder->FinishSpawning(FTransform::Identity);

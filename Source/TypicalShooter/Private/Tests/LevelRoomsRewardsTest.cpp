@@ -38,7 +38,7 @@ namespace LevelRoomsRewardsTest
 	int32 ExpectedStep(const FLevelRoomLayout& Layout, const FLevelRewardSpot& Reward)
 	{
 		const FLevelArenaPuzzle* Puzzle = FindPuzzle(Layout, Reward);
-		const FArenaPuzzleEfforts Extra;
+		const FArenaPuzzleEfforts Extra = LevelParamsTest::Efforts();
 		return Puzzle ? ArenaPuzzles::GetEffort(Puzzle->Spec, Extra) + (Reward.Kind == ELevelRewardKind::Elevator ? Extra.Boss : 0) : -1;
 	}
 

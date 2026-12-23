@@ -19,7 +19,7 @@ bool FLevelRoomsRarityPathBuiltTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
 	PuzzleSlotsTestDecor::AddSlotDecor(*Biome);
-	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;
 	Builder->Rooms = LevelRoomsTest::MakeParams();

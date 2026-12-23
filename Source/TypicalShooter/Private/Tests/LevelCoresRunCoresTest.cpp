@@ -51,7 +51,7 @@ bool FLevelCoresRunCoresTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	ShootingTest::FWorldFixture Fixture;
-	const FLevelRoomGeometry Geometry;
+	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const TMap<const ULevelCoreTile*, bool> Cores = LevelCoresRunCoresTest::GatherCores(*Run);
 	TestFalse(TEXT("The run's styles take cores"), Cores.IsEmpty());
 	for (const TPair<const ULevelCoreTile*, bool>& Pair : Cores)

@@ -23,7 +23,7 @@ namespace LevelRoomsCorridorDecorBuiltTest
 
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome* Biome)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = 7;
 		Builder->bGenerateOnBeginPlay = true;

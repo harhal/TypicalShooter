@@ -19,7 +19,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilePrefabContextTest, "TypicalShooter.Le
 bool FLevelTilePrefabContextTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture;
-	FLevelRoomGeometry Geometry;
+	FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	Geometry.TileSize = 800.f;
 	Geometry.LayerHeight = 600.f;
 	ULevelTile* Floor = NewObject<ULevelTile>();

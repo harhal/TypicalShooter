@@ -65,7 +65,7 @@ namespace RunBuildTest
 
 	inline ALevelRoomsBuilder* SpawnBuilder(UWorld& World, const URunDefinition* Run, const ULevelBiome* Biome, const int32 Seed)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Run = Run;
 		Builder->Biome = Biome;
 		Builder->Seed = Seed;

@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelParamsTestDefaults.h"
 #include "PuzzleSlotsTestDecor.h"
 #include "RunBuildTestFixture.h"
 #include "Engine/TargetPoint.h"
@@ -37,11 +38,11 @@ namespace PuzzleSlotsBuildTest
 		// The arenas' rewards and what stands in their slots are of the set too (BiomeSettings R13, R18).
 		Set->AddTile(LevelBiomeTest::MakeTile(ELevelTileRole::RewardPoint, LevelBiomeTest::GetPlainPrefab(ELevelTileRole::RewardPoint)));
 		LevelBiomeTest::AddSlotObjects(*Set);
-		ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
+		ULevelArenaStyle* Style = LevelParamsTest::MakeStyle<ULevelArenaStyle>();
 		Style->TileSet = Set;
 		Biome->Rooms.BigArenaStyles = Biome->Rooms.SmallArenaStyles = {{Style, 1.f}};
 
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->bGenerateOnBeginPlay = false;
 		Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(1.f);

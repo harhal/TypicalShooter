@@ -28,7 +28,7 @@ namespace ArenaPuzzlesBlockPuzzleTest
 		// Every wall carries a trigger slot: puzzles take slots of any placed tile (BiomeSettings T2b).
 		const TSoftClassPtr<AActor> SlotWall(APuzzleSlotsTestDecor::StaticClass());
 		LevelBiomeTest::SetTileSet(*Biome, LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, SlotWall}}));
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->bGenerateOnBeginPlay = false;
 		Builder->Rooms = LevelRoomsTest::MakeParams();

@@ -24,7 +24,7 @@ namespace TileStatesGenBuildTest
 
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome& Biome, const int32 Seed)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = &Biome;
 		Builder->Seed = Seed;
 		FLevelRoomsParams& Rooms = Builder->Rooms;

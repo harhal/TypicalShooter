@@ -177,8 +177,8 @@
   арены, поэтому получает тот же уровень (R9а).
 - **Противники арены** — ассет `ULevelEncounter` (`LevelGen/Rooms/LevelEncounter.h`), на него ссылается стиль арены
   (`ULevelArenaStyle::Encounter`; обязательна, BiomeSettings R6a): `Enemies` (`FLevelEncounterEnemy` {`EnemyClass`,
-  `Weight`, `Cost` ≥ 0.1, `MinLevel`}), `MinWaves` / `MaxWaves`, `WaveBudget` (кривая от уровня; по умолчанию 3 → 12,
-  линейно), `MaxEnemiesPerWave` (12). Бросок — `LevelArenaWaves::Roll(Encounter, Level, Stream)` (`LevelArenaWaves.cpp`):
+  `Weight`, `Cost` ≥ 0.1, `MinLevel`}), `MinWaves` / `MaxWaves`, `WaveBudget` (кривая от уровня; в серых ассетах 3 → 12,
+  линейно), `MaxEnemiesPerWave` (в них 12); в коде умолчаний нет, пустой ассет не проходит `IsDataValid`. Бросок — `LevelArenaWaves::Roll(Encounter, Level, Stream)` (`LevelArenaWaves.cpp`):
   доступные противники (класс, вес > 0, `MinLevel` ≤ уровня; нет таких — волн нет), число волн в диапазоне, каждая
   волна покупает по весам среди тех, чья цена влезает в остаток бюджета, пока не упрётся в `MaxEnemiesPerWave`; если
   не куплено никого — самый дешёвый. Одинаковые классы в волне сливаются в одну запись `FEnemyWaveEntry`.
@@ -244,7 +244,7 @@
 - `TypicalShooter.Run.Encounter.*` (`Private/Tests/RunEncounterTest.cpp`, без мира): `WaveBudget` (число волн,
   бюджет на уровнях 1 / 100, дорогой противник с остатком, диапазон волн), `MinLevel` (дорогие «элиты» только с их
   уровня, предел `MaxEnemiesPerWave`), `AtLeastOneEnemy` (бюджет не покупает никого — самый дешёвый; никого не
-  доступно — волн нет), `Deterministic`.
+  доступно — волн нет), `Deterministic`, `Validation` (без врагов, бюджета или с `MaxWaves` < `MinWaves` — ошибка).
 - `TypicalShooter.Run.Build.ArenaStyles`: у каждой арены стиль своего вида и волны из него (число волн, бюджет уровня
   записи); биом без стилей — стиля нет, волны из пула.
 - `TypicalShooter.Run.Theme.Blend` (`Private/Tests/RunThemeTest.cpp`, без мира): материалы стиля поверх биома, цвета

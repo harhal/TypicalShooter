@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
+#include "LevelParamsTestDefaults.h"
 
 namespace ArenaPuzzlesDataTest
 {
@@ -62,7 +63,7 @@ bool FArenaPuzzlesEffortTest::RunTest(const FString& Parameters)
 		Spec.TriggerCount = Count;
 		Spec.FollowUp = FollowUp;
 		Spec.TriggerEffort = Trigger;
-		return ArenaPuzzles::GetEffort(Spec, FArenaPuzzleEfforts());
+		return ArenaPuzzles::GetEffort(Spec, LevelParamsTest::Efforts());
 	};
 	TestEqual(TEXT("One trigger: its own"), Effort(P::PressButton, 1), 1);
 	TestEqual(TEXT("Several: +1, however many"), Effort(P::PressAllButtons, 5), 2);

@@ -16,17 +16,17 @@ class TYPICALSHOOTER_API ULevelShopStyle : public ULevelRoomStyle
 public:
 	/** Offers of one charged battery each. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop", meta = (ClampMin = 0))
-	int32 BatteryOffers = 2;
+	int32 BatteryOffers = 0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	bool bSoulOffer = true;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
-	FShopPriceRange ItemPrice = FShopPriceRange(4, 7, 3);
+	FShopPriceRange ItemPrice;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
-	FShopPriceRange BatteryPrice = FShopPriceRange(1, 2, 1);
+	FShopPriceRange BatteryPrice;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
-	FShopPriceRange SoulPrice = FShopPriceRange(2, 4, 2);
+	FShopPriceRange SoulPrice;
 };

@@ -29,7 +29,7 @@ namespace ArenaPuzzlesBuildTest
 		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
 		LevelBiomeTest::SetOneEnemyEncounter(*Biome, ATestEnemy::StaticClass());
 		PuzzleSlotsTestDecor::AddSlotDecor(*Biome);
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->bGenerateOnBeginPlay = false;
 		Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(1.f);

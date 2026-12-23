@@ -7,6 +7,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelExitTestContent.h"
+#include "LevelParamsTestDefaults.h"
 #include "LevelTileTestActors.h"
 #include "RunBuildTestFixture.h"
 #include "Components/TextRenderComponent.h"
@@ -275,8 +276,8 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 	};
 	auto MakeStyle = [](const int32 WaveCount)
 	{
-		ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
-		ULevelEncounter* Encounter = NewObject<ULevelEncounter>(Style);
+		ULevelArenaStyle* Style = LevelParamsTest::MakeStyle<ULevelArenaStyle>();
+		ULevelEncounter* Encounter = LevelParamsTest::MakeEncounter(Style);
 		Encounter->MinWaves = Encounter->MaxWaves = WaveCount;
 		FLevelEncounterEnemy& Enemy = Encounter->Enemies.AddDefaulted_GetRef();
 		Enemy.EnemyClass = ATestEnemy::StaticClass();

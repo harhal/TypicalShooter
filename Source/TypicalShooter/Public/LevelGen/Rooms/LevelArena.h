@@ -122,10 +122,10 @@ public:
 	int32 LootLevel = 1;
 
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 0))
-	float FirstWaveDelay = 1.5f;
+	float FirstWaveDelay = 0.f;
 
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 0))
-	float WaveDelay = 2.f;
+	float WaveDelay = 0.f;
 
 	/** Level of the enemies of every fight here, the boss included (Run R8). */
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 1, ClampMax = 100))

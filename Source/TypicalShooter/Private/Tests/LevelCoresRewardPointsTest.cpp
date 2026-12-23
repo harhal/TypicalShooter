@@ -17,7 +17,7 @@ namespace LevelCoresRewardPointsTest
 {
 	ALevelRoomsBuilder* Build(UWorld& World, ULevelBiome* Biome)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = 7;
 		Builder->Rooms.Cores = FLevelCoreChances::All(1.f);

@@ -13,12 +13,12 @@ namespace CodeStructureKnown
 	inline CodeStructure::FMeasures LongFiles()
 	{
 		return {
-			{TEXT("TypicalShooter/Private/LevelGen/Rooms/LevelRoomsBuilder.cpp"), 515},
+			{TEXT("TypicalShooter/Private/LevelGen/Rooms/LevelRoomsBuilder.cpp"), 513},
 			{TEXT("TypicalShooter/Private/Tests/ArenaPuzzlesFlowTest.cpp"), 430},
 			{TEXT("TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp"), 511},
 			{TEXT("TypicalShooter/Private/Tests/LevelRoomsBuilderTest.cpp"), 403},
 			{TEXT("TypicalShooter/Private/UI/Slate/InventoryGrid.cpp"), 506},
-			{TEXT("TypicalShooter/Public/LevelGen/Rooms/LevelRoomsBuilder.h"), 502},
+			{TEXT("TypicalShooter/Public/LevelGen/Rooms/LevelRoomsBuilder.h"), 490},
 			{TEXT("TypicalShooter/TypicalShooterPlayerController.cpp"), 675},
 		};
 	}
@@ -67,8 +67,6 @@ namespace CodeStructureKnown
 	inline CodeStructure::FMeasures Constants()
 	{
 		return {
-			{TEXT("TypicalShooter/LevelGen/Rooms"), 70},
-			{TEXT("TypicalShooter/LevelGen/Rooms/Puzzles"), 17},
 			{TEXT("TypicalShooter/UI"), 56},
 			{TEXT("TypicalShooter/UI/CharacterSheet"), 52},
 			{TEXT("TypicalShooter/UI/PowerGrid"), 26},

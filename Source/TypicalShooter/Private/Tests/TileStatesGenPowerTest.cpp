@@ -164,7 +164,7 @@ bool FTileStatesGenPowerRarityTest::RunTest(const FString& Parameters)
 	LevelRooms::AddDoor(Layout, FLevelCell(0, 0, 0), ELevelCellDir::Right, ELevelDoorState::Open);
 	const int32 Wall = LevelRooms::AddDoor(Layout, FLevelCell(1, 0, 0), ELevelCellDir::Right, ELevelDoorState::RewardRoomWall);
 	Layout.Rewards = {{FLevelCell(2, 0, 0), 1, ELevelRewardKind::RewardRoom}};
-	const FLevelRoomsParams Params;
+	const FLevelRoomsParams Params = LevelParamsTest::Rooms();
 	auto GetQuality = [&Layout, &Params]()
 	{
 		LevelRewardRarity::Apply(Layout, Params);
@@ -178,6 +178,7 @@ bool FTileStatesGenPowerRarityTest::RunTest(const FString& Parameters)
 	FLevelMechanismSpot& Mechanism = Layout.Mechanisms.AddDefaulted_GetRef();
 	Mechanism.Cell = FLevelCell(1, 0, 0);
 	Mechanism.Door = Wall;
+	Mechanism.Effort = 3;
 	TestEqual(TEXT("An empty mechanism: bring the element"), GetQuality(), 3);
 	Layout.Puzzles.AddDefaulted_GetRef().Block = 1;
 	Mechanism.PoweredBy = 0;
