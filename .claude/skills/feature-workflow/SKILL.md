@@ -63,7 +63,8 @@ For each unchecked plan item:
      helper/separate file rather than appending);
    - each file is a module, not a slice of a bigger one: a purpose in one phrase, a minimal header with the helpers hidden in
      the `.cpp`, explicit one-way dependencies (no cycles), testable without its neighbours. Spreading one class over several
-     `.cpp` files does not count: extract a class or a pure function (`Docs/Conventions.md`, "Код");
+     `.cpp` files does not count: extract a class or a pure function (`Docs/Conventions.md`, "Код").
+     `TypicalShooter.CodeStructure.*` guards size and modularity: never add to or raise `CodeStructureKnown.h` to pass;
    - short functions (≈ ≤ 40 lines), named helpers instead of long inline blocks;
    - tests in their own file per area (`Private/Tests/<Area>Tests.cpp`), shared setup in fixtures;
    - no speculative code for later iterations.
