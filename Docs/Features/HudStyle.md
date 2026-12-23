@@ -85,7 +85,9 @@
 - Доступ из кода: [`HudStyle::Color` / `HudStyle::Font`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h);
   без `FontFamily` — шрифт движка того же размера.
 - Шрифт: VT323 (SIL OFL 1.1, Google Fonts, одно начертание, без кириллицы) — исходник и лицензия в
-  `SourceArt/Fonts/VT323/`; ассеты `Content/UI/Fonts/FF_VT323_Regular` (`UFontFace`, хинтинг **Monochrome** —
+  `SourceArt/Fonts/VT323/`. Для кириллицы шрифт уже выбран — **Tiny5** (SIL OFL, Google Fonts), вопрос заново не открывать:
+  em 8 px, поэтому чёткие размеры кратны 6 pt; строки выше, чем у VT323 (на 18 pt панель характеристик не вмещалась).
+  Ассеты VT323: `Content/UI/Fonts/FF_VT323_Regular` (`UFontFace`, хинтинг **Monochrome** —
   растеризация без сглаживания, данные внутри ассета) и `F_VT323` (`UFont`, Runtime, начертания Regular / Bold
   на одном файле). Прежние ассеты Handjet удалены (`Docs/ContentCleanup.md`).
 - Цвета по состоянию: [`HudColors`](../../Source/TypicalShooter/Public/UI/Style/HudColors.h) — `ForHealth` (цвет игрока,

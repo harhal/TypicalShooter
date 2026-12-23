@@ -1,0 +1,55 @@
+# Мануал по API
+
+Правила ведения — в [README.md](README.md). Точки входа систем и их контракты; точные сигнатуры — в заголовках
+(`Source/TypicalShooter/Public/`). Начат 2026-12-23 с основных систем.
+
+## Инвентарь — `InventoryComponent.h`
+- **Изменения только на сервере:** `AddItem`, `RemoveItem`, `MoveItem`, `TransferItem`, `RotateItem`, `DestroyItem`.
+- Занятая клетка при `TransferItem` меняет предметы местами. Между инвентарями предмет создаётся заново: старый
+  указатель на `UInventoryItem` после переноса не использовать.
+- UI и клиент просят через `RequestTransferItem`: дальше RPC контроллера, сервер проверяет доступ.
+- Реакция на изменения — `GetLayoutChangedDelegate()`: одно событие на операцию. Несколько правок подряд обернуть в
+  `FScopedLayoutBatch`. Заряд и другое состояние предмета — `GetItemStateChangedDelegate()`.
+- [Inventory.md](../Features/Inventory.md)
+
+## Предметы — `InventoryItemManifest.h`, `ItemFragment.h`, `Items/GameItemSettings.h`
+- Свойства предмета — фрагменты: `GetFragmentOfType<T>()`. Новое свойство = новый наследник `FItemFragment`.
+- Создавать фрагмент только как `TInstancedStruct<FItemFragment>::Make<FDerived>(Value)`: без типа он обрежется до базового.
+- Предметы, которые выдаёт сама игра: `GameItems::MakeBattery`, `MakeSoul`, `MakeJunk`.
+- [Items.md](../Features/Items.md)
+
+## Энергосеть — `PowerGrid/`
+- `PowerGridSolver::Solve(Nodes)` — чистая функция; узлы и результат связаны индексами.
+- `UPowerGridComponent`: `GetSolution()`, `GetUsableReceiver(Slot)` (есть питание **или** заряд),
+  `GetPowerGridChangedDelegate()`. Пересчитывается сама по событиям инвентаря.
+- Трата зарядов — `PowerSourceCharge::SpendForUse`, `SpendReceiverCharge`.
+- [ItemPowerGrid.md](../Features/ItemPowerGrid.md), [PowerSources.md](../Features/PowerSources.md)
+
+## Лут — `Loot/`
+- `LootGenerator::Generate(Template, {Level, Seed, Rarity})`: один сид — один предмет.
+- Взвешенный выбор — `LootRandom::PickWeightedIndex` (`INDEX_NONE`, если весов нет).
+- [LootGeneration.md](../Features/LootGeneration.md)
+
+## Генерация уровня — `LevelGen/`
+- `LevelRooms::Generate(Params, Seed, MaxAttempts, OutLayout)` — чистая функция; `false` — ни одна попытка не удалась.
+- Случайность — только из `LevelSeeds::MakeStream(Seed, Name)`: иначе клиент построит другой уровень.
+- Новый тайл берёт клетки через `FLevelCellOccupancy`; объект в слоте клеток не занимает.
+- [LevelRooms.md](../Features/LevelRooms.md), [TileOccupancy.md](../Features/TileOccupancy.md)
+
+## Враги — `Enemies/`
+- Новый тип: наследник `AEnemyCharacter`, переопределить `UpdateAttack`, `CanAttack`, `StopAttack`, `IsAttackLocked`.
+- Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
+- [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
+
+## Стиль UI — `UI/Style/HudStyle.h`
+- Цвета, шрифты и рамки — `HudStyle::Color`, `Font`, `FrameBrush`, `CellBrush`, `ButtonStyle`; свои цвета в виджетах не заводить.
+- Виджет HUD с данными пешки — наследник `UPawnHudWidget`.
+- [HudStyle.md](../Features/HudStyle.md)
+
+## Тесты — `Private/Tests/`
+- PIE: `TestMaps::StartPIE(TestMaps::Sandbox)`, мир — `PIETestWorld.h`; клавиши — `InputTestKeys.h`; сеть —
+  `NetPIETestSettings.h`.
+- [Testing.md](../Testing.md)
+
+---
+_Сверено с кодом: 2026-12-23_

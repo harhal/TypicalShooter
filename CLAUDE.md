@@ -94,6 +94,8 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
   names included. A missing required value is caught by `IsDataValid`. Only exceptions: neutral 0 / 1 / -1 / empty, numbers of
   a mathematical formula itself (half, sqrt(3) of a hex), names the engine wants in code (subobjects, native tags, console
   commands, `UPROPERTY` meta), log / assert messages, tests. Older code still breaks this: don't copy it; it moves out separately.
+- Level tiles are mutually exclusive: every placement claims its cells in the shared `FLevelCellOccupancy`, no pairwise
+  exclusion checks; mechanisms / puzzle triggers are slot objects and claim none.
 - Prefer C++ for systems; Blueprints for content/tuning.
 - Keep the hex-grid plugin independent of game code (no dependency on `TypicalShooter`).
 
@@ -104,10 +106,15 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
 - Keep them in sync: when a change alters a feature's behaviour, controls, content setup, tests or open
   tasks, update that feature's doc (status, sections, "Сверено с кодом" date) in the same commit.
   A new feature gets a new doc from the template plus a row in the index.
+- `Docs/Technical/` (in Russian, rules in its `README.md`) holds the technical docs, updated in the same commit as the code:
+  `Algorithms.md` (algorithms used, why, links to articles — open and check a link before adding it), `Patterns.md`
+  (design patterns catalogue and how to choose), `Tools.md` (manual: editor windows, commandlets, console, settings, scripts),
+  `Api.md` (manual: entry points of the systems and their contracts). Check them before inventing something new.
 
 - Art direction (`Docs/ArtDirection.md`, in Russian): low poly styled as retro pixel art, high-contrast colours for
   readability, setting = demons / hell / occultism × cyberpunk / corporate futurism. Check any new visual asset against
-  it (realistic meshes are out; their animations are fine).
+  it (realistic meshes are out; their animations are fine). Grey box placeholders stay minimal (a tint, one or two shapes,
+  an accent colour); ask before building anything more detailed out of primitives.
 
 ## Feature workflow
 
@@ -115,6 +122,11 @@ Features are built on a `feature/<name>` branch in small test-first iterations (
 each, code split into small files/functions), with requirements and an iteration plan kept in the
 feature's doc and updated as they change; finished features are merged into `main`. The project skill
 `.claude/skills/feature-workflow` (`/feature-workflow start|next|status|finish`) describes the steps.
+
+- Design before code: finish the design with the user, ask whether anything is left to decide, and start building only after
+  an explicit go; a written doc is not a go.
+- Choosing and discussing design patterns with the user is part of the planning stage; the decision goes into the feature's
+  doc ("Шаблоны проектирования").
 
 ## Testing (TDD)
 
