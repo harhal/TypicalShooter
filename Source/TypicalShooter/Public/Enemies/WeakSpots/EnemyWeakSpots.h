@@ -25,7 +25,7 @@ struct FEnemyHitPart
 
 namespace EnemyWeakSpots
 {
-	/** Head x2, core x1.5. */
+	/** The project's multiplier of Kind (UEnemyWeakSpotSettings). */
 	TYPICALSHOOTER_API float DefaultMultiplier(EEnemyWeakSpotKind Kind);
 
 	/** Damage x Multiplier, every damage type. */

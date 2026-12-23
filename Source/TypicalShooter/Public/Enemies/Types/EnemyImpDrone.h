@@ -36,6 +36,16 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look", meta = (ClampMin = "0"))
 	float DashTankGlow = 2.5f;
 
+	/** Groups of the look's parts: shown while stealthy, shown after, lit up by the mode. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look")
+	FName FoldedWingsGroup;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look")
+	FName OpenWingsGroup;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look")
+	FName TankGroup;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0", Units = "cm"))
 	float ExplosionRadius = 350.f;
 

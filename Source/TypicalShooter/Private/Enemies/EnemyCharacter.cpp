@@ -46,7 +46,6 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
 	Look = CreateDefaultSubobject<UEnemyLookComponent>(TEXT("Look"));
-	Look->Look = EnemyLooks::Shooter();
 
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
 	Muzzle->SetupAttachment(GetCapsuleComponent());

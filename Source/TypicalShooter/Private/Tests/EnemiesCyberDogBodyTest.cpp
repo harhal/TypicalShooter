@@ -21,17 +21,21 @@
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/EnemyTypesTestContent.h"
 
 namespace EnemiesCyberDogBodyTest
 {
-	const AEnemyCyberDog& Dog() { return *GetDefault<AEnemyCyberDog>(); }
+	/** The dog's body, clips and lights are content of its blueprint. */
+	UClass* DogClass() { return EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog); }
+
+	const AEnemyCyberDog& Dog() { return *CastChecked<AEnemyCyberDog>(DogClass()->GetDefaultObject()); }
 
 	AEnemyCyberDog* SpawnDog(const ShootingTest::FWorldFixture& F)
 	{
 		EnemiesTest::SpawnFloor(F);
 		FActorSpawnParameters Params;
 		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		return F.World->SpawnActor<AEnemyCyberDog>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
+		return F.World->SpawnActor<AEnemyCyberDog>(DogClass(), FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
 	}
 
 	const UClipBlendAnimInstance* AnimOf(const AEnemyCyberDog& Dog)

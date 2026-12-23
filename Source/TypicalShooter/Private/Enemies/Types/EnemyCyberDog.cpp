@@ -52,7 +52,6 @@ namespace EnemyCyberDogAssets
 AEnemyCyberDog::AEnemyCyberDog()
 {
 	using namespace EnemyCyberDogTuning;
-	GetLook()->Look = EnemyLooks::CyberDog();
 	GetLook()->bTintBodyMesh = false; // the mesh keeps its own palette texture
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	Telegraph->MarkerOffset = FVector(0.f, 0.f, HalfHeight + 25.f);

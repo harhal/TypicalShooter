@@ -1,5 +1,6 @@
 // A short burst of pixel sparks at a weak spot hit (enemy tactics R26): a few small emissive cubes flying out and
-// shrinking, spawned locally on every machine (not replicated), gone after Lifetime.
+// shrinking, spawned locally on every machine (not replicated), gone after their
+// lifetime. Numbers: UEnemyWeakSpotSettings::Sparks.
 
 #pragma once
 
@@ -20,8 +21,6 @@ public:
 	static AEnemyWeakSpotSparks* Spawn(UWorld& World, const FVector& Location, const FLinearColor& Color);
 
 	virtual void Tick(float DeltaSeconds) override;
-
-	static constexpr float Lifetime = 0.35f;
 
 private:
 	void Build(const FLinearColor& Color);

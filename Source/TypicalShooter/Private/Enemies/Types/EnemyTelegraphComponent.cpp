@@ -1,21 +1,14 @@
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 
 #include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMesh.h"
+#include "Enemies/Types/EnemyLookSettings.h"
+#include "Enemies/Types/EnemyShape.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/GameStateBase.h"
-#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
 #include "UI/Style/HudStyle.h"
-
-namespace EnemyTelegraphLook
-{
-	const TCHAR* const MarkerMaterialPath = TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
-	constexpr float Glow = 2.f;
-	constexpr float EndGlow = 10.f;
-}
 
 UEnemyTelegraphComponent::UEnemyTelegraphComponent()
 {
@@ -145,18 +138,12 @@ void UEnemyTelegraphComponent::BuildMarker()
 	{
 		return;
 	}
-	Marker = NewObject<UStaticMeshComponent>(GetOwner());
-	Marker->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
-	Marker->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Marker = EnemyShape::Make(*GetOwner(), EEnemyLookShape::Cube, GetOwner()->GetRootComponent());
 	Marker->SetCastShadow(false);
-	Marker->SetupAttachment(GetOwner()->GetRootComponent());
 	Marker->SetRelativeLocation(MarkerOffset);
 	Marker->SetVisibility(false);
 	Marker->RegisterComponent();
-	if (UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, EnemyTelegraphLook::MarkerMaterialPath))
-	{
-		MarkerMaterial = Marker->CreateDynamicMaterialInstance(0, Material);
-	}
+	MarkerMaterial = EnemyShape::CreateMaterial(*Marker);
 }
 
 void UEnemyTelegraphComponent::UpdateMarker() const
@@ -172,12 +159,7 @@ void UEnemyTelegraphComponent::UpdateMarker() const
 	}
 	// Grows and brightens towards the end: the player reads how soon it goes off.
 	const float Progress = GetProgress();
-	Marker->SetRelativeScale3D(FVector(MarkerSize * (1.f + Progress) / 100.f));
-	if (MarkerMaterial)
-	{
-		const FLinearColor Color = HudStyle::Color(MarkerColor);
-		MarkerMaterial->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Color);
-		MarkerMaterial->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter,
-			Color * FMath::Lerp(EnemyTelegraphLook::Glow, EnemyTelegraphLook::EndGlow, Progress));
-	}
+	const UEnemyLookSettings& Settings = *GetDefault<UEnemyLookSettings>();
+	Marker->SetRelativeScale3D(EnemyShape::GetScale(*Marker, FVector(MarkerSize * (1.f + Progress))));
+	EnemyShape::Paint(MarkerMaterial, HudStyle::Color(MarkerColor), FMath::Lerp(Settings.TelegraphGlow, Settings.TelegraphEndGlow, Progress));
 }

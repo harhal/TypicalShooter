@@ -26,7 +26,6 @@ namespace EnemyImpDroneTuning
 AEnemyImpDrone::AEnemyImpDrone()
 {
 	using namespace EnemyImpDroneTuning;
-	GetLook()->Look = EnemyLooks::ImpDrone();
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	Telegraph->MarkerOffset = FVector(0.f, 0.f, HalfHeight + 20.f);
 
@@ -142,9 +141,9 @@ void AEnemyImpDrone::ApplyModeLook() const
 {
 	UEnemyLookComponent* Body = GetLook();
 	const bool bStealth = Mode == EImpDroneMode::Stealth;
-	Body->SetGroupVisible(EnemyLooks::WingsFolded, bStealth);
-	Body->SetGroupVisible(EnemyLooks::WingsOpen, !bStealth);
-	Body->SetGroupGlow(EnemyLooks::Tank, bStealth ? StealthTankGlow : Mode == EImpDroneMode::Dash ? DashTankGlow : 1.f);
+	Body->SetGroupVisible(FoldedWingsGroup, bStealth);
+	Body->SetGroupVisible(OpenWingsGroup, !bStealth);
+	Body->SetGroupGlow(TankGroup, bStealth ? StealthTankGlow : Mode == EImpDroneMode::Dash ? DashTankGlow : 1.f);
 }
 
 void AEnemyImpDrone::HandleDied(AEnemyCharacter* Enemy)

@@ -9,16 +9,12 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Enemies/Types/EnemyBuffer.h"
-#include "Enemies/Types/EnemyCaster.h"
-#include "Enemies/Types/EnemyCyberDog.h"
-#include "Enemies/Types/EnemyHacker.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemyLookComponent.h"
-#include "Enemies/Types/EnemySummoner.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "GameFramework/Character.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/EnemyTypesTestContent.h"
 
 namespace EnemiesTypesLooksTest
 {
@@ -29,17 +25,23 @@ namespace EnemiesTypesLooksTest
 		FEnemyLook Look;
 	};
 
+	/** The type blueprints with their looks: a look is hand-made content. */
 	TArray<FTypeLook> AllTypes()
 	{
-		return {
-			{TEXT("Shooter"), AEnemyCharacter::StaticClass(), EnemyLooks::Shooter()},
-			{TEXT("CyberDog"), AEnemyCyberDog::StaticClass(), EnemyLooks::CyberDog()},
-			{TEXT("ImpDrone"), AEnemyImpDrone::StaticClass(), EnemyLooks::ImpDrone()},
-			{TEXT("Caster"), AEnemyCaster::StaticClass(), EnemyLooks::Caster()},
-			{TEXT("Hacker"), AEnemyHacker::StaticClass(), EnemyLooks::Hacker()},
-			{TEXT("Buffer"), AEnemyBuffer::StaticClass(), EnemyLooks::Buffer()},
-			{TEXT("Summoner"), AEnemySummoner::StaticClass(), EnemyLooks::Summoner()},
+		TArray<FTypeLook> Types;
+		const auto Add = [&Types](const TCHAR* Name, UClass* Class)
+		{
+			if (const AEnemyCharacter* Enemy = Class ? Class->GetDefaultObject<AEnemyCharacter>() : nullptr)
+			{
+				Types.Add({Name, Class, Enemy->GetLook()->Look});
+			}
 		};
+		Add(TEXT("Shooter"), LoadClass<AEnemyCharacter>(nullptr, EnemyTypesTestContent::ShooterPath));
+		for (const TCHAR* Name : EnemyTypesTestContent::GetTypeNames())
+		{
+			Add(Name, EnemyTypesTestContent::LoadTypeClass(Name));
+		}
+		return Types;
 	}
 
 	AEnemyCharacter* Spawn(const ShootingTest::FWorldFixture& F, UClass* Class, const FVector& Location)
@@ -84,12 +86,13 @@ bool FEnemiesTypesLooksColorsTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesTypesLooksTest;
 	const TArray<FTypeLook> Types = AllTypes();
+	TestEqual(TEXT("Every type blueprint is there"), Types.Num(), EnemyTypesTestContent::GetTypeNames().Num() + 1);
 	for (int32 A = 0; A < Types.Num(); ++A)
 	{
 		const FEnemyLook& Look = Types[A].Look;
 		TestTrue(FString::Printf(TEXT("%s has a glowing accent part"), Types[A].Name), Look.Parts.ContainsByPredicate(
 			[](const FEnemyLookPart& Part) { return Part.bAccent && Part.Glow > 0.f; }));
-		if (Types[A].Class != AEnemyCharacter::StaticClass() && !HasSkinnedBody(Types[A].Class))
+		if (!HasSkinnedBody(Types[A].Class))
 		{
 			TestTrue(FString::Printf(TEXT("%s is built of a body (5+ parts)"), Types[A].Name), Look.Parts.Num() >= 5);
 		}
@@ -131,7 +134,7 @@ bool FEnemiesTypesLooksBuiltTest::RunTest(const FString& Parameters)
 				(Parent == Enemy->GetCapsuleComponent() || Parent == Enemy->GetMesh()) && Mesh->GetStaticMesh() != nullptr
 				&& Mesh->GetCollisionEnabled() == ECollisionEnabled::NoCollision);
 		}
-		if (Type.Class == AEnemyCharacter::StaticClass() || HasSkinnedBody(Type.Class))
+		if (HasSkinnedBody(Type.Class))
 		{
 			continue; // the head is in the body mesh (BP_Enemy's mannequin, the dog mesh: EnemiesCyberDogBodyTest)
 		}
@@ -152,21 +155,21 @@ bool FEnemiesTypesLooksDroneModesTest::RunTest(const FString& Parameters)
 	using namespace EnemiesTypesLooksTest;
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
-	AEnemyImpDrone* Drone = Cast<AEnemyImpDrone>(Spawn(F, AEnemyImpDrone::StaticClass(), FVector(0.f, 0.f, 60.f)));
+	AEnemyImpDrone* Drone = Cast<AEnemyImpDrone>(Spawn(F, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), FVector(0.f, 0.f, 60.f)));
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	ACharacter* Target = F.World->SpawnActor<ACharacter>(FVector(300.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 	F.Tick(0.2f);
 	const UEnemyLookComponent& Look = *Drone->GetLook();
-	TestTrue(TEXT("Stealth: folded wings shown"), MeshesFollowGroup(Look, EnemyLooks::WingsFolded, true));
-	TestTrue(TEXT("Stealth: open wings hidden"), MeshesFollowGroup(Look, EnemyLooks::WingsOpen, false));
-	const float StealthGlow = Look.GetGroupGlow(EnemyLooks::Tank);
+	TestTrue(TEXT("Stealth: folded wings shown"), MeshesFollowGroup(Look, Drone->FoldedWingsGroup, true));
+	TestTrue(TEXT("Stealth: open wings hidden"), MeshesFollowGroup(Look, Drone->OpenWingsGroup, false));
+	const float StealthGlow = Look.GetGroupGlow(Drone->TankGroup);
 
 	Drone->UpdateAttack(Target, false); // close: takes off
 	TestEqual(TEXT("The drone is active"), Drone->GetMode(), EImpDroneMode::Active);
-	TestTrue(TEXT("Active: folded wings hidden"), MeshesFollowGroup(Look, EnemyLooks::WingsFolded, false));
-	TestTrue(TEXT("Active: open wings shown"), MeshesFollowGroup(Look, EnemyLooks::WingsOpen, true));
-	TestTrue(TEXT("Active: the tank glows brighter"), Look.GetGroupGlow(EnemyLooks::Tank) > StealthGlow);
+	TestTrue(TEXT("Active: folded wings hidden"), MeshesFollowGroup(Look, Drone->FoldedWingsGroup, false));
+	TestTrue(TEXT("Active: open wings shown"), MeshesFollowGroup(Look, Drone->OpenWingsGroup, true));
+	TestTrue(TEXT("Active: the tank glows brighter"), Look.GetGroupGlow(Drone->TankGroup) > StealthGlow);
 	return true;
 }
 

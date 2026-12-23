@@ -2,7 +2,6 @@
 
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Types/EnemyHazardZone.h"
-#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -18,7 +17,6 @@ namespace EnemyCasterTuning
 
 AEnemyCaster::AEnemyCaster()
 {
-	GetLook()->Look = EnemyLooks::Caster();
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	ZoneClass = AEnemyHazardZone::StaticClass();
 	AttackAbility = nullptr; // it casts, it does not shoot

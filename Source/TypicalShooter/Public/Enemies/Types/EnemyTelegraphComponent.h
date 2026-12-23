@@ -73,10 +73,10 @@ public:
 
 	/** The grey box marker: above the owner's origin, side in cm at the start (twice that at the end), colour. */
 	UPROPERTY(EditAnywhere, Category = "Telegraph|Look")
-	FVector MarkerOffset = FVector(0.f, 0.f, 120.f);
+	FVector MarkerOffset = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, Category = "Telegraph|Look", meta = (ClampMin = "1"))
-	float MarkerSize = 12.f;
+	float MarkerSize = 1.f;
 
 	UPROPERTY(EditAnywhere, Category = "Telegraph|Look")
 	EHudColor MarkerColor = EHudColor::Danger;

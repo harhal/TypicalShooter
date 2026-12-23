@@ -9,13 +9,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyCharacter.h"
-#include "Enemies/Types/EnemyBuffer.h"
-#include "Enemies/Types/EnemyCaster.h"
-#include "Enemies/Types/EnemyCyberDog.h"
-#include "Enemies/Types/EnemyHacker.h"
-#include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemyLookComponent.h"
-#include "Enemies/Types/EnemySummoner.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/HitResult.h"
@@ -27,6 +21,7 @@
 #include "ImageUtils.h"
 #include "Misc/Paths.h"
 #include "Tests/AutomationEditorCommon.h"
+#include "Tests/EnemyTypesTestContent.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
 #include "Widgets/SViewport.h"
@@ -68,10 +63,9 @@ namespace EnemiesTypesLineupFlowTest
 		/** The types in a row ahead on the player's floor, facing the player, standing still (no AI). */
 		bool SpawnLineup()
 		{
-			TArray<UClass*> Classes = {
-				AEnemySummoner::StaticClass(), AEnemyCyberDog::StaticClass(), AEnemyImpDrone::StaticClass(),
-				LoadClass<AEnemyCharacter>(nullptr, TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C")),
-				AEnemyCaster::StaticClass(), AEnemyHacker::StaticClass(), AEnemyBuffer::StaticClass()};
+			using namespace EnemyTypesTestContent;
+			const TArray<UClass*> Classes = {LoadTypeClass(Summoner), LoadTypeClass(CyberDog), LoadTypeClass(ImpDrone),
+				LoadClass<AEnemyCharacter>(nullptr, ShooterPath), LoadTypeClass(Caster), LoadTypeClass(Hacker), LoadTypeClass(Buffer)};
 			const FVector Forward = Player->GetActorForwardVector().GetSafeNormal2D();
 			const FVector Right = FVector::CrossProduct(FVector::UpVector, Forward);
 			const FVector Centre = Player->GetActorLocation() + Forward * 450.0 - Right * 100.0; // left of the level's big sphere

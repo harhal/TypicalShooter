@@ -31,7 +31,7 @@ struct FEnemyLookPart
 
 	/** Full size along the part's own axes before Rotation, cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (Units = "cm"))
-	FVector Size = FVector(10.f);
+	FVector Size = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	FRotator Rotation = FRotator::ZeroRotator;
@@ -63,32 +63,17 @@ struct FEnemyLook
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
-	FLinearColor Body = FLinearColor(0.16f, 0.05f, 0.08f);
+	FLinearColor Body = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
-	FLinearColor Accent = FLinearColor::Red;
+	FLinearColor Accent = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	TArray<FEnemyLookPart> Parts;
 };
 
-/** The looks of the enemy types; groups used by the types' state. */
 namespace EnemyLooks
 {
-	TYPICALSHOOTER_API extern const FName WingsFolded;
-	TYPICALSHOOTER_API extern const FName WingsOpen;
-	TYPICALSHOOTER_API extern const FName Tank;
-
-	/** BP_Enemy brings its own body mesh: only accent lights (visor, shoulders). */
-	TYPICALSHOOTER_API FEnemyLook Shooter();
-	/** A skinned dog mesh (AEnemyCyberDog): only accent lights on its bones (visor, collar, back implant). */
-	TYPICALSHOOTER_API FEnemyLook CyberDog();
-	TYPICALSHOOTER_API FEnemyLook ImpDrone();
-	TYPICALSHOOTER_API FEnemyLook Caster();
-	TYPICALSHOOTER_API FEnemyLook Hacker();
-	TYPICALSHOOTER_API FEnemyLook Buffer();
-	TYPICALSHOOTER_API FEnemyLook Summoner();
-
 	/** Hue of a colour, degrees 0-360. */
 	TYPICALSHOOTER_API float Hue(const FLinearColor& Color);
 

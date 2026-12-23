@@ -1,5 +1,6 @@
 // Builds an enemy's grey box look (enemy tactics R20): one static mesh per FEnemyLookPart, attached to the owner's root
-// (the capsule) or, for a part with a Bone, to that bone of the owner's body mesh, in MI_LevelTheme_Lit tinted with the body or accent colour. Not replicated: every machine builds it from
+// (the capsule) or, for a part with a Bone, to that bone of the owner's body mesh, in the material of
+// UEnemyLookSettings tinted with the body or accent colour. Not replicated: every machine builds it from
 // the class defaults, and the owner switches groups from its own replicated state. Nothing is built on a dedicated server.
 
 #pragma once
@@ -46,7 +47,7 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
-	UStaticMeshComponent* BuildPart(const FEnemyLookPart& Part, UMaterialInterface* Material);
+	UStaticMeshComponent* BuildPart(const FEnemyLookPart& Part);
 	void TintBodyMesh(UMaterialInterface& Material);
 	/** The owner's body mesh when it has Bone, with the bone's reference pose transform relative to the capsule. */
 	USkeletalMeshComponent* FindBone(FName Bone, FTransform& OutBoneOnCapsule) const;

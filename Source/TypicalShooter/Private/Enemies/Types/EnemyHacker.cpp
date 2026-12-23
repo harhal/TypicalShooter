@@ -6,7 +6,6 @@
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Types/EnemyBeamComponent.h"
 #include "Enemies/Types/EnemyHack.h"
-#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Engine/World.h"
@@ -20,7 +19,6 @@
 
 AEnemyHacker::AEnemyHacker()
 {
-	GetLook()->Look = EnemyLooks::Hacker();
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	Beam = CreateDefaultSubobject<UEnemyBeamComponent>(TEXT("Beam"));
 	Beam->Kinds = {EEnemyTelegraphKind::Channel};

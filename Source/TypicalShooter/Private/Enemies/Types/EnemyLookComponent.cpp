@@ -3,29 +3,9 @@
 #include "AnimationRuntime.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "Engine/StaticMesh.h"
+#include "Enemies/Types/EnemyShape.h"
 #include "GameFramework/Character.h"
-#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
-
-namespace EnemyLookAssets
-{
-	const TCHAR* const MaterialPath = TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit");
-
-	const TCHAR* MeshPath(const EEnemyLookShape Shape)
-	{
-		switch (Shape)
-		{
-		case EEnemyLookShape::Cylinder: return TEXT("/Engine/BasicShapes/Cylinder.Cylinder");
-		case EEnemyLookShape::Sphere: return TEXT("/Engine/BasicShapes/Sphere.Sphere");
-		case EEnemyLookShape::Cone: return TEXT("/Engine/BasicShapes/Cone.Cone");
-		default: return TEXT("/Engine/BasicShapes/Cube.Cube");
-		}
-	}
-
-	/** The basic shapes are 100 cm across. */
-	constexpr float ShapeSize = 100.f;
-}
 
 void UEnemyLookComponent::BeginPlay()
 {
@@ -34,13 +14,13 @@ void UEnemyLookComponent::BeginPlay()
 	{
 		return;
 	}
-	UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, EnemyLookAssets::MaterialPath);
 	for (int32 Index = 0; Index < Look.Parts.Num(); ++Index)
 	{
-		PartMeshes.Add(BuildPart(Look.Parts[Index], Material));
-		PartMaterials.Add(Material ? PartMeshes.Last()->CreateDynamicMaterialInstance(0, Material) : nullptr);
+		PartMeshes.Add(BuildPart(Look.Parts[Index]));
+		PartMaterials.Add(EnemyShape::CreateMaterial(*PartMeshes.Last()));
 		ApplyPart(Index);
 	}
+	UMaterialInterface* Material = EnemyShape::LoadMaterial();
 	if (bTintBodyMesh && Material)
 	{
 		TintBodyMesh(*Material);
@@ -56,8 +36,7 @@ void UEnemyLookComponent::TintBodyMesh(UMaterialInterface& Material)
 		return;
 	}
 	UMaterialInstanceDynamic* Tint = UMaterialInstanceDynamic::Create(&Material, this);
-	Tint->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Look.Body);
-	Tint->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, FLinearColor::Black);
+	EnemyShape::Paint(Tint, Look.Body, 0.f);
 	for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
 	{
 		Mesh->SetMaterial(Slot, Tint);
@@ -78,14 +57,10 @@ void UEnemyLookComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
-UStaticMeshComponent* UEnemyLookComponent::BuildPart(const FEnemyLookPart& Part, UMaterialInterface* Material)
+UStaticMeshComponent* UEnemyLookComponent::BuildPart(const FEnemyLookPart& Part)
 {
-	UStaticMeshComponent* Mesh = NewObject<UStaticMeshComponent>(GetOwner());
-	Mesh->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, EnemyLookAssets::MeshPath(Part.Shape)));
-	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Mesh->SetGenerateOverlapEvents(false);
-	Mesh->SetCanEverAffectNavigation(false);
-	const FTransform OnCapsule(Part.Rotation, Part.Location, Part.Size / EnemyLookAssets::ShapeSize);
+	UStaticMeshComponent* Mesh = EnemyShape::Make(*GetOwner(), Part.Shape, GetOwner()->GetRootComponent());
+	const FTransform OnCapsule(Part.Rotation, Part.Location, EnemyShape::GetScale(*Mesh, Part.Size));
 	FTransform BoneOnCapsule;
 	if (USkeletalMeshComponent* Body = FindBone(Part.Bone, BoneOnCapsule))
 	{
@@ -94,7 +69,6 @@ UStaticMeshComponent* UEnemyLookComponent::BuildPart(const FEnemyLookPart& Part,
 	}
 	else
 	{
-		Mesh->SetupAttachment(GetOwner()->GetRootComponent());
 		Mesh->SetRelativeTransform(OnCapsule);
 	}
 	Mesh->RegisterComponent();
@@ -124,13 +98,7 @@ void UEnemyLookComponent::ApplyPart(const int32 Index) const
 	}
 	const FEnemyLookPart& Part = Look.Parts[Index];
 	PartMeshes[Index]->SetVisibility(Part.Group.IsNone() || IsGroupVisible(Part.Group));
-	if (UMaterialInstanceDynamic* Material = PartMaterials[Index])
-	{
-		const FLinearColor Color = Part.bAccent ? Look.Accent : Look.Body;
-		const float Glow = Part.Glow * (Part.Group.IsNone() ? 1.f : GetGroupGlow(Part.Group));
-		Material->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Color);
-		Material->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, Color * Glow);
-	}
+	EnemyShape::Paint(PartMaterials[Index], Part.bAccent ? Look.Accent : Look.Body, Part.Glow * (Part.Group.IsNone() ? 1.f : GetGroupGlow(Part.Group)));
 }
 
 void UEnemyLookComponent::SetGroupVisible(const FName Group, const bool bVisible)
