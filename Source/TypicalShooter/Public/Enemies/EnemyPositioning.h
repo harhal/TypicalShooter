@@ -52,6 +52,13 @@ namespace EnemyPositioning
 	TYPICALSHOOTER_API FVector NextArcWaypoint(const FEnemyArcQuery& Query);
 
 	/**
+	 * The waypoint of NextArcWaypoint that has room (Accept may adjust the point): a whole or half step around the target,
+	 * the shorter side first, then the other one, then straight away from the target. Goal only when nothing has room:
+	 * walking straight at a goal behind the target pushes into it.
+	 */
+	TYPICALSHOOTER_API FVector ChooseArcGoal(const FEnemyArcQuery& Query, TFunctionRef<bool(FVector&)> Accept);
+
+	/**
 	 * false: stay (horizontally within the band and the target is visible).
 	 * true: OutPoint = where to go: the middle of the band (or its near edge without line of sight), on the enemy's side of
 	 * the target turned by a random angle within the jitter (flank angle without line of sight), at the enemy's own height.

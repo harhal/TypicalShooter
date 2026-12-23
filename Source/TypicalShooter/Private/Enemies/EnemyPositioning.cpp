@@ -160,3 +160,28 @@ FVector EnemyPositioning::NextArcWaypoint(const FEnemyArcQuery& Query)
 	Waypoint.Z = Query.Self.Z;
 	return Waypoint;
 }
+
+FVector EnemyPositioning::ChooseArcGoal(const FEnemyArcQuery& Query, TFunctionRef<bool(FVector&)> Accept)
+{
+	if (NextArcWaypoint(Query).Equals(Query.Goal, 1.f))
+	{
+		return Query.Goal;
+	}
+	const FVector FromTarget = Query.Self - Query.Target;
+	const float SelfYaw = FMath::RadiansToDegrees(FMath::Atan2(FromTarget.Y, FromTarget.X));
+	const FVector GoalFromTarget = Query.Goal - Query.Target;
+	const float GoalYaw = FMath::RadiansToDegrees(FMath::Atan2(GoalFromTarget.Y, GoalFromTarget.X));
+	const float Side = FMath::Sign(FMath::FindDeltaAngleDegrees(SelfYaw, GoalYaw));
+	const float Radius = FMath::Clamp(float(FromTarget.Size2D()), Query.MinDistance, FMath::Max(Query.MinDistance, Query.MaxDistance));
+	const float Step = Side * Query.MaxStepDegrees;
+	for (const float Turn : {Step, 0.5f * Step, -Step, -0.5f * Step, 0.f})
+	{
+		FVector Waypoint = Query.Target + FVector(Radius, 0.f, 0.f).RotateAngleAxis(SelfYaw + Turn, FVector::UpVector);
+		Waypoint.Z = Query.Self.Z;
+		if (Accept(Waypoint))
+		{
+			return Waypoint;
+		}
+	}
+	return Query.Goal;
+}

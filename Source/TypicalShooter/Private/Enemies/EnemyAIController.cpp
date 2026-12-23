@@ -55,24 +55,15 @@ void AEnemyAIController::UpdateFire()
 
 FVector AEnemyAIController::ChooseMoveGoal(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings) const
 {
-	// Around the target along the band rather than through it: the next arc waypoint (a smaller step if that one has no
-	// room), the stand point itself when it is close around the target or no waypoint fits.
+	// Around the target along the band rather than through it.
 	FEnemyArcQuery Arc;
 	Arc.Self = Query.Self;
 	Arc.Target = Query.Target;
 	Arc.Goal = StandPoint;
 	Arc.MinDistance = Query.MinDistance;
 	Arc.MaxDistance = Query.MaxDistance;
-	for (const float Step : {Settings.ArcStepDegrees, 0.5f * Settings.ArcStepDegrees})
-	{
-		Arc.MaxStepDegrees = Step;
-		FVector Waypoint = EnemyPositioning::NextArcWaypoint(Arc);
-		if (Waypoint.Equals(StandPoint, 1.f) || AcceptStandPoint(Waypoint))
-		{
-			return Waypoint;
-		}
-	}
-	return StandPoint;
+	Arc.MaxStepDegrees = Settings.ArcStepDegrees;
+	return EnemyPositioning::ChooseArcGoal(Arc, [this](FVector& Candidate) { return AcceptStandPoint(Candidate); });
 }
 
 bool AEnemyAIController::AcceptStandPoint(FVector& Point) const
