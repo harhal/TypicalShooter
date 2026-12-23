@@ -1,5 +1,6 @@
 #include "Run/RunLevels.h"
 
+#include "Content/ProblemText.h"
 #include "Difficulty/DifficultyLevelSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "Loot/LootRandom.h"
@@ -50,22 +51,22 @@ TArray<FString> RunLevels::Validate(const URunDefinition& Run)
 	TArray<FString> Problems;
 	if (Run.Levels.IsEmpty())
 	{
-		Problems.Add(TEXT("The run has no levels"));
+		Problems.Add(PROBLEM_TEXT(TEXT("The run has no levels")));
 	}
 	for (int32 Index = 0; Index < Run.Levels.Num(); ++Index)
 	{
 		const FRunLevel& Level = Run.Levels[Index];
 		if (!RunLevelsPrivate::HasUsableBiome(Level))
 		{
-			Problems.Add(FString::Printf(TEXT("Level %d has no biome with a positive weight"), Index + 1));
+			Problems.Add(PROBLEM_TEXT(TEXT("Level %d has no biome with a positive weight"), Index + 1));
 		}
 		if (Level.Level != DifficultyLevel::Clamp(Level.Level))
 		{
-			Problems.Add(FString::Printf(TEXT("Level %d: level %d is out of %d-%d"), Index + 1, Level.Level, 1, DifficultyLevel::GetMax()));
+			Problems.Add(PROBLEM_TEXT(TEXT("Level %d: level %d is out of %d-%d"), Index + 1, Level.Level, 1, DifficultyLevel::GetMax()));
 		}
 		if (!Level.LayoutProfile)
 		{
-			Problems.Add(FString::Printf(TEXT("Level %d has no layout profile"), Index + 1));
+			Problems.Add(PROBLEM_TEXT(TEXT("Level %d has no layout profile"), Index + 1));
 		}
 	}
 	return Problems;
@@ -107,7 +108,7 @@ TArray<const ULevelBiome*> RunLevels::PickUnvisited(const FRunLevel& Level, cons
 
 const ULevelBiome* RunLevels::PickFirstBiome(const FRunLevel& First, const int32 RunSeed)
 {
-	FRandomStream Random = LevelSeeds::MakeStream(RunSeed, TEXT("RunFirstBiome"));
+	FRandomStream Random = LevelSeeds::MakeStream(RunSeed, ELevelSeedStream::RunFirstBiome);
 	const TArray<const ULevelBiome*> Picked = PickBiomes(First, 1, Random);
 	return Picked.IsEmpty() ? nullptr : Picked[0];
 }

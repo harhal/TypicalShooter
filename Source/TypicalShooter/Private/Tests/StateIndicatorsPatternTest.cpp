@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "StateIndicators/StateIndicatorSettings.h"
 #include "ShootingTestFixture.h"
 #include "StateIndicators/StateIndicatorPattern.h"
 
@@ -27,12 +28,12 @@ bool FStateIndicatorsPatternTest::RunTest(const FString& Parameters)
 
 	TestTrue(TEXT("Working lamp lit any time"), P::IsLit(S::Working, 0, 12.34f));
 	TestTrue(TEXT("Fight lamp lit in the first half of a blink"), P::IsLit(S::Fight, 1, 0.1f));
-	TestFalse(TEXT("Fight lamp dark in the second half"), P::IsLit(S::Fight, 1, 0.1f + 0.5f * P::FightInterval));
+	TestFalse(TEXT("Fight lamp dark in the second half"), P::IsLit(S::Fight, 1, 0.1f + 0.5f * GetDefault<UStateIndicatorSettings>()->FightInterval));
 	TestFalse(TEXT("NoPower outer lamp dark"), P::IsLit(S::NoPower, 0, 1.f));
 	TestTrue(TEXT("NoPower middle lamp lit"), P::IsLit(S::NoPower, 1, 1.f));
 	TestTrue(TEXT("Broken outer lamp lit between glitches"), P::IsLit(S::Broken, 2, 1.f));
 	TestFalse(TEXT("Broken middle lamp dark"), P::IsLit(S::Broken, 1, 1.f));
-	TestFalse(TEXT("Broken lamp dark during a glitch"), P::IsLit(S::Broken, 0, P::GlitchPeriod + 0.5f * P::GlitchLength));
+	TestFalse(TEXT("Broken lamp dark during a glitch"), P::IsLit(S::Broken, 0, GetDefault<UStateIndicatorSettings>()->GlitchPeriod + 0.5f * GetDefault<UStateIndicatorSettings>()->GlitchLength));
 	TestFalse(TEXT("Out of range lamp dark"), P::IsLit(S::Working, 3, 0.f));
 
 	TestFalse(TEXT("Working is steady"), P::IsAnimated(S::Working));

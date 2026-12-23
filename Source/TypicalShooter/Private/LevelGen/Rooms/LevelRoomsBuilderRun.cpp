@@ -15,7 +15,7 @@
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
-#include "Run/RunTravel.h"
+#include "GameLoop/RunTravel.h"
 #include "GameLoop/RunSession.h"
 #include "GameFramework/GameModeBase.h"
 #include "TypicalShooter.h"
@@ -71,7 +71,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 	{
 		return MakeRunEndOptions(ExitCount);
 	}
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("RunExits"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::RunExits);
 	TArray<FLevelParams> Options;
 	// Every exit of the last level leads to the finale (RunBiomes R10).
 	const bool bToFinale = Next == &Run->Finale;
@@ -177,7 +177,7 @@ void ALevelRoomsBuilder::CompleteRun()
 		return; // GameLoop R15: the players go to the lobby; no new run here
 	}
 	// Positive, never 0 (0 = random).
-	RunSeed = FMath::Max(1, static_cast<int32>(LevelSeeds::Salt(RunSeed, TEXT("NextRun")) & 0x7fffffff));
+	RunSeed = FMath::Max(1, static_cast<int32>(LevelSeeds::Salt(RunSeed, ELevelSeedStream::NextRun) & MAX_int32));
 	LevelNumber = 0;
 	StartRun();
 	if (Session)

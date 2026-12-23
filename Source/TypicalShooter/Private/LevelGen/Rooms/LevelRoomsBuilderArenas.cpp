@@ -16,9 +16,9 @@
 
 void ALevelRoomsBuilder::SetUpArenas()
 {
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomArenas"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomArenas);
 	// Its own stream: the styles' waves do not shift the wave pool picks.
-	FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomArenaWaves"));
+	FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomArenaWaves);
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
 		if (Layout.Blocks[Block].IsArena())
@@ -32,8 +32,8 @@ void ALevelRoomsBuilder::SetUpArenas()
 void ALevelRoomsBuilder::SetUpBlockArenas()
 {
 	// Their own streams: the arenas' picks stay the same.
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBlockArenas"));
-	FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBlockArenaWaves"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomBlockArenas);
+	FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomBlockArenaWaves);
 	TArray<int32> Hosts;
 	auto AddHost = [this, &Hosts](const int32 Block)
 	{

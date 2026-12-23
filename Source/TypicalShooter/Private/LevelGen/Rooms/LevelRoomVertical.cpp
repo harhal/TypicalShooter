@@ -75,7 +75,7 @@ namespace LevelRooms
 
 	void PlaceGrates(FLevelRoomLayout& Layout, const float GrateShare)
 	{
-		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomGrates"));
+		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomGrates);
 		Layout.Grates.Reset();
 		for (const FLevelBlock& Block : Layout.Blocks)
 		{

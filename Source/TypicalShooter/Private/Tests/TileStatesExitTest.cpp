@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "StateIndicators/StateIndicatorSettings.h"
 #include "LevelExitTestContent.h"
 #include "ShootingTestFixture.h"
 #include "Components/TextRenderComponent.h"
@@ -35,7 +36,7 @@ bool FTileStatesExitTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Waiting for players: still ready (R19)"), States->GetState() == ETileState::Ready);
 	TestTrue(TEXT("Its lamps tell"), Shows(S::Waiting));
 	TestTrue(TEXT("They blink cyan"), StateIndicatorPattern::GetColor(S::Waiting) == EHudColor::Player && StateIndicatorPattern::IsAnimated(S::Waiting)
-		&& StateIndicatorPattern::GetLamps(S::Waiting).Num() == 3 && !StateIndicatorPattern::IsLit(S::Waiting, 0, 0.6f * StateIndicatorPattern::FightInterval));
+		&& StateIndicatorPattern::GetLamps(S::Waiting).Num() == 3 && !StateIndicatorPattern::IsLit(S::Waiting, 0, 0.6f * GetDefault<UStateIndicatorSettings>()->FightInterval));
 	Exit->SetWaiting(false);
 
 	States->SetFight(true);

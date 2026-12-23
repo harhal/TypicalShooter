@@ -21,7 +21,7 @@ public:
 
 	/** Seconds all players must stay inside before the lift departs. */
 	UPROPERTY(EditAnywhere, Category = "Lobby", meta = (ClampMin = 0, Units = "s"))
-	float DepartDelay = 2.f;
+	float DepartDelay = 0.f;
 
 	/** Every player has a pawn and it stands inside the cab; false without players. */
 	bool AreAllPlayersInside() const;

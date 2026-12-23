@@ -273,7 +273,7 @@ namespace LevelRooms
 		{
 			return;
 		}
-		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomCover"));
+		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomCover);
 		const TSet<FLevelCell> Forbidden = LevelRoomCoverImpl::GetForbidden(Layout);
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{

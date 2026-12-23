@@ -4,7 +4,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PauseMenu.generated.h"
 
+UENUM()
 enum class EPauseMenuItem : uint8
 {
 	Resume,

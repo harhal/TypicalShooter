@@ -99,7 +99,7 @@ void ULobbyStationScreenComponent::HideScreen()
 
 void ULobbyStationScreenComponent::SetDialogInput(const bool bEnabled)
 {
-	ModalScreenInput::Set(Cast<APlayerController>(GetOwner()), DialogIMC, DialogIMCPriority, bEnabled);
+	ModalScreenInput::Set(Cast<APlayerController>(GetOwner()), DialogIMC, GetDefault<UGameLoopSettings>()->DialogContextPriority, bEnabled);
 }
 
 void ULobbyStationScreenComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)

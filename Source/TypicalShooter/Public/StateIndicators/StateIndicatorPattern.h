@@ -27,13 +27,6 @@ enum class EStateIndicator : uint8
 
 namespace StateIndicatorPattern
 {
-	constexpr int32 LampCount = 3;
-	/** Blink interval of a Fight / Waiting row. */
-	constexpr float FightInterval = 0.5f;
-	/** A Broken row goes dark for GlitchLength at the start of every GlitchPeriod. */
-	constexpr float GlitchPeriod = 3.f;
-	constexpr float GlitchLength = 0.15f;
-
 	/** One state per lamp; empty when Hidden. */
 	TYPICALSHOOTER_API TArray<EArenaLampState> GetLamps(EStateIndicator State);
 	/** Palette colour of the lit lamps. */

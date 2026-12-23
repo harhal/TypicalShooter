@@ -26,7 +26,7 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 ## Настройки проекта
 Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Character Stats, Curses, Difficulty Level, Enemy Coordination, Enemy Level,
 Enemy Look, Enemy Weak Spots, Game Items, Game Loop,
-Game Input, HUD Style, Interaction, Level Generation, Loot, Meta Progress, Power Grid, Shooting, Shop.
+Game Input, HUD Style, Interaction, Level Generation, Loot, Meta Progress, Power Grid, Shooting, Shop, State Indicators.
 
 ## Командная строка
 Сборка (редактор закрыт):

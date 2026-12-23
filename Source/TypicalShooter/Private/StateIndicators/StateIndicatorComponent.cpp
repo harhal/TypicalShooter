@@ -5,16 +5,13 @@
 #include "Engine/World.h"
 #include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "StateIndicators/StateIndicatorSettings.h"
 #include "UI/Style/HudStyle.h"
-#include "UObject/ConstructorHelpers.h"
 
 UStateIndicatorComponent::UStateIndicatorComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = false;
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	LampMesh = Cube.Object;
-	LampMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit")));
 }
 
 void UStateIndicatorComponent::BeginPlay()
@@ -72,11 +69,13 @@ FLinearColor UStateIndicatorComponent::GetLampColor() const
 
 void UStateIndicatorComponent::BuildLamps(const int32 Count)
 {
-	UMaterialInterface* Material = LampMaterial.LoadSynchronous();
+	const UStateIndicatorSettings* Settings = GetDefault<UStateIndicatorSettings>();
+	UStaticMesh* Mesh = Settings->LampMesh.LoadSynchronous();
+	UMaterialInterface* Material = Settings->LampMaterial.LoadSynchronous();
 	while (Lamps.Num() < Count)
 	{
 		UStaticMeshComponent* Lamp = NewObject<UStaticMeshComponent>(GetOwner());
-		Lamp->SetStaticMesh(LampMesh);
+		Lamp->SetStaticMesh(Mesh);
 		Lamp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Lamp->SetCastShadow(false);
 		Lamp->SetupAttachment(this);
@@ -129,9 +128,10 @@ void UStateIndicatorComponent::ApplyLamp(const int32 Index, const bool bLit)
 	{
 		return;
 	}
+	const UStateIndicatorSettings* Settings = GetDefault<UStateIndicatorSettings>();
 	const FLinearColor Color = GetLampColor();
-	Material->SetVectorParameterValue(FLevelThemeColors::AccentParameter, bLit ? Color : Color * DarkShade);
-	Material->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, bLit ? Color * Glow : FLinearColor::Black);
+	Material->SetVectorParameterValue(FLevelThemeColors::AccentParameter, bLit ? Color : Color * Settings->DarkShade);
+	Material->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, bLit ? Color * Settings->Glow : FLinearColor::Black);
 }
 
 float UStateIndicatorComponent::GetTime() const

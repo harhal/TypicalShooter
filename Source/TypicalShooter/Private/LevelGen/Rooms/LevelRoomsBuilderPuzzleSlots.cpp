@@ -81,7 +81,7 @@ void ALevelRoomsBuilder::PlanPuzzleSlots(const TArray<FLevelRoomPiece>& Built, c
 	using namespace LevelRoomsBuilderPuzzleSlots;
 	PuzzleTriggerSpots.Reset();
 	PuzzleTriggerSpots.SetNum(Layout.Puzzles.Num());
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomPuzzleSlots"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomPuzzleSlots);
 	const TMap<FLevelCell, int32> CellTiers = GetCellTiers(Layout);
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{

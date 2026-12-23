@@ -6,9 +6,6 @@
 
 namespace RunTravel
 {
-	/** URL option carrying the run seed: Lvl_Rooms?RunSeed=123. */
-	inline const TCHAR* RunSeedOption = TEXT("RunSeed");
-
 	/** The positive run seed in Options ("?RunSeed=123"); 0 when it is missing or not a positive number. */
 	TYPICALSHOOTER_API int32 ParseRunSeed(const FString& Options);
 

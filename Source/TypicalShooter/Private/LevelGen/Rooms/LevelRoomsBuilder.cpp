@@ -242,7 +242,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 		Same.Rooms = Rooms;
 		Options.Add(Same);
 	}
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomExits"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomExits);
 	for (int32 Index = Options.Num() - 1; Index > 0; --Index)
 	{
 		Options.Swap(Index, Random.RandRange(0, Index));
@@ -259,7 +259,7 @@ void ALevelRoomsBuilder::SetUpExits()
 	}
 	const TArray<FLevelParams> Options = GetExitOptions();
 	SpawnExit(Layout.MainExit, GetExitOption(Options, 0));
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBonusElevators"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomBonusElevators);
 	for (int32 Index = 0; Index < Layout.BonusElevators.Num(); ++Index)
 	{
 		const FLevelBonusElevator& Spot = Layout.BonusElevators[Index];
@@ -486,7 +486,7 @@ UClass* ALevelRoomsBuilder::PickDoor(const int32 Index)
 UClass* ALevelRoomsBuilder::PickSlotObject(const ELevelSlotKind Kind, const ULevelRoomStyle* Style, const int32 Index)
 {
 	const ULevelTileSet* Set = Style ? Style->TileSet.Get() : nullptr;
-	const int32 ObjectSeed = LevelSeeds::Salt(LevelTiles::MakePieceSeed(Layout.Seed, 1000 * static_cast<int32>(Kind) + Index), TEXT("LevelRoomSlotObjects"));
+	const int32 ObjectSeed = LevelSeeds::Salt(LevelTiles::MakePieceSeed(Layout.Seed, 1000 * static_cast<int32>(Kind) + Index), ELevelSeedStream::LevelRoomSlotObjects);
 	const ULevelSlotObject* Object = Set ? LevelSlotObjects::Pick(*Set, Kind, ObjectSeed, TileStateNeeds::ForSlotObject(Kind)) : nullptr;
 	UClass* Class = Object ? Object->Prefab.LoadSynchronous() : nullptr;
 	if (Class && Class->IsChildOf(LevelSlotObjects::GetPrefabClass(Kind)))

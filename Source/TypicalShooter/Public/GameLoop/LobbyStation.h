@@ -26,7 +26,7 @@ namespace LobbyStations
 {
 	/** TRADE / CUSTOMIZE / TALK / READ / REVIEW. */
 	TYPICALSHOOTER_API EInteractionType GetInteractionType(ELobbyStationKind Kind);
-	/** "Meta shop", "Wardrobe", "Colleague", "Archive", "Contracts". */
+	/** From Project Settings -> Game -> Game Loop. */
 	TYPICALSHOOTER_API FText GetDefaultName(ELobbyStationKind Kind);
 }
 
@@ -51,7 +51,7 @@ public:
 	float GetReach() const;
 
 	UPROPERTY(EditAnywhere, Category = "Lobby")
-	float ReachTolerance = 100.f;
+	float ReachTolerance = 0.f;
 
 	// IPlayerInteractive
 	virtual EInteractionType GetInteractionType_Implementation() const override;

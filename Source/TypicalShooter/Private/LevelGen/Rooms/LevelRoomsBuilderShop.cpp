@@ -58,7 +58,7 @@ void ALevelRoomsBuilder::SetUpShop()
 		return;
 	}
 	const ULevelShopStyle& Shop = *Style;
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelShop"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelShop);
 	TArray<FGoods> Goods;
 	FInventoryItemManifest Item;
 	if (RollItem(Biome->LootTable.Get(), GetLootLevel(), static_cast<int32>(Random.GetUnsignedInt()), Item))

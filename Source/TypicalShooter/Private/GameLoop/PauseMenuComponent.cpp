@@ -207,7 +207,7 @@ void UPauseMenuComponent::HideWidget()
 
 void UPauseMenuComponent::SetMenuInput(const bool bEnabled)
 {
-	ModalScreenInput::Set(Cast<APlayerController>(GetOwner()), DialogIMC, DialogIMCPriority, bEnabled);
+	ModalScreenInput::Set(Cast<APlayerController>(GetOwner()), DialogIMC, GetDefault<UGameLoopSettings>()->DialogContextPriority, bEnabled);
 }
 
 void UPauseMenuComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
