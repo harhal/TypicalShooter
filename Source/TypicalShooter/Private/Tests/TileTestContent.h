@@ -56,7 +56,10 @@ namespace TileTestContent
 
 	inline UClass* GetPrefab(const ELevelTileRole Role)
 	{
-		const ULevelTileSet* Set = GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous();
+		// Only elevator styles have exits: the grey one's set.
+		const ULevelTileSet* Set = Role == ELevelTileRole::Exit
+			? LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/Levels/TileSets/Common/Common/Elevator_Grey/DA_TileSet_Elevator_Grey.DA_TileSet_Elevator_Grey"))
+			: GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous();
 		const FLevelTileSetRole* Group = Set ? Set->FindRole(Role) : nullptr;
 		const ULevelTile* Tile = Group && !Group->Entries.IsEmpty() ? Group->Entries[0].Tile.Get() : nullptr;
 		return Tile ? Tile->Prefab.LoadSynchronous() : nullptr;

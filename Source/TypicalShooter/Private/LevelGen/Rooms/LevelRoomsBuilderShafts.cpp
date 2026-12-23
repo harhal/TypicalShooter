@@ -53,8 +53,6 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 			continue;
 		}
 		ALevelElevatorCab* Cab = GetWorld()->SpawnActorDeferred<ALevelElevatorCab>(Class, Transform, this);
-		Cab->TileSize = Geometry.TileSize;
-		Cab->LayerHeight = Geometry.LayerHeight;
 		Cab->DoorFace = LevelRoomsBuilderShafts::GetDoorFace(Layout, Shaft);
 		Cab->FinishSpawning(Transform);
 		if (Shaft == Layout.Entrance)

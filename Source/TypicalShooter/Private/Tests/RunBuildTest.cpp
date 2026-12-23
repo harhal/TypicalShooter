@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelExitTestContent.h"
 #include "LevelTileTestActors.h"
 #include "RunBuildTestFixture.h"
 #include "Components/TextRenderComponent.h"
@@ -183,7 +184,7 @@ bool FRunBuildExitSignTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Of 3"), Exit->GetNextParams().RunLevelCount, 3);
 	TestFalse(TEXT("Does not end the run"), Exit->GetNextParams().bEndsRun);
 	const FString Biome = Exit->GetNextParams().Biome->DisplayName.ToString();
-	const FString Sign = Exit->GetSign()->Text.ToString();
+	const FString Sign = LevelExitTest::GetSignText(*Exit);
 	TestTrue(TEXT("Sign: biome and level number"), Sign.Contains(FString::Printf(TEXT("%s · 2 / 3"), *Biome)));
 	TestTrue(TEXT("Interaction name: biome and level number"),
 		IPlayerInteractive::Execute_GetInteractionName(Exit).ToString().Contains(FString::Printf(TEXT("%s · 2 / 3"), *Biome)));
@@ -210,7 +211,7 @@ bool FRunBuildCompletesTest::RunTest(const FString& Parameters)
 	for (const ALevelExit* Exit : Builder->GetExits())
 	{
 		TestTrue(TEXT("The last level's exits end the run"), Exit->GetNextParams().bEndsRun);
-		TestTrue(TEXT("Their sign says so"), Exit->GetSign()->Text.ToString().Contains(TEXT("RUN COMPLETE")));
+		TestTrue(TEXT("Their sign says so"), LevelExitTest::GetSignText(*Exit).Contains(TEXT("RUN COMPLETE")));
 		TestTrue(TEXT("So does their name"), IPlayerInteractive::Execute_GetInteractionName(Exit).ToString().Contains(TEXT("Run complete")));
 	}
 

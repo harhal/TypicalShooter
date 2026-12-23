@@ -251,13 +251,14 @@ _Заполняется по ходу итераций._ Задуманная с
   будут дубли.
 - **Параметры уровня** (`LevelGen/LevelParams.h`, `FLevelParams`): `Biome`, `RewardTable` (лут наградного контейнера),
   `RewardName` (для имени выхода / знака), `RewardIcon` (иконка голограммы, пусто — без голограммы), `Shape`.
-- **Выход** (`LevelGen/LevelExit.h`, `ALevelExit`, реплицируется, `IPlayerInteractive`): дверь-куб `DoorSize` в проёме
+- **Выход** (`LevelGen/LevelExit.h`, `ALevelExit`, реплицируется, `IPlayerInteractive`; вид и тексты — `BP_GreyRoom_Exit`,
+  [NoConstantsInCode](NoConstantsInCode.md) R7h): дверь `Door` в проёме
   ворот выхода (блокирует всегда; материал «закрыт» / «открыт»), сфера взаимодействия на канале PlayerInteraction с
   внутренней стороны (−X). `NextParams` и состояние (`ULevelStateComponent`, [TileStates](TileStates.md) R16) реплицируются. `Interact` на сервере: открытый →
   `GetUsedDelegate()`, закрытый — ничего; на клиенте пока ничего (RPC — в итерации 14). Имя:
-  «<биом> · <награда>», пока пользоваться нельзя — с состоянием («· sealed», «· no power»). **Знак** (`GetSign`, `UTextRenderComponent` над дверью, лицом
+  «<биом> · <награда>», пока пользоваться нельзя — с состоянием («· sealed», «· no power»). **Знак** (`Sign`, `UTextRenderComponent` над дверью, лицом
   внутрь уровня): «биом / награда / [OPEN|SEALED|NO POWER]» цветом `SignColor` биома (по умолчанию золотой), обновляется при
-  смене параметров и открытии (и по репликации). **Голограмма** (`GetHologram`, `UExitHologramComponent` — widget
+  смене параметров и открытии (и по репликации). **Голограмма** (`Hologram`, `UExitHologramComponent` — widget
   component в мире, над знаком, лицом внутрь): `UExitHologramWidget` (иконка `RewardIcon` в рамке `HudStyle::FrameBrush`,
   оттенок `SignColor`, полупрозрачно); без иконки скрыта, класс виджета задаётся только с первой иконкой — выходы без
   награды Slate-виджетов не создают.

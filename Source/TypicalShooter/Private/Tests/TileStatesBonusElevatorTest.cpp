@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelExitTestContent.h"
 #include "EngineUtils.h"
 #include "ItemsContainer.h"
 #include "RunBuildTestFixture.h"
@@ -56,7 +57,7 @@ bool FTileStatesBonusElevatorTest::RunTest(const FString& Parameters)
 	const FTransform DoorAt(FVector(400.f, 0.f, 0.f));
 	ALevelDoor* Door = LevelDoorTest::Spawn(World, ELevelDoorState::Elevator, DoorAt);
 	Arena->Doors.Add(Door);
-	ALevelExit* Exit = World.SpawnActor<ALevelExit>(FVector(1200.f, 0.f, 0.f), FRotator::ZeroRotator);
+	ALevelExit* Exit = LevelExitTest::Spawn(World, FLevelParams(), FTransform(FVector(1200.f, 0.f, 0.f)));
 	Arena->Objects.Add(Exit->GetStates());
 	const FTransform At(FVector(800.f, 0.f, 0.f));
 	ALevelBonusElevator* Elevator = World.SpawnActorDeferred<ALevelBonusElevator>(ALevelBonusElevator::StaticClass(), At);

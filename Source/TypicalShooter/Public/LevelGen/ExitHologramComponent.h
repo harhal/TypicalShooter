@@ -19,6 +19,7 @@ public:
 	UExitHologramComponent();
 
 	/** Shows Icon tinted by Color; no icon hides the hologram. */
+	UFUNCTION(BlueprintCallable, Category = "Hologram")
 	void SetContent(UTexture2D* InIcon, const FLinearColor& InColor);
 	UTexture2D* GetIcon() const { return Icon; }
 	const FLinearColor& GetColor() const { return Color; }

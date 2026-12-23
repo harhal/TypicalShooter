@@ -1,16 +1,13 @@
 // The cab of an elevator shaft (LevelGenerationRules A2, A3, A4b): a hex platform at the door's floor and a gate in the
 // shaft's doorway. A ride is simulated: the platform never moves, a tube with light bars scrolls around it and the gate
-// is shut; the level can change around the cab meanwhile. The server starts a ride (replicated); every machine scrolls
-// the tube itself.
+// is shut; the level can change around the cab meanwhile. The server starts a ride (replicated). The platform, the gate and
+// the tube are its blueprint's (BP_GreyRoom_ElevatorCab, NoConstantsInCode R7g); every machine shows the ride itself.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LevelElevatorCab.generated.h"
-
-class UMaterialInterface;
-class UStaticMeshComponent;
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelElevatorCab : public AActor
@@ -20,35 +17,17 @@ class TYPICALSHOOTER_API ALevelElevatorCab : public AActor
 public:
 	ALevelElevatorCab();
 
-	/** Hex tile size of the shaft cell (flat to flat), cm; set by the server before FinishSpawning. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "Elevator", meta = (ClampMin = 100, Units = "cm"))
-	float TileSize = 800.f;
-
-	/** Height of a layer: the gate's and the tube's height, cm; set by the server before FinishSpawning. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "Elevator", meta = (ClampMin = 100, Units = "cm"))
-	float LayerHeight = 600.f;
-
 	/** Face of the shaft's doorway (yaw 60 * face); INDEX_NONE = no gate. Set by the server before FinishSpawning. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category = "Elevator")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, ReplicatedUsing = OnRep_DoorFace, Category = "Elevator")
 	int32 DoorFace = INDEX_NONE;
 
 	/** Speed of the simulated ride, cm/s. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Elevator", meta = (ClampMin = 10, Units = "cm/s"))
-	float Speed = 400.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Elevator", meta = (ClampMin = 0, Units = "cm/s"))
+	float Speed = 0.f;
 
 	/** A ride lasts at least this long: the next level is built during it. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Elevator", meta = (ClampMin = 0, Units = "s"))
-	float MinRideDuration = 2.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Elevator")
-	TSoftObjectPtr<UMaterialInterface> PlatformMaterial;
-
-	/** The tube's light bars: a lit theme material, glowing in BarColor. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Elevator")
-	TSoftObjectPtr<UMaterialInterface> BarMaterial;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Elevator")
-	FLinearColor BarColor = FLinearColor(0.2f, 1.f, 1.f) * 4.f;
+	float MinRideDuration = 0.f;
 
 	/** Server: a ride from From to To (virtual heights above the door's floor: where the cab "is" in its shaft), now. */
 	void StartRide(float From, float To);
@@ -56,48 +35,54 @@ public:
 	void RestAt(float Height);
 
 	/** Where the cab "is" in its shaft (virtual, above the door's floor), cm; the platform itself stays at the door. */
+	UFUNCTION(BlueprintPure, Category = "Elevator")
 	float GetRideOffset() const;
+
+	/** While riding nobody may leave: the gate is to be shut. */
+	UFUNCTION(BlueprintPure, Category = "Elevator")
 	bool IsRiding() const;
+
 	/** Seconds the current (or last) ride takes. */
+	UFUNCTION(BlueprintPure, Category = "Elevator")
 	float GetRideDuration() const;
-	/** The gate in the doorway is shut: while riding. */
-	bool IsGateShut() const { return IsRiding(); }
-	/** The scrolling tube is shown: while riding. */
-	bool IsTubeShown() const;
-	/** Offset of the tube's light bars (cm, within one bar spacing). */
-	float GetTubeScroll() const;
+
+	/** How far what repeats every Spacing cm in the shaft has moved past the cab: against the cab's way, within one Spacing. */
+	UFUNCTION(BlueprintPure, Category = "Elevator")
+	float GetShaftScroll(float Spacing) const;
+
+	/** The shaft has a doorway for the gate. */
+	UFUNCTION(BlueprintPure, Category = "Elevator")
+	bool HasDoor() const { return DoorFace != INDEX_NONE; }
+
+	/** Turns a gate made for the +X face to the doorway. */
+	UFUNCTION(BlueprintPure, Category = "Elevator")
+	FRotator GetDoorRotation() const;
+
+	/** Every machine: a ride began or ended. bInstant: the cab just appeared, show it so without an animation. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Elevator")
+	void OnRideChanged(bool bNowRiding, bool bInstant);
+
+	/** Every machine: the face of its doorway is known. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Elevator")
+	void OnDoorFaceChanged();
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Tick(float DeltaSeconds) override;
 
 protected:
 	virtual void BeginPlay() override;
-	virtual void OnConstruction(const FTransform& Transform) override;
-	virtual void PostNetReceive() override;
 
 private:
-	/** Sizes the platform slabs, the gate and the tube to the tile (the platform's top is the actor's origin). */
-	void UpdateLayout();
-	/** Shuts / opens the gate, shows / scrolls the tube. */
+	UFUNCTION()
+	void OnRep_DoorFace();
+
+	/** Tells of a ride that began or ended since the last call. */
 	void UpdateRide();
 	double GetTime() const;
-
-	UPROPERTY(VisibleAnywhere, Category = "Elevator")
-	TObjectPtr<USceneComponent> Platform;
-
-	UPROPERTY(VisibleAnywhere, Category = "Elevator")
-	TArray<TObjectPtr<UStaticMeshComponent>> PlatformParts;
-
-	UPROPERTY(VisibleAnywhere, Category = "Elevator")
-	TObjectPtr<UStaticMeshComponent> Gate;
-
-	/** Wall slabs on the six faces, inside the shaft's walls. */
-	UPROPERTY(VisibleAnywhere, Category = "Elevator")
-	TArray<TObjectPtr<UStaticMeshComponent>> TubeWalls;
-
-	/** Light bars on the tube walls, BarsPerFace a face; they scroll while riding. */
-	UPROPERTY(VisibleAnywhere, Category = "Elevator")
-	TArray<TObjectPtr<UStaticMeshComponent>> TubeBars;
 
 	UPROPERTY(Replicated)
 	float RideFrom = 0.f;
@@ -109,11 +94,6 @@ private:
 	UPROPERTY(Replicated)
 	double RideStartTime = -1.;
 
-	static constexpr int32 PlatformPartCount = 3;
-	static constexpr int32 FaceCount = 6;
-	static constexpr int32 BarsPerFace = 2;
-	static constexpr float PlatformThickness = 20.f;
-	static constexpr float GateThickness = 20.f;
-	static constexpr float TubeThickness = 10.f;
-	static constexpr float BarHeight = 20.f;
+	/** What OnRideChanged told last. */
+	bool bToldRiding = false;
 };

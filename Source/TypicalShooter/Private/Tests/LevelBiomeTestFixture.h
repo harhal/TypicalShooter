@@ -59,14 +59,12 @@ namespace LevelBiomeTest
 		{
 			return TSoftClassPtr<AActor>(ALevelTileTestRewardPodium::StaticClass());
 		}
-		UClass* Class = LevelTiles::GetPrefabClass(Role);
-		if (Class == ALevelTilePrefabActor::StaticClass())
+		if (LevelTiles::GetPrefabClass(Role) == ALevelTilePrefabActor::StaticClass())
 		{
 			return TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass());
 		}
 		// The look and behaviour of a door, a cover, an offer... are its blueprint's.
-		UClass* Grey = TileTestContent::GetPrefab(Role);
-		return TSoftClassPtr<AActor>(Grey ? Grey : Class);
+		return TSoftClassPtr<AActor>(TileTestContent::GetPrefab(Role));
 	}
 
 	inline ULevelSlotObject* MakeSlotObject(const ELevelSlotKind Kind, UClass* Prefab = nullptr)

@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelExitTestContent.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/Texture2D.h"
@@ -24,13 +25,10 @@ bool FLevelGenExitHologramTest::RunTest(const FString& Parameters)
 	Furnace->DisplayName = FText::FromString(TEXT("Furnace"));
 	UTexture2D* Icon = UTexture2D::CreateTransient(16, 16);
 
-	ALevelExit* Exit = Fixture.World->SpawnActorDeferred<ALevelExit>(ALevelExit::StaticClass(), FTransform::Identity);
 	FLevelParams Params;
 	Params.Biome = Furnace;
-	Exit->SetNextParams(Params);
-	Exit->FinishSpawning(FTransform::Identity);
-
-	const UExitHologramComponent* Hologram = Exit->GetHologram();
+	// A world that does not play runs only construction scripts: another destination = another exit.
+	const UExitHologramComponent* Hologram = LevelExitTest::GetHologram(*LevelExitTest::Spawn(*Fixture.World, Params));
 	if (!TestNotNull(TEXT("The exit has a hologram"), Hologram))
 	{
 		return false;
@@ -39,12 +37,13 @@ bool FLevelGenExitHologramTest::RunTest(const FString& Parameters)
 	TestNull(TEXT("No reward icon: no widget yet"), Hologram->GetWidgetClass().Get());
 
 	Params.RewardIcon = Icon;
-	Exit->SetNextParams(Params);
+	ALevelExit* Exit = LevelExitTest::Spawn(*Fixture.World, Params);
+	Hologram = LevelExitTest::GetHologram(*Exit);
 	TestTrue(TEXT("Reward icon: shown"), Hologram->IsVisible());
 	TestTrue(TEXT("Draws the hologram widget"), Hologram->GetWidgetClass() == UExitHologramWidget::StaticClass());
 	TestTrue(TEXT("Shows the reward icon"), Hologram->GetIcon() == Icon);
 	TestEqual(TEXT("The sign's colour"), Hologram->GetColor(), HudStyle::Color(EHudColor::Interactive));
-	TestTrue(TEXT("Above the text sign"), Hologram->GetRelativeLocation().Z > Exit->GetSign()->GetRelativeLocation().Z);
+	TestTrue(TEXT("Above the text sign"), Hologram->GetRelativeLocation().Z > LevelExitTest::GetSign(*Exit)->GetRelativeLocation().Z);
 	TestTrue(TEXT("Faces into the level (-X)"), FMath::IsNearlyEqual(FMath::Abs(FRotator::NormalizeAxis(Hologram->GetRelativeRotation().Yaw)), 180.0, 0.1));
 
 	UExitHologramWidget* Widget = CreateWidget<UExitHologramWidget>(Fixture.World, UExitHologramWidget::StaticClass());

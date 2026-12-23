@@ -154,7 +154,7 @@
   бонусным лифтам (их наградные контейнеры): с забегом — уровень записи, без — `ULevelGenSettings::DefaultLootLevel`, в 1–100.
 - **Знак и конец забега**: `FLevelParams` выхода несёт `RunLevelNumber` / `RunLevelCount` (для «N / M») и `bEndsRun`.
   На последней записи `GetExitOptions` отдаёт каждому выходу `MakeRunEndOptions` (`bEndsRun`, без биома). Текст —
-  `LevelExitText::Destination` в `LevelExit.cpp`: «биом · N / M», без забега просто биом (знак этапа 1 не изменился).
+  `ALevelExit::GetDestination`, форматы — в `BP_GreyRoom_Exit`: «биом · N / M», без забега просто биом (знак этапа 1 не изменился).
   Переход через выход с `bEndsRun` → `CompleteRun`: лог `Run completed`, `GetRunCompletedDelegate()` и BP
   `OnRunCompleted`, новый сид забега = хэш старого (положительный, не 0), `LevelNumber` = 0, `StartRun`, сборка с новым
   сидом. Пешки переносятся на вход как при обычном переходе, инвентарь остаётся.

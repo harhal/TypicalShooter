@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelExitTestContent.h"
 #include "Components/TextRenderComponent.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
@@ -39,11 +40,9 @@ bool FLevelExitSignTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Furnace = MakeBiome(TEXT("Furnace"));
 
-	ALevelExit* Exit = Fixture.World->SpawnActorDeferred<ALevelExit>(ALevelExit::StaticClass(), FTransform::Identity);
-	Exit->SetNextParams(MakeParams(Furnace, TEXT("Weapons")));
-	Exit->FinishSpawning(FTransform::Identity);
+	ALevelExit* Exit = Spawn(*Fixture.World, MakeParams(Furnace, TEXT("Weapons")));
 
-	const UTextRenderComponent* Sign = Exit->GetSign();
+	const UTextRenderComponent* Sign = GetSign(*Exit);
 	if (!TestNotNull(TEXT("The exit has a sign"), Sign))
 	{
 		return false;
@@ -54,7 +53,7 @@ bool FLevelExitSignTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The interactive HUD colour (the biome icon comes later, BiomeSettings R2)"),
 		Sign->TextRenderColor == HudStyle::Color(EHudColor::Interactive).ToFColor(true));
 	TestTrue(TEXT("Visible"), Sign->IsVisible() && !Sign->bHiddenInGame);
-	TestTrue(TEXT("Hangs above the door"), Sign->GetRelativeLocation().Z > Exit->DoorSize.Y);
+	TestTrue(TEXT("Hangs above the door"), Sign->GetRelativeLocation().Z > GetDoorTop(*Exit));
 	TestTrue(TEXT("Faces into the level (-X)"), FMath::IsNearlyEqual(FMath::Abs(FRotator::NormalizeAxis(Sign->GetRelativeRotation().Yaw)), 180.0, 0.1));
 
 	Exit->GetStates()->SetNeedsPower(true);

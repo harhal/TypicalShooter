@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelExitTestContent.h"
 #include "LevelDoorTestContent.h"
 #include "ShootingTestFixture.h"
 #include "Components/BoxComponent.h"
@@ -60,11 +61,11 @@ bool FStateIndicatorsDoorsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Open doorway: none"), Shows(*SpawnDoor(World, ELevelDoorState::Open), S::Hidden));
 	TestTrue(TEXT("Reward room wall: no power"), Shows(*SpawnDoor(World, ELevelDoorState::RewardRoomWall), S::NoPower));
 
-	ALevelExit* Exit = World.SpawnActor<ALevelExit>();
-	const UStateIndicatorComponent* ExitRow = Exit->GetIndicator();
+	ALevelExit* Exit = LevelExitTest::Spawn(World);
+	const UStateIndicatorComponent* ExitRow = LevelExitTest::GetLamps(*Exit);
 	TestTrue(TEXT("A ready exit: working"), ExitRow && ExitRow->GetState() == S::Working);
 	TestTrue(TEXT("The exit row is on the inner side, above the door"),
-		ExitRow && ExitRow->GetRelativeLocation().X < 0.f && ExitRow->GetRelativeLocation().Z > Exit->DoorSize.Y);
+		ExitRow && ExitRow->GetRelativeLocation().X < 0.f && ExitRow->GetRelativeLocation().Z > LevelExitTest::GetDoorTop(*Exit));
 	Exit->GetStates()->SetFight(true);
 	TestTrue(TEXT("An exit in a fight"), ExitRow && ExitRow->GetState() == S::Fight);
 	return true;
