@@ -1,5 +1,6 @@
 #include "Tests/TestEnemies.h"
 
+#include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
@@ -27,6 +28,11 @@ namespace TestEnemiesPrivate
 		Stagger.Window = 1.f;
 		Stagger.Duration = 0.8f;
 		Stagger.Cooldown = 2.f;
+		if (UDeathRagdollComponent* Ragdoll = Cast<UDeathRagdollComponent>(Enemy.GetDefaultSubobjectByName(TEXT("Death Ragdoll"))))
+		{
+			Ragdoll->ImpulseSpeed = 400.f;
+			Ragdoll->RagdollProfile = TEXT("Ragdoll");
+		}
 		UCharacterMovementComponent* Movement = Enemy.GetCharacterMovement();
 		Movement->AvoidanceConsiderationRadius = 400.f;
 		Movement->AvoidanceWeight = 0.5f;

@@ -7,7 +7,7 @@ namespace FirstPersonArmsMotionPrivate
 	/** Bob phase advances one full cycle per BobStride of ground distance; vertical bob runs at twice the rate. */
 	FVector Bob(FFirstPersonArmsPose& Pose, const FLocomotionAnimState& State, const float DeltaTime, const FFirstPersonArmsSettings& Settings)
 	{
-		const float TargetScale = FMath::Clamp(State.GroundSpeed / Settings.ReferenceSpeed, 0.f, 1.5f);
+		const float TargetScale = FMath::Clamp(State.GroundSpeed / Settings.ReferenceSpeed, 0.f, Settings.MaxBobScale);
 		Pose.BobScale = FMath::FInterpTo(Pose.BobScale, TargetScale, DeltaTime, Settings.BobBlendSpeed);
 		Pose.BobPhase = FMath::Fmod(Pose.BobPhase + State.GroundSpeed / Settings.BobStride * UE_TWO_PI * DeltaTime, UE_TWO_PI);
 		return FVector(0.f,

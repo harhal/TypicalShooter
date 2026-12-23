@@ -67,7 +67,6 @@ namespace CodeStructureKnown
 	inline CodeStructure::FMeasures Constants()
 	{
 		return {
-			{TEXT("TypicalShooter/Animation"), 36},
 			{TEXT("TypicalShooter/GameLoop"), 46},
 			{TEXT("TypicalShooter/LevelGen"), 21},
 			{TEXT("TypicalShooter/LevelGen/Rooms"), 169},

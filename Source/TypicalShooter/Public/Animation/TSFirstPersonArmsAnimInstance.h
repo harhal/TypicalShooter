@@ -30,21 +30,21 @@ protected:
 
 	/** Socket along the barrel of the weapon attached to the arms mesh (X axis = barrel); none = no weapon aim. */
 	UPROPERTY(EditDefaultsOnly, Category = "Arms|Weapon Aim")
-	FName BarrelSocket = TEXT("Muzzle");
+	FName BarrelSocket;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Arms|Weapon Aim")
-	FName RightHandBone = TEXT("hand_r");
+	FName RightHandBone;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Arms|Weapon Aim")
-	FName LeftHandBone = TEXT("hand_l");
+	FName LeftHandBone;
 
 	/** Length of the aim trace from the view, cm. */
 	UPROPERTY(EditDefaultsOnly, Category = "Arms|Weapon Aim", meta = (ClampMin = "1"))
-	float AimRange = 10000.f;
+	float AimRange = 0.f;
 
 	/** Aim points closer than this are pushed out along the view, cm. */
 	UPROPERTY(EditDefaultsOnly, Category = "Arms|Weapon Aim", meta = (ClampMin = "0"))
-	float MinAimDistance = 150.f;
+	float MinAimDistance = 0.f;
 
 	/** Right hand rotation in component space (Transform (Modify) Bone, Replace, Component Space). */
 	UPROPERTY(BlueprintReadOnly, Category = "Arms|Weapon Aim")

@@ -220,7 +220,7 @@
   поворота взгляда (ограничено `SwayMax`, возвращается), поза спринта (опущено / повёрнуто, плавно). Результат —
   `FFirstPersonArmsPose` (смещение и поворот в пространстве камеры). `UTSFirstPersonArmsAnimInstance` (наследник
   `UTSLocomotionAnimInstance`) считает его каждый кадр; ABP рук применяет к костям рук (не к мешу: на нём висит камера)
-  — в итерации 4. Настройки — `ArmsSettings` в ABP.
+  — в итерации 4. Настройки — `ArmsSettings` в ABP (предел роста качания — `MaxBobScale`).
 - `UMovementAttributeSet::MaxWalkSpeed` — базовая скорость ходьбы; `UMovementAttributesComponent` засевает её из
   движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
   `GetMirroredAttributes`). Есть только у игрока (у врагов нет набора атрибутов движения).

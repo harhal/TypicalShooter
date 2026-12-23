@@ -11,6 +11,23 @@
 
 namespace LocomotionArmsTest
 {
+	FFirstPersonArmsSettings TestSettings()
+	{
+		FFirstPersonArmsSettings Settings;
+		Settings.BobStride = 300.f;
+		Settings.BobAmplitude = FVector(0.f, 0.6f, 0.4f);
+		Settings.ReferenceSpeed = 600.f;
+		Settings.MaxBobScale = 1.5f;
+		Settings.BobBlendSpeed = 6.f;
+		Settings.SwayPerLookRate = 0.02f;
+		Settings.SwayMax = 4.f;
+		Settings.SwayBlendSpeed = 8.f;
+		Settings.SprintOffset = FVector(-2.f, 0.f, -4.f);
+		Settings.SprintRotation = FRotator(-10.f, 12.f, 0.f);
+		Settings.SprintBlendSpeed = 8.f;
+		return Settings;
+	}
+
 	FLocomotionAnimState Moving(const float Speed, const bool bSprinting = false)
 	{
 		FLocomotionAnimState State;
@@ -26,7 +43,7 @@ namespace LocomotionArmsTest
 
 	/** Steps the arms for Seconds at 60 fps; returns the largest |side offset| seen. */
 	float Simulate(FFirstPersonArmsPose& Pose, const FLocomotionAnimState& State, const float Seconds,
-		const FRotator& LookPerFrame = FRotator::ZeroRotator, const FFirstPersonArmsSettings& Settings = FFirstPersonArmsSettings())
+		const FRotator& LookPerFrame = FRotator::ZeroRotator, const FFirstPersonArmsSettings& Settings = TestSettings())
 	{
 		float MaxSide = 0.f;
 		for (float Elapsed = 0.f; Elapsed < Seconds; Elapsed += 1.f / 60.f)
@@ -63,7 +80,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionArmsSwayTest, "TypicalShooter.Locomo
 bool FLocomotionArmsSwayTest::RunTest(const FString& Parameters)
 {
 	using namespace LocomotionArmsTest;
-	const FFirstPersonArmsSettings Settings;
+	const FFirstPersonArmsSettings Settings = TestSettings();
 	FFirstPersonArmsPose Pose;
 	Simulate(Pose, Moving(0.f), 0.3f, FRotator(0.f, 3.f, 0.f)); // turning right, 180 degrees per second
 	TestTrue(FString::Printf(TEXT("Arms lag behind a right turn (yaw %.2f)"), Pose.Rotation.Yaw), Pose.Rotation.Yaw < -0.5f);
@@ -78,7 +95,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionArmsSprintTest, "TypicalShooter.Loco
 bool FLocomotionArmsSprintTest::RunTest(const FString& Parameters)
 {
 	using namespace LocomotionArmsTest;
-	const FFirstPersonArmsSettings Settings;
+	const FFirstPersonArmsSettings Settings = TestSettings();
 	FFirstPersonArmsPose Pose;
 	Simulate(Pose, Moving(0.f, true), 0.05f);
 	TestTrue(TEXT("Sprint pose blends in"), Pose.SprintAlpha > 0.f && Pose.SprintAlpha < 0.9f);

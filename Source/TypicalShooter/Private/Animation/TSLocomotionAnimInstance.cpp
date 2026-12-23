@@ -19,7 +19,7 @@ void UTSLocomotionAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 void UTSLocomotionAnimInstance::NativeThreadSafeUpdateAnimation(const float DeltaSeconds)
 {
 	Super::NativeThreadSafeUpdateAnimation(DeltaSeconds);
-	Locomotion = LocomotionAnimState::Compute(Inputs, Locomotion);
+	Locomotion = LocomotionAnimState::Compute(Inputs, Locomotion, LocomotionSettings);
 }
 
 bool UTSLocomotionAnimInstance::UpdateLeftHandGrip()

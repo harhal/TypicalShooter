@@ -16,38 +16,42 @@ struct TYPICALSHOOTER_API FFirstPersonArmsSettings
 
 	/** Ground distance of one full bob cycle (left-right), cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bob", meta = (ClampMin = "1"))
-	float BobStride = 300.f;
+	float BobStride = 1.f;
 
 	/** Bob amplitude at ReferenceSpeed: side (Y) and vertical (Z), cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bob")
-	FVector BobAmplitude = FVector(0.f, 0.6f, 0.4f);
+	FVector BobAmplitude = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bob", meta = (ClampMin = "1"))
-	float ReferenceSpeed = 600.f;
+	float ReferenceSpeed = 1.f;
+
+	/** The bob grows with the speed up to this multiple of BobAmplitude. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bob", meta = (ClampMin = "0"))
+	float MaxBobScale = 1.f;
 
 	/** How fast the bob amplitude follows the speed (FInterpTo). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bob", meta = (ClampMin = "0.1"))
-	float BobBlendSpeed = 6.f;
+	float BobBlendSpeed = 1.f;
 
 	/** Sway in degrees per degree-per-second of look rotation (opposite to the turn). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sway")
-	float SwayPerLookRate = 0.02f;
+	float SwayPerLookRate = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sway", meta = (ClampMin = "0"))
-	float SwayMax = 4.f;
+	float SwayMax = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sway", meta = (ClampMin = "0.1"))
-	float SwayBlendSpeed = 8.f;
+	float SwayBlendSpeed = 1.f;
 
 	/** Pose of the arms while sprinting: weapon lowered and turned in. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sprint")
-	FVector SprintOffset = FVector(-2.f, 0.f, -4.f);
+	FVector SprintOffset = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sprint")
-	FRotator SprintRotation = FRotator(-10.f, 12.f, 0.f);
+	FRotator SprintRotation = FRotator::ZeroRotator;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sprint", meta = (ClampMin = "0.1"))
-	float SprintBlendSpeed = 8.f;
+	float SprintBlendSpeed = 1.f;
 };
 
 USTRUCT(BlueprintType)
