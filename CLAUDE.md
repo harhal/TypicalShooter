@@ -99,7 +99,9 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
 - Small modular files: one responsibility per file pair (~300-400 lines, functions ~40), a minimal header, internals hidden in
   the `.cpp`, one-way dependencies, testable on its own; one class spread over several `.cpp` files is not modularity.
   Guarded by `TypicalShooter.CodeStructure.*`; the older violations in `Tests/CodeStructureKnown.h` may only shrink.
-- Prefer C++ for systems; Blueprints for content/tuning.
+- C++ for systems: shared state, rules, replication. How a particular object (door, trigger, mechanism, cab...) behaves and
+  looks is written in its blueprint through the class's API: server commands that answer whether they worked, pure queries,
+  events on every machine (with `bInstant` for the initial state). Rules a level relies on stay inside the C++ commands.
 - Keep the hex-grid plugin independent of game code (no dependency on `TypicalShooter`).
 
 ## Feature documentation
