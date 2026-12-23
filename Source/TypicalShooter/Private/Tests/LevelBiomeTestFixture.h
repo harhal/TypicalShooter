@@ -9,6 +9,7 @@
 #include "Engine/StaticMeshActor.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelTileTestActors.h"
+#include "TileTestContent.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
@@ -50,6 +51,11 @@ namespace LevelBiomeTest
 	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a static mesh actor. */
 	inline TSoftClassPtr<AActor> GetPlainPrefab(const ELevelTileRole Role)
 	{
+		if (Role == ELevelTileRole::Door)
+		{
+			// Its blueprint is what opens it.
+			return TSoftClassPtr<AActor>(TileTestContent::GetPrefab(Role));
+		}
 		if (Role == ELevelTileRole::SpawnPoint)
 		{
 			return TSoftClassPtr<AActor>(ALevelTileTestSpawnHatch::StaticClass());

@@ -6,9 +6,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "InventoryComponent.h"
+#include "LevelDoorTestContent.h"
 #include "ShootingTestFixture.h"
 #include "Components/StaticMeshComponent.h"
-#include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
@@ -32,6 +32,17 @@ namespace TileStatesPowerLampsTest
 		return Puzzle;
 	}
 
+	/** The door's power lamps on the side of +X or -X. */
+	ULevelPowerLampsComponent* FindLamps(const ALevelDoor& Door, const double Side)
+	{
+		const TArray<ULevelPowerLampsComponent*> All = Door.GetPowerLamps();
+		ULevelPowerLampsComponent* const* Found = All.FindByPredicate([Side](const ULevelPowerLampsComponent* Lamps)
+		{
+			return Lamps->GetRelativeLocation().X * Side > 0.0;
+		});
+		return Found ? *Found : nullptr;
+	}
+
 	void PressButton(AActor* Button) { IPlayerInteractive::Execute_Interact(Button, EInteractionType::Press); }
 }
 
@@ -41,9 +52,9 @@ bool FTileStatesPowerLampsTest::RunTest(const FString& Parameters)
 	using namespace TileStatesPowerLampsTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
-	const ALevelDoor* Door = World.SpawnActor<ALevelDoor>();
-	ULevelPowerLampsComponent* Front = Door->GetPowerLamps()[0];
-	ULevelPowerLampsComponent* Back = Door->GetPowerLamps()[1];
+	const ALevelDoor* Door = LevelDoorTest::Spawn(World, ELevelDoorState::Unlocked);
+	ULevelPowerLampsComponent* Front = FindLamps(*Door, 1.0);
+	ULevelPowerLampsComponent* Back = FindLamps(*Door, -1.0);
 	TestEqual(TEXT("No sources: no lamps"), Front->GetVisibleLampCount() + Back->GetVisibleLampCount(), 0);
 	TestTrue(TEXT("Clear of the wall"), Front->GetRelativeLocation().X > 20.0 && Back->GetRelativeLocation().X < -20.0);
 	TestTrue(TEXT("Above the state lamps"), Front->GetRelativeLocation().Z > Door->GetIndicators()[0]->GetRelativeLocation().Z + 20.0);
@@ -77,8 +88,8 @@ bool FTileStatesTriggerBeamTest::RunTest(const FString& Parameters)
 	using namespace TileStatesPowerLampsTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
-	const ALevelDoor* Door = World.SpawnActor<ALevelDoor>();
-	ULevelPowerLampsComponent* Front = Door->GetPowerLamps()[0];
+	const ALevelDoor* Door = LevelDoorTest::Spawn(World, ELevelDoorState::Unlocked);
+	ULevelPowerLampsComponent* Front = FindLamps(*Door, 1.0);
 	AArenaPuzzle* Puzzle = SpawnPuzzle(World, FVector(400.f, 0.f, 0.f), 3);
 	PressButton(Puzzle->Triggers[0]);
 	Door->GetStates()->AddSource(Puzzle->GetStates());

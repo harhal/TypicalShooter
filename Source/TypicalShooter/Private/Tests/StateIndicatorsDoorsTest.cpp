@@ -5,20 +5,18 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelDoorTestContent.h"
 #include "ShootingTestFixture.h"
+#include "Components/BoxComponent.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/States/LevelStateComponent.h"
-#include "LevelGen/Rooms/LevelDoor.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 
 namespace StateIndicatorsDoorsTest
 {
 	ALevelDoor* SpawnDoor(UWorld& World, const ELevelDoorState State)
 	{
-		ALevelDoor* Door = World.SpawnActorDeferred<ALevelDoor>(ALevelDoor::StaticClass(), FTransform::Identity);
-		Door->SetState(State);
-		Door->FinishSpawning(FTransform::Identity);
-		return Door;
+		return LevelDoorTest::Spawn(World, State);
 	}
 
 	/** Both rows show State. */
@@ -42,10 +40,11 @@ bool FStateIndicatorsDoorsTest::RunTest(const FString& Parameters)
 	const TArray<UStateIndicatorComponent*> Rows = Arena->GetIndicators();
 	if (Rows.Num() == 2)
 	{
+		const UBoxComponent* Doorway = Arena->FindComponentByClass<UBoxComponent>();
 		const FVector Front = Rows[0]->GetRelativeLocation();
 		const FVector Back = Rows[1]->GetRelativeLocation();
 		TestTrue(TEXT("The rows face both sides of the doorway"), Front.X * Back.X < 0.f);
-		TestTrue(TEXT("Above the doorway"), Front.Z > Arena->Size.Y && Back.Z > Arena->Size.Y);
+		TestTrue(TEXT("Above the doorway"), FMath::Min(Front.Z, Back.Z) > Doorway->GetRelativeLocation().Z + Doorway->GetUnscaledBoxExtent().Z);
 	}
 	Arena->SetArenaLocked(true);
 	TestTrue(TEXT("Arena door during the fight"), Shows(*Arena, S::Fight));

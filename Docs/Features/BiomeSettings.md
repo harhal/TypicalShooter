@@ -370,7 +370,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `Destructible`, `Button`, `Mechanism`), `Prefab`}; набор держит их в `ULevelTileSet::SlotObjects` {объект, вес},
   `LevelSlotObjects::Pick / HasObject / CheckInWorld`. Строитель берёт их через `PickSlotObject`. Нужны наборам арен и
   коридоров (`CheckStyle`). Слот в префабе — `ULevelSlotComponent` (бывший `ULevelTriggerSlotComponent`). Ассеты `DA_Slot_*`.
-- **Механизмы в слотах** (R19). Слоты есть в самом классе `ALevelDoor` (механизм с каждой стороны) и на серых ядрах арен
+- **Механизмы в слотах** (R19). Слоты есть в `BP_GreyRoom_Door` (механизм с каждой стороны) и на серых ядрах арен
   (места механизмов на полу). Механизм обхода: `PlaceDoorMechanisms` — слот двери со стороны
   игрока, нет слота — обход остаётся открытым (TileStates R31). Механизмы головоломки: общий план слотов (`PlanPuzzleSlots`, `ArenaPuzzleFit` может
   сменить вид или число), затем `PlacePuzzleMechanisms`; места — `MechanismPlaces`. В аренах без слотов улучшенная

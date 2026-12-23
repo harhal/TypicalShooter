@@ -7,7 +7,7 @@
 #include "ShootingTestFixture.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/DefaultPawn.h"
-#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelDoorTestContent.h"
 
 namespace LevelRoomsDoorTest
 {
@@ -15,17 +15,10 @@ namespace LevelRoomsDoorTest
 
 	ALevelDoor* SpawnDoor(UWorld& World, const ELevelDoorState State, const FVector& Location = FVector::ZeroVector)
 	{
-		const FTransform Transform(Location);
-		ALevelDoor* Door = World.SpawnActorDeferred<ALevelDoor>(ALevelDoor::StaticClass(), Transform);
-		Door->SetState(State);
-		Door->FinishSpawning(Transform);
-		return Door;
+		return LevelDoorTest::Spawn(World, State, FTransform(Location));
 	}
 
-	bool Blocks(const ALevelDoor& Door)
-	{
-		return Door.GetPanel()->IsCollisionEnabled() || Door.GetBars()[0]->IsCollisionEnabled();
-	}
+	using LevelDoorTest::Blocks;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsDoorAutoTest, "TypicalShooter.LevelRooms.Door.Auto", LevelRoomsDoorTest::Flags)
@@ -71,7 +64,7 @@ bool FLevelRoomsDoorLocksTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("An arena door is auto before the fight"), Arena->IsOpen());
 	TestFalse(TEXT("A mechanism door stays shut"), Mechanism->IsOpen());
 	TestFalse(TEXT("A broken door never opens"), Broken->IsOpen());
-	TestTrue(TEXT("A broken door blocks with bars"), Blocks(*Broken) && Broken->GetBars()[0]->IsVisible() && !Broken->GetPanel()->IsVisible());
+	TestTrue(TEXT("A broken door blocks"), Blocks(*Broken));
 	TestFalse(TEXT("A reward room wall stays shut"), Wall->IsOpen());
 
 	Arena->SetArenaLocked(true);

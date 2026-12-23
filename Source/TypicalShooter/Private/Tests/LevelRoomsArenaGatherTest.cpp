@@ -6,11 +6,11 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "EngineUtils.h"
+#include "LevelDoorTestContent.h"
 #include "ShootingTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
 #include "GameFramework/DefaultPawn.h"
 #include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 
@@ -51,10 +51,7 @@ namespace LevelRoomsArenaGatherTest
 		ALevelDoor* SpawnDoor(const FLevelCell& Cell, const ELevelCellDir Dir) const
 		{
 			const FTransform At = Geometry.GetFaceTransform(Cell, Dir);
-			ALevelDoor* Door = Fixture.World->SpawnActorDeferred<ALevelDoor>(ALevelDoor::StaticClass(), At);
-			Door->SetState(ELevelDoorState::Arena);
-			Door->FinishSpawning(At);
-			return Door;
+			return LevelDoorTest::Spawn(*Fixture.World, ELevelDoorState::Arena, At);
 		}
 
 		static FEnemyWave MakeWave()

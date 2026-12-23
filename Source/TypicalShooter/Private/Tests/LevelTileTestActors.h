@@ -26,7 +26,7 @@ class ALevelTileTestDoor : public ALevelDoor
 	GENERATED_BODY()
 };
 
-/** A door whose slots (a bypass mechanism) are moved aside. */
+/** A door with a mechanism slot, aside of the doorway, and power lamps on each side. */
 UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestSlotDoor : public ALevelDoor
 {
@@ -35,11 +35,27 @@ class ALevelTileTestSlotDoor : public ALevelDoor
 public:
 	ALevelTileTestSlotDoor()
 	{
-		TInlineComponentArray<ULevelSlotComponent*> Slots(this);
-		for (ULevelSlotComponent* Slot : Slots)
-		{
-			Slot->SetRelativeLocation(Slot->GetRelativeLocation() + FVector(0.0, 90.0, 15.0));
-		}
+		AddSlot(TEXT("FrontSlot"), 160.0, 0.0);
+		AddSlot(TEXT("BackSlot"), -160.0, 180.0);
+		AddLamps(TEXT("FrontLamps"), 45.0);
+		AddLamps(TEXT("BackLamps"), -45.0);
+	}
+
+private:
+	void AddLamps(const FName Name, const double X)
+	{
+		ULevelPowerLampsComponent* Lamps = CreateDefaultSubobject<ULevelPowerLampsComponent>(Name);
+		Lamps->SetupAttachment(RootComponent);
+		Lamps->SetRelativeLocation(FVector(X, 0.0, 375.0));
+		Lamps->bOwnSideOnly = true;
+	}
+
+	void AddSlot(const FName Name, const double X, const double Yaw)
+	{
+		ULevelSlotComponent* Slot = CreateDefaultSubobject<ULevelSlotComponent>(Name);
+		Slot->SetupAttachment(RootComponent);
+		Slot->SetRelativeLocationAndRotation(FVector(X, 90.0, 15.0), FRotator(0.0, Yaw, 0.0));
+		Slot->Kinds = ULevelSlotComponent::MakeKinds({ELevelSlotKind::Mechanism});
 	}
 };
 
@@ -48,16 +64,6 @@ UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestBareDoor : public ALevelDoor
 {
 	GENERATED_BODY()
-
-public:
-	ALevelTileTestBareDoor()
-	{
-		TInlineComponentArray<ULevelSlotComponent*> Slots(this);
-		for (ULevelSlotComponent* Slot : Slots)
-		{
-			Slot->Kinds = 0;
-		}
-	}
 };
 
 /** A block on the floor with a reward point on its top and power lamps over it. */

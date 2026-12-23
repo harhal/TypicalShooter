@@ -3,6 +3,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Components/BoxComponent.h"
+#include "Components/SphereComponent.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelDoorTestActors.generated.h"
 
@@ -13,6 +15,12 @@ class ALevelDoorTestListener : public ALevelDoor
 	GENERATED_BODY()
 
 public:
+	ALevelDoorTestListener()
+	{
+		FindComponentByClass<UBoxComponent>()->SetBoxExtent(FVector(10.0, 100.0, 150.0));
+		FindComponentByClass<USphereComponent>()->SetSphereRadius(350.f);
+	}
+
 	/** "open", "shut", "state 2", "destructible"; those of a door just appearing with "!". */
 	TArray<FString> Events;
 

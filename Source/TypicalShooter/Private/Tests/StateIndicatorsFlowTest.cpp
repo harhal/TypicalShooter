@@ -292,7 +292,7 @@ bool FStateIndicatorsFlowTest::RunTest(const FString& Parameters)
 		{
 			return true;
 		}
-		State->LookAt(*State->MechanismDoor, State->MechanismDoor->GetActorRotation().RotateVector(FVector(-400.f, 0.f, 0.f)), State->MechanismDoor->Size.Y);
+		State->LookAt(*State->MechanismDoor, State->MechanismDoor->GetActorRotation().RotateVector(FVector(-400.f, 0.f, 0.f)), 300.f);
 		return true;
 	}));
 	Screenshot(State, TEXT("StateIndicatorsFlow_Mechanism"));

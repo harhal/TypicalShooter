@@ -15,7 +15,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
-#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelDoorTestContent.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "TileStatesTestActors.h"
@@ -54,9 +54,7 @@ bool FTileStatesBonusElevatorTest::RunTest(const FString& Parameters)
 	UWorld& World = *Fixture.World;
 	ALevelArena* Arena = SpawnArena(World);
 	const FTransform DoorAt(FVector(400.f, 0.f, 0.f));
-	ALevelDoor* Door = World.SpawnActorDeferred<ALevelDoor>(ALevelDoor::StaticClass(), DoorAt);
-	Door->SetState(ELevelDoorState::Elevator);
-	Door->FinishSpawning(DoorAt);
+	ALevelDoor* Door = LevelDoorTest::Spawn(World, ELevelDoorState::Elevator, DoorAt);
 	Arena->Doors.Add(Door);
 	ALevelExit* Exit = World.SpawnActor<ALevelExit>(FVector(1200.f, 0.f, 0.f), FRotator::ZeroRotator);
 	Arena->Objects.Add(Exit->GetStates());

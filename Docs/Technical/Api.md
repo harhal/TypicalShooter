@@ -43,6 +43,7 @@ C++ хранит состояние и правила, поведение пиш
   [NoConstantsInCode](../Features/NoConstantsInCode.md).
 - Код уровня управляет дверью через `SetState` (до `FinishSpawning`), `SetArenaLocked`, `SetHeldOpen`, `SetHeldShut` и связи
   питания `GetStates()->AddSource`; о мешах и размерах не знает.
+- `ULevelTilePartsLibrary::ShowParts` (узел `Show Parts`) — показать или убрать всё, что висит под компонентом, вместе с коллизией.
 - `LevelPawnZone::SetUp / Contains / Touches` — зоны, которые чувствуют только пешек; их форма задаётся в блюпринте.
 
 ## Враги — `Enemies/`

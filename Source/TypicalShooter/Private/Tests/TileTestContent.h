@@ -9,10 +9,11 @@
 #include "Engine/World.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
+#include "StateIndicators/StateIndicatorComponent.h"
 
 namespace TileTestContent
 {
-	/** Prefab has meshes and all of them are components of its blueprint: none is made by code. */
+	/** Prefab has meshes and all of them are components of its blueprint: none is made by code, but the cubes a lamp row draws itself with. */
 	inline bool IsPutTogetherInBlueprint(UWorld& World, UClass* Prefab)
 	{
 		AActor* Actor = Prefab ? World.SpawnActor<AActor>(Prefab, FTransform::Identity) : nullptr;
@@ -21,6 +22,7 @@ namespace TileTestContent
 			return false;
 		}
 		TInlineComponentArray<UStaticMeshComponent*> Meshes(Actor);
+		Meshes.RemoveAll([](const UStaticMeshComponent* Mesh) { return Mesh->GetAttachParent() && Mesh->GetAttachParent()->IsA<UStateIndicatorComponent>(); });
 		const bool bBlueprint = !Meshes.IsEmpty() && !Meshes.ContainsByPredicate([](const UStaticMeshComponent* Mesh)
 		{
 			return Mesh->CreationMethod != EComponentCreationMethod::SimpleConstructionScript;

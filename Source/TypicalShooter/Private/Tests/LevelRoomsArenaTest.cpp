@@ -12,7 +12,7 @@
 #include "GameFramework/DefaultPawn.h"
 #include "LevelTileTestActors.h"
 #include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelDoorTestContent.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 
 namespace LevelRoomsArenaTest
@@ -20,10 +20,7 @@ namespace LevelRoomsArenaTest
 	ALevelDoor* SpawnDoor(UWorld& World, const ELevelDoorState State, const FVector& Location)
 	{
 		const FTransform Transform(Location);
-		ALevelDoor* Door = World.SpawnActorDeferred<ALevelDoor>(ALevelDoor::StaticClass(), Transform);
-		Door->SetState(State);
-		Door->FinishSpawning(Transform);
-		return Door;
+		return LevelDoorTest::Spawn(World, State, Transform);
 	}
 
 	int32 KillEnemies(UWorld& World)

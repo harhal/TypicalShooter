@@ -1,6 +1,6 @@
-// A door between two blocks of a layered level (LevelRooms R7): a panel filling a doorway, or bars for a broken door.
-// Shut in every tile state but Ready (TileStates R6): a ready door opens while a pawn is near or stays open. Its role in the
-// plan (ELevelDoorState) only sets its initial state and settings. The server decides whether it is open (replicated).
+// A door between two blocks of a layered level (LevelRooms R7): its state, the level's rules and replication. What it looks
+// like, when it opens and how is its blueprint's (BP_GreyRoom_Door). Shut in every tile state but Ready (TileStates R6). Its
+// role in the plan (ELevelDoorState) only sets its initial state and settings. The server decides whether it is open.
 // The blueprint's API (NoConstantsInCode R7a): RequestOpen / RequestClose / BreakThrough on the server, queries, and events
 // on every machine. The commands keep the level's rules: a door that may not open stays shut, nobody is shut in a doorway.
 
@@ -15,9 +15,7 @@
 class UBoxComponent;
 class ULevelPowerLampsComponent;
 class ULevelStateComponent;
-class UMaterialInterface;
 class USphereComponent;
-class UStaticMeshComponent;
 class UStateIndicatorComponent;
 
 UCLASS()
@@ -70,32 +68,13 @@ public:
 	UFUNCTION(BlueprintNativeEvent, Category = "Door")
 	void OnBecameDestructible();
 
-	/** Doorway size (width, height); the origin is the middle of the doorway on the floor, +X across the face. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
-	FVector2D Size = FVector2D(200.f, 300.f);
-
-	/** Auto doors open while a pawn is this close (horizontally) to the doorway. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door", meta = (ClampMin = 0, Units = "cm"))
-	float OpenRadius = 350.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
-	TSoftObjectPtr<UMaterialInterface> ClosedMaterial;
-
-	/** A door that cannot be used now. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
-	TSoftObjectPtr<UMaterialInterface> LockedMaterial;
-
-	/** A reward room wall: looks like a wall, a bit off. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
-	TSoftObjectPtr<UMaterialInterface> RewardRoomWallMaterial;
-
 	/** Durability of a destructible reward room wall (LevelGenerationRules A8). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door", meta = (ClampMin = 1))
-	float DestructibleDurability = 300.f;
+	float DestructibleDurability = 0.f;
 
 	/** Effort of shooting it through (TileStates R15), like ULevelStateComponent::Effort. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door", meta = (ClampMin = 0))
-	int32 DestructibleEffort = 1;
+	int32 DestructibleEffort = 0;
 
 	/** Server: a reward room wall that opens when shot through (its puzzle found no slots, LevelGenerationRules A8). */
 	void MakeDestructible();
@@ -135,14 +114,15 @@ public:
 	/** Its state and power links (TileStates R5). */
 	ULevelStateComponent* GetStates() const { return States; }
 
-	UStaticMeshComponent* GetPanel() const { return Panel; }
-	const TArray<TObjectPtr<UStaticMeshComponent>>& GetBars() const { return Bars; }
+	/** The rows of its blueprint showing its state (StateIndicators R6). */
+	TArray<UStateIndicatorComponent*> GetIndicators() const;
 
-	/** The lamp rows above the doorway, front and back (StateIndicators R6). */
-	TArray<UStateIndicatorComponent*> GetIndicators() const { return { FrontLamps, BackLamps }; }
-
-	/** Its power lamps above those, front and back: each shows the sources on its side (TileStates R38d). */
+	/** Its blueprint's lamps of the power sources (TileStates R38d). */
 	TArray<ULevelPowerLampsComponent*> GetPowerLamps() const;
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
@@ -151,15 +131,13 @@ protected:
 private:
 	/** Held open it cannot be sealed, on every machine. */
 	void ApplyHeldOpen();
-	/** Server: open or close by the state and pawns nearby. */
-	void UpdateOpen();
 	void SetOpen(bool bNowOpen);
 	/** Server: the level's rules without the graph: held open it opens, one that may not be open shuts. */
 	void ApplyRules();
 	/** Shows its state and tells the blueprint what changed since the last time. */
 	void Refresh();
 	void NotifyBlueprint(bool bInstant);
-	void UpdateVisuals();
+	void UpdateLamps();
 
 	UFUNCTION()
 	void OnRep_Door();
@@ -173,26 +151,7 @@ private:
 	TObjectPtr<USphereComponent> Approach;
 
 	UPROPERTY(VisibleAnywhere, Category = "Door")
-	TObjectPtr<UStaticMeshComponent> Panel;
-
-	UPROPERTY(VisibleAnywhere, Category = "Door")
-	TArray<TObjectPtr<UStaticMeshComponent>> Bars;
-
-	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TObjectPtr<ULevelStateComponent> States;
-
-	/** Lamp rows above the doorway on the +X / -X side (StateIndicators R6). */
-	UPROPERTY(VisibleAnywhere, Category = "Door")
-	TObjectPtr<UStateIndicatorComponent> FrontLamps;
-
-	UPROPERTY(VisibleAnywhere, Category = "Door")
-	TObjectPtr<UStateIndicatorComponent> BackLamps;
-
-	UPROPERTY(VisibleAnywhere, Category = "Door")
-	TObjectPtr<ULevelPowerLampsComponent> FrontPowerLamps;
-
-	UPROPERTY(VisibleAnywhere, Category = "Door")
-	TObjectPtr<ULevelPowerLampsComponent> BackPowerLamps;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	ELevelDoorState State = ELevelDoorState::Unlocked;
@@ -209,7 +168,9 @@ private:
 	/** Server only: clients see bOpen. */
 	bool bHeldShut = false;
 
-	/** What the blueprint was told last. */
+	/** The blueprint knows the door: it hears of changes from now on. */
+	bool bAppeared = false;
+	/** What it was told last. */
 	bool bToldOpen = false;
 	bool bToldDestructible = false;
 	ETileState ToldState = ETileState::Ready;
