@@ -49,6 +49,7 @@ bool FCodeConstantsAllowedTest::RunTest(const FString& Parameters)
 	Expect(*this, TEXT("Subobjects"), TEXT("A = CreateDefaultSubobject<UB>(TEXT(\"Body\")); C(TEXT(\"D\"));"), TEXT("\"D\""));
 	Expect(*this, TEXT("Logs and asserts"), TEXT("UE_LOG(LogA, Log, TEXT(\"%d\"), F(5)); checkf(A, TEXT(\"no\")); B(6);"), TEXT("6"));
 	Expect(*this, TEXT("Validation messages"), TEXT("Context.AddError(INVTEXT(\"Needs a mesh\")); C(7);"), TEXT("7"));
+	Expect(*this, TEXT("Module names"), TEXT("IMPLEMENT_MODULE(FA, B); IMPLEMENT_PRIMARY_GAME_MODULE(FA, B, \"B\"); C(8);"), TEXT("8"));
 	Expect(*this, TEXT("Native tags"), TEXT("UE_DEFINE_GAMEPLAY_TAG(TagA, \"A.B\");"), TEXT(""));
 	Expect(*this, TEXT("Console commands"), TEXT("TAutoConsoleVariable<int32> CVarA(TEXT(\"A.B\"), 1, TEXT(\"help\")); C(7);"), TEXT("7"));
 	return true;

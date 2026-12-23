@@ -65,6 +65,7 @@ bool FPowerSourcesRefillInventoryTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	const FRefillFixture A(F);
 	UInventoryComponent* Container = NewObject<UInventoryComponent>(F.World->SpawnActor<AActor>());
+	Container->SetGridRadius(2);
 	Container->RegisterComponent();
 	UInventoryItem* Source = A.Inventory->AddItem(PainConverter(2, 10.f, 1.f), FHhAxialCoord(0, 0));
 

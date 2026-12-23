@@ -61,6 +61,10 @@ class ATypicalShooterCharacter : public ACharacter, public IAbilitySystemInterfa
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
 	UCameraComponent* FirstPersonCameraComponent;
 
+	/** Bone or socket of the first person mesh that holds the camera. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
+	FName CameraSocket;
+
 protected:
 
 	/** Jump Input Action */
@@ -198,6 +202,7 @@ public:
 	ATypicalShooterCharacter(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 protected:
+	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 
 	/** Server: grants JumpAbility and places StartingItems. */

@@ -31,4 +31,11 @@ public:
 
 	/** The run map's package name; empty when RunMap is unset. */
 	FString GetRunMapURL() const;
+
+	/** Order of the screens on the viewport, higher = on top: the pause menu and the stations, the end of a run. */
+	UPROPERTY(Config, EditAnywhere, Category = "Layers")
+	int32 DialogLayer = 0;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Layers")
+	int32 RunEndLayer = 0;
 };

@@ -3,12 +3,12 @@
 #include "Engine/LocalPlayer.h"
 #include "GameFramework/InputDeviceSubsystem.h"
 #include "GameFramework/PlayerController.h"
+#include "Input/GameInputDefinitions.h"
 
 FText InteractionKeyHint::Label(const EHardwareDevicePrimaryType LastUsedDevice)
 {
-	return LastUsedDevice == EHardwareDevicePrimaryType::Gamepad
-		? NSLOCTEXT("TypicalShooter", "InteractKeyGamepad", "X")
-		: NSLOCTEXT("TypicalShooter", "InteractKeyKeyboard", "E");
+	const bool bGamepad = LastUsedDevice == EHardwareDevicePrimaryType::Gamepad;
+	return GameInput::GetKeyLabel(GameInput::FindKeyInAnyContext(GameInput::GetActionName(EGameInputAction::Interact), bGamepad));
 }
 
 EHardwareDevicePrimaryType InteractionKeyHint::LastUsedDevice(const APlayerController* Player)

@@ -13,13 +13,6 @@
 
 namespace InputAssetsTest
 {
-	/** The actions the controller and the attack input bind by name. */
-	const TCHAR* const BoundActions[] = {TEXT("IA_InteractionSelect"), TEXT("IA_KeyBindings"), TEXT("IA_PauseMenu"),
-		TEXT("IA_PrimaryAttack"), TEXT("IA_Grenade"), TEXT("IA_Shield"), TEXT("IA_Sprint"), TEXT("IA_SprintToggle"), TEXT("IA_Reload"),
-		TEXT("IA_InventoryNavigate"), TEXT("IA_InventoryConfirm"), TEXT("IA_InventoryCancel"), TEXT("IA_InventorySwitchGrid"),
-		TEXT("IA_InventoryTake"), TEXT("IA_InventoryTakeAll"), TEXT("IA_InventoryRotate"), TEXT("IA_InventoryDestroy"),
-		TEXT("IA_DialogNavigate"), TEXT("IA_DialogConfirm"), TEXT("IA_DialogCancel")};
-
 	/** Inventory commands a gamepad must reach. */
 	const TCHAR* const GamepadInventoryActions[] = {TEXT("IA_InventoryConfirm"), TEXT("IA_InventoryCancel"),
 		TEXT("IA_InventorySwitchGrid"), TEXT("IA_InventoryTake"), TEXT("IA_InventoryTakeAll"), TEXT("IA_InventoryRotate"),
@@ -31,9 +24,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInputAssetsTest, "TypicalShooter.Input.Assets"
 bool FInputAssetsTest::RunTest(const FString& Parameters)
 {
 	using namespace InputAssetsTest;
-	for (const TCHAR* Name : BoundActions)
+	for (int32 Index = 0; Index < static_cast<int32>(EGameInputAction::Count); ++Index)
 	{
-		TestNotNull(FString::Printf(TEXT("%s exists"), Name), GameInput::LoadAction(Name));
+		const EGameInputAction Action = static_cast<EGameInputAction>(Index);
+		TestNotNull(UEnum::GetValueAsString(Action) + TEXT(" has an asset"), GameInput::LoadAction(Action));
 	}
 	for (const EGameInputContext Context : GameInput::GetContexts())
 	{
@@ -48,8 +42,7 @@ bool FInputAssetsTest::RunTest(const FString& Parameters)
 			const FString Where = ContextName + TEXT(" ") + Mapping.Key.ToString();
 			if (TestNotNull(Where + TEXT(": has an action"), Mapping.Action.Get()))
 			{
-				TestTrue(Where + TEXT(": the action lives in the game's actions folder"),
-					Mapping.Action->GetPathName().StartsWith(GameInput::GetActionsFolder() + TEXT("/")));
+				TestTrue(Where + TEXT(": it is one of the game's actions"), GameInput::LoadAction(Mapping.Action->GetFName()) == Mapping.Action);
 			}
 		}
 	}

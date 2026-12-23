@@ -133,7 +133,7 @@ private:
 
 	/** Size of the hex grid: cells within this distance of the centre. */
 	UPROPERTY(ReplicatedUsing = OnRep_GridRadius, EditAnywhere, Category = "Inventory", meta = (ClampMin = 0, ClampMax = 8))
-	int32 GridRadius = 2;
+	int32 GridRadius = 0;
 
 	/** Cells up to this radius are shown locked until GridRadius reaches them; 0 = the grid never grows. Not replicated. */
 	UPROPERTY(EditAnywhere, Category = "Inventory", meta = (ClampMin = 0, ClampMax = 8))

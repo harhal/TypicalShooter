@@ -8,6 +8,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Interaction/InteractionCandidates.h"
+#include "Interaction/InteractionSettings.h"
 
 UInteractionComponent::UInteractionComponent()
 {
@@ -132,19 +133,7 @@ void UInteractionComponent::GetViewPoint(FVector& OutLocation, FVector& OutDirec
 
 FText UInteractionComponent::GetActionLabel(const EInteractionType Type)
 {
-	switch (Type)
-	{
-	case EInteractionType::Open: return NSLOCTEXT("Interaction", "ActionOpen", "OPEN");
-	case EInteractionType::Trade: return NSLOCTEXT("Interaction", "ActionTrade", "TRADE");
-	case EInteractionType::Press: return NSLOCTEXT("Interaction", "ActionPress", "PRESS");
-	case EInteractionType::Insert: return NSLOCTEXT("Interaction", "ActionInsert", "POWER");
-	case EInteractionType::Enter: return NSLOCTEXT("Interaction", "ActionEnter", "ENTER");
-	case EInteractionType::Customize: return NSLOCTEXT("Interaction", "ActionCustomize", "CUSTOMIZE");
-	case EInteractionType::Talk: return NSLOCTEXT("Interaction", "ActionTalk", "TALK");
-	case EInteractionType::Read: return NSLOCTEXT("Interaction", "ActionRead", "READ");
-	case EInteractionType::Review: return NSLOCTEXT("Interaction", "ActionReview", "REVIEW");
-	default: return FText::GetEmpty();
-	}
+	return GetDefault<UInteractionSettings>()->ActionLabels.FindRef(Type);
 }
 
 FText UInteractionComponent::GetCandidateLabel(AActor* Actor)
@@ -155,7 +144,7 @@ FText UInteractionComponent::GetCandidateLabel(AActor* Actor)
 		return Name;
 	}
 	const FText Action = GetActionLabel(IPlayerInteractive::Execute_GetInteractionType(Actor));
-	return Action.IsEmpty() ? Name : FText::Format(NSLOCTEXT("Interaction", "RowLabel", "{0} · {1}"), Action, Name);
+	return Action.IsEmpty() ? Name : FText::Format(GetDefault<UInteractionSettings>()->RowFormat, Action, Name);
 }
 
 FText UInteractionComponent::GetCandidateName(AActor* Actor)

@@ -65,6 +65,7 @@ namespace PowerGridTest
 			Asc->InitAbilityActorInfo(Character, Character);
 			Asc->AddSpawnedAttribute(NewObject<UAttackAttributeSet>(Character));
 			Inventory = NewObject<UInventoryComponent>(Character);
+			Inventory->SetGridRadius(2);
 			Inventory->RegisterComponent();
 			NewObject<UPowerGridComponent>(Character)->RegisterComponent();
 			NewObject<UReceiverAbilitiesComponent>(Character)->RegisterComponent();

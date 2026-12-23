@@ -30,20 +30,7 @@ namespace InventoryKeyHints
 
 FText InventoryKeyHints::GetKeyLabel(const FKey& Key)
 {
-	static const TMap<FKey, FText> Short = {
-		{EKeys::Gamepad_FaceButton_Bottom, INVTEXT("A")},
-		{EKeys::Gamepad_FaceButton_Right, INVTEXT("B")},
-		{EKeys::Gamepad_FaceButton_Left, INVTEXT("X")},
-		{EKeys::Gamepad_FaceButton_Top, INVTEXT("Y")},
-		{EKeys::Gamepad_RightTrigger, INVTEXT("RT")},
-		{EKeys::Gamepad_RightThumbstick, INVTEXT("R3")},
-		{EKeys::Gamepad_Special_Left, LOCTEXT("View", "View")},
-		{EKeys::LeftMouseButton, LOCTEXT("LeftMouse", "LMB")},
-		{EKeys::RightMouseButton, LOCTEXT("RightMouse", "RMB")},
-		{EKeys::Delete, LOCTEXT("Delete", "Del")},
-	};
-	const FText* Label = Short.Find(Key);
-	return Label ? *Label : Key.GetDisplayName(false);
+	return GameInput::GetKeyLabel(Key);
 }
 
 TArray<FInventoryKeyHint> InventoryKeyHints::Make(const EHardwareDevicePrimaryType Device, const bool bContainerShown,
@@ -58,23 +45,23 @@ TArray<FInventoryKeyHint> InventoryKeyHints::Make(const EHardwareDevicePrimaryTy
 			Hints.Add({GetKeyLabel(Key), Label});
 		}
 	};
-	auto AddAction = [&Add, bGamepad, Settings](const TCHAR* Action, const FText& Label)
+	auto AddAction = [&Add, bGamepad, Settings](const FName Action, const FText& Label)
 	{
 		Add(bGamepad ? FindGamepadKey(Action) : FindKeyboardKey(Action, Settings), Label);
 	};
 
 	// The mouse click works whatever key confirms on the keyboard.
-	Add(bGamepad ? FindGamepadKey(TEXT("IA_InventoryConfirm")) : EKeys::LeftMouseButton, LOCTEXT("Confirm", "Pick up / place"));
+	Add(bGamepad ? FindGamepadKey(GameInput::GetActionName(EGameInputAction::InventoryConfirm)) : EKeys::LeftMouseButton, LOCTEXT("Confirm", "Pick up / place"));
 	if (bContainerShown)
 	{
-		AddAction(TEXT("IA_InventoryTake"), LOCTEXT("Transfer", "Transfer"));
-		AddAction(TEXT("IA_InventoryTakeAll"), LOCTEXT("TakeAll", "Take all"));
+		AddAction(GameInput::GetActionName(EGameInputAction::InventoryTake), LOCTEXT("Transfer", "Transfer"));
+		AddAction(GameInput::GetActionName(EGameInputAction::InventoryTakeAll), LOCTEXT("TakeAll", "Take all"));
 	}
-	AddAction(TEXT("IA_InventoryRotate"), LOCTEXT("Rotate", "Rotate"));
-	AddAction(TEXT("IA_InventoryDestroy"), LOCTEXT("Destroy", "Hold: destroy"));
-	AddAction(TEXT("IA_InventoryCancel"), LOCTEXT("Back", "Back"));
+	AddAction(GameInput::GetActionName(EGameInputAction::InventoryRotate), LOCTEXT("Rotate", "Rotate"));
+	AddAction(GameInput::GetActionName(EGameInputAction::InventoryDestroy), LOCTEXT("Destroy", "Hold: destroy"));
+	AddAction(GameInput::GetActionName(EGameInputAction::InventoryCancel), LOCTEXT("Back", "Back"));
 	// Not rebindable; the keyboard key lives in the template's IMC_Default.
-	Add(GameInput::FindKeyInAnyContext(TEXT("IA_ToggleInventory"), bGamepad), LOCTEXT("Close", "Close"));
+	Add(GameInput::FindKeyInAnyContext(GameInput::GetActionName(EGameInputAction::ToggleInventory), bGamepad), LOCTEXT("Close", "Close"));
 	return Hints;
 }
 

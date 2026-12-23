@@ -27,6 +27,7 @@ namespace LootContainerTest
 	AItemsContainer* SpawnContainer(UWorld& World, const ULootTable* Table, const int32 Level, const int32 Seed, const int32 HandMade = 0)
 	{
 		AItemsContainer* Container = World.SpawnActorDeferred<AItemsContainer>(AItemsContainer::StaticClass(), FTransform::Identity);
+		Container->InventoryComponent->SetGridRadius(2); // 19 cells
 		Container->LootTable = Table;
 		Container->LootLevel = Level;
 		Container->LootSeed = Seed;

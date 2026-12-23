@@ -44,6 +44,7 @@ bool FTileStatesUnpoweredMechanismTest::RunTest(const FString& Parameters)
 	ALevelMechanism* Mechanism = World.SpawnActor<ALevelMechanism>();
 	UInventoryComponent& Inside = *Mechanism->InventoryComponent;
 	UInventoryComponent& Bag = *World.SpawnActor<AItemsContainer>()->InventoryComponent;
+	Bag.SetGridRadius(2);
 	ULevelStateComponent* Source = World.SpawnActor<ATileStatesTestObject>()->State;
 	ULevelStateComponent* States = Mechanism->GetStates();
 	auto NameHas = [Mechanism](const TCHAR* Word) { return IPlayerInteractive::Execute_GetInteractionName(Mechanism).ToString().Contains(Word); };

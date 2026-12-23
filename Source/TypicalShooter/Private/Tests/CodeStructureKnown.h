@@ -67,18 +67,14 @@ namespace CodeStructureKnown
 	inline CodeStructure::FMeasures Constants()
 	{
 		return {
-			{TEXT("TypicalShooter"), 88},
 			{TEXT("TypicalShooter/Animation"), 36},
 			{TEXT("TypicalShooter/GameLoop"), 46},
-			{TEXT("TypicalShooter/Input"), 7},
-			{TEXT("TypicalShooter/Interaction"), 10},
 			{TEXT("TypicalShooter/LevelGen"), 21},
 			{TEXT("TypicalShooter/LevelGen/Rooms"), 169},
 			{TEXT("TypicalShooter/LevelGen/Rooms/Puzzles"), 21},
 			{TEXT("TypicalShooter/LevelGen/States"), 20},
 			{TEXT("TypicalShooter/LevelGen/Tiles"), 151},
 			{TEXT("TypicalShooter/Run"), 7},
-			{TEXT("TypicalShooter/Shooting"), 6},
 			{TEXT("TypicalShooter/StateIndicators"), 10},
 			{TEXT("TypicalShooter/UI"), 56},
 			{TEXT("TypicalShooter/UI/CharacterSheet"), 52},

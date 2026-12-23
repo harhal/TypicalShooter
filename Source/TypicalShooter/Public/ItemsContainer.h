@@ -40,14 +40,14 @@ public:
 
 	/** Name in the interaction list. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction")
-	FText DisplayName = NSLOCTEXT("TypicalShooter", "ItemsContainerName", "Container");
+	FText DisplayName;
 
 	/** Server-side check for item transfers: Accessor stands close enough to use this container. */
 	bool CanBeAccessedBy(const AActor* Accessor) const;
 
 	/** Extra distance (beyond the interaction sphere) tolerated by CanBeAccessedBy, covers the player interaction reach and latency. */
 	UPROPERTY(EditAnywhere, Category = "Inventory")
-	float AccessRangeTolerance = 250.f;
+	float AccessRangeTolerance = 0.f;
 
 protected:
 	virtual void BeginPlay() override;

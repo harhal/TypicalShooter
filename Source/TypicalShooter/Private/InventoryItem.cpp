@@ -3,12 +3,14 @@
 
 #include "InventoryItem.h"
 #include "Engine/Texture2D.h"
+#include "Hex/HexFaces.h"
 #include "InventoryComponent.h"
 #include "Loot/LootOriginFragment.h"
 #include "Loot/LootRarity.h"
 #include "Net/UnrealNetwork.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/PowerResourceFragment.h"
+#include "UI/Style/HudStyleSettings.h"
 
 void UInventoryItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -31,8 +33,7 @@ void UInventoryItem::SetItemManifest(const FInventoryItemManifest& NewItemManife
 
 void UInventoryItem::SetRotation(const int32 NewRotation)
 {
-	constexpr int32 NumSteps = 6;
-	Rotation = ((NewRotation % NumSteps) + NumSteps) % NumSteps;
+	Rotation = static_cast<int32>(HexFaces::FromIndex(NewRotation));
 }
 
 void UInventoryItem::OnRep_Rotation()
@@ -90,7 +91,7 @@ FSlateBrush UInventoryItem::GetItemIcon() const
 	const FPowerResource_ItemFragment* Resource = Manifest ? Manifest->GetFragmentOfType<FPowerResource_ItemFragment>() : nullptr;
 	if (Resource && Resource->Kind == EPowerResourceKind::Battery && Charge <= 0)
 	{
-		Brush.TintColor = FSlateColor(FLinearColor(0.3f, 0.3f, 0.3f, 1.f));
+		Brush.TintColor = GetDefault<UHudStyleSettings>()->SpentItemTint;
 	}
 	return Brush;
 }

@@ -9,11 +9,7 @@
 #include "Meta/MetaProgressSubsystem.h"
 #include "TypicalShooter.h"
 #include "UI/Slate/StationScreen.h"
-
-namespace LobbyStationScreenPrivate
-{
-	constexpr int32 ZOrder = 40;
-}
+#include "GameLoop/GameLoopSettings.h"
 
 ULobbyStationScreenComponent::ULobbyStationScreenComponent()
 {
@@ -85,7 +81,7 @@ void ULobbyStationScreenComponent::ShowScreen()
 	ULocalPlayer* LocalPlayer = Controller ? Controller->GetLocalPlayer() : nullptr;
 	if (UGameViewportClient* Viewport = GetWorld() ? GetWorld()->GetGameViewport() : nullptr; LocalPlayer && Viewport)
 	{
-		Viewport->AddViewportWidgetForPlayer(LocalPlayer, Screen.ToSharedRef(), LobbyStationScreenPrivate::ZOrder);
+		Viewport->AddViewportWidgetForPlayer(LocalPlayer, Screen.ToSharedRef(), GetDefault<UGameLoopSettings>()->DialogLayer);
 	}
 }
 

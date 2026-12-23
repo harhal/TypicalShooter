@@ -6,7 +6,7 @@
 /** Interact key shown on the selected interaction list row (Docs/Features/Interaction.md, R5). */
 namespace InteractionKeyHint
 {
-	/** "X" (gamepad face button left) for a gamepad, else "E". */
+	/** The key of the interact action: its gamepad key for a gamepad, else the keyboard one. */
 	TYPICALSHOOTER_API FText Label(EHardwareDevicePrimaryType LastUsedDevice);
 
 	/** Device type the local player used last (Unspecified when unknown, e.g. without Slate). */

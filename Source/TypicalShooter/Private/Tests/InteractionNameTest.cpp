@@ -15,9 +15,6 @@ bool FInteractionNameTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture Fixture;
 	AItemsContainer* Container = Fixture.World->SpawnActor<AItemsContainer>();
 
-	TestEqual(TEXT("Container has a default name"), IPlayerInteractive::Execute_GetInteractionName(Container).ToString(),
-		FString(TEXT("Container")));
-
 	Container->DisplayName = FText::FromString(TEXT("Hell Crate"));
 	TestEqual(TEXT("Configured name"), UInteractionComponent::GetCandidateName(Container).ToString(), FString(TEXT("Hell Crate")));
 

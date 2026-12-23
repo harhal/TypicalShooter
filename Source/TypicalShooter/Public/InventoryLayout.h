@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "HhAxialCoord.h"
+#include "Hex/HexFaces.h"
 #include "InventoryLayout.generated.h"
 
 class UInventoryItem;
@@ -107,7 +108,7 @@ namespace InventoryLayout
 	TYPICALSHOOTER_API FHhAxialCoord Offset(const FHhAxialCoord& Location, const FHhAxialCoord& Direction);
 
 	/** The six cells adjacent to Location (not clipped to any grid). */
-	TYPICALSHOOTER_API TArray<FHhAxialCoord, TInlineAllocator<6>> GetNeighborLocations(const FHhAxialCoord& Location);
+	TYPICALSHOOTER_API TArray<FHhAxialCoord, TInlineAllocator<HexFaces::Num>> GetNeighborLocations(const FHhAxialCoord& Location);
 
 	/** What turns Before into After: placement changes and per-item neighbour changes. */
 	TYPICALSHOOTER_API FInventoryLayoutChange Diff(const FLayout& Before, const FLayout& After);

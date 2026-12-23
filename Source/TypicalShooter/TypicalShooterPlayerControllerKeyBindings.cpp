@@ -9,13 +9,12 @@
 #include "Input/GameInputBindings.h"
 #include "TypicalShooter.h"
 #include "UI/Slate/KeyBindingsPanel.h"
+#include "UI/Style/HudStyleSettings.h"
 #include "UserSettings/EnhancedInputUserSettings.h"
 #include "Widgets/Layout/SBox.h"
 
 namespace TypicalShooterPlayerControllerKeyBindingsPrivate
 {
-	constexpr int32 ZOrder = 100;
-
 	UEnhancedInputUserSettings* GetUserSettings(const ULocalPlayer* LocalPlayer)
 	{
 		const UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer ? LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
@@ -77,7 +76,7 @@ void ATypicalShooterPlayerController::OpenKeyBindings()
 		[
 			KeyBindingsPanel.ToSharedRef()
 		];
-	Viewport->AddViewportWidgetForPlayer(LocalPlayer, KeyBindingsOverlay.ToSharedRef(), ZOrder);
+	Viewport->AddViewportWidgetForPlayer(LocalPlayer, KeyBindingsOverlay.ToSharedRef(), GetDefault<UHudStyleSettings>()->KeyBindingsLayer);
 
 	ApplyInputMode(true);
 	FInputModeGameAndUI InputMode;

@@ -41,12 +41,12 @@ void UAttackInputComponent::CreateInput()
 		return;
 	}
 	// The game's input assets (GameInput, InventoryUI R-I1).
-	PrimaryAction = GameInput::LoadAction(TEXT("IA_PrimaryAttack"));
-	GrenadeAction = GameInput::LoadAction(TEXT("IA_Grenade"));
-	ShieldAction = GameInput::LoadAction(TEXT("IA_Shield"));
-	SprintAction = GameInput::LoadAction(TEXT("IA_Sprint"));
-	SprintToggleAction = GameInput::LoadAction(TEXT("IA_SprintToggle"));
-	ReloadAction = GameInput::LoadAction(TEXT("IA_Reload"));
+	PrimaryAction = GameInput::LoadAction(EGameInputAction::PrimaryAttack);
+	GrenadeAction = GameInput::LoadAction(EGameInputAction::Grenade);
+	ShieldAction = GameInput::LoadAction(EGameInputAction::Shield);
+	SprintAction = GameInput::LoadAction(EGameInputAction::Sprint);
+	SprintToggleAction = GameInput::LoadAction(EGameInputAction::SprintToggle);
+	ReloadAction = GameInput::LoadAction(EGameInputAction::Reload);
 	MappingContext = GameInput::LoadContext(EGameInputContext::Attack);
 }
 

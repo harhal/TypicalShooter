@@ -96,6 +96,7 @@ bool FPowerSourcesReceiverChargeSlotTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("... for 1 charge"), Core->GetCharge(), 4);
 
 	UInventoryComponent* Container = NewObject<UInventoryComponent>(F.World->SpawnActor<AActor>());
+	Container->SetGridRadius(2);
 	Container->RegisterComponent();
 	A.Inventory->TransferItem(Misplaced, Container, FHhAxialCoord(0, 0));
 	UInventoryItem* Stored = Container->GetItemAt(FHhAxialCoord(0, 0));

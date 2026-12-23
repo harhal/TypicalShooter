@@ -5,11 +5,11 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "UI/Slate/RunEndScreen.h"
+#include "GameLoop/GameLoopSettings.h"
 
 namespace RunOutcomeNoticePrivate
 {
 	/** Above the HUD and the inventory screen. */
-	constexpr int32 ZOrder = 50;
 }
 
 URunOutcomeNoticeComponent::URunOutcomeNoticeComponent()
@@ -45,7 +45,7 @@ void URunOutcomeNoticeComponent::ShowScreen()
 	}
 	HideScreen();
 	Screen = SNew(SRunEndScreen).Outcome(Outcome);
-	Viewport->AddViewportWidgetForPlayer(LocalPlayer, Screen.ToSharedRef(), RunOutcomeNoticePrivate::ZOrder);
+	Viewport->AddViewportWidgetForPlayer(LocalPlayer, Screen.ToSharedRef(), GetDefault<UGameLoopSettings>()->RunEndLayer);
 }
 
 void URunOutcomeNoticeComponent::HideScreen()

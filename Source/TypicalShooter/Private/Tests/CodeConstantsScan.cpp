@@ -11,7 +11,7 @@ namespace CodeConstantsScanPrivate
 	{
 		static const TSet<FString> Names = {
 			TEXT("UPROPERTY"), TEXT("UCLASS"), TEXT("USTRUCT"), TEXT("UENUM"), TEXT("UFUNCTION"), TEXT("UMETA"), TEXT("UINTERFACE"), TEXT("UPARAM"),
-			TEXT("CreateDefaultSubobject"), TEXT("CreateOptionalDefaultSubobject"), TEXT("CreateEditorOnlyDefaultSubobject"),
+			TEXT("IMPLEMENT_PRIMARY_GAME_MODULE"), TEXT("IMPLEMENT_MODULE"), TEXT("CreateDefaultSubobject"), TEXT("CreateOptionalDefaultSubobject"), TEXT("CreateEditorOnlyDefaultSubobject"),
 			TEXT("UE_DEFINE_GAMEPLAY_TAG"), TEXT("UE_DEFINE_GAMEPLAY_TAG_COMMENT"), TEXT("UE_DEFINE_GAMEPLAY_TAG_STATIC"),
 			TEXT("TAutoConsoleVariable"), TEXT("FAutoConsoleVariable"), TEXT("FAutoConsoleVariableRef"), TEXT("FAutoConsoleCommand"),
 			TEXT("FAutoConsoleCommandWithWorld"), TEXT("FAutoConsoleCommandWithWorldAndArgs"),
