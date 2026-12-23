@@ -375,7 +375,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   игрока, нет слота — обход остаётся открытым (TileStates R31). Механизмы головоломки: общий план слотов (`PlanPuzzleSlots`, `ArenaPuzzleFit` может
   сменить вид или число), затем `PlacePuzzleMechanisms`; места — `MechanismPlaces`. В аренах без слотов улучшенная
   награда и бонусный лифт приходят после зачистки (TileStates R31).
-- **Ниша скоса** (R20, `ALevelGreyChamferNiche`, `DA_Tile_ChamferNiche` / `DA_Tile_Slums_ChamferNiche`): проём 160 см с полкой
+- **Ниша скоса** (R20, `ALevelChamferNiche`, части — в блюпринтах, `DA_Tile_ChamferNiche` / `DA_Tile_Slums_ChamferNiche`): проём 160 см с полкой
   на 40 см, один слот на любой вид триггера и механизм. Размер проёма не зависит от растяжения скоса, глубина подходит и
   самому короткому. Над лестницей скос сплошной, слоты клеток лестниц не используются. Частоту ниш задаёт вес в наборе.
 - **Награды** (`LevelGen/LevelReward.h`): `FLevelRewardSettings` (таблица, уровень, редкость, сид, имя),

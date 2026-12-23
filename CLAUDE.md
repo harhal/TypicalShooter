@@ -420,7 +420,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
   the arena's decor (`SetTint`, slot objects of the block's set). Mechanisms stand only in slots too
   (`PlaceDoorMechanisms`: doors, cores, tiles; no slot = the bypass stays open).
-  Corridors have slots in chamfer niches (`ALevelGreyChamferNiche`, a `Chamfer` tile variant); walls and floors have none. `AArenaPuzzle` (server, replicated
+  Corridors have slots in chamfer niches (`ALevelChamferNiche`, a `Chamfer` tile variant put together in its blueprint); walls and floors have none. `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; the power lamps of what it opens
   (`ULevelPowerLampsComponent`: door, reward point tile, mechanism) show the progress, a counted trigger fires a laser at its lamp. Solved →

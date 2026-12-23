@@ -27,7 +27,9 @@ FLevelTileMeasure LevelTileMeasure::MeasureActor(const AActor& Actor, const FTra
 	FLevelTileMeasure Result;
 	Actor.ForEachComponent<UPrimitiveComponent>(false, [&Result, &Placement](const UPrimitiveComponent* Component)
 	{
-		if (!Component->IsRegistered() || Component->IsEditorOnly())
+		// A part the prefab turned off in this place (LevelChamferNiche) is not there.
+		const bool bTurnedOff = !Component->GetVisibleFlag() && !Component->IsCollisionEnabled();
+		if (!Component->IsRegistered() || Component->IsEditorOnly() || bTurnedOff)
 		{
 			return;
 		}

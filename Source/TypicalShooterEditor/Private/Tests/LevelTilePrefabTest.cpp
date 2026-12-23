@@ -6,7 +6,7 @@
 
 #include "Editor.h"
 #include "Engine/Blueprint.h"
-#include "LevelGen/GreyBox/LevelGreyChamfer.h"
+#include "Tests/ChamferTestContent.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
@@ -92,7 +92,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorContextTest, "TypicalShooter.Le
 bool FLevelTileEditorContextTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilePrefabTest;
-	ULevelTile* Tile = MakeTileAsset(TEXT("DA_Tile_Context"), ELevelTileRole::Chamfer, ALevelGreyChamfer::StaticClass());
+	ULevelTile* Tile = MakeTileAsset(TEXT("DA_Tile_Context"), ELevelTileRole::Chamfer, ChamferTestContent::GetPlain());
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Tile);
 	IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Tile, false);

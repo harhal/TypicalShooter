@@ -6,10 +6,10 @@
 
 #include "EngineUtils.h"
 #include "ShootingTestFixture.h"
+#include "ChamferTestContent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
-#include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
@@ -40,7 +40,7 @@ namespace LevelTilesStylePreviewTest
 		Add(*Set, ELevelTileRole::Elevator, ALevelGreyRamp::StaticClass());
 		Add(*Set, ELevelTileRole::Wall, AStaticMeshActor::StaticClass());
 		Add(*Set, ELevelTileRole::Doorway, AStaticMeshActor::StaticClass());
-		Add(*Set, ELevelTileRole::Chamfer, ALevelGreyChamfer::StaticClass());
+		Add(*Set, ELevelTileRole::Chamfer, ChamferTestContent::GetPlain());
 		return Set;
 	}
 
@@ -55,7 +55,7 @@ namespace LevelTilesStylePreviewTest
 		int32 Found = 0;
 		for (TActorIterator<AActor> It(&World); It; ++It)
 		{
-			Found += IsValid(*It) && (It->IsA<ALevelGreyBox>() || It->IsA<AStaticMeshActor>()) ? 1 : 0;
+			Found += IsValid(*It) && (It->IsA<ALevelTilePrefabActor>() || It->IsA<AStaticMeshActor>()) ? 1 : 0;
 		}
 		return Found;
 	}
@@ -107,7 +107,7 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Floors"), Count<ALevelGreyTile>(Shown) > 0);
 	TestTrue(TEXT("A ramp"), Count<ALevelGreyRamp>(Shown) > 0);
 	TestTrue(TEXT("Walls and doorways"), Count<AStaticMeshActor>(Shown) > 0);
-	TestTrue(TEXT("Chamfers"), Count<ALevelGreyChamfer>(Shown) > 0);
+	TestTrue(TEXT("Chamfers"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(ChamferTestContent::GetPlain()); }));
 	TestTrue(TEXT("A grate: a floor tile in the Grate variant"), Shown.ContainsByPredicate([](const AActor* Actor)
 	{
 		const ALevelGreyTile* Tile = Cast<ALevelGreyTile>(Actor);
