@@ -3,9 +3,8 @@
 #include "LevelGen/Tiles/LevelCoreFootprint.h"
 #include "LevelGen/Tiles/LevelCellsTile.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "ScopedTransaction.h"
-
-#define LOCTEXT_NAMESPACE "LevelCoreCellsEdit"
 
 namespace LevelCoreCellsEditPrivate
 {
@@ -61,7 +60,7 @@ bool LevelCoreCellsEdit::Paint(ULevelCellsTile& Core, const FHhAxialCoord& Offse
 	{
 		return false;
 	}
-	const FScopedTransaction Transaction(LOCTEXT("PaintCell", "Paint Core Cell"));
+	const FScopedTransaction Transaction(LevelTileEditorText::Get(ELevelTileEditorText::PaintCellUndo));
 	Begin(Core);
 	if (FLevelTileCell* Cell = Find(Core, Offset))
 	{
@@ -82,7 +81,7 @@ bool LevelCoreCellsEdit::Erase(ULevelCellsTile& Core, const FHhAxialCoord& Offse
 	{
 		return false;
 	}
-	const FScopedTransaction Transaction(LOCTEXT("EraseCell", "Erase Core Cell"));
+	const FScopedTransaction Transaction(LevelTileEditorText::Get(ELevelTileEditorText::EraseCellUndo));
 	Begin(Core);
 	Core.Cells.RemoveAll([&Offset](const FLevelTileCell& Cell) { return Cell.Offset == Offset; });
 	End(Core);
@@ -111,7 +110,7 @@ int32 LevelCoreCellsEdit::FillFromPrefab(ULevelCellsTile& Core, const FLevelRoom
 	{
 		return 0;
 	}
-	const FScopedTransaction Transaction(LOCTEXT("FillFromPrefab", "Mark Core Point Cells"));
+	const FScopedTransaction Transaction(LevelTileEditorText::Get(ELevelTileEditorText::FromPrefabUndo));
 	Begin(Core);
 	for (const TPair<FHhAxialCoord, ELevelTileCellRole>& Pair : Wanted)
 	{
@@ -127,5 +126,3 @@ int32 LevelCoreCellsEdit::FillFromPrefab(ULevelCellsTile& Core, const FLevelRoom
 	End(Core);
 	return Wanted.Num();
 }
-
-#undef LOCTEXT_NAMESPACE

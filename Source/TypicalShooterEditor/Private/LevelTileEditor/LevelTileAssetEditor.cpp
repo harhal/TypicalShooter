@@ -1,25 +1,22 @@
 #include "LevelTileEditor/LevelTileAssetEditor.h"
 
 #include "Editor.h"
+#include "EditorLook/EditorLook.h"
 #include "Engine/Blueprint.h"
 #include "Framework/MultiBox/MultiBoxBuilder.h"
+#include "Hex/HexFaces.h"
 #include "LevelGen/Tiles/LevelCellsTile.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "LevelTileEditor/LevelTilePrefabs.h"
 #include "LevelTileEditor/SLevelCoreCellsPanel.h"
 #include "Widgets/Docking/SDockTab.h"
-#include "Styling/AppStyle.h"
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "Widgets/Input/SSpinBox.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
-
-#define LOCTEXT_NAMESPACE "LevelTileEditor"
-
-const FName FLevelTileAssetEditor::ToolkitName(TEXT("LevelTileAssetEditor"));
-const FName FLevelTileAssetEditor::CellsTabId(TEXT("LevelTileEditor_CoreCells"));
 
 namespace LevelTileAssetEditorPrivate
 {
@@ -39,11 +36,6 @@ ULevelCellsTile* FLevelTileAssetEditor::GetCellsTile() const
 	return Cast<ULevelCellsTile>(GetAsset());
 }
 
-FName FLevelTileAssetEditor::GetLayoutName() const
-{
-	return GetCellsTile() ? TEXT("LevelCoreAssetEditor_Layout_v1") : TEXT("LevelTileAssetEditor_Layout_v1");
-}
-
 TSharedRef<FTabManager::FLayout> FLevelTileAssetEditor::MakeLayout() const
 {
 	if (!GetCellsTile())
@@ -51,13 +43,14 @@ TSharedRef<FTabManager::FLayout> FLevelTileAssetEditor::MakeLayout() const
 		return FLevelTileEditorToolkit::MakeLayout();
 	}
 	// Viewport | cells over details over issues.
-	return FTabManager::NewLayout(GetLayoutName())
+	const FLevelTileEditorWindow& Look = GetLook();
+	return FTabManager::NewLayout(Look.Layout)
 		->AddArea(FTabManager::NewPrimaryArea()->SetOrientation(Orient_Horizontal)
-			->Split(FTabManager::NewStack()->SetSizeCoefficient(0.6f)->AddTab(ViewportTabId, ETabState::OpenedTab)->SetHideTabWell(true))
-			->Split(FTabManager::NewSplitter()->SetOrientation(Orient_Vertical)->SetSizeCoefficient(0.4f)
-				->Split(FTabManager::NewStack()->SetSizeCoefficient(0.5f)->AddTab(CellsTabId, ETabState::OpenedTab))
-				->Split(FTabManager::NewStack()->SetSizeCoefficient(0.3f)->AddTab(DetailsTabId, ETabState::OpenedTab))
-				->Split(FTabManager::NewStack()->SetSizeCoefficient(0.2f)->AddTab(IssuesTabId, ETabState::OpenedTab))));
+			->Split(MakeStack(ELevelTileEditorTab::Viewport, Look.ViewportShare)->SetHideTabWell(true))
+			->Split(FTabManager::NewSplitter()->SetOrientation(Orient_Vertical)->SetSizeCoefficient(1.f - Look.ViewportShare)
+				->Split(MakeStack(ELevelTileEditorTab::Cells, Look.OwnTabShare))
+				->Split(MakeStack(ELevelTileEditorTab::Details, 1.f - Look.OwnTabShare - Look.IssuesShare))
+				->Split(MakeStack(ELevelTileEditorTab::Issues, Look.IssuesShare))));
 }
 
 void FLevelTileAssetEditor::RegisterTabSpawners(const TSharedRef<FTabManager>& InTabManager)
@@ -66,33 +59,20 @@ void FLevelTileAssetEditor::RegisterTabSpawners(const TSharedRef<FTabManager>& I
 	if (ULevelCellsTile* Tile = GetCellsTile())
 	{
 		CellsPanel = SNew(SLevelCoreCellsPanel).Core(Tile);
-		const TSharedRef<SLevelCoreCellsPanel> Panel = CellsPanel.ToSharedRef();
-		InTabManager->RegisterTabSpawner(CellsTabId, FOnSpawnTab::CreateLambda([Panel](const FSpawnTabArgs&) { return SNew(SDockTab)[Panel]; }))
-			.SetDisplayName(LOCTEXT("Cells", "Cells")).SetGroup(WorkspaceMenuCategory.ToSharedRef());
+		RegisterTab(*InTabManager, ELevelTileEditorTab::Cells, CellsPanel.ToSharedRef());
 	}
-}
-
-void FLevelTileAssetEditor::UnregisterTabSpawners(const TSharedRef<FTabManager>& InTabManager)
-{
-	FLevelTileEditorToolkit::UnregisterTabSpawners(InTabManager);
-	InTabManager->UnregisterTabSpawner(CellsTabId);
-}
-
-FText FLevelTileAssetEditor::GetBaseToolkitName() const
-{
-	return LOCTEXT("TileEditor", "Level Tile Editor");
 }
 
 void FLevelTileAssetEditor::SetContext(ELevelRoomKind InRoomKind, int32 InLayers)
 {
 	RoomKind = InRoomKind;
-	Layers = FMath::Clamp(InLayers, 1, 2);
+	Layers = FMath::Clamp(InLayers, 1, ULevelTileEditorSettings::Get().MaxLayers);
 	Refresh();
 }
 
 void FLevelTileAssetEditor::SetCoreRotation(const int32 Steps)
 {
-	CoreRotation = ((Steps % 6) + 6) % 6;
+	CoreRotation = HexFaces::Wrap(Steps);
 	Refresh();
 }
 
@@ -104,51 +84,51 @@ void FLevelTileAssetEditor::ShowAsset(FLevelTileEditorScene& InScene)
 void FLevelTileAssetEditor::ExtendToolbar(FToolBarBuilder& Builder)
 {
 	using namespace LevelTileAssetEditorPrivate;
-	Builder.BeginSection("LevelTile");
+	Builder.BeginSection(GetToolkitFName());
 	Builder.AddComboButton(FUIAction(), FOnGetContent::CreateSP(this, &FLevelTileAssetEditor::MakeRoomKindMenu),
-		TAttribute<FText>::CreateLambda([this] { return FText::Format(LOCTEXT("RoomKindLabel", "Room: {0}"), GetRoomKindName(RoomKind)); }),
-		LOCTEXT("RoomKindTip", "Kind of the room the piece stands in (the tile's Room Kinds filter)"),
+		TAttribute<FText>::CreateLambda([this] { return FText::Format(LevelTileEditorText::Get(ELevelTileEditorText::RoomKindLabel), GetRoomKindName(RoomKind)); }),
+		LevelTileEditorText::Get(ELevelTileEditorText::RoomKindTip),
 		FSlateIcon(), false);
 	Builder.AddWidget(SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(4.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Small, EEditorSpace::None))
 		[
-			SNew(STextBlock).Text(LOCTEXT("LayersLabel", "Layers"))
+			SNew(STextBlock).Text(LevelTileEditorText::Get(ELevelTileEditorText::LayersLabel))
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SBox).MinDesiredWidth(50.f)
+			SNew(SBox).MinDesiredWidth(ULevelTileEditorSettings::Get().NumberWidth)
 			[
 				SNew(SSpinBox<int32>)
-				.MinValue(1).MaxValue(2)
+				.MinValue(1).MaxValue(ULevelTileEditorSettings::Get().MaxLayers)
 				.Value_Lambda([this] { return Layers; })
 				.OnValueCommitted_Lambda([this](int32 Value, ETextCommit::Type) { SetContext(RoomKind, Value); })
-				.ToolTipText(LOCTEXT("LayersTip", "Height of a chamfer in layers"))
+				.ToolTipText(LevelTileEditorText::Get(ELevelTileEditorText::LayersTip))
 			]
 		]);
 	if (GetCellsTile())
 	{
 		Builder.AddWidget(SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 4.f, 0.f)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Normal, EEditorSpace::None, EEditorSpace::Small, EEditorSpace::None))
 			[
-				SNew(STextBlock).Text(LOCTEXT("RotationLabel", "Rotation"))
+				SNew(STextBlock).Text(LevelTileEditorText::Get(ELevelTileEditorText::RotationLabel))
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[
-				SNew(SBox).MinDesiredWidth(50.f)
+				SNew(SBox).MinDesiredWidth(ULevelTileEditorSettings::Get().NumberWidth)
 				[
 					SNew(SSpinBox<int32>)
-					.MinValue(0).MaxValue(5)
+					.MinValue(0).MaxValue(HexFaces::Num - 1)
 					.Value_Lambda([this] { return CoreRotation; })
 					.OnValueCommitted_Lambda([this](int32 Value, ETextCommit::Type) { SetCoreRotation(Value); })
-					.ToolTipText(LOCTEXT("RotationTip", "The core's turn in 60 degree steps, as the builder may place it; its cells turn along"))
+					.ToolTipText(LevelTileEditorText::Get(ELevelTileEditorText::RotationTip))
 				]
 			]);
 	}
 	Builder.AddToolBarButton(
 		FUIAction(FExecuteAction::CreateSP(this, &FLevelTileAssetEditor::CreatePrefab), FCanExecuteAction::CreateSP(this, &FLevelTileAssetEditor::CanCreatePrefab)),
-		NAME_None, LOCTEXT("CreatePrefab", "Create Prefab"),
-		LOCTEXT("CreatePrefabTip", "New Blueprint next to the tile, a child of its prefab (or of the template set's tile of its role); becomes the tile's prefab"),
-		FSlateIcon(FAppStyle::GetAppStyleSetName(), "Icons.Plus"));
+		NAME_None, LevelTileEditorText::Get(ELevelTileEditorText::CreatePrefab),
+		LevelTileEditorText::Get(ELevelTileEditorText::CreatePrefabTip),
+		EditorLook::GetIcon(EEditorIcon::Add));
 	Builder.EndSection();
 }
 
@@ -185,5 +165,3 @@ bool FLevelTileAssetEditor::CanCreatePrefab() const
 	const ULevelTile* Tile = GetTile();
 	return Tile && LevelTilePrefabs::GetParentClass(*Tile, LevelTilePrefabs::GetTemplateSet()) != nullptr;
 }
-
-#undef LOCTEXT_NAMESPACE

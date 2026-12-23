@@ -7,6 +7,7 @@
 #include "Components/LineBatchComponent.h"
 #include "Editor.h"
 #include "Hex/HexFaces.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Tests/CoreTestContent.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
@@ -49,7 +50,7 @@ bool FLevelTileEditorCoreOverlayTest::RunTest(const FString& Parameters)
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Core);
 	IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Core, false);
-	FLevelTileAssetEditor* Editor = Instance && Instance->GetEditorName() == FLevelTileAssetEditor::ToolkitName ? static_cast<FLevelTileAssetEditor*>(Instance) : nullptr;
+	FLevelTileAssetEditor* Editor = Instance && Instance->GetEditorName() == LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit ? static_cast<FLevelTileAssetEditor*>(Instance) : nullptr;
 	ALevelTilePreview* Preview = Editor ? Editor->GetScene().GetTilePreview() : nullptr;
 	if (TestNotNull(TEXT("The core shows in the tile editor"), Preview))
 	{

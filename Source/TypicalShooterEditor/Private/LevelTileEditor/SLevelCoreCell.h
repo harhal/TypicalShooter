@@ -32,9 +32,12 @@ public:
 	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& CullingRect, FSlateWindowElementList& OutDrawElements,
 		int32 LayerId, const FWidgetStyle& WidgetStyle, bool bParentEnabled) const override;
 	virtual FReply OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event) override;
-	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(48.0, 56.0); }
+	virtual FVector2D ComputeDesiredSize(float) const override;
 
 private:
+	/** The anchor, the number of slots and the arrows of the parts; returns the last layer used. */
+	int32 PaintMarks(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
+
 	FHhAxialCoord Offset;
 	TAttribute<TOptional<ELevelTileCellRole>> Role;
 	TAttribute<int32> SlotCount;

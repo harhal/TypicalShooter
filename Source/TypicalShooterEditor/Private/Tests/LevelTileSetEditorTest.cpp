@@ -6,6 +6,7 @@
 
 #include "Editor.h"
 #include "LevelGen/Rooms/LevelCover.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Tests/TileTestContent.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
@@ -53,13 +54,13 @@ bool FLevelTileEditorSetEditorTest::RunTest(const FString& Parameters)
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Set);
 	IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Set, false);
-	if (!TestTrue(TEXT("The set opens in the set editor"), Instance && Instance->GetEditorName() == FLevelTileSetAssetEditor::ToolkitName))
+	if (!TestTrue(TEXT("The set opens in the set editor"), Instance && Instance->GetEditorName() == LevelTileEditorWindows::Get(ELevelTileEditorWindow::Set).Toolkit))
 	{
 		Discard(Set);
 		return false;
 	}
 	FLevelTileSetAssetEditor* Editor = static_cast<FLevelTileSetAssetEditor*>(Instance);
-	TestTrue(TEXT("A tab lists the tiles"), Editor->GetTabManager()->FindExistingLiveTab(FTabId(FLevelTileSetAssetEditor::TilesTabId)).IsValid());
+	TestTrue(TEXT("A tab lists the tiles"), Editor->GetTabManager()->FindExistingLiveTab(FTabId(LevelTileEditorWindows::GetId(ELevelTileEditorTab::Tiles))).IsValid());
 
 	const TArray<const ULevelTile*> Listed = Editor->GetListedTiles();
 	TestEqual(TEXT("Every tile is listed, empty entries are not"), Listed.Num(), 3);

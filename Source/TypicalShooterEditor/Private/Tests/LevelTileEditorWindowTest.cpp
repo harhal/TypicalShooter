@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Editor.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Tests/ChamferTestContent.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
@@ -54,7 +55,7 @@ bool FLevelTileEditorTileEditorOpensTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The tile opens"), Editors->OpenEditorForAsset(Tile));
 
 	IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Tile, false);
-	const bool bOurs = Instance && Instance->GetEditorName() == FLevelTileAssetEditor::ToolkitName;
+	const bool bOurs = Instance && Instance->GetEditorName() == LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit;
 	TestTrue(TEXT("... in the tile editor, not the generic data asset editor"), bOurs);
 	if (!bOurs)
 	{
@@ -62,7 +63,7 @@ bool FLevelTileEditorTileEditorOpensTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	FLevelTileAssetEditor* Editor = static_cast<FLevelTileAssetEditor*>(Instance);
-	for (const FName Tab : {FLevelTileAssetEditor::ViewportTabId, FLevelTileAssetEditor::DetailsTabId, FLevelTileAssetEditor::IssuesTabId})
+	for (const FName Tab : {LevelTileEditorWindows::GetId(ELevelTileEditorTab::Viewport), LevelTileEditorWindows::GetId(ELevelTileEditorTab::Details), LevelTileEditorWindows::GetId(ELevelTileEditorTab::Issues)})
 	{
 		TestTrue(FString::Printf(TEXT("Tab %s is open"), *Tab.ToString()), Editor->GetTabManager()->FindExistingLiveTab(FTabId(Tab)).IsValid());
 	}

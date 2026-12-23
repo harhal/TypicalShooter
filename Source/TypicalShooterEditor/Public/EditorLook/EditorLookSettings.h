@@ -18,6 +18,15 @@ enum class EEditorSpace : uint8
 	Huge
 };
 
+UENUM()
+enum class EEditorIcon : uint8
+{
+	Error,
+	Warning,
+	Add,
+	Next
+};
+
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Editor Look"))
 class TYPICALSHOOTEREDITOR_API UEditorLookSettings : public UDeveloperSettings
 {
@@ -31,4 +40,15 @@ public:
 	/** Pixels of every distance. */
 	UPROPERTY(Config, EditAnywhere, Category = "Spacing")
 	TMap<EEditorSpace, float> Spaces;
+
+	/** Brushes of the editor's own style. */
+	UPROPERTY(Config, EditAnywhere, Category = "Style")
+	TMap<EEditorIcon, FName> Icons;
+
+	/** Check box style of a button that stays pressed. */
+	UPROPERTY(Config, EditAnywhere, Category = "Style")
+	FName ToggleStyle;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Style")
+	FName SmallFont;
 };

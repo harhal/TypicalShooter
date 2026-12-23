@@ -2,12 +2,11 @@
 
 #include "LevelGen/LevelTheme.h"
 #include "LevelTileEditor/LevelThemeAssetEditor.h"
-
-#define LOCTEXT_NAMESPACE "LevelTileEditor"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 
 FText UAssetDefinition_LevelTheme::GetAssetDisplayName() const
 {
-	return LOCTEXT("LevelTheme", "Level Theme");
+	return LevelTileEditorText::Get(ELevelTileEditorText::ThemeAsset);
 }
 
 TSoftClassPtr<UObject> UAssetDefinition_LevelTheme::GetAssetClass() const
@@ -17,7 +16,7 @@ TSoftClassPtr<UObject> UAssetDefinition_LevelTheme::GetAssetClass() const
 
 TConstArrayView<FAssetCategoryPath> UAssetDefinition_LevelTheme::GetAssetCategories() const
 {
-	static const FAssetCategoryPath Categories[] = {FAssetCategoryPath(LOCTEXT("LevelGen", "Level Generation"))};
+	static const FAssetCategoryPath Categories[] = {FAssetCategoryPath(LevelTileEditorText::Get(ELevelTileEditorText::AssetCategory))};
 	return Categories;
 }
 
@@ -30,5 +29,3 @@ EAssetCommandResult UAssetDefinition_LevelTheme::OpenAssets(const FAssetOpenArgs
 	}
 	return EAssetCommandResult::Handled;
 }
-
-#undef LOCTEXT_NAMESPACE

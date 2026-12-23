@@ -63,11 +63,10 @@ namespace CodeStructureKnown
 		};
 	}
 
-	/** Folders with constant numbers and strings -> how many; lower the number in the commit that moves some out. */
+	/** Folders with constant numbers and strings -> how many. None are left (2026-12-23) and the table stays empty: a value goes to an asset or the project settings. */
 	inline CodeStructure::FMeasures Constants()
 	{
 		return {
-			{TEXT("TypicalShooterEditor/LevelTileEditor"), 222},
 		};
 	}
 }

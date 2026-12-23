@@ -1,5 +1,6 @@
 #include "LevelTileEditor/SLevelCoreCellsPanel.h"
 
+#include "EditorLook/EditorLook.h"
 #include "HhGridFunctions.h"
 #include "HhGridPanel.h"
 #include "LevelGen/Rooms/LevelCoreSlots.h"
@@ -9,8 +10,10 @@
 #include "LevelGen/Tiles/LevelCellsTile.h"
 #include "LevelTileEditor/LevelCoreCellColors.h"
 #include "LevelTileEditor/LevelCoreCellsEdit.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "SLevelCoreCell.h"
 #include "Styling/AppStyle.h"
+#include "UI/Style/HudStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SCheckBox.h"
 #include "Widgets/Layout/SBorder.h"
@@ -20,25 +23,23 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
-#define LOCTEXT_NAMESPACE "LevelCoreCellsPanel"
-
 void SLevelCoreCellsPanel::Construct(const FArguments& InArgs)
 {
 	Core = InArgs._Core;
 	ChildSlot
 	[
 		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().Padding(4.f)
+		+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Small))
 		[
 			MakePalette()
 		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 0.f)
+		+ SVerticalBox::Slot().AutoHeight().Padding(EditorLook::Padding(EEditorSpace::Small, EEditorSpace::None))
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("Hint", "Left click: paint the role. Right click: erase. Black dot: the anchor (prefab origin). Gold marks: the prefab's puzzle slots. Cyan arrows: a structure's parts, pointing where they face. +X right, +Y down."))
+			.Text(LevelTileEditorText::Get(ELevelTileEditorText::CellsHint))
 			.AutoWrapText(true)
 		]
-		+ SVerticalBox::Slot().FillHeight(1.f).Padding(4.f)
+		+ SVerticalBox::Slot().FillHeight(1.f).Padding(EditorLook::Padding(EEditorSpace::Small))
 		[
 			// The whole grid always fits the tab.
 			SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
@@ -54,33 +55,33 @@ TSharedRef<SWidget> SLevelCoreCellsPanel::MakePalette()
 	TSharedRef<SWrapBox> Palette = SNew(SWrapBox).UseAllottedSize(true);
 	for (const ELevelTileCellRole Role : LevelCoreCellColors::GetRoles())
 	{
-		Palette->AddSlot().Padding(2.f)
+		Palette->AddSlot().Padding(EditorLook::Padding(EEditorSpace::Tiny))
 		[
 			SNew(SCheckBox)
-			.Style(FAppStyle::Get(), "ToggleButtonCheckbox")
+			.Style(FAppStyle::Get(), UEditorLookSettings::Get().ToggleStyle)
 			.IsChecked_Lambda([this, Role] { return Brush == Role ? ECheckBoxState::Checked : ECheckBoxState::Unchecked; })
 			.OnCheckStateChanged_Lambda([this, Role](ECheckBoxState) { Brush = Role; })
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(4.f, 2.f)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Small, EEditorSpace::Tiny))
 				[
-					SNew(SBox).WidthOverride(12.f).HeightOverride(12.f)
+					SNew(SBox).WidthOverride(ULevelTileEditorSettings::Get().SwatchSize).HeightOverride(ULevelTileEditorSettings::Get().SwatchSize)
 					[
-						SNew(SBorder).BorderImage(FAppStyle::GetBrush("WhiteBrush")).BorderBackgroundColor(LevelCoreCellColors::Get(Role))
+						SNew(SBorder).BorderImage(HudStyle::WhiteBrush()).BorderBackgroundColor(LevelCoreCellColors::Get(Role))
 					]
 				]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(2.f, 2.f, 6.f, 2.f)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Tiny, EEditorSpace::Tiny, EEditorSpace::Medium, EEditorSpace::Tiny))
 				[
 					SNew(STextBlock).Text(LevelCoreCellColors::GetName(Role))
 				]
 			]
 		];
 	}
-	Palette->AddSlot().Padding(8.f, 2.f, 2.f, 2.f)
+	Palette->AddSlot().Padding(EditorLook::Padding(EEditorSpace::Normal, EEditorSpace::Tiny, EEditorSpace::Tiny, EEditorSpace::Tiny))
 	[
 		SNew(SButton)
-		.Text(LOCTEXT("FromPrefab", "From Prefab"))
-		.ToolTipText(LOCTEXT("FromPrefabTip", "Cells under the prefab's spawn / reward points become SpawnPoint / RewardPoint (missing, Free and Walkable ones)"))
+		.Text(LevelTileEditorText::Get(ELevelTileEditorText::FromPrefab))
+		.ToolTipText(LevelTileEditorText::Get(ELevelTileEditorText::FromPrefabTip))
 		.OnClicked_Lambda([this] { FillFromPrefab(); return FReply::Handled(); })
 	];
 	return Palette;
@@ -88,7 +89,8 @@ TSharedRef<SWidget> SLevelCoreCellsPanel::MakePalette()
 
 TSharedRef<SWidget> SLevelCoreCellsPanel::MakeGrid()
 {
-	constexpr float HexSize = 28.f;
+	const float HexSize = ULevelTileEditorSettings::Get().HexSize;
+	const int32 Radius = ULevelTileEditorSettings::Get().CellRings;
 	TSharedRef<SHhGridPanel> Grid = SNew(SHhGridPanel).HexSize(HexSize).HorizontalSize(2 * Radius + 1).VerticalSize(2 * Radius + 1);
 	for (int32 Q = -Radius; Q <= Radius; ++Q)
 	{
@@ -109,8 +111,8 @@ TSharedRef<SWidget> SLevelCoreCellsPanel::MakeGrid()
 			Grid->AddSlot(Offset)[Cell];
 		}
 	}
-	// The grid is as wide as 2 Radius + 1 cells and as tall as its rows.
-	const FVector2D Size(UE_SQRT_3 * HexSize * (2 * Radius + 1), HexSize * (3 * Radius + 2));
+	// The grid is as wide as 2 Radius + 1 cells; its rows are one and a half hex sizes apart.
+	const FVector2D Size(UE_SQRT_3 * HexSize * (2 * Radius + 1), 2.f * HexSize * (1.f + Radius * (1.f + 1.f / 2.f)));
 	return SNew(SBox).WidthOverride(Size.X).HeightOverride(Size.Y)[Grid];
 }
 
@@ -176,5 +178,3 @@ TArray<int32> SLevelCoreCellsPanel::GetPartFacings(const FHhAxialCoord& Offset) 
 	}
 	return Facings;
 }
-
-#undef LOCTEXT_NAMESPACE

@@ -139,6 +139,9 @@
   примитивов (кроме editor-only), `bBlocksPawn`, слоты триггеров, точки; актор сразу удаляется.
 - Коммандлет `UValidateLevelTilesCommandlet`: все тайлы / наборы / темы / стили / биомы из Asset Registry, каждая
   проблема — в `LogTypicalShooter`, итог «N assets, E errors, W warnings», код выхода 1 при ошибках.
+- Тексты, раскладки, колонки списка, камера и рисование клеток в окнах — Project Settings → Game → Level Tile Editor
+  (`ULevelTileEditorSettings`), отступы и значки — Editor Look. Имя вкладки — имя значения `ELevelTileEditorTab`; меняя вкладки, смени
+  и `Layout` окна в настройках, иначе редактор откроет старую сохранённую раскладку.
 - Окна редактора — модуль `TypicalShooterEditor` (зависит от игрового, не наоборот):
   - `FLevelTileEditorScene` — `FPreviewScene` окон: `ShowTile(тайл, набор, вид комнаты, слои)` (`ALevelTilePreview`),
     `ShowTheme(тема, набор, биом)` (`ALevelStylePreview`); `GetIssues()`, `GetBounds()`.
@@ -158,11 +161,10 @@
   Tiles → `Template Tile Set`.
 - Проверка: Data Validation при сохранении или ПКМ → Asset Actions → Validate; весь контент без редактора —
   `UnrealEditor-Cmd.exe <uproject> -run=ValidateLevelTiles -unattended -nopause -NullRHI`.
-- Серый контент генерируется `-run=ApplyLevelGenContent` ([ApplyLevelTilesContent.cpp](../../Source/TypicalShooter/Private/LevelGen/Tiles/ApplyLevelTilesContent.cpp)),
-  в `/Game/Levels/<Тип>/Common/Common/<Common|Вид_Стиль>` ([ContentLayout](../ContentLayout.md)): `DA_Tile_*`, `DA_Core_*`, набор `DA_TileSet_GreyRooms` и наборы стилей
-  (`DA_TileSet_ArenaStyle_*`, `_CorridorStyle_Grey`, `_Elevator` …, ядра — только свои). Ручные правки коммандлет
-  перезаписывает.
-- Мастерская `/Game/Levels/Maps/Common/Common/Common/Lvl_TileWorkshop` (пересоздаётся тем же коммандлетом): превью темы обоих биомов и ряд
+- Серый контент лежит в `/Game/Levels/<Тип>/Common/Common/<Common|Вид_Стиль>` ([ContentLayout](../ContentLayout.md)) и правится руками:
+  `DA_Tile_*`, `DA_Core_*`, набор `DA_TileSet_GreyRooms` и наборы стилей (`DA_TileSet_ArenaStyle_*`, `_CorridorStyle_Grey`,
+  `_Elevator` …, ядра — только свои); префабы `BP_GreyRoom_*` собраны из компонентов ([NoConstantsInCode](NoConstantsInCode.md)).
+- Мастерская `/Game/Levels/Maps/Common/Common/Common/Lvl_TileWorkshop`: превью темы обоих биомов и ряд
   превью тайлов набора (`StylePreview_*` / `TilePreview_*` в Outliner). Своя заготовка: создать ассет, перетащить
   `LevelTilePreview` на карту, указать `Tile` (и `Set`).
 

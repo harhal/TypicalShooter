@@ -93,7 +93,8 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
   ones in Project Settings written to `DefaultGame.ini`; sizes, timings, limits, colours, texts, socket and material parameter
   names included. A missing required value is caught by `IsDataValid`. Only exceptions: neutral 0 / 1 / -1 / empty, numbers of
   a mathematical formula itself (half, sqrt(3) of a hex), names the engine wants in code (subobjects, native tags, console
-  commands, `UPROPERTY` meta), log / assert messages, tests. Older code still breaks this: don't copy it; it moves out separately.
+  commands, `UPROPERTY` meta), log / assert messages and validation problems (`PROBLEM_TEXT`, `Content/ProblemText.h`), tests. No code breaks
+  this since 2026-12-23: `CodeStructure.Project.NoConstants` fails on the first constant (its table of known ones stays empty).
 - Level tiles are mutually exclusive: every placement claims its cells in the shared `FLevelCellOccupancy`, no pairwise
   exclusion checks; mechanisms / puzzle triggers are slot objects and claim none.
 - Small modular files: one responsibility per file pair (~300-400 lines, functions ~40), a minimal header, internals hidden in
@@ -391,6 +392,17 @@ feature's doc and updated as they change; finished features are merged into `mai
   `UEnemyLookComponent` + `EnemyLooks::*` (primitive parts, accent colour per type; BP_Enemy's mannequin tinted).
   Content: `BP_Enemy_<Type>`, arena pools, `Lvl_FirstPerson` waves 4-7 (hand-edited; type paths for tests in `Tests/EnemyTypesTestContent.h`).
 
+- **Settings and content values** (doc `Docs/Features/NoConstantsInCode.md`): code holds no values. Project-wide ones are the pages
+  `U*Settings` under Project Settings → Game (list in `Docs/Technical/Tools.md`), neutral in C++, every field written in
+  `DefaultGame.ini` (`CodeStructure.Settings.ValuesInIni`), read by `UX::Get()`; UI texts = a `UENUM` key → `FText` map, distances
+  `HudStyle::Space(EHudSpace)` / `EditorLook::Padding(EEditorSpace)`. Weapons are blueprints in `/Game/Weapons/Blueprints`
+  (`BP_ShotProjectile`, `BP_GrenadeProjectile`, `GA_PrimaryAttack` / `GA_ShotgunAttack` / `GA_ThrowGrenade`, `BP_TargetDummy`), enemies keep
+  their numbers in `BP_Enemy*` (`BP_EnemyHazardZone` = the burning circle), camera limits in `BP_PlayerCameraManager`, lobby objects in
+  `BP_LobbyStation` / `BP_LobbyRunLift`. Doors, triggers, mechanisms, cover, offers, cabs and exits look and behave as their
+  `BP_GreyRoom_*` / `BP_PuzzleTrigger_*` graphs say, through the API of the C++ class. A new enemy, encounter or layout asset is made as a
+  copy of a filled one: an empty one is all zeros. Tests bring their own numbers: `Tests/TestEnemies.h`, `TestShooting.h`,
+  `ReceiverTestParams.h`, `LevelParamsTestDefaults.h`.
+
 - **Level generation** (`Public|Private/LevelGen/`, doc `Docs/Features/LevelGeneration.md`, archived): the stage 1 hex
   tile generator (`ALevelBuilder`, `Lvl_Generated`) was removed; level rooms + the run replace it. Shared pieces left in
   `LevelGen/`: `ALevelExit` (sign, hologram), `FLevelParams` / `FLevelBuildInfo`, `ULevelBiome`, `FLevelGeometry`
@@ -554,7 +566,10 @@ feature's doc and updated as they change; finished features are merged into `mai
   cycle, shield, grenade or power rule of the game must be changed there too (tests compare them with real actors). Tests
   `TypicalShooter.BalanceLab.*`.
 
-## Current state (as of 2026-12-22)
+## Current state (as of 2026-12-23)
+
+No constants in code (`Docs/Features/NoConstantsInCode.md`, branch `feature/no-constants-in-code`): all steps are done except trying
+the door API by hand (12d, the user's).
 
 Content generators are gone (`Docs/Features/RemoveGenerators.md`, merged into `main`): every asset is edited by hand, tests
 check rules of the assets, input keys and the items the game hands out come from assets, PIE tests play on `Lvl_TestSandbox`.

@@ -13,6 +13,7 @@
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelTileEditor/LevelTileAssetEditor.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "LevelTileEditor/SLevelCoreCellsPanel.h"
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "UObject/Package.h"
@@ -51,7 +52,7 @@ bool FLevelTileEditorStructurePartsTest::RunTest(const FString& Parameters)
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Structure);
 	IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Structure, false);
-	FLevelTileAssetEditor* Editor = Instance && Instance->GetEditorName() == FLevelTileAssetEditor::ToolkitName ? static_cast<FLevelTileAssetEditor*>(Instance) : nullptr;
+	FLevelTileAssetEditor* Editor = Instance && Instance->GetEditorName() == LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit ? static_cast<FLevelTileAssetEditor*>(Instance) : nullptr;
 	const ALevelTilePreview* Preview = Editor ? Editor->GetScene().GetTilePreview() : nullptr;
 	if (TestNotNull(TEXT("The structure opens in the tile editor"), Preview))
 	{

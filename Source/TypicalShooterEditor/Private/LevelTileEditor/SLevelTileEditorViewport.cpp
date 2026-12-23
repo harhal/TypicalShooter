@@ -2,6 +2,7 @@
 
 #include "EditorViewportClient.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 
 void SLevelTileEditorViewport::Construct(const FArguments& InArgs, const TSharedRef<FLevelTileEditorScene>& InScene)
 {
@@ -27,9 +28,10 @@ void SLevelTileEditorViewport::Frame(const FBox& Bounds)
 	{
 		return;
 	}
+	const ULevelTileEditorSettings& Settings = ULevelTileEditorSettings::Get();
 	const FVector Center = Bounds.GetCenter();
-	const double Radius = FMath::Max(Bounds.GetExtent().Size(), 100.0);
-	const FVector Eye = Center + FVector(-1.0, -0.8, 0.9).GetSafeNormal() * Radius * 2.2;
+	const double Radius = FMath::Max(Bounds.GetExtent().Size(), Settings.MinViewRadius);
+	const FVector Eye = Center + Settings.ViewFrom.GetSafeNormal() * Radius * Settings.ViewDistance;
 	Client->SetViewLocation(Eye);
 	Client->SetViewRotation((Center - Eye).Rotation());
 	Client->SetLookAtLocation(Center);

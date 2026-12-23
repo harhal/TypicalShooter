@@ -8,10 +8,9 @@
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "ScopedTransaction.h"
 #include "UObject/Package.h"
-
-#define LOCTEXT_NAMESPACE "LevelTileEditor"
 
 UClass* LevelTilePrefabs::GetParentClass(const ULevelTile& Tile, const ULevelTileSet* Template)
 {
@@ -41,12 +40,13 @@ UBlueprint* LevelTilePrefabs::CreatePrefab(ULevelTile& Tile, const ULevelTileSet
 	{
 		return nullptr;
 	}
+	const ULevelTileEditorSettings& Settings = ULevelTileEditorSettings::Get();
 	FString Name = Tile.GetName();
-	Name.RemoveFromStart(TEXT("DA_"));
+	Name.RemoveFromStart(Settings.TilePrefix);
 	const FString Folder = FPackageName::GetLongPackagePath(Tile.GetPackage()->GetName());
 	FString PackageName;
 	FString AssetName;
-	FAssetToolsModule::GetModule().Get().CreateUniqueAssetName(Folder / (TEXT("BP_") + Name), TEXT(""), PackageName, AssetName);
+	FAssetToolsModule::GetModule().Get().CreateUniqueAssetName(Folder / (Settings.PrefabPrefix + Name), TEXT(""), PackageName, AssetName);
 
 	UPackage* Package = CreatePackage(*PackageName);
 	UBlueprint* Created = FKismetEditorUtilities::CreateBlueprint(Parent, Package, *AssetName, BPTYPE_Normal,
@@ -58,7 +58,7 @@ UBlueprint* LevelTilePrefabs::CreatePrefab(ULevelTile& Tile, const ULevelTileSet
 	FAssetRegistryModule::AssetCreated(Created);
 	Package->MarkPackageDirty();
 
-	const FScopedTransaction Transaction(LOCTEXT("CreatePrefab", "Create Tile Prefab"));
+	const FScopedTransaction Transaction(LevelTileEditorText::Get(ELevelTileEditorText::CreatePrefabUndo));
 	FProperty* Property = ULevelTile::StaticClass()->FindPropertyByName(GET_MEMBER_NAME_CHECKED(ULevelTile, Prefab));
 	Tile.Modify();
 	Tile.PreEditChange(Property);
@@ -72,5 +72,3 @@ const ULevelTileSet* LevelTilePrefabs::GetTemplateSet()
 {
 	return GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous();
 }
-
-#undef LOCTEXT_NAMESPACE

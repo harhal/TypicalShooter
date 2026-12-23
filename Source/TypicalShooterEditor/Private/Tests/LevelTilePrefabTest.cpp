@@ -6,6 +6,7 @@
 
 #include "Editor.h"
 #include "Engine/Blueprint.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Tests/ChamferTestContent.h"
 #include "Tests/TileTestContent.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -96,7 +97,7 @@ bool FLevelTileEditorContextTest::RunTest(const FString& Parameters)
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Tile);
 	IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Tile, false);
-	if (!TestTrue(TEXT("The tile editor is open"), Instance && Instance->GetEditorName() == FLevelTileAssetEditor::ToolkitName))
+	if (!TestTrue(TEXT("The tile editor is open"), Instance && Instance->GetEditorName() == LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit))
 	{
 		Discard(Tile);
 		return false;

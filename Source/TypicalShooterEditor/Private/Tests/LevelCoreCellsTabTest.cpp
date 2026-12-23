@@ -6,6 +6,7 @@
 
 #include "Editor.h"
 #include "InputCoreTypes.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Tests/CoreTestContent.h"
 #include "Tests/TileTestContent.h"
 #include "LevelGen/Rooms/LevelCoreSlots.h"
@@ -33,7 +34,7 @@ namespace LevelCoreCellsTabTest
 		UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 		Editors->OpenEditorForAsset(Asset);
 		IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Asset, false);
-		return Instance && Instance->GetEditorName() == FLevelTileAssetEditor::ToolkitName ? static_cast<FLevelTileAssetEditor*>(Instance) : nullptr;
+		return Instance && Instance->GetEditorName() == LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit ? static_cast<FLevelTileAssetEditor*>(Instance) : nullptr;
 	}
 
 	void Discard(UObject* Asset)
