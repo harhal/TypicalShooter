@@ -6,7 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelBiomeTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyCores.h"
+#include "CoreTestContent.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -36,7 +36,7 @@ bool FLevelTilesBiomeRewardCoresTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("No cores: fine"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 0);
 
 	ULevelTileSet* ShopSet = LevelBiomeTest::MakeSet();
-	ShopSet->AddTile(MakeCore(ALevelGreyCoreCounter::StaticClass()));
+	ShopSet->AddTile(MakeCore(CoreTestContent::GetPrefab(TEXT("Counter"))));
 	LevelBiomeTest::GetShopStyle(*Biome).TileSet = ShopSet;
 	TestEqual(TEXT("The counter has its reward points"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 0);
 

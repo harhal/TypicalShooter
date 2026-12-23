@@ -7,7 +7,7 @@
 #include "Components/LineBatchComponent.h"
 #include "Editor.h"
 #include "Hex/HexFaces.h"
-#include "LevelGen/GreyBox/LevelGreyCores.h"
+#include "Tests/CoreTestContent.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelCoreFootprint.h"
@@ -43,7 +43,7 @@ bool FLevelTileEditorCoreOverlayTest::RunTest(const FString& Parameters)
 	using ERole = ELevelTileCellRole;
 	UPackage* Package = CreatePackage(TEXT("/Temp/LevelCoreOverlayTest/DA_Core_Overlay"));
 	ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Package, TEXT("DA_Core_Overlay"), RF_Public | RF_Standalone | RF_Transactional);
-	Core->Prefab = ALevelGreyCorePedestal::StaticClass();
+	Core->Prefab = CoreTestContent::GetPrefab(TEXT("Pedestal"));
 	Core->Cells = {{FHhAxialCoord(0, 0), ERole::Solid}, {FHhAxialCoord(1, 0), ERole::Cover}};
 
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();

@@ -89,39 +89,6 @@ void ALevelGreyCore::AddBeam(const FVector& A, const FVector& B, const double Wi
 		FRotator(0.0, LevelGreyCoresImpl::YawOf(Delta), 0.0));
 }
 
-ALevelGreyCoreCounter::ALevelGreyCoreCounter()
-{
-	for (int32 Index = 0; Index < 3; ++Index)
-	{
-		AddRewardPoint(*FString::Printf(TEXT("Offer%d"), Index), FVector(220.0, (Index - 1) * 140.0, 100.0));
-	}
-}
-
-void ALevelGreyCoreCounter::BuildGeometry()
-{
-	AddBox(FVector(220.0, 0.0, 50.0), FVector(50.0, 240.0, 50.0));
-}
-
-ALevelGreyCoreSafe::ALevelGreyCoreSafe()
-{
-	AddRewardPoint(TEXT("Reward"), FVector(-110.0, 0.0, 0.0));
-}
-
-void ALevelGreyCoreSafe::BuildGeometry()
-{
-	AddBox(FVector(40.0, 0.0, 90.0), FVector(50.0, 60.0, 90.0));
-}
-
-ALevelGreyCorePedestal::ALevelGreyCorePedestal()
-{
-	AddRewardPoint(TEXT("Reward"), FVector(0.0, 0.0, 100.0));
-}
-
-void ALevelGreyCorePedestal::BuildGeometry()
-{
-	AddBox(FVector(0.0, 0.0, 50.0), FVector(45.0, 45.0, 50.0));
-}
-
 ALevelGreyCoreConference::ALevelGreyCoreConference()
 {
 	using namespace LevelGreyCoresImpl;

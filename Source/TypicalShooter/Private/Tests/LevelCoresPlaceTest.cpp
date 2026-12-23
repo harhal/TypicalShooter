@@ -10,7 +10,7 @@
 #include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomShapes.h"
-#include "LevelGen/GreyBox/LevelGreyCores.h"
+#include "CoreTestContent.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelRoomsTestFixture.h"
 
@@ -47,8 +47,8 @@ namespace LevelCoresPlaceTest
 			Add({ELevelRoomKind::Shop}, {}, true);                                                    // 3: counter
 			Add({ELevelRoomKind::RewardRoom}, {}, true);                                                  // 4: pedestal
 			// Their prefabs' reward points (3 offers, 1 reward) spare the room's rewards a tile each (TileOccupancy R4).
-			const_cast<ULevelCoreTile*>(List[3])->Prefab = ALevelGreyCoreCounter::StaticClass();
-			const_cast<ULevelCoreTile*>(List[4])->Prefab = ALevelGreyCorePedestal::StaticClass();
+			const_cast<ULevelCoreTile*>(List[3])->Prefab = CoreTestContent::GetPrefab(TEXT("Counter"));
+			const_cast<ULevelCoreTile*>(List[4])->Prefab = CoreTestContent::GetPrefab(TEXT("Pedestal"));
 			Add({ELevelRoomKind::BigArena}, {O}, false, 0.f);                                         // 5: weight 0
 			Add({}, {O}, true);                                                                       // 6: every style
 		}

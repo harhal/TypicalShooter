@@ -1,5 +1,5 @@
-// Grey box room cores (LevelGenerationRules B1, catalogue of stage B): a shop counter, a reward room safe / pedestal, a
-// conference hall and a ritual hall for big arenas, an accounting office for small ones. A few boxes each, with the points
+// Grey box arena cores (LevelGenerationRules B1, catalogue of stage B): a conference hall and a ritual hall for big arenas,
+// an accounting office for small ones. A few boxes each, with the points
 // and trigger slots their tile needs; their tiles (DA_Core_*: footprint, cell roles) are edited by hand.
 
 #pragma once
@@ -36,39 +36,6 @@ protected:
 	void AddSlot(FName Name, const FVector& Location, double Yaw, const TArray<ELevelSlotKind>& Kinds);
 	/** A box from A to B on the floor (centres), Width wide, Height high. */
 	void AddBeam(const FVector& A, const FVector& B, double Width, double Height);
-};
-
-/** Shop: a counter at the back of the cell, three offers on it. */
-UCLASS()
-class TYPICALSHOOTER_API ALevelGreyCoreCounter : public ALevelGreyCore
-{
-	GENERATED_BODY()
-public:
-	ALevelGreyCoreCounter();
-protected:
-	virtual void BuildGeometry() override;
-};
-
-/** Reward room: a safe, the reward in front of it. */
-UCLASS()
-class TYPICALSHOOTER_API ALevelGreyCoreSafe : public ALevelGreyCore
-{
-	GENERATED_BODY()
-public:
-	ALevelGreyCoreSafe();
-protected:
-	virtual void BuildGeometry() override;
-};
-
-/** Reward room: a pedestal in the middle, the reward on top. */
-UCLASS()
-class TYPICALSHOOTER_API ALevelGreyCorePedestal : public ALevelGreyCore
-{
-	GENERATED_BODY()
-public:
-	ALevelGreyCorePedestal();
-protected:
-	virtual void BuildGeometry() override;
 };
 
 /** Big arena, three cells in a row: a long table, rewards at its ends, trigger slots on its sides. */
