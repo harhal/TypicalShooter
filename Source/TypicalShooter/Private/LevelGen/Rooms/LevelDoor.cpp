@@ -1,9 +1,12 @@
 #include "LevelGen/Rooms/LevelDoor.h"
 
 #include "EngineUtils.h"
+#include "Components/BoxComponent.h"
+#include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Pawn.h"
+#include "LevelGen/Rooms/LevelPawnZone.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
@@ -35,6 +38,12 @@ ALevelDoor::ALevelDoor()
 	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
 	States->SupportedStates = TileStates::MakeStates({ETileState::Broken, ETileState::Sealed, ETileState::AwaitingPower});
 	States->LinkOffset = FVector(0.0, 0.0, Size.Y * 0.5);
+	Doorway = CreateDefaultSubobject<UBoxComponent>(TEXT("Doorway"));
+	Doorway->SetupAttachment(RootComponent);
+	LevelPawnZone::SetUp(*Doorway);
+	Approach = CreateDefaultSubobject<USphereComponent>(TEXT("Approach"));
+	Approach->SetupAttachment(RootComponent);
+	LevelPawnZone::SetUp(*Approach);
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(LevelDoorImpl::CubePath);
 	UStaticMesh* Cube = CubeFinder.Object;
 	auto MakeBox = [this, Cube](const FName Name)
@@ -91,6 +100,11 @@ void ALevelDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 void ALevelDoor::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
+	const FVector Middle(0.f, 0.f, Size.Y * 0.5f);
+	Doorway->SetRelativeLocation(Middle);
+	Doorway->SetBoxExtent(FVector(Thickness, Size.X, Size.Y) * 0.5f);
+	Approach->SetRelativeLocation(Middle);
+	Approach->SetSphereRadius(OpenRadius);
 	LevelDoorImpl::Shape(*Panel, FVector(0.f, 0.f, Size.Y * 0.5f), FVector(Thickness, Size.X, Size.Y));
 	for (int32 Index = 0; Index < Bars.Num(); ++Index)
 	{
@@ -113,17 +127,18 @@ void ALevelDoor::BeginPlay()
 	}
 	States->GetStateChangedDelegate().AddWeakLambda(this, [this](ULevelStateComponent*)
 	{
+		Refresh();
 		if (HasAuthority())
 		{
 			UpdateOpen();
 		}
-		UpdateVisuals();
 	});
 	if (HasAuthority())
 	{
 		UpdateOpen();
 	}
 	UpdateVisuals();
+	NotifyBlueprint(true);
 }
 
 TArray<ULevelPowerLampsComponent*> ALevelDoor::GetPowerLamps() const
@@ -146,8 +161,8 @@ void ALevelDoor::SetHeldOpen(const bool bHeld)
 	{
 		bHeldOpen = bHeld;
 		ApplyHeldOpen();
+		Refresh();
 		UpdateOpen();
-		UpdateVisuals();
 	}
 }
 
@@ -164,7 +179,7 @@ void ALevelDoor::ApplyHeldOpen()
 	States->SupportedStates = bHeldOpen ? OfPrefab & ~Sealed : OfPrefab;
 }
 
-bool ALevelDoor::StaysOpen() const
+bool ALevelDoor::ShouldStayOpen() const
 {
 	return State == ELevelDoorState::Open || State == ELevelDoorState::RewardRoomWall || bHeldOpen;
 }
@@ -188,15 +203,70 @@ void ALevelDoor::MakeDestructible()
 	bDestructible = true;
 	USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(this, TEXT("WallDurability"));
 	Receiver->MaxDurability = DestructibleDurability;
-	Receiver->GetDepletedDelegate().AddUObject(this, &ALevelDoor::Unseal);
+	Receiver->GetDepletedDelegate().AddUObject(this, &ALevelDoor::BreakThrough);
 	AddInstanceComponent(Receiver);
 	Receiver->RegisterComponent();
-	UpdateVisuals();
+	Refresh();
 }
 
 void ALevelDoor::Unseal()
 {
 	States->SetNeedsPower(false);
+}
+
+void ALevelDoor::BreakThrough()
+{
+	if (bDestructible)
+	{
+		Unseal();
+	}
+}
+
+bool ALevelDoor::CanOpen() const
+{
+	return States->CanUse() && !bHeldShut;
+}
+
+ETileState ALevelDoor::GetTileState() const
+{
+	return States->GetState();
+}
+
+bool ALevelDoor::RequestOpen()
+{
+	if (!bOpen && HasAuthority() && CanOpen())
+	{
+		SetOpen(true);
+	}
+	return bOpen;
+}
+
+bool ALevelDoor::RequestClose()
+{
+	const bool bHeld = bHeldOpen && CanOpen();
+	if (bOpen && HasAuthority() && !bHeld && !IsDoorwayTaken())
+	{
+		SetOpen(false);
+	}
+	return !bOpen;
+}
+
+void ALevelDoor::SetOpen(const bool bNowOpen)
+{
+	bOpen = bNowOpen;
+	Refresh();
+}
+
+void ALevelDoor::ApplyRules()
+{
+	if (!CanOpen())
+	{
+		RequestClose();
+	}
+	else if (bHeldOpen)
+	{
+		RequestOpen();
+	}
 }
 
 void ALevelDoor::Tick(const float DeltaSeconds)
@@ -210,23 +280,20 @@ void ALevelDoor::Tick(const float DeltaSeconds)
 
 void ALevelDoor::UpdateOpen()
 {
-	bool bShouldOpen = States->CanUse() && !bHeldShut && (StaysOpen() || IsPawnNear());
-	bShouldOpen |= bOpen && IsDoorwayTaken();
-	if (bShouldOpen != bOpen)
+	ApplyRules();
+	if (CanOpen() && (ShouldStayOpen() || IsPawnNear()))
 	{
-		bOpen = bShouldOpen;
-		UpdateVisuals();
+		RequestOpen();
+	}
+	else
+	{
+		RequestClose();
 	}
 }
 
 bool ALevelDoor::IsPawnNear() const
 {
-	const UWorld* World = GetWorld();
-	if (!World)
-	{
-		return false;
-	}
-	for (TActorIterator<APawn> It(World); It; ++It)
+	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
 	{
 		if (IsNear(**It))
 		{
@@ -238,18 +305,14 @@ bool ALevelDoor::IsPawnNear() const
 
 bool ALevelDoor::IsNear(const AActor& Actor) const
 {
-	const FVector Delta = Actor.GetActorLocation() - GetActorLocation() - FVector(0.f, 0.f, Size.Y * 0.5f);
-	return FVector2D(Delta).SizeSquared() <= FMath::Square(OpenRadius) && FMath::Abs(Delta.Z) <= Size.Y;
+	return LevelPawnZone::Contains(*Approach, Actor);
 }
 
 bool ALevelDoor::IsDoorwayTaken() const
 {
 	for (TActorIterator<APawn> It(GetWorld()); It; ++It)
 	{
-		const FVector Local = GetActorTransform().InverseTransformPosition(It->GetActorLocation());
-		const float Radius = It->GetSimpleCollisionRadius();
-		if (It->GetActorEnableCollision() && FMath::Abs(Local.X) < Thickness * 0.5f + Radius && FMath::Abs(Local.Y) < Size.X * 0.5f + Radius
-			&& Local.Z > 0.f && Local.Z < Size.Y + It->GetSimpleCollisionHalfHeight())
+		if (LevelPawnZone::Touches(*Doorway, **It))
 		{
 			return true;
 		}
@@ -260,7 +323,49 @@ bool ALevelDoor::IsDoorwayTaken() const
 void ALevelDoor::OnRep_Door()
 {
 	ApplyHeldOpen();
+	Refresh();
+}
+
+void ALevelDoor::Refresh()
+{
 	UpdateVisuals();
+	if (HasActorBegunPlay())
+	{
+		NotifyBlueprint(false);
+	}
+}
+
+void ALevelDoor::NotifyBlueprint(const bool bInstant)
+{
+	// Told values are written before each event: a graph may command the door from inside it.
+	const ETileState NewState = GetTileState();
+	if (bInstant || ToldState != NewState)
+	{
+		ToldState = NewState;
+		OnTileStateChanged(NewState, bInstant);
+	}
+	if (bDestructible && !bToldDestructible)
+	{
+		bToldDestructible = true;
+		OnBecameDestructible();
+	}
+	if (bInstant || bToldOpen != bOpen)
+	{
+		bToldOpen = bOpen;
+		OnOpenChanged(bOpen, bInstant);
+	}
+}
+
+void ALevelDoor::OnOpenChanged_Implementation(bool bNowOpen, bool bInstant)
+{
+}
+
+void ALevelDoor::OnTileStateChanged_Implementation(ETileState NewState, bool bInstant)
+{
+}
+
+void ALevelDoor::OnBecameDestructible_Implementation()
+{
 }
 
 void ALevelDoor::UpdateVisuals()
@@ -278,7 +383,7 @@ void ALevelDoor::UpdateVisuals()
 		Bar->SetCollisionEnabled(bBroken ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 		Bar->SetMaterial(0, LockedMaterial.LoadSynchronous());
 	}
-	const EStateIndicator Indicator = StateIndicatorMapping::ForDoor(Now, StaysOpen());
+	const EStateIndicator Indicator = StateIndicatorMapping::ForDoor(Now, ShouldStayOpen());
 	FrontLamps->SetState(Indicator);
 	BackLamps->SetState(Indicator);
 }

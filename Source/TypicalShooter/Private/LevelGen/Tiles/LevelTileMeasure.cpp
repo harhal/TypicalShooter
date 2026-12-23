@@ -3,6 +3,7 @@
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 
 #include "Components/PrimitiveComponent.h"
+#include "Components/ShapeComponent.h"
 #include "Engine/World.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelSlots.h"
@@ -29,7 +30,9 @@ FLevelTileMeasure LevelTileMeasure::MeasureActor(const AActor& Actor, const FTra
 	{
 		// A part the prefab turned off in this place (LevelChamferNiche) is not there.
 		const bool bTurnedOff = !Component->GetVisibleFlag() && !Component->IsCollisionEnabled();
-		if (!Component->IsRegistered() || Component->IsEditorOnly() || bTurnedOff)
+		// A zone that only senses pawns (ALevelDoor::Approach) may reach out of the tile.
+		const bool bZone = Component->IsA<UShapeComponent>() && Component->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block;
+		if (!Component->IsRegistered() || Component->IsEditorOnly() || bTurnedOff || bZone)
 		{
 			return;
 		}

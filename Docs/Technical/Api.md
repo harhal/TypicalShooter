@@ -36,6 +36,15 @@
 - Новый тайл берёт клетки через `FLevelCellOccupancy`; объект в слоте клеток не занимает.
 - [LevelRooms.md](../Features/LevelRooms.md), [TileOccupancy.md](../Features/TileOccupancy.md)
 
+### Двери и другие объекты с поведением — `LevelGen/Rooms/LevelDoor.h`, `LevelPawnZone.h`
+C++ хранит состояние и правила, поведение пишется в блюпринте ([Conventions](../Conventions.md)).
+- `ALevelDoor`: команды сервера `RequestOpen` / `RequestClose` / `BreakThrough` возвращают, вышло ли; события
+  `OnTileStateChanged`, `OnOpenChanged`, `OnBecameDestructible` приходят на все машины. Список — в
+  [NoConstantsInCode](../Features/NoConstantsInCode.md).
+- Код уровня управляет дверью через `SetState` (до `FinishSpawning`), `SetArenaLocked`, `SetHeldOpen`, `SetHeldShut` и связи
+  питания `GetStates()->AddSource`; о мешах и размерах не знает.
+- `LevelPawnZone::SetUp / Contains / Touches` — зоны, которые чувствуют только пешек; их форма задаётся в блюпринте.
+
 ## Враги — `Enemies/`
 - Новый тип: наследник `AEnemyCharacter`, переопределить `UpdateAttack`, `CanAttack`, `StopAttack`, `IsAttackLocked`.
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).

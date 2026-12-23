@@ -1,17 +1,22 @@
 // A door between two blocks of a layered level (LevelRooms R7): a panel filling a doorway, or bars for a broken door.
 // Shut in every tile state but Ready (TileStates R6): a ready door opens while a pawn is near or stays open. Its role in the
 // plan (ELevelDoorState) only sets its initial state and settings. The server decides whether it is open (replicated).
+// The blueprint's API (NoConstantsInCode R7a): RequestOpen / RequestClose / BreakThrough on the server, queries, and events
+// on every machine. The commands keep the level's rules: a door that may not open stays shut, nobody is shut in a doorway.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/States/TileState.h"
 #include "LevelDoor.generated.h"
 
+class UBoxComponent;
 class ULevelPowerLampsComponent;
 class ULevelStateComponent;
 class UMaterialInterface;
+class USphereComponent;
 class UStaticMeshComponent;
 class UStateIndicatorComponent;
 
@@ -25,6 +30,45 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void Tick(float DeltaSeconds) override;
+
+	/** Opens; false if it may not (CanOpen). True for an open one. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Door")
+	bool RequestOpen();
+
+	/** Closes; false while somebody stands in the doorway or the level holds it open. True for a shut one. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Door")
+	bool RequestClose();
+
+	/** A destructible wall is shot through: it needs no power any more and may open. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Door")
+	void BreakThrough();
+
+	/** Server: not broken, sealed by a fight, without power or held shut by the level. */
+	UFUNCTION(BlueprintPure, Category = "Door")
+	bool CanOpen() const;
+
+	/** Once it may open it is meant to stay open, not to wait for somebody near. */
+	UFUNCTION(BlueprintPure, Category = "Door")
+	bool ShouldStayOpen() const;
+
+	UFUNCTION(BlueprintPure, Category = "Door")
+	ETileState GetTileState() const;
+
+	/** Somebody is in the Approach zone. */
+	UFUNCTION(BlueprintPure, Category = "Door")
+	bool IsPawnNear() const;
+
+	/** Every machine: it opened or shut. bInstant: the door just appeared, show it so without an animation. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Door")
+	void OnOpenChanged(bool bNowOpen, bool bInstant);
+
+	/** Every machine: ready, sealed, without power or broken now; comes before the OnOpenChanged it causes. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Door")
+	void OnTileStateChanged(ETileState NewState, bool bInstant);
+
+	/** Every machine: a reward room wall that can be shot through from now on. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Door")
+	void OnBecameDestructible();
 
 	/** Doorway size (width, height); the origin is the middle of the doorway on the floor, +X across the face. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door")
@@ -55,16 +99,19 @@ public:
 
 	/** Server: a reward room wall that opens when shot through (its puzzle found no slots, LevelGenerationRules A8). */
 	void MakeDestructible();
+	UFUNCTION(BlueprintPure, Category = "Door")
 	bool IsDestructible() const { return bDestructible; }
 
 	/** Server, before FinishSpawning: the role in the plan, turned into the initial state and settings (TileStates R7). */
 	void SetState(ELevelDoorState InState);
+	UFUNCTION(BlueprintPure, Category = "Door", meta = (DisplayName = "Get Door Role"))
 	ELevelDoorState GetState() const { return State; }
 
 	UFUNCTION(BlueprintPure, Category = "Door")
 	bool IsOpen() const { return bOpen; }
 
 	/** Somebody stands in the doorway: the door does not close on them (TileStates R6a). */
+	UFUNCTION(BlueprintPure, Category = "Door")
 	bool IsDoorwayTaken() const;
 
 	/** Server: a fight in its block starts / ends. */
@@ -79,7 +126,7 @@ public:
 	/** Server: while held it opens for nobody, ready or not (a boss waits behind it). */
 	void SetHeldShut(bool bHeld);
 
-	/** Who stands here has an automatic door open. */
+	/** In the Approach zone. */
 	bool IsNear(const AActor& Actor) const;
 
 	/** Server: needs no power any more (a wall shot through). A door with sources linked keeps listening to them. */
@@ -104,15 +151,26 @@ protected:
 private:
 	/** Held open it cannot be sealed, on every machine. */
 	void ApplyHeldOpen();
-	/** Ready, it stays open instead of opening for a pawn. */
-	bool StaysOpen() const;
 	/** Server: open or close by the state and pawns nearby. */
 	void UpdateOpen();
-	bool IsPawnNear() const;
+	void SetOpen(bool bNowOpen);
+	/** Server: the level's rules without the graph: held open it opens, one that may not be open shuts. */
+	void ApplyRules();
+	/** Shows its state and tells the blueprint what changed since the last time. */
+	void Refresh();
+	void NotifyBlueprint(bool bInstant);
 	void UpdateVisuals();
 
 	UFUNCTION()
 	void OnRep_Door();
+
+	/** The opening itself: the door does not close while a pawn reaches into it. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Door", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UBoxComponent> Doorway;
+
+	/** Who is in it is near the door; overlaps pawns. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Door", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<USphereComponent> Approach;
 
 	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TObjectPtr<UStaticMeshComponent> Panel;
@@ -150,6 +208,11 @@ private:
 
 	/** Server only: clients see bOpen. */
 	bool bHeldShut = false;
+
+	/** What the blueprint was told last. */
+	bool bToldOpen = false;
+	bool bToldDestructible = false;
+	ETileState ToldState = ETileState::Ready;
 
 	static constexpr int32 BarCount = 5;
 	static constexpr float Thickness = 20.f;
