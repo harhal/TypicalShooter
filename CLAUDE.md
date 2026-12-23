@@ -96,6 +96,8 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
   commands, `UPROPERTY` meta), log / assert messages, tests. Older code still breaks this: don't copy it; it moves out separately.
 - Level tiles are mutually exclusive: every placement claims its cells in the shared `FLevelCellOccupancy`, no pairwise
   exclusion checks; mechanisms / puzzle triggers are slot objects and claim none.
+- Small modular files: one responsibility per file pair (~300-400 lines, functions ~40), a minimal header, internals hidden in
+  the `.cpp`, one-way dependencies, testable on its own; one class spread over several `.cpp` files is not modularity.
 - Prefer C++ for systems; Blueprints for content/tuning.
 - Keep the hex-grid plugin independent of game code (no dependency on `TypicalShooter`).
 

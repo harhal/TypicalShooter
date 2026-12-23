@@ -61,6 +61,9 @@ For each unchecked plan item:
    - one class / one responsibility per file pair; prefer a new focused file over growing a large one
      (aim for files under ~300–400 lines; if a file you touch is already large, put new logic in a
      helper/separate file rather than appending);
+   - each file is a module, not a slice of a bigger one: a purpose in one phrase, a minimal header with the helpers hidden in
+     the `.cpp`, explicit one-way dependencies (no cycles), testable without its neighbours. Spreading one class over several
+     `.cpp` files does not count: extract a class or a pure function (`Docs/Conventions.md`, "Код");
    - short functions (≈ ≤ 40 lines), named helpers instead of long inline blocks;
    - tests in their own file per area (`Private/Tests/<Area>Tests.cpp`), shared setup in fixtures;
    - no speculative code for later iterations.
