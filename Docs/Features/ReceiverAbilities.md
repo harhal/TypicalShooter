@@ -165,7 +165,8 @@
   в очках. Есть у `ATypicalShooterCharacter` (подобъект «Character Stats»), у врагов нет. Формулы
   (`Stats/CharacterStats.h`, R7, R9, R10): `Get(Asc, Stat)` (0 без набора), `Scale` = база × (1 + б/100) (не < 0),
   `Divide` = база / (1 + б/100) (делитель ≥ 0.1), `Cooldown` = база × (1 − б/100), не меньше 20 % базы;
-  `CritChance` (0..1), `CritMultiplier` = 1.5 + б/100, `ArmorReduction` = A / (A + 100).
+  `CritChance` (0..1), `CritMultiplier` = 1.5 + б/100, `ArmorReduction` = A / (A + 100). Числа 0.1, 20 %, 1.5 и 100 —
+  Project Settings → Game → Character Stats, названия и описания проклятий — Curses.
 - **Бонусы предметов** (R8): шаг `FPowerThresholdEffect` = `CharacterEffect` GE + `StatBonuses`
   (`FCharacterStatBonus` {`Stat`, `Value`}, `Describe()` → «Weapon Damage +5%», броня — без «%»). `UPowerEffectsComponent`
   суммирует бонусы всех достигнутых шагов всех предметов инвентаря в один `UStatBonusEffect` (SetByCaller на
@@ -319,4 +320,4 @@
 - [ ] Экран листа персонажа.
 
 ---
-_Сверено с кодом: 2026-12-04 (направление броска гранаты)_
+_Сверено с кодом: 2026-12-04 (направление броска гранаты), 2026-12-23 (где лежат числа)_

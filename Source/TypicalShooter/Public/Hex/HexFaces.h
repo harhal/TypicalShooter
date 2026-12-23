@@ -16,11 +16,12 @@ enum class EHexFace : uint8
 	Left,
 	TopLeft,
 	TopRight,
+	Count UMETA(Hidden),
 };
 
 namespace HexFaces
 {
-	constexpr int32 Num = 6;
+	constexpr int32 Num = static_cast<int32>(EHexFace::Count);
 	constexpr int32 AllFaces = (1 << Num) - 1;
 
 	inline EHexFace FromIndex(const int32 Index) { return static_cast<EHexFace>(((Index % Num) + Num) % Num); }

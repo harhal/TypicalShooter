@@ -42,7 +42,7 @@ struct TYPICALSHOOTER_API FRadialDamageExplosion : public FGrenadeExplosion
 
 	/** Share of the damage a target at the very edge of the radius takes; 1 = no falloff. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Explosion", meta = (ClampMin = 0, ClampMax = 1))
-	float EdgeDamageShare = 0.25f;
+	float EdgeDamageShare = 0.f;
 
 	virtual void Explode(const FGrenadeExplosionContext& Context) const override;
 
@@ -60,14 +60,14 @@ struct TYPICALSHOOTER_API FGrenadeParams
 
 	/** Launch speed along the aim, cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grenade", meta = (ClampMin = 0, Units = "cm/s"))
-	float ThrowSpeed = 1500.f;
+	float ThrowSpeed = 0.f;
 
 	/** Time from the throw to the explosion, seconds. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grenade", meta = (ClampMin = 0, Units = "s"))
-	float FuseTime = 1.5f;
+	float FuseTime = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grenade", meta = (ClampMin = 0, Units = "cm"))
-	float Radius = 400.f;
+	float Radius = 0.f;
 
 	/** Explosion damage by type, before falloff. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grenade")
@@ -85,11 +85,11 @@ struct TYPICALSHOOTER_API FGrenadeParams
 	int32 ThrowsPerSeries = 1;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Throw", meta = (ClampMin = 0, Units = "s"))
-	float ThrowInterval = 0.2f;
+	float ThrowInterval = 0.f;
 
 	/** Time after the series before the next one, seconds (R16). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Throw", meta = (ClampMin = 0, Units = "s"))
-	float Cooldown = 6.f;
+	float Cooldown = 0.f;
 
 	/** Time from the first throw to the end of the series. */
 	float GetSeriesDuration() const { return FMath::Max(ThrowsPerSeries - 1, 0) * ThrowInterval; }

@@ -8,7 +8,6 @@
 UCameraStateEffectsComponent::UCameraStateEffectsComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
-	StateEffects.Add(MovementTags::Movement_State_Sprinting, { 8.f });
 }
 
 float UCameraStateEffectsComponent::TargetFieldOfView(const float BaseFieldOfView, const TMap<FGameplayTag, FCameraStateEffect>& Effects,

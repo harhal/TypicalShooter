@@ -6,7 +6,6 @@
 
 UTSCharacterMovementComponent::UTSCharacterMovementComponent()
 {
-	StateModifiers.Add(MovementTags::Movement_State_Sprinting, { 1.5f, 1.f });
 }
 
 void UTSCharacterMovementComponent::SetStateRequested(const FGameplayTag State, const bool bRequested)

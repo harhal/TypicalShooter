@@ -12,6 +12,7 @@
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/PowerGridTestFixture.h"
+#include "Tests/ReceiverTestParams.h"
 #include "Tests/TestEnemies.h"
 
 namespace BalanceLabKillTimeTest
@@ -175,7 +176,7 @@ bool FBalanceLabKillTimeGrenadesTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
 	const FBalanceEnemy Predicted = BalanceEnemies::Resolve(ATestEnemy::StaticClass(), 1);
-	FGrenadeParams Grenade;
+	FGrenadeParams Grenade = ReceiverTestParams::Grenade();
 	Grenade.Damage = FShotDamage();
 	TestFalse(TEXT("No damage never kills"), BalanceKill::GetGrenades(Grenade, {}, Predicted).IsSet());
 	Grenade.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 25.f);

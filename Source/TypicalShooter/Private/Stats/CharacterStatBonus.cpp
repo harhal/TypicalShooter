@@ -1,17 +1,13 @@
 #include "Stats/CharacterStatBonus.h"
 
-#define LOCTEXT_NAMESPACE "CharacterStatBonus"
+#include "Stats/CharacterStatSettings.h"
 
 FText FCharacterStatBonus::Describe() const
 {
-	const FText Name = StaticEnum<ECharacterStat>()->GetDisplayNameTextByValue(static_cast<int64>(Stat));
-	const FText Sign = Value >= 0.f ? FText::FromString(TEXT("+")) : FText::GetEmpty();
+	const UCharacterStatSettings& Settings = *GetDefault<UCharacterStatSettings>();
 	FNumberFormattingOptions Options;
+	Options.AlwaysSign = true;
 	Options.MaximumFractionalDigits = 1;
-	const FText Number = FText::AsNumber(Value, &Options);
-	return Stat == ECharacterStat::Armor
-		? FText::Format(LOCTEXT("Points", "{0} {1}{2}"), Name, Sign, Number)
-		: FText::Format(LOCTEXT("Percent", "{0} {1}{2}%"), Name, Sign, Number);
+	return FText::Format(Stat == ECharacterStat::Armor ? Settings.PointsFormat : Settings.PercentFormat,
+		StaticEnum<ECharacterStat>()->GetDisplayNameTextByValue(static_cast<int64>(Stat)), FText::AsNumber(Value, &Options));
 }
-
-#undef LOCTEXT_NAMESPACE

@@ -1,15 +1,17 @@
 #include "Stats/CharacterStats.h"
 
 #include "AbilitySystemComponent.h"
+#include "Math/UnitConversion.h"
+#include "Stats/CharacterStatSettings.h"
 
 namespace CharacterStats
 {
 	namespace Private
 	{
-		constexpr float MinCooldownShare = 0.2f;
-		constexpr float BaseCritMultiplier = 1.5f;
-		/** Smallest divisor of Divide: a bonus of -90 % or worse slows ten times at most. */
-		constexpr float MinDivisor = 0.1f;
+		const UCharacterStatSettings& Settings() { return *GetDefault<UCharacterStatSettings>(); }
+
+		/** 25 % -> 0.25. */
+		float ToShare(const float Percent) { return FUnitConversion::Convert(Percent, EUnit::Percentage, EUnit::Multiplier); }
 	}
 
 	float Get(const UAbilitySystemComponent& Asc, const ECharacterStat Stat)
@@ -31,32 +33,32 @@ namespace CharacterStats
 
 	float Scale(const float Base, const float BonusPercent)
 	{
-		return Base * FMath::Max(1.f + BonusPercent / 100.f, 0.f);
+		return Base * FMath::Max(1.f + Private::ToShare(BonusPercent), 0.f);
 	}
 
 	float Divide(const float Base, const float BonusPercent)
 	{
-		return Base / FMath::Max(1.f + BonusPercent / 100.f, Private::MinDivisor);
+		return Base / FMath::Max(1.f + Private::ToShare(BonusPercent), Private::Settings().MinDivisor);
 	}
 
 	float Cooldown(const float Base, const float BonusPercent)
 	{
-		return FMath::Max(Base * (1.f - BonusPercent / 100.f), Base * Private::MinCooldownShare);
+		return Base * FMath::Max(1.f - Private::ToShare(BonusPercent), Private::Settings().MinCooldownShare);
 	}
 
 	float CritChance(const float ChancePercent)
 	{
-		return FMath::Clamp(ChancePercent / 100.f, 0.f, 1.f);
+		return FMath::Clamp(Private::ToShare(ChancePercent), 0.f, 1.f);
 	}
 
 	float CritMultiplier(const float CritDamagePercent)
 	{
-		return Private::BaseCritMultiplier + CritDamagePercent / 100.f;
+		return Private::Settings().BaseCritMultiplier + Private::ToShare(CritDamagePercent);
 	}
 
 	float ArmorReduction(const float Armor)
 	{
-		return Armor > 0.f ? Armor / (Armor + 100.f) : 0.f;
+		return Armor > 0.f ? Armor / (Armor + Private::Settings().HalfDamageArmor) : 0.f;
 	}
 }
 

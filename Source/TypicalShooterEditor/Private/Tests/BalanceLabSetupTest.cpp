@@ -13,6 +13,7 @@
 #include "Shooting/ShootingTags.h"
 #include "Shooting/WeaponStats.h"
 #include "Tests/PowerGridTestFixture.h"
+#include "Tests/ReceiverTestParams.h"
 
 namespace BalanceLabSetupTest
 {
@@ -36,6 +37,8 @@ namespace BalanceLabSetupTest
 			{ { EAttackAttribute::DamagePhysical, 10.f }, { EAttackAttribute::BurstInterval, 0.12f } }, Type);
 		Power(Item.Manifest).Receiver.RequiredPower = RequiredPower;
 		Power(Item.Manifest).Receiver.MagazineSize = 30;
+		Power(Item.Manifest).Receiver.Shield = ReceiverTestParams::Shield();
+		Power(Item.Manifest).Receiver.Grenade = ReceiverTestParams::Grenade();
 		Item.Location = ReceiverSlots::GetLocation(Slot);
 		return Item;
 	}
@@ -111,7 +114,7 @@ namespace BalanceLabSetupTest
 		}
 		if (Stats.Shield.IsSet())
 		{
-			const FShieldSnapshot Expected = FShieldSnapshot::Make(FShieldParams(), *Holder.Asc);
+			const FShieldSnapshot Expected = FShieldSnapshot::Make(ReceiverTestParams::Shield(), *Holder.Asc);
 			Test.TestEqual(*Label(TEXT("shield capacity")), Stats.Shield->Capacity, Expected.Capacity, 0.001f);
 			Test.TestEqual(*Label(TEXT("shield cooldown")), Stats.Shield->Cooldown, Expected.Cooldown, 0.001f);
 		}

@@ -34,7 +34,7 @@ public:
 
 	/** Interpolation speed of the blend (FMath::FInterpTo). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Camera", meta = (ClampMin = "0.1"))
-	float BlendSpeed = 8.f;
+	float BlendSpeed = 0.f;
 
 	/** Off: the camera stays at its base values (motion comfort setting). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
@@ -50,5 +50,5 @@ protected:
 
 private:
 	TWeakObjectPtr<UCameraComponent> Camera;
-	float BaseFieldOfView = 90.f;
+	float BaseFieldOfView = 0.f;
 };

@@ -53,8 +53,6 @@ bool FLocomotionStateModifiersTest::RunTest(const FString& Parameters)
 	Movement->SetStateActive(Sprinting, true);
 	TestEqual(TEXT("A state without modifiers changes nothing"), Movement->GetMaxSpeed(), 600.f);
 
-	TestTrue(TEXT("Sprinting has default modifiers"),
-		GetDefault<UTSCharacterMovementComponent>()->StateModifiers.Contains(MovementTags::Movement_State_Sprinting));
 	return true;
 }
 

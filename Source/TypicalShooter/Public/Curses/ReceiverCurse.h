@@ -70,15 +70,15 @@ struct TYPICALSHOOTER_API FKnockbackCurse : public FReceiverCurse
 
 	/** Horizontal speed given to the pushed, cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Curse", meta = (ClampMin = 0, Units = "cm/s"))
-	float Speed = 900.f;
+	float Speed = 0.f;
 
 	/** Upward speed added so the pushed leave the ground, cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Curse", meta = (ClampMin = 0, Units = "cm/s"))
-	float Lift = 250.f;
+	float Lift = 0.f;
 
 	/** A shield block pushes pawns within this radius around the owner, cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Curse", meta = (ClampMin = 0, Units = "cm"))
-	float ShieldRadius = 400.f;
+	float ShieldRadius = 0.f;
 
 	virtual void OnProjectileHit(const FCurseHit& Hit) const override;
 	virtual void OnExplosionHit(const FCurseHit& Hit) const override;
