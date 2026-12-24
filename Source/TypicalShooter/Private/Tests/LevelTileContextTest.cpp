@@ -61,7 +61,6 @@ bool FLevelTileContextTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Theme material supplied"), !Context.ThemeMaterial.IsNull());
 	TestTrue(TEXT("Role material override supplied"), !Context.MaterialOverride.IsNull());
 	TestTrue(TEXT("Position correction changes the deterministic seed"), Context.Seed != WallActor->GetTileContext().Seed);
-	TestNotNull(TEXT("Editable bounds preview exists"), FloorActor->BoundsPreview.Get());
 	return true;
 }
 

@@ -6,6 +6,7 @@
 
 #include "Editor.h"
 #include "Tests/CoreTestContent.h"
+#include "Tests/LevelTileTestPieces.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelTileEditor/LevelCoreCellsEdit.h"
@@ -73,6 +74,23 @@ bool FLevelTileEditorCoreCellsTest::RunTest(const FString& Parameters)
 
 	FCoreUObjectDelegates::OnObjectPropertyChanged.Remove(Handle);
 	Discard(Core);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorCoreCellsChildrenTest, "TypicalShooter.LevelTileEditor.CoreCellsChildren",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FLevelTileEditorCoreCellsChildrenTest::RunTest(const FString& Parameters)
+{
+	ALevelTileTestFreeCellsCore* Parent = GetMutableDefault<ALevelTileTestFreeCellsCore>();
+	const TArray<FLevelTileCell> Own = Parent->Cells;
+	const ALevelTileTestFreeCellsCore* Same = NewObject<ALevelTileTestFreeCellsCore>();
+	ALevelTileTestFreeCellsCore* Changed = NewObject<ALevelTileTestFreeCellsCore>();
+	Changed->Cells.Pop();
+	TestTrue(TEXT("A cell of the class is painted"), LevelCoreCellsEdit::Paint(*Parent, FHhAxialCoord(0, 2), ELevelTileCellRole::Free));
+	TestEqual(TEXT("What had the class's cells follows it"), Same->Cells.Num(), Own.Num() + 1);
+	TestEqual(TEXT("What had its own keeps them"), Changed->Cells.Num(), Own.Num() - 1);
+	Parent->Cells = Own;
 	return true;
 }
 

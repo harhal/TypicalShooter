@@ -108,7 +108,7 @@
   зерна, никого — пусто; классы при этом не загружаются; `MakePieceSeed(сид уровня, индекс куска)` — одинаково на сервере и клиентах.
   `LevelRoomPiecePrefabs::GetPrefab(набор, кусок, сид)` — префаб выбранного тайла; нет тайла — пусто,
   кусок не ставится.
-- `ALevelTileActor` в редакторе показывает коробку границ роли (`BoundsPreview`); при сборке `SetTileContext(FLevelTileContext)` — роль,
+- `ALevelTileActor` в окне своего блюпринта показан с линиями роли и проблемами ([TileActor](TileActor.md)); при сборке `SetTileContext(FLevelTileContext)` — роль,
   вариант места, соседи, номер уровня, сид, материал темы, цвета, оверрайд стиля; актёр отвечает в `HandleTileContext`
   (C++: серые стена / пол перестраиваются в перила / решётку) и `OnTileContextApplied` (BP).
 - Спавн кусков `FLevelPieceSpawner` ([LevelPieceSpawner.h](../../Source/TypicalShooter/Public/LevelGen/Rooms/LevelPieceSpawner.h)):
@@ -155,7 +155,7 @@
 
 ## Настройка контента
 - Окна редактора: двойной клик по набору / теме в Content Browser (что видно — см. выше); двойной клик по тайлу в списке
-  набора открывает его блюпринт.
+  набора открывает его блюпринт с тем же превью, вкладками Issues и Cells.
 - Новый тайл — блюпринт-наследник похожего тайла (или `LevelTileActor` / `LevelCoreTileActor` / `LevelStructureTileActor`),
   `Role` в Class Defaults, затем запись в группе этой роли набора (Data Asset → `LevelTileSet`). Набор указывается в стиле комнаты (`TileSet`),
   стили — в биоме ([BiomeSettings](BiomeSettings.md)). Шаблонный набор: Project Settings → Game → Level Generation →

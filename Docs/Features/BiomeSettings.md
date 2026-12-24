@@ -109,8 +109,8 @@
   только по роли; `ALevelRailing` / `ALevelGrate` и `DA_Tile_Grate` удалены, редиректы классов на серые стену / пол —
   тесты: `TypicalShooter.LevelTiles.PrefabVariants`, `BiomePrefab`, `LevelRooms.Build.Vertical`, `Grate.Collision`). Генерация Decor/CornerDecor удалена;
   puzzle-slot сбор ищет слоты на любом размещённом тайле, укрытии и ядре. Стеновые ниши и отдельные нишевые пропсы удалены.
-- [x] T3. Специальный актёр префаба тайла (`ALevelTileActor`) и редакторский предпросмотр границ (`BoundsPreview`,
-  `PreviewBoundsExtent`) — тест: `TypicalShooter.LevelTiles.TileContext`.
+- [x] T3. Специальный актёр префаба тайла (`ALevelTileActor`) и редакторский предпросмотр границ (коробка; с 2026-12-24 — линии,
+  [TileActor](TileActor.md)) — тест: `TypicalShooter.LevelTiles.TileContext`.
 - [x] T4. Контекст генерации тайла (`FLevelTileContext`): тема, оверрайды, соседи и seed от уровня/позиции,
   `OnTileContextApplied` / `HandleTileContext` — тест: `TypicalShooter.LevelTiles.TileContext`.
 - [x] T5. Роль `Exit` в лифтовых наборах: сборщик ставит выход из набора стиля лифта; у трущоб

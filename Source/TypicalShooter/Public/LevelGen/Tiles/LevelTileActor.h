@@ -8,7 +8,6 @@
 #include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelTileActor.generated.h"
 
-class UBoxComponent;
 class UMaterialInterface;
 
 /** What the place asks of a tile beyond its role: the prefab adapts itself to it (BiomeSettings T2b). */
@@ -83,12 +82,6 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, AssetRegistrySearchable, Category = "Tile", meta = (DisplayName = "Role"))
 	ELevelTileRole TileRole = ELevelTileRole::Floor;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tile|Bounds", meta = (ClampMin = "1"))
-	FVector PreviewBoundsExtent = FVector::OneVector;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Tile|Bounds")
-	TObjectPtr<UBoxComponent> BoundsPreview;
-
 	UFUNCTION(BlueprintCallable, Category = "Tile")
 	void SetTileContext(const FLevelTileContext& Context);
 
@@ -99,6 +92,10 @@ public:
 	void OnTileContextApplied(const FLevelTileContext& Context);
 
 #if WITH_EDITOR
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnConstructed, const ALevelTileActor&);
+	/** Any tile actor was built again: spawned, compiled, moved in an editor (its blueprint's window draws around it, TileActor R7). */
+	static FOnConstructed& OnConstructed();
+
 	/** Of a tile's class (its blueprint's validation): LevelTileValidation::CheckInWorld in a preview world (LevelTiles R6). */
 	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
 #endif

@@ -1,6 +1,6 @@
 #include "LevelGen/Tiles/LevelTileActor.h"
 
-#include "Components/BoxComponent.h"
+#include "Components/SceneComponent.h"
 #include "LevelGen/Tiles/LevelTileVariantComponent.h"
 
 #if WITH_EDITOR
@@ -12,21 +12,15 @@ ALevelTileActor::ALevelTileActor()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	BoundsPreview = CreateDefaultSubobject<UBoxComponent>(TEXT("TileBoundsPreview"));
-	BoundsPreview->SetupAttachment(RootComponent);
-	BoundsPreview->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	BoundsPreview->SetHiddenInGame(true);
-	BoundsPreview->SetIsVisualizationComponent(true);
 }
 
 void ALevelTileActor::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
-	if (BoundsPreview)
-	{
-		BoundsPreview->SetBoxExtent(PreviewBoundsExtent);
-	}
 	ULevelTileVariantComponent::Show(*this, TileContext.Variant);
+#if WITH_EDITOR
+	OnConstructed().Broadcast(*this);
+#endif
 }
 
 void ALevelTileActor::SetTileContext(const FLevelTileContext& Context)
@@ -38,6 +32,12 @@ void ALevelTileActor::SetTileContext(const FLevelTileContext& Context)
 }
 
 #if WITH_EDITOR
+ALevelTileActor::FOnConstructed& ALevelTileActor::OnConstructed()
+{
+	static FOnConstructed Event;
+	return Event;
+}
+
 EDataValidationResult ALevelTileActor::IsDataValid(FDataValidationContext& Context) const
 {
 	const EDataValidationResult Result = Super::IsDataValid(Context);
