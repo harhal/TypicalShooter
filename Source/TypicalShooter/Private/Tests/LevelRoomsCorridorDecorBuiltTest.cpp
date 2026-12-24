@@ -59,6 +59,11 @@ bool FLevelRoomsCorridorDecorBuiltTest::RunTest(const FString& Parameters)
 		Chamfers += Piece.Kind == ELevelRoomPieceKind::Chamfer ? Piece.Layers : 0;
 	}
 	TestEqual(TEXT("Chamfer tiles directly form each cut corner, a prefab per layer"), Count(World, ChamferTestContent::GetPlain()), Chamfers);
+	for (TActorIterator<AActor> It(&World, ChamferTestContent::GetPlain()); It; ++It)
+	{
+		// Every prefab stands in its own scale (ChamferKinds R9).
+		TestTrue(It->GetName() + TEXT(" is not scaled"), It->GetActorScale3D().Equals(FVector::OneVector));
+	}
 	return true;
 }
 

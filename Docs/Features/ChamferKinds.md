@@ -1,6 +1,6 @@
 # Скосы по видам: префабы без масштаба
 
-**Статус:** 🟢 готово (ветка `feature/chamfer-unscaled`), ждёт слияния.
+**Статус:** 🟢 готово.
 
 ## Что это
 Сейчас префаб скоса один (100 см × один слой), а сборщик растягивает его по длине скоса и по числу слоёв
@@ -43,13 +43,13 @@
   `[CoreRedirects]` — тесты: `LevelTiles.RoleOfPiece`, `LevelTiles.StyleRoles`. Контент этой итерации: во всех 78 наборах
   добавлены тайлы `…_ChamferHalf` и `…_ChamferHalfNiche`, превью в `Lvl_TileWorkshop`
 - [x] 3. `GetChamferTransform` без масштаба; `FLevelPieceSpawner` ставит стопку по слоям; контент: все 144 префаба
-  `BP_*_Chamfer*` растянуты руками под длину вида (стена 8,52 × 100 см у угла, 6,51 × 100 см у полускоса), для полускоса
+  `BP_*_Chamfer*` растянуты разовым скриптом через Unreal MCP под длину вида (стена 8,52 × 100 см у угла, 6,51 × 100 см у полускоса), для полускоса
   свои `BP_*_ChamferHalf` / `BP_*_ChamferHalfNiche` — тесты: `LevelRooms.Chamfers`, `LevelRooms.Build.*`, `LevelTiles.ChamferContent`
 - [x] 4. Габарит роли по длине вида (`LevelCorridorOutline::GetLength`), `ChamferPrefabLength` удалена — тест:
   `LevelTiles.EnvelopeFaces`, `LevelRooms.ChamferKinds`
 - [x] 5. Предпросмотр: скос роли своего вида — тест: `LevelTiles.PreviewPiece`, `LevelTiles.TilePreview`
 - [x] 6. Ниши без компенсации масштаба: `FLevelTilePrefabContext::StackLayers`, ниша только у одиночного слоя —
-  тесты: `PuzzleSlots.ChamferNichePlain`, `PuzzleSlots.ChamferNiches`
+  тесты: `PuzzleSlots.ChamferNichePlain`, `PuzzleSlots.ChamferNiches`; масштаб на собранном уровне (R9) — `LevelRooms.CorridorDecorBuilt`
 - [x] 7. Доки (`LevelStructures`, `LevelTiles`, `ChamferKinds`)
 
 ## Тесты
@@ -57,7 +57,7 @@
 
 ## Открытые задачи
 - [ ] Форма полускоса: `BP_*_ChamferHalf` сделаны копиями угловых, растянутыми под 6,11 м; при желании править вид руками.
-- [ ] Нет тайла `ChamferHalf` в наборе — ошибка валидации (R6, решено по умолчанию, вопрос пользователю не задавался).
+- [ ] Нет тайла `ChamferHalf` в наборе — ошибка валидации (R6, решено по умолчанию, ответа пользователя не было).
 
 ---
 _Сверено с кодом: 2026-12-24_
