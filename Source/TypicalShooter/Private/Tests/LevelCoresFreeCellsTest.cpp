@@ -36,6 +36,10 @@ bool FLevelCoresFreeCellsTest::RunTest(const FString& Parameters)
 
 		for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())
 		{
+			if (Builder->GetLayout().Blocks[Placement.Block].Kind == ELevelRoomKind::Shop)
+			{
+				continue;
+			}
 			++Placed;
 			const TArray<FLevelCell> Taken = Placement.GetTakenCells();
 			TestEqual(TEXT("The core takes its Solid cell alone"), Taken.Num(), 1);

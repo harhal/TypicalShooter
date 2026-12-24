@@ -57,7 +57,7 @@
 - [x] 7. Подиум и люк: новые общие родители `BP_GreyRoom_RewardPodium` и `BP_GreyRoom_SpawnHatch`, на них переведены 54 подиума и
   48 люков стилей — тесты: `TypicalShooter.LevelTiles.RewardPointContent`, `.SpawnPointContent`
   (карта `Lvl_TileWorkshop` пересохранена: превью держат в ней экземпляры префабов; так же после п. 8, 9, 12–15)
-- [x] 8. Ядра магазина и комнаты с наградой: `BP_GreyRoom_Core_Counter`, `_Safe`, `_Pedestal`, части и точки прежние —
+- [x] 8. Ядра магазина и комнаты с наградой: `BP_GreyRoom_Core_Counter` (теперь `BP_GreyRoom_Shop_Counter`), `_Safe`, `_Pedestal`, части и точки прежние —
   тест: `TypicalShooter.LevelTiles.RoomCoreContent`
 - [x] 9. Ядра арен: `BP_GreyRoom_Core_Conference`, `_Ritual`, `_Accounting`, точки, слоты и лампы прежние — тест:
   `TypicalShooter.LevelTiles.ArenaCoreContent`

@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: room cores (LevelGenerationRules B2, B5) — the Core entries of each room style's tile set, placed by
+// ALevelRoomsBuilder: room cores (LevelGenerationRules B2, B5) — the Core (a shop's Shop) entries of each room style's tile set, placed by
 // the level seed on every machine after the styles are picked, spawned with the pieces; their cells are taken (TileOccupancy).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -37,7 +37,7 @@ void ALevelRoomsBuilder::PlaceCores()
 	CorePlacements = LevelRoomCores::Place(Layout, Found, Candidates, Rooms.Cores, CoreSeed);
 	for (const FLevelCorePlacement& Placement : CorePlacements)
 	{
-		Occupancy.Claim(Placement.GetTakenCells(), ELevelTileRole::Core);
+		Occupancy.Claim(Placement.GetTakenCells(), LevelRoomCores::GetTileRole(Layout.Blocks[Placement.Block].Kind));
 		Occupancy.MarkBlocked(Placement.GetBlockingCells(), false);
 		Occupancy.MarkBlocked(Placement.GetCellsOf([](const ELevelTileCellRole CellRole) { return CellRole == ELevelTileCellRole::Cover; }), true);
 	}

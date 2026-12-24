@@ -8,6 +8,7 @@
 #include "LevelGen/Rooms/LevelShopOffer.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/States/TileStateNeeds.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
 #include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -35,6 +36,12 @@ bool FShopOfferSlotObjectsTest::RunTest(const FString& Parameters)
 			const UClass* Class = Offer->Prefab.LoadSynchronous();
 			TestTrue(Name + TEXT(": ... of the offers' class"), Class && Class->IsChildOf<ALevelShopOffer>());
 		}
+		const FLevelTileSetRole* Shops = Set->FindRole(ELevelTileRole::Shop);
+		TestTrue(Name + TEXT(": a tile for the smallest shop, one cell with its door"), Shops && Shops->Entries.ContainsByPredicate([](const FLevelTileSetEntry& Entry)
+		{
+			const ALevelCoreTileActor* Tile = Cast<ALevelCoreTileActor>(Entry.LoadTile());
+			return Entry.IsUsable() && Tile && Tile->Cells.Num() <= 1 && Tile->bAllowsDoorCells;
+		}));
 		for (const TSoftClassPtr<ALevelTileActor>& Tile : Set->GetTiles())
 		{
 			const UClass* Class = Tile.LoadSynchronous();

@@ -95,10 +95,10 @@
 ## Как устроено
 - Тайл — блюпринт-наследник `ALevelTileActor` ([LevelTileActor.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileActor.h),
   [TileActor](TileActor.md)): роль `TileRole` (`ELevelTileRole`: `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `ChamferCorner`,
-  `ChamferHalf`, `Core`, `Structure`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`, `Door`, `ElevatorCab`) — свойство класса; у
+  `ChamferHalf`, `Core`, `Structure`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`, `Door`, `ElevatorCab`, `Shop`) — свойство класса; у
   ролей с поведением класс обязан быть своего рода (`LevelTiles::GetPrefabClass`). Веса и фильтров у тайла нет. Данные ядра и
   структуры — тоже свойства класса: `ALevelCoreTileActor` (клетки с ролями `Cells`, `bAllowsDoorCells`) и
-  `ALevelStructureTileActor` (клетки, части), [CoreEditor](CoreEditor.md); ядра комнаты — записи `Core` набора её стиля.
+  `ALevelStructureTileActor` (клетки, части), [CoreEditor](CoreEditor.md); ядра комнаты — записи `Core` набора её стиля, у магазина — `Shop` (тоже `ALevelCoreTileActor`, +X — его спина, к глухой стене).
 - `ULevelTileSet` ([LevelTileSet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileSet.h)): `Roles` — группы
   `FLevelTileSetRole` {роль, записи `FLevelTileSetEntry` {`TileClass` — мягкая ссылка на класс, вес}}; `LoadTile` — данные тайла (CDO класса); `AddTile`, `FindRole`, `GetTiles`; `SlotObjects` — объекты слотов (триггеры, механизм: `ULevelSlotObject`, не тайлы, BiomeSettings R18);
   `FLevelTileSetRole::GetChance(i)` = вес / сумма годных весов роли (столбец Chance в окне набора).
@@ -128,13 +128,13 @@
 - Габариты роли `LevelTileEnvelope::Get(роль, геометрия)` ([LevelTileEnvelope.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileEnvelope.h)) —
   коробка в собственных координатах префаба, запас — доля тайла `Spare Share` (Level Generation): пол — гекс ± полслоя; `Elevator` (рампа) —
   ячейка, слой вверх; стена / проём — грань, слой; скос — длина вида (+ стыки) по Y, один слой; укрытие — грань; колонна — угол;
-  точки появления / награды, предложение — пол клетки до слоя; объект слота — по четверти тайла вокруг слота (`LevelSlotObjects::CheckInWorld`); `Exit`, `ElevatorCab` — клетка от −полслоя до слоя; `Door` — грань; ядро — по своим клеткам (`GetCore`).
+  точки появления / награды — пол клетки до слоя; объект слота — по четверти тайла вокруг слота (`LevelSlotObjects::CheckInWorld`); `Exit`, `ElevatorCab` — клетка от −полслоя до слоя; `Door` — грань; ядро — по своим клеткам (`GetCore`).
 - `LevelTileValidation` ([LevelTileValidation.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileValidation.h)):
   `Check(тайл, замер?, геометрия)` — класс не для этой роли; с замером: нет геометрии, геометрия вне габаритов, верх пола не на
   Z = 0, пол / рампа не блокирует Pawn, слоты и точки ядра; `CheckSet` — пустые записи, класс не загрузился, роль тайла не та, что у группы; `CheckTheme` — материал темы без
   параметров `Theme.*`; `CheckStyle` — нет набора, нет тайла роли, которую строят комнаты стиля (пол, стена, проём, скос,
   `Elevator`; `Door`; у лифтов `ElevatorCab`, у арен укрытие, колонна, точка появления,
-  у арен и коридоров объекты слотов всех видов, у магазина `ShopOffer`, у арен и комнат наград `RewardPoint`); `CheckBiome` — стили биома, `Exit` только у лифта. `IsDataValid` тайла (замер в
+  у арен и коридоров объекты слотов всех видов, у магазина `ShopOffer` и тайл `Shop` со слотом на каждый товар, у арен и комнат наград `RewardPoint`); `CheckBiome` — стили биома, `Exit` только у лифта. `IsDataValid` тайла (замер в
   `FPreviewScene`), набора, темы, стиля, биома отдают это в Data Validation.
 - Замер `LevelTileMeasure::Measure(world, prefab)`: префаб в начале координат без масштаба, границы зарегистрированных
   примитивов (кроме editor-only), `bBlocksPawn`, слоты триггеров, точки; актор сразу удаляется.

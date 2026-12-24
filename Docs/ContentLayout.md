@@ -3,7 +3,7 @@
 Где лежит каждый ассет в `Content/`. Живой документ: обновляется в конце каждой фичи перед PR, вместе с остальной
 документацией (шаг в `.claude/skills/feature-workflow`). Фича, которая ввела раскладку, — [ContentLayout](Features/ContentLayout.md).
 
-_Сверено с контентом: 2026-12-23_
+_Сверено с контентом: 2026-12-24_
 
 ## Правило
 
@@ -32,7 +32,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `Styles` | `DA_<Вид>Style_` | ассеты стилей комнат |
 | `TileSets` | `DA_TileSet_` | наборы тайлов (стилей и общий `DA_TileSet_GreyRooms`) |
 | `SlotObjects` | `DA_Slot_` | объекты слотов (триггеры, механизмы, предложения магазинов) |
-| `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери) и префабы объектов слотов; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift` |
+| `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери, прилавок магазина `BP_GreyRoom_Shop_Counter`) и префабы объектов слотов; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift` |
 | `Encounters` | `DA_Encounter_` | противники стилей арен |
 | `Biomes` | `DA_Biome_`, `DA_Theme_` | биомы и их темы |
 | `Materials` | `M_`, `MI_`, `MF_` | материал темы `M_LevelTheme`, `MI_LevelTheme_*`, поверхности биомов `MI_<Биом>_Surface` |

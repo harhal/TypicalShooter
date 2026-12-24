@@ -6,6 +6,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "LevelTileTestActors.h"
 #include "LevelGen/Tiles/LevelCoreTileActor.h"
+#include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelTileTestPieces.generated.h"
 
@@ -135,6 +136,53 @@ public:
 		Point->SetupAttachment(RootComponent);
 		Point->SetRelativeLocation(FVector(0.0, 0.0, ALevelTileTestRewardPodium::Height));
 	}
+};
+
+/** A one cell shop tile, stands at doors too; its offers stand in a row, facing its +Y. */
+UCLASS(Abstract, NotBlueprintable, HideDropdown)
+class ALevelTileTestShopBase : public ALevelCoreTileActor
+{
+	GENERATED_BODY()
+
+public:
+	ALevelTileTestShopBase()
+	{
+		TileRole = ELevelTileRole::Shop;
+		bAllowsDoorCells = true;
+	}
+
+	static FTransform GetSlot(const int32 Index) { return FTransform(FRotator(0.0, 90.0, 0.0), FVector(110.0 * Index - 165.0, 0.0, 50.0)); }
+
+protected:
+	void AddSlots(const int32 Count)
+	{
+		for (int32 Index = 0; Index < Count; ++Index)
+		{
+			ULevelSlotComponent* Slot = CreateDefaultSubobject<ULevelSlotComponent>(*FString::Printf(TEXT("Offer%d"), Index));
+			Slot->Kinds = ULevelSlotComponent::MakeKinds({ELevelSlotKind::ShopOffer});
+			Slot->SetupAttachment(RootComponent);
+			Slot->SetRelativeTransform(GetSlot(Index));
+		}
+	}
+};
+
+/** Room for an item, two batteries and a soul. */
+UCLASS(NotBlueprintable, HideDropdown)
+class ALevelTileTestShop : public ALevelTileTestShopBase
+{
+	GENERATED_BODY()
+
+public:
+	ALevelTileTestShop() { AddSlots(4); }
+};
+
+UCLASS(NotBlueprintable, HideDropdown)
+class ALevelTileTestSmallShop : public ALevelTileTestShopBase
+{
+	GENERATED_BODY()
+
+public:
+	ALevelTileTestSmallShop() { AddSlots(2); }
 };
 
 UCLASS(NotBlueprintable, HideDropdown)

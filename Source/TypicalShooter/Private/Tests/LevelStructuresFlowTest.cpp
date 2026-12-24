@@ -119,7 +119,7 @@ namespace LevelStructuresFlowTest
 			{
 				return false;
 			}
-			const FVector Spot = Offer->GetActorLocation() + FVector(150.f, 0.f, 100.f);
+			const FVector Spot = Offer->GetActorLocation() + Offer->GetActorForwardVector() * 150.0 + FVector(0.0, 0.0, 100.0);
 			Player->TeleportTo(Spot, FRotator::ZeroRotator);
 			Look(Spot, Offer->GetActorLocation());
 			for (const FJunkAmount& Amount : Offer->GetPrice())

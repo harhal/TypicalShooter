@@ -112,14 +112,11 @@ struct TYPICALSHOOTER_API FLevelCoreChances
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
 	float SmallArena = 0.f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
-	float Shop = 1.f;
-
 	/** Reward rooms (ELevelRoomKind::RewardRoom). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
 	float RewardRoom = 1.f;
 
-	/** The chance of Kind; 0 for corridors and elevator shafts. */
+	/** The chance of Kind; 0 for corridors and elevator shafts, always 1 for the shop: its tile sells (TileActor R13). */
 	float Get(ELevelRoomKind Kind) const;
 
 	static FLevelCoreChances All(float Chance);

@@ -62,6 +62,29 @@ namespace LevelRoomCoresImpl
 		}
 	}
 
+	bool HasDoorBetween(const FLevelRoomLayout& Layout, const FLevelCell& A, const FLevelCell& B)
+	{
+		return Layout.Doors.ContainsByPredicate([&A, &B](const FLevelDoor& Door)
+		{
+			return (Door.Cell == A && Door.GetOtherCell() == B) || (Door.Cell == B && Door.GetOtherCell() == A);
+		});
+	}
+
+	/** A shop tile's back (its +X) is at a wall with no door in it or beside it: offers face who comes in, the way is free (TileActor R13). */
+	void KeepBackAtWall(const FLevelRoomLayout& Layout, const int32 Block, TArray<FLevelCorePlacement>& Fits)
+	{
+		Fits.RemoveAll([&Layout, Block](const FLevelCorePlacement& Fit)
+		{
+			const ELevelCellDir Back = LevelCells::FromIndex(Fit.Rotation);
+			bool bDoor = false;
+			for (const int32 Side : {-1, 0, 1})
+			{
+				bDoor |= HasDoorBetween(Layout, Fit.Anchor, LevelCells::GetNeighbor(Fit.Anchor, LevelCells::Turn(Back, Side)));
+			}
+			return bDoor || Layout.GetBlockAt(LevelCells::GetNeighbor(Fit.Anchor, Back)) == Block;
+		});
+	}
+
 	TOptional<FLevelCorePlacement> PlaceInBlock(const FLevelRoomLayout& Layout, const int32 Block,
 		const TArray<const ALevelCoreTileActor*>& Cores, TArray<FLevelCoreCandidate> Candidates, const float Chance, FRandomStream& Random)
 	{
@@ -75,6 +98,10 @@ namespace LevelRoomCoresImpl
 			TArray<FLevelCorePlacement> Fits = LevelRoomCores::FindFits(Layout, Block, *Cores[Core]);
 			KeepRoom(Layout, Block, *Cores[Core], Fits);
 			KeepWalkable(Layout, Block, Fits);
+			if (Layout.Blocks[Block].Kind == ELevelRoomKind::Shop)
+			{
+				KeepBackAtWall(Layout, Block, Fits);
+			}
 			if (!Fits.IsEmpty())
 			{
 				FLevelCorePlacement Placement = MoveTemp(Fits[Random.RandRange(0, Fits.Num() - 1)]);
@@ -141,6 +168,11 @@ bool LevelRoomCores::CanHoldCore(const ELevelRoomKind Kind)
 		&& Kind != ELevelRoomKind::BonusElevator;
 }
 
+ELevelTileRole LevelRoomCores::GetTileRole(const ELevelRoomKind Kind)
+{
+	return Kind == ELevelRoomKind::Shop ? ELevelTileRole::Shop : ELevelTileRole::Core;
+}
+
 TArray<TArray<FLevelCoreCandidate>> LevelRoomCores::GatherCandidates(const FLevelRoomLayout& Layout,
 	const TArray<const ULevelTileSet*>& BlockSets, TArray<const ALevelCoreTileActor*>& Cores)
 {
@@ -149,7 +181,7 @@ TArray<TArray<FLevelCoreCandidate>> LevelRoomCores::GatherCandidates(const FLeve
 	for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 	{
 		const ULevelTileSet* Set = BlockSets.IsValidIndex(Block) ? BlockSets[Block] : nullptr;
-		const FLevelTileSetRole* Role = Set && CanHoldCore(Layout.Blocks[Block].Kind) ? Set->FindRole(ELevelTileRole::Core) : nullptr;
+		const FLevelTileSetRole* Role = Set && CanHoldCore(Layout.Blocks[Block].Kind) ? Set->FindRole(GetTileRole(Layout.Blocks[Block].Kind)) : nullptr;
 		for (const FLevelTileSetEntry& Entry : Role ? Role->Entries : TArray<FLevelTileSetEntry>())
 		{
 			if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Entry.LoadTile()))

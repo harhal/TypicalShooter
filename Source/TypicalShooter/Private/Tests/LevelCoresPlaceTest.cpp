@@ -46,8 +46,7 @@ namespace LevelCoresPlaceTest
 			Add({ELevelRoomKind::SmallArena}, {O, FHhAxialCoord(1, 0)}, false);                      // 2: accounting
 			Add({ELevelRoomKind::Shop}, {}, true);                                                    // 3: counter
 			Add({ELevelRoomKind::RewardRoom}, {}, true);                                                  // 4: pedestal
-			// Their classes' reward points (3 offers, 1 reward) spare the room's rewards a tile each (TileOccupancy R4).
-			List[3] = MakeCore({}, true, CoreTestContent::GetPrefab(TEXT("Counter")));
+			// Its class's reward point spares the room's reward a tile (TileOccupancy R4).
 			List[4] = MakeCore({}, true, CoreTestContent::GetPrefab(TEXT("Pedestal")));
 			Add({ELevelRoomKind::BigArena}, {O}, false, 0.f);                                         // 5: weight 0
 			Add({}, {O}, true);                                                                       // 6: every style
@@ -116,6 +115,20 @@ bool FLevelCoresPlaceTest::RunTest(const FString& Parameters)
 			TestFalse(What + TEXT(": one core per room"), Blocks.Contains(Placement.Block));
 			Blocks.Add(Placement.Block);
 			TestTrue(What + TEXT(": a core its style lists"), Cores.IsListedFor(Placement.Core, Block.Kind));
+			if (Block.Kind == ELevelRoomKind::Shop)
+			{
+				const ELevelCellDir Back = LevelCells::FromIndex(Placement.Rotation);
+				TestFalse(What + TEXT(": the shop's tile has its back at a wall"), Block.Cells.Contains(LevelCells::GetNeighbor(Placement.Anchor, Back)));
+				for (const FLevelDoor& Door : Layout.Doors)
+				{
+					const FLevelCell Outside = Door.Cell == Placement.Anchor ? Door.GetOtherCell() : Door.Cell;
+					const bool bHere = Door.Cell == Placement.Anchor || Door.GetOtherCell() == Placement.Anchor;
+					for (const int32 Side : {-1, 0, 1})
+					{
+						TestFalse(What + TEXT(": ... away from the door"), bHere && LevelCells::GetNeighbor(Placement.Anchor, LevelCells::Turn(Back, Side)) == Outside);
+					}
+				}
+			}
 			TestTrue(What + TEXT(": cells = the footprint at its place"), Placement.Cells == Core.GetCells(Placement.Anchor, Placement.Rotation));
 			TestTrue(What + TEXT(": footprint on the room's floor"), Algo::AllOf(Placement.Cells, [&](const FLevelCell& Cell)
 			{
@@ -136,7 +149,7 @@ bool FLevelCoresPlaceTest::RunTest(const FString& Parameters)
 			if (Kind == ELevelRoomKind::Shop || Kind == ELevelRoomKind::RewardRoom)
 			{
 				// A reward the core has no point for keeps a cell for its tile (TileOccupancy R4).
-				const int32 Points = Kind == ELevelRoomKind::Shop ? 3 : 1;
+				const int32 Points = Kind == ELevelRoomKind::Shop ? 0 : 1;
 				const int32 Rewards = Layout.Rewards.FilterByPredicate([&](const FLevelRewardSpot& Spot)
 				{
 					return Spot.Kind != ELevelRewardKind::Elevator && Layout.GetBlockAt(Spot.Cell) == Block;
@@ -154,8 +167,8 @@ bool FLevelCoresPlaceTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("Seed %d: same pick again"), Seed), Again.Num() == Placements.Num()
 			&& Algo::AllOf(Placements, [&Again](const FLevelCorePlacement& P) { return Again.ContainsByPredicate([&P](const FLevelCorePlacement& A)
 				{ return A.Block == P.Block && A.Core == P.Core && A.Anchor == P.Anchor && A.Rotation == P.Rotation; }); }));
-		TestTrue(FString::Printf(TEXT("Seed %d: chance 0 = no cores"), Seed),
-			Cores.Place(Layout, 0.f, Seed).IsEmpty());
+		TestTrue(FString::Printf(TEXT("Seed %d: chance 0 = no cores but the shop's tile"), Seed),
+			Algo::AllOf(Cores.Place(Layout, 0.f, Seed), [&Layout](const FLevelCorePlacement& P) { return Layout.Blocks[P.Block].Kind == ELevelRoomKind::Shop; }));
 	}
 	TestTrue(FString::Printf(TEXT("Most rooms get a core at chance 1 (%d of %d)"), Placed, Rooms), Placed * 4 >= Rooms * 3);
 	for (const int32 Core : {0, 1, 2, 3, 4, 6})

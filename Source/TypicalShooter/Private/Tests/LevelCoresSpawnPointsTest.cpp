@@ -94,6 +94,10 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 		int32 Checked = 0;
 		for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())
 		{
+			if (Builder->GetLayout().Blocks[Placement.Block].Kind == ELevelRoomKind::Shop)
+			{
+				continue;
+			}
 			const TArray<FTransform> Points = Builder->GetSpawnPoints(Placement.Block);
 			TestTrue(TEXT("The core's point is among its block's"), Points.ContainsByPredicate([&](const FTransform& Point)
 			{

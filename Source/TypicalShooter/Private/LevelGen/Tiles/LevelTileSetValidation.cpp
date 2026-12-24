@@ -14,6 +14,7 @@
 
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/TileStateNeeds.h"
+#include "LevelGen/Tiles/LevelSlots.h"
 #include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileComponents.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
@@ -105,6 +106,42 @@ namespace LevelTileSetValidationPrivate
 		}
 	}
 
+	/** Reward rooms hang off arenas and corridors: both host puzzles and mechanisms; offers stand in shops only. */
+	void CheckSlotObjects(const ULevelRoomStyle& Style, TArray<FLevelTileIssue>& Issues)
+	{
+		for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
+		{
+			const bool bUsed = Kind == ELevelSlotKind::ShopOffer ? Style.IsA<ULevelShopStyle>() : Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>();
+			const int32 States = TileStateNeeds::ForSlotObject(Kind);
+			if (bUsed && LevelSlotObjects::HasObject(*Style.TileSet, Kind) && !LevelSlotObjects::HasObject(*Style.TileSet, Kind, States))
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no %s slot object in %s supports the states %s; its slots stay empty."),
+					*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName(), *TileStateNeeds::Describe(States))});
+			}
+			if (bUsed && !LevelSlotObjects::HasObject(*Style.TileSet, Kind))
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no usable %s slot object in %s; its slots stay empty."),
+					*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName())});
+			}
+		}
+	}
+
+	/** Every shop tile has a slot for each of the goods (TileActor R14). */
+	void CheckShopTiles(const ULevelShopStyle& Shop, TArray<FLevelTileIssue>& Issues)
+	{
+		const FLevelTileSetRole* Group = Shop.TileSet->FindRole(ELevelTileRole::Shop);
+		for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
+		{
+			const UClass* Tile = Entry.TileClass.LoadSynchronous();
+			const int32 Slots = Tile ? LevelSlots::Collect(Tile).FilterByPredicate([](const FLevelTileSlot& Slot) { return Slot.Accepts(ELevelSlotKind::ShopOffer); }).Num() : 0;
+			if (Tile && Slots < Shop.GetOfferCount())
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: %s has %d ShopOffer slots for %d goods; the rest is not sold."),
+					*Shop.GetName(), *Tile->GetName(), Slots, Shop.GetOfferCount())});
+			}
+		}
+	}
+
 	/** Colour parameters the theme sets. */
 	TArray<FName> GetSetColors(const FLevelThemeColors& Theme)
 	{
@@ -166,22 +203,12 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	{
 		Roles.Add(ELevelTileRole::ElevatorCab);
 	}
-	// Reward rooms hang off arenas and corridors: both host puzzles and mechanisms; offers stand in shops only.
 	TArray<FLevelTileIssue> Issues;
-	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
+	CheckSlotObjects(Style, Issues);
+	if (const ULevelShopStyle* Shop = Cast<ULevelShopStyle>(&Style))
 	{
-		const bool bUsed = Kind == ELevelSlotKind::ShopOffer ? Style.IsA<ULevelShopStyle>() : Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>();
-		const int32 States = TileStateNeeds::ForSlotObject(Kind);
-		if (bUsed && LevelSlotObjects::HasObject(*Style.TileSet, Kind) && !LevelSlotObjects::HasObject(*Style.TileSet, Kind, States))
-		{
-			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no %s slot object in %s supports the states %s; its slots stay empty."),
-				*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName(), *TileStateNeeds::Describe(States))});
-		}
-		if (bUsed && !LevelSlotObjects::HasObject(*Style.TileSet, Kind))
-		{
-			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no usable %s slot object in %s; its slots stay empty."),
-				*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName())});
-		}
+		Roles.Add(ELevelTileRole::Shop);
+		CheckShopTiles(*Shop, Issues);
 	}
 	if (Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>())
 	{
@@ -280,12 +307,10 @@ EDataValidationResult ULevelTheme::IsDataValid(FDataValidationContext& Context) 
 TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome)
 {
 	TArray<FLevelTileIssue> Issues;
-	for (const ULevelRoomStyle* Style : {static_cast<const ULevelRoomStyle*>(Biome.Rooms.ShopStyle.Get()), Biome.Rooms.RewardRoomStyle.Get()})
+	const ULevelRoomStyle* RewardRoom = Biome.Rooms.RewardRoomStyle.Get();
+	if (RewardRoom && RewardRoom->TileSet)
 	{
-		if (Style && Style->TileSet)
-		{
-			Issues.Append(LevelCoreValidation::CheckRewardCores(*Style->TileSet));
-		}
+		Issues.Append(LevelCoreValidation::CheckRewardCores(*RewardRoom->TileSet));
 	}
 	// Exits are tiles of the elevator style only (BiomeSettings T5), and the only way out of a level.
 	const ULevelRoomStyle* Elevator = Biome.Rooms.ElevatorStyle.Get();

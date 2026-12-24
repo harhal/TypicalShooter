@@ -48,7 +48,7 @@ namespace LevelBiomeTest
 	{
 		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
 			ELevelTileRole::Pillar, ELevelTileRole::ChamferCorner, ELevelTileRole::ChamferHalf, ELevelTileRole::SpawnPoint, ELevelTileRole::Door,
-			ELevelTileRole::ElevatorCab, ELevelTileRole::RewardPoint};
+			ELevelTileRole::ElevatorCab, ELevelTileRole::RewardPoint, ELevelTileRole::Shop};
 	}
 
 	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a plain piece. */
@@ -61,6 +61,10 @@ namespace LevelBiomeTest
 		if (Role == ELevelTileRole::RewardPoint)
 		{
 			return TSoftClassPtr<ALevelTileActor>(ALevelTileTestRewardPodium::StaticClass());
+		}
+		if (Role == ELevelTileRole::Shop)
+		{
+			return TSoftClassPtr<ALevelTileActor>(ALevelTileTestShop::StaticClass());
 		}
 		if (LevelTiles::GetPrefabClass(Role) == ALevelTileActor::StaticClass())
 		{

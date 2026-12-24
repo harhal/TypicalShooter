@@ -138,7 +138,7 @@ TArray<FLevelTileIssue> LevelCoreValidation::CheckRewardCores(const ULevelTileSe
 		if (Core && LevelTilePoints::Collect(Core).Rewards.IsEmpty())
 		{
 			LevelCoreValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(
-				TEXT("%s: a shop / reward room core needs a reward point: offers and rewards stand there."), *Core->GetName()));
+				TEXT("%s: a reward room core needs a reward point: rewards stand there."), *Core->GetName()));
 		}
 	}
 	return Issues;

@@ -93,6 +93,13 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	Shop->TileSet = Set;
 	TestTrue(TEXT("A shop needs offers"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("ShopOffer slot object")));
 	TestFalse(TEXT("... and no puzzle triggers"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("Target slot object")));
+	TestTrue(TEXT("... and a tile to stand in"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("Shop tile")));
+	Set->AddTile(ELevelTileRole::Shop, ALevelTileTestSmallShop::StaticClass());
+	Shop->BatteryOffers = 1;
+	Shop->bSoulOffer = true;
+	TestTrue(TEXT("... with a slot for each of the goods"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("2 ShopOffer slots for 3 goods")));
+	Shop->BatteryOffers = 0;
+	TestFalse(TEXT("... an item and a soul fit two"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("ShopOffer slots")));
 
 	ULevelElevatorStyle* Elevator = NewObject<ULevelElevatorStyle>();
 	Elevator->TileSet = Set;

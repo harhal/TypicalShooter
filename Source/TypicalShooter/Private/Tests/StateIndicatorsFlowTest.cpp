@@ -301,7 +301,7 @@ bool FStateIndicatorsFlowTest::RunTest(const FString& Parameters)
 		const TArray<TObjectPtr<ALevelShopOffer>>& Offers = State->Builder->GetShopOffers();
 		if (!State->bFailed && !Offers.IsEmpty() && Offers[0])
 		{
-			State->LookAt(*Offers[0], FVector(150.f, 0.f, 0.f), 115.f);
+			State->LookAt(*Offers[0], Offers[0]->GetActorForwardVector() * 150.0, 115.f);
 		}
 		return true;
 	}));

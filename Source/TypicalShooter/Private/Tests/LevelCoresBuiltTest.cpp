@@ -43,7 +43,7 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 	const UClass* Hall = ALevelTileTestHallCore::StaticClass();
 	const UClass* Counter = ALevelTileTestDoorCore::StaticClass();
 	LevelBiomeTest::AddToStyle(*HallStyle, ELevelTileRole::Core, ALevelTileTestHallCore::StaticClass());
-	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetShopStyle(*Biome), ELevelTileRole::Core, ALevelTileTestDoorCore::StaticClass());
+	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetShopStyle(*Biome), ELevelTileRole::Shop, ALevelTileTestDoorCore::StaticClass());
 
 	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 	Builder->Biome = Biome;

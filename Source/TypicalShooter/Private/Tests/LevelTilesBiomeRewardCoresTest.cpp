@@ -1,4 +1,4 @@
-// A biome's shop and reward room cores need reward points (LevelGenerationRules B4a, BiomeSettings: the style's set holds
+// A biome's reward room cores need reward points (LevelGenerationRules B4a, BiomeSettings: the style's set holds
 // its cores, so the check runs across the biome).
 
 #include "Misc/AutomationTest.h"
@@ -6,7 +6,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelBiomeTestFixture.h"
-#include "CoreTestContent.h"
 #include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -29,9 +28,9 @@ bool FLevelTilesBiomeRewardCoresTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("No cores: fine"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 0);
 
 	ULevelTileSet* ShopSet = LevelBiomeTest::MakeSet();
-	ShopSet->AddTile(ELevelTileRole::Core, CoreTestContent::GetPrefab(TEXT("Counter")));
+	ShopSet->AddTile(ELevelTileRole::Shop, ALevelTileTestShop::StaticClass());
 	LevelBiomeTest::GetShopStyle(*Biome).TileSet = ShopSet;
-	TestEqual(TEXT("The counter has its reward points"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 0);
+	TestEqual(TEXT("A shop tile needs none"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 0);
 
 	ULevelTileSet* VaultSet = LevelBiomeTest::MakeSet();
 	VaultSet->AddTile(ELevelTileRole::Core, ALevelTileTestHallCore::StaticClass());

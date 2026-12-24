@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelTileCell.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 
 class ALevelCoreTileActor;
 class ULevelTileSet;
@@ -51,12 +52,15 @@ namespace LevelRoomCores
 	/** Corridors and elevator shafts never hold a core (LevelGenerationRules B2). */
 	TYPICALSHOOTER_API bool CanHoldCore(ELevelRoomKind Kind);
 
+	/** The tiles a room of Kind takes as its core: Shop in shops (TileActor R13), Core elsewhere. */
+	TYPICALSHOOTER_API ELevelTileRole GetTileRole(ELevelRoomKind Kind);
+
 	/** Every anchor and rotation where Core's footprint lies on cells of Block: no ramp or stair cells, no door cells unless
 	 *  the core allows them. */
 	TYPICALSHOOTER_API TArray<FLevelCorePlacement> FindFits(const FLevelRoomLayout& Layout, int32 Block, const ALevelCoreTileActor& Core);
 
 	/**
-	 * The Core role entries of each block's tile set (BiomeSettings: the room style's set holds its cores) as candidates;
+	 * The entries of each block's tile set of its kind's role (GetTileRole) (BiomeSettings: the room style's set holds its cores) as candidates;
 	 * the distinct cores are appended to Cores. Blocks without a set, corridors and shafts get none.
 	 */
 	TYPICALSHOOTER_API TArray<TArray<FLevelCoreCandidate>> GatherCandidates(const FLevelRoomLayout& Layout,
@@ -66,7 +70,7 @@ namespace LevelRoomCores
 	 * At most one core per room: with its kind's chance, one of the block's candidates by weight; a core
 	 * that fits nowhere is dropped and another picked (a core leaves free cells for the reward tiles of the rewards its loaded
 	 * prefab has no reward point for, and in a fight block without spawn points of its own a spawn cell,
-	 * LevelRoomPointTiles::IsSpawnCell; TileOccupancy R4); its place at random among the fits. Each block has its own random
+	 * LevelRoomPointTiles::IsSpawnCell; TileOccupancy R4; a shop's tile stands with its back, +X, at a wall away from the doors); its place at random among the fits. Each block has its own random
 	 * stream from Seed, so one room's pick does not shift another's.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelCorePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ALevelCoreTileActor*>& Cores,
