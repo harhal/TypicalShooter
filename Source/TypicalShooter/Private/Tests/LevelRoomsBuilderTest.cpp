@@ -76,8 +76,8 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("A piece per layout piece, spawn tile and reward point tile"), Builder->GetPieces().Num(),
-		LevelRoomPieces::Collect(Layout).Num() + Builder->GetSpawnTileCells().Num() + Builder->GetRewardTileCells().Num());
+	TestEqual(TEXT("A piece per layout piece (a prefab per layer of a chamfer, ChamferKinds R4), spawn tile and reward point tile"), Builder->GetPieces().Num(),
+		LevelRoomsTest::CountPrefabs(LevelRoomPieces::Collect(Layout)) + Builder->GetSpawnTileCells().Num() + Builder->GetRewardTileCells().Num());
 	TestTrue(TEXT("Pieces are tagged"), Builder->GetPieces()[0]->ActorHasTag(ULevelGenSettings::Get().PieceTag));
 	TestEqual(TEXT("A door slot per layout door"), Builder->GetDoors().Num(), Layout.Doors.Num());
 	int32 DoorActors = 0;

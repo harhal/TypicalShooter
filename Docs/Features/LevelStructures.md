@@ -183,12 +183,13 @@
 - **Куски скосов** (`LevelRoomPieces::Collect`, вид `ELevelRoomPieceKind::Chamfer`, поля `Chamfer` и `Layers`): клетка
   коридора — скосы по маске граней, открытых в свой коридор или с дверью, высотой в слой; нижняя клетка лестницы с рампой
   — скосы прямой полосы по оси рампы высотой в **два** слоя, верхняя клетка над рампой — без своих скосов (её закрывают
-  скосы нижней). Сборщик ставит тайл роли `Chamfer` из набора стиля по
-  `FLevelRoomGeometry::GetChamferTransform`: середина скоса на полу, +X — в проход, масштаб Y = длина / 100 см,
-  Z = число слоёв (заготовка — стена 100 см × один слой); материал — стеновой темы. Серая заготовка — `BP_GreyRoom_Chamfer`:
-  меш `Wall` по центру линии скоса, чуть длиннее 100 см, чтобы сойтись со стенами граней.
+  скосы нижней). Сборщик ставит тайл роли `ChamferCorner` / `ChamferHalf` (по `FLevelChamfer::Kind`, см. `ChamferKinds.md`) из набора стиля по
+  `FLevelRoomGeometry::GetChamferTransform`: середина скоса на полу, +X — в проход, **масштаб 1**; скос на N слоёв — N
+  префабов, каждый на своём слое (`FLevelPieceSpawner::SpawnPiece`); материал — стеновой темы. Серая заготовка —
+  `BP_GreyRoom_Chamfer` (угол, 8 м) и `BP_GreyRoom_ChamferHalf` (полускос, ≈ 6,1 м): меш `Wall` по центру линии скоса,
+  чуть длиннее вида, чтобы сойтись со стенами граней.
 - **Декор в срезанных углах** (ниши коридоров, D5–D6) — удалён вместе с кодом `LevelCorridorDecor` и `ALevelGreyNiche`
-  (BiomeSettings T2b): скосы — сплошные тайлы `Chamfer`.
+  (BiomeSettings T2b): скосы — сплошные тайлы `ChamferCorner` / `ChamferHalf`.
 - **Укрытия: расстановка** (`LevelRoomCover.h`): `LevelRooms::PlaceCover` — самый последний шаг `Generate`, свой
   поток `Hash(сид уровня, "LevelRoomCover")`: план и прочие броски от укрытий не зависят. `FLevelCoverSpot` в
   `FLevelRoomLayout::Covers`: плита — через центр клетки от угла `Dir` до угла `Dir + 3`, угол — две стенки из центра,

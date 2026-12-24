@@ -18,7 +18,7 @@ namespace LevelRoomsCorridorDecorBuiltTest
 	/** Grey chamfer tiles; niches are no longer spawned as separate props. */
 	ULevelBiome* MakeBiome()
 	{
-		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}}));
+		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::ChamferCorner, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}, {ELevelTileRole::ChamferHalf, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}}));
 	}
 
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome* Biome)
@@ -52,8 +52,18 @@ bool FLevelRoomsCorridorDecorBuiltTest::RunTest(const FString& Parameters)
 	const ULevelBiome* Biome = MakeBiome();
 	ALevelRoomsBuilder* Builder = Build(World, Biome);
 	const TArray<FLevelRoomPiece> Pieces = LevelRoomPieces::Collect(Builder->GetLayout());
-	const int32 Chamfers = Pieces.FilterByPredicate([](const FLevelRoomPiece& Piece) { return Piece.Kind == ELevelRoomPieceKind::Chamfer; }).Num();
-	TestEqual(TEXT("Chamfer tiles directly form each cut corner"), Count(World, ChamferTestContent::GetPlain()), Chamfers);
+	int32 Chamfers = 0;
+	for (const FLevelRoomPiece& Piece : Pieces)
+	{
+		// A chamfer of N layers is a stack of N prefabs (ChamferKinds R4).
+		Chamfers += Piece.Kind == ELevelRoomPieceKind::Chamfer ? Piece.Layers : 0;
+	}
+	TestEqual(TEXT("Chamfer tiles directly form each cut corner, a prefab per layer"), Count(World, ChamferTestContent::GetPlain()), Chamfers);
+	for (TActorIterator<AActor> It(&World, ChamferTestContent::GetPlain()); It; ++It)
+	{
+		// Every prefab stands in its own scale (ChamferKinds R9).
+		TestTrue(It->GetName() + TEXT(" is not scaled"), It->GetActorScale3D().Equals(FVector::OneVector));
+	}
 	return true;
 }
 

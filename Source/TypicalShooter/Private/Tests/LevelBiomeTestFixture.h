@@ -45,7 +45,7 @@ namespace LevelBiomeTest
 	inline TArray<ELevelTileRole> GetBaseRoles()
 	{
 		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
-			ELevelTileRole::Pillar, ELevelTileRole::Chamfer, ELevelTileRole::SpawnPoint, ELevelTileRole::Door,
+			ELevelTileRole::Pillar, ELevelTileRole::ChamferCorner, ELevelTileRole::ChamferHalf, ELevelTileRole::SpawnPoint, ELevelTileRole::Door,
 			ELevelTileRole::ElevatorCab, ELevelTileRole::ShopOffer, ELevelTileRole::RewardPoint};
 	}
 

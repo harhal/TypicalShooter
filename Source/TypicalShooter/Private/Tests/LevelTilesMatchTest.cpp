@@ -39,7 +39,11 @@ bool FLevelTilesRoleOfPieceTest::RunTest(const FString& Parameters)
 	FLevelRoomPiece Chamfer = MakePiece(ELevelRoomPieceKind::Chamfer, ELevelRoomKind::Corridor);
 	Chamfer.Layers = 2;
 	const FLevelTileQuery Query = LevelTiles::MakeQuery(Chamfer);
-	TestEqual(TEXT("query role"), Query.Role, ELevelTileRole::Chamfer);
+	TestEqual(TEXT("query role"), Query.Role, ELevelTileRole::ChamferCorner);
+	FLevelRoomPiece Half = Chamfer;
+	Half.Chamfer.Kind = ELevelChamferKind::Half;
+	TestEqual(TEXT("a half cut has its own role"), LevelTiles::GetRole(Half), ELevelTileRole::ChamferHalf);
+	TestEqual(TEXT("... and its query"), LevelTiles::MakeQuery(Half).Role, ELevelTileRole::ChamferHalf);
 	TestEqual(TEXT("query room kind"), Query.RoomKind, ELevelRoomKind::Corridor);
 	TestEqual(TEXT("query layers"), Query.Layers, 2);
 	return true;
@@ -72,8 +76,8 @@ bool FLevelTilesMatchesLayersTest::RunTest(const FString& Parameters)
 	FLevelRoomPiece Chamfer = MakePiece(ELevelRoomPieceKind::Chamfer, ELevelRoomKind::Corridor);
 	Chamfer.Layers = 2;
 	const FLevelTileQuery Tall = LevelTiles::MakeQuery(Chamfer);
-	TestTrue(TEXT("0 = any height"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Chamfer), Tall));
-	TestTrue(TEXT("height is supplied by the tile actor context"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Chamfer), Tall));
+	TestTrue(TEXT("0 = any height"), LevelTiles::Matches(*MakeTile(ELevelTileRole::ChamferCorner), Tall));
+	TestTrue(TEXT("height is supplied by the tile actor context"), LevelTiles::Matches(*MakeTile(ELevelTileRole::ChamferCorner), Tall));
 	return true;
 }
 

@@ -39,7 +39,7 @@ namespace LevelTilesStylePreviewTest
 		Add(*Set, ELevelTileRole::Elevator, TileTestContent::GetPrefab(ELevelTileRole::Elevator));
 		Add(*Set, ELevelTileRole::Wall, AStaticMeshActor::StaticClass());
 		Add(*Set, ELevelTileRole::Doorway, AStaticMeshActor::StaticClass());
-		Add(*Set, ELevelTileRole::Chamfer, ChamferTestContent::GetPlain());
+		Add(*Set, ELevelTileRole::ChamferCorner, ChamferTestContent::GetPlain());
 		return Set;
 	}
 
@@ -66,7 +66,7 @@ bool FLevelTilesStylePreviewLayoutTest::RunTest(const FString& Parameters)
 	const FLevelRoomLayout Layout = LevelStylePreviewLayout::Make();
 	const TArray<FLevelRoomPiece> Pieces = LevelRoomPieces::Collect(Layout);
 	for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
-		ELevelTileRole::Chamfer, ELevelTileRole::Floor})
+		ELevelTileRole::ChamferCorner, ELevelTileRole::Floor})
 	{
 		TestTrue(FString::Printf(TEXT("The mini layout has a %s"), *StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role))),
 			Pieces.ContainsByPredicate([Role](const FLevelRoomPiece& Piece) { return LevelTiles::GetRole(Piece) == Role; }));

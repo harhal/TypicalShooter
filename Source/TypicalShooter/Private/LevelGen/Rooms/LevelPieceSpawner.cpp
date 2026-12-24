@@ -45,7 +45,21 @@ AActor* FLevelPieceSpawner::SpawnPiece(const FLevelRoomPiece& Piece, const int32
 		}
 		return nullptr;
 	}
-	AActor* Actor = Spawn(Prefab, GetPieceTransform(Geometry, Piece));
+	AActor* First = SpawnTile(Prefab, Piece, GetPieceTransform(Geometry, Piece), 0);
+	if (Piece.Kind == ELevelRoomPieceKind::Chamfer)
+	{
+		// The prefab is one layer high: a taller chamfer is a stack of them (ChamferKinds R4).
+		for (int32 Layer = 1; Layer < Piece.Layers; ++Layer)
+		{
+			SpawnTile(Prefab, Piece, Geometry.GetChamferTransform(Piece.Cell, Piece.Chamfer, Layer), Layer);
+		}
+	}
+	return First;
+}
+
+AActor* FLevelPieceSpawner::SpawnTile(const TSoftClassPtr<AActor>& Prefab, const FLevelRoomPiece& Piece, const FTransform& Transform, const int32 Layer)
+{
+	AActor* Actor = Spawn(Prefab, Transform);
 	if (Actor)
 	{
 		const ELevelTileRole Role = LevelTiles::GetRole(Piece);
@@ -58,7 +72,8 @@ AActor* FLevelPieceSpawner::SpawnPiece(const FLevelRoomPiece& Piece, const int32
 			Context.Variant = LevelTiles::GetVariant(Piece);
 			Context.LevelNumber = LevelNumber;
 			Context.Seed = HashCombine(::GetTypeHash(CurrentSeed), GetTypeHash(Piece.Cell));
-			Context.Cell = FIntVector(FMath::RoundToInt(Piece.Cell.Hex.GetQ()), FMath::RoundToInt(Piece.Cell.Hex.GetR()), Piece.Cell.Layer);
+			Context.StackLayers = Piece.Kind == ELevelRoomPieceKind::Chamfer ? FMath::Max(Piece.Layers, 1) : 1;
+			Context.Cell = FIntVector(FMath::RoundToInt(Piece.Cell.Hex.GetQ()), FMath::RoundToInt(Piece.Cell.Hex.GetR()), Piece.Cell.Layer + Layer);
 			if (Theme)
 			{
 				Context.ThemeMaterial = Theme->ThemeMaterial;
@@ -127,7 +142,7 @@ FTransform FLevelPieceSpawner::GetPieceTransform(const FLevelRoomGeometry& Place
 	case ELevelRoomPieceKind::Grate:
 		return FTransform(Placement.GetCellLocation(Piece.Cell));
 	case ELevelRoomPieceKind::Chamfer:
-		return Placement.GetChamferTransform(Piece.Cell, Piece.Chamfer, Piece.Layers);
+		return Placement.GetChamferTransform(Piece.Cell, Piece.Chamfer, 0);
 	case ELevelRoomPieceKind::Ramp:
 		return FTransform(FRotator(0.f, FLevelGeometry::GetFaceYaw(LevelCells::ToFace(Piece.Dir)), 0.f), Placement.GetCellLocation(Piece.Cell));
 	default:

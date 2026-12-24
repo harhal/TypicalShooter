@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -78,16 +79,23 @@ bool FLevelTilesEnvelopeFacesTest::RunTest(const FString& Parameters)
 		TestFalse(FString::Printf(TEXT("Role %d: not two layers high"), static_cast<int32>(Role)),
 			Envelope.IsInside(FBox(GreyWall.Min, GreyWall.Max + FVector(0.0, 0.0, Geometry.LayerHeight))));
 	}
-	const FBox GreyChamfer(FVector(-20.0, -50.0, 0.0), FVector(20.0, 50.0, Geometry.LayerHeight));
-	TestTrue(TEXT("Chamfer holds a 100 cm wall"), LevelTileEnvelope::Get(ELevelTileRole::Chamfer, Geometry).IsInside(GreyChamfer));
-	TestFalse(TEXT("Chamfer: not a whole face long"), LevelTileEnvelope::Get(ELevelTileRole::Chamfer, Geometry).IsInside(GreyWall));
+	// A chamfer prefab is as long as its kind's chamfer (ChamferKinds R5): the envelope of each fits its own and no longer.
+	const double CornerHalf = LevelCorridorOutline::GetLength(ELevelChamferKind::Corner) * Circumradius(Geometry) / 2.0;
+	const double HalfHalf = LevelCorridorOutline::GetLength(ELevelChamferKind::Half) * Circumradius(Geometry) / 2.0;
+	const FBox GreyCorner(FVector(-20.0, -CornerHalf, 0.0), FVector(20.0, CornerHalf, Geometry.LayerHeight));
+	const FBox GreyHalf(FVector(-20.0, -HalfHalf, 0.0), FVector(20.0, HalfHalf, Geometry.LayerHeight));
+	TestTrue(TEXT("ChamferCorner holds a wall as long as the cut corner"), LevelTileEnvelope::Get(ELevelTileRole::ChamferCorner, Geometry).IsInside(GreyCorner));
+	TestTrue(TEXT("ChamferHalf holds a wall as long as the half cut"), LevelTileEnvelope::Get(ELevelTileRole::ChamferHalf, Geometry).IsInside(GreyHalf));
+	TestFalse(TEXT("ChamferHalf: not as long as a cut corner"), LevelTileEnvelope::Get(ELevelTileRole::ChamferHalf, Geometry).IsInside(GreyCorner));
+	TestFalse(TEXT("ChamferCorner: not two layers high"),
+		LevelTileEnvelope::Get(ELevelTileRole::ChamferCorner, Geometry).IsInside(FBox(GreyCorner.Min, GreyCorner.Max + FVector(0.0, 0.0, Geometry.LayerHeight))));
 	const FBox LowSlab(FVector(0.0, -15.0, 0.0), FVector(Geometry.TileSize / 2.0, 15.0, 2.0));
 	TestTrue(TEXT("Cover: holds a low slab from the centre to the face"), LevelTileEnvelope::Get(ELevelTileRole::Cover, Geometry).IsInside(LowSlab));
 	TestFalse(TEXT("Cover: bounded in height"), LevelTileEnvelope::Get(ELevelTileRole::Cover, Geometry).IsInside(LowSlab.ExpandBy(FVector(0.0, 0.0, 300.0))));
 	const FBox GreyRamp(FVector(-Geometry.TileSize / 2.0, -150.0, -40.0), FVector(Geometry.TileSize / 2.0, 150.0, Geometry.LayerHeight));
 	TestTrue(TEXT("Ramp: across the cell, one layer up"), LevelTileEnvelope::Get(ELevelTileRole::Elevator, Geometry).IsInside(GreyRamp));
 	const FBox ChamferNiche(FVector(-20.0, -80.0, 0.0), FVector(20.0, 80.0, 400.0));
-	TestTrue(TEXT("Chamfer: a wider bevel fits too"), LevelTileEnvelope::Get(ELevelTileRole::Chamfer, Geometry).IsInside(ChamferNiche));
+	TestTrue(TEXT("Chamfer: a wider bevel fits too"), LevelTileEnvelope::Get(ELevelTileRole::ChamferCorner, Geometry).IsInside(ChamferNiche));
 	return true;
 }
 
@@ -158,7 +166,7 @@ bool FLevelTilesValidateFiltersTest::RunTest(const FString& Parameters)
 	const FLevelRoomGeometry Geometry = MakeGeometry();
 	ULevelTile* Wall = MakeTile(ELevelTileRole::Wall);
 	TestEqual(TEXT("Tile has no layer filter to validate"), LevelTileValidation::Check(*Wall, nullptr, Geometry).Num(), 0);
-	ULevelTile* Chamfer = MakeTile(ELevelTileRole::Chamfer);
+	ULevelTile* Chamfer = MakeTile(ELevelTileRole::ChamferCorner);
 	TestEqual(TEXT("Height on a chamfer: fine"), LevelTileValidation::Check(*Chamfer, nullptr, Geometry).Num(), 0);
 	ULevelTile* Stripe = MakeTile(ELevelTileRole::Cover);
 	TestEqual(TEXT("Tile has no room-kind filter to validate"), LevelTileValidation::Check(*Stripe, nullptr, Geometry).Num(), 0);

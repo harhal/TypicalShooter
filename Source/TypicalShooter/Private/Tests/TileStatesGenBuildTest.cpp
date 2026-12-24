@@ -42,7 +42,7 @@ namespace TileStatesGenBuildTest
 	{
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
 		PuzzleSlotsTestDecor::AddSlotDecor(*Biome);
-		LevelBiomeTest::AddTiles(*Biome, {LevelBiomeTest::MakeTile(ELevelTileRole::Chamfer, ChamferTestContent::GetNiche(), 100.f)});
+		LevelBiomeTest::AddTiles(*Biome, {LevelBiomeTest::MakeTile(ELevelTileRole::ChamferCorner, ChamferTestContent::GetNiche(), 100.f)});
 		return Biome;
 	}
 

@@ -47,8 +47,8 @@ namespace LevelCorridorOutlineImpl
 		else if (Last == First + 1)
 		{
 			const FVector2D Middle = FaceMiddle(Last);
-			OutChamfers.Add({LevelCorridorOutline::GetCorner(First - 1), Middle});
-			OutChamfers.Add({Middle, LevelCorridorOutline::GetCorner(Last + 1)});
+			OutChamfers.Add({LevelCorridorOutline::GetCorner(First - 1), Middle, ELevelChamferKind::Half});
+			OutChamfers.Add({Middle, LevelCorridorOutline::GetCorner(Last + 1), ELevelChamferKind::Half});
 		}
 		else
 		{
@@ -60,6 +60,22 @@ namespace LevelCorridorOutlineImpl
 
 namespace LevelCorridorOutline
 {
+	double GetLength(const ELevelChamferKind Kind)
+	{
+		// All chamfers of a kind are as long: the first one any corridor cell has.
+		for (int32 Mask = 1; Mask < HexFaces::AllFaces; ++Mask)
+		{
+			for (const FLevelChamfer& Chamfer : GetChamfers(Mask))
+			{
+				if (Chamfer.Kind == Kind)
+				{
+					return (Chamfer.End - Chamfer.Start).Size();
+				}
+			}
+		}
+		return 0.0;
+	}
+
 	FVector2D GetCorner(const int32 Index)
 	{
 		const double Yaw = FMath::DegreesToRadians(HexFaces::StepDegrees * Index + HexFaces::StepDegrees / 2.0);

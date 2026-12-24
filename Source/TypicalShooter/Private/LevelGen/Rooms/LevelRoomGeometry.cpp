@@ -37,14 +37,13 @@ FTransform FLevelRoomGeometry::PullTowardsCentre(const FLevelCell& Cell, const F
 	return Result;
 }
 
-FTransform FLevelRoomGeometry::GetChamferTransform(const FLevelCell& Cell, const FLevelChamfer& Chamfer, const int32 Layers) const
+FTransform FLevelRoomGeometry::GetChamferTransform(const FLevelCell& Cell, const FLevelChamfer& Chamfer, const int32 Layer) const
 {
 	const double Circumradius = TileSize / UE_SQRT_3;
 	const FVector2D Along = Chamfer.End - Chamfer.Start;
 	const FVector2D Middle = (Chamfer.Start + Chamfer.End) * 0.5 * Circumradius;
 	const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Along.X, -Along.Y));
-	return FTransform(FRotator(0.0, Yaw, 0.0), GetCellLocation(Cell) + FVector(Middle.X, Middle.Y, 0.0),
-		FVector(1.0, Along.Size() * Circumradius / ULevelGenSettings::Get().ChamferPrefabLength, static_cast<double>(Layers)));
+	return FTransform(FRotator(0.0, Yaw, 0.0), GetCellLocation(Cell) + FVector(Middle.X, Middle.Y, LayerHeight * Layer));
 }
 
 FLevelCell FLevelRoomGeometry::FindCell(const FVector& Location) const

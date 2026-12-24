@@ -14,7 +14,7 @@ namespace ChamferTestContent
 	inline UClass* Find(const bool bNiche)
 	{
 		const ULevelTileSet* Set = GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous();
-		const FLevelTileSetRole* Role = Set ? Set->FindRole(ELevelTileRole::Chamfer) : nullptr;
+		const FLevelTileSetRole* Role = Set ? Set->FindRole(ELevelTileRole::ChamferCorner) : nullptr;
 		for (const FLevelTileSetEntry& Entry : Role ? Role->Entries : TArray<FLevelTileSetEntry>())
 		{
 			UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr;

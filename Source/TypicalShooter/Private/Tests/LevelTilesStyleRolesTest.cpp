@@ -61,7 +61,8 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 		AddInfo(Issue.Message);
 	}
 	TestTrue(TEXT("No doorway tile: an error"), HasError(Issues, TEXT("Doorway")));
-	TestTrue(TEXT("... chamfer"), HasError(Issues, TEXT("Chamfer")));
+	TestTrue(TEXT("... corner chamfer"), HasError(Issues, TEXT("ChamferCorner")));
+	TestTrue(TEXT("... half chamfer"), HasError(Issues, TEXT("ChamferHalf")));
 	TestTrue(TEXT("... elevator (stairs, ramps)"), HasError(Issues, TEXT("Elevator")));
 	TestFalse(TEXT("Floor is there"), HasError(Issues, TEXT("Floor")));
 	TestFalse(TEXT("A corridor needs no cover"), HasError(Issues, TEXT("Cover")));
@@ -69,7 +70,9 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("IsDataValid reports it"), Corridor->IsDataValid(Context), EDataValidationResult::Invalid);
 
 	AddTile(*Set, ELevelTileRole::Doorway);
-	AddTile(*Set, ELevelTileRole::Chamfer);
+	AddTile(*Set, ELevelTileRole::ChamferCorner);
+	TestTrue(TEXT("Both kinds of chamfer are needed"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("ChamferHalf")));
+	AddTile(*Set, ELevelTileRole::ChamferHalf);
 	AddTile(*Set, ELevelTileRole::Elevator);
 	TestTrue(TEXT("Every style needs doors"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("Door tile")));
 	AddTile(*Set, ELevelTileRole::Door);

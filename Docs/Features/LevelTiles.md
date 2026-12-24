@@ -20,7 +20,7 @@
 мини-раскладке; ошибки заготовок, наборов и стилей ловит валидация (в редакторе и коммандлетом).
 
 ## Требования
-- R1. Ассет `ULevelTile`: роль `ELevelTileRole` (Floor, Ramp, Wall, Doorway, Stripe, DoorStripe, Chamfer, Railing,
+- R1. Ассет `ULevelTile`: роль `ELevelTileRole` (Floor, Ramp, Wall, Doorway, Stripe, DoorStripe, ChamferCorner, ChamferHalf, Railing,
   Grate, Niche), префаб (класс актора), вес, фильтры: типы комнат (`ELevelRoomKind`, пусто = любые) и высота в слоях
   (скосы: 1 / 2, 0 = любая).
 - R2. Ассет `ULevelTileSet` — список заготовок. Подбор для куска (`LevelTiles::Pick`): только заготовки его роли, чьи
@@ -34,7 +34,7 @@
   `ULevelTileStyle` хранит тему; биом и стиль арены могут ссылаться на него вместо встроенной темы (встроенная
   остаётся для совместимости). Смешение со стилем арены (`LevelVisualTheme::Blend`) работает как раньше.
 - R5. Габариты роли (`LevelTileEnvelope`) из геометрии ячейки (`FLevelRoomGeometry`): пол — гекс ячейки и толщина,
-  стена / проём / перила — грань × высота слоя, рампа — ячейка × слой, скос — 100 см × слой(и), и т.д., с допуском.
+  стена / проём / перила — грань × высота слоя, рампа — ячейка × слой, скос — длина его вида (угол / полускос) × слой, и т.д., с допуском.
 - R6. Валидация заготовки: префаб задан и это актор; его габариты в пределах роли; у пола / рампы / решётки есть
   коллизия, блокирующая Pawn; фильтры имеют смысл для роли (высота — только скос; полосы — только коридоры). Набора:
   предупреждение о ролях без общей заготовки. Стиля: материал, которому задан цвет, не имеет параметра `Theme.*`.
@@ -94,7 +94,7 @@
 
 ## Как устроено
 - `ULevelTile` ([LevelTile.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTile.h)): роль `ELevelTileRole` (14:
-  `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`, `Door`,
+  `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `ChamferCorner`, `ChamferHalf`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`, `Door`,
   `ElevatorCab`, `ShopOffer`) и
   префаб; у ролей с поведением префаб обязан быть своего класса (`LevelTiles::GetPrefabClass`). Веса и фильтров у тайла нет; `ULevelCoreTile` (ядро) добавляет клетки с ролями `Cells` ([CoreEditor](CoreEditor.md)) и `bAllowsDoorCells`; ядра комнаты — записи `Core` набора её стиля.
 - `ULevelTileSet` ([LevelTileSet.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileSet.h)): `Roles` — группы
@@ -126,7 +126,7 @@
   тема биома), `Seed` выбирает варианты. Куски транзиентные, перестройка в `OnConstruction` и кнопкой **Rebuild**.
 - Габариты роли `LevelTileEnvelope::Get(роль, геометрия)` ([LevelTileEnvelope.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileEnvelope.h)) —
   коробка в собственных координатах префаба, запас — доля тайла `Spare Share` (Level Generation): пол — гекс ± полслоя; `Elevator` (рампа) —
-  ячейка, слой вверх; стена / проём — грань, слой; скос — 100 см (+ стыки) по Y, слой; укрытие — грань; колонна — угол;
+  ячейка, слой вверх; стена / проём — грань, слой; скос — длина вида (+ стыки) по Y, один слой; укрытие — грань; колонна — угол;
   точки появления / награды, предложение — пол клетки до слоя; объект слота — по четверти тайла вокруг слота (`LevelSlotObjects::CheckInWorld`); `Exit`, `ElevatorCab` — клетка от −полслоя до слоя; `Door` — грань; ядро — по своим клеткам (`GetCore`).
 - `LevelTileValidation` ([LevelTileValidation.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileValidation.h)):
   `Check(тайл, замер?, геометрия)` — нет префаба; с замером: нет геометрии, геометрия вне габаритов, верх пола не на

@@ -26,7 +26,7 @@ namespace LevelTileSetValidationPrivate
 {
 	/** The roles every room is built of; what only arenas need is checked per style (CheckStyle). */
 	const ELevelTileRole RequiredRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
-		ELevelTileRole::Chamfer};
+		ELevelTileRole::ChamferCorner, ELevelTileRole::ChamferHalf};
 
 	FString GetRoleName(const ELevelTileRole Role)
 	{
@@ -139,8 +139,8 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	{
 		return {{ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s has no tile set: its rooms cannot be built."), *Style.GetName())}};
 	}
-	TArray<ELevelTileRole> Roles = {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Chamfer,
-		ELevelTileRole::Elevator, ELevelTileRole::Door};
+	TArray<ELevelTileRole> Roles = {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::ChamferCorner,
+		ELevelTileRole::ChamferHalf, ELevelTileRole::Elevator, ELevelTileRole::Door};
 	if (Style.IsA<ULevelElevatorStyle>())
 	{
 		Roles.Add(ELevelTileRole::ElevatorCab);
