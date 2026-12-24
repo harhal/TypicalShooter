@@ -13,10 +13,6 @@ ALevelMechanism::ALevelMechanism(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
 	bReplicates = true;
-	if (!RootComponent)
-	{
-		RootComponent = SphereCollision;
-	}
 	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
 	States->SupportedStates = TileStates::MakeStates({ETileState::Broken, ETileState::Sealed, ETileState::AwaitingPower});
 }
