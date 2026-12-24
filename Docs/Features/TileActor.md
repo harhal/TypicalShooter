@@ -59,7 +59,7 @@
 - [x] 1. Переименование класса и контекста, редиректы (R1) — тест: `LevelTiles.TileContext`
 - [x] 2. `TileRole` у актёра; двери и кабины — наследники `ALevelTileActor` (R2, R5) — тест: `LevelTiles.ActorRole`
 - [x] 3. Контент: роль во всех префабах тайлов — тест: `LevelTiles.ActorRoleContent` (роль класса = роль группы набора)
-- [ ] 4. Ядра и структура — актёры `ALevelCoreTileActor`, `ALevelStructureTileActor`, их контент (R12) — тест:
+- [x] 4. Ядра и структура — актёры `ALevelCoreTileActor`, `ALevelStructureTileActor`, их контент (R12) — тест:
   `LevelTiles.CellsActor`
 - [ ] 5. `FLevelTileSetEntry::TileClass` рядом с `Tile`, контент 78 наборов — тест: `LevelTiles.SetClasses` (оба поля
   называют один префаб)
