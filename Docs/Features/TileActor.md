@@ -61,16 +61,19 @@
 - [x] 3. Контент: роль во всех префабах тайлов — тест: `LevelTiles.ActorRoleContent` (роль класса = роль группы набора)
 - [x] 4. Ядра и структура — актёры `ALevelCoreTileActor`, `ALevelStructureTileActor`, их контент (R12) — тест:
   `LevelTiles.CellsActor`
-- [ ] 5. `FLevelTileSetEntry::TileClass` рядом с `Tile`, контент 78 наборов — тест: `LevelTiles.SetClasses` (оба поля
+- [x] 5. `FLevelTileSetEntry::TileClass` рядом с `Tile`, контент 78 наборов — тест: `LevelTiles.SetClasses` (оба поля
   называют один префаб)
-- [ ] 6. Линии превью — общая функция; вьюпорт блюпринта вместо коробки (R7, R9) — тест: `LevelTileEditor.BlueprintPreview`
-- [ ] 7. Проблемы, тип комнаты, слои, клетки в окне блюпринта (R8) — тест: `LevelTileEditor.BlueprintTabs`
-- [ ] 8. Всё на `TileClass`: выбор, спавн, валидация, окно набора, `Next Variant`, коммандлет, `Lvl_TileWorkshop`; удалить
+- [ ] 6. Товар магазина — объект слота: `ELevelSlotKind::ShopOffer`, предложения 5 наборов в `SlotObjects`, роли `ShopOffer`
+  больше нет (часть R13) — тест: `Shop.OfferSlotObjects`
+- [ ] 7. Всё на `TileClass`: выбор, спавн, валидация, окно набора, `Next Variant`, коммандлет, `Lvl_TileWorkshop`; удалить
   `ULevelTile`, старое окно и ассеты `DA_Tile_*` (R3, R4, R6, R10, R11) — тесты: `LevelTiles.Pick`,
   `LevelTiles.SetRoleMismatch`, `LevelTileEditor.SetEditor`, `LevelTiles.WorkshopFlow`; `-run=ValidateLevelTiles` без ошибок
-- [ ] 9. Тайл магазина: роль `Shop`, слоты товаров, 5 наборов магазинов (R13, R14) — тесты: `Shop.TileSlots`,
+- [ ] 8. Линии превью — общая функция; вьюпорт блюпринта вместо коробки (R7, R9) — тест: `LevelTileEditor.BlueprintPreview`
+- [ ] 9. Проблемы, тип комнаты, слои, клетки в окне блюпринта (R8) — тест: `LevelTileEditor.BlueprintTabs`. Окно блюпринта
+  после перехода на классы: проверки и вкладка клеток пишутся один раз, сразу для актёров
+- [ ] 10. Тайл магазина: роль `Shop`, слоты товаров, прилавок (R13, R14) — тесты: `Shop.TileSlots`,
   `LevelRooms.ShopBuilt`. После наборов на классах: тайл магазина многоклеточный, как ядро, и делается один раз
-- [ ] 10. Доки: `LevelTiles`, `CoreEditor`, `BiomeSettings`, `ContentLayout`, `Tools`, `Api`
+- [ ] 11. Доки: `LevelTiles`, `CoreEditor`, `BiomeSettings`, `ContentLayout`, `Tools`, `Api`
 
 ## Тесты
 Перечислены в плане; общий прогон — `TypicalShooter.` + `HarhalHexagonalGrid.`. R6 проверяется вручную перед шагом 7 и после

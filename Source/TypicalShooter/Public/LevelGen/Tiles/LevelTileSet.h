@@ -8,6 +8,8 @@
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelTileSet.generated.h"
 
+class ALevelTileActor;
+
 /** A tile candidate and its relative chance among entries of the same role. */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FLevelTileSetEntry
@@ -19,6 +21,10 @@ struct TYPICALSHOOTER_API FLevelTileSetEntry
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tile", meta = (ClampMin = 0))
 	float Weight = 1.f;
+
+	/** The tile's actor; soft: a set does not load the prefabs of its tiles (TileActor R3). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tile")
+	TSoftClassPtr<ALevelTileActor> TileClass;
 };
 
 /** Candidates for one placement role. */
