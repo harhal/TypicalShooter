@@ -176,7 +176,6 @@ _Пока не реализовано._
 
 ## Тесты
 - `TypicalShooter.ArenaPuzzles.Data.Kinds` — у каждого вида свой триггер, сложность, «на время», «один триггер».
-- `TypicalShooter.ArenaPuzzles.Data.RewardStep` — шаг редкости по сложности и продолжению, потолок.
 - `TypicalShooter.ArenaPuzzles.Data.Roll` — вид по весам награды, число триггеров (1 / 2–4 / 1–3), время, волна / босс,
   лифту без босса, без весов — кнопка, детерминизм по сиду.
 - `TypicalShooter.ArenaPuzzles.Data.RollStableStream` — поток сдвигается одинаково при любом исходе.

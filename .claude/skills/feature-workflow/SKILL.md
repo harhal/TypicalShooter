@@ -25,7 +25,7 @@ on a `feature/*` branch → **Iterate** (or **Finish** when the plan is done / t
    ```
    (`git pull` only if a remote exists.) If the feature extends an existing doc, branch the same way.
 3. **Write the feature doc** `Docs/Features/<Name>.md` from `_Template.md` (or extend the existing doc),
-   and add/adjust its row in `Docs/Features/README.md`. Add two sections after "Что это":
+   and add its line to the index in `Docs/Features/README.md`. Add two sections after "Что это":
    ```markdown
    ## Требования
    - R1. <testable statement> 
@@ -92,8 +92,8 @@ Keep each diff readable on its own: no drive-by reformatting, no mixing refactor
 ## Phase 3 — Finish: merge into main
 
 1. All plan items ticked (or moved to "Открытые задачи" with the user's agreement); requirements reflect
-   what was actually built; status in the doc and README table updated; full test suites green.
-   Update CLAUDE.md "Current state" if the feature changes it. `Docs/Technical/` covers the feature's algorithms, patterns,
+   what was actually built; status in the doc's header updated; full test suites green.
+   A new system gets a line in CLAUDE.md's architecture map (no descriptions or statuses there). `Docs/Technical/` covers the feature's algorithms, patterns,
    tools and API.
    **Update `Docs/ContentLayout.md`** (the Content folder layout) together with the other docs, before the PR: every asset
    the feature added or moved is in its place by the rule there (`/Game/<Domain>/<Type>/<Tier|Common>/<Biome|Common>/<Room|Common>`);

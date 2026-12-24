@@ -48,6 +48,7 @@ void UAttackGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 		Finish();
 		return;
 	}
+	NextShotTime = GetWorld()->GetTimeSeconds();
 	StartBurst();
 }
 
@@ -71,7 +72,12 @@ void UAttackGameplayAbility::StartBurst()
 void UAttackGameplayAbility::FireNextShot()
 {
 	const FAttackStats Stats = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot);
-	// Shots with no interval go out in the same frame.
+	// Shots are scheduled from the previous one's due time, not from the frame its timer fired in, so the fire rate does
+	// not depend on the frame rate. At most one frame of lateness is carried over: a hitch gives no volley.
+	const UWorld& World = *GetWorld();
+	const double Now = World.GetTimeSeconds();
+	NextShotTime = FMath::Max(NextShotTime, Now - World.GetDeltaSeconds());
+	// Shots with no interval, and shots already due, go out in the same frame.
 	while (ShotsLeftInBurst > 0)
 	{
 		if (!HasRounds())
@@ -87,11 +93,16 @@ void UAttackGameplayAbility::FireNextShot()
 		--ShotsLeftInBurst;
 		if (ShotsLeftInBurst > 0 && Stats.ShotInterval > 0.f)
 		{
-			SetTimer(Stats.ShotInterval, &UAttackGameplayAbility::FireNextShot);
-			return;
+			NextShotTime += Stats.ShotInterval;
+			if (NextShotTime > Now)
+			{
+				SetTimer(NextShotTime - Now, &UAttackGameplayAbility::FireNextShot);
+				return;
+			}
 		}
 	}
-	SetTimer(Stats.BurstInterval, &UAttackGameplayAbility::OnBurstIntervalElapsed);
+	NextShotTime += Stats.BurstInterval;
+	SetTimer(NextShotTime - Now, &UAttackGameplayAbility::OnBurstIntervalElapsed);
 }
 
 void UAttackGameplayAbility::OnBurstIntervalElapsed()

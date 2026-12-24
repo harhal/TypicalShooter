@@ -2,7 +2,7 @@
 
 **Статус:** 🗄️ **архив.** 2026-12-21 удалены генератор (`Private/LevelGen/Slums/`, `-SlumsOnly`), его тесты, набор, тема,
 ядра, тайлы и `Lvl_SlumsWorkshop` ([ContentCleanup](../ContentCleanup.md)). Остались 10 префабов
-`/Game/LevelGen/Slums/Prefabs/BP_Slums_*` — родители префабов стиля коридора `RoomStyles/Corridors/Slums` биома забега —
+`/Game/Levels/Prefabs/Common/Common/Common/BP_Slums_*` — родители префабов стиля коридора `RoomStyles/Corridors/Slums` биома забега —
 и нужная им часть `PA_UrbanCity`; правятся вручную. Тег `LevelTheme.Keep` остаётся в коде; `KitParts` удалены
 2026-12-23: детали — обычные меши в блюпринтах ([NoConstantsInCode](NoConstantsInCode.md)).
 Всё ниже — история фичи.
@@ -70,7 +70,7 @@
 - `FLevelKitPart` (удалён) {меш, трансформ,
   `bKeepMaterial`, `bCollision`}; `ALevelGreyBox::KitParts` строятся после `BuildGeometry` и пересоздаются вместе с
   серыми коробками. Сохраняемая деталь получает тег `LevelTheme.Keep`; коллизия — BlockAll или никакой.
-- Контент трущоб — [Private/LevelGen/Slums/](../../Source/TypicalShooter/Private/LevelGen/Slums/) (`SlumsContent`), шаг
+- Контент трущоб — Private/LevelGen/Slums/ (удалён) (`SlumsContent`), шаг
   `-run=ApplyLevelGenContent` (только трущобы: `-SlumsOnly`). Ассеты — `/Game/LevelGen/Slums`.
 - `M_LevelTheme_Textured`: текстура `Kit.Diffuse` в трёх проекциях мировой позиции / `Kit.TileSize` (см), веса — нормаль
   грани в 8-й степени (нормаль из `DDX` / `DDY` мировой позиции: у серых мешей вершины общие, сглаженные нормали мешали
@@ -78,18 +78,18 @@
   (те же параметры, что у `M_LevelTheme`, — цвета стилей арен доходят). Инстансы `MI_Slums_*`: `Street` (грунт /
   асфальт), `Tiles` и `Pattern` (плитка), `Plaster` (штукатурка), `Concrete` (бетон). Тайлящихся текстур в паке мало:
   большинство — атласы под UV своих мешей.
-- Тема `DA_Theme_Slums` ([ApplySlumsMaterials.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsMaterials.cpp)):
+- Тема `DA_Theme_Slums` (ApplySlumsMaterials.cpp (удалён)):
   мастер-материал `Plaster` (стены и проёмы), светлый базовый цвет, ржавый акцент, тёплый свет.
-- Заготовки ([ApplySlumsTiles.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsTiles.cpp)) — блюпринты
+- Заготовки (ApplySlumsTiles.cpp (удалён)) — блюпринты
   серых классов `BP_Slums_*` (`/Game/LevelGen/Slums/Prefabs`) с `KitParts`, тайлы `DA_Tile_Slums_*`, набор
   `DA_TileSet_Slums` (`/Game/LevelGen/Slums/Tiles`). Меши пака, вешаемые на стену, лежат вдоль X, спиной к Y = 0, торчат
   в −Y: поворот −90° ставит их на внутреннюю (−X, клетка стены) сторону. Пол — серый гекс (`SlabDepth` 40) + треснувший
   асфальт; стены: голая (вес 2), трубы, щитки с лампой, кондиционер; проём — металлическая рама с двух сторон;
   рампа и скос — серые в материалах стиля; перила и решётка — те же стена / пол в своём варианте места.
-- Точки ([ApplySlumsDecor.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsDecor.cpp)): точка врагов
+- Точки (ApplySlumsDecor.cpp (удалён)): точка врагов
   (`SpawnPoint`) — серый люк + конусы, точка награды (`RewardPoint`) — серый постамент + коробки. Настенного декора и ниш
   больше нет (BiomeSettings T2b): детали пака висят на вариантах стен.
-- Ядра ([ApplySlumsCores.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsCores.cpp)) — блюпринты
+- Ядра (ApplySlumsCores.cpp (удалён)) — блюпринты
   `BP_Slums_Core_*` серых ядер (`LevelGreyCores.h`: точки награды / врагов, слоты триггеров, отпечаток и виды комнат
   берутся оттуда) с деталями пака поверх серых коробок; тайлы `DA_Tile_Slums_Core_*` без своих стилей (стили комнаты —
   из списков биома):
@@ -105,7 +105,7 @@
     наградой.
 - Биом трущоб в забеге — `/Game/Levels/Biomes/Tier1/Slums/Common/DA_Biome_Slums` из [RunBiomes.md](RunBiomes.md). Прежний биом с копиями
   стилей (`Slums/Styles`, `DA_TileSet_Slums_<стиль>`) удалён 2026-12-20; ядра трущоб остаются в `DA_TileSet_Slums`.
-- `Lvl_SlumsWorkshop` ([ApplySlumsWorkshop.cpp](../../Source/TypicalShooter/Private/LevelGen/Slums/ApplySlumsWorkshop.cpp)):
+- `Lvl_SlumsWorkshop` (ApplySlumsWorkshop.cpp (удалён)):
   превью темы (набор + тема трущоб), ряд превью тайлов (шаг 1600) и отдельный ряд ядер (шаг 3200: до трёх клеток),
   пересоздаётся каждым прогоном.
 
@@ -122,6 +122,7 @@
   Сначала закоммитить (или `git add`) новые ассеты трущоб — список строится по отслеживаемым файлам.
 
 ## Тесты
+_Список времён этапа: часть названных тестов позже удалена вместе с тем, что они проверяли; действующие — в `Private/Tests/`._
 - `TypicalShooter.LevelTiles.ThemeKeepsTagged` — голый мир: помеченный меш сохраняет свой материал, непомеченный
   получает материал роли (динамический инстанс с цветом).
 - `TypicalShooter.LevelTiles.KitPartsBuilt` — голый мир: по компоненту на деталь, трансформ, тег, коллизия; пересборка

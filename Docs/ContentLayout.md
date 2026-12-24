@@ -13,9 +13,8 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 
 - **Домен** — крупная область игры: `Levels`, `Enemies`, `Items`, `UI`, `Characters`, `Weapons`, `Input`, `Framework`,
   `Prototyping`, `Balance`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
-- **Тип** — вид ассета. В `Levels` его задаёт префикс имени (`ContentLayout::GetLevelsType`), так что генераторы
-  знают только место (ярус / биом / комнату) и имя; в остальных доменах — таблицы ниже.
-- Ассет вне комнат и биомов лежит в `Common/Common/Common` (`ContentLayout::GetSharedFolder / GetSharedPath`); уровни
+- **Тип** — вид ассета. В `Levels` его задаёт префикс имени (таблица ниже), в остальных доменах — таблицы ниже.
+- Ассет вне комнат и биомов лежит в `Common/Common/Common`; уровни
   ниже типа сохранены, чтобы ассет, который станет своим для яруса или биома (лут биома, враг яруса), просто сменил место.
 - **Ярус** — `Tier1`, `Tier2`, `Tier3`, `Finale`; `Common` — общий для всех ярусов.
 - **Биом** — имя биома каталога (`Slums`, `Foundry`…), `Test` — тестовый биом; `Common` — общий для яруса.
@@ -24,8 +23,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 - Фирменный стиль биома лежит под биомом (`Tier1/Slums/Arena_Market`), общий стиль яруса — под `Common`
   (`Tier1/Common/Arena_Overpass`), серые шаблоны стилей — `Common/Common/<Вид>_<Стиль>`.
 
-Код: [ContentLayout.h](../Source/TypicalShooter/Public/Content/ContentLayout.h) (`GetLevelsPath`, `GetGreyPath`,
-`GetFolder`), места стилей и биомов каталога — `BiomeContent::GetStyleScope` / `GetBiomeScope`.
+Кода и теста раскладки нет: этот документ — единственное описание, соблюдается руками.
 
 ## Levels
 

@@ -65,6 +65,8 @@ private:
 	void SetTimer(float Delay, void (UAttackGameplayAbility::*Callback)());
 
 	int32 ShotsLeftInBurst = 0;
+	/** World time the next shot is due at. */
+	double NextShotTime = 0.0;
 	/** Spread of this weapon (one ability instance per actor). */
 	FWeaponSpread Spread;
 	FTimerHandle Timer;

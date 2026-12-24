@@ -255,7 +255,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `Slums/Styles/*_Slums`), старые `DA_TileStyle_*` / `DA_RoomStyle_*` удалены. Тесты переписаны под новые поля
   (фикстура `Tests/LevelBiomeTestFixture.h`). Ниже пункты 4, 5, 7–10, 13, 14 — только поведение.
 - [x] 2. Числа ниш коридоров и доля укрытия → `ULevelGenSettings` — тесты: существующие `LevelRooms.*` (рефакторинг)
-- [ ] 3. (отложено) Переименование `ULevelArenaStyle` → `ULevelRoomStyle`, `FLevelArenaStyleEntry` → `FLevelRoomStyleEntry`
+- 3. (отложено, в «Открытых задачах») Переименование `ULevelArenaStyle` → `ULevelRoomStyle`, `FLevelArenaStyleEntry` → `FLevelRoomStyleEntry`
   (CoreRedirects) — тесты: существующие (рефакторинг)
 - [x] 3a. Противники стиля → ассет `ULevelEncounter` (R6a) — тесты: `TypicalShooter.Run.Encounter.*`,
   `TypicalShooter.Run.Build.ArenaStyles`, `TypicalShooter.Enemies.Types.Content`
@@ -427,6 +427,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   41 ассет-сирота: `BP_GreyDecor_*`, `BP_GreyNiche_*`, `BP_GreyRoom_Stripe` / `_DoorStripe`, `BP_GreyCorner_Pipe`,
   `BP_Slums_Decor_*` / `_Corner_*` / `_Niche_*` / `_Stripe` / `_DoorStripe`; осиротевшие doc-комментарии.
 - [ ] Переименовать `ULevelArenaStyle` (пункт 3, отложено).
+- [ ] Предупреждения Python при запуске редактора: флаг `bBaseColor` и поле `BaseColor` (и ещё пять пар в
+  `FLevelThemeColors`, `ULevelTheme`, `FLevelSkySettings`) получают одно имя.
 
 ---
 _Сверено с кодом: 2026-12-21_

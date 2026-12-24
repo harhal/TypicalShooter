@@ -9,6 +9,7 @@
 #include "Input/GameInputDefinitions.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "Shooting/AttackGameplayAbility.h"
 #include "PowerGrid/ReceiverChargeComponent.h"
 #include "TypicalShooterPlayerController.h"
 
@@ -29,6 +30,7 @@ void UAttackInputComponent::BindInput(UEnhancedInputComponent& Input)
 	Bind(GrenadeAction, EAttackInputID::Grenade);
 	Bind(ShieldAction, EAttackInputID::Shield);
 	Bind(SprintAction, EAttackInputID::Sprint);
+	Input.BindAction(PrimaryAction, ETriggerEvent::Triggered, this, &UAttackInputComponent::HandlePrimaryHeld);
 	Input.BindAction(SprintToggleAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleSprintToggle);
 	Input.BindAction(ReloadAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleReload);
 	AddMappingContext();
@@ -64,6 +66,10 @@ void UAttackInputComponent::AddMappingContext() const
 
 void UAttackInputComponent::HandlePressed(const EAttackInputID Id)
 {
+	if (Id == EAttackInputID::PrimaryAttack)
+	{
+		bPrimaryWasReady = CanPressPrimary();
+	}
 	UAbilitySystemComponent* Asc = GetAbilitySystem();
 	if (Asc && !IsGameInputBlocked())
 	{
@@ -92,6 +98,37 @@ void UAttackInputComponent::HandleReleased(const EAttackInputID Id)
 			Asc->ServerSetInputReleased(Spec.Handle);
 		}
 	}
+}
+
+void UAttackInputComponent::HandlePrimaryHeld()
+{
+	// The attack ends on an empty magazine (and may be taken away while it reloads): a button still held when it can be
+	// used again presses it anew.
+	const bool bReady = CanPressPrimary();
+	if (bReady && !bPrimaryWasReady)
+	{
+		HandlePressed(EAttackInputID::PrimaryAttack);
+	}
+	bPrimaryWasReady = bReady;
+}
+
+bool UAttackInputComponent::CanPressPrimary() const
+{
+	const UAbilitySystemComponent* Asc = GetAbilitySystem();
+	if (!Asc)
+	{
+		return false;
+	}
+	for (const FGameplayAbilitySpec& Spec : Asc->GetActivatableAbilities())
+	{
+		if (Spec.InputID == static_cast<int32>(EAttackInputID::PrimaryAttack))
+		{
+			// The check a client runs before it asks the server: a press it would reject is never sent. The charge can
+			// arrive before the client's estimate of the server time says the slot's cooldown is over.
+			return Spec.Ability && Spec.Ability->CanActivateAbility(Spec.Handle, Asc->AbilityActorInfo.Get());
+		}
+	}
+	return false;
 }
 
 void UAttackInputComponent::HandleReload()

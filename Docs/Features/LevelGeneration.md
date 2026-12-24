@@ -4,7 +4,7 @@
 граней) был готов, но его заменили [комнаты](LevelRooms.md) и [забег](Run.md); **код, тесты и ассеты этапа 1 удалены
 2026-12-09**. От него остались и используются комнатами: `ALevelExit` (табличка, голограмма), `FLevelParams` /
 `FLevelBuildInfo` (без `Shape`), `ULevelBiome` (без шаблонов, граней и волн), `FLevelGeometry` (клетка → мир),
-`LevelSeeds` (`MakeLevelSeed` / `MakeContainerSeed`), серые заготовки `BP_GreyRoom_*`, `ULevelGenSettings`. Этап 2 заменён комнатами; этап 3 (опасные зоны) — в [TODO](../TODO.md).
+`LevelSeeds` (`MakeLevelSeed` / `MakeContainerSeed`), серые заготовки `BP_GreyRoom_*`, `ULevelGenSettings`. Этап 2 заменён комнатами; этап 3 (опасные зоны) — в [LevelRooms](LevelRooms.md).
 Ниже — исторический документ этапа 1; имена классов в нём могут больше не существовать.
 
 > **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
@@ -379,11 +379,7 @@ PIE: `TypicalShooter.LevelGen.Flow` (`LevelGenFlowTest.cpp`) — загружа�
   `PersistentLevel->Actors`.
 
 ## Открытые задачи
-- [x] Этап 2 (доступ, механизмы, закрытые и скрытые кластеры, R20–R25) заменён [комнатами](LevelRooms.md).
-- [ ] Этап 3: опасные зоны (R26–R28).
-- [x] Сетевая проверка этапа 1 неактуальна (код удалён); для комнат — в [LevelRooms](LevelRooms.md).
-- [ ] Знак выхода по арт-направлению: иконки наград выходов (каркас голограммы есть, `RewardIcon` никто не задаёт),
-  пиксельный шрифт (TextRender не берёт рантайм-шрифт HUD), эффект голограммы (сканлайны / мерцание).
+Документ архивный: незакрытое (опасные зоны, знак выхода) — в [LevelRooms](LevelRooms.md#открытые-задачи).
 
 ---
 _Сверено с кодом: 2026-12-09; открытые задачи — 2026-12-16_

@@ -1,6 +1,6 @@
 # Стрельба: абилки основной и альтернативной атаки
 
-**Статус:** ✅ Работает (снаряды): игрок стреляет основной / альтернативной атакой (ЛКМ / ПКМ / RT / LT), снаряды пробивают и бьют манекены, предметы в инвентаре меняют атаки; HUD показывает источники питания и магазин. Запаса боеприпасов больше нет; магазин оружия и перезарядка (R / B) — запасённый заряд приёмника ([источники питания](PowerSources.md) R7–R10). Мультиплеер не проверялся.
+**Статус:** ✅ Работает (снаряды): игрок стреляет основной / альтернативной атакой (ЛКМ / ПКМ / RT / LT), снаряды пробивают и бьют манекены, предметы в инвентаре меняют атаки; HUD показывает источники питания и магазин. Запаса боеприпасов больше нет; магазин оружия и перезарядка (R / B) — запасённый заряд приёмника ([источники питания](PowerSources.md) R7–R10). По сети проверены огонь клиента (в том числе зажатый через перезарядку) и точка вылета.
 
 > **Пересматривается:** альтернативная и воздушная атаки, атрибуты слотов и отдача (R1–R4, R17; воздушная атака и
 > атрибут `Recoil` уже удалены, ПКМ пока свободна) заменяются фичей
@@ -51,7 +51,9 @@ GameplayEffect'ы на цель / на себя при попадании.
 - R10. Нажатие кнопки атаки выпускает очередь: «выстрелов в очереди» выстрелов с «интервалом между выстрелами».
   Следующая очередь возможна не раньше чем через «интервал между очередями» после конца предыдущей;
   при удержании кнопки очереди повторяются автоматически.
-- ~~R11. Очередь обрывается, когда кончаются патроны; пустая обойма запускает перезарядку.~~
+- R11. Темп стрельбы задаётся только интервалами и не зависит от частоты кадров.
+- R12a. Зажатая кнопка огня продолжает стрельбу, когда магазин снова заряжен.
+- ~~Очередь обрывается, когда кончаются патроны; пустая обойма запускает перезарядку.~~
   ~~R12. Перезарядка из запаса, ручная перезарядка — отдельная кнопка.~~ Убраны: обойма и её пополнение живут
   в источниках [энергосети](ItemPowerGrid.md) (R9, R9a, R9c); у атаки обоймы нет. Магазин вернулся как запасённый заряд
   приёмника-оружия: [источники питания](PowerSources.md) R10.
@@ -191,24 +193,25 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   (путь снаряда = конец − начало огня); выстрелы с нулевым интервалом — в том же кадре. После очереди абилка
   ждёт интервал между очередями (не реже раза в тик) и, если кнопка зажата, стреляет снова, иначе завершается —
   поэтому новое нажатие раньше интервала ничего не делает. Обоймы нет: число выстрелов ничем не ограничено
-  (ограничивать будут источники энергосети). Таймеры — `FTimerManager` мира, сбрасываются в `EndAbility`.
-- Запас — [`UAmmoAttributeSet`](../../Source/TypicalShooter/Public/Shooting/AmmoAttributeSet.h): `Reserve_Bullet / Battery /
-  Grenade / Radiator / Particle` (целые, ≥ 0, реплицируются с уведомлением для HUD); `GetReserveAttribute(Ammo.*)`.
-  Теги видов — `Ammo.*` в ShootingTags.h, список в фиксированном порядке — `ShootingTags::GetAmmoTypes()`.
+  (ограничивать будут источники энергосети). Таймеры — `FTimerManager` мира, сбрасываются в `EndAbility`. Выстрелы
+  назначаются по расписанию (`NextShotTime`): опоздание таймера до кадра переносится на следующий выстрел, большее
+  (подвисание) прощается, чтобы не было залпа.
+- Зажатый огонь после перезарядки — на стороне владельца: пустой магазин завершает атаку (а приёмник без питания на время
+  перезарядки теряет и абилку), поэтому `UAttackInputComponent::HandlePrimaryHeld` жмёт огонь заново, когда атаку снова
+  можно активировать (`CanActivateAbility`: заряд есть и слот не перезаряжается). Одного заряда мало: у клиента он
+  приходит раньше, чем клиентская оценка серверного времени считает перезарядку слота законченной, и такое нажатие GAS
+  не отправляет серверу.
 - Предметы → атаки — только через [энергосеть](ItemPowerGrid.md): бонусы атрибутов — эффекты по мощности
   (`UPowerEffectsComponent`), паттерн — `Pattern` класса абилки приёмника, расход боеприпасов — обоймы источников
-  (`UAttackGameplayAbility::ReportUse` после каждого выстрела). `FAttackStatBonus` (параметр + величина,
+  (каждый выстрел тратит патрон заряда приёмника). `FAttackStatBonus` (параметр + величина,
   [ShotModifier.h](../../Source/TypicalShooter/Public/Shooting/ShotModifier.h)) — общий формат базы приёмника и бонусов.
   Персонаж вызывает `InitAbilityActorInfo` до `Super::BeginPlay`, чтобы компоненты сети могли применить эффекты сразу.
-- HUD — [`UAmmoCounterWidget`](../../Source/TypicalShooter/Public/UI/Widget/AmmoCounterWidget.h) (UMG-обёртка над
-  `STextBlock`): запас по видам, строка на вид с ненулевым запасом («Bullet: 120»), текст из
-  [`AmmoDisplay::GetReserveText`](../../Source/TypicalShooter/Public/Shooting/AmmoDisplay.h) каждый кадр по ASC пешки владельца.
+- HUD — строки оружия / гранаты / щита и источники питания: [HudStyle](HudStyle.md), [PowerSources](PowerSources.md).
 - Персонаж — [`ATypicalShooterCharacter`](../../Source/TypicalShooter/Public/TypicalShooterCharacter.h): `UTS_GAS`
   (реплицируется, Mixed) + `UAttackAttributeSet`, компонент `Muzzle` (тег `Muzzle`, у камеры: 40 вперёд, 15 вправо,
   12 вниз; запасной — когда в FP-руках нет оружия). Атаки персонаж больше не выдаёт сам: их дают приёмники энергосети в слотах
   (`UReceiverAbilitiesComponent`, [энергосеть](ItemPowerGrid.md) R5, R6a), а базовые параметры атаки — база
-  атрибутов слота от приёмника (R5a). На сервере в `BeginPlay` персонаж применяет `AttackDefaultsEffect`
-  (`UDefaultAttackStatsEffect`: только запас — 120 пуль, 24 частицы) и кладёт в инвентарь `StartingItems`
+  атрибутов слота от приёмника (R5a). На сервере в `BeginPlay` персонаж кладёт в инвентарь `StartingItems`
   (`BP_FirstPersonCharacter.StartingItems`, правится в блупринте): источник в центре, приёмник
   «винтовка» (`GA_PrimaryAttack`: интервал 0.12 с при удержании, 10 физ., 8000 см/с, 8000 см) в основном слоте,
   «дробовик» (`GA_ShotgunAttack`: 7 снарядов — центр + кольцо 3°, интервал 0.8 с, 6 физ. за снаряд, 6000 см/с,
@@ -226,14 +229,11 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
 Мишень: перетащить `Target Dummy` (C++-класс) на уровень, при желании поменять `Max Health`. На `Lvl_FirstPerson`
 стоят три: `TargetDummy_Center` (800, 0), `TargetDummy_Left` / `_Right` (1100, ∓300), лицом к старту игрока.
 
-Счётчик патронов: `BP_HUD` → `AmmoCounter` (`UAmmoCounterWidget`) на корневом Canvas, якорь в правом нижнем углу
-(отступ 40), автоматический размер; шрифт и цвет — в его свойствах.
-
 Предмет, меняющий атаку: фрагмент `Power Effects_Item Fragment` (ступени с порогом мощности, `Attack Bonuses`
 и/или `Character Effect`) — см. [энергосеть](ItemPowerGrid.md).
 
 Атаки персонажа: в `BP_FirstPersonCharacter` → `Starting Items` (предметы и клетки; атаки дают приёмники с фрагментом
-`Power Grid_Item Fragment` в слотах — см. [энергосеть](ItemPowerGrid.md)) и `Attack Defaults Effect` (стартовый запас).
+`Power Grid_Item Fragment` в слотах — см. [энергосеть](ItemPowerGrid.md)).
 Паттерн атаки — в классе абилки приёмника (`Pattern`).
 
 ## Тесты
@@ -252,15 +252,19 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
 `.PiercesWithDamageLoss`, `.ObstacleReducesDamage`, `.ObstacleStopsWithFullLoss`, `.ExpiresAfterMaxDistance`,
 `.GravityScale`.
 [ShootingAttributesTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingAttributesTest.cpp):
-`TypicalShooter.Shooting.Attributes.SlotsIndependent`, `.Clamp`, `.AirSlot`, `.Recoil`, `.ReadStats`.
+`TypicalShooter.Shooting.Attributes.SlotsIndependent`, `.Clamp`, `.ReadStats`.
 [ShootingPatternTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingPatternTest.cpp):
 `TypicalShooter.Shooting.Pattern.SinglePointFollowsAim`, `.OffsetsScaled`, `.AimFromMuzzle`.
 [ShootingAbilityTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingAbilityTest.cpp) (актор с ASC стреляет
 по манекену; общий стрелок — [ShootingAbilityFixture.h](../../Source/TypicalShooter/Private/Tests/ShootingAbilityFixture.h),
 выстрелы считаются по заспавненным снарядам): `TypicalShooter.Shooting.Ability.SingleShot`, `.Burst`,
 `.HoldRepeatsBursts`, `.NoClipLimit`, `.PatternProjectiles`, `.AlternateSlot`.
+[ShootingFireRateTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingFireRateTest.cpp):
+`TypicalShooter.Shooting.Ability.RateIndependentOfFrames` (30 / 60 / 144 кадров).
+[ShootingHeldReloadFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingHeldReloadFlowTest.cpp) — PIE
+`TypicalShooter.Shooting.HeldReloadFlow`: зажатый огонь переживает перезарядку, в том числе ту, что тратит последний
+заряд источника; `.ClientHeldReload` — то же у клиента listen server (ввод подаётся в Enhanced Input).
 Влияние предметов на выстрел — тесты энергосети (`PowerGrid.Effects.ShotUsesBonuses`, `PowerGrid.Receivers.AbilityPattern`).
-[ShootingAmmoDisplayTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingAmmoDisplayTest.cpp): `TypicalShooter.Shooting.UI.AmmoText`.
 [ShootingFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingFlowTest.cpp) — PIE `TypicalShooter.Shooting.Flow`:
 стартовый урон 10 / 6, ЛКМ (1 снаряд) и ПКМ (7 снарядов) попадают по манекену перед игроком, R ничего не делает, с
 открытым инвентарём ЛКМ не стреляет, RT стреляет.
@@ -278,11 +282,6 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
 - Пробитие игнорирует пробитого актора целиком до конца полёта: снаряд не может попасть в одну цель дважды.
 
 ## Открытые задачи
-- [ ] Баг: темп стрельбы зависит от частоты кадров (6 с огня винтовки: 45 выстрелов при 60 кадрах в секунду, 51 на мелком
-  шаге). Остаток времени от ожидания кадра надо переносить в следующий интервал. После исправления обновить допущение в
-  [BalanceLab](BalanceLab.md).
-- [ ] Баг: зажатая кнопка огня не возобновляет стрельбу после перезарядки. После исправления обновить допущение в
-  [BalanceLab](BalanceLab.md).
 - [ ] Хитскан-атаки.
 - [ ] Атаки-коллайдеры (зона).
 - [ ] GameplayEffect на цель / на себя при попадании.
@@ -292,4 +291,4 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   (`Shooting.ClientFire`, `Shooting.MuzzleFlow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-23 (где лежат числа), 2026-12-05 (репликация `FShotDamage`, отпускание огня клиентом); открытые задачи — 2026-12-22_
+_Сверено с кодом: 2026-12-24 (темп, зажатый огонь), 2026-12-23 (где лежат числа), 2026-12-05 (репликация `FShotDamage`, отпускание огня клиентом); открытые задачи — 2026-12-22_

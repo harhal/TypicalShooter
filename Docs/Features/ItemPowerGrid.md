@@ -355,7 +355,7 @@
   значения фрагмента по умолчанию, грани фрагмента с поворотом, поиск фрагмента в манифесте.
 - `TypicalShooter.Inventory.Core.ItemRotation`, `.TransferKeepsItemState` (`Private/Tests/InventoryItemStateTest.cpp`):
   нормализация поворота; поворот сохраняется при перемещении, переносе в другой инвентарь и свапе между инвентарями.
-- `TypicalShooter.Inventory.Layout.DiffRotations`, `Inventory.Core.RotateItem`, `.RotateNeedsAuthority`
+- `TypicalShooter.Inventory.Layout.DiffRotations`, `Inventory.Core.RotateItem`
   (`Private/Tests/InventoryRotateTest.cpp`): дифф поворотов; поворот на шаг / несколько шагов, одно событие с
   `Rotations` без перемещений и соседей, полный оборот без события, отказ для чужого предмета, `nullptr` и без
   authority.
@@ -371,15 +371,12 @@
   `AmmoSourceWithoutClip`, `OnCharacterAndContainer`.
 - `TypicalShooter.PowerGrid.Receivers.ActiveInSlot` (`Private/Tests/PowerGridReceiversTest.cpp`): запитанный приёмник в
   слоте, недопитанный, коннектор в слоте, приёмник вне слотов, перенос из слота.
-- `TypicalShooter.PowerGrid.Receivers.GrantsSlotAbility`, `.AirAttackOnlyAirborne` (`Private/Tests/PowerGridReceiverAbilitiesTest.cpp`,
+- `TypicalShooter.PowerGrid.Receivers.GrantsSlotAbility` (`Private/Tests/PowerGridReceiverAbilitiesTest.cpp`,
   AI-персонаж на полу): выдача абилки по слотам и вводам, перенос между слотами, снятие без питания; воздушная
   атака не срабатывает на земле, в воздухе стреляет вниз.
 - `TypicalShooter.PowerGrid.Receivers.BaseStatsToSlot` (`Private/Tests/PowerGridReceiverStatsTest.cpp`; общая фикстура
   `PowerGridTestFixture.h`): база приёмника в атрибутах слота, нейтральные значения после ухода из слота и без питания.
   `TypicalShooter.Inventory.UIFlow` теперь учитывает стартовый набор персонажа (переносит в свободную клетку).
-- `TypicalShooter.Shooting.Ability.Recoil`, `.NoRecoilByDefault`, `.DoubleJumpRecoilOnly` (`Private/Tests/ShootingRecoilTest.cpp`): выстрел вперёд толкает
-  назад, воздушная атака в падении толкает вверх, без отдачи персонаж стоит; двойной прыжок в основном слоте не
-  выпускает снаряд и только отталкивает назад.
 - `TypicalShooter.PowerGrid.Effects.*` (`Private/Tests/PowerGridEffectsTest.cpp`, фикстура `FArmed` + `UPowerEffectsComponent`,
   тестовый бесконечный GE `Private/Tests/PowerGridTestEffect.h`): `CharacterThresholds` (ступени 0 / 1 / 3 складываются,
   включаются / выключаются при росте и падении мощности, неподключённый предмет и предмет вне сети — только порог 0,
@@ -392,10 +389,6 @@
   `SpendPerShot` (расход каждого питающего источника, неподключённый не тратит, опустевшие выключаются, приёмник
   теряет атаку посреди использования), `RechargeAfterIdle` (без долива до конца простоя, использование перезапускает
   отсчёт, долив разом, пустая обойма тоже доливается и возвращает атаку, повтор при пополнении запаса),
-- `TypicalShooter.PowerGrid.Effects.ShotUsesBonuses`, `.Receivers.AbilityPattern` (`Private/Tests/PowerGridShotBonusTest.cpp`,
-  порт старых `Shooting.ItemModifiers.*` и `Shooting.Ability.AmmoGatedModifier`): бонус усилителя в уроне снаряда,
-  ступень, оплаченная батареей, гаснет с её обоймой и возвращается после зарядки; 7 снарядов абилки «дробовика» в
-  основном слоте.
 - `TypicalShooter.Inventory.UI.PowerGridDisplay`, `.PowerItemInfo` (`Private/Tests/PowerGridDisplayTest.cpp`): клетки только
   у предметов сети, грани с поворотом, мощность, требуемая, обойма, запитанные соединения и разрыв при повороте, метки
   слотов при компоненте абилок; строки типа и мощности, ступени с достигнутостью, предмет вне сети, обычный предмет.
@@ -417,8 +410,7 @@
   AI-контроллером): `AttributesDriveMovement` (старт из движения, атрибуты → `JumpZVelocity` / `AirControl`, кламп),
   `JumpAbility` (прыжок с земли с силой атрибута, отпускание завершает, в воздухе не активируется, после
   приземления снова можно), `OnCharacter`. Кнопка прыжка в PIE — `TypicalShooter.Inventory.UIFlow`.
-- Стрельба без обоймы и слот `Air` — тесты в [Стрельбе](Shooting.md) (`Ability.NoClipLimit`, `UI.AmmoText`, `Flow`,
-  `Attributes.AirSlot`, `Attributes.Recoil`).
+- Стрельба без обоймы и слот `Air` — тесты в [Стрельбе](Shooting.md) (`Ability.NoClipLimit`, `UI.AmmoText`, `Flow`).
 
 ## Ограничения и грабли
 - Сетка инвентаря — гексы с острой вершиной вверх (pointy-top, `UHhGridFunctions::HexAxialCoordToPoint`):
