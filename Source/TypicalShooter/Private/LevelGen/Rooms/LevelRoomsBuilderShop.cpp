@@ -8,8 +8,6 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "Loot/LootTable.h"
 #include "Items/GameItemSettings.h"
-#include "LevelGen/States/TileStateNeeds.h"
-#include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/Rooms/LevelShopOffer.h"
 
@@ -89,7 +87,7 @@ void ALevelRoomsBuilder::SetUpShop()
 	for (int32 Index = 0; Index < Goods.Num(); ++Index)
 	{
 		const FTransform Transform(Points.IsValidIndex(Index) ? Points[Index] : GetOfferLocation(Geometry, Cells, Index - Points.Num(), Rest));
-		UClass* Class = PickActorTile(ELevelTileRole::ShopOffer, Style, Index, TileStateNeeds::ForShopOffer());
+		UClass* Class = PickSlotObject(ELevelSlotKind::ShopOffer, Style, Index);
 		if (!Class)
 		{
 			return;

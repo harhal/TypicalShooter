@@ -145,11 +145,11 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	{
 		Roles.Add(ELevelTileRole::ElevatorCab);
 	}
-	// Reward rooms hang off arenas and corridors: both host puzzles and mechanisms.
+	// Reward rooms hang off arenas and corridors: both host puzzles and mechanisms; offers stand in shops only.
 	TArray<FLevelTileIssue> Issues;
 	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 	{
-		const bool bUsed = Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>();
+		const bool bUsed = Kind == ELevelSlotKind::ShopOffer ? Style.IsA<ULevelShopStyle>() : Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>();
 		const int32 States = TileStateNeeds::ForSlotObject(Kind);
 		if (bUsed && LevelSlotObjects::HasObject(*Style.TileSet, Kind) && !LevelSlotObjects::HasObject(*Style.TileSet, Kind, States))
 		{
@@ -167,12 +167,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 		// Only their doors are sealed, powered or broken.
 		CheckTileStates(Style.GetName(), *Style.TileSet, ELevelTileRole::Door, Issues);
 	}
-	if (Style.IsA<ULevelShopStyle>())
-	{
-		CheckTileStates(Style.GetName(), *Style.TileSet, ELevelTileRole::ShopOffer, Issues);
-		Roles.Add(ELevelTileRole::ShopOffer);
-	}
-	else if (!Style.IsA<ULevelCorridorStyle>() && !Style.IsA<ULevelElevatorStyle>())
+	if (!Style.IsA<ULevelCorridorStyle>() && !Style.IsA<ULevelElevatorStyle>() && !Style.IsA<ULevelShopStyle>())
 	{
 		// Arenas and reward rooms: rewards are given out at reward points (R17); a bonus elevator's by its exit.
 		Roles.Add(ELevelTileRole::RewardPoint);

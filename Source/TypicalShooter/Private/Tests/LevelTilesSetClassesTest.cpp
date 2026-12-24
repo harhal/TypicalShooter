@@ -22,8 +22,7 @@ bool FLevelTilesSetClassesTest::RunTest(const FString& Parameters)
 		int32 Wrong = 0;
 		for (const FLevelTileSetRole& Group : Set ? Set->Roles : TArray<FLevelTileSetRole>())
 		{
-			// An offer stands in a shop's slot, it is no tile (TileActor R13).
-			for (const FLevelTileSetEntry& Entry : Group.Role == ELevelTileRole::ShopOffer ? TArray<FLevelTileSetEntry>() : Group.Entries)
+			for (const FLevelTileSetEntry& Entry : Group.Entries)
 			{
 				Wrong += Entry.Tile && Entry.TileClass.ToSoftObjectPath() != Entry.Tile->Prefab.ToSoftObjectPath() ? 1 : 0;
 			}

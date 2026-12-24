@@ -46,7 +46,7 @@ namespace LevelBiomeTest
 	{
 		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
 			ELevelTileRole::Pillar, ELevelTileRole::ChamferCorner, ELevelTileRole::ChamferHalf, ELevelTileRole::SpawnPoint, ELevelTileRole::Door,
-			ELevelTileRole::ElevatorCab, ELevelTileRole::ShopOffer, ELevelTileRole::RewardPoint};
+			ELevelTileRole::ElevatorCab, ELevelTileRole::RewardPoint};
 	}
 
 	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a static mesh actor. */

@@ -32,7 +32,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `Styles` | `DA_<Вид>Style_` | ассеты стилей комнат |
 | `TileSets` | `DA_TileSet_` | наборы тайлов (стилей и общий `DA_TileSet_GreyRooms`) |
 | `Tiles` | `DA_Tile_`, `DA_Core_`, `DA_Structure_` | тайлы, ядра, структуры |
-| `SlotObjects` | `DA_Slot_` | объекты слотов (триггеры, механизмы) |
+| `SlotObjects` | `DA_Slot_` | объекты слотов (триггеры, механизмы, предложения магазинов) |
 | `Prefabs` | `BP_` | префабы тайлов, ядер, триггеров; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift` |
 | `Encounters` | `DA_Encounter_` | противники стилей арен |
 | `Biomes` | `DA_Biome_`, `DA_Theme_` | биомы и их темы |

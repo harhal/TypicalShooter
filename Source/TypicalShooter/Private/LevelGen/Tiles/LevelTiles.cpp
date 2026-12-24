@@ -8,7 +8,6 @@
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Rooms/LevelShopOffer.h"
 
 UClass* LevelTiles::GetPrefabClass(const ELevelTileRole Role)
 {
@@ -19,7 +18,6 @@ UClass* LevelTiles::GetPrefabClass(const ELevelTileRole Role)
 	case ELevelTileRole::Exit: return ALevelExit::StaticClass();
 	case ELevelTileRole::Door: return ALevelDoor::StaticClass();
 	case ELevelTileRole::ElevatorCab: return ALevelElevatorCab::StaticClass();
-	case ELevelTileRole::ShopOffer: return ALevelShopOffer::StaticClass();
 	default: return ALevelTileActor::StaticClass();
 	}
 }

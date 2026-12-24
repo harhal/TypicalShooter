@@ -33,7 +33,7 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 		const double HalfLength = LevelCorridorOutline::GetLength(Kind) * Circumradius / 2.0 + Settings.ChamferEndSpare;
 		return FBox(FVector(-WallHalfThickness, -HalfLength, -Spare), FVector(WallHalfThickness, HalfLength, Layer + Spare));
 	}
-	case ELevelTileRole::ShopOffer:
+	case ELevelTileRole::Shop:
 	case ELevelTileRole::SpawnPoint:
 	case ELevelTileRole::RewardPoint:
 		// On the cell's floor, up to a layer.

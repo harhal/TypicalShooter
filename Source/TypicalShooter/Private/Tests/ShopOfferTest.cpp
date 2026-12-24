@@ -23,7 +23,7 @@ namespace ShopOfferTest
 	ALevelShopOffer* SpawnOffer(UWorld& World, const TArray<FJunkAmount>& Price, const FInventoryItemManifest& Goods, const FVector& Location)
 	{
 		const FTransform Transform(Location);
-		ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetPrefab(ELevelTileRole::ShopOffer), Transform);
+		ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetSlotPrefab(ELevelSlotKind::ShopOffer), Transform);
 		Offer->SetOffer(Goods, Price);
 		Offer->FinishSpawning(Transform);
 		return Offer;

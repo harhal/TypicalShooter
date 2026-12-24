@@ -63,7 +63,7 @@
   `LevelTiles.CellsActor`
 - [x] 5. `FLevelTileSetEntry::TileClass` рядом с `Tile`, контент 78 наборов — тест: `LevelTiles.SetClasses` (оба поля
   называют один префаб)
-- [ ] 6. Товар магазина — объект слота: `ELevelSlotKind::ShopOffer`, предложения 5 наборов в `SlotObjects`, роли `ShopOffer`
+- [x] 6. Товар магазина — объект слота: `ELevelSlotKind::ShopOffer`, предложения 5 наборов в `SlotObjects`, роли `ShopOffer`
   больше нет (часть R13) — тест: `Shop.OfferSlotObjects`
 - [ ] 7. Всё на `TileClass`: выбор, спавн, валидация, окно набора, `Next Variant`, коммандлет, `Lvl_TileWorkshop`; удалить
   `ULevelTile`, старое окно и ассеты `DA_Tile_*` (R3, R4, R6, R10, R11) — тесты: `LevelTiles.Pick`,

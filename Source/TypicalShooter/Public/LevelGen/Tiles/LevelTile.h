@@ -34,8 +34,8 @@ enum class ELevelTileRole : uint8
 	Door,
 	/** The cab of an elevator shaft (an ALevelElevatorCab), used by elevator tile sets. */
 	ElevatorCab,
-	/** A shop's offer (an ALevelShopOffer), used by shop tile sets. */
-	ShopOffer,
+	/** A shop with slots for its offers, one per shop room; used by shop tile sets (TileActor R13). */
+	Shop,
 	/** A rigid multi-tile structure (ULevelStructureTile): parts standing on the cells of its template (CoreEditor R5). */
 	Structure,
 };

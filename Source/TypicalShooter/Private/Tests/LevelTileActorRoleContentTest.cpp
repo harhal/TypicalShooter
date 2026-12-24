@@ -10,12 +10,6 @@
 
 namespace LevelTileActorRoleContentTest
 {
-	/** An offer stands in a shop's slot, it is no tile (TileActor R13). */
-	bool IsTileRole(const ELevelTileRole Role)
-	{
-		return Role != ELevelTileRole::ShopOffer;
-	}
-
 	FString GetRoleName(const ELevelTileRole Role)
 	{
 		return StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role));
@@ -37,7 +31,7 @@ bool FLevelTileActorRoleContentTest::RunTest(const FString& Parameters)
 		const ULevelTileSet* Set = Cast<ULevelTileSet>(Asset.GetAsset());
 		for (const FLevelTileSetRole& Group : Set ? Set->Roles : TArray<FLevelTileSetRole>())
 		{
-			for (const FLevelTileSetEntry& Entry : IsTileRole(Group.Role) ? Group.Entries : TArray<FLevelTileSetEntry>())
+			for (const FLevelTileSetEntry& Entry : Group.Entries)
 			{
 				const UClass* Class = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr;
 				if (!Class || Checked.Contains(Class))

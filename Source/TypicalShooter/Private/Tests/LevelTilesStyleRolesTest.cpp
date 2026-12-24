@@ -25,7 +25,7 @@ namespace LevelTilesStyleRolesTest
 		ULevelTile* Tile = NewObject<ULevelTile>();
 		Tile->Role = Role;
 		// Roles whose places need states (TileStates R13) have their own actors.
-		Tile->Prefab = Role == ELevelTileRole::Door || Role == ELevelTileRole::ShopOffer ? LevelTiles::GetPrefabClass(Role) : AActor::StaticClass();
+		Tile->Prefab = Role == ELevelTileRole::Door ? LevelTiles::GetPrefabClass(Role) : AActor::StaticClass();
 		Set.AddTile(Tile);
 	}
 
@@ -78,6 +78,10 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	AddTile(*Set, ELevelTileRole::Door);
 	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 	{
+		if (Kind == ELevelSlotKind::ShopOffer)
+		{
+			continue;
+		}
 		const FString Name = LevelSlotObjects::GetKindName(Kind) + TEXT(" slot object");
 		TestTrue(TEXT("A corridor hosts puzzles and mechanisms: ") + Name, HasError(LevelTileValidation::CheckStyle(*Corridor), *Name));
 		ULevelSlotObject* Object = NewObject<ULevelSlotObject>();
@@ -89,7 +93,8 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 
 	ULevelShopStyle* Shop = NewObject<ULevelShopStyle>();
 	Shop->TileSet = Set;
-	TestTrue(TEXT("A shop needs offers"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("ShopOffer")));
+	TestTrue(TEXT("A shop needs offers"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("ShopOffer slot object")));
+	TestFalse(TEXT("... and no puzzle triggers"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("Target slot object")));
 
 	ULevelElevatorStyle* Elevator = NewObject<ULevelElevatorStyle>();
 	Elevator->TileSet = Set;

@@ -3,6 +3,7 @@
 #include "Content/ProblemText.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
 #include "LevelGen/States/TileStateNeeds.h"
@@ -34,6 +35,7 @@ UClass* LevelSlotObjects::GetPrefabClass(const ELevelSlotKind Kind)
 	case ELevelSlotKind::Target: return AArenaTargetTrigger::StaticClass();
 	case ELevelSlotKind::Destructible: return AArenaDestructibleTrigger::StaticClass();
 	case ELevelSlotKind::Button: return AArenaButtonTrigger::StaticClass();
+	case ELevelSlotKind::ShopOffer: return ALevelShopOffer::StaticClass();
 	default: return ALevelMechanism::StaticClass();
 	}
 }
@@ -86,9 +88,9 @@ TArray<FLevelTileIssue> LevelSlotObjects::CheckInWorld(UWorld& World, const ULev
 	{
 		return {{ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The prefab has no visible geometry."))}};
 	}
-	// Round its slot; a mechanism stands on the floor, up to a layer high.
+	// Round its slot; a mechanism or an offer stands on it, up to a layer high.
 	const double Half = Geometry.TileSize * ULevelGenSettings::Get().SlotSpaceShare / 2.0;
-	const FBox Space = Object.Kind == ELevelSlotKind::Mechanism ? FBox(FVector(-Half, -Half, -Half), FVector(Half, Half, Geometry.LayerHeight))
+	const FBox Space = Object.Kind == ELevelSlotKind::Mechanism || Object.Kind == ELevelSlotKind::ShopOffer ? FBox(FVector(-Half, -Half, -Half), FVector(Half, Half, Geometry.LayerHeight))
 		: FBox(FVector(-Half), FVector(Half));
 	if (!Space.IsInside(Measure.Bounds))
 	{

@@ -58,7 +58,7 @@ namespace RunBiomeStyleAssetsTest
 		}
 		if (Style.IsA<ULevelShopStyle>())
 		{
-			Test.TestNotNull(What + TEXT(": shop offer tile"), Set ? Set->FindRole(ELevelTileRole::ShopOffer) : nullptr);
+			Test.TestTrue(What + TEXT(": shop offer"), Set && LevelSlotObjects::HasObject(*Set, ELevelSlotKind::ShopOffer));
 		}
 	}
 }
