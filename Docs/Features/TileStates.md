@@ -262,6 +262,7 @@
   Распечатанная дверь сейчас обратно не закрывается.
 - Свои способы у каждого объекта: `ALevelDoor::Unseal`, `ULevelRewardPointComponent::Activate`.
 - Лампы (`StateIndicatorMapping`) уже показывают близкий набор: `Working`, `NoPower`, `Fight`, `Broken`.
+- Префаб объявляет свои состояния в `SupportedStates` и цену прохода в `Effort` (читает `TileStates::Describe`).
 
 ## Тесты
 - `TypicalShooter.TileStates.Transitions` — старшинство состояний, возврат после боя и починки, неподдерживаемые состояния.

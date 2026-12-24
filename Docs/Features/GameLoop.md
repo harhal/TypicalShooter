@@ -174,6 +174,7 @@
   случайным сидом (`RunTravel::MakeRunURL`). Без `RunMap` лифт пишет предупреждение и стоит.
 - Компоненты контроллера: `URunSpectatorComponent` (мёртвые смотрят за живыми), `URunOutcomeNoticeComponent`
   (`SRunEndScreen`), `UPauseMenuComponent`, `ULobbyStationScreenComponent` (`SStationScreen`), `USurrenderComponent`.
+- Лобби определяет `GameLoopRules::IsLobby` (мир — `LobbyMap`).
 
 ## Настройка контента
 - `/Game/Levels/Maps/Common/Common/Common/Lvl_Lobby` наполняется руками (создан один раз удалённым коммандлетом:

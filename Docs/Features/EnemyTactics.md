@@ -434,6 +434,7 @@
 - Проверка пути до точки укрытия проецирует на навмеш и самого врага (центр капсулы, после спавна — в воздухе), иначе
   путь не находился (нашёл PIE-сценарий). Отсев точек пишется в лог: `LogTypicalShooter` Verbose (нет точки) /
   VeryVerbose (почему отсеяна).
+- Горящая метка кастера — `AEnemyHazardZone`; серые образы типов — `UEnemyLookComponent` и `EnemyLooks`.
 
 ## Настройка контента
 - Сбивание врага: компонент `Stagger` в BP врага → `Settings` (`bEnabled`, `Threshold`, `Window`, `Duration`, `Cooldown`).
