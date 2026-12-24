@@ -7,7 +7,7 @@
 
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "ItemsContainer.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelCover.h"
@@ -28,7 +28,7 @@ bool FLevelTilesNoStandInsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	for (TActorIterator<ALevelTilePrefabActor> It(Fixture.World); It; ++It)
+	for (TActorIterator<ALevelTileActor> It(Fixture.World); It; ++It)
 	{
 		AddError(FString::Printf(TEXT("A piece without a tile: %s"), *It->GetClass()->GetName()));
 	}

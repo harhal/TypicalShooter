@@ -5,7 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelTileVariantComponent.generated.h"
 
 UCLASS(ClassGroup = (LevelGen), meta = (BlueprintSpawnableComponent))

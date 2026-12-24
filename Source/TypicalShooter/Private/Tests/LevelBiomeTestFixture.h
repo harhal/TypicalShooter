@@ -60,7 +60,7 @@ namespace LevelBiomeTest
 		{
 			return TSoftClassPtr<AActor>(ALevelTileTestRewardPodium::StaticClass());
 		}
-		if (LevelTiles::GetPrefabClass(Role) == ALevelTilePrefabActor::StaticClass())
+		if (LevelTiles::GetPrefabClass(Role) == ALevelTileActor::StaticClass())
 		{
 			return TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass());
 		}

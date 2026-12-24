@@ -16,7 +16,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Rooms/LevelShopOffer.h"
 #include "LevelTileTestActors.generated.h"
 
@@ -68,7 +68,7 @@ class ALevelTileTestBareDoor : public ALevelDoor
 
 /** A block on the floor with a reward point on its top and power lamps over it. */
 UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestRewardPodium : public ALevelTilePrefabActor
+class ALevelTileTestRewardPodium : public ALevelTileActor
 {
 	GENERATED_BODY()
 
@@ -94,7 +94,7 @@ public:
 
 /** A flat plate without collision with a spawn point on it. */
 UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestSpawnHatch : public ALevelTilePrefabActor
+class ALevelTileTestSpawnHatch : public ALevelTileActor
 {
 	GENERATED_BODY()
 
@@ -112,7 +112,7 @@ public:
 
 /** A reward point without power lamps. */
 UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestBarePodium : public ALevelTilePrefabActor
+class ALevelTileTestBarePodium : public ALevelTileActor
 {
 	GENERATED_BODY()
 

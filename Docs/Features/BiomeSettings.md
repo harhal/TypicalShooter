@@ -104,15 +104,15 @@
   `TypicalShooter.LevelTiles.SetChance`.
 - [x] T2a. Перенести вес в запись тайлсета, удалить вес и фильтры из `ULevelTile`, обновить подбор и проверки.
 - [x] T2b. Сократить enum до 11 ролей и перенести поведение старых ролей в актёр тайла/контекст размещения
-  (2026-12-15: вариант места `ELevelTileVariant` в `FLevelTilePrefabContext` — `Overlook` для стены над обрывом, `Grate`
+  (2026-12-15: вариант места `ELevelTileVariant` в `FLevelTileContext` — `Overlook` для стены над обрывом, `Grate`
   для пола-решётки; серые стена / пол перестраиваются сами (`HandleTileContext`), арт-кит только в `Default`; подбор
   только по роли; `ALevelRailing` / `ALevelGrate` и `DA_Tile_Grate` удалены, редиректы классов на серые стену / пол —
   тесты: `TypicalShooter.LevelTiles.PrefabVariants`, `BiomePrefab`, `LevelRooms.Build.Vertical`, `Grate.Collision`). Генерация Decor/CornerDecor удалена;
   puzzle-slot сбор ищет слоты на любом размещённом тайле, укрытии и ядре. Стеновые ниши и отдельные нишевые пропсы удалены.
-- [x] T3. Специальный актёр префаба тайла (`ALevelTilePrefabActor`) и редакторский предпросмотр границ (`BoundsPreview`,
-  `PreviewBoundsExtent`) — тест: `TypicalShooter.LevelTiles.PrefabContext`.
-- [x] T4. Контекст генерации тайла (`FLevelTilePrefabContext`): тема, оверрайды, соседи и seed от уровня/позиции,
-  `OnTileContextApplied` / `HandleTileContext` — тест: `TypicalShooter.LevelTiles.PrefabContext`.
+- [x] T3. Специальный актёр префаба тайла (`ALevelTileActor`) и редакторский предпросмотр границ (`BoundsPreview`,
+  `PreviewBoundsExtent`) — тест: `TypicalShooter.LevelTiles.TileContext`.
+- [x] T4. Контекст генерации тайла (`FLevelTileContext`): тема, оверрайды, соседи и seed от уровня/позиции,
+  `OnTileContextApplied` / `HandleTileContext` — тест: `TypicalShooter.LevelTiles.TileContext`.
 - [x] T5. Роль `Exit` в лифтовых наборах: сборщик ставит выход из набора стиля лифта; у трущоб
   свой набор лифта с `DA_Tile_Exit`; `LevelTileValidation::CheckBiome` предупреждает о лифте без `Exit` и о `Exit` в других
   стилях — тесты: `TypicalShooter.LevelTiles.ExitTileBuilt`, `BiomeExitTiles`, `Run.SlumsFirstLevel`.
@@ -341,7 +341,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   поток `Hash(сид, "LevelRoomArenaStyles")`), остальным — фиксированный стиль вида (коридор, лифт: вход / выходы /
   бонусные, магазин, наградная комната). Тайл куска — из набора стиля его блока (`GetPieceStyle`: стена между ареной и
   другим блоком — у арены, стены воздуха высокой арены — у неё), `LevelTiles::Pick` по роли и весам, сид = сид уровня + индекс куска.
-- **Вид**: `FLevelPieceSpawner` ставит префаб, передаёт ему контекст (`FLevelTilePrefabContext`: роль, вариант места,
+- **Вид**: `FLevelPieceSpawner` ставит префаб, передаёт ему контекст (`FLevelTileContext`: роль, вариант места,
   соседи, сид), затем материал — оверрайд роли из стиля, иначе `ULevelTheme::ThemeMaterial`, и цвета темы в `Theme.*`
   (`ApplyLook`); лампы тайлов (`ULevelLampComponent`) получают точечный свет своего вида из `ULevelTheme::Lamps`
   (`LevelPieceSpawnerLamps.cpp`). `LightTint` — тон направленного света, `Sky` — материал небесной сферы вокруг уровня

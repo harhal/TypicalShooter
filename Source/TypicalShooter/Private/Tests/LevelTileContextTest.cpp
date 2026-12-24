@@ -9,14 +9,14 @@
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Materials/Material.h"
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilePrefabContextTest, "TypicalShooter.LevelTiles.PrefabContext",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileContextTest, "TypicalShooter.LevelTiles.TileContext",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
-bool FLevelTilePrefabContextTest::RunTest(const FString& Parameters)
+bool FLevelTileContextTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture;
 	FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
@@ -52,11 +52,11 @@ bool FLevelTilePrefabContextTest::RunTest(const FString& Parameters)
 	Spawner.SpawnAll({A, B}, 1234);
 	TestEqual(TEXT("Both tile prefabs spawn"), Spawner.GetSpawned().Num(), 2);
 	if (Spawner.GetSpawned().Num() != 2) return false;
-	const ALevelTilePrefabActor* FloorActor = Cast<ALevelTilePrefabActor>(Spawner.GetSpawned()[0]);
-	const ALevelTilePrefabActor* WallActor = Cast<ALevelTilePrefabActor>(Spawner.GetSpawned()[1]);
+	const ALevelTileActor* FloorActor = Cast<ALevelTileActor>(Spawner.GetSpawned()[0]);
+	const ALevelTileActor* WallActor = Cast<ALevelTileActor>(Spawner.GetSpawned()[1]);
 	TestNotNull(TEXT("Generated tile derives from the context actor"), FloorActor);
 	if (!FloorActor || !WallActor) return false;
-	const FLevelTilePrefabContext& Context = FloorActor->GetTileContext();
+	const FLevelTileContext& Context = FloorActor->GetTileContext();
 	TestEqual(TEXT("Role supplied"), Context.Role, ELevelTileRole::Floor);
 	TestEqual(TEXT("Level number supplied"), Context.LevelNumber, 7);
 	TestEqual(TEXT("Axial cell supplied"), Context.Cell, FIntVector(0, 0, 0));

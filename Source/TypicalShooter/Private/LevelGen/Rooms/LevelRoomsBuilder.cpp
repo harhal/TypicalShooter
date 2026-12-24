@@ -34,7 +34,7 @@
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "Net/UnrealNetwork.h"
@@ -299,7 +299,7 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	ALevelExit* Exit = GetWorld()->SpawnActorDeferred<ALevelExit>(ExitClass, Transform, this);
 	Exit->SetNextParams(Params);
 	Exit->FinishSpawning(Transform);
-	FLevelTilePrefabContext TileContext;
+	FLevelTileContext TileContext;
 	TileContext.Role = ELevelTileRole::Exit;
 	TileContext.LevelNumber = LevelNumber;
 	TileContext.Seed = HashCombine(::GetTypeHash(Layout.Seed), GetTypeHash(Cell));

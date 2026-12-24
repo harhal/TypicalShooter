@@ -4,11 +4,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelChamferNiche.generated.h"
 
 UCLASS(Abstract)
-class TYPICALSHOOTER_API ALevelChamferNiche : public ALevelTilePrefabActor
+class TYPICALSHOOTER_API ALevelChamferNiche : public ALevelTileActor
 {
 	GENERATED_BODY()
 

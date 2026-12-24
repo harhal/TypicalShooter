@@ -106,8 +106,8 @@
   зерна, никого — `nullptr`; `MakePieceSeed(сид уровня, индекс куска)` — одинаково на сервере и клиентах.
   `LevelRoomPiecePrefabs::GetPrefab(набор, кусок, сид)` — префаб выбранного тайла; нет тайла — пусто,
   кусок не ставится.
-- Префаб тайла — наследник `ALevelTilePrefabActor` ([LevelTilePrefabActor.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTilePrefabActor.h)):
-  в редакторе — коробка границ роли (`BoundsPreview`); при сборке `SetTileContext(FLevelTilePrefabContext)` — роль,
+- Префаб тайла — наследник `ALevelTileActor` ([LevelTileActor.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileActor.h)):
+  в редакторе — коробка границ роли (`BoundsPreview`); при сборке `SetTileContext(FLevelTileContext)` — роль,
   вариант места, соседи, номер уровня, сид, материал темы, цвета, оверрайд стиля; актёр отвечает в `HandleTileContext`
   (C++: серые стена / пол перестраиваются в перила / решётку) и `OnTileContextApplied` (BP).
 - Спавн кусков `FLevelPieceSpawner` ([LevelPieceSpawner.h](../../Source/TypicalShooter/Public/LevelGen/Rooms/LevelPieceSpawner.h)):

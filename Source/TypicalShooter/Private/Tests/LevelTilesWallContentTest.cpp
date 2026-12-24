@@ -8,7 +8,7 @@
 #include "RunContentTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "TileTestContent.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 
 namespace LevelTilesWallContentTest
@@ -35,10 +35,10 @@ namespace LevelTilesWallContentTest
 		return bClosed;
 	}
 
-	ALevelTilePrefabActor* Spawn(FAutomationTestBase& Test, UWorld& World, UClass* Prefab)
+	ALevelTileActor* Spawn(FAutomationTestBase& Test, UWorld& World, UClass* Prefab)
 	{
 		Test.TestTrue(Prefab->GetName() + TEXT(" is put together in the blueprint"), TileTestContent::IsPutTogetherInBlueprint(World, Prefab));
-		ALevelTilePrefabActor* Actor = World.SpawnActor<ALevelTilePrefabActor>(Prefab, FTransform::Identity);
+		ALevelTileActor* Actor = World.SpawnActor<ALevelTileActor>(Prefab, FTransform::Identity);
 		Test.TestNotNull(Prefab->GetName() + TEXT(" is a tile prefab"), Actor);
 		return Actor;
 	}
@@ -55,14 +55,14 @@ bool FLevelTilesWallContentTest::RunTest(const FString& Parameters)
 	const double HalfFace = Geometry.TileSize / UE_SQRT_3 / 2.0;
 	for (UClass* Prefab : Prefabs)
 	{
-		ALevelTilePrefabActor* Wall = Spawn(*this, *Fixture.World, Prefab);
+		ALevelTileActor* Wall = Spawn(*this, *Fixture.World, Prefab);
 		if (!Wall)
 		{
 			continue;
 		}
 		const FString Name = Prefab->GetName();
 		TestTrue(Name + TEXT(" closes its face"), IsClosed(*Fixture.World, HalfFace, 5.0, Geometry.LayerHeight - 5.0));
-		FLevelTilePrefabContext Context;
+		FLevelTileContext Context;
 		Context.Variant = ELevelTileVariant::Overlook;
 		Wall->SetTileContext(Context);
 		TestTrue(Name + TEXT(": a railing at the sides of an overlook"), Blocks(*Fixture.World, HalfFace * 0.7, 50.0) && Blocks(*Fixture.World, HalfFace * -0.7, 50.0));
@@ -84,7 +84,7 @@ bool FLevelTilesDoorwayContentTest::RunTest(const FString& Parameters)
 	const double HalfFace = Geometry.TileSize / UE_SQRT_3 / 2.0;
 	for (UClass* Prefab : Prefabs)
 	{
-		ALevelTilePrefabActor* Doorway = Spawn(*this, *Fixture.World, Prefab);
+		ALevelTileActor* Doorway = Spawn(*this, *Fixture.World, Prefab);
 		if (!Doorway)
 		{
 			continue;

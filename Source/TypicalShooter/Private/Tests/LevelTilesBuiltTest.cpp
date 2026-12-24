@@ -69,7 +69,7 @@ namespace LevelTilesBuiltTest
 	TMap<FIntVector, UClass*> GetWallClasses(UWorld& World)
 	{
 		TMap<FIntVector, UClass*> Result;
-		for (TActorIterator<ALevelTilePrefabActor> It(&World); It; ++It)
+		for (TActorIterator<ALevelTileActor> It(&World); It; ++It)
 		{
 			if (It->IsA(TileTestContent::GetPrefab(ELevelTileRole::Wall)) || It->IsA(ChamferTestContent::GetPlain()))
 			{

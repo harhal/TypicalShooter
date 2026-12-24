@@ -6,7 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "LevelGen/LevelThemeColors.h"
 #include "LevelGen/Tiles/LevelTile.h"
-#include "LevelTilePrefabActor.generated.h"
+#include "LevelTileActor.generated.h"
 
 class UBoxComponent;
 class UMaterialInterface;
@@ -38,7 +38,7 @@ struct TYPICALSHOOTER_API FLevelTileNeighborContext
 };
 
 USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FLevelTilePrefabContext
+struct TYPICALSHOOTER_API FLevelTileContext
 {
 	GENERATED_BODY()
 
@@ -75,12 +75,12 @@ struct TYPICALSHOOTER_API FLevelTilePrefabContext
 };
 
 UCLASS(Abstract, Blueprintable)
-class TYPICALSHOOTER_API ALevelTilePrefabActor : public AActor
+class TYPICALSHOOTER_API ALevelTileActor : public AActor
 {
 	GENERATED_BODY()
 
 public:
-	ALevelTilePrefabActor();
+	ALevelTileActor();
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tile|Bounds", meta = (ClampMin = "1"))
 	FVector PreviewBoundsExtent = FVector::OneVector;
@@ -89,13 +89,13 @@ public:
 	TObjectPtr<UBoxComponent> BoundsPreview;
 
 	UFUNCTION(BlueprintCallable, Category = "Tile")
-	void SetTileContext(const FLevelTilePrefabContext& Context);
+	void SetTileContext(const FLevelTileContext& Context);
 
 	UFUNCTION(BlueprintPure, Category = "Tile")
-	const FLevelTilePrefabContext& GetTileContext() const { return TileContext; }
+	const FLevelTileContext& GetTileContext() const { return TileContext; }
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Tile", meta = (DisplayName = "Apply Tile Context"))
-	void OnTileContextApplied(const FLevelTilePrefabContext& Context);
+	void OnTileContextApplied(const FLevelTileContext& Context);
 
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
@@ -105,5 +105,5 @@ protected:
 
 private:
 	UPROPERTY(Transient)
-	FLevelTilePrefabContext TileContext;
+	FLevelTileContext TileContext;
 };

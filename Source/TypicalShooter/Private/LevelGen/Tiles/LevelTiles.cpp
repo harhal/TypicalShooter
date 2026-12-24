@@ -20,7 +20,7 @@ UClass* LevelTiles::GetPrefabClass(const ELevelTileRole Role)
 	case ELevelTileRole::Door: return ALevelDoor::StaticClass();
 	case ELevelTileRole::ElevatorCab: return ALevelElevatorCab::StaticClass();
 	case ELevelTileRole::ShopOffer: return ALevelShopOffer::StaticClass();
-	default: return ALevelTilePrefabActor::StaticClass();
+	default: return ALevelTileActor::StaticClass();
 	}
 }
 

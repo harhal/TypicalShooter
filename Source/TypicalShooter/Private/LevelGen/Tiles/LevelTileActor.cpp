@@ -1,9 +1,9 @@
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 
 #include "Components/BoxComponent.h"
 #include "LevelGen/Tiles/LevelTileVariantComponent.h"
 
-ALevelTilePrefabActor::ALevelTilePrefabActor()
+ALevelTileActor::ALevelTileActor()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
@@ -14,7 +14,7 @@ ALevelTilePrefabActor::ALevelTilePrefabActor()
 	BoundsPreview->SetIsVisualizationComponent(true);
 }
 
-void ALevelTilePrefabActor::OnConstruction(const FTransform& Transform)
+void ALevelTileActor::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
 	if (BoundsPreview)
@@ -24,7 +24,7 @@ void ALevelTilePrefabActor::OnConstruction(const FTransform& Transform)
 	ULevelTileVariantComponent::Show(*this, TileContext.Variant);
 }
 
-void ALevelTilePrefabActor::SetTileContext(const FLevelTilePrefabContext& Context)
+void ALevelTileActor::SetTileContext(const FLevelTileContext& Context)
 {
 	TileContext = Context;
 	ULevelTileVariantComponent::Show(*this, TileContext.Variant);

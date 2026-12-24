@@ -9,7 +9,7 @@
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"
 #include "LevelGen/LevelTheme.h"
 
@@ -65,9 +65,9 @@ AActor* FLevelPieceSpawner::SpawnTile(const TSoftClassPtr<AActor>& Prefab, const
 		const ELevelTileRole Role = LevelTiles::GetRole(Piece);
 		const ULevelRoomStyle* Style = GetPieceStyle(Piece);
 		// The context first: the prefab may rebuild its geometry for it, then the look covers what it built.
-		if (ALevelTilePrefabActor* TileActor = Cast<ALevelTilePrefabActor>(Actor))
+		if (ALevelTileActor* TileActor = Cast<ALevelTileActor>(Actor))
 		{
-			FLevelTilePrefabContext Context;
+			FLevelTileContext Context;
 			Context.Role = Role;
 			Context.Variant = LevelTiles::GetVariant(Piece);
 			Context.LevelNumber = LevelNumber;

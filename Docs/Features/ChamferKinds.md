@@ -48,7 +48,7 @@
 - [x] 4. Габарит роли по длине вида (`LevelCorridorOutline::GetLength`), `ChamferPrefabLength` удалена — тест:
   `LevelTiles.EnvelopeFaces`, `LevelRooms.ChamferKinds`
 - [x] 5. Предпросмотр: скос роли своего вида — тест: `LevelTiles.PreviewPiece`, `LevelTiles.TilePreview`
-- [x] 6. Ниши без компенсации масштаба: `FLevelTilePrefabContext::StackLayers`, ниша только у одиночного слоя —
+- [x] 6. Ниши без компенсации масштаба: `FLevelTileContext::StackLayers`, ниша только у одиночного слоя —
   тесты: `PuzzleSlots.ChamferNichePlain`, `PuzzleSlots.ChamferNiches`; масштаб на собранном уровне (R9) — `LevelRooms.CorridorDecorBuilt`
 - [x] 7. Доки (`LevelStructures`, `LevelTiles`, `ChamferKinds`)
 

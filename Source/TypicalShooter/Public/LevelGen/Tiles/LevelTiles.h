@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Tiles/LevelTile.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 
 class ULevelTileSet;
 

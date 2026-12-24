@@ -54,7 +54,7 @@ namespace LevelTilesStylePreviewTest
 		int32 Found = 0;
 		for (TActorIterator<AActor> It(&World); It; ++It)
 		{
-			Found += IsValid(*It) && (It->IsA<ALevelTilePrefabActor>() || It->IsA<AStaticMeshActor>()) ? 1 : 0;
+			Found += IsValid(*It) && (It->IsA<ALevelTileActor>() || It->IsA<AStaticMeshActor>()) ? 1 : 0;
 		}
 		return Found;
 	}
@@ -109,7 +109,7 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Chamfers"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(ChamferTestContent::GetPlain()); }));
 	TestTrue(TEXT("A grate: a floor tile in the Grate variant"), Shown.ContainsByPredicate([](const AActor* Actor)
 	{
-		const ALevelTilePrefabActor* Tile = Cast<ALevelTilePrefabActor>(Actor);
+		const ALevelTileActor* Tile = Cast<ALevelTileActor>(Actor);
 		return Tile && Tile->IsA(TileTestContent::GetPrefab(ELevelTileRole::Floor)) && Tile->GetTileContext().Variant == ELevelTileVariant::Grate;
 	}));
 	TestTrue(TEXT("Pieces are not saved with the map"), Shown.Num() > 0 && Shown[0]->HasAnyFlags(RF_Transient));
