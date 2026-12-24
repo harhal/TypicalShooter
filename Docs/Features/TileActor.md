@@ -28,8 +28,8 @@
 - R10. Валидация (`IsDataValid` блюпринта, `-run=ValidateLevelTiles`, окно набора, `Next Variant`, `Lvl_TileWorkshop`)
   работает с классами актёров; проверки те же, что у `ULevelTile`.
 - R11. `ULevelTile` и ассеты `DA_Tile_*` удалены; ни один ассет на них не ссылается.
-- R12. Ядра и составные структуры — тоже актёры: `ALevelCoreTile` (клетки, `bAllowsDoorCells`) и `ALevelStructureTile` (клетки,
-  части), наследники `ALevelTileActor`; в наборе один вид записей. Клетки и части — свойства класса.
+- R12. Ядра и составные структуры — тоже актёры: `ALevelCoreTileActor` (клетки, `bAllowsDoorCells`) и `ALevelStructureTileActor`
+  (клетки, части), наследники `ALevelTileActor`; в наборе один вид записей. Клетки и части — свойства класса.
 - R13. Магазин — один тайл на комнату: роль `Shop` вместо `ShopOffer`. В нём слоты (`ULevelSlotComponent`) нового вида
   `ShopOffer`; в каждом стоит один товар (`ALevelShopOffer`, как сейчас, наследник контейнера). Префабы товара — объекты
   слотов набора (`SlotObjects`), как кнопки и механизмы. Прилавок-ядро `DA_Core_Counter` становится тайлом магазина.
@@ -55,24 +55,22 @@
 
 ## План итераций
 Контент переводится, пока в записи набора есть оба поля, поэтому проект собирается и играет после каждого шага. Перевод —
-разовым незакоммиченным скриптом через Unreal MCP.
+разовым незакоммиченным скриптом (`-run=pythonscript`).
 - [x] 1. Переименование класса и контекста, редиректы (R1) — тест: `LevelTiles.TileContext`
 - [x] 2. `TileRole` у актёра; двери и кабины — наследники `ALevelTileActor` (R2, R5) — тест: `LevelTiles.ActorRole`
-- [ ] 3. Контент: роль во всех префабах тайлов — тест: `LevelTiles.ActorRoleContent` (роль класса = роль группы набора)
-- [ ] 4. Тайл магазина: роль `Shop`, слоты товаров, 5 наборов магазинов (R13, R14) — тесты: `Shop.TileSlots`,
-  `LevelRooms.ShopBuilt`
-- [ ] 5. Ядра и структура — актёры (R12) — тесты: `LevelCores.*`, `StructureTiles.*`
-- [ ] 6. `FLevelTileSetEntry::TileClass` рядом с `Tile`, контент 78 наборов — тест: `LevelTiles.SetClasses` (оба поля
+- [x] 3. Контент: роль во всех префабах тайлов — тест: `LevelTiles.ActorRoleContent` (роль класса = роль группы набора)
+- [ ] 4. Ядра и структура — актёры `ALevelCoreTileActor`, `ALevelStructureTileActor`, их контент (R12) — тест:
+  `LevelTiles.CellsActor`
+- [ ] 5. `FLevelTileSetEntry::TileClass` рядом с `Tile`, контент 78 наборов — тест: `LevelTiles.SetClasses` (оба поля
   называют один префаб)
-- [ ] 7. Выбор, спавн и валидация по `TileClass` (R3, R4, R6, R10) — тесты: `LevelTiles.Pick`, `LevelTiles.SetRoleMismatch`,
-  `LevelTiles.BuiltSameTiles`
-- [ ] 8. Линии превью — общая функция; вьюпорт блюпринта вместо коробки (R7, R9) — тест: `LevelTileEditor.BlueprintPreview`
-- [ ] 9. Проблемы, тип комнаты, слои, клетки в окне блюпринта (R8) — тест: `LevelTileEditor.BlueprintTabs`
-- [ ] 10. Окно набора, `Next Variant`, коммандлет, `Lvl_TileWorkshop` на классы (R10) — тесты: `LevelTileEditor.SetEditor`,
-  `LevelTiles.WorkshopFlow`
-- [ ] 11. Удалить `ULevelTile`, поле `Tile`, старое окно и ассеты `DA_Tile_*` (R11) — тест: полный прогон,
-  `-run=ValidateLevelTiles` без ошибок
-- [ ] 12. Доки: `LevelTiles`, `CoreEditor`, `BiomeSettings`, `ContentLayout`, `Tools`, `Api`
+- [ ] 6. Линии превью — общая функция; вьюпорт блюпринта вместо коробки (R7, R9) — тест: `LevelTileEditor.BlueprintPreview`
+- [ ] 7. Проблемы, тип комнаты, слои, клетки в окне блюпринта (R8) — тест: `LevelTileEditor.BlueprintTabs`
+- [ ] 8. Всё на `TileClass`: выбор, спавн, валидация, окно набора, `Next Variant`, коммандлет, `Lvl_TileWorkshop`; удалить
+  `ULevelTile`, старое окно и ассеты `DA_Tile_*` (R3, R4, R6, R10, R11) — тесты: `LevelTiles.Pick`,
+  `LevelTiles.SetRoleMismatch`, `LevelTileEditor.SetEditor`, `LevelTiles.WorkshopFlow`; `-run=ValidateLevelTiles` без ошибок
+- [ ] 9. Тайл магазина: роль `Shop`, слоты товаров, 5 наборов магазинов (R13, R14) — тесты: `Shop.TileSlots`,
+  `LevelRooms.ShopBuilt`. После наборов на классах: тайл магазина многоклеточный, как ядро, и делается один раз
+- [ ] 10. Доки: `LevelTiles`, `CoreEditor`, `BiomeSettings`, `ContentLayout`, `Tools`, `Api`
 
 ## Тесты
 Перечислены в плане; общий прогон — `TypicalShooter.` + `HarhalHexagonalGrid.`. R6 проверяется вручную перед шагом 7 и после
