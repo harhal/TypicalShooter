@@ -17,6 +17,8 @@
 #include "Shooting/ShotDamage.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "TileTestContent.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesCoverTest
 {
@@ -56,14 +58,14 @@ namespace EnemiesCoverTest
 			EnemiesTest::AddNavigation(F);
 			EnemiesTest::SpawnFloor(F);
 			const FTransform CoverTransform(FRotator::ZeroRotator, FVector(100.f, 0.f, 0.f));
-			Cover = F.World->SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), CoverTransform);
+			Cover = F.World->SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), CoverTransform);
 			// Low cover (enemies crouch behind it): the level's half cover stands full height for now (TileOccupancy R6).
 			Cover->HalfHeight = EnemiesCoverTest::LowCoverHeight;
 			Cover->SetKind(Kind);
 			Cover->FinishSpawning(CoverTransform);
 
 			const FTransform Transform(FRotator::ZeroRotator, FVector(-60.f, -250.f, 100.f));
-			Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(), Transform, nullptr, nullptr,
+			Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(ATestEnemy::StaticClass(), Transform, nullptr, nullptr,
 				ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 			Enemy->CoverUse.Pressure = PressureUse;
 			Enemy->bCanRetreat = false;
@@ -82,7 +84,7 @@ namespace EnemiesCoverTest
 			for (int32 Frame = 0; Frame < int32(Seconds * 60.f); ++Frame)
 			{
 				Controller->UpdateTarget();
-				Controller->UpdatePosition(FEnemyStandSettings());
+				Controller->UpdatePosition(TestEnemies::StandSettings());
 				Controller->UpdateFire();
 				F.Tick(1.f / 60.f);
 			}

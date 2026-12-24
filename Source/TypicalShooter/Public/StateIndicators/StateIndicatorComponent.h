@@ -11,8 +11,6 @@
 #include "StateIndicatorComponent.generated.h"
 
 class UMaterialInstanceDynamic;
-class UMaterialInterface;
-class UStaticMesh;
 class UStaticMeshComponent;
 
 UCLASS(ClassGroup = (Level), meta = (BlueprintSpawnableComponent))
@@ -25,28 +23,13 @@ public:
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	UPROPERTY(EditAnywhere, Category = "Indicator")
-	TObjectPtr<UStaticMesh> LampMesh;
-
-	/** A M_LevelTheme material: lamps get dynamic instances with Theme.Accent / Theme.Emissive set to their colour. */
-	UPROPERTY(EditAnywhere, Category = "Indicator")
-	TSoftObjectPtr<UMaterialInterface> LampMaterial;
-
 	/** Distance between lamp centres, along the component's Y. */
 	UPROPERTY(EditAnywhere, Category = "Indicator", meta = (ClampMin = 0, Units = "cm"))
-	float LampSpacing = 40.f;
+	float LampSpacing = 0.f;
 
-	/** Lamp size (cube scale). */
+	/** Scale of the lamp mesh. */
 	UPROPERTY(EditAnywhere, Category = "Indicator")
-	FVector LampScale = FVector(0.2f);
-
-	/** Glow of a lit lamp: emissive = palette colour x this (higher washes the colour out to white in bloom). */
-	UPROPERTY(EditAnywhere, Category = "Indicator", meta = (ClampMin = 0))
-	float Glow = 1.5f;
-
-	/** Brightness of a dark lamp's colour (no glow). */
-	UPROPERTY(EditAnywhere, Category = "Indicator", meta = (ClampMin = 0, ClampMax = 1))
-	float DarkShade = 0.12f;
+	FVector LampScale = FVector::OneVector;
 
 	UFUNCTION(BlueprintCallable, Category = "Indicator")
 	void SetState(EStateIndicator InState);

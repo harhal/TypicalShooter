@@ -8,7 +8,7 @@
 #include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
+#include "LevelTileTestActors.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -17,7 +17,7 @@ namespace LevelCoresRewardPointsTest
 {
 	ALevelRoomsBuilder* Build(UWorld& World, ULevelBiome* Biome)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = 7;
 		Builder->Rooms.Cores = FLevelCoreChances::All(1.f);
@@ -60,17 +60,17 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 	ULevelTileSet* Tiles = NewObject<ULevelTileSet>(Biome);
 	ULevelTile* Podium = NewObject<ULevelTile>(Tiles);
 	Podium->Role = ELevelTileRole::RewardPoint;
-	Podium->Prefab = ALevelGreyRewardPodium::StaticClass();
+	Podium->Prefab = ALevelTileTestRewardPodium::StaticClass();
 	// A safe in the reward rooms: a one cell core with a reward point.
 	ULevelCoreTile* Safe = NewObject<ULevelCoreTile>(Tiles);
-	Safe->Prefab = ALevelGreyRewardPodium::StaticClass();
+	Safe->Prefab = ALevelTileTestRewardPodium::StaticClass();
 	Safe->bAllowsDoorCells = true;
 	Tiles->AddTile(Podium);
 	LevelBiomeTest::UseTileSet(*Biome, Tiles);
 	LevelBiomeTest::AddToStyle(*Biome->Rooms.RewardRoomStyle, Safe);
 	ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
-	const FVector Lift(0.0, 0.0, ALevelGreyRewardPodium::Height);
+	const FVector Lift(0.0, 0.0, ALevelTileTestRewardPodium::Height);
 	int32 OnCores = 0;
 	int32 OnTiles = 0;
 	for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
@@ -101,7 +101,7 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("Some rewards stand on cores, some on podiums"), OnCores > 0 && OnTiles > 0);
 	int32 Podiums = 0;
-	for (TActorIterator<ALevelGreyRewardPodium> It(Fixture.World); It; ++It)
+	for (TActorIterator<ALevelTileTestRewardPodium> It(Fixture.World); It; ++It)
 	{
 		++Podiums;
 	}

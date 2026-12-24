@@ -133,7 +133,12 @@ public:
 
 	/** Seconds the dead body stays before it is destroyed. */
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01))
-	float DeathLifeSpan = 0.1f;
+	float DeathLifeSpan = 0.f;
+
+#if WITH_EDITOR
+	/** Health, speed, body life time and the attack's numbers are set. */
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 
 	/** Server: health reached zero; the enemy stopped and will disappear after DeathLifeSpan. */
 	UPROPERTY(BlueprintAssignable, Category = "Enemy")

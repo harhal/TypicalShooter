@@ -14,6 +14,7 @@
 #include "Shooting/WeaponKickComponent.h"
 #include "Shooting/WeaponStats.h"
 #include "Stats/CharacterStats.h"
+#include "Misc/DataValidation.h"
 #include "TimerManager.h"
 
 UAttackGameplayAbility::UAttackGameplayAbility()
@@ -21,7 +22,6 @@ UAttackGameplayAbility::UAttackGameplayAbility()
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
 	bReplicateInputDirectly = true; // the server checks the held button to repeat bursts
-	ProjectileClass = AShotProjectile::StaticClass();
 	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Sprint); // locomotion R2: attacking ends a sprint
 }
 
@@ -200,3 +200,18 @@ void UAttackGameplayAbility::SetTimer(const float Delay, void (UAttackGameplayAb
 	}
 	Timers.SetTimer(Timer, FTimerDelegate::CreateUObject(this, Callback), Delay, false);
 }
+
+#if WITH_EDITOR
+EDataValidationResult UAttackGameplayAbility::IsDataValid(FDataValidationContext& Context) const
+{
+	if (!ProjectileClass)
+	{
+		Context.AddError(INVTEXT("Nothing is shot: Projectile Class."));
+	}
+	if (Pattern.Offsets.IsEmpty())
+	{
+		Context.AddError(INVTEXT("A shot has no projectiles: Pattern."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

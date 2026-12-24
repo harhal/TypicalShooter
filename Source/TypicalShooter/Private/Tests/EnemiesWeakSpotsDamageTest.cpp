@@ -28,8 +28,10 @@ namespace EnemiesWeakSpotsDamageTest
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesWeakSpotsDefaultsTest, "TypicalShooter.Enemies.WeakSpots.DamageDefaults", EnemiesWeakSpotsDamageTest::Flags)
 bool FEnemiesWeakSpotsDefaultsTest::RunTest(const FString& Parameters)
 {
-	TestEqual(TEXT("Head x2"), EnemyWeakSpots::DefaultMultiplier(EEnemyWeakSpotKind::Head), 2.f);
-	TestEqual(TEXT("Core x1.5"), EnemyWeakSpots::DefaultMultiplier(EEnemyWeakSpotKind::Core), 1.5f);
+	const float Head = EnemyWeakSpots::DefaultMultiplier(EEnemyWeakSpotKind::Head);
+	const float Core = EnemyWeakSpots::DefaultMultiplier(EEnemyWeakSpotKind::Core);
+	TestTrue(TEXT("A core hurts more than the body"), Core > 1.f);
+	TestTrue(TEXT("The head hurts most"), Head > Core);
 	return true;
 }
 

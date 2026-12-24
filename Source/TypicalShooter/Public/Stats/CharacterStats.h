@@ -1,5 +1,5 @@
 // Formulas that combine a receiver's base value with a character stat (receiver abilities R7, R9, R10), and reading a
-// stat from an ability system component.
+// stat from an ability system component. Their numbers: Project Settings -> Game -> Character Stats (UCharacterStatSettings).
 
 #pragma once
 
@@ -32,15 +32,15 @@ namespace CharacterStats
 	TYPICALSHOOTER_API float Scale(float Base, float BonusPercent);
 	/** Base / (1 + BonusPercent / 100) ("divide" stats: fire rate on intervals, accuracy on recoil). */
 	TYPICALSHOOTER_API float Divide(float Base, float BonusPercent);
-	/** Base x (1 - BonusPercent / 100), never below 20 % of the base. */
+	/** Base x (1 - BonusPercent / 100), never below MinCooldownShare of the base. */
 	TYPICALSHOOTER_API float Cooldown(float Base, float BonusPercent);
 
 	/** Crit probability 0..1 from percentage points. */
 	TYPICALSHOOTER_API float CritChance(float ChancePercent);
-	/** Damage multiplier of a crit: 1.5 + CritDamagePercent / 100. */
+	/** Damage multiplier of a crit: BaseCritMultiplier + CritDamagePercent / 100. */
 	TYPICALSHOOTER_API float CritMultiplier(float CritDamagePercent);
 	/** Damage multiplier of one crit roll: CritMultiplier if Random01 (uniform 0..1) < CritChance, else 1 (R10). */
 	TYPICALSHOOTER_API float RollCritMultiplier(float ChancePercent, float CritDamagePercent, float Random01);
-	/** Share of incoming damage armor removes: Armor / (Armor + 100), 0 for no or negative armor. */
+	/** Share of incoming damage armor removes: Armor / (Armor + HalfDamageArmor), 0 for no or negative armor. */
 	TYPICALSHOOTER_API float ArmorReduction(float Armor);
 }

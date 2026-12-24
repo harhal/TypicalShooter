@@ -1,5 +1,7 @@
 #include "Shooting/ShotDamage.h"
 
+#include "Shooting/ShootingTags.h"
+
 #include "GameFramework/Actor.h"
 #include "UObject/CoreNet.h"
 
@@ -42,16 +44,13 @@ void FShotDamage::Scale(const float Factor)
 
 bool FShotDamage::NetSerialize(FArchive& Ar, UPackageMap* Map, bool& bOutSuccess)
 {
-	// Far more than there are damage types; guards against a corrupt stream.
-	constexpr uint32 MaxTypes = 64;
-
 	bOutSuccess = true;
 	uint32 Num = Ar.IsSaving() ? static_cast<uint32>(Amounts.Num()) : 0;
 	Ar.SerializeIntPacked(Num);
 	if (Ar.IsLoading())
 	{
 		Amounts.Reset();
-		if (Num > MaxTypes)
+		if (Num > static_cast<uint32>(ShootingTags::GetDamageTypes().Num())) // a corrupt stream
 		{
 			Ar.SetError();
 			bOutSuccess = false;

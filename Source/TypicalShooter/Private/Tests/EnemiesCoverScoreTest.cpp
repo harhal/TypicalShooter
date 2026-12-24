@@ -9,6 +9,7 @@
 #include "Enemies/Cover/EnemyCoverSubsystem.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "Tests/ShootingTestFixture.h"
+#include "TileTestContent.h"
 
 namespace EnemiesCoverScoreTest
 {
@@ -20,7 +21,11 @@ namespace EnemiesCoverScoreTest
 		S.ProtectAngle = 60.f;
 		S.SectorWeight = 1.f;
 		S.TravelWeight = 1.f;
+		S.TravelDistance = 1000.f;
 		S.PeekSightBonus = 0.5f;
+		S.HiddenEyeHeightLow = 70.f;
+		S.HiddenEyeHeightHigh = 150.f;
+		S.PeekEyeHeight = 150.f;
 		return S;
 	}
 
@@ -125,7 +130,7 @@ bool FEnemiesCoverScoreWorldTest::RunTest(const FString& Parameters)
 	using namespace EnemiesCoverScoreTest;
 	const ShootingTest::FWorldFixture F(true);
 	const FTransform Transform(FRotator::ZeroRotator, FVector(1000.f, 0.f, 0.f));
-	ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), Transform);
+	ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), Transform);
 	Cover->SetKind(ELevelCoverKind::Half);
 	Cover->FinishSpawning(Transform);
 	AActor* Enemy = F.World->SpawnActor<AActor>();

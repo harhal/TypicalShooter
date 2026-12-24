@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelGen/LevelThemeSettings.h"
 #include "ShootingTestFixture.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -36,7 +37,7 @@ bool FLevelTilesThemeKeepsTaggedTest::RunTest(const FString& Parameters)
 	UMaterial* Own = NewObject<UMaterial>();
 	UStaticMeshComponent* Themed = AddCube(*Actor, Own);
 	UStaticMeshComponent* Kept = AddCube(*Actor, Own);
-	Kept->ComponentTags.Add(FLevelThemeColors::KeepMaterialTag);
+	Kept->ComponentTags.Add(ULevelThemeSettings::Get().KeepMaterialTag);
 
 	ULevelTheme* Theme = NewObject<ULevelTheme>();
 	UMaterial* WallMaterial = NewObject<UMaterial>();

@@ -14,6 +14,7 @@
 #include "Shooting/ShotProjectile.h"
 #include "StateTree.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTest
 {
@@ -47,7 +48,7 @@ namespace EnemiesTest
 	{
 		FActorSpawnParameters Params;
 		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		return F.World->SpawnActor<AEnemyCharacter>(Location + FVector(0.f, 0.f, 100.f), FRotator(0.f, Yaw, 0.f), Params);
+		return F.World->SpawnActor<ATestEnemy>(Location + FVector(0.f, 0.f, 100.f), FRotator(0.f, Yaw, 0.f), Params);
 	}
 
 	inline void Hit(AActor* Target, const float Amount)

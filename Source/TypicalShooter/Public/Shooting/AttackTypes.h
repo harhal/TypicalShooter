@@ -53,16 +53,16 @@ class UGameplayAbility;
 UENUM(BlueprintType)
 enum class EAttackInputID : uint8
 {
-	None = 0,
-	PrimaryAttack = 1,
+	None,
+	PrimaryAttack,
 	/** Grenade throw (receiver abilities R5): RMB / LT. */
-	Grenade = 2,
+	Grenade,
 	/** Ground jump (power grid R6c); bound to the character's JumpAction. */
-	Jump = 3,
+	Jump,
 	/** Shield activation (receiver abilities R5): Q / LB. */
-	Shield = 4,
+	Shield,
 	/** Sprint (locomotion R2): Left Shift held / L3 toggles. */
-	Sprint = 5,
+	Sprint,
 };
 
 /** All parameters of one attack slot, resolved and clamped (R3) — what the attack ability works with. */

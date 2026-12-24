@@ -18,8 +18,8 @@ class TYPICALSHOOTER_API SInventoryItemInfo : public SCompoundWidget, public IIn
 {
 public:
 	SLATE_BEGIN_ARGS(SInventoryItemInfo)
-		: _IconSize(128.f)
-		, _InfoWidth(320.f)
+		: _IconSize(0.f)
+		, _InfoWidth(0.f)
 	{ }
 		SLATE_ARGUMENT(float, IconSize)
 		/** Fixed panel width: long names / descriptions wrap into lines instead of widening the panel. */

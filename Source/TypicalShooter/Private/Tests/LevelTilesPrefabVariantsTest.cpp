@@ -1,15 +1,14 @@
-// The grey wall / floor adapt to the variant in their tile context (BiomeSettings T2b): a wall over an overlook becomes a
-// low railing, a floor between two blocks a grate; art kit parts dress the plain piece only.
+// Tiles adapt to the variant in their context (BiomeSettings T2b): the parts of the variant's group replace those of the default
+// one in a wall over an overlook, a floor between two blocks is a grate.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
+#include "TileTestContent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMesh.h"
-#include "LevelGen/GreyBox/LevelGreyEdge.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "LevelGen/Tiles/LevelTileVariantComponent.h"
 
 namespace LevelTilesPrefabVariantsTest
 {
@@ -28,12 +27,14 @@ namespace LevelTilesPrefabVariantsTest
 		return Actor.GetComponentsBoundingBox(false);
 	}
 
-	int32 CountMeshes(const AActor& Actor, const TCHAR* MeshName)
+	/** Meshes of Variant's group that are seen. */
+	int32 CountShown(const AActor& Actor, const ELevelTileVariant Variant)
 	{
 		TInlineComponentArray<UStaticMeshComponent*> Meshes(&Actor);
-		return Meshes.FilterByPredicate([MeshName](const UStaticMeshComponent* Mesh)
+		return Meshes.FilterByPredicate([Variant](const UStaticMeshComponent* Mesh)
 		{
-			return Mesh->GetStaticMesh() && Mesh->GetStaticMesh()->GetName() == MeshName;
+			const ULevelTileVariantComponent* Group = Cast<ULevelTileVariantComponent>(Mesh->GetAttachParent());
+			return Mesh->GetVisibleFlag() && Group && Group->Variant == Variant;
 		}).Num();
 	}
 }
@@ -43,28 +44,32 @@ bool FLevelTilesPrefabVariantsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesPrefabVariantsTest;
 	ShootingTest::FWorldFixture Fixture;
-	FActorSpawnParameters Deferred;
-	Deferred.bDeferConstruction = true;
-	ALevelGreyEdge* Wall = Fixture.World->SpawnActor<ALevelGreyEdge>(ALevelGreyEdge::StaticClass(), FTransform::Identity, Deferred);
-	Wall->WallHeight = 600.f;
-	FLevelKitPart Part;
-	Part.Mesh = TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Engine/BasicShapes/Sphere.Sphere")));
-	Wall->KitParts.Add(Part);
-	Wall->FinishSpawning(FTransform::Identity);
+	ALevelTilePrefabActor* Wall = Fixture.World->SpawnActor<ALevelTilePrefabActor>(TileTestContent::GetPrefab(ELevelTileRole::Wall), FTransform::Identity);
+	if (!TestNotNull(TEXT("The grey wall"), Wall))
+	{
+		return false;
+	}
 	TestTrue(TEXT("A plain wall is full height"), GetBounds(*Wall).Max.Z > 550.0);
-	TestEqual(TEXT("... dressed with its kit part"), CountMeshes(*Wall, TEXT("Sphere")), 1);
+	const int32 Parts = CountShown(*Wall, ELevelTileVariant::Default);
+	TestTrue(TEXT("... of its default parts"), Parts > 0 && CountShown(*Wall, ELevelTileVariant::Overlook) == 0);
 
 	SetVariant(*Wall, ELevelTileVariant::Overlook);
 	const FBox Railing = GetBounds(*Wall);
 	TestTrue(TEXT("Over an overlook it is a low railing"), Railing.Max.Z > 50.0 && Railing.Max.Z < 150.0);
-	TestEqual(TEXT("... of two bars"), CountMeshes(*Wall, TEXT("Cube")), 2);
-	TestEqual(TEXT("... without the kit parts"), CountMeshes(*Wall, TEXT("Sphere")), 0);
+	TestTrue(TEXT("... of its overlook parts alone"), CountShown(*Wall, ELevelTileVariant::Overlook) > 0 && CountShown(*Wall, ELevelTileVariant::Default) == 0);
 	FHitResult Hit;
 	TestFalse(TEXT("... with a gap in the middle"), Fixture.World->LineTraceSingleByChannel(Hit, FVector(-100.0, 0.0, 50.0), FVector(100.0, 0.0, 50.0), ECC_Visibility));
 	SetVariant(*Wall, ELevelTileVariant::Default);
-	TestTrue(TEXT("Back to the default: the wall again"), GetBounds(*Wall).Max.Z > 550.0 && CountMeshes(*Wall, TEXT("Sphere")) == 1);
+	TestTrue(TEXT("Back to the default: the wall again"), GetBounds(*Wall).Max.Z > 550.0 && CountShown(*Wall, ELevelTileVariant::Default) == Parts);
 
-	ALevelGreyTile* Floor = Fixture.World->SpawnActor<ALevelGreyTile>(ALevelGreyTile::StaticClass(), FTransform::Identity);
+	SetVariant(*Wall, ELevelTileVariant::Grate);
+	TestEqual(TEXT("A variant the tile has no parts for: the default ones"), CountShown(*Wall, ELevelTileVariant::Default), Parts);
+
+	ALevelTilePrefabActor* Floor = Fixture.World->SpawnActor<ALevelTilePrefabActor>(TileTestContent::GetPrefab(ELevelTileRole::Floor), FTransform::Identity);
+	if (!TestNotNull(TEXT("The grey floor"), Floor))
+	{
+		return false;
+	}
 	const FVector Above(60.0, 40.0, 200.0);
 	const FVector Below(60.0, 40.0, -200.0);
 	TestTrue(TEXT("A plain floor blocks sight"), Fixture.World->LineTraceSingleByChannel(Hit, Above, Below, ECC_Visibility));

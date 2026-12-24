@@ -1,13 +1,9 @@
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
 
+#include "Content/ProblemText.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "Misc/DataValidation.h"
-
-namespace LevelLayoutProfilesImpl
-{
-	constexpr int32 CheckedSeeds = 5;
-}
 
 TArray<FString> LevelLayoutProfiles::Check(const ULevelLayoutProfile& Profile)
 {
@@ -16,14 +12,14 @@ TArray<FString> LevelLayoutProfiles::Check(const ULevelLayoutProfile& Profile)
 	Params.BigArenaHeights = {{ELevelRoomHeight::OneLayer, 1.f}, {ELevelRoomHeight::Tall, 1.f}, {ELevelRoomHeight::TwoLayer, 1.f}};
 	const int32 MaxAttempts = GetDefault<ULevelGenSettings>()->MaxAttempts;
 	TArray<FString> Problems;
-	for (int32 Index = 0; Index < LevelLayoutProfilesImpl::CheckedSeeds; ++Index)
+	for (int32 Index = 0; Index < ULevelGenSettings::Get().ProfileCheckSeeds; ++Index)
 	{
 		// Attempts take the following seeds: ranges apart.
 		const int32 Seed = 1 + Index * MaxAttempts;
 		FLevelRoomLayout Layout;
 		if (!LevelRooms::Generate(Params, Seed, MaxAttempts, Layout))
 		{
-			Problems.Add(FString::Printf(TEXT("No level fits on seeds %d-%d"), Seed, Seed + MaxAttempts - 1));
+			Problems.Add(PROBLEM_TEXT(TEXT("No level fits on seeds %d-%d"), Seed, Seed + MaxAttempts - 1));
 		}
 	}
 	return Problems;

@@ -12,6 +12,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTypesKamikazeDashTest
 {
@@ -27,9 +28,10 @@ namespace EnemiesTypesKamikazeDashTest
 			EnemiesTest::SpawnFloor(F);
 			FActorSpawnParameters Params;
 			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			Drone = F.World->SpawnActor<AEnemyImpDrone>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
+			Drone = F.World->SpawnActor<ATestEnemyImpDrone>(FVector(0.f, 0.f, 60.f), FRotator::ZeroRotator, Params);
 			Target = F.World->SpawnActor<ACharacter>(FVector(450.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
+			Receiver->MaxDurability = 100.f;
 			Receiver->RegisterComponent();
 			F.Tick(0.3f);
 			if (bActivate)

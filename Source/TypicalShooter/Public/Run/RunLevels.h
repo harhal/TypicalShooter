@@ -10,10 +10,6 @@ struct FRunLevel;
 
 namespace RunLevels
 {
-	/** Level of a run level is valid in this range. */
-	constexpr int32 MinLevel = 1;
-	constexpr int32 MaxLevel = 100;
-
 	/** Human-readable problems of the run; empty = usable. */
 	TYPICALSHOOTER_API TArray<FString> Validate(const URunDefinition& Run);
 

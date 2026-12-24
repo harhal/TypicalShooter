@@ -8,8 +8,6 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
-#define LOCTEXT_NAMESPACE "KeyBindingsPanel"
-
 void SKeyBindingsPanel::Construct(const FArguments& InArgs)
 {
 	GetBindings = InArgs._GetBindings;
@@ -19,20 +17,20 @@ void SKeyBindingsPanel::Construct(const FArguments& InArgs)
 	Frame = HudStyle::FrameBrush(EHudColor::Frame);
 
 	TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0.f, 0.f, 8.f, 0.f))
+		+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(0.f, 0.f, HudStyle::Space(EHudSpace::Block), 0.f))
 		[
-			MakeButton(LOCTEXT("Reset", "RESET"), [this] { Reset(); })
+			MakeButton(HudStyle::Get().KeyBindingsReset, [this] { Reset(); })
 		];
 	if (OnClose)
 	{
-		Buttons->AddSlot().AutoWidth()[MakeButton(LOCTEXT("Close", "CLOSE"), [this] { OnClose(); })];
+		Buttons->AddSlot().AutoWidth()[MakeButton(HudStyle::Get().KeyBindingsClose, [this] { OnClose(); })];
 	}
 
 	ChildSlot
 	[
 		SNew(SBorder)
-		.BorderImage(FCoreStyle::Get().GetBrush("GenericWhiteBox"))
-		.BorderBackgroundColor(HudStyle::Color(EHudColor::Panel).CopyWithNewOpacity(0.94f))
+		.BorderImage(HudStyle::WhiteBrush())
+		.BorderBackgroundColor(HudStyle::Color(EHudColor::Panel).CopyWithNewOpacity(HudStyle::Get().KeyBindingsOpacity))
 		.Padding(0.f)
 		[
 		SNew(SBorder)
@@ -43,14 +41,14 @@ void SKeyBindingsPanel::Construct(const FArguments& InArgs)
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(STextBlock)
-				.Text(LOCTEXT("Title", "KEY BINDINGS"))
+				.Text(HudStyle::Get().KeyBindingsTitle)
 				.Font(HudStyle::Font(EHudFont::Heading))
 				.ColorAndOpacity(HudStyle::Color(EHudColor::Interactive))
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0.f, 2.f, 0.f, 8.f))
+			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0.f, HudStyle::Space(EHudSpace::Line), 0.f, HudStyle::Space(EHudSpace::Block)))
 			[
 				SNew(STextBlock)
-				.Text(LOCTEXT("Hint", "Click a key, then press the new key or mouse button. Esc cancels."))
+				.Text(HudStyle::Get().KeyBindingsHint)
 				.Font(HudStyle::Font(EHudFont::Small))
 				.ColorAndOpacity(HudStyle::Color(EHudColor::TextDim))
 			]
@@ -58,7 +56,7 @@ void SKeyBindingsPanel::Construct(const FArguments& InArgs)
 			[
 				SAssignNew(Rows, SVerticalBox)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0.f, 10.f, 0.f, 0.f))
+			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(0.f, HudStyle::Space(EHudSpace::Buttons), 0.f, 0.f))
 			[
 				Buttons
 			]
@@ -79,7 +77,7 @@ void SKeyBindingsPanel::Refresh()
 		if (Binding.Category.ToString() != Category)
 		{
 			Category = Binding.Category.ToString();
-			Rows->AddSlot().AutoHeight().Padding(FMargin(0.f, 6.f, 0.f, 2.f))
+			Rows->AddSlot().AutoHeight().Padding(FMargin(0.f, HudStyle::Space(EHudSpace::Group), 0.f, HudStyle::Space(EHudSpace::Line)))
 			[
 				SNew(STextBlock)
 				.Text(Binding.Category)
@@ -104,10 +102,10 @@ TSharedRef<SWidget> SKeyBindingsPanel::MakeRow(const FGameInputBinding& Binding)
 			.Font(HudStyle::Font(EHudFont::Body))
 			.ColorAndOpacity(HudStyle::Color(EHudColor::Text))
 		]
-		+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(16.f, 0.f, 0.f, 0.f))
+		+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(HudStyle::Space(EHudSpace::Column), 0.f, 0.f, 0.f))
 		[
 			SNew(SBox)
-			.MinDesiredWidth(140.f)
+			.MinDesiredWidth(HudStyle::Get().KeyBindingsKeyWidth)
 			[
 				SNew(SButton)
 				.ButtonColorAndOpacity(HudStyle::Color(EHudColor::Panel))
@@ -173,7 +171,7 @@ FText SKeyBindingsPanel::GetKeyText(const FName Action) const
 
 FText SKeyBindingsPanel::GetListeningText()
 {
-	return LOCTEXT("Listening", "PRESS A KEY...");
+	return HudStyle::Get().KeyBindingsListening;
 }
 
 void SKeyBindingsPanel::UpdateKeyTexts()
@@ -220,5 +218,3 @@ FReply SKeyBindingsPanel::OnPreviewMouseButtonDown(const FGeometry& MyGeometry, 
 {
 	return Capture(MouseEvent.GetEffectingButton()) ? FReply::Handled() : FReply::Unhandled();
 }
-
-#undef LOCTEXT_NAMESPACE

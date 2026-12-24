@@ -11,6 +11,16 @@ namespace InteractionListLayoutTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 
+	/** 5 slots, selected in slot 2, edges 0.4. */
+	InteractionListLayout::FParams FiveSlots()
+	{
+		InteractionListLayout::FParams Params;
+		Params.VisibleSlots = 5;
+		Params.SelectedSlot = 2;
+		Params.EdgeSlotOpacity = 0.4f;
+		return Params;
+	}
+
 	TArray<int32> Items(const TArray<InteractionListLayout::FSlot>& Slots)
 	{
 		TArray<int32> Result;
@@ -42,7 +52,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInteractionListLayoutShiftTest, "TypicalShoote
 bool FInteractionListLayoutShiftTest::RunTest(const FString& Parameters)
 {
 	using namespace InteractionListLayoutTest;
-	const InteractionListLayout::FParams Params; // 5 slots, selected in slot 2, edges 0.4
+	const InteractionListLayout::FParams Params = FiveSlots();
 
 	const TArray<InteractionListLayout::FSlot> Middle = InteractionListLayout::Build(Params, 10, 5);
 	TestEqual(TEXT("Neighbours around the selected item"), Items(Middle), TArray<int32>{3, 4, 5, 6, 7});
@@ -60,7 +70,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInteractionListLayoutEndsTest, "TypicalShooter
 bool FInteractionListLayoutEndsTest::RunTest(const FString& Parameters)
 {
 	using namespace InteractionListLayoutTest;
-	const InteractionListLayout::FParams Params;
+	const InteractionListLayout::FParams Params = FiveSlots();
 	constexpr int32 None = INDEX_NONE;
 
 	const TArray<InteractionListLayout::FSlot> Top = InteractionListLayout::Build(Params, 10, 0);
@@ -83,7 +93,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInteractionListLayoutParamsTest, "TypicalShoot
 bool FInteractionListLayoutParamsTest::RunTest(const FString& Parameters)
 {
 	using namespace InteractionListLayoutTest;
-	InteractionListLayout::FParams Params;
+	InteractionListLayout::FParams Params = FiveSlots();
 	Params.VisibleSlots = 3;
 	Params.SelectedSlot = 0;
 	Params.EdgeSlotOpacity = 0.5f;

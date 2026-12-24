@@ -157,7 +157,7 @@
   атака, ЛКМ / RT); приёмники гранаты и щита пока ничего не дают (R3). Атрибуты `Alternate_*` и ввод ПКМ / LT
   остались без хозяина до абилки гранаты.
 - **Удалено** (R3): `EAttackSlot::Air` и атрибуты `Air_*`, атрибут `Recoil` и толчок `LaunchCharacter`,
-  `UDoubleJumpAbility` / приёмник двойного прыжка, `bSpawnsProjectiles`. 7 дробин — `UShotgunAttackAbility` (бывшая
+  `UDoubleJumpAbility` / приёмник двойного прыжка, `bSpawnsProjectiles`. 7 дробин — `GA_ShotgunAttack` (бывшая
   `UAlternateAttackAbility`, теперь оружие). Стартовый набор (`BP_FirstPersonCharacter.StartingItems`): ядро `(0,0)`, винтовка в слоте оружия,
   запасной дробовик `(1,-1)`.
 - **Характеристики** (`Stats/CharacterStatsAttributeSet.h`, R6): `UCharacterStatsAttributeSet` — по атрибуту на
@@ -165,7 +165,8 @@
   в очках. Есть у `ATypicalShooterCharacter` (подобъект «Character Stats»), у врагов нет. Формулы
   (`Stats/CharacterStats.h`, R7, R9, R10): `Get(Asc, Stat)` (0 без набора), `Scale` = база × (1 + б/100) (не < 0),
   `Divide` = база / (1 + б/100) (делитель ≥ 0.1), `Cooldown` = база × (1 − б/100), не меньше 20 % базы;
-  `CritChance` (0..1), `CritMultiplier` = 1.5 + б/100, `ArmorReduction` = A / (A + 100).
+  `CritChance` (0..1), `CritMultiplier` = 1.5 + б/100, `ArmorReduction` = A / (A + 100). Числа 0.1, 20 %, 1.5 и 100 —
+  Project Settings → Game → Character Stats, названия и описания проклятий — Curses.
 - **Бонусы предметов** (R8): шаг `FPowerThresholdEffect` = `CharacterEffect` GE + `StatBonuses`
   (`FCharacterStatBonus` {`Stat`, `Value`}, `Describe()` → «Weapon Damage +5%», броня — без «%»). `UPowerEffectsComponent`
   суммирует бонусы всех достигнутых шагов всех предметов инвентаря в один `UStatBonusEffect` (SetByCaller на
@@ -191,8 +192,8 @@
 - **Граната** (R13–R15, `Grenade/`): `FGrenadeParams` — база приёмника (`ThrowSpeed`, `FuseTime`, `Radius`, `Damage` по
   типам, `Explosion` = `TInstancedStruct<FGrenadeExplosion>`, по умолчанию радиальный урон). `GrenadeStats::MakeSnapshot`
   (момент броска) → `FGrenadeSnapshot`: урон × «Урон гранат» × один бросок крита, радиус × «Радиус взрыва», таймер и
-  поведение. `AGrenadeProjectile::Throw(World, Location, Velocity, Snapshot, Thrower)` — сфера 8 см, профиль
-  `Projectile`, `UProjectileMovementComponent` с отскоком (0.4) и трением (0.3), хранит снимок; по таймеру (сервер)
+  поведение. `AGrenadeProjectile::Throw(World, Location, Velocity, Snapshot, Thrower, Class)` — сфера и
+  `UProjectileMovementComponent` с отскоком и трением (числа — в `BP_GrenadeProjectile`), хранит снимок; по таймеру (сервер)
   `Explode()` → поведение → `Destroy`. `FRadialDamageExplosion` (`EdgeDamageShare`, по умолчанию 0.25): цели —
   актёры с `IShotDamageReceiver`, чья коллизия пересекает сферу; доля урона линейно от 1 в центре до
   `EdgeDamageShare` на радиусе (по расстоянию до центра актёра); Visibility-трасса от центра к актёру — стена
@@ -217,10 +218,8 @@
   `UReceiverCooldownsComponent`. Блок: останавливает min(урон, ёмкость), остальное проходит пропорционально по типам.
   `IncomingDamage::Mitigate`: щит владельца ASC, затем броня. Q / LB в инвентаре по-прежнему поворот / переключение
   сетки (контекст инвентаря приоритетнее, и атаки при открытом инвентаре игнорируются).
-- **HUD** (R19): `ReceiverStatusDisplay::GetText(Pawn)` — строка на каждый работающий приёмник гранаты / щита:
-  «Grenade: ready» / «Grenade: 3.0 s», «Shield: 25/40, 2.0 s» (поднят: ёмкость и время) / перезарядка / «ready».
-  Показывается под запасом патронов в `UAmmoCounterWidget` (уже стоит в `BP_HUD`, ассеты не менялись). Ручная проверка
-  в PIE — в итерации 17 (стартовый набор с гранатой и щитом).
+- **HUD** (R19): `ReceiverStatusDisplay::GetStatus(Pawn, Slot)` — состояние слота (готов, перезарядка, щит поднят, нет питания) и
+  заполнение полосы. Рисует его `SReceiverSlotBars` в `UAmmoCounterWidget` ([HudStyle](HudStyle.md)).
 - **Проклятья** (R20, R21, R23, `Curses/ReceiverCurse.h`): `FPowerReceiverParams::Curse` —
   `TInstancedStruct<FReceiverCurse>` (пусто = не проклят, одно на приёмник, параметры фиксированы). Хуки:
   `AllowsType(тип)`, `OnProjectileHit`, `OnExplosionHit`, `OnShieldBlock(владелец)`, `GetDisplayName` /
@@ -290,7 +289,7 @@
   `.UsesClip` (бросок = одно использование), `.OnlyInGrenadeSlot`.
 - `TypicalShooter.Shield.Block` (ёмкость, остаток проходит, опускание и перезарядка, броня после щита), `.Duration`,
   `.Ability` (кнопка щита, повторное нажатие, использование, перезарядка, характеристики щита).
-- `TypicalShooter.Shield.HudText` — строки HUD: пусто без приёмников, готовность, перезарядка, поднятый щит.
+- `TypicalShooter.Shield.HudState` — слоты HUD: скрыты без приёмников, готовность, перезарядка, поднятый щит.
 - `TypicalShooter.Curses.Knockback.AllTypes`, `.Weapon`, `.Grenade`, `.Shield` — толчок от стрелка / центра / владельца.
 - `TypicalShooter.Curses.Sticky.Types` (не для щита), `.Bullet` (не пробивает, застревает и едет с целью), `.Grenade`
   (прилипает к врагу, не отскакивает, взрывается там, куда враг ушёл).
@@ -303,8 +302,6 @@
 ## Ограничения и грабли
 - AI-контроллер тестовой пешки каждый тик возвращает поворот контроля к ориентации пешки — увод проверять сразу
   после выстрела.
-- `TypicalShooter.Enemies.Flow` изредка (≈1 из 4) падает на шаге «игрок телепортирован в 300 см от врага»: телепорт к
-  случайно стоящему врагу упирается в геометрию. Не связано с фичей (враги и телепорт не менялись).
 - В уровне один из контейнеров докладывает случайный лут (`LootSeed = 0`): PIE-тесты ищут нужный контейнер по
   содержимому, а не «первый с предметами сети».
 - Значения модификаторов, отдачи и шансов проклятий — первые прикидки, баланс не проверялся.
@@ -319,4 +316,4 @@
 - [ ] Экран листа персонажа.
 
 ---
-_Сверено с кодом: 2026-12-04 (направление броска гранаты)_
+_Сверено с кодом: 2026-12-04 (направление броска гранаты), 2026-12-23 (где лежат числа)_

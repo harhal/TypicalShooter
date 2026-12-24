@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "AssetDefinitionDefault.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "AssetDefinition_LevelTile.generated.h"
 
 UCLASS()
@@ -14,7 +15,7 @@ class UAssetDefinition_LevelTile : public UAssetDefinitionDefault
 public:
 	virtual FText GetAssetDisplayName() const override;
 	virtual TSoftClassPtr<UObject> GetAssetClass() const override;
-	virtual FLinearColor GetAssetColor() const override { return FLinearColor(0.f, 0.8f, 0.9f); }
+	virtual FLinearColor GetAssetColor() const override { return ULevelTileEditorSettings::Get().AssetColor; }
 	virtual TConstArrayView<FAssetCategoryPath> GetAssetCategories() const override;
 	virtual EAssetCommandResult OpenAssets(const FAssetOpenArgs& OpenArgs) const override;
 };

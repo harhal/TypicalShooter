@@ -21,7 +21,7 @@ struct FBalanceLabSetup
 
 	/** The items: rolled anew for every loot level. Its fight is not used. */
 	TStrongObjectPtr<UBalancePreset> Preset;
-	float PlayerHealth = 100.f;
+	float PlayerHealth = 0.f;
 	bool bUseGrenade = true;
 	bool bUseShield = true;
 
@@ -39,20 +39,17 @@ struct FBalanceLabSetup
 struct FBalanceSpreadPoint
 {
 	float X = 0.f;
-	/** 1 setup of 10 is below. */
+	/** The worst setups (TailShare of UBalanceLabSettings) are below. */
 	TOptional<float> Low;
 	TOptional<float> Median;
-	/** 1 setup of 10 is above. */
+	/** The best ones are above. */
 	TOptional<float> High;
 };
 
 class TYPICALSHOOTEREDITOR_API FBalanceLabModel
 {
 public:
-	/** With the edited one: more lines can't be told apart by colour. */
-	static constexpr int32 MaxSetups = 3;
-
-	/** Starts with the player's starting items against two waves of shooters. */
+	/** Starts with the player's starting items in the first fight of the settings (UBalanceLabSettings). */
 	FBalanceLabModel();
 
 	/** Chance of a projectile of the player to hit, 0-1. */
@@ -99,7 +96,8 @@ public:
 
 	/** Keeps the edited setup as it is now to compare with; the fight and the aim stay common. */
 	void Remember();
-	bool CanRemember() const { return Remembered.Num() + 1 < MaxSetups; }
+	/** As long as there is a colour left (UBalanceLabLookSettings::SetupColors). */
+	bool CanRemember() const;
 	/** Index in GetRemembered. */
 	void Forget(int32 Index);
 

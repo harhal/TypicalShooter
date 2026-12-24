@@ -5,22 +5,30 @@
 
 namespace LocomotionAnimStatePrivate
 {
-	/** Whether Angle lies in Direction's sector widened by Margin on each border (Margin 0 = plain 90-degree sectors). */
-	bool IsInDirection(const float Angle, const ELocomotionDirection Direction, const float Margin)
+	/** A right angle: the directions lie a quarter turn apart. */
+	constexpr float QuarterTurn = 180.f / 2.f;
+
+	float GetAngle(const ELocomotionDirection Direction)
 	{
 		switch (Direction)
 		{
-		case ELocomotionDirection::Forward:  return FMath::Abs(Angle) <= 45.f + Margin;
-		case ELocomotionDirection::Backward: return FMath::Abs(Angle) >= 135.f - Margin;
-		case ELocomotionDirection::Right:    return Angle > 45.f - Margin && Angle < 135.f + Margin;
-		case ELocomotionDirection::Left:     return Angle < -45.f + Margin && Angle > -135.f - Margin;
+		case ELocomotionDirection::Forward:  return 0.f;
+		case ELocomotionDirection::Right:    return QuarterTurn;
+		case ELocomotionDirection::Left:     return -QuarterTurn;
+		case ELocomotionDirection::Backward: return 2.f * QuarterTurn;
 		}
-		return false;
+		return 0.f;
 	}
 
-	ELocomotionDirection SelectDirection(const float Angle, const ELocomotionDirection Previous)
+	/** Whether Angle lies in Direction's sector widened by Margin on each border (Margin 0 = plain quarter turn sectors). */
+	bool IsInDirection(const float Angle, const ELocomotionDirection Direction, const float Margin)
 	{
-		if (IsInDirection(Angle, Previous, LocomotionAnimState::DirectionHysteresis))
+		return FMath::Abs(FMath::FindDeltaAngleDegrees(GetAngle(Direction), Angle)) <= QuarterTurn / 2.f + Margin;
+	}
+
+	ELocomotionDirection SelectDirection(const float Angle, const ELocomotionDirection Previous, const float Hysteresis)
+	{
+		if (IsInDirection(Angle, Previous, Hysteresis))
 		{
 			return Previous;
 		}
@@ -54,28 +62,29 @@ FLocomotionAnimInputs LocomotionAnimState::Gather(const ACharacter& Character)
 	return Inputs;
 }
 
-FLocomotionAnimState LocomotionAnimState::Compute(const FLocomotionAnimInputs& Inputs, const FLocomotionAnimState& Previous)
+FLocomotionAnimState LocomotionAnimState::Compute(const FLocomotionAnimInputs& Inputs, const FLocomotionAnimState& Previous,
+	const FLocomotionAnimSettings& Settings)
 {
 	FLocomotionAnimState State;
 	const float HorizontalSpeed = Inputs.Velocity.Size2D();
 	State.GroundSpeed = Inputs.bOnGround ? HorizontalSpeed : 0.f;
 	State.VerticalSpeed = Inputs.Velocity.Z;
-	State.bIsMoving = State.GroundSpeed > MovingSpeed;
+	State.bIsMoving = State.GroundSpeed > Settings.MovingSpeed;
 	State.bHasAcceleration = Inputs.bHasAcceleration;
 	State.bOnGround = Inputs.bOnGround;
 	State.MovementStates = Inputs.MovementStates;
 
 	State.Direction = Previous.Direction;
 	State.DirectionAngle = Previous.DirectionAngle;
-	if (HorizontalSpeed > MovingSpeed)
+	if (HorizontalSpeed > Settings.MovingSpeed)
 	{
 		State.DirectionAngle = FRotator::NormalizeAxis(Inputs.Velocity.Rotation().Yaw - Inputs.ActorRotation.Yaw);
-		State.Direction = LocomotionAnimStatePrivate::SelectDirection(State.DirectionAngle, Previous.Direction);
+		State.Direction = LocomotionAnimStatePrivate::SelectDirection(State.DirectionAngle, Previous.Direction, Settings.DirectionHysteresis);
 	}
 
 	State.AimPitch = FRotator::NormalizeAxis(Inputs.AimRotation.Pitch);
 	State.AimYaw = FRotator::NormalizeAxis(Inputs.AimRotation.Yaw - Inputs.ActorRotation.Yaw);
-	State.AimPitchAlpha = FMath::Clamp(State.AimPitch / AimAlphaDegrees, -1.f, 1.f);
-	State.AimYawAlpha = FMath::Clamp(State.AimYaw / AimAlphaDegrees, -1.f, 1.f);
+	State.AimPitchAlpha = FMath::Clamp(State.AimPitch / Settings.AimAlphaDegrees, -1.f, 1.f);
+	State.AimYawAlpha = FMath::Clamp(State.AimYaw / Settings.AimAlphaDegrees, -1.f, 1.f);
 	return State;
 }

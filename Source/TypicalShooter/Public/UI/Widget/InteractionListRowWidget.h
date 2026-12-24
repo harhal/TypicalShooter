@@ -26,6 +26,10 @@ public:
 	bool IsKeyHintShown() const;
 
 protected:
+	/** Name of the text block inside the key hint that shows the key. */
+	UPROPERTY(EditDefaultsOnly, Category = "Interaction List")
+	FName KeyTextName;
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> NameText;
 

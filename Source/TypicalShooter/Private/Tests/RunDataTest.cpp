@@ -6,6 +6,7 @@
 
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
+#include "LevelParamsTestDefaults.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
 
@@ -17,7 +18,7 @@ namespace RunDataTest
 	{
 		FRunLevel Result;
 		Result.Level = Level;
-		Result.LayoutProfile = NewObject<ULevelLayoutProfile>();
+		Result.LayoutProfile = LevelParamsTest::MakeProfile();
 		for (const ULevelBiome* Biome : Biomes)
 		{
 			Result.Biomes.Add({Biome, 1.f});

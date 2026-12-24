@@ -11,11 +11,11 @@ namespace InteractionListLayout
 {
 	struct FParams
 	{
-		int32 VisibleSlots = 5;
+		int32 VisibleSlots = 1;
 		/** Slot of the selected item (clamped to the slots). */
-		int32 SelectedSlot = 2;
+		int32 SelectedSlot = 0;
 		/** Opacity of an item in the top / bottom slot (the selected item is never faded). */
-		float EdgeSlotOpacity = 0.4f;
+		float EdgeSlotOpacity = 1.f;
 	};
 
 	struct FSlot

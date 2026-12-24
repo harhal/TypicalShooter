@@ -11,6 +11,7 @@
 #include "Enemies/Types/EnemyCyberDog.h"
 #include "Shooting/ShootingTags.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace BalanceLabEncounterTest
 {
@@ -76,6 +77,9 @@ namespace BalanceLabEncounterTest
 		Params.PlayerAccuracy = 1.f;
 		Params.HeadShare = 0.f;
 		Params.EnemyAccuracy = 1.f;
+		Params.PlayerHealth = 100.f;
+		Params.GrenadeTargets = 2;
+		Params.MaxTime = 300.f;
 		return Params;
 	}
 
@@ -191,13 +195,13 @@ bool FBalanceLabEncounterRealEnemiesTest::RunTest(const FString& Parameters)
 	};
 	FBalanceEncounter Encounter;
 	Encounter.Waves.AddDefaulted(2);
-	Encounter.Waves[0].Enemies = { Entry(AEnemyCharacter::StaticClass(), 3) };
-	Encounter.Waves[1].Enemies = { Entry(AEnemyCharacter::StaticClass(), 2), Entry(AEnemyCyberDog::StaticClass(), 1) };
+	Encounter.Waves[0].Enemies = { Entry(ATestEnemy::StaticClass(), 3) };
+	Encounter.Waves[1].Enemies = { Entry(ATestEnemy::StaticClass(), 2), Entry(ATestEnemyCyberDog::StaticClass(), 1) };
 	const FBalanceEncounterParams Params;
 	const FBalanceEncounterResult Low = BalanceEncounters::Run(Encounter, Rifle(), Params);
 	TestEqual(TEXT("Cleared"), Low.ClearedShare, 1.f);
 	TestTrue(TEXT("It costs health"), Low.Damage > 0.f);
-	TestTrue(TEXT("The unlucky fights cost more"), Low.DamageWorst10Percent > Low.Damage);
+	TestTrue(TEXT("The unlucky fights cost more"), Low.DamageWorstTail > Low.Damage);
 	TestEqual(TEXT("The same input gives the same answer"), BalanceEncounters::Run(Encounter, Rifle(), Params).Damage, Low.Damage);
 	Encounter.Level = 40;
 	const FBalanceEncounterResult High = BalanceEncounters::Run(Encounter, Rifle(), Params);

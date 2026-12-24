@@ -2,12 +2,11 @@
 
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelTileEditor/LevelTileAssetEditor.h"
-
-#define LOCTEXT_NAMESPACE "LevelTileEditor"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 
 FText UAssetDefinition_LevelTile::GetAssetDisplayName() const
 {
-	return LOCTEXT("LevelTile", "Level Tile");
+	return LevelTileEditorText::Get(ELevelTileEditorText::TileAsset);
 }
 
 TSoftClassPtr<UObject> UAssetDefinition_LevelTile::GetAssetClass() const
@@ -17,7 +16,7 @@ TSoftClassPtr<UObject> UAssetDefinition_LevelTile::GetAssetClass() const
 
 TConstArrayView<FAssetCategoryPath> UAssetDefinition_LevelTile::GetAssetCategories() const
 {
-	static const FAssetCategoryPath Categories[] = {FAssetCategoryPath(LOCTEXT("LevelGen", "Level Generation"))};
+	static const FAssetCategoryPath Categories[] = {FAssetCategoryPath(LevelTileEditorText::Get(ELevelTileEditorText::AssetCategory))};
 	return Categories;
 }
 
@@ -30,5 +29,3 @@ EAssetCommandResult UAssetDefinition_LevelTile::OpenAssets(const FAssetOpenArgs&
 	}
 	return EAssetCommandResult::Handled;
 }
-
-#undef LOCTEXT_NAMESPACE

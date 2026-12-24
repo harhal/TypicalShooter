@@ -2,7 +2,9 @@
 
 #pragma once
 
+#include "BalanceLab/BalanceLabLookSettings.h"
 #include "BalanceLab/BalanceLabModel.h"
+#include "BalanceLab/BalanceLabSettings.h"
 #include "CoreMinimal.h"
 #include "Widgets/SLeafWidget.h"
 
@@ -20,7 +22,7 @@ struct TYPICALSHOOTEREDITOR_API FBalanceChartScale
 	FVector2f ToLocal(float X, float Y) const;
 	float ToX(float LocalX) const;
 
-	/** A round distance (1, 2 or 5 of a power of ten) between about five grid lines up to MaxY. */
+	/** A round distance between the grid lines up to MaxY (GridLines and GridSteps of UBalanceLabLookSettings). */
 	static float GetGridStep(float MaxY);
 };
 
@@ -49,7 +51,7 @@ public:
 	void Construct(const FArguments& InArgs);
 	void SetData(FBalanceChartData InData);
 
-	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(480.0, 300.0); }
+	virtual FVector2D ComputeDesiredSize(float) const override { return UBalanceLabLookSettings::Get().ChartSize; }
 	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Culling, FSlateWindowElementList& Out,
 		int32 Layer, const FWidgetStyle& Style, bool bEnabled) const override;
 	virtual FReply OnMouseMove(const FGeometry& Geometry, const FPointerEvent& Event) override;
@@ -58,7 +60,7 @@ public:
 private:
 	/** All curves have the same X. */
 	const TArray<FBalanceCurvePoint>& GetFirstCurve() const;
-	float GetPlayerHealth() const { return Data.Setups.IsEmpty() ? 100.f : Data.Setups[0].PlayerHealth; }
+	float GetPlayerHealth() const { return Data.Setups.IsEmpty() ? UBalanceLabSettings::Get().PlayerHealth : Data.Setups[0].PlayerHealth; }
 	float GetMaxY() const;
 	FBalanceChartScale MakeScale(const FVector2f& WidgetSize) const;
 	FText GetHoverText() const;

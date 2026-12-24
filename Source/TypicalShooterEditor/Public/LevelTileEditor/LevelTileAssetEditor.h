@@ -13,10 +13,6 @@ class SLevelCoreCellsPanel;
 class TYPICALSHOOTEREDITOR_API FLevelTileAssetEditor : public FLevelTileEditorToolkit
 {
 public:
-	static const FName ToolkitName;
-	/** The "Cells" tab, only for multi-cell tiles (cores, structures; CoreEditor R4). */
-	static const FName CellsTabId;
-
 	ULevelTile* GetTile() const;
 	/** The asset if it is a multi-cell tile (ULevelCellsTile). */
 	ULevelCellsTile* GetCellsTile() const;
@@ -36,14 +32,12 @@ public:
 	/** Sets the preview context and shows the tile in it. */
 	void SetContext(ELevelRoomKind InRoomKind, int32 InLayers);
 
-	virtual FName GetToolkitFName() const override { return ToolkitName; }
-	virtual FText GetBaseToolkitName() const override;
 	virtual void RegisterTabSpawners(const TSharedRef<FTabManager>& InTabManager) override;
-	virtual void UnregisterTabSpawners(const TSharedRef<FTabManager>& InTabManager) override;
 
 protected:
 	virtual void ShowAsset(FLevelTileEditorScene& InScene) override;
-	virtual FName GetLayoutName() const override;
+	/** Multi-cell tiles (cores, structures; CoreEditor R4) have a window with the "Cells" tab. */
+	virtual ELevelTileEditorWindow GetWindow() const override { return GetCellsTile() ? ELevelTileEditorWindow::Core : ELevelTileEditorWindow::Tile; }
 	virtual TSharedRef<FTabManager::FLayout> MakeLayout() const override;
 	virtual void ExtendToolbar(FToolBarBuilder& Builder) override;
 

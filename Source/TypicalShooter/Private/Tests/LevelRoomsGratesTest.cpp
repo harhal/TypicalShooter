@@ -8,10 +8,12 @@
 #include "LevelRoomsTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Components/PrimitiveComponent.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "TileTestContent.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "Shooting/ShotProjectile.h"
+#include "Tests/TestShooting.h"
 
 namespace LevelRoomsGratesTest
 {
@@ -79,7 +81,11 @@ bool FLevelRoomsGrateCollisionTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	// The grey floor in the Grate variant (BiomeSettings T2b).
-	ALevelGreyTile* Grate = World.SpawnActor<ALevelGreyTile>(ALevelGreyTile::StaticClass(), FTransform::Identity);
+	ALevelTilePrefabActor* Grate = World.SpawnActor<ALevelTilePrefabActor>(TileTestContent::GetPrefab(ELevelTileRole::Floor), FTransform::Identity);
+	if (!TestNotNull(TEXT("The grey floor"), Grate))
+	{
+		return false;
+	}
 	FLevelTilePrefabContext Context;
 	Context.Variant = ELevelTileVariant::Grate;
 	Grate->SetTileContext(Context);
@@ -95,7 +101,7 @@ bool FLevelRoomsGrateCollisionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A pawn stands on it"), bStands);
 	TestTrue(TEXT("on its top"), bStands && FMath::IsNearlyEqual(Hit.Location.Z - 88.f, 0.f, 5.f));
 
-	const UPrimitiveComponent* Shot = Cast<UPrimitiveComponent>(GetDefault<AShotProjectile>()->GetRootComponent());
+	const UPrimitiveComponent* Shot = Cast<UPrimitiveComponent>(GetDefault<ATestShotProjectile>()->GetRootComponent());
 	if (TestNotNull(TEXT("The projectile's collision"), Shot))
 	{
 		FCollisionQueryParams Query;

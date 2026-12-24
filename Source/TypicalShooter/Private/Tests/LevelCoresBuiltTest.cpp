@@ -58,7 +58,7 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 	LevelBiomeTest::AddToStyle(*HallStyle, Hall);
 	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetShopStyle(*Biome), Counter);
 
-	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 	Builder->Biome = Biome;
 	Builder->Seed = 7;
 	Builder->Rooms.Cores = FLevelCoreChances::All(1.f);

@@ -18,6 +18,7 @@
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/ShotProjectile.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestShooting.h"
 
 namespace PowerGridTest
 {
@@ -27,7 +28,7 @@ namespace PowerGridTest
 	{
 		FPowerGrid_ItemFragment Fragment;
 		Fragment.ItemType = Type;
-		Fragment.Receiver.Ability = UAttackGameplayAbility::StaticClass();
+		Fragment.Receiver.Ability = UTestAttackAbility::StaticClass();
 		Fragment.Receiver.BaseStats = BaseStats;
 		Fragment.Receiver.Type = ReceiverType;
 		// Tests fire freely: a magazine that never runs out within a test (power sources R10 has its own tests).
@@ -64,6 +65,7 @@ namespace PowerGridTest
 			Asc->InitAbilityActorInfo(Character, Character);
 			Asc->AddSpawnedAttribute(NewObject<UAttackAttributeSet>(Character));
 			Inventory = NewObject<UInventoryComponent>(Character);
+			Inventory->SetGridRadius(2);
 			Inventory->RegisterComponent();
 			NewObject<UPowerGridComponent>(Character)->RegisterComponent();
 			NewObject<UReceiverAbilitiesComponent>(Character)->RegisterComponent();

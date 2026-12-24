@@ -17,7 +17,6 @@
 #include "ItemsContainer.h"
 #include "LevelGen/States/LevelPowerLinksComponent.h"
 #include "TypicalShooter.h"
-#include "TypicalShooterCameraManager.h"
 #include "TypicalShooterCharacter.h"
 #include "GameLoop/RunSpectatorComponent.h"
 #include "GameLoop/RunOutcomeNoticeComponent.h"
@@ -29,7 +28,6 @@
 
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
-	PlayerCameraManagerClass = ATypicalShooterCameraManager::StaticClass();
 	PowerLinks = CreateDefaultSubobject<ULevelPowerLinksComponent>(TEXT("PowerLinks"));
 	Spectator = CreateDefaultSubobject<URunSpectatorComponent>(TEXT("Spectator"));
 	OutcomeNotice = CreateDefaultSubobject<URunOutcomeNoticeComponent>(TEXT("Outcome Notice"));
@@ -67,13 +65,6 @@ void ATypicalShooterPlayerController::BeginPlay()
 	Subsystem->AddMappingContext(GamepadIMC, 0);
 }
 
-namespace TypicalShooterPlayerControllerPrivate
-{
-	constexpr float NavigationThreshold = 0.5f;
-	constexpr double NavigationFirstRepeatDelay = 0.35;
-	constexpr double NavigationRepeatInterval = 0.12;
-}
-
 void ATypicalShooterPlayerController::CreateInventoryInput()
 {
 	if (InventoryIMC)
@@ -85,16 +76,16 @@ void ATypicalShooterPlayerController::CreateInventoryInput()
 	// inventory context has a higher priority while open and consumes its keys.
 	GamepadIMC = GameInput::LoadContext(EGameInputContext::Gameplay);
 	InventoryIMC = GameInput::LoadContext(EGameInputContext::Inventory);
-	InteractionSelectAction = GameInput::LoadAction(TEXT("IA_InteractionSelect"));
-	KeyBindingsAction = GameInput::LoadAction(TEXT("IA_KeyBindings"));
-	InventoryNavigateAction = GameInput::LoadAction(TEXT("IA_InventoryNavigate"));
-	InventoryConfirmAction = GameInput::LoadAction(TEXT("IA_InventoryConfirm"));
-	InventoryCancelAction = GameInput::LoadAction(TEXT("IA_InventoryCancel"));
-	InventorySwitchGridAction = GameInput::LoadAction(TEXT("IA_InventorySwitchGrid"));
-	InventoryTakeAction = GameInput::LoadAction(TEXT("IA_InventoryTake"));
-	InventoryTakeAllAction = GameInput::LoadAction(TEXT("IA_InventoryTakeAll"));
-	InventoryRotateAction = GameInput::LoadAction(TEXT("IA_InventoryRotate"));
-	InventoryDestroyAction = GameInput::LoadAction(TEXT("IA_InventoryDestroy"));
+	InteractionSelectAction = GameInput::LoadAction(EGameInputAction::InteractionSelect);
+	KeyBindingsAction = GameInput::LoadAction(EGameInputAction::KeyBindings);
+	InventoryNavigateAction = GameInput::LoadAction(EGameInputAction::InventoryNavigate);
+	InventoryConfirmAction = GameInput::LoadAction(EGameInputAction::InventoryConfirm);
+	InventoryCancelAction = GameInput::LoadAction(EGameInputAction::InventoryCancel);
+	InventorySwitchGridAction = GameInput::LoadAction(EGameInputAction::InventorySwitchGrid);
+	InventoryTakeAction = GameInput::LoadAction(EGameInputAction::InventoryTake);
+	InventoryTakeAllAction = GameInput::LoadAction(EGameInputAction::InventoryTakeAll);
+	InventoryRotateAction = GameInput::LoadAction(EGameInputAction::InventoryRotate);
+	InventoryDestroyAction = GameInput::LoadAction(EGameInputAction::InventoryDestroy);
 }
 
 UInventoryUISubsystem* ATypicalShooterPlayerController::GetInventoryUI() const
@@ -129,8 +120,6 @@ void ATypicalShooterPlayerController::UpdateNavigableContainers()
 
 void ATypicalShooterPlayerController::HandleInventoryNavigate(const FInputActionValue& Value)
 {
-	using namespace TypicalShooterPlayerControllerPrivate;
-
 	const FVector2D Direction = Value.Get<FVector2D>();
 	UInventoryUISubsystem* UI = GetInventoryUI();
 	if (!UI || Direction.Size() < NavigationThreshold)
@@ -140,7 +129,8 @@ void ATypicalShooterPlayerController::HandleInventoryNavigate(const FInputAction
 	}
 
 	// One step per press, auto-repeat while held; a new direction steps at once.
-	const int32 Sector = FMath::RoundToInt(FMath::Atan2(Direction.Y, Direction.X) / (UE_DOUBLE_PI / 4.0)) & 7;
+	const FVector2D Unit = Direction.GetSafeNormal();
+	const FIntPoint Sector(FMath::RoundToInt32(Unit.X), FMath::RoundToInt32(Unit.Y));
 	const bool bSameDirection = bNavigationHeld && Sector == NavigationSector;
 	const double Now = FPlatformTime::Seconds();
 	if (bSameDirection && Now < NextNavigationRepeatTime)
@@ -236,22 +226,22 @@ void ATypicalShooterPlayerController::SetupInputComponent()
 
 void ATypicalShooterPlayerController::BindDialogInput(UEnhancedInputComponent& Input)
 {
-	const TPair<const TCHAR*, void (UPauseMenuComponent::*)()> Bindings[] = {
-		{TEXT("IA_PauseMenu"), &UPauseMenuComponent::Toggle},
-		{TEXT("IA_DialogConfirm"), &UPauseMenuComponent::Confirm},
-		{TEXT("IA_DialogCancel"), &UPauseMenuComponent::Cancel}};
-	for (const TPair<const TCHAR*, void (UPauseMenuComponent::*)()>& Binding : Bindings)
+	const TPair<EGameInputAction, void (UPauseMenuComponent::*)()> Bindings[] = {
+		{EGameInputAction::PauseMenu, &UPauseMenuComponent::Toggle},
+		{EGameInputAction::DialogConfirm, &UPauseMenuComponent::Confirm},
+		{EGameInputAction::DialogCancel, &UPauseMenuComponent::Cancel}};
+	for (const TPair<EGameInputAction, void (UPauseMenuComponent::*)()>& Binding : Bindings)
 	{
 		if (const UInputAction* Action = GameInput::LoadAction(Binding.Key))
 		{
 			Input.BindAction(Action, ETriggerEvent::Started, PauseMenu.Get(), Binding.Value);
 		}
 	}
-	if (const UInputAction* Navigate = GameInput::LoadAction(TEXT("IA_DialogNavigate")))
+	if (const UInputAction* Navigate = GameInput::LoadAction(EGameInputAction::DialogNavigate))
 	{
 		Input.BindAction(Navigate, ETriggerEvent::Started, this, &ATypicalShooterPlayerController::HandleDialogNavigate);
 	}
-	if (const UInputAction* Cancel = GameInput::LoadAction(TEXT("IA_DialogCancel")))
+	if (const UInputAction* Cancel = GameInput::LoadAction(EGameInputAction::DialogCancel))
 	{
 		Input.BindAction(Cancel, ETriggerEvent::Started, StationScreen.Get(), &ULobbyStationScreenComponent::Close);
 	}

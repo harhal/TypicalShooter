@@ -44,7 +44,7 @@ namespace StructureTilesBuiltTest
 
 	ALevelRoomsBuilder* Build(UWorld& World, ULevelBiome* Biome)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = 7;
 		Builder->Rooms.Structures.Arena = 1.f;

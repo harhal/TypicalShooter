@@ -1,12 +1,11 @@
 #include "SLevelTileIssueList.h"
 
-#include "Styling/AppStyle.h"
+#include "EditorLook/EditorLook.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
-
-#define LOCTEXT_NAMESPACE "LevelTileEditor"
 
 void SLevelTileIssueList::Construct(const FArguments& InArgs)
 {
@@ -21,10 +20,10 @@ void SLevelTileIssueList::Construct(const FArguments& InArgs)
 			.SelectionMode(ESelectionMode::None)
 		]
 		+ SOverlay::Slot()
-		.Padding(8.f)
+		.Padding(EditorLook::Padding(EEditorSpace::Normal))
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("NoIssues", "No issues"))
+			.Text(LevelTileEditorText::Get(ELevelTileEditorText::NoIssues))
 			.Visibility_Lambda([this] { return Rows.IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		]
 	];
@@ -46,15 +45,15 @@ TSharedRef<ITableRow> SLevelTileIssueList::MakeRow(TSharedPtr<FLevelTileIssue> I
 {
 	const bool bError = Issue->Severity == ELevelTileIssueSeverity::Error;
 	return SNew(STableRow<TSharedPtr<FLevelTileIssue>>, Owner)
-		.Padding(FMargin(4.f, 2.f))
+		.Padding(EditorLook::Padding(EEditorSpace::Small, EEditorSpace::Tiny))
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot()
 			.AutoWidth()
 			.VAlign(VAlign_Center)
-			.Padding(0.f, 0.f, 6.f, 0.f)
+			.Padding(EditorLook::Padding(EEditorSpace::None, EEditorSpace::None, EEditorSpace::Medium, EEditorSpace::None))
 			[
-				SNew(SImage).Image(FAppStyle::GetBrush(bError ? "Icons.Error" : "Icons.Warning"))
+				SNew(SImage).Image(EditorLook::GetBrush(bError ? EEditorIcon::Error : EEditorIcon::Warning))
 			]
 			+ SHorizontalBox::Slot()
 			.FillWidth(1.f)
@@ -64,5 +63,3 @@ TSharedRef<ITableRow> SLevelTileIssueList::MakeRow(TSharedPtr<FLevelTileIssue> I
 			]
 		];
 }
-
-#undef LOCTEXT_NAMESPACE

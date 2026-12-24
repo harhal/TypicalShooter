@@ -1,6 +1,7 @@
 #include "Input/GameInputDefinitions.h"
 
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "Input/GameInputSettings.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "PlayerMappableKeySettings.h"
@@ -10,11 +11,6 @@ namespace GameInputPrivate
 {
 	const EGameInputContext Contexts[] = {EGameInputContext::Gameplay, EGameInputContext::Attack, EGameInputContext::Inventory,
 		EGameInputContext::Dialog};
-
-	FString MakeObjectPath(const FString& Folder, const FName Name)
-	{
-		return FString::Printf(TEXT("%s/%s.%s"), *Folder, *Name.ToString(), *Name.ToString());
-	}
 
 	/** The context's mappings (none if the asset is missing); a reference into the asset, never a copy. */
 	const TArray<FEnhancedActionKeyMapping>& GetMappings(const EGameInputContext Context)
@@ -53,26 +49,14 @@ namespace GameInputPrivate
 	}
 }
 
-FString GameInput::GetActionsFolder()
+FName GameInput::GetActionName(const EGameInputAction Action)
 {
-	return TEXT("/Game/Input/Actions/Common/Common/Common");
-}
-
-FString GameInput::GetContextsFolder()
-{
-	return TEXT("/Game/Input/Contexts/Common/Common/Common");
+	return FName(GetDefault<UGameInputSettings>()->Actions.FindRef(Action).GetAssetName());
 }
 
 FName GameInput::GetContextName(const EGameInputContext Context)
 {
-	switch (Context)
-	{
-	case EGameInputContext::Gameplay: return TEXT("IMC_Gamepad");
-	case EGameInputContext::Inventory: return TEXT("IMC_Inventory");
-	case EGameInputContext::Attack: return TEXT("IMC_Attack");
-	case EGameInputContext::Dialog: return TEXT("IMC_Dialog");
-	}
-	return NAME_None;
+	return FName(GetDefault<UGameInputSettings>()->Contexts.FindRef(Context).GetAssetName());
 }
 
 TConstArrayView<EGameInputContext> GameInput::GetContexts()
@@ -80,18 +64,32 @@ TConstArrayView<EGameInputContext> GameInput::GetContexts()
 	return GameInputPrivate::Contexts;
 }
 
+UInputAction* GameInput::LoadAction(const EGameInputAction Action)
+{
+	UInputAction* Asset = GetDefault<UGameInputSettings>()->Actions.FindRef(Action).LoadSynchronous();
+	UE_CLOG(!Asset, LogTypicalShooter, Error, TEXT("GameInput: no input action %s (Project Settings -> Game -> Game Input)"),
+		*UEnum::GetValueAsString(Action));
+	return Asset;
+}
+
 UInputAction* GameInput::LoadAction(const FName Name)
 {
-	UInputAction* Action = LoadObject<UInputAction>(nullptr, *GameInputPrivate::MakeObjectPath(GetActionsFolder(), Name));
-	UE_CLOG(!Action, LogTypicalShooter, Error, TEXT("GameInput: no input action %s in %s"), *Name.ToString(), *GetActionsFolder());
-	return Action;
+	for (const TPair<EGameInputAction, TSoftObjectPtr<UInputAction>>& Each : GetDefault<UGameInputSettings>()->Actions)
+	{
+		if (FName(Each.Value.GetAssetName()) == Name)
+		{
+			return LoadAction(Each.Key);
+		}
+	}
+	UE_LOG(LogTypicalShooter, Error, TEXT("GameInput: %s is no action of the game (Project Settings -> Game -> Game Input)"), *Name.ToString());
+	return nullptr;
 }
 
 UInputMappingContext* GameInput::LoadContext(const EGameInputContext Context)
 {
-	const FName Name = GetContextName(Context);
-	UInputMappingContext* Asset = LoadObject<UInputMappingContext>(nullptr, *GameInputPrivate::MakeObjectPath(GetContextsFolder(), Name));
-	UE_CLOG(!Asset, LogTypicalShooter, Error, TEXT("GameInput: no mapping context %s in %s"), *Name.ToString(), *GetContextsFolder());
+	UInputMappingContext* Asset = GetDefault<UGameInputSettings>()->Contexts.FindRef(Context).LoadSynchronous();
+	UE_CLOG(!Asset, LogTypicalShooter, Error, TEXT("GameInput: no mapping context %s (Project Settings -> Game -> Game Input)"),
+		*UEnum::GetValueAsString(Context));
 	return Asset;
 }
 
@@ -140,7 +138,7 @@ FKey GameInput::FindGamepadKey(const EGameInputContext Context, const FName Acti
 FKey GameInput::FindKeyInAnyContext(const FName Action, const bool bGamepad)
 {
 	TArray<FAssetData> Contexts;
-	FAssetRegistryModule::GetRegistry().GetAssetsByPath(FName(GetContextsFolder()), Contexts);
+	FAssetRegistryModule::GetRegistry().GetAssetsByClass(UInputMappingContext::StaticClass()->GetClassPathName(), Contexts);
 	Contexts.Sort([](const FAssetData& A, const FAssetData& B) { return A.AssetName.LexicalLess(B.AssetName); });
 	for (const FAssetData& Asset : Contexts)
 	{
@@ -153,4 +151,10 @@ FKey GameInput::FindKeyInAnyContext(const FName Action, const bool bGamepad)
 		}
 	}
 	return EKeys::Invalid;
+}
+
+FText GameInput::GetKeyLabel(const FKey& Key)
+{
+	const FText* Label = GetDefault<UGameInputSettings>()->KeyLabels.Find(Key);
+	return Label ? *Label : Key.GetDisplayName(false);
 }

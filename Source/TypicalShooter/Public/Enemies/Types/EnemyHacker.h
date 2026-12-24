@@ -24,29 +24,30 @@ public:
 	AEnemyHacker();
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (ClampMin = "0", Units = "cm"))
-	float ChannelRange = 1800.f;
+	float ChannelRange = 0.f;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (ClampMin = "0.1"))
-	float ChannelTime = 3.f;
+	float ChannelTime = 0.f;
 
 	/** Physical damage per second to the player while it channels, at level 1 (the enemy level scales it). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (ClampMin = "0"))
-	float ChannelDamagePerSecond = 4.f;
+	float ChannelDamagePerSecond = 0.f;
 
 	/** The channel's damage to the player is dealt in steps this many seconds apart. */
-	static constexpr float DamageInterval = 0.25f;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (ClampMin = "0.05"))
+	float DamageInterval = 0.f;
 
 	/** Damage taken during one channel that breaks it, at level 1 (scaled like the enemy's health). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (ClampMin = "0"))
-	float ChannelBreakDamage = 20.f;
+	float ChannelBreakDamage = 0.f;
 
 	/** The player may be out of sight this long without breaking the channel, seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (ClampMin = "0"))
-	float ChannelGraceTime = 0.5f;
+	float ChannelGraceTime = 0.f;
 
 	/** Seconds from the end of a channel (done or broken) to the next one. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (ClampMin = "0"))
-	float ChannelCooldown = 4.f;
+	float ChannelCooldown = 0.f;
 
 	/** Applied to the player when a channel completes; none = a random working receiver slot is disabled. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker")
@@ -54,7 +55,7 @@ public:
 
 	/** How long the default debuff disables a slot, seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (ClampMin = "0"))
-	float HackDuration = 4.f;
+	float HackDuration = 0.f;
 
 	UFUNCTION(BlueprintPure, Category = "Enemy|Hacker")
 	bool IsChanneling() const { return bChanneling; }
@@ -77,7 +78,7 @@ protected:
 private:
 	void StartChannel(const AActor& Target);
 	void UpdateChannel(double Now);
-	void BreakChannel(const TCHAR* Why);
+	void BreakChannel();
 	void EndChannel();
 	void HandleTelegraphFinished(EEnemyTelegraphKind Kind);
 	void Hack(AActor& Target) const;

@@ -25,26 +25,34 @@ public:
 	TSubclassOf<AEnemyCharacter> MinionClass;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Summoner", meta = (ClampMin = "1"))
-	int32 SummonCount = 2;
+	int32 SummonCount = 0;
 
 	/** Its own minions alive at once, at most. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Summoner", meta = (ClampMin = "1"))
-	int32 MaxMinions = 4;
+	int32 MaxMinions = 0;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Summoner", meta = (ClampMin = "0.1"))
-	float RitualTime = 2.5f;
+	float RitualTime = 0.f;
 
 	/** Seconds from the end of a ritual (done or broken) to the next one. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Summoner", meta = (ClampMin = "0"))
-	float RitualCooldown = 6.f;
+	float RitualCooldown = 0.f;
 
 	/** Minions appear within this distance of it; the ritual circle has this radius. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Summoner", meta = (ClampMin = "0", Units = "cm"))
-	float SummonRadius = 250.f;
+	float SummonRadius = 0.f;
+
+	/** They appear on a ring at this share of SummonRadius, spread evenly. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Summoner", meta = (ClampMin = "0", ClampMax = "1"))
+	float RingShare = 0.f;
+
+	/** The ritual's circle on the floor: a zone that only marks. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy|Summoner")
+	TSubclassOf<AEnemyHazardZone> CircleClass;
 
 	/** It summons only against a target this close. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Summoner", meta = (ClampMin = "0", Units = "cm"))
-	float SummonRange = 3000.f;
+	float SummonRange = 0.f;
 
 	UFUNCTION(BlueprintPure, Category = "Enemy|Summoner")
 	bool IsInRitual() const { return bRitual; }

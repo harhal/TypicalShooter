@@ -5,7 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelGen/Rooms/LevelCover.h"
-#include "LevelGen/GreyBox/LevelGreyChamfer.h"
+#include "Tests/ChamferTestContent.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
@@ -13,6 +13,7 @@
 #include "LevelGen/LevelTheme.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
 #include "Materials/Material.h"
+#include "Tests/TileTestContent.h"
 
 namespace LevelTileEditorSceneTest
 {
@@ -37,7 +38,7 @@ bool FLevelTileEditorTileSceneTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTileEditorSceneTest;
 	FLevelTileEditorScene Scene;
-	Scene.ShowTile(MakeTile(ELevelTileRole::Cover, ALevelCover::StaticClass()), nullptr, ELevelRoomKind::Corridor, 1);
+	Scene.ShowTile(MakeTile(ELevelTileRole::Cover, TileTestContent::GetPrefab(ELevelTileRole::Cover)), nullptr, ELevelRoomKind::Corridor, 1);
 
 	const ALevelTilePreview* Preview = Scene.GetTilePreview();
 	if (!TestNotNull(TEXT("A tile preview in the scene"), Preview))
@@ -51,7 +52,7 @@ bool FLevelTileEditorTileSceneTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The camera has something to frame"), Scene.GetBounds().IsValid != 0);
 	TestNull(TEXT("No style preview"), Scene.GetStylePreview());
 
-	Scene.ShowTile(MakeTile(ELevelTileRole::Floor, ALevelGreyChamfer::StaticClass()), nullptr, ELevelRoomKind::Corridor, 1);
+	Scene.ShowTile(MakeTile(ELevelTileRole::Floor, ChamferTestContent::GetPlain()), nullptr, ELevelRoomKind::Corridor, 1);
 	TestTrue(TEXT("A chamfer as a floor: errors with their severity"), HasError(Scene.GetIssues()));
 	TestTrue(TEXT("... the same preview is reused"), Scene.GetTilePreview() == Preview);
 

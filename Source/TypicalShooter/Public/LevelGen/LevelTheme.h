@@ -33,10 +33,10 @@ struct TYPICALSHOOTER_API FLevelLampLight
 	FLinearColor Color = FLinearColor::White;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lamps", meta = (ClampMin = 0, Units = "Lumens"))
-	float Intensity = 1000.f;
+	float Intensity = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lamps", meta = (ClampMin = 0, Units = "cm"))
-	float AttenuationRadius = 1000.f;
+	float AttenuationRadius = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lamps")
 	bool bCastShadows = false;
@@ -56,21 +56,14 @@ struct TYPICALSHOOTER_API FLevelSkySettings
 	bool bZenithColor = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sky", meta = (EditCondition = "bZenithColor"))
-	FLinearColor ZenithColor = FLinearColor(0.05f, 0.05f, 0.08f);
+	FLinearColor ZenithColor = FLinearColor::Black;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sky", meta = (InlineEditConditionToggle))
 	bool bHorizonColor = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Sky", meta = (EditCondition = "bHorizonColor"))
-	FLinearColor HorizonColor = FLinearColor(0.2f, 0.1f, 0.1f);
+	FLinearColor HorizonColor = FLinearColor::Black;
 };
-
-namespace LevelThemeSky
-{
-	/** Vector parameters of the sky material the theme's colours go to (when set). */
-	inline const FName ZenithColorName(TEXT("ZenithColor"));
-	inline const FName HorizonColorName(TEXT("HorizonColor"));
-}
 
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API ULevelTheme : public UPrimaryDataAsset

@@ -7,10 +7,10 @@
 #include "LevelBiomeTestFixture.h"
 #include "LevelRoomsTestFixture.h"
 #include "ShootingTestFixture.h"
+#include "TileTestContent.h"
 #include "EngineUtils.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
@@ -21,13 +21,13 @@ namespace LevelRoomsTwoLayerArenaBuiltTest
 {
 	ULevelBiome* MakeBiome()
 	{
-		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Elevator, TSoftClassPtr<AActor>(ALevelGreyRamp::StaticClass())}}));
+		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Elevator, TSoftClassPtr<AActor>(TileTestContent::GetPrefab(ELevelTileRole::Elevator))}}));
 	}
 
 	/** The first two layer arena of the level and its builder; nullptr if this seed has none. */
 	ALevelRoomsBuilder* Build(UWorld& World, const int32 Seed)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		ULevelBiome* Biome = MakeBiome();
 		// Two layer arenas from the style (BiomeSettings R10a).
 		LevelBiomeTest::GetArenaStyle(*Biome).Height = ELevelRoomHeight::TwoLayer;
@@ -72,7 +72,7 @@ bool FLevelRoomsTwoLayerArenaBuiltTest::RunTest(const FString& Parameters)
 			{
 				const FVector At = Builder->GetGeometry().GetCellLocation(Ramp.Cell);
 				bool bRampPiece = false;
-				for (TActorIterator<ALevelGreyRamp> It(Fixture.World); It; ++It)
+				for (TActorIterator<AActor> It(Fixture.World, TileTestContent::GetPrefab(ELevelTileRole::Elevator)); It; ++It)
 				{
 					bRampPiece |= FVector::Dist2D(It->GetActorLocation(), At) < 1.0 && FMath::IsNearlyEqual(It->GetActorLocation().Z, At.Z, 1.0);
 				}

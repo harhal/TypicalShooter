@@ -10,20 +10,18 @@
 #include "ShootingTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
 #include "GameFramework/DefaultPawn.h"
-#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
+#include "LevelTileTestActors.h"
 #include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelDoorTestContent.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
+#include "Tests/TestEnemies.h"
 
 namespace LevelRoomsArenaTest
 {
 	ALevelDoor* SpawnDoor(UWorld& World, const ELevelDoorState State, const FVector& Location)
 	{
 		const FTransform Transform(Location);
-		ALevelDoor* Door = World.SpawnActorDeferred<ALevelDoor>(ALevelDoor::StaticClass(), Transform);
-		Door->SetState(State);
-		Door->FinishSpawning(Transform);
-		return Door;
+		return LevelDoorTest::Spawn(World, State, Transform);
 	}
 
 	int32 KillEnemies(UWorld& World)
@@ -54,11 +52,11 @@ bool FLevelRoomsArenaFightTest::RunTest(const FString& Parameters)
 	Arena->Geometry = Geometry;
 	Arena->SpawnPoints = {FTransform(Geometry.GetCellLocation(FLevelCell(0, 0, 0)))};
 	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 2});
+	Wave.Enemies.Add({ATestEnemy::StaticClass(), 2});
 	Arena->Waves = {Wave};
 	Arena->Doors = {Door};
 	Arena->RewardRoomWalls = {Wall};
-	const ALevelGreyRewardPodium* Podium = World.SpawnActor<ALevelGreyRewardPodium>(Geometry.GetCellLocation(FLevelCell(1, 0, 0)), FRotator::ZeroRotator);
+	const ALevelTileTestRewardPodium* Podium = World.SpawnActor<ALevelTileTestRewardPodium>(Geometry.GetCellLocation(FLevelCell(1, 0, 0)), FRotator::ZeroRotator);
 	FLevelArenaReward& Waiting = Arena->Rewards.AddDefaulted_GetRef();
 	Waiting.Point = Podium->FindComponentByClass<ULevelRewardPointComponent>();
 	Waiting.Quality = 2;

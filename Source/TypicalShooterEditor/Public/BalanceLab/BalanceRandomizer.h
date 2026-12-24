@@ -19,7 +19,7 @@ public:
 
 	/** Rolled items, on top of the character's starting ones. */
 	UPROPERTY(EditAnywhere, Category = "Random setups", meta = (ClampMin = 1, ClampMax = 40))
-	int32 NumItems = 8;
+	int32 NumItems = 1;
 
 	/** The same seed gives the same setups. */
 	UPROPERTY(EditAnywhere, Category = "Random setups")
@@ -27,7 +27,7 @@ public:
 
 	/** Setups behind every point of the spread. */
 	UPROPERTY(EditAnywhere, Category = "Random setups", meta = (ClampMin = 5, ClampMax = 200))
-	int32 NumSetups = 30;
+	int32 NumSetups = 1;
 };
 
 namespace BalanceRandomizer

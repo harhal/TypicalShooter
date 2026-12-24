@@ -6,6 +6,8 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelExitTestContent.h"
+#include "LevelParamsTestDefaults.h"
 #include "LevelTileTestActors.h"
 #include "RunBuildTestFixture.h"
 #include "Components/TextRenderComponent.h"
@@ -16,7 +18,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "Misc/ScopeExit.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
@@ -24,6 +26,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Run/RunDefinition.h"
 #include "Tests/GameLoopNoLobbyScope.h"
+#include "Tests/TestEnemies.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildFirstLevelTest, "TypicalShooter.Run.Build.FirstLevelFromRun", RunBuildTest::Flags)
 bool FRunBuildFirstLevelTest::RunTest(const FString& Parameters)
@@ -183,7 +186,7 @@ bool FRunBuildExitSignTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Of 3"), Exit->GetNextParams().RunLevelCount, 3);
 	TestFalse(TEXT("Does not end the run"), Exit->GetNextParams().bEndsRun);
 	const FString Biome = Exit->GetNextParams().Biome->DisplayName.ToString();
-	const FString Sign = Exit->GetSign()->Text.ToString();
+	const FString Sign = LevelExitTest::GetSignText(*Exit);
 	TestTrue(TEXT("Sign: biome and level number"), Sign.Contains(FString::Printf(TEXT("%s · 2 / 3"), *Biome)));
 	TestTrue(TEXT("Interaction name: biome and level number"),
 		IPlayerInteractive::Execute_GetInteractionName(Exit).ToString().Contains(FString::Printf(TEXT("%s · 2 / 3"), *Biome)));
@@ -210,7 +213,7 @@ bool FRunBuildCompletesTest::RunTest(const FString& Parameters)
 	for (const ALevelExit* Exit : Builder->GetExits())
 	{
 		TestTrue(TEXT("The last level's exits end the run"), Exit->GetNextParams().bEndsRun);
-		TestTrue(TEXT("Their sign says so"), Exit->GetSign()->Text.ToString().Contains(TEXT("RUN COMPLETE")));
+		TestTrue(TEXT("Their sign says so"), LevelExitTest::GetSignText(*Exit).Contains(TEXT("RUN COMPLETE")));
 		TestTrue(TEXT("So does their name"), IPlayerInteractive::Execute_GetInteractionName(Exit).ToString().Contains(TEXT("Run complete")));
 	}
 
@@ -243,7 +246,7 @@ bool FRunBuildEnemyLevelTest::RunTest(const FString& Parameters)
 
 	// A fight spawns its enemies (the boss of a bonus elevator too) at the arena's level.
 	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 2});
+	Wave.Enemies.Add({ATestEnemy::StaticClass(), 2});
 	ALevelArena* Arena = Builder->GetArenas()[0];
 	TestTrue(TEXT("The fight starts"), Arena->StartFight({Wave}));
 	Fixture.Tick(Arena->FirstWaveDelay + 0.5f);
@@ -273,11 +276,11 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 	};
 	auto MakeStyle = [](const int32 WaveCount)
 	{
-		ULevelArenaStyle* Style = NewObject<ULevelArenaStyle>();
-		ULevelEncounter* Encounter = NewObject<ULevelEncounter>(Style);
+		ULevelArenaStyle* Style = LevelParamsTest::MakeStyle<ULevelArenaStyle>();
+		ULevelEncounter* Encounter = LevelParamsTest::MakeEncounter(Style);
 		Encounter->MinWaves = Encounter->MaxWaves = WaveCount;
 		FLevelEncounterEnemy& Enemy = Encounter->Enemies.AddDefaulted_GetRef();
-		Enemy.EnemyClass = AEnemyCharacter::StaticClass();
+		Enemy.EnemyClass = ATestEnemy::StaticClass();
 		Style->Encounter = Encounter;
 		return Style;
 	};

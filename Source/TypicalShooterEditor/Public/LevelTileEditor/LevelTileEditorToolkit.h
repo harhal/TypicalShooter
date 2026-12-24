@@ -7,6 +7,7 @@
 #include "EditorUndoClient.h"
 #include "Toolkits/AssetEditorToolkit.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 
 class FLevelTileEditorScene;
 class IDetailsView;
@@ -17,10 +18,6 @@ struct FLevelTileIssue;
 class TYPICALSHOOTEREDITOR_API FLevelTileEditorToolkit : public FAssetEditorToolkit, public FSelfRegisteringEditorUndoClient
 {
 public:
-	static const FName ViewportTabId;
-	static const FName DetailsTabId;
-	static const FName IssuesTabId;
-
 	FLevelTileEditorToolkit();
 	virtual ~FLevelTileEditorToolkit() override;
 
@@ -38,10 +35,12 @@ public:
 	void Refresh();
 
 	// FAssetEditorToolkit
+	virtual FName GetToolkitFName() const override { return GetLook().Toolkit; }
+	virtual FText GetBaseToolkitName() const override { return GetLook().Title; }
 	virtual void RegisterTabSpawners(const TSharedRef<FTabManager>& InTabManager) override;
 	virtual void UnregisterTabSpawners(const TSharedRef<FTabManager>& InTabManager) override;
 	virtual FString GetWorldCentricTabPrefix() const override { return GetBaseToolkitName().ToString(); }
-	virtual FLinearColor GetWorldCentricTabColorScale() const override { return FLinearColor(0.f, 0.8f, 0.9f, 0.5f); }
+	virtual FLinearColor GetWorldCentricTabColorScale() const override { return ULevelTileEditorSettings::Get().TabColor; }
 
 	// FEditorUndoClient
 	virtual void PostUndo(bool bSuccess) override { Refresh(); }
@@ -58,8 +57,14 @@ protected:
 	virtual TSharedRef<FTabManager::FLayout> MakeLayout() const;
 	/** Adds the editor's own controls after the asset buttons of the toolbar. */
 	virtual void ExtendToolbar(class FToolBarBuilder& Builder) {}
-	/** Name of the layout saved in the editor's ini; change it when the tabs change. */
-	virtual FName GetLayoutName() const = 0;
+	/** Which of the windows in the settings this one is. */
+	virtual ELevelTileEditorWindow GetWindow() const = 0;
+	const FLevelTileEditorWindow& GetLook() const { return LevelTileEditorWindows::Get(GetWindow()); }
+
+	/** Tab with Content, unregistered with the window. */
+	void RegisterTab(FTabManager& InTabManager, ELevelTileEditorTab Tab, const TSharedRef<SWidget>& Content) const;
+	/** Tab alone in its place, Share of the row or column it stands in. */
+	static TSharedRef<FTabManager::FStack> MakeStack(ELevelTileEditorTab Tab, float Share);
 
 	UObject* GetAsset() const { return Asset; }
 

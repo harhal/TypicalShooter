@@ -88,7 +88,21 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
   `ImportHudAssets`, `SourceArt` scripts were removed): never add a committed commandlet / script that creates or rewrites
   assets, never keep a C++ table of what assets "should" contain. A one-off scaffold (copy a map, make similar assets) is
   an uncommitted throwaway. Before removing a C++ default that a blueprint relies on, write the value into the asset.
-- Prefer C++ for systems; Blueprints for content/tuning.
+- **No constant numbers or strings in C++** (no literals in logic, no `constexpr` / `static const` values, no working values as
+  `UPROPERTY` defaults or in constructors, no asset paths): values live in the object's data asset / blueprint, project-wide
+  ones in Project Settings written to `DefaultGame.ini`; sizes, timings, limits, colours, texts, socket and material parameter
+  names included. A missing required value is caught by `IsDataValid`. Only exceptions: neutral 0 / 1 / -1 / empty, numbers of
+  a mathematical formula itself (half, sqrt(3) of a hex), names the engine wants in code (subobjects, native tags, console
+  commands, `UPROPERTY` meta), log / assert messages and validation problems (`PROBLEM_TEXT`, `Content/ProblemText.h`), tests. No code breaks
+  this since 2026-12-23: `CodeStructure.Project.NoConstants` fails on the first constant (its table of known ones stays empty).
+- Level tiles are mutually exclusive: every placement claims its cells in the shared `FLevelCellOccupancy`, no pairwise
+  exclusion checks; mechanisms / puzzle triggers are slot objects and claim none.
+- Small modular files: one responsibility per file pair (~300-400 lines, functions ~40), a minimal header, internals hidden in
+  the `.cpp`, one-way dependencies, testable on its own; one class spread over several `.cpp` files is not modularity.
+  Guarded by `TypicalShooter.CodeStructure.*`; the older violations in `Tests/CodeStructureKnown.h` may only shrink.
+- C++ for systems: shared state, rules, replication. How a particular object (door, trigger, mechanism, cab...) behaves and
+  looks is written in its blueprint through the class's API: server commands that answer whether they worked, pure queries,
+  events on every machine (with `bInstant` for the initial state). Rules a level relies on stay inside the C++ commands.
 - Keep the hex-grid plugin independent of game code (no dependency on `TypicalShooter`).
 
 ## Feature documentation
@@ -98,10 +112,15 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
 - Keep them in sync: when a change alters a feature's behaviour, controls, content setup, tests or open
   tasks, update that feature's doc (status, sections, "Сверено с кодом" date) in the same commit.
   A new feature gets a new doc from the template plus a row in the index.
+- `Docs/Technical/` (in Russian, rules in its `README.md`) holds the technical docs, updated in the same commit as the code:
+  `Algorithms.md` (algorithms used, why, links to articles — open and check a link before adding it), `Patterns.md`
+  (design patterns catalogue and how to choose), `Tools.md` (manual: editor windows, commandlets, console, settings, scripts),
+  `Api.md` (manual: entry points of the systems and their contracts). Check them before inventing something new.
 
 - Art direction (`Docs/ArtDirection.md`, in Russian): low poly styled as retro pixel art, high-contrast colours for
   readability, setting = demons / hell / occultism × cyberpunk / corporate futurism. Check any new visual asset against
-  it (realistic meshes are out; their animations are fine).
+  it (realistic meshes are out; their animations are fine). Grey box placeholders stay minimal (a tint, one or two shapes,
+  an accent colour); ask before building anything more detailed out of primitives.
 
 ## Feature workflow
 
@@ -109,6 +128,11 @@ Features are built on a `feature/<name>` branch in small test-first iterations (
 each, code split into small files/functions), with requirements and an iteration plan kept in the
 feature's doc and updated as they change; finished features are merged into `main`. The project skill
 `.claude/skills/feature-workflow` (`/feature-workflow start|next|status|finish`) describes the steps.
+
+- Design before code: finish the design with the user, ask whether anything is left to decide, and start building only after
+  an explicit go; a written doc is not a go.
+- Choosing and discussing design patterns with the user is part of the planning stage; the decision goes into the feature's
+  doc ("Шаблоны проектирования").
 
 ## Testing (TDD)
 
@@ -368,11 +392,23 @@ feature's doc and updated as they change; finished features are merged into `mai
   `UEnemyLookComponent` + `EnemyLooks::*` (primitive parts, accent colour per type; BP_Enemy's mannequin tinted).
   Content: `BP_Enemy_<Type>`, arena pools, `Lvl_FirstPerson` waves 4-7 (hand-edited; type paths for tests in `Tests/EnemyTypesTestContent.h`).
 
+- **Settings and content values** (doc `Docs/Features/NoConstantsInCode.md`): code holds no values. Project-wide ones are the pages
+  `U*Settings` under Project Settings → Game (list in `Docs/Technical/Tools.md`), neutral in C++, every field written in
+  `DefaultGame.ini` (`CodeStructure.Settings.ValuesInIni`), read by `UX::Get()`; UI texts = a `UENUM` key → `FText` map, distances
+  `HudStyle::Space(EHudSpace)` / `EditorLook::Padding(EEditorSpace)`. Weapons are blueprints in `/Game/Weapons/Blueprints`
+  (`BP_ShotProjectile`, `BP_GrenadeProjectile`, `GA_PrimaryAttack` / `GA_ShotgunAttack` / `GA_ThrowGrenade`, `BP_TargetDummy`), enemies keep
+  their numbers in `BP_Enemy*` (`BP_EnemyHazardZone` = the burning circle), camera limits in `BP_PlayerCameraManager`, lobby objects in
+  `BP_LobbyStation` / `BP_LobbyRunLift`. Doors, triggers, mechanisms, cover, offers, cabs and exits look and behave as their
+  `BP_GreyRoom_*` / `BP_PuzzleTrigger_*` graphs say, through the API of the C++ class. A new enemy, encounter or layout asset is made as a
+  copy of a filled one: an empty one is all zeros. Tests bring their own numbers: `Tests/TestEnemies.h`, `TestShooting.h`,
+  `ReceiverTestParams.h`, `LevelParamsTestDefaults.h`.
+
 - **Level generation** (`Public|Private/LevelGen/`, doc `Docs/Features/LevelGeneration.md`, archived): the stage 1 hex
   tile generator (`ALevelBuilder`, `Lvl_Generated`) was removed; level rooms + the run replace it. Shared pieces left in
   `LevelGen/`: `ALevelExit` (sign, hologram), `FLevelParams` / `FLevelBuildInfo`, `ULevelBiome`, `FLevelGeometry`
-  (cell → world), `LevelSeeds` (`MakeLevelSeed(run seed, level, exit)`, `MakeContainerSeed`), grey box actors
-  (`GreyBox/`: tile / edge = room floors and walls (railings / grates as their place variant), ramp, chamfer, cores, point tiles), `ULevelGenSettings`. Tests
+  (cell → world), `LevelSeeds` (`MakeLevelSeed(run seed, level, exit)`, `MakeContainerSeed`), `ULevelGenSettings`;
+  the grey tiles (`BP_GreyRoom_*`: cores, point tiles, floors, grates, walls, railings, ramps, chamfers, laser props) are put together in
+  their blueprints, code makes no meshes for them. Tests
   `TypicalShooter.LevelGen.*` (exit sign / hologram, seeds, grey box pieces).
 - **Level rooms** (`Public|Private/LevelGen/Rooms/`, doc `Docs/Features/LevelRooms.md`, replaces stage 2 of level
   generation): a level is a plan of **blocks** (rooms of `ELevelRoomKind` + corridor chains) on cells `FLevelCell`
@@ -399,7 +435,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   replicated), `AArenaButtonTrigger` (E), or `ALevelMechanism`s with a soul; they look like
   the arena's decor (`SetTint`, slot objects of the block's set). Mechanisms stand only in slots too
   (`PlaceDoorMechanisms`: doors, cores, tiles; no slot = the bypass stays open).
-  Corridors have slots in chamfer niches (`ALevelGreyChamferNiche`, a `Chamfer` tile variant); walls and floors have none. `AArenaPuzzle` (server, replicated
+  Corridors have slots in chamfer niches (`ALevelChamferNiche`, a `Chamfer` tile variant put together in its blueprint); walls and floors have none. `AArenaPuzzle` (server, replicated
   progress) is active after the arena is cleared; a timer starts with the first counted trigger, a timeout resets all;
   a follow-up fight runs in the arena; the power lamps of what it opens
   (`ULevelPowerLampsComponent`: door, reward point tile, mechanism) show the progress, a counted trigger fires a laser at its lamp. Solved →
@@ -411,7 +447,7 @@ feature's doc and updated as they change; finished features are merged into `mai
   arena), `PlaceGrates` (`Grates`: floors between two blocks); cover is placed by the builder last (see Tile occupancy). Pieces: corridor chamfers (elongated corridors), air walls,
   `Railing`, `Grate`. World actors are C++ grey boxes by default (`ALevelCover` destructible via
   `USimpleDamageReceiverComponent`); railings / grates are Wall / Floor tiles in an `ELevelTileVariant`
-  (`Overlook` / `Grate`, in `FLevelTilePrefabContext`) that the prefab adapts to (grey edge / tile: bars; a grate lets
+  (`Overlook` / `Grate`, in `FLevelTilePrefabContext`) that the prefab adapts to (it shows the parts of the variant's `ULevelTileVariantComponent` group; a grate lets
   Visibility / Camera / Projectile pass).
   Shop: junk items (`FJunk_ItemFragment`, `EJunkKind` Scrap / Sulfur / Gossip, `ULootTable::JunkCount`), prices
   `TArray<FJunkAmount>` (`JunkPrice::PickPayment` = exactly the price, `ShopPrices::Roll`), `ALevelShopOffer`
@@ -530,7 +566,10 @@ feature's doc and updated as they change; finished features are merged into `mai
   cycle, shield, grenade or power rule of the game must be changed there too (tests compare them with real actors). Tests
   `TypicalShooter.BalanceLab.*`.
 
-## Current state (as of 2026-12-22)
+## Current state (as of 2026-12-23)
+
+No constants in code (`Docs/Features/NoConstantsInCode.md`, branch `feature/no-constants-in-code`): all steps are done except trying
+the door API by hand (12d, the user's).
 
 Content generators are gone (`Docs/Features/RemoveGenerators.md`, merged into `main`): every asset is edited by hand, tests
 check rules of the assets, input keys and the items the game hands out come from assets, PIE tests play on `Lvl_TestSandbox`.
@@ -635,8 +674,8 @@ Target level generation rules (`Docs/Features/LevelGenerationRules.md`, agreed 2
 arenas over two layers (mezzanine + ramp), fixed bonus counts (`BonusElevatorCount` 1-2, `RewardRoomCount` 2-3; reward
 rooms also off corridors: the puzzle active at once, its
 follow-up locks the block (`ALevelArena::bOnlyFollowUps`); no slots → destructible wall `ALevelDoor::MakeDestructible`),
-a style for every room (`LevelRoomStyles`, see BiomeSettings). Stage B is merged into `main`: optional multi-cell room cores (`ULevelCoreTile`, grey catalogue
-`LevelGen/GreyBox/LevelGreyCores.h` → `DA_Core_*`), spawn / reward point tiles (waves spawn only from tile spawn points,
+a style for every room (`LevelRoomStyles`, see BiomeSettings). Stage B is merged into `main`: optional multi-cell room cores (`ULevelCoreTile`, grey ones
+`BP_GreyRoom_Core_*` / `DA_Core_*`), spawn / reward point tiles (waves spawn only from tile spawn points,
 rewards and shop offers stand on reward points: the room's event activates the point and it gives its container out, no point = no reward; a boss's reward is given out by the exit tile, which then opens), puzzles fitted to the
 block's slots after the tiles (any tile, cover, core; no slots → destructible wall or no bonus reward), reward
 rarity = sum of steps on the easiest way from the entrance (`LevelRewardRarity`).
@@ -651,7 +690,7 @@ material overrides, height, encounter); no normal rooms, the big arenas' height 
 
 The slums pieces (`Docs/Features/SlumsBiome.md`, archived): their generator, workshop, set and cores were removed
 2026-12-21; left are the 10 prefabs `BP_Slums_*` (`/Game/Levels/Prefabs/Common/Common/Common`) (grey box actors dressed with `PA_UrbanCity`
-meshes via `KitParts`, tag `LevelTheme.Keep` keeps their materials), parents of the run's Slums corridor style
+meshes, tag `LevelTheme.Keep` keeps their materials), parents of the run's Slums corridor style
 prefabs — edited by hand now. Only the used part of the pack is in git (textures downsized to 1K); add new dependencies with
 `SourceArt/PackSubset/` (`pack_closure.py ThirdParty/PA_UrbanCity` → `shrink_textures.py` → `git add --pathspec-from-file`), never the whole pack.
 

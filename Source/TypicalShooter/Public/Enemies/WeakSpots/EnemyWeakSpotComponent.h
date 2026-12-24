@@ -30,16 +30,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weak Spot")
 	EEnemyWeakSpotKind Kind = EEnemyWeakSpotKind::Head;
 
-	/** Damage multiplier; 0 = the kind's default (head x2, core x1.5). */
+	/** Damage multiplier; 0 = the kind's own (UEnemyWeakSpotSettings). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weak Spot", meta = (ClampMin = "0"))
 	float DamageMultiplier = 0.f;
 
-	/** Marker colour (HUD palette) and how long it flashes white after a hit. */
+	/** Marker colour (HUD palette); its size and glow are UEnemyWeakSpotSettings. */
 	UPROPERTY(EditAnywhere, Category = "Weak Spot|Look")
 	EHudColor MarkerColor = EHudColor::Interactive;
-
-	UPROPERTY(EditAnywhere, Category = "Weak Spot|Look", meta = (ClampMin = "0"))
-	float FlashTime = 0.15f;
 
 	/** Played at the hit on every machine; empty for now (sound comes later). */
 	UPROPERTY(EditAnywhere, Category = "Weak Spot|Look")

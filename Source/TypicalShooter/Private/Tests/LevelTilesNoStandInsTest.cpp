@@ -7,7 +7,7 @@
 
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyBox.h"
+#include "LevelGen/Tiles/LevelTilePrefabActor.h"
 #include "ItemsContainer.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelCover.h"
@@ -28,9 +28,9 @@ bool FLevelTilesNoStandInsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	for (TActorIterator<ALevelGreyBox> It(Fixture.World); It; ++It)
+	for (TActorIterator<ALevelTilePrefabActor> It(Fixture.World); It; ++It)
 	{
-		AddError(FString::Printf(TEXT("A grey box without a tile: %s"), *It->GetClass()->GetName()));
+		AddError(FString::Printf(TEXT("A piece without a tile: %s"), *It->GetClass()->GetName()));
 	}
 	TestFalse(TEXT("No cover"), static_cast<bool>(TActorIterator<ALevelCover>(Fixture.World)));
 	TestFalse(TEXT("No exits"), static_cast<bool>(TActorIterator<ALevelExit>(Fixture.World)));

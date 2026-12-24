@@ -23,7 +23,7 @@ namespace LevelRoomsCoverBuiltTest
 
 	ALevelRoomsBuilder* SpawnBuilder(UWorld& World, const ULevelBiome* Biome, const bool bGenerate)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = 7;
 		Builder->bGenerateOnBeginPlay = bGenerate;

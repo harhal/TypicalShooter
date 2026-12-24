@@ -19,7 +19,7 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "StateIndicators/StateIndicatorMapping.h"
 #include "Tests/AutomationCommon.h"
@@ -292,7 +292,7 @@ bool FStateIndicatorsFlowTest::RunTest(const FString& Parameters)
 		{
 			return true;
 		}
-		State->LookAt(*State->MechanismDoor, State->MechanismDoor->GetActorRotation().RotateVector(FVector(-400.f, 0.f, 0.f)), State->MechanismDoor->Size.Y);
+		State->LookAt(*State->MechanismDoor, State->MechanismDoor->GetActorRotation().RotateVector(FVector(-400.f, 0.f, 0.f)), 300.f);
 		return true;
 	}));
 	Screenshot(State, TEXT("StateIndicatorsFlow_Mechanism"));

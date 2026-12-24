@@ -22,9 +22,6 @@ class TYPICALSHOOTER_API UPauseMenuComponent : public UActorComponent
 public:
 	UPauseMenuComponent();
 
-	/** The dialog context's keys while open; consumes them. */
-	static constexpr int32 DialogIMCPriority = 2;
-
 	void Toggle();
 	void Open();
 	void Close();

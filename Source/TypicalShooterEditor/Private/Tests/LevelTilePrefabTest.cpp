@@ -6,8 +6,9 @@
 
 #include "Editor.h"
 #include "Engine/Blueprint.h"
-#include "LevelGen/GreyBox/LevelGreyChamfer.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
+#include "Tests/ChamferTestContent.h"
+#include "Tests/TileTestContent.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -35,10 +36,10 @@ namespace LevelTilePrefabTest
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		ULevelTile* Filtered = NewObject<ULevelTile>();
 		Filtered->Role = ELevelTileRole::Floor;
-		Filtered->Prefab = ALevelGreyTile::StaticClass();
+		Filtered->Prefab = TileTestContent::GetPrefab(ELevelTileRole::Floor);
 		ULevelTile* General = NewObject<ULevelTile>();
 		General->Role = ELevelTileRole::Floor;
-		General->Prefab = ALevelGreyTile::StaticClass();
+		General->Prefab = TileTestContent::GetPrefab(ELevelTileRole::Floor);
 		Set->AddTile(Filtered);
 		Set->AddTile(General);
 		return Set;
@@ -63,18 +64,18 @@ bool FLevelTileEditorCreatePrefabTest::RunTest(const FString& Parameters)
 
 	ULevelTile* Empty = MakeTileAsset(TEXT("DA_Tile_NewFloor"), ELevelTileRole::Floor, nullptr);
 	TestTrue(TEXT("No prefab: the template set's general tile of the role is the parent"),
-		LevelTilePrefabs::GetParentClass(*Empty, Template) == ALevelGreyTile::StaticClass());
+		LevelTilePrefabs::GetParentClass(*Empty, Template) == TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	UBlueprint* Created = LevelTilePrefabs::CreatePrefab(*Empty, Template);
 	if (TestNotNull(TEXT("A blueprint is created"), Created))
 	{
-		TestTrue(TEXT("... a child of the parent"), Created->ParentClass == ALevelGreyTile::StaticClass());
+		TestTrue(TEXT("... a child of the parent"), Created->ParentClass == TileTestContent::GetPrefab(ELevelTileRole::Floor));
 		TestTrue(TEXT("... next to the tile"), FPackageName::GetLongPackagePath(Created->GetPackage()->GetName()) == FPackageName::GetLongPackagePath(Empty->GetPackage()->GetName()));
 		TestTrue(TEXT("... named after it"), Created->GetName().StartsWith(TEXT("BP_Tile_NewFloor")));
 		TestTrue(TEXT("The tile takes it as its prefab"), Created->GeneratedClass && Empty->Prefab.Get() == Created->GeneratedClass);
 	}
 
-	ULevelTile* Existing = MakeTileAsset(TEXT("DA_Tile_MyFloor"), ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
-	TestTrue(TEXT("A prefab already set is the parent"), LevelTilePrefabs::GetParentClass(*Existing, Template) == ALevelGreyTile::StaticClass());
+	ULevelTile* Existing = MakeTileAsset(TEXT("DA_Tile_MyFloor"), ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	TestTrue(TEXT("A prefab already set is the parent"), LevelTilePrefabs::GetParentClass(*Existing, Template) == TileTestContent::GetPrefab(ELevelTileRole::Floor));
 
 	ULevelTile* Wall = MakeTileAsset(TEXT("DA_Tile_NoTemplate"), ELevelTileRole::Wall, nullptr);
 	TestNull(TEXT("No prefab and no template of the role: no parent"), LevelTilePrefabs::GetParentClass(*Wall, Template));
@@ -92,11 +93,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorContextTest, "TypicalShooter.Le
 bool FLevelTileEditorContextTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilePrefabTest;
-	ULevelTile* Tile = MakeTileAsset(TEXT("DA_Tile_Context"), ELevelTileRole::Chamfer, ALevelGreyChamfer::StaticClass());
+	ULevelTile* Tile = MakeTileAsset(TEXT("DA_Tile_Context"), ELevelTileRole::Chamfer, ChamferTestContent::GetPlain());
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Tile);
 	IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Tile, false);
-	if (!TestTrue(TEXT("The tile editor is open"), Instance && Instance->GetEditorName() == FLevelTileAssetEditor::ToolkitName))
+	if (!TestTrue(TEXT("The tile editor is open"), Instance && Instance->GetEditorName() == LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit))
 	{
 		Discard(Tile);
 		return false;

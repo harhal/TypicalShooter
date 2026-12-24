@@ -93,7 +93,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text")
 	FText DisplayName;
 
-	/** Placeholders: {Power}, {Capacity}, {RefillTime}, {RequiredPower}, {Magazine}, {ReloadTime}, {Level}, {Rarity}.
+	/** Placeholders: {Power}, {Capacity}, {RefillTime}, {RequiredPower}, {MagazineSize}, {ReloadTime}, {Level}, {Rarity}.
 	 *  Description lines of the picked modifiers follow on separate lines. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text", meta = (MultiLine = true))
 	FText DescriptionFormat;
@@ -109,4 +109,9 @@ public:
 	/** Copied into every generated item as is (don't put an info fragment here: it is generated). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item", meta = (ExcludeBaseStruct))
 	TArray<TInstancedStruct<FItemFragment>> FixedFragments;
+
+#if WITH_EDITOR
+	/** A receiver without the numbers its type works with is an error. */
+	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
+#endif
 };

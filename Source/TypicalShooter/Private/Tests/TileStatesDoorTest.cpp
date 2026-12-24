@@ -5,9 +5,9 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelDoorTestContent.h"
 #include "ShootingTestFixture.h"
 #include "GameFramework/DefaultPawn.h"
-#include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 #include "TileStatesTestActors.h"
@@ -16,11 +16,7 @@ namespace TileStatesDoorTest
 {
 	ALevelDoor* SpawnDoor(UWorld& World, const ELevelDoorState Role, const float Y)
 	{
-		const FTransform Transform(FVector(0.f, Y, 0.f));
-		ALevelDoor* Door = World.SpawnActorDeferred<ALevelDoor>(ALevelDoor::StaticClass(), Transform);
-		Door->SetState(Role);
-		Door->FinishSpawning(Transform);
-		return Door;
+		return LevelDoorTest::Spawn(World, Role, FTransform(FVector(0.f, Y, 0.f)));
 	}
 
 	bool Shows(const ALevelDoor& Door, const EStateIndicator State)

@@ -63,7 +63,7 @@ class TYPICALSHOOTER_API UClipBlendAnimInstance : public UAnimInstance
 
 public:
 	/** See FClipBlend::Play. */
-	void PlayClip(UAnimSequenceBase* Clip, bool bLoop = true, float Rate = 1.f, float BlendTime = 0.2f);
+	void PlayClip(UAnimSequenceBase* Clip, bool bLoop, float Rate, float BlendTime);
 
 	const FClipBlend& GetBlend() const { return Blend; }
 

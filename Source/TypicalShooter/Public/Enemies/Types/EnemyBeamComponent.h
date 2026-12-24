@@ -9,7 +9,6 @@
 #include "UI/Style/HudStyleSettings.h"
 #include "EnemyBeamComponent.generated.h"
 
-class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 
 UCLASS(ClassGroup = (Enemies), meta = (BlueprintSpawnableComponent))
@@ -26,10 +25,10 @@ public:
 
 	/** Where the beam starts, relative to the owner. */
 	UPROPERTY(EditAnywhere, Category = "Beam")
-	FVector StartOffset = FVector(0.f, 0.f, 60.f);
+	FVector StartOffset = FVector::ZeroVector;
 
 	UPROPERTY(EditAnywhere, Category = "Beam", meta = (ClampMin = "0.5", Units = "cm"))
-	float Width = 4.f;
+	float Width = 1.f;
 
 	UPROPERTY(EditAnywhere, Category = "Beam")
 	EHudColor Color = EHudColor::Danger;
@@ -50,7 +49,4 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> Beam;
-
-	UPROPERTY(Transient)
-	TObjectPtr<UMaterialInstanceDynamic> BeamMaterial;
 };

@@ -14,7 +14,7 @@ namespace LevelTilesCoreValidationTest
 {
 	FLevelRoomGeometry MakeGeometry()
 	{
-		FLevelRoomGeometry Geometry;
+		FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 		Geometry.TileSize = 800.f;
 		Geometry.LayerHeight = 600.f;
 		return Geometry;

@@ -1,29 +1,18 @@
 #include "SLevelTileSetList.h"
 
+#include "EditorLook/EditorLook.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Styling/AppStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Widgets/Views/SHeaderRow.h"
 
-#define LOCTEXT_NAMESPACE "LevelTileEditor"
-
 namespace LevelTileSetListPrivate
 {
-	const FName RoleColumn(TEXT("Role"));
-	const FName NameColumn(TEXT("Name"));
-	const FName WeightColumn(TEXT("Weight"));
-	const FName ProbabilityColumn(TEXT("Probability"));
-	const FName FiltersColumn(TEXT("Filters"));
-	const FName IssuesColumn(TEXT("Issues"));
-
-	FText DescribeFilters(const ULevelTile& Tile)
-	{
-		TArray<FString> Parts;
-		return Parts.IsEmpty() ? LOCTEXT("General", "general") : FText::FromString(FString::Join(Parts, TEXT(", ")));
-	}
+	FName GetColumnId(const ELevelTileEditorColumn Column) { return LevelTileEditorWindows::GetId(Column); }
 
 	/** The brush of the worst issue a tile has without measuring its prefab; none = fine. */
 	const FSlateBrush* GetIssueBrush(const ULevelTile& Tile)
@@ -31,9 +20,9 @@ namespace LevelTileSetListPrivate
 		const TArray<FLevelTileIssue> Issues = LevelTileValidation::Check(Tile, nullptr, FLevelRoomGeometry::FromSettings());
 		if (Issues.ContainsByPredicate([](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Error; }))
 		{
-			return FAppStyle::GetBrush("Icons.Error");
+			return EditorLook::GetBrush(EEditorIcon::Error);
 		}
-		return Issues.IsEmpty() ? FAppStyle::GetNoBrush() : FAppStyle::GetBrush("Icons.Warning");
+		return Issues.IsEmpty() ? FAppStyle::GetNoBrush() : EditorLook::GetBrush(EEditorIcon::Warning);
 	}
 
 	class STileRow : public SMultiColumnTableRow<TSharedPtr<SLevelTileSetList::FTileRow>>
@@ -45,7 +34,7 @@ namespace LevelTileSetListPrivate
 		void Construct(const FArguments& InArgs, const TSharedRef<STableViewBase>& Owner, TSharedPtr<SLevelTileSetList::FTileRow> InRow)
 		{
 			Row = InRow;
-			SMultiColumnTableRow::Construct(FSuperRowType::FArguments().Padding(FMargin(2.f, 1.f)), Owner);
+			SMultiColumnTableRow::Construct(FSuperRowType::FArguments().Padding(EditorLook::Padding(EEditorSpace::Tiny)), Owner);
 		}
 
 		virtual TSharedRef<SWidget> GenerateWidgetForColumn(const FName& Column) override
@@ -55,30 +44,26 @@ namespace LevelTileSetListPrivate
 			{
 				return SNullWidget::NullWidget;
 			}
-			if (Column == IssuesColumn)
+			if (Column == GetColumnId(ELevelTileEditorColumn::Issues))
 			{
 				return SNew(SImage).Image(GetIssueBrush(*Shown));
 			}
 			FText Text;
-			if (Column == RoleColumn)
+			if (Column == GetColumnId(ELevelTileEditorColumn::Role))
 			{
 				Text = StaticEnum<ELevelTileRole>()->GetDisplayNameTextByValue(static_cast<int64>(Row->Role));
 			}
-			else if (Column == NameColumn)
+			else if (Column == GetColumnId(ELevelTileEditorColumn::Name))
 			{
 				Text = FText::FromString(Shown->GetName());
 			}
-			else if (Column == WeightColumn)
+			else if (Column == GetColumnId(ELevelTileEditorColumn::Weight))
 			{
 				Text = FText::AsNumber(Row->Weight);
 			}
-			else if (Column == ProbabilityColumn)
-			{
-				Text = FText::AsPercent(Row->Probability);
-			}
 			else
 			{
-				Text = DescribeFilters(*Shown);
+				Text = FText::AsPercent(Row->Probability);
 			}
 			return SNew(STextBlock).Text(Text);
 		}
@@ -86,6 +71,19 @@ namespace LevelTileSetListPrivate
 	private:
 		TSharedPtr<SLevelTileSetList::FTileRow> Row;
 	};
+
+	TSharedRef<SHeaderRow> MakeHeader()
+	{
+		const TSharedRef<SHeaderRow> Header = SNew(SHeaderRow);
+		for (const TPair<ELevelTileEditorColumn, FLevelTileEditorColumn>& Column : ULevelTileEditorSettings::Get().Columns)
+		{
+			SHeaderRow::FColumn::FArguments Arguments = SHeaderRow::Column(GetColumnId(Column.Key)).DefaultLabel(Column.Value.Title);
+			// The icons of the issues need no more room in a wider window.
+			Column.Key == ELevelTileEditorColumn::Issues ? Arguments.FixedWidth(Column.Value.Width) : Arguments.FillWidth(Column.Value.Width);
+			Header->AddColumn(Arguments);
+		}
+		return Header;
+	}
 }
 
 void SLevelTileSetList::Construct(const FArguments& InArgs)
@@ -113,13 +111,7 @@ void SLevelTileSetList::Construct(const FArguments& InArgs)
 				OnOpened.ExecuteIfBound(Row->Tile.Get());
 			}
 		})
-		.HeaderRow(SNew(SHeaderRow)
-			+ SHeaderRow::Column(IssuesColumn).DefaultLabel(FText::GetEmpty()).FixedWidth(24.f)
-			+ SHeaderRow::Column(RoleColumn).DefaultLabel(LOCTEXT("Role", "Role")).FillWidth(0.8f)
-			+ SHeaderRow::Column(NameColumn).DefaultLabel(LOCTEXT("Name", "Tile")).FillWidth(1.4f)
-			+ SHeaderRow::Column(WeightColumn).DefaultLabel(LOCTEXT("Weight", "Weight")).FillWidth(0.5f)
-			+ SHeaderRow::Column(ProbabilityColumn).DefaultLabel(LOCTEXT("Probability", "Chance")).FillWidth(0.6f)
-			+ SHeaderRow::Column(FiltersColumn).DefaultLabel(LOCTEXT("Filters", "Filters")).FillWidth(1.f))
+		.HeaderRow(MakeHeader())
 	];
 }
 
@@ -180,5 +172,3 @@ TSharedRef<ITableRow> SLevelTileSetList::MakeRow(FRow Row, const TSharedRef<STab
 {
 	return SNew(LevelTileSetListPrivate::STileRow, Owner, Row);
 }
-
-#undef LOCTEXT_NAMESPACE

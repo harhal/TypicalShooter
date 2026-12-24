@@ -33,12 +33,12 @@ bool FLevelTilesSlotObjectsTest::RunTest(const FString& Parameters)
 	TestNull(TEXT("Weight 0 is never picked"), LevelSlotObjects::Pick(*Set, ELevelSlotKind::Target, 1));
 	TestFalse(TEXT("None of that kind"), LevelSlotObjects::HasObject(*Set, ELevelSlotKind::Mechanism));
 
-	const FLevelRoomGeometry Geometry;
+	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	ShootingTest::FWorldFixture Fixture(true);
 	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 	{
 		const FString Name = LevelSlotObjects::GetKindName(Kind);
-		const ULevelSlotObject* Wrong = LevelBiomeTest::MakeSlotObject(Kind, ALevelGreySpawnHatch::StaticClass());
+		const ULevelSlotObject* Wrong = LevelBiomeTest::MakeSlotObject(Kind, ALevelTileTestSpawnHatch::StaticClass());
 		TestTrue(Name + TEXT(": another actor's prefab is an error"), LevelSlotObjects::CheckInWorld(*Fixture.World, *Wrong, Geometry).ContainsByPredicate(
 			[](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Error && Issue.Message.Contains(TEXT("must be a")); }));
 		for (const FLevelTileIssue& Issue : LevelSlotObjects::CheckInWorld(*Fixture.World, *LevelBiomeTest::MakeSlotObject(Kind), Geometry))

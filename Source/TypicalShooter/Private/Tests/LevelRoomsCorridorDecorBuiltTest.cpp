@@ -8,22 +8,22 @@
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelBiomeTestFixture.h"
+#include "ChamferTestContent.h"
 
 namespace LevelRoomsCorridorDecorBuiltTest
 {
 	/** Grey chamfer tiles; niches are no longer spawned as separate props. */
 	ULevelBiome* MakeBiome()
 	{
-		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ALevelGreyChamfer::StaticClass())}}));
+		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}}));
 	}
 
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome* Biome)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = 7;
 		Builder->bGenerateOnBeginPlay = true;
@@ -31,11 +31,10 @@ namespace LevelRoomsCorridorDecorBuiltTest
 		return Builder;
 	}
 
-	template <typename T>
-	int32 Count(UWorld& World)
+	int32 Count(UWorld& World, UClass* Class)
 	{
 		int32 Result = 0;
-		for (TActorIterator<T> It(&World); It; ++It)
+		for (TActorIterator<AActor> It(&World, Class); It; ++It)
 		{
 			Result += IsValid(*It) ? 1 : 0;
 		}
@@ -54,7 +53,7 @@ bool FLevelRoomsCorridorDecorBuiltTest::RunTest(const FString& Parameters)
 	ALevelRoomsBuilder* Builder = Build(World, Biome);
 	const TArray<FLevelRoomPiece> Pieces = LevelRoomPieces::Collect(Builder->GetLayout());
 	const int32 Chamfers = Pieces.FilterByPredicate([](const FLevelRoomPiece& Piece) { return Piece.Kind == ELevelRoomPieceKind::Chamfer; }).Num();
-	TestEqual(TEXT("Chamfer tiles directly form each cut corner"), Count<ALevelGreyChamfer>(World), Chamfers);
+	TestEqual(TEXT("Chamfer tiles directly form each cut corner"), Count(World, ChamferTestContent::GetPlain()), Chamfers);
 	return true;
 }
 

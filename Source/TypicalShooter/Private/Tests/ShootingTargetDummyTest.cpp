@@ -11,6 +11,7 @@
 #include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/TargetDummy.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestShooting.h"
 
 namespace ShootingTargetDummyTest
 {
@@ -34,7 +35,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTargetDummyDamageTest, "TypicalShooter.Shootin
 bool FTargetDummyDamageTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
-	ATargetDummy* Dummy = F.World->SpawnActor<ATargetDummy>();
+	ATargetDummy* Dummy = F.World->SpawnActor<ATestDummy>();
 
 	TestEqual(TEXT("Starts at MaxHealth"), Dummy->GetHealth(), 100.f);
 	TestEqual(TEXT("Label shows full health"), ShootingTargetDummyTest::Label(Dummy), FString(TEXT("100 / 100")));
@@ -51,7 +52,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTargetDummyRefillTest, "TypicalShooter.Shootin
 bool FTargetDummyRefillTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
-	ATargetDummy* Dummy = F.World->SpawnActor<ATargetDummy>();
+	ATargetDummy* Dummy = F.World->SpawnActor<ATestDummy>();
 
 	ShootingTargetDummyTest::Hit(Dummy, 150.f);
 	TestEqual(TEXT("Depletion counted"), Dummy->GetDefeats(), 1);

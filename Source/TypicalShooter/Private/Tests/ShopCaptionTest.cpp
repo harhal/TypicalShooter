@@ -7,11 +7,12 @@
 
 #include "InventoryComponent.h"
 #include "ShootingTestFixture.h"
+#include "TileTestContent.h"
 #include "ItemsContainer.h"
 #include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
 #include "Shop/JunkPrice.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "UI/ItemsContainer/ItemsContainer_Presenter.h"
 #include "UI/Slate/ContainerCaption.h"
 #include "UI/Slate/InventoryGrid.h"
@@ -42,7 +43,7 @@ namespace ShopCaptionTest
 	ALevelShopOffer* SpawnOffer(UWorld& World, const TArray<FJunkAmount>& Price)
 	{
 		const FTransform Transform(FVector::ZeroVector);
-		ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(ALevelShopOffer::StaticClass(), Transform);
+		ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetPrefab(ELevelTileRole::ShopOffer), Transform);
 		Offer->SetOffer(GameItems::MakeSoul(), Price);
 		Offer->FinishSpawning(Transform);
 		return Offer;

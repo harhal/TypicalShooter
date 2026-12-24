@@ -11,7 +11,7 @@ namespace InteractionCandidates
 		/** Camera forward direction (normalized inside). */
 		FVector ViewDirection = FVector::ForwardVector;
 		/** Interaction range: distances are normalized by it. */
-		float Range = 100.f;
+		float Range = 1.f;
 		float DistanceWeight = 1.f;
 		float AngleWeight = 1.f;
 	};

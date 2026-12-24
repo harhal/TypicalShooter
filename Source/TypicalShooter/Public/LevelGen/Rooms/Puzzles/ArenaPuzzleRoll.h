@@ -54,24 +54,21 @@ struct TYPICALSHOOTER_API FArenaPuzzleRollParams
 
 	/** Triggers of an "all ..." puzzle. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 1))
-	int32 MinTriggers = 2;
+	int32 MinTriggers = 1;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 1))
-	int32 MaxTriggers = 4;
+	int32 MaxTriggers = 1;
 
 	/** Mechanisms of a PowerMechanisms puzzle. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 1))
 	int32 MinMechanisms = 1;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 1))
-	int32 MaxMechanisms = 3;
+	int32 MaxMechanisms = 1;
 
 	/** A timed puzzle's time limit = this x its trigger count. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 0, Units = "s"))
-	float TimePerTrigger = 6.f;
-
-	/** Defaults: simple puzzles more often, wave 0.3, boss 0.1 (reward room 0.15, never for an elevator). */
-	FArenaPuzzleRollParams();
+	float TimePerTrigger = 0.f;
 
 	const FArenaPuzzleChances& GetChances(ELevelRewardKind Reward) const;
 };

@@ -7,9 +7,6 @@
 
 namespace BalanceEncounterPrivate
 {
-	constexpr int32 NumFights = 200;
-	constexpr int32 Seed = 1;
-
 	TArray<FBalanceEnemy> ResolveWave(const FEnemyWave& Wave, const int32 Level)
 	{
 		TArray<FBalanceEnemy> Enemies;
@@ -48,7 +45,9 @@ FBalanceEncounterResult BalanceEncounters::Run(const TConstArrayView<TArray<FBal
 	const FBalanceSetupStats& Setup, const FBalanceEncounterParams& Params)
 {
 	using namespace BalanceEncounterPrivate;
-	FRandomStream Random(Seed);
+	const UBalanceLabSettings& Settings = UBalanceLabSettings::Get();
+	const int32 NumFights = Settings.NumFights;
+	FRandomStream Random(Settings.Seed);
 	FBalanceEncounterResult Result;
 	TArray<float> Damages;
 	double DamageSum = 0.0;
@@ -79,6 +78,6 @@ FBalanceEncounterResult BalanceEncounters::Run(const TConstArrayView<TArray<FBal
 	Result.ClearedShare /= NumFights;
 	Result.WinShare /= NumFights;
 	Damages.Sort();
-	Result.DamageWorst10Percent = Damages[NumFights * 9 / 10];
+	Result.DamageWorstTail = Damages[FMath::Min(UBalanceLabSettings::GetIndexAt(NumFights, 1.f - Settings.TailShare) + 1, NumFights - 1)];
 	return Result;
 }

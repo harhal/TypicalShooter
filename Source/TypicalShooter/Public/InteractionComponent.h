@@ -101,7 +101,7 @@ public:
 
 	/** Overlap sphere radius; also normalizes the distance part of the candidate score. */
 	UPROPERTY(EditAnywhere, Category = "Interaction")
-	float TraceDistance = 100.0f;
+	float TraceDistance = 0.f;
 
 	/** Weight of camera distance / TraceDistance in the candidate score (lower score = earlier in the list). */
 	UPROPERTY(EditAnywhere, Category = "Interaction")

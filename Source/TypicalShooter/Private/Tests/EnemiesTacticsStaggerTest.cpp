@@ -13,6 +13,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTacticsStaggerTest
 {
@@ -83,7 +84,7 @@ bool FEnemiesStaggerEnemyTest::RunTest(const FString& Parameters)
 	const auto Step = [&]()
 	{
 		Controller->UpdateTarget();
-		Controller->UpdatePosition(FEnemyStandSettings());
+		Controller->UpdatePosition(TestEnemies::StandSettings());
 		Controller->UpdateFire();
 		F.Tick(1.f / 60.f);
 	};

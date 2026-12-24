@@ -370,12 +370,12 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `Destructible`, `Button`, `Mechanism`), `Prefab`}; набор держит их в `ULevelTileSet::SlotObjects` {объект, вес},
   `LevelSlotObjects::Pick / HasObject / CheckInWorld`. Строитель берёт их через `PickSlotObject`. Нужны наборам арен и
   коридоров (`CheckStyle`). Слот в префабе — `ULevelSlotComponent` (бывший `ULevelTriggerSlotComponent`). Ассеты `DA_Slot_*`.
-- **Механизмы в слотах** (R19). Слоты есть в самом классе `ALevelDoor` (механизм с каждой стороны) и на серых ядрах арен
+- **Механизмы в слотах** (R19). Слоты есть в `BP_GreyRoom_Door` (механизм с каждой стороны) и на серых ядрах арен
   (места механизмов на полу). Механизм обхода: `PlaceDoorMechanisms` — слот двери со стороны
   игрока, нет слота — обход остаётся открытым (TileStates R31). Механизмы головоломки: общий план слотов (`PlanPuzzleSlots`, `ArenaPuzzleFit` может
   сменить вид или число), затем `PlacePuzzleMechanisms`; места — `MechanismPlaces`. В аренах без слотов улучшенная
   награда и бонусный лифт приходят после зачистки (TileStates R31).
-- **Ниша скоса** (R20, `ALevelGreyChamferNiche`, `DA_Tile_ChamferNiche` / `DA_Tile_Slums_ChamferNiche`): проём 160 см с полкой
+- **Ниша скоса** (R20, `ALevelChamferNiche`, части — в блюпринтах, `DA_Tile_ChamferNiche` / `DA_Tile_Slums_ChamferNiche`): проём 160 см с полкой
   на 40 см, один слот на любой вид триггера и механизм. Размер проёма не зависит от растяжения скоса, глубина подходит и
   самому короткому. Над лестницей скос сплошной, слоты клеток лестниц не используются. Частоту ниш задаёт вес в наборе.
 - **Награды** (`LevelGen/LevelReward.h`): `FLevelRewardSettings` (таблица, уровень, редкость, сид, имя),

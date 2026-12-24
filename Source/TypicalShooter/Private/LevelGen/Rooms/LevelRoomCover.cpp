@@ -9,8 +9,6 @@
 
 namespace LevelRoomCoverImpl
 {
-	constexpr int32 FaceCount = 6;
-
 	/** Door cells, rewards and mechanisms. */
 	TSet<FLevelCell> GetForbidden(const FLevelRoomLayout& Layout)
 	{
@@ -52,7 +50,7 @@ namespace LevelRoomCoverImpl
 	bool IsOpenCorner(const FLevelRoomLayout& Layout, const int32 Arena, const FLevelCell& Cell, const int32 Corner)
 	{
 		return Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Corner))) == Arena
-			&& Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex((Corner + 1) % FaceCount))) == Arena;
+			&& Layout.GetBlockAt(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(HexFaces::Wrap(Corner + 1)))) == Arena;
 	}
 
 	/**
@@ -72,13 +70,13 @@ namespace LevelRoomCoverImpl
 				continue;
 			}
 			Spots.Add({Cells[Index], ELevelCellDir::Right, ELevelCoverKind::Pillar});
-			for (int32 Corner = 0; Corner < FaceCount; ++Corner)
+			for (int32 Corner = 0; Corner < HexFaces::Num; ++Corner)
 			{
 				if (bCorners && IsOpenCorner(Layout, Arena, Cells[Index], Corner))
 				{
 					Spots.Add({Cells[Index], LevelCells::FromIndex(Corner), ELevelCoverKind::Corner});
 				}
-				if (bSlabs && Corner < FaceCount / 2)
+				if (bSlabs && Corner < HexFaces::Half)
 				{
 					Spots.Add({Cells[Index], LevelCells::FromIndex(Corner), ELevelCoverKind::Full});
 				}
@@ -273,7 +271,7 @@ namespace LevelRooms
 		{
 			return;
 		}
-		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomCover"));
+		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomCover);
 		const TSet<FLevelCell> Forbidden = LevelRoomCoverImpl::GetForbidden(Layout);
 		for (int32 Block = 0; Block < Layout.Blocks.Num(); ++Block)
 		{
@@ -296,25 +294,33 @@ namespace LevelRooms
 		{
 			return {};
 		}
-		TArray<int32> Corners = Spot.IsCorner() ? TArray<int32>{(Dir + 5) % 6, (Dir + 1) % 6} : TArray<int32>{Dir % 3, Dir % 3 + 3};
+		TArray<int32> Corners = Spot.IsCorner() ? TArray<int32>{HexFaces::Wrap(Dir - 1), HexFaces::Wrap(Dir + 1)}
+			: TArray<int32>{Dir % HexFaces::Half, Dir % HexFaces::Half + HexFaces::Half};
 		Corners.Sort();
 		return Corners;
 	}
 
+	ELevelCellDir GetSlabFace(const FLevelCoverSpot& Spot)
+	{
+		// Corner Dir lies half a step past face Dir: the quarter turn ends on the last face before the opposite one.
+		return LevelCells::Turn(Spot.Dir, HexFaces::Half - 1);
+	}
+
 	int32 GetCoverSideCount(const FLevelCoverSpot& Spot)
 	{
-		return Spot.IsPillar() ? 1 : 2;
+		// Walls to as many corners as parts; without walls the cell stays whole.
+		return FMath::Max(1, GetCoverWallCorners(Spot).Num());
 	}
 
 	int32 GetCoverSide(const FLevelCoverSpot& Spot, const int32 Face)
 	{
 		const TArray<int32> Walls = GetCoverWallCorners(Spot);
-		if (Walls.Num() != 2)
+		if (Walls.IsEmpty())
 		{
 			return 0;
 		}
 		// Face F lies between corners F - 1 and F: on side 1 when both are on the walk from the first wall to the second.
-		const int32 Corner = ((Face - 1) % 6 + 6) % 6;
+		const int32 Corner = HexFaces::Wrap(Face - 1);
 		return Corner >= Walls[0] && Corner < Walls[1] ? 1 : 0;
 	}
 
@@ -355,12 +361,12 @@ namespace LevelRooms
 		while (!Open.IsEmpty())
 		{
 			const FPart Part = Open.Pop();
-			for (int32 Face = 0; Face < LevelRoomCoverImpl::FaceCount; ++Face)
+			for (int32 Face = 0; Face < HexFaces::Num; ++Face)
 			{
 				const FLevelCell Next = LevelCells::GetNeighbor(Part.Key, LevelCells::FromIndex(Face));
 				if (SideOf(Part.Key, Face) == Part.Value && Layout.GetBlockAt(Next) == Arena && !Blocked.Contains(Next))
 				{
-					Visit(FPart(Next, SideOf(Next, (Face + 3) % 6)));
+					Visit(FPart(Next, SideOf(Next, HexFaces::Wrap(Face + HexFaces::Half))));
 				}
 			}
 			// Up or down a two layer arena's ramp (LevelGenerationRules A5); no cover on either end.

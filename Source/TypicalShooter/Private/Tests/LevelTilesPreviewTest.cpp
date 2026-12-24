@@ -5,10 +5,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
+#include "ChamferTestContent.h"
 #include "Components/LineBatchComponent.h"
-#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
-#include "LevelGen/GreyBox/LevelGreyChamfer.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "LevelTileTestActors.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -75,11 +75,11 @@ bool FLevelTilesTilePreviewTest::RunTest(const FString& Parameters)
 	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
 	const FTransform Origin(FRotator(0.0, 90.0, 0.0), FVector(1000.0, -500.0, 200.0));
 	ALevelTilePreview* Preview = Fixture.World->SpawnActor<ALevelTilePreview>(ALevelTilePreview::StaticClass(), Origin);
-	Preview->Tile = MakeTile(ELevelTileRole::Chamfer, ALevelGreyChamfer::StaticClass());
+	Preview->Tile = MakeTile(ELevelTileRole::Chamfer, ChamferTestContent::GetPlain());
 	Preview->Rebuild();
 
 	const AActor* Shown = Preview->GetPrefabActor();
-	TestTrue(TEXT("The prefab is shown"), Shown && Shown->IsA<ALevelGreyChamfer>());
+	TestTrue(TEXT("The prefab is shown"), Shown && Shown->IsA(ChamferTestContent::GetPlain()));
 	FLevelRoomPiece Chamfer;
 	Chamfer.Kind = ELevelRoomPieceKind::Chamfer;
 	Chamfer.Dir = ELevelCellDir::Right;
@@ -104,14 +104,14 @@ bool FLevelTilesTilePreviewTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The lines stay while the world ticks (no lifetime)"), GetLines(*Preview).Num(), LineCount);
 	TestTrue(TEXT("... drawn thick enough to see"), GetLines(*Preview).ContainsByPredicate([](const FBatchedLine& Line) { return Line.Thickness > 0.f; }));
 
-	Preview->Tile = MakeTile(ELevelTileRole::Floor, ALevelGreyChamfer::StaticClass());
+	Preview->Tile = MakeTile(ELevelTileRole::Floor, ChamferTestContent::GetPlain());
 	Preview->Rebuild();
 	TestFalse(TEXT("A chamfer as a floor has issues"), Preview->Issues.IsEmpty());
 	TestTrue(TEXT("... and a red envelope"), HasColor(*Preview, FLinearColor::Red));
 	TestFalse(TEXT("... not a green one"), HasColor(*Preview, FLinearColor::Green));
 
 	// Points come from the prefab's class, as the builder reads them (LevelGenerationRules B4).
-	Preview->Tile = MakeTile(ELevelTileRole::RewardPoint, ALevelGreyRewardPodium::StaticClass());
+	Preview->Tile = MakeTile(ELevelTileRole::RewardPoint, ALevelTileTestRewardPodium::StaticClass());
 	Preview->Rebuild();
 	for (const FString& Issue : Preview->Issues)
 	{
@@ -126,9 +126,9 @@ bool FLevelTilesTilePreviewVariantsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesPreviewTest;
 	ShootingTest::FWorldFixture Fixture;
-	ULevelTile* First = MakeTile(ELevelTileRole::Wall, ALevelGreyTile::StaticClass());
-	ULevelTile* Floor = MakeTile(ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
-	ULevelTile* Second = MakeTile(ELevelTileRole::Wall, ALevelGreyTile::StaticClass());
+	ULevelTile* First = MakeTile(ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	ULevelTile* Floor = MakeTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	ULevelTile* Second = MakeTile(ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
 	Set->AddTile(First);
 	Set->AddTile(Floor);

@@ -32,6 +32,9 @@ namespace LevelRooms
 	 */
 	TYPICALSHOOTER_API TArray<int32> GetCoverWallCorners(const FLevelCoverSpot& Spot);
 
+	/** The face the slab of Spot turns its flat side to: a quarter turn from its corner. */
+	TYPICALSHOOTER_API ELevelCellDir GetSlabFace(const FLevelCoverSpot& Spot);
+
 	/** How many parts the walls of Spot cut its cell into: 2 for a slab or a corner, 1 for a pillar. */
 	TYPICALSHOOTER_API int32 GetCoverSideCount(const FLevelCoverSpot& Spot);
 

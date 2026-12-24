@@ -18,6 +18,7 @@ AItemsContainer::AItemsContainer(const FObjectInitializer& ObjectInitializer) :
 	PrimaryActorTick.bCanEverTick = false;
 	
 	SphereCollision = ObjectInitializer.CreateDefaultSubobject<USphereComponent>(this, TEXT("SphereCollision"));
+	SetRootComponent(SphereCollision);
 	SphereCollision->SetCollisionObjectType(ECC_GameTraceChannel2);
 	SphereCollision->SetCollisionResponseToAllChannels(ECR_Ignore);
 	SphereCollision->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Overlap);

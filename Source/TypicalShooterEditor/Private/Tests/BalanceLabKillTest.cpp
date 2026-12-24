@@ -12,6 +12,7 @@
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace BalanceLabKillTest
 {
@@ -66,7 +67,7 @@ bool FBalanceLabKillRealEnemiesTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabKillTest;
 	const FBalanceWeapon Rifle = Weapon(10.f);
-	for (UClass* Class : { AEnemyCharacter::StaticClass(), AEnemyCyberDog::StaticClass(), AEnemyImpDrone::StaticClass() })
+	for (UClass* Class : { ATestEnemy::StaticClass(), ATestEnemyCyberDog::StaticClass(), ATestEnemyImpDrone::StaticClass() })
 	{
 		for (const int32 Level : { 1, 37 })
 		{
@@ -123,14 +124,14 @@ bool FBalanceLabKillCritsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("No crits: the average is the same"), Never.Average, 6.f);
 	const FBalanceShotsToKill Always = Shots(100.f);
 	TestEqual(TEXT("Always crits (x1.5): 4 shots on average"), Always.Average, 4.f);
-	TestEqual(TEXT("... and in the worst case"), Always.Worst10Percent, 4);
+	TestEqual(TEXT("... and in the worst case"), Always.WorstTail, 4);
 	TestEqual(TEXT("... the crit-free number stays"), Always.WithoutCrits, 6);
 
 	// 60 health, 10 or 15 a hit at 50 %: 4 shots need four crits (1/16), 5 need two or more of five (26/32).
 	const FBalanceShotsToKill Half = Shots(50.f);
 	const float Exact = 4.f / 16.f + 5.f * (26.f / 32.f - 1.f / 16.f) + 6.f * (6.f / 32.f);
 	TestEqual(TEXT("Half crits: the exact average"), Half.Average, Exact, 0.05f);
-	TestEqual(TEXT("Half crits: the unlucky tenth needs 6"), Half.Worst10Percent, 6);
+	TestEqual(TEXT("Half crits: the unlucky tenth needs 6"), Half.WorstTail, 6);
 	TestEqual(TEXT("The same input gives the same answer"), Shots(50.f).Average, Half.Average);
 	return true;
 }

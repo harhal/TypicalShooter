@@ -1,14 +1,9 @@
 #include "BalanceLab/BalanceEnemyFire.h"
 
 #include "BalanceLab/BalanceEnemy.h"
+#include "BalanceLab/BalanceLabSettings.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/EnemyLevelSettings.h"
-
-namespace BalanceEnemyFirePrivate
-{
-	/** An attack without a pause starts again on the next frame. */
-	constexpr float MinCycleLength = 1.f / 60.f;
-}
 
 FBalanceEnemyFire::FBalanceEnemyFire(const TConstArrayView<FBalanceEnemy> InEnemies, const float StartTime)
 	: Enemies(InEnemies)
@@ -37,7 +32,7 @@ TOptional<FBalanceHit> FBalanceEnemyFire::Step(const float Until)
 		if (NextUpdate <= FMath::Min(AttackTime, HitTime))
 		{
 			UpdateTokens(NextUpdate);
-			NextUpdate += FMath::Max(GetDefault<UEnemyCoordinationSettings>()->UpdateInterval, 0.05f);
+			NextUpdate += FMath::Max(GetDefault<UEnemyCoordinationSettings>()->UpdateInterval, UBalanceLabSettings::Get().MinInterval);
 		}
 		else if (AttackTime <= HitTime)
 		{
@@ -104,7 +99,7 @@ void FBalanceEnemyFire::StartAttack(const int32 Id)
 	{
 		PendingHits.Add({ { Member.ReadyTime + HitTime, &Attack.Damage }, Id, Member.ReadyTime + Attack.CommitTime });
 	}
-	Member.ReadyTime = Attack.bOnce ? UE_BIG_NUMBER : Member.ReadyTime + FMath::Max(Attack.Length, BalanceEnemyFirePrivate::MinCycleLength);
+	Member.ReadyTime = Attack.bOnce ? UE_BIG_NUMBER : Member.ReadyTime + FMath::Max(Attack.Length, UBalanceLabSettings::Get().GetFrameTime());
 }
 
 int32 FBalanceEnemyFire::FindNextHit() const

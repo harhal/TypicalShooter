@@ -34,7 +34,7 @@ void ALevelRoomsBuilder::PlaceStructures()
 	{
 		Space.KeepFree.Add(LevelRoomsBuilderStructures::CountRewards(Layout, Block) + SpawnTiles.FindRef(Block));
 	}
-	const int32 StructureSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomStructures"));
+	const int32 StructureSeed = LevelSeeds::Salt(Layout.Seed, ELevelSeedStream::LevelRoomStructures);
 	StructurePlacements = LevelRoomStructures::Place(Layout, Found, Candidates, MoveTemp(Space), Rooms.Structures, StructureSeed);
 	for (const FLevelStructurePlacement& Placement : StructurePlacements)
 	{

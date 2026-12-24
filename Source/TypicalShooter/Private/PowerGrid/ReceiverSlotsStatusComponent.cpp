@@ -1,6 +1,7 @@
 #include "PowerGrid/ReceiverSlotsStatusComponent.h"
 
 #include "Engine/World.h"
+#include "PowerGrid/PowerGridSettings.h"
 #include "PowerGrid/PowerGridComponent.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "Shield/ShieldComponent.h"
@@ -89,7 +90,8 @@ void UReceiverSlotsStatusComponent::ScheduleCooldownEnd()
 	if (Next > 0.f)
 	{
 		// A little after the end, so the cooldown reads as over when the timer fires.
-		World->GetTimerManager().SetTimer(CooldownEndTimer, this, &UReceiverSlotsStatusComponent::HandleChanged, Next + 0.01f);
+		World->GetTimerManager().SetTimer(CooldownEndTimer, this, &UReceiverSlotsStatusComponent::HandleChanged,
+			Next + GetDefault<UPowerGridSettings>()->CooldownEndDelay);
 	}
 	else
 	{

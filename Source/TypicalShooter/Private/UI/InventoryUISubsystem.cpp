@@ -6,6 +6,7 @@
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "InventoryLayout.h"
+#include "UI/InventoryUISettings.h"
 #include "UI/ItemsContainer/ItemsContainer_Model.h"
 
 void UInventoryUISubsystem::SetHoveredItem(UInventoryItem* Item)
@@ -72,10 +73,6 @@ void UInventoryUISubsystem::NotifyChanged()
 
 namespace InventoryUISubsystemPrivate
 {
-	/** Minimum cosine between the wanted direction and a neighbour's direction (excludes neighbours 60 degrees off). */
-	constexpr double MinDirectionScore = 0.55;
-	constexpr double ScoreTolerance = 1e-3;
-
 	bool IsInBounds(const IItemsContainer_Model* Model, const FHhAxialCoord& Location)
 	{
 		return Model && UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0)) <= Model->GetGridRadius();
@@ -192,7 +189,7 @@ bool UInventoryUISubsystem::MoveCursor(const FVector2D& Direction)
 		}
 
 		const double Score = CellPoint(Offset).GetSafeNormal() | Wanted;
-		if (Score < MinDirectionScore)
+		if (Score < UInventoryUISettings::Get().MinDirectionCos)
 		{
 			continue;
 		}
@@ -201,10 +198,10 @@ bool UInventoryUISubsystem::MoveCursor(const FVector2D& Direction)
 		const double X = CellPoint(Candidate).X;
 		const double AnchorDistance = FMath::Abs(X - CursorAnchorX);
 		const bool bBetter = !Best.IsSet()
-			|| Score > BestScore + ScoreTolerance
-			|| (Score > BestScore - ScoreTolerance
-				&& (AnchorDistance < BestAnchorDistance - ScoreTolerance
-					|| (AnchorDistance < BestAnchorDistance + ScoreTolerance && X > BestX)));
+			|| Score > BestScore + UInventoryUISettings::Get().DirectionTolerance
+			|| (Score > BestScore - UInventoryUISettings::Get().DirectionTolerance
+				&& (AnchorDistance < BestAnchorDistance - UInventoryUISettings::Get().DirectionTolerance
+					|| (AnchorDistance < BestAnchorDistance + UInventoryUISettings::Get().DirectionTolerance && X > BestX)));
 		if (bBetter)
 		{
 			Best = Candidate;

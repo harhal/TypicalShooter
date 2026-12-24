@@ -4,8 +4,7 @@
 граней) был готов, но его заменили [комнаты](LevelRooms.md) и [забег](Run.md); **код, тесты и ассеты этапа 1 удалены
 2026-12-09**. От него остались и используются комнатами: `ALevelExit` (табличка, голограмма), `FLevelParams` /
 `FLevelBuildInfo` (без `Shape`), `ULevelBiome` (без шаблонов, граней и волн), `FLevelGeometry` (клетка → мир),
-`LevelSeeds` (`MakeLevelSeed` / `MakeContainerSeed`), серые заготовки `ALevelGreyTile` / `ALevelGreyEdge` (пол и стены
-комнат), `ULevelGenSettings`. Этап 2 заменён комнатами; этап 3 (опасные зоны) — в [TODO](../TODO.md).
+`LevelSeeds` (`MakeLevelSeed` / `MakeContainerSeed`), серые заготовки `BP_GreyRoom_*`, `ULevelGenSettings`. Этап 2 заменён комнатами; этап 3 (опасные зоны) — в [TODO](../TODO.md).
 Ниже — исторический документ этапа 1; имена классов в нём могут больше не существовать.
 
 > **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
@@ -252,13 +251,14 @@ _Заполняется по ходу итераций._ Задуманная с
   будут дубли.
 - **Параметры уровня** (`LevelGen/LevelParams.h`, `FLevelParams`): `Biome`, `RewardTable` (лут наградного контейнера),
   `RewardName` (для имени выхода / знака), `RewardIcon` (иконка голограммы, пусто — без голограммы), `Shape`.
-- **Выход** (`LevelGen/LevelExit.h`, `ALevelExit`, реплицируется, `IPlayerInteractive`): дверь-куб `DoorSize` в проёме
+- **Выход** (`LevelGen/LevelExit.h`, `ALevelExit`, реплицируется, `IPlayerInteractive`; вид и тексты — `BP_GreyRoom_Exit`,
+  [NoConstantsInCode](NoConstantsInCode.md) R7h): дверь `Door` в проёме
   ворот выхода (блокирует всегда; материал «закрыт» / «открыт»), сфера взаимодействия на канале PlayerInteraction с
   внутренней стороны (−X). `NextParams` и состояние (`ULevelStateComponent`, [TileStates](TileStates.md) R16) реплицируются. `Interact` на сервере: открытый →
   `GetUsedDelegate()`, закрытый — ничего; на клиенте пока ничего (RPC — в итерации 14). Имя:
-  «<биом> · <награда>», пока пользоваться нельзя — с состоянием («· sealed», «· no power»). **Знак** (`GetSign`, `UTextRenderComponent` над дверью, лицом
+  «<биом> · <награда>», пока пользоваться нельзя — с состоянием («· sealed», «· no power»). **Знак** (`Sign`, `UTextRenderComponent` над дверью, лицом
   внутрь уровня): «биом / награда / [OPEN|SEALED|NO POWER]» цветом `SignColor` биома (по умолчанию золотой), обновляется при
-  смене параметров и открытии (и по репликации). **Голограмма** (`GetHologram`, `UExitHologramComponent` — widget
+  смене параметров и открытии (и по репликации). **Голограмма** (`Hologram`, `UExitHologramComponent` — widget
   component в мире, над знаком, лицом внутрь): `UExitHologramWidget` (иконка `RewardIcon` в рамке `HudStyle::FrameBrush`,
   оттенок `SignColor`, полупрозрачно); без иконки скрыта, класс виджета задаётся только с первой иконкой — выходы без
   награды Slate-виджетов не создают.
@@ -287,7 +287,8 @@ _Заполняется по ходу итераций._ Задуманная с
   `Build(Layout, EdgeSet)` — `Clear`, затем префаб каждой плитки (тег `LevelTile`) и кусок каждой грани из набора (тег
   `LevelEdge`), спавн локальный, владелец — сборщик; `Clear` (и `EndPlay`) уничтожает построенное.
   `GetEntranceLocation` — центр пола плитки входа.
-- **Серые заготовки** (`LevelGen/GreyBox/`): `ALevelGreyBox` строит геометрию из движкового куба в `OnConstruction`.
+- **Серые заготовки** (история: классы удалены к 2026-12-23, сейчас это блюпринты `BP_GreyRoom_*`, см.
+  [NoConstantsInCode](NoConstantsInCode.md)): `ALevelGreyBox` строил геометрию из движкового куба в `OnConstruction`.
   `ALevelGreyTile` — пол-шестиугольник из трёх полос между противоположными гранями (плита `SlabDepth` 10 м вниз, так что
   обрывы между уровнями сплошные) + сплошная рампа от центра к каждой поднятой грани (`FaceRise`, шаги). `ALevelGreyEdge`
   — стена (`WallHeight` над нижним полом, чуть шире грани, чтобы закрыть углы) и/или уступ (`LedgeRise`): ступеньки-ящики

@@ -7,6 +7,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelBiomeTestFixture.h"
+#include "LevelGen/LevelThemeSettings.h"
 #include "RunBuildTestFixture.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/StaticMesh.h"
@@ -24,7 +25,7 @@ namespace RunThemeBuildTest
 		const UMaterialInstanceDynamic* Instance = Cast<UMaterialInstanceDynamic>(Piece.GetStaticMeshComponent()->GetMaterial(0));
 		const FVectorParameterValue* Found = Instance ? Instance->VectorParameterValues.FindByPredicate([](const FVectorParameterValue& Value)
 		{
-			return Value.ParameterInfo.Name == FLevelThemeColors::BaseParameter;
+			return Value.ParameterInfo.Name == ULevelThemeSettings::Get().BaseParameter;
 		}) : nullptr;
 		if (Found)
 		{

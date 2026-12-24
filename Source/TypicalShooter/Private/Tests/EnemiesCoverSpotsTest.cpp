@@ -11,6 +11,7 @@
 #include "Shooting/ShotDamage.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/ShootingTestFixture.h"
+#include "TileTestContent.h"
 
 namespace EnemiesCoverSpotsTest
 {
@@ -151,7 +152,7 @@ bool FEnemiesCoverSpotsFromActorTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
 	const FTransform Transform(FRotator::ZeroRotator, FVector(500.f, 0.f, 0.f));
-	ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), Transform);
+	ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), Transform);
 	Cover->SetKind(ELevelCoverKind::DestructibleHalf);
 	TestFalse(TEXT("Half cover stands full height for now: no low cover (TileOccupancy R6)"), EnemyCoverSpots::ShapeOf(*Cover).bLow);
 	Cover->HalfHeight = 110.f;
@@ -161,13 +162,13 @@ bool FEnemiesCoverSpotsFromActorTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A lowered half cover is low"), Shape.bLow);
 	TestFalse(TEXT("Not a pillar"), Shape.bPillar);
 	TestEqual(TEXT("Length from the actor"), Shape.Length, Cover->Length);
-	TestTrue(TEXT("Spots of a standing cover"), EnemyCoverSpots::FromCover(*Cover, FEnemyCoverSpotSettings()).Num() > 0);
+	TestTrue(TEXT("Spots of a standing cover"), EnemyCoverSpots::FromCover(*Cover, EnemiesCoverSpotsTest::Settings()).Num() > 0);
 
 	FShotDamage Damage;
 	Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 1000.f);
 	Cover->GetDamageReceiver()->ReceiveShotDamage(Damage, FHitResult());
 	TestTrue(TEXT("Broken"), Cover->IsBroken());
-	TestEqual(TEXT("A broken cover gives no spots"), EnemyCoverSpots::FromCover(*Cover, FEnemyCoverSpotSettings()).Num(), 0);
+	TestEqual(TEXT("A broken cover gives no spots"), EnemyCoverSpots::FromCover(*Cover, EnemiesCoverSpotsTest::Settings()).Num(), 0);
 	return true;
 }
 

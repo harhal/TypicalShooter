@@ -38,7 +38,7 @@ namespace InventoryLayout
 		return Changes;
 	}
 
-	static const FHhAxialCoord NeighborOffsets[6] = {
+	static const FHhAxialCoord NeighborOffsets[] = {
 		FHhAxialCoord(1, 0), FHhAxialCoord(1, -1), FHhAxialCoord(0, -1),
 		FHhAxialCoord(-1, 0), FHhAxialCoord(-1, 1), FHhAxialCoord(0, 1)
 	};
@@ -53,9 +53,9 @@ namespace InventoryLayout
 		return FHhAxialCoord(Location.CellCoord.X + Direction.CellCoord.X, Location.CellCoord.Y + Direction.CellCoord.Y);
 	}
 
-	TArray<FHhAxialCoord, TInlineAllocator<6>> GetNeighborLocations(const FHhAxialCoord& Location)
+	TArray<FHhAxialCoord, TInlineAllocator<HexFaces::Num>> GetNeighborLocations(const FHhAxialCoord& Location)
 	{
-		TArray<FHhAxialCoord, TInlineAllocator<6>> Result;
+		TArray<FHhAxialCoord, TInlineAllocator<HexFaces::Num>> Result;
 		for (const FHhAxialCoord& Direction : NeighborOffsets)
 		{
 			Result.Add(Offset(Location, Direction));
@@ -79,9 +79,9 @@ namespace InventoryLayout
 		}
 
 		/** Neighbours of Item in Layout (empty if Item is not placed there). */
-		TArray<UInventoryItem*, TInlineAllocator<6>> NeighborsOf(UInventoryItem* Item, const FLayout& Layout, const FCells& Cells)
+		TArray<UInventoryItem*, TInlineAllocator<HexFaces::Num>> NeighborsOf(UInventoryItem* Item, const FLayout& Layout, const FCells& Cells)
 		{
-			TArray<UInventoryItem*, TInlineAllocator<6>> Result;
+			TArray<UInventoryItem*, TInlineAllocator<HexFaces::Num>> Result;
 			if (const FHhAxialCoord* Location = Layout.Find(Item))
 			{
 				for (const FHhAxialCoord& NeighborLocation : GetNeighborLocations(*Location))

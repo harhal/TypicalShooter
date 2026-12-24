@@ -14,7 +14,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Loot/LootTable.h"
 #include "PowerGrid/PowerResourceFragment.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 
 namespace LevelRoomsShopBuiltTest
 {
@@ -31,7 +31,7 @@ namespace LevelRoomsShopBuiltTest
 
 	ALevelRoomsBuilder* SpawnBuilder(UWorld& World, const ULevelBiome* Biome, const bool bGenerate)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = 7;
 		Builder->bGenerateOnBeginPlay = bGenerate;

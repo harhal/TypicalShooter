@@ -5,7 +5,6 @@
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/Types/EnemyBeamComponent.h"
 #include "Enemies/Types/EnemyBufferLink.h"
-#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Engine/World.h"
@@ -14,17 +13,8 @@
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "TypicalShooter.h"
 
-namespace EnemyBufferTuning
-{
-	/** The link is looked at this often, seconds. */
-	constexpr float CheckInterval = 0.1f;
-	/** The link telegraph has no end of its own: it runs until the link ends. */
-	constexpr float LinkSignTime = 3600.f;
-}
-
 AEnemyBuffer::AEnemyBuffer()
 {
-	GetLook()->Look = EnemyLooks::Buffer();
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	Telegraph->MarkerColor = EHudColor::Interactive;
 	Beam = CreateDefaultSubobject<UEnemyBeamComponent>(TEXT("Beam"));
@@ -36,13 +26,9 @@ AEnemyBuffer::AEnemyBuffer()
 	Emitter->SetupAttachment(GetCapsuleComponent());
 	Emitter->Kind = EEnemyWeakSpotKind::Core;
 	Emitter->MarkerColor = EHudColor::Danger;
-	Emitter->SetSphereRadius(10.f);
-	Emitter->SetRelativeLocation(FVector(20.f, 0.f, 20.f));
 
 	AllowedRoles = {EEnemyRole::Cover};
 	CoverUse.Cover = EEnemyCoverUse::Always;
-	AttackAbility = nullptr; // it links, it does not shoot
-	AttackStats.Reset();
 }
 
 void AEnemyBuffer::UpdateAttack(const AActor* Target, const bool bMayAttack)
@@ -54,7 +40,7 @@ void AEnemyBuffer::StopAttack()
 {
 	if (LinkedAlly.IsValid())
 	{
-		BreakLink(TEXT("stopped"));
+		BreakLink();
 	}
 }
 
@@ -62,7 +48,7 @@ void AEnemyBuffer::ReactToWeakSpotHit(const UEnemyWeakSpotComponent& Spot, const
 {
 	if (Spot.Kind == EEnemyWeakSpotKind::Core && LinkedAlly.IsValid())
 	{
-		BreakLink(TEXT("emitter hit"));
+		BreakLink();
 	}
 }
 
@@ -72,7 +58,7 @@ void AEnemyBuffer::Tick(const float DeltaSeconds)
 	const double Now = GetWorld()->GetTimeSeconds();
 	if (HasAuthority() && !IsDead() && Now >= NextCheckTime)
 	{
-		NextCheckTime = Now + EnemyBufferTuning::CheckInterval;
+		NextCheckTime = Now + LinkCheckInterval;
 		UpdateLink(Now);
 	}
 }
@@ -93,7 +79,7 @@ void AEnemyBuffer::UpdateLink(const double Now)
 		}
 		else if (!CanReach(*Ally))
 		{
-			BreakLink(TEXT("cover between"));
+			BreakLink();
 			return;
 		}
 	}
@@ -162,7 +148,8 @@ void AEnemyBuffer::Link(AEnemyCharacter& Ally)
 		LinkEffectHandle = AllyAsc->ApplyGameplayEffectToSelf(LinkEffect->GetDefaultObject<UGameplayEffect>(), GetEnemyLevel(),
 			AllyAsc->MakeEffectContext());
 	}
-	Telegraph->Start(EEnemyTelegraphKind::Link, EnemyBufferTuning::LinkSignTime, FVector::ZeroVector, &Ally);
+	// The sign has no end of its own: it runs until the link ends.
+	Telegraph->Start(EEnemyTelegraphKind::Link, TNumericLimits<float>::Max(), FVector::ZeroVector, &Ally);
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: buffer links %s"), *GetName(), *Ally.GetName());
 }
 
@@ -189,9 +176,9 @@ void AEnemyBuffer::Unlink()
 	LinkEffectHandle.Invalidate();
 }
 
-void AEnemyBuffer::BreakLink(const TCHAR* Why)
+void AEnemyBuffer::BreakLink()
 {
 	Unlink();
 	NextLinkTime = GetWorld()->GetTimeSeconds() + RelinkCooldown;
-	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: buffer link broken (%s)"), *GetName(), Why);
+	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: buffer link broken"), *GetName());
 }

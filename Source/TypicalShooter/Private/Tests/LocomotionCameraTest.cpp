@@ -8,6 +8,7 @@
 #include "Camera/CameraComponent.h"
 #include "Movement/CameraStateEffectsComponent.h"
 #include "Tests/LocomotionTestFixture.h"
+#include "Tests/StartingItemsTestContent.h"
 #include "TypicalShooterCharacter.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionCameraTargetTest, "TypicalShooter.Locomotion.Camera.TargetFieldOfView", ShootingTest::Flags)
@@ -33,6 +34,7 @@ bool FLocomotionCameraSprintTest::RunTest(const FString& Parameters)
 	Camera->RegisterComponent();
 	UCameraStateEffectsComponent* Effects = NewObject<UCameraStateEffectsComponent>(R.Character);
 	Effects->StateEffects = { { MovementTags::Movement_State_Sprinting, { 8.f } } };
+	Effects->BlendSpeed = 8.f;
 	Effects->RegisterComponent();
 
 	R.Movement()->SetStateRequested(MovementTags::Movement_State_Sprinting, true);
@@ -51,10 +53,22 @@ bool FLocomotionCameraSprintTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionCameraOnPlayerTest, "TypicalShooter.Locomotion.Camera.OnPlayer", ShootingTest::Flags)
 bool FLocomotionCameraOnPlayerTest::RunTest(const FString& Parameters)
 {
-	const UCameraStateEffectsComponent* Effects = GetDefault<ATypicalShooterCharacter>()->FindComponentByClass<UCameraStateEffectsComponent>();
+	const UClass* Class = LoadClass<ATypicalShooterCharacter>(nullptr, StartingItemsTest::CharacterPath);
+	const ATypicalShooterCharacter* Player = Class ? Class->GetDefaultObject<ATypicalShooterCharacter>() : nullptr;
+	if (!TestNotNull(TEXT("Player blueprint"), Player))
+	{
+		return false;
+	}
+	const FGameplayTag Sprinting = MovementTags::Movement_State_Sprinting;
+	const UCameraStateEffectsComponent* Effects = Player->FindComponentByClass<UCameraStateEffectsComponent>();
 	if (TestNotNull(TEXT("Player has camera state effects"), Effects))
 	{
-		TestTrue(TEXT("Sprint has a camera effect by default"), Effects->StateEffects.Contains(MovementTags::Movement_State_Sprinting));
+		TestTrue(TEXT("Sprint has a camera effect"), Effects->StateEffects.Contains(Sprinting) && Effects->BlendSpeed > 0.f);
+	}
+	const UTSCharacterMovementComponent* Movement = Cast<UTSCharacterMovementComponent>(Player->GetCharacterMovement());
+	if (TestNotNull(TEXT("Player has the movement with states"), Movement))
+	{
+		TestTrue(TEXT("Sprint changes the speed"), Movement->StateModifiers.Contains(Sprinting) && Movement->SprintMaxInputAngle > 0.f);
 	}
 	return true;
 }

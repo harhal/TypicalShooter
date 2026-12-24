@@ -11,6 +11,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTacticsHoldTest
 {
@@ -40,7 +41,7 @@ namespace EnemiesTacticsHoldTest
 		void Step() const
 		{
 			Controller->UpdateTarget();
-			Controller->UpdatePosition(FEnemyStandSettings());
+			Controller->UpdatePosition(TestEnemies::StandSettings());
 			F.Tick(1.f / 60.f);
 		}
 
@@ -160,12 +161,12 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTacticsDebugTextTest, "TypicalShooter.E
 bool FEnemiesTacticsDebugTextTest::RunTest(const FString& Parameters)
 {
 	TestEqual(TEXT("Moving, no reason"), EnemyTacticalState::Describe(EEnemyTacticalState::Moving, EEnemyRepositionReason::None),
-		FString(TEXT("MOVE")));
+		FString(TEXT("Moving")));
 	TestEqual(TEXT("Holding after a reason"), EnemyTacticalState::Describe(EEnemyTacticalState::Holding, EEnemyRepositionReason::OutOfBand),
-		FString(TEXT("HOLD (OutOfBand)")));
-	TestEqual(TEXT("Idle"), EnemyTacticalState::Describe(EEnemyTacticalState::Idle, EEnemyRepositionReason::None), FString(TEXT("IDLE")));
+		FString(TEXT("Holding/OutOfBand")));
+	TestEqual(TEXT("Idle"), EnemyTacticalState::Describe(EEnemyTacticalState::Idle, EEnemyRepositionReason::None), FString(TEXT("Idle")));
 	TestEqual(TEXT("Staggered"), EnemyTacticalState::Describe(EEnemyTacticalState::Staggered, EEnemyRepositionReason::None),
-		FString(TEXT("STAGGER")));
+		FString(TEXT("Staggered")));
 	return true;
 }
 

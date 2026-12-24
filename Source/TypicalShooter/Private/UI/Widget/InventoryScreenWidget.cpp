@@ -12,6 +12,7 @@
 #include "TypicalShooterPlayerController.h"
 #include "UI/CharacterSheet/CharacterPreviewComponent.h"
 #include "UI/CharacterSheet/CharacterStats_Presenter.h"
+#include "UI/InventoryUISettings.h"
 #include "UI/Slate/CharacterStatsPanel.h"
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Slate/InventoryKeyHintsLine.h"
@@ -26,18 +27,6 @@
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
-
-#define LOCTEXT_NAMESPACE "InventoryScreen"
-
-namespace InventoryScreenWidget
-{
-	/** About a third of the panel: the picture is pixelated like the rest of the HUD. */
-	const FIntPoint PreviewSize(112, 152);
-	constexpr float MaxPlayerHexSize = 120.f;
-	constexpr float MaxContainerHexSize = 60.f;
-	constexpr float ItemIconSize = 96.f;
-	constexpr float ItemInfoWidth = 300.f;
-}
 
 UInventoryScreenWidget::UInventoryScreenWidget()
 {
@@ -64,20 +53,20 @@ TSharedRef<SWidget> UInventoryScreenWidget::RebuildWidget()
 
 void UInventoryScreenWidget::MakeParts()
 {
-	using namespace InventoryScreenWidget;
+	const UInventoryUISettings& Settings = UInventoryUISettings::Get();
 	// Siblings in the HUD's widget tree: that is where widgets get their owning player from.
 	PlayerGrid = NewObject<UInventoryGridWidget>(GetOuter(), NAME_None, RF_Transient);
 	PlayerGrid->bShowOwningPawnInventory = true;
 	PlayerGrid->bFitToSize = true;
-	PlayerGrid->HexSize = MaxPlayerHexSize;
+	PlayerGrid->HexSize = Settings.MaxPlayerHexSize;
 	PlayerGrid->PreviewGridRadius = PreviewGridRadius;
 	ContainerGrid = NewObject<UInventoryGridWidget>(GetOuter(), NAME_None, RF_Transient);
 	ContainerGrid->bShowOpenedContainer = true;
 	ContainerGrid->bFitToSize = true;
-	ContainerGrid->HexSize = MaxContainerHexSize;
+	ContainerGrid->HexSize = Settings.MaxContainerHexSize;
 	ItemInfo = NewObject<UInventoryItemInfoWidget>(GetOuter(), NAME_None, RF_Transient);
-	ItemInfo->IconSize = ItemIconSize;
-	ItemInfo->InfoWidth = ItemInfoWidth;
+	ItemInfo->IconSize = Settings.ItemIconSize;
+	ItemInfo->InfoWidth = Settings.ItemInfoWidth;
 
 	SAssignNew(StatsPanel, SCharacterStatsPanel);
 	StatsPresenter = NewObject<UCharacterStats_Presenter>(this);
@@ -123,7 +112,7 @@ TSharedRef<SWidget> UInventoryScreenWidget::MakeTakeAllPart()
 		})
 		[
 			SNew(STextBlock)
-			.Text(LOCTEXT("TakeAll", "Take all"))
+			.Text(UInventoryUISettings::Get().TakeAllText)
 			.Font(HudStyle::Font(EHudFont::Body))
 			.ColorAndOpacity(HudStyle::Color(EHudColor::Interactive))
 		];
@@ -132,7 +121,7 @@ TSharedRef<SWidget> UInventoryScreenWidget::MakeTakeAllPart()
 TSharedRef<SWidget> UInventoryScreenWidget::MakeCharacterPart()
 {
 	PreviewFrame = HudStyle::FrameBrush(EHudColor::Frame);
-	PreviewBrush.ImageSize = FVector2D(InventoryScreenWidget::PreviewSize);
+	PreviewBrush.ImageSize = FVector2D(UInventoryUISettings::Get().PreviewPixels);
 	return SNew(SScaleBox)
 		.Stretch(EStretch::ScaleToFit)
 		.Visibility_Lambda([WeakThis = TWeakObjectPtr<UInventoryScreenWidget>(this)]()
@@ -142,7 +131,7 @@ TSharedRef<SWidget> UInventoryScreenWidget::MakeCharacterPart()
 		[
 			SNew(SBorder)
 			.BorderImage(&PreviewFrame)
-			.Padding(2.f)
+			.Padding(HudStyle::Space(EHudSpace::Line))
 			[
 				SNew(SImage)
 				.Image(&PreviewBrush)
@@ -249,7 +238,7 @@ void UInventoryScreenWidget::OpenPreview()
 	const APlayerController* Player = GetOwningPlayer();
 	if (ACharacter* Character = Player ? Player->GetPawn<ACharacter>() : nullptr)
 	{
-		Preview = UCharacterPreviewComponent::Open(*Character, InventoryScreenWidget::PreviewSize);
+		Preview = UCharacterPreviewComponent::Open(*Character, UInventoryUISettings::Get().PreviewPixels);
 		PreviewBrush.SetResourceObject(Preview->TextureTarget);
 	}
 }
@@ -288,5 +277,3 @@ FText UInventoryScreenWidget::GetContainerName() const
 	AItemsContainer* Container = GetOpenedContainer();
 	return Container && Grid.IsValid() && Grid->GetCaption().IsEmpty() ? IPlayerInteractive::Execute_GetInteractionName(Container) : FText::GetEmpty();
 }
-
-#undef LOCTEXT_NAMESPACE

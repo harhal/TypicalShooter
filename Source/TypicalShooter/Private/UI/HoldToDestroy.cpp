@@ -1,6 +1,7 @@
 #include "UI/HoldToDestroy.h"
 
 #include "InventoryItem.h"
+#include "UI/InventoryUISettings.h"
 
 UInventoryItem* FHoldToDestroy::Tick(const bool bHeld, UInventoryItem* Candidate, const float DeltaTime)
 {
@@ -24,12 +25,18 @@ UInventoryItem* FHoldToDestroy::Tick(const bool bHeld, UInventoryItem* Candidate
 		return nullptr;
 	}
 	HeldTime += DeltaTime;
-	if (HeldTime < Duration)
+	if (HeldTime < UInventoryUISettings::Get().DestroyHoldTime)
 	{
 		return nullptr;
 	}
 	Stop(true);
 	return Candidate;
+}
+
+float FHoldToDestroy::GetProgress() const
+{
+	const float HoldTime = UInventoryUISettings::Get().DestroyHoldTime;
+	return Item.IsValid() && HoldTime > 0.f ? FMath::Clamp(HeldTime / HoldTime, 0.f, 1.f) : 0.f;
 }
 
 void FHoldToDestroy::Stop(const bool bInWaitForRelease)

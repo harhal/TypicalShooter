@@ -15,6 +15,8 @@
 #include "Shooting/AttackGameplayAbility.h"
 #include "Tests/LocomotionTestFixture.h"
 #include "TypicalShooterCharacter.h"
+#include "Tests/TestEnemies.h"
+#include "Tests/TestShooting.h"
 
 namespace LocomotionActionsTest
 {
@@ -70,7 +72,7 @@ bool FLocomotionFireActionTest::RunTest(const FString& Parameters)
 	Asc->AddSpawnedAttribute(NewObject<UAttackAttributeSet>(R.Character));
 	Asc->SetNumericAttributeBase(UAttackAttributeSet::GetAttribute(EAttackSlot::Primary, EAttackAttribute::ShotsPerBurst), 1.f);
 	Asc->SetNumericAttributeBase(UAttackAttributeSet::GetAttribute(EAttackSlot::Primary, EAttackAttribute::ProjectileSpeed), 10000.f);
-	const FGameplayAbilitySpecHandle Attack = Asc->GiveAbility(FGameplayAbilitySpec(UAttackGameplayAbility::StaticClass()));
+	const FGameplayAbilitySpecHandle Attack = Asc->GiveAbility(FGameplayAbilitySpec(UTestAttackAbility::StaticClass()));
 
 	TestTrue(TEXT("Attack activates"), Asc->TryActivateAbility(Attack));
 	TestTrue(TEXT("The shot plays the fire action"), Played->Contains(CharacterActionTags::Action_Fire));
@@ -81,7 +83,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionActionsOnCharactersTest, "TypicalSho
 bool FLocomotionActionsOnCharactersTest::RunTest(const FString& Parameters)
 {
 	TestNotNull(TEXT("Player plays actions"), GetDefault<ATypicalShooterCharacter>()->FindComponentByClass<UCharacterActionAnimComponent>());
-	TestNotNull(TEXT("Enemies play actions"), GetDefault<AEnemyCharacter>()->FindComponentByClass<UCharacterActionAnimComponent>());
+	TestNotNull(TEXT("Enemies play actions"), GetDefault<ATestEnemy>()->FindComponentByClass<UCharacterActionAnimComponent>());
 	return true;
 }
 

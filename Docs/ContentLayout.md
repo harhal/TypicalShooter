@@ -3,7 +3,7 @@
 Где лежит каждый ассет в `Content/`. Живой документ: обновляется в конце каждой фичи перед PR, вместе с остальной
 документацией (шаг в `.claude/skills/feature-workflow`). Фича, которая ввела раскладку, — [ContentLayout](Features/ContentLayout.md).
 
-_Сверено с контентом: 2026-12-22_
+_Сверено с контентом: 2026-12-23_
 
 ## Правило
 
@@ -35,7 +35,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `TileSets` | `DA_TileSet_` | наборы тайлов (стилей и общий `DA_TileSet_GreyRooms`) |
 | `Tiles` | `DA_Tile_`, `DA_Core_`, `DA_Structure_` | тайлы, ядра, структуры |
 | `SlotObjects` | `DA_Slot_` | объекты слотов (триггеры, механизмы) |
-| `Prefabs` | `BP_` | префабы тайлов, ядер, триггеров; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*` |
+| `Prefabs` | `BP_` | префабы тайлов, ядер, триггеров; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift` |
 | `Encounters` | `DA_Encounter_` | противники стилей арен |
 | `Biomes` | `DA_Biome_`, `DA_Theme_` | биомы и их темы |
 | `Materials` | `M_`, `MI_`, `MF_` | материал темы `M_LevelTheme`, `MI_LevelTheme_*`, поверхности биомов `MI_<Биом>_Surface` |
@@ -54,10 +54,10 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 
 | Тип | Что |
 |-----|-----|
-| `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`; `Common/Test/Common/BP_Boss` (заглушка босса); `Finale/Boardroom/Common/BP_Boss_Finale` |
+| `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`, `BP_EnemyHazardZone` (горящий круг); `Common/Test/Common/BP_Boss` (заглушка босса); `Finale/Boardroom/Common/BP_Boss_Finale` |
 | `AI` | `Common/Common/Common/ST_Enemy` |
 | `Meshes` | модель собаки `kobo_shiba_inu` (+ скелет, физика) |
-| `Animations` | клипы собаки `kobo_shiba_inukobo_shiba_inu_rig_*` (их пути собирает `EnemyCyberDog.cpp`) |
+| `Animations` | клипы собаки `kobo_shiba_inukobo_shiba_inu_rig_*` (заданы в `BP_Enemy_CyberDog` → `Clips`) |
 | `Materials` / `Textures` | `palette321` / `palette32` (палитра собаки) |
 
 Всё — в `Common/Common/Common`, кроме боссов (см. `Blueprints`).
@@ -85,11 +85,12 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `AnimSets` | `DA_AnimSet_*` |
 | | `Rigs` | `CR_Mannequin_Body`, `CtrlRig_FPWarp` |
 | | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway` |
-| `Weapons` | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`) |
+| `Weapons` | `Blueprints` | `BP_ShotProjectile`, `BP_GrenadeProjectile`, `BP_TargetDummy`, `GA_PrimaryAttack`, `GA_ShotgunAttack`, `GA_ThrowGrenade` |
+| | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`) |
 | `Input` | `Actions` | `IA_*` (игры и шаблонные) |
 | | `Contexts` | `IMC_*` |
 | | `Blueprints` | `BPI_TouchInterface` |
-| `Framework` | `Blueprints` | `BP_FirstPersonGameMode`, `BP_FirstPersonPlayerController` |
+| `Framework` | `Blueprints` | `BP_FirstPersonGameMode`, `BP_FirstPersonPlayerController`, `BP_PlayerCameraManager` |
 | `Prototyping` | `Meshes` / `Materials` / `Textures` | шаблонные `SM_Cube` / `SM_Ramp`…, сетка `M_PrototypeGrid`, `MI_PrototypeGrid_*` (серые коробки) |
 | `Balance` | `Presets` | `DA_Preset_*` — сетапы лаборатории баланса, только для редактора |
 | `ThirdParty` | `PA_UrbanCity/<Materials|StaticMeshes|Textures>` | используемая часть пака (`SourceArt/PackSubset`) |

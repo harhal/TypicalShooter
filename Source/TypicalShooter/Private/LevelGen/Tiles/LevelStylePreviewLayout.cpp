@@ -1,6 +1,9 @@
-// The fixed mini layout a style preview builds (LevelTiles R8).
+// The mini layout a style preview builds (LevelTiles R8), from ULevelTilePreviewSettings.
 
 #include "LevelGen/Tiles/LevelStylePreviewLayout.h"
+
+#include "Algo/Transform.h"
+#include "LevelGen/Tiles/LevelTilePreviewSettings.h"
 
 namespace LevelStylePreviewLayoutPrivate
 {
@@ -11,31 +14,45 @@ namespace LevelStylePreviewLayoutPrivate
 		return Dir;
 	}
 
-	void Join(FLevelRoomLayout& Layout, const FLevelCell& From, const FLevelCell& To, const ELevelDoorState State)
+	FLevelCell ToCell(const FIntVector& Cell)
 	{
-		ensure(LevelRooms::AddDoor(Layout, From, Towards(From, To), State) != INDEX_NONE);
+		return FLevelCell(Cell.X, Cell.Y, Cell.Z);
+	}
+
+	TArray<FLevelCell> ToCells(const TArray<FIntVector>& Cells)
+	{
+		TArray<FLevelCell> Result;
+		Algo::Transform(Cells, Result, &ToCell);
+		return Result;
 	}
 }
 
 FLevelRoomLayout LevelStylePreviewLayout::Make()
 {
 	using namespace LevelStylePreviewLayoutPrivate;
+	const ULevelTilePreviewSettings& Settings = ULevelTilePreviewSettings::Get();
 	FLevelRoomLayout Layout;
-	Layout.Space.Radius = 4;
-	Layout.Space.LayerCount = 2;
-	// A two cell arena, a corridor to the right ending in stairs up, the corridor going on above.
-	Layout.AddBlock(ELevelRoomKind::SmallArena, {FLevelCell(0, 0, 0), FLevelCell(1, 0, 0)}, 0);
-	Layout.AddBlock(ELevelRoomKind::Corridor, {FLevelCell(2, 0, 0), FLevelCell(3, 0, 0)}, 0);
-	Layout.AddBlock(ELevelRoomKind::Corridor, {FLevelCell(3, 0, 1), FLevelCell(4, 0, 1)}, 0);
-	Join(Layout, FLevelCell(1, 0, 0), FLevelCell(2, 0, 0), ELevelDoorState::Unlocked);
-	Join(Layout, FLevelCell(3, 0, 0), FLevelCell(3, 0, 1), ELevelDoorState::Open);
-	// A tall arena under the upper corridor's end, a railing over it.
-	const int32 Tall = Layout.AddBlock(ELevelRoomKind::BigArena, {FLevelCell(4, -1, 0)}, 0);
-	Layout.AddAir(Tall, {FLevelCell(4, -1, 1)});
-	Layout.Overlooks.Add({FLevelCell(4, 0, 1), Towards(FLevelCell(4, 0, 1), FLevelCell(4, -1, 1)), Tall});
-	// An arena below the corridor, one cell grated.
-	Layout.AddBlock(ELevelRoomKind::BigArena, {FLevelCell(1, 1, 0), FLevelCell(2, 1, 0), FLevelCell(1, 2, 0), FLevelCell(2, 2, 0)}, 0);
-	Join(Layout, FLevelCell(2, 0, 0), FLevelCell(2, 1, 0), ELevelDoorState::Arena);
-	Layout.Grates.Add(FLevelCell(2, 2, 0));
+	Layout.Space.Radius = Settings.LevelRadius;
+	Layout.Space.LayerCount = Settings.LevelLayers;
+	for (const FLevelPreviewBlock& Block : Settings.LevelBlocks)
+	{
+		const int32 Id = Layout.AddBlock(Block.Kind, ToCells(Block.Cells), 0);
+		if (!Block.Air.IsEmpty())
+		{
+			Layout.AddAir(Id, ToCells(Block.Air));
+		}
+	}
+	for (const FLevelPreviewDoor& Door : Settings.LevelDoors)
+	{
+		const FLevelCell From = ToCell(Door.From);
+		ensure(LevelRooms::AddDoor(Layout, From, Towards(From, ToCell(Door.To)), Door.State) != INDEX_NONE);
+	}
+	for (const FLevelPreviewOverlook& Overlook : Settings.LevelOverlooks)
+	{
+		const FLevelCell Cell = ToCell(Overlook.Cell);
+		const FLevelCell Over = ToCell(Overlook.Over);
+		Layout.Overlooks.Add({Cell, Towards(Cell, Over), Layout.GetAirBlockAt(Over)});
+	}
+	Layout.Grates.Append(ToCells(Settings.LevelGrates));
 	return Layout;
 }

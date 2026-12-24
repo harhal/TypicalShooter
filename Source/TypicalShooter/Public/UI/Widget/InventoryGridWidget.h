@@ -26,7 +26,7 @@ class TYPICALSHOOTER_API UInventoryGridWidget : public UWidget
 
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid")
-	float HexSize = 50.f;
+	float HexSize = 0.f;
 
 	/** Pick the hex size so that the whole grid (locked cells included) fills the widget, HexSize at most. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid")
@@ -34,7 +34,7 @@ public:
 
 	/** Grid radius shown in the designer / before a model is assigned. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid")
-	int32 PreviewGridRadius = 2;
+	int32 PreviewGridRadius = 1;
 
 	/** Show the UInventoryComponent of the owning player's pawn (re-binds when the pawn changes). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="InventoryGrid")

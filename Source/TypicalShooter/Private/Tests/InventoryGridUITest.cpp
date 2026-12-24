@@ -7,6 +7,7 @@
 
 #include "Engine/LocalPlayer.h"
 #include "Tests/InventoryTestFixture.h"
+#include "Tests/StartingItemsTestContent.h"
 #include "TypicalShooterCharacter.h"
 #include "UI/InventoryGridFit.h"
 #include "UObject/StrongObjectPtr.h"
@@ -63,8 +64,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryGridLockedRingsTest, "TypicalShooter.
 bool FInventoryGridLockedRingsTest::RunTest(const FString& Parameters)
 {
 	using namespace InventoryCoreTest;
-	TestEqual(TEXT("The player's grid can grow to radius 5"), GetDefault<ATypicalShooterCharacter>()->FindComponentByClass<UInventoryComponent>()->GetMaxGridRadius(), 5);
-	TestEqual(TEXT("It starts with radius 2"), GetDefault<ATypicalShooterCharacter>()->FindComponentByClass<UInventoryComponent>()->GetGridRadius(), 2);
+	// As authored: the player's blueprint has a grid with room to grow.
+	const UClass* PlayerClass = LoadClass<ATypicalShooterCharacter>(nullptr, StartingItemsTest::CharacterPath);
+	if (!TestNotNull(TEXT("The player's blueprint loads"), PlayerClass))
+	{
+		return false;
+	}
+	const UInventoryComponent* PlayerInventory = PlayerClass->GetDefaultObject<ATypicalShooterCharacter>()->FindComponentByClass<UInventoryComponent>();
+	TestTrue(TEXT("The player starts with a grid"), PlayerInventory->GetGridRadius() > 0);
+	TestTrue(TEXT("The player's grid can grow"), PlayerInventory->GetMaxGridRadius() > PlayerInventory->GetGridRadius());
 
 	FFixture F;
 	TestEqual(TEXT("A container has no locked cells"), F.Inventory->GetMaxGridRadius(), F.Inventory->GetGridRadius());

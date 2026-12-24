@@ -89,7 +89,7 @@ UI редкости и подложки; тестовый лут в контей
   важен), при `bScalesWithLevel` умножается на множитель (целые округляются), не меньше 0. Все броски — через
   переданный `FRandomStream`.
 - [`LootSettings.h`](../../Source/TypicalShooter/Public/Loot/LootSettings.h): `ULootSettings` (`UDeveloperSettings`,
-  `DefaultGame.ini`): кривая `LevelMultiplier` (по умолчанию линейная ×1 → ×5.95), `ClampLevel` (1…100),
+  `DefaultGame.ini`): кривая `LevelMultiplier` (по умолчанию линейная ×1 → ×5.95), `DifficultyLevel::Clamp` (1…`MaxLevel` из Project Settings → Game → Difficulty Level),
   `GetLevelMultiplier(Level)` (пустая кривая = 1).
 - [`LootRandom.h`](../../Source/TypicalShooter/Public/Loot/LootRandom.h): `PickWeightedIndex` — выбор по весам
   (веса ≤ 0 не выигрывают), общий для форм, пулов и таблиц.

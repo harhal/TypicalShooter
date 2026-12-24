@@ -32,6 +32,7 @@
 #include "UObject/UObjectIterator.h"
 #include "Widgets/SViewport.h"
 #include "Tests/TestMaps.h"
+#include "Tests/TestShooting.h"
 
 namespace EnemiesWeakSpotsFlowTest
 {
@@ -136,9 +137,9 @@ namespace EnemiesWeakSpotsFlowTest
 		{
 			const FVector From = Shooter->GetPawnViewLocation();
 			const FVector To = HeadOf(Enemy.Get())->GetComponentLocation();
-			FProjectileShotParams Params;
+			FProjectileShotParams Params = TestShooting::ShotParams();
 			Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
-			AShotProjectile::SpawnShot(Server.Get(), AShotProjectile::StaticClass(), FTransform((To - From).Rotation(), From + (To - From).GetSafeNormal() * 60.0),
+			AShotProjectile::SpawnShot(Server.Get(), ATestShotProjectile::StaticClass(), FTransform((To - From).Rotation(), From + (To - From).GetSafeNormal() * 60.0),
 				Params, Shooter, Shooter);
 		}
 	};

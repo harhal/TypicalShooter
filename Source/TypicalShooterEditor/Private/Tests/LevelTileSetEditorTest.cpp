@@ -6,7 +6,8 @@
 
 #include "Editor.h"
 #include "LevelGen/Rooms/LevelCover.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
+#include "Tests/TileTestContent.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -14,6 +15,7 @@
 #include "LevelTileEditor/LevelTileSetAssetEditor.h"
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "UObject/Package.h"
+#include "Tests/TileTestContent.h"
 
 namespace LevelTileSetEditorTest
 {
@@ -41,9 +43,9 @@ bool FLevelTileEditorSetEditorTest::RunTest(const FString& Parameters)
 	using namespace LevelTileSetEditorTest;
 	UPackage* Package = CreatePackage(TEXT("/Temp/LevelTileSetEditorTest/DA_TileSet_Test"));
 	ULevelTileSet* Set = NewObject<ULevelTileSet>(Package, TEXT("DA_TileSet_Test"), RF_Public | RF_Standalone | RF_Transactional);
-	ULevelTile* Cover = MakeTile(Set, ELevelTileRole::Cover, ALevelCover::StaticClass());
-	ULevelTile* Floor = MakeTile(Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
-	ULevelTile* ArenaFloor = MakeTile(Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
+	ULevelTile* Cover = MakeTile(Set, ELevelTileRole::Cover, TileTestContent::GetPrefab(ELevelTileRole::Cover));
+	ULevelTile* Floor = MakeTile(Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	ULevelTile* ArenaFloor = MakeTile(Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	Set->AddTile(Cover);
 	Set->AddTile(Floor);
 	Set->AddTile(ArenaFloor);
@@ -52,13 +54,13 @@ bool FLevelTileEditorSetEditorTest::RunTest(const FString& Parameters)
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Set);
 	IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Set, false);
-	if (!TestTrue(TEXT("The set opens in the set editor"), Instance && Instance->GetEditorName() == FLevelTileSetAssetEditor::ToolkitName))
+	if (!TestTrue(TEXT("The set opens in the set editor"), Instance && Instance->GetEditorName() == LevelTileEditorWindows::Get(ELevelTileEditorWindow::Set).Toolkit))
 	{
 		Discard(Set);
 		return false;
 	}
 	FLevelTileSetAssetEditor* Editor = static_cast<FLevelTileSetAssetEditor*>(Instance);
-	TestTrue(TEXT("A tab lists the tiles"), Editor->GetTabManager()->FindExistingLiveTab(FTabId(FLevelTileSetAssetEditor::TilesTabId)).IsValid());
+	TestTrue(TEXT("A tab lists the tiles"), Editor->GetTabManager()->FindExistingLiveTab(FTabId(LevelTileEditorWindows::GetId(ELevelTileEditorTab::Tiles))).IsValid());
 
 	const TArray<const ULevelTile*> Listed = Editor->GetListedTiles();
 	TestEqual(TEXT("Every tile is listed, empty entries are not"), Listed.Num(), 3);

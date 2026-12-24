@@ -24,19 +24,23 @@ public:
 	AEnemyBuffer();
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Buffer", meta = (ClampMin = "0", Units = "cm"))
-	float LinkRadius = 1500.f;
+	float LinkRadius = 0.f;
 
 	/** The linked ally takes this share of incoming damage. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Buffer", meta = (ClampMin = "0", ClampMax = "1"))
-	float LinkDamageScale = 0.5f;
+	float LinkDamageScale = 0.f;
 
 	/** Also applied to the linked ally while the link holds (removed with it); none by default. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Buffer")
 	TSubclassOf<UGameplayEffect> LinkEffect;
 
+	/** The link is looked at this often, seconds. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Buffer", meta = (ClampMin = "0"))
+	float LinkCheckInterval = 0.f;
+
 	/** After a broken link, seconds before the next one. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Buffer", meta = (ClampMin = "0"))
-	float RelinkCooldown = 3.f;
+	float RelinkCooldown = 0.f;
 
 	UFUNCTION(BlueprintPure, Category = "Enemy|Buffer")
 	AEnemyCharacter* GetLinkedAlly() const { return LinkedAlly.Get(); }
@@ -61,7 +65,7 @@ private:
 	bool CanReach(const AEnemyCharacter& Ally) const;
 	void Link(AEnemyCharacter& Ally);
 	void Unlink();
-	void BreakLink(const TCHAR* Why);
+	void BreakLink();
 
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Buffer")
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;

@@ -3,7 +3,8 @@
 **Статус:** 🗄️ **архив.** 2026-12-21 удалены генератор (`Private/LevelGen/Slums/`, `-SlumsOnly`), его тесты, набор, тема,
 ядра, тайлы и `Lvl_SlumsWorkshop` ([ContentCleanup](../ContentCleanup.md)). Остались 10 префабов
 `/Game/LevelGen/Slums/Prefabs/BP_Slums_*` — родители префабов стиля коридора `RoomStyles/Corridors/Slums` биома забега —
-и нужная им часть `PA_UrbanCity`; правятся вручную. Общие механизмы (`KitParts`, `LevelTheme.Keep`) остаются в коде.
+и нужная им часть `PA_UrbanCity`; правятся вручную. Тег `LevelTheme.Keep` остаётся в коде; `KitParts` удалены
+2026-12-23: детали — обычные меши в блюпринтах ([NoConstantsInCode](NoConstantsInCode.md)).
 Всё ниже — история фичи.
 
 > **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
@@ -63,10 +64,10 @@
 - [x] 8. Используемая часть пака (227 файлов, 192 МБ вместо 2.9 ГБ), текстуры до 1K, LFS — проверка: `ValidateLevelTiles`, тесты `TypicalShooter.LevelTiles.*`, `TypicalShooter.Run.*`
 
 ## Как устроено
-- Тег `FLevelThemeColors::KeepMaterialTag` (`LevelTheme.Keep`): `FLevelPieceSpawner::ApplyTheme` / `ApplyColors`
+- Тег `LevelTheme.Keep` (Level Theme → Keep Material Tag): `FLevelPieceSpawner::ApplyTheme` / `ApplyColors`
   ([LevelPieceSpawnerTheme.cpp](../../Source/TypicalShooter/Private/LevelGen/Rooms/LevelPieceSpawnerTheme.cpp)) пропускают
   меш-компоненты с ним — ни материала роли, ни динамических инстансов с цветами.
-- `FLevelKitPart` ([LevelKitPart.h](../../Source/TypicalShooter/Public/LevelGen/GreyBox/LevelKitPart.h)) {меш, трансформ,
+- `FLevelKitPart` (удалён) {меш, трансформ,
   `bKeepMaterial`, `bCollision`}; `ALevelGreyBox::KitParts` строятся после `BuildGeometry` и пересоздаются вместе с
   серыми коробками. Сохраняемая деталь получает тег `LevelTheme.Keep`; коллизия — BlockAll или никакой.
 - Контент трущоб — [Private/LevelGen/Slums/](../../Source/TypicalShooter/Private/LevelGen/Slums/) (`SlumsContent`), шаг

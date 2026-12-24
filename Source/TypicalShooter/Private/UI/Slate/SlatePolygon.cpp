@@ -1,13 +1,15 @@
 #include "UI/Slate/SlatePolygon.h"
 
 #include "Framework/Application/SlateApplication.h"
+#include "Hex/HexFaces.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
+#include "UI/Style/HudStyle.h"
 
 void SlatePolygon::Fill(const TArray<FVector2D>& Points, const FLinearColor& LinearColor, const FGeometry& Geometry,
 	FSlateWindowElementList& Elements, const int32 Layer)
 {
-	const FSlateBrush* Brush = FCoreStyle::Get().GetBrush("GenericWhiteBox"); // "WhiteBrush" has no texture to draw with
+	const FSlateBrush* Brush = FCoreStyle::Get().GetBrush(HudStyle::Get().PolygonBrush);
 	const FSlateResourceHandle Handle = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*Brush);
 	if (!Handle.IsValid())
 	{
@@ -19,7 +21,7 @@ void SlatePolygon::Fill(const TArray<FVector2D>& Points, const FLinearColor& Lin
 	for (int32 Index = 0; Index < Points.Num(); ++Index)
 	{
 		Vertices.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Geometry.GetAccumulatedRenderTransform(),
-			FVector2f(Points[Index]), FVector2f(0.5f, 0.5f), Color));
+			FVector2f(Points[Index]), FVector2f::UnitVector / 2.f, Color));
 		if (Index > 1)
 		{
 			Indices.Append({0, static_cast<SlateIndex>(Index - 1), static_cast<SlateIndex>(Index)});
@@ -39,10 +41,10 @@ TArray<FVector2D> SlatePolygon::MakeHexFill(const FVector2D& Center, const float
 	const double Level = Center.Y + HexSize * (1.0 - 2.0 * FMath::Min(Fraction, 1.f));
 	auto Corner = [&Center, HexSize](const int32 Index)
 	{
-		const double Angle = FMath::DegreesToRadians(60.0 * Index + 90.0);
+		const double Angle = FMath::DegreesToRadians(HexFaces::StepDegrees * Index + 180.0 / 2.0);
 		return Center + HexSize * FVector2D(FMath::Cos(Angle), FMath::Sin(Angle));
 	};
-	for (int32 Index = 0; Index < 6; ++Index)
+	for (int32 Index = 0; Index < HexFaces::Num; ++Index)
 	{
 		const FVector2D From = Corner(Index);
 		const FVector2D To = Corner(Index + 1);

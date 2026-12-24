@@ -65,6 +65,8 @@ namespace BalanceLabChargesTest
 		Params.HeadShare = 0.f;
 		Params.EnemyAccuracy = EnemyAccuracy;
 		Params.GrenadeTargets = 1;
+		Params.PlayerHealth = 100.f;
+		Params.MaxTime = 300.f;
 		return BalanceEncounters::Run(MakeArrayView(&Wave, 1), 3.f, Setup, Params);
 	}
 }

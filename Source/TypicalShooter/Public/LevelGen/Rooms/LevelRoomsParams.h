@@ -15,28 +15,28 @@ struct TYPICALSHOOTER_API FLevelPowerParams
 
 	/** Share of the main route's plain doors held open by a mechanism with its element inside, behind the door (R30a). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float MainRouteShare = 0.25f;
+	float MainRouteShare = 0.f;
 
 	/** Share of the branches (bypasses, reward rooms, bonus elevators, upgraded rewards) that get a source. Without one a
 	    bypass is open, a reward room is behind a wall to shoot through, the others come once the arena is cleared. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float BranchShare = 0.85f;
+	float BranchShare = 0.f;
 
 	/** Share of the powered bypasses whose source is a mechanism; a puzzle for the rest. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float BypassMechanismShare = 0.7f;
+	float BypassMechanismShare = 0.f;
 
 	/** The same for reward rooms and bonus elevators (upgraded rewards always take a puzzle). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float RewardMechanismShare = 0.3f;
+	float RewardMechanismShare = 0.f;
 
 	/** Share of the branches' mechanisms left without their element: the player brings one. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float EmptyShare = 0.6f;
+	float EmptyShare = 0.f;
 
 	/** Share of the branches' mechanisms that a puzzle has to power before their element goes in or out. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
-	float UnpoweredShare = 0.3f;
+	float UnpoweredShare = 0.f;
 };
 
 /** Big arenas over two layers: the floor and a terrace over part of it (LevelGenerationRules A5). */
@@ -47,11 +47,11 @@ struct TYPICALSHOOTER_API FLevelTwoLayerParams
 
 	/** The terrace takes this share of the floor's cells (at least one cell, the floor keeps at least two). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Two Layers", meta = (ClampMin = 0, ClampMax = 1))
-	float TerraceShare = 0.5f;
+	float TerraceShare = 0.f;
 
 	/** Arenas with fewer floor cells get no terrace. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Two Layers", meta = (ClampMin = 3))
-	int32 MinFloorCells = 4;
+	int32 MinFloorCells = 0;
 };
 
 /** How much cover the arenas get and of which kinds (LevelStructures R4). */
@@ -62,17 +62,17 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 
 	/** Share of an arena's cells cover takes (rounded per arena; a slab takes two, a pillar or a corner one, TileOccupancy R3); 0 = none. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0, ClampMax = 1))
-	float PerCell = 0.35f;
+	float PerCell = 0.f;
 
 	/** Cover takes at least this share of every arena's cells (rounded up), as far as there is room (D7). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0, ClampMax = 1))
-	float MinPerCell = 0.25f;
+	float MinPerCell = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
 	float FullWeight = 1.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
-	float HalfWeight = 2.f;
+	float HalfWeight = 1.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover", meta = (ClampMin = 0))
 	float DestructibleFullWeight = 1.f;
@@ -89,15 +89,15 @@ struct TYPICALSHOOTER_API FLevelCoverParams
 
 	/** Extra weight of a slab spot sharing an end with a slab already on the arena: chains of slabs (D8). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover|Arrangement", meta = (ClampMin = 0))
-	float ChainWeight = 4.f;
+	float ChainWeight = 0.f;
 
 	/** Extra weight of a slab spot standing across the line to the arena's middle: cover from the middle (D8). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover|Arrangement", meta = (ClampMin = 0))
-	float FacingMiddleWeight = 2.f;
+	float FacingMiddleWeight = 0.f;
 
 	/** Extra weight of a slab spot next to an entrance (the first cell in from a door) (D8). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover|Arrangement", meta = (ClampMin = 0))
-	float EntranceWeight = 2.f;
+	float EntranceWeight = 0.f;
 };
 
 /** Chance of a room kind to get a core, when its tile set has one that fits (LevelGenerationRules B2). */
@@ -107,10 +107,10 @@ struct TYPICALSHOOTER_API FLevelCoreChances
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
-	float BigArena = 0.8f;
+	float BigArena = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
-	float SmallArena = 0.8f;
+	float SmallArena = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cores", meta = (ClampMin = 0, ClampMax = 1))
 	float Shop = 1.f;
@@ -132,13 +132,13 @@ struct TYPICALSHOOTER_API FLevelStructureChances
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Structures", meta = (ClampMin = 0, ClampMax = 1))
-	float Arena = 0.5f;
+	float Arena = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Structures", meta = (ClampMin = 0))
 	int32 MaxPerArena = 1;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Structures", meta = (ClampMin = 0, ClampMax = 1))
-	float Corridor = 0.25f;
+	float Corridor = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Structures", meta = (ClampMin = 0))
 	int32 MaxPerCorridor = 1;
@@ -177,7 +177,7 @@ struct TYPICALSHOOTER_API FLevelArenaBonusChances
 
 	/** One more reward on an arena cell, rarities above the arena's by its puzzle (ArenaPuzzles R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
-	float UpgradedReward = 0.3f;
+	float UpgradedReward = 0.f;
 
 	FLevelArenaBonusChances() = default;
 	explicit FLevelArenaBonusChances(const float InUpgraded) : UpgradedReward(InUpgraded) {}
@@ -195,10 +195,10 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 
 	/** Every layer is a hex of this radius around the origin. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 2))
-	int32 Radius = 5;
+	int32 Radius = 0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 1, ClampMax = 3))
-	int32 LayerCount = 3;
+	int32 LayerCount = 1;
 
 	/** Face of the entrance shaft its door is on (LevelGenerationRules A4): set by the builder to the previous exit door's
 	    face, so the player keeps looking the same way; INDEX_NONE = any. */
@@ -207,37 +207,37 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 
 	/** Big arenas on the way to the main exit; the level is split into ArenaCount + 1 zones between them. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0))
-	int32 ArenaCount = 2;
+	int32 ArenaCount = 0;
 
 	/** Optional dead end arenas. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0))
-	int32 SmallArenaCount = 2;
+	int32 SmallArenaCount = 0;
 
 	/** Corridors and normal rooms grown in every zone. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape")
-	FLevelSizeRange ZoneBlocks = {4, 6};
+	FLevelSizeRange ZoneBlocks;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
-	FLevelSizeRange CorridorLength = {2, 6};
+	FLevelSizeRange CorridorLength;
 
 	/** Always with a radius 1 hex core (7 cells). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
-	FLevelSizeRange BigArenaSize = {7, 12};
+	FLevelSizeRange BigArenaSize;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sizes")
-	FLevelSizeRange SmallArenaSize = {3, 6};
+	FLevelSizeRange SmallArenaSize;
 
 	/** Chance that a corridor grown from a corridor goes to another layer (stairs). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0, ClampMax = 1))
-	float StairsChance = 0.3f;
+	float StairsChance = 0.f;
 
 	/** Chance that two touching blocks of one zone (corridor / normal room) get one more door: loops inside a zone. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0, ClampMax = 1))
-	float LoopChance = 0.3f;
+	float LoopChance = 0.f;
 
 	/** Share of the free route's plain doors that are closed and open by themselves (the rest are open doorways). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0, ClampMax = 1))
-	float UnlockedShare = 0.5f;
+	float UnlockedShare = 0.f;
 
 	/** Mechanism doors between touching blocks of different zones: ways around big arenas (fewer if no such blocks). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0))
@@ -245,7 +245,7 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 
 	/** Share of touching unlinked block pairs that get a broken (see-through) door, pairs with an arena first. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Doors", meta = (ClampMin = 0, ClampMax = 1))
-	float BrokenDoorShare = 0.3f;
+	float BrokenDoorShare = 0.f;
 
 	/** Reward quality (rarity rank, 0 = the most common) of a big arena. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0))
@@ -258,21 +258,21 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	FLevelArenaBonusChances BigArenaBonuses;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
-	FLevelArenaBonusChances SmallArenaBonuses = FLevelArenaBonusChances(0.4f);
+	FLevelArenaBonusChances SmallArenaBonuses;
 
 	/** Bonus elevators of the level (LevelGenerationRules A6), at most one per arena; fewer only if no arena has room. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
-	FLevelSizeRange BonusElevatorCount = {1, 2};
+	FLevelSizeRange BonusElevatorCount;
 
 	/** Reward rooms (ELevelRoomKind::RewardRoom) of the level (LevelGenerationRules A6): one free cell next to an arena each,
 	    arenas taken in turns; fewer only if no arena has room. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")
-	FLevelSizeRange RewardRoomCount = {2, 3};
+	FLevelSizeRange RewardRoomCount;
 
 	/** Share of the reward rooms opening from a corridor or a normal room instead of an arena (LevelGenerationRules A6, A7);
 	    the other kind of block takes the room when one kind has no room. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena", meta = (ClampMin = 0, ClampMax = 1))
-	float SideRewardRoomShare = 0.5f;
+	float SideRewardRoomShare = 0.f;
 
 	/**
 	 * The heights of the biome's big arena styles, one per entry of FLevelBiomeRooms::BigArenaStyles with its weight
@@ -284,7 +284,7 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 
 	/** The biome's corridor style's StraightChance (BiomeSettings R14), filled by the builder like BigArenaHeights. */
 	UPROPERTY()
-	float CorridorStraightChance = 0.6f;
+	float CorridorStraightChance = 0.f;
 
 	/** Big arenas whose style is two layers high (LevelGenerationRules A5). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical")
@@ -292,14 +292,14 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 
 	/** Share of the floors between two blocks of adjacent layers made grates (LevelStructures R13). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vertical", meta = (ClampMin = 0, ClampMax = 1))
-	float GrateShare = 0.25f;
+	float GrateShare = 0.f;
 
 	/** Zone of the shop (LevelStructures R8); -1 = any, a zone the level does not have = any. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (ClampMin = -1))
 	int32 ShopZone = -1;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop")
-	FLevelSizeRange ShopSize = {1, 2};
+	FLevelSizeRange ShopSize;
 
 	/** Cover on the arenas (LevelStructures R4). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Arena")

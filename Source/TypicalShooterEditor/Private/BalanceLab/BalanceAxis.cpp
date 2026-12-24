@@ -1,8 +1,7 @@
 #include "BalanceLab/BalanceAxis.h"
 
+#include "BalanceLab/BalanceLabSettings.h"
 #include "Enemies/EnemyWaveSpawner.h"
-
-#define LOCTEXT_NAMESPACE "BalanceLab"
 
 float FBalanceAxisInfo::GetHeld(const float Crossing) const
 {
@@ -18,42 +17,12 @@ FText FBalanceAxisInfo::Format(const float X) const
 
 FBalanceAxisInfo BalanceAxes::Get(const EBalanceAxis Axis)
 {
-	// Levels one by one: between two points a jump (an extra attack token) would put the limit a level too high.
-	switch (Axis)
-	{
-	case EBalanceAxis::EnemyCount:
-		return { LOCTEXT("EnemyCount", "Enemies in a wave"), 1.f, 12.f, 1.f, 1.f };
-	case EBalanceAxis::LootLevel:
-		return { LOCTEXT("LootLevel", "Loot level"), 1.f, 50.f, 1.f, 10.f, true };
-	case EBalanceAxis::BothLevels:
-		return { LOCTEXT("BothLevels", "Enemy and loot level"), 1.f, 50.f, 1.f, 10.f };
-	case EBalanceAxis::LootLag:
-		return { LOCTEXT("LootLag", "Levels the loot is behind"), 0.f, 30.f, 1.f, 5.f };
-	case EBalanceAxis::Accuracy:
-		// Without a hit the fight never ends.
-		return { LOCTEXT("AccuracyAxis", "Accuracy"), 0.1f, 1.f, 0.05f, 0.1f, true, true };
-	case EBalanceAxis::EnemyAccuracy:
-		return { LOCTEXT("EnemyAccuracyAxis", "Enemy accuracy"), 0.f, 1.f, 0.05f, 0.1f, false, true };
-	default:
-		return { LOCTEXT("EnemyLevel", "Enemy level"), 1.f, 50.f, 1.f, 10.f };
-	}
+	return UBalanceLabSettings::Get().Axes.FindRef(Axis);
 }
 
 FText BalanceAxes::GetName(const EBalanceMeasure Measure)
 {
-	switch (Measure)
-	{
-	case EBalanceMeasure::BodyShotsToKill:
-		return LOCTEXT("BodyShots", "Body shots to kill the first enemy");
-	case EBalanceMeasure::HeadShotsToKill:
-		return LOCTEXT("HeadShots", "Headshots to kill the first enemy");
-	case EBalanceMeasure::TimeToKill:
-		return LOCTEXT("TimeToKill", "Seconds to kill the first enemy, body shots");
-	case EBalanceMeasure::TimeToDeath:
-		return LOCTEXT("TimeToDeath", "Seconds the player lives without shooting back");
-	default:
-		return LOCTEXT("Damage", "Damage the player takes in the whole fight");
-	}
+	return UBalanceLabSettings::Get().MeasureNames.FindRef(Measure);
 }
 
 FText BalanceAxes::FormatValue(const float Value)
@@ -88,5 +57,3 @@ FEnemyWave BalanceAxes::Resize(const FEnemyWave& Wave, const int32 Count)
 	}
 	return Result;
 }
-
-#undef LOCTEXT_NAMESPACE

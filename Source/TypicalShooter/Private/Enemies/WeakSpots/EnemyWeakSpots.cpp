@@ -1,8 +1,11 @@
 #include "Enemies/WeakSpots/EnemyWeakSpots.h"
 
+#include "Enemies/WeakSpots/EnemyWeakSpotSettings.h"
+
 float EnemyWeakSpots::DefaultMultiplier(const EEnemyWeakSpotKind Kind)
 {
-	return Kind == EEnemyWeakSpotKind::Head ? 2.f : 1.5f;
+	const float* Multiplier = GetDefault<UEnemyWeakSpotSettings>()->Multipliers.Find(Kind);
+	return Multiplier ? *Multiplier : 1.f;
 }
 
 FShotDamage EnemyWeakSpots::ScaleForZone(const FShotDamage& Damage, const float Multiplier)

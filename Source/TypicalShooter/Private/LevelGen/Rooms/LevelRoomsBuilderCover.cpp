@@ -16,14 +16,14 @@ namespace LevelRoomsBuilderCoverImpl
 	FTransform GetCoverTransform(const FLevelRoomGeometry& Geometry, const FLevelCoverSpot& Spot)
 	{
 		// Every piece in the middle of its cell (TileOccupancy R8): a corner with +X towards the corner it opens on, a slab
-		// with +X across it (face Dir + 2), so that local Y runs to corners Dir and Dir + 3.
+		// with +X across it (LevelRooms::GetSlabFace), so that local Y runs to corners Dir and Dir + 3.
 		const FVector Centre = Geometry.GetCellLocation(Spot.Cell);
 		const int32 Dir = static_cast<int32>(Spot.Dir);
 		if (Spot.IsPillar())
 		{
 			return FTransform(Centre);
 		}
-		const FTransform Edge = Spot.IsCorner() ? Geometry.GetCornerTransform(Spot.Cell, Dir) : Geometry.GetFaceTransform(Spot.Cell, LevelCells::FromIndex((Dir + 2) % 6));
+		const FTransform Edge = Spot.IsCorner() ? Geometry.GetCornerTransform(Spot.Cell, Dir) : Geometry.GetFaceTransform(Spot.Cell, LevelRooms::GetSlabFace(Spot));
 		return FTransform(Edge.GetRotation(), Centre);
 	}
 }
@@ -61,7 +61,7 @@ void ALevelRoomsBuilder::SetUpCover()
 		Cover->Length = 2.f * Geometry.TileSize / UE_SQRT_3;
 		// Floor to ceiling: a tall room is two layers high (R3).
 		const bool bTall = Layout.Blocks.IsValidIndex(Layout.GetBlockAt(Spot.Cell)) && Layout.Blocks[Layout.GetBlockAt(Spot.Cell)].IsTall();
-		Cover->PillarHeight = Geometry.LayerHeight * (bTall ? 2.f : 1.f);
+		Cover->PillarHeight = Geometry.LayerHeight + (bTall ? Geometry.LayerHeight : 0.f);
 		Cover->SetKind(Spot.Kind);
 		Cover->FinishSpawning(Transform);
 		Covers.Add(Cover);

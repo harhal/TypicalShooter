@@ -1,17 +1,15 @@
 #include "LevelGen/Rooms/LevelArenaWaves.h"
 
 #include "Enemies/EnemyCharacter.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "Loot/LootRandom.h"
 
 namespace LevelArenaWavesPrivate
 {
-	/** Costs below this would let a wave buy enemies forever. */
-	constexpr float MinCost = 0.1f;
-
 	float CostOf(const FLevelEncounterEnemy& Enemy)
 	{
-		return FMath::Max(MinCost, Enemy.Cost);
+		return FMath::Max(ULevelGenSettings::Get().MinEnemyCost, Enemy.Cost);
 	}
 
 	TArray<const FLevelEncounterEnemy*> Available(const ULevelEncounter& Encounter, const int32 Level)

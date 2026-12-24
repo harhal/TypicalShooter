@@ -58,11 +58,11 @@ struct TYPICALSHOOTER_API FLootSourceParams
 	EPowerSourceRefill Refill = EPowerSourceRefill::None;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
-	FLootFloatRange RefillTime = FLootFloatRange(2.f, 2.f);
+	FLootFloatRange RefillTime;
 
 	/** Pain converter: percent of max health per refill (R4a). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (EditCondition = "Refill == EPowerSourceRefill::Pain", EditConditionHides))
-	FLootFloatRange HealthCostPercent = FLootFloatRange(10.f, 10.f);
+	FLootFloatRange HealthCostPercent;
 
 	/** Energy / soul converter: batteries or souls per refill (R4b, R4c). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (EditCondition = "Refill == EPowerSourceRefill::Battery || Refill == EPowerSourceRefill::Soul", EditConditionHides))
@@ -93,10 +93,10 @@ struct TYPICALSHOOTER_API FLootReceiverParams
 
 	/** Weapon magazine (power sources R10). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (EditCondition = "Type == EReceiverSlot::Weapon", EditConditionHides))
-	FLootIntRange MagazineSize = FLootIntRange(12, 12);
+	FLootIntRange MagazineSize = FLootIntRange(1, 1);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (EditCondition = "Type == EReceiverSlot::Weapon", EditConditionHides))
-	FLootFloatRange ReloadTime = FLootFloatRange(1.5f, 1.5f);
+	FLootFloatRange ReloadTime;
 
 	/** Grenade base, copied as is. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (EditCondition = "Type == EReceiverSlot::Grenade", EditConditionHides))

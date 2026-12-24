@@ -34,7 +34,7 @@ namespace EnemyCoverSpots::Private
 		{
 			for (int32 Index = 0; Index < Count; ++Index)
 			{
-				const float Y = Shape.Length * ((Index + 0.5f) / Count - 0.5f);
+				const float Y = 0.5f * Shape.Length * (2 * Index + 1 - Count) / Count;
 				FEnemyCoverSpot Spot = Local(FVector(Side * Depth, Y, 0.f), FVector(Side, 0.f, 0.f), true);
 				Spot.PeekPoints.Add(Spot.Location);
 				Out.Add(Spot);
@@ -67,9 +67,10 @@ namespace EnemyCoverSpots::Private
 		FEnemyCoverSpot Spot = Local(FVector(Clear / (0.5f * UE_SQRT_3), 0.f, 0.f), FVector(1.f, 0.f, 0.f), false);
 		for (const float Side : {1.f, -1.f})
 		{
-			const FVector Along(FMath::Cos(FMath::DegreesToRadians(60.f * Side)), FMath::Sin(FMath::DegreesToRadians(60.f * Side)), 0.f);
+			// The wall runs 60° off the bisector: (cos 60°, sin 60°).
+			const FVector Along = 0.5f * FVector(1.f, UE_SQRT_3 * Side, 0.f);
 			// Square to the wall, towards the bisector.
-			const FVector In(FMath::Cos(FMath::DegreesToRadians(-30.f * Side)), FMath::Sin(FMath::DegreesToRadians(-30.f * Side)), 0.f);
+			const FVector In = 0.5f * FVector(UE_SQRT_3, -Side, 0.f);
 			Spot.PeekPoints.Add(Along * (Shape.Length + Settings.PeekStep) + In * Clear);
 		}
 		Out.Add(Spot);

@@ -5,11 +5,12 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Components/BoxComponent.h"
 #include "GameFramework/DefaultPawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameLoop/GameLoopSettings.h"
 #include "GameLoop/LobbyRunLift.h"
-#include "Run/RunTravel.h"
+#include "GameLoop/RunTravel.h"
 #include "Tests/ShootingTestFixture.h"
 
 namespace GameLoopRunLiftTest
@@ -39,6 +40,7 @@ bool FGameLoopRunLiftWaitsForAllTest::RunTest(const FString& Parameters)
 	const FRunMapScope Scope(TEXT("/Game/Maps/Lvl_Rooms.Lvl_Rooms"));
 	const ShootingTest::FWorldFixture F(true);
 	ALobbyRunLift* Lift = F.World->SpawnActor<ALobbyRunLift>(FVector::ZeroVector, FRotator::ZeroRotator);
+	Lift->FindComponentByClass<UBoxComponent>()->SetBoxExtent(FVector(200.f, 200.f, 150.f));
 	Lift->DepartDelay = 0.5f;
 	TArray<FString> Travels;
 	Lift->SetTravelOverride([&Travels](const FString& URL) { Travels.Add(URL); });
@@ -86,6 +88,7 @@ bool FGameLoopRunLiftNoRunMapTest::RunTest(const FString& Parameters)
 	const FRunMapScope Scope{FString()};
 	const ShootingTest::FWorldFixture F(true);
 	ALobbyRunLift* Lift = F.World->SpawnActor<ALobbyRunLift>(FVector::ZeroVector, FRotator::ZeroRotator);
+	Lift->FindComponentByClass<UBoxComponent>()->SetBoxExtent(FVector(200.f, 200.f, 150.f));
 	Lift->DepartDelay = 0.f;
 	int32 Travels = 0;
 	Lift->SetTravelOverride([&Travels](const FString&) { ++Travels; });

@@ -13,14 +13,14 @@ struct TYPICALSHOOTER_API FShopPriceRange
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (ClampMin = 1))
-	int32 MinUnits = 2;
+	int32 MinUnits = 1;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (ClampMin = 1))
-	int32 MaxUnits = 4;
+	int32 MaxUnits = 1;
 
 	/** At most this many kinds (and never more than units). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (ClampMin = 1, ClampMax = 3))
-	int32 MaxKinds = 2;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (ClampMin = 1))
+	int32 MaxKinds = 1;
 
 	FShopPriceRange() = default;
 	FShopPriceRange(const int32 InMinUnits, const int32 InMaxUnits, const int32 InMaxKinds)

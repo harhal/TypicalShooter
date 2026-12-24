@@ -12,6 +12,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesDirectorGroupsTest
 {
@@ -187,7 +188,7 @@ bool FEnemiesDirectorOutOfViewTokenTest::RunTest(const FString& Parameters)
 	for (const FVector& Location : {FVector(-900.f, 0.f, 0.f), FVector(1000.f, 0.f, 0.f)}) // behind (nearer), in front
 	{
 		const FTransform Transform(FRotator::ZeroRotator, Location + FVector(0.f, 0.f, 100.f));
-		AEnemyCharacter* Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(), Transform, nullptr,
+		AEnemyCharacter* Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(ATestEnemy::StaticClass(), Transform, nullptr,
 			nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 		Enemy->AllowedRoles = {EEnemyRole::Pressure};
 		Enemy->FinishSpawning(Transform);
@@ -212,7 +213,7 @@ bool FEnemiesDirectorLoneFlankerTest::RunTest(const FString& Parameters)
 	EnemiesTest::SpawnFloor(F);
 	SpawnPlayer(F, FVector::ZeroVector); // looks along +X
 	const FTransform Transform(FRotator::ZeroRotator, FVector(1000.f, 0.f, 100.f)); // right in front of the player
-	AEnemyCharacter* Flanker = F.World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(), Transform, nullptr,
+	AEnemyCharacter* Flanker = F.World->SpawnActorDeferred<AEnemyCharacter>(ATestEnemy::StaticClass(), Transform, nullptr,
 		nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	Flanker->AllowedRoles = {EEnemyRole::Flank};
 	Flanker->FinishSpawning(Transform);

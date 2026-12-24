@@ -187,6 +187,18 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category="Input")
 	int32 InventoryIMCPriority = 1;
 
+	/** How far a stick has to be pushed to move the inventory cursor, 0..1. */
+	UPROPERTY(EditDefaultsOnly, Category = "Input", meta = (ClampMin = 0, ClampMax = 1))
+	float NavigationThreshold = 0.f;
+
+	/** A held direction repeats after this time... */
+	UPROPERTY(EditDefaultsOnly, Category = "Input", meta = (ClampMin = 0, Units = "s"))
+	float NavigationFirstRepeatDelay = 0.f;
+
+	/** ... and then this often. */
+	UPROPERTY(EditDefaultsOnly, Category = "Input", meta = (ClampMin = 0, Units = "s"))
+	float NavigationRepeatInterval = 0.f;
+
 private:
 	UInventoryComponent* GetPawnInventory() const;
 	UInventoryUISubsystem* GetInventoryUI() const;
@@ -263,7 +275,8 @@ private:
 
 	/** Held stick / D-pad direction: one step on press, then auto-repeat. */
 	bool bNavigationHeld = false;
-	int32 NavigationSector = 0;
+	/** Held direction rounded to one of eight. */
+	FIntPoint NavigationSector = FIntPoint::ZeroValue;
 	double NextNavigationRepeatTime = 0.0;
 
 	/** The interaction candidate selected in the pawn's UInteractionComponent (Docs/Features/Interaction.md, R4). */

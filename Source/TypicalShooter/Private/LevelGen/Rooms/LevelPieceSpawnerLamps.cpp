@@ -4,18 +4,17 @@
 
 #include "Components/PointLightComponent.h"
 #include "LevelGen/LevelTheme.h"
+#include "LevelGen/LevelThemeSettings.h"
 #include "LevelGen/Tiles/LevelLampComponent.h"
 
 namespace LevelPieceSpawnerLamps
 {
-	const FName LightTag(TEXT("LevelThemeLamp"));
-
 	void RemoveLights(AActor& Actor)
 	{
 		TInlineComponentArray<UPointLightComponent*> Lights(&Actor);
 		for (UPointLightComponent* Light : Lights)
 		{
-			if (Light->ComponentHasTag(LightTag))
+			if (Light->ComponentHasTag(ULevelThemeSettings::Get().LampLightTag))
 			{
 				Light->DestroyComponent();
 			}
@@ -25,7 +24,7 @@ namespace LevelPieceSpawnerLamps
 	void AddLight(AActor& Actor, ULevelLampComponent& Marker, const FLevelLampLight& Lamp)
 	{
 		UPointLightComponent* Light = NewObject<UPointLightComponent>(&Actor);
-		Light->ComponentTags.Add(LightTag);
+		Light->ComponentTags.Add(ULevelThemeSettings::Get().LampLightTag);
 		Light->SetMobility(EComponentMobility::Movable);
 		Light->SetupAttachment(&Marker);
 		Light->SetLightColor(Lamp.Color);

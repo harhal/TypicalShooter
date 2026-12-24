@@ -6,10 +6,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelBiomeTestFixture.h"
+#include "ChamferTestContent.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/GreyBox/LevelGreyChamfer.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -20,7 +20,7 @@ namespace LevelRoomsChamfersBlockTest
 
 	ULevelBiome* MakeBiome()
 	{
-		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ALevelGreyChamfer::StaticClass())}}));
+		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}}));
 	}
 
 	/** A corridor cell open on exactly two opposite faces (a straight strip) and one of these faces. */
@@ -68,7 +68,7 @@ bool FLevelRoomsChamfersBlockTest::RunTest(const FString& Parameters)
 	using namespace LevelRoomsChamfersBlockTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
-	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 	Builder->Biome = MakeBiome();
 	Builder->Seed = 7;
 	Builder->bGenerateOnBeginPlay = true;

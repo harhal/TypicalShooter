@@ -25,19 +25,19 @@ public:
 	TSubclassOf<UInteractionListRowWidget> RowClass;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction List", meta = (ClampMin = 1))
-	int32 VisibleSlots = 5;
+	int32 VisibleSlots = 1;
 
 	/** Row of the selected target, counted from the top. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction List", meta = (ClampMin = 0))
-	int32 SelectedSlot = 2;
+	int32 SelectedSlot = 0;
 
 	/** Opacity of a target in the top / bottom row. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction List", meta = (ClampMin = 0, ClampMax = 1))
-	float EdgeSlotOpacity = 0.4f;
+	float EdgeSlotOpacity = 1.f;
 
 	/** Seconds the rows take to slide into place after the selection moved; 0 = instant (R6). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction List", meta = (ClampMin = 0))
-	float ScrollAnimTime = 0.12f;
+	float ScrollAnimTime = 0.f;
 
 	/** Draw a pixel frame round the list while it shows targets (HudStyle U3); painted over it, layout untouched. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction List")
@@ -45,7 +45,7 @@ public:
 
 	/** Gap between the rows and the frame, px. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction List", meta = (ClampMin = 0))
-	float FramePadding = 6.f;
+	float FramePadding = 0.f;
 
 	/** The HUD frame, edges only: it is painted over the rows and must not hide them. */
 	static FSlateBrush MakeFrameBrush();

@@ -25,7 +25,7 @@ public:
 
 	/** Health at start (and after every refill). Set on the server at BeginPlay. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Health", meta = (ClampMin = 1))
-	float MaxHealth = 100.f;
+	float MaxHealth = 0.f;
 
 	/** true: at zero health refill to MaxHealth on the next tick; false: stay depleted. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Health")

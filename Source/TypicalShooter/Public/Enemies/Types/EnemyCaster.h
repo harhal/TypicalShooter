@@ -21,26 +21,30 @@ public:
 	AEnemyCaster();
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Caster", meta = (ClampMin = "0", Units = "cm"))
-	float CastRange = 1800.f;
+	float CastRange = 0.f;
 
 	/** The mark only shows the spot this long, seconds: the time to step out. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Caster", meta = (ClampMin = "0"))
-	float MarkDelay = 1.f;
+	float MarkDelay = 0.f;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Caster", meta = (ClampMin = "0", Units = "cm"))
-	float ZoneRadius = 250.f;
+	float ZoneRadius = 0.f;
 
 	/** It burns this long, seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Caster", meta = (ClampMin = "0"))
-	float ZoneTime = 3.f;
+	float ZoneTime = 0.f;
 
 	/** Physical damage per second in the fire at level 1 (the enemy level scales it like shots). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Caster", meta = (ClampMin = "0"))
-	float ZoneDamagePerSecond = 10.f;
+	float ZoneDamagePerSecond = 0.f;
 
 	/** Seconds from the end of one mark to the next cast. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Caster", meta = (ClampMin = "0"))
-	float CastCooldown = 3.f;
+	float CastCooldown = 0.f;
+
+	/** The floor under the player is looked for this far down; without one the mark is at the player's feet. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy|Caster", meta = (ClampMin = "0", Units = "cm"))
+	float FloorProbe = 0.f;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy|Caster")
 	TSubclassOf<AEnemyHazardZone> ZoneClass;

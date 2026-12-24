@@ -96,4 +96,32 @@ bool FEnemiesArcShorterSideTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesArcBlockedSideTest, "TypicalShooter.Enemies.Positioning.ArcTakesTheOtherSideWhenBlocked",
+	EnemiesPositioningArcTest::Flags)
+bool FEnemiesArcBlockedSideTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesPositioningArcTest;
+	// Right next to the target, the goal on its other side: walking straight there means pushing into the target.
+	const FEnemyArcQuery Arc = Query(At(-110.f, 70.f), At(72.f, 700.f));
+	const auto NoRoomWhere = [](const TFunction<bool(float)>& Blocked)
+	{
+		return [Blocked](FVector& Point) { return !Blocked(FMath::FindDeltaAngleDegrees(-110.f, YawOf(Point))); };
+	};
+
+	const FVector Open = EnemyPositioning::ChooseArcGoal(Arc, NoRoomWhere([](float) { return false; }));
+	TestEqual(TEXT("Room everywhere: the next waypoint of the shorter side"), Open, EnemyPositioning::NextArcWaypoint(Arc));
+
+	const float Side = FMath::Sign(FMath::FindDeltaAngleDegrees(-110.f, YawOf(Open)));
+	const FVector Other = EnemyPositioning::ChooseArcGoal(Arc, NoRoomWhere([Side](const float Turn) { return Turn * Side > 1.f; }));
+	TestEqual(TEXT("No room on the shorter side: one step the other way"), Gap(YawOf(Other), -110.f - Side * 45.f), 0.f, 0.5f);
+
+	const FVector Out = EnemyPositioning::ChooseArcGoal(Arc, NoRoomWhere([](const float Turn) { return FMath::Abs(Turn) > 1.f; }));
+	TestEqual(TEXT("No room on either side: straight away from the target"), Gap(YawOf(Out), -110.f), 0.f, 0.5f);
+	TestEqual(TEXT("... to the band's inner edge"), float(FVector::Dist2D(Out, Target)), 500.f, 1.f);
+
+	TestEqual(TEXT("No room at all: the goal itself"),
+		EnemyPositioning::ChooseArcGoal(Arc, [](FVector&) { return false; }), Arc.Goal);
+	return true;
+}
+
 #endif

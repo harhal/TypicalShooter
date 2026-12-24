@@ -61,9 +61,6 @@ class TYPICALSHOOTER_API ALevelRoomsBuilder : public AActor
 	GENERATED_BODY()
 
 public:
-	/** Tag on spawned static pieces. */
-	static const FName PieceTag;
-
 	ALevelRoomsBuilder();
 
 	/** The run this builder plays: its levels choose the biomes and levels; none = Biome and NextLevelOptions (Run R2, R6). */
@@ -407,12 +404,6 @@ private:
 
 	FTimerHandle DepartureTimer;
 
-	/** Players are looked for in a waiting exit's cab this often. */
-	static constexpr float DepartureCheckInterval = 0.25f;
-
-	/** Share of an exit cab's ride after which the next level is built (the rest of the ride goes on in it). */
-	static constexpr float RebuildRideShare = 0.5f;
-
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ALevelCover>> Covers;
 
@@ -496,7 +487,4 @@ private:
 	int32 DifficultyLevel = 1;
 	FSimpleMulticastDelegate RunCompleted;
 	int32 PendingExit = INDEX_NONE;
-
-	/** An exit stands this far inside its elevator from the wall it covers. */
-	static constexpr float ExitInset = 20.f;
 };

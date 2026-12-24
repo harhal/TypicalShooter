@@ -83,8 +83,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsStyleHeightPickTest, "TypicalShooter
 bool FLevelRoomsStyleHeightPickTest::RunTest(const FString& Parameters)
 {
 	FLevelBiomeRooms Rooms;
-	ULevelArenaStyle* Flat = NewObject<ULevelArenaStyle>();
-	ULevelArenaStyle* Tall = NewObject<ULevelArenaStyle>();
+	ULevelArenaStyle* Flat = LevelParamsTest::MakeStyle<ULevelArenaStyle>();
+	ULevelArenaStyle* Tall = LevelParamsTest::MakeStyle<ULevelArenaStyle>();
 	Tall->Height = ELevelRoomHeight::Tall;
 	Rooms.BigArenaStyles.Add({Flat, 1.f});
 	Rooms.BigArenaStyles.Add({Tall, 1.f});

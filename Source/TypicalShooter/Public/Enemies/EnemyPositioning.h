@@ -10,17 +10,19 @@ struct FEnemyStandQuery
 {
 	FVector Self = FVector::ZeroVector;
 	FVector Target = FVector::ZeroVector;
-	float MinDistance = 800.f;
-	float MaxDistance = 1600.f;
+	float MinDistance = 0.f;
+	float MaxDistance = 0.f;
 	/** Random turn of the stand point around the target, so enemies do not line up. */
-	float JitterDegrees = 20.f;
+	float JitterDegrees = 0.f;
 	/** Random turn around the target when approaching without line of sight (to find another angle). */
-	float FlankDegrees = 60.f;
+	float FlankDegrees = 0.f;
+	/** A point that is not accepted is tried again turned by steps of this angle; 0 = no such tries. */
+	float SweepStepDegrees = 0.f;
 	bool bHasLineOfSight = true;
 	/** Yaw around the target the coordinator gave this enemy; unset = stand on the enemy's own side. */
 	TOptional<float> SectorYaw;
 	/** Half width of that sector: the enemy stays while inside it, and the stand point jitters within it. */
-	float SectorHalfWidth = 180.f;
+	float SectorHalfWidth = 0.f;
 	/** false: the enemy may stay anywhere in the band (the sector only steers where it goes when it has to move). */
 	bool bSectorRequiredToStay = true;
 	/** Neighbouring sectors' stand points keep at least this far apart (jitter is narrowed for it). */
@@ -34,10 +36,10 @@ struct FEnemyArcQuery
 	FVector Target = FVector::ZeroVector;
 	FVector Goal = FVector::ZeroVector;
 	/** Distance band the arc keeps to: the enemy's current distance, clamped into it. */
-	float MinDistance = 800.f;
-	float MaxDistance = 1600.f;
+	float MinDistance = 0.f;
+	float MaxDistance = 0.f;
 	/** Largest turn around the target per waypoint. */
-	float MaxStepDegrees = 45.f;
+	float MaxStepDegrees = 0.f;
 };
 
 namespace EnemyPositioning
@@ -48,6 +50,13 @@ namespace EnemyPositioning
 	 * distance clamped into the band and at its own height - so the enemy circles the target instead of crossing it.
 	 */
 	TYPICALSHOOTER_API FVector NextArcWaypoint(const FEnemyArcQuery& Query);
+
+	/**
+	 * The waypoint of NextArcWaypoint that has room (Accept may adjust the point): a whole or half step around the target,
+	 * the shorter side first, then the other one, then straight away from the target. Goal only when nothing has room:
+	 * walking straight at a goal behind the target pushes into it.
+	 */
+	TYPICALSHOOTER_API FVector ChooseArcGoal(const FEnemyArcQuery& Query, TFunctionRef<bool(FVector&)> Accept);
 
 	/**
 	 * false: stay (horizontally within the band and the target is visible).

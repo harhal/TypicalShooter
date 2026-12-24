@@ -55,7 +55,7 @@ public:
 
 	/** Sprint works only while the movement input is within this angle of the character's forward, degrees. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement States|Sprint", meta = (ClampMin = "0", ClampMax = "180"))
-	float SprintMaxInputAngle = 45.f;
+	float SprintMaxInputAngle = 0.f;
 
 	virtual float GetMaxSpeed() const override;
 	virtual float GetMaxAcceleration() const override;

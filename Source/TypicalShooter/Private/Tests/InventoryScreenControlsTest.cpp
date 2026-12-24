@@ -7,6 +7,7 @@
 
 #include "Engine/LocalPlayer.h"
 #include "Tests/InventoryTestFixture.h"
+#include "UI/InventoryUISettings.h"
 #include "UI/InventoryUISubsystem.h"
 
 namespace InventoryScreenControlsTest
@@ -152,7 +153,7 @@ bool FInventoryHoldToDestroyTest::RunTest(const FString& Parameters)
 	UI->SetNavigableContainers({ Container, F.Inventory });
 	int32 NumEvents = 0;
 	UI->OnDestroyHoldChanged.AddLambda([&NumEvents]() { ++NumEvents; });
-	const float Half = FHoldToDestroy::Duration * 0.5f;
+	const float Half = UInventoryUISettings::Get().DestroyHoldTime * 0.5f;
 	auto Tick = [&](const bool bHeld, const float Time) { return UI->TickDestroyHold(bHeld, F.Inventory, Time); };
 
 	UI->SetHoveredItem(Medkit);

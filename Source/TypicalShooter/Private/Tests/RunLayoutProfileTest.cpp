@@ -15,7 +15,7 @@ namespace RunLayoutProfileTest
 {
 	const ULevelLayoutProfile* MakeProfile(const int32 ArenaCount)
 	{
-		ULevelLayoutProfile* Profile = NewObject<ULevelLayoutProfile>();
+		ULevelLayoutProfile* Profile = LevelParamsTest::MakeProfile();
 		Profile->Rooms.ArenaCount = ArenaCount;
 		return Profile;
 	}
@@ -50,7 +50,7 @@ bool FRunLayoutProfileNoRunTest::RunTest(const FString& Parameters)
 {
 	using namespace RunLayoutProfileTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 	Builder->Biome = RunBuildTest::MakeBiome();
 	Builder->LayoutProfile = MakeProfile(1);
 	Builder->Seed = 7;
@@ -62,7 +62,7 @@ bool FRunLayoutProfileNoRunTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunLayoutProfileCheckTest, "TypicalShooter.Run.Layout.ProfileCheck", RunBuildTest::Flags)
 bool FRunLayoutProfileCheckTest::RunTest(const FString& Parameters)
 {
-	ULevelLayoutProfile* Profile = NewObject<ULevelLayoutProfile>();
+	ULevelLayoutProfile* Profile = LevelParamsTest::MakeProfile();
 	TestEqual(TEXT("The default shape generates"), LevelLayoutProfiles::Check(*Profile).Num(), 0);
 	AddExpectedError(TEXT("Room level generation failed"), EAutomationExpectedErrorFlags::Contains, 0);
 	Profile->Rooms.Radius = 2;
@@ -109,7 +109,7 @@ bool FRunLayoutTerraceTest::RunTest(const FString& Parameters)
 	float Half = 0.f;
 	float Small = 0.f;
 	float None = 0.f;
-	TestTrue(TEXT("Default: raised arenas"), CountRaised(FLevelTwoLayerParams(), Half) > 0);
+	TestTrue(TEXT("Default: raised arenas"), CountRaised(LevelParamsTest::Rooms().TwoLayer, Half) > 0);
 	TestTrue(TEXT("A smaller share: still raised"), CountRaised({0.25f, 4}, Small) > 0);
 	TestTrue(FString::Printf(TEXT("... with a smaller terrace (%.2f < %.2f)"), Small, Half), Small < Half);
 	TestEqual(TEXT("More floor cells asked than arenas have: none raised"), CountRaised({0.5f, 1000}, None), 0);

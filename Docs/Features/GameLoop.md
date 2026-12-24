@@ -112,7 +112,7 @@
 - **Мета-прогресс** (`Meta/`): `UMetaProgressSaveGame` (мета-валюта) в слоте `MetaProgress` (пользователь 0, локально у
   каждого игрока). `UMetaProgressSubsystem` (подсистема экземпляра игры) загружает слот при запуске; `AddMetaCurrency`
   (не ниже 0) сразу сохраняет и шлёт `GetChangedDelegate()`; `Get(WorldContext)` — подсистема текущей игры.
-- **Старт забега** (`Run/RunTravel.h`): сид едет в URL перехода (`Lvl_Rooms?RunSeed=N`, `MakeRunURL` / `ParseRunSeed`).
+- **Старт забега** (`GameLoop/RunTravel.h`; имя параметра и вид URL — `RunSeedOption` / `RunURLFormat` в Project Settings → Game → Game Loop): сид едет в URL перехода (`Lvl_Rooms?RunSeed=N`, `MakeRunURL` / `ParseRunSeed`).
   `ALevelRoomsBuilder::GetStartRunSeed`: свой `Seed`, иначе `RunSeed` из `OptionsString` режима игры, иначе случайный.
   Биом первого уровня — `RunLevels::PickFirstBiome(первая запись забега, сид)`.
 - **Смерть** (`GameLoop/PlayerLifeComponent`, у `ATypicalShooterCharacter`): пока не смертен, здоровье восполняется как
@@ -154,10 +154,11 @@
   волн не запускаются. `ShowsHeldWeapon`: `UCharacterActionAnimComponent` не прикрепляет модель оружия набора анимаций;
   `ShowsFirstPersonArms`: персонаж прячет руки от первого лица (`BeginPlay`); `ShowsCombatHud`: каждый `UPawnHudWidget`
   (счётчики, прицел) свёрнут, как при открытом экране. Список целей взаимодействия в лобби есть.
-- **Станции** (`GameLoop/LobbyStation`, `ALobbyStation`): серый куб со сферой взаимодействия (канал PlayerInteraction),
+- **Станции** (`GameLoop/LobbyStation`, `ALobbyStation`, блюпринт `BP_LobbyStation`): серый куб со сферой взаимодействия (канал PlayerInteraction);
+  меш, размер и радиус — в блюпринте.
   `Kind` (`ELobbyStationKind`: MetaShop / Wardrobe / Npc / Archive / Contracts) задаёт действие строки списка
   (`EInteractionType` Trade / Customize / Talk / Read / Review — дописаны в конец перечисления) и имя по умолчанию
-  (Meta shop / Wardrobe / Colleague / Archive / Contracts); `DisplayName` его заменяет.
+  (Meta shop / Wardrobe / Colleague / Archive / Contracts — `StationNames` в настройках Game Loop); `DisplayName` его заменяет.
 - **Экран станции** (`GameLoop/LobbyStationScreenComponent` у контроллера, `UI/Slate/StationScreen`): E / X на станции
   (`PrimaryInteract`) открывает на своей машине рамку с именем станции и строками `StationScreenTexts::Lines`: магазин —
   «BENEFITS POINTS: N» (мета-валюта из `UMetaProgressSubsystem`) и «NOTHING TO BUY YET», доска — основной контракт «MAIN: COMPLETE
@@ -167,7 +168,7 @@
   `ModalScreenInput::Set` держит персонажа (игнор движения и обзора, `IMC_Dialog`) и зовёт
   `ATypicalShooterPlayerController::RefreshScreens`: курсор, `IsScreenOpen` → `GetScreenOpenChangedDelegate` — все
   `UPawnHudWidget` (боевой HUD, прицел) свёрнуты, `UInteractionListWidget` пуст, контура цели нет; атаки игнорируются.
-- **Лифт старта забега** (`GameLoop/LobbyRunLift`, `ALobbyRunLift`): коробка кабины (4 × 4 × 3 м, без коллизии) над
+- **Лифт старта забега** (`GameLoop/LobbyRunLift`, `ALobbyRunLift`, блюпринт `BP_LobbyRunLift`): коробка кабины (4 × 4 × 3 м, без коллизии) над
   серой плитой. Сервер каждый тик проверяет, что у каждого контроллера игрока есть пешка и она внутри кабины; тогда через
   `DepartDelay` (2 с; кто-то вышел — отсчёт сброшен) один раз `ServerTravel` на `UGameLoopSettings::RunMap` с новым
   случайным сидом (`RunTravel::MakeRunURL`). Без `RunMap` лифт пишет предупреждение и стоит.
@@ -178,6 +179,7 @@
   `LobbyMap` = `Lvl_Lobby`, `RunMap` = `/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms`.
 - `GameDefaultMap` = `Lvl_Lobby` поставлен в `DefaultEngine.ini` руками (запись секции из кода переписывает её целиком);
   карта при запуске редактора осталась `Lvl_FirstPerson`.
+- Тексты станций, паузы и экрана конца забега — Project Settings → Game → Game Loop.
 - Тесты забега без лобби (новый забег на месте) очищают `LobbyMap` на время теста: `Tests/GameLoopNoLobbyScope.h`.
 
 ## Тесты
@@ -221,4 +223,4 @@
 - [ ] Мета-цель «Разорвать контракт».
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-23_

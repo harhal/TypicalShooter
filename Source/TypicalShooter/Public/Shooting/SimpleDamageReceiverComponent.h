@@ -19,7 +19,7 @@ public:
 
 	/** Durability at start. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Damage", meta = (ClampMin = 0))
-	float MaxDurability = 100.f;
+	float MaxDurability = 0.f;
 
 	/** Destroy the owning actor when durability reaches zero. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Damage")

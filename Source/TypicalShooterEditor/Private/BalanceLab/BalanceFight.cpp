@@ -2,16 +2,9 @@
 
 #include "BalanceLab/BalanceEncounter.h"
 #include "BalanceLab/BalanceEnemy.h"
+#include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "Grenade/GrenadeStats.h"
-
-namespace BalanceFightPrivate
-{
-	/** Health left by float rounding counts as none. */
-	constexpr float HealthTolerance = 0.001f;
-	/** A grenade without a cooldown is thrown again on the next frame. */
-	constexpr float MinGrenadeInterval = 1.f / 60.f;
-}
 
 FBalanceFight::FBalanceFight(const FBalanceSetupStats& InSetup, const FBalanceEncounterParams& InParams, FRandomStream& InRandom)
 	: Setup(InSetup)
@@ -182,7 +175,7 @@ void FBalanceFight::ThrowSeries()
 	ExplosionTimes.Sort();
 	// The cooldown counts from the end of the series (receiver abilities R16).
 	const float Cooldown = CharacterStats::Cooldown(Grenade.Cooldown, Setup.Bonuses.Get(ECharacterStat::GrenadeCooldown));
-	GrenadeReady = Time + FMath::Max(Grenade.GetSeriesDuration() + Cooldown, BalanceFightPrivate::MinGrenadeInterval);
+	GrenadeReady = Time + FMath::Max(Grenade.GetSeriesDuration() + Cooldown, UBalanceLabSettings::Get().GetFrameTime());
 	bGrenadeCharged = false;
 }
 
@@ -201,7 +194,7 @@ void FBalanceFight::Explode()
 void FBalanceFight::HurtEnemy(const int32 Id, const float Amount)
 {
 	Health[Id] -= Amount;
-	if (Health[Id] <= BalanceFightPrivate::HealthTolerance)
+	if (Health[Id] <= UBalanceLabSettings::Get().HealthTolerance)
 	{
 		Fire->Kill(Id, Time);
 	}

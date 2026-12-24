@@ -14,6 +14,7 @@ bool FPowerSourcesBatteryItemTest::RunTest(const FString& Parameters)
 	using namespace PowerSourcesTest;
 	InventoryCoreTest::FFixture F;
 	UInventoryComponent* Container = NewObject<UInventoryComponent>(F.World->SpawnActor<AActor>());
+	Container->SetGridRadius(2);
 	Container->RegisterComponent();
 
 	UInventoryItem* Battery = F.Inventory->AddItem(ResourceItem(EPowerResourceKind::Battery), FHhAxialCoord(0, 0));

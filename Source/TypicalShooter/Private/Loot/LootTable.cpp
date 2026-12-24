@@ -1,5 +1,6 @@
 #include "Loot/LootTable.h"
 
+#include "Difficulty/DifficultyLevelSettings.h"
 #include "Loot/LootGenerator.h"
 #include "Loot/LootItemTemplate.h"
 #include "Loot/LootRandom.h"
@@ -32,12 +33,12 @@ namespace LootTablePrivate
 float FLootRarityEntry::GetWeight(const int32 Level) const
 {
 	const FRichCurve* Curve = WeightByLevel.GetRichCurveConst();
-	return Curve && Curve->GetNumKeys() > 0 ? Curve->Eval(static_cast<float>(ULootSettings::ClampLevel(Level))) : 1.f;
+	return Curve && Curve->GetNumKeys() > 0 ? Curve->Eval(static_cast<float>(DifficultyLevel::Clamp(Level))) : 1.f;
 }
 
 void ULootTable::AddJunk(const int32 Seed, TArray<FInventoryItemManifest>& Items) const
 {
-	FRandomStream Stream(HashCombine(GetTypeHash(Seed), GetTypeHash(FStringView(TEXT("LootJunk")))));
+	FRandomStream Stream(HashCombine(GetTypeHash(Seed), GetTypeHash(FStringView(GET_MEMBER_NAME_STRING_CHECKED(ULootTable, JunkCount)))));
 	const int32 Count = JunkCount.Roll(Stream, 1.f);
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
@@ -49,7 +50,7 @@ TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 S
 {
 	using namespace LootTablePrivate;
 	FRandomStream Stream(Seed);
-	const int32 ClampedLevel = ULootSettings::ClampLevel(Level);
+	const int32 ClampedLevel = DifficultyLevel::Clamp(Level);
 	const TArray<float> Weights = TemplateWeights(*this);
 	const TArray<float> RarityPicks = RarityWeights(*this, ClampedLevel);
 	const int32 Count = ItemCount.Roll(Stream, GetDefault<ULootSettings>()->GetLevelMultiplier(ClampedLevel));

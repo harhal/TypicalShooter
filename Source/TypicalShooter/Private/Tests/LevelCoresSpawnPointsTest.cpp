@@ -10,16 +10,17 @@
 #include "RunBuildTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyWaveSpawner.h"
-#include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
+#include "LevelTileTestActors.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
+#include "Tests/TestEnemies.h"
 
 namespace LevelCoresSpawnPointsTest
 {
 	ALevelRoomsBuilder* Build(UWorld& World, ULevelBiome* Biome, const float CoreChance)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = 7;
 		Builder->Rooms.Cores = FLevelCoreChances::All(CoreChance);
@@ -41,7 +42,7 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 		ShootingTest::FWorldFixture Fixture(true);
 		ALevelRoomsBuilder* Builder = Build(*Fixture.World, RunBuildTest::MakeBiome(), 0.f);
 		int32 Hatches = 0;
-		for (TActorIterator<ALevelGreySpawnHatch> It(Fixture.World); It; ++It)
+		for (TActorIterator<ALevelTileTestSpawnHatch> It(Fixture.World); It; ++It)
 		{
 			++Hatches;
 			TestTrue(TEXT("A hatch on a spawn tile cell"), Builder->GetSpawnTileCells().Contains(CellOf(*Builder, It->GetActorTransform())));
@@ -65,7 +66,7 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 		if (TestNotNull(TEXT("An arena"), Arena))
 		{
 			FEnemyWave Wave;
-			Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+			Wave.Enemies.Add({ATestEnemy::StaticClass(), 1});
 			Arena->StartFight({Wave});
 			if (TestNotNull(TEXT("The fight has a spawner"), Arena->GetSpawner()))
 			{
@@ -89,7 +90,7 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 		ShootingTest::FWorldFixture Fixture(true);
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
 		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Biome);
-		Core->Prefab = ALevelGreySpawnHatch::StaticClass();
+		Core->Prefab = ALevelTileTestSpawnHatch::StaticClass();
 		LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), Core);
 		ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome, 1.f);
 		int32 Checked = 0;

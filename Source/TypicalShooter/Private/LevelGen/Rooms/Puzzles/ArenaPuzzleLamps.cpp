@@ -1,5 +1,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleLamps.h"
 
+#include "LevelGen/States/LevelStateSettings.h"
+
 TArray<EArenaLampState> ArenaPuzzleLamps::GetStates(const FArenaPuzzleProgress& Progress)
 {
 	using L = EArenaLampState;
@@ -22,7 +24,7 @@ TArray<EArenaLampState> ArenaPuzzleLamps::GetStates(const FArenaPuzzleProgress& 
 float ArenaPuzzleLamps::GetBlinkInterval(const float TimeLeft, const float TimeLimit)
 {
 	const float Share = TimeLimit > 0.f ? FMath::Clamp(TimeLeft / TimeLimit, 0.f, 1.f) : 1.f;
-	return FMath::Lerp(FastInterval, SlowInterval, Share);
+	return FMath::Lerp(ULevelStateSettings::Get().PuzzleFastBlink, ULevelStateSettings::Get().PuzzleSlowBlink, Share);
 }
 
 bool ArenaPuzzleLamps::IsLit(const EArenaLampState State, const float Interval, const float Time)

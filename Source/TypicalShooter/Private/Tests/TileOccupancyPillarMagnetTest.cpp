@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelCoverMagnet.h"
 
@@ -14,7 +15,7 @@ namespace TileOccupancyPillarMagnetTest
 
 	ALevelCover* SpawnCover(UWorld& World, const ELevelCoverKind Kind, const FTransform& Transform)
 	{
-		ALevelCover* Cover = World.SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), Transform);
+		ALevelCover* Cover = World.SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), Transform);
 		Cover->SetKind(Kind);
 		Cover->FinishSpawning(Transform);
 		return Cover;

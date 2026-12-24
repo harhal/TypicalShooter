@@ -1,6 +1,7 @@
 #include "BalanceLab/BalanceCsv.h"
 
 #include "BalanceLab/BalanceKillTable.h"
+#include "BalanceLab/BalanceLabLookSettings.h"
 #include "BalanceLab/BalanceLabModel.h"
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
@@ -10,7 +11,8 @@ namespace BalanceCsvPrivate
 {
 	FString Quote(const FString& Cell)
 	{
-		return FString::Printf(TEXT("\"%s\""), *Cell.Replace(TEXT("\""), TEXT("\"\"")));
+		const FString& Mark = UBalanceLabLookSettings::Get().CsvQuote;
+		return Mark + Cell.Replace(*Mark, *(Mark + Mark)) + Mark;
 	}
 
 	FString Number(const TOptional<float>& Value)
@@ -20,14 +22,14 @@ namespace BalanceCsvPrivate
 
 	FString Line(const TArray<FString>& Cells)
 	{
-		return FString::Join(Cells, TEXT(",")) + LINE_TERMINATOR;
+		return FString::Join(Cells, *UBalanceLabLookSettings::Get().CsvSeparator) + LINE_TERMINATOR;
 	}
 
 	void AddKills(TArray<FString>& Cells, const TOptional<FBalanceShotsToKill>& Shots, const TOptional<FBalanceTimeToKill>& Time)
 	{
 		Cells.Add(Shots ? FString::FromInt(Shots->WithoutCrits) : FString());
 		Cells.Add(Shots ? FString::SanitizeFloat(Shots->Average) : FString());
-		Cells.Add(Shots ? FString::FromInt(Shots->Worst10Percent) : FString());
+		Cells.Add(Shots ? FString::FromInt(Shots->WorstTail) : FString());
 		Cells.Add(Time ? FString::SanitizeFloat(Time->Average) : FString());
 	}
 }
@@ -41,15 +43,15 @@ FString BalanceCsv::MakeCurves(const FBalanceLabModel& Model)
 		Setups.Add(&Setup);
 	}
 	TArray<FString> Header = { Quote(BalanceAxes::Get(Model.GetAxis()).Name.ToString()) };
-	const FString Measure = BalanceAxes::GetName(Model.GetMeasure()).ToString();
+	const FText Measure = BalanceAxes::GetName(Model.GetMeasure());
 	for (const FBalanceLabSetup* Setup : Setups)
 	{
-		Header.Add(Quote(FString::Printf(TEXT("%s: %s"), *Setup->Name.ToString(), *Measure)));
+		Header.Add(Quote(FText::Format(BalanceText::Get(EBalanceText::SetupRow), Setup->Name, Measure).ToString()));
 	}
 	const TArray<FBalanceSpreadPoint>& Spread = Model.GetSpread();
 	if (!Spread.IsEmpty())
 	{
-		Header.Append({ TEXT("Random setups 10%"), TEXT("Random setups median"), TEXT("Random setups 90%") });
+		Header.Append(UBalanceLabLookSettings::Get().SpreadColumns);
 	}
 	FString Csv = Line(Header);
 	for (int32 Point = 0; Point < Setups[0]->Curve.Num(); ++Point)
@@ -75,8 +77,7 @@ FString BalanceCsv::MakeCurves(const FBalanceLabModel& Model)
 FString BalanceCsv::MakeKills(const TConstArrayView<FBalanceKillRow> Rows)
 {
 	using namespace BalanceCsvPrivate;
-	FString Csv = Line({ TEXT("Enemy"), TEXT("Health"), TEXT("Body shots without crits"), TEXT("Body shots"), TEXT("Body shots worst 10%"),
-		TEXT("Body seconds"), TEXT("Headshots without crits"), TEXT("Headshots"), TEXT("Headshots worst 10%"), TEXT("Head seconds"), TEXT("Grenades") });
+	FString Csv = Line(UBalanceLabLookSettings::Get().KillColumns);
 	for (const FBalanceKillRow& Row : Rows)
 	{
 		TArray<FString> Cells = { Quote(Row.Enemy.ToString()), FString::SanitizeFloat(Row.Health) };
@@ -90,9 +91,10 @@ FString BalanceCsv::MakeKills(const TConstArrayView<FBalanceKillRow> Rows)
 
 FString BalanceCsv::Save(const FBalanceLabModel& Model)
 {
-	const FString Folder = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("BalanceLab"));
+	const UBalanceLabLookSettings& Look = UBalanceLabLookSettings::Get();
+	const FString Folder = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / Look.CsvFolder);
 	const FString Time = FDateTime::Now().ToString();
-	const bool bSaved = FFileHelper::SaveStringToFile(MakeCurves(Model), *(Folder / Time + TEXT("_Curves.csv")), FFileHelper::EEncodingOptions::ForceUTF8)
-		&& FFileHelper::SaveStringToFile(MakeKills(Model.GetKills()), *(Folder / Time + TEXT("_Kills.csv")), FFileHelper::EEncodingOptions::ForceUTF8);
+	const bool bSaved = FFileHelper::SaveStringToFile(MakeCurves(Model), *(Folder / Time + Look.CurvesFileSuffix), FFileHelper::EEncodingOptions::ForceUTF8)
+		&& FFileHelper::SaveStringToFile(MakeKills(Model.GetKills()), *(Folder / Time + Look.KillsFileSuffix), FFileHelper::EEncodingOptions::ForceUTF8);
 	return bSaved ? Folder : FString();
 }

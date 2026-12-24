@@ -15,9 +15,6 @@ class SLevelCoreCell;
 class TYPICALSHOOTEREDITOR_API SLevelCoreCellsPanel : public SCompoundWidget
 {
 public:
-	/** Rings of offsets around the anchor the grid shows. */
-	static constexpr int32 Radius = 3;
-
 	SLATE_BEGIN_ARGS(SLevelCoreCellsPanel) {}
 		SLATE_ARGUMENT(TWeakObjectPtr<ULevelCellsTile>, Core)
 	SLATE_END_ARGS()
@@ -33,7 +30,7 @@ public:
 	/** Marks the cells under the prefab's points (LevelCoreCellsEdit::FillFromPrefab); the cells changed. */
 	int32 FillFromPrefab();
 
-	/** The grid's cells, one per offset within Radius. */
+	/** The grid's cells, one per offset within CellRings of ULevelTileEditorSettings around the anchor. */
 	const TArray<TSharedRef<SLevelCoreCell>>& GetCells() const { return Cells; }
 	/** The role the grid shows at Offset (unset: not the core's or off the grid). */
 	TOptional<ELevelTileCellRole> GetShownRole(const FHhAxialCoord& Offset) const;

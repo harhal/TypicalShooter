@@ -16,13 +16,13 @@ struct FPixelCrosshairShape
 
 	/** Empty pixels between the centre and each stroke. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Crosshair", meta = (ClampMin = "0"))
-	int32 Gap = 4;
+	int32 Gap = 0;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Crosshair", meta = (ClampMin = "1"))
-	int32 Length = 6;
+	int32 Length = 1;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Crosshair", meta = (ClampMin = "1"))
-	int32 Thickness = 2;
+	int32 Thickness = 1;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Crosshair")
 	bool bCenterDot = true;
@@ -51,7 +51,7 @@ public:
 
 	void Construct(const FArguments& InArgs);
 
-	/** Shows Marker around the centre from Now (platform seconds) for PixelHitMarker::Duration. */
+	/** Shows Marker around the centre from Now (platform seconds) for UCombatHudSettings::HitMarkerTime. */
 	void ShowHitMarker(const FHitMarker& Marker, double Now);
 
 	/** The marker shown at Now, if any. */

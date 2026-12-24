@@ -7,12 +7,6 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "TypicalShooter.h"
 
-namespace EnemyImpDroneDashPrivate
-{
-	/** The dash also ends this close to where the target stood. */
-	constexpr float GoalReach = 40.f;
-}
-
 void AEnemyImpDrone::StartHover()
 {
 	DashStage = EDashStage::Hover;
@@ -27,7 +21,7 @@ void AEnemyImpDrone::StartDash()
 	DashGoal = Target ? Target->GetActorLocation() : GetActorLocation() + GetActorForwardVector() * DashDistance;
 	const FVector ToGoal = DashGoal - GetActorLocation();
 	DashDirection = ToGoal.IsNearlyZero() ? GetActorForwardVector() : ToGoal.GetSafeNormal();
-	DashEnd = GetWorld()->GetTimeSeconds() + FMath::Clamp(ToGoal.Size() / DashSpeed, 0.05f, MaxDashTime);
+	DashEnd = GetWorld()->GetTimeSeconds() + FMath::Clamp(ToGoal.Size() / DashSpeed, MinDashTime, MaxDashTime);
 	DashStage = EDashStage::Dashing;
 	SetActorRotation(FRotator(0.f, DashDirection.Rotation().Yaw, 0.f));
 	GetCharacterMovement()->MaxFlySpeed = DashSpeed;
@@ -52,7 +46,7 @@ void AEnemyImpDrone::UpdateDash()
 	}
 	const AActor* Target = AttackTarget.Get();
 	const bool bContact = Target && FVector::Dist(GetActorLocation(), Target->GetActorLocation()) <= ContactDistance;
-	const bool bAtGoal = FVector::Dist(GetActorLocation(), DashGoal) <= EnemyImpDroneDashPrivate::GoalReach;
+	const bool bAtGoal = FVector::Dist(GetActorLocation(), DashGoal) <= GoalReach;
 	if (bContact || bAtGoal || GetWorld()->GetTimeSeconds() >= DashEnd)
 	{
 		LightFuse();

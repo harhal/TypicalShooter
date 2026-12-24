@@ -8,8 +8,9 @@
 #include "ArenaShotTrigger.generated.h"
 
 class USimpleDamageReceiverComponent;
+class UStaticMeshComponent;
 
-/** Counted when its durability is used up while it can be used; otherwise it shrugs the damage off (restored at once). */
+/** Used when its durability is used up; if that did not count it shrugs the damage off (restored at once). */
 UCLASS(Abstract)
 class TYPICALSHOOTER_API AArenaShotTrigger : public AArenaPuzzleTrigger
 {
@@ -23,20 +24,15 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void OnReset() override;
-	virtual void UpdateLook() override;
 
-	/** Counted: the body is hidden and stops blocking (a destroyed object). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Puzzle")
-	bool bHideWhenCounted = false;
-
-	UPROPERTY(VisibleAnywhere, Category = "Puzzle")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Puzzle")
 	TObjectPtr<USimpleDamageReceiverComponent> DamageReceiver;
 
 private:
 	void OnDepleted();
 };
 
-/** A target: any damaging hit counts it. */
+/** A target: any damaging hit counts it (the tiny durability of its blueprint). */
 UCLASS()
 class TYPICALSHOOTER_API AArenaTargetTrigger : public AArenaShotTrigger
 {
@@ -61,12 +57,14 @@ public:
 	/** Server, before FinishSpawning: mesh, size and durability of the variant. */
 	void SetVariant(const FArenaDestructibleVariant& InVariant);
 
+	UFUNCTION(BlueprintPure, Category = "Puzzle")
 	const FArenaDestructibleVariant& GetVariant() const { return Variant; }
 
-private:
-	UFUNCTION()
-	void OnRep_Variant();
+	/** Every machine: Mesh takes the variant's mesh and size, standing on the trigger's floor; without a variant it stays as in the blueprint. */
+	UFUNCTION(BlueprintCallable, Category = "Puzzle")
+	void ShowVariant(UStaticMeshComponent* Mesh) const;
 
-	UPROPERTY(ReplicatedUsing = OnRep_Variant)
+private:
+	UPROPERTY(Replicated)
 	FArenaDestructibleVariant Variant;
 };

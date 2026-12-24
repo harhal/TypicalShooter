@@ -34,7 +34,7 @@ namespace LevelRooms
 {
 	bool PlaceShop(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params)
 	{
-		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomShop"));
+		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomShop);
 		for (const int32 Anchor : LevelRoomShopImpl::GetAnchors(Layout, Params.ShopZone, Random))
 		{
 			const int32 Shop = AttachBlock(Layout, Anchor, ELevelRoomKind::Shop, Params.ShopSize.Min, Params.ShopSize.Roll(Random),

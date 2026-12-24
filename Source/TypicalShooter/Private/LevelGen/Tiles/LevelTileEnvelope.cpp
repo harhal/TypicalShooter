@@ -2,25 +2,18 @@
 
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
-
-namespace LevelTileEnvelopePrivate
-{
-	/** A chamfer prefab is 100 cm long (scaled to the chamfer by the builder). */
-	constexpr double ChamferHalfLength = 50.0;
-	/** Chamfer ends may overlap their neighbours by about a wall thickness. */
-	constexpr double ChamferEndSpare = 40.0;
-}
 
 FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry& Geometry)
 {
-	using namespace LevelTileEnvelopePrivate;
-	const double Spare = Geometry.TileSize * 0.1;
+	const ULevelGenSettings& Settings = ULevelGenSettings::Get();
+	const double Spare = Geometry.TileSize * Settings.SpareShare;
 	const double Apothem = Geometry.TileSize / 2.0;
 	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
 	const double Layer = Geometry.LayerHeight;
 	const double HalfFace = Circumradius / 2.0 + Spare;
-	const double WallHalfThickness = Geometry.TileSize / 4.0;
+	const double WallHalfThickness = Geometry.TileSize * Settings.WallThicknessShare / 2.0;
 	const FVector Cell(Apothem + Spare, Circumradius + Spare, 0.0);
 	switch (Role)
 	{
@@ -34,7 +27,7 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 		return FBox(FVector(-Apothem - Spare, -HalfFace, -Spare), FVector(Apothem + Spare, HalfFace, Layer + Spare));
 	case ELevelTileRole::Chamfer:
 	{
-		const double HalfLength = ChamferHalfLength + ChamferEndSpare;
+		const double HalfLength = Settings.ChamferPrefabLength / 2.0 + Settings.ChamferEndSpare;
 		return FBox(FVector(-WallHalfThickness, -HalfLength, -Spare), FVector(WallHalfThickness, HalfLength, Layer + Spare));
 	}
 	case ELevelTileRole::ShopOffer:
@@ -49,7 +42,7 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 		return FBox(-Cell - FVector(0.0, 0.0, Layer / 2.0), Cell + FVector(0.0, 0.0, Layer + Spare));
 	case ELevelTileRole::Pillar:
 	{
-		const double Half = Geometry.TileSize / 4.0;
+		const double Half = Geometry.TileSize * Settings.PillarWidthShare / 2.0;
 		return FBox(FVector(-Half, -Half, -Spare), FVector(Half, Half, Layer * 2.0 + Spare));
 	}
 	default:
@@ -63,7 +56,7 @@ FBox LevelTileEnvelope::GetCore(const ULevelCoreTile& Core, const FLevelRoomGeom
 	FLevelRoomGeometry AtOrigin = Geometry;
 	AtOrigin.Origin = FVector::ZeroVector;
 	const FBox Floor = Get(ELevelTileRole::Floor, AtOrigin);
-	const FVector Up(0.0, 0.0, Geometry.LayerHeight + Geometry.TileSize * 0.1);
+	const FVector Up(0.0, 0.0, Geometry.LayerHeight + Geometry.TileSize * ULevelGenSettings::Get().SpareShare);
 	FBox Box(ForceInit);
 	for (const FLevelCell& Cell : Core.GetCells(FLevelCell(0, 0, 0), 0))
 	{

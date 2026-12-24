@@ -1,6 +1,6 @@
 #include "GameLoop/PauseMenu.h"
 
-#define LOCTEXT_NAMESPACE "PauseMenu"
+#include "GameLoop/GameLoopSettings.h"
 
 FPauseMenuState FPauseMenuState::Make(const bool bCanClockOut)
 {
@@ -65,39 +65,30 @@ EPauseMenuAction FPauseMenuState::Cancel()
 
 FText PauseMenuTexts::Title()
 {
-	return LOCTEXT("Title", "MENU");
+	return GetDefault<UGameLoopSettings>()->PauseMenuTitle;
 }
 
 FText PauseMenuTexts::Label(const EPauseMenuItem Item)
 {
-	switch (Item)
-	{
-	case EPauseMenuItem::Resume: return LOCTEXT("Resume", "RESUME");
-	case EPauseMenuItem::KeyBindings: return LOCTEXT("KeyBindings", "KEY BINDINGS");
-	case EPauseMenuItem::ClockOut: return LOCTEXT("ClockOut", "CLOCK OUT");
-	case EPauseMenuItem::Quit: return LOCTEXT("Quit", "QUIT");
-	}
-	return FText::GetEmpty();
+	return GetDefault<UGameLoopSettings>()->PauseMenuItems.FindRef(Item);
 }
 
 FText PauseMenuTexts::ItemsHints()
 {
-	return LOCTEXT("ItemsHints", "Up / Down - choose      A / Enter - select      B / Right mouse - back");
+	return GetDefault<UGameLoopSettings>()->PauseMenuHints;
 }
 
 FText PauseMenuTexts::ConfirmTitle()
 {
-	return LOCTEXT("ConfirmTitle", "CLOCK OUT?");
+	return GetDefault<UGameLoopSettings>()->ClockOutTitle;
 }
 
 FText PauseMenuTexts::ConfirmWarning()
 {
-	return LOCTEXT("ConfirmWarning", "ALL LOOT FOUND WILL BE LOST");
+	return GetDefault<UGameLoopSettings>()->ClockOutWarning;
 }
 
 FText PauseMenuTexts::ConfirmHints()
 {
-	return LOCTEXT("ConfirmHints", "A / Enter - clock out      B / Right mouse - stay");
+	return GetDefault<UGameLoopSettings>()->ClockOutHints;
 }
-
-#undef LOCTEXT_NAMESPACE

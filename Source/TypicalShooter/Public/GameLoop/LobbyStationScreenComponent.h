@@ -21,8 +21,6 @@ class TYPICALSHOOTER_API ULobbyStationScreenComponent : public UActorComponent
 public:
 	ULobbyStationScreenComponent();
 
-	static constexpr int32 DialogIMCPriority = 2;
-
 	void Open(ALobbyStation* Station);
 	void Close();
 

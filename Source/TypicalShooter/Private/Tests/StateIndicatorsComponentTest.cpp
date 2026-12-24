@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "StateIndicators/StateIndicatorSettings.h"
 #include "ShootingTestFixture.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -60,7 +61,7 @@ bool FStateIndicatorsComponentTest::RunTest(const FString& Parameters)
 	Indicator->SetState(EStateIndicator::Fight);
 	TestTrue(TEXT("Fight: ticks while blinking"), Indicator->IsComponentTickEnabled());
 	const int32 LitBefore = CountLit(*Indicator);
-	Fixture.Tick(0.6f * StateIndicatorPattern::FightInterval);
+	Fixture.Tick(0.6f * GetDefault<UStateIndicatorSettings>()->FightInterval);
 	TestNotEqual(TEXT("Fight: the row blinks over time"), CountLit(*Indicator), LitBefore);
 
 	Indicator->SetState(EStateIndicator::Hidden);

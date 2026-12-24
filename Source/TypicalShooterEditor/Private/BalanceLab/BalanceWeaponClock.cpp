@@ -1,17 +1,12 @@
 #include "BalanceLab/BalanceWeaponClock.h"
 
+#include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
-
-namespace BalanceWeaponClockPrivate
-{
-	/** A zero pause between bursts lasts until the next frame (UAttackGameplayAbility::SetTimer). */
-	constexpr float MinBurstInterval = 1.f / 60.f;
-}
 
 FBalanceWeaponClock::FBalanceWeaponClock(const FBalanceWeapon& Weapon)
 	: ShotsPerBurst(FMath::Max(Weapon.Stats.ShotsPerBurst, 1))
 	, ShotInterval(FMath::Max(Weapon.Stats.ShotInterval, 0.f))
-	, BurstInterval(FMath::Max(Weapon.Stats.BurstInterval, BalanceWeaponClockPrivate::MinBurstInterval))
+	, BurstInterval(FMath::Max(Weapon.Stats.BurstInterval, UBalanceLabSettings::Get().GetFrameTime()))
 	, MagazineSize(FMath::Max(Weapon.MagazineSize, 1))
 	, ReloadTime(FMath::Max(Weapon.ReloadTime, 0.f))
 	, ShotsLeftInBurst(ShotsPerBurst)

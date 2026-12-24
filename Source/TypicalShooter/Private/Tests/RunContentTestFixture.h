@@ -7,10 +7,13 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelSlotObject.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "Run/RunDefinition.h"
 
 namespace RunContentTest
@@ -65,6 +68,71 @@ namespace RunContentTest
 			}
 		}
 		return Result;
+	}
+
+	inline void AddPrefabs(const ULevelTileSet* Set, const ELevelTileRole Role, TArray<UClass*>& Prefabs)
+	{
+		const FLevelTileSetRole* Group = Set ? Set->FindRole(Role) : nullptr;
+		for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
+		{
+			if (UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr)
+			{
+				Prefabs.AddUnique(Prefab);
+			}
+		}
+	}
+
+	/** The grey template set and the set of every style of the run and its finale, each once. */
+	inline TArray<const ULevelTileSet*> GetTileSets()
+	{
+		TArray<const ULevelTileSet*> Sets;
+		if (const ULevelTileSet* Template = GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous())
+		{
+			Sets.Add(Template);
+		}
+		const URunDefinition* Run = LoadRun();
+		for (const bool bFinale : {false, true})
+		{
+			for (const ULevelBiome* Biome : Run ? GetBiomes(*Run, bFinale) : TArray<const ULevelBiome*>())
+			{
+				for (const ULevelRoomStyle* Style : GetStyles(*Biome))
+				{
+					if (Style->TileSet)
+					{
+						Sets.AddUnique(Style->TileSet);
+					}
+				}
+			}
+		}
+		return Sets;
+	}
+
+	/** Prefabs of Role in GetTileSets(), each once. */
+	inline TArray<UClass*> GetPrefabs(const ELevelTileRole Role)
+	{
+		TArray<UClass*> Prefabs;
+		for (const ULevelTileSet* Set : GetTileSets())
+		{
+			AddPrefabs(Set, Role, Prefabs);
+		}
+		return Prefabs;
+	}
+
+	/** Prefabs of the slot objects of Kind in GetTileSets(), each once. */
+	inline TArray<UClass*> GetSlotPrefabs(const ELevelSlotKind Kind)
+	{
+		TArray<UClass*> Prefabs;
+		for (const ULevelTileSet* Set : GetTileSets())
+		{
+			for (const FLevelSlotObjectEntry& Entry : Set->SlotObjects)
+			{
+				if (UClass* Prefab = Entry.Object && Entry.Object->Kind == Kind ? Entry.Object->Prefab.LoadSynchronous() : nullptr)
+				{
+					Prefabs.AddUnique(Prefab);
+				}
+			}
+		}
+		return Prefabs;
 	}
 
 	/** The folder of an asset's package ("" for none). */

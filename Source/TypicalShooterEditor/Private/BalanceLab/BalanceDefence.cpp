@@ -1,12 +1,7 @@
 #include "BalanceLab/BalanceDefence.h"
 
+#include "BalanceLab/BalanceLabSettings.h"
 #include "Stats/CharacterStats.h"
-
-namespace BalanceDefencePrivate
-{
-	/** A shield holds at least a frame, so raising it always takes time. */
-	constexpr float MinDuration = 1.f / 60.f;
-}
 
 FBalanceDefence::FBalanceDefence(const float Armor, const TOptional<FShieldSnapshot>& InShield, const bool bInPaidRaises)
 	: DamageShare(1.f - CharacterStats::ArmorReduction(Armor))
@@ -59,7 +54,8 @@ void FBalanceDefence::Advance(const float Time)
 		{
 			bUp = true;
 			Capacity = Shield->Capacity;
-			NextChange += FMath::Max(Shield->Duration, BalanceDefencePrivate::MinDuration);
+			// A shield holds at least a frame, so raising it always takes time.
+			NextChange += FMath::Max(Shield->Duration, UBalanceLabSettings::Get().GetFrameTime());
 		}
 	}
 }

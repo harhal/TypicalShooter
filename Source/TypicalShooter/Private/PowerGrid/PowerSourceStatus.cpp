@@ -2,10 +2,9 @@
 
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "PowerGrid/PowerGridSettings.h"
 #include "PowerGrid/PowerSourceCharge.h"
 #include "PowerGrid/PowerSourceRefillComponent.h"
-
-#define LOCTEXT_NAMESPACE "PowerSourceStatus"
 
 namespace PowerSourceStatusPrivate
 {
@@ -45,13 +44,5 @@ TArray<FPowerSourceStatus> PowerSourceStatus::Build(const UInventoryComponent& I
 
 FText PowerSourceStatus::DescribeLack(const EPowerSourceRefill Refill)
 {
-	switch (Refill)
-	{
-	case EPowerSourceRefill::Pain: return LOCTEXT("NoHealth", "NO HEALTH");
-	case EPowerSourceRefill::Battery: return LOCTEXT("NoBatteries", "NO BATTERIES");
-	case EPowerSourceRefill::Soul: return LOCTEXT("NoSouls", "NO SOULS");
-	default: return LOCTEXT("Empty", "EMPTY");
-	}
+	return GetDefault<UPowerGridSettings>()->LackTexts.FindRef(Refill);
 }
-
-#undef LOCTEXT_NAMESPACE

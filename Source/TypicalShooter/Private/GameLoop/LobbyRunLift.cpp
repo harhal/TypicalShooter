@@ -2,32 +2,21 @@
 
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "GameLoop/GameLoopSettings.h"
-#include "Run/RunTravel.h"
+#include "GameLoop/RunTravel.h"
 #include "TypicalShooter.h"
-#include "UObject/ConstructorHelpers.h"
 
 ALobbyRunLift::ALobbyRunLift()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	Cab = CreateDefaultSubobject<UBoxComponent>(TEXT("Cab"));
 	RootComponent = Cab;
-	Cab->SetBoxExtent(FVector(200.f, 200.f, 150.f));
 	Cab->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Floor = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Floor"));
 	Floor->SetupAttachment(Cab);
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
-	if (Cube.Succeeded())
-	{
-		Floor->SetStaticMesh(Cube.Object);
-	}
-	// The engine cube is 100 units: a 4 x 4 m plate under the cab.
-	Floor->SetRelativeLocation(FVector(0.f, 0.f, -150.f));
-	Floor->SetRelativeScale3D(FVector(4.f, 4.f, 0.1f));
 }
 
 bool ALobbyRunLift::IsInside(const AActor* Actor) const

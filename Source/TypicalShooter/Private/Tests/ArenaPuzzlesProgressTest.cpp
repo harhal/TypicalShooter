@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "TileTestContent.h"
 #include "EngineUtils.h"
 #include "InventoryComponent.h"
 #include "ShootingTestFixture.h"
@@ -19,6 +20,7 @@
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
+#include "Tests/TestEnemies.h"
 
 namespace ArenaPuzzlesProgressTest
 {
@@ -44,7 +46,7 @@ namespace ArenaPuzzlesProgressTest
 		FEnemyWave MakeWave() const
 		{
 			FEnemyWave Wave;
-			Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+			Wave.Enemies.Add({ATestEnemy::StaticClass(), 1});
 			return Wave;
 		}
 
@@ -54,7 +56,8 @@ namespace ArenaPuzzlesProgressTest
 			TArray<TObjectPtr<AArenaPuzzleTrigger>> Triggers;
 			for (int32 Index = 0; Index < Count; ++Index)
 			{
-				Triggers.Add(Fixture.World->SpawnActor<TTrigger>(FVector(100.f * Index, 300.f, 0.f), FRotator::ZeroRotator));
+				Triggers.Add(TileTestContent::SpawnSlotObject<TTrigger>(*Fixture.World,
+					LevelSlotObjects::FromTrigger(GetDefault<TTrigger>()->GetKind()), FVector(100.f * Index, 300.f, 0.f)));
 			}
 			return Triggers;
 		}

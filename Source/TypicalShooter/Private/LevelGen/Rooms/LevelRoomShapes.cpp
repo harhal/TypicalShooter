@@ -163,7 +163,8 @@ namespace LevelRoomShapes
 		for (const FLevelCell& Cell : Cells)
 		{
 			const int32 Touching = LevelRoomShapesImpl::CountTouching(Cell, All);
-			if (Touching > 2 || Cell.Layer != Cells[0].Layer)
+			// One neighbour behind, at most one ahead.
+			if (Touching - 1 > 1 || Cell.Layer != Cells[0].Layer)
 			{
 				return false;
 			}

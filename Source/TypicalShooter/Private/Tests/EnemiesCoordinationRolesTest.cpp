@@ -16,7 +16,10 @@ namespace EnemiesCoordinationRolesTest
 
 	FEnemyRoleWeights DefaultWeights()
 	{
-		return FEnemyRoleWeights(); // 2 : 1 : 1
+		FEnemyRoleWeights Weights;
+		Weights.Pressure = 2.f;
+		Weights.Flank = Weights.Cover = 1.f;
+		return Weights;
 	}
 
 	FCandidate Any() { return FCandidate(); }
@@ -64,7 +67,7 @@ bool FEnemiesCoordinationRolesQuotasTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("4 enemies -> 2 : 1 : 1"), EnemiesCoordinationRolesTest::QuotaText(EnemyRoles::ComputeQuotas(4, Weights)), FString(TEXT("2/1/1")));
 	TestEqual(TEXT("8 enemies -> 4 : 2 : 2"), EnemiesCoordinationRolesTest::QuotaText(EnemyRoles::ComputeQuotas(8, Weights)), FString(TEXT("4/2/2")));
 
-	FEnemyRoleWeights NoCover;
+	FEnemyRoleWeights NoCover = Weights;
 	NoCover.Cover = 0.f;
 	TestEqual(TEXT("Zero weight -> no quota"), EnemiesCoordinationRolesTest::QuotaText(EnemyRoles::ComputeQuotas(3, NoCover)), FString(TEXT("2/1/0")));
 
@@ -73,7 +76,7 @@ bool FEnemiesCoordinationRolesQuotasTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("All weights zero -> everyone presses"), EnemiesCoordinationRolesTest::QuotaText(EnemyRoles::ComputeQuotas(2, AllZero)), FString(TEXT("2/0/0")));
 
 	const FEnemyRoleWeights& Project = GetDefault<UEnemyCoordinationSettings>()->RoleWeights;
-	TestEqual(TEXT("Project default weights 2 : 1 : 1"), EnemiesCoordinationRolesTest::QuotaText(EnemyRoles::ComputeQuotas(4, Project)), FString(TEXT("2/1/1")));
+	TestEqual(TEXT("Project weights 2 : 1 : 1"), EnemiesCoordinationRolesTest::QuotaText(EnemyRoles::ComputeQuotas(4, Project)), FString(TEXT("2/1/1")));
 	return true;
 }
 

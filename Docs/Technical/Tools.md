@@ -1,0 +1,60 @@
+# Мануал по инструментам
+
+Правила ведения — в [README.md](README.md). Команды — PowerShell из корня проекта. Для сокращения:
+
+```powershell
+$UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShooter.uproject"
+```
+
+## Окна редактора
+
+| Инструмент | Как открыть | Что делает | Подробнее |
+|------------|-------------|------------|-----------|
+| Лаборатория баланса | Tools → Typical Shooter → Balance Lab или консоль `TypicalShooter.BalanceLab` | прогноз боя для сетапа, кривые, таблица убийств, CSV в `Saved/BalanceLab` | [BalanceLab.md](../Features/BalanceLab.md) |
+| Редактор тайла / набора / темы | двойной клик по ассету | превью, список ошибок, у ядер — роли клеток | [LevelTiles.md](../Features/LevelTiles.md), [CoreEditor.md](../Features/CoreEditor.md) |
+| Мастерская тайлов | карта `Lvl_TileWorkshop` | тайлы и темы рядом | [LevelTiles.md](../Features/LevelTiles.md) |
+
+## Консольные команды
+
+| Команда | Действие |
+|---------|----------|
+| `TypicalShooter.Enemies.Waves 0` | волны врагов не начинаются |
+| `TypicalShooter.Enemies.Debug.Coordination 1` | рисует роли, жетоны, точки, секторы |
+| `TypicalShooter.GameLoop.PlayersMortal 0` | игроки бессмертны в забеге |
+| `TypicalShooter.BalanceLab` | открывает лабораторию баланса (редактор) |
+
+## Настройки проекта
+Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Balance Lab, Balance Lab Look, Character Stats, Combat HUD, Curses, Difficulty Level, Editor Look, Enemy Coordination, Enemy Level,
+Enemy Look, Enemy Weak Spots, Game Items, Game Loop,
+Game Input, HUD Style, Interaction, Inventory UI, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Meta Progress, Power Grid, Shooting, Shop, State Indicators.
+
+## Командная строка
+Сборка (редактор закрыт):
+```powershell
+& "$UE\Build\BatchFiles\Build.bat" TypicalShooterEditor Win64 Development -Project="$Project" -WaitMutex
+```
+Все тесты; результат — строки `Test Completed. Result=` в логе (правила — [Testing.md](../Testing.md)):
+```powershell
+& "$UE\Binaries\Win64\UnrealEditor-Cmd.exe" $Project "-ExecCmds=Automation RunTests TypicalShooter.+HarhalHexagonalGrid.;Quit" -unattended -nopause -NullRHI "-abslog=$PWD\Saved\Logs\Tests.log"
+```
+Проверка тайлов, наборов, стилей, тем и профилей (код выхода 1 при ошибках):
+```powershell
+& "$UE\Binaries\Win64\UnrealEditor-Cmd.exe" $Project -run=ValidateLevelTiles -unattended -nopause
+```
+Компиляция всех блюпринтов:
+```powershell
+& "$UE\Binaries\Win64\UnrealEditor-Cmd.exe" $Project -run=CompileAllBlueprints -unattended -nopause -NullRHI -stdout
+```
+
+## Unreal MCP
+Управление открытым редактором из Claude Code: сервер `http://127.0.0.1:8000/mcp`, запускается вместе с редактором. Приёмы и
+грабли — раздел «Editing assets through Unreal MCP» в [CLAUDE.md](../../CLAUDE.md).
+
+## Купленные паки
+В git попадает только используемая часть пака:
+1. `python -I SourceArt/PackSubset/pack_closure.py ThirdParty/<Pack>` — список нужных файлов в `Saved/PackClosure.txt`.
+2. `SourceArt/PackSubset/shrink_textures.py` — уменьшает их текстуры до 1024 px; команда запуска — в начале скрипта.
+3. `git add --pathspec-from-file=Saved/PackClosure.txt`.
+
+---
+_Сверено с кодом: 2026-12-23_

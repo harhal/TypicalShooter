@@ -71,7 +71,7 @@ struct TYPICALSHOOTER_API FLocomotionAnimState
 	UPROPERTY(BlueprintReadOnly, Category = "Locomotion")
 	float AimYaw = 0.f;
 
-	/** AimPitch / AimYaw scaled to -1..1 (90 degrees = 1, clamped): the axes of the aim offset assets. */
+	/** AimPitch / AimYaw scaled to -1..1 (AimAlphaDegrees = 1, clamped): the axes of the aim offset assets. */
 	UPROPERTY(BlueprintReadOnly, Category = "Locomotion")
 	float AimPitchAlpha = 0.f;
 
@@ -83,17 +83,27 @@ struct TYPICALSHOOTER_API FLocomotionAnimState
 	FGameplayTagContainer MovementStates;
 };
 
-namespace LocomotionAnimState
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FLocomotionAnimSettings
 {
+	GENERATED_BODY()
+
 	/** Below this ground speed the character counts as standing, cm/s. */
-	constexpr float MovingSpeed = 10.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Locomotion", meta = (ClampMin = 0))
+	float MovingSpeed = 0.f;
 
 	/** Half-width of the band around a direction border in which the previous direction is kept, degrees. */
-	constexpr float DirectionHysteresis = 15.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Locomotion", meta = (ClampMin = 0))
+	float DirectionHysteresis = 0.f;
 
 	/** Aim angle that maps to 1 on an aim offset axis, degrees. */
-	constexpr float AimAlphaDegrees = 90.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Locomotion", meta = (ClampMin = 1))
+	float AimAlphaDegrees = 1.f;
+};
 
+namespace LocomotionAnimState
+{
 	TYPICALSHOOTER_API FLocomotionAnimInputs Gather(const ACharacter& Character);
-	TYPICALSHOOTER_API FLocomotionAnimState Compute(const FLocomotionAnimInputs& Inputs, const FLocomotionAnimState& Previous);
+	TYPICALSHOOTER_API FLocomotionAnimState Compute(const FLocomotionAnimInputs& Inputs, const FLocomotionAnimState& Previous,
+		const FLocomotionAnimSettings& Settings);
 }

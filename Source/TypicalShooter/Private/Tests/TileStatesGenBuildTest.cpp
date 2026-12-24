@@ -6,10 +6,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelRoomsTestFixture.h"
+#include "ChamferTestContent.h"
 #include "LevelTileTestActors.h"
 #include "PuzzleSlotsTestDecor.h"
 #include "RunBuildTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyChamferNiche.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
@@ -24,7 +24,7 @@ namespace TileStatesGenBuildTest
 
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome& Biome, const int32 Seed)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = &Biome;
 		Builder->Seed = Seed;
 		FLevelRoomsParams& Rooms = Builder->Rooms;
@@ -42,7 +42,7 @@ namespace TileStatesGenBuildTest
 	{
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
 		PuzzleSlotsTestDecor::AddSlotDecor(*Biome);
-		LevelBiomeTest::AddTiles(*Biome, {LevelBiomeTest::MakeTile(ELevelTileRole::Chamfer, ALevelGreyChamferNiche::StaticClass(), 100.f)});
+		LevelBiomeTest::AddTiles(*Biome, {LevelBiomeTest::MakeTile(ELevelTileRole::Chamfer, ChamferTestContent::GetNiche(), 100.f)});
 		return Biome;
 	}
 

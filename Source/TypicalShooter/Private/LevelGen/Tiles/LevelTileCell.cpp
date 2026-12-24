@@ -1,6 +1,7 @@
 #include "LevelGen/Tiles/LevelTileCell.h"
 
 #include "LevelGen/Tiles/LevelCoreFootprint.h"
+#include "LevelGen/Tiles/LevelTilePreviewSettings.h"
 
 bool LevelTileCells::IsBlocking(const ELevelTileCellRole Role)
 {
@@ -39,14 +40,6 @@ TArray<FLevelPlacedTileCell> LevelTileCells::Place(const TArray<FLevelTileCell>&
 
 FLinearColor LevelTileCells::GetColor(const ELevelTileCellRole Role)
 {
-	switch (Role)
-	{
-	case ELevelTileCellRole::Solid: return FLinearColor(0.35f, 0.35f, 0.38f);
-	case ELevelTileCellRole::Cover: return FLinearColor(0.15f, 0.45f, 0.95f);
-	case ELevelTileCellRole::Walkable: return FLinearColor(0.25f, 0.75f, 0.35f);
-	case ELevelTileCellRole::Free: return FLinearColor(0.85f, 0.85f, 0.85f);
-	case ELevelTileCellRole::SpawnPoint: return FLinearColor(0.95f, 0.2f, 0.2f);
-	case ELevelTileCellRole::RewardPoint: return FLinearColor(1.f, 0.75f, 0.1f);
-	}
-	return FLinearColor::White;
+	const FLinearColor* Color = ULevelTilePreviewSettings::Get().CellRoleColors.Find(Role);
+	return Color ? *Color : FLinearColor::White;
 }

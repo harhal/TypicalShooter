@@ -22,11 +22,11 @@ public:
 
 	/** Bar size in screen pixels (inside the frame). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
-	FVector2D BarSize = FVector2D(200.f, 8.f);
+	FVector2D BarSize = FVector2D::ZeroVector;
 
 	/** Frame thickness around the bar, screen pixels. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
-	float BarFrame = 2.f;
+	float BarFrame = 0.f;
 
 	/** Fill of the bar: health fraction of the owning pawn, 0 without one. */
 	TOptional<float> GetBarPercent() const;

@@ -1,5 +1,6 @@
 #include "BalanceLab/BalancePreset.h"
 
+#include "Content/ProblemText.h"
 #include "Enemies/EnemyCharacter.h"
 #include "HhGridFunctions.h"
 #include "LevelGen/Rooms/LevelArenaWaves.h"
@@ -76,26 +77,26 @@ TArray<FString> UBalancePreset::FindProblems() const
 		const FBalancePresetItem& Item = Items[Index];
 		if (!Item.Template && Item.Manifest.Fragments.IsEmpty())
 		{
-			Problems.Add(FString::Printf(TEXT("Item %d has neither a template nor a manifest"), Index));
+			Problems.Add(PROBLEM_TEXT(TEXT("Item %d has neither a template nor a manifest"), Index));
 		}
 		if (UHhGridFunctions::GetHexDistance(Item.Location, FHhAxialCoord(0, 0)) > GridRadius)
 		{
-			Problems.Add(FString::Printf(TEXT("Item %d lies outside the grid"), Index));
+			Problems.Add(PROBLEM_TEXT(TEXT("Item %d lies outside the grid"), Index));
 		}
 		const int32 First = Items.IndexOfByPredicate([&Item](const FBalancePresetItem& Other) { return Other.Location == Item.Location; });
 		if (First != Index)
 		{
-			Problems.Add(FString::Printf(TEXT("Items %d and %d lie in the same cell"), First, Index));
+			Problems.Add(PROBLEM_TEXT(TEXT("Items %d and %d lie in the same cell"), First, Index));
 		}
 	}
 	if (bUseStartingItems && !Character)
 	{
-		Problems.Add(TEXT("Starting items need a Character"));
+		Problems.Add(PROBLEM_TEXT(TEXT("Starting items need a Character")));
 	}
 	const bool bHasEnemies = Encounter ? !Encounter->Enemies.IsEmpty() : Waves.ContainsByPredicate(BalancePresetPrivate::HasEnemies);
 	if (!bHasEnemies)
 	{
-		Problems.Add(TEXT("Nobody to fight: set an Encounter or Waves with enemies"));
+		Problems.Add(PROBLEM_TEXT(TEXT("Nobody to fight: set an Encounter or Waves with enemies")));
 	}
 	return Problems;
 }

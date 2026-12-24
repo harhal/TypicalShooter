@@ -33,7 +33,7 @@ bool FStructureTilesTemplateTest::RunTest(const FString& Parameters)
 	using namespace StructureTilesTemplateTest;
 	using ERole = ELevelTileCellRole;
 	using ESeverity = ELevelTileIssueSeverity;
-	FLevelRoomGeometry Geometry;
+	FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	Geometry.TileSize = 800.f;
 	Geometry.LayerHeight = 600.f;
 

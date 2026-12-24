@@ -91,14 +91,14 @@
 - Игрок (`ATypicalShooterCharacter`): `UHealthAttributeSet` + `UHealthComponent` (`bRefillWhenDepleted`) +
   `UGasDamageReceiverComponent`.
 - HUD — [`UHealthCounterWidget`](../../Source/TypicalShooter/Public/UI/Widget/HealthCounterWidget.h) (как счётчик
-  патронов): каждый кадр текст [`HealthDisplay::GetHealthText`](../../Source/TypicalShooter/Public/Shooting/HealthDisplay.h)
-  по ASC пешки владельца — «Health: 73 / 100».
+  патронов): текст [`HealthDisplay::FormatHealth`](../../Source/TypicalShooter/Public/Shooting/HealthDisplay.h)
+  по формату из Project Settings → HUD Style (`HealthFormat`) — «Health: 73 / 100».
 - Враг — [`AEnemyCharacter`](../../Source/TypicalShooter/Public/Enemies/EnemyCharacter.h): `UTS_GAS` (Minimal) +
   `UHealthAttributeSet` + `UAttackAttributeSet`, `UHealthComponent` (60, без восстановления), `UGasDamageReceiverComponent`,
   дуло `Muzzle` у капсулы (50 вперёд, 50 вверх). На сервере в `BeginPlay` выставляет базу основного слота из `AttackStats`
   (по умолчанию: очередь 3 × 0.15 с, пауза 1.5 с, 2500 см/с, 4 физ., конец огня 5000, разброс 0.5° за выстрел до 2°,
   спад 4°/с — его уменьшает кривая точности уровня противника, [Run](Run.md)) и выдаёт `AttackAbility`
-  (`UPrimaryAttackAbility`) с InputID `PrimaryAttack`. `SetFiring(true/false)` — «зажать / отпустить» атаку
+  (`GA_PrimaryAttack`) с InputID `PrimaryAttack`. `SetFiring(true/false)` — «зажать / отпустить» атаку
   (`AbilityLocalInputPressed/Released`): пока зажато, абилка повторяет очереди. У `CharacterMovement` включено RVO-избегание
   (`bUseRVOAvoidance`, радиус учёта 400, вес 0.5): следование по пути пешек не видит, и стоящий на пути союзник иначе
   навсегда останавливал врага.
@@ -143,7 +143,7 @@
   `Enemy: Has Role`) и `Free`, в каждом Keep Distance (схема — в [EnemyCoordination.md](EnemyCoordination.md)); контекст
   задач и условий привязывается автоматически по типу.
 - Волны — [`AEnemyWaveSpawner`](../../Source/TypicalShooter/Public/Enemies/EnemyWaveSpawner.h) (сервер): `Waves` (список
-  `FEnemyWaveEntry` = класс × количество; по умолчанию 2, 3, 4 `AEnemyCharacter`), первая волна через `FirstWaveDelay`,
+  `FEnemyWaveEntry` = класс × количество; задаётся на спавнере, в коде пусто), первая волна через `FirstWaveDelay`,
   следующая — через `WaveDelay` после гибели (или уничтожения) последнего врага текущей, после последней — снова первая.
   С `bLoopWaves = false` гибель последней волны вызывает (один раз) `OnAllWavesCleared` / `GetAllWavesClearedDelegate()`,
   `IsCleared()`; спавнер без волн зачищается через `FirstWaveDelay` (подписчики успевают подключиться). Уничтоженный
@@ -245,4 +245,4 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
   уже покрыты (`Enemies.Types.Flow`, `Enemies.WeakSpots.Flow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16); открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23); открытые задачи — 2026-12-16_

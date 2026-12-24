@@ -40,8 +40,14 @@ on a `feature/*` branch → **Iterate** (or **Finish** when the plan is done / t
    Each requirement must be checkable (by an automation test or a described manual check).
    Each iteration should be roughly ≤ 150–200 changed lines of code, ideally touching 1–3 files,
    and leave the project compiling with all tests green.
-4. Show the requirements + plan to the user and get agreement, then commit:
+4. **Choose the design patterns with the user** (part of planning, before any code; steps in `Docs/Technical/Patterns.md`):
+   propose 1-3 options with trade-offs and a recommendation, starting from the patterns the project already uses; "no pattern,
+   a plain function is enough" is a valid option. Record the choice, the reason and the rejected options in the doc's
+   "Шаблоны проектирования" section.
+5. Show the requirements, patterns and plan to the user, ask whether anything is left to decide and get agreement, then commit:
    `Describe <feature>: requirements and iteration plan`.
+6. **Wait for an explicit go before Phase 2.** A written or committed doc is not permission to build: the user adds
+   requirements late.
 
 ## Phase 2 — Iterate: one small step at a time
 
@@ -55,6 +61,10 @@ For each unchecked plan item:
    - one class / one responsibility per file pair; prefer a new focused file over growing a large one
      (aim for files under ~300–400 lines; if a file you touch is already large, put new logic in a
      helper/separate file rather than appending);
+   - each file is a module, not a slice of a bigger one: a purpose in one phrase, a minimal header with the helpers hidden in
+     the `.cpp`, explicit one-way dependencies (no cycles), testable without its neighbours. Spreading one class over several
+     `.cpp` files does not count: extract a class or a pure function (`Docs/Conventions.md`, "Код").
+     `TypicalShooter.CodeStructure.*` guards size and modularity: never add to or raise `CodeStructureKnown.h` to pass;
    - short functions (≈ ≤ 40 lines), named helpers instead of long inline blocks;
    - tests in their own file per area (`Private/Tests/<Area>Tests.cpp`), shared setup in fixtures;
    - no speculative code for later iterations.
@@ -63,14 +73,17 @@ For each unchecked plan item:
    design doc's terms; a renamed term is renamed in code with `[CoreRedirects]`.
 3. **Verify**: build (or Live Coding; no new `warning C`), run the whole `TypicalShooter.` + `HarhalHexagonalGrid.`
    suites under `-NullRHI`. Never weaken a failing test.
-4. **Update the doc in the same commit**: tick the plan item, adjust "Как устроено" / "Тесты" /
+4. **Update the technical docs in the same commit** (`Docs/Technical/`, rules in its README): a new algorithm → `Algorithms.md`
+   with a link to an article you opened and checked; a new pattern → `Patterns.md`; a new or changed tool, console command,
+   setting → `Tools.md`; a new public entry point → `Api.md`. If the agreed pattern does not fit, go back to the user.
+5. **Update the feature doc in the same commit**: tick the plan item, adjust "Как устроено" / "Тесты" /
    "Сверено с кодом" date. If something learned during the step changes the requirements or the plan
    (new constraint, split step, dropped scope), edit "Требования" / "План итераций" now and tell the user
    what changed and why. Requirement changes that alter scope or behaviour need the user's OK first.
-5. **Commit** the iteration alone (`git add` specific paths; check `git status` for stray assets):
+6. **Commit** the iteration alone (`git add` specific paths; check `git status` for stray assets):
    imperative message describing the step, e.g. `Inventory: reject transfers to out-of-bounds cells`.
    Plugin changes follow the submodule two-commit rule in CLAUDE.md.
-6. Report briefly (what was done, test result, next step) and continue with the next item unless the
+7. Report briefly (what was done, test result, next step) and continue with the next item unless the
    user asked to pause after each iteration.
 
 Keep each diff readable on its own: no drive-by reformatting, no mixing refactors with behaviour changes
@@ -80,7 +93,8 @@ Keep each diff readable on its own: no drive-by reformatting, no mixing refactor
 
 1. All plan items ticked (or moved to "Открытые задачи" with the user's agreement); requirements reflect
    what was actually built; status in the doc and README table updated; full test suites green.
-   Update CLAUDE.md "Current state" if the feature changes it.
+   Update CLAUDE.md "Current state" if the feature changes it. `Docs/Technical/` covers the feature's algorithms, patterns,
+   tools and API.
    **Update `Docs/ContentLayout.md`** (the Content folder layout) together with the other docs, before the PR: every asset
    the feature added or moved is in its place by the rule there (`/Game/<Domain>/<Type>/<Tier|Common>/<Biome|Common>/<Room|Common>`);
    new types / domains / examples go into its tables, its "Сверено с контентом" date is today. Check with

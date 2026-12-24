@@ -22,6 +22,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/States/LevelPowerLampsComponent.h"
+#include "LevelGen/States/LevelObjectLamps.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Items/GameItemSettings.h"
 #include "Tests/AutomationCommon.h"
@@ -195,7 +196,7 @@ namespace TileStatesFlowTest
 		bool PressButtons()
 		{
 			const ALevelMechanism* Copy = OnClient(Mechanism.Get());
-			Beams += Copy && Copy->GetPowerLamps()->GetBeam() ? 1 : 0;
+			Beams += Copy && LevelObjectLamps::GetPowerRows(*Copy)[0]->GetBeam() ? 1 : 0;
 			for (const AArenaPuzzleTrigger* Trigger : Puzzle->Triggers)
 			{
 				const AArenaPuzzleTrigger* Button = OnClient(Trigger);
@@ -301,7 +302,7 @@ bool FTileStatesFlowTest::RunTest(const FString& Parameters)
 		const ALevelMechanism* Mechanism = FState::OnClient(State->Mechanism.Get());
 		const AArenaPuzzle* Puzzle = FState::OnClient(State->Puzzle.Get());
 		return Mechanism && Puzzle && Mechanism->GetStates()->GetState() == ETileState::AwaitingPower
-			&& Mechanism->GetPowerLamps()->IsShowing(*Puzzle->GetStates());
+			&& LevelObjectLamps::GetPowerRows(*Mechanism)[0]->IsShowing(*Puzzle->GetStates());
 	});
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([State]()
 	{

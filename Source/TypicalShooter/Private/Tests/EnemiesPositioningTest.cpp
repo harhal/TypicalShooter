@@ -18,6 +18,8 @@ namespace EnemiesPositioningTest
 		Q.MinDistance = 800.f;
 		Q.MaxDistance = 1600.f;
 		Q.JitterDegrees = 20.f;
+		Q.FlankDegrees = 60.f;
+		Q.SweepStepDegrees = 30.f;
 		Q.bHasLineOfSight = bLineOfSight;
 		return Q;
 	}

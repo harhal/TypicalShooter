@@ -5,6 +5,7 @@
 #pragma once
 
 #include "GameFramework/Actor.h"
+#include "UI/Style/HudStyleSettings.h"
 #include "EnemyHazardZone.generated.h"
 
 class UMaterialInstanceDynamic;
@@ -18,9 +19,30 @@ class TYPICALSHOOTER_API AEnemyHazardZone : public AActor
 public:
 	AEnemyHazardZone();
 
+	/** Who stands in it: this high above the floor counts. */
+	UPROPERTY(EditDefaultsOnly, Category = "Hazard Zone", meta = (ClampMin = "0", Units = "cm"))
+	float ReachHeight = 0.f;
+
+	/** The circle: how thick it is, its colour, its glow while marked and while burning. */
+	UPROPERTY(EditDefaultsOnly, Category = "Hazard Zone|Look", meta = (ClampMin = "0", Units = "cm"))
+	float Thickness = 0.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Hazard Zone|Look")
+	EHudColor Color = EHudColor::Danger;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Hazard Zone|Look", meta = (ClampMin = "0"))
+	float MarkGlow = 0.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Hazard Zone|Look", meta = (ClampMin = "0"))
+	float BurnGlow = 0.f;
+
+	/** The mark grows to its full size over its last second, from this share. */
+	UPROPERTY(EditDefaultsOnly, Category = "Hazard Zone|Look", meta = (ClampMin = "0", ClampMax = "1"))
+	float MarkStartShare = 0.f;
+
 	/** Seconds between damage ticks while it burns. */
 	UPROPERTY(EditAnywhere, Category = "Hazard Zone", meta = (ClampMin = "0.05"))
-	float DamageInterval = 0.25f;
+	float DamageInterval = 0.f;
 
 	/** Server: mark the spot for ArmTime, then burn DamagePerSecond (physical) for BurnTime and go away. */
 	void Arm(float InRadius, float ArmTime, float BurnTime, float DamagePerSecond, AActor* InInstigator);

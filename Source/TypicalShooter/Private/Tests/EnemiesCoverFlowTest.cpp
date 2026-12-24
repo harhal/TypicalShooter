@@ -20,6 +20,7 @@
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
 #include "Tests/TestMaps.h"
+#include "TileTestContent.h"
 
 namespace EnemiesCoverFlowTest
 {
@@ -111,7 +112,7 @@ namespace EnemiesCoverFlowTest
 			FVector CoverLocation = From + Forward * 700.0;
 			CoverLocation.Z = FloorAt(CoverLocation);
 			const FTransform CoverTransform(Forward.Rotation(), CoverLocation);
-			ALevelCover* NewCover = World->SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), CoverTransform);
+			ALevelCover* NewCover = World->SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), CoverTransform);
 			// Low cover (enemies crouch behind it): the level's half cover stands full height for now (TileOccupancy R6).
 			NewCover->HalfHeight = 110.f;
 			NewCover->SetKind(ELevelCoverKind::DestructibleHalf);

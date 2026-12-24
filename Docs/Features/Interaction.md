@@ -65,7 +65,7 @@
 
 ## Как устроено
 - [`UInteractionComponent`](../../Source/TypicalShooter/Public/InteractionComponent.h) на
-  `ATypicalShooterCharacter`: каждый тик запускает асинхронный sphere overlap (`TraceDistance`, по умолчанию 100)
+  `ATypicalShooterCharacter`: каждый тик запускает асинхронный sphere overlap (`TraceDistance` задан в `BP_FirstPersonCharacter`)
   по каналу `ECC_GameTraceChannel2` («PlayerInteraction») и хранит список акторов в радиусе (кроме владельца).
   По результату каждого overlap (`RefreshCandidates`) строит **кандидатов**: акторы с `IPlayerInteractive`,
   упорядоченные от точки зрения (камера `PlayerCameraManager` владельца-игрока, иначе `GetActorEyesViewPoint`)
@@ -79,8 +79,8 @@
   реализовывать и в BP. `EInteractionType`: `None`, `Open` (контейнер), `Trade` (предложение магазина), `Press` (кнопка
   головоломки), `Insert` (механизм, подпись POWER), `Enter` (выход); значения только дописываются в конец (их хранят
   блюпринты). Имя — `UInteractionComponent::GetCandidateName`:
-  `GetInteractionName`, а если пусто — имя актора; у `AItemsContainer` это `DisplayName` (по умолчанию «Container»).
-  Строка списка — `GetCandidateLabel` = `GetActionLabel(тип)` + « · » + имя.
+  `GetInteractionName`, а если пусто — имя актора; у `AItemsContainer` это `DisplayName` (у `BP_ItemsContainer` — «Container»).
+  Строка списка — `GetCandidateLabel` = `GetActionLabel(тип)` + « · » + имя; слова и вид строки — Project Settings → Game → Interaction.
 - `ATypicalShooterPlayerController::PrimaryInteract` (на `IA_Interact`):
   1. если контейнер уже открыт — закрывает инвентарь и контейнер;
   2. иначе берёт **выбранного** кандидата (`FindInteractionTarget` → `GetSelectedCandidate`) и вызывает `Interact`;

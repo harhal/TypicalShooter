@@ -44,7 +44,7 @@ FTransform FLevelRoomGeometry::GetChamferTransform(const FLevelCell& Cell, const
 	const FVector2D Middle = (Chamfer.Start + Chamfer.End) * 0.5 * Circumradius;
 	const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Along.X, -Along.Y));
 	return FTransform(FRotator(0.0, Yaw, 0.0), GetCellLocation(Cell) + FVector(Middle.X, Middle.Y, 0.0),
-		FVector(1.0, Along.Size() * Circumradius / 100.0, static_cast<double>(Layers)));
+		FVector(1.0, Along.Size() * Circumradius / ULevelGenSettings::Get().ChamferPrefabLength, static_cast<double>(Layers)));
 }
 
 FLevelCell FLevelRoomGeometry::FindCell(const FVector& Location) const

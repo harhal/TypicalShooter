@@ -56,6 +56,7 @@ bool FPowerSourcesChargeCarriedTest::RunTest(const FString& Parameters)
 	using namespace PowerSourcesChargeTest;
 	InventoryCoreTest::FFixture F;
 	UInventoryComponent* Container = NewObject<UInventoryComponent>(F.World->SpawnActor<AActor>());
+	Container->SetGridRadius(2);
 	Container->RegisterComponent();
 
 	UInventoryItem* Source = F.Inventory->AddItem(ChargedSource(5), FHhAxialCoord(0, 0));

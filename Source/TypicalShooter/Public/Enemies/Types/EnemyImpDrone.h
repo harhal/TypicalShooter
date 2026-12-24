@@ -23,48 +23,74 @@ public:
 
 	/** Stealthy until the target is this close (or it is hurt). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone", meta = (ClampMin = "0", Units = "cm"))
-	float ActivateDistance = 900.f;
+	float ActivateDistance = 0.f;
 
 	/** Killed, it explodes after this many seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone", meta = (ClampMin = "0"))
-	float DeathFuseTime = 0.5f;
+	float DeathFuseTime = 0.f;
 
 	/** Glow of the tank while stealthy / dashing, times its glow in the active mode. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look", meta = (ClampMin = "0"))
-	float StealthTankGlow = 0.2f;
+	float StealthTankGlow = 0.f;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look", meta = (ClampMin = "0"))
-	float DashTankGlow = 2.5f;
+	float DashTankGlow = 0.f;
+
+	/** Groups of the look's parts: shown while stealthy, shown after, lit up by the mode. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look")
+	FName FoldedWingsGroup;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look")
+	FName OpenWingsGroup;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look")
+	FName TankGroup;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0", Units = "cm"))
-	float ExplosionRadius = 350.f;
+	float ExplosionRadius = 0.f;
 
 	/** Physical damage at the centre at level 1 (the enemy level scales it like shots). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0"))
-	float ExplosionDamage = 35.f;
+	float ExplosionDamage = 0.f;
+
+	/** Share of the damage left at the edge of the radius. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0", ClampMax = "1"))
+	float ExplosionEdgeShare = 0.f;
+
+	/** The body stays this long after the explosion, seconds. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0.01"))
+	float BodyAfterExplosion = 0.f;
 
 	/** With the token it dashes at a target this close. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0", Units = "cm"))
-	float DashDistance = 500.f;
+	float DashDistance = 0.f;
 
 	/** It hangs in the air this long before the dash (a telegraph every client sees). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0"))
-	float DashWindUp = 0.5f;
+	float DashWindUp = 0.f;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "1", Units = "CentimetersPerSecond"))
-	float DashSpeed = 1600.f;
+	float DashSpeed = 0.f;
 
 	/** The dash never lasts longer, seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0.05"))
-	float MaxDashTime = 0.6f;
+	float MaxDashTime = 0.f;
+
+	/** Even a dash at a target right in front lasts this long, seconds. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0"))
+	float MinDashTime = 0.f;
+
+	/** The dash also ends this close to where the target stood. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0", Units = "cm"))
+	float GoalReach = 0.f;
 
 	/** The dash ends in contact this close to the target (centre to centre). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0", Units = "cm"))
-	float ContactDistance = 100.f;
+	float ContactDistance = 0.f;
 
 	/** After the dash the fuse burns this long: the time to run out of the blast. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Dash", meta = (ClampMin = "0"))
-	float FuseTime = 0.5f;
+	float FuseTime = 0.f;
 
 	/** The weaving flight of the active mode. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone")

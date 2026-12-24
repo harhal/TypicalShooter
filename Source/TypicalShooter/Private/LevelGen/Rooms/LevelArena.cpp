@@ -1,6 +1,8 @@
 #include "LevelGen/Rooms/LevelArena.h"
 
 #include "ItemsContainer.h"
+#include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/States/LevelStateSettings.h"
 #include "TypicalShooter.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/States/LevelStateComponent.h"
@@ -10,9 +12,15 @@
 ALevelArena::ALevelArena()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	PrimaryActorTick.TickInterval = SenseInterval;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	ClearedPower = CreateDefaultSubobject<ULevelStateComponent>(TEXT("ClearedPower"));
+}
+
+void ALevelArena::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	SetActorTickInterval(ULevelGenSettings::Get().PlayerCheckInterval);
+	ClearedPower->LinkOffset = ULevelStateSettings::Get().GetLinkOffset();
 }
 
 void ALevelArena::BeginPlay()
@@ -85,7 +93,7 @@ void ALevelArena::BeginFight(const TArray<FEnemyWave>& InWaves, const FVector* S
 	Spawner->bLoopWaves = false;
 	Spawner->FirstWaveDelay = SpawnAt ? 0.f : FirstWaveDelay;
 	Spawner->WaveDelay = WaveDelay;
-	Spawner->SpawnRadius = Geometry.TileSize * SpawnAtSpreadShare;
+	Spawner->SpawnRadius = Geometry.TileSize * ULevelGenSettings::Get().SpawnSpread;
 	Spawner->EnemyLevel = EnemyLevel;
 	if (SpawnAt)
 	{
@@ -186,7 +194,7 @@ void ALevelArena::GiveWhenPowered(const FLevelArenaReward& Reward)
 
 AItemsContainer* ALevelArena::ActivateReward(const FLevelArenaReward& Reward)
 {
-	AItemsContainer* Container = Reward.Activate(LootTable, LootLevel, NSLOCTEXT("TypicalShooter", "LevelArenaReward", "Reward"));
+	AItemsContainer* Container = Reward.Activate(LootTable, LootLevel, ULevelGenSettings::Get().RewardName);
 	if (Container)
 	{
 		RewardContainers.AddUnique(Container);

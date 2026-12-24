@@ -12,6 +12,8 @@
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/PowerGridTestFixture.h"
+#include "Tests/ReceiverTestParams.h"
+#include "Tests/TestEnemies.h"
 
 namespace BalanceLabKillTimeTest
 {
@@ -164,7 +166,7 @@ bool FBalanceLabKillTimeCritsTest::RunTest(const FString& Parameters)
 	// 5.125 shots on average (see BalanceLab.Kill.Crits), 0.5 s apart.
 	const FBalanceTimeToKill Half = Time(Rifle(30, 2.f), 50.f);
 	TestEqual(TEXT("Half crits: average"), Half.Average, 4.125f * 0.5f, 0.03f);
-	TestEqual(TEXT("Half crits: the unlucky tenth"), Half.Worst10Percent, 2.5f, 0.001f);
+	TestEqual(TEXT("Half crits: the unlucky tenth"), Half.WorstTail, 2.5f, 0.001f);
 	return true;
 }
 
@@ -173,8 +175,8 @@ bool FBalanceLabKillTimeGrenadesTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
 	EnemiesTest::SpawnFloor(F);
-	const FBalanceEnemy Predicted = BalanceEnemies::Resolve(AEnemyCharacter::StaticClass(), 1);
-	FGrenadeParams Grenade;
+	const FBalanceEnemy Predicted = BalanceEnemies::Resolve(ATestEnemy::StaticClass(), 1);
+	FGrenadeParams Grenade = ReceiverTestParams::Grenade();
 	Grenade.Damage = FShotDamage();
 	TestFalse(TEXT("No damage never kills"), BalanceKill::GetGrenades(Grenade, {}, Predicted).IsSet());
 	Grenade.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 25.f);

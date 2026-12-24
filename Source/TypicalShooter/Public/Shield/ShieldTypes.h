@@ -43,15 +43,15 @@ struct TYPICALSHOOTER_API FShieldParams
 
 	/** Damage the shield can stop. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shield", meta = (ClampMin = 0))
-	float Capacity = 60.f;
+	float Capacity = 0.f;
 
 	/** How long a raised shield holds, seconds. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shield", meta = (ClampMin = 0, Units = "s"))
-	float Duration = 4.f;
+	float Duration = 0.f;
 
 	/** Time after the shield goes down before it can be raised again, seconds. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shield", meta = (ClampMin = 0, Units = "s"))
-	float Cooldown = 8.f;
+	float Cooldown = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shield", meta = (ExcludeBaseStruct))
 	TInstancedStruct<FShieldBehavior> Behavior;

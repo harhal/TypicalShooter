@@ -5,7 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Editor.h"
-#include "LevelGen/GreyBox/LevelGreyCores.h"
+#include "Tests/CoreTestContent.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelTileEditor/LevelCoreCellsEdit.h"
@@ -62,7 +62,7 @@ bool FLevelTileEditorCoreCellsTest::RunTest(const FString& Parameters)
 
 	// The pedestal's reward point stands over its anchor: a Walkable anchor becomes a reward cell, a Solid one stays.
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
-	Core->Prefab = ALevelGreyCorePedestal::StaticClass();
+	Core->Prefab = CoreTestContent::GetPrefab(TEXT("Pedestal"));
 	TestEqual(TEXT("A Solid anchor keeps its role"), LevelCoreCellsEdit::FillFromPrefab(*Core, Geometry), 0);
 	LevelCoreCellsEdit::Paint(*Core, FHhAxialCoord(0, 0), ERole::Walkable);
 	TestEqual(TEXT("A Walkable anchor takes the reward point"), LevelCoreCellsEdit::FillFromPrefab(*Core, Geometry), 1);

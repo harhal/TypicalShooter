@@ -28,6 +28,11 @@ void ALevelStylePreview::Rebuild()
 	Spawner.Origin = GetActorTransform();
 	Spawner.bTransient = true;
 	Spawner.TileSet = TileSet ? TileSet.Get() : Corridors ? Corridors->TileSet.Get() : nullptr;
+	// Built as soon as it appears, before the editor gives it a set.
+	if (!Spawner.TileSet)
+	{
+		return;
+	}
 	Spawner.Theme = Theme ? Theme.Get() : Biome ? Biome->Theme.Get() : nullptr;
 	Spawner.SpawnAll(LevelRoomPieces::Collect(LevelStylePreviewLayout::Make()), Seed);
 	Pieces.Append(Spawner.GetSpawned());

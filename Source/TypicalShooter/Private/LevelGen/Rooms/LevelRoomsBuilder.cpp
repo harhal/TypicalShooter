@@ -38,11 +38,9 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "Net/UnrealNetwork.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "TimerManager.h"
 #include "TypicalShooter.h"
-
-const FName ALevelRoomsBuilder::PieceTag(TEXT("LevelRoomPiece"));
 
 ALevelRoomsBuilder::ALevelRoomsBuilder()
 {
@@ -174,7 +172,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
 	Spawner.LevelNumber = LevelNumber;
 	Spawner.Owner = this;
-	Spawner.Tag = PieceTag;
+	Spawner.Tag = ULevelGenSettings::Get().PieceTag;
 	Spawner.Theme = Biome->Theme;
 	Spawner.GetStyle = [this](const FLevelRoomPiece& Piece) { return GetPieceStyle(Piece); };
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
@@ -204,7 +202,7 @@ AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, cons
 	}
 	FLevelPieceSpawner Spawner(*GetWorld(), Geometry);
 	Spawner.Owner = this;
-	Spawner.Tag = PieceTag;
+	Spawner.Tag = ULevelGenSettings::Get().PieceTag;
 	AActor* Actor = Spawner.Spawn(Prefab, Transform);
 	if (Actor)
 	{
@@ -242,7 +240,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 		Same.Rooms = Rooms;
 		Options.Add(Same);
 	}
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomExits"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomExits);
 	for (int32 Index = Options.Num() - 1; Index > 0; --Index)
 	{
 		Options.Swap(Index, Random.RandRange(0, Index));
@@ -259,7 +257,7 @@ void ALevelRoomsBuilder::SetUpExits()
 	}
 	const TArray<FLevelParams> Options = GetExitOptions();
 	SpawnExit(Layout.MainExit, GetExitOption(Options, 0));
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomBonusElevators"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomBonusElevators);
 	for (int32 Index = 0; Index < Layout.BonusElevators.Num(); ++Index)
 	{
 		const FLevelBonusElevator& Spot = Layout.BonusElevators[Index];
@@ -289,7 +287,7 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 		Face = LevelCells::Opposite(Door.Cell == Cell ? Door.Dir : LevelCells::Opposite(Door.Dir));
 	}
 	FTransform Transform = Geometry.GetFaceTransform(Cell, Face);
-	Transform.AddToTranslation(-Transform.GetRotation().GetForwardVector() * ExitInset);
+	Transform.AddToTranslation(-Transform.GetRotation().GetForwardVector() * ULevelGenSettings::Get().ExitInset);
 	const ULevelBiome* ExitBiome = Params.Biome ? Params.Biome.Get() : Biome.Get();
 	const ULevelRoomStyle* ExitStyle = ExitBiome ? ExitBiome->Rooms.ElevatorStyle.Get() : nullptr;
 	UClass* ExitClass = PickActorTile(ELevelTileRole::Exit, ExitStyle, Elevator, TileStateNeeds::ForExit(Elevator != Layout.MainExit));
@@ -398,11 +396,11 @@ void ALevelRoomsBuilder::MovePlayersToEntrance() const
 	const FLevelCell EntranceCell = Layout.GetElevatorCell(Layout.Entrance);
 	const int32 DoorFace = !ElevatorCabs.IsEmpty() && IsValid(ElevatorCabs[0]) ? ElevatorCabs[0]->DoorFace : INDEX_NONE;
 	// Players start facing the door (LevelGenerationRules A4).
-	const FRotator Facing(0.f, DoorFace == INDEX_NONE ? 0.f : 60.f * DoorFace, 0.f);
+	const FRotator Facing(0.f, DoorFace == INDEX_NONE ? 0.f : HexFaces::StepDegrees * DoorFace, 0.f);
 	for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
 	{
-		It->SetActorLocationAndRotation(Entrance + FVector(0.f, 0.f, It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Facing,
-			false, nullptr, ETeleportType::TeleportPhysics);
+		It->GetRootComponent()->SetMobility(EComponentMobility::Movable); // static in the map: play refuses to move it
+		It->SetActorLocationAndRotation(Entrance + FVector(0.f, 0.f, It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Facing, false, nullptr, ETeleportType::TeleportPhysics);
 	}
 	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
@@ -463,7 +461,7 @@ UClass* ALevelRoomsBuilder::PickActorTile(const ELevelTileRole TileRole, const U
 	Query.Role = TileRole;
 	Query.States = States;
 	// Far from the static pieces' indices, a range per role.
-	const int32 TileSeed = LevelTiles::MakePieceSeed(Layout.Seed, 100000 * (1 + static_cast<int32>(TileRole)) + Index);
+	const int32 TileSeed = LevelTiles::MakePieceSeed(Layout.Seed, ULevelGenSettings::Get().ActorTileSeedRange * (1 + static_cast<int32>(TileRole)) + Index);
 	UClass* Class = LevelRoomPiecePrefabs::PickActorClass(Style, Query, TileSeed);
 	if (!Class)
 	{
@@ -486,7 +484,7 @@ UClass* ALevelRoomsBuilder::PickDoor(const int32 Index)
 UClass* ALevelRoomsBuilder::PickSlotObject(const ELevelSlotKind Kind, const ULevelRoomStyle* Style, const int32 Index)
 {
 	const ULevelTileSet* Set = Style ? Style->TileSet.Get() : nullptr;
-	const int32 ObjectSeed = LevelSeeds::Salt(LevelTiles::MakePieceSeed(Layout.Seed, 1000 * static_cast<int32>(Kind) + Index), TEXT("LevelRoomSlotObjects"));
+	const int32 ObjectSeed = LevelSeeds::Salt(LevelTiles::MakePieceSeed(Layout.Seed, ULevelGenSettings::Get().SlotObjectSeedRange * static_cast<int32>(Kind) + Index), ELevelSeedStream::LevelRoomSlotObjects);
 	const ULevelSlotObject* Object = Set ? LevelSlotObjects::Pick(*Set, Kind, ObjectSeed, TileStateNeeds::ForSlotObject(Kind)) : nullptr;
 	UClass* Class = Object ? Object->Prefab.LoadSynchronous() : nullptr;
 	if (Class && Class->IsChildOf(LevelSlotObjects::GetPrefabClass(Kind)))

@@ -14,7 +14,7 @@
 class TYPICALSHOOTER_API SReceiverSlotBars : public SCompoundWidget, public IReceiverSlots_View
 {
 public:
-	SLATE_BEGIN_ARGS(SReceiverSlotBars) : _FontRole(EHudFont::Small), _BarSize(120.f, 6.f) {}
+	SLATE_BEGIN_ARGS(SReceiverSlotBars) : _FontRole(EHudFont::Small), _BarSize(FVector2D::ZeroVector) {}
 		/** Font of the slot labels. */
 		SLATE_ARGUMENT(EHudFont, FontRole)
 		/** Bar size in screen pixels (inside the frame). */
@@ -41,7 +41,7 @@ private:
 		double PushTime = 0.0;
 	};
 
-	TSharedRef<SWidget> BuildRow(EReceiverSlot Slot, const FText& Label, const FArguments& InArgs);
+	TSharedRef<SWidget> BuildRow(EReceiverSlot Slot, const FArguments& InArgs);
 	FShownSlot Find(EReceiverSlot Slot) const;
 
 	TMap<EReceiverSlot, FShownSlot> Slots;

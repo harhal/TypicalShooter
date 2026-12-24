@@ -19,5 +19,5 @@ UStatBonusEffect::UStatBonusEffect()
 
 FName UStatBonusEffect::GetMagnitudeName(const ECharacterStat Stat)
 {
-	return FName(*FString::Printf(TEXT("StatBonus.%d"), static_cast<int32>(Stat)));
+	return StaticEnum<ECharacterStat>()->GetNameByValue(static_cast<int64>(Stat));
 }

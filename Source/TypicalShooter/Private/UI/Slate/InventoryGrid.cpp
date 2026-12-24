@@ -9,8 +9,10 @@
 #include "Styling/CoreStyle.h"
 #include "UI/InventoryGridFit.h"
 #include "UI/InventoryItem/InventoryItem_Presenter.h"
+#include "UI/InventoryUISettings.h"
 #include "UI/ItemsContainer/ItemsContainer_Presenter.h"
 #include "UI/Slate/InventoryGridItem.h"
+#include "UI/Style/HudStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SOverlay.h"
@@ -36,26 +38,21 @@ TSharedPtr<SWidget> FInventoryItemDragDropOp::GetDefaultDecorator() const
 		[
 			SNew(SImage)
 			.Image(&Icon)
-			.ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, 0.8f))
+			.ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, UInventoryUISettings::Get().DragIconOpacity))
 		];
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // SInventoryGrid
 
-namespace
-{
-	constexpr float LockedCellOpacity = 0.25f;
-}
-
 BEGIN_SLATE_FUNCTION_BUILD_OPTIMIZATION
 
 void SInventoryGrid::Construct(const FArguments& InArgs)
 {
-	HexSize = InArgs._HexSize > 0.f ? InArgs._HexSize : 50.f;
+	HexSize = InArgs._HexSize > 0.f ? InArgs._HexSize : UInventoryUISettings::Get().DefaultHexSize;
 	bFitToSize = InArgs._FitToSize;
 	MaxHexSize = HexSize;
-	HighlightBrush = FSlateRoundedBoxBrush(FLinearColor::White, 0.75f * HexSize);
+	HighlightBrush = FSlateRoundedBoxBrush(FLinearColor::White, UInventoryUISettings::Get().HighlightRadius * HexSize);
 	CellBrush = InArgs._CellBrush;
 	CellColor = InArgs._CellColor;
 	HoveredCellColor = InArgs._HoveredCellColor;
@@ -98,7 +95,7 @@ void SInventoryGrid::SetHexSize(const float InHexSize)
 		return;
 	}
 	HexSize = InHexSize;
-	HighlightBrush = FSlateRoundedBoxBrush(FLinearColor::White, 0.75f * HexSize);
+	HighlightBrush = FSlateRoundedBoxBrush(FLinearColor::White, UInventoryUISettings::Get().HighlightRadius * HexSize);
 	CellsPanel->SetHexSize(HexSize);
 	ItemsPanel->SetHexSize(HexSize);
 	for (const TPair<FGuid, TSharedRef<SInventoryGridItem>>& Pair : ItemWidgets)
@@ -132,7 +129,8 @@ void SInventoryGrid::RebuildCells()
 	CellsPanel->ClearChildren();
 	NumCells = UHhGridFunctions::GetHexSpiralLength(ShownRadius);
 
-	const FSlateBrush* Brush = CellBrush ? CellBrush : FCoreStyle::Get().GetBrush("WhiteBrush");
+	const FSlateBrush* Brush = CellBrush ? CellBrush : HudStyle::WhiteBrush();
+	const FVector2D Inset = UInventoryUISettings::Get().HighlightInset * HexSize;
 	for (int32 N = 0; N < NumCells; ++N)
 	{
 		const FHhAxialCoord Coord = UHhGridFunctions::MakeHexAxialCoordFromSpiral(N);
@@ -142,7 +140,7 @@ void SInventoryGrid::RebuildCells()
 			SNew(SOverlay)
 
 			+ SOverlay::Slot()
-			.Padding(FMargin(0.12f * HexSize, 0.22f * HexSize))
+			.Padding(FMargin(Inset.X, Inset.Y))
 			[
 				SNew(SImage)
 				.Image(&HighlightBrush)
@@ -153,7 +151,7 @@ void SInventoryGrid::RebuildCells()
 			[
 				SNew(SImage)
 				.Image(Brush)
-				.ColorAndOpacity(IsLockedCell(Coord) ? CellColor.CopyWithNewOpacity(CellColor.A * LockedCellOpacity) : CellColor)
+				.ColorAndOpacity(IsLockedCell(Coord) ? CellColor.CopyWithNewOpacity(CellColor.A * UInventoryUISettings::Get().LockedOpacity) : CellColor)
 			]
 		];
 	}

@@ -142,7 +142,8 @@
 - **Варианты разрушаемого объекта** (`Puzzles/ArenaDestructibleVariant.h`): `FArenaDestructibleVariant` (имя, меш, размер
   тела, прочность, вес); список `ULevelArenaStyle::DestructibleVariants` (списка биома больше нет).
   `ArenaDestructibleVariants::Pick` берёт вариант из него по весу. Сборщик
-  бросает поток `HashCombine(сид уровня, номер триггера)`; `AArenaDestructibleTrigger::SetVariant` ставит прочность и вид.
+  бросает поток `HashCombine(сид уровня, номер триггера)`; `AArenaDestructibleTrigger::SetVariant` ставит прочность, меш ставит узел `Show Variant` в графе
+  `BP_PuzzleTrigger_Destructible`; нулевые размер и прочность варианта = как в блюпринте.
   Вариант реплицируется (`OnRep_Variant`: меш и размер тела на клиенте). Пустые списки — прежний серый ящик.
 
 ## Настройка контента
@@ -186,11 +187,11 @@
   вне габаритов роли» уже есть (`LevelTiles.ValidateSlots`).
 - [x] Проверка стиля арены на носителей каждого вида (R13) неактуальна: ролей декора и колонн больше нет, а головоломка
   подгоняется под слоты блока.
-- [x] Серый контент со слотами (R14): ядра, подиум награды, ниша скоса (`ALevelGreyChamferNiche`). Декор, колонны и ниши
+- [x] Серый контент со слотами (R14): ядра, подиум награды, ниша скоса (`BP_GreyRoom_ChamferNiche`). Декор, колонны и ниши
   стен убраны ([BiomeSettings](BiomeSettings.md)).
 - [ ] Варианты разрушаемого объекта в стилях арен (R14): код готов (`ULevelArenaStyle::DestructibleVariants`), в контенте
   списки пустые.
 - [x] Запасной вариант «у голой стены» убран этапом B ([LevelGenerationRules](LevelGenerationRules.md), G8).
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-23_

@@ -1,7 +1,8 @@
 #include "BalanceLab/BalanceKillTable.h"
 
-#include "AssetRegistry/AssetRegistryModule.h"
+#include "AssetRegistry/IAssetRegistry.h"
 #include "BalanceLab/BalanceEnemy.h"
+#include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "Engine/Blueprint.h"
 #include "Enemies/EnemyCharacter.h"
@@ -10,34 +11,29 @@ namespace BalanceKillTablePrivate
 {
 	FText GetName(const UClass& Class)
 	{
-		FString Name = Class.GetName();
-		Name.RemoveFromStart(TEXT("BP_"));
-		Name.RemoveFromEnd(TEXT("_C"));
-		if (Name != TEXT("Enemy"))
+		FString Name = Class.ClassGeneratedBy ? Class.ClassGeneratedBy->GetName() : Class.GetName();
+		for (const FString& Prefix : UBalanceLabSettings::Get().EnemyNamePrefixes)
 		{
-			Name.RemoveFromStart(TEXT("Enemy_"));
+			Name.RemoveFromStart(Prefix);
 		}
-		return FText::FromString(Name.Replace(TEXT("_"), TEXT(" ")));
+		return FText::FromString(FName::NameToDisplayString(Name, false));
 	}
 }
 
 TArray<TSubclassOf<AEnemyCharacter>> BalanceKillTable::FindEnemyClasses()
 {
-	const IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry").Get();
+	const IAssetRegistry& Registry = IAssetRegistry::GetChecked();
 	TSet<FTopLevelAssetPath> Names;
 	Registry.GetDerivedClassNames({ AEnemyCharacter::StaticClass()->GetClassPathName() }, {}, Names);
 	TArray<TSubclassOf<AEnemyCharacter>> Classes;
 	for (const FTopLevelAssetPath& Name : Names)
 	{
-		if (Name.GetPackageName().ToString().StartsWith(TEXT("/Game/")))
+		// The C++ classes have no blueprint; a loaded blueprint also has a skeleton class: only the real one counts.
+		UClass* Class = LoadClass<AEnemyCharacter>(nullptr, *Name.ToString());
+		const UBlueprint* Blueprint = Class ? Cast<UBlueprint>(Class->ClassGeneratedBy) : nullptr;
+		if (Blueprint && Blueprint->GeneratedClass == Class)
 		{
-			UClass* Class = LoadClass<AEnemyCharacter>(nullptr, *Name.ToString());
-			const UBlueprint* Blueprint = Class ? Cast<UBlueprint>(Class->ClassGeneratedBy) : nullptr;
-			// A loaded blueprint also has a skeleton class: only the real one counts.
-			if (Blueprint && Blueprint->GeneratedClass == Class)
-			{
-				Classes.Add(Class);
-			}
+			Classes.Add(Class);
 		}
 	}
 	Classes.Sort([](const TSubclassOf<AEnemyCharacter>& A, const TSubclassOf<AEnemyCharacter>& B) { return A->GetName() < B->GetName(); });

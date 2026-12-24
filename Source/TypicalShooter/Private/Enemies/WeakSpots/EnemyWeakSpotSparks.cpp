@@ -2,19 +2,11 @@
 
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMesh.h"
+#include "Enemies/Types/EnemyLook.h"
+#include "Enemies/Types/EnemyShape.h"
+#include "Enemies/WeakSpots/EnemyWeakSpotSettings.h"
 #include "Engine/World.h"
-#include "LevelGen/LevelThemeColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
-
-namespace EnemyWeakSpotSparksLook
-{
-	constexpr int32 Count = 6;
-	constexpr float Size = 0.05f;    // cube scale: 5 cm
-	constexpr float Speed = 350.f;
-	constexpr float Gravity = -900.f;
-	constexpr float Glow = 6.f;
-}
 
 AEnemyWeakSpotSparks::AEnemyWeakSpotSparks()
 {
@@ -37,40 +29,33 @@ AEnemyWeakSpotSparks* AEnemyWeakSpotSparks::Spawn(UWorld& World, const FVector& 
 void AEnemyWeakSpotSparks::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	const FEnemyWeakSpotSparksLook& Look = GetDefault<UEnemyWeakSpotSettings>()->Sparks;
 	Age += DeltaSeconds;
-	if (Age >= Lifetime)
+	if (Age >= Look.Lifetime)
 	{
 		Destroy();
 		return;
 	}
-	const float Scale = EnemyWeakSpotSparksLook::Size * (1.f - Age / Lifetime);
+	const FVector Size(Look.Size * (1.f - Age / Look.Lifetime));
 	for (int32 Index = 0; Index < Pieces.Num(); ++Index)
 	{
-		Velocities[Index].Z += EnemyWeakSpotSparksLook::Gravity * DeltaSeconds;
+		Velocities[Index].Z += Look.Gravity * DeltaSeconds;
 		Pieces[Index]->AddRelativeLocation(Velocities[Index] * DeltaSeconds);
-		Pieces[Index]->SetRelativeScale3D(FVector(Scale));
+		Pieces[Index]->SetRelativeScale3D(EnemyShape::GetScale(*Pieces[Index], Size));
 	}
 }
 
 void AEnemyWeakSpotSparks::Build(const FLinearColor& Color)
 {
-	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
-	UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Levels/Materials/Common/Common/Common/MI_LevelTheme_Lit.MI_LevelTheme_Lit"));
-	for (int32 Index = 0; Index < EnemyWeakSpotSparksLook::Count; ++Index)
+	const FEnemyWeakSpotSparksLook& Look = GetDefault<UEnemyWeakSpotSettings>()->Sparks;
+	for (int32 Index = 0; Index < Look.Count; ++Index)
 	{
-		UStaticMeshComponent* Piece = NewObject<UStaticMeshComponent>(this);
-		Piece->SetStaticMesh(Cube);
-		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		UStaticMeshComponent* Piece = EnemyShape::Make(*this, EEnemyLookShape::Cube, GetRootComponent());
 		Piece->SetCastShadow(false);
-		Piece->SetupAttachment(GetRootComponent());
-		Piece->SetRelativeScale3D(FVector(EnemyWeakSpotSparksLook::Size));
+		Piece->SetRelativeScale3D(EnemyShape::GetScale(*Piece, FVector(Look.Size)));
 		Piece->RegisterComponent();
-		if (UMaterialInstanceDynamic* Mid = Material ? Piece->CreateDynamicMaterialInstance(0, Material) : nullptr)
-		{
-			Mid->SetVectorParameterValue(FLevelThemeColors::AccentParameter, Color);
-			Mid->SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, Color * EnemyWeakSpotSparksLook::Glow);
-		}
+		EnemyShape::Paint(EnemyShape::CreateMaterial(*Piece), Color, Look.Glow);
 		Pieces.Add(Piece);
-		Velocities.Add((FMath::VRand() + FVector(0.f, 0.f, 0.5f)).GetSafeNormal() * EnemyWeakSpotSparksLook::Speed);
+		Velocities.Add((FMath::VRand() + FVector(0.f, 0.f, Look.UpBias)).GetSafeNormal() * Look.Speed);
 	}
 }

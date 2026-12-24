@@ -307,7 +307,8 @@ namespace LevelRooms
 				continue;
 			}
 			const TArray<FLevelCell> Cells = GrowShape(Layout, LevelCells::GetNeighbor(Spot.Cell, Spot.Dir), Kind, TargetSize, StairsDir, Random);
-			if (Cells.Num() < (bStairs ? FMath::Max(MinSize, 2) : MinSize))
+			// Stairs lead somewhere: a cell more than the one they arrive in.
+			if (Cells.Num() < MinSize || (bStairs && Cells.Num() <= 1))
 			{
 				continue;
 			}

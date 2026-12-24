@@ -52,7 +52,7 @@ bool FLevelCoresSpawnCellsTest::RunTest(const FString& Parameters)
 		Biome->Rooms.SmallArenaStyles = {Entry};
 		LevelBiomeTest::AddToStyle(*HallStyle, MakeHall(Biome));
 
-		ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 		Builder->Biome = Biome;
 		Builder->Seed = Seed;
 		Builder->Rooms.Cores = FLevelCoreChances::All(1.f);

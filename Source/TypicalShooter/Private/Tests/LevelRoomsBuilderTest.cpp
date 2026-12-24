@@ -12,6 +12,7 @@
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "ItemsContainer.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "PuzzleSlotsTestDecor.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
@@ -20,7 +21,6 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/LevelExit.h"
-#include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "Items/GameItemSettings.h"
@@ -33,18 +33,18 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
+#include "Tests/TestEnemies.h"
 
 namespace LevelRoomsBuilderTest
 {
 	ULevelBiome* MakeBiome()
 	{
-		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-		return Biome;
+		return LevelBiomeTest::MakeBiome();
 	}
 
 	ALevelRoomsBuilder* SpawnBuilder(UWorld& World, const ULevelBiome* Biome, const int32 Seed, const bool bGenerate)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = Seed;
 		Builder->bGenerateOnBeginPlay = bGenerate;
@@ -78,7 +78,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("A piece per layout piece, spawn tile and reward point tile"), Builder->GetPieces().Num(),
 		LevelRoomPieces::Collect(Layout).Num() + Builder->GetSpawnTileCells().Num() + Builder->GetRewardTileCells().Num());
-	TestTrue(TEXT("Pieces are tagged"), Builder->GetPieces()[0]->ActorHasTag(ALevelRoomsBuilder::PieceTag));
+	TestTrue(TEXT("Pieces are tagged"), Builder->GetPieces()[0]->ActorHasTag(ULevelGenSettings::Get().PieceTag));
 	TestEqual(TEXT("A door slot per layout door"), Builder->GetDoors().Num(), Layout.Doors.Num());
 	int32 DoorActors = 0;
 	for (int32 Index = 0; Index < Layout.Doors.Num(); ++Index)
@@ -186,9 +186,9 @@ bool FLevelRoomsRewardRoomTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	ULevelBiome* Biome = MakeBiome();
-	LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
+	LevelBiomeTest::SetOneEnemyEncounter(*Biome, ATestEnemy::StaticClass());
 	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
-	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;
 	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f);
@@ -267,10 +267,10 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	ULevelBiome* Biome = MakeBiome();
-	LevelBiomeTest::SetOneEnemyEncounter(*Biome, AEnemyCharacter::StaticClass());
-	LevelBiomeTest::GetElevatorStyle(*Biome).BossClass = AEnemyCharacter::StaticClass();
+	LevelBiomeTest::SetOneEnemyEncounter(*Biome, ATestEnemy::StaticClass());
+	LevelBiomeTest::GetElevatorStyle(*Biome).BossClass = ATestEnemy::StaticClass();
 	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
-	ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 	Builder->Biome = Biome;
 	Builder->Seed = 5;
 	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f);

@@ -1,6 +1,7 @@
 #include "LevelGen/States/LevelStateComponent.h"
 
 #include "GameFramework/Actor.h"
+#include "LevelGen/States/LevelStateSettings.h"
 #include "Net/UnrealNetwork.h"
 
 ULevelStateComponent::ULevelStateComponent()
@@ -23,9 +24,9 @@ FText ULevelStateComponent::AddStateTo(const FText& Name) const
 {
 	switch (GetState())
 	{
-	case ETileState::Broken: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelStateBroken", "{0} · broken"), Name);
-	case ETileState::Sealed: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelStateSealed", "{0} · sealed"), Name);
-	case ETileState::AwaitingPower: return FText::Format(NSLOCTEXT("TypicalShooter", "LevelStateNoPower", "{0} · no power"), Name);
+	case ETileState::Broken: return FText::Format(ULevelStateSettings::Get().BrokenFormat, Name);
+	case ETileState::Sealed: return FText::Format(ULevelStateSettings::Get().SealedFormat, Name);
+	case ETileState::AwaitingPower: return FText::Format(ULevelStateSettings::Get().NoPowerFormat, Name);
 	default: return Name;
 	}
 }

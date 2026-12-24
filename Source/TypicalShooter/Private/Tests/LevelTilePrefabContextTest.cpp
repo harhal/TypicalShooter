@@ -5,7 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "TileTestContent.h"
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"
@@ -19,15 +19,15 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilePrefabContextTest, "TypicalShooter.Le
 bool FLevelTilePrefabContextTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture;
-	FLevelRoomGeometry Geometry;
+	FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	Geometry.TileSize = 800.f;
 	Geometry.LayerHeight = 600.f;
 	ULevelTile* Floor = NewObject<ULevelTile>();
 	Floor->Role = ELevelTileRole::Floor;
-	Floor->Prefab = ALevelGreyTile::StaticClass();
+	Floor->Prefab = TileTestContent::GetPrefab(ELevelTileRole::Floor);
 	ULevelTile* Wall = NewObject<ULevelTile>();
 	Wall->Role = ELevelTileRole::Wall;
-	Wall->Prefab = ALevelGreyTile::StaticClass();
+	Wall->Prefab = TileTestContent::GetPrefab(ELevelTileRole::Floor);
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
 	Set->AddTile(Floor);
 	Set->AddTile(Wall);

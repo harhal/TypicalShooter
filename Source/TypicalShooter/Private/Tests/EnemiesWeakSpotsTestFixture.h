@@ -12,6 +12,8 @@
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotProjectile.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestEnemies.h"
+#include "Tests/TestShooting.h"
 
 namespace EnemiesWeakSpotsTest
 {
@@ -23,7 +25,7 @@ namespace EnemiesWeakSpotsTest
 		explicit FScene(const ShootingTest::FWorldFixture& F)
 		{
 			const FTransform Transform(FRotator(0.f, 180.f, 0.f), FVector(400.f, 0.f, 0.f));
-			Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(), Transform, nullptr, nullptr,
+			Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(ATestEnemy::StaticClass(), Transform, nullptr, nullptr,
 				ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 			Enemy->FinishSpawning(Transform);
 			Enemy->GetCharacterMovement()->SetMovementMode(MOVE_Flying); // no floor: hold still
@@ -50,11 +52,11 @@ namespace EnemiesWeakSpotsTest
 		/** A 10 physical shot along +X from X = 0 at Height; DamageLoss 0 = it pierces everything. */
 		void Fire(const ShootingTest::FWorldFixture& F, const float Height, const float DamageLoss = 1.f, const float Seconds = 0.2f) const
 		{
-			FProjectileShotParams Params;
+			FProjectileShotParams Params = TestShooting::ShotParams();
 			Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
 			Params.Speed = 5000.f;
 			Params.DamageLossPerHit = DamageLoss;
-			AShotProjectile::SpawnShot(F.World, AShotProjectile::StaticClass(), FTransform(FVector(0.f, 0.f, Height)), Params);
+			AShotProjectile::SpawnShot(F.World, ATestShotProjectile::StaticClass(), FTransform(FVector(0.f, 0.f, Height)), Params);
 			F.Tick(Seconds);
 		}
 	};

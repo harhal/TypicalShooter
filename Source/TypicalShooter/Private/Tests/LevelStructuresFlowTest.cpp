@@ -20,7 +20,7 @@
 #include "PowerGrid/PowerResourceFragment.h"
 #include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"

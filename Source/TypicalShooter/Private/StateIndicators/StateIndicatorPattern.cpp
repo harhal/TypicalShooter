@@ -1,5 +1,7 @@
 #include "StateIndicators/StateIndicatorPattern.h"
 
+#include "StateIndicators/StateIndicatorSettings.h"
+
 TArray<EArenaLampState> StateIndicatorPattern::GetLamps(const EStateIndicator State)
 {
 	using L = EArenaLampState;
@@ -32,8 +34,9 @@ bool StateIndicatorPattern::IsLit(const EStateIndicator State, const int32 Index
 	{
 		return false;
 	}
-	const bool bGlitch = State == EStateIndicator::Broken && FMath::Fmod(FMath::Max(Time, 0.f), GlitchPeriod) < GlitchLength;
-	return !bGlitch && ArenaPuzzleLamps::IsLit(Lamps[Index], FightInterval, Time);
+	const UStateIndicatorSettings* Settings = GetDefault<UStateIndicatorSettings>();
+	const bool bGlitch = State == EStateIndicator::Broken && FMath::Fmod(FMath::Max(Time, 0.f), Settings->GlitchPeriod) < Settings->GlitchLength;
+	return !bGlitch && ArenaPuzzleLamps::IsLit(Lamps[Index], Settings->FightInterval, Time);
 }
 
 bool StateIndicatorPattern::IsAnimated(const EStateIndicator State)

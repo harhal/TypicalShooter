@@ -7,7 +7,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
-#include "Run/RunTravel.h"
+#include "GameLoop/RunTravel.h"
 
 namespace GameLoopRunStartTest
 {

@@ -39,11 +39,11 @@ public:
 
 	/** Speed the killing hit adds to the body, cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ragdoll", meta = (ClampMin = 0))
-	float ImpulseSpeed = 400.f;
+	float ImpulseSpeed = 0.f;
 
 	/** Collision profile of the body mesh while it is a ragdoll. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Ragdoll")
-	FName RagdollProfile = TEXT("Ragdoll");
+	FName RagdollProfile;
 
 	UFUNCTION(BlueprintPure, Category = "Ragdoll")
 	bool IsRagdolling() const { return State.bActive; }

@@ -11,8 +11,6 @@
 ULevelPowerLampsComponent::ULevelPowerLampsComponent()
 {
 	// Readable from across the arena (art direction: contrast).
-	LampScale = FVector(0.35f);
-	LampSpacing = 60.f;
 }
 
 void ULevelPowerLampsComponent::Follow(ULevelStateComponent& States)

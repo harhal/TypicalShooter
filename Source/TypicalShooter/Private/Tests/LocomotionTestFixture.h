@@ -32,6 +32,8 @@ namespace LocomotionTest
 			Character = F.World->SpawnActor<ALocomotionTestCharacter>(FVector(0.f, 0.f, 120.f), FRotator::ZeroRotator);
 			Character->SpawnDefaultController();
 			Movement()->MaxWalkSpeed = 600.f;
+			Movement()->StateModifiers = { { MovementTags::Movement_State_Sprinting, { 1.5f, 1.f } } };
+			Movement()->SprintMaxInputAngle = 45.f;
 			F.Tick(0.5f);
 		}
 

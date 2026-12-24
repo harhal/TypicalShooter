@@ -1,12 +1,12 @@
 #include "UI/InventoryScreenLayout.h"
 
 #include "UI/InventoryGridFit.h"
+#include "UI/InventoryUISettings.h"
 
 namespace InventoryScreenLayout
 {
-	constexpr float Cos30 = 0.8660254f;
-	constexpr float Sin30 = 0.5f;
-	const FVector2D TakeAllSize(170.f, 40.f);
+	constexpr float Cos30 = UE_SQRT_3 / 2.f;
+	constexpr float Sin30 = 1.f / 2.f;
 
 	/** Other direction around the same first point. */
 	void Flip(TArray<FVector2D>& Points)
@@ -38,6 +38,7 @@ float FInventoryScreenLayout::GetLeftSide(const float Y) const
 
 TArray<FVector2D> FInventoryScreenLayout::MakeLeftPanel(const float Top, const float Bottom) const
 {
+	const float Margin = UInventoryUISettings::Get().ScreenMargin;
 	const bool bUpper = Bottom <= Center.Y;
 	const float Outer = bUpper ? Top : Bottom;
 	const float Inner = bUpper ? Bottom : Top;
@@ -57,10 +58,15 @@ TArray<FVector2D> FInventoryScreenLayout::MakeLeftPanel(const float Top, const f
 FInventoryScreenLayout FInventoryScreenLayout::Make(const FVector2D& Size, const int32 GridRadius)
 {
 	using namespace InventoryScreenLayout;
+	const UInventoryUISettings& Settings = UInventoryUISettings::Get();
+	const float Margin = Settings.ScreenMargin;
+	const float Gap = Settings.PanelGap;
+	const float Padding = Settings.PanelPadding;
+	const FVector2D TakeAllSize = Settings.TakeAllSize;
 	FInventoryScreenLayout Out;
 	Out.ScreenSize = Size;
-	const float Bottom = Size.Y - Margin - HintsHeight;
-	const FVector2D Available(Size.X - 2.f * (Margin + MinPanelWidth + Gap), Bottom - Margin);
+	const float Bottom = Size.Y - Margin - Settings.HintsHeight;
+	const FVector2D Available(Size.X - 2.f * (Margin + Settings.MinPanelWidth + Gap), Bottom - Margin);
 	Out.HexSize = InventoryGridFit::GetHexSize(GridRadius, Available.ComponentMax(FVector2D::UnitVector));
 	const FVector2D GridSize = InventoryGridFit::GetGridSize(GridRadius, Out.HexSize);
 	Out.Center = FVector2D(0.5f * Size.X, 0.5f * (Margin + Bottom));

@@ -134,8 +134,8 @@ namespace EnemiesTypesFlowTest
 					SeenOnClient.FindOrAdd(It->GetClass()->GetName()).Add(Telegraph->GetKind());
 				}
 				const AEnemyImpDrone* Drone = Cast<AEnemyImpDrone>(*It);
-				bClientSawOpenWings |= Drone && Drone->GetMode() != EImpDroneMode::Stealth && Drone->GetLook()->IsGroupVisible(EnemyLooks::WingsOpen)
-					&& !Drone->GetLook()->IsGroupVisible(EnemyLooks::WingsFolded);
+				bClientSawOpenWings |= Drone && Drone->GetMode() != EImpDroneMode::Stealth && Drone->GetLook()->IsGroupVisible(Drone->OpenWingsGroup)
+					&& !Drone->GetLook()->IsGroupVisible(Drone->FoldedWingsGroup);
 			}
 		}
 

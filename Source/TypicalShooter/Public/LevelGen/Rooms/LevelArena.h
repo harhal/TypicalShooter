@@ -122,10 +122,10 @@ public:
 	int32 LootLevel = 1;
 
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 0))
-	float FirstWaveDelay = 1.5f;
+	float FirstWaveDelay = 0.f;
 
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 0))
-	float WaveDelay = 2.f;
+	float WaveDelay = 0.f;
 
 	/** Level of the enemies of every fight here, the boss included (Run R8). */
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 1, ClampMax = 100))
@@ -172,6 +172,7 @@ public:
 	AItemsContainer* ActivateReward(const FLevelArenaReward& Reward);
 
 protected:
+	virtual void PostInitializeComponents() override;
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
@@ -206,9 +207,4 @@ private:
 	int32 FightsOver = 0;
 	FOnLevelArenaFight FightOver;
 	FOnLevelArenaFight FightStarted;
-
-	/** Players are sensed this often. */
-	static constexpr float SenseInterval = 0.25f;
-	/** Enemies spread over this share of the tile size around a spawn point, or StartFight's SpawnAt (within a cab). */
-	static constexpr float SpawnAtSpreadShare = 0.1f;
 };

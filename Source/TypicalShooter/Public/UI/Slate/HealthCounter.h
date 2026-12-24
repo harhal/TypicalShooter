@@ -13,7 +13,7 @@ class TYPICALSHOOTER_API SHealthCounter : public SCompoundWidget, public IHealth
 {
 public:
 	SLATE_BEGIN_ARGS(SHealthCounter)
-		: _FontRole(EHudFont::Counter), _BarSize(200.f, 8.f), _BarFrame(2.f), _PanelBrush(nullptr) {}
+		: _FontRole(EHudFont::Counter), _BarSize(FVector2D::ZeroVector), _BarFrame(0.f), _PanelBrush(nullptr) {}
 		SLATE_ARGUMENT(EHudFont, FontRole)
 		/** Bar size in screen pixels (inside the frame). */
 		SLATE_ARGUMENT(FVector2D, BarSize)

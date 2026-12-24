@@ -13,12 +13,13 @@
 #include "Shooting/ShootingTags.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/PowerGridTestFixture.h"
+#include "Tests/ReceiverTestParams.h"
 
 namespace CursesKnockbackTest
 {
 	TInstancedStruct<FReceiverCurse> Knockback()
 	{
-		return TInstancedStruct<FReceiverCurse>::Make<FKnockbackCurse>();
+		return TInstancedStruct<FReceiverCurse>::Make<FKnockbackCurse>(ReceiverTestParams::Knockback());
 	}
 
 	/** AI character standing at Location with a plain damage receiver. */

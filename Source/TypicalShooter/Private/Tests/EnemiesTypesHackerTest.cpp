@@ -18,6 +18,7 @@
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/ShootingAbilityFixture.h"
+#include "Tests/TestEnemies.h"
 
 namespace EnemiesTypesHackerTest
 {
@@ -33,9 +34,10 @@ namespace EnemiesTypesHackerTest
 			EnemiesTest::SpawnFloor(F);
 			FActorSpawnParameters Params;
 			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			Hacker = F.World->SpawnActor<AEnemyHacker>(FVector(0.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
+			Hacker = F.World->SpawnActor<ATestEnemyHacker>(FVector(0.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Target = F.World->SpawnActor<ACharacter>(FVector(900.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
 			Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
+			Receiver->MaxDurability = 100.f;
 			Receiver->RegisterComponent();
 			Cooldowns = NewObject<UReceiverCooldownsComponent>(Target);
 			Cooldowns->RegisterComponent();
@@ -77,7 +79,7 @@ namespace EnemiesTypesHackerTest
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesHackerDefaultsTest, "TypicalShooter.Enemies.Types.Hacker.Defaults", ShootingTest::Flags)
 bool FEnemiesTypesHackerDefaultsTest::RunTest(const FString& Parameters)
 {
-	const AEnemyHacker* Hacker = GetDefault<AEnemyHacker>();
+	const AEnemyHacker* Hacker = GetDefault<ATestEnemyHacker>();
 	TestTrue(TEXT("No gun"), Hacker->AttackAbility == nullptr);
 	TestNotNull(TEXT("A telegraph"), Hacker->GetTelegraph());
 	TestNotNull(TEXT("A beam"), Hacker->GetBeam());

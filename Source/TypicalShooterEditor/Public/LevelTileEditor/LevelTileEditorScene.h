@@ -39,7 +39,6 @@ public:
 	ALevelStylePreview* GetStylePreview() const { return StylePreview; }
 
 	virtual void AddReferencedObjects(FReferenceCollector& Collector) override;
-	virtual FString GetReferencerName() const override { return TEXT("FLevelTileEditorScene"); }
 
 private:
 	void ClearTile();

@@ -1,6 +1,7 @@
 // ALevelRoomsBuilder: the run (Run R2-R5, R7, R8, RunBiomes R9) — the first level's biome, level and shape, the exits' next level parameters,
 // the loot and enemy level, the run's end and the next run.
 
+#include "Difficulty/DifficultyLevelSettings.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "Enemies/EnemyCharacter.h"
@@ -14,7 +15,7 @@
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
-#include "Run/RunTravel.h"
+#include "GameLoop/RunTravel.h"
 #include "GameLoop/RunSession.h"
 #include "GameFramework/GameModeBase.h"
 #include "TypicalShooter.h"
@@ -70,7 +71,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 	{
 		return MakeRunEndOptions(ExitCount);
 	}
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("RunExits"));
+	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::RunExits);
 	TArray<FLevelParams> Options;
 	// Every exit of the last level leads to the finale (RunBiomes R10).
 	const bool bToFinale = Next == &Run->Finale;
@@ -81,7 +82,8 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 		Params.Biome = NextBiome;
 		Params.Level = Next->Level;
 		Params.Rooms = Next->LayoutProfile ? Next->LayoutProfile->Rooms : Rooms;
-		Params.RunLevelNumber = LevelNumber + 2;
+		// LevelNumber counts from 0, the shown number of the next level from 1.
+		Params.RunLevelNumber = LevelNumber + 1 + 1;
 		Params.RunLevelCount = bToFinale ? 0 : Run->Levels.Num(); // the finale's sign: its name alone
 	}
 	return Options.IsEmpty() ? GetShuffledOptions() : Options;
@@ -176,7 +178,7 @@ void ALevelRoomsBuilder::CompleteRun()
 		return; // GameLoop R15: the players go to the lobby; no new run here
 	}
 	// Positive, never 0 (0 = random).
-	RunSeed = FMath::Max(1, static_cast<int32>(LevelSeeds::Salt(RunSeed, TEXT("NextRun")) & 0x7fffffff));
+	RunSeed = FMath::Max(1, static_cast<int32>(LevelSeeds::Salt(RunSeed, ELevelSeedStream::NextRun) & MAX_int32));
 	LevelNumber = 0;
 	StartRun();
 	if (Session)
@@ -195,10 +197,10 @@ void ALevelRoomsBuilder::FillRunBuildInfo()
 int32 ALevelRoomsBuilder::GetLootLevel() const
 {
 	const int32 Level = Run ? DifficultyLevel : GetDefault<ULevelGenSettings>()->DefaultLootLevel;
-	return FMath::Clamp(Level, RunLevels::MinLevel, RunLevels::MaxLevel);
+	return DifficultyLevel::Clamp(Level);
 }
 
 int32 ALevelRoomsBuilder::GetEnemyLevel() const
 {
-	return Run ? FMath::Clamp(DifficultyLevel, RunLevels::MinLevel, RunLevels::MaxLevel) : 1;
+	return Run ? DifficultyLevel::Clamp(DifficultyLevel) : 1;
 }

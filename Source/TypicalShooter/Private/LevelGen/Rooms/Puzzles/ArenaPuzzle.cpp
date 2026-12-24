@@ -68,7 +68,7 @@ EArenaPuzzleKind ArenaPuzzles::WithoutButtons(const EArenaPuzzleKind Kind, const
 	switch (Kind)
 	{
 	case EArenaPuzzleKind::PressButton:
-		return Variant % 2 == 0 ? EArenaPuzzleKind::HitTarget : EArenaPuzzleKind::DestroyObject;
+		return (Variant & 1) == 0 ? EArenaPuzzleKind::HitTarget : EArenaPuzzleKind::DestroyObject;
 	case EArenaPuzzleKind::PressAllButtons: return EArenaPuzzleKind::DestroyAllObjects;
 	case EArenaPuzzleKind::PressAllButtonsTimed: return EArenaPuzzleKind::HitAllTargetsTimed;
 	default: return Kind;

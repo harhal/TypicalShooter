@@ -10,6 +10,7 @@
 #include "UI/InventoryCellMetrics.h"
 #include "UI/PowerGrid/PowerGridTrace.h"
 #include "UI/Slate/PowerGridOverlay.h"
+#include "UI/Style/HudStyle.h"
 
 namespace InventoryGridPowerPaint
 {
@@ -27,7 +28,7 @@ namespace InventoryGridPowerPaint
 	{
 		const FVector2D Size(PadSize, PadSize);
 		FSlateDrawElement::MakeBox(Elements, Layer, Geometry.ToPaintGeometry(Size, FSlateLayoutTransform(Center - Size * 0.5f)),
-			FCoreStyle::Get().GetBrush("WhiteBrush"), ESlateDrawEffect::None, Color);
+			HudStyle::WhiteBrush(), ESlateDrawEffect::None, Color);
 	}
 
 	/** A PCB track between two neighbouring cells beside the spokes (U2): whole-pixel polyline (no anti-aliasing), a pad at each end. */

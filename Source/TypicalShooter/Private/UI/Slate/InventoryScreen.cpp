@@ -2,23 +2,17 @@
 
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
+#include "UI/InventoryUISettings.h"
 #include "UI/Slate/SlatePolygon.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SCanvas.h"
 
-namespace InventoryScreenPaint
-{
-	constexpr float DimOpacity = 0.8f;
-	constexpr float PanelOpacity = 0.85f;
-	constexpr float OutlineThickness = 2.f;
-}
-
 void SInventoryScreen::Construct(const FArguments& InArgs)
 {
 	GridRadius = InArgs._GridRadius;
 	ContainerShown = InArgs._ContainerShown;
-	Layout = FInventoryScreenLayout::Make(FVector2D(1920.f, 1080.f), GridRadius.Get());
+	Layout = FInventoryScreenLayout::Make(UInventoryUISettings::Get().DesignSize, GridRadius.Get());
 
 	// Clicks beside the parts go on to the game viewport: the right mouse button is a game input action (R-S9).
 	SetVisibility(EVisibility::SelfHitTestInvisible);
@@ -75,10 +69,13 @@ void SInventoryScreen::Tick(const FGeometry& AllottedGeometry, const double InCu
 int32 SInventoryScreen::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 	FSlateWindowElementList& OutDrawElements, const int32 LayerId, const FWidgetStyle& InWidgetStyle, const bool bParentEnabled) const
 {
-	using namespace InventoryScreenPaint;
+	const UInventoryUISettings& Settings = UInventoryUISettings::Get();
+	const int32 PanelLayer = LayerId + 1;
+	const int32 OutlineLayer = PanelLayer + 1;
+	const int32 ContentLayer = OutlineLayer + 1;
 	const FLinearColor Fill = HudStyle::Color(EHudColor::Panel);
 	FSlateDrawElement::MakeBox(OutDrawElements, LayerId, AllottedGeometry.ToPaintGeometry(),
-		FCoreStyle::Get().GetBrush("WhiteBrush"), ESlateDrawEffect::None, Fill.CopyWithNewOpacity(DimOpacity));
+		HudStyle::WhiteBrush(), ESlateDrawEffect::None, Fill.CopyWithNewOpacity(Settings.DimOpacity));
 	for (int32 Index = 0; Index < static_cast<int32>(EInventoryPanel::Count); ++Index)
 	{
 		const EInventoryPanel Panel = static_cast<EInventoryPanel>(Index);
@@ -87,10 +84,10 @@ int32 SInventoryScreen::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			continue;
 		}
 		TArray<FVector2D> Outline = Layout.GetPanel(Panel);
-		SlatePolygon::Fill(Outline, Fill.CopyWithNewOpacity(PanelOpacity), AllottedGeometry, OutDrawElements, LayerId + 1);
+		SlatePolygon::Fill(Outline, Fill.CopyWithNewOpacity(Settings.PanelOpacity), AllottedGeometry, OutDrawElements, PanelLayer);
 		Outline.Add(FVector2D(Outline[0]));
-		FSlateDrawElement::MakeLines(OutDrawElements, LayerId + 2, AllottedGeometry.ToPaintGeometry(), Outline,
-			ESlateDrawEffect::None, HudStyle::Color(EHudColor::Frame), false, OutlineThickness);
+		FSlateDrawElement::MakeLines(OutDrawElements, OutlineLayer, AllottedGeometry.ToPaintGeometry(), Outline,
+			ESlateDrawEffect::None, HudStyle::Color(EHudColor::Frame), false, Settings.PanelOutline);
 	}
-	return SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId + 3, InWidgetStyle, bParentEnabled);
+	return SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, ContentLayer, InWidgetStyle, bParentEnabled);
 }

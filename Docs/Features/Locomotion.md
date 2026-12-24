@@ -175,7 +175,7 @@
   аргументом по умолчанию, поэтому шаблонные наследники `AShooterCharacter` / `AHorrorCharacter` не менялись).
   Активные состояния — `FGameplayTagContainer` тегов `Movement.State.*` (`SetStateActive` / `IsStateActive`);
   `GetMaxSpeed` / `GetMaxAcceleration` умножают базовые значения на произведение `StateModifiers` активных состояний
-  (`FMovementStateModifiers`: множители скорости и ускорения). По умолчанию `Movement.State.Sprinting` → скорость × 1.5.
+  (`FMovementStateModifiers`: множители скорости и ускорения). В `BP_FirstPersonCharacter` `Movement.State.Sprinting` → скорость × 1.5 (у класса пусто).
   Состояния **запрашивают** (`SetStateRequested`, это делают абилки): перед каждым шагом движения
   (`UpdateCharacterStateBeforeMovement`) состояние активно, пока запрошено и выполнены его условия (`CanEnterState`;
   спринт — на земле, ввод не дальше `SprintMaxInputAngle` = 45° от направления корпуса). Снятый запрос выключает
@@ -212,7 +212,7 @@
   `Action.Fire` (`PlayFireAction`); `PrimaryInteract` контроллера после взаимодействия → `Action.Interact`
   (`PlayInteractAction`). Пока у персонажей нет `AnimSet` — анимаций нет, только событие (итерация 4 / ассеты).
 - Камера: `UCameraStateEffectsComponent` (`Movement/CameraStateEffectsComponent.h`, у игрока) — `StateEffects`:
-  тег `Movement.State.*` → `FCameraStateEffect` (пока смещение FOV; по умолчанию спринт +8°). Каждый кадр FOV
+  тег `Movement.State.*` → `FCameraStateEffect` (пока смещение FOV; в `BP_FirstPersonCharacter` спринт +8°). Каждый кадр FOV
   первой камеры владельца плавно (`BlendSpeed`) идёт к базе (FOV на `BeginPlay`) + сумме смещений активных
   состояний; `bEnabled = false` — без эффектов (под будущую настройку комфорта).
 - FP-руки: `FirstPersonArmsMotion::Step` (`Animation/FirstPersonArmsMotion.h`, чистая функция) — покачивание от
@@ -220,7 +220,7 @@
   поворота взгляда (ограничено `SwayMax`, возвращается), поза спринта (опущено / повёрнуто, плавно). Результат —
   `FFirstPersonArmsPose` (смещение и поворот в пространстве камеры). `UTSFirstPersonArmsAnimInstance` (наследник
   `UTSLocomotionAnimInstance`) считает его каждый кадр; ABP рук применяет к костям рук (не к мешу: на нём висит камера)
-  — в итерации 4. Настройки — `ArmsSettings` в ABP.
+  — в итерации 4. Настройки — `ArmsSettings` в ABP (предел роста качания — `MaxBobScale`).
 - `UMovementAttributeSet::MaxWalkSpeed` — базовая скорость ходьбы; `UMovementAttributesComponent` засевает её из
   движения на сервере и зеркалит обратно (как `JumpVelocity` / `AirControl`; список зеркалируемых атрибутов —
   `GetMirroredAttributes`). Есть только у игрока (у врагов нет набора атрибутов движения).
@@ -634,4 +634,4 @@ NavLink, укрытие, спавн (R15–R18), не-гуманоиды (R21–
 - [ ] Подтвердить источники анимаций после просмотра паков, обновить таблицы «Сейчас».
 
 ---
-_Сверено с кодом: 2026-12-04; открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-23; открытые задачи — 2026-12-16_

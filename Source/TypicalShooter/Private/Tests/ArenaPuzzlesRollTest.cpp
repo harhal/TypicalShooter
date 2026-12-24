@@ -6,6 +6,7 @@
 
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
+#include "LevelParamsTestDefaults.h"
 
 namespace ArenaPuzzlesRollTest
 {
@@ -23,7 +24,7 @@ namespace ArenaPuzzlesRollTest
 
 	FArenaPuzzleRollParams MakeParams()
 	{
-		FArenaPuzzleRollParams Params;
+		FArenaPuzzleRollParams Params = LevelParamsTest::Puzzles();
 		Params.UpgradedReward = Only(EArenaPuzzleKind::DestroyAllObjects);
 		Params.RewardRoom = Only(EArenaPuzzleKind::PressAllButtonsTimed, 1.f);
 		Params.BonusElevator = Only(EArenaPuzzleKind::PowerMechanisms, 0.f, 1.f);

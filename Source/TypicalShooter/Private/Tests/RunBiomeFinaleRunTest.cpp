@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelParamsTestDefaults.h"
 #include "RunBuildTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyWaveSpawner.h"
@@ -13,6 +14,7 @@
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "LevelGen/States/LevelStateComponent.h"
+#include "Tests/TestEnemies.h"
 
 namespace RunBiomeFinaleRunTest
 {
@@ -24,8 +26,8 @@ namespace RunBiomeFinaleRunTest
 
 		FFinaleRun()
 		{
-			LevelBiomeTest::GetElevatorStyle(*Finale).BossClass = AEnemyCharacter::StaticClass();
-			ULevelLayoutProfile* Profile = NewObject<ULevelLayoutProfile>();
+			LevelBiomeTest::GetElevatorStyle(*Finale).BossClass = ATestEnemy::StaticClass();
+			ULevelLayoutProfile* Profile = LevelParamsTest::MakeProfile();
 			Profile->Rooms.bFinale = true;
 			Definition->Levels = {RunBuildTest::MakeLevel({First}, 5)};
 			Definition->Finale = RunBuildTest::MakeLevel({Finale}, 55);
@@ -35,7 +37,7 @@ namespace RunBiomeFinaleRunTest
 
 	bool IsBossFight(const ALevelArena& Arena)
 	{
-		return Arena.Waves.Num() == 1 && Arena.Waves[0].Enemies.Num() == 1 && Arena.Waves[0].Enemies[0].EnemyClass == AEnemyCharacter::StaticClass()
+		return Arena.Waves.Num() == 1 && Arena.Waves[0].Enemies.Num() == 1 && Arena.Waves[0].Enemies[0].EnemyClass == ATestEnemy::StaticClass()
 			&& Arena.Waves[0].Enemies[0].Count == 1;
 	}
 }

@@ -1,5 +1,6 @@
 #include "UI/Slate/InventoryKeyHintsLine.h"
 
+#include "UI/InventoryUISettings.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
@@ -33,7 +34,7 @@ void SInventoryKeyHintsLine::SetHints(const TArray<FInventoryKeyHint>& InHints)
 	};
 	for (const FInventoryKeyHint& Hint : Hints)
 	{
-		AddText(FText::Format(INVTEXT("[{0}]"), Hint.Key), EHudColor::Interactive, FMargin(14.f, 0.f, 6.f, 0.f));
-		AddText(Hint.Label, EHudColor::Text, FMargin(0.f, 0.f, 14.f, 0.f));
+		AddText(FText::Format(UInventoryUISettings::Get().KeyCapFormat, Hint.Key), EHudColor::Interactive, FMargin(HudStyle::Space(EHudSpace::Hint), 0.f, HudStyle::Space(EHudSpace::Group), 0.f));
+		AddText(Hint.Label, EHudColor::Text, FMargin(0.f, 0.f, HudStyle::Space(EHudSpace::Hint), 0.f));
 	}
 }

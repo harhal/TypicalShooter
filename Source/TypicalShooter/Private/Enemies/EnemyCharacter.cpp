@@ -1,5 +1,6 @@
 #include "Enemies/EnemyCharacter.h"
 
+#include "Difficulty/DifficultyLevelSettings.h"
 #include "TS_GAS.h"
 #include "Animation/CharacterActionAnimComponent.h"
 #include "Animation/DeathRagdollComponent.h"
@@ -13,10 +14,11 @@
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
+#include "Misc/DataValidation.h"
 #include "Movement/TSCharacterMovementComponent.h"
 #include "TypicalShooter.h"
 #include "Shooting/AttackAttributeSet.h"
-#include "Shooting/DefaultAttackSetup.h"
+#include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
@@ -39,48 +41,33 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	AttackAttributes = CreateDefaultSubobject<UAttackAttributeSet>(TEXT("Attack Attributes"));
 
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
-	Health->MaxHealth = 60.f;
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
 	Look = CreateDefaultSubobject<UEnemyLookComponent>(TEXT("Look"));
-	Look->Look = EnemyLooks::Shooter();
 
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
 	Muzzle->SetupAttachment(GetCapsuleComponent());
-	Muzzle->SetRelativeLocation(FVector(50.f, 0.f, 50.f));
-	Muzzle->ComponentTags.Add(FShotAim::MuzzleTag);
+	Muzzle->ComponentTags.Add(FShotAim::GetMuzzleTag());
 
 	HeadWeakSpot = CreateDefaultSubobject<UEnemyWeakSpotComponent>(TEXT("Head Weak Spot"));
 	HeadWeakSpot->SetupAttachment(GetCapsuleComponent());
-	HeadWeakSpot->SetSphereRadius(16.f);
-	HeadWeakSpot->SetRelativeLocation(FVector(0.f, 0.f, GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() - 18.f));
 
 	// Steer around other enemies (RVO): path following ignores pawns, and an ally standing on the path would otherwise
 	// stop an enemy on its way to its sector for good.
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	Movement->bUseRVOAvoidance = true;
-	Movement->AvoidanceConsiderationRadius = 400.f;
-	Movement->AvoidanceWeight = 0.5f;
-	Movement->RotationRate = FRotator(0.f, 540.f, 0.f);
 	ApplyOrientationMode(EEnemyOrientationMode::OrientToMovement);
 
 	AIControllerClass = AEnemyAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
-	AttackAbility = UPrimaryAttackAbility::StaticClass();
-	using A = EAttackAttribute;
-	AttackStats = {
-		{ A::FireEndDistance, 5000.f }, { A::ShotsPerBurst, 3.f }, { A::ShotInterval, 0.15f }, { A::BurstInterval, 1.5f },
-		{ A::ProjectileSpeed, 2500.f }, { A::DamagePhysical, 4.f },
-		// Some spread, so the enemy level's accuracy curve has something to scale (Run R10).
-		{ A::SpreadPerShot, 0.5f }, { A::SpreadMax, 2.f }, { A::SpreadRecovery, 4.f } };
 }
 
 void AEnemyCharacter::SetEnemyLevel(const int32 Level)
 {
-	EnemyLevel = UEnemyLevelSettings::ClampLevel(Level);
+	EnemyLevel = DifficultyLevel::Clamp(Level);
 }
 
 void AEnemyCharacter::SetHasTarget(const bool bHasTarget)
@@ -240,3 +227,26 @@ void AEnemyCharacter::GrantAttack()
 		Gas->GiveAbility(FGameplayAbilitySpec(AttackAbility, 1, static_cast<int32>(EAttackInputID::PrimaryAttack), this));
 	}
 }
+
+#if WITH_EDITOR
+EDataValidationResult AEnemyCharacter::IsDataValid(FDataValidationContext& Context) const
+{
+	if (Health->MaxHealth <= 0.f)
+	{
+		Context.AddError(INVTEXT("The enemy has no health: Health -> Max Health."));
+	}
+	if (GetCharacterMovement()->MaxWalkSpeed <= 0.f)
+	{
+		Context.AddError(INVTEXT("The enemy cannot walk: Character Movement -> Max Walk Speed."));
+	}
+	if (DeathLifeSpan <= 0.f)
+	{
+		Context.AddError(INVTEXT("The dead body never goes away: Death Life Span."));
+	}
+	if (AttackAbility && AttackStats.IsEmpty())
+	{
+		Context.AddError(INVTEXT("The enemy has an attack without numbers: Attack Stats."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

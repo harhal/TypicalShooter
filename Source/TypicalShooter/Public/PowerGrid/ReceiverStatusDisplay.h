@@ -1,6 +1,6 @@
 // HUD state of the receiver slots (receiver abilities R19, power sources R14): a slot is shown while a receiver of its
-// type lies in it - "ready", the cooldown (reload) left, a raised shield's capacity and time, or "no power" when it is
-// uncharged and unpowered; GetStatus gives the same as a state and a bar fill (a weapon: the magazine).
+// type lies in it - ready, cooling down (reloading), a raised shield, or no power when it is uncharged and unpowered -
+// as a state and a bar fill (a weapon: the magazine).
 
 #pragma once
 
@@ -38,9 +38,6 @@ struct FReceiverSlotStatus
 
 namespace ReceiverStatusDisplay
 {
-	/** "Grenade: ready\nShield: 25/40, 2.0 s"; empty if Pawn has no working grenade or shield receiver. */
-	TYPICALSHOOTER_API FText GetText(const AActor& Pawn);
-
-	/** State and bar fill of Slot (grenade or shield) of Pawn. */
+	/** State and bar fill of Slot of Pawn. */
 	TYPICALSHOOTER_API FReceiverSlotStatus GetStatus(const AActor& Pawn, EReceiverSlot Slot);
 }

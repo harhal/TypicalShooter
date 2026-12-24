@@ -72,22 +72,22 @@
   `ForExit`. Объект вызывает их от своих реплицируемых свойств.
 - `StateIndicators/StateIndicatorComponent.h` — `UStateIndicatorComponent` (scene component, не реплицируется):
   `SetState` раскладывает лампы-кубы вдоль своей оси Y (`LampSpacing`, `LampScale`, без коллизии и теней; лишние
-  скрываются и переиспользуются), каждой — свой MID от `LampMaterial` (по умолчанию `MI_LevelTheme_Lit`): горящая —
+  скрываются и переиспользуются), каждой — свой MID от `LampMaterial` (`MI_LevelTheme_Lit`): горящая —
   `Theme.Accent` = цвет палитры, `Theme.Emissive` = цвет × `Glow`; тёмная — цвет × `DarkShade`, без свечения. Лампы
   создаются в `BeginPlay` (не в `OnRegister`); тик включён только пока `IsAnimated`.
 - Режим прогресса (R3a): `SetProgress(States, Intervals)` — лампа на каждое `EArenaLampState` со своим интервалом
   мигания, цвет `Interactive`; `SetState` возвращает обычный режим. Его наследник `ULevelPowerLampsComponent` собирает
   ряд из источников своего элемента (`AArenaPuzzle::AddLamps`, механизм — одна лампа); головоломка тикает только пока идёт
   таймер (мигание ускоряется), мигание — тик компонента.
-- Дверь (`ALevelDoor`): `FrontLamps` / `BackLamps` над проёмом с обеих сторон (`LampDepth` от плоскости двери — снаружи
-  стены 40 см, `LampHeight` над проёмом); состояние ставит `UpdateVisuals` (сервер и
-  клиент, по уведомлению `ULevelStateComponent`). Выход (`ALevelExit`): `Lamps` на внутренней стороне между дверью и табличкой, `UpdateDoor`.
+- Дверь (`ALevelDoor`): `FrontLamps` / `BackLamps` над проёмом с обеих сторон — компоненты `BP_GreyRoom_Door`, снаружи
+  стены 40 см; состояние ставит `ALevelDoor::UpdateLamps` всем рядам двери (сервер и
+  клиент, по уведомлению `ULevelStateComponent`). Выход (`ALevelExit`): `Lamps` на внутренней стороне между дверью и табличкой (компонент `BP_GreyRoom_Exit`), `UpdateLamps`.
 - Механизм / предложение магазина: `Lamps` над корпусом (145 / 115 см), состояние в `UpdateBody` (сервер и OnRep).
 
 ## Настройка контента
-Ассетов у фичи нет: лампы — кубы движка с динамическими экземплярами `MI_LevelTheme_Lit` (`Theme.Accent` /
-`Theme.Emissive`), цвета — палитра HUD (Project Settings → Game → HUD Style). На компоненте крутятся `LampSpacing`,
-`LampScale`, `Glow`, `DarkShade`, `LampMaterial`; лампы питания крупнее (60 см / 0.35). Позиции рядов на объектах — константы в их классах (`LampDepth` / `LampHeight` двери и т.д.).
+Общий вид ламп — Project Settings → Game → State Indicators: меш, материал, `Glow`, `DarkShade`, интервал мигания, период и длина
+сбоя. Цвета — палитра HUD (Project Settings → Game → HUD Style). Место ряда, `LampSpacing` и `LampScale` — у компонента в блюпринте
+объекта (лампы питания крупнее: 60 см / 0.35).
 
 ## Тесты
 - `TypicalShooter.StateIndicators.Pattern` — рисунок, цвета, мигание и сбой по времени.
@@ -117,4 +117,4 @@
   свойств ламп.
 
 ---
-_Сверено с кодом: 2026-12-13; открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-23; открытые задачи — 2026-12-16_

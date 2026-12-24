@@ -13,6 +13,7 @@
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/TargetDummy.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestShooting.h"
 
 namespace CursesStickyTest
 {
@@ -42,16 +43,16 @@ bool FCursesStickyBulletTest::RunTest(const FString& Parameters)
 {
 	using namespace CursesStickyTest;
 	const ShootingTest::FWorldFixture F(true);
-	ATargetDummy* First = F.World->SpawnActor<ATargetDummy>(FVector(300.f, 0.f, 0.f), FRotator::ZeroRotator);
-	ATargetDummy* Second = F.World->SpawnActor<ATargetDummy>(FVector(600.f, 0.f, 0.f), FRotator::ZeroRotator);
+	ATargetDummy* First = F.World->SpawnActor<ATestDummy>(FVector(300.f, 0.f, 0.f), FRotator::ZeroRotator);
+	ATargetDummy* Second = F.World->SpawnActor<ATestDummy>(FVector(600.f, 0.f, 0.f), FRotator::ZeroRotator);
 
-	FProjectileShotParams Params;
+	FProjectileShotParams Params = TestShooting::ShotParams();
 	Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
 	Params.Speed = 6000.f;
 	Params.DamageLossPerHit = 0.f; // would pierce everything
 	Params.Curse = Sticky();
 	const TWeakObjectPtr<AShotProjectile> Projectile =
-		AShotProjectile::SpawnShot(F.World, AShotProjectile::StaticClass(), FTransform::Identity, Params);
+		AShotProjectile::SpawnShot(F.World, ATestShotProjectile::StaticClass(), FTransform::Identity, Params);
 	F.Tick(0.3f);
 
 	TestEqual(TEXT("The first target is hit"), Lost(First), 10.f);
@@ -71,7 +72,7 @@ bool FCursesStickyGrenadeTest::RunTest(const FString& Parameters)
 {
 	using namespace CursesStickyTest;
 	const ShootingTest::FWorldFixture F(true);
-	ATargetDummy* Target = F.World->SpawnActor<ATargetDummy>(FVector(300.f, 0.f, 0.f), FRotator::ZeroRotator);
+	ATargetDummy* Target = F.World->SpawnActor<ATestDummy>(FVector(300.f, 0.f, 0.f), FRotator::ZeroRotator);
 
 	FGrenadeSnapshot Snapshot;
 	Snapshot.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 20.f);
@@ -80,7 +81,7 @@ bool FCursesStickyGrenadeTest::RunTest(const FString& Parameters)
 	Snapshot.Explosion = FGrenadeParams().Explosion;
 	Snapshot.Curse = Sticky();
 	const TWeakObjectPtr<AGrenadeProjectile> Grenade =
-		AGrenadeProjectile::Throw(F.World, FVector::ZeroVector, FVector(1500.f, 0.f, 0.f), Snapshot, nullptr);
+		AGrenadeProjectile::Throw(F.World, FVector::ZeroVector, FVector(1500.f, 0.f, 0.f), Snapshot, nullptr, ATestGrenade::StaticClass());
 	F.Tick(0.4f);
 
 	if (TestTrue(TEXT("The grenade is waiting for its fuse"), Grenade.IsValid()))

@@ -33,8 +33,8 @@ namespace EnemyCoordinationDebugImpl
 		const float ViewYaw = Target.GetViewRotation().Yaw;
 		const float Half = GetDefault<UEnemyCoordinationSettings>()->Sectors.FlankViewHalfAngle;
 		const FVector Center = Target.GetActorLocation();
-		DrawDebugLine(&World, Center, AtYaw(Center, ViewYaw - Half, 600.f), FColor::White);
-		DrawDebugLine(&World, Center, AtYaw(Center, ViewYaw + Half, 600.f), FColor::White);
+		DrawDebugLine(&World, Center, AtYaw(Center, ViewYaw - Half, GetDefault<UEnemyCoordinationSettings>()->Debug.ViewConeLength), FColor::White);
+		DrawDebugLine(&World, Center, AtYaw(Center, ViewYaw + Half, GetDefault<UEnemyCoordinationSettings>()->Debug.ViewConeLength), FColor::White);
 	}
 
 	void DrawMember(const UWorld& World, const UEnemyDirectorSubsystem& Director, const APawn& Target, const AEnemyCharacter& Enemy)
@@ -44,6 +44,7 @@ namespace EnemyCoordinationDebugImpl
 		{
 			return;
 		}
+		const FEnemyCoordinationDebugSettings& Debug = GetDefault<UEnemyCoordinationSettings>()->Debug;
 		const FColor Color = RoleColor(Assignment->Role);
 		const FVector Center = Target.GetActorLocation();
 		const float Reach = Enemy.GetRoleBand(Assignment->Role).Max;
@@ -51,22 +52,21 @@ namespace EnemyCoordinationDebugImpl
 
 		if (const AEnemyAIController* Controller = Cast<AEnemyAIController>(Enemy.GetController()))
 		{
-			DrawDebugLine(&World, Enemy.GetActorLocation(), Controller->GetStandPoint(), Color, false, -1.f, 0, 2.f);
+			DrawDebugLine(&World, Enemy.GetActorLocation(), Controller->GetStandPoint(), Color, false, -1.f, 0, Debug.StandPointLineThickness);
 			if (!Controller->GetMoveGoal().Equals(Controller->GetStandPoint(), 1.f))
 			{
 				// Going around the target: the current arc waypoint.
 				DrawDebugLine(&World, Enemy.GetActorLocation(), Controller->GetMoveGoal(), FColor::White);
-				DrawDebugSphere(&World, Controller->GetMoveGoal(), 20.f, 6, FColor::White);
+				DrawDebugSphere(&World, Controller->GetMoveGoal(), Debug.WaypointRadius, Debug.WaypointSegments, FColor::White);
 			}
 		}
 		const bool bToken = Director.HasAttackToken(&Enemy);
-		FString Label = FString::Printf(TEXT("%s%s"), *UEnum::GetDisplayValueAsText(Assignment->Role).ToString(), bToken ? TEXT(" [TOKEN]") : TEXT(""));
-		if (const AEnemyAIController* Controller = Cast<AEnemyAIController>(Enemy.GetController()))
-		{
-			// State and the reason of the last stand point change (enemy tactics R2).
-			Label += TEXT("\n") + EnemyTacticalState::Describe(Controller->GetTacticalState(), Controller->GetLastRepositionReason());
-		}
-		DrawDebugString(&World, Enemy.GetActorLocation() + FVector(0.f, 0.f, 120.f), Label, nullptr, bToken ? FColor::Yellow : Color, 0.f, true);
+		// State and the reason of the last stand point change (enemy tactics R2).
+		const AEnemyAIController* Controller = Cast<AEnemyAIController>(Enemy.GetController());
+		const FString State = Controller ? EnemyTacticalState::Describe(Controller->GetTacticalState(), Controller->GetLastRepositionReason()) : FString();
+		const FString Label = FString::Format(bToken ? *Debug.TokenLabelFormat : *Debug.LabelFormat,
+			{UEnum::GetDisplayValueAsText(Assignment->Role).ToString(), State});
+		DrawDebugString(&World, Enemy.GetActorLocation() + FVector(0.f, 0.f, Debug.LabelHeight), Label, nullptr, bToken ? FColor::Yellow : Color, 0.f, true);
 	}
 }
 

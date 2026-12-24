@@ -2,6 +2,8 @@
 
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
+#include "Content/ProblemText.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 #include "LevelGen/Tiles/LevelStructureValidation.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -12,9 +14,6 @@
 
 namespace LevelTileValidationPrivate
 {
-	/** How far a floor's top may be off the origin, cm. */
-	constexpr double FloorTopTolerance = 5.0;
-
 	void Add(TArray<FLevelTileIssue>& Issues, const ELevelTileIssueSeverity Severity, FString Message)
 	{
 		Issues.Add({Severity, MoveTemp(Message)});
@@ -37,11 +36,11 @@ namespace LevelTileValidationPrivate
 			const FLevelTileSlot& Slot = Measure.Slots[Index];
 			if (Slot.Kinds == 0)
 			{
-				Add(Issues, ELevelTileIssueSeverity::Warning, FString::Printf(TEXT("Slot %d takes no kind of slot objects."), Index));
+				Add(Issues, ELevelTileIssueSeverity::Warning, PROBLEM_TEXT(TEXT("Slot %d takes no kind of slot objects."), Index));
 			}
 			if (!Envelope.IsInsideOrOn(Slot.Transform.GetLocation()))
 			{
-				Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Slot %d at %s is out of the role's space %s - %s."), Index,
+				Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("Slot %d at %s is out of the role's space %s - %s."), Index,
 					*Slot.Transform.GetLocation().ToCompactString(), *Envelope.Min.ToCompactString(), *Envelope.Max.ToCompactString()));
 			}
 		}
@@ -52,11 +51,11 @@ namespace LevelTileValidationPrivate
 	{
 		if (Tile.Role == ELevelTileRole::SpawnPoint && Measure.Points.Spawns.IsEmpty())
 		{
-			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("A spawn point tile needs a spawn point component: enemies appear there."));
+			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("A spawn point tile needs a spawn point component: enemies appear there.")));
 		}
 		if (Tile.Role == ELevelTileRole::RewardPoint && Measure.Points.Rewards.IsEmpty())
 		{
-			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("A reward point tile needs a reward point component: the reward stands there."));
+			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("A reward point tile needs a reward point component: the reward stands there.")));
 		}
 	}
 
@@ -66,7 +65,7 @@ namespace LevelTileValidationPrivate
 		const UClass* Required = LevelTiles::GetPrefabClass(Tile.Role);
 		if (!Prefab.IsChildOf(Required))
 		{
-			Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("The prefab must be an A%s (role %s): this one is not used."),
+			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The prefab must be an A%s (role %s): this one is not used."),
 				*Required->GetName(), *StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Tile.Role))));
 		}
 	}
@@ -75,23 +74,23 @@ namespace LevelTileValidationPrivate
 	{
 		if (!Measure.Bounds.IsValid)
 		{
-			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("The prefab has no visible geometry."));
+			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The prefab has no visible geometry.")));
 			return;
 		}
 		const FBox Envelope = LevelTileEnvelope::GetFor(Tile, Geometry);
 		if (!Envelope.IsInside(Measure.Bounds))
 		{
-			Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Geometry %s - %s is out of the role's space %s - %s: check the pivot and the scale."),
+			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("Geometry %s - %s is out of the role's space %s - %s: check the pivot and the scale."),
 				*Measure.Bounds.Min.ToCompactString(), *Measure.Bounds.Max.ToCompactString(), *Envelope.Min.ToCompactString(), *Envelope.Max.ToCompactString()));
 		}
 		const bool bFloor = Tile.Role == ELevelTileRole::Floor;
-		if (bFloor && FMath::Abs(Measure.Bounds.Max.Z) > FloorTopTolerance)
+		if (bFloor && FMath::Abs(Measure.Bounds.Max.Z) > ULevelGenSettings::Get().FloorTopTolerance)
 		{
-			Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("The floor's top is at Z = %.0f; it must be at the origin (Z = 0)."), Measure.Bounds.Max.Z));
+			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The floor's top is at Z = %.0f; it must be at the origin (Z = 0)."), Measure.Bounds.Max.Z));
 		}
 		if (IsWalkableRole(Tile.Role) && !Measure.bBlocksPawn)
 		{
-			Add(Issues, ELevelTileIssueSeverity::Error, TEXT("Nothing in the prefab blocks pawns: players fall through."));
+			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("Nothing in the prefab blocks pawns: players fall through.")));
 		}
 	}
 }
@@ -107,7 +106,7 @@ TArray<FLevelTileIssue> LevelTileValidation::Check(const ULevelTile& Tile, const
 	}
 	if (Tile.Prefab.IsNull())
 	{
-		Add(Issues, ELevelTileIssueSeverity::Error, TEXT("No prefab."));
+		Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("No prefab.")));
 	}
 	if (Tile.Role == ELevelTileRole::Core)
 	{
@@ -137,7 +136,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const U
 		TArray<FLevelTileIssue> Issues = Check(Tile, nullptr, Geometry);
 		if (!Tile.Prefab.IsNull())
 		{
-			LevelTileValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Prefab %s does not load."), *Tile.Prefab.ToString()));
+			LevelTileValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("Prefab %s does not load."), *Tile.Prefab.ToString()));
 		}
 		return Issues;
 	}

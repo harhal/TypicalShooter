@@ -6,8 +6,10 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelExitTestContent.h"
 #include "EngineUtils.h"
 #include "ItemsContainer.h"
+#include "LevelParamsTestDefaults.h"
 #include "RunBuildTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
@@ -15,10 +17,11 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
-#include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelDoorTestContent.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "TileStatesTestActors.h"
+#include "Tests/TestEnemies.h"
 
 namespace TileStatesBonusElevatorTest
 {
@@ -54,11 +57,9 @@ bool FTileStatesBonusElevatorTest::RunTest(const FString& Parameters)
 	UWorld& World = *Fixture.World;
 	ALevelArena* Arena = SpawnArena(World);
 	const FTransform DoorAt(FVector(400.f, 0.f, 0.f));
-	ALevelDoor* Door = World.SpawnActorDeferred<ALevelDoor>(ALevelDoor::StaticClass(), DoorAt);
-	Door->SetState(ELevelDoorState::Elevator);
-	Door->FinishSpawning(DoorAt);
+	ALevelDoor* Door = LevelDoorTest::Spawn(World, ELevelDoorState::Elevator, DoorAt);
 	Arena->Doors.Add(Door);
-	ALevelExit* Exit = World.SpawnActor<ALevelExit>(FVector(1200.f, 0.f, 0.f), FRotator::ZeroRotator);
+	ALevelExit* Exit = LevelExitTest::Spawn(World, FLevelParams(), FTransform(FVector(1200.f, 0.f, 0.f)));
 	Arena->Objects.Add(Exit->GetStates());
 	const FTransform At(FVector(800.f, 0.f, 0.f));
 	ALevelBonusElevator* Elevator = World.SpawnActorDeferred<ALevelBonusElevator>(ALevelBonusElevator::StaticClass(), At);
@@ -67,7 +68,7 @@ bool FTileStatesBonusElevatorTest::RunTest(const FString& Parameters)
 	Elevator->Cell = Arena->Geometry.FindCell(At.GetLocation());
 	Elevator->Door = Door;
 	Elevator->Exit = Exit;
-	Elevator->BossClass = AEnemyCharacter::StaticClass();
+	Elevator->BossClass = ATestEnemy::StaticClass();
 	Elevator->FinishSpawning(At);
 	ATileStatesTestObject* Puzzle = World.SpawnActor<ATileStatesTestObject>();
 	Elevator->GetStates()->AddSource(Puzzle->State);
@@ -77,7 +78,7 @@ bool FTileStatesBonusElevatorTest::RunTest(const FString& Parameters)
 
 	// The cab comes while the arena still fights: the boss waits.
 	FEnemyWave Wave;
-	Wave.Enemies.Add({AEnemyCharacter::StaticClass(), 1});
+	Wave.Enemies.Add({ATestEnemy::StaticClass(), 1});
 	Arena->StartFight({Wave});
 	Puzzle->State->SetPowering(true);
 	TestTrue(TEXT("The arrived cab powers the door"), Elevator->GetStates()->IsPowering());
@@ -136,7 +137,7 @@ bool FTileStatesShaftRoomTest::RunTest(const FString& Parameters)
 	int32 Checked = 0;
 	for (int32 Seed = 1; Seed <= 10; ++Seed)
 	{
-		ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 		Builder->Biome = Biome;
 		Builder->Seed = Seed;
 		Builder->FinishSpawning(FTransform::Identity);

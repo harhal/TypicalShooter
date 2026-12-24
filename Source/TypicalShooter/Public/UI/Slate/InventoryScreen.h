@@ -13,7 +13,7 @@ class TYPICALSHOOTER_API SInventoryScreen : public SCompoundWidget
 {
 public:
 	SLATE_BEGIN_ARGS(SInventoryScreen)
-		: _GridRadius(5)
+		: _GridRadius(1)
 		, _ContainerShown(false)
 	{ }
 		/** Rings of the player's grid, the locked ones included. */

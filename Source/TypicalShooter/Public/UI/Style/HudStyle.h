@@ -26,6 +26,12 @@ namespace HudStyle
 	/** Inventory cell "seal" image (CellTexture, white = tinted by the grid's cell colour); empty without the texture. */
 	TYPICALSHOOTER_API FSlateBrush CellBrush();
 
+	/** Free space from the scale of the style. */
+	TYPICALSHOOTER_API float Space(EHudSpace Space);
+
+	/** A plain white box, tinted by the caller; lives as long as the program. */
+	TYPICALSHOOTER_API const FSlateBrush* WhiteBrush();
+
 	/** Padding that keeps content inside the frame border. */
 	TYPICALSHOOTER_API FMargin FramePadding();
 

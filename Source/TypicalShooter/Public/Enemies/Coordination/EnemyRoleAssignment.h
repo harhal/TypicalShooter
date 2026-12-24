@@ -9,7 +9,7 @@
 
 namespace EnemyRoles
 {
-	constexpr int32 RoleCount = 3;
+	constexpr int32 RoleCount = static_cast<int32>(EEnemyRole::Cover) + 1;
 	constexpr uint8 AllRoles = (1 << RoleCount) - 1;
 
 	constexpr uint8 Mask(const EEnemyRole Role) { return uint8(1 << static_cast<uint8>(Role)); }

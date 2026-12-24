@@ -44,6 +44,7 @@ bool FGameLoopStationScreenTest::RunTest(const FString& Parameters)
 	Controller->Possess(Pawn);
 	ALobbyStation* Station = F.World->SpawnActor<ALobbyStation>(FVector(100.f, 0.f, 0.f), FRotator::ZeroRotator);
 	Station->Kind = ELobbyStationKind::Archive;
+	Station->ReachTolerance = 250.f;
 
 	Screens->Open(Station);
 	TestTrue(TEXT("Opened"), Screens->IsOpen());

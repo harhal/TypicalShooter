@@ -7,6 +7,7 @@
 
 #include "Algo/Count.h"
 #include "Components/StaticMeshComponent.h"
+#include "Enemies/WeakSpots/EnemyWeakSpotSettings.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotSparks.h"
 #include "EngineUtils.h"
 #include "Tests/EnemiesWeakSpotsTestFixture.h"
@@ -58,7 +59,7 @@ bool FEnemiesWeakSpotsEventHeadTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The zone flashes"), Head->IsFlashing());
 	TestEqual(TEXT("A spark burst"), CountSparks(F.World), 1);
 
-	F.Tick(Head->FlashTime + 0.5f);
+	F.Tick(GetDefault<UEnemyWeakSpotSettings>()->FlashTime + 0.5f);
 	TestFalse(TEXT("The flash ends"), Head->IsFlashing());
 	TestEqual(TEXT("The sparks are gone"), CountSparks(F.World), 0);
 	return true;

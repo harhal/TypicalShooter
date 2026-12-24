@@ -55,24 +55,15 @@ void AEnemyAIController::UpdateFire()
 
 FVector AEnemyAIController::ChooseMoveGoal(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings) const
 {
-	// Around the target along the band rather than through it: the next arc waypoint (a smaller step if that one has no
-	// room), the stand point itself when it is close around the target or no waypoint fits.
+	// Around the target along the band rather than through it.
 	FEnemyArcQuery Arc;
 	Arc.Self = Query.Self;
 	Arc.Target = Query.Target;
 	Arc.Goal = StandPoint;
 	Arc.MinDistance = Query.MinDistance;
 	Arc.MaxDistance = Query.MaxDistance;
-	for (const float Step : {Settings.ArcStepDegrees, 0.5f * Settings.ArcStepDegrees})
-	{
-		Arc.MaxStepDegrees = Step;
-		FVector Waypoint = EnemyPositioning::NextArcWaypoint(Arc);
-		if (Waypoint.Equals(StandPoint, 1.f) || AcceptStandPoint(Waypoint))
-		{
-			return Waypoint;
-		}
-	}
-	return StandPoint;
+	Arc.MaxStepDegrees = Settings.ArcStepDegrees;
+	return EnemyPositioning::ChooseArcGoal(Arc, [this](FVector& Candidate) { return AcceptStandPoint(Candidate); });
 }
 
 bool AEnemyAIController::AcceptStandPoint(FVector& Point) const
@@ -91,8 +82,9 @@ bool AEnemyAIController::AcceptStandPoint(FVector& Point) const
 	// A navmesh point lies on the floor; without nav data the point is at the enemy's own (capsule centre) height.
 	const UCapsuleComponent* Capsule = Enemy->GetCapsuleComponent();
 	const float HalfHeight = Capsule->GetScaledCapsuleHalfHeight();
-	const FVector Centre = (bOnNavmesh ? Point + FVector(0.f, 0.f, HalfHeight) : Point) + FVector(0.f, 0.f, 10.f);
-	const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius() + 10.f, HalfHeight - 10.f);
+	const float Margin = GetDefault<UEnemyCoordinationSettings>()->Placement.ClearanceMargin;
+	const FVector Centre = (bOnNavmesh ? Point + FVector(0.f, 0.f, HalfHeight) : Point) + FVector(0.f, 0.f, Margin);
+	const FCollisionShape Shape = FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius() + Margin, HalfHeight - Margin);
 	FCollisionObjectQueryParams Objects;
 	Objects.AddObjectTypesToQuery(ECC_WorldStatic);
 	Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
@@ -108,9 +100,8 @@ bool AEnemyAIController::ProjectToNavigation(FVector& Point, bool& bOutOnNavmesh
 	{
 		return true; // no nav data (tests): straight-line moves, any point goes
 	}
-	// Small horizontal extent: a point outside the arena must not snap back to its edge.
 	FNavLocation Projected;
-	if (!Nav->ProjectPointToNavigation(Point, Projected, FVector(50.f, 50.f, 300.f)))
+	if (!Nav->ProjectPointToNavigation(Point, Projected, GetDefault<UEnemyCoordinationSettings>()->Placement.NavExtent))
 	{
 		return false;
 	}
@@ -229,7 +220,7 @@ void AEnemyAIController::OnPossess(APawn* InPawn)
 
 void AEnemyAIController::OnUnPossess()
 {
-	StateTreeAI->StopLogic(TEXT("Unpossessed"));
+	StateTreeAI->StopLogic(FString());
 	ReleaseCover();
 	Super::OnUnPossess();
 }

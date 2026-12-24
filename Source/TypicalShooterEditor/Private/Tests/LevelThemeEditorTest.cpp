@@ -10,6 +10,7 @@
 #include "LevelGen/LevelTheme.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
 #include "LevelTileEditor/LevelThemeAssetEditor.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Materials/Material.h"
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "UObject/Package.h"
@@ -25,7 +26,7 @@ bool FLevelTileEditorThemeEditorTest::RunTest(const FString& Parameters)
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Theme);
 	IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Theme, false);
-	const bool bOurs = Instance && Instance->GetEditorName() == FLevelThemeAssetEditor::ToolkitName;
+	const bool bOurs = Instance && Instance->GetEditorName() == LevelTileEditorWindows::Get(ELevelTileEditorWindow::Theme).Toolkit;
 	TestTrue(TEXT("The theme opens in the theme editor"), bOurs);
 	if (bOurs)
 	{

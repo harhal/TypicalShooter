@@ -80,7 +80,7 @@ TSoftObjectPtr<UMaterialInterface> LevelRoomStyles::GetMaterial(const ULevelThem
 
 TArray<const ULevelRoomStyle*> LevelRoomStyles::Pick(const FLevelBiomeRooms& Rooms, const FLevelRoomLayout& Layout)
 {
-	FRandomStream ArenaRandom = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomArenaStyles"));
+	FRandomStream ArenaRandom = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomArenaStyles);
 	TArray<const ULevelRoomStyle*> Result;
 	for (const FLevelBlock& Block : Layout.Blocks)
 	{

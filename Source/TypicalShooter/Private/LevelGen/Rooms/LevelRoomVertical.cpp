@@ -75,7 +75,7 @@ namespace LevelRooms
 
 	void PlaceGrates(FLevelRoomLayout& Layout, const float GrateShare)
 	{
-		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, TEXT("LevelRoomGrates"));
+		FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomGrates);
 		Layout.Grates.Reset();
 		for (const FLevelBlock& Block : Layout.Blocks)
 		{
@@ -97,12 +97,12 @@ namespace LevelRooms
 		{
 			for (const FLevelCell& Air : Layout.Blocks[Room].Air)
 			{
-				for (int32 Dir = 0; Dir < 6; ++Dir)
+				for (int32 Dir = 0; Dir < HexFaces::Num; ++Dir)
 				{
 					const FLevelCell Cell = LevelCells::GetNeighbor(Air, LevelCells::FromIndex(Dir));
 					if (LevelRoomVerticalImpl::CanOverlook(Layout, Cell, Room))
 					{
-						Layout.Overlooks.Add({Cell, LevelCells::FromIndex((Dir + 3) % 6), Room});
+						Layout.Overlooks.Add({Cell, LevelCells::Opposite(LevelCells::FromIndex(Dir)), Room});
 					}
 				}
 			}

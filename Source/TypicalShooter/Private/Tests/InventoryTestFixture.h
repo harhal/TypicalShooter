@@ -39,6 +39,7 @@ namespace InventoryCoreTest
 
 			Actor = World->SpawnActor<AActor>();
 			Inventory = NewObject<UInventoryComponent>(Actor, TEXT("Inventory"));
+			Inventory->SetGridRadius(2);
 			Inventory->RegisterComponent();
 
 			Inventory->GetItemAddedDelegate().AddLambda([this](const UInventoryItem* Item, const FHhAxialCoord& Location)

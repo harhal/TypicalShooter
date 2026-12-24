@@ -17,6 +17,7 @@ enum class ELevelCellDir : uint8
 	TopRight,
 	Up,
 	Down,
+	Count,
 };
 
 struct TYPICALSHOOTER_API FLevelCell
@@ -37,11 +38,13 @@ struct TYPICALSHOOTER_API FLevelCell
 
 namespace LevelCells
 {
-	constexpr int32 NumDirs = 8;
+	constexpr int32 NumDirs = static_cast<int32>(ELevelCellDir::Count);
 
 	inline ELevelCellDir FromFace(const EHexFace Face) { return static_cast<ELevelCellDir>(Face); }
 	inline ELevelCellDir FromIndex(const int32 Index) { return static_cast<ELevelCellDir>(Index); }
 	inline bool IsVertical(const ELevelCellDir Dir) { return Dir == ELevelCellDir::Up || Dir == ELevelCellDir::Down; }
+	/** The horizontal direction Steps faces clockwise from Dir. */
+	inline ELevelCellDir Turn(const ELevelCellDir Dir, const int32 Steps) { return FromIndex(HexFaces::Wrap(static_cast<int32>(Dir) + Steps)); }
 	/** The hex face of a horizontal direction (Right for Up / Down). */
 	inline EHexFace ToFace(const ELevelCellDir Dir) { return IsVertical(Dir) ? EHexFace::Right : static_cast<EHexFace>(Dir); }
 
@@ -58,8 +61,8 @@ namespace LevelCells
 /** All cells a level may use: LayerCount layers (0 = lowest), each a hex of Radius around the origin. */
 struct TYPICALSHOOTER_API FLevelCellSpace
 {
-	int32 Radius = 4;
-	int32 LayerCount = 3;
+	int32 Radius = 0;
+	int32 LayerCount = 1;
 
 	bool Contains(const FLevelCell& Cell) const;
 

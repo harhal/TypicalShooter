@@ -1,6 +1,21 @@
 #include "LevelGen/LevelThemeColors.h"
 
-const FName FLevelThemeColors::BaseParameter(TEXT("Theme.Base"));
-const FName FLevelThemeColors::KeepMaterialTag(TEXT("LevelTheme.Keep"));
-const FName FLevelThemeColors::AccentParameter(TEXT("Theme.Accent"));
-const FName FLevelThemeColors::EmissiveParameter(TEXT("Theme.Emissive"));
+#include "LevelGen/LevelThemeSettings.h"
+#include "Materials/MaterialInstanceDynamic.h"
+
+void FLevelThemeColors::ApplyTo(UMaterialInstanceDynamic& Instance) const
+{
+	const ULevelThemeSettings& Names = ULevelThemeSettings::Get();
+	if (bBaseColor)
+	{
+		Instance.SetVectorParameterValue(Names.BaseParameter, BaseColor);
+	}
+	if (bAccentColor)
+	{
+		Instance.SetVectorParameterValue(Names.AccentParameter, AccentColor);
+	}
+	if (bEmissiveColor)
+	{
+		Instance.SetVectorParameterValue(Names.EmissiveParameter, EmissiveColor);
+	}
+}

@@ -8,8 +8,9 @@
 #include "CoreMinimal.h"
 #include "Engine/StaticMeshActor.h"
 #include "Enemies/EnemyCharacter.h"
-#include "LevelGen/GreyBox/LevelGreyRewardPodium.h"
-#include "LevelGen/GreyBox/LevelGreySpawnHatch.h"
+#include "LevelParamsTestDefaults.h"
+#include "LevelTileTestActors.h"
+#include "TileTestContent.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
@@ -53,25 +54,29 @@ namespace LevelBiomeTest
 	{
 		if (Role == ELevelTileRole::SpawnPoint)
 		{
-			return TSoftClassPtr<AActor>(ALevelGreySpawnHatch::StaticClass());
+			return TSoftClassPtr<AActor>(ALevelTileTestSpawnHatch::StaticClass());
 		}
 		if (Role == ELevelTileRole::RewardPoint)
 		{
-			return TSoftClassPtr<AActor>(ALevelGreyRewardPodium::StaticClass());
+			return TSoftClassPtr<AActor>(ALevelTileTestRewardPodium::StaticClass());
 		}
-		UClass* Class = LevelTiles::GetPrefabClass(Role);
-		return TSoftClassPtr<AActor>(Class == ALevelTilePrefabActor::StaticClass() ? AStaticMeshActor::StaticClass() : Class);
+		if (LevelTiles::GetPrefabClass(Role) == ALevelTilePrefabActor::StaticClass())
+		{
+			return TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass());
+		}
+		// The look and behaviour of a door, a cover, an offer... are its blueprint's.
+		return TSoftClassPtr<AActor>(TileTestContent::GetPrefab(Role));
 	}
 
 	inline ULevelSlotObject* MakeSlotObject(const ELevelSlotKind Kind, UClass* Prefab = nullptr)
 	{
 		ULevelSlotObject* Object = NewObject<ULevelSlotObject>();
 		Object->Kind = Kind;
-		Object->Prefab = Prefab ? Prefab : LevelSlotObjects::GetPrefabClass(Kind);
+		Object->Prefab = Prefab ? Prefab : TileTestContent::GetSlotPrefab(Kind);
 		return Object;
 	}
 
-	/** The native object of every kind. */
+	/** The grey object of every kind. */
 	inline void AddSlotObjects(ULevelTileSet& Set)
 	{
 		for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
@@ -100,7 +105,7 @@ namespace LevelBiomeTest
 	template <typename T>
 	T* MakeStyle(const ULevelTileSet* Set)
 	{
-		T* Style = NewObject<T>();
+		T* Style = LevelParamsTest::MakeStyle<T>();
 		Style->TileSet = Set;
 		return Style;
 	}

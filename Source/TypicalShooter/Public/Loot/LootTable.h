@@ -53,7 +53,7 @@ public:
 	TArray<FInventoryItemManifest> Roll(int32 Level, int32 Seed, int32 ForcedRarity = INDEX_NONE) const;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot")
-	FLootIntRange ItemCount = FLootIntRange(1, 3);
+	FLootIntRange ItemCount = FLootIntRange(1, 1);
 
 	/** Junk items of random kinds after the rolled ones (LevelStructures R7), from their own stream: the rolled items
 	 * stay the same whatever the count. */

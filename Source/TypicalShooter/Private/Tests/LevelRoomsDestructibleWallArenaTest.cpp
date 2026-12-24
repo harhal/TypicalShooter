@@ -16,7 +16,7 @@ bool FLevelRoomsDestructibleWallArenaTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture(true);
 	// No slot tiles, no pillars: the arenas' puzzles find no slots.
-	ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 	Builder->Biome = RunBuildTest::MakeBiome();
 	Builder->bGenerateOnBeginPlay = false;
 	Builder->Rooms = LevelRoomsTest::MakeParams();

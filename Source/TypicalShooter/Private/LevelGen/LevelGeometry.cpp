@@ -12,5 +12,5 @@ FVector FLevelGeometry::GetTileLocation(const FHhAxialCoord& Tile, const int32 L
 
 float FLevelGeometry::GetFaceYaw(const EHexFace Face)
 {
-	return 60.f * static_cast<int32>(Face);
+	return static_cast<float>(HexFaces::StepDegrees * static_cast<int32>(Face));
 }

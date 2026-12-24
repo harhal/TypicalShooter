@@ -9,6 +9,7 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelRoomZones.h"
+#include "LevelParamsTestDefaults.h"
 #include "Misc/AutomationTest.h"
 
 namespace LevelRoomsTest
@@ -30,7 +31,7 @@ namespace LevelRoomsTest
 
 	inline FLevelRoomsParams MakeParams()
 	{
-		FLevelRoomsParams Params;
+		FLevelRoomsParams Params = LevelParamsTest::Rooms();
 		Params.Power = MakeFixedPower();
 		return Params;
 	}

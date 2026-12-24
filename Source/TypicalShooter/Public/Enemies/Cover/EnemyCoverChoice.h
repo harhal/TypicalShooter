@@ -16,30 +16,41 @@ struct TYPICALSHOOTER_API FEnemyCoverScoreSettings
 
 	/** The target may be this far off straight behind the cover (seen from the spot). */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", ClampMax = "90", Units = "deg"))
-	float ProtectAngle = 60.f;
+	float ProtectAngle = 0.f;
 
 	/** Score per 180 degrees off the role's sector. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0"))
-	float SectorWeight = 1.f;
+	float SectorWeight = 0.f;
 
-	/** Score per 10 m of walk. */
+	/** Score per TravelDistance of walk. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0"))
-	float TravelWeight = 1.f;
+	float TravelWeight = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "1", Units = "cm"))
+	float TravelDistance = 0.f;
 
 	/** Score taken off when the target is in sight from a peek point. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0"))
-	float PeekSightBonus = 0.5f;
+	float PeekSightBonus = 0.f;
 
 	/** Eyes of a hidden enemy above the floor: crouched behind a half cover / standing behind a full one. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", Units = "cm"))
-	float HiddenEyeHeightLow = 70.f;
+	float HiddenEyeHeightLow = 0.f;
 
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", Units = "cm"))
-	float HiddenEyeHeightHigh = 150.f;
+	float HiddenEyeHeightHigh = 0.f;
 
 	/** Eyes of a peeking enemy above the floor. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover", meta = (ClampMin = "0", Units = "cm"))
-	float PeekEyeHeight = 150.f;
+	float PeekEyeHeight = 0.f;
+
+	/** The navmesh is looked for this far around a spot, cm. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover")
+	FVector SpotNavExtent = FVector::ZeroVector;
+
+	/** ... and around the enemy: its location is its capsule's centre, or in the air after a spawn. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Cover")
+	FVector SelfNavExtent = FVector::ZeroVector;
 };
 
 struct FEnemyCoverRequest

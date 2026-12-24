@@ -1,17 +1,48 @@
-// The game's own input actions and mapping contexts (InventoryUI R-I1, RemoveGenerators R4): IA_* / IMC_* assets in
-// /Game/Input/Actions|Contexts/Common/Common/Common, edited by hand in the editor. Code only knows the contexts it adds
-// and the action names it binds; keys, slots, rebind names and groups are read from the assets.
+// The game's own input actions and mapping contexts (InventoryUI R-I1, RemoveGenerators R4): IA_* / IMC_* assets edited by
+// hand. Code only knows their roles, UGameInputSettings says which asset plays each; keys, slots, rebind names and groups
+// are read from the assets.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "InputCoreTypes.h"
 #include "UserSettings/EnhancedInputUserSettings.h"
+#include "GameInputDefinitions.generated.h"
 
 class UInputAction;
 class UInputMappingContext;
 
+/** The actions the code binds or shows in hints. */
+UENUM()
+enum class EGameInputAction : uint8
+{
+	Interact,
+	InteractionSelect,
+	ToggleInventory,
+	KeyBindings,
+	PauseMenu,
+	PrimaryAttack,
+	Grenade,
+	Shield,
+	Sprint,
+	SprintToggle,
+	Reload,
+	InventoryNavigate,
+	InventoryConfirm,
+	InventoryCancel,
+	InventorySwitchGrid,
+	InventoryTake,
+	InventoryTakeAll,
+	InventoryRotate,
+	InventoryDestroy,
+	DialogNavigate,
+	DialogConfirm,
+	DialogCancel,
+	Count UMETA(Hidden),
+};
+
 /** The contexts the game adds. */
+UENUM()
 enum class EGameInputContext : uint8
 {
 	/** Always on: gamepad inventory toggle / interact, choosing the interaction target. */
@@ -26,15 +57,15 @@ enum class EGameInputContext : uint8
 
 namespace GameInput
 {
-	/** Where the actions (IA_*) / contexts (IMC_*) live (Docs/ContentLayout.md). */
-	TYPICALSHOOTER_API FString GetActionsFolder();
-	TYPICALSHOOTER_API FString GetContextsFolder();
-	/** Asset name of the context (IMC_Gamepad, IMC_Inventory, IMC_Attack, IMC_Dialog). */
+	/** Asset name of the action / context; NAME_None if it is not set. */
+	TYPICALSHOOTER_API FName GetActionName(EGameInputAction Action);
 	TYPICALSHOOTER_API FName GetContextName(EGameInputContext Context);
 	/** Every context, in the order the rebind screen lists their actions (combat first). */
 	TYPICALSHOOTER_API TConstArrayView<EGameInputContext> GetContexts();
 
 	/** The asset of the action / context; nullptr (and an error in the log) if it is missing. */
+	TYPICALSHOOTER_API UInputAction* LoadAction(EGameInputAction Action);
+	/** One of the game's actions by its asset name. */
 	TYPICALSHOOTER_API UInputAction* LoadAction(FName Name);
 	TYPICALSHOOTER_API UInputMappingContext* LoadContext(EGameInputContext Context);
 
@@ -49,7 +80,10 @@ namespace GameInput
 	TYPICALSHOOTER_API FKey GetDefaultKeyboardKey(FName Action);
 	/** The action's first gamepad key in the context; EKeys::Invalid if none. */
 	TYPICALSHOOTER_API FKey FindGamepadKey(EGameInputContext Context, FName Action);
-	/** The action's first gamepad / keyboard-and-mouse key in any IMC_* of the contexts folder (IMC_Default included,
-	 *  the contexts in name order): for keys that are not rebound, such as the template's Tab / E; EKeys::Invalid if none. */
+	/** The action's first gamepad / keyboard-and-mouse key in any mapping context asset (IMC_Default included, in name
+	 *  order): for keys that are not rebound, such as the template's Tab / E; EKeys::Invalid if none. */
 	TYPICALSHOOTER_API FKey FindKeyInAnyContext(FName Action, bool bGamepad);
+
+	/** Short name of the key for hints: "X", "RT", "LMB"... */
+	TYPICALSHOOTER_API FText GetKeyLabel(const FKey& Key);
 }

@@ -1,5 +1,6 @@
 #include "Loot/LootGenerator.h"
 
+#include "Difficulty/DifficultyLevelSettings.h"
 #include "Loot/LootItemTemplate.h"
 #include "Loot/LootItemText.h"
 #include "Loot/LootModifier.h"
@@ -94,7 +95,7 @@ namespace LootGeneratorPrivate
 	{
 		FLootOrigin_ItemFragment Origin;
 		Origin.Template = &Template;
-		Origin.Level = ULootSettings::ClampLevel(Params.Level);
+		Origin.Level = DifficultyLevel::Clamp(Params.Level);
 		Origin.Seed = Params.Seed;
 		Origin.Rarity = Params.Rarity;
 		Origin.Modifiers = Modifiers;
@@ -106,7 +107,7 @@ FInventoryItemManifest LootGenerator::Generate(const ULootItemTemplate& Template
 {
 	using namespace LootGeneratorPrivate;
 	FRandomStream Stream(Params.Seed);
-	const int32 Level = ULootSettings::ClampLevel(Params.Level);
+	const int32 Level = DifficultyLevel::Clamp(Params.Level);
 	const float LevelMultiplier = GetDefault<ULootSettings>()->GetLevelMultiplier(Level);
 
 	FPowerGrid_ItemFragment PowerGrid = MakePowerGrid(Template, Stream, LevelMultiplier);

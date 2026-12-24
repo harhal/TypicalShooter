@@ -1,5 +1,6 @@
 #include "LevelGen/States/TileStateNeeds.h"
 
+#include "Content/ProblemText.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/States/TileStateInfo.h"
@@ -60,7 +61,7 @@ FString TileStateNeeds::Describe(const int32 States)
 			Names.Add(StaticEnum<ETileState>()->GetNameStringByValue(static_cast<int64>(State)));
 		}
 	}
-	return FString::Join(Names, TEXT(", "));
+	return FString::Join(Names, *PROBLEM_TEXT(TEXT(", ")));
 }
 
 bool TileStateNeeds::IsMetBy(const int32 States, const TSoftClassPtr<AActor>& Prefab)

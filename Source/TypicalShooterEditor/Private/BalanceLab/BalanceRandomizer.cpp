@@ -1,7 +1,9 @@
 #include "BalanceLab/BalanceRandomizer.h"
 
+#include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "BalanceLab/BalanceWeaponClock.h"
+#include "Hex/HexFaces.h"
 #include "HhGridFunctions.h"
 #include "Loot/LootGenerator.h"
 #include "Loot/LootItemTemplate.h"
@@ -14,10 +16,6 @@
 
 namespace BalanceRandomizerPrivate
 {
-	constexpr int32 NumMoves = 600;
-	/** Worth of a working grenade or shield as a share of the weapon. */
-	constexpr float AbilityWorth = 0.5f;
-
 	/** One random change of a layout; it can be taken back. */
 	class FLayout
 	{
@@ -31,14 +29,14 @@ namespace BalanceRandomizerPrivate
 		{
 			Moved = Random.RandHelper(NumPlaced);
 			Replaced = INDEX_NONE;
-			if (Items.Num() > NumPlaced && Random.FRand() < 0.3f)
+			if (Items.Num() > NumPlaced && Random.FRand() < UBalanceLabSettings::Get().ReplaceChance)
 			{
 				Replaced = NumPlaced + Random.RandHelper(Items.Num() - NumPlaced);
 				SwapItems();
 			}
 			OldLocation = Items[Moved].Location;
 			OldRotation = Items[Moved].Rotation;
-			Items[Moved].Rotation = Random.RandHelper(6);
+			Items[Moved].Rotation = Random.RandHelper(HexFaces::Num);
 			const FHhAxialCoord Target = PickCell(Items[Moved], Random);
 			Other = FindPlaced(Target);
 			if (Other != INDEX_NONE)
@@ -74,13 +72,14 @@ namespace BalanceRandomizerPrivate
 		/** Stay and only turn, go to the receiver's own slot, or anywhere. */
 		FHhAxialCoord PickCell(const FBalanceSetupItem& Item, FRandomStream& Random) const
 		{
+			const UBalanceLabSettings& Settings = UBalanceLabSettings::Get();
 			const float Choice = Random.FRand();
-			if (Choice < 0.3f)
+			if (Choice < Settings.TurnChance)
 			{
 				return Item.Location;
 			}
 			const FPowerGrid_ItemFragment* Power = Item.Manifest.GetFragmentOfType<FPowerGrid_ItemFragment>();
-			if (Choice < 0.6f && Power && Power->ItemType == EPowerItemType::Receiver)
+			if (Choice < Settings.TurnChance + Settings.OwnSlotChance && Power && Power->ItemType == EPowerItemType::Receiver)
 			{
 				return ReceiverSlots::GetLocation(Power->Receiver.Type);
 			}
@@ -115,8 +114,8 @@ TArray<FBalancePresetItem> BalanceRandomizer::RollItems(const ULootTable& Table,
 {
 	TArray<FBalancePresetItem> Items;
 	FRandomStream Random(Seed);
-	// A table may give nothing but junk: give up after a while.
-	for (int32 Roll = 0; Roll < Count * 10 && Items.Num() < Count; ++Roll)
+	const int32 MaxRolls = Count * UBalanceLabSettings::Get().RollsPerItem;
+	for (int32 Roll = 0; Roll < MaxRolls && Items.Num() < Count; ++Roll)
 	{
 		for (const FInventoryItemManifest& Manifest : Table.Roll(Level, static_cast<int32>(Random.GetUnsignedInt())))
 		{
@@ -149,8 +148,8 @@ float BalanceRandomizer::GetScore(const FBalanceSetupStats& Stats)
 	const float Crits = 1.f + CharacterStats::CritChance(Stats.Bonuses.Get(ECharacterStat::CritChance))
 		* (CharacterStats::CritMultiplier(Stats.Bonuses.Get(ECharacterStat::CritDamage)) - 1.f);
 	const float Damage = Weapon.Stats.Damage.GetTotal() * Weapon.NumProjectiles * Shots * Crits;
-	const float DamagePerSecond = Damage / FMath::Max(Clock.GetNextShotTime(), 0.05f);
-	const float Abilities = 1.f + BalanceRandomizerPrivate::AbilityWorth * ((Stats.Grenade.IsSet() ? 1 : 0) + (Stats.Shield.IsSet() ? 1 : 0));
+	const float DamagePerSecond = Damage / FMath::Max(Clock.GetNextShotTime(), UBalanceLabSettings::Get().MinInterval);
+	const float Abilities = 1.f + UBalanceLabSettings::Get().AbilityWorth * ((Stats.Grenade.IsSet() ? 1 : 0) + (Stats.Shield.IsSet() ? 1 : 0));
 	return DamagePerSecond * Abilities / (1.f - CharacterStats::ArmorReduction(Stats.Bonuses.Get(ECharacterStat::Armor)));
 }
 
@@ -170,6 +169,7 @@ TArray<FBalanceSetupItem> BalanceRandomizer::Arrange(TArray<FBalanceSetupItem> I
 		FLayout Layout(Items, Sources, NumPlaced, NumCells);
 		auto Score = [&Items, NumPlaced] { return GetScore(BalanceSetup::Resolve(MakeArrayView(Items).Left(NumPlaced))); };
 		float Best = Score();
+		const int32 NumMoves = UBalanceLabSettings::Get().NumMoves;
 		for (int32 Move = 0; Move < NumMoves; ++Move)
 		{
 			Layout.Move(Random);

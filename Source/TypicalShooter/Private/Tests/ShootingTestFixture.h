@@ -44,6 +44,8 @@ namespace ShootingTest
 		~FWorldFixture()
 		{
 			GEngine->DestroyWorldContext(World);
+			// Nothing ends play in a world without a game mode; the engine warns when one is cleaned up as still playing.
+			World->SetBegunPlay(false);
 			World->DestroyWorld(false);
 		}
 

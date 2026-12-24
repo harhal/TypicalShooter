@@ -1,17 +1,11 @@
 #include "Shop/JunkItems.h"
 
 #include "InventoryItem.h"
-
-#define LOCTEXT_NAMESPACE "JunkItems"
+#include "Shop/ShopSettings.h"
 
 FText JunkItems::GetKindName(const EJunkKind Kind)
 {
-	switch (Kind)
-	{
-	case EJunkKind::Sulfur: return LOCTEXT("Sulfur", "Sulfur");
-	case EJunkKind::Gossip: return LOCTEXT("Gossip", "Gossip");
-	default: return LOCTEXT("Scrap", "Scrap");
-	}
+	return GetDefault<UShopSettings>()->KindNames.FindRef(Kind);
 }
 
 TOptional<EJunkKind> JunkItems::GetKind(const UInventoryItem* Item)
@@ -20,5 +14,3 @@ TOptional<EJunkKind> JunkItems::GetKind(const UInventoryItem* Item)
 	const FJunk_ItemFragment* Junk = Manifest ? Manifest->GetFragmentOfType<FJunk_ItemFragment>() : nullptr;
 	return Junk ? TOptional<EJunkKind>(Junk->Kind) : TOptional<EJunkKind>();
 }
-
-#undef LOCTEXT_NAMESPACE

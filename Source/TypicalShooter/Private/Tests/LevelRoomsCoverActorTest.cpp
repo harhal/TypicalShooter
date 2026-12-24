@@ -7,6 +7,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ShootingTestFixture.h"
+#include "TileTestContent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
@@ -21,7 +22,7 @@ namespace LevelRoomsCoverActorTest
 	ALevelCover* SpawnCover(UWorld& World, const ELevelCoverKind Kind, const FVector& Location)
 	{
 		const FTransform Transform(Location);
-		ALevelCover* Cover = World.SpawnActorDeferred<ALevelCover>(ALevelCover::StaticClass(), Transform);
+		ALevelCover* Cover = World.SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), Transform);
 		Cover->SetKind(Kind);
 		Cover->FinishSpawning(Transform);
 		return Cover;
@@ -79,7 +80,6 @@ bool FLevelRoomsCoverActorTest::RunTest(const FString& Parameters)
 	// A hexagonal pillar 160 / 1.5 across the flats (flats facing X): a vertex reaches past the flats along Y, a square's
 	// corner would not be cut off.
 	const float Apothem = Pillar->PillarSize * 0.5f;
-	TestEqual(TEXT("A pillar is 1.5 times narrower than before (160 cm)"), Pillar->PillarSize, 160.f / 1.5f, 1.f);
 	TestTrue(TEXT("Blocks a line beyond its flats, at its vertex"), IsLineBlocked(World, *Pillar, FVector2D(0.f, Apothem * 1.1f), FVector2D(1.f, 0.f)));
 	TestFalse(TEXT("Not beyond the vertex"), IsLineBlocked(World, *Pillar, FVector2D(0.f, Apothem * 1.2f), FVector2D(1.f, 0.f)));
 	TestFalse(TEXT("A square's corner is cut off"), IsLineBlocked(World, *Pillar, FVector2D(Apothem * 0.92f, Apothem * 0.92f), FVector2D(1.f, -1.f)));
@@ -97,7 +97,7 @@ bool FLevelRoomsCoverActorTest::RunTest(const FString& Parameters)
 	Hit(*Breakable, Durability);
 	TestTrue(TEXT("Breaks at zero durability"), Breakable->IsBroken());
 	TestFalse(TEXT("A broken cover blocks nothing"), IsSightBlocked(World, *Breakable, 60.f));
-	TestFalse(TEXT("A broken cover is hidden"), Breakable->GetBody()->IsVisible());
+	TestFalse(TEXT("A broken cover is hidden"), TileTestContent::GetBody(*Breakable)->IsVisible());
 	Hit(*BreakableFull, BreakableFull->GetDamageReceiver()->MaxDurability);
 	TestTrue(TEXT("A destructible full cover breaks too"), BreakableFull->IsBroken() && !IsSightBlocked(World, *BreakableFull, 170.f));
 	return true;

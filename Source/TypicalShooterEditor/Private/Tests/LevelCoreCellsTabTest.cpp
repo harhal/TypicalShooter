@@ -6,8 +6,9 @@
 
 #include "Editor.h"
 #include "InputCoreTypes.h"
-#include "LevelGen/GreyBox/LevelGreyCores.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
+#include "Tests/CoreTestContent.h"
+#include "Tests/TileTestContent.h"
 #include "LevelGen/Rooms/LevelCoreSlots.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelSlots.h"
@@ -33,7 +34,7 @@ namespace LevelCoreCellsTabTest
 		UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 		Editors->OpenEditorForAsset(Asset);
 		IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Asset, false);
-		return Instance && Instance->GetEditorName() == FLevelTileAssetEditor::ToolkitName ? static_cast<FLevelTileAssetEditor*>(Instance) : nullptr;
+		return Instance && Instance->GetEditorName() == LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit ? static_cast<FLevelTileAssetEditor*>(Instance) : nullptr;
 	}
 
 	void Discard(UObject* Asset)
@@ -52,9 +53,9 @@ bool FLevelTileEditorCoreCellsTabTest::RunTest(const FString& Parameters)
 	using ERole = ELevelTileCellRole;
 	ULevelTile* Floor = MakeAsset<ULevelTile>(TEXT("DA_Tile_CellsTabFloor"));
 	Floor->Role = ELevelTileRole::Floor;
-	Floor->Prefab = ALevelGreyTile::StaticClass();
+	Floor->Prefab = TileTestContent::GetPrefab(ELevelTileRole::Floor);
 	ULevelCoreTile* Core = MakeAsset<ULevelCoreTile>(TEXT("DA_Core_CellsTab"));
-	Core->Prefab = ALevelGreyCorePedestal::StaticClass();
+	Core->Prefab = CoreTestContent::GetPrefab(TEXT("Pedestal"));
 
 	FLevelTileAssetEditor* FloorEditor = Open(Floor);
 	FLevelTileAssetEditor* CoreEditor = Open(Core);
@@ -87,8 +88,8 @@ bool FLevelTileEditorCoreCellsTabTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("The anchor holds the reward"), Panel->GetShownRole(FHhAxialCoord(0, 0)) == ERole::RewardPoint);
 
 		// Slot markers: the prefab's slots counted on their cells (view only), following a prefab change.
-		Core->Prefab = ALevelGreyCoreRitual::StaticClass();
-		const TArray<FLevelCoreSlotCell> Groups = LevelCoreSlots::GroupByCell(LevelSlots::Collect(ALevelGreyCoreRitual::StaticClass()),
+		Core->Prefab = CoreTestContent::GetPrefab(TEXT("Ritual"));
+		const TArray<FLevelCoreSlotCell> Groups = LevelCoreSlots::GroupByCell(LevelSlots::Collect(CoreTestContent::GetPrefab(TEXT("Ritual"))),
 			FLevelCell(0, 0, 0), 0, FLevelRoomGeometry::FromSettings());
 		TestTrue(TEXT("The ritual core has slots"), !Groups.IsEmpty());
 		int32 Marked = 0;

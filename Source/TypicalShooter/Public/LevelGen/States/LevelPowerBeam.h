@@ -1,5 +1,5 @@
 // A straight laser between two power-linked objects (TileStates R36-R39): a thin glowing bar, cyan while power flows, gold
-// while it does not; walls hide it. A local, never replicated actor: whoever shows it spawns it on its own machine.
+// while it does not; walls hide it; looks: ULevelStateSettings. A local, never replicated actor: whoever shows it spawns it on its own machine.
 
 #pragma once
 
@@ -36,7 +36,4 @@ private:
 	FVector Start = FVector::ZeroVector;
 	FVector End = FVector::ZeroVector;
 	EHudColor Color = EHudColor::Interactive;
-
-	static constexpr float Width = 4.f;
-	static constexpr float Glow = 6.f;
 };

@@ -122,11 +122,10 @@
   `LevelTileValidation::Check` с замером показанного актора, список — `Issues`. Кнопки **Validate**, **Next Variant**
   (следующий тайл той же роли из `Set`).
 - Превью темы `ALevelStylePreview` ([LevelStylePreview.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelStylePreview.h),
-  editor-only актор): мини-раскладка `LevelStylePreviewLayout::Make` (коридор с лестницей, перила над высокой комнатой,
-  арена с решёткой) через `FLevelPieceSpawner`; куски — из `TileSet` (иначе набора стиля биома), вид — `Theme` (иначе
+  editor-only актор): мини-раскладка `LevelStylePreviewLayout::Make` (комнаты, двери, перила и решётки — Project Settings → Level Tile Preview) через `FLevelPieceSpawner`; куски — из `TileSet` (иначе набора стиля биома), вид — `Theme` (иначе
   тема биома), `Seed` выбирает варианты. Куски транзиентные, перестройка в `OnConstruction` и кнопкой **Rebuild**.
 - Габариты роли `LevelTileEnvelope::Get(роль, геометрия)` ([LevelTileEnvelope.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileEnvelope.h)) —
-  коробка в собственных координатах префаба, запас — десятая часть тайла: пол — гекс ± полслоя; `Elevator` (рампа) —
+  коробка в собственных координатах префаба, запас — доля тайла `Spare Share` (Level Generation): пол — гекс ± полслоя; `Elevator` (рампа) —
   ячейка, слой вверх; стена / проём — грань, слой; скос — 100 см (+ стыки) по Y, слой; укрытие — грань; колонна — угол;
   точки появления / награды, предложение — пол клетки до слоя; объект слота — по четверти тайла вокруг слота (`LevelSlotObjects::CheckInWorld`); `Exit`, `ElevatorCab` — клетка от −полслоя до слоя; `Door` — грань; ядро — по своим клеткам (`GetCore`).
 - `LevelTileValidation` ([LevelTileValidation.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelTileValidation.h)):
@@ -140,6 +139,9 @@
   примитивов (кроме editor-only), `bBlocksPawn`, слоты триггеров, точки; актор сразу удаляется.
 - Коммандлет `UValidateLevelTilesCommandlet`: все тайлы / наборы / темы / стили / биомы из Asset Registry, каждая
   проблема — в `LogTypicalShooter`, итог «N assets, E errors, W warnings», код выхода 1 при ошибках.
+- Тексты, раскладки, колонки списка, камера и рисование клеток в окнах — Project Settings → Game → Level Tile Editor
+  (`ULevelTileEditorSettings`), отступы и значки — Editor Look. Имя вкладки — имя значения `ELevelTileEditorTab`; меняя вкладки, смени
+  и `Layout` окна в настройках, иначе редактор откроет старую сохранённую раскладку.
 - Окна редактора — модуль `TypicalShooterEditor` (зависит от игрового, не наоборот):
   - `FLevelTileEditorScene` — `FPreviewScene` окон: `ShowTile(тайл, набор, вид комнаты, слои)` (`ALevelTilePreview`),
     `ShowTheme(тема, набор, биом)` (`ALevelStylePreview`); `GetIssues()`, `GetBounds()`.
@@ -159,21 +161,24 @@
   Tiles → `Template Tile Set`.
 - Проверка: Data Validation при сохранении или ПКМ → Asset Actions → Validate; весь контент без редактора —
   `UnrealEditor-Cmd.exe <uproject> -run=ValidateLevelTiles -unattended -nopause -NullRHI`.
-- Серый контент генерируется `-run=ApplyLevelGenContent` ([ApplyLevelTilesContent.cpp](../../Source/TypicalShooter/Private/LevelGen/Tiles/ApplyLevelTilesContent.cpp)),
-  в `/Game/Levels/<Тип>/Common/Common/<Common|Вид_Стиль>` ([ContentLayout](../ContentLayout.md)): `DA_Tile_*`, `DA_Core_*`, набор `DA_TileSet_GreyRooms` и наборы стилей
-  (`DA_TileSet_ArenaStyle_*`, `_CorridorStyle_Grey`, `_Elevator` …, ядра — только свои). Ручные правки коммандлет
-  перезаписывает.
-- Мастерская `/Game/Levels/Maps/Common/Common/Common/Lvl_TileWorkshop` (пересоздаётся тем же коммандлетом): превью темы обоих биомов и ряд
+- Серый контент лежит в `/Game/Levels/<Тип>/Common/Common/<Common|Вид_Стиль>` ([ContentLayout](../ContentLayout.md)) и правится руками:
+  `DA_Tile_*`, `DA_Core_*`, набор `DA_TileSet_GreyRooms` и наборы стилей (`DA_TileSet_ArenaStyle_*`, `_CorridorStyle_Grey`,
+  `_Elevator` …, ядра — только свои); префабы `BP_GreyRoom_*` собраны из компонентов ([NoConstantsInCode](NoConstantsInCode.md)).
+- Мастерская `/Game/Levels/Maps/Common/Common/Common/Lvl_TileWorkshop`: превью темы обоих биомов и ряд
   превью тайлов набора (`StylePreview_*` / `TilePreview_*` в Outliner). Своя заготовка: создать ассет, перетащить
   `LevelTilePreview` на карту, указать `Tile` (и `Set`).
 
 ## Тесты
+- `TypicalShooter.LevelTiles.FloorMaterials` — материалам на инстансах пола разрешено Instanced Static Meshes: без флага
+  в редакторе всё выглядит верно, а в собранной игре пол получает стандартный материал.
+- `StandableIsNoMovingBase` — всё, на чём стоит пешка (полы, скосы, ядра), не `Movable`; `PreviewHoldsStillPrefab` —
+  превью тайла держит такой префаб и переставляет его без отказов движка; `StylePreviewWithoutSetIsQuiet`.
 - Чистая логика: `TypicalShooter.LevelTiles.RoleOfPiece`, `MatchesRole`, `PickNone`, `PickWeighted`, `PickDeterministic`,
   `SetChance` (шансы записей); `MatchesRoomKinds` / `MatchesLayers` / `PickFilteredFirst` / `ValidateFilters` — что
   старых фильтров больше нет (подбор только по роли).
 - Сборка (голый мир): `BuiltFromSet` (стены / перила из тайла `Wall`, полы / решётки из `Floor`), `BuiltSameTiles`,
-  `BiomePrefab` (серые классы без набора), `PrefabVariants` (серые стена / пол перестраиваются по варианту места),
-  `PrefabContext`, `ExitTileBuilt`, `KitPartsBuilt` (детали кита на сером полу), `ThemeKeepsTagged`.
+  `BiomePrefab` (серые классы без набора), `PrefabVariants` (стена / пол показывают части нужного вида),
+  `PrefabContext`, `ExitTileBuilt`, `ThemeKeepsTagged`.
 - Проверки: `EnvelopeFloor`, `EnvelopeFaces`, `EnvelopeDecorPillar`, `ExitEnvelope`, `ValidateGood`, `ValidatePrefab`,
   `ValidateGeometry`, `ValidateSlots`, `ValidateExit`, `CoreValidation`, `MeasurePrefab`, `CheckInWorld`, `DataValidation`,
   `CheckSet`, `CheckTheme`, `StyleRoles` (стиль без тайла роли — ошибка), `BiomeExitTiles`, `BiomeRewardCores`.
@@ -187,6 +192,10 @@
   `LevelTileEditor.Screenshots` зелёные в рендерящем редакторе.
 
 ## Ограничения и грабли
+- Всё, на чём стоит пешка, — `Static` (и корень префаба тоже: статичная часть не крепится к подвижному родителю). Тайлы
+  спавнятся на каждой машине сами и не реплицируются: подвижный пол клиент шлёт серверу как движущуюся опору, тот не
+  может её найти и отбрасывает поправки позиции. Подвижные части префаба (не под пешкой) могут оставаться `Movable`.
+  Освещение в проекте только динамическое (`r.AllowStaticLighting=False`).
 - Превью — editor-only акторы: в PIE их нет; смотреть мастерскую в редакторе.
 - Окна перестраиваются по `OnObjectPropertyChanged` ассета (или заготовки набора) и Undo / Redo; перекомпиляция
   префаба сама окно не обновляет — тронуть любое поле или переоткрыть.
@@ -195,8 +204,6 @@
 - Тест окна, открывающий ассет, — только на ассете в пакете (`/Temp/...`, `RF_Public | RF_Standalone`): редактор
   ассетов не открывает транзиентные объекты.
 - Куски превью стиля транзиентные: не сохраняются, после загрузки карты строятся заново в `OnConstruction`.
-- `ALevelGreyEdge` по умолчанию без высоты (`WallHeight = 0`) — пустой; в заготовки стен годятся только его BP с высотой
-  (`BP_GreyRoom_Wall` / `_Doorway`).
 - Сцен-капчер в карте без запечённого неба тёмный — скриншоты мастерской сняты без освещения.
 
 ## Открытые задачи
@@ -205,4 +212,4 @@
 - [ ] Подписи заготовок прямо над превью в мастерской (сейчас — имена в Outliner).
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-24_

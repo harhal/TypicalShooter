@@ -24,29 +24,29 @@ struct TYPICALSHOOTER_API FEnemyStandSettings
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Distance", meta = (ClampMin = 0))
-	float MinDistance = 800.f;
+	float MinDistance = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Distance", meta = (ClampMin = 0))
-	float MaxDistance = 1600.f;
+	float MaxDistance = 0.f;
 
 	/** Random turn of the stand point around the target, degrees. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Distance", meta = (ClampMin = 0, ClampMax = 180))
-	float JitterDegrees = 20.f;
+	float JitterDegrees = 0.f;
 
 	/** Random turn around the target when coming closer without line of sight, degrees. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Distance", meta = (ClampMin = 0, ClampMax = 180))
-	float FlankDegrees = 60.f;
+	float FlankDegrees = 0.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement", meta = (ClampMin = 0))
-	float AcceptanceRadius = 100.f;
+	float AcceptanceRadius = 0.f;
 
 	/** A stand point further around the target than this is reached via arc waypoints within the band, degrees. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement", meta = (ClampMin = 5, ClampMax = 180))
-	float ArcStepDegrees = 45.f;
+	float ArcStepDegrees = 0.f;
 
 	/** While walking, a reason to pick another stand point is acted on at most this often (the target moves too). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Movement", meta = (ClampMin = 0.1))
-	float RepathInterval = 1.5f;
+	float RepathInterval = 0.f;
 };
 
 UCLASS()

@@ -10,14 +10,9 @@ class ULevelTheme;
 class TYPICALSHOOTEREDITOR_API FLevelThemeAssetEditor : public FLevelTileEditorToolkit
 {
 public:
-	static const FName ToolkitName;
-
 	ULevelTheme* GetTheme() const;
-
-	virtual FName GetToolkitFName() const override { return ToolkitName; }
-	virtual FText GetBaseToolkitName() const override;
 
 protected:
 	virtual void ShowAsset(FLevelTileEditorScene& InScene) override;
-	virtual FName GetLayoutName() const override { return TEXT("LevelThemeAssetEditor_Layout_v1"); }
+	virtual ELevelTileEditorWindow GetWindow() const override { return ELevelTileEditorWindow::Theme; }
 };

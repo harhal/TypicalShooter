@@ -73,6 +73,7 @@ public:
 	TArray<FEnemyWave> GetFightWaves() const;
 
 protected:
+	virtual void PostInitializeComponents() override;
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
@@ -104,7 +105,4 @@ private:
 	bool bCabCalled = false;
 	bool bFightCalled = false;
 	bool bBossOut = false;
-
-	/** The arrived boss looks this often for a player at the door. */
-	static constexpr float SenseInterval = 0.25f;
 };

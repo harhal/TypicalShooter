@@ -1,13 +1,11 @@
 #include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
 
 #include "Algo/AllOf.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelRoomTwoLayerArenasImpl
 {
-	/** The terrace takes at least one cell, the floor keeps at least two: smaller floors have no room for both. */
-	constexpr int32 SmallestFloor = 3;
-
 	/** How far Cell lies along face Dir (cube coordinates dotted with the face's step). */
 	int32 Along(const FLevelCell& Cell, const ELevelCellDir Dir)
 	{
@@ -42,7 +40,7 @@ namespace LevelRoomTwoLayerArenasImpl
 	{
 		TArray<FLevelCell> Sorted = Floor;
 		Sorted.StableSort([Dir](const FLevelCell& A, const FLevelCell& B) { return Along(A, Dir) > Along(B, Dir); });
-		const int32 Count = FMath::Clamp(FMath::FloorToInt32(Floor.Num() * TerraceShare), 1, Floor.Num() - 2);
+		const int32 Count = FMath::Clamp(FMath::FloorToInt32(Floor.Num() * TerraceShare), 1, Floor.Num() - ULevelGenSettings::Get().MinCellsBesideTerrace);
 		Sorted.SetNum(Count);
 		return IsJoined(Sorted) ? Sorted : TArray<FLevelCell>();
 	}
@@ -93,7 +91,7 @@ namespace LevelRooms
 		using namespace LevelRoomTwoLayerArenasImpl;
 		const TArray<FLevelCell> Floor = Layout.Blocks[Arena].Cells;
 		const TArray<FLevelCell> Up = Above(Floor);
-		if (Floor.Num() < FMath::Max(Params.MinFloorCells, SmallestFloor)
+		if (Floor.Num() < FMath::Max(Params.MinFloorCells, ULevelGenSettings::Get().MinCellsBesideTerrace + 1)
 			|| !Algo::AllOf(Up, [&Layout](const FLevelCell& Cell) { return Layout.IsFree(Cell); }))
 		{
 			return false;

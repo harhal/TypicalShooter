@@ -8,7 +8,7 @@
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "Shop/LevelShopOffer.h"
+#include "LevelGen/Rooms/LevelShopOffer.h"
 
 UClass* LevelTiles::GetPrefabClass(const ELevelTileRole Role)
 {

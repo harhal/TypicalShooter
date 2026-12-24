@@ -5,32 +5,17 @@
 
 #include "Components/MeshComponent.h"
 #include "LevelGen/LevelTheme.h"
+#include "LevelGen/LevelThemeSettings.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace LevelPieceSpawnerTheme
 {
-	void SetColors(UMaterialInstanceDynamic& Instance, const FLevelThemeColors& Colors)
-	{
-		if (Colors.bBaseColor)
-		{
-			Instance.SetVectorParameterValue(FLevelThemeColors::BaseParameter, Colors.BaseColor);
-		}
-		if (Colors.bAccentColor)
-		{
-			Instance.SetVectorParameterValue(FLevelThemeColors::AccentParameter, Colors.AccentColor);
-		}
-		if (Colors.bEmissiveColor)
-		{
-			Instance.SetVectorParameterValue(FLevelThemeColors::EmissiveParameter, Colors.EmissiveColor);
-		}
-	}
-
 	/** The actor's meshes a theme may restyle: all but those keeping their own materials. */
 	TInlineComponentArray<UMeshComponent*> GetThemedMeshes(AActor& Actor)
 	{
 		TInlineComponentArray<UMeshComponent*> Meshes(&Actor);
-		Meshes.RemoveAll([](const UMeshComponent* Mesh) { return Mesh->ComponentHasTag(FLevelThemeColors::KeepMaterialTag); });
+		Meshes.RemoveAll([](const UMeshComponent* Mesh) { return Mesh->ComponentHasTag(ULevelThemeSettings::Get().KeepMaterialTag); });
 		return Meshes;
 	}
 }
@@ -69,7 +54,7 @@ void FLevelPieceSpawner::ApplyColors(AActor& Actor, const FLevelThemeColors& Col
 		{
 			if (UMaterialInstanceDynamic* Instance = Mesh->CreateAndSetMaterialInstanceDynamic(Slot))
 			{
-				LevelPieceSpawnerTheme::SetColors(*Instance, Colors);
+				Colors.ApplyTo(*Instance);
 			}
 		}
 	}

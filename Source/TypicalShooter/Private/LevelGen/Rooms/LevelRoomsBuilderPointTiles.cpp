@@ -60,7 +60,7 @@ TMap<int32, int32> ALevelRoomsBuilder::GetSpawnTileCounts() const
 
 void ALevelRoomsBuilder::SpawnPointTiles()
 {
-	const int32 TileSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomPointTiles"));
+	const int32 TileSeed = LevelSeeds::Salt(Layout.Seed, ELevelSeedStream::LevelRoomPointTiles);
 	SpawnTileCells = LevelRoomPointTiles::PickSpawnCells(Layout, Occupancy.GetCells(), GetSpawnTileCounts(), TileSeed);
 	for (int32 Index = 0; Index < SpawnTileCells.Num(); ++Index)
 	{
@@ -84,7 +84,7 @@ void ALevelRoomsBuilder::SpawnRewardTiles()
 	{
 		CorePoints.Add(Pair.Key, Pair.Value.Num());
 	}
-	const int32 TileSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomRewardTiles"));
+	const int32 TileSeed = LevelSeeds::Salt(Layout.Seed, ELevelSeedStream::LevelRoomRewardTiles);
 	const TArray<FLevelRewardTile> Tiles = LevelRoomPointTiles::PlaceRewardTiles(Layout, CorePoints, Occupancy);
 	for (int32 Index = 0; Index < Tiles.Num(); ++Index)
 	{

@@ -2,7 +2,7 @@
 
 FVector2D InventoryGridFit::GetGridSize(const int32 Radius, const float HexSize)
 {
-	return FVector2D((2 * Radius + 1) * UE_SQRT_3, 3 * Radius + 2) * HexSize;
+	return FVector2D((2 * Radius + 1) * UE_SQRT_3, 2 * (Radius + 1) + Radius) * HexSize;
 }
 
 float InventoryGridFit::GetHexSize(const int32 Radius, const FVector2D& Available, const float MaxHexSize)

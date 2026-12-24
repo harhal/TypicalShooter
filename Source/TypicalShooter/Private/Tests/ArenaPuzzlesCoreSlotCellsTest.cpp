@@ -24,7 +24,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaPuzzlesCoreSlotCellsTest, "TypicalShooter
 bool FArenaPuzzlesCoreSlotCellsTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaPuzzlesCoreSlotCellsTest;
-	FLevelRoomGeometry Geometry;
+	FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const FLevelCell Anchor(4, -2, 1);
 	// Two slots on the anchor, one on the right cell, one on the top right one.
 	const TArray<FLevelTileSlot> Slots = {MakeSlot(Geometry, 0, 0), MakeSlot(Geometry, 1, 0), MakeSlot(Geometry, 0, 0), MakeSlot(Geometry, 1, -1)};

@@ -6,12 +6,11 @@
 
 #include "EngineUtils.h"
 #include "ShootingTestFixture.h"
+#include "ChamferTestContent.h"
+#include "TileTestContent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
-#include "LevelGen/GreyBox/LevelGreyChamfer.h"
-#include "LevelGen/GreyBox/LevelGreyRamp.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelStylePreviewLayout.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -36,11 +35,11 @@ namespace LevelTilesStylePreviewTest
 	ULevelTileSet* MakeSet()
 	{
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
-		Add(*Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
-		Add(*Set, ELevelTileRole::Elevator, ALevelGreyRamp::StaticClass());
+		Add(*Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+		Add(*Set, ELevelTileRole::Elevator, TileTestContent::GetPrefab(ELevelTileRole::Elevator));
 		Add(*Set, ELevelTileRole::Wall, AStaticMeshActor::StaticClass());
 		Add(*Set, ELevelTileRole::Doorway, AStaticMeshActor::StaticClass());
-		Add(*Set, ELevelTileRole::Chamfer, ALevelGreyChamfer::StaticClass());
+		Add(*Set, ELevelTileRole::Chamfer, ChamferTestContent::GetPlain());
 		return Set;
 	}
 
@@ -55,7 +54,7 @@ namespace LevelTilesStylePreviewTest
 		int32 Found = 0;
 		for (TActorIterator<AActor> It(&World); It; ++It)
 		{
-			Found += IsValid(*It) && (It->IsA<ALevelGreyBox>() || It->IsA<AStaticMeshActor>()) ? 1 : 0;
+			Found += IsValid(*It) && (It->IsA<ALevelTilePrefabActor>() || It->IsA<AStaticMeshActor>()) ? 1 : 0;
 		}
 		return Found;
 	}
@@ -104,20 +103,20 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 	Preview->Rebuild();
 
 	const TArray<TObjectPtr<AActor>>& Shown = Preview->GetPieces();
-	TestTrue(TEXT("Floors"), Count<ALevelGreyTile>(Shown) > 0);
-	TestTrue(TEXT("A ramp"), Count<ALevelGreyRamp>(Shown) > 0);
+	TestTrue(TEXT("Floors"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(TileTestContent::GetPrefab(ELevelTileRole::Floor)); }));
+	TestTrue(TEXT("A ramp"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(TileTestContent::GetPrefab(ELevelTileRole::Elevator)); }));
 	TestTrue(TEXT("Walls and doorways"), Count<AStaticMeshActor>(Shown) > 0);
-	TestTrue(TEXT("Chamfers"), Count<ALevelGreyChamfer>(Shown) > 0);
+	TestTrue(TEXT("Chamfers"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(ChamferTestContent::GetPlain()); }));
 	TestTrue(TEXT("A grate: a floor tile in the Grate variant"), Shown.ContainsByPredicate([](const AActor* Actor)
 	{
-		const ALevelGreyTile* Tile = Cast<ALevelGreyTile>(Actor);
-		return Tile && Tile->GetTileContext().Variant == ELevelTileVariant::Grate;
+		const ALevelTilePrefabActor* Tile = Cast<ALevelTilePrefabActor>(Actor);
+		return Tile && Tile->IsA(TileTestContent::GetPrefab(ELevelTileRole::Floor)) && Tile->GetTileContext().Variant == ELevelTileVariant::Grate;
 	}));
 	TestTrue(TEXT("Pieces are not saved with the map"), Shown.Num() > 0 && Shown[0]->HasAnyFlags(RF_Transient));
 
 	const bool bAtOrigin = Shown.ContainsByPredicate([&Origin](const AActor* Actor)
 	{
-		return Actor->IsA<ALevelGreyTile>() && Actor->GetActorLocation().Equals(Origin.GetLocation(), 1.0);
+		return Actor->IsA(TileTestContent::GetPrefab(ELevelTileRole::Floor)) && Actor->GetActorLocation().Equals(Origin.GetLocation(), 1.0);
 	});
 	TestTrue(TEXT("The layout stands on the preview (cell 0 at its origin)"), bAtOrigin);
 

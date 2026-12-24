@@ -2,12 +2,12 @@
 
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
-#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "Misc/DataValidation.h"
+#include "Shooting/ShotCollision.h"
 #include "TimerManager.h"
-#include "UObject/ConstructorHelpers.h"
 
 AGrenadeProjectile::AGrenadeProjectile()
 {
@@ -16,31 +16,17 @@ AGrenadeProjectile::AGrenadeProjectile()
 	SetReplicatingMovement(true);
 
 	Collision = CreateDefaultSubobject<USphereComponent>(TEXT("Collision"));
-	Collision->InitSphereRadius(8.f);
-	Collision->SetCollisionProfileName(TEXT("Projectile"));
-	Collision->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Ignore); // other projectiles
-	Collision->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
-	Collision->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
-	Collision->CanCharacterStepUpOn = ECB_No;
+	ShotCollision::Apply(*Collision);
 	RootComponent = Collision;
 
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetupAttachment(Collision);
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Mesh->SetRelativeScale3D(FVector(0.16f));
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-	if (SphereMesh.Succeeded())
-	{
-		Mesh->SetStaticMesh(SphereMesh.Object);
-	}
 
-	// Bounces off and rolls along surfaces (R13).
+	// Bounces off and rolls along surfaces (R13); how much is set in the blueprint.
 	Movement = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("Movement"));
 	Movement->SetUpdatedComponent(Collision);
 	Movement->bShouldBounce = true;
-	Movement->Bounciness = 0.3f;
-	Movement->Friction = 0.6f;
-	Movement->BounceVelocityStopSimulatingThreshold = 20.f;
 	Movement->ProjectileGravityScale = 1.f;
 	Movement->InitialSpeed = 0.f;
 	Movement->MaxSpeed = 0.f;
@@ -51,12 +37,12 @@ AGrenadeProjectile::AGrenadeProjectile()
 AGrenadeProjectile* AGrenadeProjectile::Throw(UWorld* World, const FVector& Location, const FVector& Velocity,
 	const FGrenadeSnapshot& Snapshot, AActor* Thrower, const TSubclassOf<AGrenadeProjectile> Class)
 {
-	if (!World)
+	if (!World || !Class)
 	{
 		return nullptr;
 	}
 	const FTransform Transform(Velocity.Rotation(), Location);
-	AGrenadeProjectile* Grenade = World->SpawnActorDeferred<AGrenadeProjectile>(Class ? *Class : StaticClass(), Transform,
+	AGrenadeProjectile* Grenade = World->SpawnActorDeferred<AGrenadeProjectile>(Class, Transform,
 		Thrower, Cast<APawn>(Thrower), ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (!Grenade)
 	{
@@ -113,3 +99,14 @@ void AGrenadeProjectile::Explode()
 	}
 	Destroy();
 }
+
+#if WITH_EDITOR
+EDataValidationResult AGrenadeProjectile::IsDataValid(FDataValidationContext& Context) const
+{
+	if (!Mesh->GetStaticMesh())
+	{
+		Context.AddError(INVTEXT("The grenade is invisible: Mesh -> Static Mesh."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

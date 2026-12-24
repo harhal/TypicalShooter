@@ -16,6 +16,7 @@
 #include "LevelGen/LevelTheme.h"
 #include "LevelTileEditor/LevelTileAssetEditor.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "LevelTileEditor/LevelTileSetAssetEditor.h"
 #include "LevelTileEditor/LevelThemeAssetEditor.h"
 #include "Misc/FileHelper.h"
@@ -77,10 +78,10 @@ bool FLevelTileEditorScreenshotsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	FLevelTileAssetEditor* TileEditor = Open<FLevelTileAssetEditor>(Tile, FLevelTileAssetEditor::ToolkitName);
-	FLevelTileSetAssetEditor* SetEditor = Open<FLevelTileSetAssetEditor>(Set, FLevelTileSetAssetEditor::ToolkitName);
-	FLevelThemeAssetEditor* StyleEditor = Open<FLevelThemeAssetEditor>(Style, FLevelThemeAssetEditor::ToolkitName);
-	FLevelTileAssetEditor* CoreEditor = Open<FLevelTileAssetEditor>(Core, FLevelTileAssetEditor::ToolkitName);
+	FLevelTileAssetEditor* TileEditor = Open<FLevelTileAssetEditor>(Tile, LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit);
+	FLevelTileSetAssetEditor* SetEditor = Open<FLevelTileSetAssetEditor>(Set, LevelTileEditorWindows::Get(ELevelTileEditorWindow::Set).Toolkit);
+	FLevelThemeAssetEditor* StyleEditor = Open<FLevelThemeAssetEditor>(Style, LevelTileEditorWindows::Get(ELevelTileEditorWindow::Theme).Toolkit);
+	FLevelTileAssetEditor* CoreEditor = Open<FLevelTileAssetEditor>(Core, LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit);
 	if (!TestTrue(TEXT("All four open in their editors"), TileEditor && SetEditor && StyleEditor && CoreEditor))
 	{
 		return false;

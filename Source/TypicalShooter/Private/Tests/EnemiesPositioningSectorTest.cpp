@@ -23,6 +23,7 @@ namespace EnemiesPositioningSectorTest
 		Q.MaxDistance = 1600.f;
 		Q.JitterDegrees = 20.f;
 		Q.FlankDegrees = 60.f;
+		Q.SweepStepDegrees = 30.f;
 		Q.bHasLineOfSight = bLineOfSight;
 		Q.SectorYaw = SectorYaw;
 		Q.SectorHalfWidth = HalfWidth;

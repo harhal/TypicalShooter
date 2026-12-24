@@ -85,7 +85,9 @@
 - Доступ из кода: [`HudStyle::Color` / `HudStyle::Font`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h);
   без `FontFamily` — шрифт движка того же размера.
 - Шрифт: VT323 (SIL OFL 1.1, Google Fonts, одно начертание, без кириллицы) — исходник и лицензия в
-  `SourceArt/Fonts/VT323/`; ассеты `Content/UI/Fonts/FF_VT323_Regular` (`UFontFace`, хинтинг **Monochrome** —
+  `SourceArt/Fonts/VT323/`. Для кириллицы шрифт уже выбран — **Tiny5** (SIL OFL, Google Fonts), вопрос заново не открывать:
+  em 8 px, поэтому чёткие размеры кратны 6 pt; строки выше, чем у VT323 (на 18 pt панель характеристик не вмещалась).
+  Ассеты VT323: `Content/UI/Fonts/FF_VT323_Regular` (`UFontFace`, хинтинг **Monochrome** —
   растеризация без сглаживания, данные внутри ассета) и `F_VT323` (`UFont`, Runtime, начертания Regular / Bold
   на одном файле). Прежние ассеты Handjet удалены (`Docs/ContentCleanup.md`).
 - Цвета по состоянию: [`HudColors`](../../Source/TypicalShooter/Public/UI/Style/HudColors.h) — `ForHealth` (цвет игрока,
@@ -121,8 +123,7 @@
 - Граната / щит: строка на слот — подпись (`SlotFontRole`, TextDim) и полоса `SlotBarSize`; заливка: готово = 1,
   кулдаун = прошедшая доля, поднятый щит = ёмкость / максимум; цвет — `HudColors::ForReceiverSlot` (готово — игрок,
   кулдаун — опасность, щит поднят — текст; пустой магазин — опасность и в готовом состоянии,
-  `ForReceiverSlot(FReceiverSlotStatus)`). Без рабочего приёмника в слоте строка свёрнута. Текстовый
-  `ReceiverStatusDisplay::GetText` остался для тестов.
+  `ForReceiverSlot(FReceiverSlotStatus)`). Без рабочего приёмника в слоте строка свёрнута.
 - Прицел: [`SPixelCrosshair`](../../Source/TypicalShooter/Public/UI/Slate/PixelCrosshair.h) рисует 4 штриха (+ точку в
   центре) плоскими прямоугольниками в целых пикселях (`PixelCrosshair::Rects`, форма `FPixelCrosshairShape`: Gap /
   Length / Thickness / bCenterDot); UMG-обёртка `UCrosshairWidget` (цвет игрока) стоит в `BP_HUD.Crosshair` —
@@ -173,7 +174,12 @@
 ## Настройка контента
 - Шрифт, текстуры HUD, иконки и тексты UMG-блюпринтов — обычные ассеты, правятся в редакторе (их когда-то импортировал
   удалённый `ImportHudAssets`); `SourceArt/` хранит исходники (TTF + OFL, PNG). `FontFamily` — в `DefaultGame.ini`.
-- Цвета и размеры шрифтов — Project Settings → Game → HUD Style.
+- Цвета, размеры шрифтов, отступы (`Spaces`: шкала `EHudSpace`, код берёт `HudStyle::Space`), экран привязок клавиш и голограмма
+  выхода — Project Settings → Game → HUD Style.
+- Тексты строк оружия / гранаты / щита и источников, их ширина, вид и время метки попадания — Project Settings → Game → Combat HUD
+  (`UCombatHudSettings`).
+- Форма прицела, размер полос здоровья и источников — на виджетах внутри `BP_HUD`; список взаимодействий — в `BP_InteractionHint`.
+  У виджета, созданного из кода без блюпринта, эти размеры нулевые.
 
 ## Тесты
 - `TypicalShooter.HudStyle.Defaults` (`HudStyleTest.cpp`) — палитра по арт-направлению, размеры ролей растут,
@@ -253,4 +259,4 @@
 - [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.
 
 ---
-_Сверено с кодом: 2026-12-17 (шрифт), остальное 2026-12-10; открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-23 (настройки), шрифт — 2026-12-17, остальное — 2026-12-10_

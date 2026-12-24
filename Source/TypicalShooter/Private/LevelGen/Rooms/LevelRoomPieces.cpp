@@ -61,7 +61,7 @@ namespace LevelRoomPiecesImpl
 		return true;
 	}
 
-	/** Chamfers of a corridor cell with OpenMask open faces, Layers high (R1; the lower stair cell: its ramp's axis, 2, R2). */
+	/** Chamfers of a corridor cell with OpenMask open faces, Layers high (R1; the lower stair cell: its ramp's axis, up to the upper end, R2). */
 	void AddChamfers(const FLevelCell& Cell, const int32 OpenMask, const int32 Layers, TArray<FLevelRoomPiece>& Pieces)
 	{
 		for (const FLevelChamfer& Chamfer : LevelCorridorOutline::GetChamfers(OpenMask))
@@ -101,7 +101,7 @@ namespace LevelRoomPiecesImpl
 		{
 			const ELevelCellDir Uphill = LevelCells::Opposite(Inner[0]);
 			Pieces.Add({ELevelRoomPieceKind::Ramp, Cell, Uphill, Kind});
-			AddChamfers(Cell, (1 << static_cast<int32>(Uphill)) | (1 << static_cast<int32>(Inner[0])), 2, Pieces);
+			AddChamfers(Cell, (1 << static_cast<int32>(Uphill)) | (1 << static_cast<int32>(Inner[0])), OtherEnd.Layer - Cell.Layer + 1, Pieces);
 		}
 		// Over a ramp the lower cell's two layer chamfers wall this cell in.
 		else if (Kind == ELevelRoomKind::Corridor && !(bUpperStairs && Layout.GetInnerFaces(OtherEnd).Num() == 1))

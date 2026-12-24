@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelParamsTestDefaults.h"
 #include "ShootingTestFixture.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -96,7 +97,7 @@ bool FTileOccupancySpawnCountTest::RunTest(const FString& Parameters)
 	for (int32 Seed = 1; Seed <= 6; ++Seed)
 	{
 		ShootingTest::FWorldFixture Fixture(true);
-		ALevelRoomsBuilder* Builder = Fixture.World->SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 		Builder->Biome = const_cast<ULevelBiome*>(Biome);
 		Builder->Seed = Seed;
 		Builder->FinishSpawning(FTransform::Identity);

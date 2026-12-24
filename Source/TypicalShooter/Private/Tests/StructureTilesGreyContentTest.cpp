@@ -6,7 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Engine/World.h"
-#include "LevelGen/GreyBox/LevelGreyLaserProps.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 #include "LevelGen/Tiles/LevelStructureTile.h"
@@ -43,13 +43,17 @@ bool FStructureTilesGreyContentTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("The ritual core's portal cells are spawn cells, its altar solid"), Roles.Contains(ERole::SpawnPoint) && Roles.Contains(ERole::Solid));
 
+	ShootingTest::FWorldFixture Fixture;
 	TestEqual(TEXT("The laser has two parts"), Laser->Parts.Num(), 2);
-	TestTrue(TEXT("... an emitter and a catcher"), Laser->Parts.Num() == 2
-		&& Laser->Parts[0].Prefab.Get() == ALevelGreyLaserEmitter::StaticClass() && Laser->Parts[1].Prefab.Get() == ALevelGreyLaserCatcher::StaticClass());
+	for (const FLevelStructurePart& Part : Laser->Parts)
+	{
+		UClass* Prefab = Part.Prefab.LoadSynchronous();
+		TestTrue(TEXT("... each put together in its blueprint"), TileTestContent::IsPutTogetherInBlueprint(*Fixture.World, Prefab));
+	}
+	TestTrue(TEXT("... an emitter and a catcher"), Laser->Parts.Num() == 2 && Laser->Parts[0].Prefab != Laser->Parts[1].Prefab);
 	TestTrue(TEXT("... facing each other"), Laser->Parts.Num() == 2 && (Laser->Parts[0].Facing + 3) % 6 == Laser->Parts[1].Facing);
 	TestTrue(TEXT("The beam's cells are free"), Laser->Cells.ContainsByPredicate([](const FLevelTileCell& Cell) { return Cell.Role == ERole::Free; }));
 
-	ShootingTest::FWorldFixture Fixture;
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	for (const ULevelTile* Tile : TArray<const ULevelTile*>{Ritual, Laser})
 	{

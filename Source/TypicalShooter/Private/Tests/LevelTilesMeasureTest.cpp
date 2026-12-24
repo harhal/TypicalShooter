@@ -6,6 +6,7 @@
 
 #include "EngineUtils.h"
 #include "ShootingTestFixture.h"
+#include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
@@ -30,7 +31,7 @@ bool FLevelTilesMeasurePrefabTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture;
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
-	const FLevelTileMeasure Cover = LevelTileMeasure::Measure(*Fixture.World, *ALevelCover::StaticClass());
+	const FLevelTileMeasure Cover = LevelTileMeasure::Measure(*Fixture.World, *TileTestContent::GetPrefab(ELevelTileRole::Cover));
 	TestTrue(TEXT("Cover measured"), Cover.Bounds.IsValid != 0);
 	TestTrue(TEXT("Cover blocks pawns"), Cover.bBlocksPawn);
 
@@ -50,9 +51,9 @@ bool FLevelTilesCheckInWorldTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture;
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	TestEqual(TEXT("Cover actor fits the cover role"),
-		LevelTileValidation::CheckInWorld(*Fixture.World, *MakeTile(ELevelTileRole::Cover, ALevelCover::StaticClass()), Geometry).Num(), 0);
+		LevelTileValidation::CheckInWorld(*Fixture.World, *MakeTile(ELevelTileRole::Cover, TileTestContent::GetPrefab(ELevelTileRole::Cover)), Geometry).Num(), 0);
 	const TArray<FLevelTileIssue> AsFloor =
-		LevelTileValidation::CheckInWorld(*Fixture.World, *MakeTile(ELevelTileRole::Floor, ALevelCover::StaticClass()), Geometry);
+		LevelTileValidation::CheckInWorld(*Fixture.World, *MakeTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Cover)), Geometry);
 	TestTrue(TEXT("A cover is not a floor because its top is not at the floor origin"), AsFloor.ContainsByPredicate([](const FLevelTileIssue& Issue)
 	{
 		return Issue.Severity == ELevelTileIssueSeverity::Error && Issue.Message.Contains(TEXT("origin"));
@@ -65,9 +66,9 @@ bool FLevelTilesDataValidationTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesMeasureTest;
 	FDataValidationContext Good;
-	TestEqual(TEXT("A fitting cover tile is valid"), MakeTile(ELevelTileRole::Cover, ALevelCover::StaticClass())->IsDataValid(Good), EDataValidationResult::Valid);
+	TestEqual(TEXT("A fitting cover tile is valid"), MakeTile(ELevelTileRole::Cover, TileTestContent::GetPrefab(ELevelTileRole::Cover))->IsDataValid(Good), EDataValidationResult::Valid);
 	FDataValidationContext Bad;
-	TestEqual(TEXT("A cover as a floor is invalid"), MakeTile(ELevelTileRole::Floor, ALevelCover::StaticClass())->IsDataValid(Bad), EDataValidationResult::Invalid);
+	TestEqual(TEXT("A cover as a floor is invalid"), MakeTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Cover))->IsDataValid(Bad), EDataValidationResult::Invalid);
 	TestTrue(TEXT("With the reason"), Bad.GetNumErrors() > 0);
 	return true;
 }

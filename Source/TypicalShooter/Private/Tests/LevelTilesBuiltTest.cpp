@@ -5,14 +5,12 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelBiomeTestFixture.h"
+#include "ChamferTestContent.h"
+#include "TileTestContent.h"
 #include "EngineUtils.h"
 #include "ShootingTestFixture.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/GreyBox/LevelGreyChamfer.h"
-#include "LevelGen/GreyBox/LevelGreyEdge.h"
-#include "LevelGen/GreyBox/LevelGreyTile.h"
-#include "LevelGen/GreyBox/LevelGreyRamp.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -35,13 +33,13 @@ namespace LevelTilesBuiltTest
 	ULevelBiome* MakeBiome(ULevelTileSet* TileSet)
 	{
 		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-		LevelBiomeTest::UseTileSet(*Biome, TileSet, {{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ALevelGreyChamfer::StaticClass())}});
+		LevelBiomeTest::UseTileSet(*Biome, TileSet, {{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}});
 		return Biome;
 	}
 
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome* Biome)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;
 		Builder->Seed = 7;
 		Builder->bGenerateOnBeginPlay = true;
@@ -49,13 +47,12 @@ namespace LevelTilesBuiltTest
 		return Builder;
 	}
 
-	template <typename T>
-	int32 Count(UWorld& World)
+	int32 Count(UWorld& World, const UClass* Class)
 	{
 		int32 Result = 0;
-		for (TActorIterator<T> It(&World); It; ++It)
+		for (TActorIterator<AActor> It(&World); It; ++It)
 		{
-			Result += IsValid(*It) && It->GetClass() == T::StaticClass() ? 1 : 0;
+			Result += IsValid(*It) && It->GetClass() == Class ? 1 : 0;
 		}
 		return Result;
 	}
@@ -72,9 +69,9 @@ namespace LevelTilesBuiltTest
 	TMap<FIntVector, UClass*> GetWallClasses(UWorld& World)
 	{
 		TMap<FIntVector, UClass*> Result;
-		for (TActorIterator<ALevelGreyBox> It(&World); It; ++It)
+		for (TActorIterator<ALevelTilePrefabActor> It(&World); It; ++It)
 		{
-			if (It->IsA<ALevelGreyEdge>() || It->IsA<ALevelGreyChamfer>())
+			if (It->IsA(TileTestContent::GetPrefab(ELevelTileRole::Wall)) || It->IsA(ChamferTestContent::GetPlain()))
 			{
 				const FVector Location = It->GetActorLocation();
 				Result.Add(FIntVector(FMath::RoundToInt(Location.X), FMath::RoundToInt(Location.Y), FMath::RoundToInt(Location.Z)), It->GetClass());
@@ -92,21 +89,21 @@ bool FLevelTilesBuiltFromSetTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	AddTile(*Set, ELevelTileRole::Wall, ALevelGreyEdge::StaticClass());
-	AddTile(*Set, ELevelTileRole::Floor, ALevelGreyTile::StaticClass());
+	AddTile(*Set, ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Wall));
+	AddTile(*Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	const ULevelBiome* Biome = MakeBiome(Set);
 	ALevelRoomsBuilder* Builder = Build(World, Biome);
 
 	const TArray<FLevelRoomPiece> Pieces = LevelRoomPieces::Collect(Builder->GetLayout());
 	TestTrue(TEXT("The level has walls"), CountPieces(Pieces, ELevelRoomPieceKind::Wall) > 10);
 	// Railings are wall tiles, grates floor tiles in their variant (BiomeSettings T2b).
-	TestEqual(TEXT("Every wall from the wall tile"), Count<ALevelGreyEdge>(World),
+	TestEqual(TEXT("Every wall from the wall tile"), Count(World, TileTestContent::GetPrefab(ELevelTileRole::Wall)),
 		CountPieces(Pieces, ELevelRoomPieceKind::Wall) + CountPieces(Pieces, ELevelRoomPieceKind::Railing));
-	TestEqual(TEXT("All floors use the floor role's prefab"), Count<ALevelGreyTile>(World),
+	TestEqual(TEXT("All floors use the floor role's prefab"), Count(World, TileTestContent::GetPrefab(ELevelTileRole::Floor)),
 		CountPieces(Pieces, ELevelRoomPieceKind::Floor) + CountPieces(Pieces, ELevelRoomPieceKind::Grate));
 
 	const int32 Chamfers = CountPieces(Pieces, ELevelRoomPieceKind::Chamfer);
-	TestEqual(TEXT("Chamfer pieces form the cut corners directly"), Count<ALevelGreyChamfer>(World), Chamfers);
+	TestEqual(TEXT("Chamfer pieces form the cut corners directly"), Count(World, ChamferTestContent::GetPlain()), Chamfers);
 	return true;
 }
 
@@ -116,8 +113,8 @@ bool FLevelTilesBuiltSameTilesTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesBuiltTest;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	AddTile(*Set, ELevelTileRole::Wall, ALevelGreyEdge::StaticClass());
-	AddTile(*Set, ELevelTileRole::Wall, ALevelGreyChamfer::StaticClass());
+	AddTile(*Set, ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Wall));
+	AddTile(*Set, ELevelTileRole::Wall, ChamferTestContent::GetPlain());
 	const ULevelBiome* Biome = MakeBiome(Set);
 
 	TMap<FIntVector, UClass*> Builds[2];

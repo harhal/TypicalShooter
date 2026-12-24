@@ -41,11 +41,17 @@ class TYPICALSHOOTER_API ULevelRewardPointComponent : public ULevelTilePointComp
 	GENERATED_BODY()
 
 public:
-	ULevelRewardPointComponent();
-
 	/** The container it gives out. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reward")
 	TSoftClassPtr<AItemsContainer> ContainerClass;
+
+	/** Where the power lasers end over the point: about the container's middle. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Reward", meta = (Units = "cm"))
+	float LinkHeight = 0.f;
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 
 	/** Server: gives the reward out, once; later calls return the same container. nullptr without a container class. */
 	virtual AItemsContainer* ActivateReward(const FLevelRewardSettings& Settings);
@@ -64,7 +70,7 @@ public:
 	FOnLevelRewardActivated OnActivated;
 
 protected:
-	virtual FColor GetArrowColor() const override { return FColor(255, 200, 0); }
+	virtual FColor GetArrowColor() const override;
 
 private:
 	UPROPERTY(Transient)
@@ -83,5 +89,5 @@ class TYPICALSHOOTER_API ULevelSpawnPointComponent : public ULevelTilePointCompo
 	GENERATED_BODY()
 
 protected:
-	virtual FColor GetArrowColor() const override { return FColor(255, 40, 40); }
+	virtual FColor GetArrowColor() const override;
 };

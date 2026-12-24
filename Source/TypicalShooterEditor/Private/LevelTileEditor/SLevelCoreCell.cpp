@@ -1,9 +1,13 @@
 #include "SLevelCoreCell.h"
 
-#include "Framework/Application/SlateApplication.h"
+#include "EditorLook/EditorLookSettings.h"
+#include "Hex/HexFaces.h"
 #include "LevelTileEditor/LevelCoreCellColors.h"
+#include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/AppStyle.h"
+#include "UI/Slate/SlatePolygon.h"
+#include "UI/Style/HudStyle.h"
 
 namespace SLevelCoreCellPrivate
 {
@@ -13,31 +17,12 @@ namespace SLevelCoreCellPrivate
 		const FVector2D Centre = Size * 0.5;
 		const double Radius = Size.Y * 0.5 - Inset;
 		TArray<FVector2D> Corners;
-		for (int32 Corner = 0; Corner < 6; ++Corner)
+		for (int32 Corner = 0; Corner < HexFaces::Num; ++Corner)
 		{
-			const double Angle = FMath::DegreesToRadians(-90.0 + 60.0 * Corner);
+			const double Angle = FMath::DegreesToRadians(HexFaces::StepDegrees * Corner - 180.0 / 2.0);
 			Corners.Add(Centre + FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Radius);
 		}
 		return Corners;
-	}
-
-	void PaintFill(const FGeometry& Geometry, FSlateWindowElementList& Out, const int32 Layer, const TArray<FVector2D>& Corners, const FLinearColor& Color)
-	{
-		const FSlateResourceHandle Handle = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*FAppStyle::GetBrush("WhiteBrush"));
-		const FSlateRenderTransform Transform = Geometry.GetAccumulatedRenderTransform();
-		TArray<FSlateVertex> Verts;
-		const FVector2D Centre = Geometry.GetLocalSize() * 0.5;
-		Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Transform, FVector2f(Centre), FVector2f(0.5f, 0.5f), Color.ToFColor(true)));
-		for (const FVector2D& Corner : Corners)
-		{
-			Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Transform, FVector2f(Corner), FVector2f(0.5f, 0.5f), Color.ToFColor(true)));
-		}
-		TArray<SlateIndex> Indices;
-		for (int32 Corner = 0; Corner < 6; ++Corner)
-		{
-			Indices.Append({0, static_cast<SlateIndex>(1 + Corner), static_cast<SlateIndex>(1 + (Corner + 1) % 6)});
-		}
-		FSlateDrawElement::MakeCustomVerts(Out, Layer, Handle, Verts, Indices, nullptr, 0, 0);
 	}
 }
 
@@ -50,51 +35,68 @@ void SLevelCoreCell::Construct(const FArguments& InArgs)
 	OnClicked = InArgs._OnClicked;
 }
 
+FVector2D SLevelCoreCell::ComputeDesiredSize(float) const
+{
+	const float HexSize = ULevelTileEditorSettings::Get().HexSize;
+	return FVector2D(UE_SQRT_3 * HexSize, 2.f * HexSize);
+}
+
 int32 SLevelCoreCell::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& CullingRect, FSlateWindowElementList& OutDrawElements,
 	int32 LayerId, const FWidgetStyle& WidgetStyle, bool bParentEnabled) const
 {
-	using namespace SLevelCoreCellPrivate;
-	const TArray<FVector2D> Corners = GetCorners(Geometry.GetLocalSize(), 1.5f);
+	const ULevelTileEditorSettings& Look = ULevelTileEditorSettings::Get();
+	const TArray<FVector2D> Corners = SLevelCoreCellPrivate::GetCorners(Geometry.GetLocalSize(), Look.CellInset);
 	const TOptional<ELevelTileCellRole> Current = Role.Get();
 	if (Current.IsSet())
 	{
-		PaintFill(Geometry, OutDrawElements, LayerId, Corners, LevelCoreCellColors::Get(*Current));
+		SlatePolygon::Fill(Corners, LevelCoreCellColors::Get(*Current), Geometry, OutDrawElements, LayerId);
 	}
 	TArray<FVector2D> Outline = Corners;
 	Outline.Add(Corners[0]);
-	const FLinearColor Line = IsHovered() ? FLinearColor::White : FLinearColor(0.2f, 0.2f, 0.2f);
-	FSlateDrawElement::MakeLines(OutDrawElements, LayerId + 1, Geometry.ToPaintGeometry(), Outline, ESlateDrawEffect::None, Line, true, IsHovered() ? 2.f : 1.f);
+	FSlateDrawElement::MakeLines(OutDrawElements, ++LayerId, Geometry.ToPaintGeometry(), Outline, ESlateDrawEffect::None,
+		IsHovered() ? FLinearColor::White : Look.CellLineColor, true, IsHovered() ? Look.HoveredCellLineWidth : 1.f);
+	return PaintMarks(Geometry, OutDrawElements, ++LayerId);
+}
+
+int32 SLevelCoreCell::PaintMarks(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const
+{
+	const ULevelTileEditorSettings& Look = ULevelTileEditorSettings::Get();
+	const FVector2D Size = Geometry.GetLocalSize();
 	if (Offset == FHhAxialCoord(0, 0))
 	{
 		// The anchor: the prefab's origin.
-		const FVector2D Dot(8.0, 8.0);
-		FSlateDrawElement::MakeBox(OutDrawElements, LayerId + 2, Geometry.ToPaintGeometry(Dot, FSlateLayoutTransform((Geometry.GetLocalSize() - Dot) * 0.5)),
-			FAppStyle::GetBrush("WhiteBrush"), ESlateDrawEffect::None, FLinearColor::Black);
+		const FVector2D Dot(Look.AnchorSize, Look.AnchorSize);
+		FSlateDrawElement::MakeBox(OutDrawElements, LayerId, Geometry.ToPaintGeometry(Dot, FSlateLayoutTransform((Size - Dot) * 0.5)),
+			HudStyle::WhiteBrush(), ESlateDrawEffect::None, FLinearColor::Black);
 	}
-	if (const int32 Slots = SlotCount.Get(); Slots > 0)
+	const int32 Slots = SlotCount.Get();
+	const FVector2D& Mark = Look.SlotMarkSize;
+	const FVector2D At((Size.X - Mark.X) * 0.5, Size.Y * Look.SlotMarkTop);
+	if (Slots > 0)
 	{
-		// Slots: a gold Mark with their count over the cell's top.
-		const FVector2D Mark(16.0, 14.0);
-		const FVector2D At((Geometry.GetLocalSize().X - Mark.X) * 0.5, Geometry.GetLocalSize().Y * 0.18);
-		FSlateDrawElement::MakeBox(OutDrawElements, LayerId + 2, Geometry.ToPaintGeometry(Mark, FSlateLayoutTransform(At)),
-			FAppStyle::GetBrush("WhiteBrush"), ESlateDrawEffect::None, FLinearColor(1.f, 0.8f, 0.1f));
-		FSlateDrawElement::MakeText(OutDrawElements, LayerId + 3, Geometry.ToPaintGeometry(Mark, FSlateLayoutTransform(At + FVector2D(4.0, -1.0))),
-			FText::AsNumber(Slots), FAppStyle::GetFontStyle("SmallFont"), ESlateDrawEffect::None, FLinearColor::Black);
+		FSlateDrawElement::MakeBox(OutDrawElements, LayerId, Geometry.ToPaintGeometry(Mark, FSlateLayoutTransform(At)),
+			HudStyle::WhiteBrush(), ESlateDrawEffect::None, Look.SlotMarkColor);
+	}
+	++LayerId;
+	if (Slots > 0)
+	{
+		FSlateDrawElement::MakeText(OutDrawElements, LayerId, Geometry.ToPaintGeometry(Mark, FSlateLayoutTransform(At + Look.SlotCountOffset)),
+			FText::AsNumber(Slots), FAppStyle::GetFontStyle(UEditorLookSettings::Get().SmallFont), ESlateDrawEffect::None, FLinearColor::Black);
 	}
 	for (const int32 Facing : PartFacings.Get())
 	{
 		// A part: an arrow from the centre to the face its +X points at (screen +X right, +Y down, as the grid).
-		const double Angle = FMath::DegreesToRadians(60.0 * Facing);
-		const FVector2D Centre = Geometry.GetLocalSize() * 0.5;
+		const double Angle = FMath::DegreesToRadians(HexFaces::StepDegrees * Facing);
+		const FVector2D Centre = Size * 0.5;
 		const FVector2D Dir(FMath::Cos(Angle), FMath::Sin(Angle));
-		const FVector2D Side(-Dir.Y, Dir.X);
-		const double Length = Geometry.GetLocalSize().Y * 0.36;
-		const FVector2D Tip = Centre + Dir * Length;
-		const TArray<FVector2D> Arrow = {Centre, Tip, Tip - Dir * 6.0 + Side * 4.0, Tip, Tip - Dir * 6.0 - Side * 4.0};
-		FSlateDrawElement::MakeLines(OutDrawElements, LayerId + 3, Geometry.ToPaintGeometry(), Arrow, ESlateDrawEffect::None,
-			FLinearColor(0.f, 0.9f, 1.f), true, 2.5f);
+		const FVector2D Side = FVector2D(-Dir.Y, Dir.X) * Look.ArrowHead.Y;
+		const FVector2D Tip = Centre + Dir * Size.Y * Look.ArrowLength;
+		const FVector2D Back = Tip - Dir * Look.ArrowHead.X;
+		const TArray<FVector2D> Arrow = {Centre, Tip, Back + Side, Tip, Back - Side};
+		FSlateDrawElement::MakeLines(OutDrawElements, LayerId, Geometry.ToPaintGeometry(), Arrow, ESlateDrawEffect::None,
+			Look.ArrowColor, true, Look.ArrowWidth);
 	}
-	return LayerId + 3;
+	return LayerId;
 }
 
 FReply SLevelCoreCell::OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event)

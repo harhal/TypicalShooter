@@ -1,5 +1,7 @@
 #include "LevelGen/Tiles/LevelSlotObject.h"
 
+#include "Content/ProblemText.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaShotTrigger.h"
@@ -70,27 +72,27 @@ TArray<FLevelTileIssue> LevelSlotObjects::CheckInWorld(UWorld& World, const ULev
 	UClass* Prefab = Object.Prefab.LoadSynchronous();
 	if (!Prefab)
 	{
-		return {{ELevelTileIssueSeverity::Error, Object.Prefab.IsNull() ? FString(TEXT("No prefab."))
-			: FString::Printf(TEXT("Prefab %s does not load."), *Object.Prefab.ToString())}};
+		return {{ELevelTileIssueSeverity::Error, Object.Prefab.IsNull() ? PROBLEM_TEXT(TEXT("No prefab."))
+			: PROBLEM_TEXT(TEXT("Prefab %s does not load."), *Object.Prefab.ToString())}};
 	}
 	const UClass* Required = GetPrefabClass(Object.Kind);
 	if (!Prefab->IsChildOf(Required))
 	{
-		return {{ELevelTileIssueSeverity::Error, FString::Printf(TEXT("The prefab must be an A%s (slot kind %s): this one is not used."),
+		return {{ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The prefab must be an A%s (slot kind %s): this one is not used."),
 			*Required->GetName(), *GetKindName(Object.Kind))}};
 	}
 	const FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
 	if (!Measure.Bounds.IsValid)
 	{
-		return {{ELevelTileIssueSeverity::Error, TEXT("The prefab has no visible geometry.")}};
+		return {{ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The prefab has no visible geometry."))}};
 	}
 	// Round its slot; a mechanism stands on the floor, up to a layer high.
-	const double Half = Geometry.TileSize / 4.0;
+	const double Half = Geometry.TileSize * ULevelGenSettings::Get().SlotSpaceShare / 2.0;
 	const FBox Space = Object.Kind == ELevelSlotKind::Mechanism ? FBox(FVector(-Half, -Half, -Half), FVector(Half, Half, Geometry.LayerHeight))
 		: FBox(FVector(-Half), FVector(Half));
 	if (!Space.IsInside(Measure.Bounds))
 	{
-		return {{ELevelTileIssueSeverity::Error, FString::Printf(TEXT("Geometry %s - %s is out of the slot's space %s - %s."),
+		return {{ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("Geometry %s - %s is out of the slot's space %s - %s."),
 			*Measure.Bounds.Min.ToCompactString(), *Measure.Bounds.Max.ToCompactString(), *Space.Min.ToCompactString(), *Space.Max.ToCompactString())}};
 	}
 	return {};

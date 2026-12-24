@@ -10,11 +10,11 @@
 #include "TypicalShooter.h"
 #include "TypicalShooterPlayerController.h"
 #include "UI/Slate/PauseMenuPanel.h"
+#include "GameLoop/GameLoopSettings.h"
 
 namespace PauseMenuComponentPrivate
 {
 	/** Above the HUD and the inventory screen, below the run's end screen and the key bindings screen. */
-	constexpr int32 ZOrder = 40;
 }
 
 UPauseMenuComponent::UPauseMenuComponent()
@@ -190,7 +190,7 @@ void UPauseMenuComponent::ShowWidget()
 			}
 		});
 	Widget->SetState(State);
-	Viewport->AddViewportWidgetForPlayer(LocalPlayer, Widget.ToSharedRef(), PauseMenuComponentPrivate::ZOrder);
+	Viewport->AddViewportWidgetForPlayer(LocalPlayer, Widget.ToSharedRef(), GetDefault<UGameLoopSettings>()->DialogLayer);
 }
 
 void UPauseMenuComponent::HideWidget()
@@ -207,7 +207,7 @@ void UPauseMenuComponent::HideWidget()
 
 void UPauseMenuComponent::SetMenuInput(const bool bEnabled)
 {
-	ModalScreenInput::Set(Cast<APlayerController>(GetOwner()), DialogIMC, DialogIMCPriority, bEnabled);
+	ModalScreenInput::Set(Cast<APlayerController>(GetOwner()), DialogIMC, GetDefault<UGameLoopSettings>()->DialogContextPriority, bEnabled);
 }
 
 void UPauseMenuComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)

@@ -33,9 +33,6 @@ struct TYPICALSHOOTER_API FLevelRewardSettings
 
 namespace LevelRewards
 {
-	/** The grey default of the container classes below. */
-	TYPICALSHOOTER_API TSoftClassPtr<AItemsContainer> GetDefaultContainerClass();
-
 	/** Server: the reward's container; nullptr without a class. */
 	TYPICALSHOOTER_API AItemsContainer* SpawnContainer(AActor& Owner, const TSoftClassPtr<AItemsContainer>& Class, const FTransform& Transform,
 		const FLevelRewardSettings& Settings);

@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelGen/States/LevelStateSettings.h"
 #include "ShootingTestFixture.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
@@ -44,8 +45,8 @@ bool FArenaPuzzlesLampStatesTest::RunTest(const FString& Parameters)
 
 	TestTrue(TEXT("Blinks faster as the time runs out"),
 		ArenaPuzzleLamps::GetBlinkInterval(1.f, 10.f) < ArenaPuzzleLamps::GetBlinkInterval(9.f, 10.f));
-	TestEqual(TEXT("Slowest with the whole time left"), ArenaPuzzleLamps::GetBlinkInterval(10.f, 10.f), ArenaPuzzleLamps::SlowInterval);
-	TestEqual(TEXT("Fastest with no time left"), ArenaPuzzleLamps::GetBlinkInterval(0.f, 10.f), ArenaPuzzleLamps::FastInterval);
+	TestEqual(TEXT("Slowest with the whole time left"), ArenaPuzzleLamps::GetBlinkInterval(10.f, 10.f), ULevelStateSettings::Get().PuzzleSlowBlink);
+	TestEqual(TEXT("Fastest with no time left"), ArenaPuzzleLamps::GetBlinkInterval(0.f, 10.f), ULevelStateSettings::Get().PuzzleFastBlink);
 
 	TestTrue(TEXT("On: lit"), ArenaPuzzleLamps::IsLit(L::On, 0.5f, 0.3f));
 	TestFalse(TEXT("Off: dark"), ArenaPuzzleLamps::IsLit(L::Off, 0.5f, 0.1f));

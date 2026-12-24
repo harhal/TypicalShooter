@@ -24,8 +24,8 @@ struct FBalanceShotsToKill
 	int32 WithoutCrits = 0;
 	/** Over many kills with rolled crits. */
 	float Average = 0.f;
-	/** 9 kills of 10 take at most this many shots. */
-	int32 Worst10Percent = 0;
+	/** All but the unluckiest kills (TailShare of UBalanceLabSettings) take at most this many shots. */
+	int32 WorstTail = 0;
 };
 
 /** Seconds from the first shot to the killing one, every shot hitting. */
@@ -33,8 +33,8 @@ struct FBalanceTimeToKill
 {
 	float WithoutCrits = 0.f;
 	float Average = 0.f;
-	/** 9 kills of 10 take at most this long. */
-	float Worst10Percent = 0.f;
+	/** All but the unluckiest ones take at most this long. */
+	float WorstTail = 0.f;
 	/** Spent per kill on average: magazines, and charges of all sources feeding the weapon. */
 	float Magazines = 0.f;
 	float SourceCharges = 0.f;

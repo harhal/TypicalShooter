@@ -52,7 +52,7 @@ void AEnemyAIController::UpdateCoverPose(const FEnemyStandSettings& Settings)
 	}
 	// Full cover: step out to the peek point and back behind the edge.
 	const FVector Goal = Peek != INDEX_NONE ? CoverSpot.PeekPoints[Peek] : CoverSpot.Location;
-	const bool bThere = FVector::Dist2D(Enemy->GetActorLocation(), Goal) <= GetMoveAcceptanceRadius(Settings) + 20.f;
+	const bool bThere = FVector::Dist2D(Enemy->GetActorLocation(), Goal) <= GetMoveAcceptanceRadius(Settings) + GetDefault<UEnemyCoordinationSettings>()->Placement.ArrivalTolerance;
 	if (!bThere && (GetMoveStatus() != EPathFollowingStatus::Moving || !MoveGoal.Equals(Goal, 1.f)))
 	{
 		MoveGoal = Goal;

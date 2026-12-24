@@ -5,6 +5,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "LevelGen/LevelExit.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelRoomShafts.h"
 #include "LevelGen/Tiles/LevelTile.h"
@@ -53,8 +54,6 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 			continue;
 		}
 		ALevelElevatorCab* Cab = GetWorld()->SpawnActorDeferred<ALevelElevatorCab>(Class, Transform, this);
-		Cab->TileSize = Geometry.TileSize;
-		Cab->LayerHeight = Geometry.LayerHeight;
 		Cab->DoorFace = LevelRoomsBuilderShafts::GetDoorFace(Layout, Shaft);
 		Cab->FinishSpawning(Transform);
 		if (Shaft == Layout.Entrance)
@@ -106,7 +105,7 @@ void ALevelRoomsBuilder::TryDepartPendingExit()
 		{
 			Exit->SetWaiting(true);
 		}
-		GetWorldTimerManager().SetTimer(DepartureTimer, this, &ALevelRoomsBuilder::TryDepartPendingExit, DepartureCheckInterval);
+		GetWorldTimerManager().SetTimer(DepartureTimer, this, &ALevelRoomsBuilder::TryDepartPendingExit, ULevelGenSettings::Get().PlayerCheckInterval);
 		return;
 	}
 	if (IsValid(Exit))
@@ -117,7 +116,7 @@ void ALevelRoomsBuilder::TryDepartPendingExit()
 	const float RideTime = DepartExitCab(PendingExit);
 	if (RideTime > 0.f)
 	{
-		GetWorldTimerManager().SetTimer(DepartureTimer, this, &ALevelRoomsBuilder::TravelThroughPendingExit, RideTime * RebuildRideShare);
+		GetWorldTimerManager().SetTimer(DepartureTimer, this, &ALevelRoomsBuilder::TravelThroughPendingExit, RideTime * ULevelGenSettings::Get().RebuildRideShare);
 		return;
 	}
 	// Not inside the exit's own broadcast: the rebuild destroys the exit.

@@ -7,23 +7,20 @@
 #include "Engine/StaticMesh.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelTheme.h"
+#include "LevelGen/LevelThemeSettings.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace LevelRoomsBuilderSky
 {
-	const TCHAR* SphereMesh = TEXT("/Engine/EngineSky/SM_SkySphere.SM_SkySphere");
-	/** The engine sphere is ~1600 cm across: scaled far beyond the level. */
-	constexpr float SphereScale = 400.f;
-
 	UStaticMeshComponent* MakeSphere(AActor& Owner)
 	{
-		UStaticMeshComponent* Sphere = NewObject<UStaticMeshComponent>(&Owner, TEXT("SkySphere"), RF_Transient);
-		Sphere->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, SphereMesh));
+		UStaticMeshComponent* Sphere = NewObject<UStaticMeshComponent>(&Owner, NAME_None, RF_Transient);
+		Sphere->SetStaticMesh(ULevelThemeSettings::Get().SkyMesh.LoadSynchronous());
 		Sphere->SetMobility(EComponentMobility::Movable);
 		Sphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Sphere->SetCastShadow(false);
 		Sphere->SetAbsolute(true, true, true);
-		Sphere->SetWorldScale3D(FVector(SphereScale));
+		Sphere->SetWorldScale3D(FVector(ULevelThemeSettings::Get().SkyScale));
 		Sphere->SetupAttachment(Owner.GetRootComponent());
 		Sphere->RegisterComponent();
 		return Sphere;
@@ -33,11 +30,11 @@ namespace LevelRoomsBuilderSky
 	{
 		if (Settings.bZenithColor)
 		{
-			Sky.SetVectorParameterValue(LevelThemeSky::ZenithColorName, Settings.ZenithColor);
+			Sky.SetVectorParameterValue(ULevelThemeSettings::Get().ZenithParameter, Settings.ZenithColor);
 		}
 		if (Settings.bHorizonColor)
 		{
-			Sky.SetVectorParameterValue(LevelThemeSky::HorizonColorName, Settings.HorizonColor);
+			Sky.SetVectorParameterValue(ULevelThemeSettings::Get().HorizonParameter, Settings.HorizonColor);
 		}
 	}
 }

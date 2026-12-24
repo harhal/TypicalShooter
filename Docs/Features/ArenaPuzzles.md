@@ -119,8 +119,8 @@
   `FArenaPuzzleSpec` {вид, число триггеров, `TimeLimit` = число × `TimePerTrigger` у видов на время, продолжение}. Шансы
   (`FArenaPuzzleChances`: веса видов, `WaveChance`, `BossChance`) — свои у улучшенной награды, комнаты с наградой и лифта;
   лифту босс не выпадает. Из потока всегда берётся ровно три числа, чтобы остальные броски уровня не сдвигались.
-- **Настройки** — `FLevelRoomsParams::Puzzles` (`FArenaPuzzleRollParams`); значения по умолчанию в его конструкторе:
-  простые чаще, волна 0.3, босс 0.1 / 0.15.
+- **Настройки** — `FLevelRoomsParams::Puzzles` (`FArenaPuzzleRollParams`); значения — в профиле уровня
+  (`DA_Layout_*`, `Rooms.Puzzles`): простые чаще, волна 0.3, босс 0.1 / 0.15; в коде умолчаний нет.
 - **Генерация** (`LevelRoomRewards.cpp`): `PlaceArenaRewards` бросает для каждой арены три головоломки (всегда, ради
   стабильного потока) и отдаёт каждой выпавшей бонусной награде свою: `FLevelRoomLayout::Puzzles` (`FLevelArenaPuzzle`:
   арена, индекс награды, `Spec`, слоты). Редкость награды = базовая + усилие головоломки (потом её пересчитывает
@@ -143,19 +143,15 @@
   `StartFightWithAll` с одним боссом (`GetFightWaves`), он появляется в кабине → пока босс жив, выход запечатан (кабина не уезжает),
   дверь удерживается открытой → босс побеждён (`GetBossPower`): тайл выхода выдаёт награду и «Готов»; выход использован → кабина уезжает,
   затем следующий уровень.
-- **Триггеры** (`ArenaPuzzleTrigger.h`, `ArenaShotTrigger.h`, `ArenaButtonTrigger.h`): `AArenaPuzzleTrigger` — корень
-  `Root` на полу места у стены и куб `Body` на нём (`SetBodySize`: мишень — щит 10×60×90, объект — ящик 60³, кнопка —
-  пульт 40×50×100), засчитан = питает (`ULevelStateComponent::IsPowering`, реплицируется; вид: `IdleMaterial` / `CountedMaterial`; несработавший окрашен цветами
-  темы арены — `SetTint` до `FinishSpawning`, цвета реплицируются, на клиенте тот же вид; MID пересоздаётся при сбросе), засчитывается только в «Готова»
-  (до зачистки ждёт питания, в бою запечатан), `ResetTrigger`. `AArenaShotTrigger` получает урон
-  через `USimpleDamageReceiverComponent` (`Restore()` — новый): исчерпал прочность в «Готова» — засчитан, иначе —
-  прочность сразу восстанавливается. `AArenaTargetTrigger` — прочность 0.01 (любое попадание), `AArenaDestructibleTrigger`
-  — 150, засчитанный скрыт и без коллизии. `AArenaButtonTrigger` — `IPlayerInteractive` (E / X, имя «Button · pressed»),
-  сфера взаимодействия на канале PlayerInteraction. Механизм — существующий `ALevelMechanism`.
-- **Контент** (`Puzzles/ApplyArenaPuzzlesContent.cpp`, `-run=ApplyLevelGenContent` вместе с контентом забега):
-  `BP_PuzzleTrigger_Target` / `_Destructible` / `_Button` (материал декора стилей `MI_LevelTheme_Accent`, засчитанный —
-  `MI_LevelTheme_Lit`, золотое свечение); набор стиля держит их в `SlotObjects`. Сборщик окрашивает триггер темой
-  арены (биом + стиль), как декор.
+- **Триггеры** (`ArenaPuzzleTrigger.h`, `ArenaShotTrigger.h`, `ArenaButtonTrigger.h`): C++ держит правила. Засчитан = питает
+  (`ULevelStateComponent::IsPowering`, реплицируется), засчитывается только в «Готова» (до зачистки ждёт питания, в бою
+  запечатан), `ResetTrigger` возвращает в начало. Действие игрока вызывает `OnUsed`: у кнопки это E / X
+  (`IPlayerInteractive`), у мишени и разрушаемого — исчерпанная прочность (`USimpleDamageReceiverComponent`); если триггер
+  после этого не засчитан, прочность сразу восстанавливается. Цвета темы арены (`SetTint`) и вид разрушаемого
+  (`SetVariant`) реплицируются. Механизм — `ALevelMechanism`.
+- **Вид и поведение триггера** — в блюпринтах `BP_PuzzleTrigger_Target` / `_Destructible` / `_Button`, у каждого стиля свои
+  наследники. Устройство, API и что где менять — [NoConstantsInCode](NoConstantsInCode.md), «Триггеры и механизм». Набор стиля держит
+  их в `SlotObjects`.
 - **Нет слотов** ([LevelGenerationRules](LevelGenerationRules.md) A8): головоломка комнаты с наградой, не нашедшая ни
   одного места под триггер, не создаётся — стена комнаты становится разрушаемой (`ALevelDoor::MakeDestructible`).
 - **Головоломка** (`ArenaPuzzleActor.h`, `AArenaPuzzle`, сервер): `Spec`, `Arena`, `Triggers` или `Mechanisms`,
@@ -223,4 +219,4 @@ _Пока не реализовано._
 - [x] Комната внизу бонусного лифта не нужна: босс приезжает в кабине (LevelGenerationRules A3a).
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-23_

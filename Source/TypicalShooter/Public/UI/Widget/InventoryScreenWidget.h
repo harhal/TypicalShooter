@@ -31,7 +31,7 @@ public:
 
 	/** Rings shown before the pawn's inventory tells its own number. */
 	UPROPERTY(EditAnywhere, Category = "InventoryScreen")
-	int32 PreviewGridRadius = 5;
+	int32 PreviewGridRadius = 1;
 
 	const UInventoryGridWidget* GetPlayerGrid() const { return PlayerGrid; }
 	const UInventoryGridWidget* GetContainerGrid() const { return ContainerGrid; }

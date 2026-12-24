@@ -39,7 +39,7 @@ public:
 
 	/** Socket of the character's meshes the held weapon is attached to. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon")
-	FName HeldWeaponSocket = TEXT("HandGrip_R");
+	FName HeldWeaponSocket;
 
 	/** Montage of Action for View, or null when the set has none. */
 	UAnimMontage* FindMontage(FGameplayTag Action, ECharacterView View) const;

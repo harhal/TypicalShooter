@@ -1,18 +1,15 @@
 #include "LevelGen/Rooms/LevelRoomCoverArrangement.h"
 
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelCoverArrangementImpl
 {
-	constexpr int32 FaceCount = 6;
-	/** |cos| between a slab's across direction and the way to the middle that counts as facing it. */
-	constexpr double FacingCos = 0.75;
-
 	FVector2D FaceDirection(const int32 Face)
 	{
-		const double Yaw = FMath::DegreesToRadians(60.0 * Face);
+		const double Yaw = FMath::DegreesToRadians(HexFaces::StepDegrees * Face);
 		return FVector2D(FMath::Cos(Yaw), FMath::Sin(Yaw));
 	}
 
@@ -22,7 +19,7 @@ namespace LevelCoverArrangementImpl
 		TSet<FLevelCell> Next;
 		for (const FLevelCell& Cell : LevelRooms::GetCoverCells(Spot))
 		{
-			for (int32 Face = 0; Face < FaceCount; ++Face)
+			for (int32 Face = 0; Face < HexFaces::Num; ++Face)
 			{
 				Next.Add(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face)));
 			}
@@ -36,7 +33,7 @@ namespace LevelCoverArrangementImpl
 	/** All six neighbours of Cell are cells of the arena: away from its walls. */
 	bool IsInner(const FLevelCoverArenaFrame& Frame, const FLevelCell& Cell)
 	{
-		for (int32 Face = 0; Face < FaceCount; ++Face)
+		for (int32 Face = 0; Face < HexFaces::Num; ++Face)
 		{
 			if (!Frame.Positions.Contains(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face))))
 			{
@@ -50,7 +47,7 @@ namespace LevelCoverArrangementImpl
 	bool GetToMiddle(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Spot, FVector2D& OutToMiddle)
 	{
 		const FVector2D* Centre = Frame.Positions.Find(Spot.Cell);
-		if (!Centre || (Frame.Middle - *Centre).Size() <= 0.1)
+		if (!Centre || (Frame.Middle - *Centre).Size() <= ULevelGenSettings::Get().CoverMiddleTolerance)
 		{
 			return false;
 		}
@@ -62,9 +59,8 @@ namespace LevelCoverArrangementImpl
 	bool IsFacingMiddle(const FLevelCoverArenaFrame& Frame, const FLevelCoverSpot& Slab)
 	{
 		FVector2D ToMiddle;
-		// Across the slab: face Dir + 2, square to corner Dir.
 		return GetToMiddle(Frame, Slab, ToMiddle)
-			&& FMath::Abs(FVector2D::DotProduct(FaceDirection(static_cast<int32>(Slab.Dir) + 2), ToMiddle)) >= FacingCos;
+			&& FMath::Abs(FVector2D::DotProduct(FaceDirection(static_cast<int32>(LevelRooms::GetSlabFace(Slab))), ToMiddle)) >= ULevelGenSettings::Get().CoverFacingCos;
 	}
 
 	/** The corner's point turned to the arena's middle, its inside away from it: it covers its inside from the middle (R7). */
@@ -72,7 +68,7 @@ namespace LevelCoverArrangementImpl
 	{
 		FVector2D ToMiddle;
 		return GetToMiddle(Frame, Corner, ToMiddle)
-			&& FVector2D::DotProduct(-LevelCorridorOutline::GetCorner(static_cast<int32>(Corner.Dir)).GetSafeNormal(), ToMiddle) >= FacingCos;
+			&& FVector2D::DotProduct(-LevelCorridorOutline::GetCorner(static_cast<int32>(Corner.Dir)).GetSafeNormal(), ToMiddle) >= ULevelGenSettings::Get().CoverFacingCos;
 	}
 
 	TSet<FLevelCell> FindEntrance(const FLevelRoomLayout& Layout, const int32 Arena)
@@ -91,7 +87,7 @@ namespace LevelCoverArrangementImpl
 		TSet<FLevelCell> Entrance;
 		for (const FLevelCell& Cell : DoorCells)
 		{
-			for (int32 Face = 0; Face < FaceCount; ++Face)
+			for (int32 Face = 0; Face < HexFaces::Num; ++Face)
 			{
 				const FLevelCell Next = LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face));
 				if (Layout.GetBlockAt(Next) == Arena && !DoorCells.Contains(Next))
@@ -121,7 +117,7 @@ namespace LevelCoverArrangement
 		{
 			const FLevelCell Cell = Open.Pop();
 			const FVector2D Position = Frame.Positions[Cell];
-			for (int32 Face = 0; Face < LevelCoverArrangementImpl::FaceCount; ++Face)
+			for (int32 Face = 0; Face < HexFaces::Num; ++Face)
 			{
 				const FLevelCell Next = LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Face));
 				if (Layout.GetBlockAt(Next) == Arena && !Frame.Positions.Contains(Next))

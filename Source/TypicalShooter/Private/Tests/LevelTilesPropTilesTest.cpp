@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelParamsTestDefaults.h"
 #include "LevelTileTestActors.h"
 #include "PuzzleSlotsTestDecor.h"
 #include "RunBuildTestFixture.h"
@@ -29,7 +30,7 @@ namespace LevelTilesPropTilesTest
 
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome& Biome, const int32 Seed)
 	{
-		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
+		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = &Biome;
 		Builder->Seed = Seed;
 		Builder->Rooms.BypassCount = 2;

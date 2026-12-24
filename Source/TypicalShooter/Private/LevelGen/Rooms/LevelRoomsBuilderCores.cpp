@@ -33,7 +33,7 @@ void ALevelRoomsBuilder::PlaceCores()
 	TArray<const ULevelCoreTile*> Found;
 	const TArray<TArray<FLevelCoreCandidate>> Candidates = LevelRoomCores::GatherCandidates(Layout, GetBlockTileSets(), Found);
 	Cores = TArray<TObjectPtr<const ULevelCoreTile>>(Found);
-	const int32 CoreSeed = LevelSeeds::Salt(Layout.Seed, TEXT("LevelRoomCores"));
+	const int32 CoreSeed = LevelSeeds::Salt(Layout.Seed, ELevelSeedStream::LevelRoomCores);
 	CorePlacements = LevelRoomCores::Place(Layout, Found, Candidates, Rooms.Cores, CoreSeed);
 	for (const FLevelCorePlacement& Placement : CorePlacements)
 	{

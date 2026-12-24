@@ -14,6 +14,7 @@
 #include "Movement/TSCharacterMovementComponent.h"
 #include "Tests/ShootingTestFixture.h"
 #include "TypicalShooterCharacter.h"
+#include "Tests/TestEnemies.h"
 
 namespace LocomotionMovementTest
 {
@@ -52,8 +53,6 @@ bool FLocomotionStateModifiersTest::RunTest(const FString& Parameters)
 	Movement->SetStateActive(Sprinting, true);
 	TestEqual(TEXT("A state without modifiers changes nothing"), Movement->GetMaxSpeed(), 600.f);
 
-	TestTrue(TEXT("Sprinting has default modifiers"),
-		GetDefault<UTSCharacterMovementComponent>()->StateModifiers.Contains(MovementTags::Movement_State_Sprinting));
 	return true;
 }
 
@@ -82,7 +81,7 @@ bool FLocomotionOnCharactersTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Player uses the locomotion movement component"),
 		Cast<UTSCharacterMovementComponent>(GetDefault<ATypicalShooterCharacter>()->GetCharacterMovement()) != nullptr);
 	TestTrue(TEXT("Enemies use the locomotion movement component"),
-		Cast<UTSCharacterMovementComponent>(GetDefault<AEnemyCharacter>()->GetCharacterMovement()) != nullptr);
+		Cast<UTSCharacterMovementComponent>(GetDefault<ATestEnemy>()->GetCharacterMovement()) != nullptr);
 	return true;
 }
 

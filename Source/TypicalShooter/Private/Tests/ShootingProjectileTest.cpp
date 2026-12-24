@@ -9,12 +9,13 @@
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/TargetDummy.h"
 #include "Tests/ShootingTestFixture.h"
+#include "Tests/TestShooting.h"
 
 namespace ShootingProjectileTest
 {
 	FProjectileShotParams MakeParams(const float Physical, const float DamageLoss)
 	{
-		FProjectileShotParams Params;
+		FProjectileShotParams Params = TestShooting::ShotParams();
 		Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Physical);
 		Params.Speed = 5000.f;
 		Params.DamageLossPerHit = DamageLoss;
@@ -23,7 +24,7 @@ namespace ShootingProjectileTest
 
 	ATargetDummy* SpawnDummy(const ShootingTest::FWorldFixture& F, const float X)
 	{
-		return F.World->SpawnActor<ATargetDummy>(FVector(X, 0.f, 0.f), FRotator::ZeroRotator);
+		return F.World->SpawnActor<ATestDummy>(FVector(X, 0.f, 0.f), FRotator::ZeroRotator);
 	}
 
 	/** Static blocking wall without a damage receiver, across the X axis. */
@@ -42,7 +43,7 @@ namespace ShootingProjectileTest
 	/** Projectile at the origin flying along +X. */
 	AShotProjectile* Fire(const ShootingTest::FWorldFixture& F, const FProjectileShotParams& Params, AActor* Owner = nullptr)
 	{
-		return AShotProjectile::SpawnShot(F.World, AShotProjectile::StaticClass(), FTransform::Identity, Params, Owner);
+		return AShotProjectile::SpawnShot(F.World, ATestShotProjectile::StaticClass(), FTransform::Identity, Params, Owner);
 	}
 
 	float Lost(const ATargetDummy* Dummy)

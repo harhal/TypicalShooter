@@ -5,10 +5,10 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "Shooting/DefaultAttackSetup.h"
 #include "Shooting/ShootingTags.h"
 #include "Stats/CharacterStats.h"
 #include "Tests/PowerGridTestFixture.h"
+#include "Tests/TestShooting.h"
 
 namespace ShootingCritTest
 {
@@ -20,7 +20,7 @@ namespace ShootingCritTest
 			Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Character));
 			FInventoryItemManifest Shotgun = PowerGridTest::Manifest(EPowerItemType::Receiver,
 				{ { EAttackAttribute::DamagePhysical, 10.f }, { EAttackAttribute::BurstInterval, 0.1f } });
-			Shotgun.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver.Ability = UShotgunAttackAbility::StaticClass();
+			Shotgun.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver.Ability = UTestShotgunAbility::StaticClass();
 			Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
 			Inventory->AddItem(Shotgun, ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
 		}

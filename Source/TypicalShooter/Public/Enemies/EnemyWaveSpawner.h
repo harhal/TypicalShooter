@@ -48,11 +48,11 @@ public:
 	TArray<FEnemyWave> Waves;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Waves", meta = (ClampMin = 0))
-	float FirstWaveDelay = 2.f;
+	float FirstWaveDelay = 0.f;
 
 	/** Pause between the death of the last enemy of a wave and the next wave. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Waves", meta = (ClampMin = 0))
-	float WaveDelay = 3.f;
+	float WaveDelay = 0.f;
 
 	/** false: after the last wave died the spawner is cleared (OnAllWavesCleared) instead of starting over. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Waves")
@@ -68,7 +68,7 @@ public:
 
 	/** Random spread around a spawn location (or the spawner). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn", meta = (ClampMin = 0))
-	float SpawnRadius = 500.f;
+	float SpawnRadius = 0.f;
 
 	/** Level of the spawned enemies (AEnemyCharacter::SetEnemyLevel, Run R8). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Spawn", meta = (ClampMin = 1, ClampMax = 100))
@@ -122,7 +122,6 @@ private:
 	/** No level geometry at Location, nor (bAvoidPawns) another pawn. */
 	bool HasRoomFor(const UCapsuleComponent& Capsule, const FVector& Location, bool bAvoidPawns) const;
 
-	static constexpr int32 MaxSpawnTries = 30;
 	void OnEnemyGone(AEnemyCharacter* Enemy);
 
 	/** An enemy destroyed without dying (level unload, editor) also leaves the wave. */
