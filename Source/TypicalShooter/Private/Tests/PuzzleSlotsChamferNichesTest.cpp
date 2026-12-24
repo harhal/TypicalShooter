@@ -87,7 +87,7 @@ bool FPuzzleSlotsChamferNicheShapeTest::RunTest(const FString& Parameters)
 		for (const FLevelChamfer& Chamfer : LevelCorridorOutline::GetChamfers(Mask))
 		{
 			const FString What = FString::Printf(TEXT("Mask %d, %.2f long"), Mask, (Chamfer.End - Chamfer.Start).Size());
-			const FTransform Transform = Geometry.GetChamferTransform(FLevelCell(0, 0, 0), Chamfer, 1);
+			const FTransform Transform = Geometry.GetChamferTransform(FLevelCell(0, 0, 0), Chamfer, 0);
 			ALevelChamferNiche* Niche = Fixture.World->SpawnActor<ALevelChamferNiche>(ChamferTestContent::GetNiche(), Transform);
 			if (!TestTrue(What + TEXT(": has its niche"), Niche && Niche->HasNiche()))
 			{
@@ -125,13 +125,21 @@ bool FPuzzleSlotsChamferNichePlainTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const FLevelChamfer Chamfer = LevelCorridorOutline::GetChamfers((1 << 0) | (1 << 3))[0];
-	const FTransform Tall = Geometry.GetChamferTransform(FLevelCell(0, 0, 0), Chamfer, 2);
-	const FTransform Short(Tall.GetRotation(), Tall.GetLocation(), FVector::OneVector);
-	for (const FTransform& Transform : {Tall, Short})
+	const FTransform Base = Geometry.GetChamferTransform(FLevelCell(0, 0, 0), Chamfer, 0);
+	// A layer of a stack of two (a chamfer over a ramp) has no niche: its context says how tall the stack is (ChamferKinds R8).
+	for (const int32 StackLayers : {2, 3})
 	{
-		const FString What = Transform.GetScale3D().ToCompactString();
-		const ALevelChamferNiche* Niche = Fixture.World->SpawnActor<ALevelChamferNiche>(ChamferTestContent::GetNiche(), Transform);
-		if (!TestTrue(What + TEXT(": a plain wall"), Niche && !Niche->HasNiche()))
+		const FString What = FString::Printf(TEXT("A stack of %d"), StackLayers);
+		const FTransform Transform = Base;
+		ALevelChamferNiche* Niche = Fixture.World->SpawnActor<ALevelChamferNiche>(ChamferTestContent::GetNiche(), Transform);
+		if (!TestTrue(What + TEXT(": a niche while alone"), Niche && Niche->HasNiche()))
+		{
+			return false;
+		}
+		FLevelTilePrefabContext Context;
+		Context.StackLayers = StackLayers;
+		Niche->SetTileContext(Context);
+		if (!TestTrue(What + TEXT(": a plain wall"), !Niche->HasNiche()))
 		{
 			return false;
 		}
@@ -140,7 +148,7 @@ bool FPuzzleSlotsChamferNichePlainTest::RunTest(const FString& Parameters)
 		const FVector Middle = Transform.GetLocation() + FVector(0.0, 0.0, 120.0);
 		FHitResult Hit;
 		TestTrue(What + TEXT(": closed in the middle"), Fixture.World->LineTraceSingleByChannel(Hit, Middle + Forward * 150.0, Middle, ECC_Visibility));
-		Fixture.World->DestroyActor(const_cast<ALevelChamferNiche*>(Niche));
+		Fixture.World->DestroyActor(Niche);
 	}
 	return true;
 }

@@ -57,6 +57,10 @@ struct TYPICALSHOOTER_API FLevelTilePrefabContext
 	UPROPERTY(BlueprintReadOnly, Category = "Tile")
 	FIntVector Cell = FIntVector::ZeroValue;
 
+	/** Layers of the stack of prefabs this one is a part of (a chamfer is one prefab per layer). */
+	UPROPERTY(BlueprintReadOnly, Category = "Tile", meta = (ClampMin = "1"))
+	int32 StackLayers = 1;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Tile")
 	TArray<FLevelTileNeighborContext> Neighbors;
 

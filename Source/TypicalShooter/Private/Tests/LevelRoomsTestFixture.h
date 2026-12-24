@@ -7,6 +7,7 @@
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomGraph.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelRoomZones.h"
 #include "LevelParamsTestDefaults.h"
@@ -93,6 +94,17 @@ namespace LevelRoomsTest
 		LevelRooms::BuildWorkingLevel(Layout, Params, Random);
 		LevelRooms::Complicate(Layout, Params, Random);
 		return true;
+	}
+
+	/** Prefabs the builder puts for Pieces: one each, a stack of Layers for a chamfer (ChamferKinds R4). */
+	inline int32 CountPrefabs(const TArray<FLevelRoomPiece>& Pieces)
+	{
+		int32 Count = 0;
+		for (const FLevelRoomPiece& Piece : Pieces)
+		{
+			Count += Piece.Kind == ELevelRoomPieceKind::Chamfer ? Piece.Layers : 1;
+		}
+		return Count;
 	}
 
 	inline int32 CountKind(const FLevelRoomLayout& Layout, const ELevelRoomKind Kind)

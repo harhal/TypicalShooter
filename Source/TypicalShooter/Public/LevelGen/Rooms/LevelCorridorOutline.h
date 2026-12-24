@@ -27,6 +27,9 @@ struct TYPICALSHOOTER_API FLevelChamfer
 
 namespace LevelCorridorOutline
 {
+	/** The length of a chamfer of Kind with the hex circumradius = 1: all of the kind are as long (ChamferKinds R1). */
+	TYPICALSHOOTER_API double GetLength(ELevelChamferKind Kind);
+
 	/** Hex corner Index (circumradius 1) at yaw 60 * Index + 30: face F lies between corners F - 1 and F. */
 	TYPICALSHOOTER_API FVector2D GetCorner(int32 Index);
 

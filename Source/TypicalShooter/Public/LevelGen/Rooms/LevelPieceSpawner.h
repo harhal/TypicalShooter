@@ -39,7 +39,7 @@ public:
 
 	/** Every piece; a piece's tile from Seed and its index. */
 	void SpawnAll(const TArray<FLevelRoomPiece>& Pieces, int32 Seed);
-	/** One piece with its tile picked from PieceSeed, themed. */
+	/** One piece with its tile picked from PieceSeed, themed; a chamfer of N layers is N prefabs, the lowest is returned. */
 	AActor* SpawnPiece(const FLevelRoomPiece& Piece, int32 PieceSeed);
 	AActor* Spawn(const TSoftClassPtr<AActor>& Prefab, const FTransform& Transform);
 	/** Actors spawned so far. */
@@ -63,6 +63,8 @@ public:
 
 private:
 	const ULevelRoomStyle* GetPieceStyle(const FLevelRoomPiece& Piece) const;
+	/** Spawns Prefab for Piece at Transform and gives it its context and look; Layer is the layer of a chamfer's stack. */
+	AActor* SpawnTile(const TSoftClassPtr<AActor>& Prefab, const FLevelRoomPiece& Piece, const FTransform& Transform, int32 Layer);
 
 	UWorld& World;
 	FLevelRoomGeometry Geometry;

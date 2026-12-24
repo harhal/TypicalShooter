@@ -28,8 +28,16 @@ ALevelChamferNiche::ALevelChamferNiche()
 void ALevelChamferNiche::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
-	// The builder stretches the actor to the chamfer's length and layers; the niche is not.
-	Niche->SetRelativeScale3D(FTransform::GetSafeScaleReciprocal(GetActorScale3D()));
+	ShowNicheOrWall();
+}
+
+void ALevelChamferNiche::HandleTileContext()
+{
+	ShowNicheOrWall();
+}
+
+void ALevelChamferNiche::ShowNicheOrWall()
+{
 	bHasNiche = FitsNiche();
 	LevelTileParts::SetShown(*Niche, bHasNiche);
 	LevelTileParts::SetShown(*Plain, !bHasNiche);
@@ -40,5 +48,5 @@ bool ALevelChamferNiche::FitsNiche() const
 	const FTransform Frame(GetActorQuat(), GetActorLocation());
 	const FVector NicheSize = LevelChamferNichePrivate::GetSize(*Niche, Frame);
 	const FVector WallSize = LevelChamferNichePrivate::GetSize(*Plain, Frame);
-	return NicheSize.Y <= WallSize.Y && WallSize.Z <= NicheSize.Z + UE_KINDA_SMALL_NUMBER;
+	return GetTileContext().StackLayers <= 1 && NicheSize.Y <= WallSize.Y && WallSize.Z <= NicheSize.Z + UE_KINDA_SMALL_NUMBER;
 }

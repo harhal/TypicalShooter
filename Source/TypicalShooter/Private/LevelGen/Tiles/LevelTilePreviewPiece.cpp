@@ -32,6 +32,22 @@ namespace LevelTilePreviewPiecePrivate
 		Out.Emplace(A, B);
 	}
 
+	/** The first chamfer of Kind any corridor cell has. */
+	FLevelChamfer FindChamfer(const ELevelChamferKind Kind)
+	{
+		for (int32 Mask = 1; Mask < HexFaces::AllFaces; ++Mask)
+		{
+			for (const FLevelChamfer& Chamfer : LevelCorridorOutline::GetChamfers(Mask))
+			{
+				if (Chamfer.Kind == Kind)
+				{
+					return Chamfer;
+				}
+			}
+		}
+		return FLevelChamfer();
+	}
+
 	bool IsChamferRole(const ELevelTileRole Role)
 	{
 		return Role == ELevelTileRole::ChamferCorner || Role == ELevelTileRole::ChamferHalf;
@@ -76,8 +92,7 @@ FLevelRoomPiece LevelTilePreviewPiece::Make(const ELevelTileRole Role, const ELe
 	case ELevelTileRole::ChamferCorner:
 	case ELevelTileRole::ChamferHalf:
 		Piece.Kind = ELevelRoomPieceKind::Chamfer;
-		// A straight corridor through opposite faces: its chamfers run the length of the cell.
-		Piece.Chamfer = LevelCorridorOutline::GetChamfers(HexFaces::Bit(EHexFace::Right) | HexFaces::Bit(EHexFace::Left))[0];
+		Piece.Chamfer = LevelTilePreviewPiecePrivate::FindChamfer(Role == ELevelTileRole::ChamferHalf ? ELevelChamferKind::Half : ELevelChamferKind::Corner);
 		Piece.Layers = FMath::Max(Layers, 1);
 		break;
 	}

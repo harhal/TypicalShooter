@@ -23,7 +23,7 @@ namespace LevelTileEditorWindowTest
 	{
 		UPackage* Package = CreatePackage(*FString::Printf(TEXT("/Temp/LevelTileEditorTest/%s"), Name));
 		ULevelTile* Tile = NewObject<ULevelTile>(Package, Name, RF_Public | RF_Standalone | RF_Transactional);
-		Tile->Role = ELevelTileRole::Cover;
+		Tile->Role = ELevelTileRole::ChamferCorner;
 		Tile->Prefab = ChamferTestContent::GetPlain();
 		return Tile;
 	}

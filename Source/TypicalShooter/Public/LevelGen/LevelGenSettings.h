@@ -42,10 +42,6 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Tiles")
 	FName PieceTag;
 
-	/** Length a chamfer prefab is made with; the builder scales it to the chamfer. */
-	UPROPERTY(Config, EditAnywhere, Category = "Tiles", meta = (ClampMin = 1, Units = "cm"))
-	float ChamferPrefabLength = 1.f;
-
 	/** How far a prefab may stick out of its cell or face, in tile widths. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tile checks", meta = (ClampMin = 0))
 	float SpareShare = 0.f;

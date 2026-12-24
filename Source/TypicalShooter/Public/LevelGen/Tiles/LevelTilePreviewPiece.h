@@ -9,7 +9,7 @@
 
 namespace LevelTilePreviewPiece
 {
-	/** A piece of the role in cell (0, 0) on layer 0: faces towards Right, chamfers of a straight corridor. */
+	/** A piece of the role in cell (0, 0) on layer 0: faces towards Right, a chamfer of the role's kind. */
 	TYPICALSHOOTER_API FLevelRoomPiece Make(ELevelTileRole Role, ELevelRoomKind RoomKind, int32 Layers);
 	/** Where the builder puts the role's prefab for Piece . */
 	TYPICALSHOOTER_API FTransform GetTransform(const FLevelRoomGeometry& Geometry, ELevelTileRole Role, const FLevelRoomPiece& Piece);

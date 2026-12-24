@@ -112,19 +112,22 @@ bool FLevelRoomsChamfersTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("Corridors have chamfers"), Chamfered > 20);
 
-	// Placement: the wall's middle, +X to the walkable side, scaled to its length and layers.
+	// Placement: the wall's middle, +X to the walkable side, never scaled (ChamferKinds R3); a stack goes up a layer at a time (R4).
 	const FLevelRoomGeometry Geometry{800.f, 600.f};
 	const FLevelCell Cell(1, -1, 1);
 	const FLevelChamfer Chamfer{LevelCorridorOutline::GetCorner(0), LevelCorridorOutline::GetCorner(2)};
-	const FTransform Transform = Geometry.GetChamferTransform(Cell, Chamfer, 2);
+	const FTransform Transform = Geometry.GetChamferTransform(Cell, Chamfer, 0);
 	const double Circumradius = 800.0 / UE_SQRT_3;
 	const FVector2D Middle = (Chamfer.Start + Chamfer.End) * 0.5 * Circumradius;
 	TestTrue(TEXT("Chamfer at its middle on the cell's floor"),
 		Transform.GetLocation().Equals(Geometry.GetCellLocation(Cell) + FVector(Middle.X, Middle.Y, 0.0), 0.1));
 	TestTrue(TEXT("Chamfer faces the walkable side (towards the cell centre here)"),
 		Transform.GetUnitAxis(EAxis::X).Equals(-FVector(Middle.X, Middle.Y, 0.0).GetSafeNormal(), 1e-3));
-	TestEqual(TEXT("Chamfer scaled to its length"), Transform.GetScale3D().Y, (Chamfer.End - Chamfer.Start).Size() * Circumradius / 100.0, 1e-3);
-	TestEqual(TEXT("Chamfer scaled to its layers"), Transform.GetScale3D().Z, 2.0, 1e-6);
+	TestTrue(TEXT("Chamfer is placed as it is: no scale"), Transform.GetScale3D().Equals(FVector::OneVector, 1e-6));
+	const FTransform Upper = Geometry.GetChamferTransform(Cell, Chamfer, 1);
+	TestTrue(TEXT("Chamfer of the next layer stands one layer higher"),
+		Upper.GetLocation().Equals(Transform.GetLocation() + FVector(0.0, 0.0, Geometry.LayerHeight), 0.1));
+	TestTrue(TEXT("... turned the same way, unscaled too"), Upper.GetRotation().Equals(Transform.GetRotation(), 1e-6) && Upper.GetScale3D().Equals(FVector::OneVector, 1e-6));
 	TestTrue(TEXT("Some levels have stairs"), StairCells > 0);
 	return true;
 }

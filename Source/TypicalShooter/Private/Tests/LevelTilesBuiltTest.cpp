@@ -102,8 +102,13 @@ bool FLevelTilesBuiltFromSetTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("All floors use the floor role's prefab"), Count(World, TileTestContent::GetPrefab(ELevelTileRole::Floor)),
 		CountPieces(Pieces, ELevelRoomPieceKind::Floor) + CountPieces(Pieces, ELevelRoomPieceKind::Grate));
 
-	const int32 Chamfers = CountPieces(Pieces, ELevelRoomPieceKind::Chamfer);
-	TestEqual(TEXT("Chamfer pieces form the cut corners directly"), Count(World, ChamferTestContent::GetPlain()), Chamfers);
+	int32 Chamfers = 0;
+	for (const FLevelRoomPiece& Piece : Pieces)
+	{
+		// A chamfer of N layers is a stack of N prefabs (ChamferKinds R4).
+		Chamfers += Piece.Kind == ELevelRoomPieceKind::Chamfer ? Piece.Layers : 0;
+	}
+	TestEqual(TEXT("Chamfer pieces form the cut corners directly, a prefab per layer"), Count(World, ChamferTestContent::GetPlain()), Chamfers);
 	return true;
 }
 

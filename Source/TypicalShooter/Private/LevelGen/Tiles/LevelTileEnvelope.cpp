@@ -3,6 +3,7 @@
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 
 #include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Tiles/LevelCoreTile.h"
 
 FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry& Geometry)
@@ -28,7 +29,8 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 	case ELevelTileRole::ChamferCorner:
 	case ELevelTileRole::ChamferHalf:
 	{
-		const double HalfLength = Settings.ChamferPrefabLength / 2.0 + Settings.ChamferEndSpare;
+		const ELevelChamferKind Kind = Role == ELevelTileRole::ChamferHalf ? ELevelChamferKind::Half : ELevelChamferKind::Corner;
+		const double HalfLength = LevelCorridorOutline::GetLength(Kind) * Circumradius / 2.0 + Settings.ChamferEndSpare;
 		return FBox(FVector(-WallHalfThickness, -HalfLength, -Spare), FVector(WallHalfThickness, HalfLength, Layer + Spare));
 	}
 	case ELevelTileRole::ShopOffer:

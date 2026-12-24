@@ -35,6 +35,8 @@ bool FLevelRoomsChamferKindsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelRoomsChamferKindsTest;
 	TestTrue(TEXT("The two kinds differ in length"), !FMath::IsNearlyEqual(CornerLength(), HalfLength(), 1e-3));
+	TestEqual(TEXT("The length of a cut corner"), LevelCorridorOutline::GetLength(ELevelChamferKind::Corner), CornerLength(), 1e-6);
+	TestEqual(TEXT("The length of a half cut"), LevelCorridorOutline::GetLength(ELevelChamferKind::Half), HalfLength(), 1e-6);
 
 	int32 Corners = 0;
 	int32 Halves = 0;

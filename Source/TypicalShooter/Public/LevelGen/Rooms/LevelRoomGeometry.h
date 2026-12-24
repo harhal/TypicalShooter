@@ -30,10 +30,11 @@ struct TYPICALSHOOTER_API FLevelRoomGeometry
 	FTransform PullTowardsCentre(const FLevelCell& Cell, const FTransform& Edge, double Share) const;
 
 	/**
-	 * A chamfer wall of Cell (LevelStructures R1): origin = the wall's middle on the floor, +X towards the walkable side,
-	 * Y along the wall; scale Y = wall length / 100 cm, Z = Layers (prefabs are 100 cm long and one layer high).
+	 * A chamfer wall of Cell (LevelStructures R1): origin = the wall's middle on the floor of its layer Layer (0 = the
+	 * cell's own, a stack of chamfers goes up a layer at a time), +X towards the walkable side, Y along the wall. Never
+	 * scaled: a prefab of the chamfer's kind is as long as the chamfer and one layer high (ChamferKinds R3, R4).
 	 */
-	FTransform GetChamferTransform(const FLevelCell& Cell, const FLevelChamfer& Chamfer, int32 Layers) const;
+	FTransform GetChamferTransform(const FLevelCell& Cell, const FLevelChamfer& Chamfer, int32 Layer) const;
 
 	/** Cell whose space holds Location (its floor at or below, less than a layer down). */
 	FLevelCell FindCell(const FVector& Location) const;
