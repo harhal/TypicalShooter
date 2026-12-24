@@ -9,6 +9,7 @@
 #include "Input/GameInputDefinitions.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "Shooting/AttackGameplayAbility.h"
 #include "PowerGrid/ReceiverChargeComponent.h"
 #include "TypicalShooterPlayerController.h"
 
@@ -29,6 +30,7 @@ void UAttackInputComponent::BindInput(UEnhancedInputComponent& Input)
 	Bind(GrenadeAction, EAttackInputID::Grenade);
 	Bind(ShieldAction, EAttackInputID::Shield);
 	Bind(SprintAction, EAttackInputID::Sprint);
+	Input.BindAction(PrimaryAction, ETriggerEvent::Triggered, this, &UAttackInputComponent::HandlePrimaryHeld);
 	Input.BindAction(SprintToggleAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleSprintToggle);
 	Input.BindAction(ReloadAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleReload);
 	AddMappingContext();
@@ -64,6 +66,10 @@ void UAttackInputComponent::AddMappingContext() const
 
 void UAttackInputComponent::HandlePressed(const EAttackInputID Id)
 {
+	if (Id == EAttackInputID::PrimaryAttack)
+	{
+		bWeaponWasLoaded = IsWeaponLoaded();
+	}
 	UAbilitySystemComponent* Asc = GetAbilitySystem();
 	if (Asc && !IsGameInputBlocked())
 	{
@@ -92,6 +98,35 @@ void UAttackInputComponent::HandleReleased(const EAttackInputID Id)
 			Asc->ServerSetInputReleased(Spec.Handle);
 		}
 	}
+}
+
+void UAttackInputComponent::HandlePrimaryHeld()
+{
+	// The attack ends on an empty magazine (and may be taken away while it reloads): a button still held when the weapon
+	// is loaded again presses it anew. Decided from what the owner sees, so it works on a client too.
+	const bool bLoaded = IsWeaponLoaded();
+	if (bLoaded && !bWeaponWasLoaded)
+	{
+		HandlePressed(EAttackInputID::PrimaryAttack);
+	}
+	bWeaponWasLoaded = bLoaded;
+}
+
+bool UAttackInputComponent::IsWeaponLoaded() const
+{
+	const UAbilitySystemComponent* Asc = GetAbilitySystem();
+	if (!Asc)
+	{
+		return false;
+	}
+	for (const FGameplayAbilitySpec& Spec : Asc->GetActivatableAbilities())
+	{
+		if (Spec.InputID == static_cast<int32>(EAttackInputID::PrimaryAttack))
+		{
+			return UAttackGameplayAbility::HasRounds(Spec.SourceObject.Get());
+		}
+	}
+	return false;
 }
 
 void UAttackInputComponent::HandleReload()

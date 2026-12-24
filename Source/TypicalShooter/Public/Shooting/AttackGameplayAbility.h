@@ -44,6 +44,9 @@ public:
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
 #endif
 
+	/** The attack granted by SourceObject has rounds: a receiver item with a stored charge, or no receiver item at all. */
+	static bool HasRounds(const UObject* SourceObject);
+
 private:
 	void StartBurst();
 	void FireNextShot();
@@ -53,7 +56,6 @@ private:
 	void FireShot();
 	/** Rounds left: a receiver item with a stored charge, or no receiver item at all (no magazine). */
 	bool HasRounds() const;
-	static bool HasRounds(const UObject* SourceObject);
 	/** Spawns the shot's projectiles towards the aim point, the whole pattern deviated by up to SpreadDegrees. */
 	void SpawnProjectiles(const FAttackStats& Stats, float SpreadDegrees) const;
 	/** Asks the avatar's kick component to kick the aim (R12). */
@@ -65,6 +67,8 @@ private:
 	void SetTimer(float Delay, void (UAttackGameplayAbility::*Callback)());
 
 	int32 ShotsLeftInBurst = 0;
+	/** World time the next shot is due at. */
+	double NextShotTime = 0.0;
 	/** Spread of this weapon (one ability instance per actor). */
 	FWeaponSpread Spread;
 	FTimerHandle Timer;
