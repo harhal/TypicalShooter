@@ -6,7 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelGen/Tiles/LevelCoreFootprint.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
 namespace LevelTilesCoreCellValidationTest
@@ -55,8 +55,7 @@ bool FLevelTilesCoreCellValidationTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
-	Core->Prefab = AActor::StaticClass();
+	ALevelCoreTileActor* Core = NewObject<ALevelCoreTileActor>();
 	Core->Cells = {
 		{FHhAxialCoord(0, 0), ELevelTileCellRole::Solid},
 		{FHhAxialCoord(1, 0), ELevelTileCellRole::SpawnPoint},

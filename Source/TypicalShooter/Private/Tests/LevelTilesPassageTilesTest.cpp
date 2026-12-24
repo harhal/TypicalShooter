@@ -6,6 +6,7 @@
 
 #include "LevelParamsTestDefaults.h"
 #include "LevelTileTestActors.h"
+#include "LevelTileTestMake.h"
 #include "RunBuildTestFixture.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
@@ -76,11 +77,10 @@ bool FLevelTilesActorClassTest::RunTest(const FString& Parameters)
 		ELevelTileRole::ElevatorCab})
 	{
 		const FString Name = StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role));
-		const ULevelTile* Wrong = LevelBiomeTest::MakeTile(Role, TSoftClassPtr<AActor>(ALevelTileTestSpawnHatch::StaticClass()));
-		TestTrue(Name + TEXT(": another actor's prefab is an error"), LevelTileValidation::CheckInWorld(*Fixture.World, *Wrong, Geometry).ContainsByPredicate(
+		const ALevelTileActor* Wrong = LevelTileTest::MakeTile(Role, ALevelTileTestSpawnHatch::StaticClass());
+		TestTrue(Name + TEXT(": another actor's prefab is an error"), LevelTileValidation::Check(*Wrong, nullptr, Geometry).ContainsByPredicate(
 			[](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Error && Issue.Message.Contains(TEXT("must be a")); }));
-		const ULevelTile* Plain = LevelBiomeTest::MakeTile(Role, LevelBiomeTest::GetPlainPrefab(Role));
-		for (const FLevelTileIssue& Issue : LevelTileValidation::CheckInWorld(*Fixture.World, *Plain, Geometry))
+		for (const FLevelTileIssue& Issue : LevelTileValidation::CheckInWorld(*Fixture.World, LevelBiomeTest::GetPlainPrefab(Role).LoadSynchronous(), Geometry))
 		{
 			AddError(Name + TEXT(": ") + Issue.Message);
 		}

@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelTileTestPieces.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
@@ -13,12 +14,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileSetChanceTest, "TypicalShooter.LevelT
 bool FLevelTileSetChanceTest::RunTest(const FString& Parameters)
 {
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	ULevelTile* Often = NewObject<ULevelTile>();
-	ULevelTile* Rare = NewObject<ULevelTile>();
-	ULevelTile* Never = NewObject<ULevelTile>();
-	Set->AddTile(Often, 3.f);
-	Set->AddTile(Rare, 1.f);
-	Set->AddTile(Never, 0.f);
+	Set->AddTile(ELevelTileRole::Floor, ALevelTileTestPiece::StaticClass(), 3.f);
+	Set->AddTile(ELevelTileRole::Floor, ALevelTileTestPieceB::StaticClass(), 1.f);
+	Set->AddTile(ELevelTileRole::Floor, ALevelTileTestPieceC::StaticClass(), 0.f);
 	FLevelTileSetRole& Role = Set->Roles[0];
 	Role.Entries.Add({nullptr, 5.f});
 
@@ -32,7 +30,7 @@ bool FLevelTileSetChanceTest::RunTest(const FString& Parameters)
 	constexpr int32 Rolls = 4000;
 	for (int32 Seed = 0; Seed < Rolls; ++Seed)
 	{
-		OftenPicks += LevelTiles::Pick(*Set, {Role.Role}, Seed) == Often ? 1 : 0;
+		OftenPicks += LevelTiles::Pick(*Set, {Role.Role}, Seed) == ALevelTileTestPiece::StaticClass() ? 1 : 0;
 	}
 	TestTrue(FString::Printf(TEXT("Pick rolls the shown odds (%d of %d)"), OftenPicks, Rolls),
 		FMath::IsNearlyEqual(static_cast<float>(OftenPicks) / Rolls, Role.GetChance(0), 0.03f));

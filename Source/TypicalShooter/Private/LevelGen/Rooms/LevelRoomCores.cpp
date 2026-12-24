@@ -4,7 +4,7 @@
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomPointTiles.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "TypicalShooter.h"
@@ -31,9 +31,9 @@ namespace LevelRoomCoresImpl
 	 * One tile per cell (TileOccupancy R4): a core leaves free cells for the reward tiles of the rewards it has no point
 	 * for and, in a fight block, a spawn cell if it has no spawn points itself (B6).
 	 */
-	void KeepRoom(const FLevelRoomLayout& Layout, const int32 Block, const ULevelCoreTile& Core, TArray<FLevelCorePlacement>& Fits)
+	void KeepRoom(const FLevelRoomLayout& Layout, const int32 Block, const ALevelCoreTileActor& Core, TArray<FLevelCorePlacement>& Fits)
 	{
-		const FLevelTilePoints Points = LevelTilePoints::Collect(Core.Prefab.Get());
+		const FLevelTilePoints Points = LevelTilePoints::Collect(Core.GetClass());
 		const int32 RewardTiles = CountRewardTiles(Layout, Block, Points.Rewards.Num());
 		const int32 SpawnCells = LevelRoomPointTiles::IsFightBlock(Layout, Block) && Points.Spawns.IsEmpty() ? 1 : 0;
 		if (RewardTiles + SpawnCells == 0)
@@ -63,7 +63,7 @@ namespace LevelRoomCoresImpl
 	}
 
 	TOptional<FLevelCorePlacement> PlaceInBlock(const FLevelRoomLayout& Layout, const int32 Block,
-		const TArray<const ULevelCoreTile*>& Cores, TArray<FLevelCoreCandidate> Candidates, const float Chance, FRandomStream& Random)
+		const TArray<const ALevelCoreTileActor*>& Cores, TArray<FLevelCoreCandidate> Candidates, const float Chance, FRandomStream& Random)
 	{
 		if (Random.FRand() >= Chance || !LevelRoomCores::CanHoldCore(Layout.Blocks[Block].Kind))
 		{
@@ -142,7 +142,7 @@ bool LevelRoomCores::CanHoldCore(const ELevelRoomKind Kind)
 }
 
 TArray<TArray<FLevelCoreCandidate>> LevelRoomCores::GatherCandidates(const FLevelRoomLayout& Layout,
-	const TArray<const ULevelTileSet*>& BlockSets, TArray<const ULevelCoreTile*>& Cores)
+	const TArray<const ULevelTileSet*>& BlockSets, TArray<const ALevelCoreTileActor*>& Cores)
 {
 	TArray<TArray<FLevelCoreCandidate>> Result;
 	Result.SetNum(Layout.Blocks.Num());
@@ -152,7 +152,7 @@ TArray<TArray<FLevelCoreCandidate>> LevelRoomCores::GatherCandidates(const FLeve
 		const FLevelTileSetRole* Role = Set && CanHoldCore(Layout.Blocks[Block].Kind) ? Set->FindRole(ELevelTileRole::Core) : nullptr;
 		for (const FLevelTileSetEntry& Entry : Role ? Role->Entries : TArray<FLevelTileSetEntry>())
 		{
-			if (const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Entry.Tile))
+			if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Entry.LoadTile()))
 			{
 				Result[Block].Add({Cores.AddUnique(Core), Entry.Weight});
 			}
@@ -161,7 +161,7 @@ TArray<TArray<FLevelCoreCandidate>> LevelRoomCores::GatherCandidates(const FLeve
 	return Result;
 }
 
-TArray<FLevelCorePlacement> LevelRoomCores::FindFits(const FLevelRoomLayout& Layout, const int32 Block, const ULevelCoreTile& Core)
+TArray<FLevelCorePlacement> LevelRoomCores::FindFits(const FLevelRoomLayout& Layout, const int32 Block, const ALevelCoreTileActor& Core)
 {
 	TArray<FLevelCorePlacement> Fits;
 	for (const FLevelCell& Anchor : Layout.Blocks[Block].Cells)
@@ -183,7 +183,7 @@ TArray<FLevelCorePlacement> LevelRoomCores::FindFits(const FLevelRoomLayout& Lay
 	return Fits;
 }
 
-TArray<FLevelCorePlacement> LevelRoomCores::Place(const FLevelRoomLayout& Layout, const TArray<const ULevelCoreTile*>& Cores,
+TArray<FLevelCorePlacement> LevelRoomCores::Place(const FLevelRoomLayout& Layout, const TArray<const ALevelCoreTileActor*>& Cores,
 	const TArray<TArray<FLevelCoreCandidate>>& Candidates, const FLevelCoreChances& Chances, const int32 Seed)
 {
 	TArray<FLevelCorePlacement> Placements;
@@ -209,10 +209,10 @@ int32 LevelRoomCores::CountCells(const TArray<FLevelCorePlacement>& Placements, 
 	return Count;
 }
 
-TArray<const ULevelCoreTile*> LevelRoomCores::GetBlockCores(const TArray<FLevelCorePlacement>& Placements,
-	const TArray<const ULevelCoreTile*>& Cores, const int32 BlockCount)
+TArray<const ALevelCoreTileActor*> LevelRoomCores::GetBlockCores(const TArray<FLevelCorePlacement>& Placements,
+	const TArray<const ALevelCoreTileActor*>& Cores, const int32 BlockCount)
 {
-	TArray<const ULevelCoreTile*> Result;
+	TArray<const ALevelCoreTileActor*> Result;
 	Result.Init(nullptr, BlockCount);
 	for (const FLevelCorePlacement& Placement : Placements)
 	{

@@ -7,20 +7,13 @@
 
 #include "LevelBiomeTestFixture.h"
 #include "CoreTestContent.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
 namespace LevelTilesBiomeRewardCoresTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
-
-	ULevelCoreTile* MakeCore(UClass* Prefab)
-	{
-		ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
-		Core->Prefab = Prefab;
-		return Core;
-	}
 
 	int32 CountErrors(const TArray<FLevelTileIssue>& Issues)
 	{
@@ -36,17 +29,17 @@ bool FLevelTilesBiomeRewardCoresTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("No cores: fine"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 0);
 
 	ULevelTileSet* ShopSet = LevelBiomeTest::MakeSet();
-	ShopSet->AddTile(MakeCore(CoreTestContent::GetPrefab(TEXT("Counter"))));
+	ShopSet->AddTile(ELevelTileRole::Core, CoreTestContent::GetPrefab(TEXT("Counter")));
 	LevelBiomeTest::GetShopStyle(*Biome).TileSet = ShopSet;
 	TestEqual(TEXT("The counter has its reward points"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 0);
 
 	ULevelTileSet* VaultSet = LevelBiomeTest::MakeSet();
-	VaultSet->AddTile(MakeCore(AActor::StaticClass()));
+	VaultSet->AddTile(ELevelTileRole::Core, ALevelTileTestHallCore::StaticClass());
 	const_cast<ULevelRoomStyle*>(Biome->Rooms.RewardRoomStyle.Get())->TileSet = VaultSet;
 	TestEqual(TEXT("A reward room core without a reward point is an error"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 1);
 
 	ULevelTileSet* ArenaSet = LevelBiomeTest::MakeSet();
-	ArenaSet->AddTile(MakeCore(AActor::StaticClass()));
+	ArenaSet->AddTile(ELevelTileRole::Core, ALevelTileTestHallCore::StaticClass());
 	LevelBiomeTest::GetArenaStyle(*Biome).TileSet = ArenaSet;
 	TestEqual(TEXT("Arena cores need none"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 1);
 	return true;

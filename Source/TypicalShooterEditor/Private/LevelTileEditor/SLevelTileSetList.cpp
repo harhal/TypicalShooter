@@ -2,7 +2,7 @@
 
 #include "EditorLook/EditorLook.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Styling/AppStyle.h"
@@ -15,7 +15,7 @@ namespace LevelTileSetListPrivate
 	FName GetColumnId(const ELevelTileEditorColumn Column) { return LevelTileEditorWindows::GetId(Column); }
 
 	/** The brush of the worst issue a tile has without measuring its prefab; none = fine. */
-	const FSlateBrush* GetIssueBrush(const ULevelTile& Tile)
+	const FSlateBrush* GetIssueBrush(const ALevelTileActor& Tile)
 	{
 		const TArray<FLevelTileIssue> Issues = LevelTileValidation::Check(Tile, nullptr, FLevelRoomGeometry::FromSettings());
 		if (Issues.ContainsByPredicate([](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Error; }))
@@ -39,14 +39,14 @@ namespace LevelTileSetListPrivate
 
 		virtual TSharedRef<SWidget> GenerateWidgetForColumn(const FName& Column) override
 		{
-			const ULevelTile* Shown = Row->Tile.Get();
+			const UClass* Shown = Row->Tile.Get();
 			if (!Shown)
 			{
 				return SNullWidget::NullWidget;
 			}
 			if (Column == GetColumnId(ELevelTileEditorColumn::Issues))
 			{
-				return SNew(SImage).Image(GetIssueBrush(*Shown));
+				return SNew(SImage).Image(GetIssueBrush(*GetDefault<ALevelTileActor>(Shown)));
 			}
 			FText Text;
 			if (Column == GetColumnId(ELevelTileEditorColumn::Role))
@@ -115,32 +115,7 @@ void SLevelTileSetList::Construct(const FArguments& InArgs)
 	];
 }
 
-void SLevelTileSetList::SetTiles(const TArray<const ULevelTile*>& Tiles, const ULevelTile* Selected)
-{
-	Rows.Reset();
-	FRow SelectedRow;
-	for (const ULevelTile* Tile : Tiles)
-	{
-		FRow Row = MakeShared<FTileRow>();
-		Row->Tile = Tile;
-		Row->Role = Tile ? Tile->Role : ELevelTileRole::Floor;
-		Row->Weight = Tile ? 1.f : 0.f;
-		const int32 RoleCount = Tiles.FilterByPredicate([Tile](const ULevelTile* Candidate) { return Candidate && Tile && Candidate->Role == Tile->Role; }).Num();
-		Row->Probability = Tile && RoleCount > 0 ? 1.f / RoleCount : 0.f;
-		Rows.Add(Row);
-		if (Tile == Selected)
-		{
-			SelectedRow = Rows.Last();
-		}
-	}
-	List->RebuildList();
-	if (SelectedRow)
-	{
-		List->SetSelection(SelectedRow, ESelectInfo::Direct);
-	}
-}
-
-void SLevelTileSetList::SetRoles(const TArray<FLevelTileSetRole>& Roles, const ULevelTile* Selected)
+void SLevelTileSetList::SetRoles(const TArray<FLevelTileSetRole>& Roles, const TSubclassOf<ALevelTileActor>& Selected)
 {
 	Rows.Reset();
 	FRow SelectedRow;
@@ -150,12 +125,12 @@ void SLevelTileSetList::SetRoles(const TArray<FLevelTileSetRole>& Roles, const U
 		{
 			const FLevelTileSetEntry& Entry = Role.Entries[Index];
 			FRow Row = MakeShared<FTileRow>();
-			Row->Tile = Entry.Tile;
+			Row->Tile = Entry.TileClass.LoadSynchronous();
 			Row->Role = Role.Role;
 			Row->Weight = Entry.Weight;
 			Row->Probability = Role.GetChance(Index);
 			Rows.Add(Row);
-			if (Entry.Tile == Selected)
+			if (Selected && Row->Tile == Selected.Get())
 			{
 				SelectedRow = Row;
 			}

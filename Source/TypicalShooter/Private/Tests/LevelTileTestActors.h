@@ -77,6 +77,7 @@ public:
 
 	ALevelTileTestRewardPodium()
 	{
+		TileRole = ELevelTileRole::RewardPoint;
 		UStaticMeshComponent* Block = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Block"));
 		Block->SetupAttachment(RootComponent);
 		Block->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
@@ -101,6 +102,7 @@ class ALevelTileTestSpawnHatch : public ALevelTileActor
 public:
 	ALevelTileTestSpawnHatch()
 	{
+		TileRole = ELevelTileRole::SpawnPoint;
 		UStaticMeshComponent* Plate = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Plate"));
 		Plate->SetupAttachment(RootComponent);
 		Plate->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
@@ -110,15 +112,16 @@ public:
 	}
 };
 
-/** A reward point without power lamps. */
+/** A reward point without power lamps and geometry: a tile with errors. */
 UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestBarePodium : public ALevelTileActor
+class TYPICALSHOOTER_API ALevelTileTestBarePodium : public ALevelTileActor
 {
 	GENERATED_BODY()
 
 public:
 	ALevelTileTestBarePodium()
 	{
+		TileRole = ELevelTileRole::RewardPoint;
 		CreateDefaultSubobject<ULevelRewardPointComponent>(TEXT("RewardPoint"))->SetupAttachment(RootComponent);
 	}
 };

@@ -8,7 +8,7 @@
 #include "LevelBiomeTestFixture.h"
 #include "RunBuildTestFixture.h"
 #include "LevelTileTestActors.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Rooms/LevelShopOffer.h"
 
@@ -18,10 +18,7 @@ bool FShopCoreOffersTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
 	// A one cell counter with one reward point, in the shop style's set.
-	ULevelCoreTile* Counter = NewObject<ULevelCoreTile>(Biome);
-	Counter->Prefab = ALevelTileTestRewardPodium::StaticClass();
-	Counter->bAllowsDoorCells = true;
-	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetShopStyle(*Biome), Counter);
+	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetShopStyle(*Biome), ELevelTileRole::Core, ALevelTileTestRewardCore::StaticClass());
 	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 	Builder->Biome = Biome;
 	Builder->Seed = 7;

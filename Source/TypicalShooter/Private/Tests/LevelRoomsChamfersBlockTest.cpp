@@ -20,7 +20,7 @@ namespace LevelRoomsChamfersBlockTest
 
 	ULevelBiome* MakeBiome()
 	{
-		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::ChamferCorner, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}, {ELevelTileRole::ChamferHalf, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}}));
+		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::ChamferCorner, TSoftClassPtr<ALevelTileActor>(ChamferTestContent::GetPlain())}, {ELevelTileRole::ChamferHalf, TSoftClassPtr<ALevelTileActor>(ChamferTestContent::GetPlain())}}));
 	}
 
 	/** A corridor cell open on exactly two opposite faces (a straight strip) and one of these faces. */

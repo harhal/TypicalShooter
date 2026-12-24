@@ -6,7 +6,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
-#include "LevelGen/Tiles/LevelStructureTile.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 
 namespace LevelRoomsBuilderStructures
 {
@@ -22,9 +22,9 @@ namespace LevelRoomsBuilderStructures
 
 void ALevelRoomsBuilder::PlaceStructures()
 {
-	TArray<const ULevelStructureTile*> Found;
+	TArray<const ALevelStructureTileActor*> Found;
 	const TArray<TArray<FLevelCoreCandidate>> Candidates = LevelRoomStructures::GatherCandidates(Layout, GetBlockTileSets(), Found);
-	Structures = TArray<TObjectPtr<const ULevelStructureTile>>(Found);
+	Structures = TArray<TObjectPtr<const ALevelStructureTileActor>>(Found);
 	FLevelStructureSpace Space;
 	Space.Taken = Occupancy.GetCells();
 	Space.Blocked = Occupancy.GetBlocked();
@@ -56,10 +56,10 @@ void ALevelRoomsBuilder::SpawnStructures()
 {
 	for (const FLevelStructurePlacement& Placement : StructurePlacements)
 	{
-		const ULevelStructureTile* Structure = Structures[Placement.Structure];
+		const ALevelStructureTileActor* Structure = Structures[Placement.Structure];
 		for (const FLevelStructurePartPlacement& Part : Structure->PlaceParts(Placement.Anchor, Placement.Rotation))
 		{
-			if (AActor* Actor = SpawnPiece(Part.Prefab, ULevelStructureTile::GetPartTransform(Part, Geometry)))
+			if (AActor* Actor = SpawnPiece(Part.Prefab, ALevelStructureTileActor::GetPartTransform(Part, Geometry)))
 			{
 				FLevelPieceSpawner::ApplyColors(*Actor, GetThemeColors());
 				FLevelPieceSpawner::ApplyLamps(*Actor, Biome ? Biome->Theme.Get() : nullptr);

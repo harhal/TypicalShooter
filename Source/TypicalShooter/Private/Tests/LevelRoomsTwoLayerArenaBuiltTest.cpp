@@ -21,7 +21,7 @@ namespace LevelRoomsTwoLayerArenaBuiltTest
 {
 	ULevelBiome* MakeBiome()
 	{
-		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Elevator, TSoftClassPtr<AActor>(TileTestContent::GetPrefab(ELevelTileRole::Elevator))}}));
+		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Elevator, TSoftClassPtr<ALevelTileActor>(TileTestContent::GetPrefab(ELevelTileRole::Elevator))}}));
 	}
 
 	/** The first two layer arena of the level and its builder; nullptr if this seed has none. */

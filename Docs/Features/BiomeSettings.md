@@ -93,8 +93,8 @@
   показывается как вес записи / сумму весов её роли.
 - Роли: `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`.
   `Elevator` используется для рамп и лифтовых конструкций. `Exit` — актёр перехода, только в наборе тайлов лифта.
-- `ULevelTile` больше не хранит вес, `RoomKinds` или `Layers`; выбор тайла определяется ролью и весом записи.
-  Ограничения вида комнаты остаются у специализированного `ULevelCoreTile` для подбора ядер.
+- Тайл — класс актёра `ALevelTileActor` ([TileActor](TileActor.md)), веса и фильтров у него нет; выбор тайла определяется группой
+  роли и весом записи.
 - Префаб тайла — специальный актёр с предпросмотром границ. При генерации он получает материал темы, оверрайды стиля,
   параметры соседних тайлов и детерминированный seed с учётом позиции и уровня.
 
@@ -135,11 +135,11 @@ graph LR
   Biome --> Reward[ULevelRoomStyle]
   Biome -->|weighted| Arena[ULevelArenaStyle]
   Corr & Elev & Shop & Reward & Arena -.is a.-> Room[ULevelRoomStyle]
-  Room --> TileSet[ULevelTileSet] --> Tile[ULevelTile]
-  TileSet --> Core[ULevelCoreTile]
+  Room --> TileSet[ULevelTileSet] --> Tile[ALevelTileActor subclass]
+  TileSet --> Core[ALevelCoreTileActor subclass]
   Room --> Enc[ULevelEncounter]
   Theme --> Door[ALevelDoor subclass]
-  Tile -->|prefab with| Lamp[ULevelLampComponent]
+  Tile -->|with| Lamp[ULevelLampComponent]
   Settings[ULevelGenSettings] -.defaults.-> Biome
 ```
 

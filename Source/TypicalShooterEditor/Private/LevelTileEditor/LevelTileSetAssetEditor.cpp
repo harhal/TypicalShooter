@@ -4,7 +4,7 @@
 #include "Editor.h"
 #include "EditorLook/EditorLook.h"
 #include "Framework/MultiBox/MultiBoxBuilder.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
@@ -18,32 +18,33 @@ ULevelTileSet* FLevelTileSetAssetEditor::GetSet() const
 	return Cast<ULevelTileSet>(GetAsset());
 }
 
-TArray<const ULevelTile*> FLevelTileSetAssetEditor::GetListedTiles() const
+TArray<TSubclassOf<ALevelTileActor>> FLevelTileSetAssetEditor::GetListedTiles() const
 {
-	TArray<const ULevelTile*> Tiles;
-	if (const ULevelTileSet* Set = GetSet())
+	const ULevelTileSet* Set = GetSet();
+	TArray<FLevelTileSetRole> Roles = Set ? Set->Roles : TArray<FLevelTileSetRole>();
+	Roles.StableSort([](const FLevelTileSetRole& A, const FLevelTileSetRole& B) { return A.Role < B.Role; });
+	TArray<TSubclassOf<ALevelTileActor>> Tiles;
+	for (const FLevelTileSetRole& Role : Roles)
 	{
-		if (!Set->Roles.IsEmpty())
+		for (const FLevelTileSetEntry& Entry : Role.Entries)
 		{
-			for (const FLevelTileSetRole& Role : Set->Roles)
+			if (UClass* Class = Entry.TileClass.LoadSynchronous())
 			{
-				for (const FLevelTileSetEntry& Entry : Role.Entries)
-				{
-					if (Entry.Tile)
-					{
-						Tiles.Add(Entry.Tile);
-					}
-				}
+				Tiles.Add(Class);
 			}
 		}
 	}
-	Tiles.StableSort([](const ULevelTile& A, const ULevelTile& B) { return A.Role < B.Role; });
 	return Tiles;
 }
 
-void FLevelTileSetAssetEditor::SelectTile(const ULevelTile* Tile)
+TSubclassOf<ALevelTileActor> FLevelTileSetAssetEditor::GetSelectedTile() const
 {
-	Selected = Tile;
+	return Selected.Get();
+}
+
+void FLevelTileSetAssetEditor::SelectTile(const TSubclassOf<ALevelTileActor>& TileClass)
+{
+	Selected = TileClass.Get();
 	Refresh();
 }
 
@@ -53,38 +54,30 @@ void FLevelTileSetAssetEditor::NextVariant()
 	if (Preview)
 	{
 		Preview->NextVariant();
-		SelectTile(Preview->Tile);
+		SelectTile(Preview->TileClass);
 	}
 }
 
 void FLevelTileSetAssetEditor::ShowAsset(FLevelTileEditorScene& InScene)
 {
-	const TArray<const ULevelTile*> Tiles = GetListedTiles();
-	if (!Tiles.Contains(Selected.Get()))
+	const TArray<TSubclassOf<ALevelTileActor>> Tiles = GetListedTiles();
+	if (!Tiles.Contains(GetSelectedTile()))
 	{
-		Selected = Tiles.IsEmpty() ? nullptr : Tiles[0];
+		Selected = Tiles.IsEmpty() ? nullptr : Tiles[0].Get();
 	}
-	InScene.ShowTile(Selected.Get(), GetSet(), ELevelRoomKind::Corridor, 1);
-	if (List)
+	InScene.ShowTile(GetSelectedTile(), GetSet(), ELevelRoomKind::Corridor, 1);
+	if (const ULevelTileSet* Set = GetSet(); Set && List)
 	{
-		if (const ULevelTileSet* Set = GetSet())
-		{
-			List->SetRoles(Set->Roles, Selected.Get());
-		}
-		else
-		{
-			List->SetTiles(Tiles, Selected.Get());
-		}
+		List->SetRoles(Set->Roles, GetSelectedTile());
 	}
 }
 
 bool FLevelTileSetAssetEditor::IsShownObject(const UObject* Object) const
 {
 	const ULevelTileSet* Set = GetSet();
-	return Object && (Object == Set || (Set && Set->Roles.ContainsByPredicate([Object](const FLevelTileSetRole& Role)
-		{
-			return Role.Entries.ContainsByPredicate([Object](const FLevelTileSetEntry& Entry) { return Entry.Tile == Object; });
-		})));
+	// A tile's data are its class's defaults.
+	const UClass* Class = Object && Object->IsTemplate() ? Object->GetClass() : Cast<UClass>(Object);
+	return Object && (Object == Set || (Class && GetListedTiles().Contains(Class)));
 }
 
 void FLevelTileSetAssetEditor::GatherIssues(const FLevelTileEditorScene& InScene, TArray<FLevelTileIssue>& Out) const
@@ -116,10 +109,13 @@ void FLevelTileSetAssetEditor::RegisterTabSpawners(const TSharedRef<FTabManager>
 {
 	FLevelTileEditorToolkit::RegisterTabSpawners(InTabManager);
 	List = SNew(SLevelTileSetList)
-		.OnSelected_Lambda([this](const ULevelTile* Tile) { SelectTile(Tile); })
-		.OnOpened_Lambda([](const ULevelTile* Tile)
+		.OnSelected_Lambda([this](const TSubclassOf<ALevelTileActor>& Tile) { SelectTile(Tile); })
+		.OnOpened_Lambda([](const TSubclassOf<ALevelTileActor>& Tile)
 		{
-			GEditor->GetEditorSubsystem<UAssetEditorSubsystem>()->OpenEditorForAsset(const_cast<ULevelTile*>(Tile));
+			if (UObject* Blueprint = Tile ? Tile->ClassGeneratedBy.Get() : nullptr)
+			{
+				GEditor->GetEditorSubsystem<UAssetEditorSubsystem>()->OpenEditorForAsset(Blueprint);
+			}
 		});
 	RegisterTab(*InTabManager, ELevelTileEditorTab::Tiles, List.ToSharedRef());
 }

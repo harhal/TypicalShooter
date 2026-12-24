@@ -6,7 +6,7 @@
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 
 namespace LevelRoomsBuilderCoverImpl

@@ -7,7 +7,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileActor.h"
 #include "UObject/UnrealType.h"
 

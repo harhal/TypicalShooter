@@ -6,7 +6,8 @@
 
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelTileTestMake.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
@@ -21,14 +22,6 @@ namespace LevelTilesSlotRolesTest
 		Geometry.TileSize = 800.f;
 		Geometry.LayerHeight = 600.f;
 		return Geometry;
-	}
-
-	ULevelTile* MakeTile(const ELevelTileRole Role)
-	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
-		Tile->Prefab = AActor::StaticClass();
-		return Tile;
 	}
 
 	FLevelTileMeasure Measure(const FBox& Bounds, const TArray<FLevelTileSlot>& Slots)
@@ -81,7 +74,7 @@ bool FLevelTilesValidateSlotsTest::RunTest(const FString& Parameters)
 	const FLevelTileSlot Front{FTransform(FRotator(0.0, 180.0, 0.0), FVector(-60.0, 0.0, 80.0)), Button};
 
 	const FLevelTileMeasure Good = Measure(GreyCrate, {Front});
-	const TArray<FLevelTileIssue> GoodIssues = LevelTileValidation::Check(*MakeTile(ELevelTileRole::Cover), &Good, Geometry);
+	const TArray<FLevelTileIssue> GoodIssues = LevelTileValidation::Check(*LevelTileTest::MakeTile(ELevelTileRole::Cover), &Good, Geometry);
 	for (const FLevelTileIssue& Issue : GoodIssues)
 	{
 		AddInfo(Issue.Message);
@@ -90,22 +83,22 @@ bool FLevelTilesValidateSlotsTest::RunTest(const FString& Parameters)
 
 	const FLevelTileMeasure Far = Measure(GreyCrate, {{FTransform(FVector(-2000.0, 0.0, 80.0)), Button}});
 	TestTrue(TEXT("A slot out of the role's space is an error"),
-		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::Cover), &Far, Geometry), ELevelTileIssueSeverity::Error, TEXT("slot")));
+		HasIssue(LevelTileValidation::Check(*LevelTileTest::MakeTile(ELevelTileRole::Cover), &Far, Geometry), ELevelTileIssueSeverity::Error, TEXT("slot")));
 
 	const FLevelTileMeasure Empty = Measure(GreyCrate, {{Front.Transform, 0}});
 	TestTrue(TEXT("A slot taking nothing warns"),
-		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::Cover), &Empty, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
+		HasIssue(LevelTileValidation::Check(*LevelTileTest::MakeTile(ELevelTileRole::Cover), &Empty, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
 
 	const FBox GreyWall(FVector(-20.0, -200.0, 0.0), FVector(20.0, 200.0, Geometry.LayerHeight));
 	const FLevelTileMeasure OnWall = Measure(GreyWall, {{FTransform(FVector(-20.0, 0.0, 100.0)), Button}});
 	TestFalse(TEXT("Puzzle slots may appear on any tile role"),
-		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::Wall), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
+		HasIssue(LevelTileValidation::Check(*LevelTileTest::MakeTile(ELevelTileRole::Wall), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
 	TestFalse(TEXT("... and on cover/chamfer variants"),
-		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::Cover), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
+		HasIssue(LevelTileValidation::Check(*LevelTileTest::MakeTile(ELevelTileRole::Cover), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
 	TestFalse(TEXT("... and in a pillar"),
-		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::Pillar), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
+		HasIssue(LevelTileValidation::Check(*LevelTileTest::MakeTile(ELevelTileRole::Pillar), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
 	TestFalse(TEXT("... and in a room core (LevelGenerationRules B8)"),
-		HasIssue(LevelTileValidation::Check(*MakeTile(ELevelTileRole::Core), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
+		HasIssue(LevelTileValidation::Check(*LevelTileTest::MakeTile(ELevelTileRole::Core), &OnWall, Geometry), ELevelTileIssueSeverity::Warning, TEXT("slot")));
 	return true;
 }
 

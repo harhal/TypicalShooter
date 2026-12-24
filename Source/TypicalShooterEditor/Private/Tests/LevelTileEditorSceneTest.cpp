@@ -5,9 +5,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelGen/Rooms/LevelCover.h"
-#include "Tests/ChamferTestContent.h"
+#include "Tests/LevelTileTestActors.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
@@ -18,14 +18,6 @@
 namespace LevelTileEditorSceneTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
-
-	ULevelTile* MakeTile(const ELevelTileRole Role, UClass* Prefab)
-	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
-		Tile->Prefab = Prefab;
-		return Tile;
-	}
 
 	bool HasError(const TArray<FLevelTileIssue>& Issues)
 	{
@@ -38,7 +30,7 @@ bool FLevelTileEditorTileSceneTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTileEditorSceneTest;
 	FLevelTileEditorScene Scene;
-	Scene.ShowTile(MakeTile(ELevelTileRole::Cover, TileTestContent::GetPrefab(ELevelTileRole::Cover)), nullptr, ELevelRoomKind::Corridor, 1);
+	Scene.ShowTile(TileTestContent::GetPrefab(ELevelTileRole::Cover), nullptr, ELevelRoomKind::Corridor, 1);
 
 	const ALevelTilePreview* Preview = Scene.GetTilePreview();
 	if (!TestNotNull(TEXT("A tile preview in the scene"), Preview))
@@ -52,8 +44,8 @@ bool FLevelTileEditorTileSceneTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The camera has something to frame"), Scene.GetBounds().IsValid != 0);
 	TestNull(TEXT("No style preview"), Scene.GetStylePreview());
 
-	Scene.ShowTile(MakeTile(ELevelTileRole::Floor, ChamferTestContent::GetPlain()), nullptr, ELevelRoomKind::Corridor, 1);
-	TestTrue(TEXT("A chamfer as a floor: errors with their severity"), HasError(Scene.GetIssues()));
+	Scene.ShowTile(ALevelTileTestBarePodium::StaticClass(), nullptr, ELevelRoomKind::Corridor, 1);
+	TestTrue(TEXT("A tile without geometry: errors with their severity"), HasError(Scene.GetIssues()));
 	TestTrue(TEXT("... the same preview is reused"), Scene.GetTilePreview() == Preview);
 
 	Scene.ShowTile(nullptr, nullptr, ELevelRoomKind::Corridor, 1);

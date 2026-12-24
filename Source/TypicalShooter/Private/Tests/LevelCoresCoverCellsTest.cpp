@@ -11,7 +11,7 @@
 #include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelRoomsTestFixture.h"
 
 namespace LevelCoresCoverCellsTest
@@ -84,9 +84,9 @@ bool FLevelCoresCoverCellsTest::RunTest(const FString& Parameters)
 
 	// A wall of three Solid cells never cuts an arena apart.
 	{
-		ULevelCoreTile* Wall = NewObject<ULevelCoreTile>();
+		ALevelCoreTileActor* Wall = NewObject<ALevelCoreTileActor>();
 		Wall->Cells = LevelCoresTest::MakeSolid({FHhAxialCoord(-1, 0), FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)});
-		const TArray<const ULevelCoreTile*> Cores = {Wall};
+		const TArray<const ALevelCoreTileActor*> Cores = {Wall};
 		int32 InArenas = 0;
 		for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 		{

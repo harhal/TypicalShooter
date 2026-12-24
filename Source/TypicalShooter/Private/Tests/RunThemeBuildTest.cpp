@@ -20,9 +20,9 @@
 namespace RunThemeBuildTest
 {
 	/** The Theme.Base value on the piece's first material; false if it has none. */
-	bool GetBaseColor(const AStaticMeshActor& Piece, FLinearColor& OutColor)
+	bool GetBaseColor(const ALevelTileTestPiece& Piece, FLinearColor& OutColor)
 	{
-		const UMaterialInstanceDynamic* Instance = Cast<UMaterialInstanceDynamic>(Piece.GetStaticMeshComponent()->GetMaterial(0));
+		const UMaterialInstanceDynamic* Instance = Cast<UMaterialInstanceDynamic>(Piece.Mesh->GetMaterial(0));
 		const FVectorParameterValue* Found = Instance ? Instance->VectorParameterValues.FindByPredicate([](const FVectorParameterValue& Value)
 		{
 			return Value.ParameterInfo.Name == ULevelThemeSettings::Get().BaseParameter;
@@ -34,16 +34,16 @@ namespace RunThemeBuildTest
 		return Found != nullptr;
 	}
 
-	/** Gives the bare static mesh actor pieces a cube, so they have a material slot. */
+	/** Gives the plain pieces a cube, so they have a material slot. */
 	void GiveCubes(UWorld& World)
 	{
 		UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 		World.AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([Cube](AActor* Actor)
 		{
-			if (AStaticMeshActor* Mesh = Cast<AStaticMeshActor>(Actor))
+			if (ALevelTileTestPiece* Piece = Cast<ALevelTileTestPiece>(Actor))
 			{
-				Mesh->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
-				Mesh->GetStaticMeshComponent()->SetStaticMesh(Cube);
+				Piece->Mesh->SetMobility(EComponentMobility::Movable);
+				Piece->Mesh->SetStaticMesh(Cube);
 			}
 		}));
 	}
@@ -89,7 +89,7 @@ bool FRunBuildThemeAppliedTest::RunTest(const FString& Parameters)
 	int32 ArenaFloors = 0, OtherFloors = 0, Uncoloured = 0, WrongColour = 0;
 	for (const AActor* Actor : Builder->GetPieces())
 	{
-		const AStaticMeshActor* Piece = Cast<AStaticMeshActor>(Actor);
+		const ALevelTileTestPiece* Piece = Cast<ALevelTileTestPiece>(Actor);
 		FLinearColor Base;
 		if (!Piece || !RunThemeBuildTest::GetBaseColor(*Piece, Base))
 		{
@@ -97,7 +97,7 @@ bool FRunBuildThemeAppliedTest::RunTest(const FString& Parameters)
 			continue;
 		}
 		WrongColour += Base.Equals(FLinearColor::Red, 0.01f) ? 0 : 1;
-		const UMaterialInstanceDynamic* Instance = Cast<UMaterialInstanceDynamic>(Piece->GetStaticMeshComponent()->GetMaterial(0));
+		const UMaterialInstanceDynamic* Instance = Cast<UMaterialInstanceDynamic>(Piece->Mesh->GetMaterial(0));
 		if (const bool* bArena = ArenaCells.Find(Piece->GetActorLocation()))
 		{
 			TestTrue(TEXT("Floor material by the cell's block"), Instance->Parent == (*bArena ? ArenaFloor : Master));

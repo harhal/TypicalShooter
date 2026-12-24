@@ -7,7 +7,7 @@
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 #include "LevelGen/Tiles/LevelTiles.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"

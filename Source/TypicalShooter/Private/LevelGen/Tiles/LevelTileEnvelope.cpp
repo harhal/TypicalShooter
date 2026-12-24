@@ -4,7 +4,7 @@
 
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 
 FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry& Geometry)
 {
@@ -54,7 +54,7 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 	}
 }
 
-FBox LevelTileEnvelope::GetCore(const ULevelCoreTile& Core, const FLevelRoomGeometry& Geometry)
+FBox LevelTileEnvelope::GetCore(const ALevelCoreTileActor& Core, const FLevelRoomGeometry& Geometry)
 {
 	FLevelRoomGeometry AtOrigin = Geometry;
 	AtOrigin.Origin = FVector::ZeroVector;
@@ -70,8 +70,8 @@ FBox LevelTileEnvelope::GetCore(const ULevelCoreTile& Core, const FLevelRoomGeom
 	return Box;
 }
 
-FBox LevelTileEnvelope::GetFor(const ULevelTile& Tile, const FLevelRoomGeometry& Geometry)
+FBox LevelTileEnvelope::GetFor(const ALevelTileActor& Tile, const FLevelRoomGeometry& Geometry)
 {
-	const ULevelCoreTile* Core = Cast<ULevelCoreTile>(&Tile);
-	return Core ? GetCore(*Core, Geometry) : Get(Tile.Role, Geometry);
+	const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(&Tile);
+	return Core ? GetCore(*Core, Geometry) : Get(Tile.TileRole, Geometry);
 }

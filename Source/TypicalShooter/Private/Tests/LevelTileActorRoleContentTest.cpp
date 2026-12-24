@@ -1,4 +1,4 @@
-// The prefab of every tile set entry says itself that it is of the group's role (TileActor R4).
+// Every tile set entry names a tile actor whose own role is the group's (TileActor R3, R4).
 
 #include "Misc/AutomationTest.h"
 
@@ -25,7 +25,6 @@ bool FLevelTileActorRoleContentTest::RunTest(const FString& Parameters)
 	TArray<FAssetData> Sets;
 	IAssetRegistry::GetChecked().GetAssetsByClass(ULevelTileSet::StaticClass()->GetClassPathName(), Sets, true);
 	TestFalse(TEXT("There are tile sets"), Sets.IsEmpty());
-	TSet<const UClass*> Checked;
 	for (const FAssetData& Asset : Sets)
 	{
 		const ULevelTileSet* Set = Cast<ULevelTileSet>(Asset.GetAsset());
@@ -33,21 +32,15 @@ bool FLevelTileActorRoleContentTest::RunTest(const FString& Parameters)
 		{
 			for (const FLevelTileSetEntry& Entry : Group.Entries)
 			{
-				const UClass* Class = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr;
-				if (!Class || Checked.Contains(Class))
+				const ALevelTileActor* Tile = Entry.LoadTile();
+				if (!Tile)
 				{
-					continue;
+					AddError(FString::Printf(TEXT("%s: no tile actor %s"), *Asset.AssetName.ToString(), *Entry.TileClass.ToString()));
 				}
-				Checked.Add(Class);
-				const ALevelTileActor* Actor = Cast<ALevelTileActor>(Class->GetDefaultObject());
-				if (!Actor)
+				else if (Tile->TileRole != Group.Role)
 				{
-					AddError(FString::Printf(TEXT("%s: %s is no tile actor"), *Asset.AssetName.ToString(), *Class->GetName()));
-				}
-				else if (Actor->TileRole != Group.Role)
-				{
-					AddError(FString::Printf(TEXT("%s: %s is a %s in the group of %s"), *Asset.AssetName.ToString(), *Class->GetName(),
-						*GetRoleName(Actor->TileRole), *GetRoleName(Group.Role)));
+					AddError(FString::Printf(TEXT("%s: %s is a %s in the group of %s"), *Asset.AssetName.ToString(), *Tile->GetClass()->GetName(),
+						*GetRoleName(Tile->TileRole), *GetRoleName(Group.Role)));
 				}
 			}
 		}

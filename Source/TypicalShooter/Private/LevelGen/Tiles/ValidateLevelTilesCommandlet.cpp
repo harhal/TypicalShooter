@@ -8,7 +8,7 @@
 #include "TypicalShooter.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"
@@ -57,6 +57,23 @@ namespace ValidateLevelTilesCommandlet
 		}
 		return Assets;
 	}
+
+	/** Every tile blueprint's class, loaded; native and abstract ones are no tiles by themselves. */
+	TArray<UClass*> LoadTileClasses(IAssetRegistry& Registry)
+	{
+		TSet<FTopLevelAssetPath> Paths;
+		Registry.GetDerivedClassNames({ALevelTileActor::StaticClass()->GetClassPathName()}, {}, Paths);
+		TArray<UClass*> Classes;
+		for (const FTopLevelAssetPath& Path : Paths)
+		{
+			UClass* Class = LoadClass<ALevelTileActor>(nullptr, *Path.ToString());
+			if (Class && Class->HasAnyClassFlags(CLASS_CompiledFromBlueprint) && !Class->HasAnyClassFlags(CLASS_Abstract))
+			{
+				Classes.Add(Class);
+			}
+		}
+		return Classes;
+	}
 }
 
 int32 UValidateLevelTilesCommandlet::Main(const FString& Params)
@@ -67,9 +84,9 @@ int32 UValidateLevelTilesCommandlet::Main(const FString& Params)
 	FPreviewScene Scene;
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	FTotals Totals;
-	for (const ULevelTile* Tile : LoadAll<ULevelTile>(Registry))
+	for (UClass* Tile : LoadTileClasses(Registry))
 	{
-		Report(*Tile, LevelTileValidation::CheckInWorld(*Scene.GetWorld(), *Tile, Geometry), Totals);
+		Report(*Tile, LevelTileValidation::CheckInWorld(*Scene.GetWorld(), Tile, Geometry), Totals);
 	}
 	for (const ULevelSlotObject* Object : LoadAll<ULevelSlotObject>(Registry))
 	{

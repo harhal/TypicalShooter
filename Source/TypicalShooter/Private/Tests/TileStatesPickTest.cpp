@@ -29,15 +29,15 @@ bool FTileStatesPickTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelBiomeTest;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	const ULevelTile* Unsealable = MakeTile(ELevelTileRole::Door, TSoftClassPtr<AActor>(ATileStatesTestUnsealableDoor::StaticClass()));
-	const ULevelTile* Full = MakeTile(ELevelTileRole::Door, TSoftClassPtr<AActor>(ALevelDoor::StaticClass()));
-	Set->AddTile(Unsealable, 100.f);
+	const TSoftClassPtr<ALevelTileActor> Unsealable(ATileStatesTestUnsealableDoor::StaticClass());
+	const TSoftClassPtr<ALevelTileActor> Full(ALevelDoor::StaticClass());
+	Set->AddTile(ELevelTileRole::Door, Unsealable, 100.f);
 	FLevelTileQuery Query;
 	Query.Role = ELevelTileRole::Door;
 	TestTrue(TEXT("A place that asks nothing takes any"), LevelTiles::Pick(*Set, Query, 1) == Unsealable);
 	Query.States = TileStateNeeds::ForDoor(ELevelDoorState::Arena, false);
-	TestNull(TEXT("An arena's door must be sealed: none fits"), LevelTiles::Pick(*Set, Query, 1));
-	Set->AddTile(Full, 0.1f);
+	TestTrue(TEXT("An arena's door must be sealed: none fits"), LevelTiles::Pick(*Set, Query, 1).IsNull());
+	Set->AddTile(ELevelTileRole::Door, Full, 0.1f);
 	for (int32 Seed = 0; Seed < 20; ++Seed)
 	{
 		TestTrue(TEXT("Only the fitting one, however rare"), LevelTiles::Pick(*Set, Query, Seed) == Full);

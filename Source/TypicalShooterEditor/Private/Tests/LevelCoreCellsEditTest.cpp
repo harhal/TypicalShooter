@@ -7,16 +7,19 @@
 #include "Editor.h"
 #include "Tests/CoreTestContent.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelTileEditor/LevelCoreCellsEdit.h"
 #include "UObject/Package.h"
 
 namespace LevelCoreCellsEditTest
 {
-	ULevelCoreTile* MakeCore(const TCHAR* Name)
+	/** A pedestal without cells. */
+	ALevelCoreTileActor* MakeCore(const TCHAR* Name)
 	{
 		UPackage* Package = CreatePackage(*FString::Printf(TEXT("/Temp/LevelCoreCellsEditTest/%s"), Name));
-		return NewObject<ULevelCoreTile>(Package, Name, RF_Public | RF_Standalone | RF_Transactional);
+		ALevelCoreTileActor* Core = NewObject<ALevelCoreTileActor>(Package, CoreTestContent::GetPrefab(TEXT("Pedestal")), Name, RF_Public | RF_Standalone | RF_Transactional);
+		Core->Cells.Reset();
+		return Core;
 	}
 
 	void Discard(UObject* Asset)
@@ -32,7 +35,7 @@ bool FLevelTileEditorCoreCellsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelCoreCellsEditTest;
 	using ERole = ELevelTileCellRole;
-	ULevelCoreTile* Core = MakeCore(TEXT("DA_Core_EditTest"));
+	ALevelCoreTileActor* Core = MakeCore(TEXT("CoreEditTest"));
 	int32 Changes = 0;
 	const FDelegateHandle Handle = FCoreUObjectDelegates::OnObjectPropertyChanged.AddLambda([&](UObject* Object, FPropertyChangedEvent&)
 	{
@@ -62,7 +65,6 @@ bool FLevelTileEditorCoreCellsTest::RunTest(const FString& Parameters)
 
 	// The pedestal's reward point stands over its anchor: a Walkable anchor becomes a reward cell, a Solid one stays.
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
-	Core->Prefab = CoreTestContent::GetPrefab(TEXT("Pedestal"));
 	TestEqual(TEXT("A Solid anchor keeps its role"), LevelCoreCellsEdit::FillFromPrefab(*Core, Geometry), 0);
 	LevelCoreCellsEdit::Paint(*Core, FHhAxialCoord(0, 0), ERole::Walkable);
 	TestEqual(TEXT("A Walkable anchor takes the reward point"), LevelCoreCellsEdit::FillFromPrefab(*Core, Geometry), 1);

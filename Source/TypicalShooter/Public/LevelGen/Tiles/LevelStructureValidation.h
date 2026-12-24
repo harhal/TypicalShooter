@@ -5,11 +5,13 @@
 #include "CoreMinimal.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
+class ALevelStructureTileActor;
+
 namespace LevelStructureValidation
 {
 	/**
-	 * Issues of a tile with the Structure role: not a structure tile asset, no parts, a part without a prefab or off the
+	 * Issues of a structure: no parts, a part without a prefab or off the
 	 * structure's cells (errors); a part on a Free cell (warning: other tiles may take it).
 	 */
-	TYPICALSHOOTER_API TArray<FLevelTileIssue> Check(const ULevelTile& Tile);
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> Check(const ALevelStructureTileActor& Structure);
 }

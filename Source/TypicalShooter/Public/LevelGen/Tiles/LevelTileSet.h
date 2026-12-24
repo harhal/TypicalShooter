@@ -5,10 +5,9 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelTileSet.generated.h"
-
-class ALevelTileActor;
 
 /** A tile candidate and its relative chance among entries of the same role. */
 USTRUCT(BlueprintType)
@@ -16,15 +15,18 @@ struct TYPICALSHOOTER_API FLevelTileSetEntry
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tile", meta = (AssetBundles = "Client,Server"))
-	TObjectPtr<const ULevelTile> Tile;
+	/** The tile's actor; soft: a set does not load its tiles (TileActor R3). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tile", meta = (DisplayName = "Tile"))
+	TSoftClassPtr<ALevelTileActor> TileClass;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tile", meta = (ClampMin = 0))
 	float Weight = 1.f;
 
-	/** The tile's actor; soft: a set does not load the prefabs of its tiles (TileActor R3). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tile")
-	TSoftClassPtr<ALevelTileActor> TileClass;
+	/** The tile's data, its class's default object (loads the class); null without a tile. */
+	const ALevelTileActor* LoadTile() const;
+
+	/** The entry may be picked: it has a tile and a weight. */
+	bool IsUsable() const { return !TileClass.IsNull() && Weight > 0.f; }
 };
 
 /** Candidates for one placement role. */
@@ -39,7 +41,7 @@ struct TYPICALSHOOTER_API FLevelTileSetRole
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tiles")
 	TArray<FLevelTileSetEntry> Entries;
 
-	/** Chance that LevelTiles::Pick takes entry Index: its weight over the total of the usable entries (tile, weight > 0). */
+	/** Chance that LevelTiles::Pick takes entry Index: its weight over the total of the usable entries. */
 	float GetChance(int32 Index) const;
 };
 
@@ -59,14 +61,14 @@ public:
 
 	void AddSlotObject(const ULevelSlotObject* Object, float Weight = 1.f);
 
-	/** Adds a tile to the group for its role. */
-	void AddTile(const ULevelTile* Tile, float Weight = 1.f);
+	/** Adds a tile to the group of Role (its own TileRole: CheckSet reports another). */
+	void AddTile(ELevelTileRole Role, const TSoftClassPtr<ALevelTileActor>& TileClass, float Weight = 1.f);
 
 	/** The group of Role; nullptr if the set has none. */
 	const FLevelTileSetRole* FindRole(ELevelTileRole Role) const;
 
 	/** Flattened read-only view for previews and editor tools. */
-	TArray<TObjectPtr<const ULevelTile>> GetTiles() const;
+	TArray<TSoftClassPtr<ALevelTileActor>> GetTiles() const;
 
 #if WITH_EDITOR
 	/** LevelTileValidation::CheckSet (LevelTiles R6); the tiles validate themselves. */

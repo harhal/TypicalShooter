@@ -22,15 +22,9 @@ bool FLevelTileContextTest::RunTest(const FString& Parameters)
 	FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	Geometry.TileSize = 800.f;
 	Geometry.LayerHeight = 600.f;
-	ULevelTile* Floor = NewObject<ULevelTile>();
-	Floor->Role = ELevelTileRole::Floor;
-	Floor->Prefab = TileTestContent::GetPrefab(ELevelTileRole::Floor);
-	ULevelTile* Wall = NewObject<ULevelTile>();
-	Wall->Role = ELevelTileRole::Wall;
-	Wall->Prefab = TileTestContent::GetPrefab(ELevelTileRole::Floor);
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	Set->AddTile(Floor);
-	Set->AddTile(Wall);
+	Set->AddTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	Set->AddTile(ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	ULevelTheme* Theme = NewObject<ULevelTheme>();
 	Theme->ThemeMaterial = TSoftObjectPtr<UMaterialInterface>(NewObject<UMaterial>());
 	ULevelRoomStyle* Style = NewObject<ULevelRoomStyle>();

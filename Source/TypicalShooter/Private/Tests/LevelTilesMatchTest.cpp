@@ -1,24 +1,15 @@
-// Tests for matching level tiles to pieces (LevelTiles R1): role of a piece, room kind and height filters.
+// What a piece of a level asks of a tile (LevelTiles R1): its role, room kind and height.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 
 namespace LevelTilesMatchTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
-
-	ULevelTile* MakeTile(const ELevelTileRole Role, const TArray<ELevelRoomKind>& RoomKinds = {}, const int32 Layers = 0)
-	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
-		(void)RoomKinds;
-		(void)Layers;
-		return Tile;
-	}
 
 	FLevelRoomPiece MakePiece(const ELevelRoomPieceKind Kind, const ELevelRoomKind RoomKind = ELevelRoomKind::Corridor)
 	{
@@ -46,38 +37,6 @@ bool FLevelTilesRoleOfPieceTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("... and its query"), LevelTiles::MakeQuery(Half).Role, ELevelTileRole::ChamferHalf);
 	TestEqual(TEXT("query room kind"), Query.RoomKind, ELevelRoomKind::Corridor);
 	TestEqual(TEXT("query layers"), Query.Layers, 2);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesMatchesRoleTest, "TypicalShooter.LevelTiles.MatchesRole", LevelTilesMatchTest::Flags)
-bool FLevelTilesMatchesRoleTest::RunTest(const FString& Parameters)
-{
-	using namespace LevelTilesMatchTest;
-	const FLevelTileQuery Wall = LevelTiles::MakeQuery(MakePiece(ELevelRoomPieceKind::Wall));
-	TestTrue(TEXT("a wall tile fits a wall"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Wall), Wall));
-	TestFalse(TEXT("a doorway tile does not"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Doorway), Wall));
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesMatchesRoomKindsTest, "TypicalShooter.LevelTiles.MatchesRoomKinds", LevelTilesMatchTest::Flags)
-bool FLevelTilesMatchesRoomKindsTest::RunTest(const FString& Parameters)
-{
-	using namespace LevelTilesMatchTest;
-	const FLevelTileQuery ArenaFloor = LevelTiles::MakeQuery(MakePiece(ELevelRoomPieceKind::Floor, ELevelRoomKind::BigArena));
-	TestTrue(TEXT("no filter = any room"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Floor), ArenaFloor));
-	TestTrue(TEXT("room kind no longer filters tiles"), LevelTiles::Matches(*MakeTile(ELevelTileRole::Floor), ArenaFloor));
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesMatchesLayersTest, "TypicalShooter.LevelTiles.MatchesLayers", LevelTilesMatchTest::Flags)
-bool FLevelTilesMatchesLayersTest::RunTest(const FString& Parameters)
-{
-	using namespace LevelTilesMatchTest;
-	FLevelRoomPiece Chamfer = MakePiece(ELevelRoomPieceKind::Chamfer, ELevelRoomKind::Corridor);
-	Chamfer.Layers = 2;
-	const FLevelTileQuery Tall = LevelTiles::MakeQuery(Chamfer);
-	TestTrue(TEXT("0 = any height"), LevelTiles::Matches(*MakeTile(ELevelTileRole::ChamferCorner), Tall));
-	TestTrue(TEXT("height is supplied by the tile actor context"), LevelTiles::Matches(*MakeTile(ELevelTileRole::ChamferCorner), Tall));
 	return true;
 }
 

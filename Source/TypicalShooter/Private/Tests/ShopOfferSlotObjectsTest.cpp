@@ -9,6 +9,7 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/States/TileStateNeeds.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShopOfferSlotObjectsTest, "TypicalShooter.Shop.OfferSlotObjects",
@@ -34,9 +35,9 @@ bool FShopOfferSlotObjectsTest::RunTest(const FString& Parameters)
 			const UClass* Class = Offer->Prefab.LoadSynchronous();
 			TestTrue(Name + TEXT(": ... of the offers' class"), Class && Class->IsChildOf<ALevelShopOffer>());
 		}
-		for (const ULevelTile* Tile : Set->GetTiles())
+		for (const TSoftClassPtr<ALevelTileActor>& Tile : Set->GetTiles())
 		{
-			const UClass* Class = Tile ? Tile->Prefab.LoadSynchronous() : nullptr;
+			const UClass* Class = Tile.LoadSynchronous();
 			TestFalse(Name + TEXT(": no offer among the tiles"), Class && Class->IsChildOf<ALevelShopOffer>());
 		}
 	}

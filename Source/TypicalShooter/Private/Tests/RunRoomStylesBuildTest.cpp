@@ -7,11 +7,6 @@
 
 #include "LevelBiomeTestFixture.h"
 #include "RunBuildTestFixture.h"
-#include "Engine/DecalActor.h"
-#include "Engine/Note.h"
-#include "Engine/TargetPoint.h"
-#include "Engine/TextRenderActor.h"
-#include "GameFramework/Info.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunRoomStylesBuiltTest, "TypicalShooter.Run.RoomStyles.Built", RunBuildTest::Flags)
 bool FRunRoomStylesBuiltTest::RunTest(const FString& Parameters)
@@ -20,19 +15,19 @@ bool FRunRoomStylesBuiltTest::RunTest(const FString& Parameters)
 	using namespace LevelBiomeTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	// A floor prefab of its own per style.
-	auto FloorSet = [](UClass* Floor) { return MakeSet({{ELevelTileRole::Floor, TSoftClassPtr<AActor>(Floor)}}); };
-	ULevelBiome* Biome = LevelBiomeTest::MakeBiome(FloorSet(ANote::StaticClass()));
-	GetArenaStyle(*Biome).TileSet = FloorSet(ATargetPoint::StaticClass());
-	GetShopStyle(*Biome).TileSet = FloorSet(ATextRenderActor::StaticClass());
-	const_cast<ULevelRoomStyle*>(Biome->Rooms.RewardRoomStyle.Get())->TileSet = FloorSet(ADecalActor::StaticClass());
-	GetElevatorStyle(*Biome).TileSet = FloorSet(AInfo::StaticClass());
+	auto FloorSet = [](UClass* Floor) { return MakeSet({{ELevelTileRole::Floor, TSoftClassPtr<ALevelTileActor>(Floor)}}); };
+	ULevelBiome* Biome = LevelBiomeTest::MakeBiome(FloorSet(ALevelTileTestPieceB::StaticClass()));
+	GetArenaStyle(*Biome).TileSet = FloorSet(ALevelTileTestPieceC::StaticClass());
+	GetShopStyle(*Biome).TileSet = FloorSet(ALevelTileTestPieceD::StaticClass());
+	const_cast<ULevelRoomStyle*>(Biome->Rooms.RewardRoomStyle.Get())->TileSet = FloorSet(ALevelTileTestPieceE::StaticClass());
+	GetElevatorStyle(*Biome).TileSet = FloorSet(ALevelTileTestPieceF::StaticClass());
 	const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 
-	TMap<ELevelRoomKind, UClass*> Expected = {{ELevelRoomKind::BigArena, ATargetPoint::StaticClass()},
-		{ELevelRoomKind::SmallArena, ATargetPoint::StaticClass()}, {ELevelRoomKind::Shop, ATextRenderActor::StaticClass()},
-		{ELevelRoomKind::RewardRoom, ADecalActor::StaticClass()}, {ELevelRoomKind::Entrance, AInfo::StaticClass()},
-		{ELevelRoomKind::MainExit, AInfo::StaticClass()}, {ELevelRoomKind::BonusElevator, AInfo::StaticClass()}};
+	TMap<ELevelRoomKind, UClass*> Expected = {{ELevelRoomKind::BigArena, ALevelTileTestPieceC::StaticClass()},
+		{ELevelRoomKind::SmallArena, ALevelTileTestPieceC::StaticClass()}, {ELevelRoomKind::Shop, ALevelTileTestPieceD::StaticClass()},
+		{ELevelRoomKind::RewardRoom, ALevelTileTestPieceE::StaticClass()}, {ELevelRoomKind::Entrance, ALevelTileTestPieceF::StaticClass()},
+		{ELevelRoomKind::MainExit, ALevelTileTestPieceF::StaticClass()}, {ELevelRoomKind::BonusElevator, ALevelTileTestPieceF::StaticClass()}};
 	// Floors stand on their cell's centre (the elevators' shafts are their own pieces: only their floor cells count).
 	TMap<FVector, ELevelRoomKind> CellKinds;
 	for (const FLevelBlock& Block : Layout.Blocks)
@@ -47,14 +42,14 @@ bool FRunRoomStylesBuiltTest::RunTest(const FString& Parameters)
 	for (const AActor* Actor : Builder->GetPieces())
 	{
 		const ELevelRoomKind* Kind = IsValid(Actor) ? CellKinds.Find(Actor->GetActorLocation()) : nullptr;
-		const TArray<UClass*> FloorClasses = {ANote::StaticClass(), ATargetPoint::StaticClass(), ATextRenderActor::StaticClass(),
-			ADecalActor::StaticClass(), AInfo::StaticClass()};
+		const TArray<UClass*> FloorClasses = {ALevelTileTestPieceB::StaticClass(), ALevelTileTestPieceC::StaticClass(), ALevelTileTestPieceD::StaticClass(),
+			ALevelTileTestPieceE::StaticClass(), ALevelTileTestPieceF::StaticClass()};
 		if (!Kind || !FloorClasses.Contains(Actor->GetClass()))
 		{
 			continue;
 		}
 		UClass* const* Class = Expected.Find(*Kind);
-		const bool bRight = Actor->GetClass() == (Class ? *Class : ANote::StaticClass());
+		const bool bRight = Actor->GetClass() == (Class ? *Class : ALevelTileTestPieceB::StaticClass());
 		Wrong += bRight ? 0 : 1;
 		if (!bRight)
 		{

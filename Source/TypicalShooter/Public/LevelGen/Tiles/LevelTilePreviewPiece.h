@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 
 namespace LevelTilePreviewPiece
 {

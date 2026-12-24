@@ -75,7 +75,7 @@ namespace RunContentTest
 		const FLevelTileSetRole* Group = Set ? Set->FindRole(Role) : nullptr;
 		for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
 		{
-			if (UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr)
+			if (UClass* Prefab = Entry.TileClass.LoadSynchronous())
 			{
 				Prefabs.AddUnique(Prefab);
 			}

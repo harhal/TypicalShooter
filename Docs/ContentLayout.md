@@ -31,9 +31,8 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 |-----|----------|-----|
 | `Styles` | `DA_<Вид>Style_` | ассеты стилей комнат |
 | `TileSets` | `DA_TileSet_` | наборы тайлов (стилей и общий `DA_TileSet_GreyRooms`) |
-| `Tiles` | `DA_Tile_`, `DA_Core_`, `DA_Structure_` | тайлы, ядра, структуры |
 | `SlotObjects` | `DA_Slot_` | объекты слотов (триггеры, механизмы, предложения магазинов) |
-| `Prefabs` | `BP_` | префабы тайлов, ядер, триггеров; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift` |
+| `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери) и префабы объектов слотов; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift` |
 | `Encounters` | `DA_Encounter_` | противники стилей арен |
 | `Biomes` | `DA_Biome_`, `DA_Theme_` | биомы и их темы |
 | `Materials` | `M_`, `MI_`, `MF_` | материал темы `M_LevelTheme`, `MI_LevelTheme_*`, поверхности биомов `MI_<Биом>_Surface` |
@@ -41,8 +40,8 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `Maps` | `Lvl_` | `Lvl_Lobby`, `Lvl_Rooms`, `Lvl_TileWorkshop`, `Lvl_FirstPerson` (все в `Common/Common/Common`) |
 
 Примеры:
-- `Levels/Styles/Tier1/Slums/Corridor_Slums/DA_CorridorStyle_Slums`, его тайлы `Levels/Tiles/Tier1/Slums/Corridor_Slums/DA_Tile_Slums_*`,
-  префабы `Levels/Prefabs/Tier1/Slums/Corridor_Slums/BP_Slums_*`.
+- `Levels/Styles/Tier1/Slums/Corridor_Slums/DA_CorridorStyle_Slums`, его тайлы
+  `Levels/Prefabs/Tier1/Slums/Corridor_Slums/BP_Slums_*`.
 - `Levels/Biomes/Tier2/Foundry/Common/DA_Biome_Foundry`, `Levels/Materials/Tier2/Foundry/Common/MI_Foundry_Surface`.
 - Финал: `Levels/Styles/Finale/Boardroom/Arena_Boardroom`, `…/Elevator_ExecutiveLift`.
 - Серое: `Levels/Prefabs/Common/Common/Common/BP_GreyRoom_Wall`, `Levels/TileSets/Common/Common/Arena_Ritual/DA_TileSet_ArenaStyle_Ritual`.

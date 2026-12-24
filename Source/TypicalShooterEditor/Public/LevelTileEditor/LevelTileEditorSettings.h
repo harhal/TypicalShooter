@@ -11,7 +11,6 @@ enum class ELevelTileEditorText : uint8
 {
 	ThemeAsset,
 	AssetCategory,
-	TileAsset,
 	SetAsset,
 	PaintCellUndo,
 	EraseCellUndo,
@@ -22,9 +21,6 @@ enum class ELevelTileEditorText : uint8
 	LayersTip,
 	RotationLabel,
 	RotationTip,
-	CreatePrefab,
-	CreatePrefabTip,
-	CreatePrefabUndo,
 	NextVariant,
 	NextVariantTip,
 	CellsHint,
@@ -33,12 +29,10 @@ enum class ELevelTileEditorText : uint8
 	NoIssues
 };
 
-/** The windows; a multi-cell tile (core, structure) has its own layout of the tile window. */
+/** The windows; a tile itself is edited in its blueprint's window. */
 UENUM()
 enum class ELevelTileEditorWindow : uint8
 {
-	Tile,
-	Core,
 	Set,
 	Theme
 };
@@ -147,13 +141,6 @@ public:
 	/** Highest chamfer to preview, in layers. */
 	UPROPERTY(Config, EditAnywhere, Category = "Windows", meta = (ClampMin = 1))
 	int32 MaxLayers = 1;
-
-	/** A new prefab is named after its tile: this prefix off, that one on (Docs/Conventions.md). */
-	UPROPERTY(Config, EditAnywhere, Category = "Prefabs")
-	FString TilePrefix;
-
-	UPROPERTY(Config, EditAnywhere, Category = "Prefabs")
-	FString PrefabPrefix;
 
 	/** Where the camera looks at a new asset from, how far in radii of what is shown, the smallest radius. */
 	UPROPERTY(Config, EditAnywhere, Category = "Viewport")

@@ -17,7 +17,7 @@
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 namespace ArenaPuzzlesBlockPuzzleTest
@@ -26,7 +26,7 @@ namespace ArenaPuzzlesBlockPuzzleTest
 	{
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
 		// Every wall carries a trigger slot: puzzles take slots of any placed tile (BiomeSettings T2b).
-		const TSoftClassPtr<AActor> SlotWall(APuzzleSlotsTestDecor::StaticClass());
+		const TSoftClassPtr<ALevelTileActor> SlotWall(APuzzleSlotsTestDecor::StaticClass());
 		LevelBiomeTest::SetTileSet(*Biome, LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, SlotWall}}));
 		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 		Builder->Biome = Biome;

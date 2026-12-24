@@ -21,20 +21,20 @@ FLevelTileEditorScene::FLevelTileEditorScene()
 {
 }
 
-void FLevelTileEditorScene::ShowTile(const ULevelTile* Tile, const ULevelTileSet* Set, ELevelRoomKind RoomKind, int32 Layers, int32 CoreRotation)
+void FLevelTileEditorScene::ShowTile(const TSubclassOf<ALevelTileActor>& TileClass, const ULevelTileSet* Set, ELevelRoomKind RoomKind, int32 Layers, int32 CoreRotation)
 {
 	ClearStyle();
 	if (!TilePreview)
 	{
 		TilePreview = LevelTileEditorScenePrivate::Spawn<ALevelTilePreview>(*GetWorld());
 	}
-	TilePreview->Tile = Tile;
+	TilePreview->TileClass = TileClass;
 	TilePreview->Set = Set;
 	TilePreview->RoomKind = RoomKind;
 	TilePreview->LayerCount = Layers;
 	TilePreview->CoreRotation = CoreRotation;
 	TilePreview->Rebuild();
-	Issues = Tile ? TilePreview->GetIssueList() : TArray<FLevelTileIssue>();
+	Issues = TileClass ? TilePreview->GetIssueList() : TArray<FLevelTileIssue>();
 }
 
 void FLevelTileEditorScene::ShowTheme(const ULevelTheme* Theme, const ULevelTileSet* Set, const ULevelBiome* Biome)

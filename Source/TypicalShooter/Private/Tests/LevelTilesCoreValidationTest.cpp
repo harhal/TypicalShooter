@@ -5,8 +5,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelCoresTestFixture.h"
+#include "LevelTileTestMake.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
@@ -21,10 +22,9 @@ namespace LevelTilesCoreValidationTest
 	}
 
 	/** Two cells: the anchor and its right neighbour. */
-	ULevelCoreTile* MakeCore()
+	ALevelCoreTileActor* MakeCore()
 	{
-		ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
-		Core->Prefab = AActor::StaticClass();
+		ALevelCoreTileActor* Core = NewObject<ALevelCoreTileActor>();
 		Core->Cells = LevelCoresTest::MakeSolid({FHhAxialCoord(0, 0), FHhAxialCoord(1, 0)});
 		return Core;
 	}
@@ -52,12 +52,10 @@ bool FLevelTilesCoreValidationTest::RunTest(const FString& Parameters)
 	const FLevelRoomGeometry Geometry = MakeGeometry();
 	using ESeverity = ELevelTileIssueSeverity;
 
-	ULevelTile* Plain = NewObject<ULevelTile>();
-	Plain->Role = ELevelTileRole::Core;
-	Plain->Prefab = AActor::StaticClass();
+	const ALevelTileActor* Plain = LevelTileTest::MakeTile(ELevelTileRole::Core, ALevelTileTestPiece::StaticClass());
 	TestEqual(TEXT("The Core role on a plain tile is an error"), Count(LevelTileValidation::Check(*Plain, nullptr, Geometry), ESeverity::Error), 1);
 
-	ULevelCoreTile* Hall = MakeCore();
+	ALevelCoreTileActor* Hall = MakeCore();
 	FLevelTileMeasure Fine = Measure();
 	TestEqual(TEXT("A slab over its footprint is fine"), LevelTileValidation::Check(*Hall, &Fine, Geometry).Num(), 0);
 	const FBox Envelope = LevelTileEnvelope::GetFor(*Hall, Geometry);
@@ -70,29 +68,25 @@ bool FLevelTilesCoreValidationTest::RunTest(const FString& Parameters)
 	FarPoint.Points.Spawns.Add(FTransform(FVector(2400.0, 0.0, 0.0)));
 	TestEqual(TEXT("A point out of the footprint is an error"), Count(LevelTileValidation::Check(*Hall, &FarPoint, Geometry), ESeverity::Error), 1);
 
-	ULevelCoreTile* Detached = MakeCore();
+	ALevelCoreTileActor* Detached = MakeCore();
 	Detached->Cells = LevelCoresTest::MakeSolid({FHhAxialCoord(0, 0), FHhAxialCoord(2, 0)});
 	TestEqual(TEXT("A footprint in pieces is an error"), Count(LevelTileValidation::Check(*Detached, nullptr, Geometry), ESeverity::Error), 1);
-	ULevelCoreTile* NoAnchor = MakeCore();
+	ALevelCoreTileActor* NoAnchor = MakeCore();
 	NoAnchor->Cells = LevelCoresTest::MakeSolid({FHhAxialCoord(1, 0), FHhAxialCoord(2, 0)});
 	TestEqual(TEXT("A footprint without its anchor is an error"), Count(LevelTileValidation::Check(*NoAnchor, nullptr, Geometry), ESeverity::Error), 1);
-	ULevelCoreTile* Twice = MakeCore();
+	ALevelCoreTileActor* Twice = MakeCore();
 	Twice->Cells.Add({FHhAxialCoord(1, 0), ELevelTileCellRole::Solid});
 	TestEqual(TEXT("A repeated cell is a warning"), Count(LevelTileValidation::Check(*Twice, nullptr, Geometry), ESeverity::Warning), 1);
 
 
 	// Point tiles apart from cores (B4a) need their point.
-	ULevelTile* Hatch = NewObject<ULevelTile>();
-	Hatch->Role = ELevelTileRole::SpawnPoint;
-	Hatch->Prefab = AActor::StaticClass();
+	const ALevelTileActor* Hatch = LevelTileTest::MakeTile(ELevelTileRole::SpawnPoint);
 	FLevelTileMeasure Flat;
 	Flat.Bounds = FBox(FVector(-200.0, -200.0, -5.0), FVector(200.0, 200.0, 10.0));
 	TestEqual(TEXT("A spawn tile without a spawn point is an error"), Count(LevelTileValidation::Check(*Hatch, &Flat, Geometry), ESeverity::Error), 1);
 	Flat.Points.Spawns.Add(FTransform(FVector(0.0, 0.0, 10.0)));
 	TestEqual(TEXT("With one it is fine"), LevelTileValidation::Check(*Hatch, &Flat, Geometry).Num(), 0);
-	ULevelTile* Podium = NewObject<ULevelTile>();
-	Podium->Role = ELevelTileRole::RewardPoint;
-	Podium->Prefab = AActor::StaticClass();
+	const ALevelTileActor* Podium = LevelTileTest::MakeTile(ELevelTileRole::RewardPoint);
 	TestEqual(TEXT("A reward tile without a reward point is an error"), Count(LevelTileValidation::Check(*Podium, &Flat, Geometry), ESeverity::Error), 1);
 	return true;
 }

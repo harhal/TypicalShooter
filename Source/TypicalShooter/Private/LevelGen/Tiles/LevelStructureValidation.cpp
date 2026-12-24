@@ -1,11 +1,11 @@
 #include "LevelGen/Tiles/LevelStructureValidation.h"
 
 #include "Content/ProblemText.h"
-#include "LevelGen/Tiles/LevelStructureTile.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 
 namespace LevelStructureValidationPrivate
 {
-	TOptional<ELevelTileCellRole> GetRoleAt(const ULevelStructureTile& Structure, const FHhAxialCoord& Offset)
+	TOptional<ELevelTileCellRole> GetRoleAt(const ALevelStructureTileActor& Structure, const FHhAxialCoord& Offset)
 	{
 		for (const FLevelPlacedTileCell& Cell : Structure.GetPlacedCells(FLevelCell(0, 0, 0), 0))
 		{
@@ -17,7 +17,7 @@ namespace LevelStructureValidationPrivate
 		return {};
 	}
 
-	void CheckPart(const ULevelStructureTile& Structure, const int32 Index, TArray<FLevelTileIssue>& Issues)
+	void CheckPart(const ALevelStructureTileActor& Structure, const int32 Index, TArray<FLevelTileIssue>& Issues)
 	{
 		const FLevelStructurePart& Part = Structure.Parts[Index];
 		if (Part.Prefab.IsNull())
@@ -38,22 +38,16 @@ namespace LevelStructureValidationPrivate
 	}
 }
 
-TArray<FLevelTileIssue> LevelStructureValidation::Check(const ULevelTile& Tile)
+TArray<FLevelTileIssue> LevelStructureValidation::Check(const ALevelStructureTileActor& Structure)
 {
 	TArray<FLevelTileIssue> Issues;
-	const ULevelStructureTile* Structure = Cast<ULevelStructureTile>(&Tile);
-	if (!Structure)
-	{
-		Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The Structure role needs a structure tile asset (ULevelStructureTile)."))});
-		return Issues;
-	}
-	if (Structure->Parts.IsEmpty())
+	if (Structure.Parts.IsEmpty())
 	{
 		Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The structure has no parts."))});
 	}
-	for (int32 Index = 0; Index < Structure->Parts.Num(); ++Index)
+	for (int32 Index = 0; Index < Structure.Parts.Num(); ++Index)
 	{
-		LevelStructureValidationPrivate::CheckPart(*Structure, Index, Issues);
+		LevelStructureValidationPrivate::CheckPart(Structure, Index, Issues);
 	}
 	return Issues;
 }

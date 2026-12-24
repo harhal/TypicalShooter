@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/LevelThemeColors.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelTileActor.generated.h"
 
 class UBoxComponent;
@@ -97,6 +97,11 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "Tile", meta = (DisplayName = "Apply Tile Context"))
 	void OnTileContextApplied(const FLevelTileContext& Context);
+
+#if WITH_EDITOR
+	/** Of a tile's class (its blueprint's validation): LevelTileValidation::CheckInWorld in a preview world (LevelTiles R6). */
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 
 protected:
 	virtual void OnConstruction(const FTransform& Transform) override;

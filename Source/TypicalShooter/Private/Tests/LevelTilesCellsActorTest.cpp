@@ -25,7 +25,7 @@ namespace LevelTilesCellsActorTest
 			const FLevelTileSetRole* Group = Set ? Set->FindRole(Role) : nullptr;
 			for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
 			{
-				Classes.Add(Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr);
+				Classes.Add(Entry.TileClass.LoadSynchronous());
 			}
 		}
 		return Classes;

@@ -7,6 +7,8 @@
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/States/TileStateNeeds.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 UClass* LevelTiles::GetPrefabClass(const ELevelTileRole Role)
@@ -18,6 +20,8 @@ UClass* LevelTiles::GetPrefabClass(const ELevelTileRole Role)
 	case ELevelTileRole::Exit: return ALevelExit::StaticClass();
 	case ELevelTileRole::Door: return ALevelDoor::StaticClass();
 	case ELevelTileRole::ElevatorCab: return ALevelElevatorCab::StaticClass();
+	case ELevelTileRole::Core: return ALevelCoreTileActor::StaticClass();
+	case ELevelTileRole::Structure: return ALevelStructureTileActor::StaticClass();
 	default: return ALevelTileActor::StaticClass();
 	}
 }
@@ -55,31 +59,20 @@ FLevelTileQuery LevelTiles::MakeQuery(const FLevelRoomPiece& Piece)
 	return Query;
 }
 
-bool LevelTiles::Matches(const ULevelTile& Tile, const FLevelTileQuery& Query)
-{
-	return Tile.Role == Query.Role;
-}
-
 namespace LevelTilesPick
 {
-	struct FCandidate
+	/** Usable entries of the query's role that support its states. */
+	TArray<FLevelTileSetEntry> FindCandidates(const ULevelTileSet& Set, const FLevelTileQuery& Query)
 	{
-		const ULevelTile* Tile = nullptr;
-		float Weight = 0.f;
-	};
-
-	/** Matching tiles with their tile-set entry weight. */
-	TArray<FCandidate> FindCandidates(const ULevelTileSet& Set, const FLevelTileQuery& Query)
-	{
-		TArray<FCandidate> Candidates;
-		const FLevelTileSetRole* Role = Set.Roles.FindByPredicate([&Query](const FLevelTileSetRole& Candidate) { return Candidate.Role == Query.Role; });
+		TArray<FLevelTileSetEntry> Candidates;
+		const FLevelTileSetRole* Role = Set.FindRole(Query.Role);
 		if (Role)
 		{
 			for (const FLevelTileSetEntry& Entry : Role->Entries)
 			{
-				if (Entry.Tile && Entry.Weight > 0.f && TileStateNeeds::IsMetBy(Query.States, Entry.Tile->Prefab))
+				if (Entry.IsUsable() && TileStateNeeds::IsMetBy(Query.States, Entry.TileClass))
 				{
-					Candidates.Add({Entry.Tile, Entry.Weight});
+					Candidates.Add(Entry);
 				}
 			}
 		}
@@ -92,23 +85,23 @@ int32 LevelTiles::MakePieceSeed(const int32 LevelSeed, const int32 PieceIndex)
 	return static_cast<int32>(HashCombine(::GetTypeHash(LevelSeed), ::GetTypeHash(PieceIndex)));
 }
 
-const ULevelTile* LevelTiles::Pick(const ULevelTileSet& Set, const FLevelTileQuery& Query, const int32 Seed)
+TSoftClassPtr<ALevelTileActor> LevelTiles::Pick(const ULevelTileSet& Set, const FLevelTileQuery& Query, const int32 Seed)
 {
-	const TArray<LevelTilesPick::FCandidate> Candidates = LevelTilesPick::FindCandidates(Set, Query);
+	const TArray<FLevelTileSetEntry> Candidates = LevelTilesPick::FindCandidates(Set, Query);
 	float Total = 0.f;
-	for (const LevelTilesPick::FCandidate& Candidate : Candidates)
+	for (const FLevelTileSetEntry& Candidate : Candidates)
 	{
 		Total += Candidate.Weight;
 	}
 	// Mixed so that neighbouring seeds (piece indices) do not roll neighbouring numbers.
 	float Roll = FRandomStream(static_cast<int32>(FCrc::MemCrc32(&Seed, sizeof(Seed)))).FRand() * Total;
-	for (const LevelTilesPick::FCandidate& Candidate : Candidates)
+	for (const FLevelTileSetEntry& Candidate : Candidates)
 	{
 		Roll -= Candidate.Weight;
 		if (Roll < 0.f)
 		{
-			return Candidate.Tile;
+			return Candidate.TileClass;
 		}
 	}
-	return Candidates.IsEmpty() ? nullptr : Candidates.Last().Tile;
+	return Candidates.IsEmpty() ? TSoftClassPtr<ALevelTileActor>() : Candidates.Last().TileClass;
 }

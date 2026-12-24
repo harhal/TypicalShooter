@@ -8,7 +8,7 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelTileCell.h"
 
-class ULevelStructureTile;
+class ALevelStructureTileActor;
 class ULevelTileSet;
 struct FLevelStructureChances;
 
@@ -47,20 +47,20 @@ namespace LevelRoomStructures
 
 	/** The Structure role entries of each block's tile set as candidates; the distinct structures are appended to Structures. */
 	TYPICALSHOOTER_API TArray<TArray<FLevelCoreCandidate>> GatherCandidates(const FLevelRoomLayout& Layout,
-		const TArray<const ULevelTileSet*>& BlockSets, TArray<const ULevelStructureTile*>& Structures);
+		const TArray<const ULevelTileSet*>& BlockSets, TArray<const ALevelStructureTileActor*>& Structures);
 
 	/**
 	 * Every anchor and rotation where Structure fits Block: its taken cells on the block's free floor (no ramp, stair or door
 	 * cell, nothing in Space.Taken), its Free cells in the block off ramps and stairs; the block stays walkable
 	 * (LevelRooms::IsArenaWalkable with Space.Blocked) and keeps Space.KeepFree free cells.
 	 */
-	TYPICALSHOOTER_API TArray<FLevelStructurePlacement> FindFits(const FLevelRoomLayout& Layout, int32 Block, const ULevelStructureTile& Structure,
+	TYPICALSHOOTER_API TArray<FLevelStructurePlacement> FindFits(const FLevelRoomLayout& Layout, int32 Block, const ALevelStructureTileActor& Structure,
 		const FLevelStructureSpace& Space);
 
 	/**
 	 * Up to the kind's maximum per block, each try with its chance: a candidate by weight (one that fits nowhere is dropped
 	 * and another picked), its place at random among the fits. Each block has its own random stream from Seed.
 	 */
-	TYPICALSHOOTER_API TArray<FLevelStructurePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ULevelStructureTile*>& Structures,
+	TYPICALSHOOTER_API TArray<FLevelStructurePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ALevelStructureTileActor*>& Structures,
 		const TArray<TArray<FLevelCoreCandidate>>& Candidates, FLevelStructureSpace Space, const FLevelStructureChances& Chances, int32 Seed);
 }

@@ -7,7 +7,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "LevelGen/Rooms/LevelRoomHeight.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelRoomStyle.generated.h"
 
 class UMaterialInterface;

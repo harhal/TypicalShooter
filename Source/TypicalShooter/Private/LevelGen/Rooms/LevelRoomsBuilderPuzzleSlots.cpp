@@ -14,8 +14,8 @@
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleFit.h"
 #include "LevelGen/Rooms/Puzzles/PuzzleSlotPlan.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
@@ -163,7 +163,7 @@ TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Bl
 		{
 			continue;
 		}
-		const TArray<FLevelTileSlot> Slots = GetSlots(Cores[Placement.Core]->Prefab);
+		const TArray<FLevelTileSlot> Slots = LevelSlots::Collect(Cores[Placement.Core]->GetClass());
 		for (const FLevelCoreSlotCell& Group : LevelCoreSlots::GroupByCell(Slots, Placement.Anchor, Placement.Rotation, Geometry))
 		{
 			if (InTier(Group.Cell))

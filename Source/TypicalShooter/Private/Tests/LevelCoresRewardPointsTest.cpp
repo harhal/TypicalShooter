@@ -10,7 +10,7 @@
 #include "RunBuildTestFixture.h"
 #include "LevelTileTestActors.h"
 #include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 namespace LevelCoresRewardPointsTest
@@ -58,16 +58,10 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
 	ULevelTileSet* Tiles = NewObject<ULevelTileSet>(Biome);
-	ULevelTile* Podium = NewObject<ULevelTile>(Tiles);
-	Podium->Role = ELevelTileRole::RewardPoint;
-	Podium->Prefab = ALevelTileTestRewardPodium::StaticClass();
-	// A safe in the reward rooms: a one cell core with a reward point.
-	ULevelCoreTile* Safe = NewObject<ULevelCoreTile>(Tiles);
-	Safe->Prefab = ALevelTileTestRewardPodium::StaticClass();
-	Safe->bAllowsDoorCells = true;
-	Tiles->AddTile(Podium);
+	Tiles->AddTile(ELevelTileRole::RewardPoint, ALevelTileTestRewardPodium::StaticClass());
 	LevelBiomeTest::UseTileSet(*Biome, Tiles);
-	LevelBiomeTest::AddToStyle(*Biome->Rooms.RewardRoomStyle, Safe);
+	// A safe in the reward rooms: a one cell core with a reward point.
+	LevelBiomeTest::AddToStyle(*Biome->Rooms.RewardRoomStyle, ELevelTileRole::Core, ALevelTileTestRewardCore::StaticClass());
 	ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	const FVector Lift(0.0, 0.0, ALevelTileTestRewardPodium::Height);
@@ -105,8 +99,7 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 	{
 		++Podiums;
 	}
-	TestEqual(TEXT("A podium per core and per reward cell outside the cores' rooms"),
-		Podiums, Builder->GetCorePlacements().Num() + Builder->GetRewardTileCells().Num());
+	TestEqual(TEXT("A podium per reward cell outside the cores' rooms"), Podiums, Builder->GetRewardTileCells().Num());
 	return true;
 }
 

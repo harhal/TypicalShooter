@@ -5,7 +5,7 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/States/TileStateInfo.h"
 #include "LevelGen/Tiles/LevelSlotKind.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 
 int32 TileStateNeeds::ForDoor(const ELevelDoorState State, const bool bFight)
 {

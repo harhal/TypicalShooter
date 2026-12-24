@@ -1,5 +1,5 @@
-// The three asset editors on the real grey content (LevelTiles R10-R13); in a rendering editor saves a shot of each
-// window to Saved/Screenshots/WindowsEditor/LevelTileEditor_Tile.png, _Set.png, _Style.png, _Core.png.
+// The set and theme editors on the real grey content (LevelTiles R10-R13); in a rendering editor saves a shot of each
+// window to Saved/Screenshots/WindowsEditor/LevelTileEditor_Set.png, _Theme.png.
 
 #include "Misc/AutomationTest.h"
 
@@ -10,11 +10,9 @@
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
-#include "LevelTileEditor/LevelTileAssetEditor.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
 #include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "LevelTileEditor/LevelTileSetAssetEditor.h"
@@ -68,40 +66,31 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorScreenshotsTest, "TypicalShoote
 bool FLevelTileEditorScreenshotsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTileEditorScreenshotsTest;
-	ULevelTile* Tile = LoadObject<ULevelTile>(nullptr, TEXT("/Game/Levels/Tiles/Common/Common/Common/DA_Tile_Ramp.DA_Tile_Ramp"));
 	ULevelTileSet* Set = LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/Levels/TileSets/Common/Common/Common/DA_TileSet_GreyRooms.DA_TileSet_GreyRooms"));
-	ULevelCoreTile* Core = LoadObject<ULevelCoreTile>(nullptr, TEXT("/Game/Levels/Tiles/Common/Common/Common/DA_Core_Conference.DA_Core_Conference"));
 	ULevelTheme* Style = LoadObject<ULevelTheme>(nullptr, TEXT("/Game/Levels/Biomes/Tier2/Foundry/Common/DA_Theme_Foundry.DA_Theme_Foundry"));
-	if (!TestNotNull(TEXT("Grey ramp tile"), Tile) || !TestNotNull(TEXT("Grey set"), Set) || !TestNotNull(TEXT("Foundry theme"), Style)
-		|| !TestNotNull(TEXT("Grey conference core"), Core))
+	if (!TestNotNull(TEXT("Grey set"), Set) || !TestNotNull(TEXT("Foundry theme"), Style))
 	{
 		return false;
 	}
 
-	FLevelTileAssetEditor* TileEditor = Open<FLevelTileAssetEditor>(Tile, LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit);
 	FLevelTileSetAssetEditor* SetEditor = Open<FLevelTileSetAssetEditor>(Set, LevelTileEditorWindows::Get(ELevelTileEditorWindow::Set).Toolkit);
 	FLevelThemeAssetEditor* StyleEditor = Open<FLevelThemeAssetEditor>(Style, LevelTileEditorWindows::Get(ELevelTileEditorWindow::Theme).Toolkit);
-	FLevelTileAssetEditor* CoreEditor = Open<FLevelTileAssetEditor>(Core, LevelTileEditorWindows::Get(ELevelTileEditorWindow::Tile).Toolkit);
-	if (!TestTrue(TEXT("All four open in their editors"), TileEditor && SetEditor && StyleEditor && CoreEditor))
+	if (!TestTrue(TEXT("Both open in their editors"), SetEditor && StyleEditor))
 	{
 		return false;
 	}
-	TestTrue(TEXT("The grey ramp has no issues"), TileEditor->GetIssues().IsEmpty());
 	TestEqual(TEXT("The grey set lists all its tiles"), SetEditor->GetListedTiles().Num(), Set->GetTiles().Num());
 	TestTrue(TEXT("... the grey set is not empty"), Set->GetTiles().Num() >= 15);
 	TestTrue(TEXT("... and shows one"), SetEditor->GetSelectedTile() != nullptr);
 	const ALevelStylePreview* Preview = StyleEditor->GetScene().GetStylePreview();
 	TestTrue(TEXT("The foundry theme is shown on the mini layout"), Preview && Preview->GetPieces().Num() > 50);
 
-	TestTrue(TEXT("The core shows its cells"), CoreEditor->GetCellsPanel().IsValid());
 
-	auto CloseAll = [Tile, Set, Style, Core]
+	auto CloseAll = [Set, Style]
 	{
 		UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
-		Editors->CloseAllEditorsForAsset(Tile);
 		Editors->CloseAllEditorsForAsset(Set);
 		Editors->CloseAllEditorsForAsset(Style);
-		Editors->CloseAllEditorsForAsset(Core);
 	};
 	if (!FApp::CanEverRender())
 	{
@@ -109,7 +98,7 @@ bool FLevelTileEditorScreenshotsTest::RunTest(const FString& Parameters)
 		return true;
 	}
 	// One window at a time: bring it to the front, let its realtime viewport draw, take the shot.
-	const TPair<FLevelTileEditorToolkit*, const TCHAR*> Shots[] = {{TileEditor, TEXT("Tile")}, {SetEditor, TEXT("Set")}, {StyleEditor, TEXT("Theme")}, {CoreEditor, TEXT("Core")}};
+	const TPair<FLevelTileEditorToolkit*, const TCHAR*> Shots[] = {{SetEditor, TEXT("Set")}, {StyleEditor, TEXT("Theme")}};
 	for (const TPair<FLevelTileEditorToolkit*, const TCHAR*>& Shot : Shots)
 	{
 		FLevelTileEditorToolkit* Editor = Shot.Key;

@@ -14,7 +14,7 @@
 
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/TileStateNeeds.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileComponents.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -35,8 +35,8 @@ namespace LevelTileSetValidationPrivate
 
 	bool HasGeneralTile(const ULevelTileSet& Set, const ELevelTileRole Role)
 	{
-		const FLevelTileSetRole* Group = Set.Roles.FindByPredicate([Role](const FLevelTileSetRole& Candidate) { return Candidate.Role == Role; });
-		return Group && Group->Entries.ContainsByPredicate([](const FLevelTileSetEntry& Entry) { return Entry.Tile && Entry.Weight > 0.f; });
+		const FLevelTileSetRole* Group = Set.FindRole(Role);
+		return Group && Group->Entries.ContainsByPredicate([](const FLevelTileSetEntry& Entry) { return Entry.IsUsable(); });
 	}
 
 	/** A need of Role's places no tile of Set meets is an error (TileStates R13); a set without any tile of it is reported elsewhere. */
@@ -51,7 +51,7 @@ namespace LevelTileSetValidationPrivate
 			FLevelTileQuery Query;
 			Query.Role = Role;
 			Query.States = States;
-			if (!LevelTiles::Pick(Set, Query, 0))
+			if (LevelTiles::Pick(Set, Query, 0).IsNull())
 			{
 				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no %s tile in %s supports the states %s; its places stay empty."),
 					*Where, *GetRoleName(Role), *Set.GetName(), *TileStateNeeds::Describe(States))});
@@ -67,12 +67,40 @@ namespace LevelTileSetValidationPrivate
 			const FLevelTileSetRole* Group = Style.TileSet->FindRole(Role);
 			for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
 			{
-				const UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr;
+				const UClass* Prefab = Entry.TileClass.LoadSynchronous();
 				if (Prefab && !LevelTilePoints::Collect(Prefab).Rewards.IsEmpty() && LevelTileComponents::CollectTransforms<ULevelPowerLampsComponent>(Prefab).IsEmpty())
 				{
 					Issues.Add({ELevelTileIssueSeverity::Warning, PROBLEM_TEXT(TEXT("%s: %s has a reward point but no power lamps; the progress of its puzzle is not shown."),
-						*Style.GetName(), *Entry.Tile->GetName())});
+						*Style.GetName(), *Prefab->GetName())});
 				}
+			}
+		}
+	}
+
+	/** Entries of Group: their count without a tile goes to Empty; no weight, no such class, a tile of another role (TileActor R4). */
+	void CheckEntries(const FLevelTileSetRole& Group, int32& Empty, TArray<FLevelTileIssue>& Issues)
+	{
+		for (const FLevelTileSetEntry& Entry : Group.Entries)
+		{
+			if (Entry.TileClass.IsNull())
+			{
+				++Empty;
+				continue;
+			}
+			const FString Name = Entry.TileClass.GetAssetName();
+			if (Entry.Weight <= 0.f)
+			{
+				Issues.Add({ELevelTileIssueSeverity::Warning, PROBLEM_TEXT(TEXT("%s has weight 0 and is never picked."), *Name)});
+			}
+			const ALevelTileActor* Tile = Entry.LoadTile();
+			if (!Tile)
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s does not load."), *Entry.TileClass.ToString())});
+			}
+			else if (Tile->TileRole != Group.Role)
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s is a %s tile, it does not belong in the group of %s."),
+					*Name, *GetRoleName(Tile->TileRole), *GetRoleName(Group.Role))});
 			}
 		}
 	}
@@ -95,14 +123,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 	int32 Empty = 0;
 	for (const FLevelTileSetRole& Role : Set.Roles)
 	{
-		Empty += Role.Entries.FilterByPredicate([](const FLevelTileSetEntry& Entry) { return !Entry.Tile; }).Num();
-		for (const FLevelTileSetEntry& Entry : Role.Entries)
-		{
-			if (Entry.Tile && Entry.Weight <= 0.f)
-			{
-				Issues.Add({ELevelTileIssueSeverity::Warning, PROBLEM_TEXT(TEXT("%s has weight 0 and is never picked."), *Entry.Tile->GetName())});
-			}
-		}
+		CheckEntries(Role, Empty, Issues);
 	}
 	for (const FLevelSlotObjectEntry& Entry : Set.SlotObjects)
 	{

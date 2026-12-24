@@ -6,27 +6,13 @@
 
 #include "LevelBiomeTestFixture.h"
 #include "RunBuildTestFixture.h"
-#include "Engine/DecalActor.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomCores.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 
 namespace LevelCoresSpawnCellsTest
 {
 	constexpr int32 StyleSpawnTiles = 3;
-
-	/** Anchor Solid, its right and top right neighbours SpawnPoint. */
-	ULevelCoreTile* MakeHall(UObject* Outer)
-	{
-		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Outer);
-		Core->Prefab = ADecalActor::StaticClass();
-		Core->Cells = {
-			{FHhAxialCoord(0, 0), ELevelTileCellRole::Solid},
-			{FHhAxialCoord(1, 0), ELevelTileCellRole::SpawnPoint},
-			{FHhAxialCoord(1, -1), ELevelTileCellRole::SpawnPoint},
-		};
-		return Core;
-	}
 
 	int32 CountSpawnTiles(const ALevelRoomsBuilder& Builder, const int32 Block)
 	{
@@ -50,7 +36,7 @@ bool FLevelCoresSpawnCellsTest::RunTest(const FString& Parameters)
 		Entry.Style = HallStyle;
 		Biome->Rooms.BigArenaStyles = {Entry};
 		Biome->Rooms.SmallArenaStyles = {Entry};
-		LevelBiomeTest::AddToStyle(*HallStyle, MakeHall(Biome));
+		LevelBiomeTest::AddToStyle(*HallStyle, ELevelTileRole::Core, ALevelTileTestSpawnCellsCore::StaticClass());
 
 		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 		Builder->Biome = Biome;

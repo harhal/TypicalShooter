@@ -4,9 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 
-class ULevelCoreTile;
+class ALevelCoreTileActor;
+class ALevelTileActor;
 
 namespace LevelTileEnvelope
 {
@@ -21,8 +22,8 @@ namespace LevelTileEnvelope
 	TYPICALSHOOTER_API FBox Get(ELevelTileRole Role, const FLevelRoomGeometry& Geometry);
 
 	/** A core's space: the floor boxes of its footprint's cells (unturned) from below the floor up to a layer, with the spare. */
-	TYPICALSHOOTER_API FBox GetCore(const ULevelCoreTile& Core, const FLevelRoomGeometry& Geometry);
+	TYPICALSHOOTER_API FBox GetCore(const ALevelCoreTileActor& Core, const FLevelRoomGeometry& Geometry);
 
 	/** GetCore for a core tile, else Get. */
-	TYPICALSHOOTER_API FBox GetFor(const ULevelTile& Tile, const FLevelRoomGeometry& Geometry);
+	TYPICALSHOOTER_API FBox GetFor(const ALevelTileActor& Tile, const FLevelRoomGeometry& Geometry);
 }

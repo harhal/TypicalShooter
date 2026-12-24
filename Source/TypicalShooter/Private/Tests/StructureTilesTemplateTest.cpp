@@ -4,9 +4,10 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelTileTestMake.h"
 #include "Hex/HexFaces.h"
 #include "LevelGen/Tiles/LevelCoreFootprint.h"
-#include "LevelGen/Tiles/LevelStructureTile.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
 namespace StructureTilesTemplateTest
@@ -38,8 +39,8 @@ bool FStructureTilesTemplateTest::RunTest(const FString& Parameters)
 	Geometry.LayerHeight = 600.f;
 
 	// An emitter on the anchor facing right, a catcher two cells on facing back, a free cell between them.
-	ULevelStructureTile* Structure = NewObject<ULevelStructureTile>();
-	TestTrue(TEXT("A structure tile has the Structure role"), Structure->Role == ELevelTileRole::Structure);
+	ALevelStructureTileActor* Structure = NewObject<ALevelStructureTileActor>();
+	TestTrue(TEXT("A structure tile has the Structure role"), Structure->TileRole == ELevelTileRole::Structure);
 	Structure->Cells = {{FHhAxialCoord(0, 0), ERole::Solid}, {FHhAxialCoord(1, 0), ERole::Free}, {FHhAxialCoord(2, 0), ERole::Solid}};
 	Structure->Parts = {MakePart(0, 0, 0), MakePart(2, 0, 3)};
 
@@ -56,7 +57,7 @@ bool FStructureTilesTemplateTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("The catcher's cell turns with the structure"), Turned[1].Cell == FLevelCell(4 + Offset.CellCoord.X, -2 + Offset.CellCoord.Y, 1));
 		TestTrue(TEXT("Its facing turns along"), Turned[1].Face == HexFaces::FromIndex(5) && Turned[0].Face == HexFaces::FromIndex(2));
 	}
-	const FTransform Transform = ULevelStructureTile::GetPartTransform(Placed[1], Geometry);
+	const FTransform Transform = ALevelStructureTileActor::GetPartTransform(Placed[1], Geometry);
 	TestTrue(TEXT("A part stands on its cell's floor"), Transform.GetLocation().Equals(Geometry.GetCellLocation(FLevelCell(6, -2, 1)), 0.1));
 	TestTrue(TEXT("... facing its face"), FMath::IsNearlyEqual(FRotator::NormalizeAxis(Transform.Rotator().Yaw), FRotator::NormalizeAxis(180.f), 0.1f));
 
@@ -72,9 +73,7 @@ bool FStructureTilesTemplateTest::RunTest(const FString& Parameters)
 	Structure->Parts.Reset();
 	TestEqual(TEXT("No parts is an error"), Count(LevelTileValidation::Check(*Structure, nullptr, Geometry), ESeverity::Error), 1);
 
-	ULevelTile* Plain = NewObject<ULevelTile>();
-	Plain->Role = ELevelTileRole::Structure;
-	Plain->Prefab = AActor::StaticClass();
+	const ALevelTileActor* Plain = LevelTileTest::MakeTile(ELevelTileRole::Structure, ALevelTileTestPiece::StaticClass());
 	TestEqual(TEXT("A Structure role on a plain tile is an error"), Count(LevelTileValidation::Check(*Plain, nullptr, Geometry), ESeverity::Error), 1);
 	return true;
 }

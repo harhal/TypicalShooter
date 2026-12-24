@@ -9,16 +9,16 @@
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomStructures.h"
-#include "LevelGen/Tiles/LevelStructureTile.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelRoomsTestFixture.h"
 
 namespace StructureTilesPlaceTest
 {
 	/** Emitter, a Free cell for the beam, catcher. */
-	ULevelStructureTile* MakeLaser()
+	ALevelStructureTileActor* MakeLaser()
 	{
 		using ERole = ELevelTileCellRole;
-		ULevelStructureTile* Structure = NewObject<ULevelStructureTile>();
+		ALevelStructureTileActor* Structure = NewObject<ALevelStructureTileActor>();
 		Structure->Cells = {{FHhAxialCoord(0, 0), ERole::Solid}, {FHhAxialCoord(1, 0), ERole::Free}, {FHhAxialCoord(2, 0), ERole::Solid}};
 		return Structure;
 	}
@@ -80,7 +80,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStructureTilesPlaceTest, "TypicalShooter.Struc
 bool FStructureTilesPlaceTest::RunTest(const FString& Parameters)
 {
 	using namespace StructureTilesPlaceTest;
-	const TArray<const ULevelStructureTile*> Structures = {MakeLaser()};
+	const TArray<const ALevelStructureTileActor*> Structures = {MakeLaser()};
 	int32 InArenas = 0;
 	int32 Doubled = 0;
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)

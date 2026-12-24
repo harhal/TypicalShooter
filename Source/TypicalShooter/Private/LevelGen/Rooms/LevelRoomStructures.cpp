@@ -4,7 +4,7 @@
 #include "Hex/HexFaces.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
-#include "LevelGen/Tiles/LevelStructureTile.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 namespace LevelRoomStructuresImpl
@@ -46,7 +46,7 @@ namespace LevelRoomStructuresImpl
 		Space.Blocked.Append(Placement.GetBlockingCells());
 	}
 
-	TOptional<FLevelStructurePlacement> PlaceOne(const FLevelRoomLayout& Layout, const int32 Block, const TArray<const ULevelStructureTile*>& Structures,
+	TOptional<FLevelStructurePlacement> PlaceOne(const FLevelRoomLayout& Layout, const int32 Block, const TArray<const ALevelStructureTileActor*>& Structures,
 		TArray<FLevelCoreCandidate> Candidates, const FLevelStructureSpace& Space, FRandomStream& Random)
 	{
 		for (int32 Structure = LevelRoomCores::TakeByWeight(Candidates, Random); Structure != INDEX_NONE; Structure = LevelRoomCores::TakeByWeight(Candidates, Random))
@@ -95,7 +95,7 @@ bool LevelRoomStructures::CanHoldStructure(const ELevelRoomKind Kind)
 }
 
 TArray<TArray<FLevelCoreCandidate>> LevelRoomStructures::GatherCandidates(const FLevelRoomLayout& Layout,
-	const TArray<const ULevelTileSet*>& BlockSets, TArray<const ULevelStructureTile*>& Structures)
+	const TArray<const ULevelTileSet*>& BlockSets, TArray<const ALevelStructureTileActor*>& Structures)
 {
 	TArray<TArray<FLevelCoreCandidate>> Result;
 	Result.SetNum(Layout.Blocks.Num());
@@ -105,7 +105,7 @@ TArray<TArray<FLevelCoreCandidate>> LevelRoomStructures::GatherCandidates(const 
 		const FLevelTileSetRole* Role = Set && CanHoldStructure(Layout.Blocks[Block].Kind) ? Set->FindRole(ELevelTileRole::Structure) : nullptr;
 		for (const FLevelTileSetEntry& Entry : Role ? Role->Entries : TArray<FLevelTileSetEntry>())
 		{
-			if (const ULevelStructureTile* Structure = Cast<ULevelStructureTile>(Entry.Tile))
+			if (const ALevelStructureTileActor* Structure = Cast<ALevelStructureTileActor>(Entry.LoadTile()))
 			{
 				Result[Block].Add({Structures.AddUnique(Structure), Entry.Weight});
 			}
@@ -114,7 +114,7 @@ TArray<TArray<FLevelCoreCandidate>> LevelRoomStructures::GatherCandidates(const 
 	return Result;
 }
 
-TArray<FLevelStructurePlacement> LevelRoomStructures::FindFits(const FLevelRoomLayout& Layout, const int32 Block, const ULevelStructureTile& Structure,
+TArray<FLevelStructurePlacement> LevelRoomStructures::FindFits(const FLevelRoomLayout& Layout, const int32 Block, const ALevelStructureTileActor& Structure,
 	const FLevelStructureSpace& Space)
 {
 	using namespace LevelRoomStructuresImpl;
@@ -133,7 +133,7 @@ TArray<FLevelStructurePlacement> LevelRoomStructures::FindFits(const FLevelRoomL
 	return Result;
 }
 
-TArray<FLevelStructurePlacement> LevelRoomStructures::Place(const FLevelRoomLayout& Layout, const TArray<const ULevelStructureTile*>& Structures,
+TArray<FLevelStructurePlacement> LevelRoomStructures::Place(const FLevelRoomLayout& Layout, const TArray<const ALevelStructureTileActor*>& Structures,
 	const TArray<TArray<FLevelCoreCandidate>>& Candidates, FLevelStructureSpace Space, const FLevelStructureChances& Chances, const int32 Seed)
 {
 	TArray<FLevelStructurePlacement> Placements;

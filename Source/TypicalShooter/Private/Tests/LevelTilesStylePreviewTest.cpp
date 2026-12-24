@@ -8,12 +8,12 @@
 #include "ShootingTestFixture.h"
 #include "ChamferTestContent.h"
 #include "TileTestContent.h"
+#include "LevelTileTestPieces.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "Engine/StaticMeshActor.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelStylePreviewLayout.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
@@ -23,23 +23,15 @@ namespace LevelTilesStylePreviewTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 
-	void Add(ULevelTileSet& Set, const ELevelTileRole Role, UClass* Prefab)
-	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
-		Tile->Prefab = Prefab;
-		Set.AddTile(Tile);
-	}
-
-	/** A grey class per role; walls and doorways are plain mesh actors (a grey edge has no default height). */
+	/** A grey class per role; walls and doorways are plain pieces (a grey edge has no default height). */
 	ULevelTileSet* MakeSet()
 	{
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
-		Add(*Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
-		Add(*Set, ELevelTileRole::Elevator, TileTestContent::GetPrefab(ELevelTileRole::Elevator));
-		Add(*Set, ELevelTileRole::Wall, AStaticMeshActor::StaticClass());
-		Add(*Set, ELevelTileRole::Doorway, AStaticMeshActor::StaticClass());
-		Add(*Set, ELevelTileRole::ChamferCorner, ChamferTestContent::GetPlain());
+		Set->AddTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+		Set->AddTile(ELevelTileRole::Elevator, TileTestContent::GetPrefab(ELevelTileRole::Elevator));
+		Set->AddTile(ELevelTileRole::Wall, ALevelTileTestPiece::StaticClass());
+		Set->AddTile(ELevelTileRole::Doorway, ALevelTileTestPiece::StaticClass());
+		Set->AddTile(ELevelTileRole::ChamferCorner, ChamferTestContent::GetPlain());
 		return Set;
 	}
 
@@ -54,7 +46,7 @@ namespace LevelTilesStylePreviewTest
 		int32 Found = 0;
 		for (TActorIterator<AActor> It(&World); It; ++It)
 		{
-			Found += IsValid(*It) && (It->IsA<ALevelTileActor>() || It->IsA<AStaticMeshActor>()) ? 1 : 0;
+			Found += IsValid(*It) && It->IsA<ALevelTileActor>() ? 1 : 0;
 		}
 		return Found;
 	}
@@ -87,10 +79,10 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	Fixture.World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([Cube](AActor* Actor)
 	{
-		if (const AStaticMeshActor* Mesh = Cast<AStaticMeshActor>(Actor))
+		if (const ALevelTileTestPiece* Piece = Cast<ALevelTileTestPiece>(Actor))
 		{
-			Mesh->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
-			Mesh->GetStaticMeshComponent()->SetStaticMesh(Cube);
+			Piece->Mesh->SetMobility(EComponentMobility::Movable);
+			Piece->Mesh->SetStaticMesh(Cube);
 		}
 	}));
 	const FTransform Origin(FRotator(0.0, 30.0, 0.0), FVector(-2000.0, 500.0, 100.0));
@@ -105,7 +97,7 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 	const TArray<TObjectPtr<AActor>>& Shown = Preview->GetPieces();
 	TestTrue(TEXT("Floors"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(TileTestContent::GetPrefab(ELevelTileRole::Floor)); }));
 	TestTrue(TEXT("A ramp"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(TileTestContent::GetPrefab(ELevelTileRole::Elevator)); }));
-	TestTrue(TEXT("Walls and doorways"), Count<AStaticMeshActor>(Shown) > 0);
+	TestTrue(TEXT("Walls and doorways"), Count<ALevelTileTestPiece>(Shown) > 0);
 	TestTrue(TEXT("Chamfers"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(ChamferTestContent::GetPlain()); }));
 	TestTrue(TEXT("A grate: a floor tile in the Grate variant"), Shown.ContainsByPredicate([](const AActor* Actor)
 	{
@@ -125,8 +117,8 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 		const UStaticMeshComponent* Mesh = Actor->FindComponentByClass<UStaticMeshComponent>();
 		return Mesh && Mesh->GetMaterial(0) && Mesh->GetMaterial(0)->GetMaterial() == Material;
 	};
-	const int32 Edges = Count<AStaticMeshActor>(Shown);
-	const int32 Themed = Shown.FilterByPredicate([&](const AActor* Actor) { return Actor->IsA<AStaticMeshActor>() && Wears(Actor, Master); }).Num();
+	const int32 Edges = Count<ALevelTileTestPiece>(Shown);
+	const int32 Themed = Shown.FilterByPredicate([&](const AActor* Actor) { return Actor->IsA<ALevelTileTestPiece>() && Wears(Actor, Master); }).Num();
 	TestTrue(TEXT("Walls and doorways wear the theme's master material"), Edges > 0 && Themed == Edges);
 
 	const int32 Before = CountInWorld(*Fixture.World);

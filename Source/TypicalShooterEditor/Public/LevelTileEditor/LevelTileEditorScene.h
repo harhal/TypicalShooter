@@ -5,13 +5,14 @@
 
 #include "CoreMinimal.h"
 #include "PreviewScene.h"
+#include "Templates/SubclassOf.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 
 class ALevelStylePreview;
 class ALevelTilePreview;
 class ULevelBiome;
-class ULevelTile;
+class ALevelTileActor;
 class ULevelTileSet;
 class ULevelTheme;
 
@@ -21,10 +22,10 @@ public:
 	FLevelTileEditorScene();
 
 	/**
-	 * Shows Tile where the builder puts it in a room of RoomKind (Layers: chamfer height; CoreRotation: a core's turn);
+	 * Shows a tile where the builder puts it in a room of RoomKind (Layers: chamfer height; CoreRotation: a core's turn);
 	 * Set feeds "Next Variant".
 	 */
-	void ShowTile(const ULevelTile* Tile, const ULevelTileSet* Set, ELevelRoomKind RoomKind, int32 Layers, int32 CoreRotation = 0);
+	void ShowTile(const TSubclassOf<ALevelTileActor>& TileClass, const ULevelTileSet* Set, ELevelRoomKind RoomKind, int32 Layers, int32 CoreRotation = 0);
 
 	/** Builds the mini layout from Set in Style; Biome supplies what the set lacks (may be null). */
 	void ShowTheme(const ULevelTheme* Theme, const ULevelTileSet* Set, const ULevelBiome* Biome);

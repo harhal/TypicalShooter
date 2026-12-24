@@ -7,7 +7,7 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Tiles/LevelTileCell.h"
 
-class ULevelCoreTile;
+class ALevelCoreTileActor;
 class ULevelTileSet;
 struct FLevelCoreChances;
 
@@ -53,14 +53,14 @@ namespace LevelRoomCores
 
 	/** Every anchor and rotation where Core's footprint lies on cells of Block: no ramp or stair cells, no door cells unless
 	 *  the core allows them. */
-	TYPICALSHOOTER_API TArray<FLevelCorePlacement> FindFits(const FLevelRoomLayout& Layout, int32 Block, const ULevelCoreTile& Core);
+	TYPICALSHOOTER_API TArray<FLevelCorePlacement> FindFits(const FLevelRoomLayout& Layout, int32 Block, const ALevelCoreTileActor& Core);
 
 	/**
 	 * The Core role entries of each block's tile set (BiomeSettings: the room style's set holds its cores) as candidates;
 	 * the distinct cores are appended to Cores. Blocks without a set, corridors and shafts get none.
 	 */
 	TYPICALSHOOTER_API TArray<TArray<FLevelCoreCandidate>> GatherCandidates(const FLevelRoomLayout& Layout,
-		const TArray<const ULevelTileSet*>& BlockSets, TArray<const ULevelCoreTile*>& Cores);
+		const TArray<const ULevelTileSet*>& BlockSets, TArray<const ALevelCoreTileActor*>& Cores);
 
 	/**
 	 * At most one core per room: with its kind's chance, one of the block's candidates by weight; a core
@@ -69,13 +69,13 @@ namespace LevelRoomCores
 	 * LevelRoomPointTiles::IsSpawnCell; TileOccupancy R4); its place at random among the fits. Each block has its own random
 	 * stream from Seed, so one room's pick does not shift another's.
 	 */
-	TYPICALSHOOTER_API TArray<FLevelCorePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ULevelCoreTile*>& Cores,
+	TYPICALSHOOTER_API TArray<FLevelCorePlacement> Place(const FLevelRoomLayout& Layout, const TArray<const ALevelCoreTileActor*>& Cores,
 		const TArray<TArray<FLevelCoreCandidate>>& Candidates, const FLevelCoreChances& Chances, int32 Seed);
 
 	/** How many cells of Role the cores of Block have (CoreEditor R2: SpawnPoint cells spare spawn tiles). */
 	TYPICALSHOOTER_API int32 CountCells(const TArray<FLevelCorePlacement>& Placements, int32 Block, ELevelTileCellRole Role);
 
 	/** The core of each of BlockCount blocks (nullptr = none). */
-	TYPICALSHOOTER_API TArray<const ULevelCoreTile*> GetBlockCores(const TArray<FLevelCorePlacement>& Placements,
-		const TArray<const ULevelCoreTile*>& Cores, int32 BlockCount);
+	TYPICALSHOOTER_API TArray<const ALevelCoreTileActor*> GetBlockCores(const TArray<FLevelCorePlacement>& Placements,
+		const TArray<const ALevelCoreTileActor*>& Cores, int32 BlockCount);
 }

@@ -267,7 +267,7 @@
    Босс лифта — `BossClass` в `DA_ElevatorStyle_<Style>`.
 
 Правила:
-- Новый вариант тайла — новый `DA_Tile_*` в `Tiles/` и строка с весом в `DA_TileSet_<Style>`.
+- Новый вариант тайла — новый блюпринт тайла в `Levels/Prefabs/…` и строка с весом в `DA_TileSet_<Style>`.
 - Проверка — Data Validation на папке или `-run=ValidateLevelTiles` (код выхода 1 при ошибках); тесты
   `TypicalShooter.RunBiomes.StyleAssets` / `BiomesValid`.
 

@@ -31,7 +31,7 @@
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/States/TileStateNeeds.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelGen/Tiles/LevelTileActor.h"

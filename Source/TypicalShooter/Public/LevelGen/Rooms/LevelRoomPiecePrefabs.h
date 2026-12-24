@@ -8,17 +8,17 @@
 
 struct FLevelTileQuery;
 class ULevelRoomStyle;
-class ULevelTile;
+class ALevelTileActor;
 class ULevelTileSet;
 
 namespace LevelRoomPiecePrefabs
 {
 	/** A tile for Query from Set (picked from Seed); null without a set or a fitting tile. */
-	TYPICALSHOOTER_API const ULevelTile* PickTile(const ULevelTileSet* Set, const FLevelTileQuery& Query, int32 Seed);
+	TYPICALSHOOTER_API TSoftClassPtr<ALevelTileActor> PickTile(const ULevelTileSet* Set, const FLevelTileQuery& Query, int32 Seed);
 
-	/** Prefab of a tile of Query's role from Style's set (picked from Seed); null without one of LevelTiles::GetPrefabClass. */
+	/** Loaded tile of Query's role from Style's set (picked from Seed); null without one of LevelTiles::GetPrefabClass. */
 	TYPICALSHOOTER_API UClass* PickActorClass(const ULevelRoomStyle* Style, const FLevelTileQuery& Query, int32 Seed);
 
 	/** A tile of Set for the piece (picked from Seed); null without one: nothing stands in, the piece is left out (R13). */
-	TYPICALSHOOTER_API TSoftClassPtr<AActor> GetPrefab(const ULevelTileSet* Set, const FLevelRoomPiece& Piece, int32 Seed);
+	TYPICALSHOOTER_API TSoftClassPtr<ALevelTileActor> GetPrefab(const ULevelTileSet* Set, const FLevelRoomPiece& Piece, int32 Seed);
 }

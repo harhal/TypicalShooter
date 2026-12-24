@@ -4,10 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelSlots.h"
 
-class ULevelTile;
 class ULevelTileSet;
 class ULevelTheme;
 class ULevelBiome;
@@ -41,17 +41,17 @@ struct TYPICALSHOOTER_API FLevelTileMeasure
 namespace LevelTileValidation
 {
 	/**
-	 * Issues of Tile: no prefab; a filter or weight that never lets it be picked. With Measure (null = not measured):
+	 * Issues of Tile (a class's default object or an instance): not of its role's native class. With Measure (null = not measured):
 	 * no geometry; geometry out of the role's envelope; a floor / grate whose top is off the origin; a floor / ramp /
-	 * grate that does not block pawns. Cores (LevelGenerationRules B1, B6): not a core tile asset; a footprint without its
+	 * grate that does not block pawns. Cores (LevelGenerationRules B1, B6): a footprint without its
 	 * anchor or not connected; geometry or points out of the footprint; a shop / reward room core without a reward point.
 	 */
-	TYPICALSHOOTER_API TArray<FLevelTileIssue> Check(const ULevelTile& Tile, const FLevelTileMeasure* Measure, const FLevelRoomGeometry& Geometry);
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> Check(const ALevelTileActor& Tile, const FLevelTileMeasure* Measure, const FLevelRoomGeometry& Geometry);
 
-	/** Check with the prefab loaded and measured in World (not measured if it does not load or is not an actor). */
-	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckInWorld(UWorld& World, const ULevelTile& Tile, const FLevelRoomGeometry& Geometry);
+	/** Check of the class's default object, measured in World. */
+	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckInWorld(UWorld& World, TSubclassOf<ALevelTileActor> TileClass, const FLevelRoomGeometry& Geometry);
 
-	/** Warnings: empty entries; roles the builder needs without a general tile (such pieces are left out). */
+	/** An error for a tile in the group of another role (TileActor R4). Warnings: empty entries; roles the builder needs without a general tile (such pieces are left out). */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> CheckSet(const ULevelTileSet& Set);
 
 	/** Warnings: a colour the theme sets that its master material has no Theme.* parameter for. */

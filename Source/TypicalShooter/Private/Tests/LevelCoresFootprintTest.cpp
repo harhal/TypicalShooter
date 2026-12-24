@@ -8,7 +8,7 @@
 #include "Hex/HexFaces.h"
 #include "LevelGen/Rooms/LevelRoomShapes.h"
 #include "LevelGen/Tiles/LevelCoreFootprint.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelCoresFootprintTest, "TypicalShooter.LevelCores.Footprint",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -41,8 +41,8 @@ bool FLevelCoresFootprintTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Top right turns to right"), Turned.Contains(FLevelCell(3, 3, 1)));
 	TestTrue(TEXT("Rotated footprint stays connected"), LevelRoomShapes::IsConnected(Turned));
 
-	ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
-	TestEqual(TEXT("A core tile has the Core role"), Core->Role, ELevelTileRole::Core);
+	ALevelCoreTileActor* Core = NewObject<ALevelCoreTileActor>();
+	TestEqual(TEXT("A core tile has the Core role"), Core->TileRole, ELevelTileRole::Core);
 	Core->Cells = LevelCoresTest::MakeSolid(Triangle);
 	TestTrue(TEXT("Core cells = footprint cells"), Core->GetCells(Anchor, 1) == Turned);
 	return true;

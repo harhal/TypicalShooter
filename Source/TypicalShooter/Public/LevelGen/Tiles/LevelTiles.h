@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileActor.h"
 
 class ULevelTileSet;
@@ -32,15 +32,12 @@ namespace LevelTiles
 
 	TYPICALSHOOTER_API FLevelTileQuery MakeQuery(const FLevelRoomPiece& Piece);
 
-	/** Tile has the query's role and its filters let the query's room kind and height through. */
-	TYPICALSHOOTER_API bool Matches(const ULevelTile& Tile, const FLevelTileQuery& Query);
-
 	/** Seed of a piece's pick: the same level picks the same tiles on every machine. */
 	TYPICALSHOOTER_API int32 MakePieceSeed(int32 LevelSeed, int32 PieceIndex);
 
 	/**
-	 * A tile of Set for Query, or null if none fits (no tile of the role supports the states it needs): among the matching tiles with a weight, only those with the most
-	 * filters (room kinds, height) count; one of them by weight, from Seed (same seed, same tile).
+	 * A tile of Set's group of the query's role, or null if none fits (none supports the states it needs): one of the usable
+	 * entries by weight, from Seed (same seed, same tile).
 	 */
-	TYPICALSHOOTER_API const ULevelTile* Pick(const ULevelTileSet& Set, const FLevelTileQuery& Query, int32 Seed);
+	TYPICALSHOOTER_API TSoftClassPtr<ALevelTileActor> Pick(const ULevelTileSet& Set, const FLevelTileQuery& Query, int32 Seed);
 }

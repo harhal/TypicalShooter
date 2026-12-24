@@ -7,15 +7,15 @@
 #include "Widgets/SCompoundWidget.h"
 #include "Widgets/Views/SListView.h"
 
-class ULevelTile;
+class ALevelTileActor;
 
 class SLevelTileSetList : public SCompoundWidget
 {
 public:
-	DECLARE_DELEGATE_OneParam(FOnTile, const ULevelTile*);
+	DECLARE_DELEGATE_OneParam(FOnTile, const TSubclassOf<ALevelTileActor>&);
 	struct FTileRow
 	{
-		TWeakObjectPtr<const ULevelTile> Tile;
+		TWeakObjectPtr<UClass> Tile;
 		ELevelTileRole Role = ELevelTileRole::Floor;
 		float Weight = 0.f;
 		float Probability = 0.f;
@@ -30,10 +30,8 @@ public:
 
 	void Construct(const FArguments& InArgs);
 
-	/** Shows Tiles (in this order), each tile's normalized chance within its role, and Selected highlighted. */
-	void SetTiles(const TArray<const ULevelTile*>& Tiles, const ULevelTile* Selected);
-	/** Shows role groups and uses their entry weights. */
-	void SetRoles(const TArray<FLevelTileSetRole>& Roles, const ULevelTile* Selected);
+	/** Shows role groups with their entries' weights and chances, Selected highlighted. */
+	void SetRoles(const TArray<FLevelTileSetRole>& Roles, const TSubclassOf<ALevelTileActor>& Selected);
 
 private:
 	using FRow = TSharedPtr<FTileRow>;

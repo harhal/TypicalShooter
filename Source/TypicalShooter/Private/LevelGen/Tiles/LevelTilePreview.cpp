@@ -6,8 +6,8 @@
 #include "Components/LineBatchComponent.h"
 #include "Content/ProblemText.h"
 #include "LevelGen/LevelGenSettings.h"
-#include "LevelGen/Tiles/LevelCellsTile.h"
-#include "LevelGen/Tiles/LevelStructureTile.h"
+#include "LevelGen/Tiles/LevelCellsTileActor.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
 #include "LevelGen/Tiles/LevelTilePreviewCore.h"
@@ -92,9 +92,9 @@ void ALevelTilePreview::Validate()
 	Rebuild();
 	for (const FString& Issue : Issues)
 	{
-		UE_LOG(LogTypicalShooter, Warning, TEXT("%s: %s"), Tile ? *Tile->GetName() : TEXT("Tile preview"), *Issue);
+		UE_LOG(LogTypicalShooter, Warning, TEXT("%s: %s"), TileClass ? *TileClass->GetName() : TEXT("Tile preview"), *Issue);
 	}
-	UE_LOG(LogTypicalShooter, Display, TEXT("%s: %d issues"), Tile ? *Tile->GetName() : TEXT("Tile preview"), Issues.Num());
+	UE_LOG(LogTypicalShooter, Display, TEXT("%s: %d issues"), TileClass ? *TileClass->GetName() : TEXT("Tile preview"), Issues.Num());
 }
 
 void ALevelTilePreview::NextVariant()
@@ -103,33 +103,39 @@ void ALevelTilePreview::NextVariant()
 	{
 		return;
 	}
-	const TArray<TObjectPtr<const ULevelTile>> Tiles = Set->GetTiles();
-	const TObjectPtr<const ULevelTile>* First = Tiles.FindByPredicate([](const ULevelTile* Candidate) { return Candidate != nullptr; });
-	if (!Tile)
+	const ALevelTileActor* Tile = GetTile();
+	const FLevelTileSetRole* Group = Tile ? Set->FindRole(Tile->TileRole) : nullptr;
+	TArray<TSubclassOf<ALevelTileActor>> Variants;
+	for (const FLevelTileSetRole& Candidates : Set->Roles)
 	{
-		Tile = First ? *First : nullptr;
-		Rebuild();
-		return;
+		for (const FLevelTileSetEntry& Entry : !Tile || &Candidates == Group ? Candidates.Entries : TArray<FLevelTileSetEntry>())
+		{
+			if (UClass* Variant = Entry.TileClass.LoadSynchronous())
+			{
+				Variants.Add(Variant);
+			}
+		}
 	}
-	const ELevelTileRole TileRole = Tile->Role;
-	const TArray<TObjectPtr<const ULevelTile>> Variants = Tiles.FilterByPredicate([TileRole](const ULevelTile* Candidate)
-	{
-		return Candidate && Candidate->Role == TileRole;
-	});
 	if (!Variants.IsEmpty())
 	{
-		Tile = Variants[(Variants.IndexOfByKey(Tile) + 1) % Variants.Num()];
+		TileClass = Variants[(Variants.IndexOfByKey(TileClass) + 1) % Variants.Num()];
 	}
 	Rebuild();
+}
+
+const ALevelTileActor* ALevelTilePreview::GetTile() const
+{
+	return TileClass ? GetDefault<ALevelTileActor>(TileClass) : nullptr;
 }
 
 void ALevelTilePreview::Rebuild()
 {
 	using namespace LevelTilePreviewPrivate;
+	const ALevelTileActor* Tile = GetTile();
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
-	const ELevelTileRole TileRole = Tile ? Tile->Role : ELevelTileRole::Floor;
+	const ELevelTileRole TileRole = Tile ? Tile->TileRole : ELevelTileRole::Floor;
 	const FLevelRoomPiece Piece = LevelTilePreviewPiece::Make(TileRole, RoomKind, LayerCount);
-	const ULevelCellsTile* Core = Cast<ULevelCellsTile>(Tile);
+	const ALevelCellsTileActor* Core = Cast<ALevelCellsTileActor>(Tile);
 	const FTransform Placement = Core ? LevelTilePreviewCore::GetTransform(Geometry, CoreRotation) : LevelTilePreviewPiece::GetTransform(Geometry, TileRole, Piece);
 	CoreCells = Core ? Core->GetPlacedCells(FLevelCell(0, 0, 0), CoreRotation) : TArray<FLevelPlacedTileCell>();
 
@@ -137,7 +143,7 @@ void ALevelTilePreview::Rebuild()
 	Prefab->SetMobility(EComponentMobility::Movable);
 	Prefab->SetRelativeTransform(Placement);
 	Prefab->SetMobility(EComponentMobility::Static);
-	Prefab->SetChildActorClass(Tile ? Tile->Prefab.LoadSynchronous() : nullptr);
+	Prefab->SetChildActorClass(TileClass);
 	AActor* Shown = GetPrefabActor();
 	RebuildParts(Geometry);
 
@@ -182,7 +188,7 @@ void ALevelTilePreview::RebuildParts(const FLevelRoomGeometry& Geometry)
 		}
 	}
 	Parts.Reset();
-	const ULevelStructureTile* Structure = Cast<ULevelStructureTile>(Tile);
+	const ALevelStructureTileActor* Structure = Cast<ALevelStructureTileActor>(GetTile());
 	if (!Structure)
 	{
 		return;
@@ -192,7 +198,7 @@ void ALevelTilePreview::RebuildParts(const FLevelRoomGeometry& Geometry)
 	{
 		UChildActorComponent* Part = NewObject<UChildActorComponent>(this, NAME_None, RF_Transient);
 		Part->SetupAttachment(RootComponent);
-		Part->SetRelativeTransform(ULevelStructureTile::GetPartTransform(Placement, Geometry));
+		Part->SetRelativeTransform(ALevelStructureTileActor::GetPartTransform(Placement, Geometry));
 		Part->RegisterComponent();
 		Part->SetChildActorClass(Placement.Prefab.LoadSynchronous());
 		Parts.Add(Part);

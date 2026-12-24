@@ -36,7 +36,7 @@ namespace LevelTilesExitTileTest
 	void AddExit(const ULevelRoomStyle& Style)
 	{
 		RemoveExits(Style);
-		LevelBiomeTest::AddToStyle(Style, LevelBiomeTest::MakeTile(ELevelTileRole::Exit, TSoftClassPtr<AActor>(ALevelTilesTestExit::StaticClass())));
+		LevelBiomeTest::AddToStyle(Style, ELevelTileRole::Exit, ALevelTilesTestExit::StaticClass());
 	}
 }
 
@@ -83,8 +83,7 @@ bool FLevelTilesExitEnvelopeTest::RunTest(const FString& Parameters)
 {
 	// An exit stands on its cell's floor with its sign, hologram and lamps: the cell up to a layer, not a wall face.
 	ShootingTest::FWorldFixture Fixture;
-	const ULevelTile* Exit = LevelBiomeTest::MakeTile(ELevelTileRole::Exit, TSoftClassPtr<AActor>(TileTestContent::GetPrefab(ELevelTileRole::Exit)));
-	const TArray<FLevelTileIssue> Issues = LevelTileValidation::CheckInWorld(*Fixture.World, *Exit, FLevelRoomGeometry::FromSettings());
+	const TArray<FLevelTileIssue> Issues = LevelTileValidation::CheckInWorld(*Fixture.World, TileTestContent::GetPrefab(ELevelTileRole::Exit), FLevelRoomGeometry::FromSettings());
 	for (const FLevelTileIssue& Issue : Issues)
 	{
 		AddInfo(Issue.Message);

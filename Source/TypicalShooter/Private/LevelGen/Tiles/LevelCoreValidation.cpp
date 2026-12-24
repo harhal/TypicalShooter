@@ -4,7 +4,7 @@
 #include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomShapes.h"
 #include "LevelGen/Tiles/LevelCoreFootprint.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
@@ -15,7 +15,7 @@ namespace LevelCoreValidationPrivate
 		Issues.Add({Severity, MoveTemp(Message)});
 	}
 
-	void CheckFootprint(const ULevelCoreTile& Core, TArray<FLevelTileIssue>& Issues)
+	void CheckFootprint(const ALevelCoreTileActor& Core, TArray<FLevelTileIssue>& Issues)
 	{
 		const TArray<FHhAxialCoord> Offsets = LevelTileCells::GetOffsets(Core.Cells);
 		if (Offsets.IsEmpty())
@@ -38,7 +38,7 @@ namespace LevelCoreValidationPrivate
 	}
 
 	/** The role of the core's cell under Local (a location in the prefab's frame); unset outside its cells. */
-	TOptional<ELevelTileCellRole> GetRoleAt(const ULevelCoreTile& Core, const FVector& Local, const FLevelRoomGeometry& Geometry)
+	TOptional<ELevelTileCellRole> GetRoleAt(const ALevelCoreTileActor& Core, const FVector& Local, const FLevelRoomGeometry& Geometry)
 	{
 		const FHhAxialCoord Offset = LevelCoreFootprint::FindOffset(Local, Geometry);
 		if (Core.Cells.IsEmpty())
@@ -55,7 +55,7 @@ namespace LevelCoreValidationPrivate
 	}
 
 	/** A SpawnPoint / RewardPoint cell needs a point of its kind; a point on a Free cell may end up under another tile (CoreEditor R3). */
-	void CheckPointCells(const ULevelCoreTile& Core, const TArray<FTransform>& Points, const ELevelTileCellRole Role, const FString& What,
+	void CheckPointCells(const ALevelCoreTileActor& Core, const TArray<FTransform>& Points, const ELevelTileCellRole Role, const FString& What,
 		const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
 	{
 		for (const FLevelTileCell& Cell : Core.Cells)
@@ -76,7 +76,7 @@ namespace LevelCoreValidationPrivate
 	}
 
 	/** Slots stand on the core's cells (CoreEditor R3, R3a): outside them an error, on a Free cell a warning. */
-	void CheckSlotCells(const ULevelCoreTile& Core, const TArray<FLevelTileSlot>& Slots, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
+	void CheckSlotCells(const ALevelCoreTileActor& Core, const TArray<FLevelTileSlot>& Slots, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
 	{
 		for (int32 Index = 0; Index < Slots.Num(); ++Index)
 		{
@@ -94,7 +94,7 @@ namespace LevelCoreValidationPrivate
 		}
 	}
 
-	void CheckPoints(const ULevelCoreTile& Core, const FLevelTilePoints& Points, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
+	void CheckPoints(const ALevelCoreTileActor& Core, const FLevelTilePoints& Points, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
 	{
 		const FBox Envelope = LevelTileEnvelope::GetCore(Core, Geometry);
 		auto CheckInside = [&](const TArray<FTransform>& List, const FString& What)
@@ -113,23 +113,17 @@ namespace LevelCoreValidationPrivate
 	}
 }
 
-TArray<FLevelTileIssue> LevelCoreValidation::Check(const ULevelTile& Tile, const FLevelTileMeasure* Measure, const FLevelRoomGeometry& Geometry)
+TArray<FLevelTileIssue> LevelCoreValidation::Check(const ALevelCoreTileActor& Core, const FLevelTileMeasure* Measure, const FLevelRoomGeometry& Geometry)
 {
 	using namespace LevelCoreValidationPrivate;
 	TArray<FLevelTileIssue> Issues;
-	const ULevelCoreTile* Core = Cast<ULevelCoreTile>(&Tile);
-	if (!Core)
-	{
-		Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The Core role needs a Level Core Tile asset (footprint, styles); this tile is never placed.")));
-		return Issues;
-	}
-	CheckFootprint(*Core, Issues);
+	CheckFootprint(Core, Issues);
 	if (Measure)
 	{
-		CheckPoints(*Core, Measure->Points, Geometry, Issues);
-		CheckPointCells(*Core, Measure->Points.Spawns, ELevelTileCellRole::SpawnPoint, PROBLEM_TEXT(TEXT("spawn")), Geometry, Issues);
-		CheckPointCells(*Core, Measure->Points.Rewards, ELevelTileCellRole::RewardPoint, PROBLEM_TEXT(TEXT("reward")), Geometry, Issues);
-		CheckSlotCells(*Core, Measure->Slots, Geometry, Issues);
+		CheckPoints(Core, Measure->Points, Geometry, Issues);
+		CheckPointCells(Core, Measure->Points.Spawns, ELevelTileCellRole::SpawnPoint, PROBLEM_TEXT(TEXT("spawn")), Geometry, Issues);
+		CheckPointCells(Core, Measure->Points.Rewards, ELevelTileCellRole::RewardPoint, PROBLEM_TEXT(TEXT("reward")), Geometry, Issues);
+		CheckSlotCells(Core, Measure->Slots, Geometry, Issues);
 	}
 	return Issues;
 }
@@ -140,8 +134,8 @@ TArray<FLevelTileIssue> LevelCoreValidation::CheckRewardCores(const ULevelTileSe
 	const FLevelTileSetRole* Role = Set.FindRole(ELevelTileRole::Core);
 	for (const FLevelTileSetEntry& Entry : Role ? Role->Entries : TArray<FLevelTileSetEntry>())
 	{
-		const ULevelCoreTile* Core = Cast<ULevelCoreTile>(Entry.Tile);
-		if (Core && LevelTilePoints::Collect(Core->Prefab.LoadSynchronous()).Rewards.IsEmpty())
+		const UClass* Core = Entry.TileClass.LoadSynchronous();
+		if (Core && LevelTilePoints::Collect(Core).Rewards.IsEmpty())
 		{
 			LevelCoreValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(
 				TEXT("%s: a shop / reward room core needs a reward point: offers and rewards stand there."), *Core->GetName()));

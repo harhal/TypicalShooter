@@ -32,8 +32,8 @@ class AArenaPuzzleTrigger;
 class ULevelArenaStyle;
 class ULevelRoomStyle;
 class ULevelBiome;
-class ULevelCoreTile;
-class ULevelStructureTile;
+class ALevelCoreTileActor;
+class ALevelStructureTileActor;
 class ULevelLayoutProfile;
 class URunDefinition;
 class UStaticMeshComponent;
@@ -145,14 +145,14 @@ public:
 	const TArray<TObjectPtr<ALevelArena>>& GetArenas() const { return Arenas; }
 	/** The rooms' cores (LevelGenerationRules B2), on clients too; Core indexes GetCores(). */
 	const TArray<FLevelCorePlacement>& GetCorePlacements() const { return CorePlacements; }
-	const TArray<TObjectPtr<const ULevelCoreTile>>& GetCores() const { return Cores; }
+	const TArray<TObjectPtr<const ALevelCoreTileActor>>& GetCores() const { return Cores; }
 	/** Where a core's prefab stands: its anchor cell, turned by its rotation. */
 	FTransform GetCoreTransform(const FLevelCorePlacement& Placement) const;
 	/** A core stands on Cell. */
 	bool IsCoreCell(const FLevelCell& Cell) const;
 	/** The multi-tile structures (CoreEditor R5), on clients too; Structure indexes GetStructures(). */
 	const TArray<FLevelStructurePlacement>& GetStructurePlacements() const { return StructurePlacements; }
-	const TArray<TObjectPtr<const ULevelStructureTile>>& GetStructures() const { return Structures; }
+	const TArray<TObjectPtr<const ALevelStructureTileActor>>& GetStructures() const { return Structures; }
 	/** Server: arenas of corridors / normal rooms hosting reward room puzzles. */
 	const TArray<TObjectPtr<ALevelArena>>& GetBlockArenas() const { return BlockArenas; }
 	/** Which tile took each cell (TileOccupancy), on clients too. */
@@ -439,13 +439,13 @@ private:
 
 	/** The core tiles of the biome's styles' tile sets, in set order (FLevelCorePlacement::Core indexes them). */
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<const ULevelCoreTile>> Cores;
+	TArray<TObjectPtr<const ALevelCoreTileActor>> Cores;
 
 	TArray<FLevelCorePlacement> CorePlacements;
 
 	/** The structure tiles of the styles' tile sets (FLevelStructurePlacement::Structure indexes them). */
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<const ULevelStructureTile>> Structures;
+	TArray<TObjectPtr<const ALevelStructureTileActor>> Structures;
 
 	TArray<FLevelStructurePlacement> StructurePlacements;
 

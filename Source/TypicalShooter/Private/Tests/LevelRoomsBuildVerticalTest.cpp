@@ -82,7 +82,7 @@ namespace LevelRoomsBuildVerticalTest
 	ULevelBiome* MakeBiome()
 	{
 		// Grey walls: a wall tile turns into a railing over an overlook (BiomeSettings T2b).
-		ULevelBiome* Biome = LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, TSoftClassPtr<AActor>(TileTestContent::GetPrefab(ELevelTileRole::Wall))}}));
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, TSoftClassPtr<ALevelTileActor>(TileTestContent::GetPrefab(ELevelTileRole::Wall))}}));
 		// Tall arenas from the style (BiomeSettings R10a).
 		LevelBiomeTest::GetArenaStyle(*Biome).Height = ELevelRoomHeight::Tall;
 		return Biome;

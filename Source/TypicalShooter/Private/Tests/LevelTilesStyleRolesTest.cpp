@@ -11,10 +11,11 @@
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelTileTestActors.h"
+#include "LevelTileTestPieces.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "Misc/DataValidation.h"
 
@@ -22,11 +23,8 @@ namespace LevelTilesStyleRolesTest
 {
 	void AddTile(ULevelTileSet& Set, const ELevelTileRole Role)
 	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
 		// Roles whose places need states (TileStates R13) have their own actors.
-		Tile->Prefab = Role == ELevelTileRole::Door ? LevelTiles::GetPrefabClass(Role) : AActor::StaticClass();
-		Set.AddTile(Tile);
+		Set.AddTile(Role, Role == ELevelTileRole::Door ? LevelTiles::GetPrefabClass(Role) : ALevelTileTestPiece::StaticClass());
 	}
 
 	bool HasError(const TArray<FLevelTileIssue>& Issues, const TCHAR* Text)
@@ -120,10 +118,7 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	AddTile(*Set, ELevelTileRole::SpawnPoint);
 	Arena->Encounter = NewObject<ULevelEncounter>();
 	TestEqual(TEXT("... then it is valid"), CountErrors(LevelTileValidation::CheckStyle(*Arena)), 0);
-	ULevelTile* Podium = NewObject<ULevelTile>();
-	Podium->Role = ELevelTileRole::RewardPoint;
-	Podium->Prefab = ALevelTileTestBarePodium::StaticClass();
-	Set->AddTile(Podium);
+	Set->AddTile(ELevelTileRole::RewardPoint, ALevelTileTestBarePodium::StaticClass());
 	auto HasLampWarning = [&Arena]()
 	{
 		return LevelTileValidation::CheckStyle(*Arena).ContainsByPredicate([](const FLevelTileIssue& Issue)
@@ -133,7 +128,8 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	};
 	TestTrue(TEXT("A reward point without power lamps: a warning"), HasLampWarning());
 	TestEqual(TEXT("... but no error (TileStates R38e)"), CountErrors(LevelTileValidation::CheckStyle(*Arena)), 0);
-	Podium->Prefab = ALevelTileTestRewardPodium::StaticClass();
+	Set->Roles.FindByPredicate([](const FLevelTileSetRole& Role) { return Role.Role == ELevelTileRole::RewardPoint; })->Entries.Last().TileClass
+		= ALevelTileTestRewardPodium::StaticClass();
 	TestFalse(TEXT("With them: none"), HasLampWarning());
 	TestTrue(TEXT("A spawn point tile in a corridor's set is never placed: a warning"), LevelTileValidation::CheckStyle(*Corridor).ContainsByPredicate(
 		[](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Warning && Issue.Message.Contains(TEXT("SpawnPoint")); }));
