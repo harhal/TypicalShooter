@@ -5,6 +5,15 @@
 
 #include "CoreMinimal.h"
 
+/** The two lengths a chamfer has (ChamferKinds R1): each kind has its own prefab, placed unscaled. */
+enum class ELevelChamferKind : uint8
+{
+	/** The chord over one corner, from the corner's neighbour to its other neighbour. */
+	Corner,
+	/** Half a cut: from a neighbour of a run of two corners to the middle of the face between them. */
+	Half,
+};
+
 /**
  * A chamfer wall inside a cell, in the cell's plane with the hex circumradius = 1 (X = yaw 0, Y = yaw 90). Walkable side
  * on the left of Start -> End; the corner it cuts off lies on the right.
@@ -13,6 +22,7 @@ struct TYPICALSHOOTER_API FLevelChamfer
 {
 	FVector2D Start = FVector2D::ZeroVector;
 	FVector2D End = FVector2D::ZeroVector;
+	ELevelChamferKind Kind = ELevelChamferKind::Corner;
 };
 
 namespace LevelCorridorOutline

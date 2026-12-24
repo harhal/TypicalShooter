@@ -47,8 +47,8 @@ namespace LevelCorridorOutlineImpl
 		else if (Last == First + 1)
 		{
 			const FVector2D Middle = FaceMiddle(Last);
-			OutChamfers.Add({LevelCorridorOutline::GetCorner(First - 1), Middle});
-			OutChamfers.Add({Middle, LevelCorridorOutline::GetCorner(Last + 1)});
+			OutChamfers.Add({LevelCorridorOutline::GetCorner(First - 1), Middle, ELevelChamferKind::Half});
+			OutChamfers.Add({Middle, LevelCorridorOutline::GetCorner(Last + 1), ELevelChamferKind::Half});
 		}
 		else
 		{

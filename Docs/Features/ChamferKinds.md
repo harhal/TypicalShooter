@@ -37,8 +37,8 @@
 в C++ (запрещено правилом «нет констант в коде» — длины следуют из `TileSize` и формулы контура).
 
 ## План итераций
-- [ ] 1. `ELevelChamferKind` и поле `Kind` у `FLevelChamfer`; `CutRun` проставляет вид — тест:
-  `TypicalShooter.LevelRooms.CorridorOutline` (вид совпадает с длиной, длин ровно две)
+- [x] 1. `ELevelChamferKind` и поле `Kind` у `FLevelChamfer`; `CutRun` проставляет вид — тест:
+  `TypicalShooter.LevelRooms.ChamferKinds` (длина скоса совпадает с длиной его вида, оба вида встречаются)
 - [ ] 2. Роли `ChamferCorner` / `ChamferHalf` вместо `Chamfer`, выбор роли куска по виду, обязательные роли набора,
   `[CoreRedirects]` — тест: `TypicalShooter.LevelTiles.Pick`, `LevelTiles.Validation`
 - [ ] 3. `GetChamferTransform` без масштаба; сборщик ставит стопку по слоям — тест: `LevelRooms.Build.Chamfers`
