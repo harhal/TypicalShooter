@@ -46,7 +46,7 @@ namespace LevelBiomeTest
 	/** The roles every room is built of. */
 	inline TArray<ELevelTileRole> GetBaseRoles()
 	{
-		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
+		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Cover,
 			ELevelTileRole::Pillar, ELevelTileRole::ChamferCorner, ELevelTileRole::ChamferHalf, ELevelTileRole::SpawnPoint, ELevelTileRole::Door,
 			ELevelTileRole::ElevatorCab, ELevelTileRole::RewardPoint, ELevelTileRole::Shop};
 	}

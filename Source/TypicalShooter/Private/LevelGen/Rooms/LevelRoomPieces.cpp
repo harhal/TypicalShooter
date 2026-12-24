@@ -130,7 +130,7 @@ namespace LevelRoomPiecesImpl
 				continue;
 			}
 			const FLevelDoor& Found = Layout.Doors[Door];
-			Pieces.Add({ELevelRoomPieceKind::Doorway, Found.Cell, Found.Dir, Layout.Blocks[Found.BlockA].Kind, Door});
+			Pieces.Add({ELevelRoomPieceKind::Door, Found.Cell, Found.Dir, Layout.Blocks[Found.BlockA].Kind, Door});
 		}
 	}
 }

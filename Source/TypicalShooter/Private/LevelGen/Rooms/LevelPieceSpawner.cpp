@@ -24,6 +24,10 @@ void FLevelPieceSpawner::SpawnAll(const TArray<FLevelRoomPiece>& Pieces, const i
 	CurrentSeed = Seed;
 	for (int32 Index = 0; Index < Pieces.Num(); ++Index)
 	{
+		if (!bDoors && Pieces[Index].Kind == ELevelRoomPieceKind::Door)
+		{
+			continue;
+		}
 		const int32 PieceSeed = LevelTiles::MakePieceSeed(Seed, Index);
 		SpawnPiece(Pieces[Index], PieceSeed);
 	}

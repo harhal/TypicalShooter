@@ -41,11 +41,15 @@ public:
 	/** Server: durability back to MaxDurability; a later depletion fires the delegates again. */
 	void Restore() { Durability = MaxDurability; }
 
+	/** Hits on what is attached to Part do no damage. */
+	void IgnoreHitsOn(const USceneComponent& Part) { DeafPart = &Part; }
+
 	/** Native counterpart of OnDepleted. */
 	FSimpleMulticastDelegate& GetDepletedDelegate() { return DepletedDelegate; }
 
 private:
 	FSimpleMulticastDelegate DepletedDelegate;
+	TWeakObjectPtr<const USceneComponent> DeafPart;
 
 	UPROPERTY(VisibleInstanceOnly, Category = "Damage")
 	float Durability = 0.f;

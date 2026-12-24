@@ -1,10 +1,12 @@
-// The wall and doorway prefabs of the grey set and the run's styles (NoConstantsInCode R1-R3): put together in the blueprint;
-// a wall closes its face up to the next layer and is a low railing with a gap over an overlook, a doorway lets a player pass.
+// The wall and door prefabs of the grey set and the run's styles (NoConstantsInCode R1-R3, TileActor R15): put together in the
+// blueprint; a wall closes its face up to the next layer and is a low railing with a gap over an overlook, an open door lets a
+// player pass and its frame closes the rest of the face.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "LevelDoorTestContent.h"
 #include "RunContentTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "TileTestContent.h"
@@ -73,30 +75,26 @@ bool FLevelTilesWallContentTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesDoorwayContentTest, "TypicalShooter.LevelTiles.DoorwayContent", LevelTilesWallContentTest::Flags)
-bool FLevelTilesDoorwayContentTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesDoorFrameContentTest, "TypicalShooter.LevelTiles.DoorFrameContent", LevelTilesWallContentTest::Flags)
+bool FLevelTilesDoorFrameContentTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesWallContentTest;
-	const TArray<UClass*> Prefabs = RunContentTest::GetPrefabs(ELevelTileRole::Doorway);
-	TestTrue(TEXT("The run's styles have doorways"), Prefabs.Num() > 1);
+	const TArray<UClass*> Prefabs = RunContentTest::GetPrefabs(ELevelTileRole::Door);
+	TestTrue(TEXT("The run's styles have doors"), Prefabs.Num() > 1);
 	ShootingTest::FWorldFixture Fixture(true);
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
 	const double HalfFace = Geometry.TileSize / UE_SQRT_3 / 2.0;
 	for (UClass* Prefab : Prefabs)
 	{
-		ALevelTileActor* Doorway = Spawn(*this, *Fixture.World, Prefab);
-		if (!Doorway)
-		{
-			continue;
-		}
+		ALevelDoor* Door = LevelDoorTest::Spawn(*Fixture.World, ELevelDoorState::Open, FTransform::Identity, Prefab);
 		const FString Name = Prefab->GetName();
 		FHitResult Hit;
 		const FVector Middle(0.0, 0.0, 100.0);
-		TestFalse(Name + TEXT(" lets a player pass"), Fixture.World->SweepSingleByChannel(Hit, Middle + FVector(200.0, 0.0, 0.0), Middle - FVector(200.0, 0.0, 0.0),
+		TestFalse(Name + TEXT(" lets a player pass when open"), Fixture.World->SweepSingleByChannel(Hit, Middle + FVector(200.0, 0.0, 0.0), Middle - FVector(200.0, 0.0, 0.0),
 			FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(34.f, 88.f)));
 		TestTrue(Name + TEXT(" is a wall beside the opening"), Blocks(*Fixture.World, HalfFace * 0.9, 150.0) && Blocks(*Fixture.World, HalfFace * -0.9, 150.0));
 		TestTrue(Name + TEXT(" is a wall over the opening"), IsClosed(*Fixture.World, HalfFace, Geometry.LayerHeight * 0.75, Geometry.LayerHeight - 5.0));
-		Doorway->Destroy();
+		Door->Destroy();
 	}
 	return true;
 }

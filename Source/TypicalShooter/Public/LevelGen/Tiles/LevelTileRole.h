@@ -11,7 +11,6 @@ enum class ELevelTileRole : uint8
 {
 	Floor,
 	Wall,
-	Doorway,
 	Cover,
 	Pillar,
 	/** A chamfer cutting one corner of a corridor cell (ELevelChamferKind::Corner): placed unscaled (ChamferKinds R2). */
@@ -28,7 +27,7 @@ enum class ELevelTileRole : uint8
 	Elevator,
 	/** Location transition actor, used by elevator tile sets. */
 	Exit,
-	/** A door in a doorway (an ALevelDoor), of every set; an arena's door wins over its neighbour's. */
+	/** A door with the wall around its opening (an ALevelDoor), of every set; an arena's door wins over its neighbour's. */
 	Door,
 	/** The cab of an elevator shaft (an ALevelElevatorCab), used by elevator tile sets. */
 	ElevatorCab,

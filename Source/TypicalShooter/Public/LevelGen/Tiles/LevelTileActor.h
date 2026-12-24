@@ -91,6 +91,9 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Tile", meta = (DisplayName = "Apply Tile Context"))
 	void OnTileContextApplied(const FLevelTileContext& Context);
 
+	/** The component whose meshes wear the level's theme; null = the whole tile. */
+	virtual const USceneComponent* GetThemedPart() const { return nullptr; }
+
 #if WITH_EDITOR
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnConstructed, const ALevelTileActor&);
 	/** Any tile actor was built again: spawned, compiled, moved in an editor (its blueprint's window draws around it, TileActor R7). */

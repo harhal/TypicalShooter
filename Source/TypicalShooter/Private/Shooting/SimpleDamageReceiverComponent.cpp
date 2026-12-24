@@ -1,5 +1,6 @@
 #include "Shooting/SimpleDamageReceiverComponent.h"
 
+#include "Components/PrimitiveComponent.h"
 #include "GameFramework/Actor.h"
 #include "Shooting/ShotDamage.h"
 
@@ -18,7 +19,9 @@ void USimpleDamageReceiverComponent::InitializeComponent()
 void USimpleDamageReceiverComponent::ReceiveShotDamage(const FShotDamage& Damage, const FHitResult& Hit)
 {
 	AActor* Owner = GetOwner();
-	if (IsDepleted() || !Owner || !Owner->HasAuthority())
+	const UPrimitiveComponent* Struck = Hit.GetComponent();
+	const bool bDeaf = Struck && DeafPart.IsValid() && Struck->IsAttachedTo(DeafPart.Get());
+	if (bDeaf || IsDepleted() || !Owner || !Owner->HasAuthority())
 	{
 		return;
 	}

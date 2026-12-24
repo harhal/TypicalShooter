@@ -91,7 +91,7 @@
 ## Переработка наборов тайлов (согласовано 2026-12-15)
 - `ULevelTileSet` хранит записи выбора, сгруппированные по роли; вес принадлежит записи, вероятность в редакторе
   показывается как вес записи / сумму весов её роли.
-- Роли: `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`.
+- Роли: `Floor`, `Wall`, `Door` (с рамой, [TileActor](TileActor.md) R15), `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`.
   `Elevator` используется для рамп и лифтовых конструкций. `Exit` — актёр перехода, только в наборе тайлов лифта.
 - Тайл — класс актёра `ALevelTileActor` ([TileActor](TileActor.md)), веса и фильтров у него нет; выбор тайла определяется группой
   роли и весом записи.
@@ -280,7 +280,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   Механизм и актор пазла → `ULevelGenSettings` — тест: `TypicalShooter.LevelRooms.StyleClasses`
 - [x] 12. Новый `Rooms` биома (R5), удалить запасные префабы, `ArenaWavePool`, тайлсет биома; валидация ролей (R8) — тесты:
   `TypicalShooter.LevelTiles.StyleRoles`, `TypicalShooter.LevelRooms.BiomeStyles`. `LevelTileValidation::CheckStyle`:
-  ошибка без набора и без годного тайла пола / стены / проёма / скоса / лифта (у арен ещё укрытия), в `IsDataValid` стиля
+  ошибка без набора и без годного тайла пола / стены / двери / скоса / лифта (у арен ещё укрытия), в `IsDataValid` стиля
   и `-run=ValidateLevelTiles`; в уровне такой кусок не ставится, `FLevelPieceSpawner` пишет предупреждение раз на роль.
   Роль `Exit` получила свои рамки (клетка от пола до слоя, тест `TypicalShooter.LevelTiles.ExitEnvelope`). Из Content
   удалены старые наборы `DA_TileSet_Arena*` / `DA_TileSet_ElevatorStyle_Grey` и тайлы, на которые ничего не ссылается

@@ -6,6 +6,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/SphereComponent.h"
 #include "LevelGen/Rooms/LevelDoor.h"
+#include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "LevelDoorTestActors.generated.h"
 
 /** Writes down the events a door's blueprint gets. */
@@ -30,4 +31,22 @@ public:
 
 private:
 	void Add(const FString& Event, const bool bInstant) { Events.Add(Event + (bInstant ? TEXT("!") : TEXT(""))); }
+};
+
+/** A door whose slot takes every kind of objects: only its own mechanism may stand there. */
+UCLASS(NotPlaceable, NotBlueprintable, HideDropdown)
+class ALevelDoorTestSlotted : public ALevelDoor
+{
+	GENERATED_BODY()
+
+public:
+	ALevelDoorTestSlotted()
+	{
+		ULevelSlotComponent* Slot = CreateDefaultSubobject<ULevelSlotComponent>(TEXT("Slot"));
+		Slot->SetupAttachment(RootComponent);
+		for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
+		{
+			Slot->Kinds |= ULevelSlotComponent::MakeKinds({Kind});
+		}
+	}
 };

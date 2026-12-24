@@ -93,6 +93,10 @@ namespace LevelTileValidationPrivate
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("Nothing in the prefab blocks pawns: players fall through.")));
 		}
+		if (Tile.TileRole == ELevelTileRole::Door && !Measure.bThemedPartBlocksPawn)
+		{
+			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The door has no frame: the wall around the opening must stand under its Frame component.")));
+		}
 	}
 }
 

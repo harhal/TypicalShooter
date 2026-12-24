@@ -41,6 +41,8 @@
 
 ### Двери и другие объекты с поведением — `LevelGen/Rooms/LevelDoor.h`, `LevelPawnZone.h`
 C++ хранит состояние и правила, поведение пишется в блюпринте ([Conventions](../Conventions.md)).
+- `ALevelDoor` (с рамой, [TileActor](../Features/TileActor.md) R15): стена вокруг прохода — меши под компонентом `Frame`, тему и материал
+  стиля даёт `SetLook` на сервере, красится только рама (`GetThemedPart`).
 - `ALevelDoor`: команды сервера `RequestOpen` / `RequestClose` / `BreakThrough` возвращают, вышло ли; события
   `OnTileStateChanged`, `OnOpenChanged`, `OnBecameDestructible` приходят на все машины. Список — в
   [NoConstantsInCode](../Features/NoConstantsInCode.md).

@@ -1,4 +1,5 @@
-// A door between two blocks of a layered level (LevelRooms R7): its state, the level's rules and replication. What it looks
+// A door between two blocks of a layered level (LevelRooms R7), one tile with the frame around it (TileActor R15): its state,
+// the level's rules and replication. What it looks
 // like, when it opens and how is its blueprint's (BP_GreyRoom_Door). Shut in every tile state but Ready (TileStates R6). Its
 // role in the plan (ELevelDoorState) only sets its initial state and settings. The server decides whether it is open.
 // The blueprint's API (NoConstantsInCode R7a): RequestOpen / RequestClose / BreakThrough on the server, queries, and events
@@ -17,6 +18,8 @@ class ULevelPowerLampsComponent;
 class ULevelStateComponent;
 class USphereComponent;
 class UStateIndicatorComponent;
+class ULevelRoomStyle;
+class ULevelTheme;
 
 UCLASS()
 class TYPICALSHOOTER_API ALevelDoor : public ALevelTileActor
@@ -111,6 +114,12 @@ public:
 	/** Server: needs no power any more (a wall shot through). A door with sources linked keeps listening to them. */
 	void Unseal();
 
+	/** Server: the level's look; its frame wears it on every machine (TileActor R17). */
+	void SetLook(const ULevelTheme* InTheme, const ULevelRoomStyle* InStyle);
+
+	/** The wall around the opening: only it wears the theme, shots at it do not break the door. */
+	virtual const USceneComponent* GetThemedPart() const override { return Frame; }
+
 	/** Its state and power links (TileStates R5). */
 	ULevelStateComponent* GetStates() const { return States; }
 
@@ -141,6 +150,12 @@ private:
 
 	UFUNCTION()
 	void OnRep_Door();
+	UFUNCTION()
+	void OnRep_Look();
+
+	/** The parts of the wall around the opening stand under it. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Door", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<USceneComponent> Frame;
 
 	/** The opening itself: the door does not close while a pawn reaches into it. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Door", meta = (AllowPrivateAccess = "true"))
@@ -152,6 +167,12 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Door")
 	TObjectPtr<ULevelStateComponent> States;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Look)
+	TObjectPtr<const ULevelTheme> Theme;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Look)
+	TObjectPtr<const ULevelRoomStyle> Style;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	ELevelDoorState State = ELevelDoorState::Unlocked;

@@ -27,7 +27,7 @@ namespace LevelRoomsBuildVerticalTest
 		return Pieces.FilterByPredicate([&](const FLevelRoomPiece& Piece)
 		{
 			const bool bFace = Piece.Kind == ELevelRoomPieceKind::Wall || Piece.Kind == ELevelRoomPieceKind::Railing
-				|| Piece.Kind == ELevelRoomPieceKind::Doorway;
+				|| Piece.Kind == ELevelRoomPieceKind::Door;
 			return bFace && ((Piece.Cell == Cell && Piece.Dir == Dir) || (Piece.Cell == Other && Piece.Dir == LevelCells::Opposite(Dir)));
 		}).Num();
 	}

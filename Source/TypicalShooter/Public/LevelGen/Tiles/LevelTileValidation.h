@@ -32,6 +32,8 @@ struct TYPICALSHOOTER_API FLevelTileMeasure
 	FBox Bounds = FBox(ForceInit);
 	/** Some component blocks pawns. */
 	bool bBlocksPawn = false;
+	/** Its themed part does (a door's frame). */
+	bool bThemedPartBlocksPawn = false;
 	/** Its puzzle trigger slots (PuzzleSlots R1). */
 	TArray<FLevelTileSlot> Slots;
 	/** Its reward and spawn points (LevelGenerationRules B4). */
@@ -43,7 +45,7 @@ namespace LevelTileValidation
 	/**
 	 * Issues of Tile (a class's default object or an instance): not of its role's native class. With Measure (null = not measured):
 	 * no geometry; geometry out of the role's envelope; a floor / grate whose top is off the origin; a floor / ramp /
-	 * grate that does not block pawns. Cores (LevelGenerationRules B1, B6): a footprint without its
+	 * grate that does not block pawns; a door without its frame. Cores (LevelGenerationRules B1, B6): a footprint without its
 	 * anchor or not connected; geometry or points out of the footprint; a shop / reward room core without a reward point.
 	 */
 	TYPICALSHOOTER_API TArray<FLevelTileIssue> Check(const ALevelTileActor& Tile, const FLevelTileMeasure* Measure, const FLevelRoomGeometry& Geometry);

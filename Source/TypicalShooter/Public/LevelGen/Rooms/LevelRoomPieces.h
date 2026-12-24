@@ -1,4 +1,4 @@
-// The static geometry of a layered level as a list of pieces: floors, stair ramps, walls, doorways (LevelRooms R1, R13, R20).
+// The static geometry of a layered level as a list of pieces: floors, stair ramps, walls, doors (LevelRooms R1, R13, R20).
 
 #pragma once
 
@@ -14,8 +14,8 @@ enum class ELevelRoomPieceKind : uint8
 	Ramp,
 	/** A solid face between two blocks, or between a block and the outside. */
 	Wall,
-	/** A face with a door (any state): a wall with an opening the door fills. */
-	Doorway,
+	/** A face with a door (any state): the door's tile, its frame closing the rest of the face (TileActor R15). */
+	Door,
 	/** A wall inside a corridor cell cutting off an unused hex corner (Chamfer, Layers high): corridors read as elongated
 	 *  tubes, stairs as strips along their ramp (LevelStructures R1, R2). Its middle is a wall decor slot (R1a). */
 	Chamfer,
@@ -29,11 +29,11 @@ struct TYPICALSHOOTER_API FLevelRoomPiece
 {
 	ELevelRoomPieceKind Kind = ELevelRoomPieceKind::Floor;
 	FLevelCell Cell;
-	/** Walls / doorways: the face (listed once, from one side); ramps: the uphill face. */
+	/** Walls / doors: the face (listed once, from one side); ramps: the uphill face. */
 	ELevelCellDir Dir = ELevelCellDir::Right;
 	/** Kind of the block the piece belongs to (themed floors). */
 	ELevelRoomKind RoomKind = ELevelRoomKind::Corridor;
-	/** Doorways: index of the door in the layout. */
+	/** Doors: index of the door in the layout. */
 	int32 Door = INDEX_NONE;
 	/** Chamfers: the wall in the cell's plane (hex circumradius 1, see LevelCorridorOutline). */
 	FLevelChamfer Chamfer;
@@ -46,8 +46,8 @@ namespace LevelRoomPieces
 	/**
 	 * Every piece of Layout: a floor per cell (none over a ramp: the upper stair cell is open; an elevator shaft only at its
 	 * bottom), a ramp per lower stair
-	 * cell, and one wall or doorway per face between different blocks or a block and the outside (faces inside a block
-	 * stay open). Doorways are listed from their door's cell.
+	 * cell, and one wall or door per face between different blocks or a block and the outside (faces inside a block
+	 * stay open). Doors are listed from their own cell.
 	 * Corridor cells get chamfers cutting the corners outside their open faces; the lower stair cell gets two layer high
 	 * chamfers along its ramp, the upper one none.
 	 * Tall rooms (LevelStructures R11, R12): no floor in their air; a block's face to the air is a railing where it is an

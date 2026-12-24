@@ -51,7 +51,7 @@
   тесты: `TypicalShooter.PuzzleSlots.ChamferNicheShape`, `.ChamferNichePlain`, `.ChamferNiches`
 - [x] 4. Рампа: меш `Slab` в `BP_GreyRoom_Ramp` и `BP_Slums_Ramp`, `ALevelGreyRamp` удалён — тест: `TypicalShooter.LevelTiles.RampContent`
 - [x] 5. Стена, проём и перила, детали кита трущоб на них; `ALevelGreyEdge` удалён вместе с уступами, которых не было ни в одном
-  префабе — тесты: `TypicalShooter.LevelTiles.WallContent`, `.DoorwayContent`, `.PrefabVariants`
+  префабе — тесты: `TypicalShooter.LevelTiles.WallContent`, `.DoorFrameContent`, `.PrefabVariants`
 - [x] 6. Пол и решётка, `KitParts` целиком; `ALevelGreyTile` удалён вместе с подъёмами к граням (`FaceRise`), которых не было ни в
   одном префабе — тесты: `TypicalShooter.LevelTiles.FloorContent`, `LevelRooms.Grate.Collision`
 - [x] 7. Подиум и люк: новые общие родители `BP_GreyRoom_RewardPodium` и `BP_GreyRoom_SpawnHatch`, на них переведены 54 подиума и
@@ -149,7 +149,7 @@
 кита), под группой `Overlook` — перила; `ALevelTileActor` показывает группу нужного вида и прячет остальные (`LevelTileParts`).
 Нет группы нужного вида — видна обычная. Что лежит вне групп, видно всегда.
 
-**Стена и проём** — блюпринты от `ALevelTileActor`; детали кита — обычные меши с тегом `LevelTheme.Keep`, если тема не должна
+**Стена и рама двери** — блюпринты от `ALevelTileActor`; детали кита — обычные меши с тегом `LevelTheme.Keep`, если тема не должна
 менять их материал.
 
 **Пол** — под группой `Plain` три плиты, вместе дающие шестиугольник. Под группой `Grate` — решётка: невидимые плиты `Walkable*`
@@ -254,7 +254,7 @@ API выхода (`ALevelExit`):
 
 До изменений `ALevelGreyBox` создавал меши в `OnConstruction`, а наследники считали их размеры в `BuildGeometry()`; этих
 классов больше нет.
-Стилевые префабы унаследованы от `BP_GreyRoom_*`: на каждый вид (скос, ниша, проём, пол, рампа, стена) по 69 ссылающихся
+Стилевые префабы унаследованы от `BP_GreyRoom_*`: на каждый вид (скос, ниша, дверь, пол, рампа, стена) по 69 ссылающихся
 префабов, поэтому меш, поставленный в родителе, получат все наследники. Точки и слоты из компонентов блюпринта код уже
 собирает (`LevelTileComponents.cpp`).
 

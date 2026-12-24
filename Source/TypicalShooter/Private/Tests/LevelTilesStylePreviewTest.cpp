@@ -11,6 +11,7 @@
 #include "LevelTileTestPieces.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelStylePreviewLayout.h"
 #include "LevelGen/Tiles/LevelTileRole.h"
@@ -23,14 +24,14 @@ namespace LevelTilesStylePreviewTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 
-	/** A grey class per role; walls and doorways are plain pieces (a grey edge has no default height). */
+	/** A grey class per role; walls are plain pieces (a grey edge has no default height). */
 	ULevelTileSet* MakeSet()
 	{
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		Set->AddTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 		Set->AddTile(ELevelTileRole::Elevator, TileTestContent::GetPrefab(ELevelTileRole::Elevator));
 		Set->AddTile(ELevelTileRole::Wall, ALevelTileTestPiece::StaticClass());
-		Set->AddTile(ELevelTileRole::Doorway, ALevelTileTestPiece::StaticClass());
+		Set->AddTile(ELevelTileRole::Door, TileTestContent::GetPrefab(ELevelTileRole::Door));
 		Set->AddTile(ELevelTileRole::ChamferCorner, ChamferTestContent::GetPlain());
 		return Set;
 	}
@@ -57,7 +58,7 @@ bool FLevelTilesStylePreviewLayoutTest::RunTest(const FString& Parameters)
 {
 	const FLevelRoomLayout Layout = LevelStylePreviewLayout::Make();
 	const TArray<FLevelRoomPiece> Pieces = LevelRoomPieces::Collect(Layout);
-	for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
+	for (const ELevelTileRole Role : {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Door,
 		ELevelTileRole::ChamferCorner, ELevelTileRole::Floor})
 	{
 		TestTrue(FString::Printf(TEXT("The mini layout has a %s"), *StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Role))),
@@ -97,7 +98,8 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 	const TArray<TObjectPtr<AActor>>& Shown = Preview->GetPieces();
 	TestTrue(TEXT("Floors"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(TileTestContent::GetPrefab(ELevelTileRole::Floor)); }));
 	TestTrue(TEXT("A ramp"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(TileTestContent::GetPrefab(ELevelTileRole::Elevator)); }));
-	TestTrue(TEXT("Walls and doorways"), Count<ALevelTileTestPiece>(Shown) > 0);
+	TestTrue(TEXT("Walls"), Count<ALevelTileTestPiece>(Shown) > 0);
+	TestTrue(TEXT("Doors"), Count<ALevelDoor>(Shown) > 0);
 	TestTrue(TEXT("Chamfers"), Shown.ContainsByPredicate([](const AActor* Actor) { return Actor && Actor->IsA(ChamferTestContent::GetPlain()); }));
 	TestTrue(TEXT("A grate: a floor tile in the Grate variant"), Shown.ContainsByPredicate([](const AActor* Actor)
 	{
@@ -119,7 +121,7 @@ bool FLevelTilesStylePreviewTest::RunTest(const FString& Parameters)
 	};
 	const int32 Edges = Count<ALevelTileTestPiece>(Shown);
 	const int32 Themed = Shown.FilterByPredicate([&](const AActor* Actor) { return Actor->IsA<ALevelTileTestPiece>() && Wears(Actor, Master); }).Num();
-	TestTrue(TEXT("Walls and doorways wear the theme's master material"), Edges > 0 && Themed == Edges);
+	TestTrue(TEXT("Walls wear the theme's master material"), Edges > 0 && Themed == Edges);
 
 	const int32 Before = CountInWorld(*Fixture.World);
 	Preview->Rebuild();

@@ -201,7 +201,7 @@
   `Theme.Shade`, свечение = `Theme.Emissive`; `MI_LevelTheme_Accent` — доля акцента 1 (проёмы, рампы, декор),
   `MI_LevelTheme_Floor` — `Shade` 0.45 (пол темнее стен, ради контраста).
 - Темы `DA_Theme_TestHalls` (биом `DA_Biome_Test` «Test Halls»: холодный серо-синий, акцент циан, свет холодный
-  белый; биомы и забег `DA_Run_Default` — из [RunBiomes.md](RunBiomes.md), тестовый Foundry удалён); мастер-материал `M_LevelTheme`. Стили задают оверрайды: пол — `MI_LevelTheme_Floor`, проёмы, рампы и укрытия —
+  белый; биомы и забег `DA_Run_Default` — из [RunBiomes.md](RunBiomes.md), тестовый Foundry удалён); мастер-материал `M_LevelTheme`. Стили задают оверрайды: пол — `MI_LevelTheme_Floor`, рамы дверей (роль `Door`), рампы и укрытия —
   `MI_LevelTheme_Accent`.
 - Серые стили арен `DA_ArenaStyle_*` (`/Game/Levels/Styles/Common/Common/Arena_*`) (свой набор тайлов с ядрами `DA_TileSet_ArenaStyle_*`, противники
   `DA_Encounter_*`, высота): `Security` (`BP_Enemy`; высокая), `Ritual` (`BP_Enemy` ×3 и `BP_Boss` ценой 4 с уровня 30;

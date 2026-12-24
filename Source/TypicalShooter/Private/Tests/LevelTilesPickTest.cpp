@@ -93,14 +93,14 @@ bool FLevelTilesPickDeterministicTest::RunTest(const FString& Parameters)
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
 	for (int32 Index = 0; Index < 5; ++Index)
 	{
-		AddTile(*Set, ELevelTileRole::Doorway);
+		AddTile(*Set, ELevelTileRole::Wall);
 	}
 	bool bVaries = false;
 	for (int32 Seed = 0; Seed < 50; ++Seed)
 	{
-		const TSoftClassPtr<ALevelTileActor> First = LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Doorway), Seed);
-		TestTrue(TEXT("same seed, same tile"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Doorway), Seed) == First);
-		bVaries |= First != LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Doorway), 0);
+		const TSoftClassPtr<ALevelTileActor> First = LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), Seed);
+		TestTrue(TEXT("same seed, same tile"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), Seed) == First);
+		bVaries |= First != LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), 0);
 	}
 	TestTrue(TEXT("seeds pick different tiles"), bVaries);
 	return true;
