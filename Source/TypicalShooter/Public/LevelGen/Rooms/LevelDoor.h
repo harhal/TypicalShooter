@@ -7,9 +7,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/States/TileState.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelDoor.generated.h"
 
 class UBoxComponent;
@@ -19,7 +19,7 @@ class USphereComponent;
 class UStateIndicatorComponent;
 
 UCLASS()
-class TYPICALSHOOTER_API ALevelDoor : public AActor
+class TYPICALSHOOTER_API ALevelDoor : public ALevelTileActor
 {
 	GENERATED_BODY()
 

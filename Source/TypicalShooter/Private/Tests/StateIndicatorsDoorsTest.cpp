@@ -41,7 +41,7 @@ bool FStateIndicatorsDoorsTest::RunTest(const FString& Parameters)
 	const TArray<UStateIndicatorComponent*> Rows = Arena->GetIndicators();
 	if (Rows.Num() == 2)
 	{
-		const UBoxComponent* Doorway = Arena->FindComponentByClass<UBoxComponent>();
+		const UBoxComponent* Doorway = Cast<UBoxComponent>(Arena->GetDefaultSubobjectByName(TEXT("Doorway")));
 		const FVector Front = Rows[0]->GetRelativeLocation();
 		const FVector Back = Rows[1]->GetRelativeLocation();
 		TestTrue(TEXT("The rows face both sides of the doorway"), Front.X * Back.X < 0.f);

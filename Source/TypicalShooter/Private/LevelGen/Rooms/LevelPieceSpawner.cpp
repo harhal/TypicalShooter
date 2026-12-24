@@ -68,7 +68,6 @@ AActor* FLevelPieceSpawner::SpawnTile(const TSoftClassPtr<AActor>& Prefab, const
 		if (ALevelTileActor* TileActor = Cast<ALevelTileActor>(Actor))
 		{
 			FLevelTileContext Context;
-			Context.Role = Role;
 			Context.Variant = LevelTiles::GetVariant(Piece);
 			Context.LevelNumber = LevelNumber;
 			Context.Seed = HashCombine(::GetTypeHash(CurrentSeed), GetTypeHash(Piece.Cell));

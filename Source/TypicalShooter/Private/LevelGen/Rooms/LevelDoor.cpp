@@ -16,7 +16,7 @@ ALevelDoor::ALevelDoor()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
-	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	TileRole = ELevelTileRole::Door;
 	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
 	States->SupportedStates = TileStates::MakeStates({ETileState::Broken, ETileState::Sealed, ETileState::AwaitingPower});
 	Doorway = CreateDefaultSubobject<UBoxComponent>(TEXT("Doorway"));

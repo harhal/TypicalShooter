@@ -300,7 +300,6 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	Exit->SetNextParams(Params);
 	Exit->FinishSpawning(Transform);
 	FLevelTileContext TileContext;
-	TileContext.Role = ELevelTileRole::Exit;
 	TileContext.LevelNumber = LevelNumber;
 	TileContext.Seed = HashCombine(::GetTypeHash(Layout.Seed), GetTypeHash(Cell));
 	TileContext.Cell = FIntVector(FMath::RoundToInt(Cell.Hex.GetQ()), FMath::RoundToInt(Cell.Hex.GetR()), Cell.Layer);

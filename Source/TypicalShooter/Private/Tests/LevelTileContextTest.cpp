@@ -57,7 +57,7 @@ bool FLevelTileContextTest::RunTest(const FString& Parameters)
 	TestNotNull(TEXT("Generated tile derives from the context actor"), FloorActor);
 	if (!FloorActor || !WallActor) return false;
 	const FLevelTileContext& Context = FloorActor->GetTileContext();
-	TestEqual(TEXT("Role supplied"), Context.Role, ELevelTileRole::Floor);
+	TestEqual(TEXT("The actor knows its role itself"), FloorActor->TileRole, ELevelTileRole::Floor);
 	TestEqual(TEXT("Level number supplied"), Context.LevelNumber, 7);
 	TestEqual(TEXT("Axial cell supplied"), Context.Cell, FIntVector(0, 0, 0));
 	TestTrue(TEXT("Adjacent wall is supplied as neighbor context"), Context.Neighbors.ContainsByPredicate([](const FLevelTileNeighborContext& N)

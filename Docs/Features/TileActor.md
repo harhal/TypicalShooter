@@ -10,7 +10,7 @@
 ## Требования
 - R1. `ALevelTilePrefabActor` переименован в `ALevelTileActor`, `FLevelTilePrefabContext` — в `FLevelTileContext`
   (`[CoreRedirects]`); блюпринты открываются без потерь.
-- R2. У `ALevelTileActor` есть `Role` (`ELevelTileRole`) — свойство класса, на экземпляре не правится, потомки его
+- R2. У `ALevelTileActor` есть роль `TileRole` (`ELevelTileRole`; в редакторе «Role», имя `Role` занято сетевой ролью `AActor`) — свойство класса, на экземпляре не правится, потомки его
   наследуют, видно в Asset Registry. Роль из контекста (`Context.Role`) удалена: актёр знает её сам.
 - R3. Запись набора (`FLevelTileSetEntry`) хранит `TSoftClassPtr<ALevelTileActor>` и вес. Ссылка мягкая, как сейчас у
   `ULevelTile::Prefab`: набор не тянет в память все префабы.
@@ -57,7 +57,7 @@
 Контент переводится, пока в записи набора есть оба поля, поэтому проект собирается и играет после каждого шага. Перевод —
 разовым незакоммиченным скриптом через Unreal MCP.
 - [x] 1. Переименование класса и контекста, редиректы (R1) — тест: `LevelTiles.TileContext`
-- [ ] 2. `Role` у актёра; двери и кабины — наследники `ALevelTileActor` (R2, R5) — тест: `LevelTiles.ActorRole`
+- [x] 2. `TileRole` у актёра; двери и кабины — наследники `ALevelTileActor` (R2, R5) — тест: `LevelTiles.ActorRole`
 - [ ] 3. Контент: роль во всех префабах тайлов — тест: `LevelTiles.ActorRoleContent` (роль класса = роль группы набора)
 - [ ] 4. Тайл магазина: роль `Shop`, слоты товаров, 5 наборов магазинов (R13, R14) — тесты: `Shop.TileSlots`,
   `LevelRooms.ShopBuilt`

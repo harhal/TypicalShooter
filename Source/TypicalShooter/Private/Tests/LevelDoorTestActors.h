@@ -17,7 +17,7 @@ class ALevelDoorTestListener : public ALevelDoor
 public:
 	ALevelDoorTestListener()
 	{
-		FindComponentByClass<UBoxComponent>()->SetBoxExtent(FVector(10.0, 100.0, 150.0));
+		CastChecked<UBoxComponent>(GetDefaultSubobjectByName(TEXT("Doorway")))->SetBoxExtent(FVector(10.0, 100.0, 150.0));
 		FindComponentByClass<USphereComponent>()->SetSphereRadius(350.f);
 	}
 

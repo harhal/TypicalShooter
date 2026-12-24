@@ -43,9 +43,6 @@ struct TYPICALSHOOTER_API FLevelTileContext
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category = "Tile")
-	ELevelTileRole Role = ELevelTileRole::Floor;
-
-	UPROPERTY(BlueprintReadOnly, Category = "Tile")
 	ELevelTileVariant Variant = ELevelTileVariant::Default;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Tile")
@@ -81,6 +78,10 @@ class TYPICALSHOOTER_API ALevelTileActor : public AActor
 
 public:
 	ALevelTileActor();
+
+	/** What the tile is in a level, the same for every instance of the class (TileActor R2). Not "Role": AActor has its network one. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, AssetRegistrySearchable, Category = "Tile", meta = (DisplayName = "Role"))
+	ELevelTileRole TileRole = ELevelTileRole::Floor;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tile|Bounds", meta = (ClampMin = "1"))
 	FVector PreviewBoundsExtent = FVector::OneVector;
