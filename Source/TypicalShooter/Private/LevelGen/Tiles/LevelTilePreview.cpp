@@ -79,6 +79,9 @@ ALevelTilePreview::ALevelTilePreview()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	Prefab = CreateDefaultSubobject<UChildActorComponent>(TEXT("Prefab"));
 	Prefab->SetupAttachment(RootComponent);
+	// Floors, ramps and cores are still: a still actor attaches only to a still parent.
+	RootComponent->Mobility = EComponentMobility::Static;
+	Prefab->Mobility = EComponentMobility::Static;
 	Lines = CreateDefaultSubobject<ULineBatchComponent>(TEXT("Lines"));
 	Lines->SetupAttachment(RootComponent);
 	Lines->SetHiddenInGame(true);
@@ -130,7 +133,10 @@ void ALevelTilePreview::Rebuild()
 	const FTransform Placement = Core ? LevelTilePreviewCore::GetTransform(Geometry, CoreRotation) : LevelTilePreviewPiece::GetTransform(Geometry, TileRole, Piece);
 	CoreCells = Core ? Core->GetPlacedCells(FLevelCell(0, 0, 0), CoreRotation) : TArray<FLevelPlacedTileCell>();
 
+	// Movable only while it moves: a still component stays where it is in a game world.
+	Prefab->SetMobility(EComponentMobility::Movable);
 	Prefab->SetRelativeTransform(Placement);
+	Prefab->SetMobility(EComponentMobility::Static);
 	Prefab->SetChildActorClass(Tile ? Tile->Prefab.LoadSynchronous() : nullptr);
 	AActor* Shown = GetPrefabActor();
 	RebuildParts(Geometry);
