@@ -427,6 +427,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   41 ассет-сирота: `BP_GreyDecor_*`, `BP_GreyNiche_*`, `BP_GreyRoom_Stripe` / `_DoorStripe`, `BP_GreyCorner_Pipe`,
   `BP_Slums_Decor_*` / `_Corner_*` / `_Niche_*` / `_Stripe` / `_DoorStripe`; осиротевшие doc-комментарии.
 - [ ] Переименовать `ULevelArenaStyle` (пункт 3, отложено).
+- [ ] Предупреждения Python при запуске редактора: флаг `bBaseColor` и поле `BaseColor` (и ещё пять пар в
+  `FLevelThemeColors`, `ULevelTheme`, `FLevelSkySettings`) получают одно имя.
 
 ---
 _Сверено с кодом: 2026-12-21_

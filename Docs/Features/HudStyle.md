@@ -101,11 +101,6 @@
   - Здоровье: модель `IHealth_Model` (`GetHudHealth`, событие при смене Health / MaxHealth) — `UHealthComponent`;
     `UHealth_Presenter`; вид [`SHealthCounter`](../../Source/TypicalShooter/Public/UI/Slate/HealthCounter.h)
     (`HealthDisplay::FormatHealth`, полоса, цвет).
-  - Запас патронов: модель `IAmmoReserve_Model` (`GetHudAmmoReserves` — непустые запасы по видам, событие при смене
-    любого атрибута запаса) — [`UAmmoReserveComponent`](../../Source/TypicalShooter/Public/Shooting/AmmoReserveComponent.h)
-    (создаётся в конструкторе `ATypicalShooterCharacter`); `UAmmoReserve_Presenter`; вид
-    [`SAmmoReserveCounter`](../../Source/TypicalShooter/Public/UI/Slate/AmmoReserveCounter.h)
-    (`AmmoDisplay::FormatReserves`).
   - Граната / щит: модель `IReceiverSlots_Model` (`GetHudReceiverSlot` = `ReceiverStatusDisplay::GetStatus`: состояние,
     заливка, скорость заливки `FillRate` = 1 / длительность кулдауна) —
     [`UReceiverSlotsStatusComponent`](../../Source/TypicalShooter/Public/PowerGrid/ReceiverSlotsStatusComponent.h)
@@ -114,9 +109,8 @@
     таймеру в конце ближайшего кулдауна. `UReceiverSlots_Presenter` толкает оба слота; вид
     [`SReceiverSlotBars`](../../Source/TypicalShooter/Public/UI/Slate/ReceiverSlotBars.h) между толчками сам растит
     заливку кулдауна на `FillRate` × прошедшее время (презентеру не нужно толкать каждый кадр).
-  - `UAmmoCounterWidget` — рамка, внутри `SAmmoReserveCounter` и под ним `SReceiverSlotBars`, по презентеру на каждый.
-    _Запас удалён фичей [источники питания](PowerSources.md): теперь внутри `SPowerSourceList` (строки источников) и
-    `SReceiverSlotBars` со строкой магазина (AMMO / GRENADE / SHIELD)._
+  - `UAmmoCounterWidget` (имя историческое) — рамка, внутри `SPowerSourceList` (строки источников) и
+    `SReceiverSlotBars` (AMMO / GRENADE / SHIELD), по презентеру на каждый.
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
   Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).
@@ -132,10 +126,7 @@
   Вокруг центра прицел рисует хитмаркеры (`PixelHitMarker`, `ShowHitMarker`): `UCrosshairWidget` — `UPawnHudWidget`,
   следит за `UHitMarkerComponent` пешки (см. `EnemyTactics.md`, R26).
 - Тексты в UMG-блюпринтах (`BP_InteractionItem`, `BP_KeyHint`; экран инвентаря собран в C++ и берёт стиль сам)
-  красит шаг коммандлета [`HudWidgetRestyle`](../../Source/TypicalShooter/Private/UI/Style/HudWidgetRestyle.h)
-  (`HudTextStyle::Apply` = роль шрифта + цвет палитры): явные правила (заголовки панелей и `KeyText` — Heading, клавиша —
-  золотом), текст внутри кнопки — Body / Interactive, остальное — Body / Text. После смены стиля — перезапустить
-  коммандлет.
+  оформлены в самих ассетах и правятся руками.
 - Рамка: `SourceArt/UI/T_UI_Frame.png` (12×12, рисует `SourceArt/UI/Generate-HudTextures.ps1`) — **в оттенках
   серого**: белый бордюр 2 px со срезанными углами, тёмная линия, серая полупрозрачная заливка. Цвет даёт тинт кисти:
   [`HudStyle::FrameBrush(EHudColor)`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h) — 9-slice (`FrameSlice` 4 из
@@ -224,9 +215,6 @@
   `CombatHud.CooldownRemainingWithinDuration` — остаток перезарядки не больше её длины (оценка серверного времени у
   клиента сначала отстаёт: стартовая перезарядка длиной 0 выглядела как идущая). Раньше у клиента строка оружия
   застревала на RELOAD с пустой полосой.
-- `TypicalShooter.CombatHud.AmmoReserve` (`CombatHudAmmoReserveTest.cpp`) — презентер с фейковым видом: пусто без модели
-  и при пустом запасе, обновление при смене атрибутов запаса (строка на непустой вид), отписка; текст
-  `SAmmoReserveCounter`.
 - `TypicalShooter.CombatHud.ReceiverSlots` (`CombatHudReceiverSlotsTest.cpp`) — модель + презентер с фейковым видом:
   слоты скрыты без модели, событие энергосети (граната готова), старт кулдауна (пусто, `FillRate` = 1/4), конец кулдауна
   по таймеру, щит поднят и принял урон, отписка; `SReceiverSlotBars` сам растит заливку, обрезает на 1, цвет кулдауна,

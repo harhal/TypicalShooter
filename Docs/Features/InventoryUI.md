@@ -206,6 +206,10 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 
 Код: [`Source/TypicalShooter/Public/UI/`](../../Source/TypicalShooter/Public/UI/),
 [`TypicalShooterPlayerController`](../../Source/TypicalShooter/TypicalShooterPlayerController.h). Контент: `Content/Items`, виджеты — `Content/UI/Widgets`.
+- Запросы клиента: UI зовёт `IItemsContainer_Model::RequestTransferItem` → `ServerTransferItem` контроллера (проверяет
+  доступ: свой инвентарь или `AItemsContainer` в радиусе `SphereCollision` + `AccessRangeTolerance`);
+  `TakeSelectedItem` / `TakeAllFromOpenedContainer` → `ServerTakeItems`. Сброс перетаскивания —
+  `UItemsContainer_Presenter::HandleItemDropped`.
 
 ## Тесты
 - `TypicalShooter.Input.Assets` (`InputAssetsTest.cpp`, I1) — правила ассетов: каждое действие, которое привязывает код,
@@ -259,6 +263,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 - [ ] Проверить по сети уничтожение предмета и смену радиуса.
 - [ ] Переназначение геймпада; переназначение осей и Tab / E.
 - [ ] Предупреждать о клавише, уже занятой другим действием той же группы.
+- [ ] Подсказки кнопок геймпада на экране.
 
 ---
 _Сверено с кодом: 2026-12-23_

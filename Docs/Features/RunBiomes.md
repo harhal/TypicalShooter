@@ -220,31 +220,9 @@
 - [x] 8. Руководство по ручному наполнению, README, CLAUDE.md (R11)
 
 ## Как устроено
-- **Каталог** [`RunBiomeCatalogue`](../../Source/TypicalShooter/Public/Run/RunBiomeCatalogue.h) (чисто, без UObject):
-  `GetBiomes()` — 12 биомов ярусов 1–3 (`FBiome`: имя ассета, отображаемое имя, ярус, цвета темы, иконка-заглушка,
-  коридор = имя биома, 2 фирменные большие и 1 фирменная малая арена), `GetFinale()` — Boardroom (ярус
-  `FinaleTier` = 4: арена и лифт), `GetStyles()` — 70 стилей (69 новых + коридор Slums) (`FStyle`: имя, вид `EStyleKind`, ярус, фирменный ли, бой
-  `EFight` Security / Ritual / Hellfire, высота большой арены). Данные — в
-  [RunBiomeCatalogueData.cpp](../../Source/TypicalShooter/Private/Run/RunBiomeCatalogueData.cpp) (имена — как в
-  таблицах выше, без пробелов).
-- `GetBiomeStyles(Biome)`: коридор, лифт / магазин / наградная своего яруса, большие арены = фирменные (вес
-  `SignatureWeight` = 2) + общие яруса (1), малые — так же. `MakeLevels(GetBiome, Profile)` — 6 уровней забега
-  (1, 10 … 50) с биомами ярусов: 1 / 2 / 2 / 2+3 / 3 / 3, все с весом 1.
-- **Папки стилей**: `UnrealEditor-Cmd <uproject> -run=ApplyBiomesContent` (после `-run=ApplyLevelGenContent`;
-  [BiomeContent.cpp](../../Source/TypicalShooter/Private/Run/BiomeContent.cpp)) для каждого стиля каталога копирует серый стиль
-  своего вида из `/Game/LevelGen/Run` (коридор — `DA_CorridorStyle_Grey`, арена — `DA_ArenaStyle_<бой>`, магазин —
-  `Market`, наградная — `Vault`, лифт — `DA_ElevatorStyle_Grey`; тайлы коридора Slums сделаны один раз из набора трущоб,
-  их префабы — наследники кусков пака): ассет стиля того же класса (энкаунтер, точки спавна, босс, цены, материалы — как у
-  серого; высота большой арены — из каталога), набор `DA_TileSet_<Style>` с теми же ролями и весами, где каждый тайл и объект
-  слота — своя копия `Tiles/DA_Tile_<Style>_<Piece>` / `DA_Slot_<Style>_<Piece>` с префабом `Prefabs/BP_<Style>_<Piece>` —
-  блупринтом-наследником серого куска (C++-класса или `BP_GreyRoom_*`). Ядра и структуры остаются общими серыми.
-- «Создать, если нет» (R4, [BiomeContentAssets.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentAssets.cpp)):
-  `BiomeContent::LoadOrCreate` / `LoadOrCreateChildPrefab` только загружают ассет, пакет которого есть, и ничего в нём не
-  пишут. Повторный запуск не меняет ни одного файла; удалённый ассет создаётся заново (стиль — с тем набором, что есть).
-- **Забег** ([BiomeContentRun.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentRun.cpp), после биомов):
-  `DA_Run_Default` = `MakeLevels` над ассетами биомов с профилем `DA_Layout_Default`, один раз; затем `RunLevels::Validate`
-  (ошибки — в лог, код выхода 1). `-run=ApplyLevelGenContent` ставит его в `Lvl_Rooms`, если он уже есть — после первого
-  `ApplyBiomesContent` запустить `ApplyLevelGenContent` ещё раз. `ApplyRunContent` пишет только серые стили Test Halls.
+- 12 биомов ярусов 1–3 и финал Boardroom, их стили комнат и забег `DA_Run_Default` — обычные ассеты, правятся руками;
+  тесты проверяют их правила через `Tests/RunContentTestFixture.h`. Каталог и коммандлет, которые создали их один раз,
+  удалены ([RemoveGenerators](RemoveGenerators.md)).
 - **Стиль выходных лифтов** (R8, [LevelRoomsBuilderStyles.cpp](../../Source/TypicalShooter/Private/LevelGen/Rooms/LevelRoomsBuilderStyles.cpp)):
   сервер до постройки кусков считает биомы назначения выходов (`MakeExitBiomes`: вариант выхода `k` = `GetExitOption(Options, k)`,
   0 — главный, затем бонусные; так же их берёт `SetUpExits`) и реплицирует их в `FLevelBuildInfo::ExitBiomes`; клиент берёт
@@ -258,7 +236,7 @@
   Если не осталось ни одного, главный выход всё же берёт биом с повтором (`PickBiomes`): путь вперёд не обрывается.
   Выход забега без биома (и не конец забега) — `SetBroken` (`BreakIfLeadsNowhere`): босс и награда бонусного лифта как обычно,
   табличка «OUT OF ORDER», выехать нельзя; лифт — в стиле своего биома (R8). Клиенту состояние приходит репликацией.
-- **Финал** (R10, [BiomeContentFinale.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentFinale.cpp)):
+- **Финал** (R10):
   `URunDefinition::Finale` (`FRunLevel`; пусто = без финала) — уровень после последнего: `GetRunLevel(Levels.Num())`.
   Все выходы последнего уровня ведут туда (`PickBiomes` с повтором, без неисправных; табличка — только имя биома).
   Профиль `DA_Layout_Finale` с `FLevelRoomsParams::bFinale`: `LevelRooms::BuildFinalePlan` — вход и одна большая арена
@@ -266,33 +244,14 @@
   коридору»), без выхода, наград, магазина и лифтов. Бой арены — одна волна из босса стиля лифта биома
   (`MakeFinaleWaves`; у ExecutiveLift — `BP_Boss_Finale`, потомок `BP_Boss` с утроенным здоровьем, лежит в
   `/Game/Biomes/Boardroom`); конец боя (`FightOver`) на следующем тике — `CompleteRun` и новый забег. Уровень финала —
-  последний + 5 (55). `ApplyBiomesContent` создаёт только недостающее: босса (и ставит его в ExecutiveLift), профиль,
-  `Finale` забега, если в нём нет биома.
-- **Папки биомов** ([BiomeContentBiomes.cpp](../../Source/TypicalShooter/Private/Run/BiomeContentBiomes.cpp), после стилей):
-  для 12 биомов и финала — `/Game/Biomes/<Biome>/DA_Biome_<Biome>` (имя, иконка-заглушка, лут `DA_LootTable_TestCrate`,
-  стили по `GetBiomeStyles` с весами), `DA_Theme_<Biome>` (основной / акцентный цвет и тон света из каталога, свечение —
-  чёрное) и `Materials/MI_<Biome>_Surface` — инстанс `M_LevelTheme` без своих параметров: место для текстур биома.
+  последний + 5 (55).
 
 ## Настройка контента
-Все ассеты биомов и стилей созданы удалённым `ApplyBiomesContent` один раз и правятся вручную; `Lvl_Rooms` играет
-`DA_Run_Default` (ссылка на билдере уровня). Удалённый ассет восстанавливают из git, а не генератором.
-
-**Где что лежит.**
-- `/Game/Biomes/<Biome>/`:
-  - `DA_Biome_<Biome>` — имя на табличке, иконка, таблица лута, тема и стили комнат с весами;
-  - `DA_Theme_<Biome>` — цвета, небо, свет ламп;
-  - `Materials/MI_<Biome>_Surface` — инстанс `M_LevelTheme`, место для текстур биома.
-  - Только у Boardroom есть ещё `BP_Boss_Finale` — заглушка финального босса.
-- `/Game/RoomStyles/<Corridors|Arenas|Shops|RewardRooms|Elevators>/<Style>/`:
-  - `DA_<Kind>Style_<Style>` — стиль: набор тайлов, материалы по ролям, высота большой арены, бой (`Encounter`) у арен,
-    босс у лифтов;
-  - `DA_TileSet_<Style>` — тайлы по ролям с весами и слот-объекты;
-  - `Tiles/DA_Tile_<Style>_<Piece>` и `Tiles/DA_Slot_<Style>_<Piece>` — тайлы и слот-объекты (триггеры, механизмы)
-    стиля;
-  - `Prefabs/BP_<Style>_<Piece>` — блюпринты-заготовки, потомки серых. Их и наполнять: меши, материалы, свет.
-  - Ядра и структуры общие серые: в наборе стиля стоят ссылки на `DA_Core_*` / `DA_Structure_*`.
-- Забег: `/Game/Levels/Runs/Common/Common/Common/DA_Run_Default` (6 уровней + `Finale`), профили раскладки `DA_Layout_Default` и
-  `DA_Layout_Finale`.
+Ассеты лежат по [раскладке контента](../ContentLayout.md): стиль (ассет стиля, набор тайлов, свои тайлы, слот-объекты
+и префабы) — в комнате `<Вид>_<Стиль>` своего яруса и биома, биом и тема — в `<Ярус>/<Биом>/Common`, забег с профилями
+раскладки — `/Game/Levels/Runs/Common/Common/Common`, финальный босс `BP_Boss_Finale` —
+`/Game/Enemies/Blueprints/Finale/Boardroom/Common`. Префабы стиля — потомки серых: их и наполнять. Ядра и структуры общие.
+Удалённый ассет восстанавливают из git.
 
 **Как наполнять стиль** (порядок — от того, что видно больше всего):
 1. `BP_<Style>_Floor` и `BP_<Style>_Wall`: пол и стены занимают почти весь кадр. Меш добавить в блюпринт, серые
@@ -308,19 +267,13 @@
    Босс лифта — `BossClass` в `DA_ElevatorStyle_<Style>`.
 
 Правила:
-- Ассеты стиля не переименовывать и не переносить: пути собирает `ApplyBiomesContent`, и иначе он создаст их заново
-  рядом.
 - Новый вариант тайла — новый `DA_Tile_*` в `Tiles/` и строка с весом в `DA_TileSet_<Style>`.
 - Проверка — Data Validation на папке или `-run=ValidateLevelTiles` (код выхода 1 при ошибках); тесты
   `TypicalShooter.RunBiomes.StyleAssets` / `BiomesValid`.
 
 ## Тесты
-- `TypicalShooter.RunBiomes.Catalogue` — чисто: 12 биомов по 4 на ярус, числа стилей по видам (12 коридоров, 31 большая,
-  17 малых, по 3 магазина / наградные, 4 лифта), уникальные имена, у каждого биома коридор / лифт / магазин / наградная
-  и ≥ 2 больших и малых арен своего яруса с весами, финал — только арена и лифт, каждый стиль кем-то используется.
-- `TypicalShooter.RunBiomes.LevelPools` — чисто: `MakeLevels` даёт 6 уровней с уровнями 1–50, профилем и биомами ярусов.
-- `TypicalShooter.RunBiomes.StyleAssets` — контент (после `-run=ApplyBiomesContent`): у каждого стиля каталога есть ассет
-  нужного класса в своей папке, набор в ней же с полом; собственные тайлы / слоты — в `Tiles/`, их префабы — блупринты из
+- `TypicalShooter.RunBiomes.StyleAssets` — контент : у каждого стиля каталога есть ассет
+  нужного класса на своём месте, набор там же с полом; собственные тайлы / слоты — в `Tiles/`, их префабы — блупринты из
   `Prefabs/`; у арены энкаунтер, высота из каталога и тайл спавна, у лифта босс и тайл выхода, у магазина тайл витрины.
 - `TypicalShooter.RunBiomes.BiomesValid` — контент: у каждого биома и финала ассет в своей папке с именем, иконкой, лутом,
   темой (цвета каталога, материал — инстанс `M_LevelTheme` в `Materials/`) и стилями по каталогу с весами; `CheckBiome`,
@@ -345,7 +298,6 @@
   же стиле.
 - `TypicalShooter.ArenaPuzzles.Flow` теперь ждёт префабы триггеров из наборов стилей биома (у каждого стиля свои), а не
   из первого стиля большой арены; `TileOccupancy.NoOverlap` и `LevelTileEditor.Screenshots` берут биомы из `/Game/Biomes`.
-- Ручная проверка R4 (2026-12-20): второй запуск коммандлета — ни один файл в `Content/RoomStyles` и `Content/Biomes` не изменился.
 
 ## Ограничения и грабли
 

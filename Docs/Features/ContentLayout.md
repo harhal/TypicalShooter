@@ -38,18 +38,8 @@
 - [x] 3. Остальные домены (R6, 235 ассетов) — тест `TypicalShooter.ContentLayout.SharedPaths`.
 
 ## Как устроено
-- [ContentLayout.h](../../Source/TypicalShooter/Public/Content/ContentLayout.h): `GetLevelsType`, `GetLevelsPath`,
-  `GetGreyScope` / `GetGreyPath`, `GetFolder`, `GetTierFolder`, `ToObjectPath`.
-- `BiomeContent::GetStyleScope` / `GetStyleAssetPath`, `GetBiomeScope` / `GetBiomeAssetPath` — места ассетов каталога.
-- `ContentLayout::GetSharedFolder` / `GetSharedPath` — ассеты вне комнат (`GameInput::GetActionsFolder` /
-  `GetContextsFolder`).
-- `LevelGenContent::AssetPath` (серые генераторы) = `ContentLayout::GetGreyPath`.
-- Перенос делали скрипты `SourceArt/ContentLayout/` (удалены вместе с генераторами, [RemoveGenerators](RemoveGenerators.md));
-  ручной порядок — в [Docs/ContentLayout.md](../ContentLayout.md#как-переносить).
-
-## Тесты
-`TypicalShooter.ContentLayout.Types`, `.Paths`, `.SharedPaths`; контент — `TypicalShooter.RunBiomes.*`,
-весь набор `TypicalShooter.` + `HarhalHexagonalGrid.`.
+Правило раскладки целиком — в [Docs/ContentLayout.md](../ContentLayout.md), здесь только история переноса. Код
+`ContentLayout`, его тесты и скрипты переноса удалены вместе с генераторами ([RemoveGenerators](RemoveGenerators.md)).
 
 ## Ограничения и грабли
 - Переименование ассета, на который ссылается дефолт C++-класса или настройки (в т. ч. локальные
