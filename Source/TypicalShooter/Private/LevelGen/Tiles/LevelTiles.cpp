@@ -31,7 +31,7 @@ ELevelTileRole LevelTiles::GetRole(const FLevelRoomPiece& Piece)
 	case ELevelRoomPieceKind::Ramp: return ELevelTileRole::Elevator;
 	case ELevelRoomPieceKind::Wall: return ELevelTileRole::Wall;
 	case ELevelRoomPieceKind::Doorway: return ELevelTileRole::Doorway;
-	case ELevelRoomPieceKind::Chamfer: return ELevelTileRole::Chamfer;
+	case ELevelRoomPieceKind::Chamfer: return Piece.Chamfer.Kind == ELevelChamferKind::Half ? ELevelTileRole::ChamferHalf : ELevelTileRole::ChamferCorner;
 	case ELevelRoomPieceKind::Railing: return ELevelTileRole::Wall;
 	case ELevelRoomPieceKind::Grate: return ELevelTileRole::Floor;
 	default: return ELevelTileRole::Floor;

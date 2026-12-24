@@ -16,7 +16,7 @@ namespace LevelTilesChamferContentTest
 {
 	TArray<UClass*> GetPlainChamfers()
 	{
-		return RunContentTest::GetPrefabs(ELevelTileRole::Chamfer).FilterByPredicate([](const UClass* Prefab) { return LevelSlots::Collect(Prefab).IsEmpty(); });
+		return RunContentTest::GetPrefabs(ELevelTileRole::ChamferCorner).FilterByPredicate([](const UClass* Prefab) { return LevelSlots::Collect(Prefab).IsEmpty(); });
 	}
 
 	/** One chamfer of each length a corridor can have. */

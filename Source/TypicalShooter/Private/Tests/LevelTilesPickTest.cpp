@@ -60,10 +60,10 @@ bool FLevelTilesPickFilteredFirstTest::RunTest(const FString& Parameters)
 			|| LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Floor, ELevelRoomKind::BigArena), Seed) == Arena);
 	}
 
-	const ULevelTile* AnyChamfer = AddTile(*Set, ELevelTileRole::Chamfer);
-	const ULevelTile* TallChamfer = AddTile(*Set, ELevelTileRole::Chamfer, 1.f, {}, 2);
-	TestTrue(TEXT("height no longer filters tile candidates"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Chamfer, ELevelRoomKind::Corridor, 2), 3) == AnyChamfer
-		|| LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Chamfer, ELevelRoomKind::Corridor, 2), 3) == TallChamfer);
+	const ULevelTile* AnyChamfer = AddTile(*Set, ELevelTileRole::ChamferCorner);
+	const ULevelTile* TallChamfer = AddTile(*Set, ELevelTileRole::ChamferCorner, 1.f, {}, 2);
+	TestTrue(TEXT("height no longer filters tile candidates"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::ChamferCorner, ELevelRoomKind::Corridor, 2), 3) == AnyChamfer
+		|| LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::ChamferCorner, ELevelRoomKind::Corridor, 2), 3) == TallChamfer);
 	return true;
 }
 

@@ -75,7 +75,7 @@ bool FLevelTilesTilePreviewTest::RunTest(const FString& Parameters)
 	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
 	const FTransform Origin(FRotator(0.0, 90.0, 0.0), FVector(1000.0, -500.0, 200.0));
 	ALevelTilePreview* Preview = Fixture.World->SpawnActor<ALevelTilePreview>(ALevelTilePreview::StaticClass(), Origin);
-	Preview->Tile = MakeTile(ELevelTileRole::Chamfer, ChamferTestContent::GetPlain());
+	Preview->Tile = MakeTile(ELevelTileRole::ChamferCorner, ChamferTestContent::GetPlain());
 	Preview->Rebuild();
 
 	const AActor* Shown = Preview->GetPrefabActor();

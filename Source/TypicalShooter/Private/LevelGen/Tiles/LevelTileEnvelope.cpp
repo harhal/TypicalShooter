@@ -25,7 +25,8 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 	case ELevelTileRole::Cover:
 		// Cover prefabs share one envelope and adapt their placement from the supplied neighbor context.
 		return FBox(FVector(-Apothem - Spare, -HalfFace, -Spare), FVector(Apothem + Spare, HalfFace, Layer + Spare));
-	case ELevelTileRole::Chamfer:
+	case ELevelTileRole::ChamferCorner:
+	case ELevelTileRole::ChamferHalf:
 	{
 		const double HalfLength = Settings.ChamferPrefabLength / 2.0 + Settings.ChamferEndSpare;
 		return FBox(FVector(-WallHalfThickness, -HalfLength, -Spare), FVector(WallHalfThickness, HalfLength, Layer + Spare));

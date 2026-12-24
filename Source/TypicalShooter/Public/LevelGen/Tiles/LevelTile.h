@@ -16,7 +16,10 @@ enum class ELevelTileRole : uint8
 	Doorway,
 	Cover,
 	Pillar,
-	Chamfer,
+	/** A chamfer cutting one corner of a corridor cell (ELevelChamferKind::Corner): placed unscaled (ChamferKinds R2). */
+	ChamferCorner,
+	/** Half a cut of two corners (ELevelChamferKind::Half): placed unscaled (ChamferKinds R2). */
+	ChamferHalf,
 	/** A room core (ULevelCoreTile): a multi-cell structure a room's role picks (LevelGenerationRules B1). */
 	Core,
 	/** A floor prop on an arena cell enemies appear from (a hatch, a portal); carries spawn points (LevelGenerationRules B4a). */

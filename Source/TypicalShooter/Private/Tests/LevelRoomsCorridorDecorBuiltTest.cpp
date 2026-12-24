@@ -18,7 +18,7 @@ namespace LevelRoomsCorridorDecorBuiltTest
 	/** Grey chamfer tiles; niches are no longer spawned as separate props. */
 	ULevelBiome* MakeBiome()
 	{
-		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}}));
+		return LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::ChamferCorner, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}, {ELevelTileRole::ChamferHalf, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}}));
 	}
 
 	ALevelRoomsBuilder* Build(UWorld& World, const ULevelBiome* Biome)

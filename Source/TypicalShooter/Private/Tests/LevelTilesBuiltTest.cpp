@@ -33,7 +33,7 @@ namespace LevelTilesBuiltTest
 	ULevelBiome* MakeBiome(ULevelTileSet* TileSet)
 	{
 		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-		LevelBiomeTest::UseTileSet(*Biome, TileSet, {{ELevelTileRole::Chamfer, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}});
+		LevelBiomeTest::UseTileSet(*Biome, TileSet, {{ELevelTileRole::ChamferCorner, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}, {ELevelTileRole::ChamferHalf, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}});
 		return Biome;
 	}
 

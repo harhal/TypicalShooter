@@ -34,7 +34,7 @@ namespace LevelTilePreviewPiecePrivate
 
 	bool IsChamferRole(const ELevelTileRole Role)
 	{
-		return Role == ELevelTileRole::Chamfer;
+		return Role == ELevelTileRole::ChamferCorner || Role == ELevelTileRole::ChamferHalf;
 	}
 
 	bool HasFace(const ELevelTileRole Role)
@@ -73,7 +73,8 @@ FLevelRoomPiece LevelTilePreviewPiece::Make(const ELevelTileRole Role, const ELe
 	case ELevelTileRole::Doorway: Piece.Kind = ELevelRoomPieceKind::Doorway; Piece.Door = 0; break;
 	case ELevelTileRole::Door:
 	case ELevelTileRole::Exit: Piece.Kind = ELevelRoomPieceKind::Doorway; Piece.Door = 0; break;
-	case ELevelTileRole::Chamfer:
+	case ELevelTileRole::ChamferCorner:
+	case ELevelTileRole::ChamferHalf:
 		Piece.Kind = ELevelRoomPieceKind::Chamfer;
 		// A straight corridor through opposite faces: its chamfers run the length of the cell.
 		Piece.Chamfer = LevelCorridorOutline::GetChamfers(HexFaces::Bit(EHexFace::Right) | HexFaces::Bit(EHexFace::Left))[0];

@@ -39,8 +39,10 @@
 ## План итераций
 - [x] 1. `ELevelChamferKind` и поле `Kind` у `FLevelChamfer`; `CutRun` проставляет вид — тест:
   `TypicalShooter.LevelRooms.ChamferKinds` (длина скоса совпадает с длиной его вида, оба вида встречаются)
-- [ ] 2. Роли `ChamferCorner` / `ChamferHalf` вместо `Chamfer`, выбор роли куска по виду, обязательные роли набора,
-  `[CoreRedirects]` — тест: `TypicalShooter.LevelTiles.Pick`, `LevelTiles.Validation`
+- [x] 2. Роли `ChamferCorner` / `ChamferHalf` вместо `Chamfer`, выбор роли куска по виду, обязательные роли набора,
+  `[CoreRedirects]` — тесты: `LevelTiles.RoleOfPiece`, `LevelTiles.StyleRoles`. Контент этой итерации: во всех 78 наборах
+  добавлены тайлы `…_ChamferHalf` и `…_ChamferHalfNiche` (копии угловых, **заглушки** с тем же префабом до итерации 7),
+  превью в `Lvl_TileWorkshop`
 - [ ] 3. `GetChamferTransform` без масштаба; сборщик ставит стопку по слоям — тест: `LevelRooms.Build.Chamfers`
 - [ ] 4. Габарит и замер по виду, удалить `ChamferPrefabLength` (код, `DefaultGame.ini`) — тест: `LevelTiles.Validation`
 - [ ] 5. Предпросмотр: скос выбранной роли — тест: `LevelTiles.Preview`, `LevelTileEditor.Scene`

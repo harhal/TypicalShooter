@@ -31,7 +31,8 @@ namespace LevelRoomStylesImpl
 		case ELevelTileRole::Elevator:
 		case ELevelTileRole::Wall:
 		case ELevelTileRole::Doorway:
-		case ELevelTileRole::Chamfer:
+		case ELevelTileRole::ChamferCorner:
+		case ELevelTileRole::ChamferHalf:
 			return true;
 		default:
 			return false;

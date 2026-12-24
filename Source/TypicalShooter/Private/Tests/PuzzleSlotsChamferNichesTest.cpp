@@ -151,7 +151,7 @@ bool FPuzzleSlotsChamferNichesTest::RunTest(const FString& Parameters)
 	using namespace PuzzleSlotsChamferNichesTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	const ULevelBiome* Biome = RunBuildTest::MakeBiome();
-	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetCorridorStyle(*Biome), ELevelTileRole::Chamfer, ChamferTestContent::GetNiche());
+	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetCorridorStyle(*Biome), ELevelTileRole::ChamferCorner, ChamferTestContent::GetNiche());
 	int32 Triggers = 0;
 	int32 Mechanisms = 0;
 	for (int32 Seed = 1; Seed <= 8; ++Seed)

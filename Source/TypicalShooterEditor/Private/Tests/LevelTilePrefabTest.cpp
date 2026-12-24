@@ -93,7 +93,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorContextTest, "TypicalShooter.Le
 bool FLevelTileEditorContextTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilePrefabTest;
-	ULevelTile* Tile = MakeTileAsset(TEXT("DA_Tile_Context"), ELevelTileRole::Chamfer, ChamferTestContent::GetPlain());
+	ULevelTile* Tile = MakeTileAsset(TEXT("DA_Tile_Context"), ELevelTileRole::ChamferCorner, ChamferTestContent::GetPlain());
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
 	Editors->OpenEditorForAsset(Tile);
 	IAssetEditorInstance* Instance = Editors->FindEditorForAsset(Tile, false);
