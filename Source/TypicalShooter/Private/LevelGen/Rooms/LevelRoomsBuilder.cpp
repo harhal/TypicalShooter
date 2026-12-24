@@ -399,8 +399,8 @@ void ALevelRoomsBuilder::MovePlayersToEntrance() const
 	const FRotator Facing(0.f, DoorFace == INDEX_NONE ? 0.f : HexFaces::StepDegrees * DoorFace, 0.f);
 	for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
 	{
-		It->SetActorLocationAndRotation(Entrance + FVector(0.f, 0.f, It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Facing,
-			false, nullptr, ETeleportType::TeleportPhysics);
+		It->GetRootComponent()->SetMobility(EComponentMobility::Movable); // static in the map: play refuses to move it
+		It->SetActorLocationAndRotation(Entrance + FVector(0.f, 0.f, It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), Facing, false, nullptr, ETeleportType::TeleportPhysics);
 	}
 	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
