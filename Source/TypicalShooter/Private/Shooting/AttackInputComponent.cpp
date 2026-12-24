@@ -68,7 +68,7 @@ void UAttackInputComponent::HandlePressed(const EAttackInputID Id)
 {
 	if (Id == EAttackInputID::PrimaryAttack)
 	{
-		bWeaponWasLoaded = IsWeaponLoaded();
+		bPrimaryWasReady = CanPressPrimary();
 	}
 	UAbilitySystemComponent* Asc = GetAbilitySystem();
 	if (Asc && !IsGameInputBlocked())
@@ -102,17 +102,17 @@ void UAttackInputComponent::HandleReleased(const EAttackInputID Id)
 
 void UAttackInputComponent::HandlePrimaryHeld()
 {
-	// The attack ends on an empty magazine (and may be taken away while it reloads): a button still held when the weapon
-	// is loaded again presses it anew. Decided from what the owner sees, so it works on a client too.
-	const bool bLoaded = IsWeaponLoaded();
-	if (bLoaded && !bWeaponWasLoaded)
+	// The attack ends on an empty magazine (and may be taken away while it reloads): a button still held when it can be
+	// used again presses it anew.
+	const bool bReady = CanPressPrimary();
+	if (bReady && !bPrimaryWasReady)
 	{
 		HandlePressed(EAttackInputID::PrimaryAttack);
 	}
-	bWeaponWasLoaded = bLoaded;
+	bPrimaryWasReady = bReady;
 }
 
-bool UAttackInputComponent::IsWeaponLoaded() const
+bool UAttackInputComponent::CanPressPrimary() const
 {
 	const UAbilitySystemComponent* Asc = GetAbilitySystem();
 	if (!Asc)
@@ -123,7 +123,9 @@ bool UAttackInputComponent::IsWeaponLoaded() const
 	{
 		if (Spec.InputID == static_cast<int32>(EAttackInputID::PrimaryAttack))
 		{
-			return UAttackGameplayAbility::HasRounds(Spec.SourceObject.Get());
+			// The check a client runs before it asks the server: a press it would reject is never sent. The charge can
+			// arrive before the client's estimate of the server time says the slot's cooldown is over.
+			return Spec.Ability && Spec.Ability->CanActivateAbility(Spec.Handle, Asc->AbilityActorInfo.Get());
 		}
 	}
 	return false;

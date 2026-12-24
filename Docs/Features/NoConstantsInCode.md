@@ -65,12 +65,12 @@
 - [x] 11. `ALevelGreyBox` и папка `GreyBox` удалены; тесты `LevelTiles.*Content` требуют, чтобы все меши префаба были
   компонентами блюпринта (`TileTestContent::IsPutTogetherInBlueprint`). Стилевые префабы
   пересохранены: в их тегах реестра не осталось удалённых классов
-- [ ] 12. Дверь (R7a, R7b), образец API для остальных:
+- 12. Дверь (R7a, R7b), образец API для остальных:
   - [x] 12a. API в C++: команды, запросы, события, зоны `Doorway` / `Approach` — тест: `TypicalShooter.LevelRooms.DoorApi`
   - [x] 12b. `BP_GreyRoom_Door` с прежним поведением в графе, 70 дверей стилей — его наследники — тест:
     `TypicalShooter.LevelTiles.DoorContent`
   - [x] 12c. Меши, материалы, размеры и автоматическое открытие убраны из C++ (одним коммитом с 12b: иначе меши двоились бы)
-  - [ ] 12d. Пользователь пробует API руками
+  - 12d. Пользователь пробует API руками (в «Открытых задачах»)
 - [x] 13. Триггеры головоломок и механизм (R7c, R7d): `BP_PuzzleTrigger_*`, новые `BP_GreyRoom_Mechanism` и `_Battery` — родители
   120 механизмов стилей, `ALevelBatteryMechanism` удалён — тесты: `TypicalShooter.ArenaPuzzles.Triggers.Api`,
   `LevelRooms.MechanismApi`, `LevelTiles.TriggerContent`, `.MechanismContent`

@@ -40,11 +40,11 @@ private:
 	void AddMappingContext() const;
 	/** Gamepad toggle: presses the sprint input when the sprint ability is inactive, releases it when active. */
 	void HandleSprintToggle();
-	/** Every frame the primary attack is held: presses it again once the weapon is loaded again (Shooting). */
+	/** Every frame the primary attack is held: presses it again once it can be used again (Shooting). */
 	void HandlePrimaryHeld();
-	/** The granted primary attack's receiver has rounds. */
-	bool IsWeaponLoaded() const;
-	bool bWeaponWasLoaded = false;
+	/** The primary attack is granted and would activate: loaded, its slot not cooling down. */
+	bool CanPressPrimary() const;
+	bool bPrimaryWasReady = false;
 	UAbilitySystemComponent* GetAbilitySystem() const;
 	/** The inventory or the key bindings screen is open (the controller says so): attack keys are ignored. */
 	bool IsGameInputBlocked() const;

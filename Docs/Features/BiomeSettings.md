@@ -255,7 +255,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `Slums/Styles/*_Slums`), старые `DA_TileStyle_*` / `DA_RoomStyle_*` удалены. Тесты переписаны под новые поля
   (фикстура `Tests/LevelBiomeTestFixture.h`). Ниже пункты 4, 5, 7–10, 13, 14 — только поведение.
 - [x] 2. Числа ниш коридоров и доля укрытия → `ULevelGenSettings` — тесты: существующие `LevelRooms.*` (рефакторинг)
-- [ ] 3. (отложено) Переименование `ULevelArenaStyle` → `ULevelRoomStyle`, `FLevelArenaStyleEntry` → `FLevelRoomStyleEntry`
+- 3. (отложено, в «Открытых задачах») Переименование `ULevelArenaStyle` → `ULevelRoomStyle`, `FLevelArenaStyleEntry` → `FLevelRoomStyleEntry`
   (CoreRedirects) — тесты: существующие (рефакторинг)
 - [x] 3a. Противники стиля → ассет `ULevelEncounter` (R6a) — тесты: `TypicalShooter.Run.Encounter.*`,
   `TypicalShooter.Run.Build.ArenaStyles`, `TypicalShooter.Enemies.Types.Content`
