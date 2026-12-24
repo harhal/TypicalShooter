@@ -19,6 +19,13 @@ on a `feature/*` branch → **Iterate** (or **Finish** when the plan is done / t
 1. **Clarify the feature with the user before any code.** Ask only what changes the design
    (goal for the player, controls, scope edges, multiplayer expectations, what is explicitly out of scope).
    Read the related feature docs in `Docs/Features/` and only the code they point to.
+   Then go through this list and ask about every item the request and the docs leave open (skip the ones that do not apply):
+   - multiplayer: what the server decides, what each client sees, a client joining mid-way;
+   - edge cases: nothing to act on, no free room, repeated or simultaneous use, death / run end / level change in the middle;
+   - content: what is set by hand, in which asset or setting, what happens when it is missing;
+   - feedback: what the player sees and hears, including a refusal;
+   - neighbours: which existing systems change behaviour (also the Balance lab), what gets saved between runs;
+   - scope: what is explicitly not done now.
 2. **Branch** from an up-to-date `main` (working tree clean; if not, ask what to do with the changes):
    ```powershell
    git switch main; git pull --ff-only; git switch -c feature/<kebab-name>
@@ -44,9 +51,13 @@ on a `feature/*` branch → **Iterate** (or **Finish** when the plan is done / t
    propose 1-3 options with trade-offs and a recommendation, starting from the patterns the project already uses; "no pattern,
    a plain function is enough" is a valid option. Record the choice, the reason and the rejected options in the doc's
    "Шаблоны проектирования" section.
-5. Show the requirements, patterns and plan to the user, ask whether anything is left to decide and get agreement, then commit:
+5. **Cross-check the doc before showing it**: every requirement is covered by at least one plan item and one test or manual
+   check; every plan item serves a requirement; nothing planned is listed in "Вне рамок"; the requirements do not contradict
+   each other, the chosen patterns or the related feature docs; terms match the design's words. Fix what you can, and put
+   what only the user can decide into "Открытые вопросы".
+6. Show the requirements, patterns and plan to the user, ask whether anything is left to decide and get agreement, then commit:
    `Describe <feature>: requirements and iteration plan`.
-6. **Wait for an explicit go before Phase 2.** A written or committed doc is not permission to build: the user adds
+7. **Wait for an explicit go before Phase 2.** A written or committed doc is not permission to build: the user adds
    requirements late.
 
 ## Phase 2 — Iterate: one small step at a time
@@ -91,7 +102,11 @@ Keep each diff readable on its own: no drive-by reformatting, no mixing refactor
 
 ## Phase 3 — Finish: merge into main
 
-1. All plan items ticked (or moved to "Открытые задачи" with the user's agreement); requirements reflect
+1. **Check the code against the requirements** first: for each one, point to the code or asset that does it and to the test
+   or manual check that proves it (ticked plan items are not proof). Report to the user every requirement that is missing,
+   partial or unproven, and every behaviour built beyond the requirements. Do not reword a requirement to fit the code
+   without the user's OK; what stays unfinished goes to "Открытые задачи".
+   Then: all plan items ticked (or moved to "Открытые задачи" with the user's agreement); requirements reflect
    what was actually built; status in the doc's header updated; full test suites green.
    A new system gets a line in CLAUDE.md's architecture map (no descriptions or statuses there). `Docs/Technical/` covers the feature's algorithms, patterns,
    tools and API.
