@@ -27,6 +27,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Beam")
 	FVector StartOffset = FVector::ZeroVector;
 
+	/** The beam starts at this bone of the owner's body instead; none: at StartOffset. */
+	UPROPERTY(EditAnywhere, Category = "Beam")
+	FName StartBone;
+
 	UPROPERTY(EditAnywhere, Category = "Beam", meta = (ClampMin = "0.5", Units = "cm"))
 	float Width = 1.f;
 
@@ -43,6 +47,7 @@ private:
 	void HandleTelegraphChanged();
 	AActor* GetBeamTarget() const;
 	void UpdateBeam() const;
+	FVector GetBeamStart() const;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;

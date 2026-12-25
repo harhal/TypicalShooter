@@ -1,26 +1,21 @@
-// What the buffer's body shows (Docs/Features/BufferBody.md R5-R7), the same on every machine. The server tells everyone
+// What the buffer's body shows (Docs/Features/BufferBody.md R2, R5-R8), the same on every machine: the clip for now, the
+// rocking chair on top of it, the parts that move with its bones and the screens of the link. The server tells everyone
 // two things: a hit that pushes the chair (its direction and damage, each machine runs the spring on its own) and the
 // reaction the body is in (its link broke, it is staggered, it died).
 
 #pragma once
 
+#include "Animation/BoneOffsets.h"
 #include "Components/ActorComponent.h"
+#include "Enemies/Types/BufferBodyAnimation.h"
 #include "Enemies/Types/BufferChairSpring.h"
 #include "Engine/NetSerialization.h"
 #include "BufferBodyComponent.generated.h"
 
+class UEnemyTelegraphComponent;
+class USkeletalMeshComponent;
 struct FHitResult;
 struct FShotDamage;
-
-/** The stronger one wins: a later one in the list. */
-UENUM(BlueprintType)
-enum class EBufferBodyReaction : uint8
-{
-	None,
-	LinkBreak,
-	Stagger,
-	Death,
-};
 
 UCLASS(ClassGroup = (Enemies))
 class TYPICALSHOOTER_API UBufferBodyComponent : public UActorComponent
@@ -32,6 +27,29 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
 	FBufferChairSpringSettings Rocking;
+
+	/** Turned by the chair's lean. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
+	FName ChairBone;
+
+	/** Late behind the chair: the head, the hanging leg, the tail. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
+	TArray<FName> FollowerBones;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
+	FBufferBodyClips Clips;
+
+	/** From this ground speed on it flies, cm/s. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body", meta = (ClampMin = "0", Units = "CentimetersPerSecond"))
+	float FlySpeed = 0.f;
+
+	/** Crossfade between clips, seconds. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body", meta = (ClampMin = "0", Units = "s"))
+	float BlendTime = 0.f;
+
+	/** Parts of the body with this component tag show only while the link holds (the holographic screens). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
+	FName LinkPartsTag;
 
 	/** Server: what the body reacts to now. */
 	void SetReaction(EBufferBodyReaction NewReaction);
@@ -57,5 +75,22 @@ private:
 	UPROPERTY(Replicated)
 	EBufferBodyReaction Reaction = EBufferBodyReaction::None;
 
+	/** The body's other parts take the bones of its mesh. */
+	void GatherParts();
+	bool IsLinked() const;
+	void UpdateLinkParts() const;
+	void Animate();
+	TArray<FBoneOffset> GetBoneOffsets() const;
+
 	FBufferChairSpring Chair;
+	FBufferBodyAnimation Animation;
+
+	UPROPERTY(Transient)
+	TObjectPtr<USkeletalMeshComponent> Mesh;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<USkeletalMeshComponent>> LinkParts;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
 };

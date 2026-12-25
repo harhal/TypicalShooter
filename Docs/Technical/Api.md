@@ -62,6 +62,8 @@ C++ хранит состояние и правила, поведение пиш
 ## Враги — `Enemies/`
 - Новый тип: наследник `AEnemyCharacter`, переопределить `UpdateAttack`, `CanAttack`, `StopAttack`, `IsAttackLocked`.
 - Попадания ловит физический ассет меша (`EnemyHitBodies::Apply`), капсула — только пока меша нет.
+- Зона, деталь облика или луч на кости: `UEnemyWeakSpotComponent::BodyBone`, `FEnemyLookPart::Bone`, `UEnemyBeamComponent::StartBone`; в C++ —
+  `EnemyBodyBone::Find` (место кости от капсулы в исходной позе).
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
 

@@ -1,6 +1,8 @@
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Enemies/EnemyBodyBone.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/Types/EnemyLook.h"
 #include "Enemies/Types/EnemyShape.h"
@@ -76,6 +78,12 @@ void UEnemyWeakSpotComponent::NotifyHit(const FVector& Location)
 void UEnemyWeakSpotComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	FTransform BoneOnCapsule;
+	if (USkeletalMeshComponent* Body = EnemyBodyBone::Find(*GetOwner(), BodyBone, BoneOnCapsule))
+	{
+		SetRelativeTransform(GetRelativeTransform().GetRelativeTransform(BoneOnCapsule));
+		AttachToComponent(Body, FAttachmentTransformRules::KeepRelativeTransform, BodyBone);
+	}
 	if (!bCrosshairOnly && GetNetMode() != NM_DedicatedServer)
 	{
 		BuildMarker();

@@ -1,11 +1,15 @@
 #include "Enemies/Types/EnemyBuffer.h"
 
 #include "AbilitySystemComponent.h"
+#include "Animation/ClipBlendAnimInstance.h"
+#include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/Types/BufferBodyComponent.h"
 #include "Enemies/Types/EnemyBeamComponent.h"
 #include "Enemies/Types/EnemyBufferLink.h"
+#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Engine/World.h"
@@ -22,13 +26,18 @@ AEnemyBuffer::AEnemyBuffer()
 	Beam->Kinds = {EEnemyTelegraphKind::Link};
 	Beam->Color = EHudColor::Interactive;
 
-	// The focus emitter on its chest, inside the capsule (a capsule hit finds it).
+	// The focus emitter: the tablet in its hand (the blueprint puts it on that bone).
 	Emitter = CreateDefaultSubobject<UEnemyWeakSpotComponent>(TEXT("Emitter"));
 	Emitter->SetupAttachment(GetCapsuleComponent());
 	Emitter->Kind = EEnemyWeakSpotKind::Core;
 	Emitter->MarkerColor = EHudColor::Danger;
 
+	// Its own textures, clips instead of an anim graph and a ragdoll.
 	Body = CreateDefaultSubobject<UBufferBodyComponent>(TEXT("Body"));
+	GetLook()->bTintBodyMesh = false;
+	GetDeathRagdoll()->bRagdollOnDeath = false;
+	GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+	GetMesh()->SetAnimInstanceClass(UClipBlendAnimInstance::StaticClass());
 
 	AllowedRoles = {EEnemyRole::Cover};
 	CoverUse.Cover = EEnemyCoverUse::Always;

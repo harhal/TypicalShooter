@@ -52,6 +52,44 @@ namespace EnemiesHitBodiesTest
 		return Enemy;
 	}
 
+	/** The reference pose of the whole body: a body may be made of several skinned parts (the buffer and its chair). */
+	FBox GetBodyBox(const AEnemyCharacter& Enemy)
+	{
+		FBox Box(ForceInit);
+		TInlineComponentArray<USkeletalMeshComponent*> Parts(&Enemy);
+		for (const USkeletalMeshComponent* Part : Parts)
+		{
+			if (Part->GetSkeletalMeshAsset())
+			{
+				Box += Part->GetSkeletalMeshAsset()->GetBounds().TransformBy(Part->GetComponentTransform()).GetBox();
+			}
+		}
+		return Box;
+	}
+
+	/** Half the longest side of the body's largest shape: a chair is one body of several shapes that follow its form. */
+	double GetLargestShape(const FBodyInstance& Body)
+	{
+		double Largest = 0.0;
+		const FKAggregateGeom& Shapes = Body.GetBodySetup()->AggGeom;
+		const FTransform Place = Body.GetUnrealWorldTransform();
+		const auto Measure = [&Largest, &Place](const auto& Elements)
+		{
+			for (const auto& Element : Elements)
+			{
+				Largest = FMath::Max(Largest, Element.CalcAABB(Place, 1.f).GetExtent().GetMax());
+			}
+		};
+		Measure(Shapes.SphereElems);
+		Measure(Shapes.SphylElems);
+		Measure(Shapes.BoxElems);
+		for (const FKConvexElem& Convex : Shapes.ConvexElems)
+		{
+			Largest = FMath::Max(Largest, Convex.CalcAABB(Place, FVector::OneVector).GetExtent().GetMax());
+		}
+		return Largest;
+	}
+
 	float Lost(const AEnemyCharacter& Enemy)
 	{
 		return Enemy.GetHealth()->GetMaxHealth() - Enemy.GetHealth()->GetHealth();
@@ -83,12 +121,11 @@ bool FEnemiesHitBodiesFitTest::RunTest(const FString& Parameters)
 		if (TestTrue(Name + TEXT(": colliders on its bones"), EnemyHitBodies::Has(*Enemy)))
 		{
 			TestTrue(Name + TEXT(": more than a body lump"), Mesh->Bodies.Num() >= 5);
-			const FBoxSphereBounds Reference = Mesh->GetSkeletalMeshAsset()->GetBounds();
-			const double Largest = Reference.BoxExtent.GetMax() * Mesh->GetComponentScale().GetMax();
+			const double Largest = GetBodyBox(*Enemy).GetExtent().GetMax();
 			for (const FBodyInstance* Body : Mesh->Bodies)
 			{
-				TestTrue(FString::Printf(TEXT("%s: collider %s is a part of the body, not all of it"), *Name, *Body->GetBodyDebugName()),
-					Body->GetBodyBounds().GetExtent().GetMax() < 0.75 * Largest);
+				TestTrue(FString::Printf(TEXT("%s: every shape of %s is a part of the body, not all of it"), *Name, *Body->GetBodyDebugName()),
+					GetLargestShape(*Body) < 0.75 * Largest);
 			}
 		}
 		Enemy->Destroy();

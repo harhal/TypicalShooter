@@ -12,7 +12,6 @@
 
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
-class USkeletalMeshComponent;
 
 UCLASS(ClassGroup = (Enemy), meta = (BlueprintSpawnableComponent))
 class TYPICALSHOOTER_API UEnemyLookComponent : public UActorComponent
@@ -49,8 +48,6 @@ protected:
 private:
 	UStaticMeshComponent* BuildPart(const FEnemyLookPart& Part);
 	void TintBodyMesh(UMaterialInterface& Material);
-	/** The owner's body mesh when it has Bone, with the bone's reference pose transform relative to the capsule. */
-	USkeletalMeshComponent* FindBone(FName Bone, FTransform& OutBoneOnCapsule) const;
 	void ApplyPart(int32 Index) const;
 
 	UPROPERTY(Transient)
