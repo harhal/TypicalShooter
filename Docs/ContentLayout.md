@@ -53,9 +53,9 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 |-----|-----|
 | `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`, `BP_EnemyHazardZone` (горящий круг); `Common/Test/Common/BP_Boss` (заглушка босса); `Finale/Boardroom/Common/BP_Boss_Finale` |
 | `AI` | `Common/Common/Common/ST_Enemy` |
-| `Meshes` | модель собаки `kobo_shiba_inu` (+ скелет, физика) |
+| `Meshes` | модель собаки `kobo_shiba_inu` (+ скелет, физика); тела стрелков на скелете `SK_Mannequin`: `SKM_Enforcer` / `PA_Enforcer`, `SKM_ImpSecurity` / `PA_ImpSecurity` (исходники — `SourceArt/Characters`) |
 | `Animations` | клипы собаки `kobo_shiba_inukobo_shiba_inu_rig_*` (заданы в `BP_Enemy_CyberDog` → `Clips`) |
-| `Materials` / `Textures` | `palette321` / `palette32` (палитра собаки) |
+| `Materials` / `Textures` | `palette321` / `palette32` (палитра собаки); `M_EnemyPBR` (общий материал с текстурами) → `MI_Enforcer`, `T_Enforcer_BaseColor` (альфа — маска свечения) / `_ORM` / `_Normal`; `MI_ImpSecurity_*` (цвета от `M_LevelTheme`) |
 
 Всё — в `Common/Common/Common`, кроме боссов (см. `Blueprints`).
 

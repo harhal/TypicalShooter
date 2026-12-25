@@ -168,6 +168,10 @@ Keep Distance в состояниях дерева. `TypicalShooter.Enemies.Beha
 Ассеты — `Content/Enemies`:
 - `Blueprints/BP_Enemy` (от `AEnemyCharacter`): меш `SKM_Manny_Simple` + `ABP_Unarmed` (Z −90, Yaw −90),
   `AIControllerClass = BP_EnemyAIController`. Здоровье — компонент `Health`, атака — `Attack Stats` / `Attack Ability`.
+- `Blueprints/BP_Enemy_Enforcer`, `Blueprints/BP_Enemy_ImpSecurity` (от `BP_Enemy`): те же поведение, оружие и числа, другое тело —
+  робот HR-ENF/07 (`SKM_Enforcer`) и демон в костюме (`SKM_ImpSecurity`, Z −86: копыта ниже ступней). Перекраска тела
+  (`bTintBodyMesh`) и детали `Look` у них выключены. Меши — на `SK_Mannequin`, все анимации манекена подходят; своих костей у
+  хвоста нет, он жёстко держится за таз. Яркость свечения робота — `EmissiveStrength` в `MI_Enforcer`.
 - `Blueprints/BP_EnemyAIController` (от `AEnemyAIController`): `Behavior = ST_Enemy`.
 - `AI/ST_Enemy` — дерево поведения (см. выше).
 
@@ -241,8 +245,9 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 - [x] Анимации стрельбы, оружие в руках, смерть рэгдоллом — [Locomotion](Locomotion.md), этап 1.
 - [ ] Звук и VFX; неуязвимость во время анимации появления — решить, когда появится сама анимация.
 - [x] Разные типы врагов: киберсобака, имп-дрон, кастер, хакер, баффер, призыватель — [EnemyTactics](EnemyTactics.md).
+- [ ] Хвосты `SKM_Enforcer` и `SKM_ImpSecurity` не качаются: нужны свои кости и физика.
 - [ ] Проверить врагов по сети: движение и снаряды на клиенте. Знаки атак типов и попадания в уязвимые зоны на клиенте
   уже покрыты (`Enemies.Types.Flow`, `Enemies.WeakSpots.Flow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23); открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тела Enforcer / ImpSecurity — 2026-12-25); открытые задачи — 2026-12-16_
