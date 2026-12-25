@@ -4,6 +4,7 @@
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
+#include "Enemies/Types/SummonerBodyComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/AttackGameplayAbility.h"
@@ -12,6 +13,7 @@
 AEnemySummoner::AEnemySummoner()
 {
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
+	Body = CreateDefaultSubobject<USummonerBodyComponent>(TEXT("Body"));
 	AllowedRoles = {EEnemyRole::Cover};
 	CoverUse.Cover = EEnemyCoverUse::Always;
 }
@@ -45,7 +47,7 @@ void AEnemySummoner::StopAttack()
 	if (bRitual)
 	{
 		Telegraph->Cancel();
-		EndRitual();
+		EndRitual(ESummonerBodyState::RitualBreak);
 		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: ritual broken"), *GetName());
 	}
 }
@@ -57,6 +59,27 @@ void AEnemySummoner::BeginPlay()
 	{
 		Telegraph->GetFinishedDelegate().AddUObject(this, &AEnemySummoner::HandleTelegraphFinished);
 	}
+}
+
+void AEnemySummoner::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (HasAuthority())
+	{
+		UpdateBody();
+	}
+}
+
+void AEnemySummoner::UpdateBody()
+{
+	if (IsStaggered())
+	{
+		RitualOutcome = ESummonerBodyState::Calm; // the stagger showed the break already
+	}
+	Body->SetState(IsDead() ? ESummonerBodyState::Death
+		: IsStaggered() ? ESummonerBodyState::Stagger
+		: bRitual ? ESummonerBodyState::Ritual
+		: RitualOutcome);
 }
 
 void AEnemySummoner::StartRitual()
@@ -76,9 +99,10 @@ void AEnemySummoner::StartRitual()
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: ritual started"), *GetName());
 }
 
-void AEnemySummoner::EndRitual()
+void AEnemySummoner::EndRitual(const ESummonerBodyState Outcome)
 {
 	bRitual = false;
+	RitualOutcome = Outcome;
 	NextRitualTime = GetWorld()->GetTimeSeconds() + RitualCooldown;
 	if (AEnemyHazardZone* Pending = Circle.Get())
 	{
@@ -91,7 +115,7 @@ void AEnemySummoner::HandleTelegraphFinished(const EEnemyTelegraphKind Kind)
 {
 	if (Kind == EEnemyTelegraphKind::Ritual && bRitual && !IsDead())
 	{
-		EndRitual();
+		EndRitual(ESummonerBodyState::Summon);
 		Summon();
 	}
 }

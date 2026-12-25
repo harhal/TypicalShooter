@@ -43,13 +43,28 @@
 - [x] 1. Грубая форма в Blender: силуэт, раздельные части, сверка с капсулой и листом (R1, R3, R9) — проверка: рендеры
 - [x] 2. Детали, развёртка, текстуры 4096, фиолетовое свечение (R1, R2) — проверка: рендеры рядом с Enforcer и War Manager
 - [x] 3. Скелет, веса, клипы (R4, R5, R6) — проверка: рендеры клипов
-- [ ] 4. Состояние тела и событие попадания на всех машинах (R8, R10, R11) — тест: `TypicalShooter.Enemies.Types.SummonerBody.Replicates`
+- [x] 4. Состояние тела и событие попадания на всех машинах (R8, R10, R11) — тест: `TypicalShooter.Enemies.Types.SummonerBody.Replicates`,
+  `.States`, `.HitsAreTold`
 - [ ] 5. Импорт, 4 LOD, `PA_`, `BP_Enemy_Summoner`: компоненты, коллайдеры, зона головы (R2, R3, R7, R9) — тест:
   `TypicalShooter.Enemies.Types.SummonerBody.Parts`, `.HeadIsTheWeakSpot`
 - [ ] 6. `ABP_HumanResources`: клипы, переходы, качание, отставание (R5, R6, R10, R11) — тест:
   `TypicalShooter.Enemies.Types.SummonerBody.RitualAndDeath`, `.RocksFromHits`
 - [ ] 7. Баффер: выбор клипа и пружина кресла из C++ в анимационный блюпринт, вид и сеть прежние ([BufferBody.md](BufferBody.md), R10) — тест:
   `TypicalShooter.Enemies.Types.BufferBody.*`, `...BufferChair.*` (тесты чистой логики C++ сначала переписать на поведение тела)
+
+## Как устроено
+- `USummonerBodyComponent` (компонент `Body` призывателя) сообщает анимации на каждой машине две вещи и ничего не рисует сам:
+  - `OnStateChanged(NewState, bInstant)` и `GetState()`: покой, ритуал, призыв, срыв, сбивание, смерть. `bInstant` — тело только что
+    появилось на этой машине уже в этом состоянии, переход играть не нужно;
+  - `OnHit(Direction, Damage)`: куда летел снаряд, в пространстве самой призывательницы (X — её перёд). Рассылка ненадёжная:
+    потерянная стоит одного покачивания. Урон без направления (зона на полу) не сообщается.
+- Состояние каждый кадр выводит сервер (`AEnemySummoner::UpdateBody`), сильнее то, что правее: исход ритуала, ритуал, сбивание, смерть.
+  «Призыв» и «срыв» держатся до следующего ритуала или сбивания, поэтому их клип играется один раз, по событию. Срыв
+  сбиванием показывает только сбивание.
+
+## Тесты
+- `TypicalShooter.Enemies.Types.SummonerBody.*` (`EnemiesTypesSummonerBodyTest.cpp`): `States` и `HitsAreTold` в пустом мире, `Replicates` — PIE,
+  сервер с клиентом. `SummonerBodyListener.h` — слушатель событий вместо анимационного блюпринта.
 
 ## Контент и настройка
 - `SourceArt/Characters/HumanResources/HumanResources.blend` — коллекции `Demon`, `Coat`, `Megaphone`; `Guide` — капсула для сверки, не

@@ -11,7 +11,9 @@
 
 class AEnemyHazardZone;
 class UEnemyTelegraphComponent;
+class USummonerBodyComponent;
 enum class EEnemyTelegraphKind : uint8;
+enum class ESummonerBodyState : uint8;
 
 UCLASS()
 class TYPICALSHOOTER_API AEnemySummoner : public AEnemyCharacter
@@ -61,6 +63,7 @@ public:
 	int32 GetAliveMinions() const;
 
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
+	USummonerBodyComponent* GetBody() const { return Body; }
 	AEnemyHazardZone* GetRitualCircle() const { return Circle.Get(); }
 
 	/** A target in SummonRange and room for another minion. */
@@ -68,13 +71,15 @@ public:
 	virtual void UpdateAttack(const AActor* Target, bool bMayAttack) override;
 	virtual void StopAttack() override;
 	virtual bool IsAttackLocked() const override { return bRitual; }
+	virtual void Tick(float DeltaSeconds) override;
 
 protected:
 	virtual void BeginPlay() override;
 
 private:
 	void StartRitual();
-	void EndRitual();
+	void EndRitual(ESummonerBodyState Outcome);
+	void UpdateBody();
 	void HandleTelegraphFinished(EEnemyTelegraphKind Kind);
 	void Summon();
 	AEnemyCharacter* SummonOne(int32 Index, int32 Count);
@@ -82,8 +87,14 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Summoner")
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
 
+	/** What its look follows (summoner body R8, R11). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy|Summoner", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<USummonerBodyComponent> Body;
+
 	TArray<TWeakObjectPtr<AEnemyCharacter>> Minions;
 	TWeakObjectPtr<AEnemyHazardZone> Circle;
 	bool bRitual = false;
+	/** How the last ritual ended, for the body; a stagger forgets it. */
+	ESummonerBodyState RitualOutcome{};
 	double NextRitualTime = 0.0;
 };
