@@ -103,13 +103,18 @@
   (`AbilityLocalInputPressed/Released`): пока зажато, абилка повторяет очереди. У `CharacterMovement` включено RVO-избегание
   (`bUseRVOAvoidance`, радиус учёта 400, вес 0.5): следование по пути пешек не видит, и стоящий на пути союзник иначе
   навсегда останавливал врага.
+- **Коллайдеры на костях** (`Enemies/EnemyHitBodies.h`, общее правило для всех врагов): снаряды и трассы `Visibility` ловит не
+  капсула, а физический ассет меша — его тела следуют за костями. Выстрел сквозь пустой угол капсулы пролетает мимо, выстрел в
+  выступающую ногу попадает. Капсула остаётся для движения, навмеша и расстояний. `Apply` в `BeginPlay` на каждой машине настраивает
+  меш сам, что бы ни стояло в блюпринте; поза обновляется, даже если врага не видно (выделенный сервер). У врага без скелетного
+  меша (пока баффер, кастер, призыватель) попадания по-прежнему ловит капсула. Мёртвое тело снаряды не ловит.
 - Смерть врага (`Die`, сервер, по `UHealthComponent::GetDepletedDelegate`): отпускает атаку и отменяет абилки,
-  останавливает движение, выключает коллизию капсулы, отцепляется от контроллера, шлёт `OnDied` /
+  останавливает движение, выключает коллизию капсулы и меша, отцепляется от контроллера, шлёт `OnDied` /
   `GetDiedDelegate()` и падает рэгдоллом (`UDeathRagdollComponent`, см. `Locomotion.md`) и исчезает через `DeathLifeSpan` (`BP_Enemy`: 5 с,
   по умолчанию 0.1 с). Мёртвый враг не стреляет (`SetFiring` игнорируется).
 - Решение стрелять — `CanShootAt(Target)`: цель в пределах конца огня основной атаки и трасса `Visibility` от дула до
   центра цели ничего не задевает (или задевает саму цель); `UpdateFiring(Target)` = `SetFiring(CanShootAt(Target))`.
-  Капсула врага блокирует `Visibility` (профиль Pawn её игнорирует): прицел игрока останавливается на враге, а враги
+  Тело врага (без меша — капсула) блокирует `Visibility`: прицел игрока останавливается на враге, а враги
   перекрывают линию огня друг другу.
 - Куда встать — [`EnemyPositioning::ChooseStandPoint`](../../Source/TypicalShooter/Public/Enemies/EnemyPositioning.h)
   (`FEnemyStandQuery`): по горизонтали внутри полосы [Min, Max] и цель видна — стоять; иначе точка на середине полосы
@@ -182,6 +187,8 @@ Keep Distance в состояниях дерева. `TypicalShooter.Enemies.Beha
   секунд). Взрыв только для вида, урона не наносит. Убийство в тело голову не трогает. Кубик-маркер зоны у
   Enforcer нет, как и вспышки с искрами от попадания (`bCrosshairOnly` у уязвимой зоны): голову выделяют рога и визор, о попадании сообщает
   только прицел.
+- Физический ассет нового тела: по телу на каждую крупную кость, подогнанные к мешу (не меньше пяти). Генератор Unreal не
+  делает фигуры меньше 0.5 единицы: у скелета с масштабом костей 100 (собака) он даёт капсулы по 70 см, размеры задаются руками.
 - `Blueprints/BP_EnemyAIController` (от `AEnemyAIController`): `Behavior = ST_Enemy`.
 - `AI/ST_Enemy` — дерево поведения (см. выше).
 
@@ -206,6 +213,9 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 `.TakesDamage`, `.FiresWhileFiring` (очереди по манекену, после отпускания новых снарядов нет).
 [EnemiesDeathTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesDeathTest.cpp): `TypicalShooter.Enemies.Character.DiesAtZeroHealth`,
 `.DiesAndStopsFiring`.
+[EnemiesHitBodiesTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesHitBodiesTest.cpp) (все враги с мешем):
+`TypicalShooter.Enemies.HitBodies.FitTheMesh`, `.ShotThroughTheCapsuleCornerMisses`, `.ShotAtABoneWoundsOnce`, `.FollowThePose`,
+`.DeadBodyStopsNoShots`, `.WithoutABodyTheCapsuleTakesShots`.
 [EnemiesEnforcerHeadBurstTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesEnforcerHeadBurstTest.cpp):
 `TypicalShooter.Enemies.Enforcer.HeadKillBurstsHead` (в том числе сосед не получает урона), `.BodyKillKeepsHead`,
 `.HeadHitOnlyMovesCrosshair`.
@@ -263,4 +273,4 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
   уже покрыты (`Enemies.Types.Flow`, `Enemies.WeakSpots.Flow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тела Enforcer / ImpSecurity, голова и свой родитель Enforcer — 2026-12-25); открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тела Enforcer / ImpSecurity, голова и свой родитель Enforcer, коллайдеры на костях — 2026-12-25); открытые задачи — 2026-12-16_
