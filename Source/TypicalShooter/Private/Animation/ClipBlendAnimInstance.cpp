@@ -80,19 +80,30 @@ struct FClipBlendAnimInstanceProxy : public FAnimInstanceProxy
 	explicit FClipBlendAnimInstanceProxy(UAnimInstance* Instance) : FAnimInstanceProxy(Instance) {}
 
 	FClipBlend State;
+	TArray<FBoneOffset> Offsets;
 
 	virtual void PreUpdate(UAnimInstance* InAnimInstance, const float DeltaSeconds) override
 	{
 		FAnimInstanceProxy::PreUpdate(InAnimInstance, DeltaSeconds);
-		State = CastChecked<UClipBlendAnimInstance>(InAnimInstance)->GetBlend();
+		const UClipBlendAnimInstance* Instance = CastChecked<UClipBlendAnimInstance>(InAnimInstance);
+		State = Instance->GetBlend();
+		Offsets = Instance->GetBoneOffsets();
 	}
 
 	virtual bool Evaluate(FPoseContext& Output) override
 	{
+		EvaluateClips(Output);
+		BoneOffsets::Apply(Output.Pose, Offsets);
+		return true;
+	}
+
+private:
+	void EvaluateClips(FPoseContext& Output) const
+	{
 		if (!State.Current.Clip)
 		{
 			Output.ResetToRefPose();
-			return true;
+			return;
 		}
 		ClipBlendTracks::Extract(State.Current, Output);
 		const float Alpha = State.GetAlpha();
@@ -104,7 +115,6 @@ struct FClipBlendAnimInstanceProxy : public FAnimInstanceProxy
 			const FAnimationPoseData FadedData(Faded);
 			FAnimationRuntime::BlendTwoPosesTogetherInPlace(CurrentData, FadedData, Alpha);
 		}
-		return true;
 	}
 };
 
