@@ -204,8 +204,8 @@
   белый; биомы и забег `DA_Run_Default` — из [RunBiomes.md](RunBiomes.md), тестовый Foundry удалён); мастер-материал `M_LevelTheme`. Стили задают оверрайды: пол — `MI_LevelTheme_Floor`, рамы дверей (роль `Door`), рампы и укрытия —
   `MI_LevelTheme_Accent`.
 - Серые стили арен `DA_ArenaStyle_*` (`/Game/Levels/Styles/Common/Common/Arena_*`) (свой набор тайлов с ядрами `DA_TileSet_ArenaStyle_*`, противники
-  `DA_Encounter_*`, высота): `Security` (`BP_Enemy`; высокая), `Ritual` (`BP_Enemy` ×3 и `BP_Boss` ценой 4 с уровня 30;
-  два слоя), `Hellfire` (`BP_Enemy`, бюджет 4 → 14; один слой). Стили коридора, лифта (с боссом `BP_Boss`), магазина и
+  `DA_Encounter_*`, высота): `Security` (`BP_Enemy_Enforcer`; высокая), `Ritual` (`BP_Enemy_Enforcer` ×3 и `BP_Boss` ценой 4 с уровня 30;
+  два слоя), `Hellfire` (`BP_Enemy_Enforcer`, бюджет 4 → 14; один слой). Стили коридора, лифта (с боссом `BP_Boss`), магазина и
   наградной комнаты — `DA_CorridorStyle_Grey`, `DA_ElevatorStyle_Grey`, `DA_ShopStyle_Market`, `DA_RewardRoomStyle_Vault`.
   Halls: большие арены Security 2 / Ritual 1, малые Security / Hellfire; Foundry: большие Hellfire 2 / Ritual 1, малые
   Ritual / Hellfire.

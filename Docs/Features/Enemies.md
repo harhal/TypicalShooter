@@ -168,7 +168,8 @@ Keep Distance в состояниях дерева. `TypicalShooter.Enemies.Beha
 Ассеты — `Content/Enemies`:
 - `Blueprints/BP_Enemy` (от `AEnemyCharacter`): меш `SKM_Manny_Simple` + `ABP_Unarmed` (Z −90, Yaw −90),
   `AIControllerClass = BP_EnemyAIController`. Здоровье — компонент `Health`, атака — `Attack Stats` / `Attack Ability`.
-- `Blueprints/BP_Enemy_Enforcer`, `Blueprints/BP_Enemy_ImpSecurity` (от `BP_Enemy`): те же поведение, оружие и числа, другое тело —
+- `Blueprints/BP_Enemy_Enforcer` (от `AEnemyCharacter`, все числа свои: правки `BP_Enemy` его не касаются) и
+  `Blueprints/BP_Enemy_ImpSecurity` (от `BP_Enemy`): те же поведение и оружие, другое тело —
   робот HR-ENF/07 (`SKM_Enforcer`) и демон в костюме (`SKM_ImpSecurity`, Z −86: копыта ниже ступней). Перекраска тела
   (`bTintBodyMesh`) и детали `Look` у них выключены. Меши — на `SK_Mannequin`, все анимации манекена подходят; своих костей у
   хвоста нет, он жёстко держится за таз. Яркость свечения робота — `EmissiveStrength` в `MI_Enforcer`.
@@ -188,7 +189,7 @@ Keep Distance в состояниях дерева. `TypicalShooter.Enemies.Beha
 - `NavMeshBounds_Arena` — на всю арену (центр (0, 0, 300), масштаб 22 × 22 × 8). Навмеш строится в рантайме:
   `DefaultEngine.ini` → `[/Script/NavigationSystem.RecastNavMesh] RuntimeGeneration=Dynamic` (уровень с OFPA, запечённых
   навданных нет).
-- `EnemyWaveSpawner_Back` в (−1500, 0, 0) — за спиной игрока у дальнего края: волны 2 / 3 / 4 `BP_Enemy`, первая через
+- `EnemyWaveSpawner_Back` в (−1500, 0, 0) — за спиной игрока у дальнего края: волны 2 / 3 / 4 `BP_Enemy_Enforcer`, первая через
   2 с, следующие через 3 с, радиус появления 300.
 
 HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижний угол (отступ 40), авторазмер.
@@ -262,4 +263,4 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
   уже покрыты (`Enemies.Types.Flow`, `Enemies.WeakSpots.Flow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тела Enforcer / ImpSecurity, голова Enforcer — 2026-12-25); открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тела Enforcer / ImpSecurity, голова и свой родитель Enforcer — 2026-12-25); открытые задачи — 2026-12-16_

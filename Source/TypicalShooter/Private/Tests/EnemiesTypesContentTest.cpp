@@ -1,6 +1,6 @@
 // The enemy types' content (enemy tactics R21, edited by hand): a blueprint per type with BP_Enemy's AI
 // controller (the behaviour StateTree), the summoner calling the cyber dog blueprint, and every type in some arena style's
-// pool next to BP_Enemy.
+// pool next to the Enforcer; BP_Enemy (the mannequin) is not its parent and fights in no pool.
 
 #include "Misc/AutomationTest.h"
 
@@ -55,12 +55,21 @@ bool FEnemiesTypesContentTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	const UClass* Enforcer = EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer);
+	if (!TestNotNull(TEXT("BP_Enemy_Enforcer"), Enforcer))
+	{
+		return false;
+	}
 	const TSubclassOf<AController> Controller = Shooter->GetDefaultObject<APawn>()->AIControllerClass;
+	TestFalse(TEXT("BP_Enemy_Enforcer is a child of the mannequin BP_Enemy"), Enforcer->IsChildOf(Shooter));
+	TestTrue(TEXT("BP_Enemy_Enforcer has BP_Enemy's AI controller"),
+		Enforcer->GetDefaultObject<APawn>()->AIControllerClass.Get() == Controller.Get());
 	const ULevelArenaStyle* Styles[] = {LoadStyle(TEXT("DA_ArenaStyle_Security")), LoadStyle(TEXT("DA_ArenaStyle_Ritual")),
 		LoadStyle(TEXT("DA_ArenaStyle_Hellfire"))};
 	for (const ULevelArenaStyle* Style : Styles)
 	{
-		TestTrue(TEXT("An arena style keeps BP_Enemy"), InPool(Style, Shooter));
+		TestTrue(TEXT("An arena style fields BP_Enemy_Enforcer"), InPool(Style, Enforcer));
+		TestFalse(TEXT("An arena style fields the mannequin BP_Enemy"), InPool(Style, Shooter));
 	}
 	for (const TCHAR* Name : EnemyTypesTestContent::GetTypeNames())
 	{

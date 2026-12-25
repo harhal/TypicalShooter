@@ -12,6 +12,9 @@ namespace EnemyTypesTestContent
 {
 	inline const TCHAR* ShooterPath = TEXT("/Game/Enemies/Blueprints/Common/Common/Common/BP_Enemy.BP_Enemy_C");
 
+	/** The shooter that fights in the arenas, the robot; not one of GetTypeNames(). */
+	inline const TCHAR* Enforcer = TEXT("Enforcer");
+
 	inline const TCHAR* CyberDog = TEXT("CyberDog");
 	inline const TCHAR* ImpDrone = TEXT("ImpDrone");
 	inline const TCHAR* Caster = TEXT("Caster");
