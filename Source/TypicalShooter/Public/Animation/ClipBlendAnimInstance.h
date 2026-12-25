@@ -6,7 +6,6 @@
 
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
-#include "Animation/BoneOffsets.h"
 #include "ClipBlendAnimInstance.generated.h"
 
 class UAnimSequenceBase;
@@ -66,11 +65,7 @@ public:
 	/** See FClipBlend::Play. */
 	void PlayClip(UAnimSequenceBase* Clip, bool bLoop, float Rate, float BlendTime);
 
-	/** Bones turned on top of the clips from now on (BoneOffsets::Apply); empty = none. */
-	void SetBoneOffsets(TArray<FBoneOffset> Offsets) { BoneOffsets = MoveTemp(Offsets); }
-
 	const FClipBlend& GetBlend() const { return Blend; }
-	const TArray<FBoneOffset>& GetBoneOffsets() const { return BoneOffsets; }
 
 protected:
 	virtual void PreUpdateAnimation(float DeltaSeconds) override;
@@ -80,6 +75,4 @@ protected:
 private:
 	UPROPERTY(Transient)
 	FClipBlend Blend;
-
-	TArray<FBoneOffset> BoneOffsets;
 };

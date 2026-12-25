@@ -3,12 +3,8 @@
 
 #pragma once
 
-#include "Components/ActorComponent.h"
-#include "Engine/NetSerialization.h"
+#include "Enemies/Types/EnemyBodyHitsComponent.h"
 #include "SummonerBodyComponent.generated.h"
-
-struct FHitResult;
-struct FShotDamage;
 
 UENUM(BlueprintType)
 enum class ESummonerBodyState : uint8
@@ -26,24 +22,16 @@ enum class ESummonerBodyState : uint8
 
 /** bInstant: the body just appeared here in this state, show it so without playing how it got there. */
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FSummonerBodyStateChanged, ESummonerBodyState, NewState, bool, bInstant);
-/** Direction: where the shot flew, in the summoner's own space (X is its front). */
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FSummonerBodyHit, FVector, Direction, float, Damage);
 
 UCLASS(ClassGroup = (Enemies))
-class TYPICALSHOOTER_API USummonerBodyComponent : public UActorComponent
+class TYPICALSHOOTER_API USummonerBodyComponent : public UEnemyBodyHitsComponent
 {
 	GENERATED_BODY()
 
 public:
-	USummonerBodyComponent();
-
 	/** Every machine. */
 	UPROPERTY(BlueprintAssignable, Category = "Body")
 	FSummonerBodyStateChanged OnStateChanged;
-
-	/** Every machine; damage without a direction (a floor zone) tells nothing. */
-	UPROPERTY(BlueprintAssignable, Category = "Body")
-	FSummonerBodyHit OnHit;
 
 	/** Server. */
 	void SetState(ESummonerBodyState NewState);
@@ -57,12 +45,6 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	void HandleDamage(const FShotDamage& Damage, const FHitResult& Hit);
-
-	/** Direction in the world. A lost one only costs a swing. */
-	UFUNCTION(NetMulticast, Unreliable)
-	void MulticastHit(FVector_NetQuantizeNormal Direction, float Damage);
-
 	UFUNCTION()
 	void OnRep_State();
 

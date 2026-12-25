@@ -7,35 +7,21 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Animation/DeathRagdollComponent.h"
-#include "Components/SkeletalMeshComponent.h"
 #include "Enemies/Types/EnemySummoner.h"
 #include "Enemies/Types/SummonerBodyComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
-#include "Tests/EnemyTypesTestContent.h"
+#include "Tests/RockedEnemies.h"
 
 namespace EnemiesTypesSummonerAnimationTest
 {
-	constexpr float Frame = 1.f / 60.f;
+	using RockedEnemies::Bone;
+	using RockedEnemies::Frame;
 
-	/** Held in the air at Location, without AI. */
 	AEnemySummoner* Spawn(const ShootingTest::FWorldFixture& F, const FVector& Location = FVector::ZeroVector)
 	{
-		const FTransform Transform(Location);
-		AEnemySummoner* Summoner = F.World->SpawnActorDeferred<AEnemySummoner>(
-			EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Summoner), Transform, nullptr, nullptr,
-			ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
-		Summoner->AutoPossessAI = EAutoPossessAI::Disabled;
-		Summoner->FinishSpawning(Transform);
-		Summoner->GetCharacterMovement()->SetMovementMode(MOVE_Flying);
-		return Summoner;
-	}
-
-	/** The bone in the summoner's own space: X its front, Z from the capsule's centre. */
-	FTransform Bone(const AEnemySummoner& Summoner, const TCHAR* Name)
-	{
-		return Summoner.GetMesh()->GetSocketTransform(Name).GetRelativeTransform(Summoner.GetActorTransform());
+		return RockedEnemies::Spawn<AEnemySummoner>(F, EnemyTypesTestContent::Summoner, Location);
 	}
 
 	double Between(const AEnemySummoner& Summoner, const TCHAR* A, const TCHAR* B)
@@ -49,39 +35,10 @@ namespace EnemiesTypesSummonerAnimationTest
 		return Bone(Summoner, TEXT("spine_02")).GetLocation().X - Bone(Summoner, TEXT("pelvis")).GetLocation().X;
 	}
 
-	/** Two summoners playing the same clip in step: one is hit, the other shows what the hit changed. */
-	struct FRocked
+	struct FRocked : RockedEnemies::TRocked<AEnemySummoner>
 	{
-		const ShootingTest::FWorldFixture F{true};
-		AEnemySummoner* Hit = Spawn(F);
-		AEnemySummoner* Still = Spawn(F, FVector(0.0, 1000.0, 0.0));
-
 		FRocked(const FVector& Direction, const float Damage)
-		{
-			F.Tick(0.5f);
-			Hit->GetBody()->OnHit.Broadcast(Direction, Damage);
-		}
-
-		FVector Moved(const TCHAR* Name) const
-		{
-			return Bone(*Hit, Name).GetLocation() - Bone(*Still, Name).GetLocation();
-		}
-
-		double Turned(const TCHAR* Name) const
-		{
-			return FMath::RadiansToDegrees(Bone(*Hit, Name).GetRotation().AngularDistance(Bone(*Still, Name).GetRotation()));
-		}
-
-		double Peak(const float Seconds) const
-		{
-			double Most = 0.0;
-			for (float Time = 0.f; Time < Seconds; Time += Frame)
-			{
-				F.Tick(Frame);
-				Most = FMath::Max(Most, Turned(TEXT("pelvis")));
-			}
-			return Most;
-		}
+			: TRocked(EnemyTypesTestContent::Summoner, TEXT("pelvis"), Direction, Damage) {}
 	};
 }
 
@@ -133,6 +90,12 @@ bool FEnemiesTypesSummonerRitualAndDeathTest::RunTest(const FString& Parameters)
 	TestTrue(FString::Printf(TEXT("Dead: she lies (the head at %.0f, was %.0f cm)"), Head, CalmHead), Summoner->IsDead() && Head < CalmHead - 100.0);
 	TestTrue(TEXT("... the megaphone fell out of the hand"), Between(*Summoner, TEXT("megaphone"), TEXT("hand_l")) > 20.0);
 	TestFalse(TEXT("... by the clip, not a ragdoll"), Summoner->GetDeathRagdoll()->IsRagdolling());
+
+	const FQuat Lying = Bone(*Summoner, TEXT("pelvis")).GetRotation();
+	Summoner->GetBody()->OnHit.Broadcast(FVector::BackwardVector, 50.f);
+	F.Tick(0.2f);
+	const double Rocked = FMath::RadiansToDegrees(Lying.AngularDistance(Bone(*Summoner, TEXT("pelvis")).GetRotation()));
+	TestTrue(FString::Printf(TEXT("A hit does not rock the dead body (%.1f deg)"), Rocked), Rocked < 1.0);
 
 	const AEnemySummoner* Found = Spawn(F, FVector(0.0, 1000.0, 0.0));
 	F.Tick(0.1f);

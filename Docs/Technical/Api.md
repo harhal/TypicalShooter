@@ -65,7 +65,8 @@ C++ хранит состояние и правила, поведение пиш
 - Зона, деталь облика или луч на кости: `UEnemyWeakSpotComponent::BodyBone`, `FEnemyLookPart::Bone`, `UEnemyBeamComponent::StartBone`; в C++ —
   `EnemyBodyBone::Find` (место кости от капсулы в исходной позе).
 - Анимации призывателя: `USummonerBodyComponent` — `OnStateChanged(NewState, bInstant)`, `GetState`, `OnHit(Direction, Damage)`, на всех машинах;
-  `SetState` — только сервер.
+  `SetState` — только сервер. Баффера: `UBufferBodyComponent` — `OnReactionChanged(NewReaction, bInstant)`, `GetReaction`, `IsLinked`, тот же `OnHit`
+  (общий предок `UEnemyBodyHitsComponent`). Клип и качание выбирает анимационный блюпринт.
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
 

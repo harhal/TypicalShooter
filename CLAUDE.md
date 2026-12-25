@@ -30,6 +30,7 @@ Communicate with the user in Russian; code, identifiers and commit messages in E
   `delete_node` / `create_node` / `connect_pins`. Nodes with stale pins can't be refreshed — delete,
   compile (so new variables enter the class), then recreate. A new widget variable's getter may be
   missing from `find_node_types`, but `create_node "Variables|<BP>|Get<Name>"` still works.
+  `read_graph_dsl` adds an unlinked `<Event>_Event_0` for every "Assign On..." node: delete those before saving.
 - `FInstancedStruct` JSON: `{"_structType": "/Script/Module.Struct", "field": ...}` (camelCase).
   Arrays are applied as diffs: `reset_properties` first, then set the full array.
 - Saving: `AssetTools.save_assets` with package paths. Level-placed actors (One File Per Actor) only

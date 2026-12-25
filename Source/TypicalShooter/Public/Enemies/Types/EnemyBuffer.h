@@ -80,7 +80,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Buffer")
 	TObjectPtr<UEnemyWeakSpotComponent> Emitter;
 
-	/** The rocking chair and the body's reactions (Docs/Features/BufferBody.md). */
+	/** Tells the animation blueprint the hits and the body's reactions (Docs/Features/BufferBody.md). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy|Buffer", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UBufferBodyComponent> Body;
 
