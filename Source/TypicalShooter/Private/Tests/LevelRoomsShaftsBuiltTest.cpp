@@ -47,7 +47,7 @@ namespace LevelRoomsShaftsBuiltTest
 			for (int32 Face = 0; Face < HexFaces::Num; ++Face)
 			{
 				const ELevelCellDir Dir = LevelCells::FromIndex(Face);
-				const bool bDoorway = HasPiece(Pieces, ELevelRoomPieceKind::Doorway, Cell, Dir);
+				const bool bDoorway = HasPiece(Pieces, ELevelRoomPieceKind::Door, Cell, Dir);
 				Doorways += bDoorway ? 1 : 0;
 				Test.TestTrue(FString::Printf(TEXT("Seed %d, %s: face %d closed"), Seed, *Cell.ToString(), Face),
 					bDoorway || HasPiece(Pieces, ELevelRoomPieceKind::Wall, Cell, Dir));

@@ -14,9 +14,9 @@ namespace LevelTilesPrefabVariantsTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 
-	void SetVariant(ALevelTilePrefabActor& Actor, const ELevelTileVariant Variant)
+	void SetVariant(ALevelTileActor& Actor, const ELevelTileVariant Variant)
 	{
-		FLevelTilePrefabContext Context;
+		FLevelTileContext Context;
 		Context.Variant = Variant;
 		Actor.SetTileContext(Context);
 	}
@@ -44,7 +44,7 @@ bool FLevelTilesPrefabVariantsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesPrefabVariantsTest;
 	ShootingTest::FWorldFixture Fixture;
-	ALevelTilePrefabActor* Wall = Fixture.World->SpawnActor<ALevelTilePrefabActor>(TileTestContent::GetPrefab(ELevelTileRole::Wall), FTransform::Identity);
+	ALevelTileActor* Wall = Fixture.World->SpawnActor<ALevelTileActor>(TileTestContent::GetPrefab(ELevelTileRole::Wall), FTransform::Identity);
 	if (!TestNotNull(TEXT("The grey wall"), Wall))
 	{
 		return false;
@@ -65,7 +65,7 @@ bool FLevelTilesPrefabVariantsTest::RunTest(const FString& Parameters)
 	SetVariant(*Wall, ELevelTileVariant::Grate);
 	TestEqual(TEXT("A variant the tile has no parts for: the default ones"), CountShown(*Wall, ELevelTileVariant::Default), Parts);
 
-	ALevelTilePrefabActor* Floor = Fixture.World->SpawnActor<ALevelTilePrefabActor>(TileTestContent::GetPrefab(ELevelTileRole::Floor), FTransform::Identity);
+	ALevelTileActor* Floor = Fixture.World->SpawnActor<ALevelTileActor>(TileTestContent::GetPrefab(ELevelTileRole::Floor), FTransform::Identity);
 	if (!TestNotNull(TEXT("The grey floor"), Floor))
 	{
 		return false;

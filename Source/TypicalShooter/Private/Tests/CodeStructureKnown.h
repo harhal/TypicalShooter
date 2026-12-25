@@ -13,7 +13,7 @@ namespace CodeStructureKnown
 	inline CodeStructure::FMeasures LongFiles()
 	{
 		return {
-			{TEXT("TypicalShooter/Private/LevelGen/Rooms/LevelRoomsBuilder.cpp"), 513},
+			{TEXT("TypicalShooter/Private/LevelGen/Rooms/LevelRoomsBuilder.cpp"), 483},
 			{TEXT("TypicalShooter/Private/Tests/ArenaPuzzlesFlowTest.cpp"), 430},
 			{TEXT("TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp"), 511},
 			{TEXT("TypicalShooter/Private/Tests/LevelRoomsBuilderTest.cpp"), 403},

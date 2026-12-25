@@ -8,7 +8,7 @@
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelRoomShafts.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 
 namespace LevelRoomsBuilderShafts
 {

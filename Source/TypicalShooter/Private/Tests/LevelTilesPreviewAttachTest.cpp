@@ -7,7 +7,7 @@
 
 #include "ShootingTestFixture.h"
 #include "TileTestContent.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "Misc/OutputDeviceRedirector.h"
 
@@ -30,13 +30,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesPreviewAttachTest, "TypicalShooter.L
 bool FLevelTilesPreviewAttachTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture;
-	ULevelTile* Tile = NewObject<ULevelTile>();
-	Tile->Role = ELevelTileRole::Floor;
-	Tile->Prefab = TileTestContent::GetPrefab(ELevelTileRole::Floor);
 	LevelTilesPreviewAttachTest::FRefusals Refusals;
 	GLog->AddOutputDevice(&Refusals);
 	ALevelTilePreview* Preview = Fixture.World->SpawnActor<ALevelTilePreview>();
-	Preview->Tile = Tile;
+	Preview->TileClass = TileTestContent::GetPrefab(ELevelTileRole::Floor);
 	Preview->Rebuild();
 	Preview->Rebuild();
 	GLog->FlushThreadedLogs();

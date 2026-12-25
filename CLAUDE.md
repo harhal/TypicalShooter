@@ -208,7 +208,7 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Movement, animation (`Movement/`, `Animation/`) | jump / sprint abilities, body and first person arms anim instances | `Locomotion.md` |
 | Enemies (`Enemies/`) | StateTree AI, group director with attack tokens, tactics and six types | `Enemies.md`, `EnemyCoordination.md`, `EnemyTactics.md` |
 | Level rooms, puzzles, structures, shop (`LevelGen/Rooms/`, `Shop/`) | a pure plan of blocks and doors built by `ALevelRoomsBuilder` | `LevelRooms.md`, `ArenaPuzzles.md`, `PuzzleSlots.md`, `LevelStructures.md`, `LevelGenerationRules.md` |
-| Level tiles (`LevelGen/Tiles/`, editor `LevelTileEditor/`) | tiles by role, sets, one tile per cell, validation and editor windows | `LevelTiles.md`, `TileOccupancy.md`, `CoreEditor.md` |
+| Level tiles (`LevelGen/Tiles/`, editor `LevelTileEditor/`) | a tile is a blueprint class with a role, sets, one tile per cell, validation and editor windows | `TileActor.md`, `LevelTiles.md`, `TileOccupancy.md`, `CoreEditor.md` |
 | Tile states, lamps (`LevelGen/States/`, `StateIndicators/`) | broken / sealed / awaiting power / ready and power links | `TileStates.md`, `StateIndicators.md` |
 | Run, biomes (`Run/`) | run definition, biome and room style assets, enemy / loot level | `Run.md`, `RunBiomes.md`, `BiomeSettings.md` |
 | Game loop, meta (`GameLoop/`, `Meta/`) | lobby → run → lobby, death, pause menu, saved meta progress | `GameLoop.md` |

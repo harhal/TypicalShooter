@@ -4,7 +4,8 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "LevelGen/Tiles/LevelTile.h"
+#include "TileTestContent.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
@@ -14,16 +15,6 @@
 namespace LevelTilesSetStyleCheckTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
-
-	ULevelTile* AddTile(ULevelTileSet& Set, const ELevelTileRole Role, const TArray<ELevelRoomKind>& RoomKinds = {})
-	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
-		Tile->Prefab = AActor::StaticClass();
-		(void)RoomKinds;
-		Set.AddTile(Tile);
-		return Tile;
-	}
 
 	bool HasWarning(const TArray<FLevelTileIssue>& Issues, const TCHAR* Text)
 	{
@@ -39,8 +30,8 @@ bool FLevelTilesCheckSetTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesSetStyleCheckTest;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	AddTile(*Set, ELevelTileRole::Floor);
-	AddTile(*Set, ELevelTileRole::Wall);
+	Set->AddTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	Set->AddTile(ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Wall));
 	Set->Roles.FindByPredicate([](const FLevelTileSetRole& Role) { return Role.Role == ELevelTileRole::Wall; })->Entries.AddDefaulted();
 	const TArray<FLevelTileIssue> Issues = LevelTileValidation::CheckSet(*Set);
 	for (const FLevelTileIssue& Issue : Issues)
@@ -59,6 +50,25 @@ bool FLevelTilesCheckSetTest::RunTest(const FString& Parameters)
 	FDataValidationContext Context;
 	TestEqual(TEXT("Warnings keep the set valid"), Set->IsDataValid(Context), EDataValidationResult::Valid);
 	TestTrue(TEXT("... but are reported"), Context.GetNumWarnings() > 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesSetRoleMismatchTest, "TypicalShooter.LevelTiles.SetRoleMismatch", LevelTilesSetStyleCheckTest::Flags)
+
+bool FLevelTilesSetRoleMismatchTest::RunTest(const FString& Parameters)
+{
+	const auto CountMismatches = [](const ULevelTileSet& Set)
+	{
+		return LevelTileValidation::CheckSet(Set).FilterByPredicate([](const FLevelTileIssue& Issue)
+		{
+			return Issue.Severity == ELevelTileIssueSeverity::Error && Issue.Message.Contains(TEXT("does not belong"));
+		}).Num();
+	};
+	ULevelTileSet* Set = NewObject<ULevelTileSet>();
+	Set->AddTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	TestEqual(TEXT("A floor among the floors"), CountMismatches(*Set), 0);
+	Set->AddTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Wall));
+	TestEqual(TEXT("A wall among the floors is an error"), CountMismatches(*Set), 1);
 	return true;
 }
 

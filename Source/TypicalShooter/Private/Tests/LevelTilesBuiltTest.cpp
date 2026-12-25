@@ -9,31 +9,20 @@
 #include "TileTestContent.h"
 #include "EngineUtils.h"
 #include "ShootingTestFixture.h"
-#include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 namespace LevelTilesBuiltTest
 {
-	ULevelTile* AddTile(ULevelTileSet& Set, const ELevelTileRole Role, UClass* Prefab, const TArray<ELevelRoomKind>& RoomKinds = {})
-	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
-		Tile->Prefab = Prefab;
-		(void)RoomKinds;
-		Set.AddTile(Tile);
-		return Tile;
-	}
-
-	/** TileSet with plain static mesh actors for the base roles it lacks; chamfers grey. */
+	/** TileSet with plain pieces for the base roles it lacks; chamfers grey. */
 	ULevelBiome* MakeBiome(ULevelTileSet* TileSet)
 	{
 		ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-		LevelBiomeTest::UseTileSet(*Biome, TileSet, {{ELevelTileRole::ChamferCorner, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}, {ELevelTileRole::ChamferHalf, TSoftClassPtr<AActor>(ChamferTestContent::GetPlain())}});
+		LevelBiomeTest::UseTileSet(*Biome, TileSet, {{ELevelTileRole::ChamferCorner, TSoftClassPtr<ALevelTileActor>(ChamferTestContent::GetPlain())}, {ELevelTileRole::ChamferHalf, TSoftClassPtr<ALevelTileActor>(ChamferTestContent::GetPlain())}});
 		return Biome;
 	}
 
@@ -69,7 +58,7 @@ namespace LevelTilesBuiltTest
 	TMap<FIntVector, UClass*> GetWallClasses(UWorld& World)
 	{
 		TMap<FIntVector, UClass*> Result;
-		for (TActorIterator<ALevelTilePrefabActor> It(&World); It; ++It)
+		for (TActorIterator<ALevelTileActor> It(&World); It; ++It)
 		{
 			if (It->IsA(TileTestContent::GetPrefab(ELevelTileRole::Wall)) || It->IsA(ChamferTestContent::GetPlain()))
 			{
@@ -89,8 +78,8 @@ bool FLevelTilesBuiltFromSetTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	UWorld& World = *Fixture.World;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	AddTile(*Set, ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Wall));
-	AddTile(*Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	Set->AddTile(ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Wall));
+	Set->AddTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	const ULevelBiome* Biome = MakeBiome(Set);
 	ALevelRoomsBuilder* Builder = Build(World, Biome);
 
@@ -118,8 +107,8 @@ bool FLevelTilesBuiltSameTilesTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesBuiltTest;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	AddTile(*Set, ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Wall));
-	AddTile(*Set, ELevelTileRole::Wall, ChamferTestContent::GetPlain());
+	Set->AddTile(ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Wall));
+	Set->AddTile(ELevelTileRole::Wall, ChamferTestContent::GetPlain());
 	const ULevelBiome* Biome = MakeBiome(Set);
 
 	TMap<FIntVector, UClass*> Builds[2];

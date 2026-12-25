@@ -136,7 +136,7 @@ bool FPuzzleSlotsChamferNichePlainTest::RunTest(const FString& Parameters)
 		{
 			return false;
 		}
-		FLevelTilePrefabContext Context;
+		FLevelTileContext Context;
 		Context.StackLayers = StackLayers;
 		Niche->SetTileContext(Context);
 		if (!TestTrue(What + TEXT(": a plain wall"), !Niche->HasNiche()))

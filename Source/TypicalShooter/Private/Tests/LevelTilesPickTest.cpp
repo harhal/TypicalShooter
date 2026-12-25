@@ -4,7 +4,8 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelTileTestMake.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 
@@ -12,14 +13,13 @@ namespace LevelTilesPickTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 
-	ULevelTile* AddTile(ULevelTileSet& Set, const ELevelTileRole Role, const float Weight = 1.f, const TArray<ELevelRoomKind>& RoomKinds = {}, const int32 Layers = 0)
+	/** Adds a plain tile of a class of its own: the set's first, second... of them. */
+	TSoftClassPtr<ALevelTileActor> AddTile(ULevelTileSet& Set, const ELevelTileRole Role, const float Weight = 1.f)
 	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
-		Set.AddTile(Tile, Weight);
-		(void)RoomKinds;
-		(void)Layers;
-		return Tile;
+		const FLevelTileSetRole* Group = Set.FindRole(Role);
+		const TSoftClassPtr<ALevelTileActor> Class = LevelTileTest::GetPieces()[Group ? Group->Entries.Num() : 0];
+		Set.AddTile(Role, Class, Weight);
+		return Class;
 	}
 
 	FLevelTileQuery MakeQuery(const ELevelTileRole Role, const ELevelRoomKind RoomKind = ELevelRoomKind::Corridor, const int32 Layers = 1)
@@ -37,11 +37,11 @@ bool FLevelTilesPickNoneTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesPickTest;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	TestNull(TEXT("empty set"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), 1));
+	TestTrue(TEXT("empty set"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), 1).IsNull());
 	AddTile(*Set, ELevelTileRole::Floor);
 	AddTile(*Set, ELevelTileRole::Wall, 0.f);
 	Set->Roles.FindByPredicate([](const FLevelTileSetRole& Role) { return Role.Role == ELevelTileRole::Wall; })->Entries.AddDefaulted();
-	TestNull(TEXT("no tile of the role with a positive entry weight"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), 1));
+	TestTrue(TEXT("no tile of the role with a positive entry weight"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), 1).IsNull());
 	return true;
 }
 
@@ -50,9 +50,9 @@ bool FLevelTilesPickFilteredFirstTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesPickTest;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	const ULevelTile* General = AddTile(*Set, ELevelTileRole::Floor, 100.f);
-	const ULevelTile* Arena = AddTile(*Set, ELevelTileRole::Floor, 1.f, {ELevelRoomKind::BigArena});
-	AddTile(*Set, ELevelTileRole::Floor, 1.f, {ELevelRoomKind::Shop});
+	const TSoftClassPtr<ALevelTileActor> General = AddTile(*Set, ELevelTileRole::Floor, 100.f);
+	const TSoftClassPtr<ALevelTileActor> Arena = AddTile(*Set, ELevelTileRole::Floor);
+	AddTile(*Set, ELevelTileRole::Floor);
 	for (int32 Seed = 0; Seed < 20; ++Seed)
 	{
 		TestTrue(TEXT("all floor candidates are available in all room kinds"),
@@ -60,8 +60,8 @@ bool FLevelTilesPickFilteredFirstTest::RunTest(const FString& Parameters)
 			|| LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Floor, ELevelRoomKind::BigArena), Seed) == Arena);
 	}
 
-	const ULevelTile* AnyChamfer = AddTile(*Set, ELevelTileRole::ChamferCorner);
-	const ULevelTile* TallChamfer = AddTile(*Set, ELevelTileRole::ChamferCorner, 1.f, {}, 2);
+	const TSoftClassPtr<ALevelTileActor> AnyChamfer = AddTile(*Set, ELevelTileRole::ChamferCorner);
+	const TSoftClassPtr<ALevelTileActor> TallChamfer = AddTile(*Set, ELevelTileRole::ChamferCorner);
 	TestTrue(TEXT("height no longer filters tile candidates"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::ChamferCorner, ELevelRoomKind::Corridor, 2), 3) == AnyChamfer
 		|| LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::ChamferCorner, ELevelRoomKind::Corridor, 2), 3) == TallChamfer);
 	return true;
@@ -72,12 +72,12 @@ bool FLevelTilesPickWeightedTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesPickTest;
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	const ULevelTile* Common = AddTile(*Set, ELevelTileRole::Wall, 3.f);
-	const ULevelTile* Rare = AddTile(*Set, ELevelTileRole::Wall, 1.f);
+	const TSoftClassPtr<ALevelTileActor> Common = AddTile(*Set, ELevelTileRole::Wall, 3.f);
+	const TSoftClassPtr<ALevelTileActor> Rare = AddTile(*Set, ELevelTileRole::Wall, 1.f);
 	int32 CommonCount = 0, RareCount = 0;
 	for (int32 Seed = 0; Seed < 4000; ++Seed)
 	{
-		const ULevelTile* Picked = LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), Seed);
+		const TSoftClassPtr<ALevelTileActor> Picked = LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), Seed);
 		CommonCount += Picked == Common;
 		RareCount += Picked == Rare;
 	}
@@ -93,14 +93,14 @@ bool FLevelTilesPickDeterministicTest::RunTest(const FString& Parameters)
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
 	for (int32 Index = 0; Index < 5; ++Index)
 	{
-		AddTile(*Set, ELevelTileRole::Doorway);
+		AddTile(*Set, ELevelTileRole::Wall);
 	}
 	bool bVaries = false;
 	for (int32 Seed = 0; Seed < 50; ++Seed)
 	{
-		const ULevelTile* First = LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Doorway), Seed);
-		TestEqual(TEXT("same seed, same tile"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Doorway), Seed), First);
-		bVaries |= First != LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Doorway), 0);
+		const TSoftClassPtr<ALevelTileActor> First = LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), Seed);
+		TestTrue(TEXT("same seed, same tile"), LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), Seed) == First);
+		bVaries |= First != LevelTiles::Pick(*Set, MakeQuery(ELevelTileRole::Wall), 0);
 	}
 	TestTrue(TEXT("seeds pick different tiles"), bVaries);
 	return true;

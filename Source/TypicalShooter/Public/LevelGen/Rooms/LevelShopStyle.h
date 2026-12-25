@@ -29,4 +29,7 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Shop")
 	FShopPriceRange SoulPrice;
+
+	/** The most goods the shop sells, each in a slot of its tile (TileActor R14): the item, the batteries, the soul. */
+	int32 GetOfferCount() const { return 1 + BatteryOffers + (bSoulOffer ? 1 : 0); }
 };

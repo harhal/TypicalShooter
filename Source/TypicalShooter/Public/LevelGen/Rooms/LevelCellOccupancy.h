@@ -5,7 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelCell.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 
 struct FLevelRoomLayout;
 

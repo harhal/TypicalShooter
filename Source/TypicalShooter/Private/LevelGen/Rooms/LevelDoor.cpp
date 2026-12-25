@@ -4,7 +4,10 @@
 #include "Components/BoxComponent.h"
 #include "Components/SphereComponent.h"
 #include "GameFramework/Pawn.h"
+#include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelPawnZone.h"
+#include "LevelGen/Rooms/LevelPieceSpawner.h"
+#include "LevelGen/Rooms/LevelRoomStyle.h"
 #include "LevelGen/States/LevelObjectLamps.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Misc/DataValidation.h"
@@ -16,7 +19,11 @@ ALevelDoor::ALevelDoor()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
-	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	// Without it the wall around it would be open for a client far away.
+	bAlwaysRelevant = true;
+	TileRole = ELevelTileRole::Door;
+	Frame = CreateDefaultSubobject<USceneComponent>(TEXT("Frame"));
+	Frame->SetupAttachment(RootComponent);
 	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
 	States->SupportedStates = TileStates::MakeStates({ETileState::Broken, ETileState::Sealed, ETileState::AwaitingPower});
 	Doorway = CreateDefaultSubobject<UBoxComponent>(TEXT("Doorway"));
@@ -30,6 +37,8 @@ ALevelDoor::ALevelDoor()
 void ALevelDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ALevelDoor, Theme);
+	DOREPLIFETIME(ALevelDoor, Style);
 	DOREPLIFETIME(ALevelDoor, State);
 	DOREPLIFETIME(ALevelDoor, bOpen);
 	DOREPLIFETIME(ALevelDoor, bDestructible);
@@ -74,6 +83,19 @@ void ALevelDoor::SetState(const ELevelDoorState InState)
 	States->SetNeedsPower(State == ELevelDoorState::Mechanism || State == ELevelDoorState::RewardRoomWall || State == ELevelDoorState::Elevator);
 	bOpen = State == ELevelDoorState::Open;
 	UpdateLamps();
+}
+
+void ALevelDoor::SetLook(const ULevelTheme* InTheme, const ULevelRoomStyle* InStyle)
+{
+	Theme = InTheme;
+	Style = InStyle;
+	OnRep_Look();
+}
+
+void ALevelDoor::OnRep_Look()
+{
+	FLevelPieceSpawner::ApplyLook(*this, TileRole, Theme, Style);
+	FLevelPieceSpawner::ApplyLamps(*this, Theme);
 }
 
 void ALevelDoor::SetHeldOpen(const bool bHeld)
@@ -124,6 +146,7 @@ void ALevelDoor::MakeDestructible()
 	bDestructible = true;
 	USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(this);
 	Receiver->MaxDurability = DestructibleDurability;
+	Receiver->IgnoreHitsOn(*Frame);
 	Receiver->GetDepletedDelegate().AddUObject(this, &ALevelDoor::BreakThrough);
 	AddInstanceComponent(Receiver);
 	Receiver->RegisterComponent();

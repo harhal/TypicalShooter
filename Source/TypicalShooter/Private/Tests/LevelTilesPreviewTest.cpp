@@ -11,21 +11,13 @@
 #include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
 namespace LevelTilesPreviewTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
-
-	ULevelTile* MakeTile(const ELevelTileRole Role, UClass* Prefab)
-	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
-		Tile->Prefab = Prefab;
-		return Tile;
-	}
 
 	const TArray<FBatchedLine>& GetLines(const ALevelTilePreview& Preview)
 	{
@@ -75,7 +67,7 @@ bool FLevelTilesTilePreviewTest::RunTest(const FString& Parameters)
 	const double Circumradius = Geometry.TileSize / UE_SQRT_3;
 	const FTransform Origin(FRotator(0.0, 90.0, 0.0), FVector(1000.0, -500.0, 200.0));
 	ALevelTilePreview* Preview = Fixture.World->SpawnActor<ALevelTilePreview>(ALevelTilePreview::StaticClass(), Origin);
-	Preview->Tile = MakeTile(ELevelTileRole::ChamferCorner, ChamferTestContent::GetPlain());
+	Preview->TileClass = ChamferTestContent::GetPlain();
 	Preview->Rebuild();
 
 	const AActor* Shown = Preview->GetPrefabActor();
@@ -104,14 +96,14 @@ bool FLevelTilesTilePreviewTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The lines stay while the world ticks (no lifetime)"), GetLines(*Preview).Num(), LineCount);
 	TestTrue(TEXT("... drawn thick enough to see"), GetLines(*Preview).ContainsByPredicate([](const FBatchedLine& Line) { return Line.Thickness > 0.f; }));
 
-	Preview->Tile = MakeTile(ELevelTileRole::Floor, ChamferTestContent::GetPlain());
+	Preview->TileClass = ALevelTileTestBarePodium::StaticClass();
 	Preview->Rebuild();
-	TestFalse(TEXT("A chamfer as a floor has issues"), Preview->Issues.IsEmpty());
+	TestFalse(TEXT("A tile without geometry has issues"), Preview->Issues.IsEmpty());
 	TestTrue(TEXT("... and a red envelope"), HasColor(*Preview, FLinearColor::Red));
 	TestFalse(TEXT("... not a green one"), HasColor(*Preview, FLinearColor::Green));
 
 	// Points come from the prefab's class, as the builder reads them (LevelGenerationRules B4).
-	Preview->Tile = MakeTile(ELevelTileRole::RewardPoint, ALevelTileTestRewardPodium::StaticClass());
+	Preview->TileClass = ALevelTileTestRewardPodium::StaticClass();
 	Preview->Rebuild();
 	for (const FString& Issue : Preview->Issues)
 	{
@@ -126,22 +118,21 @@ bool FLevelTilesTilePreviewVariantsTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesPreviewTest;
 	ShootingTest::FWorldFixture Fixture;
-	ULevelTile* First = MakeTile(ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Floor));
-	ULevelTile* Floor = MakeTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
-	ULevelTile* Second = MakeTile(ELevelTileRole::Wall, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	UClass* First = ChamferTestContent::GetPlain();
+	UClass* Second = ChamferTestContent::GetNiche();
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	Set->AddTile(First);
-	Set->AddTile(Floor);
-	Set->AddTile(Second);
-	Set->Roles.FindByPredicate([](const FLevelTileSetRole& Role) { return Role.Role == ELevelTileRole::Wall; })->Entries.AddDefaulted();
+	Set->AddTile(ELevelTileRole::ChamferCorner, First);
+	Set->AddTile(ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	Set->AddTile(ELevelTileRole::ChamferCorner, Second);
+	Set->Roles.FindByPredicate([](const FLevelTileSetRole& Role) { return Role.Role == ELevelTileRole::ChamferCorner; })->Entries.AddDefaulted();
 	ALevelTilePreview* Preview = Fixture.World->SpawnActor<ALevelTilePreview>();
 	Preview->Set = Set;
 	Preview->NextVariant();
-	TestTrue(TEXT("Without a tile: the set's first"), Preview->Tile == First);
+	TestTrue(TEXT("Without a tile: the set's first"), Preview->TileClass == First);
 	Preview->NextVariant();
-	TestTrue(TEXT("Next of the same role"), Preview->Tile == Second);
+	TestTrue(TEXT("Next of the same role"), Preview->TileClass == Second);
 	Preview->NextVariant();
-	TestTrue(TEXT("Wraps around"), Preview->Tile == First);
+	TestTrue(TEXT("Wraps around"), Preview->TileClass == First);
 	TestTrue(TEXT("Shows it"), Preview->GetPrefabActor() != nullptr);
 	return true;
 }

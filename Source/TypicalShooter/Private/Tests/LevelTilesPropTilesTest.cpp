@@ -1,4 +1,4 @@
-// Puzzle triggers, mechanisms are slot objects of the room's set, shop offers its tiles (BiomeSettings R13, R18). Bare world.
+// Puzzle triggers, mechanisms and shop offers are slot objects of the room's set (BiomeSettings R13, R18). Bare world.
 
 #include "Misc/AutomationTest.h"
 
@@ -23,7 +23,7 @@ namespace LevelTilesPropTilesTest
 		{
 			LevelBiomeTest::ReplaceSlotObject(*Style, ELevelSlotKind::Button, ALevelTileTestButton::StaticClass());
 			LevelBiomeTest::ReplaceSlotObject(*Style, ELevelSlotKind::Mechanism, ALevelTileTestMechanism::StaticClass());
-			LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::ShopOffer, ALevelTileTestOffer::StaticClass());
+			LevelBiomeTest::ReplaceSlotObject(*Style, ELevelSlotKind::ShopOffer, ALevelTileTestOffer::StaticClass());
 		}
 		return Biome;
 	}

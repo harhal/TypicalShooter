@@ -6,11 +6,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelElevatorCab.generated.h"
 
 UCLASS()
-class TYPICALSHOOTER_API ALevelElevatorCab : public AActor
+class TYPICALSHOOTER_API ALevelElevatorCab : public ALevelTileActor
 {
 	GENERATED_BODY()
 

@@ -1,30 +1,34 @@
 #include "LevelGen/Tiles/LevelTileSet.h"
 
-void ULevelTileSet::AddTile(const ULevelTile* Tile, const float Weight)
+#include "LevelGen/Tiles/LevelTileActor.h"
+
+const ALevelTileActor* FLevelTileSetEntry::LoadTile() const
 {
-	if (!Tile) return;
-	FLevelTileSetRole* Group = Roles.FindByPredicate([Tile](const FLevelTileSetRole& Candidate) { return Candidate.Role == Tile->Role; });
+	const UClass* Class = TileClass.LoadSynchronous();
+	return Class ? GetDefault<ALevelTileActor>(Class) : nullptr;
+}
+
+void ULevelTileSet::AddTile(const ELevelTileRole Role, const TSoftClassPtr<ALevelTileActor>& TileClass, const float Weight)
+{
+	FLevelTileSetRole* Group = Roles.FindByPredicate([Role](const FLevelTileSetRole& Candidate) { return Candidate.Role == Role; });
 	if (!Group)
 	{
 		Group = &Roles.AddDefaulted_GetRef();
-		Group->Role = Tile->Role;
+		Group->Role = Role;
 	}
-	FLevelTileSetEntry& Entry = Group->Entries.AddDefaulted_GetRef();
-	Entry.Tile = Tile;
-	Entry.Weight = Weight;
+	Group->Entries.Add({TileClass, Weight});
 }
 
 float FLevelTileSetRole::GetChance(const int32 Index) const
 {
-	const auto IsUsable = [](const FLevelTileSetEntry& Entry) { return Entry.Tile && Entry.Weight > 0.f; };
-	if (!Entries.IsValidIndex(Index) || !IsUsable(Entries[Index]))
+	if (!Entries.IsValidIndex(Index) || !Entries[Index].IsUsable())
 	{
 		return 0.f;
 	}
 	float Total = 0.f;
 	for (const FLevelTileSetEntry& Entry : Entries)
 	{
-		Total += IsUsable(Entry) ? Entry.Weight : 0.f;
+		Total += Entry.IsUsable() ? Entry.Weight : 0.f;
 	}
 	return Entries[Index].Weight / Total;
 }
@@ -34,14 +38,14 @@ const FLevelTileSetRole* ULevelTileSet::FindRole(const ELevelTileRole Role) cons
 	return Roles.FindByPredicate([Role](const FLevelTileSetRole& Group) { return Group.Role == Role; });
 }
 
-TArray<TObjectPtr<const ULevelTile>> ULevelTileSet::GetTiles() const
+TArray<TSoftClassPtr<ALevelTileActor>> ULevelTileSet::GetTiles() const
 {
-	TArray<TObjectPtr<const ULevelTile>> Result;
+	TArray<TSoftClassPtr<ALevelTileActor>> Result;
 	for (const FLevelTileSetRole& Group : Roles)
 	{
 		for (const FLevelTileSetEntry& Entry : Group.Entries)
 		{
-			Result.Add(Entry.Tile);
+			Result.Add(Entry.TileClass);
 		}
 	}
 	return Result;

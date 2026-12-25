@@ -1,4 +1,4 @@
-// What stands in a tile's slots (BiomeSettings R18): puzzle triggers, mechanisms. Not a tile: it has no
+// What stands in a tile's slots (BiomeSettings R18): puzzle triggers, mechanisms, shop offers. Not a tile: it has no
 // place of its own in a room, it takes a slot (ULevelSlotComponent) of its kind. A style's set holds them in a list of their own.
 
 #pragma once

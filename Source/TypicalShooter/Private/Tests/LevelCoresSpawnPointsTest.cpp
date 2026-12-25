@@ -12,7 +12,7 @@
 #include "Enemies/EnemyWaveSpawner.h"
 #include "LevelTileTestActors.h"
 #include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Tests/TestEnemies.h"
 
@@ -89,13 +89,15 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 		// A core with its own spawn point: its point serves its arena beside the tiles'.
 		ShootingTest::FWorldFixture Fixture(true);
 		ULevelBiome* Biome = RunBuildTest::MakeBiome();
-		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Biome);
-		Core->Prefab = ALevelTileTestSpawnHatch::StaticClass();
-		LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), Core);
+		LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), ELevelTileRole::Core, ALevelTileTestSpawnCore::StaticClass());
 		ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome, 1.f);
 		int32 Checked = 0;
 		for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())
 		{
+			if (Builder->GetLayout().Blocks[Placement.Block].Kind == ELevelRoomKind::Shop)
+			{
+				continue;
+			}
 			const TArray<FTransform> Points = Builder->GetSpawnPoints(Placement.Block);
 			TestTrue(TEXT("The core's point is among its block's"), Points.ContainsByPredicate([&](const FTransform& Point)
 			{

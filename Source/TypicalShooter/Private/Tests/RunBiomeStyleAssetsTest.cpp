@@ -1,5 +1,5 @@
 // Content test of the run's room style assets (RunBiomes R3, ContentLayout R2; edited by hand): every style of the run's
-// biomes has its own tile set with floors, its own tiles, prefabs and slot objects in its scope (cores / structures are
+// biomes has its own tile set with floors, its own tiles and slot objects in its scope (cores / structures are
 // shared), and what its kind of room needs (arena: encounter + spawn point; lift: boss + exit; shop: offer).
 
 #include "Misc/AutomationTest.h"
@@ -7,8 +7,8 @@
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Engine/Blueprint.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
-#include "LevelGen/Tiles/LevelStructureTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "Tests/RunContentTestFixture.h"
 
@@ -25,16 +25,13 @@ namespace RunBiomeStyleAssetsTest
 	void CheckSet(FAutomationTestBase& Test, const ULevelRoomStyle& Style, const ULevelTileSet& Set)
 	{
 		const FString What = Style.GetName();
-		for (const ULevelTile* Tile : Set.GetTiles())
+		for (const TSoftClassPtr<ALevelTileActor>& Tile : Set.GetTiles())
 		{
-			if (!Tile || Tile->IsA<ULevelCoreTile>() || Tile->IsA<ULevelStructureTile>())
+			const UClass* Class = Tile.LoadSynchronous();
+			if (Class && !Class->IsChildOf<ALevelCellsTileActor>())
 			{
-				continue;
+				Test.TestTrue(What + TEXT(": own tile ") + Class->GetName(), Cast<UBlueprint>(Class->ClassGeneratedBy) && IsOwn(Class->ClassGeneratedBy, Style));
 			}
-			Test.TestTrue(What + TEXT(": own tile ") + Tile->GetName(), IsOwn(Tile, Style));
-			const UClass* Prefab = Tile->Prefab.LoadSynchronous();
-			const bool bOwnPrefab = Prefab && Cast<UBlueprint>(Prefab->ClassGeneratedBy) && IsOwn(Prefab->ClassGeneratedBy, Style);
-			Test.TestTrue(What + TEXT(": own prefab of ") + Tile->GetName(), bOwnPrefab);
 		}
 		for (const FLevelSlotObjectEntry& Entry : Set.SlotObjects)
 		{
@@ -58,7 +55,7 @@ namespace RunBiomeStyleAssetsTest
 		}
 		if (Style.IsA<ULevelShopStyle>())
 		{
-			Test.TestNotNull(What + TEXT(": shop offer tile"), Set ? Set->FindRole(ELevelTileRole::ShopOffer) : nullptr);
+			Test.TestTrue(What + TEXT(": shop offer"), Set && LevelSlotObjects::HasObject(*Set, ELevelSlotKind::ShopOffer));
 		}
 	}
 }

@@ -54,7 +54,7 @@ bool FLevelRoomsPiecesTest::RunTest(const FString& Parameters)
 		TestEqual(FString::Printf(TEXT("Seed %d: a floor per cell but the upper stair cells and a shaft's upper cells"), Seed),
 			Count(ELevelRoomPieceKind::Floor), Cells - Stairs - ShaftCellsAboveBottom);
 		TestEqual(FString::Printf(TEXT("Seed %d: a ramp per stairs"), Seed), Count(ELevelRoomPieceKind::Ramp), Stairs);
-		TestEqual(FString::Printf(TEXT("Seed %d: a doorway per door on a face"), Seed), Count(ELevelRoomPieceKind::Doorway), Layout.Doors.Num() - Stairs);
+		TestEqual(FString::Printf(TEXT("Seed %d: a piece per door on a face"), Seed), Count(ELevelRoomPieceKind::Door), Layout.Doors.Num() - Stairs);
 
 		TSet<TPair<FLevelCell, FLevelCell>> Faces;
 		for (const FLevelRoomPiece& Piece : Pieces)
@@ -65,7 +65,7 @@ bool FLevelRoomsPiecesTest::RunTest(const FString& Parameters)
 				TestEqual(FString::Printf(TEXT("Seed %d: ramp rises into the upper corridor"), Seed),
 					Layout.GetBlockAt(LevelCells::GetNeighbor(Above, Piece.Dir)), Layout.GetBlockAt(Above));
 			}
-			if (Piece.Kind != ELevelRoomPieceKind::Wall && Piece.Kind != ELevelRoomPieceKind::Doorway)
+			if (Piece.Kind != ELevelRoomPieceKind::Wall && Piece.Kind != ELevelRoomPieceKind::Door)
 			{
 				continue;
 			}

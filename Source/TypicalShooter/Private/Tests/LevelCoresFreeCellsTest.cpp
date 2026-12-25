@@ -6,31 +6,13 @@
 
 #include "LevelBiomeTestFixture.h"
 #include "RunBuildTestFixture.h"
-#include "Engine/DecalActor.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCellOccupancy.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
-
-namespace LevelCoresFreeCellsTest
-{
-	/** Anchor Solid, its right and top right neighbours Free. */
-	ULevelCoreTile* MakeHall(UObject* Outer)
-	{
-		ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Outer);
-		Core->Prefab = ADecalActor::StaticClass();
-		Core->Cells = {
-			{FHhAxialCoord(0, 0), ELevelTileCellRole::Solid},
-			{FHhAxialCoord(1, 0), ELevelTileCellRole::Free},
-			{FHhAxialCoord(1, -1), ELevelTileCellRole::Free},
-		};
-		return Core;
-	}
-}
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelCoresFreeCellsTest, "TypicalShooter.LevelCores.FreeCells", RunBuildTest::Flags)
 bool FLevelCoresFreeCellsTest::RunTest(const FString& Parameters)
 {
-	using namespace LevelCoresFreeCellsTest;
 	int32 Placed = 0;
 	int32 FreeCells = 0;
 	int32 TakenByOthers = 0;
@@ -43,7 +25,7 @@ bool FLevelCoresFreeCellsTest::RunTest(const FString& Parameters)
 		Entry.Style = HallStyle;
 		Biome->Rooms.BigArenaStyles = {Entry};
 		Biome->Rooms.SmallArenaStyles = {Entry};
-		LevelBiomeTest::AddToStyle(*HallStyle, MakeHall(Biome));
+		LevelBiomeTest::AddToStyle(*HallStyle, ELevelTileRole::Core, ALevelTileTestFreeCellsCore::StaticClass());
 
 		ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 		Builder->Biome = Biome;
@@ -54,6 +36,10 @@ bool FLevelCoresFreeCellsTest::RunTest(const FString& Parameters)
 
 		for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())
 		{
+			if (Builder->GetLayout().Blocks[Placement.Block].Kind == ELevelRoomKind::Shop)
+			{
+				continue;
+			}
 			++Placed;
 			const TArray<FLevelCell> Taken = Placement.GetTakenCells();
 			TestEqual(TEXT("The core takes its Solid cell alone"), Taken.Num(), 1);

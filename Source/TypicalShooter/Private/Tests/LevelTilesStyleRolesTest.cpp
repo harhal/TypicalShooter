@@ -11,10 +11,11 @@
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelTileTestActors.h"
+#include "LevelTileTestPieces.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "Misc/DataValidation.h"
 
@@ -22,11 +23,8 @@ namespace LevelTilesStyleRolesTest
 {
 	void AddTile(ULevelTileSet& Set, const ELevelTileRole Role)
 	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
 		// Roles whose places need states (TileStates R13) have their own actors.
-		Tile->Prefab = Role == ELevelTileRole::Door || Role == ELevelTileRole::ShopOffer ? LevelTiles::GetPrefabClass(Role) : AActor::StaticClass();
-		Set.AddTile(Tile);
+		Set.AddTile(Role, Role == ELevelTileRole::Door ? LevelTiles::GetPrefabClass(Role) : ALevelTileTestPiece::StaticClass());
 	}
 
 	bool HasError(const TArray<FLevelTileIssue>& Issues, const TCHAR* Text)
@@ -60,7 +58,7 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	{
 		AddInfo(Issue.Message);
 	}
-	TestTrue(TEXT("No doorway tile: an error"), HasError(Issues, TEXT("Doorway")));
+	TestTrue(TEXT("No door tile: an error"), HasError(Issues, TEXT("Door tile")));
 	TestTrue(TEXT("... corner chamfer"), HasError(Issues, TEXT("ChamferCorner")));
 	TestTrue(TEXT("... half chamfer"), HasError(Issues, TEXT("ChamferHalf")));
 	TestTrue(TEXT("... elevator (stairs, ramps)"), HasError(Issues, TEXT("Elevator")));
@@ -69,7 +67,6 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	FDataValidationContext Context;
 	TestEqual(TEXT("IsDataValid reports it"), Corridor->IsDataValid(Context), EDataValidationResult::Invalid);
 
-	AddTile(*Set, ELevelTileRole::Doorway);
 	AddTile(*Set, ELevelTileRole::ChamferCorner);
 	TestTrue(TEXT("Both kinds of chamfer are needed"), HasError(LevelTileValidation::CheckStyle(*Corridor), TEXT("ChamferHalf")));
 	AddTile(*Set, ELevelTileRole::ChamferHalf);
@@ -78,6 +75,10 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	AddTile(*Set, ELevelTileRole::Door);
 	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 	{
+		if (Kind == ELevelSlotKind::ShopOffer)
+		{
+			continue;
+		}
 		const FString Name = LevelSlotObjects::GetKindName(Kind) + TEXT(" slot object");
 		TestTrue(TEXT("A corridor hosts puzzles and mechanisms: ") + Name, HasError(LevelTileValidation::CheckStyle(*Corridor), *Name));
 		ULevelSlotObject* Object = NewObject<ULevelSlotObject>();
@@ -89,7 +90,15 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 
 	ULevelShopStyle* Shop = NewObject<ULevelShopStyle>();
 	Shop->TileSet = Set;
-	TestTrue(TEXT("A shop needs offers"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("ShopOffer")));
+	TestTrue(TEXT("A shop needs offers"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("ShopOffer slot object")));
+	TestFalse(TEXT("... and no puzzle triggers"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("Target slot object")));
+	TestTrue(TEXT("... and a tile to stand in"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("Shop tile")));
+	Set->AddTile(ELevelTileRole::Shop, ALevelTileTestSmallShop::StaticClass());
+	Shop->BatteryOffers = 1;
+	Shop->bSoulOffer = true;
+	TestTrue(TEXT("... with a slot for each of the goods"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("2 ShopOffer slots for 3 goods")));
+	Shop->BatteryOffers = 0;
+	TestFalse(TEXT("... an item and a soul fit two"), HasError(LevelTileValidation::CheckStyle(*Shop), TEXT("ShopOffer slots")));
 
 	ULevelElevatorStyle* Elevator = NewObject<ULevelElevatorStyle>();
 	Elevator->TileSet = Set;
@@ -115,10 +124,7 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	AddTile(*Set, ELevelTileRole::SpawnPoint);
 	Arena->Encounter = NewObject<ULevelEncounter>();
 	TestEqual(TEXT("... then it is valid"), CountErrors(LevelTileValidation::CheckStyle(*Arena)), 0);
-	ULevelTile* Podium = NewObject<ULevelTile>();
-	Podium->Role = ELevelTileRole::RewardPoint;
-	Podium->Prefab = ALevelTileTestBarePodium::StaticClass();
-	Set->AddTile(Podium);
+	Set->AddTile(ELevelTileRole::RewardPoint, ALevelTileTestBarePodium::StaticClass());
 	auto HasLampWarning = [&Arena]()
 	{
 		return LevelTileValidation::CheckStyle(*Arena).ContainsByPredicate([](const FLevelTileIssue& Issue)
@@ -128,7 +134,8 @@ bool FLevelTilesStyleRolesTest::RunTest(const FString& Parameters)
 	};
 	TestTrue(TEXT("A reward point without power lamps: a warning"), HasLampWarning());
 	TestEqual(TEXT("... but no error (TileStates R38e)"), CountErrors(LevelTileValidation::CheckStyle(*Arena)), 0);
-	Podium->Prefab = ALevelTileTestRewardPodium::StaticClass();
+	Set->Roles.FindByPredicate([](const FLevelTileSetRole& Role) { return Role.Role == ELevelTileRole::RewardPoint; })->Entries.Last().TileClass
+		= ALevelTileTestRewardPodium::StaticClass();
 	TestFalse(TEXT("With them: none"), HasLampWarning());
 	TestTrue(TEXT("A spawn point tile in a corridor's set is never placed: a warning"), LevelTileValidation::CheckStyle(*Corridor).ContainsByPredicate(
 		[](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Warning && Issue.Message.Contains(TEXT("SpawnPoint")); }));

@@ -162,7 +162,7 @@
   - для каждого стиля папку `Content/RoomStyles/<Kind>/<Style>/` (`Kind` = Corridors / Arenas / Shops / RewardRooms /
     Elevators): ассет стиля `DA_<Kind>Style_<Style>` (бой, высота, точки спавна — как у серых), набор
     `DA_TileSet_<Style>`, `Tiles/DA_Tile_<Style>_*` и `DA_Slot_<Style>_*` — зеркало серого набора `DA_TileSet_GreyRooms`
-    (ядра и структуры — общие серые), `Prefabs/BP_<Style>_*` — блупринты-наследники серых кусков (пол, стена, проём,
+    (ядра и структуры — общие серые), `Prefabs/BP_<Style>_*` — блупринты-наследники серых кусков (пол, стена,
     рампа, фаски, спавн / награда, укрытия, триггеры …), в которые вешаются меши; лифт — с тайлом выхода и боссом;
   - для каждого биома папку `Content/Biomes/<Biome>/`: `DA_Biome_<Biome>` (стили по каталогу, веса: фирменная
     большая — 2, прочие — 1; лут — общий), `DA_Theme_<Biome>` (цвета каталога) и `Materials/MI_<Biome>_Surface`
@@ -256,7 +256,7 @@
 **Как наполнять стиль** (порядок — от того, что видно больше всего):
 1. `BP_<Style>_Floor` и `BP_<Style>_Wall`: пол и стены занимают почти весь кадр. Меш добавить в блюпринт, серые
    компоненты родителя скрыть.
-2. `BP_<Style>_Door` / `Doorway`, у коридоров ещё `Chamfer` / `ChamferNiche`.
+2. `BP_<Style>_Door`, у коридоров ещё `Chamfer` / `ChamferNiche`.
 3. Укрытия (`Cover`, `Pillar`) и `Ramp`. Размеры держать в огибающей роли: окно тайла показывает рамку и ошибки
    (Validate).
 4. Точки: `SpawnHatch` (отсюда выходят враги), `RewardPodium` (сюда встаёт награда).
@@ -267,7 +267,7 @@
    Босс лифта — `BossClass` в `DA_ElevatorStyle_<Style>`.
 
 Правила:
-- Новый вариант тайла — новый `DA_Tile_*` в `Tiles/` и строка с весом в `DA_TileSet_<Style>`.
+- Новый вариант тайла — новый блюпринт тайла в `Levels/Prefabs/…` и строка с весом в `DA_TileSet_<Style>`.
 - Проверка — Data Validation на папке или `-run=ValidateLevelTiles` (код выхода 1 при ошибках); тесты
   `TypicalShooter.RunBiomes.StyleAssets` / `BiomesValid`.
 

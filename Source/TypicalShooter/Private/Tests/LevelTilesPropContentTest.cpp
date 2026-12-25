@@ -82,7 +82,7 @@ bool FLevelTilesShopOfferContentTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesPropContentTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	const TArray<UClass*> Prefabs = RunContentTest::GetPrefabs(ELevelTileRole::ShopOffer);
+	const TArray<UClass*> Prefabs = RunContentTest::GetSlotPrefabs(ELevelSlotKind::ShopOffer);
 	TestFalse(TEXT("The run's shops have offers"), Prefabs.IsEmpty());
 	for (UClass* Prefab : Prefabs)
 	{

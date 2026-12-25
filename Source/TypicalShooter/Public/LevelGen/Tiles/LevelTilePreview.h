@@ -6,12 +6,12 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileCell.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "LevelTilePreview.generated.h"
 
 class UChildActorComponent;
-class ULevelTile;
 class ULevelTileSet;
 class ULineBatchComponent;
 
@@ -23,8 +23,8 @@ class TYPICALSHOOTER_API ALevelTilePreview : public AActor
 public:
 	ALevelTilePreview();
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tile Preview")
-	TObjectPtr<const ULevelTile> Tile;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tile Preview", meta = (DisplayName = "Tile"))
+	TSubclassOf<ALevelTileActor> TileClass;
 
 	/** Set whose tiles of the same role "Next Variant" steps through. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tile Preview")
@@ -46,7 +46,7 @@ public:
 	UPROPERTY(VisibleAnywhere, Transient, Category = "Tile Preview")
 	TArray<FString> Issues;
 
-	/** Shows Tile again and checks it; issues go to the log too. */
+	/** Shows the tile again and checks it; issues go to the log too. */
 	UFUNCTION(CallInEditor, BlueprintCallable, Category = "Tile Preview")
 	void Validate();
 
@@ -54,8 +54,11 @@ public:
 	UFUNCTION(CallInEditor, BlueprintCallable, Category = "Tile Preview")
 	void NextVariant();
 
-	/** Shows Tile's prefab, checks it, draws the lines. */
+	/** Shows the tile, checks it, draws the lines. */
 	void Rebuild();
+
+	/** The shown tile's data: its class's default object; null without one. */
+	const ALevelTileActor* GetTile() const;
 
 	AActor* GetPrefabActor() const;
 	/** A structure's parts as shown (CoreEditor R6), in Parts order; empty for other tiles. */

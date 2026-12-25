@@ -6,7 +6,7 @@
 #include "Misc/EnumRange.h"
 #include "LevelSlotKind.generated.h"
 
-/** EArenaTriggerKind's values. */
+/** EArenaTriggerKind's values, then what else stands in slots. */
 UENUM(BlueprintType)
 enum class ELevelSlotKind : uint8
 {
@@ -18,5 +18,7 @@ enum class ELevelSlotKind : uint8
 	Button,
 	/** A mechanism powered by a soul / battery (an ALevelMechanism). */
 	Mechanism,
+	/** An offer of a shop (an ALevelShopOffer). */
+	ShopOffer,
 };
-ENUM_RANGE_BY_FIRST_AND_LAST(ELevelSlotKind, ELevelSlotKind::Target, ELevelSlotKind::Mechanism);
+ENUM_RANGE_BY_FIRST_AND_LAST(ELevelSlotKind, ELevelSlotKind::Target, ELevelSlotKind::ShopOffer);

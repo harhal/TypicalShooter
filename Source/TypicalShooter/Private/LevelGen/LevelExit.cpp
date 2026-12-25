@@ -13,6 +13,7 @@ ALevelExit::ALevelExit()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	bReplicates = true;
+	TileRole = ELevelTileRole::Exit;
 
 	InteractionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("InteractionSphere"));
 	InteractionSphere->SetupAttachment(RootComponent);

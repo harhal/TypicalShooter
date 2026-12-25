@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: the shop's offers (LevelStructures R9), at the counter's reward points (LevelGenerationRules B7).
+// ALevelRoomsBuilder: the shop's offers (LevelStructures R9), in the slots of the shop's tile (TileActor R13, R14).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -8,10 +8,10 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "Loot/LootTable.h"
 #include "Items/GameItemSettings.h"
-#include "LevelGen/States/TileStateNeeds.h"
-#include "LevelGen/Tiles/LevelTile.h"
-#include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/Rooms/LevelShopOffer.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
+#include "LevelGen/Tiles/LevelSlots.h"
+#include "TypicalShooter.h"
 
 namespace LevelRoomsBuilderShopImpl
 {
@@ -35,13 +35,38 @@ namespace LevelRoomsBuilderShopImpl
 		return false;
 	}
 
-	/** Offer Index of Count among Cells: cells in turn, spread round each cell's centre. */
-	FVector GetOfferLocation(const FLevelRoomGeometry& Geometry, const TArray<FLevelCell>& Cells, const int32 Index, const int32 Count)
+	/** What the shop sells, in the order of its slots: the item, the batteries, the soul. */
+	TArray<FGoods> RollGoods(const ULevelBiome& Biome, const ULevelShopStyle& Shop, const int32 LootLevel, FRandomStream& Random)
 	{
-		const int32 PerCell = FMath::DivideAndRoundUp(Count, Cells.Num());
-		const int32 Slot = Index / Cells.Num();
-		const FRotator Yaw(0.f, 360.f * Slot / PerCell + HexFaces::StepDegrees / 2.f, 0.f);
-		return Geometry.GetCellLocation(Cells[Index % Cells.Num()]) + Yaw.Vector() * (PerCell > 1 ? Geometry.TileSize * ULevelGenSettings::Get().ShopOfferSpread : 0.f);
+		TArray<FGoods> Goods;
+		FInventoryItemManifest Item;
+		if (RollItem(Biome.LootTable.Get(), LootLevel, static_cast<int32>(Random.GetUnsignedInt()), Item))
+		{
+			Goods.Add({Item, &Shop.ItemPrice});
+		}
+		for (int32 Index = 0; Index < Shop.BatteryOffers; ++Index)
+		{
+			Goods.Add({GameItems::MakeBattery(), &Shop.BatteryPrice});
+		}
+		if (Shop.bSoulOffer)
+		{
+			Goods.Add({GameItems::MakeSoul(), &Shop.SoulPrice});
+		}
+		return Goods;
+	}
+
+	/** The places for offers of Tile standing at Place, in the order of its slots. */
+	TArray<FTransform> GetOfferPlaces(const ALevelCoreTileActor& Tile, const FTransform& Place)
+	{
+		TArray<FTransform> Places;
+		for (const FLevelTileSlot& Slot : LevelSlots::Collect(Tile.GetClass()))
+		{
+			if (Slot.Accepts(ELevelSlotKind::ShopOffer))
+			{
+				Places.Add(Slot.Transform * Place);
+			}
+		}
+		return Places;
 	}
 }
 
@@ -49,54 +74,30 @@ void ALevelRoomsBuilder::SetUpShop()
 {
 	using namespace LevelRoomsBuilderShopImpl;
 	const int32 ShopBlock = Layout.Blocks.IndexOfByPredicate([](const FLevelBlock& Block) { return Block.Kind == ELevelRoomKind::Shop; });
-	if (ShopBlock == INDEX_NONE)
-	{
-		return;
-	}
 	const ULevelShopStyle* Style = Biome->Rooms.ShopStyle;
-	if (!Style)
+	if (ShopBlock == INDEX_NONE || !Style)
 	{
 		return;
 	}
-	const ULevelShopStyle& Shop = *Style;
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelShop);
-	TArray<FGoods> Goods;
-	FInventoryItemManifest Item;
-	if (RollItem(Biome->LootTable.Get(), GetLootLevel(), static_cast<int32>(Random.GetUnsignedInt()), Item))
+	const TArray<FGoods> Goods = RollGoods(*Biome, *Style, GetLootLevel(), Random);
+	const FLevelCorePlacement* Tile = CorePlacements.FindByPredicate([ShopBlock](const FLevelCorePlacement& Placement) { return Placement.Block == ShopBlock; });
+	const TArray<FTransform> Places = Tile ? GetOfferPlaces(*Cores[Tile->Core], GetCoreTransform(*Tile)) : TArray<FTransform>();
+	if (Places.Num() < Goods.Num())
 	{
-		Goods.Add({Item, &Shop.ItemPrice});
+		UE_LOG(LogTypicalShooter, Warning, TEXT("%s: the shop has %d goods but %d slots for them; the rest is not sold"),
+			*Style->GetName(), Goods.Num(), Places.Num());
 	}
-	for (int32 Index = 0; Index < Shop.BatteryOffers; ++Index)
+	for (int32 Index = 0; Index < FMath::Min(Goods.Num(), Places.Num()); ++Index)
 	{
-		Goods.Add({GameItems::MakeBattery(), &Shop.BatteryPrice});
-	}
-	if (Shop.bSoulOffer)
-	{
-		Goods.Add({GameItems::MakeSoul(), &Shop.SoulPrice});
-	}
-	// The counter's reward points first (LevelGenerationRules B7); the rest spread over the shop's cells off the counter.
-	TArray<FVector> Points;
-	for (const TWeakObjectPtr<ULevelRewardPointComponent>& Point : CoreRewardPoints.FindRef(ShopBlock))
-	{
-		if (Point.IsValid())
-		{
-			Points.Add(Point->GetComponentLocation());
-		}
-	}
-	TArray<FLevelCell> Cells = Layout.Blocks[ShopBlock].Cells.FilterByPredicate([this](const FLevelCell& Cell) { return !IsCoreCell(Cell); });
-	Cells = Cells.IsEmpty() ? Layout.Blocks[ShopBlock].Cells : Cells;
-	const int32 Rest = FMath::Max(0, Goods.Num() - Points.Num());
-	for (int32 Index = 0; Index < Goods.Num(); ++Index)
-	{
-		const FTransform Transform(Points.IsValidIndex(Index) ? Points[Index] : GetOfferLocation(Geometry, Cells, Index - Points.Num(), Rest));
-		UClass* Class = PickActorTile(ELevelTileRole::ShopOffer, Style, Index, TileStateNeeds::ForShopOffer());
+		UClass* Class = PickSlotObject(ELevelSlotKind::ShopOffer, Style, Index);
 		if (!Class)
 		{
 			return;
 		}
-		ALevelShopOffer* Offer = GetWorld()->SpawnActorDeferred<ALevelShopOffer>(Class, Transform, this);
+		ALevelShopOffer* Offer = GetWorld()->SpawnActorDeferred<ALevelShopOffer>(Class, Places[Index], this);
 		Offer->SetOffer(Goods[Index].Manifest, ShopPrices::Roll(*Goods[Index].Price, Random));
-		Offer->FinishSpawning(Transform);
+		Offer->FinishSpawning(Places[Index]);
 		ShopOffers.Add(Offer);
 	}
 }

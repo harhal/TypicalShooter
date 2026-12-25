@@ -7,6 +7,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -19,7 +20,9 @@
 #include "GameLoop/RunSession.h"
 #include "GameLoop/PauseMenuComponent.h"
 #include "GameLoop/SurrenderComponent.h"
+#include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/NetPIETestSettings.h"
@@ -89,6 +92,25 @@ namespace GameLoopNetFlowTest
 			UWorld* ClientWorld = Client();
 			return ServerWorld && ClientWorld && !GameLoopRules::IsLobby(ServerWorld) && !GameLoopRules::IsLobby(ClientWorld)
 				&& HasBuiltRun(ServerWorld) && HasBuiltRun(ClientWorld) && HasPawns();
+		}
+
+		/** The client has every door of the server, its frame in the theme's colours (TileActor R16, R17). */
+		static bool ClientSeesDoorFrames()
+		{
+			auto CountDoors = [](UWorld* World)
+			{
+				int32 Doors = 0;
+				for (TActorIterator<ALevelDoor> It(World); It; ++It)
+				{
+					TInlineComponentArray<UStaticMeshComponent*> Meshes;
+					It->GetComponents(Meshes);
+					Meshes.RemoveAll([&It](const UStaticMeshComponent* Mesh) { return !Mesh->IsAttachedTo(It->GetThemedPart()); });
+					Doors += Meshes.ContainsByPredicate([](const UStaticMeshComponent* Mesh) { return Mesh->GetMaterial(0) && Mesh->GetMaterial(0)->IsA<UMaterialInstanceDynamic>(); }) ? 1 : 0;
+				}
+				return Doors;
+			};
+			const int32 Doors = CountDoors(Server());
+			return Doors > 0 && CountDoors(Client()) == Doors;
 		}
 
 		static bool IntoLift()
@@ -169,6 +191,7 @@ bool FGameLoopNetFlowTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 	WaitUntil(this, State, TEXT("Both step into the run lift"), 1.0, []() { return FState::IntoLift(); });
 	WaitUntil(this, State, TEXT("The lift takes both to the run's first level"), 40.0, []() { return FState::BothInRun(); });
+	WaitUntil(this, State, TEXT("The client sees every door with its frame"), 5.0, []() { return FState::ClientSeesDoorFrames(); });
 
 	WaitUntil(this, State, TEXT("The client knows it is in a run and leaves the shift"), 5.0, []()
 	{

@@ -6,7 +6,7 @@
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelBiomeRooms.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 
 class ULevelRoomStyle;
 class ULevelTheme;

@@ -10,7 +10,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Hex/HexFaces.h"
 #include "TileTestContent.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "Shooting/ShotProjectile.h"
@@ -84,7 +84,7 @@ bool FLevelTilesFloorContentTest::RunTest(const FString& Parameters)
 	{
 		const FString Name = Prefab->GetName();
 		TestTrue(Name + TEXT(" is put together in the blueprint"), TileTestContent::IsPutTogetherInBlueprint(*Fixture.World, Prefab));
-		ALevelTilePrefabActor* Floor = Fixture.World->SpawnActor<ALevelTilePrefabActor>(Prefab, FTransform::Identity);
+		ALevelTileActor* Floor = Fixture.World->SpawnActor<ALevelTileActor>(Prefab, FTransform::Identity);
 		if (!TestNotNull(Name + TEXT(" is a tile prefab"), Floor))
 		{
 			continue;
@@ -93,7 +93,7 @@ bool FLevelTilesFloorContentTest::RunTest(const FString& Parameters)
 		TestFalse(Name + TEXT(" ends at it"), Carries(World, {FVector(LevelCorridorOutline::GetCorner(1) * Circumradius * 1.08, 0.0)}));
 		TestFalse(Name + TEXT(" stops sight"), Passes(World, {FVector(60.0, 40.0, 0.0)}, ECC_Visibility, FCollisionResponseParams()));
 
-		FLevelTilePrefabContext Context;
+		FLevelTileContext Context;
 		Context.Variant = ELevelTileVariant::Grate;
 		Floor->SetTileContext(Context);
 		TestTrue(Name + TEXT(": its grate is seen across the hex"), IsSeenAcross(*Floor, Circumradius));

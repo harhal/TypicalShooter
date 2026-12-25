@@ -65,7 +65,7 @@
   преграда, которую выключает механизм (питание излучателя)? Пока генератор ставит лазеры всегда включёнными, без цели.
 
 ## План итераций
-- [x] 1. `FLevelTileCell` / `ELevelTileCellRole`, `ULevelCoreTile::Cells` вместо `Footprint` + пересохранение ядер, повороты клеток —
+- [x] 1. `FLevelTileCell` / `ELevelTileCellRole`, `ALevelCellsTileActor::Cells` вместо `Footprint` + пересохранение ядер, повороты клеток —
   тест: `TypicalShooter.LevelCores.CellRoles`
 - [x] 2. Занятость по ролям: `Free` не занимается ядром, укрытия / точки встают на неё — тест: `TypicalShooter.LevelCores.FreeCells`
 - [x] 3. Проходимость арены и доля укрытий учитывают `Solid` / `Cover` клетки ядра — тест: `TypicalShooter.LevelCores.CoverCells`
@@ -89,9 +89,8 @@
   `ELevelTileCellRole`}; `LevelTileCells::Place(Cells, Anchor, Steps)` → `FLevelPlacedTileCell` {клетка уровня, роль}:
   повороты — `LevelCoreFootprint::Rotate`, повтор смещения оставляет первую роль, пусто = опорная `Solid`;
   `MakeSolid` / `GetOffsets` — переход со списка смещений. `ULevelCoreTile::Cells` (`GetCells` — клетки, `GetPlacedCells` —
-  с ролями). Старое поле `Footprint` не читается: ассеты ядер (`DA_Core_*`, `DA_Tile_Slums_Core_*`) пересохранены
-  `-run=ApplyLevelGenContent` с клетками `Solid`.
-  Каталог серых ядер (`FLevelGreyCoreEntry::Footprint`) пока задаёт смещения, коммандлеты пишут их клетками `Solid`.
+  с ролями). Клетки — свойство класса ядра
+  ([TileActor](TileActor.md)).
 
 - **Свободные клетки** (итерация 2): `FLevelCorePlacement` хранит роли своих `Cells` (`Roles`, заполняет
   `LevelRoomCores::FindFits`); `GetTakenCells()` — все, кроме `Free`. Отпечаток целиком (с `Free`) должен лежать на полу
@@ -181,11 +180,11 @@
 
 - **Серый контент** (итерация 14, `-run=ApplyLevelGenContent`): `FLevelGreyCoreEntry::Roles` задаёт роли клеток ядра
   каталога (`GetCells`; не указано = Solid): у ритуального зала алтарь — Solid, клетки порталов — SpawnPoint (они
-  вычитаются из числа люков стиля, R2). `DA_Structure_LaserProps` — излучатель `BP_GreyRoom_LaserEmitter` и уловитель
+  вычитаются из числа люков стиля, R2). `BP_GreyRoom_Structure_LaserProps` — излучатель `BP_GreyRoom_LaserEmitter` и уловитель
   `BP_GreyRoom_LaserCatcher` (без поведения) друг напротив друга через Free-клетку; роль
   `Structure` попадает в сеты арен и коридора (`IsPlacedIn`; сет коридора собирается для вида `Normal`).
 
-Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTile.h`, `LevelCoreFootprint.h`,
+Отправные точки дальнейших итераций: `LevelGen/Tiles/LevelCoreTileActor.h`, `LevelCoreFootprint.h`,
 `LevelGen/Rooms/LevelRoomCores.h`, `LevelCellOccupancy.h`, `LevelRoomCover.h`, `LevelRoomsBuilderCores.cpp`,
 редактор `Source/TypicalShooterEditor/Private/LevelTileEditor/`.
 
@@ -212,12 +211,12 @@ _Будет заполнено._
   блока без рамп / лестниц / дверей / занятых клеток, проходимость, запас свободных клеток, детерминизм, шанс 0.
 - `TypicalShooter.StructureTiles.Built` — сборщик с лазером в стиле арен: части на клетках с гранями, клетки заняты
   ролью `Structure`, на них нет тайлов точек, ядер и укрытий, тот же сид — те же места.
-- `TypicalShooter.LevelTileEditor.StructureParts` — окно структуры: стрелки частей на сетке, части во вьюпорте на
+- `TypicalShooter.LevelTileEditor.StructureParts` — структура в сцене редактора: стрелки частей на сетке, части во вьюпорте на
   клетках с гранями (с поворотом и без), часть вне клеток — ошибка в Issues, удалённая часть пропадает.
 - `TypicalShooter.StructureTiles.GreyContent` — серое ядро ритуала с клетками спавна, лазер-пропс из двух частей лицом
   друг к другу без замечаний, в сетах коридора и арены, не в магазине.
-- `TypicalShooter.LevelTileEditor.CoreCellsTab` — вкладка есть только у ядра, 37 ячеек, ЛКМ / ПКМ правят ассет, опорная
-  не стирается, From Prefab, метки слотов ритуального ядра по клеткам. `LevelTileEditor.Screenshots` снимает и окно ядра (`LevelTileEditor_Core.png`, ядро `DA_Core_Conference`).
+- `TypicalShooter.LevelTileEditor.CoreCellsTab` — панель клеток (вкладка Cells окна блюпринта, [TileActor](TileActor.md)): 37 ячеек, ЛКМ / ПКМ правят ядро, опорная
+  не стирается, From Prefab, метки слотов ритуального ядра по клеткам.
 - `TypicalShooter.LevelTileEditor.CoreOverlay` — клетки ядра во вьюпорте (заливка цветом роли), поворот двигает клетки и
   префаб, новая клетка видна после перестройки.
 
@@ -230,7 +229,7 @@ _Будет заполнено._
 - [ ] L0. Роль клетки `Hazard` (проходима, опасна), генератор и редактор её знают — тест: `TypicalShooter.LevelCores.HazardCells`
 - [ ] L1. Лазер: излучатель / уловитель, луч, урон, уловитель как источник — тест: `TypicalShooter.LevelLaser.Beam` (bare world)
 - [ ] L2. Лазер по сети — тест: `TypicalShooter.LevelLaser.Flow` (PIE, listen server + client)
-- [ ] L3. `DA_Structure_Laser` с поведением вместо статичного примера; как генератор использует лазер (открытый вопрос)
+- [ ] L3. Структура-лазер с поведением вместо статичного примера; как генератор использует лазер (открытый вопрос)
 
 ---
-_Сверено с кодом: 2026-12-23_
+_Сверено с кодом: 2026-12-24_

@@ -4,7 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileCell.h"
 
 namespace LevelCoresCellRolesTest
@@ -22,7 +22,7 @@ bool FLevelCoresCellRolesTest::RunTest(const FString& Parameters)
 	using namespace LevelCoresCellRolesTest;
 	const FLevelCell Anchor(2, 3, 1);
 
-	ULevelCoreTile* Core = NewObject<ULevelCoreTile>();
+	ALevelCoreTileActor* Core = NewObject<ALevelCoreTileActor>();
 	const TArray<FLevelPlacedTileCell> Lone = Core->GetPlacedCells(Anchor, 2);
 	TestTrue(TEXT("No cells = the anchor alone, Solid"), Lone.Num() == 1 && Lone[0].Cell == Anchor && Lone[0].Role == ELevelTileCellRole::Solid);
 

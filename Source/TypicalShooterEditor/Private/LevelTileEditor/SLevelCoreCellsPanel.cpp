@@ -6,8 +6,8 @@
 #include "LevelGen/Rooms/LevelCoreSlots.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Tiles/LevelSlots.h"
-#include "LevelGen/Tiles/LevelStructureTile.h"
-#include "LevelGen/Tiles/LevelCellsTile.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
+#include "LevelGen/Tiles/LevelCellsTileActor.h"
 #include "LevelTileEditor/LevelCoreCellColors.h"
 #include "LevelTileEditor/LevelCoreCellsEdit.h"
 #include "LevelTileEditor/LevelTileEditorSettings.h"
@@ -118,7 +118,7 @@ TSharedRef<SWidget> SLevelCoreCellsPanel::MakeGrid()
 
 void SLevelCoreCellsPanel::HandleCellClicked(const FHhAxialCoord& Offset, const FKey& Button)
 {
-	ULevelCellsTile* Tile = Core.Get();
+	ALevelCellsTileActor* Tile = Core.Get();
 	if (!Tile)
 	{
 		return;
@@ -135,20 +135,20 @@ void SLevelCoreCellsPanel::HandleCellClicked(const FHhAxialCoord& Offset, const 
 
 int32 SLevelCoreCellsPanel::FillFromPrefab()
 {
-	ULevelCellsTile* Tile = Core.Get();
+	ALevelCellsTileActor* Tile = Core.Get();
 	return Tile ? LevelCoreCellsEdit::FillFromPrefab(*Tile, FLevelRoomGeometry::FromSettings()) : 0;
 }
 
 TOptional<ELevelTileCellRole> SLevelCoreCellsPanel::GetShownRole(const FHhAxialCoord& Offset) const
 {
-	const ULevelCellsTile* Tile = Core.Get();
+	const ALevelCellsTileActor* Tile = Core.Get();
 	return Tile ? LevelCoreCellsEdit::GetRole(*Tile, Offset) : TOptional<ELevelTileCellRole>();
 }
 
 int32 SLevelCoreCellsPanel::GetSlotCount(const FHhAxialCoord& Offset) const
 {
-	const ULevelCellsTile* Tile = Core.Get();
-	const UClass* Prefab = Tile ? Tile->Prefab.LoadSynchronous() : nullptr;
+	const ALevelCellsTileActor* Tile = Core.Get();
+	const UClass* Prefab = Tile ? Tile->GetClass() : nullptr;
 	if (!bSlotsCounted || CountedPrefab.Get() != Prefab)
 	{
 		SlotCounts.Reset();
@@ -166,7 +166,7 @@ int32 SLevelCoreCellsPanel::GetSlotCount(const FHhAxialCoord& Offset) const
 TArray<int32> SLevelCoreCellsPanel::GetPartFacings(const FHhAxialCoord& Offset) const
 {
 	TArray<int32> Facings;
-	if (const ULevelStructureTile* Structure = Cast<ULevelStructureTile>(Core.Get()))
+	if (const ALevelStructureTileActor* Structure = Cast<ALevelStructureTileActor>(Core.Get()))
 	{
 		for (const FLevelStructurePart& Part : Structure->Parts)
 		{

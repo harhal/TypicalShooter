@@ -9,14 +9,15 @@
 #include "LevelGen/Tiles/LevelTileCell.h"
 #include "Widgets/SCompoundWidget.h"
 
-class ULevelCellsTile;
+class ALevelCellsTileActor;
 class SLevelCoreCell;
 
 class TYPICALSHOOTEREDITOR_API SLevelCoreCellsPanel : public SCompoundWidget
 {
 public:
 	SLATE_BEGIN_ARGS(SLevelCoreCellsPanel) {}
-		SLATE_ARGUMENT(TWeakObjectPtr<ULevelCellsTile>, Core)
+		/** The tile whose cells are shown, asked every time: a compiled blueprint has a new default object. */
+		SLATE_ATTRIBUTE(ALevelCellsTileActor*, Core)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -36,6 +37,8 @@ public:
 	TOptional<ELevelTileCellRole> GetShownRole(const FHhAxialCoord& Offset) const;
 	/** The prefab's puzzle slots standing on the cell at Offset (LevelCoreSlots; view only). */
 	int32 GetSlotCount(const FHhAxialCoord& Offset) const;
+	/** Counts the slots anew when next asked: the prefab's components changed. */
+	void RecountSlots() { bSlotsCounted = false; }
 	/** The facings (0-5) of a structure's parts standing on the cell at Offset (CoreEditor R6); empty for cores. */
 	TArray<int32> GetPartFacings(const FHhAxialCoord& Offset) const;
 
@@ -43,7 +46,7 @@ private:
 	TSharedRef<SWidget> MakePalette();
 	TSharedRef<SWidget> MakeGrid();
 
-	TWeakObjectPtr<ULevelCellsTile> Core;
+	TAttribute<ALevelCellsTileActor*> Core;
 	ELevelTileCellRole Brush = ELevelTileCellRole::Solid;
 	TArray<TSharedRef<SLevelCoreCell>> Cells;
 	/** Slots per offset of the prefab they were counted for. */

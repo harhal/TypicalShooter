@@ -8,7 +8,8 @@
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "Tests/TileTestContent.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "Tests/ChamferTestContent.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTilePreview.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
@@ -20,14 +21,6 @@
 namespace LevelTileSetEditorTest
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
-
-	ULevelTile* MakeTile(UObject* Outer, const ELevelTileRole Role, UClass* Prefab)
-	{
-		ULevelTile* Tile = NewObject<ULevelTile>(Outer);
-		Tile->Role = Role;
-		Tile->Prefab = Prefab;
-		return Tile;
-	}
 
 	void Discard(UObject* Asset)
 	{
@@ -43,12 +36,14 @@ bool FLevelTileEditorSetEditorTest::RunTest(const FString& Parameters)
 	using namespace LevelTileSetEditorTest;
 	UPackage* Package = CreatePackage(TEXT("/Temp/LevelTileSetEditorTest/DA_TileSet_Test"));
 	ULevelTileSet* Set = NewObject<ULevelTileSet>(Package, TEXT("DA_TileSet_Test"), RF_Public | RF_Standalone | RF_Transactional);
-	ULevelTile* Cover = MakeTile(Set, ELevelTileRole::Cover, TileTestContent::GetPrefab(ELevelTileRole::Cover));
-	ULevelTile* Floor = MakeTile(Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
-	ULevelTile* ArenaFloor = MakeTile(Set, ELevelTileRole::Floor, TileTestContent::GetPrefab(ELevelTileRole::Floor));
-	Set->AddTile(Cover);
-	Set->AddTile(Floor);
-	Set->AddTile(ArenaFloor);
+	UClass* Cover = TileTestContent::GetPrefab(ELevelTileRole::Cover);
+	UClass* Floor = TileTestContent::GetPrefab(ELevelTileRole::Floor);
+	UClass* Chamfer = ChamferTestContent::GetPlain();
+	UClass* Niche = ChamferTestContent::GetNiche();
+	Set->AddTile(ELevelTileRole::Cover, Cover);
+	Set->AddTile(ELevelTileRole::Floor, Floor);
+	Set->AddTile(ELevelTileRole::ChamferCorner, Chamfer);
+	Set->AddTile(ELevelTileRole::ChamferCorner, Niche);
 	Set->Roles.FindByPredicate([](const FLevelTileSetRole& Role) { return Role.Role == ELevelTileRole::Cover; })->Entries.AddDefaulted();
 
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
@@ -62,10 +57,10 @@ bool FLevelTileEditorSetEditorTest::RunTest(const FString& Parameters)
 	FLevelTileSetAssetEditor* Editor = static_cast<FLevelTileSetAssetEditor*>(Instance);
 	TestTrue(TEXT("A tab lists the tiles"), Editor->GetTabManager()->FindExistingLiveTab(FTabId(LevelTileEditorWindows::GetId(ELevelTileEditorTab::Tiles))).IsValid());
 
-	const TArray<const ULevelTile*> Listed = Editor->GetListedTiles();
-	TestEqual(TEXT("Every tile is listed, empty entries are not"), Listed.Num(), 3);
-	TestTrue(TEXT("... by role (floors before covers)"), Listed.Num() == 3 && Listed[0]->Role == ELevelTileRole::Floor && Listed[2] == Cover);
-	TestTrue(TEXT("The first one is shown"), Editor->GetSelectedTile() == Listed[0] && Editor->GetScene().GetTilePreview()->Tile == Listed[0]);
+	const TArray<TSubclassOf<ALevelTileActor>> Listed = Editor->GetListedTiles();
+	TestEqual(TEXT("Every tile is listed, empty entries are not"), Listed.Num(), 4);
+	TestTrue(TEXT("... by role (floors before covers)"), Listed.Num() == 4 && Listed[0] == Floor && Listed.IndexOfByKey(Cover) > 0);
+	TestTrue(TEXT("The first one is shown"), Editor->GetSelectedTile() == Listed[0] && Editor->GetScene().GetTilePreview()->TileClass == Listed[0]);
 
 	Editor->SelectTile(Cover);
 	const AActor* Shown = Editor->GetScene().GetTilePreview()->GetPrefabActor();
@@ -74,18 +69,17 @@ bool FLevelTileEditorSetEditorTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The set has issues (an empty entry, roles without a general tile)"), SetIssues > 0);
 	TestEqual(TEXT("Issues: the set's and the shown tile's"), Editor->GetIssues().Num(), SetIssues + Editor->GetScene().GetIssues().Num());
 
-	Editor->SelectTile(Floor);
+	Editor->SelectTile(Chamfer);
 	Editor->NextVariant();
-	TestTrue(TEXT("Next Variant: the other tile of the role"), Editor->GetSelectedTile() == ArenaFloor);
+	TestTrue(TEXT("Next Variant: the other tile of the role"), Editor->GetSelectedTile() == Niche);
 	Editor->NextVariant();
-	TestTrue(TEXT("... and round again"), Editor->GetSelectedTile() == Floor);
+	TestTrue(TEXT("... and round again"), Editor->GetSelectedTile() == Chamfer);
 
-	FProperty* Property = ULevelTile::StaticClass()->FindPropertyByName(GET_MEMBER_NAME_CHECKED(ULevelTile, Role));
-	Floor->PreEditChange(Property);
-	Floor->Role = ELevelTileRole::Wall;
-	FPropertyChangedEvent Event(Property, EPropertyChangeType::ValueSet);
-	Floor->PostEditChangeProperty(Event);
-	TestTrue(TEXT("Editing a tile of the set rebuilds: a floor slab as a wall has errors"),
+	// A tile's data are its class's defaults: an edit of the blueprint.
+	const TGuardValue<ELevelTileRole> Guard(GetMutableDefault<ALevelTileActor>(Floor)->TileRole, ELevelTileRole::Wall);
+	FPropertyChangedEvent Event(ALevelTileActor::StaticClass()->FindPropertyByName(GET_MEMBER_NAME_CHECKED(ALevelTileActor, TileRole)), EPropertyChangeType::ValueSet);
+	FCoreUObjectDelegates::OnObjectPropertyChanged.Broadcast(Floor->GetDefaultObject(), Event);
+	TestTrue(TEXT("Editing a tile of the set rebuilds: a wall among the floors is an error"),
 		Editor->GetIssues().ContainsByPredicate([](const FLevelTileIssue& Issue) { return Issue.Severity == ELevelTileIssueSeverity::Error; }));
 
 	Discard(Set);

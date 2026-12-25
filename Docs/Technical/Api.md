@@ -34,10 +34,15 @@
 - `LevelRooms::Generate(Params, Seed, MaxAttempts, OutLayout)` — чистая функция; `false` — ни одна попытка не удалась.
 - Случайность — только из `LevelSeeds::MakeStream(Seed, Name)`: иначе клиент построит другой уровень.
 - Новый тайл берёт клетки через `FLevelCellOccupancy`; объект в слоте клеток не занимает.
-- [LevelRooms.md](../Features/LevelRooms.md), [TileOccupancy.md](../Features/TileOccupancy.md)
+- Тайл — класс-наследник `ALevelTileActor`; его данные (`TileRole`, у ядер `Cells`) читать с CDO: `FLevelTileSetEntry::LoadTile`,
+  без спавна. Выбор тайла — `LevelTiles::Pick(Set, Query, Seed)`: возвращает мягкую ссылку на класс, ничего не загружая.
+- Слоты и точки префаба без спавна — `LevelSlots::Collect(Class)`, `LevelTilePoints::Collect(Class)`.
+- [TileActor.md](../Features/TileActor.md), [LevelRooms.md](../Features/LevelRooms.md), [TileOccupancy.md](../Features/TileOccupancy.md)
 
 ### Двери и другие объекты с поведением — `LevelGen/Rooms/LevelDoor.h`, `LevelPawnZone.h`
 C++ хранит состояние и правила, поведение пишется в блюпринте ([Conventions](../Conventions.md)).
+- `ALevelDoor` (с рамой, [TileActor](../Features/TileActor.md) R15): стена вокруг прохода — меши под компонентом `Frame`, тему и материал
+  стиля даёт `SetLook` на сервере, красится только рама (`GetThemedPart`).
 - `ALevelDoor`: команды сервера `RequestOpen` / `RequestClose` / `BreakThrough` возвращают, вышло ли; события
   `OnTileStateChanged`, `OnOpenChanged`, `OnBecameDestructible` приходят на все машины. Список — в
   [NoConstantsInCode](../Features/NoConstantsInCode.md).

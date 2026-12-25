@@ -46,7 +46,7 @@ bool FStateIndicatorsObjectsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Without its own power: no power"), Shows(Row(Mechanism), S::NoPower));
 
 	const FTransform OfferAt(FVector(500.f, 0.f, 0.f));
-	ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetPrefab(ELevelTileRole::ShopOffer), OfferAt);
+	ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetSlotPrefab(ELevelSlotKind::ShopOffer), OfferAt);
 	Offer->SetOffer(GameItems::MakeSoul(), {{EJunkKind::Scrap, 1}});
 	Offer->FinishSpawning(OfferAt);
 	TestTrue(TEXT("An offer waits for payment: no power"), Shows(Row(Offer), S::NoPower));

@@ -8,7 +8,7 @@
 #include "LevelGen/LevelThemeColors.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 
 class ULevelRoomStyle;
 class ULevelTheme;
@@ -34,6 +34,8 @@ public:
 	TFunction<const ULevelRoomStyle*(const FLevelRoomPiece&)> GetStyle;
 	/** Tiles of pieces whose room style has none (previews). */
 	const ULevelTileSet* TileSet = nullptr;
+	/** False: SpawnAll leaves the doors out, they are the builder's replicated actors (TileActor R16). */
+	bool bDoors = true;
 	/** Run level number for prefab context and level-specific variation. */
 	int32 LevelNumber = 0;
 

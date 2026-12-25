@@ -1,8 +1,9 @@
 #include "LevelTileEditor/LevelThemeAssetEditor.h"
 
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelTheme.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelTileEditor/LevelTileEditorScene.h"
-#include "LevelTileEditor/LevelTilePrefabs.h"
 
 ULevelTheme* FLevelThemeAssetEditor::GetTheme() const
 {
@@ -11,5 +12,5 @@ ULevelTheme* FLevelThemeAssetEditor::GetTheme() const
 
 void FLevelThemeAssetEditor::ShowAsset(FLevelTileEditorScene& InScene)
 {
-	InScene.ShowTheme(GetTheme(), LevelTilePrefabs::GetTemplateSet(), nullptr);
+	InScene.ShowTheme(GetTheme(), ULevelGenSettings::Get().TemplateTileSet.LoadSynchronous(), nullptr);
 }

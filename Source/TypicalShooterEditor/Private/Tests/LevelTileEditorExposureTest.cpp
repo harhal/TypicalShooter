@@ -7,32 +7,35 @@
 
 #include "Editor.h"
 #include "EditorViewportClient.h"
-#include "LevelGen/Tiles/LevelTile.h"
-#include "LevelTileEditor/LevelTileAssetEditor.h"
+#include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
+#include "LevelTileEditor/LevelTileSetAssetEditor.h"
 #include "../LevelTileEditor/SLevelTileEditorViewport.h"
 #include "Slate/SceneViewport.h"
 #include "Subsystems/AssetEditorSubsystem.h"
+#include "Tests/TileTestContent.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTileEditorStableExposureTest, "TypicalShooter.LevelTileEditor.StableExposure",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FLevelTileEditorStableExposureTest::RunTest(const FString& Parameters)
 {
-	ULevelTile* Tile = LoadObject<ULevelTile>(nullptr, TEXT("/Game/Levels/Tiles/Common/Common/Common/DA_Tile_Ramp.DA_Tile_Ramp"));
+	ULevelTileSet* Set = GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous();
 	UAssetEditorSubsystem* Editors = GEditor->GetEditorSubsystem<UAssetEditorSubsystem>();
-	Editors->OpenEditorForAsset(Tile);
-	FLevelTileAssetEditor* Editor = static_cast<FLevelTileAssetEditor*>(Editors->FindEditorForAsset(Tile, false));
-	if (!TestNotNull(TEXT("The ramp opens in the tile editor"), Editor))
+	Editors->OpenEditorForAsset(Set);
+	FLevelTileSetAssetEditor* Editor = static_cast<FLevelTileSetAssetEditor*>(Editors->FindEditorForAsset(Set, false));
+	if (!TestNotNull(TEXT("The grey set opens in its editor"), Editor))
 	{
 		return false;
 	}
+	Editor->SelectTile(TileTestContent::GetPrefab(ELevelTileRole::Elevator));
 	if (!FApp::CanEverRender())
 	{
-		Editors->CloseAllEditorsForAsset(Tile);
+		Editors->CloseAllEditorsForAsset(Set);
 		return true;
 	}
 	struct FState { int32 Frame = 0; TArray<FColor> Prev; FVector Center; double Radius = 0; double Yaw = 0; double MaxHoldDiff = 0; double MinLum = 255; double MaxLum = 0; };
 	TSharedRef<FState> State = MakeShared<FState>();
-	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, Editor, State, Tile]
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, Editor, State, Set]
 	{
 		const TSharedPtr<SLevelTileEditorViewport> View = Editor->GetViewport();
 		FEditorViewportClient* Client = View->GetViewportClient().Get();
@@ -80,7 +83,7 @@ bool FLevelTileEditorStableExposureTest::RunTest(const FString& Parameters)
 		AddInfo(FString::Printf(TEXT("Brightness %.1f..%.1f, still frames differ by %.3f"), State->MinLum, State->MaxLum, State->MaxHoldDiff));
 		TestTrue(TEXT("A still camera keeps a still image"), State->MaxHoldDiff < 2.0);
 		TestTrue(TEXT("Brightness stays steady while orbiting"), State->MaxLum - State->MinLum < 30.0);
-		GEditor->GetEditorSubsystem<UAssetEditorSubsystem>()->CloseAllEditorsForAsset(Tile);
+		GEditor->GetEditorSubsystem<UAssetEditorSubsystem>()->CloseAllEditorsForAsset(Set);
 		return true;
 	}));
 	return true;

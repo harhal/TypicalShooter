@@ -8,29 +8,12 @@
 #include "LevelBiomeTestFixture.h"
 #include "EngineUtils.h"
 #include "RunBuildTestFixture.h"
-#include "Engine/DecalActor.h"
-#include "Engine/Note.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomStructures.h"
-#include "LevelGen/Tiles/LevelStructureTile.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 
 namespace StructureTilesBuiltTest
 {
-	ULevelStructureTile* MakeLaser(UObject* Outer)
-	{
-		using ERole = ELevelTileCellRole;
-		ULevelStructureTile* Structure = NewObject<ULevelStructureTile>(Outer);
-		Structure->Cells = {{FHhAxialCoord(0, 0), ERole::Solid}, {FHhAxialCoord(1, 0), ERole::Free}, {FHhAxialCoord(2, 0), ERole::Solid}};
-		FLevelStructurePart Emitter;
-		Emitter.Prefab = ADecalActor::StaticClass();
-		FLevelStructurePart Catcher;
-		Catcher.Prefab = ANote::StaticClass();
-		Catcher.Offset = FHhAxialCoord(2, 0);
-		Catcher.Facing = 3;
-		Structure->Parts = {Emitter, Catcher};
-		return Structure;
-	}
-
 	int32 CountAt(UWorld& World, UClass* Class, const FTransform& Expected)
 	{
 		int32 Count = 0;
@@ -62,8 +45,8 @@ bool FStructureTilesBuiltTest::RunTest(const FString& Parameters)
 	using namespace StructureTilesBuiltTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = MakeBiome();
-	ULevelStructureTile* Laser = MakeLaser(Biome);
-	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), Laser);
+	const ALevelStructureTileActor* Laser = GetDefault<ALevelTileTestLaser>();
+	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), ELevelTileRole::Structure, ALevelTileTestLaser::StaticClass());
 
 	const ALevelRoomsBuilder* Builder = Build(*Fixture.World, Biome);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
@@ -76,7 +59,7 @@ bool FStructureTilesBuiltTest::RunTest(const FString& Parameters)
 		TestTrue(What + TEXT(": in an arena"), Layout.Blocks[Placement.Block].IsArena());
 		for (const FLevelStructurePartPlacement& Part : Laser->PlaceParts(Placement.Anchor, Placement.Rotation))
 		{
-			const FTransform Expected = ULevelStructureTile::GetPartTransform(Part, Builder->GetGeometry());
+			const FTransform Expected = ALevelStructureTileActor::GetPartTransform(Part, Builder->GetGeometry());
 			TestEqual(What + TEXT(": a part on its cell, facing its face"), CountAt(*Fixture.World, Part.Prefab.Get(), Expected), 1);
 		}
 		for (const FLevelCell& Cell : Placement.GetTakenCells())
@@ -87,12 +70,12 @@ bool FStructureTilesBuiltTest::RunTest(const FString& Parameters)
 		}
 		TestFalse(What + TEXT(": no core there"), Placement.GetTakenCells().ContainsByPredicate([&](const FLevelCell& Cell) { return Builder->IsCoreCell(Cell); }));
 	}
-	int32 Decals = 0;
-	for (TActorIterator<ADecalActor> It(Fixture.World); It; ++It)
+	int32 Emitters = 0;
+	for (TActorIterator<ALevelTileTestEmitter> It(Fixture.World); It; ++It)
 	{
-		++Decals;
+		++Emitters;
 	}
-	TestEqual(TEXT("An emitter per structure"), Decals, Placements.Num());
+	TestEqual(TEXT("An emitter per structure"), Emitters, Placements.Num());
 	for (const FLevelCoverSpot& Spot : Layout.Covers)
 	{
 		TestFalse(TEXT("No cover on a structure cell"), LevelRooms::GetCoverCells(Spot).ContainsByPredicate([&](const FLevelCell& Cell)

@@ -4,12 +4,13 @@
 
 #include "Content/ProblemText.h"
 #include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelCoreValidation.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelGen/Tiles/LevelStructureValidation.h"
-#include "LevelGen/Tiles/LevelTile.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileMeasure.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 
 namespace LevelTileValidationPrivate
@@ -24,7 +25,7 @@ namespace LevelTileValidationPrivate
 		return Role == ELevelTileRole::Floor || Role == ELevelTileRole::Elevator || Role == ELevelTileRole::ElevatorCab;
 	}
 
-	void CheckSlots(const ULevelTile& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
+	void CheckSlots(const ALevelTileActor& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
 	{
 		if (Measure.Slots.IsEmpty())
 		{
@@ -47,30 +48,30 @@ namespace LevelTileValidationPrivate
 	}
 
 	/** A point tile without its point is never of use (LevelGenerationRules B4a). */
-	void CheckPointTile(const ULevelTile& Tile, const FLevelTileMeasure& Measure, TArray<FLevelTileIssue>& Issues)
+	void CheckPointTile(const ALevelTileActor& Tile, const FLevelTileMeasure& Measure, TArray<FLevelTileIssue>& Issues)
 	{
-		if (Tile.Role == ELevelTileRole::SpawnPoint && Measure.Points.Spawns.IsEmpty())
+		if (Tile.TileRole == ELevelTileRole::SpawnPoint && Measure.Points.Spawns.IsEmpty())
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("A spawn point tile needs a spawn point component: enemies appear there.")));
 		}
-		if (Tile.Role == ELevelTileRole::RewardPoint && Measure.Points.Rewards.IsEmpty())
+		if (Tile.TileRole == ELevelTileRole::RewardPoint && Measure.Points.Rewards.IsEmpty())
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("A reward point tile needs a reward point component: the reward stands there.")));
 		}
 	}
 
 	/** The actor the builder drives for the role (a door, a cab, cover...), else a static piece with bounds and a context. */
-	void CheckPrefabClass(const ULevelTile& Tile, const UClass& Prefab, TArray<FLevelTileIssue>& Issues)
+	void CheckTileClass(const ALevelTileActor& Tile, TArray<FLevelTileIssue>& Issues)
 	{
-		const UClass* Required = LevelTiles::GetPrefabClass(Tile.Role);
-		if (!Prefab.IsChildOf(Required))
+		const UClass* Required = LevelTiles::GetPrefabClass(Tile.TileRole);
+		if (!Tile.IsA(Required))
 		{
-			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The prefab must be an A%s (role %s): this one is not used."),
-				*Required->GetName(), *StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Tile.Role))));
+			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The tile must be an A%s (role %s): this one is not used."),
+				*Required->GetName(), *StaticEnum<ELevelTileRole>()->GetNameStringByValue(static_cast<int64>(Tile.TileRole))));
 		}
 	}
 
-	void CheckGeometry(const ULevelTile& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
+	void CheckGeometry(const ALevelTileActor& Tile, const FLevelTileMeasure& Measure, const FLevelRoomGeometry& Geometry, TArray<FLevelTileIssue>& Issues)
 	{
 		if (!Measure.Bounds.IsValid)
 		{
@@ -83,41 +84,36 @@ namespace LevelTileValidationPrivate
 			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("Geometry %s - %s is out of the role's space %s - %s: check the pivot and the scale."),
 				*Measure.Bounds.Min.ToCompactString(), *Measure.Bounds.Max.ToCompactString(), *Envelope.Min.ToCompactString(), *Envelope.Max.ToCompactString()));
 		}
-		const bool bFloor = Tile.Role == ELevelTileRole::Floor;
+		const bool bFloor = Tile.TileRole == ELevelTileRole::Floor;
 		if (bFloor && FMath::Abs(Measure.Bounds.Max.Z) > ULevelGenSettings::Get().FloorTopTolerance)
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The floor's top is at Z = %.0f; it must be at the origin (Z = 0)."), Measure.Bounds.Max.Z));
 		}
-		if (IsWalkableRole(Tile.Role) && !Measure.bBlocksPawn)
+		if (IsWalkableRole(Tile.TileRole) && !Measure.bBlocksPawn)
 		{
 			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("Nothing in the prefab blocks pawns: players fall through.")));
+		}
+		if (Tile.TileRole == ELevelTileRole::Door && !Measure.bThemedPartBlocksPawn)
+		{
+			Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The door has no frame: the wall around the opening must stand under its Frame component.")));
 		}
 	}
 }
 
-TArray<FLevelTileIssue> LevelTileValidation::Check(const ULevelTile& Tile, const FLevelTileMeasure* Measure, const FLevelRoomGeometry& Geometry)
+TArray<FLevelTileIssue> LevelTileValidation::Check(const ALevelTileActor& Tile, const FLevelTileMeasure* Measure, const FLevelRoomGeometry& Geometry)
 {
 	using namespace LevelTileValidationPrivate;
 	TArray<FLevelTileIssue> Issues;
-	if (Tile.Role == ELevelTileRole::Structure)
+	CheckTileClass(Tile, Issues);
+	if (const ALevelStructureTileActor* Structure = Cast<ALevelStructureTileActor>(&Tile))
 	{
 		// A structure is its parts' prefabs.
-		return LevelStructureValidation::Check(Tile);
+		Issues.Append(LevelStructureValidation::Check(*Structure));
+		return Issues;
 	}
-	if (Tile.Prefab.IsNull())
+	if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(&Tile))
 	{
-		Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("No prefab.")));
-	}
-	if (Tile.Role == ELevelTileRole::Core)
-	{
-		Issues.Append(LevelCoreValidation::Check(Tile, Measure, Geometry));
-	}
-	if (Tile.Role == ELevelTileRole::Exit)
-	{
-		if (const UClass* Prefab = Tile.Prefab.LoadSynchronous())
-		{
-			CheckPrefabClass(Tile, *Prefab, Issues);
-		}
+		Issues.Append(LevelCoreValidation::Check(*Core, Measure, Geometry));
 	}
 	if (Measure)
 	{
@@ -128,23 +124,12 @@ TArray<FLevelTileIssue> LevelTileValidation::Check(const ULevelTile& Tile, const
 	return Issues;
 }
 
-TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const ULevelTile& Tile, const FLevelRoomGeometry& Geometry)
+TArray<FLevelTileIssue> LevelTileValidation::CheckInWorld(UWorld& World, const TSubclassOf<ALevelTileActor> TileClass, const FLevelRoomGeometry& Geometry)
 {
-	UClass* Prefab = Tile.Prefab.LoadSynchronous();
-	if (!Prefab)
+	if (!TileClass)
 	{
-		TArray<FLevelTileIssue> Issues = Check(Tile, nullptr, Geometry);
-		if (!Tile.Prefab.IsNull())
-		{
-			LevelTileValidationPrivate::Add(Issues, ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("Prefab %s does not load."), *Tile.Prefab.ToString()));
-		}
-		return Issues;
+		return {{ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("No tile."))}};
 	}
-	const FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *Prefab);
-	TArray<FLevelTileIssue> Issues = Check(Tile, &Measure, Geometry);
-	if (Tile.Role != ELevelTileRole::Exit) // Check has reported it
-	{
-		LevelTileValidationPrivate::CheckPrefabClass(Tile, *Prefab, Issues);
-	}
-	return Issues;
+	const FLevelTileMeasure Measure = LevelTileMeasure::Measure(World, *TileClass.Get());
+	return Check(*GetDefault<ALevelTileActor>(TileClass), &Measure, Geometry);
 }

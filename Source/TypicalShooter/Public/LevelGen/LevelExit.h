@@ -5,7 +5,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "InteractionComponent.h"
 #include "LevelGen/LevelParams.h"
 #include "LevelGen/LevelReward.h"
@@ -18,7 +18,7 @@ class UTexture2D;
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelExitUsed, const class ALevelExit*);
 
 UCLASS()
-class TYPICALSHOOTER_API ALevelExit : public ALevelTilePrefabActor, public IPlayerInteractive
+class TYPICALSHOOTER_API ALevelExit : public ALevelTileActor, public IPlayerInteractive
 {
 	GENERATED_BODY()
 

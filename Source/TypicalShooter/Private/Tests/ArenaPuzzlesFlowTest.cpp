@@ -29,7 +29,7 @@
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"

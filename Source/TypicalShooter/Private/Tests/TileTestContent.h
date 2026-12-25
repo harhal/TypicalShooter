@@ -9,6 +9,7 @@
 #include "Engine/World.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "StateIndicators/StateIndicatorComponent.h"
 
@@ -61,8 +62,7 @@ namespace TileTestContent
 			? LoadObject<ULevelTileSet>(nullptr, TEXT("/Game/Levels/TileSets/Common/Common/Elevator_Grey/DA_TileSet_Elevator_Grey.DA_TileSet_Elevator_Grey"))
 			: GetDefault<ULevelGenSettings>()->TemplateTileSet.LoadSynchronous();
 		const FLevelTileSetRole* Group = Set ? Set->FindRole(Role) : nullptr;
-		const ULevelTile* Tile = Group && !Group->Entries.IsEmpty() ? Group->Entries[0].Tile.Get() : nullptr;
-		return Tile ? Tile->Prefab.LoadSynchronous() : nullptr;
+		return Group && !Group->Entries.IsEmpty() ? Group->Entries[0].TileClass.LoadSynchronous() : nullptr;
 	}
 
 	/** The tile as the game has it, its grey prefab; SetUp runs before its construction script. */

@@ -24,7 +24,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTileStatesShopOfferTest, "TypicalShooter.TileS
 bool FTileStatesShopOfferTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture Fixture(true);
-	ALevelShopOffer* Offer = Fixture.World->SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetPrefab(ELevelTileRole::ShopOffer), FTransform::Identity);
+	ALevelShopOffer* Offer = Fixture.World->SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetSlotPrefab(ELevelSlotKind::ShopOffer), FTransform::Identity);
 	Offer->SetOffer(GameItems::MakeSoul(), {{EJunkKind::Scrap, 2}});
 	Offer->FinishSpawning(FTransform::Identity);
 	const ULevelStateComponent* States = Offer->GetStates();

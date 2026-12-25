@@ -5,10 +5,12 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelTileTestMake.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileEnvelope.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "LevelGen/LevelExit.h"
+#include "LevelGen/Rooms/LevelDoor.h"
 
 namespace LevelTilesValidationTest
 {
@@ -28,14 +30,6 @@ namespace LevelTilesValidationTest
 	FBox GreyFloor(const FLevelRoomGeometry& Geometry)
 	{
 		return FBox(FVector(-Geometry.TileSize / 2.0, -Circumradius(Geometry), -40.0), FVector(Geometry.TileSize / 2.0, Circumradius(Geometry), 0.0));
-	}
-
-	ULevelTile* MakeTile(const ELevelTileRole Role)
-	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
-		Tile->Prefab = AActor::StaticClass();
-		return Tile;
 	}
 
 	FLevelTileMeasure Measure(const FBox& Bounds, const bool bBlocksPawn = true)
@@ -72,7 +66,7 @@ bool FLevelTilesEnvelopeFacesTest::RunTest(const FString& Parameters)
 	const FLevelRoomGeometry Geometry = MakeGeometry();
 	const double HalfFace = Circumradius(Geometry) / 2.0 + 20.0;
 	const FBox GreyWall(FVector(-20.0, -HalfFace, 0.0), FVector(20.0, HalfFace, Geometry.LayerHeight));
-	for (const ELevelTileRole Role : {ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover})
+	for (const ELevelTileRole Role : {ELevelTileRole::Wall, ELevelTileRole::Door, ELevelTileRole::Cover})
 	{
 		const FBox Envelope = LevelTileEnvelope::Get(Role, Geometry);
 		TestTrue(FString::Printf(TEXT("Role %d holds the grey wall"), static_cast<int32>(Role)), Envelope.IsInside(GreyWall));
@@ -105,7 +99,7 @@ bool FLevelTilesValidateGoodTest::RunTest(const FString& Parameters)
 	using namespace LevelTilesValidationTest;
 	const FLevelRoomGeometry Geometry = MakeGeometry();
 	const FLevelTileMeasure Floor = Measure(GreyFloor(Geometry));
-	const TArray<FLevelTileIssue> Issues = LevelTileValidation::Check(*MakeTile(ELevelTileRole::Floor), &Floor, Geometry);
+	const TArray<FLevelTileIssue> Issues = LevelTileValidation::Check(*LevelTileTest::MakeTile(ELevelTileRole::Floor), &Floor, Geometry);
 	for (const FLevelTileIssue& Issue : Issues)
 	{
 		AddInfo(Issue.Message);
@@ -119,10 +113,7 @@ bool FLevelTilesValidatePrefabTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesValidationTest;
 	const FLevelRoomGeometry Geometry = MakeGeometry();
-	ULevelTile* Tile = MakeTile(ELevelTileRole::Wall);
-	Tile->Prefab.Reset();
-	TestEqual(TEXT("No prefab: an error"), Count(LevelTileValidation::Check(*Tile, nullptr, Geometry), ELevelTileIssueSeverity::Error), 1);
-	Tile->Prefab = AActor::StaticClass();
+	const ALevelTileActor* Tile = LevelTileTest::MakeTile(ELevelTileRole::Wall);
 	TestEqual(TEXT("Prefab not measured: no geometry checks"), LevelTileValidation::Check(*Tile, nullptr, Geometry).Num(), 0);
 	const FLevelTileMeasure Empty = Measure(FBox(ForceInit));
 	TestEqual(TEXT("Prefab without geometry: an error"), Count(LevelTileValidation::Check(*Tile, &Empty, Geometry), ELevelTileIssueSeverity::Error), 1);
@@ -134,10 +125,27 @@ bool FLevelTilesValidateExitTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesValidationTest;
 	const FLevelRoomGeometry Geometry = MakeGeometry();
-	ULevelTile* Tile = MakeTile(ELevelTileRole::Exit);
+	const ALevelTileActor* Tile = LevelTileTest::MakeTile(ELevelTileRole::Exit, ALevelTileTestPiece::StaticClass());
 	TestEqual(TEXT("An exit prefab must be an ALevelExit"), Count(LevelTileValidation::Check(*Tile, nullptr, Geometry), ELevelTileIssueSeverity::Error), 1);
-	Tile->Prefab = ALevelExit::StaticClass();
+	Tile = LevelTileTest::MakeTile(ELevelTileRole::Exit, ALevelExit::StaticClass());
 	TestEqual(TEXT("ALevelExit is a valid exit prefab"), LevelTileValidation::Check(*Tile, nullptr, Geometry).Num(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelTilesValidateDoorTest, "TypicalShooter.LevelTiles.ValidateDoor", LevelTilesValidationTest::Flags)
+bool FLevelTilesValidateDoorTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelTilesValidationTest;
+	const FLevelRoomGeometry Geometry = MakeGeometry();
+	const ALevelTileActor* Tile = LevelTileTest::MakeTile(ELevelTileRole::Door, ALevelDoor::StaticClass());
+	FLevelTileMeasure Leaf = Measure(FBox(FVector(-10.0, -100.0, 0.0), FVector(10.0, 100.0, 300.0)));
+	auto HasFrameError = [&]()
+	{
+		return LevelTileValidation::Check(*Tile, &Leaf, Geometry).ContainsByPredicate([](const FLevelTileIssue& Issue) { return Issue.Message.Contains(TEXT("no frame")); });
+	};
+	TestTrue(TEXT("A leaf without a frame leaves holes in the wall (TileActor R18): an error"), HasFrameError());
+	Leaf.bThemedPartBlocksPawn = true;
+	TestFalse(TEXT("With a frame it is fine"), HasFrameError());
 	return true;
 }
 
@@ -146,14 +154,14 @@ bool FLevelTilesValidateGeometryTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesValidationTest;
 	const FLevelRoomGeometry Geometry = MakeGeometry();
-	const ULevelTile* Floor = MakeTile(ELevelTileRole::Floor);
+	const ALevelTileActor* Floor = LevelTileTest::MakeTile(ELevelTileRole::Floor);
 	const FLevelTileMeasure Huge = Measure(GreyFloor(Geometry).ExpandBy(Geometry.TileSize));
 	TestTrue(TEXT("Out of the envelope: an error"), Count(LevelTileValidation::Check(*Floor, &Huge, Geometry), ELevelTileIssueSeverity::Error) >= 1);
 	const FLevelTileMeasure Raised = Measure(GreyFloor(Geometry).ShiftBy(FVector(0.0, 0.0, 40.0)));
 	TestEqual(TEXT("Floor top above the origin: an error"), Count(LevelTileValidation::Check(*Floor, &Raised, Geometry), ELevelTileIssueSeverity::Error), 1);
 	const FLevelTileMeasure Ghost = Measure(GreyFloor(Geometry), false);
 	TestEqual(TEXT("Floor that does not block pawns: an error"), Count(LevelTileValidation::Check(*Floor, &Ghost, Geometry), ELevelTileIssueSeverity::Error), 1);
-	const ULevelTile* Cover = MakeTile(ELevelTileRole::Cover);
+	const ALevelTileActor* Cover = LevelTileTest::MakeTile(ELevelTileRole::Cover);
 	const FLevelTileMeasure LightCover = Measure(FBox(FVector(0.0, -15.0, 0.0), FVector(Geometry.TileSize / 2.0, 15.0, 2.0)), false);
 	TestEqual(TEXT("A nonblocking cover can be decorative"), LevelTileValidation::Check(*Cover, &LightCover, Geometry).Num(), 0);
 	return true;
@@ -164,13 +172,13 @@ bool FLevelTilesValidateFiltersTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesValidationTest;
 	const FLevelRoomGeometry Geometry = MakeGeometry();
-	ULevelTile* Wall = MakeTile(ELevelTileRole::Wall);
+	const ALevelTileActor* Wall = LevelTileTest::MakeTile(ELevelTileRole::Wall);
 	TestEqual(TEXT("Tile has no layer filter to validate"), LevelTileValidation::Check(*Wall, nullptr, Geometry).Num(), 0);
-	ULevelTile* Chamfer = MakeTile(ELevelTileRole::ChamferCorner);
+	const ALevelTileActor* Chamfer = LevelTileTest::MakeTile(ELevelTileRole::ChamferCorner);
 	TestEqual(TEXT("Height on a chamfer: fine"), LevelTileValidation::Check(*Chamfer, nullptr, Geometry).Num(), 0);
-	ULevelTile* Stripe = MakeTile(ELevelTileRole::Cover);
+	const ALevelTileActor* Stripe = LevelTileTest::MakeTile(ELevelTileRole::Cover);
 	TestEqual(TEXT("Tile has no room-kind filter to validate"), LevelTileValidation::Check(*Stripe, nullptr, Geometry).Num(), 0);
-	ULevelTile* Floor = MakeTile(ELevelTileRole::Floor);
+	const ALevelTileActor* Floor = LevelTileTest::MakeTile(ELevelTileRole::Floor);
 	TestEqual(TEXT("A floor for arenas: fine"), LevelTileValidation::Check(*Floor, nullptr, Geometry).Num(), 0);
 	TestEqual(TEXT("Tile has no selection weight to validate"), LevelTileValidation::Check(*Floor, nullptr, Geometry).Num(), 0);
 	return true;

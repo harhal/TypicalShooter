@@ -7,15 +7,21 @@
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/LevelThemeSettings.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace LevelPieceSpawnerTheme
 {
-	/** The actor's meshes a theme may restyle: all but those keeping their own materials. */
+	/** The actor's meshes a theme may restyle: those of the tile's themed part but the ones keeping their own materials. */
 	TInlineComponentArray<UMeshComponent*> GetThemedMeshes(AActor& Actor)
 	{
 		TInlineComponentArray<UMeshComponent*> Meshes(&Actor);
-		Meshes.RemoveAll([](const UMeshComponent* Mesh) { return Mesh->ComponentHasTag(ULevelThemeSettings::Get().KeepMaterialTag); });
+		const ALevelTileActor* Tile = Cast<ALevelTileActor>(&Actor);
+		const USceneComponent* Part = Tile ? Tile->GetThemedPart() : nullptr;
+		Meshes.RemoveAll([Part](const UMeshComponent* Mesh)
+		{
+			return Mesh->ComponentHasTag(ULevelThemeSettings::Get().KeepMaterialTag) || (Part && !Mesh->IsAttachedTo(Part));
+		});
 		return Meshes;
 	}
 }

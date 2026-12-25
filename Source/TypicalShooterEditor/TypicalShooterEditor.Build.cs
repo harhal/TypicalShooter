@@ -18,6 +18,7 @@ public class TypicalShooterEditor : ModuleRules
 			"EditorFramework",
 			"InputCore",
 			"ToolMenus",
+			"Kismet",
 			"AssetTools",
 			"AssetRegistry",
 			"TypicalShooter",

@@ -6,21 +6,22 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Engine/World.h"
+#include "CoreTestContent.h"
 #include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelRoomGeometry.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
-#include "LevelGen/Tiles/LevelStructureTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
+#include "LevelGen/Tiles/LevelStructureTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "ShootingTestFixture.h"
 
 namespace StructureTilesGreyContentTest
 {
-	bool HasTile(const TCHAR* SetPath, const ULevelTile* Tile)
+	bool HasTile(const TCHAR* SetPath, const ALevelTileActor* Tile)
 	{
 		const ULevelTileSet* Set = LoadObject<ULevelTileSet>(nullptr, SetPath);
 		const FLevelTileSetRole* Role = Set ? Set->FindRole(ELevelTileRole::Structure) : nullptr;
-		return Role && Role->Entries.ContainsByPredicate([Tile](const FLevelTileSetEntry& Entry) { return Entry.Tile == Tile; });
+		return Role && Role->Entries.ContainsByPredicate([Tile](const FLevelTileSetEntry& Entry) { return Entry.LoadTile() == Tile; });
 	}
 }
 
@@ -30,8 +31,9 @@ bool FStructureTilesGreyContentTest::RunTest(const FString& Parameters)
 {
 	using namespace StructureTilesGreyContentTest;
 	using ERole = ELevelTileCellRole;
-	const ULevelCoreTile* Ritual = LoadObject<ULevelCoreTile>(nullptr, TEXT("/Game/Levels/Tiles/Common/Common/Common/DA_Core_Ritual.DA_Core_Ritual"));
-	const ULevelStructureTile* Laser = LoadObject<ULevelStructureTile>(nullptr, TEXT("/Game/Levels/Tiles/Common/Common/Common/DA_Structure_LaserProps.DA_Structure_LaserProps"));
+	const ALevelCoreTileActor* Ritual = Cast<ALevelCoreTileActor>(CoreTestContent::GetPrefab(TEXT("Ritual"))->GetDefaultObject());
+	const UClass* LaserClass = LoadClass<ALevelStructureTileActor>(nullptr, TEXT("/Game/Levels/Prefabs/Common/Common/Common/BP_GreyRoom_Structure_LaserProps.BP_GreyRoom_Structure_LaserProps_C"));
+	const ALevelStructureTileActor* Laser = LaserClass ? GetDefault<ALevelStructureTileActor>(LaserClass) : nullptr;
 	if (!TestNotNull(TEXT("Grey ritual core"), Ritual) || !TestNotNull(TEXT("Grey laser props"), Laser))
 	{
 		return false;
@@ -55,9 +57,9 @@ bool FStructureTilesGreyContentTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The beam's cells are free"), Laser->Cells.ContainsByPredicate([](const FLevelTileCell& Cell) { return Cell.Role == ERole::Free; }));
 
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
-	for (const ULevelTile* Tile : TArray<const ULevelTile*>{Ritual, Laser})
+	for (const ALevelTileActor* Tile : TArray<const ALevelTileActor*>{Ritual, Laser})
 	{
-		const TArray<FLevelTileIssue> Issues = LevelTileValidation::CheckInWorld(*Fixture.World, *Tile, Geometry);
+		const TArray<FLevelTileIssue> Issues = LevelTileValidation::CheckInWorld(*Fixture.World, Tile->GetClass(), Geometry);
 		for (const FLevelTileIssue& Issue : Issues)
 		{
 			AddError(FString::Printf(TEXT("%s: %s"), *Tile->GetName(), *Issue.Message));

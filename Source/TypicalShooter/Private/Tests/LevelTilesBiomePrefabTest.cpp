@@ -6,7 +6,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "LevelBiomeTestFixture.h"
-#include "GameFramework/Actor.h"
 #include "TileTestContent.h"
 #include "LevelGen/Rooms/LevelRoomPiecePrefabs.h"
 
@@ -29,21 +28,21 @@ bool FLevelTilesBiomePrefabTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesBiomePrefabTest;
 	using namespace LevelBiomeTest;
-	const TSoftClassPtr<AActor> Plain(AActor::StaticClass());
-	const TSoftClassPtr<AActor> Grey(TileTestContent::GetPrefab(ELevelTileRole::Floor));
+	const TSoftClassPtr<ALevelTileActor> Plain(ALevelTileTestPiece::StaticClass());
+	const TSoftClassPtr<ALevelTileActor> Grey(TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	ULevelTileSet* Set = NewObject<ULevelTileSet>();
-	Set->AddTile(MakeTile(ELevelTileRole::Floor, Plain));
-	Set->AddTile(MakeTile(ELevelTileRole::Wall, Grey));
-	Set->AddTile(MakeTile(ELevelTileRole::Cover, Plain));
-	Set->AddTile(MakeTile(ELevelTileRole::Cover, Grey));
+	Set->AddTile(ELevelTileRole::Floor, Plain);
+	Set->AddTile(ELevelTileRole::Wall, Grey);
+	Set->AddTile(ELevelTileRole::Cover, Plain);
+	Set->AddTile(ELevelTileRole::Cover, Grey);
 
 	const auto Get = [Set](const FLevelRoomPiece& Piece) { return LevelRoomPiecePrefabs::GetPrefab(Set, Piece, 3).Get(); };
-	TestEqual(TEXT("floor"), Get(MakePiece(ELevelRoomPieceKind::Floor)), AActor::StaticClass());
-	TestEqual(TEXT("room kind does not filter a tile"), Get(MakePiece(ELevelRoomPieceKind::Floor, ELevelRoomKind::BigArena)), AActor::StaticClass());
+	TestEqual(TEXT("floor"), Get(MakePiece(ELevelRoomPieceKind::Floor)), ALevelTileTestPiece::StaticClass());
+	TestEqual(TEXT("room kind does not filter a tile"), Get(MakePiece(ELevelRoomPieceKind::Floor, ELevelRoomKind::BigArena)), ALevelTileTestPiece::StaticClass());
 	TestEqual(TEXT("wall"), Get(MakePiece(ELevelRoomPieceKind::Wall)), TileTestContent::GetPrefab(ELevelTileRole::Floor));
 	// A railing is a wall tile, a grate a floor tile: the prefab turns into them from its context (BiomeSettings T2b).
 	TestEqual(TEXT("a railing takes the wall tile"), Get(MakePiece(ELevelRoomPieceKind::Railing)), TileTestContent::GetPrefab(ELevelTileRole::Floor));
-	TestEqual(TEXT("a grate takes the floor tile"), Get(MakePiece(ELevelRoomPieceKind::Grate)), AActor::StaticClass());
+	TestEqual(TEXT("a grate takes the floor tile"), Get(MakePiece(ELevelRoomPieceKind::Grate)), ALevelTileTestPiece::StaticClass());
 	// Nothing stands in for a missing tile (BiomeSettings R13).
 	TestNull(TEXT("no set: no railing"), LevelRoomPiecePrefabs::GetPrefab(nullptr, MakePiece(ELevelRoomPieceKind::Railing), 3).Get());
 	TestNull(TEXT("no set: no grate"), LevelRoomPiecePrefabs::GetPrefab(nullptr, MakePiece(ELevelRoomPieceKind::Grate), 3).Get());

@@ -19,7 +19,7 @@
 | Компонент | `UInventoryComponent`, `UPowerGridComponent`, `UHealthComponent`, `ULevelStateComponent` | поведение нужно разным акторам | [Component](https://gameprogrammingpatterns.com/component.html) |
 | Наблюдатель | делегаты: `GetLayoutChangedDelegate`, `GetPowerGridChangedDelegate`, `GetDepletedDelegate` | реакция на изменение без опроса в тике | [Observer](https://gameprogrammingpatterns.com/observer.html) |
 | MVP | инвентарь и боевой HUD: интерфейс `*_Model` → `*_Presenter` → Slate | любой новый UI с данными игры | [Passive View](https://martinfowler.com/eaaDev/PassiveScreen.html), [Supervising Controller](https://martinfowler.com/eaaDev/SupervisingPresenter.html) |
-| Объект-тип | `ULootItemTemplate`, `ULootModifier`, `ULevelTile`, `ULevelBiome`, `UItemDefinition` | новые виды добавляет дизайнер, а не программист | [Type Object](https://gameprogrammingpatterns.com/type-object.html) |
+| Объект-тип | `ULootItemTemplate`, `ULootModifier`, `ALevelTileActor` (данные — defaults класса), `ULevelBiome`, `UItemDefinition` | новые виды добавляет дизайнер, а не программист | [Type Object](https://gameprogrammingpatterns.com/type-object.html) |
 | Стратегия | `TInstancedStruct`: `FShotPattern`, `FGrenadeExplosion`, `FReceiverCurse` | сменное поведение выбирается в ассете | [Strategy](https://refactoring.guru/design-patterns/strategy) |
 | Подкласс-песочница | `AEnemyCharacter` и типы врагов: `UpdateAttack`, `CanAttack`, `StopAttack` | у видов разное поведение на общих операциях | [Subclass Sandbox](https://gameprogrammingpatterns.com/subclass-sandbox.html) |
 | Посредник | `UEnemyDirectorSubsystem` и `FEnemyGroupCoordinator` | группа согласует действия, не зная друг о друге | [Mediator](https://refactoring.guru/design-patterns/mediator) |

@@ -60,7 +60,7 @@ namespace LevelTilePreviewPiecePrivate
 		case ELevelTileRole::Floor:
 		case ELevelTileRole::Pillar:
 		case ELevelTileRole::ElevatorCab:
-		case ELevelTileRole::ShopOffer:
+		case ELevelTileRole::Shop:
 			return false;
 		default:
 			return !IsChamferRole(Role);
@@ -84,11 +84,10 @@ FLevelRoomPiece LevelTilePreviewPiece::Make(const ELevelTileRole Role, const ELe
 	case ELevelTileRole::SpawnPoint:
 	case ELevelTileRole::RewardPoint:
 	case ELevelTileRole::ElevatorCab:
-	case ELevelTileRole::ShopOffer:
+	case ELevelTileRole::Shop:
 		Piece.Kind = ELevelRoomPieceKind::Floor; break;
-	case ELevelTileRole::Doorway: Piece.Kind = ELevelRoomPieceKind::Doorway; Piece.Door = 0; break;
 	case ELevelTileRole::Door:
-	case ELevelTileRole::Exit: Piece.Kind = ELevelRoomPieceKind::Doorway; Piece.Door = 0; break;
+	case ELevelTileRole::Exit: Piece.Kind = ELevelRoomPieceKind::Door; Piece.Door = 0; break;
 	case ELevelTileRole::ChamferCorner:
 	case ELevelTileRole::ChamferHalf:
 		Piece.Kind = ELevelRoomPieceKind::Chamfer;

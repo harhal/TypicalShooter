@@ -8,7 +8,7 @@
 #include "RunBuildTestFixture.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelSlots.h"
 #include "ArenaPuzzlesTestSlotCore.h"
@@ -18,10 +18,7 @@ bool FArenaPuzzlesCoreSlotsTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
-	ULevelCoreTile* Core = NewObject<ULevelCoreTile>(Biome);
-	Core->Prefab = AArenaPuzzlesTestSlotCore::StaticClass();
-	Core->bAllowsDoorCells = true;
-	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), Core);
+	LevelBiomeTest::AddToStyle(LevelBiomeTest::GetArenaStyle(*Biome), ELevelTileRole::Core, AArenaPuzzlesTestSlotCore::StaticClass());
 	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;

@@ -16,7 +16,7 @@
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Rooms/LevelShopOffer.h"
 #include "LevelTileTestActors.generated.h"
 
@@ -68,7 +68,7 @@ class ALevelTileTestBareDoor : public ALevelDoor
 
 /** A block on the floor with a reward point on its top and power lamps over it. */
 UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestRewardPodium : public ALevelTilePrefabActor
+class ALevelTileTestRewardPodium : public ALevelTileActor
 {
 	GENERATED_BODY()
 
@@ -77,6 +77,7 @@ public:
 
 	ALevelTileTestRewardPodium()
 	{
+		TileRole = ELevelTileRole::RewardPoint;
 		UStaticMeshComponent* Block = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Block"));
 		Block->SetupAttachment(RootComponent);
 		Block->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
@@ -94,13 +95,14 @@ public:
 
 /** A flat plate without collision with a spawn point on it. */
 UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestSpawnHatch : public ALevelTilePrefabActor
+class ALevelTileTestSpawnHatch : public ALevelTileActor
 {
 	GENERATED_BODY()
 
 public:
 	ALevelTileTestSpawnHatch()
 	{
+		TileRole = ELevelTileRole::SpawnPoint;
 		UStaticMeshComponent* Plate = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Plate"));
 		Plate->SetupAttachment(RootComponent);
 		Plate->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
@@ -110,15 +112,16 @@ public:
 	}
 };
 
-/** A reward point without power lamps. */
+/** A reward point without power lamps and geometry: a tile with errors. */
 UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestBarePodium : public ALevelTilePrefabActor
+class TYPICALSHOOTER_API ALevelTileTestBarePodium : public ALevelTileActor
 {
 	GENERATED_BODY()
 
 public:
 	ALevelTileTestBarePodium()
 	{
+		TileRole = ELevelTileRole::RewardPoint;
 		CreateDefaultSubobject<ULevelRewardPointComponent>(TEXT("RewardPoint"))->SetupAttachment(RootComponent);
 	}
 };

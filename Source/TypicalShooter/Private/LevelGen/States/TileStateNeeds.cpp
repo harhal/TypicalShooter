@@ -5,7 +5,7 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/States/TileStateInfo.h"
 #include "LevelGen/Tiles/LevelSlotKind.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 
 int32 TileStateNeeds::ForDoor(const ELevelDoorState State, const bool bFight)
 {
@@ -27,13 +27,13 @@ int32 TileStateNeeds::ForExit(const bool bBonus)
 	return bBonus ? TileStates::MakeStates({ETileState::Sealed, ETileState::AwaitingPower}) : TileStates::MakeStates({ETileState::Sealed});
 }
 
-int32 TileStateNeeds::ForShopOffer()
+int32 TileStateNeeds::ForSlotObject(const ELevelSlotKind Kind)
 {
-	return TileStates::MakeStates({ETileState::AwaitingPower});
-}
-
-int32 TileStateNeeds::ForSlotObject(const ELevelSlotKind)
-{
+	if (Kind == ELevelSlotKind::ShopOffer)
+	{
+		// Awaits its payment.
+		return TileStates::MakeStates({ETileState::AwaitingPower});
+	}
 	// Triggers await the won fight, a mechanism may await its own power; a fight seals all of them.
 	return TileStates::MakeStates({ETileState::Sealed, ETileState::AwaitingPower});
 }
@@ -46,7 +46,6 @@ TArray<int32> TileStateNeeds::GetAll(const ELevelTileRole Role)
 		return {ForDoor(ELevelDoorState::Arena, true), ForDoor(ELevelDoorState::Mechanism, false), ForDoor(ELevelDoorState::Mechanism, true),
 			ForDoor(ELevelDoorState::Broken, false)};
 	case ELevelTileRole::Exit: return {ForExit(false), ForExit(true)};
-	case ELevelTileRole::ShopOffer: return {ForShopOffer()};
 	default: return {};
 	}
 }

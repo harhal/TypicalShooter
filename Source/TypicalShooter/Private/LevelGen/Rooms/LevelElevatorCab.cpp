@@ -10,7 +10,7 @@ ALevelElevatorCab::ALevelElevatorCab()
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
 	bAlwaysRelevant = true;
-	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	TileRole = ELevelTileRole::ElevatorCab;
 }
 
 void ALevelElevatorCab::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

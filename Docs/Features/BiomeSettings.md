@@ -46,7 +46,7 @@
   после решения боя не начинает (`FollowUp` = нет).
 - R7. Ядро выбирает сам стиль, а не наоборот: `ULevelCoreTile::Styles`, `Weight` и `RoomKinds` удалены. Комната берёт
   ядро только из записей роли `Core` набора тайлов своего стиля (вес = вес записи, шанс — `FLevelCoreChances` по виду
-  комнаты); нет таких записей — без ядра. Точка награды у ядер магазина / наградной комнаты проверяется по биому
+  комнаты); нет таких записей — без ядра. Магазин берёт тайл роли `Shop` (он есть всегда, [TileActor](TileActor.md)). Точка награды у ядер наградной комнаты проверяется по биому
   (`LevelTileValidation::CheckBiome`).
 - R8. Роль, для которой в наборе тайлов стиля нет тайла, — ошибка валидации стиля (`IsDataValid`,
   `-run=ValidateLevelTiles`). В рантайме такой кусок не спавнится, в лог пишется предупреждение.
@@ -91,10 +91,10 @@
 ## Переработка наборов тайлов (согласовано 2026-12-15)
 - `ULevelTileSet` хранит записи выбора, сгруппированные по роли; вес принадлежит записи, вероятность в редакторе
   показывается как вес записи / сумму весов её роли.
-- Роли: `Floor`, `Wall`, `Doorway`, `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`.
+- Роли: `Floor`, `Wall`, `Door` (с рамой, [TileActor](TileActor.md) R15), `Cover`, `Pillar`, `Chamfer`, `Core`, `SpawnPoint`, `RewardPoint`, `Elevator`, `Exit`.
   `Elevator` используется для рамп и лифтовых конструкций. `Exit` — актёр перехода, только в наборе тайлов лифта.
-- `ULevelTile` больше не хранит вес, `RoomKinds` или `Layers`; выбор тайла определяется ролью и весом записи.
-  Ограничения вида комнаты остаются у специализированного `ULevelCoreTile` для подбора ядер.
+- Тайл — класс актёра `ALevelTileActor` ([TileActor](TileActor.md)), веса и фильтров у него нет; выбор тайла определяется группой
+  роли и весом записи.
 - Префаб тайла — специальный актёр с предпросмотром границ. При генерации он получает материал темы, оверрайды стиля,
   параметры соседних тайлов и детерминированный seed с учётом позиции и уровня.
 
@@ -104,15 +104,15 @@
   `TypicalShooter.LevelTiles.SetChance`.
 - [x] T2a. Перенести вес в запись тайлсета, удалить вес и фильтры из `ULevelTile`, обновить подбор и проверки.
 - [x] T2b. Сократить enum до 11 ролей и перенести поведение старых ролей в актёр тайла/контекст размещения
-  (2026-12-15: вариант места `ELevelTileVariant` в `FLevelTilePrefabContext` — `Overlook` для стены над обрывом, `Grate`
+  (2026-12-15: вариант места `ELevelTileVariant` в `FLevelTileContext` — `Overlook` для стены над обрывом, `Grate`
   для пола-решётки; серые стена / пол перестраиваются сами (`HandleTileContext`), арт-кит только в `Default`; подбор
   только по роли; `ALevelRailing` / `ALevelGrate` и `DA_Tile_Grate` удалены, редиректы классов на серые стену / пол —
   тесты: `TypicalShooter.LevelTiles.PrefabVariants`, `BiomePrefab`, `LevelRooms.Build.Vertical`, `Grate.Collision`). Генерация Decor/CornerDecor удалена;
   puzzle-slot сбор ищет слоты на любом размещённом тайле, укрытии и ядре. Стеновые ниши и отдельные нишевые пропсы удалены.
-- [x] T3. Специальный актёр префаба тайла (`ALevelTilePrefabActor`) и редакторский предпросмотр границ (`BoundsPreview`,
-  `PreviewBoundsExtent`) — тест: `TypicalShooter.LevelTiles.PrefabContext`.
-- [x] T4. Контекст генерации тайла (`FLevelTilePrefabContext`): тема, оверрайды, соседи и seed от уровня/позиции,
-  `OnTileContextApplied` / `HandleTileContext` — тест: `TypicalShooter.LevelTiles.PrefabContext`.
+- [x] T3. Специальный актёр префаба тайла (`ALevelTileActor`) и редакторский предпросмотр границ (коробка; с 2026-12-24 — линии,
+  [TileActor](TileActor.md)) — тест: `TypicalShooter.LevelTiles.TileContext`.
+- [x] T4. Контекст генерации тайла (`FLevelTileContext`): тема, оверрайды, соседи и seed от уровня/позиции,
+  `OnTileContextApplied` / `HandleTileContext` — тест: `TypicalShooter.LevelTiles.TileContext`.
 - [x] T5. Роль `Exit` в лифтовых наборах: сборщик ставит выход из набора стиля лифта; у трущоб
   свой набор лифта с `DA_Tile_Exit`; `LevelTileValidation::CheckBiome` предупреждает о лифте без `Exit` и о `Exit` в других
   стилях — тесты: `TypicalShooter.LevelTiles.ExitTileBuilt`, `BiomeExitTiles`, `Run.SlumsFirstLevel`.
@@ -135,11 +135,11 @@ graph LR
   Biome --> Reward[ULevelRoomStyle]
   Biome -->|weighted| Arena[ULevelArenaStyle]
   Corr & Elev & Shop & Reward & Arena -.is a.-> Room[ULevelRoomStyle]
-  Room --> TileSet[ULevelTileSet] --> Tile[ULevelTile]
-  TileSet --> Core[ULevelCoreTile]
+  Room --> TileSet[ULevelTileSet] --> Tile[ALevelTileActor subclass]
+  TileSet --> Core[ALevelCoreTileActor subclass]
   Room --> Enc[ULevelEncounter]
   Theme --> Door[ALevelDoor subclass]
-  Tile -->|prefab with| Lamp[ULevelLampComponent]
+  Tile -->|with| Lamp[ULevelLampComponent]
   Settings[ULevelGenSettings] -.defaults.-> Biome
 ```
 
@@ -280,7 +280,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   Механизм и актор пазла → `ULevelGenSettings` — тест: `TypicalShooter.LevelRooms.StyleClasses`
 - [x] 12. Новый `Rooms` биома (R5), удалить запасные префабы, `ArenaWavePool`, тайлсет биома; валидация ролей (R8) — тесты:
   `TypicalShooter.LevelTiles.StyleRoles`, `TypicalShooter.LevelRooms.BiomeStyles`. `LevelTileValidation::CheckStyle`:
-  ошибка без набора и без годного тайла пола / стены / проёма / скоса / лифта (у арен ещё укрытия), в `IsDataValid` стиля
+  ошибка без набора и без годного тайла пола / стены / двери / скоса / лифта (у арен ещё укрытия), в `IsDataValid` стиля
   и `-run=ValidateLevelTiles`; в уровне такой кусок не ставится, `FLevelPieceSpawner` пишет предупреждение раз на роль.
   Роль `Exit` получила свои рамки (клетка от пола до слоя, тест `TypicalShooter.LevelTiles.ExitEnvelope`). Из Content
   удалены старые наборы `DA_TileSet_Arena*` / `DA_TileSet_ElevatorStyle_Grey` и тайлы, на которые ничего не ссылается
@@ -341,7 +341,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   поток `Hash(сид, "LevelRoomArenaStyles")`), остальным — фиксированный стиль вида (коридор, лифт: вход / выходы /
   бонусные, магазин, наградная комната). Тайл куска — из набора стиля его блока (`GetPieceStyle`: стена между ареной и
   другим блоком — у арены, стены воздуха высокой арены — у неё), `LevelTiles::Pick` по роли и весам, сид = сид уровня + индекс куска.
-- **Вид**: `FLevelPieceSpawner` ставит префаб, передаёт ему контекст (`FLevelTilePrefabContext`: роль, вариант места,
+- **Вид**: `FLevelPieceSpawner` ставит префаб, передаёт ему контекст (`FLevelTileContext`: роль, вариант места,
   соседи, сид), затем материал — оверрайд роли из стиля, иначе `ULevelTheme::ThemeMaterial`, и цвета темы в `Theme.*`
   (`ApplyLook`); лампы тайлов (`ULevelLampComponent`) получают точечный свет своего вида из `ULevelTheme::Lamps`
   (`LevelPieceSpawnerLamps.cpp`). `LightTint` — тон направленного света, `Sky` — материал небесной сферы вокруг уровня
@@ -431,4 +431,4 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `FLevelThemeColors`, `ULevelTheme`, `FLevelSkySettings`) получают одно имя.
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-24_

@@ -3,20 +3,19 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
 #include "LevelBiomeTestFixture.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "PuzzleSlotsTestDecor.generated.h"
 
 UCLASS(NotBlueprintable, HideDropdown)
-class APuzzleSlotsTestDecor : public AActor
+class APuzzleSlotsTestDecor : public ALevelTileActor
 {
 	GENERATED_BODY()
 
 public:
 	APuzzleSlotsTestDecor()
 	{
-		RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 		Slot = CreateDefaultSubobject<ULevelSlotComponent>(TEXT("Slot"));
 		Slot->SetupAttachment(RootComponent);
 		Slot->SetRelativeLocation(FVector(-30.0, 0.0, 80.0));
@@ -41,7 +40,7 @@ namespace PuzzleSlotsTestDecor
 	inline ULevelArenaStyle* AddSlotDecor(ULevelBiome& Biome, ULevelArenaStyle* Style = nullptr)
 	{
 		const ULevelArenaStyle* Old = Biome.Rooms.SmallArenaStyles.IsEmpty() ? nullptr : Biome.Rooms.SmallArenaStyles[0].Style.Get();
-		const TSoftClassPtr<AActor> SlotTile(APuzzleSlotsTestDecor::StaticClass());
+		const TSoftClassPtr<ALevelTileActor> SlotTile(APuzzleSlotsTestDecor::StaticClass());
 		const ULevelTileSet* Set = LevelBiomeTest::MakeSet({}, {LevelBiomeTest::MakeTile(ELevelTileRole::Floor, SlotTile)});
 		if (!Style)
 		{

@@ -5,21 +5,22 @@
 
 #include "CoreMinimal.h"
 #include "LevelTileEditor/LevelTileEditorToolkit.h"
+#include "Templates/SubclassOf.h"
 
 class SLevelTileSetList;
-class ULevelTile;
+class ALevelTileActor;
 class ULevelTileSet;
 
 class TYPICALSHOOTEREDITOR_API FLevelTileSetAssetEditor : public FLevelTileEditorToolkit
 {
 public:
 	ULevelTileSet* GetSet() const;
-	/** The set's tiles by role (stable), without empty entries. */
-	TArray<const ULevelTile*> GetListedTiles() const;
-	const ULevelTile* GetSelectedTile() const { return Selected.Get(); }
+	/** The set's tiles by role (stable), without empty entries; loads their classes. */
+	TArray<TSubclassOf<ALevelTileActor>> GetListedTiles() const;
+	TSubclassOf<ALevelTileActor> GetSelectedTile() const;
 
-	/** Shows Tile (one of the set's). */
-	void SelectTile(const ULevelTile* Tile);
+	/** Shows a tile (one of the set's). */
+	void SelectTile(const TSubclassOf<ALevelTileActor>& TileClass);
 	/** Shows the next tile of the chosen one's role. */
 	void NextVariant();
 
@@ -35,5 +36,5 @@ protected:
 
 private:
 	TSharedPtr<SLevelTileSetList> List;
-	TWeakObjectPtr<const ULevelTile> Selected;
+	TWeakObjectPtr<UClass> Selected;
 };

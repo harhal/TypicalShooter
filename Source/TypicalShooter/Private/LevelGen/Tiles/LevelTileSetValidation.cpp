@@ -14,7 +14,8 @@
 
 #include "LevelGen/States/LevelPowerLampsComponent.h"
 #include "LevelGen/States/TileStateNeeds.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelSlots.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Tiles/LevelTileComponents.h"
 #include "LevelGen/Tiles/LevelTilePoints.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -25,7 +26,7 @@
 namespace LevelTileSetValidationPrivate
 {
 	/** The roles every room is built of; what only arenas need is checked per style (CheckStyle). */
-	const ELevelTileRole RequiredRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway,
+	const ELevelTileRole RequiredRoles[] = {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Door,
 		ELevelTileRole::ChamferCorner, ELevelTileRole::ChamferHalf};
 
 	FString GetRoleName(const ELevelTileRole Role)
@@ -35,8 +36,8 @@ namespace LevelTileSetValidationPrivate
 
 	bool HasGeneralTile(const ULevelTileSet& Set, const ELevelTileRole Role)
 	{
-		const FLevelTileSetRole* Group = Set.Roles.FindByPredicate([Role](const FLevelTileSetRole& Candidate) { return Candidate.Role == Role; });
-		return Group && Group->Entries.ContainsByPredicate([](const FLevelTileSetEntry& Entry) { return Entry.Tile && Entry.Weight > 0.f; });
+		const FLevelTileSetRole* Group = Set.FindRole(Role);
+		return Group && Group->Entries.ContainsByPredicate([](const FLevelTileSetEntry& Entry) { return Entry.IsUsable(); });
 	}
 
 	/** A need of Role's places no tile of Set meets is an error (TileStates R13); a set without any tile of it is reported elsewhere. */
@@ -51,7 +52,7 @@ namespace LevelTileSetValidationPrivate
 			FLevelTileQuery Query;
 			Query.Role = Role;
 			Query.States = States;
-			if (!LevelTiles::Pick(Set, Query, 0))
+			if (LevelTiles::Pick(Set, Query, 0).IsNull())
 			{
 				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no %s tile in %s supports the states %s; its places stay empty."),
 					*Where, *GetRoleName(Role), *Set.GetName(), *TileStateNeeds::Describe(States))});
@@ -67,12 +68,76 @@ namespace LevelTileSetValidationPrivate
 			const FLevelTileSetRole* Group = Style.TileSet->FindRole(Role);
 			for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
 			{
-				const UClass* Prefab = Entry.Tile ? Entry.Tile->Prefab.LoadSynchronous() : nullptr;
+				const UClass* Prefab = Entry.TileClass.LoadSynchronous();
 				if (Prefab && !LevelTilePoints::Collect(Prefab).Rewards.IsEmpty() && LevelTileComponents::CollectTransforms<ULevelPowerLampsComponent>(Prefab).IsEmpty())
 				{
 					Issues.Add({ELevelTileIssueSeverity::Warning, PROBLEM_TEXT(TEXT("%s: %s has a reward point but no power lamps; the progress of its puzzle is not shown."),
-						*Style.GetName(), *Entry.Tile->GetName())});
+						*Style.GetName(), *Prefab->GetName())});
 				}
+			}
+		}
+	}
+
+	/** Entries of Group: their count without a tile goes to Empty; no weight, no such class, a tile of another role (TileActor R4). */
+	void CheckEntries(const FLevelTileSetRole& Group, int32& Empty, TArray<FLevelTileIssue>& Issues)
+	{
+		for (const FLevelTileSetEntry& Entry : Group.Entries)
+		{
+			if (Entry.TileClass.IsNull())
+			{
+				++Empty;
+				continue;
+			}
+			const FString Name = Entry.TileClass.GetAssetName();
+			if (Entry.Weight <= 0.f)
+			{
+				Issues.Add({ELevelTileIssueSeverity::Warning, PROBLEM_TEXT(TEXT("%s has weight 0 and is never picked."), *Name)});
+			}
+			const ALevelTileActor* Tile = Entry.LoadTile();
+			if (!Tile)
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s does not load."), *Entry.TileClass.ToString())});
+			}
+			else if (Tile->TileRole != Group.Role)
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s is a %s tile, it does not belong in the group of %s."),
+					*Name, *GetRoleName(Tile->TileRole), *GetRoleName(Group.Role))});
+			}
+		}
+	}
+
+	/** Reward rooms hang off arenas and corridors: both host puzzles and mechanisms; offers stand in shops only. */
+	void CheckSlotObjects(const ULevelRoomStyle& Style, TArray<FLevelTileIssue>& Issues)
+	{
+		for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
+		{
+			const bool bUsed = Kind == ELevelSlotKind::ShopOffer ? Style.IsA<ULevelShopStyle>() : Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>();
+			const int32 States = TileStateNeeds::ForSlotObject(Kind);
+			if (bUsed && LevelSlotObjects::HasObject(*Style.TileSet, Kind) && !LevelSlotObjects::HasObject(*Style.TileSet, Kind, States))
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no %s slot object in %s supports the states %s; its slots stay empty."),
+					*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName(), *TileStateNeeds::Describe(States))});
+			}
+			if (bUsed && !LevelSlotObjects::HasObject(*Style.TileSet, Kind))
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no usable %s slot object in %s; its slots stay empty."),
+					*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName())});
+			}
+		}
+	}
+
+	/** Every shop tile has a slot for each of the goods (TileActor R14). */
+	void CheckShopTiles(const ULevelShopStyle& Shop, TArray<FLevelTileIssue>& Issues)
+	{
+		const FLevelTileSetRole* Group = Shop.TileSet->FindRole(ELevelTileRole::Shop);
+		for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
+		{
+			const UClass* Tile = Entry.TileClass.LoadSynchronous();
+			const int32 Slots = Tile ? LevelSlots::Collect(Tile).FilterByPredicate([](const FLevelTileSlot& Slot) { return Slot.Accepts(ELevelSlotKind::ShopOffer); }).Num() : 0;
+			if (Tile && Slots < Shop.GetOfferCount())
+			{
+				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: %s has %d ShopOffer slots for %d goods; the rest is not sold."),
+					*Shop.GetName(), *Tile->GetName(), Slots, Shop.GetOfferCount())});
 			}
 		}
 	}
@@ -95,14 +160,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckSet(const ULevelTileSet& Set)
 	int32 Empty = 0;
 	for (const FLevelTileSetRole& Role : Set.Roles)
 	{
-		Empty += Role.Entries.FilterByPredicate([](const FLevelTileSetEntry& Entry) { return !Entry.Tile; }).Num();
-		for (const FLevelTileSetEntry& Entry : Role.Entries)
-		{
-			if (Entry.Tile && Entry.Weight <= 0.f)
-			{
-				Issues.Add({ELevelTileIssueSeverity::Warning, PROBLEM_TEXT(TEXT("%s has weight 0 and is never picked."), *Entry.Tile->GetName())});
-			}
-		}
+		CheckEntries(Role, Empty, Issues);
 	}
 	for (const FLevelSlotObjectEntry& Entry : Set.SlotObjects)
 	{
@@ -139,40 +197,25 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 	{
 		return {{ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s has no tile set: its rooms cannot be built."), *Style.GetName())}};
 	}
-	TArray<ELevelTileRole> Roles = {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::ChamferCorner,
-		ELevelTileRole::ChamferHalf, ELevelTileRole::Elevator, ELevelTileRole::Door};
+	TArray<ELevelTileRole> Roles = {ELevelTileRole::Floor, ELevelTileRole::Wall, ELevelTileRole::Door, ELevelTileRole::ChamferCorner,
+		ELevelTileRole::ChamferHalf, ELevelTileRole::Elevator};
 	if (Style.IsA<ULevelElevatorStyle>())
 	{
 		Roles.Add(ELevelTileRole::ElevatorCab);
 	}
-	// Reward rooms hang off arenas and corridors: both host puzzles and mechanisms.
 	TArray<FLevelTileIssue> Issues;
-	for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
+	CheckSlotObjects(Style, Issues);
+	if (const ULevelShopStyle* Shop = Cast<ULevelShopStyle>(&Style))
 	{
-		const bool bUsed = Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>();
-		const int32 States = TileStateNeeds::ForSlotObject(Kind);
-		if (bUsed && LevelSlotObjects::HasObject(*Style.TileSet, Kind) && !LevelSlotObjects::HasObject(*Style.TileSet, Kind, States))
-		{
-			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no %s slot object in %s supports the states %s; its slots stay empty."),
-				*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName(), *TileStateNeeds::Describe(States))});
-		}
-		if (bUsed && !LevelSlotObjects::HasObject(*Style.TileSet, Kind))
-		{
-			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no usable %s slot object in %s; its slots stay empty."),
-				*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName())});
-		}
+		Roles.Add(ELevelTileRole::Shop);
+		CheckShopTiles(*Shop, Issues);
 	}
 	if (Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>())
 	{
 		// Only their doors are sealed, powered or broken.
 		CheckTileStates(Style.GetName(), *Style.TileSet, ELevelTileRole::Door, Issues);
 	}
-	if (Style.IsA<ULevelShopStyle>())
-	{
-		CheckTileStates(Style.GetName(), *Style.TileSet, ELevelTileRole::ShopOffer, Issues);
-		Roles.Add(ELevelTileRole::ShopOffer);
-	}
-	else if (!Style.IsA<ULevelCorridorStyle>() && !Style.IsA<ULevelElevatorStyle>())
+	if (!Style.IsA<ULevelCorridorStyle>() && !Style.IsA<ULevelElevatorStyle>() && !Style.IsA<ULevelShopStyle>())
 	{
 		// Arenas and reward rooms: rewards are given out at reward points (R17); a bonus elevator's by its exit.
 		Roles.Add(ELevelTileRole::RewardPoint);
@@ -264,12 +307,10 @@ EDataValidationResult ULevelTheme::IsDataValid(FDataValidationContext& Context) 
 TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome)
 {
 	TArray<FLevelTileIssue> Issues;
-	for (const ULevelRoomStyle* Style : {static_cast<const ULevelRoomStyle*>(Biome.Rooms.ShopStyle.Get()), Biome.Rooms.RewardRoomStyle.Get()})
+	const ULevelRoomStyle* RewardRoom = Biome.Rooms.RewardRoomStyle.Get();
+	if (RewardRoom && RewardRoom->TileSet)
 	{
-		if (Style && Style->TileSet)
-		{
-			Issues.Append(LevelCoreValidation::CheckRewardCores(*Style->TileSet));
-		}
+		Issues.Append(LevelCoreValidation::CheckRewardCores(*RewardRoom->TileSet));
 	}
 	// Exits are tiles of the elevator style only (BiomeSettings T5), and the only way out of a level.
 	const ULevelRoomStyle* Elevator = Biome.Rooms.ElevatorStyle.Get();

@@ -4,7 +4,7 @@
 
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 
 FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry& Geometry)
 {
@@ -33,7 +33,7 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 		const double HalfLength = LevelCorridorOutline::GetLength(Kind) * Circumradius / 2.0 + Settings.ChamferEndSpare;
 		return FBox(FVector(-WallHalfThickness, -HalfLength, -Spare), FVector(WallHalfThickness, HalfLength, Layer + Spare));
 	}
-	case ELevelTileRole::ShopOffer:
+	case ELevelTileRole::Shop:
 	case ELevelTileRole::SpawnPoint:
 	case ELevelTileRole::RewardPoint:
 		// On the cell's floor, up to a layer.
@@ -49,12 +49,12 @@ FBox LevelTileEnvelope::Get(const ELevelTileRole Role, const FLevelRoomGeometry&
 		return FBox(FVector(-Half, -Half, -Spare), FVector(Half, Half, Layer * 2.0 + Spare));
 	}
 	default:
-		// Wall, doorway, door: on the face.
+		// Wall, door: on the face.
 		return FBox(FVector(-WallHalfThickness, -HalfFace, -Spare), FVector(WallHalfThickness, HalfFace, Layer + Spare));
 	}
 }
 
-FBox LevelTileEnvelope::GetCore(const ULevelCoreTile& Core, const FLevelRoomGeometry& Geometry)
+FBox LevelTileEnvelope::GetCore(const ALevelCoreTileActor& Core, const FLevelRoomGeometry& Geometry)
 {
 	FLevelRoomGeometry AtOrigin = Geometry;
 	AtOrigin.Origin = FVector::ZeroVector;
@@ -70,8 +70,8 @@ FBox LevelTileEnvelope::GetCore(const ULevelCoreTile& Core, const FLevelRoomGeom
 	return Box;
 }
 
-FBox LevelTileEnvelope::GetFor(const ULevelTile& Tile, const FLevelRoomGeometry& Geometry)
+FBox LevelTileEnvelope::GetFor(const ALevelTileActor& Tile, const FLevelRoomGeometry& Geometry)
 {
-	const ULevelCoreTile* Core = Cast<ULevelCoreTile>(&Tile);
-	return Core ? GetCore(*Core, Geometry) : Get(Tile.Role, Geometry);
+	const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(&Tile);
+	return Core ? GetCore(*Core, Geometry) : Get(Tile.TileRole, Geometry);
 }

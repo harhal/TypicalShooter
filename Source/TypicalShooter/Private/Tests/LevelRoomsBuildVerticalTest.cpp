@@ -14,7 +14,7 @@
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelCorridorOutline.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomPieces.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -27,7 +27,7 @@ namespace LevelRoomsBuildVerticalTest
 		return Pieces.FilterByPredicate([&](const FLevelRoomPiece& Piece)
 		{
 			const bool bFace = Piece.Kind == ELevelRoomPieceKind::Wall || Piece.Kind == ELevelRoomPieceKind::Railing
-				|| Piece.Kind == ELevelRoomPieceKind::Doorway;
+				|| Piece.Kind == ELevelRoomPieceKind::Door;
 			return bFace && ((Piece.Cell == Cell && Piece.Dir == Dir) || (Piece.Cell == Other && Piece.Dir == LevelCells::Opposite(Dir)));
 		}).Num();
 	}
@@ -82,7 +82,7 @@ namespace LevelRoomsBuildVerticalTest
 	ULevelBiome* MakeBiome()
 	{
 		// Grey walls: a wall tile turns into a railing over an overlook (BiomeSettings T2b).
-		ULevelBiome* Biome = LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, TSoftClassPtr<AActor>(TileTestContent::GetPrefab(ELevelTileRole::Wall))}}));
+		ULevelBiome* Biome = LevelBiomeTest::MakeBiome(LevelBiomeTest::MakeSet({{ELevelTileRole::Wall, TSoftClassPtr<ALevelTileActor>(TileTestContent::GetPrefab(ELevelTileRole::Wall))}}));
 		// Tall arenas from the style (BiomeSettings R10a).
 		LevelBiomeTest::GetArenaStyle(*Biome).Height = ELevelRoomHeight::Tall;
 		return Biome;
@@ -127,7 +127,7 @@ bool FLevelRoomsBuildVerticalTest::RunTest(const FString& Parameters)
 	int32 Railings = 0;
 	for (const AActor* Piece : Builder->GetPieces())
 	{
-		const ALevelTilePrefabActor* Tile = Cast<ALevelTilePrefabActor>(Piece);
+		const ALevelTileActor* Tile = Cast<ALevelTileActor>(Piece);
 		Railings += IsValid(Tile) && Tile->GetTileContext().Variant == ELevelTileVariant::Overlook ? 1 : 0;
 	}
 	TestTrue(TEXT("The level has overlooks"), Builder->GetLayout().Overlooks.Num() > 0);

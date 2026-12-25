@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: room cores (LevelGenerationRules B2, B5) — the Core entries of each room style's tile set, placed by
+// ALevelRoomsBuilder: room cores (LevelGenerationRules B2, B5) — the Core (a shop's Shop) entries of each room style's tile set, placed by
 // the level seed on every machine after the styles are picked, spawned with the pieces; their cells are taken (TileOccupancy).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -9,7 +9,7 @@
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelPieceSpawner.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
@@ -30,14 +30,14 @@ TArray<const ULevelTileSet*> ALevelRoomsBuilder::GetBlockTileSets() const
 
 void ALevelRoomsBuilder::PlaceCores()
 {
-	TArray<const ULevelCoreTile*> Found;
+	TArray<const ALevelCoreTileActor*> Found;
 	const TArray<TArray<FLevelCoreCandidate>> Candidates = LevelRoomCores::GatherCandidates(Layout, GetBlockTileSets(), Found);
-	Cores = TArray<TObjectPtr<const ULevelCoreTile>>(Found);
+	Cores = TArray<TObjectPtr<const ALevelCoreTileActor>>(Found);
 	const int32 CoreSeed = LevelSeeds::Salt(Layout.Seed, ELevelSeedStream::LevelRoomCores);
 	CorePlacements = LevelRoomCores::Place(Layout, Found, Candidates, Rooms.Cores, CoreSeed);
 	for (const FLevelCorePlacement& Placement : CorePlacements)
 	{
-		Occupancy.Claim(Placement.GetTakenCells(), ELevelTileRole::Core);
+		Occupancy.Claim(Placement.GetTakenCells(), LevelRoomCores::GetTileRole(Layout.Blocks[Placement.Block].Kind));
 		Occupancy.MarkBlocked(Placement.GetBlockingCells(), false);
 		Occupancy.MarkBlocked(Placement.GetCellsOf([](const ELevelTileCellRole CellRole) { return CellRole == ELevelTileCellRole::Cover; }), true);
 	}
@@ -53,8 +53,8 @@ void ALevelRoomsBuilder::SpawnCores()
 {
 	for (const FLevelCorePlacement& Placement : CorePlacements)
 	{
-		const ULevelCoreTile* Core = Cores[Placement.Core];
-		if (AActor* Actor = SpawnPiece(Core->Prefab, GetCoreTransform(Placement)))
+		const ALevelCoreTileActor* Core = Cores[Placement.Core];
+		if (AActor* Actor = SpawnPiece(Core->GetClass(), GetCoreTransform(Placement)))
 		{
 			AddSpawnPoints(Placement.Block, *Actor);
 			TInlineComponentArray<ULevelRewardPointComponent*> Points(Actor);

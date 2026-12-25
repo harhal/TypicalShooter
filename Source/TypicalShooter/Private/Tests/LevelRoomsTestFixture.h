@@ -96,13 +96,13 @@ namespace LevelRoomsTest
 		return true;
 	}
 
-	/** Prefabs the builder puts for Pieces: one each, a stack of Layers for a chamfer (ChamferKinds R4). */
+	/** Static prefabs the builder puts for Pieces: one each, a stack of Layers for a chamfer (ChamferKinds R4), none for a door (its own actor). */
 	inline int32 CountPrefabs(const TArray<FLevelRoomPiece>& Pieces)
 	{
 		int32 Count = 0;
 		for (const FLevelRoomPiece& Piece : Pieces)
 		{
-			Count += Piece.Kind == ELevelRoomPieceKind::Chamfer ? Piece.Layers : 1;
+			Count += Piece.Kind == ELevelRoomPieceKind::Chamfer ? Piece.Layers : Piece.Kind == ELevelRoomPieceKind::Door ? 0 : 1;
 		}
 		return Count;
 	}

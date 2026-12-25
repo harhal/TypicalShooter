@@ -14,8 +14,8 @@
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleFit.h"
 #include "LevelGen/Rooms/Puzzles/PuzzleSlotPlan.h"
-#include "LevelGen/Tiles/LevelCoreTile.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 
@@ -136,7 +136,8 @@ TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Bl
 		const int32 PieceBlock = Layout.GetBlockAt(Piece.Cell);
 		// Over stairs a chamfer is two layers high or has no floor before it: nothing stands in its slots.
 		const bool bOnStairs = Piece.Kind == ELevelRoomPieceKind::Chamfer && Layout.IsStairCell(Piece.Cell);
-		if (PieceBlock != Block || bOnStairs || !InTier(Piece.Cell))
+		// A door's slots are for its own mechanism.
+		if (PieceBlock != Block || bOnStairs || Piece.Kind == ELevelRoomPieceKind::Door || !InTier(Piece.Cell))
 		{
 			continue;
 		}
@@ -163,7 +164,7 @@ TArray<FPuzzleSlotCarrier> ALevelRoomsBuilder::GatherSlotCarriers(const int32 Bl
 		{
 			continue;
 		}
-		const TArray<FLevelTileSlot> Slots = GetSlots(Cores[Placement.Core]->Prefab);
+		const TArray<FLevelTileSlot> Slots = LevelSlots::Collect(Cores[Placement.Core]->GetClass());
 		for (const FLevelCoreSlotCell& Group : LevelCoreSlots::GroupByCell(Slots, Placement.Anchor, Placement.Rotation, Geometry))
 		{
 			if (InTier(Group.Cell))

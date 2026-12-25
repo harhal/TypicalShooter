@@ -30,7 +30,7 @@ namespace LevelRoomStylesImpl
 		case ELevelTileRole::Floor:
 		case ELevelTileRole::Elevator:
 		case ELevelTileRole::Wall:
-		case ELevelTileRole::Doorway:
+		case ELevelTileRole::Door:
 		case ELevelTileRole::ChamferCorner:
 		case ELevelTileRole::ChamferHalf:
 			return true;

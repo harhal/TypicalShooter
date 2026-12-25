@@ -6,10 +6,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CoreMinimal.h"
-#include "Engine/StaticMeshActor.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelParamsTestDefaults.h"
 #include "LevelTileTestActors.h"
+#include "LevelTileTestPieces.h"
 #include "TileTestContent.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
@@ -24,48 +24,54 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelSlotObject.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
 
 namespace LevelBiomeTest
 {
-	inline ULevelTile* MakeTile(const ELevelTileRole Role, const TSoftClassPtr<AActor>& Prefab, const float Weight = 1.f,
-		const TArray<ELevelRoomKind>& Kinds = {})
+	/** A tile for a group of a set. */
+	struct FTile
 	{
-		ULevelTile* Tile = NewObject<ULevelTile>();
-		Tile->Role = Role;
-		Tile->Prefab = Prefab;
-		(void)Weight;
-		(void)Kinds;
-		return Tile;
+		ELevelTileRole Role = ELevelTileRole::Floor;
+		TSoftClassPtr<ALevelTileActor> Class;
+		float Weight = 1.f;
+	};
+
+	inline FTile MakeTile(const ELevelTileRole Role, const TSoftClassPtr<ALevelTileActor>& Class, const float Weight = 1.f)
+	{
+		return {Role, Class, Weight};
 	}
 
 	/** The roles every room is built of. */
 	inline TArray<ELevelTileRole> GetBaseRoles()
 	{
-		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Doorway, ELevelTileRole::Cover,
+		return {ELevelTileRole::Floor, ELevelTileRole::Elevator, ELevelTileRole::Wall, ELevelTileRole::Cover,
 			ELevelTileRole::Pillar, ELevelTileRole::ChamferCorner, ELevelTileRole::ChamferHalf, ELevelTileRole::SpawnPoint, ELevelTileRole::Door,
-			ELevelTileRole::ElevatorCab, ELevelTileRole::ShopOffer, ELevelTileRole::RewardPoint};
+			ELevelTileRole::ElevatorCab, ELevelTileRole::RewardPoint, ELevelTileRole::Shop};
 	}
 
-	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a static mesh actor. */
-	inline TSoftClassPtr<AActor> GetPlainPrefab(const ELevelTileRole Role)
+	/** The plain prefab of a role: the roles whose actor does something have theirs, the rest is a plain piece. */
+	inline TSoftClassPtr<ALevelTileActor> GetPlainPrefab(const ELevelTileRole Role)
 	{
 		if (Role == ELevelTileRole::SpawnPoint)
 		{
-			return TSoftClassPtr<AActor>(ALevelTileTestSpawnHatch::StaticClass());
+			return TSoftClassPtr<ALevelTileActor>(ALevelTileTestSpawnHatch::StaticClass());
 		}
 		if (Role == ELevelTileRole::RewardPoint)
 		{
-			return TSoftClassPtr<AActor>(ALevelTileTestRewardPodium::StaticClass());
+			return TSoftClassPtr<ALevelTileActor>(ALevelTileTestRewardPodium::StaticClass());
 		}
-		if (LevelTiles::GetPrefabClass(Role) == ALevelTilePrefabActor::StaticClass())
+		if (Role == ELevelTileRole::Shop)
 		{
-			return TSoftClassPtr<AActor>(AStaticMeshActor::StaticClass());
+			return TSoftClassPtr<ALevelTileActor>(ALevelTileTestShop::StaticClass());
+		}
+		if (LevelTiles::GetPrefabClass(Role) == ALevelTileActor::StaticClass())
+		{
+			return TSoftClassPtr<ALevelTileActor>(ALevelTileTestPiece::StaticClass());
 		}
 		// The look and behaviour of a door, a cover, an offer... are its blueprint's.
-		return TSoftClassPtr<AActor>(TileTestContent::GetPrefab(Role));
+		return TSoftClassPtr<ALevelTileActor>(TileTestContent::GetPrefab(Role));
 	}
 
 	inline ULevelSlotObject* MakeSlotObject(const ELevelSlotKind Kind, UClass* Prefab = nullptr)
@@ -86,17 +92,17 @@ namespace LevelBiomeTest
 	}
 
 	/** A tile per base role (the role's plain prefab unless Prefabs gives one), then Extra. */
-	inline ULevelTileSet* MakeSet(const TMap<ELevelTileRole, TSoftClassPtr<AActor>>& Prefabs = {}, const TArray<const ULevelTile*>& Extra = {})
+	inline ULevelTileSet* MakeSet(const TMap<ELevelTileRole, TSoftClassPtr<ALevelTileActor>>& Prefabs = {}, const TArray<FTile>& Extra = {})
 	{
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		for (const ELevelTileRole Role : GetBaseRoles())
 		{
-			const TSoftClassPtr<AActor>* Prefab = Prefabs.Find(Role);
-			Set->AddTile(MakeTile(Role, Prefab ? *Prefab : GetPlainPrefab(Role)));
+			const TSoftClassPtr<ALevelTileActor>* Prefab = Prefabs.Find(Role);
+			Set->AddTile(Role, Prefab ? *Prefab : GetPlainPrefab(Role));
 		}
-		for (const ULevelTile* Tile : Extra)
+		for (const FTile& Tile : Extra)
 		{
-			Set->AddTile(Tile);
+			Set->AddTile(Tile.Role, Tile.Class, Tile.Weight);
 		}
 		AddSlotObjects(*Set);
 		return Set;
@@ -111,15 +117,15 @@ namespace LevelBiomeTest
 	}
 
 	/** Tile added to Style alone (a core, an exit): its set becomes a copy of the old one plus the tile. */
-	inline void AddToStyle(const ULevelRoomStyle& Style, const ULevelTile* Tile, const float Weight = 1.f)
+	inline void AddToStyle(const ULevelRoomStyle& Style, const ELevelTileRole Role, const TSoftClassPtr<ALevelTileActor>& Class)
 	{
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		if (Style.TileSet)
 		{
 			Set->Roles = Style.TileSet->Roles;
-		Set->SlotObjects = Style.TileSet->SlotObjects;
+			Set->SlotObjects = Style.TileSet->SlotObjects;
 		}
-		Set->AddTile(Tile, Weight);
+		Set->AddTile(Role, Class);
 		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
 	}
 
@@ -130,7 +136,7 @@ namespace LevelBiomeTest
 		Set->Roles = Style.TileSet->Roles;
 		Set->SlotObjects = Style.TileSet->SlotObjects;
 		Set->Roles.RemoveAll([Role](const FLevelTileSetRole& Group) { return Group.Role == Role; });
-		Set->AddTile(MakeTile(Role, TSoftClassPtr<AActor>(Prefab)));
+		Set->AddTile(Role, TSoftClassPtr<ALevelTileActor>(Prefab));
 		const_cast<ULevelRoomStyle&>(Style).TileSet = Set;
 	}
 
@@ -161,7 +167,7 @@ namespace LevelBiomeTest
 		const ULevelElevatorStyle* Style = Biome.Rooms.ElevatorStyle;
 		if (Style && !(Style->TileSet && Style->TileSet->FindRole(ELevelTileRole::Exit)))
 		{
-			AddToStyle(*Style, MakeTile(ELevelTileRole::Exit, GetPlainPrefab(ELevelTileRole::Exit)));
+			AddToStyle(*Style, ELevelTileRole::Exit, GetPlainPrefab(ELevelTileRole::Exit));
 		}
 	}
 
@@ -260,22 +266,21 @@ namespace LevelBiomeTest
 	}
 
 	/** Set (with plain tiles added for the base roles it lacks) on every style of the biome: the old biome-wide tile set. */
-	inline void UseTileSet(const ULevelBiome& Biome, ULevelTileSet* Set, const TMap<ELevelTileRole, TSoftClassPtr<AActor>>& Prefabs = {})
+	inline void UseTileSet(const ULevelBiome& Biome, ULevelTileSet* Set, const TMap<ELevelTileRole, TSoftClassPtr<ALevelTileActor>>& Prefabs = {})
 	{
 		for (const ELevelTileRole Role : GetBaseRoles())
 		{
-			// A tile for any room kind; kind-filtered tiles alone leave the other rooms without one.
-			if (!Set->GetTiles().ContainsByPredicate([Role](const ULevelTile* Tile) { return Tile && Tile->Role == Role; }))
+			if (!Set->FindRole(Role))
 			{
-				const TSoftClassPtr<AActor>* Prefab = Prefabs.Find(Role);
-				Set->AddTile(MakeTile(Role, Prefab ? *Prefab : GetPlainPrefab(Role)));
+				const TSoftClassPtr<ALevelTileActor>* Prefab = Prefabs.Find(Role);
+				Set->AddTile(Role, Prefab ? *Prefab : GetPlainPrefab(Role));
 			}
 		}
 		SetTileSet(Biome, Set);
 	}
 
 	/** Tiles added to every set the biome's styles use. */
-	inline void AddTiles(const ULevelBiome& Biome, const TArray<const ULevelTile*>& Tiles)
+	inline void AddTiles(const ULevelBiome& Biome, const TArray<FTile>& Tiles)
 	{
 		TArray<ULevelTileSet*> Sets;
 		for (const ULevelRoomStyle* Style : GetStyles(Biome))
@@ -287,9 +292,9 @@ namespace LevelBiomeTest
 		}
 		for (ULevelTileSet* Set : Sets)
 		{
-			for (const ULevelTile* Tile : Tiles)
+			for (const FTile& Tile : Tiles)
 			{
-				Set->AddTile(Tile);
+				Set->AddTile(Tile.Role, Tile.Class, Tile.Weight);
 			}
 		}
 	}

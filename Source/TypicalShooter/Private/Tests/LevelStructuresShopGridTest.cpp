@@ -41,7 +41,7 @@ namespace LevelStructuresShopGridTest
 			const APawn* Pawn = Controller->GetPawn();
 			const FVector Forward = Pawn->GetActorForwardVector().GetSafeNormal2D();
 			const FTransform Transform(FRotator::ZeroRotator, Pawn->GetActorLocation() + Forward * 60.f);
-			ALevelShopOffer* Spawned = Controller->GetWorld()->SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetPrefab(ELevelTileRole::ShopOffer), Transform);
+			ALevelShopOffer* Spawned = Controller->GetWorld()->SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetSlotPrefab(ELevelSlotKind::ShopOffer), Transform);
 			Spawned->SetOffer(GameItems::MakeSoul(), {});
 			Spawned->FinishSpawning(Transform);
 			Offer = Spawned;

@@ -31,10 +31,10 @@
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/States/TileStateNeeds.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelTiles.h"
-#include "LevelGen/Tiles/LevelTilePrefabActor.h"
+#include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleTrigger.h"
 #include "Net/UnrealNetwork.h"
@@ -174,6 +174,7 @@ void ALevelRoomsBuilder::BuildPieces(const FLevelRoomLayout& Built, const FVecto
 	Spawner.Owner = this;
 	Spawner.Tag = ULevelGenSettings::Get().PieceTag;
 	Spawner.Theme = Biome->Theme;
+	Spawner.bDoors = false;
 	Spawner.GetStyle = [this](const FLevelRoomPiece& Piece) { return GetPieceStyle(Piece); };
 	Spawner.SpawnAll(AllPieces, Layout.Seed);
 	Pieces.Append(Spawner.GetSpawned());
@@ -209,25 +210,6 @@ AActor* ALevelRoomsBuilder::SpawnPiece(const TSoftClassPtr<AActor>& Prefab, cons
 		Pieces.Add(Actor);
 	}
 	return Actor;
-}
-
-void ALevelRoomsBuilder::SetUpDoors()
-{
-	for (int32 Index = 0; Index < Layout.Doors.Num(); ++Index)
-	{
-		const FLevelDoor& Door = Layout.Doors[Index];
-		ALevelDoor* Actor = nullptr;
-		// Stairs are an open ramp: no door actor.
-		UClass* Class = LevelCells::IsVertical(Door.Dir) ? nullptr : PickDoor(Index);
-		if (Class)
-		{
-			const FTransform Transform = Geometry.GetFaceTransform(Door.Cell, Door.Dir);
-			Actor = GetWorld()->SpawnActorDeferred<ALevelDoor>(Class, Transform, this);
-			Actor->SetState(Door.State);
-			Actor->FinishSpawning(Transform);
-		}
-		Doors.Add(Actor);
-	}
 }
 
 TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
@@ -299,8 +281,7 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	ALevelExit* Exit = GetWorld()->SpawnActorDeferred<ALevelExit>(ExitClass, Transform, this);
 	Exit->SetNextParams(Params);
 	Exit->FinishSpawning(Transform);
-	FLevelTilePrefabContext TileContext;
-	TileContext.Role = ELevelTileRole::Exit;
+	FLevelTileContext TileContext;
 	TileContext.LevelNumber = LevelNumber;
 	TileContext.Seed = HashCombine(::GetTypeHash(Layout.Seed), GetTypeHash(Cell));
 	TileContext.Cell = FIntVector(FMath::RoundToInt(Cell.Hex.GetQ()), FMath::RoundToInt(Cell.Hex.GetR()), Cell.Layer);
@@ -468,17 +449,6 @@ UClass* ALevelRoomsBuilder::PickActorTile(const ELevelTileRole TileRole, const U
 		ReportMissingTile(TileRole, Style, States);
 	}
 	return Class;
-}
-
-UClass* ALevelRoomsBuilder::PickDoor(const int32 Index)
-{
-	const FLevelDoor& Door = Layout.Doors[Index];
-	// A puzzle's follow-up fight in a corridor locks its doors but the reward rooms' walls.
-	const bool bFight = Door.State != ELevelDoorState::RewardRoomWall && Layout.Puzzles.ContainsByPredicate([this, &Door](const FLevelArenaPuzzle& Puzzle)
-	{
-		return Door.Joins(Puzzle.Block) && !Layout.Blocks[Puzzle.Block].IsArena();
-	});
-	return PickActorTile(ELevelTileRole::Door, GetDoorStyle(Door), Index, TileStateNeeds::ForDoor(Door.bHeldOpen ? ELevelDoorState::Mechanism : Door.State, bFight));
 }
 
 UClass* ALevelRoomsBuilder::PickSlotObject(const ELevelSlotKind Kind, const ULevelRoomStyle* Style, const int32 Index)

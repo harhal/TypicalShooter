@@ -26,7 +26,9 @@ FLevelTileMeasure LevelTileMeasure::Measure(UWorld& World, UClass& Prefab)
 FLevelTileMeasure LevelTileMeasure::MeasureActor(const AActor& Actor, const FTransform& Placement)
 {
 	FLevelTileMeasure Result;
-	Actor.ForEachComponent<UPrimitiveComponent>(false, [&Result, &Placement](const UPrimitiveComponent* Component)
+	const ALevelTileActor* Tile = Cast<ALevelTileActor>(&Actor);
+	const USceneComponent* Part = Tile ? Tile->GetThemedPart() : nullptr;
+	Actor.ForEachComponent<UPrimitiveComponent>(false, [&Result, &Placement, Part](const UPrimitiveComponent* Component)
 	{
 		// A part the prefab turned off in this place (LevelChamferNiche) is not there.
 		const bool bTurnedOff = !Component->GetVisibleFlag() && !Component->IsCollisionEnabled();
@@ -37,7 +39,9 @@ FLevelTileMeasure LevelTileMeasure::MeasureActor(const AActor& Actor, const FTra
 			return;
 		}
 		Result.Bounds += Component->CalcBounds(Component->GetComponentTransform().GetRelativeTransform(Placement)).GetBox();
-		Result.bBlocksPawn |= Component->IsCollisionEnabled() && Component->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block;
+		const bool bBlocks = Component->IsCollisionEnabled() && Component->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block;
+		Result.bBlocksPawn |= bBlocks;
+		Result.bThemedPartBlocksPawn |= bBlocks && Part && Component->IsAttachedTo(Part);
 	});
 	// Points and slots from the class, as the builder reads them (LevelGenerationRules B4).
 	Result.Slots = LevelSlots::Collect(Actor.GetClass());

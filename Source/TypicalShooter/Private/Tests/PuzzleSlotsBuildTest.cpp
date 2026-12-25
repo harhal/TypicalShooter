@@ -7,12 +7,11 @@
 #include "LevelParamsTestDefaults.h"
 #include "PuzzleSlotsTestDecor.h"
 #include "RunBuildTestFixture.h"
-#include "Engine/TargetPoint.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
-#include "LevelGen/Tiles/LevelTile.h"
+#include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
 #include "LevelGen/Tiles/LevelSlots.h"
 
@@ -25,18 +24,15 @@ namespace PuzzleSlotsBuildTest
 		ULevelTileSet* Set = NewObject<ULevelTileSet>();
 		auto AddFloor = [Set](UClass* Class, const float Weight)
 		{
-			ULevelTile* Tile = NewObject<ULevelTile>(Set);
-			Tile->Role = ELevelTileRole::Floor;
-			Tile->Prefab = Class;
-			Set->AddTile(Tile, Weight);
+			Set->AddTile(ELevelTileRole::Floor, Class, Weight);
 		};
-		AddFloor(ATargetPoint::StaticClass(), 1.f);
+		AddFloor(ALevelTileTestPieceB::StaticClass(), 1.f);
 		if (SlotWeight > 0.f)
 		{
 			AddFloor(APuzzleSlotsTestDecor::StaticClass(), SlotWeight);
 		}
 		// The arenas' rewards and what stands in their slots are of the set too (BiomeSettings R13, R18).
-		Set->AddTile(LevelBiomeTest::MakeTile(ELevelTileRole::RewardPoint, LevelBiomeTest::GetPlainPrefab(ELevelTileRole::RewardPoint)));
+		Set->AddTile(ELevelTileRole::RewardPoint, LevelBiomeTest::GetPlainPrefab(ELevelTileRole::RewardPoint));
 		LevelBiomeTest::AddSlotObjects(*Set);
 		ULevelArenaStyle* Style = LevelParamsTest::MakeStyle<ULevelArenaStyle>();
 		Style->TileSet = Set;
@@ -138,7 +134,7 @@ namespace PuzzleSlotsBuildTest
 	FString DescribeDecor(const ALevelRoomsBuilder& Builder)
 	{
 		FString Text;
-		for (const UClass* Class : {ATargetPoint::StaticClass(), APuzzleSlotsTestDecor::StaticClass()})
+		for (const UClass* Class : {ALevelTileTestPieceB::StaticClass(), APuzzleSlotsTestDecor::StaticClass()})
 		{
 			for (const AActor* Decor : GetOf(Builder, Class))
 			{
