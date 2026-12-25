@@ -15,6 +15,7 @@
 class UAttackAttributeSet;
 class UCharacterActionAnimComponent;
 class UDeathRagdollComponent;
+class UEnemyAbilitiesComponent;
 class UEnemyStaggerComponent;
 class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
@@ -80,9 +81,9 @@ public:
 
 	/**
 	 * Could this enemy's attack reach Target right now (the coordinator hands attack tokens only to such enemies)? A shooter
-	 * checks CanShootAt; melee / kamikaze enemies override it with their own reach.
+	 * checks CanShootAt, others ask their attack abilities.
 	 */
-	virtual bool CanAttack(const AActor* Target) const { return CanShootAt(Target); }
+	virtual bool CanAttack(const AActor* Target) const;
 
 	/** Roles the coordinator may give this enemy; empty = any. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
@@ -110,7 +111,10 @@ public:
 	virtual void StopAttack();
 
 	/** The attack holds the body (a wind-up, a lunge, the pause after it): the AI does not move this enemy meanwhile. */
-	virtual bool IsAttackLocked() const { return false; }
+	virtual bool IsAttackLocked() const;
+
+	/** What it can do besides shooting (enemy behaviour trees R4). */
+	UEnemyAbilitiesComponent* GetAbilities() const { return Abilities; }
 
 	class UEnemyWeakSpotComponent* GetHeadWeakSpot() const { return HeadWeakSpot; }
 
@@ -202,6 +206,10 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UGasDamageReceiverComponent> DamageReceiver;
+
+	/** Its abilities; the blueprint lists them here, the behaviour tree uses them. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UEnemyAbilitiesComponent> Abilities;
 
 	/** One-shot animations (fire) from this enemy type's anim set (locomotion). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")

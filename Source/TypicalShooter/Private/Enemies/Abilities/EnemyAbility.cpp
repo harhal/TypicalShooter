@@ -1,0 +1,109 @@
+#include "Enemies/Abilities/EnemyAbility.h"
+
+#include "AbilitySystemComponent.h"
+#include "Enemies/Abilities/EnemyCooldownEffect.h"
+#include "Enemies/Abilities/EnemyTags.h"
+#include "Enemies/EnemyCharacter.h"
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Misc/DataValidation.h"
+
+UEnemyAbility::UEnemyAbility()
+{
+	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
+	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
+	ActivationBlockedTags.AddTag(EnemyTags::State_Staggered);
+}
+
+bool UEnemyAbility::CanReach(const AEnemyCharacter& Enemy, const AActor* InTarget) const
+{
+	if (!InTarget || Enemy.IsDead())
+	{
+		return false;
+	}
+	const bool bClose = Range <= 0.f || FVector::Dist(Enemy.GetActorLocation(), InTarget->GetActorLocation()) <= Range;
+	return bClose && (!bNeedsSight || Sees(Enemy, *InTarget));
+}
+
+bool UEnemyAbility::Sees(const AEnemyCharacter& Enemy, const AActor& Seen)
+{
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(EnemyAbilitySight), false, &Enemy);
+	FHitResult Hit;
+	return !Enemy.GetWorld()->LineTraceSingleByChannel(Hit, Enemy.GetPawnViewLocation(), Seen.GetActorLocation(), ECC_Visibility, Params)
+		|| Hit.GetActor() == &Seen;
+}
+
+AEnemyCharacter* UEnemyAbility::GetEnemy() const
+{
+	return Cast<AEnemyCharacter>(GetAvatarActorFromActorInfo());
+}
+
+const FGameplayTagContainer* UEnemyAbility::GetCooldownTags() const
+{
+	CooldownTags.Reset();
+	if (CooldownTag.IsValid())
+	{
+		CooldownTags.AddTag(CooldownTag);
+	}
+	return &CooldownTags;
+}
+
+void UEnemyAbility::ApplyCooldown(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo) const
+{
+	if (Cooldown <= 0.f || !CooldownTag.IsValid())
+	{
+		return;
+	}
+	const FGameplayEffectSpecHandle Spec = MakeOutgoingGameplayEffectSpec(Handle, ActorInfo, ActivationInfo,
+		UEnemyCooldownEffect::StaticClass(), GetAbilityLevel(Handle, ActorInfo));
+	Spec.Data->DynamicGrantedTags.AddTag(CooldownTag);
+	Spec.Data->SetSetByCallerMagnitude(EnemyTags::Data_Duration, Cooldown);
+	ApplyGameplayEffectSpecToOwner(Handle, ActorInfo, ActivationInfo, Spec);
+}
+
+void UEnemyAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
+{
+	bCompleted = false;
+	if (AEnemyCharacter* Enemy = GetEnemy())
+	{
+		if (bStandsStill)
+		{
+			Enemy->GetCharacterMovement()->StopMovementImmediately();
+		}
+		OnStarted(*Enemy);
+	}
+	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
+}
+
+void UEnemyAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo, const bool bReplicateEndAbility, const bool bWasCancelled)
+{
+	if (IsEndAbilityValid(Handle, ActorInfo))
+	{
+		bCompleted = !bWasCancelled;
+		AEnemyCharacter* Enemy = GetEnemy();
+		if (Enemy && !Enemy->IsActorBeingDestroyed())
+		{
+			OnEnded(*Enemy, bWasCancelled);
+			ApplyCooldown(Handle, ActorInfo, ActivationInfo);
+		}
+	}
+	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+}
+
+#if WITH_EDITOR
+EDataValidationResult UEnemyAbility::IsDataValid(FDataValidationContext& Context) const
+{
+	if (GetAssetTags().IsEmpty())
+	{
+		Context.AddError(INVTEXT("The behaviour tree cannot name the ability: Asset Tags."));
+	}
+	if (Cooldown > 0.f && !CooldownTag.IsValid())
+	{
+		Context.AddError(INVTEXT("The cooldown does not work without its tag: Cooldown Tag."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

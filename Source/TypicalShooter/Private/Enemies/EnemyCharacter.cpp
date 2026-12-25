@@ -5,6 +5,7 @@
 #include "Animation/CharacterActionAnimComponent.h"
 #include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyLevelSettings.h"
@@ -46,6 +47,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
+	Abilities = CreateDefaultSubobject<UEnemyAbilitiesComponent>(TEXT("Abilities"));
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
 	Look = CreateDefaultSubobject<UEnemyLookComponent>(TEXT("Look"));
 
@@ -121,6 +123,7 @@ void AEnemyCharacter::BeginPlay()
 	if (HasAuthority())
 	{
 		GrantAttack();
+		Abilities->Grant();
 		Health->GetDepletedDelegate().AddUObject(this, &AEnemyCharacter::Die);
 		if (UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>())
 		{
@@ -182,6 +185,17 @@ void AEnemyCharacter::UpdateAttack(const AActor* Target, const bool bMayAttack)
 void AEnemyCharacter::StopAttack()
 {
 	SetFiring(false);
+	Abilities->CancelAll();
+}
+
+bool AEnemyCharacter::CanAttack(const AActor* Target) const
+{
+	return AttackAbility ? CanShootAt(Target) : Abilities->HasAttackReaching(Target);
+}
+
+bool AEnemyCharacter::IsAttackLocked() const
+{
+	return Abilities->IsStandingStill();
 }
 
 void AEnemyCharacter::UpdateFiring(const AActor* Target)
