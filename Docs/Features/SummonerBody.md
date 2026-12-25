@@ -1,6 +1,6 @@
 # Тело призывательницы: DM-HR Human Resources
 
-**Статус:** 🟡 в работе (ветка `feature/summoner-body`), в игре есть тело с коллайдерами, но пока играет один клип покоя.
+**Статус:** 🟡 в работе (ветка `feature/summoner-body`), тело призывательницы готово и анимировано; остался перевод баффера на тот же подход (итерация 7).
 
 ## Что это
 Вид призывателя вместо серых примитивов: демоница из отдела кадров HELLCORP DM-HR парит над полом и вызывает «новых сотрудников»
@@ -47,7 +47,7 @@
   `.States`, `.HitsAreTold`
 - [x] 5. Импорт, 4 LOD, `PA_`, `BP_Enemy_Summoner`: компоненты, коллайдеры, зона головы (R2, R3, R7, R9) — тест:
   `TypicalShooter.Enemies.Types.SummonerBody.Parts`, `.HeadIsTheWeakSpot`
-- [ ] 6. `ABP_HumanResources`: клипы, переходы, качание, отставание (R5, R6, R10, R11) — тест:
+- [x] 6. `ABP_HumanResources`: клипы, переходы, качание, отставание (R5, R6, R10, R11) — тест:
   `TypicalShooter.Enemies.Types.SummonerBody.RitualAndDeath`, `.RocksFromHits`
 - [ ] 7. Баффер: выбор клипа и пружина кресла из C++ в анимационный блюпринт, вид и сеть прежние ([BufferBody.md](BufferBody.md), R10) — тест:
   `TypicalShooter.Enemies.Types.BufferBody.*`, `...BufferChair.*` (тесты чистой логики C++ сначала переписать на поведение тела)
@@ -63,12 +63,24 @@
   сбиванием показывает только сбивание.
 - Тело в `BP_Enemy_Summoner`: меш персонажа — демоница, под ним компоненты `Coat` и `Megaphone` без столкновений. Construction Script
   блюпринта привязывает их к позе демоницы (`Set Leader Pose Component`); новую часть нужно добавить и туда.
+- `ABP_HumanResources` подписывается на `Body` при инициализации и делает всё остальное (R11):
+  - машина состояний `Clips`: состояние тела выбирает ритуал, призыв, срыв, сбивание и смерть, скорость хозяина не меньше `Fly Speed` —
+    полёт. Одноразовые клипы сами возвращаются в покой, когда доиграли, поэтому сбивание (0,8 с) должно быть короче своего клипа
+    (1,4 с). Смерть главнее всего. Тело, появившееся на машине уже мёртвым (`bInstant`), сразу лежит: `Death Start` ставится в конец
+    клипа, число 3 с в событии `OnStateChanged_Event` равно длине `A_HumanResources_Death` и меняется вместе с ней;
+  - покачивание: `Push` добавляет скорость от попадания (`Push Per Damage`), `Step Rocking` считает две затухающие пружины и режет
+    угол до `Max Tilt`. Первая наклоняет таз, а с ним всё тело; вторая тянется за первой, и разница между ними доворачивает
+    назад голову, хвост, бейдж и шесть пол плаща: они опаздывают. Мёртвую попадания не толкают;
+  - числа настройки — переменные блюпринта в категориях `Rocking` (частота и затухание обеих пружин, толчок, предел) и `Flight`.
 
 ## Тесты
 - `TypicalShooter.Enemies.Types.SummonerBody.*` (`EnemiesTypesSummonerBodyTest.cpp`): `States` и `HitsAreTold` в пустом мире, `Replicates` — PIE,
   сервер с клиентом. `SummonerBodyListener.h` — слушатель событий вместо анимационного блюпринта.
 - Там же, про сам `BP_Enemy_Summoner` (`EnemiesTypesSummonerBlueprintTest.cpp`): `Parts` (части, LOD, материалы, кости и коллайдеры, рост) и
   `HeadIsTheWeakSpot` (выстрел в голову больнее, чем в торс; мегафон и пола плаща снаряд не ловят).
+- Про `ABP_HumanResources` (`EnemiesTypesSummonerAnimationTest.cpp`, по положению костей): `RitualAndDeath` (мегафон у рта в ритуале и
+  опущен после, наклон в полёте, падение без ragdoll, уже мёртвая лежит сразу) и `RocksFromHits` (две призывательницы в одной позе,
+  попали в одну: направление, таз на месте, опоздание, затухание, предел).
 
 ## Контент и настройка
 - `SourceArt/Characters/HumanResources/HumanResources.blend` — коллекции `Demon`, `Coat`, `Megaphone`; `Guide` — капсула для сверки, не
@@ -98,14 +110,14 @@
 - Габариты: рога на высоте 190 см, носки в 10 см от пола; плащ 100 см с рукавами, хвост назад до 37 см от центра.
 - 174,6 тыс. треугольников на всё: демоница 130, плащ 38,7, мегафон 5,8.
 - В Unreal (`Content/Enemies/…/Common/Common/Common`): `SKM_HumanResources_Demon / _Coat / _Megaphone` (по 4 LOD) на `SK_HumanResources`,
-  клипы `A_HumanResources_*`, `MI_HumanResources` от `M_EnemyPBR` (`EmissiveStrength` 2,2).
+  клипы `A_HumanResources_*`, `ABP_HumanResources`, `MI_HumanResources` от `M_EnemyPBR` (`EmissiveStrength` 2,2).
 - `PA_HumanResources` — 14 капсул: таз, два позвонка, голова, плечи, предплечья, бёдра, голени, стопы.
 - `BP_Enemy_Summoner`: меш на −88 по Z и повёрнут на −90°; `Head Weak Spot` на кости `head`, радиус 13, `Crosshair Only`; в `Look` одна
-  часть — светящийся ромб на бейдже (кость `badge_02`; цвет типа обязан быть у каждого врага), `Tint Body Mesh` выключен. До
-  итерации 6 меш сам крутит клип `A_HumanResources_Idle`.
+  часть — светящийся ромб на бейдже (кость `badge_02`; цвет типа обязан быть у каждого врага), `Tint Body Mesh` выключен. Меш
+  играет `ABP_HumanResources`; `Ragdoll On Death` выключен, `Death Life Span` 5 с — дольше клипа смерти.
 
 ## Открытые задачи
-- [ ] Пройти план итераций.
+- [ ] Итерация 7: баффер.
 
 ---
 _Сверено с кодом: 2026-12-25_
