@@ -39,6 +39,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weak Spot|Look")
 	bool bCrosshairOnly = false;
 
+	/** The zone moves with this bone of the owner's body; its place is still set relative to the capsule, on the
+	 *  reference pose. None: it stays on the capsule. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weak Spot")
+	FName BodyBone;
+
 	/** Marker colour (HUD palette); its size and glow are UEnemyWeakSpotSettings. */
 	UPROPERTY(EditAnywhere, Category = "Weak Spot|Look")
 	EHudColor MarkerColor = EHudColor::Interactive;

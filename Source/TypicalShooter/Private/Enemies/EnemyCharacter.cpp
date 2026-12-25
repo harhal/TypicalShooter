@@ -23,6 +23,7 @@
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
+#include "Enemies/EnemyHitBodies.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 
@@ -30,6 +31,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.SetDefaultSubobjectClass<UTSCharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
 {
 	// Block Visibility (the Pawn profile ignores it): aim traces stop on enemies and enemies block each other's line of sight.
+	// With a skinned body its bone colliders do it instead (EnemyHitBodies).
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 	// Crouches behind half cover (enemy tactics R10).
 	GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
@@ -110,6 +112,7 @@ void AEnemyCharacter::SetFiring(const bool bFire)
 
 void AEnemyCharacter::BeginPlay()
 {
+	EnemyHitBodies::Apply(*this);
 	// Before the components' BeginPlay: the health component reads the ASC and MaxHealth there.
 	Gas->InitAbilityActorInfo(this, this);
 	Health->MaxHealth *= GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(EnemyLevel);
@@ -199,6 +202,7 @@ void AEnemyCharacter::Die()
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->DisableMovement();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	EnemyHitBodies::Disable(*this);
 	if (AController* OwnController = GetController())
 	{
 		OwnController->StopMovement();

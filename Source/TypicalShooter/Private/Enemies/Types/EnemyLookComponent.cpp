@@ -1,8 +1,8 @@
 #include "Enemies/Types/EnemyLookComponent.h"
 
-#include "AnimationRuntime.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Enemies/EnemyBodyBone.h"
 #include "Enemies/Types/EnemyShape.h"
 #include "GameFramework/Character.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -62,7 +62,7 @@ UStaticMeshComponent* UEnemyLookComponent::BuildPart(const FEnemyLookPart& Part)
 	UStaticMeshComponent* Mesh = EnemyShape::Make(*GetOwner(), Part.Shape, GetOwner()->GetRootComponent());
 	const FTransform OnCapsule(Part.Rotation, Part.Location, EnemyShape::GetScale(*Mesh, Part.Size));
 	FTransform BoneOnCapsule;
-	if (USkeletalMeshComponent* Body = FindBone(Part.Bone, BoneOnCapsule))
+	if (USkeletalMeshComponent* Body = EnemyBodyBone::Find(*GetOwner(), Part.Bone, BoneOnCapsule))
 	{
 		Mesh->SetupAttachment(Body, Part.Bone);
 		Mesh->SetRelativeTransform(OnCapsule.GetRelativeTransform(BoneOnCapsule));
@@ -73,21 +73,6 @@ UStaticMeshComponent* UEnemyLookComponent::BuildPart(const FEnemyLookPart& Part)
 	}
 	Mesh->RegisterComponent();
 	return Mesh;
-}
-
-USkeletalMeshComponent* UEnemyLookComponent::FindBone(const FName Bone, FTransform& OutBoneOnCapsule) const
-{
-	const ACharacter* Character = Cast<ACharacter>(GetOwner());
-	USkeletalMeshComponent* Body = Character ? Character->GetMesh() : nullptr;
-	const USkinnedAsset* Asset = Body ? Body->GetSkinnedAsset() : nullptr;
-	const int32 Index = Asset && !Bone.IsNone() ? Asset->GetRefSkeleton().FindBoneIndex(Bone) : INDEX_NONE;
-	if (Index == INDEX_NONE || Body->GetAttachParent() != GetOwner()->GetRootComponent())
-	{
-		return nullptr;
-	}
-	// The reference pose, so the part sits where authored whatever the body plays at the moment.
-	OutBoneOnCapsule = FAnimationRuntime::GetComponentSpaceTransformRefPose(Asset->GetRefSkeleton(), Index) * Body->GetRelativeTransform();
-	return Body;
 }
 
 void UEnemyLookComponent::ApplyPart(const int32 Index) const

@@ -22,10 +22,8 @@ AEnemyCyberDog::AEnemyCyberDog()
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	CombatOrientation = EEnemyOrientationMode::OrientToMovement; // a dog runs where it goes
 
-	// The imported physics asset is unusable: no collision, bounds of the mesh itself, and no ragdoll - the death clip plays
-	// while the body stays.
+	// Bounds of the mesh itself and no ragdoll: the death clip plays while the body stays.
 	USkeletalMeshComponent* Body = GetMesh();
-	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Body->bComponentUseFixedSkelBounds = true;
 	GetDeathRagdoll()->bRagdollOnDeath = false;
 	Body->SetAnimationMode(EAnimationMode::AnimationBlueprint);
@@ -70,10 +68,7 @@ void AEnemyCyberDog::StopAttack()
 void AEnemyCyberDog::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (GetNetMode() != NM_DedicatedServer)
-	{
-		UpdateAnimation();
-	}
+	UpdateAnimation(); // on a dedicated server too: shots hit the colliders on the bones
 	if (!HasAuthority())
 	{
 		return;

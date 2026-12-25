@@ -1,9 +1,10 @@
 #include "Enemies/Types/EnemyBeamComponent.h"
 
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/Types/EnemyLookSettings.h"
 #include "Enemies/Types/EnemyShape.h"
-#include "GameFramework/Actor.h"
+#include "GameFramework/Character.h"
 #include "UI/Style/HudStyle.h"
 
 UEnemyBeamComponent::UEnemyBeamComponent()
@@ -63,6 +64,16 @@ AActor* UEnemyBeamComponent::GetBeamTarget() const
 	return Telegraph->GetTelegraph().Target;
 }
 
+FVector UEnemyBeamComponent::GetBeamStart() const
+{
+	const ACharacter* Character = Cast<ACharacter>(GetOwner());
+	if (Character && Character->GetMesh()->DoesSocketExist(StartBone))
+	{
+		return Character->GetMesh()->GetSocketLocation(StartBone);
+	}
+	return GetOwner()->GetActorTransform().TransformPosition(StartOffset);
+}
+
 void UEnemyBeamComponent::UpdateBeam() const
 {
 	if (!Beam)
@@ -76,7 +87,7 @@ void UEnemyBeamComponent::UpdateBeam() const
 		return;
 	}
 	// A centred cube stretched between the ends.
-	const FVector Start = GetOwner()->GetActorTransform().TransformPosition(StartOffset);
+	const FVector Start = GetBeamStart();
 	const FVector End = Target->GetActorLocation();
 	const FVector Span = End - Start;
 	Beam->SetWorldLocationAndRotation(0.5f * (Start + End), Span.Rotation());

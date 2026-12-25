@@ -1,8 +1,8 @@
 // Tests for the cyber dog's animated body (Docs/Features/EnemyTactics.md, "Кибер-пёс: меш"): the crossfade between clips
 // (FClipBlend), the clip the dog's state picks (CyberDogAnimation::Pick), and the dog in a bare world - the skinned mesh
-// standing on the capsule's bottom with its own textures and no collision of its own, the head weak spot at the mesh's head, the accent lights
-// following its bones, the idle / run clips following its speed, and its death played by a clip (no ragdoll: the imported
-// physics asset is unusable) while the body stays long enough to show it.
+// standing on the capsule's bottom with its own textures and colliders, the head weak spot at the mesh's head, the accent lights
+// following its bones, the idle / run clips following its speed, and its death played by a clip (no ragdoll)
+// while the body stays long enough to show it.
 
 #include "Misc/AutomationTest.h"
 
@@ -127,7 +127,7 @@ bool FEnemiesCyberDogBodyTest::RunTest(const FString& Parameters)
 	TestNotNull(TEXT("A physics asset for the death ragdoll"), Mesh->GetPhysicsAsset());
 	TestNotNull(TEXT("Animated by clips"), AnimOf(*Dog));
 	TestFalse(TEXT("Keeps its own textures (not tinted)"), Dog->GetLook()->bTintBodyMesh);
-	TestEqual(TEXT("No collision of its own (the capsule and weak spots take hits)"), Mesh->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+	TestEqual(TEXT("Its colliders take the shots"), Mesh->GetCollisionEnabled(), ECollisionEnabled::QueryOnly);
 
 	const FBox Body = Mesh->Bounds.GetBox();
 	const UCapsuleComponent* Capsule = Dog->GetCapsuleComponent();
@@ -166,7 +166,7 @@ bool FEnemiesCyberDogBodyTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Dead"), Dog->IsDead());
 	TestEqual(TEXT("Dies playing its death clip"), AnimOf(*Dog)->GetBlend().Current.Clip.Get(), Clips.Death.Get());
 	TestFalse(TEXT("No ragdoll"), Dog->GetDeathRagdoll()->IsRagdolling());
-	TestEqual(TEXT("Still no collision of its own"), Mesh->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+	TestEqual(TEXT("Its colliders take no more shots"), Mesh->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 	const TWeakObjectPtr<AEnemyCyberDog> Weak = Dog;
 	F.Tick(Clips.Death->GetPlayLength());
 	TestTrue(TEXT("The body stays while the clip plays"), Weak.IsValid());
