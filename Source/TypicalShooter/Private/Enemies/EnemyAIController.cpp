@@ -45,12 +45,17 @@ void AEnemyAIController::UpdateFire()
 {
 	if (AEnemyCharacter* Enemy = GetEnemy())
 	{
-		// The group's attack token first: an enemy without it holds fire even when it sees the target.
-		// Hidden in cover it holds fire; peeking it shoots (enemy tactics R10).
-		const bool bHiddenInCover = TacticalState == EEnemyTacticalState::InCover;
 		// What attacking means is the type's (a shooter fires, others start a telegraphed attack).
-		Enemy->UpdateAttack(Target, HasAttackToken() && !bHiddenInCover && !Enemy->IsStaggered());
+		Enemy->UpdateAttack(Target, MayAttack());
 	}
+}
+
+bool AEnemyAIController::MayAttack() const
+{
+	// The group's attack token first: an enemy without it holds fire even when it sees the target.
+	// Hidden in cover it holds fire; peeking it shoots (enemy tactics R10).
+	const AEnemyCharacter* Enemy = GetEnemy();
+	return Enemy && HasAttackToken() && TacticalState != EEnemyTacticalState::InCover && !Enemy->IsStaggered();
 }
 
 FVector AEnemyAIController::ChooseMoveGoal(const FEnemyStandQuery& Query, const FEnemyStandSettings& Settings) const

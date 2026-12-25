@@ -108,6 +108,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Enemy AI")
 	bool HasAttackToken() const;
 
+	/** It has the token, is not hidden behind its cover and not staggered: an attack may start now. */
+	UFUNCTION(BlueprintPure, Category = "Enemy AI")
+	bool MayAttack() const;
+
+	/** Stand still without the token while staggered; false: it is not (any more). */
+	UFUNCTION(BlueprintCallable, Category = "Enemy AI")
+	bool StandStaggered();
+
 	/** Give the attack token back (leaving combat); the director hands it to someone else. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy AI")
 	void ReleaseAttackToken();

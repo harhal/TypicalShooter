@@ -100,7 +100,7 @@ Root                    Track Target
 Пока тип не переведён, он работает по-старому: `UpdateAttack` и `ST_Enemy` удаляются последними.
 - [x] 1. Сбивание — эффект с тегом (R6) — тест: `TypicalShooter.Enemies.Abilities.StaggerTag`
 - [x] 2. `UEnemyAbility`: выдача, проверка цели, перезарядка с конца, отмена (R4, R5, R7, R8) — `.Abilities.Cooldown`, `.TargetCheck`
-- [ ] 3. Узлы `Use Ability`, `Keep Using Ability`, `Stand Staggered`, `Can Use Ability`, `Has Tag` (R3, R4, R6, R8) —
+- [x] 3. Узлы `Use Ability`, `Keep Using Ability`, `Stand Staggered`, `Can Use Ability`, `Has Tag` (R3, R4, R6, R8) —
   `.Behavior.UseAbility`, `.StaggeredState`, `.KeepUsingAbility`
 - [ ] 4. `Behavior` у противника, `ST_Enemy_Positioning` отдельно, `ST_Enemy_Shooter` (R1, R2) — `.Behavior.*`, `Coordination.Flow`
 - [ ] 5. Абилка ритуала (R4, R5, R7, R10) — `.Types.Summoner.*` через абилку

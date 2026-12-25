@@ -227,6 +227,16 @@ void AEnemyAIController::HoldHere(const double Now)
 		*EnemyTacticalState::Describe(TacticalState, LastRepositionReason));
 }
 
+bool AEnemyAIController::StandStaggered()
+{
+	const bool bStaggered = GetEnemy() && GetEnemy()->IsStaggered();
+	if (bStaggered)
+	{
+		HoldStaggered();
+	}
+	return bStaggered;
+}
+
 void AEnemyAIController::HoldStaggered()
 {
 	if (TacticalState == EEnemyTacticalState::Staggered)
