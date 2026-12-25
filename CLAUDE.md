@@ -112,8 +112,9 @@ Full rules with their reasons: `Docs/Conventions.md` (naming, content, code) and
   (design patterns catalogue and how to choose), `Tools.md` (manual: editor windows, commandlets, console, settings, scripts),
   `Api.md` (manual: entry points of the systems and their contracts). Check them before inventing something new.
 
-- Art direction (`Docs/ArtDirection.md`, in Russian): low poly styled as retro pixel art, high-contrast colours for
-  readability, setting = demons / hell / occultism × cyberpunk / corporate futurism. Check any new visual asset against
+- Art direction (`Docs/ArtDirection.md`, in Russian): environment and props are low poly styled as retro pixel art;
+  characters are detailed stylised PBR models at the level of the reference robot HR-ENF/07 (`SKM_Enforcer`); high-contrast
+  colours for readability, setting = demons / hell / occultism × cyberpunk / corporate futurism. Check any new visual asset against
   it (realistic meshes are out; their animations are fine). Grey box placeholders stay minimal (a tint, one or two shapes,
   an accent colour); ask before building anything more detailed out of primitives.
 
