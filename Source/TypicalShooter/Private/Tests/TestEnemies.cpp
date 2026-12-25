@@ -3,6 +3,7 @@
 #include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
+#include "Enemies/Types/BufferBodyComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -92,6 +93,13 @@ ATestEnemyBuffer::ATestEnemyBuffer()
 	LinkDamageScale = 0.5f;
 	LinkCheckInterval = 0.1f;
 	RelinkCooldown = 3.f;
+	FBufferChairSpringSettings& Rocking = GetBody()->Rocking;
+	Rocking.Frequency = 1.5f;
+	Rocking.Damping = 0.2f;
+	Rocking.PushPerDamage = 6.f;
+	Rocking.MaxTilt = 20.f;
+	Rocking.FollowerFrequency = 1.f;
+	Rocking.FollowerDamping = 0.3f;
 }
 
 ATestEnemyCaster::ATestEnemyCaster()

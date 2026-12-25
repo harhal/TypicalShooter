@@ -10,6 +10,7 @@
 #include "ActiveGameplayEffectHandle.h"
 #include "EnemyBuffer.generated.h"
 
+class UBufferBodyComponent;
 class UEnemyBeamComponent;
 class UEnemyTelegraphComponent;
 class UEnemyWeakSpotComponent;
@@ -48,6 +49,7 @@ public:
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 	UEnemyBeamComponent* GetBeam() const { return Beam; }
 	UEnemyWeakSpotComponent* GetEmitter() const { return Emitter; }
+	UBufferBodyComponent* GetBody() const { return Body; }
 
 	/** The link is no attack: it never asks for the token. */
 	virtual bool CanAttack(const AActor* Target) const override { return false; }
@@ -66,6 +68,7 @@ private:
 	void Link(AEnemyCharacter& Ally);
 	void Unlink();
 	void BreakLink();
+	void UpdateBody(double Now) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Buffer")
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
@@ -76,6 +79,10 @@ private:
 	/** Its core weak spot (R25): a hit breaks the link. */
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Buffer")
 	TObjectPtr<UEnemyWeakSpotComponent> Emitter;
+
+	/** The rocking chair and the body's reactions (Docs/Features/BufferBody.md). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy|Buffer", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UBufferBodyComponent> Body;
 
 	TWeakObjectPtr<AEnemyCharacter> LinkedAlly;
 	TWeakObjectPtr<const AActor> AttackTarget;

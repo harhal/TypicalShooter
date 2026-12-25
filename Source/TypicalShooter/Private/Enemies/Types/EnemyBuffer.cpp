@@ -3,6 +3,7 @@
 #include "AbilitySystemComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
+#include "Enemies/Types/BufferBodyComponent.h"
 #include "Enemies/Types/EnemyBeamComponent.h"
 #include "Enemies/Types/EnemyBufferLink.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
@@ -26,6 +27,8 @@ AEnemyBuffer::AEnemyBuffer()
 	Emitter->SetupAttachment(GetCapsuleComponent());
 	Emitter->Kind = EEnemyWeakSpotKind::Core;
 	Emitter->MarkerColor = EHudColor::Danger;
+
+	Body = CreateDefaultSubobject<UBufferBodyComponent>(TEXT("Body"));
 
 	AllowedRoles = {EEnemyRole::Cover};
 	CoverUse.Cover = EEnemyCoverUse::Always;
@@ -61,6 +64,19 @@ void AEnemyBuffer::Tick(const float DeltaSeconds)
 		NextCheckTime = Now + LinkCheckInterval;
 		UpdateLink(Now);
 	}
+	if (HasAuthority())
+	{
+		UpdateBody(Now);
+	}
+}
+
+void AEnemyBuffer::UpdateBody(const double Now) const
+{
+	const bool bLinkBroken = Now < NextLinkTime;
+	Body->SetReaction(IsDead() ? EBufferBodyReaction::Death
+		: IsStaggered() ? EBufferBodyReaction::Stagger
+		: bLinkBroken ? EBufferBodyReaction::LinkBreak
+		: EBufferBodyReaction::None);
 }
 
 void AEnemyBuffer::EndPlay(const EEndPlayReason::Type EndPlayReason)
