@@ -76,7 +76,7 @@ void UEnemyWeakSpotComponent::NotifyHit(const FVector& Location)
 void UEnemyWeakSpotComponent::BeginPlay()
 {
 	Super::BeginPlay();
-	if (GetNetMode() != NM_DedicatedServer)
+	if (!bCrosshairOnly && GetNetMode() != NM_DedicatedServer)
 	{
 		BuildMarker();
 	}
@@ -99,16 +99,16 @@ void UEnemyWeakSpotComponent::MulticastShowHit_Implementation(const FVector_NetQ
 	{
 		return;
 	}
-	if (GetNetMode() != NM_DedicatedServer)
+	if (!bCrosshairOnly && GetNetMode() != NM_DedicatedServer)
 	{
 		FlashUntil = World->GetTimeSeconds() + GetDefault<UEnemyWeakSpotSettings>()->FlashTime;
 		ApplyMarkerColor(true);
 		SetComponentTickEnabled(true);
 		AEnemyWeakSpotSparks::Spawn(*World, Location, HudStyle::Color(MarkerColor));
-		if (HitSound)
-		{
-			UGameplayStatics::PlaySoundAtLocation(this, HitSound, Location);
-		}
+	}
+	if (HitSound && GetNetMode() != NM_DedicatedServer)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, HitSound, Location);
 	}
 	HitNative.Broadcast(*this, Location);
 	OnHit.Broadcast(this, Location);

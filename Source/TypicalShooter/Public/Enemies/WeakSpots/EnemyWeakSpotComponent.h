@@ -34,6 +34,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weak Spot", meta = (ClampMin = "0"))
 	float DamageMultiplier = 0.f;
 
+	/** Nothing in the world shows the zone or a hit on it (no marker, flash or sparks): only the shooter's crosshair
+	 *  reacts. For bodies whose head is plain to see. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weak Spot|Look")
+	bool bCrosshairOnly = false;
+
 	/** Marker colour (HUD palette); its size and glow are UEnemyWeakSpotSettings. */
 	UPROPERTY(EditAnywhere, Category = "Weak Spot|Look")
 	EHudColor MarkerColor = EHudColor::Interactive;

@@ -172,6 +172,15 @@ Keep Distance в состояниях дерева. `TypicalShooter.Enemies.Beha
   робот HR-ENF/07 (`SKM_Enforcer`) и демон в костюме (`SKM_ImpSecurity`, Z −86: копыта ниже ступней). Перекраска тела
   (`bTintBodyMesh`) и детали `Look` у них выключены. Меши — на `SK_Mannequin`, все анимации манекена подходят; своих костей у
   хвоста нет, он жёстко держится за таз. Яркость свечения робота — `EmissiveStrength` в `MI_Enforcer`.
+- **Голова Enforcer** — уязвимая зона, при убийстве в неё лопается. Шлем — отдельный меш (`Head`, `SM_Enforcer_Head`), срез шеи с
+  обрывками проводов — второй (`NeckStump`, `SM_Enforcer_NeckStump`, скрыт, пока голова цела); `SKM_Enforcer` — тело без головы.
+  Функция `SetUpHead` (Construction Script) крепит оба к кости `HeadBone`, а уязвимую зону — к шлему (`HeadSpotOffset`), поэтому
+  зона следует за анимацией. `HandleWeakSpotHit` на сервере ставит реплицируемую `HeadBurst`, если попадание в голову
+  убило; `OnRep_HeadBurst` на каждой машине прячет шлем, показывает срез и создаёт эффекты: `BP_Enforcer_HeadBurst`
+  (осколки шлема, физика только с окружением) и `BP_ElectricArcs` (дуги и вспышка; малые искрят на срезе `StumpSparkTime`
+  секунд). Взрыв только для вида, урона не наносит. Убийство в тело голову не трогает. Кубик-маркер зоны у
+  Enforcer нет, как и вспышки с искрами от попадания (`bCrosshairOnly` у уязвимой зоны): голову выделяют рога и визор, о попадании сообщает
+  только прицел.
 - `Blueprints/BP_EnemyAIController` (от `AEnemyAIController`): `Behavior = ST_Enemy`.
 - `AI/ST_Enemy` — дерево поведения (см. выше).
 
@@ -196,6 +205,9 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 `.TakesDamage`, `.FiresWhileFiring` (очереди по манекену, после отпускания новых снарядов нет).
 [EnemiesDeathTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesDeathTest.cpp): `TypicalShooter.Enemies.Character.DiesAtZeroHealth`,
 `.DiesAndStopsFiring`.
+[EnemiesEnforcerHeadBurstTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesEnforcerHeadBurstTest.cpp):
+`TypicalShooter.Enemies.Enforcer.HeadKillBurstsHead` (в том числе сосед не получает урона), `.BodyKillKeepsHead`,
+`.HeadHitOnlyMovesCrosshair`.
 [EnemiesCombatTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesCombatTest.cpp): `TypicalShooter.Enemies.Combat.FiresWithLineOfSight`,
 `.WallBlocksFire`, `.AllyBlocksFire`, `.OutOfRange`.
 [EnemiesPositioningTest.cpp](../../Source/TypicalShooter/Private/Tests/EnemiesPositioningTest.cpp): `TypicalShooter.Enemies.Positioning.InsideBandStays`,
@@ -250,4 +262,4 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
   уже покрыты (`Enemies.Types.Flow`, `Enemies.WeakSpots.Flow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тела Enforcer / ImpSecurity — 2026-12-25); открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тела Enforcer / ImpSecurity, голова Enforcer — 2026-12-25); открытые задачи — 2026-12-16_
