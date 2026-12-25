@@ -93,7 +93,7 @@ Root                    Track Target
 
 ## План итераций
 Пока тип не переведён, он работает по-старому: `UpdateAttack` и `ST_Enemy` удаляются последними.
-- [ ] 1. Сбивание — эффект с тегом (R6) — тест: `TypicalShooter.Enemies.Abilities.StaggerTag`
+- [x] 1. Сбивание — эффект с тегом (R6) — тест: `TypicalShooter.Enemies.Abilities.StaggerTag`
 - [ ] 2. `UEnemyAbility`: выдача, проверка цели, перезарядка с конца, отмена (R4, R5, R7, R8) — `.Abilities.Cooldown`, `.TargetCheck`
 - [ ] 3. Узлы `Activate Ability`, `Can Attack`, `Has Tag` (R3, R4, R8) — `.Behavior.ActivateAbility`, `.CanAttack`
 - [ ] 4. `Behavior` у противника, `ST_Enemy_Positioning` отдельно, `ST_Enemy_Shooter` (R1, R2) — `.Behavior.*`, `Coordination.Flow`

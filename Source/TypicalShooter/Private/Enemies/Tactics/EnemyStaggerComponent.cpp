@@ -2,6 +2,8 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
+#include "Enemies/Abilities/EnemyStaggerEffect.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Engine/World.h"
 #include "Shooting/HealthAttributeSet.h"
@@ -9,8 +11,8 @@
 
 bool UEnemyStaggerComponent::IsStaggered() const
 {
-	const UWorld* World = GetWorld();
-	return World && Meter.IsStaggered(World->GetTimeSeconds());
+	const UAbilitySystemComponent* Asc = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetOwner());
+	return Asc && Asc->HasMatchingGameplayTag(EnemyTags::State_Staggered);
 }
 
 void UEnemyStaggerComponent::BeginPlay()
@@ -56,6 +58,9 @@ void UEnemyStaggerComponent::StartStagger()
 		if (UAbilitySystemComponent* Asc = Enemy->GetAbilitySystemComponent())
 		{
 			Asc->CancelAllAbilities();
+			const FGameplayEffectSpecHandle Spec = Asc->MakeOutgoingSpec(UEnemyStaggerEffect::StaticClass(), Enemy->GetEnemyLevel(), Asc->MakeEffectContext());
+			Spec.Data->SetSetByCallerMagnitude(EnemyTags::Data_Duration, Settings.Duration);
+			Asc->ApplyGameplayEffectSpecToSelf(*Spec.Data);
 		}
 	}
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: staggered for %.2f s"), *GetNameSafe(GetOwner()), Settings.Duration);

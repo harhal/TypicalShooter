@@ -226,7 +226,8 @@
 - **Сбивание** (`Tactics/EnemyStagger.h`, `EnemyStaggerComponent.h`, R3): `FEnemyStaggerMeter` суммирует урон за
   `Window`; сумма ≥ `Threshold` × макс. здоровья → сбит на `Duration`, затем `Cooldown` без нового сбивания.
   `UEnemyStaggerComponent` (на `AEnemyCharacter`, настройки `Settings` — в BP врага) слушает атрибут здоровья на сервере
-  и при сбивании выключает огонь и отменяет активные абилки (очередь). `AEnemyCharacter::IsStaggered`: контроллер
+  и при сбивании выключает огонь, отменяет активные абилки (очередь) и накладывает эффект `UEnemyStaggerEffect` с тегом
+  `Enemy.State.Staggered` на `Duration`. `AEnemyCharacter::IsStaggered` = есть этот тег: контроллер
   останавливается, отдаёт токен, состояние `Staggered` (`HoldStaggered`), не стреляет; директор не даёт токен
   (`bCanAttack` = не сбит и `CanAttack`). После сбивания — срочная причина `Staggered`: точка выбирается заново.
 - **Отступление** (`Tactics/EnemyThreat.h`, R4): `AEnemyCharacter::IsRetreating` = `bCanRetreat` и здоровье ниже

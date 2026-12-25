@@ -1,5 +1,5 @@
 // Staggers its enemy (enemy tactics R3): listens to the owner's health on the server, feeds FEnemyStaggerMeter and, when a
-// stagger starts, interrupts the owner's attack. The AI controller reads IsStaggered to stand still and drop its token.
+// stagger starts, interrupts the owner's attack and applies UEnemyStaggerEffect: staggered = has its tag. The AI controller reads IsStaggered to stand still and drop its token.
 
 #pragma once
 
