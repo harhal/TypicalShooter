@@ -1,6 +1,6 @@
 # Тело призывательницы: DM-HR Human Resources
 
-**Статус:** 🟡 в работе (ветка `feature/summoner-body`), в игре пока серые примитивы.
+**Статус:** 🟡 в работе (ветка `feature/summoner-body`), в игре есть тело с коллайдерами, но пока играет один клип покоя.
 
 ## Что это
 Вид призывателя вместо серых примитивов: демоница из отдела кадров HELLCORP DM-HR парит над полом и вызывает «новых сотрудников»
@@ -45,7 +45,7 @@
 - [x] 3. Скелет, веса, клипы (R4, R5, R6) — проверка: рендеры клипов
 - [x] 4. Состояние тела и событие попадания на всех машинах (R8, R10, R11) — тест: `TypicalShooter.Enemies.Types.SummonerBody.Replicates`,
   `.States`, `.HitsAreTold`
-- [ ] 5. Импорт, 4 LOD, `PA_`, `BP_Enemy_Summoner`: компоненты, коллайдеры, зона головы (R2, R3, R7, R9) — тест:
+- [x] 5. Импорт, 4 LOD, `PA_`, `BP_Enemy_Summoner`: компоненты, коллайдеры, зона головы (R2, R3, R7, R9) — тест:
   `TypicalShooter.Enemies.Types.SummonerBody.Parts`, `.HeadIsTheWeakSpot`
 - [ ] 6. `ABP_HumanResources`: клипы, переходы, качание, отставание (R5, R6, R10, R11) — тест:
   `TypicalShooter.Enemies.Types.SummonerBody.RitualAndDeath`, `.RocksFromHits`
@@ -61,10 +61,14 @@
 - Состояние каждый кадр выводит сервер (`AEnemySummoner::UpdateBody`), сильнее то, что правее: исход ритуала, ритуал, сбивание, смерть.
   «Призыв» и «срыв» держатся до следующего ритуала или сбивания, поэтому их клип играется один раз, по событию. Срыв
   сбиванием показывает только сбивание.
+- Тело в `BP_Enemy_Summoner`: меш персонажа — демоница, под ним компоненты `Coat` и `Megaphone` без столкновений. Construction Script
+  блюпринта привязывает их к позе демоницы (`Set Leader Pose Component`); новую часть нужно добавить и туда.
 
 ## Тесты
 - `TypicalShooter.Enemies.Types.SummonerBody.*` (`EnemiesTypesSummonerBodyTest.cpp`): `States` и `HitsAreTold` в пустом мире, `Replicates` — PIE,
   сервер с клиентом. `SummonerBodyListener.h` — слушатель событий вместо анимационного блюпринта.
+- Там же, про сам `BP_Enemy_Summoner` (`EnemiesTypesSummonerBlueprintTest.cpp`): `Parts` (части, LOD, материалы, кости и коллайдеры, рост) и
+  `HeadIsTheWeakSpot` (выстрел в голову больнее, чем в торс; мегафон и пола плаща снаряд не ловят).
 
 ## Контент и настройка
 - `SourceArt/Characters/HumanResources/HumanResources.blend` — коллекции `Demon`, `Coat`, `Megaphone`; `Guide` — капсула для сверки, не
@@ -93,6 +97,12 @@
 - Очки непрозрачные и светятся, как визор баффера: материал один и без прозрачности; глаза видны над оправой.
 - Габариты: рога на высоте 190 см, носки в 10 см от пола; плащ 100 см с рукавами, хвост назад до 37 см от центра.
 - 174,6 тыс. треугольников на всё: демоница 130, плащ 38,7, мегафон 5,8.
+- В Unreal (`Content/Enemies/…/Common/Common/Common`): `SKM_HumanResources_Demon / _Coat / _Megaphone` (по 4 LOD) на `SK_HumanResources`,
+  клипы `A_HumanResources_*`, `MI_HumanResources` от `M_EnemyPBR` (`EmissiveStrength` 2,2).
+- `PA_HumanResources` — 14 капсул: таз, два позвонка, голова, плечи, предплечья, бёдра, голени, стопы.
+- `BP_Enemy_Summoner`: меш на −88 по Z и повёрнут на −90°; `Head Weak Spot` на кости `head`, радиус 13, `Crosshair Only`; в `Look` одна
+  часть — светящийся ромб на бейдже (кость `badge_02`; цвет типа обязан быть у каждого врага), `Tint Body Mesh` выключен. До
+  итерации 6 меш сам крутит клип `A_HumanResources_Idle`.
 
 ## Открытые задачи
 - [ ] Пройти план итераций.
