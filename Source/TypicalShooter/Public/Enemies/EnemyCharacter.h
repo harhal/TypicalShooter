@@ -224,7 +224,7 @@ private:
 	TObjectPtr<USceneComponent> Muzzle;
 
 	/** Head weak spot at the top of the capsule (enemy tactics R23); types move or resize it. */
-	UPROPERTY(VisibleAnywhere, Category = "Components")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UEnemyWeakSpotComponent> HeadWeakSpot;
 
 	UPROPERTY()

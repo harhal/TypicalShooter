@@ -92,7 +92,7 @@ private:
 	TObjectPtr<UEnemyBeamComponent> Beam;
 
 	/** Its core weak spot (R25): a hit breaks the channel. */
-	UPROPERTY(VisibleAnywhere, Category = "Enemy|Hacker")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UEnemyWeakSpotComponent> Antenna;
 
 	TWeakObjectPtr<AActor> ChannelTarget;
