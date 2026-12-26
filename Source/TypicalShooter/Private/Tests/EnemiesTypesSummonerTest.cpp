@@ -1,4 +1,4 @@
-// Tests for the summoner (enemy tactics R18): with the token it stands and holds a ritual (a telegraph and a circle on
+// Tests for the summoner (enemy tactics R18): its ability is a ritual it stands still for (a telegraph and a circle on
 // the floor); completed, SummonCount minions appear around it at its level, never more than MaxMinions alive; a stop or a
 // stagger breaks the ritual; minions outlive the summoner; a wave (and so an arena) waits for the minions too.
 
@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Enemies/Abilities/EnemyRitualAbility.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyWaveSpawner.h"
 #include "Enemies/Types/EnemyCyberDog.h"
@@ -49,10 +50,20 @@ namespace EnemiesTypesSummonerTest
 			F.Tick(0.3f);
 		}
 
+		UEnemyRitualAbility& Ability() const
+		{
+			return *TestEnemies::Ability<UEnemyRitualAbility>(*Summoner, EnemyTags::Ability_Ritual);
+		}
+
+		bool Start() const
+		{
+			return Summoner->GetAbilities()->Use(EnemyTags::Ability_Ritual, Target);
+		}
+
 		void Ritual(const ShootingTest::FWorldFixture& F) const
 		{
-			Summoner->UpdateAttack(Target, true);
-			F.Tick(Summoner->RitualTime + 0.1f);
+			Start();
+			F.Tick(Ability().RitualTime + 0.1f);
 		}
 	};
 }
@@ -64,9 +75,6 @@ bool FEnemiesTypesSummonerDefaultsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("No gun"), Summoner->AttackAbility == nullptr);
 	TestTrue(TEXT("Far behind: the cover role only"), Summoner->AllowedRoles.Num() == 1 && Summoner->AllowedRoles[0] == EEnemyRole::Cover);
 	TestTrue(TEXT("Prefers cover"), Summoner->CoverUse.Cover == EEnemyCoverUse::Always);
-	TestTrue(TEXT("Summons cyber dogs"), Summoner->MinionClass && Summoner->MinionClass->IsChildOf<AEnemyCyberDog>());
-	TestEqual(TEXT("Two at a time"), Summoner->SummonCount, 2);
-	TestEqual(TEXT("At most four alive"), Summoner->MaxMinions, 4);
 	TestNotNull(TEXT("A telegraph"), Summoner->GetTelegraph());
 	int32 Cores = 0;
 	for (const UEnemyWeakSpotComponent* Spot : TInlineComponentArray<UEnemyWeakSpotComponent*>(Summoner))
@@ -82,23 +90,20 @@ bool FEnemiesTypesSummonerRitualTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
 	const EnemiesTypesSummonerTest::FScene S(F);
-	S.Summoner->UpdateAttack(S.Target, false);
-	TestFalse(TEXT("No token: no ritual"), S.Summoner->IsInRitual());
-	S.Summoner->UpdateAttack(S.Target, true);
-	TestTrue(TEXT("A ritual"), S.Summoner->IsInRitual());
+	TestTrue(TEXT("A ritual"), S.Start() && S.Summoner->IsInRitual());
 	TestTrue(TEXT("Telegraphed"), S.Summoner->GetTelegraph()->GetKind() == EEnemyTelegraphKind::Ritual);
-	const TWeakObjectPtr<const AEnemyHazardZone> Circle = S.Summoner->GetRitualCircle();
+	const TWeakObjectPtr<const AEnemyHazardZone> Circle = S.Ability().GetCircle();
 	TestTrue(TEXT("A circle on the floor"), Circle.IsValid() && FVector::Dist2D(Circle->GetActorLocation(), S.Summoner->GetActorLocation()) < 5.f);
 	TestTrue(TEXT("Stands still"), S.Summoner->IsAttackLocked());
-	F.Tick(S.Summoner->RitualTime * 0.8f);
+	F.Tick(S.Ability().RitualTime * 0.8f);
 	TestEqual(TEXT("Nobody yet"), S.Summoned.Num(), 0);
-	F.Tick(S.Summoner->RitualTime * 0.2f + 0.1f);
+	F.Tick(S.Ability().RitualTime * 0.2f + 0.1f);
 	TestEqual(TEXT("Two minions"), S.Summoned.Num(), 2);
-	TestEqual(TEXT("Counted alive"), S.Summoner->GetAliveMinions(), 2);
+	TestEqual(TEXT("Counted alive"), S.Ability().GetAliveMinions(), 2);
 	for (const AEnemyCharacter* Minion : S.Summoned)
 	{
 		TestTrue(TEXT("A cyber dog"), Minion && Minion->IsA<AEnemyCyberDog>());
-		TestTrue(TEXT("Next to it"), Minion && FVector::Dist2D(Minion->GetActorLocation(), S.Summoner->GetActorLocation()) <= S.Summoner->SummonRadius + 100.f);
+		TestTrue(TEXT("Next to it"), Minion && FVector::Dist2D(Minion->GetActorLocation(), S.Summoner->GetActorLocation()) <= S.Ability().SummonRadius + 100.f);
 		TestTrue(TEXT("At its level"), Minion && Minion->GetEnemyLevel() == 7);
 		TestTrue(TEXT("In the group"), Minion && F.World->GetSubsystem<UEnemyDirectorSubsystem>()->GetEnemies().Contains(Minion));
 	}
@@ -113,19 +118,19 @@ bool FEnemiesTypesSummonerLimitTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	const EnemiesTypesSummonerTest::FScene S(F);
 	S.Ritual(F);
-	F.Tick(S.Summoner->RitualCooldown);
+	F.Tick(S.Ability().Cooldown);
 	S.Ritual(F);
-	TestEqual(TEXT("Four minions"), S.Summoner->GetAliveMinions(), 4);
+	TestEqual(TEXT("Four minions"), S.Ability().GetAliveMinions(), 4);
 	TestFalse(TEXT("At the limit: no attack"), S.Summoner->CanAttack(S.Target));
-	F.Tick(S.Summoner->RitualCooldown);
-	S.Summoner->UpdateAttack(S.Target, true);
+	F.Tick(S.Ability().Cooldown);
+	S.Start();
 	TestFalse(TEXT("No ritual at the limit"), S.Summoner->IsInRitual());
 	EnemiesTest::Hit(S.Summoned[0], 10000.f);
 	F.Tick(0.1f);
-	TestEqual(TEXT("A dead one frees a place"), S.Summoner->GetAliveMinions(), 3);
+	TestEqual(TEXT("A dead one frees a place"), S.Ability().GetAliveMinions(), 3);
 	TestTrue(TEXT("May summon again"), S.Summoner->CanAttack(S.Target));
 	S.Ritual(F);
-	TestEqual(TEXT("Only up to the limit"), S.Summoner->GetAliveMinions(), 4);
+	TestEqual(TEXT("Only up to the limit"), S.Ability().GetAliveMinions(), 4);
 	return true;
 }
 
@@ -135,22 +140,22 @@ bool FEnemiesTypesSummonerBreakTest::RunTest(const FString& Parameters)
 	{
 		const ShootingTest::FWorldFixture F(true);
 		const EnemiesTypesSummonerTest::FScene S(F);
-		S.Summoner->UpdateAttack(S.Target, true);
-		F.Tick(S.Summoner->RitualTime * 0.5f);
+		S.Start();
+		F.Tick(S.Ability().RitualTime * 0.5f);
 		S.Summoner->StopAttack();
 		TestFalse(TEXT("Stopped"), S.Summoner->IsInRitual());
 		TestFalse(TEXT("No sign"), S.Summoner->GetTelegraph()->IsTelegraphing());
-		F.Tick(S.Summoner->RitualTime);
+		F.Tick(S.Ability().RitualTime);
 		TestEqual(TEXT("Nobody summoned"), S.Summoned.Num(), 0);
 	}
 	const ShootingTest::FWorldFixture F(true);
 	const EnemiesTypesSummonerTest::FScene S(F);
-	S.Summoner->UpdateAttack(S.Target, true);
-	F.Tick(S.Summoner->RitualTime * 0.5f);
+	S.Start();
+	F.Tick(S.Ability().RitualTime * 0.5f);
 	EnemiesTest::Hit(S.Summoner, S.Summoner->GetHealth()->GetMaxHealth() * 0.3f); // heavy damage: staggered
 	TestTrue(TEXT("Staggered"), S.Summoner->IsStaggered());
 	TestFalse(TEXT("The stagger breaks the ritual"), S.Summoner->IsInRitual());
-	F.Tick(S.Summoner->RitualTime);
+	F.Tick(S.Ability().RitualTime);
 	TestEqual(TEXT("Nobody summoned"), S.Summoned.Num(), 0);
 	return true;
 }

@@ -1,5 +1,5 @@
-// Tests for the buffer's body, the DM-09 War Manager (Docs/Features/BufferBody.md): the clip its state picks, and
-// BP_Enemy_Buffer in a bare world - separate parts moving with one skeleton, colliders on the bones of the demon, the chair
+// Tests for the buffer's body, the DM-09 War Manager (Docs/Features/BufferBody.md),
+// BP_Enemy_Buffer in a bare world: the clip its animation blueprint picks - separate parts moving with one skeleton, colliders on the bones of the demon, the chair
 // and the tablet, the zones and the beam on their bones, a shot at the tablet breaking the link, a hit rocking the pose, the
 // screens lit only by a link, and the death clip instead of a ragdoll.
 
@@ -7,9 +7,8 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "Animation/AnimSequence.h"
-#include "Animation/ClipBlendAnimInstance.h"
 #include "Animation/DeathRagdollComponent.h"
+#include "Animation/AnimSequenceBase.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -17,13 +16,16 @@
 #include "Enemies/Types/EnemyBeamComponent.h"
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyLookComponent.h"
+#include "Enemies/Types/EnemyTelegraphComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
-#include "Tests/EnemyTypesTestContent.h"
+#include "Tests/RockedEnemies.h"
 #include "Tests/TestShooting.h"
 
 namespace EnemiesTypesBufferBodyTest
@@ -50,10 +52,9 @@ namespace EnemiesTypesBufferBodyTest
 		return Parts;
 	}
 
-	UAnimSequenceBase* ClipOf(const AEnemyBuffer& Buffer)
+	bool Plays(const AEnemyBuffer& Buffer, const TCHAR* Clip)
 	{
-		const UClipBlendAnimInstance* Anim = Cast<UClipBlendAnimInstance>(Buffer.GetMesh()->GetAnimInstance());
-		return Anim ? Anim->GetBlend().Current.Clip.Get() : nullptr;
+		return RockedEnemies::PlayingClip(Buffer) == FString(TEXT("A_WarManager_")) + Clip;
 	}
 
 	/** Every tagged part's visibility; false if there is none. */
@@ -89,31 +90,57 @@ namespace EnemiesTypesBufferBodyTest
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesBufferBodyClipTest, "TypicalShooter.Enemies.Types.BufferBody.ClipPick", ShootingTest::Flags)
 bool FEnemiesTypesBufferBodyClipTest::RunTest(const FString& Parameters)
 {
-	using EClip = EBufferBodyClip;
+	using namespace EnemiesTypesBufferBodyTest;
 	using EReaction = EBufferBodyReaction;
-	FBufferBodyAnimation Body;
-	TestEqual(TEXT("At rest: idle"), Body.Update({}), EClip::Idle);
-	TestEqual(TEXT("Linked: the tablet raised"), Body.Update({.bLinked = true}), EClip::Link);
-	TestEqual(TEXT("Flying, linked or not"), Body.Update({.bLinked = true, .bFlying = true}), EClip::Fly);
-	TestEqual(TEXT("Stops: swings over"), Body.Update({.bLinked = true}), EClip::FlyStop);
-	TestEqual(TEXT("... to the end"), Body.Update({.bLinked = true}), EClip::FlyStop);
-	TestEqual(TEXT("Then the link again"), Body.Update({.bLinked = true, .bFinished = true}), EClip::Link);
+	const ShootingTest::FWorldFixture F(true);
+	AEnemyBuffer* Buffer = RockedEnemies::Spawn<AEnemyBuffer>(F, EnemyTypesTestContent::Buffer);
+	Buffer->SetActorTickEnabled(false); // the test tells the body what it reacts to, not the buffer
+	UBufferBodyComponent& Body = *Buffer->GetBody();
+	UEnemyTelegraphComponent* Telegraph = Buffer->FindComponentByClass<UEnemyTelegraphComponent>();
+	const auto Expect = [this, &F, Buffer](const TCHAR* What, const TCHAR* Clip, const float Seconds = 0.3f, const bool bFlying = false)
+	{
+		for (float Time = 0.f; Time < Seconds; Time += Frame)
+		{
+			Buffer->GetCharacterMovement()->Velocity = FVector(bFlying ? Buffer->GetCharacterMovement()->MaxWalkSpeed : 0.f, 0.f, 0.f);
+			F.Tick(Frame, Frame);
+		}
+		TestEqual(What, RockedEnemies::PlayingClip(*Buffer), FString(TEXT("A_WarManager_")) + Clip);
+	};
+	Expect(TEXT("At rest: idle"), TEXT("Idle"));
+	Telegraph->Start(EEnemyTelegraphKind::Link, TNumericLimits<float>::Max(), FVector::ZeroVector, Buffer);
+	Expect(TEXT("Linked: the tablet raised"), TEXT("Link"));
+	Expect(TEXT("Flying, linked or not"), TEXT("Fly"), 0.5f, true);
+	Expect(TEXT("Stops: swings over"), TEXT("FlyStop"));
+	Expect(TEXT("Then the link again"), TEXT("Link"), 2.f);
 
-	TestEqual(TEXT("The link broke"), Body.Update({.Reaction = EReaction::LinkBreak}), EClip::LinkBreak);
-	TestEqual(TEXT("... to the end even in flight"), Body.Update({.Reaction = EReaction::LinkBreak, .bFlying = true}), EClip::LinkBreak);
-	TestEqual(TEXT("Once: idle while it cools down"), Body.Update({.Reaction = EReaction::LinkBreak, .bFinished = true}), EClip::Idle);
-	TestEqual(TEXT("... and stays idle"), Body.Update({.Reaction = EReaction::LinkBreak}), EClip::Idle);
+	Telegraph->Cancel();
+	Body.SetReaction(EReaction::LinkBreak);
+	Expect(TEXT("The link broke"), TEXT("LinkBreak"));
+	Expect(TEXT("... to the end even in flight"), TEXT("LinkBreak"), 0.3f, true);
+	Expect(TEXT("Once: idle while it cools down"), TEXT("Idle"), 2.f);
+	Body.SetReaction(EReaction::None);
+	Expect(TEXT("... and stays idle"), TEXT("Idle"));
 
-	TestEqual(TEXT("Staggered"), Body.Update({.Reaction = EReaction::Stagger}), EClip::Stagger);
-	TestEqual(TEXT("A weaker reaction after it does not cut in"), Body.Update({.Reaction = EReaction::LinkBreak}), EClip::Stagger);
-	TestEqual(TEXT("... nor play later"), Body.Update({.Reaction = EReaction::LinkBreak, .bFinished = true}), EClip::Idle);
-	TestEqual(TEXT("Staggered again"), Body.Update({.Reaction = EReaction::Stagger}), EClip::Stagger);
-	TestEqual(TEXT("Dead: at once"), Body.Update({.Reaction = EReaction::Death}), EClip::Death);
-	TestEqual(TEXT("... for good"), Body.Update({.Reaction = EReaction::Death, .bFinished = true}), EClip::Death);
-	TestTrue(TEXT("Idle, flight and link loop, the rest play once"), FBufferBodyAnimation::IsLooped(EClip::Idle)
-		&& FBufferBodyAnimation::IsLooped(EClip::Fly) && FBufferBodyAnimation::IsLooped(EClip::Link)
-		&& !FBufferBodyAnimation::IsLooped(EClip::FlyStop) && !FBufferBodyAnimation::IsLooped(EClip::LinkBreak)
-		&& !FBufferBodyAnimation::IsLooped(EClip::Stagger) && !FBufferBodyAnimation::IsLooped(EClip::Death));
+	Body.SetReaction(EReaction::Stagger);
+	Expect(TEXT("Staggered"), TEXT("Stagger"));
+	Body.SetReaction(EReaction::LinkBreak);
+	Expect(TEXT("A weaker reaction after it does not cut in"), TEXT("Stagger"));
+	Expect(TEXT("... nor play later"), TEXT("Idle"), 1.3f);
+	Body.SetReaction(EReaction::Stagger);
+	Expect(TEXT("Staggered again"), TEXT("Stagger"));
+	Body.SetReaction(EReaction::Death);
+	Expect(TEXT("Dead: at once"), TEXT("Death"), 0.1f);
+	Expect(TEXT("... for good"), TEXT("Death"), 4.f);
+	const double DeadHead = RockedEnemies::Bone(*Buffer, TEXT("head")).GetLocation().Z;
+
+	const AEnemyBuffer* Found = RockedEnemies::Spawn<AEnemyBuffer>(F, EnemyTypesTestContent::Buffer, FVector(0.0, 1000.0, 0.0));
+	F.Tick(0.1f);
+	const double CalmHead = RockedEnemies::Bone(*Found, TEXT("head")).GetLocation().Z;
+	Found->GetBody()->OnReactionChanged.Broadcast(EReaction::Death, true);
+	F.Tick(0.3f);
+	const double FoundHead = RockedEnemies::Bone(*Found, TEXT("head")).GetLocation().Z;
+	TestTrue(FString::Printf(TEXT("Seen for the first time already dead: lies at once (the head at %.0f, calm %.0f, dead %.0f cm)"),
+		FoundHead, CalmHead, DeadHead), FMath::Abs(FoundHead - DeadHead) < 5.0 && FoundHead < CalmHead - 10.0);
 	return true;
 }
 
@@ -127,10 +154,6 @@ bool FEnemiesTypesBufferBodyPartsTest::RunTest(const FString& Parameters)
 	if (!TestNotNull(TEXT("A skinned body"), Mesh->GetSkeletalMeshAsset()))
 	{
 		return false;
-	}
-	for (int32 Clip = 0; Clip <= static_cast<int32>(EBufferBodyClip::Death); ++Clip)
-	{
-		TestNotNull(FString::Printf(TEXT("Clip %d is set"), Clip), Buffer->GetBody()->Clips.Get(static_cast<EBufferBodyClip>(Clip)));
 	}
 	const TArray<USkeletalMeshComponent*> Parts = PartsOf(*Buffer);
 	TestTrue(FString::Printf(TEXT("The chair, tablet, cup, jacket and screens are parts of their own (%d)"), Parts.Num()), Parts.Num() >= 5);
@@ -180,13 +203,14 @@ bool FEnemiesTypesBufferBodyLinkTest::RunTest(const FString& Parameters)
 	const AEnemyBuffer* Buffer = Spawn(F);
 	const USkeletalMeshComponent* Mesh = Buffer->GetMesh();
 	TestTrue(TEXT("Alone: no screens"), LinkPartsAre(*Buffer, false));
-	TestEqual(TEXT("Alone: idle"), ClipOf(*Buffer), Buffer->GetBody()->Clips.Idle.Get());
+	TestTrue(TEXT("Alone: idle"), Plays(*Buffer, TEXT("Idle")));
 
 	EnemiesTest::SpawnEnemy(F, FVector(0.f, 500.f, 0.f), 0.f);
+	Buffer->GetAbilities()->Use(EnemyTags::Ability_Link, nullptr);
 	F.Tick(1.f);
 	TestNotNull(TEXT("Linked"), Buffer->GetLinkedAlly());
 	TestTrue(TEXT("The screens light up"), LinkPartsAre(*Buffer, true));
-	TestEqual(TEXT("The tablet is raised"), ClipOf(*Buffer), Buffer->GetBody()->Clips.Link.Get());
+	TestTrue(TEXT("The tablet is raised"), Plays(*Buffer, TEXT("Link")));
 	const FVector Tablet = Mesh->GetBoneLocation(TEXT("tablet"));
 	TestTrue(TEXT("The core sits on the tablet"), Buffer->GetEmitter()->GetAttachSocketName() == TEXT("tablet")
 		&& FVector::Dist(Buffer->GetEmitter()->GetComponentLocation(), Tablet) <= 15.f);
@@ -200,7 +224,7 @@ bool FEnemiesTypesBufferBodyLinkTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A shot at the tablet wounds"), Buffer->GetHealth()->GetHealth() < Buffer->GetHealth()->GetMaxHealth());
 	TestNull(TEXT("... and breaks the link"), Buffer->GetLinkedAlly());
 	TestTrue(TEXT("The screens go out"), LinkPartsAre(*Buffer, false));
-	TestEqual(TEXT("The body nods"), ClipOf(*Buffer), Buffer->GetBody()->Clips.LinkBreak.Get());
+	TestTrue(TEXT("The body nods"), Plays(*Buffer, TEXT("LinkBreak")));
 	return true;
 }
 
@@ -211,7 +235,6 @@ bool FEnemiesTypesBufferBodyRockTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	AEnemyBuffer* Buffer = Spawn(F);
 	const USkeletalMeshComponent* Mesh = Buffer->GetMesh();
-	const UBufferBodyComponent& Body = *Buffer->GetBody();
 	const double Before = Mesh->GetBoneLocation(TEXT("head")).X;
 	Shoot(F, Mesh->GetBoneLocation(TEXT("spine_02")), 5.f);
 	double Back = 0.0;
@@ -221,19 +244,19 @@ bool FEnemiesTypesBufferBodyRockTest::RunTest(const FString& Parameters)
 		Back = FMath::Max(Back, Before - Mesh->GetBoneLocation(TEXT("head")).X);
 	}
 	TestTrue(FString::Printf(TEXT("A shot from the front rocks the chair back with the demon (%.1f cm)"), Back), Back > 3.0);
-	TestTrue(FString::Printf(TEXT("... within the limit (%.1f deg)"), Body.GetChair().GetTilt().Size()),
-		Body.Rocking.MaxTilt > 0.f && Body.GetChair().GetTilt().Size() <= Body.Rocking.MaxTilt + UE_KINDA_SMALL_NUMBER);
 
 	Buffer->GetCharacterMovement()->Velocity = FVector(Buffer->GetCharacterMovement()->MaxWalkSpeed, 0.f, 0.f);
 	F.Tick(Frame, Frame);
-	TestEqual(TEXT("Moving: flies"), ClipOf(*Buffer), Body.Clips.Fly.Get());
+	TestTrue(TEXT("Moving: flies"), Plays(*Buffer, TEXT("Fly")));
 
 	EnemiesTest::Hit(Buffer, 1000.f);
 	F.Tick(0.1f);
-	TestEqual(TEXT("Dies playing its death clip"), ClipOf(*Buffer), Body.Clips.Death.Get());
+	TestTrue(TEXT("Dies playing its death clip"), Plays(*Buffer, TEXT("Death")));
 	TestFalse(TEXT("No ragdoll"), Buffer->GetDeathRagdoll()->IsRagdolling());
 	const TWeakObjectPtr<AEnemyBuffer> Weak = Buffer;
-	F.Tick(Body.Clips.Death ? Body.Clips.Death->GetPlayLength() : 0.f);
+	const UAnimSequenceBase* Death = LoadObject<UAnimSequenceBase>(nullptr,
+		TEXT("/Game/Enemies/Animations/Common/Common/Common/A_WarManager_Death.A_WarManager_Death"));
+	F.Tick(Death ? Death->GetPlayLength() : 0.f);
 	TestTrue(TEXT("The body stays while the clip plays"), Weak.IsValid());
 	return true;
 }

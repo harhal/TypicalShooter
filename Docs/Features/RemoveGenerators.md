@@ -50,7 +50,7 @@
 - [x] 11. Документация: `Docs/Testing.md`, `Docs/Conventions.md`, CLAUDE.md, скилл `feature-workflow`, заметка в доках фич
 
 ## Как устроено
-- `ST_Enemy` правится в редакторе StateTree; тесты поведения берут сам ассет (`EnemiesTest::LoadBehavior`),
+- Деревья `ST_Enemy_*` правятся в редакторе StateTree; тесты поведения берут сам ассет (`EnemiesTest::LoadBehavior`),
   `Enemies.Behavior.TreeCompiles` — что дерево готово к запуску и содержит состояния ролей и укрытий.
 - Контент забега проверяется по самим ассетам (`Tests/RunContentTestFixture.h`: `DA_Run_Default` → биомы → стили комнат):
   `RunBiomes.BiomesValid` (иконка, лут, тема в области биома, нужные стили, валидация), `RunBiomes.StyleAssets` (свой

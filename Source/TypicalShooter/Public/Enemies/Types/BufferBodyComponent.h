@@ -1,51 +1,31 @@
-// What the buffer's body shows (Docs/Features/BufferBody.md R2, R5-R8), the same on every machine: the clip for now, the
-// rocking chair on top of it, the parts that move with its bones and the screens of the link. The server tells everyone
-// two things: a hit that pushes the chair (its direction and damage, each machine runs the spring on its own) and the
-// reaction the body is in (its link broke, it is staggered, it died).
+// What the buffer's body tells its animation blueprint on every machine (Docs/Features/BufferBody.md R7, R10): the hits it
+// takes, what it reacts to (its link broke, it is staggered, it died) and whether its link holds. Which clip that is and how
+// a hit rocks the chair is the blueprint's business. It also keeps the body's parts on the bones of its mesh and lights the
+// screens while the link holds (R2, R8).
 
 #pragma once
 
-#include "Animation/BoneOffsets.h"
-#include "Components/ActorComponent.h"
-#include "Enemies/Types/BufferBodyAnimation.h"
-#include "Enemies/Types/BufferChairSpring.h"
-#include "Engine/NetSerialization.h"
+#include "Enemies/Types/BufferBodyReaction.h"
+#include "Enemies/Types/EnemyBodyHitsComponent.h"
 #include "BufferBodyComponent.generated.h"
 
 class UEnemyTelegraphComponent;
 class USkeletalMeshComponent;
-struct FHitResult;
-struct FShotDamage;
+
+/** bInstant: the body just appeared here with this reaction, show it so without playing how it got there. */
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FBufferBodyReactionChanged, EBufferBodyReaction, NewReaction, bool, bInstant);
 
 UCLASS(ClassGroup = (Enemies))
-class TYPICALSHOOTER_API UBufferBodyComponent : public UActorComponent
+class TYPICALSHOOTER_API UBufferBodyComponent : public UEnemyBodyHitsComponent
 {
 	GENERATED_BODY()
 
 public:
 	UBufferBodyComponent();
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
-	FBufferChairSpringSettings Rocking;
-
-	/** Turned by the chair's lean. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
-	FName ChairBone;
-
-	/** Late behind the chair: the head, the hanging leg, the tail. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
-	TArray<FName> FollowerBones;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
-	FBufferBodyClips Clips;
-
-	/** From this ground speed on it flies, cm/s. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body", meta = (ClampMin = "0", Units = "CentimetersPerSecond"))
-	float FlySpeed = 0.f;
-
-	/** Crossfade between clips, seconds. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body", meta = (ClampMin = "0", Units = "s"))
-	float BlendTime = 0.f;
+	/** Every machine. */
+	UPROPERTY(BlueprintAssignable, Category = "Body")
+	FBufferBodyReactionChanged OnReactionChanged;
 
 	/** Parts of the body with this component tag show only while the link holds (the holographic screens). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Body")
@@ -57,7 +37,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Body")
 	EBufferBodyReaction GetReaction() const { return Reaction; }
 
-	const FBufferChairSpring& GetChair() const { return Chair; }
+	/** Every machine. */
+	UFUNCTION(BlueprintPure, Category = "Body")
+	bool IsLinked() const;
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -66,27 +48,15 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	void HandleDamage(const FShotDamage& Damage, const FHitResult& Hit);
-
-	/** Direction in the world. A lost one only costs a swing. */
-	UFUNCTION(NetMulticast, Unreliable)
-	void MulticastPushChair(FVector_NetQuantizeNormal Direction, float Damage);
-
-	UPROPERTY(Replicated)
-	EBufferBodyReaction Reaction = EBufferBodyReaction::None;
+	UFUNCTION()
+	void OnRep_Reaction();
 
 	/** The body's other parts take the bones of its mesh. */
 	void GatherParts();
-	bool IsLinked() const;
 	void UpdateLinkParts() const;
-	void Animate();
-	TArray<FBoneOffset> GetBoneOffsets() const;
 
-	FBufferChairSpring Chair;
-	FBufferBodyAnimation Animation;
-
-	UPROPERTY(Transient)
-	TObjectPtr<USkeletalMeshComponent> Mesh;
+	UPROPERTY(ReplicatedUsing = OnRep_Reaction)
+	EBufferBodyReaction Reaction = EBufferBodyReaction::None;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<USkeletalMeshComponent>> LinkParts;

@@ -24,7 +24,14 @@ public class TypicalShooterEditor : ModuleRules
 			"TypicalShooter",
 			"GameplayAbilities",
 			"GameplayTags",
-			"HarhalHexagonalGrid"
+			"HarhalHexagonalGrid",
+			// Behaviour trees built in memory (tests).
+			"AIModule",
+			"GameplayStateTreeModule",
+			"GameplayTasks",
+			"PropertyBindingUtils",
+			"StateTreeEditorModule",
+			"StateTreeModule"
 		});
 
 		// Test fixtures of the game module (Tests/*Fixture.h).

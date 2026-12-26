@@ -34,8 +34,11 @@
   навмешу.
 - R9. Враг всегда поворачивается к цели и стреляет, только если есть линия видимости от дула до цели
   (трасса `Visibility` не упирается в стену или другого врага); без видимости — прекращает огонь и подходит ближе.
-- R10. Поведение собрано в StateTree (`ST_Enemy`) из C++-задач; логика задач — в тестируемых функциях /
+- R10. Поведение собрано в StateTree (`ST_Enemy_<Тип>`) из C++-задач; логика задач — в тестируемых функциях /
   компонентах, задачи — тонкие обёртки.
+- R13. (Решено 2026-12-26, [EnemyBehaviorTrees.md](EnemyBehaviorTrees.md).) Поведение каждого типа врага, включая его особую атаку, лежит в дереве поведения —
+  ассете, который правится руками в редакторе. Дерево решает, что и когда делать, и работает вместе с GAS: действия выполняют
+  способности, условия и паузы выражены тегами, откатами и эффектами.
 
 **Координация (задел)**
 - R11. Все живые враги регистрируются в подсистеме мира `UEnemyDirectorSubsystem` (появление / смерть); через
@@ -55,7 +58,7 @@
 
 **Контент**
 - R14. На `Lvl_FirstPerson` есть навмеш и спавнер волн; враг — `BP_Enemy` (манекен UE из шаблона), контроллер —
-  `BP_EnemyAIController` со `ST_Enemy`.
+  `BP_EnemyAIController`, дерево — в `Behavior` врага.
 
 **Вне рамок:** смерть и респавн игрока; анимации стрельбы, звуки, VFX; лут с врагов; разные типы врагов и
 укрытия; координация группы (только задел R11); сетевая проверка; урон врагов друг другу специально не
@@ -143,9 +146,10 @@
   «Enemy», контекст — `AIController`): `Enemy: Track Target`, `Enemy: Shoot When Visible` (на выходе отпускает атаку),
   `Enemy: Keep Distance` (параметры `FEnemyStandSettings`: полоса 800–1600, разброс 20° / 60°, на выходе останавливается).
   Все бегут бесконечно — кладутся в одно состояние и работают параллельно.
-- Дерево `/Game/Enemies/AI/Common/Common/Common/ST_Enemy` (схема StateTree AI Component) правится руками в редакторе StateTree
-  (генератор удалён, [RemoveGenerators](RemoveGenerators.md)) —
-  Root → Combat {Track Target, Shoot When Visible} → по состоянию на роль (`Pressure` / `Flank` / `Cover`, условие
+- Деревья — `/Game/Enemies/AI/Common/Common/Common` (схема StateTree AI Component), правятся руками в редакторе StateTree;
+  какое у кого, задаёт `Behavior` в блюпринте противника ([EnemyBehaviorTrees.md](EnemyBehaviorTrees.md)). Стрелки —
+  `ST_Enemy_Shooter`: Root {Track Target, Shoot When Visible} → `Staggered` / `Position` (вложенное `ST_Enemy_Positioning`).
+  `ST_Enemy_Positioning`: Combat → по состоянию на роль (`Pressure` / `Flank` / `Cover`, условие
   `Enemy: Has Role`) и `Free`, в каждом Keep Distance (схема — в [EnemyCoordination.md](EnemyCoordination.md)); контекст
   задач и условий привязывается автоматически по типу.
 - Волны — [`AEnemyWaveSpawner`](../../Source/TypicalShooter/Public/Enemies/EnemyWaveSpawner.h) (сервер): `Waves` (список
@@ -166,7 +170,7 @@
   не про врагов выключают волны через [EnemyWavesTestGuard.h](../../Source/TypicalShooter/Private/Tests/EnemyWavesTestGuard.h)).
 
 ## Настройка контента
-Дерево поведения правим в редакторе StateTree (`ST_Enemy`). Параметры полосы дистанций — `FEnemyStandSettings` задачи
+Дерево поведения правим в редакторе StateTree: у каждого типа своё, общая часть — `ST_Enemy_Positioning`. Параметры полосы дистанций — `FEnemyStandSettings` задачи
 Keep Distance в состояниях дерева. `TypicalShooter.Enemies.Behavior.TreeCompiles` проверяет, что дерево готово к запуску
 и содержит состояния, на которые опираются контроллер и тесты.
 
@@ -189,8 +193,8 @@ Keep Distance в состояниях дерева. `TypicalShooter.Enemies.Beha
   только прицел.
 - Физический ассет нового тела: по телу на каждую крупную кость, подогнанные к мешу (не меньше пяти). Генератор Unreal не
   делает фигуры меньше 0.5 единицы: у скелета с масштабом костей 100 (собака) он даёт капсулы по 70 см, размеры задаются руками.
-- `Blueprints/BP_EnemyAIController` (от `AEnemyAIController`): `Behavior = ST_Enemy`.
-- `AI/ST_Enemy` — дерево поведения (см. выше).
+- `Blueprints/BP_EnemyAIController` (от `AEnemyAIController`): общий контроллер; дерево — `Behavior` в блюпринте противника.
+- `AI/ST_Enemy_*` — деревья поведения (см. выше).
 
 Уровень `Lvl_FirstPerson`:
 - `NavMeshBounds_Arena` — на всю арену (центр (0, 0, 300), масштаб 22 × 22 × 8). Навмеш строится в рантайме:
@@ -255,7 +259,7 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 ## Ограничения и грабли
 - В «голом» тестовом мире нет навигационной системы: `MoveToLocation` не стартует даже по прямой. Тесты движения
   вызывают `EnemiesTest::AddNavigation` (система без навданных — прямые перемещения работают).
-- StateTree-тулсет Unreal MCP только читает деревья: `ST_Enemy` правится руками в редакторе.
+- StateTree-тулсет Unreal MCP только читает деревья: они правятся руками в редакторе.
 - При загрузке уровня `LogNavigation` предупреждает «Recreating dtNavMesh instance» — сохранённый `RecastNavMesh` пуст,
   навмеш пересобирается в рантайме (динамическая генерация); безвредно.
 - Враги не различают «своих»: снаряд врага ранит другого врага, если тот влезет на линию огня после выстрела
@@ -264,6 +268,7 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
   останавливает обычная коллизия капсул.
 
 ## Открытые задачи
+- [ ] R13: спроектировать и перенести поведение типов врагов в деревья поведения вместе со способностями GAS (отдельная фича).
 - [x] Координация группы через `UEnemyDirectorSubsystem` — роли, сектора, токены атаки: [EnemyCoordination.md](EnemyCoordination.md).
 - [x] Анимации стрельбы, оружие в руках, смерть рэгдоллом — [Locomotion](Locomotion.md), этап 1.
 - [ ] Звук и VFX; неуязвимость во время анимации появления — решить, когда появится сама анимация.

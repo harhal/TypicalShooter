@@ -15,6 +15,8 @@
 class UAttackAttributeSet;
 class UCharacterActionAnimComponent;
 class UDeathRagdollComponent;
+class UEnemyAbilitiesComponent;
+class UStateTree;
 class UEnemyStaggerComponent;
 class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
@@ -45,6 +47,10 @@ public:
 	/** Uses UTSCharacterMovementComponent (locomotion). */
 	AEnemyCharacter(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
+	/** Its behaviour tree (AI component schema), run by its AI controller (enemy behaviour trees R1). None: it does nothing. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy")
+	TObjectPtr<UStateTree> Behavior;
+
 	/** Attack ability granted on the server (primary slot). */
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy|Attack")
 	TSubclassOf<UAttackGameplayAbility> AttackAbility;
@@ -54,6 +60,7 @@ public:
 	TArray<FAttackStatBonus> AttackStats;
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	virtual void Tick(float DeltaSeconds) override;
 
 	/** Before BeginPlay (deferred spawn): health, damage and behaviour grow with it (Run R8-R10). Clamped to 1-100. */
 	void SetEnemyLevel(int32 Level);
@@ -80,9 +87,9 @@ public:
 
 	/**
 	 * Could this enemy's attack reach Target right now (the coordinator hands attack tokens only to such enemies)? A shooter
-	 * checks CanShootAt; melee / kamikaze enemies override it with their own reach.
+	 * checks CanShootAt, others ask their attack abilities.
 	 */
-	virtual bool CanAttack(const AActor* Target) const { return CanShootAt(Target); }
+	bool CanAttack(const AActor* Target) const;
 
 	/** Roles the coordinator may give this enemy; empty = any. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
@@ -98,19 +105,14 @@ public:
 	/** Band for Role: this class's override, else UEnemyCoordinationSettings::RoleBands. */
 	FEnemyDistanceBand GetRoleBand(EEnemyRole ForRole) const;
 
-	/**
-	 * Server, every AI update: what this type does about attacking Target. bMayAttack = the AI lets it (it holds the
-	 * group's attack token, is not hidden in cover, not staggered). The shooter fires while it may and CanAttack; other
-	 * types start their own (telegraphed) attacks (enemy tactics, block C).
-	 */
-	virtual void UpdateAttack(const AActor* Target, bool bMayAttack);
-
-	/** Server: drop the attack in progress (combat left, staggered, dead): the shooter releases the trigger, other types
-	 *  cancel their wind-up / channel. */
-	virtual void StopAttack();
+	/** Server: drop the attack in progress (combat left, staggered, dead): releases the trigger, cancels the abilities. */
+	void StopAttack();
 
 	/** The attack holds the body (a wind-up, a lunge, the pause after it): the AI does not move this enemy meanwhile. */
-	virtual bool IsAttackLocked() const { return false; }
+	virtual bool IsAttackLocked() const;
+
+	/** What it can do besides shooting (enemy behaviour trees R4). */
+	UEnemyAbilitiesComponent* GetAbilities() const { return Abilities; }
 
 	class UEnemyWeakSpotComponent* GetHeadWeakSpot() const { return HeadWeakSpot; }
 
@@ -157,6 +159,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Enemy")
 	bool IsStaggered() const;
 
+	/** It takes no damage and hits on its weak spots do nothing (the buffer's link). */
+	UFUNCTION(BlueprintPure, Category = "Enemy")
+	bool IsInvulnerable() const;
+
 	UEnemyStaggerComponent* GetStagger() const { return Stagger; }
 
 	UDeathRagdollComponent* GetDeathRagdoll() const { return DeathRagdoll; }
@@ -202,6 +208,10 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UGasDamageReceiverComponent> DamageReceiver;
+
+	/** Its abilities; the blueprint lists them here, the behaviour tree uses them. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UEnemyAbilitiesComponent> Abilities;
 
 	/** One-shot animations (fire) from this enemy type's anim set (locomotion). */
 	UPROPERTY(VisibleAnywhere, Category = "Components")

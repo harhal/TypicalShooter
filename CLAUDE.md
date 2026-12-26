@@ -30,6 +30,7 @@ Communicate with the user in Russian; code, identifiers and commit messages in E
   `delete_node` / `create_node` / `connect_pins`. Nodes with stale pins can't be refreshed — delete,
   compile (so new variables enter the class), then recreate. A new widget variable's getter may be
   missing from `find_node_types`, but `create_node "Variables|<BP>|Get<Name>"` still works.
+  `read_graph_dsl` adds an unlinked `<Event>_Event_0` for every "Assign On..." node: delete those before saving.
 - `FInstancedStruct` JSON: `{"_structType": "/Script/Module.Struct", "field": ...}` (camelCase).
   Arrays are applied as diffs: `reset_properties` first, then set the full array.
 - Saving: `AssetTools.save_assets` with package paths. Level-placed actors (One File Per Actor) only
@@ -207,7 +208,7 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Shooting (`Shooting/`) | server GAS abilities, attack attributes, piercing projectiles, damage receivers | `Shooting.md` |
 | Loot (`Loot/`) | templates, modifiers, rarities, tables; seeded deterministic rolls | `LootGeneration.md` |
 | Movement, animation (`Movement/`, `Animation/`) | jump / sprint abilities, body and first person arms anim instances | `Locomotion.md` |
-| Enemies (`Enemies/`) | StateTree AI, group director with attack tokens, tactics and six types | `Enemies.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md` |
+| Enemies (`Enemies/`) | a StateTree per type that uses GAS abilities (`UEnemyAbility`), group director with attack tokens, tactics and six types | `Enemies.md`, `EnemyBehaviorTrees.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md`, `SummonerBody.md` |
 | Level rooms, puzzles, structures, shop (`LevelGen/Rooms/`, `Shop/`) | a pure plan of blocks and doors built by `ALevelRoomsBuilder` | `LevelRooms.md`, `ArenaPuzzles.md`, `PuzzleSlots.md`, `LevelStructures.md`, `LevelGenerationRules.md` |
 | Level tiles (`LevelGen/Tiles/`, editor `LevelTileEditor/`) | a tile is a blueprint class with a role, sets, one tile per cell, validation and editor windows | `TileActor.md`, `LevelTiles.md`, `TileOccupancy.md`, `CoreEditor.md` |
 | Tile states, lamps (`LevelGen/States/`, `StateIndicators/`) | broken / sealed / awaiting power / ready and power links | `TileStates.md`, `StateIndicators.md` |

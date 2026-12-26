@@ -1,4 +1,4 @@
-// StateTree tasks of the enemy behaviour (ST_Enemy, AI component schema). Thin wrappers: each tick calls one step of
+// StateTree tasks of the enemy behaviour (the ST_Enemy_* trees, AI component schema). Thin wrappers: each tick calls one step of
 // AEnemyAIController. All run until their state exits; put them in one state to run in parallel.
 
 #pragma once
@@ -30,6 +30,7 @@ struct TYPICALSHOOTER_API FEnemyTrackTargetTask : public FStateTreeTaskCommonBas
 
 	virtual EStateTreeRunStatus EnterState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override;
 	virtual EStateTreeRunStatus Tick(FStateTreeExecutionContext& Context, float DeltaTime) const override;
+	virtual void ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override;
 };
 
 /** Keeps its state active (a leaf that only shows where the enemy is, e.g. hidden in cover). */

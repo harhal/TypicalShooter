@@ -1,4 +1,4 @@
-// Runs the enemy StateTree asset ST_Enemy with an arena cover (enemy tactics R12): under the role state the enemy is Open
+// Runs the enemy StateTree asset ST_Enemy_Shooter with an arena cover (enemy tactics R12): under the role state the enemy is Open
 // while out of cover, InCover/Hidden at its spot without a token and InCover/Peeking with it.
 
 #include "Misc/AutomationTest.h"
@@ -34,7 +34,7 @@ bool FEnemiesBehaviorCoverStatesTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesBehaviorCoverStatesTest;
 	UStateTree* Tree = EnemiesTest::LoadBehavior();
-	if (!TestTrue(TEXT("ST_Enemy is ready to run"), Tree && Tree->IsReadyToRun()))
+	if (!TestTrue(TEXT("ST_Enemy_Shooter is ready to run"), Tree && Tree->IsReadyToRun()))
 	{
 		return false;
 	}
@@ -44,7 +44,7 @@ bool FEnemiesBehaviorCoverStatesTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	S.Controller->Behavior = Tree;
+	S.Enemy->Behavior = Tree;
 	S.Controller->UnPossess();
 	S.Controller->Possess(S.Enemy);
 
@@ -57,7 +57,7 @@ bool FEnemiesBehaviorCoverStatesTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("... under the role state"), S.Controller->GetActiveStateNames().Contains(FName(TEXT("Pressure"))));
 	}
 	TestTrue(FString::Printf(TEXT("Tokens back: Peeking (%s)"), *StatesOf(*S.Controller)), TickUntilState(F, *S.Controller, TEXT("Peeking"), 3.f));
-	F.Tick(0.1f); // the shoot task on Combat ticks before the role state's task sets the pose
+	F.Tick(0.1f); // the shoot task on the root ticks before the role state's task sets the pose
 	TestTrue(TEXT("Peeking, it fires"), S.Enemy->IsFiring());
 	return true;
 }

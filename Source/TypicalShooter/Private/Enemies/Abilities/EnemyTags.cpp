@@ -1,0 +1,20 @@
+#include "Enemies/Abilities/EnemyTags.h"
+
+namespace EnemyTags
+{
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Staggered, "Enemy.State.Staggered", "Staggered: no attack goes on or starts");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Ritual, "Enemy.Ability.Ritual", "The summoner's ritual");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Mark, "Enemy.Ability.Mark", "The caster's mark");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Channel, "Enemy.Ability.Channel", "The hacker's channel");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Link, "Enemy.Ability.Link", "The buffer's link");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Lunge, "Enemy.Ability.Lunge", "The cyber dog's lunge");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_TakeOff, "Enemy.Ability.TakeOff", "The imp drone's take-off");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Dash, "Enemy.Ability.Dash", "The imp drone's dash");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Flying, "Enemy.State.Flying", "The imp drone has taken off");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Invulnerable, "Enemy.State.Invulnerable", "The enemy takes no damage");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Ritual, "Enemy.Cooldown.Ritual", "The next ritual is not ready yet");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Mark, "Enemy.Cooldown.Mark", "The next mark is not ready yet");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Channel, "Enemy.Cooldown.Channel", "The next channel is not ready yet");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Link, "Enemy.Cooldown.Link", "The next link is not ready yet");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Duration, "Enemy.Data.Duration", "Duration of an enemy effect, set by its caller");
+}

@@ -251,10 +251,10 @@
     нет, и `ReleaseAttackToken` ничего не делает.
   - `GetCoordinatedRole(OutRole)` — роль от директора (false без координации); `GetActiveStateNames()` — активные
     состояния StateTree (отладка, тесты).
-- StateTree `ST_Enemy` (правится руками):
+- StateTree `ST_Enemy_Positioning` (правится руками, вложено в деревья типов; цель ведёт и стреляет дерево типа):
   ```
   Root
-  └─ Combat            Track Target, Shoot When Visible (с токеном)
+  └─ Combat
      ├─ Pressure       вход: Enemy: Has Role(Pressure); Keep Distance
      ├─ Flank          вход: Enemy: Has Role(Flank);    Keep Distance
      ├─ Cover          вход: Enemy: Has Role(Cover);    Keep Distance

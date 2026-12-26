@@ -1,12 +1,14 @@
-// Tests for the imp drone (enemy tactics R15, R25): the mode rules (stealth -> active when close or hurt, active -> dash
-// with the token in reach, never back), the type's defaults (roles, no retreat, no gun, the tank core), stealth turning
-// active, the death fuse and its radial explosion hurting the player and other enemies, and a core hit detonating at once.
+// Tests for the imp drone (enemy tactics R15, R25): the type's defaults (roles, no retreat, no gun, the tank core), stealth turning
+// active when close or hurt and never back, the death fuse and its radial explosion hurting the player and other enemies, and a core hit detonating at once.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Components/CapsuleComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyAbility.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/Types/ImpDroneMode.h"
@@ -40,41 +42,13 @@ namespace EnemiesTypesKamikazeTest
 			F.Tick(0.3f); // both stand on the floor
 		}
 
+		/** What its tree does while it sneaks. */
+		bool TakeOff() const { return Drone->GetAbilities()->Use(EnemyTags::Ability_TakeOff, Target); }
+
 		float TargetLost() const { return Receiver->MaxDurability - Receiver->GetDurability(); }
 
 		void Kill() const { EnemiesTest::Hit(Drone, Drone->GetHealth()->GetMaxHealth() * 2.f); }
 	};
-
-	ImpDroneModes::FInput Input(const EImpDroneMode Mode, const float Distance, const bool bDamaged = false, const bool bMayAttack = false)
-	{
-		ImpDroneModes::FInput In;
-		In.Mode = Mode;
-		In.DistanceToTarget = Distance;
-		In.bDamaged = bDamaged;
-		In.bMayAttack = bMayAttack;
-		In.ActivateDistance = 800.f;
-		In.DashDistance = 500.f;
-		return In;
-	}
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeModesTest, "TypicalShooter.Enemies.Types.Kamikaze.Modes", ShootingTest::Flags)
-bool FEnemiesTypesKamikazeModesTest::RunTest(const FString& Parameters)
-{
-	using EnemiesTypesKamikazeTest::Input;
-	using ImpDroneModes::Next;
-	constexpr EImpDroneMode Stealth = EImpDroneMode::Stealth;
-	constexpr EImpDroneMode Active = EImpDroneMode::Active;
-	TestEqual(TEXT("Far and unhurt: stays stealthy"), Next(Input(Stealth, 1500.f)), Stealth);
-	TestEqual(TEXT("Stealthy even with leave to attack"), Next(Input(Stealth, 1500.f, false, true)), Stealth);
-	TestEqual(TEXT("Close: takes off"), Next(Input(Stealth, 700.f)), Active);
-	TestEqual(TEXT("Hurt: takes off"), Next(Input(Stealth, 1500.f, true)), Active);
-	TestEqual(TEXT("No token: keeps flying"), Next(Input(Active, 300.f)), Active);
-	TestEqual(TEXT("Token but too far: keeps flying"), Next(Input(Active, 700.f, false, true)), Active);
-	TestEqual(TEXT("Token in dash reach: dashes"), Next(Input(Active, 400.f, false, true)), EImpDroneMode::Dash);
-	TestEqual(TEXT("Never back to stealth"), Next(Input(Active, 5000.f)), Active);
-	TestEqual(TEXT("A dash goes on"), Next(Input(EImpDroneMode::Dash, 5000.f)), EImpDroneMode::Dash);
-	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeDefaultsTest, "TypicalShooter.Enemies.Types.Kamikaze.Defaults", ShootingTest::Flags)
@@ -105,20 +79,20 @@ bool FEnemiesTypesKamikazeActivatesTest::RunTest(const FString& Parameters)
 	{
 		const ShootingTest::FWorldFixture F(true);
 		const EnemiesTypesKamikazeTest::FScene S(F, 2000.f);
-		S.Drone->UpdateAttack(S.Target, true);
-		TestEqual(TEXT("Far: stealthy, even with leave"), S.Drone->GetMode(), EImpDroneMode::Stealth);
+		TestFalse(TEXT("Far: cannot take off"), S.TakeOff());
+		TestEqual(TEXT("... stays stealthy"), S.Drone->GetMode(), EImpDroneMode::Stealth);
 		TestFalse(TEXT("Stealthy: no attack"), S.Drone->CanAttack(S.Target));
-		S.Target->SetActorLocation(FVector(S.Drone->ActivateDistance - 100.f, 0.f, 100.f));
-		S.Drone->UpdateAttack(S.Target, false);
+		S.Target->SetActorLocation(FVector(S.Drone->GetAbilities()->Find(EnemyTags::Ability_TakeOff)->Range - 100.f, 0.f, 100.f));
+		S.TakeOff();
 		TestEqual(TEXT("Close: active"), S.Drone->GetMode(), EImpDroneMode::Active);
 	}
 	const ShootingTest::FWorldFixture F(true);
 	const EnemiesTypesKamikazeTest::FScene S(F, 2000.f);
 	EnemiesTest::Hit(S.Drone, 1.f);
-	S.Drone->UpdateAttack(S.Target, false);
+	S.TakeOff();
 	TestEqual(TEXT("Hurt: active"), S.Drone->GetMode(), EImpDroneMode::Active);
 	S.Target->SetActorLocation(FVector(5000.f, 0.f, 100.f));
-	S.Drone->UpdateAttack(S.Target, false);
+	TestFalse(TEXT("Once only"), S.TakeOff());
 	TestEqual(TEXT("Stays active"), S.Drone->GetMode(), EImpDroneMode::Active);
 	return true;
 }

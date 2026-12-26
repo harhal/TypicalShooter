@@ -2,8 +2,9 @@
 
 #include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyAbility.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
-#include "Enemies/Types/BufferBodyComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -50,6 +51,16 @@ namespace TestEnemiesPrivate
 	}
 }
 
+void TestEnemies::SetAbilities(AEnemyCharacter& Enemy, const TConstArrayView<const TCHAR*> Names)
+{
+	Enemy.GetAbilities()->Abilities.Reset();
+	for (const TCHAR* Name : Names)
+	{
+		Enemy.GetAbilities()->Abilities.Add(LoadClass<UEnemyAbility>(nullptr,
+			*FString::Printf(TEXT("/Game/Enemies/Abilities/Common/Common/Common/%s.%s_C"), Name, Name)));
+	}
+}
+
 FEnemyStandSettings TestEnemies::StandSettings()
 {
 	FEnemyStandSettings Settings;
@@ -89,30 +100,23 @@ ATestEnemyBuffer::ATestEnemyBuffer()
 {
 	TestEnemiesPrivate::SetUp(*this);
 	TestEnemiesPrivate::SetWeakSpot(*this, TEXT("Emitter"), FVector(20.f, 0.f, 20.f));
-	LinkRadius = 1500.f;
-	LinkDamageScale = 0.5f;
-	LinkCheckInterval = 0.1f;
-	RelinkCooldown = 3.f;
-	FBufferChairSpringSettings& Rocking = GetBody()->Rocking;
-	Rocking.Frequency = 1.5f;
-	Rocking.Damping = 0.2f;
-	Rocking.PushPerDamage = 6.f;
-	Rocking.MaxTilt = 20.f;
-	Rocking.FollowerFrequency = 1.f;
-	Rocking.FollowerDamping = 0.3f;
+}
+
+void ATestEnemyBuffer::BeginPlay()
+{
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Link")});
+	Super::BeginPlay();
 }
 
 ATestEnemyCaster::ATestEnemyCaster()
 {
 	TestEnemiesPrivate::SetUp(*this);
-	CastRange = 1800.f;
-	MarkDelay = 1.f;
-	ZoneRadius = 250.f;
-	ZoneTime = 3.f;
-	ZoneDamagePerSecond = 10.f;
-	CastCooldown = 3.f;
-	FloorProbe = 1000.f;
-	ZoneClass = ATestHazardZone::StaticClass();
+}
+
+void ATestEnemyCaster::BeginPlay()
+{
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Mark")});
+	Super::BeginPlay();
 }
 
 ATestEnemyCyberDog::ATestEnemyCyberDog()
@@ -124,16 +128,6 @@ ATestEnemyCyberDog::ATestEnemyCyberDog()
 	GetCharacterMovement()->MaxWalkSpeed *= 1.6f;
 	RoleBandOverrides.Add(EEnemyRole::Pressure, FEnemyDistanceBand(0.f, 150.f));
 	RoleBandOverrides.Add(EEnemyRole::Flank, FEnemyDistanceBand(0.f, 150.f));
-	LeapRange = 500.f;
-	WindUpTime = 0.6f;
-	LungeSpeed = 1500.f;
-	MinLungeTime = 0.05f;
-	LungeStopShare = 0.5f;
-	MaxLungeTime = 0.5f;
-	BiteReach = 130.f;
-	BiteHalfAngle = 50.f;
-	BiteDamage = 15.f;
-	RecoverTime = 1.2f;
 	AnimTuning.IdleSpeed = 20.f;
 	AnimTuning.RunSpeed = 300.f;
 	AnimTuning.WalkClipSpeed = 150.f;
@@ -143,18 +137,22 @@ ATestEnemyCyberDog::ATestEnemyCyberDog()
 	AnimTuning.BlendTime = 0.15f;
 }
 
+void ATestEnemyCyberDog::BeginPlay()
+{
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Lunge")});
+	Super::BeginPlay();
+}
+
 ATestEnemyHacker::ATestEnemyHacker()
 {
 	TestEnemiesPrivate::SetUp(*this);
 	TestEnemiesPrivate::SetWeakSpot(*this, TEXT("Antenna"), FVector(-16.f, 0.f, 45.f));
-	ChannelRange = 1800.f;
-	ChannelTime = 3.f;
-	ChannelDamagePerSecond = 4.f;
-	DamageInterval = 0.25f;
-	ChannelBreakDamage = 20.f;
-	ChannelGraceTime = 0.5f;
-	ChannelCooldown = 4.f;
-	HackDuration = 4.f;
+}
+
+void ATestEnemyHacker::BeginPlay()
+{
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Channel")});
+	Super::BeginPlay();
 }
 
 ATestEnemyImpDrone::ATestEnemyImpDrone()
@@ -167,7 +165,6 @@ ATestEnemyImpDrone::ATestEnemyImpDrone()
 	GetCharacterMovement()->MaxWalkSpeed *= 0.5f;
 	RoleBandOverrides.Add(EEnemyRole::Pressure, FEnemyDistanceBand(200.f, 600.f));
 	RoleBandOverrides.Add(EEnemyRole::Flank, FEnemyDistanceBand(200.f, 600.f));
-	ActivateDistance = 900.f;
 	DeathFuseTime = 0.5f;
 	StealthTankGlow = 0.2f;
 	DashTankGlow = 2.5f;
@@ -175,14 +172,6 @@ ATestEnemyImpDrone::ATestEnemyImpDrone()
 	ExplosionDamage = 35.f;
 	ExplosionEdgeShare = 0.25f;
 	BodyAfterExplosion = 0.2f;
-	DashDistance = 500.f;
-	DashWindUp = 0.5f;
-	DashSpeed = 1600.f;
-	MinDashTime = 0.05f;
-	MaxDashTime = 0.6f;
-	GoalReach = 40.f;
-	ContactDistance = 100.f;
-	FuseTime = 0.5f;
 	Flight.Speed = 700.f;
 	Flight.Acceleration = 1500.f;
 	Flight.MinHeight = 150.f;
@@ -199,16 +188,19 @@ ATestEnemyImpDrone::ATestEnemyImpDrone()
 	Flight.LookAhead = 250.f;
 }
 
+void ATestEnemyImpDrone::BeginPlay()
+{
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_TakeOff"), TEXT("GA_Enemy_Dash")});
+	Super::BeginPlay();
+}
+
 ATestEnemySummoner::ATestEnemySummoner()
 {
 	TestEnemiesPrivate::SetUp(*this);
-	MinionClass = ATestEnemyCyberDog::StaticClass();
-	CircleClass = ATestHazardZone::StaticClass();
-	SummonCount = 2;
-	MaxMinions = 4;
-	RitualTime = 2.5f;
-	RitualCooldown = 6.f;
-	SummonRadius = 250.f;
-	RingShare = 0.8f;
-	SummonRange = 3000.f;
+}
+
+void ATestEnemySummoner::BeginPlay()
+{
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Ritual")});
+	Super::BeginPlay();
 }

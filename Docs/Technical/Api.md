@@ -60,10 +60,16 @@ C++ хранит состояние и правила, поведение пиш
 - `LevelPawnZone::SetUp / Contains / Touches` — зоны, которые чувствуют только пешек; их форма задаётся в блюпринте.
 
 ## Враги — `Enemies/`
-- Новый тип: наследник `AEnemyCharacter`, переопределить `UpdateAttack`, `CanAttack`, `StopAttack`, `IsAttackLocked`.
+- Новый тип: наследник `AEnemyCharacter` (роли, укрытия, знаки, зоны), дерево в `Behavior`, абилки в `Abilities`.
+- Атака: наследник `UEnemyAbility` — команды `BlueprintCallable` для графа, `CanReach`, `OnStarted` / `OnEnded(bBroken)`, `TickUse`, `Break`; ждать
+  телеграф — `UEnemyTelegraphTask::TelegraphAndWait`, бросок по прямой — `UEnemyDashTask::DashAndWait`. Сервер: `UEnemyAbilitiesComponent` — `Use` / `CanUse` / `IsUsing` / `Cancel` по
+  тегу из `EnemyTags`. Подробности — [EnemyBehaviorTrees.md](../Features/EnemyBehaviorTrees.md).
 - Попадания ловит физический ассет меша (`EnemyHitBodies::Apply`), капсула — только пока меша нет.
 - Зона, деталь облика или луч на кости: `UEnemyWeakSpotComponent::BodyBone`, `FEnemyLookPart::Bone`, `UEnemyBeamComponent::StartBone`; в C++ —
   `EnemyBodyBone::Find` (место кости от капсулы в исходной позе).
+- Анимации призывателя: `USummonerBodyComponent` — `OnStateChanged(NewState, bInstant)`, `GetState`, `OnHit(Direction, Damage)`, на всех машинах;
+  `SetState` — только сервер. Баффера: `UBufferBodyComponent` — `OnReactionChanged(NewReaction, bInstant)`, `GetReaction`, `IsLinked`, тот же `OnHit`
+  (общий предок `UEnemyBodyHitsComponent`). Клип и качание выбирает анимационный блюпринт.
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
 

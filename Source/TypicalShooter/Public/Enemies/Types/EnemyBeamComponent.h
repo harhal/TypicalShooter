@@ -37,6 +37,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Beam")
 	EHudColor Color = EHudColor::Danger;
 
+	/** Times the glow all beams share (Enemy Look settings); less keeps a light colour from burning out to white. */
+	UPROPERTY(EditAnywhere, Category = "Beam", meta = (ClampMin = "0"))
+	float GlowScale = 1.f;
+
 	UStaticMeshComponent* GetBeamMesh() const { return Beam; }
 
 	virtual void BeginPlay() override;

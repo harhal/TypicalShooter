@@ -5,6 +5,8 @@
 #include "Animation/CharacterActionAnimComponent.h"
 #include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyLevelSettings.h"
@@ -23,6 +25,7 @@
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
+#include "StateTree.h"
 #include "Enemies/EnemyHitBodies.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
@@ -46,6 +49,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	ActionAnims = CreateDefaultSubobject<UCharacterActionAnimComponent>(TEXT("Action Anims"));
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
+	Abilities = CreateDefaultSubobject<UEnemyAbilitiesComponent>(TEXT("Abilities"));
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
 	Look = CreateDefaultSubobject<UEnemyLookComponent>(TEXT("Look"));
 
@@ -92,6 +96,15 @@ UAbilitySystemComponent* AEnemyCharacter::GetAbilitySystemComponent() const
 	return Gas;
 }
 
+void AEnemyCharacter::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (HasAuthority())
+	{
+		Abilities->TickUses(DeltaSeconds);
+	}
+}
+
 void AEnemyCharacter::SetFiring(const bool bFire)
 {
 	if (bFire == bFiring || bDead || !HasAuthority())
@@ -121,6 +134,7 @@ void AEnemyCharacter::BeginPlay()
 	if (HasAuthority())
 	{
 		GrantAttack();
+		Abilities->Grant();
 		Health->GetDepletedDelegate().AddUObject(this, &AEnemyCharacter::Die);
 		if (UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>())
 		{
@@ -141,6 +155,11 @@ void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 bool AEnemyCharacter::IsStaggered() const
 {
 	return Stagger && Stagger->IsStaggered();
+}
+
+bool AEnemyCharacter::IsInvulnerable() const
+{
+	return Gas->HasMatchingGameplayTag(EnemyTags::State_Invulnerable);
 }
 
 bool AEnemyCharacter::IsUnderFire() const
@@ -174,14 +193,20 @@ bool AEnemyCharacter::CanShootAt(const AActor* Target) const
 	return !GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Params) || Hit.GetActor() == Target;
 }
 
-void AEnemyCharacter::UpdateAttack(const AActor* Target, const bool bMayAttack)
-{
-	SetFiring(bMayAttack && CanAttack(Target));
-}
-
 void AEnemyCharacter::StopAttack()
 {
 	SetFiring(false);
+	Abilities->CancelAll();
+}
+
+bool AEnemyCharacter::CanAttack(const AActor* Target) const
+{
+	return AttackAbility ? CanShootAt(Target) : Abilities->HasAttackReaching(Target);
+}
+
+bool AEnemyCharacter::IsAttackLocked() const
+{
+	return Abilities->IsStandingStill();
 }
 
 void AEnemyCharacter::UpdateFiring(const AActor* Target)
@@ -197,6 +222,7 @@ void AEnemyCharacter::Die()
 	}
 	StopAttack();
 	bDead = true;
+	Abilities->EndAll();
 	Gas->CancelAllAbilities();
 
 	GetCharacterMovement()->StopMovementImmediately();
@@ -235,6 +261,10 @@ void AEnemyCharacter::GrantAttack()
 #if WITH_EDITOR
 EDataValidationResult AEnemyCharacter::IsDataValid(FDataValidationContext& Context) const
 {
+	if (!Behavior)
+	{
+		Context.AddError(INVTEXT("The enemy does nothing: Behavior."));
+	}
 	if (Health->MaxHealth <= 0.f)
 	{
 		Context.AddError(INVTEXT("The enemy has no health: Health -> Max Health."));

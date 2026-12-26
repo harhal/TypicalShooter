@@ -28,7 +28,7 @@ void UEnemyBeamComponent::BeginPlay()
 	Beam->SetUsingAbsoluteScale(true);
 	Beam->SetVisibility(false);
 	Beam->RegisterComponent();
-	EnemyShape::Paint(EnemyShape::CreateMaterial(*Beam), HudStyle::Color(Color), GetDefault<UEnemyLookSettings>()->BeamGlow);
+	EnemyShape::Paint(EnemyShape::CreateMaterial(*Beam), HudStyle::Color(Color), GlowScale * GetDefault<UEnemyLookSettings>()->BeamGlow);
 	Telegraph->GetChangedDelegate().AddUObject(this, &UEnemyBeamComponent::HandleTelegraphChanged);
 	HandleTelegraphChanged();
 }

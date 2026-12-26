@@ -7,6 +7,9 @@
 
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceEnemyFire.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyAbility.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyCaster.h"
 #include "Enemies/Types/EnemyCyberDog.h"
@@ -14,8 +17,10 @@
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemySummoner.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/EnemyTypesTestContent.h"
 #include "Tests/TestEnemies.h"
 
 namespace BalanceLabEnemyTypesTest
@@ -28,6 +33,15 @@ namespace BalanceLabEnemyTypesTest
 		float Damage = 0.f;
 	};
 
+	/** Starts whatever attack the enemy has as soon as it can. */
+	void Attack(AEnemyCharacter& Enemy, AActor* Target)
+	{
+		for (const TSubclassOf<UEnemyAbility>& Ability : Enemy.GetAbilities()->Abilities)
+		{
+			Enemy.GetAbilities()->Use(Ability.GetDefaultObject()->GetAssetTags().First(), Target);
+		}
+	}
+
 	/** Hits a target Distance away takes for Seconds from the moment the enemy may attack. */
 	TArray<FHit> AttackInGame(UClass* Class, const float Distance, const float Seconds)
 	{
@@ -37,6 +51,8 @@ namespace BalanceLabEnemyTypesTest
 		AEnemyCharacter* Spawned = F.World->SpawnActorDeferred<AEnemyCharacter>(Class, Transform, nullptr, nullptr,
 			ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 		Spawned->SetEnemyLevel(Level);
+		Spawned->AutoPossessAI = EAutoPossessAI::Disabled; // the test attacks for it
+		Spawned->GetCharacterMovement()->bRunPhysicsWithNoController = true;
 		Spawned->FinishSpawning(Transform);
 		const TWeakObjectPtr<AEnemyCharacter> Enemy = Spawned; // a kamikaze is gone after its blast
 		ACharacter* Target = F.World->SpawnActor<ACharacter>(FVector(Distance, 0.f, 100.f), FRotator::ZeroRotator);
@@ -44,7 +60,7 @@ namespace BalanceLabEnemyTypesTest
 		Receiver->MaxDurability = 5000.f;
 		Receiver->RegisterComponent();
 		F.Tick(0.3f);
-		Enemy->UpdateAttack(Target, false); // the drone takes off
+		Enemy->GetAbilities()->Use(EnemyTags::Ability_TakeOff, Target); // the drone, nobody else
 		F.Tick(0.5f);
 
 		TArray<FHit> Hits;
@@ -54,7 +70,7 @@ namespace BalanceLabEnemyTypesTest
 		{
 			if (Enemy.IsValid() && !Enemy->IsDead())
 			{
-				Enemy->UpdateAttack(Target, true);
+				Attack(*Enemy, Target);
 			}
 			F.Tick(Step * 0.5f, Step);
 			if (const float Left = Receiver->GetDurability(); Left < Durability)
@@ -100,11 +116,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabSurvivalEnemyTypesTest, "TypicalShoo
 bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabEnemyTypesTest;
-	Compare(*this, ATestEnemyCyberDog::StaticClass(), 100.f, 6.f);
+	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog), 100.f, 6.f);
 	// Its flight weaves: the dash is a little shorter or longer.
-	Compare(*this, ATestEnemyImpDrone::StaticClass(), 450.f, 3.f, 0.15f);
-	Compare(*this, ATestEnemyCaster::StaticClass(), 900.f, 8.5f);
-	Compare(*this, ATestEnemyHacker::StaticClass(), 900.f, 9.5f);
+	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), 450.f, 3.f, 0.15f);
+	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Caster), 900.f, 8.5f);
+	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Hacker), 900.f, 9.5f);
 
 	for (UClass* Class : { ATestEnemyBuffer::StaticClass(), ATestEnemySummoner::StaticClass(), ATestEnemyHacker::StaticClass() })
 	{

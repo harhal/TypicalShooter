@@ -3,6 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyAbility.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/Types/EnemyBuffer.h"
@@ -18,6 +21,16 @@ namespace TestEnemies
 {
 	/** Stand 800-1600 cm from the target. */
 	TYPICALSHOOTER_API FEnemyStandSettings StandSettings();
+
+	/** The ability blueprint GA_* the enemies' content uses, as its only one; before its BeginPlay. */
+	TYPICALSHOOTER_API void SetAbilities(AEnemyCharacter& Enemy, TConstArrayView<const TCHAR*> Names);
+
+	/** Enemy's granted ability with the tag. */
+	template <class TAbility>
+	TAbility* Ability(const AEnemyCharacter& Enemy, const FGameplayTag Tag)
+	{
+		return Cast<TAbility>(Enemy.GetAbilities()->Find(Tag));
+	}
 }
 
 /** Shooter: 60 health, bursts of three 4 damage shots. */
@@ -46,6 +59,9 @@ class TYPICALSHOOTER_API ATestEnemyBuffer : public AEnemyBuffer
 
 public:
 	ATestEnemyBuffer();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -55,6 +71,9 @@ class TYPICALSHOOTER_API ATestEnemyCaster : public AEnemyCaster
 
 public:
 	ATestEnemyCaster();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -64,6 +83,9 @@ class TYPICALSHOOTER_API ATestEnemyCyberDog : public AEnemyCyberDog
 
 public:
 	ATestEnemyCyberDog();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -73,6 +95,9 @@ class TYPICALSHOOTER_API ATestEnemyHacker : public AEnemyHacker
 
 public:
 	ATestEnemyHacker();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -82,6 +107,9 @@ class TYPICALSHOOTER_API ATestEnemyImpDrone : public AEnemyImpDrone
 
 public:
 	ATestEnemyImpDrone();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -91,4 +119,7 @@ class TYPICALSHOOTER_API ATestEnemySummoner : public AEnemySummoner
 
 public:
 	ATestEnemySummoner();
+
+protected:
+	virtual void BeginPlay() override;
 };

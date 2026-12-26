@@ -21,9 +21,9 @@
 | MVP | инвентарь и боевой HUD: интерфейс `*_Model` → `*_Presenter` → Slate | любой новый UI с данными игры | [Passive View](https://martinfowler.com/eaaDev/PassiveScreen.html), [Supervising Controller](https://martinfowler.com/eaaDev/SupervisingPresenter.html) |
 | Объект-тип | `ULootItemTemplate`, `ULootModifier`, `ALevelTileActor` (данные — defaults класса), `ULevelBiome`, `UItemDefinition` | новые виды добавляет дизайнер, а не программист | [Type Object](https://gameprogrammingpatterns.com/type-object.html) |
 | Стратегия | `TInstancedStruct`: `FShotPattern`, `FGrenadeExplosion`, `FReceiverCurse` | сменное поведение выбирается в ассете | [Strategy](https://refactoring.guru/design-patterns/strategy) |
-| Подкласс-песочница | `AEnemyCharacter` и типы врагов: `UpdateAttack`, `CanAttack`, `StopAttack` | у видов разное поведение на общих операциях | [Subclass Sandbox](https://gameprogrammingpatterns.com/subclass-sandbox.html) |
+| Подкласс-песочница | `UEnemyAbility` и абилки типов: `CanReach`, `OnStarted`, `OnEnded`, `TickUse` | у видов разное поведение на общих операциях | [Subclass Sandbox](https://gameprogrammingpatterns.com/subclass-sandbox.html) |
 | Посредник | `UEnemyDirectorSubsystem` и `FEnemyGroupCoordinator` | группа согласует действия, не зная друг о друге | [Mediator](https://refactoring.guru/design-patterns/mediator) |
-| Состояние | `ST_Enemy` (StateTree), выводимое состояние `ULevelStateComponent` | поведение явно делится на режимы | [State](https://gameprogrammingpatterns.com/state.html) |
+| Состояние | `ST_Enemy_*` (StateTree), выводимое состояние `ULevelStateComponent` | поведение явно делится на режимы | [State](https://gameprogrammingpatterns.com/state.html) |
 | Пакет изменений (RAII) | `UInventoryComponent::FScopedLayoutBatch` | несколько правок = одно событие | своё |
 
 Способности, атрибуты и эффекты строятся на GAS: [GASDocumentation](https://github.com/tranek/GASDocumentation).

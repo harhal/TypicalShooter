@@ -57,10 +57,6 @@ class TYPICALSHOOTER_API AEnemyAIController : public AAIController
 public:
 	AEnemyAIController();
 
-	/** Behaviour StateTree (AI component schema); started when a pawn is possessed. None = no logic (tests). */
-	UPROPERTY(EditDefaultsOnly, Category = "Enemy AI")
-	TObjectPtr<UStateTree> Behavior;
-
 	UFUNCTION(BlueprintPure, Category = "Enemy AI")
 	AActor* GetTarget() const { return Target; }
 
@@ -107,6 +103,14 @@ public:
 	/** The director lets this enemy attack now (attack token of its group). */
 	UFUNCTION(BlueprintPure, Category = "Enemy AI")
 	bool HasAttackToken() const;
+
+	/** It has the token, is not hidden behind its cover and not staggered: an attack may start now. */
+	UFUNCTION(BlueprintPure, Category = "Enemy AI")
+	bool MayAttack() const;
+
+	/** Stand still without the token while staggered; false: it is not (any more). */
+	UFUNCTION(BlueprintCallable, Category = "Enemy AI")
+	bool StandStaggered();
 
 	/** Give the attack token back (leaving combat); the director hands it to someone else. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy AI")

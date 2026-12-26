@@ -1,133 +1,49 @@
 #include "Enemies/Types/EnemySummoner.h"
 
-#include "Components/CapsuleComponent.h"
-#include "Enemies/Coordination/EnemyCoordinationSettings.h"
-#include "Enemies/Types/EnemyHazardZone.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyAbility.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
-#include "Engine/World.h"
-#include "GameFramework/CharacterMovementComponent.h"
+#include "Enemies/Types/SummonerBodyComponent.h"
 #include "Shooting/AttackGameplayAbility.h"
-#include "TypicalShooter.h"
 
 AEnemySummoner::AEnemySummoner()
 {
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
+	Body = CreateDefaultSubobject<USummonerBodyComponent>(TEXT("Body"));
 	AllowedRoles = {EEnemyRole::Cover};
 	CoverUse.Cover = EEnemyCoverUse::Always;
 }
 
-int32 AEnemySummoner::GetAliveMinions() const
+bool AEnemySummoner::IsInRitual() const
 {
-	int32 Count = 0;
-	for (const TWeakObjectPtr<AEnemyCharacter>& Minion : Minions)
-	{
-		Count += Minion.IsValid() && !Minion->IsDead() ? 1 : 0;
-	}
-	return Count;
+	return GetAbilities()->IsUsing(EnemyTags::Ability_Ritual);
 }
 
-bool AEnemySummoner::CanAttack(const AActor* Target) const
+void AEnemySummoner::Tick(const float DeltaSeconds)
 {
-	return Target && !IsDead() && MinionClass && GetAliveMinions() < MaxMinions
-		&& FVector::Dist(GetActorLocation(), Target->GetActorLocation()) <= SummonRange;
-}
-
-void AEnemySummoner::UpdateAttack(const AActor* Target, const bool bMayAttack)
-{
-	if (!bRitual && bMayAttack && GetWorld()->GetTimeSeconds() >= NextRitualTime && CanAttack(Target))
-	{
-		StartRitual();
-	}
-}
-
-void AEnemySummoner::StopAttack()
-{
-	if (bRitual)
-	{
-		Telegraph->Cancel();
-		EndRitual();
-		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: ritual broken"), *GetName());
-	}
-}
-
-void AEnemySummoner::BeginPlay()
-{
-	Super::BeginPlay();
+	Super::Tick(DeltaSeconds);
 	if (HasAuthority())
 	{
-		Telegraph->GetFinishedDelegate().AddUObject(this, &AEnemySummoner::HandleTelegraphFinished);
+		UpdateBody();
 	}
 }
 
-void AEnemySummoner::StartRitual()
+void AEnemySummoner::UpdateBody()
 {
-	bRitual = true;
-	GetCharacterMovement()->StopMovementImmediately();
-	const FVector Floor = GetActorLocation() - FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
-	// The circle: a hazard zone that only marks (it never burns) and is gone at the end.
-	FActorSpawnParameters Params;
-	Params.Owner = this;
-	if (AEnemyHazardZone* NewCircle = GetWorld()->SpawnActor<AEnemyHazardZone>(CircleClass, Floor, FRotator::ZeroRotator, Params))
+	const bool bRitual = IsInRitual();
+	if (bWasInRitual && !bRitual)
 	{
-		NewCircle->Arm(SummonRadius, RitualTime, 0.f, 0.f, this);
-		Circle = NewCircle;
+		const UEnemyAbility* Ritual = GetAbilities()->Find(EnemyTags::Ability_Ritual);
+		RitualOutcome = Ritual->WasCompleted() ? ESummonerBodyState::Summon : ESummonerBodyState::RitualBreak;
 	}
-	Telegraph->Start(EEnemyTelegraphKind::Ritual, RitualTime, Floor);
-	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: ritual started"), *GetName());
-}
-
-void AEnemySummoner::EndRitual()
-{
-	bRitual = false;
-	NextRitualTime = GetWorld()->GetTimeSeconds() + RitualCooldown;
-	if (AEnemyHazardZone* Pending = Circle.Get())
+	bWasInRitual = bRitual;
+	if (IsStaggered())
 	{
-		Pending->Destroy();
+		RitualOutcome = ESummonerBodyState::Calm; // the stagger showed the break already
 	}
-	Circle.Reset();
-}
-
-void AEnemySummoner::HandleTelegraphFinished(const EEnemyTelegraphKind Kind)
-{
-	if (Kind == EEnemyTelegraphKind::Ritual && bRitual && !IsDead())
-	{
-		EndRitual();
-		Summon();
-	}
-}
-
-void AEnemySummoner::Summon()
-{
-	Minions.RemoveAll([](const TWeakObjectPtr<AEnemyCharacter>& Minion) { return !Minion.IsValid() || Minion->IsDead(); });
-	const int32 Count = FMath::Min(SummonCount, MaxMinions - Minions.Num());
-	for (int32 Index = 0; Index < Count; ++Index)
-	{
-		if (AEnemyCharacter* Minion = SummonOne(Index, Count))
-		{
-			Minions.Add(Minion);
-			GetSummonedDelegate().Broadcast(this, Minion);
-		}
-	}
-	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: summoned %d"), *GetName(), Count);
-}
-
-AEnemyCharacter* AEnemySummoner::SummonOne(const int32 Index, const int32 Count)
-{
-	const AEnemyCharacter* Defaults = MinionClass.GetDefaultObject();
-	const float Yaw = GetActorRotation().Yaw + (2 * Index + 1) * 180.f / FMath::Max(Count, 1);
-	const float Lift = Defaults->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()
-		- GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + GetDefault<UEnemyCoordinationSettings>()->Placement.SpawnLift;
-	const FVector Location = GetActorLocation() + FRotator(0.f, Yaw, 0.f).Vector() * SummonRadius * RingShare
-		+ FVector(0.f, 0.f, Lift);
-	const FTransform Transform(FRotator(0.f, Yaw, 0.f), Location);
-	// Deferred: its level before its BeginPlay; moved aside if the spot is taken.
-	AEnemyCharacter* Minion = GetWorld()->SpawnActorDeferred<AEnemyCharacter>(MinionClass, Transform, nullptr, nullptr,
-		ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
-	if (!Minion)
-	{
-		return nullptr;
-	}
-	Minion->SetEnemyLevel(GetEnemyLevel());
-	Minion->FinishSpawning(Transform);
-	return Minion->IsDead() ? nullptr : Minion;
+	Body->SetState(IsDead() ? ESummonerBodyState::Death
+		: IsStaggered() ? ESummonerBodyState::Stagger
+		: bRitual ? ESummonerBodyState::Ritual
+		: RitualOutcome);
 }

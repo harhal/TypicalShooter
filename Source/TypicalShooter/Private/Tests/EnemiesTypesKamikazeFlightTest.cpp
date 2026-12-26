@@ -7,6 +7,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Components/BoxComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/ImpDroneFlight.h"
 #include "GameFramework/Character.h"
@@ -135,7 +137,7 @@ bool FEnemiesTypesKamikazeFlightWorldTest::RunTest(const FString& Parameters)
 	bool bPassed = false;
 	for (float Time = 0.f; Time < 10.f && !bPassed; Time += 0.1f)
 	{
-		Drone->UpdateAttack(Target, false);
+		Drone->GetAbilities()->Use(EnemyTags::Ability_TakeOff, Target);
 		F.Tick(0.1f);
 		if (Time > 1.5f)
 		{

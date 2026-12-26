@@ -1,4 +1,4 @@
-// Tests for the hacker (enemy tactics R16, R25): with the token and the player in sight it channels a visible beam that
+// Tests for the hacker (enemy tactics R16, R25): with the player in sight its ability channels a visible beam that
 // hurts the player and, completed, disables a receiver slot for HackDuration; enough damage to it, a lost line of sight
 // (longer than the grace time), a hit on its antenna (core) or a stop break the channel - no debuff then. A disabled
 // weapon slot holds the player's fire.
@@ -9,6 +9,7 @@
 
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Enemies/Abilities/EnemyChannelAbility.h"
 #include "Enemies/Types/EnemyBeamComponent.h"
 #include "Enemies/Types/EnemyHacker.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
@@ -43,6 +44,10 @@ namespace EnemiesTypesHackerTest
 			Cooldowns->RegisterComponent();
 			F.Tick(0.3f);
 		}
+
+		UEnemyChannelAbility& Ability() const { return *TestEnemies::Ability<UEnemyChannelAbility>(*Hacker, EnemyTags::Ability_Channel); }
+
+		bool Channel() const { return Hacker->GetAbilities()->Use(EnemyTags::Ability_Channel, Target); }
 
 		float TargetLost() const { return Receiver->MaxDurability - Receiver->GetDurability(); }
 
@@ -95,29 +100,27 @@ bool FEnemiesTypesHackerChannelTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
 	const EnemiesTypesHackerTest::FScene S(F);
-	S.Hacker->UpdateAttack(S.Target, false);
-	TestFalse(TEXT("No token: no channel"), S.Hacker->IsChanneling());
-	S.Hacker->UpdateAttack(S.Target, true);
+	S.Channel();
 	TestTrue(TEXT("Channels"), S.Hacker->IsChanneling());
 	TestTrue(TEXT("Telegraphed at the player"), S.Hacker->GetTelegraph()->GetKind() == EEnemyTelegraphKind::Channel
 		&& S.Hacker->GetTelegraph()->GetTelegraph().Target == S.Target);
 	F.Tick(0.1f);
 	TestTrue(TEXT("A beam to the player"), S.IsBeamShown());
-	F.Tick(S.Hacker->ChannelTime * 0.5f);
+	F.Tick(S.Ability().ChannelTime * 0.5f);
 	TestTrue(TEXT("The player is hurt while it channels"), S.TargetLost() > 0.f);
 	TestEqual(TEXT("No debuff yet"), S.DisabledSlots(), 0);
-	F.Tick(S.Hacker->ChannelTime * 0.5f + 0.1f);
+	F.Tick(S.Ability().ChannelTime * 0.5f + 0.1f);
 	TestFalse(TEXT("Channel over"), S.Hacker->IsChanneling());
 	TestEqual(TEXT("One receiver slot disabled"), S.DisabledSlots(), 1);
 	bool bLongEnough = false;
 	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
 	{
-		bLongEnough |= S.Cooldowns->GetRemaining(Slot) >= S.Hacker->HackDuration - 0.5f; // checked a few ticks after the channel ended
+		bLongEnough |= S.Cooldowns->GetRemaining(Slot) >= S.Ability().HackDuration - 0.5f; // checked a few ticks after the channel ended
 	}
 	TestTrue(TEXT("For HackDuration"), bLongEnough);
 	F.Tick(0.1f);
 	TestFalse(TEXT("No beam"), S.IsBeamShown());
-	S.Hacker->UpdateAttack(S.Target, true);
+	S.Channel();
 	TestFalse(TEXT("Cooling down"), S.Hacker->IsChanneling());
 	return true;
 }
@@ -129,50 +132,50 @@ bool FEnemiesTypesHackerBreakTest::RunTest(const FString& Parameters)
 	{
 		const ShootingTest::FWorldFixture F(true);
 		const FScene S(F);
-		S.Hacker->UpdateAttack(S.Target, true);
+		S.Channel();
 		F.Tick(0.3f);
-		EnemiesTest::Hit(S.Hacker, S.Hacker->ChannelBreakDamage * 0.5f);
+		EnemiesTest::Hit(S.Hacker, S.Ability().BreakDamage * 0.5f);
 		F.Tick(0.1f);
 		TestTrue(TEXT("Little damage: goes on"), S.Hacker->IsChanneling());
-		EnemiesTest::Hit(S.Hacker, S.Hacker->ChannelBreakDamage * 0.6f);
+		EnemiesTest::Hit(S.Hacker, S.Ability().BreakDamage * 0.6f);
 		F.Tick(0.1f);
 		TestFalse(TEXT("Enough damage: broken"), S.Hacker->IsChanneling());
-		F.Tick(S.Hacker->ChannelTime);
+		F.Tick(S.Ability().ChannelTime);
 		TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
 	}
 	{
 		const ShootingTest::FWorldFixture F(true);
 		const FScene S(F);
-		S.Hacker->UpdateAttack(S.Target, true);
+		S.Channel();
 		AActor* Wall = S.SpawnWall(F);
-		F.Tick(S.Hacker->ChannelGraceTime * 0.5f);
+		F.Tick(S.Ability().GraceTime * 0.5f);
 		Wall->Destroy();
 		F.Tick(0.2f);
 		TestTrue(TEXT("Brief cover: goes on"), S.Hacker->IsChanneling());
 		S.SpawnWall(F);
-		F.Tick(S.Hacker->ChannelGraceTime + 0.2f);
+		F.Tick(S.Ability().GraceTime + 0.2f);
 		TestFalse(TEXT("Out of sight too long: broken"), S.Hacker->IsChanneling());
-		F.Tick(S.Hacker->ChannelTime);
+		F.Tick(S.Ability().ChannelTime);
 		TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
 	}
 	{
 		const ShootingTest::FWorldFixture F(true);
 		const FScene S(F);
-		S.Hacker->UpdateAttack(S.Target, true);
+		S.Channel();
 		F.Tick(0.3f);
 		S.Hacker->GetAntenna()->NotifyHit(S.Hacker->GetAntenna()->GetComponentLocation());
 		TestFalse(TEXT("Antenna hit: broken"), S.Hacker->IsChanneling());
 		TestFalse(TEXT("No sign"), S.Hacker->GetTelegraph()->IsTelegraphing());
-		F.Tick(S.Hacker->ChannelTime);
+		F.Tick(S.Ability().ChannelTime);
 		TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
 	}
 	const ShootingTest::FWorldFixture F(true);
 	const FScene S(F);
-	S.Hacker->UpdateAttack(S.Target, true);
+	S.Channel();
 	F.Tick(0.3f);
 	S.Hacker->StopAttack();
 	TestFalse(TEXT("A stop breaks it"), S.Hacker->IsChanneling());
-	F.Tick(S.Hacker->ChannelTime);
+	F.Tick(S.Ability().ChannelTime);
 	TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
 	return true;
 }

@@ -9,6 +9,8 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
@@ -165,7 +167,7 @@ bool FEnemiesTypesLooksDroneModesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Stealth: open wings hidden"), MeshesFollowGroup(Look, Drone->OpenWingsGroup, false));
 	const float StealthGlow = Look.GetGroupGlow(Drone->TankGroup);
 
-	Drone->UpdateAttack(Target, false); // close: takes off
+	Drone->GetAbilities()->Use(EnemyTags::Ability_TakeOff, Target); // close: takes off
 	TestEqual(TEXT("The drone is active"), Drone->GetMode(), EImpDroneMode::Active);
 	TestTrue(TEXT("Active: folded wings hidden"), MeshesFollowGroup(Look, Drone->FoldedWingsGroup, false));
 	TestTrue(TEXT("Active: open wings shown"), MeshesFollowGroup(Look, Drone->OpenWingsGroup, true));

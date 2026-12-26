@@ -1,4 +1,4 @@
-// StateTree conditions of the enemy behaviour (ST_Enemy): which role the director gave the enemy. Used as enter
+// StateTree conditions of the enemy behaviour (ST_Enemy_Positioning): which role the director gave the enemy. Used as enter
 // conditions of the role states under Combat and on the transitions between them.
 
 #pragma once
