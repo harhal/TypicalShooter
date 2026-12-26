@@ -73,6 +73,18 @@ void UEnemyAbilitiesComponent::CancelAll()
 	}
 }
 
+void UEnemyAbilitiesComponent::TickUses(const float DeltaSeconds)
+{
+	AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(GetOwner());
+	for (UEnemyAbility* Ability : GetGranted())
+	{
+		if (Enemy && Ability->IsActive())
+		{
+			Ability->TickUse(*Enemy, DeltaSeconds);
+		}
+	}
+}
+
 bool UEnemyAbilitiesComponent::HasAttackReaching(const AActor* Target) const
 {
 	const AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(GetOwner());

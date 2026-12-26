@@ -105,14 +105,12 @@ ATestEnemyBuffer::ATestEnemyBuffer()
 ATestEnemyCaster::ATestEnemyCaster()
 {
 	TestEnemiesPrivate::SetUp(*this);
-	CastRange = 1800.f;
-	MarkDelay = 1.f;
-	ZoneRadius = 250.f;
-	ZoneTime = 3.f;
-	ZoneDamagePerSecond = 10.f;
-	CastCooldown = 3.f;
-	FloorProbe = 1000.f;
-	ZoneClass = ATestHazardZone::StaticClass();
+}
+
+void ATestEnemyCaster::BeginPlay()
+{
+	TestEnemies::SetAbility(*this, TEXT("GA_Enemy_Mark"));
+	Super::BeginPlay();
 }
 
 ATestEnemyCyberDog::ATestEnemyCyberDog()
@@ -147,14 +145,12 @@ ATestEnemyHacker::ATestEnemyHacker()
 {
 	TestEnemiesPrivate::SetUp(*this);
 	TestEnemiesPrivate::SetWeakSpot(*this, TEXT("Antenna"), FVector(-16.f, 0.f, 45.f));
-	ChannelRange = 1800.f;
-	ChannelTime = 3.f;
-	ChannelDamagePerSecond = 4.f;
-	DamageInterval = 0.25f;
-	ChannelBreakDamage = 20.f;
-	ChannelGraceTime = 0.5f;
-	ChannelCooldown = 4.f;
-	HackDuration = 4.f;
+}
+
+void ATestEnemyHacker::BeginPlay()
+{
+	TestEnemies::SetAbility(*this, TEXT("GA_Enemy_Channel"));
+	Super::BeginPlay();
 }
 
 ATestEnemyImpDrone::ATestEnemyImpDrone()

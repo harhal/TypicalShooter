@@ -38,6 +38,11 @@ AEnemyCharacter* UEnemyAbility::GetEnemy() const
 	return Cast<AEnemyCharacter>(GetAvatarActorFromActorInfo());
 }
 
+void UEnemyAbility::Break()
+{
+	CancelAbility(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), true);
+}
+
 const FGameplayTagContainer* UEnemyAbility::GetCooldownTags() const
 {
 	CooldownTags.Reset();

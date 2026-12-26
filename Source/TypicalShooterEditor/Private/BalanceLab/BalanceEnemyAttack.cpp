@@ -2,11 +2,12 @@
 
 #include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyChannelAbility.h"
+#include "Enemies/Abilities/EnemyMarkAbility.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyLevelSettings.h"
-#include "Enemies/Types/EnemyCaster.h"
 #include "Enemies/Types/EnemyCyberDog.h"
-#include "Enemies/Types/EnemyHacker.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Grenade/GrenadeTypes.h"
@@ -15,6 +16,20 @@
 
 namespace BalanceEnemyAttacksPrivate
 {
+	/** Defaults of the enemy's ability of this kind, null if it has none. */
+	template <class TAbility>
+	const TAbility* FindAbility(const AEnemyCharacter& Enemy)
+	{
+		for (const TSubclassOf<UEnemyAbility>& Class : Enemy.GetAbilities()->Abilities)
+		{
+			if (Class && Class->IsChildOf<TAbility>())
+			{
+				return Class->GetDefaultObject<TAbility>();
+			}
+		}
+		return nullptr;
+	}
+
 	/** Bursts of the attack ability: every projectile is a hit. */
 	FBalanceAttackCycle MakeShooting(const AEnemyCharacter& Enemy, const int32 Level)
 	{
@@ -79,22 +94,22 @@ namespace BalanceEnemyAttacksPrivate
 	}
 
 	/** The mark burns on while the caster already waits for the next cast. */
-	FBalanceAttackCycle MakeCast(const AEnemyCaster& Caster, const int32 Level)
+	FBalanceAttackCycle MakeCast(const UEnemyMarkAbility& Mark, const int32 Level)
 	{
-		const TSubclassOf<AEnemyHazardZone> ZoneClass = Caster.ZoneClass ? Caster.ZoneClass : TSubclassOf<AEnemyHazardZone>(AEnemyHazardZone::StaticClass());
+		const TSubclassOf<AEnemyHazardZone> ZoneClass = Mark.ZoneClass ? Mark.ZoneClass : TSubclassOf<AEnemyHazardZone>(AEnemyHazardZone::StaticClass());
 		const float Interval = FMath::Max(ZoneClass.GetDefaultObject()->DamageInterval, UBalanceLabSettings::Get().MinInterval);
-		FBalanceAttackCycle Cycle = MakeCycle(Caster.ZoneDamagePerSecond * Interval, Level);
-		AddSteps(Cycle, Caster.MarkDelay, Caster.ZoneTime, Interval);
-		Cycle.CommitTime = Caster.MarkDelay;
-		Cycle.Length = Caster.MarkDelay + Caster.CastCooldown;
+		FBalanceAttackCycle Cycle = MakeCycle(Mark.ZoneDamagePerSecond * Interval, Level);
+		AddSteps(Cycle, Mark.MarkDelay, Mark.ZoneTime, Interval);
+		Cycle.CommitTime = Mark.MarkDelay;
+		Cycle.Length = Mark.MarkDelay + Mark.Cooldown;
 		return Cycle;
 	}
 
-	FBalanceAttackCycle MakeChannel(const AEnemyHacker& Hacker, const int32 Level)
+	FBalanceAttackCycle MakeChannel(const UEnemyChannelAbility& Channel, const int32 Level)
 	{
-		FBalanceAttackCycle Cycle = MakeCycle(Hacker.ChannelDamagePerSecond * Hacker.DamageInterval, Level);
-		AddSteps(Cycle, 0.f, Hacker.ChannelTime, Hacker.DamageInterval);
-		Cycle.Length = Hacker.ChannelTime + Hacker.ChannelCooldown;
+		FBalanceAttackCycle Cycle = MakeCycle(Channel.ChannelDamagePerSecond * Channel.DamageInterval, Level);
+		AddSteps(Cycle, 0.f, Channel.ChannelTime, Channel.DamageInterval);
+		Cycle.Length = Channel.ChannelTime + Channel.Cooldown;
 		return Cycle;
 	}
 }
@@ -110,13 +125,13 @@ FBalanceAttackCycle BalanceEnemyAttacks::Resolve(const AEnemyCharacter& Defaults
 	{
 		return MakeBlast(*Drone, Level);
 	}
-	if (const AEnemyCaster* Caster = Cast<AEnemyCaster>(&Defaults))
+	if (const UEnemyMarkAbility* Mark = FindAbility<UEnemyMarkAbility>(Defaults))
 	{
-		return MakeCast(*Caster, Level);
+		return MakeCast(*Mark, Level);
 	}
-	if (const AEnemyHacker* Hacker = Cast<AEnemyHacker>(&Defaults))
+	if (const UEnemyChannelAbility* Channel = FindAbility<UEnemyChannelAbility>(Defaults))
 	{
-		return MakeChannel(*Hacker, Level);
+		return MakeChannel(*Channel, Level);
 	}
 	return Defaults.AttackAbility ? MakeShooting(Defaults, Level) : FBalanceAttackCycle();
 }

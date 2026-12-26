@@ -105,8 +105,8 @@ Root                    Track Target
 - [x] 4. `Behavior` у противника, `ST_Enemy_Positioning` отдельно, `ST_Enemy_Shooter` (R1, R2) — `.Behavior.EveryEnemyHasTree`, `.TreeCompiles`
 - [x] 5. Абилка ритуала (R4, R5, R7, R10) — `.Types.Summoner.*` через абилку
 - [x] 6. (вместе с 5) `ST_Enemy_Summoner`, старый код ритуала удалён (R3, R9) — `.Behavior.SummonerStates`
-- [ ] 7. (вместе с 8: одинаковая правка) Кастер и его цикл в лаборатории (R3–R5, R7, R9, R12) — `.Types.Caster.*`, `BalanceLab.*`
-- [ ] 8. Хакер, то же (R3–R5, R7, R9, R12) — `.Types.Hacker.*`, `BalanceLab.*`
+- [x] 7. (вместе с 8: одинаковая правка) Кастер и его цикл в лаборатории (R3–R5, R7, R9, R12) — `.Types.Caster.*`, `BalanceLab.*`
+- [x] 8. Хакер, то же (R3–R5, R7, R9, R12) — `.Types.Hacker.*`, `BalanceLab.*`
 - [ ] 9. Баффер: дерево и абилка связи, неуязвимость, жёлтый луч (R3, R4, R7–R10, R13–R15) — `.Types.Buffer.*`
 - [ ] 10. Киберсобака и лаборатория (R3–R5, R7–R9, R12) — `.Types.Melee.*`, `BalanceLab.*`
 - [ ] 11. Имп-дрон: скрытность и полёт (R3, R9) — `.Types.Kamikaze.*`

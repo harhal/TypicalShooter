@@ -68,6 +68,9 @@ class TYPICALSHOOTER_API ATestEnemyCaster : public AEnemyCaster
 
 public:
 	ATestEnemyCaster();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -86,6 +89,9 @@ class TYPICALSHOOTER_API ATestEnemyHacker : public AEnemyHacker
 
 public:
 	ATestEnemyHacker();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)

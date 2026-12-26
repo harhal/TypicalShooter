@@ -56,6 +56,13 @@ public:
 	/** The last use came to its end; false: it was broken. */
 	bool WasCompleted() const { return bCompleted; }
 
+	/** Server, every frame of a use: what goes on meanwhile. */
+	virtual void TickUse(AEnemyCharacter& Enemy, float DeltaSeconds) {}
+
+	/** End the use as broken. */
+	UFUNCTION(BlueprintCallable, Category = "Enemy")
+	void Break();
+
 	virtual const FGameplayTagContainer* GetCooldownTags() const override;
 	virtual void ApplyCooldown(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayAbilityActivationInfo ActivationInfo) const override;

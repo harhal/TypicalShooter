@@ -60,6 +60,7 @@ public:
 	TArray<FAttackStatBonus> AttackStats;
 
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	virtual void Tick(float DeltaSeconds) override;
 
 	/** Before BeginPlay (deferred spawn): health, damage and behaviour grow with it (Run R8-R10). Clamped to 1-100. */
 	void SetEnemyLevel(int32 Level);

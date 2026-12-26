@@ -95,6 +95,15 @@ UAbilitySystemComponent* AEnemyCharacter::GetAbilitySystemComponent() const
 	return Gas;
 }
 
+void AEnemyCharacter::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (HasAuthority())
+	{
+		Abilities->TickUses(DeltaSeconds);
+	}
+}
+
 void AEnemyCharacter::SetFiring(const bool bFire)
 {
 	if (bFire == bFiring || bDead || !HasAuthority())

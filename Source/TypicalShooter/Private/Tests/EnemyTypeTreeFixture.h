@@ -66,6 +66,28 @@ namespace EnemyTypeTree
 
 		void Stagger() const { EnemiesTest::Hit(Enemy, Enemy->GetHealth()->GetMaxHealth() * 0.4f); }
 
+		/** An attack is a state of its own: entered when it may attack, kept without the token, left when it is over, broken by a stagger. */
+		bool TestAttackState(FAutomationTestBase& Test, const TCHAR* State, const FGameplayTag Tag, const float Distance)
+		{
+			const UEnemyAbility* Attack = Enemy->GetAbilities()->Find(Tag);
+			if (!Test.TestNotNull(TEXT("It has the ability"), Attack) || !Test.TestNotNull(TEXT("An AI controller"), Controller))
+			{
+				return false;
+			}
+			Test.TestTrue(FString::Printf(TEXT("Nobody to fight: its position (%s)"), *States()), Reaches(TEXT("Position"), 0.5f));
+			SpawnPlayer(Distance);
+			Test.TestTrue(FString::Printf(TEXT("Attacks (%s)"), *States()), Reaches(State, 3.f) && Attack->IsActive());
+			Controller->ReleaseAttackToken();
+			F.Tick(0.1f);
+			Test.TestTrue(TEXT("Goes on whatever the token"), InState(State) && Attack->IsActive());
+			Test.TestTrue(FString::Printf(TEXT("Back to its position (%s)"), *States()), Reaches(TEXT("Position"), 5.f) && !Attack->IsActive());
+			Test.TestTrue(TEXT("Again after the pause"), Reaches(State, Attack->Cooldown + 3.f));
+			Stagger();
+			Test.TestTrue(FString::Printf(TEXT("Staggered (%s)"), *States()), Reaches(TEXT("Staggered"), 0.2f) && !Attack->IsActive());
+			Test.TestTrue(TEXT("Then its position again"), Reaches(TEXT("Position"), 3.f));
+			return true;
+		}
+
 		FString States() const
 		{
 			return FString::JoinBy(Controller->GetActiveStateNames(), TEXT("/"), [](const FName Name) { return Name.ToString(); });

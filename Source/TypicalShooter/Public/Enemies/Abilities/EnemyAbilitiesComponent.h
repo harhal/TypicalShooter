@@ -45,6 +45,9 @@ public:
 	/** Server: breaks whatever is in use. */
 	void CancelAll();
 
+	/** Server, every frame: lets what is in use go on. */
+	void TickUses(float DeltaSeconds);
+
 	/** One of its attacks reaches Target (whether or not it is ready). */
 	bool HasAttackReaching(const AActor* Target) const;
 
