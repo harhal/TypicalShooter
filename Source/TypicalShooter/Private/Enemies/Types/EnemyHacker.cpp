@@ -7,10 +7,11 @@
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 
 AEnemyHacker::AEnemyHacker()
+	: Super(FObjectInitializer::Get().SetDefaultSubobjectClass<UEnemyBodyStateComponent>(TEXT("Body")))
 {
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	Beam = CreateDefaultSubobject<UEnemyBeamComponent>(TEXT("Beam"));
-	Body = CreateDefaultSubobject<UEnemyBodyStateComponent>(TEXT("Body"));
+	Body = CastChecked<UEnemyBodyStateComponent>(GetBodyHits());
 	Beam->Kinds = {EEnemyTelegraphKind::Channel};
 }
 

@@ -29,6 +29,10 @@ namespace EnemyBodyStateScenarios
 
 	/** In Play In Editor as a listen server the client's copy is told the same; latent. */
 	bool TestReplicates(FAutomationTestBase& Test, const FType& Type);
+
+	/** The same for an enemy whose body tells only hits: its client's copy is told of the shot, staggers and has the layer that
+	 *  shows it; latent. */
+	bool TestHitsReplicate(FAutomationTestBase& Test, TSubclassOf<AEnemyCharacter> Class);
 }
 
 #endif

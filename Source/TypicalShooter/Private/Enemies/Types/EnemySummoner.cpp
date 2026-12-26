@@ -7,9 +7,10 @@
 #include "Shooting/AttackGameplayAbility.h"
 
 AEnemySummoner::AEnemySummoner()
+	: Super(FObjectInitializer::Get().SetDefaultSubobjectClass<UEnemyBodyStateComponent>(TEXT("Body")))
 {
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
-	Body = CreateDefaultSubobject<UEnemyBodyStateComponent>(TEXT("Body"));
+	Body = CastChecked<UEnemyBodyStateComponent>(GetBodyHits());
 	AllowedRoles = {EEnemyRole::Cover};
 	CoverUse.Cover = EEnemyCoverUse::Always;
 }

@@ -1,6 +1,8 @@
 #include "Enemies/Types/EnemyBodyHitsComponent.h"
 
 #include "Animation/DeathRagdoll.h"
+#include "Animation/AnimInstance.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/Actor.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/ShotDamage.h"
@@ -13,6 +15,10 @@ UEnemyBodyHitsComponent::UEnemyBodyHitsComponent()
 void UEnemyBodyHitsComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	if (USkeletalMeshComponent* Mesh = HitLayer ? GetOwner()->FindComponentByClass<USkeletalMeshComponent>() : nullptr)
+	{
+		Mesh->SetOverridePostProcessAnimBP(HitLayer);
+	}
 	UGasDamageReceiverComponent* Receiver = GetOwner()->FindComponentByClass<UGasDamageReceiverComponent>();
 	if (Receiver && GetOwner()->HasAuthority())
 	{
