@@ -146,7 +146,6 @@ void ATestEnemyCyberDog::BeginPlay()
 ATestEnemyHacker::ATestEnemyHacker()
 {
 	TestEnemiesPrivate::SetUp(*this);
-	TestEnemiesPrivate::SetWeakSpot(*this, TEXT("Antenna"), FVector(-16.f, 0.f, 45.f));
 }
 
 void ATestEnemyHacker::BeginPlay()

@@ -25,6 +25,20 @@ bool FEnemiesCoverTakeAlwaysTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCoverTakeHighOnlyTest, "TypicalShooter.Enemies.Cover.TakeHighOnly", ShootingTest::Flags)
+bool FEnemiesCoverTakeHighOnlyTest::RunTest(const FString& Parameters)
+{
+	for (const bool bLow : {true, false})
+	{
+		const ShootingTest::FWorldFixture F(true);
+		const EnemiesCoverTest::FScene S(F, EEnemyCoverUse::Always, bLow ? ELevelCoverKind::DestructibleHalf : ELevelCoverKind::DestructibleFull);
+		S.Enemy->CoverUse.bHighOnly = true;
+		S.Run(3.f);
+		TestEqual(bLow ? TEXT("Not behind a low slab") : TEXT("Behind a high one"), S.HoldsSlabSpot(), !bLow);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCoverTakeUnderFireTest, "TypicalShooter.Enemies.Cover.TakeUnderFire", ShootingTest::Flags)
 bool FEnemiesCoverTakeUnderFireTest::RunTest(const FString& Parameters)
 {

@@ -1,4 +1,5 @@
-// Tests for the grey box looks of the enemy types (enemy tactics R20): every type has its own accent colour (hues apart)
+// Tests for the grey box looks of the enemy types (enemy tactics R20): every type has its own accent colour (hues apart; the robots
+// share theirs, Docs/ArtDirection.md)
 // and glowing accent parts, each type class builds its look around the capsule, its weak spots sit inside visible parts,
 // and the imp drone shows its mode (folded wings and a dim tank while stealthy, open wings and a bright tank after).
 
@@ -44,6 +45,13 @@ namespace EnemiesTypesLooksTest
 			Add(Name, EnemyTypesTestContent::LoadTypeClass(Name));
 		}
 		return Types;
+	}
+
+	/** Robots are one colour and differ by silhouette (Docs/ArtDirection.md). */
+	bool IsRobot(const FTypeLook& Type)
+	{
+		const FStringView Name(Type.Name);
+		return Name == TEXT("Shooter") || Name == EnemyTypesTestContent::CyberDog || Name == EnemyTypesTestContent::ImpDrone;
 	}
 
 	AEnemyCharacter* Spawn(const ShootingTest::FWorldFixture& F, UClass* Class, const FVector& Location)
@@ -102,6 +110,10 @@ bool FEnemiesTypesLooksColorsTest::RunTest(const FString& Parameters)
 			Look.Body.GetLuminance() < 0.5f * Look.Accent.GetLuminance());
 		for (int32 B = A + 1; B < Types.Num(); ++B)
 		{
+			if (IsRobot(Types[A]) && IsRobot(Types[B]))
+			{
+				continue;
+			}
 			const float Distance = EnemyLooks::HueDistance(EnemyLooks::Hue(Look.Accent), EnemyLooks::Hue(Types[B].Look.Accent));
 			TestTrue(FString::Printf(TEXT("%s and %s accents are apart (%.0f deg)"), Types[A].Name, Types[B].Name, Distance), Distance >= 20.f);
 		}

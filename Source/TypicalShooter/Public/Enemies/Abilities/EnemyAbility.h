@@ -56,6 +56,9 @@ public:
 	/** The last use came to its end; false: it was broken. */
 	bool WasCompleted() const { return bCompleted; }
 
+	/** The enemy stands where it is because of it: during a use, a subclass may hold it longer. */
+	virtual bool HoldsStill() const { return bStandsStill && IsActive(); }
+
 	/** Server, every frame of a use: what goes on meanwhile. */
 	virtual void TickUse(AEnemyCharacter& Enemy, float DeltaSeconds) {}
 

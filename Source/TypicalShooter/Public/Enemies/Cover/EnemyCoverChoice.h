@@ -60,6 +60,8 @@ struct FEnemyCoverRequest
 	FVector TargetEyes = FVector::ZeroVector;
 	float MinDistance = 0.f;
 	float MaxDistance = 0.f;
+	/** Low covers do not do. */
+	bool bHighOnly = false;
 	/** Yaw around the target the coordinator gave the enemy. */
 	TOptional<float> SectorYaw;
 	/** Ignored by the line checks (the target's own pawn). */
@@ -68,7 +70,7 @@ struct FEnemyCoverRequest
 
 namespace EnemyCoverChoice
 {
-	/** Lower is better; unset: out of the band or not facing away from the target. */
+	/** Lower is better; unset: out of the band, not facing away from the target or too low. */
 	TYPICALSHOOTER_API TOptional<float> Score(const FEnemyCoverSpot& Spot, const FEnemyCoverRequest& Request, bool bPeekSeesTarget,
 		const FEnemyCoverScoreSettings& Settings);
 

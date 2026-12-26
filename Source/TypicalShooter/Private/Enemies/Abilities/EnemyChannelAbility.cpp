@@ -17,36 +17,44 @@
 void UEnemyChannelAbility::OnStarted(AEnemyCharacter& Enemy)
 {
 	Super::OnStarted(Enemy);
-	const double Now = Enemy.GetWorld()->GetTimeSeconds();
 	HealthAtStart = Enemy.GetHealth()->GetHealth();
-	LastSeenTime = Now;
-	NextDamageTime = Now + DamageInterval;
+}
+
+void UEnemyChannelAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
+{
+	Super::OnEnded(Enemy, bBroken);
+	UpAt = Enemy.GetWorld()->GetTimeSeconds() + (bBroken ? BrokenGetUpTime : GetUpTime);
+}
+
+bool UEnemyChannelAbility::HoldsStill() const
+{
+	const AEnemyCharacter* Enemy = GetEnemy();
+	return Super::HoldsStill() || (Enemy && Enemy->GetWorld()->GetTimeSeconds() < UpAt);
+}
+
+bool UEnemyChannelAbility::IsWithin(const AEnemyCharacter& Enemy, const AActor& InTarget, const float Radius)
+{
+	return FVector::DistSquared(Enemy.GetActorLocation(), InTarget.GetActorLocation()) <= FMath::Square(Radius);
+}
+
+bool UEnemyChannelAbility::CanReach(const AEnemyCharacter& Enemy, const AActor* InTarget) const
+{
+	return InTarget && IsWithin(Enemy, *InTarget, HackRadius * StartShare) && Super::CanReach(Enemy, InTarget);
 }
 
 void UEnemyChannelAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeconds)
 {
-	const double Now = Enemy.GetWorld()->GetTimeSeconds();
-	AActor* Hacked = GetTarget();
-	const bool bSeen = Hacked && Sees(Enemy, *Hacked);
-	LastSeenTime = bSeen ? Now : LastSeenTime;
-	if (!Hacked || IsBroken(Enemy, bSeen, Now))
+	const AActor* Hacked = GetTarget();
+	if (!Hacked || !IsWithin(Enemy, *Hacked, HackRadius) || IsBroken(Enemy))
 	{
 		Break();
-		return;
-	}
-	for (; DamageInterval > 0.f && NextDamageTime <= Now; NextDamageTime += DamageInterval)
-	{
-		if (bSeen) // the beam hurts only while it reaches the target
-		{
-			HurtTarget(Enemy, *Hacked);
-		}
 	}
 }
 
-bool UEnemyChannelAbility::IsBroken(const AEnemyCharacter& Enemy, const bool bSeen, const double Now) const
+bool UEnemyChannelAbility::IsBroken(const AEnemyCharacter& Enemy) const
 {
 	const float Allowed = BreakDamage * GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(Enemy.GetEnemyLevel());
-	return HealthAtStart - Enemy.GetHealth()->GetHealth() >= Allowed || (!bSeen && Now - LastSeenTime > GraceTime);
+	return HealthAtStart - Enemy.GetHealth()->GetHealth() >= Allowed;
 }
 
 void UEnemyChannelAbility::HurtTarget(AEnemyCharacter& Enemy, AActor& Hurt) const
@@ -54,7 +62,7 @@ void UEnemyChannelAbility::HurtTarget(AEnemyCharacter& Enemy, AActor& Hurt) cons
 	if (IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(&Hurt))
 	{
 		FShotDamage Damage;
-		Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, ChannelDamagePerSecond * DamageInterval
+		Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, HackDamage
 			* GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(Enemy.GetEnemyLevel()));
 		Damage.Instigator = &Enemy;
 		Receiver->ReceiveShotDamage(Damage, FHitResult(&Hurt, nullptr, Hurt.GetActorLocation(), FVector::UpVector));
@@ -63,12 +71,13 @@ void UEnemyChannelAbility::HurtTarget(AEnemyCharacter& Enemy, AActor& Hurt) cons
 
 void UEnemyChannelAbility::Hack()
 {
-	const AEnemyCharacter* Enemy = GetEnemy();
+	AEnemyCharacter* Enemy = GetEnemy();
 	AActor* Hacked = GetTarget();
 	if (!Enemy || !Hacked)
 	{
 		return;
 	}
+	HurtTarget(*Enemy, *Hacked);
 	UAbilitySystemComponent* TargetGas = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Hacked);
 	if (HackEffect && TargetGas)
 	{
@@ -82,9 +91,13 @@ void UEnemyChannelAbility::Hack()
 #if WITH_EDITOR
 EDataValidationResult UEnemyChannelAbility::IsDataValid(FDataValidationContext& Context) const
 {
-	if (ChannelTime <= 0.f || DamageInterval <= 0.f)
+	if (ChannelTime <= 0.f)
 	{
-		Context.AddError(INVTEXT("The channel takes no time: Channel Time, Damage Interval."));
+		Context.AddError(INVTEXT("The channel takes no time: Channel Time."));
+	}
+	if (HackRadius <= 0.f || StartShare <= 0.f)
+	{
+		Context.AddError(INVTEXT("The channel never starts: Hack Radius and Start Share."));
 	}
 	if (BreakDamage <= 0.f)
 	{

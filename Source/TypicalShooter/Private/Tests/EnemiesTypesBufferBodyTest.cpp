@@ -217,7 +217,7 @@ bool FEnemiesTypesBufferBodyLinkTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The head zone sits on the head"), Buffer->GetHeadWeakSpot()->GetAttachSocketName() == TEXT("head")
 		&& FVector::Dist(Buffer->GetHeadWeakSpot()->GetComponentLocation(), Mesh->GetBoneLocation(TEXT("head"))) <= 25.f);
 	const UStaticMeshComponent* Beam = Buffer->GetBeam()->GetBeamMesh();
-	const FVector HalfBeam = 0.5 * Beam->Bounds.BoxExtent.Size() * 2.0 * Beam->GetForwardVector();
+	const FVector HalfBeam = 0.5 * Beam->Bounds.BoxExtent.Size() * 2.0 * Beam->GetUpVector();
 	TestTrue(TEXT("The beam starts at the tablet"), FVector::Dist(Beam->GetComponentLocation() - HalfBeam, Tablet) <= 25.f);
 
 	Shoot(F, Buffer->GetEmitter()->GetComponentLocation(), 1.f);

@@ -1,7 +1,6 @@
-// Tests for the hacker (enemy tactics R16, R25): with the player in sight its ability channels a visible beam that
-// hurts the player and, completed, disables a receiver slot for HackDuration; enough damage to it, a lost line of sight
-// (longer than the grace time), a hit on its antenna (core) or a stop break the channel - no debuff then. A disabled
-// weapon slot holds the player's fire.
+// Tests for the hacker (enemy tactics R16, Docs/Features/HackerBody.md R8, R16): with the player in sight its ability channels a
+// visible beam that, completed, hurts the player once and disables a receiver slot for HackDuration, hidden or not; enough damage
+// to it or a stop break the channel - no damage and no debuff then. A disabled weapon slot holds the player's fire.
 
 #include "Misc/AutomationTest.h"
 
@@ -18,6 +17,7 @@
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/EnemyTypesTestContent.h"
 #include "Tests/ShootingAbilityFixture.h"
 #include "Tests/TestEnemies.h"
 
@@ -67,7 +67,7 @@ namespace EnemiesTypesHackerTest
 			return Beam && Beam->IsVisible();
 		}
 
-		AActor* SpawnWall(const ShootingTest::FWorldFixture& F) const
+		void SpawnWall(const ShootingTest::FWorldFixture& F) const
 		{
 			AActor* Wall = F.World->SpawnActor<AActor>();
 			UBoxComponent* Box = NewObject<UBoxComponent>(Wall);
@@ -76,7 +76,6 @@ namespace EnemiesTypesHackerTest
 			Wall->SetRootComponent(Box);
 			Box->RegisterComponent();
 			Box->SetWorldLocation(FVector(450.f, 0.f, 400.f));
-			return Wall;
 		}
 	};
 }
@@ -88,9 +87,8 @@ bool FEnemiesTypesHackerDefaultsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("No gun"), Hacker->AttackAbility == nullptr);
 	TestNotNull(TEXT("A telegraph"), Hacker->GetTelegraph());
 	TestNotNull(TEXT("A beam"), Hacker->GetBeam());
-	const UEnemyWeakSpotComponent* Antenna = Hacker->GetAntenna();
-	TestTrue(TEXT("Its antenna is a core"), Antenna && Antenna->Kind == EEnemyWeakSpotKind::Core);
-	TestTrue(TEXT("Apart from the head"), Antenna && Antenna != Hacker->GetHeadWeakSpot());
+	TInlineComponentArray<UEnemyWeakSpotComponent*> Spots(Hacker);
+	TestTrue(TEXT("The head is its only weak spot"), Spots.Num() == 1 && Spots[0] == Hacker->GetHeadWeakSpot());
 	TestTrue(TEXT("Takes cover like the shooter"), Hacker->CoverUse.Cover == EEnemyCoverUse::Always);
 	return true;
 }
@@ -107,10 +105,12 @@ bool FEnemiesTypesHackerChannelTest::RunTest(const FString& Parameters)
 	F.Tick(0.1f);
 	TestTrue(TEXT("A beam to the player"), S.IsBeamShown());
 	F.Tick(S.Ability().ChannelTime * 0.5f);
-	TestTrue(TEXT("The player is hurt while it channels"), S.TargetLost() > 0.f);
+	TestEqual(TEXT("No damage while it channels"), S.TargetLost(), 0.f);
 	TestEqual(TEXT("No debuff yet"), S.DisabledSlots(), 0);
 	F.Tick(S.Ability().ChannelTime * 0.5f + 0.1f);
 	TestFalse(TEXT("Channel over"), S.Hacker->IsChanneling());
+	TestTrue(TEXT("The hack hurts"), S.Ability().HackDamage > 0.f);
+	TestEqual(TEXT("... once"), S.TargetLost(), S.Ability().HackDamage, 0.01f);
 	TestEqual(TEXT("One receiver slot disabled"), S.DisabledSlots(), 1);
 	bool bLongEnough = false;
 	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
@@ -141,33 +141,9 @@ bool FEnemiesTypesHackerBreakTest::RunTest(const FString& Parameters)
 		F.Tick(0.1f);
 		TestFalse(TEXT("Enough damage: broken"), S.Hacker->IsChanneling());
 		F.Tick(S.Ability().ChannelTime);
-		TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
-	}
-	{
-		const ShootingTest::FWorldFixture F(true);
-		const FScene S(F);
-		S.Channel();
-		AActor* Wall = S.SpawnWall(F);
-		F.Tick(S.Ability().GraceTime * 0.5f);
-		Wall->Destroy();
-		F.Tick(0.2f);
-		TestTrue(TEXT("Brief cover: goes on"), S.Hacker->IsChanneling());
-		S.SpawnWall(F);
-		F.Tick(S.Ability().GraceTime + 0.2f);
-		TestFalse(TEXT("Out of sight too long: broken"), S.Hacker->IsChanneling());
-		F.Tick(S.Ability().ChannelTime);
-		TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
-	}
-	{
-		const ShootingTest::FWorldFixture F(true);
-		const FScene S(F);
-		S.Channel();
-		F.Tick(0.3f);
-		S.Hacker->GetAntenna()->NotifyHit(S.Hacker->GetAntenna()->GetComponentLocation());
-		TestFalse(TEXT("Antenna hit: broken"), S.Hacker->IsChanneling());
 		TestFalse(TEXT("No sign"), S.Hacker->GetTelegraph()->IsTelegraphing());
-		F.Tick(S.Ability().ChannelTime);
 		TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
+		TestEqual(TEXT("No damage"), S.TargetLost(), 0.f);
 	}
 	const ShootingTest::FWorldFixture F(true);
 	const FScene S(F);
@@ -177,6 +153,69 @@ bool FEnemiesTypesHackerBreakTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("A stop breaks it"), S.Hacker->IsChanneling());
 	F.Tick(S.Ability().ChannelTime);
 	TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesHackerHiddenTest, "TypicalShooter.Enemies.Types.Hacker.HidingDoesNotBreak", ShootingTest::Flags)
+bool FEnemiesTypesHackerHiddenTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesHackerTest::FScene S(F);
+	S.Channel();
+	S.SpawnWall(F);
+	F.Tick(S.Ability().ChannelTime * 0.9f);
+	TestTrue(TEXT("The player hid: goes on"), S.Hacker->IsChanneling());
+	F.Tick(S.Ability().ChannelTime * 0.1f + 0.1f);
+	TestEqual(TEXT("Hurt behind the wall"), S.TargetLost(), S.Ability().HackDamage, 0.01f);
+	TestEqual(TEXT("... and hacked"), S.DisabledSlots(), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesHackerRadiusTest, "TypicalShooter.Enemies.Types.Hacker.Radius", ShootingTest::Flags)
+bool FEnemiesTypesHackerRadiusTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesHackerTest::FScene S(F);
+	const float Radius = S.Ability().HackRadius;
+	const float Start = Radius * S.Ability().StartShare;
+	if (!TestTrue(TEXT("Starts well inside the radius"), Start > 0.f && Start < Radius))
+	{
+		return false;
+	}
+	const auto PlaceTarget = [&S](const float Distance)
+	{
+		S.Target->SetActorLocation(S.Hacker->GetActorLocation() + FVector(Distance, 0.f, 0.f));
+	};
+	PlaceTarget(Start + 50.f);
+	S.Channel();
+	TestFalse(TEXT("In the radius but too far to start"), S.Hacker->IsChanneling());
+	PlaceTarget(Start - 50.f);
+	S.Channel();
+	TestTrue(TEXT("Close enough: starts"), S.Hacker->IsChanneling());
+	PlaceTarget(Radius - 50.f);
+	F.Tick(0.1f);
+	TestTrue(TEXT("Farther, still in the radius: goes on"), S.Hacker->IsChanneling());
+	PlaceTarget(Radius + 50.f);
+	F.Tick(0.1f);
+	TestFalse(TEXT("Out of the radius: broken"), S.Hacker->IsChanneling());
+	F.Tick(S.Ability().ChannelTime);
+	TestEqual(TEXT("No damage"), S.TargetLost(), 0.f);
+	TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesHackerPlaceTest, "TypicalShooter.Enemies.Types.Hacker.StandsWhereItCanHack", ShootingTest::Flags)
+bool FEnemiesTypesHackerPlaceTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesHackerTest::FScene S(F);
+	const AEnemyHacker* Hacker = GetDefault<AEnemyHacker>(EnemyTypesTestContent::LoadTypeClass(TEXT("Hacker")));
+	TestTrue(TEXT("Hides only behind high covers"), Hacker->CoverUse.bHighOnly);
+	for (const EEnemyRole Role : Hacker->AllowedRoles)
+	{
+		TestTrue(*FString::Printf(TEXT("Role %s: no farther than a hack starts"), *UEnum::GetValueAsString(Role)),
+			Hacker->GetRoleBand(Role).Max <= S.Ability().HackRadius * S.Ability().StartShare);
+	}
 	return true;
 }
 

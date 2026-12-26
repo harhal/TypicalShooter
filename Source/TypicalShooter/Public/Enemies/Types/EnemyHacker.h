@@ -1,6 +1,6 @@
-// The hacker enemy (enemy tactics R16, R25): mid range, takes cover like the shooter, no gun. Its channel is an ability
+// The hacker enemy (enemy tactics R16): mid range, takes cover like the shooter, no gun. Its channel is an ability
 // (UEnemyChannelAbility) its behaviour tree uses; this class carries what every client sees of it - the sign and the beam to
-// the player - and the antenna (core), a hit on which breaks the channel.
+// the player - and what its body shows.
 
 #pragma once
 
@@ -8,8 +8,8 @@
 #include "EnemyHacker.generated.h"
 
 class UEnemyBeamComponent;
+class UEnemyBodyStateComponent;
 class UEnemyTelegraphComponent;
-class UEnemyWeakSpotComponent;
 
 UCLASS()
 class TYPICALSHOOTER_API AEnemyHacker : public AEnemyCharacter
@@ -24,9 +24,9 @@ public:
 
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 	UEnemyBeamComponent* GetBeam() const { return Beam; }
-	UEnemyWeakSpotComponent* GetAntenna() const { return Antenna; }
+	UEnemyBodyStateComponent* GetBody() const { return Body; }
 
-	virtual void ReactToWeakSpotHit(const UEnemyWeakSpotComponent& Spot, const FVector& Location) override;
+	virtual void Tick(float DeltaSeconds) override;
 
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Hacker")
@@ -35,7 +35,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Hacker")
 	TObjectPtr<UEnemyBeamComponent> Beam;
 
-	/** Its core weak spot (R25): a hit breaks the channel. */
+	/** What its look follows (hacker body R7, R11, R17). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy|Hacker", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UEnemyWeakSpotComponent> Antenna;
+	TObjectPtr<UEnemyBodyStateComponent> Body;
 };
