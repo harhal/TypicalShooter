@@ -1,6 +1,8 @@
 #include "Enemies/Types/EnemyImpDrone.h"
 
+#include "AbilitySystemComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Types/EnemyExplosion.h"
 #include "Enemies/Types/EnemyLookComponent.h"
@@ -34,62 +36,33 @@ void AEnemyImpDrone::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(AEnemyImpDrone, Mode);
 }
 
-bool AEnemyImpDrone::CanAttack(const AActor* Target) const
+void AEnemyImpDrone::TakeOff(const AActor* Target)
 {
-	if (Mode != EImpDroneMode::Active || IsDead() || !Target
-		|| FVector::Dist(GetActorLocation(), Target->GetActorLocation()) > DashDistance)
-	{
-		return false;
-	}
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(ImpDroneDash), false, this);
-	FHitResult Hit;
-	return !GetWorld()->LineTraceSingleByChannel(Hit, GetActorLocation(), Target->GetActorLocation(), ECC_Visibility, Params)
-		|| Hit.GetActor() == Target;
-}
-
-void AEnemyImpDrone::UpdateAttack(const AActor* Target, const bool bMayAttack)
-{
-	if (IsDead() || !Target)
-	{
-		return;
-	}
 	AttackTarget = Target;
-	ImpDroneModes::FInput In;
-	In.Mode = Mode;
-	In.DistanceToTarget = FVector::Dist(GetActorLocation(), Target->GetActorLocation());
-	In.bDamaged = IsHurt();
-	In.bMayAttack = bMayAttack;
-	In.ActivateDistance = ActivateDistance;
-	In.DashDistance = DashDistance;
-	const EImpDroneMode NewMode = ImpDroneModes::Next(In);
-	if (NewMode != Mode)
+	SetMode(EImpDroneMode::Active);
+	GetAbilitySystemComponent()->AddLooseGameplayTag(EnemyTags::State_Flying);
+	// No navigation in the air, it steers itself (Fly).
+	if (AController* OwnController = GetController())
 	{
-		EnterMode(NewMode);
+		OwnController->StopMovement();
 	}
+	GetCharacterMovement()->SetMovementMode(MOVE_Flying);
+	GetCharacterMovement()->MaxFlySpeed = Flight.Speed;
+	TakeOffTime = GetWorld()->GetTimeSeconds();
+	FlightPhase = FMath::FRandRange(0.f, UE_TWO_PI);
 }
 
-void AEnemyImpDrone::EnterMode(const EImpDroneMode NewMode)
+void AEnemyImpDrone::SetMode(const EImpDroneMode NewMode)
 {
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: imp drone mode %d -> %d"), *GetName(), int32(Mode), int32(NewMode));
-	const EImpDroneMode OldMode = Mode;
 	Mode = NewMode;
 	ApplyModeLook();
-	if (OldMode == EImpDroneMode::Stealth && NewMode == EImpDroneMode::Active)
-	{
-		// Takes off: no navigation in the air, it steers itself (Fly).
-		if (AController* OwnController = GetController())
-		{
-			OwnController->StopMovement();
-		}
-		GetCharacterMovement()->SetMovementMode(MOVE_Flying);
-		GetCharacterMovement()->MaxFlySpeed = Flight.Speed;
-		TakeOffTime = GetWorld()->GetTimeSeconds();
-		FlightPhase = FMath::FRandRange(0.f, UE_TWO_PI);
-	}
-	else if (NewMode == EImpDroneMode::Dash)
-	{
-		StartHover();
-	}
+}
+
+void AEnemyImpDrone::LightFuse(const float Seconds)
+{
+	Telegraph->Start(EEnemyTelegraphKind::Fuse, Seconds);
+	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: imp drone fuse lit"), *GetName());
 }
 
 void AEnemyImpDrone::ReactToWeakSpotHit(const UEnemyWeakSpotComponent& Spot, const FVector& Location)
@@ -144,10 +117,6 @@ void AEnemyImpDrone::HandleTelegraphFinished(const EEnemyTelegraphKind Kind)
 	if (Kind == EEnemyTelegraphKind::Fuse)
 	{
 		Explode();
-	}
-	else if (Kind == EEnemyTelegraphKind::WindUp && DashStage == EDashStage::Hover && !IsDead())
-	{
-		StartDash();
 	}
 }
 

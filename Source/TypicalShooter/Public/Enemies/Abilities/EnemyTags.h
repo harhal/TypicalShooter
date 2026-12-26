@@ -13,12 +13,17 @@ namespace EnemyTags
 	/** Invulnerable (enemy behaviour trees R14): takes no shot damage, hits on its weak spots do nothing. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Invulnerable);
 
+	/** The imp drone has taken off (enemy tactics R15): its tree does not sneak any more. */
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Flying);
+
 	/** Asset tags of the abilities, by which the trees and the enemies' own code find them. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Ritual);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Mark);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Channel);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Link);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Lunge);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_TakeOff);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Dash);
 
 	/** The pauses between their uses. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cooldown_Ritual);

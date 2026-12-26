@@ -227,6 +227,7 @@ void AEnemyCharacter::Die()
 	}
 	StopAttack();
 	bDead = true;
+	Abilities->EndAll();
 	Gas->CancelAllAbilities();
 
 	GetCharacterMovement()->StopMovementImmediately();

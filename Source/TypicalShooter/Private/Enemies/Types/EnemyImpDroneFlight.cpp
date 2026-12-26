@@ -2,6 +2,7 @@
 // floor under the drone and a wall sweep ahead.
 
 #include "Components/CapsuleComponent.h"
+#include "Enemies/EnemyAIController.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -20,17 +21,19 @@ namespace EnemyImpDroneFlightPrivate
 void AEnemyImpDrone::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (!HasAuthority() || IsDead())
+	if (HasAuthority() && !IsDead() && Mode == EImpDroneMode::Active)
 	{
-		return;
-	}
-	if (Mode == EImpDroneMode::Active)
-	{
+		FollowAITarget();
 		Fly(DeltaSeconds);
 	}
-	else if (Mode == EImpDroneMode::Dash)
+}
+
+void AEnemyImpDrone::FollowAITarget()
+{
+	const AEnemyAIController* AI = Cast<AEnemyAIController>(GetController());
+	if (AI && AI->GetTarget())
 	{
-		UpdateDash();
+		AttackTarget = AI->GetTarget();
 	}
 }
 

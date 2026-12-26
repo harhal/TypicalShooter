@@ -9,6 +9,7 @@
 #include "BalanceLab/BalanceEnemyFire.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyAbility.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyCaster.h"
 #include "Enemies/Types/EnemyCyberDog.h"
@@ -35,7 +36,6 @@ namespace BalanceLabEnemyTypesTest
 	/** Starts whatever attack the enemy has as soon as it can. */
 	void Attack(AEnemyCharacter& Enemy, AActor* Target)
 	{
-		Enemy.UpdateAttack(Target, true);
 		for (const TSubclassOf<UEnemyAbility>& Ability : Enemy.GetAbilities()->Abilities)
 		{
 			Enemy.GetAbilities()->Use(Ability.GetDefaultObject()->GetAssetTags().First(), Target);
@@ -60,7 +60,7 @@ namespace BalanceLabEnemyTypesTest
 		Receiver->MaxDurability = 5000.f;
 		Receiver->RegisterComponent();
 		F.Tick(0.3f);
-		Enemy->UpdateAttack(Target, false); // the drone takes off
+		Enemy->GetAbilities()->Use(EnemyTags::Ability_TakeOff, Target); // the drone, nobody else
 		F.Tick(0.5f);
 
 		TArray<FHit> Hits;
@@ -118,7 +118,7 @@ bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
 	using namespace BalanceLabEnemyTypesTest;
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog), 100.f, 6.f);
 	// Its flight weaves: the dash is a little shorter or longer.
-	Compare(*this, ATestEnemyImpDrone::StaticClass(), 450.f, 3.f, 0.15f);
+	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), 450.f, 3.f, 0.15f);
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Caster), 900.f, 8.5f);
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Hacker), 900.f, 9.5f);
 

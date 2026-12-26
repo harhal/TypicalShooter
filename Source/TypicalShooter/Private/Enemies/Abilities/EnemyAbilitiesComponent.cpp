@@ -73,6 +73,18 @@ void UEnemyAbilitiesComponent::CancelAll()
 	}
 }
 
+void UEnemyAbilitiesComponent::EndAll()
+{
+	for (UEnemyAbility* Ability : GetGranted())
+	{
+		if (Ability->IsActive())
+		{
+			Ability->SetCanBeCanceled(true);
+		}
+	}
+	CancelAll();
+}
+
 void UEnemyAbilitiesComponent::TickUses(const float DeltaSeconds)
 {
 	AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(GetOwner());

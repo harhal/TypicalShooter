@@ -4,6 +4,7 @@
 #include "BalanceLab/BalanceSetup.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyChannelAbility.h"
+#include "Enemies/Abilities/EnemyDashAbility.h"
 #include "Enemies/Abilities/EnemyLungeAbility.h"
 #include "Enemies/Abilities/EnemyMarkAbility.h"
 #include "Enemies/EnemyCharacter.h"
@@ -80,14 +81,14 @@ namespace BalanceEnemyAttacksPrivate
 	}
 
 	/** Hover, dash from its full reach, fuse, blast at contact distance. */
-	FBalanceAttackCycle MakeBlast(const AEnemyImpDrone& Drone, const int32 Level)
+	FBalanceAttackCycle MakeBlast(const AEnemyImpDrone& Drone, const UEnemyDashAbility& Dash, const int32 Level)
 	{
 		FRadialDamageExplosion Blast;
 		Blast.EdgeDamageShare = Drone.ExplosionEdgeShare;
-		const float Share = Blast.GetShare(Drone.ContactDistance, Drone.ExplosionRadius);
-		const float DashTime = FMath::Clamp((Drone.DashDistance - Drone.ContactDistance) / Drone.DashSpeed, 0.f, Drone.MaxDashTime);
+		const float Share = Blast.GetShare(Dash.ContactDistance, Drone.ExplosionRadius);
+		const float DashTime = FMath::Clamp((Dash.Range - Dash.ContactDistance) / Dash.DashSpeed, 0.f, Dash.MaxDashTime);
 		FBalanceAttackCycle Cycle = MakeCycle(Drone.ExplosionDamage * Share, Level);
-		Cycle.HitTimes = { Drone.DashWindUp + DashTime + Drone.FuseTime };
+		Cycle.HitTimes = { Dash.DashWindUp + DashTime + Dash.FuseTime };
 		Cycle.Length = Cycle.HitTimes[0];
 		Cycle.bOnce = true;
 		return Cycle;
@@ -121,9 +122,10 @@ FBalanceAttackCycle BalanceEnemyAttacks::Resolve(const AEnemyCharacter& Defaults
 	{
 		return MakeBite(*Lunge, Level);
 	}
-	if (const AEnemyImpDrone* Drone = Cast<AEnemyImpDrone>(&Defaults))
+	const AEnemyImpDrone* Drone = Cast<AEnemyImpDrone>(&Defaults);
+	if (const UEnemyDashAbility* Dash = Drone ? FindAbility<UEnemyDashAbility>(Defaults) : nullptr)
 	{
-		return MakeBlast(*Drone, Level);
+		return MakeBlast(*Drone, *Dash, Level);
 	}
 	if (const UEnemyMarkAbility* Mark = FindAbility<UEnemyMarkAbility>(Defaults))
 	{

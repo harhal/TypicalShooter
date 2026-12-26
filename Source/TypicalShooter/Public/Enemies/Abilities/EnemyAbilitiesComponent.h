@@ -42,8 +42,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Abilities")
 	void Cancel(FGameplayTag Tag);
 
-	/** Server: breaks whatever is in use. */
+	/** Server: breaks whatever is in use and can be broken. */
 	void CancelAll();
+
+	/** Server: ends whatever is in use, the enemy is dead. */
+	void EndAll();
 
 	/** Server, every frame: lets what is in use go on. */
 	void TickUses(float DeltaSeconds);

@@ -23,7 +23,7 @@ namespace TestEnemies
 	TYPICALSHOOTER_API FEnemyStandSettings StandSettings();
 
 	/** The ability blueprint GA_* the enemies' content uses, as its only one; before its BeginPlay. */
-	TYPICALSHOOTER_API void SetAbility(AEnemyCharacter& Enemy, const TCHAR* Name);
+	TYPICALSHOOTER_API void SetAbilities(AEnemyCharacter& Enemy, TConstArrayView<const TCHAR*> Names);
 
 	/** Enemy's granted ability with the tag. */
 	template <class TAbility>
@@ -107,6 +107,9 @@ class TYPICALSHOOTER_API ATestEnemyImpDrone : public AEnemyImpDrone
 
 public:
 	ATestEnemyImpDrone();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)

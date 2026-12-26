@@ -51,10 +51,14 @@ namespace TestEnemiesPrivate
 	}
 }
 
-void TestEnemies::SetAbility(AEnemyCharacter& Enemy, const TCHAR* Name)
+void TestEnemies::SetAbilities(AEnemyCharacter& Enemy, const TConstArrayView<const TCHAR*> Names)
 {
-	Enemy.GetAbilities()->Abilities = {LoadClass<UEnemyAbility>(nullptr,
-		*FString::Printf(TEXT("/Game/Enemies/Abilities/Common/Common/Common/%s.%s_C"), Name, Name))};
+	Enemy.GetAbilities()->Abilities.Reset();
+	for (const TCHAR* Name : Names)
+	{
+		Enemy.GetAbilities()->Abilities.Add(LoadClass<UEnemyAbility>(nullptr,
+			*FString::Printf(TEXT("/Game/Enemies/Abilities/Common/Common/Common/%s.%s_C"), Name, Name)));
+	}
 }
 
 FEnemyStandSettings TestEnemies::StandSettings()
@@ -100,7 +104,7 @@ ATestEnemyBuffer::ATestEnemyBuffer()
 
 void ATestEnemyBuffer::BeginPlay()
 {
-	TestEnemies::SetAbility(*this, TEXT("GA_Enemy_Link"));
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Link")});
 	Super::BeginPlay();
 }
 
@@ -111,7 +115,7 @@ ATestEnemyCaster::ATestEnemyCaster()
 
 void ATestEnemyCaster::BeginPlay()
 {
-	TestEnemies::SetAbility(*this, TEXT("GA_Enemy_Mark"));
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Mark")});
 	Super::BeginPlay();
 }
 
@@ -135,7 +139,7 @@ ATestEnemyCyberDog::ATestEnemyCyberDog()
 
 void ATestEnemyCyberDog::BeginPlay()
 {
-	TestEnemies::SetAbility(*this, TEXT("GA_Enemy_Lunge"));
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Lunge")});
 	Super::BeginPlay();
 }
 
@@ -147,7 +151,7 @@ ATestEnemyHacker::ATestEnemyHacker()
 
 void ATestEnemyHacker::BeginPlay()
 {
-	TestEnemies::SetAbility(*this, TEXT("GA_Enemy_Channel"));
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Channel")});
 	Super::BeginPlay();
 }
 
@@ -161,7 +165,6 @@ ATestEnemyImpDrone::ATestEnemyImpDrone()
 	GetCharacterMovement()->MaxWalkSpeed *= 0.5f;
 	RoleBandOverrides.Add(EEnemyRole::Pressure, FEnemyDistanceBand(200.f, 600.f));
 	RoleBandOverrides.Add(EEnemyRole::Flank, FEnemyDistanceBand(200.f, 600.f));
-	ActivateDistance = 900.f;
 	DeathFuseTime = 0.5f;
 	StealthTankGlow = 0.2f;
 	DashTankGlow = 2.5f;
@@ -169,14 +172,6 @@ ATestEnemyImpDrone::ATestEnemyImpDrone()
 	ExplosionDamage = 35.f;
 	ExplosionEdgeShare = 0.25f;
 	BodyAfterExplosion = 0.2f;
-	DashDistance = 500.f;
-	DashWindUp = 0.5f;
-	DashSpeed = 1600.f;
-	MinDashTime = 0.05f;
-	MaxDashTime = 0.6f;
-	GoalReach = 40.f;
-	ContactDistance = 100.f;
-	FuseTime = 0.5f;
 	Flight.Speed = 700.f;
 	Flight.Acceleration = 1500.f;
 	Flight.MinHeight = 150.f;
@@ -193,6 +188,12 @@ ATestEnemyImpDrone::ATestEnemyImpDrone()
 	Flight.LookAhead = 250.f;
 }
 
+void ATestEnemyImpDrone::BeginPlay()
+{
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_TakeOff"), TEXT("GA_Enemy_Dash")});
+	Super::BeginPlay();
+}
+
 ATestEnemySummoner::ATestEnemySummoner()
 {
 	TestEnemiesPrivate::SetUp(*this);
@@ -200,6 +201,6 @@ ATestEnemySummoner::ATestEnemySummoner()
 
 void ATestEnemySummoner::BeginPlay()
 {
-	TestEnemies::SetAbility(*this, TEXT("GA_Enemy_Ritual"));
+	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Ritual")});
 	Super::BeginPlay();
 }
