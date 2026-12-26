@@ -21,7 +21,7 @@ void UEnemyBeamComponent::BeginPlay()
 	{
 		return;
 	}
-	Beam = EnemyShape::Make(*GetOwner(), EEnemyLookShape::Cube, GetOwner()->GetRootComponent());
+	Beam = EnemyShape::Make(*GetOwner(), Shape, GetOwner()->GetRootComponent());
 	Beam->SetCastShadow(false);
 	Beam->SetUsingAbsoluteLocation(true);
 	Beam->SetUsingAbsoluteRotation(true);
@@ -93,10 +93,10 @@ void UEnemyBeamComponent::UpdateBeam() const
 	{
 		return;
 	}
-	// A centred cube stretched between the ends.
+	// A centred shape stretched between the ends along its Z axis.
 	const FVector Start = GetBeamStart();
 	const FVector End = Target->GetActorLocation();
 	const FVector Span = End - Start;
-	Beam->SetWorldLocationAndRotation(0.5f * (Start + End), Span.Rotation());
-	Beam->SetWorldScale3D(EnemyShape::GetScale(*Beam, FVector(Span.Size(), Width, Width)));
+	Beam->SetWorldLocationAndRotation(0.5f * (Start + End), FRotationMatrix::MakeFromZ(Span).Rotator());
+	Beam->SetWorldScale3D(EnemyShape::GetScale(*Beam, FVector(Width, Width, Span.Size())));
 }

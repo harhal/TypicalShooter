@@ -5,6 +5,7 @@
 #pragma once
 
 #include "Components/ActorComponent.h"
+#include "Enemies/Types/EnemyLook.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "UI/Style/HudStyleSettings.h"
 #include "EnemyBeamComponent.generated.h"
@@ -34,6 +35,10 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Beam", meta = (ClampMin = "0.5", Units = "cm"))
 	float Width = 1.f;
+
+	/** The mesh stretched from end to end, along its Z axis. */
+	UPROPERTY(EditAnywhere, Category = "Beam")
+	EEnemyLookShape Shape = EEnemyLookShape::Cube;
 
 	/** What the beam is drawn with, colours included; none: a glowing bar of Color. */
 	UPROPERTY(EditAnywhere, Category = "Beam")
