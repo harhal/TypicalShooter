@@ -67,8 +67,8 @@ C++ хранит состояние и правила, поведение пиш
 - Попадания ловит физический ассет меша (`EnemyHitBodies::Apply`), капсула — только пока меша нет.
 - Зона, деталь облика или луч на кости: `UEnemyWeakSpotComponent::BodyBone`, `FEnemyLookPart::Bone`, `UEnemyBeamComponent::StartBone`; в C++ —
   `EnemyBodyBone::Find` (место кости от капсулы в исходной позе).
-- Анимации призывателя: `USummonerBodyComponent` — `OnStateChanged(NewState, bInstant)`, `GetState`, `OnHit(Direction, Damage)`, на всех машинах;
-  `SetState` — только сервер. Баффера: `UBufferBodyComponent` — `OnReactionChanged(NewReaction, bInstant)`, `GetReaction`, `IsLinked`, тот же `OnHit`
+- Анимации призывателя и кастера: `UEnemyBodyStateComponent` — `OnStateChanged(NewState, bInstant)`, `GetState`, `OnHit(Direction, Damage)`, на всех машинах;
+  `Follow(Ability)` — только сервер, каждый кадр: состояние следует за абилкой, сбиванием и смертью. Баффера: `UBufferBodyComponent` — `OnReactionChanged(NewReaction, bInstant)`, `GetReaction`, `IsLinked`, тот же `OnHit`
   (общий предок `UEnemyBodyHitsComponent`). Клип и качание выбирает анимационный блюпринт.
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)

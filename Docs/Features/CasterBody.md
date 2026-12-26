@@ -1,6 +1,6 @@
 # Тело кастера: DM-CP Coach Affirmator
 
-**Статус:** 🟡 в работе (ветка `feature/caster-body`): требования согласованы 2026-12-26, модель с текстурами, скелет и клипы готовы в Blender (итерации 1–3), в Unreal ещё не занесены.
+**Статус:** 🟡 в работе (ветка `feature/caster-body`): требования согласованы 2026-12-26, модель с текстурами, скелет и клипы готовы в Blender (итерации 1–3), код сообщает состояние тела и попадания (итерация 4), в Unreal модель ещё не занесена.
 
 ## Что это
 Вид кастера вместо серых примитивов: демон-коуч HELLCORP DM-CP парит в лотосе внутри тканевого кольца с курильницей и ставит метки
@@ -47,13 +47,22 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
 - [x] 1. Грубая форма в Blender: силуэт, раздельные части, сверка с капсулой и листом (R1, R4, R5, R13) — проверка: рендеры
 - [x] 2. Детали, развёртка, текстуры 4096, кислотно-зелёное свечение (R1, R2) — проверка: рендеры рядом с War Manager и Human Resources
 - [x] 3. Скелет, веса, клипы (R5–R8) — проверка: рендеры клипов
-- [ ] 4. Состояние тела и попадания на всех машинах (R10–R12) — тест: `TypicalShooter.Enemies.Types.CasterBody.States`, `.HitsAreTold`,
+- [x] 4. Состояние тела и попадания на всех машинах (R10–R12) — тест: `TypicalShooter.Enemies.Types.CasterBody.States`, `.HitsAreTold`,
   `.Replicates`
 - [ ] 5. Импорт, 4 LOD, `PA_`, `BP_Enemy_Caster`: компоненты, коллайдеры, зона головы, цвет типа (R2–R4, R9, R13) — тест:
   `TypicalShooter.Enemies.Types.CasterBody.Parts`, `.HeadIsTheWeakSpot`, `TypicalShooter.Enemies.Types.Looks.Colors`
 - [ ] 6. `ABP_CoachAffirmator`: клипы, переходы, качание, отставание (R7, R8, R11, R12) — тест:
   `TypicalShooter.Enemies.Types.CasterBody.MarkAndDeath`, `.RocksFromHits`
 - [ ] 7. Горящая зона в цвете кастера (R14) — тест: `TypicalShooter.Enemies.Types.Caster.*`
+
+## Как устроено
+- Компонент `Body` кастера — `UEnemyBodyStateComponent`, общий с призывательницей: состояние и попадания на каждой машине, как их
+  выводит сервер, описано в [SummonerBody.md](SummonerBody.md). Кастер следует за своей меткой (`EnemyTags::Ability_Mark`):
+  `Ability` — метка зреет, `AbilityDone` — зона загорелась, `AbilityBroken` — метка сорвана.
+
+## Тесты
+- `TypicalShooter.Enemies.Types.CasterBody.*` (`EnemiesTypesCasterBodyTest.cpp`): `States`, `HitsAreTold`, `Replicates` — общие с
+  призывательницей сценарии `EnemyBodyStateScenarios`.
 
 ## Контент и настройка
 - `SourceArt/Characters/CoachAffirmator/CoachAffirmator.blend` — коллекции `Demon`, `Platform`, `Halo`; `Guide` — капсула для сверки, не

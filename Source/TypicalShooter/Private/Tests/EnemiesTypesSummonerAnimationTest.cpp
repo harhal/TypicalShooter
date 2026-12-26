@@ -9,7 +9,7 @@
 #include "Animation/DeathRagdollComponent.h"
 #include "Enemies/Abilities/EnemyRitualAbility.h"
 #include "Enemies/Types/EnemySummoner.h"
-#include "Enemies/Types/SummonerBodyComponent.h"
+#include "Enemies/Types/EnemyBodyStateComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
@@ -101,7 +101,7 @@ bool FEnemiesTypesSummonerRitualAndDeathTest::RunTest(const FString& Parameters)
 
 	const AEnemySummoner* Found = Spawn(F, FVector(0.0, 1000.0, 0.0));
 	F.Tick(0.1f);
-	Found->GetBody()->OnStateChanged.Broadcast(ESummonerBodyState::Death, true);
+	Found->GetBody()->OnStateChanged.Broadcast(EEnemyBodyState::Death, true);
 	F.Tick(0.3f);
 	const double FoundHead = Bone(*Found, TEXT("head")).GetLocation().Z;
 	TestTrue(FString::Printf(TEXT("Seen for the first time already dead: lies at once (the head at %.0f cm)"), FoundHead), FoundHead < CalmHead - 100.0);

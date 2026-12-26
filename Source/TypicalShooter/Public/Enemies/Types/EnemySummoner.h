@@ -7,9 +7,8 @@
 #include "Enemies/EnemyCharacter.h"
 #include "EnemySummoner.generated.h"
 
+class UEnemyBodyStateComponent;
 class UEnemyTelegraphComponent;
-class USummonerBodyComponent;
-enum class ESummonerBodyState : uint8;
 
 UCLASS()
 class TYPICALSHOOTER_API AEnemySummoner : public AEnemyCharacter
@@ -23,22 +22,15 @@ public:
 	bool IsInRitual() const;
 
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
-	USummonerBodyComponent* GetBody() const { return Body; }
+	UEnemyBodyStateComponent* GetBody() const { return Body; }
 
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
-	/** Server: the look follows the ritual, the stagger and the death. */
-	void UpdateBody();
-
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Summoner")
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
 
 	/** What its look follows (summoner body R8, R11). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy|Summoner", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<USummonerBodyComponent> Body;
-
-	bool bWasInRitual = false;
-	/** How the last ritual ended, for the body; a stagger forgets it. */
-	ESummonerBodyState RitualOutcome{};
+	TObjectPtr<UEnemyBodyStateComponent> Body;
 };

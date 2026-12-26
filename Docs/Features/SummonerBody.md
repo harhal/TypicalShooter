@@ -53,12 +53,12 @@
   `TypicalShooter.Enemies.Types.BufferBody.*`, `...BufferChair.*`
 
 ## Как устроено
-- `USummonerBodyComponent` (компонент `Body` призывателя) сообщает анимации на каждой машине две вещи и ничего не рисует сам:
-  - `OnStateChanged(NewState, bInstant)` и `GetState()`: покой, ритуал, призыв, срыв, сбивание, смерть. `bInstant` — тело только что
+- `UEnemyBodyStateComponent` (компонент `Body` призывателя, такой же у кастера: [CasterBody.md](CasterBody.md)) сообщает анимации на каждой машине две вещи и ничего не рисует сам:
+  - `OnStateChanged(NewState, bInstant)` и `GetState()`: `Calm` — покой, `Ability` — ритуал, `AbilityDone` — призыв, `AbilityBroken` — срыв, `Stagger`, `Death`. `bInstant` — тело только что
     появилось на этой машине уже в этом состоянии, переход играть не нужно;
   - `OnHit(Direction, Damage)`: куда летел снаряд, в пространстве самой призывательницы (X — её перёд). Общий с баффером предок `UEnemyBodyHitsComponent`. Рассылка ненадёжная:
     потерянная стоит одного покачивания. Урон без направления (зона на полу) не сообщается.
-- Состояние каждый кадр выводит сервер (`AEnemySummoner::UpdateBody`), сильнее то, что правее: исход ритуала, ритуал, сбивание, смерть.
+- Состояние каждый кадр выводит сервер (`UEnemyBodyStateComponent::Follow`, его зовёт тип врага со своей абилкой), сильнее то, что правее: исход ритуала, ритуал, сбивание, смерть.
   «Призыв» и «срыв» держатся до следующего ритуала или сбивания, поэтому их клип играется один раз, по событию. Срыв
   сбиванием показывает только сбивание.
 - Тело в `BP_Enemy_Summoner`: меш персонажа — демоница, под ним компоненты `Coat` и `Megaphone` без столкновений. Construction Script
@@ -75,7 +75,7 @@
 
 ## Тесты
 - `TypicalShooter.Enemies.Types.SummonerBody.*` (`EnemiesTypesSummonerBodyTest.cpp`): `States` и `HitsAreTold` в пустом мире, `Replicates` — PIE,
-  сервер с клиентом. `SummonerBodyListener.h` — слушатель событий вместо анимационного блюпринта.
+  сервер с клиентом. Сценарии общие с кастером: `EnemyBodyStateScenarios`; `EnemyBodyStateListener.h` — слушатель событий вместо анимационного блюпринта.
 - Там же, про сам `BP_Enemy_Summoner` (`EnemiesTypesSummonerBlueprintTest.cpp`): `Parts` (части, LOD, материалы, кости и коллайдеры, рост) и
   `HeadIsTheWeakSpot` (выстрел в голову больнее, чем в торс; мегафон и пола плаща снаряд не ловят).
 - Про `ABP_HumanResources` (`EnemiesTypesSummonerAnimationTest.cpp`, по положению костей): `RitualAndDeath` (мегафон у рта в ритуале и
