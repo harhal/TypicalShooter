@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Enemies/Abilities/EnemyRitualAbility.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -86,8 +87,7 @@ namespace EnemiesTypesSummonerBodyTest
 
 		bool StartRitual() const
 		{
-			Summoner->UpdateAttack(NetPIETest::FindWorld(NM_ListenServer)->GetFirstPlayerController()->GetPawn(), true);
-			return Summoner->IsInRitual();
+			return Summoner->GetAbilities()->Use(EnemyTags::Ability_Ritual, NetPIETest::FindWorld(NM_ListenServer)->GetFirstPlayerController()->GetPawn());
 		}
 	};
 
@@ -123,11 +123,12 @@ bool FEnemiesTypesSummonerBodyStatesTest::RunTest(const FString& Parameters)
 	EnemiesTest::SpawnFloor(F);
 	const TStrongObjectPtr<USummonerBodyListener> Told(NewObject<USummonerBodyListener>());
 	AEnemySummoner* Summoner = Spawn(*F.World, FTransform(FVector(0.0, 0.0, 100.0)), Told.Get());
-	const AEnemyCharacter* Target = EnemiesTest::SpawnEnemy(F, FVector(800.f, 0.f, 0.f));
+	AEnemyCharacter* Target = EnemiesTest::SpawnEnemy(F, FVector(800.f, 0.f, 0.f));
 	const auto State = [Summoner]() { return Summoner->GetBody()->GetState(); };
+	const UEnemyRitualAbility* Ability = TestEnemies::Ability<UEnemyRitualAbility>(*Summoner, EnemyTags::Ability_Ritual);
 	const auto Ritual = [&F, Summoner, Target]()
 	{
-		Summoner->UpdateAttack(Target, true);
+		Summoner->GetAbilities()->Use(EnemyTags::Ability_Ritual, Target);
 		F.Tick(0.1f);
 	};
 	F.Tick(0.1f);
@@ -136,14 +137,14 @@ bool FEnemiesTypesSummonerBodyStatesTest::RunTest(const FString& Parameters)
 
 	Ritual();
 	TestEqual(TEXT("Holds the ritual"), State(), EState::Ritual);
-	F.Tick(Summoner->RitualTime);
+	F.Tick(Ability->RitualTime);
 	TestEqual(TEXT("Done: summons"), State(), EState::Summon);
-	F.Tick(Summoner->RitualCooldown);
+	F.Tick(Ability->Cooldown);
 	Ritual();
 	Summoner->StopAttack();
 	F.Tick(0.1f);
 	TestEqual(TEXT("Broken"), State(), EState::RitualBreak);
-	F.Tick(Summoner->RitualCooldown);
+	F.Tick(Ability->Cooldown);
 	Ritual();
 	EnemiesTest::Hit(Summoner, 0.4f * Summoner->GetHealth()->GetMaxHealth());
 	F.Tick(0.1f);

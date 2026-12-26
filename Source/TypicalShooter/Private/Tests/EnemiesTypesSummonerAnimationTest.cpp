@@ -7,6 +7,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Animation/DeathRagdollComponent.h"
+#include "Enemies/Abilities/EnemyRitualAbility.h"
 #include "Enemies/Types/EnemySummoner.h"
 #include "Enemies/Types/SummonerBodyComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -48,11 +49,12 @@ bool FEnemiesTypesSummonerRitualAndDeathTest::RunTest(const FString& Parameters)
 	using namespace EnemiesTypesSummonerAnimationTest;
 	const ShootingTest::FWorldFixture F(true);
 	AEnemySummoner* Summoner = Spawn(F);
-	const AEnemyCharacter* Target = EnemiesTest::SpawnEnemy(F, FVector(800.f, 0.f, 0.f));
+	AEnemyCharacter* Target = EnemiesTest::SpawnEnemy(F, FVector(800.f, 0.f, 0.f));
 	const auto Megaphone = [Summoner]() { return Between(*Summoner, TEXT("megaphone"), TEXT("head")); };
+	const UEnemyRitualAbility* Ability = TestEnemies::Ability<UEnemyRitualAbility>(*Summoner, EnemyTags::Ability_Ritual);
 	const auto Ritual = [&F, Summoner, Target]()
 	{
-		Summoner->UpdateAttack(Target, true);
+		Summoner->GetAbilities()->Use(EnemyTags::Ability_Ritual, Target);
 		F.Tick(1.f);
 	};
 	F.Tick(0.5f);
@@ -63,9 +65,9 @@ bool FEnemiesTypesSummonerRitualAndDeathTest::RunTest(const FString& Parameters)
 	Ritual();
 	TestTrue(FString::Printf(TEXT("The ritual: the megaphone at the mouth (%.1f, was %.1f cm)"), Megaphone(), CalmMegaphone),
 		Summoner->IsInRitual() && Megaphone() < CalmMegaphone - 5.0);
-	F.Tick(Summoner->RitualTime + 2.f);
+	F.Tick(Ability->RitualTime + 2.f);
 	TestTrue(FString::Printf(TEXT("Summoned: lowered again (%.1f cm)"), Megaphone()), Megaphone() > CalmMegaphone - 3.0);
-	F.Tick(Summoner->RitualCooldown);
+	F.Tick(Ability->Cooldown);
 	Ritual();
 	Summoner->StopAttack();
 	F.Tick(2.f);

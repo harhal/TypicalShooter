@@ -103,9 +103,9 @@ Root                    Track Target
 - [x] 3. Узлы `Use Ability`, `Keep Using Ability`, `Stand Staggered`, `Can Use Ability`, `Has Tag` (R3, R4, R6, R8) —
   `.Behavior.UseAbility`, `.StaggeredState`, `.KeepUsingAbility`
 - [x] 4. `Behavior` у противника, `ST_Enemy_Positioning` отдельно, `ST_Enemy_Shooter` (R1, R2) — `.Behavior.EveryEnemyHasTree`, `.TreeCompiles`
-- [ ] 5. Абилка ритуала (R4, R5, R7, R10) — `.Types.Summoner.*` через абилку
-- [ ] 6. `ST_Enemy_Summoner`, старый код ритуала удалён (R3, R9) — `.Behavior.SummonerStates`
-- [ ] 7. Кастер и его цикл в лаборатории (R3–R5, R7, R9, R12) — `.Types.Caster.*`, `BalanceLab.*`
+- [x] 5. Абилка ритуала (R4, R5, R7, R10) — `.Types.Summoner.*` через абилку
+- [x] 6. (вместе с 5) `ST_Enemy_Summoner`, старый код ритуала удалён (R3, R9) — `.Behavior.SummonerStates`
+- [ ] 7. (вместе с 8: одинаковая правка) Кастер и его цикл в лаборатории (R3–R5, R7, R9, R12) — `.Types.Caster.*`, `BalanceLab.*`
 - [ ] 8. Хакер, то же (R3–R5, R7, R9, R12) — `.Types.Hacker.*`, `BalanceLab.*`
 - [ ] 9. Баффер: дерево и абилка связи, неуязвимость, жёлтый луч (R3, R4, R7–R10, R13–R15) — `.Types.Buffer.*`
 - [ ] 10. Киберсобака и лаборатория (R3–R5, R7–R9, R12) — `.Types.Melee.*`, `BalanceLab.*`
@@ -115,8 +115,14 @@ Root                    Track Target
   `.Behavior.EveryEnemyHasTree`
 
 ## Настройка контента
-Будет описано по итерациям: деревья — `Content/Enemies/AI`, абилки и эффекты — новый тип в `Content/Enemies`
-([ContentLayout.md](../ContentLayout.md)).
+- Деревья — `Content/Enemies/AI`, абилки `GA_Enemy_<Действие>` — `Content/Enemies/Abilities`
+  ([ContentLayout.md](../ContentLayout.md)).
+- **Новая атака:** C++ наследник `UEnemyAbility` с числами и командами (`Enemies/Abilities/`), его блюпринт с графом
+  (`Event ActivateAbility` → команды → `End Ability`; ждать телеграф — нода `Telegraph And Wait`), тег в `Asset Tags`, пауза —
+  `Cooldown` и `Cooldown Tag`. Теги — `EnemyTags` (C++). Блюпринт — в `Abilities` → `Abilities` противника.
+- **Новое дерево:** схема StateTree AI Component; в корне `Enemy: Track Target`; состояния `Staggered` (`Stand Staggered`),
+  атаки (`Use Ability`) и `Position` типа Linked Asset с `ST_Enemy_Positioning`. Дерево — в `Behavior` противника.
+- Из `Position` к сбиванию и атаке ведут переходы On Tick с условиями `Has Tag` и `Can Use Ability`.
 
 ## Тесты
 Тесты типов сейчас вызывают `UpdateAttack` напрямую; в итерации своего типа они переводятся на абилку или дерево с теми же

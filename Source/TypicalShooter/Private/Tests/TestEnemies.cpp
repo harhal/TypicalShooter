@@ -2,6 +2,8 @@
 
 #include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyAbility.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
@@ -47,6 +49,12 @@ namespace TestEnemiesPrivate
 			Spot->SetRelativeLocation(Location);
 		}
 	}
+}
+
+void TestEnemies::SetAbility(AEnemyCharacter& Enemy, const TCHAR* Name)
+{
+	Enemy.GetAbilities()->Abilities = {LoadClass<UEnemyAbility>(nullptr,
+		*FString::Printf(TEXT("/Game/Enemies/Abilities/Common/Common/Common/%s.%s_C"), Name, Name))};
 }
 
 FEnemyStandSettings TestEnemies::StandSettings()
@@ -194,13 +202,10 @@ ATestEnemyImpDrone::ATestEnemyImpDrone()
 ATestEnemySummoner::ATestEnemySummoner()
 {
 	TestEnemiesPrivate::SetUp(*this);
-	MinionClass = ATestEnemyCyberDog::StaticClass();
-	CircleClass = ATestHazardZone::StaticClass();
-	SummonCount = 2;
-	MaxMinions = 4;
-	RitualTime = 2.5f;
-	RitualCooldown = 6.f;
-	SummonRadius = 250.f;
-	RingShare = 0.8f;
-	SummonRange = 3000.f;
+}
+
+void ATestEnemySummoner::BeginPlay()
+{
+	TestEnemies::SetAbility(*this, TEXT("GA_Enemy_Ritual"));
+	Super::BeginPlay();
 }
