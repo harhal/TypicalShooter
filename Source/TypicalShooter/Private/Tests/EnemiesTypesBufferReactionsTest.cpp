@@ -6,6 +6,9 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyAbility.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "EngineUtils.h"
@@ -141,6 +144,8 @@ bool FEnemiesTypesBufferReactionsTest::RunTest(const FString& Parameters)
 	const TStrongObjectPtr<UBufferBodyListener> Told(NewObject<UBufferBodyListener>());
 	Told->Listen(*Buffer->GetBody());
 	const auto Reaction = [Buffer]() { return Buffer->GetBody()->GetReaction(); };
+	const auto HoldLink = [Buffer]() { Buffer->GetAbilities()->Use(EnemyTags::Ability_Link, nullptr); }; // what its tree does
+	HoldLink();
 	F.Tick(0.3f);
 	TestTrue(TEXT("Linked: no reaction"), Buffer->GetLinkedAlly() && Reaction() == EBufferBodyReaction::None);
 
@@ -150,8 +155,9 @@ bool FEnemiesTypesBufferReactionsTest::RunTest(const FString& Parameters)
 	EnemiesTest::Hit(Buffer, 0.4f * Buffer->GetHealth()->GetMaxHealth());
 	F.Tick(0.1f);
 	TestEqual(TEXT("Staggered: stronger than the broken link"), Reaction(), EBufferBodyReaction::Stagger);
-	F.Tick(Buffer->GetStagger()->Settings.Duration + Buffer->RelinkCooldown + 0.3f);
-	TestEqual(TEXT("Over, linked again"), Reaction(), EBufferBodyReaction::None);
+	F.Tick(Buffer->GetStagger()->Settings.Duration + Buffer->GetAbilities()->Find(EnemyTags::Ability_Link)->Cooldown + 0.3f);
+	HoldLink();
+	TestTrue(TEXT("Over, linked again"), Buffer->GetLinkedAlly() && Reaction() == EBufferBodyReaction::None);
 	EnemiesTest::Hit(Buffer, 1000.f);
 	F.Tick(0.05f);
 	TestEqual(TEXT("Dead"), Reaction(), EBufferBodyReaction::Death);

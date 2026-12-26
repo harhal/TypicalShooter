@@ -96,10 +96,12 @@ ATestEnemyBuffer::ATestEnemyBuffer()
 {
 	TestEnemiesPrivate::SetUp(*this);
 	TestEnemiesPrivate::SetWeakSpot(*this, TEXT("Emitter"), FVector(20.f, 0.f, 20.f));
-	LinkRadius = 1500.f;
-	LinkDamageScale = 0.5f;
-	LinkCheckInterval = 0.1f;
-	RelinkCooldown = 3.f;
+}
+
+void ATestEnemyBuffer::BeginPlay()
+{
+	TestEnemies::SetAbility(*this, TEXT("GA_Enemy_Link"));
+	Super::BeginPlay();
 }
 
 ATestEnemyCaster::ATestEnemyCaster()

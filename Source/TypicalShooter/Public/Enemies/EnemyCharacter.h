@@ -167,6 +167,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Enemy")
 	bool IsStaggered() const;
 
+	/** It takes no damage and hits on its weak spots do nothing (the buffer's link). */
+	UFUNCTION(BlueprintPure, Category = "Enemy")
+	bool IsInvulnerable() const;
+
 	UEnemyStaggerComponent* GetStagger() const { return Stagger; }
 
 	UDeathRagdollComponent* GetDeathRagdoll() const { return DeathRagdoll; }

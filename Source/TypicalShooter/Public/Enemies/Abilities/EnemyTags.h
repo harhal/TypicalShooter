@@ -10,15 +10,20 @@ namespace EnemyTags
 	/** Staggered (enemy tactics R3): no attack goes on or starts. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Staggered);
 
+	/** Invulnerable (enemy behaviour trees R14): takes no shot damage, hits on its weak spots do nothing. */
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Invulnerable);
+
 	/** Asset tags of the abilities, by which the trees and the enemies' own code find them. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Ritual);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Mark);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Channel);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Link);
 
 	/** The pauses between their uses. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cooldown_Ritual);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cooldown_Mark);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cooldown_Channel);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Cooldown_Link);
 
 	/** Set-by-caller duration of an enemy effect, seconds. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Duration);

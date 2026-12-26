@@ -59,6 +59,9 @@ class TYPICALSHOOTER_API ATestEnemyBuffer : public AEnemyBuffer
 
 public:
 	ATestEnemyBuffer();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)

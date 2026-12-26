@@ -6,6 +6,7 @@
 #include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/EnemyDirectorSubsystem.h"
 #include "Enemies/EnemyLevelSettings.h"
@@ -154,6 +155,11 @@ void AEnemyCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 bool AEnemyCharacter::IsStaggered() const
 {
 	return Stagger && Stagger->IsStaggered();
+}
+
+bool AEnemyCharacter::IsInvulnerable() const
+{
+	return Gas->HasMatchingGameplayTag(EnemyTags::State_Invulnerable);
 }
 
 bool AEnemyCharacter::IsUnderFire() const

@@ -17,6 +17,8 @@
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -204,6 +206,7 @@ bool FEnemiesTypesBufferBodyLinkTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Alone: idle"), Plays(*Buffer, TEXT("Idle")));
 
 	EnemiesTest::SpawnEnemy(F, FVector(0.f, 500.f, 0.f), 0.f);
+	Buffer->GetAbilities()->Use(EnemyTags::Ability_Link, nullptr);
 	F.Tick(1.f);
 	TestNotNull(TEXT("Linked"), Buffer->GetLinkedAlly());
 	TestTrue(TEXT("The screens light up"), LinkPartsAre(*Buffer, true));

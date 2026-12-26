@@ -1,7 +1,7 @@
 // Tests for the buffer (enemy tactics R17, R25): the pure choice of the ally to link (the token holder, else the one
-// closest to the target; only visible ones in range), the incoming damage scale of a damage receiver, and in a world the
-// beam link halving the ally's damage, broken by cover (with RelinkCooldown), by a hit on the emitter (core) and by the
-// buffer's death.
+// closest to the target; only visible ones in range), and in a world the beam link that makes
+// the ally invulnerable (no damage, no stagger, its weak spots do nothing), broken by cover (with a cooldown), by a hit on the
+// emitter (core), by the buffer's death and with the buffer itself; buffers do not link each other.
 
 #include "Misc/AutomationTest.h"
 
@@ -9,14 +9,17 @@
 
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyAbility.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyBeamComponent.h"
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyBufferLink.h"
+#include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "GameFramework/Character.h"
 #include "Shooting/AttackGameplayAbility.h"
-#include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/TestEnemies.h"
@@ -51,6 +54,8 @@ namespace EnemiesTypesBufferTest
 			F.Tick(0.3f);
 		}
 
+		float Relink() const { return Buffer->GetAbilities()->Find(EnemyTags::Ability_Link)->Cooldown; }
+
 		/** Health the enemy loses from a 10 damage hit. */
 		static float LossFromHit(AEnemyCharacter* Enemy)
 		{
@@ -81,7 +86,7 @@ namespace EnemiesTypesBufferTest
 		{
 			for (float Time = 0.f; Time < Seconds; Time += 0.1f)
 			{
-				Buffer->UpdateAttack(Target, false);
+				Buffer->GetAbilities()->Use(EnemyTags::Ability_Link, Target); // what its tree does
 				F.Tick(0.1f);
 			}
 		}
@@ -98,26 +103,6 @@ bool FEnemiesTypesBufferChooseTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The token holder first"), Choose({Candidate(900.f, true), Candidate(400.f)}), 0);
 	TestEqual(TEXT("Not one it cannot reach"), Choose({Candidate(900.f), Candidate(400.f, true, false)}), 0);
 	TestEqual(TEXT("None reachable: none"), Choose({Candidate(400.f, false, false)}), INDEX_NONE);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesBufferScaleTest, "TypicalShooter.Enemies.Types.Buffer.IncomingScale", ShootingTest::Flags)
-bool FEnemiesTypesBufferScaleTest::RunTest(const FString& Parameters)
-{
-	const ShootingTest::FWorldFixture F(true);
-	AEnemyCharacter* Enemy = EnemiesTest::SpawnEnemy(F);
-	UGasDamageReceiverComponent* Receiver = Enemy->FindComponentByClass<UGasDamageReceiverComponent>();
-	const UObject* SourceA = GetDefault<ATestEnemyBuffer>();
-	const UObject* SourceB = GetDefault<ATestEnemy>();
-	TestEqual(TEXT("Full damage by default"), EnemiesTypesBufferTest::FScene::LossFromHit(Enemy), 10.f, 0.01f);
-	Receiver->SetIncomingScale(SourceA, 0.5f);
-	TestEqual(TEXT("Scaled"), Receiver->GetIncomingScale(), 0.5f, 0.001f);
-	TestEqual(TEXT("Halved"), EnemiesTypesBufferTest::FScene::LossFromHit(Enemy), 5.f, 0.01f);
-	Receiver->SetIncomingScale(SourceB, 0.5f);
-	TestEqual(TEXT("Sources multiply"), Receiver->GetIncomingScale(), 0.25f, 0.001f);
-	Receiver->ClearIncomingScale(SourceA);
-	Receiver->ClearIncomingScale(SourceB);
-	TestEqual(TEXT("Cleared"), EnemiesTypesBufferTest::FScene::LossFromHit(Enemy), 10.f, 0.01f);
 	return true;
 }
 
@@ -147,7 +132,8 @@ bool FEnemiesTypesBufferLinkTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Telegraphed link"), S.Buffer->GetTelegraph()->GetKind() == EEnemyTelegraphKind::Link
 		&& S.Buffer->GetTelegraph()->GetTelegraph().Target == S.Near);
 	TestTrue(TEXT("A beam to it"), S.IsBeamShown());
-	TestEqual(TEXT("The linked ally takes half"), FScene::LossFromHit(S.Near), 5.f, 0.01f);
+	TestTrue(TEXT("The linked ally is invulnerable"), S.Near->IsInvulnerable() && !S.Far->IsInvulnerable());
+	TestEqual(TEXT("It takes nothing"), FScene::LossFromHit(S.Near), 0.f, 0.01f);
 	TestEqual(TEXT("The other one takes it all"), FScene::LossFromHit(S.Far), 10.f, 0.01f);
 	return true;
 }
@@ -166,9 +152,9 @@ bool FEnemiesTypesBufferBreakTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Full damage again"), FScene::LossFromHit(S.Near), 10.f, 0.01f);
 		TestNull(TEXT("No new link before RelinkCooldown"), S.Buffer->GetLinkedAlly());
 		Wall->Destroy();
-		S.Update(F, S.Buffer->RelinkCooldown * 0.5f);
+		S.Update(F, S.Relink() * 0.5f);
 		TestNull(TEXT("Still cooling down"), S.Buffer->GetLinkedAlly());
-		S.Update(F, S.Buffer->RelinkCooldown * 0.5f + 0.3f);
+		S.Update(F, S.Relink() * 0.5f + 0.3f);
 		TestTrue(TEXT("Linked again"), S.Buffer->GetLinkedAlly() == S.Near);
 	}
 	{
@@ -187,6 +173,60 @@ bool FEnemiesTypesBufferBreakTest::RunTest(const FString& Parameters)
 	EnemiesTest::Hit(S.Buffer, S.Buffer->GetHealth()->GetMaxHealth() * 2.f);
 	F.Tick(0.05f);
 	TestEqual(TEXT("Buffer dead: full damage"), FScene::LossFromHit(S.Near), 10.f, 0.01f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesBufferInvulnerableTest, "TypicalShooter.Enemies.Types.Buffer.InvulnerableAlly", ShootingTest::Flags)
+bool FEnemiesTypesBufferInvulnerableTest::RunTest(const FString& Parameters)
+{
+	using EnemiesTypesBufferTest::FScene;
+	const ShootingTest::FWorldFixture F(true);
+	const FScene S(F);
+	S.Near->Destroy();
+	S.Far->Destroy();
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AEnemyImpDrone* Drone = F.World->SpawnActor<ATestEnemyImpDrone>(FVector(600.f, 0.f, 100.f), FRotator::ZeroRotator, Params);
+	S.Update(F, 0.3f);
+	if (!TestTrue(TEXT("Linked with the drone"), S.Buffer->GetLinkedAlly() == Drone))
+	{
+		return false;
+	}
+	EnemiesTest::Hit(Drone, 10.f * Drone->GetHealth()->GetMaxHealth());
+	S.Update(F, 0.1f);
+	TestTrue(TEXT("A deadly hit does nothing"), !Drone->IsDead() && Drone->GetHealth()->GetHealth() == Drone->GetHealth()->GetMaxHealth());
+	TestFalse(TEXT("... no stagger either"), Drone->IsStaggered());
+	Drone->GetTankWeakSpot()->NotifyHit(Drone->GetTankWeakSpot()->GetComponentLocation());
+	TestFalse(TEXT("A hit on its tank does not blow it up"), Drone->IsDead());
+	S.Buffer->Destroy();
+	TestFalse(TEXT("The buffer gone: vulnerable"), Drone->IsInvulnerable());
+	Drone->GetTankWeakSpot()->NotifyHit(Drone->GetTankWeakSpot()->GetComponentLocation());
+	TestTrue(TEXT("The tank blows it up again"), Drone->IsDead());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesBufferNotEachOtherTest, "TypicalShooter.Enemies.Types.Buffer.NotEachOther", ShootingTest::Flags)
+bool FEnemiesTypesBufferNotEachOtherTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	EnemiesTest::SpawnFloor(F);
+	TArray<AEnemyBuffer*> Buffers;
+	for (const float Y : {0.f, 300.f})
+	{
+		Buffers.Add(F.World->SpawnActor<ATestEnemyBuffer>(FVector(0.f, Y, 100.f), FRotator::ZeroRotator));
+	}
+	for (int32 Step = 0; Step < 5; ++Step)
+	{
+		for (const AEnemyBuffer* Buffer : Buffers)
+		{
+			Buffer->GetAbilities()->Use(EnemyTags::Ability_Link, nullptr);
+		}
+		F.Tick(0.1f);
+	}
+	for (const AEnemyBuffer* Buffer : Buffers)
+	{
+		TestTrue(TEXT("Neither links the other"), !Buffer->GetLinkedAlly() && !Buffer->IsInvulnerable());
+	}
 	return true;
 }
 

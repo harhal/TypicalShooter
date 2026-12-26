@@ -68,7 +68,7 @@ bool UEnemyWeakSpotComponent::IsFlashing() const
 
 void UEnemyWeakSpotComponent::NotifyHit(const FVector& Location)
 {
-	if (AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(GetOwner()))
+	if (AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(GetOwner()); Enemy && !Enemy->IsInvulnerable())
 	{
 		Enemy->ReactToWeakSpotHit(*this, Location); // the type's reaction (R25), none by default
 	}
