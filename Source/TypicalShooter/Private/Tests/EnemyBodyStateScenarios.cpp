@@ -290,4 +290,29 @@ bool EnemyBodyStateScenarios::TestHitsReplicate(FAutomationTestBase& Test, const
 	return true;
 }
 
+bool EnemyBodyStateScenarios::TestShown(FAutomationTestBase& Test, const TSubclassOf<AEnemyCharacter> Class, const TArray<FShown>& Steps)
+{
+	using namespace EnemyBodyStateScenariosPrivate;
+	if (!Test.TestNotNull(TEXT("An enemy's class"), Class.Get()))
+	{
+		return false;
+	}
+	const TSharedRef<FNetState> State = StartPlay(Test, {Class});
+	for (const FShown& Step : Steps)
+	{
+		WaitUntil(Test, State, TEXT("The server: ") + Step.What, 1.0, [State, Step]()
+		{
+			Step.Do(*State->Enemy);
+			return true;
+		});
+		WaitUntil(Test, State, TEXT("The client shows ") + Step.What, 5.0, [State, Step]()
+		{
+			const AEnemyCharacter* Copy = State->ClientCopy.Get();
+			return Copy && Step.Seen(*Copy);
+		});
+	}
+	EndPlay(State);
+	return true;
+}
+
 #endif

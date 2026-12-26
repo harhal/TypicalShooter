@@ -1,12 +1,11 @@
 // The melee enemy, "cyber dog" (enemy tactics R14): low and fast, it closes in (Pressure / Flank, band 0-150 cm). Its lunge is
 // an ability (UEnemyLungeAbility) its behaviour tree uses; this class carries the attack's phase every client animates.
-// Its weak spot is the head, low at the front. Its body is the DM-DH Robo Hound (Docs/Features/RoboHoundBody.md), animated by
-// clips (CyberDogAnimation::Pick); it runs where it goes (no strafing). Killed, it falls as a ragdoll and goes dark.
+// Its weak spot is the head, low at the front. Its body is the DM-DH Robo Hound (Docs/Features/RoboHoundBody.md), whose
+// clips ABP_RoboHound picks; it runs where it goes (no strafing). Killed, it falls as a ragdoll and goes dark.
 
 #pragma once
 
 #include "Enemies/EnemyCharacter.h"
-#include "Enemies/Types/CyberDogAnimation.h"
 #include "Enemies/Types/EnemyMeleeState.h"
 #include "EnemyCyberDog.generated.h"
 
@@ -20,15 +19,12 @@ class TYPICALSHOOTER_API AEnemyCyberDog : public AEnemyCharacter
 public:
 	AEnemyCyberDog();
 
-	/** Body clips (the skinned mesh is animated by UClipBlendAnimInstance). */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog|Animation")
-	FCyberDogClips Clips;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog|Animation")
-	FCyberDogAnimTuning AnimTuning;
-
 	UFUNCTION(BlueprintPure, Category = "Enemy|Cyber Dog")
 	EEnemyMeleeState GetMeleeState() const { return MeleeState; }
+
+	/** How long the phase lasts, at most: its clip is played that long. */
+	UFUNCTION(BlueprintPure, Category = "Enemy|Cyber Dog")
+	float GetMeleeStateDuration() const { return MeleeStateDuration; }
 
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 
@@ -53,9 +49,6 @@ protected:
 	void OnBodyDied();
 
 private:
-	/** Every machine but a dedicated server: the clip for the melee state and ground speed. */
-	void UpdateAnimation() const;
-
 	/** Server: when it has arrived. */
 	double ArrivedAt = 0.0;
 

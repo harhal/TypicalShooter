@@ -14,7 +14,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesHitReactionsStaggerTest, "TypicalShoote
 bool FEnemiesHitReactionsStaggerTest::RunTest(const FString& Parameters)
 {
 	const TTuple<const TCHAR*, const TCHAR*> Types[] = {{EnemyTypesTestContent::Enforcer, TEXT("spine_01")},
-		{EnemyTypesTestContent::ImpSecurity, TEXT("spine_01")}, {EnemyTypesTestContent::ImpDrone, TEXT("body")}};
+		{EnemyTypesTestContent::ImpSecurity, TEXT("spine_01")}, {EnemyTypesTestContent::ImpDrone, TEXT("body")}, {EnemyTypesTestContent::CyberDog, TEXT("pelvis")}};
 	for (const auto& [Type, Pivot] : Types)
 	{
 		const RockedEnemies::TRocked<AEnemyCharacter> Rocked(Type, Pivot, FVector::ZeroVector, 0.f);
