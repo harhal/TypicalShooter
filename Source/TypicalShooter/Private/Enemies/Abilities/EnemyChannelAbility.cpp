@@ -20,6 +20,18 @@ void UEnemyChannelAbility::OnStarted(AEnemyCharacter& Enemy)
 	HealthAtStart = Enemy.GetHealth()->GetHealth();
 }
 
+void UEnemyChannelAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
+{
+	Super::OnEnded(Enemy, bBroken);
+	UpAt = Enemy.GetWorld()->GetTimeSeconds() + (bBroken ? BrokenGetUpTime : GetUpTime);
+}
+
+bool UEnemyChannelAbility::HoldsStill() const
+{
+	const AEnemyCharacter* Enemy = GetEnemy();
+	return Super::HoldsStill() || (Enemy && Enemy->GetWorld()->GetTimeSeconds() < UpAt);
+}
+
 bool UEnemyChannelAbility::IsWithin(const AEnemyCharacter& Enemy, const AActor& InTarget, const float Radius)
 {
 	return FVector::DistSquared(Enemy.GetActorLocation(), InTarget.GetActorLocation()) <= FMath::Square(Radius);

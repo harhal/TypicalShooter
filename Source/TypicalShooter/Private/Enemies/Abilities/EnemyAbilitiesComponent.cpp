@@ -108,7 +108,7 @@ bool UEnemyAbilitiesComponent::HasAttackReaching(const AActor* Target) const
 
 bool UEnemyAbilitiesComponent::IsStandingStill() const
 {
-	return GetGranted().ContainsByPredicate([](const UEnemyAbility* Ability) { return Ability->IsActive() && Ability->bStandsStill; });
+	return GetGranted().ContainsByPredicate([](const UEnemyAbility* Ability) { return Ability->HoldsStill(); });
 }
 
 UAbilitySystemComponent* UEnemyAbilitiesComponent::GetGas() const

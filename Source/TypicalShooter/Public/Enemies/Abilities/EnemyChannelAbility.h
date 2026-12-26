@@ -40,11 +40,20 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Channel", meta = (ClampMin = "0", Units = "s"))
 	float HackDuration = 0.f;
 
+	/** It channels sitting: how long it gets up after a completed channel, standing where it is; the length of the clip. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Channel", meta = (ClampMin = "0", Units = "s"))
+	float GetUpTime = 0.f;
+
+	/** The same after a broken one. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Channel", meta = (ClampMin = "0", Units = "s"))
+	float BrokenGetUpTime = 0.f;
+
 	/** Hurt and debuff the target. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy|Channel")
 	void Hack();
 
 	virtual bool CanReach(const AEnemyCharacter& Enemy, const AActor* InTarget) const override;
+	virtual bool HoldsStill() const override;
 	virtual void TickUse(AEnemyCharacter& Enemy, float DeltaSeconds) override;
 
 #if WITH_EDITOR
@@ -53,6 +62,7 @@ public:
 
 protected:
 	virtual void OnStarted(AEnemyCharacter& Enemy) override;
+	virtual void OnEnded(AEnemyCharacter& Enemy, bool bBroken) override;
 
 private:
 	/** The enemy took too much since the start. */
@@ -62,4 +72,6 @@ private:
 	void HurtTarget(AEnemyCharacter& Enemy, AActor& Hurt) const;
 
 	float HealthAtStart = 0.f;
+	/** World time the enemy is on its feet again. */
+	double UpAt = 0.0;
 };
