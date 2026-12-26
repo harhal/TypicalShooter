@@ -1,6 +1,6 @@
 # Реакция врагов на попадания
 
-**Статус:** 🟡 в работе (ветка `feature/enemy-hit-reactions`).
+**Статус:** 🟢 сделано, в игре глазами ещё не проверено (ветка `feature/enemy-hit-reactions`).
 
 ## Что это
 Каждый враг заметно вздрагивает от попадания: видно, что выстрел дошёл, откуда он прилетел и насколько сильным был. У баффера, призывательницы,
@@ -44,11 +44,30 @@
   `TypicalShooter.Enemies.Types.*Body.*`
 - [x] 2. Общая пружина и слой стрелков (R1, R2, R4, R7, R8) — тест: `TypicalShooter.Enemies.HitReactions.Shooter`, `.WhoHasTheLayer`
 - [x] 3. Слой имп-дрона (R6, R7) — тест: `TypicalShooter.Enemies.HitReactions.ImpDrone`
-- [ ] 4. Сбивание у стрелков и дрона (R5) — тест: `TypicalShooter.Enemies.HitReactions.Stagger`
-- [ ] 5. Проверка по сети, документы, рендеры — тест: `TypicalShooter.Enemies.HitReactions.Replicates`, полный набор
+- [x] 4. Сбивание у стрелков и дрона (R5) — тест: `TypicalShooter.Enemies.HitReactions.Stagger`
+- [x] 5. Проверка по сети, документы, рендеры — тест: `TypicalShooter.Enemies.HitReactions.Replicates`, полный набор
+
+## Как устроено
+1. Сервер слышит урон, `UEnemyBodyHitsComponent` рассылает `OnHit(Direction, Damage)` в осях врага. Он есть у каждого врага.
+2. При старте компонент ставит `HitLayer` мешу врага как Post Process Anim Blueprint. Пусто — у врага своё качание (баффер, призывательница,
+   кастер, хакер) или его пока нет (собака).
+3. Слой: `OnHit` толкает `TiltSpeed`, каждый кадр `StepSpring` ведёт `Tilt` к `Rest`. `Rest` — ноль, а у сбитого живого врага — `StaggerTilt`
+   в сторону последнего попадания.
+4. Стрелки: `spine_01` поворачивается на `BodyLean`, `head` отстаёт на `FollowerLag`. Дрон: `body` поворачивается и смещается на `Shift`; пока он
+   не летит, корпус ещё и приседает (`CrouchPerDegree`), а лапы держит IK (`FootLock`).
+
+## Настройка контента
+Числа — в группе `Rocking` умолчаний слоя: `PushPerDamage` (сила толчка от урона), `MaxTilt` (предел, градусы), `StaggerTilt` (наклон сбитого),
+`Frequency` / `Damping` (пружина), `FollowerFrequency` / `FollowerDamping` (голова), `ShiftPerDegree` / `CrouchPerDegree` (дрон, см на градус).
+Новому врагу: анимационный блюпринт под его скелет (`InputPose` → кости → выход) и `Body` → `Hit Layer` в его блюпринте.
+
+## Тесты
+`TypicalShooter.Enemies.HitReactions.*`: `EveryTypeTells`, `Replicates` (`EnemiesHitReactionsTest.cpp`), `Shooter`, `WhoHasTheLayer`
+(`…ShooterTest.cpp`), `ImpDrone`, `Stagger`. Общее: `RockedEnemies.h` (два врага в одной позе, одного качнули), `EnemyBodyStateScenarios`.
 
 ## Открытые задачи
+- [ ] Посмотреть в игре: заметны ли качок и сбивание у стрелков, боссов и дрона, не мешает ли наклон целиться в голову.
 - [ ] Киберсобака: слой качания под её новый меш, когда он появится.
 
 ---
-_Сверено с кодом: 2026-12-26 (итерация 3)_
+_Сверено с кодом: 2026-12-26 (все итерации)_

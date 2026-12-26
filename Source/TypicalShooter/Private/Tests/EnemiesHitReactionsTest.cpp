@@ -3,11 +3,12 @@
 
 #include "Misc/AutomationTest.h"
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
 #include "Enemies/Types/EnemyBodyHitsComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyBodyStateListener.h"
+#include "Tests/EnemyBodyStateScenarios.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "UObject/StrongObjectPtr.h"
 
@@ -46,6 +47,13 @@ bool FEnemiesHitReactionsEveryTypeTest::RunTest(const FString& Parameters)
 			Told->Hits.Num() == 1 && Told->Hits[0].Equals(FVector::BackwardVector, 0.01));
 	}
 	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesHitReactionsReplicatesTest, "TypicalShooter.Enemies.HitReactions.Replicates",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FEnemiesHitReactionsReplicatesTest::RunTest(const FString& Parameters)
+{
+	return EnemyBodyStateScenarios::TestHitsReplicate(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Enforcer));
 }
 
 #endif

@@ -7,6 +7,7 @@
 #include "Enemies/Abilities/EnemyAbility.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -48,6 +49,7 @@ namespace EnemyBodyStateScenariosPrivate
 		FType Type;
 		NetPIETest::FPlaySettings Saved;
 		TWeakObjectPtr<AEnemyCharacter> Enemy;
+		TWeakObjectPtr<AEnemyCharacter> ClientCopy;
 		TStrongObjectPtr<UEnemyBodyStateListener> Client{NewObject<UEnemyBodyStateListener>()};
 		double StepStarted = 0.0;
 		bool bFailed = false;
@@ -69,13 +71,21 @@ namespace EnemyBodyStateScenariosPrivate
 			return true;
 		}
 
-		bool ListenOnClient() const
+		bool ListenOnClient()
 		{
 			for (TActorIterator<AEnemyCharacter> It(NetPIETest::FindWorld(NM_Client), Type.Class); It; ++It)
 			{
 				if (It->HasActorBegunPlay())
 				{
-					Client->Listen(*BodyOf(**It));
+					if (BodyOf(**It))
+					{
+						Client->Listen(*BodyOf(**It));
+					}
+					else
+					{
+						Client->ListenHits(*It->GetBodyHits());
+					}
+					ClientCopy = *It;
 					return true;
 				}
 			}
@@ -118,6 +128,22 @@ namespace EnemyBodyStateScenariosPrivate
 			}
 			return false;
 		}));
+	}
+
+	/** Up to an enemy of the type near the client's player, its client's copy listened to. */
+	TSharedRef<FNetState> StartPlay(FAutomationTestBase& Test, const FType& Type)
+	{
+		const TSharedRef<FNetState> State = MakeShared<FNetState>();
+		State->Type = Type;
+		State->Saved = NetPIETest::FPlaySettings::Read();
+		NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
+		EnemyWavesTestGuard::DisableEnemyWaves();
+		TestMaps::StartPIE(TestMaps::Sandbox);
+
+		WaitUntil(Test, State, TEXT("A listen server with a client"), 30.0, []() { return FNetState::ClientPlayer() != nullptr; });
+		WaitUntil(Test, State, TEXT("An enemy near the client's player"), 1.0, [State]() { return State->SpawnNearClient(); });
+		WaitUntil(Test, State, TEXT("The client has its copy"), 10.0, [State]() { return State->ListenOnClient(); });
+		return State;
 	}
 
 	void EndPlay(const TSharedRef<FNetState>& State)
@@ -216,16 +242,7 @@ bool EnemyBodyStateScenarios::TestReplicates(FAutomationTestBase& Test, const FT
 	{
 		return false;
 	}
-	const TSharedRef<FNetState> State = MakeShared<FNetState>();
-	State->Type = Type;
-	State->Saved = NetPIETest::FPlaySettings::Read();
-	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
-	EnemyWavesTestGuard::DisableEnemyWaves();
-	TestMaps::StartPIE(TestMaps::Sandbox);
-
-	WaitUntil(Test, State, TEXT("A listen server with a client"), 30.0, []() { return FNetState::ClientPlayer() != nullptr; });
-	WaitUntil(Test, State, TEXT("An enemy near the client's player"), 1.0, [State]() { return State->SpawnNearClient(); });
-	WaitUntil(Test, State, TEXT("The client has its copy"), 10.0, [State]() { return State->ListenOnClient(); });
+	const TSharedRef<FNetState> State = StartPlay(Test, Type);
 	WaitUntil(Test, State, TEXT("It uses its ability"), 5.0, [State]() { return State->Use(); });
 	WaitUntil(Test, State, TEXT("The client is told of the ability"), 5.0, [State]()
 	{
@@ -245,6 +262,29 @@ bool EnemyBodyStateScenarios::TestReplicates(FAutomationTestBase& Test, const FT
 	{
 		EnemiesTest::Hit(State->Enemy.Get(), State->Enemy->IsDead() ? 0.f : 10000.f);
 		return State->Client->States.Contains(EState::Death);
+	});
+	EndPlay(State);
+	return true;
+}
+
+bool EnemyBodyStateScenarios::TestHitsReplicate(FAutomationTestBase& Test, const TSubclassOf<AEnemyCharacter> Class)
+{
+	using namespace EnemyBodyStateScenariosPrivate;
+	if (!Test.TestNotNull(TEXT("An enemy's class"), Class.Get()))
+	{
+		return false;
+	}
+	const TSharedRef<FNetState> State = StartPlay(Test, {Class});
+	WaitUntil(Test, State, TEXT("A heavy shot"), 1.0, [State]()
+	{
+		Shoot(*State->Enemy, FVector::ForwardVector, 0.4f * State->Enemy->GetHealth()->GetMaxHealth());
+		return true;
+	});
+	WaitUntil(Test, State, TEXT("The client is told of the hit, to its left, and sees the stagger"), 5.0, [State]()
+	{
+		const AEnemyCharacter* Copy = State->ClientCopy.Get();
+		return Copy && Copy->IsStaggered() && Copy->GetMesh()->GetPostProcessInstance()
+			&& State->Client->Hits.ContainsByPredicate([](const FVector& Hit) { return Hit.Equals(FVector::LeftVector, 0.05); });
 	});
 	EndPlay(State);
 	return true;
