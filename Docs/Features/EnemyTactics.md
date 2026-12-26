@@ -313,11 +313,10 @@
   `SPixelCrosshair::ShowHitMarker`. Вид — `PixelHitMarker` (диагональный X из пикселей вокруг центра прицела):
   обычный — малый, цвет текста; зона — крупный золотой (Interactive); крит — красный (Danger) с четырьмя
   дополнительными засечками, крит в зону — тоже крит. Гаснет за 0.3 с.
-- **Каркас типов** (блок C): контроллер больше не решает за врага, стрелять ли. Каждое обновление он вызывает
-  `AEnemyCharacter::UpdateAttack(Target, bMayAttack)`, где `bMayAttack` = токен атаки, враг не спрятан в укрытии
-  и не сбит. Стрелок (базовый класс) стреляет, пока может и `CanAttack`; другие типы переопределяют метод и начинают
-  свою атаку с телеграфом. `StopAttack()` вызывается при выходе из боя (`StopCombat`, выход из состояния боя
-  `ST_Enemy`), сбивании и смерти: стрелок отпускает спуск, типы отменяют замах или канал.
+- **Каркас типов** (блок C): атаку типа выбирает его дерево, выполняет абилка ([EnemyBehaviorTrees.md](EnemyBehaviorTrees.md)).
+  Стрелок стреляет (`AEnemyCharacter::UpdateFiring`), пока контроллер разрешает (`MayAttack`: токен атаки, не спрятан в
+  укрытии, не сбит) и цель достижима. `StopAttack()` вызывается при выходе из боя (`StopCombat`, выход из состояния боя),
+  сбивании и смерти: отпускает спуск и срывает абилки.
 - **Телеграф** (`Enemies/Types/EnemyTelegraphComponent.h`, R22): `UEnemyTelegraphComponent::Start(Kind, Duration,
   Location, Target)` / `Cancel()` только на сервере. Состояние `FEnemyTelegraph` реплицируется: вид `EEnemyTelegraphKind`
   (WindUp / Channel / Mark / Link / Ritual / Fuse), серверное время начала, длительность, место, цель, счётчик
@@ -432,7 +431,7 @@
   кольцо рун). Оттенки акцентов разнесены не меньше чем на 20°; ядра и головы — внутри видимых деталей. Группы деталей
   (`SetGroupVisible` / `SetGroupGlow`) показывают состояние (у дрона имена групп — `FoldedWingsGroup`, `OpenWingsGroup`, `TankGroup`): имп-дрон в скрытном режиме — тусклый бак
   (`StealthTankGlow` 0.2) и погашенные втулки роторов, в активном — втулки светятся, в рывке бак ярче (`DashTankGlow` 2.5); облик следует за
-  реплицируемым `Mode`. Стрелок по новым правилам — сам базовый класс: стреляет через `UpdateAttack`, пока держит токен
+  реплицируемым `Mode`. Стрелок по новым правилам — сам базовый класс: стреляет через `UpdateFiring`, пока держит токен
   (итерация 15), укрытия — блок B; в итерации 22 он получил облик.
 - **Тело имп-дрона** (`BP_Enemy_ImpDrone`): дрон-паук HELLCORP OR-13 Arachnomant (`SKM_Arachnomant`, 4 LOD, `MI_Arachnomant` от
   `M_EnemyPBR`): сфера с печатью в клетке — бак, восемь ног, четыре ротора. Сфера — отдельный
@@ -509,7 +508,7 @@
   токена, `InCover/Peeking` с токеном; `Behavior.TreeCompiles` — 22 состояния.
 - `TypicalShooter.Enemies.Cover.Flow` (PIE, `Lvl_FirstPerson`, волны выключены) — игрок переставлен на ровный
   участок (на пандусе у старта плита закрывает линию огня), половинная плита перед ним и
-  `BP_Enemy` за ней с «всегда в укрытии»: на рантайм-навмеше и с настоящим `ST_Enemy` враг доходит до точки
+  `BP_Enemy` за ней с «всегда в укрытии»: на рантайм-навмеше и с настоящим деревом `BP_Enemy` враг доходит до точки
   на дальней стороне (`InCover`), выглядывает и стреляет с токеном (`Peeking`), уходит, когда плиту разрушили.
 - `TypicalShooter.Enemies.WeakSpots.DamageDefaults` / `.DamageZoneTimesCrit` / `.DamageOncePerEnemy` — чистая логика.
 - `TypicalShooter.Enemies.WeakSpots.ProjectileShooterHasHead` / `.ProjectileHeadShot` / `.ProjectileBodyShot` /
@@ -525,8 +524,7 @@
   вспыхивает, маркер зоны получает только игрок клиента, HUD клиента показывает здоровье. В рендерящем редакторе снимает вьюпорт клиента с HUD
   (через `FSlateApplication::TakeScreenshot`: `FScreenshotRequest` берёт любой вьюпорт, в т. ч. редактора) в
   `Saved/Screenshots/WindowsEditor/WeakSpotsFlow_HitMarker.png`.
-- `TypicalShooter.Enemies.Types.AttackDecidedByType` (тестовый тип `Tests/EnemiesTypesTestEnemy.h`) — контроллер
-  спрашивает тип: с токеном «можно», после `StopCombat` вызывает `StopAttack` и даёт «нельзя»; тип сам не стреляет.
+- `TypicalShooter.Enemies.Types.ShooterNeedsToken` — стрелок с токеном стреляет, после `StopCombat` и без токена — нет;
   `.ShooterFiresWhenItMay` — стрелок стреляет, только когда можно, и отпускает спуск на `StopAttack`.
 - `TypicalShooter.Enemies.Types.Telegraph.Timing` / `.Cancel` / `.Client` — прогресс и одно событие конца с видом,
   маркер на время телеграфа; перезапуск и отмена без события конца, место и цель сохраняются; клиент сам не начинает

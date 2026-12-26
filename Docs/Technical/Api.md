@@ -61,7 +61,6 @@ C++ хранит состояние и правила, поведение пиш
 
 ## Враги — `Enemies/`
 - Новый тип: наследник `AEnemyCharacter` (роли, укрытия, знаки, зоны), дерево в `Behavior`, абилки в `Abilities`.
-  `UpdateAttack`, `CanAttack`, `StopAttack`, `IsAttackLocked` переопределяют только ещё не переведённые типы.
 - Атака: наследник `UEnemyAbility` — команды `BlueprintCallable` для графа, `CanReach`, `OnStarted` / `OnEnded(bBroken)`, `TickUse`, `Break`; ждать
   телеграф — `UEnemyTelegraphTask::TelegraphAndWait`, бросок по прямой — `UEnemyDashTask::DashAndWait`. Сервер: `UEnemyAbilitiesComponent` — `Use` / `CanUse` / `IsUsing` / `Cancel` по
   тегу из `EnemyTags`. Подробности — [EnemyBehaviorTrees.md](../Features/EnemyBehaviorTrees.md).

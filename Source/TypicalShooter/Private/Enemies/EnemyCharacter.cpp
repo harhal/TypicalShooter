@@ -193,11 +193,6 @@ bool AEnemyCharacter::CanShootAt(const AActor* Target) const
 	return !GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, Params) || Hit.GetActor() == Target;
 }
 
-void AEnemyCharacter::UpdateAttack(const AActor* Target, const bool bMayAttack)
-{
-	SetFiring(bMayAttack && CanAttack(Target));
-}
-
 void AEnemyCharacter::StopAttack()
 {
 	SetFiring(false);

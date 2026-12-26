@@ -1,4 +1,4 @@
-// StateTree tasks of the enemy behaviour (ST_Enemy, AI component schema). Thin wrappers: each tick calls one step of
+// StateTree tasks of the enemy behaviour (the ST_Enemy_* trees, AI component schema). Thin wrappers: each tick calls one step of
 // AEnemyAIController. All run until their state exits; put them in one state to run in parallel.
 
 #pragma once

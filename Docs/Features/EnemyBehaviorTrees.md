@@ -1,12 +1,11 @@
 # Деревья поведения противников (StateTree + GAS)
 
-**Статус:** 🟡 в работе (ветка `feature/enemy-behavior-trees`); требования и план согласованы 2026-12-26.
+**Статус:** 🟡 план выполнен (ветка `feature/enemy-behavior-trees`), осталась проверка в игре.
 
 ## Что это
 Поведение каждого типа противника лежит в его собственном дереве StateTree и правится руками в редакторе: что делать, в каком
 порядке, при каких условиях, что прерывает. Сами действия (ритуал, метка, канал, бросок) — абилки GAS; состояния, паузы и
-запреты — теги, эффекты и перезарядки. Сейчас общее дерево `ST_Enemy` решает только роли, движение и укрытия, а особые атаки
-шести типов живут в C++ (`UpdateAttack`, `Tick`, таймеры). Требование — R13 в [Enemies.md](Enemies.md).
+запреты — теги, эффекты и перезарядки. Требование — R13 в [Enemies.md](Enemies.md).
 
 ## Требования
 **Дерево**
@@ -97,7 +96,6 @@ Root                    Track Target
 | Имп-дрон | Stealth → Fly ↔ Dash | взлёт; рывок с запалом |
 
 ## План итераций
-Пока тип не переведён, он работает по-старому: `UpdateAttack` и `ST_Enemy` удаляются последними.
 - [x] 1. Сбивание — эффект с тегом (R6) — тест: `TypicalShooter.Enemies.Abilities.StaggerTag`
 - [x] 2. `UEnemyAbility`: выдача, проверка цели, перезарядка с конца, отмена (R4, R5, R7, R8) — `.Abilities.Cooldown`, `.TargetCheck`
 - [x] 3. Узлы `Use Ability`, `Keep Using Ability`, `Stand Staggered`, `Can Use Ability`, `Has Tag` (R3, R4, R6, R8) —
@@ -111,7 +109,7 @@ Root                    Track Target
 - [x] 10. Киберсобака и лаборатория (R3–R5, R7–R9, R12) — `.Types.Melee.*`, `BalanceLab.*`
 - [x] 11. (вместе с 12: режимы и рывок связаны) Имп-дрон: скрытность и полёт (R3, R9) — `.Types.Kamikaze.*`
 - [x] 12. Имп-дрон: рывок, запал, взрыв после смерти (R4, R9, R11, R12) — `.Types.Kamikaze.*`, `BalanceLab.*`
-- [ ] 13. `UpdateAttack`, `ST_Enemy` удалены; у каждого противника рабочее дерево с нужными абилками (R1, R11) —
+- [x] 13. `UpdateAttack`, `ST_Enemy` удалены; у каждого противника рабочее дерево с нужными абилками (R1, R11) —
   `.Behavior.EveryEnemyHasTree`
 
 ## Настройка контента
@@ -127,8 +125,15 @@ Root                    Track Target
 - Из `Position` к сбиванию и атаке ведут переходы On Tick с условиями `Has Tag` и `Can Use Ability`.
 
 ## Тесты
-Тесты типов сейчас вызывают `UpdateAttack` напрямую; в итерации своего типа они переводятся на абилку или дерево с теми же
-проверками. Все работают под `-NullRHI`.
+Все работают под `-NullRHI`.
+- `TypicalShooter.Enemies.Behavior.EveryEnemyHasTree` — у каждого блюпринта противника готовое дерево, и оно использует ровно
+  те абилки, что выданы противнику.
+- `TypicalShooter.Enemies.Behavior.<Тип>States` (`SummonerStates`, `CasterStates`, `HackerStates`, `BufferStates`,
+  `CyberDogStates`, `ImpDroneStates`) — настоящий блюпринт типа со своим деревом проходит свои состояния; общее — в
+  `Tests/EnemyTypeTreeFixture.h`.
+- `TypicalShooter.Enemies.Behavior.UseAbility`, `.StaggeredState`, `.KeepUsingAbility` — узлы;
+  `TypicalShooter.Enemies.Abilities.*` — база абилок; сами атаки — `TypicalShooter.Enemies.Types.*`
+  ([EnemyTactics.md](EnemyTactics.md)).
 
 ## Ограничения и грабли
 - Рестарт дерева посреди атаки отменяет абилку: правка дерева на живом противнике (PIE) срывает ритуал.

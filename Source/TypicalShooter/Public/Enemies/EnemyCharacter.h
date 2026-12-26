@@ -89,7 +89,7 @@ public:
 	 * Could this enemy's attack reach Target right now (the coordinator hands attack tokens only to such enemies)? A shooter
 	 * checks CanShootAt, others ask their attack abilities.
 	 */
-	virtual bool CanAttack(const AActor* Target) const;
+	bool CanAttack(const AActor* Target) const;
 
 	/** Roles the coordinator may give this enemy; empty = any. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
@@ -105,16 +105,8 @@ public:
 	/** Band for Role: this class's override, else UEnemyCoordinationSettings::RoleBands. */
 	FEnemyDistanceBand GetRoleBand(EEnemyRole ForRole) const;
 
-	/**
-	 * Server, every AI update: what this type does about attacking Target. bMayAttack = the AI lets it (it holds the
-	 * group's attack token, is not hidden in cover, not staggered). The shooter fires while it may and CanAttack; other
-	 * types start their own (telegraphed) attacks (enemy tactics, block C).
-	 */
-	virtual void UpdateAttack(const AActor* Target, bool bMayAttack);
-
-	/** Server: drop the attack in progress (combat left, staggered, dead): the shooter releases the trigger, other types
-	 *  cancel their wind-up / channel. */
-	virtual void StopAttack();
+	/** Server: drop the attack in progress (combat left, staggered, dead): releases the trigger, cancels the abilities. */
+	void StopAttack();
 
 	/** The attack holds the body (a wind-up, a lunge, the pause after it): the AI does not move this enemy meanwhile. */
 	virtual bool IsAttackLocked() const;

@@ -45,8 +45,7 @@ void AEnemyAIController::UpdateFire()
 {
 	if (AEnemyCharacter* Enemy = GetEnemy())
 	{
-		// What attacking means is the type's (a shooter fires, others start a telegraphed attack).
-		Enemy->UpdateAttack(Target, MayAttack());
+		Enemy->UpdateFiring(MayAttack() ? Target : nullptr);
 	}
 }
 
