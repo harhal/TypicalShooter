@@ -29,6 +29,10 @@ struct TYPICALSHOOTER_API FEnemyCoverUseByRole
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover")
 	EEnemyCoverUse Cover = EEnemyCoverUse::Always;
 
+	/** Hides only behind covers it can stand behind. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cover")
+	bool bHighOnly = false;
+
 	EEnemyCoverUse Get(EEnemyRole Role) const;
 };
 

@@ -20,9 +20,20 @@ void UEnemyChannelAbility::OnStarted(AEnemyCharacter& Enemy)
 	HealthAtStart = Enemy.GetHealth()->GetHealth();
 }
 
+bool UEnemyChannelAbility::IsWithin(const AEnemyCharacter& Enemy, const AActor& InTarget, const float Radius)
+{
+	return FVector::DistSquared(Enemy.GetActorLocation(), InTarget.GetActorLocation()) <= FMath::Square(Radius);
+}
+
+bool UEnemyChannelAbility::CanReach(const AEnemyCharacter& Enemy, const AActor* InTarget) const
+{
+	return InTarget && IsWithin(Enemy, *InTarget, HackRadius * StartShare) && Super::CanReach(Enemy, InTarget);
+}
+
 void UEnemyChannelAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeconds)
 {
-	if (!GetTarget() || IsBroken(Enemy))
+	const AActor* Hacked = GetTarget();
+	if (!Hacked || !IsWithin(Enemy, *Hacked, HackRadius) || IsBroken(Enemy))
 	{
 		Break();
 	}
@@ -71,6 +82,10 @@ EDataValidationResult UEnemyChannelAbility::IsDataValid(FDataValidationContext& 
 	if (ChannelTime <= 0.f)
 	{
 		Context.AddError(INVTEXT("The channel takes no time: Channel Time."));
+	}
+	if (HackRadius <= 0.f || StartShare <= 0.f)
+	{
+		Context.AddError(INVTEXT("The channel never starts: Hack Radius and Start Share."));
 	}
 	if (BreakDamage <= 0.f)
 	{

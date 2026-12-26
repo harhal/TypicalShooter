@@ -54,6 +54,7 @@ bool AEnemyAIController::TryCoverPoint(const FEnemyStandQuery& Query, FVector& O
 	Request.MaxDistance = Query.MaxDistance;
 	Request.SectorYaw = Query.SectorYaw;
 	Request.TargetActor = Target;
+	Request.bHighOnly = GetEnemy()->CoverUse.bHighOnly;
 	const TOptional<FEnemyCoverCandidate> Best =
 		EnemyCoverChoice::FindBest(*GetWorld(), GetEnemy(), Request, GetDefault<UEnemyCoordinationSettings>()->CoverScore);
 	if (!Best.IsSet() || !Registry->Reserve(Best->Handle, GetEnemy()))

@@ -17,6 +17,7 @@
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/EnemyTypesTestContent.h"
 #include "Tests/ShootingAbilityFixture.h"
 #include "Tests/TestEnemies.h"
 
@@ -167,6 +168,54 @@ bool FEnemiesTypesHackerHiddenTest::RunTest(const FString& Parameters)
 	F.Tick(S.Ability().ChannelTime * 0.1f + 0.1f);
 	TestEqual(TEXT("Hurt behind the wall"), S.TargetLost(), S.Ability().HackDamage, 0.01f);
 	TestEqual(TEXT("... and hacked"), S.DisabledSlots(), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesHackerRadiusTest, "TypicalShooter.Enemies.Types.Hacker.Radius", ShootingTest::Flags)
+bool FEnemiesTypesHackerRadiusTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesHackerTest::FScene S(F);
+	const float Radius = S.Ability().HackRadius;
+	const float Start = Radius * S.Ability().StartShare;
+	if (!TestTrue(TEXT("Starts well inside the radius"), Start > 0.f && Start < Radius))
+	{
+		return false;
+	}
+	const auto PlaceTarget = [&S](const float Distance)
+	{
+		S.Target->SetActorLocation(S.Hacker->GetActorLocation() + FVector(Distance, 0.f, 0.f));
+	};
+	PlaceTarget(Start + 50.f);
+	S.Channel();
+	TestFalse(TEXT("In the radius but too far to start"), S.Hacker->IsChanneling());
+	PlaceTarget(Start - 50.f);
+	S.Channel();
+	TestTrue(TEXT("Close enough: starts"), S.Hacker->IsChanneling());
+	PlaceTarget(Radius - 50.f);
+	F.Tick(0.1f);
+	TestTrue(TEXT("Farther, still in the radius: goes on"), S.Hacker->IsChanneling());
+	PlaceTarget(Radius + 50.f);
+	F.Tick(0.1f);
+	TestFalse(TEXT("Out of the radius: broken"), S.Hacker->IsChanneling());
+	F.Tick(S.Ability().ChannelTime);
+	TestEqual(TEXT("No damage"), S.TargetLost(), 0.f);
+	TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesHackerPlaceTest, "TypicalShooter.Enemies.Types.Hacker.StandsWhereItCanHack", ShootingTest::Flags)
+bool FEnemiesTypesHackerPlaceTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesHackerTest::FScene S(F);
+	const AEnemyHacker* Hacker = GetDefault<AEnemyHacker>(EnemyTypesTestContent::LoadTypeClass(TEXT("Hacker")));
+	TestTrue(TEXT("Hides only behind high covers"), Hacker->CoverUse.bHighOnly);
+	for (const EEnemyRole Role : Hacker->AllowedRoles)
+	{
+		TestTrue(*FString::Printf(TEXT("Role %s: no farther than a hack starts"), *UEnum::GetValueAsString(Role)),
+			Hacker->GetRoleBand(Role).Max <= S.Ability().HackRadius * S.Ability().StartShare);
+	}
 	return true;
 }
 

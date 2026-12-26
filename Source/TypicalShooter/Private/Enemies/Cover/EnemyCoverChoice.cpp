@@ -79,6 +79,10 @@ int32 EnemyCoverChoice::FindVisiblePeek(const UWorld& World, const FEnemyCoverSp
 TOptional<float> EnemyCoverChoice::Score(const FEnemyCoverSpot& Spot, const FEnemyCoverRequest& Request, const bool bPeekSeesTarget,
 	const FEnemyCoverScoreSettings& Settings)
 {
+	if (Request.bHighOnly && Spot.bLow)
+	{
+		return {};
+	}
 	const double Distance = FVector::Dist2D(Spot.Location, Request.Target);
 	if (Distance < Request.MinDistance || Distance > Request.MaxDistance)
 	{
