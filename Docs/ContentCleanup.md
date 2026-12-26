@@ -26,7 +26,7 @@
   правятся вручную.
 
 Оставлены сознательно: `Lvl_FirstPerson` (стартовая карта редактора; PIE-тесты играют на её копии `Lvl_TestSandbox`),
-`Lvl_TileWorkshop` (мастерская тайлов), анимации `kobo_shiba_inu_rig_*` (их пути собирает `EnemyCyberDog.cpp`).
+`Lvl_TileWorkshop` (мастерская тайлов).
 
 ## Удалено раньше
 
