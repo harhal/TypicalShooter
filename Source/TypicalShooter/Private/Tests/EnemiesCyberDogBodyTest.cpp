@@ -1,8 +1,5 @@
-// Tests for the cyber dog's animated body (Docs/Features/EnemyTactics.md, "Кибер-пёс: меш"): the crossfade between clips
-// (FClipBlend), the clip the dog's state picks (CyberDogAnimation::Pick), and the dog in a bare world - the skinned mesh
-// standing on the capsule's bottom with its own textures and colliders, the head weak spot at the mesh's head, the accent lights
-// following its bones, the idle / run clips following its speed, and its death played by a clip (no ragdoll)
-// while the body stays long enough to show it.
+// Tests for the clips of the cyber dog's body: the crossfade between clips (FClipBlend) and the clip the dog's state picks
+// (CyberDogAnimation::Pick).
 
 #include "Misc/AutomationTest.h"
 
@@ -102,76 +99,6 @@ bool FEnemiesCyberDogAnimPickTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Recover: the bite, once, fitted to the pause"), Recover.Clip == ECyberDogClip::Recover && !Recover.bLoop && Recover.bFitToState);
 	const CyberDogAnimation::FPick Death = Pick(EEnemyMeleeState::Lunge, 800.f, Tuning, true);
 	TestTrue(TEXT("Dead: the death clip, once, whatever it was doing"), Death.Clip == ECyberDogClip::Death && !Death.bLoop && !Death.bFitToState);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCyberDogBodyTest, "TypicalShooter.Enemies.Types.CyberDog.Body", ShootingTest::Flags)
-bool FEnemiesCyberDogBodyTest::RunTest(const FString& Parameters)
-{
-	using namespace EnemiesCyberDogBodyTest;
-	const FCyberDogClips& Clips = Dog().Clips;
-	for (const ECyberDogClip Clip : {ECyberDogClip::Idle, ECyberDogClip::Walk, ECyberDogClip::Run, ECyberDogClip::WindUp,
-		ECyberDogClip::Lunge, ECyberDogClip::Recover, ECyberDogClip::Death})
-	{
-		TestNotNull(FString::Printf(TEXT("Clip %d is set"), static_cast<int32>(Clip)), Clips.Get(Clip));
-	}
-
-	const ShootingTest::FWorldFixture F(true);
-	AEnemyCyberDog* Dog = SpawnDog(F);
-	F.Tick(0.3f);
-	USkeletalMeshComponent* Mesh = Dog->GetMesh();
-	if (!TestNotNull(TEXT("A skinned body"), Mesh->GetSkeletalMeshAsset()))
-	{
-		return false;
-	}
-	TestNotNull(TEXT("A physics asset for the death ragdoll"), Mesh->GetPhysicsAsset());
-	TestNotNull(TEXT("Animated by clips"), AnimOf(*Dog));
-	TestFalse(TEXT("Keeps its own textures (not tinted)"), Dog->GetLook()->bTintBodyMesh);
-	TestEqual(TEXT("Its colliders take the shots"), Mesh->GetCollisionEnabled(), ECollisionEnabled::QueryOnly);
-
-	const FBox Body = Mesh->Bounds.GetBox();
-	const UCapsuleComponent* Capsule = Dog->GetCapsuleComponent();
-	const float Bottom = Capsule->GetComponentLocation().Z - Capsule->GetScaledCapsuleHalfHeight();
-	TestTrue(FString::Printf(TEXT("Stands on the capsule's bottom (%.1f vs %.1f)"), Body.Min.Z, Bottom), FMath::Abs(Body.Min.Z - Bottom) <= 6.f);
-	TestTrue(TEXT("Not taller than the capsule"), Body.Max.Z <= Capsule->GetComponentLocation().Z + Capsule->GetScaledCapsuleHalfHeight() + 5.f);
-	const FVector Size = Body.GetSize();
-	TestTrue(FString::Printf(TEXT("Long and low, facing forward (%s)"), *Size.ToString()), Size.X > 1.5f * Size.Y && Size.X > Size.Z);
-	TestTrue(TEXT("Centred on the capsule"), FMath::Abs(Body.GetCenter().X - Dog->GetActorLocation().X) <= 10.f);
-
-	const FVector Head = Mesh->GetSocketLocation(TEXT("head"));
-	TestTrue(FString::Printf(TEXT("The head weak spot is at the mesh's head (%.0f cm)"),
-		FVector::Dist(Head, Dog->GetHeadWeakSpot()->GetComponentLocation())),
-		FVector::Dist(Head, Dog->GetHeadWeakSpot()->GetComponentLocation()) <= 20.f);
-
-	const UEnemyLookComponent& Look = *Dog->GetLook();
-	TestTrue(TEXT("Only accent lights, no grey box body"), !Look.Look.Parts.IsEmpty() && !Look.Look.Parts.ContainsByPredicate(
-		[](const FEnemyLookPart& Part) { return !Part.bAccent; }));
-	for (int32 Index = 0; Index < Look.GetPartMeshes().Num(); ++Index)
-	{
-		const UStaticMeshComponent* Part = Look.GetPartMeshes()[Index];
-		const FEnemyLookPart& Spec = Look.Look.Parts[Index];
-		TestTrue(FString::Printf(TEXT("Light %d follows bone %s"), Index, *Spec.Bone.ToString()),
-			Part->GetAttachParent() == Mesh && Part->GetAttachSocketName() == Spec.Bone && !Spec.Bone.IsNone());
-		const FVector Expected = Dog->GetActorTransform().TransformPosition(Spec.Location);
-		TestTrue(FString::Printf(TEXT("Light %d sits where authored"), Index), Part->GetComponentLocation().Equals(Expected, 8.f));
-	}
-
-	TestEqual(TEXT("Standing: idle"), AnimOf(*Dog)->GetBlend().Current.Clip.Get(), Clips.Idle.Get());
-	Dog->GetCharacterMovement()->Velocity = FVector(Dog->GetCharacterMovement()->MaxWalkSpeed, 0.f, 0.f);
-	F.Tick(1.f / 60.f, 1.f / 60.f);
-	TestEqual(TEXT("Running: run"), AnimOf(*Dog)->GetBlend().Current.Clip.Get(), Clips.Run.Get());
-
-	EnemiesTest::Hit(Dog, 1000.f);
-	F.Tick(0.1f);
-	TestTrue(TEXT("Dead"), Dog->IsDead());
-	TestEqual(TEXT("Dies playing its death clip"), AnimOf(*Dog)->GetBlend().Current.Clip.Get(), Clips.Death.Get());
-	TestFalse(TEXT("No ragdoll"), Dog->GetDeathRagdoll()->IsRagdolling());
-	TestEqual(TEXT("Its colliders take no more shots"), Mesh->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
-	const TWeakObjectPtr<AEnemyCyberDog> Weak = Dog;
-	F.Tick(Clips.Death->GetPlayLength());
-	TestTrue(TEXT("The body stays while the clip plays"), Weak.IsValid());
-	F.Tick(3.f);
-	TestFalse(TEXT("... and goes away after"), Weak.IsValid());
 	return true;
 }
 

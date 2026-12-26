@@ -201,12 +201,13 @@ bool FEnemiesHitBodiesDeadTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesHitBodiesTest;
 	const ShootingTest::FWorldFixture F(true);
-	AEnemyCharacter* Dog = Spawn(F, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog));
-	TestEqual(TEXT("Alive: the body takes shots"), Dog->GetMesh()->GetCollisionResponseToChannel(ShotChannel), ECR_Block);
-	TestEqual(TEXT("Alive: queries only"), Dog->GetMesh()->GetCollisionEnabled(), ECollisionEnabled::QueryOnly);
-	EnemiesTest::Hit(Dog, 1000.f);
-	TestTrue(TEXT("Dead"), Dog->IsDead());
-	TestEqual(TEXT("Dead: no collision"), Dog->GetMesh()->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+	// Dies by its clip: the body stays where it is and is not a ragdoll.
+	AEnemyCharacter* Summoner = Spawn(F, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Summoner));
+	TestEqual(TEXT("Alive: the body takes shots"), Summoner->GetMesh()->GetCollisionResponseToChannel(ShotChannel), ECR_Block);
+	TestEqual(TEXT("Alive: queries only"), Summoner->GetMesh()->GetCollisionEnabled(), ECollisionEnabled::QueryOnly);
+	EnemiesTest::Hit(Summoner, 1000.f);
+	TestTrue(TEXT("Dead"), Summoner->IsDead());
+	TestEqual(TEXT("Dead: no collision"), Summoner->GetMesh()->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
 	return true;
 }
 

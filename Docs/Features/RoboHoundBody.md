@@ -1,6 +1,6 @@
 # Тело киберсобаки: DM-DH Robo Hound
 
-**Статус:** 🟡 в работе (требования согласованы 2026-12-26); в игре пока старый меш `kobo_shiba_inu`.
+**Статус:** 🟡 в работе (требования согласованы 2026-12-26): новое тело, модуль и рэгдолл в `BP_Enemy_CyberDog`; клипы пока выбирает C++, качания нет.
 
 ## Что это
 Новый вид киберсобаки: поджарая гончая-робот HELLCORP DM-DH с черепом-маской, длинными ушами и светящейся пастью вместо сиба-ину.
@@ -51,7 +51,7 @@
 - [x] 3. Скелет, веса, клипы (R5, R6, R9) — проверка: рендеры клипов
 - [x] 4. Появление призванной: фаза, стоит и не атакует, сеть (R9, R12) — тест: `TypicalShooter.Enemies.Types.CyberDog.Arrives`,
   `.OnlySummonedArrive`
-- [ ] 5. Импорт, 4 LOD, `PA_RoboHound`, `BP_Enemy_CyberDog`: модуль, коллайдеры, голова, рэгдолл (R2–R5, R10, R11, R14) — тест:
+- [x] 5. Импорт, 4 LOD, `PA_RoboHound`, `BP_Enemy_CyberDog`: модуль, коллайдеры, голова, рэгдолл (R2–R5, R10, R11, R14) — тест:
   `TypicalShooter.Enemies.Types.CyberDog.Body`, `.HeadIsTheWeakSpot`, `.Ragdolls`
 - [ ] 6. `ABP_RoboHound`: клипы по фазе и скорости; выбор клипов в C++ удаляется (R6, R7, R12, R13) — тест:
   `TypicalShooter.Enemies.Types.CyberDog.AttackPose`, `.Replicates`
@@ -62,10 +62,14 @@
 - **Появление** (R9): ритуал (`UEnemyRitualAbility::SummonOne`) на сервере говорит миньону `AEnemyCharacter::ArriveSummoned`. По умолчанию это ничего
   не значит, киберсобака на `ArriveTime` (0,8 с, в `BP_Enemy_CyberDog`) входит в фазу `EEnemyMeleeState::Arrive`. Пока она идёт, `IsAttackLocked`
   держит собаку на месте, а `UEnemyLungeAbility::CanReach` отказывает, поэтому и жетон атаки ей не достаётся. 0 — готова сразу.
+- **Смерть** (R10): рэгдолл — общий `UDeathRagdollComponent`. Событие `OnBodyDied` приходит на каждую машину, по нему `BP_Enemy_CyberDog` гасит
+  `EmissiveStrength` у тела и модуля и огонь на груди (`Look`, группа `Core`).
 
 ## Тесты
 - `TypicalShooter.Enemies.Types.CyberDog.Arrives`, `.OnlySummonedArrive` (`EnemiesCyberDogArrivesTest.cpp`): призванная стоит, не атакует и ранима;
   та же собака, появившаяся сама, готова сразу.
+- Там же `.Body`, `.HeadIsTheWeakSpot`, `.Ragdolls` (`EnemiesCyberDogBlueprintTest.cpp`): LOD, коллайдеры, модуль на своей кости, посадка в капсуле;
+  в голову больнее, чем в лапу, ухо снаряд не ловит; убитая падает целиком, гаснет, модуль на спине.
 
 ## Контент и настройка
 - `SourceArt/Characters/RoboHound/RoboHound.blend` — коллекции `Hound` (меш `RoboHound_Body`) и `Module` (`RoboHound_Module`, модуль на
@@ -94,9 +98,15 @@
   `T_RoboHound_N` (зелёный канал как в Unreal), 4096. Плотность около 13 пикселей на сантиметр, на голове выше.
 - Глотка светится слабее клыков (маска 0,22 против 1), иначе пасть сливается в одно пятно.
 - Габариты: 95 см до кончиков ушей, спина 70 см, длина 113 см, ширина 36 см.
+- В Unreal (`Content/Enemies/…/Common/Common/Common`): `SKM_RoboHound` (4 LOD) на `SK_RoboHound`, `SM_RoboHound_Module` (4 LOD), `MI_RoboHound` от
+  `M_EnemyPBR` (`EmissiveStrength` 2,2), `T_RoboHound_*`, клипы `A_RoboHound_*`.
+- `PA_RoboHound` — 23 тела: корпус (3), шея (2), голова, челюсть и по четыре на лапу. Столкновения тел между собой выключены. Ось сгиба сустава —
+  Z кости (`Swing 1`).
+- `BP_Enemy_CyberDog`: меш на −45 по Z, повёрнут на −90°; `Module` на кости `module` (без столкновений, поворот обратен кости, чтобы стоял ровно);
+  `Head Weak Spot` на кости `head`, радиус 14, `Crosshair Only`; в `Look` одна часть — ромб на груди; `Death Life Span` 5 с.
 
 ## Открытые задачи
 - [ ] Посмотреть в игре: читаемость замаха, скольжение лап, рэгдолл.
 
 ---
-_Сверено с кодом: 2026-12-26 (итерация 4)_
+_Сверено с кодом: 2026-12-26 (итерация 5)_

@@ -1,8 +1,7 @@
 // The melee enemy, "cyber dog" (enemy tactics R14): low and fast, it closes in (Pressure / Flank, band 0-150 cm). Its lunge is
 // an ability (UEnemyLungeAbility) its behaviour tree uses; this class carries the attack's phase every client animates.
-// Its weak spot is the head, low at the front. Its body is a skinned dog mesh (kobo_shiba_inu) animated by clips
-// (CyberDogAnimation::Pick) with glowing accent lights on its bones; it runs where it goes (no strafing). The mesh has no
-// collision (the imported physics asset is unusable): the capsule takes hits, and death plays a clip instead of a ragdoll.
+// Its weak spot is the head, low at the front. Its body is the DM-DH Robo Hound (Docs/Features/RoboHoundBody.md), animated by
+// clips (CyberDogAnimation::Pick); it runs where it goes (no strafing). Killed, it falls as a ragdoll and goes dark.
 
 #pragma once
 
@@ -49,6 +48,10 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+	/** Every machine: it died, its lights go out. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy|Cyber Dog")
+	void OnBodyDied();
+
 private:
 	/** Every machine but a dedicated server: the clip for the melee state and ground speed. */
 	void UpdateAnimation() const;
@@ -59,8 +62,11 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Cyber Dog")
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
 
-	/** Server sets it on death; replicated, so every machine plays the death clip. */
-	UPROPERTY(Replicated)
+	UFUNCTION()
+	void OnRep_Dying();
+
+	/** Server sets it on death; replicated, so the body goes dark on every machine. */
+	UPROPERTY(ReplicatedUsing = OnRep_Dying)
 	bool bDying = false;
 
 	/** Replicated: clients animate the attack's phases. */

@@ -1,7 +1,6 @@
 #include "Enemies/Types/EnemyCyberDog.h"
 
 #include "Animation/AnimSequenceBase.h"
-#include "Animation/DeathRagdollComponent.h"
 #include "Animation/ClipBlendAnimInstance.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -17,10 +16,7 @@ AEnemyCyberDog::AEnemyCyberDog()
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	CombatOrientation = EEnemyOrientationMode::OrientToMovement; // a dog runs where it goes
 
-	// Bounds of the mesh itself and no ragdoll: the death clip plays while the body stays.
 	USkeletalMeshComponent* Body = GetMesh();
-	Body->bComponentUseFixedSkelBounds = true;
-	GetDeathRagdoll()->bRagdollOnDeath = false;
 	Body->SetAnimationMode(EAnimationMode::AnimationBlueprint);
 	Body->SetAnimInstanceClass(UClipBlendAnimInstance::StaticClass());
 
@@ -66,7 +62,16 @@ void AEnemyCyberDog::BeginPlay()
 		{
 			bDying = true;
 			ForceNetUpdate();
+			OnBodyDied();
 		});
+	}
+}
+
+void AEnemyCyberDog::OnRep_Dying()
+{
+	if (bDying)
+	{
+		OnBodyDied();
 	}
 }
 
