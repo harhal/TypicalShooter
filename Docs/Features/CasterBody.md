@@ -1,6 +1,6 @@
 # Тело кастера: DM-CP Coach Affirmator
 
-**Статус:** 🟡 в работе (ветка `feature/caster-body`): требования согласованы 2026-12-26, модель с текстурами, скелет и клипы занесены в Unreal и стоят в `BP_Enemy_Caster` (итерации 1–5); пока играет только клип покоя, анимационного блюпринта ещё нет.
+**Статус:** 🟡 в работе (ветка `feature/caster-body`): требования согласованы 2026-12-26, модель, клипы и анимационный блюпринт стоят в `BP_Enemy_Caster` (итерации 1–6); осталась горящая зона в цвете кастера.
 
 ## Что это
 Вид кастера вместо серых примитивов: демон-коуч HELLCORP DM-CP парит в лотосе внутри тканевого кольца с курильницей и ставит метки
@@ -51,7 +51,7 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
   `.Replicates`
 - [x] 5. Импорт, 4 LOD, `PA_`, `BP_Enemy_Caster`: компоненты, коллайдеры, зона головы, цвет типа (R2–R4, R9, R13) — тест:
   `TypicalShooter.Enemies.Types.CasterBody.Parts`, `.HeadIsTheWeakSpot`, `TypicalShooter.Enemies.Types.Looks.Colors`
-- [ ] 6. `ABP_CoachAffirmator`: клипы, переходы, качание, отставание (R7, R8, R11, R12) — тест:
+- [x] 6. `ABP_CoachAffirmator`: клипы, переходы, качание, отставание (R7, R8, R11, R12) — тест:
   `TypicalShooter.Enemies.Types.CasterBody.MarkAndDeath`, `.RocksFromHits`
 - [ ] 7. Горящая зона в цвете кастера (R14) — тест: `TypicalShooter.Enemies.Types.Caster.*`
 
@@ -61,6 +61,11 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
   `Ability` — метка зреет, `AbilityDone` — зона загорелась, `AbilityBroken` — метка сорвана.
 - Тело в `BP_Enemy_Caster`: меш персонажа — демон, под ним компоненты `Platform` и `Halo` без столкновений. Construction Script привязывает
   их к позе демона (`Set Leader Pose Component`); новую часть нужно добавить и туда.
+- `ABP_CoachAffirmator` устроен так же, как `ABP_HumanResources`: машина состояний `Clips`, `Push`, `Step Rocking` и настройки в категориях
+  `Rocking` и `Flight` описаны в [SummonerBody.md](SummonerBody.md). Это отдельная копия: правка одного блюпринта второй не меняет. Отличия:
+  - клипы метки: `Mark`, `MarkCast`, `MarkBreak`. `Mark` не зациклен: после конца клипа руки остаются поднятыми;
+  - таз наклоняется вместе с платформой, а голова, `clasp_tassel`, `censer_01` и все кости кистей `tassel_<l|r>_01–03` опаздывают;
+  - число 3 с в `OnStateChanged_Event` — длина `A_CoachAffirmator_Death`, меняется вместе с ней.
 
 ## Тесты
 - `TypicalShooter.Enemies.Types.CasterBody.*` (`EnemiesTypesCasterBodyTest.cpp`): `States`, `HitsAreTold`, `Replicates` — общие с
@@ -68,6 +73,9 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
 - Там же, про сам `BP_Enemy_Caster` (`EnemiesTypesCasterBlueprintTest.cpp`): `Parts` (части, LOD, материалы, кости и коллайдеры, рост, цвет типа) и
   `HeadIsTheWeakSpot` (в голову больнее, чем в торс; кольцо ловит как тело; курильница и нимб снаряд не ловят). Помощники общие с
   призывательницей: `EnemyBodyBlueprint.h`.
+- Про `ABP_CoachAffirmator` (`EnemiesTypesCasterAnimationTest.cpp`, по положению костей): `MarkAndDeath` (руки подняты, пока метка зреет, и опущены
+  после неё и после срыва, наклон в полёте, платформа падает и нимб гаснет без ragdoll, мёртвого попадания не качают, уже мёртвый лежит
+  сразу) и `RocksFromHits` (два кастера в одной позе, попали в одного: направление, платформа вместе с тазом, опоздание, затухание, предел).
 
 ## Контент и настройка
 - `SourceArt/Characters/CoachAffirmator/CoachAffirmator.blend` — коллекции `Demon`, `Platform`, `Halo`; `Guide` — капсула для сверки, не
@@ -105,7 +113,8 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
 - `PA_CoachAffirmator` — 11 тел: таз (две капсулы, вторая на голенях), два позвонка, голова, плечи, предплечья, бёдра и `platform` — кольцо из десяти
   капсул, открытое спереди.
 - `BP_Enemy_Caster`: меш на −88 по Z и повёрнут на −90°; `Head Weak Spot` на кости `head`, радиус 14, `Crosshair Only`; в `Look` одна часть —
-  светящийся ромб на лбу (кость `head`), `Accent` `(0,44; 1; 0,02)`, `Tint Body Mesh` и `Ragdoll On Death` выключены.
+  светящийся ромб на лбу (кость `head`), `Accent` `(0,44; 1; 0,02)`, `Tint Body Mesh` и `Ragdoll On Death` выключены;
+  играет `ABP_CoachAffirmator`, `Death Life Span` 5 с — дольше клипа смерти.
 
 ## Открытые задачи
 - [ ] Посмотреть в игре: читаемость метки по рукам, отличие от хакера, вход кольца в стены (оно шире капсулы на ~21 см с каждой стороны).
