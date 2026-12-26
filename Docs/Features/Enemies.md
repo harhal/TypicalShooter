@@ -147,9 +147,10 @@
   «Enemy», контекст — `AIController`): `Enemy: Track Target`, `Enemy: Shoot When Visible` (на выходе отпускает атаку),
   `Enemy: Keep Distance` (параметры `FEnemyStandSettings`: полоса 800–1600, разброс 20° / 60°, на выходе останавливается).
   Все бегут бесконечно — кладутся в одно состояние и работают параллельно.
-- Дерево `/Game/Enemies/AI/Common/Common/Common/ST_Enemy` (схема StateTree AI Component) правится руками в редакторе StateTree
-  (генератор удалён, [RemoveGenerators](RemoveGenerators.md)) —
-  Root → Combat {Track Target, Shoot When Visible} → по состоянию на роль (`Pressure` / `Flank` / `Cover`, условие
+- Деревья — `/Game/Enemies/AI/Common/Common/Common` (схема StateTree AI Component), правятся руками в редакторе StateTree;
+  какое у кого, задаёт `Behavior` в блюпринте противника ([EnemyBehaviorTrees.md](EnemyBehaviorTrees.md)). Стрелки —
+  `ST_Enemy_Shooter`: Root {Track Target, Shoot When Visible} → `Staggered` / `Position` (вложенное `ST_Enemy_Positioning`).
+  `ST_Enemy_Positioning`: Combat → по состоянию на роль (`Pressure` / `Flank` / `Cover`, условие
   `Enemy: Has Role`) и `Free`, в каждом Keep Distance (схема — в [EnemyCoordination.md](EnemyCoordination.md)); контекст
   задач и условий привязывается автоматически по типу.
 - Волны — [`AEnemyWaveSpawner`](../../Source/TypicalShooter/Public/Enemies/EnemyWaveSpawner.h) (сервер): `Waves` (список
@@ -193,8 +194,8 @@ Keep Distance в состояниях дерева. `TypicalShooter.Enemies.Beha
   только прицел.
 - Физический ассет нового тела: по телу на каждую крупную кость, подогнанные к мешу (не меньше пяти). Генератор Unreal не
   делает фигуры меньше 0.5 единицы: у скелета с масштабом костей 100 (собака) он даёт капсулы по 70 см, размеры задаются руками.
-- `Blueprints/BP_EnemyAIController` (от `AEnemyAIController`): `Behavior = ST_Enemy`.
-- `AI/ST_Enemy` — дерево поведения (см. выше).
+- `Blueprints/BP_EnemyAIController` (от `AEnemyAIController`): общий контроллер; дерево — `Behavior` в блюпринте противника.
+- `AI/ST_Enemy_*` — деревья поведения (см. выше).
 
 Уровень `Lvl_FirstPerson`:
 - `NavMeshBounds_Arena` — на всю арену (центр (0, 0, 300), масштаб 22 × 22 × 8). Навмеш строится в рантайме:
@@ -259,7 +260,7 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 ## Ограничения и грабли
 - В «голом» тестовом мире нет навигационной системы: `MoveToLocation` не стартует даже по прямой. Тесты движения
   вызывают `EnemiesTest::AddNavigation` (система без навданных — прямые перемещения работают).
-- StateTree-тулсет Unreal MCP только читает деревья: `ST_Enemy` правится руками в редакторе.
+- StateTree-тулсет Unreal MCP только читает деревья: они правятся руками в редакторе.
 - При загрузке уровня `LogNavigation` предупреждает «Recreating dtNavMesh instance» — сохранённый `RecastNavMesh` пуст,
   навмеш пересобирается в рантайме (динамическая генерация); безвредно.
 - Враги не различают «своих»: снаряд врага ранит другого врага, если тот влезет на линию огня после выстрела

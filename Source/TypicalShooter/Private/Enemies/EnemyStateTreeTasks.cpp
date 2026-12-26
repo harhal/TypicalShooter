@@ -28,6 +28,14 @@ EStateTreeRunStatus FEnemyTrackTargetTask::Tick(FStateTreeExecutionContext& Cont
 	return EStateTreeRunStatus::Running;
 }
 
+void FEnemyTrackTargetTask::ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const
+{
+	if (AEnemyAIController* Controller = EnemyStateTreeTasks::GetController<FInstanceDataType>(Context, *this))
+	{
+		Controller->ReleaseAttackToken(); // without a target to track nobody attacks: the token is the group's again
+	}
+}
+
 EStateTreeRunStatus FEnemyShootTask::Tick(FStateTreeExecutionContext& Context, const float DeltaTime) const
 {
 	AEnemyAIController* Controller = EnemyStateTreeTasks::GetController<FInstanceDataType>(Context, *this);

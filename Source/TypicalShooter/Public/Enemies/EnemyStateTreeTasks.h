@@ -30,6 +30,7 @@ struct TYPICALSHOOTER_API FEnemyTrackTargetTask : public FStateTreeTaskCommonBas
 
 	virtual EStateTreeRunStatus EnterState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override;
 	virtual EStateTreeRunStatus Tick(FStateTreeExecutionContext& Context, float DeltaTime) const override;
+	virtual void ExitState(FStateTreeExecutionContext& Context, const FStateTreeTransitionResult& Transition) const override;
 };
 
 /** Keeps its state active (a leaf that only shows where the enemy is, e.g. hidden in cover). */

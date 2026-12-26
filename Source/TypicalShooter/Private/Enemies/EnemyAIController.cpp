@@ -216,9 +216,9 @@ void AEnemyAIController::StopCombat()
 void AEnemyAIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
-	if (Behavior)
+	if (const AEnemyCharacter* Enemy = GetEnemy(); Enemy && Enemy->Behavior)
 	{
-		StateTreeAI->SetStateTree(Behavior);
+		StateTreeAI->SetStateTree(Enemy->Behavior);
 		StateTreeAI->StartLogic();
 	}
 }

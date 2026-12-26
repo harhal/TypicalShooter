@@ -1,4 +1,4 @@
-// Runs the enemy StateTree asset ST_Enemy in a bare world: the active child of Combat follows the role the director gives the
+// Runs the enemy StateTree asset ST_Enemy_Shooter in a bare world: the active child of Combat follows the role the director gives the
 // enemy (Free without coordination), and a role change does not restart Combat (the attack token is kept).
 
 #include "Misc/AutomationTest.h"
@@ -44,7 +44,7 @@ bool FEnemiesBehaviorRoleStatesTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesBehaviorRoleStatesTest;
 	UStateTree* Tree = EnemiesTest::LoadBehavior();
-	if (!TestTrue(TEXT("ST_Enemy is ready to run"), Tree && Tree->IsReadyToRun()))
+	if (!TestTrue(TEXT("ST_Enemy_Shooter is ready to run"), Tree && Tree->IsReadyToRun()))
 	{
 		return false;
 	}
@@ -58,7 +58,7 @@ bool FEnemiesBehaviorRoleStatesTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	Controller->Behavior = Tree;
+	Enemy->Behavior = Tree;
 	Controller->UnPossess();
 	Controller->Possess(Enemy);
 

@@ -24,6 +24,7 @@
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
+#include "StateTree.h"
 #include "Enemies/EnemyHitBodies.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
@@ -249,6 +250,10 @@ void AEnemyCharacter::GrantAttack()
 #if WITH_EDITOR
 EDataValidationResult AEnemyCharacter::IsDataValid(FDataValidationContext& Context) const
 {
+	if (!Behavior)
+	{
+		Context.AddError(INVTEXT("The enemy does nothing: Behavior."));
+	}
 	if (Health->MaxHealth <= 0.f)
 	{
 		Context.AddError(INVTEXT("The enemy has no health: Health -> Max Health."));

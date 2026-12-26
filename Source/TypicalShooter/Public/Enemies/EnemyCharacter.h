@@ -16,6 +16,7 @@ class UAttackAttributeSet;
 class UCharacterActionAnimComponent;
 class UDeathRagdollComponent;
 class UEnemyAbilitiesComponent;
+class UStateTree;
 class UEnemyStaggerComponent;
 class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
@@ -45,6 +46,10 @@ class TYPICALSHOOTER_API AEnemyCharacter : public ACharacter, public IAbilitySys
 public:
 	/** Uses UTSCharacterMovementComponent (locomotion). */
 	AEnemyCharacter(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
+
+	/** Its behaviour tree (AI component schema), run by its AI controller (enemy behaviour trees R1). None: it does nothing. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy")
+	TObjectPtr<UStateTree> Behavior;
 
 	/** Attack ability granted on the server (primary slot). */
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy|Attack")

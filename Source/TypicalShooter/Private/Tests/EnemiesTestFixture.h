@@ -18,10 +18,10 @@
 
 namespace EnemiesTest
 {
-	/** The enemy behaviour asset (edited by hand in the StateTree editor). */
-	inline UStateTree* LoadBehavior()
+	/** A behaviour tree of the enemies (edited by hand in the StateTree editor): the shooters' own by default. */
+	inline UStateTree* LoadBehavior(const TCHAR* Name = TEXT("ST_Enemy_Shooter"))
 	{
-		return LoadObject<UStateTree>(nullptr, TEXT("/Game/Enemies/AI/Common/Common/Common/ST_Enemy.ST_Enemy"));
+		return LoadObject<UStateTree>(nullptr, *FString::Printf(TEXT("/Game/Enemies/AI/Common/Common/Common/%s.%s"), Name, Name));
 	}
 
 	/** Static box floor with its top at Z = 0. */

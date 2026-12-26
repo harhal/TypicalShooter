@@ -23,7 +23,7 @@
 | Стратегия | `TInstancedStruct`: `FShotPattern`, `FGrenadeExplosion`, `FReceiverCurse` | сменное поведение выбирается в ассете | [Strategy](https://refactoring.guru/design-patterns/strategy) |
 | Подкласс-песочница | `AEnemyCharacter` и типы врагов: `UpdateAttack`, `CanAttack`, `StopAttack` | у видов разное поведение на общих операциях | [Subclass Sandbox](https://gameprogrammingpatterns.com/subclass-sandbox.html) |
 | Посредник | `UEnemyDirectorSubsystem` и `FEnemyGroupCoordinator` | группа согласует действия, не зная друг о друге | [Mediator](https://refactoring.guru/design-patterns/mediator) |
-| Состояние | `ST_Enemy` (StateTree), выводимое состояние `ULevelStateComponent` | поведение явно делится на режимы | [State](https://gameprogrammingpatterns.com/state.html) |
+| Состояние | `ST_Enemy_*` (StateTree), выводимое состояние `ULevelStateComponent` | поведение явно делится на режимы | [State](https://gameprogrammingpatterns.com/state.html) |
 | Пакет изменений (RAII) | `UInventoryComponent::FScopedLayoutBatch` | несколько правок = одно событие | своё |
 
 Способности, атрибуты и эффекты строятся на GAS: [GASDocumentation](https://github.com/tranek/GASDocumentation).

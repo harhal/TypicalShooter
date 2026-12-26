@@ -57,10 +57,6 @@ class TYPICALSHOOTER_API AEnemyAIController : public AAIController
 public:
 	AEnemyAIController();
 
-	/** Behaviour StateTree (AI component schema); started when a pawn is possessed. None = no logic (tests). */
-	UPROPERTY(EditDefaultsOnly, Category = "Enemy AI")
-	TObjectPtr<UStateTree> Behavior;
-
 	UFUNCTION(BlueprintPure, Category = "Enemy AI")
 	AActor* GetTarget() const { return Target; }
 

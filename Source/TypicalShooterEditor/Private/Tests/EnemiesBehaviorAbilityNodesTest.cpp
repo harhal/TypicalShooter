@@ -69,7 +69,7 @@ namespace EnemiesBehaviorAbilityNodesTest
 			Enemy->FinishSpawning(Transform);
 			Ability = Cast<UTestEnemyAbility>(Abilities->Find(TestEnemyTags::Ability));
 			Controller = Cast<AEnemyAIController>(Enemy->GetController());
-			Controller->Behavior = Tree;
+			Enemy->Behavior = Tree;
 			Controller->UnPossess();
 			Controller->Possess(Enemy);
 		}

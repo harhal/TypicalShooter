@@ -102,7 +102,7 @@ Root                    Track Target
 - [x] 2. `UEnemyAbility`: выдача, проверка цели, перезарядка с конца, отмена (R4, R5, R7, R8) — `.Abilities.Cooldown`, `.TargetCheck`
 - [x] 3. Узлы `Use Ability`, `Keep Using Ability`, `Stand Staggered`, `Can Use Ability`, `Has Tag` (R3, R4, R6, R8) —
   `.Behavior.UseAbility`, `.StaggeredState`, `.KeepUsingAbility`
-- [ ] 4. `Behavior` у противника, `ST_Enemy_Positioning` отдельно, `ST_Enemy_Shooter` (R1, R2) — `.Behavior.*`, `Coordination.Flow`
+- [x] 4. `Behavior` у противника, `ST_Enemy_Positioning` отдельно, `ST_Enemy_Shooter` (R1, R2) — `.Behavior.EveryEnemyHasTree`, `.TreeCompiles`
 - [ ] 5. Абилка ритуала (R4, R5, R7, R10) — `.Types.Summoner.*` через абилку
 - [ ] 6. `ST_Enemy_Summoner`, старый код ритуала удалён (R3, R9) — `.Behavior.SummonerStates`
 - [ ] 7. Кастер и его цикл в лаборатории (R3–R5, R7, R9, R12) — `.Types.Caster.*`, `BalanceLab.*`
@@ -124,8 +124,7 @@ Root                    Track Target
 
 ## Ограничения и грабли
 - Рестарт дерева посреди атаки отменяет абилку: правка дерева на живом противнике (PIE) срывает ритуал.
-- `EnemyAIController::ReleaseAttackToken` вызывается при выходе из задачи стрельбы; у типов без неё токен должен отдавать
-  выход из корня дерева (итерация 4).
+- Токен атаки отдаёт выход из `Enemy: Track Target` (корень любого дерева типа): задача нужна в каждом дереве.
 
 ## Открытые задачи
 - [ ] Проверить в игре поведение всех типов и связь баффера.
