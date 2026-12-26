@@ -1,6 +1,6 @@
 # Тело кастера: DM-CP Coach Affirmator
 
-**Статус:** 🟡 в работе (ветка `feature/caster-body`): требования согласованы 2026-12-26, модель, клипы и анимационный блюпринт стоят в `BP_Enemy_Caster` (итерации 1–6); осталась горящая зона в цвете кастера.
+**Статус:** 🟡 в работе (ветка `feature/caster-body`): требования согласованы 2026-12-26, все итерации (1–7) сделаны; осталось посмотреть в игре и влить.
 
 ## Что это
 Вид кастера вместо серых примитивов: демон-коуч HELLCORP DM-CP парит в лотосе внутри тканевого кольца с курильницей и ставит метки
@@ -30,7 +30,7 @@
 - R12. Анимация живёт в клипах Blender и в анимационном блюпринте, не в C++. Код только сообщает состояние и попадания.
 - R13. Габариты: макушка пучка около 170 см (между баффером 157 и призывательницей 190), кольцо около 110 см в поперечнике, низ
   курильницы не ниже 8 см от пола.
-- R14. Горящая зона кастера (`BP_EnemyHazardZone`) того же кислотно-зелёного цвета, что и он сам, вместо красного `EHudColor::Danger`.
+- R14. Горящая зона кастера (`BP_EnemyHazardZone`) того же кислотно-зелёного цвета, что и он сам, вместо красного. Круг ритуала призывательницы не жжёт и остаётся красным.
 
 **Вне рамок:** дым от благовоний и курильницы; позы с расправленными ногами; кольцо света на полу; способности с листа (Affirmation Cast,
 Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; правила метки.
@@ -53,7 +53,7 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
   `TypicalShooter.Enemies.Types.CasterBody.Parts`, `.HeadIsTheWeakSpot`, `TypicalShooter.Enemies.Types.Looks.Colors`
 - [x] 6. `ABP_CoachAffirmator`: клипы, переходы, качание, отставание (R7, R8, R11, R12) — тест:
   `TypicalShooter.Enemies.Types.CasterBody.MarkAndDeath`, `.RocksFromHits`
-- [ ] 7. Горящая зона в цвете кастера (R14) — тест: `TypicalShooter.Enemies.Types.Caster.*`
+- [x] 7. Горящая зона в цвете кастера (R14) — тест: `TypicalShooter.Enemies.Types.Caster.ZoneColor`
 
 ## Как устроено
 - Компонент `Body` кастера — `UEnemyBodyStateComponent`, общий с призывательницей: состояние и попадания на каждой машине, как их
@@ -66,6 +66,9 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
   - клипы метки: `Mark`, `MarkCast`, `MarkBreak`. `Mark` не зациклен: после конца клипа руки остаются поднятыми;
   - таз наклоняется вместе с платформой, а голова, `clasp_tassel`, `censer_01` и все кости кистей `tassel_<l|r>_01–03` опаздывают;
   - число 3 с в `OnStateChanged_Event` — длина `A_CoachAffirmator_Death`, меняется вместе с ней.
+- Цвет круга на полу — `Color` в его блюпринте, а не палитра HUD. Метка и огонь кастера — `BP_EnemyHazardZone` (цвет равен `Accent` кастера),
+  круг ритуала призывательницы — дочерний `BP_EnemyRitualCircle` со своим цветом и свечением.
+- `Mark Glow` 0,3 и `Burn Glow` 2,5 у зелёного против 1 и 8 у красного: при равном свечении зелёный втрое ярче и в огне выцветает до белого.
 
 ## Тесты
 - `TypicalShooter.Enemies.Types.CasterBody.*` (`EnemiesTypesCasterBodyTest.cpp`): `States`, `HitsAreTold`, `Replicates` — общие с
@@ -76,6 +79,8 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
 - Про `ABP_CoachAffirmator` (`EnemiesTypesCasterAnimationTest.cpp`, по положению костей): `MarkAndDeath` (руки подняты, пока метка зреет, и опущены
   после неё и после срыва, наклон в полёте, платформа падает и нимб гаснет без ragdoll, мёртвого попадания не качают, уже мёртвый лежит
   сразу) и `RocksFromHits` (два кастера в одной позе, попали в одного: направление, платформа вместе с тазом, опоздание, затухание, предел).
+- `TypicalShooter.Enemies.Types.Caster.ZoneColor` (`EnemiesTypesZoneColorTest.cpp`): метка и огонь одного оттенка с кастером, огонь ярче метки,
+  круг призывательницы другого цвета.
 
 ## Контент и настройка
 - `SourceArt/Characters/CoachAffirmator/CoachAffirmator.blend` — коллекции `Demon`, `Platform`, `Halo`; `Guide` — капсула для сверки, не
