@@ -58,8 +58,8 @@
 ## План итераций
 - [x] 1. Призывательница в розовый и киберсобака в красный: пурпурная совпала бы с ней (R4) — тест:
   `TypicalShooter.Enemies.Types.Looks.Colors`, `.Summoner.CircleColor`
-- [ ] 2. Ядра нет, канал срывает порог урона, но не потеря видимости; удар в конце, канал дольше (R8, R16) — тест:
-  `TypicalShooter.Enemies.Types.Hacker.Breaks`, `.ChannelHacks`, `.Defaults`, `TypicalShooter.BalanceLab.*`
+- [x] 2. Ядра нет, канал срывает порог урона, но не потеря видимости; удар в конце, канал дольше (R8, R16) — тест:
+  `TypicalShooter.Enemies.Types.Hacker.Breaks`, `.HidingDoesNotBreak`, `.ChannelHacks`, `.Defaults`, `TypicalShooter.BalanceLab.*`
 - [ ] 3. Начало канала по видимости с высоты сидящего, выход из-за низкого укрытия (R14) — тест: `TypicalShooter.Enemies.Types.Hacker.SeatedSight`
 - [ ] 4. Луч из знаков: материал луча, атлас (R15) — тест: `TypicalShooter.Enemies.Types.Beam.Material`; проверка: скриншот
 - [ ] 5. Грубая форма в Blender на скелете манекена, стоя и сидя: силуэт, сверка с листом и капсулой (R1, R5–R7, R12) — проверка: рендеры

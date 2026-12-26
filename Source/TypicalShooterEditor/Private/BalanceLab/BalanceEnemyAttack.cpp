@@ -108,8 +108,8 @@ namespace BalanceEnemyAttacksPrivate
 
 	FBalanceAttackCycle MakeChannel(const UEnemyChannelAbility& Channel, const int32 Level)
 	{
-		FBalanceAttackCycle Cycle = MakeCycle(Channel.ChannelDamagePerSecond * Channel.DamageInterval, Level);
-		AddSteps(Cycle, 0.f, Channel.ChannelTime, Channel.DamageInterval);
+		FBalanceAttackCycle Cycle = MakeCycle(Channel.HackDamage, Level);
+		Cycle.HitTimes = { Channel.ChannelTime };
 		Cycle.Length = Channel.ChannelTime + Channel.Cooldown;
 		return Cycle;
 	}
