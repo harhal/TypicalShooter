@@ -1,5 +1,6 @@
 // Tests for the colours of the circles on the floor (Docs/Features/CasterBody.md R14): the caster's mark and fire are in the
-// caster's own colour; the summoner's circle hurts nobody and is not in the colour of that fire.
+// caster's own colour; the summoner's circle hurts nobody and is not in the colour of that fire. It is in the summoner's own,
+// acid pink (Docs/Features/HackerBody.md R4).
 
 #include "Misc/AutomationTest.h"
 
@@ -70,6 +71,25 @@ bool FEnemiesTypesZoneColorTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(FString::Printf(TEXT("... in the same colour (%.0f deg off)"), HueOff(*Zone, Own)), HueOff(*Zone, Own) < 5.f);
 	TestTrue(TEXT("... brighter than the mark"), Glow(*Zone).GetLuminance() > 2.f * MarkGlow);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesCircleColorTest, "TypicalShooter.Enemies.Types.Summoner.CircleColor", ShootingTest::Flags)
+bool FEnemiesTypesCircleColorTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesTypesZoneColorTest;
+	const ShootingTest::FWorldFixture F(true);
+	const AEnemySummoner* Summoner = RockedEnemies::Spawn<AEnemySummoner>(F, EnemyTypesTestContent::Summoner);
+	AEnemyCharacter* Target = EnemiesTest::SpawnEnemy(F, FVector(800.f, 0.f, 0.f));
+	Summoner->GetAbilities()->Use(EnemyTags::Ability_Ritual, Target);
+	F.Tick(0.1f);
+	const TWeakObjectPtr<AEnemyHazardZone> Circle = TestEnemies::Ability<UEnemyRitualAbility>(*Summoner, EnemyTags::Ability_Ritual)->GetCircle();
+	if (!TestTrue(TEXT("A ritual circle"), Circle.IsValid()))
+	{
+		return false;
+	}
+	const FLinearColor Own = Summoner->GetLook()->Look.Accent;
+	TestTrue(FString::Printf(TEXT("The circle is in the summoner's colour (%.0f deg off)"), HueOff(*Circle, Own)), HueOff(*Circle, Own) < 5.f);
 	return true;
 }
 
