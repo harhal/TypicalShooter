@@ -9,6 +9,7 @@
 #include "Animation/AnimNode_StateMachine.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/Types/EnemyBodyHitsComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "Tests/ShootingTestFixture.h"
@@ -65,7 +66,7 @@ namespace RockedEnemies
 
 		void Push(const FVector& Direction, const float Damage) const
 		{
-			Hit->GetBody()->OnHit.Broadcast(Direction, Damage);
+			Hit->GetBodyHits()->OnHit.Broadcast(Direction, Damage);
 		}
 
 		FVector Moved(const TCHAR* Name) const

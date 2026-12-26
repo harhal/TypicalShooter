@@ -7,6 +7,7 @@
 #include "Engine/NetSerialization.h"
 #include "EnemyBodyHitsComponent.generated.h"
 
+class UAnimInstance;
 struct FHitResult;
 struct FShotDamage;
 
@@ -24,6 +25,11 @@ public:
 	/** Every machine; damage without a direction (a floor zone) tells nothing. */
 	UPROPERTY(BlueprintAssignable, Category = "Body")
 	FEnemyBodyHit OnHit;
+
+	/** Animation blueprint that shows the hits over the finished pose of the enemy's mesh; empty when its own one does. Set here
+	 *  and not on the mesh, which the player may share. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Body")
+	TSubclassOf<UAnimInstance> HitLayer;
 
 protected:
 	virtual void BeginPlay() override;
