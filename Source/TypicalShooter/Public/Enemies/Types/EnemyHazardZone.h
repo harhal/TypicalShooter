@@ -5,7 +5,6 @@
 #pragma once
 
 #include "GameFramework/Actor.h"
-#include "UI/Style/HudStyleSettings.h"
 #include "EnemyHazardZone.generated.h"
 
 class UMaterialInstanceDynamic;
@@ -28,7 +27,7 @@ public:
 	float Thickness = 0.f;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Hazard Zone|Look")
-	EHudColor Color = EHudColor::Danger;
+	FLinearColor Color = FLinearColor::Black;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Hazard Zone|Look", meta = (ClampMin = "0"))
 	float MarkGlow = 0.f;
@@ -58,6 +57,9 @@ public:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
+#endif
 
 private:
 	double GetServerTime() const;

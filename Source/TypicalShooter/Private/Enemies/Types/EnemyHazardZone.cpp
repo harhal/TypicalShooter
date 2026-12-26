@@ -8,11 +8,11 @@
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotDamageReceiver.h"
-#include "UI/Style/HudStyle.h"
 
 AEnemyHazardZone::AEnemyHazardZone()
 {
@@ -130,5 +130,16 @@ void AEnemyHazardZone::UpdateCircle() const
 	Circle->SetVisibility(Radius > 0.f);
 	Circle->SetRelativeScale3D(EnemyShape::GetScale(*Circle, FVector(Width, Width, Thickness)));
 	Circle->SetRelativeLocation(FVector(0.f, 0.f, 0.5f * Thickness + 1.f));
-	EnemyShape::Paint(CircleMaterial, HudStyle::Color(Color), bBurning ? BurnGlow : MarkGlow);
+	EnemyShape::Paint(CircleMaterial, Color, bBurning ? BurnGlow : MarkGlow);
 }
+
+#if WITH_EDITOR
+EDataValidationResult AEnemyHazardZone::IsDataValid(FDataValidationContext& Context) const
+{
+	if (Color.GetLuminance() <= 0.f || Thickness <= 0.f)
+	{
+		Context.AddError(INVTEXT("The circle cannot be seen: Color, Thickness."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif
