@@ -1,6 +1,6 @@
 # Тело кастера: DM-CP Coach Affirmator
 
-**Статус:** 🟡 в работе (ветка `feature/caster-body`): требования согласованы 2026-12-26, модель с текстурами, скелет и клипы готовы в Blender (итерации 1–3), код сообщает состояние тела и попадания (итерация 4), в Unreal модель ещё не занесена.
+**Статус:** 🟡 в работе (ветка `feature/caster-body`): требования согласованы 2026-12-26, модель с текстурами, скелет и клипы занесены в Unreal и стоят в `BP_Enemy_Caster` (итерации 1–5); пока играет только клип покоя, анимационного блюпринта ещё нет.
 
 ## Что это
 Вид кастера вместо серых примитивов: демон-коуч HELLCORP DM-CP парит в лотосе внутри тканевого кольца с курильницей и ставит метки
@@ -49,7 +49,7 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
 - [x] 3. Скелет, веса, клипы (R5–R8) — проверка: рендеры клипов
 - [x] 4. Состояние тела и попадания на всех машинах (R10–R12) — тест: `TypicalShooter.Enemies.Types.CasterBody.States`, `.HitsAreTold`,
   `.Replicates`
-- [ ] 5. Импорт, 4 LOD, `PA_`, `BP_Enemy_Caster`: компоненты, коллайдеры, зона головы, цвет типа (R2–R4, R9, R13) — тест:
+- [x] 5. Импорт, 4 LOD, `PA_`, `BP_Enemy_Caster`: компоненты, коллайдеры, зона головы, цвет типа (R2–R4, R9, R13) — тест:
   `TypicalShooter.Enemies.Types.CasterBody.Parts`, `.HeadIsTheWeakSpot`, `TypicalShooter.Enemies.Types.Looks.Colors`
 - [ ] 6. `ABP_CoachAffirmator`: клипы, переходы, качание, отставание (R7, R8, R11, R12) — тест:
   `TypicalShooter.Enemies.Types.CasterBody.MarkAndDeath`, `.RocksFromHits`
@@ -59,10 +59,15 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
 - Компонент `Body` кастера — `UEnemyBodyStateComponent`, общий с призывательницей: состояние и попадания на каждой машине, как их
   выводит сервер, описано в [SummonerBody.md](SummonerBody.md). Кастер следует за своей меткой (`EnemyTags::Ability_Mark`):
   `Ability` — метка зреет, `AbilityDone` — зона загорелась, `AbilityBroken` — метка сорвана.
+- Тело в `BP_Enemy_Caster`: меш персонажа — демон, под ним компоненты `Platform` и `Halo` без столкновений. Construction Script привязывает
+  их к позе демона (`Set Leader Pose Component`); новую часть нужно добавить и туда.
 
 ## Тесты
 - `TypicalShooter.Enemies.Types.CasterBody.*` (`EnemiesTypesCasterBodyTest.cpp`): `States`, `HitsAreTold`, `Replicates` — общие с
   призывательницей сценарии `EnemyBodyStateScenarios`.
+- Там же, про сам `BP_Enemy_Caster` (`EnemiesTypesCasterBlueprintTest.cpp`): `Parts` (части, LOD, материалы, кости и коллайдеры, рост, цвет типа) и
+  `HeadIsTheWeakSpot` (в голову больнее, чем в торс; кольцо ловит как тело; курильница и нимб снаряд не ловят). Помощники общие с
+  призывательницей: `EnemyBodyBlueprint.h`.
 
 ## Контент и настройка
 - `SourceArt/Characters/CoachAffirmator/CoachAffirmator.blend` — коллекции `Demon`, `Platform`, `Halo`; `Guide` — капсула для сверки, не
@@ -95,6 +100,12 @@ Team Alignment, Push Your Limits, Mental Reset, Growth Mindset); звук; пр�
 - Свечение `(0,44; 1; 0,02)` в линейном цвете, оттенок 94°.
 - Габариты: палочки благовоний на высоте 176 см, кольцо 113 × 97 см, кисти рук до 64 см от центра вбок, нимб назад до 35 см, низ
   курильницы в 15 см от пола.
+- В Unreal (`Content/Enemies/…/Common/Common/Common`): `SKM_CoachAffirmator_Demon / _Platform / _Halo` (по 4 LOD) на `SK_CoachAffirmator`,
+  клипы `A_CoachAffirmator_*`, `MI_CoachAffirmator` от `M_EnemyPBR` (`EmissiveStrength` 2,2).
+- `PA_CoachAffirmator` — 11 тел: таз (две капсулы, вторая на голенях), два позвонка, голова, плечи, предплечья, бёдра и `platform` — кольцо из десяти
+  капсул, открытое спереди.
+- `BP_Enemy_Caster`: меш на −88 по Z и повёрнут на −90°; `Head Weak Spot` на кости `head`, радиус 14, `Crosshair Only`; в `Look` одна часть —
+  светящийся ромб на лбу (кость `head`), `Accent` `(0,44; 1; 0,02)`, `Tint Body Mesh` и `Ragdoll On Death` выключены.
 
 ## Открытые задачи
 - [ ] Посмотреть в игре: читаемость метки по рукам, отличие от хакера, вход кольца в стены (оно шире капсулы на ~21 см с каждой стороны).
