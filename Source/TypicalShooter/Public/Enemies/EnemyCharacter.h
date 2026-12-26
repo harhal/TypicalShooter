@@ -17,6 +17,7 @@ class UCharacterActionAnimComponent;
 class UDeathRagdollComponent;
 class UEnemyAbilitiesComponent;
 class UStateTree;
+class UEnemyBodyHitsComponent;
 class UEnemyStaggerComponent;
 class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
@@ -167,6 +168,11 @@ public:
 
 	UDeathRagdollComponent* GetDeathRagdoll() const { return DeathRagdoll; }
 
+	/** Tells every machine the hits it takes, so its animation can show them (enemy hit reactions R3). A type whose body
+	 *  tells more replaces the class of the subobject "Body". */
+	UFUNCTION(BlueprintPure, Category = "Enemy")
+	UEnemyBodyHitsComponent* GetBodyHits() const { return BodyHits; }
+
 	/** Below Threat.RetreatHealthFraction it retreats to the far edge of its band (enemy tactics R4). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Tactics")
 	bool bCanRetreat = true;
@@ -224,6 +230,9 @@ private:
 	/** Staggers the enemy on heavy damage (enemy tactics R3); its settings are per enemy class. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UEnemyStaggerComponent> Stagger;
+
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UEnemyBodyHitsComponent> BodyHits;
 
 	/** Grey box parts and accent colour of this type (enemy tactics R20); types set its Look. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))

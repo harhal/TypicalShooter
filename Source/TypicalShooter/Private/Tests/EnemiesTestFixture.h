@@ -58,6 +58,17 @@ namespace EnemiesTest
 		IShotDamageReceiver::FindOnActor(Target)->ReceiveShotDamage(Damage, FHitResult());
 	}
 
+	/** A shot flying along Direction. */
+	inline void Shoot(AEnemyCharacter& Enemy, const FVector& Direction, const float Amount)
+	{
+		FShotDamage Damage;
+		Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Amount);
+		FHitResult Hit(&Enemy, nullptr, Enemy.GetActorLocation(), -Direction);
+		Hit.TraceStart = Enemy.GetActorLocation() - 100.0 * Direction;
+		Hit.TraceEnd = Enemy.GetActorLocation() + 100.0 * Direction;
+		IShotDamageReceiver::FindOnActor(&Enemy)->ReceiveShotDamage(Damage, Hit);
+	}
+
 	/** Counts projectiles spawned in the world from now on. */
 	inline TSharedRef<int32> CountProjectiles(const ShootingTest::FWorldFixture& F)
 	{

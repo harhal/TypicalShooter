@@ -22,22 +22,12 @@
 namespace EnemyBodyStateScenariosPrivate
 {
 	using EnemyBodyStateScenarios::FType;
+	using EnemiesTest::Shoot;
 	using EState = EEnemyBodyState;
 
 	UEnemyBodyStateComponent* BodyOf(const AEnemyCharacter& Enemy)
 	{
 		return Enemy.FindComponentByClass<UEnemyBodyStateComponent>();
-	}
-
-	/** A shot flying along Direction. */
-	void Shoot(AEnemyCharacter& Enemy, const FVector& Direction, const float Amount)
-	{
-		FShotDamage Damage;
-		Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Amount);
-		FHitResult Hit(&Enemy, nullptr, Enemy.GetActorLocation(), -Direction);
-		Hit.TraceStart = Enemy.GetActorLocation() - 100.0 * Direction;
-		Hit.TraceEnd = Enemy.GetActorLocation() + 100.0 * Direction;
-		IShotDamageReceiver::FindOnActor(&Enemy)->ReceiveShotDamage(Damage, Hit);
 	}
 
 	/** Listener, if any, is there before the enemy begins play. */

@@ -27,6 +27,7 @@
 #include "Shooting/ShotAim.h"
 #include "StateTree.h"
 #include "Enemies/EnemyHitBodies.h"
+#include "Enemies/Types/EnemyBodyHitsComponent.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 
@@ -51,6 +52,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	DeathRagdoll = CreateDefaultSubobject<UDeathRagdollComponent>(TEXT("Death Ragdoll"));
 	Abilities = CreateDefaultSubobject<UEnemyAbilitiesComponent>(TEXT("Abilities"));
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
+	BodyHits = CreateDefaultSubobject<UEnemyBodyHitsComponent>(TEXT("Body"));
 	Look = CreateDefaultSubobject<UEnemyLookComponent>(TEXT("Look"));
 
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));

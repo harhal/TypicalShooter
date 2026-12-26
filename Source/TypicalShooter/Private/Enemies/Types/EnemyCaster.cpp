@@ -6,9 +6,10 @@
 #include "Shooting/AttackGameplayAbility.h"
 
 AEnemyCaster::AEnemyCaster()
+	: Super(FObjectInitializer::Get().SetDefaultSubobjectClass<UEnemyBodyStateComponent>(TEXT("Body")))
 {
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
-	Body = CreateDefaultSubobject<UEnemyBodyStateComponent>(TEXT("Body"));
+	Body = CastChecked<UEnemyBodyStateComponent>(GetBodyHits());
 }
 
 void AEnemyCaster::Tick(const float DeltaSeconds)

@@ -14,6 +14,7 @@
 #include "Shooting/AttackGameplayAbility.h"
 
 AEnemyBuffer::AEnemyBuffer()
+	: Super(FObjectInitializer::Get().SetDefaultSubobjectClass<UBufferBodyComponent>(TEXT("Body")))
 {
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	Telegraph->MarkerColor = EHudColor::Interactive;
@@ -28,7 +29,7 @@ AEnemyBuffer::AEnemyBuffer()
 	Emitter->MarkerColor = EHudColor::Danger;
 
 	// Its own textures, a death clip instead of a ragdoll.
-	Body = CreateDefaultSubobject<UBufferBodyComponent>(TEXT("Body"));
+	Body = CastChecked<UBufferBodyComponent>(GetBodyHits());
 	GetLook()->bTintBodyMesh = false;
 	GetDeathRagdoll()->bRagdollOnDeath = false;
 

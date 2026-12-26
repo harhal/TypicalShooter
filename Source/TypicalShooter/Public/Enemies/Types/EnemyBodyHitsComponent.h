@@ -1,5 +1,5 @@
 // Tells an enemy's animation blueprint on every machine which hits the body takes, so it can rock the pose
-// (Docs/Features/BufferBody.md R7, Docs/Features/SummonerBody.md R10). A body with states of its own derives from it.
+// (Docs/Features/EnemyHitReactions.md). Every enemy has one; a body with states of its own derives from it.
 
 #pragma once
 
@@ -13,7 +13,7 @@ struct FShotDamage;
 /** Direction: where the shot flew, in the enemy's own space (X is its front). */
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FEnemyBodyHit, FVector, Direction, float, Damage);
 
-UCLASS(Abstract)
+UCLASS(ClassGroup = (Enemies))
 class TYPICALSHOOTER_API UEnemyBodyHitsComponent : public UActorComponent
 {
 	GENERATED_BODY()

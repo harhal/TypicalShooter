@@ -20,6 +20,11 @@ public:
 	void Listen(UEnemyBodyStateComponent& Body)
 	{
 		Body.OnStateChanged.AddUniqueDynamic(this, &UEnemyBodyStateListener::HandleState);
+		ListenHits(Body);
+	}
+
+	void ListenHits(UEnemyBodyHitsComponent& Body)
+	{
 		Body.OnHit.AddUniqueDynamic(this, &UEnemyBodyStateListener::HandleHit);
 	}
 

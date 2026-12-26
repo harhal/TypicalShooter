@@ -69,7 +69,7 @@ C++ хранит состояние и правила, поведение пиш
   `EnemyBodyBone::Find` (место кости от капсулы в исходной позе).
 - Анимации призывателя и кастера: `UEnemyBodyStateComponent` — `OnStateChanged(NewState, bInstant)`, `GetState`, `OnHit(Direction, Damage)`, на всех машинах;
   `Follow(Ability)` — только сервер, каждый кадр: состояние следует за абилкой, сбиванием и смертью. Баффера: `UBufferBodyComponent` — `OnReactionChanged(NewReaction, bInstant)`, `GetReaction`, `IsLinked`, тот же `OnHit`
-  (общий предок `UEnemyBodyHitsComponent`). Клип и качание выбирает анимационный блюпринт.
+  (общий предок `UEnemyBodyHitsComponent` есть у каждого врага, `AEnemyCharacter::GetBodyHits`; свой наследник подставляет `SetDefaultSubobjectClass("Body")`). Клип и качание выбирает анимационный блюпринт.
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
 
