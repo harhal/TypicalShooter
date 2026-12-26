@@ -9,6 +9,7 @@
 #include "UI/Style/HudStyleSettings.h"
 #include "EnemyBeamComponent.generated.h"
 
+class UMaterialInterface;
 class UStaticMeshComponent;
 
 UCLASS(ClassGroup = (Enemies), meta = (BlueprintSpawnableComponent))
@@ -33,6 +34,10 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Beam", meta = (ClampMin = "0.5", Units = "cm"))
 	float Width = 1.f;
+
+	/** What the beam is drawn with, colours included; none: a glowing bar of Color. */
+	UPROPERTY(EditAnywhere, Category = "Beam")
+	TObjectPtr<UMaterialInterface> Material;
 
 	UPROPERTY(EditAnywhere, Category = "Beam")
 	EHudColor Color = EHudColor::Danger;
