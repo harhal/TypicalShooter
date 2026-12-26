@@ -116,7 +116,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabSurvivalEnemyTypesTest, "TypicalShoo
 bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabEnemyTypesTest;
-	Compare(*this, ATestEnemyCyberDog::StaticClass(), 100.f, 6.f);
+	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog), 100.f, 6.f);
 	// Its flight weaves: the dash is a little shorter or longer.
 	Compare(*this, ATestEnemyImpDrone::StaticClass(), 450.f, 3.f, 0.15f);
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Caster), 900.f, 8.5f);

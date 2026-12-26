@@ -108,7 +108,7 @@ Root                    Track Target
 - [x] 7. (вместе с 8: одинаковая правка) Кастер и его цикл в лаборатории (R3–R5, R7, R9, R12) — `.Types.Caster.*`, `BalanceLab.*`
 - [x] 8. Хакер, то же (R3–R5, R7, R9, R12) — `.Types.Hacker.*`, `BalanceLab.*`
 - [x] 9. Баффер: дерево и абилка связи, неуязвимость, жёлтый луч (R3, R4, R7–R10, R13–R15) — `.Types.Buffer.*`
-- [ ] 10. Киберсобака и лаборатория (R3–R5, R7–R9, R12) — `.Types.Melee.*`, `BalanceLab.*`
+- [x] 10. Киберсобака и лаборатория (R3–R5, R7–R9, R12) — `.Types.Melee.*`, `BalanceLab.*`
 - [ ] 11. Имп-дрон: скрытность и полёт (R3, R9) — `.Types.Kamikaze.*`
 - [ ] 12. Имп-дрон: рывок, запал, взрыв после смерти (R4, R9, R11, R12) — `.Types.Kamikaze.*`, `BalanceLab.*`
 - [ ] 13. `UpdateAttack`, `ST_Enemy` удалены; у каждого противника рабочее дерево с нужными абилками (R1, R11) —
@@ -118,7 +118,8 @@ Root                    Track Target
 - Деревья — `Content/Enemies/AI`, абилки `GA_Enemy_<Действие>` — `Content/Enemies/Abilities`
   ([ContentLayout.md](../ContentLayout.md)).
 - **Новая атака:** C++ наследник `UEnemyAbility` с числами и командами (`Enemies/Abilities/`), его блюпринт с графом
-  (`Event ActivateAbility` → команды → `End Ability`; ждать телеграф — нода `Telegraph And Wait`), тег в `Asset Tags`, пауза —
+  (`Event ActivateAbility` → команды → `End Ability`; ждать телеграф — нода `Telegraph And Wait`, бросок по прямой —
+  `Dash And Wait`), тег в `Asset Tags`, пауза —
   `Cooldown` и `Cooldown Tag`. Теги — `EnemyTags` (C++). Блюпринт — в `Abilities` → `Abilities` противника.
 - **Новое дерево:** схема StateTree AI Component; в корне `Enemy: Track Target`; состояния `Staggered` (`Stand Staggered`),
   атаки (`Use Ability`) и `Position` типа Linked Asset с `ST_Enemy_Positioning`. Дерево — в `Behavior` противника.

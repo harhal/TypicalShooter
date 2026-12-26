@@ -85,6 +85,9 @@ protected:
 	/** Nothing of the level between the enemy's eyes and Seen. */
 	static bool Sees(const AEnemyCharacter& Enemy, const AActor& Seen);
 
+	/** Nothing of the level between the enemy's body and the target's: a dash gets there. */
+	static bool IsWayFree(const AEnemyCharacter& Enemy, const AActor& InTarget);
+
 private:
 	TWeakObjectPtr<AActor> Target;
 	bool bCompleted = false;

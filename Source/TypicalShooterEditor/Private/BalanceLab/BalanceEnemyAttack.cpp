@@ -4,10 +4,10 @@
 #include "BalanceLab/BalanceSetup.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyChannelAbility.h"
+#include "Enemies/Abilities/EnemyLungeAbility.h"
 #include "Enemies/Abilities/EnemyMarkAbility.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyLevelSettings.h"
-#include "Enemies/Types/EnemyCyberDog.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Grenade/GrenadeTypes.h"
@@ -71,11 +71,11 @@ namespace BalanceEnemyAttacksPrivate
 	}
 
 	/** Crouch, lunge, bite, recover. The dog stays next to a standing player: its lunges are the shortest. */
-	FBalanceAttackCycle MakeBite(const AEnemyCyberDog& Dog, const int32 Level)
+	FBalanceAttackCycle MakeBite(const UEnemyLungeAbility& Lunge, const int32 Level)
 	{
-		FBalanceAttackCycle Cycle = MakeCycle(Dog.BiteDamage, Level);
-		Cycle.HitTimes = { Dog.WindUpTime + Dog.MinLungeTime };
-		Cycle.Length = Cycle.HitTimes[0] + Dog.RecoverTime;
+		FBalanceAttackCycle Cycle = MakeCycle(Lunge.BiteDamage, Level);
+		Cycle.HitTimes = { Lunge.WindUpTime + Lunge.MinLungeTime };
+		Cycle.Length = Cycle.HitTimes[0] + Lunge.RecoverTime + Lunge.Cooldown;
 		return Cycle;
 	}
 
@@ -117,9 +117,9 @@ namespace BalanceEnemyAttacksPrivate
 FBalanceAttackCycle BalanceEnemyAttacks::Resolve(const AEnemyCharacter& Defaults, const int32 Level)
 {
 	using namespace BalanceEnemyAttacksPrivate;
-	if (const AEnemyCyberDog* Dog = Cast<AEnemyCyberDog>(&Defaults))
+	if (const UEnemyLungeAbility* Lunge = FindAbility<UEnemyLungeAbility>(Defaults))
 	{
-		return MakeBite(*Dog, Level);
+		return MakeBite(*Lunge, Level);
 	}
 	if (const AEnemyImpDrone* Drone = Cast<AEnemyImpDrone>(&Defaults))
 	{

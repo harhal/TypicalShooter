@@ -83,6 +83,9 @@ class TYPICALSHOOTER_API ATestEnemyCyberDog : public AEnemyCyberDog
 
 public:
 	ATestEnemyCyberDog();
+
+protected:
+	virtual void BeginPlay() override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)

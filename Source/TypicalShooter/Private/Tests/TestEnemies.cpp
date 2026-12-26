@@ -124,16 +124,6 @@ ATestEnemyCyberDog::ATestEnemyCyberDog()
 	GetCharacterMovement()->MaxWalkSpeed *= 1.6f;
 	RoleBandOverrides.Add(EEnemyRole::Pressure, FEnemyDistanceBand(0.f, 150.f));
 	RoleBandOverrides.Add(EEnemyRole::Flank, FEnemyDistanceBand(0.f, 150.f));
-	LeapRange = 500.f;
-	WindUpTime = 0.6f;
-	LungeSpeed = 1500.f;
-	MinLungeTime = 0.05f;
-	LungeStopShare = 0.5f;
-	MaxLungeTime = 0.5f;
-	BiteReach = 130.f;
-	BiteHalfAngle = 50.f;
-	BiteDamage = 15.f;
-	RecoverTime = 1.2f;
 	AnimTuning.IdleSpeed = 20.f;
 	AnimTuning.RunSpeed = 300.f;
 	AnimTuning.WalkClipSpeed = 150.f;
@@ -141,6 +131,12 @@ ATestEnemyCyberDog::ATestEnemyCyberDog()
 	AnimTuning.MinRate = 0.6f;
 	AnimTuning.MaxRate = 1.8f;
 	AnimTuning.BlendTime = 0.15f;
+}
+
+void ATestEnemyCyberDog::BeginPlay()
+{
+	TestEnemies::SetAbility(*this, TEXT("GA_Enemy_Lunge"));
+	Super::BeginPlay();
 }
 
 ATestEnemyHacker::ATestEnemyHacker()

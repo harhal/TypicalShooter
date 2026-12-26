@@ -8,6 +8,16 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/DataValidation.h"
 
+namespace EnemyAbilityPrivate
+{
+	bool IsLineFree(const AEnemyCharacter& Enemy, const FVector& From, const AActor& To)
+	{
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(EnemyAbilitySight), false, &Enemy);
+		FHitResult Hit;
+		return !Enemy.GetWorld()->LineTraceSingleByChannel(Hit, From, To.GetActorLocation(), ECC_Visibility, Params) || Hit.GetActor() == &To;
+	}
+}
+
 UEnemyAbility::UEnemyAbility()
 {
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
@@ -27,10 +37,12 @@ bool UEnemyAbility::CanReach(const AEnemyCharacter& Enemy, const AActor* InTarge
 
 bool UEnemyAbility::Sees(const AEnemyCharacter& Enemy, const AActor& Seen)
 {
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(EnemyAbilitySight), false, &Enemy);
-	FHitResult Hit;
-	return !Enemy.GetWorld()->LineTraceSingleByChannel(Hit, Enemy.GetPawnViewLocation(), Seen.GetActorLocation(), ECC_Visibility, Params)
-		|| Hit.GetActor() == &Seen;
+	return EnemyAbilityPrivate::IsLineFree(Enemy, Enemy.GetPawnViewLocation(), Seen);
+}
+
+bool UEnemyAbility::IsWayFree(const AEnemyCharacter& Enemy, const AActor& InTarget)
+{
+	return EnemyAbilityPrivate::IsLineFree(Enemy, Enemy.GetActorLocation(), InTarget);
 }
 
 AEnemyCharacter* UEnemyAbility::GetEnemy() const
