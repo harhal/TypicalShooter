@@ -33,6 +33,13 @@ public:
 
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 
+	/** Summoned by the summoner it rises this long before it moves or attacks (the arrival clip's length); 0: ready at once. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Cyber Dog", meta = (ClampMin = "0", Units = "s"))
+	float ArriveTime = 0.f;
+
+	virtual void ArriveSummoned() override;
+	virtual bool IsAttackLocked() const override;
+
 	/** Server: the phase of the attack and how long it lasts at most. */
 	void SetMeleeState(EEnemyMeleeState State, float Duration);
 
@@ -45,6 +52,9 @@ protected:
 private:
 	/** Every machine but a dedicated server: the clip for the melee state and ground speed. */
 	void UpdateAnimation() const;
+
+	/** Server: when it has arrived. */
+	double ArrivedAt = 0.0;
 
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Cyber Dog")
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;

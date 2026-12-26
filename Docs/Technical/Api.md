@@ -71,6 +71,7 @@ C++ хранит состояние и правила, поведение пиш
   `Follow(Ability)` — только сервер, каждый кадр: состояние следует за абилкой, сбиванием и смертью. Баффера: `UBufferBodyComponent` — `OnReactionChanged(NewReaction, bInstant)`, `GetReaction`, `IsLinked`, тот же `OnHit`
   (общий предок `UEnemyBodyHitsComponent` есть у каждого врага, `AEnemyCharacter::GetBodyHits`; свой наследник подставляет `SetDefaultSubobjectClass("Body")`). Клип и качание выбирает анимационный блюпринт;
   качание поверх готовой позы — слой `HitLayer` этого компонента ([EnemyHitReactions.md](../Features/EnemyHitReactions.md)).
+- Призванный миньон: `AEnemyCharacter::ArriveSummoned` (сервер, сразу после появления) — тип переопределяет, если появляется не сразу готовым.
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
 

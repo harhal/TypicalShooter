@@ -49,7 +49,7 @@
 - [x] 1. Грубая форма в Blender: силуэт, раздельный модуль, сверка с листом и капсулой (R1, R3, R4) — проверка: рендеры
 - [x] 2. Детали, развёртка, текстуры 4096, красное свечение (R1, R2) — проверка: рендеры рядом с Enforcer
 - [x] 3. Скелет, веса, клипы (R5, R6, R9) — проверка: рендеры клипов
-- [ ] 4. Появление призванной: фаза, стоит и не атакует, сеть (R9, R12) — тест: `TypicalShooter.Enemies.Types.CyberDog.Arrives`,
+- [x] 4. Появление призванной: фаза, стоит и не атакует, сеть (R9, R12) — тест: `TypicalShooter.Enemies.Types.CyberDog.Arrives`,
   `.OnlySummonedArrive`
 - [ ] 5. Импорт, 4 LOD, `PA_RoboHound`, `BP_Enemy_CyberDog`: модуль, коллайдеры, голова, рэгдолл (R2–R5, R10, R11, R14) — тест:
   `TypicalShooter.Enemies.Types.CyberDog.Body`, `.HeadIsTheWeakSpot`, `.Ragdolls`
@@ -57,6 +57,15 @@
   `TypicalShooter.Enemies.Types.CyberDog.AttackPose`, `.Replicates`
 - [ ] 7. Слой качания и сбивания (R8) — тест: `TypicalShooter.Enemies.HitReactions.CyberDog`, `.WhoHasTheLayer`
 - [ ] 8. Удалить старое тело, обновить документы (R13) — проверка: `CompileAllBlueprints`, полный набор тестов
+
+## Как устроено
+- **Появление** (R9): ритуал (`UEnemyRitualAbility::SummonOne`) на сервере говорит миньону `AEnemyCharacter::ArriveSummoned`. По умолчанию это ничего
+  не значит, киберсобака на `ArriveTime` (0,8 с, в `BP_Enemy_CyberDog`) входит в фазу `EEnemyMeleeState::Arrive`. Пока она идёт, `IsAttackLocked`
+  держит собаку на месте, а `UEnemyLungeAbility::CanReach` отказывает, поэтому и жетон атаки ей не достаётся. 0 — готова сразу.
+
+## Тесты
+- `TypicalShooter.Enemies.Types.CyberDog.Arrives`, `.OnlySummonedArrive` (`EnemiesCyberDogArrivesTest.cpp`): призванная стоит, не атакует и ранима;
+  та же собака, появившаяся сама, готова сразу.
 
 ## Контент и настройка
 - `SourceArt/Characters/RoboHound/RoboHound.blend` — коллекции `Hound` (меш `RoboHound_Body`) и `Module` (`RoboHound_Module`, модуль на
@@ -90,4 +99,4 @@
 - [ ] Посмотреть в игре: читаемость замаха, скольжение лап, рэгдолл.
 
 ---
-_Сверено с кодом: 2026-12-26 (итерация 3, кода ещё нет)_
+_Сверено с кодом: 2026-12-26 (итерация 4)_

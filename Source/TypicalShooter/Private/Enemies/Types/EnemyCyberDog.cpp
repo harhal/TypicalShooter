@@ -5,6 +5,7 @@
 #include "Animation/ClipBlendAnimInstance.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/World.h"
 #include "Net/UnrealNetwork.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
@@ -32,9 +33,27 @@ void AEnemyCyberDog::SetMeleeState(const EEnemyMeleeState State, const float Dur
 	MeleeStateDuration = Duration;
 }
 
+void AEnemyCyberDog::ArriveSummoned()
+{
+	if (ArriveTime > 0.f)
+	{
+		SetMeleeState(EEnemyMeleeState::Arrive, ArriveTime);
+		ArrivedAt = GetWorld()->GetTimeSeconds() + ArriveTime;
+	}
+}
+
+bool AEnemyCyberDog::IsAttackLocked() const
+{
+	return MeleeState == EEnemyMeleeState::Arrive || Super::IsAttackLocked();
+}
+
 void AEnemyCyberDog::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (HasAuthority() && MeleeState == EEnemyMeleeState::Arrive && GetWorld()->GetTimeSeconds() >= ArrivedAt)
+	{
+		SetMeleeState(EEnemyMeleeState::Idle, 0.f);
+	}
 	UpdateAnimation(); // on a dedicated server too: shots hit the colliders on the bones
 }
 

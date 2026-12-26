@@ -93,7 +93,12 @@ AEnemyCharacter* UEnemyRitualAbility::SummonOne(AEnemyCharacter& Enemy, const in
 	}
 	Minion->SetEnemyLevel(Enemy.GetEnemyLevel());
 	Minion->FinishSpawning(Transform);
-	return Minion->IsDead() ? nullptr : Minion;
+	if (Minion->IsDead())
+	{
+		return nullptr;
+	}
+	Minion->ArriveSummoned();
+	return Minion;
 }
 
 void UEnemyRitualAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
