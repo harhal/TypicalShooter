@@ -128,13 +128,7 @@ ATestEnemyCyberDog::ATestEnemyCyberDog()
 	GetCharacterMovement()->MaxWalkSpeed *= 1.6f;
 	RoleBandOverrides.Add(EEnemyRole::Pressure, FEnemyDistanceBand(0.f, 150.f));
 	RoleBandOverrides.Add(EEnemyRole::Flank, FEnemyDistanceBand(0.f, 150.f));
-	AnimTuning.IdleSpeed = 20.f;
-	AnimTuning.RunSpeed = 300.f;
-	AnimTuning.WalkClipSpeed = 150.f;
-	AnimTuning.RunClipSpeed = 600.f;
-	AnimTuning.MinRate = 0.6f;
-	AnimTuning.MaxRate = 1.8f;
-	AnimTuning.BlendTime = 0.15f;
+	ArriveTime = 0.8f;
 }
 
 void ATestEnemyCyberDog::BeginPlay()

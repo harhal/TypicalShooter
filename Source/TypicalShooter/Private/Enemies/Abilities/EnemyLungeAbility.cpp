@@ -24,7 +24,9 @@ AEnemyCyberDog* UEnemyLungeAbility::GetDog() const
 
 bool UEnemyLungeAbility::CanReach(const AEnemyCharacter& Enemy, const AActor* InTarget) const
 {
-	return InTarget && !Enemy.IsDead() && FVector::Dist2D(Enemy.GetActorLocation(), InTarget->GetActorLocation()) <= Range
+	const AEnemyCyberDog* Dog = Cast<AEnemyCyberDog>(&Enemy);
+	const bool bArriving = Dog && Dog->GetMeleeState() == EEnemyMeleeState::Arrive;
+	return InTarget && !Enemy.IsDead() && !bArriving && FVector::Dist2D(Enemy.GetActorLocation(), InTarget->GetActorLocation()) <= Range
 		&& IsWayFree(Enemy, *InTarget);
 }
 

@@ -117,6 +117,9 @@ public:
 
 	class UEnemyWeakSpotComponent* GetHeadWeakSpot() const { return HeadWeakSpot; }
 
+	/** Server: a summoner just brought it into play; a type may show how it arrives. */
+	virtual void ArriveSummoned() {}
+
 	/** Grey box look of the type (enemy tactics R20). */
 	class UEnemyLookComponent* GetLook() const { return Look; }
 

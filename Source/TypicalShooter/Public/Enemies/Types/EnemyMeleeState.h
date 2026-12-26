@@ -12,4 +12,6 @@ enum class EEnemyMeleeState : uint8
 	WindUp,
 	Lunge,
 	Recover,
+	/** Summoned: rises from the floor, does not move or attack yet. */
+	Arrive,
 };
