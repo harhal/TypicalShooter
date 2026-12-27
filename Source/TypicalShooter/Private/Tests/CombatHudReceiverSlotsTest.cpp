@@ -109,7 +109,7 @@ bool FCombatHudReceiverSlotsClientTest::RunTest(const FString& Parameters)
 	UReceiverSlotsStatusComponent* Model = NewObject<UReceiverSlotsStatusComponent>(A.Character);
 
 	const TSharedRef<FFakeView> View = MakeShared<FFakeView>();
-	UReceiverSlots_Presenter* Presenter = NewObject<UReceiverSlots_Presenter>();
+	const TStrongObjectPtr<UReceiverSlots_Presenter> Presenter(NewObject<UReceiverSlots_Presenter>()); // ticking the world may collect garbage
 	Presenter->SetView(View);
 	Presenter->SetModel(Model);
 	Cooldowns->StartCooldown(EReceiverSlot::Grenade, 1.f);
