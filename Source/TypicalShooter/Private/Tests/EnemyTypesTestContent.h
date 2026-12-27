@@ -15,9 +15,6 @@ namespace EnemyTypesTestContent
 	/** The shooter that fights in the arenas, the robot; not one of GetTypeNames(). */
 	inline const TCHAR* Enforcer = TEXT("Enforcer");
 
-	/** The demon in a suit, a child of the shooter; not one of GetTypeNames(). */
-	inline const TCHAR* ImpSecurity = TEXT("ImpSecurity");
-
 	inline const TCHAR* CyberDog = TEXT("CyberDog");
 	inline const TCHAR* ImpDrone = TEXT("ImpDrone");
 	inline const TCHAR* Caster = TEXT("Caster");

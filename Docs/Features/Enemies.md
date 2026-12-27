@@ -177,10 +177,9 @@ Keep Distance в состояниях дерева. `TypicalShooter.Enemies.Beha
 Ассеты — `Content/Enemies`:
 - `Blueprints/BP_Enemy` (от `AEnemyCharacter`): меш `SKM_Manny_Simple` + `ABP_Unarmed` (Z −90, Yaw −90),
   `AIControllerClass = BP_EnemyAIController`. Здоровье — компонент `Health`, атака — `Attack Stats` / `Attack Ability`.
-- `Blueprints/BP_Enemy_Enforcer` (от `AEnemyCharacter`, все числа свои: правки `BP_Enemy` его не касаются) и
-  `Blueprints/BP_Enemy_ImpSecurity` (от `BP_Enemy`): те же поведение и оружие, другое тело —
-  робот HR-ENF/07 (`SKM_Enforcer`) и демон в костюме (`SKM_ImpSecurity`, Z −86: копыта ниже ступней). Перекраска тела
-  (`bTintBodyMesh`) и детали `Look` у них выключены. Меши — на `SK_Mannequin`, все анимации манекена подходят; своих костей у
+- `Blueprints/BP_Enemy_Enforcer` (от `AEnemyCharacter`, все числа свои: правки `BP_Enemy` его не касаются): те же
+  поведение и оружие, другое тело — робот HR-ENF/07 (`SKM_Enforcer`). Перекраска тела
+  (`bTintBodyMesh`) и детали `Look` у него выключены. Меш — на `SK_Mannequin`, все анимации манекена подходят; своих костей у
   хвоста нет, он жёстко держится за таз. Яркость свечения робота — `EmissiveStrength` в `MI_Enforcer`.
 - **Голова Enforcer** — уязвимая зона, при убийстве в неё лопается. Шлем — отдельный меш (`Head`, `SM_Enforcer_Head`), срез шеи с
   обрывками проводов — второй (`NeckStump`, `SM_Enforcer_NeckStump`, скрыт, пока голова цела); `SKM_Enforcer` — тело без головы.
@@ -274,9 +273,9 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 - [ ] Звук и VFX; неуязвимость во время анимации появления — решить, когда появится сама анимация.
 - [x] Разные типы врагов: киберсобака, имп-дрон, кастер, хакер, баффер, призыватель — [EnemyTactics](EnemyTactics.md).
 - [x] Видимая реакция на урон у всех типов: [EnemyHitReactions.md](EnemyHitReactions.md).
-- [ ] Хвосты `SKM_Enforcer` и `SKM_ImpSecurity` не качаются: нужны свои кости и физика.
+- [ ] Хвост `SKM_Enforcer` не качается: нужны свои кости и физика.
 - [ ] Проверить врагов по сети: движение и снаряды на клиенте. Знаки атак типов и попадания в уязвимые зоны на клиенте
   уже покрыты (`Enemies.Types.Flow`, `Enemies.WeakSpots.Flow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тела Enforcer / ImpSecurity, голова и свой родитель Enforcer, коллайдеры на костях — 2026-12-25); открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-08 (точки появления спавнера — 2026-12-16, числа в блюпринтах — 2026-12-23, тело Enforcer, голова и свой родитель Enforcer, коллайдеры на костях — 2026-12-25, ImpSecurity удалён — 2026-12-27); открытые задачи — 2026-12-16_
