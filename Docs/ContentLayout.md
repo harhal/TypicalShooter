@@ -67,6 +67,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | Домен | Тип | Что |
 |-------|-----|-----|
 | `Story` | `Chapters` | `DA_Chapter_*` (главы сюжета; их порядок — в `DA_Run_Default` → `Chapters`) |
+| | `Comics` | `DA_Comic_*` (страницы и событие, на котором их показывают; список — Project Settings → Game → Story) |
 | `Items` | `Blueprints` | `BP_ItemsContainer` |
 | | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам; Project Settings → Game → Game Items) |
 | | `LootTemplates` | `DA_Loot_*` (шаблоны предметов) |

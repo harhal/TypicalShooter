@@ -3,6 +3,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "GameLoop/ComicScreenComponent.h"
 #include "GameLoop/LobbyStationScreenComponent.h"
 #include "GameLoop/SurrenderComponent.h"
 #include "GameLoop/ModalScreenInput.h"
@@ -55,6 +56,10 @@ void UPauseMenuComponent::Open()
 	{
 		Station->Close();
 	}
+	if (UComicScreenComponent* Comic = UComicScreenComponent::Find(GetOwner()))
+	{
+		Comic->SetCovered(true);
+	}
 	bOpen = true;
 	State = FPauseMenuState::Make(CanClockOut());
 	ShowWidget();
@@ -71,6 +76,10 @@ void UPauseMenuComponent::Close()
 	bOpen = false;
 	HideWidget();
 	SetMenuInput(false);
+	if (UComicScreenComponent* Comic = UComicScreenComponent::Find(GetOwner()))
+	{
+		Comic->SetCovered(false);
+	}
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: closed the pause menu"), *GetNameSafe(GetOwner()));
 }
 

@@ -25,6 +25,7 @@
 #include "GameLoop/GameLoopRules.h"
 #include "GameLoop/LobbyStation.h"
 #include "GameLoop/LobbyStationScreenComponent.h"
+#include "GameLoop/ComicScreenComponent.h"
 
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
@@ -34,6 +35,7 @@ ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 	Surrender = CreateDefaultSubobject<USurrenderComponent>(TEXT("Surrender"));
 	PauseMenu = CreateDefaultSubobject<UPauseMenuComponent>(TEXT("Pause Menu"));
 	StationScreen = CreateDefaultSubobject<ULobbyStationScreenComponent>(TEXT("Station Screen"));
+	ComicScreen = CreateDefaultSubobject<UComicScreenComponent>(TEXT("Comic Screen"));
 }
 
 void ATypicalShooterPlayerController::BeginPlay()
@@ -245,6 +247,7 @@ void ATypicalShooterPlayerController::BindDialogInput(UEnhancedInputComponent& I
 	{
 		Input.BindAction(Cancel, ETriggerEvent::Started, StationScreen.Get(), &ULobbyStationScreenComponent::Close);
 	}
+	ComicScreen->BindInput(Input);
 }
 
 void ATypicalShooterPlayerController::HandleDialogNavigate(const FInputActionValue& Value)
@@ -267,7 +270,7 @@ void ATypicalShooterPlayerController::RefreshInputMode()
 
 bool ATypicalShooterPlayerController::IsScreenOpen() const
 {
-	return bInventoryOpened || StationScreen->IsOpen() || PauseMenu->IsOpen();
+	return bInventoryOpened || StationScreen->IsOpen() || PauseMenu->IsOpen() || ComicScreen->IsOpen();
 }
 
 void ATypicalShooterPlayerController::RefreshScreens()
@@ -308,7 +311,7 @@ void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputAction
 void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)
 {
 	// The key bindings screen keeps the cursor even when the inventory closes under it.
-	bUIVisible |= IsKeyBindingsOpened() || PauseMenu->IsOpen() || StationScreen->IsOpen();
+	bUIVisible |= IsKeyBindingsOpened() || PauseMenu->IsOpen() || StationScreen->IsOpen() || ComicScreen->IsOpen();
 	if (bUIVisible)
 	{
 		FInputModeGameAndUI InputMode;
@@ -325,7 +328,7 @@ void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)
 
 void ATypicalShooterPlayerController::ToggleInventory()
 {
-	if (PauseMenu->IsOpen())
+	if (PauseMenu->IsOpen() || ComicScreen->IsOpen())
 	{
 		return;
 	}
@@ -408,7 +411,7 @@ void ATypicalShooterPlayerController::UpdateInteractionHighlight()
 
 void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 {
-	if (PauseMenu->IsOpen())
+	if (PauseMenu->IsOpen() || ComicScreen->IsOpen())
 	{
 		return;
 	}

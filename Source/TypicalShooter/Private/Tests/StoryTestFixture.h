@@ -7,6 +7,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "GameplayTagContainer.h"
 #include "Story/StoryChapter.h"
+#include "Story/StoryComic.h"
 
 namespace StoryTest
 {
@@ -19,6 +20,18 @@ namespace StoryTest
 		Chapter->CompletedEvent = Event;
 		Chapter->BossClass = Boss;
 		return Chapter;
+	}
+
+	/** Pages with the texts "1", "2"... */
+	inline UStoryComic* MakeComic(const FGameplayTag Event, const int32 Pages)
+	{
+		UStoryComic* Comic = NewObject<UStoryComic>();
+		Comic->Event = Event;
+		for (int32 Page = 1; Page <= Pages; ++Page)
+		{
+			Comic->Pages.AddDefaulted_GetRef().Text = FText::AsNumber(Page);
+		}
+		return Comic;
 	}
 }
 

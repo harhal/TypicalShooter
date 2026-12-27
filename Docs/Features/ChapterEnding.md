@@ -81,8 +81,8 @@
 - [x] 3. Сюжетные события в сохранении (R4) — тест: `GameLoop.MetaProgress.StoryEvents`
 - [x] 4. `UStoryChapter`, выбор главы, босс последнего уровня из неё (R2, R5, R6) — тесты: `Story.Chapter.Pick`, `.Validate`, `.LastBoss`
 - [x] 4а. Биомы, доступные с главы (R6a) — тесты: `Story.Chapter.Biomes`, `Run.Build.ChapterBiomes`
-- [ ] 5. Комикс события: страницы, листание, пропуск, экран (R9, R14) — тесты: `Story.Comic.ForEvent`, `Story.Comic.Pages`,
-  `Story.Comic.Screen`
+- [x] 5. Комикс события: страницы, листание, пропуск, экран (R9, R14) — тесты: `Story.Comic.ForEvent`, `Story.Comic.Pages`,
+  `.Screen`, `.Content`
 - [ ] 5а. Начало первой главы при первом входе в лобби (R15, R16) — тесты: `Story.Comic.ChapterStart`
 - [ ] 6. Конец забега: событие при отъезде → комикс всем → лобби (R8, R10–R13) — тесты: `Story.Ending.*`
 - [ ] 7. Сквозной сценарий: последний уровень → карта → лифт → комикс → лобби, следующий забег с другой главой — PIE `Story.Flow`
