@@ -46,7 +46,7 @@ C++ хранит состояние и правила, поведение пиш
 - `ALevelDoor`: команды сервера `RequestOpen` / `RequestClose` / `BreakThrough` возвращают, вышло ли; события
   `OnTileStateChanged`, `OnOpenChanged`, `OnBecameDestructible` приходят на все машины. Список — в
   [NoConstantsInCode](../Features/NoConstantsInCode.md).
-- Код уровня управляет дверью через `SetState` (до `FinishSpawning`), `SetArenaLocked`, `SetHeldOpen`, `SetHeldShut` и связи
+- Код уровня управляет дверью через `SetState` (до `FinishSpawning`), `SetArenaLocked` и связи
   питания `GetStates()->AddSource`; о мешах и размерах не знает.
 - `AArenaPuzzleTrigger`: команда `RequestCount`, события `OnUsed` (сервер), `OnCountedChanged`, `OnTileStateChanged`. `ALevelMechanism`:
   события `OnPoweringChanged`, `OnTileStateChanged`; элемент кладёт `InsertElement`.

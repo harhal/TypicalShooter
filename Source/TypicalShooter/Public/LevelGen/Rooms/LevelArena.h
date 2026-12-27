@@ -146,13 +146,13 @@ public:
 	/** The pawns of the players. */
 	TArray<const APawn*> GetPlayers() const;
 
-	/** Starts a fight with InWaves (locks the doors); false while one goes on or waits. With SpawnAt the enemies appear there
-	    at once (a boss stepping out of a bonus elevator's cab), else on the arena's cells after FirstWaveDelay. */
-	bool StartFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt = nullptr);
+	/** Starts a fight with InWaves (locks the doors); false while one goes on or waits. The enemies come at its
+	    spawn points after FirstWaveDelay. */
+	bool StartFight(const TArray<FEnemyWave>& InWaves);
 
 	/** StartFight once every player is inside, at once if they are (LevelRooms R9a); until then no enemies come and the
 	    doors with nobody behind them are sealed. False while a fight goes on or waits. */
-	bool StartFightWithAll(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt = nullptr);
+	bool StartFightWithAll(const TArray<FEnemyWave>& InWaves);
 
 	/** No fight goes on or waits. */
 	bool CanStartFight() const { return State != ELevelArenaState::Fighting && State != ELevelArenaState::Gathering; }
@@ -183,7 +183,7 @@ protected:
 private:
 	/** Seals the doors with nobody behind them; everybody inside: the waiting fight starts. */
 	void UpdateGathering();
-	void BeginFight(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt);
+	void BeginFight(const TArray<FEnemyWave>& InWaves);
 	/** Everybody is inside, clear of the doorways. */
 	bool AreAllInside(const TArray<const APawn*>& Players) const;
 	bool IsAnyoneBehind(const ALevelDoor& Door, const TArray<const APawn*>& Players) const;
@@ -205,7 +205,6 @@ private:
 
 	/** Of the fight that waits for the players. */
 	TArray<FEnemyWave> WaitingWaves;
-	TOptional<FVector> WaitingSpawnAt;
 
 	ELevelArenaState State = ELevelArenaState::Idle;
 	int32 FightsOver = 0;

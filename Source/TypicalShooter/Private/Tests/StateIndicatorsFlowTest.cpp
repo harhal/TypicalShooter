@@ -59,8 +59,7 @@ namespace StateIndicatorsFlowTest
 	{
 		if (const ALevelDoor* Door = Cast<ALevelDoor>(&Actor))
 		{
-			return StateIndicatorMapping::ForDoor(Door->GetStates()->GetState(), Door->GetState() == ELevelDoorState::Open || Door->GetState() == ELevelDoorState::RewardRoomWall
-				|| Door->IsHeldOpen());
+			return StateIndicatorMapping::ForDoor(Door->GetStates()->GetState(), Door->GetState() == ELevelDoorState::Open || Door->GetState() == ELevelDoorState::RewardRoomWall);
 		}
 		if (const ALevelMechanism* Mechanism = Cast<ALevelMechanism>(&Actor))
 		{

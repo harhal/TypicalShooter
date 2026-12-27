@@ -48,9 +48,9 @@ bool FTileStatesMechanismTest::RunTest(const FString& Parameters)
 	ALevelArena* Arena = World.SpawnActor<ALevelArena>();
 	Arena->Objects = {Mechanism->GetStates()};
 	FEnemyWave Wave;
-	const FVector At(0.f, 3000.f, 0.f);
 	Wave.Enemies.Add({ATestEnemy::StaticClass(), 1});
-	Arena->StartFight({Wave}, &At);
+	Arena->SpawnPoints = {FTransform(FVector(0.f, 3000.f, 0.f))};
+	Arena->StartFight({Wave});
 	TestTrue(TEXT("The fight seals it"), States.GetState() == ETileState::Sealed);
 	TestEqual(TEXT("Fight lamps"), LevelObjectLamps::GetStateRows(*Mechanism)[0]->GetState(), EStateIndicator::Fight);
 	TestTrue(TEXT("Sealed, it keeps powering"), States.IsPowering() && DoorStates.GetState() == ETileState::Ready);

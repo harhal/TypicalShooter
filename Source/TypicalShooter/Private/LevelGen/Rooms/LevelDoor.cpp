@@ -42,7 +42,6 @@ void ALevelDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 	DOREPLIFETIME(ALevelDoor, State);
 	DOREPLIFETIME(ALevelDoor, bOpen);
 	DOREPLIFETIME(ALevelDoor, bDestructible);
-	DOREPLIFETIME(ALevelDoor, bHeldOpen);
 }
 
 void ALevelDoor::OnConstruction(const FTransform& Transform)
@@ -98,33 +97,9 @@ void ALevelDoor::OnRep_Look()
 	FLevelPieceSpawner::ApplyLamps(*this, Theme);
 }
 
-void ALevelDoor::SetHeldOpen(const bool bHeld)
-{
-	if (bHeldOpen != bHeld)
-	{
-		bHeldOpen = bHeld;
-		ApplyHeldOpen();
-		Refresh();
-		ApplyRules();
-	}
-}
-
-void ALevelDoor::SetHeldShut(const bool bHeld)
-{
-	bHeldShut = bHeld;
-	ApplyRules();
-}
-
-void ALevelDoor::ApplyHeldOpen()
-{
-	const int32 Sealed = TileStates::MakeStates({ETileState::Sealed});
-	const int32 OfPrefab = GetClass()->GetDefaultObject<ALevelDoor>()->States->SupportedStates;
-	States->SupportedStates = bHeldOpen ? OfPrefab & ~Sealed : OfPrefab;
-}
-
 bool ALevelDoor::ShouldStayOpen() const
 {
-	return State == ELevelDoorState::Open || State == ELevelDoorState::RewardRoomWall || bHeldOpen;
+	return State == ELevelDoorState::Open || State == ELevelDoorState::RewardRoomWall;
 }
 
 void ALevelDoor::SetArenaLocked(const bool bLocked)
@@ -168,7 +143,7 @@ void ALevelDoor::BreakThrough()
 
 bool ALevelDoor::CanOpen() const
 {
-	return States->CanUse() && !bHeldShut;
+	return States->CanUse();
 }
 
 ETileState ALevelDoor::GetTileState() const
@@ -187,8 +162,7 @@ bool ALevelDoor::RequestOpen()
 
 bool ALevelDoor::RequestClose()
 {
-	const bool bHeld = bHeldOpen && CanOpen();
-	if (bOpen && HasAuthority() && !bHeld && !IsDoorwayTaken())
+	if (bOpen && HasAuthority() && !IsDoorwayTaken())
 	{
 		SetOpen(false);
 	}
@@ -203,17 +177,9 @@ void ALevelDoor::SetOpen(const bool bNowOpen)
 
 void ALevelDoor::ApplyRules()
 {
-	if (!HasAuthority())
-	{
-		return;
-	}
-	if (!CanOpen())
+	if (HasAuthority() && !CanOpen())
 	{
 		RequestClose();
-	}
-	else if (bHeldOpen)
-	{
-		RequestOpen();
 	}
 }
 
@@ -254,7 +220,6 @@ bool ALevelDoor::IsDoorwayTaken() const
 
 void ALevelDoor::OnRep_Door()
 {
-	ApplyHeldOpen();
 	Refresh();
 }
 
