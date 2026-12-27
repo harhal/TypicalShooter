@@ -8,6 +8,8 @@
 #include "UI/Style/HudStyleSettings.h"
 #include "CombatHudSettings.generated.h"
 
+class UTexture2D;
+
 /** Pixel hit marker: a diagonal X around the crosshair. */
 USTRUCT()
 struct FHitMarkerLook
@@ -98,4 +100,14 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "Hit Marker", meta = (ClampMin = 0))
 	int32 MarkTickLength = 0;
+
+	/** The team's key card (BossArena R10): a greyscale pixel icon, its size in slate units, its tint. */
+	UPROPERTY(Config, EditAnywhere, Category = "Key Card")
+	TSoftObjectPtr<UTexture2D> KeyCardIcon;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Key Card", meta = (ClampMin = 0))
+	float KeyCardIconSize = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Key Card")
+	EHudColor KeyCardIconColor = EHudColor::Text;
 };

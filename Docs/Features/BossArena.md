@@ -90,7 +90,7 @@
   (R14) — тест: `BossArena.BonusElevator`
 - [x] 9. Продолжение «босс» удалено из головоломок и настроек, `BP_Boss` — из `Ritual` (R16) — тесты: `ArenaPuzzles.Data.Roll`
   (обновить), `BossArena.OnlyThere`
-- [ ] 10. Значок карты в HUD (R10) — тест: `KeyCard.Hud`
+- [x] 10. Значок карты в HUD (R10) — тест: `KeyCard.Hud.*`
 - [ ] 11. Сквозной сценарий: без карты не уехать → босс → карта → отъезд бонусным лифтом (R1–R15) — тест: `BossArena.Flow` (PIE)
 
 Вместе с итерациями правятся устаревающие требования: [LevelRooms](LevelRooms.md) R6, R9a, R11, R14, R16;
@@ -114,6 +114,9 @@
   всё, что к ней привязано, до конца уровня. Подбирает сервер (`EInteractionType::PickUp`, в списке «TAKE»); оба флага
   реплицируются, поэтому опоздавший клиент сразу видит верное. Вид — в блюпринте, событие `OnCardStateChanged`.
   Ставит её `ALevelRoomsBuilder::SetUpKeyCard` рядом с наградой босса, источник — выигранный бой его арены (`GetClearedPower`).
+- **HUD** — подобранная карта сообщает о себе `UKeyCardStatusSubsystem` (модель `IKeyCard_Model`, есть на каждой машине), за ним следит
+  `UKeyCard_Presenter`; значок `SKeyCardIcon` стоит в правом верхнем углу `BP_HUD` (`UKeyCardWidget`), пока карта у команды. Карта
+  ушла вместе с уровнем — значка нет.
 - **Лифты** — там же карта становится источником каждого выхода уровня (`Exit->GetStates()->AddSource`). Пока её не взяли, выход
   «Ждёт питания»: табличка `NeedsKeyCardSign`, имя в списке `NeedsKeyCardNameFormat`. Двери лифтов с картой не связаны. Не поставили
   арену босса — карты нет, и выходы готовы сразу. Неисправный выход остаётся неисправным: `SetBroken` важнее питания.
@@ -130,6 +133,7 @@
 - Ключ-карта: `Levels/Prefabs/Common/Common/Common/BP_KeyCard` — серая заготовка (плашка и светящаяся полоса), имя `Display Name`,
   радиус `Interaction Sphere`. Класс карты, место рядом с наградой и имя награды: Project Settings → Level Generation → Rewards
   (`Key Card Class`, `Key Card Offset`, `Boss Reward Name`).
+- Значок в HUD: Project Settings → Combat HUD → Key Card (текстура `T_UI_KeyCard`, размер, цвет палитры), место — виджет `KeyCard` в `BP_HUD`.
 - Тексты выхода без карты: `BP_GreyRoom_Exit` → Exit | Texts (`Needs Key Card Sign`, `Needs Key Card Name Format`).
 
 ## Тесты
@@ -147,6 +151,8 @@
 - `TypicalShooter.BossArena.Reward.Plan` — одна награда босса, на его арене, без головоломки, редкость по правилу; `.Given` — до боя
   ничего, после — награда и карта рядом; `.NoWaves` — без волн карта тоже появляется.
 - `TypicalShooter.BossArena.OnlyThere` — ни один энкаунтер не содержит босса яруса.
+- `TypicalShooter.KeyCard.Hud.FollowsCard` — значок появляется с подбором, виден и HUD, созданному позже, пропадает вместе с уровнем карты;
+  `.InHud` — он есть в `BP_HUD`, у него есть текстура и размер.
 - `TypicalShooter.KeyCard.Lifts` — без карты все выходы ждут и просят её, дверь лифта при этом открывается, уехать нельзя; босс убит, но
   карта не взята — всё ещё нельзя; взята — готовы; неисправный остаётся неисправным. Другие тесты берут карту сразу:
   `LevelParamsTest::TakeKeyCard`.

@@ -2,8 +2,10 @@
 
 #include "TypicalShooter.h"
 #include "Components/SphereComponent.h"
+#include "Engine/World.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Misc/DataValidation.h"
+#include "UI/CombatHud/KeyCardStatusSubsystem.h"
 
 ALevelKeyCard::ALevelKeyCard()
 {
@@ -27,6 +29,15 @@ void ALevelKeyCard::BeginPlay()
 	States->GetStateChangedDelegate().AddWeakLambda(this, [this](const ULevelStateComponent*) { ShowState(false); });
 	States->GetPoweringChangedDelegate().AddWeakLambda(this, [this](const ULevelStateComponent*) { ShowState(false); });
 	ShowState(true);
+}
+
+void ALevelKeyCard::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (UKeyCardStatusSubsystem* Status = UWorld::GetSubsystem<UKeyCardStatusSubsystem>(GetWorld()))
+	{
+		Status->Forget(*this);
+	}
+	Super::EndPlay(Reason);
 }
 
 ELevelKeyCardState ALevelKeyCard::GetCardState() const
@@ -56,6 +67,11 @@ void ALevelKeyCard::ShowState(const bool bInstant)
 	}
 	ShownState = State;
 	InteractionSphere->SetCollisionEnabled(State == ELevelKeyCardState::Lying ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+	UKeyCardStatusSubsystem* Status = UWorld::GetSubsystem<UKeyCardStatusSubsystem>(GetWorld());
+	if (Status && State == ELevelKeyCardState::Taken)
+	{
+		Status->ReportTaken(*this);
+	}
 	OnCardStateChanged(State, bInstant);
 }
 
