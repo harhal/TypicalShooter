@@ -69,14 +69,11 @@ bool FRunBiomeStyleAssetsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	TArray<const ULevelRoomStyle*> Styles;
-	for (const bool bFinale : {false, true})
+	for (const ULevelBiome* Biome : RunContentTest::GetBiomes(*Run))
 	{
-		for (const ULevelBiome* Biome : RunContentTest::GetBiomes(*Run, bFinale))
+		for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
 		{
-			for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
-			{
-				Styles.AddUnique(Style);
-			}
+			Styles.AddUnique(Style);
 		}
 	}
 	TestFalse(TEXT("The run has room styles"), Styles.IsEmpty());

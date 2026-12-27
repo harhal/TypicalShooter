@@ -175,7 +175,7 @@ public:
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
 	/** The style of Block, null if it has none (or no such block); exit lifts: the destination's (RunBiomes R8). */
 	const ULevelRoomStyle* GetRoomStyle(int32 Block) const;
-	/** Server: the key to the exits (BossArena R7); null in the finale. */
+	/** Server: the key to the exits (BossArena R7). */
 	ALevelKeyCard* GetKeyCard() const { return KeyCard; }
 	/** Server: by layout puzzle; null where its reward room's wall became destructible instead (LevelGenerationRules A8). */
 	const TArray<TObjectPtr<AArenaPuzzle>>& GetPuzzles() const { return Puzzles; }
@@ -350,9 +350,7 @@ private:
 	/** Per exit: the biome GetExitOptions leads it to. */
 	TArray<TObjectPtr<const ULevelBiome>> MakeExitBiomes() const;
 	void FillRunBuildInfo();
-	/** The finale (RunBiomes R10): its arena's won fight completes the run. */
-	void SetUpFinale();
-	/** The finale arena's fight: the boss of the biome's lift style alone. */
+	/** The boss arena's fight: the run level's boss alone. */
 	TArray<struct FEnemyWave> MakeBossWaves() const;
 	/** Every exit of the run's last level completes the run. */
 	TArray<FLevelParams> MakeRunEndOptions(int32 ExitCount) const;

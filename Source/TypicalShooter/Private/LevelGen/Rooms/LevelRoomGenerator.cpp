@@ -17,15 +17,6 @@ namespace LevelRoomGeneratorImpl
 		Layout = FLevelRoomLayout();
 		Layout.Seed = Seed;
 		FRandomStream Random(Seed);
-		if (Params.bFinale)
-		{
-			if (!LevelRooms::BuildFinalePlan(Layout, Params, Random))
-			{
-				return false;
-			}
-			LevelRooms::RaiseTallRooms(Layout);
-			return true;
-		}
 		if (!LevelRooms::BuildPlan(Layout, Params, Random))
 		{
 			UE_LOG(LogTypicalShooter, Verbose, TEXT("Room level seed %d: the plan does not fit"), Seed);

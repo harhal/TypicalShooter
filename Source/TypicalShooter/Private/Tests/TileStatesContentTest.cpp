@@ -41,16 +41,13 @@ bool FTileStatesContentTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	TSet<const ULevelTileSet*> Sets;
-	for (const bool bFinale : {false, true})
+	for (const ULevelBiome* Biome : RunContentTest::GetBiomes(*Run))
 	{
-		for (const ULevelBiome* Biome : RunContentTest::GetBiomes(*Run, bFinale))
+		for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
 		{
-			for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
+			if (Style->TileSet)
 			{
-				if (Style->TileSet)
-				{
-					Sets.Add(Style->TileSet);
-				}
+				Sets.Add(Style->TileSet);
 			}
 		}
 	}

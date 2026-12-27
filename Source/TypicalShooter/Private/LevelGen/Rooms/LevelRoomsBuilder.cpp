@@ -228,11 +228,6 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 
 void ALevelRoomsBuilder::SetUpExits()
 {
-	if (Rooms.bFinale)
-	{
-		SetUpFinale();
-		return;
-	}
 	const TArray<FLevelParams> Options = GetExitOptions();
 	SpawnExit(Layout.MainExit, GetExitOption(Options, 0));
 	for (int32 Index = 0; Index < Layout.BonusElevators.Num(); ++Index)

@@ -221,6 +221,24 @@ bool FRunBuildCompletesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildOneLiftTest, "TypicalShooter.Run.Build.OneLiftOnLastLevel", RunBuildTest::Flags)
+bool FRunBuildOneLiftTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	for (const int32 Seed : {5, 7, 9})
+	{
+		ShootingTest::FWorldFixture Fixture(true);
+		const FRun Run;
+		const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, Seed);
+		TestTrue(TEXT("The first level has bonus lifts"), Builder->GetExits().Num() > 1);
+		UseFirstExit(Fixture, *Builder);
+		UseFirstExit(Fixture, *Builder);
+		TestEqual(TEXT("On the last level"), Builder->GetRunLevelNumber(), 3);
+		TestEqual(TEXT("Its only lift is the main exit"), Builder->GetExits().Num(), 1);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildEnemyLevelTest, "TypicalShooter.Run.Build.EnemyLevelFromRun", RunBuildTest::Flags)
 bool FRunBuildEnemyLevelTest::RunTest(const FString& Parameters)
 {

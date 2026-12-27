@@ -65,8 +65,9 @@
 ## План итераций
 - [x] 1. Босс из уровня забега; `ULevelTier` и `DA_Tier_*` удалены (R1, R3) — тесты: `BossArena.Style.LevelBoss`,
   `Run.Data.Validate`, `.EditorValidation` (забег теперь проверяется и в редакторе)
-- [ ] 2. Финального этажа нет: удалены этап `Finale`, план финала, биом Boardroom со стилями, обе его арены, `BP_Boss_Finale`; лифт
-  последнего уровня завершает забег, он там один (R7, R7a) — тесты: `RunBiomes.MainRun` (обновить), `RunBiomes.LastLevelEndsRun` вместо `RunBiomes.Finale*`
+- [x] 2. Финального этажа нет: удалены этап `Finale`, план финала, биом Boardroom со стилями, обе его арены, `BP_Boss_Finale`; лифт
+  последнего уровня завершает забег, он там один (R7, R7a) — тесты: `Run.Build.CompletesAfterLastLevel`, `Run.Build.OneLiftOnLastLevel` вместо
+  `RunBiomes.Finale*`
 - [ ] 3. Сюжетные события в сохранении (R4) — тест: `GameLoop.MetaProgress.StoryEvents`
 - [ ] 4. `UStoryChapter`, выбор главы, босс последнего уровня из неё (R2, R5, R6) — тесты: `Story.Chapter.Pick`, `Story.Chapter.LastBoss`
 - [ ] 4а. Биомы, доступные с главы (R6a) — тесты: `Story.Chapter.Biomes`, `Run.ChapterBiomes`
@@ -78,4 +79,4 @@
 `Docs/ContentLayout.md` (ярус Finale).
 
 ---
-_Сверено с кодом: 2026-12-27 (кода ещё нет)_
+_Сверено с кодом: 2026-12-28 (итерации 1–2)_

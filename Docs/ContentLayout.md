@@ -16,7 +16,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 - **Тип** — вид ассета. В `Levels` его задаёт префикс имени (таблица ниже), в остальных доменах — таблицы ниже.
 - Ассет вне комнат и биомов лежит в `Common/Common/Common`; уровни
   ниже типа сохранены, чтобы ассет, который станет своим для яруса или биома (лут биома, враг яруса), просто сменил место.
-- **Ярус** — `Tier1`, `Tier2`, `Tier3`, `Finale`; `Common` — общий для всех ярусов.
+- **Ярус** — `Tier1`, `Tier2`, `Tier3`; `Common` — общий для всех ярусов.
 - **Биом** — имя биома каталога (`Slums`, `Foundry`…), `Test` — тестовый биом; `Common` — общий для яруса.
 - **Комната** — стиль комнаты `<Вид>_<Стиль>` (`Arena_Market`, `Corridor_Slums`, `Shop_Pawnshop`, `RewardRoom_Stash`,
   `Elevator_StreetLift`, арена босса `BossArena_<Биом>`); `Common` — не принадлежит одной комнате (биом, тема, общие заготовки).
@@ -44,7 +44,6 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
   `Levels/Prefabs/Tier1/Slums/Corridor_Slums/BP_Slums_*`.
 - `Levels/Biomes/Tier2/Foundry/Common/DA_Biome_Foundry`, `Levels/Materials/Tier2/Foundry/Common/MI_Foundry_Surface`.
 - Арена босса: `Levels/Styles/Tier1/Slums/BossArena_Slums/DA_BossArenaStyle_Slums`.
-- Финал: `Levels/Styles/Finale/Boardroom/Arena_Boardroom`, `…/Elevator_ExecutiveLift`.
 - Серое: `Levels/Prefabs/Common/Common/Common/BP_GreyRoom_Wall`, `Levels/TileSets/Common/Common/Arena_Ritual/DA_TileSet_ArenaStyle_Ritual`.
 - Тест: `Levels/Biomes/Common/Test/Common/DA_Biome_Test`, `DA_Theme_TestHalls`.
 
@@ -52,7 +51,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 
 | Тип | Что |
 |-----|-----|
-| `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`, `BP_EnemyHazardZone` (метка и огонь кастера), дочерний `BP_EnemyRitualCircle` (круг призывательницы), эффекты головы Enforcer `BP_Enforcer_HeadBurst` (осколки) и `BP_ElectricArcs` (дуги); `Common/Test/Common/BP_Boss` (заглушка босса); `Finale/Boardroom/Common/BP_Boss_Finale` |
+| `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`, `BP_EnemyHazardZone` (метка и огонь кастера), дочерний `BP_EnemyRitualCircle` (круг призывательницы), эффекты головы Enforcer `BP_Enforcer_HeadBurst` (осколки) и `BP_ElectricArcs` (дуги); `Common/Test/Common/BP_Boss` (заглушка босса) |
 | `AI` | деревья StateTree: общая часть `ST_Enemy_Positioning` (роли, движение, укрытия) и дерево типа `ST_Enemy_<Тип>`, которое её вкладывает (`ST_Enemy_Shooter` — у всех стрелков и боссов) |
 | `Abilities` | абилки противников `GA_Enemy_<Действие>` (граф атаки и её числа): `GA_Enemy_Ritual`, `GA_Enemy_Mark`, `GA_Enemy_Channel`, `GA_Enemy_Link`, `GA_Enemy_Lunge`, `GA_Enemy_TakeOff`, `GA_Enemy_Dash` |
 | `Meshes` | гончая-робот на своём скелете `SK_RoboHound` / `PA_RoboHound`: `SKM_RoboHound` и её модуль `SM_RoboHound_Module`; тела стрелков на скелете `SK_Mannequin`: `SKM_Enforcer` / `PA_Enforcer` (без головы: она — `SM_Enforcer_Head`, срез шеи `SM_Enforcer_NeckStump`, осколки `SM_Enforcer_HeadShard_*`); тело хакера на нём же `SKM_Hacker` / `PA_Hacker` и его ноутбук `SM_Hacker_LaptopCase` / `_LaptopLid`; паук-дрон `SKM_Arachnomant` на своём скелете `SK_Arachnomant` / `PA_Arachnomant` и его сфера `SM_Arachnomant_Orb`; дуги `SM_ElectricArc_01..03` (исходники — `SourceArt/Characters`); баффер на своём скелете `SK_WarManager` / `PA_WarManager`, по частям: `SKM_WarManager_Demon` / `_Chair` / `_Tablet` / `_Cup` / `_Jacket` / `_Screens`; призывательница на своём скелете `SK_HumanResources` / `PA_HumanResources`: `SKM_HumanResources_Demon` / `_Coat` / `_Megaphone`; кастер на своём скелете `SK_CoachAffirmator` / `PA_CoachAffirmator`: `SKM_CoachAffirmator_Demon` / `_Platform` / `_Halo` |

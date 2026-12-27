@@ -25,16 +25,13 @@ bool FBossArenaStyleAssetsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	for (const bool bFinale : {false, true})
+	for (const ULevelBiome* Biome : RunContentTest::GetBiomes(*Run))
 	{
-		for (const ULevelBiome* Biome : RunContentTest::GetBiomes(*Run, bFinale))
+		const FString What = Biome->GetName();
+		const ULevelBossArenaStyle* Style = Biome->Rooms.BossArenaStyle;
+		if (TestNotNull(What + TEXT(": a boss arena style"), Style))
 		{
-			const FString What = Biome->GetName();
-			const ULevelBossArenaStyle* Style = Biome->Rooms.BossArenaStyle;
-			if (TestNotNull(What + TEXT(": a boss arena style"), Style))
-			{
-				TestEqual(What + TEXT(": the boss arena is the biome's own"), GetBiomeFolder(Style), GetBiomeFolder(Biome));
-			}
+			TestEqual(What + TEXT(": the boss arena is the biome's own"), GetBiomeFolder(Style), GetBiomeFolder(Biome));
 		}
 	}
 	return true;

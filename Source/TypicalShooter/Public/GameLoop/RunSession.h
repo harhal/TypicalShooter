@@ -1,5 +1,5 @@
 // The run's session on the server (GameLoop R12, R14, R15): while a run is on, the players are mortal; all of them
-// dead = the run is lost (the overtime clause takes effect), the finale won = the run is won (the contract's terms change).
+// dead = the run is lost (the overtime clause takes effect), the last level left = the run is won (the contract's terms change).
 
 #pragma once
 
@@ -13,7 +13,7 @@ UENUM(BlueprintType)
 enum class ERunOutcome : uint8
 {
 	None,
-	/** The finale won: the contract's terms change. */
+	/** The last level left: the contract's terms change. */
 	Won,
 	/** Every player died: the overtime clause takes effect. */
 	Lost,
@@ -31,7 +31,7 @@ public:
 	void BeginRun();
 	bool IsRunActive() const { return bRunActive; }
 
-	/** Server: the finale is won. */
+	/** Server: the players left the last level. */
 	void WinRun();
 
 	ERunOutcome GetOutcome() const { return Outcome; }

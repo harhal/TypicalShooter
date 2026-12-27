@@ -21,19 +21,16 @@ namespace LevelCoresRunCoresTest
 	TMap<const ALevelCoreTileActor*, bool> GatherCores(const URunDefinition& Run)
 	{
 		TMap<const ALevelCoreTileActor*, bool> Cores;
-		for (const bool bFinale : {false, true})
+		for (const ULevelBiome* Biome : RunContentTest::GetBiomes(Run))
 		{
-			for (const ULevelBiome* Biome : RunContentTest::GetBiomes(Run, bFinale))
+			for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
 			{
-				for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
+				const FLevelTileSetRole* Group = Style->TileSet ? Style->TileSet->FindRole(ELevelTileRole::Core) : nullptr;
+				for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
 				{
-					const FLevelTileSetRole* Group = Style->TileSet ? Style->TileSet->FindRole(ELevelTileRole::Core) : nullptr;
-					for (const FLevelTileSetEntry& Entry : Group ? Group->Entries : TArray<FLevelTileSetEntry>())
+					if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Entry.LoadTile()))
 					{
-						if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Entry.LoadTile()))
-						{
-							Cores.FindOrAdd(Core) |= Style->IsA<ULevelArenaStyle>();
-						}
+						Cores.FindOrAdd(Core) |= Style->IsA<ULevelArenaStyle>();
 					}
 				}
 			}

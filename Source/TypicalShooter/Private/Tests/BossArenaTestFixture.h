@@ -27,7 +27,9 @@ namespace BossArenaTest
 		{
 			const ULevelBiome* Biome = RunBuildTest::MakeBiome();
 			URunDefinition* Run = NewObject<URunDefinition>();
-			Run->Levels = {RunBuildTest::MakeLevel({Biome}, 5, ATestEnemy::StaticClass())};
+			// A level after it, with a biome for every lift: the last one has no bonus lifts.
+			Run->Levels = {RunBuildTest::MakeLevel({Biome}, 5, ATestEnemy::StaticClass()),
+				RunBuildTest::MakeLevel({RunBuildTest::MakeBiome(), RunBuildTest::MakeBiome(), RunBuildTest::MakeBiome(), RunBuildTest::MakeBiome()}, 9)};
 			Builder = RunBuildTest::SpawnBuilder(*Fixture.World, Run, nullptr, Seed);
 			for (ALevelArena* Any : Builder->GetArenas())
 			{

@@ -19,9 +19,6 @@ namespace LevelRooms
 	 */
 	TYPICALSHOOTER_API bool BuildPlan(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random);
 
-	/** The finale's plan (RunBiomes R10): the entrance and the boss arena (BossArena R17) behind an arena door; false if it does not fit. */
-	TYPICALSHOOTER_API bool BuildFinalePlan(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random);
-
 	/** Removes corridors linked to fewer than two blocks, repeatedly (R3). */
 	TYPICALSHOOTER_API void PruneDeadEndCorridors(FLevelRoomLayout& Layout);
 }
