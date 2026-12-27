@@ -307,7 +307,7 @@ private:
 	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
 	/** The boss of bonus elevators and boss follow-ups: the biome's elevator style's. */
 	TSubclassOf<class AEnemyCharacter> GetBossClass() const;
-	/** The key card beside the boss's reward, brought by his arena's won fight (BossArena R7). */
+	/** The key card beside the boss's reward, brought by his arena's won fight; it powers every exit (BossArena R7, R13). */
 	void SetUpKeyCard();
 	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
 	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
@@ -333,7 +333,7 @@ private:
 	TArray<FEnemyWave> MakeFollowUpWaves(EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const;
 	/** The state of what Puzzle opens: a bypass, a reward room's wall or a bonus elevator. */
 	class ULevelStateComponent* FindPuzzleTarget(const struct FLevelArenaPuzzle& Puzzle) const;
-	/** An exit in the main exit elevator, open from the start (R6, R11). */
+	/** An exit in every exit lift, waiting for the key card (R6, BossArena R12). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
 	/** A fight in the room the shaft's door leads to seals its exit (TileStates R22). */

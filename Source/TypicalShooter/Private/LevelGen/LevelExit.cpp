@@ -21,7 +21,7 @@ ALevelExit::ALevelExit()
 	InteractionSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
 	InteractionSphere->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Overlap);
 
-	// Usable unless something is linked to it: the main exit from the start (TileStates R17).
+	// Usable unless something is linked to it: the builder links the key card (BossArena R12).
 	States = CreateDefaultSubobject<ULevelStateComponent>(TEXT("States"));
 	// Broken: a run lift with no biome left to go to (RunBiomes R9).
 	States->SupportedStates = TileStates::MakeStates({ETileState::Broken, ETileState::Sealed, ETileState::AwaitingPower});
@@ -117,7 +117,8 @@ FText ALevelExit::GetDestination(const FText& RunComplete) const
 FText ALevelExit::GetInteractionName_Implementation() const
 {
 	const FText Destination = GetDestination(RunCompleteName);
-	return States->AddStateTo(NextParams.RewardName.IsEmpty() ? Destination : FText::Format(RewardNameFormat, Destination, NextParams.RewardName));
+	const FText Name = NextParams.RewardName.IsEmpty() ? Destination : FText::Format(RewardNameFormat, Destination, NextParams.RewardName);
+	return States->GetState() == ETileState::AwaitingPower ? FText::Format(NeedsKeyCardNameFormat, Name) : States->AddStateTo(Name);
 }
 
 const FText& ALevelExit::GetStateSign() const
@@ -126,7 +127,7 @@ const FText& ALevelExit::GetStateSign() const
 	{
 	case ETileState::Broken: return BrokenSign;
 	case ETileState::Sealed: return SealedSign;
-	case ETileState::AwaitingPower: return NoPowerSign;
+	case ETileState::AwaitingPower: return NeedsKeyCardSign;
 	default: return ReadySign;
 	}
 }
@@ -208,8 +209,8 @@ EDataValidationResult ALevelExit::IsDataValid(FDataValidationContext& Context) c
 		Context.AddError(INVTEXT("An exit needs the container of a boss's reward (RewardContainerClass)."));
 		return EDataValidationResult::Invalid;
 	}
-	for (const FText* Text : {&RunDestinationFormat, &RewardNameFormat, &RunCompleteName, &RunCompleteSign, &SignFormat, &RewardSignFormat,
-		&ReadySign, &SealedSign, &NoPowerSign, &BrokenSign})
+	for (const FText* Text : {&RunDestinationFormat, &RewardNameFormat, &NeedsKeyCardNameFormat, &RunCompleteName, &RunCompleteSign, &SignFormat, &RewardSignFormat,
+		&ReadySign, &SealedSign, &NeedsKeyCardSign, &BrokenSign})
 	{
 		if (Text->IsEmpty())
 		{

@@ -18,6 +18,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelParamsTestDefaults.h"
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/PIETestWorld.h"
@@ -170,7 +171,11 @@ bool FLevelRoomsFlowTest::RunTest(const FString& Parameters)
 		}
 	}, 0.2f));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
-	WaitUntil(this, State, TEXT("The main exit is open"), 1.0, [State]() { return State->Builder->GetExits()[0]->IsOpen(); });
+	WaitUntil(this, State, TEXT("The main exit is open with the key card"), 1.0, [State]()
+	{
+		LevelParamsTest::TakeKeyCard(*State->Builder);
+		return State->Builder->GetExits()[0]->IsOpen();
+	});
 	WaitUntil(this, State, TEXT("The player stands before the main exit"), 1.0, [State]() { return State->StandBeforeExit(); });
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 	WaitUntil(this, State, TEXT("E at the open exit"), 1.0, [State]()

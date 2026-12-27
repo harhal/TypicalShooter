@@ -12,8 +12,8 @@ namespace TileStateNeeds
 {
 	/** bFight: a fight in a room it leads to seals it (R22), whatever its state. */
 	TYPICALSHOOTER_API int32 ForDoor(ELevelDoorState State, bool bFight);
-	/** bBonus: its boss powers it (R18). */
-	TYPICALSHOOTER_API int32 ForExit(bool bBonus);
+	/** The key card powers it (BossArena R12). */
+	TYPICALSHOOTER_API int32 ForExit();
 	TYPICALSHOOTER_API int32 ForSlotObject(ELevelSlotKind Kind);
 
 	/** Every need the places of Role may have in a room with puzzles and fights: each must be met by some tile of its set. */

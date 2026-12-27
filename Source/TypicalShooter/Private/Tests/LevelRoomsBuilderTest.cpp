@@ -99,7 +99,7 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	ALevelExit* Exit = Builder->GetExits()[0];
-	TestTrue(TEXT("The main exit is open from the start"), Exit->IsOpen());
+	TestFalse(TEXT("The main exit waits for the key card (BossArena R12)"), Exit->IsOpen());
 	TestEqual(TEXT("It stands in the main exit elevator"), Builder->GetGeometry().FindCell(Exit->GetActorLocation()),
 		Layout.GetElevatorCell(Layout.MainExit));
 
@@ -109,11 +109,11 @@ bool FLevelRoomsElevatorsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Client builds the same pieces"), Client->GetPieces().Num(), Builder->GetPieces().Num());
 	TestTrue(TEXT("Client spawns no doors"), Client->GetDoors().IsEmpty());
 	Client->Destroy();
-
 	const int32 FirstSeed = Layout.Seed;
 	TWeakObjectPtr<AActor> OldPiece = Builder->GetPieces()[0];
 	// The exit's cab leaves with every player only (LevelGenerationRules A4c).
 	Player->TeleportTo(Builder->GetElevatorCabs()[1]->GetActorLocation() + FVector(0.0, 0.0, Player->GetDefaultHalfHeight() + 5.0), FRotator::ZeroRotator);
+	LevelParamsTest::TakeKeyCard(*Builder);
 	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
 	Fixture.Tick(0.05f + Builder->GetElevatorCabs()[1]->GetRideDuration() + 0.1f); // the exit cab leaves first
 	TestEqual(TEXT("Next level"), Builder->GetLevelNumber(), 1);
@@ -378,8 +378,8 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The same level"), Builder->GetLevelNumber(), 0);
 	FightToTheEnd();
 	TestFalse(TEXT("The boss beaten, its door is not held open any more"), Elevator->Door->IsHeldOpen());
-	TestTrue(TEXT("The boss is beaten"), Elevator->GetBossPower()->IsPowering() && !Elevator->IsFightingBoss());
-	TestEqual(TEXT("Three fights: the arena, the puzzle's wave, the boss"), Arena->GetFightsOver(), 3);
+	TestTrue(TEXT("Three fights, the boss's the last"), Elevator->GetBossPower()->IsPowering() && !Elevator->IsFightingBoss() && Arena->GetFightsOver() == 3);
+	LevelParamsTest::TakeKeyCard(*Builder);
 	TestTrue(TEXT("The exit opens"), Exit->IsOpen());
 	const AItemsContainer* Reward = Elevator->GetRewardContainer();
 	if (TestNotNull(TEXT("The special reward"), Reward))

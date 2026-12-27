@@ -55,9 +55,10 @@ namespace RunBuildTest
 		}
 	};
 
-	/** Uses the builder's first exit (the main one) and lets the rebuild happen: after its cab's ride. */
+	/** With the key card uses the builder's first exit (the main one) and lets the rebuild happen: after its cab's ride. */
 	inline void UseFirstExit(ShootingTest::FWorldFixture& Fixture, const ALevelRoomsBuilder& Builder)
 	{
+		LevelParamsTest::TakeKeyCard(Builder);
 		IPlayerInteractive::Execute_Interact(Builder.GetExits()[0], EInteractionType::Open);
 		const float Ride = Builder.GetElevatorCabs().Num() > 1 ? Builder.GetElevatorCabs()[1]->GetRideDuration() : 0.f;
 		Fixture.Tick(0.05f + Ride + 0.1f);

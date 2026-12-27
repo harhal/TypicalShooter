@@ -5,6 +5,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelKeyCard.h"
 #include "LevelGen/LevelSeeds.h"
@@ -32,7 +33,6 @@ void ALevelRoomsBuilder::SetUpArenas()
 		}
 	}
 	SetUpBlockArenas();
-	SetUpKeyCard();
 }
 
 void ALevelRoomsBuilder::SetUpKeyCard()
@@ -56,6 +56,13 @@ void ALevelRoomsBuilder::SetUpKeyCard()
 	KeyCard = GetWorld()->SpawnActorDeferred<ALevelKeyCard>(CardClass, Transform, this);
 	KeyCard->GetStates()->AddSource(Arena->GetClearedPower());
 	KeyCard->FinishSpawning(Transform);
+	for (const ALevelExit* Exit : Exits)
+	{
+		if (IsValid(Exit))
+		{
+			Exit->GetStates()->AddSource(KeyCard->GetStates());
+		}
+	}
 }
 
 void ALevelRoomsBuilder::SetUpBlockArenas()

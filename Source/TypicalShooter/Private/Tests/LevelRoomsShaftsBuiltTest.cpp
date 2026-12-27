@@ -243,6 +243,7 @@ bool FLevelRoomsShaftsCabDepartsTest::RunTest(const FString& Parameters)
 	ALevelElevatorCab* Cab = Builder->GetElevatorCabs()[1];
 	StandInCab(*Player, *Cab); // the cab leaves with every player only (A4c)
 
+	LevelParamsTest::TakeKeyCard(*Builder);
 	IPlayerInteractive::Execute_Interact(Builder->GetExits()[0], EInteractionType::Open);
 	Fixture.Tick(0.05f);
 	TestTrue(TEXT("The exit cab leaves"), Cab->IsRiding());
@@ -281,6 +282,7 @@ bool FLevelRoomsShaftsSeamlessTest::RunTest(const FString& Parameters)
 	const FVector CabLocation = ExitCab->GetActorLocation();
 	Player->TeleportTo(CabLocation + FVector(0.0, 0.0, Player->GetDefaultHalfHeight() + 5.0), FRotator::ZeroRotator);
 	Player->GetController()->SetControlRotation(FRotator(0.f, 17.f, 0.f));
+	LevelParamsTest::TakeKeyCard(*Builder);
 	IPlayerInteractive::Execute_Interact(Builder->GetExits()[0], EInteractionType::Open);
 	const FVector PlatformBefore = CabLocation; // the platform never moves (A4b)
 	const FVector Before = Player->GetActorLocation();
@@ -331,6 +333,7 @@ bool FLevelRoomsShaftsWaitsForAllTest::RunTest(const FString& Parameters)
 	ALevelExit* Exit = Builder->GetExits()[0];
 	StandInCab(*Player, *Cab);
 
+	LevelParamsTest::TakeKeyCard(*Builder);
 	IPlayerInteractive::Execute_Interact(Exit, EInteractionType::Open);
 	Fixture.Tick(1.f);
 	TestFalse(TEXT("One player is missing: the cab waits"), Cab->IsRiding());
@@ -372,6 +375,7 @@ bool FLevelRoomsShaftsFakeRideTest::RunTest(const FString& Parameters)
 	ALevelElevatorCab* ExitCab = Builder->GetElevatorCabs()[1];
 	const FVector ExitDoor = ExitCab->GetActorLocation();
 	StandInCab(*Player, *ExitCab);
+	LevelParamsTest::TakeKeyCard(*Builder);
 	IPlayerInteractive::Execute_Interact(Builder->GetExits()[0], EInteractionType::Open);
 	Fixture.Tick(0.05f);
 	TestTrue(TEXT("The exit cab rides"), ExitCab->IsRiding() && IsTubeShown(*ExitCab));

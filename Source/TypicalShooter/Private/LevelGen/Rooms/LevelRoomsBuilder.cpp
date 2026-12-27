@@ -243,11 +243,11 @@ void ALevelRoomsBuilder::SetUpExits()
 		ALevelExit* Exit = SpawnExit(Spot.Block, GetExitOption(Options, Index + 1));
 		if (Exit)
 		{
-			Exit->GetStates()->SetNeedsPower(true); // its boss's (TileStates R18)
 			BreakIfLeadsNowhere(*Exit);
 		}
 		SetUpBonusElevator(Spot, Exit, Random);
 	}
+	SetUpKeyCard();
 }
 
 ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelParams& Params)
@@ -269,7 +269,7 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	Transform.AddToTranslation(-Transform.GetRotation().GetForwardVector() * ULevelGenSettings::Get().ExitInset);
 	const ULevelBiome* ExitBiome = Params.Biome ? Params.Biome.Get() : Biome.Get();
 	const ULevelRoomStyle* ExitStyle = ExitBiome ? ExitBiome->Rooms.ElevatorStyle.Get() : nullptr;
-	UClass* ExitClass = PickActorTile(ELevelTileRole::Exit, ExitStyle, Elevator, TileStateNeeds::ForExit(Elevator != Layout.MainExit));
+	UClass* ExitClass = PickActorTile(ELevelTileRole::Exit, ExitStyle, Elevator, TileStateNeeds::ForExit());
 	if (!ExitClass)
 	{
 		Exits.Add(nullptr); // the exits' order is the cabs' one

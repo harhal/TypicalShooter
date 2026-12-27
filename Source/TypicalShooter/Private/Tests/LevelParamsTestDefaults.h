@@ -7,6 +7,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/World.h"
+#include "LevelGen/LevelKeyCard.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
@@ -14,6 +15,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/States/LevelStateComponent.h"
 
 namespace LevelParamsTest
 {
@@ -111,6 +113,15 @@ namespace LevelParamsTest
 		ALevelRoomsBuilder* Builder = World.SpawnActorDeferred<ALevelRoomsBuilder>(ALevelRoomsBuilder::StaticClass(), FTransform::Identity);
 		Builder->Rooms = Rooms();
 		return Builder;
+	}
+
+	/** The team has the key card, whether its boss lives or not: the exits lead on (BossArena R12). */
+	inline void TakeKeyCard(const ALevelRoomsBuilder& Builder)
+	{
+		if (const ALevelKeyCard* Card = Builder.GetKeyCard())
+		{
+			Card->GetStates()->SetPowering(true);
+		}
 	}
 
 	inline ULevelLayoutProfile* MakeProfile()
