@@ -303,7 +303,7 @@ private:
 	void SetUpBlockArenas();
 	/** A style of the biome for the arena's kind and the waves rolled from it at the enemy level; none = keep the pool's. */
 	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
-	/** The boss of the biome's tier (BossArena R6). */
+	/** The boss of the run's level (ChapterEnding R1, R2). */
 	TSubclassOf<class AEnemyCharacter> GetBossClass() const;
 	/** The key card beside the boss's reward, brought by his arena's won fight; it powers every exit (BossArena R7, R13). */
 	void SetUpKeyCard();
@@ -333,8 +333,8 @@ private:
 	/** A fight in the room the shaft's door leads to seals its exit (TileStates R22). */
 	void SealExitInFights(ALevelExit& Exit, int32 Shaft) const;
 	TArray<FLevelParams> GetShuffledOptions() const;
-	/** Run level by 0-based index; nullptr without a run or past its end. */
-	const FRunLevel* GetRunLevel(int32 Index) const;
+	/** Run level by 0-based index as the run's chapter has it; none without a run or past its end. */
+	TOptional<FRunLevel> GetRunLevel(int32 Index) const;
 	/** The first run's seed: Seed if set, else the travel URL's RunSeed (GameLoop R9), else random. */
 	int32 GetStartRunSeed() const;
 	/** Server, run start: the first run level's biome (by the run seed) and level. */

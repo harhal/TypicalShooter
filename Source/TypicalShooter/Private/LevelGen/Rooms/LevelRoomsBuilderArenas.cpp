@@ -95,7 +95,7 @@ void ALevelRoomsBuilder::SetUpBlockArenas()
 
 TSubclassOf<AEnemyCharacter> ALevelRoomsBuilder::GetBossClass() const
 {
-	const FRunLevel* Level = GetRunLevel(LevelNumber);
+	const TOptional<FRunLevel> Level = GetRunLevel(LevelNumber);
 	return Level ? Level->BossClass.LoadSynchronous() : nullptr;
 }
 

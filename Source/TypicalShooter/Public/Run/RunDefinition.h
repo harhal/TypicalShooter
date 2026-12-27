@@ -9,6 +9,7 @@
 class AEnemyCharacter;
 class ULevelBiome;
 class ULevelLayoutProfile;
+class UStoryChapter;
 
 /** A biome a run level can have, with its weight. */
 USTRUCT(BlueprintType)
@@ -54,6 +55,10 @@ public:
 	/** The run's levels in order; the run ends after the last one. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Run")
 	TArray<FRunLevel> Levels;
+
+	/** The story's chapters in order; the current one sets the last level's boss and the ending (ChapterEnding R5). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Run")
+	TArray<TObjectPtr<const UStoryChapter>> Chapters;
 
 #if WITH_EDITOR
 	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;

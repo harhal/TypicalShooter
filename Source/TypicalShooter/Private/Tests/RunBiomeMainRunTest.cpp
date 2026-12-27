@@ -54,6 +54,7 @@ bool FRunBiomeMainRunTest::RunTest(const FString& Parameters)
 	{
 		CheckLevel(*this, Index, Run->Levels[Index], Index > 0 ? Run->Levels[Index - 1].Level : 0);
 	}
+	TestTrue(TEXT("has story chapters"), Run->Chapters.Num() > 0);
 	TestTrue(TEXT("Lvl_Rooms plays DA_Run_Default"), FindMapRun() == Run);
 	return true;
 }

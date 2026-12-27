@@ -36,9 +36,14 @@ namespace LevelRoomsBuilderRunPrivate
 	}
 }
 
-const FRunLevel* ALevelRoomsBuilder::GetRunLevel(const int32 Index) const
+TOptional<FRunLevel> ALevelRoomsBuilder::GetRunLevel(const int32 Index) const
 {
-	return Run && Run->Levels.IsValidIndex(Index) ? &Run->Levels[Index] : nullptr;
+	if (!Run || !Run->Levels.IsValidIndex(Index))
+	{
+		return {};
+	}
+	const URunSession* Session = URunSession::Get(this);
+	return RunLevels::ForChapter(*Run, Index, Session ? Session->GetChapter() : nullptr);
 }
 
 int32 ALevelRoomsBuilder::GetStartRunSeed() const
@@ -54,7 +59,11 @@ int32 ALevelRoomsBuilder::GetStartRunSeed() const
 
 void ALevelRoomsBuilder::StartRun()
 {
-	const FRunLevel* First = GetRunLevel(0);
+	if (URunSession* Session = Run ? URunSession::Get(this) : nullptr)
+	{
+		Session->PickChapter(Run->Chapters);
+	}
+	const TOptional<FRunLevel> First = GetRunLevel(0);
 	if (!First)
 	{
 		Rooms = LayoutProfile ? LayoutProfile->Rooms : Rooms;
@@ -76,7 +85,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 		return GetShuffledOptions();
 	}
 	const int32 ExitCount = 1 + Layout.BonusElevators.Num();
-	const FRunLevel* Next = GetRunLevel(LevelNumber + 1);
+	const TOptional<FRunLevel> Next = GetRunLevel(LevelNumber + 1);
 	if (!Next)
 	{
 		return MakeRunEndOptions(ExitCount);

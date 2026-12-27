@@ -7,6 +7,9 @@
 #include "GameLoop/RunOutcomeNoticeComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
+#include "Meta/MetaProgressSubsystem.h"
+#include "Story/StoryChapter.h"
+#include "Story/StoryChapters.h"
 #include "TimerManager.h"
 #include "TypicalShooter.h"
 
@@ -37,6 +40,12 @@ void URunSession::BeginRun()
 			Life->SetMortal(ArePlayersMortal());
 		}
 	}
+}
+
+void URunSession::PickChapter(const TConstArrayView<TObjectPtr<const UStoryChapter>> Chapters)
+{
+	const UMetaProgressSubsystem* Meta = UMetaProgressSubsystem::Get(this);
+	Chapter = StoryChapters::PickCurrent(Chapters, Meta ? Meta->GetStoryEvents() : FGameplayTagContainer());
 }
 
 void URunSession::WinRun()

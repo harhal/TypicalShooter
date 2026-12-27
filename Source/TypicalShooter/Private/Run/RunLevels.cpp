@@ -5,6 +5,8 @@
 #include "LevelGen/LevelSeeds.h"
 #include "Loot/LootRandom.h"
 #include "Run/RunDefinition.h"
+#include "Story/StoryChapter.h"
+#include "Story/StoryChapters.h"
 
 namespace RunLevelsPrivate
 {
@@ -48,7 +50,7 @@ namespace RunLevelsPrivate
 
 TArray<FString> RunLevels::Validate(const URunDefinition& Run)
 {
-	TArray<FString> Problems;
+	TArray<FString> Problems = StoryChapters::Validate(Run.Chapters);
 	if (Run.Levels.IsEmpty())
 	{
 		Problems.Add(PROBLEM_TEXT(TEXT("The run has no levels")));
@@ -74,6 +76,16 @@ TArray<FString> RunLevels::Validate(const URunDefinition& Run)
 		}
 	}
 	return Problems;
+}
+
+FRunLevel RunLevels::ForChapter(const URunDefinition& Run, const int32 Index, const UStoryChapter* Chapter)
+{
+	FRunLevel Level = Run.Levels[Index];
+	if (Chapter && Index == Run.Levels.Num() - 1 && !Chapter->BossClass.IsNull())
+	{
+		Level.BossClass = Chapter->BossClass;
+	}
+	return Level;
 }
 
 TArray<const ULevelBiome*> RunLevels::PickBiomes(const FRunLevel& Level, const int32 Count, FRandomStream& Stream)

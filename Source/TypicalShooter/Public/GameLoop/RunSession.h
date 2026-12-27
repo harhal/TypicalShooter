@@ -8,6 +8,7 @@
 #include "RunSession.generated.h"
 
 class UPlayerLifeComponent;
+class UStoryChapter;
 
 UENUM(BlueprintType)
 enum class ERunOutcome : uint8
@@ -30,6 +31,11 @@ public:
 	/** Server: a run starts in this world; every player (now and later) becomes mortal. */
 	void BeginRun();
 	bool IsRunActive() const { return bRunActive; }
+
+	/** Server, before the run's first level: the chapter the host's story is at (ChapterEnding R6). */
+	void PickChapter(TConstArrayView<TObjectPtr<const UStoryChapter>> Chapters);
+	/** The run's chapter; nullptr on clients and in a run without chapters. */
+	const UStoryChapter* GetChapter() const { return Chapter; }
 
 	/** Server: the players left the last level. */
 	void WinRun();
@@ -63,6 +69,9 @@ private:
 	void UpdateSpectators() const;
 	void Decide(ERunOutcome InOutcome);
 	void ReturnToLobby();
+
+	UPROPERTY(Transient)
+	TObjectPtr<const UStoryChapter> Chapter;
 
 	TArray<TWeakObjectPtr<UPlayerLifeComponent>> Lives;
 	bool bRunActive = false;
