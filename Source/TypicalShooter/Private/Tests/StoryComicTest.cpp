@@ -6,6 +6,7 @@
 
 #include "GameFramework/PlayerController.h"
 #include "GameLoop/ComicScreenComponent.h"
+#include "GameLoop/StoryIntro.h"
 #include "Story/StoryComics.h"
 #include "Story/StorySettings.h"
 #include "StoryTestFixture.h"
@@ -90,6 +91,32 @@ bool FStoryComicScreenTest::RunTest(const FString& Parameters)
 	Play();
 	Comics->Skip();
 	TestEqual(TEXT("Skipping finishes too"), Finishes, 2);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStoryComicLobbyIntroTest, "TypicalShooter.Story.Comic.LobbyIntro", ShootingTest::Flags)
+bool FStoryComicLobbyIntroTest::RunTest(const FString& Parameters)
+{
+	const FGameplayTag Event = GetDefault<UStorySettings>()->LobbyEvent;
+	if (!TestNotNull(TEXT("The first visit to the lobby has a comic"), StoryComics::FindForEvent(Event)))
+	{
+		return false;
+	}
+	const ShootingTest::FWorldFixture F(true);
+	UComicScreenComponent* Comics = NewObject<UComicScreenComponent>(F.World->SpawnActor<APlayerController>());
+	Comics->RegisterComponent();
+	UGameplayStatics::DeleteGameInSlot(StoryTest::SaveSlot, 0);
+	UMetaProgressSubsystem* Progress = StoryTest::LoadProgress();
+
+	StoryIntro::Play(*Comics, *Progress);
+	TestTrue(TEXT("The first visit: the comic"), Comics->IsOpen() && Comics->GetComic()->Event == Event);
+	TestFalse(TEXT("Not over before it is read: leaving the game shows it again"), StoryTest::LoadProgress()->GetStoryEvents().HasTagExact(Event));
+	Comics->Skip();
+	TestFalse(TEXT("Read or skipped: closed at once, nobody is waited for"), Comics->IsOpen());
+	TestTrue(TEXT("... and saved"), StoryTest::LoadProgress()->GetStoryEvents().HasTagExact(Event));
+	StoryIntro::Play(*Comics, *Progress);
+	TestFalse(TEXT("The next visit: no comic"), Comics->IsOpen());
+	UGameplayStatics::DeleteGameInSlot(StoryTest::SaveSlot, 0);
 	return true;
 }
 

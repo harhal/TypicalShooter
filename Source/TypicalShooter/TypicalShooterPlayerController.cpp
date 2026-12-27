@@ -26,6 +26,7 @@
 #include "GameLoop/LobbyStation.h"
 #include "GameLoop/LobbyStationScreenComponent.h"
 #include "GameLoop/ComicScreenComponent.h"
+#include "GameLoop/StoryIntro.h"
 
 ATypicalShooterPlayerController::ATypicalShooterPlayerController()
 {
@@ -46,6 +47,7 @@ void ATypicalShooterPlayerController::BeginPlay()
 	{
 		// Start in gameplay: focus the game viewport, no cursor.
 		ApplyInputMode(false);
+		StoryIntro::PlayInLobby(*ComicScreen);
 	}
 
 	UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());

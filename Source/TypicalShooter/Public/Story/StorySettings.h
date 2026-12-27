@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
+#include "GameplayTagContainer.h"
 #include "StorySettings.generated.h"
 
 class UStoryComic;
@@ -19,6 +20,10 @@ public:
 	/** Every comic of the story; each says itself on which event it is shown (ChapterEnding R14). */
 	UPROPERTY(Config, EditAnywhere, Category = "Comics")
 	TArray<TSoftObjectPtr<UStoryComic>> Comics;
+
+	/** Happens on a player's first visit to the lobby, once its comic is read (ChapterEnding R15). */
+	UPROPERTY(Config, EditAnywhere, Category = "Comics", meta = (Categories = "Story"))
+	FGameplayTag LobbyEvent;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Comic Screen")
 	int32 ComicLayer = 0;
