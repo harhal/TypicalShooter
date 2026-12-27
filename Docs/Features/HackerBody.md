@@ -11,7 +11,7 @@
 - R1. Вид по листу DM-HK: загнутые рога сквозь капюшон, острые уши с серьгами, длинный нос, длинные волосы и борода с кольцом,
   узкие светящиеся глаза, широкая накидка с полосами на рукавах, рваные карго-штаны, тяжёлые ботинки, рюкзак с ремнями и биркой,
   длинные пальцы с когтями. Сложение худое, сутулое. Уровень деталей — эталон HR-ENF/07 ([ArtDirection.md](../ArtDirection.md)):
-  до ~175 тыс. треугольников на всё, 4 LOD, `M_EnemyPBR`. Волосы и борода — крупными формами, без прядей.
+  до ~175 тыс. треугольников на всё, 4 LOD, `M_EnemyPBR`. Волосы и борода — карточками ([EnemyVisuals.md](EnemyVisuals.md)).
 - R2. Всё свечение кислотно-фиолетовое `#8A00FF`: глаза, ромбы на капюшоне, бирке и ноутбуке, экран, огни кейса.
   На листе оно красное. Ромба на рюкзаке нет. Несветящееся остаётся по листу, в том числе красные ремни, шнуры и подкладка.
 - R3. Цвет типа (`Accent` облика) — тот же фиолетовый.
@@ -105,7 +105,7 @@
 - Правила канала — `TypicalShooter.Enemies.Types.Hacker.*` ([EnemyTactics.md](EnemyTactics.md), «Тесты»).
 
 ## Контент и настройка
-- `SourceArt/Characters/Hacker/Hacker.blend`: `SKM_Hacker` на скелете манекена `root`, `SM_Hacker_LaptopCase`, `SM_Hacker_LaptopLid`; 166 тыс.
+- `SourceArt/Characters/Hacker/Hacker.blend`: `SKM_Hacker` на скелете манекена `root`, `SM_Hacker_LaptopCase`, `SM_Hacker_LaptopLid`; 161 тыс.
   треугольников на всё. Рядом текстуры 4096 `T_Hacker_*` (альфа `BaseColor` — маска свечения) и атлас знаков луча `T_HackerBeam_Glyphs`.
 - Клипы, 30 кадров в секунду, с нулевого кадра. Длина `StandUp` и `Break` — это `GetUpTime` и `BrokenGetUpTime` в `GA_Enemy_Channel`:
 
@@ -117,7 +117,7 @@
   | `A_Hacker_Break` | 27 | отдёргивает руки, вскакивает |
 
 - В Unreal (`Content/Enemies/…/Common/Common/Common`): `SKM_Hacker` (4 LOD) на `SK_Mannequin`, `PA_Hacker` (20 тел), `SM_Hacker_LaptopCase` /
-  `_LaptopLid`, `MI_Hacker` от `M_EnemyPBR` (`EmissiveStrength` 2,2).
+  `_LaptopLid`, `MI_Hacker` от `M_EnemyPBR` (`EmissiveStrength` 1), волосы и борода — `MI_Hacker_Hair` от `M_HairStrands`.
 - Безоружная ходьба — `BS_Unarmed_Locomotion` и клипы `MF_Unarmed_*` рядом с винтовочными в `Content/Characters`, взяты из шаблона движка.
 - `BP_Enemy_Hacker`: `Head Weak Spot` на кости `head` (`Head Spot Offset`), в `Look` одна часть — светящийся ромб на лбу, `Accent` `(0,254; 0; 1)`,
   `Tint Body Mesh` выключен; луч начинается у ноутбука (`Beam` → `Start Offset`). `Laptop Case` и `Laptop Lid` без столкновений, к костям их
@@ -127,4 +127,4 @@
 - [ ] Посмотреть в игре: посадка и вставание рядом с укрытием, хват ноутбука при ходьбе, рэгдолл с рюкзаком, читаемость луча.
 
 ---
-_Сверено с кодом: 2026-12-26_
+_Сверено с кодом: 2026-12-27_
