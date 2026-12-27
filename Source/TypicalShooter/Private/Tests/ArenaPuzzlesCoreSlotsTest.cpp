@@ -28,7 +28,7 @@ bool FArenaPuzzlesCoreSlotsTest::RunTest(const FString& Parameters)
 	Builder->Rooms.BigArenaBonuses = Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(1.f);
 	Builder->Rooms.RewardRoomCount = Builder->Rooms.BonusElevatorCount = {0, 0};
 	Builder->Rooms.Puzzles.UpgradedReward.Kinds = {{EArenaPuzzleKind::HitTarget, 1.f}};
-	Builder->Rooms.Puzzles.UpgradedReward.WaveChance = Builder->Rooms.Puzzles.UpgradedReward.BossChance = 0.f;
+	Builder->Rooms.Puzzles.UpgradedReward.WaveChance = 0.f;
 	Builder->FinishSpawning(FTransform::Identity);
 
 	const FTransform Slot = LevelSlots::Collect(AArenaPuzzlesTestSlotCore::StaticClass())[0].Transform;

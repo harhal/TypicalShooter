@@ -220,13 +220,6 @@ TArray<FEnemyWave> ALevelRoomsBuilder::MakeFollowUpWaves(const EArenaPuzzleFollo
 	{
 		return {Arena->Waves[0]};
 	}
-	const TSubclassOf<AEnemyCharacter> Boss = FollowUp == EArenaPuzzleFollowUp::Boss ? GetBossClass() : nullptr;
-	if (Boss)
-	{
-		FEnemyWave Wave;
-		Wave.Enemies.Add({Boss, 1});
-		return {Wave};
-	}
 	return {};
 }
 

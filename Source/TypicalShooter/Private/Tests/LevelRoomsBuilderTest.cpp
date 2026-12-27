@@ -196,7 +196,7 @@ bool FLevelRoomsRewardRoomTest::RunTest(const FString& Parameters)
 	Builder->Rooms.BonusElevatorCount = {0, 0};
 	Builder->Rooms.Puzzles.RewardRoom.Kinds = {{EArenaPuzzleKind::PressButton, 1.f}};
 	Builder->Rooms.Power = LevelRoomsTest::MakeFixedPower(); // every reward room behind a puzzle
-	Builder->Rooms.Puzzles.RewardRoom.WaveChance = Builder->Rooms.Puzzles.RewardRoom.BossChance = 0.f;
+	Builder->Rooms.Puzzles.RewardRoom.WaveChance = 0.f;
 	Builder->FinishSpawning(FTransform::Identity);
 	Builder->GenerateAndBuild(3);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();

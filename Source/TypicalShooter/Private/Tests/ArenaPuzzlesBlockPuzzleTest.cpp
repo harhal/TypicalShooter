@@ -39,7 +39,6 @@ namespace ArenaPuzzlesBlockPuzzleTest
 		FArenaPuzzleChances& Chances = Builder->Rooms.Puzzles.RewardRoom;
 		Chances.Kinds = {{EArenaPuzzleKind::PressAllButtons, 1.f}};
 		Chances.WaveChance = 1.f;
-		Chances.BossChance = 0.f;
 		Builder->FinishSpawning(FTransform::Identity);
 		Builder->GenerateAndBuild(Seed);
 		return Builder;

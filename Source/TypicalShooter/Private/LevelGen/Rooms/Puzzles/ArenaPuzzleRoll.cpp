@@ -45,12 +45,7 @@ namespace ArenaPuzzleRollImpl
 
 	EArenaPuzzleFollowUp PickFollowUp(const FArenaPuzzleChances& Chances, const float Roll01)
 	{
-		const float Boss = FMath::Clamp(Chances.BossChance, 0.f, 1.f);
-		if (Roll01 < Boss)
-		{
-			return EArenaPuzzleFollowUp::Boss;
-		}
-		return Roll01 < Boss + FMath::Clamp(Chances.WaveChance, 0.f, 1.f) ? EArenaPuzzleFollowUp::Wave : EArenaPuzzleFollowUp::None;
+		return Roll01 < Chances.WaveChance ? EArenaPuzzleFollowUp::Wave : EArenaPuzzleFollowUp::None;
 	}
 }
 

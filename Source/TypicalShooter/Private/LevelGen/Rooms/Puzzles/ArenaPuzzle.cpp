@@ -29,12 +29,7 @@ namespace ArenaPuzzleData
 
 	int32 FollowUpEffort(const EArenaPuzzleFollowUp FollowUp, const FArenaPuzzleEfforts& Extra)
 	{
-		switch (FollowUp)
-		{
-		case EArenaPuzzleFollowUp::Wave: return Extra.Wave;
-		case EArenaPuzzleFollowUp::Boss: return Extra.Boss;
-		default: return 0;
-		}
+		return FollowUp == EArenaPuzzleFollowUp::Wave ? Extra.Wave : 0;
 	}
 }
 

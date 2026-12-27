@@ -117,7 +117,7 @@ namespace TileStatesFlowTest
 			Rooms.BypassCount = 3;
 			Rooms.Power.BranchShare = Rooms.Power.BypassMechanismShare = Rooms.Power.EmptyShare = Rooms.Power.UnpoweredShare = 1.f;
 			Rooms.Puzzles.RewardRoom.Kinds = {{EArenaPuzzleKind::PressAllButtons, 1.f}};
-			Rooms.Puzzles.RewardRoom.WaveChance = Rooms.Puzzles.RewardRoom.BossChance = 0.f;
+			Rooms.Puzzles.RewardRoom.WaveChance = 0.f;
 			if (!Builder->GenerateAndBuild(++Seed))
 			{
 				return false;

@@ -19,7 +19,7 @@
 
 namespace LevelParamsTest
 {
-	inline FArenaPuzzleChances PuzzleChances(const float Wave, const float Boss)
+	inline FArenaPuzzleChances PuzzleChances(const float Wave)
 	{
 		using K = EArenaPuzzleKind;
 		FArenaPuzzleChances Chances;
@@ -29,15 +29,14 @@ namespace LevelParamsTest
 			{ K::PowerMechanisms, 1.5f },
 		};
 		Chances.WaveChance = Wave;
-		Chances.BossChance = Boss;
 		return Chances;
 	}
 
 	inline FArenaPuzzleRollParams Puzzles()
 	{
 		FArenaPuzzleRollParams Params;
-		Params.UpgradedReward = PuzzleChances(0.3f, 0.1f);
-		Params.RewardRoom = PuzzleChances(0.3f, 0.15f);
+		Params.UpgradedReward = PuzzleChances(0.3f);
+		Params.RewardRoom = PuzzleChances(0.3f);
 		Params.MinTriggers = 2;
 		Params.MaxTriggers = 4;
 		Params.MaxMechanisms = 3;

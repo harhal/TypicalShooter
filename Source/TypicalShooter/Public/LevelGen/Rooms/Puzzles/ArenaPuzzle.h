@@ -48,7 +48,6 @@ enum class EArenaPuzzleFollowUp : uint8
 {
 	None,
 	Wave,
-	Boss,
 };
 
 /** Progress of a live puzzle (ArenaPuzzles R5-R7). */

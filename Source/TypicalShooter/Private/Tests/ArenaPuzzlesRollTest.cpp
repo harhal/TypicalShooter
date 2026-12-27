@@ -13,12 +13,11 @@ namespace ArenaPuzzlesRollTest
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 	constexpr int32 Rolls = 2000;
 
-	FArenaPuzzleChances Only(const EArenaPuzzleKind Kind, const float Wave = 0.f, const float Boss = 0.f)
+	FArenaPuzzleChances Only(const EArenaPuzzleKind Kind, const float Wave = 0.f)
 	{
 		FArenaPuzzleChances Chances;
 		Chances.Kinds = { { EArenaPuzzleKind::PressButton, 0.f }, { Kind, 1.f } };
 		Chances.WaveChance = Wave;
-		Chances.BossChance = Boss;
 		return Chances;
 	}
 
@@ -65,10 +64,9 @@ bool FArenaPuzzlesRollTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Mechanisms: 1-3"), SortedMechanisms, TArray<int32>{ 1, 2, 3 });
 
 	FArenaPuzzleRollParams Single = Params;
-	Single.UpgradedReward = Only(EArenaPuzzleKind::HitTarget, 0.f, 1.f);
+	Single.UpgradedReward = Only(EArenaPuzzleKind::HitTarget);
 	const FArenaPuzzleSpec Target = ArenaPuzzles::Roll(Single, ELevelRewardKind::Upgraded, Random);
 	TestEqual(TEXT("Single kind: one trigger"), Target.TriggerCount, 1);
-	TestEqual(TEXT("Boss at boss chance 1"), Target.FollowUp, EArenaPuzzleFollowUp::Boss);
 
 	FArenaPuzzleRollParams Empty = Params;
 	Empty.UpgradedReward.Kinds.Reset();

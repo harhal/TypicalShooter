@@ -32,9 +32,6 @@ struct TYPICALSHOOTER_API FArenaPuzzleChances
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 0, ClampMax = 1))
 	float WaveChance = 0.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 0, ClampMax = 1))
-	float BossChance = 0.f;
 };
 
 USTRUCT(BlueprintType)
@@ -73,7 +70,7 @@ namespace ArenaPuzzles
 {
 	/**
 	 * Kind by weight from Params.GetChances(Reward); trigger count 1 / MinTriggers-MaxTriggers / MinMechanisms-MaxMechanisms;
-	 * time limit for timed kinds; follow-up: boss with BossChance, else wave with WaveChance.
+	 * time limit for timed kinds; follow-up: a wave with WaveChance.
 	 * Always draws the same numbers of values from the stream.
 	 */
 	TYPICALSHOOTER_API FArenaPuzzleSpec Roll(const FArenaPuzzleRollParams& Params, ELevelRewardKind Reward, FRandomStream& Random);

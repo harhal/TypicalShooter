@@ -70,7 +70,6 @@ bool FArenaPuzzlesEffortTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Only one found a slot: nothing more"), Effort(P::DestroyAllObjects, 1), 1);
 	TestEqual(TEXT("Timed: +1"), Effort(P::PressAllButtonsTimed, 3), 3);
 	TestEqual(TEXT("A wave: +1"), Effort(P::HitTarget, 1, F::Wave), 2);
-	TestEqual(TEXT("A boss: +2"), Effort(P::PressAllButtonsTimed, 3, F::Boss), 5);
 	TestEqual(TEXT("Mechanisms: the hardest one"), Effort(P::PowerMechanisms, 2, F::None, 3), 4);
 	return true;
 }
