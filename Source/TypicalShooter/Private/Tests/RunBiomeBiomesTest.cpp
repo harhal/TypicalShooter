@@ -34,15 +34,16 @@ namespace RunBiomeBiomesTest
 		CheckNoErrors(Test, What + TEXT(" theme"), LevelTileValidation::CheckTheme(*Theme));
 	}
 
-	/** A level biome needs every kind of room; the finale's only its lift and a big arena (RunBiomes R10). */
+	/** A level biome needs every kind of room; the finale's only its lift and the boss arena (RunBiomes R10, BossArena R17). */
 	void CheckRooms(FAutomationTestBase& Test, const ULevelBiome& Biome, const bool bFinale)
 	{
 		const FString What = Biome.GetName();
 		const FLevelBiomeRooms& Rooms = Biome.Rooms;
 		Test.TestNotNull(What + TEXT(": elevator"), Rooms.ElevatorStyle.Get());
-		Test.TestTrue(What + TEXT(": a big arena"), Rooms.BigArenaStyles.ContainsByPredicate([](const FLevelArenaStyleEntry& Entry) { return Entry.Style && Entry.Weight > 0.f; }));
+		Test.TestNotNull(What + TEXT(": boss arena"), Rooms.BossArenaStyle.Get());
 		if (!bFinale)
 		{
+			Test.TestTrue(What + TEXT(": a big arena"), Rooms.BigArenaStyles.ContainsByPredicate([](const FLevelArenaStyleEntry& Entry) { return Entry.Style && Entry.Weight > 0.f; }));
 			Test.TestNotNull(What + TEXT(": corridor"), Rooms.CorridorStyle.Get());
 			Test.TestNotNull(What + TEXT(": shop"), Rooms.ShopStyle.Get());
 			Test.TestNotNull(What + TEXT(": reward room"), Rooms.RewardRoomStyle.Get());

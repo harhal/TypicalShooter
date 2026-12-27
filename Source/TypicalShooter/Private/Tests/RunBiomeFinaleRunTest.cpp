@@ -69,6 +69,7 @@ bool FRunBiomeFinaleRunTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	TestTrue(TEXT("In the biome's boss arena style"), Arena->Style && Arena->Style == Run.Finale->Rooms.BossArenaStyle);
 	TestTrue(TEXT("Its fight: the finale boss alone"), IsBossFight(*Arena));
 	TestEqual(TEXT("No run completed before the boss"), Completed, 0);
 

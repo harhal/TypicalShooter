@@ -46,7 +46,7 @@ void ALevelRoomsBuilder::ApplyArenaStyle(ALevelArena& Arena, const int32 Block, 
 	// Null for a corridor hosting a puzzle: no fight there (BiomeSettings R6b).
 	const ULevelArenaStyle* ArenaStyle = GetArenaStyle(Block);
 	Arena.Style = ArenaStyle;
-	if ((Rooms.bFinale || Layout.Blocks[Block].Kind == ELevelRoomKind::BossArena) && GetBossClass())
+	if (Layout.Blocks[Block].Kind == ELevelRoomKind::BossArena && GetBossClass())
 	{
 		Arena.Waves = MakeBossWaves();
 		return;

@@ -19,7 +19,12 @@ namespace LevelRoomGeneratorImpl
 		FRandomStream Random(Seed);
 		if (Params.bFinale)
 		{
-			return LevelRooms::BuildFinalePlan(Layout, Params, Random);
+			if (!LevelRooms::BuildFinalePlan(Layout, Params, Random))
+			{
+				return false;
+			}
+			LevelRooms::RaiseTallRooms(Layout);
+			return true;
 		}
 		if (!LevelRooms::BuildPlan(Layout, Params, Random))
 		{

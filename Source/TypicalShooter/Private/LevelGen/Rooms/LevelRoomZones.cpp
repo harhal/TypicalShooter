@@ -300,13 +300,22 @@ namespace LevelRooms
 		{
 			return false;
 		}
-		const int32 Arena = AttachBlock(Layout, Layout.Entrance, ELevelRoomKind::BigArena, Params.BigArenaSize.Min, Params.BigArenaSize.Roll(Random),
-			0, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random, Params.EntranceFace);
+		// A raised arena on the lowest layer: over the shaft's top one there is no room for its height.
+		const int32 OnlyLayer = Params.BossArenaHeight != ELevelRoomHeight::OneLayer ? 0 : INDEX_NONE;
+		const int32 Arena = AttachBlock(Layout, Layout.Entrance, ELevelRoomKind::BossArena, Params.BossArenaSize.Min, Params.BossArenaSize.Roll(Random),
+			0, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random, Params.EntranceFace, OnlyLayer);
 		if (Arena == INDEX_NONE)
 		{
 			return false;
 		}
-		Layout.BigArenas.Add(Arena);
+		Layout.BossArena = Arena;
+		Layout.Blocks[Arena].Height = Params.BossArenaHeight;
+		if (Params.BossArenaHeight == ELevelRoomHeight::TwoLayer)
+		{
+			// One layer where the second does not fit.
+			FRandomStream Raise = LevelRoomZonesImpl::MakeRaiseStream(Layout, Layout.Blocks[Arena].Zone);
+			RaiseArena(Layout, Arena, Params.TwoLayer, Raise);
+		}
 		Layout.MainRoute = {Layout.Entrance, Arena};
 		return true;
 	}
