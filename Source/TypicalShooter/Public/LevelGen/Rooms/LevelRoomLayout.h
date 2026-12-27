@@ -25,6 +25,8 @@ enum class ELevelRoomKind : uint8
 	BonusElevator,
 	/** A dead end off a corridor where junk buys goods (LevelStructures R8); one per level. */
 	Shop,
+	/** The dead end the main route leads to: the boss fight (BossArena R1, R2); one per level. */
+	BossArena,
 };
 
 /** How a door behaves (R7). */
@@ -99,7 +101,7 @@ struct TYPICALSHOOTER_API FLevelBlock
 	bool IsCorridor() const { return Kind == ELevelRoomKind::Corridor; }
 	/** Two layers high (LevelStructures R11). */
 	bool IsTall() const { return !Air.IsEmpty(); }
-	bool IsArena() const { return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena; }
+	bool IsArena() const { return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena || Kind == ELevelRoomKind::BossArena; }
 	/** An elevator shaft: a column of cells over every layer, the door on one of them (LevelGenerationRules A1, A3a). */
 	bool IsShaft() const { return Kind == ELevelRoomKind::Entrance || Kind == ELevelRoomKind::MainExit || Kind == ELevelRoomKind::BonusElevator; }
 	/** A one door room attached to its arena (may touch a room). */
@@ -228,7 +230,9 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	TArray<FLevelDoor> Doors;
 	int32 Entrance = INDEX_NONE;
 	int32 MainExit = INDEX_NONE;
-	/** Big arenas from the entrance to the main exit. */
+	/** The arena at the end of the main route (BossArena R1). */
+	int32 BossArena = INDEX_NONE;
+	/** Big arenas from the entrance to the boss arena. */
 	TArray<int32> BigArenas;
 	/** Blocks of the main route in walking order (LevelRooms::FindMainRoute). */
 	TArray<int32> MainRoute;

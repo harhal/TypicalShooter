@@ -191,12 +191,12 @@ bool FLevelRoomsRewardRoomTest::RunTest(const FString& Parameters)
 	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 	Builder->Biome = Biome;
 	Builder->bGenerateOnBeginPlay = false;
-	Builder->Rooms.BigArenaBonuses = FLevelArenaBonusChances(0.f);
-	Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f);
+	Builder->Rooms.BigArenaBonuses = Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(0.f);
 	Builder->Rooms.RewardRoomCount = {8, 8};
 	Builder->Rooms.SideRewardRoomShare = 0.f; // reward rooms at arenas first
 	Builder->Rooms.BonusElevatorCount = {0, 0};
 	Builder->Rooms.Puzzles.RewardRoom.Kinds = {{EArenaPuzzleKind::PressButton, 1.f}};
+	Builder->Rooms.Power = LevelRoomsTest::MakeFixedPower(); // every reward room behind a puzzle
 	Builder->Rooms.Puzzles.RewardRoom.WaveChance = Builder->Rooms.Puzzles.RewardRoom.BossChance = 0.f;
 	Builder->FinishSpawning(FTransform::Identity);
 	Builder->GenerateAndBuild(3);
@@ -238,7 +238,7 @@ bool FLevelRoomsRewardRoomTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Clearing alone leaves the reward room wall shut"), RewardRoomWall->GetStates()->IsPowered());
 	const int32 PuzzleIndex = Layout.Puzzles.IndexOfByPredicate([&](const FLevelArenaPuzzle& Puzzle)
 	{
-		return Layout.Rewards.IsValidIndex(Puzzle.Reward) && Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::RewardRoom && Puzzle.Block == ArenaBlock;
+		return Layout.Rewards.IsValidIndex(Puzzle.Reward) && Layout.GetBlockAt(Layout.Rewards[Puzzle.Reward].Cell) == RewardRoom;
 	});
 	if (TestTrue(TEXT("The reward room has a puzzle"), Builder->GetPuzzles().IsValidIndex(PuzzleIndex) && IsValid(Builder->GetPuzzles()[PuzzleIndex])))
 	{
@@ -396,7 +396,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Still this level while it rides"), Builder->GetLevelNumber(), 0);
 	Fixture.Tick(Cab->GetRideDuration() + 0.1f);
 	TestEqual(TEXT("The elevator leads on"), Builder->GetLevelNumber(), 1);
-	TestEqual(TEXT("Seed of exit 1"), Builder->GetLayout().Seed, LevelSeeds::MakeLevelSeed(5, 1, 1));
+	TestTrue(TEXT("Seed of exit 1, or the next one whose plan fits"), FMath::IsWithin(Builder->GetLayout().Seed - LevelSeeds::MakeLevelSeed(5, 1, 1), 0, ULevelGenSettings::Get().MaxAttempts));
 	return true;
 }
 

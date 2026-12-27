@@ -42,14 +42,14 @@ namespace LevelRoomsRewardsTest
 		return Puzzle ? ArenaPuzzles::GetEffort(Puzzle->Spec, Extra) + (Reward.Kind == ELevelRewardKind::Elevator ? Extra.Boss : 0) : -1;
 	}
 
-	/** One base reward inside every arena, upgraded rewards on other arena cells. */
+	/** One base reward inside every arena but the boss's (BossArena R2), upgraded rewards on other arena cells. */
 	void CheckArenaRewards(FAutomationTestBase& Test, const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FCounts& Counts)
 	{
 		const int32 Seed = Layout.Seed;
 		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
 		{
 			const FLevelBlock& Arena = Layout.Blocks[Id];
-			if (!Arena.IsArena())
+			if (!Arena.IsArena() || Id == Layout.BossArena)
 			{
 				continue;
 			}
@@ -179,8 +179,8 @@ bool FLevelRoomsArenaRewardsTest::RunTest(const FString& Parameters)
 	FLevelRoomLayout Layout;
 	if (TestTrue(TEXT("Plan with every bonus fits"), LevelRoomsTest::BuildWithDoors(1, Always, Layout) || LevelRoomsTest::BuildWithDoors(2, Always, Layout)))
 	{
-		const int32 Arenas = Layout.Blocks.FilterByPredicate([](const FLevelBlock& Block) { return Block.IsArena(); }).Num();
-		TestEqual(TEXT("Chance 1: every arena has an upgraded reward"),
+		const int32 Arenas = Layout.Blocks.FilterByPredicate([](const FLevelBlock& Block) { return Block.IsArena() && Block.Kind != ELevelRoomKind::BossArena; }).Num();
+		TestEqual(TEXT("Chance 1: every arena but the boss's has an upgraded reward"),
 			Layout.Rewards.FilterByPredicate([](const FLevelRewardSpot& Spot) { return Spot.Kind == ELevelRewardKind::Upgraded; }).Num(), Arenas);
 		TestTrue(TEXT("Chance 1: reward rooms and elevators"), LevelRoomsTest::CountKind(Layout, ELevelRoomKind::RewardRoom) > 0 && !Layout.BonusElevators.IsEmpty());
 	}

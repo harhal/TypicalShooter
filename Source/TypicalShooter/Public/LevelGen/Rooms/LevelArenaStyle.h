@@ -33,7 +33,7 @@ public:
 	/** The spawn point tiles an arena of Kind wants (a style serves big and small arenas). */
 	int32 GetSpawnTileCount(const ELevelRoomKind Kind) const
 	{
-		return Kind == ELevelRoomKind::BigArena ? BigArenaSpawnTiles : SmallArenaSpawnTiles;
+		return Kind == ELevelRoomKind::SmallArena ? SmallArenaSpawnTiles : BigArenaSpawnTiles;
 	}
 
 	/** Looks of the destructible trigger by weight (PuzzleSlots R11); none = the PuzzleDestructible tile's own look. */

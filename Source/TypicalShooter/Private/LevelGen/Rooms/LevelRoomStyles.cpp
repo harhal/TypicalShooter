@@ -44,7 +44,9 @@ const TArray<FLevelArenaStyleEntry>* LevelRoomStyles::GetArenaEntries(const FLev
 {
 	switch (Kind)
 	{
-	case ELevelRoomKind::BigArena: return &Rooms.BigArenaStyles;
+	case ELevelRoomKind::BigArena:
+	case ELevelRoomKind::BossArena:
+		return &Rooms.BigArenaStyles;
 	case ELevelRoomKind::SmallArena: return &Rooms.SmallArenaStyles;
 	default: return nullptr;
 	}

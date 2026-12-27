@@ -76,6 +76,7 @@ bool FRunRoomStylesPickTest::RunTest(const FString& Parameters)
 			Seen.Add(Style);
 			switch (Layout.Blocks[Block].Kind)
 			{
+			case ELevelRoomKind::BossArena:
 			case ELevelRoomKind::BigArena: TestTrue(TEXT("A big arena's style"), Big.Has(Style)); break;
 			case ELevelRoomKind::SmallArena: TestTrue(TEXT("A small arena's style"), Small.Has(Style)); break;
 			case ELevelRoomKind::Shop: TestTrue(TEXT("The shop style"), Style == Rooms.ShopStyle); break;

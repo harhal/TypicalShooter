@@ -25,7 +25,7 @@ bool FRunRoomStylesBuiltTest::RunTest(const FString& Parameters)
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 
 	TMap<ELevelRoomKind, UClass*> Expected = {{ELevelRoomKind::BigArena, ALevelTileTestPieceC::StaticClass()},
-		{ELevelRoomKind::SmallArena, ALevelTileTestPieceC::StaticClass()}, {ELevelRoomKind::Shop, ALevelTileTestPieceD::StaticClass()},
+		{ELevelRoomKind::BossArena, ALevelTileTestPieceC::StaticClass()}, {ELevelRoomKind::SmallArena, ALevelTileTestPieceC::StaticClass()}, {ELevelRoomKind::Shop, ALevelTileTestPieceD::StaticClass()},
 		{ELevelRoomKind::RewardRoom, ALevelTileTestPieceE::StaticClass()}, {ELevelRoomKind::Entrance, ALevelTileTestPieceF::StaticClass()},
 		{ELevelRoomKind::MainExit, ALevelTileTestPieceF::StaticClass()}, {ELevelRoomKind::BonusElevator, ALevelTileTestPieceF::StaticClass()}};
 	// Floors stand on their cell's centre (the elevators' shafts are their own pieces: only their floor cells count).

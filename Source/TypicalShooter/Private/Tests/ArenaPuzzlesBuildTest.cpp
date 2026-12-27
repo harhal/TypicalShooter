@@ -36,6 +36,7 @@ namespace ArenaPuzzlesBuildTest
 		Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(1.f);
 		Builder->Rooms.RewardRoomCount = {0, 0};
 		Builder->Rooms.BonusElevatorCount = {0, 0};
+		Builder->Rooms.BypassCount = 0; // the upgraded rewards' puzzles alone
 		FArenaPuzzleChances& Chances = Builder->Rooms.Puzzles.UpgradedReward;
 		Chances.Kinds = {{EArenaPuzzleKind::PressAllButtons, 1.f}};
 		Chances.WaveChance = Chances.BossChance = 0.f;

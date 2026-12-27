@@ -167,7 +167,8 @@ namespace LevelRooms
 		const int32 BlockCount = Layout.Blocks.Num();
 		for (int32 Arena = 0; Arena < BlockCount; ++Arena)
 		{
-			if (Layout.Blocks[Arena].IsArena() && !Layout.Blocks[Arena].Cells.IsEmpty())
+			// Nothing of the kind at the boss arena (BossArena R2).
+			if (Layout.Blocks[Arena].IsArena() && Arena != Layout.BossArena && !Layout.Blocks[Arena].Cells.IsEmpty())
 			{
 				Arenas.Add(Arena);
 				LevelRoomRewardsImpl::PlaceForArena(Layout, Params, Arena, Random);

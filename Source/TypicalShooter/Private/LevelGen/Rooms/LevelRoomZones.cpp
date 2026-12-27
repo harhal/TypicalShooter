@@ -151,6 +151,42 @@ namespace LevelRoomZonesImpl
 		return LootRandom::PickWeightedIndex(Random, Weights);
 	}
 
+	/** The big arena ending the zone; INDEX_NONE if it does not fit. */
+	int32 PlaceBigArena(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, FRandomStream& Random)
+	{
+		// Its own stream: the style pick does not shift the rest of the plan's rolls (LevelGenerationRules A5).
+		FRandomStream Raise(HashCombine(GetTypeHash(Layout.Seed), LevelSeeds::Salt(Zone, ELevelSeedStream::LevelRoomTwoLayer)));
+		// The arena's style entry first: its height decides how the arena is placed (BiomeSettings R10a).
+		const int32 Entry = PickHeightOption(Params.BigArenaHeights, Raise);
+		const ELevelRoomHeight Height = Entry != INDEX_NONE ? Params.BigArenaHeights[Entry].Height : ELevelRoomHeight::OneLayer;
+		// A raised arena first where it fits as high as its style asks; else a one layer one.
+		int32 Arena = Height != ELevelRoomHeight::OneLayer ? PlaceRaisedArena(Layout, Params, Zone, Height, Random, Raise) : INDEX_NONE;
+		if (Arena == INDEX_NONE)
+		{
+			Arena = PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::BigArena, Params.BigArenaSize, ELevelDoorState::Arena, Random);
+		}
+		if (Arena != INDEX_NONE)
+		{
+			Layout.BigArenas.Add(Arena);
+			Layout.Blocks[Arena].StyleEntry = Entry;
+			Layout.Blocks[Arena].Height = Height;
+		}
+		return Arena;
+	}
+
+	/** The last zone's end (BossArena R1, R4): the boss arena at its farthest corridor, then the main exit; false if one does not fit. */
+	bool PlaceLevelEnd(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+	{
+		const int32 Zone = Params.ArenaCount;
+		Layout.BossArena = PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::BossArena, Params.BigArenaSize, ELevelDoorState::Arena, Random);
+		if (Layout.BossArena == INDEX_NONE)
+		{
+			return false;
+		}
+		Layout.MainExit = PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::MainExit, {1, 1}, ELevelDoorState::Unlocked, Random);
+		return Layout.MainExit != INDEX_NONE;
+	}
+
 	void PlaceSmallArenas(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
 	{
 		for (int32 Index = 0; Index < Params.SmallArenaCount; ++Index)
@@ -210,33 +246,20 @@ namespace LevelRooms
 			{
 				return false;
 			}
-			const bool bLast = Zone == Params.ArenaCount;
-			// Its own stream: the style pick does not shift the rest of the plan's rolls (LevelGenerationRules A5).
-			FRandomStream Raise(HashCombine(GetTypeHash(Layout.Seed), LevelSeeds::Salt(Zone, ELevelSeedStream::LevelRoomTwoLayer)));
-			// The arena's style entry first: its height decides how the arena is placed (BiomeSettings R10a).
-			const int32 Entry = bLast ? INDEX_NONE : PickHeightOption(Params.BigArenaHeights, Raise);
-			const ELevelRoomHeight Height = Entry != INDEX_NONE ? Params.BigArenaHeights[Entry].Height : ELevelRoomHeight::OneLayer;
-			// A raised arena first where it fits as high as its style asks; else a one layer one.
-			const int32 Raised = Height != ELevelRoomHeight::OneLayer ? PlaceRaisedArena(Layout, Params, Zone, Height, Random, Raise) : INDEX_NONE;
-			const int32 Next = Raised != INDEX_NONE ? Raised : bLast
-				? PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::MainExit, {1, 1}, ELevelDoorState::Unlocked, Random)
-				: PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::BigArena, Params.BigArenaSize, ELevelDoorState::Arena, Random);
-			if (Next == INDEX_NONE)
+			if (Zone == Params.ArenaCount)
+			{
+				break;
+			}
+			Root = PlaceBigArena(Layout, Params, Zone, Random);
+			if (Root == INDEX_NONE)
 			{
 				return false;
 			}
-			if (bLast)
-			{
-				Layout.MainExit = Next;
-			}
-			else
-			{
-				Layout.BigArenas.Add(Next);
-				Layout.Blocks[Next].StyleEntry = Entry;
-				Layout.Blocks[Next].Height = Height;
-			}
-			Root = Next;
 			RootDoor = ELevelDoorState::Arena;
+		}
+		if (!PlaceLevelEnd(Layout, Params, Random))
+		{
+			return false;
 		}
 		PlaceSmallArenas(Layout, Params, Random);
 		PruneDeadEndCorridors(Layout);

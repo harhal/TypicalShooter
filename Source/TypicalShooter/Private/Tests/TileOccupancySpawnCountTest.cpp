@@ -109,7 +109,7 @@ bool FTileOccupancySpawnCountTest::RunTest(const FString& Parameters)
 				continue;
 			}
 			const int32 CoreSpawns = LevelRoomCores::CountCells(Builder->GetCorePlacements(), Block, ELevelTileCellRole::SpawnPoint);
-			const int32 Wanted = FMath::Max(0, (Layout.Blocks[Block].Kind == ELevelRoomKind::BigArena ? Big : Small) - CoreSpawns);
+			const int32 Wanted = FMath::Max(0, (Layout.Blocks[Block].Kind == ELevelRoomKind::SmallArena ? Small : Big) - CoreSpawns);
 			const int32 Open = CountOpenCells(*Builder, Block);
 			const int32 Got = Builder->GetSpawnTileCells().FilterByPredicate([&](const FLevelCell& Cell) { return Layout.GetBlockAt(Cell) == Block; }).Num();
 			TestEqual(FString::Printf(TEXT("Seed %d block %d: the style's count, as far as cells are open"), Seed, Block), Got, FMath::Min(Wanted, Open));

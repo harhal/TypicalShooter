@@ -33,7 +33,7 @@ namespace TileStatesGenRouteTest
 			return;
 		}
 		Test.TestEqual(What + TEXT("from the entrance"), Route[0], Layout.Entrance);
-		Test.TestEqual(What + TEXT("to the main exit"), Route.Last(), Layout.MainExit);
+		Test.TestEqual(What + TEXT("to the boss arena (BossArena R3)"), Route.Last(), Layout.BossArena);
 		const TArray<int32> Arenas = Route.FilterByPredicate([&Layout](const int32 Block) { return Layout.BigArenas.Contains(Block); });
 		Test.TestEqual(What + TEXT("through every big arena in order"), Arenas, Layout.BigArenas);
 		for (int32 Index = 1; Index < Route.Num(); ++Index)

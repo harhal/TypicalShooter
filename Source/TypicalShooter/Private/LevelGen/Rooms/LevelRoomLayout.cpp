@@ -102,6 +102,7 @@ void FLevelRoomLayout::RemoveBlocks(const TArray<int32>& BlockIds)
 	Blocks = MoveTemp(Kept);
 	Entrance = Remap(Entrance);
 	MainExit = Remap(MainExit);
+	BossArena = Remap(BossArena);
 	for (int32& Arena : BigArenas)
 	{
 		Arena = Remap(Arena);
@@ -251,7 +252,7 @@ namespace LevelRoomLayoutImpl
 		auto IsFree = [&Layout](const FLevelCell& Cell) { return Layout.IsFree(Cell); };
 		return Kind == ELevelRoomKind::Corridor
 			? LevelRoomShapes::GrowCorridor(Seed, TargetSize, IsFree, Random, Layout.CorridorStraightChance, FirstDir)
-			: LevelRoomShapes::GrowRoom(Seed, TargetSize, Kind == ELevelRoomKind::BigArena, IsFree, Random);
+			: LevelRoomShapes::GrowRoom(Seed, TargetSize, Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::BossArena, IsFree, Random);
 	}
 }
 

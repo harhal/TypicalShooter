@@ -310,7 +310,7 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 	for (int32 Index = 0; Index < ArenaKinds.Num(); ++Index)
 	{
 		const ALevelArena* Arena = Builder->GetArenas()[Index];
-		const bool bBig = ArenaKinds[Index] == ELevelRoomKind::BigArena;
+		const bool bBig = ArenaKinds[Index] != ELevelRoomKind::SmallArena;
 		TestTrue(TEXT("The style of its kind"), Arena->Style == (bBig ? Big : Small));
 		if (!TestEqual(TEXT("Waves rolled from the style"), Arena->Waves.Num(), bBig ? 1 : 3) || !Arena->Style)
 		{

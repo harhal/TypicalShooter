@@ -13,7 +13,7 @@ struct TYPICALSHOOTER_API FLevelPowerParams
 {
 	GENERATED_BODY()
 
-	/** Share of the main route's plain doors held open by a mechanism with its element inside, behind the door (R30a). */
+	/** Share of the main route's plain doors held open by a mechanism with its element inside, behind the door (R30a), but in the last zone (BossArena R3). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
 	float MainRouteShare = 0.f;
 
@@ -202,7 +202,7 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(BlueprintReadOnly, Category = "Shape")
 	int32 EntranceFace = INDEX_NONE;
 
-	/** Big arenas on the way to the main exit; the level is split into ArenaCount + 1 zones between them. */
+	/** Big arenas on the way to the boss arena; the level is split into ArenaCount + 1 zones between them. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0))
 	int32 ArenaCount = 0;
 

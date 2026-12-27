@@ -162,12 +162,19 @@ namespace LevelRoomPowerImpl
 		return bPlain && !LevelCells::IsVertical(Door.Dir) && !Door.Joins(Layout.Entrance) && !Door.Joins(Layout.MainExit);
 	}
 
+	/** The players come back from the boss arena to the main exit with the key card (BossArena R3): the doors of its zone never shut. */
+	bool IsWayBack(const FLevelRoomLayout& Layout, const FLevelDoor& Door)
+	{
+		const int32 LastZone = Layout.Blocks[Layout.BossArena].Zone;
+		return Layout.Blocks[Door.BlockA].Zone == LastZone && Layout.Blocks[Door.BlockB].Zone == LastZone;
+	}
+
 	void PowerMainRoute(FLevelRoomLayout& Layout, const float Share, FRandomStream& Random)
 	{
 		for (int32 Index = 1; Index < Layout.MainRoute.Num(); ++Index)
 		{
 			const int32 Door = Layout.FindDoor(Layout.MainRoute[Index - 1], Layout.MainRoute[Index]);
-			if (IsPlainDoor(Layout, Layout.Doors[Door]) && Random.FRand() < Share)
+			if (IsPlainDoor(Layout, Layout.Doors[Door]) && !IsWayBack(Layout, Layout.Doors[Door]) && Random.FRand() < Share)
 			{
 				// Behind the door: taking the element shuts only the way back (TileStates R30a).
 				Layout.Doors[Door].State = ELevelDoorState::Unlocked;
