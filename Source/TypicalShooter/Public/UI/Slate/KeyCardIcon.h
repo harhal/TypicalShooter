@@ -19,4 +19,9 @@ public:
 	void Construct(const FArguments& InArgs);
 
 	virtual void SetHasKeyCard(bool bHasKeyCard) override;
+	bool IsShown() const;
+
+private:
+	/** Hidden without the card; not this widget itself, whose visibility is its UMG wrapper's. */
+	TSharedPtr<SWidget> Content;
 };

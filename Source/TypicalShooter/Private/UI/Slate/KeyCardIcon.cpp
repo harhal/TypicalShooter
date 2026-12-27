@@ -8,7 +8,7 @@ void SKeyCardIcon::Construct(const FArguments& InArgs)
 {
 	ChildSlot
 	[
-		SNew(SBorder)
+		SAssignNew(Content, SBorder)
 		.BorderImage(InArgs._PanelBrush ? InArgs._PanelBrush : FStyleDefaults::GetNoBrush())
 		.Padding(HudStyle::FramePadding())
 		[
@@ -20,5 +20,10 @@ void SKeyCardIcon::Construct(const FArguments& InArgs)
 
 void SKeyCardIcon::SetHasKeyCard(const bool bHasKeyCard)
 {
-	SetVisibility(bHasKeyCard ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
+	Content->SetVisibility(bHasKeyCard ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
+}
+
+bool SKeyCardIcon::IsShown() const
+{
+	return GetVisibility().IsVisible() && Content->GetVisibility().IsVisible();
 }

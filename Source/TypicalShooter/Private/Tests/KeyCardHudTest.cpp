@@ -56,10 +56,14 @@ bool FKeyCardHudFollowsCardTest::RunTest(const FString& Parameters)
 	Presenter->SetModel(nullptr);
 	TestFalse(TEXT("Without a model: nothing"), View->Shown.Last());
 
+	// The UMG wrapper writes its own visibility into the Slate widget it holds: the icon hides what is inside.
 	const TSharedRef<SKeyCardIcon> Icon = SNew(SKeyCardIcon);
-	TestFalse(TEXT("The icon takes no room without the card"), Icon->GetVisibility().IsVisible());
+	Icon->SetVisibility(EVisibility::SelfHitTestInvisible);
+	TestFalse(TEXT("The icon takes no room without the card"), Icon->IsShown());
 	Icon->SetHasKeyCard(true);
-	TestTrue(TEXT("With it, it is seen"), Icon->GetVisibility().IsVisible());
+	TestTrue(TEXT("With it, it is seen"), Icon->IsShown());
+	Icon->SetVisibility(EVisibility::Collapsed);
+	TestFalse(TEXT("Not while a screen hides the HUD"), Icon->IsShown());
 	return true;
 }
 
