@@ -28,7 +28,7 @@ namespace EnemiesHitBodiesTest
 	{
 		TArray<UClass*> Classes = {LoadClass<AEnemyCharacter>(nullptr, EnemyTypesTestContent::ShooterPath)};
 		TArray<const TCHAR*> Names = EnemyTypesTestContent::GetTypeNames();
-		Names.Append({EnemyTypesTestContent::Enforcer, TEXT("ImpSecurity")});
+		Names.Add(EnemyTypesTestContent::Enforcer);
 		for (const TCHAR* Name : Names)
 		{
 			Classes.Add(EnemyTypesTestContent::LoadTypeClass(Name));

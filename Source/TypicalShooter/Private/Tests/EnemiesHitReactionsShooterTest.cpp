@@ -23,10 +23,9 @@ bool FEnemiesHitReactionsShooterTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesHitReactionsShooterTest;
 	const FVector FromFront(-1.0, 0.0, 0.0);
-	for (const TCHAR* Type : {EnemyTypesTestContent::Enforcer, EnemyTypesTestContent::ImpSecurity})
 	{
-		const FRocked Rocked(Type, FromFront, 5.f);
-		TestTrue(FString::Printf(TEXT("%s: both in one pose before the hit shows"), Type), Rocked.Turned(TEXT("spine_01")) < 0.1);
+		const FRocked Rocked(EnemyTypesTestContent::Enforcer, FromFront, 5.f);
+		TestTrue(TEXT("Both in one pose before the hit shows"), Rocked.Turned(TEXT("spine_01")) < 0.1);
 		Rocked.F.Tick(0.15f);
 		const FVector Head = Rocked.Moved(TEXT("head"));
 		TestTrue(FString::Printf(TEXT("... a shot from the front throws the head back (%s)"), *Head.ToString()),

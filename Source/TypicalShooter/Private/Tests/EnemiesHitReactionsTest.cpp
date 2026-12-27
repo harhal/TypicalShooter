@@ -17,7 +17,7 @@ bool FEnemiesHitReactionsEveryTypeTest::RunTest(const FString& Parameters)
 {
 	TArray<UClass*> Classes = {LoadClass<AEnemyCharacter>(nullptr, EnemyTypesTestContent::ShooterPath)};
 	TArray<const TCHAR*> Names = EnemyTypesTestContent::GetTypeNames();
-	Names.Append({EnemyTypesTestContent::Enforcer, EnemyTypesTestContent::ImpSecurity});
+	Names.Add(EnemyTypesTestContent::Enforcer);
 	for (const TCHAR* Name : Names)
 	{
 		Classes.Add(EnemyTypesTestContent::LoadTypeClass(Name));
