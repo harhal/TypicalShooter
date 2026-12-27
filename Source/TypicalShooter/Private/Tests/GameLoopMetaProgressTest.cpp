@@ -55,4 +55,27 @@ bool FGameLoopMetaProgressSaveLoadTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopMetaProgressStoryTest, "TypicalShooter.GameLoop.MetaProgress.StoryEvents",
+	GameLoopMetaProgressTest::Flags)
+bool FGameLoopMetaProgressStoryTest::RunTest(const FString& Parameters)
+{
+	using namespace GameLoopMetaProgressTest;
+	const FGameplayTag First = FGameplayTag::RequestGameplayTag(TEXT("Story.Chapter1.Completed"));
+	const FGameplayTag Second = FGameplayTag::RequestGameplayTag(TEXT("Story.Chapter2.Completed"));
+	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
+	UMetaProgressSubsystem* Writer = MakeLoaded();
+	TestTrue(TEXT("Nothing happened yet"), Writer->GetStoryEvents().IsEmpty());
+	int32 Broadcasts = 0;
+	Writer->GetChangedDelegate().AddLambda([&Broadcasts] { ++Broadcasts; });
+	Writer->AddStoryEvent(First);
+	Writer->AddStoryEvent(First);
+	Writer->AddStoryEvent(FGameplayTag());
+	TestEqual(TEXT("An event happens once"), Broadcasts, 1);
+
+	const FGameplayTagContainer Saved = MakeLoaded()->GetStoryEvents();
+	TestTrue(TEXT("A new load reads it"), Saved.HasTagExact(First) && !Saved.HasTagExact(Second) && Saved.Num() == 1);
+	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
+	return true;
+}
+
 #endif

@@ -38,6 +38,26 @@ void UMetaProgressSubsystem::AddMetaCurrency(const int32 Amount)
 	ChangedDelegate.Broadcast();
 }
 
+FGameplayTagContainer UMetaProgressSubsystem::GetStoryEvents() const
+{
+	return Progress ? Progress->StoryEvents : FGameplayTagContainer();
+}
+
+void UMetaProgressSubsystem::AddStoryEvent(const FGameplayTag Event)
+{
+	if (!Event.IsValid() || GetStoryEvents().HasTagExact(Event))
+	{
+		return;
+	}
+	if (!Progress)
+	{
+		Progress = NewObject<UMetaProgressSaveGame>(this);
+	}
+	Progress->StoryEvents.AddTag(Event);
+	Save();
+	ChangedDelegate.Broadcast();
+}
+
 UMetaProgressSubsystem* UMetaProgressSubsystem::Get(const UObject* WorldContext)
 {
 	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;

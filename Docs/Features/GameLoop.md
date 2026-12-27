@@ -111,7 +111,8 @@
 ## Как устроено
 - **Мета-прогресс** (`Meta/`): `UMetaProgressSaveGame` (мета-валюта) в слоте `MetaProgress` (пользователь 0, локально у
   каждого игрока). `UMetaProgressSubsystem` (подсистема экземпляра игры) загружает слот при запуске; `AddMetaCurrency`
-  (не ниже 0) сразу сохраняет и шлёт `GetChangedDelegate()`; `Get(WorldContext)` — подсистема текущей игры.
+  (не ниже 0) сразу сохраняет и шлёт `GetChangedDelegate()`; `AddStoryEvent` так же записывает сюжетное событие
+  ([ChapterEnding](ChapterEnding.md) R4; теги — `Config/DefaultGameplayTags.ini`), повтор ничего не меняет; `Get(WorldContext)` — подсистема текущей игры.
 - **Старт забега** (`GameLoop/RunTravel.h`; имя параметра и вид URL — `RunSeedOption` / `RunURLFormat` в Project Settings → Game → Game Loop): сид едет в URL перехода (`Lvl_Rooms?RunSeed=N`, `MakeRunURL` / `ParseRunSeed`).
   `ALevelRoomsBuilder::GetStartRunSeed`: свой `Seed`, иначе `RunSeed` из `OptionsString` режима игры, иначе случайный.
   Биом первого уровня — `RunLevels::PickFirstBiome(первая запись забега, сид)`.

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "MetaProgressSubsystem.generated.h"
 
@@ -24,6 +25,11 @@ public:
 	int32 GetMetaCurrency() const;
 	/** Adds Amount (may be negative, never below 0) and saves. */
 	void AddMetaCurrency(int32 Amount);
+
+	/** What already happened in the story (ChapterEnding R4). */
+	FGameplayTagContainer GetStoryEvents() const;
+	/** The event happened: saved at once; nothing changes if it already had. */
+	void AddStoryEvent(FGameplayTag Event);
 
 	FMetaProgressChangedDelegate& GetChangedDelegate() { return ChangedDelegate; }
 
