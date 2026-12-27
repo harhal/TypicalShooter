@@ -32,7 +32,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `Styles` | `DA_<Вид>Style_` | ассеты стилей комнат |
 | `TileSets` | `DA_TileSet_` | наборы тайлов (стилей и общий `DA_TileSet_GreyRooms`) |
 | `SlotObjects` | `DA_Slot_` | объекты слотов (триггеры, механизмы, предложения магазинов) |
-| `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери, прилавок магазина `BP_GreyRoom_Shop_Counter`) и префабы объектов слотов; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift` |
+| `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери, прилавок магазина `BP_GreyRoom_Shop_Counter`) и префабы объектов слотов; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift`, ключ-карта `BP_KeyCard` |
 | `Encounters` | `DA_Encounter_` | противники стилей арен |
 | `Biomes` | `DA_Biome_`, `DA_Theme_`, `DA_Tier_` | биомы, их темы и ярусы (босс яруса) |
 | `Materials` | `M_`, `MI_`, `MF_` | материал темы `M_LevelTheme`, `MI_LevelTheme_*`, поверхности биомов `MI_<Биом>_Surface` |
