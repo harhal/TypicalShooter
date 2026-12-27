@@ -310,7 +310,13 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 	for (int32 Index = 0; Index < ArenaKinds.Num(); ++Index)
 	{
 		const ALevelArena* Arena = Builder->GetArenas()[Index];
-		const bool bBig = ArenaKinds[Index] != ELevelRoomKind::SmallArena;
+		if (ArenaKinds[Index] == ELevelRoomKind::BossArena)
+		{
+			// Its fight is the tier's boss (BossArena.Style.TierBoss).
+			TestTrue(TEXT("The boss arena has a style of its own"), Arena->Style && Arena->Style != Big && Arena->Style != Small);
+			continue;
+		}
+		const bool bBig = ArenaKinds[Index] == ELevelRoomKind::BigArena;
 		TestTrue(TEXT("The style of its kind"), Arena->Style == (bBig ? Big : Small));
 		if (!TestEqual(TEXT("Waves rolled from the style"), Arena->Waves.Num(), bBig ? 1 : 3) || !Arena->Style)
 		{

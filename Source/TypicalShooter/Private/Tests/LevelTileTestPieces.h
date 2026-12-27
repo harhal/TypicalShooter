@@ -57,6 +57,12 @@ class ALevelTileTestPieceF : public ALevelTileTestPiece
 	GENERATED_BODY()
 };
 
+UCLASS(NotBlueprintable, HideDropdown)
+class ALevelTileTestPieceG : public ALevelTileTestPiece
+{
+	GENERATED_BODY()
+};
+
 /** One Solid cell without points; stands at doors too. */
 UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestDoorCore : public ALevelCoreTileActor

@@ -186,7 +186,7 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	GENERATED_BODY()
 
 	/** The run's finale (RunBiomes R10): only the entrance and one big arena (BigArenaSize), its fight the boss of the
-	 *  biome's lift style, no exit; the other counts are ignored. */
+	 *  biome's tier, no exit; the other counts are ignored. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape")
 	bool bFinale = false;
 
@@ -278,6 +278,13 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	 */
 	UPROPERTY()
 	TArray<FLevelRoomHeightOption> BigArenaHeights;
+
+	/** The boss arena style's size and height (BossArena R6), filled by the builder like BigArenaHeights. */
+	UPROPERTY()
+	FLevelSizeRange BossArenaSize = {0, 0};
+
+	UPROPERTY()
+	ELevelRoomHeight BossArenaHeight = ELevelRoomHeight::OneLayer;
 
 	/** The biome's corridor style's StraightChance (BiomeSettings R14), filled by the builder like BigArenaHeights. */
 	UPROPERTY()

@@ -4,9 +4,11 @@
 
 #include "Content/ProblemText.h"
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelTier.h"
 #include "LevelGen/LevelThemeSettings.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
@@ -109,9 +111,11 @@ namespace LevelTileSetValidationPrivate
 	/** Reward rooms hang off arenas and corridors: both host puzzles and mechanisms; offers stand in shops only. */
 	void CheckSlotObjects(const ULevelRoomStyle& Style, TArray<FLevelTileIssue>& Issues)
 	{
+		// Puzzles and mechanisms stand in corridors and arenas, never on a boss arena (BossArena R2).
+		const bool bHasPuzzles = Style.IsA<ULevelCorridorStyle>() || (Style.IsA<ULevelArenaStyle>() && !Style.IsA<ULevelBossArenaStyle>());
 		for (const ELevelSlotKind Kind : TEnumRange<ELevelSlotKind>())
 		{
-			const bool bUsed = Kind == ELevelSlotKind::ShopOffer ? Style.IsA<ULevelShopStyle>() : Style.IsA<ULevelCorridorStyle>() || Style.IsA<ULevelArenaStyle>();
+			const bool bUsed = Kind == ELevelSlotKind::ShopOffer ? Style.IsA<ULevelShopStyle>() : bHasPuzzles;
 			const int32 States = TileStateNeeds::ForSlotObject(Kind);
 			if (bUsed && LevelSlotObjects::HasObject(*Style.TileSet, Kind) && !LevelSlotObjects::HasObject(*Style.TileSet, Kind, States))
 			{
@@ -123,6 +127,23 @@ namespace LevelTileSetValidationPrivate
 				Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s: no usable %s slot object in %s; its slots stay empty."),
 					*Style.GetName(), *LevelSlotObjects::GetKindName(Kind), *Style.TileSet->GetName())});
 			}
+		}
+	}
+
+	/** The biome has a boss arena and its tier a boss to fight there (BossArena R6). */
+	void CheckBoss(const ULevelBiome& Biome, TArray<FLevelTileIssue>& Issues)
+	{
+		if (!Biome.Rooms.BossArenaStyle)
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("No boss arena style: the boss arena has no tiles."))});
+		}
+		if (!Biome.Tier)
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("No tier: the boss arena has no boss."))});
+		}
+		else if (Biome.Tier->BossClass.IsNull())
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The tier %s has no boss."), *Biome.Tier->GetName())});
 		}
 	}
 
@@ -225,7 +246,12 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 		CheckRewardLamps(*Arena, Issues);
 		// Only arenas fight, and every arena does: enemies come from the spawn tiles (BiomeSettings R6a, R6b).
 		Roles.Append({ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::SpawnPoint});
-		if (!Arena->Encounter)
+		const ULevelBossArenaStyle* BossArena = Cast<ULevelBossArenaStyle>(Arena);
+		if (BossArena && BossArena->Size.Min < 1)
+		{
+			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s has no size: the boss arena gets the smallest one."), *Style.GetName())});
+		}
+		if (!BossArena && !Arena->Encounter)
 		{
 			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s has no encounter: its arenas have no enemies."), *Style.GetName())});
 		}
@@ -298,6 +324,11 @@ EDataValidationResult ULevelRoomStyle::IsDataValid(FDataValidationContext& Conte
 	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckStyle(*this), Context));
 }
 
+EDataValidationResult ULevelBiome::IsDataValid(FDataValidationContext& Context) const
+{
+	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckBiome(*this), Context));
+}
+
 EDataValidationResult ULevelTheme::IsDataValid(FDataValidationContext& Context) const
 {
 	return CombineDataValidationResults(Super::IsDataValid(Context), LevelTileValidation::Report(LevelTileValidation::CheckTheme(*this), Context));
@@ -323,7 +354,9 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome
 	{
 		LevelTileSetValidationPrivate::CheckTileStates(Elevator->GetName(), *Elevator->TileSet, ELevelTileRole::Exit, Issues);
 	}
-	TArray<const ULevelRoomStyle*> Others = {Biome.Rooms.CorridorStyle.Get(), Biome.Rooms.ShopStyle.Get(), Biome.Rooms.RewardRoomStyle.Get()};
+	LevelTileSetValidationPrivate::CheckBoss(Biome, Issues);
+	TArray<const ULevelRoomStyle*> Others = {Biome.Rooms.CorridorStyle.Get(), Biome.Rooms.ShopStyle.Get(), Biome.Rooms.RewardRoomStyle.Get(),
+		Biome.Rooms.BossArenaStyle.Get()};
 	for (const TArray<FLevelArenaStyleEntry>* List : {&Biome.Rooms.BigArenaStyles, &Biome.Rooms.SmallArenaStyles})
 	{
 		for (const FLevelArenaStyleEntry& Entry : *List)

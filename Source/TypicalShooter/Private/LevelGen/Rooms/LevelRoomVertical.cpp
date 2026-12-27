@@ -59,9 +59,10 @@ namespace LevelRooms
 	{
 		for (int32 Id = 0; Id < Layout.Blocks.Num(); ++Id)
 		{
-			// The big arenas whose style is tall (BiomeSettings R10a).
+			// The big arenas and the boss arena whose style is tall (BiomeSettings R10a, BossArena R6).
 			const FLevelBlock& Block = Layout.Blocks[Id];
-			if (Block.Kind != ELevelRoomKind::BigArena || Block.Height != ELevelRoomHeight::Tall || !Block.Ramps.IsEmpty())
+			const bool bCanBeTall = Block.Kind == ELevelRoomKind::BigArena || Block.Kind == ELevelRoomKind::BossArena;
+			if (!bCanBeTall || Block.Height != ELevelRoomHeight::Tall || !Block.Ramps.IsEmpty())
 			{
 				continue;
 			}

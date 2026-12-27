@@ -268,7 +268,7 @@ bool FLevelRoomsBonusElevatorTest::RunTest(const FString& Parameters)
 	UWorld& World = *Fixture.World;
 	ULevelBiome* Biome = MakeBiome();
 	LevelBiomeTest::SetOneEnemyEncounter(*Biome, ATestEnemy::StaticClass());
-	LevelBiomeTest::GetElevatorStyle(*Biome).BossClass = ATestEnemy::StaticClass();
+	LevelBiomeTest::SetBoss(*Biome, ATestEnemy::StaticClass());
 	PuzzleSlotsTestDecor::AddSlotDecor(*Biome); // the puzzle needs slots (LevelGenerationRules B8)
 	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(World);
 	Builder->Biome = Biome;

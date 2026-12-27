@@ -10,6 +10,7 @@
 #include "ShootingTestFixture.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelRoomCores.h"
 #include "LevelGen/Rooms/LevelRoomPointTiles.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
@@ -30,14 +31,20 @@ namespace TileOccupancySpawnCountTest
 			{
 				for (const FLevelArenaStyleEntry& Entry : *List)
 				{
-					ULevelArenaStyle* Style = const_cast<ULevelArenaStyle*>(Entry.Style.Get());
-					if (Style && !Saved.ContainsByPredicate([Style](const auto& Pair) { return Pair.Key == Style; }))
-					{
-						Saved.Add({Style, FIntPoint(Style->SmallArenaSpawnTiles, Style->BigArenaSpawnTiles)});
-						Style->SmallArenaSpawnTiles = Small;
-						Style->BigArenaSpawnTiles = Big;
-					}
+					Set(Entry.Style, Small, Big);
 				}
+			}
+			Set(Biome.Rooms.BossArenaStyle, Small, Big);
+		}
+
+		void Set(const ULevelArenaStyle* Of, const int32 Small, const int32 Big)
+		{
+			ULevelArenaStyle* Style = const_cast<ULevelArenaStyle*>(Of);
+			if (Style && !Saved.ContainsByPredicate([Style](const auto& Pair) { return Pair.Key == Style; }))
+			{
+				Saved.Add({Style, FIntPoint(Style->SmallArenaSpawnTiles, Style->BigArenaSpawnTiles)});
+				Style->SmallArenaSpawnTiles = Small;
+				Style->BigArenaSpawnTiles = Big;
 			}
 		}
 

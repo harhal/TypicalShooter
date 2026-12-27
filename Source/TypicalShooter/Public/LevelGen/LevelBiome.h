@@ -9,6 +9,7 @@
 #include "LevelBiome.generated.h"
 
 class ULevelTheme;
+class ULevelTier;
 class ULootTable;
 class UTexture2D;
 
@@ -18,6 +19,10 @@ class TYPICALSHOOTER_API ULevelBiome : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
+	/** The tier it belongs to, required: its boss waits on the biome's boss arena (BossArena R6). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	TObjectPtr<const ULevelTier> Tier;
+
 	/** Shown on exits leading to this biome. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	FText DisplayName;
@@ -36,4 +41,8 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	FLevelBiomeRooms Rooms;
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 };

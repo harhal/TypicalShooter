@@ -82,7 +82,7 @@ namespace LevelParamsTest
 		Rooms.ArenaCount = Rooms.SmallArenaCount = 2;
 		Rooms.ZoneBlocks = {4, 6};
 		Rooms.CorridorLength = {2, 6};
-		Rooms.BigArenaSize = {7, 12};
+		Rooms.BigArenaSize = Rooms.BossArenaSize = {7, 12};
 		Rooms.SmallArenaSize = {3, 6};
 		Rooms.StairsChance = Rooms.LoopChance = Rooms.BrokenDoorShare = 0.3f;
 		Rooms.UnlockedShare = Rooms.SideRewardRoomShare = 0.5f;

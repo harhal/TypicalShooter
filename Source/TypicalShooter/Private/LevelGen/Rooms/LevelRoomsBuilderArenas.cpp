@@ -7,11 +7,11 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
+#include "LevelGen/LevelTier.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
-#include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Tiles/LevelTileRole.h"
 
@@ -61,8 +61,8 @@ void ALevelRoomsBuilder::SetUpBlockArenas()
 
 TSubclassOf<AEnemyCharacter> ALevelRoomsBuilder::GetBossClass() const
 {
-	const ULevelElevatorStyle* Style = Biome ? Biome->Rooms.ElevatorStyle.Get() : nullptr;
-	return Style ? Style->BossClass.LoadSynchronous() : nullptr;
+	const ULevelTier* Tier = Biome ? Biome->Tier.Get() : nullptr;
+	return Tier ? Tier->BossClass.LoadSynchronous() : nullptr;
 }
 
 ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Random, FRandomStream& StyleRandom, const bool bOnlyFollowUps)

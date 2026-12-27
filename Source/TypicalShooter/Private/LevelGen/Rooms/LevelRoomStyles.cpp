@@ -3,6 +3,7 @@
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
@@ -44,9 +45,7 @@ const TArray<FLevelArenaStyleEntry>* LevelRoomStyles::GetArenaEntries(const FLev
 {
 	switch (Kind)
 	{
-	case ELevelRoomKind::BigArena:
-	case ELevelRoomKind::BossArena:
-		return &Rooms.BigArenaStyles;
+	case ELevelRoomKind::BigArena: return &Rooms.BigArenaStyles;
 	case ELevelRoomKind::SmallArena: return &Rooms.SmallArenaStyles;
 	default: return nullptr;
 	}
@@ -61,6 +60,7 @@ const ULevelRoomStyle* LevelRoomStyles::GetFixedStyle(const FLevelBiomeRooms& Ro
 	case ELevelRoomKind::MainExit:
 	case ELevelRoomKind::BonusElevator:
 		return Rooms.ElevatorStyle;
+	case ELevelRoomKind::BossArena: return Rooms.BossArenaStyle;
 	case ELevelRoomKind::Shop: return Rooms.ShopStyle;
 	case ELevelRoomKind::RewardRoom: return Rooms.RewardRoomStyle;
 	default: return nullptr;
@@ -109,9 +109,23 @@ TArray<FLevelRoomHeightOption> LevelRoomStyles::GetHeightOptions(const TArray<FL
 	return Options;
 }
 
+void LevelRoomStyles::FillPlanParams(const FLevelBiomeRooms& Rooms, FLevelRoomsParams& Params)
+{
+	Params.BigArenaHeights = GetHeightOptions(Rooms.BigArenaStyles);
+	if (const ULevelBossArenaStyle* Boss = Rooms.BossArenaStyle)
+	{
+		Params.BossArenaSize = Boss->Size;
+		Params.BossArenaHeight = Boss->Height;
+	}
+	if (const ULevelCorridorStyle* Corridors = Rooms.CorridorStyle)
+	{
+		Params.CorridorStraightChance = Corridors->StraightChance;
+	}
+}
+
 TArray<const ULevelTileSet*> LevelRoomStyles::GetAllTileSets(const FLevelBiomeRooms& Rooms)
 {
-	TArray<const ULevelRoomStyle*> Styles = {Rooms.CorridorStyle, Rooms.ElevatorStyle, Rooms.ShopStyle, Rooms.RewardRoomStyle};
+	TArray<const ULevelRoomStyle*> Styles = {Rooms.CorridorStyle, Rooms.ElevatorStyle, Rooms.ShopStyle, Rooms.RewardRoomStyle, Rooms.BossArenaStyle};
 	for (const TArray<FLevelArenaStyleEntry>* List : {&Rooms.SmallArenaStyles, &Rooms.BigArenaStyles})
 	{
 		for (const FLevelArenaStyleEntry& Entry : *List)

@@ -17,8 +17,8 @@ class TYPICALSHOOTER_API ULevelArenaStyle : public ULevelRoomStyle
 	GENERATED_BODY()
 
 public:
-	/** The enemies of the arena's fight, required: only arenas fight (BiomeSettings R6a, R6b). Bosses are not here: they come
-	 *  from the biome's elevator style. */
+	/** The enemies of the arena's fight, required: only arenas fight (BiomeSettings R6a, R6b). The boss is not here: it comes
+	 *  from the biome's tier, so a boss arena style needs no encounter. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemies")
 	TObjectPtr<const ULevelEncounter> Encounter;
 

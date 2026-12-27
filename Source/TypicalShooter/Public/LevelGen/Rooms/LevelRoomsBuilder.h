@@ -361,7 +361,7 @@ private:
 	/** The finale (RunBiomes R10): its arena's won fight completes the run. */
 	void SetUpFinale();
 	/** The finale arena's fight: the boss of the biome's lift style alone. */
-	TArray<struct FEnemyWave> MakeFinaleWaves() const;
+	TArray<struct FEnemyWave> MakeBossWaves() const;
 	/** Every exit of the run's last level completes the run. */
 	TArray<FLevelParams> MakeRunEndOptions(int32 ExitCount) const;
 	/** Server: broadcasts the run's end and starts a new run with the next run seed on its first level. */

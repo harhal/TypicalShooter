@@ -7,6 +7,7 @@
 #include "LevelBiomeRooms.generated.h"
 
 class ULevelArenaStyle;
+class ULevelBossArenaStyle;
 class ULevelCorridorStyle;
 class ULevelElevatorStyle;
 class ULevelRoomStyle;
@@ -50,4 +51,8 @@ struct TYPICALSHOOTER_API FLevelBiomeRooms
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
 	TArray<FLevelArenaStyleEntry> BigArenaStyles;
+
+	/** The arena of the tier's boss at the end of the main route, required (BossArena R6). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rooms")
+	TObjectPtr<const ULevelBossArenaStyle> BossArenaStyle;
 };

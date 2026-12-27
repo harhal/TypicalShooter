@@ -70,6 +70,7 @@ bool FTileStatesPickStyleTest::RunTest(const FString& Parameters)
 	LevelBiomeTest::ReplaceSlotObject(Style, ELevelSlotKind::Mechanism, ATileStatesTestUnsealableMechanism::StaticClass());
 	TestTrue(TEXT("No mechanism can be sealed: an error too"), HasError(LevelTileValidation::CheckStyle(Style), TEXT("Mechanism slot object")));
 
+	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetBossArenaStyle(*Biome), ELevelTileRole::Door, ATileStatesTestUnsealableDoor::StaticClass());
 	const ALevelRoomsBuilder* Builder = RunBuildTest::SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	int32 Left = 0;

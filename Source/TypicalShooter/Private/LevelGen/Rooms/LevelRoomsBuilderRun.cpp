@@ -153,7 +153,7 @@ void ALevelRoomsBuilder::SetUpFinale()
 	}
 }
 
-TArray<FEnemyWave> ALevelRoomsBuilder::MakeFinaleWaves() const
+TArray<FEnemyWave> ALevelRoomsBuilder::MakeBossWaves() const
 {
 	FEnemyWaveEntry Boss;
 	Boss.EnemyClass = GetBossClass();

@@ -26,7 +26,7 @@ namespace RunBiomeFinaleRunTest
 
 		FFinaleRun()
 		{
-			LevelBiomeTest::GetElevatorStyle(*Finale).BossClass = ATestEnemy::StaticClass();
+			LevelBiomeTest::SetBoss(*Finale, ATestEnemy::StaticClass());
 			ULevelLayoutProfile* Profile = LevelParamsTest::MakeProfile();
 			Profile->Rooms.bFinale = true;
 			Definition->Levels = {RunBuildTest::MakeLevel({First}, 5)};

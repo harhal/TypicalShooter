@@ -28,7 +28,7 @@
 - R4a. Лампы расставляются в префабах тайлов маркерами (`ULevelLampComponent`, вид `ELevelLampKind`). При сборке уровня
   маркер становится светом с параметрами своего вида из темы. Бэкрумс-лампа — один из видов.
 - R5. `Rooms` биома содержит только: `ShopStyle`, `ElevatorStyle` (вход, главный выход, бонусный лифт), `CorridorStyle`,
-  `RewardRoomStyle`, `SmallArenaStyles` и `BigArenaStyles` — у двух последних списки **с весами**, выбор по сиду уровня.
+  `RewardRoomStyle`, `BossArenaStyle` ([BossArena](BossArena.md) R6), `SmallArenaStyles` и `BigArenaStyles` — у двух последних списки **с весами**, выбор по сиду уровня.
   Удалены: запасные префабы (`Floor`, `KindFloors`, `Ramp`, `Wall`, `Doorway`, `Stripe`, `DoorStripe`, `Chamfer`,
   `Railing`, `Grate`, `CorridorWallDecor`), `ArenaWavePool`, `NormalRoomStyles`, `StyleOverrides`, `TileSet` биома.
 - R6. **Стиль комнаты** `ULevelRoomStyle` (бывший `ULevelArenaStyle`) содержит: набор тайлов с ролями, опциональное
@@ -36,11 +36,12 @@
   материалы тайлов этой роли, кроме `LevelTheme.Keep`; без смешивания, `BlendWeight` удаляется). Подклассы добавляют своё:
   - стиль арены: ссылка на ассет противников (R6a, обязательна), класс укрытия, триггеры пазлов, варианты вида разрушаемого триггера;
   - стиль магазина: класс витрины, число батарей, есть ли душа, диапазоны цен (без своей таблицы предмета);
-  - стиль лифта: босс;
+  - стиль лифта: ничего своего (босс — в ассете яруса, [BossArena](BossArena.md) R6);
   - стиль коридоров: класс лифта-платформы.
 - R6a. Противники — отдельный ассет `ULevelEncounter`: пул врагов (класс, вес, стоимость, с какого уровня), число волн,
   кривая бюджета волны, максимум врагов в волне. Один ассет можно использовать в нескольких стилях. Ссылка есть
-  только у стиля арены и обязательна: без неё — ошибка валидации. Босс не отсюда: он задан в биоме, в стиле лифта.
+  только у стиля арены и обязательна: без неё — ошибка валидации. Босс не отсюда: он задан в ярусе биома, поэтому
+  стилю арены босса ссылка не нужна.
 - R6b. Бой бывает только на аренах. Тайлы точек спавна ставятся только на арены: их нет в наборе стиля арены — ошибка
   валидации, они есть в наборе другого стиля — предупреждение. Головоломка вне арены (комната с наградой у коридора)
   после решения боя не начинает (`FollowUp` = нет).
@@ -213,7 +214,7 @@ UCLASS() class ULevelShopStyle : public ULevelRoomStyle
     FShopPriceRange ItemPrice, BatteryPrice, SoulPrice;          // the item comes from the biome's LootTable
 };
 
-UCLASS() class ULevelElevatorStyle : public ULevelRoomStyle { TSoftClassPtr<AEnemyCharacter> BossClass; };
+UCLASS() class ULevelElevatorStyle : public ULevelRoomStyle {};
 UCLASS() class ULevelCorridorStyle : public ULevelRoomStyle {};
 
 /** Enemies of a fight; shared by styles. */
@@ -353,8 +354,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   головоломки (арена или коридор), механизм — блока, где стоит (что он берёт, строитель пишет в
   `FLevelMechanismSpot::Resource` на всех машинах: от этого зависит редкость наград), предложение — из набора магазина,
   контейнер — из набора комнаты, где лежит награда или ключ. Нет объекта триггера — головоломки нет, её награда закрыта.
-- **Данные стилей**: виды разрушаемых триггеров (`DestructibleVariants`) и волны (`Encounter`) — стиль арены, босс — стиль
-  лифта, цены и состав магазина — стиль магазина (предмет — из `LootTable` биома).
+- **Данные стилей**: виды разрушаемых триггеров (`DestructibleVariants`) и волны (`Encounter`) — стиль арены, босс — ярус
+  биома, цены и состав магазина — стиль магазина (предмет — из `LootTable` биома).
 - **Высота** (R10a): строитель кладёт высоты стилей `BigArenaStyles` в `FLevelRoomsParams::BigArenaHeights`
   (`LevelRoomStyles::GetHeightOptions`), план выбирает запись и поднимает арену (подробно — [LevelRooms](LevelRooms.md),
   [LevelStructures](LevelStructures.md) R11, [LevelGenerationRules](LevelGenerationRules.md) A5).

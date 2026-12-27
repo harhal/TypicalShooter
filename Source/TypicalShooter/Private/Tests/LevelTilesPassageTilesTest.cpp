@@ -29,6 +29,7 @@ bool FLevelTilesDoorTilesTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
 	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetArenaStyle(*Biome), ELevelTileRole::Door, ALevelTileTestDoor::StaticClass());
+	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetBossArenaStyle(*Biome), ELevelTileRole::Door, ALevelTileTestDoor::StaticClass());
 	const ALevelRoomsBuilder* Builder = Build(*Fixture.World, *Biome);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 	int32 ArenaDoors = 0;

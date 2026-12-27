@@ -86,11 +86,7 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	if (Biome)
 	{
 		// What the biome's styles say about the plan (BiomeSettings R10a, R14) travels to clients in BuildInfo.Rooms.
-		Rooms.BigArenaHeights = LevelRoomStyles::GetHeightOptions(Biome->Rooms.BigArenaStyles);
-		if (const ULevelCorridorStyle* Corridors = Biome->Rooms.CorridorStyle)
-		{
-			Rooms.CorridorStraightChance = Corridors->StraightChance;
-		}
+		LevelRoomStyles::FillPlanParams(Biome->Rooms, Rooms);
 	}
 	if (!Biome || !LevelRooms::Generate(Rooms, UsedSeed, GetDefault<ULevelGenSettings>()->MaxAttempts, Generated))
 	{
