@@ -186,8 +186,8 @@ bool FLevelRoomsArenaRewardsTest::RunTest(const FString& Parameters)
 	}
 	if (TestTrue(TEXT("Plan without bonuses fits"), LevelRoomsTest::BuildWithDoors(1, Never, Layout) || LevelRoomsTest::BuildWithDoors(2, Never, Layout)))
 	{
-		TestTrue(TEXT("Chance 0: only base rewards"), Layout.Rewards.FilterByPredicate(
-			[](const FLevelRewardSpot& Spot) { return Spot.Kind != ELevelRewardKind::Base; }).IsEmpty());
+		TestTrue(TEXT("Chance 0: only base rewards and the boss's"), Layout.Rewards.FilterByPredicate(
+			[](const FLevelRewardSpot& Spot) { return Spot.Kind != ELevelRewardKind::Base && Spot.Kind != ELevelRewardKind::Boss; }).IsEmpty());
 		TestTrue(TEXT("Chance 0: no dead ends"), !Layout.Blocks.ContainsByPredicate([](const FLevelBlock& Block) { return Block.IsArenaDeadEnd(); }));
 	}
 	return true;

@@ -194,7 +194,7 @@ void ALevelArena::GiveWhenPowered(const FLevelArenaReward& Reward)
 
 AItemsContainer* ALevelArena::ActivateReward(const FLevelArenaReward& Reward)
 {
-	AItemsContainer* Container = Reward.Activate(LootTable, LootLevel, ULevelGenSettings::Get().RewardName);
+	AItemsContainer* Container = Reward.Activate(LootTable, LootLevel);
 	if (Container)
 	{
 		RewardContainers.AddUnique(Container);
@@ -207,7 +207,7 @@ FVector FLevelArenaReward::GetLocation() const
 	return Point ? Point->GetComponentLocation() : FVector::ZeroVector;
 }
 
-AItemsContainer* FLevelArenaReward::Activate(const ULootTable* LootTable, const int32 Level, const FText& DisplayName) const
+AItemsContainer* FLevelArenaReward::Activate(const ULootTable* LootTable, const int32 Level) const
 {
 	return Point ? Point->ActivateReward({LootTable, Level, Quality, Seed, DisplayName}) : nullptr;
 }

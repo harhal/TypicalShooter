@@ -4,6 +4,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -139,5 +140,7 @@ FLevelArenaReward ALevelRoomsBuilder::MakeReward(const int32 Index) const
 	Reward.Point = GetRewardPoint(Index);
 	Reward.Quality = Layout.Rewards[Index].Quality;
 	Reward.Seed = LevelSeeds::MakeContainerSeed(Layout.Seed, Index);
+	const ULevelGenSettings& Settings = ULevelGenSettings::Get();
+	Reward.DisplayName = Layout.Rewards[Index].Kind == ELevelRewardKind::Boss ? Settings.BossRewardName : Settings.RewardName;
 	return Reward;
 }

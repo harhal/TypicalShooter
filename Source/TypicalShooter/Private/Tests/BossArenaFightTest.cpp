@@ -5,68 +5,12 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "EngineUtils.h"
-#include "GameFramework/DefaultPawn.h"
-#include "HAL/IConsoleManager.h"
-#include "LevelBiomeTestFixture.h"
-#include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "RunBuildTestFixture.h"
-#include "ShootingTestFixture.h"
-#include "Tests/TestEnemies.h"
-
-namespace BossArenaFightTest
-{
-	/** A run level (enemies of level 5) whose tier's boss is a test enemy. */
-	struct FBossLevel
-	{
-		ShootingTest::FWorldFixture Fixture{true};
-		ALevelRoomsBuilder* Builder = nullptr;
-		ALevelArena* Arena = nullptr;
-
-		FBossLevel()
-		{
-			const ULevelBiome* Biome = RunBuildTest::MakeBiome();
-			LevelBiomeTest::SetBoss(*Biome, ATestEnemy::StaticClass());
-			URunDefinition* Run = NewObject<URunDefinition>();
-			Run->Levels = {RunBuildTest::MakeLevel({Biome}, 5)};
-			Builder = RunBuildTest::SpawnBuilder(*Fixture.World, Run, nullptr, 7);
-			for (ALevelArena* Any : Builder->GetArenas())
-			{
-				Arena = Any && Any->Style == Biome->Rooms.BossArenaStyle ? Any : Arena;
-			}
-		}
-
-		FVector In(const FLevelCell& Cell) const { return Builder->GetGeometry().GetCellLocation(Cell) + FVector(0.f, 0.f, 90.f); }
-		APawn* SpawnPlayer(const FLevelCell& Cell) const { return Fixture.World->SpawnActor<ADefaultPawn>(In(Cell), FRotator::ZeroRotator); }
-
-		TArray<AEnemyCharacter*> GetEnemies() const
-		{
-			TArray<AEnemyCharacter*> Enemies;
-			for (TActorIterator<AEnemyCharacter> It(Fixture.World); It; ++It)
-			{
-				Enemies.Add(*It);
-			}
-			return Enemies;
-		}
-
-		bool IsSealed() const { return Arena->Doors.Num() == 1 && Arena->Doors[0] && Arena->Doors[0]->IsArenaLocked(); }
-	};
-
-	/** The enemy waves off until the end of the test. */
-	struct FNoWavesScope
-	{
-		IConsoleVariable* Waves = IConsoleManager::Get().FindConsoleVariable(TEXT("TypicalShooter.Enemies.Waves"));
-		const bool bBefore = Waves->GetBool();
-		FNoWavesScope() { Waves->Set(false); }
-		~FNoWavesScope() { Waves->Set(bBefore); }
-	};
-}
+#include "BossArenaTestFixture.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossArenaFightTest, "TypicalShooter.BossArena.Fight.Boss", RunBuildTest::Flags)
 bool FBossArenaFightTest::RunTest(const FString& Parameters)
 {
-	const BossArenaFightTest::FBossLevel Level;
+	const BossArenaTest::FBossLevel Level;
 	if (!TestNotNull(TEXT("The boss arena"), Level.Arena))
 	{
 		return false;
@@ -101,8 +45,8 @@ bool FBossArenaFightTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossArenaFightNoWavesTest, "TypicalShooter.BossArena.Fight.NoWaves", RunBuildTest::Flags)
 bool FBossArenaFightNoWavesTest::RunTest(const FString& Parameters)
 {
-	const BossArenaFightTest::FNoWavesScope NoWaves;
-	const BossArenaFightTest::FBossLevel Level;
+	const BossArenaTest::FNoWavesScope NoWaves;
+	const BossArenaTest::FBossLevel Level;
 	if (!TestNotNull(TEXT("The boss arena"), Level.Arena))
 	{
 		return false;

@@ -1,5 +1,6 @@
 #include "LevelGen/Rooms/LevelRoomRewards.h"
 
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelRoomCells.h"
 #include "LevelGen/Rooms/LevelRoomShafts.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
@@ -167,7 +168,7 @@ namespace LevelRooms
 		const int32 BlockCount = Layout.Blocks.Num();
 		for (int32 Arena = 0; Arena < BlockCount; ++Arena)
 		{
-			// Nothing of the kind at the boss arena (BossArena R2).
+			// The boss arena has only its boss's (BossArena R2).
 			if (Layout.Blocks[Arena].IsArena() && Arena != Layout.BossArena && !Layout.Blocks[Arena].Cells.IsEmpty())
 			{
 				Arenas.Add(Arena);
@@ -176,5 +177,11 @@ namespace LevelRooms
 		}
 		LevelRoomRewardsImpl::PlaceElevators(Layout, Params, Arenas, Random);
 		LevelRoomRewardsImpl::PlaceRewardRooms(Layout, Params, Arenas, Random);
+		if (Layout.Blocks.IsValidIndex(Layout.BossArena))
+		{
+			FRandomStream BossRandom = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomBossReward);
+			LevelRoomRewardsImpl::AddReward(Layout, LevelRoomCells::Rank(Layout, Layout.BossArena, BossRandom)[0], Layout.BossArena,
+				ELevelRewardKind::Boss, Params.BigArenaQuality);
+		}
 	}
 }

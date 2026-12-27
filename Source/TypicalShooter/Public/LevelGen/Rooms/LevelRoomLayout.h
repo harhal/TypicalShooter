@@ -140,6 +140,8 @@ enum class ELevelRewardKind : uint8
 	RewardRoom,
 	/** The special reward of a bonus elevator's boss. */
 	Elevator,
+	/** The special reward of the boss arena, given out with the key card (BossArena R7). */
+	Boss,
 };
 
 /** A reward container: Base appears once its arena is beaten, the others once their puzzle is solved (ArenaPuzzles R9). */

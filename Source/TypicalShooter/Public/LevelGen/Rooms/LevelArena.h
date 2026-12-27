@@ -41,10 +41,14 @@ struct TYPICALSHOOTER_API FLevelArenaReward
 	UPROPERTY()
 	int32 Seed = 1;
 
+	/** The container's name. */
+	UPROPERTY()
+	FText DisplayName;
+
 	FVector GetLocation() const;
 
 	/** The point gives the reward out; nullptr without a point. */
-	AItemsContainer* Activate(const ULootTable* LootTable, int32 Level, const FText& DisplayName) const;
+	AItemsContainer* Activate(const ULootTable* LootTable, int32 Level) const;
 };
 
 UENUM()

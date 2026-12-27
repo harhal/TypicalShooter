@@ -1,4 +1,4 @@
-// ALevelRoomsBuilder: arenas and bonus elevators (LevelRooms R9, R10, R11).
+// ALevelRoomsBuilder: arenas, bonus elevators and the key card (LevelRooms R9, R10, R11; BossArena R7).
 
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
@@ -6,6 +6,7 @@
 #include "ItemsContainer.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/LevelKeyCard.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/LevelTier.h"
 #include "LevelGen/Rooms/LevelArena.h"
@@ -13,7 +14,10 @@
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
+#include "LevelGen/States/LevelStateComponent.h"
+#include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/Tiles/LevelTileRole.h"
+#include "TypicalShooter.h"
 
 void ALevelRoomsBuilder::SetUpArenas()
 {
@@ -28,6 +32,30 @@ void ALevelRoomsBuilder::SetUpArenas()
 		}
 	}
 	SetUpBlockArenas();
+	SetUpKeyCard();
+}
+
+void ALevelRoomsBuilder::SetUpKeyCard()
+{
+	const int32 Reward = Layout.Rewards.IndexOfByPredicate([](const FLevelRewardSpot& Spot) { return Spot.Kind == ELevelRewardKind::Boss; });
+	const ALevelArena* Arena = Reward != INDEX_NONE ? FindArena(Layout.BossArena) : nullptr;
+	if (!Arena)
+	{
+		return;
+	}
+	const ULevelGenSettings& Settings = ULevelGenSettings::Get();
+	UClass* CardClass = Settings.KeyCardClass.LoadSynchronous();
+	if (!CardClass)
+	{
+		UE_LOG(LogTypicalShooter, Error, TEXT("%s: no key card class in the level generation settings, the exits need none"), *GetName());
+		return;
+	}
+	const ULevelRewardPointComponent* Point = GetRewardPoint(Reward);
+	const FQuat Facing = Point ? Point->GetComponentQuat() : FQuat::Identity;
+	const FTransform Transform(Facing, GetRewardLocation(Reward) + Facing.RotateVector(Settings.KeyCardOffset));
+	KeyCard = GetWorld()->SpawnActorDeferred<ALevelKeyCard>(CardClass, Transform, this);
+	KeyCard->GetStates()->AddSource(Arena->GetClearedPower());
+	KeyCard->FinishSpawning(Transform);
 }
 
 void ALevelRoomsBuilder::SetUpBlockArenas()
@@ -109,7 +137,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
 		// Base and reward room rewards come with the first fight (the reward room one behind its wall); the upgraded one with its
 		// puzzle, if it has one (TileStates R31), an elevator's after its boss.
-		const bool bWithFight = Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::RewardRoom
+		const bool bWithFight = Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Boss || Reward.Kind == ELevelRewardKind::RewardRoom
 			|| (Reward.Kind == ELevelRewardKind::Upgraded && !HasPuzzle(Index));
 		if (Reward.Block == Block && bWithFight)
 		{

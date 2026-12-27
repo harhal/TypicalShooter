@@ -184,6 +184,12 @@ namespace LevelRoomPowerImpl
 		}
 	}
 
+	/** Base rewards and the boss's come with their fight. */
+	bool TakesSource(const ELevelRewardKind Kind)
+	{
+		return Kind != ELevelRewardKind::Base && Kind != ELevelRewardKind::Boss;
+	}
+
 	/** A source of a branch: no trigger of a puzzle, not at a door of the main route. */
 	bool IsOnBranch(const FLevelRoomLayout& Layout, const FLevelMechanismSpot& Spot)
 	{
@@ -204,7 +210,7 @@ void LevelRooms::PlacePower(FLevelRoomLayout& Layout, const FLevelRoomsParams& P
 	}
 	for (int32 Reward = 0; Reward < Layout.Rewards.Num(); ++Reward)
 	{
-		if (Layout.Rewards[Reward].Kind != ELevelRewardKind::Base && Random.FRand() < Params.Power.BranchShare)
+		if (TakesSource(Layout.Rewards[Reward].Kind) && Random.FRand() < Params.Power.BranchShare)
 		{
 			PowerReward(Layout, Params, Reward, Random);
 		}

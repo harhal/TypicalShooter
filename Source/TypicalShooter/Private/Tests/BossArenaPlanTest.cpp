@@ -23,8 +23,8 @@ namespace BossArenaPlanTest
 			const FLevelDoor& Door = Layout.Doors[Layout.FindDoor(Layout.BossArena, Linked[0])];
 			Test.TestEqual(What + TEXT("behind an arena door"), Door.State, ELevelDoorState::Arena);
 		}
-		Test.TestFalse(What + TEXT("no rewards or puzzles of its own yet"),
-			Layout.Rewards.ContainsByPredicate([&Layout](const FLevelRewardSpot& Spot) { return Spot.Block == Layout.BossArena; })
+		Test.TestFalse(What + TEXT("no reward but the boss's, no puzzles"),
+			Layout.Rewards.ContainsByPredicate([&Layout](const FLevelRewardSpot& Spot) { return Spot.Block == Layout.BossArena && Spot.Kind != ELevelRewardKind::Boss; })
 			|| Layout.Puzzles.ContainsByPredicate([&Layout](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Block == Layout.BossArena; }));
 		for (const int32 Big : Layout.BigArenas)
 		{

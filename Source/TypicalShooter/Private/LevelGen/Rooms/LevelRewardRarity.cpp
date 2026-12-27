@@ -129,6 +129,8 @@ int32 LevelRewardRarity::GetQuality(const FLevelRoomLayout& Layout, const FLevel
 		// Called by its puzzle or mechanisms, then its boss is to be beaten (TileStates R15).
 		return Base + Efforts.FindRef(Reward.Block) + GetPuzzleEffort(Layout, Params, FindPuzzleOf(Layout, RewardIndex))
 			+ GetElevatorMechanismEfforts(Layout, Params, Layout.GetBlockAt(Reward.Cell)) + Params.PuzzleEfforts.Boss;
+	case ELevelRewardKind::Boss:
+		return Base + Efforts.FindRef(Reward.Block) + Params.PuzzleEfforts.Boss;
 	default:
 		return Base + Efforts.FindRef(Reward.Block) + GetPuzzleEffort(Layout, Params, FindPuzzleOf(Layout, RewardIndex));
 	}

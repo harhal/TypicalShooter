@@ -10,6 +10,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/LevelKeyCard.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/LevelSeeds.h"
@@ -417,6 +418,9 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(BonusElevators);
 	DestroyAll(Puzzles);
 	DestroyAll(PuzzleTriggers);
+	TArray<AActor*> Card{KeyCard};
+	DestroyAll(Card);
+	KeyCard = nullptr;
 	RoomStyles.Reset();
 	Cores.Reset();
 	CorePlacements.Reset();

@@ -17,6 +17,7 @@ enum class ELevelSeedStream : uint8
 	LevelRoomBlockArenaWaves,
 	LevelRoomBlockArenas,
 	LevelRoomBonusElevators,
+	LevelRoomBossReward,
 	LevelRoomCores,
 	LevelRoomCover,
 	LevelRoomExits,

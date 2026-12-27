@@ -84,7 +84,7 @@
   понадобилось, хватило общих правил арены
 - [x] 4. Финал на арене босса (R17) — тесты: `RunBiomes.Finale*` (обновить)
 - [x] 5. `ALevelKeyCard`: появление, подбор, питание, репликация (R8, R9, R11) — тест: `KeyCard.PickUp.*`
-- [ ] 6. Победа выдаёт особую награду и карту (R7) — тест: `BossArena.Reward`
+- [x] 6. Победа выдаёт особую награду и карту (R7) — тест: `BossArena.Reward.*`
 - [ ] 7. Карта питает выходы всех лифтов, двери открываются и без неё, неисправный выход остаётся закрытым (R12, R13, R15) — тест: `KeyCard.Lifts`
 - [ ] 8. Бонусный лифт без головоломки, босса и награды; `ALevelBonusElevator` и `ELevelRewardKind::Elevator` удалены, кабины у дверей
   (R14) — тест: `BossArena.BonusElevator`
@@ -101,17 +101,20 @@
 - **План** ([LevelRoomZones.cpp](../../Source/TypicalShooter/Private/LevelGen/Rooms/LevelRoomZones.cpp), `PlaceLevelEnd`): вид блока
   `ELevelRoomKind::BossArena`, номер — `FLevelRoomLayout::BossArena`. Арена босса ставится у самого дальнего коридора последней зоны,
   затем главный выход; не поместилось — зона дорастает, потом следующий сид. `FindMainRoute` ведёт к арене босса.
-- Для сборки это арена (`FLevelBlock::IsArena`): ядра, укрытия, точки спавна, двери боя. `PlaceArenaRewards` её пропускает, поэтому
-  ни наград, ни комнат с наградой, ни лифтов, ни головоломок у неё нет.
+- Для сборки это арена (`FLevelBlock::IsArena`): ядра, укрытия, точки спавна, двери боя. `PlaceArenaRewards` ставит у неё только
+  награду босса, поэтому ни комнат с наградой, ни лифтов, ни головоломок у неё нет.
 - **Стиль** — `FLevelBiomeRooms::BossArenaStyle` (`ULevelBossArenaStyle`). `LevelRoomStyles::FillPlanParams` кладёт его размер и высоту
   в параметры плана (`BossArenaSize`, `BossArenaHeight`); не помещается такой высокой — ставится в один слой, как большая арена.
 - **Босс** — `ULevelBiome::Tier` → `ULevelTier::BossClass`. Его же берут кабина бонусного лифта, головоломки (до итераций 8 и 9) и
   финал. Бой арены босса — одна волна из него (`MakeBossWaves`).
 - **Финал** — `BuildFinalePlan`: вход и сразу арена босса, размер и высота из её стиля; победа завершает забег (`SetUpFinale`).
+- **Награда босса** — `ELevelRewardKind::Boss`: точка награды в комнате (ядро или подиум), выдаёт арена после боя, как обычную
+  награду. Редкость считает `LevelRewardRarity`: база большой арены + усилия на пути + `PuzzleEfforts.Boss`.
 - **Ключ-карта** — `ALevelKeyCard` (потомок `BP_KeyCard`), стоит на уровне с начала. Её `ULevelStateComponent` ждёт питания от
   источника: пока его нет, карты нет (`Absent`, скрыта и вне досягаемости); есть — лежит (`Lying`); подобрана (`Taken`) — сама питает
   всё, что к ней привязано, до конца уровня. Подбирает сервер (`EInteractionType::PickUp`, в списке «TAKE»); оба флага
   реплицируются, поэтому опоздавший клиент сразу видит верное. Вид — в блюпринте, событие `OnCardStateChanged`.
+  Ставит её `ALevelRoomsBuilder::SetUpKeyCard` рядом с наградой босса, источник — выигранный бой его арены (`GetClearedPower`).
 - **Проверка данных** — `LevelTileValidation::CheckBiome` / `CheckStyle`, `IsDataValid` у биома, яруса и стиля.
 
 ## Настройка контента
@@ -121,7 +124,8 @@
   `BP_BossArena_<Биом>_*` лежат в `TileSets` и `Prefabs` по тому же пути. Заготовки скопированы с большой арены биома (Slums — с
   Market, Foundry — со Smelter и т. д.) и ждут своего вида; размер у всех 7–12 гексов.
 - Ключ-карта: `Levels/Prefabs/Common/Common/Common/BP_KeyCard` — серая заготовка (плашка и светящаяся полоса), имя `Display Name`,
-  радиус `Interaction Sphere`.
+  радиус `Interaction Sphere`. Класс карты, место рядом с наградой и имя награды: Project Settings → Level Generation → Rewards
+  (`Key Card Class`, `Key Card Offset`, `Boss Reward Name`).
 
 ## Тесты
 - `TypicalShooter.BossArena.Plan` — на 40 сидах: одна арена, тупик у коридора последней зоны, после всех больших арен, маршрут ведёт к
@@ -135,6 +139,8 @@
 - `TypicalShooter.RunBiomes.FinaleLayout`, `.FinaleRun` — финал стоит на арене босса своего биома.
 - `TypicalShooter.KeyCard.PickUp.Server` — карты нет до питания, потом лежит, подбирается один раз и навсегда, все выходы готовы;
   `.Client` — клиент сам не подбирает, опоздавший сразу видит подобранную.
+- `TypicalShooter.BossArena.Reward.Plan` — одна награда босса, на его арене, без головоломки, редкость по правилу; `.Given` — до боя
+  ничего, после — награда и карта рядом; `.NoWaves` — без волн карта тоже появляется.
 
 ## Открытые задачи
 - [ ] Свой вид и звук ключ-карты вместо серой заготовки.

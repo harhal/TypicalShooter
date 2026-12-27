@@ -92,7 +92,8 @@ bool FTileStatesGenPowerSourcesTest::RunTest(const FString& Parameters)
 			const int32 Door = Layout.FindDoor(Layout.GetBlockAt(Reward.Cell), Reward.Block);
 			const int32 Mechanisms = Layout.Mechanisms.FilterByPredicate([Door](const FLevelMechanismSpot& Spot) { return Door != INDEX_NONE && Spot.Door == Door; }).Num();
 			const int32 Puzzles = Layout.Puzzles.FilterByPredicate([Index](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Reward == Index; }).Num();
-			TestEqual(What + TEXT("a reward above the base has one source"), Mechanisms + Puzzles, Reward.Kind == ELevelRewardKind::Base ? 0 : 1);
+			TestEqual(What + TEXT("a reward above the base has one source"), Mechanisms + Puzzles,
+				Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Boss ? 0 : 1);
 			TestTrue(What + TEXT("an upgraded reward takes a puzzle"), Reward.Kind != ELevelRewardKind::Upgraded || Puzzles == 1);
 		}
 		for (const FLevelMechanismSpot& Spot : Layout.Mechanisms)
