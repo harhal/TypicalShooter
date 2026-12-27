@@ -25,7 +25,6 @@ bool FLevelTilesBiomeRewardCoresTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesBiomeRewardCoresTest;
 	ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-	LevelBiomeTest::SetBoss(*Biome, AEnemyCharacter::StaticClass());
 	TestEqual(TEXT("No cores: fine"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 0);
 
 	ULevelTileSet* ShopSet = LevelBiomeTest::MakeSet();

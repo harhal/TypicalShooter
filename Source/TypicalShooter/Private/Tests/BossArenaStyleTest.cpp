@@ -1,5 +1,5 @@
 // Tests for the boss arena's style and boss (BossArena R6): the biome's own style gives the plan its size and height and the
-// room its looks, the boss comes from the biome's tier; a biome without either is an error.
+// room its looks, the boss comes from the run's level; a biome without the style is an error.
 
 #include "Misc/AutomationTest.h"
 
@@ -11,6 +11,7 @@
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "LevelBiomeTestFixture.h"
 #include "LevelRoomsTestFixture.h"
+#include "RunBuildTestFixture.h"
 #include "ShootingTestFixture.h"
 #include "Tests/TestEnemies.h"
 
@@ -55,16 +56,14 @@ bool FBossArenaStylePlanTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossArenaStyleBossTest, "TypicalShooter.BossArena.Style.TierBoss", BossArenaStyleTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossArenaStyleBossTest, "TypicalShooter.BossArena.Style.LevelBoss", BossArenaStyleTest::Flags)
 bool FBossArenaStyleBossTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture(true);
-	ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-	LevelBiomeTest::SetBoss(*Biome, ATestEnemy::StaticClass());
-	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
-	Builder->Biome = Biome;
-	Builder->Seed = 5;
-	Builder->FinishSpawning(FTransform::Identity);
+	const ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
+	URunDefinition* Run = NewObject<URunDefinition>();
+	Run->Levels = {RunBuildTest::MakeLevel({Biome}, 5, ATestEnemy::StaticClass()), RunBuildTest::MakeLevel({Biome}, 9, AEnemyCharacter::StaticClass())};
+	const ALevelRoomsBuilder* Builder = RunBuildTest::SpawnBuilder(*Fixture.World, Run, nullptr, 5);
 	const TObjectPtr<ALevelArena>* Found = Builder->GetArenas().FindByPredicate([Biome](const ALevelArena* Arena)
 	{
 		return Arena && Arena->Style == Biome->Rooms.BossArenaStyle;
@@ -74,7 +73,7 @@ bool FBossArenaStyleBossTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	const ALevelArena* Arena = *Found;
-	TestTrue(TEXT("Its fight is the tier's boss alone"), Arena->Waves.Num() == 1 && Arena->Waves[0].Enemies.Num() == 1
+	TestTrue(TEXT("Its fight is the boss of its own run level alone"), Arena->Waves.Num() == 1 && Arena->Waves[0].Enemies.Num() == 1
 		&& Arena->Waves[0].Enemies[0].EnemyClass == ATestEnemy::StaticClass() && Arena->Waves[0].Enemies[0].Count == 1);
 	for (const ALevelArena* Other : Builder->GetArenas())
 	{
@@ -88,13 +87,8 @@ bool FBossArenaStyleValidationTest::RunTest(const FString& Parameters)
 {
 	using namespace BossArenaStyleTest;
 	ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-	LevelBiomeTest::SetBoss(*Biome, ATestEnemy::StaticClass());
 	const auto Check = [Biome]() { return LevelTileValidation::CheckBiome(*Biome); };
-	TestFalse(TEXT("A tier with a boss and a boss arena: fine"), HasError(Check(), TEXT("oss")));
-	LevelBiomeTest::SetBoss(*Biome, nullptr);
-	TestTrue(TEXT("A tier without a boss"), HasError(Check(), TEXT("has no boss")));
-	Biome->Tier = nullptr;
-	TestTrue(TEXT("No tier"), HasError(Check(), TEXT("No tier")));
+	TestFalse(TEXT("A boss arena: fine"), HasError(Check(), TEXT("oss")));
 
 	ULevelBossArenaStyle& Style = LevelBiomeTest::GetBossArenaStyle(*Biome);
 	TestFalse(TEXT("The style needs no encounter"), HasError(LevelTileValidation::CheckStyle(Style), TEXT("encounter")));

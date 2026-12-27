@@ -7,6 +7,7 @@
 
 #include "LevelBiomeTestFixture.h"
 #include "ShootingTestFixture.h"
+#include "Enemies/EnemyCharacter.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
@@ -24,10 +25,11 @@ namespace RunBuildTest
 		return Biome;
 	}
 
-	inline FRunLevel MakeLevel(const TArray<const ULevelBiome*>& Biomes, const int32 Level)
+	inline FRunLevel MakeLevel(const TArray<const ULevelBiome*>& Biomes, const int32 Level, const TSubclassOf<AEnemyCharacter> Boss = nullptr)
 	{
 		FRunLevel Result;
 		Result.Level = Level;
+		Result.BossClass = Boss;
 		for (const ULevelBiome* Biome : Biomes)
 		{
 			Result.Biomes.Add({Biome, 1.f});

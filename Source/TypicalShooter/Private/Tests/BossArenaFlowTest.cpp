@@ -1,5 +1,5 @@
 // End-to-end check of the boss arena and the key card in Play In Editor on Lvl_Rooms (BossArena R1-R15): a bonus lift does not
-// leave without the card, the tier's boss waits on its arena, his key card is picked up with E and seen in the HUD, then the
+// leave without the card, the level's boss waits on its arena, his key card is picked up with E and seen in the HUD, then the
 // same lift leaves for the next level, where the team has no card.
 
 #include "Misc/AutomationTest.h"
@@ -17,9 +17,9 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelKeyCard.h"
-#include "LevelGen/LevelTier.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/States/LevelStateComponent.h"
+#include "Run/RunDefinition.h"
 #include "Tests/InputTestKeys.h"
 #include "Tests/PIETestWorld.h"
 #include "Tests/PlayerMortalityTestGuard.h"
@@ -218,10 +218,10 @@ namespace BossArenaFlowTest
 	void AddBeatBoss(FAutomationTestBase* Test, const TSharedRef<FState>& State)
 	{
 		WaitUntil(Test, State, TEXT("The player is in the boss arena"), 1.0, [State]() { return State->EnterBossArena(); });
-		WaitUntil(Test, State, TEXT("The tier's boss comes, alone"), 10.0, [State]()
+		WaitUntil(Test, State, TEXT("The level's boss comes, alone"), 10.0, [State]()
 		{
 			const TArray<AEnemyCharacter*> Enemies = State->GetEnemies();
-			return Enemies.Num() == 1 && Enemies[0]->GetClass() == State->Builder->Biome->Tier->BossClass.Get();
+			return Enemies.Num() == 1 && Enemies[0]->GetClass() == State->Builder->Run->Levels[0].BossClass.Get();
 		});
 		WaitUntil(Test, State, TEXT("The boss dies"), 1.0, [State]()
 		{

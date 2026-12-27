@@ -241,8 +241,8 @@
   Все выходы последнего уровня ведут туда (`PickBiomes` с повтором, без неисправных; табличка — только имя биома).
   Профиль `DA_Layout_Finale` с `FLevelRoomsParams::bFinale`: `LevelRooms::BuildFinalePlan` — вход и арена босса
   (размер и высота из `BossArenaStyle` биома) за дверью Arena прямо из шахты (`FLevelRoomLayout::bFinale` снимает правило «шахта — только к
-  коридору»), без выхода, наград, магазина и лифтов. Бой арены — одна волна из босса яруса биома
-  (`MakeBossWaves`; в `DA_Tier_Finale` — `BP_Boss_Finale`, потомок `BP_Boss` с утроенным здоровьем); конец боя (`FightOver`) на следующем тике — `CompleteRun` и новый забег. Уровень финала —
+  коридору»), без выхода, наград, магазина и лифтов. Бой арены — одна волна из босса уровня
+  (`MakeBossWaves`; у финала — `BP_Boss_Finale`, потомок `BP_Boss` с утроенным здоровьем); конец боя (`FightOver`) на следующем тике — `CompleteRun` и новый забег. Уровень финала —
   последний + 5 (55).
 
 ## Настройка контента
@@ -263,7 +263,7 @@
 6. Тема биома: цвета в `DA_Theme_<Biome>`, текстуры в `MI_<Biome>_Surface`. Иконку биома для таблички выхода задать в
    `DA_Biome_<Biome>.Icon`.
 7. Бой арены: своё `Encounter` в `DA_ArenaStyle_<Style>`. Пока стоит серый (Security / Ritual / Hellfire по таблице).
-   Босс — `BossClass` в ассете яруса `DA_Tier_*`, у биома заполнить `Tier` и `BossArenaStyle` ([BossArena](BossArena.md)).
+   Босс — `Boss Class` уровня забега, у биома заполнить `BossArenaStyle` ([BossArena](BossArena.md)).
 
 Правила:
 - Новый вариант тайла — новый блюпринт тайла в `Levels/Prefabs/…` и строка с весом в `DA_TileSet_<Style>`.

@@ -74,7 +74,6 @@ bool FRunBiomeBrokenExitTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	const ULevelBiome* Own = LevelBiomeTest::MakeBiome();
 	const ULevelBiome* Next = LevelBiomeTest::MakeBiome();
-	LevelBiomeTest::SetBoss(*Own, ATestEnemy::StaticClass());
 	ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, MakeRun(*Own, *Next), true);
 	if (!TestTrue(TEXT("The run's first level in its only biome"), Builder->Biome == Own)
 		|| !TestTrue(TEXT("A level with bonus elevators"), Builder->GetLayout().BonusElevators.Num() > 0))

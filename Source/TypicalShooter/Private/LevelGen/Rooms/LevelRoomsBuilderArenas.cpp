@@ -9,7 +9,7 @@
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelKeyCard.h"
 #include "LevelGen/LevelSeeds.h"
-#include "LevelGen/LevelTier.h"
+#include "Run/RunDefinition.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
@@ -95,8 +95,8 @@ void ALevelRoomsBuilder::SetUpBlockArenas()
 
 TSubclassOf<AEnemyCharacter> ALevelRoomsBuilder::GetBossClass() const
 {
-	const ULevelTier* Tier = Biome ? Biome->Tier.Get() : nullptr;
-	return Tier ? Tier->BossClass.LoadSynchronous() : nullptr;
+	const FRunLevel* Level = GetRunLevel(LevelNumber);
+	return Level ? Level->BossClass.LoadSynchronous() : nullptr;
 }
 
 ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Random, FRandomStream& StyleRandom, const bool bOnlyFollowUps)

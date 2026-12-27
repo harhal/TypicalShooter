@@ -34,8 +34,7 @@ namespace RunBiomeMainRunTest
 		Test.TestNotNull(TEXT("finale: one biome"), Boardroom);
 		Test.TestTrue(TEXT("finale: after the last level"), !Run.Levels.IsEmpty() && Finale.Level > Run.Levels.Last().Level);
 		Test.TestTrue(TEXT("finale: a finale layout"), Finale.LayoutProfile && Finale.LayoutProfile->Rooms.bFinale);
-		const ULevelTier* Tier = Boardroom ? Boardroom->Tier.Get() : nullptr;
-		const UClass* Boss = Tier ? Tier->BossClass.LoadSynchronous() : nullptr;
+		const UClass* Boss = Finale.BossClass.LoadSynchronous();
 		const UClass* Stub = LoadClass<AEnemyCharacter>(nullptr, TEXT("/Game/Enemies/Blueprints/Common/Test/Common/BP_Boss.BP_Boss_C"));
 		if (!Test.TestTrue(TEXT("finale: its boss derives BP_Boss"), Boss && Stub && Boss != Stub && Boss->IsChildOf(Stub)))
 		{

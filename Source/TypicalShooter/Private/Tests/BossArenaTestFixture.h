@@ -1,4 +1,4 @@
-// A level built around its boss arena (BossArena): a run level whose tier's boss is a test enemy, a player to walk in.
+// A level built around its boss arena (BossArena): a run level whose boss is a test enemy, a player to walk in.
 
 #pragma once
 
@@ -16,7 +16,7 @@
 
 namespace BossArenaTest
 {
-	/** A run level (enemies of level 5) whose tier's boss is a test enemy. */
+	/** A run level (enemies of level 5) whose boss is a test enemy. */
 	struct FBossLevel
 	{
 		ShootingTest::FWorldFixture Fixture{true};
@@ -26,9 +26,8 @@ namespace BossArenaTest
 		explicit FBossLevel(const int32 Seed = 7)
 		{
 			const ULevelBiome* Biome = RunBuildTest::MakeBiome();
-			LevelBiomeTest::SetBoss(*Biome, ATestEnemy::StaticClass());
 			URunDefinition* Run = NewObject<URunDefinition>();
-			Run->Levels = {RunBuildTest::MakeLevel({Biome}, 5)};
+			Run->Levels = {RunBuildTest::MakeLevel({Biome}, 5, ATestEnemy::StaticClass())};
 			Builder = RunBuildTest::SpawnBuilder(*Fixture.World, Run, nullptr, Seed);
 			for (ALevelArena* Any : Builder->GetArenas())
 			{

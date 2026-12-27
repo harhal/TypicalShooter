@@ -26,11 +26,10 @@ namespace RunBiomeFinaleRunTest
 
 		FFinaleRun()
 		{
-			LevelBiomeTest::SetBoss(*Finale, ATestEnemy::StaticClass());
 			ULevelLayoutProfile* Profile = LevelParamsTest::MakeProfile();
 			Profile->Rooms.bFinale = true;
 			Definition->Levels = {RunBuildTest::MakeLevel({First}, 5)};
-			Definition->Finale = RunBuildTest::MakeLevel({Finale}, 55);
+			Definition->Finale = RunBuildTest::MakeLevel({Finale}, 55, ATestEnemy::StaticClass());
 			Definition->Finale.LayoutProfile = Profile;
 		}
 	};

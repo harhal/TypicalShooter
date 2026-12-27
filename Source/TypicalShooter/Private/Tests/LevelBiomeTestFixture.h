@@ -14,7 +14,6 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
-#include "LevelGen/LevelTier.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
@@ -171,14 +170,6 @@ namespace LevelBiomeTest
 		{
 			AddToStyle(*Style, ELevelTileRole::Exit, GetPlainPrefab(ELevelTileRole::Exit));
 		}
-	}
-
-	/** The biome gets a tier of its own with this boss. */
-	inline void SetBoss(const ULevelBiome& Biome, const TSubclassOf<AEnemyCharacter> Class)
-	{
-		ULevelTier* Tier = NewObject<ULevelTier>();
-		Tier->BossClass = Class;
-		const_cast<ULevelBiome&>(Biome).Tier = Tier;
 	}
 
 	/** One arena style in both arena lists, a style per other kind, all on Set (none = MakeSet()); the elevators' has an exit. */

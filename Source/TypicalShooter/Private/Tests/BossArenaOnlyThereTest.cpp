@@ -7,7 +7,7 @@
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Enemies/EnemyCharacter.h"
-#include "LevelGen/LevelTier.h"
+#include "Run/RunDefinition.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 
 namespace BossArenaOnlyThereTest
@@ -34,15 +34,18 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBossArenaOnlyThereTest, "TypicalShooter.BossAr
 bool FBossArenaOnlyThereTest::RunTest(const FString& Parameters)
 {
 	TArray<const UClass*> Bosses;
-	for (const ULevelTier* Tier : BossArenaOnlyThereTest::LoadAll<ULevelTier>())
+	for (const URunDefinition* Run : BossArenaOnlyThereTest::LoadAll<URunDefinition>())
 	{
-		if (const UClass* Boss = Tier->BossClass.LoadSynchronous())
+		for (const FRunLevel& Level : Run->Levels)
 		{
-			Bosses.AddUnique(Boss);
+			if (const UClass* Boss = Level.BossClass.LoadSynchronous())
+			{
+				Bosses.AddUnique(Boss);
+			}
 		}
 	}
 	const TArray<const ULevelEncounter*> Encounters = BossArenaOnlyThereTest::LoadAll<ULevelEncounter>();
-	TestTrue(TEXT("The tiers have bosses, the arenas encounters"), !Bosses.IsEmpty() && !Encounters.IsEmpty());
+	TestTrue(TEXT("The runs have bosses, the arenas encounters"), !Bosses.IsEmpty() && !Encounters.IsEmpty());
 	for (const ULevelEncounter* Encounter : Encounters)
 	{
 		for (const FLevelEncounterEnemy& Enemy : Encounter->Enemies)

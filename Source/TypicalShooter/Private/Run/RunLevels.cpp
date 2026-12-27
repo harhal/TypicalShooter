@@ -68,6 +68,10 @@ TArray<FString> RunLevels::Validate(const URunDefinition& Run)
 		{
 			Problems.Add(PROBLEM_TEXT(TEXT("Level %d has no layout profile"), Index + 1));
 		}
+		if (Level.BossClass.IsNull())
+		{
+			Problems.Add(PROBLEM_TEXT(TEXT("Level %d has no boss"), Index + 1));
+		}
 	}
 	return Problems;
 }

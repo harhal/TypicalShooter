@@ -8,7 +8,7 @@
 #include "CoreMinimal.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelGenSettings.h"
-#include "LevelGen/LevelTier.h"
+#include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"

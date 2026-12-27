@@ -4,7 +4,6 @@
 
 #include "Content/ProblemText.h"
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/LevelTier.h"
 #include "LevelGen/LevelThemeSettings.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -130,20 +129,12 @@ namespace LevelTileSetValidationPrivate
 		}
 	}
 
-	/** The biome has a boss arena and its tier a boss to fight there (BossArena R6). */
-	void CheckBoss(const ULevelBiome& Biome, TArray<FLevelTileIssue>& Issues)
+	/** The biome has a boss arena (BossArena R6); the boss is the run level's. */
+	void CheckBossArena(const ULevelBiome& Biome, TArray<FLevelTileIssue>& Issues)
 	{
 		if (!Biome.Rooms.BossArenaStyle)
 		{
 			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("No boss arena style: the boss arena has no tiles."))});
-		}
-		if (!Biome.Tier)
-		{
-			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("No tier: the boss arena has no boss."))});
-		}
-		else if (Biome.Tier->BossClass.IsNull())
-		{
-			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("The tier %s has no boss."), *Biome.Tier->GetName())});
 		}
 	}
 
@@ -354,7 +345,7 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome
 	{
 		LevelTileSetValidationPrivate::CheckTileStates(Elevator->GetName(), *Elevator->TileSet, ELevelTileRole::Exit, Issues);
 	}
-	LevelTileSetValidationPrivate::CheckBoss(Biome, Issues);
+	LevelTileSetValidationPrivate::CheckBossArena(Biome, Issues);
 	TArray<const ULevelRoomStyle*> Others = {Biome.Rooms.CorridorStyle.Get(), Biome.Rooms.ShopStyle.Get(), Biome.Rooms.RewardRoomStyle.Get(),
 		Biome.Rooms.BossArenaStyle.Get()};
 	for (const TArray<FLevelArenaStyleEntry>* List : {&Biome.Rooms.BigArenaStyles, &Biome.Rooms.SmallArenaStyles})

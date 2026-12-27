@@ -211,7 +211,7 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Enemies (`Enemies/`) | a StateTree per type that uses GAS abilities (`UEnemyAbility`), group director with attack tokens, tactics and six types | `Enemies.md`, `EnemyBehaviorTrees.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md`, `SummonerBody.md`, `CasterBody.md`, `HackerBody.md`, `RoboHoundBody.md` |
 | Level rooms, puzzles, structures, shop (`LevelGen/Rooms/`, `Shop/`) | a pure plan of blocks and doors built by `ALevelRoomsBuilder` | `LevelRooms.md`, `ArenaPuzzles.md`, `PuzzleSlots.md`, `LevelStructures.md`, `LevelGenerationRules.md` |
 | Level tiles (`LevelGen/Tiles/`, editor `LevelTileEditor/`) | a tile is a blueprint class with a role, sets, one tile per cell, validation and editor windows | `TileActor.md`, `LevelTiles.md`, `TileOccupancy.md`, `CoreEditor.md` |
-| Boss arena, key card (`LevelGen/LevelKeyCard`, `LevelTier`, `Rooms/LevelRoomsBuilderArenas`) | the tier's boss on the biome's boss arena ends the main route; his key card powers every exit lift | `BossArena.md` |
+| Boss arena, key card (`LevelGen/LevelKeyCard`, `Rooms/LevelRoomsBuilderArenas`) | the run level's boss on the biome's boss arena ends the main route; his key card powers every exit lift | `BossArena.md` |
 | Tile states, lamps (`LevelGen/States/`, `StateIndicators/`) | broken / sealed / awaiting power / ready and power links | `TileStates.md`, `StateIndicators.md` |
 | Run, biomes (`Run/`) | run definition, biome and room style assets, enemy / loot level | `Run.md`, `RunBiomes.md`, `BiomeSettings.md` |
 | Game loop, meta (`GameLoop/`, `Meta/`) | lobby → run → lobby, death, pause menu, saved meta progress | `GameLoop.md` |

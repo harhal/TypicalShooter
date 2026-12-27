@@ -1,5 +1,5 @@
-// Boss arena style (BossArena R6): an arena style of its own per biome with its size. Its fight is the boss of the biome's
-// tier (ULevelTier), so it needs no encounter; it has no puzzles either.
+// Boss arena style (BossArena R6): an arena style of its own per biome with its size. Its fight is the boss of the
+// run's level (FRunLevel::BossClass), so it needs no encounter; it has no puzzles either.
 
 #pragma once
 

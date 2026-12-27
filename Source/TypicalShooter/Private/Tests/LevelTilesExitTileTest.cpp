@@ -68,7 +68,6 @@ bool FLevelTilesBiomeExitTilesTest::RunTest(const FString& Parameters)
 {
 	using namespace LevelTilesExitTileTest;
 	ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
-	LevelBiomeTest::SetBoss(*Biome, AEnemyCharacter::StaticClass());
 	RemoveExits(LevelBiomeTest::GetElevatorStyle(*Biome));
 	TestEqual(TEXT("An elevator style without an Exit tile is an error: no way out"), CountErrors(LevelTileValidation::CheckBiome(*Biome)), 1);
 	AddExit(LevelBiomeTest::GetElevatorStyle(*Biome));
