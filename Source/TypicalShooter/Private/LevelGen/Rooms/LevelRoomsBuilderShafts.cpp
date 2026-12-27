@@ -39,7 +39,6 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 			continue;
 		}
 		const FLevelCell Cell = Layout.GetElevatorCell(Shaft);
-		const float FarHeight = (LevelRooms::GetShaftFarLayer(Layout, Shaft) - Cell.Layer) * Geometry.LayerHeight;
 		if (Shaft == Layout.Entrance && IsValid(CarriedCab))
 		{
 			// The previous exit's cab: the level was built around it while it rides (A4a, A4b).
@@ -59,12 +58,7 @@ void ALevelRoomsBuilder::SetUpElevatorCabs()
 		if (Shaft == Layout.Entrance)
 		{
 			// The players arrive: the cab comes from the far end of the shaft (A3).
-			Cab->StartRide(FarHeight, 0.f);
-		}
-		else if (Shaft != Layout.MainExit)
-		{
-			// A bonus elevator's cab waits for its puzzle at the far end, then brings the boss (A3a).
-			Cab->RestAt(FarHeight);
+			Cab->StartRide((LevelRooms::GetShaftFarLayer(Layout, Shaft) - Cell.Layer) * Geometry.LayerHeight, 0.f);
 		}
 		ElevatorCabs.Add(Cab);
 	}

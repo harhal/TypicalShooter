@@ -41,8 +41,6 @@ namespace ArenaPuzzlesGenerateTest
 			if (Puzzles.Num() == 1)
 			{
 				Test.TestEqual(FString::Printf(TEXT("Seed %d: puzzle of the reward's arena"), Layout.Seed), Puzzles[0].Block, Reward.Block);
-				Test.TestTrue(FString::Printf(TEXT("Seed %d: an elevator puzzle has no boss"), Layout.Seed),
-					Reward.Kind != ELevelRewardKind::Elevator || Puzzles[0].Spec.FollowUp != EArenaPuzzleFollowUp::Boss);
 			}
 		}
 	}

@@ -27,7 +27,6 @@ namespace ArenaPuzzlesRollTest
 		FArenaPuzzleRollParams Params = LevelParamsTest::Puzzles();
 		Params.UpgradedReward = Only(EArenaPuzzleKind::DestroyAllObjects);
 		Params.RewardRoom = Only(EArenaPuzzleKind::PressAllButtonsTimed, 1.f);
-		Params.BonusElevator = Only(EArenaPuzzleKind::PowerMechanisms, 0.f, 1.f);
 		return Params;
 	}
 }
@@ -37,26 +36,27 @@ bool FArenaPuzzlesRollTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaPuzzlesRollTest;
 	const FArenaPuzzleRollParams Params = MakeParams();
+	FArenaPuzzleRollParams WithMechanisms = Params;
+	WithMechanisms.RewardRoom = Only(EArenaPuzzleKind::PowerMechanisms);
 	FRandomStream Random(7);
 	TSet<int32> Counts, MechanismCounts;
 	for (int32 Index = 0; Index < Rolls; ++Index)
 	{
 		const FArenaPuzzleSpec Upgraded = ArenaPuzzles::Roll(Params, ELevelRewardKind::Upgraded, Random);
 		const FArenaPuzzleSpec RewardRoom = ArenaPuzzles::Roll(Params, ELevelRewardKind::RewardRoom, Random);
-		const FArenaPuzzleSpec Elevator = ArenaPuzzles::Roll(Params, ELevelRewardKind::Elevator, Random);
+		const FArenaPuzzleSpec Mechanisms = ArenaPuzzles::Roll(WithMechanisms, ELevelRewardKind::RewardRoom, Random);
 		if (!TestEqual(TEXT("Upgraded kind by its weights"), Upgraded.Kind, EArenaPuzzleKind::DestroyAllObjects)
 			|| !TestEqual(TEXT("RewardRoom kind by its weights"), RewardRoom.Kind, EArenaPuzzleKind::PressAllButtonsTimed)
-			|| !TestEqual(TEXT("Elevator kind by its weights"), Elevator.Kind, EArenaPuzzleKind::PowerMechanisms))
+			|| !TestEqual(TEXT("Mechanisms by their weight"), Mechanisms.Kind, EArenaPuzzleKind::PowerMechanisms))
 		{
 			return true;
 		}
 		Counts.Add(Upgraded.TriggerCount);
-		MechanismCounts.Add(Elevator.TriggerCount);
+		MechanismCounts.Add(Mechanisms.TriggerCount);
 		TestEqual(TEXT("Not timed: no limit"), Upgraded.TimeLimit, 0.f);
 		TestEqual(TEXT("Timed: limit per trigger"), RewardRoom.TimeLimit, RewardRoom.TriggerCount * Params.TimePerTrigger);
 		TestEqual(TEXT("No follow-up at zero chances"), Upgraded.FollowUp, EArenaPuzzleFollowUp::None);
 		TestEqual(TEXT("Wave at wave chance 1"), RewardRoom.FollowUp, EArenaPuzzleFollowUp::Wave);
-		TestEqual(TEXT("An elevator never gets a boss"), Elevator.FollowUp, EArenaPuzzleFollowUp::None);
 	}
 	TArray<int32> Sorted = Counts.Array(), SortedMechanisms = MechanismCounts.Array();
 	Sorted.Sort();

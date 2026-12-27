@@ -43,9 +43,9 @@ namespace ArenaPuzzleRollImpl
 		return FMath::Min(Min + FMath::FloorToInt32(Roll01 * (Max - Min + 1)), Max);
 	}
 
-	EArenaPuzzleFollowUp PickFollowUp(const FArenaPuzzleChances& Chances, const bool bAllowBoss, const float Roll01)
+	EArenaPuzzleFollowUp PickFollowUp(const FArenaPuzzleChances& Chances, const float Roll01)
 	{
-		const float Boss = bAllowBoss ? FMath::Clamp(Chances.BossChance, 0.f, 1.f) : 0.f;
+		const float Boss = FMath::Clamp(Chances.BossChance, 0.f, 1.f);
 		if (Roll01 < Boss)
 		{
 			return EArenaPuzzleFollowUp::Boss;
@@ -59,7 +59,6 @@ const FArenaPuzzleChances& FArenaPuzzleRollParams::GetChances(const ELevelReward
 	switch (Reward)
 	{
 	case ELevelRewardKind::RewardRoom: return RewardRoom;
-	case ELevelRewardKind::Elevator: return BonusElevator;
 	default: return UpgradedReward;
 	}
 }
@@ -75,6 +74,6 @@ FArenaPuzzleSpec ArenaPuzzles::Roll(const FArenaPuzzleRollParams& Params, const 
 	Spec.Kind = ArenaPuzzleRollImpl::PickKind(Chances.Kinds, KindRoll);
 	Spec.TriggerCount = ArenaPuzzleRollImpl::PickCount(Params, Spec.Kind, CountRoll);
 	Spec.TimeLimit = IsTimed(Spec.Kind) ? Spec.TriggerCount * Params.TimePerTrigger : 0.f;
-	Spec.FollowUp = ArenaPuzzleRollImpl::PickFollowUp(Chances, Reward != ELevelRewardKind::Elevator, FollowUpRoll);
+	Spec.FollowUp = ArenaPuzzleRollImpl::PickFollowUp(Chances, FollowUpRoll);
 	return Spec;
 }

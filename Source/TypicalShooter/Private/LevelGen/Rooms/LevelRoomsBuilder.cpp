@@ -16,7 +16,6 @@
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
@@ -236,16 +235,12 @@ void ALevelRoomsBuilder::SetUpExits()
 	}
 	const TArray<FLevelParams> Options = GetExitOptions();
 	SpawnExit(Layout.MainExit, GetExitOption(Options, 0));
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomBonusElevators);
 	for (int32 Index = 0; Index < Layout.BonusElevators.Num(); ++Index)
 	{
-		const FLevelBonusElevator& Spot = Layout.BonusElevators[Index];
-		ALevelExit* Exit = SpawnExit(Spot.Block, GetExitOption(Options, Index + 1));
-		if (Exit)
+		if (ALevelExit* Exit = SpawnExit(Layout.BonusElevators[Index].Block, GetExitOption(Options, Index + 1)))
 		{
 			BreakIfLeadsNowhere(*Exit);
 		}
-		SetUpBonusElevator(Spot, Exit, Random);
 	}
 	SetUpKeyCard();
 }
@@ -415,7 +410,6 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(Mechanisms);
 	DestroyAll(Arenas);
 	DestroyAll(BlockArenas);
-	DestroyAll(BonusElevators);
 	DestroyAll(Puzzles);
 	DestroyAll(PuzzleTriggers);
 	TArray<AActor*> Card{KeyCard};

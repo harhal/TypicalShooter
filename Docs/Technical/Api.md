@@ -52,7 +52,7 @@ C++ хранит состояние и правила, поведение пиш
   события `OnPoweringChanged`, `OnTileStateChanged`; элемент кладёт `InsertElement`.
 - `ALevelCover`: `FitWall` ставит меш на место стенки, команда `Break`, события `OnShapeChanged`, `OnBroken`; `GetFootprints` — стенки сверху.
   `ALevelShopOffer`: события `OnSold`, `OnTileStateChanged`; `SetOffer` до `FinishSpawning`.
-- `ALevelElevatorCab`: `StartRide` / `RestAt` — сервер, `OnRideChanged`, `GetShaftScroll`. `ALevelExit`: команда `RequestUse`, события
+- `ALevelElevatorCab`: `StartRide` — сервер, `OnRideChanged`, `GetShaftScroll`. `ALevelExit`: команда `RequestUse`, события
   `OnUsed`, `OnDestinationChanged`, `OnTileStateChanged`, `OnWaitingChanged`. `UHudStyleLibrary::GetHudColor` — палитра HUD для графов.
 - `ALevelKeyCard`: `GetStates()` — его источник приносит карту, а к нему привязывают то, что карта открывает; `GetCardState`, событие
   `OnCardStateChanged`.

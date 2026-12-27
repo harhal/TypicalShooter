@@ -9,7 +9,6 @@
 #include "PuzzleSlotsTestDecor.h"
 #include "RunBuildTestFixture.h"
 #include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelRewardRarity.h"
 
 namespace LevelTilesPropTilesTest

@@ -11,7 +11,6 @@
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/LevelTier.h"
 #include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelElevatorCab.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
@@ -123,8 +122,8 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	{
 		ALevelDoor* Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
 		const ELevelDoorState State = Layout.Doors[DoorIndex].State;
-		// A bonus elevator's door is held open by its boss fight only. A follow-up-only arena locks every door of its block but its reward rooms' sealed walls.
-		if (Door && (bOnlyFollowUps ? State != ELevelDoorState::RewardRoomWall : State == ELevelDoorState::Arena || State == ELevelDoorState::Elevator))
+		// A follow-up-only arena locks every door of its block but its reward rooms' sealed walls.
+		if (Door && (bOnlyFollowUps ? State != ELevelDoorState::RewardRoomWall : State == ELevelDoorState::Arena))
 		{
 			Arena->Doors.Add(Door);
 			const FLevelBlock& Behind = Layout.Blocks[Layout.Doors[DoorIndex].GetOtherBlock(Block)];
@@ -143,7 +142,7 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	{
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
 		// Base and reward room rewards come with the first fight (the reward room one behind its wall); the upgraded one with its
-		// puzzle, if it has one (TileStates R31), an elevator's after its boss.
+		// puzzle, if it has one (TileStates R31).
 		const bool bWithFight = Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Boss || Reward.Kind == ELevelRewardKind::RewardRoom
 			|| (Reward.Kind == ELevelRewardKind::Upgraded && !HasPuzzle(Index));
 		if (Reward.Block == Block && bWithFight)
@@ -156,47 +155,4 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 	Arena->EnemyLevel = GetEnemyLevel();
 	Arena->FinishSpawning(Transform);
 	return Arena;
-}
-
-void ALevelRoomsBuilder::SetUpBonusElevator(const FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random)
-{
-	const int32 ArenaIndex = Arenas.IndexOfByPredicate([this, &Spot](const ALevelArena* Arena)
-	{
-		return IsValid(Arena) && Arena->Cells == Layout.Blocks[Spot.Arena].Cells;
-	});
-	const FLevelCell Cell = Layout.GetElevatorCell(Spot.Block);
-	const FTransform Transform(Geometry.GetCellLocation(Cell));
-	ALevelBonusElevator* Elevator = GetWorld()->SpawnActorDeferred<ALevelBonusElevator>(ALevelBonusElevator::StaticClass(), Transform, this);
-	Elevator->Arena = Arenas.IsValidIndex(ArenaIndex) ? Arenas[ArenaIndex].Get() : nullptr;
-	Elevator->Cell = Cell;
-	Elevator->Geometry = Geometry;
-	const int32 DoorIndex = Layout.FindDoor(Spot.Block, Spot.Arena);
-	Elevator->Door = Doors.IsValidIndex(DoorIndex) ? Doors[DoorIndex].Get() : nullptr;
-	Elevator->Exit = Exit;
-	const TObjectPtr<ALevelElevatorCab>* Cab = ElevatorCabs.FindByPredicate([&Transform](const ALevelElevatorCab* Item)
-	{
-		return IsValid(Item) && Item->GetActorLocation().Equals(Transform.GetLocation(), 1.0);
-	});
-	Elevator->Cab = Cab ? Cab->Get() : nullptr;
-	Elevator->BossClass = GetBossClass();
-	// Kept so the stream stays as it was (the extra wave is the elevator puzzle's follow-up now).
-	Random.RandRange(0, 0);
-	const int32 RewardIndex = Layout.Rewards.IndexOfByPredicate([&Spot](const FLevelRewardSpot& Reward)
-	{
-		return Reward.Block == Spot.Arena && Reward.Kind == ELevelRewardKind::Elevator;
-	});
-	if (Layout.Rewards.IsValidIndex(RewardIndex))
-	{
-		Elevator->Reward = MakeReward(RewardIndex);
-		Elevator->Reward.Quality = Spot.Quality;
-	}
-	Elevator->LootTable = Biome->LootTable;
-	Elevator->LootLevel = GetLootLevel();
-	Elevator->FinishSpawning(Transform);
-	if (IsValid(Elevator->Arena))
-	{
-		// Not before the arena is cleared, even with a full mechanism or no other source (TileStates R31, R33).
-		Elevator->GetStates()->AddSource(Elevator->Arena->GetClearedPower());
-	}
-	BonusElevators.Add(Elevator);
 }

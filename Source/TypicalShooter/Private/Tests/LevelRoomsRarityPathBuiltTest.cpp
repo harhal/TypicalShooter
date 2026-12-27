@@ -10,7 +10,6 @@
 #include "RunBuildTestFixture.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelRewardRarity.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsRarityPathBuiltTest, "TypicalShooter.LevelRooms.RarityPath.Built", RunBuildTest::Flags)
@@ -49,11 +48,6 @@ bool FLevelRoomsRarityPathBuiltTest::RunTest(const FString& Parameters)
 					TestTrue(What + TEXT(": its container carries it"), Container.Seed != ContainerSeed || Container.Quality == Reward.Quality);
 				}
 			}
-		}
-		for (int32 Index = 0; Index < Builder->GetBonusElevators().Num(); ++Index)
-		{
-			TestEqual(FString::Printf(TEXT("Seed %d elevator %d: its reward's rarity"), Seed, Index),
-				Builder->GetBonusElevators()[Index]->Reward.Quality, Expected.BonusElevators[Index].Quality);
 		}
 	}
 	TestTrue(TEXT("Some rewards lie behind steps"), Raised > 0);

@@ -45,8 +45,6 @@ enum class ELevelDoorState : uint8
 	Arena,
 	/** A hinted wall of an arena that opens once the arena is cleared. */
 	RewardRoomWall,
-	/** The door of a bonus elevator: opens once the elevator's boss is beaten. */
-	Elevator,
 };
 
 /** Cover on an arena (LevelStructures R3). */
@@ -138,8 +136,6 @@ enum class ELevelRewardKind : uint8
 	Upgraded,
 	/** Inside a reward room. */
 	RewardRoom,
-	/** The special reward of a bonus elevator's boss. */
-	Elevator,
 	/** The special reward of the boss arena, given out with the key card (BossArena R7). */
 	Boss,
 };
@@ -155,12 +151,11 @@ struct TYPICALSHOOTER_API FLevelRewardSpot
 	int32 Quality = 0;
 };
 
-/** A bonus elevator of an arena (R11). */
+/** A bonus elevator of an arena (R11): one more exit (BossArena R14). */
 struct TYPICALSHOOTER_API FLevelBonusElevator
 {
 	int32 Block = INDEX_NONE;
 	int32 Arena = INDEX_NONE;
-	int32 Quality = 0;
 };
 
 /** The puzzle opening an above-base reward of a block (ArenaPuzzles R3, R9; LevelGenerationRules A7). */
@@ -176,14 +171,12 @@ struct TYPICALSHOOTER_API FLevelArenaPuzzle
 	FArenaPuzzleSpec Spec;
 };
 
-/** A mechanism (R12): opens a mechanism door or helps launch a bonus elevator; the player brings its resource (BiomeSettings R15). */
+/** A mechanism (R12): powers a door or is a puzzle's trigger; the player brings its resource (BiomeSettings R15). */
 struct TYPICALSHOOTER_API FLevelMechanismSpot
 {
 	FLevelCell Cell;
-	/** The door it stands at, on Cell's side; it powers the door, or the elevator behind it. INDEX_NONE for a puzzle's trigger. */
+	/** The door it stands at, on Cell's side, and powers. INDEX_NONE for a puzzle's trigger. */
 	int32 Door = INDEX_NONE;
-	/** The bonus elevator (block) it calls or helps to call, INDEX_NONE if none. */
-	int32 Elevator = INDEX_NONE;
 	/** The PowerMechanisms puzzle it is a trigger of, INDEX_NONE if none. */
 	int32 Puzzle = INDEX_NONE;
 	/** The element is inside from the start; else the player brings one (TileStates R28). */

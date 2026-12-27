@@ -17,7 +17,7 @@ struct TYPICALSHOOTER_API FLevelPowerParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
 	float MainRouteShare = 0.f;
 
-	/** Share of the branches (bypasses, reward rooms, bonus elevators, upgraded rewards) that get a source. Without one a
+	/** Share of the branches (bypasses, reward rooms, upgraded rewards) that get a source. Without one a
 	    bypass is open, a reward room is behind a wall to shoot through, the others come once the arena is cleared. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
 	float BranchShare = 0.f;
@@ -26,7 +26,7 @@ struct TYPICALSHOOTER_API FLevelPowerParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
 	float BypassMechanismShare = 0.f;
 
-	/** The same for reward rooms and bonus elevators (upgraded rewards always take a puzzle). */
+	/** The same for reward rooms (upgraded rewards always take a puzzle). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
 	float RewardMechanismShare = 0.f;
 

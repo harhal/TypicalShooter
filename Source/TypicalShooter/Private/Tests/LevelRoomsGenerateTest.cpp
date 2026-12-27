@@ -32,7 +32,7 @@ namespace LevelRoomsGenerateTest
 		}
 		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
 		{
-			Text += FString::Printf(TEXT("mechanism %s %d %d\n"), *Mechanism.Cell.ToString(), Mechanism.Door, Mechanism.Elevator);
+			Text += FString::Printf(TEXT("mechanism %s %d\n"), *Mechanism.Cell.ToString(), Mechanism.Door);
 		}
 		return Text;
 	}

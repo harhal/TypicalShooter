@@ -95,19 +95,14 @@ bool FLevelCoresPointTilesTest::RunTest(const FString& Parameters)
 			}
 		}
 
-		// Reward tiles: on every reward's cell (nothing taken), unless its room has reward points (a core's); none in an
-		// elevator's cab.
+		// Reward tiles: on every reward's cell (nothing taken), unless its room has reward points (a core's).
 		FLevelCellOccupancy Free;
 		const TArray<FLevelRewardTile> All = LevelRoomPointTiles::PlaceRewardTiles(Layout, {}, Free);
 		for (int32 Reward = 0; Reward < Layout.Rewards.Num(); ++Reward)
 		{
 			const FLevelRewardSpot& Spot = Layout.Rewards[Reward];
 			const FLevelRewardTile* Tile = All.FindByPredicate([Reward](const FLevelRewardTile& Found) { return Found.Reward == Reward; });
-			if (Spot.Kind == ELevelRewardKind::Elevator)
-			{
-				TestNull(FString::Printf(TEXT("Seed %d: no reward tile for an elevator"), Seed), Tile);
-			}
-			else if (TestNotNull(FString::Printf(TEXT("Seed %d: a reward tile for the reward"), Seed), Tile))
+			if (TestNotNull(FString::Printf(TEXT("Seed %d: a reward tile for the reward"), Seed), Tile))
 			{
 				TestTrue(FString::Printf(TEXT("Seed %d: on the reward's own cell"), Seed), Tile->Cell == Spot.Cell);
 			}

@@ -43,19 +43,17 @@ namespace LevelRoomRewardsImpl
 		return Layout.Blocks[Block].Kind == ELevelRoomKind::SmallArena ? Params.SmallArenaQuality : Params.BigArenaQuality;
 	}
 
-	/** A bonus elevator shaft next to Arena with its reward; false if no free column touches the arena. */
-	bool PlaceElevator(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Arena, FRandomStream& Random)
+	/** A bonus elevator shaft next to Arena, behind a door like the arena's others; false if no free column touches the arena. */
+	bool PlaceElevator(FLevelRoomLayout& Layout, const int32 Arena, FRandomStream& Random)
 	{
 		const int32 Elevator = LevelRooms::AttachShaft(Layout, Arena, ELevelRoomKind::BonusElevator, Layout.Blocks[Arena].Zone,
-			ELevelDoorState::Elevator, Random);
+			ELevelDoorState::Arena, Random);
 		if (Elevator == INDEX_NONE)
 		{
 			return false;
 		}
 		Layout.Blocks[Elevator].Owner = Arena;
-		const int32 Quality = GetBaseQuality(Layout, Params, Arena);
-		AddReward(Layout, Layout.GetElevatorCell(Elevator), Arena, ELevelRewardKind::Elevator, Quality);
-		Layout.BonusElevators.Add({Elevator, Arena, Quality});
+		Layout.BonusElevators.Add({Elevator, Arena});
 		return true;
 	}
 
@@ -150,7 +148,7 @@ namespace LevelRoomRewardsImpl
 		int32 Placed = 0;
 		for (int32 Index = 0; Index < Order.Num() && Placed < Wanted; ++Index)
 		{
-			Placed += PlaceElevator(Layout, Params, Order[Index], Random) ? 1 : 0;
+			Placed += PlaceElevator(Layout, Order[Index], Random) ? 1 : 0;
 		}
 		if (Placed < Wanted)
 		{

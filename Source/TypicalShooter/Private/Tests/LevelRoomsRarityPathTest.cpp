@@ -55,18 +55,14 @@ namespace LevelRoomsRarityPathTest
 		Link(Layout, 1, 6, ELevelDoorState::Open);
 		Link(Layout, 6, 4, bBypass ? ELevelDoorState::Open : ELevelDoorState::Broken);
 		Link(Layout, 4, 7, ELevelDoorState::RewardRoomWall);
-		Link(Layout, 5, 8, ELevelDoorState::Elevator);
+		Link(Layout, 5, 8, ELevelDoorState::Arena);
 		auto Cell = [](const int32 Block) { return FLevelCell(Block, 0, 0); };
 		Layout.Rewards = {{Cell(2), 2, ELevelRewardKind::Base}, {Cell(3), 2, ELevelRewardKind::RewardRoom}, {Cell(5), 5, ELevelRewardKind::Base},
-			{Cell(5), 5, ELevelRewardKind::Upgraded}, {Cell(7), 4, ELevelRewardKind::RewardRoom}, {Cell(8), 5, ELevelRewardKind::Elevator}};
+			{Cell(5), 5, ELevelRewardKind::Upgraded}, {Cell(7), 4, ELevelRewardKind::RewardRoom}, {Cell(5), 5, ELevelRewardKind::Boss}};
 		AddPuzzle(Layout, 2, 1, EArenaPuzzleKind::PressAllButtonsTimed, 3, EArenaPuzzleFollowUp::Wave);
 		AddPuzzle(Layout, 5, 3, EArenaPuzzleKind::HitTarget, 1);
 		AddPuzzle(Layout, 4, 4, EArenaPuzzleKind::HitTarget, 0);
-		AddPuzzle(Layout, 5, 5, EArenaPuzzleKind::PressButton, 1);
-		Layout.BonusElevators.Add({8, 5, 0});
-		FLevelMechanismSpot& Mechanism = Layout.Mechanisms.AddDefaulted_GetRef();
-		Mechanism.Elevator = 8;
-		Mechanism.Effort = 3;
+		Layout.BonusElevators.Add({8, 5});
 		FLevelMechanismSpot& DoorMechanism = Layout.Mechanisms.AddDefaulted_GetRef();
 		DoorMechanism.Door = 3;
 		DoorMechanism.Effort = 3;
@@ -94,7 +90,7 @@ bool FLevelRoomsRarityPathTest::RunTest(const FString& Parameters)
 	Params.SmallArenaQuality = 1;
 	const int32 TimedWave = 1 + 1 + 1 + 1; // a button, several, timed, a wave
 	const int32 Target = 1;
-	const int32 ButtonBoss = 1 + 2;
+	const int32 Boss = 2;
 
 	FLevelRoomLayout Layout = MakeLayout(false);
 	LevelRewardRarity::Apply(Layout, Params);
@@ -104,12 +100,11 @@ bool FLevelRoomsRarityPathTest::RunTest(const FString& Parameters)
 		1 + 3,                     // small arena behind the soul mechanism
 		1 + 3 + Target,            // its upgraded reward: + own puzzle
 		0 + 3 + 1,                 // side reward room off the corridor: mechanism + wall to shoot through
-		1 + 3 + ButtonBoss + 3,    // bonus elevator: arena + own puzzle with the boss + its soul mechanism
+		1 + 3 + Boss,              // the boss's: arena + the boss
 	});
-	TestEqual(TEXT("The bonus elevator takes its reward's rarity"), Layout.BonusElevators[0].Quality, Layout.Rewards[5].Quality);
 
 	Layout = MakeLayout(false);
-	Layout.Mechanisms[1].Effort = 2;
+	Layout.Mechanisms[0].Effort = 2;
 	LevelRewardRarity::Apply(Layout, Params);
 	TestEqual(TEXT("Battery mechanism: effort 2"), Layout.Rewards[2].Quality, 1 + 2);
 

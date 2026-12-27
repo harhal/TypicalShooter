@@ -1,4 +1,4 @@
-// What stands between the player and the branches of a working level: sources of power for its doors, rewards and elevators
+// What stands between the player and the branches of a working level: sources of power for its doors and rewards
 // (TileStates R27-R29, R33). Pure steps over the layout, after the main route is known.
 
 #pragma once

@@ -10,12 +10,12 @@
 
 namespace LevelRoomsBuilderStructures
 {
-	/** Rewards of Block whose tile comes later (an elevator's has none). */
+	/** Rewards of Block whose tile comes later. */
 	int32 CountRewards(const FLevelRoomLayout& Layout, const int32 Block)
 	{
 		return Layout.Rewards.FilterByPredicate([&Layout, Block](const FLevelRewardSpot& Spot)
 		{
-			return Spot.Kind != ELevelRewardKind::Elevator && Layout.GetBlockAt(Spot.Cell) == Block;
+			return Layout.GetBlockAt(Spot.Cell) == Block;
 		}).Num();
 	}
 }

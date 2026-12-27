@@ -80,7 +80,7 @@ void ALevelDoor::SetState(const ELevelDoorState InState)
 {
 	State = InState;
 	States->SetBroken(State == ELevelDoorState::Broken);
-	States->SetNeedsPower(State == ELevelDoorState::Mechanism || State == ELevelDoorState::RewardRoomWall || State == ELevelDoorState::Elevator);
+	States->SetNeedsPower(State == ELevelDoorState::Mechanism || State == ELevelDoorState::RewardRoomWall);
 	bOpen = State == ELevelDoorState::Open;
 	UpdateLamps();
 }

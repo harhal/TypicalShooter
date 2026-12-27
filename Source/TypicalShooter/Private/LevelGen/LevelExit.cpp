@@ -61,16 +61,6 @@ bool ALevelExit::IsOpen() const
 	return States->CanUse();
 }
 
-AItemsContainer* ALevelExit::GiveReward(const FLevelRewardSettings& Settings)
-{
-	if (!HasAuthority())
-	{
-		return nullptr;
-	}
-	const FTransform At(GetActorRotation(), GetActorTransform().TransformPosition(RewardOffset));
-	return LevelRewards::SpawnContainer(*this, RewardContainerClass, At, Settings);
-}
-
 void ALevelExit::Interact_Implementation(const EInteractionType InteractionType)
 {
 	// Clients reach the server through the player controller (rebuild iteration).
@@ -204,11 +194,6 @@ void ALevelExit::OnWaitingChanged_Implementation(bool bNowWaiting, bool bInstant
 EDataValidationResult ALevelExit::IsDataValid(FDataValidationContext& Context) const
 {
 	const EDataValidationResult Result = Super::IsDataValid(Context);
-	if (RewardContainerClass.IsNull())
-	{
-		Context.AddError(INVTEXT("An exit needs the container of a boss's reward (RewardContainerClass)."));
-		return EDataValidationResult::Invalid;
-	}
 	for (const FText* Text : {&RunDestinationFormat, &RewardNameFormat, &NeedsKeyCardNameFormat, &RunCompleteName, &RunCompleteSign, &SignFormat, &RewardSignFormat,
 		&ReadySign, &SealedSign, &NeedsKeyCardSign, &BrokenSign})
 	{

@@ -128,7 +128,7 @@ namespace TileStatesFlowTest
 				const FLevelMechanismSpot& Spot = Layout.Mechanisms[Index];
 				AArenaPuzzle* Candidate = Spot.PoweredBy != INDEX_NONE ? Builder->GetPuzzles()[Spot.PoweredBy].Get() : nullptr;
 				const bool bButtons = Candidate && Candidate->Triggers.Num() > 0 && Candidate->Triggers[0]->IsA<AArenaButtonTrigger>();
-				if (bButtons && Spot.Elevator == INDEX_NONE && Builder->GetDoors()[Spot.Door] && Builder->GetMechanisms()[Index])
+				if (bButtons && Builder->GetDoors()[Spot.Door] && Builder->GetMechanisms()[Index])
 				{
 					Puzzle = Candidate;
 					Mechanism = Builder->GetMechanisms()[Index];

@@ -249,8 +249,8 @@ API выхода (`ALevelExit`):
 
 `BP_GreyRoom_Exit`: `Door` под `Parts`, `Sign`, `Hologram` (награда), `BiomeIcon`, `Lamps` (состояние им ставит C++). `OnUsed` зовёт
 `RequestUse`; остальное зовёт `ShowExit` — материал двери (`ReadyMaterial` / `ClosedMaterial`), текст и голограммы.
-- Class Defaults: тексты и форматы (категория Exit | Texts, места подстановок описаны у полей), `RewardContainerClass`,
-  `RewardOffset`, радиус и место `InteractionSphere`. Пустые тексты и контейнер ловит `IsDataValid`.
+- Class Defaults: тексты и форматы (категория Exit | Texts, места подстановок описаны у полей),
+  радиус и место `InteractionSphere`. Пустые тексты ловит `IsDataValid`.
 
 До изменений `ALevelGreyBox` создавал меши в `OnConstruction`, а наследники считали их размеры в `BuildGeometry()`; этих
 классов больше нет.
@@ -339,4 +339,4 @@ Project Settings → Game → Game Input; там же короткие подп�
 - [ ] Посмотреть глазами в редакторе: уровни, врагов, лобби, HUD и инвентарь, окна тайлов и лаборатории баланса.
 
 ---
-_Сверено с кодом: 2026-12-23_
+_Сверено с кодом: 2026-12-27_

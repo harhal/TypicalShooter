@@ -33,7 +33,6 @@ struct TYPICALSHOOTER_API FArenaPuzzleChances
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 0, ClampMax = 1))
 	float WaveChance = 0.f;
 
-	/** Ignored for a bonus elevator: its boss waits below anyway. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 0, ClampMax = 1))
 	float BossChance = 0.f;
 };
@@ -48,9 +47,6 @@ struct TYPICALSHOOTER_API FArenaPuzzleRollParams
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
 	FArenaPuzzleChances RewardRoom;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle")
-	FArenaPuzzleChances BonusElevator;
 
 	/** Triggers of an "all ..." puzzle. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Puzzle", meta = (ClampMin = 1))
@@ -77,7 +73,7 @@ namespace ArenaPuzzles
 {
 	/**
 	 * Kind by weight from Params.GetChances(Reward); trigger count 1 / MinTriggers-MaxTriggers / MinMechanisms-MaxMechanisms;
-	 * time limit for timed kinds; follow-up: boss with BossChance (never for an Elevator), else wave with WaveChance.
+	 * time limit for timed kinds; follow-up: boss with BossChance, else wave with WaveChance.
 	 * Always draws the same numbers of values from the stream.
 	 */
 	TYPICALSHOOTER_API FArenaPuzzleSpec Roll(const FArenaPuzzleRollParams& Params, ELevelRewardKind Reward, FRandomStream& Random);

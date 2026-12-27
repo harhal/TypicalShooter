@@ -113,10 +113,6 @@ void FLevelRoomLayout::RemoveBlocks(const TArray<int32>& BlockIds)
 		Block = Remap(Block);
 	}
 	MainRoute.Remove(INDEX_NONE);
-	for (FLevelMechanismSpot& Mechanism : Mechanisms)
-	{
-		Mechanism.Elevator = Remap(Mechanism.Elevator);
-	}
 }
 
 bool FLevelRoomLayout::IsStairCell(const FLevelCell& Cell) const

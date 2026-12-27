@@ -167,7 +167,6 @@ bool FLevelTilesExitContentTest::RunTest(const FString& Parameters)
 		const FString ReadySign = LevelExitTest::GetSignText(*Exit);
 		Exit->GetStates()->SetFight(true);
 		TestTrue(Name + TEXT(": sealed, its door and sign say so"), TileTestContent::GetBody(*Exit)->GetMaterial(0) != Ready && LevelExitTest::GetSignText(*Exit) != ReadySign);
-		TestNotNull(Name + TEXT(" gives a boss's reward out"), Exit->GiveReward(FLevelRewardSettings()));
 		Exit->Destroy();
 	}
 	return true;

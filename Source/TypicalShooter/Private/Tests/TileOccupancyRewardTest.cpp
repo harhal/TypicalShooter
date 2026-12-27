@@ -27,7 +27,7 @@ bool FTileOccupancyRewardTest::RunTest(const FString& Parameters)
 		TSet<FLevelCell> Cores;
 		for (const FLevelRewardSpot& Spot : Layout.Rewards)
 		{
-			if (Spot.Kind != ELevelRewardKind::Elevator && Occupancy.Claim({Spot.Cell}, ELevelTileRole::Core))
+			if (Occupancy.Claim({Spot.Cell}, ELevelTileRole::Core))
 			{
 				Cores.Add(Spot.Cell);
 			}

@@ -8,7 +8,6 @@
 #include "LevelGen/Tiles/LevelTileActor.h"
 #include "InteractionComponent.h"
 #include "LevelGen/LevelParams.h"
-#include "LevelGen/LevelReward.h"
 #include "LevelExit.generated.h"
 
 class ULevelStateComponent;
@@ -71,17 +70,6 @@ public:
 	/** Server. */
 	void SetNextParams(const FLevelParams& Params);
 	const FLevelParams& GetNextParams() const { return NextParams; }
-
-	/** The container a boss's reward lies in (BiomeSettings R17). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
-	TSoftClassPtr<AItemsContainer> RewardContainerClass;
-
-	/** Where the reward stands, in the exit's frame (-X = the player's side): beside the door. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
-	FVector RewardOffset = FVector::ZeroVector;
-
-	/** Server: the boss is beaten - gives the reward's container out. */
-	AItemsContainer* GiveReward(const FLevelRewardSettings& Settings);
 
 	/** Ready: can be used. */
 	UFUNCTION(BlueprintPure, Category = "Exit")

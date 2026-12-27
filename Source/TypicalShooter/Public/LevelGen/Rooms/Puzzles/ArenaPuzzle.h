@@ -106,7 +106,7 @@ struct TYPICALSHOOTER_API FArenaPuzzleEfforts
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Effort", meta = (ClampMin = 0))
 	int32 Wave = 1;
 
-	/** A follow-up boss; also the boss of a bonus elevator, beaten on top of its puzzle. */
+	/** A follow-up boss; also the boss of the boss arena (BossArena R7). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Effort", meta = (ClampMin = 0))
 	int32 Boss = 1;
 };
