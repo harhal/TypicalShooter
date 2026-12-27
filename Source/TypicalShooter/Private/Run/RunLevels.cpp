@@ -33,6 +33,32 @@ namespace RunLevelsPrivate
 		return Result;
 	}
 
+	/** The biome is there in Chapter: from the start or since this or an earlier one. */
+	bool IsOpen(const URunDefinition& Run, const FRunBiomeEntry& Entry, const UStoryChapter* Chapter)
+	{
+		const int32 From = Run.Chapters.IndexOfByKey(Entry.FromChapter);
+		return !Entry.FromChapter || (From != INDEX_NONE && From <= Run.Chapters.IndexOfByKey(Chapter));
+	}
+
+	void ValidateChapterBiomes(const URunDefinition& Run, const int32 Index, TArray<FString>& Problems)
+	{
+		const TArray<FRunBiomeEntry>& Biomes = Run.Levels[Index].Biomes;
+		for (int32 Entry = 0; Entry < Biomes.Num(); ++Entry)
+		{
+			if (Biomes[Entry].FromChapter && !Run.Chapters.Contains(Biomes[Entry].FromChapter))
+			{
+				Problems.Add(PROBLEM_TEXT(TEXT("Level %d: biome %d opens in a chapter the run does not have"), Index + 1, Entry + 1));
+			}
+		}
+		for (int32 Chapter = 0; Chapter < Run.Chapters.Num(); ++Chapter)
+		{
+			if (!HasUsableBiome(RunLevels::ForChapter(Run, Index, Run.Chapters[Chapter])))
+			{
+				Problems.Add(PROBLEM_TEXT(TEXT("Level %d has no biome in chapter %d"), Index + 1, Chapter + 1));
+			}
+		}
+	}
+
 	/** Removes and returns a weighted pick from Pool. */
 	const ULevelBiome* TakeWeighted(TArray<const FRunBiomeEntry*>& Pool, FRandomStream& Stream)
 	{
@@ -62,6 +88,10 @@ TArray<FString> RunLevels::Validate(const URunDefinition& Run)
 		{
 			Problems.Add(PROBLEM_TEXT(TEXT("Level %d has no biome with a positive weight"), Index + 1));
 		}
+		else
+		{
+			RunLevelsPrivate::ValidateChapterBiomes(Run, Index, Problems);
+		}
 		if (Level.Level != DifficultyLevel::Clamp(Level.Level))
 		{
 			Problems.Add(PROBLEM_TEXT(TEXT("Level %d: level %d is out of %d-%d"), Index + 1, Level.Level, 1, DifficultyLevel::GetMax()));
@@ -81,6 +111,7 @@ TArray<FString> RunLevels::Validate(const URunDefinition& Run)
 FRunLevel RunLevels::ForChapter(const URunDefinition& Run, const int32 Index, const UStoryChapter* Chapter)
 {
 	FRunLevel Level = Run.Levels[Index];
+	Level.Biomes.RemoveAll([&Run, Chapter](const FRunBiomeEntry& Entry) { return !RunLevelsPrivate::IsOpen(Run, Entry, Chapter); });
 	if (Chapter && Index == Run.Levels.Num() - 1 && !Chapter->BossClass.IsNull())
 	{
 		Level.BossClass = Chapter->BossClass;

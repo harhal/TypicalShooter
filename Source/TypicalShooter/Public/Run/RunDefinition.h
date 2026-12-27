@@ -22,6 +22,10 @@ struct TYPICALSHOOTER_API FRunBiomeEntry
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Run", meta = (ClampMin = 0))
 	float Weight = 1.f;
+
+	/** The first of the run's chapters that has this biome; none = always there (ChapterEnding R6a). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Run")
+	TObjectPtr<const UStoryChapter> FromChapter;
 };
 
 /** One level of a run. */

@@ -80,7 +80,7 @@
   `RunBiomes.Finale*`
 - [x] 3. Сюжетные события в сохранении (R4) — тест: `GameLoop.MetaProgress.StoryEvents`
 - [x] 4. `UStoryChapter`, выбор главы, босс последнего уровня из неё (R2, R5, R6) — тесты: `Story.Chapter.Pick`, `.Validate`, `.LastBoss`
-- [ ] 4а. Биомы, доступные с главы (R6a) — тесты: `Story.Chapter.Biomes`, `Run.ChapterBiomes`
+- [x] 4а. Биомы, доступные с главы (R6a) — тесты: `Story.Chapter.Biomes`, `Run.Build.ChapterBiomes`
 - [ ] 5. Комикс события: страницы, листание, пропуск, экран (R9, R14) — тесты: `Story.Comic.ForEvent`, `Story.Comic.Pages`,
   `Story.Comic.Screen`
 - [ ] 5а. Начало первой главы при первом входе в лобби (R15, R16) — тесты: `Story.Comic.ChapterStart`

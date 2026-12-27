@@ -14,7 +14,8 @@ namespace RunLevels
 	/** Human-readable problems of the run; empty = usable. */
 	TYPICALSHOOTER_API TArray<FString> Validate(const URunDefinition& Run);
 
-	/** The run's level Index (a valid one) as played in Chapter: the last level gets the chapter's boss (ChapterEnding R2). */
+	/** The run's level Index (a valid one) as played in Chapter: without the biomes of later chapters, the last level with the
+	 *  chapter's boss (ChapterEnding R2, R6a). */
 	TYPICALSHOOTER_API FRunLevel ForChapter(const URunDefinition& Run, int32 Index, const UStoryChapter* Chapter);
 
 	/**
