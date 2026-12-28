@@ -7,6 +7,7 @@
 #include "Algo/Count.h"
 #include "HhGridFunctions.h"
 #include "ItemBuild/InventorySlotLayout.h"
+#include "Items/ItemDefinition.h"
 #include "Misc/DataValidation.h"
 
 namespace ItemBuildLayoutTest
@@ -94,6 +95,13 @@ bool FItemBuildLayoutValidationTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A slot outside the inventory"), IsInvalid(*Layout));
 	Layout->Slots[1] = { FHhAxialCoord(1, 0), FGameplayTag() };
 	TestTrue(TEXT("A slot without a role"), IsInvalid(*Layout));
+
+	UItemDefinition* Pistol = NewObject<UItemDefinition>();
+	Layout->Slots = { { FHhAxialCoord(0, 0), ItemBuildFixture::Role(TEXT("Weapon")), Pistol } };
+	TestTrue(TEXT("A built-in item that can't work in its slot"), IsInvalid(*Layout));
+	const ItemBuildFixture::FItem Gun(TEXT("Weapon"), {});
+	Pistol->Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FItemBuild_ItemFragment>(Gun.Build));
+	TestFalse(TEXT("... and one that can"), IsInvalid(*Layout));
 	return true;
 }
 

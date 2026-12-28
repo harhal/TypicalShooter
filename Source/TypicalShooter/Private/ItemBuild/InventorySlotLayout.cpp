@@ -2,6 +2,8 @@
 
 #include "Content/ProblemText.h"
 #include "HhGridFunctions.h"
+#include "ItemBuild/ItemBuildFragment.h"
+#include "Items/ItemDefinition.h"
 #include "Misc/DataValidation.h"
 
 namespace InventorySlotLayoutLocal
@@ -75,6 +77,11 @@ EDataValidationResult UInventorySlotLayout::IsDataValid(FDataValidationContext& 
 		if (FindSlot(Slot.Location) != &Slot)
 		{
 			AddProblem(PROBLEM_TEXT(TEXT("Slot %d is in the cell of another slot"), Index));
+		}
+		const FItemBuild_ItemFragment* BuiltIn = Slot.BuiltInItem ? Slot.BuiltInItem->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
+		if (Slot.BuiltInItem && (!BuiltIn || !BuiltIn->HasRole(Slot.Role)))
+		{
+			AddProblem(PROBLEM_TEXT(TEXT("Slot %d: its built-in item has not the role of the slot"), Index));
 		}
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context),

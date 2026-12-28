@@ -8,6 +8,8 @@
 #include "HhAxialCoord.h"
 #include "InventorySlotLayout.generated.h"
 
+class UItemDefinition;
+
 /** A cell where an item of the slot's role works. */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FInventorySlot
@@ -19,6 +21,10 @@ struct TYPICALSHOOTER_API FInventorySlot
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slot", meta = (Categories = "Item.Role"))
 	FGameplayTag Role;
+
+	/** Works in the slot while no item of its role lies there; takes no cell (ItemUpgrades R2a). Null = nothing does. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slot")
+	TObjectPtr<const UItemDefinition> BuiltInItem;
 };
 
 UCLASS(BlueprintType)

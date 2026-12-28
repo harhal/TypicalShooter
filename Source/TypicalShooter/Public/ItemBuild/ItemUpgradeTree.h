@@ -32,6 +32,7 @@ struct FItemUpgradeNode
 namespace ItemUpgradeTree
 {
 	/** The root first, every base before its upgrades, the upgrades of one base clockwise from its right face. MaxDepth = the
-	 *  longest chain of upgrades (R7). Empty if Root is no part of a build. */
+	 *  longest chain of upgrades (R7). Empty if Root is no part of a build. Of two items
+	 *  in one cell (a slot's built-in base and the one lying there) the others see the first. */
 	TYPICALSHOOTER_API TArray<FItemUpgradeNode> Build(TConstArrayView<FItemBuildPlacement> Items, int32 Root, int32 MaxDepth);
 }

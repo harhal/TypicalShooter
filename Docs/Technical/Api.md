@@ -31,6 +31,8 @@
 - `ItemUpgradeTree::Build(Items, Root, MaxDepth)`, затем `ItemBuildSolver::Solve(Items, Nodes, Settings)` — чистые функции;
   результат параллелен узлам, узел 0 — сама база. Фрагменты предметов должны пережить дерево: оно хранит указатели на них.
 - Свойство, которого у базы нет, вклад не создаёт. `FItemBuildValues::Get` для такого свойства даёт 0.
+- `UItemBuildComponent` — готовые сборки слотов: `GetSlotBuild(Slot)` → `GetBase()`, `GetValues()`; индекс слота — как в раскладке.
+  Указатели на сборку не хранить: после `GetBuildsChangedDelegate()` они недействительны.
 - Игра этим ещё не пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).
 
 ## Лут — `Loot/`

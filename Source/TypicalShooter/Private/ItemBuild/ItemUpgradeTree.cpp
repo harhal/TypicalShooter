@@ -39,7 +39,7 @@ namespace ItemUpgradeTree
 		TMap<FHhAxialCoord, int32> Cells;
 		for (int32 Index = 0; Index < Items.Num(); ++Index)
 		{
-			Cells.Add(Items[Index].Location, Index);
+			Cells.FindOrAdd(Items[Index].Location, Index);
 		}
 
 		TArray<FItemUpgradeNode> Nodes;

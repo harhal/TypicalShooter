@@ -1,0 +1,77 @@
+// The builds of an inventory's slots: which item works in each and what its upgrades make of it (ItemUpgrades R2a, R3, R15).
+// Counted again on every change of the inventory, on the server and on clients alike, from the replicated layout.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "ItemBuild/ItemBuildSolver.h"
+#include "ItemBuildComponent.generated.h"
+
+class UInventoryComponent;
+class UInventoryItem;
+class UItemBuildComponent;
+struct FInventoryLayoutChange;
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FItemBuildsChangedDelegate, UItemBuildComponent* /*Builds*/);
+
+/** One use of an item in a build; an item upgrading two bases is used twice. */
+struct FItemBuildUse
+{
+	TWeakObjectPtr<UInventoryItem> Item;
+	/** Index of the use it upgrades; none for the base. */
+	int32 Parent = INDEX_NONE;
+	FItemBuildValues Values;
+};
+
+/** What works in one slot. */
+struct TYPICALSHOOTER_API FItemSlotBuild
+{
+	/** The base first, then its upgrades; empty if nothing works in the slot. */
+	TArray<FItemBuildUse> Uses;
+	/** The base is the slot's built-in item: it lies in no cell and can't be taken. */
+	bool bBuiltIn = false;
+
+	UInventoryItem* GetBase() const { return Uses.IsEmpty() ? nullptr : Uses[0].Item.Get(); }
+	/** Final numbers and traits of the base; null if nothing works in the slot. */
+	const FItemBuildValues* GetValues() const { return Uses.IsEmpty() ? nullptr : &Uses[0].Values; }
+};
+
+UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
+class TYPICALSHOOTER_API UItemBuildComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	/** Follows InInventory (null = none). Done automatically for the owner's first inventory. */
+	void SetInventory(UInventoryComponent* InInventory);
+
+	/** Parallel to the slots of the inventory's layout; empty for an inventory without slots. */
+	TConstArrayView<FItemSlotBuild> GetSlotBuilds() const { return SlotBuilds; }
+	/** Null for no such slot. */
+	const FItemSlotBuild* GetSlotBuild(int32 Slot) const { return SlotBuilds.IsValidIndex(Slot) ? &SlotBuilds[Slot] : nullptr; }
+
+	/** Fires after every recount. */
+	FItemBuildsChangedDelegate& GetBuildsChangedDelegate() { return BuildsChangedDelegate; }
+
+protected:
+	virtual void OnRegister() override;
+	virtual void OnUnregister() override;
+
+private:
+	void Recalculate();
+	void HandleLayoutChanged(UInventoryComponent* ChangedInventory, const FInventoryLayoutChange& Change) { Recalculate(); }
+	/** The slot's built-in item, made on the first call; null if the slot has none. */
+	UInventoryItem* GetBuiltInItem(int32 Slot);
+
+	TWeakObjectPtr<UInventoryComponent> Inventory;
+	FDelegateHandle LayoutChangedHandle;
+	FDelegateHandle CellsChangedHandle;
+
+	/** By slot. They live as long as the component, so that their state outlasts another weapon in the slot. */
+	UPROPERTY(Transient)
+	TMap<int32, TObjectPtr<UInventoryItem>> BuiltInItems;
+
+	TArray<FItemSlotBuild> SlotBuilds;
+	FItemBuildsChangedDelegate BuildsChangedDelegate;
+};
