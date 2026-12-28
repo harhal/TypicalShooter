@@ -23,6 +23,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
 	FShotPattern Pattern;
 
+	/** An upgrade may replace it (FItemProjectile, R11). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
 	TSubclassOf<AShotProjectile> ProjectileClass;
 

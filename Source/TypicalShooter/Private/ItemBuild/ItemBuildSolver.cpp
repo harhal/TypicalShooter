@@ -14,13 +14,38 @@ namespace ItemBuildSolver
 			float Share = 0.f;
 		};
 
+		struct FReplacement
+		{
+			int32 Giver = INDEX_NONE;
+			TInstancedStruct<FItemBehavior> Behavior;
+		};
+
 		/** Everything a base got from its upgrades. */
 		struct FGains
 		{
 			TMap<FGameplayTag, FSum> Changes;
 			FGameplayTagContainer AddedTraits;
 			FGameplayTagContainer DisabledTraits;
+			/** By the kind of the behaviour. */
+			TMap<const UScriptStruct*, FReplacement> Replacements;
 		};
+
+		/** The first giver wins: the upgrades of a base are numbered clockwise from the right face (R14). */
+		void Replace(FGains& Gains, const FItemContribution& Contribution, const int32 Giver)
+		{
+			for (const TInstancedStruct<FItemBehavior>& Behavior : Contribution.Replacements)
+			{
+				if (!Behavior.IsValid())
+				{
+					continue;
+				}
+				FReplacement& Current = Gains.Replacements.FindOrAdd(Behavior.GetScriptStruct());
+				if (Current.Giver == INDEX_NONE || Giver < Current.Giver)
+				{
+					Current = { Giver, Behavior };
+				}
+			}
+		}
 
 		/** Port = where the contribution comes in, null for the base's own rule (R12); Times = how many times its numbers count. */
 		void Give(FGains& Gains, const FItemContribution& Contribution, const FItemPort* Port, const float Times)
@@ -68,6 +93,7 @@ namespace ItemBuildSolver
 					if (Times > 0.f)
 					{
 						Give(Gains[Node], Rule.Contribution, nullptr, Times);
+						Replace(Gains[Node], Rule.Contribution, Nodes.Num()); // after every upgrade
 					}
 				}
 			}
@@ -88,6 +114,10 @@ namespace ItemBuildSolver
 			Result.Traits = Own.Traits;
 			Result.Traits.AppendTags(Gains.AddedTraits);
 			Result.Traits.RemoveTags(Gains.DisabledTraits);
+			for (const TPair<const UScriptStruct*, FReplacement>& Each : Gains.Replacements)
+			{
+				Result.Replacements.Add(Each.Value.Behavior);
+			}
 			return Result;
 		}
 
@@ -122,6 +152,7 @@ namespace ItemBuildSolver
 					if (Contribution.Roles.HasTagExact(Port->Role) && IsGiven(Node, Contribution))
 					{
 						Give(Gains[Nodes[Node].Parent], Contribution, Port, 1.f);
+						Replace(Gains[Nodes[Node].Parent], Contribution, Node);
 					}
 				}
 			}

@@ -7,6 +7,7 @@
 #include "ItemAbilities/ItemAttackStats.h"
 #include "Shooting/ShootingSettings.h"
 #include "Shooting/ShootingTags.h"
+#include "EngineUtils.h"
 #include "Tests/TestShooting.h"
 
 namespace ItemAttackTest
@@ -144,6 +145,34 @@ bool FItemAttackJamTest::RunTest(const FString& Parameters)
 	F.Put(Radiator, 1, 0);
 	F.Tick(0.2f);
 	TestTrue(TEXT("Cold, it fires again"), F.Pull());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemAttackProjectileTest, "TypicalShooter.Weapons.Attack.UpgradeReplacesTheProjectile", ItemBuildFixture::Flags)
+bool FItemAttackProjectileTest::RunTest(const FString& Parameters)
+{
+	using namespace ItemAttackTest;
+	const FAttackFixture F(MakeGun());
+	const auto CountRockets = [&F]
+	{
+		int32 Count = 0;
+		for (TActorIterator<ATestRocket> It(F.World); It; ++It)
+		{
+			++Count;
+		}
+		return Count;
+	};
+	F.Pull();
+	TestEqual(TEXT("Its own projectile"), CountRockets(), 0);
+	F.Tick(0.3f);
+
+	FItem Rockets(TEXT("Power"), {});
+	Rockets.GiveProjectile(ATestRocket::StaticClass());
+	F.Put(Rockets, 1, 0);
+	F.Pull();
+	TestEqual(TEXT("The upgrade's"), CountRockets(), 1);
+	F.Tick(0.3f);
+	TestEqual(TEXT("... with the weapon's damage"), F.Lost(), 20.f);
 	return true;
 }
 

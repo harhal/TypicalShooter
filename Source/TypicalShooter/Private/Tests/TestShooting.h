@@ -25,6 +25,13 @@ public:
 	ATestShotProjectile();
 };
 
+/** What an upgrade makes a weapon fire instead. */
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API ATestRocket : public ATestShotProjectile
+{
+	GENERATED_BODY()
+};
+
 UCLASS(NotBlueprintable, HideDropdown)
 class TYPICALSHOOTER_API ATestGrenade : public AGrenadeProjectile
 {

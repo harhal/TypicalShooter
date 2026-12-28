@@ -41,6 +41,8 @@
   - Чтение: `GetItemProperty`, `HasItemTrait`, `GetUpgrades(Role)`, `GetUpgradeProperty`, `GetItemState`; инвентарь —
     `GetItemInSlot`, `GetNeighbors`, `FindItems(роль или особенность)`.
   - `UItemAttackAbility` — готовая атака оружия: снаряд и рисунок в блюпринте, числа из сборки.
+  - Новый вид заменяемого поведения: наследник `FItemBehavior` (`ItemBuild/ItemBehavior.h`), в абилке —
+    `GetBuildValues()->FindReplacement<Вид>()`, `nullptr` = замены нет.
   - Команды сервера возвращают, вышло ли: `AddHeat`, `SetItemState`, `ConsumeItem`.
   - События: `OnBuildChanged`, `OnItemStateChanged`, `OnRemovedFromSlot`. Числа не запоминать надолго: читать в момент действия.
 - Игра этим ещё не пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).

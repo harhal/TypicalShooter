@@ -2,6 +2,7 @@
 
 #include "Engine/World.h"
 #include "ItemAbilities/ItemAttackStats.h"
+#include "ItemAbilities/ItemProjectile.h"
 #include "ItemBuild/ItemBuildSolver.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "Misc/DataValidation.h"
@@ -103,7 +104,8 @@ void UItemAttackAbility::FireShot()
 	FShotVolley Volley;
 	Volley.Stats = ItemAttackStats::Resolve(Values);
 	Volley.Pattern = Pattern;
-	Volley.ProjectileClass = ProjectileClass;
+	const FItemProjectile* Replacement = Values.FindReplacement<FItemProjectile>();
+	Volley.ProjectileClass = Replacement && Replacement->ProjectileClass ? Replacement->ProjectileClass : ProjectileClass;
 	Volley.CritChance = Values.Get(ItemBuildTags::Item_Property_CritChance);
 	Volley.CritDamage = Values.Get(ItemBuildTags::Item_Property_CritDamage);
 	const float Heat = Values.Get(ItemBuildTags::Item_Property_HeatPerShot);

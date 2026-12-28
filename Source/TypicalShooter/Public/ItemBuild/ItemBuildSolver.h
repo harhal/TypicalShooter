@@ -5,7 +5,9 @@
 
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
+#include "ItemBuild/ItemBehavior.h"
 #include "ItemBuild/ItemUpgradeTree.h"
+#include "StructUtils/InstancedStruct.h"
 
 class UItemBuildSettings;
 
@@ -14,10 +16,23 @@ struct TYPICALSHOOTER_API FItemBuildValues
 {
 	TMap<FGameplayTag, float> Properties;
 	FGameplayTagContainer Traits;
+	/** At most one of a kind. */
+	TArray<TInstancedStruct<FItemBehavior>> Replacements;
 
 	/** 0 for a property the item has not. */
 	float Get(const FGameplayTag& Property) const { return Properties.FindRef(Property); }
 	bool HasTrait(const FGameplayTag& Trait) const { return Traits.HasTagExact(Trait); }
+
+	/** The behaviour T that replaces the item's own; null if nothing does. */
+	template <typename T>
+	const T* FindReplacement() const
+	{
+		const TInstancedStruct<FItemBehavior>* Found = Replacements.FindByPredicate([](const TInstancedStruct<FItemBehavior>& Each)
+		{
+			return Each.GetScriptStruct() == T::StaticStruct();
+		});
+		return Found ? Found->GetPtr<T>() : nullptr;
+	}
 };
 
 namespace ItemBuildSolver

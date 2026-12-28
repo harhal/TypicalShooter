@@ -6,9 +6,11 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "ItemAbilities/ItemProjectile.h"
 #include "ItemBuild/ItemBuildFragment.h"
 #include "ItemBuild/ItemBuildSettings.h"
 #include "ItemBuild/ItemBuildSolver.h"
+#include "Shooting/ShotProjectile.h"
 #include "Misc/AutomationTest.h"
 
 namespace ItemBuildFixture
@@ -76,6 +78,16 @@ namespace ItemBuildFixture
 			Added.Roles = Build.Roles;
 			Added.Changes.Add(Change(Name, Value, Kind));
 			return Added;
+		}
+
+		/** A contribution that replaces the base's projectile, in every role the item has by now. */
+		void GiveProjectile(const TSubclassOf<AShotProjectile> ProjectileClass)
+		{
+			FItemProjectile Projectile;
+			Projectile.ProjectileClass = ProjectileClass;
+			FItemUpgradeContribution& Added = Build.Contributions.AddDefaulted_GetRef();
+			Added.Roles = Build.Roles;
+			Added.Replacements.Add(TInstancedStruct<FItemBehavior>::Make<FItemProjectile>(Projectile));
 		}
 
 		FItemBuildPlacement At(const int32 Q, const int32 R, const int32 Rotation = 0) const

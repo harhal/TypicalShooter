@@ -6,7 +6,9 @@
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
 #include "Hex/HexFaces.h"
+#include "ItemBuild/ItemBehavior.h"
 #include "ItemFragment.h"
+#include "StructUtils/InstancedStruct.h"
 #include "ItemBuildFragment.generated.h"
 
 /** An item's own number: never leaves the item (R10). */
@@ -82,6 +84,10 @@ struct TYPICALSHOOTER_API FItemContribution
 	/** Wins over any added trait (R14). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Trait"))
 	FGameplayTagContainer DisabledTraits;
+
+	/** Behaviours the base has instead of its own (R11). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (ExcludeBaseStruct))
+	TArray<TInstancedStruct<FItemBehavior>> Replacements;
 };
 
 /** How a port takes one property of its upgrades, instead of adding it as it is (R12). */
