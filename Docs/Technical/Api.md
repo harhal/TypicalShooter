@@ -37,6 +37,8 @@
   `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
 - `Shooting/ShotVolley.h` — `ShotVolley::Fire(стрелок, FShotVolley)`: один выстрел любого оружия (сервер). `FBurstSchedule` — когда
   пора стрелять, без мира и таймеров.
+- `Weapons/ActiveWeaponComponent.h` — оружие в руках: `GetActiveSlot`, `SelectAt(место в ряду)`, `Step(±1)`; команды можно звать и на
+  клиенте, событие — `GetChangedDelegate`.
 - **Абилка предмета** — наследник `UItemAbility` (`ItemAbilities/ItemAbility.h`), выдавать с предметом в `SourceObject`.
   - Чтение: `GetItemProperty`, `HasItemTrait`, `GetUpgrades(Role)`, `GetUpgradeProperty`, `GetItemState`; инвентарь —
     `GetItemInSlot`, `GetNeighbors`, `FindItems(роль или особенность)`.

@@ -134,23 +134,20 @@ bool FInteractionFlowTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("The first candidate is selected"), State->SelectedIndex(), 0);
 	}, 0.5f);
 
-	// D-pad down selects the second candidate, mouse wheel up goes back, wheel down again.
+	// The wheel and the D-pad leave the selection alone (they switch weapons); a selection made in code is pinned.
 	TSharedRef<TWeakObjectPtr<AActor>> Chosen = MakeShared<TWeakObjectPtr<AActor>>();
 	Tap(EKeys::Gamepad_DPad_Down);
-	Step([this, State]() { TestEqual(TEXT("D-pad down selects the next candidate"), State->SelectedIndex(), 1); });
-	Tap(EKeys::MouseScrollUp);
-	Step([this, State]() { TestEqual(TEXT("Wheel up selects the previous candidate"), State->SelectedIndex(), 0); });
 	Tap(EKeys::MouseScrollDown);
 	Step([this, State, Chosen]()
 	{
-		TestEqual(TEXT("Wheel down selects the next candidate"), State->SelectedIndex(), 1);
+		TestEqual(TEXT("Keys do not move the selection"), State->SelectedIndex(), 0);
+		State->Interaction()->StepSelection(1);
+		TestEqual(TEXT("The second candidate is selected"), State->SelectedIndex(), 1);
 		*Chosen = State->Selected();
 	});
 
-	// While the inventory is open the selection does not move.
+	// The inventory does not move the selection.
 	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
-	Tap(EKeys::MouseScrollUp);
-	Tap(EKeys::Gamepad_DPad_Up);
 	Step([this, State, Chosen]()
 	{
 		TestTrue(TEXT("Inventory opened"), State->Controller->IsInventoryOpened());

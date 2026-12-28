@@ -27,6 +27,11 @@ enum class EGameInputAction : uint8
 	Sprint,
 	SprintToggle,
 	Reload,
+	/** The weapons of the row, left to right (ItemUpgrades R16). */
+	Weapon1,
+	Weapon2,
+	Weapon3,
+	WeaponWheel,
 	InventoryNavigate,
 	InventoryConfirm,
 	InventoryCancel,

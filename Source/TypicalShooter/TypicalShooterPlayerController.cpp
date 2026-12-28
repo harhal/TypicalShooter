@@ -293,21 +293,11 @@ void ATypicalShooterPlayerController::UpdateScreenOpen()
 void ATypicalShooterPlayerController::HandleInteractionSelect(const FInputActionValue& Value)
 {
 	const float Direction = Value.Get<float>();
-	if (Spectator->IsSpectating())
+	// Alive, these keys belong to the weapons (ItemUpgrades R16): the interaction target is not chosen by hand (Interaction R3).
+	if (Spectator->IsSpectating() && !FMath::IsNearlyZero(Direction))
 	{
-		if (!FMath::IsNearlyZero(Direction))
-		{
-			Spectator->RequestStep(Direction > 0.f ? 1 : -1);
-		}
-		return;
+		Spectator->RequestStep(Direction > 0.f ? 1 : -1);
 	}
-	const ATypicalShooterCharacter* ShooterCharacter = Cast<ATypicalShooterCharacter>(GetPawn());
-	UInteractionComponent* Interaction = ShooterCharacter ? ShooterCharacter->GetInteractionComponent() : nullptr;
-	if (bInventoryOpened || !Interaction || FMath::IsNearlyZero(Direction))
-	{
-		return;
-	}
-	Interaction->StepSelection(Direction > 0.f ? 1 : -1);
 }
 
 void ATypicalShooterPlayerController::ApplyInputMode(bool bUIVisible)

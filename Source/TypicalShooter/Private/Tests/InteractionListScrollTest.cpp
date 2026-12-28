@@ -53,8 +53,8 @@ bool FInteractionListScrollTest::RunTest(const FString& Parameters)
 	Step([this, State]() { TestEqual(TEXT("At rest before stepping"), State->List->GetScrollOffset(), 0.f); }, 0.5f);
 
 	// Selecting the next target (down the list): rows start one row lower and slide up.
-	Step([State]() { State->SendKey(EKeys::Gamepad_DPad_Down, IE_Pressed); }, 0.0f);
-	Step([State]() { State->SendKey(EKeys::Gamepad_DPad_Down, IE_Released); }, 0.1f);
+	Step([State]() { State->StepSelection(1); }, 0.0f);
+	Step([]() {}, 0.1f);
 	Step([this, State]()
 	{
 		const float Offset = State->List->GetScrollOffset();
@@ -63,8 +63,8 @@ bool FInteractionListScrollTest::RunTest(const FString& Parameters)
 	Step([this, State]() { TestEqual(TEXT("Rows at rest after ScrollAnimTime"), State->List->GetScrollOffset(), 0.f); }, 0.6f);
 
 	// Back up the list: the slide goes the other way.
-	Step([State]() { State->SendKey(EKeys::Gamepad_DPad_Up, IE_Pressed); }, 0.0f);
-	Step([State]() { State->SendKey(EKeys::Gamepad_DPad_Up, IE_Released); }, 0.1f);
+	Step([State]() { State->StepSelection(-1); }, 0.0f);
+	Step([]() {}, 0.1f);
 	Step([this, State]()
 	{
 		const float Offset = State->List->GetScrollOffset();
@@ -73,8 +73,8 @@ bool FInteractionListScrollTest::RunTest(const FString& Parameters)
 
 	// ScrollAnimTime 0: no slide.
 	Step([State]() { State->List->ScrollAnimTime = 0.f; }, 0.6f);
-	Step([State]() { State->SendKey(EKeys::Gamepad_DPad_Down, IE_Pressed); }, 0.0f);
-	Step([State]() { State->SendKey(EKeys::Gamepad_DPad_Down, IE_Released); }, 0.1f);
+	Step([State]() { State->StepSelection(1); }, 0.0f);
+	Step([]() {}, 0.1f);
 	Step([this, State]() { TestEqual(TEXT("Instant with ScrollAnimTime 0"), State->List->GetScrollOffset(), 0.f); }, 0.0f);
 
 	Step([State]()
