@@ -5,6 +5,7 @@
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyBodyPartComponent.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
+#include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
@@ -18,19 +19,20 @@ AEnemyCentaur::AEnemyCentaur(const FObjectInitializer& ObjectInitializer)
 	Bucket = CreateDefaultSubobject<UEnemyBodyPartComponent>(TEXT("Bucket"));
 	Bucket->SetupAttachment(GetCapsuleComponent());
 	Bucket->bShield = true;
+	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 }
 
 void AEnemyCentaur::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(AEnemyCentaur, bBucketRaised);
+	DOREPLIFETIME(AEnemyCentaur, BucketPosition);
 }
 
 void AEnemyCentaur::BeginPlay()
 {
 	Super::BeginPlay();
 	PlaceBucket();
-	OnBucketMoved(bBucketRaised, true);
+	OnBucketMoved(BucketPosition, true);
 	GetAbilitySystemComponent()->RegisterGameplayTagEvent(EnemyTags::State_Staggered).AddUObject(this, &AEnemyCentaur::HandleStaggered);
 }
 
@@ -49,38 +51,40 @@ void AEnemyCentaur::HandleStaggered(const FGameplayTag Tag, const int32 Count)
 	const bool bStunned = Count > 0;
 	if (HasAuthority() && !IsDead())
 	{
-		SetBucketRaised(!bStunned);
+		MoveBucket(bStunned ? EEnemyCentaurBucket::Floor : EEnemyCentaurBucket::Guard);
 		// Without a movement mode it does not turn to its target either.
 		GetCharacterMovement()->SetMovementMode(bStunned ? MOVE_None : MOVE_Walking);
 	}
 	OnStunChanged(bStunned);
 }
 
-bool AEnemyCentaur::SetBucketRaised(const bool bRaised)
+bool AEnemyCentaur::MoveBucket(const EEnemyCentaurBucket Position)
 {
-	if (!HasAuthority() || IsDead() || bRaised == bBucketRaised)
+	if (!HasAuthority() || IsDead() || Position == BucketPosition)
 	{
 		return false;
 	}
-	bBucketRaised = bRaised;
-	OnRep_BucketRaised();
+	BucketPosition = Position;
+	OnRep_BucketPosition();
 	return true;
 }
 
-void AEnemyCentaur::OnRep_BucketRaised()
+void AEnemyCentaur::OnRep_BucketPosition()
 {
 	// Before BeginPlay: that places it.
 	if (HasActorBegunPlay())
 	{
 		PlaceBucket();
-		OnBucketMoved(bBucketRaised, false);
+		OnBucketMoved(BucketPosition, false);
 	}
 }
 
 void AEnemyCentaur::PlaceBucket() const
 {
-	const FVector Raised = CastChecked<USceneComponent>(Bucket->GetArchetype())->GetRelativeLocation();
-	Bucket->SetRelativeLocation(bBucketRaised ? Raised : Raised + BucketLoweredOffset);
+	const FVector Guard = CastChecked<USceneComponent>(Bucket->GetArchetype())->GetRelativeLocation();
+	const FVector Offset = BucketPosition == EEnemyCentaurBucket::Floor ? BucketFloorOffset
+		: BucketPosition == EEnemyCentaurBucket::Overhead ? BucketOverheadOffset : FVector::ZeroVector;
+	Bucket->SetRelativeLocation(Guard + Offset);
 }
 
 #if WITH_EDITOR
@@ -94,9 +98,9 @@ EDataValidationResult AEnemyCentaur::IsDataValid(FDataValidationContext& Context
 	{
 		Context.AddError(INVTEXT("The boss retreats or hides: Can Retreat, Cover Use."));
 	}
-	if (BucketLoweredOffset.IsZero() || !Bucket->bShield)
+	if (BucketFloorOffset.IsZero() || BucketOverheadOffset.IsZero() || !Bucket->bShield)
 	{
-		Context.AddError(INVTEXT("The bucket does not go down or stops no shots: Bucket Lowered Offset, Bucket -> Shield."));
+		Context.AddError(INVTEXT("The bucket does not move or stops no shots: Bucket Floor Offset, Bucket Overhead Offset, Bucket -> Shield."));
 	}
 	if (StunTime <= 0.f)
 	{

@@ -56,7 +56,7 @@ namespace EnemiesCentaurBucketTest
 	}
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurBucketShotsTest, "TypicalShooter.Enemies.Centaur.Bucket.StopsShotsWhileRaised", ShootingTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurBucketShotsTest, "TypicalShooter.Enemies.Centaur.Bucket.StopsShotsOnGuard", ShootingTest::Flags)
 bool FEnemiesCentaurBucketShotsTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesCentaurBucketTest;
@@ -69,17 +69,20 @@ bool FEnemiesCentaurBucketShotsTest::RunTest(const FString& Parameters)
 	F.Tick(0.2f);
 	// The upper half of the raised bucket, in front of the chest.
 	const double Height = Boss->GetBucket()->GetRelativeLocation().Z + Boss->GetBucket()->GetUnscaledBoxExtent().Z * 0.6;
-	TestTrue(TEXT("It starts raised"), Boss->IsBucketRaised());
+	TestTrue(TEXT("It starts raised"), Boss->GetBucketPosition() == EEnemyCentaurBucket::Guard);
 	FireFromFront(F, *Boss, Height);
 	FireFromFront(F, *Boss, Height, true);
 	TestEqual(TEXT("Raised: no damage, by a piercing shot neither"), Lost(*Boss), 0.f);
-	TestTrue(TEXT("It goes down"), Boss->SetBucketRaised(false) && !Boss->IsBucketRaised());
-	TestFalse(TEXT("... once"), Boss->SetBucketRaised(false));
+	TestTrue(TEXT("It goes down"), Boss->MoveBucket(EEnemyCentaurBucket::Floor) && Boss->GetBucketPosition() == EEnemyCentaurBucket::Floor);
+	TestFalse(TEXT("... once"), Boss->MoveBucket(EEnemyCentaurBucket::Floor));
 	FireFromFront(F, *Boss, Height);
 	TestEqual(TEXT("Lowered: the body is open"), Lost(*Boss), 10.f);
-	TestTrue(TEXT("It goes up again"), Boss->SetBucketRaised(true));
+	Boss->MoveBucket(EEnemyCentaurBucket::Overhead);
 	FireFromFront(F, *Boss, Height);
-	TestEqual(TEXT("Raised again: closed"), Lost(*Boss), 10.f);
+	TestEqual(TEXT("Over the head: open too"), Lost(*Boss), 20.f);
+	TestTrue(TEXT("On guard again"), Boss->MoveBucket(EEnemyCentaurBucket::Guard));
+	FireFromFront(F, *Boss, Height);
+	TestEqual(TEXT("On guard again: closed"), Lost(*Boss), 20.f);
 	return true;
 }
 

@@ -6,6 +6,7 @@
 #include "LevelGen/Rooms/LevelCell.h"
 #include "LevelGen/Rooms/LevelRoomHeight.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
+#include "Misc/EnumRange.h"
 #include "LevelRoomLayout.generated.h"
 
 /** What a block of the level is for (R5). */
@@ -63,6 +64,8 @@ enum class ELevelCoverKind : uint8
 	 *  (faces Dir and Dir + 1): cover from two ways at once (TileOccupancy R7, R8). */
 	Corner,
 };
+
+ENUM_RANGE_BY_FIRST_AND_LAST(ELevelCoverKind, ELevelCoverKind::Full, ELevelCoverKind::Corner);
 
 /** Where AttachBlock may put the door: faces of a layer, also floors / ceilings, or only floors / ceilings (stairs). */
 enum class ELevelAttachDirs : uint8

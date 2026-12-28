@@ -22,18 +22,18 @@ bool FEnemiesCentaurStunTest::RunTest(const FString& Parameters)
 	F.Tick(0.2f);
 	TestTrue(TEXT("A stun lasts long enough to get to the tanks"), Boss->StunTime > 2.f);
 	TestTrue(TEXT("Stunned"), Boss->Stun() && Boss->IsStaggered());
-	TestFalse(TEXT("The bucket is on the floor"), Boss->IsBucketRaised());
+	TestEqual(TEXT("The bucket is on the floor"), Boss->GetBucketPosition(), EEnemyCentaurBucket::Floor);
 	const FTransform Stood = Boss->GetActorTransform();
 
 	F.Tick(Boss->StunTime * 0.5f);
 	TestFalse(TEXT("No second stun meanwhile"), Boss->Stun());
 	EnemiesTest::Hit(Boss, Boss->GetHealth()->GetMaxHealth() * 0.3f);
 	F.Tick(Boss->StunTime * 0.4f);
-	TestTrue(TEXT("Still stunned"), Boss->IsStaggered() && !Boss->IsBucketRaised());
+	TestTrue(TEXT("Still stunned"), Boss->IsStaggered() && Boss->GetBucketPosition() == EEnemyCentaurBucket::Floor);
 	TestTrue(TEXT("It neither turned nor walked"), Boss->GetActorTransform().Equals(Stood, 1.0));
 
 	F.Tick(Boss->StunTime * 0.2f);
-	TestTrue(TEXT("Over in time, whatever damage it took"), !Boss->IsStaggered() && Boss->IsBucketRaised());
+	TestTrue(TEXT("Over in time, whatever damage it took"), !Boss->IsStaggered() && Boss->GetBucketPosition() == EEnemyCentaurBucket::Guard);
 	F.Tick(1.f);
 	TestFalse(TEXT("It turns to the player again"), Boss->GetActorRotation().Equals(Stood.Rotator(), 5.0));
 	return true;
@@ -53,7 +53,7 @@ bool FEnemiesCentaurStunDeadTest::RunTest(const FString& Parameters)
 	EnemiesTest::Hit(Boss, Boss->GetHealth()->GetMaxHealth() * 2.f);
 	TestTrue(TEXT("Killed while stunned"), Boss->IsDead());
 	F.Tick(Boss->StunTime + 0.5f);
-	TestFalse(TEXT("The dead do not take the bucket up"), Boss->IsBucketRaised());
+	TestEqual(TEXT("The dead do not take the bucket up"), Boss->GetBucketPosition(), EEnemyCentaurBucket::Floor);
 	TestFalse(TEXT("... and are not stunned"), Boss->Stun());
 	return true;
 }

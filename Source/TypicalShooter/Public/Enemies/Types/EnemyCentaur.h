@@ -8,6 +8,20 @@
 #include "Enemies/EnemyCharacter.h"
 #include "EnemyCentaur.generated.h"
 
+class UEnemyTelegraphComponent;
+
+/** Where the bucket is (BossCentaur R6). */
+UENUM(BlueprintType)
+enum class EEnemyCentaurBucket : uint8
+{
+	/** In front of it: covers the body and hides the tanks. */
+	Guard,
+	/** Swung over the head, about to come down: the body is open. */
+	Overhead,
+	/** On the floor: the body is open. */
+	Floor,
+};
+
 UCLASS()
 class TYPICALSHOOTER_API AEnemyCentaur : public AEnemyCharacter
 {
@@ -16,9 +30,12 @@ class TYPICALSHOOTER_API AEnemyCentaur : public AEnemyCharacter
 public:
 	AEnemyCentaur(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
-	/** How far the bucket goes down when it is lowered, from where the blueprint puts it. */
+	/** Where the bucket is on the floor and over the head, from where the blueprint puts it (on guard). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Centaur")
-	FVector BucketLoweredOffset = FVector::ZeroVector;
+	FVector BucketFloorOffset = FVector::ZeroVector;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Centaur")
+	FVector BucketOverheadOffset = FVector::ZeroVector;
 
 	/** How long a broken ram stuns it. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Centaur", meta = (ClampMin = "0", Units = "s"))
@@ -36,20 +53,22 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
 	void OnStunChanged(bool bStunned);
 
-	/** The bucket in its hands: a shield, raised it covers the body and hides the tanks from the front (R5, R5a). */
+	/** The bucket in its hands: a shield, on guard it covers the body and hides the tanks from the front (R5, R5a). */
 	UFUNCTION(BlueprintPure, Category = "Centaur")
 	class UEnemyBodyPartComponent* GetBucket() const { return Bucket; }
 
 	UFUNCTION(BlueprintPure, Category = "Centaur")
-	bool IsBucketRaised() const { return bBucketRaised; }
+	EEnemyCentaurBucket GetBucketPosition() const { return BucketPosition; }
 
-	/** Server: raise or lower the bucket (R6). Returns whether it moved; the dead do not move it. */
+	/** Server: move the bucket (R6). Returns whether it moved; the dead do not move it. */
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Centaur")
-	bool SetBucketRaised(bool bRaised);
+	bool MoveBucket(EEnemyCentaurBucket Position);
 
-	/** Every machine: the bucket went up or down. bInstant: it was so before the centaur appeared here. */
+	/** Every machine: the bucket moved. bInstant: it was there before the centaur appeared here. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
-	void OnBucketMoved(bool bRaised, bool bInstant);
+	void OnBucketMoved(EEnemyCentaurBucket Position, bool bInstant);
+
+	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -63,7 +82,7 @@ protected:
 
 private:
 	UFUNCTION()
-	void OnRep_BucketRaised();
+	void OnRep_BucketPosition();
 
 	void PlaceBucket() const;
 	void HandleStaggered(const FGameplayTag Tag, int32 Count);
@@ -71,6 +90,10 @@ private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Centaur", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UEnemyBodyPartComponent> Bucket;
 
-	UPROPERTY(ReplicatedUsing = OnRep_BucketRaised)
-	bool bBucketRaised = true;
+	/** The signs of its attacks. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Centaur", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
+
+	UPROPERTY(ReplicatedUsing = OnRep_BucketPosition)
+	EEnemyCentaurBucket BucketPosition = EEnemyCentaurBucket::Guard;
 };
