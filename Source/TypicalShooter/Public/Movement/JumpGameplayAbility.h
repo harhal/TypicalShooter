@@ -1,5 +1,5 @@
-// Ground jump as a GAS ability (power grid R6c): always granted, independent of the power grid. Activates only when
-// the character can jump (on the ground), so the jump button is free for the air attack while airborne.
+// Jump as a GAS ability (power grid R6c): the character's own one, UItemJumpComponent gives it. Activates only when the character
+// can jump: on the ground, and in the air while the item in the jump slot has jumps left.
 // Local predicted: the owning client jumps at once, CharacterMovement replicates the move.
 
 #pragma once

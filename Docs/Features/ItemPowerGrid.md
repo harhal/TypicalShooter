@@ -330,9 +330,9 @@
   стартовые значения из `CharacterMovement` (`JumpZVelocity`, `AirControl` — настройка BP остаётся источником
   базы), затем каждое изменение атрибута (эффекты, репликация на клиентах) пишет обратно в движение — только
   изменившийся атрибут. `UJumpGameplayAbility` (`LocalPredicted`, `InstancedPerActor`): активируется, только если
-  `ACharacter::CanJump()` (на земле; в воздухе кнопка прыжка свободна под воздушную атаку), прыгает на
+  `ACharacter::CanJump()` (в воздухе — пока не кончились прыжки предмета, `ItemUpgrades.md`), прыгает на
   управляющей машине (`Jump()` только при `IsLocallyControlled`), отпускание кнопки → `StopJumping` и конец
-  абилки. Персонаж выдаёт её с `EAttackInputID::Jump` (свойство `JumpAbility`), `JumpAction` (`IA_Jump`, пробел)
+  абилки. Её выдаёт `UItemJumpComponent` с `EAttackInputID::Jump` (свойство персонажа `JumpAbility`), `JumpAction` (`IA_Jump`, пробел)
   идёт через `DoJumpStart/End` → `AbilityLocalInputPressed/Released`.
 
 ## Настройка контента
@@ -420,4 +420,4 @@
 - [ ] Особые эффекты, меняющие поведение абилок.
 
 ---
-_Сверено с кодом: 2026-12-01 (поиск контейнера в `PowerGrid.Flow`)_
+_Сверено с кодом: 2026-12-28 (прыжок)_

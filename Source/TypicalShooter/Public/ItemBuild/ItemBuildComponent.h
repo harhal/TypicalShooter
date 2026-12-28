@@ -60,6 +60,9 @@ public:
 	/** Null for no such slot. */
 	const FItemSlotBuild* GetSlotBuild(int32 Slot) const { return SlotBuilds.IsValidIndex(Slot) ? &SlotBuilds[Slot] : nullptr; }
 
+	/** The first slot of Role, INDEX_NONE without one. */
+	int32 FindSlot(const FGameplayTag& Role) const;
+
 	/** Fires after every recount. */
 	FItemBuildsChangedDelegate& GetBuildsChangedDelegate() { return BuildsChangedDelegate; }
 

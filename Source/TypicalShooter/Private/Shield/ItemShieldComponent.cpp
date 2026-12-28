@@ -2,9 +2,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
-#include "InventoryComponent.h"
 #include "ItemAbilities/ItemCurse.h"
-#include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildComponent.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "ItemBuild/SlotHeatComponent.h"
@@ -80,9 +78,7 @@ void UItemShieldComponent::UpdateArmor() const
 
 int32 UItemShieldComponent::FindSlot() const
 {
-	const UInventoryComponent* Inventory = Builds.IsValid() ? Builds->GetInventory() : nullptr;
-	const UInventorySlotLayout* Layout = Inventory ? Inventory->GetSlotLayout() : nullptr;
-	return Layout ? Layout->Slots.IndexOfByPredicate([](const FInventorySlot& Slot) { return Slot.Role == ItemBuildTags::Item_Role_Shield; }) : INDEX_NONE;
+	return Builds.IsValid() ? Builds->FindSlot(ItemBuildTags::Item_Role_Shield) : INDEX_NONE;
 }
 
 const FItemBuildValues* UItemShieldComponent::GetValues(const int32 Slot) const

@@ -23,6 +23,7 @@ class UReceiverChargeComponent;
 class UPowerSourcesStatusComponent;
 class UShieldComponent;
 class UItemShieldComponent;
+class UItemJumpComponent;
 class UGameplayAbility;
 class UGameplayEffect;
 class UGasDamageReceiverComponent;
@@ -178,7 +179,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Camera", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UCameraStateEffectsComponent> CameraEffects;
 
-	/** Ground jump, granted on the server at BeginPlay and bound to the jump button (EAttackInputID::Jump). */
+	/** The jump without an item in the jump slot, given at BeginPlay and bound to the jump button (EAttackInputID::Jump). */
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")
 	TSubclassOf<UGameplayAbility> JumpAbility;
 
@@ -231,6 +232,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Shield")
 	TObjectPtr<UItemShieldComponent> ItemShield;
 
+	/** Gives JumpAbility or the jump of the item in the jump slot. */
+	UPROPERTY(VisibleAnywhere, Category = "Movement")
+	TObjectPtr<UItemJumpComponent> ItemJump;
+
 	/** Placed into the inventory on the server at BeginPlay. */
 	UPROPERTY(EditDefaultsOnly, Category ="Inventory")
 	TArray<FStartingInventoryItem> StartingItems;
@@ -243,7 +248,7 @@ protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 
-	/** Server: grants JumpAbility, opens the inventory's slots and places StartingItems. */
+	/** Server: gives JumpAbility, opens the inventory's slots and places StartingItems. */
 	void GrantStartingLoadout();
 	/** Server: gives the inventory the slots of the project settings; the built-in weapon is in hand from here on. */
 	void OpenInventorySlots();

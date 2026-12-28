@@ -33,13 +33,15 @@
   результат параллелен узлам, узел 0 — сама база. Фрагменты предметов должны пережить дерево: оно хранит указатели на них.
 - Свойство, которого у базы нет, вклад не создаёт. `FItemBuildValues::Get` для такого свойства даёт 0.
 - `UItemBuildComponent` — готовые сборки слотов: `GetSlotBuild(Slot)` → `GetBase()`, `GetValues()`; индекс слота — как в раскладке.
-  Указатели на сборку не хранить: после `GetBuildsChangedDelegate()` они недействительны.
+  `FindSlot(Role)` — первый слот роли. Указатели на сборку не хранить: после `GetBuildsChangedDelegate()` они недействительны.
 - `ItemBuild/SlotHeatComponent.h` — нагрев по слотам: `AddHeat(Slot, Amount)` на сервере, `GetHeat` / `IsJammed` на любой машине.
   `SetActiveCooling(Slot, Rate)` / `StopActiveCooling()` — сервер, охлаждается один слот.
   `GetRoom(Slot)` — сколько нагрева слот ещё примет до клина или перегрева.
   `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
 - `Shield/ItemShieldComponent.h` — щит предмета: `Absorb(урон)` на сервере возвращает то, что прошло. Урон мимо
   `IncomingDamage::Mitigate` его не касается.
+- `Movement/ItemJumpComponent.h` — `SetBasicAbility(Ability, InputId)`: прыжок персонажа без предмета. Скорость прыжка (база
+  атрибута `JumpVelocity`) и `JumpMaxCount` задаёт этот компонент, бонусы — эффектами поверх.
 - `Shooting/ShotVolley.h` — `ShotVolley::Fire(стрелок, FShotVolley)`: один выстрел любого оружия (сервер). `FBurstSchedule` — когда
   пора стрелять, без мира и таймеров.
 - `Shooting/ShotDamage.h` — `FShotDamage`: числа по типам и теги `Damage.Trait.*` (`HasTrait`), доходят до получателя урона.

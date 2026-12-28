@@ -135,6 +135,12 @@ UInventoryItem* UItemBuildComponent::GetBuiltInItem(const int32 Slot)
 	return Item;
 }
 
+int32 UItemBuildComponent::FindSlot(const FGameplayTag& Role) const
+{
+	const UInventorySlotLayout* Layout = Inventory.IsValid() ? Inventory->GetSlotLayout() : nullptr;
+	return Layout ? Layout->Slots.IndexOfByPredicate([&Role](const FInventorySlot& Slot) { return Slot.Role == Role; }) : INDEX_NONE;
+}
+
 void UItemBuildComponent::Recalculate()
 {
 	using namespace ItemBuildComponentLocal;
