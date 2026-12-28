@@ -69,7 +69,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `Story` | `Chapters` | `DA_Chapter_*` (главы сюжета; их порядок — в `DA_Run_Default` → `Chapters`) |
 | | `Comics` | `DA_Comic_*` (страницы и событие, на котором их показывают; список — Project Settings → Game → Story) |
 | `Items` | `Blueprints` | `BP_ItemsContainer` |
-| | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам, пистолет, гранатомёт; Project Settings → Game → Game Items) |
+| | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам, пистолет, гранатомёт, гаусс и его апгрейды; Project Settings → Game → Game Items) |
 | | `LootTemplates` | `DA_Loot_*` (шаблоны предметов) |
 | | `LootModifiers` | `DA_Mod_*` |
 | | `Rarities` | `DA_Rarity_*` |
@@ -86,7 +86,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `AnimSets` | `DA_AnimSet_*` |
 | | `Rigs` | `CR_Mannequin_Body`, `CtrlRig_FPWarp` |
 | | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway`; пряди волос для всех персонажей `M_HairStrands` (параметр `Tint`) и атлас `T_HairStrands_*` |
-| `Weapons` | `Blueprints` | `BP_ShotProjectile`, `BP_GrenadeProjectile`, `BP_TargetDummy`, `GA_PrimaryAttack`, `GA_ShotgunAttack`, `GA_PistolAttack`, `GA_GrenadeLauncherAttack`, `GA_ThrowGrenade`, `GA_WeaponCooling` |
+| `Weapons` | `Blueprints` | `BP_ShotProjectile`, `BP_GrenadeProjectile`, `BP_TargetDummy`, `GA_PrimaryAttack`, `GA_ShotgunAttack`, `GA_PistolAttack`, `GA_GrenadeLauncherAttack`, `GA_GaussAttack`, `GA_ThrowGrenade`, `GA_WeaponCooling` |
 | | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`) |
 | `Input` | `Actions` | `IA_*` (игры и шаблонные) |
 | | `Contexts` | `IMC_*` |
