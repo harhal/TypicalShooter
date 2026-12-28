@@ -50,6 +50,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Properties", meta = (TitleProperty = "Property"))
 	TArray<FItemPropertyInfo> Properties;
 
+	/** Longest chain of upgrades counted from the item in a slot (R7). */
+	UPROPERTY(Config, EditAnywhere, Category = "Upgrades", meta = (ClampMin = 1))
+	int32 MaxUpgradeDepth = 1;
+
 	/** Null for a tag nobody described. */
 	const FItemPropertyInfo* FindProperty(const FGameplayTag& Property) const;
 	/** Value within the property's limits; as is for a tag nobody described. */
