@@ -78,7 +78,8 @@ bool FEnemiesCentaurNoStaggerTest::RunTest(const FString& Parameters)
 	}
 	F.Tick(0.2f);
 	const float Health = Boss->GetHealth()->GetMaxHealth();
-	for (int32 Hit = 0; Hit < 9; ++Hit)
+	// Into the last phase, where each takes more.
+	for (int32 Hit = 0; Hit < 8; ++Hit)
 	{
 		EnemiesTest::Hit(Boss, Health * 0.1f);
 		TestFalse(TEXT("Not staggered"), Boss->IsStaggered());

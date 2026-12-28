@@ -68,6 +68,14 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
 	void OnBucketMoved(EEnemyCentaurBucket Position, bool bInstant);
 
+	/** What it does harder as its health falls (R18-R21). */
+	UFUNCTION(BlueprintPure, Category = "Centaur")
+	class UEnemyPhasesComponent* GetPhases() const { return Phases; }
+
+	/** Every machine: a phase began, 0 = the first. bInstant: before the centaur appeared here. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
+	void OnPhaseChanged(int32 Phase, bool bInstant);
+
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -76,6 +84,8 @@ public:
 	/** Damage does not stagger it, it does not retreat or hide, its bucket goes down, a stun lasts. */
 	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
 #endif
+
+	virtual void PostInitializeComponents() override;
 
 protected:
 	virtual void BeginPlay() override;
@@ -93,6 +103,9 @@ private:
 	/** The signs of its attacks. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Centaur", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Centaur", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UEnemyPhasesComponent> Phases;
 
 	UPROPERTY(ReplicatedUsing = OnRep_BucketPosition)
 	EEnemyCentaurBucket BucketPosition = EEnemyCentaurBucket::Guard;

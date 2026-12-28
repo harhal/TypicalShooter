@@ -21,7 +21,9 @@ void UGasDamageReceiverComponent::ReceiveShotDamage(const FShotDamage& Damage, c
 	{
 		return;
 	}
-	DamageReceived.Broadcast(Damage, Hit);
+	FShotDamage Scaled = Damage;
+	Scaled.Scale(DamageScale.IsBound() ? DamageScale.Execute(Hit) : 1.f);
+	DamageReceived.Broadcast(Scaled, Hit);
 
 	FGameplayEffectContextHandle Context = Asc->MakeEffectContext();
 	Context.AddInstigator(Damage.Instigator.Get(), Damage.Instigator.Get());
@@ -32,7 +34,7 @@ void UGasDamageReceiverComponent::ReceiveShotDamage(const FShotDamage& Damage, c
 	{
 		return;
 	}
-	const FShotDamage Taken = IncomingDamage::Mitigate(Damage, *Asc);
+	const FShotDamage Taken = IncomingDamage::Mitigate(Scaled, *Asc);
 	for (const FGameplayTag& Type : ShootingTags::GetDamageTypes())
 	{
 		Spec.Data->SetSetByCallerMagnitude(Type, FMath::Max(0.f, Taken.Get(Type)));

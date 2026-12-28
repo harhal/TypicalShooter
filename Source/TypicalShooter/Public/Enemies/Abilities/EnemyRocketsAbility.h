@@ -69,6 +69,8 @@ private:
 	bool FindFloor(const APawn& Player, const FVector& Offset, FVector& OutSpot) const;
 
 	int32 Launched = 0;
+	/** At every player in this volley. */
+	int32 VolleySize = 0;
 	double VolleyStart = 0.0;
 	bool bVolley = false;
 };

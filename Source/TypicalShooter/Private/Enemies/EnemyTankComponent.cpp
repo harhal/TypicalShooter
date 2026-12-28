@@ -2,6 +2,7 @@
 
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyLevelSettings.h"
+#include "Enemies/EnemyPhasesComponent.h"
 #include "Enemies/Types/EnemyExplosion.h"
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
@@ -17,7 +18,7 @@ void UEnemyTankComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 float UEnemyTankComponent::GetHealthLeft() const
 {
 	const AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(GetOwner());
-	return Enemy ? FMath::Max(0.f, HealthShare * Enemy->GetHealth()->GetMaxHealth() - DamageTaken) : 0.f;
+	return Enemy ? FMath::Max(0.f, HealthShare * Enemy->GetHealth()->GetMaxHealth() - DamageTaken) * UEnemyPhasesComponent::Of(Enemy).TankHealthScale : 0.f;
 }
 
 void UEnemyTankComponent::BeginPlay()
@@ -41,7 +42,8 @@ void UEnemyTankComponent::HandleDamage(const FShotDamage& Damage, const FHitResu
 	{
 		return;
 	}
-	DamageTaken += Damage.GetTotal();
+	// A phase shrinks what is left of the tank, so that a damaged one does not blow up by itself: a hit takes more of it.
+	DamageTaken += Damage.GetTotal() / UEnemyPhasesComponent::Of(Enemy).TankHealthScale;
 	DamagedDelegate.Broadcast(Damage.GetTotal());
 	if (GetHealthLeft() <= 0.f)
 	{

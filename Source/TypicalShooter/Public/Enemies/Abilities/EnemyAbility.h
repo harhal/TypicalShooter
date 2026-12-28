@@ -62,6 +62,10 @@ public:
 	/** Server, every frame of a use: what goes on meanwhile. */
 	virtual void TickUse(AEnemyCharacter& Enemy, float DeltaSeconds) {}
 
+	/** How long a pause of Seconds after the attack lasts in the enemy's phase. */
+	UFUNCTION(BlueprintPure, Category = "Enemy")
+	float ScalePause(float Seconds) const;
+
 	/** End the use as broken. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
 	void Break();

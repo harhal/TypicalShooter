@@ -4,6 +4,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyBodyPartComponent.h"
+#include "Enemies/EnemyPhasesComponent.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -20,12 +21,19 @@ AEnemyCentaur::AEnemyCentaur(const FObjectInitializer& ObjectInitializer)
 	Bucket->SetupAttachment(GetCapsuleComponent());
 	Bucket->bShield = true;
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
+	Phases = CreateDefaultSubobject<UEnemyPhasesComponent>(TEXT("Phases"));
 }
 
 void AEnemyCentaur::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AEnemyCentaur, BucketPosition);
+}
+
+void AEnemyCentaur::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	Phases->GetChangedDelegate().AddUObject(this, &AEnemyCentaur::OnPhaseChanged);
 }
 
 void AEnemyCentaur::BeginPlay()
@@ -42,7 +50,7 @@ bool AEnemyCentaur::Stun()
 	{
 		return false;
 	}
-	GetStagger()->Stagger(StunTime);
+	GetStagger()->Stagger(StunTime * UEnemyPhasesComponent::Of(this).StunScale);
 	return true;
 }
 
@@ -101,6 +109,10 @@ EDataValidationResult AEnemyCentaur::IsDataValid(FDataValidationContext& Context
 	if (BucketFloorOffset.IsZero() || BucketOverheadOffset.IsZero() || !Bucket->bShield)
 	{
 		Context.AddError(INVTEXT("The bucket does not move or stops no shots: Bucket Floor Offset, Bucket Overhead Offset, Bucket -> Shield."));
+	}
+	if (Phases->Later.IsEmpty())
+	{
+		Context.AddError(INVTEXT("The boss fights the same to the end: Phases -> Later."));
 	}
 	if (StunTime <= 0.f)
 	{

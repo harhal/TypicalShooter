@@ -1,5 +1,6 @@
 #include "Enemies/Abilities/EnemyRocketsAbility.h"
 
+#include "Enemies/EnemyPhasesComponent.h"
 #include "Enemies/EnemyPrey.h"
 #include "Enemies/Types/EnemyCentaur.h"
 #include "Enemies/Types/EnemyRocket.h"
@@ -27,6 +28,7 @@ void UEnemyRocketsAbility::OnStarted(AEnemyCharacter& Enemy)
 {
 	Super::OnStarted(Enemy);
 	Launched = 0;
+	VolleySize = RocketsPerPlayer + UEnemyPhasesComponent::Of(&Enemy).ExtraRockets;
 	bVolley = false;
 }
 
@@ -34,7 +36,7 @@ void UEnemyRocketsAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeco
 {
 	Super::TickUse(Enemy, DeltaSeconds);
 	const double Passed = GetWorld()->GetTimeSeconds() - VolleyStart;
-	while (bVolley && Launched < RocketsPerPlayer && Passed * RocketsPerPlayer >= VolleyTime * Launched)
+	while (bVolley && Launched < VolleySize && Passed * VolleySize >= VolleyTime * Launched)
 	{
 		LaunchAtPlayers(Enemy, Launched == 0);
 		++Launched;
