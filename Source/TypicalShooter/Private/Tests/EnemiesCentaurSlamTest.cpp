@@ -1,4 +1,4 @@
-// Tests of the centaur's slam as authored (BossCentaur R7, R12): seen coming, it hurts who stands in front and smashes cover, then the
+// Tests of the centaur's slam as authored (BossCentaur R7, R12, R25): seen coming, it hurts who stands in front and smashes cover, then the
 // bucket stays down; the wave hurts once, is jumped over and does not pass a pillar.
 
 #include "Misc/AutomationTest.h"
@@ -12,6 +12,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "LevelGen/Rooms/LevelCover.h"
+#include "Shooting/HealthComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
 
@@ -147,6 +148,24 @@ bool FEnemiesCentaurSlamWaveTest::RunTest(const FString& Parameters)
 			TestEqual(Case == 1 ? TEXT("In the air: unhurt") : TEXT("Behind a pillar: unhurt"), Scene.Lost(), 0.f);
 		}
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurSlamDeadTest, "TypicalShooter.Enemies.Centaur.Slam.WaveGoneWithTheBoss", ShootingTest::Flags)
+bool FEnemiesCentaurSlamDeadTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesCentaurSlamTest::FSlamScene Scene(F, FVector(300.0, 0.0, 0.0));
+	if (!TestNotNull(TEXT("The boss slams"), Scene.Slam) || !TestTrue(TEXT("Used"), Scene.Use()))
+	{
+		return false;
+	}
+	F.Tick(Scene.Slam->WindUpTime + 0.1f);
+	TestNotNull(TEXT("The wave runs"), EnemiesCentaurSlamTest::FindWave(F));
+	EnemiesTest::Hit(Scene.Boss, Scene.Boss->GetHealth()->GetMaxHealth() * 2.f);
+	F.Tick(0.1f);
+	TestTrue(TEXT("The boss is dead"), Scene.Boss->IsDead());
+	TestNull(TEXT("The wave is gone"), EnemiesCentaurSlamTest::FindWave(F));
 	return true;
 }
 

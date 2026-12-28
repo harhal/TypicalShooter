@@ -1,9 +1,10 @@
 #include "Enemies/Abilities/EnemyRocketsAbility.h"
 
+#include "Enemies/EnemyPrey.h"
 #include "Enemies/Types/EnemyCentaur.h"
 #include "Enemies/Types/EnemyRocket.h"
 #include "Engine/World.h"
-#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 #include "Misc/DataValidation.h"
 #include "Shooting/ShotAim.h"
 #include "Shooting/ShotDamageReceiver.h"
@@ -44,12 +45,11 @@ void UEnemyRocketsAbility::LaunchAtPlayers(AEnemyCharacter& Enemy, const bool bF
 {
 	const TArray<UActorComponent*> Muzzles = Enemy.GetComponentsByTag(USceneComponent::StaticClass(), FShotAim::GetMuzzleTag());
 	const FVector From = Muzzles.IsEmpty() ? Enemy.GetActorLocation() : CastChecked<USceneComponent>(Muzzles[0])->GetComponentLocation();
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	for (const APawn* Player : EnemyPrey::FindLiving(*GetWorld()))
 	{
-		const APawn* Player = It->IsValid() ? (*It)->GetPawn() : nullptr;
 		const FVector Offset = bFirst ? FVector::ZeroVector : FMath::VRand().GetSafeNormal2D() * FMath::FRandRange(MinSpread, MaxSpread);
 		FVector Spot;
-		if (IsValid(Player) && IShotDamageReceiver::FindOnActor(Player) && FindFloor(*Player, Offset, Spot))
+		if (IShotDamageReceiver::FindOnActor(Player) && FindFloor(*Player, Offset, Spot))
 		{
 			AEnemyRocket::Launch(RocketClass, Enemy, From, Spot);
 		}

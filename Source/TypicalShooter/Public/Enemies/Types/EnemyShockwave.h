@@ -86,6 +86,8 @@ public:
 #endif
 
 private:
+	/** The wave goes out with whoever sent it (R25). */
+	void HandleSourceDied(class AEnemyCharacter* Dead);
 	double GetServerTime() const;
 	void HurtPlayers(float From, float To);
 	/** Nothing of the level between its start and Point. */

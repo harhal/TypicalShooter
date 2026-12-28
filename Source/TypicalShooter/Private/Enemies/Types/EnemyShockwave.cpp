@@ -3,11 +3,12 @@
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/EnemyLevelSettings.h"
+#include "Enemies/EnemyPrey.h"
 #include "Enemies/Types/EnemyLook.h"
 #include "Enemies/Types/EnemyShape.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
-#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
@@ -53,9 +54,15 @@ AEnemyShockwave* AEnemyShockwave::Launch(const TSubclassOf<AEnemyShockwave> Clas
 		Wave->Source = &Source;
 		Wave->StartTime = Wave->GetServerTime();
 		Wave->ScaledDamage = Wave->Damage * GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(Source.GetEnemyLevel());
+		Source.GetDiedDelegate().AddUObject(Wave, &AEnemyShockwave::HandleSourceDied);
 		Wave->FinishSpawning(Transform);
 	}
 	return Wave;
+}
+
+void AEnemyShockwave::HandleSourceDied(AEnemyCharacter* Dead)
+{
+	Destroy();
 }
 
 double AEnemyShockwave::GetServerTime() const
@@ -97,10 +104,9 @@ void AEnemyShockwave::Tick(const float DeltaSeconds)
 void AEnemyShockwave::HurtPlayers(const float From, const float To)
 {
 	const FEnemyShockwaveStep Step{GetActorLocation(), GetActorForwardVector(), HalfAngle, From, To, Thickness, Height};
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	for (APawn* Player : EnemyPrey::FindLiving(*GetWorld()))
 	{
-		APawn* Player = It->IsValid() ? (*It)->GetPawn() : nullptr;
-		IShotDamageReceiver* Receiver = Player ? IShotDamageReceiver::FindOnActor(Player) : nullptr;
+		IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(Player);
 		if (!Receiver || Hurt.Contains(Player))
 		{
 			continue;

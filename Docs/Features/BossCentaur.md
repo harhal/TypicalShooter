@@ -140,7 +140,8 @@
 - [x] 12. Галоп-таран: разгон, урон, отбрасывание, торможение (R9) — тесты: `Enemies.Centaur.Ram.HitsAndStops`, `.MissesAndBrakes`, `.NeedsAFreeWay`
 - [x] 13. Срыв тарана о стену, колонну и по бакам, снос укрытий на бегу (R10–R12) — тесты: `Enemies.Centaur.Ram.PillarOrWallStuns`, `.TankDamageStuns`,
   `.SmashesCover`
-- [ ] 14. Дерево `ST_Boss_Centaur` (заведено в итерации 7: удар, таран и ракеты): выбор приёма, цель, конец боя (R2, R24, R25) — тест: `Enemies.Centaur.Behavior.*`
+- [x] 14. Дерево `ST_Boss_Centaur` (заведено в итерации 7: удар, таран и ракеты): выбор приёма, цель, конец боя (R2, R24, R25) — тесты: `Enemies.Centaur.Behavior.*`, `Enemies.Director.TargetsTheLiving`,
+  `Enemies.Centaur.Rockets.SpareTheDead`, `.Slam.WaveGoneWithTheBoss`
 - [ ] 15. Фазы (R18–R21) — тест: `Enemies.Centaur.Phases.*`
 - [ ] 16. Репликация и поздний вход (R23) — тест: `Enemies.Centaur.Replicates` (PIE)
 - [ ] 17. Полоса здоровья (R27) — тест: `Enemies.Centaur.HealthBar.*`
@@ -194,8 +195,12 @@
   `Min Run Directions`; проверка данных —
   [LevelBossCoreValidation.h](../../Source/TypicalShooter/Public/LevelGen/Tiles/LevelBossCoreValidation.h). Ширину проходов даёт сетка: грань между клетками
   4,6 м, босс 3,8 м. Меши, вылезающие из своих клеток, проверка не видит.
-- **Поведение** — `Enemies/AI/Tier1/Common/Common/ST_Boss_Centaur`: копия дерева киберсобаки с ударом вместо рывка, тараном и ракетами (проверяются в этом порядке), ходьба пока общая
-  (`ST_Enemy_Positioning`, роль одна — Pressure). Полоса дистанции 120–330 см: «дошёл» считается с запасом на радиус капсулы, на деле он встаёт в 4–4,5 м.
+- **Поведение** — `Enemies/AI/Tier1/Common/Common/ST_Boss_Centaur`: корень ведёт цель, под ним `Staggered`, `Walk` и по состоянию на приём. Из `Walk` берётся первый готовый приём:
+  `Slam`, `Ram`, `Rockets` (у каждого своя дальность и перезарядка), после него — снова `Walk`. Ходьба — задача `Keep Distance` самого дерева, без
+  `ST_Enemy_Positioning`. Директор по-прежнему даёт боссу роль (одна — Pressure), её полосу дистанции 120–330 см и право на атаку: «дошёл» считается с
+  запасом на радиус капсулы, на деле он встаёт в 4–4,5 м и не пятится от подошедшего.
+- **Цель** — ближайший живой игрок: [`EnemyPrey::FindLiving`](../../Source/TypicalShooter/Public/Enemies/EnemyPrey.h), одно место для директора, ракет и
+  волны, поэтому мёртвых не трогают и остальные враги. Живых нет — цели нет: начатый приём доигрывается, новых нет.
 
 ## Настройка контента
 - `Enemies/Blueprints/Tier1/Common/Common/BP_Boss_Centaur`: капсула 192 × 130 см, здоровье 2200 (черновое), шаг 350 см/с, поворот 55°/с
@@ -228,7 +233,8 @@
   `Enemies.Rocket.Flight` — дуга.
 - `.Arena.Validation` — ядро без колонн или прямых даёт ошибку; `.Arena.TierOne` — у каждого биома первого уровня своё ядро, и оно проходит проверку.
 - `.Ram.*` — попал, промахнулся, врезался в стену и колонну, снёс укрытие, сорван по бакам в замахе и в галопе, не начинается без свободного пути.
-- `.Behavior.UsesEveryAttack` — сам применяет все три приёма, между ними прикрывается.
+- `.Behavior.UsesEveryAttack` — сам применяет все три приёма, между ними прикрывается; `.WalksUpAndHoldsItsGround` — подходит и не пятится;
+  `.StopsWhenNobodyLives` — берёт следующего живого, без живых стоит с поднятым ковшом. `Enemies.Director.TargetsTheLiving` — общее правило врагов.
 - `TypicalShooter.Enemies.BodyParts.*` — части тела и щит у любого врага.
 - `.Paths` (PIE) — через проём 2 м проходит стрелок, но не босс, через 4,5 м — и босс; остальные типы остаются на общей сетке.
 

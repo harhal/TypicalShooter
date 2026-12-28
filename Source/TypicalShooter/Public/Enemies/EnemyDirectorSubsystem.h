@@ -32,7 +32,7 @@ public:
 	/** Live enemies. */
 	TArray<AEnemyCharacter*> GetEnemies() const;
 
-	/** The nearest pawn controlled by a player; null if none. */
+	/** The nearest living player's pawn; null if none lives. */
 	UFUNCTION(BlueprintPure, Category = "Enemies")
 	APawn* FindTargetFor(const AActor* Enemy) const;
 

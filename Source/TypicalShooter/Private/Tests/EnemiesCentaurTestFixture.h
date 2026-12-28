@@ -8,6 +8,7 @@
 #include "Enemies/Types/EnemyCentaur.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
+#include "GameLoop/PlayerLifeComponent.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/TileTestContent.h"
@@ -52,6 +53,14 @@ namespace CentaurTest
 		ACharacter* Player = F.World->SpawnActor<ACharacter>(Location + FVector(0.0, 0.0, 100.0), FRotator::ZeroRotator, Params);
 		Controller->Possess(Player);
 		return Player;
+	}
+
+	/** Player dies for the rest of the run; its body stays. */
+	inline void Kill(ACharacter& Player)
+	{
+		UPlayerLifeComponent* Life = NewObject<UPlayerLifeComponent>(&Player);
+		Life->RegisterComponent();
+		Life->Die();
 	}
 
 	/** The run's cover of Kind standing at Location. */

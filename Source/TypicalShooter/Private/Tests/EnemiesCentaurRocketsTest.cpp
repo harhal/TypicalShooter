@@ -1,4 +1,4 @@
-// Tests of the centaur's rocket storm as authored (BossCentaur R8, R25): circles where the players stand, time to leave them, no
+// Tests of the centaur's rocket storm as authored (BossCentaur R8, R24, R25): circles where the players stand, time to leave them, no
 // hurt behind a pillar, a player with full health lives, nothing falls once the boss is dead.
 
 #include "Misc/AutomationTest.h"
@@ -98,6 +98,22 @@ bool FEnemiesCentaurRocketsRunTest::RunTest(const FString& Parameters)
 	Storm.Player->SetActorLocation(FVector(1500.0, Rocket->BlastRadius + 150.0, 100.0));
 	F.Tick(Rocket->FlightTime);
 	TestEqual(TEXT("The circle does not follow"), Storm.Lost(), 0.f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurRocketsLivingTest, "TypicalShooter.Enemies.Centaur.Rockets.SpareTheDead", ShootingTest::Flags)
+bool FEnemiesCentaurRocketsLivingTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesCentaurRocketsTest;
+	const ShootingTest::FWorldFixture F(true);
+	const FStorm Storm(F);
+	if (!TestNotNull(TEXT("The boss has rockets"), Storm.Rockets) || !TestTrue(TEXT("Used"), Storm.Use()))
+	{
+		return false;
+	}
+	CentaurTest::Kill(*Storm.Player);
+	F.Tick(Storm.Rockets->WindUpTime + 0.1f);
+	TestEqual(TEXT("No rocket at a player who died"), FindRockets(F).Num(), 0);
 	return true;
 }
 
