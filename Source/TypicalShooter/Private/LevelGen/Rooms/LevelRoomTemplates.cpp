@@ -31,6 +31,17 @@ namespace LevelRoomTemplatesImpl
 		return Entries;
 	}
 
+	/** Cell by cell, giving up at the first taken one: most ways to put a template do not fit. */
+	bool Fits(const FLevelRoomLayout& Layout, const LevelRooms::FLevelTemplateRequest& Request, const FLevelBlockCore& Core)
+	{
+		return Algo::AllOf(Request.Cells, [&](const FLevelTileCell& Cell)
+		{
+			const FHhAxialCoord Offset = LevelCoreFootprint::Rotate(Cell.Offset, Core.Steps);
+			const FLevelCell Target(Core.Anchor.Hex.CellCoord.X + Offset.CellCoord.X, Core.Anchor.Hex.CellCoord.Y + Offset.CellCoord.Y, Core.Anchor.Layer);
+			return Layout.IsFree(Target) && (!Request.bNeedsLayerAbove || Layout.IsFree(LevelCells::GetNeighbor(Target, ELevelCellDir::Up)));
+		});
+	}
+
 	/** Where the anchor of the template is when its entry cell lies on Target. */
 	FLevelCell FindAnchor(const TArray<FLevelTileCell>& Cells, const FEntry& Entry, const FLevelCell& Target)
 	{
@@ -68,8 +79,7 @@ int32 LevelRooms::AttachTemplate(FLevelRoomLayout& Layout, const int32 Anchor, c
 		for (const FEntry& Entry : Entries)
 		{
 			const FLevelBlockCore Core{Request.Entry, FindAnchor(Request.Cells, Entry, Target), Entry.Steps};
-			if (!Algo::AllOf(LevelTileCells::Place(Request.Cells, Core.Anchor, Core.Steps),
-				[&Layout](const FLevelPlacedTileCell& Cell) { return Layout.IsFree(Cell.Cell); }))
+			if (!Fits(Layout, Request, Core))
 			{
 				continue;
 			}

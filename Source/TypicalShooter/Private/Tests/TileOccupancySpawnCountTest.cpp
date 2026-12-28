@@ -65,7 +65,7 @@ namespace TileOccupancySpawnCountTest
 		TSet<FLevelCell> Taken(Builder.GetRewardTileCells());
 		for (const FLevelCorePlacement& Placement : Builder.GetCorePlacements())
 		{
-			Taken.Append(Placement.Cells);
+			Taken.Append(Placement.GetTakenCells());
 		}
 		for (const FLevelStructurePlacement& Placement : Builder.GetStructurePlacements())
 		{

@@ -103,7 +103,7 @@ bool FLevelCoresSpawnPointsTest::RunTest(const FString& Parameters)
 			{
 				return CellOf(*Builder, Point) == Placement.Anchor;
 			}));
-			TestFalse(TEXT("No spawn tile on a core cell"), Placement.Cells.ContainsByPredicate([&](const FLevelCell& Cell) { return Builder->GetSpawnTileCells().Contains(Cell); }));
+			TestFalse(TEXT("No spawn tile on a core cell"), Placement.GetTakenCells().ContainsByPredicate([&](const FLevelCell& Cell) { return Builder->GetSpawnTileCells().Contains(Cell); }));
 			++Checked;
 		}
 		TestTrue(TEXT("Cores were placed"), Checked > 0);

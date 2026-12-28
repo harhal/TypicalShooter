@@ -18,6 +18,8 @@ namespace LevelRooms
 		ELevelDoorState Door = ELevelDoorState::Arena;
 		/** The core's entry in the style's tile set, kept in the block. */
 		int32 Entry = INDEX_NONE;
+		/** Only where every cell right above is free too: room for a tall arena's air. */
+		bool bNeedsLayerAbove = false;
 	};
 
 	/** Adds a block of Kind over Cells as Core places them; they have to be free. No door. Returns its id. */

@@ -8,35 +8,11 @@
 #include "HhGridFunctions.h"
 #include "LevelGen/Rooms/LevelRoomBossPlace.h"
 #include "LevelGen/Rooms/LevelRoomShafts.h"
+#include "Tests/ArenaCoresTestFixture.h"
 #include "Tests/LevelRoomsTestFixture.h"
 
 namespace ArenaCoresBossArenaTest
 {
-	/** A hex of 19 cells, three pillars in it. */
-	FLevelArenaStyleOption MakeStyle(const ELevelRoomHeight Height = ELevelRoomHeight::OneLayer)
-	{
-		FLevelArenaCoreOption Core;
-		Core.Entry = 2;
-		Core.Weight = 1.f;
-		const FHhAxialCoord Middle(0, 0);
-		for (int32 Q = -2; Q <= 2; ++Q)
-		{
-			for (int32 R = -2; R <= 2; ++R)
-			{
-				const FHhAxialCoord Offset(Q, R);
-				if (UHhGridFunctions::GetHexDistance(Offset, Middle) <= 2)
-				{
-					const bool bPillar = Offset == FHhAxialCoord(1, 0) || Offset == FHhAxialCoord(-1, 1) || Offset == FHhAxialCoord(0, -1);
-					Core.Cells.Add({Offset, bPillar ? ELevelTileCellRole::Cover : ELevelTileCellRole::Free});
-				}
-			}
-		}
-		FLevelArenaStyleOption Style;
-		Style.Height = Height;
-		Style.Cores = {Core};
-		return Style;
-	}
-
 	FLevelRoomLayout MakeEntrance(const FLevelRoomsParams& Params, const FHhAxialCoord& Hex)
 	{
 		FLevelRoomLayout Layout;
@@ -70,8 +46,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaCoresBossArenaFarthestTest, "TypicalShoot
 bool FArenaCoresBossArenaFarthestTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaCoresBossArenaTest;
+	using ArenaCoresTest::MakeHexStyle;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.BossArenaStyle = MakeStyle();
+	Params.BossArenaStyle = MakeHexStyle(2);
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{
 		const FString What = FString::Printf(TEXT("Seed %d: "), Seed);
@@ -96,8 +73,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaCoresBossArenaPlanTest, "TypicalShooter.A
 bool FArenaCoresBossArenaPlanTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaCoresBossArenaTest;
+	using ArenaCoresTest::MakeHexStyle;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.BossArenaStyle = MakeStyle();
+	Params.BossArenaStyle = MakeHexStyle(2);
 	int32 Built = 0;
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{
@@ -125,8 +103,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaCoresBossArenaTallTest, "TypicalShooter.A
 bool FArenaCoresBossArenaTallTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaCoresBossArenaTest;
+	using ArenaCoresTest::MakeHexStyle;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.BossArenaStyle = MakeStyle(ELevelRoomHeight::Tall);
+	Params.BossArenaStyle = MakeHexStyle(2, ELevelRoomHeight::Tall);
 	Params.BossArenaHeight = ELevelRoomHeight::Tall;
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{
