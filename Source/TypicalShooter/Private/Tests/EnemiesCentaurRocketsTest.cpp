@@ -1,5 +1,5 @@
 // Tests of the centaur's rocket storm as authored (BossCentaur R8, R24, R25): a hexagon marked at once around the target, which stays
-// where it is; there is time to run out of it, who stays is hurt but lives; no hurt behind a pillar, nothing falls once the boss
+// where it is; there is time to run out of it, who stays is hurt but lives; no hurt behind a wall, nothing falls once the boss
 // is dead.
 
 #include "Misc/AutomationTest.h"
@@ -143,11 +143,11 @@ bool FEnemiesCentaurRocketsLivingTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurRocketsPillarTest, "TypicalShooter.Enemies.Centaur.Rockets.StoppedByAPillar", ShootingTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurRocketsPillarTest, "TypicalShooter.Enemies.Centaur.Rockets.StoppedByAWall", ShootingTest::Flags)
 bool FEnemiesCentaurRocketsPillarTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesCentaurRocketsTest;
-	for (const bool bPillar : {false, true})
+	for (const bool bWall : {false, true})
 	{
 		const ShootingTest::FWorldFixture F(true);
 		const FStorm Storm(F);
@@ -155,13 +155,16 @@ bool FEnemiesCentaurRocketsPillarTest::RunTest(const FString& Parameters)
 		{
 			return false;
 		}
-		if (bPillar)
+		// Within the blast, a thin wall half way.
+		const float Radius = Storm.Rockets->RocketClass->GetDefaultObject<AEnemyRocket>()->BlastRadius;
+		const FVector Stands = Storm.Player->GetActorLocation() * FVector(1.0, 1.0, 0.0);
+		if (bWall)
 		{
-			CentaurTest::SpawnCover(F, ELevelCoverKind::Pillar, FVector(1400.0, 0.0, 0.0));
+			EnemiesTest::SpawnFloor(F, FVector(10.0, 1000.0, 500.0))->SetActorLocation(Stands - FVector(0.5 * Radius, 0.0, 0.0));
 		}
-		AEnemyRocket::Launch(Storm.Rockets->RocketClass, *Storm.Boss, Storm.Boss->GetActorLocation(), FVector(1300.0, 0.0, 0.0), 0.f, 1.f);
+		AEnemyRocket::Launch(Storm.Rockets->RocketClass, *Storm.Boss, Storm.Boss->GetActorLocation(), Stands - FVector(0.8 * Radius, 0.0, 0.0), 0.f, 1.f);
 		F.Tick(1.2f);
-		TestEqual(bPillar ? TEXT("Hurt behind a pillar") : TEXT("Hurt in the open"), Storm.Lost() > 0.f, !bPillar);
+		TestEqual(bWall ? TEXT("Hurt behind a wall") : TEXT("Hurt in the open"), Storm.Lost() > 0.f, !bWall);
 	}
 	return true;
 }
