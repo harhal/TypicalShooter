@@ -1,4 +1,4 @@
-// PIE scenario of the inventory screen's look (InventoryUI R-S1 - R-S5): with and without a container, with locked rings
+// PIE scenario of the inventory screen's look (InventoryUI R-S1 - R-S5): with and without a container, with closed areas
 // and fully opened. The grid keeps its place and size in all of them. Saves screenshots for a visual check (rendering
 // editors only): Saved/Screenshots/WindowsEditor/InventoryScreen_Locked / _Container / _Full / _FullContainer.png and the
 // same alone at full HD: ..._1080.png.
@@ -19,6 +19,7 @@
 #include "InputKeyEventArgs.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "ItemBuild/InventorySlotLayout.h"
 #include "ItemsContainer.h"
 #include "Misc/App.h"
 #include "Misc/Paths.h"
@@ -144,9 +145,9 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 
 	const TSharedRef<FVector2D> GridPosition = MakeShared<FVector2D>(FVector2D::ZeroVector);
 	// Checks that the player's grid stays where it was, then takes a picture.
-	auto Look = [this, State, GridPosition, Step](const TCHAR* Name, const bool bContainer, const int32 OpenRadius)
+	auto Look = [this, State, GridPosition, Step](const TCHAR* Name, const bool bContainer, const bool bAllOpen)
 	{
-		Step([this, State, GridPosition, Name, bContainer, OpenRadius]()
+		Step([this, State, GridPosition, Name, bContainer, bAllOpen]()
 		{
 			const UInventoryScreenWidget* Screen = State->GetScreen();
 			if (!TestNotNull(TEXT("BP_HUD holds the screen"), Screen) || !TestTrue(TEXT("The screen is open"), Screen->IsVisible()))
@@ -155,8 +156,14 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 			}
 			TestEqual(FString::Printf(TEXT("%s: container panel"), Name), Screen->IsContainerShown(), bContainer);
 			const TSharedPtr<SInventoryGrid> Grid = Screen->GetPlayerGrid()->GetSlateGrid();
-			TestEqual(FString::Printf(TEXT("%s: every ring is drawn"), Name), Grid->GetShownRadius(), 5);
-			TestEqual(FString::Printf(TEXT("%s: open rings"), Name), Grid->GetGridRadius(), OpenRadius);
+			const UInventorySlotLayout* Layout = State->GetInventory()->GetSlotLayout();
+			if (!TestNotNull(TEXT("The player's inventory has slots"), Layout))
+			{
+				return;
+			}
+			TestEqual(FString::Printf(TEXT("%s: every area is drawn"), Name), Grid->GetShownRadius(), Layout->Radius);
+			TestFalse(FString::Printf(TEXT("%s: the central area is open"), Name), Grid->IsLockedCell(FHhAxialCoord(0, 0)));
+			TestEqual(FString::Printf(TEXT("%s: the last area is open"), Name), !Grid->IsLockedCell(Layout->Slots.Last().Location), bAllOpen);
 			const FVector2D Position(Grid->GetTickSpaceGeometry().GetAbsolutePosition());
 			if (GridPosition->IsZero())
 			{
@@ -182,7 +189,7 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 			State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(Inventory->GetPlacedItems()[0].Key);
 		}
 	}, 1.f);
-	Look(TEXT("Locked"), false, 2);
+	Look(TEXT("Locked"), false, false);
 	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_InventoryDestroy")), IE_Pressed); });
 	Step([this, State]()
 	{
@@ -194,8 +201,15 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 		}
 		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_InventoryDestroy")), IE_Released);
 	}, 0.4f);
-	Step([State]() { State->GetInventory()->SetGridRadius(5); });
-	Look(TEXT("Full"), false, 5);
+	Step([State]()
+	{
+		const UInventorySlotLayout* Layout = State->GetInventory()->GetSlotLayout();
+		for (int32 Area = 0; Layout && Area < Layout->Slots.Num(); ++Area)
+		{
+			State->GetInventory()->OpenArea(Area);
+		}
+	});
+	Look(TEXT("Full"), false, true);
 	Step([this, State]()
 	{
 		State->Controller->CloseInventory();
@@ -208,9 +222,9 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 	});
 	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Pressed); }, 1.f);
 	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Released); }, 0.1f);
-	Look(TEXT("FullContainer"), true, 5);
-	Step([State]() { State->GetInventory()->SetGridRadius(2); });
-	Look(TEXT("Container"), true, 2);
+	Look(TEXT("FullContainer"), true, true);
+	Step([State]() { State->GetInventory()->SetSlots(State->GetInventory()->GetSlotLayout(), { 0 }); });
+	Look(TEXT("Container"), true, false);
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	EnemyWavesTestGuard::RestoreEnemyWaves();

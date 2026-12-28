@@ -92,7 +92,9 @@ namespace BalanceLabSetupTest
 			const ECharacterStat Stat = static_cast<ECharacterStat>(Index);
 			Test.TestEqual(*Label(UEnum::GetValueAsString(Stat)), Stats.Bonuses.Get(Stat), CharacterStats::Get(*Holder.Asc, Stat));
 		}
-		Test.TestEqual(*Label(TEXT("weapon works")), Stats.Weapon.IsSet(), Holder.Grid->GetActiveReceiver(EReceiverSlot::Weapon) != nullptr);
+		// Without a working receiver the lab arms the player with the built-in weapon (ItemUpgrades R2a).
+		const bool bReceiver = Stats.Weapon.IsSet() && Stats.Supply.Receivers.Contains(EReceiverSlot::Weapon);
+		Test.TestEqual(*Label(TEXT("weapon works")), bReceiver, Holder.Grid->GetActiveReceiver(EReceiverSlot::Weapon) != nullptr);
 		Test.TestEqual(*Label(TEXT("grenade works")), Stats.Grenade.IsSet(), Holder.Grid->GetActiveReceiver(EReceiverSlot::Grenade) != nullptr);
 		Test.TestEqual(*Label(TEXT("shield works")), Stats.Shield.IsSet(), Holder.Grid->GetActiveReceiver(EReceiverSlot::Shield) != nullptr);
 		for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
@@ -104,7 +106,7 @@ namespace BalanceLabSetupTest
 				Test.TestEqual(*Label(TEXT("sources feeding it")), Supply->Sources.Num(), Holder.Grid->GetFeedingSources(Active).Num());
 			}
 		}
-		if (Stats.Weapon.IsSet())
+		if (bReceiver)
 		{
 			const FAttackStats Expected = WeaponStats::Read(*Holder.Asc, EAttackSlot::Primary);
 			Test.TestEqual(*Label(TEXT("damage")), Stats.Weapon->Stats.Damage.GetTotal(), Expected.Damage.GetTotal(), 0.001f);

@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Abilities/GameplayAbility.h"
 #include "Algo/Count.h"
 #include "HhGridFunctions.h"
 #include "ItemBuild/InventorySlotLayout.h"
@@ -39,6 +40,10 @@ bool FItemBuildLayoutSlotsTest::RunTest(const FString& Parameters)
 	}
 	const FInventorySlot* Centre = Layout->FindSlot(FHhAxialCoord(0, 0));
 	TestTrue(TEXT("The central slot is a weapon's"), Centre && Centre->Role == ItemBuildFixture::Role(TEXT("Weapon")));
+	TestTrue(TEXT("... open at the start"), Centre && Centre->bOpenAtStart);
+	const FItemBuild_ItemFragment* Weapon = Centre && Centre->BuiltInItem
+		? Centre->BuiltInItem->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
+	TestTrue(TEXT("... with a built-in weapon that attacks"), Weapon && Weapon->Ability);
 	TestNull(TEXT("A cell next to it is an ordinary one"), Layout->FindSlot(FHhAxialCoord(1, 0)));
 	FDataValidationContext Context;
 	TestTrue(TEXT("The layout is valid"), Layout->IsDataValid(Context) != EDataValidationResult::Invalid);
@@ -88,6 +93,8 @@ bool FItemBuildLayoutValidationTest::RunTest(const FString& Parameters)
 	Layout->Radius = 1;
 	TestTrue(TEXT("No slots"), IsInvalid(*Layout));
 	Layout->Slots = { { FHhAxialCoord(0, 0), ItemBuildFixture::Role(TEXT("Weapon")) } };
+	TestTrue(TEXT("No area is open at the start"), IsInvalid(*Layout));
+	Layout->Slots[0].bOpenAtStart = true;
 	TestFalse(TEXT("One slot is enough"), IsInvalid(*Layout));
 	Layout->Slots.Add({ FHhAxialCoord(0, 0), ItemBuildFixture::Role(TEXT("Shield")) });
 	TestTrue(TEXT("Two slots in one cell"), IsInvalid(*Layout));
@@ -97,7 +104,7 @@ bool FItemBuildLayoutValidationTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A slot without a role"), IsInvalid(*Layout));
 
 	UItemDefinition* Pistol = NewObject<UItemDefinition>();
-	Layout->Slots = { { FHhAxialCoord(0, 0), ItemBuildFixture::Role(TEXT("Weapon")), Pistol } };
+	Layout->Slots = { { FHhAxialCoord(0, 0), ItemBuildFixture::Role(TEXT("Weapon")), Pistol, true } };
 	TestTrue(TEXT("A built-in item that can't work in its slot"), IsInvalid(*Layout));
 	const ItemBuildFixture::FItem Gun(TEXT("Weapon"), {});
 	Pistol->Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FItemBuild_ItemFragment>(Gun.Build));

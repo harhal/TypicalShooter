@@ -54,6 +54,19 @@ int32 UInventorySlotLayout::GetArea(const FHhAxialCoord& Location) const
 	return Best;
 }
 
+TArray<int32> UInventorySlotLayout::GetStartingAreas() const
+{
+	TArray<int32> Areas;
+	for (int32 Area = 0; Area < Slots.Num(); ++Area)
+	{
+		if (Slots[Area].bOpenAtStart)
+		{
+			Areas.Add(Area);
+		}
+	}
+	return Areas;
+}
+
 #if WITH_EDITOR
 EDataValidationResult UInventorySlotLayout::IsDataValid(FDataValidationContext& Context) const
 {
@@ -62,6 +75,10 @@ EDataValidationResult UInventorySlotLayout::IsDataValid(FDataValidationContext& 
 	if (Slots.IsEmpty())
 	{
 		AddProblem(PROBLEM_TEXT(TEXT("The layout has no slots")));
+	}
+	else if (GetStartingAreas().IsEmpty())
+	{
+		AddProblem(PROBLEM_TEXT(TEXT("No area is open at the start")));
 	}
 	for (int32 Index = 0; Index < Slots.Num(); ++Index)
 	{

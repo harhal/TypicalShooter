@@ -22,7 +22,7 @@ struct FBalanceSetupItem
 	int32 Rotation = 0;
 };
 
-/** The weapon receiver of a setup with the setup's bonuses applied. */
+/** The weapon of a setup: a receiver with the setup's bonuses applied, or the item in the weapon slot (BalanceItemWeapon.h). */
 struct FBalanceWeapon
 {
 	FAttackStats Stats;
@@ -34,7 +34,7 @@ struct FBalanceWeapon
 	int32 NumChargedSources = 0;
 };
 
-/** What a setup gives the player. A receiver that would not work in the game is unset. */
+/** What a setup gives the player. A receiver that would not work without the item builds is unset. */
 struct TYPICALSHOOTEREDITOR_API FBalanceSetupStats
 {
 	TOptional<FBalanceWeapon> Weapon;

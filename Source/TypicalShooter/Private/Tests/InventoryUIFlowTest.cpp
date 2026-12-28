@@ -10,17 +10,11 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
-#include "Components/Widget.h"
 #include "Engine/Engine.h"
-#include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
-#include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
-#include "InputKeyEventArgs.h"
 #include "InventoryComponent.h"
 #include "ItemsContainer.h"
-#include "Tests/PIETestWorld.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Engine/LocalPlayer.h"
@@ -34,100 +28,9 @@
 #include "UI/Widget/InventoryGridWidget.h"
 #include "UI/Widget/InventoryScreenWidget.h"
 #include "GameFramework/PawnMovementComponent.h"
-#include "UObject/UObjectIterator.h"
 #include "Tests/InputTestKeys.h"
+#include "Tests/InventoryUIFlowState.h"
 #include "Tests/TestMaps.h"
-
-namespace InventoryUIFlowTest
-{
-	UWorld* FindPIEWorld()
-	{
-		return PIETestWorld::FindAuthority();
-	}
-
-	/** Reads a UObject property by name (used for Blueprint-defined widget variables). */
-	UObject* GetObjectProperty(const UObject* Object, const FName Name)
-	{
-		if (!Object)
-		{
-			return nullptr;
-		}
-		const FObjectPropertyBase* Property = FindFProperty<FObjectPropertyBase>(Object->GetClass(), Name);
-		return Property ? Property->GetObjectPropertyValue_InContainer(Object) : nullptr;
-	}
-
-	bool IsWidgetShown(const UObject* Owner, const FName WidgetName)
-	{
-		const UWidget* Widget = Cast<UWidget>(GetObjectProperty(Owner, WidgetName));
-		return Widget && Widget->IsVisible();
-	}
-
-	const UInventoryScreenWidget* GetScreen(const UObject* Hud)
-	{
-		return Cast<UInventoryScreenWidget>(GetObjectProperty(Hud, TEXT("InventoryScreen")));
-	}
-
-	/** The screen's grid bound to the pawn's own inventory. */
-	const UInventoryGridWidget* FindPawnInventoryGrid(const UWorld* World)
-	{
-		for (TObjectIterator<UInventoryGridWidget> It; It; ++It)
-		{
-			if (It->bShowOwningPawnInventory && It->GetWorld() == World && It->GetSlateGrid().IsValid())
-			{
-				return *It;
-			}
-		}
-		return nullptr;
-	}
-
-	struct FState
-	{
-		bool bReady = false;
-		double WaitStarted = 0.0;
-		TWeakObjectPtr<UWorld> World;
-		TWeakObjectPtr<ATypicalShooterPlayerController> Controller;
-		TWeakObjectPtr<AItemsContainer> Container;
-		FVector SavedLocation = FVector::ZeroVector;
-		int32 NumContainerItems = 0;
-		/** Items of the character's starting loadout (power grid), already in the player inventory. */
-		int32 NumStartingItems = 0;
-
-		int32 NumItemsBeforeDestroy = 0;
-		UObject* GetHUD() const { return GetObjectProperty(Controller.Get(), TEXT("HUD")); }
-
-		/** Tries to resolve PIE objects; true once everything (incl. the BP-created HUD) exists. */
-		bool TryResolve()
-		{
-			World = FindPIEWorld();
-			if (!World.IsValid())
-			{
-				return false;
-			}
-			Controller = Cast<ATypicalShooterPlayerController>(World->GetFirstPlayerController());
-			if (!Controller.IsValid() || !Controller->GetPawn() || !GetHUD())
-			{
-				return false;
-			}
-			for (TActorIterator<AItemsContainer> It(World.Get()); It; ++It)
-			{
-				Container = *It;
-				break;
-			}
-			return Container.IsValid();
-		}
-
-		void SendKey(const FKey& Key, const EInputEvent Event) const
-		{
-			UGameViewportClient* ViewportClient = World.IsValid() ? World->GetGameViewport() : nullptr;
-			if (!ViewportClient)
-			{
-				return;
-			}
-			const FInputDeviceId Device = IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
-			ViewportClient->InputKey(FInputKeyEventArgs(ViewportClient->Viewport, Device, Key, Event, FPlatformTime::Cycles64()));
-		}
-	};
-}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryUIFlowTest, "TypicalShooter.Inventory.UIFlow",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
@@ -255,6 +158,8 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		{
 			return;
 		}
+		// The container's items do not all fit into the area open at the start.
+		TestTrue(TEXT("A second area opens"), PlayerInventory->OpenArea(1));
 		State->NumContainerItems = ContainerInventory->GetNumItems();
 		State->NumStartingItems = PlayerInventory->GetNumItems();
 		TestEqual(TEXT("Player inventory starts with the starting loadout"), State->NumStartingItems, StartingItemsTest::Get().Num());
@@ -309,7 +214,23 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 		}
 	});
 	Tap(InputTestKeys::Keyboard(TEXT("IA_InventoryTake")));
-	Step([this, State]() { TestEqual(TEXT("E brought it back"), State->Container->InventoryComponent->GetNumItems(), 0); });
+	Step([this, State]()
+	{
+		TestEqual(TEXT("E brought it back"), State->Container->InventoryComponent->GetNumItems(), 0);
+		// Slots are filled last (ItemUpgrades R27), so the centre one is empty now: the steps below need an item there.
+		ATypicalShooterPlayerController* PC = State->Controller.Get();
+		UInventoryComponent* PlayerInventory = PC->GetPawn()->FindComponentByClass<UInventoryComponent>();
+		const FHhAxialCoord Centre(0, 0);
+		for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : PlayerInventory->GetPlacedItems())
+		{
+			if (!PlayerInventory->GetItemAt(Centre) && Placed.Key->GetRotation() == 0)
+			{
+				PC->RequestTransferItem(PlayerInventory, Placed.Key, PlayerInventory, Centre);
+				break;
+			}
+		}
+		TestNotNull(TEXT("An item lies in the centre"), PlayerInventory->GetItemAt(Centre));
+	});
 	// WASD moves the cursor, not the character (R-S9).
 	Step([State]() { State->SavedLocation = State->Controller->GetPawn()->GetActorLocation(); }, 0.0f);
 	Tap(EKeys::D);

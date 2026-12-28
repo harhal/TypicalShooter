@@ -1,6 +1,5 @@
-﻿// Held fire goes on after the reload (Shooting), in Play In Editor with real key events: with a powered magazine, and when
-// the reload spends the source's last charge (the attack ability is taken away and granted again meanwhile). The same for a
-// client in a listen server PIE, where the attack is server-only and key events don't arrive: the input is injected.
+// Held fire goes on once the jammed weapon has cooled (ItemUpgrades R18, R19), in Play In Editor with real key events. The same
+// for a client in a listen server PIE, where the attack is server-only and key events don't arrive: the input is injected.
 
 #include "Misc/AutomationTest.h"
 
@@ -16,10 +15,7 @@
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "Input/GameInputDefinitions.h"
 #include "InputKeyEventArgs.h"
-#include "InventoryComponent.h"
-#include "InventoryItem.h"
-#include "PowerGrid/PowerGridComponent.h"
-#include "PowerGrid/PowerGridFragment.h"
+#include "ItemBuild/ItemBuildComponent.h"
 #include "Shooting/ShotProjectile.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
@@ -28,40 +24,38 @@
 #include "Tests/PIETestWorld.h"
 #include "Tests/TestMaps.h"
 #include "TypicalShooterCharacter.h"
+#include "Weapons/ActiveWeaponComponent.h"
+#include "Weapons/WeaponHeatComponent.h"
 
-namespace ShootingHeldReloadTest
+namespace ShootingHeldFireTest
 {
-	UInventoryItem* WeaponOf(const APawn* Pawn)
+	/** Slot of the weapon in hand; INDEX_NONE if nothing works there. */
+	int32 WeaponSlotOf(const APawn* Pawn)
 	{
-		const UPowerGridComponent* Grid = Pawn ? Pawn->FindComponentByClass<UPowerGridComponent>() : nullptr;
-		return Grid ? Grid->GetActiveReceiver(EReceiverSlot::Weapon) : nullptr;
+		const UActiveWeaponComponent* Weapons = Pawn ? Pawn->FindComponentByClass<UActiveWeaponComponent>() : nullptr;
+		const UItemBuildComponent* Builds = Pawn ? Pawn->FindComponentByClass<UItemBuildComponent>() : nullptr;
+		const FItemSlotBuild* Build = Weapons && Builds ? Builds->GetSlotBuild(Weapons->GetActiveSlot()) : nullptr;
+		return Build && Build->GetBase() ? Weapons->GetActiveSlot() : INDEX_NONE;
 	}
 
-	/** Leaves one round in the magazine; SourceCharges > 0 also leaves that many charges in every source. */
-	void Drain(const APawn* Pawn, const int32 SourceCharges)
+	/** Heats the weapon in hand to its limit; false if it did not jam. */
+	bool Jam(const APawn* Pawn)
 	{
-		UInventoryItem* Receiver = WeaponOf(Pawn);
-		if (!Receiver)
-		{
-			return;
-		}
-		const UInventoryComponent* Inventory = Pawn->FindComponentByClass<UInventoryComponent>();
-		for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Inventory->GetPlacedItems())
-		{
-			const FPowerGrid_ItemFragment* Fragment = Placed.Key->GetItemManifest()->GetFragmentOfType<FPowerGrid_ItemFragment>();
-			if (SourceCharges > 0 && Fragment && Fragment->ItemType == EPowerItemType::Source)
-			{
-				Placed.Key->SetCharge(SourceCharges);
-			}
-		}
-		Receiver->SetCharge(1);
+		constexpr float MoreThanAnyLimit = 100000.f;
+		UWeaponHeatComponent* Heat = Pawn ? Pawn->FindComponentByClass<UWeaponHeatComponent>() : nullptr;
+		return Heat && Heat->AddHeat(WeaponSlotOf(Pawn), MoreThanAnyLimit) && Heat->IsJammed(WeaponSlotOf(Pawn));
+	}
+
+	bool IsJammed(const APawn* Pawn)
+	{
+		const UWeaponHeatComponent* Heat = Pawn ? Pawn->FindComponentByClass<UWeaponHeatComponent>() : nullptr;
+		return Heat && Heat->IsJammed(WeaponSlotOf(Pawn));
 	}
 
 	struct FState
 	{
 		TWeakObjectPtr<UWorld> World;
 		int32 Projectiles = 0;
-		int32 SavedProjectiles = 0;
 		double WaitStarted = 0.0;
 
 		APawn* Pawn() const
@@ -69,8 +63,6 @@ namespace ShootingHeldReloadTest
 			const APlayerController* Controller = World.IsValid() ? World->GetFirstPlayerController() : nullptr;
 			return Controller ? Controller->GetPawn() : nullptr;
 		}
-
-		UInventoryItem* Weapon() const { return WeaponOf(Pawn()); }
 
 		void SendKey(const EInputEvent Event) const
 		{
@@ -83,36 +75,41 @@ namespace ShootingHeldReloadTest
 		}
 	};
 
-	/** Drains the weapon, holds the attack through the reload and checks that the shooting goes on after it. */
-	inline void HoldThroughReload(FAutomationTestBase& Test, const TSharedRef<FState>& State, const int32 SourceCharges,
-		const TCHAR* What)
+	/** Watches a weapon that was jammed with the button held; Tick is called every frame. */
+	struct FHeldFire
 	{
-		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State, SourceCharges]()
-		{
-			Drain(State->Pawn(), SourceCharges);
-			State->SavedProjectiles = State->Projectiles;
-		}, 2.f));
-		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State]() { State->SendKey(IE_Pressed); }, 0.2f));
-		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([&Test, State, What]()
-		{
-			const int32 Fired = State->Projectiles - State->SavedProjectiles;
-			Test.TestTrue(FString::Printf(TEXT("%s: the last round and more after the reload, %d fired"), What, Fired), Fired > 1);
-			State->SendKey(IE_Released);
-		}, 3.f));
-	}
-}
+		int32 FiredWhileJammed = 0;
+		double Started = 0.0;
+		double Cooled = 0.0;
 
-namespace ShootingHeldReloadTest
-{
+		/** True once the weapon had a second to fire after cooling, or never cooled. */
+		bool Tick(FAutomationTestBase& Test, const APawn* ServerPawn, const int32 Fired)
+		{
+			const double Now = FPlatformTime::Seconds();
+			Started = Started == 0.0 ? Now : Started;
+			if (Cooled == 0.0 && IsJammed(ServerPawn))
+			{
+				FiredWhileJammed = Fired;
+				return !Test.TestTrue(TEXT("The jammed weapon cools down"), Now - Started < 20.0);
+			}
+			Cooled = Cooled == 0.0 ? Now : Cooled;
+			if (Now - Cooled < 1.5)
+			{
+				return false;
+			}
+			Test.TestEqual(TEXT("A jammed weapon does not fire"), FiredWhileJammed, 0);
+			Test.TestTrue(FString::Printf(TEXT("The held button fires again after the jam, %d fired"), Fired), Fired > 1);
+			return true;
+		}
+	};
+
 	struct FNetState
 	{
 		NetPIETest::FPlaySettings Saved;
 		TWeakObjectPtr<UWorld> ClientWorld;
 		TWeakObjectPtr<APawn> ServerPawn;
 		int32 Projectiles = 0;
-		int32 SavedProjectiles = 0;
 		double WaitStarted = 0.0;
-		double HoldStarted = 0.0;
 
 		bool TryResolve()
 		{
@@ -127,7 +124,7 @@ namespace ShootingHeldReloadTest
 				ServerPawn = Character->GetController() && !Character->IsLocallyControlled() ? Character : ServerPawn.Get();
 			}
 			const APlayerController* Controller = ClientWorld->GetFirstPlayerController();
-			return Controller && WeaponOf(Controller->GetPawn()) && WeaponOf(ServerPawn.Get());
+			return Controller && WeaponSlotOf(Controller->GetPawn()) != INDEX_NONE && WeaponSlotOf(ServerPawn.Get()) != INDEX_NONE;
 		}
 
 		/** Holds the client's attack input for this frame, the way a held button reaches the bound actions. */
@@ -142,44 +139,14 @@ namespace ShootingHeldReloadTest
 			}
 		}
 	};
-
-	/** The client's counterpart of HoldThroughReload. */
-	void ClientHoldThroughReload(FAutomationTestBase& Test, const TSharedRef<FNetState>& State, const int32 SourceCharges,
-		const TCHAR* What)
-	{
-		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State, SourceCharges]()
-		{
-			Drain(State->ServerPawn.Get(), SourceCharges);
-			State->SavedProjectiles = State->Projectiles;
-			State->HoldStarted = 0.0;
-		}, 3.f));
-		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([&Test, State, What]()
-		{
-			State->HoldStarted = State->HoldStarted == 0.0 ? FPlatformTime::Seconds() : State->HoldStarted;
-			const double Elapsed = FPlatformTime::Seconds() - State->HoldStarted;
-			// The drained magazine reaches the client first.
-			if (Elapsed < 0.5)
-			{
-				return false;
-			}
-			if (Elapsed < 4.0)
-			{
-				State->HoldFire();
-				return false;
-			}
-			const int32 Fired = State->Projectiles - State->SavedProjectiles;
-			Test.TestTrue(FString::Printf(TEXT("%s: the last round and more after the reload, %d fired"), What, Fired), Fired > 1);
-			return true;
-		}));
-	}
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShootingHeldReloadFlowTest, "TypicalShooter.Shooting.HeldReloadFlow",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShootingHeldFireFlowTest, "TypicalShooter.Shooting.HeldFireFlow",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
-bool FShootingHeldReloadFlowTest::RunTest(const FString& Parameters)
+bool FShootingHeldFireFlowTest::RunTest(const FString& Parameters)
 {
-	using namespace ShootingHeldReloadTest;
+	using namespace ShootingHeldFireTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
 
 	EnemyWavesTestGuard::DisableEnemyWaves();
@@ -188,7 +155,7 @@ bool FShootingHeldReloadFlowTest::RunTest(const FString& Parameters)
 	{
 		State->WaitStarted = State->WaitStarted == 0.0 ? FPlatformTime::Seconds() : State->WaitStarted;
 		State->World = PIETestWorld::FindAuthority();
-		if (State->Weapon())
+		if (WeaponSlotOf(State->Pawn()) != INDEX_NONE)
 		{
 			State->World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([State](AActor* Spawned)
 			{
@@ -198,26 +165,39 @@ bool FShootingHeldReloadFlowTest::RunTest(const FString& Parameters)
 		}
 		if (FPlatformTime::Seconds() - State->WaitStarted > 15.0)
 		{
-			AddError(TEXT("PIE did not provide a player with a weapon receiver within 15 s."));
+			AddError(TEXT("PIE did not provide a player with a weapon within 15 s."));
 			return true;
 		}
 		return false;
 	}));
 
-	HoldThroughReload(*this, State, 0, TEXT("Powered weapon"));
-	HoldThroughReload(*this, State, 1, TEXT("Reload spending the source's last charge"));
+	const TSharedRef<FHeldFire> Held = MakeShared<FHeldFire>();
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State]()
+	{
+		TestTrue(TEXT("The heated weapon jams"), Jam(State->Pawn()));
+		State->SendKey(IE_Pressed);
+	}, 1.f));
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Held]()
+	{
+		return Held->Tick(*this, State->Pawn(), State->Projectiles);
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([State]()
+	{
+		State->SendKey(IE_Released);
+		return true;
+	}));
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	EnemyWavesTestGuard::RestoreEnemyWaves();
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShootingClientHeldReloadTest, "TypicalShooter.Shooting.ClientHeldReload",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShootingClientHeldFireTest, "TypicalShooter.Shooting.ClientHeldFire",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
-bool FShootingClientHeldReloadTest::RunTest(const FString& Parameters)
+bool FShootingClientHeldFireTest::RunTest(const FString& Parameters)
 {
-	using namespace ShootingHeldReloadTest;
+	using namespace ShootingHeldFireTest;
 	const TSharedRef<FNetState> State = MakeShared<FNetState>();
 	State->Saved = NetPIETest::FPlaySettings::Read();
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
@@ -237,14 +217,23 @@ bool FShootingClientHeldReloadTest::RunTest(const FString& Parameters)
 		}
 		if (FPlatformTime::Seconds() - State->WaitStarted > 20.0)
 		{
-			AddError(TEXT("Listen server PIE did not provide a client with a weapon receiver within 20 s."));
+			AddError(TEXT("Listen server PIE did not provide a client with a weapon within 20 s."));
 			return true;
 		}
 		return false;
 	}));
 
-	ClientHoldThroughReload(*this, State, 0, TEXT("Client, powered weapon"));
-	ClientHoldThroughReload(*this, State, 1, TEXT("Client, reload spending the source's last charge"));
+	const TSharedRef<FHeldFire> Held = MakeShared<FHeldFire>();
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State]()
+	{
+		TestTrue(TEXT("The heated weapon jams"), Jam(State->ServerPawn.Get()));
+	}, 2.f));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f)); // the jam reaches the client first
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Held]()
+	{
+		State->HoldFire();
+		return Held->Tick(*this, State->ServerPawn.Get(), State->Projectiles);
+	}));
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	EnemyWavesTestGuard::RestoreEnemyWaves();

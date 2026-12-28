@@ -50,7 +50,8 @@ bool FBalanceLabKillTableRowsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Higher enemies take more shots"), Model.GetKills()[0].Body->Average > Rows[0].Body->Average);
 	Model.GetPreset().bUseStartingItems = false;
 	Model.Recalculate();
-	TestTrue(TEXT("Nothing to kill with"), !Model.GetKills()[0].Body.IsSet() && !Model.GetKills()[0].Grenades.IsSet());
+	TestFalse(TEXT("Without items there is no grenade"), Model.GetKills()[0].Grenades.IsSet());
+	TestTrue(TEXT("... the built-in weapon still kills (ItemUpgrades R2a)"), Model.GetKills()[0].Body.IsSet());
 	return true;
 }
 

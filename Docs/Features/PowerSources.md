@@ -223,7 +223,7 @@
 - `TypicalShooter.PowerSources.Magazine.*` (`Private/Tests/PowerSourcesMagazineTest.cpp`): `ReloadCycle` (новое оружие
   перезаряжается, источник платит в начале, выстрел тратит патрон, пустой перезаряжается сам, ручная перезарядка
   сбрасывает остаток, оплаченная завершается без питания, без питания нового магазина нет), `BurstStopsWhenEmpty`.,
-  `ReloadInput` (R / B: полный — ничего, неполный — перезарядка); `Shooting.Flow` шаг 4: R перезаряжает в PIE.
+  `ReloadInput` (R / B: полный — ничего, неполный — перезарядка).
 - `TypicalShooter.PowerSources.Hud.Status` (работает / восполняется с долей / ждёт с нехваткой),
   `CombatHud.PowerSources.Presenter` (пуш на изменение заряда, начало и конец восполнения, без модели — пусто),
   `CombatHud.PowerSources.View` (строки, тексты, цвета, полоса восполнения растёт сама); `HudStyle.Counters` больше не
@@ -232,7 +232,7 @@
   `.ReceiverSlotRows` (тексты строк, порядок, видимость, цвет); `HudStyle.SlotBars` — теперь три полосы.
 - `TypicalShooter.PowerSources.Info.ReceiverCharge` / `.Battery` (`Private/Tests/PowerSourcesInfoTest.cpp`).
 - `TypicalShooter.PowerSources.Content.StartingLoadout` / `.Items` (`Private/Tests/PowerSourcesContentTest.cpp`): в стартовом
-  наборе один источник — преобразователь боли, у оружия магазины; у преобразователей виды, мощность и ёмкость растут,
+  наборе один источник — преобразователь боли; у преобразователей виды, мощность и ёмкость растут,
   иконки по именам.
 - Затронуты: `PowerGrid.Component.EmptyChargedSource`, `Inventory.UI.PowerGridDisplay` / `PowerItemInfo`,
   `PowerGrid.Overlay`, `Loot.Generator.PowerParams.Source`, `Loot.Info*`; изменились ожидания (R9):

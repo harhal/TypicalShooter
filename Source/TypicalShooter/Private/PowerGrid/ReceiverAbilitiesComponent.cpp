@@ -7,6 +7,7 @@
 #include "PowerGrid/PowerGridFragment.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
+#include "Weapons/WeaponAbilityComponent.h"
 
 UReceiverAbilitiesComponent::UReceiverAbilitiesComponent()
 {
@@ -68,7 +69,9 @@ void UReceiverAbilitiesComponent::Sync()
 	const UPowerGridComponent* Grid = PowerGrid.Get();
 	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
 	{
-		SyncSlot(Slot, Grid ? Grid->GetUsableReceiver(Slot) : nullptr);
+		// Where weapons come from the item builds (ItemUpgrades R3), the grid's weapon slot gives none.
+		const bool bYields = Slot == EReceiverSlot::Weapon && GetOwner()->FindComponentByClass<UWeaponAbilityComponent>();
+		SyncSlot(Slot, Grid && !bYields ? Grid->GetUsableReceiver(Slot) : nullptr);
 	}
 }
 

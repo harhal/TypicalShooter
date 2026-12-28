@@ -58,10 +58,16 @@ void UItemAbility::OnRemoveAbility(const FGameplayAbilityActorInfo* ActorInfo, c
 	Super::OnRemoveAbility(ActorInfo, Spec);
 }
 
+UInventoryItem* UItemAbility::GetItem() const
+{
+	UInventoryItem* Known = Item.Get();
+	return Known ? Known : Cast<UInventoryItem>(GetSourceObject(CurrentSpecHandle, CurrentActorInfo));
+}
+
 int32 UItemAbility::GetItemSlot() const
 {
 	const UItemBuildComponent* BuildsPtr = Builds.Get();
-	const UInventoryItem* ItemPtr = Item.Get();
+	const UInventoryItem* ItemPtr = GetItem();
 	return BuildsPtr && ItemPtr ? BuildsPtr->GetSlotBuilds().IndexOfByPredicate([ItemPtr](const FItemSlotBuild& Build)
 	{
 		return Build.GetBase() == ItemPtr;
@@ -143,7 +149,7 @@ TArray<UInventoryItem*> UItemAbility::FindItems(const FGameplayTag RoleOrTrait) 
 
 float UItemAbility::GetItemState(const FGameplayTag Key) const
 {
-	const UInventoryItem* ItemPtr = Item.Get();
+	const UInventoryItem* ItemPtr = GetItem();
 	return ItemPtr ? ItemPtr->GetStateValue(Key) : 0.f;
 }
 

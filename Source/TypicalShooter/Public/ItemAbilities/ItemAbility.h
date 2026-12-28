@@ -23,7 +23,7 @@ public:
 
 	/** The item that gives the ability. */
 	UFUNCTION(BlueprintPure, Category = "Item")
-	UInventoryItem* GetItem() const { return Item.Get(); }
+	UInventoryItem* GetItem() const;
 
 	/** The slot the item works in; -1 if in none. */
 	UFUNCTION(BlueprintPure, Category = "Item")
@@ -104,6 +104,7 @@ private:
 	void HandleBuildsChanged(UItemBuildComponent* ChangedBuilds);
 	void HandleItemStateChanged();
 
+	/** What it was given with. A client may get the ability before its item: ask GetItem. */
 	TWeakObjectPtr<UInventoryItem> Item;
 	TWeakObjectPtr<UItemBuildComponent> Builds;
 	FDelegateHandle BuildsChangedHandle;

@@ -7,6 +7,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Tests/PowerGridTestFixture.h"
+#include "Weapons/WeaponAbilityComponent.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FReceiverGrantsAbilityTest, "TypicalShooter.PowerGrid.Receivers.GrantsSlotAbility", ShootingTest::Flags)
 bool FReceiverGrantsAbilityTest::RunTest(const FString& Parameters)
@@ -46,6 +47,21 @@ bool FReceiverGrantsAbilityTest::RunTest(const FString& Parameters)
 		Placed.Key->SetCharge(0);
 	}
 	TestEqual(TEXT("Unpowered and uncharged, a receiver grants nothing (R6)"), A.Asc->GetActivatableAbilities().Num(), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FReceiverWeaponYieldsTest, "TypicalShooter.PowerGrid.Receivers.WeaponSlotYieldsToItemBuilds", ShootingTest::Flags)
+bool FReceiverWeaponYieldsTest::RunTest(const FString& Parameters)
+{
+	using namespace PowerGridTest;
+	const ShootingTest::FWorldFixture F(true);
+	const FArmed A(F);
+	NewObject<UWeaponAbilityComponent>(A.Character)->RegisterComponent();
+	A.Inventory->AddItem(Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
+	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver), ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
+	A.Inventory->AddItem(Manifest(EPowerItemType::Receiver, {}, EReceiverSlot::Shield), ReceiverSlots::GetLocation(EReceiverSlot::Shield));
+	TestNull(TEXT("The owner's weapons come from the item builds (ItemUpgrades R3)"), A.FindSpec(EAttackInputID::PrimaryAttack));
+	TestNotNull(TEXT("The shield still comes from its receiver"), A.FindSpec(EAttackInputID::Shield));
 	return true;
 }
 

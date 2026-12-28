@@ -32,6 +32,11 @@ class UMovementAttributeSet;
 class UMovementAttributesComponent;
 class UInteractionComponent;
 class UInventoryComponent;
+class UItemBuildComponent;
+class UActiveWeaponComponent;
+class UWeaponAbilityComponent;
+class UWeaponHeatComponent;
+class UWeaponSwitchInputComponent;
 class UPowerGridComponent;
 class UPowerEffectsComponent;
 class UReceiverAbilitiesComponent;
@@ -92,6 +97,24 @@ protected:
 	/** The player's own items. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UInventoryComponent> InventoryComponent;
+
+	/** What works in the inventory's slots (ItemUpgrades R3). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UItemBuildComponent> ItemBuilds;
+
+	/** Heat of the weapon slots (ItemUpgrades R17). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Attack", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UWeaponHeatComponent> WeaponHeat;
+
+	/** Which weapon is in hand (ItemUpgrades R16). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Attack", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UActiveWeaponComponent> ActiveWeapon;
+
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UWeaponAbilityComponent> WeaponAbility;
+
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UWeaponSwitchInputComponent> WeaponSwitchInput;
 
 	/** Power grid of InventoryComponent's items. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
@@ -157,7 +180,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")
 	TSubclassOf<UGameplayAbility> SprintAbility;
 
-	/** Grants the abilities of the receivers working in the power grid's slots (attacks come only from them). */
+	/** Grants the abilities of the grenade and shield receivers working in the power grid's slots. */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UReceiverAbilitiesComponent> ReceiverAbilities;
 
@@ -193,7 +216,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Shield")
 	TObjectPtr<UShieldComponent> Shield;
 
-	/** Placed into the inventory on the server at BeginPlay (power grid R6a: the base attacks come from them). */
+	/** Placed into the inventory on the server at BeginPlay. */
 	UPROPERTY(EditDefaultsOnly, Category ="Inventory")
 	TArray<FStartingInventoryItem> StartingItems;
 
@@ -205,8 +228,10 @@ protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 
-	/** Server: grants JumpAbility and places StartingItems. */
+	/** Server: grants JumpAbility, opens the inventory's slots and places StartingItems. */
 	void GrantStartingLoadout();
+	/** Server: gives the inventory the slots of the project settings; the built-in weapon is in hand from here on. */
+	void OpenInventorySlots();
 
 	/** Called from Input Actions for movement input */
 	void MoveInput(const FInputActionValue& Value);

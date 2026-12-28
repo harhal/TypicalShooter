@@ -25,6 +25,10 @@ struct TYPICALSHOOTER_API FInventorySlot
 	/** Works in the slot while no item of its role lies there; takes no cell (ItemUpgrades R2a). Null = nothing does. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slot")
 	TObjectPtr<const UItemDefinition> BuiltInItem;
+
+	/** The slot's area is open from the start of a run, without any progress (ItemUpgrades R27). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slot")
+	bool bOpenAtStart = false;
 };
 
 UCLASS(BlueprintType)
@@ -46,6 +50,8 @@ public:
 	/** Index of the slot whose area the cell is in: the nearest one; of several, the one nearest to the centre, then the
 	 *  clockwise one. INDEX_NONE outside the inventory. */
 	int32 GetArea(const FHhAxialCoord& Location) const;
+	/** Areas open from the start of a run. */
+	TArray<int32> GetStartingAreas() const;
 
 #if WITH_EDITOR
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;

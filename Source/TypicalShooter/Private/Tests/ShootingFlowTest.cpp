@@ -1,4 +1,4 @@
-// End-to-end shooting check in Play In Editor: the player fires the weapon at a target dummy, throws a grenade, raises
+// End-to-end shooting check in Play In Editor: the player fires the starting pistol (ItemUpgrades R2a) at a target dummy, throws a grenade, raises
 // the shield, with real key events (UGameViewportClient::InputKey), and can't fire with the inventory open.
 
 #include "Misc/AutomationTest.h"
@@ -15,8 +15,8 @@
 #include "InputKeyEventArgs.h"
 #include "Grenade/GrenadeProjectile.h"
 #include "InventoryComponent.h"
+#include "ItemBuild/ItemBuildComponent.h"
 #include "PowerGrid/PowerSourceStatus.h"
-#include "PowerGrid/ReceiverChargeComponent.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "PowerGrid/ReceiverStatusDisplay.h"
 #include "Shield/ShieldComponent.h"
@@ -31,6 +31,8 @@
 #include "Tests/InputTestKeys.h"
 #include "Tests/TestMaps.h"
 #include "Tests/TestShooting.h"
+#include "Weapons/ActiveWeaponComponent.h"
+#include "Weapons/WeaponHeatComponent.h"
 
 namespace ShootingFlowTest
 {
@@ -71,9 +73,10 @@ namespace ShootingFlowTest
 			Dummy = World->SpawnActor<ATestDummy>(ViewLocation + ViewRotation.Vector() * 400.f, ViewRotation, Params);
 		}
 
-		float Attribute(const EAttackSlot Slot, const EAttackAttribute Attribute) const
+		int32 WeaponSlot() const
 		{
-			return Asc->GetNumericAttribute(UAttackAttributeSet::GetAttribute(Slot, Attribute));
+			const UActiveWeaponComponent* Weapons = PlayerPawn()->FindComponentByClass<UActiveWeaponComponent>();
+			return Weapons ? Weapons->GetActiveSlot() : INDEX_NONE;
 		}
 
 		static void CountProjectiles(const TSharedRef<FState>& State)
@@ -151,8 +154,10 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	// 1. Default attack stats are applied, a dummy stands in front of the player.
 	Step([this, State]()
 	{
-		TestEqual(TEXT("Primary damage from the starting rifle receiver"), State->Attribute(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 10.f);
-		// The starting loadout comes paid for: loaded receivers and a full pain converter (power sources R16).
+		const UItemBuildComponent* Builds = State->PlayerPawn()->FindComponentByClass<UItemBuildComponent>();
+		const FItemSlotBuild* Build = Builds ? Builds->GetSlotBuild(State->WeaponSlot()) : nullptr;
+		TestTrue(TEXT("The built-in weapon is in hand"), Build && Build->bBuiltIn);
+		// The starting loadout comes paid for: a full pain converter (power sources R16).
 		const TArray<FPowerSourceStatus> Sources = PowerSourceStatus::Build(
 			*State->PlayerPawn()->FindComponentByClass<UInventoryComponent>(), nullptr);
 		TestTrue(FString::Printf(TEXT("The starting pain converter is full (%d/%d)"), Sources.Num() ? Sources[0].Charge : -1,
@@ -162,7 +167,14 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 
 	// 2. LMB fires the primary attack at the dummy.
 	Save();
-	Tap(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")));
+	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")), IE_Pressed); }, 0.0f);
+	Step([this, State]()
+	{
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")), IE_Released);
+		// At once: the heat of one shot is soon gone.
+		const UWeaponHeatComponent* Heat = State->PlayerPawn()->FindComponentByClass<UWeaponHeatComponent>();
+		TestTrue(TEXT("The shot heats the weapon's slot"), Heat && Heat->GetHeat(State->WeaponSlot()) > 0.f);
+	}, 0.05f);
 	Step([this, State]()
 	{
 		TestEqual(TEXT("LMB fires one primary projectile"), State->Projectiles - State->SavedProjectiles, 1);
@@ -198,22 +210,7 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("The HUD shows the shield, full"), Hud.State == EReceiverSlotState::Active && Hud.Fraction == 1.f);
 	}, 0.2f);
 
-	// 4. R reloads the partly spent magazine (power sources R10): the rounds left are dropped, it loads after the reload time.
-	Save();
-	Tap(InputTestKeys::Keyboard(TEXT("IA_Reload")));
-	Step([this, State]()
-	{
-		const UReceiverChargeComponent* Charge = State->PlayerPawn()->FindComponentByClass<UReceiverChargeComponent>();
-		TestEqual(TEXT("R fires nothing"), State->Projectiles, State->SavedProjectiles);
-		TestTrue(TEXT("R reloads the weapon"), Charge && Charge->IsReloading(EReceiverSlot::Weapon));
-	}, 0.2f);
-	Step([this, State]()
-	{
-		const UReceiverChargeComponent* Charge = State->PlayerPawn()->FindComponentByClass<UReceiverChargeComponent>();
-		TestFalse(TEXT("... and is loaded after the reload time"), Charge && Charge->IsReloading(EReceiverSlot::Weapon));
-	}, 2.f);
-
-	// 5. No firing with the inventory open.
+	// 4. No firing with the inventory open.
 	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 	Save();
 	Tap(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")));
@@ -224,7 +221,7 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	}, 0.4f);
 	Tap(InputTestKeys::Keyboard(TEXT("IA_ToggleInventory")));
 
-	// 6. Gamepad right trigger fires the primary attack.
+	// 5. Gamepad right trigger fires the primary attack.
 	Save();
 	Tap(InputTestKeys::Gamepad(TEXT("IA_PrimaryAttack")));
 	Step([this, State]()

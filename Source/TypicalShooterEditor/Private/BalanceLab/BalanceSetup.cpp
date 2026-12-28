@@ -1,5 +1,6 @@
 #include "BalanceLab/BalanceSetup.h"
 
+#include "BalanceLab/BalanceItemWeapon.h"
 #include "PowerGrid/PowerEffectsFragment.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/PowerGridSolver.h"
@@ -175,6 +176,10 @@ FBalanceSetupStats BalanceSetup::Resolve(const TConstArrayView<FBalanceSetupItem
 			Stats.Shield = FShieldSnapshot::Make(Receiver->Shield, Stats.Bonuses);
 			break;
 		}
+	}
+	if (!Stats.Weapon.IsSet())
+	{
+		Stats.Weapon = BalanceItemWeapon::Find(Items);
 	}
 	return Stats;
 }

@@ -1,0 +1,123 @@
+// The balance lab fires an item weapon like the game does (BalanceLab R2, R6; ItemUpgrades R2a, R17-R19): the same build in a
+// bare world and in the lab.
+
+#include "Tests/ItemAbilityFixture.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "BalanceLab/BalanceItemWeapon.h"
+#include "BalanceLab/BalanceWeaponClock.h"
+#include "Shooting/ShotProjectile.h"
+
+namespace BalanceLabItemWeaponTest
+{
+	using namespace ItemBuildFixture;
+
+	struct FMode
+	{
+		const TCHAR* Name = TEXT("");
+		float Burst = 1.f;
+		float ShotInterval = 0.f;
+		float BurstInterval = 0.f;
+		float HeatPerShot = 0.f;
+		float Cooling = 0.f;
+	};
+
+	FItem MakeGun(const FMode& Mode)
+	{
+		FItem Gun(TEXT("Weapon"), {});
+		Gun.Own(TEXT("Damage"), 10.f);
+		Gun.Own(TEXT("ShotsPerBurst"), Mode.Burst);
+		Gun.Own(TEXT("ShotInterval"), Mode.ShotInterval);
+		Gun.Own(TEXT("BurstInterval"), Mode.BurstInterval);
+		Gun.Own(TEXT("HeatPerShot"), Mode.HeatPerShot);
+		Gun.Own(TEXT("MaxHeat"), 100.f);
+		Gun.Own(TEXT("Cooling"), Mode.Cooling);
+		return Gun;
+	}
+
+	/** Shot times since the first one: the trigger is kept pressed, and pressed again as soon as the weapon can fire. */
+	TArray<float> FireInGame(const FAbilityFixture& F, const float Seconds)
+	{
+		constexpr float Step = 0.001f; // the game's timers fire on the first frame after their time
+		TArray<float> Times;
+		F.World->SetBegunPlay(true);
+		const FDelegateHandle Handle = F.World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([&Times, &F](const AActor* Spawned)
+		{
+			if (Spawned && Spawned->IsA<AShotProjectile>())
+			{
+				Times.Add(static_cast<float>(F.World->GetTimeSeconds()));
+			}
+		}));
+		const FGameplayAbilitySpecHandle Attack = F.Asc->GiveAbility(
+			FGameplayAbilitySpec(UTestItemAttackAbility::StaticClass(), 1, INDEX_NONE, F.BaseOf(F.WeaponSlot)));
+		for (float Elapsed = 0.f; Elapsed < Seconds; Elapsed += Step)
+		{
+			FGameplayAbilitySpec* Spec = F.Asc->FindAbilitySpecFromHandle(Attack);
+			Spec->InputPressed = true;
+			if (!Spec->IsActive())
+			{
+				F.Asc->TryActivateAbility(Attack);
+			}
+			++GFrameCounter;
+			F.World->Tick(LEVELTICK_All, Step);
+		}
+		F.World->RemoveOnActorSpawnedHandler(Handle);
+		F.World->SetBegunPlay(false);
+		for (int32 Shot = Times.Num() - 1; Shot >= 0; --Shot)
+		{
+			Times[Shot] -= Times[0];
+		}
+		return Times;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabItemWeaponHeatTest, "TypicalShooter.BalanceLab.ItemWeapon.HeatMatchesWeapon", ItemBuildFixture::Flags)
+bool FBalanceLabItemWeaponHeatTest::RunTest(const FString& Parameters)
+{
+	using namespace BalanceLabItemWeaponTest;
+	const TArray<FMode> Modes = {
+		{ TEXT("Single shots"), 1.f, 0.f, 0.15f, 30.f, 80.f },
+		{ TEXT("Jams mid-burst"), 3.f, 0.05f, 0.3f, 21.f, 100.f },
+		{ TEXT("Cools faster than it heats"), 2.f, 0.05f, 0.4f, 10.f, 200.f } };
+	for (const FMode& Mode : Modes)
+	{
+		const FAbilityFixture F(MakeGun(Mode));
+		const TArray<float> Times = FireInGame(F, 4.f);
+		const FBalanceWeapon Weapon = BalanceItemWeapon::Make(*F.Builds->GetSlotBuild(F.WeaponSlot)->GetValues(), 1);
+		if (!TestTrue(*FString::Printf(TEXT("%s: the weapon fired on after the first jam"), Mode.Name), Times.Num() > Weapon.MagazineSize))
+		{
+			continue;
+		}
+		FBalanceWeaponClock Clock(Weapon);
+		for (int32 Shot = 0; Shot < Times.Num(); ++Shot)
+		{
+			TestEqual(*FString::Printf(TEXT("%s: time of shot %d"), Mode.Name, Shot + 1), Clock.Fire(), Times[Shot], 0.03f);
+		}
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabItemWeaponBuiltInTest, "TypicalShooter.BalanceLab.ItemWeapon.BuiltIn", ItemBuildFixture::Flags)
+bool FBalanceLabItemWeaponBuiltInTest::RunTest(const FString& Parameters)
+{
+	using namespace BalanceLabItemWeaponTest;
+	const FBalanceSetupStats Empty = BalanceSetup::Resolve({});
+	if (!TestTrue(TEXT("Without a weapon the built-in one shoots"), Empty.Weapon.IsSet()))
+	{
+		return false;
+	}
+	TestTrue(TEXT("... and hurts"), Empty.Weapon->Stats.Damage.GetTotal() > 0.f);
+	TestTrue(TEXT("... until it jams"), Empty.Weapon->MagazineSize > 1 && Empty.Weapon->ReloadTime > 0.f);
+
+	FBalanceSetupItem Gun;
+	FItem Strong(TEXT("Weapon"), {});
+	Strong.Own(TEXT("Damage"), 1000.f);
+	Strong.Build.Ability = UTestItemAttackAbility::StaticClass();
+	Gun.Manifest = Manifest(Strong);
+	const FBalanceSetupStats Armed = BalanceSetup::Resolve({ Gun });
+	TestEqual(TEXT("A weapon in the slot replaces it"), Armed.Weapon.IsSet() ? Armed.Weapon->Stats.Damage.GetTotal() : 0.f, 1000.f);
+	return true;
+}
+
+#endif

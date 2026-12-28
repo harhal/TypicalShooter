@@ -1,5 +1,5 @@
-// End-to-end power grid check in Play In Editor: the starting set puts a working rifle, grenade and shield into their
-// slots (a spare shotgun lies next to the core), the player's inventory grid draws the power grid with slot marks; a
+// End-to-end power grid check in Play In Editor: the starting set puts a working grenade and shield into their
+// slots, the player's inventory grid draws the power grid with slot marks; a
 // level container shows its power grid items.
 
 #include "Misc/AutomationTest.h"
@@ -131,12 +131,11 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		return false;
 	}));
 
-	// 1. The starting set: a working rifle, grenade and shield in their slots, a spare shotgun.
+	// 1. The starting set: a working grenade and shield in their slots.
 	Step([this, State]()
 	{
 		const UPowerGridComponent* Grid = State->Grid();
-		TestEqual(TEXT("Starting set: core, rifle, grenade, shield, spare shotgun"), Grid->GetNodeItems().Num(), StartingItemsTest::Get().Num());
-		TestNotNull(TEXT("Weapon slot works"), Grid->GetActiveReceiver(EReceiverSlot::Weapon));
+		TestEqual(TEXT("Starting set: core, grenade, shield"), Grid->GetNodeItems().Num(), StartingItemsTest::Get().Num());
 		TestNotNull(TEXT("Grenade slot works"), Grid->GetActiveReceiver(EReceiverSlot::Grenade));
 		TestNotNull(TEXT("Shield slot works"), Grid->GetActiveReceiver(EReceiverSlot::Shield));
 	}, 0.5f);
@@ -150,7 +149,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 			const FPowerGridDisplay& Display = Widget->GetSlateGrid()->GetPowerGrid();
 			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), StartingItemsTest::Get().Num());
 			TestTrue(TEXT("Grid marks the receiver slots"), Display.bShowSlots);
-			TestEqual(TEXT("Grid draws the core's links to the four receivers"), Display.Links.Num(), 4);
+			TestEqual(TEXT("Grid draws the core's links to the receivers"), Display.Links.Num(), 2);
 		}
 	}, 1.f);
 

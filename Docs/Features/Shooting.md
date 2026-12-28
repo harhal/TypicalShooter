@@ -261,12 +261,12 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
 `.HoldRepeatsBursts`, `.NoClipLimit`, `.PatternProjectiles`, `.AlternateSlot`.
 [ShootingFireRateTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingFireRateTest.cpp):
 `TypicalShooter.Shooting.Ability.RateIndependentOfFrames` (30 / 60 / 144 кадров).
-[ShootingHeldReloadFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingHeldReloadFlowTest.cpp) — PIE
-`TypicalShooter.Shooting.HeldReloadFlow`: зажатый огонь переживает перезарядку, в том числе ту, что тратит последний
-заряд источника; `.ClientHeldReload` — то же у клиента listen server (ввод подаётся в Enhanced Input).
+[ShootingHeldFireFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingHeldFireFlowTest.cpp) — PIE
+`TypicalShooter.Shooting.HeldFireFlow`: заклинившее от нагрева оружие остывает, и зажатый огонь продолжается сам;
+`.ClientHeldFire` — то же у клиента listen server (ввод подаётся в Enhanced Input).
 Влияние предметов на выстрел — тесты энергосети (`PowerGrid.Effects.ShotUsesBonuses`, `PowerGrid.Receivers.AbilityPattern`).
 [ShootingFlowTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingFlowTest.cpp) — PIE `TypicalShooter.Shooting.Flow`:
-стартовый урон 10 / 6, ЛКМ (1 снаряд) и ПКМ (7 снарядов) попадают по манекену перед игроком, R ничего не делает, с
+встроенный пистолет попадает по манекену и нагревает свой слот ([ItemUpgrades](ItemUpgrades.md) R2a), ПКМ — граната, с
 открытым инвентарём ЛКМ не стреляет, RT стреляет.
 [ShootingClientFireTest.cpp](../../Source/TypicalShooter/Private/Tests/ShootingClientFireTest.cpp) — PIE listen server + клиент
 `TypicalShooter.Shooting.ClientFire`: клиент зажимает огонь — сервер стреляет; после отпускания сервер видит кнопку
