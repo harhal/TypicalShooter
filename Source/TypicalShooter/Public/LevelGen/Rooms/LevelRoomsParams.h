@@ -273,18 +273,16 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	float SideRewardRoomShare = 0.f;
 
 	/**
-	 * The biome's arena styles, one per entry of FLevelBiomeRooms::BigArenaStyles / SmallArenaStyles (BiomeSettings R10a,
-	 * ArenaCores R2): the builder fills them from the biome before generating. Empty: arenas have no style entry, one layer.
+	 * The biome's big arena styles, one per entry of FLevelBiomeRooms::BigArenaStyles (BiomeSettings R10a): the builder fills
+	 * them from the biome before generating. Empty: every big arena one layer.
 	 */
 	UPROPERTY()
 	TArray<FLevelArenaStyleOption> BigArenaStyles;
 
-	UPROPERTY()
-	TArray<FLevelArenaStyleOption> SmallArenaStyles;
-
-	/** The boss arena's only style. */
-	UPROPERTY()
-	FLevelArenaStyleOption BossArenaStyle;
+	/** The cores of the boss arena's style: its shape is one of them (ArenaCores R1). Not sent to clients: they read the same
+	 *  assets (LevelRoomStyles::GetPlanParams). */
+	UPROPERTY(NotReplicated)
+	TArray<FLevelArenaCoreOption> BossArenaCores;
 
 	/** The boss arena style's size and height (BossArena R6), filled by the builder like BigArenaStyles. */
 	UPROPERTY()

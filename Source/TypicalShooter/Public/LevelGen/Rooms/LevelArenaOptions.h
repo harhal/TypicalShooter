@@ -1,5 +1,5 @@
-// What the plan may build an arena as (ArenaCores R2): the biome's arena styles with their heights and the cores of their tile
-// sets, picked by weight before the arena is placed. Pure.
+// What the plan may build an arena as: a big arena's style by its height (BiomeSettings R10a), the boss arena's core
+// (ArenaCores R2), picked by weight before the arena is placed. Pure.
 
 #pragma once
 
@@ -25,7 +25,7 @@ struct TYPICALSHOOTER_API FLevelArenaCoreOption
 	TArray<FLevelTileCell> Cells;
 };
 
-/** An arena style: one per entry of the biome's list, in its order. */
+/** A big arena style: one per entry of the biome's list, in its order. */
 USTRUCT()
 struct TYPICALSHOOTER_API FLevelArenaStyleOption
 {
@@ -36,10 +36,6 @@ struct TYPICALSHOOTER_API FLevelArenaStyleOption
 
 	UPROPERTY()
 	float Weight = 1.f;
-
-	/** Not sent to clients: they read the same assets (LevelRoomStyles::GetPlanParams). */
-	UPROPERTY(NotReplicated)
-	TArray<FLevelArenaCoreOption> Cores;
 };
 
 namespace LevelArenaOptions
@@ -47,7 +43,7 @@ namespace LevelArenaOptions
 	/** An index of Styles by weight; INDEX_NONE if none has a weight. */
 	TYPICALSHOOTER_API int32 PickStyle(const TArray<FLevelArenaStyleOption>& Styles, FRandomStream& Random);
 
-	/** The indices of the style's cores in the order to try them: each next one by weight among the rest (ArenaCores R3). A
+	/** The indices of Cores in the order to try them: each next one by weight among the rest (ArenaCores R3). A
 	 *  core without a weight or cells is left out. */
-	TYPICALSHOOTER_API TArray<int32> OrderCores(const FLevelArenaStyleOption& Style, FRandomStream& Random);
+	TYPICALSHOOTER_API TArray<int32> OrderCores(const TArray<FLevelArenaCoreOption>& Cores, FRandomStream& Random);
 }

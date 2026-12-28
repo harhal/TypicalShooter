@@ -1,4 +1,4 @@
-// Arena styles with made up cores for the ArenaCores tests.
+// Made up cores for the ArenaCores tests.
 
 #pragma once
 
@@ -27,14 +27,6 @@ namespace ArenaCoresTest
 			Core.Cells.Add({Offset, bPillar ? ELevelTileCellRole::Cover : ELevelTileCellRole::Free});
 		}
 		return Core;
-	}
-
-	inline FLevelArenaStyleOption MakeHexStyle(const int32 Radius, const ELevelRoomHeight Height = ELevelRoomHeight::OneLayer)
-	{
-		FLevelArenaStyleOption Style;
-		Style.Height = Height;
-		Style.Cores = {MakeHexCore(Radius)};
-		return Style;
 	}
 }
 

@@ -12,10 +12,10 @@ int32 LevelArenaOptions::PickStyle(const TArray<FLevelArenaStyleOption>& Styles,
 	return LootRandom::PickWeightedIndex(Random, Weights);
 }
 
-TArray<int32> LevelArenaOptions::OrderCores(const FLevelArenaStyleOption& Style, FRandomStream& Random)
+TArray<int32> LevelArenaOptions::OrderCores(const TArray<FLevelArenaCoreOption>& Cores, FRandomStream& Random)
 {
 	TArray<float> Weights;
-	for (const FLevelArenaCoreOption& Core : Style.Cores)
+	for (const FLevelArenaCoreOption& Core : Cores)
 	{
 		Weights.Add(Core.Cells.IsEmpty() ? 0.f : Core.Weight);
 	}

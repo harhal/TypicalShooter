@@ -59,9 +59,9 @@ namespace LevelRoomBossPlaceImpl
 	/** The first core that fits, in the style's order. */
 	int32 PlaceCore(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const bool bNeedsLayerAbove, FRandomStream& Random)
 	{
-		for (const int32 Index : LevelArenaOptions::OrderCores(Params.BossArenaStyle, Random))
+		for (const int32 Index : LevelArenaOptions::OrderCores(Params.BossArenaCores, Random))
 		{
-			const FLevelArenaCoreOption& Core = Params.BossArenaStyle.Cores[Index];
+			const FLevelArenaCoreOption& Core = Params.BossArenaCores[Index];
 			FFarthest Farthest(Layout, bNeedsLayerAbove);
 			for (const FLevelCell& Anchor : Layout.Space.GetCells())
 			{
@@ -105,7 +105,7 @@ namespace LevelRoomBossPlaceImpl
 
 	int32 PlaceShape(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const bool bNeedsLayerAbove, FRandomStream& Random)
 	{
-		return Params.BossArenaStyle.Cores.IsEmpty() ? PlaceGrown(Layout, Params, bNeedsLayerAbove, Random) : PlaceCore(Layout, Params, bNeedsLayerAbove, Random);
+		return Params.BossArenaCores.IsEmpty() ? PlaceGrown(Layout, Params, bNeedsLayerAbove, Random) : PlaceCore(Layout, Params, bNeedsLayerAbove, Random);
 	}
 }
 

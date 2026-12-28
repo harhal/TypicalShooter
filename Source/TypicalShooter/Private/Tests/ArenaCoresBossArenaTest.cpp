@@ -46,14 +46,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaCoresBossArenaFarthestTest, "TypicalShoot
 bool FArenaCoresBossArenaFarthestTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaCoresBossArenaTest;
-	using ArenaCoresTest::MakeHexStyle;
+	using ArenaCoresTest::MakeHexCore;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.BossArenaStyle = MakeHexStyle(2);
+	Params.BossArenaCores = {MakeHexCore(2)};
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{
 		const FString What = FString::Printf(TEXT("Seed %d: "), Seed);
 		FLevelRoomLayout Layout = MakeEntrance(Params, FHhAxialCoord(Seed % Params.Radius, 0));
-		const int32 Best = FindBestDistance(Layout, Params.BossArenaStyle.Cores[0].Cells);
+		const int32 Best = FindBestDistance(Layout, Params.BossArenaCores[0].Cells);
 		FRandomStream Random(Seed);
 		const int32 Arena = LevelRooms::PlaceBossArena(Layout, Params, Random);
 		if (!TestTrue(What + TEXT("placed"), Arena != INDEX_NONE))
@@ -73,9 +73,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaCoresBossArenaPlanTest, "TypicalShooter.A
 bool FArenaCoresBossArenaPlanTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaCoresBossArenaTest;
-	using ArenaCoresTest::MakeHexStyle;
+	using ArenaCoresTest::MakeHexCore;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.BossArenaStyle = MakeHexStyle(2);
+	Params.BossArenaCores = {MakeHexCore(2)};
 	int32 Built = 0;
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{
@@ -103,9 +103,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaCoresBossArenaTallTest, "TypicalShooter.A
 bool FArenaCoresBossArenaTallTest::RunTest(const FString& Parameters)
 {
 	using namespace ArenaCoresBossArenaTest;
-	using ArenaCoresTest::MakeHexStyle;
+	using ArenaCoresTest::MakeHexCore;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.BossArenaStyle = MakeHexStyle(2, ELevelRoomHeight::Tall);
+	Params.BossArenaCores = {MakeHexCore(2)};
 	Params.BossArenaHeight = ELevelRoomHeight::Tall;
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{

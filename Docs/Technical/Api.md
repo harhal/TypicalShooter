@@ -32,8 +32,7 @@
 
 ## Генерация уровня — `LevelGen/`
 - `LevelRooms::Generate(Params, Seed, MaxAttempts, OutLayout)` — чистая функция; `false` — ни одна попытка не удалась.
-- `LevelRooms::AttachTemplate(Layout, Anchor, Request, Random)` — блок ровно из клеток ядра с дверью на проходимой клетке; `INDEX_NONE` — не
-  помещается нигде, раскладка не тронута.
+- `LevelRooms::PlaceBossArena(Layout, Params, Random)` — арена босса по ядру, подальше от входа, ещё без двери; `INDEX_NONE` — не помещается.
 - `LevelRooms::LayCorridorTo(Layout, Request, Random)` — кратчайшие коридоры (с лестницами) до проходимой клетки стоящего блока; `false` —
   пути нет, раскладка не тронута.
 - Случайность — только из `LevelSeeds::MakeStream(Seed, Name)`: иначе клиент построит другой уровень.

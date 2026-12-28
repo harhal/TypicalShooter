@@ -104,7 +104,7 @@ struct TYPICALSHOOTER_API FLevelBlock
 	/** Its cells nobody walks through, known from its core's template (ArenaCores R4): no doors on them. */
 	TArray<FLevelCell> Blocking;
 	FLevelBlockCore Core;
-	/** An arena's entry in FLevelRoomsParams::BigArenaStyles / SmallArenaStyles (= the biome's list); INDEX_NONE: none. */
+	/** A big arena's entry in FLevelRoomsParams::BigArenaStyles (= the biome's list); INDEX_NONE: none. */
 	int32 StyleEntry = INDEX_NONE;
 	/** The height its style asks for (BiomeSettings R10a); it may not have fitted. */
 	ELevelRoomHeight Height = ELevelRoomHeight::OneLayer;

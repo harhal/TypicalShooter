@@ -1,5 +1,4 @@
-// Content test of the run's arena cores (ArenaCores R4, R12; edited by hand): the arenas in one layer and the tall ones have
-// cores, and one can walk through each of them.
+// Content test of the run's boss arenas (ArenaCores R8; edited by hand): each has cores one can walk through, on one layer.
 
 #include "Misc/AutomationTest.h"
 
@@ -10,36 +9,7 @@
 #include "LevelGen/Rooms/LevelRoomTemplates.h"
 #include "Tests/RunContentTestFixture.h"
 
-namespace ArenaCoresContentTest
-{
-	void CheckCore(FAutomationTestBase& Test, const FString& What, const FLevelArenaCoreOption& Core)
-	{
-		FLevelRoomLayout Layout;
-		const int32 Arena = LevelRooms::AddTemplateBlock(Layout, ELevelRoomKind::BigArena, Core.Cells, 0, {Core.Entry});
-		const FLevelBlock& Block = Layout.Blocks[Arena];
-		Test.TestTrue(What + TEXT(": most of it is floor to walk on"), Block.Blocking.Num() * 2 < Block.Cells.Num());
-		Test.TestTrue(What + TEXT(": every passable cell is reached"), LevelRooms::IsArenaWalkable(Layout, Arena, TSet<FLevelCell>(Block.Blocking)));
-	}
-
-	void CheckStyles(FAutomationTestBase& Test, const TArray<FLevelArenaStyleEntry>& Entries, const bool bSmall)
-	{
-		const TArray<FLevelArenaStyleOption> Options = LevelRoomStyles::GetArenaOptions(Entries);
-		for (int32 Index = 0; Index < Entries.Num(); ++Index)
-		{
-			if (Entries[Index].Style && (bSmall || Options[Index].Height != ELevelRoomHeight::TwoLayer))
-			{
-				const FString What = Entries[Index].Style->GetName();
-				Test.TestFalse(What + TEXT(": has a core"), Options[Index].Cores.IsEmpty());
-				for (const FLevelArenaCoreOption& Core : Options[Index].Cores)
-				{
-					CheckCore(Test, FString::Printf(TEXT("%s, core %d"), *What, Core.Entry), Core);
-				}
-			}
-		}
-	}
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaCoresContentTest, "TypicalShooter.ArenaCores.RunStyles",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FArenaCoresContentTest, "TypicalShooter.ArenaCores.RunBossArenas",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FArenaCoresContentTest::RunTest(const FString& Parameters)
 {
@@ -50,8 +20,19 @@ bool FArenaCoresContentTest::RunTest(const FString& Parameters)
 	}
 	for (const ULevelBiome* Biome : RunContentTest::GetBiomes(*Run))
 	{
-		ArenaCoresContentTest::CheckStyles(*this, Biome->Rooms.BigArenaStyles, false);
-		ArenaCoresContentTest::CheckStyles(*this, Biome->Rooms.SmallArenaStyles, true);
+		const FString What = Biome->GetName();
+		const FLevelRoomsParams Params = LevelRoomStyles::GetPlanParams(Biome->Rooms, FLevelRoomsParams());
+		TestFalse(What + TEXT(": the boss arena has a core"), Params.BossArenaCores.IsEmpty());
+		TestTrue(What + TEXT(": a core has one layer"), Params.BossArenaHeight != ELevelRoomHeight::TwoLayer);
+		for (const FLevelArenaCoreOption& Core : Params.BossArenaCores)
+		{
+			FLevelRoomLayout Layout;
+			const int32 Arena = LevelRooms::AddTemplateBlock(Layout, ELevelRoomKind::BossArena, Core.Cells, 0, {Core.Entry});
+			const FLevelBlock& Block = Layout.Blocks[Arena];
+			const FString Which = FString::Printf(TEXT("%s, core %d"), *What, Core.Entry);
+			TestTrue(Which + TEXT(": most of it is floor to walk on"), Block.Blocking.Num() * 2 < Block.Cells.Num());
+			TestTrue(Which + TEXT(": every passable cell is reached"), LevelRooms::IsArenaWalkable(Layout, Arena, TSet<FLevelCell>(Block.Blocking)));
+		}
 	}
 	return true;
 }

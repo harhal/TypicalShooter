@@ -8,7 +8,6 @@
 #include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "LevelGen/Tiles/LevelStructureTileActor.h"
-#include "Tests/LevelTileTestCells.h"
 #include "LevelTileTestPieces.generated.h"
 
 /** A static piece with an empty mesh component: a test that needs materials gives it a mesh. */
@@ -74,7 +73,7 @@ public:
 	ALevelTileTestDoorCore() { bAllowsDoorCells = true; }
 };
 
-/** Two Solid cells in the middle of a floor: the shape of an arena. */
+/** Two Solid cells. */
 UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestHallCore : public ALevelCoreTileActor
 {
@@ -83,7 +82,7 @@ class ALevelTileTestHallCore : public ALevelCoreTileActor
 public:
 	ALevelTileTestHallCore()
 	{
-		Cells = LevelTileTestCells::WithFloorAround({{FHhAxialCoord(0, 0), ELevelTileCellRole::Solid}, {FHhAxialCoord(1, 0), ELevelTileCellRole::Solid}});
+		Cells = {{FHhAxialCoord(0, 0), ELevelTileCellRole::Solid}, {FHhAxialCoord(1, 0), ELevelTileCellRole::Solid}};
 	}
 };
 
@@ -101,7 +100,7 @@ public:
 	}
 };
 
-/** Anchor Solid, its right and top right neighbours SpawnPoint, floor around: the shape of an arena. */
+/** Anchor Solid, its right and top right neighbours SpawnPoint. */
 UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestSpawnCellsCore : public ALevelCoreTileActor
 {
@@ -110,12 +109,12 @@ class ALevelTileTestSpawnCellsCore : public ALevelCoreTileActor
 public:
 	ALevelTileTestSpawnCellsCore()
 	{
-		Cells = LevelTileTestCells::WithFloorAround({{FHhAxialCoord(0, 0), ELevelTileCellRole::Solid},
-			{FHhAxialCoord(1, 0), ELevelTileCellRole::SpawnPoint}, {FHhAxialCoord(1, -1), ELevelTileCellRole::SpawnPoint}});
+		Cells = {{FHhAxialCoord(0, 0), ELevelTileCellRole::Solid}, {FHhAxialCoord(1, 0), ELevelTileCellRole::SpawnPoint},
+			{FHhAxialCoord(1, -1), ELevelTileCellRole::SpawnPoint}};
 	}
 };
 
-/** A spawn point on its Solid anchor, floor around: the shape of an arena. */
+/** One cell with a spawn point on it. */
 UCLASS(NotBlueprintable, HideDropdown)
 class ALevelTileTestSpawnCore : public ALevelCoreTileActor
 {
@@ -124,7 +123,6 @@ class ALevelTileTestSpawnCore : public ALevelCoreTileActor
 public:
 	ALevelTileTestSpawnCore()
 	{
-		Cells = LevelTileTestCells::WithFloorAround({{FHhAxialCoord(0, 0), ELevelTileCellRole::Solid}});
 		CreateDefaultSubobject<ULevelSpawnPointComponent>(TEXT("SpawnPoint"))->SetupAttachment(RootComponent);
 	}
 };

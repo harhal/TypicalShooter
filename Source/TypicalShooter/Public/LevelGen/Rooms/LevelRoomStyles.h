@@ -35,8 +35,8 @@ namespace LevelRoomStyles
 	/** A style per block (nullptr = none: an arena with an empty list, a kind without its style). */
 	TYPICALSHOOTER_API TArray<const ULevelRoomStyle*> Pick(const FLevelBiomeRooms& Rooms, const FLevelRoomLayout& Layout);
 
-	/** The plan's options of a style list (FLevelRoomsParams::BigArenaStyles): the style's height and cores and the entry's
-	 *  weight, weight 0 for an entry without a style (BiomeSettings R10a, ArenaCores R2). */
+	/** The plan's options of a style list (FLevelRoomsParams::BigArenaStyles): the style's height and the entry's weight,
+	 *  weight 0 for an entry without a style (BiomeSettings R10a). */
 	TYPICALSHOOTER_API TArray<FLevelArenaStyleOption> GetArenaOptions(const TArray<FLevelArenaStyleEntry>& Entries);
 
 	/** What the biome's styles say about the plan (big arenas' heights, the boss arena's size and height, straight corridors:

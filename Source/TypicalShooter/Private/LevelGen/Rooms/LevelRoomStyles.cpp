@@ -26,24 +26,22 @@ namespace LevelRoomStylesImpl
 		return Index == INDEX_NONE ? nullptr : Entries[Index].Style.Get();
 	}
 
-	/** The style with the cores of its tile set (loads their classes). */
-	FLevelArenaStyleOption MakeOption(const ULevelRoomStyle& Style, const float Weight)
+	/** The cores of the style's tile set (loads their classes). */
+	TArray<FLevelArenaCoreOption> GetCores(const ULevelRoomStyle& Style)
 	{
-		FLevelArenaStyleOption Option;
-		Option.Height = Style.Height;
-		Option.Weight = Weight;
+		TArray<FLevelArenaCoreOption> Cores;
 		const FLevelTileSetRole* Role = Style.TileSet ? Style.TileSet->FindRole(ELevelTileRole::Core) : nullptr;
 		for (int32 Index = 0; Role && Index < Role->Entries.Num(); ++Index)
 		{
 			if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Role->Entries[Index].LoadTile()))
 			{
-				FLevelArenaCoreOption& Added = Option.Cores.AddDefaulted_GetRef();
+				FLevelArenaCoreOption& Added = Cores.AddDefaulted_GetRef();
 				Added.Entry = Index;
 				Added.Weight = Role->Entries[Index].Weight;
 				Added.Cells = Core->Cells;
 			}
 		}
-		return Option;
+		return Cores;
 	}
 
 	/** Roles built from the level's structure; the others (cover, pillars, cores, points, exits) keep their own materials. */
@@ -111,7 +109,7 @@ TArray<const ULevelRoomStyle*> LevelRoomStyles::Pick(const FLevelBiomeRooms& Roo
 	for (const FLevelBlock& Block : Layout.Blocks)
 	{
 		const TArray<FLevelArenaStyleEntry>* Entries = GetArenaEntries(Rooms, Block.Kind);
-		// The plan picked the arena's entry already (BiomeSettings R10a, ArenaCores R2).
+		// The plan picked a big arena's entry already, for its height (BiomeSettings R10a).
 		if (Entries && Entries->IsValidIndex(Block.StyleEntry))
 		{
 			Result.Add((*Entries)[Block.StyleEntry].Style.Get());
@@ -127,7 +125,7 @@ TArray<FLevelArenaStyleOption> LevelRoomStyles::GetArenaOptions(const TArray<FLe
 	TArray<FLevelArenaStyleOption> Options;
 	for (const FLevelArenaStyleEntry& Entry : Entries)
 	{
-		Options.Add(Entry.Style ? LevelRoomStylesImpl::MakeOption(*Entry.Style, Entry.Weight) : FLevelArenaStyleOption{ELevelRoomHeight::OneLayer, 0.f});
+		Options.Add({Entry.Style ? Entry.Style->Height : ELevelRoomHeight::OneLayer, Entry.Style ? Entry.Weight : 0.f});
 	}
 	return Options;
 }
@@ -135,12 +133,11 @@ TArray<FLevelArenaStyleOption> LevelRoomStyles::GetArenaOptions(const TArray<FLe
 void LevelRoomStyles::FillPlanParams(const FLevelBiomeRooms& Rooms, FLevelRoomsParams& Params)
 {
 	Params.BigArenaStyles = GetArenaOptions(Rooms.BigArenaStyles);
-	Params.SmallArenaStyles = GetArenaOptions(Rooms.SmallArenaStyles);
 	if (const ULevelBossArenaStyle* Boss = Rooms.BossArenaStyle)
 	{
 		Params.BossArenaSize = Boss->Size;
 		Params.BossArenaHeight = Boss->Height;
-		Params.BossArenaStyle = LevelRoomStylesImpl::MakeOption(*Boss, 1.f);
+		Params.BossArenaCores = LevelRoomStylesImpl::GetCores(*Boss);
 	}
 	if (const ULevelCorridorStyle* Corridors = Rooms.CorridorStyle)
 	{
