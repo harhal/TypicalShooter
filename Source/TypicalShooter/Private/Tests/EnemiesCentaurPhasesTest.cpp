@@ -59,6 +59,9 @@ namespace EnemiesCentaurPhasesTest
 			return Used->GetCooldownTimeRemaining(Used->GetCurrentActorInfo());
 		}
 
+		/** From the first swing to the last blow. */
+		static float GetBlowsTime(const UEnemySlamAbility& Slam) { return Slam.Blows * (Slam.WindUpTime + Slam.BlowPause) - Slam.BlowPause; }
+
 		UEnemyTankComponent* GetTank() const { return FindObjectFast<UEnemyTankComponent>(Boss, TEXT("TankLeft")); }
 
 		void HitTank(const float Amount) const
@@ -118,7 +121,7 @@ bool FEnemiesCentaurPhasesAttackTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A tank exploded"), Scene.GetTank()->HasExploded());
 	TestEqual(TEXT("That alone leads to the second phase"), Scene.Boss->GetPhases()->GetPhase(), 1);
 	TestTrue(TEXT("The slam goes on"), Slam->IsActive());
-	Scene.F.Tick(Slam->WindUpTime + Slam->RecoverTime);
+	Scene.F.Tick(Scene.GetBlowsTime(*Slam) + Slam->RecoverTime);
 	TestTrue(TEXT("... to its end"), !Slam->IsActive() && Slam->WasCompleted());
 	return true;
 }
@@ -181,7 +184,7 @@ bool FEnemiesCentaurPhasesThirdTest::RunTest(const FString& Parameters)
 	UEnemyAbility* Slam = Scene.Boss->GetAbilities()->Find(EnemyTags::Ability_Slam);
 	const UEnemySlamAbility* Numbers = CastChecked<UEnemySlamAbility>(Slam);
 	Scene.Boss->GetAbilities()->Use(EnemyTags::Ability_Slam, Scene.Player);
-	Scene.F.Tick(Numbers->WindUpTime + Numbers->RecoverTime * 0.95f);
+	Scene.F.Tick(Scene.GetBlowsTime(*Numbers) + Numbers->RecoverTime * 0.95f);
 	TestTrue(TEXT("The pause after a slam is shorter"), !Slam->IsActive() && Slam->WasCompleted());
 
 	Scene.Boss->Stun();

@@ -92,8 +92,14 @@ void AEnemyCharacter::ApplyOrientationMode(const EEnemyOrientationMode Mode)
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	// The movement component turns the body at RotationRate in both modes: no snapping to the controller.
 	bUseControllerRotationYaw = false;
-	Movement->bUseControllerDesiredRotation = Mode == EEnemyOrientationMode::Strafe;
-	Movement->bOrientRotationToMovement = Mode == EEnemyOrientationMode::OrientToMovement;
+	Movement->bUseControllerDesiredRotation = !bFacingHeld && Mode == EEnemyOrientationMode::Strafe;
+	Movement->bOrientRotationToMovement = !bFacingHeld && Mode == EEnemyOrientationMode::OrientToMovement;
+}
+
+void AEnemyCharacter::HoldFacing(const bool bHold)
+{
+	bFacingHeld = bHold;
+	ApplyOrientationMode(OrientationMode);
 }
 
 UAbilitySystemComponent* AEnemyCharacter::GetAbilitySystemComponent() const

@@ -138,6 +138,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Enemy|Movement")
 	EEnemyOrientationMode GetOrientationMode() const { return OrientationMode; }
 
+	/** Server: while held the body keeps facing where it does, whatever its target and its way. */
+	void HoldFacing(bool bHold);
+
 	/** Seconds the dead body stays before it is destroyed. */
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01))
 	float DeathLifeSpan = 0.f;
@@ -209,6 +212,7 @@ private:
 	bool bDead = false;
 	int32 EnemyLevel = 1;
 	EEnemyOrientationMode OrientationMode = EEnemyOrientationMode::OrientToMovement;
+	bool bFacingHeld = false;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UAbilitySystemComponent> Gas;

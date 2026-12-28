@@ -47,7 +47,7 @@ namespace EnemiesCentaurSlamTest
 	}
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurSlamStepsTest, "TypicalShooter.Enemies.Centaur.Slam.SwingBlowAndPause", ShootingTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurSlamStepsTest, "TypicalShooter.Enemies.Centaur.Slam.BlowsInARowAndPause", ShootingTest::Flags)
 bool FEnemiesCentaurSlamStepsTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
@@ -57,14 +57,26 @@ bool FEnemiesCentaurSlamStepsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	TestTrue(TEXT("Used against the player in front"), Scene.Use());
+	TestTrue(TEXT("Several blows"), Scene.Slam->Blows > 1);
+	const float Blow = Scene.Slam->WindUpTime + Scene.Slam->BlowPause;
+	const float JumpTime = 2.f * CentaurTest::GetPlayerDefaults()->GetCharacterMovement()->JumpZVelocity / FMath::Abs(F.World->GetGravityZ());
+	TestTrue(TEXT("Who jumped over a wave lands before the next one"), Blow > JumpTime);
 	F.Tick(Scene.Slam->WindUpTime * 0.8f);
-	TestEqual(TEXT("The bucket is over the head"), Scene.Boss->GetBucketPosition(), EEnemyCentaurBucket::Overhead);
-	TestEqual(TEXT("No harm yet"), Scene.Lost(), 0.f);
-	F.Tick(Scene.Slam->WindUpTime * 0.3f);
-	TestEqual(TEXT("It came down"), Scene.Boss->GetBucketPosition(), EEnemyCentaurBucket::Floor);
-	TestTrue(TEXT("The player is hurt by the bucket"), Scene.Lost() >= Scene.Slam->StrikeDamage);
-	TestTrue(TEXT("... and would live with full health"), Scene.Lost() < 100.f);
-	TestNotNull(TEXT("The wave runs"), EnemiesCentaurSlamTest::FindWave(F));
+	for (int32 Index = 0; Index < Scene.Slam->Blows; ++Index)
+	{
+		const float Before = Scene.Lost();
+		TestEqual(TEXT("The bucket is over the head"), Scene.Boss->GetBucketPosition(), EEnemyCentaurBucket::Overhead);
+		F.Tick(Scene.Slam->WindUpTime * 0.2f + 0.1f);
+		TestEqual(TEXT("It came down"), Scene.Boss->GetBucketPosition(), EEnemyCentaurBucket::Floor);
+		const float Taken = Scene.Lost() - Before;
+		TestTrue(TEXT("The player is hurt by the bucket"), Taken >= Scene.Slam->StrikeDamage);
+		TestTrue(TEXT("... and would live through one blow with full health"), Taken < 100.f);
+		TestNotNull(TEXT("The wave runs"), EnemiesCentaurSlamTest::FindWave(F));
+		if (Scene.Slam->HasBlowsLeft())
+		{
+			F.Tick(Blow - Scene.Slam->WindUpTime * 0.2f - 0.1f);
+		}
+	}
 	F.Tick(Scene.Slam->RecoverTime * 0.6f);
 	TestEqual(TEXT("The bucket stays down"), Scene.Boss->GetBucketPosition(), EEnemyCentaurBucket::Floor);
 	F.Tick(Scene.Slam->RecoverTime * 0.6f);

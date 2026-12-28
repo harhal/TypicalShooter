@@ -1,11 +1,12 @@
 // The whole fight with the centaur on the first level of the run (BossCentaur R22) in Play In Editor on Lvl_Rooms: the player
-// enters the boss arena, the boss comes with his health bar, uses all of his attacks there, dies of his two tanks and leaves the
+// enters the boss arena, the boss comes with his health bar, uses all of his attacks there, loses his tanks, dies and leaves the
 // key card.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Algo/AllOf.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyTankComponent.h"
@@ -106,7 +107,7 @@ namespace EnemiesCentaurFlowTest
 				Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Tank->GetHealthLeft() + 1.f);
 				IShotDamageReceiver::FindOnActor(Boss.Get())->ReceiveShotDamage(Damage, FHitResult(Boss.Get(), Tank, Tank->GetComponentLocation(), FVector::UpVector));
 			}
-			return Boss->IsDead();
+			return Algo::AllOf(Tanks, [](const UEnemyTankComponent* Tank) { return Tank->HasExploded(); }) && !Boss->IsDead();
 		}
 
 		FString Describe() const
@@ -165,7 +166,12 @@ bool FEnemiesCentaurFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, Fight, TEXT("The centaur comes"), 10.0, [Fight]() { return Fight->FindBoss(); });
 	WaitUntil(this, Fight, TEXT("His health bar is shown"), 1.0, [Fight]() { return Fight->IsBarShown(); });
 	WaitUntil(this, Fight, TEXT("He uses every attack on his arena"), 90.0, [Fight]() { return Fight->UsesEveryAttack(); });
-	WaitUntil(this, Fight, TEXT("Both tanks blown up: he dies"), 1.0, [Fight]() { return Fight->BlowUpTanks(); });
+	WaitUntil(this, Fight, TEXT("Both tanks blown up: he fights on"), 1.0, [Fight]() { return Fight->BlowUpTanks(); });
+	WaitUntil(this, Fight, TEXT("Shot down"), 1.0, [Fight]()
+	{
+		Fight->Boss->GetHealth()->Lose(Fight->Boss->GetHealth()->GetMaxHealth());
+		return Fight->Boss->IsDead();
+	});
 	WaitUntil(this, Fight, TEXT("The bar is gone, the key card lies on the arena"), 10.0, [Fight]()
 	{
 		const ALevelKeyCard* Card = Fight->Builder->GetKeyCard();

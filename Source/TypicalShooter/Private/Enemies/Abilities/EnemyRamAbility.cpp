@@ -70,6 +70,7 @@ FEnemyDash UEnemyRamAbility::AimGallop()
 	if (const AEnemyCharacter* Enemy = GetEnemy())
 	{
 		Step = EStep::Galloping;
+		HoldFacing(true);
 		Direction = Enemy->GetActorForwardVector();
 		const double Ahead = GetTarget() ? FMath::Max(0.0, EnemyRamAbilityPrivate::FlatTo(*Enemy, *GetTarget()) | Direction) : 0.0;
 		Gallop.Direction = Direction;

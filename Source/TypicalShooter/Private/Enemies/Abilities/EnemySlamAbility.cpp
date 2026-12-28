@@ -33,6 +33,7 @@ void UEnemySlamAbility::SwingUp()
 	if (AEnemyCentaur* Centaur = GetCentaur())
 	{
 		Centaur->MoveBucket(EEnemyCentaurBucket::Overhead);
+		HoldFacing(false);
 	}
 }
 
@@ -62,6 +63,8 @@ void UEnemySlamAbility::Strike()
 	{
 		return;
 	}
+	++BlowsStruck;
+	HoldFacing(true);
 	Centaur->MoveBucket(EEnemyCentaurBucket::Floor);
 	const TArray<AActor*> Struck = FindStruck(*Centaur);
 	// Cover first: it does not save whoever is behind it.
@@ -97,6 +100,12 @@ AEnemyShockwave* UEnemySlamAbility::LaunchWave()
 	return AEnemyShockwave::Launch(WaveClass, *Centaur, Floor, Centaur->GetActorRotation().Yaw);
 }
 
+void UEnemySlamAbility::OnStarted(AEnemyCharacter& Enemy)
+{
+	Super::OnStarted(Enemy);
+	BlowsStruck = 0;
+}
+
 void UEnemySlamAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
 {
 	if (AEnemyCentaur* Centaur = Cast<AEnemyCentaur>(&Enemy))
@@ -113,13 +122,13 @@ EDataValidationResult UEnemySlamAbility::IsDataValid(FDataValidationContext& Con
 	{
 		Context.AddError(INVTEXT("The slam is never used: Range, Front Half Angle."));
 	}
-	if (StrikeLength <= 0.f || StrikeWidth <= 0.f || StrikeDamage <= 0.f || !WaveClass)
+	if (StrikeLength <= 0.f || StrikeWidth <= 0.f || StrikeDamage <= 0.f || !WaveClass || Blows <= 0)
 	{
-		Context.AddError(INVTEXT("The slam does nothing: Strike Length, Strike Width, Strike Damage, Wave Class."));
+		Context.AddError(INVTEXT("The slam does nothing: Strike Length, Strike Width, Strike Damage, Wave Class, Blows."));
 	}
-	if (WindUpTime <= 0.f || RecoverTime <= 0.f)
+	if (WindUpTime <= 0.f || RecoverTime <= 0.f || BlowPause <= 0.f)
 	{
-		Context.AddError(INVTEXT("The player cannot answer the slam: Wind Up Time, Recover Time."));
+		Context.AddError(INVTEXT("The player cannot answer the slam: Wind Up Time, Recover Time, Blow Pause."));
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
 }

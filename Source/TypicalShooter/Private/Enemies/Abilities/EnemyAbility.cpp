@@ -69,6 +69,14 @@ float UEnemyAbility::ScalePause(const float Seconds) const
 	return Seconds * UEnemyPhasesComponent::Of(GetEnemy()).PauseScale;
 }
 
+void UEnemyAbility::HoldFacing(const bool bHold) const
+{
+	if (AEnemyCharacter* Enemy = GetEnemy())
+	{
+		Enemy->HoldFacing(bHold);
+	}
+}
+
 void UEnemyAbility::Break()
 {
 	CancelAbility(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), true);
@@ -122,6 +130,7 @@ void UEnemyAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, const FG
 		AEnemyCharacter* Enemy = GetEnemy();
 		if (Enemy && !Enemy->IsActorBeingDestroyed())
 		{
+			HoldFacing(false);
 			OnEnded(*Enemy, bWasCancelled);
 			ApplyCooldown(Handle, ActorInfo, ActivationInfo);
 		}

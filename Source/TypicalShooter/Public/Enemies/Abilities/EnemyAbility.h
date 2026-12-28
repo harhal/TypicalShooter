@@ -89,6 +89,9 @@ protected:
 	/** A use is over: take back what it still shows or holds. */
 	virtual void OnEnded(AEnemyCharacter& Enemy, bool bBroken) {}
 
+	/** From now on the enemy does not turn after its target, or does again; it turns again after the use in any case. */
+	void HoldFacing(bool bHold) const;
+
 	/** Nothing of the level between the enemy's eyes and Seen. */
 	static bool Sees(const AEnemyCharacter& Enemy, const AActor& Seen);
 

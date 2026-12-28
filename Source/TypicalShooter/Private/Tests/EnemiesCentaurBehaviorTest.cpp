@@ -8,6 +8,7 @@
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyAbility.h"
 #include "Enemies/Abilities/EnemyTags.h"
+#include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
 
@@ -45,6 +46,62 @@ bool FEnemiesCentaurUsesEveryAttackTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Otherwise the bucket is on guard"), bGuardedBetween);
 	F.Tick(3.f);
 	TestTrue(TEXT("The player who stood there is hurt"), Receiver->GetDurability() < Receiver->MaxDurability);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurKeepsFacingTest, "TypicalShooter.Enemies.Centaur.Behavior.TurnsOnlyInWindUps", ShootingTest::Flags)
+bool FEnemiesCentaurKeepsFacingTest::RunTest(const FString& Parameters)
+{
+	// Who is in front of it when the attack begins and then runs round it: followed while the sign of the attack is shown, no longer.
+	for (const TPair<FGameplayTag, double>& Attack : TArray<TPair<FGameplayTag, double>>{{EnemyTags::Ability_Slam, 380.0},
+		{EnemyTags::Ability_Rockets, 900.0}, {EnemyTags::Ability_Ram, 1200.0}})
+	{
+		const ShootingTest::FWorldFixture F(true);
+		AEnemyCentaur* Boss = CentaurTest::Spawn(F, true);
+		if (!TestNotNull(TEXT("The boss"), Boss))
+		{
+			return false;
+		}
+		const FString What = Attack.Key.ToString();
+		ACharacter* Player = CentaurTest::SpawnPlayer(F, FVector(Attack.Value, 0.0, 0.0));
+		const auto IsUsing = [Boss, &Attack]() { return Boss->GetAbilities()->IsUsing(Attack.Key); };
+		for (const TSubclassOf<UEnemyAbility>& Ability : Boss->GetAbilities()->Abilities)
+		{
+			const FGameplayAbilitySpec* Spec = Boss->GetAbilitySystemComponent()->FindAbilitySpecFromClass(Ability);
+			if (Spec && !Ability.GetDefaultObject()->GetAssetTags().HasTag(Attack.Key))
+			{
+				Boss->GetAbilitySystemComponent()->ClearAbility(Spec->Handle);
+			}
+		}
+		for (float Time = 0.f; Time < 5.f && !IsUsing(); Time += 0.05f)
+		{
+			F.Tick(0.05f);
+		}
+		if (!TestTrue(What + TEXT(" begins"), IsUsing()))
+		{
+			continue;
+		}
+		Player->SetActorLocation(Boss->GetActorLocation() + FVector(0.0, 900.0, -90.0));
+		double Aimed = 0.0;
+		double Turned = 0.0;
+		for (float Time = 0.f; Time < 10.f && IsUsing(); Time += 0.05f)
+		{
+			const double Yaw = Boss->GetActorRotation().Yaw;
+			const bool bSign = Boss->GetTelegraph()->IsTelegraphing();
+			F.Tick(0.05f);
+			// The steps where the sign goes on or out belong to neither.
+			if (IsUsing() && bSign == Boss->GetTelegraph()->IsTelegraphing())
+			{
+				(bSign ? Aimed : Turned) += FMath::Abs(FRotator::NormalizeAxis(Boss->GetActorRotation().Yaw - Yaw));
+			}
+		}
+		TestTrue(FString::Printf(TEXT("%s: it aims in the wind-up (%.1f)"), *What, Aimed), Aimed > 10.0);
+		TestTrue(FString::Printf(TEXT("%s: not after it (%.1f)"), *What, Turned), Turned < 1.0);
+		const double Faced = Boss->GetActorRotation().Yaw;
+		Player->SetActorLocation(Boss->GetActorLocation() - Boss->GetActorForwardVector() * 900.0 + FVector(0.0, 0.0, -90.0));
+		F.Tick(1.f);
+		TestTrue(What + TEXT(" over: it turns again"), FMath::Abs(FRotator::NormalizeAxis(Boss->GetActorRotation().Yaw - Faced)) > 10.0);
+	}
 	return true;
 }
 

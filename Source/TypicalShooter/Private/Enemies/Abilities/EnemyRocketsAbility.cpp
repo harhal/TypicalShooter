@@ -31,6 +31,7 @@ TArray<FVector2D> EnemyRocketZone::MakeSpots(const int32 Rings, const float Cell
 
 void UEnemyRocketsAbility::StartVolley()
 {
+	HoldFacing(true);
 	AEnemyCharacter* Enemy = GetEnemy();
 	const APawn* Middle = Enemy ? FindMiddle() : nullptr;
 	if (!Middle)
