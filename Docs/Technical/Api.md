@@ -32,6 +32,8 @@
 
 ## Генерация уровня — `LevelGen/`
 - `LevelRooms::Generate(Params, Seed, MaxAttempts, OutLayout)` — чистая функция; `false` — ни одна попытка не удалась.
+- `LevelRooms::AttachTemplate(Layout, Anchor, Request, Random)` — блок ровно из клеток ядра с дверью на проходимой клетке; `INDEX_NONE` — не
+  помещается нигде, раскладка не тронута.
 - Случайность — только из `LevelSeeds::MakeStream(Seed, Name)`: иначе клиент построит другой уровень.
 - Новый тайл берёт клетки через `FLevelCellOccupancy`; объект в слоте клеток не занимает.
 - Тайл — класс-наследник `ALevelTileActor`; его данные (`TileRole`, у ядер `Cells`) читать с CDO: `FLevelTileSetEntry::LoadTile`,

@@ -91,6 +91,8 @@ struct TYPICALSHOOTER_API FLevelBlock
 	TArray<FLevelCell> Air;
 	/** Ramps between the block's own layers: a big arena over two layers (LevelGenerationRules A5). */
 	TArray<FLevelRamp> Ramps;
+	/** Its cells nobody walks through, known from its core's template (ArenaCores R4): no doors on them. */
+	TArray<FLevelCell> Blocking;
 	/** A big arena's entry in FLevelRoomsParams::BigArenaHeights (= the biome's big arena style entry); INDEX_NONE: none. */
 	int32 StyleEntry = INDEX_NONE;
 	/** The height its style asks for (BiomeSettings R10a); it may not have fitted. */
@@ -255,6 +257,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	void AddCells(int32 Block, const TArray<FLevelCell>& Cells);
 	/** Cell is the lower cell of a block's inner ramp (no doors there). */
 	bool IsRampCell(const FLevelCell& Cell) const;
+	/** Nobody walks through Cell: a blocking cell of its block's core (ArenaCores R4). */
+	bool IsBlockingCell(const FLevelCell& Cell) const;
 
 	/** Adds a block over free cells; returns its id. */
 	int32 AddBlock(ELevelRoomKind Kind, const TArray<FLevelCell>& Cells, int32 Zone);
@@ -293,7 +297,7 @@ namespace LevelRooms
 
 	/**
 	 * Adds a door from Cell through Dir: both cells in different blocks, CanConnect, at most one connecting door per pair,
-	 * a broken door only between blocks with no door, no door on a face of a stair cell. Returns the door index or INDEX_NONE.
+	 * a broken door only between blocks with no door, no door on a face of a stair cell or of a cell that blocks the way. Returns the door index or INDEX_NONE.
 	 */
 	TYPICALSHOOTER_API int32 AddDoor(FLevelRoomLayout& Layout, const FLevelCell& Cell, ELevelCellDir Dir, ELevelDoorState State);
 

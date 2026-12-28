@@ -1,5 +1,6 @@
 #include "LevelGen/Rooms/LevelRoomLayout.h"
 
+#include "LevelGen/Rooms/LevelRoomDoorSpots.h"
 #include "LevelGen/Rooms/LevelRoomShapes.h"
 
 int32 FLevelRoomLayout::GetBlockAt(const FLevelCell& Cell) const
@@ -42,6 +43,12 @@ bool FLevelRoomLayout::IsRampCell(const FLevelCell& Cell) const
 {
 	const int32 Block = GetBlockAt(Cell);
 	return Block != INDEX_NONE && Blocks[Block].Ramps.ContainsByPredicate([&Cell](const FLevelRamp& Ramp) { return Ramp.Cell == Cell; });
+}
+
+bool FLevelRoomLayout::IsBlockingCell(const FLevelCell& Cell) const
+{
+	const int32 Block = GetBlockAt(Cell);
+	return Block != INDEX_NONE && Blocks[Block].Blocking.Contains(Cell);
 }
 
 int32 FLevelRoomLayout::AddBlock(const ELevelRoomKind Kind, const TArray<FLevelCell>& Cells, const int32 Zone)
@@ -195,39 +202,6 @@ TArray<int32> FLevelRoomLayout::GetLinkedBlocks(const int32 Block) const
 
 namespace LevelRoomLayoutImpl
 {
-	struct FDoorSpot
-	{
-		FLevelCell Cell;
-		ELevelCellDir Dir;
-	};
-
-	TArray<FDoorSpot> FindDoorSpots(const FLevelRoomLayout& Layout, const int32 Anchor, const ELevelAttachDirs Dirs, FRandomStream& Random,
-		const int32 OnlyFace, const int32 OnlyLayer)
-	{
-		TArray<FDoorSpot> Spots;
-		const int32 FirstDir = Dirs == ELevelAttachDirs::Vertical ? HexFaces::Num : 0;
-		const int32 NumDirs = Dirs == ELevelAttachDirs::Faces ? HexFaces::Num : LevelCells::NumDirs;
-		for (const FLevelCell& Cell : Layout.Blocks[Anchor].Cells)
-		{
-			if (Layout.IsStairCell(Cell) || Layout.IsRampCell(Cell) || (OnlyLayer != INDEX_NONE && Cell.Layer != OnlyLayer))
-			{
-				continue;
-			}
-			for (int32 Dir = FirstDir; Dir < NumDirs; ++Dir)
-			{
-				if ((OnlyFace == INDEX_NONE || Dir == OnlyFace) && Layout.IsFree(LevelCells::GetNeighbor(Cell, LevelCells::FromIndex(Dir))))
-				{
-					Spots.Add({Cell, LevelCells::FromIndex(Dir)});
-				}
-			}
-		}
-		for (int32 Index = Spots.Num() - 1; Index > 0; --Index)
-		{
-			Spots.Swap(Index, Random.RandRange(0, Index));
-		}
-		return Spots;
-	}
-
 	/**
 	 * For stairs from Cell: the face the new corridor's second cell must lie in (opposite Cell's corridor neighbour, or
 	 * any = 0..5 random when it has none); INDEX_NONE if Cell cannot start stairs (it has doors or two neighbours).
@@ -278,7 +252,8 @@ namespace LevelRooms
 		const FLevelCell Other = LevelCells::GetNeighbor(Cell, Dir);
 		const bool bOnStairs = !LevelCells::IsVertical(Dir)
 			&& (Layout.IsStairCell(Cell) || Layout.IsStairCell(Other) || Layout.IsRampCell(Cell) || Layout.IsRampCell(Other));
-		if (bPairTaken || bOnStairs || (!bBroken && !CanConnect(Layout.Blocks[BlockA], Layout.Blocks[BlockB], Dir)) || (bBroken && LevelCells::IsVertical(Dir)))
+		const bool bBlocked = Layout.IsBlockingCell(Cell) || Layout.IsBlockingCell(Other);
+		if (bPairTaken || bOnStairs || bBlocked || (!bBroken && !CanConnect(Layout.Blocks[BlockA], Layout.Blocks[BlockB], Dir)) || (bBroken && LevelCells::IsVertical(Dir)))
 		{
 			return INDEX_NONE;
 		}
@@ -291,7 +266,7 @@ namespace LevelRooms
 		using namespace LevelRoomLayoutImpl;
 		FLevelBlock Probe;
 		Probe.Kind = Kind;
-		for (const FDoorSpot& Spot : FindDoorSpots(Layout, Anchor, Dirs, Random, OnlyFace, OnlyLayer))
+		for (const FLevelDoorSpot& Spot : FindDoorSpots(Layout, Anchor, Dirs, Random, OnlyFace, OnlyLayer))
 		{
 			if (!CanConnect(Layout.Blocks[Anchor], Probe, Spot.Dir))
 			{
