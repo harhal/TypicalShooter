@@ -9,7 +9,7 @@
 
 namespace ArenaCoresCorridorTest
 {
-	constexpr int32 MaxLength = 4;
+	const FLevelSizeRange Length = {2, 4};
 
 	/** An empty level with a corridor at one edge of layer 0. */
 	FLevelRoomLayout MakeLayout(const int32 Radius, const int32 LayerCount)
@@ -36,7 +36,7 @@ namespace ArenaCoresCorridorTest
 		LevelRooms::FLevelCorridorPathRequest Request;
 		Request.From = {0};
 		Request.Target = Target;
-		Request.MaxLength = MaxLength;
+		Request.Length = Length;
 		FRandomStream Random(Seed);
 		return LevelRooms::LayCorridorTo(Layout, Request, Random);
 	}
@@ -83,7 +83,7 @@ bool FArenaCoresCorridorReachesTest::RunTest(const FString& Parameters)
 			}
 			for (int32 Block = Arena + 1; Block < Layout.Blocks.Num(); ++Block)
 			{
-				TestTrue(Where + TEXT(": corridors of a fair length"), Layout.Blocks[Block].IsCorridor() && Layout.Blocks[Block].Cells.Num() <= MaxLength + 1);
+				TestTrue(Where + TEXT(": corridors of a fair length"), Layout.Blocks[Block].IsCorridor() && Length.Contains(Layout.Blocks[Block].Cells.Num()));
 			}
 			CheckStairs(*this, Where, Layout);
 		}

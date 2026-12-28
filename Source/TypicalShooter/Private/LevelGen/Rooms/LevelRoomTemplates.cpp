@@ -31,30 +31,31 @@ namespace LevelRoomTemplatesImpl
 		return Entries;
 	}
 
-	/** The template turned so that its entry cell lies on Target. */
-	TArray<FLevelPlacedTileCell> PlaceAt(const TArray<FLevelTileCell>& Cells, const FEntry& Entry, const FLevelCell& Target)
+	/** Where the anchor of the template is when its entry cell lies on Target. */
+	FLevelCell FindAnchor(const TArray<FLevelTileCell>& Cells, const FEntry& Entry, const FLevelCell& Target)
 	{
 		const FHhAxialCoord Offset = LevelCoreFootprint::Rotate(Cells[Entry.Cell].Offset, Entry.Steps);
-		const FLevelCell Origin(Target.Hex.CellCoord.X - Offset.CellCoord.X, Target.Hex.CellCoord.Y - Offset.CellCoord.Y, Target.Layer);
-		return LevelTileCells::Place(Cells, Origin, Entry.Steps);
+		return FLevelCell(Target.Hex.CellCoord.X - Offset.CellCoord.X, Target.Hex.CellCoord.Y - Offset.CellCoord.Y, Target.Layer);
 	}
+}
 
-	int32 AddBlock(FLevelRoomLayout& Layout, const LevelRooms::FLevelTemplateRequest& Request, const TArray<FLevelPlacedTileCell>& Placed)
+int32 LevelRooms::AddTemplateBlock(FLevelRoomLayout& Layout, const ELevelRoomKind Kind, const TArray<FLevelTileCell>& Cells, const int32 Zone,
+	const FLevelBlockCore& Core)
+{
+	TArray<FLevelCell> Taken;
+	TArray<FLevelCell> Blocking;
+	for (const FLevelPlacedTileCell& Cell : LevelTileCells::Place(Cells, Core.Anchor, Core.Steps))
 	{
-		TArray<FLevelCell> Cells;
-		TArray<FLevelCell> Blocking;
-		for (const FLevelPlacedTileCell& Cell : Placed)
+		Taken.Add(Cell.Cell);
+		if (LevelTileCells::IsBlocking(Cell.Role))
 		{
-			Cells.Add(Cell.Cell);
-			if (LevelTileCells::IsBlocking(Cell.Role))
-			{
-				Blocking.Add(Cell.Cell);
-			}
+			Blocking.Add(Cell.Cell);
 		}
-		const int32 Block = Layout.AddBlock(Request.Kind, Cells, Request.Zone);
-		Layout.Blocks[Block].Blocking = MoveTemp(Blocking);
-		return Block;
 	}
+	const int32 Block = Layout.AddBlock(Kind, Taken, Zone);
+	Layout.Blocks[Block].Blocking = MoveTemp(Blocking);
+	Layout.Blocks[Block].Core = Core;
+	return Block;
 }
 
 int32 LevelRooms::AttachTemplate(FLevelRoomLayout& Layout, const int32 Anchor, const FLevelTemplateRequest& Request, FRandomStream& Random)
@@ -66,12 +67,13 @@ int32 LevelRooms::AttachTemplate(FLevelRoomLayout& Layout, const int32 Anchor, c
 		const FLevelCell Target = LevelCells::GetNeighbor(Spot.Cell, Spot.Dir);
 		for (const FEntry& Entry : Entries)
 		{
-			const TArray<FLevelPlacedTileCell> Placed = PlaceAt(Request.Cells, Entry, Target);
-			if (!Algo::AllOf(Placed, [&Layout](const FLevelPlacedTileCell& Cell) { return Layout.IsFree(Cell.Cell); }))
+			const FLevelBlockCore Core{Request.Entry, FindAnchor(Request.Cells, Entry, Target), Entry.Steps};
+			if (!Algo::AllOf(LevelTileCells::Place(Request.Cells, Core.Anchor, Core.Steps),
+				[&Layout](const FLevelPlacedTileCell& Cell) { return Layout.IsFree(Cell.Cell); }))
 			{
 				continue;
 			}
-			const int32 Block = AddBlock(Layout, Request, Placed);
+			const int32 Block = AddTemplateBlock(Layout, Request.Kind, Request.Cells, Request.Zone, Core);
 			if (AddDoor(Layout, Spot.Cell, Spot.Dir, Request.Door) != INDEX_NONE)
 			{
 				return Block;

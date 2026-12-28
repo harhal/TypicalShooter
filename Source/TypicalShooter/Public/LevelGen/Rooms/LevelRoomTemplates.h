@@ -16,7 +16,13 @@ namespace LevelRooms
 		TArray<FLevelTileCell> Cells;
 		int32 Zone = 0;
 		ELevelDoorState Door = ELevelDoorState::Arena;
+		/** The core's entry in the style's tile set, kept in the block. */
+		int32 Entry = INDEX_NONE;
 	};
+
+	/** Adds a block of Kind over Cells as Core places them; they have to be free. No door. Returns its id. */
+	TYPICALSHOOTER_API int32 AddTemplateBlock(FLevelRoomLayout& Layout, ELevelRoomKind Kind, const TArray<FLevelTileCell>& Cells, int32 Zone,
+		const FLevelBlockCore& Core);
 
 	/**
 	 * Adds a block of exactly the request's cells next to Anchor and joins them with a door on a cell one can walk. Every

@@ -59,7 +59,7 @@ namespace LevelCells
 
 bool FLevelCellSpace::Contains(const FLevelCell& Cell) const
 {
-	return Cell.Layer >= 0 && Cell.Layer < LayerCount && UHhGridFunctions::GetHexDistance(Cell.Hex, FHhAxialCoord(0, 0)) <= Radius;
+	return Cell.Layer >= 0 && Cell.Layer < LayerCount && UHhGridFunctions::GetHexDistance(Cell.Hex, FHhAxialCoord(0, 0)) <= Radius + Overflow;
 }
 
 TArray<FLevelCell> FLevelCellSpace::GetCells() const

@@ -78,6 +78,7 @@ namespace LevelParamsTest
 	{
 		FLevelRoomsParams Rooms;
 		Rooms.Radius = 5;
+		Rooms.Overflow = 2;
 		Rooms.LayerCount = 3;
 		Rooms.ArenaCount = Rooms.SmallArenaCount = 2;
 		Rooms.ZoneBlocks = {4, 6};

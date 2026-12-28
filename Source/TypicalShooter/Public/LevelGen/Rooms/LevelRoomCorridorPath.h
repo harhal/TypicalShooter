@@ -4,7 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/LevelRoomsParams.h"
 
 namespace LevelRooms
 {
@@ -15,8 +15,8 @@ namespace LevelRooms
 		TArray<int32> From;
 		int32 Target = INDEX_NONE;
 		int32 Zone = 0;
-		/** Cells of one corridor; one with stairs at its end may take a cell more. */
-		int32 MaxLength = 1;
+		/** Cells of one corridor. */
+		FLevelSizeRange Length = {1, 1};
 		/** The door into Target. */
 		ELevelDoorState Door = ELevelDoorState::Arena;
 	};

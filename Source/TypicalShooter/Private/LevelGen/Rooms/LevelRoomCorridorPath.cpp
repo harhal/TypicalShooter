@@ -15,9 +15,11 @@ namespace LevelRoomCorridorPathImpl
 		/** The step before; INDEX_NONE: through the door of a From corridor, in cell DoorCell. */
 		int32 Before = INDEX_NONE;
 		FLevelCell DoorCell;
+		/** Cells since the way's start or its last stairs, counted up to the shortest corridor. */
+		int32 Run = 1;
 
 		/** Steps that can go on the same way. */
-		FIntVector4 GetKind() const { return FIntVector4(Face, bByStairs ? 1 : 0, Before == INDEX_NONE ? 1 : 0, Cell.Layer); }
+		FIntVector GetKind() const { return FIntVector(Face, bByStairs ? 1 : 0, Run); }
 	};
 
 	TArray<int32> MakeShuffledFaces(FRandomStream& Random)
@@ -45,7 +47,7 @@ namespace LevelRoomCorridorPathImpl
 			AddStarts();
 			for (int32 Index = 0; Index < Steps.Num(); ++Index)
 			{
-				if (!Steps[Index].bByStairs && FindDoorFace(Steps[Index].Cell) != INDEX_NONE)
+				if (CanEndRun(Steps[Index]) && FindDoorFace(Steps[Index].Cell) != INDEX_NONE)
 				{
 					return Collect(Index);
 				}
@@ -69,6 +71,12 @@ namespace LevelRoomCorridorPathImpl
 		}
 
 	private:
+		/** A corridor may end here: it is long enough, and a cell with stairs has nothing else. */
+		bool CanEndRun(const FStep& Step) const
+		{
+			return !Step.bByStairs && Step.Run >= Request.Length.Min;
+		}
+
 		void AddStarts()
 		{
 			TArray<FLevelCell> Cells;
@@ -99,11 +107,11 @@ namespace LevelRoomCorridorPathImpl
 				// Off the stairs only straight on.
 				if (!Step.bByStairs || Face == Step.Face)
 				{
-					Add({LevelCells::GetNeighbor(Step.Cell, LevelCells::FromIndex(Face)), Face, false, Index});
+					Add({LevelCells::GetNeighbor(Step.Cell, LevelCells::FromIndex(Face)), Face, false, Index, {}, FMath::Min(Step.Run + 1, Request.Length.Min + 1)});
 				}
 			}
 			// Stairs take a cell of the same corridor before them, and no stairs right before them.
-			if (Step.Before != INDEX_NONE && !Step.bByStairs)
+			if (Step.Run > 1 && CanEndRun(Step))
 			{
 				Add({LevelCells::GetNeighbor(Step.Cell, ELevelCellDir::Up), Step.Face, true, Index});
 				Add({LevelCells::GetNeighbor(Step.Cell, ELevelCellDir::Down), Step.Face, true, Index});
@@ -112,7 +120,7 @@ namespace LevelRoomCorridorPathImpl
 
 		void Add(const FStep& Step)
 		{
-			const TPair<FLevelCell, FIntVector4> Key(Step.Cell, Step.GetKind());
+			const TPair<FLevelCell, FIntVector> Key(Step.Cell, Step.GetKind());
 			if (Layout.IsFree(Step.Cell) && !Seen.Contains(Key) && !TouchesItself(Step))
 			{
 				Seen.Add(Key);
@@ -150,36 +158,41 @@ namespace LevelRoomCorridorPathImpl
 		const LevelRooms::FLevelCorridorPathRequest& Request;
 		FRandomStream& Random;
 		TArray<FStep> Steps;
-		TSet<TPair<FLevelCell, FIntVector4>> Seen;
+		TSet<TPair<FLevelCell, FIntVector>> Seen;
 	};
 
-	/** A new corridor starts at step Index: after stairs always, else once the last one is long enough - never at a stair cell. */
-	bool StartsCorridor(const TArray<FStep>& Way, const int32 Index, const int32 Length, const int32 MaxLength)
+	/** The steps new corridors start at: stairs part them, and a run longer than a corridor is cut into even ones. */
+	TArray<int32> FindStarts(const TArray<FStep>& Way, const int32 MaxLength)
 	{
-		if (Index == 0 || Way[Index].bByStairs)
+		TArray<int32> Starts;
+		for (int32 Begin = 0; Begin < Way.Num();)
 		{
-			return true;
+			int32 End = Begin + 1;
+			while (End < Way.Num() && !Way[End].bByStairs)
+			{
+				++End;
+			}
+			const int32 Count = FMath::DivideAndRoundUp(End - Begin, FMath::Max(1, MaxLength));
+			for (int32 Piece = 0; Piece < Count; ++Piece)
+			{
+				Starts.Add(Begin + (End - Begin) * Piece / Count);
+			}
+			Begin = End;
 		}
-		const bool bStairsNext = Way.IsValidIndex(Index + 1) && Way[Index + 1].bByStairs;
-		return Length >= MaxLength && !Way[Index - 1].bByStairs && !bStairsNext;
+		return Starts;
 	}
 
 	/** Builds the corridors of Way and the doors between them; false if a door is not allowed. */
 	bool Build(FLevelRoomLayout& Layout, const TArray<FStep>& Way, const LevelRooms::FLevelCorridorPathRequest& Request)
 	{
-		TArray<TArray<FLevelCell>> Corridors;
-		TArray<int32> Starts;
-		for (int32 Index = 0; Index < Way.Num(); ++Index)
+		const TArray<int32> Starts = FindStarts(Way, Request.Length.Max);
+		for (int32 Piece = 0; Piece < Starts.Num(); ++Piece)
 		{
-			if (StartsCorridor(Way, Index, Corridors.IsEmpty() ? 0 : Corridors.Last().Num(), Request.MaxLength))
+			TArray<FLevelCell> Cells;
+			for (int32 Index = Starts[Piece]; Index < (Starts.IsValidIndex(Piece + 1) ? Starts[Piece + 1] : Way.Num()); ++Index)
 			{
-				Corridors.AddDefaulted();
-				Starts.Add(Index);
+				Cells.Add(Way[Index].Cell);
 			}
-			Corridors.Last().Add(Way[Index].Cell);
-		}
-		for (const TArray<FLevelCell>& Cells : Corridors)
-		{
 			Layout.AddBlock(ELevelRoomKind::Corridor, Cells, Request.Zone);
 		}
 		for (const int32 Index : Starts)

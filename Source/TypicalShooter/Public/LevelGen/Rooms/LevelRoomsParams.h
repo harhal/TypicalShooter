@@ -193,6 +193,11 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 1, ClampMax = 3))
 	int32 LayerCount = 1;
 
+	/** How far past that edge a part may stand when it finds no room inside (ArenaCores R15), cells. The entrance and the boss
+	    arena never do. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0))
+	int32 Overflow = 0;
+
 	/** Face of the entrance shaft its door is on (LevelGenerationRules A4): set by the builder to the previous exit door's
 	    face, so the player keeps looking the same way; INDEX_NONE = any. */
 	UPROPERTY(BlueprintReadOnly, Category = "Shape")

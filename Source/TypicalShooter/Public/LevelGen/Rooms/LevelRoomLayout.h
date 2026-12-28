@@ -79,6 +79,16 @@ struct FLevelRamp
 	ELevelCellDir Uphill = ELevelCellDir::Right;
 };
 
+/** The core whose shape a block has (ArenaCores R1): where the plan put it. */
+struct FLevelBlockCore
+{
+	/** Its entry in the Core role of the style's tile set; INDEX_NONE: the block was grown. */
+	int32 Entry = INDEX_NONE;
+	FLevelCell Anchor;
+	/** Clockwise 60 degree steps. */
+	int32 Steps = 0;
+};
+
 struct TYPICALSHOOTER_API FLevelBlock
 {
 	ELevelRoomKind Kind = ELevelRoomKind::Corridor;
@@ -93,6 +103,7 @@ struct TYPICALSHOOTER_API FLevelBlock
 	TArray<FLevelRamp> Ramps;
 	/** Its cells nobody walks through, known from its core's template (ArenaCores R4): no doors on them. */
 	TArray<FLevelCell> Blocking;
+	FLevelBlockCore Core;
 	/** An arena's entry in FLevelRoomsParams::BigArenaStyles / SmallArenaStyles (= the biome's list); INDEX_NONE: none. */
 	int32 StyleEntry = INDEX_NONE;
 	/** The height its style asks for (BiomeSettings R10a); it may not have fitted. */

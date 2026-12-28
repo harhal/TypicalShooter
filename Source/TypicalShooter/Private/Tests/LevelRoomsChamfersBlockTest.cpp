@@ -32,10 +32,15 @@ namespace LevelRoomsChamfersBlockTest
 			{
 				continue;
 			}
-			const int32 Count = Pieces.FilterByPredicate([&Piece](const FLevelRoomPiece& Other)
+			// Both are the long chords: a cell with another pair of chamfers is not a straight strip.
+			const TArray<FLevelRoomPiece> OfCell = Pieces.FilterByPredicate([&Piece](const FLevelRoomPiece& Other)
 			{
 				return Other.Kind == ELevelRoomPieceKind::Chamfer && Other.Cell == Piece.Cell;
-			}).Num();
+			});
+			const int32 Count = OfCell.FilterByPredicate([](const FLevelRoomPiece& Other)
+			{
+				return FMath::IsNearlyEqual((Other.Chamfer.End - Other.Chamfer.Start).Size(), UE_SQRT_3, 1e-3);
+			}).Num() == OfCell.Num() ? OfCell.Num() : 0;
 			const FVector2D Along = Piece.Chamfer.End - Piece.Chamfer.Start;
 			if (Count == 2 && FMath::IsNearlyEqual(Along.Size(), UE_SQRT_3, 1e-3))
 			{
