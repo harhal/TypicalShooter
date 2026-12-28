@@ -1,5 +1,5 @@
-// Roots of the tags items are described with (ItemUpgrades R5, R9). The roles, properties and traits themselves are added in
-// Config/DefaultGameplayTags.ini, without code.
+// Roots of the tags items are described with (ItemUpgrades R5, R9), and the properties the game's rules read. All other roles,
+// properties and traits are added in Config/DefaultGameplayTags.ini, without code.
 
 #pragma once
 
@@ -10,4 +10,7 @@ namespace ItemBuildTags
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Role);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Property);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Trait);
+
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Property_MaxHeat);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Property_Cooling);
 }
