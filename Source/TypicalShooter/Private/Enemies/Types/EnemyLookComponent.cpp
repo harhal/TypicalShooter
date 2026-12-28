@@ -67,6 +67,13 @@ UStaticMeshComponent* UEnemyLookComponent::BuildPart(const FEnemyLookPart& Part)
 		Mesh->SetupAttachment(Body, Part.Bone);
 		Mesh->SetRelativeTransform(OnCapsule.GetRelativeTransform(BoneOnCapsule));
 	}
+	else if (USceneComponent* Parent = Part.Parent.IsNone() ? nullptr : FindObjectFast<USceneComponent>(GetOwner(), Part.Parent))
+	{
+		Mesh->SetupAttachment(Parent);
+		// Where the class puts it: the part may have moved already (a client that joined later).
+		const USceneComponent* Placed = Cast<USceneComponent>(Parent->GetArchetype());
+		Mesh->SetRelativeTransform(OnCapsule.GetRelativeTransform(Placed->GetRelativeTransform()));
+	}
 	else
 	{
 		Mesh->SetRelativeTransform(OnCapsule);

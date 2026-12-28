@@ -16,8 +16,44 @@ class TYPICALSHOOTER_API AEnemyCentaur : public AEnemyCharacter
 public:
 	AEnemyCentaur(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
+	/** How far the bucket goes down when it is lowered, from where the blueprint puts it. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Centaur")
+	FVector BucketLoweredOffset = FVector::ZeroVector;
+
+	/** The bucket in its hands: a shield, raised it covers the body and hides the tanks from the front (R5, R5a). */
+	UFUNCTION(BlueprintPure, Category = "Centaur")
+	class UEnemyBodyPartComponent* GetBucket() const { return Bucket; }
+
+	UFUNCTION(BlueprintPure, Category = "Centaur")
+	bool IsBucketRaised() const { return bBucketRaised; }
+
+	/** Server: raise or lower the bucket (R6). Returns whether it moved; the dead do not move it. */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Centaur")
+	bool SetBucketRaised(bool bRaised);
+
+	/** Every machine: the bucket went up or down. bInstant: it was so before the centaur appeared here. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
+	void OnBucketMoved(bool bRaised, bool bInstant);
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 #if WITH_EDITOR
-	/** Damage does not stagger it, it does not retreat or hide. */
+	/** Damage does not stagger it, it does not retreat or hide, its bucket goes down. */
 	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
 #endif
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	UFUNCTION()
+	void OnRep_BucketRaised();
+
+	void PlaceBucket() const;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Centaur", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UEnemyBodyPartComponent> Bucket;
+
+	UPROPERTY(ReplicatedUsing = OnRep_BucketRaised)
+	bool bBucketRaised = true;
 };
