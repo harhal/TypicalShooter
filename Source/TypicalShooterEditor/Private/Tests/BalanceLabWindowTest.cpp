@@ -13,6 +13,7 @@
 #include "ImageUtils.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "BalanceLabGrenadeFixture.h"
 #include "Tests/ShootingTestFixture.h"
 #include "Widgets/Docking/SDockTab.h"
 #include "Widgets/Input/SSlider.h"
@@ -113,6 +114,8 @@ bool FBalanceLabWindowSwitchesTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabWindowTest;
 	FBalanceLabModel Model;
+	Model.GetPreset().Items = { BalanceLabTest::GrenadeReceiver() };
+	Model.Recalculate();
 	const float Both = GetTotalDamage(Model.GetCurrent());
 	Model.SetUseGrenade(false);
 	const float WithoutGrenade = GetTotalDamage(Model.GetCurrent());

@@ -1,9 +1,11 @@
 #include "ItemAbilities/ItemAttackStats.h"
 
+#include "ItemAbilities/ItemExplosion.h"
 #include "ItemBuild/ItemBuildSolver.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/ShootingSettings.h"
+#include "Shooting/ShootingTags.h"
 
 namespace ItemAttackStats
 {
@@ -22,5 +24,15 @@ namespace ItemAttackStats
 			const float* Value = Property ? Values.Properties.Find(*Property) : nullptr;
 			return Value ? *Value : bLoss ? 0.f : UAttackAttributeSet::GetDefaultValue(Attribute);
 		});
+	}
+
+	FShotExplosion ResolveExplosion(const FItemBuildValues& Values, const TInstancedStruct<FExplosionBehavior>& Own)
+	{
+		const FItemExplosion* Replacement = Values.FindReplacement<FItemExplosion>();
+		FShotExplosion Explosion;
+		Explosion.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Values.Get(ItemBuildTags::Item_Property_ExplosionDamage));
+		Explosion.Radius = Values.Get(ItemBuildTags::Item_Property_ExplosionRadius);
+		Explosion.Behavior = Replacement && Replacement->Behavior.IsValid() ? Replacement->Behavior : Own;
+		return Explosion;
 	}
 }

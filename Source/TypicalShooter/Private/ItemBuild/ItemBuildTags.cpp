@@ -13,5 +13,8 @@ namespace ItemBuildTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_HeatPerShot, "Item.Property.HeatPerShot", "Heat a shot adds to the weapon");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_CritChance, "Item.Property.CritChance", "Chance of a projectile to crit, percent");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_CritDamage, "Item.Property.CritDamage", "Percent a crit adds to the base crit multiplier");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_ExplosionDamage, "Item.Property.ExplosionDamage", "Damage in the centre of the explosion of a shot");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_ExplosionRadius, "Item.Property.ExplosionRadius", "Radius of the explosion of a shot; without it shots do not explode");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_FuseTime, "Item.Property.FuseTime", "Time from the shot to the explosion of a grenade");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Trait_Piercing, "Item.Trait.Piercing", "Shots go through targets");
 }

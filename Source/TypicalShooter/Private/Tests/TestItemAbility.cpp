@@ -10,4 +10,7 @@ namespace TestItemTags
 UTestItemAttackAbility::UTestItemAttackAbility()
 {
 	ProjectileClass = ATestShotProjectile::StaticClass();
+	FRadialDamageExplosion Even;
+	Even.EdgeDamageShare = 1.f;
+	Explosion = TInstancedStruct<FExplosionBehavior>::Make<FRadialDamageExplosion>(Even);
 }

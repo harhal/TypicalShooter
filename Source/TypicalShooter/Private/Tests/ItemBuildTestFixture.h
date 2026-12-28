@@ -80,14 +80,20 @@ namespace ItemBuildFixture
 			return Added;
 		}
 
-		/** A contribution that replaces the base's projectile, in every role the item has by now. */
+		/** A contribution that replaces a behaviour of the base, in every role the item has by now. */
+		template <typename TBehavior>
+		void GiveBehavior(const TBehavior& Behavior)
+		{
+			FItemUpgradeContribution& Added = Build.Contributions.AddDefaulted_GetRef();
+			Added.Roles = Build.Roles;
+			Added.Replacements.Add(TInstancedStruct<FItemBehavior>::Make<TBehavior>(Behavior));
+		}
+
 		void GiveProjectile(const TSubclassOf<AShotProjectile> ProjectileClass)
 		{
 			FItemProjectile Projectile;
 			Projectile.ProjectileClass = ProjectileClass;
-			FItemUpgradeContribution& Added = Build.Contributions.AddDefaulted_GetRef();
-			Added.Roles = Build.Roles;
-			Added.Replacements.Add(TInstancedStruct<FItemBehavior>::Make<FItemProjectile>(Projectile));
+			GiveBehavior(Projectile);
 		}
 
 		FItemBuildPlacement At(const int32 Q, const int32 R, const int32 Rotation = 0) const

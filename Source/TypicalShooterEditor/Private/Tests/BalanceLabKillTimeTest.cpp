@@ -189,8 +189,7 @@ bool FBalanceLabKillTimeGrenadesTest::RunTest(const FString& Parameters)
 		int32 Thrown = 0;
 		while (Enemy->GetHealth()->GetHealth() > 0.f && Thrown < 100)
 		{
-			FGrenadeExplosionContext Context{ F.World, Enemy->GetActorLocation(), Snapshot };
-			Snapshot.Explosion.Get().Explode(Context);
+			Snapshot.GetExplosion().Explode(*F.World, Enemy->GetActorLocation());
 			++Thrown;
 		}
 		TestEqual(*FString::Printf(TEXT("Grenades with +%.0f%% damage"), Bonus), BalanceKill::GetGrenades(Grenade, Bonuses, Predicted).Get(0), Thrown);

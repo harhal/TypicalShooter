@@ -1,5 +1,5 @@
-// End-to-end shooting check in Play In Editor: the player fires the starting pistol (ItemUpgrades R2a) at a target dummy, throws a grenade, raises
-// the shield, with real key events (UGameViewportClient::InputKey), and can't fire with the inventory open.
+// End-to-end shooting check in Play In Editor: the player fires the starting pistol (ItemUpgrades R2a) at a target dummy, takes the grenade launcher,
+// raises the shield, with real key events (UGameViewportClient::InputKey), and can't fire with the inventory open.
 
 #include "Misc/AutomationTest.h"
 
@@ -15,9 +15,12 @@
 #include "InputKeyEventArgs.h"
 #include "Grenade/GrenadeProjectile.h"
 #include "InventoryComponent.h"
+#include "InventoryItem.h"
+#include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildComponent.h"
+#include "ItemBuild/ItemBuildFragment.h"
+#include "ItemBuild/ItemBuildTags.h"
 #include "PowerGrid/PowerSourceStatus.h"
-#include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "PowerGrid/ReceiverStatusDisplay.h"
 #include "Shield/ShieldComponent.h"
 #include "Shooting/AttackAttributeSet.h"
@@ -25,6 +28,7 @@
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/TargetDummy.h"
 #include "Tests/PIETestWorld.h"
+#include "Tests/StartingItemsTestContent.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "TypicalShooterPlayerController.h"
@@ -77,6 +81,22 @@ namespace ShootingFlowTest
 		{
 			const UActiveWeaponComponent* Weapons = PlayerPawn()->FindComponentByClass<UActiveWeaponComponent>();
 			return Weapons ? Weapons->GetActiveSlot() : INDEX_NONE;
+		}
+
+		/** The weapon of the starting set and what lies in the slot in hand change places; again, and all is as before. */
+		bool SwapStartingWeapon() const
+		{
+			UInventoryComponent& Inventory = *PlayerPawn()->FindComponentByClass<UInventoryComponent>();
+			for (const FStartingInventoryItem& Starting : StartingItemsTest::Get())
+			{
+				const FItemBuild_ItemFragment* Build = Starting.Manifest.GetFragmentOfType<FItemBuild_ItemFragment>();
+				UInventoryItem* Item = Inventory.GetItemAt(Starting.Location);
+				if (Item && Build && Build->HasRole(ItemBuildTags::Item_Role_Weapon))
+				{
+					return Inventory.TransferItem(Item, &Inventory, Inventory.GetSlotLayout()->Slots[WeaponSlot()].Location);
+				}
+			}
+			return false;
 		}
 
 		static void CountProjectiles(const TSharedRef<FState>& State)
@@ -181,23 +201,23 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 		TestTrue(FString::Printf(TEXT("Primary projectile hits the dummy (damage %.1f)"), State->Damage()), State->Damage() > 0.f);
 	}, 0.4f);
 
-	// 3. RMB throws the starting grenade (receiver abilities R5, R13) at the floor before the dummy; it explodes there
-	//    after its fuse. The view is lowered for the throw and levelled again afterwards.
+	// 3. The grenade launcher of the starting set (ItemUpgrades R4) put into the slot: its grenade falls on the floor before the
+	//    dummy and explodes there after its fuse. The view is lowered for the shot and levelled again afterwards.
+	Step([this, State]() { TestTrue(TEXT("The starting set has a grenade launcher"), State->SwapStartingWeapon()); }, 0.0f);
 	Save();
 	Step([State]() { State->Controller->SetControlRotation(State->Controller->GetControlRotation() + FRotator(-50.f, 0.f, 0.f)); }, 0.0f);
-	Tap(InputTestKeys::Keyboard(TEXT("IA_Grenade")));
+	Tap(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")));
 	Step([State]() { State->Controller->SetControlRotation(State->Controller->GetControlRotation() + FRotator(50.f, 0.f, 0.f)); }, 0.0f);
 	Step([this, State]()
 	{
-		TestEqual(TEXT("RMB throws one grenade"), State->Grenades, 1);
-		TestEqual(TEXT("... and fires no bullet"), State->Projectiles, State->SavedProjectiles);
-		const UReceiverCooldownsComponent* Cooldowns = State->PlayerPawn()->FindComponentByClass<UReceiverCooldownsComponent>();
-		TestTrue(TEXT("The grenade slot cools down (R16)"), Cooldowns && !Cooldowns->IsReady(EReceiverSlot::Grenade));
+		TestEqual(TEXT("LMB fires one grenade"), State->Grenades, 1);
+		TestEqual(TEXT("... and no bullet"), State->Projectiles - State->SavedProjectiles, 1);
 	}, 0.2f);
 	Step([this, State]()
 	{
 		TestTrue(FString::Printf(TEXT("The grenade explosion hurts the dummy (%.1f -> %.1f)"), State->SavedDamage, State->Damage()),
 			State->Damage() > State->SavedDamage);
+		State->SwapStartingWeapon(); // the shield has its source beside it again
 	}, 1.8f);
 
 	// 3a. Q raises the shield (R5, R17); the HUD counter shows it (R19).

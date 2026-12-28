@@ -1,15 +1,16 @@
 #include "Enemies/Types/EnemyExplosion.h"
 
-#include "Grenade/GrenadeTypes.h"
 #include "Shooting/ShootingTags.h"
+#include "Shooting/ShotExplosion.h"
 
 void EnemyExplosion::Explode(UWorld& World, const FVector& Center, const float Radius, const float Damage, AActor* Source, const float EdgeShare)
 {
-	FGrenadeSnapshot Snapshot;
-	Snapshot.Radius = Radius;
-	Snapshot.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Damage);
-	Snapshot.Damage.Instigator = Source;
+	FShotExplosion Explosion;
+	Explosion.Radius = Radius;
+	Explosion.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Damage);
+	Explosion.Damage.Instigator = Source;
 	FRadialDamageExplosion Radial;
 	Radial.EdgeDamageShare = EdgeShare;
-	Radial.Explode(FGrenadeExplosionContext{&World, Center, Snapshot, Source});
+	Explosion.Behavior = TInstancedStruct<FExplosionBehavior>::Make<FRadialDamageExplosion>(Radial);
+	Explosion.Explode(World, Center, nullptr, Source);
 }

@@ -3,6 +3,7 @@
 #include "AbilitySystemComponent.h"
 #include "Engine/World.h"
 #include "ItemAbilities/ItemAttackStats.h"
+#include "ItemAbilities/ItemCurse.h"
 #include "ItemAbilities/ItemProjectile.h"
 #include "ItemBuild/ItemBuildSolver.h"
 #include "ItemBuild/ItemBuildTags.h"
@@ -101,19 +102,31 @@ void UItemAttackAbility::OnBurstIntervalElapsed()
 	}
 }
 
-void UItemAttackAbility::FireShot()
+FShotVolley UItemAttackAbility::MakeVolley(const FItemBuildValues& Values) const
 {
-	const FItemBuildValues& Values = *GetBuildValues();
-	AActor& Shooter = *GetAvatarActorFromActorInfo();
-	const double Now = GetWorld()->GetTimeSeconds();
 	FShotVolley Volley;
 	Volley.Stats = ItemAttackStats::Resolve(Values);
 	Volley.Pattern = Pattern;
 	const FItemProjectile* Replacement = Values.FindReplacement<FItemProjectile>();
 	Volley.ProjectileClass = Replacement && Replacement->ProjectileClass ? Replacement->ProjectileClass : ProjectileClass;
+	Volley.Explosion = ItemAttackStats::ResolveExplosion(Values, Explosion);
+	Volley.FuseTime = Values.Get(ItemBuildTags::Item_Property_FuseTime);
+	if (const FItemCurse* Curse = Values.FindReplacement<FItemCurse>())
+	{
+		Volley.Curse = Curse->Curse;
+	}
 	Volley.CritChance = Values.Get(ItemBuildTags::Item_Property_CritChance);
 	Volley.CritDamage = Values.Get(ItemBuildTags::Item_Property_CritDamage);
+	return Volley;
+}
+
+void UItemAttackAbility::FireShot()
+{
+	const FItemBuildValues& Values = *GetBuildValues();
+	AActor& Shooter = *GetAvatarActorFromActorInfo();
+	const double Now = GetWorld()->GetTimeSeconds();
 	const float Heat = Values.Get(ItemBuildTags::Item_Property_HeatPerShot);
+	FShotVolley Volley = MakeVolley(Values);
 	// The shot uses the spread reached so far, then grows it and kicks the aim (receiver abilities R12).
 	const FAttackStats& Stats = Volley.Stats;
 	Volley.SpreadDegrees = Spread.Get(Now, Stats.SpreadRecovery);

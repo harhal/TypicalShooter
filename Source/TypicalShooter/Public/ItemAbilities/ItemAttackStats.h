@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Shooting/AttackTypes.h"
+#include "Shooting/ShotExplosion.h"
 
 struct FItemBuildValues;
 
@@ -13,4 +14,7 @@ namespace ItemAttackStats
 	/** A parameter whose property the item has not is the attack's default. Without the trait Piercing a shot stops in its first
 	 *  target; with it and no damage loss of its own it loses nothing. */
 	TYPICALSHOOTER_API FAttackStats Resolve(const FItemBuildValues& Values);
+
+	/** The explosion of a shot: the item's explosion damage (physical) and radius, the behaviour of an upgrade or else Own. */
+	TYPICALSHOOTER_API FShotExplosion ResolveExplosion(const FItemBuildValues& Values, const TInstancedStruct<FExplosionBehavior>& Own);
 }

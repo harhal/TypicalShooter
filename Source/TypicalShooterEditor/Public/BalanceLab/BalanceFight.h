@@ -44,6 +44,8 @@ private:
 	void ThrowSeries();
 	void Explode();
 	void HurtEnemy(int32 Id, float Amount);
+	/** Up to Count living enemies from Id on. */
+	void HurtGroup(int32 Id, int32 Count, float Amount);
 	/** First living enemy from Id on, INDEX_NONE if none. */
 	int32 FindAlive(int32 Id = 0) const;
 	float RollCrit() const;

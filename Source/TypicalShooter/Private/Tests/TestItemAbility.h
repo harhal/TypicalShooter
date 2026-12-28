@@ -36,7 +36,7 @@ class TYPICALSHOOTER_API UTestItemAttackAbility : public UItemAttackAbility
 	GENERATED_BODY()
 
 public:
-	UTestItemAttackAbility();
+	UTestItemAttackAbility(); // explosions without a falloff
 };
 
 UCLASS(NotBlueprintable, HideDropdown)

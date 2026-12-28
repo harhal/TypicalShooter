@@ -53,11 +53,15 @@ namespace BalanceItemWeaponPrivate
 	}
 }
 
-FBalanceWeapon BalanceItemWeapon::Make(const FItemBuildValues& Values, const int32 NumProjectiles)
+FBalanceWeapon BalanceItemWeapon::Make(const FItemBuildValues& Values, const UItemAttackAbility& Attack)
 {
 	FBalanceWeapon Weapon;
 	Weapon.Stats = ItemAttackStats::Resolve(Values);
-	Weapon.NumProjectiles = NumProjectiles;
+	if (const FShotExplosion Explosion = ItemAttackStats::ResolveExplosion(Values, Attack.Explosion); Explosion.CanExplode())
+	{
+		Weapon.ExplosionDamage = Explosion.Damage.GetTotal();
+	}
+	Weapon.NumProjectiles = Attack.Pattern.GetNumProjectiles();
 	// A burst per magazine without a pause for the reload: fires on for ever.
 	Weapon.MagazineSize = FMath::Max(Weapon.Stats.ShotsPerBurst, 1);
 	const float Limit = Values.Get(ItemBuildTags::Item_Property_MaxHeat);
@@ -109,5 +113,5 @@ TOptional<FBalanceWeapon> BalanceItemWeapon::Find(const TConstArrayView<FBalance
 	}
 	const UItemBuildSettings& Settings = *GetDefault<UItemBuildSettings>();
 	const TArray<FItemUpgradeNode> Nodes = ItemUpgradeTree::Build(Placements, Base, Settings.MaxUpgradeDepth);
-	return Make(ItemBuildSolver::Solve(Placements, Nodes, Settings)[0], Attack.GetDefaultObject()->Pattern.GetNumProjectiles());
+	return Make(ItemBuildSolver::Solve(Placements, Nodes, Settings)[0], *Attack.GetDefaultObject());
 }

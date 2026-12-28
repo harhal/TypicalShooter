@@ -1,5 +1,5 @@
-// End-to-end power grid check in Play In Editor: the starting set puts a working grenade and shield into their
-// slots, the player's inventory grid draws the power grid with slot marks; a
+// End-to-end power grid check in Play In Editor: the starting set puts a working shield into its
+// slot, the player's inventory grid draws the power grid with slot marks; a
 // level container shows its power grid items.
 
 #include "Misc/AutomationTest.h"
@@ -34,6 +34,17 @@
 
 namespace PowerGridFlowTest
 {
+	/** Items of the starting set that belong to the power grid. */
+	int32 StartingPowerItems()
+	{
+		int32 Count = 0;
+		for (const FStartingInventoryItem& Item : StartingItemsTest::Get())
+		{
+			Count += Item.Manifest.GetFragmentOfType<FPowerGrid_ItemFragment>() ? 1 : 0;
+		}
+		return Count;
+	}
+
 	/** The hand-made damage amplifier in Grid, nullptr if none. Containers may also hold rolled loot, and the test loot
 	 *  table rolls amplifiers too: those carry a loot origin and are skipped. */
 	UInventoryItem* FindAmplifier(const UPowerGridComponent* Grid)
@@ -131,12 +142,11 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		return false;
 	}));
 
-	// 1. The starting set: a working grenade and shield in their slots.
+	// 1. The starting set: a working shield in its slot.
 	Step([this, State]()
 	{
 		const UPowerGridComponent* Grid = State->Grid();
-		TestEqual(TEXT("Starting set: core, grenade, shield"), Grid->GetNodeItems().Num(), StartingItemsTest::Get().Num());
-		TestNotNull(TEXT("Grenade slot works"), Grid->GetActiveReceiver(EReceiverSlot::Grenade));
+		TestEqual(TEXT("Starting set: core, shield"), Grid->GetNodeItems().Num(), StartingPowerItems());
 		TestNotNull(TEXT("Shield slot works"), Grid->GetActiveReceiver(EReceiverSlot::Shield));
 	}, 0.5f);
 
@@ -147,9 +157,9 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		if (TestNotNull(TEXT("HUD has the player's inventory grid"), Widget))
 		{
 			const FPowerGridDisplay& Display = Widget->GetSlateGrid()->GetPowerGrid();
-			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), StartingItemsTest::Get().Num());
+			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), StartingPowerItems());
 			TestTrue(TEXT("Grid marks the receiver slots"), Display.bShowSlots);
-			TestEqual(TEXT("Grid draws the core's links to the receivers"), Display.Links.Num(), 2);
+			TestEqual(TEXT("Grid draws the core's link to the receiver"), Display.Links.Num(), 1);
 		}
 	}, 1.f);
 

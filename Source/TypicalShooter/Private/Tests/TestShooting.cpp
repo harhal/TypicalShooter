@@ -2,7 +2,7 @@
 
 #include "Components/CapsuleComponent.h"
 #include "Components/SphereComponent.h"
-#include "GameFramework/ProjectileMovementComponent.h"
+#include "Shooting/ShotProjectileMovementComponent.h"
 #include "Shooting/ShotCollision.h"
 
 namespace TestShootingPrivate

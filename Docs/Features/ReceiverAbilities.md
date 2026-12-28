@@ -190,11 +190,11 @@
   на сервере). Удалён неиспользуемый `UAttackAttributeSet::AddToStats`. У стартовых винтовки / дробовика отдачи пока
   нет (значения — в итерации 17, вместе с PIE-тестами стрельбы).
 - **Граната** (R13–R15, `Grenade/`): `FGrenadeParams` — база приёмника (`ThrowSpeed`, `FuseTime`, `Radius`, `Damage` по
-  типам, `Explosion` = `TInstancedStruct<FGrenadeExplosion>`, по умолчанию радиальный урон). `GrenadeStats::MakeSnapshot`
+  типам, `Explosion` = `TInstancedStruct<FExplosionBehavior>`, по умолчанию радиальный урон). `GrenadeStats::MakeSnapshot`
   (момент броска) → `FGrenadeSnapshot`: урон × «Урон гранат» × один бросок крита, радиус × «Радиус взрыва», таймер и
-  поведение. `AGrenadeProjectile::Throw(World, Location, Velocity, Snapshot, Thrower, Class)` — сфера и
-  `UProjectileMovementComponent` с отскоком и трением (числа — в `BP_GrenadeProjectile`), хранит снимок; по таймеру (сервер)
-  `Explode()` → поведение → `Destroy`. `FRadialDamageExplosion` (`EdgeDamageShare`, по умолчанию 0.25): цели —
+  поведение. `AGrenadeProjectile::Throw(World, Location, Velocity, Snapshot, Thrower, Class)` — граната приёмника; сама граната и
+  взрыв общие с оружием предметов ([ItemUpgrades](ItemUpgrades.md), «Взрыв», «Граната»), отскок и трение — в
+  `BP_GrenadeProjectile`. `FRadialDamageExplosion` (`EdgeDamageShare`): цели —
   актёры с `IShotDamageReceiver`, чья коллизия пересекает сферу; доля урона линейно от 1 в центре до
   `EdgeDamageShare` на радиусе (по расстоянию до центра актёра); Visibility-трасса от центра к актёру — стена
   блокирует урон.
@@ -202,7 +202,7 @@
   `FPowerReceiverParams::Grenade` (`FGrenadeParams`: + `Pattern`, `ThrowsPerSeries`, `ThrowInterval`, `Cooldown`).
   Нажатие: перезарядка слота стартует сразу на длину серии + `CharacterStats::Cooldown(Cooldown, «Перезарядка гранат»)`,
   затем серия бросков; бросок = граната на точку паттерна (свой снимок и крит у каждой) от дула + 40 см вдоль
-  направления со скоростью `ThrowSpeed` (+ скорость бросающего; мировая скорость, `bInitialVelocityInLocalSpace` выключен) и одно использование приёмника
+  направления со скоростью `ThrowSpeed` (+ скорость бросающего) и одно использование приёмника
   (`USourceAmmoComponent::ReportUseOf`, общий с оружием). `CanActivateAbility` — только когда слот готов.
   Перезарядки — `UReceiverCooldownsComponent` на персонаже (по слоту: `EndTime` по серверному времени, `Duration`;
   реплицируется), так что вынуть / вернуть приёмник её не сбрасывает. Ввод: `EAttackInputID::AlternateAttack` →
@@ -230,7 +230,7 @@
   по source object спека. `FKnockbackCurse` (`Speed` 900, `Lift` 250, `ShieldRadius` 400): персонажей —
   `LaunchCharacter`, тела с физикой — импульс; щит толкает пешки (кроме владельца) в радиусе от себя.
   `FStickyCurse` (оружие и граната, `IsSticky`): снаряд в `HandleShotHit` больше не пробивает, в `OnStopped` (сервер)
-  `StickTo` — крепится к задетому компоненту (KeepWorld), без коллизии и тика, живёт `StuckLifetime` (5 с); граната на
+  `AttachTo` — крепится к задетому компоненту (KeepWorld), без коллизии и тика, живёт `StuckLifetime` (5 с); граната на
   первом касании (`OnProjectileBounce`, сервер) останавливается, выключает движение и коллизию, крепится к задетому
   компоненту и взрывается по таймеру там, куда её унесло.
 - **Лут** (R1, R20, R23): `FLootReceiverParams` — `Type` (фиксирован), база оружия `BaseStats` (диапазоны), гранаты
@@ -316,4 +316,4 @@
 - [ ] Экран листа персонажа.
 
 ---
-_Сверено с кодом: 2026-12-04 (направление броска гранаты), 2026-12-23 (где лежат числа)_
+_Сверено с кодом: 2026-12-28 (граната и взрыв), 2026-12-23 (где лежат числа)_

@@ -53,8 +53,8 @@ namespace BalanceKillPrivate
 	TOptional<FKills> Simulate(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses, const FBalanceEnemy& Enemy,
 		const FBalanceShotHits& Hits)
 	{
-		const float BodyDamage = Weapon.Stats.Damage.GetTotal();
-		const float HeadDamage = BodyDamage * Enemy.HeadMultiplier;
+		const float BodyDamage = Weapon.GetHitDamage();
+		const float HeadDamage = Weapon.GetHitDamage(Enemy.HeadMultiplier);
 		const float ShotDamage = BodyDamage * Hits.Body + HeadDamage * Hits.Head;
 		if (ShotDamage <= 0.f)
 		{

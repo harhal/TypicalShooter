@@ -26,12 +26,15 @@ namespace ShotVolley
 		Params.MaxTravelDistance = Stats.FireEndDistance - Stats.FireStartDistance;
 		Params.DamageLossPerHit = Stats.DamageLoss;
 		Params.Curse = Volley.Curse; // R21, R22
+		Params.Explosion = Volley.Explosion;
+		Params.FuseTime = Volley.FuseTime;
 
 		for (const FVector& Direction : ShotMath::ProjectileDirections(AimDirection, Volley.Pattern, Stats.PatternScale))
 		{
 			FProjectileShotParams ProjectileParams = Params;
 			const float Crit = CharacterStats::RollCritMultiplier(Volley.CritChance, Volley.CritDamage, FMath::FRand());
 			ProjectileParams.Damage.Scale(Crit);
+			ProjectileParams.Explosion.Damage.Scale(Crit);
 			ProjectileParams.bCrit = Crit > 1.f;
 			AShotProjectile::SpawnShot(Shooter.GetWorld(), Volley.ProjectileClass,
 				ShotMath::SpawnTransform(Aim.Muzzle, Direction, Stats.FireStartDistance), ProjectileParams, &Shooter, Cast<APawn>(&Shooter));

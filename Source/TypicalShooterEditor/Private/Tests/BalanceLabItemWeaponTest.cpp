@@ -84,7 +84,7 @@ bool FBalanceLabItemWeaponHeatTest::RunTest(const FString& Parameters)
 	{
 		const FAbilityFixture F(MakeGun(Mode));
 		const TArray<float> Times = FireInGame(F, 4.f);
-		const FBalanceWeapon Weapon = BalanceItemWeapon::Make(*F.Builds->GetSlotBuild(F.WeaponSlot)->GetValues(), 1);
+		const FBalanceWeapon Weapon = BalanceItemWeapon::Make(*F.Builds->GetSlotBuild(F.WeaponSlot)->GetValues(), *GetDefault<UTestItemAttackAbility>());
 		if (!TestTrue(*FString::Printf(TEXT("%s: the weapon fired on after the first jam"), Mode.Name), Times.Num() > Weapon.MagazineSize))
 		{
 			continue;
@@ -95,6 +95,23 @@ bool FBalanceLabItemWeaponHeatTest::RunTest(const FString& Parameters)
 			TestEqual(*FString::Printf(TEXT("%s: time of shot %d"), Mode.Name, Shot + 1), Clock.Fire(), Times[Shot], 0.03f);
 		}
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabItemWeaponExplosionTest, "TypicalShooter.BalanceLab.ItemWeapon.Explosion", ItemBuildFixture::Flags)
+bool FBalanceLabItemWeaponExplosionTest::RunTest(const FString& Parameters)
+{
+	using namespace BalanceLabItemWeaponTest;
+	FItem Gun = MakeGun(FMode());
+	Gun.Own(TEXT("ExplosionDamage"), 20.f);
+	const auto HitDamage = [&Gun](const float HeadMultiplier)
+	{
+		return BalanceItemWeapon::Make(SolveFrom({ Gun.At(0, 0) })[0], *GetDefault<UTestItemAttackAbility>()).GetHitDamage(HeadMultiplier);
+	};
+	TestEqual(TEXT("Without a radius nothing explodes"), HitDamage(1.f), 10.f);
+	Gun.Own(TEXT("ExplosionRadius"), 300.f);
+	TestEqual(TEXT("The explosion adds to the hit"), HitDamage(1.f), 30.f);
+	TestEqual(TEXT("... and the head multiplies only the hit"), HitDamage(2.f), 40.f);
 	return true;
 }
 

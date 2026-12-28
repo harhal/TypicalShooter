@@ -13,6 +13,7 @@
 #include "PowerGrid/ReceiverSlots.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/LootTestFixture.h"
+#include "BalanceLabGrenadeFixture.h"
 #include "Tests/StartingItemsTestContent.h"
 #include "TypicalShooterCharacter.h"
 #include "Tests/TestEnemies.h"
@@ -88,13 +89,13 @@ bool FBalanceLabPresetStartingItemsTest::RunTest(const FString& Parameters)
 	const TArray<FBalanceSetupItem> Items = Preset->MakeItems(1);
 	TestEqual(TEXT("Every starting item"), Items.Num(), Expected.Num());
 	const FBalanceSetupStats Stats = BalanceSetup::Resolve(Items);
-	TestTrue(TEXT("The starting set shoots, throws and shields"), Stats.Weapon.IsSet() && Stats.Grenade.IsSet() && Stats.Shield.IsSet());
+	TestTrue(TEXT("The starting set shoots and shields"), Stats.Weapon.IsSet() && Stats.Shield.IsSet());
 	TestTrue(TEXT("It has a usable preset"), Preset->FindProblems().Num() == 1); // no fight yet
 
-	Preset->Items = { FixedItem(ReceiverSlots::GetLocation(EReceiverSlot::Grenade)) };
+	Preset->Items = { BalanceLabTest::GrenadeReceiver() };
 	const TArray<FBalanceSetupItem> Replaced = Preset->MakeItems(1);
 	TestEqual(TEXT("An own item takes the place of the starting one"), Replaced.Num(), Expected.Num());
-	TestFalse(TEXT("... so there is no grenade"), BalanceSetup::Resolve(Replaced).Grenade.IsSet());
+	TestTrue(TEXT("... and works"), BalanceSetup::Resolve(Replaced).Grenade.IsSet());
 	return true;
 }
 

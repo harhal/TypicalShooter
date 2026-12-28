@@ -98,7 +98,7 @@ bool FCursesKnockbackGrenadeTest::RunTest(const FString& Parameters)
 	Grenade.Radius = 600.f;
 	Grenade.Explosion = FGrenadeParams().Explosion;
 	Grenade.Curse = Knockback();
-	Grenade.Explosion.Get().Explode({ F.World, FVector(0.f, 500.f, 100.f), Grenade, nullptr });
+	Grenade.GetExplosion().Explode(*F.World, FVector(0.f, 500.f, 100.f), Grenade.Curse.GetPtr<FReceiverCurse>());
 
 	TestTrue(TEXT("The explosion pushes everyone it hits away from the centre (R21)"),
 		SpeedAlong(F, Right, FVector::ForwardVector) > 300.f && SpeedAlong(F, Left, -FVector::ForwardVector) > 300.f);

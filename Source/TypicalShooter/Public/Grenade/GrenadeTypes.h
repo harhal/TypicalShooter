@@ -1,54 +1,15 @@
 // Grenade data (receiver abilities R13-R15): the receiver base (FGrenadeParams), what a thrown grenade remembers
-// (FGrenadeSnapshot) and explosion behaviors (instanced structs, like a shot pattern; v1: radial damage).
+// (FGrenadeSnapshot).
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Curses/ReceiverCurse.h"
 #include "Shooting/ShotDamage.h"
+#include "Shooting/ShotExplosion.h"
 #include "Shooting/ShotPattern.h"
 #include "StructUtils/InstancedStruct.h"
 #include "GrenadeTypes.generated.h"
-
-struct FGrenadeSnapshot;
-
-/** Where and with what a grenade explodes. */
-struct FGrenadeExplosionContext
-{
-	UWorld* World = nullptr;
-	FVector Center = FVector::ZeroVector;
-	const FGrenadeSnapshot& Snapshot;
-	/** The exploding grenade (ignored by traces); may be null. */
-	AActor* Grenade = nullptr;
-};
-
-/** Explosion behavior of a grenade receiver: what happens when the fuse ends (R15). */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FGrenadeExplosion
-{
-	GENERATED_BODY()
-
-	virtual ~FGrenadeExplosion() = default;
-
-	/** Server only. */
-	virtual void Explode(const FGrenadeExplosionContext& Context) const {}
-};
-
-/** Damage by type to every damage receiver within the radius, falling off towards the edge; walls (Visibility) stop it. */
-USTRUCT(BlueprintType, meta = (DisplayName = "Radial Damage"))
-struct TYPICALSHOOTER_API FRadialDamageExplosion : public FGrenadeExplosion
-{
-	GENERATED_BODY()
-
-	/** Share of the damage a target at the very edge of the radius takes; 1 = no falloff. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Explosion", meta = (ClampMin = 0, ClampMax = 1))
-	float EdgeDamageShare = 0.f;
-
-	virtual void Explode(const FGrenadeExplosionContext& Context) const override;
-
-	/** Damage share at Distance from the centre: 1 at the centre, EdgeDamageShare at Radius, 0 beyond. */
-	float GetShare(float Distance, float Radius) const;
-};
 
 /** Base parameters of a grenade receiver (R13-R15). */
 USTRUCT(BlueprintType)
@@ -74,7 +35,7 @@ struct TYPICALSHOOTER_API FGrenadeParams
 	FShotDamage Damage;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Grenade", meta = (ExcludeBaseStruct))
-	TInstancedStruct<FGrenadeExplosion> Explosion;
+	TInstancedStruct<FExplosionBehavior> Explosion;
 
 	/** One grenade per point of a throw, offsets in degrees around the aim (R13). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Throw")
@@ -112,9 +73,11 @@ struct TYPICALSHOOTER_API FGrenadeSnapshot
 	float FuseTime = 0.f;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Grenade")
-	TInstancedStruct<FGrenadeExplosion> Explosion;
+	TInstancedStruct<FExplosionBehavior> Explosion;
 
 	/** Curse of the grenade receiver (R14, R21, R22); empty = none. */
 	UPROPERTY(BlueprintReadOnly, Category = "Grenade")
 	TInstancedStruct<FReceiverCurse> Curse;
+
+	FShotExplosion GetExplosion() const { return { Damage, Radius, Explosion }; }
 };

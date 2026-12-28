@@ -48,7 +48,7 @@ namespace GrenadeTest
 		Result.FuseTime = Fuse;
 		FRadialDamageExplosion Radial;
 		Radial.EdgeDamageShare = 0.25f;
-		Result.Explosion = TInstancedStruct<FGrenadeExplosion>::Make<FRadialDamageExplosion>(Radial);
+		Result.Explosion = TInstancedStruct<FExplosionBehavior>::Make<FRadialDamageExplosion>(Radial);
 		return Result;
 	}
 }
@@ -65,7 +65,7 @@ bool FGrenadeRadialTest::RunTest(const FString& Parameters)
 	SpawnBox(F, FVector(-150.f, 0.f, 0.f), FVector(10.f, 300.f, 300.f));
 
 	const FGrenadeSnapshot Grenade = Snapshot(40.f, 500.f, 1.f);
-	Grenade.Explosion.Get().Explode({ F.World, FVector::ZeroVector, Grenade, nullptr });
+	Grenade.GetExplosion().Explode(*F.World, FVector::ZeroVector);
 
 	TestEqual(TEXT("Near the centre: almost full damage (R15)"), Lost(Near), 40.f * (1.f - 0.75f * 0.2f), 0.01f);
 	TestEqual(TEXT("Towards the edge the damage falls off to the edge share"), Lost(Edge), 40.f * (1.f - 0.75f * 0.8f), 0.01f);
@@ -121,7 +121,7 @@ bool FGrenadeProjectileTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("The grenade keeps the snapshot it was thrown with (R14)"), Grenade->GetSnapshot().Radius, 400.f);
+	TestEqual(TEXT("The grenade keeps the snapshot it was thrown with (R14)"), Grenade->GetShot().Explosion.Radius, 400.f);
 
 	bool bFalling = false, bBounced = false;
 	for (int32 Frame = 0; Frame < 48 && Grenade.IsValid(); ++Frame) // 0.8 s

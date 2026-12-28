@@ -147,7 +147,7 @@ float BalanceRandomizer::GetScore(const FBalanceSetupStats& Stats)
 	}
 	const float Crits = 1.f + CharacterStats::CritChance(Stats.Bonuses.Get(ECharacterStat::CritChance))
 		* (CharacterStats::CritMultiplier(Stats.Bonuses.Get(ECharacterStat::CritDamage)) - 1.f);
-	const float Damage = Weapon.Stats.Damage.GetTotal() * Weapon.NumProjectiles * Shots * Crits;
+	const float Damage = Weapon.GetHitDamage() * Weapon.NumProjectiles * Shots * Crits;
 	const float DamagePerSecond = Damage / FMath::Max(Clock.GetNextShotTime(), UBalanceLabSettings::Get().MinInterval);
 	const float Abilities = 1.f + UBalanceLabSettings::Get().AbilityWorth * ((Stats.Grenade.IsSet() ? 1 : 0) + (Stats.Shield.IsSet() ? 1 : 0));
 	return DamagePerSecond * Abilities / (1.f - CharacterStats::ArmorReduction(Stats.Bonuses.Get(ECharacterStat::Armor)));

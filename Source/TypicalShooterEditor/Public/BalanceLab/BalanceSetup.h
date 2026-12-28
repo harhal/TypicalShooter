@@ -26,12 +26,17 @@ struct FBalanceSetupItem
 struct FBalanceWeapon
 {
 	FAttackStats Stats;
+	/** Of one projectile, in the centre of its explosion (ItemUpgrades R4); the head does not multiply it. */
+	float ExplosionDamage = 0.f;
 	/** Projectiles of one shot: the points of the ability's pattern. */
 	int32 NumProjectiles = 1;
 	int32 MagazineSize = 1;
 	float ReloadTime = 0.f;
 	/** Feeding sources with charges: each pays one per magazine (power sources R8). */
 	int32 NumChargedSources = 0;
+
+	/** One projectile and its explosion, without a crit. */
+	float GetHitDamage(const float HeadMultiplier = 1.f) const { return Stats.Damage.GetTotal() * HeadMultiplier + ExplosionDamage; }
 };
 
 /** What a setup gives the player. A receiver that would not work without the item builds is unset. */

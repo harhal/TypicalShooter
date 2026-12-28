@@ -7,6 +7,7 @@
 #include "CoreMinimal.h"
 
 class UInventorySlotLayout;
+class UItemAttackAbility;
 struct FItemBuildValues;
 
 namespace BalanceItemWeapon
@@ -18,5 +19,5 @@ namespace BalanceItemWeapon
 	TOptional<FBalanceWeapon> Find(TConstArrayView<FBalanceSetupItem> Items);
 
 	/** The weapon with the numbers of its build, its trigger kept pressed from the first shot to the jam. */
-	TYPICALSHOOTEREDITOR_API FBalanceWeapon Make(const FItemBuildValues& Values, int32 NumProjectiles);
+	TYPICALSHOOTEREDITOR_API FBalanceWeapon Make(const FItemBuildValues& Values, const UItemAttackAbility& Attack);
 }

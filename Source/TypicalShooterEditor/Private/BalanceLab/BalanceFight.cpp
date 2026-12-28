@@ -149,17 +149,23 @@ void FBalanceFight::Shoot()
 	Weapon->Fire();
 	bWeaponWaits = Weapon->HasJustEmptied();
 	const int32 Target = FindAlive();
-	const float Base = Setup.Weapon->Stats.Damage.GetTotal();
 	float Dealt = 0.f;
+	float Blast = 0.f;
 	for (int32 Projectile = 0; Projectile < Setup.Weapon->NumProjectiles; ++Projectile)
 	{
 		if (Random.FRand() < Params.PlayerAccuracy)
 		{
 			const bool bHead = Random.FRand() < Params.HeadShare;
-			Dealt += Base * (bHead ? Enemies[Target].HeadMultiplier : 1.f) * RollCrit();
+			const float Crit = RollCrit();
+			Dealt += Setup.Weapon->GetHitDamage(bHead ? Enemies[Target].HeadMultiplier : 1.f) * Crit;
+			Blast += Setup.Weapon->ExplosionDamage * Crit;
 		}
 	}
 	HurtEnemy(Target, Dealt);
+	if (Blast > 0.f)
+	{
+		HurtGroup(Target + 1, Params.GrenadeTargets - 1, Blast);
+	}
 }
 
 void FBalanceFight::ThrowSeries()
@@ -182,11 +188,15 @@ void FBalanceFight::ThrowSeries()
 void FBalanceFight::Explode()
 {
 	ExplosionTimes.RemoveAt(0);
-	const float Dealt = GrenadeDamage * RollCrit();
-	int32 Target = FindAlive();
-	for (int32 Caught = 0; Caught < Params.GrenadeTargets && Target != INDEX_NONE; ++Caught)
+	HurtGroup(0, Params.GrenadeTargets, GrenadeDamage * RollCrit());
+}
+
+void FBalanceFight::HurtGroup(const int32 Id, const int32 Count, const float Amount)
+{
+	int32 Target = FindAlive(Id);
+	for (int32 Caught = 0; Caught < Count && Target != INDEX_NONE; ++Caught)
 	{
-		HurtEnemy(Target, Dealt);
+		HurtEnemy(Target, Amount);
 		Target = FindAlive(Target + 1);
 	}
 }

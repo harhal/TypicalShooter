@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "Curses/ReceiverCurse.h"
 #include "Shooting/AttackTypes.h"
+#include "Shooting/ShotExplosion.h"
 #include "Shooting/ShotPattern.h"
 #include "StructUtils/InstancedStruct.h"
 
@@ -17,6 +18,10 @@ struct FShotVolley
 	FShotPattern Pattern;
 	TSubclassOf<AShotProjectile> ProjectileClass;
 	TInstancedStruct<FReceiverCurse> Curse;
+	/** Of every projectile; its crit scales it too. */
+	FShotExplosion Explosion;
+	/** Of grenades, seconds. */
+	float FuseTime = 0.f;
 	/** Percent, like the character stats; every projectile rolls its own crit (receiver abilities R10). */
 	float CritChance = 0.f;
 	float CritDamage = 0.f;

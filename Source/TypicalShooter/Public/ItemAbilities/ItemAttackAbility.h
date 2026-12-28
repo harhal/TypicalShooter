@@ -5,11 +5,14 @@
 
 #include "ItemAbilities/ItemAbility.h"
 #include "Shooting/BurstSchedule.h"
+#include "Shooting/ShotExplosion.h"
 #include "Shooting/ShotPattern.h"
 #include "Shooting/WeaponSpread.h"
 #include "ItemAttackAbility.generated.h"
 
 class AShotProjectile;
+struct FItemBuildValues;
+struct FShotVolley;
 
 UCLASS()
 class TYPICALSHOOTER_API UItemAttackAbility : public UItemAbility
@@ -26,6 +29,10 @@ public:
 	/** An upgrade may replace it (FItemProjectile, R11). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
 	TSubclassOf<AShotProjectile> ProjectileClass;
+
+	/** How the shots explode if the item has an explosion radius. An upgrade may replace it (FItemExplosion, R11). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack", meta = (ExcludeBaseStruct))
+	TInstancedStruct<FExplosionBehavior> Explosion;
 
 	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const override;
@@ -45,6 +52,8 @@ private:
 	void FireNextShot();
 	void OnBurstIntervalElapsed();
 	void FireShot();
+	/** The next shot with the numbers and the replacements of the build, without the spread. */
+	FShotVolley MakeVolley(const FItemBuildValues& Values) const;
 	void Finish();
 	void SetTimer(float Delay, void (UItemAttackAbility::*Callback)());
 

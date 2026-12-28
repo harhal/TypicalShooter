@@ -164,7 +164,8 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
 - [`AShotProjectile`](../../Source/TypicalShooter/Public/Shooting/ShotProjectile.h) — снаряд (меш и радиус — в `BP_ShotProjectile`). Создаётся на сервере
   `AShotProjectile::SpawnShot(World, Class, Transform, FProjectileShotParams, Owner, Instigator)` и летит вдоль
   оси X трансформа. `FProjectileShotParams`: урон (`FShotDamage`), скорость, коэффициент гравитации, длина пути
-  `MaxTravelDistance` (абилка передаст «конец огня − начало огня»), потеря урона за попадание. Коллизия — сфера
+  `MaxTravelDistance` (абилка передаст «конец огня − начало огня»), потеря урона за попадание, взрыв
+  ([ItemUpgrades](ItemUpgrades.md), «Взрыв»). Коллизия — сфера
   с профилем `Projectile`, игнорирует другие снаряды, трассы `Visibility` / `Camera`, владельца и инстигатора.
   Пройденный путь считается в `Tick` (`TG_PostPhysics`); дошёл до предела — уничтожается.
 - Пробитие — [`UShotProjectileMovementComponent`](../../Source/TypicalShooter/Public/Shooting/ShotProjectileMovementComponent.h):
@@ -292,4 +293,4 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   (`Shooting.ClientFire`, `Shooting.MuzzleFlow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-24 (темп, зажатый огонь), 2026-12-23 (где лежат числа), 2026-12-05 (репликация `FShotDamage`, отпускание огня клиентом); открытые задачи — 2026-12-22_
+_Сверено с кодом: 2026-12-28 (взрыв), 2026-12-24 (темп, зажатый огонь), 2026-12-23 (где лежат числа), 2026-12-05 (репликация `FShotDamage`, отпускание огня клиентом); открытые задачи — 2026-12-22_

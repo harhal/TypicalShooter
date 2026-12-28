@@ -51,6 +51,10 @@ AShotProjectile* AShotProjectile::SpawnShot(UWorld* World, const TSubclassOf<ASh
 	{
 		Projectile->Params.Damage.Instigator = Instigator ? Instigator : Owner;
 	}
+	if (!Projectile->Params.Explosion.Damage.Instigator.IsValid())
+	{
+		Projectile->Params.Explosion.Damage.Instigator = Projectile->Params.Damage.Instigator;
+	}
 	Projectile->Flight = FVector2D(Params.Speed, Params.GravityScale);
 	Projectile->ApplyParams(); // before FinishSpawning: the movement component turns InitialSpeed into velocity there
 	Projectile->FinishSpawning(SpawnTransform);
@@ -83,6 +87,7 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 			const FVector Away = Shooter ? Hit.GetActor()->GetActorLocation() - Shooter->GetActorLocation() : GetVelocity();
 			Curse->OnProjectileHit({ Hit.GetActor(), Away.GetSafeNormal(), Params.Damage.Instigator.Get() });
 		}
+		ExplodeAt(Hit.Location);
 	}
 	Params.Damage.Scale(1.f - Params.DamageLossPerHit);
 	// A sticky shot stops in its first hit (R22).
@@ -150,19 +155,23 @@ void AShotProjectile::OnStopped(const FHitResult& Hit)
 {
 	if (HasAuthority() && ReceiverCurse::IsSticky(Params.Curse) && Hit.GetComponent())
 	{
-		StickTo(*Hit.GetComponent());
+		AttachTo(*Hit.GetComponent()); // stays in what it hit (R22)
+		SetLifeSpan(StuckLifetime);
 		return;
 	}
 	Expire();
 }
 
-void AShotProjectile::StickTo(USceneComponent& Parent)
+void AShotProjectile::AttachTo(USceneComponent& Parent)
 {
-	// Stays in what it hit and moves with it (R22).
 	SetActorTickEnabled(false);
 	Collision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	AttachToComponent(&Parent, FAttachmentTransformRules::KeepWorldTransform);
-	SetLifeSpan(StuckLifetime);
+}
+
+void AShotProjectile::ExplodeAt(const FVector& Center) const
+{
+	Params.Explosion.Explode(*GetWorld(), Center, Params.Curse.GetPtr<FReceiverCurse>(), this);
 }
 
 void AShotProjectile::OnRep_Flight()
