@@ -180,13 +180,16 @@
   `Config/DefaultGameplayTags.ini`.
 - **Описание свойств** (имя, формат, границы) — `UItemBuildSettings`, Project Settings → Game → Item Build. Новое свойство =
   тег + строка там; забытую строку ловит тест `ItemBuild.Properties.EveryTagIsDescribed`.
+- **Фрагменты** (`ItemBuildFragment.h`): `FItemBase_ItemFragment` — свои свойства, особенности, выходы (`FItemPort`: грань +
+  роль); `FItemUpgrade_ItemFragment` — роль и вклады (`FItemContribution`: условия, изменения свойств, особенности). У ракет
+  есть оба. Процент хранится долей: 0.25 = +25 %.
 
 ## План итераций
 Новая система строится рядом со старой, переключение — в итерации 13, удаление — в конце.
 
 **A. Ядро**
 - [x] 1. Теги ролей, свойств, особенностей; описание свойств (R5, R9) — тест: `TypicalShooter.ItemBuild.Properties.*`
-- [ ] 2. Фрагменты базы и апгрейда, поворот выходов (R5, R10, R11) — тест: `ItemBuild.Ports.*`
+- [x] 2. Фрагменты базы и апгрейда, поворот выходов (R5, R10, R11) — тест: `ItemBuild.Ports.*`
 - [ ] 3. Дерево апгрейдов: роль, общий апгрейд, цикл, глубина (R6–R8) — тест: `ItemBuild.Tree.*`
 - [ ] 4. Расчёт: вклады, наследование, условия, порядок (R10, R11, R14) — тест: `ItemBuild.Solver.GaussExample` и др.
 - [ ] 5. Приём вклада базой и её правила (R12, R13) — тест: `ItemBuild.Solver.BaseRules`
