@@ -1,5 +1,6 @@
 // The builds of an inventory's slots: which item works in each and what its upgrades make of it (ItemUpgrades R2a, R3, R15).
-// Counted again on every change of the inventory, on the server and on clients alike, from the replicated layout.
+// Counted again on every change of the inventory, on the server and on clients alike, from the replicated layout and the
+// replicated built-in items.
 
 #pragma once
 
@@ -45,6 +46,11 @@ class TYPICALSHOOTER_API UItemBuildComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	UItemBuildComponent();
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void ReadyForReplication() override;
+
 	/** Follows InInventory (null = none). Done automatically for the owner's first inventory. */
 	void SetInventory(UInventoryComponent* InInventory);
 	UInventoryComponent* GetInventory() const { return Inventory.Get(); }
@@ -64,7 +70,7 @@ protected:
 private:
 	void Recalculate();
 	void HandleLayoutChanged(UInventoryComponent* ChangedInventory, const FInventoryLayoutChange& Change) { Recalculate(); }
-	/** The slot's built-in item, made on the first call; null if the slot has none. */
+	/** The slot's built-in item, made by the server on the first call; null if the slot has none or a client has not got it yet. */
 	UInventoryItem* GetBuiltInItem(int32 Slot);
 
 	TWeakObjectPtr<UInventoryComponent> Inventory;
@@ -72,8 +78,11 @@ private:
 	FDelegateHandle CellsChangedHandle;
 
 	/** By slot. They live as long as the component, so that their state outlasts another weapon in the slot. */
-	UPROPERTY(Transient)
-	TMap<int32, TObjectPtr<UInventoryItem>> BuiltInItems;
+	UPROPERTY(Transient, ReplicatedUsing = OnRep_BuiltInItems)
+	TArray<TObjectPtr<UInventoryItem>> BuiltInItems;
+
+	UFUNCTION()
+	void OnRep_BuiltInItems() { Recalculate(); }
 
 	TArray<FItemSlotBuild> SlotBuilds;
 	FItemBuildsChangedDelegate BuildsChangedDelegate;

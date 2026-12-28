@@ -6,6 +6,7 @@
 #include "ItemBuild/ItemBuildFragment.h"
 #include "ItemBuild/ItemBuildSettings.h"
 #include "Items/ItemDefinition.h"
+#include "Net/UnrealNetwork.h"
 
 namespace ItemBuildComponentLocal
 {
@@ -52,6 +53,31 @@ namespace ItemBuildComponentLocal
 	}
 }
 
+UItemBuildComponent::UItemBuildComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false;
+	SetIsReplicatedByDefault(true);
+	bReplicateUsingRegisteredSubObjectList = true;
+}
+
+void UItemBuildComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ThisClass, BuiltInItems);
+}
+
+void UItemBuildComponent::ReadyForReplication()
+{
+	Super::ReadyForReplication();
+	for (UInventoryItem* Item : BuiltInItems)
+	{
+		if (Item)
+		{
+			AddReplicatedSubObject(Item);
+		}
+	}
+}
+
 void UItemBuildComponent::OnRegister()
 {
 	Super::OnRegister();
@@ -92,10 +118,19 @@ UInventoryItem* UItemBuildComponent::GetBuiltInItem(const int32 Slot)
 	{
 		return nullptr;
 	}
-	TObjectPtr<UInventoryItem>& Item = BuiltInItems.FindOrAdd(Slot);
+	if (!GetOwner()->HasAuthority())
+	{
+		return BuiltInItems.IsValidIndex(Slot) ? BuiltInItems[Slot] : nullptr;
+	}
+	BuiltInItems.SetNum(FMath::Max(BuiltInItems.Num(), Slot + 1));
+	TObjectPtr<UInventoryItem>& Item = BuiltInItems[Slot];
 	if (!Item)
 	{
 		Item = Definition->Manifest.ManifestItem(this);
+		if (IsReadyForReplication())
+		{
+			AddReplicatedSubObject(Item);
+		}
 	}
 	return Item;
 }

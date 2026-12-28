@@ -1,5 +1,6 @@
 #include "ItemAbilities/ItemAttackAbility.h"
 
+#include "AbilitySystemComponent.h"
 #include "Engine/World.h"
 #include "ItemAbilities/ItemAttackStats.h"
 #include "ItemAbilities/ItemProjectile.h"
@@ -25,7 +26,11 @@ bool UItemAttackAbility::CanFire() const
 bool UItemAttackAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
 {
-	return CanFire() && Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
+	// A client asks the class default object before it sends the press; the one that knows its item is the instance.
+	const UAbilitySystemComponent* Asc = ActorInfo ? ActorInfo->AbilitySystemComponent.Get() : nullptr;
+	const FGameplayAbilitySpec* Spec = Asc ? Asc->FindAbilitySpecFromHandle(Handle) : nullptr;
+	const UItemAttackAbility* Instance = Spec ? Cast<UItemAttackAbility>(Spec->GetPrimaryInstance()) : nullptr;
+	return Instance && Instance->CanFire() && Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
 }
 
 void UItemAttackAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,

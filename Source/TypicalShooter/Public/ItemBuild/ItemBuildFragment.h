@@ -11,6 +11,8 @@
 #include "StructUtils/InstancedStruct.h"
 #include "ItemBuildFragment.generated.h"
 
+class UGameplayAbility;
+
 /** An item's own number: never leaves the item (R10). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FItemOwnProperty
@@ -168,6 +170,10 @@ struct TYPICALSHOOTER_API FItemBuild_ItemFragment : public FItemFragment
 	/** The slots the item works in and the ports it fits: any of them (R1, R6). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Role"))
 	FGameplayTagContainer Roles;
+
+	/** What the item does in its slot, a UItemAbility; null for an item that only upgrades. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
+	TSubclassOf<UGameplayAbility> Ability;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Property"))
 	TArray<FItemOwnProperty> Properties;
