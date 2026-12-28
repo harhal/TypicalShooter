@@ -22,6 +22,7 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 | `TypicalShooter.Enemies.Waves 0` | волны врагов не начинаются |
 | `TypicalShooter.Enemies.Debug.Coordination 1` | рисует роли, жетоны, точки, секторы |
 | `TypicalShooter.GameLoop.PlayersMortal 0` | игроки бессмертны в забеге |
+| `TypicalShooter.Inventory.CloseAreas` | закрывает открытые области инвентаря: в сохранении и в текущем забеге (не в Shipping) |
 | `TypicalShooter.BalanceLab` | открывает лабораторию баланса (редактор) |
 
 ## Настройки проекта

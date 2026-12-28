@@ -78,4 +78,32 @@ bool FGameLoopMetaProgressStoryTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopMetaProgressAreasTest, "TypicalShooter.GameLoop.MetaProgress.InventoryAreas",
+	GameLoopMetaProgressTest::Flags)
+bool FGameLoopMetaProgressAreasTest::RunTest(const FString& Parameters)
+{
+	using namespace GameLoopMetaProgressTest;
+	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
+	UMetaProgressSubsystem* Writer = MakeLoaded();
+	TestTrue(TEXT("Nothing is opened yet"), Writer->GetInventoryAreas().IsEmpty());
+	int32 Broadcasts = 0;
+	Writer->GetChangedDelegate().AddLambda([&Broadcasts] { ++Broadcasts; });
+	Writer->AddInventoryArea(4);
+	Writer->AddInventoryArea(1);
+	Writer->AddInventoryArea(4);
+	Writer->AddInventoryArea(INDEX_NONE);
+	TestEqual(TEXT("An area opens once"), Broadcasts, 2);
+	TestTrue(TEXT("A new load reads them, in any order of opening"), MakeLoaded()->GetInventoryAreas() == TArray<int32>({ 4, 1 }));
+
+	Writer->AddMetaCurrency(3);
+	Writer->ClearInventoryAreas();
+	Writer->ClearInventoryAreas();
+	TestEqual(TEXT("They close once"), Broadcasts, 4);
+	const UMetaProgressSubsystem* Reader = MakeLoaded();
+	TestTrue(TEXT("Closed in the save too"), Reader->GetInventoryAreas().IsEmpty());
+	TestEqual(TEXT("... and nothing else is lost"), Reader->GetMetaCurrency(), 3);
+	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
+	return true;
+}
+
 #endif

@@ -29,13 +29,9 @@ int32 UMetaProgressSubsystem::GetMetaCurrency() const
 
 void UMetaProgressSubsystem::AddMetaCurrency(const int32 Amount)
 {
-	if (!Progress)
-	{
-		Progress = NewObject<UMetaProgressSaveGame>(this);
-	}
-	Progress->MetaCurrency = FMath::Max(0, Progress->MetaCurrency + Amount);
-	Save();
-	ChangedDelegate.Broadcast();
+	UMetaProgressSaveGame& Changed = Edit();
+	Changed.MetaCurrency = FMath::Max(0, Changed.MetaCurrency + Amount);
+	Commit();
 }
 
 FGameplayTagContainer UMetaProgressSubsystem::GetStoryEvents() const
@@ -49,13 +45,32 @@ void UMetaProgressSubsystem::AddStoryEvent(const FGameplayTag Event)
 	{
 		return;
 	}
-	if (!Progress)
+	Edit().StoryEvents.AddTag(Event);
+	Commit();
+}
+
+TArray<int32> UMetaProgressSubsystem::GetInventoryAreas() const
+{
+	return Progress ? Progress->InventoryAreas : TArray<int32>();
+}
+
+void UMetaProgressSubsystem::AddInventoryArea(const int32 Area)
+{
+	if (Area < 0 || GetInventoryAreas().Contains(Area))
 	{
-		Progress = NewObject<UMetaProgressSaveGame>(this);
+		return;
 	}
-	Progress->StoryEvents.AddTag(Event);
-	Save();
-	ChangedDelegate.Broadcast();
+	Edit().InventoryAreas.Add(Area);
+	Commit();
+}
+
+void UMetaProgressSubsystem::ClearInventoryAreas()
+{
+	if (!GetInventoryAreas().IsEmpty())
+	{
+		Edit().InventoryAreas.Reset();
+		Commit();
+	}
 }
 
 UMetaProgressSubsystem* UMetaProgressSubsystem::Get(const UObject* WorldContext)
@@ -65,7 +80,17 @@ UMetaProgressSubsystem* UMetaProgressSubsystem::Get(const UObject* WorldContext)
 	return GameInstance ? GameInstance->GetSubsystem<UMetaProgressSubsystem>() : nullptr;
 }
 
-void UMetaProgressSubsystem::Save() const
+UMetaProgressSaveGame& UMetaProgressSubsystem::Edit()
+{
+	if (!Progress)
+	{
+		Progress = NewObject<UMetaProgressSaveGame>(this);
+	}
+	return *Progress;
+}
+
+void UMetaProgressSubsystem::Commit()
 {
 	UGameplayStatics::SaveGameToSlot(Progress, SlotName, 0);
+	ChangedDelegate.Broadcast();
 }

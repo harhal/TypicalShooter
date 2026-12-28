@@ -34,6 +34,7 @@ class UInteractionComponent;
 class UInventoryComponent;
 class UItemBuildComponent;
 class UActiveWeaponComponent;
+class UInventoryAreasComponent;
 class UWeaponAbilityComponent;
 class UWeaponHeatComponent;
 class UWeaponSwitchInputComponent;
@@ -97,6 +98,10 @@ protected:
 	/** The player's own items. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UInventoryComponent> InventoryComponent;
+
+	/** Areas of the inventory the player has opened for good (ItemUpgrades R27). */
+	UPROPERTY(VisibleAnywhere, Category ="Inventory")
+	TObjectPtr<UInventoryAreasComponent> InventoryAreas;
 
 	/** What works in the inventory's slots (ItemUpgrades R3). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))

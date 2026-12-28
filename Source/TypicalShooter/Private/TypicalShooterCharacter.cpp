@@ -14,6 +14,7 @@
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildComponent.h"
 #include "ItemBuild/ItemBuildSettings.h"
+#include "Meta/InventoryAreasComponent.h"
 #include "Movement/JumpGameplayAbility.h"
 #include "Movement/MovementAttributeSet.h"
 #include "Movement/CameraStateEffectsComponent.h"
@@ -103,6 +104,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	InteractionComponent = CreateDefaultSubobject<UInteractionComponent>(TEXT("Interaction Component"));
 
 	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("Inventory Component"));
+	InventoryAreas = CreateDefaultSubobject<UInventoryAreasComponent>(TEXT("Inventory Areas"));
 	ItemBuilds = CreateDefaultSubobject<UItemBuildComponent>(TEXT("Item Builds"));
 	WeaponHeat = CreateDefaultSubobject<UWeaponHeatComponent>(TEXT("Weapon Heat"));
 	ActiveWeapon = CreateDefaultSubobject<UActiveWeaponComponent>(TEXT("Active Weapon"));
@@ -216,6 +218,7 @@ void ATypicalShooterCharacter::OpenInventorySlots()
 		return;
 	}
 	InventoryComponent->SetSlots(Layout, Layout->GetStartingAreas());
+	InventoryAreas->OpenSaved();
 	if (WeaponCoolingAbility)
 	{
 		Gas->GiveAbility(FGameplayAbilitySpec(WeaponCoolingAbility, 1, static_cast<int32>(EAttackInputID::Cooling), this));

@@ -20,4 +20,8 @@ public:
 	/** What already happened in the story (ChapterEnding R4). */
 	UPROPERTY(SaveGame)
 	FGameplayTagContainer StoryEvents;
+
+	/** Inventory areas opened for good besides the starting ones (ItemUpgrades R27): slot indices of the inventory's layout. */
+	UPROPERTY(SaveGame)
+	TArray<int32> InventoryAreas;
 };

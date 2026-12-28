@@ -118,4 +118,22 @@ bool FItemBuildComponentUnderBuiltInTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemBuildComponentClosedAreaTest, "TypicalShooter.ItemBuild.Component.ClosedAreaIsOutOfWork", ItemBuildFixture::Flags)
+bool FItemBuildComponentClosedAreaTest::RunTest(const FString& Parameters)
+{
+	using namespace ItemBuildComponentTest;
+	FBuildsFixture F(MakeGun(10.f));
+	UInventoryItem* Gun = F.Put(MakeGun(100.f), 0, 0);
+	F.Put(MakeBattery(), 1, 0);
+	TestEqual(TEXT("The weapon works with its upgrade"), F.PowerOf(F.WeaponSlot), 200.f);
+
+	const UInventorySlotLayout* Layout = F.Inventory->GetSlotLayout();
+	F.Inventory->SetSlots(Layout, { F.ShieldSlot });
+	TestNull(TEXT("The area closed over it: it stays there but does nothing"), F.BaseOf(F.WeaponSlot));
+	F.Inventory->SetSlots(Layout, { F.ShieldSlot, F.WeaponSlot });
+	TestTrue(TEXT("It works again in the opened area"), F.BaseOf(F.WeaponSlot) == Gun);
+	TestEqual(TEXT("... with its upgrade"), F.PowerOf(F.WeaponSlot), 200.f);
+	return true;
+}
+
 #endif

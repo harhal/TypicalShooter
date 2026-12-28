@@ -188,6 +188,8 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   `UInventoryGridWidget::bShowOwningPawnInventory` (сетка следует за инвентарём пешки).
 - `SInventoryGrid` рисует фоновые клетки (у открытых слабая заливка, у заблокированных только бледный контур и замок) и
   круглую подсветку (приоритет: цель drop → выбранный → курсор → наведение мыши), сам обрабатывает мышь: hover, click, drag & drop (`FInventoryItemDragDropOp`).
+- `SInventoryAreaButtons` — отладочные кнопки «Open» на закрытых областях поверх сетки, не в Shipping
+  ([ItemUpgrades](ItemUpgrades.md) R28a).
 - Размеры внутри клетки (иконка, подписи, рамка, дорожки) — доли гекса, `FInventoryCellMetrics`; имени предмета в клетке
   нет, оно в описании.
 - Hover / выбор / курсор общие для всех сеток через `UInventoryUISubsystem` (local player subsystem);
@@ -245,6 +247,8 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 - `TypicalShooter.Inventory.UI.ScreenParts` / `KeysAfterButtonClick` / `DestroyFill` — части экрана, кнопка без фокуса, уровень
   заполнения ячейки.
 - `TypicalShooter.Inventory.UI.KeyHints` — клавиши по устройству, команды контейнера только с контейнером.
+- `TypicalShooter.Inventory.UI.DebugUnlockArea` — кнопки закрытых областей; `TypicalShooter.Inventory.AreasFlow` (PIE, сервер и
+  клиент) — сохранённые области, кнопка и консольная команда.
 - `TypicalShooter.Inventory.ScreenFlow` (PIE) — сетка не двигается с контейнером и без, с закрытыми и открытыми областями,
   удержание Delete заполняет ячейку;
   в рендерящем редакторе сохраняет `InventoryScreen_*.png` (и `*_1080.png` — экран отдельно в 1920×1080).

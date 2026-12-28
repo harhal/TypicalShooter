@@ -266,6 +266,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Screen")
 	FText TakeAllText;
 
+	/** The debug button on a closed area of the inventory (ItemUpgrades R28a). */
+	UPROPERTY(Config, EditAnywhere, Category = "Screen")
+	FText OpenAreaText;
+
 	/** The displayed item: its icon, the width of its texts. */
 	UPROPERTY(Config, EditAnywhere, Category = "Screen", meta = (ClampMin = 0))
 	float ItemIconSize = 0.f;

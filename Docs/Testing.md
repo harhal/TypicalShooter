@@ -38,6 +38,8 @@
   открытую карту и не «возвращает» карту в конце. Иначе результат зависит от порядка тестов.
 - `Lvl_TestSandbox` принадлежит тестам (контейнеры с тестовыми предметами, мишени, спавнер волн, укрытия; что нужно —
   проверяет `TypicalShooter.Tests.SandboxMapContent`). `Lvl_FirstPerson` свободна для ручной правки — тесты её не трогают.
+- Мета-прогресс PIE-тестов пустой и лежит в своём слоте (`Tests/MetaProgressTestSave.cpp`, включается сам): сохранение игрока не
+  влияет на тест и не портится им. Готовит своё сохранение `StoryTest::UseSave`.
 - Мир PIE — `Tests/PIETestWorld.h`; сеть — `Tests/NetPIETestSettings.h` (восстанавливает настройки игры в редакторе).
   Волны врагов выключает `Tests/EnemyWavesTestGuard.h`, смертность — `Tests/PlayerMortalityTestGuard.h`.
 

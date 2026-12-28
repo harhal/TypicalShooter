@@ -110,10 +110,11 @@
   `TypicalShooter.GameLoop.Lobby.Rules`, PIE `GameLoop.Flow`
 
 ## Как устроено
-- **Мета-прогресс** (`Meta/`): `UMetaProgressSaveGame` (мета-валюта) в слоте `MetaProgress` (пользователь 0, локально у
+- **Мета-прогресс** (`Meta/`): `UMetaProgressSaveGame` (мета-валюта, сюжетные события, открытые области инвентаря) в слоте `MetaProgress` (пользователь 0, локально у
   каждого игрока). `UMetaProgressSubsystem` (подсистема экземпляра игры) загружает слот при запуске; `AddMetaCurrency`
   (не ниже 0) сразу сохраняет и шлёт `GetChangedDelegate()`; `AddStoryEvent` так же записывает сюжетное событие
-  ([ChapterEnding](ChapterEnding.md) R4; теги — `Config/DefaultGameplayTags.ini`), повтор ничего не меняет; `Get(WorldContext)` — подсистема текущей игры.
+  ([ChapterEnding](ChapterEnding.md) R4; теги — `Config/DefaultGameplayTags.ini`), повтор ничего не меняет;
+  `AddInventoryArea` / `ClearInventoryAreas` — области инвентаря ([ItemUpgrades](ItemUpgrades.md) R27); `Get(WorldContext)` — подсистема текущей игры.
 - **Старт забега** (`GameLoop/RunTravel.h`; имя параметра и вид URL — `RunSeedOption` / `RunURLFormat` в Project Settings → Game → Game Loop): сид едет в URL перехода (`Lvl_Rooms?RunSeed=N`, `MakeRunURL` / `ParseRunSeed`).
   `ALevelRoomsBuilder::GetStartRunSeed`: свой `Seed`, иначе `RunSeed` из `OptionsString` режима игры, иначе случайный.
   Биом первого уровня — `RunLevels::PickFirstBiome(первая запись забега, сид)`.
@@ -188,7 +189,7 @@
 - Тесты забега без лобби (новый забег на месте) очищают `LobbyMap` на время теста: `Tests/GameLoopNoLobbyScope.h`.
 
 ## Тесты
-- `TypicalShooter.GameLoop.MetaProgress.*` — сохранение и загрузка мета-валюты (тестовый слот, удаляется после теста).
+- `TypicalShooter.GameLoop.MetaProgress.*` — сохранение и загрузка мета-валюты, событий, областей инвентаря (тестовый слот, удаляется после теста).
 - `TypicalShooter.GameLoop.Run.SeedFromOptions` (разбор сида), `.FirstLevelTierOne` (`DA_Run_Default`: 400 сидов дают
   ровно 4 биома первого яруса).
 - `TypicalShooter.GameLoop.Death.*` — смертный игрок погибает без восполнения, бессмертный восполняется, компонент есть у

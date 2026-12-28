@@ -31,13 +31,23 @@ public:
 	/** The event happened: saved at once; nothing changes if it already had. */
 	void AddStoryEvent(FGameplayTag Event);
 
+	/** Inventory areas opened for good besides the starting ones, in the order of opening (ItemUpgrades R27). */
+	TArray<int32> GetInventoryAreas() const;
+	/** Saved at once; nothing changes if the area is opened already. The run's inventory is UInventoryAreasComponent's business. */
+	void AddInventoryArea(int32 Area);
+	/** Closes them all again. */
+	void ClearInventoryAreas();
+
 	FMetaProgressChangedDelegate& GetChangedDelegate() { return ChangedDelegate; }
 
 	/** The game instance's subsystem, or nullptr outside a game. */
 	static UMetaProgressSubsystem* Get(const UObject* WorldContext);
 
 private:
-	void Save() const;
+	/** The progress to change; a new one if nothing was loaded. */
+	UMetaProgressSaveGame& Edit();
+	/** Writes the changed progress and tells about it. */
+	void Commit();
 
 	UPROPERTY(Transient)
 	TObjectPtr<UMetaProgressSaveGame> Progress;

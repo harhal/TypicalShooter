@@ -9,11 +9,13 @@
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "ItemsContainer.h"
+#include "Meta/InventoryAreasComponent.h"
 #include "TypicalShooterPlayerController.h"
 #include "UI/CharacterSheet/CharacterPreviewComponent.h"
 #include "UI/CharacterSheet/CharacterStats_Presenter.h"
 #include "UI/InventoryUISettings.h"
 #include "UI/Slate/CharacterStatsPanel.h"
+#include "UI/Slate/InventoryAreaButtons.h"
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Slate/InventoryKeyHintsLine.h"
 #include "UI/Slate/InventoryScreen.h"
@@ -26,6 +28,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
 UInventoryScreenWidget::UInventoryScreenWidget()
@@ -39,7 +42,7 @@ TSharedRef<SWidget> UInventoryScreenWidget::RebuildWidget()
 	SAssignNew(Screen, SInventoryScreen)
 		.GridRadius_UObject(this, &UInventoryScreenWidget::GetShownGridRadius)
 		.ContainerShown_UObject(this, &UInventoryScreenWidget::IsContainerShown)
-		.Grid()[PlayerGrid->TakeWidget()]
+		.Grid()[MakeGridPart()]
 		.Item()[ItemInfo->TakeWidget()]
 		.Character()[MakeCharacterPart()]
 		.Container()[MakeContainerPart()]
@@ -73,6 +76,34 @@ void UInventoryScreenWidget::MakeParts()
 	StatsPresenter->SetView(StatsPanel);
 
 	ButtonStyle = HudStyle::ButtonStyle(EHudColor::Frame);
+}
+
+TSharedRef<SWidget> UInventoryScreenWidget::MakeGridPart()
+{
+	const TSharedRef<SWidget> GridWidget = PlayerGrid->TakeWidget();
+#if UE_BUILD_SHIPPING
+	return GridWidget;
+#else
+	const TWeakPtr<SInventoryGrid> Grid = PlayerGrid->GetSlateGrid();
+	return SNew(SOverlay)
+		+ SOverlay::Slot()
+		[
+			GridWidget
+		]
+		+ SOverlay::Slot()
+		[
+			SAssignNew(AreaButtons, SInventoryAreaButtons)
+			.HexSize_Lambda([Grid]() { return Grid.IsValid() ? Grid.Pin()->GetHexSize() : 0.f; })
+			.OnPressed_Lambda([WeakThis = TWeakObjectPtr<UInventoryScreenWidget>(this)](const int32 Area)
+			{
+				const APlayerController* Player = WeakThis.IsValid() ? WeakThis->GetOwningPlayer() : nullptr;
+				if (UInventoryAreasComponent* Areas = Player ? UInventoryAreasComponent::Find(Player->GetPawn()) : nullptr)
+				{
+					Areas->RequestOpen(Area);
+				}
+			})
+		];
+#endif
 }
 
 TSharedRef<SWidget> UInventoryScreenWidget::MakeContainerPart()
@@ -154,11 +185,16 @@ void UInventoryScreenWidget::ReleaseSlateResources(const bool bReleaseChildren)
 	Screen.Reset();
 	StatsPanel.Reset();
 	KeyHints.Reset();
+	AreaButtons.Reset();
 }
 
 void UInventoryScreenWidget::HandlePawnChanged(APawn* Pawn)
 {
 	StatsPresenter->SetModel(FindModel(Pawn, UCharacterStats_Model::StaticClass()));
+	if (AreaButtons.IsValid())
+	{
+		AreaButtons->SetInventory(Pawn ? Pawn->FindComponentByClass<UInventoryComponent>() : nullptr);
+	}
 	if (Preview.IsValid())
 	{
 		ClosePreview();

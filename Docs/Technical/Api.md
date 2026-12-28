@@ -8,6 +8,7 @@
 - Занятая клетка при `TransferItem` меняет предметы местами. Между инвентарями предмет создаётся заново: старый
   указатель на `UInventoryItem` после переноса не использовать.
 - Слоты и области (инвентарь персонажа): `SetSlots`, `OpenArea` — на сервере; открытые на старте — `UInventorySlotLayout::GetStartingAreas()`; `GetSlotLayout()` — `nullptr` у контейнеров.
+- Открыть область навсегда — `UInventoryAreasComponent::RequestOpen(область)` на машине игрока: сервер открывает, машина игрока сохраняет. `OpenArea` сам ничего не сохраняет.
   Можно ли положить предмет в клетку, спрашивать у `IsLocationInBounds` (есть и в `IItemsContainer_Model`), а не сравнивать с радиусом.
 - UI и клиент просят через `RequestTransferItem`: дальше RPC контроллера, сервер проверяет доступ.
 - Реакция на изменения — `GetLayoutChangedDelegate()`: одно событие на операцию. Несколько правок подряд обернуть в
@@ -108,6 +109,7 @@ C++ хранит состояние и правила, поведение пиш
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.
   `GetStoryEvents()` — что уже случилось.
+- `GetInventoryAreas()` / `AddInventoryArea` / `ClearInventoryAreas` — только сохранение; инвентарь забега меняет `UInventoryAreasComponent`.
 - `StoryComics::FindForEvent(тег)` — комикс события или `nullptr`; `UComicScreenComponent::Play(комикс, OnFinished)` показывает его игроку этой
   машины. `OnFinished` приходит один раз, закрывает экран (`Close`) тот, кто его открыл.
 - `URunSession::GetChapter()` — глава забега, только на сервере. Уровень забега брать через `RunLevels::ForChapter`, а не из `Levels` напрямую.

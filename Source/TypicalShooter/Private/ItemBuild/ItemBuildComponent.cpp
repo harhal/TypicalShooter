@@ -145,7 +145,10 @@ void UItemBuildComponent::Recalculate()
 		FPlacedItems Placed;
 		for (const TPair<UInventoryItem*, FHhAxialCoord>& Item : InventoryPtr->GetPlacedItems())
 		{
-			Placed.Add(Item.Key, Item.Value);
+			if (InventoryPtr->IsLocationInBounds(Item.Value)) // an area may have closed over its items
+			{
+				Placed.Add(Item.Key, Item.Value);
+			}
 		}
 		SlotBuilds.SetNum(Layout->Slots.Num());
 		for (int32 Slot = 0; Slot < SlotBuilds.Num(); ++Slot)
