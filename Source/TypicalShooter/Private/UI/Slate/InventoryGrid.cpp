@@ -114,8 +114,9 @@ void SInventoryGrid::Tick(const FGeometry& AllottedGeometry, const double InCurr
 	}
 }
 
-void SInventoryGrid::SetGridRadius(const int32 Radius, const int32 MaxRadius)
+void SInventoryGrid::SetGridRadius(const int32 Radius, const int32 MaxRadius, const TArray<FHhAxialCoord>& Closed)
 {
+	ClosedCells = Closed;
 	GridRadius = FMath::Max(0, Radius);
 	ShownRadius = FMath::Max(GridRadius, MaxRadius);
 	const int32 Diameter = 2 * ShownRadius + 1;
@@ -159,7 +160,7 @@ void SInventoryGrid::RebuildCells()
 
 bool SInventoryGrid::IsInGrid(const FHhAxialCoord& Location) const
 {
-	return UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0)) <= GridRadius;
+	return UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0)) <= GridRadius && !ClosedCells.Contains(Location);
 }
 
 FGuid SInventoryGrid::AddInventoryItem(UInventoryItem_Presenter* Item, const FHhAxialCoord& Location)

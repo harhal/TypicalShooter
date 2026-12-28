@@ -224,7 +224,7 @@ bool UInventoryComponent::IsLocationInBounds(const FHhAxialCoord& Location) cons
 	{
 		return IsAreaOpen(SlotLayout->GetArea(Location));
 	}
-	return UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0)) <= GridRadius;
+	return IItemsContainer_Model::IsLocationInBounds(Location);
 }
 
 TOptional<FHhAxialCoord> UInventoryComponent::FindFreeLocation() const

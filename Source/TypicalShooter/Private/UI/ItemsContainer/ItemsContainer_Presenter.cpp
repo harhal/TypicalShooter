@@ -157,7 +157,17 @@ void UItemsContainer_Presenter::UpdateGridRadiusView()
 	const TSharedPtr<IItemsContainer_View> PinnedView = View.Pin();
 	if (PinnedView.IsValid() && IsValid(Model.GetObject()))
 	{
-		PinnedView->SetGridRadius(Model->GetGridRadius(), Model->GetMaxGridRadius());
+		TArray<FHhAxialCoord> Closed;
+		const int32 NumCells = UHhGridFunctions::GetHexSpiralLength(Model->GetGridRadius());
+		for (int32 N = 0; N < NumCells; ++N)
+		{
+			const FHhAxialCoord Location = UHhGridFunctions::MakeHexAxialCoordFromSpiral(N);
+			if (!Model->IsLocationInBounds(Location))
+			{
+				Closed.Add(Location);
+			}
+		}
+		PinnedView->SetGridRadius(Model->GetGridRadius(), Model->GetMaxGridRadius(), Closed);
 	}
 }
 

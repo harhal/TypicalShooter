@@ -90,7 +90,7 @@ public:
 
 	// IItemsContainer_View
 	virtual void SetPresenter(UItemsContainer_Presenter* InPresenter) override;
-	virtual void SetGridRadius(int32 Radius, int32 MaxRadius) override;
+	virtual void SetGridRadius(int32 Radius, int32 MaxRadius, const TArray<FHhAxialCoord>& Closed = {}) override;
 	virtual FGuid AddInventoryItem(UInventoryItem_Presenter* Item, const FHhAxialCoord& Location) override;
 	virtual void MoveInventoryItem(const FGuid& SlotGuid, const FHhAxialCoord& Location) override;
 	virtual void RemoveInventoryItem(const FGuid& SlotGuid) override;
@@ -194,8 +194,9 @@ private:
 	bool bFitToSize = false;
 	float MaxHexSize = 0.f;
 	int32 GridRadius = 1;
-	/** Radius drawn; cells beyond GridRadius are locked. */
+	/** Radius drawn; cells beyond GridRadius and ClosedCells are locked. */
 	int32 ShownRadius = 1;
+	TArray<FHhAxialCoord> ClosedCells;
 	int32 NumCells = 0;
 
 	const FSlateBrush* CellBrush = nullptr;

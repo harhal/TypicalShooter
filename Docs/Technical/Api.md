@@ -8,7 +8,7 @@
 - Занятая клетка при `TransferItem` меняет предметы местами. Между инвентарями предмет создаётся заново: старый
   указатель на `UInventoryItem` после переноса не использовать.
 - Слоты и области (инвентарь персонажа): `SetSlots`, `OpenArea` — на сервере; `GetSlotLayout()` — `nullptr` у контейнеров.
-  Можно ли положить предмет в клетку, спрашивать у `IsLocationInBounds`, а не сравнивать с радиусом.
+  Можно ли положить предмет в клетку, спрашивать у `IsLocationInBounds` (есть и в `IItemsContainer_Model`), а не сравнивать с радиусом.
 - UI и клиент просят через `RequestTransferItem`: дальше RPC контроллера, сервер проверяет доступ.
 - Реакция на изменения — `GetLayoutChangedDelegate()`: одно событие на операцию. Несколько правок подряд обернуть в
   `FScopedLayoutBatch`. Заряд и другое состояние предмета — `GetItemStateChangedDelegate()`.
@@ -38,7 +38,7 @@
 - `Shooting/ShotVolley.h` — `ShotVolley::Fire(стрелок, FShotVolley)`: один выстрел любого оружия (сервер). `FBurstSchedule` — когда
   пора стрелять, без мира и таймеров.
 - `Weapons/ActiveWeaponComponent.h` — оружие в руках: `GetActiveSlot`, `SelectAt(место в ряду)`, `Step(±1)`; команды можно звать и на
-  клиенте, событие — `GetChangedDelegate`.
+  клиенте, событие — `GetChangedDelegate`. Абилку оружия в руках выдаёт `UWeaponAbilityComponent`, вручную её не давать.
 - **Абилка предмета** — наследник `UItemAbility` (`ItemAbilities/ItemAbility.h`), выдавать с предметом в `SourceObject`.
   - Чтение: `GetItemProperty`, `HasItemTrait`, `GetUpgrades(Role)`, `GetUpgradeProperty`, `GetItemState`; инвентарь —
     `GetItemInSlot`, `GetNeighbors`, `FindItems(роль или особенность)`.

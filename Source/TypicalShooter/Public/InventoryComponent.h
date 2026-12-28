@@ -64,7 +64,7 @@ public:
 	/** The radius capacity upgrades can reach; the UI shows the cells up to it, locked beyond GridRadius. */
 	void SetMaxGridRadius(int32 InMaxGridRadius);
 	/** The cell takes items: within the grid and, in an inventory with slots, in an open area. */
-	bool IsLocationInBounds(const FHhAxialCoord& Location) const;
+	virtual bool IsLocationInBounds(const FHhAxialCoord& Location) const override;
 
 	/** Server: the inventory gets slots and areas (the character's, ItemUpgrades R1, R27), its size is the layout's from now on.
 	 *  Null = an ordinary grid. */

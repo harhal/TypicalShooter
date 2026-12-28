@@ -11,8 +11,7 @@
 
 bool SInventoryGrid::IsLockedCell(const FHhAxialCoord& Location) const
 {
-	const int32 Distance = UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0));
-	return Distance > GridRadius && Distance <= ShownRadius;
+	return UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0)) <= ShownRadius && !IsInGrid(Location);
 }
 
 int32 SInventoryGrid::PaintLocks(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, const int32 LayerId) const
@@ -20,10 +19,14 @@ int32 SInventoryGrid::PaintLocks(const FGeometry& Geometry, FSlateWindowElementL
 	const UInventoryUISettings& Settings = UInventoryUISettings::Get();
 	const FLinearColor Color = HudStyle::Color(EHudColor::TextDim).CopyWithNewOpacity(Settings.LockOpacity);
 	const float Unit = FMath::Max(1.f, FMath::RoundToFloat(HexSize / Settings.LockPixelsPerHex));
-	// The spiral goes from the centre outwards: the locked cells are its tail.
-	for (int32 N = UHhGridFunctions::GetHexSpiralLength(GridRadius); N < NumCells; ++N)
+	for (int32 N = 0; N < NumCells; ++N)
 	{
-		const FVector2D Center = PowerGridOverlay::GetCellCenter(UHhGridFunctions::MakeHexAxialCoordFromSpiral(N), HexSize, Geometry.GetLocalSize());
+		const FHhAxialCoord Location = UHhGridFunctions::MakeHexAxialCoordFromSpiral(N);
+		if (!IsLockedCell(Location))
+		{
+			continue;
+		}
+		const FVector2D Center = PowerGridOverlay::GetCellCenter(Location, HexSize, Geometry.GetLocalSize());
 		for (const FBox2D& Part : Settings.LockParts)
 		{
 			FSlateDrawElement::MakeBox(OutDrawElements, LayerId,
