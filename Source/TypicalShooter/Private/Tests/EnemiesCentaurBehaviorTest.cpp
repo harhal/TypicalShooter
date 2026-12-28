@@ -1,4 +1,4 @@
-// Tests of what the centaur does by itself, by its own behaviour tree (BossCentaur R2, R7).
+// Tests of what the centaur does by itself, by its own behaviour tree (BossCentaur R2, R7, R8).
 
 #include "Misc/AutomationTest.h"
 
@@ -9,8 +9,8 @@
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurComesAndSlamsTest, "TypicalShooter.Enemies.Centaur.Behavior.ComesAndSlams", ShootingTest::Flags)
-bool FEnemiesCentaurComesAndSlamsTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurFiresAndSlamsTest, "TypicalShooter.Enemies.Centaur.Behavior.FiresThenComesAndSlams", ShootingTest::Flags)
+bool FEnemiesCentaurFiresAndSlamsTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
 	AEnemyCentaur* Boss = CentaurTest::Spawn(F, true);
@@ -22,17 +22,22 @@ bool FEnemiesCentaurComesAndSlamsTest::RunTest(const FString& Parameters)
 	USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(Player);
 	Receiver->MaxDurability = 1000.f;
 	Receiver->RegisterComponent();
+	bool bFired = false;
 	bool bSlammed = false;
-	bool bGuardedOnTheWay = true;
-	for (float Time = 0.f; Time < 10.f && Receiver->GetDurability() >= Receiver->MaxDurability; Time += 0.1f)
+	bool bGuardedBetween = true;
+	for (float Time = 0.f; Time < 20.f && !(bFired && bSlammed); Time += 0.1f)
 	{
+		const bool bFires = Boss->GetAbilities()->IsUsing(EnemyTags::Ability_Rockets);
 		const bool bSlams = Boss->GetAbilities()->IsUsing(EnemyTags::Ability_Slam);
-		bGuardedOnTheWay &= bSlams || bSlammed || Boss->GetBucketPosition() == EEnemyCentaurBucket::Guard;
+		bGuardedBetween &= bFires || bSlams || Boss->GetBucketPosition() == EEnemyCentaurBucket::Guard;
+		bFired |= bFires;
 		bSlammed |= bSlams;
 		F.Tick(0.1f);
 	}
-	TestTrue(TEXT("It walked up with the bucket on guard"), bGuardedOnTheWay);
-	TestTrue(TEXT("It slammed"), bSlammed);
+	TestTrue(TEXT("It fired rockets at the far player"), bFired);
+	TestTrue(TEXT("It walked up and slammed"), bSlammed);
+	TestTrue(TEXT("Between them the bucket is on guard"), bGuardedBetween);
+	F.Tick(3.f);
 	TestTrue(TEXT("The player who stood there is hurt"), Receiver->GetDurability() < Receiver->MaxDurability);
 	return true;
 }
