@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "Grenade/GrenadeProjectile.h"
 #include "Grenade/GrenadeStats.h"
+#include "Shooting/ShootingTags.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "PowerGrid/PowerSourceCharge.h"
@@ -119,6 +120,7 @@ void UGrenadeGameplayAbility::ThrowOnce(const FGrenadeParams& Params)
 	{
 		// Each grenade remembers its own snapshot with its own crit roll and the receiver's curse (R10, R14).
 		FGrenadeSnapshot Snapshot = GrenadeStats::MakeSnapshot(Params, Asc, FMath::FRand());
+		Snapshot.Damage.Tags.AddTag(ShootingTags::Damage_Trait_HurtsShooter); // receivers have no tags of their own (ItemUpgrades)
 		Snapshot.Curse = Receiver ? Receiver->Curse : TInstancedStruct<FReceiverCurse>();
 		AGrenadeProjectile::Throw(Avatar->GetWorld(), Aim.Muzzle + Direction * SpawnDistance,
 			Direction * Params.ThrowSpeed + Avatar->GetVelocity(), Snapshot, Avatar, GrenadeClass);

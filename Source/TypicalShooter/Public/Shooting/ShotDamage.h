@@ -17,6 +17,10 @@ struct TYPICALSHOOTER_API FShotDamage
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Damage", meta = (Categories = "Damage.Type"))
 	TMap<FGameplayTag, float> Amounts;
 
+	/** What the damage does besides its amounts. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Damage", meta = (Categories = "Damage.Trait"))
+	FGameplayTagContainer Tags;
+
 	/** Who fired the shot (may be null). */
 	UPROPERTY(BlueprintReadWrite, Category = "Damage")
 	TWeakObjectPtr<AActor> Instigator;
@@ -27,13 +31,15 @@ struct TYPICALSHOOTER_API FShotDamage
 	/** Sum over all types. */
 	float GetTotal() const;
 
+	bool HasTrait(const FGameplayTag& Trait) const { return Tags.HasTag(Trait); }
+
 	/** True if any type deals positive damage. */
 	bool HasDamage() const;
 
 	/** Multiplies every amount by Factor (clamped to >= 0). */
 	void Scale(float Factor);
 
-	/** Amounts as {tag, value} pairs, then Instigator (only with a package map). */
+	/** Amounts as {tag, value} pairs, Tags, then Instigator (only with a package map). */
 	bool NetSerialize(FArchive& Ar, UPackageMap* Map, bool& bOutSuccess);
 };
 

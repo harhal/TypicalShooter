@@ -13,7 +13,8 @@
 namespace TestShooting
 {
 	/** 5000 cm/s, gone after 100 m. */
-	TYPICALSHOOTER_API FProjectileShotParams ShotParams();
+	/** Stops in its first hit; a smaller DamageLoss makes it pierce, losing that share in every target. */
+	TYPICALSHOOTER_API FProjectileShotParams ShotParams(float DamageLoss = 1.f);
 }
 
 UCLASS(NotBlueprintable, HideDropdown)

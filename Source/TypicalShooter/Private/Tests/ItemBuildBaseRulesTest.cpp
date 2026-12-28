@@ -66,7 +66,7 @@ bool FItemBuildBaseRulesTest::RunTest(const FString& Parameters)
 	PerPower.Step = 100.f;
 	FItemBaseRule& Pierce = Gun.Build.Rules.AddDefaulted_GetRef();
 	Pierce.Contribution.Conditions = { AtLeast(TEXT("Power"), 300.f) };
-	Pierce.Contribution.AddedTraits.AddTag(Trait(TEXT("Piercing")));
+	Pierce.Contribution.Traits.AddTag(Trait(TEXT("Piercing")));
 
 	const FItemBuildValues Alone = SolveFrom({ Gun.At(0, 0) })[0];
 	TestEqual(TEXT("Nothing over 100 power: no extra damage"), Alone.Get(Property(TEXT("Damage"))), 10.f);

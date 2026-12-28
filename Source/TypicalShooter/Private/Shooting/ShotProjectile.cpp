@@ -7,6 +7,7 @@
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/HitMarkerComponent.h"
+#include "Shooting/ShootingTags.h"
 #include "Shooting/ShotCollision.h"
 #include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/ShotProjectileMovementComponent.h"
@@ -55,6 +56,10 @@ AShotProjectile* AShotProjectile::SpawnShot(UWorld* World, const TSubclassOf<ASh
 	{
 		Projectile->Params.Explosion.Damage.Instigator = Projectile->Params.Damage.Instigator;
 	}
+	if (const FReceiverCurse* Curse = Params.Curse.GetPtr<FReceiverCurse>(); Curse && Curse->IsSticky())
+	{
+		Projectile->Params.Damage.Tags.AddTag(ShootingTags::Damage_Trait_Sticky);
+	}
 	Projectile->Flight = FVector2D(Params.Speed, Params.GravityScale);
 	Projectile->ApplyParams(); // before FinishSpawning: the movement component turns InitialSpeed into velocity there
 	Projectile->FinishSpawning(SpawnTransform);
@@ -91,7 +96,8 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 	}
 	Params.Damage.Scale(1.f - Params.DamageLossPerHit);
 	// A sticky shot stops in its first hit (R22).
-	return !ReceiverCurse::IsSticky(Params.Curse) && Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();
+	return Params.Damage.HasTrait(ShootingTags::Damage_Trait_Piercing) && !Params.Damage.HasTrait(ShootingTags::Damage_Trait_Sticky)
+		&& Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();
 }
 
 UEnemyWeakSpotComponent* AShotProjectile::FindWeakSpot(const FHitResult& Hit) const
@@ -153,7 +159,7 @@ void AShotProjectile::Expire()
 
 void AShotProjectile::OnStopped(const FHitResult& Hit)
 {
-	if (HasAuthority() && ReceiverCurse::IsSticky(Params.Curse) && Hit.GetComponent())
+	if (HasAuthority() && Params.Damage.HasTrait(ShootingTags::Damage_Trait_Sticky) && Hit.GetComponent())
 	{
 		AttachTo(*Hit.GetComponent()); // stays in what it hit (R22)
 		SetLifeSpan(StuckLifetime);

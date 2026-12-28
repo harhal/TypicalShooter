@@ -19,7 +19,7 @@ namespace ItemBuildFixture
 
 	inline FGameplayTag Role(const TCHAR* Name) { return FGameplayTag::RequestGameplayTag(*FString::Printf(TEXT("Item.Role.%s"), Name)); }
 	inline FGameplayTag Property(const TCHAR* Name) { return FGameplayTag::RequestGameplayTag(*FString::Printf(TEXT("Item.Property.%s"), Name)); }
-	inline FGameplayTag Trait(const TCHAR* Name) { return FGameplayTag::RequestGameplayTag(*FString::Printf(TEXT("Item.Trait.%s"), Name)); }
+	inline FGameplayTag Trait(const TCHAR* Name) { return FGameplayTag::RequestGameplayTag(*FString::Printf(TEXT("Damage.Trait.%s"), Name)); }
 
 	inline FItemPort Port(const EHexFace Face, const TCHAR* RoleName)
 	{

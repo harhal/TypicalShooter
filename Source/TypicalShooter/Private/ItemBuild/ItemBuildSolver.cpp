@@ -24,8 +24,7 @@ namespace ItemBuildSolver
 		struct FGains
 		{
 			TMap<FGameplayTag, FSum> Changes;
-			FGameplayTagContainer AddedTraits;
-			FGameplayTagContainer DisabledTraits;
+			FInheritedTagContainer Traits;
 			/** By the kind of the behaviour. */
 			TMap<const UScriptStruct*, FReplacement> Replacements;
 		};
@@ -58,8 +57,8 @@ namespace ItemBuildSolver
 				const float Value = Change.Value * Times * (Rule ? Rule->Multiplier : 1.f);
 				(Change.Kind == EItemContributionKind::Share ? Sum.Share : Sum.Added) += Value;
 			}
-			Gains.AddedTraits.AppendTags(Contribution.AddedTraits);
-			Gains.DisabledTraits.AppendTags(Contribution.DisabledTraits);
+			Gains.Traits.Added.AppendTags(Contribution.Traits.Added);
+			Gains.Traits.Removed.AppendTags(Contribution.Traits.Removed);
 		}
 
 		bool Holds(const FItemContribution& Contribution, const FItemBuildValues& Values)
@@ -99,6 +98,18 @@ namespace ItemBuildSolver
 			}
 		}
 
+		/** Removed tags go last, with their children: they win over everything added (R14). */
+		FGameplayTagContainer CombineTraits(const FGameplayTagContainer& Own, const FInheritedTagContainer& Gains)
+		{
+			FInheritedTagContainer Parent;
+			Parent.CombinedTags = Own;
+			Parent.CombinedTags.AppendTags(Gains.Added);
+			FInheritedTagContainer Result;
+			Result.Removed = Gains.Removed;
+			Result.UpdateInheritedTagProperties(&Parent);
+			return Result.CombinedTags;
+		}
+
 		/** Own numbers, the base's inherited ones, the gains, the limits. Only the properties the item has: a gain in another
 		 *  one is ignored (R12). */
 		FItemBuildValues Combine(const FItemBuild_ItemFragment& Own, const FItemBuildValues* Base, const FGains& Gains, const UItemBuildSettings& Settings)
@@ -111,9 +122,7 @@ namespace ItemBuildSolver
 				const float Value = (Property.Value + Inherited + Sum.Added) * (1.f + Sum.Share);
 				Result.Properties.Add(Property.Property, Settings.ClampValue(Property.Property, Value));
 			}
-			Result.Traits = Own.Traits;
-			Result.Traits.AppendTags(Gains.AddedTraits);
-			Result.Traits.RemoveTags(Gains.DisabledTraits);
+			Result.Traits = CombineTraits(Own.Traits, Gains.Traits);
 			for (const TPair<const UScriptStruct*, FReplacement>& Each : Gains.Replacements)
 			{
 				Result.Replacements.Add(Each.Value.Behavior);

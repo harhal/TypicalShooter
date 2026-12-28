@@ -28,8 +28,8 @@ bool FItemBuildPropertiesLimitsTest::RunTest(const FString& Parameters)
 	Info.Property = ItemBuildTags::Item_Property;
 	Settings->Properties = { Info };
 	TestEqual(TEXT("Settings clamp by the property's description"), Settings->ClampValue(ItemBuildTags::Item_Property, 1000.f), 10.f);
-	TestEqual(TEXT("A property nobody described has no limits"), Settings->ClampValue(ItemBuildTags::Item_Trait, -3.f), -3.f);
-	TestNull(TEXT("... and no description"), Settings->FindProperty(ItemBuildTags::Item_Trait));
+	TestEqual(TEXT("A property nobody described has no limits"), Settings->ClampValue(ItemBuildTags::Item_Role, -3.f), -3.f);
+	TestNull(TEXT("... and no description"), Settings->FindProperty(ItemBuildTags::Item_Role));
 	return true;
 }
 

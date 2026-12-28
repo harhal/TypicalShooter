@@ -22,10 +22,13 @@ bool FItemAttackStatsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("... others have their own property"), Stats.Damage.Get(ShootingTags::Damage_Type_Acid), 3.f);
 	TestEqual(TEXT("Shots of a burst"), Stats.ShotsPerBurst, 4);
 	TestEqual(TEXT("What the item does not say is the attack's default"), Stats.PatternScale, GetDefault<UShootingSettings>()->AttackDefaults.FindRef(EAttackAttribute::PatternScale));
-	TestEqual(TEXT("Without piercing a shot stops in its first target"), Stats.DamageLoss, 1.f);
+	TestFalse(TEXT("No piercing"), Stats.Damage.HasTrait(ShootingTags::Damage_Trait_Piercing));
 
 	Values.Traits.AddTag(Trait(TEXT("Piercing")));
-	TestEqual(TEXT("With it the item's loss counts"), ItemAttackStats::Resolve(Values).DamageLoss, 0.25f);
+	Stats = ItemAttackStats::Resolve(Values);
+	TestTrue(TEXT("The damage has the tags of the build"), Stats.Damage.HasTrait(ShootingTags::Damage_Trait_Piercing));
+	TestTrue(TEXT("... the explosion too"), ItemAttackStats::ResolveExplosion(Values, {}).Damage.HasTrait(ShootingTags::Damage_Trait_Piercing));
+	TestEqual(TEXT("... which loses the item's share"), Stats.DamageLoss, 0.25f);
 	Values.Properties.Remove(Property(TEXT("DamageLoss")));
 	TestEqual(TEXT("... or none"), ItemAttackStats::Resolve(Values).DamageLoss, 0.f);
 	return true;

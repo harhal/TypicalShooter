@@ -15,10 +15,9 @@ namespace ShootingProjectileTest
 {
 	FProjectileShotParams MakeParams(const float Physical, const float DamageLoss)
 	{
-		FProjectileShotParams Params = TestShooting::ShotParams();
+		FProjectileShotParams Params = TestShooting::ShotParams(DamageLoss);
 		Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Physical);
 		Params.Speed = 5000.f;
-		Params.DamageLossPerHit = DamageLoss;
 		return Params;
 	}
 
@@ -90,6 +89,29 @@ bool FProjectilePierceTest::RunTest(const FString& Parameters)
 	{
 		TestEqual(TEXT("Remaining damage after two hits"), Projectile->GetRemainingDamage().GetTotal(), 10.f);
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FProjectileTraitsTest, "TypicalShooter.Shooting.Projectile.OnlyPiercingDamagePierces", ShootingTest::Flags)
+bool FProjectileTraitsTest::RunTest(const FString& Parameters)
+{
+	using namespace ShootingProjectileTest;
+	const ShootingTest::FWorldFixture F(true);
+	ATargetDummy* First = SpawnDummy(F, 300.f);
+	ATargetDummy* Second = SpawnDummy(F, 600.f);
+	FProjectileShotParams Plain = MakeParams(10.f, 0.f);
+	Plain.Damage.Tags.Reset();
+	Fire(F, Plain);
+	F.Tick(0.3f);
+	TestEqual(TEXT("The first target is hit"), Lost(First), 10.f);
+	TestEqual(TEXT("... and stops a shot without the tag, however little it loses"), Lost(Second), 0.f);
+
+	FProjectileShotParams Sticky = MakeParams(10.f, 0.f);
+	Sticky.Damage.Tags.AddTag(ShootingTags::Damage_Trait_Sticky);
+	const TWeakObjectPtr<AShotProjectile> Stuck = Fire(F, Sticky);
+	F.Tick(0.3f);
+	TestEqual(TEXT("A sticky one stops too, even a piercing one"), Lost(Second), 0.f);
+	TestTrue(TEXT("... and stays in the target"), Stuck.IsValid() && Stuck->GetAttachParentActor() == First);
 	return true;
 }
 

@@ -229,7 +229,7 @@
   `UShieldComponent::Absorb`, когда щит что-то остановил). `FPowerReceiverParams::Find(предмет)` — параметры приёмника
   по source object спека. `FKnockbackCurse` (`Speed` 900, `Lift` 250, `ShieldRadius` 400): персонажей —
   `LaunchCharacter`, тела с физикой — импульс; щит толкает пешки (кроме владельца) в радиусе от себя.
-  `FStickyCurse` (оружие и граната, `IsSticky`): снаряд в `HandleShotHit` больше не пробивает, в `OnStopped` (сервер)
+  `FStickyCurse` (оружие и граната, `IsSticky` → тег урона `Damage.Trait.Sticky`): снаряд в `HandleShotHit` больше не пробивает, в `OnStopped` (сервер)
   `AttachTo` — крепится к задетому компоненту (KeepWorld), без коллизии и тика, живёт `StuckLifetime` (5 с); граната на
   первом касании (`OnProjectileBounce`, сервер) останавливается, выключает движение и коллизию, крепится к задетому
   компоненту и взрывается по таймеру там, куда её унесло.

@@ -8,6 +8,7 @@
 #include "PowerGrid/PowerSourceCharge.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
 #include "Shooting/ShotProjectile.h"
+#include "Shooting/ShootingTags.h"
 #include "Shooting/ShotVolley.h"
 #include "Shooting/WeaponStats.h"
 #include "Stats/CharacterStats.h"
@@ -130,6 +131,10 @@ void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const f
 	const UAbilitySystemComponent& Asc = *GetAbilitySystemComponentFromActorInfo();
 	FShotVolley Volley;
 	Volley.Stats = Stats;
+	if (Stats.DamageLoss < 1.f)
+	{
+		Volley.Stats.Damage.Tags.AddTag(ShootingTags::Damage_Trait_Piercing); // the attributes say it with the loss alone
+	}
 	Volley.Pattern = Pattern;
 	Volley.ProjectileClass = ProjectileClass;
 	Volley.CritChance = CharacterStats::Get(Asc, ECharacterStat::CritChance);

@@ -4,7 +4,6 @@ namespace ItemBuildTags
 {
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Role, "Item.Role", "What an upgrade is for a base: a base's port takes the upgrades of its role");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property, "Item.Property", "Numbers of an item; described in Project Settings -> Game -> Item Build");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Trait, "Item.Trait", "What an item either has or has not");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_State, "Item.State", "Numbers an item remembers between uses, written by its ability");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Role_Weapon, "Item.Role.Weapon", "Works in a weapon slot (ItemUpgrades R1)");
@@ -16,5 +15,4 @@ namespace ItemBuildTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_ExplosionDamage, "Item.Property.ExplosionDamage", "Damage in the centre of the explosion of a shot");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_ExplosionRadius, "Item.Property.ExplosionRadius", "Radius of the explosion of a shot; without it shots do not explode");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_FuseTime, "Item.Property.FuseTime", "Time from the shot to the explosion of a grenade");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Trait_Piercing, "Item.Trait.Piercing", "Shots go through targets");
 }

@@ -46,10 +46,9 @@ bool FCursesStickyBulletTest::RunTest(const FString& Parameters)
 	ATargetDummy* First = F.World->SpawnActor<ATestDummy>(FVector(300.f, 0.f, 0.f), FRotator::ZeroRotator);
 	ATargetDummy* Second = F.World->SpawnActor<ATestDummy>(FVector(600.f, 0.f, 0.f), FRotator::ZeroRotator);
 
-	FProjectileShotParams Params = TestShooting::ShotParams();
+	FProjectileShotParams Params = TestShooting::ShotParams(0.f); // would pierce everything
 	Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
 	Params.Speed = 6000.f;
-	Params.DamageLossPerHit = 0.f; // would pierce everything
 	Params.Curse = Sticky();
 	const TWeakObjectPtr<AShotProjectile> Projectile =
 		AShotProjectile::SpawnShot(F.World, ATestShotProjectile::StaticClass(), FTransform::Identity, Params);

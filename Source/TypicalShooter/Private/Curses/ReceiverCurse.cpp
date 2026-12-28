@@ -79,9 +79,3 @@ FText FStickyCurse::GetDescription(const EReceiverSlot Type) const
 {
 	return GetDefault<UCurseSettings>()->StickyDescriptions.FindRef(Type);
 }
-
-bool ReceiverCurse::IsSticky(const TInstancedStruct<FReceiverCurse>& Curse)
-{
-	const FReceiverCurse* Ptr = Curse.GetPtr<FReceiverCurse>();
-	return Ptr && Ptr->IsSticky();
-}

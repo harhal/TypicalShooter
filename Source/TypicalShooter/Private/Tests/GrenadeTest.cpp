@@ -74,6 +74,24 @@ bool FGrenadeRadialTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FExplosionShooterTest, "TypicalShooter.Shooting.Explosion.ShooterOnlyWithTheTag", ShootingTest::Flags)
+bool FExplosionShooterTest::RunTest(const FString& Parameters)
+{
+	using namespace GrenadeTest;
+	const ShootingTest::FWorldFixture F(true);
+	ATargetDummy* Shooter = SpawnDummy(F, FVector(100.f, 0.f, 0.f));
+	ATargetDummy* Other = SpawnDummy(F, FVector(-100.f, 0.f, 0.f));
+	FShotExplosion Explosion = Snapshot(10.f, 500.f, 1.f).GetExplosion();
+	Explosion.Damage.Instigator = Shooter;
+	Explosion.Explode(*F.World, FVector::ZeroVector);
+	TestEqual(TEXT("The one who shot is spared"), Lost(Shooter), 0.f);
+	TestTrue(TEXT("... the others are not"), Lost(Other) > 0.f);
+	Explosion.Damage.Tags.AddTag(ShootingTags::Damage_Trait_HurtsShooter);
+	Explosion.Explode(*F.World, FVector::ZeroVector);
+	TestTrue(TEXT("With the tag the shooter is hurt too"), Lost(Shooter) > 0.f);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGrenadeSnapshotTest, "TypicalShooter.Grenade.Snapshot", ShootingTest::Flags)
 bool FGrenadeSnapshotTest::RunTest(const FString& Parameters)
 {

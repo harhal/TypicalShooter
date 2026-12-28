@@ -5,6 +5,7 @@
 #include "GameFramework/Pawn.h"
 #include "Grenade/GrenadeTypes.h"
 #include "Misc/DataValidation.h"
+#include "Shooting/ShootingTags.h"
 #include "Shooting/ShotProjectileMovementComponent.h"
 #include "TimerManager.h"
 
@@ -22,6 +23,7 @@ AGrenadeProjectile* AGrenadeProjectile::Throw(UWorld* World, const FVector& Loca
 	FProjectileShotParams Shot;
 	Shot.Speed = Velocity.Size();
 	Shot.GravityScale = 1.f;
+	Shot.Damage.Tags = Snapshot.Damage.Tags;
 	Shot.Explosion = Snapshot.GetExplosion();
 	Shot.FuseTime = Snapshot.FuseTime;
 	Shot.Curse = Snapshot.Curse;
@@ -46,7 +48,7 @@ void AGrenadeProjectile::ApplyParams()
 
 void AGrenadeProjectile::OnBounce(const FHitResult& Hit, const FVector& ImpactVelocity)
 {
-	if (!bStuck && ReceiverCurse::IsSticky(Params.Curse) && Hit.GetComponent())
+	if (!bStuck && Params.Damage.HasTrait(ShootingTags::Damage_Trait_Sticky) && Hit.GetComponent())
 	{
 		// Stops bouncing and stays on what it touched, following it until the fuse ends (R22).
 		bStuck = true;

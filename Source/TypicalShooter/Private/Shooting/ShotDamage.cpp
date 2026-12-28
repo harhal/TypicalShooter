@@ -78,6 +78,10 @@ bool FShotDamage::NetSerialize(FArchive& Ar, UPackageMap* Map, bool& bOutSuccess
 		}
 	}
 
+	bool bTagsSuccess = true;
+	Tags.NetSerialize(Ar, Map, bTagsSuccess);
+	bOutSuccess &= bTagsSuccess;
+
 	if (Map)
 	{
 		UObject* InstigatorObject = Ar.IsSaving() ? Instigator.Get() : nullptr;

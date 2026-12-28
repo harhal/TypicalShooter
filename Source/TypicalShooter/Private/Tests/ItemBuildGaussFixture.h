@@ -32,7 +32,7 @@ namespace ItemBuildFixture
 			FItemContribution& Powered = Rockets.Give(TEXT("ExplosionDamage"), 100.f);
 			Powered.Conditions = { AtLeast(TEXT("Power"), 300.f) };
 			Powered.Changes.Add(Change(TEXT("HeatPerShot"), 10.f));
-			Powered.DisabledTraits.AddTag(Trait(TEXT("Piercing")));
+			Powered.Traits.RemoveTag(Trait(TEXT("Piercing")));
 		}
 	};
 }

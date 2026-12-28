@@ -35,7 +35,7 @@ struct TYPICALSHOOTER_API FReceiverCurse
 	/** The raised shield of Owner stopped a hit (server). */
 	virtual void OnShieldBlock(AActor& Owner) const {}
 
-	/** Projectiles / grenades stick to the first thing they hit and move with it (R22). */
+	/** Projectiles / grenades stick to the first thing they hit and move with it (R22): their damage gets the tag for it. */
 	virtual bool IsSticky() const { return false; }
 
 	/** Shown in the info panel (R20). */
@@ -55,12 +55,6 @@ struct TYPICALSHOOTER_API FStickyCurse : public FReceiverCurse
 	virtual FText GetDisplayName() const override;
 	virtual FText GetDescription(EReceiverSlot Type) const override;
 };
-
-namespace ReceiverCurse
-{
-	/** The curse in Curse is sticky. */
-	TYPICALSHOOTER_API bool IsSticky(const TInstancedStruct<FReceiverCurse>& Curse);
-}
 
 /** Knockback (R21): pushes away whoever the weapon or grenade hits; a shield block pushes enemies around its owner. */
 USTRUCT(BlueprintType, meta = (DisplayName = "Knockback"))

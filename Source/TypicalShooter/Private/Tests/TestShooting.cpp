@@ -3,6 +3,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SphereComponent.h"
 #include "Shooting/ShotProjectileMovementComponent.h"
+#include "Shooting/ShootingTags.h"
 #include "Shooting/ShotCollision.h"
 
 namespace TestShootingPrivate
@@ -16,9 +17,14 @@ namespace TestShootingPrivate
 	}
 }
 
-FProjectileShotParams TestShooting::ShotParams()
+FProjectileShotParams TestShooting::ShotParams(const float DamageLoss)
 {
 	FProjectileShotParams Params;
+	Params.DamageLossPerHit = DamageLoss;
+	if (DamageLoss < 1.f)
+	{
+		Params.Damage.Tags.AddTag(ShootingTags::Damage_Trait_Piercing);
+	}
 	Params.Speed = 5000.f;
 	Params.MaxTravelDistance = 10000.f;
 	return Params;

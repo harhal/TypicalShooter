@@ -12,18 +12,15 @@ namespace ItemAttackStats
 	FAttackStats Resolve(const FItemBuildValues& Values)
 	{
 		const UShootingSettings& Settings = *GetDefault<UShootingSettings>();
-		const bool bPiercing = Values.HasTrait(ItemBuildTags::Item_Trait_Piercing);
-		return UAttackAttributeSet::ResolveStats([&Values, &Settings, bPiercing](const EAttackAttribute Attribute)
+		FAttackStats Stats = UAttackAttributeSet::ResolveStats([&Values, &Settings](const EAttackAttribute Attribute)
 		{
-			const bool bLoss = Attribute == EAttackAttribute::DamageLoss;
-			if (bLoss && !bPiercing)
-			{
-				return 1.f;
-			}
 			const FGameplayTag* Property = Settings.ItemProperties.Find(Attribute);
 			const float* Value = Property ? Values.Properties.Find(*Property) : nullptr;
-			return Value ? *Value : bLoss ? 0.f : UAttackAttributeSet::GetDefaultValue(Attribute);
+			// A piercing shot loses only what the item says.
+			return Value ? *Value : Attribute == EAttackAttribute::DamageLoss ? 0.f : UAttackAttributeSet::GetDefaultValue(Attribute);
 		});
+		Stats.Damage.Tags = Values.Traits;
+		return Stats;
 	}
 
 	FShotExplosion ResolveExplosion(const FItemBuildValues& Values, const TInstancedStruct<FExplosionBehavior>& Own)
@@ -31,6 +28,7 @@ namespace ItemAttackStats
 		const FItemExplosion* Replacement = Values.FindReplacement<FItemExplosion>();
 		FShotExplosion Explosion;
 		Explosion.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Values.Get(ItemBuildTags::Item_Property_ExplosionDamage));
+		Explosion.Damage.Tags = Values.Traits;
 		Explosion.Radius = Values.Get(ItemBuildTags::Item_Property_ExplosionRadius);
 		Explosion.Behavior = Replacement && Replacement->Behavior.IsValid() ? Replacement->Behavior : Own;
 		return Explosion;

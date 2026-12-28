@@ -165,7 +165,8 @@ R17 подтверждено; дистанции от дула, дуло — `Mu
   `AShotProjectile::SpawnShot(World, Class, Transform, FProjectileShotParams, Owner, Instigator)` и летит вдоль
   оси X трансформа. `FProjectileShotParams`: урон (`FShotDamage`), скорость, коэффициент гравитации, длина пути
   `MaxTravelDistance` (абилка передаст «конец огня − начало огня»), потеря урона за попадание, взрыв
-  ([ItemUpgrades](ItemUpgrades.md), «Взрыв»). Коллизия — сфера
+  ([ItemUpgrades](ItemUpgrades.md), «Взрыв»). Пробивает только урон с тегом `Damage.Trait.Piercing`; атакам на атрибутах (враги)
+  его ставит потеря урона меньше 1. Коллизия — сфера
   с профилем `Projectile`, игнорирует другие снаряды, трассы `Visibility` / `Camera`, владельца и инстигатора.
   Пройденный путь считается в `Tick` (`TG_PostPhysics`); дошёл до предела — уничтожается.
 - Пробитие — [`UShotProjectileMovementComponent`](../../Source/TypicalShooter/Public/Shooting/ShotProjectileMovementComponent.h):

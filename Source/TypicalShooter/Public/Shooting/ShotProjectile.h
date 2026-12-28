@@ -33,7 +33,7 @@ struct TYPICALSHOOTER_API FProjectileShotParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, Units = "cm"))
 	float MaxTravelDistance = 0.f;
 
-	/** Share of the remaining damage lost on every hit; 1 = stops at the first hit. */
+	/** Share of the remaining damage a piercing shot (Damage.Trait.Piercing) loses on every hit; 1 = stops at the first one. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, ClampMax = 1))
 	float DamageLossPerHit = 1.f;
 
