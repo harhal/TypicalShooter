@@ -4,10 +4,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "RunSession.generated.h"
 
 class UPlayerLifeComponent;
+class URunOutcomeNoticeComponent;
 class UStoryChapter;
 
 UENUM(BlueprintType)
@@ -50,6 +52,10 @@ public:
 	/** Tests: Travel is called with the lobby URL instead of the server travelling. */
 	void SetTravelOverride(TFunction<void(const FString&)> Travel) { TravelOverride = MoveTemp(Travel); }
 
+	/** Server: the player of Notice read or skipped the ending's comic, or left; after the last one all go to the lobby
+	 *  (ChapterEnding R11). */
+	void FinishComic(const URunOutcomeNoticeComponent& Notice);
+
 	/** The pawns of the players still alive, in joining order. */
 	TArray<AActor*> GetAlivePlayers() const;
 
@@ -68,6 +74,9 @@ private:
 	/** The dead players watch someone still alive (GameLoop R13). */
 	void UpdateSpectators() const;
 	void Decide(ERunOutcome InOutcome);
+	/** Every player: the outcome and the story event it stands for; whether they now read its comic. */
+	bool TellPlayers(FGameplayTag Event);
+	void SetPlayersMortalNow(bool bMortal) const;
 	void ReturnToLobby();
 
 	UPROPERTY(Transient)
@@ -78,5 +87,7 @@ private:
 	ERunOutcome Outcome = ERunOutcome::None;
 	FRunOutcomeDelegate OutcomeDelegate;
 	TFunction<void(const FString&)> TravelOverride;
+	/** Whose comic is not over yet. */
+	TArray<TWeakObjectPtr<const URunOutcomeNoticeComponent>> Readers;
 	FTimerHandle ReturnTimer;
 };

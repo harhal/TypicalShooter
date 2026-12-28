@@ -77,6 +77,13 @@ C++ хранит состояние и правила, поведение пиш
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
 
+## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
+- `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.
+  `GetStoryEvents()` — что уже случилось.
+- `StoryComics::FindForEvent(тег)` — комикс события или `nullptr`; `UComicScreenComponent::Play(комикс, OnFinished)` показывает его игроку этой
+  машины. `OnFinished` приходит один раз, закрывает экран (`Close`) тот, кто его открыл.
+- `URunSession::GetChapter()` — глава забега, только на сервере. Уровень забега брать через `RunLevels::ForChapter`, а не из `Levels` напрямую.
+
 ## Стиль UI — `UI/Style/HudStyle.h`
 - Цвета, шрифты и рамки — `HudStyle::Color`, `Font`, `FrameBrush`, `CellBrush`, `ButtonStyle`; свои цвета в виджетах не заводить.
 - Виджет HUD с данными пешки — наследник `UPawnHudWidget`.

@@ -10,6 +10,7 @@
 #include "Meta/MetaProgressSubsystem.h"
 #include "Story/StoryChapter.h"
 #include "Story/StoryChapters.h"
+#include "Story/StoryComics.h"
 #include "TimerManager.h"
 #include "TypicalShooter.h"
 
@@ -33,11 +34,16 @@ void URunSession::BeginRun()
 {
 	bRunActive = true;
 	Outcome = ERunOutcome::None;
+	SetPlayersMortalNow(ArePlayersMortal());
+}
+
+void URunSession::SetPlayersMortalNow(const bool bMortal) const
+{
 	for (const TWeakObjectPtr<UPlayerLifeComponent>& Life : Lives)
 	{
 		if (Life.IsValid())
 		{
-			Life->SetMortal(ArePlayersMortal());
+			Life->SetMortal(bMortal);
 		}
 	}
 }
@@ -72,6 +78,14 @@ void URunSession::ReturnToLobby()
 	else
 	{
 		GetWorld()->ServerTravel(URL);
+	}
+}
+
+void URunSession::FinishComic(const URunOutcomeNoticeComponent& Notice)
+{
+	if (Readers.Remove(&Notice) > 0 && Readers.IsEmpty())
+	{
+		GetWorld()->GetTimerManager().SetTimerForNextTick(this, &URunSession::ReturnToLobby);
 	}
 }
 
@@ -138,6 +152,30 @@ bool URunSession::AreAllPlayersDead() const
 	return true;
 }
 
+bool URunSession::TellPlayers(const FGameplayTag Event)
+{
+	TArray<URunOutcomeNoticeComponent*> Notices;
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		if (URunOutcomeNoticeComponent* Notice = URunOutcomeNoticeComponent::Find(It->Get()))
+		{
+			Notices.Add(Notice);
+		}
+	}
+	// Everybody is waited for before the first one can be done.
+	Readers.Reset();
+	if (WillReturnToLobby() && StoryComics::FindForEvent(Event))
+	{
+		Readers.Append(Notices);
+	}
+	const bool bComic = Readers.Num() > 0;
+	for (URunOutcomeNoticeComponent* Notice : Notices)
+	{
+		Notice->NotifyOutcome(Outcome, Event, bComic);
+	}
+	return bComic;
+}
+
 void URunSession::Decide(const ERunOutcome InOutcome)
 {
 	if (Outcome != ERunOutcome::None)
@@ -148,14 +186,12 @@ void URunSession::Decide(const ERunOutcome InOutcome)
 	UE_LOG(LogTypicalShooter, Log, TEXT("Run %s"), InOutcome == ERunOutcome::Won ? TEXT("won: the contract's terms change")
 		: TEXT("lost: the overtime clause takes effect"));
 	OutcomeDelegate.Broadcast(Outcome);
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	if (Outcome == ERunOutcome::Won)
 	{
-		if (URunOutcomeNoticeComponent* Notice = URunOutcomeNoticeComponent::Find(It->Get()))
-		{
-			Notice->NotifyOutcome(Outcome);
-		}
+		SetPlayersMortalNow(false); // ChapterEnding R8
 	}
-	if (WillReturnToLobby())
+	const bool bComic = TellPlayers(Outcome == ERunOutcome::Won && Chapter ? Chapter->CompletedEvent : FGameplayTag());
+	if (WillReturnToLobby() && !bComic)
 	{
 		const float Delay = GetDefault<UGameLoopSettings>()->RunEndDelay;
 		GetWorld()->GetTimerManager().SetTimer(ReturnTimer, FTimerDelegate::CreateUObject(this, &URunSession::ReturnToLobby),

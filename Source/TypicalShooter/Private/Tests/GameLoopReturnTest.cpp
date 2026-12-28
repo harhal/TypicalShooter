@@ -4,43 +4,10 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "GameLoop/GameLoopSettings.h"
 #include "GameLoop/PlayerLifeComponent.h"
 #include "GameLoop/RunSession.h"
+#include "Tests/GameLoopReturnTestFixture.h"
 #include "Tests/ShootingTestFixture.h"
-
-namespace GameLoopReturnTest
-{
-	const TCHAR* TestLobby = TEXT("/Game/Test/Lvl_TestLobby.Lvl_TestLobby");
-
-	/** Sets the lobby and the delay for one test, restores them after. */
-	struct FSettingsScope
-	{
-		UGameLoopSettings* Settings = GetMutableDefault<UGameLoopSettings>();
-		FSoftObjectPath OldLobby = Settings->LobbyMap;
-		float OldDelay = Settings->RunEndDelay;
-
-		FSettingsScope(const TCHAR* Lobby, const float Delay)
-		{
-			Settings->LobbyMap = FSoftObjectPath(Lobby);
-			Settings->RunEndDelay = Delay;
-		}
-
-		~FSettingsScope()
-		{
-			Settings->LobbyMap = OldLobby;
-			Settings->RunEndDelay = OldDelay;
-		}
-	};
-
-	/** A run session whose travel is recorded instead of done. */
-	TSharedRef<TArray<FString>> RecordTravel(URunSession& Session)
-	{
-		TSharedRef<TArray<FString>> Travels = MakeShared<TArray<FString>>();
-		Session.SetTravelOverride([Travels](const FString& URL) { Travels->Add(URL); });
-		return Travels;
-	}
-}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopReturnAfterDelayTest, "TypicalShooter.GameLoop.Outcome.ReturnsAfterDelay", ShootingTest::Flags)
 bool FGameLoopReturnAfterDelayTest::RunTest(const FString& Parameters)

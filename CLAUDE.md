@@ -215,6 +215,7 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Tile states, lamps (`LevelGen/States/`, `StateIndicators/`) | broken / sealed / awaiting power / ready and power links | `TileStates.md`, `StateIndicators.md` |
 | Run, biomes (`Run/`) | run definition, biome and room style assets, enemy / loot level | `Run.md`, `RunBiomes.md`, `BiomeSettings.md` |
 | Game loop, meta (`GameLoop/`, `Meta/`) | lobby → run → lobby, death, pause menu, saved meta progress | `GameLoop.md` |
+| Story: chapters, comics (`Story/`, `GameLoop/StoryIntro`, `GameLoop/ComicScreenComponent`) | saved story events pick the chapter; it sets the last boss and opens biomes; a comic belongs to an event | `ChapterEnding.md` |
 | HUD (`UI/Style/`, `UI/CombatHud/`) | one place for looks; combat HUD is MVP without per-frame polling | `HudStyle.md` |
 | Balance lab (`TypicalShooterEditor/BalanceLab/`) | predicts fights with the game's formulas: a changed attack cycle, shield, grenade or power rule changes there too | `BalanceLab.md` |
 | Settings and values | no values in code: `U*Settings` pages → `DefaultGame.ini`, per-object ones in assets | `NoConstantsInCode.md`, `Docs/Technical/Tools.md` |
