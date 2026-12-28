@@ -26,6 +26,8 @@
 #include "Tests/AutomationCommon.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/NetPIETestSettings.h"
+#include "Story/StorySettings.h"
+#include "Tests/StoryTestFixture.h"
 #include "Tests/TestMaps.h"
 
 namespace GameLoopNetFlowTest
@@ -184,6 +186,8 @@ bool FGameLoopNetFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	State->Saved = NetPIETest::FPlaySettings::Read();
 	NetPIETest::FPlaySettings::ListenServerWithClient().Apply();
+	// The story has begun: no comic in the lobby.
+	StoryTest::UseSave({GetDefault<UStorySettings>()->LobbyEvent});
 	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Lobby));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
@@ -222,6 +226,7 @@ bool FGameLoopNetFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, State, TEXT("Both are back in the lobby"), 40.0, []() { return FState::BothInLobby(); });
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([]() { StoryTest::RestoreSave(); return true; }));
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([State]()
 	{
 		State->Saved.Apply();

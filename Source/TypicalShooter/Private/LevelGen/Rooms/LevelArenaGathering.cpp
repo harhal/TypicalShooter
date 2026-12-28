@@ -8,7 +8,7 @@
 #include "GameFramework/SpectatorPawn.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 
-bool ALevelArena::StartFightWithAll(const TArray<FEnemyWave>& InWaves, const FVector* SpawnAt)
+bool ALevelArena::StartFightWithAll(const TArray<FEnemyWave>& InWaves)
 {
 	if (!CanStartFight())
 	{
@@ -16,7 +16,6 @@ bool ALevelArena::StartFightWithAll(const TArray<FEnemyWave>& InWaves, const FVe
 	}
 	State = ELevelArenaState::Gathering;
 	WaitingWaves = InWaves;
-	WaitingSpawnAt = SpawnAt ? TOptional<FVector>(*SpawnAt) : TOptional<FVector>();
 	UpdateGathering();
 	return true;
 }
@@ -27,7 +26,7 @@ void ALevelArena::UpdateGathering()
 	if (AreAllInside(Players))
 	{
 		const TArray<FEnemyWave> Next = MoveTemp(WaitingWaves);
-		BeginFight(Next, WaitingSpawnAt.GetPtrOrNull());
+		BeginFight(Next);
 		return;
 	}
 	for (ALevelDoor* Door : Doors)

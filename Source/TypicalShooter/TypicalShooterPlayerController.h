@@ -20,6 +20,7 @@ class URunOutcomeNoticeComponent;
 class USurrenderComponent;
 class UPauseMenuComponent;
 class ULobbyStationScreenComponent;
+class UComicScreenComponent;
 class SKeyBindingsPanel;
 class SWidget;
 
@@ -320,6 +321,10 @@ private:
 	/** The lobby station screen (GameLoop R3, R4). */
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<ULobbyStationScreenComponent> StationScreen;
+
+	/** The comics of the story (ChapterEnding R9). */
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UComicScreenComponent> ComicScreen;
 
 	TWeakObjectPtr<AItemsContainer> OpenedContainer;
 	bool bContainerOpened = false;

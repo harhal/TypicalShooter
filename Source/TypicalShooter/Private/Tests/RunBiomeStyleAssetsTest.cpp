@@ -1,6 +1,6 @@
 // Content test of the run's room style assets (RunBiomes R3, ContentLayout R2; edited by hand): every style of the run's
 // biomes has its own tile set with floors, its own tiles and slot objects in its scope (cores / structures are
-// shared), and what its kind of room needs (arena: encounter + spawn point; lift: boss + exit; shop: offer).
+// shared), and what its kind of room needs (arena: encounter + spawn point; lift: exit; shop: offer).
 
 #include "Misc/AutomationTest.h"
 
@@ -45,12 +45,11 @@ namespace RunBiomeStyleAssetsTest
 		const ULevelTileSet* Set = Style.TileSet;
 		if (const ULevelArenaStyle* Arena = Cast<ULevelArenaStyle>(&Style))
 		{
-			Test.TestNotNull(What + TEXT(": encounter"), Arena->Encounter.Get());
+			Test.TestTrue(What + TEXT(": encounter, unless a boss arena"), Arena->Encounter || Arena->IsA<ULevelBossArenaStyle>());
 			Test.TestNotNull(What + TEXT(": spawn point tile"), Set ? Set->FindRole(ELevelTileRole::SpawnPoint) : nullptr);
 		}
-		if (const ULevelElevatorStyle* Elevator = Cast<ULevelElevatorStyle>(&Style))
+		if (Style.IsA<ULevelElevatorStyle>())
 		{
-			Test.TestFalse(What + TEXT(": boss"), Elevator->BossClass.IsNull());
 			Test.TestNotNull(What + TEXT(": exit tile"), Set ? Set->FindRole(ELevelTileRole::Exit) : nullptr);
 		}
 		if (Style.IsA<ULevelShopStyle>())
@@ -70,14 +69,11 @@ bool FRunBiomeStyleAssetsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	TArray<const ULevelRoomStyle*> Styles;
-	for (const bool bFinale : {false, true})
+	for (const ULevelBiome* Biome : RunContentTest::GetBiomes(*Run))
 	{
-		for (const ULevelBiome* Biome : RunContentTest::GetBiomes(*Run, bFinale))
+		for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
 		{
-			for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
-			{
-				Styles.AddUnique(Style);
-			}
+			Styles.AddUnique(Style);
 		}
 	}
 	TestFalse(TEXT("The run has room styles"), Styles.IsEmpty());

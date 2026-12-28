@@ -31,8 +31,6 @@ public:
 
 	/** Server: a ride from From to To (virtual heights above the door's floor: where the cab "is" in its shaft), now. */
 	void StartRide(float From, float To);
-	/** Server: the cab "is" at Height in its shaft, not riding. */
-	void RestAt(float Height);
 
 	/** Where the cab "is" in its shaft (virtual, above the door's floor), cm; the platform itself stays at the door. */
 	UFUNCTION(BlueprintPure, Category = "Elevator")

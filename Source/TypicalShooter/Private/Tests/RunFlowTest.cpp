@@ -24,6 +24,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
+#include "LevelParamsTestDefaults.h"
 #include "Run/RunDefinition.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/AutomationCommon.h"
@@ -249,7 +250,11 @@ bool FRunFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, State, TEXT("The player looks over the first arena"), 1.0, [State]() { return State->LookOverArena(); });
 	Screenshot(State, TEXT("RunFlow_FirstArena"));
 
-	WaitUntil(this, State, TEXT("The player stands before the main exit"), 1.0, [State]() { return State->StandBeforeExit(); });
+	WaitUntil(this, State, TEXT("With the key card the player stands before the main exit"), 1.0, [State]()
+	{
+		LevelParamsTest::TakeKeyCard(*State->Builder);
+		return State->StandBeforeExit();
+	});
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f));
 	WaitUntil(this, State, TEXT("E at the open exit"), 1.0, [State]()
 	{

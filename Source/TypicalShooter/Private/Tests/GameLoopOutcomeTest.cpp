@@ -1,4 +1,4 @@
-// Tests for the run's outcome (GameLoop R14, R15): all players dead = lost, the finale won = won.
+// Tests for the run's outcome (GameLoop R14, R15): all players dead = lost, the last level left = won.
 
 #include "Misc/AutomationTest.h"
 
@@ -74,8 +74,8 @@ bool FGameLoopOutcomeOneAliveContinuesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopOutcomeFinaleWinsTest, "TypicalShooter.GameLoop.Outcome.FinaleWins", ShootingTest::Flags)
-bool FGameLoopOutcomeFinaleWinsTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopOutcomeLeavingWinsTest, "TypicalShooter.GameLoop.Outcome.LeavingWins", ShootingTest::Flags)
+bool FGameLoopOutcomeLeavingWinsTest::RunTest(const FString& Parameters)
 {
 	using namespace GameLoopOutcomeTest;
 	const ShootingTest::FWorldFixture F(true);
@@ -91,7 +91,7 @@ bool FGameLoopOutcomeFinaleWinsTest::RunTest(const FString& Parameters)
 
 	S.Session->BeginRun();
 	S.Session->WinRun();
-	TestEqual(TEXT("The finale won: won"), S.Session->GetOutcome(), ERunOutcome::Won);
+	TestEqual(TEXT("The last level left: won"), S.Session->GetOutcome(), ERunOutcome::Won);
 	TestEqual(TEXT("Decided once"), S.Decided->Num(), 1);
 	return true;
 }

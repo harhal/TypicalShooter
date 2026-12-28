@@ -17,8 +17,8 @@ class TYPICALSHOOTER_API ULevelArenaStyle : public ULevelRoomStyle
 	GENERATED_BODY()
 
 public:
-	/** The enemies of the arena's fight, required: only arenas fight (BiomeSettings R6a, R6b). Bosses are not here: they come
-	 *  from the biome's elevator style. */
+	/** The enemies of the arena's fight, required: only arenas fight (BiomeSettings R6a, R6b). The boss is not here: it comes
+	 *  from the biome's tier, so a boss arena style needs no encounter. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemies")
 	TObjectPtr<const ULevelEncounter> Encounter;
 
@@ -33,7 +33,7 @@ public:
 	/** The spawn point tiles an arena of Kind wants (a style serves big and small arenas). */
 	int32 GetSpawnTileCount(const ELevelRoomKind Kind) const
 	{
-		return Kind == ELevelRoomKind::BigArena ? BigArenaSpawnTiles : SmallArenaSpawnTiles;
+		return Kind == ELevelRoomKind::SmallArena ? SmallArenaSpawnTiles : BigArenaSpawnTiles;
 	}
 
 	/** Looks of the destructible trigger by weight (PuzzleSlots R11); none = the PuzzleDestructible tile's own look. */

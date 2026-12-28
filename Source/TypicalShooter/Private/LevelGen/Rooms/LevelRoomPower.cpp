@@ -6,14 +6,14 @@
 
 namespace LevelRoomPowerImpl
 {
-	/** Rarity of a reward behind Puzzle before the way to it is known (LevelRewardRarity); an elevator's boss waits below. */
-	int32 PuzzleQuality(const FLevelRoomsParams& Params, const int32 Base, const FArenaPuzzleSpec& Puzzle, const ELevelRewardKind Kind)
+	/** Rarity of a reward behind Puzzle before the way to it is known (LevelRewardRarity). */
+	int32 PuzzleQuality(const FLevelRoomsParams& Params, const int32 Base, const FArenaPuzzleSpec& Puzzle)
 	{
-		return Base + ArenaPuzzles::GetEffort(Puzzle, Params.PuzzleEfforts) + (Kind == ELevelRewardKind::Elevator ? Params.PuzzleEfforts.Boss : 0);
+		return Base + ArenaPuzzles::GetEffort(Puzzle, Params.PuzzleEfforts);
 	}
 
 	/** PowerMechanisms: its mechanisms on the arena's free cells (the first may fall back to Fallback); count = placed. */
-	void AddPuzzleMechanisms(FLevelRoomLayout& Layout, FLevelArenaPuzzle& Puzzle, const int32 PuzzleIndex, const int32 Elevator,
+	void AddPuzzleMechanisms(FLevelRoomLayout& Layout, FLevelArenaPuzzle& Puzzle, const int32 PuzzleIndex,
 		TArray<FLevelCell>& Spots, const FLevelCell& Fallback, FRandomStream& Random)
 	{
 		const int32 Wanted = FMath::Max(1, Puzzle.Spec.TriggerCount);
@@ -22,7 +22,6 @@ namespace LevelRoomPowerImpl
 		{
 			FLevelMechanismSpot& Mechanism = Layout.Mechanisms.AddDefaulted_GetRef();
 			Mechanism.Cell = Spots.IsEmpty() ? Fallback : Spots[0];
-			Mechanism.Elevator = Elevator;
 			Mechanism.Puzzle = PuzzleIndex;
 			if (!Spots.IsEmpty())
 			{
@@ -34,7 +33,7 @@ namespace LevelRoomPowerImpl
 
 	/** The puzzle opening Reward, whose rarity rises from its block's base by the triggers that fit; triggers other than
 	 * mechanisms are placed into tile slots by the builder (PuzzleSlots R7). */
-	void AddPuzzle(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Reward, const FArenaPuzzleSpec& Spec, const int32 Elevator,
+	void AddPuzzle(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Reward, const FArenaPuzzleSpec& Spec,
 		TArray<FLevelCell>& Spots, const FLevelCell& Fallback, FRandomStream& Random)
 	{
 		const int32 Index = Layout.Puzzles.AddDefaulted();
@@ -44,10 +43,10 @@ namespace LevelRoomPowerImpl
 		Puzzle.Spec = Spec;
 		if (ArenaPuzzles::GetTriggerKind(Spec.Kind) == EArenaTriggerKind::Mechanism)
 		{
-			AddPuzzleMechanisms(Layout, Puzzle, Index, Elevator, Spots, Fallback, Random);
+			AddPuzzleMechanisms(Layout, Puzzle, Index, Spots, Fallback, Random);
 		}
 		FLevelRewardSpot& Spot = Layout.Rewards[Reward];
-		Spot.Quality = PuzzleQuality(Params, Spot.Quality, Puzzle.Spec, Spot.Kind);
+		Spot.Quality = PuzzleQuality(Params, Spot.Quality, Puzzle.Spec);
 	}
 
 	bool IsButtonPuzzle(const FArenaPuzzleSpec& Spec)
@@ -129,30 +128,24 @@ namespace LevelRoomPowerImpl
 		Layout.Puzzles[Puzzle].Door = Door;
 	}
 
-	void AddRewardPuzzle(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Reward, const int32 Elevator, FRandomStream& Random)
+	void AddRewardPuzzle(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Reward, FRandomStream& Random)
 	{
 		const FLevelRewardSpot Spot = Layout.Rewards[Reward];
 		const FArenaPuzzleSpec Puzzle = RollPuzzle(Layout, Params, Spot.Kind, Spot.Block, Random);
 		TArray<FLevelCell> Spots = LevelRoomCells::RankFree(Layout, Spot.Block, Random);
-		AddPuzzle(Layout, Params, Reward, Puzzle, Elevator, Spots, GetBaseCell(Layout, Spot.Block), Random);
-		for (FLevelBonusElevator& Item : Layout.BonusElevators)
-		{
-			Item.Quality = Item.Block == Elevator ? Layout.Rewards[Reward].Quality : Item.Quality;
-		}
+		AddPuzzle(Layout, Params, Reward, Puzzle, Spots, GetBaseCell(Layout, Spot.Block), Random);
 	}
 
 	void PowerReward(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Reward, FRandomStream& Random)
 	{
 		const FLevelRewardSpot& Spot = Layout.Rewards[Reward];
-		const int32 Room = Layout.GetBlockAt(Spot.Cell);
-		const int32 Elevator = Spot.Kind == ELevelRewardKind::Elevator ? Room : INDEX_NONE;
 		if (Spot.Kind != ELevelRewardKind::Upgraded && Random.FRand() < Params.Power.RewardMechanismShare)
 		{
-			const int32 Door = Layout.FindDoor(Room, Spot.Block);
-			AddMechanism(Layout, GetSide(Layout, Door, Spot.Block), Door).Elevator = Elevator;
+			const int32 Door = Layout.FindDoor(Layout.GetBlockAt(Spot.Cell), Spot.Block);
+			AddMechanism(Layout, GetSide(Layout, Door, Spot.Block), Door);
 			return;
 		}
-		AddRewardPuzzle(Layout, Params, Reward, Elevator, Random);
+		AddRewardPuzzle(Layout, Params, Reward, Random);
 	}
 
 	/** Only a door between two blocks of one layer that nothing locks; the shafts' doors stay as they are. */
@@ -162,12 +155,19 @@ namespace LevelRoomPowerImpl
 		return bPlain && !LevelCells::IsVertical(Door.Dir) && !Door.Joins(Layout.Entrance) && !Door.Joins(Layout.MainExit);
 	}
 
+	/** The players come back from the boss arena to the main exit with the key card (BossArena R3): the doors of its zone never shut. */
+	bool IsWayBack(const FLevelRoomLayout& Layout, const FLevelDoor& Door)
+	{
+		const int32 LastZone = Layout.Blocks[Layout.BossArena].Zone;
+		return Layout.Blocks[Door.BlockA].Zone == LastZone && Layout.Blocks[Door.BlockB].Zone == LastZone;
+	}
+
 	void PowerMainRoute(FLevelRoomLayout& Layout, const float Share, FRandomStream& Random)
 	{
 		for (int32 Index = 1; Index < Layout.MainRoute.Num(); ++Index)
 		{
 			const int32 Door = Layout.FindDoor(Layout.MainRoute[Index - 1], Layout.MainRoute[Index]);
-			if (IsPlainDoor(Layout, Layout.Doors[Door]) && Random.FRand() < Share)
+			if (IsPlainDoor(Layout, Layout.Doors[Door]) && !IsWayBack(Layout, Layout.Doors[Door]) && Random.FRand() < Share)
 			{
 				// Behind the door: taking the element shuts only the way back (TileStates R30a).
 				Layout.Doors[Door].State = ELevelDoorState::Unlocked;
@@ -175,6 +175,12 @@ namespace LevelRoomPowerImpl
 				AddMechanism(Layout, GetSide(Layout, Door, Layout.MainRoute[Index]), Door);
 			}
 		}
+	}
+
+	/** Base rewards and the boss's come with their fight. */
+	bool TakesSource(const ELevelRewardKind Kind)
+	{
+		return Kind != ELevelRewardKind::Base && Kind != ELevelRewardKind::Boss;
 	}
 
 	/** A source of a branch: no trigger of a puzzle, not at a door of the main route. */
@@ -197,7 +203,7 @@ void LevelRooms::PlacePower(FLevelRoomLayout& Layout, const FLevelRoomsParams& P
 	}
 	for (int32 Reward = 0; Reward < Layout.Rewards.Num(); ++Reward)
 	{
-		if (Layout.Rewards[Reward].Kind != ELevelRewardKind::Base && Random.FRand() < Params.Power.BranchShare)
+		if (TakesSource(Layout.Rewards[Reward].Kind) && Random.FRand() < Params.Power.BranchShare)
 		{
 			PowerReward(Layout, Params, Reward, Random);
 		}

@@ -22,7 +22,9 @@ enum EInteractionType
 	Customize,
 	Talk,
 	Read,
-	Review
+	Review,
+	/** Pick up what is no item (the key card, BossArena R8). */
+	PickUp
 };
 
 UINTERFACE(Blueprintable, BlueprintType)

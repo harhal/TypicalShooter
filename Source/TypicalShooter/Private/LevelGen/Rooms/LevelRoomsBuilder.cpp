@@ -10,12 +10,12 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/LevelKeyCard.h"
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
@@ -86,11 +86,7 @@ bool ALevelRoomsBuilder::GenerateAndBuild(const int32 InSeed)
 	if (Biome)
 	{
 		// What the biome's styles say about the plan (BiomeSettings R10a, R14) travels to clients in BuildInfo.Rooms.
-		Rooms.BigArenaHeights = LevelRoomStyles::GetHeightOptions(Biome->Rooms.BigArenaStyles);
-		if (const ULevelCorridorStyle* Corridors = Biome->Rooms.CorridorStyle)
-		{
-			Rooms.CorridorStraightChance = Corridors->StraightChance;
-		}
+		LevelRoomStyles::FillPlanParams(Biome->Rooms, Rooms);
 	}
 	if (!Biome || !LevelRooms::Generate(Rooms, UsedSeed, GetDefault<ULevelGenSettings>()->MaxAttempts, Generated))
 	{
@@ -232,25 +228,16 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetShuffledOptions() const
 
 void ALevelRoomsBuilder::SetUpExits()
 {
-	if (Rooms.bFinale)
-	{
-		SetUpFinale();
-		return;
-	}
 	const TArray<FLevelParams> Options = GetExitOptions();
 	SpawnExit(Layout.MainExit, GetExitOption(Options, 0));
-	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomBonusElevators);
 	for (int32 Index = 0; Index < Layout.BonusElevators.Num(); ++Index)
 	{
-		const FLevelBonusElevator& Spot = Layout.BonusElevators[Index];
-		ALevelExit* Exit = SpawnExit(Spot.Block, GetExitOption(Options, Index + 1));
-		if (Exit)
+		if (ALevelExit* Exit = SpawnExit(Layout.BonusElevators[Index].Block, GetExitOption(Options, Index + 1)))
 		{
-			Exit->GetStates()->SetNeedsPower(true); // its boss's (TileStates R18)
 			BreakIfLeadsNowhere(*Exit);
 		}
-		SetUpBonusElevator(Spot, Exit, Random);
 	}
+	SetUpKeyCard();
 }
 
 ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelParams& Params)
@@ -272,7 +259,7 @@ ALevelExit* ALevelRoomsBuilder::SpawnExit(const int32 Elevator, const FLevelPara
 	Transform.AddToTranslation(-Transform.GetRotation().GetForwardVector() * ULevelGenSettings::Get().ExitInset);
 	const ULevelBiome* ExitBiome = Params.Biome ? Params.Biome.Get() : Biome.Get();
 	const ULevelRoomStyle* ExitStyle = ExitBiome ? ExitBiome->Rooms.ElevatorStyle.Get() : nullptr;
-	UClass* ExitClass = PickActorTile(ELevelTileRole::Exit, ExitStyle, Elevator, TileStateNeeds::ForExit(Elevator != Layout.MainExit));
+	UClass* ExitClass = PickActorTile(ELevelTileRole::Exit, ExitStyle, Elevator, TileStateNeeds::ForExit());
 	if (!ExitClass)
 	{
 		Exits.Add(nullptr); // the exits' order is the cabs' one
@@ -418,9 +405,11 @@ void ALevelRoomsBuilder::Clear()
 	DestroyAll(Mechanisms);
 	DestroyAll(Arenas);
 	DestroyAll(BlockArenas);
-	DestroyAll(BonusElevators);
 	DestroyAll(Puzzles);
 	DestroyAll(PuzzleTriggers);
+	TArray<AActor*> Card{KeyCard};
+	DestroyAll(Card);
+	KeyCard = nullptr;
 	RoomStyles.Reset();
 	Cores.Reset();
 	CorePlacements.Reset();

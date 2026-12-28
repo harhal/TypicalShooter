@@ -9,6 +9,7 @@
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
+#include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomStyle.h"
@@ -46,6 +47,7 @@ bool FRunRoomStylesPickTest::RunTest(const FString& Parameters)
 	FLevelBiomeRooms Rooms;
 	Rooms.BigArenaStyles = Big.Entries();
 	Rooms.SmallArenaStyles = Small.Entries();
+	Rooms.BossArenaStyle = NewObject<ULevelBossArenaStyle>();
 	Rooms.CorridorStyle = LevelParamsTest::MakeStyle<ULevelCorridorStyle>();
 	Rooms.ElevatorStyle = NewObject<ULevelElevatorStyle>();
 	Rooms.ShopStyle = LevelParamsTest::MakeStyle<ULevelShopStyle>();
@@ -76,6 +78,7 @@ bool FRunRoomStylesPickTest::RunTest(const FString& Parameters)
 			Seen.Add(Style);
 			switch (Layout.Blocks[Block].Kind)
 			{
+			case ELevelRoomKind::BossArena: TestTrue(TEXT("The boss arena style"), Style == Rooms.BossArenaStyle); break;
 			case ELevelRoomKind::BigArena: TestTrue(TEXT("A big arena's style"), Big.Has(Style)); break;
 			case ELevelRoomKind::SmallArena: TestTrue(TEXT("A small arena's style"), Small.Has(Style)); break;
 			case ELevelRoomKind::Shop: TestTrue(TEXT("The shop style"), Style == Rooms.ShopStyle); break;
@@ -86,7 +89,7 @@ bool FRunRoomStylesPickTest::RunTest(const FString& Parameters)
 			default: TestTrue(TEXT("Corridors (and normal rooms, until removed) take the corridor style"), Style == Rooms.CorridorStyle); break;
 			}
 			// Arenas pick as before, whatever the other kinds' styles.
-			TestEqual(TEXT("An arena's pick does not depend on the other rooms"), ArenaStyles[Block], Layout.Blocks[Block].IsArena() ? Style : nullptr);
+			TestEqual(TEXT("An arena's pick does not depend on the other rooms"), ArenaStyles[Block], LevelRoomStyles::GetArenaEntries(Rooms, Layout.Blocks[Block].Kind) ? Style : nullptr);
 		}
 	}
 	TestTrue(TEXT("Both weighted styles of a kind appear"), Seen.Contains(Big.A) && Seen.Contains(Big.B));

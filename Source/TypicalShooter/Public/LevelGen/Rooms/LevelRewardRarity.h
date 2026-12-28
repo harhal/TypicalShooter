@@ -23,6 +23,6 @@ namespace LevelRewardRarity
 	/** Rarity of Layout.Rewards[Reward] given the least efforts. */
 	TYPICALSHOOTER_API int32 GetQuality(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, int32 Reward, const TMap<int32, int32>& Efforts);
 
-	/** Rewrites the rewards' and bonus elevators' Quality. */
+	/** Rewrites the rewards' Quality. */
 	TYPICALSHOOTER_API void Apply(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params);
 }

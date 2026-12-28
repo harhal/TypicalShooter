@@ -5,7 +5,6 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
@@ -109,12 +108,10 @@ void ALevelRoomsBuilder::PlacePuzzleMechanisms()
 		{
 			continue;
 		}
-		const FLevelRewardSpot* Reward = Layout.Rewards.IsValidIndex(Puzzle.Reward) ? &Layout.Rewards[Puzzle.Reward] : nullptr;
 		for (const FTransform& Place : PuzzleTriggerSpots[Index])
 		{
 			FLevelMechanismSpot& Spot = Layout.Mechanisms.AddDefaulted_GetRef();
 			Spot.Cell = Geometry.FindCell(Place.GetLocation() + FVector(0.0, 0.0, 1.0));
-			Spot.Elevator = Reward && Reward->Kind == ELevelRewardKind::Elevator ? Layout.GetBlockAt(Reward->Cell) : INDEX_NONE;
 			Spot.Puzzle = Index;
 			MechanismPlaces.Add(Place);
 		}
@@ -144,11 +141,9 @@ ALevelMechanism* ALevelRoomsBuilder::SpawnMechanism(const int32 Index)
 	{
 		Mechanism->InsertElement();
 	}
-	// An elevator's is linked to the elevator (LinkMechanisms).
-	const int32 Door = Spot.Elevator == INDEX_NONE ? Spot.Door : INDEX_NONE;
-	if (Doors.IsValidIndex(Door) && IsValid(Doors[Door]))
+	if (Doors.IsValidIndex(Spot.Door) && IsValid(Doors[Spot.Door]))
 	{
-		Doors[Door]->GetStates()->AddSource(Mechanism->GetStates());
+		Doors[Spot.Door]->GetStates()->AddSource(Mechanism->GetStates());
 	}
 	return Mechanism;
 }
@@ -162,10 +157,6 @@ void ALevelRoomsBuilder::LinkMechanisms()
 		if (!Mechanism || Spot.Puzzle != INDEX_NONE)
 		{
 			continue;
-		}
-		if (const ALevelBonusElevator* Elevator = FindBonusElevator(Spot.Elevator))
-		{
-			Elevator->GetStates()->AddSource(Mechanism->GetStates());
 		}
 		if (Puzzles.IsValidIndex(Spot.PoweredBy) && Puzzles[Spot.PoweredBy])
 		{

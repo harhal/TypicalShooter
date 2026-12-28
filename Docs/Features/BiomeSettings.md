@@ -28,7 +28,7 @@
 - R4a. Лампы расставляются в префабах тайлов маркерами (`ULevelLampComponent`, вид `ELevelLampKind`). При сборке уровня
   маркер становится светом с параметрами своего вида из темы. Бэкрумс-лампа — один из видов.
 - R5. `Rooms` биома содержит только: `ShopStyle`, `ElevatorStyle` (вход, главный выход, бонусный лифт), `CorridorStyle`,
-  `RewardRoomStyle`, `SmallArenaStyles` и `BigArenaStyles` — у двух последних списки **с весами**, выбор по сиду уровня.
+  `RewardRoomStyle`, `BossArenaStyle` ([BossArena](BossArena.md) R6), `SmallArenaStyles` и `BigArenaStyles` — у двух последних списки **с весами**, выбор по сиду уровня.
   Удалены: запасные префабы (`Floor`, `KindFloors`, `Ramp`, `Wall`, `Doorway`, `Stripe`, `DoorStripe`, `Chamfer`,
   `Railing`, `Grate`, `CorridorWallDecor`), `ArenaWavePool`, `NormalRoomStyles`, `StyleOverrides`, `TileSet` биома.
 - R6. **Стиль комнаты** `ULevelRoomStyle` (бывший `ULevelArenaStyle`) содержит: набор тайлов с ролями, опциональное
@@ -36,11 +36,12 @@
   материалы тайлов этой роли, кроме `LevelTheme.Keep`; без смешивания, `BlendWeight` удаляется). Подклассы добавляют своё:
   - стиль арены: ссылка на ассет противников (R6a, обязательна), класс укрытия, триггеры пазлов, варианты вида разрушаемого триггера;
   - стиль магазина: класс витрины, число батарей, есть ли душа, диапазоны цен (без своей таблицы предмета);
-  - стиль лифта: босс;
+  - стиль лифта: ничего своего (босс — в ассете яруса, [BossArena](BossArena.md) R6);
   - стиль коридоров: класс лифта-платформы.
 - R6a. Противники — отдельный ассет `ULevelEncounter`: пул врагов (класс, вес, стоимость, с какого уровня), число волн,
   кривая бюджета волны, максимум врагов в волне. Один ассет можно использовать в нескольких стилях. Ссылка есть
-  только у стиля арены и обязательна: без неё — ошибка валидации. Босс не отсюда: он задан в биоме, в стиле лифта.
+  только у стиля арены и обязательна: без неё — ошибка валидации. Босс не отсюда: он задан в ярусе биома, поэтому
+  стилю арены босса ссылка не нужна.
 - R6b. Бой бывает только на аренах. Тайлы точек спавна ставятся только на арены: их нет в наборе стиля арены — ошибка
   валидации, они есть в наборе другого стиля — предупреждение. Головоломка вне арены (комната с наградой у коридора)
   после решения боя не начинает (`FollowUp` = нет).
@@ -73,8 +74,8 @@
   удалён: на каждом переходе — тайл этой роли.
 - R17. **Награда** — ревард поинт комнаты: генератор сообщает ему, что выдать (таблица, уровень, сид, редкость), событие
   комнаты (бой, головоломка) **активирует** его, а контейнер он выдаёт по своей логике. Роли `Container` нет;
-  `RewardPoint` обязателен для арен и комнат наград. В кабине бонусного лифта ревард поинта нет: после победы над боссом
-  **тайл выхода** (`Exit`) выдаёт контейнер с наградой, а затем открывается и позволяет уехать.
+  `RewardPoint` обязателен для арен и комнат наград. Лифты наград не выдают: особая награда — на арене
+  босса ([BossArena](BossArena.md) R7).
 - R18. **Объекты слотов** — отдельная от тайлов сущность `ULevelSlotObject` (вид слота + префаб): три вида триггеров,
   механизм. Набор стиля держит их отдельным списком с весами; тайлом они не считаются.
 - R19. Объект слота встаёт только в слот своего вида (`ULevelSlotComponent` в префабе тайла), а не по отступам из кода.
@@ -213,7 +214,7 @@ UCLASS() class ULevelShopStyle : public ULevelRoomStyle
     FShopPriceRange ItemPrice, BatteryPrice, SoulPrice;          // the item comes from the biome's LootTable
 };
 
-UCLASS() class ULevelElevatorStyle : public ULevelRoomStyle { TSoftClassPtr<AEnemyCharacter> BossClass; };
+UCLASS() class ULevelElevatorStyle : public ULevelRoomStyle {};
 UCLASS() class ULevelCorridorStyle : public ULevelRoomStyle {};
 
 /** Enemies of a fight; shared by styles. */
@@ -326,7 +327,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - [x] 21. Без ключей и контейнеров в коридорах (R15) — тесты: `TypicalShooter.LevelRooms.LockedDoors`, `LevelTiles.StyleRoles`
 - [x] 22. Лифты-платформы удалены, переход — тайл `Elevator` (R16) — тесты: `TypicalShooter.LevelRooms.Build.Pieces`, `LevelTiles.StyleRoles`
 - [x] 23. Ревард поинт с активацией, награда босса от тайла выхода (R17), роль `Container` удалена — тесты:
-  `TypicalShooter.LevelRooms.RewardPoint`, `LevelRooms.BonusElevator.BossCab`, `LevelTiles.StyleRoles`
+  `TypicalShooter.LevelRooms.RewardPoint`, `LevelTiles.StyleRoles`; с 2026-12-27 награду босса выдаёт его арена
 - [x] 24. `ULevelSlotObject`: триггеры, лампы и механизм — не тайлы, а объекты слотов в своём списке набора (R18) — тесты:
   `TypicalShooter.LevelTiles.SlotObjects`, `LevelTiles.StyleRoles`
 - [x] 25. Лампы и механизмы в слотах (R19) — тесты: `TypicalShooter.PuzzleSlots.Lamps`, `PuzzleSlots.Mechanisms`
@@ -353,8 +354,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   головоломки (арена или коридор), механизм — блока, где стоит (что он берёт, строитель пишет в
   `FLevelMechanismSpot::Resource` на всех машинах: от этого зависит редкость наград), предложение — из набора магазина,
   контейнер — из набора комнаты, где лежит награда или ключ. Нет объекта триггера — головоломки нет, её награда закрыта.
-- **Данные стилей**: виды разрушаемых триггеров (`DestructibleVariants`) и волны (`Encounter`) — стиль арены, босс — стиль
-  лифта, цены и состав магазина — стиль магазина (предмет — из `LootTable` биома).
+- **Данные стилей**: виды разрушаемых триггеров (`DestructibleVariants`) и волны (`Encounter`) — стиль арены, босс — ярус
+  биома, цены и состав магазина — стиль магазина (предмет — из `LootTable` биома).
 - **Высота** (R10a): строитель кладёт высоты стилей `BigArenaStyles` в `FLevelRoomsParams::BigArenaHeights`
   (`LevelRoomStyles::GetHeightOptions`), план выбирает запись и поднимает арену (подробно — [LevelRooms](LevelRooms.md),
   [LevelStructures](LevelStructures.md) R11, [LevelGenerationRules](LevelGenerationRules.md) A5).
@@ -374,7 +375,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   (места механизмов на полу). Механизм обхода: `PlaceDoorMechanisms` — слот двери со стороны
   игрока, нет слота — обход остаётся открытым (TileStates R31). Механизмы головоломки: общий план слотов (`PlanPuzzleSlots`, `ArenaPuzzleFit` может
   сменить вид или число), затем `PlacePuzzleMechanisms`; места — `MechanismPlaces`. В аренах без слотов улучшенная
-  награда и бонусный лифт приходят после зачистки (TileStates R31).
+  награда приходит после зачистки (TileStates R31).
 - **Ниша скоса** (R20, `ALevelChamferNiche`, части — в блюпринтах, `DA_Tile_ChamferNiche` / `DA_Tile_Slums_ChamferNiche`): проём 160 см с полкой
   на 40 см, один слот на любой вид триггера и механизм. Размер проёма не зависит от растяжения скоса, глубина подходит и
   самому короткому. Над лестницей скос сплошной, слоты клеток лестниц не используются. Частоту ниш задаёт вес в наборе.
@@ -382,8 +383,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `LevelRewards::SpawnContainer`. Ревард поинт (`ULevelRewardPointComponent`: `ContainerClass`, виртуальный `Activate` —
   один раз, событие `OnActivated`) стоит в префабе тайла `RewardPoint` или ядра; строитель находит точку награды
   (`GetRewardPoint`), арена активирует её (`ALevelArena::ActivateReward`). Нет точки — нет награды (предупреждение).
-  Награду босса выдаёт выход бонусного лифта: `ALevelExit::GiveReward` (`RewardContainerClass`, `RewardOffset`
-  — сбоку от двери), затем он открыт. Уровень лута вне забега —
+  Награду босса так же выдаёт его арена. Уровень лута вне забега —
   `ULevelGenSettings::DefaultLootLevel` (`ALevelRoomsBuilder::GetLootLevel`).
 - Противники боя — ассет `ULevelEncounter` (`LevelGen/Rooms/LevelEncounter.h`): пул `FLevelEncounterEnemy`, число волн,
   кривая бюджета, максимум в волне. Стиль арены ссылается на него (`Encounter`), `LevelArenaWaves::Roll` бросает волны из
@@ -431,4 +431,4 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `FLevelThemeColors`, `ULevelTheme`, `FLevelSkySettings`) получают одно имя.
 
 ---
-_Сверено с кодом: 2026-12-24_
+_Сверено с кодом: 2026-12-27_

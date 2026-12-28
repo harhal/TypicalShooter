@@ -15,6 +15,7 @@
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelCover.h"
 #include "LevelGen/Rooms/LevelDoor.h"
@@ -183,6 +184,9 @@ namespace LevelBiomeTest
 		const ULevelArenaStyle* Arena = MakeStyle<ULevelArenaStyle>(Set);
 		Biome->Rooms.SmallArenaStyles = {{Arena, 1.f}};
 		Biome->Rooms.BigArenaStyles = {{Arena, 1.f}};
+		ULevelBossArenaStyle* BossArena = MakeStyle<ULevelBossArenaStyle>(Set);
+		BossArena->Size = LevelParamsTest::Rooms().BossArenaSize;
+		Biome->Rooms.BossArenaStyle = BossArena;
 		EnsureExit(*Biome);
 		return Biome;
 	}
@@ -202,6 +206,7 @@ namespace LevelBiomeTest
 		Add(Biome.Rooms.ElevatorStyle);
 		Add(Biome.Rooms.ShopStyle);
 		Add(Biome.Rooms.RewardRoomStyle);
+		Add(Biome.Rooms.BossArenaStyle);
 		for (const TArray<FLevelArenaStyleEntry>* List : {&Biome.Rooms.SmallArenaStyles, &Biome.Rooms.BigArenaStyles})
 		{
 			for (const FLevelArenaStyleEntry& Entry : *List)
@@ -216,6 +221,11 @@ namespace LevelBiomeTest
 	inline ULevelArenaStyle& GetArenaStyle(const ULevelBiome& Biome)
 	{
 		return *const_cast<ULevelArenaStyle*>(Biome.Rooms.SmallArenaStyles[0].Style.Get());
+	}
+
+	inline ULevelBossArenaStyle& GetBossArenaStyle(const ULevelBiome& Biome)
+	{
+		return *const_cast<ULevelBossArenaStyle*>(Biome.Rooms.BossArenaStyle.Get());
 	}
 
 	inline ULevelShopStyle& GetShopStyle(const ULevelBiome& Biome)

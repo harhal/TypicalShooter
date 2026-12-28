@@ -4,6 +4,7 @@
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
+#include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -106,18 +107,13 @@ ULevelRewardPointComponent* ALevelRoomsBuilder::GetRewardPoint(const int32 Rewar
 {
 	const FLevelRewardSpot& Reward = Layout.Rewards[RewardIndex];
 	const int32 Block = Layout.GetBlockAt(Reward.Cell);
-	if (Reward.Kind == ELevelRewardKind::Elevator)
-	{
-		return nullptr;
-	}
 	if (const TArray<TWeakObjectPtr<ULevelRewardPointComponent>>* Points = CoreRewardPoints.Find(Block))
 	{
 		// The core's points in turn, by the rewards of the room before this one.
 		int32 Turn = 0;
 		for (int32 Index = 0; Index < RewardIndex; ++Index)
 		{
-			const FLevelRewardSpot& Other = Layout.Rewards[Index];
-			Turn += Other.Kind != ELevelRewardKind::Elevator && Layout.GetBlockAt(Other.Cell) == Block ? 1 : 0;
+			Turn += Layout.GetBlockAt(Layout.Rewards[Index].Cell) == Block ? 1 : 0;
 		}
 		if (Points->IsValidIndex(Turn))
 		{
@@ -139,5 +135,7 @@ FLevelArenaReward ALevelRoomsBuilder::MakeReward(const int32 Index) const
 	Reward.Point = GetRewardPoint(Index);
 	Reward.Quality = Layout.Rewards[Index].Quality;
 	Reward.Seed = LevelSeeds::MakeContainerSeed(Layout.Seed, Index);
+	const ULevelGenSettings& Settings = ULevelGenSettings::Get();
+	Reward.DisplayName = Layout.Rewards[Index].Kind == ELevelRewardKind::Boss ? Settings.BossRewardName : Settings.RewardName;
 	return Reward;
 }

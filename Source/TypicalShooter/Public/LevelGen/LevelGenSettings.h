@@ -6,6 +6,7 @@
 #include "Engine/DeveloperSettings.h"
 #include "LevelGenSettings.generated.h"
 
+class ALevelKeyCard;
 class ULevelTileSet;
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Level Generation"))
@@ -129,4 +130,12 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "Rewards")
 	FText BossRewardName;
+
+	/** The key to the exits a beaten boss leaves (BossArena R7). */
+	UPROPERTY(Config, EditAnywhere, Category = "Rewards")
+	TSoftClassPtr<ALevelKeyCard> KeyCardClass;
+
+	/** Where it stands beside the boss's reward, in the frame of its point (+X the way it faces). */
+	UPROPERTY(Config, EditAnywhere, Category = "Rewards", meta = (Units = "cm"))
+	FVector KeyCardOffset = FVector::ZeroVector;
 };

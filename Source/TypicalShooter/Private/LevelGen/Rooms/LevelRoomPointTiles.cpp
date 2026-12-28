@@ -96,7 +96,7 @@ TArray<FLevelRewardTile> LevelRoomPointTiles::PlaceRewardTiles(const FLevelRoomL
 	{
 		const FLevelRewardSpot& Spot = Layout.Rewards[Reward];
 		int32* Points = Left.Find(Layout.GetBlockAt(Spot.Cell));
-		if (Spot.Kind == ELevelRewardKind::Elevator || (Points && (*Points)-- > 0))
+		if (Points && (*Points)-- > 0)
 		{
 			continue;
 		}

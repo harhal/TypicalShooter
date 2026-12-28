@@ -27,14 +27,11 @@ namespace LevelTilesFloorMaterialsTest
 	void AddRun(TSet<UMaterialInterface*>& Materials)
 	{
 		const URunDefinition* Run = RunContentTest::LoadRun();
-		for (const bool bFinale : {false, true})
+		for (const ULevelBiome* Biome : Run ? RunContentTest::GetBiomes(*Run) : TArray<const ULevelBiome*>())
 		{
-			for (const ULevelBiome* Biome : Run ? RunContentTest::GetBiomes(*Run, bFinale) : TArray<const ULevelBiome*>())
+			for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
 			{
-				for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
-				{
-					Materials.Add(LevelRoomStyles::GetMaterial(Biome->Theme, Style, ELevelTileRole::Floor).LoadSynchronous());
-				}
+				Materials.Add(LevelRoomStyles::GetMaterial(Biome->Theme, Style, ELevelTileRole::Floor).LoadSynchronous());
 			}
 		}
 	}

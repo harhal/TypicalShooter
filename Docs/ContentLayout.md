@@ -3,7 +3,7 @@
 Где лежит каждый ассет в `Content/`. Живой документ: обновляется в конце каждой фичи перед PR, вместе с остальной
 документацией (шаг в `.claude/skills/feature-workflow`). Фича, которая ввела раскладку, — [ContentLayout](Features/ContentLayout.md).
 
-_Сверено с контентом: 2026-12-27_
+_Сверено с контентом: 2026-12-28_
 
 ## Правило
 
@@ -12,14 +12,14 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 ```
 
 - **Домен** — крупная область игры: `Levels`, `Enemies`, `Items`, `UI`, `Characters`, `Weapons`, `Input`, `Framework`,
-  `Prototyping`, `Balance`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
+  `Prototyping`, `Balance`, `Story`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
 - **Тип** — вид ассета. В `Levels` его задаёт префикс имени (таблица ниже), в остальных доменах — таблицы ниже.
 - Ассет вне комнат и биомов лежит в `Common/Common/Common`; уровни
   ниже типа сохранены, чтобы ассет, который станет своим для яруса или биома (лут биома, враг яруса), просто сменил место.
-- **Ярус** — `Tier1`, `Tier2`, `Tier3`, `Finale`; `Common` — общий для всех ярусов.
+- **Ярус** — `Tier1`, `Tier2`, `Tier3`; `Common` — общий для всех ярусов.
 - **Биом** — имя биома каталога (`Slums`, `Foundry`…), `Test` — тестовый биом; `Common` — общий для яруса.
 - **Комната** — стиль комнаты `<Вид>_<Стиль>` (`Arena_Market`, `Corridor_Slums`, `Shop_Pawnshop`, `RewardRoom_Stash`,
-  `Elevator_StreetLift`); `Common` — не принадлежит одной комнате (биом, тема, общие заготовки).
+  `Elevator_StreetLift`, арена босса `BossArena_<Биом>`); `Common` — не принадлежит одной комнате (биом, тема, общие заготовки).
 - Фирменный стиль биома лежит под биомом (`Tier1/Slums/Arena_Market`), общий стиль яруса — под `Common`
   (`Tier1/Common/Arena_Overpass`), серые шаблоны стилей — `Common/Common/<Вид>_<Стиль>`.
 
@@ -32,7 +32,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `Styles` | `DA_<Вид>Style_` | ассеты стилей комнат |
 | `TileSets` | `DA_TileSet_` | наборы тайлов (стилей и общий `DA_TileSet_GreyRooms`) |
 | `SlotObjects` | `DA_Slot_` | объекты слотов (триггеры, механизмы, предложения магазинов) |
-| `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери, прилавок магазина `BP_GreyRoom_Shop_Counter`) и префабы объектов слотов; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift` |
+| `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери, прилавок магазина `BP_GreyRoom_Shop_Counter`) и префабы объектов слотов; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift`, ключ-карта `BP_KeyCard` |
 | `Encounters` | `DA_Encounter_` | противники стилей арен |
 | `Biomes` | `DA_Biome_`, `DA_Theme_` | биомы и их темы |
 | `Materials` | `M_`, `MI_`, `MF_` | материал темы `M_LevelTheme`, `MI_LevelTheme_*`, поверхности биомов `MI_<Биом>_Surface` |
@@ -43,7 +43,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 - `Levels/Styles/Tier1/Slums/Corridor_Slums/DA_CorridorStyle_Slums`, его тайлы
   `Levels/Prefabs/Tier1/Slums/Corridor_Slums/BP_Slums_*`.
 - `Levels/Biomes/Tier2/Foundry/Common/DA_Biome_Foundry`, `Levels/Materials/Tier2/Foundry/Common/MI_Foundry_Surface`.
-- Финал: `Levels/Styles/Finale/Boardroom/Arena_Boardroom`, `…/Elevator_ExecutiveLift`.
+- Арена босса: `Levels/Styles/Tier1/Slums/BossArena_Slums/DA_BossArenaStyle_Slums`.
 - Серое: `Levels/Prefabs/Common/Common/Common/BP_GreyRoom_Wall`, `Levels/TileSets/Common/Common/Arena_Ritual/DA_TileSet_ArenaStyle_Ritual`.
 - Тест: `Levels/Biomes/Common/Test/Common/DA_Biome_Test`, `DA_Theme_TestHalls`.
 
@@ -51,7 +51,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 
 | Тип | Что |
 |-----|-----|
-| `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`, `BP_EnemyHazardZone` (метка и огонь кастера), дочерний `BP_EnemyRitualCircle` (круг призывательницы), эффекты головы Enforcer `BP_Enforcer_HeadBurst` (осколки) и `BP_ElectricArcs` (дуги); `Common/Test/Common/BP_Boss` (заглушка босса); `Finale/Boardroom/Common/BP_Boss_Finale` |
+| `Blueprints` | `Common/Common/Common`: `BP_Enemy`, `BP_EnemyAIController`, `BP_Enemy_<Тип>`, `BP_EnemyHazardZone` (метка и огонь кастера), дочерний `BP_EnemyRitualCircle` (круг призывательницы), эффекты головы Enforcer `BP_Enforcer_HeadBurst` (осколки) и `BP_ElectricArcs` (дуги); `Common/Test/Common/BP_Boss` (заглушка босса) |
 | `AI` | деревья StateTree: общая часть `ST_Enemy_Positioning` (роли, движение, укрытия) и дерево типа `ST_Enemy_<Тип>`, которое её вкладывает (`ST_Enemy_Shooter` — у всех стрелков и боссов) |
 | `Abilities` | абилки противников `GA_Enemy_<Действие>` (граф атаки и её числа): `GA_Enemy_Ritual`, `GA_Enemy_Mark`, `GA_Enemy_Channel`, `GA_Enemy_Link`, `GA_Enemy_Lunge`, `GA_Enemy_TakeOff`, `GA_Enemy_Dash` |
 | `Meshes` | гончая-робот на своём скелете `SK_RoboHound` / `PA_RoboHound`: `SKM_RoboHound` и её модуль `SM_RoboHound_Module`; тела стрелков на скелете `SK_Mannequin`: `SKM_Enforcer` / `PA_Enforcer` (без головы: она — `SM_Enforcer_Head`, срез шеи `SM_Enforcer_NeckStump`, осколки `SM_Enforcer_HeadShard_*`); тело хакера на нём же `SKM_Hacker` / `PA_Hacker` и его ноутбук `SM_Hacker_LaptopCase` / `_LaptopLid`; паук-дрон `SKM_Arachnomant` на своём скелете `SK_Arachnomant` / `PA_Arachnomant` и его сфера `SM_Arachnomant_Orb`; дуги `SM_ElectricArc_01..03` (исходники — `SourceArt/Characters`); баффер на своём скелете `SK_WarManager` / `PA_WarManager`, по частям: `SKM_WarManager_Demon` / `_Chair` / `_Tablet` / `_Cup` / `_Jacket` / `_Screens`; призывательница на своём скелете `SK_HumanResources` / `PA_HumanResources`: `SKM_HumanResources_Demon` / `_Coat` / `_Megaphone`; кастер на своём скелете `SK_CoachAffirmator` / `PA_CoachAffirmator`: `SKM_CoachAffirmator_Demon` / `_Platform` / `_Halo` |
@@ -66,6 +66,8 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 
 | Домен | Тип | Что |
 |-------|-----|-----|
+| `Story` | `Chapters` | `DA_Chapter_*` (главы сюжета; их порядок — в `DA_Run_Default` → `Chapters`) |
+| | `Comics` | `DA_Comic_*` (страницы и событие, на котором их показывают; список — Project Settings → Game → Story) |
 | `Items` | `Blueprints` | `BP_ItemsContainer` |
 | | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам; Project Settings → Game → Game Items) |
 | | `LootTemplates` | `DA_Loot_*` (шаблоны предметов) |

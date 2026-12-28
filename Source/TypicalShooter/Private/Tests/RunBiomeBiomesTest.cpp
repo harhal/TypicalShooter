@@ -34,27 +34,25 @@ namespace RunBiomeBiomesTest
 		CheckNoErrors(Test, What + TEXT(" theme"), LevelTileValidation::CheckTheme(*Theme));
 	}
 
-	/** A level biome needs every kind of room; the finale's only its lift and a big arena (RunBiomes R10). */
-	void CheckRooms(FAutomationTestBase& Test, const ULevelBiome& Biome, const bool bFinale)
+	/** A level biome needs every kind of room. */
+	void CheckRooms(FAutomationTestBase& Test, const ULevelBiome& Biome)
 	{
 		const FString What = Biome.GetName();
 		const FLevelBiomeRooms& Rooms = Biome.Rooms;
 		Test.TestNotNull(What + TEXT(": elevator"), Rooms.ElevatorStyle.Get());
+		Test.TestNotNull(What + TEXT(": boss arena"), Rooms.BossArenaStyle.Get());
 		Test.TestTrue(What + TEXT(": a big arena"), Rooms.BigArenaStyles.ContainsByPredicate([](const FLevelArenaStyleEntry& Entry) { return Entry.Style && Entry.Weight > 0.f; }));
-		if (!bFinale)
-		{
-			Test.TestNotNull(What + TEXT(": corridor"), Rooms.CorridorStyle.Get());
-			Test.TestNotNull(What + TEXT(": shop"), Rooms.ShopStyle.Get());
-			Test.TestNotNull(What + TEXT(": reward room"), Rooms.RewardRoomStyle.Get());
-			Test.TestTrue(What + TEXT(": a small arena"), Rooms.SmallArenaStyles.ContainsByPredicate([](const FLevelArenaStyleEntry& Entry) { return Entry.Style && Entry.Weight > 0.f; }));
-		}
+		Test.TestNotNull(What + TEXT(": corridor"), Rooms.CorridorStyle.Get());
+		Test.TestNotNull(What + TEXT(": shop"), Rooms.ShopStyle.Get());
+		Test.TestNotNull(What + TEXT(": reward room"), Rooms.RewardRoomStyle.Get());
+		Test.TestTrue(What + TEXT(": a small arena"), Rooms.SmallArenaStyles.ContainsByPredicate([](const FLevelArenaStyleEntry& Entry) { return Entry.Style && Entry.Weight > 0.f; }));
 		for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(Biome))
 		{
 			CheckNoErrors(Test, Style->GetName(), LevelTileValidation::CheckStyle(*Style));
 		}
 	}
 
-	void CheckBiome(FAutomationTestBase& Test, const ULevelBiome& Biome, const bool bFinale)
+	void CheckBiome(FAutomationTestBase& Test, const ULevelBiome& Biome)
 	{
 		const FString What = Biome.GetName();
 		Test.TestTrue(What + TEXT(": in /Game/Levels/Biomes"), RunContentTest::GetPackage(&Biome).StartsWith(TEXT("/Game/Levels/Biomes/")));
@@ -62,7 +60,7 @@ namespace RunBiomeBiomesTest
 		Test.TestNotNull(What + TEXT(": icon"), Biome.Icon.Get());
 		Test.TestNotNull(What + TEXT(": loot table"), Biome.LootTable.Get());
 		CheckTheme(Test, Biome, Biome.Theme);
-		CheckRooms(Test, Biome, bFinale);
+		CheckRooms(Test, Biome);
 		CheckNoErrors(Test, What, LevelTileValidation::CheckBiome(Biome));
 	}
 }
@@ -76,14 +74,11 @@ bool FRunBiomeBiomesValidTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	for (const bool bFinale : {false, true})
+	const TArray<const ULevelBiome*> Biomes = RunContentTest::GetBiomes(*Run);
+	TestFalse(TEXT("Level biomes"), Biomes.IsEmpty());
+	for (const ULevelBiome* Biome : Biomes)
 	{
-		const TArray<const ULevelBiome*> Biomes = RunContentTest::GetBiomes(*Run, bFinale);
-		TestFalse(bFinale ? TEXT("A finale biome") : TEXT("Level biomes"), Biomes.IsEmpty());
-		for (const ULevelBiome* Biome : Biomes)
-		{
-			CheckBiome(*this, *Biome, bFinale);
-		}
+		CheckBiome(*this, *Biome);
 	}
 	return true;
 }

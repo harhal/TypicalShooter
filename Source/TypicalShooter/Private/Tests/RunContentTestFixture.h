@@ -8,7 +8,9 @@
 #include "CoreMinimal.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelGenSettings.h"
+#include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
+#include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
@@ -25,12 +27,11 @@ namespace RunContentTest
 		return LoadObject<URunDefinition>(nullptr, RunPath);
 	}
 
-	/** Biomes of the run's levels (bFinale: the finale's only), each once, in order. */
-	inline TArray<const ULevelBiome*> GetBiomes(const URunDefinition& Run, const bool bFinale)
+	/** Biomes of the run's levels, each once, in order. */
+	inline TArray<const ULevelBiome*> GetBiomes(const URunDefinition& Run)
 	{
 		TArray<const ULevelBiome*> Result;
-		const TArray<FRunLevel> Levels = bFinale ? TArray<FRunLevel>{Run.Finale} : Run.Levels;
-		for (const FRunLevel& Level : Levels)
+		for (const FRunLevel& Level : Run.Levels)
 		{
 			for (const FRunBiomeEntry& Entry : Level.Biomes)
 			{
@@ -50,7 +51,7 @@ namespace RunContentTest
 		TArray<const ULevelRoomStyle*> Result;
 		for (const ULevelRoomStyle* Style : {static_cast<const ULevelRoomStyle*>(Rooms.CorridorStyle.Get()),
 			static_cast<const ULevelRoomStyle*>(Rooms.ElevatorStyle.Get()), static_cast<const ULevelRoomStyle*>(Rooms.ShopStyle.Get()),
-			Rooms.RewardRoomStyle.Get()})
+			Rooms.RewardRoomStyle.Get(), static_cast<const ULevelRoomStyle*>(Rooms.BossArenaStyle.Get())})
 		{
 			if (Style)
 			{
@@ -82,7 +83,7 @@ namespace RunContentTest
 		}
 	}
 
-	/** The grey template set and the set of every style of the run and its finale, each once. */
+	/** The grey template set and the set of every style of the run, each once. */
 	inline TArray<const ULevelTileSet*> GetTileSets()
 	{
 		TArray<const ULevelTileSet*> Sets;
@@ -91,16 +92,13 @@ namespace RunContentTest
 			Sets.Add(Template);
 		}
 		const URunDefinition* Run = LoadRun();
-		for (const bool bFinale : {false, true})
+		for (const ULevelBiome* Biome : Run ? GetBiomes(*Run) : TArray<const ULevelBiome*>())
 		{
-			for (const ULevelBiome* Biome : Run ? GetBiomes(*Run, bFinale) : TArray<const ULevelBiome*>())
+			for (const ULevelRoomStyle* Style : GetStyles(*Biome))
 			{
-				for (const ULevelRoomStyle* Style : GetStyles(*Biome))
+				if (Style->TileSet)
 				{
-					if (Style->TileSet)
-					{
-						Sets.AddUnique(Style->TileSet);
-					}
+					Sets.AddUnique(Style->TileSet);
 				}
 			}
 		}

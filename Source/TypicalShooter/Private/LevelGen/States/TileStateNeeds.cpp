@@ -16,15 +16,14 @@ int32 TileStateNeeds::ForDoor(const ELevelDoorState State, const bool bFight)
 	case ELevelDoorState::Broken: States |= TileStates::MakeStates({ETileState::Broken}); break;
 	case ELevelDoorState::Mechanism:
 	case ELevelDoorState::RewardRoomWall: States |= TileStates::MakeStates({ETileState::AwaitingPower}); break;
-	case ELevelDoorState::Elevator: States |= TileStates::MakeStates({ETileState::Sealed, ETileState::AwaitingPower}); break;
 	default: break;
 	}
 	return States;
 }
 
-int32 TileStateNeeds::ForExit(const bool bBonus)
+int32 TileStateNeeds::ForExit()
 {
-	return bBonus ? TileStates::MakeStates({ETileState::Sealed, ETileState::AwaitingPower}) : TileStates::MakeStates({ETileState::Sealed});
+	return TileStates::MakeStates({ETileState::Sealed, ETileState::AwaitingPower});
 }
 
 int32 TileStateNeeds::ForSlotObject(const ELevelSlotKind Kind)
@@ -45,7 +44,7 @@ TArray<int32> TileStateNeeds::GetAll(const ELevelTileRole Role)
 	case ELevelTileRole::Door:
 		return {ForDoor(ELevelDoorState::Arena, true), ForDoor(ELevelDoorState::Mechanism, false), ForDoor(ELevelDoorState::Mechanism, true),
 			ForDoor(ELevelDoorState::Broken, false)};
-	case ELevelTileRole::Exit: return {ForExit(false), ForExit(true)};
+	case ELevelTileRole::Exit: return {ForExit()};
 	default: return {};
 	}
 }

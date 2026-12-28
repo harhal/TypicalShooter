@@ -51,7 +51,7 @@ bool FTileStatesExitTest::RunTest(const FString& Parameters)
 	ATileStatesTestObject* Boss = Fixture.World->SpawnActor<ATileStatesTestObject>();
 	States->AddSource(Boss->State);
 	TestTrue(TEXT("A source without power: awaits it (R18)"), States->GetState() == ETileState::AwaitingPower && Shows(S::NoPower));
-	TestTrue(TEXT("Its name says so too"), Name().Contains(TEXT("no power")));
+	TestTrue(TEXT("Its name says so too"), Name().Contains(TEXT("key card")));
 	Use();
 	TestEqual(TEXT("No power: no way out"), Uses, 1);
 	Boss->State->SetPowering(true);

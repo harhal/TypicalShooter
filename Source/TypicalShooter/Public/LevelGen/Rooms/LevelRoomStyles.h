@@ -9,6 +9,7 @@
 #include "LevelGen/Tiles/LevelTileRole.h"
 
 class ULevelRoomStyle;
+struct FLevelRoomsParams;
 class ULevelTheme;
 class ULevelTileSet;
 class UMaterialInterface;
@@ -36,6 +37,10 @@ namespace LevelRoomStyles
 	/** The plan's height options of a style list (FLevelRoomsParams::BigArenaHeights): the style's height and the entry's
 	 *  weight, weight 0 for an entry without a style (BiomeSettings R10a). */
 	TYPICALSHOOTER_API TArray<FLevelRoomHeightOption> GetHeightOptions(const TArray<FLevelArenaStyleEntry>& Entries);
+
+	/** What the biome's styles say about the plan (big arenas' heights, the boss arena's size and height, straight corridors:
+	 *  BiomeSettings R10a, R14, BossArena R6), written into Params; a missing style changes nothing. */
+	TYPICALSHOOTER_API void FillPlanParams(const FLevelBiomeRooms& Rooms, FLevelRoomsParams& Params);
 
 	/** Tile sets of all the biome's styles, each once (cores are placed from them). */
 	TYPICALSHOOTER_API TArray<const ULevelTileSet*> GetAllTileSets(const FLevelBiomeRooms& Rooms);

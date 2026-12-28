@@ -23,7 +23,7 @@ namespace LevelTilesCoreContentTest
 	{
 		TArray<UClass*> Prefabs;
 		const URunDefinition* Run = RunContentTest::LoadRun();
-		for (const ULevelBiome* Biome : Run ? RunContentTest::GetBiomes(*Run, false) : TArray<const ULevelBiome*>())
+		for (const ULevelBiome* Biome : Run ? RunContentTest::GetBiomes(*Run) : TArray<const ULevelBiome*>())
 		{
 			for (const ULevelRoomStyle* Style : {static_cast<const ULevelRoomStyle*>(Biome->Rooms.ShopStyle.Get()), Biome->Rooms.RewardRoomStyle.Get()})
 			{
@@ -33,19 +33,16 @@ namespace LevelTilesCoreContentTest
 		return Prefabs;
 	}
 
-	/** Core prefabs of the arenas of the run and its finale. */
+	/** Core prefabs of the arenas of the run. */
 	TArray<UClass*> GetArenaCores()
 	{
 		TArray<UClass*> Prefabs;
 		const URunDefinition* Run = RunContentTest::LoadRun();
-		for (const bool bFinale : {false, true})
+		for (const ULevelBiome* Biome : Run ? RunContentTest::GetBiomes(*Run) : TArray<const ULevelBiome*>())
 		{
-			for (const ULevelBiome* Biome : Run ? RunContentTest::GetBiomes(*Run, bFinale) : TArray<const ULevelBiome*>())
+			for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
 			{
-				for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
-				{
-					RunContentTest::AddPrefabs(Style->IsA<ULevelArenaStyle>() ? Style->TileSet.Get() : nullptr, ELevelTileRole::Core, Prefabs);
-				}
+				RunContentTest::AddPrefabs(Style->IsA<ULevelArenaStyle>() ? Style->TileSet.Get() : nullptr, ELevelTileRole::Core, Prefabs);
 			}
 		}
 		return Prefabs;

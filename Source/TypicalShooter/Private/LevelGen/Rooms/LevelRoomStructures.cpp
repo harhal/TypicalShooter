@@ -91,7 +91,8 @@ TArray<FLevelCell> FLevelStructurePlacement::GetBlockingCells() const
 
 bool LevelRoomStructures::CanHoldStructure(const ELevelRoomKind Kind)
 {
-	return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena || Kind == ELevelRoomKind::Corridor;
+	return Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::SmallArena || Kind == ELevelRoomKind::BossArena
+		|| Kind == ELevelRoomKind::Corridor;
 }
 
 TArray<TArray<FLevelCoreCandidate>> LevelRoomStructures::GatherCandidates(const FLevelRoomLayout& Layout,

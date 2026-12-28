@@ -1,4 +1,4 @@
-// The way every player can always go: from the entrance through every big arena to the main exit (TileStates R26, R30).
+// The way every player can always go: from the entrance through every big arena to the boss arena (TileStates R26, R30, BossArena R3).
 
 #pragma once
 

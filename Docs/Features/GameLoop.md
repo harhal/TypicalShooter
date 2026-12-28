@@ -9,13 +9,13 @@
 ## Что это
 Полный цикл игры. Игрок начинает в **лобби** — хабе штаб-квартиры. Там можно побегать, заглянуть на станции (магазин
 мета-прогресса, гардероб, NPC, архив документов, доска контрактов — пока заглушки) и сесть в **лифт**, который
-начинает [забег](Run.md) в случайном биоме первого яруса ([биомы](RunBiomes.md)). Смерть в забеге (или победа в
-финале) возвращает в лобби.
+начинает [забег](Run.md) в случайном биоме первого яруса ([биомы](RunBiomes.md)). Смерть в забеге (или отъезд с
+последнего уровня) возвращает в лобби.
 
 ## Термины
 Весь цикл говорит языком корпоративного контракта персонажа:
 - **Основной контракт** — задание забега: пройти его до конца.
-- **Изменение условий контракта** — победа в забеге (выигран бой финала).
+- **Изменение условий контракта** — победа в забеге (команда уехала с последнего уровня).
 - **Продление условий контракта** (CONTRACT TERMS EXTENDED) — поражение (погибли все игроки).
 - **Контракт выполнен** — только о **побочном** контракте, взятом и закрытом в рамках одного забега (побочные
   контракты — вне рамок фичи). Основной контракт «выполненным» не бывает: его условия только меняются.
@@ -54,7 +54,8 @@
 - R13. **Наблюдение**: погибший смотрит за живыми игроками (переключение между ними — те же клавиши, что выбор цели).
 - R14. **Поражение**: когда погибли все игроки — у всех экран «Условия контракта продлены», через `RunEndDelay`
   секунд (5) все переходят в лобби.
-- R15. **Победа**: выигранный бой финала — экран «Условия контракта изменены», через `RunEndDelay` все переходят в лобби
+- R15. **Победа**: отъезд с последнего уровня — комикс завершения главы, потом лобби ([ChapterEnding](ChapterEnding.md) R8–R12); без комикса —
+  экран «Условия контракта изменены», через `RunEndDelay` все переходят в лобби
   (вместо немедленного нового забега, как сейчас, [Run](Run.md) / [RunBiomes R10](RunBiomes.md)).
 - R16. **Clock out** (сдаться, «покинуть смену»): в забеге живой игрок может добровольно вернуться в лобби — пункт меню
   паузы (R17). Сначала окно подтверждения с предупреждением «Весь найденный лут будет потерян» (A / Enter — сдаться,
@@ -82,8 +83,8 @@
   `TypicalShooter.GameLoop.Run.SeedFromOptions`, `.FirstLevelTierOne`
 - [x] 3. Смерть игрока в забеге: здоровье без восполнения, состояние «погиб» (R12) — тест:
   `TypicalShooter.GameLoop.Death.PlayerDies`
-- [x] 4. Исход забега: все погибли → поражение, финал выигран → победа (R14, R15, логика без перехода) — тесты:
-  `TypicalShooter.GameLoop.Outcome.AllDeadFails`, `.OneAliveContinues`, `.FinaleWins`
+- [x] 4. Исход забега: все погибли → поражение, отъезд с последнего уровня → победа (R14, R15, логика без перехода) — тесты:
+  `TypicalShooter.GameLoop.Outcome.AllDeadFails`, `.OneAliveContinues`, `.LeavingWins`
 - [x] 5. Возврат в лобби через `RunEndDelay` (переход сервера с клиентами) (R14, R15) — тест:
   `TypicalShooter.GameLoop.Outcome.ReturnsAfterDelay`
 - [x] 6. Наблюдение за живыми (R13) — тест: `TypicalShooter.GameLoop.Death.SpectatesAlive`
@@ -111,7 +112,8 @@
 ## Как устроено
 - **Мета-прогресс** (`Meta/`): `UMetaProgressSaveGame` (мета-валюта) в слоте `MetaProgress` (пользователь 0, локально у
   каждого игрока). `UMetaProgressSubsystem` (подсистема экземпляра игры) загружает слот при запуске; `AddMetaCurrency`
-  (не ниже 0) сразу сохраняет и шлёт `GetChangedDelegate()`; `Get(WorldContext)` — подсистема текущей игры.
+  (не ниже 0) сразу сохраняет и шлёт `GetChangedDelegate()`; `AddStoryEvent` так же записывает сюжетное событие
+  ([ChapterEnding](ChapterEnding.md) R4; теги — `Config/DefaultGameplayTags.ini`), повтор ничего не меняет; `Get(WorldContext)` — подсистема текущей игры.
 - **Старт забега** (`GameLoop/RunTravel.h`; имя параметра и вид URL — `RunSeedOption` / `RunURLFormat` в Project Settings → Game → Game Loop): сид едет в URL перехода (`Lvl_Rooms?RunSeed=N`, `MakeRunURL` / `ParseRunSeed`).
   `ALevelRoomsBuilder::GetStartRunSeed`: свой `Seed`, иначе `RunSeed` из `OptionsString` режима игры, иначе случайный.
   Биом первого уровня — `RunLevels::PickFirstBiome(первая запись забега, сид)`.
@@ -121,7 +123,7 @@
   `DisableMovement`, отмена способностей, у своего игрока выключен ввод пешки; `GetDiedDelegate()`.
 - **Исход забега** (`GameLoop/RunSession`, подсистема мира, сервер): `ALevelRoomsBuilder` с `Run` в `BeginPlay` зовёт
   `BeginRun` — все компоненты жизни (уже начавшие игру и новые, `RegisterLife`) становятся смертными. Все погибли →
-  `ERunOutcome::Lost`; `CompleteRun` (финал выигран) → `WinRun` → `Won`. Исход решается один раз,
+  `ERunOutcome::Lost`; `CompleteRun` (отъезд с последнего уровня) → `WinRun` → `Won`. Исход решается один раз,
   `GetOutcomeDelegate()`. Cvar `TypicalShooter.GameLoop.PlayersMortal 0` оставляет игроков бессмертными: PIE-тесты с
   боями на `Lvl_Rooms` не про конец забега берут `Tests/PlayerMortalityTestGuard.h`.
 - **Возврат в лобби**: `UGameLoopSettings` (Project Settings → Game → Game Loop: `LobbyMap`, `RunEndDelay` = 5 с). С
@@ -191,7 +193,7 @@
   ровно 4 биома первого яруса).
 - `TypicalShooter.GameLoop.Death.*` — смертный игрок погибает без восполнения, бессмертный восполняется, компонент есть у
   персонажа.
-- `TypicalShooter.GameLoop.Outcome.AllDeadFails` / `.OneAliveContinues` / `.FinaleWins` — исход по смертям и финалу.
+- `TypicalShooter.GameLoop.Outcome.AllDeadFails` / `.OneAliveContinues` / `.LeavingWins` — исход по смертям и отъезду.
 - `TypicalShooter.GameLoop.Outcome.ReturnsAfterDelay` / `.StaysWithoutLobby` — переход в лобби через задержку, один раз
   (переход подменён: `URunSession::SetTravelOverride`).
 - `TypicalShooter.GameLoop.Death.SpectatorTargets` (перебор по кругу), `.SpectatesAlive` (три игрока: погибший смотрит
@@ -228,4 +230,4 @@
 - [ ] Экран итогов забега с цифрами (сейчас `SRunEndScreen` показывает только исход).
 
 ---
-_Сверено с кодом: 2026-12-23_
+_Сверено с кодом: 2026-12-28_

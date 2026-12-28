@@ -29,20 +29,18 @@ namespace ArenaPuzzlesGenerateTest
 		return Params;
 	}
 
-	/** Every above-base reward has exactly one puzzle of its arena; base rewards have none. */
+	/** Every above-base reward has exactly one puzzle of its arena; base rewards and the boss's have none. */
 	void CheckRewards(FAutomationTestBase& Test, const FLevelRoomLayout& Layout)
 	{
 		for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 		{
 			const FLevelRewardSpot& Reward = Layout.Rewards[Index];
 			const TArray<FLevelArenaPuzzle> Puzzles = Layout.Puzzles.FilterByPredicate([Index](const FLevelArenaPuzzle& Puzzle) { return Puzzle.Reward == Index; });
-			const bool bBase = Reward.Kind == ELevelRewardKind::Base;
+			const bool bBase = Reward.Kind == ELevelRewardKind::Base || Reward.Kind == ELevelRewardKind::Boss;
 			Test.TestEqual(FString::Printf(TEXT("Seed %d: reward %d puzzles"), Layout.Seed, Index), Puzzles.Num(), bBase ? 0 : 1);
 			if (Puzzles.Num() == 1)
 			{
 				Test.TestEqual(FString::Printf(TEXT("Seed %d: puzzle of the reward's arena"), Layout.Seed), Puzzles[0].Block, Reward.Block);
-				Test.TestTrue(FString::Printf(TEXT("Seed %d: an elevator puzzle has no boss"), Layout.Seed),
-					Reward.Kind != ELevelRewardKind::Elevator || Puzzles[0].Spec.FollowUp != EArenaPuzzleFollowUp::Boss);
 			}
 		}
 	}

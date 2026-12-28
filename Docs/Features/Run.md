@@ -56,12 +56,12 @@
 
 ### Уровень: лут и противники
 - R7. **Лут**: `FLevelParams` несёт `Level`. Все контейнеры уровня с лутом (награды арен и их бонусы, награда
-  бонусного лифта; в тайниках ключей лута нет) получают `LootLevel` = уровень уровня, а не уровень по умолчанию. Без забега — `ULevelGenSettings::DefaultLootLevel` (Project Settings → Level Generation).
+  босса) получают `LootLevel` = уровень уровня, а не уровень по умолчанию. Без забега — `ULevelGenSettings::DefaultLootLevel` (Project Settings → Level Generation).
 - R8. **Уровень противника**: у `AEnemyCharacter` есть уровень (1–100). Его задают до `BeginPlay` (спавнер волн, бой
-  на арене, босс бонусного лифта). Без заданного уровня он равен 1.
+  на арене). Без заданного уровня он равен 1.
 - R9. **Здоровье и урон** растут с уровнем по кривым `HealthMultiplier` / `DamageMultiplier` в настройках
   (`UEnemyLevelSettings`, Project Settings → Game → Enemy Level). На уровне 1 оба равны ×1.
-- R9а. **Босс** бонусного лифта берётся из биома (`BossClass`; с 2026-12-15 — из стиля лифта биома), его уровень = уровень уровня.
+- R9а. **Босс** задан уровнем забега ([BossArena](BossArena.md) R6), его уровень = уровень уровня.
 - R10. **Поведение** растёт с уровнем по кривым тех же настроек: разброс выстрела (меньше — точнее), интервал между
   очередями (меньше — чаще), скорость передвижения. Координатор группы добавляет атакующие жетоны
   (`TokenBonus` по кривой от уровня группы = наибольший уровень в ней). На уровне 1 поведение такое же, как сейчас.
@@ -150,8 +150,8 @@
   `PickBiomes` следующей записи сидом `Hash(сид раскладки, "RunExits")`, её `Level`, `Rooms` её профиля (нет профиля — текущие). Нет забега или
   следующей записи — прежний `GetShuffledOptions` (`NextLevelOptions` или тот же биом). Переход через выход с забегом
   берёт `Level` из параметров выхода. Геттеры `GetRunLevelNumber` / `GetDifficultyLevel` читают `BuildInfo`, поэтому
-  работают и на клиенте (`GetLevel` занят `AActor`). `GetLootLevel` — уровень лута, который сборщик отдаёт аренам и
-  бонусным лифтам (их наградные контейнеры): с забегом — уровень записи, без — `ULevelGenSettings::DefaultLootLevel`, в 1–100.
+  работают и на клиенте (`GetLevel` занят `AActor`). `GetLootLevel` — уровень лута, который сборщик отдаёт аренам
+  (их наградным контейнерам): с забегом — уровень записи, без — `ULevelGenSettings::DefaultLootLevel`, в 1–100.
 - **Знак и конец забега**: `FLevelParams` выхода несёт `RunLevelNumber` / `RunLevelCount` (для «N / M») и `bEndsRun`.
   На последней записи `GetExitOptions` отдаёт каждому выходу `MakeRunEndOptions` (`bEndsRun`, без биома). Текст —
   `ALevelExit::GetDestination`, форматы — в `BP_GreyRoom_Exit`: «биом · N / M», без забега просто биом (знак этапа 1 не изменился).
@@ -173,7 +173,7 @@
   ограничения `MaxTokens`, но не больше размера группы (`EnemyCoordination::TokenCount(..., Bonus)`).
 - **Уровень противников уровня** (R8): сборщик отдаёт `ALevelArena::EnemyLevel` = `GetEnemyLevel()` (уровень записи
   забега; без забега 1), арена передаёт его своему `AEnemyWaveSpawner::EnemyLevel` в каждом бою, а спавнер создаёт
-  противников отложенно и вызывает `SetEnemyLevel` до `BeginPlay`. Босс бонусного лифта выходит через бой соседней
+  противников отложенно и вызывает `SetEnemyLevel` до `BeginPlay`. Босс выходит через бой своей
   арены, поэтому получает тот же уровень (R9а).
 - **Противники арены** — ассет `ULevelEncounter` (`LevelGen/Rooms/LevelEncounter.h`), на него ссылается стиль арены
   (`ULevelArenaStyle::Encounter`; обязательна, BiomeSettings R6a): `Enemies` (`FLevelEncounterEnemy` {`EnemyClass`,
@@ -204,8 +204,8 @@
   белый; биомы и забег `DA_Run_Default` — из [RunBiomes.md](RunBiomes.md), тестовый Foundry удалён); мастер-материал `M_LevelTheme`. Стили задают оверрайды: пол — `MI_LevelTheme_Floor`, рамы дверей (роль `Door`), рампы и укрытия —
   `MI_LevelTheme_Accent`.
 - Серые стили арен `DA_ArenaStyle_*` (`/Game/Levels/Styles/Common/Common/Arena_*`) (свой набор тайлов с ядрами `DA_TileSet_ArenaStyle_*`, противники
-  `DA_Encounter_*`, высота): `Security` (`BP_Enemy_Enforcer`; высокая), `Ritual` (`BP_Enemy_Enforcer` ×3 и `BP_Boss` ценой 4 с уровня 30;
-  два слоя), `Hellfire` (`BP_Enemy_Enforcer`, бюджет 4 → 14; один слой). Стили коридора, лифта (с боссом `BP_Boss`), магазина и
+  `DA_Encounter_*`, высота): `Security` (`BP_Enemy_Enforcer`; высокая), `Ritual` (`BP_Enemy_Enforcer` ×3, кастер, гончая, с уровня 10 призыватель;
+  два слоя), `Hellfire` (`BP_Enemy_Enforcer`, бюджет 4 → 14; один слой). Стили коридора, лифта, магазина и
   наградной комнаты — `DA_CorridorStyle_Grey`, `DA_ElevatorStyle_Grey`, `DA_ShopStyle_Market`, `DA_RewardRoomStyle_Vault`.
   Halls: большие арены Security 2 / Ritual 1, малые Security / Hellfire; Foundry: большие Hellfire 2 / Ritual 1, малые
   Ritual / Hellfire.
@@ -227,7 +227,7 @@
 - `TypicalShooter.Run.Build.*` (`Private/Tests/RunBuildTest.cpp`, голый мир): `FirstLevelFromRun` (биом и уровень
   первой записи, `BuildInfo`), `ExitsFromNextLevel` (сид с бонусным лифтом: выходы ведут в разные биомы второй
   записи с её уровнем; после выхода — номер 2, уровень и биом выхода, выходы ведут в третью запись),
-  `WithoutRunUnchanged` (без забега — свой биом, номер 0), `LootLevelFromRun` (арены и бонусные лифты получают уровень
+  `WithoutRunUnchanged` (без забега — свой биом, номер 0), `LootLevelFromRun` (арены получают уровень
   записи; без забега — `DefaultLootLevel` из настроек), `ExitSign` («биом · 2 / 3» на знаке и в имени), `CompletesAfterLastLevel`
   (выходы последней записи кончают забег и так подписаны; переход — событие один раз, новый забег: номер 1, уровень и
   биом первой записи, другой сид, выходы снова ведут на уровень 2).
@@ -274,4 +274,4 @@
   детерминирован), но не проверены на реальном соединении.
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-27_

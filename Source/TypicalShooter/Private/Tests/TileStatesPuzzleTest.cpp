@@ -8,10 +8,10 @@
 #include "EngineUtils.h"
 #include "InventoryComponent.h"
 #include "ItemsContainer.h"
+#include "LevelDoorTestContent.h"
 #include "ShootingTestFixture.h"
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaButtonTrigger.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
@@ -159,12 +159,11 @@ bool FTileStatesPuzzleTargetsTest::RunTest(const FString& Parameters)
 	const TArray<TObjectPtr<AArenaPuzzleTrigger>> Buttons = Setup.SpawnButtons(1);
 	TestEqual(TEXT("A trigger without a puzzle needs no power"), Buttons[0]->GetStates()->GetState(), ETileState::Ready);
 	Setup.SpawnPuzzle(EArenaPuzzleKind::PressButton, [&](AArenaPuzzle& Puzzle) { Puzzle.Triggers = Buttons; });
-	ALevelBonusElevator* Elevator = Setup.Fixture.World->SpawnActor<ALevelBonusElevator>();
-	TestEqual(TEXT("The elevator awaits power"), Elevator->GetStates()->GetState(), ETileState::AwaitingPower);
-	Elevator->GetStates()->AddSource(Setup.Puzzle->GetStates());
-	TestFalse(TEXT("and waits"), Elevator->GetStates()->IsPowering());
+	ALevelDoor* Door = LevelDoorTest::Spawn(*Setup.Fixture.World, ELevelDoorState::Mechanism, FTransform(FVector(3000.f, 0.f, 0.f)));
+	Door->GetStates()->AddSource(Setup.Puzzle->GetStates());
+	TestEqual(TEXT("The door awaits power"), Door->GetStates()->GetState(), ETileState::AwaitingPower);
 	FSetup::Press(Buttons[0]);
-	TestTrue(TEXT("Solved: the cab (none here) is called and arrives"), Elevator->GetStates()->IsPowering());
+	TestTrue(TEXT("Solved: it powers its target"), Door->GetStates()->CanUse());
 	return true;
 }
 

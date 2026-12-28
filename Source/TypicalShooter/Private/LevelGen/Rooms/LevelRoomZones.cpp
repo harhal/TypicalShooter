@@ -113,10 +113,18 @@ namespace LevelRoomZonesImpl
 		return Algo::AllOf(Block.Cells, [&Layout](const FLevelCell& Cell) { return Layout.IsFree(LevelCells::GetNeighbor(Cell, ELevelCellDir::Up)); });
 	}
 
-	/** A big arena after the zone where it can stand as high as Height asks (two layers: raised now, LevelGenerationRules
+	/** An arena to place: its kind and what its style says. */
+	struct FArenaRequest
+	{
+		ELevelRoomKind Kind = ELevelRoomKind::BigArena;
+		FLevelSizeRange Size;
+		ELevelRoomHeight Height = ELevelRoomHeight::OneLayer;
+	};
+
+	/** The arena after the zone where it can stand as high as its style asks (two layers: raised now, LevelGenerationRules
 	 *  A5; tall: free above, its air is taken once the plan is complete): the zone's corridors farthest first, an arena
 	 *  that does not fit is taken back; INDEX_NONE if none fits. */
-	int32 PlaceRaisedArena(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const ELevelRoomHeight Height,
+	int32 PlaceRaisedArena(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const FArenaRequest& Request,
 		FRandomStream& Random, FRandomStream& Raise)
 	{
 		const TMap<int32, int32> Distances = LevelRoomGraph::FindDistances(Layout, Layout.Entrance, LevelRoomGraph::AnyConnection);
@@ -124,13 +132,13 @@ namespace LevelRoomZonesImpl
 		Corridors.StableSort([&Distances](const int32 A, const int32 B) { return Distances.FindRef(A) > Distances.FindRef(B); });
 		for (const int32 Corridor : Corridors)
 		{
-			const int32 Arena = LevelRooms::AttachBlock(Layout, Corridor, ELevelRoomKind::BigArena, Params.BigArenaSize.Min,
-				Params.BigArenaSize.Roll(Random), Zone, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random);
+			const int32 Arena = LevelRooms::AttachBlock(Layout, Corridor, Request.Kind, Request.Size.Min,
+				Request.Size.Roll(Random), Zone, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random);
 			if (Arena == INDEX_NONE)
 			{
 				continue;
 			}
-			const bool bFits = Height == ELevelRoomHeight::TwoLayer ? LevelRooms::RaiseArena(Layout, Arena, Params.TwoLayer, Raise) : HasFreeAbove(Layout, Layout.Blocks[Arena]);
+			const bool bFits = Request.Height == ELevelRoomHeight::TwoLayer ? LevelRooms::RaiseArena(Layout, Arena, Params.TwoLayer, Raise) : HasFreeAbove(Layout, Layout.Blocks[Arena]);
 			if (bFits)
 			{
 				return Arena;
@@ -149,6 +157,59 @@ namespace LevelRoomZonesImpl
 			Weights.Add(Option.Weight);
 		}
 		return LootRandom::PickWeightedIndex(Random, Weights);
+	}
+
+	/** The zone's rolls for raising its arena: a stream of their own, so a style's height does not shift the rest of the
+	 *  plan's rolls (LevelGenerationRules A5). */
+	FRandomStream MakeRaiseStream(const FLevelRoomLayout& Layout, const int32 Zone)
+	{
+		return FRandomStream(HashCombine(GetTypeHash(Layout.Seed), LevelSeeds::Salt(Zone, ELevelSeedStream::LevelRoomTwoLayer)));
+	}
+
+	/** A raised arena first where it fits as high as its style asks, else a one layer one; INDEX_NONE if none fits. */
+	int32 PlaceArena(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, const FArenaRequest& Request,
+		FRandomStream& Random, FRandomStream& Raise)
+	{
+		int32 Arena = Request.Height != ELevelRoomHeight::OneLayer ? PlaceRaisedArena(Layout, Params, Zone, Request, Random, Raise) : INDEX_NONE;
+		if (Arena == INDEX_NONE)
+		{
+			Arena = PlaceAfterGrownZone(Layout, Params, Zone, Request.Kind, Request.Size, ELevelDoorState::Arena, Random);
+		}
+		if (Arena != INDEX_NONE)
+		{
+			Layout.Blocks[Arena].Height = Request.Height;
+		}
+		return Arena;
+	}
+
+	/** The big arena ending the zone; INDEX_NONE if it does not fit. */
+	int32 PlaceBigArena(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Zone, FRandomStream& Random)
+	{
+		FRandomStream Raise = MakeRaiseStream(Layout, Zone);
+		// The arena's style entry first: its height decides how the arena is placed (BiomeSettings R10a).
+		const int32 Entry = PickHeightOption(Params.BigArenaHeights, Raise);
+		const ELevelRoomHeight Height = Entry != INDEX_NONE ? Params.BigArenaHeights[Entry].Height : ELevelRoomHeight::OneLayer;
+		const int32 Arena = PlaceArena(Layout, Params, Zone, {ELevelRoomKind::BigArena, Params.BigArenaSize, Height}, Random, Raise);
+		if (Arena != INDEX_NONE)
+		{
+			Layout.BigArenas.Add(Arena);
+			Layout.Blocks[Arena].StyleEntry = Entry;
+		}
+		return Arena;
+	}
+
+	/** The last zone's end (BossArena R1, R4): the boss arena at its farthest corridor, then the main exit; false if one does not fit. */
+	bool PlaceLevelEnd(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
+	{
+		const int32 Zone = Params.ArenaCount;
+		FRandomStream Raise = MakeRaiseStream(Layout, Zone);
+		Layout.BossArena = PlaceArena(Layout, Params, Zone, {ELevelRoomKind::BossArena, Params.BossArenaSize, Params.BossArenaHeight}, Random, Raise);
+		if (Layout.BossArena == INDEX_NONE)
+		{
+			return false;
+		}
+		Layout.MainExit = PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::MainExit, {1, 1}, ELevelDoorState::Unlocked, Random);
+		return Layout.MainExit != INDEX_NONE;
 	}
 
 	void PlaceSmallArenas(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
@@ -210,56 +271,23 @@ namespace LevelRooms
 			{
 				return false;
 			}
-			const bool bLast = Zone == Params.ArenaCount;
-			// Its own stream: the style pick does not shift the rest of the plan's rolls (LevelGenerationRules A5).
-			FRandomStream Raise(HashCombine(GetTypeHash(Layout.Seed), LevelSeeds::Salt(Zone, ELevelSeedStream::LevelRoomTwoLayer)));
-			// The arena's style entry first: its height decides how the arena is placed (BiomeSettings R10a).
-			const int32 Entry = bLast ? INDEX_NONE : PickHeightOption(Params.BigArenaHeights, Raise);
-			const ELevelRoomHeight Height = Entry != INDEX_NONE ? Params.BigArenaHeights[Entry].Height : ELevelRoomHeight::OneLayer;
-			// A raised arena first where it fits as high as its style asks; else a one layer one.
-			const int32 Raised = Height != ELevelRoomHeight::OneLayer ? PlaceRaisedArena(Layout, Params, Zone, Height, Random, Raise) : INDEX_NONE;
-			const int32 Next = Raised != INDEX_NONE ? Raised : bLast
-				? PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::MainExit, {1, 1}, ELevelDoorState::Unlocked, Random)
-				: PlaceAfterGrownZone(Layout, Params, Zone, ELevelRoomKind::BigArena, Params.BigArenaSize, ELevelDoorState::Arena, Random);
-			if (Next == INDEX_NONE)
+			if (Zone == Params.ArenaCount)
+			{
+				break;
+			}
+			Root = PlaceBigArena(Layout, Params, Zone, Random);
+			if (Root == INDEX_NONE)
 			{
 				return false;
 			}
-			if (bLast)
-			{
-				Layout.MainExit = Next;
-			}
-			else
-			{
-				Layout.BigArenas.Add(Next);
-				Layout.Blocks[Next].StyleEntry = Entry;
-				Layout.Blocks[Next].Height = Height;
-			}
-			Root = Next;
 			RootDoor = ELevelDoorState::Arena;
+		}
+		if (!PlaceLevelEnd(Layout, Params, Random))
+		{
+			return false;
 		}
 		PlaceSmallArenas(Layout, Params, Random);
 		PruneDeadEndCorridors(Layout);
-		return true;
-	}
-
-	bool BuildFinalePlan(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
-	{
-		Layout.Space.Radius = Params.Radius;
-		Layout.Space.LayerCount = Params.LayerCount;
-		Layout.bFinale = true;
-		if (!LevelRoomZonesImpl::PlaceEntrance(Layout, Params.EntranceFace, Random))
-		{
-			return false;
-		}
-		const int32 Arena = AttachBlock(Layout, Layout.Entrance, ELevelRoomKind::BigArena, Params.BigArenaSize.Min, Params.BigArenaSize.Roll(Random),
-			0, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random, Params.EntranceFace);
-		if (Arena == INDEX_NONE)
-		{
-			return false;
-		}
-		Layout.BigArenas.Add(Arena);
-		Layout.MainRoute = {Layout.Entrance, Arena};
 		return true;
 	}
 

@@ -58,11 +58,7 @@ bool FLevelRoomsDoorApiTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The graph hears of both"), Door->Events == FEvents({State(ETileState::Sealed), TEXT("shut")}));
 	TestTrue(TEXT("Sealed: does not open whatever the graph asks"), !Door->CanOpen() && !Door->RequestOpen() && !Door->IsOpen());
 	Door->SetArenaLocked(false);
-	Door->SetHeldShut(true);
-	TestFalse(TEXT("Held shut: does not open"), Door->RequestOpen());
-	Door->SetHeldShut(false);
-	Door->SetHeldOpen(true);
-	TestTrue(TEXT("Held open: opens by itself, does not close"), Door->IsOpen() && Door->ShouldStayOpen() && !Door->RequestClose());
+	TestTrue(TEXT("The fight over: opens again"), Door->RequestOpen());
 
 	TestFalse(TEXT("A broken door"), SpawnDoor(World, ELevelDoorState::Broken, 4000.f)->RequestOpen());
 	TestFalse(TEXT("A door without power"), SpawnDoor(World, ELevelDoorState::Mechanism, 5000.f)->RequestOpen());

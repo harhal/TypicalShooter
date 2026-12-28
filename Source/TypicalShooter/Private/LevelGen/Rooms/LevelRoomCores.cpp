@@ -22,7 +22,7 @@ namespace LevelRoomCoresImpl
 	{
 		const int32 Rewards = Layout.Rewards.FilterByPredicate([&Layout, Block](const FLevelRewardSpot& Spot)
 		{
-			return Spot.Kind != ELevelRewardKind::Elevator && Layout.GetBlockAt(Spot.Cell) == Block;
+			return Layout.GetBlockAt(Spot.Cell) == Block;
 		}).Num();
 		return FMath::Max(0, Rewards - CorePoints);
 	}

@@ -20,13 +20,30 @@
 #include "GameFramework/GameModeBase.h"
 #include "TypicalShooter.h"
 
-const FRunLevel* ALevelRoomsBuilder::GetRunLevel(const int32 Index) const
+namespace LevelRoomsBuilderRunPrivate
 {
-	if (Run && Index == Run->Levels.Num() && Run->HasFinale())
+	/** The shape of the run's level Index: its layout profile's (Default without one); the last level has the main exit alone,
+	 *  as every lift would end the run (ChapterEnding R7a). */
+	FLevelRoomsParams GetRooms(const URunDefinition& Run, const int32 Index, const FLevelRoomsParams& Default)
 	{
-		return &Run->Finale;
+		const ULevelLayoutProfile* Profile = Run.Levels[Index].LayoutProfile;
+		FLevelRoomsParams Rooms = Profile ? Profile->Rooms : Default;
+		if (Index == Run.Levels.Num() - 1)
+		{
+			Rooms.BonusElevatorCount = {0, 0};
+		}
+		return Rooms;
 	}
-	return Run && Run->Levels.IsValidIndex(Index) ? &Run->Levels[Index] : nullptr;
+}
+
+TOptional<FRunLevel> ALevelRoomsBuilder::GetRunLevel(const int32 Index) const
+{
+	if (!Run || !Run->Levels.IsValidIndex(Index))
+	{
+		return {};
+	}
+	const URunSession* Session = URunSession::Get(this);
+	return RunLevels::ForChapter(*Run, Index, Session ? Session->GetChapter() : nullptr);
 }
 
 int32 ALevelRoomsBuilder::GetStartRunSeed() const
@@ -42,15 +59,17 @@ int32 ALevelRoomsBuilder::GetStartRunSeed() const
 
 void ALevelRoomsBuilder::StartRun()
 {
-	const FRunLevel* First = GetRunLevel(0);
-	if (const ULevelLayoutProfile* Profile = First ? First->LayoutProfile : LayoutProfile)
+	if (URunSession* Session = Run ? URunSession::Get(this) : nullptr)
 	{
-		Rooms = Profile->Rooms;
+		Session->PickChapter(Run->Chapters);
 	}
+	const TOptional<FRunLevel> First = GetRunLevel(0);
 	if (!First)
 	{
+		Rooms = LayoutProfile ? LayoutProfile->Rooms : Rooms;
 		return;
 	}
+	Rooms = LevelRoomsBuilderRunPrivate::GetRooms(*Run, 0, Rooms);
 	if (const ULevelBiome* Picked = RunLevels::PickFirstBiome(*First, RunSeed))
 	{
 		Biome = Picked;
@@ -66,25 +85,22 @@ TArray<FLevelParams> ALevelRoomsBuilder::GetExitOptions() const
 		return GetShuffledOptions();
 	}
 	const int32 ExitCount = 1 + Layout.BonusElevators.Num();
-	const FRunLevel* Next = GetRunLevel(LevelNumber + 1);
+	const TOptional<FRunLevel> Next = GetRunLevel(LevelNumber + 1);
 	if (!Next)
 	{
 		return MakeRunEndOptions(ExitCount);
 	}
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::RunExits);
 	TArray<FLevelParams> Options;
-	// Every exit of the last level leads to the finale (RunBiomes R10).
-	const bool bToFinale = Next == &Run->Finale;
-	const TArray<const ULevelBiome*> Biomes = bToFinale ? RunLevels::PickBiomes(*Next, ExitCount, Random) : PickExitBiomes(*Next, ExitCount, Random);
-	for (const ULevelBiome* NextBiome : Biomes)
+	for (const ULevelBiome* NextBiome : PickExitBiomes(*Next, ExitCount, Random))
 	{
 		FLevelParams& Params = Options.AddDefaulted_GetRef();
 		Params.Biome = NextBiome;
 		Params.Level = Next->Level;
-		Params.Rooms = Next->LayoutProfile ? Next->LayoutProfile->Rooms : Rooms;
+		Params.Rooms = LevelRoomsBuilderRunPrivate::GetRooms(*Run, LevelNumber + 1, Rooms);
 		// LevelNumber counts from 0, the shown number of the next level from 1.
 		Params.RunLevelNumber = LevelNumber + 1 + 1;
-		Params.RunLevelCount = bToFinale ? 0 : Run->Levels.Num(); // the finale's sign: its name alone
+		Params.RunLevelCount = Run->Levels.Num();
 	}
 	return Options.IsEmpty() ? GetShuffledOptions() : Options;
 }
@@ -138,22 +154,7 @@ TArray<FLevelParams> ALevelRoomsBuilder::MakeRunEndOptions(const int32 ExitCount
 	return Options;
 }
 
-void ALevelRoomsBuilder::SetUpFinale()
-{
-	for (ALevelArena* Arena : Arenas)
-	{
-		if (IsValid(Arena))
-		{
-			// Not while the arena still runs its fight's end: the run's next level replaces it.
-			Arena->GetFightOverDelegate().AddWeakLambda(this, [this](ALevelArena*)
-			{
-				GetWorldTimerManager().SetTimerForNextTick(this, &ALevelRoomsBuilder::CompleteRun);
-			});
-		}
-	}
-}
-
-TArray<FEnemyWave> ALevelRoomsBuilder::MakeFinaleWaves() const
+TArray<FEnemyWave> ALevelRoomsBuilder::MakeBossWaves() const
 {
 	FEnemyWaveEntry Boss;
 	Boss.EnemyClass = GetBossClass();

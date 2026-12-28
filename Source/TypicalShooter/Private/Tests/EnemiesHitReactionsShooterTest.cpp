@@ -67,8 +67,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesHitReactionsLayerTest, "TypicalShooter.
 bool FEnemiesHitReactionsLayerTest::RunTest(const FString& Parameters)
 {
 	for (const TCHAR* Path : {EnemyTypesTestContent::ShooterPath,
-		TEXT("/Game/Enemies/Blueprints/Common/Test/Common/BP_Boss.BP_Boss_C"),
-		TEXT("/Game/Enemies/Blueprints/Finale/Boardroom/Common/BP_Boss_Finale.BP_Boss_Finale_C")})
+		TEXT("/Game/Enemies/Blueprints/Common/Test/Common/BP_Boss.BP_Boss_C")})
 	{
 		const ShootingTest::FWorldFixture F(true);
 		AEnemyCharacter* Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(LoadClass<AEnemyCharacter>(nullptr, Path), FTransform::Identity);

@@ -7,7 +7,6 @@
 
 #include "LevelRoomsTestFixture.h"
 #include "RunBuildTestFixture.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
 
@@ -22,10 +21,10 @@ bool FLevelRoomsDestructibleWallArenaTest::RunTest(const FString& Parameters)
 	Builder->Rooms = LevelRoomsTest::MakeParams();
 	Builder->Rooms.Cover.PillarWeight = 0.f;
 	Builder->Rooms.BigArenaBonuses = Builder->Rooms.SmallArenaBonuses = FLevelArenaBonusChances(1.f);
-	Builder->Rooms.BonusElevatorCount = {1, 1};
+	Builder->Rooms.BonusElevatorCount = {0, 0};
 	Builder->Rooms.RewardRoomCount = {2, 2};
 	Builder->Rooms.SideRewardRoomShare = 0.f;
-	for (FArenaPuzzleChances* Chances : {&Builder->Rooms.Puzzles.RewardRoom, &Builder->Rooms.Puzzles.UpgradedReward, &Builder->Rooms.Puzzles.BonusElevator})
+	for (FArenaPuzzleChances* Chances : {&Builder->Rooms.Puzzles.RewardRoom, &Builder->Rooms.Puzzles.UpgradedReward})
 	{
 		Chances->Kinds = {{EArenaPuzzleKind::HitTarget, 1.f}};
 	}
@@ -50,13 +49,9 @@ bool FLevelRoomsDestructibleWallArenaTest::RunTest(const FString& Parameters)
 				TestTrue(What + TEXT(": the reward room off an arena gets a destructible wall"), Layout.Blocks[Spot.Block].IsArena() && Wall->IsDestructible());
 			}
 		}
-		for (const ALevelBonusElevator* Elevator : Builder->GetBonusElevators())
-		{
-			TestFalse(FString::Printf(TEXT("Seed %d: the elevator stays shut"), Seed), Elevator->GetStates()->CanUse());
-		}
 	}
-	TestTrue(TEXT("Reward rooms, upgraded rewards and elevators were checked"),
-		Checked.FindRef(ELevelRewardKind::RewardRoom) > 2 && Checked.FindRef(ELevelRewardKind::Upgraded) > 2 && Checked.FindRef(ELevelRewardKind::Elevator) > 0);
+	TestTrue(TEXT("Reward rooms and upgraded rewards were checked"),
+		Checked.FindRef(ELevelRewardKind::RewardRoom) > 2 && Checked.FindRef(ELevelRewardKind::Upgraded) > 2);
 	return true;
 }
 

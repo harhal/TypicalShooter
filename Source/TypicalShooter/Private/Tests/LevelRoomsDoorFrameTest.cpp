@@ -60,6 +60,7 @@ bool FLevelRoomsDoorFrameLookTest::RunTest(const FString& Parameters)
 	FLevelMaterialOverride& Override = LevelBiomeTest::GetArenaStyle(*Biome).MaterialOverrides.AddDefaulted_GetRef();
 	Override.Role = ELevelTileRole::Door;
 	Override.Material = ArenaDoor;
+	LevelBiomeTest::GetBossArenaStyle(*Biome).MaterialOverrides = LevelBiomeTest::GetArenaStyle(*Biome).MaterialOverrides;
 	ALevelRoomsBuilder* Builder = LevelParamsTest::SpawnBuilder(*Fixture.World);
 	Builder->Biome = Biome;
 	Builder->Seed = 7;

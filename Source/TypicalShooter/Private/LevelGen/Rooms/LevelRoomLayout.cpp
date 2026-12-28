@@ -102,6 +102,7 @@ void FLevelRoomLayout::RemoveBlocks(const TArray<int32>& BlockIds)
 	Blocks = MoveTemp(Kept);
 	Entrance = Remap(Entrance);
 	MainExit = Remap(MainExit);
+	BossArena = Remap(BossArena);
 	for (int32& Arena : BigArenas)
 	{
 		Arena = Remap(Arena);
@@ -112,10 +113,6 @@ void FLevelRoomLayout::RemoveBlocks(const TArray<int32>& BlockIds)
 		Block = Remap(Block);
 	}
 	MainRoute.Remove(INDEX_NONE);
-	for (FLevelMechanismSpot& Mechanism : Mechanisms)
-	{
-		Mechanism.Elevator = Remap(Mechanism.Elevator);
-	}
 }
 
 bool FLevelRoomLayout::IsStairCell(const FLevelCell& Cell) const
@@ -251,7 +248,7 @@ namespace LevelRoomLayoutImpl
 		auto IsFree = [&Layout](const FLevelCell& Cell) { return Layout.IsFree(Cell); };
 		return Kind == ELevelRoomKind::Corridor
 			? LevelRoomShapes::GrowCorridor(Seed, TargetSize, IsFree, Random, Layout.CorridorStraightChance, FirstDir)
-			: LevelRoomShapes::GrowRoom(Seed, TargetSize, Kind == ELevelRoomKind::BigArena, IsFree, Random);
+			: LevelRoomShapes::GrowRoom(Seed, TargetSize, Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::BossArena, IsFree, Random);
 	}
 }
 
@@ -281,7 +278,7 @@ namespace LevelRooms
 		const FLevelCell Other = LevelCells::GetNeighbor(Cell, Dir);
 		const bool bOnStairs = !LevelCells::IsVertical(Dir)
 			&& (Layout.IsStairCell(Cell) || Layout.IsStairCell(Other) || Layout.IsRampCell(Cell) || Layout.IsRampCell(Other));
-		if (bPairTaken || bOnStairs || (!bBroken && !Layout.bFinale && !CanConnect(Layout.Blocks[BlockA], Layout.Blocks[BlockB], Dir)) || (bBroken && LevelCells::IsVertical(Dir)))
+		if (bPairTaken || bOnStairs || (!bBroken && !CanConnect(Layout.Blocks[BlockA], Layout.Blocks[BlockB], Dir)) || (bBroken && LevelCells::IsVertical(Dir)))
 		{
 			return INDEX_NONE;
 		}
@@ -296,7 +293,7 @@ namespace LevelRooms
 		Probe.Kind = Kind;
 		for (const FDoorSpot& Spot : FindDoorSpots(Layout, Anchor, Dirs, Random, OnlyFace, OnlyLayer))
 		{
-			if (!Layout.bFinale && !CanConnect(Layout.Blocks[Anchor], Probe, Spot.Dir))
+			if (!CanConnect(Layout.Blocks[Anchor], Probe, Spot.Dir))
 			{
 				continue;
 			}

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
+#include "GameplayTagContainer.h"
 #include "MetaProgressSaveGame.generated.h"
 
 UCLASS()
@@ -15,4 +16,8 @@ public:
 	/** Meta currency for the lobby shop; nothing awards it yet. */
 	UPROPERTY(SaveGame)
 	int32 MetaCurrency = 0;
+
+	/** What already happened in the story (ChapterEnding R4). */
+	UPROPERTY(SaveGame)
+	FGameplayTagContainer StoryEvents;
 };

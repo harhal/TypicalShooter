@@ -21,10 +21,12 @@ bool FRunRoomStylesBuiltTest::RunTest(const FString& Parameters)
 	GetShopStyle(*Biome).TileSet = FloorSet(ALevelTileTestPieceD::StaticClass());
 	const_cast<ULevelRoomStyle*>(Biome->Rooms.RewardRoomStyle.Get())->TileSet = FloorSet(ALevelTileTestPieceE::StaticClass());
 	GetElevatorStyle(*Biome).TileSet = FloorSet(ALevelTileTestPieceF::StaticClass());
+	GetBossArenaStyle(*Biome).TileSet = FloorSet(ALevelTileTestPieceG::StaticClass());
 	const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 
 	TMap<ELevelRoomKind, UClass*> Expected = {{ELevelRoomKind::BigArena, ALevelTileTestPieceC::StaticClass()},
+		{ELevelRoomKind::BossArena, ALevelTileTestPieceG::StaticClass()},
 		{ELevelRoomKind::SmallArena, ALevelTileTestPieceC::StaticClass()}, {ELevelRoomKind::Shop, ALevelTileTestPieceD::StaticClass()},
 		{ELevelRoomKind::RewardRoom, ALevelTileTestPieceE::StaticClass()}, {ELevelRoomKind::Entrance, ALevelTileTestPieceF::StaticClass()},
 		{ELevelRoomKind::MainExit, ALevelTileTestPieceF::StaticClass()}, {ELevelRoomKind::BonusElevator, ALevelTileTestPieceF::StaticClass()}};
@@ -43,7 +45,7 @@ bool FRunRoomStylesBuiltTest::RunTest(const FString& Parameters)
 	{
 		const ELevelRoomKind* Kind = IsValid(Actor) ? CellKinds.Find(Actor->GetActorLocation()) : nullptr;
 		const TArray<UClass*> FloorClasses = {ALevelTileTestPieceB::StaticClass(), ALevelTileTestPieceC::StaticClass(), ALevelTileTestPieceD::StaticClass(),
-			ALevelTileTestPieceE::StaticClass(), ALevelTileTestPieceF::StaticClass()};
+			ALevelTileTestPieceE::StaticClass(), ALevelTileTestPieceF::StaticClass(), ALevelTileTestPieceG::StaticClass()};
 		if (!Kind || !FloorClasses.Contains(Actor->GetClass()))
 		{
 			continue;
@@ -58,7 +60,7 @@ bool FRunRoomStylesBuiltTest::RunTest(const FString& Parameters)
 		Floors.FindOrAdd(*Kind)++;
 	}
 	TestEqual(TEXT("Every floor from its room's style"), Wrong, 0);
-	for (const ELevelRoomKind Kind : {ELevelRoomKind::BigArena, ELevelRoomKind::Shop, ELevelRoomKind::RewardRoom, ELevelRoomKind::Corridor})
+	for (const ELevelRoomKind Kind : {ELevelRoomKind::BigArena, ELevelRoomKind::BossArena, ELevelRoomKind::Shop, ELevelRoomKind::RewardRoom, ELevelRoomKind::Corridor})
 	{
 		TestTrue(FString::Printf(TEXT("Floors of kind %d built"), int32(Kind)), Floors.FindRef(Kind) > 0);
 	}

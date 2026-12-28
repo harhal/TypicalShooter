@@ -69,23 +69,6 @@ bool FTileStatesDoorTest::RunTest(const FString& Parameters)
 	Fixture.Tick(0.5f);
 	TestTrue(TEXT("Broken: shut"), !Door->IsOpen() && Shows(*Door, S::Broken));
 
-	ALevelDoor* Elevator = SpawnDoor(World, ELevelDoorState::Elevator, 2000.f);
-	TestTrue(TEXT("An elevator door awaits power"), Elevator->GetStates()->GetState() == ETileState::AwaitingPower);
-	TestTrue(TEXT("and says so"), Shows(*Elevator, S::NoPower));
-	Elevator->GetStates()->AddSource(Source);
-	Fixture.Tick(0.5f);
-	TestTrue(TEXT("Powered: ready like any door, shut with nobody near (R21)"), !Elevator->IsOpen() && Shows(*Elevator, S::Working));
-	Elevator->SetHeldOpen(true);
-	TestTrue(TEXT("Held open for the boss fight: at once, no lamps"), Elevator->IsOpen() && Shows(*Elevator, S::Hidden));
-	Elevator->GetStates()->SetFight(true);
-	Fixture.Tick(0.5f);
-	TestTrue(TEXT("Not shut by that fight (R21a)"), Elevator->IsOpen() && !Elevator->IsArenaLocked());
-	Elevator->SetHeldOpen(false);
-	TestTrue(TEXT("Not held any more: sealed by a fight"), !Elevator->IsOpen() && Elevator->IsArenaLocked() && Shows(*Elevator, S::Fight));
-	Elevator->GetStates()->SetFight(false);
-	Fixture.Tick(0.5f);
-	TestTrue(TEXT("After it: ready again"), !Elevator->IsOpen() && Shows(*Elevator, S::Working));
-
 	ALevelDoor* Wall = SpawnDoor(World, ELevelDoorState::RewardRoomWall, 4000.f);
 	TestTrue(TEXT("A reward room wall awaits power"), Wall->GetStates()->GetState() == ETileState::AwaitingPower && Shows(*Wall, S::NoPower));
 	TestTrue(TEXT("A broken door's state"), SpawnDoor(World, ELevelDoorState::Broken, 6000.f)->GetStates()->GetState() == ETileState::Broken);

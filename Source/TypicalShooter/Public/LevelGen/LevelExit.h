@@ -8,7 +8,6 @@
 #include "LevelGen/Tiles/LevelTileActor.h"
 #include "InteractionComponent.h"
 #include "LevelGen/LevelParams.h"
-#include "LevelGen/LevelReward.h"
 #include "LevelExit.generated.h"
 
 class ULevelStateComponent;
@@ -35,6 +34,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit|Texts")
 	FText RewardNameFormat;
 
+	/** The same while the team has no key card (BossArena R12); {0} = the name. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit|Texts")
+	FText NeedsKeyCardNameFormat;
+
 	/** Destination of an exit ending the run, in the interaction list. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit|Texts")
 	FText RunCompleteName;
@@ -59,7 +62,7 @@ public:
 	FText SealedSign;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit|Texts")
-	FText NoPowerSign;
+	FText NeedsKeyCardSign;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit|Texts")
 	FText BrokenSign;
@@ -67,17 +70,6 @@ public:
 	/** Server. */
 	void SetNextParams(const FLevelParams& Params);
 	const FLevelParams& GetNextParams() const { return NextParams; }
-
-	/** The container a boss's reward lies in (BiomeSettings R17). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
-	TSoftClassPtr<AItemsContainer> RewardContainerClass;
-
-	/** Where the reward stands, in the exit's frame (-X = the player's side): beside the door. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Exit")
-	FVector RewardOffset = FVector::ZeroVector;
-
-	/** Server: the boss is beaten - gives the reward's container out. */
-	AItemsContainer* GiveReward(const FLevelRewardSettings& Settings);
 
 	/** Ready: can be used. */
 	UFUNCTION(BlueprintPure, Category = "Exit")
@@ -91,7 +83,7 @@ public:
 
 	FOnLevelExitUsed& GetUsedDelegate() { return Used; }
 
-	/** Ready without a source; a bonus elevator's is powered by its beaten boss, a fight in its room seals it (TileStates R16-R18, R22). */
+	/** Ready without a source; in a level the key card powers it (BossArena R12), a fight in its room seals it (TileStates R16-R18, R22). */
 	ULevelStateComponent* GetStates() const { return States; }
 
 	UFUNCTION(BlueprintPure, Category = "Exit")

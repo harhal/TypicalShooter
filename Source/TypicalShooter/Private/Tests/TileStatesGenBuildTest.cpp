@@ -11,7 +11,6 @@
 #include "PuzzleSlotsTestDecor.h"
 #include "RunBuildTestFixture.h"
 #include "LevelGen/Rooms/LevelArena.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleActor.h"
@@ -51,13 +50,6 @@ namespace TileStatesGenBuildTest
 		return Target && Source && Target->GetSources().Contains(Source);
 	}
 
-	const ALevelBonusElevator* FindElevator(const ALevelRoomsBuilder& Builder, const int32 Block)
-	{
-		const FLevelCell Cell = Builder.GetLayout().GetElevatorCell(Block);
-		const TObjectPtr<ALevelBonusElevator>* Found = Builder.GetBonusElevators().FindByPredicate([&Cell](const ALevelBonusElevator* Item) { return Item->Cell == Cell; });
-		return Found ? Found->Get() : nullptr;
-	}
-
 	const ULevelStateComponent* FindCleared(const ALevelRoomsBuilder& Builder, const int32 Block)
 	{
 		const TObjectPtr<ALevelArena>* Found = Builder.GetArenas().FindByPredicate([&](const ALevelArena* Arena) { return Arena->Cells == Builder.GetLayout().Blocks[Block].Cells; });
@@ -77,7 +69,7 @@ bool FTileStatesGenBuildSourcesTest::RunTest(const FString& Parameters)
 		ULevelSlotObject* Battery = LevelBiomeTest::MakeSlotObject(ELevelSlotKind::Mechanism, ALevelTileTestMechanism::StaticClass());
 		const_cast<ULevelTileSet*>(Style->TileSet.Get())->SlotObjects.Add({Battery, 1.f});
 	}
-	int32 Full = 0, Empty = 0, Unpowered = 0, Route = 0, Souls = 0, Batteries = 0, Elevators = 0, BypassPuzzles = 0, Rooms = 0;
+	int32 Full = 0, Empty = 0, Unpowered = 0, Route = 0, Souls = 0, Batteries = 0, BypassPuzzles = 0, Rooms = 0;
 	for (int32 Seed = 1; Seed <= Seeds; ++Seed)
 	{
 		ALevelRoomsBuilder* Builder = Build(*Fixture.World, *Biome, Seed);
@@ -99,15 +91,6 @@ bool FTileStatesGenBuildSourcesTest::RunTest(const FString& Parameters)
 			TestEqual(What + TEXT("awaits its puzzle or is ready"), Mechanism->GetStates()->GetState(), bPuzzle ? ETileState::AwaitingPower : ETileState::Ready);
 			TestTrue(What + TEXT("the puzzle is its source"), !bPuzzle || (Builder->GetPuzzles()[Spot.PoweredBy]
 				&& HasSource(Mechanism->GetStates(), Builder->GetPuzzles()[Spot.PoweredBy]->GetStates())));
-			if (Spot.Elevator != INDEX_NONE)
-			{
-				++Elevators;
-				const ALevelBonusElevator* Elevator = FindElevator(*Builder, Spot.Elevator);
-				TestTrue(What + TEXT("calls its elevator"), Elevator && HasSource(Elevator->GetStates(), Mechanism->GetStates()));
-				const ULevelStateComponent* Cleared = FindCleared(*Builder, Layout.GetBlockAt(Spot.Cell));
-				TestTrue(What + TEXT("... but not before the arena is cleared"), Elevator && HasSource(Elevator->GetStates(), Cleared) && !Elevator->GetStates()->CanUse());
-				continue;
-			}
 			const ALevelDoor* Door = Builder->GetDoors()[Spot.Door];
 			TestTrue(What + TEXT("powers its door"), Door && HasSource(Door->GetStates(), Mechanism->GetStates()));
 			TestEqual(What + TEXT("the door works with the element inside"), Door && Door->GetStates()->CanUse(), Spot.bHolds);
@@ -126,10 +109,10 @@ bool FTileStatesGenBuildSourcesTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("The main route stays free"), LevelRoomsTest::Reaches(Layout, Layout.MainExit, LevelRoomGraph::IsFreePassage));
 		Builder->Destroy();
 	}
-	AddInfo(FString::Printf(TEXT("full %d, empty %d, unpowered %d, route %d, souls %d, batteries %d, elevators %d, bypass puzzles %d, reward rooms %d"),
-		Full, Empty, Unpowered, Route, Souls, Batteries, Elevators, BypassPuzzles, Rooms));
+	AddInfo(FString::Printf(TEXT("full %d, empty %d, unpowered %d, route %d, souls %d, batteries %d, bypass puzzles %d, reward rooms %d"),
+		Full, Empty, Unpowered, Route, Souls, Batteries, BypassPuzzles, Rooms));
 	TestTrue(TEXT("Full, empty and unpowered mechanisms"), Full > 0 && Empty > 0 && Unpowered > 0);
-	TestTrue(TEXT("On the route, at elevators, reward rooms; puzzles at bypasses"), Route > 0 && Elevators > 0 && Rooms > 0 && BypassPuzzles > 0);
+	TestTrue(TEXT("On the route, at reward rooms; puzzles at bypasses"), Route > 0 && Rooms > 0 && BypassPuzzles > 0);
 	TestTrue(TEXT("Both kinds of power"), Souls > 0 && Batteries > 0);
 	return true;
 }
@@ -144,7 +127,7 @@ bool FTileStatesGenBuildNoSlotsTest::RunTest(const FString& Parameters)
 	{
 		LevelBiomeTest::ReplaceTile(*Style, ELevelTileRole::Door, ALevelTileTestBareDoor::StaticClass());
 	}
-	int32 Bypasses = 0, Rooms = 0, Elevators = 0, Upgraded = 0;
+	int32 Bypasses = 0, Rooms = 0, Upgraded = 0;
 	for (int32 Seed = 1; Seed <= Seeds; ++Seed)
 	{
 		ALevelRoomsBuilder* Builder = Build(*Fixture.World, *Biome, Seed);
@@ -168,13 +151,6 @@ bool FTileStatesGenBuildNoSlotsTest::RunTest(const FString& Parameters)
 				++Rooms;
 				TestTrue(What + TEXT("a reward room's wall is shot through"), Builder->GetDoors()[Layout.FindDoor(Room, Reward.Block)]->IsDestructible());
 			}
-			else if (Reward.Kind == ELevelRewardKind::Elevator)
-			{
-				++Elevators;
-				const ALevelBonusElevator* Elevator = FindElevator(*Builder, Room);
-				TestTrue(What + TEXT("an elevator comes once the arena is cleared"), Elevator && Elevator->GetStates()->GetSources().Num() == 1
-					&& HasSource(Elevator->GetStates(), FindCleared(*Builder, Reward.Block)));
-			}
 			else if (Reward.Kind == ELevelRewardKind::Upgraded)
 			{
 				++Upgraded;
@@ -188,7 +164,7 @@ bool FTileStatesGenBuildNoSlotsTest::RunTest(const FString& Parameters)
 		}
 		Builder->Destroy();
 	}
-	TestTrue(TEXT("Every kind of branch seen"), Bypasses > 0 && Rooms > 0 && Elevators > 0 && Upgraded > 0);
+	TestTrue(TEXT("Every kind of branch seen"), Bypasses > 0 && Rooms > 0 && Upgraded > 0);
 	return true;
 }
 

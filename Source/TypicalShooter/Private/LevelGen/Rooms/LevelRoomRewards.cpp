@@ -1,5 +1,6 @@
 #include "LevelGen/Rooms/LevelRoomRewards.h"
 
+#include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelRoomCells.h"
 #include "LevelGen/Rooms/LevelRoomShafts.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
@@ -42,19 +43,17 @@ namespace LevelRoomRewardsImpl
 		return Layout.Blocks[Block].Kind == ELevelRoomKind::SmallArena ? Params.SmallArenaQuality : Params.BigArenaQuality;
 	}
 
-	/** A bonus elevator shaft next to Arena with its reward; false if no free column touches the arena. */
-	bool PlaceElevator(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Arena, FRandomStream& Random)
+	/** A bonus elevator shaft next to Arena, behind a door like the arena's others; false if no free column touches the arena. */
+	bool PlaceElevator(FLevelRoomLayout& Layout, const int32 Arena, FRandomStream& Random)
 	{
 		const int32 Elevator = LevelRooms::AttachShaft(Layout, Arena, ELevelRoomKind::BonusElevator, Layout.Blocks[Arena].Zone,
-			ELevelDoorState::Elevator, Random);
+			ELevelDoorState::Arena, Random);
 		if (Elevator == INDEX_NONE)
 		{
 			return false;
 		}
 		Layout.Blocks[Elevator].Owner = Arena;
-		const int32 Quality = GetBaseQuality(Layout, Params, Arena);
-		AddReward(Layout, Layout.GetElevatorCell(Elevator), Arena, ELevelRewardKind::Elevator, Quality);
-		Layout.BonusElevators.Add({Elevator, Arena, Quality});
+		Layout.BonusElevators.Add({Elevator, Arena});
 		return true;
 	}
 
@@ -149,7 +148,7 @@ namespace LevelRoomRewardsImpl
 		int32 Placed = 0;
 		for (int32 Index = 0; Index < Order.Num() && Placed < Wanted; ++Index)
 		{
-			Placed += PlaceElevator(Layout, Params, Order[Index], Random) ? 1 : 0;
+			Placed += PlaceElevator(Layout, Order[Index], Random) ? 1 : 0;
 		}
 		if (Placed < Wanted)
 		{
@@ -167,7 +166,8 @@ namespace LevelRooms
 		const int32 BlockCount = Layout.Blocks.Num();
 		for (int32 Arena = 0; Arena < BlockCount; ++Arena)
 		{
-			if (Layout.Blocks[Arena].IsArena() && !Layout.Blocks[Arena].Cells.IsEmpty())
+			// The boss arena has only its boss's (BossArena R2).
+			if (Layout.Blocks[Arena].IsArena() && Arena != Layout.BossArena && !Layout.Blocks[Arena].Cells.IsEmpty())
 			{
 				Arenas.Add(Arena);
 				LevelRoomRewardsImpl::PlaceForArena(Layout, Params, Arena, Random);
@@ -175,5 +175,11 @@ namespace LevelRooms
 		}
 		LevelRoomRewardsImpl::PlaceElevators(Layout, Params, Arenas, Random);
 		LevelRoomRewardsImpl::PlaceRewardRooms(Layout, Params, Arenas, Random);
+		if (Layout.Blocks.IsValidIndex(Layout.BossArena))
+		{
+			FRandomStream BossRandom = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomBossReward);
+			LevelRoomRewardsImpl::AddReward(Layout, LevelRoomCells::Rank(Layout, Layout.BossArena, BossRandom)[0], Layout.BossArena,
+				ELevelRewardKind::Boss, Params.BigArenaQuality);
+		}
 	}
 }

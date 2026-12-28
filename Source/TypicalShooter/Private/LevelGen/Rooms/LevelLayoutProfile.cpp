@@ -10,6 +10,8 @@ TArray<FString> LevelLayoutProfiles::Check(const ULevelLayoutProfile& Profile)
 	FLevelRoomsParams Params = Profile.Rooms;
 	// The heights come from the biome, unknown here: all of them.
 	Params.BigArenaHeights = {{ELevelRoomHeight::OneLayer, 1.f}, {ELevelRoomHeight::Tall, 1.f}, {ELevelRoomHeight::TwoLayer, 1.f}};
+	// So does the boss arena's size (BossArena R6): as large as the big ones.
+	Params.BossArenaSize = Params.BigArenaSize;
 	const int32 MaxAttempts = GetDefault<ULevelGenSettings>()->MaxAttempts;
 	TArray<FString> Problems;
 	for (int32 Index = 0; Index < ULevelGenSettings::Get().ProfileCheckSeeds; ++Index)

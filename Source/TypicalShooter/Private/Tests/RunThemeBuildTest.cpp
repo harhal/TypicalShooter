@@ -74,6 +74,7 @@ bool FRunBuildThemeAppliedTest::RunTest(const FString& Parameters)
 	FLevelMaterialOverride& Override = LevelBiomeTest::GetArenaStyle(*Biome).MaterialOverrides.AddDefaulted_GetRef();
 	Override.Role = ELevelTileRole::Floor;
 	Override.Material = ArenaFloor;
+	LevelBiomeTest::GetBossArenaStyle(*Biome).MaterialOverrides = LevelBiomeTest::GetArenaStyle(*Biome).MaterialOverrides;
 	const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 

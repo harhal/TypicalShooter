@@ -13,11 +13,11 @@ struct TYPICALSHOOTER_API FLevelPowerParams
 {
 	GENERATED_BODY()
 
-	/** Share of the main route's plain doors held open by a mechanism with its element inside, behind the door (R30a). */
+	/** Share of the main route's plain doors held open by a mechanism with its element inside, behind the door (R30a), but in the last zone (BossArena R3). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
 	float MainRouteShare = 0.f;
 
-	/** Share of the branches (bypasses, reward rooms, bonus elevators, upgraded rewards) that get a source. Without one a
+	/** Share of the branches (bypasses, reward rooms, upgraded rewards) that get a source. Without one a
 	    bypass is open, a reward room is behind a wall to shoot through, the others come once the arena is cleared. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
 	float BranchShare = 0.f;
@@ -26,7 +26,7 @@ struct TYPICALSHOOTER_API FLevelPowerParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
 	float BypassMechanismShare = 0.f;
 
-	/** The same for reward rooms and bonus elevators (upgraded rewards always take a puzzle). */
+	/** The same for reward rooms (upgraded rewards always take a puzzle). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Power", meta = (ClampMin = 0, ClampMax = 1))
 	float RewardMechanismShare = 0.f;
 
@@ -185,11 +185,6 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 {
 	GENERATED_BODY()
 
-	/** The run's finale (RunBiomes R10): only the entrance and one big arena (BigArenaSize), its fight the boss of the
-	 *  biome's lift style, no exit; the other counts are ignored. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape")
-	bool bFinale = false;
-
 	/** Every layer is a hex of this radius around the origin. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 2))
 	int32 Radius = 0;
@@ -202,7 +197,7 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(BlueprintReadOnly, Category = "Shape")
 	int32 EntranceFace = INDEX_NONE;
 
-	/** Big arenas on the way to the main exit; the level is split into ArenaCount + 1 zones between them. */
+	/** Big arenas on the way to the boss arena; the level is split into ArenaCount + 1 zones between them. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0))
 	int32 ArenaCount = 0;
 
@@ -278,6 +273,13 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	 */
 	UPROPERTY()
 	TArray<FLevelRoomHeightOption> BigArenaHeights;
+
+	/** The boss arena style's size and height (BossArena R6), filled by the builder like BigArenaHeights. */
+	UPROPERTY()
+	FLevelSizeRange BossArenaSize = {0, 0};
+
+	UPROPERTY()
+	ELevelRoomHeight BossArenaHeight = ELevelRoomHeight::OneLayer;
 
 	/** The biome's corridor style's StraightChance (BiomeSettings R14), filled by the builder like BigArenaHeights. */
 	UPROPERTY()

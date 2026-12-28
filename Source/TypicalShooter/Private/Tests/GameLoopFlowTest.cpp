@@ -41,6 +41,8 @@
 #include "UObject/UObjectIterator.h"
 #include "UnrealClient.h"
 #include "Tests/InputTestKeys.h"
+#include "Story/StorySettings.h"
+#include "Tests/StoryTestFixture.h"
 #include "Tests/TestMaps.h"
 
 namespace GameLoopFlowTest
@@ -248,6 +250,8 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	const TSharedRef<FState> State = MakeShared<FState>();
+	// The story has begun: no comic in the lobby.
+	StoryTest::UseSave({GetDefault<UStorySettings>()->LobbyEvent});
 	ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Lobby));
 	ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
 
@@ -357,6 +361,7 @@ bool FGameLoopFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, State, TEXT("No starting items in the lobby again"), 2.0, [State]() { return State->CountItems() == 0; });
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([]() { StoryTest::RestoreSave(); return true; }));
 	return true;
 }
 

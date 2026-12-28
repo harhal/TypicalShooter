@@ -42,17 +42,6 @@ namespace LevelRewardRarityImpl
 	{
 		return Mechanism.bHolds ? 0 : Mechanism.Effort + GetPuzzleEffort(Layout, Params, Mechanism.PoweredBy);
 	}
-
-	/** Efforts of the mechanisms calling a bonus elevator (its block) besides its puzzle's own. */
-	int32 GetElevatorMechanismEfforts(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 Elevator)
-	{
-		int32 Efforts = 0;
-		for (const FLevelMechanismSpot& Mechanism : Layout.Mechanisms)
-		{
-			Efforts += Mechanism.Elevator == Elevator && Mechanism.Puzzle == INDEX_NONE ? GetMechanismEffort(Layout, Params, Mechanism) : 0;
-		}
-		return Efforts;
-	}
 }
 
 int32 LevelRewardRarity::GetDoorEffort(const FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const int32 DoorIndex)
@@ -125,10 +114,8 @@ int32 LevelRewardRarity::GetQuality(const FLevelRoomLayout& Layout, const FLevel
 	case ELevelRewardKind::RewardRoom:
 		// Its room's wall (the puzzle or a wall to shoot through) is on the way.
 		return Base + Efforts.FindRef(Layout.GetBlockAt(Reward.Cell), Efforts.FindRef(Reward.Block));
-	case ELevelRewardKind::Elevator:
-		// Called by its puzzle or mechanisms, then its boss is to be beaten (TileStates R15).
-		return Base + Efforts.FindRef(Reward.Block) + GetPuzzleEffort(Layout, Params, FindPuzzleOf(Layout, RewardIndex))
-			+ GetElevatorMechanismEfforts(Layout, Params, Layout.GetBlockAt(Reward.Cell)) + Params.PuzzleEfforts.Boss;
+	case ELevelRewardKind::Boss:
+		return Base + Efforts.FindRef(Reward.Block) + Params.PuzzleEfforts.Boss;
 	default:
 		return Base + Efforts.FindRef(Reward.Block) + GetPuzzleEffort(Layout, Params, FindPuzzleOf(Layout, RewardIndex));
 	}
@@ -140,13 +127,5 @@ void LevelRewardRarity::Apply(FLevelRoomLayout& Layout, const FLevelRoomsParams&
 	for (int32 Index = 0; Index < Layout.Rewards.Num(); ++Index)
 	{
 		Layout.Rewards[Index].Quality = GetQuality(Layout, Params, Index, Efforts);
-	}
-	for (FLevelBonusElevator& Elevator : Layout.BonusElevators)
-	{
-		const int32 Reward = Layout.Rewards.IndexOfByPredicate([&](const FLevelRewardSpot& Spot)
-		{
-			return Spot.Kind == ELevelRewardKind::Elevator && Layout.GetBlockAt(Spot.Cell) == Elevator.Block;
-		});
-		Elevator.Quality = Layout.Rewards.IsValidIndex(Reward) ? Layout.Rewards[Reward].Quality : Elevator.Quality;
 	}
 }

@@ -7,7 +7,6 @@
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/Rooms/LevelMechanism.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
@@ -221,37 +220,11 @@ TArray<FEnemyWave> ALevelRoomsBuilder::MakeFollowUpWaves(const EArenaPuzzleFollo
 	{
 		return {Arena->Waves[0]};
 	}
-	const TSubclassOf<AEnemyCharacter> Boss = FollowUp == EArenaPuzzleFollowUp::Boss ? GetBossClass() : nullptr;
-	if (Boss)
-	{
-		FEnemyWave Wave;
-		Wave.Enemies.Add({Boss, 1});
-		return {Wave};
-	}
 	return {};
-}
-
-ALevelBonusElevator* ALevelRoomsBuilder::FindBonusElevator(const int32 Block) const
-{
-	if (!Layout.Blocks.IsValidIndex(Block))
-	{
-		return nullptr;
-	}
-	const FLevelCell Cell = Layout.GetElevatorCell(Block);
-	const TObjectPtr<ALevelBonusElevator>* Elevator = BonusElevators.FindByPredicate([&Cell](const ALevelBonusElevator* Item)
-	{
-		return IsValid(Item) && Item->Cell == Cell;
-	});
-	return Elevator ? Elevator->Get() : nullptr;
 }
 
 ULevelStateComponent* ALevelRoomsBuilder::FindPuzzleTarget(const FLevelArenaPuzzle& Puzzle) const
 {
-	if (Layout.Rewards.IsValidIndex(Puzzle.Reward) && Layout.Rewards[Puzzle.Reward].Kind == ELevelRewardKind::Elevator)
-	{
-		const ALevelBonusElevator* Elevator = FindBonusElevator(Layout.GetBlockAt(Layout.Rewards[Puzzle.Reward].Cell));
-		return Elevator ? Elevator->GetStates() : nullptr;
-	}
 	const int32 Door = FindPuzzleDoor(Puzzle);
 	return Doors.IsValidIndex(Door) && IsValid(Doors[Door]) ? Doors[Door]->GetStates() : nullptr;
 }

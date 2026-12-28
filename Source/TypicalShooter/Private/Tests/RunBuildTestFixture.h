@@ -7,6 +7,7 @@
 
 #include "LevelBiomeTestFixture.h"
 #include "ShootingTestFixture.h"
+#include "Enemies/EnemyCharacter.h"
 #include "Engine/StaticMeshActor.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
@@ -24,10 +25,11 @@ namespace RunBuildTest
 		return Biome;
 	}
 
-	inline FRunLevel MakeLevel(const TArray<const ULevelBiome*>& Biomes, const int32 Level)
+	inline FRunLevel MakeLevel(const TArray<const ULevelBiome*>& Biomes, const int32 Level, const TSubclassOf<AEnemyCharacter> Boss = nullptr)
 	{
 		FRunLevel Result;
 		Result.Level = Level;
+		Result.BossClass = Boss;
 		for (const ULevelBiome* Biome : Biomes)
 		{
 			Result.Biomes.Add({Biome, 1.f});
@@ -55,9 +57,10 @@ namespace RunBuildTest
 		}
 	};
 
-	/** Uses the builder's first exit (the main one) and lets the rebuild happen: after its cab's ride. */
+	/** With the key card uses the builder's first exit (the main one) and lets the rebuild happen: after its cab's ride. */
 	inline void UseFirstExit(ShootingTest::FWorldFixture& Fixture, const ALevelRoomsBuilder& Builder)
 	{
+		LevelParamsTest::TakeKeyCard(Builder);
 		IPlayerInteractive::Execute_Interact(Builder.GetExits()[0], EInteractionType::Open);
 		const float Ride = Builder.GetElevatorCabs().Num() > 1 ? Builder.GetElevatorCabs()[1]->GetRideDuration() : 0.f;
 		Fixture.Tick(0.05f + Ride + 0.1f);

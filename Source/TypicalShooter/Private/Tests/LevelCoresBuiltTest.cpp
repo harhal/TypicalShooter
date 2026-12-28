@@ -65,7 +65,7 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 		Halls += Core == Hall ? 1 : 0;
 		Counters += Core == Counter ? 1 : 0;
 		const ELevelRoomKind Kind = Layout.Blocks[Placement.Block].Kind;
-		TestTrue(What + TEXT(": only from its style's set"), Core == Hall ? Kind == ELevelRoomKind::BigArena : Kind == ELevelRoomKind::Shop);
+		TestTrue(What + TEXT(": only from its style's set"), Core == Hall ? Kind == ELevelRoomKind::BigArena || Kind == ELevelRoomKind::BossArena : Kind == ELevelRoomKind::Shop);
 		for (const FLevelCell& Cell : Placement.Cells)
 		{
 			TestTrue(What + TEXT(": a core cell"), Builder->IsCoreCell(Cell));

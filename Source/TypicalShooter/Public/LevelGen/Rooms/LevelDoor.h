@@ -101,13 +101,6 @@ public:
 	/** Sealed by a fight. */
 	bool IsArenaLocked() const;
 
-	/** Server: while held it stays open and no fight seals it, else the boss fight would cut the boss or the player off (TileStates R21a). */
-	void SetHeldOpen(bool bHeld);
-	bool IsHeldOpen() const { return bHeldOpen; }
-
-	/** Server: while held it opens for nobody, ready or not (a boss waits behind it). */
-	void SetHeldShut(bool bHeld);
-
 	/** In the Approach zone. */
 	bool IsNear(const AActor& Actor) const;
 
@@ -138,10 +131,8 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	/** Held open it cannot be sealed, on every machine. */
-	void ApplyHeldOpen();
 	void SetOpen(bool bNowOpen);
-	/** Server: the level's rules without the graph: held open it opens, one that may not be open shuts. */
+	/** Server: the level's rules without the graph: one that may not be open shuts. */
 	void ApplyRules();
 	/** Shows its state and tells the blueprint what changed since the last time. */
 	void Refresh();
@@ -182,12 +173,6 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Door)
 	bool bDestructible = false;
-
-	UPROPERTY(ReplicatedUsing = OnRep_Door)
-	bool bHeldOpen = false;
-
-	/** Server only: clients see bOpen. */
-	bool bHeldShut = false;
 
 	/** The blueprint knows the door: it hears of changes from now on. */
 	bool bAppeared = false;

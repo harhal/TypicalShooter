@@ -126,12 +126,6 @@ bool FLevelRoomsShaftsBonusElevatorTest::RunTest(const FString& Parameters)
 			LevelRoomsShaftsTest::CheckShaft(*this, Layout, Elevator.Block, DoorLayers);
 			TestEqual(FString::Printf(TEXT("Seed %d: its door leads to its arena"), Seed), Layout.FindDoor(Elevator.Block, Elevator.Arena),
 				Layout.GetDoorsOf(Elevator.Block).IsEmpty() ? INDEX_NONE : Layout.GetDoorsOf(Elevator.Block)[0]);
-			const FLevelRewardSpot* Reward = Layout.Rewards.FindByPredicate([&Elevator](const FLevelRewardSpot& Spot)
-			{
-				return Spot.Block == Elevator.Arena && Spot.Kind == ELevelRewardKind::Elevator;
-			});
-			TestTrue(FString::Printf(TEXT("Seed %d: the boss reward lies at the door's layer"), Seed),
-				Reward && Reward->Cell == Layout.GetElevatorCell(Elevator.Block));
 		}
 	}
 	AddInfo(FString::Printf(TEXT("%d bonus elevators in %d seeds"), Elevators, LevelRoomsTest::SeedCount));

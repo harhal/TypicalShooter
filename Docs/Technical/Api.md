@@ -46,14 +46,16 @@ C++ хранит состояние и правила, поведение пиш
 - `ALevelDoor`: команды сервера `RequestOpen` / `RequestClose` / `BreakThrough` возвращают, вышло ли; события
   `OnTileStateChanged`, `OnOpenChanged`, `OnBecameDestructible` приходят на все машины. Список — в
   [NoConstantsInCode](../Features/NoConstantsInCode.md).
-- Код уровня управляет дверью через `SetState` (до `FinishSpawning`), `SetArenaLocked`, `SetHeldOpen`, `SetHeldShut` и связи
+- Код уровня управляет дверью через `SetState` (до `FinishSpawning`), `SetArenaLocked` и связи
   питания `GetStates()->AddSource`; о мешах и размерах не знает.
 - `AArenaPuzzleTrigger`: команда `RequestCount`, события `OnUsed` (сервер), `OnCountedChanged`, `OnTileStateChanged`. `ALevelMechanism`:
   события `OnPoweringChanged`, `OnTileStateChanged`; элемент кладёт `InsertElement`.
 - `ALevelCover`: `FitWall` ставит меш на место стенки, команда `Break`, события `OnShapeChanged`, `OnBroken`; `GetFootprints` — стенки сверху.
   `ALevelShopOffer`: события `OnSold`, `OnTileStateChanged`; `SetOffer` до `FinishSpawning`.
-- `ALevelElevatorCab`: `StartRide` / `RestAt` — сервер, `OnRideChanged`, `GetShaftScroll`. `ALevelExit`: команда `RequestUse`, события
+- `ALevelElevatorCab`: `StartRide` — сервер, `OnRideChanged`, `GetShaftScroll`. `ALevelExit`: команда `RequestUse`, события
   `OnUsed`, `OnDestinationChanged`, `OnTileStateChanged`, `OnWaitingChanged`. `UHudStyleLibrary::GetHudColor` — палитра HUD для графов.
+- `ALevelKeyCard`: `GetStates()` — его источник приносит карту, а к нему привязывают то, что карта открывает; `GetCardState`, событие
+  `OnCardStateChanged`.
 - `ULevelTilePartsLibrary::ShowParts` (узел `Show Parts`) — показать или убрать всё, что висит под компонентом, вместе с коллизией.
 - `ULevelTilePartsLibrary::ShowMaterial` (узел `Show Material`) — материал в цветах темы уровня; в C++ то же делает `FLevelThemeColors::ApplyTo`.
 - `LevelObjectLamps` — ряды ламп блюпринта: `ShowState` (своё состояние), `FollowSources` (питание), `GetStateRows`, `GetPowerRows`.
@@ -74,6 +76,13 @@ C++ хранит состояние и правила, поведение пиш
 - Призванный миньон: `AEnemyCharacter::ArriveSummoned` (сервер, сразу после появления) — тип переопределяет, если появляется не сразу готовым.
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
+
+## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
+- `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.
+  `GetStoryEvents()` — что уже случилось.
+- `StoryComics::FindForEvent(тег)` — комикс события или `nullptr`; `UComicScreenComponent::Play(комикс, OnFinished)` показывает его игроку этой
+  машины. `OnFinished` приходит один раз, закрывает экран (`Close`) тот, кто его открыл.
+- `URunSession::GetChapter()` — глава забега, только на сервере. Уровень забега брать через `RunLevels::ForChapter`, а не из `Levels` напрямую.
 
 ## Стиль UI — `UI/Style/HudStyle.h`
 - Цвета, шрифты и рамки — `HudStyle::Color`, `Font`, `FrameBrush`, `CellBrush`, `ButtonStyle`; свои цвета в виджетах не заводить.

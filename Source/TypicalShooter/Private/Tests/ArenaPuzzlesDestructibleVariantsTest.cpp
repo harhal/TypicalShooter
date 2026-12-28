@@ -42,7 +42,7 @@ namespace ArenaPuzzlesDestructibleVariantsTest
 		Builder->Rooms.BonusElevatorCount = {0, 0};
 		FArenaPuzzleChances& Chances = Builder->Rooms.Puzzles.UpgradedReward;
 		Chances.Kinds = {{EArenaPuzzleKind::DestroyAllObjects, 1.f}};
-		Chances.WaveChance = Chances.BossChance = 0.f;
+		Chances.WaveChance = 0.f;
 		Builder->FinishSpawning(FTransform::Identity);
 		Builder->GenerateAndBuild(Seed);
 		return Builder;

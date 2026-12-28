@@ -152,7 +152,7 @@ bool FLevelCoresPlaceTest::RunTest(const FString& Parameters)
 				const int32 Points = Kind == ELevelRoomKind::Shop ? 0 : 1;
 				const int32 Rewards = Layout.Rewards.FilterByPredicate([&](const FLevelRewardSpot& Spot)
 				{
-					return Spot.Kind != ELevelRewardKind::Elevator && Layout.GetBlockAt(Spot.Cell) == Block;
+					return Layout.GetBlockAt(Spot.Cell) == Block;
 				}).Num();
 				const int32 Floor = Layout.Blocks[Block].Cells.FilterByPredicate([&](const FLevelCell& Cell)
 				{

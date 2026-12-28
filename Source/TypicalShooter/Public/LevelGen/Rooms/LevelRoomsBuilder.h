@@ -20,13 +20,13 @@
 
 class AItemsContainer;
 class ALevelArena;
-class ALevelBonusElevator;
 class ALevelDoor;
 class ALevelElevatorCab;
 class ALevelCover;
 class ALevelShopOffer;
 class ALevelExit;
 class ALevelMechanism;
+class ALevelKeyCard;
 class AArenaPuzzle;
 class AArenaPuzzleTrigger;
 class ULevelArenaStyle;
@@ -163,10 +163,7 @@ public:
 	TMap<int32, int32> GetSpawnTileCounts() const;
 	/** Cells of the reward point tiles (B4a), on clients too; a reward whose cell a core took has its tile nearby. */
 	const TArray<FLevelCell>& GetRewardTileCells() const { return RewardTileCells; }
-	/**
-	 * Where a layout reward's container stands (B7): its room core's reward points in turn, else the reward point tile on
-	 * its cell, else (and for bonus elevators) the cell's centre.
-	 */
+	/** Where a layout reward's container stands (B7): its reward point, else (and for bonus elevators) its cell's centre. */
 	FVector GetRewardLocation(int32 RewardIndex) const;
 	/** The reward point Layout.Rewards[RewardIndex] is given out at: its room core's, else its reward point tile's; nullptr
 	 *  without one (no reward then, BiomeSettings R17) and for a bonus elevator's, which its exit gives out. */
@@ -174,13 +171,13 @@ public:
 	/** World spawn points of a block's tiles and core (B6). */
 	TArray<FTransform> GetSpawnPoints(int32 Block) const { return SpawnPoints.FindRef(Block); }
 	/** Server: by the layout's bonus elevators. */
-	const TArray<TObjectPtr<ALevelBonusElevator>>& GetBonusElevators() const { return BonusElevators; }
 	/** Server: the main exit first, then the bonus elevators' exits. */
 	const TArray<TObjectPtr<ALevelExit>>& GetExits() const { return Exits; }
 	/** The style of Block, null if it has none (or no such block); exit lifts: the destination's (RunBiomes R8). */
 	const ULevelRoomStyle* GetRoomStyle(int32 Block) const;
-	/** Server: a puzzle per layout puzzle, by index (ArenaPuzzles); null where its reward room's wall became destructible
-	 *  instead (no slots, LevelGenerationRules A8). */
+	/** Server: the key to the exits (BossArena R7). */
+	ALevelKeyCard* GetKeyCard() const { return KeyCard; }
+	/** Server: by layout puzzle; null where its reward room's wall became destructible instead (LevelGenerationRules A8). */
 	const TArray<TObjectPtr<AArenaPuzzle>>& GetPuzzles() const { return Puzzles; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -229,15 +226,13 @@ private:
 	UClass* PickMechanism(int32 Index);
 	/** Layout.Rewards[Index] for an arena or a bonus elevator to activate. */
 	struct FLevelArenaReward MakeReward(int32 Index) const;
-	/** What the mechanisms' tiles take -> the layout's spots (the rewards' rarity counts it). */
 	/** The efforts of the picked mechanisms, triggers and walls into the layout: the rewards' rarity counts them (TileStates R14). */
 	void ReadEfforts();
-	/** The mechanisms at doors in the slots of their doors (BiomeSettings R19); no slot on their side: the place works without
-	 * one (TileStates R31). */
+	/** The mechanisms at doors in their doors' slots (BiomeSettings R19); no slot: the place works without one (TileStates R31). */
 	void PlaceDoorMechanisms();
 	/** A door whose source found no place: an open way, as in the working level (TileStates R31); walls and shafts stay. */
 	void OpenWithoutPower(int32 Door);
-	/** Puzzles that found no slots or have no slot object: no triggers, what they would open works without them (TileStates R31). */
+	/** Puzzles without slots or a slot object: no triggers, what they would open works without them (TileStates R31). */
 	void DropPuzzlesWithoutTriggers();
 	bool FindDoorMechanismPlace(const struct FLevelMechanismSpot& Spot, FTransform& OutPlace);
 	/** The mechanisms of the PowerMechanisms puzzles in the slots planned for them (PlanPuzzleSlots). */
@@ -301,17 +296,17 @@ private:
 	void MakeWallsDestructible();
 	/** Layout.Rewards[Reward] is opened by a puzzle that has triggers. */
 	bool HasPuzzle(int32 Reward) const;
-	/** Mechanisms power their elevators, puzzles their mechanisms (TileStates R29, R33). */
+	/** Puzzles power their mechanisms (TileStates R29). */
 	void LinkMechanisms();
 	ALevelArena* SpawnArena(int32 Block, FRandomStream& Random, FRandomStream& StyleRandom, bool bOnlyFollowUps = false);
 	/** A follow-up-only arena (ALevelArena::bOnlyFollowUps) on every corridor / normal room hosting a puzzle or a reward (A7). */
 	void SetUpBlockArenas();
 	/** A style of the biome for the arena's kind and the waves rolled from it at the enemy level; none = keep the pool's. */
 	void ApplyArenaStyle(ALevelArena& Arena, int32 Block, FRandomStream& Random) const;
-	/** The boss of bonus elevators and boss follow-ups: the biome's elevator style's. */
+	/** The boss of the run's level (ChapterEnding R1, R2). */
 	TSubclassOf<class AEnemyCharacter> GetBossClass() const;
-	/** A bonus elevator on every bonus elevator spot: its mechanisms, door, exit (closed), boss, reward (R11). */
-	void SetUpBonusElevator(const struct FLevelBonusElevator& Spot, ALevelExit* Exit, FRandomStream& Random);
+	/** The key card beside the boss's reward, brought by his arena's won fight; it powers every exit (BossArena R7, R13). */
+	void SetUpKeyCard();
 	/** The arena actor of an arena block; nullptr if none. */
 	ALevelArena* FindArena(int32 Block) const;
 	/** A puzzle per layout puzzle: its triggers in their planned slots (PuzzleTriggerSpots), its mechanisms, follow-up; solved, it powers
@@ -321,13 +316,10 @@ private:
 	/** Index = the trigger's number in the level. */
 	UClass* PickTrigger(EArenaTriggerKind Kind, int32 Block, int32 Index);
 	AArenaPuzzleTrigger* SpawnTrigger(EArenaTriggerKind Kind, const FTransform& Transform, int32 Block);
-	/** Where the puzzle's actor stands: in its block before the door it opens (the door's lamps show the sources of their side,
-	 * TileStates R38d), at the mechanism it powers, at the reward point of an upgraded reward. */
+	/** Where the puzzle's actor stands: in its block before its door (TileStates R38d), at its mechanism, at its upgraded reward. */
 	FVector GetPuzzleLocation(int32 Index) const;
-	/** The door Puzzle opens (a bypass, a reward room's wall, an elevator's); INDEX_NONE if none. */
+	/** The door Puzzle opens (a bypass, a reward room's wall); INDEX_NONE if none. */
 	int32 FindPuzzleDoor(const struct FLevelArenaPuzzle& Puzzle) const;
-	/** The bonus elevator of a shaft block; nullptr if none. */
-	ALevelBonusElevator* FindBonusElevator(int32 Block) const;
 	/** Server: Source powers the reward point of Layout.Rewards[Reward]; its lamps show it on every machine. */
 	void LinkReward(int32 Reward, class ULevelStateComponent& Source);
 	/** The power lamps at the linked reward points show their sources. */
@@ -335,14 +327,14 @@ private:
 	TArray<FEnemyWave> MakeFollowUpWaves(EArenaPuzzleFollowUp FollowUp, const ALevelArena* Arena) const;
 	/** The state of what Puzzle opens: a bypass, a reward room's wall or a bonus elevator. */
 	class ULevelStateComponent* FindPuzzleTarget(const struct FLevelArenaPuzzle& Puzzle) const;
-	/** An exit in the main exit elevator, open from the start (R6, R11). */
+	/** An exit in every exit lift, waiting for the key card (R6, BossArena R12). */
 	void SetUpExits();
 	ALevelExit* SpawnExit(int32 Elevator, const FLevelParams& Params);
 	/** A fight in the room the shaft's door leads to seals its exit (TileStates R22). */
 	void SealExitInFights(ALevelExit& Exit, int32 Shaft) const;
 	TArray<FLevelParams> GetShuffledOptions() const;
-	/** Run level by 0-based index; nullptr without a run or past its end. */
-	const FRunLevel* GetRunLevel(int32 Index) const;
+	/** Run level by 0-based index as the run's chapter has it; none without a run or past its end. */
+	TOptional<FRunLevel> GetRunLevel(int32 Index) const;
 	/** The first run's seed: Seed if set, else the travel URL's RunSeed (GameLoop R9), else random. */
 	int32 GetStartRunSeed() const;
 	/** Server, run start: the first run level's biome (by the run seed) and level. */
@@ -358,10 +350,8 @@ private:
 	/** Per exit: the biome GetExitOptions leads it to. */
 	TArray<TObjectPtr<const ULevelBiome>> MakeExitBiomes() const;
 	void FillRunBuildInfo();
-	/** The finale (RunBiomes R10): its arena's won fight completes the run. */
-	void SetUpFinale();
-	/** The finale arena's fight: the boss of the biome's lift style alone. */
-	TArray<struct FEnemyWave> MakeFinaleWaves() const;
+	/** The boss arena's fight: the run level's boss alone. */
+	TArray<struct FEnemyWave> MakeBossWaves() const;
 	/** Every exit of the run's last level completes the run. */
 	TArray<FLevelParams> MakeRunEndOptions(int32 ExitCount) const;
 	/** Server: broadcasts the run's end and starts a new run with the next run seed on its first level. */
@@ -429,7 +419,7 @@ private:
 	TArray<TObjectPtr<ALevelArena>> BlockArenas;
 
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<ALevelBonusElevator>> BonusElevators;
+	TObjectPtr<ALevelKeyCard> KeyCard;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AArenaPuzzle>> Puzzles;
@@ -468,7 +458,6 @@ private:
 	/** Per exit (main, then bonus): the biome it leads to (FLevelBuildInfo::ExitBiomes). */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<const ULevelBiome>> ExitBiomes;
-
 
 	/** By layout mechanism: the slot it stands in. */
 	TArray<FTransform> MechanismPlaces;

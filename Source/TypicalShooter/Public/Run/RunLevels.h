@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 
 class ULevelBiome;
+class UStoryChapter;
 class URunDefinition;
 struct FRunLevel;
 
@@ -12,6 +13,10 @@ namespace RunLevels
 {
 	/** Human-readable problems of the run; empty = usable. */
 	TYPICALSHOOTER_API TArray<FString> Validate(const URunDefinition& Run);
+
+	/** The run's level Index (a valid one) as played in Chapter: without the biomes of later chapters, the last level with the
+	 *  chapter's boss (ChapterEnding R2, R6a). */
+	TYPICALSHOOTER_API FRunLevel ForChapter(const URunDefinition& Run, int32 Index, const UStoryChapter* Chapter);
 
 	/**
 	 * Count biomes of Level by weight, distinct while the level has enough of them, then repeating

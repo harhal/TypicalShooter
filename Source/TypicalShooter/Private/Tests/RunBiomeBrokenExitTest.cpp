@@ -10,7 +10,6 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "LevelGen/States/LevelStateComponent.h"
@@ -63,8 +62,6 @@ namespace RunBiomeBrokenExitTest
 			Test.TestEqual(What + TEXT(": broken"), Exit->GetStates()->GetState(), ETileState::Broken);
 			Test.TestFalse(What + TEXT(": cannot be used"), Exit->GetStates()->CanUse());
 			Test.TestTrue(What + TEXT(": its lift in its own biome's style"), Builder.GetRoomStyle(Layout.BonusElevators[Index].Block) == Own.Rooms.ElevatorStyle);
-			const ALevelBonusElevator* Elevator = Builder.GetBonusElevators().IsValidIndex(Index) ? Builder.GetBonusElevators()[Index].Get() : nullptr;
-			Test.TestTrue(What + TEXT(": its boss fight as usual"), Elevator && Elevator->BossClass && Elevator->Exit == Exit);
 		}
 	}
 }
@@ -77,7 +74,6 @@ bool FRunBiomeBrokenExitTest::RunTest(const FString& Parameters)
 	ShootingTest::FWorldFixture Fixture(true);
 	const ULevelBiome* Own = LevelBiomeTest::MakeBiome();
 	const ULevelBiome* Next = LevelBiomeTest::MakeBiome();
-	LevelBiomeTest::GetElevatorStyle(*Own).BossClass = ATestEnemy::StaticClass();
 	ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, MakeRun(*Own, *Next), true);
 	if (!TestTrue(TEXT("The run's first level in its only biome"), Builder->Biome == Own)
 		|| !TestTrue(TEXT("A level with bonus elevators"), Builder->GetLayout().BonusElevators.Num() > 0))

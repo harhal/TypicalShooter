@@ -72,10 +72,6 @@ bool FLevelCoresRewardPointsTest::RunTest(const FString& Parameters)
 		const FLevelRewardSpot& Reward = Layout.Rewards[Index];
 		const FVector Location = Builder->GetRewardLocation(Index);
 		const FString What = FString::Printf(TEXT("Reward %d at %s"), Index, *Location.ToCompactString());
-		if (Reward.Kind == ELevelRewardKind::Elevator)
-		{
-			continue;
-		}
 		const int32 Block = Layout.GetBlockAt(Reward.Cell);
 		const FLevelCorePlacement* Core = Builder->GetCorePlacements().FindByPredicate([Block](const FLevelCorePlacement& Placement) { return Placement.Block == Block; });
 		if (Core)

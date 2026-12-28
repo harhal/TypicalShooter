@@ -4,6 +4,10 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "GameLoop/ComicScreenComponent.h"
+#include "Meta/MetaProgressSubsystem.h"
+#include "Story/StoryComic.h"
+#include "Story/StoryComics.h"
 #include "UI/Slate/RunEndScreen.h"
 #include "GameLoop/GameLoopSettings.h"
 
@@ -23,15 +27,46 @@ URunOutcomeNoticeComponent* URunOutcomeNoticeComponent::Find(const AActor* Contr
 	return Controller ? Controller->FindComponentByClass<URunOutcomeNoticeComponent>() : nullptr;
 }
 
-void URunOutcomeNoticeComponent::NotifyOutcome(const ERunOutcome InOutcome)
+void URunOutcomeNoticeComponent::NotifyOutcome(const ERunOutcome InOutcome, const FGameplayTag Event, const bool bComic)
 {
-	ClientShowOutcome(InOutcome);
+	ClientShowOutcome(InOutcome, Event, bComic);
 }
 
-void URunOutcomeNoticeComponent::ClientShowOutcome_Implementation(const ERunOutcome InOutcome)
+void URunOutcomeNoticeComponent::ClientShowOutcome_Implementation(const ERunOutcome InOutcome, const FGameplayTag Event, const bool bComic)
 {
 	Outcome = InOutcome;
-	ShowScreen();
+	if (UMetaProgressSubsystem* Progress = UMetaProgressSubsystem::Get(this))
+	{
+		Progress->AddStoryEvent(Event);
+	}
+	if (!bComic)
+	{
+		ShowScreen();
+	}
+	else if (!PlayComic(Event))
+	{
+		ServerFinishComic(); // nothing to read here: the others do not wait
+	}
+}
+
+bool URunOutcomeNoticeComponent::PlayComic(const FGameplayTag Event)
+{
+	UComicScreenComponent* ComicScreen = UComicScreenComponent::Find(GetOwner());
+	const UStoryComic* Comic = StoryComics::FindForEvent(Event);
+	if (!ComicScreen || !Comic)
+	{
+		return false;
+	}
+	ComicScreen->Play(*Comic, FSimpleDelegate::CreateUObject(this, &URunOutcomeNoticeComponent::ServerFinishComic));
+	return true;
+}
+
+void URunOutcomeNoticeComponent::ServerFinishComic_Implementation()
+{
+	if (URunSession* Session = URunSession::Get(this))
+	{
+		Session->FinishComic(*this);
+	}
 }
 
 void URunOutcomeNoticeComponent::ShowScreen()
@@ -63,5 +98,9 @@ void URunOutcomeNoticeComponent::HideScreen()
 void URunOutcomeNoticeComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	HideScreen();
+	if (URunSession* Session = EndPlayReason == EEndPlayReason::Destroyed ? URunSession::Get(this) : nullptr)
+	{
+		Session->FinishComic(*this); // the player left: the others do not wait
+	}
 	Super::EndPlay(EndPlayReason);
 }

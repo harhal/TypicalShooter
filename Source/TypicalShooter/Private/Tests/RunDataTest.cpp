@@ -2,13 +2,15 @@
 
 #include "Misc/AutomationTest.h"
 
-#if WITH_DEV_AUTOMATION_TESTS
+#if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelLayoutProfile.h"
 #include "LevelParamsTestDefaults.h"
 #include "Run/RunDefinition.h"
 #include "Run/RunLevels.h"
+#include "Misc/DataValidation.h"
 
 namespace RunDataTest
 {
@@ -19,6 +21,7 @@ namespace RunDataTest
 		FRunLevel Result;
 		Result.Level = Level;
 		Result.LayoutProfile = LevelParamsTest::MakeProfile();
+		Result.BossClass = AEnemyCharacter::StaticClass();
 		for (const ULevelBiome* Biome : Biomes)
 		{
 			Result.Biomes.Add({Biome, 1.f});
@@ -60,6 +63,24 @@ bool FRunDataValidateTest::RunTest(const FString& Parameters)
 	Run->Levels = {MakeLevel(Biomes, 1)};
 	Run->Levels[0].LayoutProfile = nullptr;
 	TestEqual(TEXT("A level without a layout profile: a problem"), RunLevels::Validate(*Run).Num(), 1);
+
+	Run->Levels = {MakeLevel(Biomes, 1)};
+	Run->Levels[0].BossClass.Reset();
+	TestEqual(TEXT("A level without a boss: a problem"), RunLevels::Validate(*Run).Num(), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunDataEditorValidationTest, "TypicalShooter.Run.Data.EditorValidation", RunDataTest::Flags)
+bool FRunDataEditorValidationTest::RunTest(const FString& Parameters)
+{
+	using namespace RunDataTest;
+	URunDefinition* Run = NewObject<URunDefinition>();
+	Run->Levels = {MakeLevel(MakeBiomes(1), 1)};
+	FDataValidationContext Context;
+	TestEqual(TEXT("The editor accepts a valid run"), Run->IsDataValid(Context), EDataValidationResult::Valid);
+	Run->Levels[0].BossClass.Reset();
+	TestEqual(TEXT("... not one with a level without a boss"), Run->IsDataValid(Context), EDataValidationResult::Invalid);
+	TestEqual(TEXT("... and says so"), Context.GetNumErrors(), 1u);
 	return true;
 }
 

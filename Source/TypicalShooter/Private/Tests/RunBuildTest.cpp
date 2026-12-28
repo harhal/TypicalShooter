@@ -21,7 +21,6 @@
 #include "LevelGen/Rooms/LevelShopOffer.h"
 #include "LevelGen/Rooms/LevelArena.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
-#include "LevelGen/Rooms/LevelBonusElevator.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Run/RunDefinition.h"
@@ -130,13 +129,12 @@ bool FRunBuildLootLevelTest::RunTest(const FString& Parameters)
 	Settings->DefaultLootLevel = 77;
 	ON_SCOPE_EXIT { Settings->DefaultLootLevel = SavedLootLevel; };
 
-	// A level with a bonus elevator, so both kinds of loot holders are checked.
-	auto SpawnWithBonus = [&Fixture](const URunDefinition* Definition, const ULevelBiome* Biome) -> ALevelRoomsBuilder*
+	auto SpawnWithArenas = [&Fixture](const URunDefinition* Definition, const ULevelBiome* Biome) -> ALevelRoomsBuilder*
 	{
 		for (int32 Seed = 1; Seed <= 40; ++Seed)
 		{
 			ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Definition, Biome, Seed);
-			if (!Builder->GetBonusElevators().IsEmpty() && !Builder->GetArenas().IsEmpty())
+			if (!Builder->GetArenas().IsEmpty())
 			{
 				return Builder;
 			}
@@ -145,8 +143,8 @@ bool FRunBuildLootLevelTest::RunTest(const FString& Parameters)
 		return nullptr;
 	};
 
-	ALevelRoomsBuilder* Builder = SpawnWithBonus(Run.Definition, nullptr);
-	if (!TestNotNull(TEXT("Some seed has arenas and a bonus elevator"), Builder))
+	ALevelRoomsBuilder* Builder = SpawnWithArenas(Run.Definition, nullptr);
+	if (!TestNotNull(TEXT("Some seed has arenas"), Builder))
 	{
 		return false;
 	}
@@ -154,19 +152,14 @@ bool FRunBuildLootLevelTest::RunTest(const FString& Parameters)
 	{
 		TestEqual(TEXT("Arena rewards at the run level's level, not the default one"), Arena->LootLevel, 5);
 	}
-	for (const ALevelBonusElevator* Elevator : Builder->GetBonusElevators())
-	{
-		TestEqual(TEXT("Bonus elevator reward at the run level's level"), Elevator->LootLevel, 5);
-	}
 	Builder->Destroy();
 
-	const ALevelRoomsBuilder* WithoutRun = SpawnWithBonus(nullptr, Run.Biomes[0]);
+	const ALevelRoomsBuilder* WithoutRun = SpawnWithArenas(nullptr, Run.Biomes[0]);
 	if (!TestNotNull(TEXT("Without a run: built"), WithoutRun))
 	{
 		return false;
 	}
 	TestEqual(TEXT("Without a run: the default loot level from the settings"), WithoutRun->GetArenas()[0]->LootLevel, 77);
-	TestEqual(TEXT("Without a run: bonus elevator at the default loot level"), WithoutRun->GetBonusElevators()[0]->LootLevel, 77);
 	return true;
 }
 
@@ -225,6 +218,24 @@ bool FRunBuildCompletesTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("In the first level's biome"), Builder->Biome == Run.Biomes[0]);
 	TestNotEqual(TEXT("With a new run seed"), Builder->GetRunSeed(), FirstRunSeed);
 	TestEqual(TEXT("Its exits lead to run level 2 again"), Builder->GetExits()[0]->GetNextParams().RunLevelNumber, 2);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunBuildOneLiftTest, "TypicalShooter.Run.Build.OneLiftOnLastLevel", RunBuildTest::Flags)
+bool FRunBuildOneLiftTest::RunTest(const FString& Parameters)
+{
+	using namespace RunBuildTest;
+	for (const int32 Seed : {5, 7, 9})
+	{
+		ShootingTest::FWorldFixture Fixture(true);
+		const FRun Run;
+		const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, Run.Definition, nullptr, Seed);
+		TestTrue(TEXT("The first level has bonus lifts"), Builder->GetExits().Num() > 1);
+		UseFirstExit(Fixture, *Builder);
+		UseFirstExit(Fixture, *Builder);
+		TestEqual(TEXT("On the last level"), Builder->GetRunLevelNumber(), 3);
+		TestEqual(TEXT("Its only lift is the main exit"), Builder->GetExits().Num(), 1);
+	}
 	return true;
 }
 
@@ -310,6 +321,12 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 	for (int32 Index = 0; Index < ArenaKinds.Num(); ++Index)
 	{
 		const ALevelArena* Arena = Builder->GetArenas()[Index];
+		if (ArenaKinds[Index] == ELevelRoomKind::BossArena)
+		{
+			// Its fight is the tier's boss (BossArena.Style.TierBoss).
+			TestTrue(TEXT("The boss arena has a style of its own"), Arena->Style && Arena->Style != Big && Arena->Style != Small);
+			continue;
+		}
 		const bool bBig = ArenaKinds[Index] == ELevelRoomKind::BigArena;
 		TestTrue(TEXT("The style of its kind"), Arena->Style == (bBig ? Big : Small));
 		if (!TestEqual(TEXT("Waves rolled from the style"), Arena->Waves.Num(), bBig ? 1 : 3) || !Arena->Style)
