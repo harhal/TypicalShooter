@@ -107,6 +107,10 @@ private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Centaur", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UEnemyPhasesComponent> Phases;
 
+	/** Its health bar in everybody's HUD (R27). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Centaur", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<class UEnemyBossBarComponent> BossBar;
+
 	UPROPERTY(ReplicatedUsing = OnRep_BucketPosition)
 	EEnemyCentaurBucket BucketPosition = EEnemyCentaurBucket::Guard;
 };

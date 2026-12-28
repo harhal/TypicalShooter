@@ -4,6 +4,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyBodyPartComponent.h"
+#include "Enemies/EnemyBossBarComponent.h"
 #include "Enemies/EnemyPhasesComponent.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
@@ -22,6 +23,7 @@ AEnemyCentaur::AEnemyCentaur(const FObjectInitializer& ObjectInitializer)
 	Bucket->bShield = true;
 	Telegraph = CreateDefaultSubobject<UEnemyTelegraphComponent>(TEXT("Telegraph"));
 	Phases = CreateDefaultSubobject<UEnemyPhasesComponent>(TEXT("Phases"));
+	BossBar = CreateDefaultSubobject<UEnemyBossBarComponent>(TEXT("Boss Bar"));
 }
 
 void AEnemyCentaur::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

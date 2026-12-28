@@ -29,6 +29,7 @@
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/NetPIETestSettings.h"
 #include "Tests/TestMaps.h"
+#include "UI/CombatHud/BossStatusSubsystem.h"
 
 namespace EnemiesCentaurNetTest
 {
@@ -170,9 +171,11 @@ namespace EnemiesCentaurNetTest
 				&& Copy->GetBucket()->GetRelativeLocation().Equals(Boss->GetBucket()->GetRelativeLocation(), 1.0);
 			const bool bLands = FMath::Abs(Rocket->GetTimeLeft() - Own->GetTimeLeft()) < 0.5f;
 			const bool bHealth = FMath::IsNearlyEqual(Copy->GetHealth()->GetHealth(), Boss->GetHealth()->GetHealth(), 1.f);
-			Missing = FString::Printf(TEXT("hole %d, phase %d, bare %d, bucket %d, stunned %d, rocket in time %d, health %d"), bHole, bPhase,
+			const FHudBoss& Bar = World->GetSubsystem<UBossStatusSubsystem>()->GetHudBoss();
+			const bool bBar = Bar.IsFighting() && Bar.PhasesBegun == Bar.PhaseMarks.Num() && FMath::IsNearlyEqual(Bar.Health.Health, Boss->GetHealth()->GetHealth(), 1.f);
+			Missing = FString::Printf(TEXT("bar %d, hole %d, phase %d, bare %d, bucket %d, stunned %d, rocket in time %d, health %d"), bBar, bHole, bPhase,
 				bBare, bBucket, Copy->IsStaggered(), bLands, bHealth);
-			return bHole && bPhase && bBare && bBucket && Copy->IsStaggered() && bLands && bHealth;
+			return bBar && bHole && bPhase && bBare && bBucket && Copy->IsStaggered() && bLands && bHealth;
 		}
 	};
 
@@ -240,9 +243,10 @@ bool FEnemiesCentaurNetTest::RunTest(const FString& Parameters)
 		Fight->Boss->GetHealth()->Lose(Fight->Boss->GetHealth()->GetMaxHealth());
 		return Fight->Boss->IsDead();
 	});
-	WaitUntil(this, Fight, TEXT("Its rocket is gone for everybody"), 5.0, []()
+	WaitUntil(this, Fight, TEXT("Its rocket and its health bar are gone for everybody"), 5.0, []()
 	{
-		return !FNetFight::Clients().ContainsByPredicate([](const UWorld* World) { return Count<AEnemyRocket>(World) > 0; });
+		return !FNetFight::Clients().ContainsByPredicate([](const UWorld* World) { return Count<AEnemyRocket>(World) > 0
+				|| World->GetSubsystem<UBossStatusSubsystem>()->GetHudBoss().IsFighting(); });
 	});
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
