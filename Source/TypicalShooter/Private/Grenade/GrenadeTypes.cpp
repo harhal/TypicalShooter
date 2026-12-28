@@ -8,8 +8,8 @@
 
 namespace GrenadeTypesPrivate
 {
-	/** Distinct actors with a damage receiver whose collision overlaps the sphere. */
-	TArray<AActor*> FindTargets(UWorld& World, const FVector& Center, const float Radius)
+	/** Distinct actors with a damage receiver whose collision overlaps the sphere, but for what the blast comes from. */
+	TArray<AActor*> FindTargets(UWorld& World, const FVector& Center, const float Radius, const AActor* Source)
 	{
 		TArray<FOverlapResult> Overlaps;
 		World.OverlapMultiByObjectType(Overlaps, Center, FQuat::Identity, FCollisionObjectQueryParams::AllObjects,
@@ -18,7 +18,7 @@ namespace GrenadeTypesPrivate
 		for (const FOverlapResult& Overlap : Overlaps)
 		{
 			AActor* Actor = Overlap.GetActor();
-			if (Actor && IShotDamageReceiver::FindOnActor(Actor))
+			if (Actor && Actor != Source && IShotDamageReceiver::FindOnActor(Actor))
 			{
 				Targets.AddUnique(Actor);
 			}
@@ -57,7 +57,7 @@ void FRadialDamageExplosion::Explode(const FGrenadeExplosionContext& Context) co
 		return;
 	}
 	const float Radius = Context.Snapshot.Radius;
-	for (AActor* Target : FindTargets(*Context.World, Context.Center, Radius))
+	for (AActor* Target : FindTargets(*Context.World, Context.Center, Radius, Context.Grenade))
 	{
 		const float Share = GetShare(FVector::Dist(Context.Center, Target->GetActorLocation()), Radius);
 		FHitResult Hit;

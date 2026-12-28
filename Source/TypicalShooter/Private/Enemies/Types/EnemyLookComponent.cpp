@@ -89,7 +89,10 @@ void UEnemyLookComponent::ApplyPart(const int32 Index) const
 		return;
 	}
 	const FEnemyLookPart& Part = Look.Parts[Index];
-	PartMeshes[Index]->SetVisibility(Part.Group.IsNone() || IsGroupVisible(Part.Group));
+	// A part of what is gone (an exploded tank) is gone too.
+	const USceneComponent* Parent = PartMeshes[Index]->GetAttachParent();
+	const bool bParentShown = Part.Parent.IsNone() || !Parent || Parent->GetVisibleFlag();
+	PartMeshes[Index]->SetVisibility(bParentShown && (Part.Group.IsNone() || IsGroupVisible(Part.Group)));
 	EnemyShape::Paint(PartMaterials[Index], Part.bAccent ? Look.Accent : Look.Body, Part.Glow * (Part.Group.IsNone() ? 1.f : GetGroupGlow(Part.Group)));
 }
 
