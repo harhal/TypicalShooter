@@ -15,6 +15,7 @@
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyRocket.h"
 #include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
@@ -73,7 +74,7 @@ namespace EnemiesCentaurPhasesTest
 			const UEnemyRocketsAbility* Rockets = CastChecked<UEnemyRocketsAbility>(Boss->GetAbilities()->Find(EnemyTags::Ability_Rockets));
 			TSet<const AEnemyRocket*> Seen;
 			Boss->GetAbilities()->Use(EnemyTags::Ability_Rockets, Player);
-			for (float Time = 0.f; Time < Rockets->WindUpTime + Rockets->VolleyTime + 3.f; Time += 0.1f)
+			for (float Time = 0.f; Time < Rockets->WindUpTime + Rockets->LandingDelay + Rockets->LandingSpread + 0.5f; Time += 0.1f)
 			{
 				F.Tick(0.1f);
 				for (TActorIterator<AEnemyRocket> It(F.World); It; ++It)
@@ -202,6 +203,11 @@ bool FEnemiesCentaurPhasesStormTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		Scene.Enter(Phase);
+		const ACharacter* Defaults = CentaurTest::GetPlayerDefaults();
+		const UEnemyRocketsAbility* Rockets = CastChecked<UEnemyRocketsAbility>(Scene.Boss->GetAbilities()->Find(EnemyTags::Ability_Rockets));
+		const int32 Rings = Rockets->ZoneRings + UEnemyPhasesComponent::Of(Scene.Boss).ExtraRocketRings;
+		const float Way = Rockets->CellRadius * UE_SQRT_3 * UE_SQRT_3 * 0.5f * Rings + Rockets->RocketClass->GetDefaultObject<AEnemyRocket>()->BlastRadius;
+		TestTrue(TEXT("There is time to run out of the wider zone"), Defaults && Way < Defaults->GetCharacterMovement()->MaxWalkSpeed * Rockets->LandingDelay);
 		Scene.CountStorm();
 		const float Lost = Scene.Receiver->MaxDurability - Scene.Receiver->GetDurability();
 		TestTrue(FString::Printf(TEXT("Who stands through a storm of phase %d is hurt (%.0f) and lives"), Phase, Lost), Lost > 0.f && Lost < 100.f);

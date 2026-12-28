@@ -12,9 +12,17 @@
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
 
-FVector EnemyRocketFlight::GetLocation(const FVector& From, const FVector& To, const float Arc, const float Share)
+TOptional<FVector> FEnemyRocketFlight::Find(const float SinceRise, const float UntilLanding) const
 {
-	return FMath::Lerp(From, To, Share) + FVector(0.0, 0.0, Arc * FMath::Sin(UE_PI * Share));
+	if (UntilLanding <= FallTime)
+	{
+		return FVector(Spot.X, Spot.Y, FMath::Lerp(Spot.Z, FallTop, FMath::Clamp(UntilLanding / FallTime, 0.f, 1.f)));
+	}
+	if (SinceRise >= 0.f && SinceRise <= RiseTime)
+	{
+		return FVector(From.X, From.Y, FMath::Lerp(From.Z, RiseTop, SinceRise / RiseTime));
+	}
+	return {};
 }
 
 AEnemyRocket::AEnemyRocket()
@@ -28,10 +36,12 @@ void AEnemyRocket::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AEnemyRocket, From);
+	DOREPLIFETIME(AEnemyRocket, RiseTimestamp);
 	DOREPLIFETIME(AEnemyRocket, LandTime);
 }
 
-AEnemyRocket* AEnemyRocket::Launch(const TSubclassOf<AEnemyRocket> Class, AEnemyCharacter& Source, const FVector& From, const FVector& Spot)
+AEnemyRocket* AEnemyRocket::Launch(const TSubclassOf<AEnemyRocket> Class, AEnemyCharacter& Source, const FVector& From, const FVector& Spot,
+	const float RiseDelay, const float LandingDelay)
 {
 	const FTransform Transform(Spot);
 	AEnemyRocket* Rocket = Class ? Source.GetWorld()->SpawnActorDeferred<AEnemyRocket>(Class, Transform, &Source, &Source,
@@ -40,7 +50,8 @@ AEnemyRocket* AEnemyRocket::Launch(const TSubclassOf<AEnemyRocket> Class, AEnemy
 	{
 		Rocket->Source = &Source;
 		Rocket->From = From;
-		Rocket->LandTime = Rocket->GetServerTime() + Rocket->FlightTime;
+		Rocket->RiseTimestamp = Rocket->GetServerTime() + RiseDelay;
+		Rocket->LandTime = Rocket->GetServerTime() + LandingDelay;
 		Source.GetDiedDelegate().AddUObject(Rocket, &AEnemyRocket::HandleSourceDied);
 		Rocket->FinishSpawning(Transform);
 	}
@@ -53,9 +64,9 @@ double AEnemyRocket::GetServerTime() const
 	return GameState ? GameState->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
 }
 
-float AEnemyRocket::GetFlightShare() const
+float AEnemyRocket::GetTimeLeft() const
 {
-	return FlightTime > 0.f ? FMath::Clamp(1.f - static_cast<float>(LandTime - GetServerTime()) / FlightTime, 0.f, 1.f) : 1.f;
+	return FMath::Max(0.f, static_cast<float>(LandTime - GetServerTime()));
 }
 
 void AEnemyRocket::BeginPlay()
@@ -63,7 +74,7 @@ void AEnemyRocket::BeginPlay()
 	Super::BeginPlay();
 	if (GetNetMode() != NM_DedicatedServer)
 	{
-		Arc = FindArc();
+		Flight = {From, GetActorLocation(), FindTop(From), FindTop(GetActorLocation()), RiseTime, FallTime};
 		Circle = MakePiece(true);
 		Body = MakePiece(false);
 		PlaceBody();
@@ -79,7 +90,7 @@ void AEnemyRocket::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	PlaceBody();
-	if (HasAuthority() && GetFlightShare() >= 1.f)
+	if (HasAuthority() && GetTimeLeft() <= 0.f)
 	{
 		Explode();
 	}
@@ -101,13 +112,13 @@ void AEnemyRocket::HandleSourceDied(AEnemyCharacter* Dead)
 	Destroy();
 }
 
-float AEnemyRocket::FindArc() const
+double AEnemyRocket::FindTop(const FVector& Point) const
 {
-	// Over the middle of the way, where the arc is at its top.
-	const FVector Middle = 0.5f * (FVector(From) + GetActorLocation());
 	FHitResult Ceiling;
-	const bool bCeiling = GetWorld()->LineTraceSingleByObjectType(Ceiling, Middle, Middle + FVector(0.0, 0.0, ArcHeight + CeilingGap), ECC_WorldStatic);
-	return bCeiling ? FMath::Max(0.f, static_cast<float>(Ceiling.ImpactPoint.Z - Middle.Z) - CeilingGap) : ArcHeight;
+	// From a little over the floor, which is not a ceiling.
+	const FVector Start = Point + FVector(0.0, 0.0, CeilingGap);
+	const bool bCeiling = GetWorld()->LineTraceSingleByObjectType(Ceiling, Start, Start + FVector(0.0, 0.0, TopHeight), ECC_WorldStatic);
+	return bCeiling ? FMath::Max(Point.Z, Ceiling.ImpactPoint.Z - CeilingGap) : Point.Z + TopHeight;
 }
 
 UStaticMeshComponent* AEnemyRocket::MakePiece(const bool bCircle)
@@ -128,10 +139,14 @@ void AEnemyRocket::PlaceBody() const
 	{
 		return;
 	}
-	const float Share = GetFlightShare();
-	const FVector Now = EnemyRocketFlight::GetLocation(From, GetActorLocation(), Arc, Share);
-	const FVector Ahead = EnemyRocketFlight::GetLocation(From, GetActorLocation(), Arc, Share + UE_KINDA_SMALL_NUMBER);
-	Body->SetWorldLocationAndRotation(Now, (Ahead - Now).Rotation());
+	const float TimeLeft = GetTimeLeft();
+	const TOptional<FVector> Now = Flight.Find(static_cast<float>(GetServerTime() - RiseTimestamp), TimeLeft);
+	Body->SetVisibility(Now.IsSet());
+	if (Now.IsSet())
+	{
+		const FVector Ahead = TimeLeft <= FallTime ? FVector::DownVector : FVector::UpVector;
+		Body->SetWorldLocationAndRotation(Now.GetValue(), Ahead.Rotation());
+	}
 }
 
 #if WITH_EDITOR
@@ -141,9 +156,9 @@ EDataValidationResult AEnemyRocket::IsDataValid(FDataValidationContext& Context)
 	{
 		Context.AddError(INVTEXT("The rocket hurts nobody: Blast Radius, Blast Damage."));
 	}
-	if (FlightTime <= 0.f)
+	if (RiseTime <= 0.f || FallTime <= 0.f || TopHeight <= 0.f)
 	{
-		Context.AddError(INVTEXT("There is no time to leave the circle: Flight Time."));
+		Context.AddError(INVTEXT("The rocket does not fly: Rise Time, Fall Time, Top Height."));
 	}
 	if (Color.GetLuminance() <= 0.f || CircleThickness <= 0.f || BodySize.IsNearlyZero())
 	{

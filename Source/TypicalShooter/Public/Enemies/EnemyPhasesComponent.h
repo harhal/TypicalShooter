@@ -41,9 +41,9 @@ struct TYPICALSHOOTER_API FEnemyPhase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Phase", meta = (ClampMin = "0"))
 	float PauseScale = 1.f;
 
-	/** More rockets at every player. */
+	/** The zone of its rocket storm is this many rings wider: more rockets, a longer way out. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Phase", meta = (ClampMin = "0"))
-	int32 ExtraRockets = 0;
+	int32 ExtraRocketRings = 0;
 
 	/** Times how long a stun lasts. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Phase", meta = (ClampMin = "0"))

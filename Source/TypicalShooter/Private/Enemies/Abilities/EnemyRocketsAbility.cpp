@@ -5,10 +5,10 @@
 #include "Enemies/Types/EnemyCentaur.h"
 #include "Enemies/Types/EnemyRocket.h"
 #include "Engine/World.h"
+#include "HhGridFunctions.h"
 #include "GameFramework/Pawn.h"
 #include "Misc/DataValidation.h"
 #include "Shooting/ShotAim.h"
-#include "Shooting/ShotDamageReceiver.h"
 
 void UEnemyRocketsAbility::Brace()
 {
@@ -18,56 +18,58 @@ void UEnemyRocketsAbility::Brace()
 	}
 }
 
+TArray<FVector2D> EnemyRocketZone::MakeSpots(const int32 Rings, const float CellRadius)
+{
+	TArray<FVector2D> Spots;
+	const int32 Count = UHhGridFunctions::GetHexSpiralLength(Rings);
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		Spots.Add(UHhGridFunctions::HexAxialCoordToPoint(UHhGridFunctions::MakeHexAxialCoordFromSpiral(Index), CellRadius));
+	}
+	return Spots;
+}
+
 void UEnemyRocketsAbility::StartVolley()
 {
-	bVolley = true;
-	VolleyStart = GetWorld()->GetTimeSeconds();
-}
-
-void UEnemyRocketsAbility::OnStarted(AEnemyCharacter& Enemy)
-{
-	Super::OnStarted(Enemy);
-	Launched = 0;
-	VolleySize = RocketsPerPlayer + UEnemyPhasesComponent::Of(&Enemy).ExtraRockets;
-	bVolley = false;
-}
-
-void UEnemyRocketsAbility::TickUse(AEnemyCharacter& Enemy, const float DeltaSeconds)
-{
-	Super::TickUse(Enemy, DeltaSeconds);
-	const double Passed = GetWorld()->GetTimeSeconds() - VolleyStart;
-	while (bVolley && Launched < VolleySize && Passed * VolleySize >= VolleyTime * Launched)
+	AEnemyCharacter* Enemy = GetEnemy();
+	const APawn* Middle = Enemy ? FindMiddle() : nullptr;
+	if (!Middle)
 	{
-		LaunchAtPlayers(Enemy, Launched == 0);
-		++Launched;
+		return;
 	}
-}
-
-void UEnemyRocketsAbility::LaunchAtPlayers(AEnemyCharacter& Enemy, const bool bFirst)
-{
-	const TArray<UActorComponent*> Muzzles = Enemy.GetComponentsByTag(USceneComponent::StaticClass(), FShotAim::GetMuzzleTag());
-	const FVector From = Muzzles.IsEmpty() ? Enemy.GetActorLocation() : CastChecked<USceneComponent>(Muzzles[0])->GetComponentLocation();
-	for (const APawn* Player : EnemyPrey::FindLiving(*GetWorld()))
+	const TArray<UActorComponent*> Muzzles = Enemy->GetComponentsByTag(USceneComponent::StaticClass(), FShotAim::GetMuzzleTag());
+	const FVector From = Muzzles.IsEmpty() ? Enemy->GetActorLocation() : CastChecked<USceneComponent>(Muzzles[0])->GetComponentLocation();
+	const TArray<FVector2D> Spots = EnemyRocketZone::MakeSpots(ZoneRings + UEnemyPhasesComponent::Of(Enemy).ExtraRocketRings, CellRadius);
+	for (int32 Index = 0; Index < Spots.Num(); ++Index)
 	{
-		const FVector Offset = bFirst ? FVector::ZeroVector : FMath::VRand().GetSafeNormal2D() * FMath::FRandRange(MinSpread, MaxSpread);
 		FVector Spot;
-		if (IShotDamageReceiver::FindOnActor(Player) && FindFloor(*Player, Offset, Spot))
+		if (FindFloor(From, Middle->GetActorLocation(), Spots[Index], Spot))
 		{
-			AEnemyRocket::Launch(RocketClass, Enemy, From, Spot);
+			AEnemyRocket::Launch(RocketClass, *Enemy, From, Spot, VolleyTime * Index / Spots.Num(), LandingDelay + FMath::FRandRange(0.f, LandingSpread));
 		}
 	}
 }
 
-bool UEnemyRocketsAbility::FindFloor(const APawn& Player, const FVector& Offset, FVector& OutSpot) const
+const APawn* UEnemyRocketsAbility::FindMiddle() const
 {
-	const FVector Middle = Player.GetActorLocation();
+	const TArray<APawn*> Living = EnemyPrey::FindLiving(*GetWorld());
+	const int32 Found = Living.IndexOfByPredicate([this](const APawn* Player) { return Player == GetTarget(); });
+	return Living.IsEmpty() ? nullptr : Living[FMath::Max(0, Found)];
+}
+
+bool UEnemyRocketsAbility::FindFloor(const FVector& Muzzle, const FVector& Middle, const FVector2D& Offset, FVector& OutSpot) const
+{
+	const FVector Above = Middle + FVector(Offset, 0.0);
 	const FCollisionObjectQueryParams Level(ECC_WorldStatic);
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(EnemyRockets), false, &Player);
-	FHitResult Wall;
-	// Not through a wall: in front of it.
-	const FVector Above = GetWorld()->LineTraceSingleByObjectType(Wall, Middle, Middle + Offset, Level, Params) ? Wall.Location + Wall.ImpactNormal : Middle + Offset;
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(EnemyRockets), false);
+	const auto IsHidden = [&](const FVector& Eye) { return GetWorld()->LineTraceTestByObjectType(Eye, Above, Level, Params); };
+	// A pillar hides it from one of them, a wall of the arena from both.
+	if (IsHidden(Middle) && IsHidden(Muzzle))
+	{
+		return false;
+	}
 	FHitResult Floor;
-	if (!GetWorld()->LineTraceSingleByObjectType(Floor, Above, Above - FVector(0.0, 0.0, FloorProbe), Level, Params))
+	if (!GetWorld()->LineTraceSingleByObjectType(Floor, Above, Above - FVector(0.0, 0.0, FloorProbe), Level, Params) || Floor.bStartPenetrating)
 	{
 		return false;
 	}
@@ -77,7 +79,6 @@ bool UEnemyRocketsAbility::FindFloor(const APawn& Player, const FVector& Offset,
 
 void UEnemyRocketsAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
 {
-	bVolley = false;
 	if (AEnemyCentaur* Centaur = Cast<AEnemyCentaur>(&Enemy))
 	{
 		Centaur->MoveBucket(EEnemyCentaurBucket::Guard);
@@ -88,13 +89,14 @@ void UEnemyRocketsAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
 #if WITH_EDITOR
 EDataValidationResult UEnemyRocketsAbility::IsDataValid(FDataValidationContext& Context) const
 {
-	if (!RocketClass || RocketsPerPlayer <= 0 || FloorProbe <= 0.f)
+	const AEnemyRocket* Rocket = RocketClass ? RocketClass->GetDefaultObject<AEnemyRocket>() : nullptr;
+	if (!Rocket || CellRadius <= 0.f || FloorProbe <= 0.f)
 	{
-		Context.AddError(INVTEXT("No rocket is launched: Rocket Class, Rockets Per Player, Floor Probe."));
+		Context.AddError(INVTEXT("No rocket is launched: Rocket Class, Cell Radius, Floor Probe."));
 	}
-	if (MaxSpread <= 0.f || MinSpread > MaxSpread)
+	else if (LandingDelay < VolleyTime + Rocket->RiseTime + Rocket->FallTime)
 	{
-		Context.AddError(INVTEXT("The rockets all land in one place: Min Spread, Max Spread."));
+		Context.AddError(INVTEXT("The last rocket lands before it flew up: Landing Delay, Volley Time, the rocket's Rise Time and Fall Time."));
 	}
 	if (WindUpTime <= 0.f || RecoverTime <= 0.f)
 	{

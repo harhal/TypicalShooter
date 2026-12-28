@@ -1,5 +1,6 @@
-// Tests of the centaur's rocket storm as authored (BossCentaur R8, R24, R25): circles where the players stand, time to leave them, no
-// hurt behind a pillar, a player with full health lives, nothing falls once the boss is dead.
+// Tests of the centaur's rocket storm as authored (BossCentaur R8, R24, R25): a hexagon marked at once around the target, which stays
+// where it is; there is time to run out of it, who stays is hurt but lives; no hurt behind a pillar, nothing falls once the boss
+// is dead.
 
 #include "Misc/AutomationTest.h"
 
@@ -10,6 +11,7 @@
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyRocket.h"
 #include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
@@ -49,7 +51,7 @@ namespace EnemiesCentaurRocketsTest
 	}
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurRocketsStandTest, "TypicalShooter.Enemies.Centaur.Rockets.HurtWhoStands", ShootingTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurRocketsStandTest, "TypicalShooter.Enemies.Centaur.Rockets.HurtWhoStays", ShootingTest::Flags)
 bool FEnemiesCentaurRocketsStandTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesCentaurRocketsTest;
@@ -62,29 +64,52 @@ bool FEnemiesCentaurRocketsStandTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Used against a far player"), Storm.Use());
 	F.Tick(Storm.Rockets->WindUpTime + 0.1f);
 	TestEqual(TEXT("The bucket is down"), Storm.Boss->GetBucketPosition(), EEnemyCentaurBucket::Floor);
-	const TArray<const AEnemyRocket*> First = FindRockets(F);
-	if (TestTrue(TEXT("The first rocket is on its way"), First.Num() > 0))
+	const TArray<const AEnemyRocket*> Marked = FindRockets(F);
+	TestEqual(TEXT("The whole zone is marked at once"), Marked.Num(), EnemyRocketZone::MakeSpots(Storm.Rockets->ZoneRings, Storm.Rockets->CellRadius).Num());
+	TestTrue(TEXT("Its middle is where the player stands"), Marked.ContainsByPredicate([&Storm](const AEnemyRocket* Rocket)
 	{
-		TestTrue(TEXT("... to where the player stands"), FVector::Dist2D(First[0]->GetActorLocation(), Storm.Player->GetActorLocation()) < 5.0);
-		TestTrue(TEXT("... on the floor"), FMath::Abs(First[0]->GetActorLocation().Z) < 5.0);
-		TestTrue(TEXT("There is time to run out of the circle"), First[0]->FlightTime * 500.f > First[0]->BlastRadius * 2.f);
-	}
-	TestEqual(TEXT("No harm before it lands"), Storm.Lost(), 0.f);
-	F.Tick(Storm.Rockets->VolleyTime + 3.f);
-	TestTrue(FString::Printf(TEXT("Who stands still is hurt (%.0f) and lives"), Storm.Lost()), Storm.Lost() > 0.f && Storm.Lost() < 100.f);
+		return FVector::Dist2D(Rocket->GetActorLocation(), Storm.Player->GetActorLocation()) < 5.0 && FMath::Abs(Rocket->GetActorLocation().Z) < 5.0;
+	}));
+	F.Tick(Storm.Rockets->LandingDelay - 0.3f);
+	TestEqual(TEXT("No harm before they land"), Storm.Lost(), 0.f);
+	F.Tick(Storm.Rockets->LandingSpread + Storm.Rockets->RecoverTime + 0.5f);
+	TestTrue(FString::Printf(TEXT("Who stays is hurt (%.0f) and lives"), Storm.Lost()), Storm.Lost() > 0.f && Storm.Lost() < 100.f);
 	TestEqual(TEXT("All of them landed"), FindRockets(F).Num(), 0);
 	TestEqual(TEXT("On guard again"), Storm.Boss->GetBucketPosition(), EEnemyCentaurBucket::Guard);
 	TestEqual(TEXT("The boss did not hurt itself"), Storm.Boss->GetHealth()->GetHealth(), Storm.Boss->GetHealth()->GetMaxHealth());
-
-	// However the rest fall, standing still does not kill.
-	const AEnemyRocket* Rocket = Storm.Rockets->RocketClass->GetDefaultObject<AEnemyRocket>();
-	const float Share = FMath::Lerp(1.f, Rocket->BlastEdgeShare, FMath::Min(1.f, Storm.Rockets->MinSpread / Rocket->BlastRadius));
-	TestTrue(TEXT("The worst volley leaves a player with full health alive"), Rocket->BlastDamage * (1.f + Share * (Storm.Rockets->RocketsPerPlayer - 1)) < 100.f);
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurRocketsRunTest, "TypicalShooter.Enemies.Centaur.Rockets.MissWhoLeavesTheCircle", ShootingTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurRocketsRunTest, "TypicalShooter.Enemies.Centaur.Rockets.MissWhoRunsOut", ShootingTest::Flags)
 bool FEnemiesCentaurRocketsRunTest::RunTest(const FString& Parameters)
+{
+	using namespace EnemiesCentaurRocketsTest;
+	const ShootingTest::FWorldFixture F(true);
+	const FStorm Storm(F);
+	const ACharacter* Defaults = CentaurTest::GetPlayerDefaults();
+	if (!TestNotNull(TEXT("The boss has rockets"), Storm.Rockets) || !TestNotNull(TEXT("The player's character"), Defaults))
+	{
+		return false;
+	}
+	Storm.Use();
+	F.Tick(Storm.Rockets->WindUpTime + 0.1f);
+	const TArray<const AEnemyRocket*> Marked = FindRockets(F);
+	if (!TestTrue(TEXT("The zone is marked"), Marked.Num() > 0))
+	{
+		return false;
+	}
+	// The way out of the middle, straight through a side of the hexagon, at a run without the sprint, half a second late.
+	const FVector Start = Storm.Player->GetActorLocation();
+	const float Way = Defaults->GetCharacterMovement()->MaxWalkSpeed * (Storm.Rockets->LandingDelay - 0.6f);
+	Storm.Player->SetActorLocation(Start + FVector(0.0, Way, 0.0));
+	F.Tick(Storm.Rockets->LandingDelay + Storm.Rockets->LandingSpread + 0.2f);
+	TestEqual(TEXT("All of them landed"), FindRockets(F).Num(), 0);
+	TestEqual(TEXT("The zone did not follow the player"), Storm.Lost(), 0.f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurRocketsWallTest, "TypicalShooter.Enemies.Centaur.Rockets.StayInTheArena", ShootingTest::Flags)
+bool FEnemiesCentaurRocketsWallTest::RunTest(const FString& Parameters)
 {
 	using namespace EnemiesCentaurRocketsTest;
 	const ShootingTest::FWorldFixture F(true);
@@ -93,11 +118,12 @@ bool FEnemiesCentaurRocketsRunTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	AEnemyRocket* Rocket = AEnemyRocket::Launch(Storm.Rockets->RocketClass, *Storm.Boss, Storm.Boss->GetActorLocation(), FVector(1500.0, 0.0, 0.0));
-	F.Tick(Rocket->FlightTime * 0.5f);
-	Storm.Player->SetActorLocation(FVector(1500.0, Rocket->BlastRadius + 150.0, 100.0));
-	F.Tick(Rocket->FlightTime);
-	TestEqual(TEXT("The circle does not follow"), Storm.Lost(), 0.f);
+	EnemiesTest::SpawnFloor(F, FVector(3000.0, 20.0, 600.0))->SetActorLocation(FVector(1500.0, 300.0, 0.0));
+	Storm.Use();
+	F.Tick(Storm.Rockets->WindUpTime + 0.1f);
+	const TArray<const AEnemyRocket*> Marked = FindRockets(F);
+	TestTrue(TEXT("The zone is marked"), Marked.Num() > 0);
+	TestFalse(TEXT("Not behind the wall"), Marked.ContainsByPredicate([](const AEnemyRocket* Rocket) { return Rocket->GetActorLocation().Y > 280.0; }));
 	return true;
 }
 
@@ -133,8 +159,8 @@ bool FEnemiesCentaurRocketsPillarTest::RunTest(const FString& Parameters)
 		{
 			CentaurTest::SpawnCover(F, ELevelCoverKind::Pillar, FVector(1400.0, 0.0, 0.0));
 		}
-		const AEnemyRocket* Rocket = AEnemyRocket::Launch(Storm.Rockets->RocketClass, *Storm.Boss, Storm.Boss->GetActorLocation(), FVector(1300.0, 0.0, 0.0));
-		F.Tick(Rocket->FlightTime + 0.2f);
+		AEnemyRocket::Launch(Storm.Rockets->RocketClass, *Storm.Boss, Storm.Boss->GetActorLocation(), FVector(1300.0, 0.0, 0.0), 0.f, 1.f);
+		F.Tick(1.2f);
 		TestEqual(bPillar ? TEXT("Hurt behind a pillar") : TEXT("Hurt in the open"), Storm.Lost() > 0.f, !bPillar);
 	}
 	return true;
@@ -160,14 +186,36 @@ bool FEnemiesCentaurRocketsDeadTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesRocketFlightTest, "TypicalShooter.Enemies.Rocket.Flight", ShootingTest::Flags)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesRocketFlightTest, "TypicalShooter.Enemies.Rocket.UpAndDown", ShootingTest::Flags)
 bool FEnemiesRocketFlightTest::RunTest(const FString& Parameters)
 {
-	const FVector From(0.0, 0.0, 300.0);
-	const FVector To(1000.0, 0.0, 0.0);
-	TestEqual(TEXT("Starts at the launcher"), EnemyRocketFlight::GetLocation(From, To, 200.f, 0.f), From);
-	TestTrue(TEXT("Lands on the spot"), EnemyRocketFlight::GetLocation(From, To, 200.f, 1.f).Equals(To, 0.1));
-	TestEqual(TEXT("Halfway the arc is at its top"), EnemyRocketFlight::GetLocation(From, To, 200.f, 0.5f).Z, 350.0, 0.1);
+	const FEnemyRocketFlight Flight{FVector(0.0, 0.0, 300.0), FVector(1000.0, 0.0, 0.0), 2000.0, 1500.0, 0.5f, 0.4f};
+	TestFalse(TEXT("Not seen in the launcher"), Flight.Find(-0.1f, 3.f).IsSet());
+	TestEqual(TEXT("Leaves the launcher"), Flight.Find(0.f, 3.f).Get(FVector::ZeroVector), FVector(0.0, 0.0, 300.0));
+	TestEqual(TEXT("Straight up"), Flight.Find(0.5f, 2.5f).Get(FVector::ZeroVector), FVector(0.0, 0.0, 2000.0));
+	TestFalse(TEXT("Out of sight"), Flight.Find(1.f, 2.f).IsSet());
+	TestTrue(TEXT("Falls from above the spot"), Flight.Find(2.6f, 0.4f).Get(FVector::ZeroVector).Equals(FVector(1000.0, 0.0, 1500.0), 0.1));
+	TestTrue(TEXT("Lands on it"), Flight.Find(3.f, 0.f).Get(FVector::ZeroVector).Equals(FVector(1000.0, 0.0, 0.0), 0.1));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesRocketZoneTest, "TypicalShooter.Enemies.Rocket.EvenHexagon", ShootingTest::Flags)
+bool FEnemiesRocketZoneTest::RunTest(const FString& Parameters)
+{
+	const TArray<FVector2D> Spots = EnemyRocketZone::MakeSpots(2, 200.f);
+	const double Step = 200.0 * FMath::Sqrt(3.0);
+	TestEqual(TEXT("The middle and two rings"), Spots.Num(), 19);
+	TestTrue(TEXT("One in the middle"), Spots.Num() > 0 && Spots[0].IsNearlyZero());
+	for (const FVector2D& Spot : Spots)
+	{
+		double Nearest = TNumericLimits<double>::Max();
+		for (const FVector2D& Other : Spots)
+		{
+			Nearest = &Other == &Spot ? Nearest : FMath::Min(Nearest, FVector2D::Distance(Spot, Other));
+		}
+		TestEqual(TEXT("As far from its neighbour as any"), Nearest, Step, 0.1);
+		TestTrue(TEXT("Within the zone"), Spot.Size() <= 2.0 * Step + 0.1);
+	}
 	return true;
 }
 
