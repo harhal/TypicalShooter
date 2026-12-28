@@ -4,7 +4,7 @@
 #include "Misc/DataValidation.h"
 
 AEnemyCentaur::AEnemyCentaur(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer)
+	: Super(ObjectInitializer.DoNotCreateDefaultSubobject(TEXT("Head Weak Spot")))
 {
 	GetStagger()->Settings.bEnabled = false;
 	bCanRetreat = false;

@@ -59,8 +59,11 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	Muzzle->SetupAttachment(GetCapsuleComponent());
 	Muzzle->ComponentTags.Add(FShotAim::GetMuzzleTag());
 
-	HeadWeakSpot = CreateDefaultSubobject<UEnemyWeakSpotComponent>(TEXT("Head Weak Spot"));
-	HeadWeakSpot->SetupAttachment(GetCapsuleComponent());
+	HeadWeakSpot = CreateOptionalDefaultSubobject<UEnemyWeakSpotComponent>(TEXT("Head Weak Spot"));
+	if (HeadWeakSpot)
+	{
+		HeadWeakSpot->SetupAttachment(GetCapsuleComponent());
+	}
 
 	// Steer around other enemies (RVO): path following ignores pawns, and an ally standing on the path would otherwise
 	// stop an enemy on its way to its sector for good.

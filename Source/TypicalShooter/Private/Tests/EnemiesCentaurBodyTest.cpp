@@ -7,6 +7,7 @@
 
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Types/EnemyLookComponent.h"
+#include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "Shooting/HealthComponent.h"
@@ -84,6 +85,24 @@ bool FEnemiesCentaurNoStaggerTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("It was wounded"), Boss->GetHealth()->GetHealth() < Health * 0.2f && !Boss->IsDead());
 	TestFalse(TEXT("It does not retreat"), Boss->IsRetreating());
+	return true;
+}
+
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurHeadTest, "TypicalShooter.Enemies.Centaur.Body.HeadIsArmoured", ShootingTest::Flags)
+bool FEnemiesCentaurHeadTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	AEnemyCentaur* Boss = CentaurTest::Spawn(F, false);
+	if (!TestNotNull(TEXT("The boss"), Boss))
+	{
+		return false;
+	}
+	F.Tick(0.2f);
+	// Through the head from the front, just under its top.
+	const FVector Head = Boss->GetActorLocation() + FVector(0.0, 0.0, Boss->GetSimpleCollisionHalfHeight() - 30.0);
+	TestNull(TEXT("A shot at the head meets no weak spot"),
+		UEnemyWeakSpotComponent::FindHit(*Boss, Head + FVector(1000.0, 0.0, 0.0), -FVector::ForwardVector, 5.f));
 	return true;
 }
 

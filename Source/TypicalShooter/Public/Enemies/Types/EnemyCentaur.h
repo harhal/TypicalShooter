@@ -1,5 +1,6 @@
 // The boss of the run's first level, HC-CENTAUR / EX-17 (Docs/Features/BossCentaur.md): a robot centaur twice as tall as the
-// player. It turns slowly, so one can get to the tanks on its back, and hits do not stagger it (R2, R4).
+// player. It turns slowly, so one can get to the tanks on its back, hits do not stagger it and its head
+// is armoured: no weak spot there (R2, R4, R16).
 
 #pragma once
 

@@ -115,6 +115,7 @@ public:
 	/** What it can do besides shooting (enemy behaviour trees R4). */
 	UEnemyAbilitiesComponent* GetAbilities() const { return Abilities; }
 
+	/** Null for a type whose head is armoured. */
 	class UEnemyWeakSpotComponent* GetHeadWeakSpot() const { return HeadWeakSpot; }
 
 	/** Server: a summoner just brought it into play; a type may show how it arrives. */
@@ -245,7 +246,8 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<USceneComponent> Muzzle;
 
-	/** Head weak spot at the top of the capsule (enemy tactics R23); types move or resize it. */
+	/** Head weak spot at the top of the capsule (enemy tactics R23); types move or resize it, or do
+	 *  without it (FObjectInitializer::DoNotCreateDefaultSubobject). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UEnemyWeakSpotComponent> HeadWeakSpot;
 
