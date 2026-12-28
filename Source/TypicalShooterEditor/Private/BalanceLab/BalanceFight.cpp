@@ -10,7 +10,7 @@ FBalanceFight::FBalanceFight(const FBalanceSetupStats& InSetup, const FBalanceEn
 	: Setup(InSetup)
 	, Params(InParams)
 	, Random(InRandom)
-	, Defence(InSetup.Bonuses.Get(ECharacterStat::Armor), InParams.bUseShield ? InSetup.Shield : TOptional<FShieldSnapshot>(), true)
+	, Defence(InSetup, InParams.bUseShield, true)
 	, Power(InSetup.Supply, InParams.PlayerHealth)
 {
 	if (Setup.Weapon.IsSet())

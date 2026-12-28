@@ -2,7 +2,7 @@
 
 #include "Async/ParallelFor.h"
 #include "BalanceLab/BalanceEnemy.h"
-#include "BalanceLab/BalanceItemWeapon.h"
+#include "BalanceLab/BalanceItemBuild.h"
 #include "BalanceLab/BalanceLabModel.h"
 #include "BalanceLab/BalanceLabSettings.h"
 
@@ -79,7 +79,7 @@ void FBalanceLabModel::MakeRandomSetups(const TArray<int32>& LootLevels)
 		}
 	}
 	const int32 GridRadius = Current.Preset->GridRadius;
-	BalanceItemWeapon::GetLayout(); // read here, the setups are resolved on all cores
+	BalanceItemBuild::GetLayout(); // read here, the setups are resolved on all cores
 	ParallelFor(Jobs.Num(), [this, &Jobs, GridRadius](const int32 Index)
 	{
 		FJob& Job = Jobs[Index];

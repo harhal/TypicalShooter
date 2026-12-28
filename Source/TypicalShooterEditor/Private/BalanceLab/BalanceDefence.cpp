@@ -1,13 +1,18 @@
 #include "BalanceLab/BalanceDefence.h"
 
 #include "BalanceLab/BalanceLabSettings.h"
+#include "BalanceLab/BalanceSetup.h"
 #include "Stats/CharacterStats.h"
 
-FBalanceDefence::FBalanceDefence(const float Armor, const TOptional<FShieldSnapshot>& InShield, const bool bInPaidRaises)
-	: DamageShare(1.f - CharacterStats::ArmorReduction(Armor))
-	, Shield(InShield)
+FBalanceDefence::FBalanceDefence(const FBalanceSetupStats& Setup, const bool bUseShield, const bool bInPaidRaises)
+	: DamageShare(1.f - CharacterStats::ArmorReduction(Setup.Bonuses.Get(ECharacterStat::Armor)))
 	, bPaidRaises(bInPaidRaises)
 {
+	if (bUseShield)
+	{
+		Shield = Setup.Shield;
+		ItemShield = Setup.ItemShield;
+	}
 }
 
 float FBalanceDefence::TakeHit(const float Time, const FShotDamage& Damage)
@@ -25,6 +30,10 @@ float FBalanceDefence::TakeHit(const float Time, const FShotDamage& Damage)
 				Lower(Time);
 			}
 		}
+	}
+	if (ItemShield.IsSet())
+	{
+		ItemShield->Absorb(Time, Passed);
 	}
 	return Passed.GetTotal() * DamageShare;
 }

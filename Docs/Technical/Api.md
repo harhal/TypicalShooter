@@ -36,7 +36,10 @@
   Указатели на сборку не хранить: после `GetBuildsChangedDelegate()` они недействительны.
 - `ItemBuild/SlotHeatComponent.h` — нагрев по слотам: `AddHeat(Slot, Amount)` на сервере, `GetHeat` / `IsJammed` на любой машине.
   `SetActiveCooling(Slot, Rate)` / `StopActiveCooling()` — сервер, охлаждается один слот.
+  `GetRoom(Slot)` — сколько нагрева слот ещё примет до клина или перегрева.
   `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
+- `Shield/ItemShieldComponent.h` — щит предмета: `Absorb(урон)` на сервере возвращает то, что прошло. Урон мимо
+  `IncomingDamage::Mitigate` его не касается.
 - `Shooting/ShotVolley.h` — `ShotVolley::Fire(стрелок, FShotVolley)`: один выстрел любого оружия (сервер). `FBurstSchedule` — когда
   пора стрелять, без мира и таймеров.
 - `Shooting/ShotDamage.h` — `FShotDamage`: числа по типам и теги `Damage.Trait.*` (`HasTrait`), доходят до получателя урона.

@@ -7,6 +7,7 @@ namespace ItemBuildTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_State, "Item.State", "Numbers an item remembers between uses, written by its ability");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Role_Weapon, "Item.Role.Weapon", "Works in a weapon slot (ItemUpgrades R1)");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Role_Shield, "Item.Role.Shield", "Works in the shield slot");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_MaxHeat, "Item.Property.MaxHeat", "Heat a weapon jams at and a shield overheats at");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_Cooling, "Item.Property.Cooling", "Heat an item loses per second");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_HeatPerShot, "Item.Property.HeatPerShot", "Heat a shot adds to the weapon");
@@ -15,4 +16,5 @@ namespace ItemBuildTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_ExplosionDamage, "Item.Property.ExplosionDamage", "Damage in the centre of the explosion of a shot");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_ExplosionRadius, "Item.Property.ExplosionRadius", "Radius of the explosion of a shot; without it shots do not explode");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_FuseTime, "Item.Property.FuseTime", "Time from the shot to the explosion of a grenade");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_Armor, "Item.Property.Armor", "Points of armor a shield gives: Armor / (Armor + 100) less damage");
 }

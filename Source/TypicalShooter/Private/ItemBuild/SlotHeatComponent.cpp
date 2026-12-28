@@ -129,6 +129,11 @@ bool USlotHeatComponent::IsJammed(const int32 Slot) const
 	return Heats.IsValidIndex(Slot) && Heats[Slot].IsJammed(GetServerTime());
 }
 
+float USlotHeatComponent::GetRoom(const int32 Slot) const
+{
+	return IsJammed(Slot) ? 0.f : FMath::Max(GetLimit(Slot) - GetHeat(Slot), 0.f);
+}
+
 float USlotHeatComponent::GetLimit(const int32 Slot) const
 {
 	const FItemSlotBuild* Build = Builds.IsValid() ? Builds->GetSlotBuild(Slot) : nullptr;

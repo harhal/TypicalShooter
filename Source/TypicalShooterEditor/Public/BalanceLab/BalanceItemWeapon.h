@@ -6,15 +6,11 @@
 #include "BalanceLab/BalanceSetup.h"
 #include "CoreMinimal.h"
 
-class UInventorySlotLayout;
 class UItemAttackAbility;
 struct FItemBuildValues;
 
 namespace BalanceItemWeapon
 {
-	/** The slots of the project settings. Loads them on the game thread only: call it there before resolving setups on others. */
-	const UInventorySlotLayout* GetLayout();
-
 	/** The weapon in the first slot open at the start; unset if nothing there attacks. */
 	TOptional<FBalanceWeapon> Find(TConstArrayView<FBalanceSetupItem> Items);
 

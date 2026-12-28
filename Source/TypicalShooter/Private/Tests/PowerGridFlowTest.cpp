@@ -1,5 +1,4 @@
-// End-to-end power grid check in Play In Editor: the starting set puts a working shield into its
-// slot, the player's inventory grid draws the power grid with slot marks; a
+// End-to-end power grid check in Play In Editor: the starting set still has a power source, the player's inventory grid draws the power grid with slot marks; a
 // level container shows its power grid items.
 
 #include "Misc/AutomationTest.h"
@@ -142,12 +141,12 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		return false;
 	}));
 
-	// 1. The starting set: a working shield in its slot.
+	// 1. The starting set: a source, the shield is no receiver any more (ItemUpgrades R23).
 	Step([this, State]()
 	{
 		const UPowerGridComponent* Grid = State->Grid();
-		TestEqual(TEXT("Starting set: core, shield"), Grid->GetNodeItems().Num(), StartingPowerItems());
-		TestNotNull(TEXT("Shield slot works"), Grid->GetActiveReceiver(EReceiverSlot::Shield));
+		TestEqual(TEXT("Starting set: the source"), Grid->GetNodeItems().Num(), StartingPowerItems());
+		TestNull(TEXT("No shield to feed"), Grid->GetActiveReceiver(EReceiverSlot::Shield));
 	}, 0.5f);
 
 	// 2. The inventory grid draws the player's power grid with the receiver slot marks.
@@ -159,7 +158,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 			const FPowerGridDisplay& Display = Widget->GetSlateGrid()->GetPowerGrid();
 			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), StartingPowerItems());
 			TestTrue(TEXT("Grid marks the receiver slots"), Display.bShowSlots);
-			TestEqual(TEXT("Grid draws the core's link to the receiver"), Display.Links.Num(), 1);
+			TestEqual(TEXT("The source feeds nothing yet"), Display.Links.Num(), 0);
 		}
 	}, 1.f);
 

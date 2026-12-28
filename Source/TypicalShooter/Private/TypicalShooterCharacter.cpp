@@ -35,6 +35,7 @@
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
+#include "Shield/ItemShieldComponent.h"
 #include "Shield/ShieldComponent.h"
 #include "Shooting/WeaponKickComponent.h"
 #include "Stats/CharacterStatsAttributeSet.h"
@@ -118,6 +119,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	PowerSourcesStatus = CreateDefaultSubobject<UPowerSourcesStatusComponent>(TEXT("Power Sources Status"));
 	ReceiverCooldowns = CreateDefaultSubobject<UReceiverCooldownsComponent>(TEXT("Receiver Cooldowns"));
 	Shield = CreateDefaultSubobject<UShieldComponent>(TEXT("Shield"));
+	ItemShield = CreateDefaultSubobject<UItemShieldComponent>(TEXT("Item Shield"));
 	ReceiverSlotsStatus = CreateDefaultSubobject<UReceiverSlotsStatusComponent>(TEXT("Receiver Slots Status"));
 	StatsStatus = CreateDefaultSubobject<UCharacterStatsStatusComponent>(TEXT("Stats Status"));
 }

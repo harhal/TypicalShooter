@@ -21,9 +21,9 @@
 #include "ItemBuild/ItemBuildFragment.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "PowerGrid/PowerSourceStatus.h"
-#include "PowerGrid/ReceiverStatusDisplay.h"
-#include "Shield/ShieldComponent.h"
 #include "Shooting/AttackAttributeSet.h"
+#include "Shooting/GasDamageReceiverComponent.h"
+#include "Shooting/HealthAttributeSet.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/TargetDummy.h"
@@ -84,16 +84,35 @@ namespace ShootingFlowTest
 		}
 
 		/** The weapon of the starting set and what lies in the slot in hand change places; again, and all is as before. */
-		bool SwapStartingWeapon() const
+		bool SwapStartingWeapon() const { return MoveStartingItem(ItemBuildTags::Item_Role_Weapon, WeaponSlot()); }
+
+		int32 ShieldSlot() const
+		{
+			return PlayerPawn()->FindComponentByClass<UInventoryComponent>()->GetSlotLayout()->Slots.IndexOfByPredicate(
+				[](const FInventorySlot& Slot) { return Slot.Role == ItemBuildTags::Item_Role_Shield; });
+		}
+
+		/** Health the player loses to a hit of Amount. */
+		float HitPlayer(const float Amount) const
+		{
+			const float Before = Asc->GetNumericAttribute(UHealthAttributeSet::GetHealthAttribute());
+			FShotDamage Damage;
+			Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Amount);
+			PlayerPawn()->FindComponentByClass<UGasDamageReceiverComponent>()->ReceiveShotDamage(Damage, FHitResult());
+			return Before - Asc->GetNumericAttribute(UHealthAttributeSet::GetHealthAttribute());
+		}
+
+		/** The starting item with Role and what lies in Slot change places. */
+		bool MoveStartingItem(const FGameplayTag& Role, const int32 Slot) const
 		{
 			UInventoryComponent& Inventory = *PlayerPawn()->FindComponentByClass<UInventoryComponent>();
 			for (const FStartingInventoryItem& Starting : StartingItemsTest::Get())
 			{
 				const FItemBuild_ItemFragment* Build = Starting.Manifest.GetFragmentOfType<FItemBuild_ItemFragment>();
 				UInventoryItem* Item = Inventory.GetItemAt(Starting.Location);
-				if (Item && Build && Build->HasRole(ItemBuildTags::Item_Role_Weapon))
+				if (Item && Build && Build->HasRole(Role))
 				{
-					return Inventory.TransferItem(Item, &Inventory, Inventory.GetSlotLayout()->Slots[WeaponSlot()].Location);
+					return Inventory.TransferItem(Item, &Inventory, Inventory.GetSlotLayout()->Slots[Slot].Location);
 				}
 			}
 			return false;
@@ -217,17 +236,19 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	{
 		TestTrue(FString::Printf(TEXT("The grenade explosion hurts the dummy (%.1f -> %.1f)"), State->SavedDamage, State->Damage()),
 			State->Damage() > State->SavedDamage);
-		State->SwapStartingWeapon(); // the shield has its source beside it again
+		State->SwapStartingWeapon(); // the pistol is in hand again
 	}, 1.8f);
 
-	// 3a. Q raises the shield (R5, R17); the HUD counter shows it (R19).
-	Tap(InputTestKeys::Keyboard(TEXT("IA_Shield")));
+	// 3a. The shield of the starting set stops hits by itself, once its slot is open (ItemUpgrades R23).
 	Step([this, State]()
 	{
-		const UShieldComponent* Shield = State->PlayerPawn()->FindComponentByClass<UShieldComponent>();
-		TestTrue(TEXT("Q raises the starting shield"), Shield && Shield->IsUp());
-		const FReceiverSlotStatus Hud = ReceiverStatusDisplay::GetStatus(*State->PlayerPawn(), EReceiverSlot::Shield);
-		TestTrue(TEXT("The HUD shows the shield, full"), Hud.State == EReceiverSlotState::Active && Hud.Fraction == 1.f);
+		const int32 Slot = State->ShieldSlot();
+		TestTrue(TEXT("Without a shield in the slot a hit hurts"), State->HitPlayer(1.f) > 0.f);
+		State->PlayerPawn()->FindComponentByClass<UInventoryComponent>()->OpenArea(Slot);
+		TestTrue(TEXT("The starting set has a shield"), State->MoveStartingItem(ItemBuildTags::Item_Role_Shield, Slot));
+		TestEqual(TEXT("The shield stops the hit"), State->HitPlayer(10.f), 0.f);
+		const USlotHeatComponent* Heat = State->PlayerPawn()->FindComponentByClass<USlotHeatComponent>();
+		TestTrue(TEXT("... which heats its slot"), Heat->GetHeat(Slot) > 0.f);
 	}, 0.2f);
 
 	// 4. No firing with the inventory open.

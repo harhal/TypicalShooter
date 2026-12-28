@@ -3,11 +3,11 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
 #include "InventoryItem.h"
+#include "ItemBuild/ItemBuildComponent.h"
 #include "PowerGrid/PowerGridComponent.h"
 #include "PowerGrid/PowerGridFragment.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
-#include "Weapons/WeaponAbilityComponent.h"
 
 UReceiverAbilitiesComponent::UReceiverAbilitiesComponent()
 {
@@ -69,8 +69,8 @@ void UReceiverAbilitiesComponent::Sync()
 	const UPowerGridComponent* Grid = PowerGrid.Get();
 	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
 	{
-		// Where weapons come from the item builds (ItemUpgrades R3), the grid's weapon slot gives none.
-		const bool bYields = Slot == EReceiverSlot::Weapon && GetOwner()->FindComponentByClass<UWeaponAbilityComponent>();
+		// Where weapons and shields come from the item builds (ItemUpgrades R3, R23), the grid gives none.
+		const bool bYields = Slot != EReceiverSlot::Grenade && GetOwner()->FindComponentByClass<UItemBuildComponent>();
 		SyncSlot(Slot, Grid && !bYields ? Grid->GetUsableReceiver(Slot) : nullptr);
 	}
 }

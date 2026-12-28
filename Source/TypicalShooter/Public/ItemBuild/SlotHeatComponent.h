@@ -37,6 +37,8 @@ public:
 	/** 0 for no such slot. */
 	float GetHeat(int32 Slot) const;
 	bool IsJammed(int32 Slot) const;
+	/** Heat Slot can take until it jams; 0 while it is jammed or nothing that heats works in it. */
+	float GetRoom(int32 Slot) const;
 
 	/** A jump of the heat or another cooling rate (server; clients on replication). The even cooling tells nothing. */
 	FSlotHeatChangedDelegate& GetChangedDelegate() { return ChangedDelegate; }

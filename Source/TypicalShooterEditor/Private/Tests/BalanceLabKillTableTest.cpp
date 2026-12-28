@@ -8,7 +8,7 @@
 #include "BalanceLab/BalanceKillTable.h"
 #include "BalanceLab/BalanceLabModel.h"
 #include "Enemies/EnemyCharacter.h"
-#include "BalanceLabGrenadeFixture.h"
+#include "BalanceLabPresetItems.h"
 #include "Tests/ShootingTestFixture.h"
 
 namespace BalanceLabKillTableTest

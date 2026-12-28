@@ -22,6 +22,7 @@ class UPowerSourceRefillComponent;
 class UReceiverChargeComponent;
 class UPowerSourcesStatusComponent;
 class UShieldComponent;
+class UItemShieldComponent;
 class UGameplayAbility;
 class UGameplayEffect;
 class UGasDamageReceiverComponent;
@@ -225,6 +226,10 @@ protected:
 	/** Raised by the shield ability, stops damage before armor (receiver abilities R17, R18). */
 	UPROPERTY(VisibleAnywhere, Category = "Shield")
 	TObjectPtr<UShieldComponent> Shield;
+
+	/** The shield of the item in the shield slot. */
+	UPROPERTY(VisibleAnywhere, Category = "Shield")
+	TObjectPtr<UItemShieldComponent> ItemShield;
 
 	/** Placed into the inventory on the server at BeginPlay. */
 	UPROPERTY(EditDefaultsOnly, Category ="Inventory")

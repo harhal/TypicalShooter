@@ -1,15 +1,13 @@
 #include "BalanceLab/BalanceItemWeapon.h"
 
+#include "BalanceLab/BalanceItemBuild.h"
 #include "BalanceLab/BalanceWeaponClock.h"
 #include "ItemAbilities/ItemAttackAbility.h"
 #include "ItemAbilities/ItemAttackStats.h"
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildFragment.h"
-#include "ItemBuild/ItemBuildSettings.h"
 #include "ItemBuild/ItemBuildSolver.h"
 #include "ItemBuild/ItemBuildTags.h"
-#include "ItemBuild/ItemUpgradeTree.h"
-#include "Items/ItemDefinition.h"
 #include "ItemBuild/SlotHeat.h"
 
 namespace BalanceItemWeaponPrivate
@@ -40,17 +38,6 @@ namespace BalanceItemWeaponPrivate
 			}
 		}
 	}
-
-	/** The setup's items for the build solver, by the same index. */
-	TArray<FItemBuildPlacement> MakePlacements(const TConstArrayView<FBalanceSetupItem> Items)
-	{
-		TArray<FItemBuildPlacement> Placements;
-		for (const FBalanceSetupItem& Item : Items)
-		{
-			Placements.Add({ Item.Location, Item.Rotation, Item.Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() });
-		}
-		return Placements;
-	}
 }
 
 FBalanceWeapon BalanceItemWeapon::Make(const FItemBuildValues& Values, const UItemAttackAbility& Attack)
@@ -79,39 +66,14 @@ FBalanceWeapon BalanceItemWeapon::Make(const FItemBuildValues& Values, const UIt
 	return Weapon;
 }
 
-const UInventorySlotLayout* BalanceItemWeapon::GetLayout()
-{
-	const TSoftObjectPtr<UInventorySlotLayout>& Layout = GetDefault<UItemBuildSettings>()->SlotLayout;
-	return IsInGameThread() ? Layout.LoadSynchronous() : Layout.Get();
-}
-
 TOptional<FBalanceWeapon> BalanceItemWeapon::Find(const TConstArrayView<FBalanceSetupItem> Items)
 {
-	const UInventorySlotLayout* Layout = GetLayout();
+	const UInventorySlotLayout* Layout = BalanceItemBuild::GetLayout();
 	const FInventorySlot* Slot = Layout ? Layout->Slots.FindByPredicate([](const FInventorySlot& Candidate)
 	{
 		return Candidate.bOpenAtStart && Candidate.Role == ItemBuildTags::Item_Role_Weapon;
 	}) : nullptr;
-	if (!Slot)
-	{
-		return {};
-	}
-	TArray<FItemBuildPlacement> Placements = BalanceItemWeaponPrivate::MakePlacements(Items);
-	int32 Base = Placements.IndexOfByPredicate([Slot](const FItemBuildPlacement& Placed)
-	{
-		return Placed.Location == Slot->Location && Placed.Build && Placed.Build->HasRole(Slot->Role);
-	});
-	if (Base == INDEX_NONE && Slot->BuiltInItem)
-	{
-		Base = Placements.Add({ Slot->Location, 0, Slot->BuiltInItem->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() });
-	}
-	const FItemBuild_ItemFragment* Build = Placements.IsValidIndex(Base) ? Placements[Base].Build : nullptr;
-	const TSubclassOf<UItemAttackAbility> Attack(Build ? Build->Ability.Get() : nullptr);
-	if (!Attack)
-	{
-		return {};
-	}
-	const UItemBuildSettings& Settings = *GetDefault<UItemBuildSettings>();
-	const TArray<FItemUpgradeNode> Nodes = ItemUpgradeTree::Build(Placements, Base, Settings.MaxUpgradeDepth);
-	return Make(ItemBuildSolver::Solve(Placements, Nodes, Settings)[0], *Attack.GetDefaultObject());
+	const TOptional<FBalanceItemBuild> Build = Slot ? BalanceItemBuild::Find(Items, *Slot) : TOptional<FBalanceItemBuild>();
+	const TSubclassOf<UItemAttackAbility> Attack(Build ? Build->Base->Ability.Get() : nullptr);
+	return Attack ? Make(Build->Values, *Attack.GetDefaultObject()) : TOptional<FBalanceWeapon>();
 }

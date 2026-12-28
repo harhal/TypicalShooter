@@ -1,7 +1,8 @@
-// Test-only item abilities: one counts the events it gets, one shoots the test projectile.
+// Test-only item abilities: one counts the events it gets, one shoots the test projectile. And a curse that leaves a trace.
 
 #pragma once
 
+#include "Curses/ReceiverCurse.h"
 #include "ItemAbilities/ItemAbility.h"
 #include "ItemAbilities/ItemAttackAbility.h"
 #include "NativeGameplayTags.h"
@@ -13,6 +14,15 @@ namespace TestItemTags
 	/** A number the ability keeps in its item. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(State);
 }
+
+/** Every stopped hit leaves a tag on the owner of the shield. */
+USTRUCT(meta = (Hidden))
+struct TYPICALSHOOTER_API FTestShieldCurse : public FReceiverCurse
+{
+	GENERATED_BODY()
+
+	virtual void OnShieldBlock(AActor& Owner) const override { Owner.Tags.Add(TEXT("Blocked")); }
+};
 
 UCLASS(NotBlueprintable, HideDropdown)
 class TYPICALSHOOTER_API UTestItemAbility : public UItemAbility

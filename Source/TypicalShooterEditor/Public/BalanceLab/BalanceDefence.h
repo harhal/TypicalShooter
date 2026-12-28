@@ -1,16 +1,19 @@
-// What of a hit reaches the player's health (BalanceLab R11): the shield first, then armor. The shield is raised as soon as
-// it is ready.
+// What of a hit reaches the player's health (BalanceLab R11): the shields first, then armor. The raised shield of a
+// receiver goes up as soon as it is ready, the one in the shield slot works by itself.
 
 #pragma once
 
+#include "BalanceLab/BalanceItemShield.h"
 #include "CoreMinimal.h"
 #include "Shield/ShieldTypes.h"
+
+struct FBalanceSetupStats;
 
 class TYPICALSHOOTEREDITOR_API FBalanceDefence
 {
 public:
 	/** bPaidRaises: every raise after the first waits for Charge (power sources R11). */
-	FBalanceDefence(float Armor, const TOptional<FShieldSnapshot>& Shield, bool bPaidRaises = false);
+	FBalanceDefence(const FBalanceSetupStats& Setup, bool bUseShield, bool bPaidRaises = false);
 
 	/** Health lost to a hit at Time; times never go back. */
 	float TakeHit(float Time, const FShotDamage& Damage);
@@ -32,6 +35,7 @@ private:
 
 	float DamageShare;
 	TOptional<FShieldSnapshot> Shield;
+	TOptional<FBalanceItemShield> ItemShield;
 	bool bPaidRaises;
 	bool bCharged = true;
 	bool bUp = false;

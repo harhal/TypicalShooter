@@ -117,7 +117,10 @@ bool FBalanceLabSurvivalDefenceTest::RunTest(const FString& Parameters)
 
 	// Broken by the hits the first time, run out by itself after the long pause.
 	const FShieldSnapshot Snapshot = BalanceLabSurvivalTest::Shield(35.f, 2.f, 1.5f);
-	FBalanceDefence Defence(50.f, Snapshot);
+	FBalanceSetupStats Setup;
+	Setup.Shield = Snapshot;
+	Setup.Bonuses.Add(ECharacterStat::Armor, 50.f);
+	FBalanceDefence Defence(Setup, true);
 	FShotDamage Hit;
 	Hit.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
 	constexpr float Step = 0.01f;

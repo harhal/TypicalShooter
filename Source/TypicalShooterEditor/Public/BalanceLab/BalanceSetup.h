@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "BalanceLab/BalanceItemShield.h"
 #include "BalanceLab/BalancePower.h"
 #include "CoreMinimal.h"
 #include "Grenade/GrenadeTypes.h"
@@ -46,6 +47,8 @@ struct TYPICALSHOOTEREDITOR_API FBalanceSetupStats
 	/** Base parameters: the bonuses go through GrenadeStats::MakeSnapshot at the throw. */
 	TOptional<FGrenadeParams> Grenade;
 	TOptional<FShieldSnapshot> Shield;
+	/** The item in the shield slot, cold. Its armor is among the bonuses. */
+	TOptional<FBalanceItemShield> ItemShield;
 	FCharacterStatValues Bonuses;
 	/** What the uses of the receivers cost. */
 	FBalanceSupply Supply;
