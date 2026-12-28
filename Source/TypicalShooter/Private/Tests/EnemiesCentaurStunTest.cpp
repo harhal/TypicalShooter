@@ -5,7 +5,10 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AbilitySystemComponent.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Shooting/HealthComponent.h"
+#include "Tests/CentaurTestActors.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurStunTest, "TypicalShooter.Enemies.Centaur.Stun.StandsOpenThenGoesOn", ShootingTest::Flags)
@@ -36,6 +39,33 @@ bool FEnemiesCentaurStunTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Over in time, whatever damage it took"), !Boss->IsStaggered() && Boss->GetBucketPosition() == EEnemyCentaurBucket::Guard);
 	F.Tick(1.f);
 	TestFalse(TEXT("It turns to the player again"), Boss->GetActorRotation().Equals(Stood.Rotator(), 5.0));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurStunToldTest, "TypicalShooter.Enemies.Centaur.Stun.ToldToWhoJoinsLater", ShootingTest::Flags)
+bool FEnemiesCentaurStunToldTest::RunTest(const FString& Parameters)
+{
+	using FTold = ACentaurTestBoss::FTold;
+	const ShootingTest::FWorldFixture F(true);
+	const auto Spawn = [&F](const bool bStunnedBefore)
+	{
+		ACentaurTestBoss* Boss = F.World->SpawnActorDeferred<ACentaurTestBoss>(ACentaurTestBoss::StaticClass(), FTransform::Identity);
+		if (bStunnedBefore)
+		{
+			// On a client that joins during the stun its tag comes before BeginPlay.
+			Boss->GetAbilitySystemComponent()->AddLooseGameplayTag(EnemyTags::State_Staggered);
+		}
+		Boss->FinishSpawning(FTransform::Identity);
+		return Boss;
+	};
+	const ACentaurTestBoss* Late = Spawn(true);
+	TestTrue(TEXT("Stunned before it appeared: told at once"), Late->Told == TArray<FTold>({{true, true}}));
+
+	const ACentaurTestBoss* Seen = Spawn(false);
+	TestEqual(TEXT("Not stunned: nothing to tell"), Seen->Told.Num(), 0);
+	Seen->GetAbilitySystemComponent()->AddLooseGameplayTag(EnemyTags::State_Staggered);
+	Seen->GetAbilitySystemComponent()->RemoveLooseGameplayTag(EnemyTags::State_Staggered);
+	TestTrue(TEXT("Stunned and over before the eyes"), Seen->Told == TArray<FTold>({{true, false}, {false, false}}));
 	return true;
 }
 

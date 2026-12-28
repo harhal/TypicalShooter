@@ -49,9 +49,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Centaur")
 	bool Stun();
 
-	/** Every machine: a stun began or ended. */
+	/** Every machine: a stun began or ended. bInstant: it began before the centaur appeared here. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
-	void OnStunChanged(bool bStunned);
+	void OnStunChanged(bool bStunned, bool bInstant);
 
 	/** The bucket in its hands: a shield, on guard it covers the body and hides the tanks from the front (R5, R5a). */
 	UFUNCTION(BlueprintPure, Category = "Centaur")

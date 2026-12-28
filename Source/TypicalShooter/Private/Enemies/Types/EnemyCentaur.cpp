@@ -42,6 +42,11 @@ void AEnemyCentaur::BeginPlay()
 	PlaceBucket();
 	OnBucketMoved(BucketPosition, true);
 	GetAbilitySystemComponent()->RegisterGameplayTagEvent(EnemyTags::State_Staggered).AddUObject(this, &AEnemyCentaur::HandleStaggered);
+	// To who joins during a stun its tag comes before this.
+	if (IsStaggered())
+	{
+		OnStunChanged(true, true);
+	}
 }
 
 bool AEnemyCentaur::Stun()
@@ -63,7 +68,7 @@ void AEnemyCentaur::HandleStaggered(const FGameplayTag Tag, const int32 Count)
 		// Without a movement mode it does not turn to its target either.
 		GetCharacterMovement()->SetMovementMode(bStunned ? MOVE_None : MOVE_Walking);
 	}
-	OnStunChanged(bStunned);
+	OnStunChanged(bStunned, false);
 }
 
 bool AEnemyCentaur::MoveBucket(const EEnemyCentaurBucket Position)
