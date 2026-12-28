@@ -6,7 +6,7 @@
 #include "Misc/DataValidation.h"
 #include "TimerManager.h"
 #include "Weapons/ActiveWeaponComponent.h"
-#include "Weapons/WeaponHeatComponent.h"
+#include "ItemBuild/SlotHeatComponent.h"
 
 UWeaponCoolingAbility::UWeaponCoolingAbility()
 {
@@ -19,7 +19,7 @@ bool UWeaponCoolingAbility::CanActivateAbility(const FGameplayAbilitySpecHandle 
 	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
 {
 	const AActor* Avatar = ActorInfo ? ActorInfo->AvatarActor.Get() : nullptr;
-	const UWeaponHeatComponent* AvatarHeat = Avatar ? Avatar->FindComponentByClass<UWeaponHeatComponent>() : nullptr;
+	const USlotHeatComponent* AvatarHeat = Avatar ? Avatar->FindComponentByClass<USlotHeatComponent>() : nullptr;
 	const UActiveWeaponComponent* AvatarWeapons = Avatar ? Avatar->FindComponentByClass<UActiveWeaponComponent>() : nullptr;
 	return AvatarHeat && AvatarWeapons && AvatarHeat->GetHeat(AvatarWeapons->GetActiveSlot()) > 0.f
 		&& Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
@@ -30,7 +30,7 @@ void UWeaponCoolingAbility::ActivateAbility(const FGameplayAbilitySpecHandle Han
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 	const AActor& Avatar = *ActorInfo->AvatarActor;
-	Heat = Avatar.FindComponentByClass<UWeaponHeatComponent>();
+	Heat = Avatar.FindComponentByClass<USlotHeatComponent>();
 	Weapons = Avatar.FindComponentByClass<UActiveWeaponComponent>();
 	HeatChangedHandle = Heat->GetChangedDelegate().AddUObject(this, &ThisClass::WaitForCold);
 	WeaponChangedHandle = Weapons->GetChangedDelegate().AddUObject(this, &ThisClass::Finish);
@@ -59,7 +59,7 @@ void UWeaponCoolingAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, 
 	{
 		WeaponsPtr->GetChangedDelegate().Remove(WeaponChangedHandle);
 	}
-	if (UWeaponHeatComponent* HeatPtr = Heat.Get())
+	if (USlotHeatComponent* HeatPtr = Heat.Get())
 	{
 		HeatPtr->GetChangedDelegate().Remove(HeatChangedHandle);
 		HeatPtr->StopActiveCooling();

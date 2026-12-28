@@ -10,7 +10,7 @@
 #include "ItemBuild/ItemBuildTags.h"
 #include "ItemBuild/ItemUpgradeTree.h"
 #include "Items/ItemDefinition.h"
-#include "Weapons/WeaponHeat.h"
+#include "ItemBuild/SlotHeat.h"
 
 namespace BalanceItemWeaponPrivate
 {
@@ -18,7 +18,7 @@ namespace BalanceItemWeaponPrivate
 	TOptional<int32> CountShotsToJam(const FBalanceWeapon& Weapon, const float HeatPerShot, const float Limit, const float Cooling)
 	{
 		FBalanceWeaponClock Clock(Weapon);
-		FWeaponHeat Heat;
+		FSlotHeat Heat;
 		Heat.SetCooling(0.0, Cooling);
 		const int32 ShotsPerBurst = FMath::Max(Weapon.Stats.ShotsPerBurst, 1);
 		float BurstHeat = 0.f;

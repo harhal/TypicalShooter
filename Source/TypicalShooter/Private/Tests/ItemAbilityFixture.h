@@ -8,7 +8,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "Tests/TestItemAbility.h"
-#include "Weapons/WeaponHeatComponent.h"
+#include "ItemBuild/SlotHeatComponent.h"
 
 namespace ItemBuildFixture
 {
@@ -16,11 +16,11 @@ namespace ItemBuildFixture
 	struct FAbilityFixture : FBuildsFixture
 	{
 		UAbilitySystemComponent* Asc = nullptr;
-		UWeaponHeatComponent* Heat = nullptr;
+		USlotHeatComponent* Heat = nullptr;
 
 		explicit FAbilityFixture(const FItem& BuiltIn) : FBuildsFixture(BuiltIn)
 		{
-			Heat = NewObject<UWeaponHeatComponent>(Actor, TEXT("Heat"));
+			Heat = NewObject<USlotHeatComponent>(Actor, TEXT("Heat"));
 			Heat->RegisterComponent();
 			Asc = NewObject<UAbilitySystemComponent>(Actor, TEXT("Abilities"));
 			Asc->RegisterComponent();

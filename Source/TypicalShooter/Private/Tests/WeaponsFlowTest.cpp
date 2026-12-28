@@ -27,7 +27,7 @@
 #include "Misc/App.h"
 #include "UnrealClient.h"
 #include "Weapons/ActiveWeaponComponent.h"
-#include "Weapons/WeaponHeatComponent.h"
+#include "ItemBuild/SlotHeatComponent.h"
 
 namespace WeaponsFlowTest
 {
@@ -38,7 +38,7 @@ namespace WeaponsFlowTest
 		TWeakObjectPtr<UInventoryComponent> Inventory;
 		TWeakObjectPtr<UActiveWeaponComponent> Weapons;
 		TWeakObjectPtr<UItemBuildComponent> Builds;
-		TWeakObjectPtr<UWeaponHeatComponent> Heat;
+		TWeakObjectPtr<USlotHeatComponent> Heat;
 		TWeakObjectPtr<UInventoryItem> Gun;
 		int32 Centre = INDEX_NONE;
 		int32 Right = INDEX_NONE;
@@ -53,7 +53,7 @@ namespace WeaponsFlowTest
 			Inventory = Pawn ? Pawn->FindComponentByClass<UInventoryComponent>() : nullptr;
 			Weapons = Pawn ? Pawn->FindComponentByClass<UActiveWeaponComponent>() : nullptr;
 			Builds = Pawn ? Pawn->FindComponentByClass<UItemBuildComponent>() : nullptr;
-			Heat = Pawn ? Pawn->FindComponentByClass<UWeaponHeatComponent>() : nullptr;
+			Heat = Pawn ? Pawn->FindComponentByClass<USlotHeatComponent>() : nullptr;
 			if (!Inventory.IsValid() || !Weapons.IsValid() || !Builds.IsValid() || !Heat.IsValid() || Weapons->GetActiveSlot() == INDEX_NONE)
 			{
 				return false;

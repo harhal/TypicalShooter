@@ -8,7 +8,7 @@
 #include "WeaponCoolingAbility.generated.h"
 
 class UActiveWeaponComponent;
-class UWeaponHeatComponent;
+class USlotHeatComponent;
 
 UCLASS()
 class TYPICALSHOOTER_API UWeaponCoolingAbility : public UGameplayAbility
@@ -40,7 +40,7 @@ private:
 	void WaitForCold();
 	void Finish();
 
-	TWeakObjectPtr<UWeaponHeatComponent> Heat;
+	TWeakObjectPtr<USlotHeatComponent> Heat;
 	TWeakObjectPtr<UActiveWeaponComponent> Weapons;
 	FDelegateHandle HeatChangedHandle;
 	FDelegateHandle WeaponChangedHandle;

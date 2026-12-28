@@ -4,9 +4,9 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "Weapons/WeaponHeatComponent.h"
+#include "ItemBuild/SlotHeatComponent.h"
 
-namespace WeaponHeatTest
+namespace ItemBuildHeatTest
 {
 	using namespace ItemBuildFixture;
 
@@ -23,14 +23,14 @@ namespace WeaponHeatTest
 	{
 		static constexpr int32 First = WeaponSlot;
 		static constexpr int32 Second = ShieldSlot;
-		UWeaponHeatComponent* Heat = nullptr;
+		USlotHeatComponent* Heat = nullptr;
 
 		FHeatFixture() : FBuildsFixture(MakeGun(100.f, 10.f))
 		{
 			UInventorySlotLayout* Layout = DuplicateObject(Inventory->GetSlotLayout(), GetTransientPackage());
 			Layout->Slots[Second].Role = Role(TEXT("Weapon"));
 			Inventory->SetSlots(Layout, { First, Second });
-			Heat = NewObject<UWeaponHeatComponent>(Actor, TEXT("Heat"));
+			Heat = NewObject<USlotHeatComponent>(Actor, TEXT("Heat"));
 			Heat->RegisterComponent();
 		}
 
@@ -38,10 +38,10 @@ namespace WeaponHeatTest
 	};
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWeaponHeatJamTest, "TypicalShooter.Weapons.Heat.JamsUntilCold", ItemBuildFixture::Flags)
-bool FWeaponHeatJamTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSlotHeatJamTest, "TypicalShooter.ItemBuild.Heat.JamsUntilCold", ItemBuildFixture::Flags)
+bool FSlotHeatJamTest::RunTest(const FString& Parameters)
 {
-	FWeaponHeat Heat;
+	FSlotHeat Heat;
 	Heat.SetCooling(0.0, 10.f);
 	Heat.Add(0.0, 60.f, 100.f);
 	TestEqual(TEXT("A shot heats"), Heat.GetHeat(0.0), 60.f);
@@ -63,10 +63,10 @@ bool FWeaponHeatJamTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWeaponHeatSlotsTest, "TypicalShooter.Weapons.Heat.EverySlotHasItsOwn", ItemBuildFixture::Flags)
-bool FWeaponHeatSlotsTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSlotHeatSlotsTest, "TypicalShooter.ItemBuild.Heat.EverySlotHasItsOwn", ItemBuildFixture::Flags)
+bool FSlotHeatSlotsTest::RunTest(const FString& Parameters)
 {
-	using namespace WeaponHeatTest;
+	using namespace ItemBuildHeatTest;
 	FHeatFixture F;
 	TestFalse(TEXT("An empty slot does not heat"), F.Heat->AddHeat(F.Second, 10.f));
 	TestFalse(TEXT("... nor one that is not there"), F.Heat->AddHeat(INDEX_NONE, 10.f));
@@ -84,10 +84,10 @@ bool FWeaponHeatSlotsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWeaponHeatReplaceTest, "TypicalShooter.Weapons.Heat.StaysWithTheSlot", ItemBuildFixture::Flags)
-bool FWeaponHeatReplaceTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSlotHeatReplaceTest, "TypicalShooter.ItemBuild.Heat.StaysWithTheSlot", ItemBuildFixture::Flags)
+bool FSlotHeatReplaceTest::RunTest(const FString& Parameters)
 {
-	using namespace WeaponHeatTest;
+	using namespace ItemBuildHeatTest;
 	FHeatFixture F;
 	UInventoryItem* Gun = F.Put(MakeGun(100.f, 20.f), 3, 0);
 	F.Heat->AddHeat(F.Second, 100.f);
@@ -102,10 +102,10 @@ bool FWeaponHeatReplaceTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWeaponHeatUpgradeTest, "TypicalShooter.Weapons.Heat.FollowsUpgrades", ItemBuildFixture::Flags)
-bool FWeaponHeatUpgradeTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSlotHeatUpgradeTest, "TypicalShooter.ItemBuild.Heat.FollowsUpgrades", ItemBuildFixture::Flags)
+bool FSlotHeatUpgradeTest::RunTest(const FString& Parameters)
 {
-	using namespace WeaponHeatTest;
+	using namespace ItemBuildHeatTest;
 	FHeatFixture F;
 	int32 NumChanges = 0;
 	F.Heat->GetChangedDelegate().AddLambda([&NumChanges] { ++NumChanges; });

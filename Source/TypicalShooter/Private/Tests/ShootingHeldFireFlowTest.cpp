@@ -25,7 +25,7 @@
 #include "Tests/TestMaps.h"
 #include "TypicalShooterCharacter.h"
 #include "Weapons/ActiveWeaponComponent.h"
-#include "Weapons/WeaponHeatComponent.h"
+#include "ItemBuild/SlotHeatComponent.h"
 
 namespace ShootingHeldFireTest
 {
@@ -42,13 +42,13 @@ namespace ShootingHeldFireTest
 	bool Jam(const APawn* Pawn)
 	{
 		constexpr float MoreThanAnyLimit = 100000.f;
-		UWeaponHeatComponent* Heat = Pawn ? Pawn->FindComponentByClass<UWeaponHeatComponent>() : nullptr;
+		USlotHeatComponent* Heat = Pawn ? Pawn->FindComponentByClass<USlotHeatComponent>() : nullptr;
 		return Heat && Heat->AddHeat(WeaponSlotOf(Pawn), MoreThanAnyLimit) && Heat->IsJammed(WeaponSlotOf(Pawn));
 	}
 
 	bool IsJammed(const APawn* Pawn)
 	{
-		const UWeaponHeatComponent* Heat = Pawn ? Pawn->FindComponentByClass<UWeaponHeatComponent>() : nullptr;
+		const USlotHeatComponent* Heat = Pawn ? Pawn->FindComponentByClass<USlotHeatComponent>() : nullptr;
 		return Heat && Heat->IsJammed(WeaponSlotOf(Pawn));
 	}
 
@@ -237,7 +237,7 @@ bool FShootingClientHeldFireTest::RunTest(const FString& Parameters)
 
 	// The client's cooling key cools on the server while it is held (R20).
 	const TSharedRef<double> CoolingStarted = MakeShared<double>(0.0);
-	const auto CooledSlot = [State] { return State->ServerPawn->FindComponentByClass<UWeaponHeatComponent>()->GetActivelyCooledSlot(); };
+	const auto CooledSlot = [State] { return State->ServerPawn->FindComponentByClass<USlotHeatComponent>()->GetActivelyCooledSlot(); };
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State]() { Jam(State->ServerPawn.Get()); }, 0.5f));
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, CoolingStarted, CooledSlot]()

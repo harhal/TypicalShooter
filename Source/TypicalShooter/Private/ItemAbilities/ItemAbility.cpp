@@ -5,13 +5,13 @@
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildComponent.h"
 #include "ItemBuild/ItemBuildFragment.h"
-#include "Weapons/WeaponHeatComponent.h"
+#include "ItemBuild/SlotHeatComponent.h"
 
 namespace ItemAbilityLocal
 {
-	UWeaponHeatComponent* FindHeat(const AActor* Avatar)
+	USlotHeatComponent* FindHeat(const AActor* Avatar)
 	{
-		return Avatar ? Avatar->FindComponentByClass<UWeaponHeatComponent>() : nullptr;
+		return Avatar ? Avatar->FindComponentByClass<USlotHeatComponent>() : nullptr;
 	}
 }
 
@@ -166,19 +166,19 @@ bool UItemAbility::SetItemState(const FGameplayTag Key, const float Value)
 
 bool UItemAbility::AddHeat(const float Amount)
 {
-	UWeaponHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());
+	USlotHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());
 	return Heat && Heat->AddHeat(GetItemSlot(), Amount);
 }
 
 bool UItemAbility::IsJammed() const
 {
-	const UWeaponHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());
+	const USlotHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());
 	return Heat && Heat->IsJammed(GetItemSlot());
 }
 
 bool UItemAbility::IsActivelyCooled() const
 {
-	const UWeaponHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());
+	const USlotHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());
 	return Heat && Heat->GetActivelyCooledSlot() != INDEX_NONE && Heat->GetActivelyCooledSlot() == GetItemSlot();
 }
 

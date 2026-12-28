@@ -1,13 +1,13 @@
-// The heat of one weapon slot (ItemUpgrades R17-R19, R21) as a function of time: it changes in jumps (a shot, another cooling
+// The heat of one slot (ItemUpgrades R17-R19, R21) as a function of time: it changes in jumps (a shot, a stopped hit, another cooling
 // rate) and falls evenly between them, so nothing ticks and only the jumps are replicated.
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "WeaponHeat.generated.h"
+#include "SlotHeat.generated.h"
 
 USTRUCT()
-struct TYPICALSHOOTER_API FWeaponHeat
+struct TYPICALSHOOTER_API FSlotHeat
 {
 	GENERATED_BODY()
 

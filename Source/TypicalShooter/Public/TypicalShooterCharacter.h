@@ -36,7 +36,7 @@ class UItemBuildComponent;
 class UActiveWeaponComponent;
 class UInventoryAreasComponent;
 class UWeaponAbilityComponent;
-class UWeaponHeatComponent;
+class USlotHeatComponent;
 class UWeaponSwitchInputComponent;
 class UPowerGridComponent;
 class UPowerEffectsComponent;
@@ -109,7 +109,7 @@ protected:
 
 	/** Heat of the weapon slots (ItemUpgrades R17). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Attack", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UWeaponHeatComponent> WeaponHeat;
+	TObjectPtr<USlotHeatComponent> SlotHeat;
 
 	/** Which weapon is in hand (ItemUpgrades R16). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Attack", meta = (AllowPrivateAccess = "true"))

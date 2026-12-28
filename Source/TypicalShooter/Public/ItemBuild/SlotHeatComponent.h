@@ -1,24 +1,24 @@
-// The heat of the inventory's slots (ItemUpgrades R17-R19, R21). It belongs to the slot, not to the item: another weapon in the
-// slot finds it there. Every slot cools by the numbers of the weapon in it, in hand or not. Decided on the server, replicated.
+// The heat of the inventory's slots (ItemUpgrades R17-R19, R21). It belongs to the slot, not to the item: another item in the
+// slot finds it there. Every slot cools by the numbers of what works in it, a weapon in hand or not. Decided on the server, replicated.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
-#include "Weapons/WeaponHeat.h"
-#include "WeaponHeatComponent.generated.h"
+#include "ItemBuild/SlotHeat.h"
+#include "SlotHeatComponent.generated.h"
 
 class UItemBuildComponent;
 
-DECLARE_MULTICAST_DELEGATE(FWeaponHeatChangedDelegate);
+DECLARE_MULTICAST_DELEGATE(FSlotHeatChangedDelegate);
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
-class TYPICALSHOOTER_API UWeaponHeatComponent : public UActorComponent
+class TYPICALSHOOTER_API USlotHeatComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:
-	UWeaponHeatComponent();
+	USlotHeatComponent();
 
 	/** Follows InBuilds (null = none). Done automatically for the owner's item builds. */
 	void SetBuilds(UItemBuildComponent* InBuilds);
@@ -26,7 +26,7 @@ public:
 	/** Server. False if nothing that heats works in Slot or it is jammed. */
 	bool AddHeat(int32 Slot, float Amount);
 
-	/** Server: Slot loses Rate per second on top of its weapon's cooling, instead of the slot cooled so before (R20). */
+	/** Server: Slot loses Rate per second on top of its item's cooling, instead of the slot cooled so before (R20). */
 	void SetActiveCooling(int32 Slot, float Rate);
 	void StopActiveCooling() { SetActiveCooling(INDEX_NONE, 0.f); }
 	/** INDEX_NONE while none is. */
@@ -39,7 +39,7 @@ public:
 	bool IsJammed(int32 Slot) const;
 
 	/** A jump of the heat or another cooling rate (server; clients on replication). The even cooling tells nothing. */
-	FWeaponHeatChangedDelegate& GetChangedDelegate() { return ChangedDelegate; }
+	FSlotHeatChangedDelegate& GetChangedDelegate() { return ChangedDelegate; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -62,11 +62,11 @@ private:
 
 	TWeakObjectPtr<UItemBuildComponent> Builds;
 	FDelegateHandle BuildsChangedHandle;
-	FWeaponHeatChangedDelegate ChangedDelegate;
+	FSlotHeatChangedDelegate ChangedDelegate;
 
 	/** Parallel to the slots of the inventory's layout. */
 	UPROPERTY(ReplicatedUsing = OnRep_Heats)
-	TArray<FWeaponHeat> Heats;
+	TArray<FSlotHeat> Heats;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Heats)
 	int32 ActivelyCooledSlot = INDEX_NONE;

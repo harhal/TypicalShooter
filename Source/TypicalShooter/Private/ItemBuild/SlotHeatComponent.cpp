@@ -1,4 +1,4 @@
-#include "Weapons/WeaponHeatComponent.h"
+#include "ItemBuild/SlotHeatComponent.h"
 
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
@@ -6,13 +6,13 @@
 #include "ItemBuild/ItemBuildTags.h"
 #include "Net/UnrealNetwork.h"
 
-UWeaponHeatComponent::UWeaponHeatComponent()
+USlotHeatComponent::USlotHeatComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
 	SetIsReplicatedByDefault(true);
 }
 
-void UWeaponHeatComponent::OnRegister()
+void USlotHeatComponent::OnRegister()
 {
 	Super::OnRegister();
 	if (!Builds.IsValid())
@@ -21,13 +21,13 @@ void UWeaponHeatComponent::OnRegister()
 	}
 }
 
-void UWeaponHeatComponent::OnUnregister()
+void USlotHeatComponent::OnUnregister()
 {
 	SetBuilds(nullptr);
 	Super::OnUnregister();
 }
 
-void UWeaponHeatComponent::SetBuilds(UItemBuildComponent* InBuilds)
+void USlotHeatComponent::SetBuilds(UItemBuildComponent* InBuilds)
 {
 	if (UItemBuildComponent* Old = Builds.Get())
 	{
@@ -42,7 +42,7 @@ void UWeaponHeatComponent::SetBuilds(UItemBuildComponent* InBuilds)
 	}
 }
 
-void UWeaponHeatComponent::HandleBuildsChanged(UItemBuildComponent* ChangedBuilds)
+void USlotHeatComponent::HandleBuildsChanged(UItemBuildComponent* ChangedBuilds)
 {
 	const AActor* Owner = GetOwner();
 	if (!Owner || !Owner->HasAuthority())
@@ -54,7 +54,7 @@ void UWeaponHeatComponent::HandleBuildsChanged(UItemBuildComponent* ChangedBuild
 	bool bChanged = false;
 	for (int32 Slot = 0; Slot < Heats.Num(); ++Slot)
 	{
-		FWeaponHeat& Heat = Heats[Slot];
+		FSlotHeat& Heat = Heats[Slot];
 		bChanged |= UpdateCooling(Slot, Now);
 		const float Limit = GetLimit(Slot);
 		if (Limit > 0.f && Heat.GetHeat(Now) > Limit)
@@ -69,11 +69,11 @@ void UWeaponHeatComponent::HandleBuildsChanged(UItemBuildComponent* ChangedBuild
 	}
 }
 
-bool UWeaponHeatComponent::UpdateCooling(const int32 Slot, const double Now)
+bool USlotHeatComponent::UpdateCooling(const int32 Slot, const double Now)
 {
 	const FItemSlotBuild* Build = Builds.IsValid() ? Builds->GetSlotBuild(Slot) : nullptr;
 	const FItemBuildValues* Values = Build ? Build->GetValues() : nullptr;
-	// Without a weapon the heat stays (R21).
+	// Without an item the heat stays (R21).
 	const float Active = Slot == ActivelyCooledSlot ? ActiveCooling : 0.f;
 	const float Cooling = Values ? Values->Get(ItemBuildTags::Item_Property_Cooling) + Active : 0.f;
 	if (!Heats.IsValidIndex(Slot) || Heats[Slot].GetCooling() == Cooling)
@@ -84,7 +84,7 @@ bool UWeaponHeatComponent::UpdateCooling(const int32 Slot, const double Now)
 	return true;
 }
 
-void UWeaponHeatComponent::SetActiveCooling(const int32 Slot, const float Rate)
+void USlotHeatComponent::SetActiveCooling(const int32 Slot, const float Rate)
 {
 	const AActor* Owner = GetOwner();
 	if (!Owner || !Owner->HasAuthority() || (ActivelyCooledSlot == Slot && ActiveCooling == Rate))
@@ -100,13 +100,13 @@ void UWeaponHeatComponent::SetActiveCooling(const int32 Slot, const float Rate)
 	ChangedDelegate.Broadcast();
 }
 
-TOptional<float> UWeaponHeatComponent::GetTimeToCold(const int32 Slot) const
+TOptional<float> USlotHeatComponent::GetTimeToCold(const int32 Slot) const
 {
 	const float Cooling = Heats.IsValidIndex(Slot) ? Heats[Slot].GetCooling() : 0.f;
 	return Cooling > 0.f ? GetHeat(Slot) / Cooling : TOptional<float>();
 }
 
-bool UWeaponHeatComponent::AddHeat(const int32 Slot, const float Amount)
+bool USlotHeatComponent::AddHeat(const int32 Slot, const float Amount)
 {
 	const AActor* Owner = GetOwner();
 	const float Limit = GetLimit(Slot);
@@ -119,31 +119,31 @@ bool UWeaponHeatComponent::AddHeat(const int32 Slot, const float Amount)
 	return true;
 }
 
-float UWeaponHeatComponent::GetHeat(const int32 Slot) const
+float USlotHeatComponent::GetHeat(const int32 Slot) const
 {
 	return Heats.IsValidIndex(Slot) ? Heats[Slot].GetHeat(GetServerTime()) : 0.f;
 }
 
-bool UWeaponHeatComponent::IsJammed(const int32 Slot) const
+bool USlotHeatComponent::IsJammed(const int32 Slot) const
 {
 	return Heats.IsValidIndex(Slot) && Heats[Slot].IsJammed(GetServerTime());
 }
 
-float UWeaponHeatComponent::GetLimit(const int32 Slot) const
+float USlotHeatComponent::GetLimit(const int32 Slot) const
 {
 	const FItemSlotBuild* Build = Builds.IsValid() ? Builds->GetSlotBuild(Slot) : nullptr;
 	const FItemBuildValues* Values = Build ? Build->GetValues() : nullptr;
 	return Values ? Values->Get(ItemBuildTags::Item_Property_MaxHeat) : 0.f;
 }
 
-double UWeaponHeatComponent::GetServerTime() const
+double USlotHeatComponent::GetServerTime() const
 {
 	const UWorld* World = GetWorld();
 	const AGameStateBase* GameState = World ? World->GetGameState() : nullptr;
 	return GameState ? GameState->GetServerWorldTimeSeconds() : (World ? World->GetTimeSeconds() : 0.0);
 }
 
-void UWeaponHeatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+void USlotHeatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ThisClass, Heats);

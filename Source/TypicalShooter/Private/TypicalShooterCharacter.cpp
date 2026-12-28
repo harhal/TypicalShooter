@@ -49,7 +49,7 @@
 #include "Shooting/HitMarkerComponent.h"
 #include "Weapons/ActiveWeaponComponent.h"
 #include "Weapons/WeaponAbilityComponent.h"
-#include "Weapons/WeaponHeatComponent.h"
+#include "ItemBuild/SlotHeatComponent.h"
 #include "Weapons/WeaponSwitchInputComponent.h"
 
 ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& ObjectInitializer)
@@ -106,7 +106,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("Inventory Component"));
 	InventoryAreas = CreateDefaultSubobject<UInventoryAreasComponent>(TEXT("Inventory Areas"));
 	ItemBuilds = CreateDefaultSubobject<UItemBuildComponent>(TEXT("Item Builds"));
-	WeaponHeat = CreateDefaultSubobject<UWeaponHeatComponent>(TEXT("Weapon Heat"));
+	SlotHeat = CreateDefaultSubobject<USlotHeatComponent>(TEXT("Slot Heat"));
 	ActiveWeapon = CreateDefaultSubobject<UActiveWeaponComponent>(TEXT("Active Weapon"));
 	WeaponAbility = CreateDefaultSubobject<UWeaponAbilityComponent>(TEXT("Weapon Ability"));
 	WeaponSwitchInput = CreateDefaultSubobject<UWeaponSwitchInputComponent>(TEXT("Weapon Switch Input"));

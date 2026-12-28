@@ -36,7 +36,7 @@
 #include "Tests/TestMaps.h"
 #include "Tests/TestShooting.h"
 #include "Weapons/ActiveWeaponComponent.h"
-#include "Weapons/WeaponHeatComponent.h"
+#include "ItemBuild/SlotHeatComponent.h"
 
 namespace ShootingFlowTest
 {
@@ -192,7 +192,7 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 	{
 		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_PrimaryAttack")), IE_Released);
 		// At once: the heat of one shot is soon gone.
-		const UWeaponHeatComponent* Heat = State->PlayerPawn()->FindComponentByClass<UWeaponHeatComponent>();
+		const USlotHeatComponent* Heat = State->PlayerPawn()->FindComponentByClass<USlotHeatComponent>();
 		TestTrue(TEXT("The shot heats the weapon's slot"), Heat && Heat->GetHeat(State->WeaponSlot()) > 0.f);
 	}, 0.05f);
 	Step([this, State]()
