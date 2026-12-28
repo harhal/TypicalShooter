@@ -14,16 +14,3 @@ enum class ELevelRoomHeight : uint8
 	/** A terrace over part of the floor on the next layer, a ramp up to it (LevelGenerationRules A5). */
 	TwoLayer,
 };
-
-/** A height the plan may give a big arena, by the weight of the biome's style entry it stands for. */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FLevelRoomHeightOption
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Height")
-	ELevelRoomHeight Height = ELevelRoomHeight::OneLayer;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Height", meta = (ClampMin = 0))
-	float Weight = 1.f;
-};

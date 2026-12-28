@@ -6,7 +6,10 @@
 #include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
+#include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "Loot/LootRandom.h"
 
 namespace LevelRoomStylesImpl
@@ -21,6 +24,26 @@ namespace LevelRoomStylesImpl
 		}
 		const int32 Index = LootRandom::PickWeightedIndex(Random, Weights);
 		return Index == INDEX_NONE ? nullptr : Entries[Index].Style.Get();
+	}
+
+	/** The style with the cores of its tile set (loads their classes). */
+	FLevelArenaStyleOption MakeOption(const ULevelRoomStyle& Style, const float Weight)
+	{
+		FLevelArenaStyleOption Option;
+		Option.Height = Style.Height;
+		Option.Weight = Weight;
+		const FLevelTileSetRole* Role = Style.TileSet ? Style.TileSet->FindRole(ELevelTileRole::Core) : nullptr;
+		for (int32 Index = 0; Role && Index < Role->Entries.Num(); ++Index)
+		{
+			if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Role->Entries[Index].LoadTile()))
+			{
+				FLevelArenaCoreOption& Added = Option.Cores.AddDefaulted_GetRef();
+				Added.Entry = Index;
+				Added.Weight = Role->Entries[Index].Weight;
+				Added.Cells = Core->Cells;
+			}
+		}
+		return Option;
 	}
 
 	/** Roles built from the level's structure; the others (cover, pillars, cores, points, exits) keep their own materials. */
@@ -88,7 +111,7 @@ TArray<const ULevelRoomStyle*> LevelRoomStyles::Pick(const FLevelBiomeRooms& Roo
 	for (const FLevelBlock& Block : Layout.Blocks)
 	{
 		const TArray<FLevelArenaStyleEntry>* Entries = GetArenaEntries(Rooms, Block.Kind);
-		// The plan picked a big arena's entry already, for its height (BiomeSettings R10a).
+		// The plan picked the arena's entry already (BiomeSettings R10a, ArenaCores R2).
 		if (Entries && Entries->IsValidIndex(Block.StyleEntry))
 		{
 			Result.Add((*Entries)[Block.StyleEntry].Style.Get());
@@ -99,28 +122,37 @@ TArray<const ULevelRoomStyle*> LevelRoomStyles::Pick(const FLevelBiomeRooms& Roo
 	return Result;
 }
 
-TArray<FLevelRoomHeightOption> LevelRoomStyles::GetHeightOptions(const TArray<FLevelArenaStyleEntry>& Entries)
+TArray<FLevelArenaStyleOption> LevelRoomStyles::GetArenaOptions(const TArray<FLevelArenaStyleEntry>& Entries)
 {
-	TArray<FLevelRoomHeightOption> Options;
+	TArray<FLevelArenaStyleOption> Options;
 	for (const FLevelArenaStyleEntry& Entry : Entries)
 	{
-		Options.Add({Entry.Style ? Entry.Style->Height : ELevelRoomHeight::OneLayer, Entry.Style ? Entry.Weight : 0.f});
+		Options.Add(Entry.Style ? LevelRoomStylesImpl::MakeOption(*Entry.Style, Entry.Weight) : FLevelArenaStyleOption{ELevelRoomHeight::OneLayer, 0.f});
 	}
 	return Options;
 }
 
 void LevelRoomStyles::FillPlanParams(const FLevelBiomeRooms& Rooms, FLevelRoomsParams& Params)
 {
-	Params.BigArenaHeights = GetHeightOptions(Rooms.BigArenaStyles);
+	Params.BigArenaStyles = GetArenaOptions(Rooms.BigArenaStyles);
+	Params.SmallArenaStyles = GetArenaOptions(Rooms.SmallArenaStyles);
 	if (const ULevelBossArenaStyle* Boss = Rooms.BossArenaStyle)
 	{
 		Params.BossArenaSize = Boss->Size;
 		Params.BossArenaHeight = Boss->Height;
+		Params.BossArenaStyle = LevelRoomStylesImpl::MakeOption(*Boss, 1.f);
 	}
 	if (const ULevelCorridorStyle* Corridors = Rooms.CorridorStyle)
 	{
 		Params.CorridorStraightChance = Corridors->StraightChance;
 	}
+}
+
+FLevelRoomsParams LevelRoomStyles::GetPlanParams(const FLevelBiomeRooms& Rooms, const FLevelRoomsParams& Params)
+{
+	FLevelRoomsParams Filled = Params;
+	FillPlanParams(Rooms, Filled);
+	return Filled;
 }
 
 TArray<const ULevelTileSet*> LevelRoomStyles::GetAllTileSets(const FLevelBiomeRooms& Rooms)

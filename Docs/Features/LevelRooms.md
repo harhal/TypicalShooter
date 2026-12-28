@@ -265,7 +265,7 @@
   следующий бой (продолжение головоломки). С выключенными волнами (`TypicalShooter.Enemies.Waves 0`) бой сразу окончен.
 - **Сборщик** (`ALevelRoomsBuilder`, `LevelRoomsBuilder.h`; данные биома — `ULevelBiome` (тема, стили комнат,
   [BiomeSettings](BiomeSettings.md)); параметры — `FLevelParams::Rooms`, `FLevelBuildInfo::Rooms`, перед генерацией в них
-  кладутся высоты стилей больших арен `BigArenaHeights`). Сервер: `LevelRooms::Generate` → куски `LevelRoomPieces::Collect`
+  кладутся высоты стилей больших арен `BigArenaStyles`). Сервер: `LevelRooms::Generate` → куски `LevelRoomPieces::Collect`
   (метка `LevelRoomPiece`) → `ALevelDoor` на каждую горизонтальную дверь (лестницы — без двери) → `ALevelExit` в лифте
   главного выхода (у грани напротив его двери, открыт сразу) → игроки в лифт входа. `FLevelBuildInfo` реплицируется,
   клиент генерирует с тем же сидом и строит только куски. Выход → на следующем тике перестройка с его параметрами и сидом

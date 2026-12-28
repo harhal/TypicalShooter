@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/LevelArenaOptions.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
@@ -267,21 +268,27 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	float SideRewardRoomShare = 0.f;
 
 	/**
-	 * The heights of the biome's big arena styles, one per entry of FLevelBiomeRooms::BigArenaStyles with its weight
-	 * (BiomeSettings R10a): the builder fills it from the biome before generating, so it travels with the build info.
-	 * Empty: every big arena one layer.
+	 * The biome's arena styles, one per entry of FLevelBiomeRooms::BigArenaStyles / SmallArenaStyles (BiomeSettings R10a,
+	 * ArenaCores R2): the builder fills them from the biome before generating. Empty: arenas have no style entry, one layer.
 	 */
 	UPROPERTY()
-	TArray<FLevelRoomHeightOption> BigArenaHeights;
+	TArray<FLevelArenaStyleOption> BigArenaStyles;
 
-	/** The boss arena style's size and height (BossArena R6), filled by the builder like BigArenaHeights. */
+	UPROPERTY()
+	TArray<FLevelArenaStyleOption> SmallArenaStyles;
+
+	/** The boss arena's only style. */
+	UPROPERTY()
+	FLevelArenaStyleOption BossArenaStyle;
+
+	/** The boss arena style's size and height (BossArena R6), filled by the builder like BigArenaStyles. */
 	UPROPERTY()
 	FLevelSizeRange BossArenaSize = {0, 0};
 
 	UPROPERTY()
 	ELevelRoomHeight BossArenaHeight = ELevelRoomHeight::OneLayer;
 
-	/** The biome's corridor style's StraightChance (BiomeSettings R14), filled by the builder like BigArenaHeights. */
+	/** The biome's corridor style's StraightChance (BiomeSettings R14), filled by the builder like BigArenaStyles. */
 	UPROPERTY()
 	float CorridorStraightChance = 0.f;
 

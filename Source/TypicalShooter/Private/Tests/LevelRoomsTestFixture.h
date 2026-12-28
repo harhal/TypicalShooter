@@ -37,13 +37,13 @@ namespace LevelRoomsTest
 		return Params;
 	}
 
-	/** The big arenas' style heights, weight 1 each (FLevelRoomsParams::BigArenaHeights). */
+	/** The big arenas' style heights, weight 1 each (FLevelRoomsParams::BigArenaStyles). */
 	inline void SetHeights(FLevelRoomsParams& Params, const TArray<ELevelRoomHeight>& Heights)
 	{
-		Params.BigArenaHeights.Reset();
+		Params.BigArenaStyles.Reset();
 		for (const ELevelRoomHeight Height : Heights)
 		{
-			Params.BigArenaHeights.Add({Height, 1.f});
+			Params.BigArenaStyles.Add({Height, 1.f});
 		}
 	}
 

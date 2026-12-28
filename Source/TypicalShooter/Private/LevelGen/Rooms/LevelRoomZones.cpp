@@ -7,7 +7,6 @@
 #include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "Algo/AllOf.h"
-#include "Loot/LootRandom.h"
 
 namespace LevelRoomZonesImpl
 {
@@ -148,17 +147,6 @@ namespace LevelRoomZonesImpl
 		return INDEX_NONE;
 	}
 
-	/** A weighted entry of Options; INDEX_NONE if none has weight. */
-	int32 PickHeightOption(const TArray<FLevelRoomHeightOption>& Options, FRandomStream& Random)
-	{
-		TArray<float> Weights;
-		for (const FLevelRoomHeightOption& Option : Options)
-		{
-			Weights.Add(Option.Weight);
-		}
-		return LootRandom::PickWeightedIndex(Random, Weights);
-	}
-
 	/** The zone's rolls for raising its arena: a stream of their own, so a style's height does not shift the rest of the
 	 *  plan's rolls (LevelGenerationRules A5). */
 	FRandomStream MakeRaiseStream(const FLevelRoomLayout& Layout, const int32 Zone)
@@ -187,8 +175,8 @@ namespace LevelRoomZonesImpl
 	{
 		FRandomStream Raise = MakeRaiseStream(Layout, Zone);
 		// The arena's style entry first: its height decides how the arena is placed (BiomeSettings R10a).
-		const int32 Entry = PickHeightOption(Params.BigArenaHeights, Raise);
-		const ELevelRoomHeight Height = Entry != INDEX_NONE ? Params.BigArenaHeights[Entry].Height : ELevelRoomHeight::OneLayer;
+		const int32 Entry = LevelArenaOptions::PickStyle(Params.BigArenaStyles, Raise);
+		const ELevelRoomHeight Height = Entry != INDEX_NONE ? Params.BigArenaStyles[Entry].Height : ELevelRoomHeight::OneLayer;
 		const int32 Arena = PlaceArena(Layout, Params, Zone, {ELevelRoomKind::BigArena, Params.BigArenaSize, Height}, Random, Raise);
 		if (Arena != INDEX_NONE)
 		{
@@ -214,6 +202,8 @@ namespace LevelRoomZonesImpl
 
 	void PlaceSmallArenas(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random)
 	{
+		// The styles' own stream: they do not shift the plan's rolls (ArenaCores R2).
+		FRandomStream StyleRandom = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelRoomArenaStyles);
 		for (int32 Index = 0; Index < Params.SmallArenaCount; ++Index)
 		{
 			TArray<int32> Corridors = FindCorridors(Layout, INDEX_NONE);
@@ -223,9 +213,11 @@ namespace LevelRoomZonesImpl
 			}
 			for (const int32 Corridor : Corridors)
 			{
-				if (LevelRooms::AttachBlock(Layout, Corridor, ELevelRoomKind::SmallArena, Params.SmallArenaSize.Min, Params.SmallArenaSize.Roll(Random),
-					Layout.Blocks[Corridor].Zone, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random) != INDEX_NONE)
+				const int32 Arena = LevelRooms::AttachBlock(Layout, Corridor, ELevelRoomKind::SmallArena, Params.SmallArenaSize.Min,
+					Params.SmallArenaSize.Roll(Random), Layout.Blocks[Corridor].Zone, ELevelDoorState::Arena, ELevelAttachDirs::Faces, Random);
+				if (Arena != INDEX_NONE)
 				{
+					Layout.Blocks[Arena].StyleEntry = LevelArenaOptions::PickStyle(Params.SmallArenaStyles, StyleRandom);
 					break;
 				}
 			}

@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/LevelArenaOptions.h"
 #include "LevelGen/Rooms/LevelBiomeRooms.h"
 #include "LevelGen/Tiles/LevelTileRole.h"
 
@@ -34,13 +35,16 @@ namespace LevelRoomStyles
 	/** A style per block (nullptr = none: an arena with an empty list, a kind without its style). */
 	TYPICALSHOOTER_API TArray<const ULevelRoomStyle*> Pick(const FLevelBiomeRooms& Rooms, const FLevelRoomLayout& Layout);
 
-	/** The plan's height options of a style list (FLevelRoomsParams::BigArenaHeights): the style's height and the entry's
-	 *  weight, weight 0 for an entry without a style (BiomeSettings R10a). */
-	TYPICALSHOOTER_API TArray<FLevelRoomHeightOption> GetHeightOptions(const TArray<FLevelArenaStyleEntry>& Entries);
+	/** The plan's options of a style list (FLevelRoomsParams::BigArenaStyles): the style's height and cores and the entry's
+	 *  weight, weight 0 for an entry without a style (BiomeSettings R10a, ArenaCores R2). */
+	TYPICALSHOOTER_API TArray<FLevelArenaStyleOption> GetArenaOptions(const TArray<FLevelArenaStyleEntry>& Entries);
 
 	/** What the biome's styles say about the plan (big arenas' heights, the boss arena's size and height, straight corridors:
 	 *  BiomeSettings R10a, R14, BossArena R6), written into Params; a missing style changes nothing. */
 	TYPICALSHOOTER_API void FillPlanParams(const FLevelBiomeRooms& Rooms, FLevelRoomsParams& Params);
+
+	/** Params with FillPlanParams applied: a client's, whose copy came without the cores. */
+	TYPICALSHOOTER_API FLevelRoomsParams GetPlanParams(const FLevelBiomeRooms& Rooms, const FLevelRoomsParams& Params);
 
 	/** Tile sets of all the biome's styles, each once (cores are placed from them). */
 	TYPICALSHOOTER_API TArray<const ULevelTileSet*> GetAllTileSets(const FLevelBiomeRooms& Rooms);
