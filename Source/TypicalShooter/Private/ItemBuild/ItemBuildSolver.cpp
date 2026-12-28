@@ -22,12 +22,16 @@ namespace ItemBuildSolver
 			FGameplayTagContainer DisabledTraits;
 		};
 
-		void Give(FGains& Gains, const FItemContribution& Contribution)
+		/** Port = where the contribution comes in, null for the base's own rule (R12); Times = how many times its numbers count. */
+		void Give(FGains& Gains, const FItemContribution& Contribution, const FItemPort* Port, const float Times)
 		{
 			for (const FItemPropertyChange& Change : Contribution.Changes)
 			{
-				FSum& Sum = Gains.Changes.FindOrAdd(Change.Property);
-				(Change.Kind == EItemContributionKind::Share ? Sum.Share : Sum.Added) += Change.Value;
+				const FItemPortRule* Rule = Port
+					? Port->Rules.FindByPredicate([&Change](const FItemPortRule& Each) { return Each.Property == Change.Property; }) : nullptr;
+				FSum& Sum = Gains.Changes.FindOrAdd(Rule && Rule->Target.IsValid() ? Rule->Target : Change.Property);
+				const float Value = Change.Value * Times * (Rule ? Rule->Multiplier : 1.f);
+				(Change.Kind == EItemContributionKind::Share ? Sum.Share : Sum.Added) += Value;
 			}
 			Gains.AddedTraits.AppendTags(Contribution.AddedTraits);
 			Gains.DisabledTraits.AppendTags(Contribution.DisabledTraits);
@@ -40,6 +44,38 @@ namespace ItemBuildSolver
 				const float* Value = Values.Properties.Find(Condition.Property);
 				return Value && *Value >= Condition.Minimum;
 			});
+		}
+
+		/** How many times the rule's numbers count (R13). */
+		float CountTimes(const FItemBaseRule& Rule, const FItemBuildValues& Values)
+		{
+			if (!Rule.PerProperty.IsValid())
+			{
+				return 1.f;
+			}
+			return Rule.Step > 0.f ? FMath::Max(0.f, FMath::FloorToFloat((Values.Get(Rule.PerProperty) - Rule.From) / Rule.Step)) : 0.f;
+		}
+
+		/** What the bases give themselves, by the numbers in Values. */
+		void GiveOwnRules(TConstArrayView<FItemBuildPlacement> Items, TConstArrayView<FItemUpgradeNode> Nodes,
+			const TArray<FItemBuildValues>& Values, TArray<FGains>& Gains)
+		{
+			for (int32 Node = 0; Node < Nodes.Num(); ++Node)
+			{
+				const FItemBase_ItemFragment* Own = Items[Nodes[Node].Item].Base;
+				if (!Own)
+				{
+					continue;
+				}
+				for (const FItemBaseRule& Rule : Own->Rules)
+				{
+					const float Times = Holds(Rule.Contribution, Values[Node]) ? CountTimes(Rule, Values[Node]) : 0.f;
+					if (Times > 0.f)
+					{
+						Give(Gains[Node], Rule.Contribution, nullptr, Times);
+					}
+				}
+			}
 		}
 
 		/** Own numbers, the base's inherited ones, the gains, the limits. Only the properties the item has: a gain in another
@@ -94,7 +130,7 @@ namespace ItemBuildSolver
 				{
 					if (IsGiven(Node, Contribution))
 					{
-						Give(Gains[Nodes[Node].Parent], Contribution);
+						Give(Gains[Nodes[Node].Parent], Contribution, Nodes[Node].Port, 1.f);
 					}
 				}
 			}
@@ -106,6 +142,7 @@ namespace ItemBuildSolver
 		{
 			return !Contribution.Conditions.IsEmpty() && Holds(Contribution, Unconditional[Node]);
 		});
+		GiveOwnRules(Items, Nodes, Unconditional, Gains);
 		return CombineAll(Items, Nodes, Gains, Settings);
 	}
 }

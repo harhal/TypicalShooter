@@ -26,43 +26,6 @@ struct TYPICALSHOOTER_API FItemOwnProperty
 	bool bInheritsFromBase = false;
 };
 
-/** A face that takes upgrades of one role (R5). */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FItemPort
-{
-	GENERATED_BODY()
-
-	/** Face of the unrotated item. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
-	EHexFace Face = EHexFace::Right;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Role"))
-	FGameplayTag Role;
-
-	/** Face after Rotation clockwise 60-degree steps. */
-	EHexFace GetFace(const int32 Rotation) const { return HexFaces::FromIndex(static_cast<int32>(Face) + Rotation); }
-};
-
-/** The item as a base: its own numbers, traits and ports. */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FItemBase_ItemFragment : public FItemFragment
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Property"))
-	TArray<FItemOwnProperty> Properties;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Trait"))
-	FGameplayTagContainer Traits;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Role"))
-	TArray<FItemPort> Ports;
-
-	const FItemOwnProperty* FindProperty(const FGameplayTag& Property) const;
-	/** Port on Face of the item turned by Rotation; null if the face has none. */
-	const FItemPort* FindPort(EHexFace Face, int32 Rotation) const;
-};
-
 UENUM(BlueprintType)
 enum class EItemContributionKind : uint8
 {
@@ -119,6 +82,88 @@ struct TYPICALSHOOTER_API FItemContribution
 	/** Wins over any added trait (R14). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Trait"))
 	FGameplayTagContainer DisabledTraits;
+};
+
+/** How a port takes one property of its upgrades, instead of adding it as it is (R12). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FItemPortRule
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Property"))
+	FGameplayTag Property;
+
+	/** 0 = the port does not take the property. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
+	float Multiplier = 1.f;
+
+	/** The base's property that changes instead; empty = the same one. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Property"))
+	FGameplayTag Target;
+};
+
+/** A face that takes upgrades of one role (R5). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FItemPort
+{
+	GENERATED_BODY()
+
+	/** Face of the unrotated item. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
+	EHexFace Face = EHexFace::Right;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Role"))
+	FGameplayTag Role;
+
+	/** Properties the port takes in another way; the others come as they are. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Property"))
+	TArray<FItemPortRule> Rules;
+
+	/** Face after Rotation clockwise 60-degree steps. */
+	EHexFace GetFace(const int32 Rotation) const { return HexFaces::FromIndex(static_cast<int32>(Face) + Rotation); }
+};
+
+/** What the base gives itself, "+5 damage for every 100 power over 100" (R13). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FItemBaseRule
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
+	FItemContribution Contribution;
+
+	/** The numbers count once per every full Step of this property over From; empty = once. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Property"))
+	FGameplayTag PerProperty;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
+	float From = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
+	float Step = 1.f;
+};
+
+/** The item as a base: its own numbers, traits, ports and rules. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FItemBase_ItemFragment : public FItemFragment
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Property"))
+	TArray<FItemOwnProperty> Properties;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Trait"))
+	FGameplayTagContainer Traits;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Role"))
+	TArray<FItemPort> Ports;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
+	TArray<FItemBaseRule> Rules;
+
+	const FItemOwnProperty* FindProperty(const FGameplayTag& Property) const;
+	/** Port on Face of the item turned by Rotation; null if the face has none. */
+	const FItemPort* FindPort(EHexFace Face, int32 Rotation) const;
 };
 
 /** The item as an upgrade: the ports it fits and what it gives there. */
