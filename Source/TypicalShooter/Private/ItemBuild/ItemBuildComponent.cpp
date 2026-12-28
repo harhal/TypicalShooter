@@ -45,7 +45,8 @@ namespace ItemBuildComponentLocal
 		TArray<FItemBuildUse> Uses;
 		for (int32 Node = 0; Node < Nodes.Num(); ++Node)
 		{
-			Uses.Add({ Placed.Items[Nodes[Node].Item], Nodes[Node].Parent, MoveTemp(Values[Node]) });
+			const FItemPort* Port = Nodes[Node].Port;
+			Uses.Add({ Placed.Items[Nodes[Node].Item], Nodes[Node].Parent, Port ? Port->Role : FGameplayTag(), MoveTemp(Values[Node]) });
 		}
 		return Uses;
 	}

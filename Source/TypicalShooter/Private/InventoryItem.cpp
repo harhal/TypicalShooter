@@ -19,6 +19,7 @@ void UInventoryItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(ThisClass, ItemManifest);
 	DOREPLIFETIME(ThisClass, Rotation);
 	DOREPLIFETIME(ThisClass, Charge);
+	DOREPLIFETIME(ThisClass, StateValues);
 }
 
 void UInventoryItem::SetItemManifest(const FInventoryItemManifest& NewItemManifest)
@@ -55,8 +56,26 @@ void UInventoryItem::OnRep_Charge()
 	NotifyStateChanged();
 }
 
+float UInventoryItem::GetStateValue(const FGameplayTag& Key) const
+{
+	const FItemStateValue* Found = StateValues.FindByPredicate([&Key](const FItemStateValue& State) { return State.Key == Key; });
+	return Found ? Found->Value : 0.f;
+}
+
+void UInventoryItem::SetStateValue(const FGameplayTag& Key, const float Value)
+{
+	if (GetStateValue(Key) == Value)
+	{
+		return;
+	}
+	FItemStateValue* Found = StateValues.FindByPredicate([&Key](const FItemStateValue& State) { return State.Key == Key; });
+	(Found ? *Found : StateValues.Add_GetRef({ Key })).Value = Value;
+	NotifyStateChanged();
+}
+
 void UInventoryItem::NotifyStateChanged()
 {
+	StateChangedDelegate.Broadcast();
 	if (UInventoryComponent* Inventory = GetTypedOuter<UInventoryComponent>())
 	{
 		Inventory->NotifyItemStateChanged(this);
@@ -69,6 +88,7 @@ UInventoryItem* UInventoryItem::CloneFor(UObject* Outer) const
 	Clone->ItemManifest = ItemManifest;
 	Clone->Rotation = Rotation;
 	Clone->Charge = Charge;
+	Clone->StateValues = StateValues;
 	return Clone;
 }
 

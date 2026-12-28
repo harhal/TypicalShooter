@@ -35,6 +35,11 @@
   Указатели на сборку не хранить: после `GetBuildsChangedDelegate()` они недействительны.
 - `Weapons/WeaponHeatComponent.h` — нагрев по слотам: `AddHeat(Slot, Amount)` на сервере, `GetHeat` / `IsJammed` на любой машине.
   `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
+- **Абилка предмета** — наследник `UItemAbility` (`ItemAbilities/ItemAbility.h`), выдавать с предметом в `SourceObject`.
+  - Чтение: `GetItemProperty`, `HasItemTrait`, `GetUpgrades(Role)`, `GetUpgradeProperty`, `GetItemState`; инвентарь —
+    `GetItemInSlot`, `GetNeighbors`, `FindItems(роль или особенность)`.
+  - Команды сервера возвращают, вышло ли: `AddHeat`, `SetItemState`, `ConsumeItem`.
+  - События: `OnBuildChanged`, `OnItemStateChanged`, `OnRemovedFromSlot`. Числа не запоминать надолго: читать в момент действия.
 - Игра этим ещё не пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).
 
 ## Лут — `Loot/`

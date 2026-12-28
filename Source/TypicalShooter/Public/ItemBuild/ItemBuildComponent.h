@@ -21,6 +21,8 @@ struct FItemBuildUse
 	TWeakObjectPtr<UInventoryItem> Item;
 	/** Index of the use it upgrades; none for the base. */
 	int32 Parent = INDEX_NONE;
+	/** Role of the port it lies at; none for the base. */
+	FGameplayTag Role;
 	FItemBuildValues Values;
 };
 
@@ -45,6 +47,7 @@ class TYPICALSHOOTER_API UItemBuildComponent : public UActorComponent
 public:
 	/** Follows InInventory (null = none). Done automatically for the owner's first inventory. */
 	void SetInventory(UInventoryComponent* InInventory);
+	UInventoryComponent* GetInventory() const { return Inventory.Get(); }
 
 	/** Parallel to the slots of the inventory's layout; empty for an inventory without slots. */
 	TConstArrayView<FItemSlotBuild> GetSlotBuilds() const { return SlotBuilds; }

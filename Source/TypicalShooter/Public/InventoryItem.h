@@ -3,16 +3,30 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "InventoryItemManifest.h"
 #include "StructUtils/InstancedStruct.h"
 #include "UI/InventoryItem/InventoryItem_Model.h"
 #include "UObject/Object.h"
 #include "InventoryItem.generated.h"
 
+/** A number an item remembers (ItemUpgrades R36). */
+USTRUCT()
+struct FItemStateValue
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FGameplayTag Key;
+
+	UPROPERTY()
+	float Value = 0.f;
+};
+
 /**
  * Runtime item instance. Replicated as a subobject of the owning UInventoryComponent.
  */
-UCLASS()
+UCLASS(BlueprintType)
 class TYPICALSHOOTER_API UInventoryItem : public UObject, public IInventoryItem_Model
 {
 	GENERATED_BODY()
@@ -40,7 +54,15 @@ public:
 	/** Sets the charges and reports the change through the owning inventory's item state event. */
 	void SetCharge(int32 NewCharge);
 
-	/** New item with the same manifest and instance state (rotation, charges), owned by Outer (for moving between
+	/** Number the item remembers under Key, 0 if none. Server-side state, replicated; it moves with the item. */
+	float GetStateValue(const FGameplayTag& Key) const;
+	/** Reports the change like SetCharge. */
+	void SetStateValue(const FGameplayTag& Key, float Value);
+
+	/** Charges or a remembered number changed; also for an item outside any inventory (a slot's built-in one). */
+	FSimpleMulticastDelegate& GetStateChangedDelegate() { return StateChangedDelegate; }
+
+	/** New item with the same manifest and instance state (rotation, charges, remembered numbers), owned by Outer (for moving between
 	 *  inventories; power grid R3a, power sources R5). */
 	UInventoryItem* CloneFor(UObject* Outer) const;
 
@@ -62,8 +84,16 @@ protected:
 	UFUNCTION()
 	void OnRep_Charge();
 
+	UPROPERTY(ReplicatedUsing = OnRep_StateValues)
+	TArray<FItemStateValue> StateValues;
+
+	UFUNCTION()
+	void OnRep_StateValues() { NotifyStateChanged(); }
+
 	void NotifyStateChanged();
 
 private:
 	const FInfo_ItemFragment* GetInfoFragment() const;
+
+	FSimpleMulticastDelegate StateChangedDelegate;
 };
