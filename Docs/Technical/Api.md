@@ -25,6 +25,12 @@
 - Трата зарядов — `PowerSourceCharge::SpendForUse`, `SpendReceiverCharge`.
 - [ItemPowerGrid.md](../Features/ItemPowerGrid.md), [PowerSources.md](../Features/PowerSources.md)
 
+## Базы и апгрейды — `ItemBuild/`
+- `ItemUpgradeTree::Build(Items, Root, MaxDepth)`, затем `ItemBuildSolver::Solve(Items, Nodes, Settings)` — чистые функции;
+  результат параллелен узлам, узел 0 — сама база. Фрагменты предметов должны пережить дерево: оно хранит указатели на них.
+- Свойство, которого у базы нет, вклад не создаёт. `FItemBuildValues::Get` для такого свойства даёт 0.
+- Игра этим ещё не пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).
+
 ## Лут — `Loot/`
 - `LootGenerator::Generate(Template, {Level, Seed, Rarity})`: один сид — один предмет.
 - Взвешенный выбор — `LootRandom::PickWeightedIndex` (`INDEX_NONE`, если весов нет).
@@ -95,4 +101,4 @@ C++ хранит состояние и правила, поведение пиш
 - [Testing.md](../Testing.md)
 
 ---
-_Сверено с кодом: 2026-12-23_
+_Сверено с кодом: 2026-12-28_

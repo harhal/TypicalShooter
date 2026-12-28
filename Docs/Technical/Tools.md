@@ -27,7 +27,7 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 ## Настройки проекта
 Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Balance Lab, Balance Lab Look, Character Stats, Combat HUD, Curses, Difficulty Level, Editor Look, Enemy Coordination, Enemy Level,
 Enemy Look, Enemy Weak Spots, Game Items, Game Loop,
-Game Input, HUD Style, Interaction, Inventory UI, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Meta Progress, Power Grid, Shooting, Shop, State Indicators, Story.
+Game Input, HUD Style, Interaction, Inventory UI, Item Build, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Meta Progress, Power Grid, Shooting, Shop, State Indicators, Story.
 
 ## Командная строка
 Сборка (редактор закрыт):
@@ -58,4 +58,4 @@ Game Input, HUD Style, Interaction, Inventory UI, Level Generation, Level States
 3. `git add --pathspec-from-file=Saved/PackClosure.txt`.
 
 ---
-_Сверено с кодом: 2026-12-23_
+_Сверено с кодом: 2026-12-28_

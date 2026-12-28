@@ -7,7 +7,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ItemBuild/ItemBuildFragment.h"
-#include "ItemBuild/ItemUpgradeTree.h"
+#include "ItemBuild/ItemBuildSettings.h"
+#include "ItemBuild/ItemBuildSolver.h"
 #include "Misc/AutomationTest.h"
 
 namespace ItemBuildFixture
@@ -29,6 +30,23 @@ namespace ItemBuildFixture
 	/** Deeper than any chain of the tests. */
 	constexpr int32 Deep = 10;
 
+	inline FItemPropertyChange Change(const TCHAR* Name, const float Value, const EItemContributionKind Kind = EItemContributionKind::Add)
+	{
+		FItemPropertyChange Change;
+		Change.Property = Property(Name);
+		Change.Kind = Kind;
+		Change.Value = Value;
+		return Change;
+	}
+
+	inline FItemCondition AtLeast(const TCHAR* Name, const float Minimum)
+	{
+		FItemCondition Condition;
+		Condition.Property = Property(Name);
+		Condition.Minimum = Minimum;
+		return Condition;
+	}
+
 	/** An item with a role of its own (null = none) and ports; must outlive the placements made of it. */
 	struct FItem
 	{
@@ -44,11 +62,33 @@ namespace ItemBuildFixture
 			}
 		}
 
+		void Own(const TCHAR* Name, const float Value, const bool bInherits = false)
+		{
+			FItemOwnProperty& Added = Base.Properties.AddDefaulted_GetRef();
+			Added.Property = Property(Name);
+			Added.Value = Value;
+			Added.bInheritsFromBase = bInherits;
+		}
+
+		/** A contribution of its own, for the test to add conditions to. */
+		FItemContribution& Give(const TCHAR* Name, const float Value, const EItemContributionKind Kind = EItemContributionKind::Add)
+		{
+			FItemContribution& Added = Upgrade.Contributions.AddDefaulted_GetRef();
+			Added.Changes.Add(Change(Name, Value, Kind));
+			return Added;
+		}
+
 		FItemBuildPlacement At(const int32 Q, const int32 R, const int32 Rotation = 0) const
 		{
 			return { FHhAxialCoord(Q, R), Rotation, &Base, &Upgrade };
 		}
 	};
+
+	/** The build of the first item, with the project's property limits. */
+	inline TArray<FItemBuildValues> SolveFrom(const TArray<FItemBuildPlacement>& Items)
+	{
+		return ItemBuildSolver::Solve(Items, ItemUpgradeTree::Build(Items, 0, Deep), *GetDefault<UItemBuildSettings>());
+	}
 }
 
 #endif
