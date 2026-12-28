@@ -1,0 +1,149 @@
+#include "ItemAbilities/ItemAttackAbility.h"
+
+#include "Engine/World.h"
+#include "ItemAbilities/ItemAttackStats.h"
+#include "ItemBuild/ItemBuildSolver.h"
+#include "ItemBuild/ItemBuildTags.h"
+#include "Misc/DataValidation.h"
+#include "Movement/MovementTags.h"
+#include "Shooting/ShotProjectile.h"
+#include "Shooting/ShotVolley.h"
+#include "TimerManager.h"
+
+UItemAttackAbility::UItemAttackAbility()
+{
+	bReplicateInputDirectly = true; // the server checks the held button to repeat bursts
+	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Sprint); // locomotion R2: attacking ends a sprint
+}
+
+bool UItemAttackAbility::CanFire() const
+{
+	return GetBuildValues() && !IsJammed();
+}
+
+bool UItemAttackAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
+{
+	return CanFire() && Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
+}
+
+void UItemAttackAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
+{
+	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
+	Burst.Begin(GetWorld()->GetTimeSeconds());
+	StartBurst();
+}
+
+void UItemAttackAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo, const bool bReplicateEndAbility, const bool bWasCancelled)
+{
+	if (const UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(Timer);
+	}
+	Burst.Stop();
+	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+}
+
+void UItemAttackAbility::StartBurst()
+{
+	const FItemBuildValues* Values = GetBuildValues();
+	if (!Values)
+	{
+		Finish();
+		return;
+	}
+	Burst.StartBurst(ItemAttackStats::Resolve(*Values).ShotsPerBurst);
+	FireNextShot();
+}
+
+void UItemAttackAbility::FireNextShot()
+{
+	const FItemBuildValues* Values = GetBuildValues();
+	const FAttackStats Stats = Values ? ItemAttackStats::Resolve(*Values) : FAttackStats();
+	const UWorld& World = *GetWorld();
+	const TOptional<float> Delay = Burst.FireDue(World.GetTimeSeconds(), World.GetDeltaSeconds(), Stats.ShotInterval, Stats.BurstInterval, [this]
+	{
+		if (!CanFire())
+		{
+			return false; // jammed, or the item was taken out of its slot
+		}
+		FireShot();
+		return IsActive();
+	});
+	if (Delay.IsSet())
+	{
+		SetTimer(Delay.GetValue(), Burst.IsBurstOver() ? &UItemAttackAbility::OnBurstIntervalElapsed : &UItemAttackAbility::FireNextShot);
+	}
+	else if (IsActive())
+	{
+		Finish();
+	}
+}
+
+void UItemAttackAbility::OnBurstIntervalElapsed()
+{
+	const FGameplayAbilitySpec* Spec = GetCurrentAbilitySpec();
+	if (Spec && Spec->InputPressed)
+	{
+		StartBurst();
+	}
+	else
+	{
+		Finish();
+	}
+}
+
+void UItemAttackAbility::FireShot()
+{
+	const FItemBuildValues& Values = *GetBuildValues();
+	AActor& Shooter = *GetAvatarActorFromActorInfo();
+	const double Now = GetWorld()->GetTimeSeconds();
+	FShotVolley Volley;
+	Volley.Stats = ItemAttackStats::Resolve(Values);
+	Volley.Pattern = Pattern;
+	Volley.ProjectileClass = ProjectileClass;
+	Volley.CritChance = Values.Get(ItemBuildTags::Item_Property_CritChance);
+	Volley.CritDamage = Values.Get(ItemBuildTags::Item_Property_CritDamage);
+	const float Heat = Values.Get(ItemBuildTags::Item_Property_HeatPerShot);
+	// The shot uses the spread reached so far, then grows it and kicks the aim (receiver abilities R12).
+	const FAttackStats& Stats = Volley.Stats;
+	Volley.SpreadDegrees = Spread.Get(Now, Stats.SpreadRecovery);
+	ShotVolley::Fire(Shooter, Volley);
+	Spread.AddShot(Now, Stats.SpreadRecovery, Stats.SpreadPerShot, Stats.SpreadMax);
+	ShotVolley::PlayRecoil(Shooter, Stats);
+	AddHeat(Heat);
+}
+
+void UItemAttackAbility::Finish()
+{
+	EndAbility(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), true, false);
+}
+
+void UItemAttackAbility::SetTimer(const float Delay, void (UItemAttackAbility::*Callback)())
+{
+	FTimerManager& Timers = GetWorld()->GetTimerManager();
+	if (Delay <= 0.f)
+	{
+		// Never loop within a frame (zero burst interval + held input would fire endlessly in one frame).
+		Timer = Timers.SetTimerForNextTick(FTimerDelegate::CreateUObject(this, Callback));
+		return;
+	}
+	Timers.SetTimer(Timer, FTimerDelegate::CreateUObject(this, Callback), Delay, false);
+}
+
+#if WITH_EDITOR
+EDataValidationResult UItemAttackAbility::IsDataValid(FDataValidationContext& Context) const
+{
+	if (!ProjectileClass)
+	{
+		Context.AddError(INVTEXT("Nothing is shot: Projectile Class."));
+	}
+	if (Pattern.Offsets.IsEmpty())
+	{
+		Context.AddError(INVTEXT("A shot has no projectiles: Pattern."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

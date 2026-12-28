@@ -1,8 +1,9 @@
-// Test-only item ability that counts the events it gets.
+// Test-only item abilities: one counts the events it gets, one shoots the test projectile.
 
 #pragma once
 
 #include "ItemAbilities/ItemAbility.h"
+#include "ItemAbilities/ItemAttackAbility.h"
 #include "NativeGameplayTags.h"
 #include "TestItemAbility.generated.h"
 
@@ -26,4 +27,13 @@ protected:
 	virtual void OnBuildChanged_Implementation() override { ++BuildChanges; }
 	virtual void OnItemStateChanged_Implementation() override { ++StateChanges; }
 	virtual void OnRemovedFromSlot_Implementation() override { ++Removals; }
+};
+
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API UTestItemAttackAbility : public UItemAttackAbility
+{
+	GENERATED_BODY()
+
+public:
+	UTestItemAttackAbility();
 };

@@ -9,4 +9,8 @@ namespace ItemBuildTags
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_MaxHeat, "Item.Property.MaxHeat", "Heat a weapon jams at");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_Cooling, "Item.Property.Cooling", "Heat a weapon loses per second");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_HeatPerShot, "Item.Property.HeatPerShot", "Heat a shot adds to the weapon");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_CritChance, "Item.Property.CritChance", "Chance of a projectile to crit, percent");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_CritDamage, "Item.Property.CritDamage", "Percent a crit adds to the base crit multiplier");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Trait_Piercing, "Item.Trait.Piercing", "Shots go through targets");
 }

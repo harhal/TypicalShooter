@@ -1,12 +1,8 @@
 // What an item's ability reads, does and hears (ItemUpgrades R34-R37), and the numbers items remember.
 
-#include "Tests/ItemBuildSlotsFixture.h"
+#include "Tests/ItemAbilityFixture.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
-
-#include "AbilitySystemComponent.h"
-#include "Tests/TestItemAbility.h"
-#include "Weapons/WeaponHeatComponent.h"
 
 namespace ItemAbilityTest
 {
@@ -36,28 +32,6 @@ namespace ItemAbilityTest
 		Rockets.Own(TEXT("Power"), 7.f);
 		return Rockets;
 	}
-
-	/** The built-in gun is the fixture's weapon; Give hands an item's ability to the owner. */
-	struct FAbilityFixture : FBuildsFixture
-	{
-		UAbilitySystemComponent* Asc = nullptr;
-		UWeaponHeatComponent* Heat = nullptr;
-
-		FAbilityFixture() : FBuildsFixture(MakeGun())
-		{
-			Heat = NewObject<UWeaponHeatComponent>(Actor, TEXT("Heat"));
-			Heat->RegisterComponent();
-			Asc = NewObject<UAbilitySystemComponent>(Actor, TEXT("Abilities"));
-			Asc->RegisterComponent();
-			Asc->InitAbilityActorInfo(Actor, Actor);
-		}
-
-		UTestItemAbility* Give(UInventoryItem* Item) const
-		{
-			const FGameplayAbilitySpecHandle Handle = Asc->GiveAbility(FGameplayAbilitySpec(UTestItemAbility::StaticClass(), 1, INDEX_NONE, Item));
-			return Cast<UTestItemAbility>(Asc->FindAbilitySpecFromHandle(Handle)->GetPrimaryInstance());
-		}
-	};
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemStateValuesTest, "TypicalShooter.Inventory.Core.ItemRemembersNumbers", ItemBuildFixture::Flags)
@@ -89,7 +63,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemAbilityBuildTest, "TypicalShooter.ItemBuil
 bool FItemAbilityBuildTest::RunTest(const FString& Parameters)
 {
 	using namespace ItemAbilityTest;
-	FAbilityFixture F;
+	FAbilityFixture F(MakeGun());
 	UInventoryItem* Gun = F.BaseOf(F.WeaponSlot);
 	const UTestItemAbility* Ability = F.Give(Gun);
 	UInventoryItem* Battery = F.Put(MakeBattery(), 1, 0);
@@ -115,7 +89,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemAbilityInventoryTest, "TypicalShooter.Item
 bool FItemAbilityInventoryTest::RunTest(const FString& Parameters)
 {
 	using namespace ItemAbilityTest;
-	FAbilityFixture F;
+	FAbilityFixture F(MakeGun());
 	UInventoryItem* Gun = F.BaseOf(F.WeaponSlot);
 	const UTestItemAbility* Ability = F.Give(Gun);
 	UInventoryItem* Near = F.Put(MakeBattery(), 0, 1);
@@ -135,7 +109,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemAbilityCommandsTest, "TypicalShooter.ItemB
 bool FItemAbilityCommandsTest::RunTest(const FString& Parameters)
 {
 	using namespace ItemAbilityTest;
-	FAbilityFixture F;
+	FAbilityFixture F(MakeGun());
 	UTestItemAbility* Ability = F.Give(F.BaseOf(F.WeaponSlot));
 	UInventoryItem* Battery = F.Put(MakeBattery(), 1, 0);
 
@@ -160,7 +134,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemAbilityEventsTest, "TypicalShooter.ItemBui
 bool FItemAbilityEventsTest::RunTest(const FString& Parameters)
 {
 	using namespace ItemAbilityTest;
-	FAbilityFixture F;
+	FAbilityFixture F(MakeGun());
 	UInventoryItem* Gun = F.Put(MakeGun(), 0, 0);
 	UTestItemAbility* Ability = F.Give(Gun);
 	F.Put(MakeBattery(), 1, 0);

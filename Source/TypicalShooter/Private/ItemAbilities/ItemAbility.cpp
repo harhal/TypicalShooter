@@ -7,6 +7,14 @@
 #include "ItemBuild/ItemBuildFragment.h"
 #include "Weapons/WeaponHeatComponent.h"
 
+namespace ItemAbilityLocal
+{
+	UWeaponHeatComponent* FindHeat(const AActor* Avatar)
+	{
+		return Avatar ? Avatar->FindComponentByClass<UWeaponHeatComponent>() : nullptr;
+	}
+}
+
 UItemAbility::UItemAbility()
 {
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
@@ -60,16 +68,22 @@ int32 UItemAbility::GetItemSlot() const
 	}) : INDEX_NONE;
 }
 
-float UItemAbility::GetItemProperty(const FGameplayTag Property) const
+const FItemBuildValues* UItemAbility::GetBuildValues() const
 {
 	const FItemSlotBuild* Build = GetBuild();
-	return Build ? Build->GetValues()->Get(Property) : 0.f;
+	return Build ? Build->GetValues() : nullptr;
+}
+
+float UItemAbility::GetItemProperty(const FGameplayTag Property) const
+{
+	const FItemBuildValues* Values = GetBuildValues();
+	return Values ? Values->Get(Property) : 0.f;
 }
 
 bool UItemAbility::HasItemTrait(const FGameplayTag Trait) const
 {
-	const FItemSlotBuild* Build = GetBuild();
-	return Build && Build->GetValues()->HasTrait(Trait);
+	const FItemBuildValues* Values = GetBuildValues();
+	return Values && Values->HasTrait(Trait);
 }
 
 TArray<UInventoryItem*> UItemAbility::GetUpgrades(const FGameplayTag Role) const
@@ -146,9 +160,14 @@ bool UItemAbility::SetItemState(const FGameplayTag Key, const float Value)
 
 bool UItemAbility::AddHeat(const float Amount)
 {
-	const AActor* Avatar = GetAvatarActorFromActorInfo();
-	UWeaponHeatComponent* Heat = Avatar ? Avatar->FindComponentByClass<UWeaponHeatComponent>() : nullptr;
+	UWeaponHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());
 	return Heat && Heat->AddHeat(GetItemSlot(), Amount);
+}
+
+bool UItemAbility::IsJammed() const
+{
+	const UWeaponHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());
+	return Heat && Heat->IsJammed(GetItemSlot());
 }
 
 bool UItemAbility::ConsumeItem(UInventoryItem* Consumed)

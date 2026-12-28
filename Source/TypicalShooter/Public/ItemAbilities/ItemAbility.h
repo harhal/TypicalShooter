@@ -10,6 +10,7 @@ class UInventoryComponent;
 class UInventoryItem;
 class UItemBuildComponent;
 struct FItemBuildUse;
+struct FItemBuildValues;
 struct FItemSlotBuild;
 
 UCLASS(Abstract, Blueprintable)
@@ -67,6 +68,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Item")
 	bool AddHeat(float Amount);
 
+	/** The item's slot reached its heat limit and is not cold yet. */
+	UFUNCTION(BlueprintPure, Category = "Item")
+	bool IsJammed() const;
+
 	/** Server. Destroys an item of the inventory, this one or another. False for a built-in item: it lies in no cell. */
 	UFUNCTION(BlueprintCallable, Category = "Item|Inventory")
 	bool ConsumeItem(UInventoryItem* Consumed);
@@ -75,6 +80,9 @@ public:
 	virtual void OnRemoveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec) override;
 
 protected:
+	/** Final numbers and traits of the item, valid until the inventory changes; null outside a slot. */
+	const FItemBuildValues* GetBuildValues() const;
+
 	/** Server: the inventory changed and the item still works in its slot; its numbers may be new. */
 	UFUNCTION(BlueprintNativeEvent, Category = "Item")
 	void OnBuildChanged();
