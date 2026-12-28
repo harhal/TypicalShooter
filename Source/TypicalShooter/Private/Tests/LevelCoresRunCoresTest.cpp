@@ -1,6 +1,6 @@
 // The room cores of the run (LevelGenerationRules B1, CoreEditor; edited by hand): every core a style of DA_Run_Default
 // takes passes the validation of a tile (footprint, space, points, slots) and has reward points; puzzle trigger slots stand
-// exactly on cores that arenas take.
+// exactly on cores that arenas with puzzles take; a boss arena has none (BossArena R6), so its cores are free to have them or not.
 
 #include "Misc/AutomationTest.h"
 
@@ -17,10 +17,17 @@
 
 namespace LevelCoresRunCoresTest
 {
-	/** Cores of the run's styles → whether an arena takes them. */
-	TMap<const ALevelCoreTileActor*, bool> GatherCores(const URunDefinition& Run)
+	/** Who takes a core. */
+	struct FTakers
 	{
-		TMap<const ALevelCoreTileActor*, bool> Cores;
+		bool bPuzzleArena = false;
+		bool bBossArena = false;
+	};
+
+	/** Cores of the run's styles and who takes them. */
+	TMap<const ALevelCoreTileActor*, FTakers> GatherCores(const URunDefinition& Run)
+	{
+		TMap<const ALevelCoreTileActor*, FTakers> Cores;
 		for (const ULevelBiome* Biome : RunContentTest::GetBiomes(Run))
 		{
 			for (const ULevelRoomStyle* Style : RunContentTest::GetStyles(*Biome))
@@ -30,7 +37,10 @@ namespace LevelCoresRunCoresTest
 				{
 					if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Entry.LoadTile()))
 					{
-						Cores.FindOrAdd(Core) |= Style->IsA<ULevelArenaStyle>();
+						FTakers& Takers = Cores.FindOrAdd(Core);
+						const bool bBoss = Style->IsA<ULevelBossArenaStyle>();
+						Takers.bBossArena |= bBoss;
+						Takers.bPuzzleArena |= !bBoss && Style->IsA<ULevelArenaStyle>();
 					}
 				}
 			}
@@ -50,9 +60,9 @@ bool FLevelCoresRunCoresTest::RunTest(const FString& Parameters)
 	}
 	ShootingTest::FWorldFixture Fixture;
 	const FLevelRoomGeometry Geometry = FLevelRoomGeometry::FromSettings();
-	const TMap<const ALevelCoreTileActor*, bool> Cores = LevelCoresRunCoresTest::GatherCores(*Run);
+	const TMap<const ALevelCoreTileActor*, LevelCoresRunCoresTest::FTakers> Cores = LevelCoresRunCoresTest::GatherCores(*Run);
 	TestFalse(TEXT("The run's styles take cores"), Cores.IsEmpty());
-	for (const TPair<const ALevelCoreTileActor*, bool>& Pair : Cores)
+	for (const TPair<const ALevelCoreTileActor*, LevelCoresRunCoresTest::FTakers>& Pair : Cores)
 	{
 		const ALevelCoreTileActor& Core = *Pair.Key;
 		const UClass* Class = Core.GetClass();
@@ -62,7 +72,10 @@ bool FLevelCoresRunCoresTest::RunTest(const FString& Parameters)
 			AddError(FString::Printf(TEXT("%s: %s"), *What, *Issue.Message));
 		}
 		TestTrue(What + TEXT(": reward points"), !LevelTilePoints::Collect(Class).Rewards.IsEmpty());
-		TestEqual(What + TEXT(": trigger slots exactly on arena cores"), !LevelSlots::Collect(Class).IsEmpty(), Pair.Value);
+		if (Pair.Value.bPuzzleArena || !Pair.Value.bBossArena)
+		{
+			TestEqual(What + TEXT(": trigger slots exactly on the cores of arenas with puzzles"), !LevelSlots::Collect(Class).IsEmpty(), Pair.Value.bPuzzleArena);
+		}
 	}
 	return true;
 }

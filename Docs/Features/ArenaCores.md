@@ -75,8 +75,8 @@
 ## Настройка контента
 - Ядро — блюпринт от `ALevelCoreTileActor`: клетки формы в `Cells` (окно ядра, вкладка «Cells»), колонна — клетка `Cover` с неподвижным мешем, остальной
   пол — `Free`. Добавить арене: роль `Core` в наборе тайлов её стиля. Высота стиля — `One Layer` или `Tall`.
-- Общие серые ядра — `Levels/Prefabs/Common/Common/Common/BP_GreyRoom_Core_*`: `Yard` (16 клеток, 3 колонны; весь первый ярус до своих ядер, Foundry, PR),
-  `Hall` (19, 2 колонны и стол; Open Space, Shopping Mall, Analytics, Containment Labs), `Temple` (19, 3 колонны и алтарь; Night Club, Church).
+- Общие серые ядра — `Levels/Prefabs/Common/Common/Common/BP_GreyRoom_Core_*`: `Yard` (16 клеток, 3 колонны; Foundry, PR),
+  `Hall` (19, 2 колонны и стол; Open Space, Shopping Mall, Analytics, Containment Labs), `Temple` (19, 3 колонны и алтарь; Night Club, Church). У первого яруса свои ядра ([BossCentaur](BossCentaur.md)).
 
 ## Тесты
 - `TypicalShooter.ArenaCores.BossArena.FarthestFromTheEntrance` — дальше места нет, форма и колонны ядра на месте; `.WholeLevel` — уровень строится до
