@@ -216,6 +216,10 @@ void ATypicalShooterCharacter::OpenInventorySlots()
 		return;
 	}
 	InventoryComponent->SetSlots(Layout, Layout->GetStartingAreas());
+	if (WeaponCoolingAbility)
+	{
+		Gas->GiveAbility(FGameplayAbilitySpec(WeaponCoolingAbility, 1, static_cast<int32>(EAttackInputID::Cooling), this));
+	}
 }
 
 void ATypicalShooterCharacter::MoveInput(const FInputActionValue& Value)

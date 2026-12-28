@@ -15,11 +15,17 @@
 #include "InventoryItem.h"
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildComponent.h"
+#include "ItemBuild/ItemBuildTags.h"
+#include "Animation/AnimInstance.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/Character.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/InputTestKeys.h"
 #include "Tests/PIETestWorld.h"
 #include "Tests/TestMaps.h"
+#include "Misc/App.h"
+#include "UnrealClient.h"
 #include "Weapons/ActiveWeaponComponent.h"
 #include "Weapons/WeaponHeatComponent.h"
 
@@ -55,6 +61,21 @@ namespace WeaponsFlowTest
 			Centre = Weapons->GetActiveSlot();
 			Right = Weapons->GetWeaponSlots().Last();
 			return true;
+		}
+
+		bool IsBodyPlayingMontage() const
+		{
+			const ACharacter* Player = Cast<ACharacter>(Heat.IsValid() ? Heat->GetOwner() : nullptr);
+			const UAnimInstance* Anim = Player ? Player->GetMesh()->GetAnimInstance() : nullptr;
+			return Anim && Anim->IsAnyMontagePlaying();
+		}
+
+		float GetLeftHandGrip() const
+		{
+			const ACharacter* Player = Cast<ACharacter>(Heat.IsValid() ? Heat->GetOwner() : nullptr);
+			const UAnimInstance* Anim = Player ? Player->GetMesh()->GetAnimInstance() : nullptr;
+			const FFloatProperty* Alpha = Anim ? FindFProperty<FFloatProperty>(Anim->GetClass(), TEXT("LeftHandGripAlpha")) : nullptr;
+			return Alpha ? Alpha->GetPropertyValue_InContainer(Anim) : -1.f;
 		}
 
 		void SendKey(const FKey& Key, const EInputEvent Event) const
@@ -145,6 +166,33 @@ bool FWeaponsFlowTest::RunTest(const FString& Parameters)
 		State->Inventory->DestroyItem(State->Gun.Get());
 		TestEqual(TEXT("Without it the built-in weapon is in hand"), State->Weapons->GetActiveSlot(), State->Centre);
 	}, 0.1f);
+
+	// 4. The held cooling key cools the weapon in hand and plays its animation; let go, it ends.
+	Step([this, State]()
+	{
+		State->Heat->AddHeat(State->Centre, State->Builds->GetSlotBuild(State->Centre)->GetValues()->Get(ItemBuildTags::Item_Property_MaxHeat));
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Reload")), IE_Pressed);
+	}, 0.1f);
+	Step([this, State]()
+	{
+		TestEqual(TEXT("R cools the weapon in hand"), State->Heat->GetActivelyCooledSlot(), State->Centre);
+		TestTrue(TEXT("... the body shows it"), State->IsBodyPlayingMontage());
+		TestEqual(TEXT("... with the left hand off the weapon"), State->GetLeftHandGrip(), 0.f, 0.01f);
+		if (FApp::CanEverRender())
+		{
+			FScreenshotRequest::RequestScreenshot(TEXT("WeaponsFlow_Cooling"), true, false);
+		}
+	}, 0.6f);
+	Step([State]()
+	{
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Reload")), IE_Released);
+	}, 0.1f);
+	Step([this, State]()
+	{
+		TestEqual(TEXT("Let go, it ends"), State->Heat->GetActivelyCooledSlot(), static_cast<int32>(INDEX_NONE));
+		TestFalse(TEXT("... with its animation"), State->IsBodyPlayingMontage());
+		TestEqual(TEXT("... and the hand is back"), State->GetLeftHandGrip(), 1.f, 0.01f);
+	}, 0.5f);
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	EnemyWavesTestGuard::RestoreEnemyWaves();

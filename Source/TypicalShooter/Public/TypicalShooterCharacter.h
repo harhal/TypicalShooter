@@ -180,6 +180,11 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")
 	TSubclassOf<UGameplayAbility> SprintAbility;
 
+	/** Active cooling of the weapon in hand (item upgrades R20), granted on the server with the inventory's slots, bound to
+	 *  EAttackInputID::Cooling (R / B). */
+	UPROPERTY(EditDefaultsOnly, Category ="Weapons")
+	TSubclassOf<UGameplayAbility> WeaponCoolingAbility;
+
 	/** Grants the abilities of the grenade and shield receivers working in the power grid's slots. */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UReceiverAbilitiesComponent> ReceiverAbilities;

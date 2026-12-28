@@ -176,6 +176,12 @@ bool UItemAbility::IsJammed() const
 	return Heat && Heat->IsJammed(GetItemSlot());
 }
 
+bool UItemAbility::IsActivelyCooled() const
+{
+	const UWeaponHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());
+	return Heat && Heat->GetActivelyCooledSlot() != INDEX_NONE && Heat->GetActivelyCooledSlot() == GetItemSlot();
+}
+
 bool UItemAbility::ConsumeItem(UInventoryItem* Consumed)
 {
 	UInventoryComponent* Inventory = GetInventory();

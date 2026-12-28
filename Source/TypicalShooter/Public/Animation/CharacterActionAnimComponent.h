@@ -34,6 +34,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Animation")
 	void PlayLocalAction(FGameplayTag Action);
 
+	/** Server: loops Action on every machine until another one or none (an invalid tag) is set. Looped is the last section
+	 *  of its montage. */
+	void SetHeldAction(FGameplayTag Action);
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 	/** Fires on each machine where an action is played, before its montages start. */
 	FCharacterActionPlayed& GetActionPlayedDelegate() { return ActionPlayed; }
 
@@ -52,7 +58,17 @@ private:
 	 *  hands, GameLoop R2). */
 	void AttachHeldWeapon();
 	void PlayActionHere(FGameplayTag Action);
-	void PlayOnMesh(USkeletalMeshComponent& Mesh, FGameplayTag Action, ECharacterView View) const;
+	/** The body and the first person meshes. */
+	void ForEachMesh(TFunctionRef<void(USkeletalMeshComponent&, ECharacterView)> Do) const;
+	UAnimMontage* PlayOnMesh(USkeletalMeshComponent& Mesh, FGameplayTag Action, ECharacterView View) const;
+
+	/** Stops the montages of Previous and starts the ones of HeldAction. */
+	UFUNCTION()
+	void OnRep_HeldAction(FGameplayTag Previous);
+
+	UPROPERTY(ReplicatedUsing = OnRep_HeldAction)
+	FGameplayTag HeldAction;
+
 	bool IsLocallyControlledOwner() const;
 
 	FCharacterActionPlayed ActionPlayed;

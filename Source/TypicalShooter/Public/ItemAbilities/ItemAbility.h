@@ -72,6 +72,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item")
 	bool IsJammed() const;
 
+	/** The character cools the item's slot actively now (R20): its weapon does not fire. */
+	UFUNCTION(BlueprintPure, Category = "Item")
+	bool IsActivelyCooled() const;
+
 	/** Server. Destroys an item of the inventory, this one or another. False for a built-in item: it lies in no cell. */
 	UFUNCTION(BlueprintCallable, Category = "Item|Inventory")
 	bool ConsumeItem(UInventoryItem* Consumed);

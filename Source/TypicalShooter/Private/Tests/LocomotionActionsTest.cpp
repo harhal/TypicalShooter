@@ -6,6 +6,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Animation/CharacterActionAnimComponent.h"
 #include "Animation/CharacterActionTags.h"
@@ -13,7 +14,9 @@
 #include "Enemies/EnemyCharacter.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Tests/LocomotionTestFixture.h"
+#include "Tests/StartingItemsTestContent.h"
 #include "TypicalShooterCharacter.h"
 #include "Tests/TestEnemies.h"
 #include "Tests/TestShooting.h"
@@ -59,6 +62,32 @@ bool FLocomotionPlayActionTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Both actions played once each"), Played->Num(), 2);
 	TestTrue(TEXT("Server action"), Played->Contains(CharacterActionTags::Action_Interact));
 	TestTrue(TEXT("Locally started action"), Played->Contains(CharacterActionTags::Action_Fire));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLocomotionHeldActionTest, "TypicalShooter.Locomotion.Actions.HeldActionLoops", ShootingTest::Flags)
+bool FLocomotionHeldActionTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	UAnimMontage* Montage = LoadObject<UAnimMontage>(nullptr, TEXT("/Game/Characters/Animations/Common/Common/Common/AM_Rifle_Fire.AM_Rifle_Fire"));
+	ATypicalShooterCharacter* Player = F.World->SpawnActor<ATypicalShooterCharacter>(LoadClass<ATypicalShooterCharacter>(nullptr, StartingItemsTest::CharacterPath));
+	UAnimInstance* Anim = Player ? Player->GetMesh()->GetAnimInstance() : nullptr;
+	if (!TestNotNull(TEXT("A montage"), Montage) || !TestNotNull(TEXT("A player with an animated body"), Anim))
+	{
+		return false;
+	}
+	UCharacterActionAnimComponent* Actions = Player->FindComponentByClass<UCharacterActionAnimComponent>();
+	Actions->AnimSet = NewObject<UCharacterAnimSet>(Actions);
+	Actions->AnimSet->ThirdPersonActions.Add(CharacterActionTags::Action_CoolWeapon, Montage);
+	Actions->SetHeldAction(CharacterActionTags::Action_CoolWeapon);
+	const FName Last = Montage->GetSectionName(Montage->GetNumSections() - 1);
+	const FAnimMontageInstance* Playing = Anim->GetActiveInstanceForMontage(Montage);
+	if (TestNotNull(TEXT("The held action plays"), Playing))
+	{
+		TestEqual(TEXT("... and its last section goes on for ever"), Playing->GetNextSection(), Last);
+	}
+	Actions->SetHeldAction(FGameplayTag());
+	TestFalse(TEXT("Let go, it stops"), Anim->Montage_IsActive(Montage));
 	return true;
 }
 

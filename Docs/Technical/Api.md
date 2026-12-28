@@ -34,6 +34,7 @@
 - `UItemBuildComponent` — готовые сборки слотов: `GetSlotBuild(Slot)` → `GetBase()`, `GetValues()`; индекс слота — как в раскладке.
   Указатели на сборку не хранить: после `GetBuildsChangedDelegate()` они недействительны.
 - `Weapons/WeaponHeatComponent.h` — нагрев по слотам: `AddHeat(Slot, Amount)` на сервере, `GetHeat` / `IsJammed` на любой машине.
+  `SetActiveCooling(Slot, Rate)` / `StopActiveCooling()` — сервер, охлаждается один слот.
   `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
 - `Shooting/ShotVolley.h` — `ShotVolley::Fire(стрелок, FShotVolley)`: один выстрел любого оружия (сервер). `FBurstSchedule` — когда
   пора стрелять, без мира и таймеров.

@@ -5,6 +5,7 @@
 #include "ItemAbilities/ItemAbility.h"
 #include "ItemAbilities/ItemAttackAbility.h"
 #include "NativeGameplayTags.h"
+#include "Weapons/WeaponCoolingAbility.h"
 #include "TestItemAbility.generated.h"
 
 namespace TestItemTags
@@ -36,4 +37,13 @@ class TYPICALSHOOTER_API UTestItemAttackAbility : public UItemAttackAbility
 
 public:
 	UTestItemAttackAbility();
+};
+
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API UTestWeaponCoolingAbility : public UWeaponCoolingAbility
+{
+	GENERATED_BODY()
+
+public:
+	UTestWeaponCoolingAbility() { ActiveCooling = 40.f; }
 };

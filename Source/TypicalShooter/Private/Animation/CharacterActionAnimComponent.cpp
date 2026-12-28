@@ -6,6 +6,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/Character.h"
 #include "GameLoop/GameLoopRules.h"
+#include "Net/UnrealNetwork.h"
 
 UCharacterActionAnimComponent::UCharacterActionAnimComponent()
 {
@@ -87,29 +88,73 @@ void UCharacterActionAnimComponent::MulticastPlayAction_Implementation(const FGa
 void UCharacterActionAnimComponent::PlayActionHere(const FGameplayTag Action)
 {
 	ActionPlayed.Broadcast(Action);
+	ForEachMesh([this, Action](USkeletalMeshComponent& Mesh, const ECharacterView View) { PlayOnMesh(Mesh, Action, View); });
+}
+
+void UCharacterActionAnimComponent::SetHeldAction(const FGameplayTag Action)
+{
+	if (GetOwner()->HasAuthority() && HeldAction != Action)
+	{
+		const FGameplayTag Previous = HeldAction;
+		HeldAction = Action;
+		OnRep_HeldAction(Previous);
+	}
+}
+
+void UCharacterActionAnimComponent::OnRep_HeldAction(const FGameplayTag Previous)
+{
+	ForEachMesh([this, Previous](USkeletalMeshComponent& Mesh, const ECharacterView View)
+	{
+		UAnimInstance* AnimInstance = Mesh.GetAnimInstance();
+		if (const UAnimMontage* Old = AnimSet ? AnimSet->FindMontage(Previous, View) : nullptr; Old && AnimInstance)
+		{
+			AnimInstance->Montage_Stop(Old->BlendOut.GetBlendTime(), Old);
+		}
+		if (const UAnimMontage* Montage = PlayOnMesh(Mesh, HeldAction, View))
+		{
+			const FName Last = Montage->GetSectionName(Montage->GetNumSections() - 1);
+			AnimInstance->Montage_SetNextSection(Last, Last, Montage);
+		}
+	});
+	if (HeldAction.IsValid())
+	{
+		ActionPlayed.Broadcast(HeldAction);
+	}
+}
+
+void UCharacterActionAnimComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ThisClass, HeldAction);
+}
+
+void UCharacterActionAnimComponent::ForEachMesh(const TFunctionRef<void(USkeletalMeshComponent&, ECharacterView)> Do) const
+{
 	TInlineComponentArray<USkeletalMeshComponent*> Meshes(GetOwner());
 	const ACharacter* Character = Cast<ACharacter>(GetOwner());
 	for (USkeletalMeshComponent* Mesh : Meshes)
 	{
 		if (Mesh->FirstPersonPrimitiveType == EFirstPersonPrimitiveType::FirstPerson)
 		{
-			PlayOnMesh(*Mesh, Action, ECharacterView::FirstPerson);
+			Do(*Mesh, ECharacterView::FirstPerson);
 		}
 		else if (Character && Mesh == Character->GetMesh())
 		{
-			PlayOnMesh(*Mesh, Action, ECharacterView::ThirdPerson);
+			Do(*Mesh, ECharacterView::ThirdPerson);
 		}
 	}
 }
 
-void UCharacterActionAnimComponent::PlayOnMesh(USkeletalMeshComponent& Mesh, const FGameplayTag Action, const ECharacterView View) const
+UAnimMontage* UCharacterActionAnimComponent::PlayOnMesh(USkeletalMeshComponent& Mesh, const FGameplayTag Action, const ECharacterView View) const
 {
 	UAnimMontage* Montage = AnimSet ? AnimSet->FindMontage(Action, View) : nullptr;
 	UAnimInstance* AnimInstance = Mesh.GetAnimInstance();
-	if (Montage && AnimInstance)
+	if (!Montage || !AnimInstance)
 	{
-		AnimInstance->Montage_Play(Montage);
+		return nullptr;
 	}
+	AnimInstance->Montage_Play(Montage);
+	return Montage;
 }
 
 bool UCharacterActionAnimComponent::IsLocallyControlledOwner() const

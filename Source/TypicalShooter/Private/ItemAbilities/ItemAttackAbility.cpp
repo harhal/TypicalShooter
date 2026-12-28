@@ -20,7 +20,7 @@ UItemAttackAbility::UItemAttackAbility()
 
 bool UItemAttackAbility::CanFire() const
 {
-	return GetBuildValues() && !IsJammed();
+	return GetBuildValues() && !IsJammed() && !IsActivelyCooled();
 }
 
 bool UItemAttackAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -73,7 +73,7 @@ void UItemAttackAbility::FireNextShot()
 	{
 		if (!CanFire())
 		{
-			return false; // jammed, or the item was taken out of its slot
+			return false; // jammed or being cooled, or the item was taken out of its slot
 		}
 		FireShot();
 		return IsActive();

@@ -127,15 +127,15 @@ namespace ShootingHeldFireTest
 			return Controller && WeaponSlotOf(Controller->GetPawn()) != INDEX_NONE && WeaponSlotOf(ServerPawn.Get()) != INDEX_NONE;
 		}
 
-		/** Holds the client's attack input for this frame, the way a held button reaches the bound actions. */
-		void HoldFire() const
+		/** Holds the client's input of Action for this frame, the way a held button reaches the bound actions. */
+		void Hold(const EGameInputAction Action) const
 		{
 			const APlayerController* Controller = ClientWorld.IsValid() ? ClientWorld->GetFirstPlayerController() : nullptr;
 			const ULocalPlayer* Player = Controller ? Controller->GetLocalPlayer() : nullptr;
 			if (UEnhancedInputLocalPlayerSubsystem* Input =
 				Player ? ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player) : nullptr)
 			{
-				Input->InjectInputForAction(GameInput::LoadAction(EGameInputAction::PrimaryAttack), FInputActionValue(true), {}, {});
+				Input->InjectInputForAction(GameInput::LoadAction(Action), FInputActionValue(true), {}, {});
 			}
 		}
 	};
@@ -231,9 +231,30 @@ bool FShootingClientHeldFireTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.5f)); // the jam reaches the client first
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Held]()
 	{
-		State->HoldFire();
+		State->Hold(EGameInputAction::PrimaryAttack);
 		return Held->Tick(*this, State->ServerPawn.Get(), State->Projectiles);
 	}));
+
+	// The client's cooling key cools on the server while it is held (R20).
+	const TSharedRef<double> CoolingStarted = MakeShared<double>(0.0);
+	const auto CooledSlot = [State] { return State->ServerPawn->FindComponentByClass<UWeaponHeatComponent>()->GetActivelyCooledSlot(); };
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State]() { Jam(State->ServerPawn.Get()); }, 0.5f));
+	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, CoolingStarted, CooledSlot]()
+	{
+		State->Hold(EGameInputAction::Reload);
+		*CoolingStarted = *CoolingStarted == 0.0 ? FPlatformTime::Seconds() : *CoolingStarted;
+		if (FPlatformTime::Seconds() - *CoolingStarted < 0.5)
+		{
+			return false;
+		}
+		TestEqual(TEXT("The client's held key cools its weapon on the server"), CooledSlot(), WeaponSlotOf(State->ServerPawn.Get()));
+		return true;
+	}));
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, CooledSlot]()
+	{
+		TestEqual(TEXT("... and let go, no more"), CooledSlot(), static_cast<int32>(INDEX_NONE));
+	}, 0.5f));
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	EnemyWavesTestGuard::RestoreEnemyWaves();

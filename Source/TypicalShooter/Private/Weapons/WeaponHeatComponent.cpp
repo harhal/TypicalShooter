@@ -55,13 +55,7 @@ void UWeaponHeatComponent::HandleBuildsChanged(UItemBuildComponent* ChangedBuild
 	for (int32 Slot = 0; Slot < Heats.Num(); ++Slot)
 	{
 		FWeaponHeat& Heat = Heats[Slot];
-		const FItemBuildValues* Values = ChangedBuilds->GetSlotBuild(Slot)->GetValues();
-		const float Cooling = Values ? Values->Get(ItemBuildTags::Item_Property_Cooling) : 0.f;
-		if (Heat.GetCooling() != Cooling)
-		{
-			Heat.SetCooling(Now, Cooling);
-			bChanged = true;
-		}
+		bChanged |= UpdateCooling(Slot, Now);
 		const float Limit = GetLimit(Slot);
 		if (Limit > 0.f && Heat.GetHeat(Now) > Limit)
 		{
@@ -73,6 +67,43 @@ void UWeaponHeatComponent::HandleBuildsChanged(UItemBuildComponent* ChangedBuild
 	{
 		ChangedDelegate.Broadcast();
 	}
+}
+
+bool UWeaponHeatComponent::UpdateCooling(const int32 Slot, const double Now)
+{
+	const FItemSlotBuild* Build = Builds.IsValid() ? Builds->GetSlotBuild(Slot) : nullptr;
+	const FItemBuildValues* Values = Build ? Build->GetValues() : nullptr;
+	// Without a weapon the heat stays (R21).
+	const float Active = Slot == ActivelyCooledSlot ? ActiveCooling : 0.f;
+	const float Cooling = Values ? Values->Get(ItemBuildTags::Item_Property_Cooling) + Active : 0.f;
+	if (!Heats.IsValidIndex(Slot) || Heats[Slot].GetCooling() == Cooling)
+	{
+		return false;
+	}
+	Heats[Slot].SetCooling(Now, Cooling);
+	return true;
+}
+
+void UWeaponHeatComponent::SetActiveCooling(const int32 Slot, const float Rate)
+{
+	const AActor* Owner = GetOwner();
+	if (!Owner || !Owner->HasAuthority() || (ActivelyCooledSlot == Slot && ActiveCooling == Rate))
+	{
+		return;
+	}
+	const int32 Previous = ActivelyCooledSlot;
+	ActivelyCooledSlot = Slot;
+	ActiveCooling = Rate;
+	const double Now = GetServerTime();
+	UpdateCooling(Previous, Now);
+	UpdateCooling(Slot, Now);
+	ChangedDelegate.Broadcast();
+}
+
+TOptional<float> UWeaponHeatComponent::GetTimeToCold(const int32 Slot) const
+{
+	const float Cooling = Heats.IsValidIndex(Slot) ? Heats[Slot].GetCooling() : 0.f;
+	return Cooling > 0.f ? GetHeat(Slot) / Cooling : TOptional<float>();
 }
 
 bool UWeaponHeatComponent::AddHeat(const int32 Slot, const float Amount)
@@ -116,4 +147,5 @@ void UWeaponHeatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ThisClass, Heats);
+	DOREPLIFETIME(ThisClass, ActivelyCooledSlot);
 }

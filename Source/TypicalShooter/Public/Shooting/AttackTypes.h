@@ -63,6 +63,8 @@ enum class EAttackInputID : uint8
 	Shield,
 	/** Sprint (locomotion R2): Left Shift held / L3 toggles. */
 	Sprint,
+	/** Active cooling of the weapon in hand (item upgrades R20): R / B held. */
+	Cooling,
 };
 
 /** All parameters of one attack slot, resolved and clamped (R3) — what the attack ability works with. */

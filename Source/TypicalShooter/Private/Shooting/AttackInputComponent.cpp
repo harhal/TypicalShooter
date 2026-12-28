@@ -30,6 +30,7 @@ void UAttackInputComponent::BindInput(UEnhancedInputComponent& Input)
 	Bind(GrenadeAction, EAttackInputID::Grenade);
 	Bind(ShieldAction, EAttackInputID::Shield);
 	Bind(SprintAction, EAttackInputID::Sprint);
+	Bind(ReloadAction, EAttackInputID::Cooling);
 	Input.BindAction(PrimaryAction, ETriggerEvent::Triggered, this, &UAttackInputComponent::HandlePrimaryHeld);
 	Input.BindAction(SprintToggleAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleSprintToggle);
 	Input.BindAction(ReloadAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleReload);
