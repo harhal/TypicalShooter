@@ -7,6 +7,8 @@
 - **Изменения только на сервере:** `AddItem`, `RemoveItem`, `MoveItem`, `TransferItem`, `RotateItem`, `DestroyItem`.
 - Занятая клетка при `TransferItem` меняет предметы местами. Между инвентарями предмет создаётся заново: старый
   указатель на `UInventoryItem` после переноса не использовать.
+- Слоты и области (инвентарь персонажа): `SetSlots`, `OpenArea` — на сервере; `GetSlotLayout()` — `nullptr` у контейнеров.
+  Можно ли положить предмет в клетку, спрашивать у `IsLocationInBounds`, а не сравнивать с радиусом.
 - UI и клиент просят через `RequestTransferItem`: дальше RPC контроллера, сервер проверяет доступ.
 - Реакция на изменения — `GetLayoutChangedDelegate()`: одно событие на операцию. Несколько правок подряд обернуть в
   `FScopedLayoutBatch`. Заряд и другое состояние предмета — `GetItemStateChangedDelegate()`.

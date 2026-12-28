@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "HhGridFunctions.h"
 #include "InventoryItem.h"
+#include "ItemBuild/InventorySlotLayout.h"
 #include "Net/UnrealNetwork.h"
 #include "TypicalShooterPlayerController.h"
 
@@ -93,6 +94,8 @@ void UInventoryComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 
 	DOREPLIFETIME(ThisClass, InventoryArray);
 	DOREPLIFETIME(ThisClass, GridRadius);
+	DOREPLIFETIME(ThisClass, SlotLayout);
+	DOREPLIFETIME(ThisClass, OpenAreas);
 }
 
 TArray<TPair<UInventoryItem*, FHhAxialCoord>> UInventoryComponent::GetPlacedItems() const
@@ -191,23 +194,60 @@ void UInventoryComponent::SetMaxGridRadius(const int32 InMaxGridRadius)
 	GridRadiusChangedDelegate.Broadcast();
 }
 
+void UInventoryComponent::SetSlots(const UInventorySlotLayout* InLayout, const TArray<int32>& InOpenAreas)
+{
+	SlotLayout = InLayout;
+	OpenAreas = InOpenAreas;
+	GridRadiusChangedDelegate.Broadcast();
+}
+
+bool UInventoryComponent::OpenArea(const int32 Area)
+{
+	const AActor* Owner = GetOwner();
+	if (!Owner || !Owner->HasAuthority() || !SlotLayout || !SlotLayout->Slots.IsValidIndex(Area) || IsAreaOpen(Area))
+	{
+		return false;
+	}
+	OpenAreas.Add(Area);
+	GridRadiusChangedDelegate.Broadcast();
+	return true;
+}
+
+int32 UInventoryComponent::GetGridRadius() const
+{
+	return SlotLayout ? SlotLayout->Radius : GridRadius;
+}
+
 bool UInventoryComponent::IsLocationInBounds(const FHhAxialCoord& Location) const
 {
+	if (SlotLayout)
+	{
+		return IsAreaOpen(SlotLayout->GetArea(Location));
+	}
 	return UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0)) <= GridRadius;
 }
 
 TOptional<FHhAxialCoord> UInventoryComponent::FindFreeLocation() const
 {
-	const int32 NumCells = UHhGridFunctions::GetHexSpiralLength(GridRadius);
+	const int32 NumCells = UHhGridFunctions::GetHexSpiralLength(GetGridRadius());
+	TOptional<FHhAxialCoord> FreeSlot;
 	for (int32 N = 0; N < NumCells; ++N)
 	{
 		const FHhAxialCoord Location = UHhGridFunctions::MakeHexAxialCoordFromSpiral(N);
-		if (!InventoryArray.IsLocationOccupied(Location))
+		if (InventoryArray.IsLocationOccupied(Location) || !IsLocationInBounds(Location))
+		{
+			continue;
+		}
+		if (!SlotLayout || !SlotLayout->FindSlot(Location))
 		{
 			return Location;
 		}
+		if (!FreeSlot.IsSet())
+		{
+			FreeSlot = Location;
+		}
 	}
-	return {};
+	return FreeSlot;
 }
 
 UInventoryComponent* UInventoryComponent::FindInventory(UObject* ModelObject)
