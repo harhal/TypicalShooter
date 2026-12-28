@@ -20,6 +20,22 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Centaur")
 	FVector BucketLoweredOffset = FVector::ZeroVector;
 
+	/** How long a broken ram stuns it. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Centaur", meta = (ClampMin = "0", Units = "s"))
+	float StunTime = 0.f;
+
+	/**
+	 * Server: stuns it for StunTime (R17): what it was doing breaks off, the bucket falls to the floor, it neither walks nor
+	 * turns; then it takes the bucket up again. Stunned is IsStaggered. False for the dead and while it is stunned: a stun is
+	 * not made longer.
+	 */
+	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Centaur")
+	bool Stun();
+
+	/** Every machine: a stun began or ended. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
+	void OnStunChanged(bool bStunned);
+
 	/** The bucket in its hands: a shield, raised it covers the body and hides the tanks from the front (R5, R5a). */
 	UFUNCTION(BlueprintPure, Category = "Centaur")
 	class UEnemyBodyPartComponent* GetBucket() const { return Bucket; }
@@ -38,7 +54,7 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 #if WITH_EDITOR
-	/** Damage does not stagger it, it does not retreat or hide, its bucket goes down. */
+	/** Damage does not stagger it, it does not retreat or hide, its bucket goes down, a stun lasts. */
 	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
 #endif
 
@@ -50,6 +66,7 @@ private:
 	void OnRep_BucketRaised();
 
 	void PlaceBucket() const;
+	void HandleStaggered(const FGameplayTag Tag, int32 Count);
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Centaur", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UEnemyBodyPartComponent> Bucket;

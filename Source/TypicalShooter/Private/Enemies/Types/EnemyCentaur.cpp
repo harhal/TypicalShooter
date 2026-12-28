@@ -1,8 +1,11 @@
 #include "Enemies/Types/EnemyCentaur.h"
 
+#include "AbilitySystemComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyBodyPartComponent.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
 
@@ -28,6 +31,29 @@ void AEnemyCentaur::BeginPlay()
 	Super::BeginPlay();
 	PlaceBucket();
 	OnBucketMoved(bBucketRaised, true);
+	GetAbilitySystemComponent()->RegisterGameplayTagEvent(EnemyTags::State_Staggered).AddUObject(this, &AEnemyCentaur::HandleStaggered);
+}
+
+bool AEnemyCentaur::Stun()
+{
+	if (!HasAuthority() || IsDead() || IsStaggered())
+	{
+		return false;
+	}
+	GetStagger()->Stagger(StunTime);
+	return true;
+}
+
+void AEnemyCentaur::HandleStaggered(const FGameplayTag Tag, const int32 Count)
+{
+	const bool bStunned = Count > 0;
+	if (HasAuthority() && !IsDead())
+	{
+		SetBucketRaised(!bStunned);
+		// Without a movement mode it does not turn to its target either.
+		GetCharacterMovement()->SetMovementMode(bStunned ? MOVE_None : MOVE_Walking);
+	}
+	OnStunChanged(bStunned);
 }
 
 bool AEnemyCentaur::SetBucketRaised(const bool bRaised)
@@ -71,6 +97,10 @@ EDataValidationResult AEnemyCentaur::IsDataValid(FDataValidationContext& Context
 	if (BucketLoweredOffset.IsZero() || !Bucket->bShield)
 	{
 		Context.AddError(INVTEXT("The bucket does not go down or stops no shots: Bucket Lowered Offset, Bucket -> Shield."));
+	}
+	if (StunTime <= 0.f)
+	{
+		Context.AddError(INVTEXT("A broken ram does not stun the boss: Stun Time."));
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
 }
