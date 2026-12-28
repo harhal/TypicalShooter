@@ -39,7 +39,10 @@ namespace LevelRoomStyles
 	 *  weight 0 for an entry without a style (BiomeSettings R10a). */
 	TYPICALSHOOTER_API TArray<FLevelArenaStyleOption> GetArenaOptions(const TArray<FLevelArenaStyleEntry>& Entries);
 
-	/** What the biome's styles say about the plan (big arenas' heights, the boss arena's size and height, straight corridors:
+	/** The cores of the style's tile set (loads their classes). */
+	TYPICALSHOOTER_API TArray<FLevelArenaCoreOption> GetCores(const ULevelRoomStyle& Style);
+
+	/** What the biome's styles say about the plan (big arenas' heights, the boss arena's cores and height, straight corridors:
 	 *  BiomeSettings R10a, R14, BossArena R6), written into Params; a missing style changes nothing. */
 	TYPICALSHOOTER_API void FillPlanParams(const FLevelBiomeRooms& Rooms, FLevelRoomsParams& Params);
 

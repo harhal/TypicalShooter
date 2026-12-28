@@ -47,6 +47,10 @@ bool FLevelCoresSpawnCellsTest::RunTest(const FString& Parameters)
 		const TMap<int32, int32> Counts = Builder->GetSpawnTileCounts();
 		for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())
 		{
+			if (Builder->GetLayout().Blocks[Placement.Block].Kind == ELevelRoomKind::BossArena)
+			{
+				continue; // its core is its shape: ArenaCores.BossArena
+			}
 			if (!Builder->GetLayout().Blocks[Placement.Block].IsArena())
 			{
 				continue;

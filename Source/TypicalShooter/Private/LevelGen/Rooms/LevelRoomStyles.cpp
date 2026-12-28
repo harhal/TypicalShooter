@@ -26,24 +26,6 @@ namespace LevelRoomStylesImpl
 		return Index == INDEX_NONE ? nullptr : Entries[Index].Style.Get();
 	}
 
-	/** The cores of the style's tile set (loads their classes). */
-	TArray<FLevelArenaCoreOption> GetCores(const ULevelRoomStyle& Style)
-	{
-		TArray<FLevelArenaCoreOption> Cores;
-		const FLevelTileSetRole* Role = Style.TileSet ? Style.TileSet->FindRole(ELevelTileRole::Core) : nullptr;
-		for (int32 Index = 0; Role && Index < Role->Entries.Num(); ++Index)
-		{
-			if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Role->Entries[Index].LoadTile()))
-			{
-				FLevelArenaCoreOption& Added = Cores.AddDefaulted_GetRef();
-				Added.Entry = Index;
-				Added.Weight = Role->Entries[Index].Weight;
-				Added.Cells = Core->Cells;
-			}
-		}
-		return Cores;
-	}
-
 	/** Roles built from the level's structure; the others (cover, pillars, cores, points, exits) keep their own materials. */
 	bool IsStructural(const ELevelTileRole Role)
 	{
@@ -130,14 +112,30 @@ TArray<FLevelArenaStyleOption> LevelRoomStyles::GetArenaOptions(const TArray<FLe
 	return Options;
 }
 
+TArray<FLevelArenaCoreOption> LevelRoomStyles::GetCores(const ULevelRoomStyle& Style)
+{
+	TArray<FLevelArenaCoreOption> Cores;
+	const FLevelTileSetRole* Role = Style.TileSet ? Style.TileSet->FindRole(ELevelTileRole::Core) : nullptr;
+	for (int32 Index = 0; Role && Index < Role->Entries.Num(); ++Index)
+	{
+		if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Role->Entries[Index].LoadTile()))
+		{
+			FLevelArenaCoreOption& Added = Cores.AddDefaulted_GetRef();
+			Added.Entry = Index;
+			Added.Weight = Role->Entries[Index].Weight;
+			Added.Cells = Core->Cells;
+		}
+	}
+	return Cores;
+}
+
 void LevelRoomStyles::FillPlanParams(const FLevelBiomeRooms& Rooms, FLevelRoomsParams& Params)
 {
 	Params.BigArenaStyles = GetArenaOptions(Rooms.BigArenaStyles);
 	if (const ULevelBossArenaStyle* Boss = Rooms.BossArenaStyle)
 	{
-		Params.BossArenaSize = Boss->Size;
 		Params.BossArenaHeight = Boss->Height;
-		Params.BossArenaCores = LevelRoomStylesImpl::GetCores(*Boss);
+		Params.BossArenaCores = GetCores(*Boss);
 	}
 	if (const ULevelCorridorStyle* Corridors = Rooms.CorridorStyle)
 	{

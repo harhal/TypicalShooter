@@ -284,10 +284,7 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(NotReplicated)
 	TArray<FLevelArenaCoreOption> BossArenaCores;
 
-	/** The boss arena style's size and height (BossArena R6), filled by the builder like BigArenaStyles. */
-	UPROPERTY()
-	FLevelSizeRange BossArenaSize = {0, 0};
-
+	/** The boss arena style's height (BossArena R6), filled by the builder like BigArenaStyles. */
 	UPROPERTY()
 	ELevelRoomHeight BossArenaHeight = ELevelRoomHeight::OneLayer;
 

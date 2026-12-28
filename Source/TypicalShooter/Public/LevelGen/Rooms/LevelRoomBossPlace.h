@@ -15,8 +15,8 @@ namespace LevelRooms
 
 	/**
 	 * Adds the boss arena at one of the places farthest from the entrance, picked by Random: the shape of the first core of its
-	 * style that fits, or a grown room while the style has no cores. A tall or two layer style takes the layer above at once,
-	 * where there is one. It has no door yet (LayCorridorTo). Returns the block id or INDEX_NONE.
+	 * style that fits. A tall or two layer style takes the layer above at once,
+	 * where there is one. It has no door yet (LayCorridorTo). Returns the block id, INDEX_NONE without cores or room.
 	 */
 	TYPICALSHOOTER_API int32 PlaceBossArena(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, FRandomStream& Random);
 }

@@ -2,7 +2,6 @@
 
 #include "Algo/AllOf.h"
 #include "HhGridFunctions.h"
-#include "LevelGen/Rooms/LevelRoomShapes.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelRoomTemplates.h"
 #include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
@@ -82,31 +81,6 @@ namespace LevelRoomBossPlaceImpl
 		}
 		return INDEX_NONE;
 	}
-
-	/** A room grown around a free hex of seven cells. */
-	int32 PlaceGrown(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const bool bNeedsLayerAbove, FRandomStream& Random)
-	{
-		FFarthest Farthest(Layout, bNeedsLayerAbove);
-		for (const FLevelCell& Center : Layout.Space.GetCells())
-		{
-			TArray<FLevelCell> Cells = LevelCells::GetFaceNeighbors(Center);
-			Cells.Add(Center);
-			Farthest.Add({Center}, Cells);
-		}
-		const TOptional<FPlace> Place = Farthest.Pick(Random);
-		if (!Place)
-		{
-			return INDEX_NONE;
-		}
-		const TArray<FLevelCell> Cells = LevelRoomShapes::GrowRoom(Place->Anchor, Params.BossArenaSize.Roll(Random), true,
-			[&Layout](const FLevelCell& Cell) { return Layout.IsFree(Cell); }, Random);
-		return Cells.Num() < Params.BossArenaSize.Min ? INDEX_NONE : Layout.AddBlock(ELevelRoomKind::BossArena, Cells, Params.ArenaCount);
-	}
-
-	int32 PlaceShape(FLevelRoomLayout& Layout, const FLevelRoomsParams& Params, const bool bNeedsLayerAbove, FRandomStream& Random)
-	{
-		return Params.BossArenaCores.IsEmpty() ? PlaceGrown(Layout, Params, bNeedsLayerAbove, Random) : PlaceCore(Layout, Params, bNeedsLayerAbove, Random);
-	}
 }
 
 int32 LevelRooms::GetDistanceToEntrance(const FLevelRoomLayout& Layout, const TArray<FLevelCell>& Cells)
@@ -124,9 +98,9 @@ int32 LevelRooms::PlaceBossArena(FLevelRoomLayout& Layout, const FLevelRoomsPara
 {
 	using namespace LevelRoomBossPlaceImpl;
 	const bool bRaised = Params.BossArenaHeight != ELevelRoomHeight::OneLayer;
-	int32 Arena = bRaised ? PlaceShape(Layout, Params, true, Random) : INDEX_NONE;
+	int32 Arena = bRaised ? PlaceCore(Layout, Params, true, Random) : INDEX_NONE;
 	const bool bHasLayerAbove = Arena != INDEX_NONE;
-	Arena = bHasLayerAbove ? Arena : PlaceShape(Layout, Params, false, Random);
+	Arena = bHasLayerAbove ? Arena : PlaceCore(Layout, Params, false, Random);
 	if (Arena == INDEX_NONE)
 	{
 		return INDEX_NONE;

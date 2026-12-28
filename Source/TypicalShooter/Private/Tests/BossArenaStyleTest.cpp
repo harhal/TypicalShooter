@@ -33,7 +33,6 @@ bool FBossArenaStylePlanTest::RunTest(const FString& Parameters)
 {
 	const ULevelBiome* Biome = LevelBiomeTest::MakeBiome();
 	ULevelBossArenaStyle& Style = LevelBiomeTest::GetBossArenaStyle(*Biome);
-	Style.Size = {9, 9};
 	Style.Height = ELevelRoomHeight::Tall;
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
 	LevelRoomStyles::FillPlanParams(Biome->Rooms, Params);
@@ -48,7 +47,7 @@ bool FBossArenaStylePlanTest::RunTest(const FString& Parameters)
 		}
 		++Built;
 		const FLevelBlock& Arena = Layout.Blocks[Layout.BossArena];
-		TestEqual(FString::Printf(TEXT("Seed %d: the style's size"), Seed), Arena.Cells.Num(), 9);
+		TestEqual(FString::Printf(TEXT("Seed %d: the core's cells"), Seed), Arena.Cells.Num(), LevelTileTestCells::MakeFloor().Num());
 		Tall += Arena.IsTall() ? 1 : 0;
 		TestTrue(TEXT("The biome's boss arena style"), LevelRoomStyles::Pick(Biome->Rooms, Layout)[Layout.BossArena] == &Style);
 	}
@@ -93,9 +92,14 @@ bool FBossArenaStyleValidationTest::RunTest(const FString& Parameters)
 	ULevelBossArenaStyle& Style = LevelBiomeTest::GetBossArenaStyle(*Biome);
 	TestFalse(TEXT("The style needs no encounter"), HasError(LevelTileValidation::CheckStyle(Style), TEXT("encounter")));
 	TestFalse(TEXT("... no puzzle triggers"), HasError(LevelTileValidation::CheckStyle(Style), TEXT("slot object")));
-	TestFalse(TEXT("... and has a size"), HasError(LevelTileValidation::CheckStyle(Style), TEXT("no size")));
-	Style.Size = {0, 0};
-	TestTrue(TEXT("Without a size: an error"), HasError(LevelTileValidation::CheckStyle(Style), TEXT("no size")));
+	TestFalse(TEXT("... and has a core"), HasError(LevelTileValidation::CheckStyle(Style), TEXT("core")));
+	Style.Height = ELevelRoomHeight::TwoLayer;
+	TestTrue(TEXT("Two layers high: an error"), HasError(LevelTileValidation::CheckStyle(Style), TEXT("two layers")));
+	Style.Height = ELevelRoomHeight::OneLayer;
+	Style.TileSet = LevelBiomeTest::MakeSet({}, {{ELevelTileRole::Core, ALevelTileTestHallCore::StaticClass()}});
+	TestTrue(TEXT("A core without floor: an error"), HasError(LevelTileValidation::CheckStyle(Style), TEXT("not walkable")));
+	Style.TileSet = LevelBiomeTest::MakeSet();
+	TestTrue(TEXT("Without a core: an error"), HasError(LevelTileValidation::CheckStyle(Style), TEXT("no usable core")));
 	Biome->Rooms.BossArenaStyle = nullptr;
 	TestTrue(TEXT("No boss arena style"), HasError(Check(), TEXT("No boss arena style")));
 	return true;
