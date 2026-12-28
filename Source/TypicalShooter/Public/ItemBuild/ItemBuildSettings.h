@@ -7,6 +7,8 @@
 #include "GameplayTagContainer.h"
 #include "ItemBuildSettings.generated.h"
 
+class UInventorySlotLayout;
+
 /** One property an item may have. */
 USTRUCT()
 struct TYPICALSHOOTER_API FItemPropertyInfo
@@ -53,6 +55,10 @@ public:
 	/** Longest chain of upgrades counted from the item in a slot (R7). */
 	UPROPERTY(Config, EditAnywhere, Category = "Upgrades", meta = (ClampMin = 1))
 	int32 MaxUpgradeDepth = 1;
+
+	/** Slots and areas of the character's inventory (R1). */
+	UPROPERTY(Config, EditAnywhere, Category = "Slots")
+	TSoftObjectPtr<UInventorySlotLayout> SlotLayout;
 
 	/** Null for a tag nobody described. */
 	const FItemPropertyInfo* FindProperty(const FGameplayTag& Property) const;

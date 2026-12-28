@@ -74,6 +74,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `LootModifiers` | `DA_Mod_*` |
 | | `Rarities` | `DA_Rarity_*` |
 | | `LootTables` | `DA_LootTable_*` |
+| | `SlotLayouts` | `DA_InventorySlots` (слоты инвентаря персонажа и их области; Project Settings → Game → Item Build) |
 | | `Icons` | `T_Icon_*` (Nearest, без мипов; ставятся в предметы руками) |
 | `UI` | `Widgets` | `BP_HUD`, `BP_InteractionHint`, `BP_InteractionItem`, `BP_KeyHint` |
 | | `Fonts` | `F_VT323`, `FF_VT323_Regular` |

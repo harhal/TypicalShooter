@@ -67,6 +67,29 @@ bool FItemBuildSolverPercentTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemBuildSolverRolesTest, "TypicalShooter.ItemBuild.Solver.ContributionsNameTheirRoles", ItemBuildFixture::Flags)
+bool FItemBuildSolverRolesTest::RunTest(const FString& Parameters)
+{
+	using namespace ItemBuildSolverTest;
+	FItem Gun(TEXT("Weapon"), { Port(EHexFace::Right, TEXT("Power")), Port(EHexFace::Left, TEXT("Radiator")) });
+	Gun.Own(TEXT("Power"), 100.f);
+	Gun.Own(TEXT("Cooling"), 15.f);
+	FItem Cryocell(TEXT("Power"), {});
+	Cryocell.Build.Roles.AddTag(Role(TEXT("Radiator")));
+	Cryocell.Give(TEXT("Power"), 50.f).Roles = FGameplayTagContainer(Role(TEXT("Power")));
+	Cryocell.Give(TEXT("Cooling"), 5.f);
+
+	Cryocell.Give(TEXT("Power"), 1000.f).Roles.Reset();
+
+	const FItemBuildValues AsPower = SolveFrom({ Gun.At(0, 0), Cryocell.At(1, 0) })[0];
+	TestEqual(TEXT("At the power port: power, and nothing of a contribution without roles"), AsPower.Get(Property(TEXT("Power"))), 150.f);
+	TestEqual(TEXT("... and what it gives in both roles"), AsPower.Get(Property(TEXT("Cooling"))), 20.f);
+	const FItemBuildValues AsRadiator = SolveFrom({ Gun.At(0, 0), Cryocell.At(-1, 0) })[0];
+	TestEqual(TEXT("At the radiator port: no power"), AsRadiator.Get(Property(TEXT("Power"))), 100.f);
+	TestEqual(TEXT("... only the cooling"), AsRadiator.Get(Property(TEXT("Cooling"))), 20.f);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemBuildSolverOrderTest, "TypicalShooter.ItemBuild.Solver.ConditionsDoNotChain", ItemBuildFixture::Flags)
 bool FItemBuildSolverOrderTest::RunTest(const FString& Parameters)
 {

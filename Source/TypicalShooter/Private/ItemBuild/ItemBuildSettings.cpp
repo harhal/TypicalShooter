@@ -1,5 +1,7 @@
 #include "ItemBuild/ItemBuildSettings.h"
 
+#include "ItemBuild/InventorySlotLayout.h"
+
 float FItemPropertyInfo::Clamp(const float Value) const
 {
 	const float Raised = FMath::Max(Value, Min);

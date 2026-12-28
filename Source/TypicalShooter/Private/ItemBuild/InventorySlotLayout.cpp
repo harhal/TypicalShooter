@@ -1,0 +1,83 @@
+#include "ItemBuild/InventorySlotLayout.h"
+
+#include "Content/ProblemText.h"
+#include "HhGridFunctions.h"
+#include "Misc/DataValidation.h"
+
+namespace InventorySlotLayoutLocal
+{
+	const FHhAxialCoord Centre(0, 0);
+
+	/** To lies clockwise on the screen of the direction to From, seen from the centre. */
+	bool IsClockwise(const FHhAxialCoord& From, const FHhAxialCoord& To)
+	{
+		return From.CellCoord.X * To.CellCoord.Y > From.CellCoord.Y * To.CellCoord.X;
+	}
+
+	/** Slot A takes Cell rather than slot B. */
+	bool IsBetter(const FHhAxialCoord& A, const FHhAxialCoord& B, const FHhAxialCoord& Cell)
+	{
+		const int32 DistanceA = UHhGridFunctions::GetHexDistance(A, Cell);
+		const int32 DistanceB = UHhGridFunctions::GetHexDistance(B, Cell);
+		if (DistanceA != DistanceB)
+		{
+			return DistanceA < DistanceB;
+		}
+		const int32 OffCentreA = UHhGridFunctions::GetHexDistance(A, Centre);
+		const int32 OffCentreB = UHhGridFunctions::GetHexDistance(B, Centre);
+		return OffCentreA != OffCentreB ? OffCentreA < OffCentreB : IsClockwise(B, A);
+	}
+}
+
+const FInventorySlot* UInventorySlotLayout::FindSlot(const FHhAxialCoord& Location) const
+{
+	return Slots.FindByPredicate([&Location](const FInventorySlot& Slot) { return Slot.Location == Location; });
+}
+
+int32 UInventorySlotLayout::GetArea(const FHhAxialCoord& Location) const
+{
+	using namespace InventorySlotLayoutLocal;
+	if (UHhGridFunctions::GetHexDistance(Location, Centre) > Radius)
+	{
+		return INDEX_NONE;
+	}
+	int32 Best = INDEX_NONE;
+	for (int32 Index = 0; Index < Slots.Num(); ++Index)
+	{
+		if (Best == INDEX_NONE || IsBetter(Slots[Index].Location, Slots[Best].Location, Location))
+		{
+			Best = Index;
+		}
+	}
+	return Best;
+}
+
+#if WITH_EDITOR
+EDataValidationResult UInventorySlotLayout::IsDataValid(FDataValidationContext& Context) const
+{
+	const uint32 ErrorsBefore = Context.GetNumErrors();
+	const auto AddProblem = [&Context](const FString& Problem) { Context.AddError(FText::FromString(Problem)); };
+	if (Slots.IsEmpty())
+	{
+		AddProblem(PROBLEM_TEXT(TEXT("The layout has no slots")));
+	}
+	for (int32 Index = 0; Index < Slots.Num(); ++Index)
+	{
+		const FInventorySlot& Slot = Slots[Index];
+		if (!Slot.Role.IsValid())
+		{
+			AddProblem(PROBLEM_TEXT(TEXT("Slot %d has no role"), Index));
+		}
+		if (GetArea(Slot.Location) == INDEX_NONE)
+		{
+			AddProblem(PROBLEM_TEXT(TEXT("Slot %d is outside the inventory"), Index));
+		}
+		if (FindSlot(Slot.Location) != &Slot)
+		{
+			AddProblem(PROBLEM_TEXT(TEXT("Slot %d is in the cell of another slot"), Index));
+		}
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context),
+		Context.GetNumErrors() > ErrorsBefore ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

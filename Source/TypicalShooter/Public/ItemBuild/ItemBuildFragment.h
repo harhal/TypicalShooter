@@ -1,5 +1,5 @@
-// Item fragments of the base / upgrade system: what an item is for the upgrades at its ports, and what it gives as an
-// upgrade itself (ItemUpgrades R5, R6, R10, R11). An item may have both: rockets upgrade a weapon and take batteries.
+// Item fragment of the base / upgrade system: the roles an item fits, what it is for the upgrades at its ports, and what it
+// gives as an upgrade itself (ItemUpgrades R1, R5, R6, R10-R13). Rockets do all of it: they upgrade a weapon and take batteries.
 
 #pragma once
 
@@ -143,11 +143,25 @@ struct TYPICALSHOOTER_API FItemBaseRule
 	float Step = 1.f;
 };
 
-/** The item as a base: its own numbers, traits, ports and rules. */
+/** What the item gives the base it upgrades. */
 USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FItemBase_ItemFragment : public FItemFragment
+struct TYPICALSHOOTER_API FItemUpgradeContribution : public FItemContribution
 {
 	GENERATED_BODY()
+
+	/** Given at ports of these roles; nowhere if the list is empty (R6). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Role"))
+	FGameplayTagContainer Roles;
+};
+
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FItemBuild_ItemFragment : public FItemFragment
+{
+	GENERATED_BODY()
+
+	/** The slots the item works in and the ports it fits: any of them (R1, R6). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Role"))
+	FGameplayTagContainer Roles;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Property"))
 	TArray<FItemOwnProperty> Properties;
@@ -158,23 +172,17 @@ struct TYPICALSHOOTER_API FItemBase_ItemFragment : public FItemFragment
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Role"))
 	TArray<FItemPort> Ports;
 
+	/** What the item gives itself. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
 	TArray<FItemBaseRule> Rules;
 
+	/** What the item gives the base it upgrades. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
+	TArray<FItemUpgradeContribution> Contributions;
+
+	/** False for no role at all. */
+	bool HasRole(const FGameplayTag& Role) const { return Roles.HasTagExact(Role); }
 	const FItemOwnProperty* FindProperty(const FGameplayTag& Property) const;
 	/** Port on Face of the item turned by Rotation; null if the face has none. */
 	const FItemPort* FindPort(EHexFace Face, int32 Rotation) const;
-};
-
-/** The item as an upgrade: the ports it fits and what it gives there. */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FItemUpgrade_ItemFragment : public FItemFragment
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Role"))
-	FGameplayTag Role;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
-	TArray<FItemContribution> Contributions;
 };

@@ -32,7 +32,7 @@ namespace ItemUpgradeTree
 
 	TArray<FItemUpgradeNode> Build(TConstArrayView<FItemBuildPlacement> Items, const int32 Root, const int32 MaxDepth)
 	{
-		if (!Items.IsValidIndex(Root) || !Items[Root].Base)
+		if (!Items.IsValidIndex(Root) || !Items[Root].Build)
 		{
 			return {};
 		}
@@ -48,17 +48,17 @@ namespace ItemUpgradeTree
 		for (int32 Node = 0; Node < Nodes.Num(); ++Node)
 		{
 			const FItemBuildPlacement& Base = Items[Nodes[Node].Item];
-			if (!Base.Base || Private::GetDepth(Nodes, Node) >= MaxDepth)
+			if (Base.Build->Ports.IsEmpty() || Private::GetDepth(Nodes, Node) >= MaxDepth)
 			{
 				continue;
 			}
 			for (int32 FaceIndex = 0; FaceIndex < HexFaces::Num; ++FaceIndex)
 			{
 				const EHexFace Face = HexFaces::FromIndex(FaceIndex);
-				const FItemPort* Port = Base.Base->FindPort(Face, Base.Rotation);
+				const FItemPort* Port = Base.Build->FindPort(Face, Base.Rotation);
 				const int32* Item = Port ? Cells.Find(HexFaces::GetNeighbor(Base.Location, Face)) : nullptr;
-				const FItemUpgrade_ItemFragment* Upgrade = Item ? Items[*Item].Upgrade : nullptr;
-				if (Upgrade && Port->Role.IsValid() && Upgrade->Role == Port->Role && !Private::IsInChain(Nodes, Node, *Item))
+				const FItemBuild_ItemFragment* Upgrade = Item ? Items[*Item].Build : nullptr;
+				if (Upgrade && Upgrade->HasRole(Port->Role) && !Private::IsInChain(Nodes, Node, *Item))
 				{
 					Nodes.Add({ *Item, Node, Port });
 				}

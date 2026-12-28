@@ -7,7 +7,7 @@
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemBuildPortsRotationTest, "TypicalShooter.ItemBuild.Ports.TurnWithTheItem", ItemBuildFixture::Flags)
 bool FItemBuildPortsRotationTest::RunTest(const FString& Parameters)
 {
-	FItemBase_ItemFragment Base;
+	FItemBuild_ItemFragment Base;
 	Base.Ports = { ItemBuildFixture::Port(EHexFace::TopLeft, TEXT("Power")), ItemBuildFixture::Port(EHexFace::Right, TEXT("Ammo")) };
 
 	const FItemPort* Power = Base.FindPort(EHexFace::TopLeft, 0);

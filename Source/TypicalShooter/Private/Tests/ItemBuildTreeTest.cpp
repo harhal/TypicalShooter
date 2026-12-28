@@ -32,10 +32,15 @@ bool FItemBuildTreeRolesTest::RunTest(const FString& Parameters)
 	const TArray<FItemBuildPlacement> Turned = { Gun.At(0, 0, 1), Battery.At(1, 0), Battery.At(0, 1) };
 	TestEqual(TEXT("A turned gun takes from the turned faces"), Print(ItemUpgradeTree::Build(Turned, 0, Deep)), FString(TEXT("0 2<0")));
 
+	FItem Both(TEXT("Radiator"), {});
+	Both.Build.Roles.AddTag(Role(TEXT("Power")));
+	TestEqual(TEXT("An item of several roles fits a port of any of them"),
+		Print(ItemUpgradeTree::Build(TArray<FItemBuildPlacement>{ Gun.At(0, 0), Both.At(1, 0) }, 0, Deep)), FString(TEXT("0 1<0")));
+
 	const FItem Untagged(nullptr, { FItemPort() });
 	const TArray<FItemBuildPlacement> NoRoles = { Untagged.At(0, 0), Untagged.At(1, 0) };
 	TestEqual(TEXT("A missing role matches nothing"), Print(ItemUpgradeTree::Build(NoRoles, 0, Deep)), FString(TEXT("0")));
-	TestTrue(TEXT("No base, no tree"), ItemUpgradeTree::Build(TArray<FItemBuildPlacement>{ {} }, 0, Deep).IsEmpty());
+	TestTrue(TEXT("An item that is no part of a build has no tree"), ItemUpgradeTree::Build(TArray<FItemBuildPlacement>{ {} }, 0, Deep).IsEmpty());
 	return true;
 }
 

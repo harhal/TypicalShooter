@@ -6,18 +6,16 @@
 #include "CoreMinimal.h"
 #include "HhAxialCoord.h"
 
-struct FItemBase_ItemFragment;
+struct FItemBuild_ItemFragment;
 struct FItemPort;
-struct FItemUpgrade_ItemFragment;
 
-/** A placed item; the fragments it has not are null. They must outlive the tree. */
+/** A placed item; Build must outlive the tree, null for an item that is no part of any build. */
 struct FItemBuildPlacement
 {
 	FHhAxialCoord Location;
 	/** Clockwise 60-degree steps. */
 	int32 Rotation = 0;
-	const FItemBase_ItemFragment* Base = nullptr;
-	const FItemUpgrade_ItemFragment* Upgrade = nullptr;
+	const FItemBuild_ItemFragment* Build = nullptr;
 };
 
 /** One use of an item. An item upgrading two bases of the tree is in it twice (R8). */
@@ -34,6 +32,6 @@ struct FItemUpgradeNode
 namespace ItemUpgradeTree
 {
 	/** The root first, every base before its upgrades, the upgrades of one base clockwise from its right face. MaxDepth = the
-	 *  longest chain of upgrades (R7). Empty if Root is no base. */
+	 *  longest chain of upgrades (R7). Empty if Root is no part of a build. */
 	TYPICALSHOOTER_API TArray<FItemUpgradeNode> Build(TConstArrayView<FItemBuildPlacement> Items, int32 Root, int32 MaxDepth);
 }

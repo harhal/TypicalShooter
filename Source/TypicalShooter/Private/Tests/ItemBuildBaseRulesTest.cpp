@@ -59,12 +59,12 @@ bool FItemBuildBaseRulesTest::RunTest(const FString& Parameters)
 
 	// +5 damage for every 100 power over 100; piercing from 300 power.
 	FItem Gun = MakeGun({});
-	FItemBaseRule& PerPower = Gun.Base.Rules.AddDefaulted_GetRef();
+	FItemBaseRule& PerPower = Gun.Build.Rules.AddDefaulted_GetRef();
 	PerPower.Contribution.Changes = { Change(TEXT("Damage"), 5.f) };
 	PerPower.PerProperty = Property(TEXT("Power"));
 	PerPower.From = 100.f;
 	PerPower.Step = 100.f;
-	FItemBaseRule& Pierce = Gun.Base.Rules.AddDefaulted_GetRef();
+	FItemBaseRule& Pierce = Gun.Build.Rules.AddDefaulted_GetRef();
 	Pierce.Contribution.Conditions = { AtLeast(TEXT("Power"), 300.f) };
 	Pierce.Contribution.AddedTraits.AddTag(Trait(TEXT("Piercing")));
 

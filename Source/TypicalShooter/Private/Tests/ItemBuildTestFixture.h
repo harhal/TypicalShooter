@@ -50,37 +50,37 @@ namespace ItemBuildFixture
 	/** An item with a role of its own (null = none) and ports; must outlive the placements made of it. */
 	struct FItem
 	{
-		FItemBase_ItemFragment Base;
-		FItemUpgrade_ItemFragment Upgrade;
+		FItemBuild_ItemFragment Build;
 
 		FItem(const TCHAR* OwnRole, std::initializer_list<FItemPort> Ports)
 		{
-			Base.Ports = Ports;
+			Build.Ports = Ports;
 			if (OwnRole)
 			{
-				Upgrade.Role = ItemBuildFixture::Role(OwnRole);
+				Build.Roles.AddTag(ItemBuildFixture::Role(OwnRole));
 			}
 		}
 
 		void Own(const TCHAR* Name, const float Value, const bool bInherits = false)
 		{
-			FItemOwnProperty& Added = Base.Properties.AddDefaulted_GetRef();
+			FItemOwnProperty& Added = Build.Properties.AddDefaulted_GetRef();
 			Added.Property = Property(Name);
 			Added.Value = Value;
 			Added.bInheritsFromBase = bInherits;
 		}
 
-		/** A contribution of its own, for the test to add conditions to. */
-		FItemContribution& Give(const TCHAR* Name, const float Value, const EItemContributionKind Kind = EItemContributionKind::Add)
+		/** A contribution of its own, in every role the item has by now; for the test to add conditions to. */
+		FItemUpgradeContribution& Give(const TCHAR* Name, const float Value, const EItemContributionKind Kind = EItemContributionKind::Add)
 		{
-			FItemContribution& Added = Upgrade.Contributions.AddDefaulted_GetRef();
+			FItemUpgradeContribution& Added = Build.Contributions.AddDefaulted_GetRef();
+			Added.Roles = Build.Roles;
 			Added.Changes.Add(Change(Name, Value, Kind));
 			return Added;
 		}
 
 		FItemBuildPlacement At(const int32 Q, const int32 R, const int32 Rotation = 0) const
 		{
-			return { FHhAxialCoord(Q, R), Rotation, &Base, &Upgrade };
+			return { FHhAxialCoord(Q, R), Rotation, &Build };
 		}
 	};
 

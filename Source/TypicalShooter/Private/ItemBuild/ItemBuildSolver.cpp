@@ -62,12 +62,7 @@ namespace ItemBuildSolver
 		{
 			for (int32 Node = 0; Node < Nodes.Num(); ++Node)
 			{
-				const FItemBase_ItemFragment* Own = Items[Nodes[Node].Item].Base;
-				if (!Own)
-				{
-					continue;
-				}
-				for (const FItemBaseRule& Rule : Own->Rules)
+				for (const FItemBaseRule& Rule : Items[Nodes[Node].Item].Build->Rules)
 				{
 					const float Times = Holds(Rule.Contribution, Values[Node]) ? CountTimes(Rule, Values[Node]) : 0.f;
 					if (Times > 0.f)
@@ -80,7 +75,7 @@ namespace ItemBuildSolver
 
 		/** Own numbers, the base's inherited ones, the gains, the limits. Only the properties the item has: a gain in another
 		 *  one is ignored (R12). */
-		FItemBuildValues Combine(const FItemBase_ItemFragment& Own, const FItemBuildValues* Base, const FGains& Gains, const UItemBuildSettings& Settings)
+		FItemBuildValues Combine(const FItemBuild_ItemFragment& Own, const FItemBuildValues* Base, const FGains& Gains, const UItemBuildSettings& Settings)
 		{
 			FItemBuildValues Result;
 			for (const FItemOwnProperty& Property : Own.Properties)
@@ -104,9 +99,8 @@ namespace ItemBuildSolver
 			Values.SetNum(Nodes.Num());
 			for (int32 Node = 0; Node < Nodes.Num(); ++Node)
 			{
-				const FItemBase_ItemFragment* Own = Items[Nodes[Node].Item].Base;
 				const FItemBuildValues* Base = Nodes[Node].Parent != INDEX_NONE ? &Values[Nodes[Node].Parent] : nullptr;
-				Values[Node] = Own ? Combine(*Own, Base, Gains[Node], Settings) : FItemBuildValues();
+				Values[Node] = Combine(*Items[Nodes[Node].Item].Build, Base, Gains[Node], Settings);
 			}
 			return Values;
 		}
@@ -119,18 +113,15 @@ namespace ItemBuildSolver
 		Gains.SetNum(Nodes.Num());
 		const auto GiveAll = [&](TFunctionRef<bool(int32 Node, const FItemContribution&)> IsGiven)
 		{
-			for (int32 Node = 0; Node < Nodes.Num(); ++Node)
+			// The root upgrades nothing.
+			for (int32 Node = 1; Node < Nodes.Num(); ++Node)
 			{
-				const FItemUpgrade_ItemFragment* Upgrade = Nodes[Node].Parent != INDEX_NONE ? Items[Nodes[Node].Item].Upgrade : nullptr;
-				if (!Upgrade)
+				const FItemPort* Port = Nodes[Node].Port;
+				for (const FItemUpgradeContribution& Contribution : Items[Nodes[Node].Item].Build->Contributions)
 				{
-					continue;
-				}
-				for (const FItemContribution& Contribution : Upgrade->Contributions)
-				{
-					if (IsGiven(Node, Contribution))
+					if (Contribution.Roles.HasTagExact(Port->Role) && IsGiven(Node, Contribution))
 					{
-						Give(Gains[Nodes[Node].Parent], Contribution, Nodes[Node].Port, 1.f);
+						Give(Gains[Nodes[Node].Parent], Contribution, Port, 1.f);
 					}
 				}
 			}
