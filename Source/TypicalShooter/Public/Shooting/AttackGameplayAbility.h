@@ -6,6 +6,7 @@
 #include "CoreMinimal.h"
 #include "Abilities/GameplayAbility.h"
 #include "Shooting/AttackTypes.h"
+#include "Shooting/BurstSchedule.h"
 #include "Shooting/ShotPattern.h"
 #include "Shooting/WeaponSpread.h"
 #include "AttackGameplayAbility.generated.h"
@@ -56,17 +57,11 @@ private:
 	static bool HasRounds(const UObject* SourceObject);
 	/** Spawns the shot's projectiles towards the aim point, the whole pattern deviated by up to SpreadDegrees. */
 	void SpawnProjectiles(const FAttackStats& Stats, float SpreadDegrees) const;
-	/** Asks the avatar's kick component to kick the aim (R12). */
-	void KickAim(const FAttackStats& Stats) const;
-	/** Plays Action.Fire on the avatar's UCharacterActionAnimComponent (locomotion: shot animation). */
-	void PlayFireAction() const;
 
 	void Finish();
 	void SetTimer(float Delay, void (UAttackGameplayAbility::*Callback)());
 
-	int32 ShotsLeftInBurst = 0;
-	/** World time the next shot is due at. */
-	double NextShotTime = 0.0;
+	FBurstSchedule Burst;
 	/** Spread of this weapon (one ability instance per actor). */
 	FWeaponSpread Spread;
 	FTimerHandle Timer;
