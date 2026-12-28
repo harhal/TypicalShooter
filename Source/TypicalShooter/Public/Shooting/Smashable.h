@@ -17,6 +17,9 @@ class TYPICALSHOOTER_API ISmashable
 	GENERATED_BODY()
 
 public:
+	/** Would Smash break it now. */
+	virtual bool CanBeSmashed() const = 0;
+
 	/** Server: breaks it now; false: it withstands the blow, or is broken already. */
 	virtual bool Smash() = 0;
 };

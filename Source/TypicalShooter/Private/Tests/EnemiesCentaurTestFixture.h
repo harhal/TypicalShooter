@@ -8,7 +8,9 @@
 #include "Enemies/Types/EnemyCentaur.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
+#include "LevelGen/Rooms/LevelCover.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/TileTestContent.h"
 
 namespace CentaurTest
 {
@@ -50,6 +52,16 @@ namespace CentaurTest
 		ACharacter* Player = F.World->SpawnActor<ACharacter>(Location + FVector(0.0, 0.0, 100.0), FRotator::ZeroRotator, Params);
 		Controller->Possess(Player);
 		return Player;
+	}
+
+	/** The run's cover of Kind standing at Location. */
+	inline ALevelCover* SpawnCover(const ShootingTest::FWorldFixture& F, const ELevelCoverKind Kind, const FVector& Location)
+	{
+		const FTransform Transform(Location);
+		ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), Transform);
+		Cover->SetKind(Kind);
+		Cover->FinishSpawning(Transform);
+		return Cover;
 	}
 }
 

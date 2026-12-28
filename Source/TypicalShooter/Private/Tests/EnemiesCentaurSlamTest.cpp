@@ -14,7 +14,6 @@
 #include "LevelGen/Rooms/LevelCover.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
-#include "Tests/TileTestContent.h"
 
 namespace EnemiesCentaurSlamTest
 {
@@ -39,15 +38,6 @@ namespace EnemiesCentaurSlamTest
 		bool Use() const { return Boss->GetAbilities()->Use(EnemyTags::Ability_Slam, Player); }
 		float Lost() const { return Receiver->MaxDurability - Receiver->GetDurability(); }
 	};
-
-	ALevelCover* SpawnCover(const ShootingTest::FWorldFixture& F, const ELevelCoverKind Kind, const FVector& Location)
-	{
-		const FTransform Transform(Location);
-		ALevelCover* Cover = F.World->SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), Transform);
-		Cover->SetKind(Kind);
-		Cover->FinishSpawning(Transform);
-		return Cover;
-	}
 
 	const AEnemyShockwave* FindWave(const ShootingTest::FWorldFixture& F)
 	{
@@ -112,8 +102,8 @@ bool FEnemiesCentaurSlamCoverTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	const ALevelCover* Near = SpawnCover(F, ELevelCoverKind::Full, FVector(230.0, 0.0, 0.0));
-	const ALevelCover* Far = SpawnCover(F, ELevelCoverKind::Full, FVector(1500.0, 0.0, 0.0));
+	const ALevelCover* Near = CentaurTest::SpawnCover(F, ELevelCoverKind::Full, FVector(230.0, 0.0, 0.0));
+	const ALevelCover* Far = CentaurTest::SpawnCover(F, ELevelCoverKind::Full, FVector(1500.0, 0.0, 0.0));
 	Scene.Use();
 	F.Tick(Scene.Slam->WindUpTime * 1.1f);
 	TestTrue(TEXT("Cover under the bucket is gone"), Near->IsBroken());
@@ -143,7 +133,7 @@ bool FEnemiesCentaurSlamWaveTest::RunTest(const FString& Parameters)
 		}
 		else if (Case == 2)
 		{
-			SpawnCover(F, ELevelCoverKind::Pillar, FVector(700.0, 0.0, 0.0));
+			CentaurTest::SpawnCover(F, ELevelCoverKind::Pillar, FVector(700.0, 0.0, 0.0));
 		}
 		AEnemyShockwave::Launch(Scene.Slam->WaveClass, *Scene.Boss, FVector(200.0, 0.0, 0.0), 0.f);
 		F.Tick(2.f);

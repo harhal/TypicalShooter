@@ -107,7 +107,12 @@ bool ALevelCover::Break()
 
 bool ALevelCover::Smash()
 {
-	return Kind != ELevelCoverKind::Pillar && BreakNow();
+	return CanBeSmashed() && BreakNow();
+}
+
+bool ALevelCover::CanBeSmashed() const
+{
+	return Kind != ELevelCoverKind::Pillar && !bBroken;
 }
 
 bool ALevelCover::BreakNow()

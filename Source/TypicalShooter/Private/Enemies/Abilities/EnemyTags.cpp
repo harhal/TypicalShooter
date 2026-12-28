@@ -12,6 +12,7 @@ namespace EnemyTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Dash, "Enemy.Ability.Dash", "The imp drone's dash");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Slam, "Enemy.Ability.Slam", "The centaur's slam with the bucket");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Rockets, "Enemy.Ability.Rockets", "The centaur's rocket storm");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Ram, "Enemy.Ability.Ram", "The centaur's galloping ram");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Flying, "Enemy.State.Flying", "The imp drone has taken off");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Invulnerable, "Enemy.State.Invulnerable", "The enemy takes no damage");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Ritual, "Enemy.Cooldown.Ritual", "The next ritual is not ready yet");
@@ -20,5 +21,6 @@ namespace EnemyTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Link, "Enemy.Cooldown.Link", "The next link is not ready yet");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Slam, "Enemy.Cooldown.Slam", "The next slam is not ready yet");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Rockets, "Enemy.Cooldown.Rockets", "The next rocket storm is not ready yet");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Cooldown_Ram, "Enemy.Cooldown.Ram", "The next ram is not ready yet");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Duration, "Enemy.Data.Duration", "Duration of an enemy effect, set by its caller");
 }

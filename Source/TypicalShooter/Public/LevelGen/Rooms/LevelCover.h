@@ -74,6 +74,7 @@ public:
 
 	/** Server: any cover but a pillar breaks under a heavy blow, one that shots cannot break too (BossCentaur R12). */
 	virtual bool Smash() override;
+	virtual bool CanBeSmashed() const override;
 
 	/** Every machine: its kind and sizes are known; walls are to be fitted anew. */
 	UFUNCTION(BlueprintNativeEvent, Category = "Cover")

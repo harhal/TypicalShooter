@@ -10,11 +10,9 @@
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyRocket.h"
 #include "EngineUtils.h"
-#include "LevelGen/Rooms/LevelCover.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
-#include "Tests/TileTestContent.h"
 
 namespace EnemiesCentaurRocketsTest
 {
@@ -117,10 +115,7 @@ bool FEnemiesCentaurRocketsPillarTest::RunTest(const FString& Parameters)
 		}
 		if (bPillar)
 		{
-			const FTransform Transform(FVector(1400.0, 0.0, 0.0));
-			ALevelCover* Pillar = F.World->SpawnActorDeferred<ALevelCover>(TileTestContent::GetPrefab(ELevelTileRole::Cover), Transform);
-			Pillar->SetKind(ELevelCoverKind::Pillar);
-			Pillar->FinishSpawning(Transform);
+			CentaurTest::SpawnCover(F, ELevelCoverKind::Pillar, FVector(1400.0, 0.0, 0.0));
 		}
 		const AEnemyRocket* Rocket = AEnemyRocket::Launch(Storm.Rockets->RocketClass, *Storm.Boss, Storm.Boss->GetActorLocation(), FVector(1300.0, 0.0, 0.0));
 		F.Tick(Rocket->FlightTime + 0.2f);
