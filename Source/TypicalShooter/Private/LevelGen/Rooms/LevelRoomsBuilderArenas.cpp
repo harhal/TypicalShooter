@@ -150,7 +150,6 @@ ALevelArena* ALevelRoomsBuilder::SpawnArena(const int32 Block, FRandomStream& Ra
 			Arena->Rewards.Add(MakeReward(Index));
 		}
 	}
-	Arena->LootTable = Biome->LootTable;
 	Arena->LootLevel = GetLootLevel();
 	Arena->EnemyLevel = GetEnemyLevel();
 	Arena->FinishSpawning(Transform);

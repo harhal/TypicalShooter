@@ -124,13 +124,6 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Generation", meta = (ClampMin = 1))
 	int32 SlotObjectSeedRange = 1;
 
-	/** Name of the container with a reward / with the boss's reward. */
-	UPROPERTY(Config, EditAnywhere, Category = "Rewards")
-	FText RewardName;
-
-	UPROPERTY(Config, EditAnywhere, Category = "Rewards")
-	FText BossRewardName;
-
 	/** The key to the exits a beaten boss leaves (BossArena R7). */
 	UPROPERTY(Config, EditAnywhere, Category = "Rewards")
 	TSoftClassPtr<ALevelKeyCard> KeyCardClass;

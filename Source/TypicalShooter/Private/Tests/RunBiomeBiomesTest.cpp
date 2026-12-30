@@ -5,9 +5,11 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "LevelGen/LevelRewardContainers.h"
 #include "LevelGen/LevelTheme.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "Materials/MaterialInstanceConstant.h"
+#include "Misc/DataValidation.h"
 #include "Tests/RunContentTestFixture.h"
 
 namespace RunBiomeBiomesTest
@@ -58,7 +60,13 @@ namespace RunBiomeBiomesTest
 		Test.TestTrue(What + TEXT(": in /Game/Levels/Biomes"), RunContentTest::GetPackage(&Biome).StartsWith(TEXT("/Game/Levels/Biomes/")));
 		Test.TestFalse(What + TEXT(": display name"), Biome.DisplayName.IsEmpty());
 		Test.TestNotNull(What + TEXT(": icon"), Biome.Icon.Get());
-		Test.TestNotNull(What + TEXT(": loot table"), Biome.LootTable.Get());
+		Test.TestNotNull(What + TEXT(": shop loot table"), Biome.ShopLootTable.Get());
+		if (Test.TestNotNull(What + TEXT(": reward containers"), Biome.RewardContainers.Get()))
+		{
+			FDataValidationContext Context;
+			Biome.RewardContainers->IsDataValid(Context);
+			Test.TestEqual(What + TEXT(": every place has containers with loot"), Context.GetNumErrors(), 0u);
+		}
 		CheckTheme(Test, Biome, Biome.Theme);
 		CheckRooms(Test, Biome);
 		CheckNoErrors(Test, What, LevelTileValidation::CheckBiome(Biome));

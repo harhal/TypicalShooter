@@ -1,6 +1,7 @@
 // ALevelRoomsBuilder: point tiles apart from the cores (LevelGenerationRules B4a, B6) — spawn tiles on the fight blocks'
 // cells, picked by the level seed on every machine; the server's arenas take their spawn points.
 
+#include "LevelGen/LevelRewardContainers.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 
 #include "LevelGen/LevelBiome.h"
@@ -129,13 +130,29 @@ FVector ALevelRoomsBuilder::GetRewardLocation(const int32 RewardIndex) const
 	return Point ? Point->GetComponentLocation() : Geometry.GetCellLocation(Layout.Rewards[RewardIndex].Cell);
 }
 
+namespace LevelRoomsBuilderRewards
+{
+	static ELevelRewardPlace GetPlace(const FLevelRoomLayout& Layout, const FLevelRewardSpot& Reward)
+	{
+		switch (Reward.Kind)
+		{
+		case ELevelRewardKind::Upgraded: return ELevelRewardPlace::Upgraded;
+		case ELevelRewardKind::RewardRoom: return ELevelRewardPlace::RewardRoom;
+		case ELevelRewardKind::Boss: return ELevelRewardPlace::Boss;
+		default: return Layout.Blocks[Reward.Block].Kind == ELevelRoomKind::SmallArena ? ELevelRewardPlace::SmallArena : ELevelRewardPlace::BigArena;
+		}
+	}
+}
+
 FLevelArenaReward ALevelRoomsBuilder::MakeReward(const int32 Index) const
 {
 	FLevelArenaReward Reward;
 	Reward.Point = GetRewardPoint(Index);
 	Reward.Quality = Layout.Rewards[Index].Quality;
 	Reward.Seed = LevelSeeds::MakeContainerSeed(Layout.Seed, Index);
-	const ULevelGenSettings& Settings = ULevelGenSettings::Get();
-	Reward.DisplayName = Layout.Rewards[Index].Kind == ELevelRewardKind::Boss ? Settings.BossRewardName : Settings.RewardName;
+	if (Biome->RewardContainers)
+	{
+		Reward.ContainerClass = Biome->RewardContainers->PickContainer(LevelRoomsBuilderRewards::GetPlace(Layout, Layout.Rewards[Index]), Reward.Seed);
+	}
 	return Reward;
 }

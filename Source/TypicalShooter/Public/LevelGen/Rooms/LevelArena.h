@@ -20,7 +20,6 @@ class ALevelArena;
 class ALevelDoor;
 class ULevelStateComponent;
 class ULevelArenaStyle;
-class ULootTable;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelArenaFight, ALevelArena*);
 
@@ -41,14 +40,14 @@ struct TYPICALSHOOTER_API FLevelArenaReward
 	UPROPERTY()
 	int32 Seed = 1;
 
-	/** The container's name. */
+	/** Picked by the place (ULevelRewardContainers). */
 	UPROPERTY()
-	FText DisplayName;
+	TSoftClassPtr<AItemsContainer> ContainerClass;
 
 	FVector GetLocation() const;
 
 	/** The point gives the reward out; nullptr without a point. */
-	AItemsContainer* Activate(const ULootTable* LootTable, int32 Level) const;
+	AItemsContainer* Activate(int32 Level) const;
 };
 
 UENUM()
@@ -118,9 +117,6 @@ public:
 	/** Given out once the first fight is won. */
 	UPROPERTY(EditAnywhere, Category = "Arena")
 	TArray<FLevelArenaReward> Rewards;
-
-	UPROPERTY(EditAnywhere, Category = "Arena")
-	TObjectPtr<const ULootTable> LootTable;
 
 	UPROPERTY(EditAnywhere, Category = "Arena", meta = (ClampMin = 1, ClampMax = 100))
 	int32 LootLevel = 1;

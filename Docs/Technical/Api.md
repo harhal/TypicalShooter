@@ -72,6 +72,8 @@
 ## Лут — `Loot/`
 - `ULootTable::Roll(уровень, seed, редкость, закрытые роли)`; роли даёт `LootAreas::GetClosedRoles(World)` (закрыто для всей
   группы) или `UInventoryComponent::GetClosedRoles()` (для одного игрока).
+- `ULevelRewardContainers::PickContainer(место, seed)` (`LevelGen/`): класс контейнера для места уровня; `LevelRewards::SpawnContainer` его
+  ставит, таблица — у самого контейнера.
 - Взвешенный выбор — `LootRandom::PickWeightedIndex` (`INDEX_NONE`, если весов нет).
 - [LootGeneration.md](../Features/LootGeneration.md)
 

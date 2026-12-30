@@ -6,6 +6,7 @@
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/LevelSeeds.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
+#include "Loot/LootAreas.h"
 #include "Loot/LootTable.h"
 #include "Items/GameItemSettings.h"
 #include "LevelGen/Rooms/LevelShopOffer.h"
@@ -22,9 +23,9 @@ namespace LevelRoomsBuilderShopImpl
 	};
 
 	/** The item on sale: the first non-junk item the table rolls. */
-	bool RollItem(const ULootTable* Table, const int32 Level, const int32 Seed, FInventoryItemManifest& OutItem)
+	bool RollItem(const ULootTable* Table, const int32 Level, const int32 Seed, const FGameplayTagContainer& ClosedRoles, FInventoryItemManifest& OutItem)
 	{
-		for (const FInventoryItemManifest& Item : Table ? Table->Roll(Level, Seed) : TArray<FInventoryItemManifest>())
+		for (const FInventoryItemManifest& Item : Table ? Table->Roll(Level, Seed, INDEX_NONE, ClosedRoles) : TArray<FInventoryItemManifest>())
 		{
 			if (!Item.GetFragmentOfType<FJunk_ItemFragment>())
 			{
@@ -36,11 +37,12 @@ namespace LevelRoomsBuilderShopImpl
 	}
 
 	/** What the shop sells, in the order of its slots: the item, the batteries, the soul. */
-	TArray<FGoods> RollGoods(const ULevelBiome& Biome, const ULevelShopStyle& Shop, const int32 LootLevel, FRandomStream& Random)
+	TArray<FGoods> RollGoods(const ULevelBiome& Biome, const ULevelShopStyle& Shop, const int32 LootLevel, const FGameplayTagContainer& ClosedRoles,
+		FRandomStream& Random)
 	{
 		TArray<FGoods> Goods;
 		FInventoryItemManifest Item;
-		if (RollItem(Biome.LootTable.Get(), LootLevel, static_cast<int32>(Random.GetUnsignedInt()), Item))
+		if (RollItem(Biome.ShopLootTable.Get(), LootLevel, static_cast<int32>(Random.GetUnsignedInt()), ClosedRoles, Item))
 		{
 			Goods.Add({Item, &Shop.ItemPrice});
 		}
@@ -80,7 +82,7 @@ void ALevelRoomsBuilder::SetUpShop()
 		return;
 	}
 	FRandomStream Random = LevelSeeds::MakeStream(Layout.Seed, ELevelSeedStream::LevelShop);
-	const TArray<FGoods> Goods = RollGoods(*Biome, *Style, GetLootLevel(), Random);
+	const TArray<FGoods> Goods = RollGoods(*Biome, *Style, GetLootLevel(), LootAreas::GetClosedRoles(*GetWorld()), Random);
 	const FLevelCorePlacement* Tile = CorePlacements.FindByPredicate([ShopBlock](const FLevelCorePlacement& Placement) { return Placement.Block == ShopBlock; });
 	const TArray<FTransform> Places = Tile ? GetOfferPlaces(*Cores[Tile->Core], GetCoreTransform(*Tile)) : TArray<FTransform>();
 	if (Places.Num() < Goods.Num())

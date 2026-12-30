@@ -23,6 +23,7 @@
 
 ## Настройка контента
 `Content/Items/Blueprints/Common/Common/Common/BP_ItemsContainer`.
+Наследники `BP_Container_Weapons` / `Upgrades` / `Gear` — виды контейнеров наград ([LootGeneration](LootGeneration.md) R12).
 Два экземпляра на `Lvl_FirstPerson` с тестовыми предметами. Радиус сферы задаётся в экземпляре/BP.
 
 ## Тесты

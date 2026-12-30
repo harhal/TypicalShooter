@@ -256,7 +256,7 @@
   Магазин добавляется последним блоком, его дверь — единственная: тупик. Не нашлось места — `TryGenerate` неудачен.
 
 - **Магазин в мире** (`LevelRoomsBuilderShop.cpp`, `Shop/LevelShopBiome.h`): сервер после укрытий, поток
-  `Hash(сид, "LevelShop")`. Товары: первый не-хлам предмет из `FLevelShopBiome::ItemTable` (нет — лут-таблица биома) на
+  `Hash(сид, "LevelShop")`. Товары: первый не-хлам предмет из `ULevelBiome::ShopLootTable` без предметов под закрытые области, на
   уровне лута, `BatteryOffers` заряженных батарей, душа (`bSoulOffer`); цена каждого — `ShopPrices::Roll` из
   `ItemPrice` / `BatteryPrice` / `SoulPrice` (единицы `MinUnits..MaxUnits`, видов 1..`MaxKinds`, по единице на вид, остаток
   случайно). Товары по порядку (предмет, батареи, душа) встают в слоты `ShopOffer` тайла магазина (роль `Shop`,

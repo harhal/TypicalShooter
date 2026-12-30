@@ -40,7 +40,6 @@ bool FLevelCoresCollectPointsTest::RunTest(const FString& Parameters)
 	USCS_Node* Podium = AddNode(*Blueprint, USceneComponent::StaticClass(), TEXT("Podium"), FTransform(FVector(100.0, 0.0, 40.0)));
 	Root->AddChildNode(Podium);
 	USCS_Node* Reward = AddNode(*Blueprint, ULevelRewardPointComponent::StaticClass(), TEXT("Reward"), FTransform(FVector(0.0, 0.0, 10.0)));
-	CastChecked<ULevelRewardPointComponent>(Reward->ComponentTemplate)->ContainerClass = AItemsContainer::StaticClass();
 	Podium->AddChildNode(Reward);
 	Root->AddChildNode(AddNode(*Blueprint, ULevelSpawnPointComponent::StaticClass(), TEXT("HatchA"), FTransform(FVector(-200.0, 0.0, 0.0))));
 	Root->AddChildNode(AddNode(*Blueprint, ULevelSpawnPointComponent::StaticClass(), TEXT("HatchB"), FTransform(FVector(0.0, 200.0, 0.0))));

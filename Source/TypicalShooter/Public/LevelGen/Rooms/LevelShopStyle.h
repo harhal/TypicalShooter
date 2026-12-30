@@ -1,5 +1,5 @@
 // Shop style (LevelStructures R9, BiomeSettings R6): a room style with what the shop sells and for how much; the item on
-// sale comes from the biome's loot table.
+// sale comes from the biome's shop loot table.
 
 #pragma once
 

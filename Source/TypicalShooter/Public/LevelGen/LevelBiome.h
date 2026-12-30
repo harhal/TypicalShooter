@@ -9,6 +9,7 @@
 #include "LevelBiome.generated.h"
 
 class ULevelTheme;
+class ULevelRewardContainers;
 class ULootTable;
 class UTexture2D;
 
@@ -26,9 +27,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
 	TObjectPtr<UTexture2D> Icon;
 
-	/** Loot of the level's reward containers and shop items. */
+	/** The containers its rewards come in, by place (LootGeneration R13). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
-	TObjectPtr<const ULootTable> LootTable;
+	TObjectPtr<const ULevelRewardContainers> RewardContainers;
+
+	/** The item its shop sells. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")
+	TObjectPtr<const ULootTable> ShopLootTable;
 
 	/** The look of the whole level. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Biome")

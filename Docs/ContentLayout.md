@@ -3,7 +3,7 @@
 Где лежит каждый ассет в `Content/`. Живой документ: обновляется в конце каждой фичи перед PR, вместе с остальной
 документацией (шаг в `.claude/skills/feature-workflow`). Фича, которая ввела раскладку, — [ContentLayout](Features/ContentLayout.md).
 
-_Сверено с контентом: 2026-12-28_
+_Сверено с контентом: 2026-12-30_
 
 ## Правило
 
@@ -35,6 +35,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери, прилавок магазина `BP_GreyRoom_Shop_Counter`) и префабы объектов слотов; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift`, ключ-карта `BP_KeyCard` |
 | `Encounters` | `DA_Encounter_` | противники стилей арен |
 | `Biomes` | `DA_Biome_`, `DA_Theme_` | биомы и их темы |
+| `RewardContainers` | `DA_RewardContainers_` | какие контейнеры стоят на каких местах уровня |
 | `Materials` | `M_`, `MI_`, `MF_` | материал темы `M_LevelTheme`, `MI_LevelTheme_*`, поверхности биомов `MI_<Биом>_Surface` |
 | `Runs` | `DA_Run_`, `DA_Layout_` | забег `DA_Run_Default`, профили раскладки |
 | `Maps` | `Lvl_` | `Lvl_Lobby`, `Lvl_Rooms`, `Lvl_TileWorkshop`, `Lvl_FirstPerson` (все в `Common/Common/Common`) |
@@ -68,7 +69,8 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 |-------|-----|-----|
 | `Story` | `Chapters` | `DA_Chapter_*` (главы сюжета; их порядок — в `DA_Run_Default` → `Chapters`) |
 | | `Comics` | `DA_Comic_*` (страницы и событие, на котором их показывают; список — Project Settings → Game → Story) |
-| `Items` | `Blueprints` | `BP_ItemsContainer` |
+| `Items` | `Blueprints` | `BP_ItemsContainer` и виды контейнеров `BP_Container_*` |
+| | `Materials` | `MI_Container_*` (цвета видов контейнеров) |
 | | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам, пистолет, гранатомёт, гаусс и его апгрейды; Project Settings → Game → Game Items) |
 | | `LootTemplates` | `DA_Loot_*` (шаблоны предметов) |
 | | `LootModifiers` | `DA_Mod_*` |

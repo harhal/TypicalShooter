@@ -46,12 +46,14 @@ bool FTileStatesRewardPointTest::RunTest(const FString& Parameters)
 	UWorld& World = *Fixture.World;
 	auto SpawnPoint = [&World](const float X)
 	{
-		return World.SpawnActor<ALevelTileTestPodium>(FVector(X, 0.f, 0.f), FRotator::ZeroRotator)->FindComponentByClass<ULevelRewardPointComponent>();
+		return World.SpawnActor<ALevelTileTestRewardPodium>(FVector(X, 0.f, 0.f), FRotator::ZeroRotator)->FindComponentByClass<ULevelRewardPointComponent>();
 	};
 	ULevelRewardPointComponent* Base = SpawnPoint(300.f);
 	ULevelRewardPointComponent* Extra = SpawnPoint(900.f);
 	ALevelArena* Arena = World.SpawnActorDeferred<ALevelArena>(ALevelArena::StaticClass(), FTransform::Identity);
-	Arena->Rewards.AddDefaulted_GetRef().Point = Base;
+	FLevelArenaReward& Waiting = Arena->Rewards.AddDefaulted_GetRef();
+	Waiting.Point = Base;
+	Waiting.ContainerClass = ALevelTileTestContainer::StaticClass();
 	Arena->FinishSpawning(FTransform::Identity);
 	TestEqual(TEXT("The base reward awaits the won fight"), Base->GetStates().GetState(), ETileState::AwaitingPower);
 	TestTrue(TEXT("That is its source"), Base->GetStates().GetSources().Contains(Arena->GetClearedPower()));
@@ -63,6 +65,7 @@ bool FTileStatesRewardPointTest::RunTest(const FString& Parameters)
 	Extra->GetStates().AddSource(Puzzle->State);
 	FLevelArenaReward Reward;
 	Reward.Point = Extra;
+	Reward.ContainerClass = ALevelTileTestContainer::StaticClass();
 	Arena->GiveWhenPowered(Reward);
 	TestFalse(TEXT("Awaits its puzzle"), Extra->IsActivated());
 	Puzzle->State->SetPowering(true);

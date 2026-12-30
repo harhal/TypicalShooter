@@ -12,10 +12,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsRewardPointTest, "TypicalShooter.Lev
 bool FLevelRoomsRewardPointTest::RunTest(const FString& Parameters)
 {
 	ShootingTest::FWorldFixture Fixture(true);
-	const ALevelTileTestPodium* Podium = Fixture.World->SpawnActor<ALevelTileTestPodium>(FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator);
+	const ALevelTileTestRewardPodium* Podium = Fixture.World->SpawnActor<ALevelTileTestRewardPodium>(FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator);
 	ULevelRewardPointComponent* Point = Podium->FindComponentByClass<ULevelRewardPointComponent>();
 	TestTrue(TEXT("It waits"), !Point->IsActivated() && !Point->GetContainer());
 	FLevelRewardSettings Settings;
+	Settings.ContainerClass = ALevelTileTestContainer::StaticClass();
 	Settings.Level = 7;
 	Settings.Rarity = 2;
 	Settings.Seed = 11;
@@ -24,7 +25,7 @@ bool FLevelRoomsRewardPointTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestTrue(TEXT("Of the point's class"), Container->IsA<ALevelTileTestContainer>());
+	TestTrue(TEXT("Of the reward's class"), Container->IsA<ALevelTileTestContainer>());
 	TestTrue(TEXT("At the point"), Container->GetActorLocation().Equals(Point->GetComponentLocation(), 1.0));
 	TestEqual(TEXT("Level"), Container->LootLevel, 7);
 	TestEqual(TEXT("Rarity"), Container->LootRarity, 2);
@@ -33,7 +34,6 @@ bool FLevelRoomsRewardPointTest::RunTest(const FString& Parameters)
 
 	// A level's arenas give their rewards out at the points of their tiles.
 	ULevelBiome* Biome = RunBuildTest::MakeBiome();
-	LevelBiomeTest::ReplaceTile(LevelBiomeTest::GetArenaStyle(*Biome), ELevelTileRole::RewardPoint, ALevelTileTestPodium::StaticClass());
 	const ALevelRoomsBuilder* Builder = RunBuildTest::SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
 	int32 Rewards = 0;
 	for (ALevelArena* Arena : Builder->GetArenas())
@@ -43,10 +43,10 @@ bool FLevelRoomsRewardPointTest::RunTest(const FString& Parameters)
 			TestNotNull(TEXT("A reward has a point"), Reward.Point.Get());
 			const AItemsContainer* Given = Arena->ActivateReward(Reward);
 			TestNotNull(TEXT("... that gives it out"), Given);
-			Rewards += Given && Given->IsA<ALevelTileTestContainer>() && Given->LootRarity == Reward.Quality ? 1 : 0;
+			Rewards += Given && Given->GetClass() == Reward.ContainerClass.Get() && Given->LootRarity == Reward.Quality ? 1 : 0;
 		}
 	}
-	TestTrue(TEXT("Arena rewards in their tile's container"), Rewards > 0);
+	TestTrue(TEXT("Arena rewards in the containers of their places"), Rewards > 0);
 	return true;
 }
 

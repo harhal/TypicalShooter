@@ -14,10 +14,11 @@
 ядро, оверрайды материалов, противники. Числа генерации и классы по умолчанию переезжают в Project Settings.
 
 ## Требования
-- R1. `ULevelBiome` содержит только: `DisplayName`, `Icon` (вместо `SignColor`), `LootTable`, `Theme` (ассет темы),
+- R1. `ULevelBiome` содержит только: `DisplayName`, `Icon` (вместо `SignColor`), `RewardContainers`, `ShopLootTable`, `Theme` (ассет темы),
   `Rooms`. Удалены: `SignColor`, `LootLevel`, `ContainerClass`, встроенный `Theme`, `Style`.
 - R2. Табличка выхода показывает иконку биома, в который ведёт выход (вместо цвета). Цвет таблички берётся из стиля HUD.
-- R3. `FLevelParams::RewardTable` удалён (он не читался). Наградные контейнеры и магазин берут лут из `LootTable` биома.
+- R3. `FLevelParams::RewardTable` удалён (он не читался). Контейнеры наград — `RewardContainers` биома ([LootGeneration](LootGeneration.md) R13), предмет
+  магазина — `ShopLootTable`.
 - R4. **Тема** `ULevelTheme` (бывший `ULevelTileStyle`, со всеми ссылками) — ассет с полями:
   - `ThemeMaterial` — один мастер-материал темы с её цветами (параметры `Theme.*`). Его получают части тайлов без
     своего материала (кроме компонентов с тегом `LevelTheme.Keep`). Материалы по ролям из `FLevelVisualTheme` уходят;
@@ -72,7 +73,7 @@
 - R15. **Ключи** механизмов генератор не выдаёт: души и батареи игрок приносит сам (лут, магазин). Контейнеров в коридорах нет.
 - R16. **Переход между слоями** — тайл роли `Elevator`. Лифт-платформа (`ALevelLift`, роль `Lift`, доля `LiftShare`)
   удалён: на каждом переходе — тайл этой роли.
-- R17. **Награда** — ревард поинт комнаты: генератор сообщает ему, что выдать (таблица, уровень, сид, редкость), событие
+- R17. **Награда** — ревард поинт комнаты: генератор сообщает ему, что выдать (класс контейнера, уровень, сид, редкость), событие
   комнаты (бой, головоломка) **активирует** его, а контейнер он выдаёт по своей логике. Роли `Container` нет;
   `RewardPoint` обязателен для арен и комнат наград. Лифты наград не выдают: особая награда — на арене
   босса ([BossArena](BossArena.md) R7).
@@ -150,7 +151,8 @@ UCLASS() class ULevelBiome : public UPrimaryDataAsset
 {
     FText DisplayName;
     TObjectPtr<UTexture2D> Icon;                   // was SignColor
-    TObjectPtr<const ULootTable> LootTable;
+    TObjectPtr<const ULevelRewardContainers> RewardContainers;
+    TObjectPtr<const ULootTable> ShopLootTable;
     TObjectPtr<const ULevelTheme> Theme;           // was inline FLevelVisualTheme + Style
     FLevelBiomeRooms Rooms;                        // was FLevelRoomsBiome
 };
@@ -211,7 +213,7 @@ UCLASS() class ULevelArenaStyle : public ULevelRoomStyle      // the class name 
 UCLASS() class ULevelShopStyle : public ULevelRoomStyle
 {
     int32 BatteryOffers; bool bSoulOffer;
-    FShopPriceRange ItemPrice, BatteryPrice, SoulPrice;          // the item comes from the biome's LootTable
+    FShopPriceRange ItemPrice, BatteryPrice, SoulPrice;          // the item comes from the biome's ShopLootTable
 };
 
 UCLASS() class ULevelElevatorStyle : public ULevelRoomStyle {};
@@ -355,7 +357,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `FLevelMechanismSpot::Resource` на всех машинах: от этого зависит редкость наград), предложение — из набора магазина,
   контейнер — из набора комнаты, где лежит награда или ключ. Нет объекта триггера — головоломки нет, её награда закрыта.
 - **Данные стилей**: виды разрушаемых триггеров (`DestructibleVariants`) и волны (`Encounter`) — стиль арены, босс — ярус
-  биома, цены и состав магазина — стиль магазина (предмет — из `LootTable` биома).
+  биома, цены и состав магазина — стиль магазина (предмет — из `ShopLootTable` биома).
 - **Высота** (R10a): строитель кладёт высоты стилей `BigArenaStyles` в `FLevelRoomsParams::BigArenaHeights`
   (`LevelRoomStyles::GetHeightOptions`), план выбирает запись и поднимает арену (подробно — [LevelRooms](LevelRooms.md),
   [LevelStructures](LevelStructures.md) R11, [LevelGenerationRules](LevelGenerationRules.md) A5).
@@ -379,8 +381,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 - **Ниша скоса** (R20, `ALevelChamferNiche`, части — в блюпринтах, `DA_Tile_ChamferNiche` / `DA_Tile_Slums_ChamferNiche`): проём 160 см с полкой
   на 40 см, один слот на любой вид триггера и механизм. Размер проёма не зависит от растяжения скоса, глубина подходит и
   самому короткому. Над лестницей скос сплошной, слоты клеток лестниц не используются. Частоту ниш задаёт вес в наборе.
-- **Награды** (`LevelGen/LevelReward.h`): `FLevelRewardSettings` (таблица, уровень, редкость, сид, имя),
-  `LevelRewards::SpawnContainer`. Ревард поинт (`ULevelRewardPointComponent`: `ContainerClass`, виртуальный `Activate` —
+- **Награды** (`LevelGen/LevelReward.h`): `FLevelRewardSettings` (класс контейнера, уровень, редкость, сид),
+  `LevelRewards::SpawnContainer`. Ревард поинт (`ULevelRewardPointComponent`: виртуальный `Activate` —
   один раз, событие `OnActivated`) стоит в префабе тайла `RewardPoint` или ядра; строитель находит точку награды
   (`GetRewardPoint`), арена активирует её (`ALevelArena::ActivateReward`). Нет точки — нет награды (предупреждение).
   Награду босса так же выдаёт его арена. Уровень лута вне забега —
@@ -431,4 +433,4 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `FLevelThemeColors`, `ULevelTheme`, `FLevelSkySettings`) получают одно имя.
 
 ---
-_Сверено с кодом: 2026-12-27_
+_Сверено с кодом: 2026-12-30 (награды), 2026-12-27_

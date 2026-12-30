@@ -345,6 +345,10 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckBiome(const ULevelBiome& Biome
 	{
 		LevelTileSetValidationPrivate::CheckTileStates(Elevator->GetName(), *Elevator->TileSet, ELevelTileRole::Exit, Issues);
 	}
+	if (!Biome.RewardContainers)
+	{
+		Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("No reward containers: the arenas give nothing."))});
+	}
 	LevelTileSetValidationPrivate::CheckBossArena(Biome, Issues);
 	TArray<const ULevelRoomStyle*> Others = {Biome.Rooms.CorridorStyle.Get(), Biome.Rooms.ShopStyle.Get(), Biome.Rooms.RewardRoomStyle.Get(),
 		Biome.Rooms.BossArenaStyle.Get()};
