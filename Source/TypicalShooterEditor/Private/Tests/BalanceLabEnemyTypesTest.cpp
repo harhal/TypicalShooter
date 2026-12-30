@@ -88,10 +88,10 @@ namespace BalanceLabEnemyTypesTest
 		const FString Name = Class->GetName();
 		const FBalanceEnemy Enemy = BalanceEnemies::Resolve(Class, Level);
 		FBalanceEnemyFire Fire(MakeArrayView(&Enemy, 1));
-		TArray<float> Predicted;
+		TArray<FHit> Predicted;
 		while (const TOptional<FBalanceHit> Hit = Fire.Step(Seconds + 0.5f)) // a hit right at the end counts in the game
 		{
-			Predicted.Add(Hit->Time);
+			Predicted.Add({ Hit->Time, Hit->Damage->GetTotal() });
 		}
 		const TArray<FHit> Hits = AttackInGame(Class, Distance, Seconds);
 		if (!Test.TestTrue(*(Name + TEXT(": it hits in the game")), !Hits.IsEmpty())
@@ -101,13 +101,13 @@ namespace BalanceLabEnemyTypesTest
 		}
 		for (int32 Index = 0; Index < Hits.Num(); ++Index)
 		{
-			Test.TestEqual(*FString::Printf(TEXT("%s: time of hit %d"), *Name, Index + 1), Predicted[Index], Hits[Index].Time, TimeTolerance);
-			Test.TestEqual(*FString::Printf(TEXT("%s: damage of hit %d"), *Name, Index + 1), Enemy.Attack.Damage.GetTotal(), Hits[Index].Damage,
+			Test.TestEqual(*FString::Printf(TEXT("%s: time of hit %d"), *Name, Index + 1), Predicted[Index].Time, Hits[Index].Time, TimeTolerance);
+			Test.TestEqual(*FString::Printf(TEXT("%s: damage of hit %d"), *Name, Index + 1), Predicted[Index].Damage, Hits[Index].Damage,
 				0.05f * Hits[Index].Damage);
 		}
 		if (Predicted.Num() > Hits.Num())
 		{
-			Test.TestTrue(*(Name + TEXT(": no extra hits are predicted")), Predicted[Hits.Num()] > Seconds - TimeTolerance);
+			Test.TestTrue(*(Name + TEXT(": no extra hits are predicted")), Predicted[Hits.Num()].Time > Seconds - TimeTolerance);
 		}
 	}
 }
@@ -118,7 +118,7 @@ bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
 	using namespace BalanceLabEnemyTypesTest;
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::CyberDog), 100.f, 6.f);
 	// Its flight weaves: the dash is a little shorter or longer.
-	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), 450.f, 3.f, 0.15f);
+	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), 450.f, 3.f, 0.15f); // the blast, then the pool
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Caster), 900.f, 8.5f);
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Hacker), 900.f, 15.f);
 

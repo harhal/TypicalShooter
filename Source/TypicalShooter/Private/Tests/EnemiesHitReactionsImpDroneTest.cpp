@@ -62,7 +62,7 @@ bool FEnemiesHitReactionsImpDroneTest::RunTest(const FString& Parameters)
 	const FRocked Dead(MOVE_Flying);
 	for (AEnemyImpDrone* Drone : {Dead.Hit, Dead.Still})
 	{
-		Drone->DeathFuseTime = 5.f;
+		Drone->LightFuse(5.f);
 		EnemiesTest::Hit(Drone, 10.f * Drone->GetHealth()->GetMaxHealth());
 	}
 	Dead.F.Tick(0.1f);
