@@ -230,7 +230,7 @@
   `Hash(сид, "LootJunk")`, так что предметы таблицы от хлама не меняются; по умолчанию 0.
 
 - **Цена** (`Shop/JunkPrice.h`): `FJunkAmount {Kind, Count}`, цена — `TArray<FJunkAmount>` (количества одного вида
-  складываются). `JunkPrice::PickPayment(Price, Items)` — ровно цена: первые предметы каждого вида по порядку, не-хлам и
+  складываются). `JunkPrice::PickPayment(Price, Items)` — ровно цена: первые предметы каждого вида по порядку (стопка — по разу на каждую взятую единицу), не-хлам и
   лишнее не трогаются; не хватает — пусто. `CanPay` — хватает ли. `Describe` — «2 Chrome + 1 Sulfur».
   `ShopPrices::Roll(Range, Kinds, Random)` берёт виды по тем же весам; редкий вид (`bRare`: батарейка, душа) — не больше одной
   штуки и не единственный в цене. Вид самого товара в его цену не попадает.
@@ -238,7 +238,7 @@
 - **Предложение** (`LevelGen/Rooms/LevelShopOffer.h`): `ALevelShopOffer` — наследник `AItemsContainer` (реплицируется, сетка
   радиуса 1; вид, тексты и поведение — в `BP_GreyRoom_ShopOffer`, [NoConstantsInCode](NoConstantsInCode.md)). `SetOffer(товар, цена)` до `FinishSpawning`; цена и имя
   товара реплицируются для имени в списке взаимодействия («Shop · Soul for 2 Chrome + 1 Sulfur» / «… · sold»). Сервер на
-  каждое событие раскладки: пока не продано и `JunkPrice::PickPayment` не пусто — «Готова» (сначала: изменения ниже
+  каждое событие раскладки и каждое изменение количества в стопке: пока не продано и `JunkPrice::PickPayment` не пусто — «Готова» (сначала: изменения ниже
   снова зовут обработчик), одной пачкой (`FScopedLayoutBatch`) убирает оплату и кладёт товар в свободную клетку. Дальше —
   обычный контейнер.
 - **Шапка над сеткой** (D2, D3; `UI/ItemsContainer/ItemsContainerCaption.h`, `UI/Slate/ContainerCaption.h`): модель

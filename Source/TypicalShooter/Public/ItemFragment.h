@@ -42,6 +42,17 @@ struct TYPICALSHOOTER_API FGrid_ItemFragment : public FItemFragment
 	int32 Size = 1;
 };
 
+/** Equal items share a cell (LootGeneration R20); an item without it takes a cell alone. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FStack_ItemFragment : public FItemFragment
+{
+	GENERATED_BODY()
+
+	/** Items in one cell. */
+	UPROPERTY(EditAnywhere, Category = "Item Fragment", meta = (ClampMin = 1))
+	int32 MaxCount = 1;
+};
+
 /** Display data shown by inventory UI. */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FInfo_ItemFragment : public FItemFragment

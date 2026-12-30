@@ -1,5 +1,6 @@
 #include "Shop/JunkPrice.h"
 
+#include "InventoryItem.h"
 #include "Shop/ShopSettings.h"
 
 namespace JunkPriceImpl
@@ -23,7 +24,7 @@ TArray<UInventoryItem*> JunkPrice::PickPayment(const TArray<FJunkAmount>& Price,
 	for (UInventoryItem* Item : Items)
 	{
 		const TOptional<EJunkKind> Kind = JunkItems::GetKind(Item);
-		if (Kind.IsSet() && Needed[static_cast<int32>(*Kind)] > 0)
+		for (int32 Units = Kind ? Item->GetItemCount() : 0; Units > 0 && Needed[static_cast<int32>(*Kind)] > 0; --Units)
 		{
 			--Needed[static_cast<int32>(*Kind)];
 			Payment.Add(Item);
@@ -58,7 +59,7 @@ FText JunkPrice::DescribeProgress(const TArray<FJunkAmount>& Price, const TArray
 	{
 		if (const TOptional<EJunkKind> Kind = JunkItems::GetKind(Item))
 		{
-			++Held[static_cast<int32>(*Kind)];
+			Held[static_cast<int32>(*Kind)] += Item->GetItemCount();
 		}
 	}
 	TArray<FText> Parts;

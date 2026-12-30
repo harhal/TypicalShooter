@@ -41,7 +41,13 @@ public:
 	virtual FSlateBrush GetItemIcon() const override;
 	virtual FText GetItemName() const override;
 	virtual FText GetItemDescription() const override;
-	virtual int32 GetItemCount() const override;
+	/** Units in this stack, at least 1. Server-side state, replicated. */
+	virtual int32 GetItemCount() const override { return Count; }
+	/** Within 1 and GetMaxItemCount; reports the change like SetCharge. */
+	void SetItemCount(int32 NewCount);
+	int32 GetMaxItemCount() const;
+	/** The same item, and nothing either of them remembers would get lost in one stack. */
+	bool CanStackWith(const UInventoryItem& Other) const;
 	virtual TOptional<FItemRarityDisplay> GetItemRarity() const override;
 
 	/** Clockwise 60-degree steps, 0..5 (power grid R3). Server-side state, replicated. */
@@ -62,7 +68,7 @@ public:
 	/** Charges or a remembered number changed; also for an item outside any inventory (a slot's built-in one). */
 	FSimpleMulticastDelegate& GetStateChangedDelegate() { return StateChangedDelegate; }
 
-	/** New item with the same manifest and instance state (rotation, charges, remembered numbers), owned by Outer (for moving between
+	/** New item with the same manifest and instance state (rotation, charges, count, remembered numbers), owned by Outer (for moving between
 	 *  inventories; power grid R3a, power sources R5). */
 	UInventoryItem* CloneFor(UObject* Outer) const;
 
@@ -83,6 +89,12 @@ protected:
 	/** Clients: report the charges through the owning inventory's item state event. */
 	UFUNCTION()
 	void OnRep_Charge();
+
+	UPROPERTY(VisibleAnywhere, ReplicatedUsing = OnRep_Count)
+	int32 Count = 1;
+
+	UFUNCTION()
+	void OnRep_Count() { NotifyStateChanged(); }
 
 	UPROPERTY(ReplicatedUsing = OnRep_StateValues)
 	TArray<FItemStateValue> StateValues;

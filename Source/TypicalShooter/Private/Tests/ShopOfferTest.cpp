@@ -10,6 +10,7 @@
 #include "ShootingTestFixture.h"
 #include "TileTestContent.h"
 #include "PowerGrid/PowerResourceFragment.h"
+#include "InventoryStacks.h"
 #include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
 #include "Shop/JunkPrice.h"
@@ -99,6 +100,24 @@ bool FShopOfferTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Bone buys the battery"), Battery->IsSold());
 	TestEqual(TEXT("Extra junk stays"), CountJunk(*Battery, EJunkKind::Chrome), 1);
 	TestEqual(TEXT("Paid bone is gone"), CountJunk(*Battery, EJunkKind::Bone), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShopOfferStackTest, "TypicalShooter.Shop.PaidFromStack", ShopOfferTest::Flags)
+bool FShopOfferStackTest::RunTest(const FString& Parameters)
+{
+	using namespace ShopOfferTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	ALevelShopOffer* Offer = SpawnOffer(*Fixture.World, {{EJunkKind::Chrome, 3}}, GameItems::MakeSoul(), FVector::ZeroVector);
+	const FInventoryItemManifest Chrome = GameItems::MakeJunk(EJunkKind::Chrome);
+	UInventoryItem* Stack = InventoryStacks::Add(*Offer->InventoryComponent, Chrome);
+	InventoryStacks::Add(*Offer->InventoryComponent, Chrome);
+	TestFalse(TEXT("Two of three"), Offer->IsSold());
+	TestTrue(TEXT("The caption counts the units"), Offer->GetCaption().Detail.ToString().Contains(TEXT("2/3")));
+	Stack->SetItemCount(5);
+	TestTrue(TEXT("A stack that grew pays"), Offer->IsSold());
+	TestEqual(TEXT("Exactly the price is taken from it"), Stack->GetItemCount(), 2);
+	TestEqual(TEXT("The goods are there"), CountSouls(*Offer), 1);
 	return true;
 }
 

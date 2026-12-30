@@ -5,6 +5,7 @@
 #include "HhGridFunctions.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "InventoryStacks.h"
 #include "InventoryLayout.h"
 #include "UI/InventoryUISettings.h"
 #include "UI/ItemsContainer/ItemsContainer_Model.h"
@@ -355,8 +356,8 @@ bool UInventoryUISubsystem::QuickTransfer(UInventoryItem* Item)
 		bSourceListed |= Inventory == SourceInventory;
 		Target = Inventory && Inventory != SourceInventory ? Inventory : Target;
 	}
-	const TOptional<FHhAxialCoord> FreeLocation = bSourceListed && Target ? Target->FindFreeLocation() : TOptional<FHhAxialCoord>();
-	if (!FreeLocation)
+	const TArray<FHhAxialCoord> Locations = bSourceListed && Target ? InventoryStacks::Plan(*Target, *Item).Locations : TArray<FHhAxialCoord>();
+	if (Locations.IsEmpty())
 	{
 		return false;
 	}
@@ -365,7 +366,10 @@ bool UInventoryUISubsystem::QuickTransfer(UInventoryItem* Item)
 	{
 		SelectedItem.Reset();
 	}
-	Source->RequestTransferItem(Item, TScriptInterface<IItemsContainer_Model>(Target), *FreeLocation);
+	for (const FHhAxialCoord& Location : Locations)
+	{
+		Source->RequestTransferItem(Item, TScriptInterface<IItemsContainer_Model>(Target), Location);
+	}
 	NotifyChanged();
 	return true;
 }

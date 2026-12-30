@@ -17,13 +17,14 @@
 - [`FItemFragment`](../../Source/TypicalShooter/Public/ItemFragment.h) — базовый фрагмент с опциональным
   `FragmentTag` (GameplayTag), чтобы различать несколько фрагментов одного типа.
   - `FGrid_ItemFragment` — `Size` (размер на сетке; задел, не используется).
+  - `FStack_ItemFragment` — `MaxCount`: сколько штук лежит в одной клетке.
   - `FInfo_ItemFragment` — `DisplayName`, `Description`, `Icon` (данные для UI).
 - Поиск фрагментов: `GetFragmentOfType<T>()` — первый фрагмент типа `T` (или наследника);
   `GetFragment<T>(Tag)` — первый с точным совпадением тега.
 - `ManifestItem(Outer)` создаёт [`UInventoryItem`](../../Source/TypicalShooter/Public/InventoryItem.h) —
   runtime-экземпляр, хранящий копию манифеста (`FInstancedStruct`, реплицируется) и реализующий
   `IInventoryItem_Model` для UI. Без `FInfo_ItemFragment` имя/описание пустые, иконка — пустая кисть.
-- `GetItemCount()` всегда `1`: стаков пока нет.
+- `GetItemCount()` — количество в стопке, предел задаёт `FStack_ItemFragment` ([Inventory](Inventory.md), «Стопки»).
 
 ## Настройка контента
 Добавить элемент в массив манифестов → в `Fragments` выбрать тип фрагмента и заполнить поля.

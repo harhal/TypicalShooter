@@ -39,7 +39,8 @@ public:
 
 	/**
 	 * Server only. Puts Item (placed in this inventory) at Location of Target, which may be this inventory.
-	 * If the target cell is occupied the two items swap places. Between inventories the item is re-created
+	 * If the target cell is occupied the two items swap places, or a stack of the same item there takes what fits
+	 * (false if it is full). Between inventories the item is re-created
 	 * in the target with UInventoryItem::CloneFor (manifest + instance state).
 	 */
 	bool TransferItem(UInventoryItem* Item, UInventoryComponent* Target, const FHhAxialCoord& Location);
@@ -50,7 +51,7 @@ public:
 	/** Server only. Removes Item (placed in this inventory) for good; refused while locked. */
 	bool DestroyItem(UInventoryItem* Item);
 
-	/** Server only. TransferItem to Target's first free cell; false if Target is full. */
+	/** Server only. TransferItem to Target's stacks of the same item, then to its first free cell; false if something is left. */
 	bool TransferItemToFreeLocation(UInventoryItem* Item, UInventoryComponent* Target);
 
 	/**

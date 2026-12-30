@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "HhGridFunctions.h"
 #include "InventoryItem.h"
+#include "InventoryStacks.h"
 #include "ItemBuild/InventorySlotLayout.h"
 #include "Net/UnrealNetwork.h"
 #include "TypicalShooterPlayerController.h"
@@ -124,6 +125,11 @@ bool UInventoryComponent::TransferItem(UInventoryItem* Item, UInventoryComponent
 	FScopedLayoutBatch SourceBatch(this);
 	FScopedLayoutBatch TargetBatch(Target);
 
+	if (Occupant && Occupant != Item && Occupant->CanStackWith(*Item))
+	{
+		return InventoryStacks::Merge(*this, *Item, *Occupant);
+	}
+
 	if (Target == this)
 	{
 		if (!Occupant)
@@ -178,8 +184,21 @@ bool UInventoryComponent::DestroyItem(UInventoryItem* Item)
 
 bool UInventoryComponent::TransferItemToFreeLocation(UInventoryItem* Item, UInventoryComponent* Target)
 {
-	const TOptional<FHhAxialCoord> FreeLocation = Target ? Target->FindFreeLocation() : TOptional<FHhAxialCoord>();
-	return FreeLocation.IsSet() && TransferItem(Item, Target, FreeLocation.GetValue());
+	if (!Item || !Target)
+	{
+		return false;
+	}
+	const InventoryStacks::FPlan Plan = InventoryStacks::Plan(*Target, *Item);
+	FScopedLayoutBatch SourceBatch(this);
+	FScopedLayoutBatch TargetBatch(Target);
+	for (const FHhAxialCoord& Location : Plan.Locations)
+	{
+		if (!TransferItem(Item, Target, Location))
+		{
+			return false;
+		}
+	}
+	return Plan.Left == 0;
 }
 
 void UInventoryComponent::SetGridRadius(const int32 InGridRadius)

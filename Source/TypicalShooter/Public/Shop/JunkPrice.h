@@ -25,7 +25,7 @@ namespace JunkPrice
 	/** Items hold at least the price of every kind (amounts of one kind add up). */
 	TYPICALSHOOTER_API bool CanPay(const TArray<FJunkAmount>& Price, const TArray<UInventoryItem*>& Items);
 
-	/** Exactly the junk paying Price, the first items of each kind in order; empty if Items cannot pay. */
+	/** Exactly the junk paying Price, the first items of each kind in order, a stack once per unit taken from it; empty if Items cannot pay. */
 	TYPICALSHOOTER_API TArray<UInventoryItem*> PickPayment(const TArray<FJunkAmount>& Price, const TArray<UInventoryItem*>& Items);
 
 	/** "2 Chrome + 1 Sulfur". */

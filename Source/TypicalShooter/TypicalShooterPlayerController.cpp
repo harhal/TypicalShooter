@@ -607,10 +607,8 @@ void ATypicalShooterPlayerController::ServerTakeItems_Implementation(UInventoryC
 	UInventoryComponent::FScopedLayoutBatch TargetBatch(Target);
 	for (UInventoryItem* Item : ToTake)
 	{
-		if (!Source->TransferItemToFreeLocation(Item, Target))
-		{
-			break; // the pawn's inventory is full (or the item is gone)
-		}
+		// What does not fit stays; the next one may still find a stack with room.
+		Source->TransferItemToFreeLocation(Item, Target);
 	}
 }
 

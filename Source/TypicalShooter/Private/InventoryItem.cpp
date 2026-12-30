@@ -21,6 +21,7 @@ void UInventoryItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(ThisClass, ItemManifest);
 	DOREPLIFETIME(ThisClass, Rotation);
 	DOREPLIFETIME(ThisClass, Charge);
+	DOREPLIFETIME(ThisClass, Count);
 	DOREPLIFETIME(ThisClass, StateValues);
 }
 
@@ -90,6 +91,7 @@ UInventoryItem* UInventoryItem::CloneFor(UObject* Outer) const
 	Clone->ItemManifest = ItemManifest;
 	Clone->Rotation = Rotation;
 	Clone->Charge = Charge;
+	Clone->Count = Count;
 	Clone->StateValues = StateValues;
 	return Clone;
 }
@@ -136,10 +138,23 @@ FText UInventoryItem::GetItemDescription() const
 	return Info ? Info->Description : FText::GetEmpty();
 }
 
-int32 UInventoryItem::GetItemCount() const
+void UInventoryItem::SetItemCount(const int32 NewCount)
 {
-	// Stacking is not implemented yet: every item is a single unit.
-	return 1;
+	Count = FMath::Clamp(NewCount, 1, GetMaxItemCount());
+	NotifyStateChanged();
+}
+
+int32 UInventoryItem::GetMaxItemCount() const
+{
+	const FInventoryItemManifest* Manifest = GetItemManifest();
+	const FStack_ItemFragment* Stack = Manifest ? Manifest->GetFragmentOfType<FStack_ItemFragment>() : nullptr;
+	return Stack ? FMath::Max(1, Stack->MaxCount) : 1;
+}
+
+bool UInventoryItem::CanStackWith(const UInventoryItem& Other) const
+{
+	return GetMaxItemCount() > 1 && Charge == Other.Charge && StateValues.IsEmpty() && Other.StateValues.IsEmpty()
+		&& ItemManifest == Other.ItemManifest;
 }
 
 TOptional<FItemRarityDisplay> UInventoryItem::GetItemRarity() const

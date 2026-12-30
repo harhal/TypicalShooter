@@ -6,6 +6,8 @@
 #include "HhGridFunctions.h"
 #include "Components/SphereComponent.h"
 #include "InventoryComponent.h"
+#include "InventoryItem.h"
+#include "InventoryStacks.h"
 #include "Loot/LootAreas.h"
 #include "Loot/LootTable.h"
 #include "PowerGrid/PowerGridComponent.h"
@@ -51,12 +53,7 @@ void AItemsContainer::PlaceLootItems()
 	int32 Placed = 0;
 	for (const FInventoryItemManifest& Manifest : Loot)
 	{
-		const TOptional<FHhAxialCoord> Location = InventoryComponent->FindFreeLocation();
-		if (!Location || !InventoryComponent->AddItem(Manifest, *Location))
-		{
-			break;
-		}
-		++Placed;
+		Placed += InventoryStacks::Add(*InventoryComponent, Manifest) ? 1 : 0;
 	}
 	if (Placed < Loot.Num())
 	{

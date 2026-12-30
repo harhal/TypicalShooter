@@ -5,7 +5,8 @@
 
 ## Инвентарь — `InventoryComponent.h`
 - **Изменения только на сервере:** `AddItem`, `RemoveItem`, `MoveItem`, `TransferItem`, `RotateItem`, `DestroyItem`.
-- Занятая клетка при `TransferItem` меняет предметы местами. Между инвентарями предмет создаётся заново: старый
+- Стопки (`InventoryStacks`): `Add`, `RemoveUnit`, `Plan`; рост стопки приходит в `GetItemStateChangedDelegate`, не в событие раскладки.
+- Занятая клетка при `TransferItem` меняет предметы местами, стопка того же предмета забирает сколько влезет. Между инвентарями предмет создаётся заново: старый
   указатель на `UInventoryItem` после переноса не использовать.
 - Слоты и области (инвентарь персонажа): `SetSlots`, `OpenArea` — на сервере; открытые на старте — `UInventorySlotLayout::GetStartingAreas()`; `GetSlotLayout()` — `nullptr` у контейнеров.
 - Открыть область навсегда — `UInventoryAreasComponent::RequestOpen(область)` на машине игрока: сервер открывает, машина игрока сохраняет. `OpenArea` сам ничего не сохраняет.
