@@ -54,6 +54,9 @@ private:
 	void FireShot();
 	/** The next shot with the numbers and the replacements of the build, without the spread. */
 	FShotVolley MakeVolley(const FItemBuildValues& Values) const;
+	/** Listens to the projectiles of a shot. */
+	void Follow(const TArray<AShotProjectile*>& Shots);
+	void HandleShotHit(const AShotProjectile& Shot, const FHitResult& Hit);
 	void Finish();
 	void SetTimer(float Delay, void (UItemAttackAbility::*Callback)());
 

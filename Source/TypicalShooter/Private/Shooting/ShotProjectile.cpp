@@ -93,6 +93,7 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 			Curse->OnProjectileHit({ Hit.GetActor(), Away.GetSafeNormal(), Params.Damage.Instigator.Get() });
 		}
 		ExplodeAt(Hit.Location);
+		HitDelegate.Broadcast(*this, Hit);
 	}
 	Params.Damage.Scale(1.f - Params.DamageLossPerHit);
 	// A sticky shot stops in its first hit (R22).

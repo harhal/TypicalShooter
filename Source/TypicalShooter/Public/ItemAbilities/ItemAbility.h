@@ -9,6 +9,7 @@
 class UInventoryComponent;
 class UInventoryItem;
 class UItemBuildComponent;
+struct FItemTrigger;
 struct FItemBuildUse;
 struct FItemBuildValues;
 struct FItemSlotBuild;
@@ -90,6 +91,11 @@ protected:
 	/** Server: the inventory changed and the item still works in its slot; its numbers may be new. */
 	UFUNCTION(BlueprintNativeEvent, Category = "Item")
 	void OnBuildChanged();
+
+	/** Server: something happened to a shot of the item. It comes only while the item works: a shot that flies on after its weapon
+	 *  has left the slot tells nothing (R49). */
+	UFUNCTION(BlueprintNativeEvent, Category = "Item")
+	void OnTrigger(const FItemTrigger& Trigger);
 
 	/** Server: a number the item remembers changed. */
 	UFUNCTION(BlueprintNativeEvent, Category = "Item")

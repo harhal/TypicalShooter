@@ -31,8 +31,8 @@ struct FShotVolley
 
 namespace ShotVolley
 {
-	/** Server: spawns the projectiles. */
-	TYPICALSHOOTER_API void Fire(AActor& Shooter, const FShotVolley& Volley);
+	/** Server: spawns the projectiles and returns them. */
+	TYPICALSHOOTER_API TArray<AShotProjectile*> Fire(AActor& Shooter, const FShotVolley& Volley);
 
 	/** Kicks the shooter's aim (R12) and plays its shot animation, if it has the components. */
 	TYPICALSHOOTER_API void PlayRecoil(const AActor& Shooter, const FAttackStats& Stats);

@@ -5,6 +5,7 @@
 #include "Curses/ReceiverCurse.h"
 #include "ItemAbilities/ItemAbility.h"
 #include "ItemAbilities/ItemAttackAbility.h"
+#include "ItemAbilities/ItemTrigger.h"
 #include "NativeGameplayTags.h"
 #include "Weapons/WeaponCoolingAbility.h"
 #include "TestItemAbility.generated.h"
@@ -47,6 +48,11 @@ class TYPICALSHOOTER_API UTestItemAttackAbility : public UItemAttackAbility
 
 public:
 	UTestItemAttackAbility(); // explosions without a falloff
+
+	TArray<FItemTrigger> Triggers;
+
+protected:
+	virtual void OnTrigger_Implementation(const FItemTrigger& Trigger) override { Triggers.Add(Trigger); }
 };
 
 UCLASS(NotBlueprintable, HideDropdown)

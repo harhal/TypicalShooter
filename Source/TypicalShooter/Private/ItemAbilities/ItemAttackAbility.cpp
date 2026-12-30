@@ -5,10 +5,12 @@
 #include "ItemAbilities/ItemAttackStats.h"
 #include "ItemAbilities/ItemCurse.h"
 #include "ItemAbilities/ItemProjectile.h"
+#include "ItemAbilities/ItemTrigger.h"
 #include "ItemBuild/ItemBuildSolver.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "Misc/DataValidation.h"
 #include "Movement/MovementTags.h"
+#include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/ShotVolley.h"
 #include "TimerManager.h"
@@ -131,10 +133,35 @@ void UItemAttackAbility::FireShot()
 	// The shot uses the spread reached so far, then grows it and kicks the aim (receiver abilities R12).
 	const FAttackStats& Stats = Volley.Stats;
 	Volley.SpreadDegrees = Spread.Get(Now, Stats.SpreadRecovery);
-	ShotVolley::Fire(Shooter, Volley);
+	Follow(ShotVolley::Fire(Shooter, Volley));
 	Spread.AddShot(Now, Stats.SpreadRecovery, Stats.SpreadPerShot, Stats.SpreadMax);
 	ShotVolley::PlayRecoil(Shooter, Stats);
 	AddHeat(Heat);
+}
+
+void UItemAttackAbility::Follow(const TArray<AShotProjectile*>& Shots)
+{
+	for (AShotProjectile* Shot : Shots)
+	{
+		Shot->GetHitDelegate().AddUObject(this, &ThisClass::HandleShotHit);
+	}
+}
+
+void UItemAttackAbility::HandleShotHit(const AShotProjectile& Shot, const FHitResult& Hit)
+{
+	if (!GetBuildValues())
+	{
+		return; // the weapon has left its slot (R49)
+	}
+	FItemTrigger Trigger;
+	const bool bTarget = IShotDamageReceiver::FindOnActor(Hit.GetActor()) != nullptr;
+	Trigger.Kind = bTarget ? ItemTriggerTags::Item_Trigger_Hit_Target : ItemTriggerTags::Item_Trigger_Hit_World;
+	Trigger.Location = Hit.Location;
+	Trigger.Normal = Hit.ImpactNormal;
+	Trigger.Direction = Shot.GetVelocity().GetSafeNormal();
+	Trigger.Target = bTarget ? Hit.GetActor() : nullptr;
+	Trigger.Amount = Shot.GetRemainingDamage().GetTotal();
+	OnTrigger(Trigger);
 }
 
 void UItemAttackAbility::Finish()

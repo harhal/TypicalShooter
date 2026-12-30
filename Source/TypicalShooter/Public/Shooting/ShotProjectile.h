@@ -14,6 +14,9 @@ class UShotProjectileMovementComponent;
 class USphereComponent;
 class UStaticMeshComponent;
 
+class AShotProjectile;
+DECLARE_MULTICAST_DELEGATE_TwoParams(FShotHitDelegate, const AShotProjectile& /*Shot*/, const FHitResult& /*Hit*/);
+
 /** Everything a projectile needs from the attack that fired it. */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FProjectileShotParams
@@ -73,6 +76,9 @@ public:
 	/** Called on every blocking hit: applies damage and explodes (server), loses a share of the damage. True = keep flying through. */
 	virtual bool HandleShotHit(const FHitResult& Hit);
 
+	/** Server: after the damage and the explosion of every hit, before the shot loses its share. */
+	FShotHitDelegate& GetHitDelegate() { return HitDelegate; }
+
 	const FProjectileShotParams& GetShot() const { return Params; }
 	const FShotDamage& GetRemainingDamage() const { return Params.Damage; }
 	float GetTraveledDistance() const { return TraveledDistance; }
@@ -129,4 +135,5 @@ private:
 
 	FVector LastLocation = FVector::ZeroVector;
 	float TraveledDistance = 0.f;
+	FShotHitDelegate HitDelegate;
 };

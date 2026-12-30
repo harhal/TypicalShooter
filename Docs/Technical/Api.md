@@ -66,6 +66,8 @@
 - **Абилка предмета** — наследник `UItemAbility` (`ItemAbilities/ItemAbility.h`), выдавать с предметом в `SourceObject`.
   - Чтение: `GetItemProperty`, `HasItemTrait`, `GetUpgrades(Role)`, `GetUpgradeProperty`, `GetItemState`; инвентарь —
     `GetItemInSlot`, `GetNeighbors`, `FindItems(роль или особенность)`.
+  - Событие `OnTrigger(FItemTrigger)` — что случилось со снарядом предмета: вид `Item.Trigger.*`, точка, нормаль, направление, цель, величина.
+    Только на сервере и пока предмет работает.
   - `UItemAttackAbility` — готовая атака оружия: снаряд, рисунок и вид взрыва в блюпринте, числа из сборки.
   - Новый вид заменяемого поведения: наследник `FItemBehavior` (`ItemBuild/ItemBehavior.h`), в абилке —
     `GetBuildValues()->FindReplacement<Вид>()`, `nullptr` = замены нет.

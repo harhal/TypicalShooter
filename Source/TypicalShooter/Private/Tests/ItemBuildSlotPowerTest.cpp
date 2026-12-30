@@ -50,6 +50,32 @@ bool FSlotPowerRootTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSlotPowerLinkedTest, "TypicalShooter.ItemBuild.SlotPower.FeedsLinkedWeapons", ItemBuildFixture::Flags)
+bool FSlotPowerLinkedTest::RunTest(const FString& Parameters)
+{
+	using namespace ItemBuildSlotPowerTest;
+	// A chain of three guns to the right, a battery at the second one, the same gun as ammo of the first.
+	FItem Gun(TEXT("Weapon"), { Port(EHexFace::Right, TEXT("Weapon")), Port(EHexFace::TopRight, TEXT("Power")), Port(EHexFace::Left, TEXT("Ammo")) });
+	Gun.Own(TEXT("Power"), 0.f);
+	FItem Battery(TEXT("Power"), {});
+	Battery.Give(TEXT("Power"), 50.f);
+	FItem Shell(TEXT("Ammo"), {});
+	Shell.Own(TEXT("Power"), 0.f);
+	const TArray<FItemBuildPlacement> Items = { Gun.At(0, 0), Gun.At(1, 0), Gun.At(2, 0), Battery.At(2, -1), Shell.At(-1, 0) };
+	const TArray<FItemUpgradeNode> Nodes = ItemUpgradeTree::Build(Items, 0, Deep);
+	const TArray<FItemBuildValues> Values = ItemBuildSolver::Solve(Items, Nodes, *GetDefault<UItemBuildSettings>(), { Property(TEXT("Power")), 100.f });
+	const auto PowerOf = [&Nodes, &Values](const int32 Item)
+	{
+		const int32 Node = Nodes.IndexOfByPredicate([Item](const FItemUpgradeNode& Each) { return Each.Item == Item; });
+		return Values.IsValidIndex(Node) ? Values[Node].Get(Property(TEXT("Power"))) : -1.f;
+	};
+	TestEqual(TEXT("The weapon in the slot"), PowerOf(0), 100.f);
+	TestEqual(TEXT("A linked one has the slot's power too, and its own battery"), PowerOf(1), 150.f);
+	TestEqual(TEXT("... which goes no further"), PowerOf(2), 100.f);
+	TestEqual(TEXT("An upgrade that is no weapon has none"), PowerOf(4), 0.f);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSlotPowerLevelsTest, "TypicalShooter.ItemBuild.SlotPower.GrowsWithLevel", ItemBuildFixture::Flags)
 bool FSlotPowerLevelsTest::RunTest(const FString& Parameters)
 {

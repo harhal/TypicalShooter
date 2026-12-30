@@ -3,6 +3,7 @@
 #include "ItemBuild/ItemBuildFragment.h"
 #include "Algo/AllOf.h"
 #include "ItemBuild/ItemBuildSettings.h"
+#include "ItemBuild/ItemBuildTags.h"
 
 namespace ItemBuildSolver
 {
@@ -132,6 +133,12 @@ namespace ItemBuildSolver
 			return Result;
 		}
 
+		/** The slot feeds the item in it and, through weapon ports, the weapons linked to it (R46). */
+		bool IsSupplied(const FItemUpgradeNode& Node)
+		{
+			return !Node.Port || Node.Port->Role == ItemBuildTags::Item_Role_Weapon;
+		}
+
 		/** Bases come before their upgrades, so a number they give is ready when it is needed. */
 		TArray<FItemBuildValues> CombineAll(TConstArrayView<FItemBuildPlacement> Items, TConstArrayView<FItemUpgradeNode> Nodes,
 			const TArray<FGains>& Gains, const UItemBuildSettings& Settings, const FItemSupply& Supply)
@@ -141,7 +148,7 @@ namespace ItemBuildSolver
 			for (int32 Node = 0; Node < Nodes.Num(); ++Node)
 			{
 				const FItemBuildValues* Base = Nodes[Node].Parent != INDEX_NONE ? &Values[Nodes[Node].Parent] : nullptr;
-				Values[Node] = Combine(*Items[Nodes[Node].Item].Build, Base, Nodes[Node].Port, Gains[Node], Settings, Base ? FItemSupply() : Supply);
+				Values[Node] = Combine(*Items[Nodes[Node].Item].Build, Base, Nodes[Node].Port, Gains[Node], Settings, IsSupplied(Nodes[Node]) ? Supply : FItemSupply());
 			}
 			return Values;
 		}

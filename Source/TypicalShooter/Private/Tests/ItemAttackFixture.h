@@ -55,6 +55,12 @@ namespace ItemAttackTest
 			return Asc->TryActivateAbility(Attack);
 		}
 
+		UTestItemAttackAbility* GetAttack() const
+		{
+			const FGameplayAbilitySpec* Spec = Asc->FindAbilitySpecFromHandle(Attack);
+			return Spec ? Cast<UTestItemAttackAbility>(Spec->GetPrimaryInstance()) : nullptr;
+		}
+
 		bool IsFiring() const { return Asc->FindAbilitySpecFromHandle(Attack)->IsActive(); }
 		float Lost() const { return Dummy->GetTotalDamageTaken(); }
 

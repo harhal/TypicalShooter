@@ -11,7 +11,7 @@
 
 namespace ShotVolley
 {
-	void Fire(AActor& Shooter, const FShotVolley& Volley)
+	TArray<AShotProjectile*> Fire(AActor& Shooter, const FShotVolley& Volley)
 	{
 		const FAttackStats& Stats = Volley.Stats;
 		const FShotAim Aim = FShotAim::Compute(Shooter, Stats.FireEndDistance);
@@ -29,6 +29,7 @@ namespace ShotVolley
 		Params.Explosion = Volley.Explosion;
 		Params.FuseTime = Volley.FuseTime;
 
+		TArray<AShotProjectile*> Shots;
 		for (const FVector& Direction : ShotMath::ProjectileDirections(AimDirection, Volley.Pattern, Stats.PatternScale))
 		{
 			FProjectileShotParams ProjectileParams = Params;
@@ -36,9 +37,14 @@ namespace ShotVolley
 			ProjectileParams.Damage.Scale(Crit);
 			ProjectileParams.Explosion.Damage.Scale(Crit);
 			ProjectileParams.bCrit = Crit > 1.f;
-			AShotProjectile::SpawnShot(Shooter.GetWorld(), Volley.ProjectileClass,
+			AShotProjectile* Shot = AShotProjectile::SpawnShot(Shooter.GetWorld(), Volley.ProjectileClass,
 				ShotMath::SpawnTransform(Aim.Muzzle, Direction, Stats.FireStartDistance), ProjectileParams, &Shooter, Cast<APawn>(&Shooter));
+			if (Shot)
+			{
+				Shots.Add(Shot);
+			}
 		}
+		return Shots;
 	}
 
 	void PlayRecoil(const AActor& Shooter, const FAttackStats& Stats)

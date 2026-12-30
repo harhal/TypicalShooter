@@ -2,6 +2,7 @@
 
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "ItemAbilities/ItemTrigger.h"
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildComponent.h"
 #include "ItemBuild/ItemBuildFragment.h"
@@ -225,6 +226,10 @@ void UItemAbility::HandleItemStateChanged()
 }
 
 void UItemAbility::OnBuildChanged_Implementation()
+{
+}
+
+void UItemAbility::OnTrigger_Implementation(const FItemTrigger& Trigger)
 {
 }
 
