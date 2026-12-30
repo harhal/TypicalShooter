@@ -73,6 +73,33 @@ void UMetaProgressSubsystem::ClearInventoryAreas()
 	}
 }
 
+TArray<int32> UMetaProgressSubsystem::GetSlotLevels() const
+{
+	return Progress ? Progress->SlotLevels : TArray<int32>();
+}
+
+void UMetaProgressSubsystem::SetSlotLevel(const int32 Slot, const int32 Level)
+{
+	const TArray<int32> Levels = GetSlotLevels();
+	if (Slot < 0 || Level < 0 || (Levels.IsValidIndex(Slot) ? Levels[Slot] : 0) == Level)
+	{
+		return;
+	}
+	TArray<int32>& Changed = Edit().SlotLevels;
+	Changed.SetNumZeroed(FMath::Max(Changed.Num(), Slot + 1));
+	Changed[Slot] = Level;
+	Commit();
+}
+
+void UMetaProgressSubsystem::ClearSlotLevels()
+{
+	if (!GetSlotLevels().IsEmpty())
+	{
+		Edit().SlotLevels.Reset();
+		Commit();
+	}
+}
+
 UMetaProgressSubsystem* UMetaProgressSubsystem::Get(const UObject* WorldContext)
 {
 	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;

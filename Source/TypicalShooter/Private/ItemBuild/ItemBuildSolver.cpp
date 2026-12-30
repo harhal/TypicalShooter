@@ -110,16 +110,18 @@ namespace ItemBuildSolver
 			return Result.CombinedTags;
 		}
 
-		/** Own numbers, the base's inherited ones, the gains, the limits. Only the properties the item has: a gain in another
+		/** Own numbers, the slot's supply, the base's inherited ones, the gains, the limits. Only the properties the item has: a gain in another
 		 *  one is ignored (R12). */
-		FItemBuildValues Combine(const FItemBuild_ItemFragment& Own, const FItemBuildValues* Base, const FGains& Gains, const UItemBuildSettings& Settings)
+		FItemBuildValues Combine(const FItemBuild_ItemFragment& Own, const FItemBuildValues* Base, const FGains& Gains, const UItemBuildSettings& Settings,
+			const FItemSupply& Supply)
 		{
 			FItemBuildValues Result;
 			for (const FItemOwnProperty& Property : Own.Properties)
 			{
 				const FSum Sum = Gains.Changes.FindRef(Property.Property);
 				const float Inherited = Base && Property.bInheritsFromBase ? Base->Get(Property.Property) : 0.f;
-				const float Value = (Property.Value + Inherited + Sum.Added) * (1.f + Sum.Share);
+				const float Supplied = Property.Property == Supply.Property ? Supply.Value : 0.f;
+				const float Value = (Property.Value + Supplied + Inherited + Sum.Added) * (1.f + Sum.Share);
 				Result.Properties.Add(Property.Property, Settings.ClampValue(Property.Property, Value));
 			}
 			Result.Traits = CombineTraits(Own.Traits, Gains.Traits);
@@ -132,20 +134,21 @@ namespace ItemBuildSolver
 
 		/** Bases come before their upgrades, so an inherited number is ready when it is needed. */
 		TArray<FItemBuildValues> CombineAll(TConstArrayView<FItemBuildPlacement> Items, TConstArrayView<FItemUpgradeNode> Nodes,
-			const TArray<FGains>& Gains, const UItemBuildSettings& Settings)
+			const TArray<FGains>& Gains, const UItemBuildSettings& Settings, const FItemSupply& Supply)
 		{
 			TArray<FItemBuildValues> Values;
 			Values.SetNum(Nodes.Num());
 			for (int32 Node = 0; Node < Nodes.Num(); ++Node)
 			{
 				const FItemBuildValues* Base = Nodes[Node].Parent != INDEX_NONE ? &Values[Nodes[Node].Parent] : nullptr;
-				Values[Node] = Combine(*Items[Nodes[Node].Item].Build, Base, Gains[Node], Settings);
+				Values[Node] = Combine(*Items[Nodes[Node].Item].Build, Base, Gains[Node], Settings, Base ? FItemSupply() : Supply);
 			}
 			return Values;
 		}
 	}
 
-	TArray<FItemBuildValues> Solve(TConstArrayView<FItemBuildPlacement> Items, TConstArrayView<FItemUpgradeNode> Nodes, const UItemBuildSettings& Settings)
+	TArray<FItemBuildValues> Solve(TConstArrayView<FItemBuildPlacement> Items, TConstArrayView<FItemUpgradeNode> Nodes, const UItemBuildSettings& Settings,
+		const FItemSupply& Supply)
 	{
 		using namespace Private;
 		TArray<FGains> Gains;
@@ -168,12 +171,12 @@ namespace ItemBuildSolver
 		};
 
 		GiveAll([](int32, const FItemContribution& Contribution) { return Contribution.Conditions.IsEmpty(); });
-		const TArray<FItemBuildValues> Unconditional = CombineAll(Items, Nodes, Gains, Settings);
+		const TArray<FItemBuildValues> Unconditional = CombineAll(Items, Nodes, Gains, Settings, Supply);
 		GiveAll([&Unconditional](const int32 Node, const FItemContribution& Contribution)
 		{
 			return !Contribution.Conditions.IsEmpty() && Holds(Contribution, Unconditional[Node]);
 		});
 		GiveOwnRules(Items, Nodes, Unconditional, Gains);
-		return CombineAll(Items, Nodes, Gains, Settings);
+		return CombineAll(Items, Nodes, Gains, Settings, Supply);
 	}
 }

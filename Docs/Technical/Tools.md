@@ -23,6 +23,8 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 | `TypicalShooter.Enemies.Debug.Coordination 1` | рисует роли, жетоны, точки, секторы |
 | `TypicalShooter.GameLoop.PlayersMortal 0` | игроки бессмертны в забеге |
 | `TypicalShooter.Inventory.CloseAreas` | закрывает открытые области инвентаря: в сохранении и в текущем забеге (не в Shipping) |
+| `TypicalShooter.Inventory.UpgradeSlot 0` | поднимает базовое питание слота на уровень, в сохранении и в забеге; 0–2 — оружие (центр, левый, правый), 3 — щит, 4 — перерождение, 5 — прыжок, 6 — додж (не в Shipping) |
+| `TypicalShooter.Inventory.ResetSlots` | сбрасывает уровни слотов, там же (не в Shipping) |
 | `TypicalShooter.BalanceLab` | открывает лабораторию баланса (редактор) |
 
 ## Настройки проекта
@@ -59,4 +61,4 @@ Game Input, HUD Style, Interaction, Inventory UI, Item Build, Level Generation, 
 3. `git add --pathspec-from-file=Saved/PackClosure.txt`.
 
 ---
-_Сверено с кодом: 2026-12-28_
+_Сверено с кодом: 2026-12-30_

@@ -35,10 +35,18 @@ struct TYPICALSHOOTER_API FItemBuildValues
 	}
 };
 
+/** What a slot itself gives the item working in it (ItemUpgrades R46). */
+struct FItemSupply
+{
+	FGameplayTag Property;
+	float Value = 0.f;
+};
+
 namespace ItemBuildSolver
 {
 	/** Parallel to Nodes (ItemUpgradeTree::Build of the same Items). Conditions look at the numbers made by the unconditional
-	 *  contributions only, so the order of items does not matter (R14). */
+	 *  contributions only, so the order of items does not matter (R14). Supply counts as the root's own number, if the root has
+	 *  such a property. */
 	TYPICALSHOOTER_API TArray<FItemBuildValues> Solve(TConstArrayView<FItemBuildPlacement> Items, TConstArrayView<FItemUpgradeNode> Nodes,
-		const UItemBuildSettings& Settings);
+		const UItemBuildSettings& Settings, const FItemSupply& Supply = FItemSupply());
 }

@@ -17,6 +17,7 @@
 #include "ItemBuild/ItemBuildTags.h"
 #include "ItemAbilities/SlotAbilityComponent.h"
 #include "Meta/InventoryAreasComponent.h"
+#include "Meta/SlotLevelsComponent.h"
 #include "Movement/ItemJumpComponent.h"
 #include "Movement/JumpGameplayAbility.h"
 #include "Movement/MovementAttributeSet.h"
@@ -111,6 +112,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 
 	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("Inventory Component"));
 	InventoryAreas = CreateDefaultSubobject<UInventoryAreasComponent>(TEXT("Inventory Areas"));
+	SlotLevels = CreateDefaultSubobject<USlotLevelsComponent>(TEXT("Slot Levels"));
 	ItemBuilds = CreateDefaultSubobject<UItemBuildComponent>(TEXT("Item Builds"));
 	SlotHeat = CreateDefaultSubobject<USlotHeatComponent>(TEXT("Slot Heat"));
 	ActiveWeapon = CreateDefaultSubobject<UActiveWeaponComponent>(TEXT("Active Weapon"));

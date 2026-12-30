@@ -1,5 +1,6 @@
 #include "ItemBuild/InventorySlotLayout.h"
 
+#include "Algo/IsSorted.h"
 #include "Content/ProblemText.h"
 #include "HhGridFunctions.h"
 #include "ItemBuild/ItemBuildFragment.h"
@@ -29,6 +30,11 @@ namespace InventorySlotLayoutLocal
 		const int32 OffCentreB = UHhGridFunctions::GetHexDistance(B, Centre);
 		return OffCentreA != OffCentreB ? OffCentreA < OffCentreB : IsClockwise(B, A);
 	}
+}
+
+FItemSupply FInventorySlotSupply::Get(const int32 Level) const
+{
+	return { Property, Levels.IsEmpty() ? 0.f : Levels[FMath::Clamp(Level, 0, GetMaxLevel())] };
 }
 
 const FInventorySlot* UInventorySlotLayout::FindSlot(const FHhAxialCoord& Location) const
@@ -111,6 +117,10 @@ EDataValidationResult UInventorySlotLayout::IsDataValid(FDataValidationContext& 
 		if (Slot.BuiltInItem && (!BuiltIn || !BuiltIn->HasRole(Slot.Role)))
 		{
 			AddProblem(PROBLEM_TEXT(TEXT("Slot %d: its built-in item has not the role of the slot"), Index));
+		}
+		if (Slot.Supply.Property.IsValid() == Slot.Supply.Levels.IsEmpty() || !Algo::IsSorted(Slot.Supply.Levels))
+		{
+			AddProblem(PROBLEM_TEXT(TEXT("Slot %d: its supply needs a property and levels that do not fall"), Index));
 		}
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context),

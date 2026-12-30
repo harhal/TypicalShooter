@@ -103,9 +103,9 @@ namespace ItemBuildFixture
 	};
 
 	/** The build of the first item, with the project's property limits. */
-	inline TArray<FItemBuildValues> SolveFrom(const TArray<FItemBuildPlacement>& Items)
+	inline TArray<FItemBuildValues> SolveFrom(const TArray<FItemBuildPlacement>& Items, const FItemSupply& Supply = FItemSupply())
 	{
-		return ItemBuildSolver::Solve(Items, ItemUpgradeTree::Build(Items, 0, Deep), *GetDefault<UItemBuildSettings>());
+		return ItemBuildSolver::Solve(Items, ItemUpgradeTree::Build(Items, 0, Deep), *GetDefault<UItemBuildSettings>(), Supply);
 	}
 }
 

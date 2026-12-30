@@ -45,6 +45,12 @@ bool FItemBuildLayoutSlotsTest::RunTest(const FString& Parameters)
 		? Centre->BuiltInItem->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
 	TestTrue(TEXT("... with a built-in weapon that attacks"), Weapon && Weapon->Ability);
 	TestNull(TEXT("A cell next to it is an ordinary one"), Layout->FindSlot(FHhAxialCoord(1, 0)));
+	for (const FInventorySlot& Slot : Layout->Slots)
+	{
+		TestEqual(TEXT("Every slot gives power"), Slot.Supply.Property, ItemBuildFixture::Property(TEXT("Power")));
+		TestTrue(TEXT("... from the start"), Slot.Supply.Get(0).Value > 0.f);
+		TestTrue(TEXT("... and more after an upgrade"), Slot.Supply.Get(1).Value > Slot.Supply.Get(0).Value);
+	}
 	FDataValidationContext Context;
 	TestTrue(TEXT("The layout is valid"), Layout->IsDataValid(Context) != EDataValidationResult::Invalid);
 	return true;
@@ -102,6 +108,17 @@ bool FItemBuildLayoutValidationTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A slot outside the inventory"), IsInvalid(*Layout));
 	Layout->Slots[1] = { FHhAxialCoord(1, 0), FGameplayTag() };
 	TestTrue(TEXT("A slot without a role"), IsInvalid(*Layout));
+
+	Layout->Slots = { { FHhAxialCoord(0, 0), ItemBuildFixture::Role(TEXT("Weapon")), nullptr, true } };
+	FInventorySlotSupply& Supply = Layout->Slots[0].Supply;
+	Supply.Property = ItemBuildFixture::Property(TEXT("Power"));
+	TestTrue(TEXT("A supply without levels"), IsInvalid(*Layout));
+	Supply.Levels = { 100.f, 50.f };
+	TestTrue(TEXT("An upgrade that takes power away"), IsInvalid(*Layout));
+	Supply.Levels = { 100.f, 150.f };
+	TestFalse(TEXT("A supply that grows"), IsInvalid(*Layout));
+	Supply.Property = FGameplayTag();
+	TestTrue(TEXT("Levels of nothing"), IsInvalid(*Layout));
 
 	UItemDefinition* Pistol = NewObject<UItemDefinition>();
 	Layout->Slots = { { FHhAxialCoord(0, 0), ItemBuildFixture::Role(TEXT("Weapon")), Pistol, true } };

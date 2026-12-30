@@ -63,6 +63,13 @@ public:
 	/** The first slot of Role, INDEX_NONE without one. */
 	int32 FindSlot(const FGameplayTag& Role) const;
 
+	/** Upgrades of the slot's supply (R46); 0 from the start. */
+	int32 GetSlotLevel(const int32 Slot) const { return SlotLevels.IsValidIndex(Slot) ? SlotLevels[Slot] : 0; }
+	/** Server: by slot, a missing one is 0. May come before the inventory gets its slots. */
+	void SetSlotLevels(const TArray<int32>& Levels);
+	/** Server. False if there is no such slot or its supply is at the last level. */
+	bool UpgradeSlot(int32 Slot);
+
 	/** Fires after every recount. */
 	FItemBuildsChangedDelegate& GetBuildsChangedDelegate() { return BuildsChangedDelegate; }
 
@@ -86,6 +93,12 @@ private:
 
 	UFUNCTION()
 	void OnRep_BuiltInItems() { Recalculate(); }
+
+	UPROPERTY(Transient, ReplicatedUsing = OnRep_SlotLevels)
+	TArray<int32> SlotLevels;
+
+	UFUNCTION()
+	void OnRep_SlotLevels() { Recalculate(); }
 
 	TArray<FItemSlotBuild> SlotBuilds;
 	FItemBuildsChangedDelegate BuildsChangedDelegate;

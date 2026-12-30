@@ -106,4 +106,33 @@ bool FGameLoopMetaProgressAreasTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopMetaProgressSlotsTest, "TypicalShooter.GameLoop.MetaProgress.SlotLevels",
+	GameLoopMetaProgressTest::Flags)
+bool FGameLoopMetaProgressSlotsTest::RunTest(const FString& Parameters)
+{
+	using namespace GameLoopMetaProgressTest;
+	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
+	UMetaProgressSubsystem* Writer = MakeLoaded();
+	TestTrue(TEXT("No slot is upgraded yet"), Writer->GetSlotLevels().IsEmpty());
+	int32 Broadcasts = 0;
+	Writer->GetChangedDelegate().AddLambda([&Broadcasts] { ++Broadcasts; });
+	Writer->SetSlotLevel(2, 1);
+	Writer->SetSlotLevel(2, 1);
+	Writer->SetSlotLevel(INDEX_NONE, 1);
+	Writer->SetSlotLevel(0, -1);
+	TestEqual(TEXT("Only a change is saved"), Broadcasts, 1);
+	Writer->SetSlotLevel(0, 3);
+	TestTrue(TEXT("A new load reads them"), MakeLoaded()->GetSlotLevels() == TArray<int32>({ 3, 0, 1 }));
+
+	Writer->AddInventoryArea(4);
+	Writer->ClearSlotLevels();
+	Writer->ClearSlotLevels();
+	TestEqual(TEXT("They are cleared once"), Broadcasts, 4);
+	const UMetaProgressSubsystem* Reader = MakeLoaded();
+	TestTrue(TEXT("Cleared in the save too"), Reader->GetSlotLevels().IsEmpty());
+	TestEqual(TEXT("... and nothing else is lost"), Reader->GetInventoryAreas().Num(), 1);
+	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
+	return true;
+}
+
 #endif

@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "Shooting/ShootingTags.h"
 #include "Tests/ItemExampleContent.h"
@@ -96,10 +97,12 @@ bool FItemBuildExampleTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	const auto Solve = [Gauss](TArray<FItemBuildPlacement> Upgrades)
+	const UInventorySlotLayout* Layout = GetDefault<UItemBuildSettings>()->SlotLayout.LoadSynchronous();
+	const FItemSupply Supply = Layout ? Layout->FindSlot(FHhAxialCoord(0, 0))->Supply.Get(0) : FItemSupply();
+	const auto Solve = [Gauss, Supply](TArray<FItemBuildPlacement> Upgrades)
 	{
 		Upgrades.Insert({ FHhAxialCoord(0, 0), 0, Gauss }, 0);
-		return SolveFrom(Upgrades)[0];
+		return SolveFrom(Upgrades, Supply)[0];
 	};
 	const FItemBuildPlacement CellAt = At(*Gauss, *Cell, TEXT("Power"));
 	const FItemBuildPlacement RadiatorAt = At(*Gauss, *Radiator, TEXT("Radiator"));

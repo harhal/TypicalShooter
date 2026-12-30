@@ -6,9 +6,29 @@
 #include "Engine/DataAsset.h"
 #include "GameplayTagContainer.h"
 #include "HhAxialCoord.h"
+#include "ItemBuild/ItemBuildSolver.h"
 #include "InventorySlotLayout.generated.h"
 
 class UItemDefinition;
+
+/** A number the slot itself gives the item working in it: the base power (ItemUpgrades R46). */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FInventorySlotSupply
+{
+	GENERATED_BODY()
+
+	/** Empty = the slot gives nothing. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Supply", meta = (Categories = "Item.Property"))
+	FGameplayTag Property;
+
+	/** The value from the start, then after every upgrade of the slot in the meta progress. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Supply")
+	TArray<float> Levels;
+
+	int32 GetMaxLevel() const { return FMath::Max(0, Levels.Num() - 1); }
+	/** A level over the last one counts as the last one. */
+	FItemSupply Get(int32 Level) const;
+};
 
 /** A cell where an item of the slot's role works. */
 USTRUCT(BlueprintType)
@@ -29,6 +49,9 @@ struct TYPICALSHOOTER_API FInventorySlot
 	/** The slot's area is open from the start of a run, without any progress (ItemUpgrades R27). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slot")
 	bool bOpenAtStart = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Slot")
+	FInventorySlotSupply Supply;
 };
 
 UCLASS(BlueprintType)

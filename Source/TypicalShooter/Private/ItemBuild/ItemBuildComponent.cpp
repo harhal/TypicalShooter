@@ -38,11 +38,11 @@ namespace ItemBuildComponentLocal
 		}
 	};
 
-	TArray<FItemBuildUse> Solve(const FPlacedItems& Placed, const int32 Base)
+	TArray<FItemBuildUse> Solve(const FPlacedItems& Placed, const int32 Base, const FItemSupply& Supply)
 	{
 		const UItemBuildSettings& Settings = *GetDefault<UItemBuildSettings>();
 		const TArray<FItemUpgradeNode> Nodes = ItemUpgradeTree::Build(Placed.Placements, Base, Settings.MaxUpgradeDepth);
-		TArray<FItemBuildValues> Values = ItemBuildSolver::Solve(Placed.Placements, Nodes, Settings);
+		TArray<FItemBuildValues> Values = ItemBuildSolver::Solve(Placed.Placements, Nodes, Settings, Supply);
 		TArray<FItemBuildUse> Uses;
 		for (int32 Node = 0; Node < Nodes.Num(); ++Node)
 		{
@@ -64,6 +64,7 @@ void UItemBuildComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ThisClass, BuiltInItems);
+	DOREPLIFETIME(ThisClass, SlotLevels);
 }
 
 void UItemBuildComponent::ReadyForReplication()
@@ -141,6 +142,25 @@ int32 UItemBuildComponent::FindSlot(const FGameplayTag& Role) const
 	return Layout ? Layout->Slots.IndexOfByPredicate([&Role](const FInventorySlot& Slot) { return Slot.Role == Role; }) : INDEX_NONE;
 }
 
+void UItemBuildComponent::SetSlotLevels(const TArray<int32>& Levels)
+{
+	SlotLevels = Levels;
+	Recalculate();
+}
+
+bool UItemBuildComponent::UpgradeSlot(const int32 Slot)
+{
+	const UInventorySlotLayout* Layout = Inventory.IsValid() ? Inventory->GetSlotLayout() : nullptr;
+	if (!Layout || !Layout->Slots.IsValidIndex(Slot) || GetSlotLevel(Slot) >= Layout->Slots[Slot].Supply.GetMaxLevel())
+	{
+		return false;
+	}
+	SlotLevels.SetNumZeroed(FMath::Max(SlotLevels.Num(), Slot + 1));
+	++SlotLevels[Slot];
+	Recalculate();
+	return true;
+}
+
 void UItemBuildComponent::Recalculate()
 {
 	using namespace ItemBuildComponentLocal;
@@ -160,17 +180,18 @@ void UItemBuildComponent::Recalculate()
 		for (int32 Slot = 0; Slot < SlotBuilds.Num(); ++Slot)
 		{
 			FItemSlotBuild& Build = SlotBuilds[Slot];
+			const FItemSupply Supply = Layout->Slots[Slot].Supply.Get(GetSlotLevel(Slot));
 			const int32 Base = Placed.FindBase(Layout->Slots[Slot]);
 			if (Base != INDEX_NONE)
 			{
-				Build.Uses = Solve(Placed, Base);
+				Build.Uses = Solve(Placed, Base, Supply);
 			}
 			else if (UInventoryItem* BuiltIn = InventoryPtr->IsAreaOpen(Slot) ? GetBuiltInItem(Slot) : nullptr)
 			{
 				// Only its own build knows it, and there an item lying in the cell comes first.
 				FPlacedItems WithBuiltIn = Placed;
 				const int32 BuiltInBase = WithBuiltIn.Add(BuiltIn, Layout->Slots[Slot].Location);
-				Build.Uses = Solve(WithBuiltIn, BuiltInBase);
+				Build.Uses = Solve(WithBuiltIn, BuiltInBase, Supply);
 				Build.bBuiltIn = true;
 			}
 		}

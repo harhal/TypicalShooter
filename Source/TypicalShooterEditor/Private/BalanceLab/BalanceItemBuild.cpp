@@ -33,5 +33,5 @@ TOptional<FBalanceItemBuild> BalanceItemBuild::Find(const TConstArrayView<FBalan
 	}
 	const UItemBuildSettings& Settings = *GetDefault<UItemBuildSettings>();
 	const TArray<FItemUpgradeNode> Nodes = ItemUpgradeTree::Build(Placements, Base, Settings.MaxUpgradeDepth);
-	return FBalanceItemBuild{ Placements[Base].Build, ItemBuildSolver::Solve(Placements, Nodes, Settings)[0] };
+	return FBalanceItemBuild{ Placements[Base].Build, ItemBuildSolver::Solve(Placements, Nodes, Settings, Slot.Supply.Get(0))[0] };
 }
