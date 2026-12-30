@@ -46,6 +46,7 @@ class UPowerGridComponent;
 class UPowerEffectsComponent;
 class UReceiverAbilitiesComponent;
 class UReceiverSlotsStatusComponent;
+class USlotHeatStatusComponent;
 class UCharacterStatsStatusComponent;
 class UInputComponent;
 class USkeletalMeshComponent;
@@ -233,6 +234,10 @@ protected:
 	/** HUD model of the grenade / shield slots (combat HUD MVP). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UReceiverSlotsStatusComponent> ReceiverSlotsStatus;
+
+	/** Heat of the weapons and the shield for the HUD. */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<USlotHeatStatusComponent> SlotHeatStatus;
 
 	/** Inventory screen model of the health and character stats (InventoryUI R-S5). */
 	UPROPERTY(VisibleAnywhere, Category ="Stats")

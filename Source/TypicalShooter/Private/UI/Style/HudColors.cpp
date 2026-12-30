@@ -59,6 +59,16 @@ FLinearColor HudColors::ForReceiverSlot(const FReceiverSlotStatus& Status)
 	return bEmptyMagazine ? HudStyle::Color(EHudColor::Danger) : ForReceiverSlot(Status.State);
 }
 
+FLinearColor HudColors::ForSlotHeat(const bool bJammed)
+{
+	return HudStyle::Color(bJammed ? EHudColor::Danger : EHudColor::Player);
+}
+
+FLinearColor HudColors::ForOverheatMark(const bool bOpen)
+{
+	return HudStyle::Color(bOpen ? EHudColor::Text : EHudColor::Interactive);
+}
+
 FLinearColor HudColors::ForPowerSource(const EPowerSourceState State)
 {
 	switch (State)

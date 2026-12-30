@@ -68,6 +68,25 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Slots")
 	FText MagazineFormat;
 
+	/** Name of a weapon's heat bar; {0} = the number of its key. */
+	UPROPERTY(Config, EditAnywhere, Category = "Heat")
+	FText WeaponHeatFormat;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Heat")
+	FText ShieldHeatText;
+
+	/** State of a slot that jammed or overheated and has not cooled down yet. */
+	UPROPERTY(Config, EditAnywhere, Category = "Heat")
+	FText JammedText;
+
+	/** Size of a heat bar inside its frame, px: big enough to hit the overheat's window by it. */
+	UPROPERTY(Config, EditAnywhere, Category = "Heat")
+	FVector2D HeatBarSize = FVector2D::ZeroVector;
+
+	/** The mark of the overheat's window on a heat bar: the width of its two edges, px. */
+	UPROPERTY(Config, EditAnywhere, Category = "Heat", meta = (ClampMin = 0))
+	float OverheatPostWidth = 0.f;
+
 	/** State of a source that is being refilled. */
 	UPROPERTY(Config, EditAnywhere, Category = "Power Sources")
 	FText RefillText;

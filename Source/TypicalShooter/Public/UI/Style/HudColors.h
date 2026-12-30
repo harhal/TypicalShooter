@@ -41,6 +41,12 @@ namespace HudColors
 	/** As by state, but an empty magazine (0 of a magazine > 0) is danger even while ready. */
 	TYPICALSHOOTER_API FLinearColor ForReceiverSlot(const FReceiverSlotStatus& Status);
 
+	/** Heat bar of a weapon or the shield: player colour, danger while jammed. */
+	TYPICALSHOOTER_API FLinearColor ForSlotHeat(bool bJammed);
+
+	/** Mark of the overheat's window: interactive, bright text while a press hits it. */
+	TYPICALSHOOTER_API FLinearColor ForOverheatMark(bool bOpen);
+
 	/** Power source row: working = player colour, refilling = interactive (gold), waiting for its resource = danger. */
 	TYPICALSHOOTER_API FLinearColor ForPowerSource(EPowerSourceState State);
 }

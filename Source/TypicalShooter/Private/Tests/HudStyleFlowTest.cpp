@@ -16,16 +16,21 @@
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "InputKeyEventArgs.h"
 #include "InventoryItem.h"
+#include "ItemBuild/SlotHeatComponent.h"
 #include "ItemsContainer.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
+#include "Tests/SlateTreeTestUtils.h"
 #include "TypicalShooterPlayerController.h"
 #include "UI/InventoryUISubsystem.h"
+#include "UI/Slate/SlotHeatBars.h"
+#include "UI/Widget/AmmoCounterWidget.h"
 #include "UI/Widget/CrosshairWidget.h"
 #include "UI/Widget/InteractionListRowWidget.h"
 #include "UI/Widget/InteractionListWidget.h"
 #include "UnrealClient.h"
+#include "Weapons/ActiveWeaponComponent.h"
 #include "UObject/UObjectIterator.h"
 #include "Tests/InputTestKeys.h"
 #include "Tests/TestMaps.h"
@@ -152,6 +157,10 @@ bool FHudStyleFlowTest::RunTest(const FString& Parameters)
 			const FVector ToContainer = State->Container->GetActorLocation() - State->Character->GetActorLocation();
 			State->Controller->SetControlRotation(ToContainer.Rotation());
 		}
+		// The screenshot shows a jammed weapon with the mark of the overheat (ItemUpgrades R40).
+		const int32 Slot = State->Character->FindComponentByClass<UActiveWeaponComponent>()->GetActiveSlot();
+		USlotHeatComponent* Heat = State->Character->FindComponentByClass<USlotHeatComponent>();
+		Heat->AddHeat(Slot, Heat->GetRoom(Slot));
 	}, 0.5f);
 
 	Step([this, State]()
@@ -161,6 +170,13 @@ bool FHudStyleFlowTest::RunTest(const FString& Parameters)
 		{
 			TestTrue(TEXT("The crosshair is visible"), Crosshair->GetCachedWidget()->GetVisibility().IsVisible());
 		}
+		const UAmmoCounterWidget* Counter = State->FindWidget<UAmmoCounterWidget>();
+		TArray<TSharedRef<SWidget>> HeatBars;
+		if (TestNotNull(TEXT("The power counter is built"), Counter))
+		{
+			SlateTreeTestUtils::CollectOfType(Counter->GetCachedWidget().ToSharedRef(), TEXT("SSlotHeatBars"), HeatBars);
+		}
+		TestTrue(TEXT("It shows the heat of the weapon"), !HeatBars.IsEmpty() && StaticCastSharedRef<SSlotHeatBars>(HeatBars[0])->GetRowCount() > 0);
 		bool bListShowsTarget = false;
 		for (TObjectIterator<UInteractionListWidget> It; It; ++It)
 		{

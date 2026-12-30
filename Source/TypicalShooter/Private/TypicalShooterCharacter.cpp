@@ -34,6 +34,7 @@
 #include "PowerGrid/PowerSourcesStatusComponent.h"
 #include "PowerGrid/ReceiverAbilitiesComponent.h"
 #include "PowerGrid/ReceiverSlotsStatusComponent.h"
+#include "UI/CombatHud/SlotHeatStatusComponent.h"
 #include "TS_GAS.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackInputComponent.h"
@@ -128,6 +129,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	Shield = CreateDefaultSubobject<UShieldComponent>(TEXT("Shield"));
 	SlotAbilities = CreateDefaultSubobject<USlotAbilityComponent>(TEXT("Slot Abilities"));
 	ItemJump = CreateDefaultSubobject<UItemJumpComponent>(TEXT("Item Jump"));
+	SlotHeatStatus = CreateDefaultSubobject<USlotHeatStatusComponent>(TEXT("Slot Heat Status"));
 	ReceiverSlotsStatus = CreateDefaultSubobject<UReceiverSlotsStatusComponent>(TEXT("Receiver Slots Status"));
 	StatsStatus = CreateDefaultSubobject<UCharacterStatsStatusComponent>(TEXT("Stats Status"));
 }

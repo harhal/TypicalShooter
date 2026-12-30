@@ -157,8 +157,13 @@ float USlotHeatComponent::DropHeat(const int32 Slot)
 
 TOptional<float> USlotHeatComponent::GetTimeToCold(const int32 Slot) const
 {
-	const float Cooling = Heats.IsValidIndex(Slot) ? Heats[Slot].GetCooling() : 0.f;
+	const float Cooling = GetCooling(Slot);
 	return Cooling > 0.f ? GetHeat(Slot) / Cooling : TOptional<float>();
+}
+
+float USlotHeatComponent::GetCooling(const int32 Slot) const
+{
+	return Heats.IsValidIndex(Slot) ? Heats[Slot].GetCooling() : 0.f;
 }
 
 bool USlotHeatComponent::AddHeat(const int32 Slot, const float Amount)

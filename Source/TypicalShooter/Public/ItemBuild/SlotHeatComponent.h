@@ -47,6 +47,11 @@ public:
 	/** Seconds till the heat of Slot is 0 if nothing changes; unset if it does not cool. */
 	TOptional<float> GetTimeToCold(int32 Slot) const;
 
+	/** Heat limit of what works in Slot; 0 = it does not heat. */
+	float GetLimit(int32 Slot) const;
+	/** Heat Slot loses per second now. */
+	float GetCooling(int32 Slot) const;
+
 	/** 0 for no such slot. */
 	float GetHeat(int32 Slot) const;
 	bool IsJammed(int32 Slot) const;
@@ -67,8 +72,6 @@ private:
 	void HandleBuildsChanged(UItemBuildComponent* ChangedBuilds);
 	/** Server: takes the cooling of what works in Slot and the active one. False if it was the same. */
 	bool UpdateCooling(int32 Slot, double Now);
-	/** Heat limit of what works in Slot; 0 = it does not heat. */
-	float GetLimit(int32 Slot) const;
 	/** Server world time (clients: the game state's estimate; worlds without a game state: local time). */
 	double GetServerTime() const;
 
