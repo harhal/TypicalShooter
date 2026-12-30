@@ -1,41 +1,76 @@
-// The rebirth slot (ItemUpgrades R25): its item keeps the character alive after a lethal hit, once a level.
+// The rebirth slot (ItemUpgrades R25, R25a): its item keeps the character alive after a lethal hit, for the heat of the slot or a soul.
 
 #include "Tests/ItemBuildSlotsFixture.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "GameLoop/RebirthComponent.h"
-#include "GameLoop/RunSession.h"
+#include "ItemAbilities/SlotAbilityComponent.h"
+#include "ItemBuild/ItemBuildTags.h"
+#include "ItemBuild/SlotHeatComponent.h"
 #include "Tests/GameLoopPlayerFixture.h"
 #include "Tests/MovementJumpFixture.h"
-#include "Tests/RunBuildTestFixture.h"
+#include "Tests/TestItemAbility.h"
 
 namespace GameLoopRebirthTest
 {
 	using namespace ItemBuildFixture;
 
-	/** Comes back with 40 % of the health. */
+	/** Comes back with 40 % of the health; the slot is cold again in 100 s. */
 	FItem MakeRebirth()
 	{
 		FItem Item(TEXT("Rebirth"), { Port(EHexFace::Right, TEXT("Power")) });
 		Item.Own(TEXT("RebirthHealth"), 40.f);
+		Item.Own(TEXT("MaxHeat"), 100.f);
+		Item.Own(TEXT("Cooling"), 1.f);
+		Item.Build.Ability = UItemRebirthAbility::StaticClass();
 		return Item;
+	}
+
+	/** The same for a soul on its right or left; it does not heat. */
+	FItem MakeSoulRebirth()
+	{
+		FItemPort Right;
+		Right.Face = EHexFace::Right;
+		Right.Resource = ItemTags::Item_Kind_Soul;
+		FItemPort Left = Right;
+		Left.Face = EHexFace::Left;
+		FItem Item(TEXT("Rebirth"), { Right, Left });
+		Item.Own(TEXT("RebirthHealth"), 40.f);
+		Item.Build.Ability = UTestSoulRebirthAbility::StaticClass();
+		return Item;
+	}
+
+	FInventoryItemManifest MakeSoul()
+	{
+		FTags_ItemFragment Tags;
+		Tags.Tags.AddTag(ItemTags::Item_Kind_Soul);
+		FInventoryItemManifest Soul;
+		Soul.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FTags_ItemFragment>(Tags));
+		return Soul;
 	}
 
 	/** A mortal player (MaxHealth 50) with an inventory whose only slot is the rebirth one in the centre. */
 	struct FReborn : GameLoopPlayerFixture::FPlayer
 	{
 		UInventoryComponent* Inventory = nullptr;
+		USlotHeatComponent* Heat = nullptr;
 		TSharedRef<int32> Depleted = MakeShared<int32>(0);
 
 		explicit FReborn(const ShootingTest::FWorldFixture& F) : FPlayer(GameLoopPlayerFixture::Spawn(F))
 		{
 			AActor* Actor = Asc->GetOwner();
 			Inventory = MovementJumpTest::AddInventory(*Actor, TEXT("Rebirth"));
-			NewObject<URebirthComponent>(Actor)->RegisterComponent();
+			Heat = NewObject<USlotHeatComponent>(Actor);
+			Heat->RegisterComponent();
+			USlotAbilityComponent* Abilities = NewObject<USlotAbilityComponent>(Actor);
+			Abilities->RegisterComponent();
+			Abilities->AddBasicAbility(ItemBuildTags::Item_Role_Rebirth, nullptr, INDEX_NONE);
 			Health->GetDepletedDelegate().AddLambda([Counter = Depleted] { ++*Counter; });
 			Life->SetMortal(true);
 		}
+
+		/** Of the item in the slot, which must be there. */
+		const UItemRebirthAbility* GetAbility() const { return CastChecked<UItemRebirthAbility>(Asc->GetActivatableAbilities()[0].GetPrimaryInstance()); }
 
 		UInventoryItem* Put(const FItem& Item, const int32 Q = 0) const { return Inventory->AddItem(Manifest(Item), FHhAxialCoord(Q, 0)); }
 	};
@@ -62,18 +97,46 @@ bool FGameLoopRebirthLethalTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopRebirthLevelTest, "TypicalShooter.GameLoop.Rebirth.OnceALevel", ItemBuildFixture::Flags)
-bool FGameLoopRebirthLevelTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopRebirthColdTest, "TypicalShooter.GameLoop.Rebirth.WaitsForAColdSlot", ItemBuildFixture::Flags)
+bool FGameLoopRebirthColdTest::RunTest(const FString& Parameters)
 {
 	using namespace GameLoopRebirthTest;
 	const ShootingTest::FWorldFixture F(true);
 	const FReborn P(F);
 	P.Put(MakeRebirth());
+	TestTrue(TEXT("Ready from the start"), P.GetAbility()->IsReady());
 	P.Hit(500.f);
-	URunSession::Get(F.World)->BeginLevel();
+	TestTrue(TEXT("A rebirth heats the slot up to the limit"), P.Heat->IsJammed(0) && P.Heat->GetHeat(0) == 100.f);
+	F.World->TimeSeconds += 90.f;
+	TestFalse(TEXT("Not ready while the slot is warm"), P.GetAbility()->IsReady());
+	F.World->TimeSeconds += 11.f;
+	TestTrue(TEXT("Ready in the cold slot"), P.GetAbility()->IsReady());
 	P.Hit(500.f);
-	TestFalse(TEXT("The next level brings it back"), P.Life->IsDead());
-	TestEqual(TEXT("... with the same share"), P.Value(), 20.f);
+	TestFalse(TEXT("... and it saves again"), P.Life->IsDead());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopRebirthSoulTest, "TypicalShooter.GameLoop.Rebirth.CostsASoul", ItemBuildFixture::Flags)
+bool FGameLoopRebirthSoulTest::RunTest(const FString& Parameters)
+{
+	using namespace GameLoopRebirthTest;
+	const ShootingTest::FWorldFixture F(true);
+	const FReborn P(F);
+	P.Put(MakeSoulRebirth());
+	TestFalse(TEXT("Not ready without a soul"), P.GetAbility()->IsReady());
+	P.Inventory->AddItem(MakeSoul(), FHhAxialCoord(1, 0));
+	P.Inventory->AddItem(MakeSoul(), FHhAxialCoord(-1, 0));
+	TestTrue(TEXT("Ready with one"), P.GetAbility()->IsReady());
+	P.Hit(10.f);
+	TestEqual(TEXT("A usual hit takes no soul"), P.Inventory->GetNumItems(), 3);
+	P.Hit(500.f);
+	TestEqual(TEXT("A lethal one leaves the share of the health"), P.Value(), 20.f);
+	TestEqual(TEXT("... for a soul"), P.Inventory->GetNumItems(), 2);
+	TestEqual(TEXT("... and no heat"), P.Heat->GetHeat(0), 0.f);
+	P.Hit(500.f);
+	TestFalse(TEXT("The second soul works at once"), P.Life->IsDead());
+	P.Hit(500.f);
+	TestTrue(TEXT("Without souls it is a usual death"), P.Life->IsDead());
 	return true;
 }
 
@@ -127,20 +190,6 @@ bool FGameLoopRebirthUpgradeTest::RunTest(const FString& Parameters)
 	P.Put(Upgrade, 1);
 	P.Hit(500.f);
 	TestEqual(TEXT("An upgrade adds to the share"), P.Value(), 30.f);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGameLoopRebirthBuilderTest, "TypicalShooter.GameLoop.Rebirth.ExitBeginsALevel", ItemBuildFixture::Flags)
-bool FGameLoopRebirthBuilderTest::RunTest(const FString& Parameters)
-{
-	ShootingTest::FWorldFixture F(true);
-	const RunBuildTest::FRun Run;
-	const ALevelRoomsBuilder* Builder = RunBuildTest::SpawnBuilder(*F.World, Run.Definition, nullptr, 7);
-	int32 Levels = 0;
-	URunSession::Get(F.World)->GetLevelBegunDelegate().AddLambda([&Levels] { ++Levels; });
-	RunBuildTest::UseFirstExit(F, *Builder);
-	TestEqual(TEXT("The players are on the second level"), Builder->GetRunLevelNumber(), 2);
-	TestEqual(TEXT("... and the session tells of it once"), Levels, 1);
 	return true;
 }
 

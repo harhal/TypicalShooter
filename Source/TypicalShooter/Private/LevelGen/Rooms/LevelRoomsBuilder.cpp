@@ -339,10 +339,6 @@ void ALevelRoomsBuilder::TravelThroughPendingExit()
 	}
 	++LevelNumber;
 	UE_LOG(LogTypicalShooter, Log, TEXT("Room level %d through exit %d"), LevelNumber, ExitIndex);
-	if (URunSession* Session = URunSession::Get(this))
-	{
-		Session->BeginLevel();
-	}
 	// Seamless (LevelGenerationRules A4, A4a): the exit's cab carries on as the entrance cab, its door on the same face.
 	CarriedCab = ElevatorCabs.IsValidIndex(ExitIndex + 1) ? ElevatorCabs[ExitIndex + 1].Get() : nullptr;
 	Rooms.EntranceFace = IsValid(CarriedCab) ? CarriedCab->DoorFace : INDEX_NONE;

@@ -3,7 +3,7 @@
 Где лежит каждый ассет в `Content/`. Живой документ: обновляется в конце каждой фичи перед PR, вместе с остальной
 документацией (шаг в `.claude/skills/feature-workflow`). Фича, которая ввела раскладку, — [ContentLayout](Features/ContentLayout.md).
 
-_Сверено с контентом: 2026-12-30_
+_Сверено с контентом: 2026-12-31_
 
 ## Правило
 
@@ -83,7 +83,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Textures` | `T_UI_Frame`, `T_UI_CellSeal` |
 | | `Materials` | `M_PP_InteractionOutline` |
 | `Characters` | `Blueprints` | `BP_FirstPersonCharacter` |
-| | `Abilities` | абилки игрока без предмета: `GA_Dodge` |
+| | `Abilities` | абилки игрока, которые не атакуют: `GA_Dodge`, `GA_Rebirth`, `GA_SoulRebirth` |
 | | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin` |
 | | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*`; ходьба с винтовкой `BS_Rifle_Locomotion`, без оружия `BS_Unarmed_Locomotion` с `MF_Unarmed_*` |
 | | `AnimSets` | `DA_AnimSet_*` |

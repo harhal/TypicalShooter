@@ -47,7 +47,6 @@
 #include "Stats/CharacterStatsStatusComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "GameLoop/PlayerLifeComponent.h"
-#include "GameLoop/RebirthComponent.h"
 #include "GameLoop/GameLoopRules.h"
 #include "Shooting/ShotAim.h"
 #include "Engine/CollisionProfile.h"
@@ -92,7 +91,6 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
 	Health->bRefillWhenDepleted = true;
 	Life = CreateDefaultSubobject<UPlayerLifeComponent>(TEXT("Life"));
-	Rebirth = CreateDefaultSubobject<URebirthComponent>(TEXT("Rebirth"));
 	HitMarkers = CreateDefaultSubobject<UHitMarkerComponent>(TEXT("Hit Markers"));
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	MovementAttributeSet = CreateDefaultSubobject<UMovementAttributeSet>(TEXT("Movement Attribute Set"));
@@ -195,6 +193,7 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Jump, JumpAbility, static_cast<int32>(EAttackInputID::Jump));
 	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Dodge, DodgeAbility, static_cast<int32>(EAttackInputID::Dodge), true);
 	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Shield, nullptr, INDEX_NONE); // passive, there is no shield without an item
+	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Rebirth, nullptr, INDEX_NONE); // passive too
 	if (SprintAbility)
 	{
 		Gas->GiveAbility(FGameplayAbilitySpec(SprintAbility, 1, static_cast<int32>(EAttackInputID::Sprint), this));

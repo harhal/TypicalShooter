@@ -35,7 +35,6 @@ void URunSession::BeginRun()
 	bRunActive = true;
 	Outcome = ERunOutcome::None;
 	SetPlayersMortalNow(ArePlayersMortal());
-	BeginLevel();
 }
 
 void URunSession::SetPlayersMortalNow(const bool bMortal) const

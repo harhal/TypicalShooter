@@ -3,9 +3,11 @@
 #pragma once
 
 #include "Curses/ReceiverCurse.h"
+#include "GameLoop/ItemRebirthAbility.h"
 #include "ItemAbilities/ItemAbility.h"
 #include "ItemAbilities/ItemAttackAbility.h"
 #include "ItemAbilities/ItemTrigger.h"
+#include "Items/ItemTags.h"
 #include "NativeGameplayTags.h"
 #include "Shield/ShieldCoolingAbility.h"
 #include "Weapons/WeaponCoolingAbility.h"
@@ -76,4 +78,13 @@ class TYPICALSHOOTER_API UTestShieldCoolingAbility : public UShieldCoolingAbilit
 
 public:
 	UTestShieldCoolingAbility() { ActiveCooling = 40.f; }
+};
+
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API UTestSoulRebirthAbility : public UItemRebirthAbility
+{
+	GENERATED_BODY()
+
+public:
+	UTestSoulRebirthAbility() { Resource = ItemTags::Item_Kind_Soul; }
 };

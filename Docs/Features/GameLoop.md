@@ -122,7 +122,7 @@
   раньше (`UHealthComponent::bRefillWhenDepleted`); `SetMortal(true)` (сервер) выключает восполнение, и опустевшее
   здоровье вызывает `Die()`: реплицируемый `bDead`, рэгдолл (если есть `UDeathRagdollComponent`), на каждой машине —
   `DisableMovement`, отмена способностей, у своего игрока выключен ввод пешки; `GetDiedDelegate()`.
-  Предмет в слоте перерождения раз за уровень спасает от смертельного удара ([ItemUpgrades](ItemUpgrades.md) R25).
+  Предмет в слоте перерождения спасает от смертельного удара: греет свой слот или съедает душу ([ItemUpgrades](ItemUpgrades.md) R25, R25a).
 - **Исход забега** (`GameLoop/RunSession`, подсистема мира, сервер): `ALevelRoomsBuilder` с `Run` в `BeginPlay` зовёт
   `BeginRun` — все компоненты жизни (уже начавшие игру и новые, `RegisterLife`) становятся смертными. Все погибли →
   `ERunOutcome::Lost`; `CompleteRun` (отъезд с последнего уровня) → `WinRun` → `Won`. Исход решается один раз,
