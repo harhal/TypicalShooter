@@ -18,7 +18,7 @@
 ## Предметы — `InventoryItemManifest.h`, `ItemFragment.h`, `Items/GameItemSettings.h`
 - Свойства предмета — фрагменты: `GetFragmentOfType<T>()`. Новое свойство = новый наследник `FItemFragment`.
 - Создавать фрагмент только как `TInstancedStruct<FItemFragment>::Make<FDerived>(Value)`: без типа он обрежется до базового.
-- Предметы, которые выдаёт сама игра: `GameItems::MakeBattery`, `MakeSoul`, `MakeJunk`.
+- Предметы, которые выдаёт сама игра: `GameItems::MakeBattery`, `MakeSoul`, `MakeJunk`; мусор по весам — `PickJunk`, веса — `GetJunkOdds`.
 - [Items.md](../Features/Items.md)
 
 ## Энергосеть — `PowerGrid/`

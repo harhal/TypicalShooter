@@ -115,11 +115,11 @@ bool FShopOfferApiTest::RunTest(const FString& Parameters)
 	using namespace LevelObjectApiTest;
 	ShootingTest::FWorldFixture Fixture(true);
 	ALevelObjectTestOffer* Offer = Fixture.World->SpawnActorDeferred<ALevelObjectTestOffer>(ALevelObjectTestOffer::StaticClass(), FTransform::Identity);
-	Offer->SetOffer(GameItems::MakeSoul(), {{EJunkKind::Scrap, 1}});
+	Offer->SetOffer(GameItems::MakeSoul(), {{EJunkKind::Chrome, 1}});
 	Offer->FinishSpawning(FTransform::Identity);
 	TestTrue(TEXT("Appears waiting for its price"), Offer->Events == FEvents({State(ETileState::AwaitingPower, TEXT("!"))}));
 	Offer->Events.Reset();
-	Offer->InventoryComponent->AddItem(GameItems::MakeJunk(EJunkKind::Scrap), FHhAxialCoord(0, 0));
+	Offer->InventoryComponent->AddItem(GameItems::MakeJunk(EJunkKind::Chrome), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("The graph hears it is sold, once"), Offer->IsSold() && Offer->Events == FEvents({State(ETileState::Ready), TEXT("sold")}));
 	return true;
 }

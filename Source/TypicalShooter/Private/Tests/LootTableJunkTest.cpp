@@ -36,7 +36,7 @@ bool FLootTableJunkTest::RunTest(const FString& Parameters)
 
 	Table->JunkCount = FLootIntRange(1, 3);
 	TSet<EJunkKind> Kinds;
-	for (int32 Seed = 1; Seed <= 40; ++Seed)
+	for (int32 Seed = 1; Seed <= 300; ++Seed)
 	{
 		const TArray<FInventoryItemManifest> Items = Table->Roll(1, Seed);
 		const int32 Junk = CountJunk(Items);
@@ -52,7 +52,7 @@ bool FLootTableJunkTest::RunTest(const FString& Parameters)
 		}
 		TestEqual(FString::Printf(TEXT("Seed %d: the same seed, the same junk"), Seed), CountJunk(Table->Roll(1, Seed)), Junk);
 	}
-	TestEqual(TEXT("All three kinds turn up"), Kinds.Num(), JunkItems::KindCount);
+	TestEqual(TEXT("Every kind turns up"), Kinds.Num(), JunkItems::KindCount);
 	const TArray<FInventoryItemManifest> WithJunk = Table->Roll(1, 5);
 	TestTrue(TEXT("Junk does not change the rolled items"), WithJunk.Num() >= 2 && WithJunk[0].Fragments.Num() == Plain[0].Fragments.Num()
 		&& LootTestFixture::OriginOf(WithJunk[1])->Seed == LootTestFixture::OriginOf(Plain[1])->Seed);

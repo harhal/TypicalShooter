@@ -29,6 +29,6 @@ struct TYPICALSHOOTER_API FShopPriceRange
 
 namespace ShopPrices
 {
-	/** A price of MinUnits-MaxUnits junk over 1-MaxKinds different kinds, each at least one. */
-	TYPICALSHOOTER_API TArray<FJunkAmount> Roll(const FShopPriceRange& Range, FRandomStream& Random);
+	/** A price of MinUnits-MaxUnits junk over 1-MaxKinds different Kinds, each at least one; empty without a kind that is not rare. */
+	TYPICALSHOOTER_API TArray<FJunkAmount> Roll(const FShopPriceRange& Range, TConstArrayView<FJunkKindOdds> Kinds, FRandomStream& Random);
 }

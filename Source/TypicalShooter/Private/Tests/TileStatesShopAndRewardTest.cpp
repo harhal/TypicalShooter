@@ -25,15 +25,15 @@ bool FTileStatesShopOfferTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture Fixture(true);
 	ALevelShopOffer* Offer = Fixture.World->SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetSlotPrefab(ELevelSlotKind::ShopOffer), FTransform::Identity);
-	Offer->SetOffer(GameItems::MakeSoul(), {{EJunkKind::Scrap, 2}});
+	Offer->SetOffer(GameItems::MakeSoul(), {{EJunkKind::Chrome, 2}});
 	Offer->FinishSpawning(FTransform::Identity);
 	const ULevelStateComponent* States = Offer->GetStates();
 	TestTrue(TEXT("Not paid: awaits power"), States->GetState() == ETileState::AwaitingPower && !Offer->IsSold());
 	TestTrue(TEXT("Its lamps tell"), LevelObjectLamps::GetStateRows(*Offer)[0]->GetState() == EStateIndicator::NoPower);
-	Offer->InventoryComponent->AddItem(GameItems::MakeJunk(EJunkKind::Scrap), FHhAxialCoord(0, 0));
+	Offer->InventoryComponent->AddItem(GameItems::MakeJunk(EJunkKind::Chrome), FHhAxialCoord(0, 0));
 	TestEqual(TEXT("Junk goes in while it awaits"), Offer->InventoryComponent->GetPlacedItems().Num(), 1);
 	TestEqual(TEXT("Half the price is not enough"), States->GetState(), ETileState::AwaitingPower);
-	Offer->InventoryComponent->AddItem(GameItems::MakeJunk(EJunkKind::Scrap), FHhAxialCoord(1, 0));
+	Offer->InventoryComponent->AddItem(GameItems::MakeJunk(EJunkKind::Chrome), FHhAxialCoord(1, 0));
 	TestTrue(TEXT("Paid: ready"), States->GetState() == ETileState::Ready && Offer->IsSold());
 	TestTrue(TEXT("Its lamps tell too"), LevelObjectLamps::GetStateRows(*Offer)[0]->GetState() == EStateIndicator::Working);
 	return true;

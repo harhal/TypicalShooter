@@ -10,7 +10,27 @@
 
 class UItemDefinition;
 enum class EJunkKind : uint8;
+struct FJunkKindOdds;
 struct FRandomStream;
+
+/** A kind of junk loot gives and shops ask for. */
+USTRUCT()
+struct TYPICALSHOOTER_API FJunkEntry
+{
+	GENERATED_BODY()
+
+	/** With an FJunk_ItemFragment. */
+	UPROPERTY(Config, EditAnywhere, Category = "Junk")
+	TSoftObjectPtr<UItemDefinition> Item;
+
+	/** How often it is found and asked for. */
+	UPROPERTY(Config, EditAnywhere, Category = "Junk", meta = (ClampMin = 0))
+	float Weight = 1.f;
+
+	/** At most one in a price and never alone in it. */
+	UPROPERTY(Config, EditAnywhere, Category = "Junk")
+	bool bRare = false;
+};
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Game Items"))
 class TYPICALSHOOTER_API UGameItemSettings : public UDeveloperSettings
@@ -28,9 +48,9 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Power")
 	TSoftObjectPtr<UItemDefinition> Soul;
 
-	/** Junk loot drops (each with an FJunk_ItemFragment), picked evenly; order matters for seeded loot. */
+	/** Junk loot drops, picked by weight; order matters for seeded loot. */
 	UPROPERTY(Config, EditAnywhere, Category = "Shop")
-	TArray<TSoftObjectPtr<UItemDefinition>> Junk;
+	TArray<FJunkEntry> Junk;
 };
 
 namespace GameItems
@@ -41,6 +61,8 @@ namespace GameItems
 	TYPICALSHOOTER_API FInventoryItemManifest MakeSoul();
 	/** The junk definition of Kind; empty (and an error) if UGameItemSettings::Junk has none. */
 	TYPICALSHOOTER_API FInventoryItemManifest MakeJunk(EJunkKind Kind);
-	/** One of UGameItemSettings::Junk, evenly; one roll of Random. */
+	/** The kinds of UGameItemSettings::Junk, in its order. */
+	TYPICALSHOOTER_API TArray<FJunkKindOdds> GetJunkOdds();
+	/** Junk of one of those kinds, by weight; empty (and an error) if there are none. One roll of Random. */
 	TYPICALSHOOTER_API FInventoryItemManifest PickJunk(FRandomStream& Random);
 }

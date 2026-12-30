@@ -57,6 +57,17 @@ namespace LevelRoomsBuilderShopImpl
 		return Goods;
 	}
 
+	/** Never in units of the goods themselves. */
+	TArray<FJunkAmount> RollPrice(const FGoods& Goods, FRandomStream& Random)
+	{
+		TArray<FJunkKindOdds> Kinds = GameItems::GetJunkOdds();
+		if (const FJunk_ItemFragment* Junk = Goods.Manifest.GetFragmentOfType<FJunk_ItemFragment>())
+		{
+			Kinds.RemoveAll([Junk](const FJunkKindOdds& Odds) { return Odds.Kind == Junk->Kind; });
+		}
+		return ShopPrices::Roll(*Goods.Price, Kinds, Random);
+	}
+
 	/** The places for offers of Tile standing at Place, in the order of its slots. */
 	TArray<FTransform> GetOfferPlaces(const ALevelCoreTileActor& Tile, const FTransform& Place)
 	{
@@ -98,7 +109,7 @@ void ALevelRoomsBuilder::SetUpShop()
 			return;
 		}
 		ALevelShopOffer* Offer = GetWorld()->SpawnActorDeferred<ALevelShopOffer>(Class, Places[Index], this);
-		Offer->SetOffer(Goods[Index].Manifest, ShopPrices::Roll(*Goods[Index].Price, Random));
+		Offer->SetOffer(Goods[Index].Manifest, LevelRoomsBuilderShopImpl::RollPrice(Goods[Index], Random));
 		Offer->FinishSpawning(Places[Index]);
 		ShopOffers.Add(Offer);
 	}

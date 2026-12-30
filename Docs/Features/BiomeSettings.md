@@ -305,7 +305,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   без укрытий, колонн и тайлов спавна, у коридоров и лифтов ещё без подиума награды) — тесты: `TypicalShooter.LevelTiles.StyleRoles`, `CheckSet`
 - [x] 14. Иконка биома на табличке выхода вместо `SignColor` — тест: `TypicalShooter.LevelGen.ExitSignIcon`
   (`ALevelExit::GetBiomeIcon`: пиксельная голограмма сбоку от таблички, цвет таблички; без иконки / конец забега — скрыта;
-  биомам пока даны иконки предметов: Test Halls — Core, Foundry — Sulfur, Slums — Scrap)
+  биомам пока даны иконки предметов: Test Halls — Core, Foundry — Sulfur, Slums — Chrome, NightClub — Blood)
 - [x] 15. Контент: commandlet-ы пересоздают биомы / стили / темы, полный прогон PIE-флоу, документы LevelRooms / Run /
   LevelTiles / SlumsBiome / LevelStructures / ArenaPuzzles / LevelGenerationRules + CLAUDE.md (2026-12-15: контент
   пересоздан, `ValidateLevelTiles` 0 ошибок; в рендерящем редакторе зелёные `Run.Flow`, `LevelRooms.Flow`,

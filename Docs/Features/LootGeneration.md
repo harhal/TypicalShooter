@@ -119,9 +119,10 @@ UI редкости и подложки; тестовый лут в контей
   `.FallbackWhenAllIsClosed`, `TypicalShooter.Loot.Areas.*`, `TypicalShooter.Loot.Container.ClosedAreas`, `TypicalShooter.Loot.Content.FallbackFitsEveryone`
 - [x] 12. Виды контейнеров, выбор вида местом и биомом, таблица магазина (R12, R13, R17) — тест:
   `TypicalShooter.LevelRooms.RewardContainers.*`, `TypicalShooter.LevelRooms.ShopSkipsClosedAreas`, `TypicalShooter.RunBiomes.BiomesValid`
-- [ ] 12a. Новые виды мусора, бутылки, батарейка с ролью «Питание» (R18, R19, R21) — тест: `TypicalShooter.Shop.Junk`, `TypicalShooter.ItemBuild.Content.*`
+- [x] 12a. Новые виды мусора, бутылки, батарейка с ролью «Питание» (R18, R19, R21) — тест: `TypicalShooter.Shop.Junk`,
+  `.JunkBatteryAndSoul`, `.PriceRoll`, `TypicalShooter.Loot.Table.Junk`, `TypicalShooter.ItemBuild.Content.*`
 - [ ] 12b. Стопки: количество у предмета, складывание при подборе и переносе (R20) — тест: `TypicalShooter.Inventory.Stacks.*`
-- [ ] 12c. Стопки в сетке и в оплате, цена с батарейкой и душой (R18, R20) — тест: `TypicalShooter.Inventory.UI.StackCount`, `TypicalShooter.Shop.Price`
+- [ ] 12c. Стопки в сетке и в оплате (R20); цена с батарейкой и душой (R18) уже сделана в 12a — тест: `TypicalShooter.Inventory.UI.StackCount`, `TypicalShooter.Shop.Price`
 - [ ] 12d. Контейнер «Мусор» и его места на уровне (R18) — тест: `TypicalShooter.Loot.Container.Junk`, `TypicalShooter.LevelRooms.JunkContainers`
 - [ ] 13. Редкость и уровень контейнера в списке целей (R14) — тест: `TypicalShooter.Loot.Container.Label`
 - [ ] 14. Личное содержимое, бросок при первом открытии (R15, R16) — тест: `TypicalShooter.Loot.Container.Personal*`, PIE с клиентом
@@ -257,7 +258,27 @@ UI редкости и подложки; тестовый лут в контей
 - Точка награды только ставит контейнер, который ей назвали; своего класса у неё нет.
 - Новый вид: блюпринт-наследник, таблица, строка в `DA_RewardContainers_Common`.
 
+## Виды мусора (R18, R19, R21)
+- Список — `UGameItemSettings::Junk` (Project Settings → Game → Game Items): ассет, вес, редкий ли вид. По этим весам мусор и
+  выпадает, и попадает в цены.
+
+| Вид | Предмет | Вес | Редкий |
+|---|---|---|---|
+| Chrome | Chrome | 3 | |
+| Blood | Bottle of Blood | 3 | |
+| Bone | Bone | 3 | |
+| Sulfur | Sulfur | 2 | |
+| Ichor | Bottle of Ichor | 2 | |
+| Battery | Neoplasmic Battery | 1 | да |
+| Soul | Soul | 0.5 | да |
+
+- Батарейка и душа — те же ассеты, что у механизмов (`DA_Item_Battery`, `DA_Item_Soul`): фрагмент питания механизма плюс фрагмент
+  мусора. У батарейки есть и роль «Питание»: +50 питания базе, к которой подключена (у `DA_Item_PowerCell` +100), без расхода.
+- Новый вид: значение `EJunkKind`, ассет с `FJunk_ItemFragment`, имя в `UShopSettings::KindNames`, строка в списке.
+
 ## Открытые задачи
+- [ ] `LootRandom` — общая функция взвешенного выбора, а лежит в `Loot`: из-за неё `Shop` зависит от `Loot`, получается круг
+  `Loot` → `Items` → `Shop` → `Loot`. Перенести в нейтральную папку.
 - [ ] Дроп с врагов через `ULootTable`. Награда за зачистку арены сделана ([LevelRooms](LevelRooms.md)).
 - [x] Уровень лута из прогресса забега (`ALevelRoomsBuilder::GetLootLevel`) — [Run](Run.md).
 

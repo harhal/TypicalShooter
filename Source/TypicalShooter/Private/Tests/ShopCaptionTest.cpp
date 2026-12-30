@@ -64,19 +64,19 @@ bool FShopCaptionTest::RunTest(const FString& Parameters)
 {
 	using namespace ShopCaptionTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	const TArray<FJunkAmount> Price{{EJunkKind::Scrap, 2}, {EJunkKind::Sulfur, 1}};
-	TestEqual(TEXT("Progress per kind"), JunkPrice::DescribeProgress(Price, {}).ToString(), FString(TEXT("Scrap 0/2 + Sulfur 0/1")));
+	const TArray<FJunkAmount> Price{{EJunkKind::Chrome, 2}, {EJunkKind::Sulfur, 1}};
+	TestEqual(TEXT("Progress per kind"), JunkPrice::DescribeProgress(Price, {}).ToString(), FString(TEXT("Chrome 0/2 + Sulfur 0/1")));
 
 	ALevelShopOffer* Offer = SpawnOffer(*Fixture.World, Price);
 	const FBoundGrid Bound(Offer);
 	const FItemsContainerCaption& Caption = Bound.Grid->GetCaption();
 	TestTrue(TEXT("The title is the goods"), Caption.Title.ToString().Contains(TEXT("Soul")));
-	TestTrue(TEXT("The detail shows the price"), Caption.Detail.ToString().Contains(TEXT("Scrap 0/2 + Sulfur 0/1")));
+	TestTrue(TEXT("The detail shows the price"), Caption.Detail.ToString().Contains(TEXT("Chrome 0/2 + Sulfur 0/1")));
 	TestFalse(TEXT("A hint says how to trade"), Caption.Hint.IsEmpty());
 
-	Put(*Offer, GameItems::MakeJunk(EJunkKind::Scrap));
-	TestTrue(TEXT("The detail follows the junk put inside"), Bound.Grid->GetCaption().Detail.ToString().Contains(TEXT("Scrap 1/2 + Sulfur 0/1")));
-	Put(*Offer, GameItems::MakeJunk(EJunkKind::Scrap));
+	Put(*Offer, GameItems::MakeJunk(EJunkKind::Chrome));
+	TestTrue(TEXT("The detail follows the junk put inside"), Bound.Grid->GetCaption().Detail.ToString().Contains(TEXT("Chrome 1/2 + Sulfur 0/1")));
+	Put(*Offer, GameItems::MakeJunk(EJunkKind::Chrome));
 	Put(*Offer, GameItems::MakeJunk(EJunkKind::Sulfur));
 	TestTrue(TEXT("Sold"), Offer->IsSold());
 	TestTrue(TEXT("The detail says sold"), Bound.Grid->GetCaption().Detail.ToString().Contains(TEXT("Sold")));

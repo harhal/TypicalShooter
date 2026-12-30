@@ -1,22 +1,29 @@
 #include "Shop/ShopPrices.h"
 
-TArray<FJunkAmount> ShopPrices::Roll(const FShopPriceRange& Range, FRandomStream& Random)
+TArray<FJunkAmount> ShopPrices::Roll(const FShopPriceRange& Range, const TConstArrayView<FJunkKindOdds> Kinds, FRandomStream& Random)
 {
 	const int32 Units = Random.RandRange(FMath::Max(1, Range.MinUnits), FMath::Max(1, FMath::Max(Range.MinUnits, Range.MaxUnits)));
 	const int32 KindCount = Random.RandRange(1, FMath::Clamp(FMath::Min(Range.MaxKinds, Units), 1, JunkItems::KindCount));
-	TArray<EJunkKind> Kinds{EJunkKind::Scrap, EJunkKind::Sulfur, EJunkKind::Gossip};
-	for (int32 Index = Kinds.Num() - 1; Index > 0; --Index)
-	{
-		Kinds.Swap(Index, Random.RandRange(0, Index));
-	}
 	TArray<FJunkAmount> Price;
+	const auto FindAmount = [&Price](const FJunkKindOdds& Odds)
+	{
+		return Price.FindByPredicate([&Odds](const FJunkAmount& Amount) { return Amount.Kind == Odds.Kind; });
+	};
 	for (int32 Index = 0; Index < KindCount; ++Index)
 	{
-		Price.Add({Kinds[Index], 1});
+		// The first one is common: it takes the units the rare ones cannot.
+		const int32 Kind = JunkItems::PickIndex(Kinds, Random,
+			[&](const FJunkKindOdds& Odds) { return !FindAmount(Odds) && (!Odds.bRare || !Price.IsEmpty()); });
+		if (Kind == INDEX_NONE)
+		{
+			break;
+		}
+		Price.Add({Kinds[Kind].Kind, 1});
 	}
-	for (int32 Left = Units - KindCount; Left > 0; --Left)
+	for (int32 Left = Price.IsEmpty() ? 0 : Units - Price.Num(); Left > 0; --Left)
 	{
-		++Price[Random.RandRange(0, KindCount - 1)].Count;
+		const int32 Kind = JunkItems::PickIndex(Kinds, Random, [&](const FJunkKindOdds& Odds) { return !Odds.bRare && FindAmount(Odds); });
+		++FindAmount(Kinds[Kind])->Count;
 	}
 	return Price;
 }
