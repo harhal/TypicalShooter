@@ -63,7 +63,7 @@ void EnemyHitBodies::Disable(ACharacter& Character)
 {
 	for (UEnemyBodyPartComponent* Part : TInlineComponentArray<UEnemyBodyPartComponent*>(&Character))
 	{
-		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Part->HandleOwnerDied();
 	}
 	USkeletalMeshComponent* Mesh = Character.GetMesh();
 	if (Mesh && !Mesh->IsAnySimulatingPhysics())

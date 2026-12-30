@@ -27,6 +27,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Body Part")
 	FEnemyShotBlockedDynamic OnShotBlocked;
 
+	/** Every machine: the enemy it belongs to is dead. The part stops no more shots. */
+	virtual void HandleOwnerDied();
+
 	virtual bool BlocksShots() const override { return bShield; }
 	virtual void NotifyShotBlocked(const FVector& Location) override;
 

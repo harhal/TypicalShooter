@@ -114,7 +114,7 @@
   ловит капсула. Мёртвое тело снаряды не ловит.
 - Смерть врага (`Die`, сервер, по `UHealthComponent::GetDepletedDelegate`): отпускает атаку и отменяет абилки,
   останавливает движение, выключает коллизию капсулы и меша, отцепляется от контроллера, шлёт `OnDied` /
-  `GetDiedDelegate()` и падает рэгдоллом (`UDeathRagdollComponent`, см. `Locomotion.md`) и исчезает через `DeathLifeSpan` (`BP_Enemy`: 5 с,
+  `GetDiedDelegate()` и падает рэгдоллом (`UDeathRagdollComponent`, см. `Locomotion.md`) и исчезает через `DeathLifeSpan` или, с `Body Stays`, лежит до конца уровня (`BP_Enemy`: 5 с,
   по умолчанию 0.1 с). Мёртвый враг не стреляет (`SetFiring` игнорируется).
 - Решение стрелять — `CanShootAt(Target)`: цель в пределах конца огня основной атаки и трасса `Visibility` от дула до
   центра цели ничего не задевает (или задевает саму цель); `UpdateFiring(Target)` = `SetFiring(CanShootAt(Target))`.

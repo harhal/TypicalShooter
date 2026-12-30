@@ -16,6 +16,6 @@ namespace EnemyHitBodies
 	/** On every machine, once the mesh is set: the bone colliders and the parts take shots and sight, the capsule only moves. */
 	TYPICALSHOOTER_API void Apply(ACharacter& Character);
 
-	/** The dead body stops no more shots; a ragdoll keeps its own collision. */
+	/** Every machine: the dead body stops no more shots, but for the parts that say otherwise; a ragdoll keeps its own collision. */
 	TYPICALSHOOTER_API void Disable(ACharacter& Character);
 }

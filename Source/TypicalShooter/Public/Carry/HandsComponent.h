@@ -42,7 +42,7 @@ public:
 	/** Server: lets go of it where it is; it flies on with the pawn's speed. */
 	void Drop();
 
-	/** Server: Pawn's hands take Target, if it has hands and Target is a thing for them; anything else is left alone. */
+	/** Server: Pawn's hands take Target, or one thing out of it (ICarriableSource), if they are empty; anything else is left alone. */
 	static void TakeInto(const AActor* Pawn, AActor* Target);
 
 	/** Asks the server to put down what Pawn carries; false = the hands are empty (the key does its usual work). */

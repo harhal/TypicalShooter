@@ -1,6 +1,7 @@
 // The centaur over the network (BossCentaur R23, R25) in Play In Editor on Lvl_TestSandbox as a listen server with a client:
 // the client sees the slam's sign, bucket and wave, the storm's circles, the hole of a tank, the phase and the stun. Then a third
-// player joins in the middle of it and sees the same state; the boss dead, no rocket is left for anybody.
+// player joins in the middle of it and sees the same state; the boss dead, no rocket is left for anybody, and a fourth player finds
+// its body with what is left in the tanks (NeoPlasma R8, R13).
 
 #include "Misc/AutomationTest.h"
 
@@ -8,6 +9,7 @@
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Editor.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyRocketsAbility.h"
@@ -179,6 +181,23 @@ namespace EnemiesCentaurNetTest
 		}
 	};
 
+	/** World's copy of the beaten boss: nobody runs into it, one core is left in the whole tank, none in the other. */
+	bool SeesTheBeaten(FNetFight& Fight, const UWorld* World)
+	{
+		const AEnemyCentaur* Copy = FNetFight::CopyIn(World);
+		if (!Copy)
+		{
+			Fight.Missing = TEXT("no body");
+			return false;
+		}
+		const UEnemyTankComponent* Whole = FindObjectFast<UEnemyTankComponent>(const_cast<AEnemyCentaur*>(Copy), TEXT("TankRight"));
+		const UEnemyTankComponent* Gone = GetTank(*const_cast<AEnemyCentaur*>(Copy));
+		const bool bFree = Copy->GetCapsuleComponent()->GetCollisionEnabled() == ECollisionEnabled::NoCollision;
+		const bool bOffered = UEnemyTankComponent::FindToTakeFrom(*Copy, Copy->GetActorLocation()) == Whole;
+		Fight.Missing = FString::Printf(TEXT("dead %d, no collision %d, cores %d and %d, offered %d"), Copy->IsDead(), bFree, Whole->GetCoresLeft(), Gone->GetCoresLeft(), bOffered);
+		return Copy->IsDead() && bFree && Whole->GetCoresLeft() == 1 && Gone->GetCoresLeft() == 0 && bOffered;
+	}
+
 	void WaitUntil(FAutomationTestBase* Test, const TSharedRef<FNetFight>& Fight, const FString& What, const double Timeout, TFunction<bool()> Condition)
 	{
 		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([Test, Fight, What, Timeout, Condition = MoveTemp(Condition)]()
@@ -247,6 +266,16 @@ bool FEnemiesCentaurNetTest::RunTest(const FString& Parameters)
 	{
 		return !FNetFight::Clients().ContainsByPredicate([](const UWorld* World) { return Count<AEnemyRocket>(World) > 0
 				|| World->GetSubsystem<UBossStatusSubsystem>()->GetHudBoss().IsFighting(); });
+	});
+	WaitUntil(this, Fight, TEXT("A core is taken out of it, a fourth player joins"), 1.0, [Fight]()
+	{
+		GEditor->RequestLateJoin();
+		return Fight->Boss->TakeOut(*FNetFight::Target()) != nullptr;
+	});
+	WaitUntil(this, Fight, TEXT("The fourth player is in"), 40.0, []() { return FNetFight::Clients().Num() == 3; });
+	WaitUntil(this, Fight, TEXT("Everybody sees the same body"), 10.0, [Fight]()
+	{
+		return !FNetFight::Clients().ContainsByPredicate([Fight](const UWorld* World) { return !SeesTheBeaten(*Fight, World); });
 	});
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());

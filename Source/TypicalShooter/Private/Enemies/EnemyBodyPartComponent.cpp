@@ -6,6 +6,11 @@ UEnemyBodyPartComponent::UEnemyBodyPartComponent()
 	SetCanEverAffectNavigation(false);
 }
 
+void UEnemyBodyPartComponent::HandleOwnerDied()
+{
+	SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
 void UEnemyBodyPartComponent::NotifyShotBlocked(const FVector& Location)
 {
 	MulticastShotBlocked(Location);

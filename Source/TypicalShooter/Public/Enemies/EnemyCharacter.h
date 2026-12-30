@@ -141,14 +141,20 @@ public:
 	/** Server: while held the body keeps facing where it does, whatever its target and its way. */
 	void HoldFacing(bool bHold);
 
+	/** The dead body stays until the level ends. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy")
+	bool bBodyStays = false;
+
 	/** Seconds the dead body stays before it is destroyed. */
-	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01))
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01, EditCondition = "!bBodyStays"))
 	float DeathLifeSpan = 0.f;
 
 #if WITH_EDITOR
 	/** Health, speed, body life time and the attack's numbers are set. */
 	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
 #endif
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Server: health reached zero; the enemy stopped and will disappear after DeathLifeSpan. */
 	UPROPERTY(BlueprintAssignable, Category = "Enemy")
@@ -209,7 +215,13 @@ private:
 
 	FEnemyDiedNative DiedDelegate;
 	FEnemySummonedNative SummonedDelegate;
+	/** Every machine: nobody runs into the dead body, shots pass through it. */
+	UFUNCTION()
+	void RemoveDeadCollision();
+
+	UPROPERTY(ReplicatedUsing = RemoveDeadCollision)
 	bool bDead = false;
+
 	int32 EnemyLevel = 1;
 	EEnemyOrientationMode OrientationMode = EEnemyOrientationMode::OrientToMovement;
 	bool bFacingHeld = false;

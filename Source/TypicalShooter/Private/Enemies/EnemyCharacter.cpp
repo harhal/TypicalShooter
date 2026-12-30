@@ -22,6 +22,7 @@
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/GasDamageReceiverComponent.h"
+#include "Net/UnrealNetwork.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
@@ -137,6 +138,10 @@ void AEnemyCharacter::SetFiring(const bool bFire)
 void AEnemyCharacter::BeginPlay()
 {
 	EnemyHitBodies::Apply(*this);
+	if (bDead)
+	{
+		RemoveDeadCollision(); // to who joins later
+	}
 	// Before the components' BeginPlay: the health component reads the ASC and MaxHealth there.
 	Gas->InitAbilityActorInfo(this, this);
 	Health->MaxHealth *= GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(EnemyLevel);
@@ -225,6 +230,18 @@ void AEnemyCharacter::UpdateFiring(const AActor* Target)
 	SetFiring(CanShootAt(Target));
 }
 
+void AEnemyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AEnemyCharacter, bDead);
+}
+
+void AEnemyCharacter::RemoveDeadCollision()
+{
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	EnemyHitBodies::Disable(*this);
+}
+
 void AEnemyCharacter::Die()
 {
 	if (bDead)
@@ -238,14 +255,13 @@ void AEnemyCharacter::Die()
 
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->DisableMovement();
-	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	EnemyHitBodies::Disable(*this);
+	RemoveDeadCollision();
 	if (AController* OwnController = GetController())
 	{
 		OwnController->StopMovement();
 	}
 	DetachFromControllerPendingDestroy();
-	SetLifeSpan(DeathLifeSpan);
+	SetLifeSpan(bBodyStays ? 0.f : DeathLifeSpan);
 	if (UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>())
 	{
 		Director->Unregister(this);
@@ -284,9 +300,9 @@ EDataValidationResult AEnemyCharacter::IsDataValid(FDataValidationContext& Conte
 	{
 		Context.AddError(INVTEXT("The enemy cannot walk: Character Movement -> Max Walk Speed."));
 	}
-	if (DeathLifeSpan <= 0.f)
+	if (!bBodyStays && DeathLifeSpan <= 0.f)
 	{
-		Context.AddError(INVTEXT("The dead body never goes away: Death Life Span."));
+		Context.AddError(INVTEXT("The dead body never goes away: Death Life Span, or Body Stays."));
 	}
 	if (AttackAbility && AttackStats.IsEmpty())
 	{

@@ -6,10 +6,12 @@
 #include "Enemies/EnemyBodyPartComponent.h"
 #include "Enemies/EnemyBossBarComponent.h"
 #include "Enemies/EnemyPhasesComponent.h"
+#include "Enemies/EnemyTankComponent.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/DataValidation.h"
+#include "NeoPlasma/NeoPlasmaCore.h"
 #include "Net/UnrealNetwork.h"
 
 AEnemyCentaur::AEnemyCentaur(const FObjectInitializer& ObjectInitializer)
@@ -100,6 +102,18 @@ void AEnemyCentaur::PlaceBucket() const
 	const FVector Offset = BucketPosition == EEnemyCentaurBucket::Floor ? BucketFloorOffset
 		: BucketPosition == EEnemyCentaurBucket::Overhead ? BucketOverheadOffset : FVector::ZeroVector;
 	Bucket->SetRelativeLocation(Guard + Offset);
+}
+
+AActor* AEnemyCentaur::TakeOut(const AActor& Taker)
+{
+	UEnemyTankComponent* Tank = UEnemyTankComponent::FindToTakeFrom(*this, Taker.GetActorLocation());
+	return Tank ? Tank->TakeCore() : nullptr;
+}
+
+FText AEnemyCentaur::GetInteractionName_Implementation() const
+{
+	const UEnemyTankComponent* Tank = UEnemyTankComponent::FindToTakeFrom(*this, GetActorLocation());
+	return Tank && Tank->CoreClass ? Tank->CoreClass.GetDefaultObject()->DisplayName : FText::GetEmpty();
 }
 
 #if WITH_EDITOR

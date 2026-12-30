@@ -5,7 +5,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Carry/CarriableSource.h"
 #include "Enemies/EnemyCharacter.h"
+#include "InteractionComponent.h"
 #include "EnemyCentaur.generated.h"
 
 class UEnemyTelegraphComponent;
@@ -23,7 +25,7 @@ enum class EEnemyCentaurBucket : uint8
 };
 
 UCLASS()
-class TYPICALSHOOTER_API AEnemyCentaur : public AEnemyCharacter
+class TYPICALSHOOTER_API AEnemyCentaur : public AEnemyCharacter, public IPlayerInteractive, public ICarriableSource
 {
 	GENERATED_BODY()
 
@@ -75,6 +77,13 @@ public:
 	/** Every machine: a phase began, 0 = the first. bInstant: before the centaur appeared here. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
 	void OnPhaseChanged(int32 Phase, bool bInstant);
+
+	/** Beaten, it gives up the NeoPlasma cores of its whole tanks one by one, of the nearest tank first (NeoPlasma R13). */
+	virtual AActor* TakeOut(const AActor& Taker) override;
+	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::PickUp; }
+	/** The player's hands take the core (UHandsComponent). */
+	virtual void Interact_Implementation(EInteractionType InteractionType) override {}
+	virtual FText GetInteractionName_Implementation() const override;
 
 	UEnemyTelegraphComponent* GetTelegraph() const { return Telegraph; }
 

@@ -4,6 +4,7 @@
 #include "AbilitySystemGlobals.h"
 #include "Abilities/GameplayAbility.h"
 #include "Carry/Carriable.h"
+#include "Carry/CarriableSource.h"
 #include "Carry/CarryTags.h"
 #include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
@@ -91,10 +92,13 @@ FVector UHandsComponent::FindPlaceInFront() const
 
 void UHandsComponent::TakeInto(const AActor* Pawn, AActor* Target)
 {
-	if (UHandsComponent* Hands = Find(Pawn))
+	UHandsComponent* Hands = Find(Pawn);
+	if (!Hands || Hands->IsFull() || !Pawn->HasAuthority())
 	{
-		Hands->Take(Target);
+		return;
 	}
+	ICarriableSource* Source = Cast<ICarriableSource>(Target);
+	Hands->Take(Source ? Source->TakeOut(*Pawn) : Target);
 }
 
 bool UHandsComponent::RequestPutDown(const AActor* Pawn)
