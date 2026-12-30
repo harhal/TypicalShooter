@@ -1,5 +1,5 @@
 // Tests of the arenas made for the centaur (BossCentaur R28, R29): data validation finds a core without the pillars or the straight runs
-// a style asks for; every biome of the run's first level has a core of its own that passes.
+// a style asks for; every biome of the run's first level has a core of its own that passes and gives out the boss's reward.
 
 #include "Misc/AutomationTest.h"
 
@@ -7,6 +7,7 @@
 
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelBossCoreValidation.h"
+#include "LevelGen/Tiles/LevelTilePointComponents.h"
 #include "LevelGen/Tiles/LevelTileValidation.h"
 #include "Tests/ArenaCoresTestFixture.h"
 #include "Tests/LevelBiomeTestFixture.h"
@@ -83,6 +84,14 @@ bool FEnemiesCentaurArenaTierOneTest::RunTest(const FString& Parameters)
 			Seen.Add(Core, &bShared);
 			TestFalse(FString::Printf(TEXT("%s: %s is its own"), *What, *Core->GetName()), bShared);
 			TestEqual(What + TEXT(": the core lies in its folder"), RunContentTest::GetScope(Core), RunContentTest::GetScope(Style));
+			int32 Rewards = 0;
+			AActor::ForEachComponentOfActorClassDefault<ULevelRewardPointComponent>(TSubclassOf<AActor>(const_cast<UClass*>(Core)), [&](const ULevelRewardPointComponent* Point)
+			{
+				TestFalse(What + TEXT(": the reward of the beaten boss has a container"), Point->ContainerClass.IsNull());
+				++Rewards;
+				return true;
+			});
+			TestTrue(What + TEXT(": a place for the reward"), Rewards > 0);
 		}
 	}
 	return true;
