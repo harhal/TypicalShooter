@@ -78,6 +78,8 @@
   - `UItemAttackAbility` — готовая атака оружия: снаряд, рисунок и вид взрыва в блюпринте, числа из сборки.
   - Новый вид заменяемого поведения: наследник `FItemBehavior` (`ItemBuild/ItemBehavior.h`), в абилке —
     `GetBuildValues()->FindReplacement<Вид>()`, `nullptr` = замены нет.
+  - `AbsorbItem(тег Item.Kind.*)` — на сервере забрать одну штуку у своего выхода с этим `FItemPort::Resource`; `nullptr` — нечего.
+    `FindResource(тег)` — что там лежит, без изменений.
   - Команды сервера возвращают, вышло ли: `AddHeat`, `SetItemState`, `ConsumeItem`.
   - События: `OnBuildChanged`, `OnItemStateChanged`, `OnRemovedFromSlot`. Числа не запоминать надолго: читать в момент действия.
 - Кто этим пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).

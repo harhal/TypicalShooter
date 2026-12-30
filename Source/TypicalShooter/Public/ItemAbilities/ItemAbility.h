@@ -96,6 +96,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Item|Inventory")
 	bool ConsumeItem(UInventoryItem* Consumed);
 
+	/** What AbsorbItem would take now: the item at the first of the item's own ports for Resource, clockwise from its right face; null if
+	 *  there is none. Clients may ask too. */
+	UFUNCTION(BlueprintPure, Category = "Item|Inventory", meta = (GameplayTagFilter = "Item.Kind"))
+	UInventoryItem* FindResource(FGameplayTag Resource) const;
+
+	/** Server. Takes one unit of what FindResource finds and tells OnTrigger. Returns the item it was a unit of, null if nothing was
+	 *  taken. When to do it and what it gives is up to the ability (R54). */
+	UFUNCTION(BlueprintCallable, Category = "Item|Inventory", meta = (GameplayTagFilter = "Item.Kind"))
+	UInventoryItem* AbsorbItem(FGameplayTag Resource);
+
 	virtual void OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec) override;
 	virtual void OnRemoveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec) override;
 
@@ -134,6 +144,8 @@ private:
 	UItemAbility* FindHost(const FGameplayAbilityActorInfo& ActorInfo, const FGameplayAbilitySpecHandle& Handle) const;
 	void SyncLinked();
 	void HandleOverheat(int32 Slot, float LostHeat);
+	/** Tells OnTrigger of something that happened to the item where its owner is. */
+	void TriggerAtOwner(const FGameplayTag& Kind, float Amount);
 	/** Its use at one of the item's own ports. */
 	const FItemBuildUse* FindUpgrade(const UInventoryItem* Upgrade) const;
 	void HandleBuildsChanged(UItemBuildComponent* ChangedBuilds);

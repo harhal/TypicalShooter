@@ -45,7 +45,7 @@ namespace ItemBuildContentTest
 		TSet<EHexFace> Faces;
 		for (const FItemPort& Port : Build.Ports)
 		{
-			Test.TestTrue(Name + TEXT(": a port has a role"), Port.Role.IsValid());
+			Test.TestTrue(Name + TEXT(": a port takes a role or a resource, not both"), Port.Role.IsValid() != Port.Resource.IsValid());
 			for (const FGameplayTag& Given : Port.Gives)
 			{
 				Test.TestNotNull(Name + TEXT(": a port gives a number of the item itself: ") + Given.ToString(), Build.FindProperty(Given));

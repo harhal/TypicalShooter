@@ -4,6 +4,8 @@
 #include "GameFramework/Pawn.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "InventoryStacks.h"
+#include "ItemAbilities/ItemResources.h"
 #include "ItemAbilities/ItemTrigger.h"
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildComponent.h"
@@ -217,6 +219,32 @@ bool UItemAbility::ConsumeItem(UInventoryItem* Consumed)
 	return Inventory && Inventory->DestroyItem(Consumed);
 }
 
+UInventoryItem* UItemAbility::FindResource(const FGameplayTag Resource) const
+{
+	const UInventoryComponent* Inventory = GetInventory();
+	const UInventoryItem* ItemPtr = GetItem();
+	const int32 Slot = GetItemSlot();
+	if (!Inventory || !ItemPtr || Slot == INDEX_NONE)
+	{
+		return nullptr;
+	}
+	// A built-in item lies in no cell: it works from the one of its slot.
+	const FHhAxialCoord Location = Inventory->GetItemLocation(ItemPtr).Get(Inventory->GetSlotLayout()->Slots[Slot].Location);
+	return ItemResources::Find(*Inventory, *ItemPtr, Location, Resource);
+}
+
+UInventoryItem* UItemAbility::AbsorbItem(const FGameplayTag Resource)
+{
+	UInventoryComponent* Inventory = GetInventory();
+	UInventoryItem* Found = IsOnServer() && Inventory && !Inventory->IsLocked() ? FindResource(Resource) : nullptr;
+	if (Found)
+	{
+		InventoryStacks::RemoveUnit(*Inventory, *Found);
+		TriggerAtOwner(ItemTriggerTags::Item_Trigger_Absorbed, 1.f);
+	}
+	return Found;
+}
+
 bool UItemAbility::IsOnServer() const
 {
 	const AActor* Avatar = GetAvatarActorFromActorInfo();
@@ -323,12 +351,18 @@ void UItemAbility::HandleOverheat(const int32 Slot, const float LostHeat)
 	{
 		return; // the item in the slot decides, not the weapons linked to it
 	}
+	TriggerAtOwner(ItemTriggerTags::Item_Trigger_Overheat, LostHeat);
+}
+
+void UItemAbility::TriggerAtOwner(const FGameplayTag& Kind, const float Amount)
+{
+	const AActor* Avatar = GetAvatarActorFromActorInfo();
 	const APawn* Pawn = Cast<APawn>(Avatar);
 	FItemTrigger Trigger;
-	Trigger.Kind = ItemTriggerTags::Item_Trigger_Overheat;
+	Trigger.Kind = Kind;
 	Trigger.Location = Avatar->GetActorLocation();
 	Trigger.Direction = Pawn ? Pawn->GetBaseAimRotation().Vector() : Avatar->GetActorForwardVector();
-	Trigger.Amount = LostHeat;
+	Trigger.Amount = Amount;
 	OnTrigger(Trigger);
 }
 

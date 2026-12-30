@@ -35,11 +35,13 @@ public:
 	int32 BuildChanges = 0;
 	int32 StateChanges = 0;
 	int32 Removals = 0;
+	TArray<FItemTrigger> Triggers;
 
 protected:
 	virtual void OnBuildChanged_Implementation() override { ++BuildChanges; }
 	virtual void OnItemStateChanged_Implementation() override { ++StateChanges; }
 	virtual void OnRemovedFromSlot_Implementation() override { ++Removals; }
+	virtual void OnTrigger_Implementation(const FItemTrigger& Trigger) override { Triggers.Add(Trigger); }
 };
 
 UCLASS(NotBlueprintable, HideDropdown)

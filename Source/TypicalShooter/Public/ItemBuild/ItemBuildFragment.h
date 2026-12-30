@@ -105,7 +105,7 @@ struct TYPICALSHOOTER_API FItemPortRule
 	FGameplayTag Target;
 };
 
-/** A face that takes upgrades of one role (R5). */
+/** A face that takes upgrades of one role (R5) or holds items of one tag for the ability to absorb (R54). */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FItemPort
 {
@@ -117,6 +117,10 @@ struct TYPICALSHOOTER_API FItemPort
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Role"))
 	FGameplayTag Role;
+
+	/** Instead of a role: what the item at the port is (ItemTags). It gives the base nothing by itself, see UItemAbility::AbsorbItem. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Kind"))
+	FGameplayTag Resource;
 
 	/** Properties the port takes in another way; the others come as they are. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Property"))
