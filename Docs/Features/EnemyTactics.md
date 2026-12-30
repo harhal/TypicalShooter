@@ -419,7 +419,7 @@
   (итерация 15), укрытия — блок B; в итерации 22 он получил облик.
 - **Тело имп-дрона** (`BP_Enemy_ImpDrone`): дрон-паук HELLCORP OR-13 Arachnomant (`SKM_Arachnomant`, 4 LOD, `MI_Arachnomant` от
   `M_EnemyPBR`): сфера с печатью в клетке — бак, восемь ног, четыре ротора. Сфера — отдельный
-  меш (`Orb`, `SM_Arachnomant_Orb`, `MI_Arachnomant_Orb`) на кости `OrbBone`; её свечение плавно (`OrbGlowSpeed`) идёт к `StealthOrbGlow` /
+  меш (`Orb`, `SM_Arachnomant_Orb`, материал `MI_NeoPlasma`, см. [NeoPlasma](NeoPlasma.md)) на кости `OrbBone`; её свечение плавно (`OrbGlowSpeed`) идёт к `StealthOrbGlow` /
   `ActiveOrbGlow` / `DashOrbGlow` по режиму, у мёртвого до взрыва — как в рывке. Меш стоит на Z −30 (низ капсулы), поворот −90°, снаряды
   ловят его коллайдеры. Детали `Look` привязаны к костям: `Tank` — огонёк на лбу и низ сферы (`body`), `WingsFolded` / `WingsOpen` —
   втулки роторов (`rotor_fl/fr/bl/br`), тёмные и светящиеся. Клип выбирает граф блюпринта на каждой машине (`Event Tick`, переменные
