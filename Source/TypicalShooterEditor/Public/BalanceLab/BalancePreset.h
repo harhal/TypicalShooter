@@ -11,10 +11,10 @@
 
 class ATypicalShooterCharacter;
 class ULevelEncounter;
-class ULootItemTemplate;
+class UItemDefinition;
 class ULootRarity;
 
-/** An item of a preset: rolled from a loot template, else a fixed manifest. */
+/** An item of a preset: rolled from an item asset like loot, else a fixed manifest. */
 USTRUCT()
 struct FBalancePresetItem
 {
@@ -22,7 +22,7 @@ struct FBalancePresetItem
 
 	/** Rolled anew for every loot level with the same Seed. */
 	UPROPERTY(EditAnywhere, Category = "Item")
-	TObjectPtr<ULootItemTemplate> Template;
+	TObjectPtr<UItemDefinition> Template;
 
 	UPROPERTY(EditAnywhere, Category = "Item", meta = (EditCondition = "Template != nullptr"))
 	TObjectPtr<ULootRarity> Rarity;

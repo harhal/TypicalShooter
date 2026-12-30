@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "ItemFragment.h"
+#include "Items/ItemDefinition.h"
 #include "Loot/LootPowerParams.h"
 #include "Hex/HexFaces.h"
 #include "PowerGrid/PowerGridFragment.h"
@@ -55,7 +56,7 @@ struct TYPICALSHOOTER_API FLootCurseOption
 };
 
 UCLASS(BlueprintType)
-class TYPICALSHOOTER_API ULootItemTemplate : public UPrimaryDataAsset
+class TYPICALSHOOTER_API ULootItemTemplate : public UItemDefinition
 {
 	GENERATED_BODY()
 

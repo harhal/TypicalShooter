@@ -5,6 +5,8 @@
 #include "Engine/Texture2D.h"
 #include "Hex/HexFaces.h"
 #include "InventoryComponent.h"
+#include "ItemBuild/ItemBuildFragment.h"
+#include "ItemBuild/ItemBuildText.h"
 #include "Loot/LootOriginFragment.h"
 #include "Loot/LootRarity.h"
 #include "Net/UnrealNetwork.h"
@@ -125,6 +127,12 @@ FText UInventoryItem::GetItemName() const
 FText UInventoryItem::GetItemDescription() const
 {
 	const FInfo_ItemFragment* Info = GetInfoFragment();
+	const FInventoryItemManifest* Manifest = GetItemManifest();
+	const FItemBuild_ItemFragment* Build = Manifest ? Manifest->GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
+	if (Info && Build)
+	{
+		return ItemBuildText::Describe(Info->Description, *Build);
+	}
 	return Info ? Info->Description : FText::GetEmpty();
 }
 

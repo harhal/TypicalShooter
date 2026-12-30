@@ -6,7 +6,7 @@
 #include "ItemFragment.h"
 #include "LootOriginFragment.generated.h"
 
-class ULootItemTemplate;
+class UItemDefinition;
 class ULootModifier;
 class ULootRarity;
 
@@ -16,7 +16,7 @@ struct TYPICALSHOOTER_API FLootOrigin_ItemFragment : public FItemFragment
 	GENERATED_BODY()
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Loot")
-	TObjectPtr<const ULootItemTemplate> Template = nullptr;
+	TObjectPtr<const UItemDefinition> Template = nullptr;
 
 	/** Clamped loot level the item was rolled for. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Loot")

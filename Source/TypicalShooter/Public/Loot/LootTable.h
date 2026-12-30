@@ -9,7 +9,7 @@
 #include "Loot/LootRange.h"
 #include "LootTable.generated.h"
 
-class ULootItemTemplate;
+class UItemDefinition;
 class ULootRarity;
 
 USTRUCT(BlueprintType)
@@ -17,8 +17,9 @@ struct TYPICALSHOOTER_API FLootTemplateEntry
 {
 	GENERATED_BODY()
 
+	/** An item asset, or a template of the old power grid. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
-	TObjectPtr<const ULootItemTemplate> Template = nullptr;
+	TObjectPtr<const UItemDefinition> Template = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (ClampMin = 0))
 	float Weight = 1.f;

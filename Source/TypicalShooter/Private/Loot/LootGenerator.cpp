@@ -8,6 +8,7 @@
 #include "Loot/LootOriginFragment.h"
 #include "Loot/LootRandom.h"
 #include "Loot/LootSettings.h"
+#include "Loot/LootVarietyRoll.h"
 #include "PowerGrid/PowerGridFragment.h"
 
 namespace LootGeneratorPrivate
@@ -91,7 +92,7 @@ namespace LootGeneratorPrivate
 		Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<T>(Fragment));
 	}
 
-	FLootOrigin_ItemFragment MakeOrigin(const ULootItemTemplate& Template, const FLootGenerationParams& Params, TConstArrayView<const ULootModifier*> Modifiers)
+	FLootOrigin_ItemFragment MakeOrigin(const UItemDefinition& Template, const FLootGenerationParams& Params, TConstArrayView<const ULootModifier*> Modifiers)
 	{
 		FLootOrigin_ItemFragment Origin;
 		Origin.Template = &Template;
@@ -101,11 +102,27 @@ namespace LootGeneratorPrivate
 		Origin.Modifiers = Modifiers;
 		return Origin;
 	}
+
+	/** Item of the old power grid. */
+	FInventoryItemManifest GenerateFromTemplate(const ULootItemTemplate& Template, const FLootGenerationParams& Params);
 }
 
-FInventoryItemManifest LootGenerator::Generate(const ULootItemTemplate& Template, const FLootGenerationParams& Params)
+FInventoryItemManifest LootGenerator::Generate(const UItemDefinition& Template, const FLootGenerationParams& Params)
 {
 	using namespace LootGeneratorPrivate;
+	if (const ULootItemTemplate* PowerGridTemplate = Cast<ULootItemTemplate>(&Template))
+	{
+		return GenerateFromTemplate(*PowerGridTemplate, Params);
+	}
+	FRandomStream Stream(Params.Seed);
+	FInventoryItemManifest Manifest = Template.Manifest;
+	LootVarietyRoll::Apply(Manifest, Stream, GetDefault<ULootSettings>()->GetLevelMultiplier(DifficultyLevel::Clamp(Params.Level)));
+	AddFragment(Manifest, MakeOrigin(Template, Params, {}));
+	return Manifest;
+}
+
+FInventoryItemManifest LootGeneratorPrivate::GenerateFromTemplate(const ULootItemTemplate& Template, const FLootGenerationParams& Params)
+{
 	FRandomStream Stream(Params.Seed);
 	const int32 Level = DifficultyLevel::Clamp(Params.Level);
 	const float LevelMultiplier = GetDefault<ULootSettings>()->GetLevelMultiplier(Level);

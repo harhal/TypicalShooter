@@ -6,7 +6,7 @@
 #include "Hex/HexFaces.h"
 #include "HhGridFunctions.h"
 #include "Loot/LootGenerator.h"
-#include "Loot/LootItemTemplate.h"
+#include "Items/ItemDefinition.h"
 #include "Loot/LootOriginFragment.h"
 #include "Loot/LootRarity.h"
 #include "Loot/LootTable.h"
@@ -123,7 +123,7 @@ TArray<FBalancePresetItem> BalanceRandomizer::RollItems(const ULootTable& Table,
 			if (Origin && Origin->Template && Items.Num() < Count)
 			{
 				FBalancePresetItem& Item = Items.AddDefaulted_GetRef();
-				Item.Template = const_cast<ULootItemTemplate*>(Origin->Template.Get());
+				Item.Template = const_cast<UItemDefinition*>(Origin->Template.Get());
 				Item.Rarity = const_cast<ULootRarity*>(Origin->Rarity.Get());
 				Item.Seed = Origin->Seed;
 			}

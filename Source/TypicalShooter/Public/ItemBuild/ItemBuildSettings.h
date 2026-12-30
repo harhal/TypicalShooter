@@ -39,6 +39,8 @@ struct TYPICALSHOOTER_API FItemPropertyInfo
 
 	float Clamp(float Value) const;
 	FText Format(float Value) const;
+	/** Value with no more digits than Format writes. */
+	float Round(float Value) const;
 };
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Item Build"))

@@ -45,6 +45,9 @@
 - `ItemAbilities/SlotAbilityComponent.h` — `AddBasicAbility(Role, Ability, InputId, bRequiresOpenArea)` на сервере: абилка кнопки без
   предмета; предмет в слоте роли заменяет её своей. С `bRequiresOpenArea` абилки нет, пока область слота закрыта.
 - `Movement/DodgeGameplayAbility.h` — додж, локально предсказанный; скорость в блюпринте, дистанция и нагрев у предмета слота.
+- `Loot/LootGenerator.h` — `Generate(ассет предмета, {уровень, seed, редкость})`: находка из `UItemDefinition`; одинаковые
+  аргументы дают одинаковый предмет. Копия `Manifest` без генератора — типичный предмет.
+- `ItemBuild/ItemBuildText.h` — `Describe(текст, предмет)`: подставляет числа предмета вместо `{ИмяСвойства}`.
 - `Shooting/HealthComponent.h` — `GetRescueDelegate()` на сервере: один ответчик на вопрос «здоровье кончилось, сколько оставить?»;
   0 — обычное опустошение. Сейчас отвечает `GameLoop/RebirthComponent.h`.
 - `GameLoop/RunSession.h` — `BeginLevel()` / `GetLevelBegunDelegate()` на сервере: игроки попали на новый уровень; сюда подписывается
@@ -67,7 +70,6 @@
 - Кто этим пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).
 
 ## Лут — `Loot/`
-- `LootGenerator::Generate(Template, {Level, Seed, Rarity})`: один сид — один предмет.
 - Взвешенный выбор — `LootRandom::PickWeightedIndex` (`INDEX_NONE`, если весов нет).
 - [LootGeneration.md](../Features/LootGeneration.md)
 

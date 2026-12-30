@@ -119,7 +119,7 @@ bool FLootGeneratorOriginTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestEqual(TEXT("Origin keeps the template"), Origin->Template.Get(), Template);
+	TestEqual(TEXT("Origin keeps the template"), Origin->Template.Get(), static_cast<const UItemDefinition*>(Template));
 	TestEqual(TEXT("Origin keeps the clamped level"), Origin->Level, 100);
 	TestEqual(TEXT("Origin keeps the seed"), Origin->Seed, 77);
 	return true;

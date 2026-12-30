@@ -11,7 +11,7 @@ namespace LootTableTest
 {
 	using namespace LootTestFixture;
 
-	void AddTemplate(ULootTable& Table, const ULootItemTemplate* Template, const float Weight = 1.f)
+	void AddTemplate(ULootTable& Table, const UItemDefinition* Template, const float Weight = 1.f)
 	{
 		FLootTemplateEntry& Entry = Table.Templates.AddDefaulted_GetRef();
 		Entry.Template = Template;
@@ -39,9 +39,9 @@ namespace LootTableTest
 		return Result;
 	}
 
-	TArray<const ULootItemTemplate*> TemplatesOf(const TArray<FInventoryItemManifest>& Items)
+	TArray<const UItemDefinition*> TemplatesOf(const TArray<FInventoryItemManifest>& Items)
 	{
-		TArray<const ULootItemTemplate*> Result;
+		TArray<const UItemDefinition*> Result;
 		for (const FInventoryItemManifest& Item : Items)
 		{
 			const FLootOrigin_ItemFragment* Origin = OriginOf(Item);
@@ -105,7 +105,7 @@ bool FLootTableTemplatesTest::RunTest(const FString& Parameters)
 	int32 Total = 0;
 	for (int32 Seed = 0; Seed < 40; ++Seed)
 	{
-		for (const ULootItemTemplate* Template : TemplatesOf(Table->Roll(1, Seed)))
+		for (const UItemDefinition* Template : TemplatesOf(Table->Roll(1, Seed)))
 		{
 			TestTrue(TEXT("Zero weight and empty entries never win"), Template == Common || Template == Other);
 			CommonCount += Template == Common;
