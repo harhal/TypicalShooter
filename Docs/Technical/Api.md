@@ -20,6 +20,7 @@
 ## Предметы — `InventoryItemManifest.h`, `ItemFragment.h`, `Items/GameItemSettings.h`
 - Свойства предмета — фрагменты: `GetFragmentOfType<T>()`. Новое свойство = новый наследник `FItemFragment`.
 - Создавать фрагмент только как `TInstancedStruct<FItemFragment>::Make<FDerived>(Value)`: без типа он обрежется до базового.
+- `Items/ItemTags.h` — что это за предмет: `Has(предмет или манифест, тег Item.Kind.*)`; у предмета их может быть несколько.
 - Предметы, которые выдаёт сама игра: `GameItems::MakeBattery`, `MakeSoul`, `MakeJunk`; мусор по весам — `PickJunk`, веса — `GetJunkOdds`.
 - [Items.md](../Features/Items.md)
 
@@ -86,7 +87,7 @@
   группы) или `UInventoryComponent::GetClosedRoles()` (для одного игрока).
 - `ULevelRewardContainers::PickContainer(место, seed)` (`LevelGen/`): класс контейнера для места уровня; `LevelRewards::SpawnContainer` его
   ставит, таблица — у самого контейнера.
-- Взвешенный выбор — `LootRandom::PickWeightedIndex` (`INDEX_NONE`, если весов нет).
+- Взвешенный выбор — `WeightedRandom::PickIndex` (`INDEX_NONE`, если весов нет).
 - [LootGeneration.md](../Features/LootGeneration.md)
 
 ## Генерация уровня — `LevelGen/`

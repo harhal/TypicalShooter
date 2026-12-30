@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Items/ItemTags.h"
 #include "HhGridFunctions.h"
 #include "InventoryItem.h"
 #include "ItemFragment.h"
@@ -32,13 +33,13 @@ bool FShopJunkTest::RunTest(const FString& Parameters)
 	using namespace ShopJunkTest;
 	InventoryCoreTest::FFixture F;
 	TSet<FString> Names;
-	for (int32 Index = 0; Index < JunkItems::KindCount; ++Index)
+	const TArray<FJunkKindOdds> Kinds = GameItems::GetJunkOdds();
+	for (int32 Index = 0; Index < Kinds.Num(); ++Index)
 	{
-		const EJunkKind Kind = static_cast<EJunkKind>(Index);
+		const FGameplayTag Kind = Kinds[Index].Kind;
 		const FInventoryItemManifest Manifest = GameItems::MakeJunk(Kind);
 		const FString Where = JunkItems::GetKindName(Kind).ToString();
-		const FJunk_ItemFragment* Junk = Manifest.GetFragmentOfType<FJunk_ItemFragment>();
-		TestTrue(Where + TEXT(": a junk fragment of its kind"), Junk && Junk->Kind == Kind);
+		TestTrue(Where + TEXT(": tagged as junk and as its kind"), ItemTags::Has(Manifest, ItemTags::Item_Kind_Junk) && ItemTags::Has(Manifest, Kind));
 		TestNull(Where + TEXT(": no power grid part"), Manifest.GetFragmentOfType<FPowerGrid_ItemFragment>());
 		const FInfo_ItemFragment* Info = Manifest.GetFragmentOfType<FInfo_ItemFragment>();
 		if (TestNotNull(Where + TEXT(": has a name"), Info))
@@ -46,12 +47,11 @@ bool FShopJunkTest::RunTest(const FString& Parameters)
 			Names.Add(Info->DisplayName.ToString());
 		}
 		const UInventoryItem* Item = F.Inventory->AddItem(Manifest, UHhGridFunctions::MakeHexAxialCoordFromSpiral(Index));
-		TestEqual(Where + TEXT(": the kind of the item"), JunkItems::GetKind(Item), TOptional<EJunkKind>(Kind));
+		TestTrue(Where + TEXT(": the item too"), ItemTags::Has(Item, Kind));
 	}
-	TestEqual(TEXT("Every kind has its own name"), Names.Num(), JunkItems::KindCount);
+	TestEqual(TEXT("Every kind has its own name"), Names.Num(), Kinds.Num());
 	TestFalse(TEXT("Other items are not junk"),
-		JunkItems::GetKind(F.Inventory->AddItem(InventoryCoreTest::NamedManifest(TEXT("Medkit")), UHhGridFunctions::MakeHexAxialCoordFromSpiral(JunkItems::KindCount))).IsSet());
-	TestFalse(TEXT("No item, no kind"), JunkItems::GetKind(nullptr).IsSet());
+		ItemTags::Has(F.Inventory->AddItem(InventoryCoreTest::NamedManifest(TEXT("Medkit")), UHhGridFunctions::MakeHexAxialCoordFromSpiral(Kinds.Num())), ItemTags::Item_Kind_Junk));
 	return true;
 }
 
@@ -63,10 +63,11 @@ bool FShopJunkKindInfoTest::RunTest(const FString& Parameters)
 	const TSharedRef<SInventoryItemInfo> Info = SNew(SInventoryItemInfo);
 	const TStrongObjectPtr<UInventoryItem_Presenter> Presenter(NewObject<UInventoryItem_Presenter>());
 	Presenter->SetView(Info);
-	for (int32 Index = 0; Index < JunkItems::KindCount; ++Index)
+	const TArray<FJunkKindOdds> Kinds = GameItems::GetJunkOdds();
+	for (int32 Index = 0; Index < Kinds.Num(); ++Index)
 	{
-		Presenter->SetModel(F.Inventory->AddItem(GameItems::MakeJunk(static_cast<EJunkKind>(Index)), UHhGridFunctions::MakeHexAxialCoordFromSpiral(Index)));
-		const FString Kind = JunkItems::GetKindName(static_cast<EJunkKind>(Index)).ToString();
+		Presenter->SetModel(F.Inventory->AddItem(GameItems::MakeJunk(Kinds[Index].Kind), UHhGridFunctions::MakeHexAxialCoordFromSpiral(Index)));
+		const FString Kind = JunkItems::GetKindName(Kinds[Index].Kind).ToString();
 		TestFalse(TEXT("The kind has a name"), Kind.IsEmpty());
 		TestTrue(FString::Printf(TEXT("The info panel names the kind: %s"), *Kind), Info->GetDisplayedDescription().ToString().Contains(Kind));
 	}
@@ -78,14 +79,12 @@ bool FShopJunkPowerTest::RunTest(const FString& Parameters)
 {
 	const FInventoryItemManifest Battery = GameItems::MakeBattery();
 	const FInventoryItemManifest Soul = GameItems::MakeSoul();
-	const FJunk_ItemFragment* BatteryJunk = Battery.GetFragmentOfType<FJunk_ItemFragment>();
-	const FJunk_ItemFragment* SoulJunk = Soul.GetFragmentOfType<FJunk_ItemFragment>();
-	TestTrue(TEXT("The battery of mechanisms is junk"), BatteryJunk && BatteryJunk->Kind == EJunkKind::Battery);
-	TestTrue(TEXT("The soul of mechanisms is junk"), SoulJunk && SoulJunk->Kind == EJunkKind::Soul);
-	TestNotNull(TEXT("A battery found as junk starts a mechanism"), GameItems::MakeJunk(EJunkKind::Battery).GetFragmentOfType<FPowerResource_ItemFragment>());
+	TestTrue(TEXT("The battery of mechanisms is junk"), ItemTags::Has(Battery, ItemTags::Item_Kind_Junk) && ItemTags::Has(Battery, ItemTags::Item_Kind_Battery));
+	TestTrue(TEXT("The soul of mechanisms is junk"), ItemTags::Has(Soul, ItemTags::Item_Kind_Junk) && ItemTags::Has(Soul, ItemTags::Item_Kind_Soul));
+	TestNotNull(TEXT("A battery found as junk starts a mechanism"), GameItems::MakeJunk(ItemTags::Item_Kind_Battery).GetFragmentOfType<FPowerResource_ItemFragment>());
 	for (const FJunkKindOdds& Odds : GameItems::GetJunkOdds())
 	{
-		const bool bPowers = Odds.Kind == EJunkKind::Battery || Odds.Kind == EJunkKind::Soul;
+		const bool bPowers = Odds.Kind == ItemTags::Item_Kind_Battery || Odds.Kind == ItemTags::Item_Kind_Soul;
 		TestTrue(TEXT("Every kind is found"), Odds.Weight > 0.f);
 		TestEqual(JunkItems::GetKindName(Odds.Kind).ToString() + TEXT(": rare if it powers mechanisms"), Odds.bRare, bPowers);
 	}

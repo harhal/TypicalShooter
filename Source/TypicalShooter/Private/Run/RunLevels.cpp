@@ -3,7 +3,7 @@
 #include "Content/ProblemText.h"
 #include "Difficulty/DifficultyLevelSettings.h"
 #include "LevelGen/LevelSeeds.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 #include "Run/RunDefinition.h"
 #include "Story/StoryChapter.h"
 #include "Story/StoryChapters.h"
@@ -67,7 +67,7 @@ namespace RunLevelsPrivate
 		{
 			Weights.Add(Entry->Weight);
 		}
-		const int32 Index = LootRandom::PickWeightedIndex(Stream, Weights);
+		const int32 Index = WeightedRandom::PickIndex(Stream, Weights);
 		const ULevelBiome* Biome = Pool[Index]->Biome;
 		Pool.RemoveAt(Index);
 		return Biome;

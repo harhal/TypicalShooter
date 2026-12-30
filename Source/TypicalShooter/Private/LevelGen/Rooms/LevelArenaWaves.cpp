@@ -3,7 +3,7 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 
 namespace LevelArenaWavesPrivate
 {
@@ -48,7 +48,7 @@ namespace LevelArenaWavesPrivate
 				Weights.Add(Enemy->Weight);
 			}
 		}
-		const int32 Index = LootRandom::PickWeightedIndex(Stream, Weights);
+		const int32 Index = WeightedRandom::PickIndex(Stream, Weights);
 		return Index == INDEX_NONE ? nullptr : Affordable[Index];
 	}
 

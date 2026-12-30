@@ -4,7 +4,7 @@
 #include "Content/ProblemText.h"
 #include "ItemsContainer.h"
 #include "LevelGen/LevelSeeds.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 #include "Misc/DataValidation.h"
 
 const TArray<FLevelContainerEntry>& ULevelRewardContainers::GetContainers(const ELevelRewardPlace Place) const
@@ -25,7 +25,7 @@ TSoftClassPtr<AItemsContainer> ULevelRewardContainers::PickContainer(const ELeve
 	TArray<float> Weights;
 	Algo::Transform(Entries, Weights, &FLevelContainerEntry::Weight);
 	FRandomStream Random = LevelSeeds::MakeStream(Seed, ELevelSeedStream::LevelRewardContainer);
-	const int32 Index = LootRandom::PickWeightedIndex(Random, Weights);
+	const int32 Index = WeightedRandom::PickIndex(Random, Weights);
 	return Entries.IsValidIndex(Index) ? Entries[Index].Container : nullptr;
 }
 

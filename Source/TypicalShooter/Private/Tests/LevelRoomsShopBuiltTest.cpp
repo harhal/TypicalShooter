@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Items/ItemTags.h"
 #include "LevelBiomeTestFixture.h"
 #include "InventoryComponent.h"
 #include "LootTestFixture.h"
@@ -82,7 +83,7 @@ bool FLevelRoomsShopBuiltTest::RunTest(const FString& Parameters)
 		if (!Resource)
 		{
 			++Items;
-			TestNull(Where + TEXT(": the item is no junk"), Offer->GetGoods().GetFragmentOfType<FJunk_ItemFragment>());
+			TestFalse(Where + TEXT(": the item is no junk"), ItemTags::Has(Offer->GetGoods(), ItemTags::Item_Kind_Junk));
 			TestTrue(Where + TEXT(": item price"), InRange(Offer->GetPrice(), Shop.ItemPrice));
 		}
 		else if (Resource->Kind == EPowerResourceKind::Battery)

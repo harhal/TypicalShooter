@@ -1,6 +1,6 @@
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 
-int32 LootRandom::PickWeightedIndex(FRandomStream& Stream, TConstArrayView<float> Weights)
+int32 WeightedRandom::PickIndex(FRandomStream& Stream, TConstArrayView<float> Weights)
 {
 	float Total = 0.f;
 	for (const float Weight : Weights)

@@ -2,7 +2,7 @@
 
 #include "InventoryItemManifest.h"
 #include "ItemBuild/ItemBuildSettings.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 #include "Loot/LootVarietyFragment.h"
 
 namespace LootVarietyRollPrivate
@@ -53,7 +53,7 @@ namespace LootVarietyRollPrivate
 		{
 			Weights.Add(Layout.Weight);
 		}
-		if (const int32 Picked = LootRandom::PickWeightedIndex(Stream, Weights); Picked != INDEX_NONE)
+		if (const int32 Picked = WeightedRandom::PickIndex(Stream, Weights); Picked != INDEX_NONE)
 		{
 			Build.Ports = Layouts[Picked].Ports;
 		}

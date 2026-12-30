@@ -8,6 +8,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Items/ItemTags.h"
 #include "EngineUtils.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
@@ -239,7 +240,7 @@ bool FLevelStructuresFlowTest::RunTest(const FString& Parameters)
 	WaitUntil(this, State, TEXT("The offer is sold: a battery in it, the junk gone"), 2.0, [State]()
 	{
 		const TArray<TPair<UInventoryItem*, FHhAxialCoord>> Items = State->Offer->InventoryComponent->GetPlacedItems();
-		return State->Offer->IsSold() && Items.Num() == 1 && JunkItems::GetKind(Items[0].Key) == TOptional<EJunkKind>(EJunkKind::Battery);
+		return State->Offer->IsSold() && Items.Num() == 1 && ItemTags::Has(Items[0].Key, ItemTags::Item_Kind_Battery);
 	});
 	Screenshot(State, TEXT("LevelStructuresFlow_Shop"));
 

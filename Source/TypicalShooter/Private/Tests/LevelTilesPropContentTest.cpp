@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Items/ItemTags.h"
 #include "LevelExitTestContent.h"
 #include "InventoryComponent.h"
 #include "RunContentTestFixture.h"
@@ -93,12 +94,12 @@ bool FLevelTilesShopOfferContentTest::RunTest(const FString& Parameters)
 		}
 		TestTrue(Name + TEXT(" is valid"), IsValidPrefab(Prefab));
 		ALevelShopOffer* Offer = Fixture.World->SpawnActorDeferred<ALevelShopOffer>(Prefab, FTransform::Identity);
-		Offer->SetOffer(GameItems::MakeSoul(), {{EJunkKind::Chrome, 1}});
+		Offer->SetOffer(GameItems::MakeSoul(), {{ItemTags::Item_Kind_Chrome, 1}});
 		Offer->FinishSpawning(FTransform::Identity);
 		TestTrue(Name + TEXT(" stands on the floor"), FMath::IsNearlyZero(GetSolidBox(*Offer).Min.Z, 1.0));
 		TestFalse(Name + TEXT(": lamps of its state"), LevelObjectLamps::GetStateRows(*Offer).IsEmpty());
 		const UMaterialInterface* Waiting = TileTestContent::GetBody(*Offer)->GetMaterial(0);
-		Offer->InventoryComponent->AddItem(GameItems::MakeJunk(EJunkKind::Chrome), FHhAxialCoord(0, 0));
+		Offer->InventoryComponent->AddItem(GameItems::MakeJunk(ItemTags::Item_Kind_Chrome), FHhAxialCoord(0, 0));
 		TestTrue(Name + TEXT(": sold, it looks so"), Offer->IsSold() && TileTestContent::GetBody(*Offer)->GetMaterial(0) != Waiting);
 		Offer->Destroy();
 	}

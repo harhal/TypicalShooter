@@ -6,19 +6,19 @@
 
 #include "LootTestFixture.h"
 #include "Loot/LootGenerator.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLootRandomPickWeightedTest, "TypicalShooter.Loot.Random.PickWeighted", LootTestFixture::Flags)
 bool FLootRandomPickWeightedTest::RunTest(const FString& Parameters)
 {
 	FRandomStream Stream(5);
-	TestEqual(TEXT("Empty weights pick nothing"), LootRandom::PickWeightedIndex(Stream, {}), INDEX_NONE);
-	TestEqual(TEXT("Zero / negative weights pick nothing"), LootRandom::PickWeightedIndex(Stream, {0.f, -2.f}), INDEX_NONE);
+	TestEqual(TEXT("Empty weights pick nothing"), WeightedRandom::PickIndex(Stream, {}), INDEX_NONE);
+	TestEqual(TEXT("Zero / negative weights pick nothing"), WeightedRandom::PickIndex(Stream, {0.f, -2.f}), INDEX_NONE);
 
 	int32 Counts[3] = {};
 	for (int32 Index = 0; Index < 4000; ++Index)
 	{
-		const int32 Picked = LootRandom::PickWeightedIndex(Stream, {3.f, 0.f, 1.f});
+		const int32 Picked = WeightedRandom::PickIndex(Stream, {3.f, 0.f, 1.f});
 		if (!TestTrue(TEXT("Picked index is valid"), Picked >= 0 && Picked < 3))
 		{
 			return false;

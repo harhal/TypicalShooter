@@ -7,7 +7,7 @@
 #include "LevelGen/Rooms/LevelRoomTwoLayerArenas.h"
 #include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "Algo/AllOf.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 
 namespace LevelRoomZonesImpl
 {
@@ -156,7 +156,7 @@ namespace LevelRoomZonesImpl
 		{
 			Weights.Add(Option.Weight);
 		}
-		return LootRandom::PickWeightedIndex(Random, Weights);
+		return WeightedRandom::PickIndex(Random, Weights);
 	}
 
 	/** The zone's rolls for raising its arena: a stream of their own, so a style's height does not shift the rest of the

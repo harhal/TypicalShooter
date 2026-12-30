@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Items/ItemTags.h"
 #include "HhGridFunctions.h"
 #include "InventoryStacks.h"
 #include "Items/GameItemSettings.h"
@@ -135,14 +136,14 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryStacksJunkTest, "TypicalShooter.Inven
 bool FInventoryStacksJunkTest::RunTest(const FString& Parameters)
 {
 	InventoryCoreTest::FFixture F;
-	for (int32 Index = 0; Index < JunkItems::KindCount; ++Index)
+	for (const FJunkKindOdds& Odds : GameItems::GetJunkOdds())
 	{
-		const EJunkKind Kind = static_cast<EJunkKind>(Index);
+		const FGameplayTag Kind = Odds.Kind;
 		const FString Name = JunkItems::GetKindName(Kind).ToString();
 		const int32 Before = F.Inventory->GetNumItems();
 		UInventoryItem* First = InventoryStacks::Add(*F.Inventory, GameItems::MakeJunk(Kind));
 		InventoryStacks::Add(*F.Inventory, GameItems::MakeJunk(Kind));
-		const bool bAlone = Kind == EJunkKind::Battery || Kind == EJunkKind::Soul;
+		const bool bAlone = Kind == ItemTags::Item_Kind_Battery || Kind == ItemTags::Item_Kind_Soul;
 		TestEqual(Name + TEXT(": two of them, cells"), F.Inventory->GetNumItems() - Before, bAlone ? 2 : 1);
 		const TArray<FJunkAmount> Price{{Kind, 2}};
 		TestEqual(Name + TEXT(": a stack pays with every unit"), JunkPrice::PickPayment(Price, {First}).Num(), bAlone ? 0 : 2);

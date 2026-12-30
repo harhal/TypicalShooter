@@ -5,6 +5,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InventoryItemManifest.h"
 #include "ItemsContainer.h"
 #include "LevelGen/States/TileState.h"
 #include "Shop/JunkPrice.h"

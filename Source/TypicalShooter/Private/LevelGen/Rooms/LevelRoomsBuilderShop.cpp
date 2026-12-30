@@ -9,6 +9,7 @@
 #include "Loot/LootAreas.h"
 #include "Loot/LootTable.h"
 #include "Items/GameItemSettings.h"
+#include "Items/ItemTags.h"
 #include "LevelGen/Rooms/LevelShopOffer.h"
 #include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelSlots.h"
@@ -27,7 +28,7 @@ namespace LevelRoomsBuilderShopImpl
 	{
 		for (const FInventoryItemManifest& Item : Table ? Table->Roll(Level, Seed, INDEX_NONE, ClosedRoles) : TArray<FInventoryItemManifest>())
 		{
-			if (!Item.GetFragmentOfType<FJunk_ItemFragment>())
+			if (!ItemTags::Has(Item, ItemTags::Item_Kind_Junk))
 			{
 				OutItem = Item;
 				return true;
@@ -61,10 +62,7 @@ namespace LevelRoomsBuilderShopImpl
 	TArray<FJunkAmount> RollPrice(const FGoods& Goods, FRandomStream& Random)
 	{
 		TArray<FJunkKindOdds> Kinds = GameItems::GetJunkOdds();
-		if (const FJunk_ItemFragment* Junk = Goods.Manifest.GetFragmentOfType<FJunk_ItemFragment>())
-		{
-			Kinds.RemoveAll([Junk](const FJunkKindOdds& Odds) { return Odds.Kind == Junk->Kind; });
-		}
+		Kinds.RemoveAll([&Goods](const FJunkKindOdds& Odds) { return ItemTags::Has(Goods.Manifest, Odds.Kind); });
 		return ShopPrices::Roll(*Goods.Price, Kinds, Random);
 	}
 

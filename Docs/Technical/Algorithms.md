@@ -73,7 +73,7 @@
 
 ### Взвешенный выбор
 - **Задача:** лут, редкость, биомы, волны, стили комнат.
-- **Где:** `Loot/LootRandom` (`PickWeightedIndex`) — брать его, а не писать свой.
+- **Где:** `Random/WeightedRandom` (`PickIndex`) — брать его, а не писать свой.
 - **Как:** бросок от 0 до суммы весов, затем вычитание весов по порядку. O(n), подготовки не требует.
 - **Статья:** [Fitness proportionate selection](https://en.wikipedia.org/wiki/Fitness_proportionate_selection).
 

@@ -136,7 +136,7 @@ UI редкости и подложки; тестовый лут в контей
 - [`LootSettings.h`](../../Source/TypicalShooter/Public/Loot/LootSettings.h): `ULootSettings` (`UDeveloperSettings`,
   `DefaultGame.ini`): кривая `LevelMultiplier` (по умолчанию линейная ×1 → ×5.95), `DifficultyLevel::Clamp` (1…`MaxLevel` из Project Settings → Game → Difficulty Level),
   `GetLevelMultiplier(Level)` (пустая кривая = 1).
-- [`LootRandom.h`](../../Source/TypicalShooter/Public/Loot/LootRandom.h): `PickWeightedIndex` — выбор по весам
+- [`WeightedRandom.h`](../../Source/TypicalShooter/Public/Random/WeightedRandom.h): `PickIndex` — выбор по весам
   (веса ≤ 0 не выигрывают), общий для форм, пулов и таблиц.
 - [`LootItemTemplate.h`](../../Source/TypicalShooter/Public/Loot/LootItemTemplate.h): `ULootItemTemplate` —
   `ItemType`, `FaceShapes` (`FLootFaceShape`: маска + вес; пусто = все грани), `bRandomRotation`, `FixedFragments`,
@@ -272,16 +272,15 @@ UI редкости и подложки; тестовый лут в контей
 | Battery | Neoplasmic Battery | 1 | да |
 | Soul | Soul | 0.5 | да |
 
-- Батарейка и душа — те же ассеты, что у механизмов (`DA_Item_Battery`, `DA_Item_Soul`): фрагмент питания механизма плюс фрагмент
-  мусора. У батарейки есть и роль «Питание»: +50 питания базе, к которой подключена (у `DA_Item_PowerCell` +100), без расхода.
-- Новый вид: значение `EJunkKind`, ассет с `FJunk_ItemFragment`, имя в `UShopSettings::KindNames`, строка в списке.
+- Батарейка и душа — те же ассеты, что у механизмов (`DA_Item_Battery`, `DA_Item_Soul`): фрагмент питания механизма плюс теги
+  «мусор» и своего вида. У батарейки есть и роль «Питание»: +50 питания базе, к которой подключена (у `DA_Item_PowerCell` +100), без расхода.
+- Вид — тег предмета (`ItemTags`, `FTags_ItemFragment`): хром — `Item.Kind.Junk` и `Item.Kind.Chrome` ([ItemUpgrades](ItemUpgrades.md)
+  R54a). Новый вид: тег в `ItemTags`, ассет с обоими тегами, имя в `UShopSettings::KindNames`, строка в списке с этим тегом.
 - Предел стопки — `FStack_ItemFragment::MaxCount` в ассете предмета (13); у батарейки и души фрагмента нет. Как складывается —
   [Inventory](Inventory.md).
 
 ## Открытые задачи
 - [ ] Отложено: контейнер «Мусор» в коридорах вне боёв, количество — от редкости контейнера, `JunkCount` в остальных таблицах — 0.
-- [ ] `LootRandom` — общая функция взвешенного выбора, а лежит в `Loot`: из-за неё `Shop` зависит от `Loot`, получается круг
-  `Loot` → `Items` → `Shop` → `Loot`. Перенести в нейтральную папку.
 - [ ] Дроп с врагов через `ULootTable`. Награда за зачистку арены сделана ([LevelRooms](LevelRooms.md)).
 - [x] Уровень лута из прогресса забега (`ALevelRoomsBuilder::GetLootLevel`) — [Run](Run.md).
 

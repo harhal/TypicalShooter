@@ -13,8 +13,9 @@ struct TYPICALSHOOTER_API FJunkAmount
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop")
-	EJunkKind Kind = EJunkKind::Chrome;
+	/** Tag of the items that pay it; the kinds of one price share no items. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (Categories = "Item.Kind"))
+	FGameplayTag Kind;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shop", meta = (ClampMin = 0))
 	int32 Count = 1;

@@ -5,7 +5,9 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Items/ItemTags.h"
 #include "LootTestFixture.h"
+#include "Items/GameItemSettings.h"
 #include "Loot/LootTable.h"
 #include "Shop/JunkItems.h"
 
@@ -13,7 +15,7 @@ namespace LootTableJunkTest
 {
 	int32 CountJunk(const TArray<FInventoryItemManifest>& Items)
 	{
-		return Items.FilterByPredicate([](const FInventoryItemManifest& Item) { return Item.GetFragmentOfType<FJunk_ItemFragment>() != nullptr; }).Num();
+		return Items.FilterByPredicate([](const FInventoryItemManifest& Item) { return ItemTags::Has(Item, ItemTags::Item_Kind_Junk); }).Num();
 	}
 
 	ULootTable* MakeTable()
@@ -35,7 +37,8 @@ bool FLootTableJunkTest::RunTest(const FString& Parameters)
 	const TArray<FInventoryItemManifest> Plain = Table->Roll(1, 5);
 
 	Table->JunkCount = FLootIntRange(1, 3);
-	TSet<EJunkKind> Kinds;
+	const TArray<FJunkKindOdds> AllKinds = GameItems::GetJunkOdds();
+	TSet<FGameplayTag> Kinds;
 	for (int32 Seed = 1; Seed <= 300; ++Seed)
 	{
 		const TArray<FInventoryItemManifest> Items = Table->Roll(1, Seed);
@@ -44,15 +47,15 @@ bool FLootTableJunkTest::RunTest(const FString& Parameters)
 		TestEqual(FString::Printf(TEXT("Seed %d: the items plus the junk"), Seed), Items.Num(), 2 + Junk);
 		for (int32 Index = 2; Index < Items.Num(); ++Index)
 		{
-			const FJunk_ItemFragment* Fragment = Items[Index].GetFragmentOfType<FJunk_ItemFragment>();
-			if (TestNotNull(FString::Printf(TEXT("Seed %d: junk after the items"), Seed), Fragment))
+			const FJunkKindOdds* Odds = AllKinds.FindByPredicate([&](const FJunkKindOdds& Each) { return ItemTags::Has(Items[Index], Each.Kind); });
+			if (TestNotNull(FString::Printf(TEXT("Seed %d: junk after the items"), Seed), Odds))
 			{
-				Kinds.Add(Fragment->Kind);
+				Kinds.Add(Odds->Kind);
 			}
 		}
 		TestEqual(FString::Printf(TEXT("Seed %d: the same seed, the same junk"), Seed), CountJunk(Table->Roll(1, Seed)), Junk);
 	}
-	TestEqual(TEXT("Every kind turns up"), Kinds.Num(), JunkItems::KindCount);
+	TestEqual(TEXT("Every kind turns up"), Kinds.Num(), AllKinds.Num());
 	const TArray<FInventoryItemManifest> WithJunk = Table->Roll(1, 5);
 	TestTrue(TEXT("Junk does not change the rolled items"), WithJunk.Num() >= 2 && WithJunk[0].Fragments.Num() == Plain[0].Fragments.Num()
 		&& LootTestFixture::OriginOf(WithJunk[1])->Seed == LootTestFixture::OriginOf(Plain[1])->Seed);

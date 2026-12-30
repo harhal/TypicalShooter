@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Items/ItemTags.h"
 #include "InventoryComponent.h"
 #include "ShootingTestFixture.h"
 #include "TileTestContent.h"
@@ -64,7 +65,7 @@ bool FShopCaptionTest::RunTest(const FString& Parameters)
 {
 	using namespace ShopCaptionTest;
 	ShootingTest::FWorldFixture Fixture(true);
-	const TArray<FJunkAmount> Price{{EJunkKind::Chrome, 2}, {EJunkKind::Sulfur, 1}};
+	const TArray<FJunkAmount> Price{{ItemTags::Item_Kind_Chrome, 2}, {ItemTags::Item_Kind_Sulfur, 1}};
 	TestEqual(TEXT("Progress per kind"), JunkPrice::DescribeProgress(Price, {}).ToString(), FString(TEXT("Chrome 0/2 + Sulfur 0/1")));
 
 	ALevelShopOffer* Offer = SpawnOffer(*Fixture.World, Price);
@@ -74,10 +75,10 @@ bool FShopCaptionTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The detail shows the price"), Caption.Detail.ToString().Contains(TEXT("Chrome 0/2 + Sulfur 0/1")));
 	TestFalse(TEXT("A hint says how to trade"), Caption.Hint.IsEmpty());
 
-	Put(*Offer, GameItems::MakeJunk(EJunkKind::Chrome));
+	Put(*Offer, GameItems::MakeJunk(ItemTags::Item_Kind_Chrome));
 	TestTrue(TEXT("The detail follows the junk put inside"), Bound.Grid->GetCaption().Detail.ToString().Contains(TEXT("Chrome 1/2 + Sulfur 0/1")));
-	Put(*Offer, GameItems::MakeJunk(EJunkKind::Chrome));
-	Put(*Offer, GameItems::MakeJunk(EJunkKind::Sulfur));
+	Put(*Offer, GameItems::MakeJunk(ItemTags::Item_Kind_Chrome));
+	Put(*Offer, GameItems::MakeJunk(ItemTags::Item_Kind_Sulfur));
 	TestTrue(TEXT("Sold"), Offer->IsSold());
 	TestTrue(TEXT("The detail says sold"), Bound.Grid->GetCaption().Detail.ToString().Contains(TEXT("Sold")));
 	TestTrue(TEXT("The title stays the goods"), Bound.Grid->GetCaption().Title.ToString().Contains(TEXT("Soul")));

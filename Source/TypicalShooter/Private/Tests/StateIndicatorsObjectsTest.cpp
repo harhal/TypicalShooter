@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Items/ItemTags.h"
 #include "InventoryComponent.h"
 #include "ShootingTestFixture.h"
 #include "TileTestContent.h"
@@ -47,10 +48,10 @@ bool FStateIndicatorsObjectsTest::RunTest(const FString& Parameters)
 
 	const FTransform OfferAt(FVector(500.f, 0.f, 0.f));
 	ALevelShopOffer* Offer = World.SpawnActorDeferred<ALevelShopOffer>(TileTestContent::GetSlotPrefab(ELevelSlotKind::ShopOffer), OfferAt);
-	Offer->SetOffer(GameItems::MakeSoul(), {{EJunkKind::Chrome, 1}});
+	Offer->SetOffer(GameItems::MakeSoul(), {{ItemTags::Item_Kind_Chrome, 1}});
 	Offer->FinishSpawning(OfferAt);
 	TestTrue(TEXT("An offer waits for payment: no power"), Shows(Row(Offer), S::NoPower));
-	Offer->InventoryComponent->AddItem(GameItems::MakeJunk(EJunkKind::Chrome), FHhAxialCoord(0, 0));
+	Offer->InventoryComponent->AddItem(GameItems::MakeJunk(ItemTags::Item_Kind_Chrome), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("Sold: working"), Offer->IsSold() && Shows(Row(Offer), S::Working));
 	return true;
 }

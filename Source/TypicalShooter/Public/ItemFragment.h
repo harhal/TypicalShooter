@@ -53,6 +53,16 @@ struct TYPICALSHOOTER_API FStack_ItemFragment : public FItemFragment
 	int32 MaxCount = 1;
 };
 
+/** What the item is (ItemTags, ItemUpgrades R54a); an item without it has no tags. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FTags_ItemFragment : public FItemFragment
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Fragment", meta = (Categories = "Item.Kind"))
+	FGameplayTagContainer Tags;
+};
+
 /** Display data shown by inventory UI. */
 USTRUCT(BlueprintType)
 struct TYPICALSHOOTER_API FInfo_ItemFragment : public FItemFragment

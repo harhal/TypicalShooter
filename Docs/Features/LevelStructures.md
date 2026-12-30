@@ -62,7 +62,7 @@
   помещается капсула, как сейчас).
 
 ### Хлам и магазин
-- R7. **Хлам** (мусор) — семь видов (`FJunk_ItemFragment::Kind`, `EJunkKind`), список и правила — [LootGeneration](LootGeneration.md)
+- R7. **Хлам** (мусор) — семь видов (теги `Item.Kind.*`), список и правила — [LootGeneration](LootGeneration.md)
   R18–R21; один предмет = одна единица своего вида. Лежит в
   инвентаре как обычный предмет (имя, иконка, вид — в описании в панели предмета). Попадает в контейнеры наград через
   лут-таблицы биома: `ULootTable::JunkCount` штук случайных видов после разыгранных предметов (лут-шаблоны генерируют
@@ -222,10 +222,10 @@
   (`60·Dir + 30°` на радиусе описанной окружности) высотой в слой, в высокой комнате — в два. Клиенты получают укрытия репликацией; перестройка
   уровня их убирает.
 
-- **Хлам** (`Shop/JunkItems.h`): `FJunk_ItemFragment` с `EJunkKind`; предметы хлама —
+- **Хлам** (`Shop/JunkItems.h`): вид — тег предмета (`ItemTags`); предметы хлама —
   ассеты `DA_Item_<вид>` (`/Game/Items/Definitions/Common/Common/Common`, список с весами
   `UGameItemSettings::Junk`, `GameItems::MakeJunk(Kind)` / `PickJunk` / `GetJunkOdds`): `FInfo_ItemFragment` (имя, описание
-  «Junk: <вид>…», иконка `T_Icon_<вид>`) и фрагмент хлама; `GetKind(Item)` — вид или пусто; `GetKindName` — имя вида.
+  «Junk: <вид>…», иконка `T_Icon_<вид>`) и теги; `ItemTags::Has(Item, тег)` — чей он; `GetKindName` — имя вида.
   `ULootTable::Roll` после предметов добавляет `JunkCount` хлама (по весам `UGameItemSettings::Junk`) из потока
   `Hash(сид, "LootJunk")`, так что предметы таблицы от хлама не меняются; по умолчанию 0.
 

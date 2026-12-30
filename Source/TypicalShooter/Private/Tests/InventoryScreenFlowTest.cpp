@@ -7,6 +7,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Items/ItemTags.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -212,13 +213,13 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 			State->GetInventory()->OpenArea(Area);
 		}
 		// Stacks for the pictures: a full one, one more unit, another kind.
-		const int32 Limit = GameItems::MakeJunk(EJunkKind::Bone).GetFragmentOfType<FStack_ItemFragment>()->MaxCount;
+		const int32 Limit = GameItems::MakeJunk(ItemTags::Item_Kind_Bone).GetFragmentOfType<FStack_ItemFragment>()->MaxCount;
 		for (int32 Index = 0; Index <= Limit; ++Index)
 		{
-			InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(EJunkKind::Bone));
+			InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(ItemTags::Item_Kind_Bone));
 		}
-		InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(EJunkKind::Blood));
-		InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(EJunkKind::Blood));
+		InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(ItemTags::Item_Kind_Blood));
+		InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(ItemTags::Item_Kind_Blood));
 	});
 	Look(TEXT("Full"), false, true);
 	Step([this, State]()

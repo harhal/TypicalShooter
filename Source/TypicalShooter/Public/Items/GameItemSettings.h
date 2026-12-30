@@ -5,11 +5,11 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
+#include "GameplayTagContainer.h"
 #include "InventoryItemManifest.h"
 #include "GameItemSettings.generated.h"
 
 class UItemDefinition;
-enum class EJunkKind : uint8;
 struct FJunkKindOdds;
 struct FRandomStream;
 
@@ -19,9 +19,13 @@ struct TYPICALSHOOTER_API FJunkEntry
 {
 	GENERATED_BODY()
 
-	/** With an FJunk_ItemFragment. */
+	/** With the tags Junk and Kind. */
 	UPROPERTY(Config, EditAnywhere, Category = "Junk")
 	TSoftObjectPtr<UItemDefinition> Item;
+
+	/** The tag prices ask for it by. */
+	UPROPERTY(Config, EditAnywhere, Category = "Junk", meta = (Categories = "Item.Kind"))
+	FGameplayTag Kind;
 
 	/** How often it is found and asked for. */
 	UPROPERTY(Config, EditAnywhere, Category = "Junk", meta = (ClampMin = 0))
@@ -60,7 +64,7 @@ namespace GameItems
 	TYPICALSHOOTER_API FInventoryItemManifest MakeBattery();
 	TYPICALSHOOTER_API FInventoryItemManifest MakeSoul();
 	/** The junk definition of Kind; empty (and an error) if UGameItemSettings::Junk has none. */
-	TYPICALSHOOTER_API FInventoryItemManifest MakeJunk(EJunkKind Kind);
+	TYPICALSHOOTER_API FInventoryItemManifest MakeJunk(const FGameplayTag& Kind);
 	/** The kinds of UGameItemSettings::Junk, in its order. */
 	TYPICALSHOOTER_API TArray<FJunkKindOdds> GetJunkOdds();
 	/** Junk of one of those kinds, by weight; empty (and an error) if there are none. One roll of Random. */

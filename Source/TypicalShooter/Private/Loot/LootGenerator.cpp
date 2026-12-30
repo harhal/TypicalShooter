@@ -6,7 +6,7 @@
 #include "Loot/LootModifier.h"
 #include "Loot/LootModifierPicker.h"
 #include "Loot/LootOriginFragment.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 #include "Loot/LootSettings.h"
 #include "Loot/LootVarietyRoll.h"
 #include "PowerGrid/PowerGridFragment.h"
@@ -20,7 +20,7 @@ namespace LootGeneratorPrivate
 		{
 			Weights.Add(Shape.Weight);
 		}
-		const int32 Picked = LootRandom::PickWeightedIndex(Stream, Weights);
+		const int32 Picked = WeightedRandom::PickIndex(Stream, Weights);
 		const int32 Mask = Picked != INDEX_NONE ? Template.FaceShapes[Picked].OpenFaces : HexFaces::AllFaces;
 		return Template.bRandomRotation ? HexFaces::RotateMask(Mask, Stream.RandRange(0, HexFaces::Num - 1)) : Mask;
 	}
@@ -59,7 +59,7 @@ namespace LootGeneratorPrivate
 		{
 			return {};
 		}
-		const int32 Picked = LootRandom::PickWeightedIndex(Stream, Weights);
+		const int32 Picked = WeightedRandom::PickIndex(Stream, Weights);
 		return Picked != INDEX_NONE ? Template.Curses[Picked].Curse : TInstancedStruct<FReceiverCurse>();
 	}
 

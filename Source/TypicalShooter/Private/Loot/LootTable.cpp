@@ -3,7 +3,7 @@
 #include "Difficulty/DifficultyLevelSettings.h"
 #include "Loot/LootGenerator.h"
 #include "Loot/LootItemTemplate.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 #include "Loot/LootSettings.h"
 #include "ItemBuild/ItemBuildFragment.h"
 #include "Items/GameItemSettings.h"
@@ -82,12 +82,12 @@ TArray<FInventoryItemManifest> ULootTable::RollItems(const int32 Level, const in
 	TArray<FInventoryItemManifest> Items;
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		const int32 TemplateIndex = LootRandom::PickWeightedIndex(Stream, Weights);
+		const int32 TemplateIndex = WeightedRandom::PickIndex(Stream, Weights);
 		if (TemplateIndex == INDEX_NONE)
 		{
 			break;
 		}
-		const int32 Picked = LootRandom::PickWeightedIndex(Stream, RarityPicks);
+		const int32 Picked = WeightedRandom::PickIndex(Stream, RarityPicks);
 		const int32 RarityIndex = ForcedRarity != INDEX_NONE && !Rarities.IsEmpty() ? FMath::Clamp(ForcedRarity, 0, Rarities.Num() - 1) : Picked;
 		FLootGenerationParams Params;
 		Params.Level = ClampedLevel;

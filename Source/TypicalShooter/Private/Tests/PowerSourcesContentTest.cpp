@@ -62,10 +62,9 @@ bool FPowerSourcesContentItemsTest::RunTest(const FString& Parameters)
 	using namespace PowerSourcesContentTest;
 	CheckResource(*this, GameItems::MakeBattery(), EPowerResourceKind::Battery, TEXT("The battery"));
 	CheckResource(*this, GameItems::MakeSoul(), EPowerResourceKind::Soul, TEXT("The soul"));
-	for (int32 Kind = 0; Kind < JunkItems::KindCount; ++Kind)
+	for (const FJunkKindOdds& Odds : GameItems::GetJunkOdds())
 	{
-		const FInventoryItemManifest Junk = GameItems::MakeJunk(static_cast<EJunkKind>(Kind));
-		TestTrue(FString::Printf(TEXT("Junk of kind %d exists with a name and an icon"), Kind), HasIcon(Junk));
+		TestTrue(Odds.Kind.ToString() + TEXT(": exists with a name and an icon"), HasIcon(GameItems::MakeJunk(Odds.Kind)));
 	}
 	return true;
 }

@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Items/ItemTags.h"
 #include "InventoryStacks.h"
 #include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
@@ -23,7 +24,7 @@ bool FInventoryStackCountTest::RunTest(const FString& Parameters)
 	const TSharedRef<SInventoryGrid> Grid = SNew(SInventoryGrid).HexSize(50.f);
 	const TStrongObjectPtr<UItemsContainer_Presenter> Presenter(UItemsContainer_Presenter::CreatePresenter(TScriptInterface<IItemsContainer_Model>(F.Inventory)));
 	Presenter->SetView(Grid);
-	const FInventoryItemManifest Bone = GameItems::MakeJunk(EJunkKind::Bone);
+	const FInventoryItemManifest Bone = GameItems::MakeJunk(ItemTags::Item_Kind_Bone);
 	UInventoryItem* Stack = InventoryStacks::Add(*F.Inventory, Bone);
 	const auto Shown = [&Grid]() { return Grid->GetItemViewAt(CellA)->GetCountText().ToString(); };
 	TestEqual(TEXT("A single item has no number"), Shown(), FString());
