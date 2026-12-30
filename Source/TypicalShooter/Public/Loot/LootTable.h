@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Curves/CurveFloat.h"
 #include "Engine/DataAsset.h"
+#include "GameplayTagContainer.h"
 #include "InventoryItemManifest.h"
 #include "Loot/LootRange.h"
 #include "LootTable.generated.h"
@@ -49,9 +50,11 @@ public:
 	/**
 	 * Item manifests for a loot level; the same (table, level, seed, rarity) always gives the same items. ForcedRarity:
 	 * every item gets Rarities[ForcedRarity] (clamped to the last entry: a quality rank, LevelRooms R10) instead of a
-	 * weighted pick; INDEX_NONE = picked by weight.
+	 * weighted pick; INDEX_NONE = picked by weight. ClosedRoles (LootAreas): an item with no other role is left out, the
+	 * others take its weight; with nothing left the items come from ULootSettings::FallbackTable.
 	 */
-	TArray<FInventoryItemManifest> Roll(int32 Level, int32 Seed, int32 ForcedRarity = INDEX_NONE) const;
+	TArray<FInventoryItemManifest> Roll(int32 Level, int32 Seed, int32 ForcedRarity = INDEX_NONE,
+		const FGameplayTagContainer& ClosedRoles = FGameplayTagContainer()) const;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot")
 	FLootIntRange ItemCount = FLootIntRange(1, 1);
@@ -70,5 +73,6 @@ public:
 	TArray<FLootRarityEntry> Rarities;
 
 private:
+	TArray<FInventoryItemManifest> RollItems(int32 Level, int32 Seed, int32 ForcedRarity, const FGameplayTagContainer& ClosedRoles) const;
 	void AddJunk(int32 Seed, TArray<FInventoryItemManifest>& Items) const;
 };

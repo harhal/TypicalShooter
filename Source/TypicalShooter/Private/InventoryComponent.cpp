@@ -213,6 +213,11 @@ bool UInventoryComponent::OpenArea(const int32 Area)
 	return true;
 }
 
+FGameplayTagContainer UInventoryComponent::GetClosedRoles() const
+{
+	return SlotLayout ? SlotLayout->GetClosedRoles(OpenAreas) : FGameplayTagContainer();
+}
+
 int32 UInventoryComponent::GetGridRadius() const
 {
 	return SlotLayout ? SlotLayout->Radius : GridRadius;

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "InventoryArray.h"
 #include "InventoryLayout.h"
 #include "Components/ActorComponent.h"
@@ -74,6 +75,9 @@ public:
 	/** Server. False if there is no such area or it is open already. */
 	bool OpenArea(int32 Area);
 	bool IsAreaOpen(const int32 Area) const { return OpenAreas.Contains(Area); }
+
+	/** Roles whose slots are all in closed areas; empty without slots. */
+	FGameplayTagContainer GetClosedRoles() const;
 
 	/** First free cell in spiral order from the centre, the slots after all other cells; unset if the grid is full. */
 	TOptional<FHhAxialCoord> FindFreeLocation() const;

@@ -67,6 +67,18 @@ TArray<int32> UInventorySlotLayout::GetStartingAreas() const
 	return Areas;
 }
 
+FGameplayTagContainer UInventorySlotLayout::GetClosedRoles(const TConstArrayView<int32> OpenAreas) const
+{
+	FGameplayTagContainer Open;
+	FGameplayTagContainer Closed;
+	for (int32 Area = 0; Area < Slots.Num(); ++Area)
+	{
+		(OpenAreas.Contains(Area) ? Open : Closed).AddTag(Slots[Area].Role);
+	}
+	Closed.RemoveTags(Open);
+	return Closed;
+}
+
 #if WITH_EDITOR
 EDataValidationResult UInventorySlotLayout::IsDataValid(FDataValidationContext& Context) const
 {

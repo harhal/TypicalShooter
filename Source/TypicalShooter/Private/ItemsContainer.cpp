@@ -6,6 +6,7 @@
 #include "HhGridFunctions.h"
 #include "Components/SphereComponent.h"
 #include "InventoryComponent.h"
+#include "Loot/LootAreas.h"
 #include "Loot/LootTable.h"
 #include "PowerGrid/PowerGridComponent.h"
 #include "Net/UnrealNetwork.h"
@@ -46,7 +47,7 @@ void AItemsContainer::PlaceLootItems()
 		return;
 	}
 	const int32 Seed = LootSeed != 0 ? LootSeed : FMath::Rand();
-	const TArray<FInventoryItemManifest> Loot = LootTable->Roll(LootLevel, Seed, LootRarity);
+	const TArray<FInventoryItemManifest> Loot = LootTable->Roll(LootLevel, Seed, LootRarity, LootAreas::GetClosedRoles(*GetWorld()));
 	int32 Placed = 0;
 	for (const FInventoryItemManifest& Manifest : Loot)
 	{

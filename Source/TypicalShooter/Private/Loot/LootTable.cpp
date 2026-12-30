@@ -5,16 +5,23 @@
 #include "Loot/LootItemTemplate.h"
 #include "Loot/LootRandom.h"
 #include "Loot/LootSettings.h"
+#include "ItemBuild/ItemBuildFragment.h"
 #include "Items/GameItemSettings.h"
 
 namespace LootTablePrivate
 {
-	TArray<float> TemplateWeights(const ULootTable& Table)
+	bool IsClosed(const UItemDefinition& Item, const FGameplayTagContainer& ClosedRoles)
+	{
+		const FItemBuild_ItemFragment* Build = Item.Manifest.GetFragmentOfType<FItemBuild_ItemFragment>();
+		return Build && !Build->Roles.IsEmpty() && ClosedRoles.HasAllExact(Build->Roles);
+	}
+
+	TArray<float> TemplateWeights(const ULootTable& Table, const FGameplayTagContainer& ClosedRoles)
 	{
 		TArray<float> Weights;
 		for (const FLootTemplateEntry& Entry : Table.Templates)
 		{
-			Weights.Add(Entry.Template ? Entry.Weight : 0.f);
+			Weights.Add(Entry.Template && !IsClosed(*Entry.Template, ClosedRoles) ? Entry.Weight : 0.f);
 		}
 		return Weights;
 	}
@@ -27,6 +34,11 @@ namespace LootTablePrivate
 			Weights.Add(Entry.Rarity ? Entry.GetWeight(Level) : 0.f);
 		}
 		return Weights;
+	}
+
+	bool HasWeight(const TArray<float>& Weights)
+	{
+		return Weights.ContainsByPredicate([](const float Weight) { return Weight > 0.f; });
 	}
 }
 
@@ -46,12 +58,24 @@ void ULootTable::AddJunk(const int32 Seed, TArray<FInventoryItemManifest>& Items
 	}
 }
 
-TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 Seed, const int32 ForcedRarity) const
+TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 Seed, const int32 ForcedRarity,
+	const FGameplayTagContainer& ClosedRoles) const
+{
+	using namespace LootTablePrivate;
+	const bool bAllClosed = HasWeight(TemplateWeights(*this, {})) && !HasWeight(TemplateWeights(*this, ClosedRoles));
+	const ULootTable* Fallback = bAllClosed ? GetDefault<ULootSettings>()->FallbackTable.LoadSynchronous() : nullptr;
+	TArray<FInventoryItemManifest> Items = (Fallback ? Fallback : this)->RollItems(Level, Seed, ForcedRarity, ClosedRoles);
+	AddJunk(Seed, Items);
+	return Items;
+}
+
+TArray<FInventoryItemManifest> ULootTable::RollItems(const int32 Level, const int32 Seed, const int32 ForcedRarity,
+	const FGameplayTagContainer& ClosedRoles) const
 {
 	using namespace LootTablePrivate;
 	FRandomStream Stream(Seed);
 	const int32 ClampedLevel = DifficultyLevel::Clamp(Level);
-	const TArray<float> Weights = TemplateWeights(*this);
+	const TArray<float> Weights = TemplateWeights(*this, ClosedRoles);
 	const TArray<float> RarityPicks = RarityWeights(*this, ClampedLevel);
 	const int32 Count = ItemCount.Roll(Stream, GetDefault<ULootSettings>()->GetLevelMultiplier(ClampedLevel));
 
@@ -71,6 +95,5 @@ TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 S
 		Params.Rarity = RarityIndex != INDEX_NONE ? Rarities[RarityIndex].Rarity.Get() : nullptr;
 		Items.Add(LootGenerator::Generate(*Templates[TemplateIndex].Template, Params));
 	}
-	AddJunk(Seed, Items);
 	return Items;
 }

@@ -70,6 +70,8 @@
 - Кто этим пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).
 
 ## Лут — `Loot/`
+- `ULootTable::Roll(уровень, seed, редкость, закрытые роли)`; роли даёт `LootAreas::GetClosedRoles(World)` (закрыто для всей
+  группы) или `UInventoryComponent::GetClosedRoles()` (для одного игрока).
 - Взвешенный выбор — `LootRandom::PickWeightedIndex` (`INDEX_NONE`, если весов нет).
 - [LootGeneration.md](../Features/LootGeneration.md)
 

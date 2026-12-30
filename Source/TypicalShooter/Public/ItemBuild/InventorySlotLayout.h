@@ -52,6 +52,8 @@ public:
 	int32 GetArea(const FHhAxialCoord& Location) const;
 	/** Areas open from the start of a run. */
 	TArray<int32> GetStartingAreas() const;
+	/** Roles of the slots none of which is in OpenAreas. */
+	FGameplayTagContainer GetClosedRoles(TConstArrayView<int32> OpenAreas) const;
 
 #if WITH_EDITOR
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;

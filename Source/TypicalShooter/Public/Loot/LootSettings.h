@@ -7,6 +7,8 @@
 #include "Engine/DeveloperSettings.h"
 #include "LootSettings.generated.h"
 
+class ULootTable;
+
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Loot"))
 class TYPICALSHOOTER_API ULootSettings : public UDeveloperSettings
 {
@@ -21,6 +23,10 @@ public:
 	/** X = loot level, Y = multiplier. Empty curve = 1. */
 	UPROPERTY(Config, EditAnywhere, Category = "Level")
 	FRuntimeFloatCurve LevelMultiplier;
+
+	/** Rolled instead of a table all of whose items are for closed slots: something every player can use (LootGeneration R15). */
+	UPROPERTY(Config, EditAnywhere, Category = "Areas")
+	TSoftObjectPtr<ULootTable> FallbackTable;
 
 	/** Placeholder of a modifier's bonus in its description line; its number follows: {Bonus0}, {Bonus1}, ... */
 	UPROPERTY(Config, EditAnywhere, Category = "Texts")
