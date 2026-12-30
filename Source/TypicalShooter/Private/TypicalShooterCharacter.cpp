@@ -45,6 +45,7 @@
 #include "Stats/CharacterStatsStatusComponent.h"
 #include "Shooting/HealthComponent.h"
 #include "GameLoop/PlayerLifeComponent.h"
+#include "GameLoop/RebirthComponent.h"
 #include "GameLoop/GameLoopRules.h"
 #include "Shooting/ShotAim.h"
 #include "Engine/CollisionProfile.h"
@@ -89,6 +90,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
 	Health->bRefillWhenDepleted = true;
 	Life = CreateDefaultSubobject<UPlayerLifeComponent>(TEXT("Life"));
+	Rebirth = CreateDefaultSubobject<URebirthComponent>(TEXT("Rebirth"));
 	HitMarkers = CreateDefaultSubobject<UHitMarkerComponent>(TEXT("Hit Markers"));
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	MovementAttributeSet = CreateDefaultSubobject<UMovementAttributeSet>(TEXT("Movement Attribute Set"));

@@ -34,6 +34,11 @@ public:
 	void BeginRun();
 	bool IsRunActive() const { return bRunActive; }
 
+	/** Server: the players came to a new level (the first one of a run included). */
+	void BeginLevel() { LevelBegunDelegate.Broadcast(); }
+	/** Fires on the server; what is given once a level comes back (ItemUpgrades R25). */
+	FSimpleMulticastDelegate& GetLevelBegunDelegate() { return LevelBegunDelegate; }
+
 	/** Server, before the run's first level: the chapter the host's story is at (ChapterEnding R6). */
 	void PickChapter(TConstArrayView<TObjectPtr<const UStoryChapter>> Chapters);
 	/** The run's chapter; nullptr on clients and in a run without chapters. */
@@ -86,6 +91,7 @@ private:
 	bool bRunActive = false;
 	ERunOutcome Outcome = ERunOutcome::None;
 	FRunOutcomeDelegate OutcomeDelegate;
+	FSimpleMulticastDelegate LevelBegunDelegate;
 	TFunction<void(const FString&)> TravelOverride;
 	/** Whose comic is not over yet. */
 	TArray<TWeakObjectPtr<const URunOutcomeNoticeComponent>> Readers;

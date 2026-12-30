@@ -45,6 +45,10 @@
 - `ItemAbilities/SlotAbilityComponent.h` — `AddBasicAbility(Role, Ability, InputId, bRequiresOpenArea)` на сервере: абилка кнопки без
   предмета; предмет в слоте роли заменяет её своей. С `bRequiresOpenArea` абилки нет, пока область слота закрыта.
 - `Movement/DodgeGameplayAbility.h` — додж, локально предсказанный; скорость в блюпринте, дистанция и нагрев у предмета слота.
+- `Shooting/HealthComponent.h` — `GetRescueDelegate()` на сервере: один ответчик на вопрос «здоровье кончилось, сколько оставить?»;
+  0 — обычное опустошение. Сейчас отвечает `GameLoop/RebirthComponent.h`.
+- `GameLoop/RunSession.h` — `BeginLevel()` / `GetLevelBegunDelegate()` на сервере: игроки попали на новый уровень; сюда подписывается
+  всё, что даётся раз за уровень.
 - `Shooting/ShotVolley.h` — `ShotVolley::Fire(стрелок, FShotVolley)`: один выстрел любого оружия (сервер). `FBurstSchedule` — когда
   пора стрелять, без мира и таймеров.
 - `Shooting/ShotDamage.h` — `FShotDamage`: числа по типам и теги `Damage.Trait.*` (`HasTrait`), доходят до получателя урона.
@@ -133,4 +137,4 @@ C++ хранит состояние и правила, поведение пиш
 - [Testing.md](../Testing.md)
 
 ---
-_Сверено с кодом: 2026-12-28_
+_Сверено с кодом: 2026-12-30_

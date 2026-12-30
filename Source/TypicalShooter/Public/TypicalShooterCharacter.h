@@ -31,6 +31,7 @@ class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
 class UHealthComponent;
 class UPlayerLifeComponent;
+class URebirthComponent;
 class UMovementAttributeSet;
 class UMovementAttributesComponent;
 class UInteractionComponent;
@@ -157,6 +158,10 @@ protected:
 	/** Death in a run (GameLoop R12); immortal unless the run makes it mortal. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Health", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UPlayerLifeComponent> Life;
+
+	/** Survives a lethal hit once a level with an item in the rebirth slot (item upgrades R25). */
+	UPROPERTY(VisibleAnywhere, Category = "Health")
+	TObjectPtr<URebirthComponent> Rebirth;
 
 	/** Hit markers of this pawn's shots, shown by the crosshair (enemy tactics R26). */
 	UPROPERTY(VisibleAnywhere, Category ="Shooting", meta = (AllowPrivateAccess = "true"))
