@@ -78,6 +78,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item")
 	bool IsActivelyCooled() const;
 
+	/** The owner is busy cooling some slot, this one or another. */
+	UFUNCTION(BlueprintPure, Category = "Item")
+	bool IsCoolingSomething() const;
+
 	/** Server. Fires Weapon, linked to the item's weapon port, from Location: a shot in each of Directions that does not touch Ignored.
 	 *  Returns the number of projectiles; 0 if it is not linked, lacks power (R48) or the owner has too many in the air (R50).
 	 *  It heats nothing: whoever fires decides about the heat (R44). */

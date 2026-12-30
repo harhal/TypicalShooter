@@ -190,6 +190,12 @@ bool UItemAbility::IsJammed() const
 	return Heat && Heat->IsJammed(GetItemSlot());
 }
 
+bool UItemAbility::IsCoolingSomething() const
+{
+	const USlotHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());
+	return Heat && Heat->GetActivelyCooledSlot() != INDEX_NONE;
+}
+
 bool UItemAbility::IsActivelyCooled() const
 {
 	const USlotHeatComponent* Heat = ItemAbilityLocal::FindHeat(GetAvatarActorFromActorInfo());

@@ -7,6 +7,7 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "Items/ItemDefinition.h"
+#include "Shield/ItemShieldAbility.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShieldContentTest, "TypicalShooter.Shield.Content.EveryShieldRecharges", ItemBuildFixture::Flags)
 bool FShieldContentTest::RunTest(const FString& Parameters)
@@ -23,6 +24,7 @@ bool FShieldContentTest::RunTest(const FString& Parameters)
 			continue;
 		}
 		++Shields;
+		TestTrue(Definition->GetName() + TEXT(" works by an ability"), Build->Ability && Build->Ability->IsChildOf<UItemShieldAbility>());
 		for (const FGameplayTag& Property : { ItemBuildTags::Item_Property_MaxHeat.GetTag(), ItemBuildTags::Item_Property_Cooling.GetTag() })
 		{
 			const FItemOwnProperty* Own = Build->FindProperty(Property);

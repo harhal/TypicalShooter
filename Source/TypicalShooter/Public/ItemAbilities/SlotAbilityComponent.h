@@ -1,4 +1,4 @@
-// Actions of the owner that exist without an item (ItemUpgrades R24: jump, dodge): each has a basic ability on its button, and the
+// Abilities of the slots (ItemUpgrades R24, R51): the jump and the dodge exist without an item, a basic ability on their button; the
 // item in the slot of its role replaces it with its own, if it has one. Server only.
 
 #pragma once
@@ -38,7 +38,7 @@ class TYPICALSHOOTER_API USlotAbilityComponent : public UActorComponent
 public:
 	USlotAbilityComponent();
 
-	/** Server: Ability on InputId, unless the item in Role has its own. If true, neither ability is given until that area opens. */
+	/** Server: Ability (null = none without an item) on InputId (INDEX_NONE = passive), unless the item in Role has its own. If true, neither ability is given until that area opens. */
 	void AddBasicAbility(const FGameplayTag& Role, TSubclassOf<UGameplayAbility> Ability, int32 InputId, bool bRequiresOpenArea = false);
 
 protected:

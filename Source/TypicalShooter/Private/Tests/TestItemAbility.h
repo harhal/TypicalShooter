@@ -7,6 +7,7 @@
 #include "ItemAbilities/ItemAttackAbility.h"
 #include "ItemAbilities/ItemTrigger.h"
 #include "NativeGameplayTags.h"
+#include "Shield/ShieldCoolingAbility.h"
 #include "Weapons/WeaponCoolingAbility.h"
 #include "TestItemAbility.generated.h"
 
@@ -64,4 +65,13 @@ class TYPICALSHOOTER_API UTestWeaponCoolingAbility : public UWeaponCoolingAbilit
 
 public:
 	UTestWeaponCoolingAbility() { ActiveCooling = 40.f; }
+};
+
+UCLASS(NotBlueprintable, HideDropdown)
+class TYPICALSHOOTER_API UTestShieldCoolingAbility : public UShieldCoolingAbility
+{
+	GENERATED_BODY()
+
+public:
+	UTestShieldCoolingAbility() { ActiveCooling = 40.f; }
 };

@@ -22,7 +22,6 @@ class UPowerSourceRefillComponent;
 class UReceiverChargeComponent;
 class UPowerSourcesStatusComponent;
 class UShieldComponent;
-class UItemShieldComponent;
 class UItemJumpComponent;
 class USlotAbilityComponent;
 class UGameplayAbility;
@@ -207,6 +206,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category ="Weapons")
 	TSubclassOf<UGameplayAbility> WeaponCoolingAbility;
 
+	/** The same for the shield in its slot, bound to EAttackInputID::Shield (Q / LB). */
+	UPROPERTY(EditDefaultsOnly, Category ="Shield")
+	TSubclassOf<UGameplayAbility> ShieldCoolingAbility;
+
 	/** Grants the abilities of the grenade and shield receivers working in the power grid's slots. */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UReceiverAbilitiesComponent> ReceiverAbilities;
@@ -242,10 +245,6 @@ protected:
 	/** Raised by the shield ability, stops damage before armor (receiver abilities R17, R18). */
 	UPROPERTY(VisibleAnywhere, Category = "Shield")
 	TObjectPtr<UShieldComponent> Shield;
-
-	/** The shield of the item in the shield slot. */
-	UPROPERTY(VisibleAnywhere, Category = "Shield")
-	TObjectPtr<UItemShieldComponent> ItemShield;
 
 	/** Gives JumpAbility and DodgeAbility, or those of the items in their slots. */
 	UPROPERTY(VisibleAnywhere, Category = "Movement")

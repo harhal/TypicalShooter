@@ -24,7 +24,7 @@ UItemAttackAbility::UItemAttackAbility()
 bool UItemAttackAbility::CanFire() const
 {
 	const FItemBuildValues* Values = GetBuildValues();
-	return Values && ItemAttackStats::HasRequiredPower(*Values) && !IsJammed() && !IsActivelyCooled();
+	return Values && ItemAttackStats::HasRequiredPower(*Values) && !IsJammed() && !IsCoolingSomething();
 }
 
 bool UItemAttackAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,

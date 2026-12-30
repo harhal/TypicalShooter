@@ -59,7 +59,7 @@ enum class EAttackInputID : uint8
 	Grenade,
 	/** Ground jump (power grid R6c); bound to the character's JumpAction. */
 	Jump,
-	/** Shield activation (receiver abilities R5): Q / LB. */
+	/** Q / LB: active cooling of the shield, held (item upgrades R20); a shield receiver raises its shield (receiver abilities R5). */
 	Shield,
 	/** Sprint (locomotion R2): Left Shift held / L3 toggles. */
 	Sprint,

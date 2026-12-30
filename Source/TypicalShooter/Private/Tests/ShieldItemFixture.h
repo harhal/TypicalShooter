@@ -7,7 +7,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Engine/HitResult.h"
-#include "Shield/ItemShieldComponent.h"
+#include "ItemAbilities/SlotAbilityComponent.h"
+#include "ItemBuild/ItemBuildTags.h"
+#include "Shield/ItemShieldAbility.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/ShootingTags.h"
@@ -22,6 +24,7 @@ namespace ItemBuildFixture
 		Shield.Own(TEXT("MaxHeat"), 100.f);
 		Shield.Own(TEXT("Cooling"), 10.f);
 		Shield.Own(TEXT("Armor"), Armor);
+		Shield.Build.Ability = UItemShieldAbility::StaticClass();
 		return Shield;
 	}
 
@@ -34,7 +37,9 @@ namespace ItemBuildFixture
 		{
 			Asc->AddSpawnedAttribute(NewObject<UHealthAttributeSet>(Actor));
 			Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Actor));
-			NewObject<UItemShieldComponent>(Actor, TEXT("Item Shield"))->RegisterComponent();
+			USlotAbilityComponent* Slots = NewObject<USlotAbilityComponent>(Actor, TEXT("Slot Abilities"));
+			Slots->RegisterComponent();
+			Slots->AddBasicAbility(ItemBuildTags::Item_Role_Shield, nullptr, INDEX_NONE);
 			Receiver = NewObject<UGasDamageReceiverComponent>(Actor);
 			Receiver->RegisterComponent();
 		}

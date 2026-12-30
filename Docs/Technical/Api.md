@@ -42,7 +42,7 @@
   `SetActiveCooling(Slot, Rate)` / `StopActiveCooling()` — сервер, охлаждается один слот.
   `GetRoom(Slot)` — сколько нагрева слот ещё примет до клина или перегрева.
   `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
-- `Shield/ItemShieldComponent.h` — щит предмета: `Absorb(урон)` на сервере возвращает то, что прошло. Урон мимо
+- `Shield/ItemShieldAbility.h` — щит предмета, пассивная абилка: `FindOn(ASC)`, `Absorb(урон)` на сервере возвращает то, что прошло. Урон мимо
   `IncomingDamage::Mitigate` его не касается.
 - `Movement/ItemJumpComponent.h` — прыжок предмета: скорость (база атрибута `JumpVelocity`) и `JumpMaxCount` задаёт этот
   компонент, бонусы — эффектами поверх.

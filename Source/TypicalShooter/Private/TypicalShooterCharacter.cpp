@@ -39,7 +39,6 @@
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "PowerGrid/ReceiverCooldownsComponent.h"
-#include "Shield/ItemShieldComponent.h"
 #include "Shield/ShieldComponent.h"
 #include "Shooting/WeaponKickComponent.h"
 #include "Stats/CharacterStatsAttributeSet.h"
@@ -126,7 +125,6 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	PowerSourcesStatus = CreateDefaultSubobject<UPowerSourcesStatusComponent>(TEXT("Power Sources Status"));
 	ReceiverCooldowns = CreateDefaultSubobject<UReceiverCooldownsComponent>(TEXT("Receiver Cooldowns"));
 	Shield = CreateDefaultSubobject<UShieldComponent>(TEXT("Shield"));
-	ItemShield = CreateDefaultSubobject<UItemShieldComponent>(TEXT("Item Shield"));
 	SlotAbilities = CreateDefaultSubobject<USlotAbilityComponent>(TEXT("Slot Abilities"));
 	ItemJump = CreateDefaultSubobject<UItemJumpComponent>(TEXT("Item Jump"));
 	ReceiverSlotsStatus = CreateDefaultSubobject<UReceiverSlotsStatusComponent>(TEXT("Receiver Slots Status"));
@@ -192,6 +190,7 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 {
 	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Jump, JumpAbility, static_cast<int32>(EAttackInputID::Jump));
 	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Dodge, DodgeAbility, static_cast<int32>(EAttackInputID::Dodge), true);
+	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Shield, nullptr, INDEX_NONE); // passive, there is no shield without an item
 	if (SprintAbility)
 	{
 		Gas->GiveAbility(FGameplayAbilitySpec(SprintAbility, 1, static_cast<int32>(EAttackInputID::Sprint), this));
@@ -231,6 +230,10 @@ void ATypicalShooterCharacter::OpenInventorySlots()
 	if (WeaponCoolingAbility)
 	{
 		Gas->GiveAbility(FGameplayAbilitySpec(WeaponCoolingAbility, 1, static_cast<int32>(EAttackInputID::Cooling), this));
+	}
+	if (ShieldCoolingAbility)
+	{
+		Gas->GiveAbility(FGameplayAbilitySpec(ShieldCoolingAbility, 1, static_cast<int32>(EAttackInputID::Shield), this));
 	}
 }
 
