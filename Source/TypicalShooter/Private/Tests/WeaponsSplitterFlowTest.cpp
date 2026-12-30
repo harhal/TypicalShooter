@@ -78,7 +78,7 @@ bool FWeaponsSplitterFlowTest::RunTest(const FString& Parameters)
 		*Since = *Since == 0.0 ? FPlatformTime::Seconds() : *Since;
 		const APawn* Pawn = State->Controller->GetPawn();
 		USlotHeatComponent* Heat = Pawn->FindComponentByClass<USlotHeatComponent>();
-		if (!Heat->TryOverheat(Pawn->FindComponentByClass<UActiveWeaponComponent>()->GetActiveSlot()))
+		if (!Heat->PressOverheat(Pawn->FindComponentByClass<UActiveWeaponComponent>()->GetActiveSlot()))
 		{
 			return !TestTrue(TEXT("The window of the overheat comes"), FPlatformTime::Seconds() - *Since < 15.0);
 		}

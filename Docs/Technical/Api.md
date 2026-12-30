@@ -41,7 +41,8 @@
 - `ItemBuild/SlotHeatComponent.h` — нагрев по слотам: `AddHeat(Slot, Amount)` на сервере, `GetHeat` / `IsJammed` на любой машине.
   `SetActiveCooling(Slot, Rate)` / `StopActiveCooling()` — сервер, охлаждается один слот.
   `GetRoom(Slot)` — сколько нагрева слот ещё примет до клина или перегрева.
-  `TryOverheat(Slot)` — оверхит заклинившего слота в окне (сервер), `CanOverheat(Slot)` — открыто ли окно.
+  `PressOverheat(Slot)` — оверхит заклинившего слота, зовётся на машине игрока: окно проверяет она, сервер верит (`AcceptOverheat`).
+  `CanOverheat(Slot)` — открыто ли окно, `HasOverheated(Slot)` — оверхит на этом клине уже был.
   `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
 - `Shield/ItemShieldAbility.h` — щит предмета, пассивная абилка: `FindOn(ASC)`, `Absorb(урон)` на сервере возвращает то, что прошло. Урон мимо
   `IncomingDamage::Mitigate` его не касается.

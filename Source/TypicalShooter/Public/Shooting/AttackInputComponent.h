@@ -15,6 +15,8 @@ class UEnhancedInputComponent;
 class UInputAction;
 class UInputMappingContext;
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FAttackPressedDelegate, EAttackInputID);
+
 UCLASS(ClassGroup = (Shooting))
 class TYPICALSHOOTER_API UAttackInputComponent : public UActorComponent
 {
@@ -30,6 +32,8 @@ public:
 	 * pawn is a client's). */
 	void HandlePressed(EAttackInputID Id);
 	void HandleReleased(EAttackInputID Id);
+	/** On the machine of the player, right before the abilities get the press; not while the game input is blocked. */
+	FAttackPressedDelegate& GetPressedDelegate() { return PressedDelegate; }
 	/** R / B: reloads a partly spent magazine (power sources R10), on the server. */
 	void HandleReload();
 
@@ -46,6 +50,7 @@ private:
 	/** The primary attack is granted and would activate: loaded, its slot not cooling down. */
 	bool CanPressPrimary() const;
 	bool bPrimaryWasReady = false;
+	FAttackPressedDelegate PressedDelegate;
 	UAbilitySystemComponent* GetAbilitySystem() const;
 	/** The inventory or the key bindings screen is open (the controller says so): attack keys are ignored. */
 	bool IsGameInputBlocked() const;

@@ -76,6 +76,7 @@ void UAttackInputComponent::HandlePressed(const EAttackInputID Id)
 	UAbilitySystemComponent* Asc = GetAbilitySystem();
 	if (Asc && !IsGameInputBlocked())
 	{
+		PressedDelegate.Broadcast(Id);
 		Asc->AbilityLocalInputPressed(static_cast<int32>(Id));
 	}
 }

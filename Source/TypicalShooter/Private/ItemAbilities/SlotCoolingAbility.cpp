@@ -1,5 +1,6 @@
 #include "ItemAbilities/SlotCoolingAbility.h"
 
+#include "AbilitySystemComponent.h"
 #include "Animation/CharacterActionAnimComponent.h"
 #include "Animation/CharacterActionTags.h"
 #include "Engine/World.h"
@@ -12,6 +13,18 @@ USlotCoolingAbility::USlotCoolingAbility()
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
 	bReplicateInputDirectly = true; // the server ends it with the button
+}
+
+void USlotCoolingAbility::PressOverheat(const UAbilitySystemComponent& Asc, const int32 InputId)
+{
+	const AActor* Avatar = Asc.GetAvatarActor();
+	USlotHeatComponent* AvatarHeat = Avatar ? Avatar->FindComponentByClass<USlotHeatComponent>() : nullptr;
+	const FGameplayAbilitySpec* Spec = Asc.GetActivatableAbilities().FindByPredicate(
+		[InputId](const FGameplayAbilitySpec& Each) { return Each.InputID == InputId && Cast<USlotCoolingAbility>(Each.Ability); });
+	if (AvatarHeat && Spec)
+	{
+		AvatarHeat->PressOverheat(CastChecked<USlotCoolingAbility>(Spec->Ability)->FindSlot(*Avatar));
+	}
 }
 
 bool USlotCoolingAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -30,7 +43,6 @@ void USlotCoolingAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 	const AActor& Avatar = *ActorInfo->AvatarActor;
 	Heat = Avatar.FindComponentByClass<USlotHeatComponent>();
 	Slot = FindSlot(Avatar);
-	Heat->TryOverheat(Slot); // a fresh press: a button held since before the window does not count
 	// Another slot being cooled gives way: its ability hears of the change and ends before this one plays the cooling.
 	Heat->SetActiveCooling(Slot, ActiveCooling);
 	HeatChangedHandle = Heat->GetChangedDelegate().AddUObject(this, &ThisClass::HandleHeatChanged);

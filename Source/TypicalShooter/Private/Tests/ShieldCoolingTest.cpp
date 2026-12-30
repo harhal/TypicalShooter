@@ -40,7 +40,12 @@ namespace ShieldCoolingTest
 
 		~FCoolingFixture() { World->SetBegunPlay(false); }
 
-		void Hold(const int32 Button) const { Asc->AbilityLocalInputPressed(Button); }
+		/** Like the attack input of a player. */
+		void Hold(const int32 Button) const
+		{
+			USlotCoolingAbility::PressOverheat(*Asc, Button);
+			Asc->AbilityLocalInputPressed(Button);
+		}
 		void Release(const int32 Button) const { Asc->AbilityLocalInputReleased(Button); }
 		/** Pressed at the limit and held into the window, let go there: 50 per second. */
 		void HoldIntoWindow(const int32 Button) const

@@ -8,6 +8,7 @@
 #include "CoreMinimal.h"
 #include "SlotCoolingAbility.generated.h"
 
+class UAbilitySystemComponent;
 class USlotHeatComponent;
 
 UCLASS(Abstract)
@@ -17,6 +18,10 @@ class TYPICALSHOOTER_API USlotCoolingAbility : public UGameplayAbility
 
 public:
 	USlotCoolingAbility();
+
+	/** On the owner's machine, before the press of InputId reaches the abilities: if it is a cooling button, its slot may overheat (R20a).
+	 *  Only for a fresh press: a button held since before the window does not count. */
+	static void PressOverheat(const UAbilitySystemComponent& Asc, int32 InputId);
 
 	/** Heat lost per second on top of the item's own cooling. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Cooling", meta = (ClampMin = "0"))

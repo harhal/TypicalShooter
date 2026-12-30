@@ -16,6 +16,7 @@
 #include "ItemBuild/ItemBuildSettings.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "ItemAbilities/SlotAbilityComponent.h"
+#include "ItemAbilities/SlotCoolingAbility.h"
 #include "Meta/InventoryAreasComponent.h"
 #include "Meta/SlotLevelsComponent.h"
 #include "Movement/ItemJumpComponent.h"
@@ -175,6 +176,7 @@ void ATypicalShooterCharacter::BeginPlay()
 	// Before the components' BeginPlay: the power grid components apply abilities and item effects to the ASC there.
 	Gas->InitAbilityActorInfo(this, this);
 	Super::BeginPlay();
+	AttackInput->GetPressedDelegate().AddWeakLambda(this, [this](const EAttackInputID Id) { USlotCoolingAbility::PressOverheat(*Gas, static_cast<int32>(Id)); });
 	if (!GameLoopRules::ShowsFirstPersonArms(this))
 	{
 		// The arms have no empty-handed pose yet: in the lobby they would hold an invisible rifle (GameLoop R2).

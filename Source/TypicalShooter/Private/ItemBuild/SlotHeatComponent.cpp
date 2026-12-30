@@ -106,22 +106,53 @@ bool USlotHeatComponent::CanOverheat(const int32 Slot) const
 	const FSlotOverheat& Rules = GetDefault<UItemBuildSettings>()->Overheat;
 	const float Limit = GetLimit(Slot);
 	const float Share = Limit > 0.f ? GetHeat(Slot) / Limit : 0.f;
-	return IsJammed(Slot) && !Heats[Slot].IsOverheated(GetServerTime()) && Share <= Rules.From && Share >= Rules.To;
+	return IsJammed(Slot) && !HasOverheated(Slot) && Share <= Rules.From && Share >= Rules.To;
 }
 
-bool USlotHeatComponent::TryOverheat(const int32 Slot)
+bool USlotHeatComponent::HasOverheated(const int32 Slot) const
+{
+	return Heats.IsValidIndex(Slot) && Heats[Slot].IsOverheated(GetServerTime());
+}
+
+bool USlotHeatComponent::PressOverheat(const int32 Slot)
 {
 	const AActor* Owner = GetOwner();
-	if (!Owner || !Owner->HasAuthority() || !CanOverheat(Slot))
+	if (!Owner || !CanOverheat(Slot))
 	{
 		return false;
 	}
-	const float Before = GetHeat(Slot);
-	Heats[Slot].Overheat(GetServerTime(), GetLimit(Slot) * GetDefault<UItemBuildSettings>()->Overheat.Loss);
-	const float Lost = Before - GetHeat(Slot);
-	ChangedDelegate.Broadcast();
+	if (Owner->HasAuthority())
+	{
+		return AcceptOverheat(Slot);
+	}
+	ServerOverheat(Slot);
+	DropHeat(Slot); // seen at once; the server's state replaces it
+	return true;
+}
+
+bool USlotHeatComponent::AcceptOverheat(const int32 Slot)
+{
+	const AActor* Owner = GetOwner();
+	if (!Owner || !Owner->HasAuthority() || !IsJammed(Slot) || HasOverheated(Slot))
+	{
+		return false;
+	}
+	const float Lost = DropHeat(Slot);
 	OverheatDelegate.Broadcast(Slot, Lost);
 	return true;
+}
+
+void USlotHeatComponent::ServerOverheat_Implementation(const int32 Slot)
+{
+	AcceptOverheat(Slot);
+}
+
+float USlotHeatComponent::DropHeat(const int32 Slot)
+{
+	const float Before = GetHeat(Slot);
+	Heats[Slot].Overheat(GetServerTime(), GetLimit(Slot) * GetDefault<UItemBuildSettings>()->Overheat.Loss);
+	ChangedDelegate.Broadcast();
+	return Before - GetHeat(Slot);
 }
 
 TOptional<float> USlotHeatComponent::GetTimeToCold(const int32 Slot) const
