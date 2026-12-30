@@ -10,7 +10,7 @@
 class SImage;
 
 /**
- * Visual of one item in SInventoryGrid: icon over its power grid faces, rarity frame. Its name is
+ * Visual of one item in SInventoryGrid: icon over its power grid faces, count of a stack, rarity frame. Its name is
  * in the item info panel only (InventoryUI R-S3). Input is handled by the grid.
  */
 class TYPICALSHOOTER_API SInventoryGridItem : public SCompoundWidget, public IInventoryItem_View
@@ -36,6 +36,9 @@ public:
 
 	void SetHexSize(float InHexSize);
 	float GetIconSize() const;
+
+	/** The number on the icon; empty for a single item. */
+	FText GetCountText() const;
 
 	const FSlateBrush& GetIconBrush() const { return IconBrush; }
 	/** Color of the hex frame around the item; unset = no frame. */

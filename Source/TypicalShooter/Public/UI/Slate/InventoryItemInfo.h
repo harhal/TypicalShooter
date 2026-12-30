@@ -48,6 +48,7 @@ public:
 
 private:
 	FSlateBrush IconBrush;
+	FText Name;
 	int32 Count = 0;
 
 	TSharedPtr<SImage> IconImage;
@@ -56,6 +57,7 @@ private:
 	TOptional<FItemRarityDisplay> Rarity;
 	TSharedPtr<STextBlock> DescriptionText;
 
+	void UpdateName();
 	void RebuildPowerLines();
 
 	FItemPowerInfo PowerInfo;

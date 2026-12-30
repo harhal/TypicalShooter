@@ -50,7 +50,7 @@
 | Курсор | WASD, стрелки | D-pad, левый стик |
 
 **Вне рамок:** сам апгрейд вместимости (экран к нему готов), награда за уничтожение, выбрасывание в мир, контекстное меню предмета, вращение
-превью, многоклеточные предметы и стаки.
+превью, многоклеточные предметы.
 
 ### План итераций
 - [x] S1. Кнопки экрана не забирают фокус (R-S10) — тест: `Inventory.UI.KeysAfterButtonClick` (флаг ставит `-run=ImportHudAssets`)
@@ -217,7 +217,13 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   курсор геймпада рисует `SInventoryGrid::SetCursorCell`. Тесты `Inventory.UI.DragDrop*` вызывают `MakeDragPayload` /
   `DropPayload` напрямую: настоящее перетаскивание мышью ниже уровня событий Slate не покрыто.
 
+### Количество в стопке
+Число больше 1 — в правом нижнем углу иконки (`SInventoryGridItem::GetCountText`), в панели предмета — после имени («Bone x13»,
+`UInventoryUISettings::StackNameFormat`). `UInventoryItem_Presenter` обновляет вид по событию состояния предмета.
+
 ## Тесты
+- `TypicalShooter.Inventory.UI.StackCount` ([InventoryStackCountTest.cpp](../../Source/TypicalShooter/Private/Tests/InventoryStackCountTest.cpp)):
+  число на клетке и в панели следует за стопкой, у одного предмета его нет.
 - `TypicalShooter.Input.Assets` (`InputAssetsTest.cpp`, I1) — правила ассетов: каждое действие, которое привязывает код,
   есть; контексты раскладывают только действия из папки игры; у каждого переназначаемого — уникальное имя, название,
   группа и клавиша клавиатуры / мыши; команды инвентаря доступны с геймпада.
@@ -274,4 +280,4 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 - [ ] Подсказки кнопок геймпада на экране.
 
 ---
-_Сверено с кодом: 2026-12-28_
+_Сверено с кодом: 2026-12-30_

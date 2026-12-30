@@ -161,6 +161,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Texts")
 	TMap<EGameInputAction, FText> KeyHintLabels;
 
+	/** Name of a stack in the item panel: {0} = item, {1} = count. */
+	UPROPERTY(Config, EditAnywhere, Category = "Texts")
+	FText StackNameFormat;
+
 	/** Stored charge of a weapon: {0} = rounds, {1} = magazine. */
 	UPROPERTY(Config, EditAnywhere, Category = "Texts")
 	FText RoundsFormat;

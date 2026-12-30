@@ -10,9 +10,13 @@
 #include "Styling/CoreStyle.h"
 #include "UI/InventoryUISettings.h"
 #include "UI/Slate/PowerGridOverlay.h"
+#include "UI/Style/HudStyle.h"
 #include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScaleBox.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Text/STextBlock.h"
 
 BEGIN_SLATE_FUNCTION_BUILD_OPTIMIZATION
 
@@ -32,11 +36,31 @@ void SInventoryGridItem::Construct(const FArguments& InArgs)
 		.WidthOverride(Side)
 		.HeightOverride(Side)
 		[
-			SNew(SScaleBox)
-			.Stretch(EStretch::ScaleToFit)
+			SNew(SOverlay)
+			+ SOverlay::Slot()
 			[
-				SAssignNew(IconBrushWidget, SImage)
-				.Image(&IconBrush)
+				SNew(SScaleBox)
+				.Stretch(EStretch::ScaleToFit)
+				[
+					SAssignNew(IconBrushWidget, SImage)
+					.Image(&IconBrush)
+				]
+			]
+			+ SOverlay::Slot()
+			.HAlign(HAlign_Right)
+			.VAlign(VAlign_Bottom)
+			[
+				SNew(SBorder)
+				.BorderImage(HudStyle::WhiteBrush())
+				.BorderBackgroundColor(HudStyle::Color(EHudColor::Panel))
+				.Padding_Lambda([this]() { return FMargin(FInventoryCellMetrics(HexSize).GetLineThickness()); })
+				.Visibility_Lambda([this]() { return GetCountText().IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+				[
+					SNew(STextBlock)
+					.Text(this, &SInventoryGridItem::GetCountText)
+					.Font_Lambda([this]() { return FInventoryCellMetrics(HexSize).GetLabelFont(); })
+					.ColorAndOpacity(HudStyle::Color(EHudColor::Text))
+				]
 			]
 		]
 	];
@@ -70,6 +94,12 @@ void SInventoryGridItem::SetDescription(const FText& InDescription)
 void SInventoryGridItem::SetCount(int32 InCount)
 {
 	Count = InCount;
+	Invalidate(EInvalidateWidgetReason::Layout);
+}
+
+FText SInventoryGridItem::GetCountText() const
+{
+	return Count > 1 ? FText::AsNumber(Count) : FText::GetEmpty();
 }
 
 void SInventoryGridItem::SetRarity(const TOptional<FItemRarityDisplay>& InRarity)

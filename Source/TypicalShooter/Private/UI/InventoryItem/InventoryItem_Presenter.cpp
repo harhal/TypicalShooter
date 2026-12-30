@@ -7,8 +7,10 @@
 
 void UInventoryItem_Presenter::SetModel(const TScriptInterface<IInventoryItem_Model>& InModel)
 {
+	UnbindItem();
 	UnbindPowerGrid();
 	Model = InModel;
+	BindItem();
 	BindPowerGrid();
 	UpdateView();
 }
@@ -21,8 +23,28 @@ void UInventoryItem_Presenter::SetView(const TSharedPtr<IInventoryItem_View>& In
 
 void UInventoryItem_Presenter::BeginDestroy()
 {
+	UnbindItem();
 	UnbindPowerGrid();
 	Super::BeginDestroy();
+}
+
+void UInventoryItem_Presenter::BindItem()
+{
+	if (UInventoryItem* Item = Cast<UInventoryItem>(Model.GetObject()))
+	{
+		BoundItem = Item;
+		ItemChangedHandle = Item->GetStateChangedDelegate().AddWeakLambda(this, [this]() { UpdateView(); });
+	}
+}
+
+void UInventoryItem_Presenter::UnbindItem()
+{
+	if (UInventoryItem* Item = BoundItem.Get())
+	{
+		Item->GetStateChangedDelegate().Remove(ItemChangedHandle);
+	}
+	BoundItem.Reset();
+	ItemChangedHandle.Reset();
 }
 
 void UInventoryItem_Presenter::BindPowerGrid()

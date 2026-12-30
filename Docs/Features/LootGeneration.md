@@ -122,7 +122,7 @@ UI редкости и подложки; тестовый лут в контей
 - [x] 12a. Новые виды мусора, бутылки, батарейка с ролью «Питание» (R18, R19, R21) — тест: `TypicalShooter.Shop.Junk`,
   `.JunkBatteryAndSoul`, `.PriceRoll`, `TypicalShooter.Loot.Table.Junk`, `TypicalShooter.ItemBuild.Content.*`
 - [x] 12b. Стопки: количество у предмета, складывание при подборе и переносе, оплата из стопки (R20) — тест: `TypicalShooter.Inventory.Stacks.*`, `TypicalShooter.Shop.PaidFromStack`
-- [ ] 12c. Количество в клетке сетки (R20); оплата из стопки сделана в 12b, цена с батарейкой и душой (R18) — в 12a — тест: `TypicalShooter.Inventory.UI.StackCount`
+- [x] 12c. Количество в клетке сетки (R20); оплата из стопки сделана в 12b, цена с батарейкой и душой (R18) — в 12a — тест: `TypicalShooter.Inventory.UI.StackCount`
 - [ ] 12d. Контейнер «Мусор» и его места на уровне (R18) — тест: `TypicalShooter.Loot.Container.Junk`, `TypicalShooter.LevelRooms.JunkContainers`
 - [ ] 13. Редкость и уровень контейнера в списке целей (R14) — тест: `TypicalShooter.Loot.Container.Label`
 - [ ] 14. Личное содержимое, бросок при первом открытии (R15, R16) — тест: `TypicalShooter.Loot.Container.Personal*`, PIE с клиентом

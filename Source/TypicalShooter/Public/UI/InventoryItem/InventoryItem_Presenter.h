@@ -8,11 +8,12 @@
 #include "InventoryItem_Presenter.generated.h"
 
 class IInventoryItem_View;
+class UInventoryItem;
 class UPowerGridComponent;
 
 /**
- * Pushes item model data into an item view. For inventory items it also follows the power grid of the item's
- * inventory and refreshes the view's power info on every grid change (power grid R16).
+ * Pushes item model data into an item view. For inventory items it also follows the item's state (count, charges) and
+ * the power grid of its inventory, and refreshes the view on every change (power grid R16).
  */
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API UInventoryItem_Presenter : public UObject
@@ -27,6 +28,9 @@ class TYPICALSHOOTER_API UInventoryItem_Presenter : public UObject
 	TWeakObjectPtr<UPowerGridComponent> PowerGrid;
 	FDelegateHandle PowerGridChangedHandle;
 
+	TWeakObjectPtr<UInventoryItem> BoundItem;
+	FDelegateHandle ItemChangedHandle;
+
 public:
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	void SetModel(const TScriptInterface<IInventoryItem_Model>& InModel);
@@ -39,4 +43,6 @@ public:
 private:
 	void BindPowerGrid();
 	void UnbindPowerGrid();
+	void BindItem();
+	void UnbindItem();
 };

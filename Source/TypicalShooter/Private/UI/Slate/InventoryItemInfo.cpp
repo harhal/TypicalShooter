@@ -2,6 +2,7 @@
 
 #include "UI/Slate/InventoryItemInfo.h"
 
+#include "UI/InventoryUISettings.h"
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
 
@@ -91,7 +92,13 @@ void SInventoryItemInfo::SetIcon(const FSlateBrush& InIconBrush)
 
 void SInventoryItemInfo::SetName(const FText& InName)
 {
-	NameText->SetText(InName);
+	Name = InName;
+	UpdateName();
+}
+
+void SInventoryItemInfo::UpdateName()
+{
+	NameText->SetText(Count > 1 ? FText::Format(UInventoryUISettings::Get().StackNameFormat, Name, FText::AsNumber(Count)) : Name);
 }
 
 void SInventoryItemInfo::SetDescription(const FText& InDescription)
@@ -102,6 +109,7 @@ void SInventoryItemInfo::SetDescription(const FText& InDescription)
 void SInventoryItemInfo::SetCount(const int32 InCount)
 {
 	Count = InCount;
+	UpdateName();
 }
 
 FText SInventoryItemInfo::GetDisplayedName() const

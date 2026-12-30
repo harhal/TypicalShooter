@@ -46,7 +46,14 @@ bool FHudStyleGridColorsTest::RunTest(const FString& Parameters)
 
 	// The item's name is in the info panel only (InventoryUI R-S3); the cell keeps the power / slot labels.
 	const TSharedRef<SInventoryGridItem> Item = SNew(SInventoryGridItem);
-	TestFalse(TEXT("Item has no name label"), SlateTreeTestUtils::FindFirst<STextBlock>(Item, TEXT("STextBlock")).IsValid());
+	Item->SetName(FText::FromString(TEXT("Medkit")));
+	Item->SetCount(5);
+	TArray<TSharedRef<SWidget>> Labels;
+	SlateTreeTestUtils::CollectOfType(Item, TEXT("STextBlock"), Labels);
+	if (TestEqual(TEXT("Item has no name label, only its count"), Labels.Num(), 1))
+	{
+		TestEqual(TEXT("The label is the count"), StaticCastSharedRef<STextBlock>(Labels[0])->GetText().ToString(), FString(TEXT("5")));
+	}
 	TestEqual(TEXT("Cell labels: style font"), FInventoryCellMetrics(50.f).GetLabelFont().FontObject.Get(), HudStyle::Font(EHudFont::Tiny).FontObject.Get());
 	return true;
 }

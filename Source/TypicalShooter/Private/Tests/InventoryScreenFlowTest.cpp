@@ -19,10 +19,13 @@
 #include "InputKeyEventArgs.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "InventoryStacks.h"
 #include "ItemBuild/InventorySlotLayout.h"
+#include "Items/GameItemSettings.h"
 #include "ItemsContainer.h"
 #include "Misc/App.h"
 #include "Misc/Paths.h"
+#include "Shop/JunkItems.h"
 #include "Slate/WidgetRenderer.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
@@ -208,6 +211,14 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 		{
 			State->GetInventory()->OpenArea(Area);
 		}
+		// Stacks for the pictures: a full one, one more unit, another kind.
+		const int32 Limit = GameItems::MakeJunk(EJunkKind::Bone).GetFragmentOfType<FStack_ItemFragment>()->MaxCount;
+		for (int32 Index = 0; Index <= Limit; ++Index)
+		{
+			InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(EJunkKind::Bone));
+		}
+		InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(EJunkKind::Blood));
+		InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(EJunkKind::Blood));
 	});
 	Look(TEXT("Full"), false, true);
 	Step([this, State]()
