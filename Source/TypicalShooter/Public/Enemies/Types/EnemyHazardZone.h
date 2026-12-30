@@ -61,6 +61,10 @@ public:
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
 #endif
 
+protected:
+	/** The caster's fire is for the player: enemies (its allies) walk through it unhurt. */
+	virtual bool CanBurn(const AActor& Actor) const;
+
 private:
 	double GetServerTime() const;
 	void Burn() const;

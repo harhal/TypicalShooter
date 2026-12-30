@@ -82,6 +82,10 @@ C++ хранит состояние и правила, поведение пиш
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
 
+## НеоПлазма — `NeoPlasma/`
+- `ANeoPlasmaCore::Drop(World, Class, Place, Velocity, DamageScale)` — сервер: ядро выпадает на пол; дальше живёт само.
+- `FNeoPlasmaBlast::Explode(Holder, Center, DamageScale, Source)` — сервер: общий взрыв и лужа; `Holder` не ранит. Числа — в `BP_NeoPlasmaCore`.
+
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.
   `GetStoryEvents()` — что уже случилось.
