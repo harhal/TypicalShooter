@@ -111,7 +111,7 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, Category = "Item")
 	void OnBuildChanged();
 
-	/** Server: something happened to a shot of the item. It comes only while the item works: a shot that flies on after its weapon
+	/** Server: something happened to a shot of the item or to its slot. It comes only while the item works: a shot that flies on after its weapon
 	 *  has left the slot tells nothing (R49). */
 	UFUNCTION(BlueprintNativeEvent, Category = "Item")
 	void OnTrigger(const FItemTrigger& Trigger);
@@ -133,6 +133,7 @@ private:
 	/** The ability that gave this one as a linked weapon's. */
 	UItemAbility* FindHost(const FGameplayAbilityActorInfo& ActorInfo, const FGameplayAbilitySpecHandle& Handle) const;
 	void SyncLinked();
+	void HandleOverheat(int32 Slot, float LostHeat);
 	/** Its use at one of the item's own ports. */
 	const FItemBuildUse* FindUpgrade(const UInventoryItem* Upgrade) const;
 	void HandleBuildsChanged(UItemBuildComponent* ChangedBuilds);
@@ -145,6 +146,7 @@ private:
 	TWeakObjectPtr<UItemAbility> Host;
 	bool bLinked = false;
 	FLinkedAbilities Linked;
+	FDelegateHandle OverheatHandle;
 	FDelegateHandle BuildsChangedHandle;
 	FDelegateHandle StateChangedHandle;
 };

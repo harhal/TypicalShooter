@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "ItemBuild/ItemBuildComponent.h"
+#include "ItemBuild/ItemBuildSettings.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "Net/UnrealNetwork.h"
 
@@ -98,6 +99,29 @@ void USlotHeatComponent::SetActiveCooling(const int32 Slot, const float Rate)
 	UpdateCooling(Previous, Now);
 	UpdateCooling(Slot, Now);
 	ChangedDelegate.Broadcast();
+}
+
+bool USlotHeatComponent::CanOverheat(const int32 Slot) const
+{
+	const FSlotOverheat& Rules = GetDefault<UItemBuildSettings>()->Overheat;
+	const float Limit = GetLimit(Slot);
+	const float Share = Limit > 0.f ? GetHeat(Slot) / Limit : 0.f;
+	return IsJammed(Slot) && !Heats[Slot].IsOverheated(GetServerTime()) && Share <= Rules.From && Share >= Rules.To;
+}
+
+bool USlotHeatComponent::TryOverheat(const int32 Slot)
+{
+	const AActor* Owner = GetOwner();
+	if (!Owner || !Owner->HasAuthority() || !CanOverheat(Slot))
+	{
+		return false;
+	}
+	const float Before = GetHeat(Slot);
+	Heats[Slot].Overheat(GetServerTime(), GetLimit(Slot) * GetDefault<UItemBuildSettings>()->Overheat.Loss);
+	const float Lost = Before - GetHeat(Slot);
+	ChangedDelegate.Broadcast();
+	OverheatDelegate.Broadcast(Slot, Lost);
+	return true;
 }
 
 TOptional<float> USlotHeatComponent::GetTimeToCold(const int32 Slot) const

@@ -24,8 +24,16 @@ void FSlotHeat::Add(const double Now, const float Amount, const float Limit)
 	}
 }
 
+void FSlotHeat::Overheat(const double Now, const float Amount)
+{
+	Rebase(Now);
+	Heat = FMath::Max(Heat - Amount, 0.f);
+	bOverheated = true;
+}
+
 void FSlotHeat::Rebase(const double Now)
 {
+	bOverheated = IsOverheated(Now);
 	bJammed = IsJammed(Now);
 	Heat = GetHeat(Now);
 	Time = Now;

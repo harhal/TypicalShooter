@@ -1,10 +1,11 @@
 // The first item with a weapon link in Play In Editor (ItemUpgrades R41, R44): the splitter's hit fires the gauss connected to it to
-// the sides, the splitter takes their heat; without the gauss it only hits.
+// the sides, the splitter takes their heat; without the gauss it only hits. An overheat (R20a) fires the gauss around the player.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "EngineUtils.h"
 #include "ItemBuild/ItemBuildFragment.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "ItemBuild/SlotHeatComponent.h"
@@ -58,6 +59,37 @@ bool FWeaponsSplitterFlowTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("Alone it still hits"), State->Target->GetTotalDamageTaken() > State->SavedBehind);
 		TestEqual(TEXT("... and nothing goes to the sides"), State->Beside->GetTotalDamageTaken(), State->SavedBeside);
 	}, 0.6f);
+
+	Step(State, [State, Face]()
+	{
+		State->Put(TEXT("Gauss"), HexFaces::GetNeighbor(State->Slot, Face));
+		const APawn* Pawn = State->Controller->GetPawn();
+		const int32 Slot = Pawn->FindComponentByClass<UActiveWeaponComponent>()->GetActiveSlot();
+		USlotHeatComponent* Heat = Pawn->FindComponentByClass<USlotHeatComponent>();
+		Heat->AddHeat(Slot, Heat->GetRoom(Slot));
+	}, 0.1f);
+	const TSharedRef<double> Since = MakeShared<double>(0.0);
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Since]()
+	{
+		if (!State->IsReady())
+		{
+			return true;
+		}
+		*Since = *Since == 0.0 ? FPlatformTime::Seconds() : *Since;
+		const APawn* Pawn = State->Controller->GetPawn();
+		USlotHeatComponent* Heat = Pawn->FindComponentByClass<USlotHeatComponent>();
+		if (!Heat->TryOverheat(Pawn->FindComponentByClass<UActiveWeaponComponent>()->GetActiveSlot()))
+		{
+			return !TestTrue(TEXT("The window of the overheat comes"), FPlatformTime::Seconds() - *Since < 15.0);
+		}
+		int32 Shots = 0;
+		for (TActorIterator<AShotProjectile> It(State->World.Get()); It; ++It)
+		{
+			Shots += It->GetOwner() == Pawn ? 1 : 0;
+		}
+		TestTrue(TEXT("An overheat fires the gauss around the player"), Shots > 1);
+		return true;
+	}));
 	Finish();
 	return true;
 }

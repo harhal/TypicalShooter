@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "ItemBuild/ItemBuildSettings.h"
 #include "Weapons/ActiveWeaponComponent.h"
 
 namespace ShieldCoolingTest
@@ -41,6 +42,16 @@ namespace ShieldCoolingTest
 
 		void Hold(const int32 Button) const { Asc->AbilityLocalInputPressed(Button); }
 		void Release(const int32 Button) const { Asc->AbilityLocalInputReleased(Button); }
+		/** Pressed at the limit and held into the window, let go there: 50 per second. */
+		void HoldIntoWindow(const int32 Button) const
+		{
+			const FSlotOverheat& Rules = GetDefault<UItemBuildSettings>()->Overheat;
+			Hold(Button);
+			Tick((1.f - (Rules.From + Rules.To) / 2.f) * 2.f);
+			Release(Button);
+		}
+
+		UTestItemAttackAbility* GetAttack() const { return Cast<UTestItemAttackAbility>(Asc->FindAbilitySpecFromHandle(Attack)->GetPrimaryInstance()); }
 		bool IsActive(const FGameplayAbilitySpecHandle& Handle) const { return Asc->FindAbilitySpecFromHandle(Handle)->IsActive(); }
 
 		void Tick(const float Seconds) const
@@ -99,6 +110,40 @@ bool FShieldCoolingOneSlotTest::RunTest(const FString& Parameters)
 	F.Tick(0.1f);
 	TestFalse(TEXT("The shield taken out ends it"), F.IsActive(F.ShieldCooling));
 	TestEqual(TEXT("... nothing is cooled"), F.Heat->GetActivelyCooledSlot(), static_cast<int32>(INDEX_NONE));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShieldCoolingOverheatTest, "TypicalShooter.Shield.Cooling.PressInTheWindowOverheats", ItemBuildFixture::Flags)
+bool FShieldCoolingOverheatTest::RunTest(const FString& Parameters)
+{
+	using namespace ShieldCoolingTest;
+	const FCoolingFixture F;
+	const float Loss = GetDefault<UItemBuildSettings>()->Overheat.Loss * 100.f;
+	F.Heat->AddHeat(F.WeaponSlot, 100.f);
+	F.HoldIntoWindow(F.WeaponButton);
+	const float WeaponHeat = F.Heat->GetHeat(F.WeaponSlot);
+	TestTrue(TEXT("Held since before the window: no overheat"), F.Heat->CanOverheat(F.WeaponSlot) && F.GetAttack()->Triggers.IsEmpty());
+	F.Hold(F.WeaponButton);
+	TestEqual(TEXT("Pressed in it, the heat of the weapon drops"), F.Heat->GetHeat(F.WeaponSlot), FMath::Max(WeaponHeat - Loss, 0.f), 0.1f);
+	const TArray<FItemTrigger>& Triggers = F.GetAttack()->Triggers;
+	if (TestEqual(TEXT("... its item is told"), Triggers.Num(), 1))
+	{
+		TestEqual(TEXT("... of an overheat"), Triggers[0].Kind, ItemTriggerTags::Item_Trigger_Overheat.GetTag());
+		TestEqual(TEXT("... at the owner"), Triggers[0].Location, F.Actor->GetActorLocation());
+		TestEqual(TEXT("... with the heat lost"), Triggers[0].Amount, FMath::Min(Loss, WeaponHeat), 0.1f);
+	}
+	TestTrue(TEXT("... the button cools on"), F.IsActive(F.WeaponCooling));
+	F.Release(F.WeaponButton);
+
+	F.Hit(100.f);
+	F.HoldIntoWindow(F.ShieldButton);
+	const float ShieldHeat = F.Heat->GetHeat(F.ShieldSlot);
+	if (TestTrue(TEXT("The shield is in the window"), F.Heat->CanOverheat(F.ShieldSlot)))
+	{
+		F.Hold(F.ShieldButton);
+		TestEqual(TEXT("Its button does the same to it"), F.Heat->GetHeat(F.ShieldSlot), FMath::Max(ShieldHeat - Loss, 0.f), 0.1f);
+		TestEqual(TEXT("... the weapon hears nothing"), F.GetAttack()->Triggers.Num(), 1);
+	}
 	return true;
 }
 

@@ -1,6 +1,7 @@
 #include "ItemAbilities/ItemAbility.h"
 
 #include "AbilitySystemComponent.h"
+#include "GameFramework/Pawn.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "ItemAbilities/ItemTrigger.h"
@@ -44,6 +45,10 @@ void UItemAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, con
 	{
 		StateChangedHandle = ItemPtr->GetStateChangedDelegate().AddUObject(this, &ThisClass::HandleItemStateChanged);
 	}
+	if (USlotHeatComponent* Heat = ItemAbilityLocal::FindHeat(Avatar))
+	{
+		OverheatHandle = Heat->GetOverheatDelegate().AddUObject(this, &ThisClass::HandleOverheat);
+	}
 	SyncLinked();
 }
 
@@ -56,6 +61,10 @@ void UItemAbility::OnRemoveAbility(const FGameplayAbilityActorInfo* ActorInfo, c
 	if (UInventoryItem* ItemPtr = Item.Get())
 	{
 		ItemPtr->GetStateChangedDelegate().Remove(StateChangedHandle);
+	}
+	if (USlotHeatComponent* Heat = ItemAbilityLocal::FindHeat(ActorInfo->AvatarActor.Get()))
+	{
+		Heat->GetOverheatDelegate().Remove(OverheatHandle);
 	}
 	if (IsOnServer())
 	{
@@ -305,6 +314,22 @@ void UItemAbility::HandleBuildsChanged(UItemBuildComponent* ChangedBuilds)
 	{
 		OnBuildChanged();
 	}
+}
+
+void UItemAbility::HandleOverheat(const int32 Slot, const float LostHeat)
+{
+	const AActor* Avatar = GetAvatarActorFromActorInfo();
+	if (!Avatar || bLinked || Slot != GetItemSlot())
+	{
+		return; // the item in the slot decides, not the weapons linked to it
+	}
+	const APawn* Pawn = Cast<APawn>(Avatar);
+	FItemTrigger Trigger;
+	Trigger.Kind = ItemTriggerTags::Item_Trigger_Overheat;
+	Trigger.Location = Avatar->GetActorLocation();
+	Trigger.Direction = Pawn ? Pawn->GetBaseAimRotation().Vector() : Avatar->GetActorForwardVector();
+	Trigger.Amount = LostHeat;
+	OnTrigger(Trigger);
 }
 
 void UItemAbility::HandleItemStateChanged()

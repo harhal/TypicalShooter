@@ -15,6 +15,11 @@ struct TYPICALSHOOTER_API FSlotHeat
 	/** Reached the limit and has not cooled down to 0 since. */
 	bool IsJammed(double Now) const { return bJammed && GetHeat(Now) > 0.f; }
 
+	/** Has had its overheat since it jammed (R20a). */
+	bool IsOverheated(double Now) const { return bOverheated && IsJammed(Now); }
+	/** Loses Amount at once and counts as overheated. */
+	void Overheat(double Now, float Amount);
+
 	/** Heat lost per second from Now on. */
 	void SetCooling(double Now, float InCooling);
 	/** Jams at Limit; the heat never goes above it. Amount = 0 only applies the limit. */
@@ -39,4 +44,7 @@ private:
 
 	UPROPERTY()
 	bool bJammed = false;
+
+	UPROPERTY()
+	bool bOverheated = false;
 };

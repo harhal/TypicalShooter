@@ -30,6 +30,7 @@ void USlotCoolingAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 	const AActor& Avatar = *ActorInfo->AvatarActor;
 	Heat = Avatar.FindComponentByClass<USlotHeatComponent>();
 	Slot = FindSlot(Avatar);
+	Heat->TryOverheat(Slot); // a fresh press: a button held since before the window does not count
 	// Another slot being cooled gives way: its ability hears of the change and ends before this one plays the cooling.
 	Heat->SetActiveCooling(Slot, ActiveCooling);
 	HeatChangedHandle = Heat->GetChangedDelegate().AddUObject(this, &ThisClass::HandleHeatChanged);

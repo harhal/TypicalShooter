@@ -11,6 +11,7 @@
 class UItemBuildComponent;
 
 DECLARE_MULTICAST_DELEGATE(FSlotHeatChangedDelegate);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FSlotOverheatDelegate, int32 /*Slot*/, float /*LostHeat*/);
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class TYPICALSHOOTER_API USlotHeatComponent : public UActorComponent
@@ -29,6 +30,13 @@ public:
 	/** Server: Slot loses Rate per second on top of its item's cooling, instead of the slot cooled so before (R20). */
 	void SetActiveCooling(int32 Slot, float Rate);
 	void StopActiveCooling() { SetActiveCooling(INDEX_NONE, 0.f); }
+	/** Server: the cooling button of Slot was pressed. In the window the heat drops, once a jam; true if it did (R20a). */
+	bool TryOverheat(int32 Slot);
+	/** The heat of a jammed Slot is in the window and it has not overheated yet. */
+	bool CanOverheat(int32 Slot) const;
+	/** Server. */
+	FSlotOverheatDelegate& GetOverheatDelegate() { return OverheatDelegate; }
+
 	/** INDEX_NONE while none is. */
 	int32 GetActivelyCooledSlot() const { return ActivelyCooledSlot; }
 	/** Seconds till the heat of Slot is 0 if nothing changes; unset if it does not cool. */
@@ -65,6 +73,7 @@ private:
 	TWeakObjectPtr<UItemBuildComponent> Builds;
 	FDelegateHandle BuildsChangedHandle;
 	FSlotHeatChangedDelegate ChangedDelegate;
+	FSlotOverheatDelegate OverheatDelegate;
 
 	/** Parallel to the slots of the inventory's layout. */
 	UPROPERTY(ReplicatedUsing = OnRep_Heats)

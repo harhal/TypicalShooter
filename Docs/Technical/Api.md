@@ -41,6 +41,7 @@
 - `ItemBuild/SlotHeatComponent.h` — нагрев по слотам: `AddHeat(Slot, Amount)` на сервере, `GetHeat` / `IsJammed` на любой машине.
   `SetActiveCooling(Slot, Rate)` / `StopActiveCooling()` — сервер, охлаждается один слот.
   `GetRoom(Slot)` — сколько нагрева слот ещё примет до клина или перегрева.
+  `TryOverheat(Slot)` — оверхит заклинившего слота в окне (сервер), `CanOverheat(Slot)` — открыто ли окно.
   `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
 - `Shield/ItemShieldAbility.h` — щит предмета, пассивная абилка: `FindOn(ASC)`, `Absorb(урон)` на сервере возвращает то, что прошло. Урон мимо
   `IncomingDamage::Mitigate` его не касается.
@@ -67,7 +68,7 @@
 - **Абилка предмета** — наследник `UItemAbility` (`ItemAbilities/ItemAbility.h`), выдавать с предметом в `SourceObject`.
   - Чтение: `GetItemProperty`, `HasItemTrait`, `GetUpgrades(Role)`, `GetUpgradeProperty`, `GetItemState`; инвентарь —
     `GetItemInSlot`, `GetNeighbors`, `FindItems(роль или особенность)`.
-  - Событие `OnTrigger(FItemTrigger)` — что случилось со снарядом предмета: вид `Item.Trigger.*`, точка, нормаль, направление, цель, величина.
+  - Событие `OnTrigger(FItemTrigger)` — что случилось со снарядом или слотом предмета: вид `Item.Trigger.*`, точка, нормаль, направление, цель, величина.
     Только на сервере и пока предмет работает.
   - `FireLinked(оружие, точка, направления, кого не задевать)` — выстрел оружием у выхода «оружие», на сервере. Отвечает, сколько снарядов
     вылетело; 0 — не подключено, не хватает питания или исчерпан бюджет. Ничего не греет: нагрев добавляет вызвавший (`AddHeat`).

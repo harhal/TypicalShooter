@@ -43,6 +43,25 @@ struct TYPICALSHOOTER_API FItemPropertyInfo
 	float Round(float Value) const;
 };
 
+/** The overheat (ItemUpgrades R20a): a jammed slot cools down, and a press of its cooling button in the window drops the heat. */
+USTRUCT()
+struct TYPICALSHOOTER_API FSlotOverheat
+{
+	GENERATED_BODY()
+
+	/** The window opens when the heat falls to this share of the limit... */
+	UPROPERTY(Config, EditAnywhere, Category = "Overheat", meta = (ClampMin = 0, ClampMax = 1))
+	float From = 0.f;
+
+	/** ... and closes at this one. */
+	UPROPERTY(Config, EditAnywhere, Category = "Overheat", meta = (ClampMin = 0, ClampMax = 1))
+	float To = 0.f;
+
+	/** Share of the limit the heat drops by. */
+	UPROPERTY(Config, EditAnywhere, Category = "Overheat", meta = (ClampMin = 0, ClampMax = 1))
+	float Loss = 0.f;
+};
+
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Item Build"))
 class TYPICALSHOOTER_API UItemBuildSettings : public UDeveloperSettings
 {
@@ -61,6 +80,9 @@ public:
 	/** Slots and areas of the character's inventory (R1). */
 	UPROPERTY(Config, EditAnywhere, Category = "Slots")
 	TSoftObjectPtr<UInventorySlotLayout> SlotLayout;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Slots")
+	FSlotOverheat Overheat;
 
 	/** Null for a tag nobody described. */
 	const FItemPropertyInfo* FindProperty(const FGameplayTag& Property) const;
