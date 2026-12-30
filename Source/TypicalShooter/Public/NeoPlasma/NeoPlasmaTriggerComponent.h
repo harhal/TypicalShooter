@@ -1,4 +1,4 @@
-// What makes a loose NeoPlasma core go off (NeoPlasma R4): any damage that reaches it, from a shot or from a blast.
+// What sets NeoPlasma off (NeoPlasma R4, R4b): damage that reaches a loose core or a container, from a shot or from a blast.
 
 #pragma once
 
@@ -7,7 +7,7 @@
 #include "Shooting/ShotDamageReceiver.h"
 #include "NeoPlasmaTriggerComponent.generated.h"
 
-DECLARE_DELEGATE_TwoParams(FNeoPlasmaTriggered, AActor* /*Source*/, bool /*bByBlast*/);
+DECLARE_DELEGATE_ThreeParams(FNeoPlasmaTriggered, AActor* /*Source*/, float /*Damage*/, bool /*bByBlast*/);
 
 UCLASS()
 class TYPICALSHOOTER_API UNeoPlasmaTriggerComponent : public UActorComponent, public IShotDamageReceiver

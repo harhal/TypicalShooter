@@ -67,7 +67,7 @@ void ANeoPlasmaCore::ApplyCarried()
 	}
 }
 
-void ANeoPlasmaCore::HandleHit(AActor* Source, const bool bByBlast)
+void ANeoPlasmaCore::HandleHit(AActor* Source, const float Damage, const bool bByBlast)
 {
 	if (bCarried)
 	{

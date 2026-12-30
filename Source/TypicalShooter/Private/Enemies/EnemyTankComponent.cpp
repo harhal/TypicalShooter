@@ -18,15 +18,16 @@ UEnemyTankComponent::UEnemyTankComponent()
 void UEnemyTankComponent::InitializeComponent()
 {
 	Super::InitializeComponent();
-	// On a client it stays 0 until told: an emptied tank is not sent to who joins later.
-	CoresLeft = GetOwner()->HasAuthority() ? Cores : 0;
+	if (GetOwner()->HasAuthority())
+	{
+		Battery.Fill();
+	}
 }
 
 void UEnemyTankComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(UEnemyTankComponent, bExploded);
-	DOREPLIFETIME(UEnemyTankComponent, CoresLeft);
+	DOREPLIFETIME(UEnemyTankComponent, Battery);
 }
 
 float UEnemyTankComponent::GetHealthLeft() const
@@ -43,7 +44,7 @@ void UEnemyTankComponent::BeginPlay()
 	{
 		Receiver->GetDamageReceivedDelegate().AddUObject(this, &UEnemyTankComponent::HandleDamage);
 	}
-	if (bExploded)
+	if (HasExploded())
 	{
 		ShowExploded(true);
 	}
@@ -53,7 +54,7 @@ void UEnemyTankComponent::HandleDamage(const FShotDamage& Damage, const FHitResu
 {
 	const AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(GetOwner());
 	// A blast hits no component: the cores are shielded from it.
-	if (bExploded || CoresLeft <= 0 || Hit.GetComponent() != this || !Enemy || Enemy->IsInvulnerable())
+	if (!Battery.HasCores() || Hit.GetComponent() != this || !Enemy || Enemy->IsInvulnerable())
 	{
 		return;
 	}
@@ -73,22 +74,21 @@ float UEnemyTankComponent::GetDamageScale() const
 
 void UEnemyTankComponent::Explode()
 {
-	bExploded = true;
-	CoresLeft = 0;
+	Battery.Spend();
 	ApplyCores();
 	ShowExploded(false);
 	AEnemyCharacter* Enemy = CastChecked<AEnemyCharacter>(GetOwner());
-	Blast.Explode(*Enemy, GetComponentLocation(), GetDamageScale(), Enemy);
+	Battery.Blast.Explode(*Enemy, GetComponentLocation(), GetDamageScale(), Enemy);
 	Enemy->GetHealth()->Lose(OwnerLossShare * Enemy->GetHealth()->GetMaxHealth());
 }
 
-UEnemyTankComponent* UEnemyTankComponent::FindToTakeFrom(const AEnemyCharacter& Enemy, const FVector& Taker)
+UEnemyTankComponent* UEnemyTankComponent::FindForUser(const AEnemyCharacter& Enemy, const AActor& User)
 {
 	UEnemyTankComponent* Nearest = nullptr;
+	const auto DistanceTo = [&User](const UEnemyTankComponent* Tank) { return FVector::DistSquared(Tank->GetComponentLocation(), User.GetActorLocation()); };
 	for (UEnemyTankComponent* Tank : TInlineComponentArray<UEnemyTankComponent*>(&Enemy))
 	{
-		const bool bGives = Enemy.IsDead() && Tank->CoresLeft > 0;
-		if (bGives && (!Nearest || FVector::DistSquared(Tank->GetComponentLocation(), Taker) < FVector::DistSquared(Nearest->GetComponentLocation(), Taker)))
+		if (Enemy.IsDead() && !Tank->HasExploded() && (!Nearest || DistanceTo(Tank) < DistanceTo(Nearest)))
 		{
 			Nearest = Tank;
 		}
@@ -98,23 +98,37 @@ UEnemyTankComponent* UEnemyTankComponent::FindToTakeFrom(const AEnemyCharacter& 
 
 ANeoPlasmaCore* UEnemyTankComponent::TakeCore()
 {
-	if (CoresLeft <= 0 || !GetOwner()->HasAuthority())
+	ANeoPlasmaCore* Core = GetOwner()->HasAuthority() ? Battery.TakeOut(*GetWorld(), GetComponentLocation(), GetDamageScale()) : nullptr;
+	if (Core)
 	{
-		return nullptr;
+		Changed();
 	}
-	--CoresLeft;
+	return Core;
+}
+
+void UEnemyTankComponent::PutCore(AActor& Core)
+{
+	if (GetOwner()->HasAuthority() && Battery.Accepts(Core))
+	{
+		Battery.PutIn(Core);
+		Changed();
+	}
+}
+
+void UEnemyTankComponent::Changed()
+{
 	ApplyCores();
 	GetOwner()->ForceNetUpdate();
-	return ANeoPlasmaCore::Drop(*GetWorld(), CoreClass, FTransform(GetComponentLocation()), FVector::ZeroVector, GetDamageScale());
 }
 
 void UEnemyTankComponent::HandleOwnerDied()
 {
-	if (CoresLeft <= 0)
+	if (HasExploded())
 	{
 		Super::HandleOwnerDied();
 		return;
 	}
+	ApplyCollision();
 	if (!Reach)
 	{
 		Reach = NewObject<USphereComponent>(this);
@@ -127,31 +141,35 @@ void UEnemyTankComponent::HandleOwnerDied()
 	}
 }
 
+void UEnemyTankComponent::ApplyCollision()
+{
+	const ECollisionEnabled::Type Whole = CastChecked<UPrimitiveComponent>(GetArchetype())->GetCollisionEnabled();
+	SetCollisionEnabled(Battery.HasCores() ? Whole : ECollisionEnabled::NoCollision);
+}
+
 void UEnemyTankComponent::ApplyCores()
 {
-	if (CoresLeft <= 0)
-	{
-		SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		if (Reach)
-		{
-			Reach->DestroyComponent();
-			Reach = nullptr;
-		}
-	}
-	OnCoresChanged.Broadcast(CoresLeft);
+	ApplyCollision();
+	OnCoresChanged.Broadcast(GetCoresLeft());
 }
 
 void UEnemyTankComponent::ShowExploded(const bool bInstant)
 {
 	SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (Reach)
+	{
+		Reach->DestroyComponent();
+		Reach = nullptr;
+	}
 	SetVisibility(false, true);
 	OnExploded.Broadcast(bInstant);
 }
 
-void UEnemyTankComponent::OnRep_Exploded()
+void UEnemyTankComponent::OnRep_Battery()
 {
+	ApplyCores();
 	// Before BeginPlay: that shows it.
-	if (HasBegunPlay())
+	if (HasExploded() && HasBegunPlay())
 	{
 		ShowExploded(false);
 	}
@@ -164,13 +182,10 @@ EDataValidationResult UEnemyTankComponent::IsDataValid(FDataValidationContext& C
 	{
 		Context.AddError(INVTEXT("The tank has no health or its explosion takes none: Health Share, Owner Loss Share."));
 	}
-	if (!Blast.IsComplete())
+	Battery.Validate(Context);
+	if (Battery.Cores <= 0 || TakeRadius <= 0.f)
 	{
-		Context.AddError(INVTEXT("The tank explodes without a blast or a pool: Blast."));
-	}
-	if (!CoreClass || Cores <= 0 || TakeRadius <= 0.f)
-	{
-		Context.AddError(INVTEXT("The tank is empty or nobody reaches what is in it: Core Class, Cores, Take Radius."));
+		Context.AddError(INVTEXT("The tank is empty or nobody reaches what is in it: Battery -> Cores, Take Radius."));
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
 }

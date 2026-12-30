@@ -104,16 +104,36 @@ void AEnemyCentaur::PlaceBucket() const
 	Bucket->SetRelativeLocation(Guard + Offset);
 }
 
+bool AEnemyCentaur::Offers(const AActor& Taker) const
+{
+	const UEnemyTankComponent* Tank = UEnemyTankComponent::FindForUser(*this, Taker);
+	return Tank && Tank->Battery.HasCores();
+}
+
+bool AEnemyCentaur::Accepts(const AActor& Thing, const AActor& Carrier) const
+{
+	const UEnemyTankComponent* Tank = UEnemyTankComponent::FindForUser(*this, Carrier);
+	return Tank && Tank->Battery.Accepts(Thing);
+}
+
 AActor* AEnemyCentaur::TakeOut(const AActor& Taker)
 {
-	UEnemyTankComponent* Tank = UEnemyTankComponent::FindToTakeFrom(*this, Taker.GetActorLocation());
+	UEnemyTankComponent* Tank = UEnemyTankComponent::FindForUser(*this, Taker);
 	return Tank ? Tank->TakeCore() : nullptr;
+}
+
+void AEnemyCentaur::PutIn(AActor& Thing, const AActor& Carrier)
+{
+	if (UEnemyTankComponent* Tank = UEnemyTankComponent::FindForUser(*this, Carrier))
+	{
+		Tank->PutCore(Thing);
+	}
 }
 
 FText AEnemyCentaur::GetInteractionName_Implementation() const
 {
-	const UEnemyTankComponent* Tank = UEnemyTankComponent::FindToTakeFrom(*this, GetActorLocation());
-	return Tank && Tank->CoreClass ? Tank->CoreClass.GetDefaultObject()->DisplayName : FText::GetEmpty();
+	const UEnemyTankComponent* Tank = FindComponentByClass<UEnemyTankComponent>();
+	return Tank ? Tank->Battery.GetCoreName() : FText::GetEmpty();
 }
 
 #if WITH_EDITOR

@@ -65,16 +65,14 @@ namespace EnemiesCentaurTankCoresTest
 		bool IsOffered(const ACharacter& Player) const
 		{
 			F.Tick(0.2f);
-			TArray<AActor*> InReach;
-			Player.FindComponentByClass<UInteractionComponent>()->GetOverlapActors(InReach);
-			return InReach.Contains(Boss);
+			return Player.FindComponentByClass<UInteractionComponent>()->GetCandidates().Contains(Boss);
 		}
 	};
 
 	/** Player's hands take a core out of Boss, then it is gone. */
 	bool TakeOne(const FTankScene& Scene, const ACharacter& Player)
 	{
-		UHandsComponent::TakeInto(&Player, Scene.Boss);
+		UHandsComponent::UseOn(&Player, Scene.Boss);
 		ANeoPlasmaCore* Core = Cast<ANeoPlasmaCore>(UHandsComponent::Find(&Player)->GetCarried());
 		if (Core)
 		{
@@ -148,24 +146,26 @@ bool FEnemiesCentaurTankGiveTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("... under a name"), IPlayerInteractive::Execute_GetInteractionName(Scene.Boss).IsEmpty());
 
 	UHandsComponent* Hands = UHandsComponent::Find(Player);
-	UHandsComponent::TakeInto(Player, Scene.Boss);
+	UHandsComponent::UseOn(Player, Scene.Boss);
 	const TWeakObjectPtr<AActor> First = Hands->GetCarried();
 	if (!TestTrue(TEXT("A core straight into the hands"), First.IsValid() && First->IsA<ANeoPlasmaCore>()))
 	{
 		return false;
 	}
 	TestTrue(TEXT("Out of the nearest tank"), Scene.Left->GetCoresLeft() == 1 && Scene.Right->GetCoresLeft() == 2);
-	UHandsComponent::TakeInto(Player, Scene.Boss);
-	TestTrue(TEXT("Full hands take no other"), Hands->GetCarried() == First.Get() && Scene.Left->GetCoresLeft() == 1);
-	Hands->PutDown();
-	Scene.F.Tick(0.2f);
-	First->Destroy();
+	TestTrue(TEXT("Full hands may put it back"), Scene.IsOffered(*Player));
+	UHandsComponent::UseOn(Player, Scene.Boss);
+	TestTrue(TEXT("... and do"), !Hands->IsFull() && !First.IsValid() && Scene.Left->GetCoresLeft() == 2);
 
-	TestTrue(TEXT("The second"), TakeOne(Scene, *Player));
+	TestTrue(TEXT("Both, one by one"), TakeOne(Scene, *Player) && TakeOne(Scene, *Player));
 	TestEqual(TEXT("The tank is empty"), Scene.Left->GetCoresLeft(), 0);
 	Scene.Empty(*Scene.Left);
 	TestFalse(TEXT("An empty one does not go off"), Scene.Left->HasExploded());
 	TestFalse(TEXT("... and offers nothing"), Scene.IsOffered(*Player));
+	Hands->Take(NeoPlasmaTest::Drop(Scene.F, Player->GetActorLocation()));
+	TestTrue(TEXT("It takes a core from elsewhere"), Scene.IsOffered(*Player));
+	UHandsComponent::UseOn(Player, Scene.Boss);
+	TestEqual(TEXT("... and holds it"), Scene.Left->GetCoresLeft(), 1);
 
 	Scene.F.Tick(20.f);
 	const ACharacter* Other = Scene.SpawnPlayerBeside(*Scene.Right);

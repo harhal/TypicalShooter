@@ -63,7 +63,7 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	void HandleHit(AActor* Source, bool bByBlast);
+	void HandleHit(AActor* Source, float Damage, bool bByBlast);
 
 	/** Every machine: a body of its own only while nobody carries it. */
 	UFUNCTION()

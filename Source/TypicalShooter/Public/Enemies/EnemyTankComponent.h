@@ -7,7 +7,7 @@
 
 #include "CoreMinimal.h"
 #include "Enemies/EnemyBodyPartComponent.h"
-#include "NeoPlasma/NeoPlasmaBlast.h"
+#include "NeoPlasma/NeoPlasmaBattery.h"
 #include "EnemyTankComponent.generated.h"
 
 class AEnemyCharacter;
@@ -35,18 +35,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tank", meta = (ClampMin = "0", ClampMax = "1"))
 	float OwnerLossShare = 0.f;
 
-	/** Everything in it goes off at once, however many cores are left (NeoPlasma R4b). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tank|NeoPlasma")
-	FNeoPlasmaBlast Blast;
+	/** What is inside (NeoPlasma R4b). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, ReplicatedUsing = OnRep_Battery, Category = "Tank|NeoPlasma")
+	FNeoPlasmaBattery Battery;
 
-	/** What is inside, and how many. */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tank|NeoPlasma")
-	TSubclassOf<ANeoPlasmaCore> CoreClass;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tank|NeoPlasma", meta = (ClampMin = "0"))
-	int32 Cores = 0;
-
-	/** Once the enemy is beaten, a player this close to the tank (and an arm's length) takes the cores out. */
+	/** Once the enemy is beaten, a player this close to the tank (and an arm's length) takes the cores out and puts them in. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tank|NeoPlasma", meta = (ClampMin = "0", Units = "cm"))
 	float TakeRadius = 0.f;
 
@@ -54,7 +47,7 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Tank")
 	FEnemyTankExplodedDynamic OnExploded;
 
-	/** Every machine: so many cores are left in it (one was taken out, or all are gone with the blast). */
+	/** Every machine: so many cores are left in it (one was taken out or put in, or all are gone with the blast). */
 	UPROPERTY(BlueprintAssignable, Category = "Tank")
 	FEnemyTankCoresDynamic OnCoresChanged;
 
@@ -62,18 +55,21 @@ public:
 	FEnemyTankDamagedNative& GetDamagedDelegate() { return DamagedDelegate; }
 
 	UFUNCTION(BlueprintPure, Category = "Tank")
-	bool HasExploded() const { return bExploded; }
+	bool HasExploded() const { return Battery.HasExploded(); }
 
 	UFUNCTION(BlueprintPure, Category = "Tank")
-	int32 GetCoresLeft() const { return CoresLeft; }
+	int32 GetCoresLeft() const { return Battery.GetCoresLeft(); }
 
-	/** The tank of the beaten Enemy nearest to Taker with something in it; null while the enemy lives. */
-	static UEnemyTankComponent* FindToTakeFrom(const AEnemyCharacter& Enemy, const FVector& Taker);
+	/** The whole tank of the beaten Enemy nearest to User, the one that E means; null while the enemy lives. */
+	static UEnemyTankComponent* FindForUser(const AEnemyCharacter& Enemy, const AActor& User);
 
 	/** Server: a core comes out of it, loose where the tank is. Null: it is empty. */
 	ANeoPlasmaCore* TakeCore();
 
-	/** The tank with cores in it still takes shots, and gives the cores up. */
+	/** Server: Core goes into it if it accepts it. */
+	void PutCore(AActor& Core);
+
+	/** The tank with cores in it still takes shots; a whole one gives the cores up and takes them in. */
 	virtual void HandleOwnerDied() override;
 
 	/** Server: what is left of its health. */
@@ -96,23 +92,20 @@ private:
 	void ShowExploded(bool bInstant);
 
 	UFUNCTION()
-	void OnRep_Exploded();
+	void OnRep_Battery();
 
-	UFUNCTION()
+	/** Server: a core went in or out. */
+	void Changed();
 	void ApplyCores();
+	/** Shots find it while there is something in it. */
+	void ApplyCollision();
 
 	float GetDamageScale() const;
 
 	FEnemyTankDamagedNative DamagedDelegate;
 	float DamageTaken = 0.f;
 
-	UPROPERTY(ReplicatedUsing = OnRep_Exploded)
-	bool bExploded = false;
-
-	UPROPERTY(ReplicatedUsing = ApplyCores)
-	int32 CoresLeft = 0;
-
-	/** Reach of the interaction, only while there is something to take. */
+	/** Reach of the interaction, on a whole tank of the beaten. */
 	UPROPERTY(Transient)
 	TObjectPtr<class USphereComponent> Reach;
 };

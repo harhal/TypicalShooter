@@ -4,7 +4,7 @@
 #include "AbilitySystemGlobals.h"
 #include "Abilities/GameplayAbility.h"
 #include "Carry/Carriable.h"
-#include "Carry/CarriableSource.h"
+#include "Carry/CarriableHolder.h"
 #include "Carry/CarryTags.h"
 #include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
@@ -90,15 +90,31 @@ FVector UHandsComponent::FindPlaceInFront() const
 	return Floor == Bottom ? Front : Floor;
 }
 
-void UHandsComponent::TakeInto(const AActor* Pawn, AActor* Target)
+bool UHandsComponent::CanUse(const AActor* Pawn, const AActor* Target)
+{
+	const UHandsComponent* Hands = Find(Pawn);
+	const ICarriableHolder* Holder = Cast<ICarriableHolder>(Target);
+	if (Hands && Hands->IsFull())
+	{
+		return Holder && Holder->Accepts(*Hands->Carried, *Pawn);
+	}
+	return Target && (!Holder || (Pawn && Holder->Offers(*Pawn)));
+}
+
+void UHandsComponent::UseOn(const AActor* Pawn, AActor* Target)
 {
 	UHandsComponent* Hands = Find(Pawn);
-	if (!Hands || Hands->IsFull() || !Pawn->HasAuthority())
+	if (!Hands || !Pawn->HasAuthority() || !CanUse(Pawn, Target))
 	{
 		return;
 	}
-	ICarriableSource* Source = Cast<ICarriableSource>(Target);
-	Hands->Take(Source ? Source->TakeOut(*Pawn) : Target);
+	ICarriableHolder* Holder = Cast<ICarriableHolder>(Target);
+	if (Hands->IsFull())
+	{
+		Holder->PutIn(*Hands->Carried, *Pawn); // gone, so the hands are empty
+		return;
+	}
+	Hands->Take(Holder ? Holder->TakeOut(*Pawn) : Target);
 }
 
 bool UHandsComponent::RequestPutDown(const AActor* Pawn)

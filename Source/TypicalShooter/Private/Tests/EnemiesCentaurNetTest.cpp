@@ -193,7 +193,7 @@ namespace EnemiesCentaurNetTest
 		const UEnemyTankComponent* Whole = FindObjectFast<UEnemyTankComponent>(const_cast<AEnemyCentaur*>(Copy), TEXT("TankRight"));
 		const UEnemyTankComponent* Gone = GetTank(*const_cast<AEnemyCentaur*>(Copy));
 		const bool bFree = Copy->GetCapsuleComponent()->GetCollisionEnabled() == ECollisionEnabled::NoCollision;
-		const bool bOffered = UEnemyTankComponent::FindToTakeFrom(*Copy, Copy->GetActorLocation()) == Whole;
+		const bool bOffered = UEnemyTankComponent::FindForUser(*Copy, *Copy) == Whole;
 		Fight.Missing = FString::Printf(TEXT("dead %d, no collision %d, cores %d and %d, offered %d"), Copy->IsDead(), bFree, Whole->GetCoresLeft(), Gone->GetCoresLeft(), bOffered);
 		return Copy->IsDead() && bFree && Whole->GetCoresLeft() == 1 && Gone->GetCoresLeft() == 0 && bOffered;
 	}

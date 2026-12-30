@@ -5,7 +5,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Carry/CarriableSource.h"
+#include "Carry/CarriableHolder.h"
 #include "Enemies/EnemyCharacter.h"
 #include "InteractionComponent.h"
 #include "EnemyCentaur.generated.h"
@@ -25,7 +25,7 @@ enum class EEnemyCentaurBucket : uint8
 };
 
 UCLASS()
-class TYPICALSHOOTER_API AEnemyCentaur : public AEnemyCharacter, public IPlayerInteractive, public ICarriableSource
+class TYPICALSHOOTER_API AEnemyCentaur : public AEnemyCharacter, public IPlayerInteractive, public ICarriableHolder
 {
 	GENERATED_BODY()
 
@@ -78,10 +78,13 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
 	void OnPhaseChanged(int32 Phase, bool bInstant);
 
-	/** Beaten, it gives up the NeoPlasma cores of its whole tanks one by one, of the nearest tank first (NeoPlasma R13). */
+	/** Beaten, it gives up the NeoPlasma cores of the whole tank next to the player one by one and takes them back (NeoPlasma R13, R16). */
+	virtual bool Offers(const AActor& Taker) const override;
+	virtual bool Accepts(const AActor& Thing, const AActor& Carrier) const override;
 	virtual AActor* TakeOut(const AActor& Taker) override;
+	virtual void PutIn(AActor& Thing, const AActor& Carrier) override;
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::PickUp; }
-	/** The player's hands take the core (UHandsComponent). */
+	/** The player's hands take the core or put it in (UHandsComponent). */
 	virtual void Interact_Implementation(EInteractionType InteractionType) override {}
 	virtual FText GetInteractionName_Implementation() const override;
 

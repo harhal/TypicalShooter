@@ -3,6 +3,7 @@
 
 #include "InteractionComponent.h"
 #include "Engine/OverlapResult.h"
+#include "Carry/HandsComponent.h"
 #include "Algo/Transform.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/Pawn.h"
@@ -89,7 +90,10 @@ void UInteractionComponent::StepSelection(const int32 Delta)
 
 void UInteractionComponent::RefreshCandidates()
 {
-	TArray<AActor*> Interactive = OverlapActors.FilterByPredicate([](AActor* Actor) { return GetInteractionAPI(Actor) != nullptr; });
+	TArray<AActor*> Interactive = OverlapActors.FilterByPredicate([this](AActor* Actor)
+	{
+		return GetInteractionAPI(Actor) != nullptr && UHandsComponent::CanUse(GetOwner(), Actor);
+	});
 
 	InteractionCandidates::FSortParams Params;
 	GetViewPoint(Params.ViewLocation, Params.ViewDirection);
@@ -109,7 +113,10 @@ void UInteractionComponent::RefreshCandidates()
 	const TArray<TWeakObjectPtr<AActor>> PreviousCandidates = Selection.GetCandidates();
 	const int32 PreviousIndex = Selection.GetSelectedIndex();
 	Selection.SetCandidates(Sorted);
-	if (PreviousCandidates != Sorted || PreviousIndex != Selection.GetSelectedIndex())
+	const UHandsComponent* Hands = UHandsComponent::Find(GetOwner());
+	const bool bWereFull = bHandsFull;
+	bHandsFull = Hands && Hands->IsFull();
+	if (PreviousCandidates != Sorted || PreviousIndex != Selection.GetSelectedIndex() || bWereFull != bHandsFull)
 	{
 		CandidatesChanged.Broadcast();
 	}
@@ -136,14 +143,17 @@ FText UInteractionComponent::GetActionLabel(const EInteractionType Type)
 	return GetDefault<UInteractionSettings>()->ActionLabels.FindRef(Type);
 }
 
-FText UInteractionComponent::GetCandidateLabel(AActor* Actor)
+FText UInteractionComponent::GetCandidateLabel(AActor* Actor, const AActor* Viewer)
 {
 	const FText Name = GetCandidateName(Actor);
 	if (Name.IsEmpty())
 	{
 		return Name;
 	}
-	const FText Action = GetActionLabel(IPlayerInteractive::Execute_GetInteractionType(Actor));
+	const UHandsComponent* Hands = UHandsComponent::Find(Viewer);
+	const bool bPutsIn = Hands && Hands->IsFull();
+	const EInteractionType Type = bPutsIn ? EInteractionType::PutIn : IPlayerInteractive::Execute_GetInteractionType(Actor);
+	const FText Action = GetActionLabel(Type);
 	return Action.IsEmpty() ? Name : FText::Format(GetDefault<UInteractionSettings>()->RowFormat, Action, Name);
 }
 

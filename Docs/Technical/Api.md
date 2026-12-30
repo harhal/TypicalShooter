@@ -85,8 +85,11 @@ C++ хранит состояние и правила, поведение пиш
 ## НеоПлазма — `NeoPlasma/`
 - `ANeoPlasmaCore::Drop(World, Class, Place, Velocity, DamageScale)` — сервер: ядро выпадает на пол; дальше живёт само.
 - `UHandsComponent` (`Carry/`, на персонаже): `Take(Thing)`, `PutDown()`, `Drop()` — сервер; `RequestPutDown(Pawn)` — с клиента, ложь = руки пусты; `GetCarried()`, событие
-  `OnHandsChanged` — на всех машинах. Носить можно любой актор с `ICarriable`; актор с `ICarriableSource` по E отдаёт такие вещи из себя по одной. Способность, которой нужны руки, блокируется тегом `CarryTags::State_HandsFull`.
+  `OnHandsChanged` — на всех машинах. Носить можно любой актор с `ICarriable`; актор с `ICarriableHolder` по E отдаёт такие вещи из себя по одной и принимает
+  обратно. `CanUse(Pawn, Target)` — сделает ли E что-нибудь с целью сейчас (на любой машине), `UseOn(Pawn, Target)` — сервер: взять, вынуть или вставить. Способность, которой нужны руки, блокируется тегом `CarryTags::State_HandsFull`.
 - `FNeoPlasmaBlast::Explode(Holder, Center, DamageScale, Source)` — сервер: общий взрыв и лужа; `Holder` не ранит. Числа — в `BP_NeoPlasmaCore`.
+- `FNeoPlasmaBattery` — ядра внутри хозяина (контейнер, бак босса): `Fill()` на сервере до начала игры, `TakeOut`, `PutIn`, `Spend`. Хозяин реплицирует её и показывает изменения сам.
+- `ANeoPlasmaContainer` — контейнер на уровне; вид — в блюпринте: `OnCoresChanged(CoresLeft, bInstant)`, `OnExploded(bInstant)` на каждой машине.
 
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.

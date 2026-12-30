@@ -42,8 +42,11 @@ public:
 	/** Server: lets go of it where it is; it flies on with the pawn's speed. */
 	void Drop();
 
-	/** Server: Pawn's hands take Target, or one thing out of it (ICarriableSource), if they are empty; anything else is left alone. */
-	static void TakeInto(const AActor* Pawn, AActor* Target);
+	/** Every machine: E does something to Target now. Full hands only put what they carry into an ICarriableHolder, empty ones want something in it. */
+	static bool CanUse(const AActor* Pawn, const AActor* Target);
+
+	/** Server: Pawn's hands take Target or one thing out of it, or put into it what they carry (ICarriableHolder); anything else is left alone. */
+	static void UseOn(const AActor* Pawn, AActor* Target);
 
 	/** Asks the server to put down what Pawn carries; false = the hands are empty (the key does its usual work). */
 	static bool RequestPutDown(const AActor* Pawn);

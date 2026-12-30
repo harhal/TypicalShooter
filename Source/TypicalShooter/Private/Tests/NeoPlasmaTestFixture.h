@@ -4,9 +4,11 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AssetCompilingManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "EngineUtils.h"
 #include "Enemies/Types/EnemyPlasmaPool.h"
+#include "NeoPlasma/NeoPlasmaContainer.h"
 #include "NeoPlasma/NeoPlasmaCore.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
@@ -24,6 +26,20 @@ namespace NeoPlasmaTest
 		const TSubclassOf<ANeoPlasmaCore> Class = LoadCoreClass();
 		const double Lift = Class ? Class.GetDefaultObject()->GetBall()->Bounds.BoxExtent.Z : 0.0;
 		return ANeoPlasmaCore::Drop(*F.World, Class, FTransform(Location + FVector(0.0, 0.0, FMath::Max(Lift, 20.0) + 1.0)), Velocity, DamageScale);
+	}
+
+	/** The container as authored, standing at Place with so many cores in it. */
+	inline ANeoPlasmaContainer* SpawnContainer(UWorld& World, const FTransform& Place, const int32 Cores)
+	{
+		UClass* Class = LoadClass<ANeoPlasmaContainer>(nullptr, TEXT("/Game/NeoPlasma/Blueprints/Common/Common/Common/BP_NeoPlasmaContainer.BP_NeoPlasmaContainer_C"));
+		FAssetCompilingManager::Get().FinishAllCompilation(); // meshes just loaded have no bodies before
+		ANeoPlasmaContainer* Container = Class ? World.SpawnActorDeferred<ANeoPlasmaContainer>(Class, Place, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn) : nullptr;
+		if (Container)
+		{
+			Container->Battery.Cores = Cores;
+			Container->FinishSpawning(Place);
+		}
+		return Container;
 	}
 
 	/** Something that takes damage and counts it. */
