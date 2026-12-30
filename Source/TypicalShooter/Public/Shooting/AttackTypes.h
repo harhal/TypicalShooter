@@ -65,6 +65,8 @@ enum class EAttackInputID : uint8
 	Sprint,
 	/** Active cooling of the weapon in hand (item upgrades R20): R / B held. */
 	Cooling,
+	/** Dodge (item upgrades R24): Left Alt / RB. */
+	Dodge,
 };
 
 /** All parameters of one attack slot, resolved and clamped (R3) — what the attack ability works with. */

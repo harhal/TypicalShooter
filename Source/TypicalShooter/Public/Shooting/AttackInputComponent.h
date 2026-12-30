@@ -1,5 +1,5 @@
 // Attack controls of a player pawn, built in code (no assets yet): LMB / RT weapon, RMB / LT grenade, Q / LB shield,
-// Left Shift (held) / L3 (toggle) sprint, R / B (held) weapon cooling
+// Left Shift (held) / L3 (toggle) sprint, Left Alt / RB dodge, R / B (held) weapon cooling
 // and the reload of the old weapon receivers.
 // Presses go to the pawn's ASC as ability input ids (EAttackInputID); ignored while the inventory screen is open.
 
@@ -70,4 +70,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> ReloadAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> DodgeAction;
 };

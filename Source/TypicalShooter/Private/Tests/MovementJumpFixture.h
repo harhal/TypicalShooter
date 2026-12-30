@@ -13,10 +13,24 @@
 #include "Movement/JumpGameplayAbility.h"
 #include "Movement/MovementAttributeSet.h"
 #include "Movement/MovementAttributesComponent.h"
+#include "Tests/ItemBuildSlotsFixture.h"
 #include "Tests/ShootingTestFixture.h"
 
 namespace MovementJumpTest
 {
+	/** An inventory with item builds whose only slot, in the centre, is of the role. */
+	inline UInventoryComponent* AddInventory(AActor& Owner, const TCHAR* RoleName)
+	{
+		UInventorySlotLayout* Layout = NewObject<UInventorySlotLayout>();
+		Layout->Radius = 2;
+		Layout->Slots = { { FHhAxialCoord(0, 0), ItemBuildFixture::Role(RoleName) } };
+		UInventoryComponent* Inventory = NewObject<UInventoryComponent>(&Owner);
+		Inventory->RegisterComponent();
+		Inventory->SetSlots(Layout, { 0 });
+		NewObject<UItemBuildComponent>(&Owner)->RegisterComponent();
+		return Inventory;
+	}
+
 	constexpr int32 JumpInputId = 7;
 
 	/** AI-controlled character above a large floor, with an ASC, movement attributes and the jump ability. */

@@ -40,8 +40,11 @@
   `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
 - `Shield/ItemShieldComponent.h` — щит предмета: `Absorb(урон)` на сервере возвращает то, что прошло. Урон мимо
   `IncomingDamage::Mitigate` его не касается.
-- `Movement/ItemJumpComponent.h` — `SetBasicAbility(Ability, InputId)`: прыжок персонажа без предмета. Скорость прыжка (база
-  атрибута `JumpVelocity`) и `JumpMaxCount` задаёт этот компонент, бонусы — эффектами поверх.
+- `Movement/ItemJumpComponent.h` — прыжок предмета: скорость (база атрибута `JumpVelocity`) и `JumpMaxCount` задаёт этот
+  компонент, бонусы — эффектами поверх.
+- `ItemAbilities/SlotAbilityComponent.h` — `AddBasicAbility(Role, Ability, InputId, bRequiresOpenArea)` на сервере: абилка кнопки без
+  предмета; предмет в слоте роли заменяет её своей. С `bRequiresOpenArea` абилки нет, пока область слота закрыта.
+- `Movement/DodgeGameplayAbility.h` — додж, локально предсказанный; скорость в блюпринте, дистанция и нагрев у предмета слота.
 - `Shooting/ShotVolley.h` — `ShotVolley::Fire(стрелок, FShotVolley)`: один выстрел любого оружия (сервер). `FBurstSchedule` — когда
   пора стрелять, без мира и таймеров.
 - `Shooting/ShotDamage.h` — `FShotDamage`: числа по типам и теги `Damage.Trait.*` (`HasTrait`), доходят до получателя урона.
@@ -57,7 +60,7 @@
     `GetBuildValues()->FindReplacement<Вид>()`, `nullptr` = замены нет.
   - Команды сервера возвращают, вышло ли: `AddHeat`, `SetItemState`, `ConsumeItem`.
   - События: `OnBuildChanged`, `OnItemStateChanged`, `OnRemovedFromSlot`. Числа не запоминать надолго: читать в момент действия.
-- Игра этим ещё не пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).
+- Кто этим пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).
 
 ## Лут — `Loot/`
 - `LootGenerator::Generate(Template, {Level, Seed, Rarity})`: один сид — один предмет.

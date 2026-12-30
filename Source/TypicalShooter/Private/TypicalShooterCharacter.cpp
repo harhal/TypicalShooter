@@ -14,6 +14,8 @@
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildComponent.h"
 #include "ItemBuild/ItemBuildSettings.h"
+#include "ItemBuild/ItemBuildTags.h"
+#include "ItemAbilities/SlotAbilityComponent.h"
 #include "Meta/InventoryAreasComponent.h"
 #include "Movement/ItemJumpComponent.h"
 #include "Movement/JumpGameplayAbility.h"
@@ -121,6 +123,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	ReceiverCooldowns = CreateDefaultSubobject<UReceiverCooldownsComponent>(TEXT("Receiver Cooldowns"));
 	Shield = CreateDefaultSubobject<UShieldComponent>(TEXT("Shield"));
 	ItemShield = CreateDefaultSubobject<UItemShieldComponent>(TEXT("Item Shield"));
+	SlotAbilities = CreateDefaultSubobject<USlotAbilityComponent>(TEXT("Slot Abilities"));
 	ItemJump = CreateDefaultSubobject<UItemJumpComponent>(TEXT("Item Jump"));
 	ReceiverSlotsStatus = CreateDefaultSubobject<UReceiverSlotsStatusComponent>(TEXT("Receiver Slots Status"));
 	StatsStatus = CreateDefaultSubobject<UCharacterStatsStatusComponent>(TEXT("Stats Status"));
@@ -183,7 +186,8 @@ void ATypicalShooterCharacter::BeginPlay()
 
 void ATypicalShooterCharacter::GrantStartingLoadout()
 {
-	ItemJump->SetBasicAbility(JumpAbility, static_cast<int32>(EAttackInputID::Jump));
+	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Jump, JumpAbility, static_cast<int32>(EAttackInputID::Jump));
+	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Dodge, DodgeAbility, static_cast<int32>(EAttackInputID::Dodge), true);
 	if (SprintAbility)
 	{
 		Gas->GiveAbility(FGameplayAbilitySpec(SprintAbility, 1, static_cast<int32>(EAttackInputID::Sprint), this));

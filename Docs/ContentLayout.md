@@ -81,6 +81,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Textures` | `T_UI_Frame`, `T_UI_CellSeal` |
 | | `Materials` | `M_PP_InteractionOutline` |
 | `Characters` | `Blueprints` | `BP_FirstPersonCharacter` |
+| | `Abilities` | абилки игрока без предмета: `GA_Dodge` |
 | | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin` |
 | | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*`; ходьба с винтовкой `BS_Rifle_Locomotion`, без оружия `BS_Unarmed_Locomotion` с `MF_Unarmed_*` |
 | | `AnimSets` | `DA_AnimSet_*` |

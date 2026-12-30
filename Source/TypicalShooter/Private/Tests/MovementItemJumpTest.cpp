@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "ItemAbilities/SlotAbilityComponent.h"
 #include "Movement/ItemJumpComponent.h"
 #include "Tests/MovementJumpFixture.h"
 #include "Tests/TestItemAbility.h"
@@ -30,16 +31,11 @@ namespace MovementItemJumpTest
 		explicit FItemJumper(const ShootingTest::FWorldFixture& F) : FJumper(F)
 		{
 			Asc->ClearAbility(Jump);
-			UInventorySlotLayout* Layout = NewObject<UInventorySlotLayout>();
-			Layout->Radius = 2;
-			Layout->Slots = { { FHhAxialCoord(0, 0), Role(TEXT("Jump")) } };
-			Inventory = NewObject<UInventoryComponent>(Character);
-			Inventory->RegisterComponent();
-			Inventory->SetSlots(Layout, { 0 });
-			NewObject<UItemBuildComponent>(Character)->RegisterComponent();
-			UItemJumpComponent* ItemJump = NewObject<UItemJumpComponent>(Character);
-			ItemJump->RegisterComponent();
-			ItemJump->SetBasicAbility(UJumpGameplayAbility::StaticClass(), MovementJumpTest::JumpInputId);
+			Inventory = MovementJumpTest::AddInventory(*Character, TEXT("Jump"));
+			NewObject<UItemJumpComponent>(Character)->RegisterComponent();
+			USlotAbilityComponent* Abilities = NewObject<USlotAbilityComponent>(Character);
+			Abilities->RegisterComponent();
+			Abilities->AddBasicAbility(Role(TEXT("Jump")), UJumpGameplayAbility::StaticClass(), MovementJumpTest::JumpInputId);
 			F.Tick(1.f);
 		}
 

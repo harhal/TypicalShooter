@@ -31,6 +31,7 @@ void UAttackInputComponent::BindInput(UEnhancedInputComponent& Input)
 	Bind(ShieldAction, EAttackInputID::Shield);
 	Bind(SprintAction, EAttackInputID::Sprint);
 	Bind(ReloadAction, EAttackInputID::Cooling);
+	Bind(DodgeAction, EAttackInputID::Dodge);
 	Input.BindAction(PrimaryAction, ETriggerEvent::Triggered, this, &UAttackInputComponent::HandlePrimaryHeld);
 	Input.BindAction(SprintToggleAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleSprintToggle);
 	Input.BindAction(ReloadAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleReload);
@@ -50,6 +51,7 @@ void UAttackInputComponent::CreateInput()
 	SprintAction = GameInput::LoadAction(EGameInputAction::Sprint);
 	SprintToggleAction = GameInput::LoadAction(EGameInputAction::SprintToggle);
 	ReloadAction = GameInput::LoadAction(EGameInputAction::Reload);
+	DodgeAction = GameInput::LoadAction(EGameInputAction::Dodge);
 	MappingContext = GameInput::LoadContext(EGameInputContext::Attack);
 }
 
