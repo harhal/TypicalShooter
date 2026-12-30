@@ -29,6 +29,14 @@ namespace ItemBuildFixture
 		return Port;
 	}
 
+	/** A port that gives the upgrade the base's Name. */
+	inline FItemPort GivingPort(const EHexFace Face, const TCHAR* RoleName, const TCHAR* Name)
+	{
+		FItemPort Made = Port(Face, RoleName);
+		Made.Gives.AddTag(Property(Name));
+		return Made;
+	}
+
 	/** Deeper than any chain of the tests. */
 	constexpr int32 Deep = 10;
 
@@ -63,12 +71,11 @@ namespace ItemBuildFixture
 			}
 		}
 
-		void Own(const TCHAR* Name, const float Value, const bool bInherits = false)
+		void Own(const TCHAR* Name, const float Value)
 		{
 			FItemOwnProperty& Added = Build.Properties.AddDefaulted_GetRef();
 			Added.Property = Property(Name);
 			Added.Value = Value;
-			Added.bInheritsFromBase = bInherits;
 		}
 
 		/** A contribution of its own, in every role the item has by now; for the test to add conditions to. */

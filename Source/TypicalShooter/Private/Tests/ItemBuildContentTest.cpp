@@ -40,10 +40,16 @@ namespace ItemBuildContentTest
 		{
 			CheckContribution(Test, Name, Build, Rule.Contribution);
 		}
+		Test.TestTrue(Name + TEXT(": an item that needs power can have it"), !Build.FindProperty(ItemBuildTags::Item_Property_RequiredPower)
+			|| Build.FindProperty(ItemBuildTags::Item_Property_Power));
 		TSet<EHexFace> Faces;
 		for (const FItemPort& Port : Build.Ports)
 		{
 			Test.TestTrue(Name + TEXT(": a port has a role"), Port.Role.IsValid());
+			for (const FGameplayTag& Given : Port.Gives)
+			{
+				Test.TestNotNull(Name + TEXT(": a port gives a number of the item itself: ") + Given.ToString(), Build.FindProperty(Given));
+			}
 			Test.TestFalse(Name + TEXT(": one port on a face"), Faces.Contains(Port.Face));
 			Faces.Add(Port.Face);
 		}

@@ -46,7 +46,7 @@ public:
 #endif
 
 private:
-	/** The item works in a slot that is not jammed. */
+	/** The item works in a slot that is not jammed and has the power it needs. */
 	bool CanFire() const;
 	void StartBurst();
 	void FireNextShot();

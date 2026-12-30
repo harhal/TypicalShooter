@@ -11,6 +11,8 @@ namespace ItemBuildTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Role_Jump, "Item.Role.Jump", "Works in the jump slot");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Role_Dodge, "Item.Role.Dodge", "Works in the dodge slot");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Role_Rebirth, "Item.Role.Rebirth", "Works in the rebirth slot");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_Power, "Item.Property.Power", "Power of an item; conditions of upgrades look at it");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_RequiredPower, "Item.Property.RequiredPower", "Power without which a weapon does not fire");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_MaxHeat, "Item.Property.MaxHeat", "Heat a weapon jams at and a shield overheats at");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_Cooling, "Item.Property.Cooling", "Heat an item loses per second");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property_HeatPerShot, "Item.Property.HeatPerShot", "Heat a shot adds to the weapon");

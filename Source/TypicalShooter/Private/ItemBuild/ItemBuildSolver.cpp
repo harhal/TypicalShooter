@@ -110,18 +110,18 @@ namespace ItemBuildSolver
 			return Result.CombinedTags;
 		}
 
-		/** Own numbers, the slot's supply, the base's inherited ones, the gains, the limits. Only the properties the item has: a gain in another
-		 *  one is ignored (R12). */
-		FItemBuildValues Combine(const FItemBuild_ItemFragment& Own, const FItemBuildValues* Base, const FGains& Gains, const UItemBuildSettings& Settings,
-			const FItemSupply& Supply)
+		/** Own numbers, the slot's supply, what the base gives through Port (R47; null for the root), the gains, the
+		 *  limits. Only the properties the item has: a gain in another one is ignored (R12). */
+		FItemBuildValues Combine(const FItemBuild_ItemFragment& Own, const FItemBuildValues* Base, const FItemPort* Port,
+			const FGains& Gains, const UItemBuildSettings& Settings, const FItemSupply& Supply)
 		{
 			FItemBuildValues Result;
 			for (const FItemOwnProperty& Property : Own.Properties)
 			{
 				const FSum Sum = Gains.Changes.FindRef(Property.Property);
-				const float Inherited = Base && Property.bInheritsFromBase ? Base->Get(Property.Property) : 0.f;
+				const float Given = Base && Port && Port->Gives.HasTagExact(Property.Property) ? Base->Get(Property.Property) : 0.f;
 				const float Supplied = Property.Property == Supply.Property ? Supply.Value : 0.f;
-				const float Value = (Property.Value + Supplied + Inherited + Sum.Added) * (1.f + Sum.Share);
+				const float Value = (Property.Value + Supplied + Given + Sum.Added) * (1.f + Sum.Share);
 				Result.Properties.Add(Property.Property, Settings.ClampValue(Property.Property, Value));
 			}
 			Result.Traits = CombineTraits(Own.Traits, Gains.Traits);
@@ -132,7 +132,7 @@ namespace ItemBuildSolver
 			return Result;
 		}
 
-		/** Bases come before their upgrades, so an inherited number is ready when it is needed. */
+		/** Bases come before their upgrades, so a number they give is ready when it is needed. */
 		TArray<FItemBuildValues> CombineAll(TConstArrayView<FItemBuildPlacement> Items, TConstArrayView<FItemUpgradeNode> Nodes,
 			const TArray<FGains>& Gains, const UItemBuildSettings& Settings, const FItemSupply& Supply)
 		{
@@ -141,7 +141,7 @@ namespace ItemBuildSolver
 			for (int32 Node = 0; Node < Nodes.Num(); ++Node)
 			{
 				const FItemBuildValues* Base = Nodes[Node].Parent != INDEX_NONE ? &Values[Nodes[Node].Parent] : nullptr;
-				Values[Node] = Combine(*Items[Nodes[Node].Item].Build, Base, Gains[Node], Settings, Base ? FItemSupply() : Supply);
+				Values[Node] = Combine(*Items[Nodes[Node].Item].Build, Base, Nodes[Node].Port, Gains[Node], Settings, Base ? FItemSupply() : Supply);
 			}
 			return Values;
 		}

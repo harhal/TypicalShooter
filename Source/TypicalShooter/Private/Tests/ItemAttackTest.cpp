@@ -69,6 +69,30 @@ bool FItemAttackShotTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemAttackPowerTest, "TypicalShooter.Weapons.Attack.RequiredPower", ItemBuildFixture::Flags)
+bool FItemAttackPowerTest::RunTest(const FString& Parameters)
+{
+	using namespace ItemAttackTest;
+	FItem Hungry = MakeGun();
+	Hungry.Own(TEXT("Power"), 60.f);
+	Hungry.Own(TEXT("RequiredPower"), 100.f);
+	FItem Battery(TEXT("Power"), {});
+	Battery.Give(TEXT("Power"), 40.f);
+	const FAttackFixture F(Hungry);
+	TestFalse(TEXT("Without enough power it does not fire"), F.Pull());
+	F.Tick(0.3f);
+	TestTrue(TEXT("... hits nothing and heats nothing"), F.Lost() == 0.f && F.Heat->GetHeat(F.WeaponSlot) == 0.f);
+
+	UInventoryItem* Placed = F.Put(Battery, 1, 0);
+	TestTrue(TEXT("Exactly enough is enough"), F.Pull(true));
+	F.Tick(0.05f);
+	F.Inventory->DestroyItem(Placed);
+	F.Tick(1.f);
+	TestFalse(TEXT("The battery taken away stops the burst"), F.IsFiring());
+	TestEqual(TEXT("... after the shot it fed"), F.Lost(), 10.f);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemAttackJamTest, "TypicalShooter.Weapons.Attack.JamStopsIt", ItemBuildFixture::Flags)
 bool FItemAttackJamTest::RunTest(const FString& Parameters)
 {

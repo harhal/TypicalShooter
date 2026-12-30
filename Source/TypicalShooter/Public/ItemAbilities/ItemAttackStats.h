@@ -15,6 +15,9 @@ namespace ItemAttackStats
 	 *  target; with it and no damage loss of its own it loses nothing. */
 	TYPICALSHOOTER_API FAttackStats Resolve(const FItemBuildValues& Values);
 
+	/** False if the item needs more power than it has: it does not fire (R48). */
+	TYPICALSHOOTER_API bool HasRequiredPower(const FItemBuildValues& Values);
+
 	/** The explosion of a shot: the item's explosion damage (physical) and radius, the behaviour of an upgrade or else Own. */
 	TYPICALSHOOTER_API FShotExplosion ResolveExplosion(const FItemBuildValues& Values, const TInstancedStruct<FExplosionBehavior>& Own);
 }

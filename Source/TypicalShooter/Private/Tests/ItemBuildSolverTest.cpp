@@ -94,7 +94,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemBuildSolverOrderTest, "TypicalShooter.Item
 bool FItemBuildSolverOrderTest::RunTest(const FString& Parameters)
 {
 	using namespace ItemBuildSolverTest;
-	FItem Gun(nullptr, { Port(EHexFace::Right, TEXT("Power")), Port(EHexFace::Left, TEXT("Ammo")) });
+	FItem Gun(nullptr, { Port(EHexFace::Right, TEXT("Power")), GivingPort(EHexFace::Left, TEXT("Ammo"), TEXT("Power")) });
 	Gun.Own(TEXT("Power"), 100.f);
 	Gun.Own(TEXT("Damage"), 10.f);
 	// Gives power only under its own condition, which holds; the ammo needs that power.
@@ -102,7 +102,7 @@ bool FItemBuildSolverOrderTest::RunTest(const FString& Parameters)
 	Booster.Own(TEXT("Power"), 1.f);
 	Booster.Give(TEXT("Power"), 100.f).Conditions = { AtLeast(TEXT("Power"), 1.f) };
 	FItem Ammo(TEXT("Ammo"), {});
-	Ammo.Own(TEXT("Power"), 0.f, true);
+	Ammo.Own(TEXT("Power"), 0.f);
 	Ammo.Give(TEXT("Damage"), 50.f).Conditions = { AtLeast(TEXT("Power"), 200.f) };
 
 	for (const TArray<FItemBuildPlacement>& Items : { TArray<FItemBuildPlacement>{ Gun.At(0, 0), Booster.At(1, 0), Ammo.At(-1, 0) },

@@ -25,10 +25,6 @@ struct TYPICALSHOOTER_API FItemOwnProperty
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
 	float Value = 0.f;
-
-	/** The base's value of the property is added; nothing is added for an item that upgrades nothing. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build")
-	bool bInheritsFromBase = false;
 };
 
 UENUM(BlueprintType)
@@ -125,6 +121,10 @@ struct TYPICALSHOOTER_API FItemPort
 	/** Properties the port takes in another way; the others come as they are. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Property"))
 	TArray<FItemPortRule> Rules;
+
+	/** The base's values of these properties are added to the upgrade's own ones, if it has them (R47). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Item.Property"))
+	FGameplayTagContainer Gives;
 
 	/** Face after Rotation clockwise 60-degree steps. */
 	EHexFace GetFace(const int32 Rotation) const { return HexFaces::FromIndex(static_cast<int32>(Face) + Rotation); }

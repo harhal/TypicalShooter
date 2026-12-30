@@ -10,7 +10,7 @@ namespace ItemBuildFixture
 {
 	struct FGaussItems
 	{
-		FItem Gauss{ TEXT("Weapon"), { Port(EHexFace::TopLeft, TEXT("Power")), Port(EHexFace::BottomLeft, TEXT("Radiator")), Port(EHexFace::Right, TEXT("Ammo")) } };
+		FItem Gauss{ TEXT("Weapon"), { Port(EHexFace::TopLeft, TEXT("Power")), Port(EHexFace::BottomLeft, TEXT("Radiator")), GivingPort(EHexFace::Right, TEXT("Ammo"), TEXT("Power")) } };
 		FItem Battery{ TEXT("Power"), {} };
 		FItem Radiator{ TEXT("Radiator"), {} };
 		FItem Rockets{ TEXT("Ammo"), { Port(EHexFace::Right, TEXT("Power")) } };
@@ -28,7 +28,7 @@ namespace ItemBuildFixture
 			Battery.Give(TEXT("Power"), 100.f);
 			Radiator.Give(TEXT("Cooling"), 15.f);
 
-			Rockets.Own(TEXT("Power"), 100.f, true);
+			Rockets.Own(TEXT("Power"), 100.f);
 			FItemContribution& Powered = Rockets.Give(TEXT("ExplosionDamage"), 100.f);
 			Powered.Conditions = { AtLeast(TEXT("Power"), 300.f) };
 			Powered.Changes.Add(Change(TEXT("HeatPerShot"), 10.f));

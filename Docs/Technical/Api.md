@@ -31,8 +31,10 @@
 - [ItemPowerGrid.md](../Features/ItemPowerGrid.md), [PowerSources.md](../Features/PowerSources.md)
 
 ## Базы и апгрейды — `ItemBuild/`
-- `ItemUpgradeTree::Build(Items, Root, MaxDepth)`, затем `ItemBuildSolver::Solve(Items, Nodes, Settings)` — чистые функции;
+- `ItemUpgradeTree::Build(Items, Root, MaxDepth)`, затем `ItemBuildSolver::Solve(Items, Nodes, Settings, Supply)` — чистые функции;
   результат параллелен узлам, узел 0 — сама база. Фрагменты предметов должны пережить дерево: оно хранит указатели на них.
+- `Supply` — питание слота для базы: `Slot.Supply.Get(уровень)`; без него база останется без базового питания.
+  Что база отдаёт апгрейду, решает её выход: `FItemPort::Gives`.
 - Свойство, которого у базы нет, вклад не создаёт. `FItemBuildValues::Get` для такого свойства даёт 0.
 - `UItemBuildComponent` — готовые сборки слотов: `GetSlotBuild(Slot)` → `GetBase()`, `GetValues()`; индекс слота — как в раскладке.
   `FindSlot(Role)` — первый слот роли. Указатели на сборку не хранить: после `GetBuildsChangedDelegate()` они недействительны.

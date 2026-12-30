@@ -23,6 +23,11 @@ namespace ItemAttackStats
 		return Stats;
 	}
 
+	bool HasRequiredPower(const FItemBuildValues& Values)
+	{
+		return Values.Get(ItemBuildTags::Item_Property_Power) >= Values.Get(ItemBuildTags::Item_Property_RequiredPower);
+	}
+
 	FShotExplosion ResolveExplosion(const FItemBuildValues& Values, const TInstancedStruct<FExplosionBehavior>& Own)
 	{
 		const FItemExplosion* Replacement = Values.FindReplacement<FItemExplosion>();
