@@ -8,6 +8,7 @@
 #include "Carry/CarriableHolder.h"
 #include "Enemies/EnemyCharacter.h"
 #include "InteractionComponent.h"
+#include "Enemies/Types/EnemyCentaurAct.h"
 #include "EnemyCentaur.generated.h"
 
 class UEnemyTelegraphComponent;
@@ -70,6 +71,17 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Centaur")
 	void OnBucketMoved(EEnemyCentaurBucket Position, bool bInstant);
 
+	/** What part of an attack it is at, for its animation. */
+	UFUNCTION(BlueprintPure, Category = "Centaur")
+	EEnemyCentaurAct GetAct() const { return ActState.Act; }
+
+	/** How long the act lasts, s; 0: until the next one. */
+	UFUNCTION(BlueprintPure, Category = "Centaur")
+	float GetActDuration() const { return ActState.Duration; }
+
+	/** Server: the attack goes on to Act; None when it is over. */
+	void SetAct(EEnemyCentaurAct Act, float Duration = 0.f);
+
 	/** What it does harder as its health falls (R18-R21). */
 	UFUNCTION(BlueprintPure, Category = "Centaur")
 	class UEnemyPhasesComponent* GetPhases() const { return Phases; }
@@ -125,4 +137,7 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_BucketPosition)
 	EEnemyCentaurBucket BucketPosition = EEnemyCentaurBucket::Guard;
+
+	UPROPERTY(Replicated)
+	FEnemyCentaurActState ActState;
 };

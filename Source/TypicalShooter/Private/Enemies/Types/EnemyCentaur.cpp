@@ -32,6 +32,7 @@ void AEnemyCentaur::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AEnemyCentaur, BucketPosition);
+	DOREPLIFETIME(AEnemyCentaur, ActState);
 }
 
 void AEnemyCentaur::PostInitializeComponents()
@@ -84,6 +85,15 @@ bool AEnemyCentaur::MoveBucket(const EEnemyCentaurBucket Position)
 	BucketPosition = Position;
 	OnRep_BucketPosition();
 	return true;
+}
+
+void AEnemyCentaur::SetAct(const EEnemyCentaurAct Act, const float Duration)
+{
+	if (HasAuthority())
+	{
+		ActState.Act = Act;
+		ActState.Duration = Duration;
+	}
 }
 
 void AEnemyCentaur::OnRep_BucketPosition()

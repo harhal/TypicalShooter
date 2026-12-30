@@ -33,6 +33,7 @@ void UEnemySlamAbility::SwingUp()
 	if (AEnemyCentaur* Centaur = GetCentaur())
 	{
 		Centaur->MoveBucket(EEnemyCentaurBucket::Overhead);
+		Centaur->SetAct(EEnemyCentaurAct::Swing, WindUpTime);
 		HoldFacing(false);
 	}
 }
@@ -66,6 +67,7 @@ void UEnemySlamAbility::Strike()
 	++BlowsStruck;
 	HoldFacing(true);
 	Centaur->MoveBucket(EEnemyCentaurBucket::Floor);
+	Centaur->SetAct(EEnemyCentaurAct::Strike);
 	const TArray<AActor*> Struck = FindStruck(*Centaur);
 	// Cover first: it does not save whoever is behind it.
 	for (AActor* Actor : Struck)
@@ -111,6 +113,7 @@ void UEnemySlamAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
 	if (AEnemyCentaur* Centaur = Cast<AEnemyCentaur>(&Enemy))
 	{
 		Centaur->MoveBucket(EEnemyCentaurBucket::Guard);
+		Centaur->SetAct(EEnemyCentaurAct::None);
 	}
 	Super::OnEnded(Enemy, bBroken);
 }

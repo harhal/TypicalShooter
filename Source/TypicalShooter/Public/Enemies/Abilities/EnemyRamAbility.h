@@ -9,6 +9,7 @@
 #include "Enemies/Abilities/EnemyDashTask.h"
 #include "EnemyRamAbility.generated.h"
 
+enum class EEnemyCentaurAct : uint8;
 class AEnemyCentaur;
 
 UCLASS(Abstract)
@@ -102,6 +103,8 @@ protected:
 private:
 	enum class EStep : uint8 { None, Pawing, Galloping };
 
+	/** The boss's animation goes on to Act. */
+	void Show(EEnemyCentaurAct Act, float Duration = 0.f) const;
 	void TurnToTarget(AEnemyCharacter& Enemy, float DeltaSeconds) const;
 	void RunInto(AEnemyCentaur& Centaur, float DeltaSeconds);
 	void HitPlayer(const AEnemyCentaur& Centaur, APawn& Player);

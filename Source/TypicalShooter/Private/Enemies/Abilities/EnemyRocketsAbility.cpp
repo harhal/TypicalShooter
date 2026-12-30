@@ -15,6 +15,7 @@ void UEnemyRocketsAbility::Brace()
 	if (AEnemyCentaur* Centaur = Cast<AEnemyCentaur>(GetEnemy()))
 	{
 		Centaur->MoveBucket(EEnemyCentaurBucket::Floor);
+		Centaur->SetAct(EEnemyCentaurAct::Brace, WindUpTime);
 	}
 }
 
@@ -33,6 +34,10 @@ void UEnemyRocketsAbility::StartVolley()
 {
 	HoldFacing(true);
 	AEnemyCharacter* Enemy = GetEnemy();
+	if (AEnemyCentaur* Centaur = Cast<AEnemyCentaur>(Enemy))
+	{
+		Centaur->SetAct(EEnemyCentaurAct::Salvo, VolleyTime);
+	}
 	const APawn* Middle = Enemy ? FindMiddle() : nullptr;
 	if (!Middle)
 	{
@@ -83,6 +88,7 @@ void UEnemyRocketsAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
 	if (AEnemyCentaur* Centaur = Cast<AEnemyCentaur>(&Enemy))
 	{
 		Centaur->MoveBucket(EEnemyCentaurBucket::Guard);
+		Centaur->SetAct(EEnemyCentaurAct::None);
 	}
 	Super::OnEnded(Enemy, bBroken);
 }

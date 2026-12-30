@@ -48,6 +48,7 @@ void UEnemyRamAbility::OnStarted(AEnemyCharacter& Enemy)
 void UEnemyRamAbility::OnEnded(AEnemyCharacter& Enemy, const bool bBroken)
 {
 	Step = EStep::None;
+	Show(EEnemyCentaurAct::None);
 	for (UEnemyTankComponent* Tank : TInlineComponentArray<UEnemyTankComponent*>(&Enemy))
 	{
 		Tank->GetDamagedDelegate().RemoveAll(this);
@@ -60,9 +61,18 @@ void UEnemyRamAbility::HandleTankDamaged(const float Damage)
 	TankDamage += Damage;
 }
 
+void UEnemyRamAbility::Show(const EEnemyCentaurAct Act, const float Duration) const
+{
+	if (AEnemyCentaur* Centaur = Cast<AEnemyCentaur>(GetEnemy()))
+	{
+		Centaur->SetAct(Act, Duration);
+	}
+}
+
 void UEnemyRamAbility::PawGround()
 {
 	Step = EStep::Pawing;
+	Show(EEnemyCentaurAct::Paw, WindUpTime);
 }
 
 FEnemyDash UEnemyRamAbility::AimGallop()
@@ -71,6 +81,7 @@ FEnemyDash UEnemyRamAbility::AimGallop()
 	if (const AEnemyCharacter* Enemy = GetEnemy())
 	{
 		Step = EStep::Galloping;
+		Show(EEnemyCentaurAct::Gallop);
 		HoldFacing(true);
 		Direction = Enemy->GetActorForwardVector();
 		const double Ahead = GetTarget() ? FMath::Max(0.0, EnemyRamAbilityPrivate::FlatTo(*Enemy, *GetTarget()) | Direction) : 0.0;
@@ -87,6 +98,10 @@ FEnemyDash UEnemyRamAbility::AimGallop()
 
 void UEnemyRamAbility::Halt()
 {
+	if (Step == EStep::Galloping)
+	{
+		Show(EEnemyCentaurAct::Brake);
+	}
 	Step = EStep::None;
 }
 
