@@ -40,7 +40,7 @@ namespace EnemiesCentaurTanksTest
 		/** A shot of Amount into Tank from its side of the boss. */
 		void Shoot(const ShootingTest::FWorldFixture& F, const UEnemyTankComponent& Tank, const float Amount) const
 		{
-			const FVector Side = Boss->GetActorRightVector() * FMath::Sign(Tank.GetRelativeLocation().Y);
+			const FVector Side = CentaurTest::SideOf(*Boss, Tank);
 			FProjectileShotParams Params = TestShooting::ShotParams();
 			Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Amount);
 			Params.Speed = 5000.f;

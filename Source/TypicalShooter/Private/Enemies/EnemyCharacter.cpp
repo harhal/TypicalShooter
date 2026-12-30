@@ -147,6 +147,10 @@ void AEnemyCharacter::BeginPlay()
 	Health->MaxHealth *= GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(EnemyLevel);
 	GetCharacterMovement()->MaxWalkSpeed *= GetDefault<UEnemyLevelSettings>()->GetMoveSpeedMultiplier(EnemyLevel);
 	Super::BeginPlay();
+	if (bDead)
+	{
+		OnBodyDied();
+	}
 	if (HasAuthority())
 	{
 		GrantAttack();
@@ -236,6 +240,16 @@ void AEnemyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	DOREPLIFETIME(AEnemyCharacter, bDead);
 }
 
+void AEnemyCharacter::OnRep_Dead()
+{
+	// Before BeginPlay: that does it.
+	if (HasActorBegunPlay())
+	{
+		RemoveDeadCollision();
+		OnBodyDied();
+	}
+}
+
 void AEnemyCharacter::RemoveDeadCollision()
 {
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -268,6 +282,7 @@ void AEnemyCharacter::Die()
 	}
 
 	UE_LOG(LogTypicalShooter, Log, TEXT("Enemy %s died"), *GetName());
+	OnBodyDied();
 	DiedDelegate.Broadcast(this);
 	OnDied.Broadcast(this);
 }

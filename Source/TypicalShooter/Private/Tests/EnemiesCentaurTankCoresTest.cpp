@@ -52,7 +52,7 @@ namespace EnemiesCentaurTankCoresTest
 		ACharacter* SpawnPlayerBeside(const UEnemyTankComponent& Tank) const
 		{
 			UClass* Class = LoadClass<ACharacter>(nullptr, TEXT("/Game/Characters/Blueprints/Common/Common/Common/BP_FirstPersonCharacter.BP_FirstPersonCharacter_C"));
-			const FVector Side = Boss->GetActorRightVector() * FMath::Sign(Tank.GetRelativeLocation().Y);
+			const FVector Side = CentaurTest::SideOf(*Boss, Tank);
 			const FVector Place = Tank.GetComponentLocation() + 90.0 * Side;
 			FActorSpawnParameters Params;
 			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;

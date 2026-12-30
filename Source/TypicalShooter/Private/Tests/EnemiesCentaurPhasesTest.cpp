@@ -12,7 +12,6 @@
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyPhasesComponent.h"
 #include "Enemies/EnemyTankComponent.h"
-#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyRocket.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -164,11 +163,11 @@ bool FEnemiesCentaurPhasesThirdTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	const float TankFull = Scene.GetTank()->GetHealthLeft();
-	TestTrue(TEXT("In armour"), Scene.Boss->GetLook()->IsGroupVisible(TEXT("Armour")));
+	TestTrue(TEXT("In armour"), CentaurTest::IsInArmour(*Scene.Boss));
 	Scene.HitTank(TankFull * 0.7f);
 	Scene.Enter(2);
 	TestEqual(TEXT("The third phase"), Scene.Boss->GetPhases()->GetPhase(), 2);
-	TestFalse(TEXT("The armour fell off"), Scene.Boss->GetLook()->IsGroupVisible(TEXT("Armour")));
+	TestFalse(TEXT("The armour fell off"), CentaurTest::IsInArmour(*Scene.Boss));
 	const float TankLeft = Scene.GetTank()->GetHealthLeft();
 	TestTrue(TEXT("Less is left of the tank, it does not blow up by itself"), TankLeft > 0.f && TankLeft < TankFull * 0.29f && !Scene.GetTank()->HasExploded());
 

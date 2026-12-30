@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Components/SkeletalMeshComponent.h"
 #include "Enemies/EnemyAIController.h"
 #include "Enemies/Types/EnemyCentaur.h"
 #include "GameFramework/Character.h"
@@ -61,6 +62,20 @@ namespace CentaurTest
 		UPlayerLifeComponent* Life = NewObject<UPlayerLifeComponent>(&Player);
 		Life->RegisterComponent();
 		Life->Die();
+	}
+
+	/** The way out from the boss on the side where Tank is. */
+	inline FVector SideOf(const AEnemyCentaur& Boss, const USceneComponent& Tank)
+	{
+		const FVector Right = Boss.GetActorRightVector();
+		return Right * FMath::Sign((Tank.GetComponentLocation() - Boss.GetActorLocation()) | Right);
+	}
+
+	/** Its loose armour is still on (the third phase drops it). */
+	inline bool IsInArmour(AEnemyCentaur& Boss)
+	{
+		const USkeletalMeshComponent* Armour = FindObjectFast<USkeletalMeshComponent>(&Boss, TEXT("Armour"));
+		return Armour && Armour->IsVisible();
 	}
 
 	/** The run's cover of Kind standing at Location. */

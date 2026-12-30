@@ -208,6 +208,10 @@ protected:
 	/** Server: stop, leave the group and go away after DeathLifeSpan (health depleted; types may die on their own). */
 	void Die();
 
+	/** Every machine: it died, its lights go out. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy")
+	void OnBodyDied();
+
 private:
 	void GrantAttack();
 
@@ -216,10 +220,12 @@ private:
 	FEnemyDiedNative DiedDelegate;
 	FEnemySummonedNative SummonedDelegate;
 	/** Every machine: nobody runs into the dead body, shots pass through it. */
-	UFUNCTION()
 	void RemoveDeadCollision();
 
-	UPROPERTY(ReplicatedUsing = RemoveDeadCollision)
+	UFUNCTION()
+	void OnRep_Dead();
+
+	UPROPERTY(ReplicatedUsing = OnRep_Dead)
 	bool bDead = false;
 
 	int32 EnemyLevel = 1;

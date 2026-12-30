@@ -18,7 +18,6 @@
 #include "Enemies/EnemyPhasesComponent.h"
 #include "Enemies/EnemyTankComponent.h"
 #include "Enemies/Tactics/EnemyStaggerComponent.h"
-#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyRocket.h"
 #include "Enemies/Types/EnemyShockwave.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
@@ -168,7 +167,7 @@ namespace EnemiesCentaurNetTest
 			const UEnemyTankComponent* Tank = GetTank(*Copy);
 			const bool bHole = Tank->HasExploded() && !Tank->IsVisible() && Tank->GetCollisionEnabled() == ECollisionEnabled::NoCollision;
 			const bool bPhase = Copy->GetPhases()->GetPhase() == Boss->GetPhases()->GetPhase();
-			const bool bBare = !Copy->GetLook()->IsGroupVisible(TEXT("Armour"));
+			const bool bBare = !CentaurTest::IsInArmour(*Copy);
 			const bool bBucket = Copy->GetBucketPosition() == EEnemyCentaurBucket::Floor
 				&& Copy->GetBucket()->GetRelativeLocation().Equals(Boss->GetBucket()->GetRelativeLocation(), 1.0);
 			const bool bLands = FMath::Abs(Rocket->GetTimeLeft() - Own->GetTimeLeft()) < 0.5f;

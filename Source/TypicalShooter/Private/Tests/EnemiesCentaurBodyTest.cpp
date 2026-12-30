@@ -6,8 +6,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Components/CapsuleComponent.h"
-#include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "LevelGen/LevelGenSettings.h"
 #include "Shooting/HealthComponent.h"
@@ -27,14 +27,14 @@ bool FEnemiesCentaurSizeTest::RunTest(const FString& Parameters)
 	const float Ratio = Half / Player->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
 	TestTrue(FString::Printf(TEXT("Twice the player's height (%.2f)"), Ratio), FMath::IsNearlyEqual(Ratio, 2.f, 0.1f));
 
-	double Top = 0.0;
-	double Bottom = 0.0;
-	for (const FEnemyLookPart& Part : Boss->GetLook()->Look.Parts)
+	const USkeletalMesh* Mesh = Boss->GetMesh()->GetSkeletalMeshAsset();
+	if (!TestNotNull(TEXT("Its mesh"), Mesh))
 	{
-		const FVector Extent = Part.Rotation.RotateVector(Part.Size * 0.5).GetAbs();
-		Top = FMath::Max(Top, Part.Location.Z + Extent.Z);
-		Bottom = FMath::Min(Bottom, Part.Location.Z - Extent.Z);
+		return false;
 	}
+	const FBox Bounds = Mesh->GetImportedBounds().GetBox().ShiftBy(Boss->GetMesh()->GetRelativeLocation());
+	const double Top = Bounds.Max.Z;
+	const double Bottom = Bounds.Min.Z;
 	TestTrue(FString::Printf(TEXT("Stands on its hooves (%.0f)"), Bottom), FMath::IsNearlyEqual(Bottom, -Half, 5.0));
 	TestTrue(FString::Printf(TEXT("The horns fit under a one layer ceiling (%.0f)"), Top + Half), Top > Half && Top + Half < ULevelGenSettings::Get().LayerHeight);
 	return true;
