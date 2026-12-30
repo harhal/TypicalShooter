@@ -47,7 +47,18 @@ void UCharacterActionAnimComponent::AttachHeldWeapon()
 		Held->FirstPersonPrimitiveType = Mesh->FirstPersonPrimitiveType;
 		Held->SetOwnerNoSee(Mesh->bOwnerNoSee);
 		Held->SetOnlyOwnerSee(bFirstPerson);
+		Held->SetVisibility(bHeldWeaponShown);
 		Held->RegisterComponent();
+		HeldWeapons.Add(Held);
+	}
+}
+
+void UCharacterActionAnimComponent::SetHeldWeaponShown(const bool bShown)
+{
+	bHeldWeaponShown = bShown;
+	for (USkeletalMeshComponent* Held : HeldWeapons)
+	{
+		Held->SetVisibility(bShown);
 	}
 }
 

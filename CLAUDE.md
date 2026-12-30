@@ -206,6 +206,7 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Inventory screen, UI (`UI/`) | MVP (model interfaces → presenters → Slate views), screen built in C++, client requests via RPC | `InventoryUI.md` |
 | Power grid, sources, receivers (`PowerGrid/`, `Grenade/`, `Shield/`, `Curses/`, `Stats/`) | items form a grid that feeds weapon / grenade / shield slots and stats | `ItemPowerGrid.md`, `PowerSources.md`, `ReceiverAbilities.md` |
 | Shooting (`Shooting/`) | server GAS abilities, attack attributes, piercing projectiles, damage receivers | `Shooting.md` |
+| NeoPlasma cores, things in the hands (`NeoPlasma/`, `Carry/`) | one rolling, exploding core dropped by drones and carried by hand; its blast leaves a burning pool | `NeoPlasma.md` |
 | Loot (`Loot/`) | templates, modifiers, rarities, tables; seeded deterministic rolls | `LootGeneration.md` |
 | Movement, animation (`Movement/`, `Animation/`) | jump / sprint abilities, body and first person arms anim instances | `Locomotion.md` |
 | Enemies (`Enemies/`) | a StateTree per type that uses GAS abilities (`UEnemyAbility`), group director with attack tokens, tactics and six types | `Enemies.md`, `EnemyBehaviorTrees.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md`, `SummonerBody.md`, `CasterBody.md`, `HackerBody.md`, `RoboHoundBody.md`, boss of level 1: `BossCentaur.md` |

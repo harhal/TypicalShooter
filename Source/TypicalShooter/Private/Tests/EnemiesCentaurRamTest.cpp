@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Carry/HandsComponent.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
 #include "Enemies/Abilities/EnemyRamAbility.h"
 #include "Enemies/Abilities/EnemyTags.h"
@@ -13,6 +14,7 @@
 #include "Shooting/HealthComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
+#include "Tests/NeoPlasmaTestFixture.h"
 
 namespace EnemiesCentaurRamTest
 {
@@ -72,6 +74,10 @@ bool FEnemiesCentaurRamHitsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	UHandsComponent* Hands = NewObject<UHandsComponent>(Scene.Player);
+	Hands->HoldOffset = FVector(60.0, 0.0, 0.0);
+	Hands->RegisterComponent();
+	TestTrue(TEXT("The player carries a core"), Hands->Take(NeoPlasmaTest::Drop(Scene.F, Scene.Player->GetActorLocation() + FVector(0.0, 300.0, -90.0))));
 	TestTrue(TEXT("Used against a player with a free way"), Scene.Use());
 	Scene.F.Tick(Scene.Ram->WindUpTime * 0.8f);
 	TestTrue(TEXT("It paws the ground where it stands"), Scene.Boss->GetActorLocation().Size2D() < 10.0);
@@ -81,6 +87,7 @@ bool FEnemiesCentaurRamHitsTest::RunTest(const FString& Parameters)
 	// The test's player has no client to move it: the throw waits for one.
 	const FVector Throw = Scene.Player->GetCharacterMovement()->PendingLaunchVelocity;
 	TestTrue(TEXT("Thrown off along the gallop and up"), Throw.X > 0.0 && Throw.Z > 0.0);
+	TestFalse(TEXT("The core is knocked out of the hands"), Hands->IsFull());
 	TestTrue(TEXT("It stopped there"), Scene.Boss->GetActorLocation().X > 600.0 && Scene.Boss->GetActorLocation().X < 1200.0);
 	TestFalse(TEXT("... without a stun"), Scene.Boss->IsStaggered());
 	TestEqual(TEXT("The bucket covers it all along"), Scene.Boss->GetBucketPosition(), EEnemyCentaurBucket::Guard);

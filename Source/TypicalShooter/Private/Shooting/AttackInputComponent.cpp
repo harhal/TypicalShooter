@@ -2,6 +2,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
+#include "Carry/HandsComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
@@ -68,6 +69,12 @@ void UAttackInputComponent::HandlePressed(const EAttackInputID Id)
 {
 	if (Id == EAttackInputID::PrimaryAttack)
 	{
+		// Full hands do not shoot, they put the thing down (NeoPlasma R6).
+		bPutsDown = !IsGameInputBlocked() && UHandsComponent::RequestPutDown(GetOwner());
+		if (bPutsDown)
+		{
+			return;
+		}
 		bPrimaryWasReady = CanPressPrimary();
 	}
 	UAbilitySystemComponent* Asc = GetAbilitySystem();
@@ -79,6 +86,10 @@ void UAttackInputComponent::HandlePressed(const EAttackInputID Id)
 
 void UAttackInputComponent::HandleReleased(const EAttackInputID Id)
 {
+	if (Id == EAttackInputID::PrimaryAttack)
+	{
+		bPutsDown = false;
+	}
 	UAbilitySystemComponent* Asc = GetAbilitySystem();
 	if (!Asc)
 	{
@@ -102,6 +113,10 @@ void UAttackInputComponent::HandleReleased(const EAttackInputID Id)
 
 void UAttackInputComponent::HandlePrimaryHeld()
 {
+	if (bPutsDown)
+	{
+		return;
+	}
 	// The attack ends on an empty magazine (and may be taken away while it reloads): a button still held when it can be
 	// used again presses it anew.
 	const bool bReady = CanPressPrimary();

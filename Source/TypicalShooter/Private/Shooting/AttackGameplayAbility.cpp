@@ -3,6 +3,7 @@
 #include "AbilitySystemComponent.h"
 #include "Animation/CharacterActionAnimComponent.h"
 #include "Animation/CharacterActionTags.h"
+#include "Carry/CarryTags.h"
 #include "Movement/MovementTags.h"
 #include "Engine/World.h"
 #include "InventoryItem.h"
@@ -23,6 +24,7 @@ UAttackGameplayAbility::UAttackGameplayAbility()
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
 	bReplicateInputDirectly = true; // the server checks the held button to repeat bursts
 	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Sprint); // locomotion R2: attacking ends a sprint
+	ActivationBlockedTags.AddTag(CarryTags::State_HandsFull);
 }
 
 bool UAttackGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,

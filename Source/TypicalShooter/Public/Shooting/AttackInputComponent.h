@@ -45,6 +45,8 @@ private:
 	/** The primary attack is granted and would activate: loaded, its slot not cooling down. */
 	bool CanPressPrimary() const;
 	bool bPrimaryWasReady = false;
+	/** This press put down what was in the hands: it does not shoot until released. */
+	bool bPutsDown = false;
 	UAbilitySystemComponent* GetAbilitySystem() const;
 	/** The inventory or the key bindings screen is open (the controller says so): attack keys are ignored. */
 	bool IsGameInputBlocked() const;

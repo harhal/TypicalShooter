@@ -12,6 +12,7 @@
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "UI/InventoryUISubsystem.h"
+#include "Carry/HandsComponent.h"
 #include "InteractionComponent.h"
 #include "Interaction/InteractionHighlight.h"
 #include "ItemsContainer.h"
@@ -422,7 +423,7 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		StationScreen->Close();
 		return;
 	}
-	if (bContainerOpened)
+	if (bContainerOpened || UHandsComponent::RequestPutDown(GetPawn()))
 	{
 		return;
 	}
@@ -435,6 +436,7 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 	}
 
 	IPlayerInteractive::Execute_Interact(Target, IPlayerInteractive::Execute_GetInteractionType(Target));
+	UHandsComponent::TakeInto(GetPawn(), Target);
 	PlayInteractAction();
 	if (!HasAuthority() && !Target->IsA<AItemsContainer>())
 	{
@@ -462,6 +464,7 @@ void ATypicalShooterPlayerController::ServerInteract_Implementation(AActor* Targ
 	if (IsInInteractionRange(Target) && Target->Implements<UPlayerInteractive>() && !Target->IsA<AItemsContainer>())
 	{
 		IPlayerInteractive::Execute_Interact(Target, IPlayerInteractive::Execute_GetInteractionType(Target));
+		UHandsComponent::TakeInto(GetPawn(), Target);
 	}
 }
 

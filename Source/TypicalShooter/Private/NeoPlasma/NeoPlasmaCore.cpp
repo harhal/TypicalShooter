@@ -1,9 +1,11 @@
 #include "NeoPlasma/NeoPlasmaCore.h"
 
+#include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Misc/DataValidation.h"
 #include "NeoPlasma/NeoPlasmaTriggerComponent.h"
+#include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
 
 ANeoPlasmaCore::ANeoPlasmaCore()
@@ -12,6 +14,11 @@ ANeoPlasmaCore::ANeoPlasmaCore()
 	SetReplicatingMovement(true);
 	Ball = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Ball"));
 	SetRootComponent(Ball);
+	InteractionSphere = CreateDefaultSubobject<USphereComponent>(TEXT("InteractionSphere"));
+	InteractionSphere->SetupAttachment(Ball);
+	InteractionSphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	InteractionSphere->SetCollisionResponseToAllChannels(ECR_Ignore);
+	InteractionSphere->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Overlap);
 	Trigger = CreateDefaultSubobject<UNeoPlasmaTriggerComponent>(TEXT("Trigger"));
 }
 
@@ -35,8 +42,37 @@ void ANeoPlasmaCore::BeginPlay()
 	Trigger->GetTriggered().BindUObject(this, &ANeoPlasmaCore::HandleHit);
 }
 
+void ANeoPlasmaCore::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ANeoPlasmaCore, bCarried);
+}
+
+void ANeoPlasmaCore::SetCarried(const bool bInCarried)
+{
+	bCarried = bInCarried;
+	GetWorldTimerManager().ClearTimer(ChainTimer);
+	ApplyCarried();
+	ForceNetUpdate();
+}
+
+void ANeoPlasmaCore::ApplyCarried()
+{
+	Ball->SetSimulatePhysics(!bCarried);
+	Ball->SetCollisionEnabled(bCarried ? ECollisionEnabled::NoCollision : GetDefault<ANeoPlasmaCore>(GetClass())->Ball->GetCollisionEnabled());
+	InteractionSphere->SetCollisionEnabled(bCarried ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryOnly);
+	if (bCarried && !HasAuthority())
+	{
+		OnRep_AttachmentReplication(); // may have come while it still rolled
+	}
+}
+
 void ANeoPlasmaCore::HandleHit(AActor* Source, const bool bByBlast)
 {
+	if (bCarried)
+	{
+		return;
+	}
 	if (!bByBlast || ChainDelay <= 0.f)
 	{
 		Explode(Source);
@@ -75,6 +111,10 @@ EDataValidationResult ANeoPlasmaCore::IsDataValid(FDataValidationContext& Contex
 	if (!Ball->GetStaticMesh() || !Ball->BodyInstance.bSimulatePhysics)
 	{
 		Context.AddError(INVTEXT("The core does not roll: Ball -> Static Mesh, Simulate Physics."));
+	}
+	if (DisplayName.IsEmpty())
+	{
+		Context.AddError(INVTEXT("The core has no name in the interaction list: Display Name."));
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
 }

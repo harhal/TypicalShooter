@@ -5,6 +5,7 @@
 #include "Animation/CharacterActionAnimComponent.h"
 #include "Animation/FirstPersonWeaponAim.h"
 #include "Camera/CameraComponent.h"
+#include "Carry/HandsComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "EnhancedInputComponent.h"
@@ -94,6 +95,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	WeaponKick = CreateDefaultSubobject<UWeaponKickComponent>(TEXT("Weapon Kick"));
 
 	InteractionComponent = CreateDefaultSubobject<UInteractionComponent>(TEXT("Interaction Component"));
+	Hands = CreateDefaultSubobject<UHandsComponent>(TEXT("Hands"));
 
 	InventoryComponent = CreateDefaultSubobject<UInventoryComponent>(TEXT("Inventory Component"));
 	PowerGrid = CreateDefaultSubobject<UPowerGridComponent>(TEXT("Power Grid"));

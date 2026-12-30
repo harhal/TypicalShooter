@@ -1,5 +1,6 @@
 #include "Movement/SprintGameplayAbility.h"
 
+#include "Carry/CarryTags.h"
 #include "GameFramework/Character.h"
 #include "Movement/MovementTags.h"
 #include "Movement/TSCharacterMovementComponent.h"
@@ -9,6 +10,7 @@ USprintGameplayAbility::USprintGameplayAbility()
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::LocalPredicted;
 	SetAssetTags(FGameplayTagContainer(MovementTags::Ability_Movement_Sprint));
+	ActivationBlockedTags.AddTag(CarryTags::State_HandsFull);
 }
 
 UTSCharacterMovementComponent* USprintGameplayAbility::GetMovement(const FGameplayAbilityActorInfo* ActorInfo)

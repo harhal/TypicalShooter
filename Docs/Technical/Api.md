@@ -84,6 +84,8 @@ C++ хранит состояние и правила, поведение пиш
 
 ## НеоПлазма — `NeoPlasma/`
 - `ANeoPlasmaCore::Drop(World, Class, Place, Velocity, DamageScale)` — сервер: ядро выпадает на пол; дальше живёт само.
+- `UHandsComponent` (`Carry/`, на персонаже): `Take(Thing)`, `PutDown()`, `Drop()` — сервер; `RequestPutDown(Pawn)` — с клиента, ложь = руки пусты; `GetCarried()`, событие
+  `OnHandsChanged` — на всех машинах. Носить можно любой актор с `ICarriable`. Способность, которой нужны руки, блокируется тегом `CarryTags::State_HandsFull`.
 - `FNeoPlasmaBlast::Explode(Holder, Center, DamageScale, Source)` — сервер: общий взрыв и лужа; `Holder` не ранит. Числа — в `BP_NeoPlasmaCore`.
 
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`

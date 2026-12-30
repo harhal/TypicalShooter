@@ -1,5 +1,6 @@
 #include "Enemies/Abilities/EnemyRamAbility.h"
 
+#include "Carry/HandsComponent.h"
 #include "Enemies/Abilities/EnemyRamPath.h"
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/EnemyTankComponent.h"
@@ -157,6 +158,10 @@ void UEnemyRamAbility::HitPlayer(const AEnemyCentaur& Centaur, APawn& Player)
 	}
 	if (ACharacter* Character = Cast<ACharacter>(&Player))
 	{
+		if (UHandsComponent* Hands = UHandsComponent::Find(Character))
+		{
+			Hands->Drop();
+		}
 		Character->LaunchCharacter(Direction * ThrowSpeed.X + FVector(0.0, 0.0, ThrowSpeed.Y), true, true);
 	}
 }
