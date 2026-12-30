@@ -56,7 +56,8 @@
   0 — обычное опустошение. Сейчас отвечает `GameLoop/RebirthComponent.h`.
 - `GameLoop/RunSession.h` — `BeginLevel()` / `GetLevelBegunDelegate()` на сервере: игроки попали на новый уровень; сюда подписывается
   всё, что даётся раз за уровень.
-- `Shooting/ShotVolley.h` — `ShotVolley::Fire(стрелок, FShotVolley)`: один выстрел любого оружия (сервер). `FBurstSchedule` — когда
+- `Shooting/ShotVolley.h` — `ShotVolley::Fire(стрелок, FShotVolley)`: один выстрел любого оружия (сервер); `FireFrom` — то же из точки, `GetRoom` — сколько
+  снарядов связки стрелка ещё могут выпустить. `FBurstSchedule` — когда
   пора стрелять, без мира и таймеров.
 - `Shooting/ShotDamage.h` — `FShotDamage`: числа по типам и теги `Damage.Trait.*` (`HasTrait`), доходят до получателя урона.
 - `Shooting/ShotExplosion.h` — `FShotExplosion::Explode(World, Center, Curse, Source)`: взрыв чего угодно (сервер); без радиуса или
@@ -68,6 +69,9 @@
     `GetItemInSlot`, `GetNeighbors`, `FindItems(роль или особенность)`.
   - Событие `OnTrigger(FItemTrigger)` — что случилось со снарядом предмета: вид `Item.Trigger.*`, точка, нормаль, направление, цель, величина.
     Только на сервере и пока предмет работает.
+  - `FireLinked(оружие, точка, направления, кого не задевать)` — выстрел оружием у выхода «оружие», на сервере. Отвечает, сколько снарядов
+    вылетело; 0 — не подключено, не хватает питания или исчерпан бюджет. Ничего не греет: нагрев добавляет вызвавший (`AddHeat`).
+    Событие `FireFrom` переопределяет абилка, которая стреляет не снарядами. `GetDirectionsAround(ось, сколько)` — направления по кругу.
   - `UItemAttackAbility` — готовая атака оружия: снаряд, рисунок и вид взрыва в блюпринте, числа из сборки.
   - Новый вид заменяемого поведения: наследник `FItemBehavior` (`ItemBuild/ItemBehavior.h`), в абилке —
     `GetBuildValues()->FindReplacement<Вид>()`, `nullptr` = замены нет.

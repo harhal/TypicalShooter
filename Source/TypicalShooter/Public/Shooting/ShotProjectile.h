@@ -52,6 +52,10 @@ struct TYPICALSHOOTER_API FProjectileShotParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ExcludeBaseStruct))
 	TInstancedStruct<FReceiverCurse> Curse;
 
+	/** Never hit by this shot: a shot that starts at somebody flies away from them (ItemUpgrades R43). */
+	UPROPERTY(BlueprintReadWrite, Category = "Shot")
+	TObjectPtr<AActor> Ignored;
+
 	/** The crit rolled at the shot (already in Damage); shown on the shooter's hit marker (enemy tactics R26). */
 	UPROPERTY(BlueprintReadWrite, Category = "Shot")
 	bool bCrit = false;
@@ -132,6 +136,14 @@ private:
 	/** Flight parameters replicated once, so clients simulate the same trajectory (x = speed, y = gravity scale). */
 	UPROPERTY(ReplicatedUsing = OnRep_Flight)
 	FVector2D Flight = FVector2D::ZeroVector;
+
+	UFUNCTION()
+	void OnRep_Ignored() { ApplyIgnored(); }
+	void ApplyIgnored() const;
+
+	/** Params.Ignored for the clients, who fly the same shot. */
+	UPROPERTY(ReplicatedUsing = OnRep_Ignored)
+	TObjectPtr<AActor> IgnoredActor;
 
 	FVector LastLocation = FVector::ZeroVector;
 	float TraveledDistance = 0.f;

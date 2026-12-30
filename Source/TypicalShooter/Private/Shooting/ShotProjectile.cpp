@@ -61,6 +61,7 @@ AShotProjectile* AShotProjectile::SpawnShot(UWorld* World, const TSubclassOf<ASh
 		Projectile->Params.Damage.Tags.AddTag(ShootingTags::Damage_Trait_Sticky);
 	}
 	Projectile->Flight = FVector2D(Params.Speed, Params.GravityScale);
+	Projectile->IgnoredActor = Params.Ignored;
 	Projectile->ApplyParams(); // before FinishSpawning: the movement component turns InitialSpeed into velocity there
 	Projectile->FinishSpawning(SpawnTransform);
 	return Projectile;
@@ -111,6 +112,7 @@ void AShotProjectile::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME_CONDITION(AShotProjectile, Flight, COND_InitialOnly);
+	DOREPLIFETIME_CONDITION(AShotProjectile, IgnoredActor, COND_InitialOnly);
 }
 
 void AShotProjectile::PostNetReceiveVelocity(const FVector& NewVelocity)
@@ -123,8 +125,17 @@ void AShotProjectile::BeginPlay()
 	Super::BeginPlay();
 	Collision->IgnoreActorWhenMoving(GetOwner(), true);
 	Collision->IgnoreActorWhenMoving(GetInstigator(), true);
+	ApplyIgnored();
 	Movement->OnProjectileStop.AddDynamic(this, &AShotProjectile::OnStopped);
 	LastLocation = GetActorLocation();
+}
+
+void AShotProjectile::ApplyIgnored() const
+{
+	if (IgnoredActor)
+	{
+		Collision->IgnoreActorWhenMoving(IgnoredActor, true);
+	}
 }
 
 void AShotProjectile::Tick(const float DeltaSeconds)

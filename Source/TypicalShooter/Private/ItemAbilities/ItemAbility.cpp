@@ -1,11 +1,13 @@
 #include "ItemAbilities/ItemAbility.h"
 
+#include "AbilitySystemComponent.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "ItemAbilities/ItemTrigger.h"
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildComponent.h"
 #include "ItemBuild/ItemBuildFragment.h"
+#include "ItemBuild/ItemBuildTags.h"
 #include "ItemBuild/SlotHeatComponent.h"
 
 namespace ItemAbilityLocal
@@ -32,6 +34,8 @@ void UItemAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, con
 	{
 		return;
 	}
+	Host = FindHost(*ActorInfo, Spec.Handle);
+	bLinked = Host.IsValid();
 	if (UItemBuildComponent* BuildsPtr = Builds.Get())
 	{
 		BuildsChangedHandle = BuildsPtr->GetBuildsChangedDelegate().AddUObject(this, &ThisClass::HandleBuildsChanged);
@@ -40,6 +44,7 @@ void UItemAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, con
 	{
 		StateChangedHandle = ItemPtr->GetStateChangedDelegate().AddUObject(this, &ThisClass::HandleItemStateChanged);
 	}
+	SyncLinked();
 }
 
 void UItemAbility::OnRemoveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec)
@@ -55,6 +60,10 @@ void UItemAbility::OnRemoveAbility(const FGameplayAbilityActorInfo* ActorInfo, c
 	if (IsOnServer())
 	{
 		OnRemovedFromSlot();
+		if (UAbilitySystemComponent* Asc = ActorInfo->AbilitySystemComponent.Get())
+		{
+			Linked.Sync(*Asc, {});
+		}
 	}
 	Super::OnRemoveAbility(ActorInfo, Spec);
 }
@@ -67,6 +76,10 @@ UInventoryItem* UItemAbility::GetItem() const
 
 int32 UItemAbility::GetItemSlot() const
 {
+	if (bLinked)
+	{
+		return GetUseIndex() != INDEX_NONE ? Host->GetItemSlot() : INDEX_NONE;
+	}
 	const UItemBuildComponent* BuildsPtr = Builds.Get();
 	const UInventoryItem* ItemPtr = GetItem();
 	return BuildsPtr && ItemPtr ? BuildsPtr->GetSlotBuilds().IndexOfByPredicate([ItemPtr](const FItemSlotBuild& Build)
@@ -78,7 +91,7 @@ int32 UItemAbility::GetItemSlot() const
 const FItemBuildValues* UItemAbility::GetBuildValues() const
 {
 	const FItemSlotBuild* Build = GetBuild();
-	return Build ? Build->GetValues() : nullptr;
+	return Build ? &Build->Uses[GetUseIndex()].Values : nullptr;
 }
 
 float UItemAbility::GetItemProperty(const FGameplayTag Property) const
@@ -98,10 +111,10 @@ TArray<UInventoryItem*> UItemAbility::GetUpgrades(const FGameplayTag Role) const
 	TArray<UInventoryItem*> Upgrades;
 	if (const FItemSlotBuild* Build = GetBuild())
 	{
+		const int32 UseIndex = GetUseIndex();
 		for (const FItemBuildUse& Use : Build->Uses)
 		{
-			// The base is the first use: its upgrades have the parent 0.
-			if (Use.Parent == 0 && Use.Role == Role && Use.Item.IsValid())
+			if (Use.Parent == UseIndex && Use.Role == Role && Use.Item.IsValid())
 			{
 				Upgrades.Add(Use.Item.Get());
 			}
@@ -208,11 +221,79 @@ const FItemSlotBuild* UItemAbility::GetBuild() const
 const FItemBuildUse* UItemAbility::FindUpgrade(const UInventoryItem* Upgrade) const
 {
 	const FItemSlotBuild* Build = Upgrade ? GetBuild() : nullptr;
-	return Build ? Build->Uses.FindByPredicate([Upgrade](const FItemBuildUse& Use) { return Use.Parent == 0 && Use.Item == Upgrade; }) : nullptr;
+	return Build ? Build->Uses.FindByPredicate([Upgrade, UseIndex = GetUseIndex()](const FItemBuildUse& Use)
+	{
+		return Use.Parent == UseIndex && Use.Item == Upgrade;
+	}) : nullptr;
+}
+
+int32 UItemAbility::GetUseIndex() const
+{
+	if (!bLinked)
+	{
+		return GetItemSlot() != INDEX_NONE ? 0 : INDEX_NONE; // the base is the first use
+	}
+	const UItemAbility* HostPtr = Host.Get();
+	const FItemSlotBuild* Build = HostPtr ? HostPtr->GetBuild() : nullptr;
+	return Build ? Build->Uses.IndexOfByPredicate([this, HostUse = HostPtr->GetUseIndex()](const FItemBuildUse& Use)
+	{
+		return Use.Parent == HostUse && Use.Role == ItemBuildTags::Item_Role_Weapon && Use.Item == Item;
+	}) : INDEX_NONE;
+}
+
+UItemAbility* UItemAbility::FindHost(const FGameplayAbilityActorInfo& ActorInfo, const FGameplayAbilitySpecHandle& Handle) const
+{
+	if (const UAbilitySystemComponent* Asc = ActorInfo.AbilitySystemComponent.Get())
+	{
+		for (const FGameplayAbilitySpec& Spec : Asc->GetActivatableAbilities())
+		{
+			UItemAbility* Ability = Cast<UItemAbility>(Spec.GetPrimaryInstance());
+			if (Ability && Ability->Linked.Contains(Handle))
+			{
+				return Ability;
+			}
+		}
+	}
+	return nullptr;
+}
+
+void UItemAbility::SyncLinked()
+{
+	if (UAbilitySystemComponent* Asc = GetAbilitySystemComponentFromActorInfo())
+	{
+		Linked.Sync(*Asc, GetUpgrades(ItemBuildTags::Item_Role_Weapon));
+	}
+}
+
+int32 UItemAbility::FireLinked(UInventoryItem* Weapon, const FVector& Location, const TArray<FVector>& Directions, AActor* Ignored)
+{
+	UAbilitySystemComponent* Asc = IsOnServer() ? GetAbilitySystemComponentFromActorInfo() : nullptr;
+	UItemAbility* Ability = Asc && FindUpgrade(Weapon) ? Linked.Find(*Asc, Weapon) : nullptr;
+	return Ability ? Ability->FireFrom(Location, Directions, Ignored) : 0;
+}
+
+int32 UItemAbility::FireFrom_Implementation(const FVector& Location, const TArray<FVector>& Directions, AActor* Ignored)
+{
+	return 0;
+}
+
+TArray<FVector> UItemAbility::GetDirectionsAround(const FVector& Axis, const int32 Count)
+{
+	FVector First;
+	FVector Second;
+	(Axis.IsNearlyZero() ? FVector::UpVector : Axis.GetSafeNormal()).FindBestAxisVectors(First, Second);
+	TArray<FVector> Directions;
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		const double Angle = UE_DOUBLE_TWO_PI * Index / Count;
+		Directions.Add(First * FMath::Cos(Angle) + Second * FMath::Sin(Angle));
+	}
+	return Directions;
 }
 
 void UItemAbility::HandleBuildsChanged(UItemBuildComponent* ChangedBuilds)
 {
+	SyncLinked();
 	// An item taken out of its slot loses the ability: OnRemovedFromSlot tells it.
 	if (GetItemSlot() != INDEX_NONE)
 	{

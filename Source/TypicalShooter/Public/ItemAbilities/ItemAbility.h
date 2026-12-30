@@ -4,6 +4,7 @@
 #pragma once
 
 #include "Abilities/GameplayAbility.h"
+#include "ItemAbilities/LinkedAbilities.h"
 #include "ItemAbility.generated.h"
 
 class UInventoryComponent;
@@ -26,7 +27,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item")
 	UInventoryItem* GetItem() const;
 
-	/** The slot the item works in; -1 if in none. */
+	/** The slot the item works in, for a linked weapon the one of its host; -1 if in none. */
 	UFUNCTION(BlueprintPure, Category = "Item")
 	int32 GetItemSlot() const;
 
@@ -77,6 +78,16 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item")
 	bool IsActivelyCooled() const;
 
+	/** Server. Fires Weapon, linked to the item's weapon port, from Location: a shot in each of Directions that does not touch Ignored.
+	 *  Returns the number of projectiles; 0 if it is not linked, lacks power (R48) or the owner has too many in the air (R50).
+	 *  It heats nothing: whoever fires decides about the heat (R44). */
+	UFUNCTION(BlueprintCallable, Category = "Item|Linked")
+	int32 FireLinked(UInventoryItem* Weapon, const FVector& Location, const TArray<FVector>& Directions, AActor* Ignored);
+
+	/** Count directions evenly around Axis, across it. */
+	UFUNCTION(BlueprintPure, Category = "Item|Linked")
+	static TArray<FVector> GetDirectionsAround(const FVector& Axis, int32 Count);
+
 	/** Server. Destroys an item of the inventory, this one or another. False for a built-in item: it lies in no cell. */
 	UFUNCTION(BlueprintCallable, Category = "Item|Inventory")
 	bool ConsumeItem(UInventoryItem* Consumed);
@@ -85,6 +96,10 @@ public:
 	virtual void OnRemoveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec) override;
 
 protected:
+	/** Server: the host fires the item from a point, see FireLinked. A weapon that shoots no projectiles says here what it does. */
+	UFUNCTION(BlueprintNativeEvent, Category = "Item|Linked")
+	int32 FireFrom(const FVector& Location, const TArray<FVector>& Directions, AActor* Ignored);
+
 	/** Final numbers and traits of the item, valid until the inventory changes; null outside a slot. */
 	const FItemBuildValues* GetBuildValues() const;
 
@@ -109,6 +124,11 @@ private:
 	bool IsOnServer() const;
 	UInventoryComponent* GetInventory() const;
 	const FItemSlotBuild* GetBuild() const;
+	/** Index of the item's use in GetBuild; none if it does not work. */
+	int32 GetUseIndex() const;
+	/** The ability that gave this one as a linked weapon's. */
+	UItemAbility* FindHost(const FGameplayAbilityActorInfo& ActorInfo, const FGameplayAbilitySpecHandle& Handle) const;
+	void SyncLinked();
 	/** Its use at one of the item's own ports. */
 	const FItemBuildUse* FindUpgrade(const UInventoryItem* Upgrade) const;
 	void HandleBuildsChanged(UItemBuildComponent* ChangedBuilds);
@@ -117,6 +137,10 @@ private:
 	/** What it was given with. A client may get the ability before its item: ask GetItem. */
 	TWeakObjectPtr<UInventoryItem> Item;
 	TWeakObjectPtr<UItemBuildComponent> Builds;
+	/** Server, of a linked weapon's ability; once the host is gone it never works again (R49). */
+	TWeakObjectPtr<UItemAbility> Host;
+	bool bLinked = false;
+	FLinkedAbilities Linked;
 	FDelegateHandle BuildsChangedHandle;
 	FDelegateHandle StateChangedHandle;
 };

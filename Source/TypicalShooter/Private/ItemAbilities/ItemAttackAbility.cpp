@@ -139,6 +139,26 @@ void UItemAttackAbility::FireShot()
 	AddHeat(Heat);
 }
 
+int32 UItemAttackAbility::FireFrom_Implementation(const FVector& Location, const TArray<FVector>& Directions, AActor* Ignored)
+{
+	const FItemBuildValues* Values = GetBuildValues();
+	if (!Values || !ItemAttackStats::HasRequiredPower(*Values))
+	{
+		return 0;
+	}
+	AActor& Shooter = *GetAvatarActorFromActorInfo();
+	const FShotVolley Volley = MakeVolley(*Values);
+	const int32 Room = ShotVolley::GetRoom(Shooter);
+	int32 Fired = 0;
+	for (const FVector& Direction : Directions)
+	{
+		const TArray<AShotProjectile*> Shots = ShotVolley::FireFrom(Shooter, Volley, Location, Direction, Ignored, Room - Fired);
+		Follow(Shots);
+		Fired += Shots.Num();
+	}
+	return Fired;
+}
+
 void UItemAttackAbility::Follow(const TArray<AShotProjectile*>& Shots)
 {
 	for (AShotProjectile* Shot : Shots)

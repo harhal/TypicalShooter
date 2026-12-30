@@ -50,9 +50,11 @@ public:
 	UTestItemAttackAbility(); // explosions without a falloff
 
 	TArray<FItemTrigger> Triggers;
+	/** Of every weapon linked to it, around the hit; it takes their heat. */
+	int32 LinkedShotsPerHit = 0;
 
 protected:
-	virtual void OnTrigger_Implementation(const FItemTrigger& Trigger) override { Triggers.Add(Trigger); }
+	virtual void OnTrigger_Implementation(const FItemTrigger& Trigger) override;
 };
 
 UCLASS(NotBlueprintable, HideDropdown)

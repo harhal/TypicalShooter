@@ -34,6 +34,14 @@ namespace ShotVolley
 	/** Server: spawns the projectiles and returns them. */
 	TYPICALSHOOTER_API TArray<AShotProjectile*> Fire(AActor& Shooter, const FShotVolley& Volley);
 
+	/** Server: the same shot from Location towards Direction, not from the muzzle; no more than MaxShots projectiles, none of which
+	 *  hits Ignored. */
+	TYPICALSHOOTER_API TArray<AShotProjectile*> FireFrom(AActor& Shooter, const FShotVolley& Volley, const FVector& Location,
+		const FVector& Direction, AActor* Ignored, int32 MaxShots);
+
+	/** Projectiles the shooter's linked weapons may still fire now (ItemUpgrades R50). */
+	TYPICALSHOOTER_API int32 GetRoom(const AActor& Shooter);
+
 	/** Kicks the shooter's aim (R12) and plays its shot animation, if it has the components. */
 	TYPICALSHOOTER_API void PlayRecoil(const AActor& Shooter, const FAttackStats& Stats);
 }

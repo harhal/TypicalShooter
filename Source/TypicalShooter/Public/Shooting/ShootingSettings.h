@@ -27,4 +27,8 @@ public:
 	/** Component tag and weapon mesh socket of the point where projectiles start. */
 	UPROPERTY(Config, EditAnywhere, Category = "Attack")
 	FName MuzzleName;
+
+	/** Projectiles of one shooter in the air at which linked weapons do not fire (ItemUpgrades R50); the weapon in hand always does. */
+	UPROPERTY(Config, EditAnywhere, Category = "Attack", meta = (ClampMin = 1))
+	int32 MaxLivingProjectiles = 0;
 };
