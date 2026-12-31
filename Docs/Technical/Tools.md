@@ -34,6 +34,9 @@ Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все 
 Enemy Look, Enemy Weak Spots, Game Items, Game Loop,
 Game Input, HUD Style, Interaction, Inventory UI, Item Build, Item Cells, Item Editor, Item Info, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Meta Progress, Shooting, Shop, State Indicators, Story, Weapon Smoke.
 
+Сеть: `NetClientTicksPerSecond=1000` в `Config/DefaultEngine.ini` — сервер обслуживает всех клиентов каждый кадр. С движковыми 200 неподвижный
+объект мог не дойти до вошедшего позже; ловит `NeoPlasma.Container.Replicates`.
+
 ## Командная строка
 Сборка (редактор закрыт):
 ```powershell
