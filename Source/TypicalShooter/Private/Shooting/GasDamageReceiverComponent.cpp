@@ -39,5 +39,6 @@ void UGasDamageReceiverComponent::ReceiveShotDamage(const FShotDamage& Damage, c
 	{
 		Spec.Data->SetSetByCallerMagnitude(Type, FMath::Max(0.f, Taken.Get(Type)));
 	}
+	Spec.Data->AppendDynamicAssetTags(Damage.Tags);
 	Asc->ApplyGameplayEffectSpecToSelf(*Spec.Data);
 }

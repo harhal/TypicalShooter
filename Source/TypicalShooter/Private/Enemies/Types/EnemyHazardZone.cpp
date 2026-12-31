@@ -100,6 +100,7 @@ void AEnemyHazardZone::BurnActor(AActor& Actor) const
 	{
 		FShotDamage Hit;
 		Hit.Amounts.Add(ShootingTags::Damage_Type_Physical, Damage);
+		Hit.Tags.AddTag(ShootingTags::Damage_Trait_Burning);
 		Hit.Instigator = GetDamageInstigator();
 		Receiver->ReceiveShotDamage(Hit, FHitResult(&Actor, nullptr, Actor.GetActorLocation(), FVector::UpVector));
 	}

@@ -7,6 +7,7 @@
 #include "Blood/BloodSettings.h"
 #include "Engine/World.h"
 #include "Shooting/HealthAttributeSet.h"
+#include "Shooting/ShootingTags.h"
 #include "TypicalShooter.h"
 
 UBleedingComponent::UBleedingComponent()
@@ -31,10 +32,10 @@ void UBleedingComponent::BeginPlay()
 	Health->GetHurtDelegate().AddUObject(this, &UBleedingComponent::HandleHurt);
 }
 
-void UBleedingComponent::HandleHurt(const float LostHealth)
+void UBleedingComponent::HandleHurt(const float LostHealth, const FGameplayTagContainer& Tags)
 {
 	const UBloodRules* Rules = UBloodSettings::GetRules();
-	if (!Rules || Rules->Prices.Wound <= 0.f)
+	if (!Rules || Rules->Prices.Wound <= 0.f || Tags.HasTag(ShootingTags::Damage_Trait_Burning))
 	{
 		return;
 	}

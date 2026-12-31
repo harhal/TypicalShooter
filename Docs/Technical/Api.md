@@ -170,7 +170,7 @@ C++ хранит состояние и правила, поведение пиш
 - `UBloodPuddleSubsystem::Spill(From, Portions)` — только сервер: кровь на пол под точкой; `false`, если пола нет. `GetPuddles()` — лужи, старшая первой. `ABloodPuddle::Drink(Wanted)` — выпить, пустая лужа исчезает.
 - `UBloodTankComponent` — бак: сервер `Add` / `TakeAll`, на всех машинах `GetPortions`, `IsFull`, `GetChangedDelegate`.
 - Кто должен кровоточить, получает `UBleedingComponent` (нужны ASC и `UHealthAttributeSet`). Отнять здоровье, не пролив крови, — `UHealthComponent::Lose`.
-- `UHealthAttributeSet::GetHurtDelegate()` — сервер: сколько здоровья отнял урон.
+- `UHealthAttributeSet::GetHurtDelegate()` — сервер: сколько здоровья отнял урон и теги этого урона (`Damage.Trait.*`).
 
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.

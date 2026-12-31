@@ -13,7 +13,7 @@
 	GAMEPLAYATTRIBUTE_VALUE_SETTER(PropertyName) \
 	GAMEPLAYATTRIBUTE_VALUE_INITTER(PropertyName)
 
-DECLARE_MULTICAST_DELEGATE_OneParam(FHealthHurtNative, float /*LostHealth*/);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FHealthHurtNative, float /*LostHealth*/, const FGameplayTagContainer& /*Tags*/);
 
 UCLASS()
 class TYPICALSHOOTER_API UHealthAttributeSet : public UAttributeSet
@@ -34,7 +34,7 @@ public:
 	FGameplayAttributeData IncomingDamage;
 	TS_ATTRIBUTE_ACCESSORS(UHealthAttributeSet, IncomingDamage)
 
-	/** Server: damage took this much health away. Health that is lost past damage is not told. */
+	/** Server: damage with these tags (its traits) took this much health away. Health that is lost past damage is not told. */
 	FHealthHurtNative& GetHurtDelegate() const { return HurtDelegate; }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
