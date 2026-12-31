@@ -2,6 +2,7 @@
 
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "ItemBuild/CellOutage.h"
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildFragment.h"
 #include "ItemBuild/ItemBuildSettings.h"
@@ -176,10 +177,11 @@ TArray<FItemSlotBuild> UItemBuildComponent::Preview(const TConstArrayView<TPair<
 	{
 		return Builds;
 	}
+	const TArray<FHhAxialCoord> Disabled = CellOutage::GetDisabled(*InventoryPtr, Items);
 	FPlacedItems Placed;
 	for (const TPair<UInventoryItem*, FHhAxialCoord>& Item : Items)
 	{
-		if (InventoryPtr->IsLocationInBounds(Item.Value)) // an area may have closed over its items
+		if (InventoryPtr->IsLocationInBounds(Item.Value) && !Disabled.Contains(Item.Value)) // an area may have closed over its items
 		{
 			Placed.Add(Item.Key, Item.Value);
 		}

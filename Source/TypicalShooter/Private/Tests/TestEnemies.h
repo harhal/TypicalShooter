@@ -11,7 +11,6 @@
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyCaster.h"
 #include "Enemies/Types/EnemyCyberDog.h"
-#include "Enemies/Types/EnemyHacker.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemySummoner.h"
@@ -83,18 +82,6 @@ class TYPICALSHOOTER_API ATestEnemyCyberDog : public AEnemyCyberDog
 
 public:
 	ATestEnemyCyberDog();
-
-protected:
-	virtual void BeginPlay() override;
-};
-
-UCLASS(NotBlueprintable, HideDropdown)
-class TYPICALSHOOTER_API ATestEnemyHacker : public AEnemyHacker
-{
-	GENERATED_BODY()
-
-public:
-	ATestEnemyHacker();
 
 protected:
 	virtual void BeginPlay() override;

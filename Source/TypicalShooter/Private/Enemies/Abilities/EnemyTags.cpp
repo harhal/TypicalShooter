@@ -5,7 +5,6 @@ namespace EnemyTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Staggered, "Enemy.State.Staggered", "Staggered: no attack goes on or starts");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Ritual, "Enemy.Ability.Ritual", "The summoner's ritual");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Mark, "Enemy.Ability.Mark", "The caster's mark");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Channel, "Enemy.Ability.Channel", "The hacker's channel");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Link, "Enemy.Ability.Link", "The buffer's link");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Lunge, "Enemy.Ability.Lunge", "The cyber dog's lunge");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_TakeOff, "Enemy.Ability.TakeOff", "The imp drone's take-off");

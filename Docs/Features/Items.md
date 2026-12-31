@@ -18,7 +18,8 @@
   `FragmentTag` (GameplayTag), чтобы различать несколько фрагментов одного типа.
   - `FGrid_ItemFragment` — `Size` (размер на сетке; задел, не используется).
   - `FStack_ItemFragment` — `MaxCount`: сколько штук лежит в одной клетке.
-  - `FTags_ItemFragment` — что это за предмет: теги `Item.Kind.*` (мусор, хром, душа, батарея).
+  - `FTags_ItemFragment` — что это за предмет: теги `Item.Kind.*` (мусор, хром, душа, батарея, предохранитель).
+  - `FFuse_ItemFragment` — предохранитель: клетки вокруг не отключаются ([IchorAndBomb](IchorAndBomb.md) R26).
   - `FItemBuild_ItemFragment` — роли, свойства, выходы, вклады и абилка ([ItemUpgrades](ItemUpgrades.md)).
   - `FLootVariety_ItemFragment` — что в предмете меняет находка ([LootGeneration](LootGeneration.md)).
   - `FInfo_ItemFragment` — `DisplayName`, `Description`, `Icon` (данные для UI).

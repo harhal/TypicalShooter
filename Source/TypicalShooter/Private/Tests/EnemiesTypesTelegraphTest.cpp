@@ -80,12 +80,12 @@ bool FEnemiesTypesTelegraphCancelTest::RunTest(const FString& Parameters)
 	UEnemyTelegraphComponent* Telegraph = Spawn(F);
 	FListener Listener;
 	Listener.Listen(*Telegraph);
-	Telegraph->Start(EEnemyTelegraphKind::Channel, 1.f, FVector(10.f, 20.f, 0.f), Telegraph->GetOwner());
+	Telegraph->Start(EEnemyTelegraphKind::Link, 1.f, FVector(10.f, 20.f, 0.f), Telegraph->GetOwner());
 	TestEqual(TEXT("The spot kept"), FVector(Telegraph->GetTelegraph().Location), FVector(10.f, 20.f, 0.f));
 	TestTrue(TEXT("The target kept"), Telegraph->GetTelegraph().Target == Telegraph->GetOwner());
 
 	F.Tick(0.3f);
-	Telegraph->Start(EEnemyTelegraphKind::Channel, 1.f);
+	Telegraph->Start(EEnemyTelegraphKind::Link, 1.f);
 	TestEqual(TEXT("A restart runs the full time again"), Telegraph->GetRemaining(), 1.f, 0.01f);
 	TestEqual(TEXT("A replaced telegraph does not go off"), Listener.Finished.Num(), 0);
 

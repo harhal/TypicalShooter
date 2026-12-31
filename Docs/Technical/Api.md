@@ -9,6 +9,7 @@
 - Занятая клетка при `TransferItem` меняет предметы местами, стопка того же предмета забирает сколько влезет. Между инвентарями предмет создаётся заново: старый
   указатель на `UInventoryItem` после переноса не использовать.
 - Слоты и области (инвентарь персонажа): `SetSlots`, `OpenArea` — на сервере; открытые на старте — `UInventorySlotLayout::GetStartingAreas()`; `GetSlotLayout()` — `nullptr` у контейнеров.
+- Клетки, которые временно не работают: `SetDisabledCells` — на сервере. Работает ли клетка сейчас — `CellOutage::IsWorking(Inventory, Location)`, а не `IsLocationInBounds`: тот отвечает, можно ли класть.
 - Открыть область навсегда — `UInventoryAreasComponent::RequestOpen(область)` на машине игрока: сервер открывает, машина игрока сохраняет. `OpenArea` сам ничего не сохраняет.
 - Поднять базовое питание слота навсегда — `USlotLevelsComponent::RequestUpgrade(слот)` на машине игрока, так же: сначала сервер, потом сохранение. На сервере только для забега — `UItemBuildComponent::UpgradeSlot`: `false` без слота или на последнем уровне.
   Можно ли положить предмет в клетку, спрашивать у `IsLocationInBounds` (есть и в `IItemsContainer_Model`), а не сравнивать с радиусом.
@@ -158,6 +159,7 @@ C++ хранит состояние и правила, поведение пиш
   `OnHandsChanged` — на всех машинах. Носить можно любой актор с `ICarriable`; актор с `ICarriableHolder` по E отдаёт такие вещи из себя по одной и принимает
   обратно. `CanUse(Pawn, Target)` — сделает ли E что-нибудь с целью сейчас (на любой машине), `UseOn(Pawn, Target)` — сервер: взять, вынуть или вставить. Способность, которой нужны руки, блокируется тегом `CarryTags::State_HandsFull`.
 - `FNeoPlasmaBlast::Explode(Holder, Center, DamageScale, Source)` — сервер: общий взрыв и лужа; `Holder` не ранит. Числа — в `BP_NeoPlasmaCore`.
+- `UPlasmedEffect::Give(Actor, Status, Source)` — сервер: повесить или продлить статус «в неоплазме». «Есть ли он» — тег `NeoPlasmaTags::State_Plasmed` у ASC, на любой машине.
 - `FNeoPlasmaBattery` — ядра внутри хозяина (контейнер, бак босса): `Fill()` на сервере до начала игры, `TakeOut`, `PutIn`, `Spend`. Хозяин реплицирует её и показывает изменения сам.
 - `ANeoPlasmaContainer` — контейнер на уровне; вид — в блюпринте: `OnCoresChanged(CoresLeft, bInstant)`, `OnExploded(bInstant)` на каждой машине.
 

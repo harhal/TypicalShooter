@@ -3,6 +3,7 @@
 #include "Hex/HexFaces.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "ItemBuild/CellOutage.h"
 #include "ItemBuild/ItemBuildFragment.h"
 #include "Items/ItemTags.h"
 
@@ -23,7 +24,7 @@ UInventoryItem* ItemResources::Find(const UInventoryComponent& Inventory, const 
 			continue;
 		}
 		const FHhAxialCoord Cell = HexFaces::GetNeighbor(Location, Face);
-		UInventoryItem* Item = Inventory.IsLocationInBounds(Cell) ? Inventory.GetItemAt(Cell) : nullptr; // an area may have closed over it
+		UInventoryItem* Item = CellOutage::IsWorking(Inventory, Cell) ? Inventory.GetItemAt(Cell) : nullptr; // an area may have closed over it
 		if (ItemTags::Has(Item, Resource))
 		{
 			return Item;

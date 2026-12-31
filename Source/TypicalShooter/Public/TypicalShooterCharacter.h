@@ -39,6 +39,9 @@ class UWeaponSmokeComponent;
 class UWeaponSwitchInputComponent;
 class USlotHeatStatusComponent;
 class UCharacterStatsStatusComponent;
+class UGridMapStatusComponent;
+class UPlasmedLookComponent;
+class UPlasmedOutageComponent;
 class UInputComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
@@ -201,6 +204,18 @@ protected:
 	/** Heat of the weapons and the shield for the HUD. */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<USlotHeatStatusComponent> SlotHeatStatus;
+
+	/** Combat HUD model of the inventory's map (IchorAndBomb R27). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UGridMapStatusComponent> GridMapStatus;
+
+	/** NeoPlasma on the character disables cells of the inventory (IchorAndBomb R21). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UPlasmedOutageComponent> PlasmedOutage;
+
+	/** Shows the others that it is covered with NeoPlasma (IchorAndBomb R19). */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UPlasmedLookComponent> PlasmedLook;
 
 	/** Inventory screen model of the health and character stats (InventoryUI R-S5). */
 	UPROPERTY(VisibleAnywhere, Category ="Stats")

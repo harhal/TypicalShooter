@@ -77,6 +77,10 @@ public:
 	bool OpenArea(int32 Area);
 	bool IsAreaOpen(const int32 Area) const { return OpenAreas.Contains(Area); }
 
+	/** Server: cells that do not work for a while; their items stay and can be moved. What fuses leave of them: CellOutage::GetDisabled. */
+	void SetDisabledCells(const TArray<FHhAxialCoord>& Cells);
+	const TArray<FHhAxialCoord>& GetDisabledCells() const { return DisabledCells; }
+
 	/** Roles whose slots are all in closed areas; empty without slots. */
 	FGameplayTagContainer GetClosedRoles() const;
 
@@ -164,7 +168,10 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_GridRadius)
 	TArray<int32> OpenAreas;
 
-	/** The cells that take items changed: the radius or the open areas. */
+	UPROPERTY(ReplicatedUsing = OnRep_GridRadius)
+	TArray<FHhAxialCoord> DisabledCells;
+
+	/** The cells that take items or work changed: the radius, the open areas, the disabled ones. */
 	FSimpleMulticastDelegate GridRadiusChangedDelegate;
 
 	UPROPERTY(Replicated)

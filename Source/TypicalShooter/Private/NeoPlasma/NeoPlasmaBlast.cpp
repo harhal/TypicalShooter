@@ -28,7 +28,7 @@ void FNeoPlasmaBlast::Explode(AActor& Holder, const FVector& Center, const float
 	const FTransform Place(Floor.ImpactPoint);
 	if (AActor* Pool = World.SpawnActorDeferred<AActor>(PoolClass, Place, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
 	{
-		CastChecked<INeoPlasmaPool>(Pool)->Spill(DamageScale, Source, &Holder);
+		CastChecked<INeoPlasmaPool>(Pool)->Spill(Source, &Holder);
 		Pool->FinishSpawning(Place);
 	}
 }

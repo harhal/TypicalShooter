@@ -1,5 +1,4 @@
-// A beam from an enemy to the other end of its telegraph (the hacker's channel, the buffer's link; enemy tactics R16,
-// R17, R22): a thin glowing bar drawn on every machine while the owner's telegraph is of one of Kinds and has a target.
+// A beam from an enemy to the other end of its telegraph (the buffer's link; enemy tactics R17, R22): a thin glowing bar drawn on every machine while the owner's telegraph is of one of Kinds and has a target.
 // Not replicated itself - it follows the replicated telegraph.
 
 #pragma once
@@ -23,7 +22,7 @@ public:
 
 	/** Telegraphs that show the beam. */
 	UPROPERTY(EditAnywhere, Category = "Beam")
-	TArray<EEnemyTelegraphKind> Kinds = {EEnemyTelegraphKind::Channel};
+	TArray<EEnemyTelegraphKind> Kinds = {EEnemyTelegraphKind::Link};
 
 	/** Where the beam starts, relative to the owner. */
 	UPROPERTY(EditAnywhere, Category = "Beam")

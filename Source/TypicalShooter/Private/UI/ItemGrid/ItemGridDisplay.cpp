@@ -2,6 +2,7 @@
 
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "ItemBuild/CellOutage.h"
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildComponent.h"
 #include "ItemBuild/ItemBuildFragment.h"
@@ -60,6 +61,11 @@ namespace ItemGridDisplay::Private
 			{
 				ItemsByCell.Add(Placed.Value, Placed.Key);
 			}
+			if (Inventory)
+			{
+				Display.Disabled = CellOutage::GetDisabled(*Inventory, Items);
+				Display.Protected = CellOutage::GetProtected(*Inventory, Items);
+			}
 			for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Items)
 			{
 				AddItem(*Placed.Key, Placed.Value, false);
@@ -74,6 +80,8 @@ namespace ItemGridDisplay::Private
 		}
 
 	private:
+		bool IsWorking(const FHhAxialCoord& Location) const { return Inventory->IsLocationInBounds(Location) && !Display.Disabled.Contains(Location); }
+
 		void AddItem(UInventoryItem& Item, const FHhAxialCoord& Location, const bool bBuiltIn)
 		{
 			FItemCellDisplay Cell;
@@ -115,7 +123,7 @@ namespace ItemGridDisplay::Private
 
 		bool Connect(const UInventoryItem& Item, const FItemPort& Port, const FHhAxialCoord& Location)
 		{
-			UInventoryItem* const* Other = Inventory->IsLocationInBounds(Location) ? ItemsByCell.Find(Location) : nullptr;
+			UInventoryItem* const* Other = IsWorking(Location) ? ItemsByCell.Find(Location) : nullptr;
 			if (!Other)
 			{
 				return false;
@@ -134,7 +142,7 @@ namespace ItemGridDisplay::Private
 
 		void AddPlace(const FHhAxialCoord& Location, const FGameplayTag& Takes)
 		{
-			if (!Takes.IsValid() || ItemsByCell.Contains(Location) || !Inventory->IsLocationInBounds(Location))
+			if (!Takes.IsValid() || ItemsByCell.Contains(Location) || !IsWorking(Location))
 			{
 				return;
 			}
@@ -189,7 +197,7 @@ TArray<FHhAxialCoord> ItemGridDisplay::FindFits(const FItemGridDisplay& Display,
 	TArray<FHhAxialCoord> Fits;
 	for (const FItemSlotDisplay& Slot : Display.Slots)
 	{
-		if (Build && Build->HasRole(Slot.Role))
+		if (Build && Build->HasRole(Slot.Role) && !Display.Disabled.Contains(Slot.Location))
 		{
 			Fits.AddUnique(Slot.Location);
 		}
