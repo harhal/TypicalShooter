@@ -33,8 +33,8 @@ struct FBalanceTimeToKill
 	float Average = 0.f;
 	/** All but the unluckiest ones take at most this long. */
 	float WorstTail = 0.f;
-	/** Per kill on average: shots as a share of those before a jam. */
-	float Magazines = 0.f;
+	/** Per kill on average: shots as a share of those before a jam; 0 = it never jams. */
+	float Jams = 0.f;
 };
 
 namespace BalanceKill
@@ -44,7 +44,7 @@ namespace BalanceKill
 	TYPICALSHOOTEREDITOR_API TOptional<FBalanceShotsToKill> GetShots(const FBalanceWeapon& Weapon, const FBalanceEnemy& Enemy,
 		const FBalanceShotHits& Hits);
 
-	/** The same kills as GetShots, timed by the weapon's bursts and reloads. */
+	/** The same kills as GetShots, timed by the weapon's bursts and jams. */
 	TYPICALSHOOTEREDITOR_API TOptional<FBalanceTimeToKill> GetTime(const FBalanceWeapon& Weapon, const FBalanceEnemy& Enemy,
 		const FBalanceShotHits& Hits);
 }

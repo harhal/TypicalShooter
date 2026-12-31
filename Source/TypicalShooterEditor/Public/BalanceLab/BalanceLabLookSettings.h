@@ -39,7 +39,7 @@ enum class EBalanceText : uint8
 	BodyTimeColumn,
 	HeadShotsColumn,
 	HeadTimeColumn,
-	MagazinesColumn,
+	JamsColumn,
 	Accuracy,
 	AccuracyTip,
 	Headshots,

@@ -160,7 +160,7 @@ float BalanceRandomizer::GetScore(const FBalanceSetupStats& Stats)
 	}
 	const FBalanceWeapon& Weapon = *Stats.Weapon;
 	FBalanceWeaponClock Clock(Weapon);
-	const int32 Shots = FMath::Max(Weapon.MagazineSize, 1);
+	const int32 Shots = FMath::Max(Weapon.ShotsToJam > 0 ? Weapon.ShotsToJam : Weapon.Stats.ShotsPerBurst, 1);
 	for (int32 Shot = 0; Shot < Shots; ++Shot)
 	{
 		Clock.Fire();

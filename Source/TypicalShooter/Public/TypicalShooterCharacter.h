@@ -248,6 +248,9 @@ public:
 
 	const TArray<FStartingInventoryItem>& GetStartingItems() const { return StartingItems; }
 
+	/** The number of the cooling button, for the balance lab. */
+	TSubclassOf<UGameplayAbility> GetWeaponCoolingAbility() const { return WeaponCoolingAbility; }
+
 	/** Returns the first person mesh **/
 	USkeletalMeshComponent* GetFirstPersonMesh() const { return FirstPersonMesh; }
 

@@ -1,6 +1,7 @@
 #include "BalanceLab/BalanceItemWeapon.h"
 
 #include "BalanceLab/BalanceItemBuild.h"
+#include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceWeaponClock.h"
 #include "ItemAbilities/ItemAttackAbility.h"
 #include "ItemAbilities/ItemAttackStats.h"
@@ -8,10 +9,21 @@
 #include "ItemBuild/ItemBuildFragment.h"
 #include "ItemBuild/ItemBuildSolver.h"
 #include "ItemBuild/ItemBuildTags.h"
+#include "ItemAbilities/SlotCoolingAbility.h"
 #include "ItemBuild/SlotHeat.h"
+#include "TypicalShooterCharacter.h"
 
 namespace BalanceItemWeaponPrivate
 {
+	/** What the cooling button of the lab's player adds per second. */
+	float GetActiveCooling()
+	{
+		const TSoftClassPtr<ATypicalShooterCharacter>& Character = UBalanceLabSettings::Get().Character;
+		const UClass* Class = IsInGameThread() ? Character.LoadSynchronous() : Character.Get();
+		const TSubclassOf<USlotCoolingAbility> Ability(Class ? Class->GetDefaultObject<ATypicalShooterCharacter>()->GetWeaponCoolingAbility().Get() : nullptr);
+		return Ability ? Ability.GetDefaultObject()->ActiveCooling : 0.f;
+	}
+
 	/** Shots until the heat reaches Limit, the trigger kept pressed; unset if every burst cools away before the next one. */
 	TOptional<int32> CountShotsToJam(const FBalanceWeapon& Weapon, const float HeatPerShot, const float Limit, const float Cooling)
 	{
@@ -40,7 +52,7 @@ namespace BalanceItemWeaponPrivate
 	}
 }
 
-FBalanceWeapon BalanceItemWeapon::Make(const FItemBuildValues& Values, const UItemAttackAbility& Attack)
+FBalanceWeapon BalanceItemWeapon::Make(const FItemBuildValues& Values, const UItemAttackAbility& Attack, const float ActiveCooling)
 {
 	FBalanceWeapon Weapon;
 	Weapon.Stats = ItemAttackStats::Resolve(Values);
@@ -51,8 +63,6 @@ FBalanceWeapon BalanceItemWeapon::Make(const FItemBuildValues& Values, const UIt
 	Weapon.NumProjectiles = Attack.Pattern.GetNumProjectiles();
 	Weapon.CritChance = Values.Get(ItemBuildTags::Item_Property_CritChance);
 	Weapon.CritDamage = Values.Get(ItemBuildTags::Item_Property_CritDamage);
-	// A burst per magazine without a pause for the reload: fires on for ever.
-	Weapon.MagazineSize = FMath::Max(Weapon.Stats.ShotsPerBurst, 1);
 	const float Limit = Values.Get(ItemBuildTags::Item_Property_MaxHeat);
 	const float HeatPerShot = Values.Get(ItemBuildTags::Item_Property_HeatPerShot);
 	const float Cooling = Values.Get(ItemBuildTags::Item_Property_Cooling);
@@ -62,8 +72,9 @@ FBalanceWeapon BalanceItemWeapon::Make(const FItemBuildValues& Values, const UIt
 	}
 	if (const TOptional<int32> Shots = BalanceItemWeaponPrivate::CountShotsToJam(Weapon, HeatPerShot, Limit, Cooling))
 	{
-		Weapon.MagazineSize = *Shots;
-		Weapon.ReloadTime = Cooling > 0.f ? Limit / Cooling : UE_BIG_NUMBER;
+		Weapon.ShotsToJam = *Shots;
+		const float JammedCooling = Cooling + ActiveCooling;
+		Weapon.JamTime = JammedCooling > 0.f ? Limit / JammedCooling : UE_BIG_NUMBER;
 	}
 	return Weapon;
 }
@@ -77,5 +88,5 @@ TOptional<FBalanceWeapon> BalanceItemWeapon::Find(const TConstArrayView<FBalance
 	}) : nullptr;
 	const TOptional<FBalanceItemBuild> Build = Slot ? BalanceItemBuild::Find(Items, *Slot) : TOptional<FBalanceItemBuild>();
 	const TSubclassOf<UItemAttackAbility> Attack(Build ? Build->Base->Ability.Get() : nullptr);
-	return Attack ? Make(Build->Values, *Attack.GetDefaultObject()) : TOptional<FBalanceWeapon>();
+	return Attack ? Make(Build->Values, *Attack.GetDefaultObject(), BalanceItemWeaponPrivate::GetActiveCooling()) : TOptional<FBalanceWeapon>();
 }

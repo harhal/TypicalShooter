@@ -126,7 +126,10 @@ TOptional<FBalanceTimeToKill> BalanceKill::GetTime(const FBalanceWeapon& Weapon,
 	Result.WithoutCrits = Times[Kills->WithoutCrits - 1];
 	Result.Average = Kills->Average([&Times](const int32 Shots) { return Times[Shots - 1]; });
 	Result.WorstTail = Times[Kills->GetWorstTail() - 1];
-	const float MagazineSize = FMath::Max(Weapon.MagazineSize, 1);
-	Result.Magazines = Kills->Average([MagazineSize](const int32 Shots) { return Shots / MagazineSize; });
+	if (Weapon.ShotsToJam > 0)
+	{
+		const float ShotsToJam = Weapon.ShotsToJam;
+		Result.Jams = Kills->Average([ShotsToJam](const int32 Shots) { return Shots / ShotsToJam; });
+	}
 	return Result;
 }

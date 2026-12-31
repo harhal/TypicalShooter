@@ -58,8 +58,8 @@ bool FBalanceLabEncounterLimitTest::RunTest(const FString& Parameters)
 	FBalanceWeapon& Weapon = Setup.Weapon.Emplace();
 	Weapon.Stats.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 15.f);
 	Weapon.Stats.BurstInterval = 0.2f;
-	Weapon.MagazineSize = 30;
-	Weapon.ReloadTime = 1.f;
+	Weapon.ShotsToJam = 30;
+	Weapon.JamTime = 1.f;
 	const FBalanceEncounterParams Params;
 	const TArray<FBalanceCurvePoint> Levels = BalanceCurves::SweepEnemyLevel(Encounter, Setup, Params, 1, 100, 33);
 	if (TestEqual(TEXT("Levels 1, 34, 67, 100"), Levels.Num(), 4))

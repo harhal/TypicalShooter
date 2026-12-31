@@ -22,9 +22,9 @@ namespace BalanceKillTablePanelPrivate
 		return Time ? FText::Format(BalanceText::Get(EBalanceText::TimeFormat), BalanceAxes::FormatValue(Time->Average)) : BalanceText::Get(EBalanceText::Missing);
 	}
 
-	FText FormatMagazines(const TOptional<FBalanceTimeToKill>& Time)
+	FText FormatJams(const TOptional<FBalanceTimeToKill>& Time)
 	{
-		return Time ? BalanceAxes::FormatValue(Time->Magazines) : BalanceText::Get(EBalanceText::Missing);
+		return Time ? BalanceAxes::FormatValue(Time->Jams) : BalanceText::Get(EBalanceText::Missing);
 	}
 }
 
@@ -46,7 +46,7 @@ void SBalanceKillTable::SetRows(const TConstArrayView<FBalanceKillRow> Rows)
 	Grid->ClearChildren();
 	const FText Headers[] = { BalanceText::Get(EBalanceText::EnemyColumn), BalanceText::Get(EBalanceText::HealthColumn), BalanceText::Get(EBalanceText::BodyShotsColumn),
 		BalanceText::Get(EBalanceText::BodyTimeColumn), BalanceText::Get(EBalanceText::HeadShotsColumn), BalanceText::Get(EBalanceText::HeadTimeColumn),
-		BalanceText::Get(EBalanceText::MagazinesColumn) };
+		BalanceText::Get(EBalanceText::JamsColumn) };
 	for (int32 Column = 0; Column < UE_ARRAY_COUNT(Headers); ++Column)
 	{
 		AddCell(Column, 0, Headers[Column], true);
@@ -55,7 +55,7 @@ void SBalanceKillTable::SetRows(const TConstArrayView<FBalanceKillRow> Rows)
 	{
 		const FBalanceKillRow& Row = Rows[Index];
 		const FText Cells[] = { Row.Enemy, BalanceAxes::FormatValue(Row.Health), FormatShots(Row.Body), FormatTime(Row.BodyTime), FormatShots(Row.Head),
-			FormatTime(Row.HeadTime), FormatMagazines(Row.BodyTime) };
+			FormatTime(Row.HeadTime), FormatJams(Row.BodyTime) };
 		for (int32 Column = 0; Column < UE_ARRAY_COUNT(Cells); ++Column)
 		{
 			AddCell(Column, Index + 1, Cells[Column]);

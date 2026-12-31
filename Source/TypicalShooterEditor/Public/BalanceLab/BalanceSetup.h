@@ -30,9 +30,10 @@ struct FBalanceWeapon
 	/** Percent. */
 	float CritChance = 0.f;
 	float CritDamage = 0.f;
-	/** Shots before it jams, and the time it cools down in then. */
-	int32 MagazineSize = 1;
-	float ReloadTime = 0.f;
+	/** Shots before it jams, the trigger kept pressed; 0 = never. */
+	int32 ShotsToJam = 0;
+	/** From the shot that jams it until it is cold. */
+	float JamTime = 0.f;
 
 	/** One projectile and its explosion, without a crit. */
 	float GetHitDamage(const float HeadMultiplier = 1.f) const { return Stats.Damage.GetTotal() * HeadMultiplier + ExplosionDamage; }

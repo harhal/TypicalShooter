@@ -7,17 +7,16 @@ FBalanceWeaponClock::FBalanceWeaponClock(const FBalanceWeapon& Weapon)
 	: ShotsPerBurst(FMath::Max(Weapon.Stats.ShotsPerBurst, 1))
 	, ShotInterval(FMath::Max(Weapon.Stats.ShotInterval, 0.f))
 	, BurstInterval(FMath::Max(Weapon.Stats.BurstInterval, UBalanceLabSettings::Get().GetFrameTime()))
-	, MagazineSize(FMath::Max(Weapon.MagazineSize, 1))
-	, ReloadTime(FMath::Max(Weapon.ReloadTime, 0.f))
+	, ShotsToJam(Weapon.ShotsToJam)
+	, JamTime(FMath::Max(Weapon.JamTime, 0.f))
 	, ShotsLeftInBurst(ShotsPerBurst)
-	, Rounds(MagazineSize)
 {
 }
 
 float FBalanceWeaponClock::Fire()
 {
 	const float Time = NextShotTime;
-	--Rounds;
+	++ShotsSinceJam;
 	--ShotsLeftInBurst;
 	const bool bBurstOver = ShotsLeftInBurst <= 0;
 	NextShotTime += bBurstOver ? BurstInterval : ShotInterval;
@@ -25,20 +24,20 @@ float FBalanceWeaponClock::Fire()
 	{
 		ShotsLeftInBurst = ShotsPerBurst;
 	}
-	if (Rounds <= 0)
+	if (ShotsToJam > 0 && ShotsSinceJam >= ShotsToJam)
 	{
-		Reload(Time); // starts with the last shot
+		Jam(Time); // starts with the last shot
 	}
 	return Time;
 }
 
-void FBalanceWeaponClock::Reload(const float Time)
+void FBalanceWeaponClock::Jam(const float Time)
 {
-	Rounds = MagazineSize;
-	// A reload longer than the pause cuts the burst: a new one starts after it.
-	if (Time + ReloadTime > NextShotTime)
+	ShotsSinceJam = 0;
+	// A jam longer than the pause cuts the burst: a new one starts after it.
+	if (Time + JamTime > NextShotTime)
 	{
-		NextShotTime = Time + ReloadTime;
+		NextShotTime = Time + JamTime;
 		ShotsLeftInBurst = ShotsPerBurst;
 	}
 }

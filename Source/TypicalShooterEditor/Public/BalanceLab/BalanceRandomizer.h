@@ -35,7 +35,7 @@ namespace BalanceRandomizer
 	/** Count items of Table as assets to roll; junk is left out. Reads assets: game thread only. */
 	TYPICALSHOOTEREDITOR_API TArray<FBalancePresetItem> RollItems(const ULootTable& Table, int32 Level, int32 Count, int32 Seed);
 
-	/** How much a setup is worth to the player: the weapon's damage per second with reloads and crits, more with a working
+	/** How much a setup is worth to the player: the weapon's damage per second with jams and crits, more with a working
 	 *  grenade, shield and armor; 0 without a weapon. */
 	TYPICALSHOOTEREDITOR_API float GetScore(const FBalanceSetupStats& Stats);
 

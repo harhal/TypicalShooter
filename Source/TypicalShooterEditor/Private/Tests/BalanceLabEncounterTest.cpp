@@ -37,7 +37,7 @@ namespace BalanceLabEncounterTest
 		return Wave;
 	}
 
-	/** 10 damage every half a second, endless rounds. */
+	/** 10 damage every half a second, never jams. */
 	FBalanceSetupStats Rifle()
 	{
 		FBalanceSetupStats Setup;
@@ -45,7 +45,6 @@ namespace BalanceLabEncounterTest
 		Weapon.Stats.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
 		Weapon.Stats.ShotsPerBurst = 1;
 		Weapon.Stats.BurstInterval = 0.5f;
-		Weapon.MagazineSize = 100000;
 		return Setup;
 	}
 

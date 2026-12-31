@@ -12,14 +12,14 @@
 
 namespace BalanceLabKillTimeTest
 {
-	FBalanceWeapon Rifle(const int32 Magazine, const float Reload)
+	FBalanceWeapon Rifle(const int32 ShotsToJam, const float JamTime)
 	{
 		FBalanceWeapon Weapon;
 		Weapon.Stats.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
 		Weapon.Stats.ShotsPerBurst = 1;
 		Weapon.Stats.BurstInterval = 0.5f;
-		Weapon.MagazineSize = Magazine;
-		Weapon.ReloadTime = Reload;
+		Weapon.ShotsToJam = ShotsToJam;
+		Weapon.JamTime = JamTime;
 		return Weapon;
 	}
 
@@ -32,15 +32,16 @@ namespace BalanceLabKillTimeTest
 	}
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabKillTimeReloadsTest, "TypicalShooter.BalanceLab.KillTime.Reloads", ShootingTest::Flags)
-bool FBalanceLabKillTimeReloadsTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabKillTimeJamsTest, "TypicalShooter.BalanceLab.KillTime.Jams", ShootingTest::Flags)
+bool FBalanceLabKillTimeJamsTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabKillTimeTest;
 	TestEqual(TEXT("6 shots, 0.5 s apart"), Time(Rifle(30, 2.f)).WithoutCrits, 2.5f, 0.001f);
-	const FBalanceTimeToKill Reloaded = Time(Rifle(4, 2.f));
-	TestEqual(TEXT("A reload after the 4th shot: 1.5 + 2 + 0.5"), Reloaded.WithoutCrits, 4.f, 0.001f);
-	TestEqual(TEXT("Magazines"), Reloaded.Magazines, 1.5f, 0.001f);
-	TestEqual(TEXT("The last round kills: no reload"), Time(Rifle(6, 2.f)).WithoutCrits, 2.5f, 0.001f);
+	const FBalanceTimeToKill Jammed = Time(Rifle(4, 2.f));
+	TestEqual(TEXT("A jam after the 4th shot: 1.5 + 2 + 0.5"), Jammed.WithoutCrits, 4.f, 0.001f);
+	TestEqual(TEXT("Share of the shots to a jam"), Jammed.Jams, 1.5f, 0.001f);
+	TestEqual(TEXT("The shot that jams it kills: no wait"), Time(Rifle(6, 2.f)).WithoutCrits, 2.5f, 0.001f);
+	TestEqual(TEXT("A weapon that never jams"), Time(Rifle(0, 2.f)).Jams, 0.f);
 	return true;
 }
 
