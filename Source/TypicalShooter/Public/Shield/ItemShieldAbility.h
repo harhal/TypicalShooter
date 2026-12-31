@@ -27,12 +27,10 @@ public:
 protected:
 	virtual void OnBuildChanged_Implementation() override;
 	virtual void OnRemovedFromSlot_Implementation() override;
+	virtual bool TellsJams() const override { return true; }
 
 private:
 	/** The owner's own armor is the one of the item; effects add to it. */
 	void SetArmor(float Armor) const;
 	void TellBlock(const FShotDamage& Damage, float Stopped);
-	void HandleJam(int32 Slot, bool bJammed);
-
-	FDelegateHandle JamHandle;
 };

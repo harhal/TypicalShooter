@@ -12,6 +12,7 @@
 
 class AShotProjectile;
 struct FItemBuildValues;
+struct FShotEvent;
 struct FShotVolley;
 
 UCLASS()
@@ -34,6 +35,14 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack", meta = (ExcludeBaseStruct))
 	TInstancedStruct<FExplosionBehavior> Explosion;
 
+	/** Every so many shots tell OnTrigger (Item.Trigger.Shot): 1 = each of them, 0 = none. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack|Triggers", meta = (ClampMin = 0))
+	int32 TriggerEveryShots = 0;
+
+	/** Every projectile still flying after this time tells OnTrigger once (Item.Trigger.Flight); 0 = none does. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack|Triggers", meta = (ClampMin = 0, Units = "s"))
+	float TriggerFlightTime = 0.f;
+
 	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const override;
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -43,6 +52,7 @@ public:
 
 protected:
 	virtual int32 FireFrom_Implementation(const FVector& Location, const TArray<FVector>& Directions, AActor* Ignored) override;
+	virtual bool TellsJams() const override { return true; }
 
 public:
 #if WITH_EDITOR
@@ -60,11 +70,15 @@ private:
 	FShotVolley MakeVolley(const FItemBuildValues& Values) const;
 	/** Listens to the projectiles of a shot. */
 	void Follow(const TArray<AShotProjectile*>& Shots);
-	void HandleShotHit(const AShotProjectile& Shot, const FHitResult& Hit);
+	void HandleShotEvent(const FShotEvent& Event);
+	void HandleFlightTime(const AShotProjectile& Shot);
+	/** One more shot has left Location; every TriggerEveryShots-th of them tells. */
+	void CountShot(const FVector& Location, const FVector& Direction, float Damage);
 	void Finish();
 	void SetTimer(float Delay, void (UItemAttackAbility::*Callback)());
 
 	FBurstSchedule Burst;
 	FWeaponSpread Spread;
 	FTimerHandle Timer;
+	int32 ShotsFired = 0;
 };

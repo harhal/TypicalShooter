@@ -31,8 +31,8 @@ struct TYPICALSHOOTER_API FExplosionBehavior
 
 	virtual ~FExplosionBehavior() = default;
 
-	/** Server only. */
-	virtual void Explode(const FShotExplosionContext& Context) const {}
+	/** Server only. Returns whom it has killed. */
+	virtual TArray<AActor*> Explode(const FShotExplosionContext& Context) const { return {}; }
 };
 
 /** Damage by type to every damage receiver within the radius, falling off towards the edge; walls (Visibility) stop it. */
@@ -45,7 +45,7 @@ struct TYPICALSHOOTER_API FRadialDamageExplosion : public FExplosionBehavior
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Explosion", meta = (ClampMin = 0, ClampMax = 1))
 	float EdgeDamageShare = 0.f;
 
-	virtual void Explode(const FShotExplosionContext& Context) const override;
+	virtual TArray<AActor*> Explode(const FShotExplosionContext& Context) const override;
 
 	/** Damage share at Distance from the centre: 1 at the centre, EdgeDamageShare at Radius, 0 beyond. */
 	float GetShare(float Distance, float Radius) const;
@@ -70,6 +70,6 @@ struct TYPICALSHOOTER_API FShotExplosion
 
 	bool CanExplode() const { return Radius > 0.f && Behavior.IsValid(); }
 
-	/** Server only; nothing if it can not explode. */
-	void Explode(UWorld& World, const FVector& Center, const FReceiverCurse* Curse = nullptr, const AActor* Source = nullptr) const;
+	/** Server only; nothing if it can not explode. Returns whom it has killed. */
+	TArray<AActor*> Explode(UWorld& World, const FVector& Center, const FReceiverCurse* Curse = nullptr, const AActor* Source = nullptr) const;
 };

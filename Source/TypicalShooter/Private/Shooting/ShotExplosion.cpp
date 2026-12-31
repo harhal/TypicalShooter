@@ -47,10 +47,11 @@ float FRadialDamageExplosion::GetShare(const float Distance, const float Radius)
 	return FMath::Lerp(1.f, EdgeDamageShare, Distance / Radius);
 }
 
-void FRadialDamageExplosion::Explode(const FShotExplosionContext& Context) const
+TArray<AActor*> FRadialDamageExplosion::Explode(const FShotExplosionContext& Context) const
 {
 	using namespace ShotExplosionPrivate;
 	const float Radius = Context.Explosion.Radius;
+	TArray<AActor*> Killed;
 	for (AActor* Target : FindTargets(Context.World, Context.Center, Radius, Context.Explosion.Damage))
 	{
 		const float Share = GetShare(FVector::Dist(Context.Center, Target->GetActorLocation()), Radius);
@@ -61,18 +62,19 @@ void FRadialDamageExplosion::Explode(const FShotExplosionContext& Context) const
 		FShotDamage Damage = Context.Explosion.Damage;
 		Damage.Scale(Share);
 		const FHitResult Hit(Target, nullptr, Target->GetActorLocation(), (Target->GetActorLocation() - Context.Center).GetSafeNormal());
-		IShotDamageReceiver::FindOnActor(Target)->ReceiveShotDamage(Damage, Hit);
+		if (IShotDamageReceiver::DealDamage(Target, Damage, Hit))
+		{
+			Killed.Add(Target);
+		}
 		if (Context.Curse)
 		{
 			Context.Curse->OnExplosionHit({ Target, Hit.ImpactNormal, Damage.Instigator.Get() }); // R21
 		}
 	}
+	return Killed;
 }
 
-void FShotExplosion::Explode(UWorld& World, const FVector& Center, const FReceiverCurse* Curse, const AActor* Source) const
+TArray<AActor*> FShotExplosion::Explode(UWorld& World, const FVector& Center, const FReceiverCurse* Curse, const AActor* Source) const
 {
-	if (CanExplode())
-	{
-		Behavior.Get().Explode({ World, Center, *this, Curse, Source });
-	}
+	return CanExplode() ? Behavior.Get().Explode({ World, Center, *this, Curse, Source }) : TArray<AActor*>();
 }

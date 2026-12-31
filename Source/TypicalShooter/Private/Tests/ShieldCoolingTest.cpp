@@ -125,12 +125,14 @@ bool FShieldCoolingOverheatTest::RunTest(const FString& Parameters)
 	const FCoolingFixture F;
 	const float Loss = GetDefault<UItemBuildSettings>()->Overheat.Loss * 100.f;
 	F.Heat->AddHeat(F.WeaponSlot, 100.f);
+	TArray<FItemTrigger>& Triggers = F.GetAttack()->Triggers;
+	TestTrue(TEXT("The jam itself is told, once"), Triggers.Num() == 1 && Triggers[0].Kind == ItemTriggerTags::Item_Trigger_Heat_Jammed);
+	Triggers.Reset();
 	F.HoldIntoWindow(F.WeaponButton);
 	const float WeaponHeat = F.Heat->GetHeat(F.WeaponSlot);
-	TestTrue(TEXT("Held since before the window: no overheat"), F.Heat->CanOverheat(F.WeaponSlot) && F.GetAttack()->Triggers.IsEmpty());
+	TestTrue(TEXT("Held since before the window: no overheat"), F.Heat->CanOverheat(F.WeaponSlot) && Triggers.IsEmpty());
 	F.Hold(F.WeaponButton);
 	TestEqual(TEXT("Pressed in it, the heat of the weapon drops"), F.Heat->GetHeat(F.WeaponSlot), FMath::Max(WeaponHeat - Loss, 0.f), 0.1f);
-	const TArray<FItemTrigger>& Triggers = F.GetAttack()->Triggers;
 	if (TestEqual(TEXT("... its item is told"), Triggers.Num(), 1))
 	{
 		TestEqual(TEXT("... of an overheat"), Triggers[0].Kind, ItemTriggerTags::Item_Trigger_Overheat.GetTag());
@@ -147,7 +149,7 @@ bool FShieldCoolingOverheatTest::RunTest(const FString& Parameters)
 	{
 		F.Hold(F.ShieldButton);
 		TestEqual(TEXT("Its button does the same to it"), F.Heat->GetHeat(F.ShieldSlot), FMath::Max(ShieldHeat - Loss, 0.f), 0.1f);
-		TestEqual(TEXT("... the weapon hears nothing"), F.GetAttack()->Triggers.Num(), 1);
+		TestEqual(TEXT("... the weapon hears nothing"), Triggers.Num(), 1);
 	}
 	return true;
 }

@@ -47,10 +47,7 @@ void UItemAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, con
 	{
 		StateChangedHandle = ItemPtr->GetStateChangedDelegate().AddUObject(this, &ThisClass::HandleItemStateChanged);
 	}
-	if (USlotHeatComponent* Heat = ItemAbilityLocal::FindHeat(Avatar))
-	{
-		OverheatHandle = Heat->GetOverheatDelegate().AddUObject(this, &ThisClass::HandleOverheat);
-	}
+	HeatTriggers.Listen(ItemAbilityLocal::FindHeat(Avatar), TellsJams(), FSlotHeatTriggers::FHandler::CreateUObject(this, &ThisClass::HandleHeat));
 	SyncLinked();
 }
 
@@ -64,10 +61,7 @@ void UItemAbility::OnRemoveAbility(const FGameplayAbilityActorInfo* ActorInfo, c
 	{
 		ItemPtr->GetStateChangedDelegate().Remove(StateChangedHandle);
 	}
-	if (USlotHeatComponent* Heat = ItemAbilityLocal::FindHeat(ActorInfo->AvatarActor.Get()))
-	{
-		Heat->GetOverheatDelegate().Remove(OverheatHandle);
-	}
+	HeatTriggers.Stop();
 	if (IsOnServer())
 	{
 		OnRemovedFromSlot();
@@ -344,11 +338,11 @@ void UItemAbility::HandleBuildsChanged(UItemBuildComponent* ChangedBuilds)
 	}
 }
 
-void UItemAbility::HandleOverheat(const int32 Slot, const float LostHeat)
+void UItemAbility::HandleHeat(const int32 Slot, const FGameplayTag& Kind, const float Amount)
 {
 	if (!bLinked && Slot == GetItemSlot()) // the item in the slot decides, not the weapons linked to it
 	{
-		Tell(MakeTrigger(ItemTriggerTags::Item_Trigger_Overheat, LostHeat));
+		Tell(MakeTrigger(Kind, Amount));
 	}
 }
 

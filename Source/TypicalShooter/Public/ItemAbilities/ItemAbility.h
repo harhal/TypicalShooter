@@ -5,6 +5,7 @@
 
 #include "Abilities/GameplayAbility.h"
 #include "ItemAbilities/LinkedAbilities.h"
+#include "ItemAbilities/SlotHeatTriggers.h"
 #include "ItemAbility.generated.h"
 
 class UInventoryComponent;
@@ -128,6 +129,8 @@ protected:
 
 	/** Of something that happened where the owner is, towards where it aims. */
 	FItemTrigger MakeTrigger(const FGameplayTag& Kind, float Amount = 0.f) const;
+	/** True: the item is told when its slot jams and when it is cold again (Item.Trigger.Heat). */
+	virtual bool TellsJams() const { return false; }
 	/** Server: OnTrigger, if the item still works. */
 	void Tell(const FItemTrigger& Trigger);
 
@@ -148,7 +151,7 @@ private:
 	/** The ability that gave this one as a linked weapon's. */
 	UItemAbility* FindHost(const FGameplayAbilityActorInfo& ActorInfo, const FGameplayAbilitySpecHandle& Handle) const;
 	void SyncLinked();
-	void HandleOverheat(int32 Slot, float LostHeat);
+	void HandleHeat(int32 Slot, const FGameplayTag& Kind, float Amount);
 	/** Its use at one of the item's own ports. */
 	const FItemBuildUse* FindUpgrade(const UInventoryItem* Upgrade) const;
 	void HandleBuildsChanged(UItemBuildComponent* ChangedBuilds);
@@ -161,7 +164,7 @@ private:
 	TWeakObjectPtr<UItemAbility> Host;
 	bool bLinked = false;
 	FLinkedAbilities Linked;
-	FDelegateHandle OverheatHandle;
+	FSlotHeatTriggers HeatTriggers;
 	FDelegateHandle BuildsChangedHandle;
 	FDelegateHandle StateChangedHandle;
 };

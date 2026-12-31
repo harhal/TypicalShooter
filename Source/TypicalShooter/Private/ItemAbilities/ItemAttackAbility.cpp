@@ -10,7 +10,8 @@
 #include "ItemBuild/ItemBuildTags.h"
 #include "Misc/DataValidation.h"
 #include "Movement/MovementTags.h"
-#include "Shooting/ShotDamageReceiver.h"
+#include "Shooting/ShotAim.h"
+#include "Shooting/ShotEvent.h"
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/ShotVolley.h"
 #include "TimerManager.h"
@@ -137,6 +138,8 @@ void UItemAttackAbility::FireShot()
 	Spread.AddShot(Now, Stats.SpreadRecovery, Stats.SpreadPerShot, Stats.SpreadMax);
 	ShotVolley::PlayRecoil(Shooter, Stats);
 	AddHeat(Heat);
+	const FShotAim Aim = FShotAim::Compute(Shooter, Stats.FireEndDistance);
+	CountShot(Aim.Muzzle, ShotMath::AimDirection(Aim.Muzzle, Aim.AimPoint, Aim.ViewDirection), Stats.Damage.GetTotal());
 }
 
 int32 UItemAttackAbility::FireFrom_Implementation(const FVector& Location, const TArray<FVector>& Directions, AActor* Ignored)
@@ -155,6 +158,10 @@ int32 UItemAttackAbility::FireFrom_Implementation(const FVector& Location, const
 		const TArray<AShotProjectile*> Shots = ShotVolley::FireFrom(Shooter, Volley, Location, Direction, Ignored, Room - Fired);
 		Follow(Shots);
 		Fired += Shots.Num();
+		if (!Shots.IsEmpty())
+		{
+			CountShot(Location, Direction, Volley.Stats.Damage.GetTotal());
+		}
 	}
 	return Fired;
 }
@@ -163,25 +170,75 @@ void UItemAttackAbility::Follow(const TArray<AShotProjectile*>& Shots)
 {
 	for (AShotProjectile* Shot : Shots)
 	{
-		Shot->GetHitDelegate().AddUObject(this, &ThisClass::HandleShotHit);
+		Shot->GetEventDelegate().AddUObject(this, &ThisClass::HandleShotEvent);
+		if (TriggerFlightTime > 0.f)
+		{
+			// The timer is the shot's: the end of the attack clears the timers of the ability.
+			FTimerHandle Unused;
+			GetWorld()->GetTimerManager().SetTimer(Unused, FTimerDelegate::CreateWeakLambda(Shot, [Attack = MakeWeakObjectPtr(this), Shot]
+			{
+				if (Attack.IsValid())
+				{
+					Attack->HandleFlightTime(*Shot);
+				}
+			}), TriggerFlightTime, false);
+		}
 	}
 }
 
-void UItemAttackAbility::HandleShotHit(const AShotProjectile& Shot, const FHitResult& Hit)
+void UItemAttackAbility::HandleShotEvent(const FShotEvent& Event)
 {
-	if (!GetBuildValues())
+	FItemTrigger Trigger;
+	switch (Event.Kind)
 	{
-		return; // the weapon has left its slot (R49)
+	case EShotEvent::Hit:
+		Trigger.Kind = Event.Target ? ItemTriggerTags::Item_Trigger_Hit_Target : ItemTriggerTags::Item_Trigger_Hit_World;
+		break;
+	case EShotEvent::Explosion:
+		Trigger.Kind = ItemTriggerTags::Item_Trigger_Explosion;
+		break;
+	case EShotEvent::Kill:
+		Trigger.Kind = ItemTriggerTags::Item_Trigger_Kill;
+		break;
+	case EShotEvent::Limit:
+		Trigger.Kind = ItemTriggerTags::Item_Trigger_Limit;
+		break;
+	}
+	Trigger.Location = Event.Location;
+	Trigger.Normal = Event.Normal;
+	Trigger.Direction = Event.Direction;
+	Trigger.Target = Event.Target;
+	Trigger.Amount = Event.Damage;
+	Tell(Trigger); // not once the weapon has left its slot (R49)
+}
+
+void UItemAttackAbility::HandleFlightTime(const AShotProjectile& Shot)
+{
+	if (Shot.GetAttachParentActor())
+	{
+		return; // stuck in something: it does not fly
 	}
 	FItemTrigger Trigger;
-	const bool bTarget = IShotDamageReceiver::FindOnActor(Hit.GetActor()) != nullptr;
-	Trigger.Kind = bTarget ? ItemTriggerTags::Item_Trigger_Hit_Target : ItemTriggerTags::Item_Trigger_Hit_World;
-	Trigger.Location = Hit.Location;
-	Trigger.Normal = Hit.ImpactNormal;
+	Trigger.Kind = ItemTriggerTags::Item_Trigger_Flight;
+	Trigger.Location = Shot.GetActorLocation();
 	Trigger.Direction = Shot.GetVelocity().GetSafeNormal();
-	Trigger.Target = bTarget ? Hit.GetActor() : nullptr;
-	Trigger.Amount = Shot.GetRemainingDamage().GetTotal();
-	OnTrigger(Trigger);
+	Trigger.Amount = TriggerFlightTime;
+	Tell(Trigger);
+}
+
+void UItemAttackAbility::CountShot(const FVector& Location, const FVector& Direction, const float Damage)
+{
+	++ShotsFired;
+	if (TriggerEveryShots <= 0 || ShotsFired % TriggerEveryShots != 0)
+	{
+		return;
+	}
+	FItemTrigger Trigger;
+	Trigger.Kind = ItemTriggerTags::Item_Trigger_Shot;
+	Trigger.Location = Location;
+	Trigger.Direction = Direction;
+	Trigger.Amount = Damage;
+	Tell(Trigger);
 }
 
 void UItemAttackAbility::Finish()

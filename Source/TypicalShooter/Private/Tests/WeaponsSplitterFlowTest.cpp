@@ -60,16 +60,27 @@ bool FWeaponsSplitterFlowTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("... and nothing goes to the sides"), State->Beside->GetTotalDamageTaken(), State->SavedBeside);
 	}, 0.6f);
 
-	Step(State, [State, Face]()
+	const auto CountShots = [State]
+	{
+		int32 Shots = 0;
+		for (TActorIterator<AShotProjectile> It(State->World.Get()); It; ++It)
+		{
+			Shots += It->GetOwner() == State->Controller->GetPawn() ? 1 : 0;
+		}
+		return Shots;
+	};
+	Step(State, [this, State, Face, CountShots]()
 	{
 		State->Put(TEXT("Gauss"), HexFaces::GetNeighbor(State->Slot, Face));
 		const APawn* Pawn = State->Controller->GetPawn();
 		const int32 Slot = Pawn->FindComponentByClass<UActiveWeaponComponent>()->GetActiveSlot();
 		USlotHeatComponent* Heat = Pawn->FindComponentByClass<USlotHeatComponent>();
 		Heat->AddHeat(Slot, Heat->GetRoom(Slot));
+		TestTrue(TEXT("The slot jams"), Heat->IsJammed(Slot));
+		TestEqual(TEXT("... which fires nothing: only hits and overheats do"), CountShots(), 0);
 	}, 0.1f);
 	const TSharedRef<double> Since = MakeShared<double>(0.0);
-	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Since]()
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, Since, CountShots]()
 	{
 		if (!State->IsReady())
 		{
@@ -82,12 +93,7 @@ bool FWeaponsSplitterFlowTest::RunTest(const FString& Parameters)
 		{
 			return !TestTrue(TEXT("The window of the overheat comes"), FPlatformTime::Seconds() - *Since < 15.0);
 		}
-		int32 Shots = 0;
-		for (TActorIterator<AShotProjectile> It(State->World.Get()); It; ++It)
-		{
-			Shots += It->GetOwner() == Pawn ? 1 : 0;
-		}
-		TestTrue(TEXT("An overheat fires the gauss around the player"), Shots > 1);
+		TestTrue(TEXT("An overheat fires the gauss around the player"), CountShots() > 1);
 		return true;
 	}));
 	Finish();

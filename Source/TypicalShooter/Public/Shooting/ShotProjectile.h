@@ -7,15 +7,13 @@
 #include "GameFramework/Actor.h"
 #include "Curses/ReceiverCurse.h"
 #include "Shooting/ShotDamage.h"
+#include "Shooting/ShotEvent.h"
 #include "Shooting/ShotExplosion.h"
 #include "ShotProjectile.generated.h"
 
 class UShotProjectileMovementComponent;
 class USphereComponent;
 class UStaticMeshComponent;
-
-class AShotProjectile;
-DECLARE_MULTICAST_DELEGATE_TwoParams(FShotHitDelegate, const AShotProjectile& /*Shot*/, const FHitResult& /*Hit*/);
 
 /** Everything a projectile needs from the attack that fired it. */
 USTRUCT(BlueprintType)
@@ -80,8 +78,8 @@ public:
 	/** Called on every blocking hit: applies damage and explodes (server), loses a share of the damage. True = keep flying through. */
 	virtual bool HandleShotHit(const FHitResult& Hit);
 
-	/** Server: after the damage and the explosion of every hit, before the shot loses its share. */
-	FShotHitDelegate& GetHitDelegate() { return HitDelegate; }
+	/** Server. Of one hit: the hit itself after its damage, a kill, the explosion, its kills; only then the shot loses its share. */
+	FShotEventDelegate& GetEventDelegate() { return EventDelegate; }
 
 	const FProjectileShotParams& GetShot() const { return Params; }
 	const FShotDamage& GetRemainingDamage() const { return Params.Damage; }
@@ -108,8 +106,8 @@ protected:
 	/** Attached to Parent, moves with it from now on and hits nothing. */
 	void AttachTo(USceneComponent& Parent);
 
-	/** Explodes here with the weapon's curse, if the shot can (server). */
-	void ExplodeAt(const FVector& Center) const;
+	/** Explodes here with the weapon's curse, if the shot can (server). Normal and Target are of the hit that set it off. */
+	void ExplodeAt(const FVector& Center, const FVector& Normal = FVector::ZeroVector, AActor* Target = nullptr);
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<USphereComponent> Collision;
@@ -128,6 +126,10 @@ private:
 	/** The weak spot of the hit actor on the shot's path through it, or null for the body. */
 	class UEnemyWeakSpotComponent* FindWeakSpot(const FHitResult& Hit) const;
 
+	void DealHit(const FHitResult& Hit);
+	/** Of the shot as it flies now. */
+	FShotEvent MakeEvent(EShotEvent Kind, const FVector& Location) const;
+	void TellKill(AActor& Killed, const FVector& Direction, float Damage) const;
 	void Expire();
 
 	UFUNCTION()
@@ -147,5 +149,7 @@ private:
 
 	FVector LastLocation = FVector::ZeroVector;
 	float TraveledDistance = 0.f;
-	FShotHitDelegate HitDelegate;
+	/** Somebody who takes damage. */
+	bool bHitTarget = false;
+	FShotEventDelegate EventDelegate;
 };

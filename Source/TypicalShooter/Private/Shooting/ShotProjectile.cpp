@@ -71,35 +71,69 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 {
 	if (HasAuthority())
 	{
-		UEnemyWeakSpotComponent* Spot = FindWeakSpot(Hit);
-		if (IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(Hit.GetActor()))
-		{
-			// A weak spot on the path multiplies the damage (enemy tactics R24).
-			Receiver->ReceiveShotDamage(Spot ? EnemyWeakSpots::ScaleForZone(Params.Damage, Spot->GetMultiplier()) : Params.Damage, Hit);
-			// The shooter's hit marker (enemy tactics R26).
-			if (UHitMarkerComponent* Markers = UHitMarkerComponent::FindFor(Params.Damage.Instigator.Get()))
-			{
-				Markers->Report({ Spot != nullptr, Params.bCrit });
-			}
-		}
-		if (Spot)
-		{
-			Spot->NotifyHit(Spot->GetComponentLocation());
-		}
-		if (const FReceiverCurse* Curse = Params.Curse.GetPtr<FReceiverCurse>(); Curse && Hit.GetActor())
-		{
-			// Away from the shooter (R21); the flight direction if the shooter is gone.
-			const AActor* Shooter = Params.Damage.Instigator.Get();
-			const FVector Away = Shooter ? Hit.GetActor()->GetActorLocation() - Shooter->GetActorLocation() : GetVelocity();
-			Curse->OnProjectileHit({ Hit.GetActor(), Away.GetSafeNormal(), Params.Damage.Instigator.Get() });
-		}
-		ExplodeAt(Hit.Location);
-		HitDelegate.Broadcast(*this, Hit);
+		DealHit(Hit);
 	}
 	Params.Damage.Scale(1.f - Params.DamageLossPerHit);
 	// A sticky shot stops in its first hit (R22).
 	return Params.Damage.HasTrait(ShootingTags::Damage_Trait_Piercing) && !Params.Damage.HasTrait(ShootingTags::Damage_Trait_Sticky)
 		&& Params.DamageLossPerHit < 1.f && Params.Damage.HasDamage();
+}
+
+void AShotProjectile::DealHit(const FHitResult& Hit)
+{
+	UEnemyWeakSpotComponent* Spot = FindWeakSpot(Hit);
+	AActor* Target = IShotDamageReceiver::FindOnActor(Hit.GetActor()) ? Hit.GetActor() : nullptr;
+	bool bKilled = false;
+	if (Target)
+	{
+		bHitTarget = true;
+		// A weak spot on the path multiplies the damage (enemy tactics R24).
+		bKilled = IShotDamageReceiver::DealDamage(Target, Spot ? EnemyWeakSpots::ScaleForZone(Params.Damage, Spot->GetMultiplier()) : Params.Damage, Hit);
+		// The shooter's hit marker (enemy tactics R26).
+		if (UHitMarkerComponent* Markers = UHitMarkerComponent::FindFor(Params.Damage.Instigator.Get()))
+		{
+			Markers->Report({ Spot != nullptr, Params.bCrit });
+		}
+	}
+	if (Spot)
+	{
+		Spot->NotifyHit(Spot->GetComponentLocation());
+	}
+	if (const FReceiverCurse* Curse = Params.Curse.GetPtr<FReceiverCurse>(); Curse && Hit.GetActor())
+	{
+		// Away from the shooter (R21); the flight direction if the shooter is gone.
+		const AActor* Shooter = Params.Damage.Instigator.Get();
+		const FVector Away = Shooter ? Hit.GetActor()->GetActorLocation() - Shooter->GetActorLocation() : GetVelocity();
+		Curse->OnProjectileHit({ Hit.GetActor(), Away.GetSafeNormal(), Params.Damage.Instigator.Get() });
+	}
+	FShotEvent Event = MakeEvent(EShotEvent::Hit, Hit.Location);
+	Event.Normal = Hit.ImpactNormal;
+	Event.Target = Target;
+	EventDelegate.Broadcast(Event);
+	if (bKilled)
+	{
+		TellKill(*Target, Event.Direction, Event.Damage);
+	}
+	ExplodeAt(Hit.Location, Hit.ImpactNormal, Target);
+}
+
+FShotEvent AShotProjectile::MakeEvent(const EShotEvent Kind, const FVector& Location) const
+{
+	FShotEvent Event;
+	Event.Kind = Kind;
+	Event.Location = Location;
+	Event.Direction = GetVelocity().GetSafeNormal();
+	Event.Damage = Params.Damage.GetTotal();
+	return Event;
+}
+
+void AShotProjectile::TellKill(AActor& Killed, const FVector& Direction, const float Damage) const
+{
+	FShotEvent Event = MakeEvent(EShotEvent::Kill, Killed.GetActorLocation());
+	Event.Direction = Direction;
+	Event.Target = &Killed;
+	Event.Damage = Damage;
+	EventDelegate.Broadcast(Event);
 }
 
 UEnemyWeakSpotComponent* AShotProjectile::FindWeakSpot(const FHitResult& Hit) const
@@ -146,6 +180,10 @@ void AShotProjectile::Tick(const float DeltaSeconds)
 	LastLocation = Location;
 	if (TraveledDistance >= Params.MaxTravelDistance)
 	{
+		if (HasAuthority() && !bHitTarget)
+		{
+			EventDelegate.Broadcast(MakeEvent(EShotEvent::Limit, Location));
+		}
 		Expire();
 	}
 }
@@ -187,9 +225,22 @@ void AShotProjectile::AttachTo(USceneComponent& Parent)
 	AttachToComponent(&Parent, FAttachmentTransformRules::KeepWorldTransform);
 }
 
-void AShotProjectile::ExplodeAt(const FVector& Center) const
+void AShotProjectile::ExplodeAt(const FVector& Center, const FVector& Normal, AActor* Target)
 {
-	Params.Explosion.Explode(*GetWorld(), Center, Params.Curse.GetPtr<FReceiverCurse>(), this);
+	if (!Params.Explosion.CanExplode())
+	{
+		return;
+	}
+	const TArray<AActor*> Killed = Params.Explosion.Explode(*GetWorld(), Center, Params.Curse.GetPtr<FReceiverCurse>(), this);
+	FShotEvent Event = MakeEvent(EShotEvent::Explosion, Center);
+	Event.Normal = Normal;
+	Event.Target = Target;
+	Event.Damage = Params.Explosion.Damage.GetTotal();
+	EventDelegate.Broadcast(Event);
+	for (AActor* Each : Killed)
+	{
+		TellKill(*Each, (Each->GetActorLocation() - Center).GetSafeNormal(), Event.Damage);
+	}
 }
 
 void AShotProjectile::OnRep_Flight()
