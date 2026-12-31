@@ -15,46 +15,6 @@ namespace ItemBuildContentTest
 {
 	using namespace ItemBuildFixture;
 
-	void CheckContribution(FAutomationTestBase& Test, const FString& Name, const FItemBuild_ItemFragment& Build, const FItemContribution& Given)
-	{
-		for (const FItemCondition& Condition : Given.Conditions)
-		{
-			Test.TestNotNull(Name + TEXT(": a condition is about a number of the item itself: ") + Condition.Property.ToString(), Build.FindProperty(Condition.Property));
-		}
-		for (const FItemPropertyChange& Change : Given.Changes)
-		{
-			Test.TestNotNull(Name + TEXT(": gives a described property"), GetDefault<UItemBuildSettings>()->FindProperty(Change.Property));
-		}
-		Test.TestFalse(Name + TEXT(": does not add and remove the same trait"), Given.Traits.Added.HasAnyExact(Given.Traits.Removed));
-	}
-
-	void CheckItem(FAutomationTestBase& Test, const FString& Name, const FItemBuild_ItemFragment& Build)
-	{
-		Test.TestFalse(Name + TEXT(" has a role"), Build.Roles.IsEmpty());
-		for (const FItemUpgradeContribution& Given : Build.Contributions)
-		{
-			Test.TestTrue(Name + TEXT(": gives something only in roles it has"), !Given.Roles.IsEmpty() && Build.Roles.HasAllExact(Given.Roles));
-			CheckContribution(Test, Name, Build, Given);
-		}
-		for (const FItemBaseRule& Rule : Build.Rules)
-		{
-			CheckContribution(Test, Name, Build, Rule.Contribution);
-		}
-		Test.TestTrue(Name + TEXT(": an item that needs power can have it"), !Build.FindProperty(ItemBuildTags::Item_Property_RequiredPower)
-			|| Build.FindProperty(ItemBuildTags::Item_Property_Power));
-		TSet<EHexFace> Faces;
-		for (const FItemPort& Port : Build.Ports)
-		{
-			Test.TestTrue(Name + TEXT(": a port takes a role or a resource, not both"), Port.Role.IsValid() != Port.Resource.IsValid());
-			for (const FGameplayTag& Given : Port.Gives)
-			{
-				Test.TestNotNull(Name + TEXT(": a port gives a number of the item itself: ") + Given.ToString(), Build.FindProperty(Given));
-			}
-			Test.TestFalse(Name + TEXT(": one port on a face"), Faces.Contains(Port.Face));
-			Faces.Add(Port.Face);
-		}
-	}
-
 	const FItemBuild_ItemFragment* LoadBuild(FAutomationTestBase& Test, const TCHAR* Name)
 	{
 		const UItemDefinition* Definition = ItemExampleContent::Load(Name);
@@ -81,9 +41,12 @@ bool FItemBuildContentTest::RunTest(const FString& Parameters)
 	for (const FAssetData& Asset : Assets)
 	{
 		const UItemDefinition* Definition = Cast<UItemDefinition>(Asset.GetAsset());
+		for (const FString& Problem : Definition ? Definition->FindProblems() : TArray<FString>())
+		{
+			AddError(Definition->GetName() + TEXT(": ") + Problem);
+		}
 		if (const FItemBuild_ItemFragment* Build = Definition ? Definition->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr)
 		{
-			CheckItem(*this, Definition->GetName(), *Build);
 			Upgrades += Build->Contributions.IsEmpty() ? 0 : 1;
 		}
 	}

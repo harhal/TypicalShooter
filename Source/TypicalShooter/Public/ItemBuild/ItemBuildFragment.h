@@ -200,4 +200,8 @@ struct TYPICALSHOOTER_API FItemBuild_ItemFragment : public FItemFragment
 	const FItemOwnProperty* FindProperty(const FGameplayTag& Property) const;
 	/** Port on Face of the item turned by Rotation; null if the face has none. */
 	const FItemPort* FindPort(EHexFace Face, int32 Rotation) const;
+
+#if WITH_EDITOR
+	virtual void FindProblems(const FInventoryItemManifest& Item, TArray<FString>& Out) const override;
+#endif
 };

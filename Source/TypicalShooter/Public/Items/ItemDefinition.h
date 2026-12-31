@@ -17,4 +17,10 @@ class TYPICALSHOOTER_API UItemDefinition : public UPrimaryDataAsset
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
 	FInventoryItemManifest Manifest;
+
+#if WITH_EDITOR
+	/** What is wrong with the item, told by its fragments; empty = nothing. */
+	TArray<FString> FindProblems() const;
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 };

@@ -53,4 +53,8 @@ struct TYPICALSHOOTER_API FLootVariety_ItemFragment : public FItemFragment
 	/** Modifiers the slots of the item's rarity pick from; empty = the rarity changes nothing. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (TitleProperty = "Modifier"))
 	TArray<FLootModifierEntry> Modifiers;
+
+#if WITH_EDITOR
+	virtual void FindProblems(const FInventoryItemManifest& Item, TArray<FString>& Out) const override;
+#endif
 };

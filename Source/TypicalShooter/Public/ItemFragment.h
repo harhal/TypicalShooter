@@ -8,6 +8,7 @@
 #include "ItemFragment.generated.h"
 
 class UTexture2D;
+struct FInventoryItemManifest;
 
 /**
  * 
@@ -24,6 +25,11 @@ struct TYPICALSHOOTER_API FItemFragment
 	FItemFragment(FItemFragment&&) = default;
 	FItemFragment& operator=(FItemFragment&&) = default;
 	virtual ~FItemFragment() {}
+
+#if WITH_EDITOR
+	/** Adds what is wrong with the fragment as a part of Item, for the asset's validation and the item editor (ItemUpgrades R33). */
+	virtual void FindProblems(const FInventoryItemManifest& Item, TArray<FString>& Out) const {}
+#endif
 	
 	const FGameplayTag& GetFragmentTag() const { return FragmentTag; }
 	void SetFragmentTag(const FGameplayTag& InFragmentTag) { FragmentTag = InFragmentTag; }
@@ -77,4 +83,8 @@ struct TYPICALSHOOTER_API FInfo_ItemFragment : public FItemFragment
 
 	UPROPERTY(EditAnywhere, Category = "Item Fragment")
 	TObjectPtr<UTexture2D> Icon = nullptr;
+
+#if WITH_EDITOR
+	virtual void FindProblems(const FInventoryItemManifest& Item, TArray<FString>& Out) const override;
+#endif
 };
