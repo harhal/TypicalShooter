@@ -94,7 +94,7 @@ void AEnemyLeech::SkipTarget(const AActor& Unreachable)
 void AEnemyLeech::HandleDamage(const FShotDamage& Damage, const FHitResult& Hit)
 {
 	APawn* Shooter = Cast<APawn>(Damage.Instigator.Get());
-	if (Shooter && Shooter->IsPlayerControlled())
+	if (EnemyPrey::FindLiving(*GetWorld()).Contains(Shooter))
 	{
 		Provoker = Shooter;
 		ProvokedUntil = GetWorld()->GetTimeSeconds() + ProvokedTime;
