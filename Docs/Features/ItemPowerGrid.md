@@ -319,8 +319,7 @@
   Таймер заводится и при входе в инвентарь, если запаса не хватило; удаление предмета его снимает.
 - **Стрельба без обоймы** (R9a): из `EAttackAttribute` / `UAttackAttributeSet` убраны `Ammo`, `ClipSize`,
   `ReloadTime`; удалены `UReloadGameplayAbility` и её подклассы, `EAttackInputID::Reload`, кнопка R / B, теги
-  `State.Reloading.*`. Атака стреляет без ограничения числа выстрелов. HUD-счётчик (`UAmmoCounterWidget`)
-  показывает запас по видам боеприпасов (`AmmoDisplay::GetReserveText`). Подробно — [Стрельба](Shooting.md).
+  `State.Reloading.*`. Атака стреляет без ограничения числа выстрелов. Подробно — [Стрельба](Shooting.md).
 - **Третий слот атаки и отдача** (R5b, R5c): `EAttackSlot::Air`, атрибуты `Air_*` в `UAttackAttributeSet` (тот же
   состав, что у `Primary_*` / `Alternate_*`); новый параметр `EAttackAttribute::Recoil` (≥ 0, по умолчанию 0) →
   `FAttackStats::Recoil` — изменение скорости стрелка против направления выстрела, см/с; применяется в итерации 9.

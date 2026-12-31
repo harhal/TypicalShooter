@@ -90,6 +90,7 @@
     `GetBuildValues()->FindReplacement<Вид>()`, `nullptr` = замены нет.
   - `AbsorbItem(тег Item.Kind.*)` — на сервере забрать одну штуку у своего выхода с этим `FItemPort::Resource`; `nullptr` — нечего.
     `FindResource(тег)` — что там лежит, без изменений.
+    Абилка, которая без такого предмета не работает, называет его в `GetNeededResource()` — боевой HUD покажет, что его нет.
   - Команды сервера возвращают, вышло ли: `AddHeat`, `SetItemState`, `ConsumeItem`.
   - События: `OnBuildChanged`, `OnItemStateChanged`, `OnRemovedFromSlot`. Числа не запоминать надолго: читать в момент действия.
 - Кто этим пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).

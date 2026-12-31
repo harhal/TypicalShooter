@@ -102,6 +102,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item|Inventory", meta = (GameplayTagFilter = "Item.Kind"))
 	UInventoryItem* FindResource(FGameplayTag Resource) const;
 
+	/** What the ability can't work without: it absorbs it (R54). Empty = nothing. */
+	virtual FGameplayTag GetNeededResource() const { return FGameplayTag(); }
+
 	/** Server. Takes one unit of what FindResource finds and tells OnTrigger. Returns the item it was a unit of, null if nothing was
 	 *  taken. When to do it and what it gives is up to the ability (R54). */
 	UFUNCTION(BlueprintCallable, Category = "Item|Inventory", meta = (GameplayTagFilter = "Item.Kind"))

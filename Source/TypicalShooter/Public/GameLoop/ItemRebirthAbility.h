@@ -18,6 +18,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Rebirth")
 	bool IsReady() const;
 
+	virtual FGameplayTag GetNeededResource() const override { return Resource; }
 	virtual void OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec) override;
 
 protected:

@@ -20,7 +20,6 @@ class UWeaponKickComponent;
 class UReceiverCooldownsComponent;
 class UPowerSourceRefillComponent;
 class UReceiverChargeComponent;
-class UPowerSourcesStatusComponent;
 class UShieldComponent;
 class USlotAbilityComponent;
 class UGameplayAbility;
@@ -39,11 +38,11 @@ class UInventoryAreasComponent;
 class USlotLevelsComponent;
 class UWeaponAbilityComponent;
 class USlotHeatComponent;
+class UWeaponSmokeComponent;
 class UWeaponSwitchInputComponent;
 class UPowerGridComponent;
 class UPowerEffectsComponent;
 class UReceiverAbilitiesComponent;
-class UReceiverSlotsStatusComponent;
 class USlotHeatStatusComponent;
 class UCharacterStatsStatusComponent;
 class UInputComponent;
@@ -127,6 +126,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UWeaponSwitchInputComponent> WeaponSwitchInput;
+
+	/** Smoke of a jammed weapon (ItemUpgrades R19). */
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UWeaponSmokeComponent> WeaponSmoke;
 
 	/** Power grid of InventoryComponent's items. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
@@ -216,14 +219,6 @@ protected:
 	/** Charges the receivers working in their slots from the sources feeding them (power sources R7, R8). */
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UReceiverChargeComponent> ReceiverCharge;
-
-	/** HUD model of the power sources (power sources R13). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UPowerSourcesStatusComponent> PowerSourcesStatus;
-
-	/** HUD model of the grenade / shield slots (combat HUD MVP). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UReceiverSlotsStatusComponent> ReceiverSlotsStatus;
 
 	/** Heat of the weapons and the shield for the HUD. */
 	UPROPERTY(VisibleAnywhere, Category = "Components")

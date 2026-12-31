@@ -30,9 +30,7 @@
 #include "PowerGrid/PowerSourceCharge.h"
 #include "PowerGrid/PowerSourceRefillComponent.h"
 #include "PowerGrid/ReceiverChargeComponent.h"
-#include "PowerGrid/PowerSourcesStatusComponent.h"
 #include "PowerGrid/ReceiverAbilitiesComponent.h"
-#include "PowerGrid/ReceiverSlotsStatusComponent.h"
 #include "UI/CombatHud/SlotHeatStatusComponent.h"
 #include "TS_GAS.h"
 #include "Shooting/AttackAttributeSet.h"
@@ -55,6 +53,7 @@
 #include "Weapons/ActiveWeaponComponent.h"
 #include "Weapons/WeaponAbilityComponent.h"
 #include "ItemBuild/SlotHeatComponent.h"
+#include "Weapons/WeaponSmokeComponent.h"
 #include "Weapons/WeaponSwitchInputComponent.h"
 
 ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& ObjectInitializer)
@@ -116,17 +115,16 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	ActiveWeapon = CreateDefaultSubobject<UActiveWeaponComponent>(TEXT("Active Weapon"));
 	WeaponAbility = CreateDefaultSubobject<UWeaponAbilityComponent>(TEXT("Weapon Ability"));
 	WeaponSwitchInput = CreateDefaultSubobject<UWeaponSwitchInputComponent>(TEXT("Weapon Switch Input"));
+	WeaponSmoke = CreateDefaultSubobject<UWeaponSmokeComponent>(TEXT("Weapon Smoke"));
 	PowerGrid = CreateDefaultSubobject<UPowerGridComponent>(TEXT("Power Grid"));
 	ReceiverAbilities = CreateDefaultSubobject<UReceiverAbilitiesComponent>(TEXT("Receiver Abilities"));
 	PowerEffects = CreateDefaultSubobject<UPowerEffectsComponent>(TEXT("Power Effects"));
 	PowerSourceRefill = CreateDefaultSubobject<UPowerSourceRefillComponent>(TEXT("Power Source Refill"));
 	ReceiverCharge = CreateDefaultSubobject<UReceiverChargeComponent>(TEXT("Receiver Charge"));
-	PowerSourcesStatus = CreateDefaultSubobject<UPowerSourcesStatusComponent>(TEXT("Power Sources Status"));
 	ReceiverCooldowns = CreateDefaultSubobject<UReceiverCooldownsComponent>(TEXT("Receiver Cooldowns"));
 	Shield = CreateDefaultSubobject<UShieldComponent>(TEXT("Shield"));
 	SlotAbilities = CreateDefaultSubobject<USlotAbilityComponent>(TEXT("Slot Abilities"));
 	SlotHeatStatus = CreateDefaultSubobject<USlotHeatStatusComponent>(TEXT("Slot Heat Status"));
-	ReceiverSlotsStatus = CreateDefaultSubobject<UReceiverSlotsStatusComponent>(TEXT("Receiver Slots Status"));
 	StatsStatus = CreateDefaultSubobject<UCharacterStatsStatusComponent>(TEXT("Stats Status"));
 }
 

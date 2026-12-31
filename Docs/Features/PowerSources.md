@@ -156,18 +156,8 @@
   `PowerSourceCharge::FillSources` доливает источники до полной ёмкости (персонаж стартует с преобразователем боли 4/4).
 - **Кнопка R / B** — `UAttackInputComponent` (действие `IA_Reload`, не при открытом инвентаре, где R / B заняты)
   → `UReceiverChargeComponent::RequestReloadFromOwner` (на клиенте — RPC `ServerRequestReload`; компонент реплицируется).
-- **HUD источников** (R13, MVP как остальной боевой HUD): `PowerSourceStatus::Build` (`PowerGrid/PowerSourceStatus.h`) — по
-  строке на источник с зарядами: имя, вид, заряды / ёмкость, состояние `Ready` / `Refilling` (доля и скорость) /
-  `Waiting` (`DescribeLack`: «NO HEALTH» / «NO BATTERIES» / «NO SOULS»). Идущие восполнения реплицирует
-  `UPowerSourceRefillComponent` (`Refills`: предмет, конец по серверному времени, длительность; `GetRefillsChangedDelegate`).
-  Модель `IPowerSources_Model` = `UPowerSourcesStatusComponent` (персонаж; событие на изменение сети и восполнений) →
-  `UPowerSources_Presenter` → `SPowerSourceList` (строки: имя, «2/3» / «REFILL» / нехватка, полоса; цвета
-  `HudColors::ForPowerSource`: работает — игрок, восполняется — золото, ждёт — опасность; полоса восполнения растёт сама).
-  Стоит в `UAmmoCounterWidget` (`BP_HUD.AmmoCounter`; класс сохранил имя) над полосами гранаты / щита, вместо запаса.
-- **HUD слотов** (R14): `ReceiverStatusDisplay::GetStatus` показывает слот, пока в нём приёмник своего типа (раньше —
-  только работающий): `Ready` (у оружия доля = патроны / магазин, `Rounds` / `Magazine`), `Cooldown` (у оружия —
-  перезарядка), `Active` (щит), `NoPower` (не заряжен и без питания). `SReceiverSlotBars`: строки AMMO / GRENADE /
-  SHIELD с текстом «8/12» / «RELOAD» / «NO POWER» (`GetStatusText`); `UReceiverSlots_Presenter` показывает оружие первым.
+- **HUD** (R13, R14) — удалён в [ItemUpgrades](ItemUpgrades.md), итерация 27г. Идущие восполнения по-прежнему реплицирует
+  `UPowerSourceRefillComponent`.
 - **Отображение** — `FPowerCellDisplay::Charge` (заряды / ёмкость) в наложении сети («2 [1/4]») и строка мощности в
   инфо-панели («Power 2, charge 1/4»). Приёмник добавляет запасённый заряд: «Power 2 / 1, rounds 8/12» у оружия, «charged» /
   «empty» у гранаты и щита (`DescribeStoredCharge`). Батарея и душа — строка типа, у батареи «Charged» / «Discharged»
@@ -224,12 +214,6 @@
   перезаряжается, источник платит в начале, выстрел тратит патрон, пустой перезаряжается сам, ручная перезарядка
   сбрасывает остаток, оплаченная завершается без питания, без питания нового магазина нет), `BurstStopsWhenEmpty`.,
   `ReloadInput` (R / B: полный — ничего, неполный — перезарядка).
-- `TypicalShooter.PowerSources.Hud.Status` (работает / восполняется с долей / ждёт с нехваткой),
-  `CombatHud.PowerSources.Presenter` (пуш на изменение заряда, начало и конец восполнения, без модели — пусто),
-  `CombatHud.PowerSources.View` (строки, тексты, цвета, полоса восполнения растёт сама); `HudStyle.Counters` больше не
-  проверяет крупный шрифт у этого виджета.
-- `TypicalShooter.PowerSources.Hud.ReceiverSlots` (оружие: перезарядка, патроны, нет питания; граната без питания),
-  `.ReceiverSlotRows` (тексты строк, порядок, видимость, цвет); `HudStyle.SlotBars` — теперь три полосы.
 - `TypicalShooter.PowerSources.Info.ReceiverCharge` / `.Battery` (`Private/Tests/PowerSourcesInfoTest.cpp`).
 - `TypicalShooter.PowerSources.Content.StartingLoadout` / `.Items` (`Private/Tests/PowerSourcesContentTest.cpp`): в стартовом
   наборе один источник — преобразователь боли; у преобразователей виды, мощность и ёмкость растут,

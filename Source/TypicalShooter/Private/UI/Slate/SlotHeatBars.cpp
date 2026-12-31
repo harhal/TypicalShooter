@@ -66,6 +66,7 @@ TSharedRef<SWidget> SSlotHeatBars::BuildRow(const int32 Row)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
 			SNew(SOverlay)
+			.Visibility(this, &SSlotHeatBars::GetBarVisibility, Row)
 			+ SOverlay::Slot()
 			[
 				HudBar::Make(BarStyle, BarSize, Settings.BarFrame,
@@ -118,7 +119,7 @@ float SSlotHeatBars::GetFraction(const int32 Row) const
 
 FText SSlotHeatBars::GetStatusText(const int32 Row) const
 {
-	return Find(Row).IsJammed(GetElapsed()) ? UCombatHudSettings::Get().JammedText : FText::GetEmpty();
+	return Find(Row).IsJammed(GetElapsed()) ? UCombatHudSettings::Get().JammedText : Find(Row).Status;
 }
 
 FSlateColor SSlotHeatBars::GetNameColor(const int32 Row) const
@@ -128,7 +129,12 @@ FSlateColor SSlotHeatBars::GetNameColor(const int32 Row) const
 
 FSlateColor SSlotHeatBars::GetBarColor(const int32 Row) const
 {
-	return HudColors::ForSlotHeat(Find(Row).IsJammed(GetElapsed()));
+	return HudColors::ForSlotHeat(Find(Row).bUnable || Find(Row).IsJammed(GetElapsed()));
+}
+
+EVisibility SSlotHeatBars::GetBarVisibility(const int32 Row) const
+{
+	return Find(Row).bHeats ? EVisibility::HitTestInvisible : EVisibility::Hidden;
 }
 
 EVisibility SSlotHeatBars::GetMarkVisibility(const int32 Row) const

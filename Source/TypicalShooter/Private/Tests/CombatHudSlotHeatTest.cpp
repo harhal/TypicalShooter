@@ -6,6 +6,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ItemBuild/ItemBuildSettings.h"
+#include "Items/ItemTags.h"
+#include "Tests/TestItemAbility.h"
 #include "UI/CombatHud/CombatHudSettings.h"
 #include "UI/CombatHud/SlotHeatStatusComponent.h"
 #include "UI/CombatHud/SlotHeat_Presenter.h"
@@ -87,6 +89,86 @@ bool FCombatHudSlotHeatModelTest::RunTest(const FString& Parameters)
 	const int32 Pushes = View->Pushes;
 	F.Hit(10.f);
 	TestEqual(TEXT("The old model is no longer followed"), View->Pushes, Pushes);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCombatHudOtherSlotsTest, "TypicalShooter.CombatHud.SlotHeat.DodgeAndRebirth", ItemBuildFixture::Flags)
+bool FCombatHudOtherSlotsTest::RunTest(const FString& Parameters)
+{
+	using namespace CombatHudSlotHeatTest;
+	const FHudFixture F;
+	UInventorySlotLayout* Layout = NewObject<UInventorySlotLayout>();
+	Layout->Radius = 4;
+	Layout->Slots = { { FHhAxialCoord(0, 0), Role(TEXT("Weapon")) }, { FHhAxialCoord(-3, 0), Role(TEXT("Dodge")) }, { FHhAxialCoord(3, 0), Role(TEXT("Rebirth")) } };
+	F.Inventory->SetSlots(Layout, { 0, 1, 2 });
+	const UCombatHudSettings& Texts = UCombatHudSettings::Get();
+	const auto Heating = [](const TCHAR* Of)
+	{
+		FItem Item(Of, {});
+		Item.Own(TEXT("MaxHeat"), 100.f);
+		Item.Own(TEXT("Cooling"), 10.f);
+		return Item;
+	};
+	F.Put(Heating(TEXT("Dodge")), -3, 0);
+	UInventoryItem* Rebirth = F.Put(Heating(TEXT("Rebirth")), 3, 0);
+	TArray<FHudSlotHeat> Shown = F.Model->GetHudSlotHeats();
+	if (!TestEqual(TEXT("The weapon, the dodge and the rebirth"), Shown.Num(), 3))
+	{
+		return false;
+	}
+	TestTrue(TEXT("The dodge shows its heat only"), Shown[1].bHeats && Shown[1].Status.IsEmpty());
+	TestTrue(TEXT("The rebirth says it is ready"), Shown[2].Status.EqualTo(Texts.ReadyText) && !Shown[2].bUnable);
+	F.Heat->AddHeat(1, 100.f);
+	Shown = F.Model->GetHudSlotHeats();
+	TestTrue(TEXT("A jammed dodge has no window: no button cools it"), Shown[1].bJammed && Shown[1].WindowFrom == Shown[1].WindowTo);
+
+	F.Inventory->RemoveItem(Rebirth);
+	FItemPort Port;
+	Port.Face = EHexFace::Right;
+	Port.Resource = ItemTags::Item_Kind_Soul;
+	FItem Contract(TEXT("Rebirth"), { Port });
+	Contract.Build.Ability = UTestSoulRebirthAbility::StaticClass();
+	F.Put(Contract, 3, 0);
+	Shown = F.Model->GetHudSlotHeats();
+	TestTrue(TEXT("Without a soul the contract is empty, it has no heat"), Shown.Num() == 3 && Shown[2].bUnable && !Shown[2].bHeats && Shown[2].Status.EqualTo(Texts.NoResourceText));
+	FTags_ItemFragment Tags;
+	Tags.Tags.AddTag(ItemTags::Item_Kind_Soul);
+	FInventoryItemManifest Soul;
+	Soul.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FTags_ItemFragment>(Tags));
+	F.Inventory->AddItem(Soul, FHhAxialCoord(4, 0));
+	Shown = F.Model->GetHudSlotHeats();
+	TestTrue(TEXT("With one it is ready"), Shown.Num() == 3 && !Shown[2].bUnable && Shown[2].Status.EqualTo(Texts.ReadyText));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCombatHudNoPowerTest, "TypicalShooter.CombatHud.SlotHeat.WeaponLacksPower", ItemBuildFixture::Flags)
+bool FCombatHudNoPowerTest::RunTest(const FString& Parameters)
+{
+	using namespace CombatHudSlotHeatTest;
+	const FHudFixture F;
+	F.Inventory->RemoveItem(F.BaseOf(F.WeaponSlot));
+	FItem Hungry(TEXT("Weapon"), { Port(EHexFace::Right, TEXT("Power")) });
+	Hungry.Own(TEXT("RequiredPower"), 50.f);
+	Hungry.Own(TEXT("Power"), 0.f);
+	F.Put(Hungry, 0, 0);
+	int32 Told = 0;
+	F.Model->GetHudSlotHeatChangedDelegate().AddLambda([&Told] { ++Told; });
+	TArray<FHudSlotHeat> Shown = F.Model->GetHudSlotHeats();
+	if (!TestEqual(TEXT("It has a row even though it does not heat"), Shown.Num(), 1))
+	{
+		return false;
+	}
+	TestTrue(TEXT("It says it lacks power"), Shown[0].bUnable && Shown[0].Status.EqualTo(UCombatHudSettings::Get().NoPowerText));
+
+	const TSharedRef<SSlotHeatBars> Bars = SNew(SSlotHeatBars).BarSize(FVector2D(100.f, 6.f));
+	Bars->SetHeats({ Shown[0], FHudSlotHeat() });
+	TestEqual(TEXT("... on the screen"), Bars->GetStatusText(0).ToString(), UCombatHudSettings::Get().NoPowerText.ToString());
+	TestTrue(TEXT("... in the colour of danger, without a bar"), Bars->GetBarColor(0) != Bars->GetBarColor(1) && !Bars->GetBarVisibility(0).IsVisible() && Bars->GetBarVisibility(1).IsVisible());
+
+	FItem Battery(TEXT("Power"), {});
+	Battery.Give(TEXT("Power"), 60.f);
+	F.Put(Battery, 1, 0);
+	TestTrue(TEXT("A battery gives it the power"), Told > 0 && F.Model->GetHudSlotHeats().IsEmpty());
 	return true;
 }
 

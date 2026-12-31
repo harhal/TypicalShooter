@@ -221,8 +221,7 @@
   `UReceiverCooldownsComponent`. Блок: останавливает min(урон, ёмкость), остальное проходит пропорционально по типам.
   `IncomingDamage::Mitigate`: щит владельца ASC, затем броня. Q / LB в инвентаре по-прежнему поворот / переключение
   сетки (контекст инвентаря приоритетнее, и атаки при открытом инвентаре игнорируются).
-- **HUD** (R19): `ReceiverStatusDisplay::GetStatus(Pawn, Slot)` — состояние слота (готов, перезарядка, щит поднят, нет питания) и
-  заполнение полосы. Рисует его `SReceiverSlotBars` в `UAmmoCounterWidget` ([HudStyle](HudStyle.md)).
+- **HUD** (R19) — удалён в [ItemUpgrades](ItemUpgrades.md), итерация 27г.
 - **Проклятья** (R20, R21, R23, `Curses/ReceiverCurse.h`): `FPowerReceiverParams::Curse` —
   `TInstancedStruct<FReceiverCurse>` (пусто = не проклят, одно на приёмник, параметры фиксированы). Хуки:
   `AllowsType(тип)`, `OnProjectileHit`, `OnExplosionHit`, `OnShieldBlock(владелец)`, `GetDisplayName` /
@@ -292,7 +291,6 @@
   `.UsesClip` (бросок = одно использование), `.OnlyInGrenadeSlot`.
 - `TypicalShooter.Shield.Block` (ёмкость, остаток проходит, опускание и перезарядка, броня после щита), `.Duration`,
   `.Ability` (кнопка щита, повторное нажатие, использование, перезарядка, характеристики щита).
-- `TypicalShooter.Shield.HudState` — слоты HUD: скрыты без приёмников, готовность, перезарядка, поднятый щит.
 - `TypicalShooter.Curses.Knockback.AllTypes`, `.Weapon`, `.Grenade`, `.Shield` — толчок от стрелка / центра / владельца.
 - `TypicalShooter.Curses.Sticky.Types` (не для щита), `.Bullet` (не пробивает, застревает и едет с целью), `.Grenade`
   (прилипает к врагу, не отскакивает, взрывается там, куда враг ушёл).

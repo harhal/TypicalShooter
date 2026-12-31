@@ -28,8 +28,10 @@ protected:
 	virtual void OnUnregister() override;
 
 private:
-	/** False if nothing that heats works in Slot. */
-	bool Describe(int32 Slot, FHudSlotHeat& Out) const;
+	/** False if there is nothing to show: nothing works in Slot or it needs neither heat nor anything else. */
+	bool Describe(int32 Slot, bool bShowReady, FHudSlotHeat& Out) const;
+	/** False if what works in Slot does not heat. */
+	bool DescribeHeat(int32 Slot, FHudSlotHeat& Out) const;
 	void HandleChanged() { ChangedDelegate.Broadcast(); }
 	void HandleBuildsChanged(UItemBuildComponent* ChangedBuilds) { HandleChanged(); }
 

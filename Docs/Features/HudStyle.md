@@ -54,14 +54,14 @@
 - [x] 10. Панель информации о предмете и цвета редкости в стиле — тест: `TypicalShooter.HudStyle.ItemInfo`
 - [x] 11. Пиксельные иконки предметов (генерация 32×32, импорт, назначение тестовым предметам и шаблонам лута) — тест: `TypicalShooter.HudStyle.ItemIcons`
 - [x] 12. Скриншот-тест HUD + инвентаря для визуальной сверки, документация — тест: `TypicalShooter.HudStyle.Flow`
-- [x] 13. Граната и щит — полосы под запасом патронов: полная = готово, красная заливается на кулдауне, у поднятого щита — остаток ёмкости — тест: `TypicalShooter.HudStyle.SlotBars`
+- [x] (удалено, [ItemUpgrades](ItemUpgrades.md) 27г) 13. Граната и щит — полосы под запасом патронов: полная = готово, красная заливается на кулдауне, у поднятого щита — остаток ёмкости — тест: `TypicalShooter.HudStyle.SlotBars`
 
 Боевой HUD на MVP, как инвентарь (модель — интерфейс на игровом компоненте, презентер — UObject, вид — Slate-виджет;
 вместо опроса пешки каждый кадр — события модели):
 - [x] 14. Здоровье: `IHealth_Model` на `UHealthComponent`, `UHealth_Presenter`, вид `SHealthCounter`, база `UPawnHudWidget` (следует за пешкой игрока) — тест: `TypicalShooter.CombatHud.Health`
 - [x] 15. Запас патронов: модель `UAmmoReserveComponent` (новый компонент персонажа), `UAmmoReserve_Presenter`, вид `SAmmoReserveCounter` — тест: `TypicalShooter.CombatHud.AmmoReserve`
-- [x] 16. Граната / щит: модель `UReceiverSlotsStatusComponent` (события кулдаунов, щита, энергосети и конца кулдауна), `UReceiverSlots_Presenter`, вид `SReceiverSlotBars` сам дорисовывает кулдаун по времени — тест: `TypicalShooter.CombatHud.ReceiverSlots`
-- [x] 17. Пустой магазин («0/12») и его полоса — цветом опасности (R2) — тест: `TypicalShooter.HudStyle.EmptyMagazine`
+- [x] (удалено, [ItemUpgrades](ItemUpgrades.md) 27г) 16. Граната / щит: модель `UReceiverSlotsStatusComponent` (события кулдаунов, щита, энергосети и конца кулдауна), `UReceiverSlots_Presenter`, вид `SReceiverSlotBars` сам дорисовывает кулдаун по времени — тест: `TypicalShooter.CombatHud.ReceiverSlots`
+- [x] (удалено, [ItemUpgrades](ItemUpgrades.md) 27г) 17. Пустой магазин («0/12») и его полоса — цветом опасности (R2) — тест: `TypicalShooter.HudStyle.EmptyMagazine`
 
 ## Доработки после прогона 2026-12-09 (ветка `feature/todo-medium-fixes`)
 - R-U1. **Читаемость**: роли `Tiny` / `Small` крупнее; мелкий текст (инфо-панель, подписи энергосети, цены) —
@@ -92,8 +92,8 @@
   на одном файле). Прежние ассеты Handjet удалены (`Docs/ContentCleanup.md`).
 - Цвета по состоянию: [`HudColors`](../../Source/TypicalShooter/Public/UI/Style/HudColors.h) — `ForHealth` (цвет игрока,
   при доле ≤ `LowHealthFraction` (0.3) — опасность, без максимума — TextDim).
-- Счётчики `UHealthCounterWidget` / `UAmmoCounterWidget`: вместо своих `Font` / `ColorAndOpacity` — `FontRole`
-  (по умолчанию Counter) из стиля; здоровье красится `HudColors::ForHealth`, запас патронов — цветом игрока.
+- Счётчики `UHealthCounterWidget` / `USlotHeatWidget`: вместо своих `Font` / `ColorAndOpacity` — `FontRole`
+  (по умолчанию Counter) из стиля; здоровье красится `HudColors::ForHealth`.
 - Боевой HUD — MVP (папка `UI/CombatHud/`): UMG-обёртки наследуют
   [`UPawnHudWidget`](../../Source/TypicalShooter/Public/UI/Widget/PawnHudWidget.h) — следит за пешкой игрока
   (`OnPossessedPawnChanged`) и ищет на ней компонент с интерфейсом модели (`FindModel`); презентер подписывается на
@@ -101,26 +101,13 @@
   - Здоровье: модель `IHealth_Model` (`GetHudHealth`, событие при смене Health / MaxHealth) — `UHealthComponent`;
     `UHealth_Presenter`; вид [`SHealthCounter`](../../Source/TypicalShooter/Public/UI/Slate/HealthCounter.h)
     (`HealthDisplay::FormatHealth`, полоса, цвет).
-  - Граната / щит: модель `IReceiverSlots_Model` (`GetHudReceiverSlot` = `ReceiverStatusDisplay::GetStatus`: состояние,
-    заливка, скорость заливки `FillRate` = 1 / длительность кулдауна) —
-    [`UReceiverSlotsStatusComponent`](../../Source/TypicalShooter/Public/PowerGrid/ReceiverSlotsStatusComponent.h)
-    (компонент персонажа): событие при смене энергосети, старте кулдауна (`UReceiverCooldownsComponent::GetChangedDelegate`,
-    на клиенте — `OnRep_Cooldowns`), смене щита (`UShieldComponent::GetStateChangedDelegate`, `OnRep_State`) и по
-    таймеру в конце ближайшего кулдауна. `UReceiverSlots_Presenter` толкает оба слота; вид
-    [`SReceiverSlotBars`](../../Source/TypicalShooter/Public/UI/Slate/ReceiverSlotBars.h) между толчками сам растит
-    заливку кулдауна на `FillRate` × прошедшее время (презентеру не нужно толкать каждый кадр).
-  - Нагрев оружия и щита: `ISlotHeat_Model`, `USlotHeat_Presenter`, вид `SSlotHeatBars`, см. [ItemUpgrades](ItemUpgrades.md).
+  - Слоты (оружие, щит, додж, перерождение): `ISlotHeat_Model`, `USlotHeat_Presenter`, вид `SSlotHeatBars`, обёртка `USlotHeatWidget`
+    (в `BP_HUD` виджет носит прежнее имя `AmmoCounter`), см. [ItemUpgrades](ItemUpgrades.md).
   - Ключ-карта: модель `IKeyCard_Model` — подсистема мира `UKeyCardStatusSubsystem` (карта одна на команду, не на пешке), вид `SKeyCardIcon`,
     см. [BossArena](BossArena.md).
-  - `UAmmoCounterWidget` (имя историческое) — рамка, внутри `SPowerSourceList` (строки источников) и
-    `SReceiverSlotBars` (AMMO / GRENADE / SHIELD), `SSlotHeatBars` (WEAPON 1–3 / SHIELD), по презентеру на каждый.
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
   Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).
-- Граната / щит: строка на слот — подпись (`SlotFontRole`, TextDim) и полоса `SlotBarSize`; заливка: готово = 1,
-  кулдаун = прошедшая доля, поднятый щит = ёмкость / максимум; цвет — `HudColors::ForReceiverSlot` (готово — игрок,
-  кулдаун — опасность, щит поднят — текст; пустой магазин — опасность и в готовом состоянии,
-  `ForReceiverSlot(FReceiverSlotStatus)`). Без рабочего приёмника в слоте строка свёрнута.
 - Прицел: [`SPixelCrosshair`](../../Source/TypicalShooter/Public/UI/Slate/PixelCrosshair.h) рисует 4 штриха (+ точку в
   центре) плоскими прямоугольниками в целых пикселях (`PixelCrosshair::Rects`, форма `FPixelCrosshairShape`: Gap /
   Length / Thickness / bCenterDot); UMG-обёртка `UCrosshairWidget` (цвет игрока) стоит в `BP_HUD.Crosshair` —
@@ -170,9 +157,9 @@
   удалённый `ImportHudAssets`); `SourceArt/` хранит исходники (TTF + OFL, PNG). `FontFamily` — в `DefaultGame.ini`.
 - Цвета, размеры шрифтов, отступы (`Spaces`: шкала `EHudSpace`, код берёт `HudStyle::Space`), экран привязок клавиш и голограмма
   выхода — Project Settings → Game → HUD Style.
-- Тексты строк оружия / гранаты / щита и источников, их ширина, вид и время метки попадания — Project Settings → Game → Combat HUD
+- Тексты строк слотов, их ширина, вид и время метки попадания — Project Settings → Game → Combat HUD
   (`UCombatHudSettings`).
-- Форма прицела, размер полос здоровья и источников — на виджетах внутри `BP_HUD`; список взаимодействий — в `BP_InteractionHint`.
+- Форма прицела, размер полосы здоровья — на виджетах внутри `BP_HUD`; список взаимодействий — в `BP_InteractionHint`.
   У виджета, созданного из кода без блюпринта, эти размеры нулевые.
 
 ## Тесты
@@ -213,19 +200,7 @@
   цвет `SHealthCounter`. `CombatHud.HealthArrivesBeforeBeginPlay` — клиент: HUD следит за пешкой и здоровье пришло по
   сети раньше `BeginPlay` компонента (без событий изменения) — `UHealthComponent` сообщает HUD в конце `BeginPlay`
   (раньше панель здоровья у клиента оставалась пустой; в PIE это проверяет `Enemies.WeakSpots.Flow`).
-- `TypicalShooter.CombatHud.ReceiverSlotsChangedBeforeBeginPlay` — клиент: перезарядка пришла по сети раньше `BeginPlay`
-  `UReceiverSlotsStatusComponent` — он сообщает HUD состояние в конце `BeginPlay` и ждёт конца идущей перезарядки.
-  `CombatHud.CooldownRemainingWithinDuration` — остаток перезарядки не больше её длины (оценка серверного времени у
-  клиента сначала отстаёт: стартовая перезарядка длиной 0 выглядела как идущая). Раньше у клиента строка оружия
-  застревала на RELOAD с пустой полосой.
-- `TypicalShooter.CombatHud.ReceiverSlots` (`CombatHudReceiverSlotsTest.cpp`) — модель + презентер с фейковым видом:
-  слоты скрыты без модели, событие энергосети (граната готова), старт кулдауна (пусто, `FillRate` = 1/4), конец кулдауна
-  по таймеру, щит поднят и принял урон, отписка; `SReceiverSlotBars` сам растит заливку, обрезает на 1, цвет кулдауна,
-  скрытая строка свёрнута.
-- `TypicalShooter.HudStyle.SlotBars` (`HudStyleSlotBarsTest.cpp`) — состояние и заливка слотов гранаты / щита (нет
-  приёмника, готово, кулдаун и его заполнение, поднятый щит), их цвета, две полосы в счётчике патронов.
-- `TypicalShooter.HudStyle.EmptyMagazine` (`HudStyleEmptyMagazineTest.cpp`) — строка оружия: заряженный магазин в цвете
-  игрока, «0/12» — в цвете опасности; слот без магазина (граната) — игрок.
+- `TypicalShooter.CombatHud.SlotHeat.*` — строки слотов, см. [ItemUpgrades](ItemUpgrades.md).
 - `TypicalShooter.HudStyle.Flow` (`HudStyleFlowTest.cpp`, PIE) — у контейнера с тестовыми предметами: прицел построен и
   видим, список целей показывает контейнер с подсказкой клавиши; E открывает контейнер, у всех его предметов
   пиксельные иконки. Сохраняет `Saved/Screenshots/WindowsEditor/HudStyleFlow_Combat.png` и `HudStyleFlow_Inventory.png`.
@@ -250,4 +225,4 @@
 - [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.
 
 ---
-_Сверено с кодом: 2026-12-23 (настройки), шрифт — 2026-12-17, остальное — 2026-12-10_
+_Сверено с кодом: 2026-12-31 (настройки), шрифт — 2026-12-17, остальное — 2026-12-10_

@@ -3,8 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "PowerGrid/PowerSourceStatus.h"
-#include "PowerGrid/ReceiverStatusDisplay.h"
 
 /** Inventory grid cells: background and the highlight fills (drop target > selected > cursor > hover). */
 struct FHudGridColors
@@ -37,18 +35,9 @@ namespace HudColors
 	/** Name of an interaction target row: interactive when selected, plain text otherwise. */
 	TYPICALSHOOTER_API FLinearColor ForInteractionRow(bool bSelected);
 
-	/** Receiver slot bar: ready = player colour, cooling down / reloading / no power = danger, raised shield = text. */
-	TYPICALSHOOTER_API FLinearColor ForReceiverSlot(EReceiverSlotState State);
-
-	/** As by state, but an empty magazine (0 of a magazine > 0) is danger even while ready. */
-	TYPICALSHOOTER_API FLinearColor ForReceiverSlot(const FReceiverSlotStatus& Status);
-
 	/** Heat bar of a weapon or the shield: player colour, danger while jammed. */
 	TYPICALSHOOTER_API FLinearColor ForSlotHeat(bool bJammed);
 
 	/** Mark of the overheat's window: interactive, bright text while a press hits it. */
 	TYPICALSHOOTER_API FLinearColor ForOverheatMark(bool bOpen);
-
-	/** Power source row: working = player colour, refilling = interactive (gold), waiting for its resource = danger. */
-	TYPICALSHOOTER_API FLinearColor ForPowerSource(EPowerSourceState State);
 }

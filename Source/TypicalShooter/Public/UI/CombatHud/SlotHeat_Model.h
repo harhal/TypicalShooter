@@ -1,4 +1,4 @@
-// Combat HUD, heat bars (MVP, ItemUpgrades R40): the heat of the slots with a weapon and of the shield. Implemented by
+// Combat HUD, heat bars (MVP, ItemUpgrades R40): the heat and the readiness of the slots. Implemented by
 // USlotHeatStatusComponent.
 
 #pragma once
@@ -11,6 +11,12 @@
 struct FHudSlotHeat
 {
 	FText Name;
+	/** State to show while it is not jammed. */
+	FText Status;
+	/** It can't work, whatever the heat is: a weapon without enough power (R48), nothing to absorb. */
+	bool bUnable = false;
+	/** False: it is paid for with something else, there is no bar. */
+	bool bHeats = true;
 	float Fraction = 0.f;
 	/** Lost per second until the next change. */
 	float CoolingRate = 0.f;
@@ -40,7 +46,7 @@ class ISlotHeat_Model
 {
 	GENERATED_BODY()
 public:
-	/** Slots with something that heats: the weapons left to right, then the shield. */
+	/** Slots where something works: the weapons left to right, then the ones of UCombatHudSettings::SlotRows. */
 	virtual TArray<FHudSlotHeat> GetHudSlotHeats() const = 0;
 	/** Fires when they change other than by the passing of time (server and clients). */
 	virtual FHudSlotHeatChangedDelegate& GetHudSlotHeatChangedDelegate() = 0;

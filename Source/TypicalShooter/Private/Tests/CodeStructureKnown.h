@@ -54,7 +54,6 @@ namespace CodeStructureKnown
 			{TEXT("LevelGen <-> StateIndicators"), 3},
 			{TEXT("PowerGrid <-> Shield"), 4},
 			{TEXT("PowerGrid <-> Shooting"), 4},
-			{TEXT("PowerGrid <-> UI"), 2},
 			{TEXT("Shield <-> Shooting"), 1},
 			{TEXT("Shooting <-> Stats"), 1},
 			{TEXT("Shooting <-> UI"), 1},

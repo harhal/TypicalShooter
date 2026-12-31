@@ -1,4 +1,4 @@
-// Combat HUD heat bars view (ISlotHeat_View, ItemUpgrades R40): a row per slot - name, "JAMMED", pixel bar of the heat. A jammed
+// Combat HUD heat bars view (ISlotHeat_View, ItemUpgrades R40): a row per slot - name, state, pixel bar of the heat. A jammed
 // slot shows the window of the overheat as a mark on its bar (R20a) that lights up while a press hits it. Between pushes the bars
 // cool by themselves, by the clock given, so nothing is pushed every frame.
 
@@ -33,6 +33,7 @@ public:
 	FText GetStatusText(int32 Row) const;
 	FSlateColor GetNameColor(int32 Row) const;
 	FSlateColor GetBarColor(int32 Row) const;
+	EVisibility GetBarVisibility(int32 Row) const;
 	EVisibility GetMarkVisibility(int32 Row) const;
 	FSlateColor GetMarkColor(int32 Row) const;
 

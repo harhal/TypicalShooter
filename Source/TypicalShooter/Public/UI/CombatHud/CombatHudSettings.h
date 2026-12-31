@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
-#include "PowerGrid/ReceiverSlots.h"
+#include "GameplayTagContainer.h"
 #include "UI/Style/HudStyleSettings.h"
 #include "CombatHudSettings.generated.h"
 
@@ -35,6 +35,23 @@ struct FHitMarkerLook
 	bool bTicks = false;
 };
 
+/** A slot of the inventory shown after the weapons, while something works in it. */
+USTRUCT()
+struct FHudSlotRow
+{
+	GENERATED_BODY()
+
+	UPROPERTY(Config, EditAnywhere, Category = "Slot", meta = (Categories = "Item.Role"))
+	FGameplayTag Role;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Slot")
+	FText Name;
+
+	/** Says so when it can work now: for what works by itself. */
+	UPROPERTY(Config, EditAnywhere, Category = "Slot")
+	bool bShowReady = false;
+};
+
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Combat HUD"))
 class TYPICALSHOOTER_API UCombatHudSettings : public UDeveloperSettings
 {
@@ -45,10 +62,6 @@ public:
 
 	static const UCombatHudSettings& Get() { return *GetDefault<UCombatHudSettings>(); }
 
-	/** Names of the weapon / grenade / shield rows. */
-	UPROPERTY(Config, EditAnywhere, Category = "Slots")
-	TMap<EReceiverSlot, FText> SlotNames;
-
 	/** Columns of a slot row: its name, its state. */
 	UPROPERTY(Config, EditAnywhere, Category = "Slots", meta = (ClampMin = 0))
 	float SlotNameWidth = 0.f;
@@ -56,24 +69,25 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Slots", meta = (ClampMin = 0))
 	float SlotStatusWidth = 0.f;
 
-	/** State of a slot without power. */
+	/** State of an item without the power it needs (ItemUpgrades R48). */
 	UPROPERTY(Config, EditAnywhere, Category = "Slots")
 	FText NoPowerText;
-
-	/** State of the weapon while it loads. */
-	UPROPERTY(Config, EditAnywhere, Category = "Slots")
-	FText ReloadText;
-
-	/** {0} = rounds, {1} = magazine. */
-	UPROPERTY(Config, EditAnywhere, Category = "Slots")
-	FText MagazineFormat;
 
 	/** Name of a weapon's heat bar; {0} = the number of its key. */
 	UPROPERTY(Config, EditAnywhere, Category = "Heat")
 	FText WeaponHeatFormat;
 
+	/** The other slots, top to bottom. */
 	UPROPERTY(Config, EditAnywhere, Category = "Heat")
-	FText ShieldHeatText;
+	TArray<FHudSlotRow> SlotRows;
+
+	/** State of a slot whose row says when it can work. */
+	UPROPERTY(Config, EditAnywhere, Category = "Heat")
+	FText ReadyText;
+
+	/** State of an item that has nothing to absorb at its ports. */
+	UPROPERTY(Config, EditAnywhere, Category = "Heat")
+	FText NoResourceText;
 
 	/** State of a slot that jammed or overheated and has not cooled down yet. */
 	UPROPERTY(Config, EditAnywhere, Category = "Heat")
@@ -87,15 +101,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Heat", meta = (ClampMin = 0))
 	float OverheatPostWidth = 0.f;
 
-	/** State of a source that is being refilled. */
-	UPROPERTY(Config, EditAnywhere, Category = "Power Sources")
-	FText RefillText;
-
-	/** {0} = charges, {1} = capacity. */
-	UPROPERTY(Config, EditAnywhere, Category = "Power Sources")
-	FText ChargesFormat;
-
-	/** Frame around the bars of the slots and the power sources, px. */
+	/** Frame around the bars, px. */
 	UPROPERTY(Config, EditAnywhere, Category = "Bars", meta = (ClampMin = 0))
 	float BarFrame = 0.f;
 
