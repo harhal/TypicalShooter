@@ -179,7 +179,7 @@ public:
 	ALevelTileTestMechanism(const FObjectInitializer& ObjectInitializer)
 		: Super(ObjectInitializer)
 	{
-		Resource = EPowerSourceRefill::Battery;
+		Resource = EPowerResourceKind::Battery;
 		GetStates()->Effort = 2;
 	}
 };

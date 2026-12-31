@@ -30,6 +30,19 @@ FProjectileShotParams TestShooting::ShotParams(const float DamageLoss)
 	return Params;
 }
 
+FProjectileShotParams TestShooting::GrenadeParams(const float Damage, const float Radius, const float FuseTime)
+{
+	FProjectileShotParams Params;
+	Params.Explosion.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Damage);
+	Params.Explosion.Radius = Radius;
+	FRadialDamageExplosion Radial;
+	Radial.EdgeDamageShare = 0.25f;
+	Params.Explosion.Behavior = TInstancedStruct<FExplosionBehavior>::Make<FRadialDamageExplosion>(Radial);
+	Params.FuseTime = FuseTime;
+	Params.GravityScale = 1.f;
+	return Params;
+}
+
 ATestShotProjectile::ATestShotProjectile()
 {
 	TestShootingPrivate::SetUpCollision(*this, 5.f);
@@ -62,11 +75,4 @@ UTestShotgunAbility::UTestShotgunAbility()
 		FVector2D(0.f, 0.f),
 		FVector2D(3.f, 0.f), FVector2D(1.5f, 2.6f), FVector2D(-1.5f, 2.6f),
 		FVector2D(-3.f, 0.f), FVector2D(-1.5f, -2.6f), FVector2D(1.5f, -2.6f) };
-}
-
-UTestGrenadeAbility::UTestGrenadeAbility()
-{
-	GrenadeClass = ATestGrenade::StaticClass();
-	SpawnDistance = 40.f;
-	AimRange = 2000.f;
 }

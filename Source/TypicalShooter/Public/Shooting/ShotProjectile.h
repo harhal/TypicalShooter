@@ -5,7 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "Curses/ReceiverCurse.h"
+#include "Curses/CurseBehavior.h"
 #include "Shooting/ShotDamage.h"
 #include "Shooting/ShotEvent.h"
 #include "Shooting/ShotExplosion.h"
@@ -46,9 +46,9 @@ struct TYPICALSHOOTER_API FProjectileShotParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, Units = "s"))
 	float FuseTime = 0.f;
 
-	/** Curse of the weapon receiver that fired the shot (receiver abilities R21, R22); empty = none. */
+	/** Curse of the weapon that fired the shot; empty = none. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ExcludeBaseStruct))
-	TInstancedStruct<FReceiverCurse> Curse;
+	TInstancedStruct<FCurseBehavior> Curse;
 
 	/** Never hit by this shot: a shot that starts at somebody flies away from them (ItemUpgrades R43). */
 	UPROPERTY(BlueprintReadWrite, Category = "Shot")

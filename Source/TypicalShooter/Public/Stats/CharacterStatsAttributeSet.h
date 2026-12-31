@@ -1,4 +1,4 @@
-// Character stats ("the character sheet", receiver abilities R6): bonuses of items as GAS attributes, all zero by
+// Character stats ("the character sheet"): bonuses of items as GAS attributes, all zero by
 // default. Weapon / grenade / shield / general stats are percents applied to a receiver's base (CharacterStats
 // formulas); Armor is in points. Item effects change them with additive modifiers, so bonuses stack (R7).
 

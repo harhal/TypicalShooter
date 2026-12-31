@@ -45,7 +45,7 @@ public:
 	 */
 	bool TransferItem(UInventoryItem* Item, UInventoryComponent* Target, const FHhAxialCoord& Location);
 
-	/** Server only. Rotates Item (placed in this inventory) clockwise by Steps * 60 degrees (power grid R3). */
+	/** Server only. Rotates Item (placed in this inventory) clockwise by Steps * 60 degrees. */
 	bool RotateItem(UInventoryItem* Item, int32 Steps = 1);
 
 	/** Server only. Removes Item (placed in this inventory) for good; refused while locked. */

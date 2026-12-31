@@ -1,4 +1,4 @@
-// Formulas that combine a receiver's base value with a character stat (receiver abilities R7, R9, R10), and reading a
+// Formulas that combine a receiver's base value with a character stat, and reading a
 // stat from an ability system component. Their numbers: Project Settings -> Game -> Character Stats (UCharacterStatSettings).
 
 #pragma once

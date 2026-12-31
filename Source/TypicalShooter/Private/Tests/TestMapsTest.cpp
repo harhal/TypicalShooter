@@ -30,7 +30,7 @@ bool FTestMapsSandboxContentTest::RunTest(const FString& Parameters)
 		Dummies += Cast<ATargetDummy>(Actor) != nullptr;
 		Spawners += Cast<AEnemyWaveSpawner>(Actor) != nullptr;
 	}
-	TestTrue(TEXT("Two item containers (inventory / power grid flows)"), Containers >= 2);
+	TestTrue(TEXT("Two item containers (inventory flows)"), Containers >= 2);
 	TestTrue(TEXT("Target dummies (shooting flows)"), Dummies >= 1);
 	TestTrue(TEXT("An enemy wave spawner (enemy flows)"), Spawners >= 1);
 	return true;

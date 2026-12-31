@@ -1,5 +1,7 @@
-#include "PowerGrid/PowerResourceFragment.h"
+#include "Items/PowerResourceFragment.h"
 
+#include "Algo/Count.h"
+#include "InventoryComponent.h"
 #include "InventoryItem.h"
 
 bool PowerResource::IsOfKind(const UInventoryItem* Item, const EPowerResourceKind Kind)
@@ -9,7 +11,10 @@ bool PowerResource::IsOfKind(const UInventoryItem* Item, const EPowerResourceKin
 	return Fragment && Fragment->Kind == Kind;
 }
 
-bool PowerResource::IsChargedBattery(const UInventoryItem* Item)
+int32 PowerResource::Count(const UInventoryComponent& Inventory, const EPowerResourceKind Kind)
 {
-	return IsOfKind(Item, EPowerResourceKind::Battery) && Item->GetCharge() > 0;
+	return static_cast<int32>(Algo::CountIf(Inventory.GetPlacedItems(), [Kind](const TPair<UInventoryItem*, FHhAxialCoord>& Placed)
+	{
+		return IsOfKind(Placed.Key, Kind);
+	}));
 }

@@ -45,8 +45,8 @@ void SItemInfoLines::SetDisplay(const FItemInfoDisplay& Display)
 	for (const FItemInfoGain& Gain : Display.Gains)
 	{
 		AddGap();
-		AddText(Gain.Needs, HudColors::ForPowerStep(Gain.bWorks));
-		AddText(Gain.Gives, HudColors::ForPowerStep(Gain.bWorks));
+		AddText(Gain.Needs, HudColors::ForCondition(Gain.bWorks));
+		AddText(Gain.Gives, HudColors::ForCondition(Gain.bWorks));
 	}
 }
 

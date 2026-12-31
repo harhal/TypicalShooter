@@ -56,7 +56,7 @@ AShotProjectile* AShotProjectile::SpawnShot(UWorld* World, const TSubclassOf<ASh
 	{
 		Projectile->Params.Explosion.Damage.Instigator = Projectile->Params.Damage.Instigator;
 	}
-	if (const FReceiverCurse* Curse = Params.Curse.GetPtr<FReceiverCurse>(); Curse && Curse->IsSticky())
+	if (const FCurseBehavior* Curse = Params.Curse.GetPtr<FCurseBehavior>(); Curse && Curse->IsSticky())
 	{
 		Projectile->Params.Damage.Tags.AddTag(ShootingTags::Damage_Trait_Sticky);
 	}
@@ -99,7 +99,7 @@ void AShotProjectile::DealHit(const FHitResult& Hit)
 	{
 		Spot->NotifyHit(Spot->GetComponentLocation());
 	}
-	if (const FReceiverCurse* Curse = Params.Curse.GetPtr<FReceiverCurse>(); Curse && Hit.GetActor())
+	if (const FCurseBehavior* Curse = Params.Curse.GetPtr<FCurseBehavior>(); Curse && Hit.GetActor())
 	{
 		// Away from the shooter (R21); the flight direction if the shooter is gone.
 		const AActor* Shooter = Params.Damage.Instigator.Get();
@@ -231,7 +231,7 @@ void AShotProjectile::ExplodeAt(const FVector& Center, const FVector& Normal, AA
 	{
 		return;
 	}
-	const TArray<AActor*> Killed = Params.Explosion.Explode(*GetWorld(), Center, Params.Curse.GetPtr<FReceiverCurse>(), this);
+	const TArray<AActor*> Killed = Params.Explosion.Explode(*GetWorld(), Center, Params.Curse.GetPtr<FCurseBehavior>(), this);
 	FShotEvent Event = MakeEvent(EShotEvent::Explosion, Center);
 	Event.Normal = Normal;
 	Event.Target = Target;

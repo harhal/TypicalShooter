@@ -6,7 +6,7 @@
 #include "ItemBuild/ItemBuildSolver.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "ItemBuild/SlotHeatComponent.h"
-#include "Shield/ShieldTypes.h"
+#include "Shooting/ShotDamage.h"
 #include "Stats/CharacterStatsAttributeSet.h"
 
 UItemShieldAbility* UItemShieldAbility::FindOn(const UAbilitySystemComponent& Owner)
@@ -28,20 +28,19 @@ FShotDamage UItemShieldAbility::Absorb(const FShotDamage& Damage)
 	const FItemBuildValues* Values = GetBuildValues();
 	const float Room = Heat && Values ? Heat->GetRoom(GetItemSlot()) : 0.f;
 	FShotDamage Passed = Damage;
-	float Left = Room;
-	FBlockShieldBehavior().Absorb(Passed, Left);
-	if (Left >= Room)
+	const float Stopped = Passed.TakeOff(Room);
+	if (Stopped <= 0.f)
 	{
 		return Passed;
 	}
 	// Used up, it jams for certain, whatever the rounding.
-	AddHeat(Left > 0.f ? Room - Left : GetItemProperty(ItemBuildTags::Item_Property_MaxHeat));
+	AddHeat(Stopped < Room ? Stopped : GetItemProperty(ItemBuildTags::Item_Property_MaxHeat));
 	const FItemCurse* Given = Values->FindReplacement<FItemCurse>();
-	if (const FReceiverCurse* Curse = Given ? Given->Curse.GetPtr<FReceiverCurse>() : nullptr)
+	if (const FCurseBehavior* Curse = Given ? Given->Curse.GetPtr<FCurseBehavior>() : nullptr)
 	{
 		Curse->OnShieldBlock(*Owner);
 	}
-	TellBlock(Damage, Room - Left);
+	TellBlock(Damage, Stopped);
 	return Passed;
 }
 

@@ -241,7 +241,7 @@ namespace TileStatesFlowTest
 
 		FInventoryItemManifest GetElement() const
 		{
-			return Mechanism->Resource == EPowerSourceRefill::Battery ? GameItems::MakeBattery() : GameItems::MakeSoul();
+			return Mechanism->Resource == EPowerResourceKind::Battery ? GameItems::MakeBattery() : GameItems::MakeSoul();
 		}
 	};
 

@@ -98,13 +98,6 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 			SAssignNew(BuildLines, SItemInfoLines)
 			.Compact(InArgs._Compact)
 		]
-
-		+ SVerticalBox::Slot()
-		.AutoHeight()
-		.Padding(FMargin(0.f, HudStyle::Space(EHudSpace::Block), 0.f, 0.f))
-		[
-			SAssignNew(PowerLines, SVerticalBox)
-		]
 		]
 		]
 	];
@@ -149,53 +142,6 @@ FText SInventoryItemInfo::GetDisplayedName() const
 FText SInventoryItemInfo::GetDisplayedDescription() const
 {
 	return DescriptionText->GetText();
-}
-
-void SInventoryItemInfo::SetPowerInfo(const FItemPowerInfo& Info)
-{
-	PowerInfo = Info;
-	RebuildPowerLines();
-}
-
-void SInventoryItemInfo::RebuildPowerLines()
-{
-	PowerLines->ClearChildren();
-	NumPowerLines = 0;
-	auto AddLine = [this](const FText& Text, const FSlateFontInfo& Font, const FLinearColor& Color)
-	{
-		PowerLines->AddSlot()
-		.AutoHeight()
-		[
-			SNew(STextBlock)
-			.Text(Text)
-			.Font(Font)
-			.ColorAndOpacity(Color)
-			.AutoWrapText(true)
-		];
-		++NumPowerLines;
-	};
-	if (!PowerInfo.TypeText.IsEmpty())
-	{
-		AddLine(PowerInfo.TypeText, HudStyle::Font(EHudFont::Small), HudStyle::Color(EHudColor::Text));
-		AddLine(PowerInfo.PowerText, HudStyle::Font(EHudFont::Small), HudStyle::Color(EHudColor::Text));
-	}
-	if (!PowerInfo.CurseName.IsEmpty())
-	{
-		// A cursed receiver is marked (receiver abilities R20).
-		AddLine(PowerInfo.CurseName, HudStyle::Font(EHudFont::Small), HudColors::ForCurse());
-		AddLine(PowerInfo.CurseText, HudStyle::Font(EHudFont::Small), HudColors::ForCurse());
-	}
-	for (int32 Index = 0; Index < PowerInfo.Steps.Num(); ++Index)
-	{
-		// Reached steps stand out; the rest are dimmed (R16).
-		const bool bReached = IsPowerStepHighlighted(Index);
-		AddLine(PowerInfo.Steps[Index].Text, HudStyle::Font(EHudFont::Small), HudColors::ForPowerStep(bReached));
-	}
-}
-
-bool SInventoryItemInfo::IsPowerStepHighlighted(const int32 StepIndex) const
-{
-	return PowerInfo.Steps.IsValidIndex(StepIndex) && PowerInfo.Steps[StepIndex].bReached;
 }
 
 void SInventoryItemInfo::SetRarity(const TOptional<FItemRarityDisplay>& InRarity)

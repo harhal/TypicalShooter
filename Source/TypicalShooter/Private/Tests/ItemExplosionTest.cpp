@@ -4,7 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "Curses/ReceiverCurse.h"
+#include "Curses/CurseBehavior.h"
 #include "Grenade/GrenadeProjectile.h"
 #include "ItemAbilities/ItemCurse.h"
 #include "ItemAbilities/ItemExplosion.h"
@@ -66,7 +66,7 @@ bool FItemExplosionCurseTest::RunTest(const FString& Parameters)
 	using namespace ItemExplosionTest;
 	const FAttackFixture F(MakeGun());
 	FItemCurse Sticky;
-	Sticky.Curse = TInstancedStruct<FReceiverCurse>::Make<FStickyCurse>();
+	Sticky.Curse = TInstancedStruct<FCurseBehavior>::Make<FStickyCurse>();
 	FItem Upgrade(TEXT("Power"), {});
 	Upgrade.GiveBehavior(Sticky);
 	F.Put(Upgrade, 1, 0);

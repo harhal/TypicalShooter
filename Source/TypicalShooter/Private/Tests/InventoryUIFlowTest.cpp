@@ -339,7 +339,7 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 			UI->GetSelectedItem() && UI->GetSelectedItem() == PlayerInventory->GetItemAt(FHhAxialCoord(0, 0)));
 		TestEqual(TEXT("The focused item starts unrotated"), PlayerInventory->GetItemAt(FHhAxialCoord(0, 0))->GetRotation(), 0);
 	});
-	// Q / RT rotate the focused item a step clockwise (power grid R3; server RPC path).
+	// Q / RT rotate the focused item a step clockwise (server RPC path).
 	Tap(InputTestKeys::Keyboard(TEXT("IA_InventoryRotate")));
 	Step([this, State]()
 	{

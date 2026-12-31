@@ -14,7 +14,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
 #include "Loot/LootTable.h"
-#include "PowerGrid/PowerResourceFragment.h"
+#include "Items/PowerResourceFragment.h"
 #include "LevelGen/Rooms/LevelShopOffer.h"
 
 namespace LevelRoomsShopBuiltTest

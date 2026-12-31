@@ -8,11 +8,9 @@
 #include "Rendering/DrawElements.h"
 #include "SlateOptMacros.h"
 #include "Styling/CoreStyle.h"
-#include "UI/InventoryUISettings.h"
 #include "UI/ItemGrid/ItemCellArt.h"
 #include "UI/ItemGrid/ItemCellPainter.h"
 #include "UI/ItemGrid/ItemCellSettings.h"
-#include "UI/Slate/PowerGridOverlay.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
@@ -30,7 +28,7 @@ void SInventoryGridItem::Construct(const FArguments& InArgs)
 	HexSize = InArgs._HexSize;
 	Art = FItemCellArt::Get();
 
-	// The slot is the hex's bounding box; the icon sits in its centre, over the underlay (LootGeneration R11).
+	// The slot is the hex's bounding box; the icon sits in its centre.
 	const TAttribute<FOptionalSize> Side = TAttribute<FOptionalSize>::CreateLambda([this]() { return FOptionalSize(GetIconSize()); });
 	ChildSlot
 	.HAlign(HAlign_Center)
@@ -87,7 +85,7 @@ void SInventoryGridItem::SetHexSize(const float InHexSize)
 
 float SInventoryGridItem::GetIconSize() const
 {
-	return FInventoryCellMetrics(HexSize).GetIconSize(Underlay.IsSet());
+	return FInventoryCellMetrics(HexSize).GetIconSize();
 }
 
 void SInventoryGridItem::SetDescription(const FText& InDescription)
@@ -112,15 +110,6 @@ void SInventoryGridItem::SetRarity(const TOptional<FItemRarityDisplay>& InRarity
 	Invalidate(EInvalidateWidgetReason::Paint);
 }
 
-void SInventoryGridItem::SetUnderlay(const TOptional<FItemUnderlay>& InUnderlay)
-{
-	if (Underlay != InUnderlay)
-	{
-		Underlay = InUnderlay;
-		Invalidate(EInvalidateWidgetReason::Layout); // the icon inset depends on it
-	}
-}
-
 void SInventoryGridItem::SetCell(const TOptional<FItemCellDisplay>& InCell)
 {
 	if (Cell != InCell)
@@ -131,43 +120,12 @@ void SInventoryGridItem::SetCell(const TOptional<FItemCellDisplay>& InCell)
 	}
 }
 
-namespace InventoryGridItemPaint
-{
-	float HexSizeOf(const FVector2D& Size)
-	{
-		return FMath::Min(Size.Y * 0.5f, Size.X / UE_SQRT_3);
-	}
-
-	/** Spokes from the centre to every open face: the same picture for every item with the same faces. */
-	void PaintUnderlay(const FItemUnderlay& Underlay, const FGeometry& Geometry, FSlateWindowElementList& Elements, const int32 Layer)
-	{
-		const FVector2D Size = Geometry.GetLocalSize();
-		const float HexSize = HexSizeOf(Size);
-		const FLinearColor Color = Underlay.bPowered ? PowerGridOverlay::PoweredColor() : PowerGridOverlay::UnpoweredColor();
-		for (int32 Index = 0; Index < HexFaces::Num; ++Index)
-		{
-			const EHexFace Face = HexFaces::FromIndex(Index);
-			if (HexFaces::IsOpen(Underlay.OpenFaces, Face))
-			{
-				const TPair<FVector2D, FVector2D> Spoke = PowerGridOverlay::GetFaceSpoke(Size * 0.5f, HexSize, Face);
-				FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(), { Spoke.Key, Spoke.Value },
-					ESlateDrawEffect::None, Color, false, HexSize * UInventoryUISettings::Get().SpokeWidth);
-			}
-		}
-	}
-}
-
 int32 SInventoryGridItem::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 	FSlateWindowElementList& OutDrawElements, const int32 LayerId, const FWidgetStyle& InWidgetStyle, const bool bParentEnabled) const
 {
-	using namespace InventoryGridItemPaint;
 	const FItemCellPainter Painter{ *Art, AllottedGeometry, OutDrawElements, HexSize, InWidgetStyle.GetColorAndOpacityTint().A };
 	const FVector2D Center = AllottedGeometry.GetLocalSize() * 0.5;
 	int32 Layer = Painter.PaintFrame(Center, FrameColor, LayerId);
-	if (Underlay)
-	{
-		PaintUnderlay(*Underlay, AllottedGeometry, OutDrawElements, Layer++);
-	}
 	if (Cell)
 	{
 		Layer = Painter.PaintPorts(Center, Cell->Ports, Layer);

@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Grenade/GrenadeGameplayAbility.h"
 #include "Grenade/GrenadeProjectile.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/ShotProjectile.h"
@@ -12,9 +11,10 @@
 
 namespace TestShooting
 {
-	/** 5000 cm/s, gone after 100 m. */
-	/** Stops in its first hit; a smaller DamageLoss makes it pierce, losing that share in every target. */
+	/** 5000 cm/s, gone after 100 m. Stops in its first hit; a smaller DamageLoss makes it pierce, losing that share in every target. */
 	TYPICALSHOOTER_API FProjectileShotParams ShotParams(float DamageLoss = 1.f);
+	/** A grenade of physical damage, a quarter of it at the edge of the radius. */
+	TYPICALSHOOTER_API FProjectileShotParams GrenadeParams(float Damage, float Radius, float FuseTime);
 }
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -69,13 +69,4 @@ class TYPICALSHOOTER_API UTestShotgunAbility : public UTestAttackAbility
 
 public:
 	UTestShotgunAbility();
-};
-
-UCLASS(NotBlueprintable, HideDropdown)
-class TYPICALSHOOTER_API UTestGrenadeAbility : public UGrenadeGameplayAbility
-{
-	GENERATED_BODY()
-
-public:
-	UTestGrenadeAbility();
 };

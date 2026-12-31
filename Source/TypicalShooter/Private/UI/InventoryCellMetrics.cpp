@@ -1,5 +1,6 @@
 #include "UI/InventoryCellMetrics.h"
 
+#include "HhGridFunctions.h"
 #include "UI/InventoryUISettings.h"
 #include "UI/Style/HudStyle.h"
 
@@ -8,9 +9,14 @@ FInventoryCellMetrics::FInventoryCellMetrics(const float InHexSize)
 {
 }
 
-float FInventoryCellMetrics::GetIconSize(const bool bOnPowerGrid) const
+FVector2D FInventoryCellMetrics::GetCellCenter(const FHhAxialCoord& Location, const FVector2D& LocalSize) const
 {
-	return HexSize * (bOnPowerGrid ? UInventoryUISettings::Get().PowerIconSize : UInventoryUISettings::Get().IconSize);
+	return LocalSize * 0.5f + UHhGridFunctions::HexAxialCoordToPoint(Location, HexSize);
+}
+
+float FInventoryCellMetrics::GetIconSize() const
+{
+	return HexSize * UInventoryUISettings::Get().IconSize;
 }
 
 FSlateFontInfo FInventoryCellMetrics::GetLabelFont() const
@@ -23,11 +29,6 @@ FSlateFontInfo FInventoryCellMetrics::GetLabelFont() const
 	const float Steps = FMath::FloorToFloat(Font.Size * HexSize / UInventoryUISettings::Get().LabelFontHexSize / Step + UE_KINDA_SMALL_NUMBER);
 	Font.Size = FMath::Max(Smallest, Steps) * Step;
 	return Font;
-}
-
-float FInventoryCellMetrics::GetLabelOffset() const
-{
-	return HexSize * UInventoryUISettings::Get().LabelOffset;
 }
 
 float FInventoryCellMetrics::GetLineThickness() const

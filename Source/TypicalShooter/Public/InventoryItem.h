@@ -43,33 +43,27 @@ public:
 	virtual FText GetItemDescription() const override;
 	/** Units in this stack, at least 1. Server-side state, replicated. */
 	virtual int32 GetItemCount() const override { return Count; }
-	/** Within 1 and GetMaxItemCount; reports the change like SetCharge. */
+	/** Within 1 and GetMaxItemCount; reports the change through the owning inventory's item state event. */
 	void SetItemCount(int32 NewCount);
 	int32 GetMaxItemCount() const;
 	/** The same item, and nothing either of them remembers would get lost in one stack. */
 	bool CanStackWith(const UInventoryItem& Other) const;
 	virtual TOptional<FItemRarityDisplay> GetItemRarity() const override;
 
-	/** Clockwise 60-degree steps, 0..5 (power grid R3). Server-side state, replicated. */
+	/** Clockwise 60-degree steps, 0..5. Server-side state, replicated. */
 	int32 GetRotation() const { return Rotation; }
 	void SetRotation(int32 NewRotation);
 
-	/** Charges held by a power source (power sources R2; a new source starts full) or a battery (1 = charged, R6).
-	 *  Server-side state, replicated; never negative. */
-	int32 GetCharge() const { return Charge; }
-	/** Sets the charges and reports the change through the owning inventory's item state event. */
-	void SetCharge(int32 NewCharge);
-
 	/** Number the item remembers under Key, 0 if none. Server-side state, replicated; it moves with the item. */
 	float GetStateValue(const FGameplayTag& Key) const;
-	/** Reports the change like SetCharge. */
+	/** Reports the change like SetItemCount. */
 	void SetStateValue(const FGameplayTag& Key, float Value);
 
-	/** Charges or a remembered number changed; also for an item outside any inventory (a slot's built-in one). */
+	/** The count or a remembered number changed; also for an item outside any inventory (a slot's built-in one). */
 	FSimpleMulticastDelegate& GetStateChangedDelegate() { return StateChangedDelegate; }
 
-	/** New item with the same manifest and instance state (rotation, charges, count, remembered numbers), owned by Outer (for moving between
-	 *  inventories; power grid R3a, power sources R5). */
+	/** New item with the same manifest and instance state (rotation, count, remembered numbers), owned by Outer (for moving between
+	 *  inventories). */
 	UInventoryItem* CloneFor(UObject* Outer) const;
 
 protected:
@@ -82,13 +76,6 @@ protected:
 	/** Clients: report the rotation through the owning inventory's layout event. */
 	UFUNCTION()
 	void OnRep_Rotation();
-
-	UPROPERTY(VisibleAnywhere, ReplicatedUsing = OnRep_Charge)
-	int32 Charge = 0;
-
-	/** Clients: report the charges through the owning inventory's item state event. */
-	UFUNCTION()
-	void OnRep_Charge();
 
 	UPROPERTY(VisibleAnywhere, ReplicatedUsing = OnRep_Count)
 	int32 Count = 1;

@@ -22,7 +22,6 @@ enum class EGameInputAction : uint8
 	KeyBindings,
 	PauseMenu,
 	PrimaryAttack,
-	Grenade,
 	Shield,
 	Sprint,
 	SprintToggle,

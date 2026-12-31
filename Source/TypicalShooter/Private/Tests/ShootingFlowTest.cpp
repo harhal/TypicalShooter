@@ -20,8 +20,6 @@
 #include "ItemBuild/ItemBuildComponent.h"
 #include "ItemBuild/ItemBuildFragment.h"
 #include "ItemBuild/ItemBuildTags.h"
-#include "PowerGrid/PowerGridFragment.h"
-#include "PowerGrid/PowerSourceCharge.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
@@ -197,17 +195,6 @@ bool FShootingFlowTest::RunTest(const FString& Parameters)
 		const UItemBuildComponent* Builds = State->PlayerPawn()->FindComponentByClass<UItemBuildComponent>();
 		const FItemSlotBuild* Build = Builds ? Builds->GetSlotBuild(State->WeaponSlot()) : nullptr;
 		TestTrue(TEXT("The built-in weapon is in hand"), Build && Build->bBuiltIn);
-		// The starting loadout comes paid for: a full pain converter (power sources R16).
-		int32 Sources = 0;
-		for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : State->PlayerPawn()->FindComponentByClass<UInventoryComponent>()->GetPlacedItems())
-		{
-			if (const FPowerSourceParams* Source = PowerSourceCharge::FindChargedSource(Placed.Key))
-			{
-				++Sources;
-				TestEqual(TEXT("The starting pain converter is full"), static_cast<int32>(Placed.Key->GetCharge()), static_cast<int32>(Source->Capacity));
-			}
-		}
-		TestEqual(TEXT("... it is the only source"), Sources, 1);
 		State->SpawnDummyInFront();
 	}, 0.5f);
 

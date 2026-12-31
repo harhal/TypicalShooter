@@ -6,7 +6,6 @@
 #include "LevelGen/States/LevelStateComponent.h"
 #include "Items/GameItemSettings.h"
 #include "Misc/DataValidation.h"
-#include "PowerGrid/PowerSourceResource.h"
 #include "StateIndicators/StateIndicatorMapping.h"
 
 ALevelMechanism::ALevelMechanism(const FObjectInitializer& ObjectInitializer)
@@ -49,7 +48,7 @@ void ALevelMechanism::OnStateChanged()
 
 void ALevelMechanism::InsertElement()
 {
-	const FInventoryItemManifest Element = Resource == EPowerSourceRefill::Battery ? GameItems::MakeBattery() : GameItems::MakeSoul();
+	const FInventoryItemManifest Element = Resource == EPowerResourceKind::Battery ? GameItems::MakeBattery() : GameItems::MakeSoul();
 	for (int32 Index = 0; Index < ResourceCount; ++Index)
 	{
 		const TOptional<FHhAxialCoord> Location = InventoryComponent->FindFreeLocation();
@@ -63,7 +62,7 @@ void ALevelMechanism::InsertElement()
 
 void ALevelMechanism::Refresh()
 {
-	States->SetPowering(PowerSourceResource::FindItems(*InventoryComponent, Resource, ResourceCount).Num() >= ResourceCount);
+	States->SetPowering(PowerResource::Count(*InventoryComponent, Resource) >= ResourceCount);
 }
 
 bool ALevelMechanism::IsPowering() const

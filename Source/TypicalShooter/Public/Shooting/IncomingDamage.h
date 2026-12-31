@@ -1,4 +1,4 @@
-// What the target's own defences leave of a hit before it reaches health (receiver abilities R9, R18; ItemUpgrades R23): a
+// What the target's own defences leave of a hit before it reaches health (ItemUpgrades R23): a
 // raised shield and the one in the shield slot stop what they can, then passive armor reduces the rest.
 
 #pragma once

@@ -102,7 +102,7 @@ bool FInputRebindScreenFlowTest::RunTest(const FString& Parameters)
 		}
 		TestTrue(TEXT("Reload rebound to T"), State->IsReloadOn(EKeys::T));
 		TestEqual(TEXT("row shows T"), State->Controller->GetKeyBindingsPanel()->GetKeyText(TEXT("IA_Reload")).ToString(), EKeys::T.GetDisplayName().ToString());
-		State->Controller->GetKeyBindingsPanel()->StartListening(TEXT("IA_Grenade"));
+		State->Controller->GetKeyBindingsPanel()->StartListening(TEXT("IA_Dodge"));
 		FScreenshotRequest::RequestScreenshot(TEXT("InputRebindScreen"), true, false);
 	}, 0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State]()

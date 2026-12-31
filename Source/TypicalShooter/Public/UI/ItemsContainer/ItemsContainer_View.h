@@ -7,7 +7,6 @@
 struct FHhAxialCoord;
 struct FItemGridDisplay;
 struct FItemsContainerCaption;
-struct FPowerGridDisplay;
 class UInventoryItem_Presenter;
 class UItemsContainer_Presenter;
 
@@ -27,9 +26,6 @@ public:
 	virtual void MoveInventoryItem(const FGuid& SlotGuid, const FHhAxialCoord& Location) = 0;
 	virtual void RemoveInventoryItem(const FGuid& SlotGuid) = 0;
 	virtual void ClearInventoryItems() = 0;
-
-	/** Power grid of the container to draw over the items (empty = none). */
-	virtual void SetPowerGrid(const FPowerGridDisplay& Display) = 0;
 
 	/** Ports of the items, what is connected to them, places for upgrades (ItemUpgrades R38). */
 	virtual void SetItemGrid(const FItemGridDisplay& Display) {}

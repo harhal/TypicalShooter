@@ -1,4 +1,4 @@
-// Aim kick of weapon recoil (receiver abilities R12): the server-side attack asks for a kick, the owning client turns
+// Aim kick of weapon recoil: the server-side attack asks for a kick, the owning client turns
 // its control rotation (a client RPC; on an actor no client owns, e.g. an AI pawn, it runs on the server).
 
 #pragma once

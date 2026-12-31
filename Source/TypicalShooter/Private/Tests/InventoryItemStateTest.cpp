@@ -1,4 +1,4 @@
-// Per-instance item state (rotation) and keeping it when items move, swap or change inventories (power grid R3a).
+// Per-instance item state (rotation) and keeping it when items move, swap or change inventories.
 
 #include "Misc/AutomationTest.h"
 

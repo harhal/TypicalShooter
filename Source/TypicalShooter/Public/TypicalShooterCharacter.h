@@ -6,7 +6,7 @@
 #include "AbilitySystemInterface.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
-#include "PowerGrid/StartingInventoryItem.h"
+#include "Items/StartingInventoryItem.h"
 #include "Shooting/AttackTypes.h"
 #include "Shooting/ShotMuzzle.h"
 #include "TypicalShooterCharacter.generated.h"
@@ -17,10 +17,6 @@ class UAttackAttributeSet;
 class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
 class UWeaponKickComponent;
-class UReceiverCooldownsComponent;
-class UPowerSourceRefillComponent;
-class UReceiverChargeComponent;
-class UShieldComponent;
 class USlotAbilityComponent;
 class UGameplayAbility;
 class UGameplayEffect;
@@ -40,9 +36,6 @@ class UWeaponAbilityComponent;
 class USlotHeatComponent;
 class UWeaponSmokeComponent;
 class UWeaponSwitchInputComponent;
-class UPowerGridComponent;
-class UPowerEffectsComponent;
-class UReceiverAbilitiesComponent;
 class USlotHeatStatusComponent;
 class UCharacterStatsStatusComponent;
 class UInputComponent;
@@ -131,10 +124,6 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UWeaponSmokeComponent> WeaponSmoke;
 
-	/** Power grid of InventoryComponent's items. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UPowerGridComponent> PowerGrid;
-
 	/** Projectiles start here (tagged "Muzzle") when the first person arms hold no weapon; follows the camera. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Attack", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<USceneComponent> Muzzle;
@@ -142,14 +131,14 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UAttackInputComponent> AttackInput;
 
-	/** Aim kick of weapon recoil on the owning client (receiver abilities R12). */
+	/** Aim kick of weapon recoil on the owning client. */
 	UPROPERTY(VisibleAnywhere, Category = "Shooting")
 	TObjectPtr<UWeaponKickComponent> WeaponKick;
 
 	UPROPERTY()
 	TObjectPtr<UAttackAttributeSet> AttackAttributes;
 
-	/** Character stats: bonuses of items (receiver abilities R6). */
+	/** Character stats: bonuses of items. */
 	UPROPERTY()
 	TObjectPtr<UCharacterStatsAttributeSet> StatsAttributes;
 
@@ -172,7 +161,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category ="Health")
 	TObjectPtr<UGasDamageReceiverComponent> DamageReceiver;
 
-	/** Jump power / air control (power grid R6c), mirrored into the movement component by MovementAttributes. */
+	/** Jump power / air control, mirrored into the movement component by MovementAttributes. */
 	UPROPERTY()
 	TObjectPtr<UMovementAttributeSet> MovementAttributeSet;
 
@@ -204,22 +193,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category ="Shield")
 	TSubclassOf<UGameplayAbility> ShieldCoolingAbility;
 
-	/** Grants the abilities of the grenade and shield receivers working in the power grid's slots. */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UReceiverAbilitiesComponent> ReceiverAbilities;
-
-	/** Applies the threshold effects of the inventory items (power grid R13-R14a). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UPowerEffectsComponent> PowerEffects;
-
-	/** Refills the emptied power sources in the inventory (power sources R3, R4). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UPowerSourceRefillComponent> PowerSourceRefill;
-
-	/** Charges the receivers working in their slots from the sources feeding them (power sources R7, R8). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UReceiverChargeComponent> ReceiverCharge;
-
 	/** Heat of the weapons and the shield for the HUD. */
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<USlotHeatStatusComponent> SlotHeatStatus;
@@ -227,14 +200,6 @@ protected:
 	/** Inventory screen model of the health and character stats (InventoryUI R-S5). */
 	UPROPERTY(VisibleAnywhere, Category ="Stats")
 	TObjectPtr<UCharacterStatsStatusComponent> StatsStatus;
-
-	/** Cooldowns of the grenade / shield slots (receiver abilities R16). */
-	UPROPERTY(VisibleAnywhere, Category = "Power Grid")
-	TObjectPtr<UReceiverCooldownsComponent> ReceiverCooldowns;
-
-	/** Raised by the shield ability, stops damage before armor (receiver abilities R17, R18). */
-	UPROPERTY(VisibleAnywhere, Category = "Shield")
-	TObjectPtr<UShieldComponent> Shield;
 
 	/** Gives JumpAbility and the abilities of the items in the slots. */
 	UPROPERTY(VisibleAnywhere, Category = "Movement")

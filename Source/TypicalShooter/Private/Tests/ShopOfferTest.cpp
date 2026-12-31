@@ -10,7 +10,7 @@
 #include "InventoryItem.h"
 #include "ShootingTestFixture.h"
 #include "TileTestContent.h"
-#include "PowerGrid/PowerResourceFragment.h"
+#include "Items/PowerResourceFragment.h"
 #include "InventoryStacks.h"
 #include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"

@@ -37,7 +37,7 @@ bool FShieldItemUpgradeTest::RunTest(const FString& Parameters)
 	FItem Radiator(TEXT("Radiator"), {});
 	Radiator.Give(TEXT("Cooling"), 15.f);
 	FItemCurse Curse;
-	Curse.Curse = TInstancedStruct<FReceiverCurse>::Make<FTestShieldCurse>();
+	Curse.Curse = TInstancedStruct<FCurseBehavior>::Make<FTestShieldCurse>();
 	Radiator.GiveBehavior(Curse);
 	F.Put(Radiator, 4, 0);
 	F.Hit(100.f);

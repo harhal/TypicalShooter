@@ -1,15 +1,15 @@
-// The hacker's default debuff (enemy tactics R16, open question: a disabled receiver slot): one random slot of the target
-// that is ready and holds a receiver (any ready one if it has no power grid) is put on cooldown for Duration.
+// What a finished hack does to its target (enemy tactics R16): one random working slot of its inventory overheats and jams until
+// it is cold.
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "PowerGrid/ReceiverSlots.h"
 
 class AActor;
+struct FGameplayTagContainer;
 
 namespace EnemyHack
 {
-	/** Server: the disabled slot, unset if the target has no slot cooldowns or every slot is busy already. */
-	TYPICALSHOOTER_API TOptional<EReceiverSlot> DisableRandomSlot(AActor& Target, float Duration);
+	/** Server: the slot of the target's inventory that jammed, one of Roles; unset if none of them works and is not jammed. */
+	TYPICALSHOOTER_API TOptional<int32> JamRandomSlot(AActor& Target, const FGameplayTagContainer& Roles);
 }

@@ -1,4 +1,4 @@
-// The weapon uses the receiver base x character stats (receiver abilities R7, R11): Weapon Damage scales the damage of
+// The weapon uses the receiver base x character stats: Weapon Damage scales the damage of
 // every type, Fire Rate divides the shot and burst intervals; without the stats set (enemies) the base is unchanged.
 
 #include "Misc/AutomationTest.h"
@@ -8,7 +8,7 @@
 #include "Shooting/ShootingTags.h"
 #include "Shooting/WeaponStats.h"
 #include "Stats/CharacterStatsAttributeSet.h"
-#include "Tests/PowerGridTestFixture.h"
+#include "Tests/ShootingAbilityFixture.h"
 
 namespace ShootingWeaponStatsTest
 {
@@ -52,22 +52,17 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShootingWeaponStatsShotTest, "TypicalShooter.S
 bool FShootingWeaponStatsShotTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
-	PowerGridTest::FArmed A(F);
-	A.Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(A.Character));
-	A.Asc->SetNumericAttributeBase(UCharacterStatsAttributeSet::GetAttribute(ECharacterStat::WeaponDamage), 30.f);
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Receiver, { { EAttackAttribute::DamagePhysical, 10.f } }),
-		ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
-	F.Tick(1.f / 60.f);
-
-	const FGameplayAbilitySpec* Spec = A.FindSpec(EAttackInputID::PrimaryAttack);
-	TestTrue(TEXT("The weapon fires"), Spec && A.Asc->TryActivateAbility(Spec->Handle));
-	if (TestEqual(TEXT("One projectile"), A.Projectiles.Num(), 1) && A.Projectiles[0].IsValid())
+	const ShootingAbilityTest::FShooter Shooter(F, EAttackSlot::Primary);
+	Shooter.Setup(EAttackSlot::Primary, 1.f, 0.f, 0.f, 10.f);
+	Shooter.Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Shooter.Asc->GetOwner()));
+	Shooter.Asc->SetNumericAttributeBase(UCharacterStatsAttributeSet::GetAttribute(ECharacterStat::WeaponDamage), 30.f);
+	TestTrue(TEXT("The weapon fires"), Shooter.Activate());
+	if (TestNotNull(TEXT("A projectile"), Shooter.LastProjectile()))
 	{
 		TestEqual(TEXT("The projectile carries base x (1 + Weapon Damage) (R11)"),
-			A.Projectiles[0]->GetRemainingDamage().Get(ShootingTags::Damage_Type_Physical), 13.f);
+			Shooter.LastProjectile()->GetRemainingDamage().Get(ShootingTags::Damage_Type_Physical), 13.f);
 	}
-	TestEqual(TEXT("The base attribute itself is untouched"), A.BaseOf(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 10.f);
+	TestEqual(TEXT("The base attribute itself is untouched"), Shooter.Get(EAttackSlot::Primary, EAttackAttribute::DamagePhysical), 10.f);
 	return true;
 }
 

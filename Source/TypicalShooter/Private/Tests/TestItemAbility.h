@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "Curses/ReceiverCurse.h"
+#include "Curses/CurseBehavior.h"
 #include "GameLoop/ItemRebirthAbility.h"
 #include "ItemAbilities/ItemAbility.h"
 #include "ItemAbilities/ItemAttackAbility.h"
@@ -21,7 +21,7 @@ namespace TestItemTags
 
 /** Every stopped hit leaves a tag on the owner of the shield. */
 USTRUCT(meta = (Hidden))
-struct TYPICALSHOOTER_API FTestShieldCurse : public FReceiverCurse
+struct TYPICALSHOOTER_API FTestShieldCurse : public FCurseBehavior
 {
 	GENERATED_BODY()
 

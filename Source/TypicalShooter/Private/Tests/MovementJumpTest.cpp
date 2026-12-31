@@ -1,5 +1,5 @@
 // Ground jump as a GAS ability with jump power / air control attributes driving the character movement
-// (power grid R6c). Ticking game world with a floor, no PIE.
+//. Ticking game world with a floor, no PIE.
 
 #include "Misc/AutomationTest.h"
 

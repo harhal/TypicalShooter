@@ -18,7 +18,7 @@
 #include "LevelGen/LevelGeometry.h"
 #include "LevelGen/Rooms/LevelRoomGenerator.h"
 #include "LevelGen/Rooms/LevelRoomsBuilder.h"
-#include "PowerGrid/PowerResourceFragment.h"
+#include "Items/PowerResourceFragment.h"
 #include "Items/GameItemSettings.h"
 #include "Shop/JunkItems.h"
 #include "LevelGen/Rooms/LevelShopOffer.h"

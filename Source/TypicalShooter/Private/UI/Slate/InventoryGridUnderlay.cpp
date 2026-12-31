@@ -1,5 +1,4 @@
-// SInventoryGrid: what is shown about each cell - highlights, the displays of the builds (ItemUpgrades R38) and of the power grid
-// (LootGeneration R11).
+// SInventoryGrid: what is shown about each cell - highlights, the display of the builds (ItemUpgrades R38).
 
 #include "UI/Slate/InventoryGrid.h"
 
@@ -43,8 +42,6 @@ void SInventoryGrid::ApplyCells()
 	for (const TPair<FGuid, TSharedRef<SInventoryGridItem>>& Pair : ItemWidgets)
 	{
 		const TOptional<FHhAxialCoord> Location = GetSlotLocation(Pair.Key);
-		const FPowerCellDisplay* Cell = Location ? PowerGrid.FindCell(*Location) : nullptr;
-		Pair.Value->SetUnderlay(Cell ? TOptional<FItemUnderlay>(FItemUnderlay{Cell->OpenFaces, Cell->bPowered}) : TOptional<FItemUnderlay>());
 		const FItemCellDisplay* Shown = Location ? ItemGrid.FindCell(*Location) : nullptr;
 		Pair.Value->SetCell(Shown && !Shown->bBuiltIn ? TOptional<FItemCellDisplay>(*Shown) : TOptional<FItemCellDisplay>());
 	}

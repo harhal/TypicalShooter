@@ -1,4 +1,4 @@
-// Spread of a weapon (receiver abilities R12): grows by a step per shot up to a maximum and recovers linearly over time.
+// Spread of a weapon: grows by a step per shot up to a maximum and recovers linearly over time.
 // Kept by the server-side attack ability; the shot direction deviates randomly within the current spread.
 
 #pragma once

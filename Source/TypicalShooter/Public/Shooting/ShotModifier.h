@@ -1,5 +1,4 @@
-// A value for one attack parameter, independent of the slot: receiver base stats (power grid R5a) and item attack
-// bonuses (R14a) are lists of these.
+// A value for one attack parameter, independent of the slot.
 
 #pragma once
 

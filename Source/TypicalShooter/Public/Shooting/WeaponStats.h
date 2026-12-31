@@ -1,5 +1,5 @@
 // The weapon's final parameters: the receiver base read from the attack attributes, changed by the character stats
-// (receiver abilities R7, R11). Enemies have no stats set and keep their base (R24).
+//. Enemies have no stats set and keep their base (R24).
 
 #pragma once
 

@@ -131,7 +131,7 @@ void UItemAttackAbility::FireShot()
 	const double Now = GetWorld()->GetTimeSeconds();
 	const float Heat = Values.Get(ItemBuildTags::Item_Property_HeatPerShot);
 	FShotVolley Volley = MakeVolley(Values);
-	// The shot uses the spread reached so far, then grows it and kicks the aim (receiver abilities R12).
+	// The shot uses the spread reached so far, then grows it and kicks the aim.
 	const FAttackStats& Stats = Volley.Stats;
 	Volley.SpreadDegrees = Spread.Get(Now, Stats.SpreadRecovery);
 	Follow(ShotVolley::Fire(Shooter, Volley));

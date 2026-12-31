@@ -1,4 +1,4 @@
-// Passive armor (receiver abilities R9): incoming damage of every type is reduced by Armor / (Armor + 100) before it
+// Passive armor: incoming damage of every type is reduced by Armor / (Armor + 100) before it
 // reaches health; without armor (or without the stats set) the damage passes whole.
 
 #include "Misc/AutomationTest.h"

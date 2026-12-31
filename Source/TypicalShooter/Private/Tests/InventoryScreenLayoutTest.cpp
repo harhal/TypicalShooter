@@ -8,7 +8,7 @@
 #include "InventoryTestFixture.h"
 #include "UI/InventoryGridFit.h"
 #include "UI/InventoryScreenLayout.h"
-#include "UI/Slate/PowerGridOverlay.h"
+#include "UI/InventoryCellMetrics.h"
 
 namespace InventoryScreenLayoutTest
 {
@@ -61,7 +61,7 @@ namespace InventoryScreenLayoutTest
 		TArray<FVector2D> CellPoints;
 		for (int32 N = 0; N < UHhGridFunctions::GetHexSpiralLength(Radius); ++N)
 		{
-			const FVector2D Cell = PowerGridOverlay::GetCellCenter(UHhGridFunctions::MakeHexAxialCoordFromSpiral(N), Layout.HexSize, GridCenter * 2.0);
+			const FVector2D Cell = FInventoryCellMetrics(Layout.HexSize).GetCellCenter(UHhGridFunctions::MakeHexAxialCoordFromSpiral(N), GridCenter * 2.0);
 			CellPoints.Append(HexCorners(Cell, Layout.HexSize));
 		}
 		for (int32 Index = 0; Index < static_cast<int32>(EInventoryPanel::Count); ++Index)

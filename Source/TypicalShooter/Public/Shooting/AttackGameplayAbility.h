@@ -1,5 +1,5 @@
-// Weapon attack: fires bursts of projectile shots using the slot's attack attributes (the receiver base) changed by
-// the character stats (WeaponStats). Runs on the server; stays active through the burst interval and repeats bursts while input is held.
+// Attack by attributes (enemies): fires bursts of projectile shots using the slot's attack attributes (WeaponStats). Runs on the
+// server; stays active through the burst interval and repeats bursts while input is held.
 
 #pragma once
 
@@ -25,17 +25,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
 	EAttackSlot Slot = EAttackSlot::Primary;
 
-	/** One projectile per point: the receiver's ability defines its pattern (power grid R14b). */
+	/** One projectile per point. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
 	FShotPattern Pattern;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Attack")
 	TSubclassOf<AShotProjectile> ProjectileClass;
 
-	/** A weapon receiver fires only with rounds in its magazine (power sources R10); an attack granted otherwise (enemies)
-	 *  has no magazine. */
-	virtual bool CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
-		const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const override;
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -50,11 +46,7 @@ private:
 	void FireNextShot();
 	void OnBurstIntervalElapsed();
 
-	/** Spawns the pattern's projectiles and spends a round of the magazine (power sources R10). */
 	void FireShot();
-	/** Rounds left: a receiver item with a stored charge, or no receiver item at all (no magazine). */
-	bool HasRounds() const;
-	static bool HasRounds(const UObject* SourceObject);
 	/** Spawns the shot's projectiles towards the aim point, the whole pattern deviated by up to SpreadDegrees. */
 	void SpawnProjectiles(const FAttackStats& Stats, float SpreadDegrees) const;
 

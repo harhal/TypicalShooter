@@ -1,7 +1,7 @@
 # Стиль HUD и инвентаря
 
 **Статус:** ✅ готово, влито в `main`: стиль в одном месте, пиксельный шрифт, палитра, рамки, прицел,
-печати ячеек, дорожки энергосети, пиксельные иконки; покрыто тестами `TypicalShooter.HudStyle.*` и скриншот-тестом.
+печати ячеек, пиксельные иконки; покрыто тестами `TypicalShooter.HudStyle.*` и скриншот-тестом.
 
 > **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
 > `ImportHudAssets` и их `.cpp`, упомянутые ниже, больше не существуют: ассеты, которые они создали, правятся руками в
@@ -80,7 +80,7 @@
   размер + начертание) поверх `FontFamily` (`UFont`). Размеры кратны `FontGridSize` (9.375 — один экранный
   пиксель на пиксель шрифта при 1080p), иначе штрихи разной толщины: Tiny / Small / Body 18.75, Heading 28.125,
   Counter 37.5; подписи в клетках сетки — с шагом в половину (`FInventoryCellMetrics::GetLabelFont`); `HudStyle::Font` даёт Tiny / Small тёмную обводку 1 px
-  (чёрный, 0.85), чтобы мелкий текст читался поверх дорожек энергосети и сцены. Размеры заданы и в
+  (чёрный, 0.85), чтобы мелкий текст читался поверх предметов и сцены. Размеры заданы и в
   `Config/DefaultGame.ini`; тексты блюпринтов виджетов после их смены перестилизуются руками.
 - Доступ из кода: [`HudStyle::Color` / `HudStyle::Font`](../../Source/TypicalShooter/Public/UI/Style/HudStyle.h);
   без `FontFamily` — шрифт движка того же размера.
@@ -130,25 +130,16 @@
   выбор — Interactive 0.4, цель переноса — Interactive 0.7, курсор — Player 0.5) — значения по умолчанию аргументов
   `SInventoryGrid`. У `UInventoryGridWidget` больше нет своих `CellBrush` / `*CellColor`. Подписи предметов в ячейках —
   роль шрифта **Tiny**, цвет Text.
-- Энергосеть на сетке — «печатная плата»: связь = дорожка
-  [`PowerGridTrace::Route`](../../Source/TypicalShooter/Public/UI/PowerGrid/PowerGridTrace.h) (от 30 % до 70 % пути между
-  центрами, участок под 45° + участок по оси, целые пиксели, без сглаживания, 2 px) с контактными площадками 4×4 на
-  концах (`InventoryGridPowerPaint.cpp`). Рисуется `PowerGridTrace::RouteBeside` (U2): тот же маршрут, сдвинутый вбок
-  от линии центр–центр на `SideFraction` (0.2 расстояния, вправо по ходу связи) — на этой линии лежат спицы общей грани. Спицы открытых граней предмета — тонкие (0.1 гекса, без сглаживания). Цвета —
-  `PowerGridOverlay::PoweredColor()` (Player), `UnpoweredColor()` (TextDim), `SlotColor()` (метки слотов, Interactive);
-  подписи мощности и слотов — шрифт Tiny.
+- Как сетка показывает выходы, связи и слоты — [ItemUpgrades](ItemUpgrades.md) («Как устроено», `UI/ItemGrid/`).
 - Панель информации (`SInventoryItemInfo`): имя — Heading (цвет редкости, без неё — Text), редкость — Small, описание —
-  Body (U1), тип / мощность энергосети — Small / Text, ступени эффекта и текст проклятия — Small, `HudColors::ForPowerStep` (достигнутая —
-  Player, как запитанные связи; иначе TextDim), проклятие — `HudColors::ForCurse` (Danger: фиолетового в палитре нет,
-  а проклятие — угроза).
+  Body (U1), условия — Small, `HudColors::ForCondition` (выполненное — Player, иначе TextDim).
 - Редкость: шкала палитры `Common B8BFCC`, `Rare 4F8CFF`, `Epic B45CFF` (в превью ещё `Uncommon 6FD36B`,
   `Legendary FF8A1F` — ассетов пока нет); цвета `DA_Rarity_*` выставляет шаг коммандлета `ApplyRarityPalette` (сохраняет
   только изменившиеся).
 - Иконки предметов: 13 пиксельных 32×32 (`SourceArt/UI/Icons/Generate-ItemIcons.ps1`: примитивы в палитре + авто-обводка
   #0B0D12) → `/Game/Items/Icons/Common/Common/Common/T_Icon_*` (Nearest, без мипов). Иконка выставляется в самом предмете руками (`FInfo_ItemFragment::Icon`
   у ассетов `DA_Item_*`, `BP_FirstPersonCharacter.StartingItems`, контейнеров уровня);
-  подбор по имени (`ItemIcons::ForName`) удалён вместе с генераторами (2026-12-21). У предметов энергосети иконка в ячейке меньше (отступ 16 вместо 4), чтобы
-  спицы граней оставались видны.
+  подбор по имени (`ItemIcons::ForName`) удалён вместе с генераторами (2026-12-21).
 - Строка списка целей (`UInteractionListRowWidget::ShowEntry`) красит имя `HudColors::ForInteractionRow`: выбранная —
   золотом (Interactive), остальные — Text.
 
@@ -183,10 +174,7 @@
 - `TypicalShooter.HudStyle.GridColors` (`HudStyleGridColorsTest.cpp`) — `HudColors::ForGrid` (оттенки палитры, цель
   переноса ярче выбора), значения по умолчанию `SInventoryGrid`, текстура печати (Nearest) и её кисть в
   `UInventoryGridWidget`, шрифт подписи `SInventoryGridItem`.
-- `TypicalShooter.HudStyle.PowerTrace` (`HudStylePowerTraceTest.cpp`) — маршрут дорожки (прямая / 45° + ось, привязка к
-  пикселям, обратное направление) и цвета энергосети из палитры; `RouteBeside` (U2) — каждая точка в стороне от линии
-  центров (0.1–0.3 расстояния), целые пиксели, середина — у общей грани.
-- `TypicalShooter.HudStyle.ItemInfo` (`HudStyleItemInfoTest.cpp`) — цвета ступеней / проклятия, шрифты имени,
+- `TypicalShooter.HudStyle.ItemInfo` (`HudStyleItemInfoTest.cpp`) — цвета условий, шрифты имени,
   редкости и описания (Body) в `SInventoryItemInfo`, цвет имени без редкости, цвета `DA_Rarity_*`.
 - `TypicalShooter.HudStyle.Readability` (`HudStyleReadabilityTest.cpp`, U1) — Tiny ≥ 14, Small ≥ 16, Body крупнее
   Small; у Tiny / Small тёмная обводка ≥ 1 px; контраст Text / Panel ≥ 10, TextDim / Panel ≥ 4.5; описание в панели
@@ -204,8 +192,7 @@
 - `TypicalShooter.HudStyle.Flow` (`HudStyleFlowTest.cpp`, PIE) — у контейнера с тестовыми предметами: прицел построен и
   видим, список целей показывает контейнер с подсказкой клавиши; E открывает контейнер, у всех его предметов
   пиксельные иконки. Сохраняет `Saved/Screenshots/WindowsEditor/HudStyleFlow_Combat.png` и `HudStyleFlow_Inventory.png`.
-- Визуальная сверка: `HudStyle.Flow` и `TypicalShooter.PowerGrid.Flow` в рендерящем редакторе (без `-NullRHI`) сохраняют
-  скриншоты HUD и инвентаря (`PowerGridFlow.png` — сетка энергосети и панель информации).
+- Визуальная сверка: `HudStyle.Flow` в рендерящем редакторе (без `-NullRHI`) сохраняет скриншоты HUD и инвентаря.
 
 ## Ограничения и грабли
 - Новый виджет, добавленный в дерево UMG-блюпринта из кода, должен получить GUID
@@ -221,7 +208,6 @@
 ## Открытые задачи
 - [x] Рамка списка целей — рисуется поверх в `NativePaint` (U3), раскладка не меняется.
 - [ ] Шкала редкости из превью: `Uncommon 6FD36B`, `Legendary FF8A1F` — когда появятся такие ассеты.
-- [ ] Связи энергосети частично перекрываются спицами граней соседей (одна линия) — подумать о смещении дорожек.
 - [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.
 
 ---

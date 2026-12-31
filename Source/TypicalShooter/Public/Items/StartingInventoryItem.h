@@ -1,4 +1,4 @@
-// An item the character starts with (power grid R6a: the base attacks come from the starting set). The set itself is
+// An item the character starts with. The set itself is
 // BP_FirstPersonCharacter's StartingItems, edited by hand.
 
 #pragma once

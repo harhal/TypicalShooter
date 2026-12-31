@@ -25,20 +25,12 @@
 #include "Movement/MovementAttributesComponent.h"
 #include "Movement/SprintGameplayAbility.h"
 #include "Movement/TSCharacterMovementComponent.h"
-#include "PowerGrid/PowerEffectsComponent.h"
-#include "PowerGrid/PowerGridComponent.h"
-#include "PowerGrid/PowerSourceCharge.h"
-#include "PowerGrid/PowerSourceRefillComponent.h"
-#include "PowerGrid/ReceiverChargeComponent.h"
-#include "PowerGrid/ReceiverAbilitiesComponent.h"
 #include "UI/CombatHud/SlotHeatStatusComponent.h"
 #include "TS_GAS.h"
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackInputComponent.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Shooting/HealthAttributeSet.h"
-#include "PowerGrid/ReceiverCooldownsComponent.h"
-#include "Shield/ShieldComponent.h"
 #include "Shooting/WeaponKickComponent.h"
 #include "Stats/CharacterStatsAttributeSet.h"
 #include "Stats/CharacterStatsStatusComponent.h"
@@ -116,13 +108,6 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	WeaponAbility = CreateDefaultSubobject<UWeaponAbilityComponent>(TEXT("Weapon Ability"));
 	WeaponSwitchInput = CreateDefaultSubobject<UWeaponSwitchInputComponent>(TEXT("Weapon Switch Input"));
 	WeaponSmoke = CreateDefaultSubobject<UWeaponSmokeComponent>(TEXT("Weapon Smoke"));
-	PowerGrid = CreateDefaultSubobject<UPowerGridComponent>(TEXT("Power Grid"));
-	ReceiverAbilities = CreateDefaultSubobject<UReceiverAbilitiesComponent>(TEXT("Receiver Abilities"));
-	PowerEffects = CreateDefaultSubobject<UPowerEffectsComponent>(TEXT("Power Effects"));
-	PowerSourceRefill = CreateDefaultSubobject<UPowerSourceRefillComponent>(TEXT("Power Source Refill"));
-	ReceiverCharge = CreateDefaultSubobject<UReceiverChargeComponent>(TEXT("Receiver Charge"));
-	ReceiverCooldowns = CreateDefaultSubobject<UReceiverCooldownsComponent>(TEXT("Receiver Cooldowns"));
-	Shield = CreateDefaultSubobject<UShieldComponent>(TEXT("Shield"));
 	SlotAbilities = CreateDefaultSubobject<USlotAbilityComponent>(TEXT("Slot Abilities"));
 	SlotHeatStatus = CreateDefaultSubobject<USlotHeatStatusComponent>(TEXT("Slot Heat Status"));
 	StatsStatus = CreateDefaultSubobject<UCharacterStatsStatusComponent>(TEXT("Stats Status"));
@@ -169,7 +154,7 @@ void ATypicalShooterCharacter::OnConstruction(const FTransform& Transform)
 
 void ATypicalShooterCharacter::BeginPlay()
 {
-	// Before the components' BeginPlay: the power grid components apply abilities and item effects to the ASC there.
+	// Before the components' BeginPlay: the components of the items give their abilities to the ASC there.
 	Gas->InitAbilityActorInfo(this, this);
 	Super::BeginPlay();
 	AttackInput->GetPressedDelegate().AddWeakLambda(this, [this](const EAttackInputID Id) { USlotCoolingAbility::PressOverheat(*Gas, static_cast<int32>(Id)); });
@@ -200,7 +185,6 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 		return;
 	}
 	OpenInventorySlots();
-	// Receivers among the starting items grant the grenade and the shield through ReceiverAbilities (power grid R6a).
 	for (const FStartingInventoryItem& Item : StartingItems)
 	{
 		if (!InventoryComponent->AddItem(Item.Manifest, Item.Location))
@@ -209,10 +193,6 @@ void ATypicalShooterCharacter::GrantStartingLoadout()
 				*GetName(), Item.Location.CellCoord.X, Item.Location.CellCoord.Y);
 		}
 	}
-	// The starting loadout comes paid for: the receivers charged and the sources full again after charging the receivers
-	// (power sources R10, R16).
-	ReceiverCharge->CompleteReloadsNow();
-	PowerSourceCharge::FillSources(*InventoryComponent);
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: starting loadout of %d items"), *GetName(), StartingItems.Num());
 }
 
@@ -278,7 +258,7 @@ void ATypicalShooterCharacter::DoMove(float Right, float Forward)
 
 void ATypicalShooterCharacter::DoJumpStart()
 {
-	// The jump is a GAS ability (power grid R6c): the press activates it, the release ends it. Not while a screen
+	// The jump is a GAS ability: the press activates it, the release ends it. Not while a screen
 	// (pause menu, lobby station) holds the movement.
 	if (Controller && Controller->IsMoveInputIgnored())
 	{

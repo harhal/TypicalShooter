@@ -1,4 +1,4 @@
-// The six faces of a hex cell (pointy-top grid) and face masks with clockwise rotation; shared by the power grid and level generation.
+// The six faces of a hex cell (pointy-top grid) and face masks with clockwise rotation; shared by the ports of items and level generation.
 
 #pragma once
 

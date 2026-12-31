@@ -133,7 +133,7 @@ bool FHudStyleFlowTest::RunTest(const FString& Parameters)
 		return false;
 	}));
 
-	// 1. Walk up to a container with hand-made test items (not the power grid one): it shows up in the interaction list.
+	// 1. Walk up to a container with hand-made test items (the one with a name and icons): it shows up in the interaction list.
 	Step([this, State]()
 	{
 		for (TActorIterator<AItemsContainer> It(State->World.Get()); It; ++It)

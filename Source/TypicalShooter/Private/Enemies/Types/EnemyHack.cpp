@@ -1,36 +1,33 @@
 #include "Enemies/Types/EnemyHack.h"
 
 #include "GameFramework/Actor.h"
-#include "PowerGrid/PowerGridComponent.h"
-#include "PowerGrid/ReceiverCooldownsComponent.h"
+#include "GameplayTagContainer.h"
+#include "InventoryComponent.h"
+#include "ItemBuild/InventorySlotLayout.h"
+#include "ItemBuild/SlotHeatComponent.h"
 
-TOptional<EReceiverSlot> EnemyHack::DisableRandomSlot(AActor& Target, const float Duration)
+TOptional<int32> EnemyHack::JamRandomSlot(AActor& Target, const FGameplayTagContainer& Roles)
 {
-	UReceiverCooldownsComponent* Cooldowns = Target.FindComponentByClass<UReceiverCooldownsComponent>();
-	if (!Cooldowns)
+	const UInventoryComponent* Inventory = Target.FindComponentByClass<UInventoryComponent>();
+	const UInventorySlotLayout* Layout = Inventory ? Inventory->GetSlotLayout() : nullptr;
+	USlotHeatComponent* Heat = Target.FindComponentByClass<USlotHeatComponent>();
+	if (!Layout || !Heat)
 	{
 		return {};
 	}
-	const UPowerGridComponent* Grid = Target.FindComponentByClass<UPowerGridComponent>();
-	TArray<EReceiverSlot> Ready;
-	TArray<EReceiverSlot> Working;
-	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
+	TArray<int32> Working;
+	for (int32 Slot = 0; Slot < Layout->Slots.Num(); ++Slot)
 	{
-		if (Cooldowns->IsReady(Slot))
+		if (Roles.HasTag(Layout->Slots[Slot].Role) && Heat->GetRoom(Slot) > 0.f)
 		{
-			Ready.Add(Slot);
-			if (Grid && Grid->GetActiveReceiver(Slot))
-			{
-				Working.Add(Slot);
-			}
+			Working.Add(Slot);
 		}
 	}
-	const TArray<EReceiverSlot>& Pool = Working.IsEmpty() ? Ready : Working;
-	if (Pool.IsEmpty())
+	if (Working.IsEmpty())
 	{
 		return {};
 	}
-	const EReceiverSlot Slot = Pool[FMath::RandRange(0, Pool.Num() - 1)];
-	Cooldowns->StartCooldown(Slot, Duration);
-	return Slot;
+	const int32 Picked = Working[FMath::RandHelper(Working.Num())];
+	Heat->AddHeat(Picked, Heat->GetLimit(Picked)); // the whole limit, so it jams for certain, whatever the rounding
+	return Picked;
 }

@@ -39,6 +39,9 @@ struct TYPICALSHOOTER_API FShotDamage
 	/** Multiplies every amount by Factor (clamped to >= 0). */
 	void Scale(float Factor);
 
+	/** Takes up to Room off the total, every type loses the same share. Returns how much. */
+	float TakeOff(float Room);
+
 	/** Amounts as {tag, value} pairs, Tags, then Instigator (only with a package map). */
 	bool NetSerialize(FArchive& Ar, UPackageMap* Map, bool& bOutSuccess);
 };

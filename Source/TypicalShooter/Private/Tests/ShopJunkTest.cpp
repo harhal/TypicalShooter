@@ -1,4 +1,4 @@
-// Tests for junk items (LevelStructures R7): one unit per item, no power grid part, the kind shown in the
+// Tests for junk items (LevelStructures R7): one unit per item, the kind shown in the
 // item info panel.
 
 #include "Misc/AutomationTest.h"
@@ -9,11 +9,10 @@
 #include "HhGridFunctions.h"
 #include "InventoryItem.h"
 #include "ItemFragment.h"
-#include "PowerGrid/PowerGridFragment.h"
 #include "Items/GameItemSettings.h"
 #include "ItemBuild/ItemBuildFragment.h"
 #include "Items/ItemDefinition.h"
-#include "PowerGrid/PowerResourceFragment.h"
+#include "Items/PowerResourceFragment.h"
 #include "Shop/JunkItems.h"
 #include "Shop/ShopPrices.h"
 #include "Tests/InventoryTestFixture.h"
@@ -40,7 +39,6 @@ bool FShopJunkTest::RunTest(const FString& Parameters)
 		const FInventoryItemManifest Manifest = GameItems::MakeJunk(Kind);
 		const FString Where = JunkItems::GetKindName(Kind).ToString();
 		TestTrue(Where + TEXT(": tagged as junk and as its kind"), ItemTags::Has(Manifest, ItemTags::Item_Kind_Junk) && ItemTags::Has(Manifest, Kind));
-		TestNull(Where + TEXT(": no power grid part"), Manifest.GetFragmentOfType<FPowerGrid_ItemFragment>());
 		const FInfo_ItemFragment* Info = Manifest.GetFragmentOfType<FInfo_ItemFragment>();
 		if (TestNotNull(Where + TEXT(": has a name"), Info))
 		{

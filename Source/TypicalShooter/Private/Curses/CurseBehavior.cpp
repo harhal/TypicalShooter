@@ -1,7 +1,6 @@
-#include "Curses/ReceiverCurse.h"
+#include "Curses/CurseBehavior.h"
 
 #include "Components/PrimitiveComponent.h"
-#include "Curses/CurseSettings.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
@@ -58,24 +57,4 @@ void FKnockbackCurse::OnShieldBlock(AActor& Owner) const
 			Push(*Other, Other->GetActorLocation() - Owner.GetActorLocation());
 		}
 	}
-}
-
-FText FKnockbackCurse::GetDisplayName() const
-{
-	return GetDefault<UCurseSettings>()->KnockbackName;
-}
-
-FText FKnockbackCurse::GetDescription(const EReceiverSlot Type) const
-{
-	return GetDefault<UCurseSettings>()->KnockbackDescriptions.FindRef(Type);
-}
-
-FText FStickyCurse::GetDisplayName() const
-{
-	return GetDefault<UCurseSettings>()->StickyName;
-}
-
-FText FStickyCurse::GetDescription(const EReceiverSlot Type) const
-{
-	return GetDefault<UCurseSettings>()->StickyDescriptions.FindRef(Type);
 }

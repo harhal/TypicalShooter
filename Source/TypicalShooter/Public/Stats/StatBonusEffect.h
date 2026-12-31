@@ -1,4 +1,4 @@
-// Infinite effect adding item stat bonuses to the character stats (receiver abilities R8): one SetByCaller magnitude
+// Infinite effect adding item stat bonuses to the character stats: one SetByCaller magnitude
 // per stat, keyed by GetMagnitudeName.
 
 #pragma once

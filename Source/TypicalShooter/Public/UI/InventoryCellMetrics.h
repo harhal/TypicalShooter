@@ -5,23 +5,24 @@
 #include "CoreMinimal.h"
 #include "Fonts/SlateFontInfo.h"
 
+struct FHhAxialCoord;
+
 struct TYPICALSHOOTER_API FInventoryCellMetrics
 {
 	/** HexSize = centre to corner. */
 	explicit FInventoryCellMetrics(float InHexSize);
 
-	/** Side of the square item icon; smaller on the power grid, where the face spokes stay visible around it. */
-	float GetIconSize(bool bOnPowerGrid) const;
+	/** Centre of a cell of a grid that is centred in LocalSize. */
+	FVector2D GetCellCenter(const FHhAxialCoord& Location, const FVector2D& LocalSize) const;
 
-	/** Font of the power / slot labels: grows with the cell, readable in the smallest one. */
+	/** Side of the square item icon. */
+	float GetIconSize() const;
+
+	/** Font of the labels: grows with the cell, readable in the smallest one. */
 	FSlateFontInfo GetLabelFont() const;
 
-	/** Distance of the label centres from the cell centre: slot mark above the icon, power below it. */
-	float GetLabelOffset() const;
-
-	/** Thickness of frames and power traces, whole pixels. */
+	/** Thickness of frames, whole pixels. */
 	float GetLineThickness() const;
-	float GetPadSize() const { return 2.f * GetLineThickness(); }
 
 private:
 	float HexSize;

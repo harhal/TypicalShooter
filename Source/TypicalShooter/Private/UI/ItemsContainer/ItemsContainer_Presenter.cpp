@@ -7,8 +7,6 @@
 #include "UI/ItemGrid/ItemGridFeed.h"
 #include "UI/ItemsContainer/ItemsContainer_View.h"
 #include "InventoryComponent.h"
-#include "PowerGrid/PowerGridComponent.h"
-#include "UI/PowerGrid/PowerGridDisplay.h"
 
 UItemsContainer_Presenter* UItemsContainer_Presenter::CreatePresenter(const TScriptInterface<IItemsContainer_Model>& InModel)
 {
@@ -42,7 +40,6 @@ void UItemsContainer_Presenter::SetModel(const TScriptInterface<IItemsContainer_
 			GridRadiusChangedHandle = RadiusChanged->AddUObject(this, &UItemsContainer_Presenter::UpdateGridRadiusView);
 		}
 	}
-	BindPowerGrid();
 	ItemGrid = MakeShared<FItemGridFeed>([this]() { UpdateItemGridView(); });
 	ItemGrid->Follow(UInventoryComponent::FindInventory(Model.GetObject()));
 
@@ -132,7 +129,6 @@ void UItemsContainer_Presenter::UnbindModel()
 	}
 	CaptionChangedHandle.Reset();
 	GridRadiusChangedHandle.Reset();
-	UnbindPowerGrid();
 	ItemGrid.Reset();
 	Model = nullptr;
 }
@@ -150,7 +146,6 @@ void UItemsContainer_Presenter::RebuildView()
 	}
 
 	PinnedView->ClearInventoryItems();
-	UpdatePowerGridView();
 	UpdateItemGridView();
 	UpdateCaptionView();
 
@@ -243,46 +238,6 @@ void UItemsContainer_Presenter::OnItemMoved(const UInventoryItem* Item, const FH
 	if (const TSharedPtr<IItemsContainer_View> PinnedView = View.Pin())
 	{
 		PinnedView->MoveInventoryItem(*SlotGuid, Location);
-	}
-}
-
-void UItemsContainer_Presenter::BindPowerGrid()
-{
-	const UInventoryComponent* Inventory = UInventoryComponent::FindInventory(Model.GetObject());
-	const AActor* Owner = Inventory ? Inventory->GetOwner() : nullptr;
-	TArray<UPowerGridComponent*> Grids;
-	if (Owner)
-	{
-		Owner->GetComponents(Grids);
-	}
-	UPowerGridComponent* const* Found = Grids.FindByPredicate([Inventory](const UPowerGridComponent* Grid) { return Grid->GetInventory() == Inventory; });
-	if (!Found)
-	{
-		return;
-	}
-	PowerGrid = *Found;
-	PowerGridChangedHandle = (*Found)->GetPowerGridChangedDelegate().AddWeakLambda(this, [this](UPowerGridComponent*)
-	{
-		UpdatePowerGridView();
-	});
-}
-
-void UItemsContainer_Presenter::UnbindPowerGrid()
-{
-	if (UPowerGridComponent* Grid = PowerGrid.Get())
-	{
-		Grid->GetPowerGridChangedDelegate().Remove(PowerGridChangedHandle);
-	}
-	PowerGrid.Reset();
-	PowerGridChangedHandle.Reset();
-}
-
-void UItemsContainer_Presenter::UpdatePowerGridView() const
-{
-	if (const TSharedPtr<IItemsContainer_View> PinnedView = View.Pin())
-	{
-		const UPowerGridComponent* Grid = PowerGrid.Get();
-		PinnedView->SetPowerGrid(Grid ? PowerGridDisplay::Build(*Grid) : FPowerGridDisplay());
 	}
 }
 

@@ -2,8 +2,6 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
-#include "GameFramework/Pawn.h"
-#include "Grenade/GrenadeTypes.h"
 #include "Misc/DataValidation.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotProjectileMovementComponent.h"
@@ -15,19 +13,6 @@ AGrenadeProjectile::AGrenadeProjectile()
 	// Bounces off and rolls along surfaces (R13); how much is set in the blueprint.
 	Movement->bShouldBounce = true;
 	Movement->bRotationFollowsVelocity = false;
-}
-
-AGrenadeProjectile* AGrenadeProjectile::Throw(UWorld* World, const FVector& Location, const FVector& Velocity,
-	const FGrenadeSnapshot& Snapshot, AActor* Thrower, const TSubclassOf<AGrenadeProjectile> Class)
-{
-	FProjectileShotParams Shot;
-	Shot.Speed = Velocity.Size();
-	Shot.GravityScale = 1.f;
-	Shot.Damage.Tags = Snapshot.Damage.Tags;
-	Shot.Explosion = Snapshot.GetExplosion();
-	Shot.FuseTime = Snapshot.FuseTime;
-	Shot.Curse = Snapshot.Curse;
-	return Cast<AGrenadeProjectile>(SpawnShot(World, Class, FTransform(Velocity.Rotation(), Location), Shot, Thrower, Cast<APawn>(Thrower)));
 }
 
 void AGrenadeProjectile::BeginPlay()

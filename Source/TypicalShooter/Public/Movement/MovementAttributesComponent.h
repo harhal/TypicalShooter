@@ -1,4 +1,4 @@
-// Keeps the owner character's movement component in sync with its UMovementAttributeSet (power grid R6c).
+// Keeps the owner character's movement component in sync with its UMovementAttributeSet.
 // The server seeds the attributes from the movement component's configured values at BeginPlay; from then on every
 // attribute change (effects, replication to clients) is written back into the movement component.
 

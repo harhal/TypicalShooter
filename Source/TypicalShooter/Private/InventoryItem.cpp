@@ -10,9 +10,6 @@
 #include "Loot/LootOriginFragment.h"
 #include "Loot/LootRarity.h"
 #include "Net/UnrealNetwork.h"
-#include "PowerGrid/PowerGridFragment.h"
-#include "PowerGrid/PowerResourceFragment.h"
-#include "UI/Style/HudStyleSettings.h"
 
 void UInventoryItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -20,7 +17,6 @@ void UInventoryItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 
 	DOREPLIFETIME(ThisClass, ItemManifest);
 	DOREPLIFETIME(ThisClass, Rotation);
-	DOREPLIFETIME(ThisClass, Charge);
 	DOREPLIFETIME(ThisClass, Count);
 	DOREPLIFETIME(ThisClass, StateValues);
 }
@@ -28,11 +24,6 @@ void UInventoryItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 void UInventoryItem::SetItemManifest(const FInventoryItemManifest& NewItemManifest)
 {
 	ItemManifest = FInstancedStruct::Make(NewItemManifest);
-	// A new source starts full, a new battery charged (power sources R2, R6).
-	const FPowerGrid_ItemFragment* PowerGrid = NewItemManifest.GetFragmentOfType<FPowerGrid_ItemFragment>();
-	const FPowerResource_ItemFragment* Resource = NewItemManifest.GetFragmentOfType<FPowerResource_ItemFragment>();
-	Charge = PowerGrid && PowerGrid->ItemType == EPowerItemType::Source ? PowerGrid->Source.Capacity
-		: Resource && Resource->Kind == EPowerResourceKind::Battery ? 1 : 0;
 }
 
 void UInventoryItem::SetRotation(const int32 NewRotation)
@@ -46,17 +37,6 @@ void UInventoryItem::OnRep_Rotation()
 	{
 		Inventory->FlushLayoutChange();
 	}
-}
-
-void UInventoryItem::SetCharge(const int32 NewCharge)
-{
-	Charge = FMath::Max(0, NewCharge);
-	NotifyStateChanged();
-}
-
-void UInventoryItem::OnRep_Charge()
-{
-	NotifyStateChanged();
 }
 
 float UInventoryItem::GetStateValue(const FGameplayTag& Key) const
@@ -90,7 +70,6 @@ UInventoryItem* UInventoryItem::CloneFor(UObject* Outer) const
 	UInventoryItem* Clone = NewObject<UInventoryItem>(Outer);
 	Clone->ItemManifest = ItemManifest;
 	Clone->Rotation = Rotation;
-	Clone->Charge = Charge;
 	Clone->Count = Count;
 	Clone->StateValues = StateValues;
 	return Clone;
@@ -109,13 +88,6 @@ FSlateBrush UInventoryItem::GetItemIcon() const
 	{
 		Brush.SetResourceObject(Info->Icon);
 		Brush.ImageSize = FVector2D(Info->Icon->GetSizeX(), Info->Icon->GetSizeY());
-	}
-	// A discharged battery looks spent (power sources R6).
-	const FInventoryItemManifest* Manifest = GetItemManifest();
-	const FPowerResource_ItemFragment* Resource = Manifest ? Manifest->GetFragmentOfType<FPowerResource_ItemFragment>() : nullptr;
-	if (Resource && Resource->Kind == EPowerResourceKind::Battery && Charge <= 0)
-	{
-		Brush.TintColor = GetDefault<UHudStyleSettings>()->SpentItemTint;
 	}
 	return Brush;
 }
@@ -153,7 +125,7 @@ int32 UInventoryItem::GetMaxItemCount() const
 
 bool UInventoryItem::CanStackWith(const UInventoryItem& Other) const
 {
-	return GetMaxItemCount() > 1 && Charge == Other.Charge && StateValues.IsEmpty() && Other.StateValues.IsEmpty()
+	return GetMaxItemCount() > 1 && StateValues.IsEmpty() && Other.StateValues.IsEmpty()
 		&& ItemManifest == Other.ItemManifest;
 }
 

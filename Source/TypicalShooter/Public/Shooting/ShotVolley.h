@@ -4,7 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Curses/ReceiverCurse.h"
+#include "Curses/CurseBehavior.h"
 #include "Shooting/AttackTypes.h"
 #include "Shooting/ShotExplosion.h"
 #include "Shooting/ShotPattern.h"
@@ -17,12 +17,12 @@ struct FShotVolley
 	FAttackStats Stats;
 	FShotPattern Pattern;
 	TSubclassOf<AShotProjectile> ProjectileClass;
-	TInstancedStruct<FReceiverCurse> Curse;
+	TInstancedStruct<FCurseBehavior> Curse;
 	/** Of every projectile; its crit scales it too. */
 	FShotExplosion Explosion;
 	/** Of grenades, seconds. */
 	float FuseTime = 0.f;
-	/** Percent, like the character stats; every projectile rolls its own crit (receiver abilities R10). */
+	/** Percent, like the character stats; every projectile rolls its own crit. */
 	float CritChance = 0.f;
 	float CritDamage = 0.f;
 	/** The whole pattern is deviated by up to this. */

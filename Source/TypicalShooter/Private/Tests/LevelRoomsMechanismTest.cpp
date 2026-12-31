@@ -41,7 +41,7 @@ bool FLevelRoomsMechanismTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Name says what it needs"), IPlayerInteractive::Execute_GetInteractionName(Mechanism).ToString().Contains(TEXT("soul")));
 
 	ALevelMechanism* BatteryMechanism = Fixture.World->SpawnActorDeferred<ALevelMechanism>(TileTestContent::GetSlotPrefab(ELevelSlotKind::Mechanism), FTransform::Identity);
-	BatteryMechanism->Resource = EPowerSourceRefill::Battery;
+	BatteryMechanism->Resource = EPowerResourceKind::Battery;
 	BatteryMechanism->FinishSpawning(FTransform::Identity);
 	BatteryMechanism->InventoryComponent->AddItem(GameItems::MakeBattery(), FHhAxialCoord(0, 0));
 	TestTrue(TEXT("A charged battery feeds a battery mechanism"), BatteryMechanism->IsPowering());

@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "UI/InventoryItem/InventoryItem_View.h"
 #include "UI/ItemGrid/ItemGridDisplay.h"
-#include "UI/Slate/ItemUnderlay.h"
 #include "Widgets/SCompoundWidget.h"
 
 class FItemCellArt;
@@ -33,7 +32,6 @@ public:
 	virtual void SetName(const FText& InName) override {} // shown by the item info panel
 	virtual void SetDescription(const FText& InDescription) override;
 	virtual void SetCount(int32 InCount) override;
-	virtual void SetPowerInfo(const FItemPowerInfo& Info) override {}
 	virtual void SetRarity(const TOptional<FItemRarityDisplay>& InRarity) override;
 
 	void SetHexSize(float InHexSize);
@@ -50,16 +48,11 @@ public:
 	void SetCell(const TOptional<FItemCellDisplay>& InCell);
 	const TOptional<FItemCellDisplay>& GetCell() const { return Cell; }
 
-	/** Underlay with the item's outputs; unset = the item is not on the power grid. */
-	void SetUnderlay(const TOptional<FItemUnderlay>& InUnderlay);
-	const TOptional<FItemUnderlay>& GetUnderlay() const { return Underlay; }
-
 	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
 
 private:
 	TOptional<FLinearColor> FrameColor;
-	TOptional<FItemUnderlay> Underlay;
 	TOptional<FItemCellDisplay> Cell;
 	TSharedPtr<const FItemCellArt> Art;
 

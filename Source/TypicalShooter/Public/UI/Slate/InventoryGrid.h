@@ -8,7 +8,6 @@
 #include "UI/ItemGrid/ItemGridDisplay.h"
 #include "UI/ItemsContainer/ItemsContainerCaption.h"
 #include "UI/ItemsContainer/ItemsContainer_View.h"
-#include "UI/PowerGrid/PowerGridDisplay.h"
 #include "UI/Slate/InventoryItemDragDrop.h"
 #include "UI/Style/HudColors.h"
 #include "Widgets/SCompoundWidget.h"
@@ -76,7 +75,6 @@ public:
 	virtual void MoveInventoryItem(const FGuid& SlotGuid, const FHhAxialCoord& Location) override;
 	virtual void RemoveInventoryItem(const FGuid& SlotGuid) override;
 	virtual void ClearInventoryItems() override;
-	virtual void SetPowerGrid(const FPowerGridDisplay& Display) override;
 	virtual void SetItemGrid(const FItemGridDisplay& Display) override;
 	virtual void SetCaption(const FItemsContainerCaption& InCaption) override
 	{
@@ -87,7 +85,6 @@ public:
 		}
 	}
 
-	const FPowerGridDisplay& GetPowerGrid() const { return PowerGrid; }
 	const FItemGridDisplay& GetItemGrid() const { return ItemGrid; }
 	/** The item picked up or dragged, of any grid; null = none. */
 	void SetCarriedItem(const UInventoryItem* Item);
@@ -161,12 +158,10 @@ private:
 	void RebuildCells();
 	FSlateColor GetFillColor(FHhAxialCoord Location) const { return GetCellFill(Location); }
 	FHhAxialCoord GetCoordUnderCursor(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) const;
-	/** Power grid over the items: links, open faces, slot marks, power labels (R16). Returns the last layer used. */
-	int32 PaintPowerGrid(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	int32 PaintLocks(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	int32 PaintDestroyProgress(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	TOptional<FHhAxialCoord> GetSlotLocation(const FGuid& SlotGuid) const;
-	/** Pushes the ports of the items and the power grid cells' faces (LootGeneration R11) into the item views at their locations. */
+	/** Pushes the ports of the items into the item views at their locations. */
 	void ApplyCells();
 	/** The layers draw in the cells of the present size. */
 	void UpdateLayers();
@@ -212,8 +207,6 @@ private:
 	/** Cell the left mouse button went down on (click / drag source). */
 	TOptional<FHhAxialCoord> PressedCell;
 
-	/** Drawn over the items in OnPaint (power grid R16). */
-	FPowerGridDisplay PowerGrid;
 	FItemGridDisplay ItemGrid;
 	TWeakObjectPtr<const UInventoryItem> CarriedItem;
 	/** Cells where it works. */

@@ -1,4 +1,4 @@
-// A bonus to one character stat (receiver abilities R6, R8): item threshold steps and loot modifiers are lists of these.
+// A bonus to one character stat: item threshold steps and loot modifiers are lists of these.
 
 #pragma once
 

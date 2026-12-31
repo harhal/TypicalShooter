@@ -74,7 +74,7 @@ TArray<AActor*> FRadialDamageExplosion::Explode(const FShotExplosionContext& Con
 	return Killed;
 }
 
-TArray<AActor*> FShotExplosion::Explode(UWorld& World, const FVector& Center, const FReceiverCurse* Curse, const AActor* Source) const
+TArray<AActor*> FShotExplosion::Explode(UWorld& World, const FVector& Center, const FCurseBehavior* Curse, const AActor* Source) const
 {
 	return CanExplode() ? Behavior.Get().Explode({ World, Center, *this, Curse, Source }) : TArray<AActor*>();
 }

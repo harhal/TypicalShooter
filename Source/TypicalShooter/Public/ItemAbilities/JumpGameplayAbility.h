@@ -1,4 +1,4 @@
-// Jump as a GAS ability (power grid R6c; ItemUpgrades R24, R51): the character's own one, or the one of the item in the jump slot. The item
+// Jump as a GAS ability (ItemUpgrades R24, R51): the character's own one, or the one of the item in the jump slot. The item
 // says how many jumps there are till the landing and how fast they are; what it lacks stays the character's own.
 // Activates only when the character can jump: on the ground, and in the air while there are jumps left.
 // The item is told of the jumps and landings the server has made (R52).

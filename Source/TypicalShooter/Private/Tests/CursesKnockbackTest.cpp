@@ -1,25 +1,29 @@
-// Knockback curse (receiver abilities R20, R21, R23): a cursed weapon's projectile pushes its target away from the
-// shooter, a cursed grenade's explosion pushes everyone it hits away from the centre, a cursed shield's block pushes
-// pawns around its owner away. Ticking bare world with a floor, no PIE.
+// Knockback curse: a cursed shot pushes its target away from the shooter, a cursed explosion pushes everyone it hits away from
+// the centre, a hit stopped by a cursed shield pushes pawns around its owner away. Ticking bare world with a floor, no PIE.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-#include "Curses/ReceiverCurse.h"
+#include "Curses/CurseBehavior.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Grenade/GrenadeTypes.h"
-#include "Shield/ShieldComponent.h"
 #include "Shooting/ShootingTags.h"
+#include "Shooting/ShotExplosion.h"
+#include "Shooting/ShotProjectile.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
-#include "Tests/PowerGridTestFixture.h"
-#include "Tests/ReceiverTestParams.h"
+#include "Tests/EnemiesTestFixture.h"
+#include "Tests/TestShooting.h"
 
 namespace CursesKnockbackTest
 {
-	TInstancedStruct<FReceiverCurse> Knockback()
+	/** 900 cm/s away, 250 up; a stopped hit reaches 400 cm. */
+	TInstancedStruct<FCurseBehavior> Knockback()
 	{
-		return TInstancedStruct<FReceiverCurse>::Make<FKnockbackCurse>(ReceiverTestParams::Knockback());
+		FKnockbackCurse Curse;
+		Curse.Speed = 900.f;
+		Curse.Lift = 250.f;
+		Curse.ShieldRadius = 400.f;
+		return TInstancedStruct<FCurseBehavior>::Make<FKnockbackCurse>(Curse);
 	}
 
 	/** AI character standing at Location with a plain damage receiver. */
@@ -48,38 +52,24 @@ namespace CursesKnockbackTest
 	}
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCursesKnockbackTypesTest, "TypicalShooter.Curses.Knockback.AllTypes", ShootingTest::Flags)
-bool FCursesKnockbackTypesTest::RunTest(const FString& Parameters)
-{
-	const FKnockbackCurse Curse;
-	for (const EReceiverSlot Type : ReceiverSlots::GetAll())
-	{
-		TestTrue(TEXT("Knockback fits every receiver type (R21, R23)"), Curse.AllowsType(Type));
-		TestFalse(TEXT("... and describes itself for each"), Curse.GetDescription(Type).IsEmpty());
-	}
-	return true;
-}
-
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCursesKnockbackWeaponTest, "TypicalShooter.Curses.Knockback.Weapon", ShootingTest::Flags)
 bool FCursesKnockbackWeaponTest::RunTest(const FString& Parameters)
 {
 	using namespace CursesKnockbackTest;
 	const ShootingTest::FWorldFixture F(true);
-	PowerGridTest::FArmed A(F);
-	FInventoryItemManifest Cursed = PowerGridTest::Manifest(EPowerItemType::Receiver,
-		{ { EAttackAttribute::DamagePhysical, 1.f }, { EAttackAttribute::ProjectileSpeed, 20000.f } });
-	Cursed.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver.Curse = Knockback();
-	A.Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
-	A.Inventory->AddItem(Cursed, ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
-	const FVector Forward = A.Character->GetActorForwardVector();
-	ACharacter* Target = SpawnTarget(F, A.Character->GetActorLocation() + Forward * 600.f);
+	EnemiesTest::SpawnFloor(F);
+	ACharacter* Target = SpawnTarget(F, FVector(600.f, 0.f, 100.f));
 	F.Tick(0.5f);
 
-	const FGameplayAbilitySpec* Spec = A.FindSpec(EAttackInputID::PrimaryAttack);
-	TestTrue(TEXT("Fire"), Spec && A.Asc->TryActivateAbility(Spec->Handle));
+	FProjectileShotParams Params = TestShooting::ShotParams();
+	Params.Damage = Physical(1.f);
+	Params.Speed = 20000.f;
+	Params.Curse = Knockback();
+	const FVector Forward = FVector::ForwardVector;
+	AShotProjectile::SpawnShot(F.World, ATestShotProjectile::StaticClass(), FTransform(FVector(0.f, 0.f, 100.f)), Params);
 	F.Tick(0.1f);
 	const float Speed = SpeedAlong(F, Target, Forward);
-	TestTrue(FString::Printf(TEXT("The hit pushes the target away from the shooter (%.0f cm/s) (R21)"), Speed), Speed > 300.f);
+	TestTrue(FString::Printf(TEXT("The hit pushes the target along the shot (%.0f cm/s)"), Speed), Speed > 300.f);
 	return true;
 }
 
@@ -88,19 +78,19 @@ bool FCursesKnockbackGrenadeTest::RunTest(const FString& Parameters)
 {
 	using namespace CursesKnockbackTest;
 	const ShootingTest::FWorldFixture F(true);
-	PowerGridTest::FArmed Floor(F); // only for its floor
+	EnemiesTest::SpawnFloor(F);
 	ACharacter* Right = SpawnTarget(F, FVector(300.f, 500.f, 100.f));
 	ACharacter* Left = SpawnTarget(F, FVector(-300.f, 500.f, 100.f));
 	F.Tick(0.5f);
 
-	FGrenadeSnapshot Grenade;
-	Grenade.Damage = Physical(5.f);
-	Grenade.Radius = 600.f;
-	Grenade.Explosion = FGrenadeParams().Explosion;
-	Grenade.Curse = Knockback();
-	Grenade.GetExplosion().Explode(*F.World, FVector(0.f, 500.f, 100.f), Grenade.Curse.GetPtr<FReceiverCurse>());
+	FShotExplosion Explosion;
+	Explosion.Damage = Physical(5.f);
+	Explosion.Radius = 600.f;
+	Explosion.Behavior = TInstancedStruct<FExplosionBehavior>::Make<FRadialDamageExplosion>();
+	const TInstancedStruct<FCurseBehavior> Curse = Knockback();
+	Explosion.Explode(*F.World, FVector(0.f, 500.f, 100.f), Curse.GetPtr<FCurseBehavior>());
 
-	TestTrue(TEXT("The explosion pushes everyone it hits away from the centre (R21)"),
+	TestTrue(TEXT("The explosion pushes everyone it hits away from the centre"),
 		SpeedAlong(F, Right, FVector::ForwardVector) > 300.f && SpeedAlong(F, Left, -FVector::ForwardVector) > 300.f);
 	return true;
 }
@@ -110,25 +100,18 @@ bool FCursesKnockbackShieldTest::RunTest(const FString& Parameters)
 {
 	using namespace CursesKnockbackTest;
 	const ShootingTest::FWorldFixture F(true);
-	PowerGridTest::FArmed A(F);
-	UShieldComponent* Shield = NewObject<UShieldComponent>(A.Character);
-	Shield->RegisterComponent();
-	const FVector Owner = A.Character->GetActorLocation();
+	EnemiesTest::SpawnFloor(F);
+	ACharacter* Shielded = SpawnTarget(F, FVector(0.f, 0.f, 100.f));
+	const FVector Owner = Shielded->GetActorLocation();
 	ACharacter* Near = SpawnTarget(F, Owner + FVector(0.f, 250.f, 0.f));
 	ACharacter* Far = SpawnTarget(F, Owner + FVector(0.f, -1000.f, 0.f));
 	F.Tick(0.5f);
 
-	FShieldSnapshot Raised;
-	Raised.Capacity = 100.f;
-	Raised.Duration = 5.f;
-	Raised.Behavior = FShieldParams().Behavior;
-	Raised.Curse = Knockback();
-	Shield->Raise(Raised);
-	Shield->Absorb(Physical(10.f));
+	Knockback().Get().OnShieldBlock(*Shielded);
 
-	TestTrue(TEXT("A blocked hit pushes pawns around the owner away (R21)"), SpeedAlong(F, Near, FVector::RightVector) > 300.f);
+	TestTrue(TEXT("A blocked hit pushes pawns around the owner away"), SpeedAlong(F, Near, FVector::RightVector) > 300.f);
 	TestTrue(TEXT("... but not those beyond the radius"), FMath::Abs(SpeedAlong(F, Far, FVector::RightVector)) < 1.f);
-	TestTrue(TEXT("... and not the owner"), A.Character->GetCharacterMovement()->Velocity.Size2D() < 1.f);
+	TestTrue(TEXT("... and not the owner"), Shielded->GetCharacterMovement()->Velocity.Size2D() < 1.f);
 	return true;
 }
 

@@ -42,6 +42,18 @@ void FShotDamage::Scale(const float Factor)
 	}
 }
 
+float FShotDamage::TakeOff(const float Room)
+{
+	const float Total = GetTotal();
+	if (Total <= 0.f || Room <= 0.f)
+	{
+		return 0.f;
+	}
+	const float Taken = FMath::Min(Total, Room);
+	Scale(1.f - Taken / Total);
+	return Taken;
+}
+
 bool FShotDamage::NetSerialize(FArchive& Ar, UPackageMap* Map, bool& bOutSuccess)
 {
 	bOutSuccess = true;

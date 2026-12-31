@@ -1,10 +1,10 @@
-// The explosion of a projectile (ItemUpgrades R4, R11; receiver abilities R15): what it deals, how far, and its behaviour, an
+// The explosion of a projectile (ItemUpgrades R4, R11): what it deals, how far, and its behaviour, an
 // instanced struct like a shot pattern.
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Curses/ReceiverCurse.h"
+#include "Curses/CurseBehavior.h"
 #include "Shooting/ShotDamage.h"
 #include "StructUtils/InstancedStruct.h"
 #include "ShotExplosion.generated.h"
@@ -18,7 +18,7 @@ struct FShotExplosionContext
 	FVector Center = FVector::ZeroVector;
 	const FShotExplosion& Explosion;
 	/** Of the weapon; may be null. */
-	const FReceiverCurse* Curse = nullptr;
+	const FCurseBehavior* Curse = nullptr;
 	/** What explodes (ignored by traces); may be null. */
 	const AActor* Source = nullptr;
 };
@@ -71,5 +71,5 @@ struct TYPICALSHOOTER_API FShotExplosion
 	bool CanExplode() const { return Radius > 0.f && Behavior.IsValid(); }
 
 	/** Server only; nothing if it can not explode. Returns whom it has killed. */
-	TArray<AActor*> Explode(UWorld& World, const FVector& Center, const FReceiverCurse* Curse = nullptr, const AActor* Source = nullptr) const;
+	TArray<AActor*> Explode(UWorld& World, const FVector& Center, const FCurseBehavior* Curse = nullptr, const AActor* Source = nullptr) const;
 };

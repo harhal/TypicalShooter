@@ -1,9 +1,9 @@
 #include "UI/ItemGrid/ItemArrowsLayer.h"
 
+#include "UI/InventoryCellMetrics.h"
 #include "UI/ItemGrid/ItemCellArt.h"
 #include "UI/ItemGrid/ItemCellPainter.h"
 #include "UI/ItemGrid/ItemCellSettings.h"
-#include "UI/Slate/PowerGridOverlay.h"
 
 void SItemArrowsLayer::Construct(const FArguments& InArgs)
 {
@@ -36,7 +36,7 @@ int32 SItemArrowsLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 	const FItemCellPainter Dim{ *Art, AllottedGeometry, OutDrawElements, HexSize, Opacity * UItemCellSettings::Get().IdleOpacity };
 	for (const FItemPortArrow& Arrow : Arrows.Get())
 	{
-		const FVector2D Center = PowerGridOverlay::GetCellCenter(Arrow.Location, HexSize, AllottedGeometry.GetLocalSize());
+		const FVector2D Center = FInventoryCellMetrics(HexSize).GetCellCenter(Arrow.Location, AllottedGeometry.GetLocalSize());
 		(Arrow.bIdle ? Dim : Bright).PaintArrow(Center, Arrow.Face, Arrow.Takes, Arrow.Extension, LayerId);
 	}
 	return LayerId + 1;

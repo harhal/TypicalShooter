@@ -1,6 +1,5 @@
-// Attack controls of a player pawn, built in code (no assets yet): LMB / RT weapon, RMB / LT grenade, Q / LB shield,
-// Left Shift (held) / L3 (toggle) sprint, Left Alt / RB dodge, R / B (held) weapon cooling
-// and the reload of the old weapon receivers.
+// Attack controls of a player pawn: LMB / RT weapon, Q / LB (held) shield cooling, Left Shift (held) / L3 (toggle) sprint,
+// Left Alt / RB dodge, R / B (held) weapon cooling.
 // Presses go to the pawn's ASC as ability input ids (EAttackInputID); ignored while the inventory screen is open.
 
 #pragma once
@@ -34,9 +33,6 @@ public:
 	void HandleReleased(EAttackInputID Id);
 	/** On the machine of the player, right before the abilities get the press; not while the game input is blocked. */
 	FAttackPressedDelegate& GetPressedDelegate() { return PressedDelegate; }
-	/** R / B: reloads a partly spent magazine (power sources R10), on the server. */
-	void HandleReload();
-
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	int32 MappingPriority = 0;
 
@@ -47,7 +43,7 @@ private:
 	void HandleSprintToggle();
 	/** Every frame the primary attack is held: presses it again once it can be used again (Shooting). */
 	void HandlePrimaryHeld();
-	/** The primary attack is granted and would activate: loaded, its slot not cooling down. */
+	/** The primary attack is granted and would activate: its slot is not jammed. */
 	bool CanPressPrimary() const;
 	bool bPrimaryWasReady = false;
 	FAttackPressedDelegate PressedDelegate;
@@ -60,9 +56,6 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> PrimaryAction;
-
-	UPROPERTY(Transient)
-	TObjectPtr<UInputAction> GrenadeAction;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> ShieldAction;

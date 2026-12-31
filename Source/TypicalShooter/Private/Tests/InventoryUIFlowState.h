@@ -69,7 +69,7 @@ namespace InventoryUIFlowTest
 		TWeakObjectPtr<AItemsContainer> Container;
 		FVector SavedLocation = FVector::ZeroVector;
 		int32 NumContainerItems = 0;
-		/** Items of the character's starting loadout (power grid), already in the player inventory. */
+		/** Items of the character's starting loadout, already in the player inventory. */
 		int32 NumStartingItems = 0;
 
 		int32 NumItemsBeforeDestroy = 0;

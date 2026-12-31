@@ -1,4 +1,4 @@
-// Character stats (receiver abilities R6, R7): one GAS attribute per stat, all zero by default, bonuses stack; the
+// Character stats: one GAS attribute per stat, all zero by default, bonuses stack; the
 // formulas that turn a receiver's base value and a stat into the final value. Bare game world, no PIE.
 
 #include "Misc/AutomationTest.h"

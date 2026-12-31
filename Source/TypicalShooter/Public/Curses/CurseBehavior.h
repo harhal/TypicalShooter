@@ -1,13 +1,11 @@
-// Curses of receivers (receiver abilities R20-R23): an extra behavior of one receiver, fixed parameters (no stats).
-// A curse is an instanced struct on the receiver; each ability hands it to what it creates (projectile, grenade
-// snapshot, raised shield), which calls the curse's hook for its event. v1: knockback (and sticky, iteration 14).
+// Curses (ItemUpgrades R4): an extra behaviour of a base's shots, explosions and stopped hits with fixed parameters. An instanced
+// struct given by an item (FItemCurse); the abilities hand it to what they create, which calls the curse's hook for its event.
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "PowerGrid/ReceiverSlots.h"
 #include "StructUtils/InstancedStruct.h"
-#include "ReceiverCurse.generated.h"
+#include "CurseBehavior.generated.h"
 
 /** Someone hit by a cursed projectile or explosion. */
 struct FCurseHit
@@ -19,46 +17,36 @@ struct FCurseHit
 };
 
 USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FReceiverCurse
+struct TYPICALSHOOTER_API FCurseBehavior
 {
 	GENERATED_BODY()
 
-	virtual ~FReceiverCurse() = default;
-
-	/** Receiver types this curse can be on (R23). */
-	virtual bool AllowsType(EReceiverSlot Type) const { return true; }
+	virtual ~FCurseBehavior() = default;
 
 	/** A weapon projectile hit something (server). */
 	virtual void OnProjectileHit(const FCurseHit& Hit) const {}
-	/** A grenade explosion hit a damage receiver (server). */
+	/** An explosion hit a damage receiver (server). */
 	virtual void OnExplosionHit(const FCurseHit& Hit) const {}
-	/** The raised shield of Owner stopped a hit (server). */
+	/** The shield of Owner stopped a hit (server). */
 	virtual void OnShieldBlock(AActor& Owner) const {}
 
-	/** Projectiles / grenades stick to the first thing they hit and move with it (R22): their damage gets the tag for it. */
+	/** Projectiles / grenades stick to the first thing they hit and move with it: their damage gets the tag for it. */
 	virtual bool IsSticky() const { return false; }
-
-	/** Shown in the info panel (R20). */
-	virtual FText GetDisplayName() const { return FText::GetEmpty(); }
-	virtual FText GetDescription(EReceiverSlot Type) const { return FText::GetEmpty(); }
 };
 
-/** Sticky (R22): a weapon projectile sticks into its first hit (no piercing), a grenade sticks to the first thing it
+/** Sticky: a weapon projectile sticks into its first hit (no piercing), a grenade sticks to the first thing it
  *  touches - an enemy or a surface - stops bouncing and explodes there when its fuse ends, following what it stuck to. */
 USTRUCT(BlueprintType, meta = (DisplayName = "Sticky"))
-struct TYPICALSHOOTER_API FStickyCurse : public FReceiverCurse
+struct TYPICALSHOOTER_API FStickyCurse : public FCurseBehavior
 {
 	GENERATED_BODY()
 
-	virtual bool AllowsType(EReceiverSlot Type) const override { return Type != EReceiverSlot::Shield; }
 	virtual bool IsSticky() const override { return true; }
-	virtual FText GetDisplayName() const override;
-	virtual FText GetDescription(EReceiverSlot Type) const override;
 };
 
-/** Knockback (R21): pushes away whoever the weapon or grenade hits; a shield block pushes enemies around its owner. */
+/** Knockback: pushes away whoever the weapon or grenade hits; a shield block pushes enemies around its owner. */
 USTRUCT(BlueprintType, meta = (DisplayName = "Knockback"))
-struct TYPICALSHOOTER_API FKnockbackCurse : public FReceiverCurse
+struct TYPICALSHOOTER_API FKnockbackCurse : public FCurseBehavior
 {
 	GENERATED_BODY()
 
@@ -77,8 +65,6 @@ struct TYPICALSHOOTER_API FKnockbackCurse : public FReceiverCurse
 	virtual void OnProjectileHit(const FCurseHit& Hit) const override;
 	virtual void OnExplosionHit(const FCurseHit& Hit) const override;
 	virtual void OnShieldBlock(AActor& Owner) const override;
-	virtual FText GetDisplayName() const override;
-	virtual FText GetDescription(EReceiverSlot Type) const override;
 
 	/** Pushes Target along Direction (characters are launched; simulating bodies get an impulse). */
 	void Push(AActor& Target, const FVector& Direction) const;

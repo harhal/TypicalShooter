@@ -5,7 +5,6 @@
 #include "UI/ItemGrid/ItemCellArt.h"
 #include "UI/ItemGrid/ItemCellPainter.h"
 #include "UI/ItemGrid/ItemCellSettings.h"
-#include "UI/Slate/PowerGridOverlay.h"
 #include "UI/Style/HudStyle.h"
 
 void SItemPlacesLayer::Construct(const FArguments& InArgs)
@@ -54,7 +53,7 @@ int32 SItemPlacesLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 	const UItemCellSettings& Look = UItemCellSettings::Get();
 	const FItemCellPainter Painter{ *Art, AllottedGeometry, OutDrawElements, HexSize, InWidgetStyle.GetColorAndOpacityTint().A };
 	const FItemCellPainter Faint{ *Art, AllottedGeometry, OutDrawElements, HexSize, Painter.Opacity * Look.PlaceOpacity };
-	auto Center = [this, &AllottedGeometry](const FHhAxialCoord& Location) { return PowerGridOverlay::GetCellCenter(Location, HexSize, AllottedGeometry.GetLocalSize()); };
+	auto Center = [this, &AllottedGeometry](const FHhAxialCoord& Location) { return FInventoryCellMetrics(HexSize).GetCellCenter(Location, AllottedGeometry.GetLocalSize()); };
 
 	for (const FItemPlaceDisplay& Place : Display.Places)
 	{
@@ -78,7 +77,7 @@ int32 SItemPlacesLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 		{
 			const int32 Inside = Painter.PaintFrame(Center(Cell.Location), Cell.Rarity, LayerId + 1);
 			const FSlateBrush Icon = Item->GetItemIcon();
-			Painter.PaintIcon(Center(Cell.Location), Icon, FInventoryCellMetrics(HexSize).GetIconSize(false), FLinearColor::White, Inside);
+			Painter.PaintIcon(Center(Cell.Location), Icon, FInventoryCellMetrics(HexSize).GetIconSize(), FLinearColor::White, Inside);
 			Top = Painter.PaintPorts(Center(Cell.Location), Cell.Ports, Inside);
 		}
 	}

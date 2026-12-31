@@ -5,14 +5,12 @@
 #include "CoreMinimal.h"
 #include "UI/InventoryItem/InventoryItem_View.h"
 #include "UI/ItemInfo/ItemInfoDisplay.h"
-#include "UI/PowerGrid/PowerGridDisplay.h"
 #include "Widgets/SCompoundWidget.h"
 
 class SHorizontalBox;
 class SImage;
 class SItemInfoLines;
 class STextBlock;
-class SVerticalBox;
 
 /**
  * Item details panel, top to bottom: large icon, name, rarity and level, roles, description, numbers (ItemUpgrades R39). Empty (collapsed content) when no item is shown.
@@ -37,7 +35,6 @@ public:
 	virtual void SetName(const FText& InName) override;
 	virtual void SetDescription(const FText& InDescription) override;
 	virtual void SetCount(int32 InCount) override;
-	virtual void SetPowerInfo(const FItemPowerInfo& Info) override;
 	virtual void SetRarity(const TOptional<FItemRarityDisplay>& InRarity) override;
 
 	/** What the item is in the builds of its inventory. */
@@ -50,10 +47,6 @@ public:
 	/** Rarity line under the name; empty when the item has no rarity. */
 	FText GetDisplayedRarity() const;
 	FText GetDisplayedDescription() const;
-	const FItemPowerInfo& GetPowerInfo() const { return PowerInfo; }
-	/** Text lines of the power section: type, power, one per effect step (0 when hidden). */
-	int32 GetNumPowerLines() const { return NumPowerLines; }
-	bool IsPowerStepHighlighted(int32 StepIndex) const;
 
 private:
 	FSlateBrush IconBrush;
@@ -67,13 +60,8 @@ private:
 	TSharedPtr<STextBlock> DescriptionText;
 
 	void UpdateName();
-	void RebuildPowerLines();
 
 	FItemInfoDisplay BuildInfo;
 	TSharedPtr<SHorizontalBox> Roles;
 	TSharedPtr<SItemInfoLines> BuildLines;
-
-	FItemPowerInfo PowerInfo;
-	int32 NumPowerLines = 0;
-	TSharedPtr<SVerticalBox> PowerLines;
 };

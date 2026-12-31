@@ -144,7 +144,7 @@ public:
 	/** Asks the server to destroy Item; only items of the controlled pawn's own inventory. */
 	void RequestDestroyItem(UInventoryItem* Item);
 
-	/** Rotates the displayed item (UInventoryUISubsystem::GetDisplayedItem) a step clockwise (power grid R3). */
+	/** Rotates the displayed item (UInventoryUISubsystem::GetDisplayedItem) a step clockwise. */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void RotateFocusedItem();
 

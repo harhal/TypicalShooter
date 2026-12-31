@@ -14,22 +14,16 @@
   Можно ли положить предмет в клетку, спрашивать у `IsLocationInBounds` (есть и в `IItemsContainer_Model`), а не сравнивать с радиусом.
 - UI и клиент просят через `RequestTransferItem`: дальше RPC контроллера, сервер проверяет доступ.
 - Реакция на изменения — `GetLayoutChangedDelegate()`: одно событие на операцию. Несколько правок подряд обернуть в
-  `FScopedLayoutBatch`. Заряд и другое состояние предмета — `GetItemStateChangedDelegate()`.
+  `FScopedLayoutBatch`. Поворот и другое состояние предмета — `GetItemStateChangedDelegate()`.
 - [Inventory.md](../Features/Inventory.md)
 
 ## Предметы — `InventoryItemManifest.h`, `ItemFragment.h`, `Items/GameItemSettings.h`
 - Свойства предмета — фрагменты: `GetFragmentOfType<T>()`. Новое свойство = новый наследник `FItemFragment`.
 - Создавать фрагмент только как `TInstancedStruct<FItemFragment>::Make<FDerived>(Value)`: без типа он обрежется до базового.
+- `Items/PowerResourceFragment.h` — батарея и душа: `PowerResource::IsOfKind(предмет, вид)`, `Count(инвентарь, вид)`; заряда у них нет.
 - `Items/ItemTags.h` — что это за предмет: `Has(предмет или манифест, тег Item.Kind.*)`; у предмета их может быть несколько.
 - Предметы, которые выдаёт сама игра: `GameItems::MakeBattery`, `MakeSoul`, `MakeJunk`; мусор по весам — `PickJunk`, веса — `GetJunkOdds`.
 - [Items.md](../Features/Items.md)
-
-## Энергосеть — `PowerGrid/`
-- `PowerGridSolver::Solve(Nodes)` — чистая функция; узлы и результат связаны индексами.
-- `UPowerGridComponent`: `GetSolution()`, `GetUsableReceiver(Slot)` (есть питание **или** заряд),
-  `GetPowerGridChangedDelegate()`. Пересчитывается сама по событиям инвентаря.
-- Трата зарядов — `PowerSourceCharge::SpendForUse`, `SpendReceiverCharge`.
-- [ItemPowerGrid.md](../Features/ItemPowerGrid.md), [PowerSources.md](../Features/PowerSources.md)
 
 ## Базы и апгрейды — `ItemBuild/`
 - `ItemUpgradeTree::Build(Items, Root, MaxDepth)`, затем `ItemBuildSolver::Solve(Items, Nodes, Settings, Supply)` — чистые функции;

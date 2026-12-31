@@ -84,8 +84,8 @@ void UEnemyChannelAbility::Hack()
 		TargetGas->ApplyGameplayEffectToSelf(HackEffect->GetDefaultObject<UGameplayEffect>(), Enemy->GetEnemyLevel(), TargetGas->MakeEffectContext());
 		return;
 	}
-	const TOptional<EReceiverSlot> Slot = EnemyHack::DisableRandomSlot(*Hacked, HackDuration);
-	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: hacked %s, slot %d"), *Enemy->GetName(), *Hacked->GetName(), Slot.IsSet() ? int32(*Slot) : -1);
+	const TOptional<int32> Slot = EnemyHack::JamRandomSlot(*Hacked, HackedRoles);
+	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: hacked %s, slot %d"), *Enemy->GetName(), *Hacked->GetName(), Slot.Get(INDEX_NONE));
 }
 
 #if WITH_EDITOR
@@ -103,9 +103,9 @@ EDataValidationResult UEnemyChannelAbility::IsDataValid(FDataValidationContext& 
 	{
 		Context.AddError(INVTEXT("The first tick breaks the channel: Break Damage."));
 	}
-	if (!HackEffect && HackDuration <= 0.f)
+	if (!HackEffect && HackedRoles.IsEmpty())
 	{
-		Context.AddError(INVTEXT("The channel hacks nothing: Hack Effect or Hack Duration."));
+		Context.AddError(INVTEXT("The channel hacks nothing: Hack Effect or Hacked Roles."));
 	}
 	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
 }

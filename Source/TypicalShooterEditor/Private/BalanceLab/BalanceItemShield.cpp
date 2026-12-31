@@ -4,7 +4,7 @@
 #include "BalanceLab/BalanceSetup.h"
 #include "ItemBuild/InventorySlotLayout.h"
 #include "ItemBuild/ItemBuildTags.h"
-#include "Shield/ShieldTypes.h"
+#include "Shooting/ShotDamage.h"
 
 FBalanceItemShield::FBalanceItemShield(const FItemBuildValues& Values)
 	: Limit(Values.Get(ItemBuildTags::Item_Property_MaxHeat))
@@ -15,11 +15,9 @@ FBalanceItemShield::FBalanceItemShield(const FItemBuildValues& Values)
 void FBalanceItemShield::Absorb(const float Time, FShotDamage& InOutDamage)
 {
 	const float Room = Heat.IsJammed(Time) ? 0.f : FMath::Max(Limit - Heat.GetHeat(Time), 0.f);
-	float Left = Room;
-	FBlockShieldBehavior().Absorb(InOutDamage, Left);
-	if (Left < Room)
+	if (const float Stopped = InOutDamage.TakeOff(Room); Stopped > 0.f)
 	{
-		Heat.Add(Time, Left > 0.f ? Room - Left : Limit, Limit);
+		Heat.Add(Time, Stopped < Room ? Stopped : Limit, Limit);
 	}
 }
 
