@@ -15,7 +15,7 @@ class TYPICALSHOOTER_API UItemDefinition : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item", meta = (ShowOnlyInnerProperties))
 	FInventoryItemManifest Manifest;
 
 #if WITH_EDITOR

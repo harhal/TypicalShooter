@@ -13,6 +13,7 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 | Лаборатория баланса | Tools → Typical Shooter → Balance Lab или консоль `TypicalShooter.BalanceLab` | прогноз боя для сетапа, кривые, таблица убийств, CSV в `Saved/BalanceLab` | [BalanceLab.md](../Features/BalanceLab.md) |
 | Окно блюпринта тайла | двойной клик по блюпринту `ALevelTileActor` | клетка, габарит роли, проблемы, у ядер — роли клеток | [TileActor.md](../Features/TileActor.md) |
 | Редактор набора / темы | двойной клик по ассету | превью, список ошибок | [LevelTiles.md](../Features/LevelTiles.md), [CoreEditor.md](../Features/CoreEditor.md) |
+| Редактор предмета | двойной клик по ассету `UItemDefinition` | гекс с выходами (клик по грани), данные, ошибки | [ItemUpgrades.md](../Features/ItemUpgrades.md) |
 | Мастерская тайлов | карта `Lvl_TileWorkshop` | тайлы и темы рядом | [LevelTiles.md](../Features/LevelTiles.md) |
 
 ## Консольные команды
@@ -30,7 +31,7 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 ## Настройки проекта
 Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Balance Lab, Balance Lab Look, Character Stats, Combat HUD, Curses, Difficulty Level, Editor Look, Enemy Coordination, Enemy Level,
 Enemy Look, Enemy Weak Spots, Game Items, Game Loop,
-Game Input, HUD Style, Interaction, Inventory UI, Item Build, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Meta Progress, Power Grid, Shooting, Shop, State Indicators, Story.
+Game Input, HUD Style, Interaction, Inventory UI, Item Build, Item Editor, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Meta Progress, Power Grid, Shooting, Shop, State Indicators, Story.
 
 ## Командная строка
 Сборка (редактор закрыт):

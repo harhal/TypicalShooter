@@ -28,6 +28,11 @@ const FItemPropertyInfo* UItemBuildSettings::FindProperty(const FGameplayTag& Pr
 	return Properties.FindByPredicate([&Property](const FItemPropertyInfo& Info) { return Info.Property == Property; });
 }
 
+const FItemRoleInfo* UItemBuildSettings::FindRole(const FGameplayTag& Role) const
+{
+	return Roles.FindByPredicate([&Role](const FItemRoleInfo& Info) { return Info.Role == Role; });
+}
+
 float UItemBuildSettings::ClampValue(const FGameplayTag& Property, const float Value) const
 {
 	const FItemPropertyInfo* Info = FindProperty(Property);

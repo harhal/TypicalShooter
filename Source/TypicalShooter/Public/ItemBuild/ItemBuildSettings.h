@@ -43,6 +43,22 @@ struct TYPICALSHOOTER_API FItemPropertyInfo
 	float Round(float Value) const;
 };
 
+/** How a role of the items is shown: its ports and places for upgrades. */
+USTRUCT()
+struct TYPICALSHOOTER_API FItemRoleInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(Config, EditAnywhere, Category = "Role", meta = (Categories = "Item.Role"))
+	FGameplayTag Role;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Role")
+	FText Name;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Role")
+	FLinearColor Color = FLinearColor::White;
+};
+
 /** The overheat (ItemUpgrades R20a): a jammed slot cools down, and a press of its cooling button in the window drops the heat. */
 USTRUCT()
 struct TYPICALSHOOTER_API FSlotOverheat
@@ -73,6 +89,9 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Properties", meta = (TitleProperty = "Property"))
 	TArray<FItemPropertyInfo> Properties;
 
+	UPROPERTY(Config, EditAnywhere, Category = "Roles", meta = (TitleProperty = "Role"))
+	TArray<FItemRoleInfo> Roles;
+
 	/** Longest chain of upgrades counted from the item in a slot (R7). */
 	UPROPERTY(Config, EditAnywhere, Category = "Upgrades", meta = (ClampMin = 1))
 	int32 MaxUpgradeDepth = 1;
@@ -86,6 +105,7 @@ public:
 
 	/** Null for a tag nobody described. */
 	const FItemPropertyInfo* FindProperty(const FGameplayTag& Property) const;
+	const FItemRoleInfo* FindRole(const FGameplayTag& Role) const;
 	/** Value within the property's limits; as is for a tag nobody described. */
 	float ClampValue(const FGameplayTag& Property, float Value) const;
 };

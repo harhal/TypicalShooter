@@ -8,9 +8,6 @@
 #include "BlueprintEditor.h"
 #include "BlueprintEditorTabs.h"
 #include "Editor.h"
-#include "Framework/Application/SlateApplication.h"
-#include "HAL/FileManager.h"
-#include "ImageUtils.h"
 #include "LevelGen/Tiles/LevelStylePreview.h"
 #include "LevelGen/Tiles/LevelTileRole.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
@@ -19,13 +16,10 @@
 #include "LevelTileEditor/LevelTileEditorSettings.h"
 #include "LevelTileEditor/LevelTileSetAssetEditor.h"
 #include "LevelTileEditor/LevelThemeAssetEditor.h"
-#include "Misc/FileHelper.h"
-#include "Misc/Paths.h"
 #include "Subsystems/AssetEditorSubsystem.h"
 #include "Tests/CoreTestContent.h"
+#include "Tests/EditorWindowShot.h"
 #include "Tests/TileTestContent.h"
-#include "Widgets/Docking/SDockTab.h"
-#include "Widgets/SWindow.h"
 
 namespace LevelTileEditorScreenshotsTest
 {
@@ -36,32 +30,6 @@ namespace LevelTileEditorScreenshotsTest
 		Editors->OpenEditorForAsset(Asset);
 		IAssetEditorInstance* Instance = Asset ? Editors->FindEditorForAsset(Asset, false) : nullptr;
 		return Instance && Instance->GetEditorName() == Name ? static_cast<TEditor*>(Instance) : nullptr;
-	}
-
-	void SaveShot(FAssetEditorToolkit& Editor, const TCHAR* Name, FAutomationTestBase& Test)
-	{
-		const TSharedPtr<SDockTab> Owner = Editor.GetTabManager()->GetOwnerTab();
-		const TSharedPtr<SWindow> Window = Owner ? Owner->GetParentWindow() : nullptr;
-		TArray<FColor> Colors;
-		FIntVector Size = FIntVector::ZeroValue;
-		if (!Window || !FSlateApplication::Get().TakeScreenshot(Window.ToSharedRef(), Colors, Size))
-		{
-			Test.AddWarning(FString::Printf(TEXT("No shot of %s"), Name));
-			return;
-		}
-		for (FColor& Color : Colors)
-		{
-			Color.A = 255;
-		}
-		TArray64<uint8> Png;
-		FImageUtils::PNGCompressImageArray(Size.X, Size.Y, Colors, Png);
-		const FString Dir = FPaths::ScreenShotDir();
-		IFileManager::Get().MakeDirectory(*Dir, true);
-		const FString File = Dir / FString::Printf(TEXT("LevelTileEditor_%s.png"), Name);
-		if (FFileHelper::SaveArrayToFile(Png, *File))
-		{
-			Test.AddInfo(FString::Printf(TEXT("Saved %s"), *File));
-		}
 	}
 }
 
@@ -120,7 +88,7 @@ bool FLevelTileEditorScreenshotsTest::RunTest(const FString& Parameters)
 		FAssetEditorToolkit* Editor = Shot.Key;
 		const TCHAR* Name = Shot.Value;
 		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([Editor] { Editor->BringToolkitToFront(); }, 0.f));
-		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, Editor, Name] { SaveShot(*Editor, Name, *this); }, 1.5f));
+		ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, Editor, Name] { EditorWindowShot::Save(*Editor, *(FString(TEXT("LevelTileEditor_")) + Name), *this); }, 1.5f));
 	}
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand(CloseAll, 0.f));
 	return true;

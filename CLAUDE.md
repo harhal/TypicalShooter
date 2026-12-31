@@ -61,7 +61,7 @@ Regenerate IDE project files (`.sln` / `.slnx` are gitignored):
   - `UI/` — inventory UI in MVP style (`*_Model`, `*_Presenter`, `*_View`), plus Slate widgets
     (`UI/Slate/InventoryGrid*`) wrapped by UMG (`UI/Widget/InventoryGridWidget`).
 - `Source/TypicalShooterEditor/` — editor-only module (depends on the game module, never the other way): asset editor
-  windows of level tiles / sets / styles (`LevelTileEditor/`), its tests in `Private/Tests/`.
+  windows of level tiles / sets / styles (`LevelTileEditor/`) and of items (`ItemEditor/`), its tests in `Private/Tests/`.
 - `Plugins/HarhalHexagonalGrid/` — **git submodule** (separate repository): user's own hex-grid
   library: axial coords (`HhAxialCoord`), grid math (`HhGridFunctions`), Slate panel (`HhGridPanel`)
   + UMG wrapper (`HhGridPanelWidget`), `HhGridPlane`. See "Git" for the submodule workflow.

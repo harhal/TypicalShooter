@@ -1,5 +1,6 @@
 #include "SLevelCoreCell.h"
 
+#include "EditorLook/EditorHex.h"
 #include "EditorLook/EditorLookSettings.h"
 #include "Hex/HexFaces.h"
 #include "LevelTileEditor/LevelCoreCellColors.h"
@@ -8,23 +9,6 @@
 #include "Styling/AppStyle.h"
 #include "UI/Slate/SlatePolygon.h"
 #include "UI/Style/HudStyle.h"
-
-namespace SLevelCoreCellPrivate
-{
-	/** Corners of a pointy-top hexagon filling Size (as SHhGridPanel arranges its cells), shrunk by Inset. */
-	TArray<FVector2D> GetCorners(const FVector2D& Size, const float Inset)
-	{
-		const FVector2D Centre = Size * 0.5;
-		const double Radius = Size.Y * 0.5 - Inset;
-		TArray<FVector2D> Corners;
-		for (int32 Corner = 0; Corner < HexFaces::Num; ++Corner)
-		{
-			const double Angle = FMath::DegreesToRadians(HexFaces::StepDegrees * Corner - 180.0 / 2.0);
-			Corners.Add(Centre + FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Radius);
-		}
-		return Corners;
-	}
-}
 
 void SLevelCoreCell::Construct(const FArguments& InArgs)
 {
@@ -45,7 +29,7 @@ int32 SLevelCoreCell::OnPaint(const FPaintArgs& Args, const FGeometry& Geometry,
 	int32 LayerId, const FWidgetStyle& WidgetStyle, bool bParentEnabled) const
 {
 	const ULevelTileEditorSettings& Look = ULevelTileEditorSettings::Get();
-	const TArray<FVector2D> Corners = SLevelCoreCellPrivate::GetCorners(Geometry.GetLocalSize(), Look.CellInset);
+	const TArray<FVector2D> Corners = EditorHex::GetCorners(Geometry.GetLocalSize(), Look.CellInset);
 	const TOptional<ELevelTileCellRole> Current = Role.Get();
 	if (Current.IsSet())
 	{

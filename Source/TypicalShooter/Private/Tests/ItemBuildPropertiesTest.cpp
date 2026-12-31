@@ -64,4 +64,21 @@ bool FItemBuildPropertiesDescribedTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemBuildRolesDescribedTest, "TypicalShooter.ItemBuild.Properties.EveryRoleIsDescribed", ItemBuildPropertiesTest::Flags)
+bool FItemBuildRolesDescribedTest::RunTest(const FString& Parameters)
+{
+	TSet<FLinearColor> Colors;
+	for (const FGameplayTag& Role : UGameplayTagsManager::Get().RequestGameplayTagChildren(ItemBuildTags::Item_Role))
+	{
+		const FItemRoleInfo* Info = GetDefault<UItemBuildSettings>()->FindRole(Role);
+		if (TestNotNull(Role.ToString() + TEXT(" is described in the project settings"), Info))
+		{
+			TestFalse(Role.ToString() + TEXT(" has a name"), Info->Name.IsEmpty());
+			TestFalse(Role.ToString() + TEXT(" has a colour of its own"), Colors.Contains(Info->Color));
+			Colors.Add(Info->Color);
+		}
+	}
+	return true;
+}
+
 #endif
