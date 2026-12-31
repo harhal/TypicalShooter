@@ -1,4 +1,4 @@
-// Attack by attributes (enemies): fires bursts of projectile shots using the slot's attack attributes (WeaponStats). Runs on the
+// Attack by attributes (enemies): fires bursts of projectile shots using the slot's attack attributes. Runs on the
 // server; stays active through the burst interval and repeats bursts while input is held.
 
 #pragma once

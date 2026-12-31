@@ -1,5 +1,6 @@
 #include "UI/Slate/CharacterStatsPanel.h"
 
+#include "UI/InventoryUISettings.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
@@ -16,23 +17,19 @@ void SCharacterStatsPanel::Construct(const FArguments& InArgs)
 
 void SCharacterStatsPanel::SetCharacterSheet(const FCharacterSheet& Sheet)
 {
-	Groups = CharacterSheetRows::Build(Sheet);
+	Rows = CharacterSheetRows::Build(Sheet);
 	Box->ClearChildren();
-	for (const FCharacterSheetGroup& Group : Groups)
+	Box->AddSlot()
+	.AutoHeight()
+	[
+		SNew(STextBlock)
+		.Text(UInventoryUISettings::Get().StatsTitle)
+		.Font(HudStyle::Font(EHudFont::Body))
+		.ColorAndOpacity(HudStyle::Color(EHudColor::Interactive))
+	];
+	for (const FCharacterSheetRow& Row : Rows)
 	{
-		Box->AddSlot()
-		.AutoHeight()
-		.Padding(FMargin(0.f, Box->NumSlots() ? HudStyle::Space(EHudSpace::Group) : 0.f, 0.f, 0.f))
-		[
-			SNew(STextBlock)
-			.Text(Group.Title)
-			.Font(HudStyle::Font(EHudFont::Body))
-			.ColorAndOpacity(HudStyle::Color(EHudColor::Interactive))
-		];
-		for (const FCharacterSheetRow& Row : Group.Rows)
-		{
-			AddRow(Row);
-		}
+		AddRow(Row);
 	}
 }
 

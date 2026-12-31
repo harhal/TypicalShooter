@@ -58,7 +58,7 @@ namespace ItemBuildFixture
 			return 1000.f - Asc->GetNumericAttribute(UHealthAttributeSet::GetHealthAttribute());
 		}
 
-		float Armor() const { return Asc->GetNumericAttribute(UCharacterStatsAttributeSet::GetAttribute(ECharacterStat::Armor)); }
+		float Armor() const { return Asc->GetNumericAttribute(UCharacterStatsAttributeSet::GetArmorAttribute()); }
 		void Wait(const float Seconds) const { World->TimeSeconds += Seconds; }
 	};
 }

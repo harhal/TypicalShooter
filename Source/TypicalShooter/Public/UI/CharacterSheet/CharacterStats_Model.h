@@ -4,7 +4,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Stats/CharacterStatsAttributeSet.h"
 #include "UI/CombatHud/Health_Model.h"
 #include "UObject/Interface.h"
 #include "CharacterStats_Model.generated.h"
@@ -13,11 +12,8 @@
 struct FCharacterSheet
 {
 	FHudHealth Health;
-	/** By ECharacterStat. */
-	TStaticArray<float, static_cast<int32>(ECharacterStat::Count)> Stats{InPlace, 0.f};
-
-	float& operator[](const ECharacterStat Stat) { return Stats[static_cast<int32>(Stat)]; }
-	float operator[](const ECharacterStat Stat) const { return Stats[static_cast<int32>(Stat)]; }
+	/** Points. */
+	float Armor = 0.f;
 };
 
 DECLARE_MULTICAST_DELEGATE(FCharacterSheetChangedDelegate);
@@ -33,6 +29,6 @@ class ICharacterStats_Model
 	GENERATED_BODY()
 public:
 	virtual FCharacterSheet GetCharacterSheet() const = 0;
-	/** Fires when the health or any stat changes (server and clients). */
+	/** Fires when the health or the armor changes (server and clients). */
 	virtual FCharacterSheetChangedDelegate& GetCharacterSheetChangedDelegate() = 0;
 };

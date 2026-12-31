@@ -13,7 +13,7 @@
 #include "Enemies/EnemyLevelSettings.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/ShootingTags.h"
-#include "Shooting/WeaponStats.h"
+#include "Shooting/AttackAttributeSet.h"
 #include "Tests/BalanceLabPresetItems.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/TestEnemies.h"
@@ -57,7 +57,7 @@ bool FBalanceLabSurvivalEnemyAttackTest::RunTest(const FString& Parameters)
 		AEnemyCharacter* Enemy = F.World->SpawnActorDeferred<AEnemyCharacter>(ATestEnemy::StaticClass(), Transform);
 		Enemy->SetEnemyLevel(Level);
 		Enemy->FinishSpawning(Transform);
-		const FAttackStats Expected = WeaponStats::Read(*Enemy->GetAbilitySystemComponent(), EAttackSlot::Primary);
+		const FAttackStats Expected = UAttackAttributeSet::ReadStats(*Enemy->GetAbilitySystemComponent(), EAttackSlot::Primary);
 		const FBalanceEnemy Predicted = BalanceEnemies::Resolve(ATestEnemy::StaticClass(), Level);
 		const FString Name = FString::Printf(TEXT("Level %d: "), Level);
 		TestTrue(*(Name + TEXT("the enemy deals damage")), Expected.Damage.GetTotal() > 0.f);

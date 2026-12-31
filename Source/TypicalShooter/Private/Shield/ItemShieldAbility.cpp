@@ -76,7 +76,7 @@ void UItemShieldAbility::TellBlock(const FShotDamage& Damage, const float Stoppe
 void UItemShieldAbility::SetArmor(const float Armor) const
 {
 	UAbilitySystemComponent* Asc = GetAbilitySystemComponentFromActorInfo();
-	const FGameplayAttribute Attribute = UCharacterStatsAttributeSet::GetAttribute(ECharacterStat::Armor);
+	const FGameplayAttribute Attribute = UCharacterStatsAttributeSet::GetArmorAttribute();
 	if (Asc && Asc->IsOwnerActorAuthoritative() && Asc->HasAttributeSetForAttribute(Attribute))
 	{
 		Asc->SetNumericAttributeBase(Attribute, Armor);

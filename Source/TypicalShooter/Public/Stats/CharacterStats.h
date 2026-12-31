@@ -1,39 +1,16 @@
-// Formulas that combine a receiver's base value with a character stat, and reading a
-// stat from an ability system component. Their numbers: Project Settings -> Game -> Character Stats (UCharacterStatSettings).
+// Formulas of crits and armor, and the armor of an ability system component. Their numbers: Project Settings -> Game ->
+// Character Stats (UCharacterStatSettings).
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Stats/CharacterStatsAttributeSet.h"
 
 class UAbilitySystemComponent;
 
-/** Values of every character stat, detached from an ability system component: what the formulas need. All 0 by default. */
-struct TYPICALSHOOTER_API FCharacterStatValues
-{
-	FCharacterStatValues() { Values.Init(0.f, static_cast<int32>(ECharacterStat::Count)); }
-
-	float Get(const ECharacterStat Stat) const { return Values[static_cast<int32>(Stat)]; }
-	void Add(const ECharacterStat Stat, const float Value) { Values[static_cast<int32>(Stat)] += Value; }
-
-private:
-	TArray<float> Values;
-};
-
 namespace CharacterStats
 {
-	/** Current values of all stats of Asc. */
-	TYPICALSHOOTER_API FCharacterStatValues Read(const UAbilitySystemComponent& Asc);
-
-	/** Current value of Stat; 0 if Asc has no stats set (enemies have no bonuses, R24). */
-	TYPICALSHOOTER_API float Get(const UAbilitySystemComponent& Asc, ECharacterStat Stat);
-
-	/** Base x (1 + BonusPercent / 100), never negative ("x" stats: damage, radius, shield strength / duration). */
-	TYPICALSHOOTER_API float Scale(float Base, float BonusPercent);
-	/** Base / (1 + BonusPercent / 100) ("divide" stats: fire rate on intervals, accuracy on recoil). */
-	TYPICALSHOOTER_API float Divide(float Base, float BonusPercent);
-	/** Base x (1 - BonusPercent / 100), never below MinCooldownShare of the base. */
-	TYPICALSHOOTER_API float Cooldown(float Base, float BonusPercent);
+	/** Current armor of Asc; 0 if it has no stats set (enemies). */
+	TYPICALSHOOTER_API float GetArmor(const UAbilitySystemComponent& Asc);
 
 	/** Crit probability 0..1 from percentage points. */
 	TYPICALSHOOTER_API float CritChance(float ChancePercent);

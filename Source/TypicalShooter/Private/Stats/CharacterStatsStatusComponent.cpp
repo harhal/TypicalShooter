@@ -4,6 +4,7 @@
 #include "AbilitySystemGlobals.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "Stats/CharacterStats.h"
+#include "Stats/CharacterStatsAttributeSet.h"
 
 void UCharacterStatsStatusComponent::BeginPlay()
 {
@@ -13,12 +14,8 @@ void UCharacterStatsStatusComponent::BeginPlay()
 	{
 		return;
 	}
-	TArray<FGameplayAttribute> Attributes = {UHealthAttributeSet::GetHealthAttribute(), UHealthAttributeSet::GetMaxHealthAttribute()};
-	for (int32 Index = 0; Index < static_cast<int32>(ECharacterStat::Count); ++Index)
-	{
-		Attributes.Add(UCharacterStatsAttributeSet::GetAttribute(static_cast<ECharacterStat>(Index)));
-	}
-	for (const FGameplayAttribute& Attribute : Attributes)
+	for (const FGameplayAttribute& Attribute : {UHealthAttributeSet::GetHealthAttribute(), UHealthAttributeSet::GetMaxHealthAttribute(),
+		UCharacterStatsAttributeSet::GetArmorAttribute()})
 	{
 		Asc->GetGameplayAttributeValueChangeDelegate(Attribute).AddUObject(this, &UCharacterStatsStatusComponent::HandleAttributeChanged);
 	}
@@ -38,10 +35,7 @@ FCharacterSheet UCharacterStatsStatusComponent::GetCharacterSheet() const
 	{
 		Sheet.Health = {Asc->GetNumericAttribute(UHealthAttributeSet::GetHealthAttribute()),
 			Asc->GetNumericAttribute(UHealthAttributeSet::GetMaxHealthAttribute())};
-		for (int32 Index = 0; Index < Sheet.Stats.Num(); ++Index)
-		{
-			Sheet.Stats[Index] = CharacterStats::Get(*Asc, static_cast<ECharacterStat>(Index));
-		}
+		Sheet.Armor = CharacterStats::GetArmor(*Asc);
 	}
 	return Sheet;
 }

@@ -23,7 +23,7 @@
 - R-S3. **Читаемость клетки**: имени предмета в клетке нет (оно в описании), иконка крупнее; грани, мощность, заряд,
   метки слотов и рамка редкости остаются и масштабируются с клеткой.
 - R-S4. **Превью персонажа** с оружием в руках, видно только при открытом инвентаре; вне его ничего не стоит.
-- R-S5. **Статы**: здоровье, броня и бонусы `ECharacterStat` группами (оружие, граната, щит, общее); обновляются по
+- R-S5. **Статы**: здоровье и броня (остальное показывает панель предмета, [ItemUpgrades](ItemUpgrades.md) R30); обновляются по
   событиям атрибутов, нулевые приглушены. Боевой HUD скрыт, пока открыт инвентарь.
 - R-S6. **Один предмет действия**: описание показывает взятый предмет, а если его нет — тот, на который указали
   последним (мышь или курсор). Все действия применяются к нему же.
@@ -196,7 +196,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   Без открытого контейнера панель предмета занимает всю левую сторону (`FInventoryScreenLayout::Make(…, bContainer)`).
 - Статы персонажа (`UI/CharacterSheet/`): модель `ICharacterStats_Model` (`UCharacterStatsStatusComponent` на персонаже,
   слушает атрибуты здоровья и `UCharacterStatsAttributeSet`) → `UCharacterStats_Presenter` → `SCharacterStatsPanel`;
-  строки по группам General / Weapon / Grenade / Shield собирает `CharacterSheetRows`, нулевые приглушены.
+  строки здоровья и брони собирает `CharacterSheetRows`, нулевые приглушены.
 - Превью персонажа: `UCharacterPreviewComponent` (`Open` / `Close`) — захват сцены, который видит только персонажа с
   оружием, свой свет (канал 2), картинка низкого разрешения; существует только при открытом экране.
 - Редкость ([LootGeneration.md](LootGeneration.md), R10): `IInventoryItem_Model::GetItemRarity` (у `UInventoryItem` —
@@ -246,7 +246,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   крайней сеткой и вверх / вниз — не уходит),
   A: выбор / перенос / обмен / между инвентарями, B, подсветка курсора
   ([InventoryCursorTest.cpp](../../Source/TypicalShooter/Private/Tests/InventoryCursorTest.cpp)).
-- `TypicalShooter.Inventory.UI.CharacterStats` — группы и формат строк, приглушённые нули, обновление по событию атрибута.
+- `TypicalShooter.Inventory.UI.CharacterStats` — формат строк, приглушённые нули, обновление по событию атрибута.
 - `TypicalShooter.Inventory.UI.CharacterPreview` — превью снимает только владельца, `Close` убирает всё за собой.
 - `TypicalShooter.Inventory.UI.ScreenLayout` — панели не заходят на клетки и друг на друга при разных экранах.
 - `TypicalShooter.Inventory.UI.ScreenParts` / `KeysAfterButtonClick` / `DestroyFill` — части экрана, кнопка без фокуса, уровень

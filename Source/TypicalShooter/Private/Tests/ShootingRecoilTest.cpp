@@ -1,6 +1,6 @@
 // Weapon recoil: every shot kicks the aim (pitch up + random yaw, on the owning client) and
 // grows the spread (random deviation of the shot direction, on the server) up to a maximum; the spread recovers over
-// time; Accuracy weakens the kick and the spread growth.
+// time.
 
 #include "Misc/AutomationTest.h"
 
@@ -10,8 +10,6 @@
 #include "Shooting/ShotVolley.h"
 #include "Shooting/WeaponKickComponent.h"
 #include "Shooting/WeaponSpread.h"
-#include "Shooting/WeaponStats.h"
-#include "Stats/CharacterStatsAttributeSet.h"
 #include "Tests/ShootingAbilityFixture.h"
 #include "TypicalShooterCharacter.h"
 
@@ -37,30 +35,6 @@ bool FShootingRecoilSpreadTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("... down to zero"), Spread.Get(10.0, 3.f), 0.f);
 	Spread.AddShot(1.0, 3.f, 2.f, 5.f);
 	TestEqual(TEXT("A later shot grows the recovered spread"), Spread.Get(1.0, 3.f), 4.f);
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShootingRecoilAccuracyTest, "TypicalShooter.Shooting.Recoil.Accuracy", ShootingTest::Flags)
-bool FShootingRecoilAccuracyTest::RunTest(const FString& Parameters)
-{
-	const ShootingTest::FWorldFixture F;
-	UAbilitySystemComponent* Asc = F.SpawnWithComponent<UAbilitySystemComponent>();
-	Asc->InitAbilityActorInfo(Asc->GetOwner(), Asc->GetOwner());
-	Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Asc->GetOwner()));
-	Asc->SetNumericAttributeBase(UCharacterStatsAttributeSet::GetAttribute(ECharacterStat::Accuracy), 100.f);
-
-	FAttackStats Stats;
-	Stats.RecoilPitch = 2.f;
-	Stats.RecoilYaw = 1.f;
-	Stats.SpreadPerShot = 3.f;
-	Stats.SpreadMax = 6.f;
-	Stats.SpreadRecovery = 4.f;
-	WeaponStats::Apply(Stats, *Asc);
-	TestEqual(TEXT("Accuracy divides the pitch kick"), Stats.RecoilPitch, 1.f);
-	TestEqual(TEXT("... the yaw kick"), Stats.RecoilYaw, 0.5f);
-	TestEqual(TEXT("... and the spread growth"), Stats.SpreadPerShot, 1.5f);
-	TestEqual(TEXT("The maximum stays"), Stats.SpreadMax, 6.f);
-	TestEqual(TEXT("The recovery stays"), Stats.SpreadRecovery, 4.f);
 	return true;
 }
 

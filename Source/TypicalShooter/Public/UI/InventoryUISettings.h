@@ -5,37 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
 #include "Input/GameInputDefinitions.h"
-#include "Stats/CharacterStatsAttributeSet.h"
 #include "InventoryUISettings.generated.h"
-
-/** A line of the character stats panel. */
-USTRUCT()
-struct FCharacterSheetStatSetup
-{
-	GENERATED_BODY()
-
-	UPROPERTY(Config, EditAnywhere, Category = "Stats")
-	ECharacterStat Stat = ECharacterStat::WeaponDamage;
-
-	UPROPERTY(Config, EditAnywhere, Category = "Stats")
-	FText Name;
-};
-
-USTRUCT()
-struct FCharacterSheetGroupSetup
-{
-	GENERATED_BODY()
-
-	UPROPERTY(Config, EditAnywhere, Category = "Stats")
-	FText Title;
-
-	/** Starts with the health row. */
-	UPROPERTY(Config, EditAnywhere, Category = "Stats")
-	bool bShowHealth = false;
-
-	UPROPERTY(Config, EditAnywhere, Category = "Stats")
-	TArray<FCharacterSheetStatSetup> Stats;
-};
 
 /** A light of the character's picture. */
 USTRUCT()
@@ -149,11 +119,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Texts")
 	FText StackNameFormat;
 
-	/** Groups of the stats panel, top to bottom. */
+	/** Heading of the stats panel. */
 	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
-	TArray<FCharacterSheetGroupSetup> StatGroups;
+	FText StatsTitle;
 
-	/** The health row, first of its group. */
 	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
 	FText HealthName;
 
@@ -161,13 +130,12 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
 	FText HealthRowFormat;
 
+	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
+	FText ArmorName;
+
 	/** {0} = armor points, {1} = percent of damage they take off. */
 	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
 	FText ArmorRowFormat;
-
-	/** {0} = bonus with its sign. */
-	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
-	FText PercentFormat;
 
 	/** Height the picture has to hold: a person with a margin. */
 	UPROPERTY(Config, EditAnywhere, Category = "Character Preview", meta = (ClampMin = 0, Units = "cm"))

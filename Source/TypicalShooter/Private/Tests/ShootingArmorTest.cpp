@@ -52,7 +52,7 @@ namespace ShootingArmorTest
 
 		void SetArmor(const float Armor) const
 		{
-			Asc->SetNumericAttributeBase(UCharacterStatsAttributeSet::GetAttribute(ECharacterStat::Armor), Armor);
+			Asc->SetNumericAttributeBase(UCharacterStatsAttributeSet::GetArmorAttribute(), Armor);
 		}
 	};
 }

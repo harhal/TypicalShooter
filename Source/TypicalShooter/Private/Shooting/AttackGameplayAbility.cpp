@@ -3,11 +3,10 @@
 #include "AbilitySystemComponent.h"
 #include "Movement/MovementTags.h"
 #include "Engine/World.h"
+#include "Shooting/AttackAttributeSet.h"
 #include "Shooting/ShotProjectile.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotVolley.h"
-#include "Shooting/WeaponStats.h"
-#include "Stats/CharacterStats.h"
 #include "Misc/DataValidation.h"
 #include "TimerManager.h"
 
@@ -45,13 +44,13 @@ void UAttackGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle,
 
 void UAttackGameplayAbility::StartBurst()
 {
-	Burst.StartBurst(WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot).ShotsPerBurst);
+	Burst.StartBurst(UAttackAttributeSet::ReadStats(*GetAbilitySystemComponentFromActorInfo(), Slot).ShotsPerBurst);
 	FireNextShot();
 }
 
 void UAttackGameplayAbility::FireNextShot()
 {
-	const FAttackStats Stats = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot);
+	const FAttackStats Stats = UAttackAttributeSet::ReadStats(*GetAbilitySystemComponentFromActorInfo(), Slot);
 	const UWorld& World = *GetWorld();
 	const TOptional<float> Delay = Burst.FireDue(World.GetTimeSeconds(), World.GetDeltaSeconds(), Stats.ShotInterval, Stats.BurstInterval, [this]
 	{
@@ -83,7 +82,7 @@ void UAttackGameplayAbility::OnBurstIntervalElapsed()
 
 void UAttackGameplayAbility::FireShot()
 {
-	const FAttackStats Stats = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot);
+	const FAttackStats Stats = UAttackAttributeSet::ReadStats(*GetAbilitySystemComponentFromActorInfo(), Slot);
 	// The shot uses the spread reached so far, then grows it and kicks the aim (R12).
 	const double Now = GetWorld()->GetTimeSeconds();
 	SpawnProjectiles(Stats, Spread.Get(Now, Stats.SpreadRecovery));
@@ -93,7 +92,6 @@ void UAttackGameplayAbility::FireShot()
 
 void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const float SpreadDegrees) const
 {
-	const UAbilitySystemComponent& Asc = *GetAbilitySystemComponentFromActorInfo();
 	FShotVolley Volley;
 	Volley.Stats = Stats;
 	if (Stats.DamageLoss < 1.f)
@@ -102,8 +100,6 @@ void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const f
 	}
 	Volley.Pattern = Pattern;
 	Volley.ProjectileClass = ProjectileClass;
-	Volley.CritChance = CharacterStats::Get(Asc, ECharacterStat::CritChance);
-	Volley.CritDamage = CharacterStats::Get(Asc, ECharacterStat::CritDamage);
 	Volley.SpreadDegrees = SpreadDegrees;
 	ShotVolley::Fire(*GetAvatarActorFromActorInfo(), Volley);
 }
