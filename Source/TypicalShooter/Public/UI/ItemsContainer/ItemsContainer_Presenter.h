@@ -9,6 +9,7 @@
 #include "UObject/ObjectKey.h"
 #include "ItemsContainer_Presenter.generated.h"
 
+class FItemGridFeed;
 class IItemsContainer_View;
 class UInventoryItem;
 class UInventoryItem_Presenter;
@@ -65,6 +66,8 @@ private:
 	void BindPowerGrid();
 	void UnbindPowerGrid();
 	void UpdatePowerGridView() const;
+	/** Ports, connections and places by the builds of the model's inventory (ItemUpgrades R38). */
+	void UpdateItemGridView() const;
 	void UpdateCaptionView() const;
 	void RebuildView();
 	void AddItemToView(const UInventoryItem* Item, const FHhAxialCoord& Location);
@@ -80,6 +83,7 @@ private:
 
 	TWeakObjectPtr<UPowerGridComponent> PowerGrid;
 	FDelegateHandle PowerGridChangedHandle;
+	TSharedPtr<FItemGridFeed> ItemGrid;
 	FDelegateHandle CaptionChangedHandle;
 	FDelegateHandle GridRadiusChangedHandle;
 	void UpdateGridRadiusView();

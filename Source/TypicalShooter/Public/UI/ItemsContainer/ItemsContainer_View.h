@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 
 struct FHhAxialCoord;
+struct FItemGridDisplay;
 struct FItemsContainerCaption;
 struct FPowerGridDisplay;
 class UInventoryItem_Presenter;
@@ -29,6 +30,9 @@ public:
 
 	/** Power grid of the container to draw over the items (empty = none). */
 	virtual void SetPowerGrid(const FPowerGridDisplay& Display) = 0;
+
+	/** Ports of the items, what is connected to them, places for upgrades (ItemUpgrades R38). */
+	virtual void SetItemGrid(const FItemGridDisplay& Display) {}
 
 	/** Caption over the grid (empty = none). */
 	virtual void SetCaption(const FItemsContainerCaption& Caption) {}

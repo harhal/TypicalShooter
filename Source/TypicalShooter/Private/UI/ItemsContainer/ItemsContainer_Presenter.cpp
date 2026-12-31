@@ -4,6 +4,7 @@
 
 #include "InventoryItem.h"
 #include "UI/InventoryItem/InventoryItem_Presenter.h"
+#include "UI/ItemGrid/ItemGridFeed.h"
 #include "UI/ItemsContainer/ItemsContainer_View.h"
 #include "InventoryComponent.h"
 #include "PowerGrid/PowerGridComponent.h"
@@ -42,6 +43,8 @@ void UItemsContainer_Presenter::SetModel(const TScriptInterface<IItemsContainer_
 		}
 	}
 	BindPowerGrid();
+	ItemGrid = MakeShared<FItemGridFeed>([this]() { UpdateItemGridView(); });
+	ItemGrid->Follow(UInventoryComponent::FindInventory(Model.GetObject()));
 
 	RebuildView();
 }
@@ -120,6 +123,7 @@ void UItemsContainer_Presenter::UnbindModel()
 	CaptionChangedHandle.Reset();
 	GridRadiusChangedHandle.Reset();
 	UnbindPowerGrid();
+	ItemGrid.Reset();
 	Model = nullptr;
 }
 
@@ -137,6 +141,7 @@ void UItemsContainer_Presenter::RebuildView()
 
 	PinnedView->ClearInventoryItems();
 	UpdatePowerGridView();
+	UpdateItemGridView();
 	UpdateCaptionView();
 
 	if (!IsValid(Model.GetObject()))
@@ -268,6 +273,14 @@ void UItemsContainer_Presenter::UpdatePowerGridView() const
 	{
 		const UPowerGridComponent* Grid = PowerGrid.Get();
 		PinnedView->SetPowerGrid(Grid ? PowerGridDisplay::Build(*Grid) : FPowerGridDisplay());
+	}
+}
+
+void UItemsContainer_Presenter::UpdateItemGridView() const
+{
+	if (const TSharedPtr<IItemsContainer_View> PinnedView = View.Pin())
+	{
+		PinnedView->SetItemGrid(ItemGrid ? ItemGrid->Get() : FItemGridDisplay());
 	}
 }
 

@@ -159,7 +159,9 @@ namespace PowerGridDisplay
 			Display.Links.Add({ Nodes[Edge.From].Location, Nodes[Edge.To].Location, Edge.bPowered });
 		}
 		const AActor* Owner = Grid.GetOwner();
-		Display.bShowSlots = Owner && Owner->FindComponentByClass<UReceiverAbilitiesComponent>();
+		// Slots of the item builds (ItemUpgrades R1) take the place of the receivers' ones.
+		const bool bHasOwnSlots = Grid.GetInventory() && Grid.GetInventory()->GetSlotLayout();
+		Display.bShowSlots = !bHasOwnSlots && Owner && Owner->FindComponentByClass<UReceiverAbilitiesComponent>();
 		return Display;
 	}
 

@@ -11,6 +11,6 @@ namespace ItemPortLook
 {
 	FLinearColor GetColor(const FItemPort* Port);
 	FText GetName(const FItemPort* Port);
-	/** A role by its description in the project settings, a kind of resource by its tag. */
+	/** Of a role or a kind of items, as the project settings describe it. */
 	FText GetName(const FGameplayTag& Takes);
 }

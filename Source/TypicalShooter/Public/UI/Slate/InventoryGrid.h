@@ -5,43 +5,20 @@
 #include "CoreMinimal.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "HhAxialCoord.h"
-#include "Input/DragAndDrop.h"
+#include "UI/ItemGrid/ItemGridDisplay.h"
 #include "UI/ItemsContainer/ItemsContainerCaption.h"
 #include "UI/ItemsContainer/ItemsContainer_View.h"
 #include "UI/PowerGrid/PowerGridDisplay.h"
+#include "UI/Slate/InventoryItemDragDrop.h"
 #include "UI/Style/HudColors.h"
 #include "Widgets/SCompoundWidget.h"
 
 class SHhGridPanel;
 class SInventoryGridItem;
+class SItemPlacesLayer;
 class UItemsContainer_Presenter;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnContainerCaptionChanged, const FItemsContainerCaption&);
-
-/** What is being dragged: an item slot of some grid's presenter. */
-struct FInventoryItemDragPayload
-{
-	TWeakObjectPtr<UItemsContainer_Presenter> SourcePresenter;
-	FGuid SourceSlot;
-	FHhAxialCoord SourceLocation;
-};
-
-/** Drag & drop operation carrying an inventory item between SInventoryGrids. */
-class TYPICALSHOOTER_API FInventoryItemDragDropOp : public FDragDropOperation
-{
-public:
-	DRAG_DROP_OPERATOR_TYPE(FInventoryItemDragDropOp, FDragDropOperation)
-
-	static TSharedRef<FInventoryItemDragDropOp> New(const FInventoryItemDragPayload& InPayload, const FSlateBrush& InIcon, const FVector2D& InIconSize);
-
-	virtual TSharedPtr<SWidget> GetDefaultDecorator() const override;
-
-	FInventoryItemDragPayload Payload;
-
-private:
-	FSlateBrush Icon;
-	FVector2D IconSize = FVector2D::ZeroVector;
-};
 
 enum class EInventoryCellHighlight : uint8
 {
@@ -96,6 +73,7 @@ public:
 	virtual void RemoveInventoryItem(const FGuid& SlotGuid) override;
 	virtual void ClearInventoryItems() override;
 	virtual void SetPowerGrid(const FPowerGridDisplay& Display) override;
+	virtual void SetItemGrid(const FItemGridDisplay& Display) override;
 	virtual void SetCaption(const FItemsContainerCaption& InCaption) override
 	{
 		if (!(Caption == InCaption))
@@ -106,6 +84,7 @@ public:
 	}
 
 	const FPowerGridDisplay& GetPowerGrid() const { return PowerGrid; }
+	const SItemPlacesLayer& GetPlacesLayer() const { return *PlacesLayer; }
 	/** The caption is drawn by whoever holds the grid (UInventoryGridWidget, over it): the grid's own geometry stays
 	 *  the cells' for hit testing. */
 	const FItemsContainerCaption& GetCaption() const { return Caption; }
@@ -179,10 +158,13 @@ private:
 	int32 PaintLocks(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	int32 PaintDestroyProgress(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	TOptional<FHhAxialCoord> GetSlotLocation(const FGuid& SlotGuid) const;
-	/** Pushes the power grid cells' faces into the item views at their locations (LootGeneration R11). */
-	void ApplyUnderlays();
+	/** Pushes the ports of the items and the power grid cells' faces (LootGeneration R11) into the item views at their locations. */
+	void ApplyCells();
+	/** The layer of the places draws in the cells of the present size. */
+	void UpdatePlaces();
 
 	TSharedPtr<SHhGridPanel> CellsPanel;
+	TSharedPtr<SItemPlacesLayer> PlacesLayer;
 	TSharedPtr<SHhGridPanel> ItemsPanel;
 
 	/** Slots are owned by the panel; items are tracked by their widget. */
@@ -220,5 +202,6 @@ private:
 
 	/** Drawn over the items in OnPaint (power grid R16). */
 	FPowerGridDisplay PowerGrid;
+	FItemGridDisplay ItemGrid;
 	FItemsContainerCaption Caption;
 };

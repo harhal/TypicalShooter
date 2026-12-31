@@ -33,6 +33,15 @@ const FItemRoleInfo* UItemBuildSettings::FindRole(const FGameplayTag& Role) cons
 	return Roles.FindByPredicate([&Role](const FItemRoleInfo& Info) { return Info.Role == Role; });
 }
 
+const FItemTagLook* UItemBuildSettings::FindLook(const FGameplayTag& RoleOrKind) const
+{
+	if (const FItemRoleInfo* Role = FindRole(RoleOrKind))
+	{
+		return Role;
+	}
+	return Kinds.FindByPredicate([&RoleOrKind](const FItemKindInfo& Info) { return Info.Kind == RoleOrKind; });
+}
+
 float UItemBuildSettings::ClampValue(const FGameplayTag& Property, const float Value) const
 {
 	const FItemPropertyInfo* Info = FindProperty(Property);

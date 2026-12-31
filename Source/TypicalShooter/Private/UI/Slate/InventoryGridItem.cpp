@@ -9,6 +9,9 @@
 #include "SlateOptMacros.h"
 #include "Styling/CoreStyle.h"
 #include "UI/InventoryUISettings.h"
+#include "UI/ItemGrid/ItemCellArt.h"
+#include "UI/ItemGrid/ItemCellPainter.h"
+#include "UI/ItemGrid/ItemCellSettings.h"
 #include "UI/Slate/PowerGridOverlay.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Images/SImage.h"
@@ -25,6 +28,7 @@ void SInventoryGridItem::Construct(const FArguments& InArgs)
 	SetVisibility(EVisibility::HitTestInvisible);
 
 	HexSize = InArgs._HexSize;
+	Art = FItemCellArt::Get();
 
 	// The slot is the hex's bounding box; the icon sits in its centre, over the underlay (LootGeneration R11).
 	const TAttribute<FOptionalSize> Side = TAttribute<FOptionalSize>::CreateLambda([this]() { return FOptionalSize(GetIconSize()); });
@@ -117,6 +121,16 @@ void SInventoryGridItem::SetUnderlay(const TOptional<FItemUnderlay>& InUnderlay)
 	}
 }
 
+void SInventoryGridItem::SetCell(const TOptional<FItemCellDisplay>& InCell)
+{
+	if (Cell != InCell)
+	{
+		Cell = InCell;
+		SetRenderOpacity(Cell && Cell->bIdle ? UItemCellSettings::Get().IdleOpacity : 1.f);
+		Invalidate(EInvalidateWidgetReason::Paint);
+	}
+}
+
 namespace InventoryGridItemPaint
 {
 	float HexSizeOf(const FVector2D& Size)
@@ -141,35 +155,22 @@ namespace InventoryGridItemPaint
 			}
 		}
 	}
-
-	/** Closed outline of the pointy-top hex inscribed in Size, inset by Inset. */
-	TArray<FVector2D> HexOutline(const FVector2D& Size, const float Inset)
-	{
-		const FVector2D Center = Size * 0.5f;
-		const float Radius = HexSizeOf(Size) - Inset;
-		TArray<FVector2D> Points;
-		for (int32 Corner = 0; Corner <= HexFaces::Num; ++Corner)
-		{
-			const double Angle = FMath::DegreesToRadians(HexFaces::StepDegrees * Corner - HexFaces::StepDegrees / 2.0);
-			Points.Add(Center + Radius * FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)));
-		}
-		return Points;
-	}
 }
 
 int32 SInventoryGridItem::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 	FSlateWindowElementList& OutDrawElements, const int32 LayerId, const FWidgetStyle& InWidgetStyle, const bool bParentEnabled) const
 {
 	using namespace InventoryGridItemPaint;
+	const FItemCellPainter Painter{ *Art, AllottedGeometry, OutDrawElements, HexSize, InWidgetStyle.GetColorAndOpacityTint().A };
+	const FVector2D Center = AllottedGeometry.GetLocalSize() * 0.5;
+	int32 Layer = Painter.PaintFrame(Center, FrameColor, LayerId);
 	if (Underlay)
 	{
-		PaintUnderlay(*Underlay, AllottedGeometry, OutDrawElements, LayerId);
+		PaintUnderlay(*Underlay, AllottedGeometry, OutDrawElements, Layer++);
 	}
-	if (FrameColor)
+	if (Cell)
 	{
-		const float FrameThickness = FInventoryCellMetrics(HexSize).GetLineThickness();
-		FSlateDrawElement::MakeLines(OutDrawElements, LayerId, AllottedGeometry.ToPaintGeometry(),
-			HexOutline(AllottedGeometry.GetLocalSize(), FrameThickness), ESlateDrawEffect::None, *FrameColor, true, FrameThickness);
+		Layer = Painter.PaintPorts(Center, Cell->Ports, Layer);
 	}
-	return SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId + 1, InWidgetStyle, bParentEnabled);
+	return SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, Layer, InWidgetStyle, bParentEnabled);
 }

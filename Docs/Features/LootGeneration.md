@@ -47,7 +47,7 @@ UI редкости и подложки; тестовый лут в контей
 - R9. **Контейнер**: у `AItemsContainer` есть `LootTable`, `LootLevel` и `LootSeed` (0 = случайный). На сервере в
   `BeginPlay` после ручного `ItemsManifest` (он остаётся) кладутся предметы из броска таблицы, по той же гекс-спирали;
   не поместившиеся — Warning в лог. Без таблицы поведение прежнее.
-- R10. **UI — редкость** (из фрагмента происхождения): в сетке — рамка ячейки цветом редкости; в инфо-панели —
+- R10. **UI — редкость** (из фрагмента происхождения): в сетке — гексагон вокруг иконки цветом редкости; в инфо-панели —
   имя цветом редкости и строка с названием редкости. У ручных предметов — как сейчас.
 - R11. **UI — подложка**: ячейка предмета рисует **процедурную подложку с выходами** по маске `OpenFaces` с учётом
   `Rotation` (одинаковая для всех предметов с одинаковой схемой граней, отдельных текстур нет); иконка — поверх,
@@ -182,12 +182,12 @@ UI редкости и подложки; тестовый лут в контей
   таблицы в первые свободные клетки). Лог: `placed N loot items from <таблица> (level L, seed S)`; переполнение —
   Warning `did not fit`.
 - UI редкости: `IInventoryItem_Model::GetItemRarity` (`UInventoryItem` читает фрагмент происхождения) →
-  `IInventoryItem_View::SetRarity` (`UI/InventoryItem/ItemRarityDisplay.h`): `SInventoryGridItem` — гекс-рамка цветом
+  `IInventoryItem_View::SetRarity` (`UI/InventoryItem/ItemRarityDisplay.h`): `SInventoryGridItem` — гексагон с иконкой цветом
   редкости (`GetFrameColor`), `SInventoryItemInfo` — имя цветом редкости + строка с её названием.
-- Подложка с выходами: `SInventoryGrid::ApplyUnderlays` (`InventoryGridUnderlay.cpp`; на `SetPowerGrid`, добавление и
+- Подложка с выходами: `SInventoryGrid::ApplyCells` (`InventoryGridUnderlay.cpp`; на `SetPowerGrid`, добавление и
   перенос предмета) передаёт в `SInventoryGridItem::SetUnderlay` грани клетки из `FPowerGridDisplay` (уже с поворотом)
   и `bPowered`. `SInventoryGridItem::OnPaint` рисует «спицы» из центра к каждой открытой грани
-  (`PowerGridOverlay::GetFaceSpoke`, жёлтые / серые), поверх — рамку редкости и детей (иконка по центру, имя внизу).
+  (`PowerGridOverlay::GetFaceSpoke`, жёлтые / серые), под ними — рамка предмета с гексагоном редкости, поверх — иконка.
   Штрихи граней в `InventoryGridPowerPaint.cpp` убраны; связи, подписи и метки слотов рисуются как раньше.
 
 ## Настройка контента

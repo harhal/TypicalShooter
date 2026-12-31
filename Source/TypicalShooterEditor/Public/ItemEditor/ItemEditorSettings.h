@@ -168,9 +168,6 @@ public:
 	FLinearColor NoPortColor = FLinearColor::Black;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Ports")
-	FLinearColor ResourceColor = FLinearColor::White;
-
-	UPROPERTY(Config, EditAnywhere, Category = "Ports")
 	FLinearColor MiddleColor = FLinearColor::Black;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Ports")

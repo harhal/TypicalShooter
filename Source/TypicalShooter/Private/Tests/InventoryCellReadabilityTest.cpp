@@ -15,7 +15,7 @@ bool FInventoryCellReadabilityTest::RunTest(const FString& Parameters)
 {
 	const FInventoryCellMetrics Old(50.f);
 	const FInventoryCellMetrics Big(100.f);
-	TestTrue(TEXT("The icon is bigger than the old 54 units"), Old.GetIconSize(false) > 54.f);
+	TestTrue(TEXT("The icon fills the hexagon in the frame (ItemUpgrades R38b)"), Old.GetIconSize(false) > 40.f);
 	TestTrue(TEXT("On the power grid too (was 30)"), Old.GetIconSize(true) > 30.f);
 	TestTrue(TEXT("It leaves the face spokes visible"), Old.GetIconSize(true) < Old.GetIconSize(false));
 	TestEqual(TEXT("The icon scales with the cell"), Big.GetIconSize(false), 2.f * Old.GetIconSize(false));

@@ -10,40 +10,12 @@
 #include "UI/InventoryGridFit.h"
 #include "UI/InventoryItem/InventoryItem_Presenter.h"
 #include "UI/InventoryUISettings.h"
+#include "UI/ItemGrid/ItemPlacesLayer.h"
 #include "UI/ItemsContainer/ItemsContainer_Presenter.h"
 #include "UI/Slate/InventoryGridItem.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Images/SImage.h"
-#include "Widgets/Layout/SBox.h"
 #include "Widgets/SOverlay.h"
-
-// ---------------------------------------------------------------------------------------------------------------------
-// FInventoryItemDragDropOp
-
-TSharedRef<FInventoryItemDragDropOp> FInventoryItemDragDropOp::New(const FInventoryItemDragPayload& InPayload, const FSlateBrush& InIcon, const FVector2D& InIconSize)
-{
-	TSharedRef<FInventoryItemDragDropOp> Op = MakeShared<FInventoryItemDragDropOp>();
-	Op->Payload = InPayload;
-	Op->Icon = InIcon;
-	Op->IconSize = InIconSize;
-	Op->Construct();
-	return Op;
-}
-
-TSharedPtr<SWidget> FInventoryItemDragDropOp::GetDefaultDecorator() const
-{
-	return SNew(SBox)
-		.WidthOverride(IconSize.X)
-		.HeightOverride(IconSize.Y)
-		[
-			SNew(SImage)
-			.Image(&Icon)
-			.ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, UInventoryUISettings::Get().DragIconOpacity))
-		];
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// SInventoryGrid
 
 BEGIN_SLATE_FUNCTION_BUILD_OPTIMIZATION
 
@@ -73,6 +45,11 @@ void SInventoryGrid::Construct(const FArguments& InArgs)
 
 		+ SOverlay::Slot()
 		[
+			SAssignNew(PlacesLayer, SItemPlacesLayer)
+		]
+
+		+ SOverlay::Slot()
+		[
 			SAssignNew(ItemsPanel, SHhGridPanel)
 			.HexSize(HexSize)
 		]
@@ -98,6 +75,7 @@ void SInventoryGrid::SetHexSize(const float InHexSize)
 	HighlightBrush = FSlateRoundedBoxBrush(FLinearColor::White, UInventoryUISettings::Get().HighlightRadius * HexSize);
 	CellsPanel->SetHexSize(HexSize);
 	ItemsPanel->SetHexSize(HexSize);
+	UpdatePlaces();
 	for (const TPair<FGuid, TSharedRef<SInventoryGridItem>>& Pair : ItemWidgets)
 	{
 		Pair.Value->SetHexSize(HexSize);
@@ -178,7 +156,7 @@ FGuid SInventoryGrid::AddInventoryItem(UInventoryItem_Presenter* Item, const FHh
 	{
 		Item->SetView(ItemWidget);
 	}
-	ApplyUnderlays();
+	ApplyCells();
 
 	return SlotGuid;
 }
@@ -195,7 +173,7 @@ void SInventoryGrid::MoveInventoryItem(const FGuid& SlotGuid, const FHhAxialCoor
 	{
 		Slot->SetCoord(Location);
 	}
-	ApplyUnderlays();
+	ApplyCells();
 }
 
 void SInventoryGrid::RemoveInventoryItem(const FGuid& SlotGuid)

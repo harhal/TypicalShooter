@@ -149,7 +149,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		TestNull(TEXT("No shield to feed"), Grid->GetActiveReceiver(EReceiverSlot::Shield));
 	}, 0.5f);
 
-	// 2. The inventory grid draws the player's power grid with the receiver slot marks.
+	// 2. The inventory grid draws the player's power grid.
 	Step([this, State]()
 	{
 		const UInventoryGridWidget* Widget = State->FindPawnGrid();
@@ -157,7 +157,7 @@ bool FPowerGridFlowTest::RunTest(const FString& Parameters)
 		{
 			const FPowerGridDisplay& Display = Widget->GetSlateGrid()->GetPowerGrid();
 			TestEqual(TEXT("Grid draws every power item"), Display.Cells.Num(), StartingPowerItems());
-			TestTrue(TEXT("Grid marks the receiver slots"), Display.bShowSlots);
+			TestFalse(TEXT("The slots of the builds replace the marks of the receiver slots (ItemUpgrades R38)"), Display.bShowSlots);
 			TestEqual(TEXT("The source feeds nothing yet"), Display.Links.Num(), 0);
 		}
 	}, 1.f);

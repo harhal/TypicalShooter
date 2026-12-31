@@ -6,13 +6,8 @@
 
 FLinearColor ItemPortLook::GetColor(const FItemPort* Port)
 {
-	const UItemEditorSettings& Look = UItemEditorSettings::Get();
-	if (Port && Port->Resource.IsValid())
-	{
-		return Look.ResourceColor;
-	}
-	const FItemRoleInfo* Role = Port ? GetDefault<UItemBuildSettings>()->FindRole(Port->Role) : nullptr;
-	return Role ? Role->Color : Look.NoPortColor;
+	const FItemTagLook* Look = Port ? GetDefault<UItemBuildSettings>()->FindLook(Port->Resource.IsValid() ? Port->Resource : Port->Role) : nullptr;
+	return Look ? Look->Color : UItemEditorSettings::Get().NoPortColor;
 }
 
 FText ItemPortLook::GetName(const FItemPort* Port)
@@ -22,6 +17,6 @@ FText ItemPortLook::GetName(const FItemPort* Port)
 
 FText ItemPortLook::GetName(const FGameplayTag& Takes)
 {
-	const FItemRoleInfo* Role = GetDefault<UItemBuildSettings>()->FindRole(Takes);
-	return Role ? Role->Name : FText::FromName(Takes.GetTagLeafName());
+	const FItemTagLook* Look = GetDefault<UItemBuildSettings>()->FindLook(Takes);
+	return Look ? Look->Name : FText::FromName(Takes.GetTagLeafName());
 }

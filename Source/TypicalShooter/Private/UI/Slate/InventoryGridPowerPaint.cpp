@@ -47,7 +47,7 @@ void SInventoryGrid::SetPowerGrid(const FPowerGridDisplay& Display)
 	if (!(PowerGrid == Display))
 	{
 		PowerGrid = Display;
-		ApplyUnderlays();
+		ApplyCells();
 		Invalidate(EInvalidateWidgetReason::Paint);
 	}
 }

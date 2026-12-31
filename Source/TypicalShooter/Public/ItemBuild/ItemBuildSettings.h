@@ -8,6 +8,7 @@
 #include "ItemBuildSettings.generated.h"
 
 class UInventorySlotLayout;
+class UTexture2D;
 
 /** One property an item may have. */
 USTRUCT()
@@ -43,20 +44,40 @@ struct TYPICALSHOOTER_API FItemPropertyInfo
 	float Round(float Value) const;
 };
 
-/** How a role of the items is shown: its ports and places for upgrades. */
+/** How what a port takes is shown: at the port, at the places for upgrades. */
 USTRUCT()
-struct TYPICALSHOOTER_API FItemRoleInfo
+struct TYPICALSHOOTER_API FItemTagLook
+{
+	GENERATED_BODY()
+
+	UPROPERTY(Config, EditAnywhere, Category = "Look")
+	FText Name;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Look")
+	FLinearColor Color = FLinearColor::White;
+
+	/** White, it takes the colour. */
+	UPROPERTY(Config, EditAnywhere, Category = "Look")
+	TSoftObjectPtr<UTexture2D> Icon;
+};
+
+USTRUCT()
+struct TYPICALSHOOTER_API FItemRoleInfo : public FItemTagLook
 {
 	GENERATED_BODY()
 
 	UPROPERTY(Config, EditAnywhere, Category = "Role", meta = (Categories = "Item.Role"))
 	FGameplayTag Role;
+};
 
-	UPROPERTY(Config, EditAnywhere, Category = "Role")
-	FText Name;
+/** A kind of items a port may take for the base's ability (R54). */
+USTRUCT()
+struct TYPICALSHOOTER_API FItemKindInfo : public FItemTagLook
+{
+	GENERATED_BODY()
 
-	UPROPERTY(Config, EditAnywhere, Category = "Role")
-	FLinearColor Color = FLinearColor::White;
+	UPROPERTY(Config, EditAnywhere, Category = "Kind", meta = (Categories = "Item.Kind"))
+	FGameplayTag Kind;
 };
 
 /** The overheat (ItemUpgrades R20a): a jammed slot cools down, and a press of its cooling button in the window drops the heat. */
@@ -92,6 +113,9 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Roles", meta = (TitleProperty = "Role"))
 	TArray<FItemRoleInfo> Roles;
 
+	UPROPERTY(Config, EditAnywhere, Category = "Roles", meta = (TitleProperty = "Kind"))
+	TArray<FItemKindInfo> Kinds;
+
 	/** Longest chain of upgrades counted from the item in a slot (R7). */
 	UPROPERTY(Config, EditAnywhere, Category = "Upgrades", meta = (ClampMin = 1))
 	int32 MaxUpgradeDepth = 1;
@@ -106,6 +130,8 @@ public:
 	/** Null for a tag nobody described. */
 	const FItemPropertyInfo* FindProperty(const FGameplayTag& Property) const;
 	const FItemRoleInfo* FindRole(const FGameplayTag& Role) const;
+	/** Of a role or a kind of items; null for a tag nobody described. */
+	const FItemTagLook* FindLook(const FGameplayTag& RoleOrKind) const;
 	/** Value within the property's limits; as is for a tag nobody described. */
 	float ClampValue(const FGameplayTag& Property, float Value) const;
 };

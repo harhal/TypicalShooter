@@ -4,14 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "UI/InventoryItem/InventoryItem_View.h"
+#include "UI/ItemGrid/ItemGridDisplay.h"
 #include "UI/Slate/ItemUnderlay.h"
 #include "Widgets/SCompoundWidget.h"
 
+class FItemCellArt;
 class SImage;
 
 /**
- * Visual of one item in SInventoryGrid: icon over its power grid faces, count of a stack, rarity frame. Its name is
- * in the item info panel only (InventoryUI R-S3). Input is handled by the grid.
+ * Visual of one item in SInventoryGrid (ItemUpgrades R38b): a metal frame, a hexagon in the colour of the rarity with the icon, what its
+ * ports take at their faces, count of a stack. Its name is in the item info panel only (InventoryUI R-S3). Input is handled by the grid.
  */
 class TYPICALSHOOTER_API SInventoryGridItem : public SCompoundWidget, public IInventoryItem_View
 {
@@ -41,8 +43,12 @@ public:
 	FText GetCountText() const;
 
 	const FSlateBrush& GetIconBrush() const { return IconBrush; }
-	/** Color of the hex frame around the item; unset = no frame. */
+	/** Colour of the hexagon around the icon; unset = no rarity. */
 	TOptional<FLinearColor> GetFrameColor() const { return FrameColor; }
+
+	/** Its ports and whether it works; unset = not known (yet). An item that works nowhere is dimmed. */
+	void SetCell(const TOptional<FItemCellDisplay>& InCell);
+	const TOptional<FItemCellDisplay>& GetCell() const { return Cell; }
 
 	/** Underlay with the item's outputs; unset = the item is not on the power grid. */
 	void SetUnderlay(const TOptional<FItemUnderlay>& InUnderlay);
@@ -54,6 +60,8 @@ public:
 private:
 	TOptional<FLinearColor> FrameColor;
 	TOptional<FItemUnderlay> Underlay;
+	TOptional<FItemCellDisplay> Cell;
+	TSharedPtr<const FItemCellArt> Art;
 
 	/** SImage keeps a pointer to the brush, so the brush must live as long as the widget. */
 	FSlateBrush IconBrush;
