@@ -160,6 +160,7 @@ private:
 	FHhAxialCoord GetCoordUnderCursor(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) const;
 	int32 PaintLocks(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	int32 PaintDestroyProgress(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
+	int32 PaintOutage(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	TOptional<FHhAxialCoord> GetSlotLocation(const FGuid& SlotGuid) const;
 	/** Pushes the ports of the items into the item views at their locations. */
 	void ApplyCells();

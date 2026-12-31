@@ -24,7 +24,8 @@ namespace LootGeneratorPrivate
 		Origin.Item = &Item;
 		Origin.Level = DifficultyLevel::Clamp(Params.Level);
 		Origin.Seed = Params.Seed;
-		Origin.Rarity = Params.Rarity;
+		// Copies of an item without a variety are all the same: a rarity would promise something.
+		Origin.Rarity = Item.Manifest.GetFragmentOfType<FLootVariety_ItemFragment>() ? Params.Rarity : nullptr;
 		Origin.Modifiers = Modifiers;
 		return Origin;
 	}

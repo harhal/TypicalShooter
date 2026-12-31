@@ -9,6 +9,7 @@
 - Занятая клетка при `TransferItem` меняет предметы местами, стопка того же предмета забирает сколько влезет. Между инвентарями предмет создаётся заново: старый
   указатель на `UInventoryItem` после переноса не использовать.
 - Слоты и области (инвентарь персонажа): `SetSlots`, `OpenArea` — на сервере; открытые на старте — `UInventorySlotLayout::GetStartingAreas()`; `GetSlotLayout()` — `nullptr` у контейнеров.
+- Клетки, которые временно не работают: `SetDisabledCells` — на сервере. Работает ли клетка сейчас — `CellOutage::IsWorking(Inventory, Location)`, а не `IsLocationInBounds`: тот отвечает, можно ли класть.
 - Открыть область навсегда — `UInventoryAreasComponent::RequestOpen(область)` на машине игрока: сервер открывает, машина игрока сохраняет. `OpenArea` сам ничего не сохраняет.
 - Поднять базовое питание слота навсегда — `USlotLevelsComponent::RequestUpgrade(слот)` на машине игрока, так же: сначала сервер, потом сохранение. На сервере только для забега — `UItemBuildComponent::UpgradeSlot`: `false` без слота или на последнем уровне.
   Можно ли положить предмет в клетку, спрашивать у `IsLocationInBounds` (есть и в `IItemsContainer_Model`), а не сравнивать с радиусом.

@@ -42,4 +42,7 @@ struct FItemCellPainter
 	int32 PaintTakes(const FVector2D& Center, TConstArrayView<FGameplayTag> Takes, int32 Layer) const;
 	/** Dash = share of an edge drawn from each corner; 1 closes the outline. */
 	int32 PaintOutline(const FVector2D& Center, float Size, float Dash, const FLinearColor& Color, int32 Layer) const;
+	/** Over what lies in a cell that does not work, and around a cell a fuse protects. */
+	int32 PaintDisabled(const FVector2D& Center, int32 Layer) const;
+	int32 PaintProtected(const FVector2D& Center, int32 Layer) const;
 };

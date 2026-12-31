@@ -21,4 +21,8 @@ public:
 	/** Lies over the body of whoever is plasmed (IchorAndBomb R19). */
 	UPROPERTY(Config, EditAnywhere, Category = "Plasmed")
 	TSoftObjectPtr<UMaterialInterface> PlasmedOverlay;
+
+	/** Rings of cells disabled around a random one of a plasmed player's inventory (IchorAndBomb R21). */
+	UPROPERTY(Config, EditAnywhere, Category = "Plasmed", meta = (ClampMin = 0))
+	int32 PlasmedOutageRadius = 0;
 };

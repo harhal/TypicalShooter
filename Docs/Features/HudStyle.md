@@ -101,6 +101,7 @@
   - Здоровье: модель `IHealth_Model` (`GetHudHealth`, событие при смене Health / MaxHealth) — `UHealthComponent`;
     `UHealth_Presenter`; вид [`SHealthCounter`](../../Source/TypicalShooter/Public/UI/Slate/HealthCounter.h)
     (`HealthDisplay::FormatHealth`, полоса, цвет).
+  - Схема сетки инвентаря и надпись «в неоплазме»: `IGridMap_Model`, `UGridMap_Presenter`, `SGridMap`, `UGridMapWidget` — [IchorAndBomb](IchorAndBomb.md) R25, R27.
   - Слоты (оружие, щит, додж, перерождение): `ISlotHeat_Model`, `USlotHeat_Presenter`, вид `SSlotHeatBars`, обёртка `USlotHeatWidget`
     (в `BP_HUD` виджет носит прежнее имя `AmmoCounter`), см. [ItemUpgrades](ItemUpgrades.md).
   - Ключ-карта: модель `IKeyCard_Model` — подсистема мира `UKeyCardStatusSubsystem` (карта одна на команду, не на пешке), вид `SKeyCardIcon`,

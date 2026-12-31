@@ -14,6 +14,7 @@ namespace ItemTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Kind_Ichor, "Item.Kind.Ichor", "A bottle of ichor");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Kind_Battery, "Item.Kind.Battery", "A battery: powers mechanisms and items too");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Kind_Soul, "Item.Kind.Soul", "A soul: powers mechanisms too");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Kind_Fuse, "Item.Kind.Fuse", "A fuse: protects the cells around it");
 }
 
 bool ItemTags::Has(const FInventoryItemManifest& Manifest, const FGameplayTag& Tag)

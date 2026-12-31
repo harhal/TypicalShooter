@@ -126,6 +126,28 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Hit Marker", meta = (ClampMin = 0))
 	int32 MarkTickLength = 0;
 
+	/** The map of the inventory grid (IchorAndBomb R27): a cell from its centre to a corner, px; the share of that its fill takes. */
+	UPROPERTY(Config, EditAnywhere, Category = "Grid Map", meta = (ClampMin = 0))
+	float MapHexSize = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Grid Map", meta = (ClampMin = 0, ClampMax = 1))
+	float MapCellFill = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Grid Map")
+	FLinearColor MapClosedColor = FLinearColor::Transparent;
+
+	/** Of an open cell without an item. */
+	UPROPERTY(Config, EditAnywhere, Category = "Grid Map")
+	FLinearColor MapEmptyColor = FLinearColor::Transparent;
+
+	/** The heat fills the cell of a slot from below. */
+	UPROPERTY(Config, EditAnywhere, Category = "Grid Map", meta = (ClampMin = 0, ClampMax = 1))
+	float MapHeatOpacity = 0.f;
+
+	/** Under the map while the player is covered with NeoPlasma. */
+	UPROPERTY(Config, EditAnywhere, Category = "Grid Map")
+	FText PlasmedText;
+
 	/** The team's key card (BossArena R10): a greyscale pixel icon, its size in slate units, its tint. */
 	UPROPERTY(Config, EditAnywhere, Category = "Key Card")
 	TSoftObjectPtr<UTexture2D> KeyCardIcon;

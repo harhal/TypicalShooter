@@ -12,6 +12,7 @@
 #include "Loot/LootOriginFragment.h"
 #include "Loot/LootRarity.h"
 #include "Loot/LootTable.h"
+#include "Loot/LootVarietyFragment.h"
 
 namespace LootModifierContentTest
 {
@@ -54,6 +55,12 @@ bool FLootModifierContentSlotsTest::RunTest(const FString& Parameters)
 {
 	LootModifierContentTest::ForEachLoot([this](const UItemDefinition& Item, const ULootRarity& Rarity)
 	{
+		if (!Item.Manifest.GetFragmentOfType<FLootVariety_ItemFragment>()) // a fuse: all copies are the same
+		{
+			const FInventoryItemManifest Made = LootGenerator::Generate(Item, { 1, 0, &Rarity });
+			TestNull(Item.GetName() + TEXT(" does not pretend to have a rarity"), Made.GetFragmentOfType<FLootOrigin_ItemFragment>()->Rarity.Get());
+			return;
+		}
 		for (int32 Seed = 0; Seed < 10; ++Seed)
 		{
 			const FInventoryItemManifest Made = LootGenerator::Generate(Item, { 1, Seed, &Rarity });
