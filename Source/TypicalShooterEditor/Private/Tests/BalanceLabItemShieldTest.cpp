@@ -16,7 +16,7 @@ bool FBalanceLabItemShieldTest::RunTest(const FString& Parameters)
 	F.PutShield(Shield);
 	const FBalancePresetItem Item = BalanceLabTest::ShieldItem(Shield);
 	const FBalanceSetupStats Setup = BalanceSetup::Resolve({ FBalanceSetupItem{ Item.Manifest, Item.Location } });
-	TestEqual(TEXT("The setup has the shield's armor"), Setup.Bonuses.Get(ECharacterStat::Armor), F.Armor());
+	TestEqual(TEXT("The setup has the shield's armor"), Setup.Armor, F.Armor());
 	FBalanceDefence Defence(Setup, true);
 	FShotDamage Hit;
 	Hit.Amounts.Add(ShootingTags::Damage_Type_Physical, 30.f);

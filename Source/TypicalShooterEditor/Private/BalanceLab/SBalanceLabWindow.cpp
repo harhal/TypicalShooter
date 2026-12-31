@@ -111,20 +111,15 @@ TSharedRef<SWidget> SBalanceLabWindow::MakeSwitches()
 	return SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SCheckBox)
-			.IsChecked_Lambda([this] { return Model.GetCurrent().bUseGrenade ? ECheckBoxState::Checked : ECheckBoxState::Unchecked; })
-			.OnCheckStateChanged_Lambda([this](const ECheckBoxState State) { Model.SetUseGrenade(State == ECheckBoxState::Checked); })
-			[
-				SNew(STextBlock).Text(BalanceText::Get(EBalanceText::Grenade))
-			]
+			SNew(STextBlock).Text(BalanceText::Get(EBalanceText::ExplosionTargets))
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Medium, EEditorSpace::None))
 		[
-			SNew(SBox).WidthOverride(UBalanceLabLookSettings::Get().NumberWidth).ToolTipText(BalanceText::Get(EBalanceText::GrenadeTargetsTip))
+			SNew(SBox).WidthOverride(UBalanceLabLookSettings::Get().NumberWidth).ToolTipText(BalanceText::Get(EBalanceText::ExplosionTargetsTip))
 			[
-				SNew(SSpinBox<int32>).MinValue(1).MaxValue(UBalanceLabLookSettings::Get().MaxGrenadeTargets)
-				.Value_Lambda([this] { return Model.GetGrenadeTargets(); })
-				.OnValueChanged_Lambda([this](const int32 Count) { Model.SetGrenadeTargets(Count); })
+				SNew(SSpinBox<int32>).MinValue(1).MaxValue(UBalanceLabLookSettings::Get().MaxExplosionTargets)
+				.Value_Lambda([this] { return Model.GetExplosionTargets(); })
+				.OnValueChanged_Lambda([this](const int32 Count) { Model.SetExplosionTargets(Count); })
 			]
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(EditorLook::Padding(EEditorSpace::Wide, EEditorSpace::None))

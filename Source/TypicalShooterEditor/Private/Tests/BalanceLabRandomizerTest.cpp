@@ -83,7 +83,7 @@ bool FBalanceLabRandomizerOwnSlotTest::RunTest(const FString& Parameters)
 	{
 		const FBalanceSetupStats Stats = BalanceSetup::Resolve(BalanceRandomizer::Arrange(Items, 5, Seed));
 		TestEqual(TEXT("The weapon lies in its slot"), Stats.Weapon ? Stats.Weapon->Stats.Damage.GetTotal() : 0.f, 1000.f);
-		TestTrue(TEXT("The shield too"), Stats.ItemShield.IsSet());
+		TestTrue(TEXT("The shield too"), Stats.Shield.IsSet());
 	}
 	return true;
 }

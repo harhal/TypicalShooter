@@ -11,9 +11,9 @@
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Enemies/Types/EnemyImpDrone.h"
-#include "Grenade/GrenadeTypes.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/ShootingTags.h"
+#include "Shooting/ShotExplosion.h"
 
 namespace BalanceEnemyAttacksPrivate
 {

@@ -87,9 +87,9 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "First Fight", meta = (ClampMin = 0, ClampMax = 1))
 	float EnemyAccuracy = 0.f;
 
-	/** Enemies one grenade catches. */
+	/** Enemies one explosion catches. */
 	UPROPERTY(Config, EditAnywhere, Category = "First Fight", meta = (ClampMin = 1))
-	int32 GrenadeTargets = 1;
+	int32 ExplosionTargets = 1;
 
 	/** Without a character. */
 	UPROPERTY(Config, EditAnywhere, Category = "First Fight", meta = (ClampMin = 1))
@@ -138,7 +138,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Random Setups", meta = (ClampMin = 0))
 	int32 NumMoves = 0;
 
-	/** Chance of a move to swap an item with one left out, only to turn it, to put a receiver into its own slot; else it goes anywhere. */
+	/** Chance of a move to swap an item with one left out, only to turn it, to put it into a slot of its role; else it goes anywhere. */
 	UPROPERTY(Config, EditAnywhere, Category = "Random Setups", meta = (ClampMin = 0, ClampMax = 1))
 	float ReplaceChance = 0.f;
 
@@ -148,9 +148,9 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Random Setups", meta = (ClampMin = 0, ClampMax = 1))
 	float OwnSlotChance = 0.f;
 
-	/** Worth of a working grenade or shield as a share of the weapon. */
+	/** Worth of a working shield as a share of the weapon. */
 	UPROPERTY(Config, EditAnywhere, Category = "Random Setups", meta = (ClampMin = 0))
-	float AbilityWorth = 0.f;
+	float ShieldWorth = 0.f;
 
 	/** Left out of a blueprint's name in the table, in this order. */
 	UPROPERTY(Config, EditAnywhere, Category = "Enemies")

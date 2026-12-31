@@ -5,7 +5,9 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceItemWeapon.h"
+#include "BalanceLab/BalanceKill.h"
 #include "BalanceLab/BalanceWeaponClock.h"
 #include "Shooting/ShotProjectile.h"
 
@@ -79,7 +81,9 @@ bool FBalanceLabItemWeaponHeatTest::RunTest(const FString& Parameters)
 	const TArray<FMode> Modes = {
 		{ TEXT("Single shots"), 1.f, 0.f, 0.15f, 30.f, 80.f },
 		{ TEXT("Jams mid-burst"), 3.f, 0.05f, 0.3f, 21.f, 100.f },
-		{ TEXT("Cools faster than it heats"), 2.f, 0.05f, 0.4f, 10.f, 200.f } };
+		{ TEXT("Cools faster than it heats"), 2.f, 0.05f, 0.4f, 10.f, 200.f },
+		{ TEXT("Jam shorter than the pause"), 1.f, 0.f, 0.4f, 100.f, 1000.f },
+		{ TEXT("Shots of a burst at once"), 3.f, 0.f, 0.25f, 31.f, 200.f } };
 	for (const FMode& Mode : Modes)
 	{
 		const FAbilityFixture F(MakeGun(Mode));
@@ -112,6 +116,26 @@ bool FBalanceLabItemWeaponExplosionTest::RunTest(const FString& Parameters)
 	Gun.Own(TEXT("ExplosionRadius"), 300.f);
 	TestEqual(TEXT("The explosion adds to the hit"), HitDamage(1.f), 30.f);
 	TestEqual(TEXT("... and the head multiplies only the hit"), HitDamage(2.f), 40.f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabItemWeaponCritsTest, "TypicalShooter.BalanceLab.ItemWeapon.Crits", ItemBuildFixture::Flags)
+bool FBalanceLabItemWeaponCritsTest::RunTest(const FString& Parameters)
+{
+	using namespace BalanceLabItemWeaponTest;
+	FItem Gun = MakeGun(FMode());
+	const auto Shots = [&Gun]
+	{
+		FBalanceEnemy Enemy;
+		Enemy.Health = 60.f;
+		const FBalanceWeapon Weapon = BalanceItemWeapon::Make(SolveFrom({ Gun.At(0, 0) })[0], *GetDefault<UTestItemAttackAbility>());
+		return BalanceKill::GetShots(Weapon, Enemy, FBalanceShotHits::Make(Weapon, 1, 0)).Get(FBalanceShotsToKill()).Average;
+	};
+	TestEqual(TEXT("Without crits"), Shots(), 6.f);
+	Gun.Own(TEXT("CritChance"), 100.f);
+	TestEqual(TEXT("The weapon's own chance to crit: x1.5"), Shots(), 4.f);
+	Gun.Own(TEXT("CritDamage"), 50.f);
+	TestEqual(TEXT("... and its own crit damage: x2"), Shots(), 3.f);
 	return true;
 }
 

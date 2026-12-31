@@ -25,8 +25,7 @@ float FBalanceWeaponClock::Fire()
 	{
 		ShotsLeftInBurst = ShotsPerBurst;
 	}
-	bJustEmptied = Rounds <= 0;
-	if (bJustEmptied)
+	if (Rounds <= 0)
 	{
 		Reload(Time); // starts with the last shot
 	}

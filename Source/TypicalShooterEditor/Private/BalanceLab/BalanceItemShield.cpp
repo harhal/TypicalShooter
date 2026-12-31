@@ -32,7 +32,7 @@ void BalanceItemShield::AddTo(FBalanceSetupStats& Stats, const TConstArrayView<F
 	}) : nullptr;
 	if (const TOptional<FBalanceItemBuild> Build = Slot ? BalanceItemBuild::Find(Items, *Slot) : TOptional<FBalanceItemBuild>())
 	{
-		Stats.ItemShield.Emplace(Build->Values);
-		Stats.Bonuses.Add(ECharacterStat::Armor, Build->Values.Get(ItemBuildTags::Item_Property_Armor));
+		Stats.Shield.Emplace(Build->Values);
+		Stats.Armor = Build->Values.Get(ItemBuildTags::Item_Property_Armor);
 	}
 }

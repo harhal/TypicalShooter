@@ -10,6 +10,7 @@
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/Types/EnemyCyberDog.h"
 #include "Shooting/ShootingTags.h"
+#include "Tests/BalanceLabPresetItems.h"
 #include "Tests/ShootingTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
 #include "Tests/TestEnemies.h"
@@ -48,26 +49,10 @@ namespace BalanceLabEncounterTest
 		return Setup;
 	}
 
-	/** 40 damage a second after the throw, every 6 s. */
-	FBalanceSetupStats Grenade()
+	FBalanceSetupStats WithShield(const float Cooling)
 	{
-		FBalanceSetupStats Setup;
-		FGrenadeParams& Params = Setup.Grenade.Emplace();
-		Params.Damage = FShotDamage();
-		Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 40.f);
-		Params.FuseTime = 1.f;
-		Params.Cooldown = 6.f;
-		return Setup;
-	}
-
-	FBalanceSetupStats WithShield(const float Duration, const float Cooldown)
-	{
-		FShieldParams Params;
-		Params.Capacity = 60.f;
-		Params.Duration = Duration;
-		Params.Cooldown = Cooldown;
 		FBalanceSetupStats Setup = Rifle();
-		Setup.Shield = FShieldSnapshot::Make(Params, FCharacterStatValues());
+		Setup.Shield = BalanceLabTest::Shield(60.f, Cooling);
 		return Setup;
 	}
 
@@ -79,7 +64,7 @@ namespace BalanceLabEncounterTest
 		Params.HeadShare = 0.f;
 		Params.EnemyAccuracy = 1.f;
 		Params.PlayerHealth = 100.f;
-		Params.GrenadeTargets = 2;
+		Params.ExplosionTargets = 2;
 		Params.MaxTime = 300.f;
 		return Params;
 	}
@@ -123,19 +108,22 @@ bool FBalanceLabEncounterWavesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabEncounterGrenadeTest, "TypicalShooter.BalanceLab.Encounter.Grenade", ShootingTest::Flags)
-bool FBalanceLabEncounterGrenadeTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabEncounterExplosionTest, "TypicalShooter.BalanceLab.Encounter.Explosion", ShootingTest::Flags)
+bool FBalanceLabEncounterExplosionTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabEncounterTest;
-	TestEqual(TEXT("One grenade for two"), Run({ Shooters(2, 40.f) }, Grenade()).ClearTime, 1.f, 0.001f);
-	TestEqual(TEXT("The third waits for the cooldown"), Run({ Shooters(3, 40.f) }, Grenade()).ClearTime, 7.f, 0.001f);
-	TestEqual(TEXT("The cooldown goes on into the next wave"), Run({ Shooters(1, 40.f), Shooters(1, 40.f) }, Grenade()).ClearTime, 7.f, 0.001f);
-	FBalanceSetupStats Stronger = Grenade();
-	Stronger.Bonuses.Add(ECharacterStat::GrenadeDamage, 100.f);
-	TestEqual(TEXT("The setup's bonus counts"), Run({ Shooters(2, 80.f) }, Stronger).ClearTime, 1.f, 0.001f);
-	FBalanceEncounterParams Params = Certain();
-	Params.bUseGrenade = false;
-	TestEqual(TEXT("Switched off"), Run({ Shooters(1, 40.f) }, Grenade(), Params).ClearedShare, 0.f);
+	FBalanceSetupStats Launcher = Rifle();
+	Launcher.Weapon->ExplosionDamage = 10.f;
+	const auto ClearTime = [&Launcher](const int32 Enemies, const int32 Targets)
+	{
+		FBalanceEncounterParams Params = Certain();
+		Params.ExplosionTargets = Targets;
+		return Run({ Shooters(Enemies, 40.f) }, Launcher, Params).ClearTime;
+	};
+	TestEqual(TEXT("Only the target: 20 a shot, one after the other"), ClearTime(2, 1), 1.5f, 0.001f);
+	TestEqual(TEXT("The neighbour is caught, too"), ClearTime(2, 2), 1.f, 0.001f);
+	TestEqual(TEXT("... but no third one"), ClearTime(3, 2), 2.f, 0.001f);
+	TestEqual(TEXT("All three are caught"), ClearTime(3, 3), 1.5f, 0.001f);
 	return true;
 }
 
@@ -144,17 +132,17 @@ bool FBalanceLabEncounterShieldTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabEncounterTest;
 	// 20 shots: dead at 9.5 s after 19 hits.
-	TestEqual(TEXT("No shield"), Run({ Shooters(1, 200.f) }, Rifle()).Damage, 190.f, 0.001f);
-	TestEqual(TEXT("The shield stops 60"), Run({ Shooters(1, 200.f) }, WithShield(100.f, 1000.f)).Damage, 130.f, 0.001f);
-	TestEqual(TEXT("It is still down in the next wave"),
-		Run({ Shooters(1, 200.f), Shooters(1, 200.f) }, WithShield(100.f, 1000.f)).Damage, 320.f, 0.001f);
-	// Broken by the hit at 2.5 s, ready at 5.5 s: up for the hits at 5.5-8 s, broken again.
-	TestEqual(TEXT("Raised again after the cooldown"), Run({ Shooters(1, 200.f) }, WithShield(100.f, 3.f)).Damage, 70.f, 0.001f);
-	// Down at 1 s, ready at 2 s, raised with the second wave at 3.5 s: of its hits only those at 4.5 and 5 s pass.
-	TestEqual(TEXT("Not wasted on the pause"), Run({ Shooters(1, 20.f), Shooters(1, 70.f) }, WithShield(1.f, 1.f)).Damage, 20.f, 0.001f);
+	const TArray<FWave> Wave = { Shooters(1, 200.f) };
+	TestEqual(TEXT("No shield"), Run(Wave, Rifle()).Damage, 190.f, 0.001f);
+	TestEqual(TEXT("The shield stops 60"), Run(Wave, WithShield(0.f)).Damage, 130.f, 0.001f);
+	TestEqual(TEXT("It is still overheated in the next wave"), Run({ Wave[0], Wave[0] }, WithShield(0.f)).Damage, 320.f, 0.001f);
+	TestEqual(TEXT("Cooling as fast as it is hit it stops everything"), Run(Wave, WithShield(20.f)).Damage, 0.f, 0.001f);
+	FBalanceSetupStats Fast = Rifle();
+	Fast.Shield = BalanceLabTest::Shield(10.f, 5.f);
+	TestEqual(TEXT("Cold after 2 s: every fourth hit"), Run(Wave, Fast).Damage, 140.f, 0.001f);
 	FBalanceEncounterParams Params = Certain();
 	Params.bUseShield = false;
-	TestEqual(TEXT("Switched off"), Run({ Shooters(1, 200.f) }, WithShield(100.f, 3.f), Params).Damage, 190.f, 0.001f);
+	TestEqual(TEXT("Switched off"), Run(Wave, WithShield(0.f), Params).Damage, 190.f, 0.001f);
 	return true;
 }
 

@@ -33,23 +33,21 @@ enum class EBalanceText : uint8
 	HoverSetup,
 	ShotsFormat,
 	TimeFormat,
-	CostFormat,
 	EnemyColumn,
 	HealthColumn,
 	BodyShotsColumn,
 	BodyTimeColumn,
 	HeadShotsColumn,
 	HeadTimeColumn,
-	CostColumn,
-	GrenadesColumn,
+	MagazinesColumn,
 	Accuracy,
 	AccuracyTip,
 	Headshots,
 	HeadshotsTip,
 	EnemyAccuracy,
 	EnemyAccuracyTip,
-	Grenade,
-	GrenadeTargetsTip,
+	ExplosionTargets,
+	ExplosionTargetsTip,
 	Shield,
 	Remember,
 	RememberTip,
@@ -131,7 +129,7 @@ public:
 
 	/** Highest numbers of the fields. */
 	UPROPERTY(Config, EditAnywhere, Category = "Window", meta = (ClampMin = 1))
-	int32 MaxGrenadeTargets = 1;
+	int32 MaxExplosionTargets = 1;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Window", meta = (ClampMin = 1))
 	int32 MaxPellets = 1;

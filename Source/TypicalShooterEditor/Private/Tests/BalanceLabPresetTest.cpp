@@ -10,7 +10,6 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "Loot/LootGenerator.h"
-#include "PowerGrid/ReceiverSlots.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/LootTestFixture.h"
 #include "BalanceLabPresetItems.h"
@@ -98,10 +97,11 @@ bool FBalanceLabPresetStartingItemsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The starting set shoots"), Stats.Weapon.IsSet());
 	TestTrue(TEXT("It has a usable preset"), Preset->FindProblems().Num() == 1); // no fight yet
 
-	Preset->Items = { BalanceLabTest::GrenadeReceiver() };
+	Preset->Items = { FixedItem(Expected.Last().Location) };
 	const TArray<FBalanceSetupItem> Replaced = Preset->MakeItems(1);
 	TestEqual(TEXT("An own item takes the place of the starting one"), Replaced.Num(), Expected.Num());
-	TestTrue(TEXT("... and works"), BalanceSetup::Resolve(Replaced).Grenade.IsSet());
+	const FBalanceSetupItem* Own = Replaced.FindByPredicate([&Expected](const FBalanceSetupItem& Item) { return Item.Location == Expected.Last().Location; });
+	TestTrue(TEXT("... it lies there"), Own && Own->Manifest.Fragments.Num() == 1 && Own->Manifest.GetFragmentOfType<FInfo_ItemFragment>());
 	return true;
 }
 

@@ -49,6 +49,8 @@ FBalanceWeapon BalanceItemWeapon::Make(const FItemBuildValues& Values, const UIt
 		Weapon.ExplosionDamage = Explosion.Damage.GetTotal();
 	}
 	Weapon.NumProjectiles = Attack.Pattern.GetNumProjectiles();
+	Weapon.CritChance = Values.Get(ItemBuildTags::Item_Property_CritChance);
+	Weapon.CritDamage = Values.Get(ItemBuildTags::Item_Property_CritDamage);
 	// A burst per magazine without a pause for the reload: fires on for ever.
 	Weapon.MagazineSize = FMath::Max(Weapon.Stats.ShotsPerBurst, 1);
 	const float Limit = Values.Get(ItemBuildTags::Item_Property_MaxHeat);

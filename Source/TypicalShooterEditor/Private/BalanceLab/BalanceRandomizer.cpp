@@ -13,6 +13,7 @@
 #include "Loot/LootOriginFragment.h"
 #include "Loot/LootRarity.h"
 #include "Loot/LootTable.h"
+#include "Stats/CharacterStats.h"
 #include "TypicalShooterCharacter.h"
 
 namespace BalanceRandomizerPrivate
@@ -164,12 +165,12 @@ float BalanceRandomizer::GetScore(const FBalanceSetupStats& Stats)
 	{
 		Clock.Fire();
 	}
-	const float Crits = 1.f + CharacterStats::CritChance(Stats.Bonuses.Get(ECharacterStat::CritChance))
-		* (CharacterStats::CritMultiplier(Stats.Bonuses.Get(ECharacterStat::CritDamage)) - 1.f);
+	const float Crits = 1.f + CharacterStats::CritChance(Weapon.CritChance)
+		* (CharacterStats::CritMultiplier(Weapon.CritDamage) - 1.f);
 	const float Damage = Weapon.GetHitDamage() * Weapon.NumProjectiles * Shots * Crits;
 	const float DamagePerSecond = Damage / FMath::Max(Clock.GetNextShotTime(), UBalanceLabSettings::Get().MinInterval);
-	const float Abilities = 1.f + UBalanceLabSettings::Get().AbilityWorth * ((Stats.Grenade.IsSet() ? 1 : 0) + (Stats.Shield.IsSet() || Stats.ItemShield.IsSet() ? 1 : 0));
-	return DamagePerSecond * Abilities / (1.f - CharacterStats::ArmorReduction(Stats.Bonuses.Get(ECharacterStat::Armor)));
+	const float Shield = 1.f + (Stats.Shield.IsSet() ? UBalanceLabSettings::Get().ShieldWorth : 0.f);
+	return DamagePerSecond * Shield / (1.f - CharacterStats::ArmorReduction(Stats.Armor));
 }
 
 TArray<FBalanceSetupItem> BalanceRandomizer::Arrange(TArray<FBalanceSetupItem> Items, const int32 GridRadius, const int32 Seed, TArray<int32>* SourceIndices)

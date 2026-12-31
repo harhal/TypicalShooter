@@ -32,13 +32,6 @@ namespace BalanceLabKillTest
 		return Result;
 	}
 
-	FCharacterStatValues Crits(const float Chance)
-	{
-		FCharacterStatValues Bonuses;
-		Bonuses.Add(ECharacterStat::CritChance, Chance);
-		return Bonuses;
-	}
-
 	AEnemyCharacter* Spawn(const ShootingTest::FWorldFixture& F, UClass* Class, const int32 Level)
 	{
 		const FTransform Transform(FVector(0.f, 0.f, 100.f));
@@ -80,8 +73,8 @@ bool FBalanceLabKillRealEnemiesTest::RunTest(const FString& Parameters)
 			TestEqual(*(Name + TEXT(": health")), Predicted.Health, Body->GetHealth()->GetMaxHealth(), 0.01f);
 			TestEqual(*(Name + TEXT(": head multiplier")), Predicted.HeadMultiplier, Body->GetHeadWeakSpot()->GetMultiplier());
 
-			const TOptional<FBalanceShotsToKill> BodyShots = BalanceKill::GetShots(Rifle, {}, Predicted, FBalanceShotHits::Make(Rifle, 1, 0));
-			const TOptional<FBalanceShotsToKill> HeadShots = BalanceKill::GetShots(Rifle, {}, Predicted, FBalanceShotHits::Make(Rifle, 1, 1));
+			const TOptional<FBalanceShotsToKill> BodyShots = BalanceKill::GetShots(Rifle, Predicted, FBalanceShotHits::Make(Rifle, 1, 0));
+			const TOptional<FBalanceShotsToKill> HeadShots = BalanceKill::GetShots(Rifle, Predicted, FBalanceShotHits::Make(Rifle, 1, 1));
 			if (TestTrue(*(Name + TEXT(": the rifle kills it")), BodyShots.IsSet() && HeadShots.IsSet()))
 			{
 				TestEqual(*(Name + TEXT(": body shots")), BodyShots->WithoutCrits, CountHits(Body, 10.f));
@@ -99,7 +92,7 @@ bool FBalanceLabKillPelletsTest::RunTest(const FString& Parameters)
 	const FBalanceWeapon Shotgun = Weapon(6.f, 7);
 	auto Shots = [&Shotgun](const int32 Hitting, const int32 Head)
 	{
-		const TOptional<FBalanceShotsToKill> Result = BalanceKill::GetShots(Shotgun, {}, Enemy(60.f), FBalanceShotHits::Make(Shotgun, Hitting, Head));
+		const TOptional<FBalanceShotsToKill> Result = BalanceKill::GetShots(Shotgun, Enemy(60.f), FBalanceShotHits::Make(Shotgun, Hitting, Head));
 		return Result.IsSet() ? Result->WithoutCrits : 0;
 	};
 	TestEqual(TEXT("All pellets in the body: 42 a shot"), Shots(7, 0), 2);
@@ -114,10 +107,11 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabKillCritsTest, "TypicalShooter.Balan
 bool FBalanceLabKillCritsTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabKillTest;
-	const FBalanceWeapon Rifle = Weapon(10.f);
-	auto Shots = [&Rifle](const float Chance)
+	auto Shots = [](const float Chance)
 	{
-		return BalanceKill::GetShots(Rifle, Crits(Chance), Enemy(60.f), FBalanceShotHits::Make(Rifle, 1, 0)).Get(FBalanceShotsToKill());
+		FBalanceWeapon Rifle = Weapon(10.f);
+		Rifle.CritChance = Chance;
+		return BalanceKill::GetShots(Rifle, Enemy(60.f), FBalanceShotHits::Make(Rifle, 1, 0)).Get(FBalanceShotsToKill());
 	};
 	const FBalanceShotsToKill Never = Shots(0.f);
 	TestEqual(TEXT("No crits: 6 shots"), Never.WithoutCrits, 6);

@@ -114,17 +114,13 @@ bool FBalanceLabWindowSwitchesTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabWindowTest;
 	FBalanceLabModel Model;
-	Model.GetPreset().Items = { BalanceLabTest::GrenadeReceiver(), BalanceLabTest::ShieldItem() };
+	Model.GetPreset().Items = { BalanceLabTest::ShieldItem() };
 	Model.Recalculate();
-	const float Both = GetTotalDamage(Model.GetCurrent());
-	Model.SetUseGrenade(false);
-	const float WithoutGrenade = GetTotalDamage(Model.GetCurrent());
-	TestTrue(TEXT("Without the grenade the fight costs more"), WithoutGrenade > Both);
+	const float Shielded = GetTotalDamage(Model.GetCurrent());
 	Model.SetUseShield(false);
-	TestTrue(TEXT("... and without the shield even more"), GetTotalDamage(Model.GetCurrent()) > WithoutGrenade);
-	Model.SetUseGrenade(true);
+	TestTrue(TEXT("Without the shield the fight costs more"), GetTotalDamage(Model.GetCurrent()) > Shielded);
 	Model.SetUseShield(true);
-	TestEqual(TEXT("Back to the same numbers"), GetTotalDamage(Model.GetCurrent()), Both);
+	TestEqual(TEXT("Back to the same numbers"), GetTotalDamage(Model.GetCurrent()), Shielded);
 	return true;
 }
 

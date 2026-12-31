@@ -8,7 +8,6 @@
 #include "BalanceLab/BalanceKillTable.h"
 #include "BalanceLab/BalanceLabModel.h"
 #include "Enemies/EnemyCharacter.h"
-#include "BalanceLabPresetItems.h"
 #include "Tests/ShootingTestFixture.h"
 
 namespace BalanceLabKillTableTest
@@ -30,8 +29,6 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabKillTableRowsTest, "TypicalShooter.B
 bool FBalanceLabKillTableRowsTest::RunTest(const FString& Parameters)
 {
 	FBalanceLabModel Model;
-	Model.GetPreset().Items = { BalanceLabTest::GrenadeReceiver() };
-	Model.Recalculate();
 	const TArray<FBalanceKillRow> Rows = Model.GetKills();
 	if (!TestEqual(TEXT("A row per enemy blueprint"), Rows.Num(), BalanceKillTable::FindEnemyClasses().Num())
 		|| !TestTrue(TEXT("... all types of the game"), Rows.Num() >= 7))
@@ -45,7 +42,7 @@ bool FBalanceLabKillTableRowsTest::RunTest(const FString& Parameters)
 	}
 	for (const FBalanceKillRow& Row : Rows)
 	{
-		TestTrue(*FString::Printf(TEXT("%s dies"), *Row.Enemy.ToString()), Row.Health > 0.f && Row.Body.IsSet() && Row.Head.IsSet() && Row.Grenades.IsSet());
+		TestTrue(*FString::Printf(TEXT("%s dies"), *Row.Enemy.ToString()), Row.Health > 0.f && Row.Body.IsSet() && Row.Head.IsSet());
 		TestTrue(*FString::Printf(TEXT("%s: the head is no harder"), *Row.Enemy.ToString()), Row.Head && Row.Body && Row.Head->Average <= Row.Body->Average);
 	}
 	Model.GetPreset().EnemyLevel = 40;
@@ -54,8 +51,7 @@ bool FBalanceLabKillTableRowsTest::RunTest(const FString& Parameters)
 	Model.GetPreset().bUseStartingItems = false;
 	Model.GetPreset().Items.Reset();
 	Model.Recalculate();
-	TestFalse(TEXT("Without items there is no grenade"), Model.GetKills()[0].Grenades.IsSet());
-	TestTrue(TEXT("... the built-in weapon still kills (ItemUpgrades R2a)"), Model.GetKills()[0].Body.IsSet());
+	TestTrue(TEXT("Without items the built-in weapon still kills (ItemUpgrades R2a)"), Model.GetKills()[0].Body.IsSet());
 	return true;
 }
 

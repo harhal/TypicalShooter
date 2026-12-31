@@ -1,5 +1,5 @@
 // A hypothetical fight of a setup against waves of enemies (BalanceLab R0a-R0b1): the player kills them one by one, the
-// living attack by their tokens; the grenade and the shield are used as soon as they are ready.
+// living attack by their tokens; the shield works by itself.
 
 #pragma once
 
@@ -28,9 +28,8 @@ struct FBalanceEncounterParams
 	float HeadShare = UBalanceLabSettings::Get().HeadShare;
 	/** Share of the enemies' hits that reach the player, 0-1. */
 	float EnemyAccuracy = UBalanceLabSettings::Get().EnemyAccuracy;
-	/** Enemies one grenade catches at full damage. */
-	int32 GrenadeTargets = UBalanceLabSettings::Get().GrenadeTargets;
-	bool bUseGrenade = true;
+	/** Enemies one explosion catches at full damage. */
+	int32 ExplosionTargets = UBalanceLabSettings::Get().ExplosionTargets;
 	bool bUseShield = true;
 	/** A longer fight is given up, seconds. */
 	float MaxTime = UBalanceLabSettings::Get().MaxFightTime;
@@ -43,8 +42,6 @@ struct FBalanceEncounterResult
 	float Damage = 0.f;
 	/** The unluckiest fights (TailShare of UBalanceLabSettings) cost this much or more. */
 	float DamageWorstTail = 0.f;
-	/** Part of Damage taken by the setup's own pain converters. */
-	float HealthPaid = 0.f;
 	float ClearTime = 0.f;
 	/** Share of fights in which the player outlives every wave, 0-1. */
 	float WinShare = 0.f;
