@@ -215,6 +215,34 @@ namespace BossArenaFlowTest
 		});
 	}
 
+	/** A run whose first level has bonus lifts: where none fits a level has fewer, down to none (LevelRooms), so a random run is no scenario. */
+	constexpr int32 RunSeedWithBonusLift = 6659;
+
+	/** Starts PIE on Lvl_Rooms with this run; the editor's copy of the builder keeps its own seed. */
+	void StartRun(const int32 RunSeed)
+	{
+		const auto SetSeed = [](const int32 Seed)
+		{
+			ALevelRoomsBuilder* Edited = *TActorIterator<ALevelRoomsBuilder>(GEditor->GetEditorWorldContext().World());
+			const int32 Before = Edited->Seed;
+			Edited->Seed = Seed;
+			return Before;
+		};
+		const TSharedRef<int32> Own = MakeShared<int32>(0);
+		ADD_LATENT_AUTOMATION_COMMAND(FEditorLoadMap(TestMaps::Rooms));
+		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([=]() { *Own = SetSeed(RunSeed); return true; }));
+		ADD_LATENT_AUTOMATION_COMMAND(FStartPIECommand(false));
+		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([=]()
+		{
+			if (!PIETestWorld::FindAuthority())
+			{
+				return false;
+			}
+			SetSeed(*Own);
+			return true;
+		}));
+	}
+
 	void AddBeatBoss(FAutomationTestBase* Test, const TSharedRef<FState>& State)
 	{
 		WaitUntil(Test, State, TEXT("The player is in the boss arena"), 1.0, [State]() { return State->EnterBossArena(); });
@@ -255,7 +283,7 @@ bool FBossArenaFlowTest::RunTest(const FString& Parameters)
 	const TSharedRef<FState> State = MakeShared<FState>();
 	AEnemyWaveSpawner::SetWavesEnabled(true);
 	PlayerMortalityTestGuard::KeepPlayersImmortal();
-	TestMaps::StartPIE(TestMaps::Rooms);
+	StartRun(RunSeedWithBonusLift);
 	WaitUntil(this, State, TEXT("PIE built the level with a bonus lift"), 20.0, [State]() { return State->TryResolve(); });
 	AddLeaveInVain(this, State);
 	AddBeatBoss(this, State);
