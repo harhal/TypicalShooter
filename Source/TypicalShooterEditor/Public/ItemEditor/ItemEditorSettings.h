@@ -6,6 +6,8 @@
 #include "Engine/DeveloperSettings.h"
 #include "ItemEditorSettings.generated.h"
 
+class UItemDefinition;
+
 UENUM()
 enum class EItemEditorText : uint8
 {
@@ -21,7 +23,8 @@ enum class EItemEditorText : uint8
 	RolesSection,
 	ResourcesSection,
 	SetPortUndo,
-	NoProblems
+	NoProblems,
+	PresetTitle
 };
 
 /** The value's name is the id of the tab in the saved layout: renaming one needs a new Layout name. */
@@ -31,6 +34,20 @@ enum class EItemEditorTab : uint8
 	Ports,
 	Problems,
 	Details
+};
+
+/** What a new item starts from (ItemUpgrades R33). */
+USTRUCT()
+struct FItemEditorPreset
+{
+	GENERATED_BODY()
+
+	UPROPERTY(Config, EditAnywhere, Category = "Preset")
+	FText Name;
+
+	/** An item of the game; the new one gets its data without the name, the description and the icon. */
+	UPROPERTY(Config, EditAnywhere, Category = "Preset")
+	TSoftObjectPtr<UItemDefinition> Item;
 };
 
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Item Editor"))
@@ -43,6 +60,14 @@ public:
 
 	static const UItemEditorSettings& Get() { return *GetDefault<UItemEditorSettings>(); }
 	static const FText& GetText(EItemEditorText Text);
+
+	/** Offered for a new item in the content browser, in this order. */
+	UPROPERTY(Config, EditAnywhere, Category = "New Item", meta = (TitleProperty = "Name"))
+	TArray<FItemEditorPreset> Presets;
+
+	/** Name of a new asset until the user types another one. */
+	UPROPERTY(Config, EditAnywhere, Category = "New Item")
+	FString NewAssetName;
 
 	/** Id of the window for the editor. */
 	UPROPERTY(Config, EditAnywhere, Category = "Window")
