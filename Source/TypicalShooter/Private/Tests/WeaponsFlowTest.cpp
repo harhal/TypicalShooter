@@ -171,7 +171,7 @@ bool FWeaponsFlowTest::RunTest(const FString& Parameters)
 	Step([this, State]()
 	{
 		State->Heat->AddHeat(State->Centre, State->Builds->GetSlotBuild(State->Centre)->GetValues()->Get(ItemBuildTags::Item_Property_MaxHeat));
-		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Reload")), IE_Pressed);
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_CoolWeapon")), IE_Pressed);
 	}, 0.1f);
 	Step([this, State]()
 	{
@@ -185,7 +185,7 @@ bool FWeaponsFlowTest::RunTest(const FString& Parameters)
 	}, 0.6f);
 	Step([State]()
 	{
-		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Reload")), IE_Released);
+		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_CoolWeapon")), IE_Released);
 	}, 0.1f);
 	Step([this, State]()
 	{

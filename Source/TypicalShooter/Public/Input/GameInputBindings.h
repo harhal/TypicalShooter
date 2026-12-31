@@ -13,9 +13,9 @@ class UEnhancedInputUserSettings;
 /** One row of the rebind screen. */
 struct FGameInputBinding
 {
-	/** The action's asset name (IA_Reload). */
+	/** The action's asset name (IA_CoolWeapon). */
 	FName Action;
-	/** Player Mappable Keys name (Reload). */
+	/** Player Mappable Keys name (CoolWeapon). */
 	FName MappingName;
 	FText DisplayName;
 	FText Category;

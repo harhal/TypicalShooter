@@ -53,9 +53,9 @@ bool FInputKeysFromAssetsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	{
-		const FScopedKeySwap Swap(*Attack, TEXT("IA_Reload"), EKeys::T, [](const FKey& Key) { return !Key.IsGamepadKey(); });
-		TestNotNull(TEXT("IMC_Attack maps IA_Reload to a keyboard key"), Swap.Mapping);
-		TestEqual(TEXT("Reload's default keyboard key follows the asset"), GameInput::GetDefaultKeyboardKey(TEXT("IA_Reload")), EKeys::T);
+		const FScopedKeySwap Swap(*Attack, TEXT("IA_CoolWeapon"), EKeys::T, [](const FKey& Key) { return !Key.IsGamepadKey(); });
+		TestNotNull(TEXT("IMC_Attack maps IA_CoolWeapon to a keyboard key"), Swap.Mapping);
+		TestEqual(TEXT("The cooling's default keyboard key follows the asset"), GameInput::GetDefaultKeyboardKey(TEXT("IA_CoolWeapon")), EKeys::T);
 	}
 	{
 		const FScopedKeySwap Swap(*Inventory, TEXT("IA_InventoryRotate"), EKeys::Gamepad_LeftTrigger, [](const FKey& Key) { return Key.IsGamepadKey(); });

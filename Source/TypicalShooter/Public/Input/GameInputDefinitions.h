@@ -25,7 +25,7 @@ enum class EGameInputAction : uint8
 	Shield,
 	Sprint,
 	SprintToggle,
-	Reload,
+	CoolWeapon,
 	Dodge,
 	/** The weapons of the row, left to right (ItemUpgrades R16). */
 	Weapon1,
@@ -54,7 +54,7 @@ enum class EGameInputContext : uint8
 	Gameplay,
 	/** While the inventory screen is open; consumes its keys. */
 	Inventory,
-	/** The pawn's attacks, sprint, dodge, reload. */
+	/** The pawn's attacks, sprint, dodge, cooling. */
 	Attack,
 	/** While the pause menu or a lobby station screen is open; consumes its keys. */
 	Dialog,

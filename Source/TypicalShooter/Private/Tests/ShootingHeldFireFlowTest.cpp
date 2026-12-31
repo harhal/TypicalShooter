@@ -242,7 +242,7 @@ bool FShootingClientHeldFireTest::RunTest(const FString& Parameters)
 	ADD_LATENT_AUTOMATION_COMMAND(FWaitLatentCommand(0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, State, CoolingStarted, CooledSlot]()
 	{
-		State->Hold(EGameInputAction::Reload);
+		State->Hold(EGameInputAction::CoolWeapon);
 		*CoolingStarted = *CoolingStarted == 0.0 ? FPlatformTime::Seconds() : *CoolingStarted;
 		if (FPlatformTime::Seconds() - *CoolingStarted < 0.5)
 		{

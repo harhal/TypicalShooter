@@ -67,7 +67,7 @@ private:
 	TObjectPtr<UInputAction> SprintToggleAction;
 
 	UPROPERTY(Transient)
-	TObjectPtr<UInputAction> ReloadAction;
+	TObjectPtr<UInputAction> CoolWeaponAction;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> DodgeAction;

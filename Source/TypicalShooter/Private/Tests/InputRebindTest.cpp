@@ -97,13 +97,13 @@ bool FInputRebindTest::RunTest(const FString& Parameters)
 {
 	using namespace InputRebindTest;
 	const TSharedRef<FState> State = MakeShared<FState>();
-	// Defaults come from the input assets (edited by hand); the test rebinds Reload to a key none of them uses.
-	const FKey Reload = GameInput::GetDefaultKeyboardKey(TEXT("IA_Reload"));
-	const FKey GamepadReload = GameInput::FindGamepadKey(EGameInputContext::Attack, TEXT("IA_Reload"));
+	// Defaults come from the input assets (edited by hand); the test rebinds Cooling to a key none of them uses.
+	const FKey Cooling = GameInput::GetDefaultKeyboardKey(TEXT("IA_CoolWeapon"));
+	const FKey GamepadCooling = GameInput::FindGamepadKey(EGameInputContext::Attack, TEXT("IA_CoolWeapon"));
 	const FKey Take = GameInput::GetDefaultKeyboardKey(TEXT("IA_InventoryTake"));
 	const FKey NewKey = EKeys::F12;
-	if (!TestTrue(TEXT("Reload has keyboard and gamepad keys, Take a keyboard key"), Reload.IsValid() && GamepadReload.IsValid() && Take.IsValid())
-		|| !TestTrue(TEXT("The new key is no default"), Reload != NewKey && Take != NewKey))
+	if (!TestTrue(TEXT("Cooling has keyboard and gamepad keys, Take a keyboard key"), Cooling.IsValid() && GamepadCooling.IsValid() && Take.IsValid())
+		|| !TestTrue(TEXT("The new key is no default"), Cooling != NewKey && Take != NewKey))
 	{
 		return false;
 	}
@@ -116,9 +116,9 @@ bool FInputRebindTest::RunTest(const FString& Parameters)
 		{
 			UEnhancedInputUserSettings& Settings = *State->GetSettings();
 			GameInputBindings::ResetAll(Settings);
-			TestFalse(TEXT("a gamepad key is refused"), GameInputBindings::Rebind(Settings, TEXT("IA_Reload"), EKeys::Gamepad_FaceButton_Top));
+			TestFalse(TEXT("a gamepad key is refused"), GameInputBindings::Rebind(Settings, TEXT("IA_CoolWeapon"), EKeys::Gamepad_FaceButton_Top));
 			TestFalse(TEXT("an action that is not mappable is refused"), GameInputBindings::Rebind(Settings, TEXT("IA_InventoryNavigate"), NewKey));
-			TestTrue(TEXT("Reload -> the new key"), GameInputBindings::Rebind(Settings, TEXT("IA_Reload"), NewKey));
+			TestTrue(TEXT("Cooling -> the new key"), GameInputBindings::Rebind(Settings, TEXT("IA_CoolWeapon"), NewKey));
 			return true;
 		}
 		if (FPlatformTime::Seconds() - State->WaitStarted > 20.0)
@@ -128,29 +128,29 @@ bool FInputRebindTest::RunTest(const FString& Parameters)
 		}
 		return false;
 	}));
-	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State, Reload, GamepadReload, Take, NewKey]()
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State, Cooling, GamepadCooling, Take, NewKey]()
 	{
 		if (!State->GetSettings())
 		{
 			return;
 		}
-		TestTrue(TEXT("Reload is on the new key"), State->IsMapped(TEXT("IA_Reload"), NewKey));
-		TestFalse(TEXT("Reload is no longer on its default"), State->IsMapped(TEXT("IA_Reload"), Reload));
-		TestTrue(TEXT("Reload keeps its gamepad key"), State->IsMapped(TEXT("IA_Reload"), GamepadReload));
+		TestTrue(TEXT("Cooling is on the new key"), State->IsMapped(TEXT("IA_CoolWeapon"), NewKey));
+		TestFalse(TEXT("Cooling is no longer on its default"), State->IsMapped(TEXT("IA_CoolWeapon"), Cooling));
+		TestTrue(TEXT("Cooling keeps its gamepad key"), State->IsMapped(TEXT("IA_CoolWeapon"), GamepadCooling));
 		// The inventory context is not applied while the inventory is closed: check its binding instead.
 		TestEqual(TEXT("inventory Transfer keeps its key"), State->GetSavedKey(TEXT("IA_InventoryTake")), Take);
-		TestEqual(TEXT("saved Reload key"), State->GetSavedKey(TEXT("IA_Reload")), NewKey);
+		TestEqual(TEXT("saved Cooling key"), State->GetSavedKey(TEXT("IA_CoolWeapon")), NewKey);
 		GameInputBindings::ResetAll(*State->GetSettings());
 	}, 0.3f));
-	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State, Reload, NewKey]()
+	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State, Cooling, NewKey]()
 	{
 		if (!State->GetSettings())
 		{
 			return;
 		}
-		TestTrue(TEXT("after the reset Reload is on its default"), State->IsMapped(TEXT("IA_Reload"), Reload));
-		TestFalse(TEXT("after the reset Reload is not on the new key"), State->IsMapped(TEXT("IA_Reload"), NewKey));
-		TestEqual(TEXT("saved Reload key after the reset"), State->GetSavedKey(TEXT("IA_Reload")), Reload);
+		TestTrue(TEXT("after the reset Cooling is on its default"), State->IsMapped(TEXT("IA_CoolWeapon"), Cooling));
+		TestFalse(TEXT("after the reset Cooling is not on the new key"), State->IsMapped(TEXT("IA_CoolWeapon"), NewKey));
+		TestEqual(TEXT("saved Cooling key after the reset"), State->GetSavedKey(TEXT("IA_CoolWeapon")), Cooling);
 	}, 0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	EnemyWavesTestGuard::RestoreEnemyWaves();
