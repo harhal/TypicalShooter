@@ -63,6 +63,9 @@ struct TYPICALSHOOTER_API FItemGridDisplay
 	TArray<FItemPlaceDisplay> Places;
 	/** In open cells. */
 	TArray<FItemSlotDisplay> Slots;
+	/** Cells that do not work now and the ones fuses protect from that (IchorAndBomb R25, R26). */
+	TArray<FHhAxialCoord> Disabled;
+	TArray<FHhAxialCoord> Protected;
 
 	const FItemCellDisplay* FindCell(const FHhAxialCoord& Location) const;
 	bool operator==(const FItemGridDisplay&) const = default;

@@ -5,6 +5,7 @@
 #include "UI/ItemGrid/ItemCellArt.h"
 #include "UI/ItemGrid/ItemCellSettings.h"
 #include "UI/ItemGrid/ItemGridDisplay.h"
+#include "UI/Slate/SlatePolygon.h"
 #include "UI/Style/HudStyle.h"
 
 FVector2D ItemCellGeometry::GetDirection(const EHexFace Face)
@@ -104,4 +105,18 @@ int32 FItemCellPainter::PaintOutline(const FVector2D& Center, const float Size, 
 		FSlateDrawElement::MakeLines(Elements, Layer, Geometry.ToPaintGeometry(), Bracket, ESlateDrawEffect::None, Tint, false, Thickness);
 	}
 	return Layer + 1;
+}
+
+int32 FItemCellPainter::PaintDisabled(const FVector2D& Center, const int32 Layer) const
+{
+	const UItemCellSettings& Look = UItemCellSettings::Get();
+	const FLinearColor Color = Look.DisabledColor.CopyWithNewOpacity(Look.DisabledColor.A * Opacity);
+	SlatePolygon::Fill(SlatePolygon::MakeHexFill(Center, HexSize * Look.DisabledFill, 1.f), Color, Geometry, Elements, Layer);
+	return PaintOutline(Center, HexSize * Look.DisabledFill, 1.f, Look.DisabledColor.CopyWithNewOpacity(1.f), Layer + 1);
+}
+
+int32 FItemCellPainter::PaintProtected(const FVector2D& Center, const int32 Layer) const
+{
+	const UItemCellSettings& Look = UItemCellSettings::Get();
+	return PaintOutline(Center, HexSize * Look.ProtectedOutline, 1.f, Look.ProtectedColor, Layer);
 }

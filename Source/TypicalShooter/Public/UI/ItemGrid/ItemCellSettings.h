@@ -73,4 +73,18 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "Places", meta = (ClampMin = 0, ClampMax = 1))
 	float PlaceOpacity = 0.f;
+
+	/** The fill over a cell that does not work: centre to corner, its colour with opacity. */
+	UPROPERTY(Config, EditAnywhere, Category = "Outage", meta = (ClampMin = 0))
+	float DisabledFill = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Outage")
+	FLinearColor DisabledColor = FLinearColor::Transparent;
+
+	/** The outline of a cell a fuse protects: centre to corner. */
+	UPROPERTY(Config, EditAnywhere, Category = "Outage", meta = (ClampMin = 0))
+	float ProtectedOutline = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Outage")
+	FLinearColor ProtectedColor = FLinearColor::Transparent;
 };

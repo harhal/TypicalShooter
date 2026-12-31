@@ -1,7 +1,7 @@
 // The enemy types over the network (enemy tactics R21, R22) in Play In Editor on Lvl_TestSandbox as a listen server with
-// a client. The level's wave spawner fields every type after its shooter waves. The six type blueprints (and a BP_Enemy)
+// a client. The level's wave spawner fields every type after its shooter waves. The five type blueprints (and a BP_Enemy)
 // are spawned around the client's player with their AI: each type attacks it its own way, and the client sees every
-// sign - the dog's and the drone's wind-up, the caster's mark, the hacker's channel, the buffer's link, the summoner's
+// sign - the dog's and the drone's wind-up, the caster's mark, the buffer's link, the summoner's
 // ritual - on its copies, which wear their grey box looks; the drone's copy shows its active mode (open wings).
 
 #include "Misc/AutomationTest.h"
@@ -35,7 +35,6 @@ namespace EnemiesTypesFlowTest
 		{EnemyTypesTestContent::CyberDog, EEnemyTelegraphKind::WindUp},
 		{EnemyTypesTestContent::ImpDrone, EEnemyTelegraphKind::WindUp},
 		{EnemyTypesTestContent::Caster, EEnemyTelegraphKind::Mark},
-		{EnemyTypesTestContent::Hacker, EEnemyTelegraphKind::Channel},
 		{EnemyTypesTestContent::Buffer, EEnemyTelegraphKind::Link},
 		{EnemyTypesTestContent::Summoner, EEnemyTelegraphKind::Ritual},
 	};

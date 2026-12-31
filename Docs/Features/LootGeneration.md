@@ -33,7 +33,8 @@
   одинаковые манифесты.
 - R7. **Текст**: имя, описание и иконка — из ассета, числа в описании — этого экземпляра, ниже — строки модификаторов.
 - R8. Сгенерированный предмет несёт **фрагмент происхождения** (`FLootOrigin_ItemFragment`): ассет, редкость,
-  уровень, выпавшие модификаторы, seed. Ручные предметы его не имеют.
+  уровень, выпавшие модификаторы, seed. Ручные предметы его не имеют. У предмета без разброса (`FLootVariety_ItemFragment`), например
+  предохранителя, все экземпляры одинаковы: редкость не записывается и не показывается.
 - R9. **Контейнер**: у `AItemsContainer` есть `LootTable`, `LootLevel` и `LootSeed` (0 = случайный). На сервере при первом
   открытии (R16) после ручного `ItemsManifest` (он остаётся) кладутся предметы из броска таблицы, по той же гекс-спирали;
   не поместившиеся — Warning в лог. Без таблицы поведение прежнее.
@@ -83,22 +84,22 @@
   тест: `TypicalShooter.Loot.Range.*`
 - [x] 2. `ULootItemTemplate` (тип, фиксированные фрагменты, формы с весами, поворот) + `LootGenerator::Generate`
   + `FLootOrigin_ItemFragment`, детерминизм по seed — тест: `TypicalShooter.Loot.Generator.Shape`,
-  `.Determinism`
-- [x] 3. Числа энергосети источника / приёмника из диапазонов с уровнем — тест: `TypicalShooter.Loot.Generator.PowerParams`
+  `.Determinism` (удалены 2026-12-31)
+- [x] 3. Числа энергосети источника / приёмника из диапазонов с уровнем — тест: `TypicalShooter.Loot.Generator.PowerParams` (удалены 2026-12-31)
 - [x] 4. `ULootRarity` + `ULootModifier`: выбор по слотам (тег, тир строго, веса, без повторов, пропуск без
-  кандидата) → `FPowerEffects_ItemFragment` — тест: `TypicalShooter.Loot.Modifiers.*`, `.Generator.Modifiers`
+  кандидата) → `FPowerEffects_ItemFragment` — тест: `TypicalShooter.Loot.Modifiers.*`, `.Generator.Modifiers` (удалён 2026-12-31)
 - [x] 4б. Уровень GE модификатора = уровень предмета: поле уровня в `FPowerThresholdEffect`, его учитывает
-  `UPowerEffectsComponent` (затрагивает энергосеть, поэтому отдельный шаг) — тест: `TypicalShooter.PowerGrid.Effects.*`,
-  `TypicalShooter.Loot.Generator.Modifiers`
+  `UPowerEffectsComponent` (затрагивает энергосеть, поэтому отдельный шаг) — тест: `TypicalShooter.PowerGrid.Effects.*` (удалены 2026-12-31),
+  `TypicalShooter.Loot.Generator.Modifiers` (удалён 2026-12-31)
 - [x] 5. `FInfo_ItemFragment`: имя, описание с плейсхолдерами + строки модификаторов, иконка по редкости —
-  тест: `TypicalShooter.Loot.Generator.Info`
+  тест: `TypicalShooter.Loot.Generator.Info` (удалены 2026-12-31)
 - [x] 6. `ULootTable`: количество, шаблоны по весам, редкость по весам-кривым от уровня — тест:
   `TypicalShooter.Loot.Table.*`
 - [x] 7. `AItemsContainer`: `LootTable` / `LootLevel` / `LootSeed`, заполнение после ручного манифеста — тест:
   `TypicalShooter.Loot.Container.Fill`
 - [x] 8. UI: цвет редкости в сетке и инфо-панели — тест: `TypicalShooter.Loot.UI.Rarity*`
-- [x] 9. UI: процедурная подложка с выходами + иконка по центру — тест: `TypicalShooter.Loot.UI.Underlay`
-  (+ скриншот из `PowerGrid.Flow` для визуальной проверки)
+- [x] 9. UI: процедурная подложка с выходами + иконка по центру — тест: `TypicalShooter.Loot.UI.Underlay` (удалены 2026-12-31)
+  (+ скриншот из `PowerGrid.Flow` (удалён 2026-12-31) для визуальной проверки)
 - [x] 10. Контент: 2–3 редкости, несколько модификаторов, шаблоны источника / коннектора / приёмника, лут-таблица;
   подключить к одному контейнеру на `Lvl_FirstPerson` — ручная проверка в PIE + `TypicalShooter.Inventory.UIFlow`
 
@@ -259,4 +260,4 @@
 - [x] Уровень лута из прогресса забега (`ALevelRoomsBuilder::GetLootLevel`) — [Run](Run.md).
 
 ---
-_Сверено с кодом: 2026-12-31; открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-31; открытые задачи — 2026-12-16; имена тестов — 2026-12-31_

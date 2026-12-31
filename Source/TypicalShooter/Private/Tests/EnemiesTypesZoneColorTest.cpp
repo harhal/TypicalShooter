@@ -1,6 +1,6 @@
 // Tests for the colours of the circles on the floor (Docs/Features/CasterBody.md R14): the caster's mark and fire are in the
 // caster's own colour; the summoner's circle hurts nobody and is not in the colour of that fire. It is in the summoner's own,
-// acid pink (Docs/Features/HackerBody.md R4).
+// acid pink (Docs/Features/SummonerBody.md R2).
 
 #include "Misc/AutomationTest.h"
 

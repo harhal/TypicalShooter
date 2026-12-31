@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AbilitySystemComponent.h"
 #include "AssetCompilingManager.h"
 #include "Components/StaticMeshComponent.h"
 #include "EngineUtils.h"
@@ -42,7 +43,7 @@ namespace NeoPlasmaTest
 		return Container;
 	}
 
-	/** Something that takes damage and counts it. */
+	/** Something that takes damage and counts it; plasma covers it. */
 	inline USimpleDamageReceiverComponent* SpawnVictim(const ShootingTest::FWorldFixture& F, const FVector& Location)
 	{
 		AActor* Victim = F.World->SpawnActor<AActor>();
@@ -55,6 +56,9 @@ namespace NeoPlasmaTest
 		USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(Victim);
 		Receiver->MaxDurability = 10000.f;
 		Receiver->RegisterComponent();
+		UAbilitySystemComponent* Asc = NewObject<UAbilitySystemComponent>(Victim);
+		Asc->RegisterComponent();
+		Asc->InitAbilityActorInfo(Victim, Victim);
 		return Receiver;
 	}
 

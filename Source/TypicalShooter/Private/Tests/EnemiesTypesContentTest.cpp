@@ -13,7 +13,6 @@
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyCaster.h"
 #include "Enemies/Types/EnemyCyberDog.h"
-#include "Enemies/Types/EnemyHacker.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemySummoner.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -27,7 +26,7 @@ namespace EnemiesTypesContentTest
 		using namespace EnemyTypesTestContent;
 		const TMap<FString, UClass*> Parents = {
 			{CyberDog, AEnemyCyberDog::StaticClass()}, {ImpDrone, AEnemyImpDrone::StaticClass()},
-			{Caster, AEnemyCaster::StaticClass()}, {Hacker, AEnemyHacker::StaticClass()},
+			{Caster, AEnemyCaster::StaticClass()},
 			{Buffer, AEnemyBuffer::StaticClass()}, {Summoner, AEnemySummoner::StaticClass()}};
 		return Parents.FindRef(Name);
 	}

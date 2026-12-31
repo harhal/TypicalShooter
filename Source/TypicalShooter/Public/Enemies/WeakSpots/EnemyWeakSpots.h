@@ -12,7 +12,7 @@ UENUM(BlueprintType)
 enum class EEnemyWeakSpotKind : uint8
 {
 	Head,
-	/** A type's own vulnerable part (drone tank, hacker antenna...); its hit may trigger a reaction (R25). */
+	/** A type's own vulnerable part (drone tank...); its hit may trigger a reaction (R25). */
 	Core,
 };
 

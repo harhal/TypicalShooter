@@ -64,6 +64,9 @@ public:
 protected:
 	/** The caster's fire is for the player: enemies (its allies) walk through it unhurt. */
 	virtual bool CanBurn(const AActor& Actor) const;
+	/** Server: what a damage interval in the fire does to who stands in it. */
+	virtual void BurnActor(AActor& Actor) const;
+	AActor* GetDamageInstigator() const { return DamageInstigator.Get(); }
 
 private:
 	double GetServerTime() const;

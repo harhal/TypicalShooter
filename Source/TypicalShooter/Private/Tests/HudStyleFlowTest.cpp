@@ -29,7 +29,9 @@
 #include "Tests/SlateTreeTestUtils.h"
 #include "TypicalShooterPlayerController.h"
 #include "UI/InventoryUISubsystem.h"
+#include "UI/Slate/GridMap.h"
 #include "UI/Slate/SlotHeatBars.h"
+#include "UI/Widget/GridMapWidget.h"
 #include "UI/Widget/SlotHeatWidget.h"
 #include "UI/Widget/CrosshairWidget.h"
 #include "UI/Widget/InteractionListRowWidget.h"
@@ -189,6 +191,9 @@ bool FHudStyleFlowTest::RunTest(const FString& Parameters)
 		{
 			TestTrue(TEXT("The crosshair is visible"), Crosshair->GetCachedWidget()->GetVisibility().IsVisible());
 		}
+		const UGridMapWidget* GridMap = State->FindWidget<UGridMapWidget>();
+		TestTrue(TEXT("The map shows the whole grid of the inventory with its slots"), GridMap && GridMap->IsVisible() && GridMap->GetView()
+			&& GridMap->GetView()->GetMap().Cells.Num() > GridMap->GetView()->GetMap().Slots.Num() && !GridMap->GetView()->GetMap().Slots.IsEmpty());
 		const USlotHeatWidget* Counter = State->FindWidget<USlotHeatWidget>();
 		TArray<TSharedRef<SWidget>> HeatBars;
 		if (TestNotNull(TEXT("The heat panel is built"), Counter))

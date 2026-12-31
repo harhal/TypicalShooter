@@ -23,6 +23,7 @@ class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
 class UHealthComponent;
+class UPlasmedLookComponent;
 class AEnemyCharacter;
 
 /** How an enemy turns while moving (locomotion R14). */
@@ -72,7 +73,7 @@ public:
 	UHealthComponent* GetHealth() const { return Health; }
 
 	/** Server: one of this enemy's weak spots took a hit at Location (enemy tactics R25). Types react to their core
-	 *  (the drone detonates, the hacker's channel breaks...); none by default. */
+	 *  (the drone detonates...); none by default. */
 	virtual void ReactToWeakSpotHit(const class UEnemyWeakSpotComponent& Spot, const FVector& Location) {}
 
 	/** Server: hold / release the attack button. While held, the attack repeats bursts. */
@@ -259,6 +260,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UEnemyBodyHitsComponent> BodyHits;
+
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UPlasmedLookComponent> PlasmedLook;
 
 	/** Grey box parts and accent colour of this type (enemy tactics R20); types set its Look. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))

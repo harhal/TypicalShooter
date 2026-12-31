@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AbilitySystemComponent.h"
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceEnemyFire.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
@@ -13,7 +14,6 @@
 #include "Enemies/Types/EnemyBuffer.h"
 #include "Enemies/Types/EnemyCaster.h"
 #include "Enemies/Types/EnemyCyberDog.h"
-#include "Enemies/Types/EnemyHacker.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemySummoner.h"
 #include "GameFramework/Character.h"
@@ -59,6 +59,9 @@ namespace BalanceLabEnemyTypesTest
 		USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
 		Receiver->MaxDurability = 5000.f;
 		Receiver->RegisterComponent();
+		UAbilitySystemComponent* Asc = NewObject<UAbilitySystemComponent>(Target); // plasma is a status of it
+		Asc->RegisterComponent();
+		Asc->InitAbilityActorInfo(Target, Target);
 		F.Tick(0.3f);
 		Enemy->GetAbilities()->Use(EnemyTags::Ability_TakeOff, Target); // the drone, nobody else
 		F.Tick(0.5f);
@@ -120,9 +123,8 @@ bool FBalanceLabSurvivalEnemyTypesTest::RunTest(const FString& Parameters)
 	// Its flight weaves: the dash is a little shorter or longer.
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::ImpDrone), 450.f, 3.f, 0.15f); // the blast, then the pool
 	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Caster), 900.f, 8.5f);
-	Compare(*this, EnemyTypesTestContent::LoadTypeClass(EnemyTypesTestContent::Hacker), 900.f, 15.f);
 
-	for (UClass* Class : { ATestEnemyBuffer::StaticClass(), ATestEnemySummoner::StaticClass(), ATestEnemyHacker::StaticClass() })
+	for (UClass* Class : { ATestEnemyBuffer::StaticClass(), ATestEnemySummoner::StaticClass() })
 	{
 		TestTrue(*(Class->GetName() + TEXT(": what it does besides damage is marked")), BalanceEnemies::Resolve(Class, Level).bHasUncountedEffects);
 	}

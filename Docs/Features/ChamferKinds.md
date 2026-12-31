@@ -44,7 +44,7 @@
   добавлены тайлы `…_ChamferHalf` и `…_ChamferHalfNiche`, превью в `Lvl_TileWorkshop`
 - [x] 3. `GetChamferTransform` без масштаба; `FLevelPieceSpawner` ставит стопку по слоям; контент: все 144 префаба
   `BP_*_Chamfer*` растянуты разовым скриптом через Unreal MCP под длину вида (стена 8,52 × 100 см у угла, 6,51 × 100 см у полускоса), для полускоса
-  свои `BP_*_ChamferHalf` / `BP_*_ChamferHalfNiche` — тесты: `LevelRooms.Chamfers`, `LevelRooms.Build.*`, `LevelTiles.ChamferContent`
+  свои `BP_*_ChamferHalf` / `BP_*_ChamferHalfNiche` — тесты: `LevelRooms.Build.Chamfers`, `LevelRooms.Build.*`, `LevelTiles.ChamferContent`
 - [x] 4. Габарит роли по длине вида (`LevelCorridorOutline::GetLength`), `ChamferPrefabLength` удалена — тест:
   `LevelTiles.EnvelopeFaces`, `LevelRooms.ChamferKinds`
 - [x] 5. Предпросмотр: скос роли своего вида — тест: `LevelTiles.PreviewPiece`, `LevelTiles.TilePreview`
@@ -60,4 +60,4 @@
 - [ ] Нет тайла `ChamferHalf` в наборе — ошибка валидации (R6, решено по умолчанию, ответа пользователя не было).
 
 ---
-_Сверено с кодом: 2026-12-24_
+_Сверено с кодом: 2026-12-24; имена тестов — 2026-12-31_

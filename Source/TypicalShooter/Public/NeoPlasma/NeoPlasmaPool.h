@@ -18,6 +18,6 @@ class TYPICALSHOOTER_API INeoPlasmaPool
 	GENERATED_BODY()
 
 public:
-	/** Server, before it begins play: DamageScale times its own damage, Source is credited with it, Spared walks through unhurt. */
-	virtual void Spill(float DamageScale, AActor* Source, const AActor* Spared) = 0;
+	/** Server, before it begins play: Source is credited with its damage, Spared walks through unhurt. */
+	virtual void Spill(AActor* Source, const AActor* Spared) = 0;
 };

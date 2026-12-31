@@ -1,5 +1,5 @@
-// SInventoryGrid: what is drawn over the items - the padlocks of the closed cells (InventoryUI R-S2) and the hold-to-destroy
-// indicator, the item's cell filling up from the bottom (R-S11).
+// SInventoryGrid: what is drawn over the items - the disabled and protected cells (IchorAndBomb R25, R26), the padlocks of the closed
+// cells (InventoryUI R-S2) and the hold-to-destroy indicator, the item's cell filling up from the bottom (R-S11).
 
 #include "UI/Slate/InventoryGrid.h"
 
@@ -8,6 +8,8 @@
 #include "Styling/CoreStyle.h"
 #include "UI/InventoryCellMetrics.h"
 #include "UI/InventoryUISettings.h"
+#include "UI/ItemGrid/ItemCellArt.h"
+#include "UI/ItemGrid/ItemCellPainter.h"
 #include "UI/Slate/SlatePolygon.h"
 #include "UI/Style/HudStyle.h"
 
@@ -15,8 +17,24 @@ int32 SInventoryGrid::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 	FSlateWindowElementList& OutDrawElements, const int32 LayerId, const FWidgetStyle& InWidgetStyle, const bool bParentEnabled) const
 {
 	const int32 ChildrenLayer = SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
-	const int32 FillLayer = PaintDestroyProgress(AllottedGeometry, OutDrawElements, ChildrenLayer + 1);
+	const int32 FillLayer = PaintDestroyProgress(AllottedGeometry, OutDrawElements, PaintOutage(AllottedGeometry, OutDrawElements, ChildrenLayer + 1));
 	return PaintLocks(AllottedGeometry, OutDrawElements, FillLayer + 1);
+}
+
+int32 SInventoryGrid::PaintOutage(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, const int32 LayerId) const
+{
+	const FItemCellPainter Painter{ *FItemCellArt::Get(), Geometry, OutDrawElements, HexSize };
+	const FInventoryCellMetrics Metrics(HexSize);
+	int32 Top = LayerId;
+	for (const FHhAxialCoord& Cell : ItemGrid.Disabled)
+	{
+		Top = FMath::Max(Top, Painter.PaintDisabled(Metrics.GetCellCenter(Cell, Geometry.GetLocalSize()), LayerId));
+	}
+	for (const FHhAxialCoord& Cell : ItemGrid.Protected)
+	{
+		Top = FMath::Max(Top, Painter.PaintProtected(Metrics.GetCellCenter(Cell, Geometry.GetLocalSize()), LayerId));
+	}
+	return Top;
 }
 
 bool SInventoryGrid::IsLockedCell(const FHhAxialCoord& Location) const

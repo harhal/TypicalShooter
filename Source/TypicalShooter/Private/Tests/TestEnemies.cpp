@@ -139,17 +139,6 @@ void ATestEnemyCyberDog::BeginPlay()
 	Super::BeginPlay();
 }
 
-ATestEnemyHacker::ATestEnemyHacker()
-{
-	TestEnemiesPrivate::SetUp(*this);
-}
-
-void ATestEnemyHacker::BeginPlay()
-{
-	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_Channel")});
-	Super::BeginPlay();
-}
-
 ATestEnemyImpDrone::ATestEnemyImpDrone()
 {
 	TestEnemiesPrivate::SetUp(*this);
