@@ -38,7 +38,7 @@
 - [x] 4. Удалить `ImportHudAssets`, его шаги и скрипты текстур — тест: `TypicalShooter.HudStyle.*`
 - [x] 5. Ввод из ассетов, удалить `ApplyInputContent` и таблицу клавиш — тест: `TypicalShooter.Input.*`
 - [x] 6. Батарея, душа, хлам, стартовые предметы — ассеты; `PowerSourceItems` / `DefaultLoadout` / `ItemIcons` удалены —
-  тест: `TypicalShooter.PowerSources.Content.*`, `HudStyle.ItemIcons`, `Shop.*`
+  тест: `TypicalShooter.PowerSources.Content.*` (удалены 2026-12-31), `HudStyle.ItemIcons`, `Shop.*`
 - [x] 7. Скрытый тест `DestructibleWall` запущен, сторож имён `Tests.NamesAreLeaves`, правила вместо точных значений
   (`TileStates.Content`), `MakeSolid` — в фикстуру, `ActivateReward` вместо скрывающего `Activate` — тест: весь набор
 - [x] 8. Список взаимодействия по событиям, а не опросом в `NativeTick` (проходит под `-NullRHI`) — тест:
@@ -72,7 +72,7 @@
   `/Game/Items/Definitions/Common/Common/Common`), найденные через `UGameItemSettings` (Project Settings → Game → Game
   Items; `GameItems::MakeBattery / MakeSoul / MakeJunk / PickJunk`); стартовый набор — `BP_FirstPersonCharacter.StartingItems`
   (`FStartingInventoryItem` в `PowerGrid/StartingInventoryItem.h`, значения по умолчанию в C++ нет). Тесты берут набор из
-  блупринта (`Tests/StartingItemsTestContent.h`); `PowerSources.Content.*` проверяет правила (один источник, на боли;
+  блупринта (`Tests/StartingItemsTestContent.h`); `PowerSources.Content.*` (удалён 2026-12-31 вместе с энергосетью) проверял правила (один источник, на боли;
   у оружия магазин; батарея / душа / каждый вид хлама есть, с именем и иконкой). Удалены `PowerSourceItems`,
   `DefaultLoadout`, `JunkItems::Make`, `ItemIcons`.
 
@@ -88,4 +88,4 @@
 - [ ] Перенести `ValidateLevelTiles` и окна редактора тайлов целиком в `TypicalShooterEditor`.
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-21; имена тестов — 2026-12-31_

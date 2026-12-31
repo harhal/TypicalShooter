@@ -48,9 +48,9 @@
 - [x] 4. Полоса здоровья в `UHealthCounterWidget` — тест: `TypicalShooter.HudStyle.HealthBar`
 - [x] 5. Пиксельный прицел `UCrosshairWidget` (цвет игрока) в `BP_HUD` — тест: `TypicalShooter.HudStyle.Crosshair`
 - [x] 6. Список целей и подсказка клавиши в стиле (строки, выделенная строка золотом) — тест: `TypicalShooter.HudStyle.InteractionList`
-- [x] 7. Пиксельная рамка панелей (генерируемая 9-slice текстура), применена к панелям HUD и инвентаря — тест: `TypicalShooter.HudStyle.Frame` + скриншот `PowerGrid.Flow`
+- [x] 7. Пиксельная рамка панелей (генерируемая 9-slice текстура), применена к панелям HUD и инвентаря — тест: `TypicalShooter.HudStyle.Frame` + скриншот `PowerGrid.Flow` (удалён 2026-12-31)
 - [x] 8. Сетка инвентаря: цвета подсветок из стиля, текстура ячейки-«печати» — тест: `TypicalShooter.HudStyle.GridColors`
-- [x] 9. Связи энергосети как дорожки платы: геометрия ломаной между гексами (`PowerGridTrace`) + отрисовка — тест: `TypicalShooter.HudStyle.PowerTrace`
+- [x] 9. Связи энергосети как дорожки платы: геометрия ломаной между гексами (`PowerGridTrace`) + отрисовка — тест: `TypicalShooter.HudStyle.PowerTrace` (удалён 2026-12-31)
 - [x] 10. Панель информации о предмете и цвета редкости в стиле — тест: `TypicalShooter.HudStyle.ItemInfo`
 - [x] 11. Пиксельные иконки предметов (генерация 32×32, импорт, назначение тестовым предметам и шаблонам лута) — тест: `TypicalShooter.HudStyle.ItemIcons`
 - [x] 12. Скриншот-тест HUD + инвентаря для визуальной сверки, документация — тест: `TypicalShooter.HudStyle.Flow`
@@ -70,7 +70,7 @@
 - R-U3. **Рамка списка целей** (`BP_InteractionHint`) — без сдвига раскладки барабана.
 
 - [x] U1. Шрифты и контраст — тест: `TypicalShooter.HudStyle.Readability`
-- [x] U2. Смещение дорожек — тест: `TypicalShooter.HudStyle.PowerTrace` (дополнить)
+- [x] U2. Смещение дорожек — тест: `TypicalShooter.HudStyle.PowerTrace` (дополнить; удалён 2026-12-31)
 - [x] U3. Рамка списка целей — тесты: `Interaction.ListWidget`, `HudStyle.InteractionList`
 
 ## Как устроено
@@ -214,4 +214,4 @@
 - [ ] Остальные HUD-виджеты шаблона (`UI_Shooter`, `UI_Horror`) не переведены — не используются в игре.
 
 ---
-_Сверено с кодом: 2026-12-31 (настройки), шрифт — 2026-12-17, остальное — 2026-12-10_
+_Сверено с кодом: 2026-12-31 (настройки), шрифт — 2026-12-17, остальное — 2026-12-10; имена тестов — 2026-12-31_

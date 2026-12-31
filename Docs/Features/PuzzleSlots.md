@@ -81,8 +81,8 @@
 - [x] 2. Роли Decor, Pillar, WallNiche: габариты, материалы темы, превью; валидация слотов в заготовке (R3, R4, R12) —
   тесты: `TypicalShooter.LevelTiles.EnvelopeDecorPillar`, `TypicalShooter.LevelTiles.ValidateSlots`
 - [x] 3. Набор стиля арены поверх набора биома; декор и колонны из заготовок вместо списка стиля и класса укрытия (R4,
-  R5) — тесты: `TypicalShooter.Run.Build.ArenaDecor` (обновлён), `.BiomeDecor`, `TypicalShooter.LevelRooms.PillarTile`
-- [x] 4. Ниши в стенах арен (R6) — тест: `TypicalShooter.PuzzleSlots.ArenaNiches`
+  R5) — тесты: `TypicalShooter.Run.Build.ArenaDecor` (обновлён), `.BiomeDecor`, `TypicalShooter.LevelRooms.PillarTile` (все удалены 2026-12-15)
+- [x] 4. Ниши в стенах арен (R6) — тест: `TypicalShooter.PuzzleSlots.ArenaNiches` (удалён 2026-12-15)
 - [x] 5. Чистый планировщик: носители слотов арены + нужды головоломок → слоты триггеров, доставка декора со слотами
   (R7, R8) — тесты: `TypicalShooter.PuzzleSlots.Plan.Assign`, `.Supply`, `.Stable`
 - [x] 6. Генератор без граней триггеров; сборщик ставит триггеры в слоты (R7, R9) — тесты: `ArenaPuzzles.Generate`,
@@ -155,19 +155,13 @@ _Список времён этапа: часть названных тесто�
 - `TypicalShooter.PuzzleSlots.Collect` — блюпринт со слотами на повёрнутом дочернем компоненте и на корне, наследник со
   слотом под унаследованным компонентом: прочитанные слоты совпадают по месту и повороту со спавненным префабом.
 - `TypicalShooter.LevelTiles.EnvelopeDecorPillar` (габариты и материалы новых ролей), `.ValidateSlots` (проверки слотов).
-- `TypicalShooter.Run.Build.ArenaDecor` (декор из заготовки набора стиля), `.BiomeDecor` (стиль без набора / без декора
-  берёт декор биома; стены арены — из набора стиля, остальные — биома), `TypicalShooter.LevelRooms.PillarTile` (колонны из
-  заготовки, остальное укрытие — класс биома; колонна не-укрытие — ошибка проверки).
-- `TypicalShooter.PuzzleSlots.ArenaNiches` — выбор ниш (шанс 1 — все стены арен со стороны арены, 0 — ни одной, 0.5 —
-  часть, тот же сид — то же); собранные ниши на месте стен, смотрят в стену из арены, декора перед ними нет.
 - `TypicalShooter.PuzzleSlots.Plan.Assign` (свободные слоты вида, разнос по клеткам, слот не используется дважды, место
   в мире), `.Supply` (замена декора без занятых слотов при нехватке, без вариантов — сколько есть), `.Stable` (тот же сид —
   тот же план, другие — другие).
 - `TypicalShooter.PuzzleSlots.Build` — сборка с декором со слотом (`APuzzleSlotsTestDecor`): все триггеры в слотах, с
   поворотом слота; почти не выпадающий декор со слотом подставляется заменой ровно под триггеры, тот же сид — тот же
   декор; без слотов — триггеры у стен, их число как выпало. `ArenaPuzzles.Generate`, `.Build.UpgradedReward`,
-  `.OneButtonPuzzlePerArena`, тесты укрытий — без граней триггеров; `Run.Build.ArenaDecor` — клетка без декора, только
-  если его стену занял триггер.
+  `.OneButtonPuzzlePerArena`, тесты укрытий — без граней триггеров.
 - `TypicalShooter.ArenaPuzzles.Triggers.DestructibleVariants` — выбор (стиль важнее биома, веса, пустые списки) и
   применение варианта: прочность, меш, размер тела.
 - `TypicalShooter.ArenaPuzzles.Flow` (PIE) — игрок встаёт перед триггером, а если линию огня перекрывает механизм или
@@ -194,4 +188,4 @@ _Список времён этапа: часть названных тесто�
 - [x] Запасной вариант «у голой стены» убран этапом B ([LevelGenerationRules](LevelGenerationRules.md), G8).
 
 ---
-_Сверено с кодом: 2026-12-23_
+_Сверено с кодом: 2026-12-23; имена тестов — 2026-12-31_
