@@ -12,6 +12,7 @@
 #include "ItemBuild/ItemBuildFragment.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "ItemBuild/SlotHeatComponent.h"
+#include "Items/ItemTags.h"
 
 namespace ItemAbilityLocal
 {
@@ -148,7 +149,7 @@ TArray<UInventoryItem*> UItemAbility::GetNeighbors() const
 	return Layout && Layout->Slots.IsValidIndex(Slot) ? Inventory->GetNeighborItems(Layout->Slots[Slot].Location) : TArray<UInventoryItem*>();
 }
 
-TArray<UInventoryItem*> UItemAbility::FindItems(const FGameplayTag RoleOrTrait) const
+TArray<UInventoryItem*> UItemAbility::FindItems(const FGameplayTag Tag) const
 {
 	TArray<UInventoryItem*> Found;
 	if (const UInventoryComponent* Inventory = GetInventory())
@@ -157,7 +158,7 @@ TArray<UInventoryItem*> UItemAbility::FindItems(const FGameplayTag RoleOrTrait) 
 		{
 			const FInventoryItemManifest* Manifest = Placed.Key->GetItemManifest();
 			const FItemBuild_ItemFragment* Fragment = Manifest ? Manifest->GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
-			if (Fragment && (Fragment->HasRole(RoleOrTrait) || Fragment->Traits.HasTagExact(RoleOrTrait)))
+			if ((Fragment && (Fragment->HasRole(Tag) || Fragment->Traits.HasTagExact(Tag))) || ItemTags::Has(Placed.Key, Tag))
 			{
 				Found.Add(Placed.Key);
 			}

@@ -1,6 +1,8 @@
 // What an item's ability reads, does and hears (ItemUpgrades R34-R37), and the numbers items remember.
 
 #include "Tests/ItemAbilityFixture.h"
+#include "Items/GameItemSettings.h"
+#include "Items/ItemTags.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -101,6 +103,8 @@ bool FItemAbilityInventoryTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Neighbours of the slot"), Ability->GetNeighbors() == TArray<UInventoryItem*>{ Near });
 	const TArray<UInventoryItem*> Batteries = Ability->FindItems(Role(TEXT("Power")));
 	TestTrue(TEXT("Items by role"), Batteries.Num() == 2 && Batteries.Contains(Near) && Batteries.Contains(Far));
+	UInventoryItem* Soul = F.Inventory->AddItem(GameItems::MakeSoul(), FHhAxialCoord(0, 3));
+	TestTrue(TEXT("Items by what they are"), Ability->FindItems(ItemTags::Item_Kind_Soul) == TArray<UInventoryItem*>{ Soul });
 	TestTrue(TEXT("Items by trait"), Ability->FindItems(Trait(TEXT("Piercing"))) == TArray<UInventoryItem*>{ StoredGun });
 	return true;
 }

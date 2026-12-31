@@ -70,7 +70,7 @@
   клиенте, событие — `GetChangedDelegate`. Абилку оружия в руках выдаёт `UWeaponAbilityComponent`, вручную её не давать.
 - **Абилка предмета** — наследник `UItemAbility` (`ItemAbilities/ItemAbility.h`), выдавать с предметом в `SourceObject`.
   - Чтение: `GetItemProperty`, `HasItemTrait`, `GetUpgrades(Role)`, `GetUpgradeProperty`, `GetItemState`; инвентарь —
-    `GetItemInSlot`, `GetNeighbors`, `FindItems(роль или особенность)`.
+    `GetItemInSlot`, `GetNeighbors`, `FindItems(роль, особенность или вид)`.
   - Событие `OnTrigger(FItemTrigger)` — что случилось со снарядом или слотом предмета: вид `Item.Trigger.*`, точка, нормаль, направление, цель, величина.
     Только на сервере и пока предмет работает. Своё событие абилка собирает `MakeTrigger(вид, величина)` и отправляет `Tell`.
   - `FireLinked(оружие, точка, направления, кого не задевать)` — выстрел оружием у выхода «оружие», на сервере. Отвечает, сколько снарядов

@@ -224,12 +224,12 @@ private:
 	void HandleInventoryCancel();
 	void HandleInventorySwitchGrid(const FInputActionValue& Value);
 
-	/** Steps the interaction target selection (positive = down the list); ignored while the inventory is open. */
+	/** A dead player watches the next / previous living one; alive it does nothing. */
 	void HandleInteractionSelect(const FInputActionValue& Value);
 
 	/**
 	 * Always active: gamepad bindings for opening the inventory / interacting (IMC_Default has keyboard ones) and
-	 * choosing the interaction target (D-pad up / down, mouse wheel).
+	 * the weapons; for a dead player D-pad up / down and the wheel choose whom to watch.
 	 */
 	UPROPERTY(Transient)
 	TObjectPtr<UInputMappingContext> GamepadIMC;

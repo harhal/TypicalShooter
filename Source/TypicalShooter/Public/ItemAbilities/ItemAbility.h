@@ -55,9 +55,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item|Inventory")
 	TArray<UInventoryItem*> GetNeighbors() const;
 
-	/** Every item of the inventory with this role or trait of its own. */
+	/** Every item of the inventory with this role or trait of its own, or of this kind (Item.Kind). */
 	UFUNCTION(BlueprintPure, Category = "Item|Inventory", meta = (GameplayTagFilter = "Item"))
-	TArray<UInventoryItem*> FindItems(FGameplayTag RoleOrTrait) const;
+	TArray<UInventoryItem*> FindItems(FGameplayTag Tag) const;
 
 	/** Number the item remembers under Key; 0 if none. */
 	UFUNCTION(BlueprintPure, Category = "Item|State", meta = (GameplayTagFilter = "Item.State"))

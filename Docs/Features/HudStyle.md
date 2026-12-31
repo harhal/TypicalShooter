@@ -59,7 +59,7 @@
 Боевой HUD на MVP, как инвентарь (модель — интерфейс на игровом компоненте, презентер — UObject, вид — Slate-виджет;
 вместо опроса пешки каждый кадр — события модели):
 - [x] 14. Здоровье: `IHealth_Model` на `UHealthComponent`, `UHealth_Presenter`, вид `SHealthCounter`, база `UPawnHudWidget` (следует за пешкой игрока) — тест: `TypicalShooter.CombatHud.Health`
-- [x] 15. Запас патронов: модель `UAmmoReserveComponent` (новый компонент персонажа), `UAmmoReserve_Presenter`, вид `SAmmoReserveCounter` — тест: `TypicalShooter.CombatHud.AmmoReserve`
+- [x] (удалено, [ItemUpgrades](ItemUpgrades.md) 27г) 15. Запас патронов: модель `UAmmoReserveComponent` (новый компонент персонажа), `UAmmoReserve_Presenter`, вид `SAmmoReserveCounter` — тест: `TypicalShooter.CombatHud.AmmoReserve`
 - [x] (удалено, [ItemUpgrades](ItemUpgrades.md) 27г) 16. Граната / щит: модель `UReceiverSlotsStatusComponent` (события кулдаунов, щита, энергосети и конца кулдауна), `UReceiverSlots_Presenter`, вид `SReceiverSlotBars` сам дорисовывает кулдаун по времени — тест: `TypicalShooter.CombatHud.ReceiverSlots`
 - [x] (удалено, [ItemUpgrades](ItemUpgrades.md) 27г) 17. Пустой магазин («0/12») и его полоса — цветом опасности (R2) — тест: `TypicalShooter.HudStyle.EmptyMagazine`
 
