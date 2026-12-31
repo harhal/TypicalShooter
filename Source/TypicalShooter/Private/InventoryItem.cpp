@@ -165,5 +165,5 @@ TOptional<FItemRarityDisplay> UInventoryItem::GetItemRarity() const
 	{
 		return {};
 	}
-	return FItemRarityDisplay{Origin->Rarity->DisplayName, Origin->Rarity->Color};
+	return FItemRarityDisplay{Origin->Rarity->DisplayName, Origin->Rarity->Color, Origin->Level};
 }

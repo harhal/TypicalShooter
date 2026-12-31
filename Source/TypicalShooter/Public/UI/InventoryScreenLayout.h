@@ -9,7 +9,7 @@
 
 enum class EInventoryPanel : uint8
 {
-	/** Top left: the displayed item. */
+	/** Top left: the displayed item. The whole left side without a container. */
 	Item,
 	/** Top right: picture of the character. */
 	Character,
@@ -23,7 +23,7 @@ enum class EInventoryPanel : uint8
 struct TYPICALSHOOTER_API FInventoryScreenLayout
 {
 	/** For a grid of GridRadius rings on a screen of Size. */
-	static FInventoryScreenLayout Make(const FVector2D& Size, int32 GridRadius);
+	static FInventoryScreenLayout Make(const FVector2D& Size, int32 GridRadius, bool bContainer);
 
 	FVector2D ScreenSize = FVector2D::ZeroVector;
 	float HexSize = 1.f;
@@ -34,7 +34,7 @@ struct TYPICALSHOOTER_API FInventoryScreenLayout
 	/** Between the grid and the container, in the corner its panel leaves free. */
 	FSlateRect TakeAll;
 
-	/** Background outline of a panel, clockwise; point 0 is at the corner of the screen and sees every other point (a
+	/** Background outline of a panel, clockwise; point 0 is at the edge of the screen and sees every other point (a
 	 *  triangle fan from it fills the panel, which is not convex). */
 	const TArray<FVector2D>& GetPanel(EInventoryPanel Panel) const { return Panels[static_cast<int32>(Panel)]; }
 	/** Where a panel's widgets go: inside the outline. */
@@ -47,6 +47,12 @@ private:
 	/** x of the left slanted side at height Y, the grid's gap included. */
 	float GetLeftSide(float Y) const;
 	TArray<FVector2D> MakeLeftPanel(float Top, float Bottom) const;
+	/** Both left panels in one. */
+	TArray<FVector2D> MakeWholeLeftPanel(float Top, float Bottom) const;
+	/** Where a left panel ends at height Y. */
+	FVector2D GetPanelSide(float Y) const;
+	/** From the centre to the height where the slanted side comes out from behind the panels' vertical edge. */
+	float GetBendOffset() const;
 
 	FVector2D Center = FVector2D::ZeroVector;
 	float SideDistance = 0.f;

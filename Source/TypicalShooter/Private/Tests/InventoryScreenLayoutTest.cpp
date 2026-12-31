@@ -49,9 +49,9 @@ namespace InventoryScreenLayoutTest
 		return A.Left < B.Right && B.Left < A.Right && A.Top < B.Bottom && B.Top < A.Bottom;
 	}
 
-	void Check(FAutomationTestBase& Test, const FVector2D& Size, const int32 Radius)
+	void Check(FAutomationTestBase& Test, const FVector2D& Size, const int32 Radius, const bool bContainer)
 	{
-		const FInventoryScreenLayout Layout = FInventoryScreenLayout::Make(Size, Radius);
+		const FInventoryScreenLayout Layout = FInventoryScreenLayout::Make(Size, Radius, bContainer);
 		const FString Where = FString::Printf(TEXT(" (%dx%d, radius %d)"), FMath::RoundToInt(Size.X), FMath::RoundToInt(Size.Y), Radius);
 		const FVector2D GridCenter = Layout.Grid.GetCenter();
 		const FVector2D GridSize = InventoryGridFit::GetGridSize(Radius, Layout.HexSize);
@@ -93,11 +93,15 @@ bool FInventoryScreenLayoutTest::RunTest(const FString& Parameters)
 	using namespace InventoryScreenLayoutTest;
 	for (const FVector2D& Size : {FVector2D(1920.f, 1080.f), FVector2D(1728.f, 1080.f), FVector2D(2560.f, 1080.f)})
 	{
-		Check(*this, Size, 5);
+		Check(*this, Size, 5, true);
+		Check(*this, Size, 5, false);
 	}
-	const FInventoryScreenLayout FullHd = FInventoryScreenLayout::Make(FVector2D(1920.f, 1080.f), 5);
+	const FInventoryScreenLayout FullHd = FInventoryScreenLayout::Make(FVector2D(1920.f, 1080.f), 5, true);
 	TestTrue(TEXT("1080p: the hexes are at least 55 units (R-S2)"), FullHd.HexSize >= 55.f);
 	TestTrue(TEXT("The grid takes the height of the screen"), FullHd.Grid.GetSize().Y > 0.9f * 1080.f);
+	const FInventoryScreenLayout Alone = FInventoryScreenLayout::Make(FVector2D(1920.f, 1080.f), 5, false);
+	TestTrue(TEXT("Without a container the item has the whole left side"),
+		Alone.GetContent(EInventoryPanel::Item).GetSize().Y > 2.f * FullHd.GetContent(EInventoryPanel::Item).GetSize().Y);
 	const TArray<FVector2D>& Item = FullHd.GetPanel(EInventoryPanel::Item);
 	const float Widest = Algo::MaxElementBy(Item, [](const FVector2D& Point) { return Point.X; })->X;
 	TestTrue(TEXT("Panels reach into the grid's empty corners"), Widest > FullHd.Grid.Left + 50.f);

@@ -3,10 +3,18 @@
 #include "UI/Widget/InventoryItemInfoWidget.h"
 
 #include "Engine/LocalPlayer.h"
+#include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "UI/InventoryItem/InventoryItem_Presenter.h"
 #include "UI/InventoryUISubsystem.h"
+#include "UI/ItemGrid/ItemGridFeed.h"
+#include "UI/ItemInfo/ItemInfoDisplay.h"
 #include "UI/Slate/InventoryItemInfo.h"
+
+UInventoryItemInfoWidget::UInventoryItemInfoWidget()
+	: Builds(MakeShared<FItemGridFeed>([this]() { ShowBuildInfo(); }))
+{
+}
 
 void UInventoryItemInfoWidget::SetItem(UInventoryItem* Item)
 {
@@ -15,11 +23,23 @@ void UInventoryItemInfoWidget::SetItem(UInventoryItem* Item)
 	{
 		Presenter->SetModel(Item);
 	}
+	Builds->Follow(Item ? Item->GetTypedOuter<UInventoryComponent>() : nullptr);
+	ShowBuildInfo();
+}
+
+void UInventoryItemInfoWidget::ShowBuildInfo()
+{
+	const UInventoryItem* Item = ShownItem.Get();
+	if (SlateInfo)
+	{
+		SlateInfo->SetBuildInfo(Item ? ItemInfoDisplay::Build(*Item, Builds->GetBuilds()) : FItemInfoDisplay());
+	}
 }
 
 void UInventoryItemInfoWidget::ReleaseSlateResources(bool bReleaseChildren)
 {
 	Super::ReleaseSlateResources(bReleaseChildren);
+	Builds->Follow(nullptr);
 
 	if (const ULocalPlayer* LocalPlayer = GetOwningLocalPlayer())
 	{
@@ -39,7 +59,7 @@ void UInventoryItemInfoWidget::ReleaseSlateResources(bool bReleaseChildren)
 
 TSharedRef<SWidget> UInventoryItemInfoWidget::RebuildWidget()
 {
-	SlateInfo = SNew(SInventoryItemInfo).IconSize(IconSize).InfoWidth(InfoWidth);
+	SlateInfo = SNew(SInventoryItemInfo).IconSize(IconSize).InfoWidth(InfoWidth).Compact(Compact);
 
 	if (!Presenter)
 	{

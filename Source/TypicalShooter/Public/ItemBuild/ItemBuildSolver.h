@@ -44,6 +44,8 @@ struct TYPICALSHOOTER_API FItemBuildValues
 	/** Where the numbers come from: the sum of the added parts, raised by the shares, then the limit. Zero parts are left out. */
 	TMap<FGameplayTag, TArray<FItemValuePart>> Parts;
 	FGameplayTagContainer Traits;
+	/** The numbers conditions are checked against: made by the unconditional contributions only (R14). */
+	TMap<FGameplayTag, float> Checked;
 	/** At most one of a kind. */
 	TArray<TInstancedStruct<FItemBehavior>> Replacements;
 
@@ -72,6 +74,9 @@ struct FItemSupply
 
 namespace ItemBuildSolver
 {
+	/** False for a property that is not there. */
+	TYPICALSHOOTER_API bool IsMet(const FItemCondition& Condition, const TMap<FGameplayTag, float>& Checked);
+
 	/** Parallel to Nodes (ItemUpgradeTree::Build of the same Items). Conditions look at the numbers made by the unconditional
 	 *  contributions only, so the order of items does not matter (R14). Supply counts as an own number of the root and
 	 *  of the weapons at weapon ports, if they have such a property. */

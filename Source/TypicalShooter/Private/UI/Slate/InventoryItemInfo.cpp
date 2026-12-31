@@ -3,6 +3,8 @@
 #include "UI/Slate/InventoryItemInfo.h"
 
 #include "UI/InventoryUISettings.h"
+#include "UI/ItemInfo/ItemInfoLines.h"
+#include "UI/ItemInfo/ItemInfoSettings.h"
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
 
@@ -19,9 +21,15 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 {
 	ChildSlot
 	[
+		SNew(SScaleBox) // a text longer than the panel gets smaller instead of cut off
+		.Stretch(EStretch::ScaleToFit)
+		.StretchDirection(EStretchDirection::DownOnly)
+		.HAlign(HAlign_Left)
+		.VAlign(VAlign_Top)
+		.Visibility_Lambda([this]() { return HasItem() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+		[
 		SNew(SBox)
 		.WidthOverride(InArgs._InfoWidth)
-		.Visibility_Lambda([this]() { return HasItem() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 		[
 		SNew(SVerticalBox)
 
@@ -32,6 +40,7 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 			SNew(SBox)
 			.WidthOverride(InArgs._IconSize)
 			.HeightOverride(InArgs._IconSize)
+			.Visibility_Lambda([Compact = InArgs._Compact]() { return Compact.Get(false) ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
 			[
 				SNew(SScaleBox)
 				.Stretch(EStretch::ScaleToFit)
@@ -56,10 +65,21 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 		.AutoHeight()
 		.Padding(FMargin(0.f, 0.f, 0.f, HudStyle::Space(EHudSpace::Row)))
 		[
-			SAssignNew(RarityText, STextBlock)
-			.Font(HudStyle::Font(EHudFont::Small))
-			.ColorAndOpacity_Lambda([this]() { return FSlateColor(GetNameColor()); })
-			.Visibility_Lambda([this]() { return Rarity ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot()
+			.AutoWidth()
+			.Padding(FMargin(0.f, 0.f, HudStyle::Space(EHudSpace::Block), 0.f))
+			[
+				SAssignNew(RarityText, STextBlock)
+				.Font(HudStyle::Font(EHudFont::Small))
+				.ColorAndOpacity_Lambda([this]() { return FSlateColor(GetNameColor()); })
+				.Visibility_Lambda([this]() { return Rarity ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			]
+			+ SHorizontalBox::Slot()
+			.AutoWidth()
+			[
+				SAssignNew(Roles, SHorizontalBox)
+			]
 		]
 
 		+ SVerticalBox::Slot()
@@ -75,7 +95,16 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 		.AutoHeight()
 		.Padding(FMargin(0.f, HudStyle::Space(EHudSpace::Block), 0.f, 0.f))
 		[
+			SAssignNew(BuildLines, SItemInfoLines)
+			.Compact(InArgs._Compact)
+		]
+
+		+ SVerticalBox::Slot()
+		.AutoHeight()
+		.Padding(FMargin(0.f, HudStyle::Space(EHudSpace::Block), 0.f, 0.f))
+		[
 			SAssignNew(PowerLines, SVerticalBox)
+		]
 		]
 		]
 	];
@@ -172,7 +201,26 @@ bool SInventoryItemInfo::IsPowerStepHighlighted(const int32 StepIndex) const
 void SInventoryItemInfo::SetRarity(const TOptional<FItemRarityDisplay>& InRarity)
 {
 	Rarity = InRarity;
-	RarityText->SetText(Rarity ? Rarity->Name : FText::GetEmpty());
+	RarityText->SetText(Rarity ? FText::Format(UItemInfoSettings::Get().RarityFormat, Rarity->Name, FText::AsNumber(Rarity->Level)) : FText::GetEmpty());
+}
+
+void SInventoryItemInfo::SetBuildInfo(const FItemInfoDisplay& Info)
+{
+	BuildInfo = Info;
+	BuildLines->SetDisplay(Info);
+	Roles->ClearChildren();
+	for (const FItemInfoRole& Role : Info.Roles)
+	{
+		Roles->AddSlot()
+		.AutoWidth()
+		.Padding(FMargin(0.f, 0.f, HudStyle::Space(EHudSpace::Block), 0.f))
+		[
+			SNew(STextBlock)
+			.Text(Role.Name)
+			.Font(HudStyle::Font(EHudFont::Small))
+			.ColorAndOpacity(Role.Color)
+		];
+	}
 }
 
 FLinearColor SInventoryItemInfo::GetNameColor() const

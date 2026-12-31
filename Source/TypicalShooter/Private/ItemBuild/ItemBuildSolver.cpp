@@ -7,6 +7,12 @@
 
 namespace ItemBuildSolver
 {
+	bool IsMet(const FItemCondition& Condition, const TMap<FGameplayTag, float>& Checked)
+	{
+		const float* Value = Checked.Find(Condition.Property);
+		return Value && *Value >= Condition.Minimum;
+	}
+
 	namespace Private
 	{
 		/** The parts of one number, summed by kind on the way; zeros are left out. */
@@ -77,8 +83,7 @@ namespace ItemBuildSolver
 		{
 			return Algo::AllOf(Contribution.Conditions, [&Values](const FItemCondition& Condition)
 			{
-				const float* Value = Values.Properties.Find(Condition.Property);
-				return Value && *Value >= Condition.Minimum;
+				return IsMet(Condition, Values.Properties);
 			});
 		}
 
@@ -205,6 +210,11 @@ namespace ItemBuildSolver
 			return !Contribution.Conditions.IsEmpty() && Holds(Contribution, Unconditional[Node]);
 		});
 		GiveOwnRules(Items, Nodes, Unconditional, Gains);
-		return CombineAll(Items, Nodes, Gains, Settings, Supply);
+		TArray<FItemBuildValues> Values = CombineAll(Items, Nodes, Gains, Settings, Supply);
+		for (int32 Node = 0; Node < Values.Num(); ++Node)
+		{
+			Values[Node].Checked = Unconditional[Node].Properties;
+		}
+		return Values;
 	}
 }

@@ -1,6 +1,6 @@
 // PIE scenario of the inventory screen's look (InventoryUI R-S1 - R-S5): with and without a container, with closed areas
 // and fully opened. The grid keeps its place and size in all of them. Saves screenshots for a visual check (rendering
-// editors only): Saved/Screenshots/WindowsEditor/InventoryScreen_Locked / _Container / _Full / _Build / _Carried / _FullContainer.png and the
+// editors only): Saved/Screenshots/WindowsEditor/InventoryScreen_Locked / _Container / _Full / _Build / _BuildUpgrade / _Carried / _FullContainer.png and the
 // same alone at full HD: ..._1080.png.
 
 #include "Misc/AutomationTest.h"
@@ -24,6 +24,8 @@
 #include "ItemBuild/InventorySlotLayout.h"
 #include "Items/GameItemSettings.h"
 #include "Items/ItemDefinition.h"
+#include "Loot/LootGenerator.h"
+#include "Loot/LootRarity.h"
 #include "ItemsContainer.h"
 #include "Misc/App.h"
 #include "Misc/Paths.h"
@@ -115,20 +117,21 @@ namespace InventoryScreenFlowTest
 
 namespace InventoryScreenFlowTest
 {
-	/** Game items, each laid where the grid says that it works. */
+	/** Game items as rare loot, each laid where the grid says that it works. */
 	void BuildGauss(FAutomationTestBase& Test, UInventoryComponent& Inventory)
 	{
 		for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Inventory.GetPlacedItems())
 		{
 			Inventory.RemoveItem(Placed.Key);
 		}
+		const ULootRarity* Rare = LoadObject<ULootRarity>(nullptr, TEXT("/Game/Items/Rarities/Common/Common/Common/DA_Rarity_Rare.DA_Rarity_Rare"));
 		FItemGridFeed Feed([]() {});
 		Feed.Follow(&Inventory);
 		for (const TCHAR* Name : { TEXT("Gauss"), TEXT("Rockets"), TEXT("PowerCell"), TEXT("Radiator"), TEXT("Shield"), TEXT("SoulContract"), TEXT("Soul"), TEXT("Splitter") })
 		{
 			const UItemDefinition* Definition = LoadObject<UItemDefinition>(nullptr,
 				*FString::Printf(TEXT("/Game/Items/Definitions/Common/Common/Common/DA_Item_%s.DA_Item_%s"), Name, Name));
-			UInventoryItem* Item = Definition ? Definition->Manifest.ManifestItem(&Inventory) : nullptr;
+			UInventoryItem* Item = Definition ? LootGenerator::Generate(*Definition, { 3, 1, Rare }).ManifestItem(&Inventory) : nullptr;
 			const TArray<FHhAxialCoord> Fits = Item ? ItemGridDisplay::FindFits(Feed.Get(), *Item) : TArray<FHhAxialCoord>();
 			const FHhAxialCoord* Free = Fits.FindByPredicate([&Inventory](const FHhAxialCoord& Location) { return !Inventory.GetItemAt(Location); });
 			if (Test.TestNotNull(FString::Printf(TEXT("There is a place for %s"), Name), Free))
@@ -250,8 +253,19 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 		InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(ItemTags::Item_Kind_Blood));
 	});
 	Look(TEXT("Full"), false, true);
+	auto Point = [Step, State](const int32 Index)
+	{
+		Step([State, Index]()
+		{
+			const TArray<TPair<UInventoryItem*, FHhAxialCoord>> Placed = State->GetInventory()->GetPlacedItems();
+			State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(Placed.IsValidIndex(Index) ? Placed[Index].Key : nullptr);
+		});
+	};
 	Step([this, State]() { BuildGauss(*this, *State->GetInventory()); });
+	Point(0);
 	Look(TEXT("Build"), false, true);
+	Point(1);
+	Look(TEXT("BuildUpgrade"), false, true);
 	Step([this, State]()
 	{
 		UInventoryItem* Radiator = State->GetInventory()->AddItem(LoadObject<UItemDefinition>(nullptr, TEXT("/Game/Items/Definitions/Common/Common/Common/DA_Item_Radiator.DA_Item_Radiator"))->Manifest, FHhAxialCoord(0, 4));
@@ -275,6 +289,8 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Released); }, 0.1f);
 	Look(TEXT("FullContainer"), true, true);
 	Step([State]() { State->GetInventory()->SetSlots(State->GetInventory()->GetSlotLayout(), { 0 }); });
+	Step([State]() { State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SelectItem(nullptr); });
+	Point(0);
 	Look(TEXT("Container"), true, false);
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());

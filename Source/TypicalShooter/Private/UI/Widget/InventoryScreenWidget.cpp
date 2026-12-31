@@ -70,6 +70,7 @@ void UInventoryScreenWidget::MakeParts()
 	ItemInfo = NewObject<UInventoryItemInfoWidget>(GetOuter(), NAME_None, RF_Transient);
 	ItemInfo->IconSize = Settings.ItemIconSize;
 	ItemInfo->InfoWidth = Settings.ItemInfoWidth;
+	ItemInfo->Compact.BindUObject(this, &UInventoryScreenWidget::IsContainerShown);
 
 	SAssignNew(StatsPanel, SCharacterStatsPanel);
 	StatsPresenter = NewObject<UCharacterStats_Presenter>(this);

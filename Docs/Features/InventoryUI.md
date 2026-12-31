@@ -194,7 +194,8 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
   нет, оно в описании.
 - Hover / выбор / курсор общие для всех сеток через `UInventoryUISubsystem` (local player subsystem);
   `UInventoryGridWidget::SyncSelection` переносит их на Slate-сетку.
-- `UInventoryItemInfoWidget` показывает отображаемый предмет.
+- `UInventoryItemInfoWidget` показывает отображаемый предмет и следит за сборками его инвентаря ([ItemUpgrades](ItemUpgrades.md) R39).
+  Без открытого контейнера панель предмета занимает всю левую сторону (`FInventoryScreenLayout::Make(…, bContainer)`).
 - Статы персонажа (`UI/CharacterSheet/`): модель `ICharacterStats_Model` (`UCharacterStatsStatusComponent` на персонаже,
   слушает атрибуты здоровья и `UCharacterStatsAttributeSet`) → `UCharacterStats_Presenter` → `SCharacterStatsPanel`;
   строки по группам General / Weapon / Grenade / Shield собирает `CharacterSheetRows`, нулевые приглушены.

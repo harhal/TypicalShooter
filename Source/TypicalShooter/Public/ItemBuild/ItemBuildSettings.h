@@ -38,6 +38,10 @@ struct TYPICALSHOOTER_API FItemPropertyInfo
 	UPROPERTY(Config, EditAnywhere, Category = "Property", meta = (EditCondition = "bHasMax"))
 	float Max = 0.f;
 
+	/** The item panel shows it only when something in the build has changed it. */
+	UPROPERTY(Config, EditAnywhere, Category = "Property")
+	bool bMinor = false;
+
 	float Clamp(float Value) const;
 	FText Format(float Value) const;
 	/** Value with no more digits than Format writes. */
@@ -80,6 +84,33 @@ struct TYPICALSHOOTER_API FItemKindInfo : public FItemTagLook
 	FGameplayTag Kind;
 };
 
+/** The words for where a number comes from (R39). */
+USTRUCT()
+struct TYPICALSHOOTER_API FItemPartTexts
+{
+	GENERATED_BODY()
+
+	/** {0} = the giver, {1} = the part. */
+	UPROPERTY(Config, EditAnywhere, Category = "Parts")
+	FText Part;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Parts")
+	FText Separator;
+
+	/** The item's own number. */
+	UPROPERTY(Config, EditAnywhere, Category = "Parts")
+	FText Own;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Parts")
+	FText Slot;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Parts")
+	FText Rule;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Parts")
+	FText Limit;
+};
+
 /** The overheat (ItemUpgrades R20a): a jammed slot cools down, and a press of its cooling button in the window drops the heat. */
 USTRUCT()
 struct TYPICALSHOOTER_API FSlotOverheat
@@ -109,6 +140,9 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "Properties", meta = (TitleProperty = "Property"))
 	TArray<FItemPropertyInfo> Properties;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Properties")
+	FItemPartTexts PartTexts;
 
 	UPROPERTY(Config, EditAnywhere, Category = "Roles", meta = (TitleProperty = "Role"))
 	TArray<FItemRoleInfo> Roles;

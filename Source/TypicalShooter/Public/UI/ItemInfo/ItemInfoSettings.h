@@ -1,0 +1,34 @@
+// How the item panel writes what it says about an item: Project Settings -> Game -> Item Info. Colours and fonts: HUD Style.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DeveloperSettings.h"
+#include "ItemInfoSettings.generated.h"
+
+UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "Item Info"))
+class TYPICALSHOOTER_API UItemInfoSettings : public UDeveloperSettings
+{
+	GENERATED_BODY()
+
+public:
+	virtual FName GetCategoryName() const override { return GetClass()->ClassConfigName; }
+
+	static const UItemInfoSettings& Get() { return *GetDefault<UItemInfoSettings>(); }
+
+	/** {0} = name of the rarity, {1} = level the item was found at. */
+	UPROPERTY(Config, EditAnywhere, Category = "Texts")
+	FText RarityFormat;
+
+	/** {0} = property, {1} = what is added to it. */
+	UPROPERTY(Config, EditAnywhere, Category = "Texts")
+	FText ChangeFormat;
+
+	/** {0} = trait the base loses. */
+	UPROPERTY(Config, EditAnywhere, Category = "Texts")
+	FText RemovedTraitFormat;
+
+	/** {0} = property, {1} = its number now, {2} = the needed one. */
+	UPROPERTY(Config, EditAnywhere, Category = "Texts")
+	FText ConditionFormat;
+};

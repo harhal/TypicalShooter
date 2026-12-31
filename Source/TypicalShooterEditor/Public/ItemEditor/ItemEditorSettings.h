@@ -32,13 +32,6 @@ enum class EItemEditorText : uint8
 	BenchEdited,
 	BenchRotate,
 	BenchRemove,
-	/** {0} = where a part of a number comes from, {1} = the part. */
-	Part,
-	PartSeparator,
-	PartOwn,
-	PartSlot,
-	PartRule,
-	PartLimit,
 	/** {0} = their names. */
 	Traits
 };

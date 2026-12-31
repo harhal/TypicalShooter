@@ -1,0 +1,47 @@
+// What the item panel says about an item's place in the builds: roles, numbers with their parts, what it gives under conditions
+// (ItemUpgrades R39). Texts only, no widgets.
+
+#pragma once
+
+#include "CoreMinimal.h"
+
+class UInventoryItem;
+class UItemBuildComponent;
+
+struct FItemInfoRole
+{
+	FText Name;
+	FLinearColor Color = FLinearColor::White;
+};
+
+struct FItemInfoNumber
+{
+	FText Name;
+	FText Value;
+	/** Empty for a number nothing has changed. */
+	FText Parts;
+};
+
+/** What the item gives while its conditions hold. */
+struct FItemInfoGain
+{
+	FText Gives;
+	/** The conditions with the present numbers. */
+	FText Needs;
+	/** Given right now. */
+	bool bWorks = false;
+};
+
+struct FItemInfoDisplay
+{
+	TArray<FItemInfoRole> Roles;
+	TArray<FItemInfoNumber> Numbers;
+	TArray<FItemInfoGain> Gains;
+};
+
+namespace ItemInfoDisplay
+{
+	/** Builds = of the item's inventory; null for a container. An item in no build is described by its own numbers, one used several
+	 *  times by its first use. Left out: numbers that are 0 with no parts, minor ones (FItemPropertyInfo) nothing has changed. */
+	TYPICALSHOOTER_API FItemInfoDisplay Build(const UInventoryItem& Item, const UItemBuildComponent* Builds);
+}
