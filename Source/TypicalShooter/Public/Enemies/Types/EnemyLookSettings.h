@@ -34,7 +34,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Signs", meta = (ClampMin = "0"))
 	float TelegraphEndGlow = 0.f;
 
-	/** Emissive strength of a beam (the hacker's channel, the buffer's link). */
+	/** Emissive strength of a beam (the buffer's link). */
 	UPROPERTY(Config, EditAnywhere, Category = "Signs", meta = (ClampMin = "0"))
 	float BeamGlow = 0.f;
 };

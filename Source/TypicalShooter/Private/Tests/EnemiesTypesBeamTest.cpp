@@ -1,5 +1,5 @@
-// The beam's look (Docs/Features/HackerBody.md R15): with a material of its own it is drawn with that material as it is, without
-// one it stays the tinted grey box bar; the hacker's beam has its own material, the buffer's does not.
+// The beam's look (Docs/Features/EnemyTactics.md R17): with a material of its own it is drawn with that material as it is, without
+// one it stays the tinted grey box bar; the buffer's has none.
 
 #include "Misc/AutomationTest.h"
 
@@ -8,7 +8,6 @@
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/Types/EnemyBeamComponent.h"
 #include "Enemies/Types/EnemyBuffer.h"
-#include "Enemies/Types/EnemyHacker.h"
 #include "Enemies/Types/EnemyLookSettings.h"
 #include "Enemies/Types/EnemyShape.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
@@ -64,7 +63,7 @@ bool FEnemiesTypesBeamShapeTest::RunTest(const FString& Parameters)
 	Beam->Shape = EEnemyLookShape::Cylinder;
 	Beam->Width = 20.f;
 	Beam->RegisterComponent();
-	Owner->FindComponentByClass<UEnemyTelegraphComponent>()->Start(EEnemyTelegraphKind::Channel, 5.f, FVector::ZeroVector, Target);
+	Owner->FindComponentByClass<UEnemyTelegraphComponent>()->Start(EEnemyTelegraphKind::Link, 5.f, FVector::ZeroVector, Target);
 	const UStaticMeshComponent* Mesh = Beam->GetBeamMesh();
 	TestTrue(TEXT("Drawn with the chosen shape"), Mesh->GetStaticMesh() == GetDefault<UEnemyLookSettings>()->ShapeMeshes[EEnemyLookShape::Cylinder].Get());
 	TestTrue(TEXT("Its axis runs to the target"), Mesh->GetUpVector().Equals(FVector(0.6f, 0.8f, 0.f), 0.01f));
@@ -76,9 +75,7 @@ bool FEnemiesTypesBeamShapeTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesBeamContentTest, "TypicalShooter.Enemies.Types.Beam.Content", ShootingTest::Flags)
 bool FEnemiesTypesBeamContentTest::RunTest(const FString& Parameters)
 {
-	const AEnemyHacker* Hacker = GetDefault<AEnemyHacker>(EnemyTypesTestContent::LoadTypeClass(TEXT("Hacker")));
 	const AEnemyBuffer* Buffer = GetDefault<AEnemyBuffer>(EnemyTypesTestContent::LoadTypeClass(TEXT("Buffer")));
-	TestTrue(TEXT("The hacker's beam is made of signs"), Hacker->GetBeam()->Material != nullptr);
 	TestTrue(TEXT("The buffer's beam stays a bar"), Buffer->GetBeam()->Material == nullptr);
 	return true;
 }

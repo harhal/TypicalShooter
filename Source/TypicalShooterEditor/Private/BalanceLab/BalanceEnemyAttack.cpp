@@ -3,7 +3,6 @@
 #include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
-#include "Enemies/Abilities/EnemyChannelAbility.h"
 #include "Enemies/Abilities/EnemyDashAbility.h"
 #include "Enemies/Abilities/EnemyLungeAbility.h"
 #include "Enemies/Abilities/EnemyMarkAbility.h"
@@ -123,14 +122,6 @@ namespace BalanceEnemyAttacksPrivate
 		Cycle.Length = Mark.MarkDelay + Mark.Cooldown;
 		return Cycle;
 	}
-
-	FBalanceAttackCycle MakeChannel(const UEnemyChannelAbility& Channel, const int32 Level)
-	{
-		FBalanceAttackCycle Cycle = MakeCycle(Channel.HackDamage, Level);
-		Cycle.HitTimes = { Channel.ChannelTime };
-		Cycle.Length = Channel.ChannelTime + Channel.Cooldown;
-		return Cycle;
-	}
 }
 
 FBalanceAttackCycle BalanceEnemyAttacks::Resolve(const AEnemyCharacter& Defaults, const int32 Level)
@@ -148,10 +139,6 @@ FBalanceAttackCycle BalanceEnemyAttacks::Resolve(const AEnemyCharacter& Defaults
 	if (const UEnemyMarkAbility* Mark = FindAbility<UEnemyMarkAbility>(Defaults))
 	{
 		return MakeCast(*Mark, Level);
-	}
-	if (const UEnemyChannelAbility* Channel = FindAbility<UEnemyChannelAbility>(Defaults))
-	{
-		return MakeChannel(*Channel, Level);
 	}
 	return Defaults.AttackAbility ? MakeShooting(Defaults, Level) : FBalanceAttackCycle();
 }

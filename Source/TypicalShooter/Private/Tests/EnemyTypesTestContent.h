@@ -18,13 +18,12 @@ namespace EnemyTypesTestContent
 	inline const TCHAR* CyberDog = TEXT("CyberDog");
 	inline const TCHAR* ImpDrone = TEXT("ImpDrone");
 	inline const TCHAR* Caster = TEXT("Caster");
-	inline const TCHAR* Hacker = TEXT("Hacker");
 	inline const TCHAR* Buffer = TEXT("Buffer");
 	inline const TCHAR* Summoner = TEXT("Summoner");
 
 	inline TArray<const TCHAR*> GetTypeNames()
 	{
-		return {CyberDog, ImpDrone, Caster, Hacker, Buffer, Summoner};
+		return {CyberDog, ImpDrone, Caster, Buffer, Summoner};
 	}
 
 	/** BP_Enemy_<Name>'s class, nullptr if the blueprint is missing. */

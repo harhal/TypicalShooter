@@ -7,7 +7,7 @@
 #include "Shooting/ShotDamage.h"
 #include "PlasmedEffect.generated.h"
 
-UCLASS()
+UCLASS(Abstract)
 class TYPICALSHOOTER_API UPlasmedEffect : public UGameplayEffect
 {
 	GENERATED_BODY()

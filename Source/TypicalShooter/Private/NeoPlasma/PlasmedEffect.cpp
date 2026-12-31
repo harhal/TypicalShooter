@@ -58,6 +58,10 @@ void UPlasmedEffect::Give(AActor& Actor, const TSubclassOf<UPlasmedEffect> Statu
 #if WITH_EDITOR
 EDataValidationResult UPlasmedEffect::IsDataValid(FDataValidationContext& Context) const
 {
+	if (GetClass()->HasAnyClassFlags(CLASS_Abstract)) // its numbers are the blueprint's
+	{
+		return Super::IsDataValid(Context);
+	}
 	if (GetDuration() <= 0.f)
 	{
 		Context.AddError(INVTEXT("The status does not last: Duration Magnitude."));
