@@ -2,12 +2,14 @@
 
 #include "Difficulty/DifficultyLevelSettings.h"
 #include "Loot/LootItemTemplate.h"
+#include "Loot/LootItemModifiers.h"
 #include "Loot/LootItemText.h"
 #include "Loot/LootModifier.h"
 #include "Loot/LootModifierPicker.h"
 #include "Loot/LootOriginFragment.h"
 #include "Random/WeightedRandom.h"
 #include "Loot/LootSettings.h"
+#include "Loot/LootVarietyFragment.h"
 #include "Loot/LootVarietyRoll.h"
 #include "PowerGrid/PowerGridFragment.h"
 
@@ -116,8 +118,15 @@ FInventoryItemManifest LootGenerator::Generate(const UItemDefinition& Template, 
 	}
 	FRandomStream Stream(Params.Seed);
 	FInventoryItemManifest Manifest = Template.Manifest;
-	LootVarietyRoll::Apply(Manifest, Stream, GetDefault<ULootSettings>()->GetLevelMultiplier(DifficultyLevel::Clamp(Params.Level)));
-	AddFragment(Manifest, MakeOrigin(Template, Params, {}));
+	const float LevelMultiplier = GetDefault<ULootSettings>()->GetLevelMultiplier(DifficultyLevel::Clamp(Params.Level));
+	LootVarietyRoll::Apply(Manifest, Stream, LevelMultiplier);
+	TArray<const ULootModifier*> Modifiers;
+	if (const FLootVariety_ItemFragment* Variety = Template.Manifest.GetFragmentOfType<FLootVariety_ItemFragment>())
+	{
+		Modifiers = LootModifierPicker::Pick(Variety->Modifiers, Params.Rarity, Stream);
+		LootItemModifiers::Apply(Manifest, Modifiers, Stream, LevelMultiplier);
+	}
+	AddFragment(Manifest, MakeOrigin(Template, Params, Modifiers));
 	return Manifest;
 }
 

@@ -7,6 +7,7 @@
 #include "GameplayTagContainer.h"
 #include "ItemBuild/ItemBuildFragment.h"
 #include "ItemFragment.h"
+#include "Loot/LootModifierPool.h"
 #include "Loot/LootRange.h"
 #include "LootVarietyFragment.generated.h"
 
@@ -48,4 +49,8 @@ struct TYPICALSHOOTER_API FLootVariety_ItemFragment : public FItemFragment
 	/** Instead of the item's own ports; empty = always the item's own. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
 	TArray<FLootPortLayout> PortLayouts;
+
+	/** Modifiers the slots of the item's rarity pick from; empty = the rarity changes nothing. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (TitleProperty = "Modifier"))
+	TArray<FLootModifierEntry> Modifiers;
 };

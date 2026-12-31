@@ -1,10 +1,12 @@
-// Loot modifier: one random power threshold step an item can get (LootGeneration R3).
+// Loot modifier: what the rarity of an item adds to it (ItemUpgrades R30), or one random power threshold step of the old power
+// grid (LootGeneration R3).
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "GameplayTagContainer.h"
+#include "Loot/LootItemAddition.h"
 #include "Loot/LootPowerParams.h"
 #include "Loot/LootRange.h"
 #include "PowerGrid/PowerEffectsFragment.h"
@@ -28,6 +30,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot", meta = (Categories = "Loot.Modifier"))
 	FGameplayTag Tag;
 
+	/** What an item of the bases and upgrades gets. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Item", meta = (ShowOnlyInnerProperties))
+	FLootItemAddition Addition;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect")
 	FLootIntRange Threshold = FLootIntRange(1, 1);
 
@@ -38,7 +44,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effect")
 	TSubclassOf<UGameplayEffect> CharacterEffect;
 
-	/** Line added to the item description; placeholders {Threshold}, {Bonus0}, {Bonus1}, ... */
+	/** Line added to the item description; placeholders are the numbers of Addition by property, {Damage}, {Cooling}, ... In the
+	 *  old power grid {Threshold}, {Bonus0}, {Bonus1}, ... */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Text", meta = (MultiLine = true))
 	FText DescriptionLine;
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 };

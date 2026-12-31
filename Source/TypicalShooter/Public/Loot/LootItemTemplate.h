@@ -6,6 +6,7 @@
 #include "Engine/DataAsset.h"
 #include "ItemFragment.h"
 #include "Items/ItemDefinition.h"
+#include "Loot/LootModifierPool.h"
 #include "Loot/LootPowerParams.h"
 #include "Hex/HexFaces.h"
 #include "PowerGrid/PowerGridFragment.h"
@@ -24,19 +25,6 @@ struct TYPICALSHOOTER_API FLootFaceShape
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (Bitmask, BitmaskEnum = "/Script/TypicalShooter.EHexFace"))
 	int32 OpenFaces = HexFaces::AllFaces;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (ClampMin = 0))
-	float Weight = 1.f;
-};
-
-/** A modifier the template can get, with its pick weight. */
-USTRUCT(BlueprintType)
-struct TYPICALSHOOTER_API FLootModifierEntry
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot")
-	TObjectPtr<const ULootModifier> Modifier = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Loot", meta = (ClampMin = 0))
 	float Weight = 1.f;

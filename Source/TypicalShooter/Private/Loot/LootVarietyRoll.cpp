@@ -60,6 +60,14 @@ namespace LootVarietyRollPrivate
 	}
 }
 
+void LootVarietyRoll::ApplyNumbers(FItemBuild_ItemFragment& Build, TConstArrayView<FLootPropertyVariety> Numbers, FRandomStream& Stream, const float LevelMultiplier)
+{
+	for (const FLootPropertyVariety& Number : Numbers)
+	{
+		LootVarietyRollPrivate::ScaleNumbers(Build, Number.Property, Number.Share.Roll(Stream, LevelMultiplier));
+	}
+}
+
 void LootVarietyRoll::Apply(FInventoryItemManifest& Manifest, FRandomStream& Stream, const float LevelMultiplier)
 {
 	using namespace LootVarietyRollPrivate;
@@ -74,10 +82,7 @@ void LootVarietyRoll::Apply(FInventoryItemManifest& Manifest, FRandomStream& Str
 	{
 		if (FItemBuild_ItemFragment* Build = Fragment.GetMutablePtr<FItemBuild_ItemFragment>())
 		{
-			for (const FLootPropertyVariety& Number : Variety.Numbers)
-			{
-				ScaleNumbers(*Build, Number.Property, Number.Share.Roll(Stream, LevelMultiplier));
-			}
+			ApplyNumbers(*Build, Variety.Numbers, Stream, LevelMultiplier);
 			PickPorts(*Build, Variety.PortLayouts, Stream);
 		}
 	}

@@ -55,7 +55,8 @@
 - `ItemAbilities/DodgeGameplayAbility.h` — додж, абилка предмета, локально предсказанный; скорость в блюпринте, дистанция и нагрев у предмета.
   Триггеры `Item.Trigger.Dodge.Collision` и `Item.Trigger.Dodge.Pass`; сквозь врагов — особенность `Item.Trait.PassesEnemies`.
 - `Loot/LootGenerator.h` — `Generate(ассет предмета, {уровень, seed, редкость})`: находка из `UItemDefinition`; одинаковые
-  аргументы дают одинаковый предмет. Копия `Manifest` без генератора — типичный предмет.
+  аргументы дают одинаковый предмет. Копия `Manifest` без генератора — типичный предмет. Новый модификатор
+  редкости — ассет `ULootModifier` (раздел Item) и строка в `Modifiers` фрагмента `FLootVariety_ItemFragment` предмета.
 - `ItemBuild/ItemBuildText.h` — `Describe(текст, предмет)`: подставляет числа предмета вместо `{ИмяСвойства}`.
 - `Shooting/HealthComponent.h` — `GetRescueDelegate()` на сервере: один ответчик на вопрос «здоровье кончилось, сколько оставить?»;
   0 — обычное опустошение. Сейчас отвечает абилка перерождения.
