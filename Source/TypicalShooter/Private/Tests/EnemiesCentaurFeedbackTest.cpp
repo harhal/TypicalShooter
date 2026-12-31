@@ -10,6 +10,7 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Particles/ParticleSystemComponent.h"
 #include "Sound/SoundBase.h"
+#include "Sound/SoundWave.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
 
 namespace EnemiesCentaurFeedbackTest
@@ -49,6 +50,18 @@ namespace EnemiesCentaurFeedbackTest
 		return Times;
 	}
 
+	/** Everything set in the notify, to tell two of the same from two alike. */
+	FString Describe(const UAnimNotify* Notify)
+	{
+		FString Text;
+		for (TFieldIterator<FProperty> It(Notify ? Notify->GetClass() : nullptr); It; ++It)
+		{
+			It->ExportText_InContainer(0, Text, Notify, nullptr, nullptr, PPF_None);
+			Text += TEXT(" ");
+		}
+		return Text;
+	}
+
 	const UAnimSequence* FindClip(const TArray<UAnimSequence*>& Clips, const TCHAR* Name)
 	{
 		UAnimSequence* const* Clip = Clips.FindByPredicate([Name](const UAnimSequence* Each)
@@ -80,6 +93,25 @@ bool FEnemiesCentaurClipsAreHeardTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurNothingPlaysTwiceAtOnceTest,
+	"TypicalShooter.Enemies.Centaur.Feedback.NothingPlaysTwiceAtOnce", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FEnemiesCentaurNothingPlaysTwiceAtOnceTest::RunTest(const FString&)
+{
+	for (const UAnimSequence* Clip : EnemiesCentaurFeedbackTest::Load<UAnimSequence>(TEXT("Animations")))
+	{
+		TSet<FString> Played;
+		for (const FAnimNotifyEvent& Event : Clip->Notifies)
+		{
+			const FString What = EnemiesCentaurFeedbackTest::Describe(Event.Notify);
+			bool bTwice = false;
+			Played.Add(FString::Printf(TEXT("%s at %.2f"), *What, Event.GetTriggerTime()), &bTwice);
+			TestFalse(FString::Printf(TEXT("%s plays %s at %.2f twice"), *Clip->GetName(), *What, Event.GetTriggerTime()),
+				!What.IsEmpty() && bTwice);
+		}
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurHoovesAreHeardTest, "TypicalShooter.Enemies.Centaur.Feedback.HoovesAreHeard",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FEnemiesCentaurHoovesAreHeardTest::RunTest(const FString&)
@@ -105,6 +137,38 @@ bool FEnemiesCentaurSoundsFadeWithDistanceTest::RunTest(const FString&)
 	{
 		TestNotNull(*FString::Printf(TEXT("%s fades"), *Sound->GetName()), Sound->AttenuationSettings.Get());
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurSoundsVaryTest, "TypicalShooter.Enemies.Centaur.Feedback.SoundsVary",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FEnemiesCentaurSoundsVaryTest::RunTest(const FString&)
+{
+	// A recording is never played as it is: what the fight plays chooses between several of them. The random node keeps from
+	// repeating itself only when there are three or more.
+	const IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
+	int32 Choices = 0;
+	for (const USoundBase* Sound : EnemiesCentaurFeedbackTest::Load<USoundBase>(TEXT("Sounds")))
+	{
+		const bool bRecording = Sound->IsA<USoundWave>() && Sound->GetClass() == USoundWave::StaticClass();
+		TArray<FName> Linked;
+		if (bRecording)
+		{
+			Registry.GetReferencers(Sound->GetPackage()->GetFName(), Linked);
+			for (const FName& User : Linked)
+			{
+				TestTrue(FString::Printf(TEXT("%s is played by a choice, not by %s"), *Sound->GetName(), *User.ToString()),
+					User.ToString().Contains(TEXT("/Sounds/")));
+			}
+			continue;
+		}
+		++Choices;
+		Registry.GetDependencies(Sound->GetPackage()->GetFName(), Linked);
+		const int32 Recordings = Linked.FilterByPredicate([](const FName& Used)
+			{ return FPackageName::GetShortName(Used).StartsWith(TEXT("S_Centaur_")); }).Num();
+		TestTrue(FString::Printf(TEXT("%s has something to choose from"), *Sound->GetName()), Recordings >= 3);
+	}
+	TestTrue(TEXT("The fight has sounds that vary"), Choices > 0);
 	return true;
 }
 
