@@ -209,7 +209,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 Код: [`Source/TypicalShooter/Public/UI/`](../../Source/TypicalShooter/Public/UI/),
 [`TypicalShooterPlayerController`](../../Source/TypicalShooter/TypicalShooterPlayerController.h). Контент: `Content/Items`, виджеты — `Content/UI/Widgets`.
 - Запросы клиента: UI зовёт `IItemsContainer_Model::RequestTransferItem` → `ServerTransferItem` контроллера (проверяет
-  доступ: свой инвентарь или `AItemsContainer` в радиусе `SphereCollision` + `AccessRangeTolerance`);
+  доступ: свой инвентарь или то, что игрок видит в `AItemsContainer` (`InventoryAccess::IsAllowed`), в радиусе `SphereCollision` + `AccessRangeTolerance`);
   `TakeSelectedItem` / `TakeAllFromOpenedContainer` → `ServerTakeItems`. Сброс перетаскивания —
   `UItemsContainer_Presenter::HandleItemDropped`.
 - Открытие экрана — `IA_ToggleInventory` (Tab). Клетку под курсором даёт `UHhGridFunctions::PointToHexAxialCoord`,

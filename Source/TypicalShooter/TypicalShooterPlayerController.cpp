@@ -9,6 +9,7 @@
 #include "InputMappingContext.h"
 #include "Input/GameInputBindings.h"
 #include "Input/GameInputDefinitions.h"
+#include "InventoryAccess.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "UI/InventoryUISubsystem.h"
@@ -111,9 +112,9 @@ void ATypicalShooterPlayerController::UpdateNavigableContainers()
 	TArray<UObject*> Containers;
 	if (bInventoryOpened)
 	{
-		if (const AItemsContainer* Container = GetOpenedItemsContainer(); Container && bContainerOpened)
+		if (UInventoryComponent* Contents = GetOpenedContainerInventory(); Contents && bContainerOpened)
 		{
-			Containers.Add(Container->InventoryComponent);
+			Containers.Add(Contents);
 		}
 		if (UInventoryComponent* PawnInventory = GetPawnInventory())
 		{
@@ -438,6 +439,7 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		OpenInventory();
 		OpenedContainer = Container;
 		bContainerOpened = true;
+		ServerOpenContainer(Container);
 		UpdateNavigableContainers();
 		UE_LOG(LogTypicalShooter, Log, TEXT("Opened items container %s"), *Container->GetName());
 		OpenedItemsContainerChanged.Broadcast(Container);
@@ -445,6 +447,23 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 	else if (ALobbyStation* Station = Cast<ALobbyStation>(Target))
 	{
 		StationScreen->Open(Station);
+	}
+}
+
+void ATypicalShooterPlayerController::ServerOpenContainer_Implementation(AItemsContainer* Container)
+{
+	if (Container && Container->CanBeAccessedBy(GetPawn()))
+	{
+		Container->OpenFor(*this);
+	}
+}
+
+void ATypicalShooterPlayerController::HandleContainerContentsArrived(const AItemsContainer& Container)
+{
+	if (bContainerOpened && OpenedContainer.Get() == &Container)
+	{
+		UpdateNavigableContainers();
+		OpenedItemsContainerChanged.Broadcast(OpenedContainer.Get());
 	}
 }
 
@@ -515,7 +534,7 @@ void ATypicalShooterPlayerController::RequestTransferItem(UInventoryComponent* S
 
 void ATypicalShooterPlayerController::ServerTransferItem_Implementation(UInventoryComponent* Source, UInventoryItem* Item, UInventoryComponent* Target, FHhAxialCoord Location)
 {
-	if (!CanAccessInventory(Source) || !CanAccessInventory(Target))
+	if (!InventoryAccess::IsAllowed(*this, Source) || !InventoryAccess::IsAllowed(*this, Target))
 	{
 		UE_LOG(LogTypicalShooter, Warning, TEXT("%s: rejected item transfer %s -> %s (inventory not accessible)"),
 			*GetName(), *GetNameSafe(Source ? Source->GetOwner() : nullptr), *GetNameSafe(Target ? Target->GetOwner() : nullptr));
@@ -527,6 +546,12 @@ void ATypicalShooterPlayerController::ServerTransferItem_Implementation(UInvento
 		UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: item transfer %s -> %s refused by the inventory"),
 			*GetName(), *GetNameSafe(Source->GetOwner()), *GetNameSafe(Target->GetOwner()));
 	}
+}
+
+UInventoryComponent* ATypicalShooterPlayerController::GetOpenedContainerInventory() const
+{
+	const AItemsContainer* Container = GetOpenedItemsContainer();
+	return Container ? Container->GetInventoryFor(this) : nullptr;
 }
 
 UInventoryComponent* ATypicalShooterPlayerController::GetPawnInventory() const
@@ -571,26 +596,25 @@ void ATypicalShooterPlayerController::ServerDestroyItem_Implementation(UInventor
 
 void ATypicalShooterPlayerController::TakeItem(UInventoryItem* Item)
 {
-	const AItemsContainer* Container = GetOpenedItemsContainer();
-	if (!Container || !Item || Item->GetOuter() != Container->InventoryComponent)
+	UInventoryComponent* Contents = GetOpenedContainerInventory();
+	if (Contents && Item && Item->GetOuter() == Contents)
 	{
-		return;
+		ServerTakeItems(Contents, { Item });
 	}
-	ServerTakeItems(Container->InventoryComponent, { Item });
 }
 
 void ATypicalShooterPlayerController::TakeAllFromOpenedContainer()
 {
-	if (const AItemsContainer* Container = GetOpenedItemsContainer())
+	if (UInventoryComponent* Contents = GetOpenedContainerInventory())
 	{
-		ServerTakeItems(Container->InventoryComponent, {});
+		ServerTakeItems(Contents, {});
 	}
 }
 
 void ATypicalShooterPlayerController::ServerTakeItems_Implementation(UInventoryComponent* Source, const TArray<UInventoryItem*>& Items)
 {
 	UInventoryComponent* Target = GetPawnInventory();
-	if (!Target || !CanAccessInventory(Source))
+	if (!Target || !InventoryAccess::IsAllowed(*this, Source))
 	{
 		UE_LOG(LogTypicalShooter, Warning, TEXT("%s: rejected taking items from %s"), *GetName(), *GetNameSafe(Source ? Source->GetOwner() : nullptr));
 		return;
@@ -615,24 +639,6 @@ void ATypicalShooterPlayerController::ServerTakeItems_Implementation(UInventoryC
 	}
 }
 
-bool ATypicalShooterPlayerController::CanAccessInventory(const UInventoryComponent* Inventory) const
-{
-	const APawn* ControlledPawn = GetPawn();
-	if (!Inventory || !ControlledPawn)
-	{
-		return false;
-	}
-
-	const AActor* InventoryOwner = Inventory->GetOwner();
-	if (InventoryOwner == ControlledPawn)
-	{
-		return true;
-	}
-
-	const AItemsContainer* Container = Cast<AItemsContainer>(InventoryOwner);
-	return Container && Container->CanBeAccessedBy(ControlledPawn);
-}
-
 void ATypicalShooterPlayerController::RequestRotateItem(UInventoryComponent* Inventory, UInventoryItem* Item, const int32 Steps)
 {
 	// On the server (standalone / listen host) this runs immediately.
@@ -641,7 +647,7 @@ void ATypicalShooterPlayerController::RequestRotateItem(UInventoryComponent* Inv
 
 void ATypicalShooterPlayerController::ServerRotateItem_Implementation(UInventoryComponent* Inventory, UInventoryItem* Item, const int32 Steps)
 {
-	if (!CanAccessInventory(Inventory))
+	if (!InventoryAccess::IsAllowed(*this, Inventory))
 	{
 		UE_LOG(LogTypicalShooter, Warning, TEXT("%s: rejected item rotation in %s (inventory not accessible)"),
 			*GetName(), *GetNameSafe(Inventory ? Inventory->GetOwner() : nullptr));

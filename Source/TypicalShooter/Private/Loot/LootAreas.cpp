@@ -36,3 +36,13 @@ FGameplayTagContainer LootAreas::GetClosedRoles(const UWorld& World)
 	const UInventorySlotLayout* Layout = GetDefault<UItemBuildSettings>()->SlotLayout.LoadSynchronous();
 	return Layout ? Layout->GetClosedRoles(Layout->GetStartingAreas()) : FGameplayTagContainer();
 }
+
+int32 LootAreas::GetPlayerNumber(const APlayerController& Player)
+{
+	int32 Number = 0;
+	for (FConstPlayerControllerIterator It = Player.GetWorld()->GetPlayerControllerIterator(); It && It->Get() != &Player; ++It)
+	{
+		++Number;
+	}
+	return Number;
+}

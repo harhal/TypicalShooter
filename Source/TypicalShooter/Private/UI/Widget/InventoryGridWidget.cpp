@@ -162,10 +162,18 @@ void UInventoryGridWidget::BindOpenedContainer()
 
 void UInventoryGridWidget::ShowContainer(AItemsContainer* Container)
 {
-	if (Container)
+	if (!Container)
+	{
+		return;
+	}
+	if (!Container->HasPersonalContents())
 	{
 		AssignPresenter(UItemsContainer_Presenter::CreatePresenter(Container));
+		return;
 	}
+	// Empty until the player's contents arrive: the container is reported once more then.
+	UInventoryComponent* Contents = Container->GetInventoryFor(GetOwningPlayer());
+	AssignPresenter(Contents ? UItemsContainer_Presenter::CreatePresenter(Contents) : nullptr);
 }
 
 void UInventoryGridWidget::HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn)

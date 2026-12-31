@@ -13,6 +13,7 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "InventoryAccess.h"
 #include "InventoryComponent.h"
 #include "ItemsContainer.h"
 #include "Tests/AutomationEditorCommon.h"
@@ -34,7 +35,6 @@
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryUIFlowTest, "TypicalShooter.Inventory.UIFlow",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
-
 bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 {
 	using namespace InventoryUIFlowTest;
@@ -292,8 +292,8 @@ bool FInventoryUIFlowTest::RunTest(const FString& Parameters)
 
 		const FVector ContainerLocation = Container->GetActorLocation();
 		Container->SetActorLocation(ContainerLocation + FVector(20000.f, 0.f, 0.f));
-		TestFalse(TEXT("Far container is not accessible"), PC->CanAccessInventory(Container->InventoryComponent));
-		TestTrue(TEXT("Own inventory is accessible"), PC->CanAccessInventory(PlayerInventory));
+		TestFalse(TEXT("Far container is not accessible"), InventoryAccess::IsAllowed(*PC, Container->InventoryComponent));
+		TestTrue(TEXT("Own inventory is accessible"), InventoryAccess::IsAllowed(*PC, PlayerInventory));
 
 		const int32 Before = PlayerInventory->GetNumItems();
 		PC->RequestTransferItem(PlayerInventory, PlayerInventory->GetPlacedItems()[0].Key, Container->InventoryComponent, FHhAxialCoord(0, 0));

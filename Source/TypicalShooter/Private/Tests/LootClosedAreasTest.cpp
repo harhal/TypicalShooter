@@ -8,9 +8,7 @@
 #include "GameFramework/PlayerController.h"
 #include "InventoryComponent.h"
 #include "ItemBuild/InventorySlotLayout.h"
-#include "InventoryItem.h"
 #include "Items/ItemDefinition.h"
-#include "ItemsContainer.h"
 #include "Loot/LootAreas.h"
 #include "Loot/LootSettings.h"
 #include "Loot/LootTable.h"
@@ -135,36 +133,22 @@ bool FLootClosedAreasRolesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLootClosedAreasContainerTest, "TypicalShooter.Loot.Container.ClosedAreas", ItemBuildFixture::Flags)
-bool FLootClosedAreasContainerTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLootClosedAreasWorldTest, "TypicalShooter.Loot.Areas.ClosedInWorld", ItemBuildFixture::Flags)
+bool FLootClosedAreasWorldTest::RunTest(const FString& Parameters)
 {
 	using namespace LootClosedAreasTest;
 	const ShootingTest::FWorldFixture F(true);
-	const ULootTable* Table = MakeTable({ Roles({ ItemBuildFixture::Role(TEXT("Shield")) }), Roles({ ItemBuildFixture::Role(TEXT("Power")) }) }, 15);
-	const auto RolesInside = [&F, Table]()
-	{
-		AItemsContainer* Container = F.World->SpawnActorDeferred<AItemsContainer>(AItemsContainer::StaticClass(), FTransform::Identity);
-		Container->InventoryComponent->SetGridRadius(2);
-		Container->LootTable = Table;
-		Container->LootSeed = 5;
-		Container->FinishSpawning(FTransform::Identity);
-		FGameplayTagContainer Found;
-		for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Container->GetPlacedItems())
-		{
-			AddRoles(*Placed.Key->GetItemManifest(), Found);
-		}
-		return Found;
-	};
-	TestTrue(TEXT("Nobody is here yet: only what is open at the start"), RolesInside() == Roles({ ItemBuildFixture::Role(TEXT("Power")) }));
+	const FGameplayTag Shield = ItemBuildFixture::Role(TEXT("Shield"));
+	TestTrue(TEXT("Nobody is here yet: only what is open at the start"), LootAreas::GetClosedRoles(*F.World).HasTagExact(Shield));
 
 	APawn* Pawn = F.World->SpawnActor<APawn>();
 	UInventoryComponent* Inventory = NewObject<UInventoryComponent>(Pawn);
 	Inventory->RegisterComponent();
 	Inventory->SetSlots(MakeLayout(), { 0 });
 	F.World->SpawnActor<APlayerController>()->Possess(Pawn);
-	TestTrue(TEXT("The player's shield slot is closed"), RolesInside() == Roles({ ItemBuildFixture::Role(TEXT("Power")) }));
+	TestTrue(TEXT("The player's shield slot is closed"), LootAreas::GetClosedRoles(*F.World) == Roles({ Shield }));
 	Inventory->OpenArea(2);
-	TestTrue(TEXT("Open: the shield comes"), RolesInside().HasTagExact(ItemBuildFixture::Role(TEXT("Shield"))));
+	TestTrue(TEXT("Open: the shield comes"), LootAreas::GetClosedRoles(*F.World).IsEmpty());
 	return true;
 }
 

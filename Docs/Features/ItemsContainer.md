@@ -12,11 +12,14 @@
     только на этот канал; по ней его находит [взаимодействие](Interaction.md).
   - `InventoryComponent` — хранит предметы ([Inventory.md](Inventory.md)).
   - `ItemsManifest` — массив `FInventoryItemManifest` (как `FInstancedStruct`), задаётся в редакторе.
-- В `BeginPlay` на сервере каждый непустой манифест превращается в предмет и кладётся по гекс-спирали
+- Контейнер реплицируется: награда, появившаяся во время игры, видна всем. `ItemsManifest` читает только сервер, клиентам он не уходит.
+- Два вида содержимого: без `LootTable` — общее (`InventoryComponent`), с ней — своё у каждого игрока, бросается при первом открытии
+  ([LootGeneration](LootGeneration.md), «Личное содержимое»). Что видит игрок — `GetInventoryFor(игрок)`.
+- В `BeginPlay` на сервере (у личного содержимого — при открытии) каждый непустой манифест превращается в предмет и кладётся по гекс-спирали
   (`UHhGridFunctions::MakeHexAxialCoordFromSpiral(i)`: центр, затем кольца). Пустые элементы массива пропускаются.
   Лог: `LogTypicalShooter: <имя>: placed N of M manifest items`.
-- Случайный лут ([LootGeneration.md](LootGeneration.md)): если задан `LootTable`, после ручного манифеста на сервере
-  кладутся предметы `LootTable->Roll(LootLevel, LootSeed)` в первые свободные клетки (`FindFreeLocation`); `LootSeed = 0`
+- Случайный лут ([LootGeneration.md](LootGeneration.md)): если задан `LootTable`, после ручного манифеста при открытии на сервере
+  кладутся предметы `LootTable->Roll` в первые свободные клетки (`FindFreeLocation`); `LootSeed = 0`
   — каждый раз новый seed. Не поместившиеся — Warning `... loot items did not fit`.
 - Реализует `IPlayerInteractive` (тип взаимодействия `Open`) и `IItemsContainer_Model`, пробрасывая
   модель в свой `InventoryComponent` — поэтому UI может принимать сам контейнер как модель.
@@ -35,4 +38,4 @@
   [InventoryUI](InventoryUI.md), [Inventory](Inventory.md).
 
 ---
-_Сверено с кодом: 2026-11-26; открытые задачи — 2026-12-16_
+_Сверено с кодом: 2026-12-31; открытые задачи — 2026-12-16_

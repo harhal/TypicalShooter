@@ -5,6 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Interaction/InteractionSettings.h"
+#include "GameFramework/PlayerController.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "ItemsContainer.h"
@@ -40,8 +41,16 @@ namespace LootContainerTest
 		return Container;
 	}
 
+	/** What the first player of the world finds inside. */
+	const UInventoryComponent* OpenByFirstPlayer(AItemsContainer& Container)
+	{
+		UWorld* World = Container.GetWorld();
+		APlayerController* Player = World->GetFirstPlayerController();
+		return Container.OpenFor(Player ? *Player : *World->SpawnActor<APlayerController>());
+	}
+
 	/** Seeds of the generated items, in placement order; hand-made items give -1. */
-	TArray<int32> LootSeeds(const AItemsContainer& Container)
+	TArray<int32> LootSeeds(const UInventoryComponent& Container)
 	{
 		TArray<int32> Seeds;
 		for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Container.GetPlacedItems())
@@ -61,8 +70,8 @@ bool FLootContainerFillTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	const ULootTable* Table = PlainTable(3);
 
-	const AItemsContainer* Container = SpawnContainer(*F.World, Table, 7, 42, 2);
-	TestEqual(TEXT("Hand-made items plus the table's items"), Container->InventoryComponent->GetNumItems(), 5);
+	const UInventoryComponent* Container = OpenByFirstPlayer(*SpawnContainer(*F.World, Table, 7, 42, 2));
+	TestEqual(TEXT("Hand-made items plus the table's items"), Container->GetNumItems(), 5);
 	const TArray<int32> Seeds = LootSeeds(*Container);
 	TestEqual(TEXT("Hand-made items stay"), Seeds.FilterByPredicate([](const int32 Seed) { return Seed == -1; }).Num(), 2);
 	for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Container->GetPlacedItems())
@@ -74,7 +83,7 @@ bool FLootContainerFillTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	const AItemsContainer* Twin = SpawnContainer(*F.World, Table, 7, 42, 2);
+	const UInventoryComponent* Twin = OpenByFirstPlayer(*SpawnContainer(*F.World, Table, 7, 42, 2));
 	TestEqual(TEXT("Same table, level and seed -> same items"), LootSeeds(*Twin), Seeds);
 
 	const AItemsContainer* Plain = SpawnContainer(*F.World, nullptr, 7, 42, 2);
@@ -89,11 +98,11 @@ bool FLootContainerOverflowTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	AddExpectedMessage(TEXT("did not fit"), EAutomationExpectedMessageFlags::Contains, 1);
 
-	const AItemsContainer* Container = SpawnContainer(*F.World, PlainTable(25), 1, 5);
-	TestEqual(TEXT("Only as many items as there are cells"), Container->InventoryComponent->GetNumItems(), 19);
+	const UInventoryComponent* Container = OpenByFirstPlayer(*SpawnContainer(*F.World, PlainTable(25), 1, 5));
+	TestEqual(TEXT("Only as many items as there are cells"), Container->GetNumItems(), 19);
 
-	const AItemsContainer* RandomSeed = SpawnContainer(*F.World, PlainTable(2), 1, 0);
-	TestEqual(TEXT("Seed 0 still fills the container"), RandomSeed->InventoryComponent->GetNumItems(), 2);
+	const UInventoryComponent* RandomSeed = OpenByFirstPlayer(*SpawnContainer(*F.World, PlainTable(2), 1, 0));
+	TestEqual(TEXT("Seed 0 still fills the container"), RandomSeed->GetNumItems(), 2);
 	return true;
 }
 

@@ -55,8 +55,8 @@
 
 ### Запросы клиента
 UI вызывает `IItemsContainer_Model::RequestTransferItem` → `UInventoryComponent` передаёт его первому локальному
-`ATypicalShooterPlayerController::RequestTransferItem` → RPC `ServerTransferItem` (проверка `CanAccessInventory`:
-свой инвентарь или контейнер в радиусе доступа). Take / Take All → `ServerTakeItems` (`TransferItemToFreeLocation` для каждого предмета; не влезший
+`ATypicalShooterPlayerController::RequestTransferItem` → RPC `ServerTransferItem` (проверка `InventoryAccess::IsAllowed`:
+свой инвентарь или своё содержимое контейнера в радиусе доступа). Take / Take All → `ServerTakeItems` (`TransferItemToFreeLocation` для каждого предмета; не влезший
 не останавливает остальные). Поворот — `ATypicalShooterPlayerController::RequestRotateItem` → RPC `ServerRotateItem` (та же
 проверка доступа) → `UInventoryComponent::RotateItem`. Без контроллера (тесты, инструменты) запрос применяется напрямую при наличии авторитета.
 

@@ -18,7 +18,7 @@ namespace CodeStructureKnown
 			{TEXT("TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp"), 432},
 			{TEXT("TypicalShooter/Private/UI/Slate/InventoryGrid.cpp"), 421},
 			{TEXT("TypicalShooter/Public/LevelGen/Rooms/LevelRoomsBuilder.h"), 481},
-			{TEXT("TypicalShooter/TypicalShooterPlayerController.cpp"), 675},
+			{TEXT("TypicalShooter/TypicalShooterPlayerController.cpp"), 667},
 		};
 	}
 

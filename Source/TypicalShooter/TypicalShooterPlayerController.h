@@ -118,6 +118,9 @@ public:
 	 *  ignored. */
 	bool IsGameInputBlocked() const;
 
+	/** Player's machine: what they find in Container came from the server (LootGeneration R16). */
+	void HandleContainerContentsArrived(const AItemsContainer& Container);
+
 	/** Closes only the container part of the inventory screen. */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void CloseItemsContainer();
@@ -134,7 +137,7 @@ public:
 
 	/**
 	 * Asks the server to put Item (placed in Source) at Location of Target (may equal Source; an occupied cell swaps).
-	 * Both inventories must be accessible to this player (see CanAccessInventory).
+	 * Both inventories must be accessible to this player (InventoryAccess::IsAllowed).
 	 */
 	void RequestTransferItem(UInventoryComponent* Source, UInventoryItem* Item, UInventoryComponent* Target, const FHhAxialCoord& Location);
 
@@ -147,9 +150,6 @@ public:
 	/** Rotates the displayed item (UInventoryUISubsystem::GetDisplayedItem) a step clockwise. */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
 	void RotateFocusedItem();
-
-	/** The controlled pawn's own inventory, or a container the pawn stands next to. */
-	bool CanAccessInventory(const UInventoryComponent* Inventory) const;
 
 	/** Moves the item selected in the inventory UI from the opened container to the first free cell of the pawn's inventory. */
 	UFUNCTION(BlueprintCallable, Category="Inventory")
@@ -180,6 +180,10 @@ protected:
 	UFUNCTION(Server, Reliable)
 	void ServerTakeItems(UInventoryComponent* Source, const TArray<UInventoryItem*>& Items);
 
+	/** The player opened Container: the server rolls what they find in it, the first time. */
+	UFUNCTION(Server, Reliable)
+	void ServerOpenContainer(AItemsContainer* Container);
+
 	/** Client: interacts with Target on the server (exits and puzzle buttons act only there), if it is in interaction range. */
 	UFUNCTION(Server, Reliable)
 	void ServerInteract(AActor* Target);
@@ -202,6 +206,8 @@ protected:
 
 private:
 	UInventoryComponent* GetPawnInventory() const;
+	/** What this player finds in the opened container; null while it is on its way from the server. */
+	UInventoryComponent* GetOpenedContainerInventory() const;
 	UInventoryUISubsystem* GetInventoryUI() const;
 
 	/** Asks the server to move Item from the opened container to the pawn's inventory. */

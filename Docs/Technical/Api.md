@@ -94,6 +94,9 @@
   группы) или `UInventoryComponent::GetClosedRoles()` (для одного игрока).
 - `ULevelRewardContainers::PickContainer(место, seed)` (`LevelGen/`): класс контейнера для места уровня; `LevelRewards::SpawnContainer` его
   ставит, таблица — у самого контейнера.
+- `AItemsContainer::OpenFor(игрок)` — на сервере: что он находит внутри, первый раз бросает личное содержимое; `GetInventoryFor(игрок)` — то же без
+  броска, на любой машине (`nullptr` — ещё не открыт или не пришёл). Не брать `InventoryComponent` контейнера напрямую: с таблицей он пуст.
+- `InventoryAccess::IsAllowed(игрок, инвентарь)` — проверка сервера перед любым переносом, поворотом, забором.
 - Взвешенный выбор — `WeightedRandom::PickIndex` (`INDEX_NONE`, если весов нет).
 - [LootGeneration.md](../Features/LootGeneration.md)
 
