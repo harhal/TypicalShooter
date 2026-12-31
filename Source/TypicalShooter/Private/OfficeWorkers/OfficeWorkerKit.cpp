@@ -1,0 +1,161 @@
+#include "OfficeWorkers/OfficeWorkerKit.h"
+
+#include "Content/ProblemText.h"
+#include "Misc/DataValidation.h"
+
+namespace OfficeWorkerKitRules
+{
+	bool Wears(const FOfficeWorkerBody& Body, const FOfficeWorkerWearable& Part)
+	{
+		return (Part.BodyGroups & (1 << static_cast<int32>(Body.Group))) != 0
+			&& (Part.OnlyBodies.IsEmpty() || Part.OnlyBodies.Contains(Body.Name));
+	}
+
+	void CheckPart(const FOfficeWorkerPart& Part, TSet<FName>& Names, TArray<FString>& Problems)
+	{
+		bool bTaken = false;
+		Names.Add(Part.Name, &bTaken);
+		if (Part.Name.IsNone())
+		{
+			Problems.Add(PROBLEM_TEXT(TEXT("A part has no name")));
+		}
+		else if (bTaken)
+		{
+			Problems.Add(PROBLEM_TEXT(TEXT("The name %s is used twice"), *Part.Name.ToString()));
+		}
+		if (Part.Mesh.IsNull())
+		{
+			Problems.Add(PROBLEM_TEXT(TEXT("The part %s has no mesh"), *Part.Name.ToString()));
+		}
+	}
+
+	void CheckBodies(const UOfficeWorkerKit& Kit, TArray<FString>& Problems)
+	{
+		for (const FOfficeWorkerBody& Body : Kit.Bodies)
+		{
+			if (Body.Scale <= 0.f)
+			{
+				Problems.Add(PROBLEM_TEXT(TEXT("The body %s has no scale"), *Body.Name.ToString()));
+			}
+			if (!Kit.Hair.ContainsByPredicate([&Body](const FOfficeWorkerWearable& Hair) { return Hair.Weight > 0.f && Wears(Body, Hair); }))
+			{
+				Problems.Add(PROBLEM_TEXT(TEXT("No hair can be picked for the body %s"), *Body.Name.ToString()));
+			}
+		}
+	}
+
+	void CheckWearables(const UOfficeWorkerKit& Kit, const TArray<FOfficeWorkerWearable>& Parts, TArray<FString>& Problems)
+	{
+		for (const FOfficeWorkerWearable& Part : Parts)
+		{
+			if (!Kit.Bodies.ContainsByPredicate([&Part](const FOfficeWorkerBody& Body) { return Wears(Body, Part); }))
+			{
+				Problems.Add(PROBLEM_TEXT(TEXT("No body wears the part %s"), *Part.Name.ToString()));
+			}
+		}
+	}
+}
+
+const FOfficeWorkerBody* UOfficeWorkerKit::FindBody(FName Name) const
+{
+	return Name.IsNone() ? nullptr : Bodies.FindByPredicate([Name](const FOfficeWorkerBody& Body) { return Body.Name == Name; });
+}
+
+const TArray<FOfficeWorkerWearable>& UOfficeWorkerKit::GetWearables(EOfficeWorkerSlot Slot) const
+{
+	static const TArray<FOfficeWorkerWearable> Nothing;
+	switch (Slot)
+	{
+	case EOfficeWorkerSlot::Hair: return Hair;
+	case EOfficeWorkerSlot::Beard: return Beards;
+	case EOfficeWorkerSlot::Glasses: return Glasses;
+	case EOfficeWorkerSlot::Accessory: return Accessories;
+	default: return Nothing;
+	}
+}
+
+const FOfficeWorkerPart* UOfficeWorkerKit::FindPart(EOfficeWorkerSlot Slot, FName Name) const
+{
+	if (Slot == EOfficeWorkerSlot::Body)
+	{
+		return FindBody(Name);
+	}
+	return Name.IsNone() ? nullptr
+		: GetWearables(Slot).FindByPredicate([Name](const FOfficeWorkerWearable& Part) { return Part.Name == Name; });
+}
+
+bool UOfficeWorkerKit::GoTogether(EOfficeWorkerSlot SlotA, FName A, EOfficeWorkerSlot SlotB, FName B) const
+{
+	if (A.IsNone() || B.IsNone())
+	{
+		return true;
+	}
+	if (SlotB == EOfficeWorkerSlot::Body)
+	{
+		return SlotA == EOfficeWorkerSlot::Body || GoTogether(SlotB, B, SlotA, A);
+	}
+	if (SlotA == EOfficeWorkerSlot::Body)
+	{
+		const FOfficeWorkerBody* Body = FindBody(A);
+		const FOfficeWorkerWearable* Part = GetWearables(SlotB).FindByPredicate([B](const FOfficeWorkerWearable& Each) { return Each.Name == B; });
+		if (Body && Part && !OfficeWorkerKitRules::Wears(*Body, *Part))
+		{
+			return false;
+		}
+	}
+	return !ForbiddenPairs.ContainsByPredicate([A, B](const FOfficeWorkerForbiddenPair& Pair)
+	{
+		return (Pair.First == A && Pair.Second == B) || (Pair.First == B && Pair.Second == A);
+	});
+}
+
+TArray<FString> UOfficeWorkerKit::FindProblems() const
+{
+	TArray<FString> Problems;
+	TSet<FName> Names;
+	for (const FOfficeWorkerBody& Body : Bodies)
+	{
+		OfficeWorkerKitRules::CheckPart(Body, Names, Problems);
+	}
+	for (const TArray<FOfficeWorkerWearable>* Parts : {&Hair, &Beards, &Glasses, &Accessories})
+	{
+		for (const FOfficeWorkerWearable& Part : *Parts)
+		{
+			OfficeWorkerKitRules::CheckPart(Part, Names, Problems);
+		}
+		OfficeWorkerKitRules::CheckWearables(*this, *Parts, Problems);
+	}
+	OfficeWorkerKitRules::CheckBodies(*this, Problems);
+	for (const FOfficeWorkerForbiddenPair& Pair : ForbiddenPairs)
+	{
+		if (!Names.Contains(Pair.First) || !Names.Contains(Pair.Second))
+		{
+			Problems.Add(PROBLEM_TEXT(TEXT("The forbidden pair %s and %s names an unknown part"), *Pair.First.ToString(), *Pair.Second.ToString()));
+		}
+	}
+	if (Bodies.IsEmpty() || HairColors.IsEmpty() || SkinTones.IsEmpty() || Clothes.IsEmpty())
+	{
+		Problems.Add(PROBLEM_TEXT(TEXT("The kit has no bodies or an empty palette")));
+	}
+	for (const FName Parameter : {ColorParameters.Hair, ColorParameters.Skin, ColorParameters.Shirt, ColorParameters.Trousers, ColorParameters.SecondLayer})
+	{
+		if (Parameter.IsNone())
+		{
+			Problems.Add(PROBLEM_TEXT(TEXT("A colour has no material parameter")));
+		}
+	}
+	return Problems;
+}
+
+#if WITH_EDITOR
+EDataValidationResult UOfficeWorkerKit::IsDataValid(FDataValidationContext& Context) const
+{
+	const TArray<FString> Problems = FindProblems();
+	for (const FString& Problem : Problems)
+	{
+		Context.AddError(FText::FromString(Problem));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context),
+		Problems.IsEmpty() ? EDataValidationResult::Valid : EDataValidationResult::Invalid);
+}
+#endif
