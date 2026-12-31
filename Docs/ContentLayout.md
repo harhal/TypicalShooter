@@ -83,13 +83,15 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Fonts` | `F_VT323`, `FF_VT323_Regular` |
 | | `Textures` | `T_UI_Frame`, `T_UI_CellSeal`, `T_UI_KeyCard`, рамка и гексагон предмета `T_UI_ItemFrame` / `T_UI_ItemPlate`, стрелка выхода `T_UI_PortArrow` (сглаженная: её поворачивают), белые значки 7×7 ролей `T_Role_*` и видов предметов `T_Kind_*` |
 | | `Materials` | `M_PP_InteractionOutline` |
-| `Characters` | `Blueprints` | `BP_FirstPersonCharacter` |
+| `Characters` | `Blueprints` | `BP_FirstPersonCharacter`, сотрудник офиса `BP_OfficeWorker` |
 | | `Abilities` | абилки игрока, которые не атакуют: `GA_Dodge`, `GA_StompJump`, `GA_Rebirth`, `GA_SoulRebirth` |
-| | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin` |
-| | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*`; ходьба с винтовкой `BS_Rifle_Locomotion` |
+| | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin`; сотрудники на `SK_Mannequin`: тела `SKM_OfficeWorker_<тело>`, части `SKM_OfficeWorker_Hair_*` / `_Beard_*` / `_Glasses_*` / `_Head_*` (исходники — `SourceArt/Characters/OfficeWorkers`) |
+| | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*` (`MF_Unarmed_Idle` — покой сотрудников); ходьба с винтовкой `BS_Rifle_Locomotion` |
 | | `AnimSets` | `DA_AnimSet_*` |
+| | `Kits` | `DA_OfficeWorkerKit` (части, палитры и правила облика сотрудников) |
+| | `Activities` | `DA_OfficeWorkerActivity_*` (занятия сотрудников) |
 | | `Rigs` | `CR_Mannequin_Body`, `CtrlRig_FPWarp` |
-| | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway`; пряди волос для всех персонажей `M_HairStrands` (параметр `Tint`) и атлас `T_HairStrands_*` |
+| | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway`; пряди волос для всех персонажей `M_HairStrands` (цвет `Tint`, средний цвет нарисованных прядей `TintSource`) и атлас `T_HairStrands_*`; сотрудники: `M_OfficeWorker` → `MI_OfficeWorker_<тело>`, `MI_OfficeWorker_HeadParts` с `T_OfficeWorker_*`, волосы, брови и бороды `MI_OfficeWorker_Hair` / `_Brows` / `_Beard_*` от `M_HairStrands` |
 | `Weapons` | `Blueprints` | `BP_ShotProjectile`, `BP_GrenadeProjectile`, `BP_TargetDummy`, `GA_PrimaryAttack`, `GA_PistolAttack`, `GA_GrenadeLauncherAttack`, `GA_GaussAttack`, `GA_SplitterAttack`, `GA_WeaponCooling`, `GA_Shield`, `GA_NovaShield`, `GA_ShieldCooling` |
 | | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`), дым заклинившего оружия `MI_WeaponSmoke` |
 | `Input` | `Actions` | `IA_*` (игры и шаблонные) |
