@@ -298,7 +298,7 @@
 - **Теги** — корни `Item.Role`, `Item.Property` в `ItemBuildTags.h`; сами роли и свойства — в `Config/DefaultGameplayTags.ini`,
   те, что читает код, — нативные.
 - **Особенности урона** — `FShotDamage::Tags`, теги `Damage.Trait.*` (`ShootingTags.h`): `Piercing` — снаряд проходит сквозь цели,
-  `Sticky` — остаётся в первой, даже если пробивает, `HurtsShooter` — взрыв ранит и стрелка. Свои теги — `Traits` фрагмента, вклад
+  `Sticky` — остаётся в первой, даже если пробивает, `HurtsShooter` — взрыв ранит и стрелка, `Burning` — ожог, рана от него не кровоточит. Свои теги — `Traits` фрагмента, вклад
   меняет их через `Traits` типа `FInheritedTagContainer` (Add / Remove). Итог сборки попадает в урон снаряда и взрыва, так что
   проверка в любом месте — `Damage.HasTrait(тег)` или запрос GAS по `Damage.Tags`. Новая особенность = тег + место, которое его читает.
   Особенности не про урон — `Item.Trait.*` (`ItemBuildTags.h`) в тех же полях; пока одна, `PassesEnemies`.

@@ -4,6 +4,7 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/CharacterActionAnimComponent.h"
 #include "Animation/FirstPersonWeaponAim.h"
+#include "Blood/BleedingComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Carry/HandsComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -85,6 +86,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
 	Health->bRefillWhenDepleted = true;
 	Life = CreateDefaultSubobject<UPlayerLifeComponent>(TEXT("Life"));
+	Bleeding = CreateDefaultSubobject<UBleedingComponent>(TEXT("Bleeding"));
 	HitMarkers = CreateDefaultSubobject<UHitMarkerComponent>(TEXT("Hit Markers"));
 	DamageReceiver = CreateDefaultSubobject<UGasDamageReceiverComponent>(TEXT("Damage Receiver"));
 	MovementAttributeSet = CreateDefaultSubobject<UMovementAttributeSet>(TEXT("Movement Attribute Set"));

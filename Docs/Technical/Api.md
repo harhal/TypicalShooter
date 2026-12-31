@@ -150,6 +150,8 @@ C++ хранит состояние и правила, поведение пиш
   (общий предок `UEnemyBodyHitsComponent` есть у каждого врага, `AEnemyCharacter::GetBodyHits`; свой наследник подставляет `SetDefaultSubobjectClass("Body")`). Клип и качание выбирает анимационный блюпринт;
   качание поверх готовой позы — слой `HitLayer` этого компонента ([EnemyHitReactions.md](../Features/EnemyHitReactions.md)).
 - Призванный миньон: `AEnemyCharacter::ArriveSummoned` (сервер, сразу после появления) — тип переопределяет, если появляется не сразу готовым.
+- Своя цель вместо ближайшего игрока: `AEnemyCharacter::ChooseTarget`, недостижимую отдают в `SkipTarget`; `bFightsInGroup = false` — вне группы, без токена и ролей. Узлы дерева без ролей — `EnemyWalkTreeNodes.h`:
+  `Go To Target`, `Wander`, `Has Target`.
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
 
@@ -169,6 +171,13 @@ C++ хранит состояние и правила, поведение пиш
 - `UOfficeWorkerKit::FindPart(слот, имя)`, `GoTogether(...)` — часть и правила сочетаний.
 - `AOfficeWorker::PickLook(сид)`, `SetActivity(занятие)` — только сервер; облик и занятие видны на всех машинах. `GetLook()`, `GetActivity()`, `GetPartMesh(слот)` —
   на любой. Занятие должно быть ассетом: созданное на лету клиент не узнает.
+
+## Кровь — `Blood/`
+- `UBloodSettings::GetRules()` — все числа крови одним ассетом; null, если проект его не задал.
+- `UBloodPuddleSubsystem::Spill(From, Portions)` — только сервер: кровь на пол под точкой; `false`, если пола нет. `GetPuddles()` — лужи, старшая первой. `ABloodPuddle::Drink(Wanted)` — выпить, пустая лужа исчезает.
+- `UBloodTankComponent` — бак: сервер `Add` / `TakeAll`, на всех машинах `GetPortions`, `IsFull`, `GetChangedDelegate`.
+- Кто должен кровоточить, получает `UBleedingComponent` (нужны ASC и `UHealthAttributeSet`). Отнять здоровье, не пролив крови, — `UHealthComponent::Lose`.
+- `UHealthAttributeSet::GetHurtDelegate()` — сервер: сколько здоровья отнял урон и теги этого урона (`Damage.Trait.*`).
 
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.
