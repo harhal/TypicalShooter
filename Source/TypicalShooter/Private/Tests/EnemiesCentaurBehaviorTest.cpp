@@ -105,6 +105,41 @@ bool FEnemiesCentaurKeepsFacingTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurRamKeepsTargetTest, "TypicalShooter.Enemies.Centaur.Behavior.RamKeepsItsTarget", ShootingTest::Flags)
+bool FEnemiesCentaurRamKeepsTargetTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	AEnemyCentaur* Boss = CentaurTest::Spawn(F, true);
+	if (!TestNotNull(TEXT("The boss"), Boss))
+	{
+		return false;
+	}
+	CentaurTest::SpawnPlayer(F, FVector(1200.0, 0.0, 0.0));
+	const auto IsRamming = [Boss]() { return Boss->GetAbilities()->IsUsing(EnemyTags::Ability_Ram); };
+	for (float Time = 0.f; Time < 30.f && !IsRamming(); Time += 0.05f)
+	{
+		F.Tick(0.05f);
+	}
+	if (!TestTrue(TEXT("It rams the only player"), IsRamming()))
+	{
+		return false;
+	}
+	const FVector Began = Boss->GetActorLocation();
+	const double Yaw = Boss->GetActorRotation().Yaw;
+	const ACharacter* Nearer = CentaurTest::SpawnPlayer(F, FVector(Began.X, Began.Y + 700.0, 0.0));
+	F.Tick(0.3f);
+	TestTrue(TEXT("Somebody else is the nearest now"), CastChecked<AEnemyAIController>(Boss->GetController())->GetTarget() == Nearer);
+	double Turned = 0.0;
+	for (float Time = 0.f; Time < 10.f && IsRamming(); Time += 0.05f)
+	{
+		F.Tick(0.05f);
+		Turned = IsRamming() ? FMath::Max(Turned, FMath::Abs(FRotator::NormalizeAxis(Boss->GetActorRotation().Yaw - Yaw))) : Turned;
+	}
+	TestTrue(FString::Printf(TEXT("It does not turn to who came nearer (%.1f)"), Turned), Turned < 10.0);
+	TestTrue(TEXT("It gallops at the first player"), Boss->GetActorLocation().X > Began.X + 300.0);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurHoldsGroundTest, "TypicalShooter.Enemies.Centaur.Behavior.WalksUpAndHoldsItsGround", ShootingTest::Flags)
 bool FEnemiesCentaurHoldsGroundTest::RunTest(const FString& Parameters)
 {

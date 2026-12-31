@@ -5,7 +5,9 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/HealthComponent.h"
+#include "Tests/EnemiesCentaurTestFixture.h"
 #include "Tests/NeoPlasmaTestFixture.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNeoPlasmaCoreRollsTest, "TypicalShooter.NeoPlasma.Core.RollsAndLies", ShootingTest::Flags)
@@ -25,6 +27,42 @@ bool FNeoPlasmaCoreRollsTest::RunTest(const FString& Parameters)
 	const FVector Lies = Core.IsValid() ? Core->GetActorLocation() : FVector::ZeroVector;
 	F.Tick(2.f);
 	TestTrue(TEXT("It comes to rest and stays"), Core.IsValid() && Core->GetActorLocation().Equals(Lies, 5.0) && Lies.Z > 0.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNeoPlasmaCorePushedTest, "TypicalShooter.NeoPlasma.Core.PushedByWhoWalks", ShootingTest::Flags)
+bool FNeoPlasmaCorePushedTest::RunTest(const FString& Parameters)
+{
+	for (UClass* Class : {CentaurTest::GetPlayerDefaults()->GetClass(), CentaurTest::LoadBossClass()})
+	{
+		const ShootingTest::FWorldFixture F(true);
+		EnemiesTest::SpawnFloor(F);
+		const FString Who = Class->GetName();
+		const FTransform Start(FVector(0.0, 0.0, Class->GetDefaultObject<ACharacter>()->GetSimpleCollisionHalfHeight() + 2.0));
+		ACharacter* Walker = F.World->SpawnActorDeferred<ACharacter>(Class, Start, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+		Walker->AutoPossessAI = EAutoPossessAI::Disabled;
+		Walker->FinishSpawning(Start);
+		Walker->GetCharacterMovement()->bRunPhysicsWithNoController = true;
+		Walker->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+		const FVector At(Walker->GetSimpleCollisionRadius() + 60.0, 0.0, 0.0);
+		const TWeakObjectPtr<ANeoPlasmaCore> Core = NeoPlasmaTest::Drop(F, At);
+		F.Tick(0.5f);
+		if (!TestTrue(Who + TEXT(": a core lies before it"), Core.IsValid() && Core->GetActorLocation().Equals(At, 40.0)))
+		{
+			return false;
+		}
+		constexpr float Frame = 1.f / 60.f; // the input lasts one frame
+		for (float Time = 0.f; Time < 2.f; Time += Frame)
+		{
+			Walker->AddMovementInput(FVector::ForwardVector);
+			F.Tick(Frame, Frame);
+		}
+		const FString Where = FString::Printf(TEXT(" (walker %s, core %s, %.0f kg)"), *Walker->GetActorLocation().ToCompactString(),
+			Core.IsValid() ? *Core->GetActorLocation().ToCompactString() : TEXT("gone"), Core.IsValid() ? Core->GetBall()->GetMass() : 0.f);
+		TestTrue(Who + TEXT(" walked on") + Where, Walker->GetActorLocation().X > 50.0);
+		TestTrue(Who + TEXT(" pushed the core, it did not go off") + Where, Core.IsValid() && Core->GetActorLocation().X > At.X + 50.0);
+		TestTrue(Who + TEXT(" did not tread it into the floor") + Where, Core.IsValid() && Core->GetActorLocation().Z > 0.0);
+	}
 	return true;
 }
 

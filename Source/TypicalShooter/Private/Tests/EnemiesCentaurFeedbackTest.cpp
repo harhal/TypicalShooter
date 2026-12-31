@@ -10,6 +10,7 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Particles/ParticleSystemComponent.h"
 #include "Sound/SoundBase.h"
+#include "Sound/SoundConcurrency.h"
 #include "Sound/SoundWave.h"
 #include "Tests/EnemiesCentaurTestFixture.h"
 
@@ -137,6 +138,26 @@ bool FEnemiesCentaurSoundsFadeWithDistanceTest::RunTest(const FString&)
 	{
 		TestNotNull(*FString::Printf(TEXT("%s fades"), *Sound->GetName()), Sound->AttenuationSettings.Get());
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesCentaurSoundsAreLimitedTest,
+	"TypicalShooter.Enemies.Centaur.Feedback.SoundsAreLimited", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FEnemiesCentaurSoundsAreLimitedTest::RunTest(const FString&)
+{
+	// A recording has no limit of its own: only what chooses between recordings is played.
+	int32 Limited = 0;
+	for (const USoundBase* Sound : EnemiesCentaurFeedbackTest::Load<USoundBase>(TEXT("Sounds")))
+	{
+		if (Sound->GetClass() == USoundWave::StaticClass())
+		{
+			continue;
+		}
+		const bool bShared = !Sound->ConcurrencySet.IsEmpty() && !Sound->ConcurrencySet.Contains(nullptr);
+		TestTrue(FString::Printf(TEXT("%s: only so many at once"), *Sound->GetName()), Sound->bOverrideConcurrency || bShared);
+		++Limited;
+	}
+	TestTrue(TEXT("The fight has sounds"), Limited > 0);
 	return true;
 }
 

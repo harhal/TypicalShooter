@@ -1,5 +1,5 @@
 // The centaur over the network (BossCentaur R23, R25) in Play In Editor on Lvl_TestSandbox as a listen server with a client:
-// the client sees the slam's sign, bucket and wave, the storm's circles, the hole of a tank, the phase and the stun. Then a third
+// the client sees the slam's sign, bucket and wave, the ram, the storm's circles, the hole of a tank, the phase and the stun. Then a third
 // player joins in the middle of it and sees the same state; the boss dead, no rocket is left for anybody, and a fourth player finds
 // its body with what is left in the tanks (NeoPlasma R8, R13).
 
@@ -12,6 +12,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Editor.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
+#include "Enemies/Abilities/EnemyRamAbility.h"
 #include "Enemies/Abilities/EnemyRocketsAbility.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyBodyPartComponent.h"
@@ -23,6 +24,7 @@
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Particles/ParticleSystemComponent.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/AutomationEditorCommon.h"
@@ -59,6 +61,10 @@ namespace EnemiesCentaurNetTest
 		bool bOverhead = false;
 		bool bFloor = false;
 		bool bWave = false;
+		/** ... of the ram. */
+		bool bPaws = false;
+		bool bGallops = false;
+		FVector RamFrom = FVector::ZeroVector;
 		FString Missing;
 		double StepStarted = 0.0;
 		bool bFailed = false;
@@ -137,6 +143,39 @@ namespace EnemiesCentaurNetTest
 			return bSign && bOverhead && bFloor && bWave;
 		}
 
+		/** From wherever the way to the client's player is free. */
+		bool Ram()
+		{
+			const UEnemyRamAbility* Ability = CastChecked<UEnemyRamAbility>(Boss->GetAbilities()->Find(EnemyTags::Ability_Ram));
+			const FVector Goal = Target()->GetActorLocation();
+			Boss->GetCharacterMovement()->bRunPhysicsWithNoController = true;
+			for (double Yaw = 0.0; Yaw < 360.0; Yaw += 15.0)
+			{
+				const FRotator Facing(0.0, Yaw, 0.0);
+				const FVector From = Goal - Facing.Vector() * (Ability->MinRange + 100.0);
+				Boss->SetActorLocationAndRotation(FVector(From.X, From.Y, Boss->GetActorLocation().Z), Facing);
+				if (Boss->GetAbilities()->Use(EnemyTags::Ability_Ram, Target()))
+				{
+					RamFrom = Boss->GetActorLocation();
+					return true;
+				}
+			}
+			Missing = TEXT("no free way or not ready");
+			return false;
+		}
+
+		bool SeesTheRam()
+		{
+			const AEnemyCentaur* Copy = CopyIn(Clients()[0]);
+			bPaws |= Copy->GetAct() == EEnemyCentaurAct::Paw;
+			bGallops |= bPaws && Copy->GetAct() == EEnemyCentaurAct::Gallop;
+			const double Way = FVector::Dist2D(Copy->GetActorLocation(), RamFrom);
+			const bool bOver = !Boss->GetAbilities()->IsUsing(EnemyTags::Ability_Ram);
+			const bool bThere = Copy->GetActorLocation().Equals(Boss->GetActorLocation(), 20.0);
+			Missing = FString::Printf(TEXT("paws %d, gallops %d, way %.0f, over %d, in its place %d"), bPaws, bGallops, Way, bOver, bThere);
+			return bPaws && bGallops && bOver && bThere && Way > 200.0;
+		}
+
 		/** A tank blown up, the last phase, a stun and a rocket on its way. */
 		bool Wound()
 		{
@@ -166,6 +205,8 @@ namespace EnemiesCentaurNetTest
 			}
 			const UEnemyTankComponent* Tank = GetTank(*Copy);
 			const bool bHole = Tank->HasExploded() && !Tank->IsVisible() && Tank->GetCollisionEnabled() == ECollisionEnabled::NoCollision;
+			const UFXSystemComponent* Smoke = FindObjectFast<UFXSystemComponent>(Copy, TEXT("TankLeftSmoke"));
+			const bool bSmokes = !FApp::CanEverRender() || (Smoke && Smoke->IsActive()); // no particles under -NullRHI
 			const bool bPhase = Copy->GetPhases()->GetPhase() == Boss->GetPhases()->GetPhase();
 			const bool bBare = !CentaurTest::IsInArmour(*Copy);
 			const bool bBucket = Copy->GetBucketPosition() == EEnemyCentaurBucket::Floor
@@ -174,9 +215,9 @@ namespace EnemiesCentaurNetTest
 			const bool bHealth = FMath::IsNearlyEqual(Copy->GetHealth()->GetHealth(), Boss->GetHealth()->GetHealth(), 1.f);
 			const FHudBoss& Bar = World->GetSubsystem<UBossStatusSubsystem>()->GetHudBoss();
 			const bool bBar = Bar.IsFighting() && Bar.PhasesBegun == Bar.PhaseMarks.Num() && FMath::IsNearlyEqual(Bar.Health.Health, Boss->GetHealth()->GetHealth(), 1.f);
-			Missing = FString::Printf(TEXT("bar %d, hole %d, phase %d, bare %d, bucket %d, stunned %d, rocket in time %d, health %d"), bBar, bHole, bPhase,
+			Missing = FString::Printf(TEXT("bar %d, hole %d, smokes %d, phase %d, bare %d, bucket %d, stunned %d, rocket in time %d, health %d"), bBar, bHole, bSmokes, bPhase,
 				bBare, bBucket, Copy->IsStaggered(), bLands, bHealth);
-			return bBar && bHole && bPhase && bBare && bBucket && Copy->IsStaggered() && bLands && bHealth;
+			return bBar && bHole && bSmokes && bPhase && bBare && bBucket && Copy->IsStaggered() && bLands && bHealth;
 		}
 	};
 
@@ -236,6 +277,8 @@ bool FEnemiesCentaurNetTest::RunTest(const FString& Parameters)
 
 	WaitUntil(this, Fight, TEXT("It slams"), 5.0, [Fight]() { return Fight->Boss->GetAbilities()->Use(EnemyTags::Ability_Slam, FNetFight::Target()); });
 	WaitUntil(this, Fight, TEXT("The client sees all of the slam"), 10.0, [Fight]() { return Fight->SeesTheSlam(); });
+	WaitUntil(this, Fight, TEXT("It rams"), 10.0, [Fight]() { return Fight->Ram(); });
+	WaitUntil(this, Fight, TEXT("The client sees all of the ram"), 15.0, [Fight]() { return Fight->SeesTheRam(); });
 	WaitUntil(this, Fight, TEXT("It fires its storm"), 10.0, [Fight]() { return Fight->Boss->GetAbilities()->Use(EnemyTags::Ability_Rockets, FNetFight::Target()); });
 	WaitUntil(this, Fight, TEXT("The client sees every circle"), 5.0, []()
 	{
