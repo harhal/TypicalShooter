@@ -35,7 +35,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Item", meta = (GameplayTagFilter = "Item.Property"))
 	float GetItemProperty(FGameplayTag Property) const;
 
-	UFUNCTION(BlueprintPure, Category = "Item", meta = (GameplayTagFilter = "Damage.Trait"))
+	UFUNCTION(BlueprintPure, Category = "Item", meta = (GameplayTagFilter = "Damage.Trait,Item.Trait"))
 	bool HasItemTrait(FGameplayTag Trait) const;
 
 	/** Upgrades at the item's own ports of Role, clockwise from its right face. */

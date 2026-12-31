@@ -77,9 +77,9 @@ struct TYPICALSHOOTER_API FItemContribution
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Property"))
 	TArray<FItemPropertyChange> Changes;
 
-	/** Damage tags added to the base's and removed from them; removed ones win, whoever added them (R14). A removed parent tag
+	/** Traits added to the base's and removed from them; removed ones win, whoever added them (R14). A removed parent tag
 	 *  removes its children. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Damage.Trait"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Damage.Trait,Item.Trait"))
 	FInheritedTagContainer Traits;
 
 	/** Behaviours the base has instead of its own (R11). */
@@ -181,7 +181,7 @@ struct TYPICALSHOOTER_API FItemBuild_ItemFragment : public FItemFragment
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Property"))
 	TArray<FItemOwnProperty> Properties;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Damage.Trait"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (Categories = "Damage.Trait,Item.Trait"))
 	FGameplayTagContainer Traits;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item Build", meta = (TitleProperty = "Role"))

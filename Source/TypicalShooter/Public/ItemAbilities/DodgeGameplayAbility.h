@@ -1,15 +1,19 @@
 // Dodge (ItemUpgrades R24, R51): the ability of the item in the dodge slot, the built-in one included: a short dash along the ground plane where
 // the character is going, straight ahead if it stands. The item says how far; each dash heats the slot, and a jammed slot has to cool down.
-// Local predicted: the owning client dashes at once and tells the server the direction.
+// It stops at an enemy, or goes through all of them if the item has the trait Item.Trait.PassesEnemies (R53).
+// Local predicted: the owning client dashes at once and tells the server the direction. Triggers come from the server.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "Abilities/GameplayAbilityTargetTypes.h"
+#include "ItemAbilities/DodgeEnemies.h"
 #include "ItemAbilities/ItemAbility.h"
 #include "DodgeGameplayAbility.generated.h"
 
 class ACharacter;
+class UPrimitiveComponent;
+struct FHitResult;
 
 UCLASS(Abstract, Blueprintable)
 class TYPICALSHOOTER_API UDodgeGameplayAbility : public UItemAbility
@@ -49,6 +53,18 @@ private:
 	void Dash(const FVector& Direction);
 	UFUNCTION()
 	void HandleFinished();
+	/** The dash ran into something: an enemy stops it. */
+	UFUNCTION()
+	void HandleHit(UPrimitiveComponent* OwnComponent, AActor* Other, UPrimitiveComponent* OtherComponent, FVector Impulse, const FHitResult& Hit);
+	/** Server, of a dash through enemies. */
+	UFUNCTION()
+	void HandleMoved(float DeltaSeconds, FVector OldLocation, FVector OldVelocity);
+	void TriggerEnemy(const FGameplayTag& Kind, AActor& Enemy, const FVector& Location, const FVector& Normal);
+	/** Listens to the movement of the dash or stops listening. */
+	void Watch(ACharacter& Character, bool bPassesEnemies);
+	void StopWatching(ACharacter& Character);
 
 	FDelegateHandle DirectionHandle;
+	FVector DashDirection = FVector::ZeroVector;
+	FDodgeEnemies Passing;
 };

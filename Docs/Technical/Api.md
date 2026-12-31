@@ -52,6 +52,7 @@
 - `ItemAbilities/SlotAbilityComponent.h` — `AddBasicAbility(Role, Ability, InputId)` на сервере: абилка кнопки без предмета (может быть
   пустой); предмет, который работает в слоте роли, заменяет её своей.
 - `ItemAbilities/DodgeGameplayAbility.h` — додж, абилка предмета, локально предсказанный; скорость в блюпринте, дистанция и нагрев у предмета.
+  Триггеры `Item.Trigger.Dodge.Collision` и `Item.Trigger.Dodge.Pass`; сквозь врагов — особенность `Item.Trait.PassesEnemies`.
 - `Loot/LootGenerator.h` — `Generate(ассет предмета, {уровень, seed, редкость})`: находка из `UItemDefinition`; одинаковые
   аргументы дают одинаковый предмет. Копия `Manifest` без генератора — типичный предмет.
 - `ItemBuild/ItemBuildText.h` — `Describe(текст, предмет)`: подставляет числа предмета вместо `{ИмяСвойства}`.

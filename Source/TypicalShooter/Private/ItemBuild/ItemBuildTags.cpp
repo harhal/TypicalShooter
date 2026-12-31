@@ -5,6 +5,8 @@ namespace ItemBuildTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Role, "Item.Role", "What an upgrade is for a base: a base's port takes the upgrades of its role");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Property, "Item.Property", "Numbers of an item; described in Project Settings -> Game -> Item Build");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_State, "Item.State", "Numbers an item remembers between uses, written by its ability");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Trait, "Item.Trait", "What an item can do besides its numbers; the traits of its damage are under Damage.Trait");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Trait_PassesEnemies, "Item.Trait.PassesEnemies", "A dodge goes through enemies (ItemUpgrades R53)");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Role_Weapon, "Item.Role.Weapon", "Works in a weapon slot (ItemUpgrades R1)");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Item_Role_Shield, "Item.Role.Shield", "Works in the shield slot");

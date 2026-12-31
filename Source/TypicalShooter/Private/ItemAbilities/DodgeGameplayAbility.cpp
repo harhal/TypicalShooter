@@ -2,9 +2,11 @@
 
 #include "Abilities/Tasks/AbilityTask_ApplyRootMotionConstantForce.h"
 #include "AbilitySystemComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Content/ProblemText.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "ItemAbilities/ItemTrigger.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "Misc/DataValidation.h"
 #include "Movement/MovementTags.h"
@@ -61,6 +63,10 @@ void UDodgeGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, 
 		Asc->AbilityTargetDataSetDelegate(Handle, ActivationInfo.GetActivationPredictionKey()).Remove(DirectionHandle);
 		DirectionHandle.Reset();
 	}
+	if (ACharacter* Character = ActorInfo ? Cast<ACharacter>(ActorInfo->AvatarActor.Get()) : nullptr)
+	{
+		StopWatching(*Character);
+	}
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
@@ -106,15 +112,22 @@ void UDodgeGameplayAbility::HandleDirection(const FGameplayAbilityTargetDataHand
 
 void UDodgeGameplayAbility::Dash(const FVector& Direction)
 {
-	const ACharacter* Character = CastChecked<ACharacter>(CurrentActorInfo->AvatarActor.Get());
-	const float Distance = GetItemProperty(ItemBuildTags::Item_Property_DodgeDistance);
+	ACharacter* Character = CastChecked<ACharacter>(CurrentActorInfo->AvatarActor.Get());
 	const float Heat = GetItemProperty(ItemBuildTags::Item_Property_HeatPerUse);
-	// The slot may have changed while the server waited for the direction.
-	if (Direction.IsZero() || !IsReady() || (Character->HasAuthority() && Heat > 0.f && !AddHeat(Heat)))
+	const bool bPassesEnemies = HasItemTrait(ItemBuildTags::Item_Trait_PassesEnemies);
+	DashDirection = Direction;
+	float Distance = GetItemProperty(ItemBuildTags::Item_Property_DodgeDistance);
+	if (bPassesEnemies && !Direction.IsZero())
+	{
+		Distance = Passing.Start(*Character, Direction, Distance);
+	}
+	// The slot may have changed while the server waited for the direction; or there is no place behind an enemy right ahead.
+	if (Direction.IsZero() || !IsReady() || Distance <= 0.f || (Character->HasAuthority() && Heat > 0.f && !AddHeat(Heat)))
 	{
 		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, true);
 		return;
 	}
+	Watch(*Character, bPassesEnemies);
 	// Falls on in the air, and goes on no faster than it runs.
 	UAbilityTask_ApplyRootMotionConstantForce* Task = UAbilityTask_ApplyRootMotionConstantForce::ApplyRootMotionConstantForce(this,
 		NAME_None, Direction, Speed, Distance / Speed, false, nullptr, ERootMotionFinishVelocityMode::ClampVelocity,
@@ -126,6 +139,63 @@ void UDodgeGameplayAbility::Dash(const FVector& Direction)
 void UDodgeGameplayAbility::HandleFinished()
 {
 	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
+}
+
+void UDodgeGameplayAbility::Watch(ACharacter& Character, const bool bPassesEnemies)
+{
+	if (!bPassesEnemies)
+	{
+		Character.GetCapsuleComponent()->OnComponentHit.AddUniqueDynamic(this, &ThisClass::HandleHit);
+	}
+	else if (Character.HasAuthority())
+	{
+		Character.OnCharacterMovementUpdated.AddUniqueDynamic(this, &ThisClass::HandleMoved);
+	}
+}
+
+void UDodgeGameplayAbility::StopWatching(ACharacter& Character)
+{
+	Character.GetCapsuleComponent()->OnComponentHit.RemoveDynamic(this, &ThisClass::HandleHit);
+	Character.OnCharacterMovementUpdated.RemoveDynamic(this, &ThisClass::HandleMoved);
+	Passing.Stop(Character);
+}
+
+void UDodgeGameplayAbility::HandleHit(UPrimitiveComponent* OwnComponent, AActor* Other, UPrimitiveComponent* OtherComponent, FVector Impulse, const FHitResult& Hit)
+{
+	ACharacter* Character = CastChecked<ACharacter>(CurrentActorInfo->AvatarActor.Get());
+	const bool bAhead = Other && ((Other->GetActorLocation() - Character->GetActorLocation()) | DashDirection) > 0.0;
+	if (!bAhead || !FDodgeEnemies::IsEnemy(Other))
+	{
+		return;
+	}
+	FVector& Velocity = Character->GetCharacterMovement()->Velocity;
+	Velocity = FVector(0.0, 0.0, Velocity.Z);
+	// The server runs into the enemy by itself: a client's word would end its dash before that.
+	const bool bOnServer = Character->HasAuthority();
+	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, bOnServer, false);
+	if (bOnServer)
+	{
+		TriggerEnemy(ItemTriggerTags::Item_Trigger_Dodge_Collision, *Other, Hit.ImpactPoint, Hit.ImpactNormal);
+	}
+}
+
+void UDodgeGameplayAbility::HandleMoved(float DeltaSeconds, FVector OldLocation, FVector OldVelocity)
+{
+	for (const FDodgeEnemies::FPassed& Passed : Passing.TakePassed(*CastChecked<ACharacter>(CurrentActorInfo->AvatarActor.Get()), OldLocation, DashDirection))
+	{
+		TriggerEnemy(ItemTriggerTags::Item_Trigger_Dodge_Pass, *Passed.Enemy, Passed.Location, FVector::ZeroVector);
+	}
+}
+
+void UDodgeGameplayAbility::TriggerEnemy(const FGameplayTag& Kind, AActor& Enemy, const FVector& Location, const FVector& Normal)
+{
+	FItemTrigger Trigger;
+	Trigger.Kind = Kind;
+	Trigger.Location = Location;
+	Trigger.Normal = Normal;
+	Trigger.Direction = DashDirection;
+	Trigger.Target = &Enemy;
+	OnTrigger(Trigger);
 }
 
 #if WITH_EDITOR

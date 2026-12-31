@@ -1,8 +1,9 @@
-// Test-only dodge with a speed of its own.
+// Test-only dodge with a speed of its own that remembers its triggers.
 
 #pragma once
 
 #include "ItemAbilities/DodgeGameplayAbility.h"
+#include "ItemAbilities/ItemTrigger.h"
 #include "TestDodgeAbility.generated.h"
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -15,4 +16,9 @@ public:
 	{
 		Speed = 2000.f;
 	}
+
+	TArray<FItemTrigger> Triggers;
+
+protected:
+	virtual void OnTrigger_Implementation(const FItemTrigger& Trigger) override { Triggers.Add(Trigger); }
 };

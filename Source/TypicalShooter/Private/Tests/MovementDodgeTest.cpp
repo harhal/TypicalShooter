@@ -1,23 +1,15 @@
 // The dodge (ItemUpgrades R24): a dash where the character is going; its slot heats on use and cools to readiness.
 
-#include "Tests/ItemBuildSlotsFixture.h"
+#include "Tests/MovementDodgeFixture.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "AssetRegistry/AssetRegistryModule.h"
-#include "ItemAbilities/SlotAbilityComponent.h"
 #include "ItemBuild/ItemBuildTags.h"
-#include "ItemBuild/SlotHeatComponent.h"
-#include "ItemAbilities/ItemAbility.h"
-#include "Items/ItemDefinition.h"
-#include "Tests/MovementJumpFixture.h"
-#include "Tests/TestDodgeAbility.h"
 
 namespace MovementDodgeTest
 {
 	using namespace ItemBuildFixture;
-	constexpr int32 DodgeInputId = 8;
-	FItem MakeBaseDodge();
 
 	bool HasAbilityForInput(const UAbilitySystemComponent& Asc, const int32 InputId)
 	{
@@ -29,72 +21,6 @@ namespace MovementDodgeTest
 			}
 		}
 		return false;
-	}
-
-	/** Standing on the floor, facing +X, with an inventory whose only slot is the dodge one in the centre. */
-	struct FDodger : MovementJumpTest::FJumper
-	{
-		const ShootingTest::FWorldFixture& World;
-		UInventoryComponent* Inventory = nullptr;
-		USlotHeatComponent* Heat = nullptr;
-		mutable bool bActiveAfterPress = false;
-
-		explicit FDodger(const ShootingTest::FWorldFixture& F, const bool bOpen = true) : FJumper(F), World(F)
-		{
-			Inventory = MovementJumpTest::AddInventory(*Character, TEXT("Dodge"));
-			UItemDefinition* Definition = NewObject<UItemDefinition>();
-			Definition->Manifest = Manifest(MakeBaseDodge());
-			UInventorySlotLayout* Layout = DuplicateObject(Inventory->GetSlotLayout(), GetTransientPackage());
-			Layout->Slots[0].BuiltInItem = Definition;
-			Inventory->SetSlots(Layout, bOpen ? TArray<int32>{ 0 } : TArray<int32>{});
-			Heat = NewObject<USlotHeatComponent>(Character);
-			Heat->RegisterComponent();
-			USlotAbilityComponent* Abilities = NewObject<USlotAbilityComponent>(Character);
-			Abilities->RegisterComponent();
-			Abilities->AddBasicAbility(Role(TEXT("Dodge")), nullptr, DodgeInputId);
-			F.Tick(1.f);
-		}
-
-		/** How far the character got in half a second after the button, going in Direction before it. */
-		FVector Dodge(const FVector& Direction = FVector::ZeroVector) const
-		{
-			const FVector Before = Character->GetActorLocation();
-			Character->AddMovementInput(Direction);
-			Asc->AbilityLocalInputPressed(DodgeInputId);
-			for (const FGameplayAbilitySpec& Spec : Asc->GetActivatableAbilities())
-			{
-				if (Spec.InputID == DodgeInputId)
-				{
-					bActiveAfterPress = Spec.IsActive();
-				}
-			}
-			Asc->AbilityLocalInputReleased(DodgeInputId);
-			World.Tick(0.5f);
-			return Character->GetActorLocation() - Before;
-		}
-	};
-
-	/** 800 cm; its heat takes 1 s to cool. */
-	FItem MakeLongDash()
-	{
-		FItem Item(TEXT("Dodge"), {});
-		Item.Build.Ability = UTestDodgeAbility::StaticClass();
-		Item.Own(TEXT("DodgeDistance"), 800.f);
-		Item.Own(TEXT("MaxHeat"), 100.f);
-		Item.Own(TEXT("Cooling"), 100.f);
-		Item.Own(TEXT("HeatPerUse"), 100.f);
-		return Item;
-	}
-
-	FItem MakeBaseDodge()
-	{
-		FItem Item(TEXT("Dodge"), {});
-		Item.Build.Ability = UTestDodgeAbility::StaticClass();
-		Item.Own(TEXT("DodgeDistance"), 400.f);
-		Item.Own(TEXT("MaxHeat"), 100.f);
-		Item.Own(TEXT("Cooling"), 50.f);
-		Item.Own(TEXT("HeatPerUse"), 100.f);
-		return Item;
 	}
 }
 
@@ -152,10 +78,8 @@ bool FMovementDodgeItemTest::RunTest(const FString& Parameters)
 	using namespace MovementDodgeTest;
 	const ShootingTest::FWorldFixture F(true);
 	const FDodger D(F);
-	UInventoryItem* Item = D.Inventory->AddItem(Manifest(MakeLongDash()), FHhAxialCoord(0, 0));
-	const FGameplayAbilitySpec* Spec = D.Asc->FindAbilitySpecFromInputID(DodgeInputId);
-	const UItemAbility* Ability = Spec ? Cast<UItemAbility>(Spec->GetPrimaryInstance()) : nullptr;
-	TestTrue(TEXT("The dodge is the ability of the item"), Ability && Ability->GetItem() == Item);
+	UInventoryItem* Item = D.Put(MakeDodge(800.f, 100.f));
+	TestTrue(TEXT("The dodge is the ability of the item"), D.GetAbility() && D.GetAbility()->GetItem() == Item);
 	const double Long = D.Dodge().Size2D();
 	TestTrue(FString::Printf(TEXT("The item dodges farther (%.0f)"), Long), FMath::IsNearlyEqual(Long, 800., 80.));
 	F.Tick(0.7f);
