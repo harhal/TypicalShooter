@@ -82,7 +82,7 @@
 
 ## План итераций
 - [x] 1. Данные: виды триггеров и головоломок, сложность, продолжение, `ArenaPuzzles::RewardStep` (R3, R4, R10) — тест:
-  `TypicalShooter.ArenaPuzzles.Data.Kinds`, `.RewardStep`
+  `TypicalShooter.ArenaPuzzles.Data.Kinds`, `.Effort`
 - [x] 2. Настройки `UArenaPuzzleSettings` и бросок головоломки для награды (вид, число триггеров, время, продолжение) по
   весам (R3, R4, R11) — тест: `TypicalShooter.ArenaPuzzles.Data.Roll`, `.RollStableStream`
 - [x] 3. Генерация: слоты арены, головоломка у каждой награды выше базовой, редкость по шагу (R1, R9, R10) — тест:
@@ -94,9 +94,9 @@
 - [x] 6. Лампочки: состояние по ходу решения, репликация (R8) — тесты: `TypicalShooter.ArenaPuzzles.Lamps.States`, `.Row`
 - [x] 7a. Сборщик: триггеры в слотах вместо декора, лампочки, улучшенная награда и комната с наградой открываются
   головоломкой, механизмы с тайниками — головоломка «запитать механизмы» (R1, R2, R8, R9) — тесты:
-  `TypicalShooter.ArenaPuzzles.Build.UpgradedReward`, `LevelRooms.RewardRoom`, `Run.Build.ArenaDecor`
+  `TypicalShooter.ArenaPuzzles.Build.UpgradedReward`, `LevelRooms.RewardRoom`, `Run.Build.ArenaDecor` (удалён 2026-12-15)
 - [x] 7b. Бонусный лифт: дверь открывает головоломка (без механизмов самого лифта), босс — после спуска (игрок вошёл в
-  лифт), затем награда и выход (R9) — тест: `TypicalShooter.LevelRooms.BonusElevator`
+  лифт), затем награда и выход (R9) — тест: `TypicalShooter.BossArena.BonusElevator`
 - [x] 8. Контент: заготовки триггеров под декор стилей, лампочки, настройки (`-run=ApplyLevelGenContent`); PIE: зачистка,
   головоломка, награда — тест: `TypicalShooter.ArenaPuzzles.Flow`
 - [x] 10. PIE засчитывает триггеры как игрок: встаёт перед триггером, целится, стреляет (LMB) / жмёт E — тест:
@@ -204,4 +204,4 @@ _Пока не реализовано._
 - [x] Комната внизу бонусного лифта не нужна: босс приезжает в кабине (LevelGenerationRules A3a).
 
 ---
-_Сверено с кодом: 2026-12-27_
+_Сверено с кодом: 2026-12-27; имена тестов — 2026-12-31_

@@ -82,7 +82,7 @@
 - [x] 12. Сборщик ставит части структур (сервер и клиенты) — тест: `TypicalShooter.StructureTiles.Built`
 - [x] 13. Редактор структуры: список частей, части во вьюпорте — тест: `TypicalShooter.LevelTileEditor.StructureParts`
 - [x] 14. Серый контент (ядро с ролями, `DA_Structure_LaserProps`), валидация, PIE `LevelRooms.Flow` / `Run.Flow` — тест:
-  `TypicalShooter.LevelStructures.GreyContent`
+  `TypicalShooter.StructureTiles.GreyContent`
 
 ## Как устроено
 - **Клетки шаблона** (итерация 1, `LevelGen/Tiles/LevelTileCell.h`): `FLevelTileCell` {`Offset`, `Role`
@@ -232,4 +232,4 @@ _Будет заполнено._
 - [ ] L3. Структура-лазер с поведением вместо статичного примера; как генератор использует лазер (открытый вопрос)
 
 ---
-_Сверено с кодом: 2026-12-24_
+_Сверено с кодом: 2026-12-24; имена тестов — 2026-12-31_

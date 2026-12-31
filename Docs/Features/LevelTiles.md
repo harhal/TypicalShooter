@@ -69,15 +69,15 @@
 - Перезаписывать ли ручные правки серых ассетов / мастерской при `-run=ApplyLevelGenContent` (сейчас — да).
 
 ## План итераций
-- [x] 1. `ELevelTileRole`, `ULevelTile`, `LevelTiles::Matches` (роль куска + фильтры) — тест `TypicalShooter.LevelTiles.Matches*`
+- [x] 1. `ELevelTileRole`, `ULevelTile`, `LevelTiles::Matches` (роль куска + фильтры) — тест `TypicalShooter.LevelTiles.Matches*` (удалены 2026-12-24)
 - [x] 2. `ULevelTileSet`, `LevelTiles::Pick` (специфичные важнее, веса, детерминизм, пусто) — тест `LevelTiles.Pick*`
 - [x] 3. Рефакторинг: выбор префаба куска строителя вынесен в `LevelRoomPiecePrefabs::GetBiomePrefab` (без изменения поведения) — тест `LevelTiles.BiomePrefab`, `LevelRooms.*` зелёные
 - [x] 4. Строитель берёт куски и ниши из `TileSet` с откатом на старые поля — тесты `LevelTiles.BuiltFromSet`, `BuiltSameTiles` (голый мир)
-- [x] 5. Тема: материалы для всех ролей — тесты `LevelTiles.ThemeMaterialPerRole`, `ThemeMaterialFallback`, `ThemeBlendRoles`
-- [x] 6. `ULevelTileStyle`, ссылки из биома и стиля арены — тесты `LevelTiles.StyleOverridesInline`, `StyleBuilt`
+- [x] 5. Тема: материалы для всех ролей — тесты `LevelTiles.ThemeMaterialPerRole`, `ThemeMaterialFallback`, `ThemeBlendRoles` (удалены 2026-12-15)
+- [x] 6. `ULevelTileStyle`, ссылки из биома и стиля арены — тесты `LevelTiles.StyleOverridesInline`, `StyleBuilt` (удалены 2026-12-15)
 - [x] 7. `LevelTileEnvelope` + чистая проверка `LevelTileValidation::Check` — тесты `LevelTiles.Envelope*`, `Validate*`
 - [x] 8a. Замер префаба в мире (`LevelTileMeasure`), проверка заготовки в мире, `ULevelTile::IsDataValid` — тесты `LevelTiles.MeasurePrefab`, `CheckInWorld`, `DataValidation`
-- [x] 8b. Проверки набора (роли без общей заготовки, пустые ссылки) и стиля (материал без параметров `Theme.*`), их `IsDataValid` — тесты `LevelTiles.CheckSet`, `CheckStyle`
+- [x] 8b. Проверки набора (роли без общей заготовки, пустые ссылки) и стиля (материал без параметров `Theme.*`), их `IsDataValid` — тесты `LevelTiles.CheckSet`, `CheckTheme`
 - [x] 9. Коммандлет `-run=ValidateLevelTiles` — ручная проверка (запуск на контенте, код выхода)
 - [x] 10. Рефакторинг: спавн кусков и тема вынесены из строителя в `FLevelPieceSpawner` — тесты `LevelRooms.*` / `Run.*` зелёные
 - [x] 11. `ALevelTilePreview` — тесты `LevelTiles.TilePreview`, `TilePreviewVariants` (голый мир: префаб в трансформе куска, линии ячейки / грани)
@@ -85,11 +85,11 @@
 - [x] 13. Контент: заготовки, наборы и стили для двух биомов, карта `Lvl_TileWorkshop` — ручная проверка + `Run.Flow` / `LevelRooms.Flow`
 - [x] 14. Документ, CLAUDE.md, скриншот мастерской — тест `LevelTiles.WorkshopFlow`
 - [x] 15. Модуль `TypicalShooterEditor` (Editor, зависит от игрового модуля), пустой — тест `TypicalShooter.LevelTileEditor.ModuleLoaded`
-- [x] 16. `FLevelTileEditorScene`: превью-сцена с `ALevelTilePreview` / `ALevelStylePreview` + сбор проблем — тесты `LevelTileEditor.TileScene`, `StyleScene` (без окна)
-- [x] 17. Окно заготовки: тулкит (Viewport / Details / Issues), регистрация через `UAssetDefinition`, перестройка при правке — тест `LevelTileEditor.TileEditorOpens` (открыть ассет, вкладки, сцена, правка → проблемы)
-- [x] 18. Тулбар заготовки (тип комнаты, слои) + «Create Prefab», `ULevelGenSettings::TemplateTileSet` — тест `LevelTileEditor.CreatePrefab`
+- [x] 16. `FLevelTileEditorScene`: превью-сцена с `ALevelTilePreview` / `ALevelStylePreview` + сбор проблем — тесты `LevelTileEditor.TileScene`, `ThemeScene` (без окна)
+- [x] 17. Окно заготовки: тулкит (Viewport / Details / Issues), регистрация через `UAssetDefinition`, перестройка при правке — тест `LevelTileEditor.TileEditorOpens` (удалён 2026-12-24; открыть ассет, вкладки, сцена, правка → проблемы)
+- [x] 18. Тулбар заготовки (тип комнаты, слои) + «Create Prefab», `ULevelGenSettings::TemplateTileSet` — тест `LevelTileEditor.CreatePrefab` (удалён 2026-12-24)
 - [x] 19. Окно набора: список по ролям, выбор → вьюпорт, Next Variant, проблемы набора — тест `LevelTileEditor.SetEditor`
-- [x] 20. Окно стиля: мини-раскладка в стиле, перестройка при правке, проблемы стиля — тест `LevelTileEditor.StyleEditor`
+- [x] 20. Окно стиля: мини-раскладка в стиле, перестройка при правке, проблемы стиля — тест `LevelTileEditor.ThemeEditor`
 - [x] 21. Документ, CLAUDE.md, скриншоты окон (рендер-редактор) — тест `LevelTileEditor.Screenshots`
 
 ## Как устроено
@@ -179,14 +179,14 @@
   старых фильтров больше нет (подбор только по роли).
 - Сборка (голый мир): `BuiltFromSet` (стены / перила из тайла `Wall`, полы / решётки из `Floor`), `BuiltSameTiles`,
   `BiomePrefab` (серые классы без набора), `PrefabVariants` (стена / пол показывают части нужного вида),
-  `PrefabContext`, `ExitTileBuilt`, `ThemeKeepsTagged`.
+  `TileContext`, `ExitTileBuilt`, `ThemeKeepsTagged`.
 - Проверки: `EnvelopeFloor`, `EnvelopeFaces`, `EnvelopeDecorPillar`, `ExitEnvelope`, `ValidateGood`, `ValidatePrefab`, `SetRoleMismatch` (тайл чужой роли в группе),
   `ValidateGeometry`, `ValidateSlots`, `ValidateExit`, `CoreValidation`, `MeasurePrefab`, `CheckInWorld`, `DataValidation`,
   `CheckSet`, `CheckTheme`, `StyleRoles` (стиль без тайла роли — ошибка), `BiomeExitTiles`, `BiomeRewardCores`.
 - Превью: `TilePreview`, `TilePreviewVariants`, `StylePreviewLayout`, `StylePreview`; `WorkshopFlow`
   (редактор, без PIE) — мастерские без проблем; в рендерящем редакторе `LevelTilesWorkshop_Style.png` / `_Tiles.png`.
-- Окна: `TypicalShooter.LevelTileEditor.ModuleLoaded`, `TileScene`, `ThemeScene`, `TileEditorOpens`, `CreatePrefab`,
-  `TileContext`, `SetEditor`, `ThemeEditor`, `StableExposure`, `Screenshots` (`LevelTileEditor_Tile.png` / `_Set.png` /
+- Окна: `TypicalShooter.LevelTileEditor.ModuleLoaded`, `TileScene`, `ThemeScene`,
+  `SetEditor`, `ThemeEditor`, `StableExposure`, `Screenshots` (`LevelTileEditor_Tile.png` / `_Set.png` /
   `_Style.png`).
 - Контент (2026-12-15): `ApplyLevelGenContent` — 0 ошибок; `ValidateLevelTiles` — 67 ассетов, 0 ошибок, 0
   предупреждений; `Run.Flow`, `LevelRooms.Flow`, `LevelStructures.Flow`, `ArenaPuzzles.Flow`, `WorkshopFlow`,
@@ -213,4 +213,4 @@
 - [ ] Подписи заготовок прямо над превью в мастерской (сейчас — имена в Outliner).
 
 ---
-_Сверено с кодом: 2026-12-24_
+_Сверено с кодом: 2026-12-24; имена тестов — 2026-12-31_
