@@ -1,7 +1,7 @@
 # Предметы и фрагменты
 
-**Статус:** ✅ Описание предмета через набор фрагментов работает; используется только `FInfo_ItemFragment` (UI).
-`FGrid_ItemFragment::Size` пока нигде не учитывается — каждый предмет занимает одну клетку.
+**Статус:** ✅ Описание предмета через набор фрагментов: вид и описание, теги, стопки, роли и выходы, лут.
+`FGrid_ItemFragment::Size` не учитывается, каждый предмет занимает одну клетку.
 
 > **Генераторы удалены (2026-12-21, [RemoveGenerators.md](RemoveGenerators.md)).** Коммандлеты `-run=Apply*Content` /
 > `ImportHudAssets` и их `.cpp`, упомянутые ниже, больше не существуют: ассеты, которые они создали, правятся руками в
@@ -18,6 +18,9 @@
   `FragmentTag` (GameplayTag), чтобы различать несколько фрагментов одного типа.
   - `FGrid_ItemFragment` — `Size` (размер на сетке; задел, не используется).
   - `FStack_ItemFragment` — `MaxCount`: сколько штук лежит в одной клетке.
+  - `FTags_ItemFragment` — что это за предмет: теги `Item.Kind.*` (мусор, хром, душа, батарея).
+  - `FItemBuild_ItemFragment` — роли, свойства, выходы, вклады и абилка ([ItemUpgrades](ItemUpgrades.md)).
+  - `FLootVariety_ItemFragment` — что в предмете меняет находка ([LootGeneration](LootGeneration.md)).
   - `FInfo_ItemFragment` — `DisplayName`, `Description`, `Icon` (данные для UI).
 - Поиск фрагментов: `GetFragmentOfType<T>()` — первый фрагмент типа `T` (или наследника);
   `GetFragment<T>(Tag)` — первый с точным совпадением тега.
@@ -27,9 +30,10 @@
 - `GetItemCount()` — количество в стопке, предел задаёт `FStack_ItemFragment` ([Inventory](Inventory.md), «Стопки»).
 
 ## Настройка контента
-Добавить элемент в массив манифестов → в `Fragments` выбрать тип фрагмента и заполнить поля.
-Тестовые предметы (`Test Medkit/Ammo/Grenade`, `Test Armor/Scope`) лежат в двух `BP_ItemsContainer`
-на `Lvl_FirstPerson`, пиксельные иконки `/Game/Items/Icons/Common/Common/Common` (выставлены в самих предметах, см. [HudStyle.md](HudStyle.md)).
+Готовый предмет — ассет `UItemDefinition` (`/Game/Items/Definitions`), двойной клик открывает редактор предмета; новый —
+Content Browser → Add → Items → Item ([ItemUpgrades](ItemUpgrades.md), «Редактор предмета»). Предмет прямо в контейнере — элемент
+`ItemsManifest` с фрагментами. Иконки — `/Game/Items/Icons/Common/Common/Common`, ставятся в самих предметах
+([HudStyle.md](HudStyle.md)).
 
 ## Тесты
 `TypicalShooter.Inventory.Core.ManifestFragments`, `TypicalShooter.Inventory.Core.ItemModel`
@@ -41,8 +45,7 @@
 
 ## Открытые задачи
 - [ ] Учитывать `FGrid_ItemFragment::Size` (многоклеточные предметы на гекс-сетке).
-- [ ] Стаки / количество.
-- [ ] Фрагменты с геймплейным эффектом (использование, экипировка, GAS).
+- [ ] Откуда в мире берутся души и батареи, кроме контейнеров и магазина.
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-31_

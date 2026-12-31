@@ -184,9 +184,6 @@
   детерминизм по seed, без таблицы, переполнение сетки, seed 0.
 - `TypicalShooter.Loot.UI.Rarity*` (`LootRarityUITest.cpp`, презентеры + Slate без окна): модель, рамка в сетке,
   инфо-панель.
-- `TypicalShooter.Loot.UI.Underlay.*` (`LootUnderlayTest.cpp`): геометрия спиц, сетка раздаёт грани виджетам
-  (и снимает, и сразу выдаёт новым). Визуально — скриншот `TypicalShooter.PowerGrid.Flow` в рендерящем редакторе
-  (`Saved/Screenshots/WindowsEditor/PowerGridFlow.png`; работает и из `UnrealEditor-Cmd` без `-NullRHI`).
 
 ## Ограничения и грабли
 - В тестах держите сгенерированный манифест в локальной переменной: указатель на фрагмент временного манифеста
