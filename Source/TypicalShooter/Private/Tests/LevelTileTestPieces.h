@@ -8,6 +8,7 @@
 #include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelSlotComponent.h"
 #include "LevelGen/Tiles/LevelStructureTileActor.h"
+#include "Tests/LevelTileTestCells.h"
 #include "LevelTileTestPieces.generated.h"
 
 /** A static piece with an empty mesh component: a test that needs materials gives it a mesh. */
@@ -84,6 +85,16 @@ public:
 	{
 		Cells = {{FHhAxialCoord(0, 0), ELevelTileCellRole::Solid}, {FHhAxialCoord(1, 0), ELevelTileCellRole::Solid}};
 	}
+};
+
+/** A boss arena: nothing but floor. */
+UCLASS(NotBlueprintable, HideDropdown)
+class ALevelTileTestArenaCore : public ALevelCoreTileActor
+{
+	GENERATED_BODY()
+
+public:
+	ALevelTileTestArenaCore() { Cells = LevelTileTestCells::MakeFloor(); }
 };
 
 /** Anchor Solid, its right and top right neighbours Free. */

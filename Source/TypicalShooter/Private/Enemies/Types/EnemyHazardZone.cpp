@@ -84,8 +84,7 @@ void AEnemyHazardZone::Burn() const
 	for (const FOverlapResult& Overlap : Overlaps)
 	{
 		AActor* Actor = Overlap.GetActor();
-		// The caster's fire is for the player: enemies (its allies) walk through it unhurt.
-		if (!Actor || Actor->IsA<AEnemyCharacter>() || Burnt.Contains(Actor)
+		if (!Actor || !CanBurn(*Actor) || Burnt.Contains(Actor)
 			|| FVector::Dist2D(Actor->GetActorLocation(), GetActorLocation()) > Radius)
 		{
 			continue;
@@ -99,6 +98,11 @@ void AEnemyHazardZone::Burn() const
 			Receiver->ReceiveShotDamage(Hit, FHitResult(Actor, nullptr, Actor->GetActorLocation(), FVector::UpVector));
 		}
 	}
+}
+
+bool AEnemyHazardZone::CanBurn(const AActor& Actor) const
+{
+	return !Actor.IsA<AEnemyCharacter>();
 }
 
 double AEnemyHazardZone::GetServerTime() const

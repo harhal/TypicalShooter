@@ -23,6 +23,8 @@ bool FLevelTilesNoStandInsTest::RunTest(const FString& Parameters)
 	{
 		Style->TileSet = Empty;
 	}
+	// Without a core the boss arena has no shape and there is no level.
+	LevelBiomeTest::EnsureBossCore(*Biome);
 	const ALevelRoomsBuilder* Builder = RunBuildTest::SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
 	if (!TestTrue(TEXT("A layout with cover"), Builder->GetLayout().Covers.Num() > 0))
 	{
@@ -30,7 +32,10 @@ bool FLevelTilesNoStandInsTest::RunTest(const FString& Parameters)
 	}
 	for (TActorIterator<ALevelTileActor> It(Fixture.World); It; ++It)
 	{
-		AddError(FString::Printf(TEXT("A piece without a tile: %s"), *It->GetClass()->GetName()));
+		if (!It->IsA<ALevelTileTestArenaCore>())
+		{
+			AddError(FString::Printf(TEXT("A piece without a tile: %s"), *It->GetClass()->GetName()));
+		}
 	}
 	TestFalse(TEXT("No cover"), static_cast<bool>(TActorIterator<ALevelCover>(Fixture.World)));
 	TestFalse(TEXT("No exits"), static_cast<bool>(TActorIterator<ALevelExit>(Fixture.World)));

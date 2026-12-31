@@ -206,12 +206,13 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Inventory screen, UI (`UI/`) | MVP (model interfaces → presenters → Slate views), screen built in C++, client requests via RPC | `InventoryUI.md` |
 | Bases and upgrades (`ItemBuild/`, `ItemAbilities/`, `Weapons/`, `Shield/`, `Curses/`, `Stats/`, editor `ItemEditor/`) | an item in a slot is a base, items at its ports upgrade it; heat instead of ammo; item abilities and their triggers | `ItemUpgrades.md` |
 | Shooting (`Shooting/`) | projectiles, damage and its receivers for everyone; the attribute attack is the enemies' | `Shooting.md` |
+| NeoPlasma cores, things in the hands (`NeoPlasma/`, `Carry/`) | one rolling, exploding core dropped by drones and carried by hand; its blast leaves a burning pool | `NeoPlasma.md` |
 | Loot (`Loot/`) | finds rolled from item definitions, modifiers, rarities, tables; seeded and deterministic | `LootGeneration.md` |
 | Movement, animation (`Movement/`, `Animation/`) | sprint ability, movement attributes, body and first person arms anim instances | `Locomotion.md` |
-| Enemies (`Enemies/`) | a StateTree per type that uses GAS abilities (`UEnemyAbility`), group director with attack tokens, tactics and six types | `Enemies.md`, `EnemyBehaviorTrees.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md`, `SummonerBody.md`, `CasterBody.md`, `HackerBody.md`, `RoboHoundBody.md` |
+| Enemies (`Enemies/`) | a StateTree per type that uses GAS abilities (`UEnemyAbility`), group director with attack tokens, tactics and six types | `Enemies.md`, `EnemyBehaviorTrees.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md`, `SummonerBody.md`, `CasterBody.md`, `HackerBody.md`, `RoboHoundBody.md`, boss of level 1: `BossCentaur.md` |
 | Level rooms, puzzles, structures, shop (`LevelGen/Rooms/`, `Shop/`) | a pure plan of blocks and doors built by `ALevelRoomsBuilder` | `LevelRooms.md`, `ArenaPuzzles.md`, `PuzzleSlots.md`, `LevelStructures.md`, `LevelGenerationRules.md` |
 | Level tiles (`LevelGen/Tiles/`, editor `LevelTileEditor/`) | a tile is a blueprint class with a role, sets, one tile per cell, validation and editor windows | `TileActor.md`, `LevelTiles.md`, `TileOccupancy.md`, `CoreEditor.md` |
-| Boss arena, key card (`LevelGen/LevelKeyCard`, `Rooms/LevelRoomsBuilderArenas`) | the run level's boss on the biome's boss arena ends the main route; his key card powers every exit lift | `BossArena.md` |
+| Boss arena, key card (`LevelGen/LevelKeyCard`, `Rooms/LevelRoomsBuilderArenas`) | the run level's boss on the biome's boss arena ends the main route; his key card powers every exit lift | `BossArena.md`, `ArenaCores.md` |
 | Tile states, lamps (`LevelGen/States/`, `StateIndicators/`) | broken / sealed / awaiting power / ready and power links | `TileStates.md`, `StateIndicators.md` |
 | Run, biomes (`Run/`) | run definition, biome and room style assets, enemy / loot level | `Run.md`, `RunBiomes.md`, `BiomeSettings.md` |
 | Game loop, meta (`GameLoop/`, `Meta/`) | lobby → run → lobby, death, pause menu, saved meta progress | `GameLoop.md` |

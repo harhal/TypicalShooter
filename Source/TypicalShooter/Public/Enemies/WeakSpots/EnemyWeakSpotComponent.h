@@ -70,8 +70,10 @@ public:
 	void NotifyHit(const FVector& Location);
 
 	/** The zone of Actor that a shot flying from Start along Direction (radius ShotRadius) crosses with the highest
-	 *  multiplier, or null for the body. */
-	static UEnemyWeakSpotComponent* FindHit(const AActor& Actor, const FVector& Start, const FVector& Direction, float ShotRadius);
+	 *  multiplier, or null for the body. A zone attached to a body part (UEnemyBodyPartComponent) counts exactly when the shot
+	 *  hit that part: HitPart. */
+	static UEnemyWeakSpotComponent* FindHit(const AActor& Actor, const FVector& Start, const FVector& Direction, float ShotRadius,
+		const UPrimitiveComponent* HitPart = nullptr);
 
 	virtual void BeginPlay() override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;

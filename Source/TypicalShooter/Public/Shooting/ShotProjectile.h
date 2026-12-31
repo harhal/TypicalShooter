@@ -129,6 +129,7 @@ private:
 	void DealHit(const FHitResult& Hit);
 	/** Of the shot as it flies now. */
 	FShotEvent MakeEvent(EShotEvent Kind, const FVector& Location) const;
+	void TellHit(const FHitResult& Hit, AActor* Target) const;
 	void TellKill(AActor& Killed, const FVector& Direction, float Damage) const;
 	void Expire();
 

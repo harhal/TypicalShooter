@@ -12,6 +12,7 @@
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "UI/InventoryUISubsystem.h"
+#include "Carry/HandsComponent.h"
 #include "InteractionComponent.h"
 #include "Interaction/InteractionHighlight.h"
 #include "ItemsContainer.h"
@@ -412,12 +413,12 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 		StationScreen->Close();
 		return;
 	}
-	if (bContainerOpened)
+	AActor* Target = FindInteractionTarget();
+	if (bContainerOpened || (!UHandsComponent::CanUse(GetPawn(), Target) && UHandsComponent::RequestPutDown(GetPawn())))
 	{
 		return;
 	}
 
-	AActor* Target = FindInteractionTarget();
 	if (!Target)
 	{
 		UE_LOG(LogTypicalShooter, Verbose, TEXT("PrimaryInteract: nothing to interact with"));
@@ -425,6 +426,7 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 	}
 
 	IPlayerInteractive::Execute_Interact(Target, IPlayerInteractive::Execute_GetInteractionType(Target));
+	UHandsComponent::UseOn(GetPawn(), Target);
 	PlayInteractAction();
 	if (!HasAuthority() && !Target->IsA<AItemsContainer>())
 	{
@@ -449,9 +451,10 @@ void ATypicalShooterPlayerController::PrimaryInteract_Implementation()
 void ATypicalShooterPlayerController::ServerInteract_Implementation(AActor* Target)
 {
 	// A container is opened by its player's own screen; its contents have their own requests.
-	if (IsInInteractionRange(Target) && Target->Implements<UPlayerInteractive>() && !Target->IsA<AItemsContainer>())
+	if (IsInInteractionRange(Target) && Target->Implements<UPlayerInteractive>() && !Target->IsA<AItemsContainer>() && UHandsComponent::CanUse(GetPawn(), Target))
 	{
 		IPlayerInteractive::Execute_Interact(Target, IPlayerInteractive::Execute_GetInteractionType(Target));
+		UHandsComponent::UseOn(GetPawn(), Target);
 	}
 }
 

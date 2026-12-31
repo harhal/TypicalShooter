@@ -9,13 +9,14 @@
 #include "LevelGen/Tiles/LevelTileActor.h"
 #include "LevelGen/Rooms/LevelCoverMagnet.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "Shooting/Smashable.h"
 #include "LevelCover.generated.h"
 
 class USimpleDamageReceiverComponent;
 class UStaticMeshComponent;
 
 UCLASS()
-class TYPICALSHOOTER_API ALevelCover : public ALevelTileActor
+class TYPICALSHOOTER_API ALevelCover : public ALevelTileActor, public ISmashable
 {
 	GENERATED_BODY()
 
@@ -71,6 +72,10 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category = "Cover")
 	bool Break();
 
+	/** Server: any cover but a pillar breaks under a heavy blow, one that shots cannot break too (BossCentaur R12). */
+	virtual bool Smash() override;
+	virtual bool CanBeSmashed() const override;
+
 	/** Every machine: its kind and sizes are known; walls are to be fitted anew. */
 	UFUNCTION(BlueprintNativeEvent, Category = "Cover")
 	void OnShapeChanged();
@@ -106,6 +111,7 @@ protected:
 
 private:
 	void OnDepleted();
+	bool BreakNow();
 
 	UFUNCTION()
 	void OnRep_Shape();

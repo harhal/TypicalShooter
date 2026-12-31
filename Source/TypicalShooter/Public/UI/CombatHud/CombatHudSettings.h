@@ -135,4 +135,25 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "Key Card")
 	EHudColor KeyCardIconColor = EHudColor::Text;
+
+	/** The bar of the boss the team fights (BossCentaur R27), slate units, without its frame. */
+	UPROPERTY(Config, EditAnywhere, Category = "Boss", meta = (ClampMin = 0))
+	FVector2D BossBarSize = FVector2D::ZeroVector;
+
+	/** The notch where a phase begins, as high as the bar. */
+	UPROPERTY(Config, EditAnywhere, Category = "Boss", meta = (ClampMin = 0))
+	float BossNotchWidth = 0.f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Boss")
+	EHudFont BossNameFont = EHudFont::Tiny;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Boss")
+	EHudColor BossBarColor = EHudColor::Text;
+
+	/** A notch ahead, one whose phase has begun. */
+	UPROPERTY(Config, EditAnywhere, Category = "Boss")
+	EHudColor BossNotchColor = EHudColor::Text;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Boss")
+	EHudColor BossPastNotchColor = EHudColor::Text;
 };

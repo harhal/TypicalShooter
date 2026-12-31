@@ -1,6 +1,7 @@
 #include "ItemAbilities/ItemAttackAbility.h"
 
 #include "AbilitySystemComponent.h"
+#include "Carry/CarryTags.h"
 #include "Engine/World.h"
 #include "ItemAbilities/ItemAttackStats.h"
 #include "ItemAbilities/ItemCurse.h"
@@ -19,6 +20,7 @@
 UItemAttackAbility::UItemAttackAbility()
 {
 	bReplicateInputDirectly = true; // the server checks the held button to repeat bursts
+	ActivationBlockedTags.AddTag(CarryTags::State_HandsFull); // NeoPlasma R5
 	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Sprint); // locomotion R2: attacking ends a sprint
 }
 

@@ -25,6 +25,14 @@
 - **Статьи:** [BFS](https://cp-algorithms.com/graph/breadth-first-search.html),
   [точки сочленения](https://cp-algorithms.com/graph/cutpoints.html).
 
+### Поиск в ширину по клеткам: коридор к готовой арене
+- **Задача:** подвести коридоры с лестницами к арене, которая уже стоит.
+- **Где:** `LevelGen/Rooms/LevelRoomCorridorPath` (`LayCorridorTo`).
+- **Как:** состояние — клетка, грань входа и «пришли по лестнице»: лестница продолжает направление коридора, поэтому одной клетки мало. Путь не
+  касается сам себя (между клетками одного коридора нет стен), затем режется на коридоры.
+- **Почему:** шаги стоят одинаково, поле маленькое (до нескольких сотен клеток), оценка расстояния (A*) ничего не даст.
+- **Статья:** [Red Blob Games — Introduction to A*](https://www.redblobgames.com/pathfinding/a-star/introduction.html), раздел Breadth First Search.
+
 ### Дейкстра: самый лёгкий путь к награде
 - **Задача:** редкость награды = сумма усилий на самом лёгком пути от входа.
 - **Где:** `LevelGen/Rooms/LevelRewardRarity` (`FindEasiestEfforts`).

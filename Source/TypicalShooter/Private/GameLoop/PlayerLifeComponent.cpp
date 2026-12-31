@@ -3,6 +3,7 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
 #include "Animation/DeathRagdollComponent.h"
+#include "Carry/HandsComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -79,6 +80,10 @@ void UPlayerLifeComponent::Die()
 	}
 	bDead = true;
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s died"), *GetNameSafe(GetOwner()));
+	if (UHandsComponent* Hands = UHandsComponent::Find(GetOwner()))
+	{
+		Hands->Drop();
+	}
 	if (UDeathRagdollComponent* Ragdoll = GetOwner()->FindComponentByClass<UDeathRagdollComponent>(); Ragdoll && !Ragdoll->IsRagdolling())
 	{
 		Ragdoll->StartRagdoll();

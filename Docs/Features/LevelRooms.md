@@ -265,7 +265,7 @@
   следующий бой (продолжение головоломки). С выключенными волнами (`TypicalShooter.Enemies.Waves 0`) бой сразу окончен.
 - **Сборщик** (`ALevelRoomsBuilder`, `LevelRoomsBuilder.h`; данные биома — `ULevelBiome` (тема, стили комнат,
   [BiomeSettings](BiomeSettings.md)); параметры — `FLevelParams::Rooms`, `FLevelBuildInfo::Rooms`, перед генерацией в них
-  кладутся высоты стилей больших арен `BigArenaHeights`). Сервер: `LevelRooms::Generate` → куски `LevelRoomPieces::Collect`
+  кладутся высоты стилей больших арен `BigArenaStyles`). Сервер: `LevelRooms::Generate` → куски `LevelRoomPieces::Collect`
   (метка `LevelRoomPiece`) → `ALevelDoor` на каждую горизонтальную дверь (лестницы — без двери) → `ALevelExit` в лифте
   главного выхода (у грани напротив его двери, открыт сразу) → игроки в лифт входа. `FLevelBuildInfo` реплицируется,
   клиент генерирует с тем же сидом и строит только куски. Выход → на следующем тике перестройка с его параметрами и сидом
@@ -292,7 +292,7 @@
   (`ALevelGreyStripe` и его заготовки удалены 2026-12-15).
   Дверь — `BP_GreyRoom_Door`, механизм — класс C++ `ALevelMechanism` без блюпринта.
 - `DA_Biome_Test` → `Rooms`: стили (тайлы — `DA_TileSet_GreyRooms` и наборы стилей), противники — `DA_Encounter_*`,
-  `BossClass` уровней забега = `/Game/Enemies/Blueprints/Common/Test/Common/BP_Boss` (заготовка R14: наследник `BP_Enemy`, здоровье ×6, физ. урон ×2, размер ×1.4).
+  `BossClass` уровней забега, кроме первого ([BossCentaur](BossCentaur.md)), = `/Game/Enemies/Blueprints/Common/Test/Common/BP_Boss` (заготовка R14: наследник `BP_Enemy`, здоровье ×6, физ. урон ×2, размер ×1.4).
 - `/Game/Levels/Maps/Common/Common/Common/Lvl_Rooms`: небо, свет, объём навмеша (по центру на высоте слоя), `PlayerStart`,
   `ALevelRoomsBuilder` с биомом и забегом `DA_Run_Default` (создаётся один раз; потом сборщик только переуказывается).
   Темы, стили арен, второй биом и забег — контент [забега](Run.md#настройка-контента).

@@ -36,6 +36,10 @@ bool FLevelCoresFreeCellsTest::RunTest(const FString& Parameters)
 
 		for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())
 		{
+			if (Builder->GetLayout().Blocks[Placement.Block].Kind == ELevelRoomKind::BossArena)
+			{
+				continue; // its core is its shape: ArenaCores.BossArena
+			}
 			if (Builder->GetLayout().Blocks[Placement.Block].Kind == ELevelRoomKind::Shop)
 			{
 				continue;

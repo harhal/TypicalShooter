@@ -1,8 +1,8 @@
 // The kamikaze enemy, "imp drone" (enemy tactics R15): a small demon drone. Stealthy at first, it sneaks on the ground
 // (Pressure / Flank, out of the target's view by the flank sector); its take-off and dash are abilities (UEnemyTakeOffAbility,
 // UEnemyDashAbility) its behaviour tree uses. This class carries the modes every client sees, the flight and the blast.
-// Killed, it explodes after a short fuse; a hit on its tank (core weak spot, R25) detonates it at once. The blast hurts
-// everyone in the radius - the player and other enemies.
+// It carries a core of NeoPlasma (NeoPlasma R2, R9): a hit on it (core weak spot, R25) or the drone's own dash sets it off, hurting
+// everyone in the radius - the player and other enemies. Killed otherwise, it drops the core whole.
 
 #pragma once
 
@@ -22,9 +22,13 @@ class TYPICALSHOOTER_API AEnemyImpDrone : public AEnemyCharacter
 public:
 	AEnemyImpDrone();
 
-	/** Killed, it explodes after this many seconds. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone", meta = (ClampMin = "0"))
-	float DeathFuseTime = 0.f;
+	/** The core it carries: its blast is the core's. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Core")
+	TSubclassOf<class ANeoPlasmaCore> CoreClass;
+
+	/** The core falls out of a killed drone this fast: X to any side, Y up, cm/s. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Core")
+	FVector2D CoreToss = FVector2D::ZeroVector;
 
 	/** Glow of the tank while stealthy / dashing, times its glow in the active mode. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look", meta = (ClampMin = "0"))
@@ -42,17 +46,6 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Look")
 	FName TankGroup;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0", Units = "cm"))
-	float ExplosionRadius = 0.f;
-
-	/** Physical damage at the centre at level 1 (the enemy level scales it like shots). */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0"))
-	float ExplosionDamage = 0.f;
-
-	/** Share of the damage left at the edge of the radius. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0", ClampMax = "1"))
-	float ExplosionEdgeShare = 0.f;
 
 	/** The body stays this long after the explosion, seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Imp Drone|Explosion", meta = (ClampMin = "0.01"))
@@ -73,6 +66,17 @@ public:
 
 	/** Server: the blast after Seconds; nothing puts it out. */
 	void LightFuse(float Seconds);
+
+	/** The blast of its core. */
+	const struct FNeoPlasmaBlast& GetBlast() const;
+
+	/** Every machine: the core went off or fell out, the body has none any more. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy|Imp Drone")
+	void OnCoreGone();
+
+#if WITH_EDITOR
+	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
+#endif
 
 	/** It has lost any health. */
 	bool IsHurt() const;
@@ -104,6 +108,12 @@ protected:
 	UFUNCTION()
 	void OnRep_Mode() { ApplyModeLook(); }
 
+	UPROPERTY(ReplicatedUsing = OnRep_CoreGone)
+	bool bCoreGone = false;
+
+	UFUNCTION()
+	void OnRep_CoreGone() { OnCoreGone(); }
+
 	/** Every machine: folded wings and a dim tank while stealthy, open wings and a brighter tank after (R15, R20). */
 	void ApplyModeLook() const;
 
@@ -118,6 +128,9 @@ private:
 	FVector AvoidWalls(const FVector& Desired) const;
 
 	void HandleDied(AEnemyCharacter* Enemy);
+	void DropCore();
+	void LoseCore();
+	float GetDamageScale() const;
 	void HandleTelegraphFinished(EEnemyTelegraphKind Kind);
 	bool bExploded = false;
 	double TakeOffTime = 0.0;

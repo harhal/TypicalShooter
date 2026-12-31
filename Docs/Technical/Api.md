@@ -65,7 +65,7 @@
   пора стрелять, без мира и таймеров.
 - `Shooting/ShotDamage.h` — `FShotDamage`: числа по типам и теги `Damage.Trait.*` (`HasTrait`), доходят до получателя урона.
 - `Shooting/ShotExplosion.h` — `FShotExplosion::Explode(World, Center, Curse, Source)`: взрыв чего угодно (сервер); без радиуса или
-  поведения ничего не делает. Новый вид взрыва — наследник `FExplosionBehavior`.
+  поведения ничего не делает; `Source` (из чего взрыв) не ранит. Новый вид взрыва — наследник `FExplosionBehavior`.
 - `Weapons/ActiveWeaponComponent.h` — оружие в руках: `GetActiveSlot`, `SelectAt(место в ряду)`, `Step(±1)`; команды можно звать и на
   клиенте, событие — `GetChangedDelegate`. Абилку оружия в руках выдаёт `UWeaponAbilityComponent`, вручную её не давать.
 - **Абилка предмета** — наследник `UItemAbility` (`ItemAbilities/ItemAbility.h`), выдавать с предметом в `SourceObject`.
@@ -99,6 +99,9 @@
 
 ## Генерация уровня — `LevelGen/`
 - `LevelRooms::Generate(Params, Seed, MaxAttempts, OutLayout)` — чистая функция; `false` — ни одна попытка не удалась.
+- `LevelRooms::PlaceBossArena(Layout, Params, Random)` — арена босса по ядру, подальше от входа, ещё без двери; `INDEX_NONE` — не помещается.
+- `LevelRooms::LayCorridorTo(Layout, Request, Random)` — кратчайшие коридоры (с лестницами) до проходимой клетки стоящего блока; `false` —
+  пути нет, раскладка не тронута.
 - Случайность — только из `LevelSeeds::MakeStream(Seed, Name)`: иначе клиент построит другой уровень.
 - Новый тайл берёт клетки через `FLevelCellOccupancy`; объект в слоте клеток не занимает.
 - Тайл — класс-наследник `ALevelTileActor`; его данные (`TileRole`, у ядер `Cells`) читать с CDO: `FLevelTileSetEntry::LoadTile`,
@@ -117,7 +120,8 @@ C++ хранит состояние и правила, поведение пиш
   питания `GetStates()->AddSource`; о мешах и размерах не знает.
 - `AArenaPuzzleTrigger`: команда `RequestCount`, события `OnUsed` (сервер), `OnCountedChanged`, `OnTileStateChanged`. `ALevelMechanism`:
   события `OnPoweringChanged`, `OnTileStateChanged`; элемент кладёт `InsertElement`.
-- `ALevelCover`: `FitWall` ставит меш на место стенки, команда `Break`, события `OnShapeChanged`, `OnBroken`; `GetFootprints` — стенки сверху.
+- `ALevelCover`: `FitWall` ставит меш на место стенки, команда `Break` (разрушаемое), `Smash` (тяжёлый удар ломает всё, кроме
+  колонны: `ISmashable`), события `OnShapeChanged`, `OnBroken`; `GetFootprints` — стенки сверху.
   `ALevelShopOffer`: события `OnSold`, `OnTileStateChanged`; `SetOffer` до `FinishSpawning`.
 - `ALevelElevatorCab`: `StartRide` — сервер, `OnRideChanged`, `GetShaftScroll`. `ALevelExit`: команда `RequestUse`, события
   `OnUsed`, `OnDestinationChanged`, `OnTileStateChanged`, `OnWaitingChanged`. `UHudStyleLibrary::GetHudColor` — палитра HUD для графов.
@@ -131,7 +135,8 @@ C++ хранит состояние и правила, поведение пиш
 ## Враги — `Enemies/`
 - Новый тип: наследник `AEnemyCharacter` (роли, укрытия, знаки, зоны), дерево в `Behavior`, абилки в `Abilities`.
 - Атака: наследник `UEnemyAbility` — команды `BlueprintCallable` для графа, `CanReach`, `OnStarted` / `OnEnded(bBroken)`, `TickUse`, `Break`; ждать
-  телеграф — `UEnemyTelegraphTask::TelegraphAndWait`, бросок по прямой — `UEnemyDashTask::DashAndWait`. Сервер: `UEnemyAbilitiesComponent` — `Use` / `CanUse` / `IsUsing` / `Cancel` по
+  телеграф — `UEnemyTelegraphTask::TelegraphAndWait`, бросок по прямой — `UEnemyDashTask::DashAndWait`
+  (`FEnemyDash`: разгон и торможение по желанию; `Finish` — остановить раньше). Сервер: `UEnemyAbilitiesComponent` — `Use` / `CanUse` / `IsUsing` / `Cancel` по
   тегу из `EnemyTags`. Подробности — [EnemyBehaviorTrees.md](../Features/EnemyBehaviorTrees.md).
 - Попадания ловит физический ассет меша (`EnemyHitBodies::Apply`), капсула — только пока меша нет.
 - Зона, деталь облика или луч на кости: `UEnemyWeakSpotComponent::BodyBone`, `FEnemyLookPart::Bone`, `UEnemyBeamComponent::StartBone`; в C++ —
@@ -143,6 +148,15 @@ C++ хранит состояние и правила, поведение пиш
 - Призванный миньон: `AEnemyCharacter::ArriveSummoned` (сервер, сразу после появления) — тип переопределяет, если появляется не сразу готовым.
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
+
+## НеоПлазма — `NeoPlasma/`
+- `ANeoPlasmaCore::Drop(World, Class, Place, Velocity, DamageScale)` — сервер: ядро выпадает на пол; дальше живёт само.
+- `UHandsComponent` (`Carry/`, на персонаже): `Take(Thing)`, `PutDown()`, `Drop()` — сервер; `RequestPutDown(Pawn)` — с клиента, ложь = руки пусты; `GetCarried()`, событие
+  `OnHandsChanged` — на всех машинах. Носить можно любой актор с `ICarriable`; актор с `ICarriableHolder` по E отдаёт такие вещи из себя по одной и принимает
+  обратно. `CanUse(Pawn, Target)` — сделает ли E что-нибудь с целью сейчас (на любой машине), `UseOn(Pawn, Target)` — сервер: взять, вынуть или вставить. Способность, которой нужны руки, блокируется тегом `CarryTags::State_HandsFull`.
+- `FNeoPlasmaBlast::Explode(Holder, Center, DamageScale, Source)` — сервер: общий взрыв и лужа; `Holder` не ранит. Числа — в `BP_NeoPlasmaCore`.
+- `FNeoPlasmaBattery` — ядра внутри хозяина (контейнер, бак босса): `Fill()` на сервере до начала игры, `TakeOut`, `PutIn`, `Spend`. Хозяин реплицирует её и показывает изменения сам.
+- `ANeoPlasmaContainer` — контейнер на уровне; вид — в блюпринте: `OnCoresChanged(CoresLeft, bInstant)`, `OnExploded(bInstant)` на каждой машине.
 
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.

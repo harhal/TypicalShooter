@@ -67,6 +67,13 @@ UStaticMeshComponent* UEnemyLookComponent::BuildPart(const FEnemyLookPart& Part)
 		Mesh->SetupAttachment(Body, Part.Bone);
 		Mesh->SetRelativeTransform(OnCapsule.GetRelativeTransform(BoneOnCapsule));
 	}
+	else if (USceneComponent* Parent = Part.Parent.IsNone() ? nullptr : FindObjectFast<USceneComponent>(GetOwner(), Part.Parent))
+	{
+		Mesh->SetupAttachment(Parent);
+		// Where the class puts it: the part may have moved already (a client that joined later).
+		const USceneComponent* Placed = Cast<USceneComponent>(Parent->GetArchetype());
+		Mesh->SetRelativeTransform(OnCapsule.GetRelativeTransform(Placed->GetRelativeTransform()));
+	}
 	else
 	{
 		Mesh->SetRelativeTransform(OnCapsule);
@@ -82,7 +89,10 @@ void UEnemyLookComponent::ApplyPart(const int32 Index) const
 		return;
 	}
 	const FEnemyLookPart& Part = Look.Parts[Index];
-	PartMeshes[Index]->SetVisibility(Part.Group.IsNone() || IsGroupVisible(Part.Group));
+	// A part of what is gone (an exploded tank) is gone too.
+	const USceneComponent* Parent = PartMeshes[Index]->GetAttachParent();
+	const bool bParentShown = Part.Parent.IsNone() || !Parent || Parent->GetVisibleFlag();
+	PartMeshes[Index]->SetVisibility(bParentShown && (Part.Group.IsNone() || IsGroupVisible(Part.Group)));
 	EnemyShape::Paint(PartMaterials[Index], Part.bAccent ? Look.Accent : Look.Body, Part.Glow * (Part.Group.IsNone() ? 1.f : GetGroupGlow(Part.Group)));
 }
 

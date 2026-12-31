@@ -22,6 +22,14 @@ float UHealthComponent::GetMaxHealth() const
 	return Asc ? Asc->GetNumericAttribute(UHealthAttributeSet::GetMaxHealthAttribute()) : 0.f;
 }
 
+void UHealthComponent::Lose(const float Amount)
+{
+	if (Asc && GetOwner()->HasAuthority())
+	{
+		Asc->ApplyModToAttribute(UHealthAttributeSet::GetHealthAttribute(), EGameplayModOp::Additive, -FMath::Max(0.f, Amount));
+	}
+}
+
 void UHealthComponent::BeginPlay()
 {
 	Super::BeginPlay();

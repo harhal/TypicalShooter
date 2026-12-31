@@ -47,6 +47,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Health")
 	float GetMaxHealth() const;
 
+	/** Server: takes Amount away past any armour or shield. */
+	void Lose(float Amount);
+
 	/** Health reached zero and was not refilled yet (server). */
 	UFUNCTION(BlueprintPure, Category = "Health")
 	bool IsDepleted() const { return bDepleted; }

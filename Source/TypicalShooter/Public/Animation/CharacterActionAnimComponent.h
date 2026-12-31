@@ -22,6 +22,10 @@ class TYPICALSHOOTER_API UCharacterActionAnimComponent : public UActorComponent
 public:
 	UCharacterActionAnimComponent();
 
+	/** This machine: the held weapon is seen or not (the hands carry something, NeoPlasma R5). */
+	UFUNCTION(BlueprintCallable, Category = "Animation")
+	void SetHeldWeaponShown(bool bShown);
+
 	/** Montages of this character type. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Animation")
 	TObjectPtr<UCharacterAnimSet> AnimSet;
@@ -57,6 +61,10 @@ private:
 	/** Attaches AnimSet's held weapon to the full body mesh and to the first person meshes; none in the lobby (empty
 	 *  hands, GameLoop R2). */
 	void AttachHeldWeapon();
+	/** The weapon in the body's and in the arms' hand, on this machine. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<class USkeletalMeshComponent>> HeldWeapons;
+	bool bHeldWeaponShown = true;
 	void PlayActionHere(FGameplayTag Action);
 	/** The body and the first person meshes. */
 	void ForEachMesh(TFunctionRef<void(USkeletalMeshComponent&, ECharacterView)> Do) const;

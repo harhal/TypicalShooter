@@ -21,7 +21,7 @@ void USlotCoolingAbility::PressOverheat(const UAbilitySystemComponent& Asc, cons
 	USlotHeatComponent* AvatarHeat = Avatar ? Avatar->FindComponentByClass<USlotHeatComponent>() : nullptr;
 	const FGameplayAbilitySpec* Spec = Asc.GetActivatableAbilities().FindByPredicate(
 		[InputId](const FGameplayAbilitySpec& Each) { return Each.InputID == InputId && Cast<USlotCoolingAbility>(Each.Ability); });
-	if (AvatarHeat && Spec)
+	if (AvatarHeat && Spec && Spec->Ability->DoesAbilitySatisfyTagRequirements(Asc))
 	{
 		AvatarHeat->PressOverheat(CastChecked<USlotCoolingAbility>(Spec->Ability)->FindSlot(*Avatar));
 	}

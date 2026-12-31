@@ -79,7 +79,10 @@ bool FExplosionShooterTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("... the others are not"), Lost(Other) > 0.f);
 	Explosion.Damage.Tags.AddTag(ShootingTags::Damage_Trait_HurtsShooter);
 	Explosion.Explode(*F.World, FVector::ZeroVector);
-	TestTrue(TEXT("With the tag the shooter is hurt too"), Lost(Shooter) > 0.f);
+	const float HurtOnce = Lost(Shooter);
+	TestTrue(TEXT("With the tag the shooter is hurt too"), HurtOnce > 0.f);
+	Explosion.Explode(*F.World, FVector::ZeroVector, nullptr, Shooter);
+	TestEqual(TEXT("What the blast comes from is not"), Lost(Shooter), HurtOnce);
 	return true;
 }
 

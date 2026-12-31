@@ -53,6 +53,11 @@ struct FEnemyLookPart
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
 	FName Bone;
 
+	/** Follows this component of the owner, e.g. a body part (none = fixed to the capsule). Location / Rotation stay relative to
+	 *  the capsule centre, with that component where the blueprint puts it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	FName Parent;
+
 	/** Is Point (relative to the capsule centre) within this part, grown by Margin? Parts are boxes for this. */
 	bool Contains(const FVector& Point, float Margin = 0.f) const;
 };

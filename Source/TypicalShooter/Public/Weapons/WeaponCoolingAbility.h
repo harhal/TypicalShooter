@@ -14,6 +14,8 @@ class TYPICALSHOOTER_API UWeaponCoolingAbility : public USlotCoolingAbility
 	GENERATED_BODY()
 
 public:
+	UWeaponCoolingAbility();
+
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 		const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,

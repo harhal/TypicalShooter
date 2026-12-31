@@ -20,10 +20,10 @@ namespace LevelRoomsStyleHeightTest
 		int32 TwoLayer = 0;
 	};
 
-	FCounts Generate(FAutomationTestBase& Test, const TArray<FLevelRoomHeightOption>& Heights)
+	FCounts Generate(FAutomationTestBase& Test, const TArray<FLevelArenaStyleOption>& Heights)
 	{
 		FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-		Params.BigArenaHeights = Heights;
+		Params.BigArenaStyles = Heights;
 		FCounts Counts;
 		for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 		{
@@ -89,12 +89,12 @@ bool FLevelRoomsStyleHeightPickTest::RunTest(const FString& Parameters)
 	Rooms.BigArenaStyles.Add({Flat, 1.f});
 	Rooms.BigArenaStyles.Add({Tall, 1.f});
 	FLevelRoomsParams Params = LevelRoomsTest::MakeParams();
-	Params.BigArenaHeights = LevelRoomStyles::GetHeightOptions(Rooms.BigArenaStyles);
-	if (!TestEqual(TEXT("An option per entry"), Params.BigArenaHeights.Num(), 2))
+	Params.BigArenaStyles = LevelRoomStyles::GetArenaOptions(Rooms.BigArenaStyles);
+	if (!TestEqual(TEXT("An option per entry"), Params.BigArenaStyles.Num(), 2))
 	{
 		return false;
 	}
-	TestEqual(TEXT("... the style's height"), Params.BigArenaHeights[1].Height, ELevelRoomHeight::Tall);
+	TestEqual(TEXT("... the style's height"), Params.BigArenaStyles[1].Height, ELevelRoomHeight::Tall);
 	int32 TallArenas = 0;
 	for (int32 Seed = 1; Seed <= LevelRoomsTest::SeedCount; ++Seed)
 	{

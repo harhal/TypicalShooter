@@ -4,6 +4,7 @@
 #include "Enemies/Abilities/EnemyCooldownEffect.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/EnemyPhasesComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/DataValidation.h"
@@ -15,6 +16,19 @@ namespace EnemyAbilityPrivate
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(EnemyAbilitySight), false, &Enemy);
 		FHitResult Hit;
 		return !Enemy.GetWorld()->LineTraceSingleByChannel(Hit, From, To.GetActorLocation(), ECC_Visibility, Params) || Hit.GetActor() == &To;
+	}
+
+	/** Of the enemy's phase, by the ability's asset tag. */
+	float CooldownScale(const UEnemyAbility& Ability)
+	{
+		for (const FEnemyCooldownScale& Scaled : UEnemyPhasesComponent::Of(Ability.GetEnemy()).CooldownScales)
+		{
+			if (Ability.GetAssetTags().HasTag(Scaled.Ability))
+			{
+				return Scaled.Scale;
+			}
+		}
+		return 1.f;
 	}
 }
 
@@ -50,6 +64,19 @@ AEnemyCharacter* UEnemyAbility::GetEnemy() const
 	return Cast<AEnemyCharacter>(GetAvatarActorFromActorInfo());
 }
 
+float UEnemyAbility::ScalePause(const float Seconds) const
+{
+	return Seconds * UEnemyPhasesComponent::Of(GetEnemy()).PauseScale;
+}
+
+void UEnemyAbility::HoldFacing(const bool bHold) const
+{
+	if (AEnemyCharacter* Enemy = GetEnemy())
+	{
+		Enemy->HoldFacing(bHold);
+	}
+}
+
 void UEnemyAbility::Break()
 {
 	CancelAbility(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), GetCurrentActivationInfo(), true);
@@ -75,7 +102,7 @@ void UEnemyAbility::ApplyCooldown(const FGameplayAbilitySpecHandle Handle, const
 	const FGameplayEffectSpecHandle Spec = MakeOutgoingGameplayEffectSpec(Handle, ActorInfo, ActivationInfo,
 		UEnemyCooldownEffect::StaticClass(), GetAbilityLevel(Handle, ActorInfo));
 	Spec.Data->DynamicGrantedTags.AddTag(CooldownTag);
-	Spec.Data->SetSetByCallerMagnitude(EnemyTags::Data_Duration, Cooldown);
+	Spec.Data->SetSetByCallerMagnitude(EnemyTags::Data_Duration, Cooldown * EnemyAbilityPrivate::CooldownScale(*this));
 	ApplyGameplayEffectSpecToOwner(Handle, ActorInfo, ActivationInfo, Spec);
 }
 
@@ -103,6 +130,7 @@ void UEnemyAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, const FG
 		AEnemyCharacter* Enemy = GetEnemy();
 		if (Enemy && !Enemy->IsActorBeingDestroyed())
 		{
+			HoldFacing(false);
 			OnEnded(*Enemy, bWasCancelled);
 			ApplyCooldown(Handle, ActorInfo, ActivationInfo);
 		}

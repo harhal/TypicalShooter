@@ -11,6 +11,7 @@
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelBossCoreValidation.h"
 #include "LevelGen/Tiles/LevelCoreValidation.h"
 
 #include "LevelGen/States/LevelPowerLampsComponent.h"
@@ -238,9 +239,9 @@ TArray<FLevelTileIssue> LevelTileValidation::CheckStyle(const ULevelRoomStyle& S
 		// Only arenas fight, and every arena does: enemies come from the spawn tiles (BiomeSettings R6a, R6b).
 		Roles.Append({ELevelTileRole::Cover, ELevelTileRole::Pillar, ELevelTileRole::SpawnPoint});
 		const ULevelBossArenaStyle* BossArena = Cast<ULevelBossArenaStyle>(Arena);
-		if (BossArena && BossArena->Size.Min < 1)
+		if (BossArena)
 		{
-			Issues.Add({ELevelTileIssueSeverity::Error, PROBLEM_TEXT(TEXT("%s has no size: the boss arena gets the smallest one."), *Style.GetName())});
+			LevelBossCoreValidation::Check(*BossArena, Issues);
 		}
 		if (!BossArena && !Arena->Encounter)
 		{

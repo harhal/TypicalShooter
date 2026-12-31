@@ -25,6 +25,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Stagger")
 	bool IsStaggered() const;
 
+	/** Server: staggers for Duration whatever the damage taken: what the owner does breaks off. */
+	void Stagger(float Duration);
+
 	/** A stagger started (server). */
 	FEnemyStaggeredNative& GetStaggeredDelegate() { return StaggeredDelegate; }
 
@@ -36,7 +39,6 @@ protected:
 
 private:
 	void OnHealthChanged(const FOnAttributeChangeData& Data);
-	void StartStagger();
 
 	FEnemyStaggerMeter Meter;
 	double LastDamageTime = -UE_BIG_NUMBER;

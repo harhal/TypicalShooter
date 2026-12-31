@@ -8,6 +8,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Shooting/HitMarkerComponent.h"
 #include "Shooting/ShootingTags.h"
+#include "Shooting/ShotBlocker.h"
 #include "Shooting/ShotCollision.h"
 #include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/ShotProjectileMovementComponent.h"
@@ -69,6 +70,16 @@ AShotProjectile* AShotProjectile::SpawnShot(UWorld* World, const TSubclassOf<ASh
 
 bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 {
+	if (IShotBlocker* Blocker = Cast<IShotBlocker>(Hit.GetComponent()); Blocker && Blocker->BlocksShots())
+	{
+		if (HasAuthority())
+		{
+			Blocker->NotifyShotBlocked(Hit.ImpactPoint);
+			TellHit(Hit, nullptr);
+			ExplodeAt(Hit.Location, Hit.ImpactNormal, nullptr);
+		}
+		return false;
+	}
 	if (HasAuthority())
 	{
 		DealHit(Hit);
@@ -106,15 +117,20 @@ void AShotProjectile::DealHit(const FHitResult& Hit)
 		const FVector Away = Shooter ? Hit.GetActor()->GetActorLocation() - Shooter->GetActorLocation() : GetVelocity();
 		Curse->OnProjectileHit({ Hit.GetActor(), Away.GetSafeNormal(), Params.Damage.Instigator.Get() });
 	}
+	TellHit(Hit, Target);
+	if (bKilled)
+	{
+		TellKill(*Target, GetVelocity().GetSafeNormal(), Params.Damage.GetTotal());
+	}
+	ExplodeAt(Hit.Location, Hit.ImpactNormal, Target);
+}
+
+void AShotProjectile::TellHit(const FHitResult& Hit, AActor* Target) const
+{
 	FShotEvent Event = MakeEvent(EShotEvent::Hit, Hit.Location);
 	Event.Normal = Hit.ImpactNormal;
 	Event.Target = Target;
 	EventDelegate.Broadcast(Event);
-	if (bKilled)
-	{
-		TellKill(*Target, Event.Direction, Event.Damage);
-	}
-	ExplodeAt(Hit.Location, Hit.ImpactNormal, Target);
 }
 
 FShotEvent AShotProjectile::MakeEvent(const EShotEvent Kind, const FVector& Location) const
@@ -139,7 +155,8 @@ void AShotProjectile::TellKill(AActor& Killed, const FVector& Direction, const f
 UEnemyWeakSpotComponent* AShotProjectile::FindWeakSpot(const FHitResult& Hit) const
 {
 	const AActor* Target = Hit.GetActor();
-	return Target ? UEnemyWeakSpotComponent::FindHit(*Target, Hit.TraceStart, Movement->Velocity, Collision->GetScaledSphereRadius()) : nullptr;
+	return Target ? UEnemyWeakSpotComponent::FindHit(*Target, Hit.TraceStart, Movement->Velocity, Collision->GetScaledSphereRadius(), Hit.GetComponent())
+		: nullptr;
 }
 
 void AShotProjectile::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

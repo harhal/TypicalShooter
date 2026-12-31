@@ -105,6 +105,9 @@
     (в `BP_HUD` виджет носит прежнее имя `AmmoCounter`), см. [ItemUpgrades](ItemUpgrades.md).
   - Ключ-карта: модель `IKeyCard_Model` — подсистема мира `UKeyCardStatusSubsystem` (карта одна на команду, не на пешке), вид `SKeyCardIcon`,
     см. [BossArena](BossArena.md).
+  - Босс: модель `IBossHealth_Model` — подсистема мира `UBossStatusSubsystem` (босс один на команду, не на пешке), вид
+    [`SBossHealthBar`](../../Source/TypicalShooter/Public/UI/Slate/BossHealthBar.h) вверху `BP_HUD` по центру (`BossHealth`): имя, полоса, засечки
+    фаз. Размеры и цвета — `UCombatHudSettings`, категория Boss. Кто сообщает о боссе — [BossCentaur](BossCentaur.md).
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом
   `ForHealth`, рамка Frame `BarFrame` px); размер `BarSize`, доля — `HealthDisplay::GetFraction` (0..1).
   Сама полоса — общий [`HudBar::Make`](../../Source/TypicalShooter/Public/UI/Style/HudBar.h) (кисти в `FHudBarStyle`).

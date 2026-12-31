@@ -1,5 +1,7 @@
 #include "Tests/TestEnemies.h"
 
+#include "NeoPlasma/NeoPlasmaCore.h"
+
 #include "Animation/DeathRagdollComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
@@ -158,12 +160,9 @@ ATestEnemyImpDrone::ATestEnemyImpDrone()
 	GetCharacterMovement()->MaxWalkSpeed *= 0.5f;
 	RoleBandOverrides.Add(EEnemyRole::Pressure, FEnemyDistanceBand(200.f, 600.f));
 	RoleBandOverrides.Add(EEnemyRole::Flank, FEnemyDistanceBand(200.f, 600.f));
-	DeathFuseTime = 0.5f;
 	StealthTankGlow = 0.2f;
 	DashTankGlow = 2.5f;
-	ExplosionRadius = 350.f;
-	ExplosionDamage = 35.f;
-	ExplosionEdgeShare = 0.25f;
+	CoreToss = FVector2D(200.0, 200.0);
 	BodyAfterExplosion = 0.2f;
 	Flight.Speed = 700.f;
 	Flight.Acceleration = 1500.f;
@@ -184,6 +183,7 @@ ATestEnemyImpDrone::ATestEnemyImpDrone()
 void ATestEnemyImpDrone::BeginPlay()
 {
 	TestEnemies::SetAbilities(*this, {TEXT("GA_Enemy_TakeOff"), TEXT("GA_Enemy_Dash")});
+	CoreClass = LoadClass<ANeoPlasmaCore>(nullptr, TEXT("/Game/NeoPlasma/Blueprints/Common/Common/Common/BP_NeoPlasmaCore.BP_NeoPlasmaCore_C"));
 	Super::BeginPlay();
 }
 

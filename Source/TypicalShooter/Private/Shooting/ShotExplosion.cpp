@@ -9,8 +9,9 @@
 
 namespace ShotExplosionPrivate
 {
-	/** Distinct actors with a damage receiver whose collision overlaps the sphere; the one who shot only if the damage says so. */
-	TArray<AActor*> FindTargets(UWorld& World, const FVector& Center, const float Radius, const FShotDamage& Damage)
+	/** Distinct actors with a damage receiver whose collision overlaps the sphere, never the Source of the explosion; the one who
+	 *  shot only if the damage says so. */
+	TArray<AActor*> FindTargets(UWorld& World, const FVector& Center, const float Radius, const FShotDamage& Damage, const AActor* Source)
 	{
 		TArray<FOverlapResult> Overlaps;
 		World.OverlapMultiByObjectType(Overlaps, Center, FQuat::Identity, FCollisionObjectQueryParams::AllObjects,
@@ -20,7 +21,7 @@ namespace ShotExplosionPrivate
 		for (const FOverlapResult& Overlap : Overlaps)
 		{
 			AActor* Actor = Overlap.GetActor();
-			if (Actor && Actor != Spared && IShotDamageReceiver::FindOnActor(Actor))
+			if (Actor && Actor != Spared && Actor != Source && IShotDamageReceiver::FindOnActor(Actor))
 			{
 				Targets.AddUnique(Actor);
 			}
@@ -52,7 +53,7 @@ TArray<AActor*> FRadialDamageExplosion::Explode(const FShotExplosionContext& Con
 	using namespace ShotExplosionPrivate;
 	const float Radius = Context.Explosion.Radius;
 	TArray<AActor*> Killed;
-	for (AActor* Target : FindTargets(Context.World, Context.Center, Radius, Context.Explosion.Damage))
+	for (AActor* Target : FindTargets(Context.World, Context.Center, Radius, Context.Explosion.Damage, Context.Source))
 	{
 		const float Share = GetShare(FVector::Dist(Context.Center, Target->GetActorLocation()), Radius);
 		if (Share <= 0.f || IsCovered(Context.World, Context.Center, *Target, Context.Source))

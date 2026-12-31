@@ -1,5 +1,5 @@
 // Tests for the imp drone (enemy tactics R15, R25): the type's defaults (roles, no retreat, no gun, the tank core), stealth turning
-// active when close or hurt and never back, the death fuse and its radial explosion hurting the player and other enemies, and a core hit detonating at once.
+// active when close or hurt and never back, killed it leaves its core whole (NeoPlasma R9), a core hit or its own dash sets it off, hurting the player and other enemies.
 
 #include "Misc/AutomationTest.h"
 
@@ -19,6 +19,7 @@
 #include "Shooting/HealthComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
+#include "Tests/NeoPlasmaTestFixture.h"
 #include "Tests/TestEnemies.h"
 
 namespace EnemiesTypesKamikazeTest
@@ -97,29 +98,44 @@ bool FEnemiesTypesKamikazeActivatesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeDeathFuseTest, "TypicalShooter.Enemies.Types.Kamikaze.DeathFuse", ShootingTest::Flags)
-bool FEnemiesTypesKamikazeDeathFuseTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeLeavesCoreTest, "TypicalShooter.Enemies.Types.Kamikaze.LeavesItsCore", ShootingTest::Flags)
+bool FEnemiesTypesKamikazeLeavesCoreTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesTypesKamikazeTest::FScene S(F);
+	S.Kill();
+	TestTrue(TEXT("Dead"), S.Drone->IsDead());
+	const TArray<ANeoPlasmaCore*> Cores = NeoPlasmaTest::FindAll<ANeoPlasmaCore>(F);
+	if (!TestEqual(TEXT("Its core fell out"), Cores.Num(), 1))
+	{
+		return false;
+	}
+	const TWeakObjectPtr<ANeoPlasmaCore> Core = Cores[0];
+	F.Tick(2.f);
+	TestTrue(TEXT("It lies there"), Core.IsValid());
+	TestEqual(TEXT("Nothing went off"), S.TargetLost(), 0.f, 0.01f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesKamikazeDashFuseTest, "TypicalShooter.Enemies.Types.Kamikaze.KilledWithItsFuseLit", ShootingTest::Flags)
+bool FEnemiesTypesKamikazeDashFuseTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
 	const EnemiesTypesKamikazeTest::FScene S(F);
 	AEnemyCharacter* Ally = EnemiesTest::SpawnEnemy(F, FVector(0.f, 150.f, 0.f));
 	AEnemyCharacter* FarAlly = EnemiesTest::SpawnEnemy(F, FVector(0.f, 2000.f, 0.f));
 	F.Tick(0.2f);
+	S.Drone->LightFuse(0.5f); // the end of its dash
 	S.Kill();
-	TestTrue(TEXT("Dead"), S.Drone->IsDead());
-	TestTrue(TEXT("The fuse burns, every client sees it"), S.Drone->GetTelegraph()->GetKind() == EEnemyTelegraphKind::Fuse);
 	TestEqual(TEXT("Not yet"), S.TargetLost(), 0.f, 0.01f);
-	F.Tick(S.Drone->DeathFuseTime * 0.5f);
-	TestEqual(TEXT("Still not: time to run"), S.TargetLost(), 0.f, 0.01f);
-	F.Tick(S.Drone->DeathFuseTime * 0.5f + 0.1f);
-	TestTrue(TEXT("The player in the radius is hurt"), S.TargetLost() > 0.f);
-	TestTrue(TEXT("So is an enemy in the radius"), Ally->GetHealth()->GetHealth() < Ally->GetHealth()->GetMaxHealth());
+	TestEqual(TEXT("The core does not fall out"), NeoPlasmaTest::FindAll<ANeoPlasmaCore>(F).Num(), 0);
+	F.Tick(0.6f);
+	TestTrue(TEXT("It goes off all the same"), S.TargetLost() > 0.f);
+	TestTrue(TEXT("An enemy in the radius is hurt too"), Ally->GetHealth()->GetHealth() < Ally->GetHealth()->GetMaxHealth());
 	TestEqual(TEXT("Not one outside it"), FarAlly->GetHealth()->GetHealth(), FarAlly->GetHealth()->GetMaxHealth());
-	const float Lost = S.TargetLost();
 	// Weak: the world's tick may collect the destroyed drone.
 	const TWeakObjectPtr<AActor> Drone = S.Drone;
 	F.Tick(1.f);
-	TestEqual(TEXT("One explosion"), S.TargetLost(), Lost, 0.01f);
 	TestFalse(TEXT("The drone is gone"), Drone.IsValid());
 	return true;
 }
@@ -133,9 +149,7 @@ bool FEnemiesTypesKamikazeCoreTest::RunTest(const FString& Parameters)
 	Tank->NotifyHit(Tank->GetComponentLocation());
 	TestTrue(TEXT("Dead at once"), S.Drone->IsDead());
 	TestTrue(TEXT("Exploded with no fuse"), S.TargetLost() > 0.f);
-	const float Lost = S.TargetLost();
-	F.Tick(S.Drone->DeathFuseTime + 0.5f);
-	TestEqual(TEXT("No second explosion after death"), S.TargetLost(), Lost, 0.01f);
+	TestEqual(TEXT("It leaves a pool, no core"), NeoPlasmaTest::FindAll<AEnemyPlasmaPool>(F).Num() * 10 + NeoPlasmaTest::FindAll<ANeoPlasmaCore>(F).Num(), 10);
 	return true;
 }
 

@@ -1,6 +1,12 @@
 #include "Weapons/WeaponCoolingAbility.h"
 
+#include "Carry/CarryTags.h"
 #include "Weapons/ActiveWeaponComponent.h"
+
+UWeaponCoolingAbility::UWeaponCoolingAbility()
+{
+	ActivationBlockedTags.AddTag(CarryTags::State_HandsFull); // the weapon is put away (NeoPlasma R5)
+}
 
 int32 UWeaponCoolingAbility::FindSlot(const AActor& Avatar) const
 {

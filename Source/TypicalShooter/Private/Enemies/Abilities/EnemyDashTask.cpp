@@ -34,11 +34,21 @@ void UEnemyDashTask::Activate()
 		return;
 	}
 	bDashing = true;
-	EndTime = GetWorld()->GetTimeSeconds() + Dash.Duration;
+	StartTime = GetWorld()->GetTimeSeconds();
 	ModeBefore = Movement->MovementMode;
 	Movement->SetMovementMode(MOVE_Flying);
 	Movement->MaxFlySpeed = FMath::Max(Movement->MaxFlySpeed, Dash.Speed);
-	Movement->Velocity = Dash.Direction * Dash.Speed;
+	Movement->Velocity = GetVelocity(GetAvatarActor()->GetActorLocation());
+}
+
+FVector UEnemyDashTask::GetVelocity(const FVector& Location) const
+{
+	const float Passed = static_cast<float>(GetWorld()->GetTimeSeconds() - StartTime);
+	const float Gathered = Dash.AccelerationTime > 0.f ? FMath::Min(1.f, Passed / Dash.AccelerationTime) : 1.f;
+	// Even braking: the speed goes with the root of the way left.
+	const float Left = static_cast<float>(FVector::Dist(Location, Dash.Goal));
+	const float Kept = Dash.BrakeDistance > 0.f ? FMath::Min(1.f, FMath::Sqrt(Left / Dash.BrakeDistance)) : 1.f;
+	return Dash.Direction * Dash.Speed * FMath::Min(Gathered, Kept);
 }
 
 void UEnemyDashTask::TickTask(const float DeltaTime)
@@ -51,9 +61,14 @@ void UEnemyDashTask::TickTask(const float DeltaTime)
 	}
 	if (!IsOver(GetAvatarActor()->GetActorLocation()))
 	{
-		Movement->Velocity = Dash.Direction * Dash.Speed;
+		Movement->Velocity = GetVelocity(GetAvatarActor()->GetActorLocation());
 		return;
 	}
+	Finish();
+}
+
+void UEnemyDashTask::Finish()
+{
 	StopDash();
 	if (ShouldBroadcastAbilityTaskDelegates())
 	{
@@ -65,7 +80,7 @@ void UEnemyDashTask::TickTask(const float DeltaTime)
 bool UEnemyDashTask::IsOver(const FVector& Location) const
 {
 	const bool bContact = IsValid(Dash.Contact) && FVector::Dist(Location, Dash.Contact->GetActorLocation()) <= Dash.ContactDistance;
-	return bContact || FVector::Dist(Location, Dash.Goal) <= Dash.GoalReach || GetWorld()->GetTimeSeconds() >= EndTime;
+	return bContact || FVector::Dist(Location, Dash.Goal) <= Dash.GoalReach || GetWorld()->GetTimeSeconds() >= StartTime + Dash.Duration;
 }
 
 void UEnemyDashTask::StopDash()

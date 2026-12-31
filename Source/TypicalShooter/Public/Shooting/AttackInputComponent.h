@@ -47,6 +47,8 @@ private:
 	bool CanPressPrimary() const;
 	bool bPrimaryWasReady = false;
 	FAttackPressedDelegate PressedDelegate;
+	/** This press put down what was in the hands: it does not shoot until released. */
+	bool bPutsDown = false;
 	UAbilitySystemComponent* GetAbilitySystem() const;
 	/** The inventory or the key bindings screen is open (the controller says so): attack keys are ignored. */
 	bool IsGameInputBlocked() const;

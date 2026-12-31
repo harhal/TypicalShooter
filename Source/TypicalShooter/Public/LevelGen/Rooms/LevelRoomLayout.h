@@ -6,6 +6,7 @@
 #include "LevelGen/Rooms/LevelCell.h"
 #include "LevelGen/Rooms/LevelRoomHeight.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzle.h"
+#include "Misc/EnumRange.h"
 #include "LevelRoomLayout.generated.h"
 
 /** What a block of the level is for (R5). */
@@ -64,6 +65,8 @@ enum class ELevelCoverKind : uint8
 	Corner,
 };
 
+ENUM_RANGE_BY_FIRST_AND_LAST(ELevelCoverKind, ELevelCoverKind::Full, ELevelCoverKind::Corner);
+
 /** Where AttachBlock may put the door: faces of a layer, also floors / ceilings, or only floors / ceilings (stairs). */
 enum class ELevelAttachDirs : uint8
 {
@@ -79,6 +82,16 @@ struct FLevelRamp
 	ELevelCellDir Uphill = ELevelCellDir::Right;
 };
 
+/** The core whose shape a block has (ArenaCores R1): where the plan put it. */
+struct FLevelBlockCore
+{
+	/** Its entry in the Core role of the style's tile set; INDEX_NONE: the block was grown. */
+	int32 Entry = INDEX_NONE;
+	FLevelCell Anchor;
+	/** Clockwise 60 degree steps. */
+	int32 Steps = 0;
+};
+
 struct TYPICALSHOOTER_API FLevelBlock
 {
 	ELevelRoomKind Kind = ELevelRoomKind::Corridor;
@@ -91,7 +104,10 @@ struct TYPICALSHOOTER_API FLevelBlock
 	TArray<FLevelCell> Air;
 	/** Ramps between the block's own layers: a big arena over two layers (LevelGenerationRules A5). */
 	TArray<FLevelRamp> Ramps;
-	/** A big arena's entry in FLevelRoomsParams::BigArenaHeights (= the biome's big arena style entry); INDEX_NONE: none. */
+	/** Its cells nobody walks through, known from its core's template (ArenaCores R4): no doors on them. */
+	TArray<FLevelCell> Blocking;
+	FLevelBlockCore Core;
+	/** A big arena's entry in FLevelRoomsParams::BigArenaStyles (= the biome's list); INDEX_NONE: none. */
 	int32 StyleEntry = INDEX_NONE;
 	/** The height its style asks for (BiomeSettings R10a); it may not have fitted. */
 	ELevelRoomHeight Height = ELevelRoomHeight::OneLayer;
@@ -255,6 +271,8 @@ struct TYPICALSHOOTER_API FLevelRoomLayout
 	void AddCells(int32 Block, const TArray<FLevelCell>& Cells);
 	/** Cell is the lower cell of a block's inner ramp (no doors there). */
 	bool IsRampCell(const FLevelCell& Cell) const;
+	/** Nobody walks through Cell: a blocking cell of its block's core (ArenaCores R4). */
+	bool IsBlockingCell(const FLevelCell& Cell) const;
 
 	/** Adds a block over free cells; returns its id. */
 	int32 AddBlock(ELevelRoomKind Kind, const TArray<FLevelCell>& Cells, int32 Zone);
@@ -293,7 +311,7 @@ namespace LevelRooms
 
 	/**
 	 * Adds a door from Cell through Dir: both cells in different blocks, CanConnect, at most one connecting door per pair,
-	 * a broken door only between blocks with no door, no door on a face of a stair cell. Returns the door index or INDEX_NONE.
+	 * a broken door only between blocks with no door, no door on a face of a stair cell or of a cell that blocks the way. Returns the door index or INDEX_NONE.
 	 */
 	TYPICALSHOOTER_API int32 AddDoor(FLevelRoomLayout& Layout, const FLevelCell& Cell, ELevelCellDir Dir, ELevelDoorState State);
 

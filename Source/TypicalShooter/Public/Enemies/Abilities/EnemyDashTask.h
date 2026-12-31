@@ -26,6 +26,13 @@ struct FEnemyDash
 	UPROPERTY(BlueprintReadWrite, Category = "Dash")
 	FVector Goal = FVector::ZeroVector;
 
+	/** It gathers speed over this time and slows down over the last BrakeDistance to the goal; 0: at once. */
+	UPROPERTY(BlueprintReadWrite, Category = "Dash")
+	float AccelerationTime = 0.f;
+
+	UPROPERTY(BlueprintReadWrite, Category = "Dash")
+	float BrakeDistance = 0.f;
+
 	/** Close enough to the goal. */
 	UPROPERTY(BlueprintReadWrite, Category = "Dash")
 	float GoalReach = 0.f;
@@ -55,6 +62,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Ability|Tasks", meta = (HidePin = "OwningAbility", DefaultToSelf = "OwningAbility", BlueprintInternalUseOnly = "true"))
 	static UEnemyDashTask* DashAndWait(UGameplayAbility* OwningAbility, FEnemyDash Dash);
 
+	/** Ends the dash now, as if it had arrived. */
+	void Finish();
+
 	virtual void Activate() override;
 	virtual void TickTask(float DeltaTime) override;
 
@@ -64,11 +74,12 @@ protected:
 private:
 	void StopDash();
 	bool IsOver(const FVector& Location) const;
+	FVector GetVelocity(const FVector& Location) const;
 
 	UPROPERTY()
 	FEnemyDash Dash;
 
-	double EndTime = 0.0;
+	double StartTime = 0.0;
 	TEnumAsByte<EMovementMode> ModeBefore = MOVE_None;
 	bool bDashing = false;
 };

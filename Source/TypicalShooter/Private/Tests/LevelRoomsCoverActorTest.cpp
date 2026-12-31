@@ -103,4 +103,25 @@ bool FLevelRoomsCoverActorTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLevelRoomsCoverSmashTest, "TypicalShooter.LevelRooms.Cover.Smash", LevelRoomsCoverActorTest::Flags)
+bool FLevelRoomsCoverSmashTest::RunTest(const FString& Parameters)
+{
+	using namespace LevelRoomsCoverActorTest;
+	ShootingTest::FWorldFixture Fixture(true);
+	UWorld& World = *Fixture.World;
+	double Y = 0.0;
+	for (const ELevelCoverKind Kind : TEnumRange<ELevelCoverKind>())
+	{
+		ALevelCover* Cover = SpawnCover(World, Kind, FVector(0.0, Y, 0.0));
+		Y += 1000.0;
+		const FString What = UEnum::GetValueAsString(Kind);
+		const bool bBreaks = Kind != ELevelCoverKind::Pillar;
+		TestEqual(What + TEXT(": a heavy blow breaks it, only a pillar stands"), Cover->Smash(), bBreaks);
+		TestEqual(What + TEXT(": broken"), Cover->IsBroken(), bBreaks);
+		TestEqual(What + TEXT(": in the way"), IsSightBlocked(World, *Cover, 170.f), !bBreaks);
+		TestFalse(What + TEXT(": not twice"), Cover->Smash());
+	}
+	return true;
+}
+
 #endif
