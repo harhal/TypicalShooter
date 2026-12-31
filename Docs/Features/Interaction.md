@@ -34,6 +34,8 @@
 - R8. Выбранный актор подсвечивается в мире (custom depth stencil + post-process контур); подсветка снимается при
   смене выбора, выпадении из списка и открытии инвентаря.
 - R9. Всё клиентское (локальный UI); серверная проверка доступа к контейнеру (`CanAccessInventory`) не меняется.
+- R12. Объект может добавить к имени подробность и свой цвет строки (`IPlayerInteractive::GetInteractionDetail`): так контейнер
+  показывает редкость и уровень. Выбранную строку тогда отличают место в списке и подсказка клавиши.
 - R10. В каждой строке перед именем — что сделает E: «OPEN · Container», «TRADE · …» (предложение магазина), «PRESS · …»
   (кнопка головоломки), «POWER · …» (механизм), «ENTER · …» (выход). Тип без действия (`None`) — только имя.
 
@@ -77,7 +79,7 @@
   следует за первым, `StepSelection` упирается в концы и закрепляет выбор за актором, закрепление снимается, когда
   актор выпал из списка. `GetCandidates` / `GetSelectedIndex` / `GetSelectedCandidate`;
   `GetCandidatesChangedDelegate` срабатывает, только когда поменялись порядок или выбор.
-- Интерфейс `IPlayerInteractive` (`GetInteractionType`, `Interact`, `GetInteractionName`), BlueprintNativeEvent — можно
+- Интерфейс `IPlayerInteractive` (`GetInteractionType`, `Interact`, `GetInteractionName`, `GetInteractionDetail`), BlueprintNativeEvent — можно
   реализовывать и в BP. `EInteractionType`: `None`, `Open` (контейнер), `Trade` (предложение магазина), `Press` (кнопка
   головоломки), `Insert` (механизм, подпись POWER), `Enter` (выход); значения только дописываются в конец (их хранят
   блюпринты). Имя — `UInteractionComponent::GetCandidateName`:
@@ -175,4 +177,4 @@
 - [ ] Мультиплеерная проверка выбора цели (клиент → `ServerTransferItem` с выбранным контейнером).
 
 ---
-_Сверено с кодом: 2026-12-30_
+_Сверено с кодом: 2026-12-31_

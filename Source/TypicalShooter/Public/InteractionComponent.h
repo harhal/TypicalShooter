@@ -35,6 +35,20 @@ class UPlayerInteractive : public UInterface
 	GENERATED_BODY()
 };
 
+/** What a list row says about the actor besides its name. */
+USTRUCT(BlueprintType)
+struct TYPICALSHOOTER_API FInteractionDetail
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "Interaction")
+	FText Text;
+
+	/** Of the row; used only with a Text. */
+	UPROPERTY(BlueprintReadWrite, Category = "Interaction")
+	FLinearColor Color = FLinearColor::White;
+};
+
 class IPlayerInteractive
 {
 	GENERATED_BODY()
@@ -50,6 +64,11 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	FText GetInteractionName() const;
 	virtual FText GetInteractionName_Implementation() const { return FText::GetEmpty(); }
+
+	/** Written after the name; no text = nothing. */
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	FInteractionDetail GetInteractionDetail() const;
+	virtual FInteractionDetail GetInteractionDetail_Implementation() const { return FInteractionDetail(); }
 };
 
 /**
@@ -82,9 +101,12 @@ public:
 	/** "OPEN", "TRADE", ... for a list row; empty for None. */
 	static FText GetActionLabel(EInteractionType Type);
 
-	/** List row text: "<action> · <name>", or the name alone without an action; empty for no actor. Full hands of Viewer only put in. */
+	/** List row text: "<action> · <name>", or the name alone without an action; the detail follows the name; empty for no actor. Full hands of Viewer only put in. */
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	static FText GetCandidateLabel(AActor* Actor, const AActor* Viewer = nullptr);
+
+	/** Colour of the actor's row, if it has one of its own (FInteractionDetail). */
+	static TOptional<FLinearColor> GetCandidateColor(AActor* Actor);
 
 	/** Interactive actors in reach that the owner's hands can use now, best first (score from the owner's view point). */
 	const TArray<TWeakObjectPtr<AActor>>& GetCandidates() const { return Selection.GetCandidates(); }

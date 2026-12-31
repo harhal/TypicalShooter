@@ -37,6 +37,9 @@ public:
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Open; }
 	virtual FText GetInteractionName_Implementation() const override;
 
+	/** The rarity and the level of the loot (LootGeneration R14). */
+	virtual FInteractionDetail GetInteractionDetail_Implementation() const override;
+
 	/** Name in the interaction list. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction")
 	FText DisplayName;
@@ -67,7 +70,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Loot")
 	TObjectPtr<const ULootTable> LootTable;
 
-	UPROPERTY(EditAnywhere, Category = "Loot", meta = (ClampMin = 1, ClampMax = 100))
+	UPROPERTY(EditAnywhere, Replicated, Category = "Loot", meta = (ClampMin = 1, ClampMax = 100))
 	int32 LootLevel = 1;
 
 	/** 0 = a new random seed every time. */
@@ -75,7 +78,7 @@ public:
 	int32 LootSeed = 0;
 
 	/** Every loot item gets this entry of the table's rarities (clamped; a reward quality); -1 = picked by weight. */
-	UPROPERTY(EditAnywhere, Category = "Loot", meta = (ClampMin = -1))
+	UPROPERTY(EditAnywhere, Replicated, Category = "Loot", meta = (ClampMin = -1))
 	int32 LootRarity = INDEX_NONE;
 
 private:

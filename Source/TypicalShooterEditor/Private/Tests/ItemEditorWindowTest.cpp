@@ -20,7 +20,7 @@ namespace ItemEditorWindowTest
 {
 	UAssetEditorSubsystem& Editors() { return *GEditor->GetEditorSubsystem<UAssetEditorSubsystem>(); }
 
-	FItemEditorToolkit* Open(UObject* Asset)
+	FItemEditorToolkit* OpenEditor(UObject* Asset)
 	{
 		Editors().OpenEditorForAsset(Asset);
 		IAssetEditorInstance* Instance = Editors().FindEditorForAsset(Asset, false);
@@ -54,7 +54,7 @@ bool FItemEditorWindowTest::RunTest(const FString& Parameters)
 	using namespace ItemEditorWindowTest;
 	using namespace ItemBuildFixture;
 	UItemDefinition* Item = MakeAsset<UItemDefinition>(TEXT("DA_Item_Test"), ItemExampleContent::Load(TEXT("Gauss")));
-	FItemEditorToolkit* Editor = Open(Item);
+	FItemEditorToolkit* Editor = OpenEditor(Item);
 	if (!TestNotNull(TEXT("An item opens in the item editor"), Editor))
 	{
 		Discard(Item);
@@ -87,7 +87,7 @@ bool FItemEditorScreenshotTest::RunTest(const FString& Parameters)
 {
 	using namespace ItemEditorWindowTest;
 	UItemDefinition* Item = MakeAsset<UItemDefinition>(TEXT("DA_Item_Shot"), ItemExampleContent::Load(TEXT("Gauss")));
-	FItemEditorToolkit* Editor = Open(Item);
+	FItemEditorToolkit* Editor = OpenEditor(Item);
 	if (!TestNotNull(TEXT("The gauss opens"), Editor) || !FApp::CanEverRender())
 	{
 		Discard(Item);

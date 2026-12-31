@@ -4,6 +4,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Interaction/InteractionSettings.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
 #include "ItemsContainer.h"
@@ -93,6 +94,41 @@ bool FLootContainerOverflowTest::RunTest(const FString& Parameters)
 
 	const AItemsContainer* RandomSeed = SpawnContainer(*F.World, PlainTable(2), 1, 0);
 	TestEqual(TEXT("Seed 0 still fills the container"), RandomSeed->InventoryComponent->GetNumItems(), 2);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLootContainerLabelTest, "TypicalShooter.Loot.Container.Label", LootTestFixture::Flags)
+bool FLootContainerLabelTest::RunTest(const FString& Parameters)
+{
+	using namespace LootContainerTest;
+	const ShootingTest::FWorldFixture F(true);
+	ULootTable* Table = PlainTable(1);
+	for (const TCHAR* Name : { TEXT("Plain"), TEXT("Shiny") })
+	{
+		ULootRarity* Rarity = MakeRarity({});
+		Rarity->DisplayName = FText::FromString(Name);
+		Rarity->Color = Table->Rarities.IsEmpty() ? FLinearColor::Gray : FLinearColor::Blue;
+		Table->Rarities.AddDefaulted_GetRef().Rarity = Rarity;
+	}
+	AItemsContainer* Container = SpawnContainer(*F.World, Table, 7, 42);
+	Container->DisplayName = INVTEXT("Weapon crate");
+	const FString Bare = UInteractionComponent::GetCandidateLabel(Container).ToString();
+	TestTrue(TEXT("Rarities picked one by one: only the name: ") + Bare, Bare.EndsWith(TEXT("Weapon crate")));
+	TestFalse(TEXT("... in the colour of any row"), UInteractionComponent::GetCandidateColor(Container).IsSet());
+
+	Container->LootRarity = 1;
+	const FString Label = UInteractionComponent::GetCandidateLabel(Container).ToString();
+	TestTrue(TEXT("The name, the rarity and the level: ") + Label,
+		Label.StartsWith(Bare) && Label.Contains(TEXT("Shiny")) && Label.Contains(TEXT("7")));
+	TestEqual(TEXT("In the colour of the rarity"), UInteractionComponent::GetCandidateColor(Container).Get(FLinearColor::Black), FLinearColor::Blue);
+	Container->LootRarity = 9;
+	TestTrue(TEXT("A quality above the table's: its last rarity, like the items"), UInteractionComponent::GetCandidateLabel(Container).ToString().Contains(TEXT("Shiny")));
+
+	for (const TCHAR* Name : { TEXT("LootLevel"), TEXT("LootRarity") })
+	{
+		const FProperty* Property = AItemsContainer::StaticClass()->FindPropertyByName(Name);
+		TestTrue(FString(Name) + TEXT(" reaches the clients"), Property && Property->HasAnyPropertyFlags(CPF_Net));
+	}
 	return true;
 }
 

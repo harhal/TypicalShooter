@@ -55,6 +55,9 @@ public:
 	TArray<FInventoryItemManifest> Roll(int32 Level, int32 Seed, int32 ForcedRarity = INDEX_NONE,
 		const FGameplayTagContainer& ClosedRoles = FGameplayTagContainer()) const;
 
+	/** The rarity of a quality rank, the last one for a rank above them; null for INDEX_NONE or a table without rarities. */
+	const ULootRarity* GetRarity(int32 Rank) const;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Loot")
 	FLootIntRange ItemCount = FLootIntRange(1, 1);
 

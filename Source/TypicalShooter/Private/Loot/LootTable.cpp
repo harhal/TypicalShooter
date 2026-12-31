@@ -48,6 +48,11 @@ float FLootRarityEntry::GetWeight(const int32 Level) const
 	return Curve && Curve->GetNumKeys() > 0 ? Curve->Eval(static_cast<float>(DifficultyLevel::Clamp(Level))) : 1.f;
 }
 
+const ULootRarity* ULootTable::GetRarity(const int32 Rank) const
+{
+	return Rank == INDEX_NONE || Rarities.IsEmpty() ? nullptr : Rarities[FMath::Clamp(Rank, 0, Rarities.Num() - 1)].Rarity.Get();
+}
+
 void ULootTable::AddJunk(const int32 Seed, TArray<FInventoryItemManifest>& Rolled) const
 {
 	FRandomStream Stream(HashCombine(GetTypeHash(Seed), GetTypeHash(FStringView(GET_MEMBER_NAME_STRING_CHECKED(ULootTable, JunkCount)))));
@@ -88,11 +93,10 @@ TArray<FInventoryItemManifest> ULootTable::RollItems(const int32 Level, const in
 			break;
 		}
 		const int32 Picked = WeightedRandom::PickIndex(Stream, RarityPicks);
-		const int32 RarityIndex = ForcedRarity != INDEX_NONE && !Rarities.IsEmpty() ? FMath::Clamp(ForcedRarity, 0, Rarities.Num() - 1) : Picked;
 		FLootGenerationParams Params;
 		Params.Level = ClampedLevel;
 		Params.Seed = static_cast<int32>(Stream.GetUnsignedInt());
-		Params.Rarity = RarityIndex != INDEX_NONE ? Rarities[RarityIndex].Rarity.Get() : nullptr;
+		Params.Rarity = GetRarity(ForcedRarity != INDEX_NONE ? ForcedRarity : Picked);
 		Rolled.Add(LootGenerator::Generate(*Items[ItemIndex].Item, Params));
 	}
 	return Rolled;

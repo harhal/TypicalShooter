@@ -15,14 +15,15 @@ class TYPICALSHOOTER_API UInteractionListRowWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	/** Shows the row with Name; the key hint only on the selected row. */
-	void ShowEntry(const FText& Name, bool bSelected, float Opacity);
+	/** Shows the row with Name; the key hint only on the selected row. Color = of the target itself (a rarity), else by the selection. */
+	void ShowEntry(const FText& Name, const TOptional<FLinearColor>& Color, bool bSelected, float Opacity);
 
 	/** Hides the row but keeps its space, so the other rows do not move. */
 	void ShowEmpty();
 
 	bool IsEntryShown() const;
 	FText GetShownName() const;
+	FLinearColor GetShownColor() const;
 	bool IsKeyHintShown() const;
 
 protected:

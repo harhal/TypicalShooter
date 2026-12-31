@@ -9,9 +9,11 @@
 #include "InventoryItem.h"
 #include "InventoryStacks.h"
 #include "Loot/LootAreas.h"
+#include "Loot/LootRarity.h"
 #include "Loot/LootTable.h"
 #include "Net/UnrealNetwork.h"
 #include "TypicalShooter.h"
+#include "UI/ItemInfo/ItemInfoSettings.h"
 
 
 AItemsContainer::AItemsContainer(const FObjectInitializer& ObjectInitializer) : 
@@ -89,6 +91,8 @@ void AItemsContainer::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
 	DOREPLIFETIME(ThisClass, ItemsManifest);
+	DOREPLIFETIME_CONDITION(ThisClass, LootLevel, COND_InitialOnly);
+	DOREPLIFETIME_CONDITION(ThisClass, LootRarity, COND_InitialOnly);
 }
 
 TArray<TPair<UInventoryItem*, FHhAxialCoord>> AItemsContainer::GetPlacedItems() const
@@ -150,4 +154,17 @@ bool AItemsContainer::CanBeAccessedBy(const AActor* Accessor) const
 FText AItemsContainer::GetInteractionName_Implementation() const
 {
 	return DisplayName;
+}
+
+FInteractionDetail AItemsContainer::GetInteractionDetail_Implementation() const
+{
+	const ULootRarity* Rarity = LootTable ? LootTable->GetRarity(LootRarity) : nullptr;
+	if (!Rarity)
+	{
+		return FInteractionDetail();
+	}
+	FInteractionDetail Detail;
+	Detail.Text = FText::Format(UItemInfoSettings::Get().RarityFormat, Rarity->DisplayName, FText::AsNumber(LootLevel));
+	Detail.Color = Rarity->Color;
+	return Detail;
 }
