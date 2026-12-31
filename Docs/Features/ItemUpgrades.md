@@ -634,7 +634,7 @@
   `ItemBuild.Component.ClosedAreaIsOutOfWork`
 - [x] 18а. Нагрев оружия становится нагревом слота (R21) — прежние тесты `ItemBuild.Heat.*`
 - [x] 18б. Пассивный щит от сборки, перегрев, броня, предмет в стартовом наборе, лаборатория баланса (R23, R26, R30) — тест:
-  `Shield.Item.*`, `Shield.Content.*`, `PowerGrid.Receivers.OnlyGrenadesBesideItemBuilds`, `BalanceLab.ItemShield.*`, `Shooting.Flow`
+  `Shield.Item.*`, `Shield.Content.*`, `PowerGrid.Receivers.OnlyGrenadesBesideItemBuilds` (удалён 2026-12-31), `BalanceLab.ItemShield.*`, `Shooting.Flow`
 - [x] 19. Прыжок: базовый и предмет (R24, R26) — тест: `Movement.ItemJump.*` (`ClientDoubleJump` — PIE с клиентом)
 - [x] 20. Додж: базовый с открытием области, откат нагревом слота, предмет (R24, R26) — тест: `Movement.Dodge.*`
 - [x] 21. Перерождение (R25, R26) — тест: `GameLoop.Rebirth.*`
@@ -705,4 +705,4 @@
 - [ ] Своя иконка расщепителя и других предметов, которые пока носят чужую.
 
 ---
-_Сверено с кодом: 2026-12-31_
+_Сверено с кодом: 2026-12-31; имена тестов — 2026-12-31_

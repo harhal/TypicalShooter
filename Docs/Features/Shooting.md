@@ -90,25 +90,25 @@
 - [x] 6. Абилка атаки (слот основная/альтернативная): трата патрона, спавн снарядов, очередь и интервалы (R10, R11) —
   тест: `TypicalShooter.Shooting.Ability.Burst`
 - [x] 7. Абилка перезарядки с бесконечным запасом + автоперезарядка на пустой обойме (R11, R12) —
-  тест: `TypicalShooter.Shooting.Ability.Reload`
+  тест: `TypicalShooter.Shooting.Ability.Reload` (удалён 2026-11-25)
 - [x] 8. Подключение к персонажу: выдача абилок и стартового GE, ввод ЛКМ/ПКМ/R + геймпад, блокировка при
   открытом инвентаре (R4, R17) — тест: `TypicalShooter.Shooting.Flow` (PIE, стрельба по мишени)
 - [x] 9. Запас боеприпасов: набор атрибутов по видам, вид у атаки, перезарядка тратит запас (R15) —
-  тест: `TypicalShooter.Shooting.Ability.ReloadFromReserve`
-- [x] 10. Модификаторы атак от предметов в инвентаре: GE на атрибуты + замена паттерна (R5, R16) — тест: `TypicalShooter.Shooting.ItemModifiers`
+  тест: `TypicalShooter.Shooting.Ability.ReloadFromReserve` (удалён 2026-11-25)
+- [x] 10. Модификаторы атак от предметов в инвентаре: GE на атрибуты + замена паттерна (R5, R16) — тест: `TypicalShooter.Shooting.ItemModifiers` (удалены 2026-11-25)
 - [x] 11. Модификаторы выстрела с требованием боеприпаса: списание за выстрел, отключение при нехватке (R15a) —
-  тест: `TypicalShooter.Shooting.Ability.AmmoGatedModifier`
+  тест: `TypicalShooter.Shooting.Ability.AmmoGatedModifier` (удалён 2026-11-25)
 - [x] 12. Контент: три манекена на `Lvl_FirstPerson`, счётчик патронов в `BP_HUD` — проверено в PIE (снимок экрана);
   тестовые предметы-модификаторы в контейнерах перенесены в «Открытые задачи»
 - [x] 13. (Энергосеть, итерация 7) Удалены атрибуты обоймы и перезарядки, абилки перезарядки и кнопка R / B; HUD
-  показывает запас по видам — тесты: `TypicalShooter.Shooting.Ability.NoClipLimit`, `.UI.AmmoText`, `.Flow` (обновлены)
-- [x] 14. (Энергосеть, итерация 7a) Слот `Air` (`Air_*`) и атрибут отдачи `Recoil` — тест: `TypicalShooter.Shooting.Attributes.AirSlot`, `.Recoil`
+  показывает запас по видам — тесты: `TypicalShooter.Shooting.Ability.NoClipLimit`, `.Flow` (обновлены), `.UI.AmmoText` (удалён 2026-12-07)
+- [x] 14. (Энергосеть, итерация 7a) Слот `Air` (`Air_*`) и атрибут отдачи `Recoil` — тест: `TypicalShooter.Shooting.Attributes.AirSlot`, `.Recoil` (удалены 2026-12-01)
 - [x] 15. (Энергосеть, итерация 9) Атаки выдают приёмники в слотах, база — от приёмника; воздушная атака вниз; отдача —
-  тесты: `TypicalShooter.PowerGrid.Receivers.*`, `TypicalShooter.Shooting.Ability.Recoil`
+  тесты: `TypicalShooter.PowerGrid.Receivers.*` (удалены 2026-12-31), `TypicalShooter.Shooting.Ability.Recoil` (удалён 2026-12-01)
 - [x] 16. (Энергосеть, итерация 12) Удалены `FAttackModifier_ItemFragment`, `UAttackModifiersComponent` и
   `FAmmoGatedShotModifier`: бонусы предметов — эффекты по мощности, паттерн — абилка приёмника, платный бонус —
-  источник с боеприпасами (R5, R15a, R16 сняты) — тесты: `TypicalShooter.PowerGrid.Effects.ShotUsesBonuses`,
-  `TypicalShooter.PowerGrid.Receivers.AbilityPattern`
+  источник с боеприпасами (R5, R15a, R16 сняты) — тесты: `TypicalShooter.PowerGrid.Effects.ShotUsesBonuses` (удалён 2026-12-01),
+  `TypicalShooter.PowerGrid.Receivers.AbilityPattern` (удалён 2026-12-31)
 
 ## Как устроено
 - Теги типов урона `Damage.Type.{Physical,Acid,Electric,Plasma,Ice,Radiation}` — нативные, в
@@ -257,4 +257,4 @@
   (`Shooting.ClientFire`, `Shooting.MuzzleFlow`, listen server).
 
 ---
-_Сверено с кодом: 2026-12-31 (щит на пути снаряда), 2026-12-28 (взрыв), 2026-12-24 (темп, зажатый огонь), 2026-12-23 (где лежат числа), 2026-12-05 (репликация `FShotDamage`, отпускание огня клиентом); открытые задачи — 2026-12-22_
+_Сверено с кодом: 2026-12-31 (щит на пути снаряда), 2026-12-28 (взрыв), 2026-12-24 (темп, зажатый огонь), 2026-12-23 (где лежат числа), 2026-12-05 (репликация `FShotDamage`, отпускание огня клиентом); открытые задачи — 2026-12-22; имена тестов — 2026-12-31_

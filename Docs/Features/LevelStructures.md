@@ -122,7 +122,7 @@
 - [x] 2. Куски `Chamfer` в клетках коридоров и лестниц (лестницы — на 2 слоя), заготовка биома `Chamfer` и её
   размещение сборщиком (R1, R2) — тест: `LevelRooms.Build.Chamfers`
 - [x] 3. Скосы в мире: серая заготовка скоса `ALevelGreyChamfer` и контент, капсула не проходит в угол коридора / мимо рампы (R1, R2) — тест: `LevelRooms.ChamfersBlock` (голый мир)
-- [x] 3d. Декор в срезанных углах: выбор слотов по сиду, скос с нишей, заготовки декора биома (R1a) — тесты: `LevelRooms.CorridorDecor`, `LevelRooms.CorridorDecorBuilt`
+- [x] 3d. Декор в срезанных углах: выбор слотов по сиду, скос с нишей, заготовки декора биома (R1a) — тесты: `LevelRooms.CorridorDecor` (удалён 2026-12-15), `LevelRooms.CorridorDecorBuilt`
 - [x] 3a. (удалено 2026-12-16) Элеваторы в раскладке и кусках: вид перехода (рампа / элеватор) по `LiftShare`, шахта вместо рампы (R2a) — тест: `LevelRooms.Build.LiftShafts`
 - [x] 3b. (удалено 2026-12-16) `ALevelLift`: платформа, поездка со стоящей пешкой, вызов с другого слоя, створки проёмов, репликация (R2a) — тест: `LevelRooms.Lift.Ride` (голый мир)
 - [x] 3c. (удалено 2026-12-16) Лифты в мире: сборщик ставит `ALevelLift` (биом `Rooms.LiftClass`, по умолчанию сам `ALevelLift` — серый бокс, заготовка не нужна) в каждую шахту на сервере — тест: `LevelRooms.LiftsBuilt`
@@ -166,7 +166,7 @@
 - [x] D1. Сетка контейнера следует за открытым контейнером контроллера (любой `AItemsContainer`) — тест: `TypicalShooter.LevelStructures.ShopGrid` (PIE)
 - [x] D2–D3. Шапка контейнера: модель подписи (`IItemsContainer_Model`), подсказка, вид над сеткой — тест: `TypicalShooter.Shop.Caption`
 - [x] D4. Скосы по одному углу — тест: `TypicalShooter.LevelRooms.CorridorOutline` (обновить)
-- [x] D5–D6. Декор чаще, глубина / ширина ниш — тесты: `LevelRooms.CorridorDecor`, `LevelRooms.CorridorDecorBuilt`
+- [x] D5–D6. Декор чаще, глубина / ширина ниш — тесты: `LevelRooms.CorridorDecor` (удалён 2026-12-15), `LevelRooms.CorridorDecorBuilt`
 - [x] D7. Минимальная плотность, колонны в центре клетки — тест: `LevelRooms.Cover.MinDensity`
 - [x] D8. Веса расстановки плит: цепочки, к центру, у входов — тест: `LevelRooms.Cover.Arrangement`
 
@@ -409,4 +409,4 @@
 - [ ] Проверить по сети покупку в магазине, разрушение укрытий и поездку в лифте.
 
 ---
-_Сверено с кодом: 2026-12-24_
+_Сверено с кодом: 2026-12-24; имена тестов — 2026-12-31_

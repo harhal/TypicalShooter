@@ -98,11 +98,11 @@
 ### Этап 4. Остальной игровой код
 - [x] 20. Формулы характеристик и тексты бонусов — Character Stats, тексты проклятий — Curses; числа гранаты, щита и проклятий — в
   предметах и шаблонах лута, спринт и его камера — в `BP_FirstPersonCharacter` — тесты: `Stats.Formulas`,
-  `Loot.Validation.*`, `Locomotion.Camera.OnPlayer`
+  `Loot.Validation.*` (удалены 2026-12-31), `Locomotion.Camera.OnPlayer`
 - [x] 21. Снаряд, граната, способности атаки и мишень — блюпринты в `/Game/Weapons/Blueprints`, общие умолчания атаки и имя дула —
   Shooting, текст счётчика здоровья — HUD Style — тесты: `Shooting.Content.Projectiles`, `Shooting.Content.Abilities`
 - [x] 22. Числа источников и ресиверов — в предметах и шаблонах лута, тексты — Power Grid, Shop, Loot, слот сохранения — Meta
-  Progress — тесты: `Loot.Validation.*`, `Loot.Generator.Info.*`, `Shield.HudState`
+  Progress — тесты: `Loot.Validation.*`, `Loot.Generator.Info.*`, `Shield.HudState` (все удалены 2026-12-31)
 - [x] 23. Персонаж, контроллер, ввод, взаимодействие: роли ввода → ассеты в Game Input, тексты строк в Interaction, повтор
   курсора в `BP_FirstPersonPlayerController`, углы камеры в `BP_PlayerCameraManager` — тесты: `Input.*`, `Interaction.*`
 - [x] 24. Анимация: пороги движения, имена костей и сокетов, качание рук — в `ABP_Humanoid_Base` и `ABP_FP_Arms`, сокет оружия — в
@@ -121,7 +121,7 @@
 - [x] 27. UI: экран инвентаря (размеры, клетки, замки, подсказки, лист персонажа, превью) — новая страница Inventory UI; тексты строк
   и метка попадания — новая страница Combat HUD; отступы, экран привязок, голограмма выхода — HUD Style; тексты станций и конца
   забега — Game Loop; размеры полос, прицел и список взаимодействий — в `BP_HUD`, `BP_InteractionHint`, `BP_InteractionItem` — тесты:
-  `Inventory.*`, `HudStyle.*`, `PowerGrid.*`, `Enemies.WeakSpots.HitMarker*`, `GameLoop.*`
+  `Inventory.*`, `HudStyle.*`, `PowerGrid.*` (удалены 2026-12-31), `Enemies.WeakSpots.HitMarker*`, `GameLoop.*`
 
 ### Этап 5. Модуль редактора
 - [x] 28. Balance Lab: точность расчёта, оси, первый бой и случайные сетапы — новая страница Balance Lab; тексты, цвета, график и
@@ -335,4 +335,4 @@ Project Settings → Game → Game Input; там же короткие подп�
 - [ ] Посмотреть глазами в редакторе: уровни, врагов, лобби, HUD и инвентарь, окна тайлов и лаборатории баланса.
 
 ---
-_Сверено с кодом: 2026-12-27_
+_Сверено с кодом: 2026-12-27; имена тестов — 2026-12-31_

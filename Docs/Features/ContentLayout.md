@@ -13,10 +13,10 @@
 
 ## Требования
 - R1. Ассет уровня лежит в `/Game/Levels/<Тип>/<Ярус>/<Биом>/<Комната>`; тип задаёт префикс имени
-  (`ContentLayout::GetLevelsType`) — тест `TypicalShooter.ContentLayout.Types`.
+  (`ContentLayout::GetLevelsType`); тестом не проверяется.
 - R2. Стиль каталога — в своём ярусе, под биомом, если он фирменный, иначе под `Common`, комната `<Вид>_<Стиль>`;
   биом — `<Ярус>/<Биом>/Common`; серые шаблоны — `Common/Common/<Вид>_<Стиль>` или `Common/Common/Common`, тестовый
-  биом — `Common/Test/Common` — тесты `TypicalShooter.ContentLayout.Paths`, `RunBiomes.StyleAssets`, `RunBiomes.BiomesValid`.
+  биом — `Common/Test/Common` — тесты `RunBiomes.StyleAssets`, `RunBiomes.BiomesValid`.
 - R3. Генераторы (`ApplyLevelGenContent`, `ApplyBiomesContent`, `ApplyEnemyContent`) создают ассеты по этому правилу.
 - R4. После переноса нет ссылок на старые пути (`SourceArt/ContentLayout/find_stale.py`), блупринты компилируются без
   `Failed to load`, все тесты зелёные.
@@ -24,7 +24,7 @@
 - R6. Остальной контент — по той же схеме в `<Домен>/<Тип>/Common/Common/Common`: `Items` (предметы, лут, иконки), `UI`,
   `Characters` (манекены, анимации, персонаж игрока), `Weapons`, `Input`, `Framework` (режим игры, контроллер),
   `Prototyping` (шаблонные серые меши и материалы); собака — в `Enemies`; купленный пак — `ThirdParty/PA_UrbanCity` со
-  своей структурой — тест `TypicalShooter.ContentLayout.SharedPaths`, генераторы `ApplyInputContent` / `ImportHudAssets` /
+  своей структурой — тестом не проверяется; генераторы `ApplyInputContent` / `ImportHudAssets` /
   `ApplyPowerSourcesContent` на новых путях.
 
 **Вне рамок:** переименование ассетов (только места), перезапись истории git ради места в LFS.
@@ -32,10 +32,10 @@
 (серые меши и материалы).
 
 ## План итераций
-- [x] 1. `ContentLayout` (тип по префиксу, пути, серые места) — тесты `TypicalShooter.ContentLayout.Types` / `.Paths`.
+- [x] 1. `ContentLayout` (тип по префиксу, пути, серые места) — тесты `TypicalShooter.ContentLayout.Types` / `.Paths` (удалены 2026-12-21).
 - [x] 2. Перенос `Levels` и `Enemies` (2276 ассетов), генераторы и тесты на новых путях, `Docs/ContentLayout.md`,
   шаг в `feature-workflow`.
-- [x] 3. Остальные домены (R6, 235 ассетов) — тест `TypicalShooter.ContentLayout.SharedPaths`.
+- [x] 3. Остальные домены (R6, 235 ассетов) — тест `TypicalShooter.ContentLayout.SharedPaths` (удалён 2026-12-21).
 
 ## Как устроено
 Правило раскладки целиком — в [Docs/ContentLayout.md](../ContentLayout.md), здесь только история переноса. Код
@@ -58,4 +58,4 @@
 - `ResavePackages -FixupRedirects` трогает и контент движка — не использовать.
 
 ---
-_Сверено с кодом: 2026-12-21_
+_Сверено с кодом: 2026-12-21; имена тестов — 2026-12-31_
