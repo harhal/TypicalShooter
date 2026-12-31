@@ -20,6 +20,7 @@ namespace ItemTags
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Kind_Ichor);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Kind_Battery);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Kind_Soul);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Item_Kind_Fuse);
 
 	TYPICALSHOOTER_API bool Has(const FInventoryItemManifest& Manifest, const FGameplayTag& Tag);
 	/** False for no item. */

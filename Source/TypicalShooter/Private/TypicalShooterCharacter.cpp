@@ -26,6 +26,7 @@
 #include "Movement/MovementAttributesComponent.h"
 #include "Movement/SprintGameplayAbility.h"
 #include "Movement/TSCharacterMovementComponent.h"
+#include "UI/CombatHud/GridMapStatusComponent.h"
 #include "UI/CombatHud/SlotHeatStatusComponent.h"
 #include "TS_GAS.h"
 #include "Shooting/AttackAttributeSet.h"
@@ -36,6 +37,8 @@
 #include "Stats/CharacterStatsAttributeSet.h"
 #include "Stats/CharacterStatsStatusComponent.h"
 #include "Shooting/HealthComponent.h"
+#include "NeoPlasma/PlasmedLookComponent.h"
+#include "NeoPlasma/PlasmedOutageComponent.h"
 #include "GameLoop/PlayerLifeComponent.h"
 #include "GameLoop/GameLoopRules.h"
 #include "Shooting/ShotAim.h"
@@ -112,6 +115,9 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	WeaponSmoke = CreateDefaultSubobject<UWeaponSmokeComponent>(TEXT("Weapon Smoke"));
 	SlotAbilities = CreateDefaultSubobject<USlotAbilityComponent>(TEXT("Slot Abilities"));
 	SlotHeatStatus = CreateDefaultSubobject<USlotHeatStatusComponent>(TEXT("Slot Heat Status"));
+	GridMapStatus = CreateDefaultSubobject<UGridMapStatusComponent>(TEXT("Grid Map Status"));
+	PlasmedOutage = CreateDefaultSubobject<UPlasmedOutageComponent>(TEXT("Plasmed Outage"));
+	PlasmedLook = CreateDefaultSubobject<UPlasmedLookComponent>(TEXT("Plasmed Look"));
 	StatsStatus = CreateDefaultSubobject<UCharacterStatsStatusComponent>(TEXT("Stats Status"));
 }
 

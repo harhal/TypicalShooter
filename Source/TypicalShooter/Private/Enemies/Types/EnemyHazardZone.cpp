@@ -89,14 +89,19 @@ void AEnemyHazardZone::Burn() const
 		{
 			continue;
 		}
-		if (IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(Actor))
-		{
-			Burnt.Add(Actor);
-			FShotDamage Hit;
-			Hit.Amounts.Add(ShootingTags::Damage_Type_Physical, Damage);
-			Hit.Instigator = DamageInstigator.Get();
-			Receiver->ReceiveShotDamage(Hit, FHitResult(Actor, nullptr, Actor->GetActorLocation(), FVector::UpVector));
-		}
+		Burnt.Add(Actor);
+		BurnActor(*Actor);
+	}
+}
+
+void AEnemyHazardZone::BurnActor(AActor& Actor) const
+{
+	if (IShotDamageReceiver* Receiver = IShotDamageReceiver::FindOnActor(&Actor))
+	{
+		FShotDamage Hit;
+		Hit.Amounts.Add(ShootingTags::Damage_Type_Physical, Damage);
+		Hit.Instigator = GetDamageInstigator();
+		Receiver->ReceiveShotDamage(Hit, FHitResult(&Actor, nullptr, Actor.GetActorLocation(), FVector::UpVector));
 	}
 }
 

@@ -4,7 +4,7 @@
 
 ## Что это
 Поведение каждого типа противника лежит в его собственном дереве StateTree и правится руками в редакторе: что делать, в каком
-порядке, при каких условиях, что прерывает. Сами действия (ритуал, метка, канал, бросок) — абилки GAS; состояния, паузы и
+порядке, при каких условиях, что прерывает. Сами действия (ритуал, метка, бросок) — абилки GAS; состояния, паузы и
 запреты — теги, эффекты и перезарядки. Требование — R13 в [Enemies.md](Enemies.md).
 
 ## Требования
@@ -90,7 +90,6 @@ Root                    Track Target
 | Стрелки | огонь параллельно движению | нынешняя `UAttackGameplayAbility` |
 | Призывательница | Ritual ↔ Position | ритуал: круг, телеграф, миньоны |
 | Кастер | Cast ↔ Position | метка: зона, телеграф |
-| Хакер | Channel ↔ Position | канал: срыв от урона; удар и взлом в конце |
 | Баффер | связь параллельно движению | связь: выбор союзника, эффект |
 | Киберсобака | Lunge ↔ Position | замах, бросок, укус, пауза |
 | Имп-дрон | Stealth → Fly ↔ Dash | взлёт; рывок с запалом |
@@ -104,7 +103,7 @@ Root                    Track Target
 - [x] 5. Абилка ритуала (R4, R5, R7, R10) — `.Types.Summoner.*` через абилку
 - [x] 6. (вместе с 5) `ST_Enemy_Summoner`, старый код ритуала удалён (R3, R9) — `.Behavior.SummonerStates`
 - [x] 7. (вместе с 8: одинаковая правка) Кастер и его цикл в лаборатории (R3–R5, R7, R9, R12) — `.Types.Caster.*`, `BalanceLab.*`
-- [x] 8. Хакер, то же (R3–R5, R7, R9, R12) — `.Types.Hacker.*`, `BalanceLab.*`
+- [x] (хакер удалён 2026-12-31) 8. Хакер, то же (R3–R5, R7, R9, R12) — `BalanceLab.*`
 - [x] 9. Баффер: дерево и абилка связи, неуязвимость, жёлтый луч (R3, R4, R7–R10, R13–R15) — `.Types.Buffer.*`
 - [x] 10. Киберсобака и лаборатория (R3–R5, R7–R9, R12) — `.Types.Melee.*`, `BalanceLab.*`
 - [x] 11. (вместе с 12: режимы и рывок связаны) Имп-дрон: скрытность и полёт (R3, R9) — `.Types.Kamikaze.*`
@@ -128,7 +127,7 @@ Root                    Track Target
 Все работают под `-NullRHI`.
 - `TypicalShooter.Enemies.Behavior.EveryEnemyHasTree` — у каждого блюпринта противника готовое дерево, и оно использует ровно
   те абилки, что выданы противнику.
-- `TypicalShooter.Enemies.Behavior.<Тип>States` (`SummonerStates`, `CasterStates`, `HackerStates`, `BufferStates`,
+- `TypicalShooter.Enemies.Behavior.<Тип>States` (`SummonerStates`, `CasterStates`, `BufferStates`,
   `CyberDogStates`, `ImpDroneStates`) — настоящий блюпринт типа со своим деревом проходит свои состояния; общее — в
   `Tests/EnemyTypeTreeFixture.h`.
 - `TypicalShooter.Enemies.Behavior.UseAbility`, `.StaggeredState`, `.KeepUsingAbility` — узлы;

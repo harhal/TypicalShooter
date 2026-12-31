@@ -165,7 +165,7 @@
 - [x] 6′. Лампы питания в самих элементах вместо слота `Lamps`, лазер засчитанного триггера (R38b–R38e) — тест:
   `TypicalShooter.TileStates.TriggerBeam`
 - [x] 6a. Выход: состояния, ожидание игроков, лампы (R16–R19) — тест: `TypicalShooter.TileStates.Exit`
-- [x] 6b. Бонусный лифт как цепочка питания (R20–R22) — тест: `TypicalShooter.TileStates.BonusElevator`
+- [x] 6b. Бонусный лифт как цепочка питания (R20–R22) — тест: `TypicalShooter.TileStates.ShaftRoom`, `BossArena.BonusElevator`
 - [x] 6c. Предложение магазина и точка награды (R23, R24) — тест: `TypicalShooter.TileStates.ShopAndReward`
 - [x] 7. Выбор тайлов по состояниям и проверка стиля (R13) — тест: `TypicalShooter.TileStates.Pick`
 - [x] 8. Редкость по доступности вместо `FLevelRarityStepParams` (R14, R15) — тест: `TypicalShooter.TileStates.Rarity`
@@ -291,4 +291,4 @@
 - [ ] Починка сломанных объектов (за ресурс).
 
 ---
-_Сверено с кодом: 2026-12-27_
+_Сверено с кодом: 2026-12-27; имена тестов — 2026-12-31_

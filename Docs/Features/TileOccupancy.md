@@ -61,7 +61,7 @@
   места укрытиям не оставалось) — тест: `TypicalShooter.TileOccupancy.SpawnCountByStyle`
 - [x] 4. Аудит по сидам, документация — тест: `TypicalShooter.TileOccupancy.NoOverlap`
 - [x] 5. Серые укрытия: полуукрытия полноростовые (приседа пока нет), колонны в 1.5 раза уже и шестигранные — тест:
-  существующие `LevelRooms.CoverBuilt` / `LevelTiles.*` + скриншот `LevelStructuresFlow`
+  существующие `LevelRooms.Cover.Built` / `LevelTiles.*` + скриншот `LevelStructuresFlow`
 - [x] 6. Угловое укрытие (R7): «уголок» из двух стенок под 120° по двум соседним граням клетки — тесты:
   `TypicalShooter.TileOccupancy.CornerCover.Placement` / `.Actor`, `Enemies.Cover.Spots.Corner`, `LevelRooms.Cover.Built`
 - [x] 7. Укрытия внутри клетки (R8): плита и угол — стенки из центра до углов клетки, проходимость по частям клеток для
@@ -151,4 +151,4 @@
 - [ ] ~50 наград на 18 уровнях (ядра везде) без свободной клетки в комнате — остаются без точки.
 
 ---
-_Сверено с кодом: 2026-12-24_
+_Сверено с кодом: 2026-12-24; имена тестов — 2026-12-31_

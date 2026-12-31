@@ -23,6 +23,7 @@
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/GasDamageReceiverComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "NeoPlasma/PlasmedLookComponent.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
@@ -55,6 +56,7 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	Stagger = CreateDefaultSubobject<UEnemyStaggerComponent>(TEXT("Stagger"));
 	BodyHits = CreateDefaultSubobject<UEnemyBodyHitsComponent>(TEXT("Body"));
 	Look = CreateDefaultSubobject<UEnemyLookComponent>(TEXT("Look"));
+	PlasmedLook = CreateDefaultSubobject<UPlasmedLookComponent>(TEXT("Plasmed Look"));
 
 	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
 	Muzzle->SetupAttachment(GetCapsuleComponent());

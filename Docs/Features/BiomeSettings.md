@@ -117,7 +117,7 @@
   `OnTileContextApplied` / `HandleTileContext` — тест: `TypicalShooter.LevelTiles.TileContext`.
 - [x] T5. Роль `Exit` в лифтовых наборах: сборщик ставит выход из набора стиля лифта; у трущоб
   свой набор лифта с `DA_Tile_Exit`; `LevelTileValidation::CheckBiome` предупреждает о лифте без `Exit` и о `Exit` в других
-  стилях — тесты: `TypicalShooter.LevelTiles.ExitTileBuilt`, `BiomeExitTiles`, `Run.SlumsFirstLevel`.
+  стилях — тесты: `TypicalShooter.LevelTiles.ExitTileBuilt`, `BiomeExitTiles`, `Run.SlumsFirstLevel` (удалён 2026-12-20).
 
 В `ULevelTileSet` группы ролей и записи с весом — основной путь подбора; редактор показывает нормализованную
 вероятность каждой записи внутри её роли. Плоский список временно остаётся как резерв для ещё не мигрированного
@@ -250,7 +250,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
 
 ## План итераций
 - [x] 1. Удалить `FLevelParams::RewardTable`. `ContainerClass`, `LootLevel` → `ULevelGenSettings` — тесты:
-  `TypicalShooter.Run.Build.RewardContainerFromSettings`, `TypicalShooter.Run.Build.LootLevelFromRun`
+  `TypicalShooter.LevelRooms.RewardPoint`, `TypicalShooter.Run.Build.LootLevelFromRun`
 - [x] S. **Структура данных целиком** (2026-12-15, вместо пунктов 2, 6, 11, 12 и данных 4, 5, 7–10, 14): `ULevelTheme`
   (`DA_Theme_*`, redirect с `ULevelTileStyle`), `ULevelRoomStyle` + подклассы арены / магазина / лифта / коридора,
   `FLevelBiomeRooms`, иконка биома, классы механизма / пазла, ниши коридоров и доля укрытия в `ULevelGenSettings`;
@@ -280,9 +280,9 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `SM_SkySphere` вокруг уровня, без коллизии и теней, с экземпляром `SkyMaterial`; цвета зенита / горизонта — в
   параметры `ZenithColor` / `HorizonColor`; без материала сфера скрыта, остаётся небо карты)
 - [x] 11. Подклассы стилей: арена (укрытие, триггеры), магазин (витрина, цены), лифт (босс), коридоры (лифт-платформа).
-  Механизм и актор пазла → `ULevelGenSettings` — тест: `TypicalShooter.LevelRooms.StyleClasses`
+  Механизм и актор пазла → `ULevelGenSettings` — отдельного теста нет
 - [x] 12. Новый `Rooms` биома (R5), удалить запасные префабы, `ArenaWavePool`, тайлсет биома; валидация ролей (R8) — тесты:
-  `TypicalShooter.LevelTiles.StyleRoles`, `TypicalShooter.LevelRooms.BiomeStyles`. `LevelTileValidation::CheckStyle`:
+  `TypicalShooter.LevelTiles.StyleRoles`; отдельного теста стилей биома нет. `LevelTileValidation::CheckStyle`:
   ошибка без набора и без годного тайла пола / стены / двери / скоса / лифта (у арен ещё укрытия), в `IsDataValid` стиля
   и `-run=ValidateLevelTiles`; в уровне такой кусок не ставится, `FLevelPieceSpawner` пишет предупреждение раз на роль.
   Роль `Exit` получила свои рамки (клетка от пола до слоя, тест `TypicalShooter.LevelTiles.ExitEnvelope`). Из Content
@@ -324,7 +324,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   тесты: `TypicalShooter.LevelTiles.DoorTiles`, `ShaftTiles`, `ActorRolePrefabs`, `StyleRoles`, `NoStandIns`
 - [x] 19. Роли `PuzzleTarget` / `PuzzleDestructible` / `PuzzleButton`, `PuzzleLamps`, `Mechanism`, `ShopOffer`, `Container`
   (вместо полей стилей и `ULevelGenSettings`) — тесты: `TypicalShooter.LevelTiles.PropTiles`, `StyleRoles`, `NoStandIns`,
-  `ActorRolePrefabs`, `TypicalShooter.Run.Build.RewardContainerFromTiles`, `TypicalShooter.ArenaPuzzles.Flow`
+  `ActorRolePrefabs`, `TypicalShooter.LevelRooms.RewardPoint`, `TypicalShooter.ArenaPuzzles.Flow`
 - [x] 20. Прямота коридоров в стиле (R14) — тест: `TypicalShooter.LevelRooms.CorridorStraightness`
 - [x] 21. Без ключей и контейнеров в коридорах (R15) — тесты: `TypicalShooter.LevelRooms.LockedDoors`, `LevelTiles.StyleRoles`
 - [x] 22. Лифты-платформы удалены, переход — тайл `Elevator` (R16) — тесты: `TypicalShooter.LevelRooms.Build.Pieces`, `LevelTiles.StyleRoles`
@@ -433,4 +433,4 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   `FLevelThemeColors`, `ULevelTheme`, `FLevelSkySettings`) получают одно имя.
 
 ---
-_Сверено с кодом: 2026-12-30 (награды), 2026-12-27_
+_Сверено с кодом: 2026-12-30 (награды), 2026-12-27; имена тестов — 2026-12-31_

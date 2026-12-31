@@ -19,8 +19,6 @@ enum class EEnemyTelegraphKind : uint8
 	None,
 	/** A crouch before a lunge / dash. */
 	WindUp,
-	/** A channel towards the target (hacker). */
-	Channel,
 	/** A mark on the floor (caster). */
 	Mark,
 	/** A link to an ally (buffer). */

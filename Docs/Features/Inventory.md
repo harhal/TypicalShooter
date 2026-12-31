@@ -13,6 +13,7 @@
 - [`UInventoryComponent`](../../Source/TypicalShooter/Public/InventoryComponent.h) — компонент на акторе-владельце
   (у персонажа игрока и у контейнеров). Сетка — гекс радиуса `GridRadius`; у персонажа со слотами
   (`SetSlots`) клетки задаёт раскладка `DA_InventorySlots` и открытые области ([ItemUpgrades](ItemUpgrades.md) R1, R27);
+  часть клеток может временно не работать (`SetDisabledCells`, [IchorAndBomb](IchorAndBomb.md) R21): предметы в них лежат и перекладываются;
   `IsLocationInBounds`, `FindFreeLocation` (по спирали от центра).
 - Мутации — **только с авторитетом** (на сервере); на клиенте молча возвращают `nullptr`/`false`:
   - `AddItem` (из манифеста или готового `UInventoryItem`), `RemoveItem` (по предмету или клетке), `MoveItem`;

@@ -97,6 +97,7 @@ void UInventoryComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	DOREPLIFETIME(ThisClass, GridRadius);
 	DOREPLIFETIME(ThisClass, SlotLayout);
 	DOREPLIFETIME(ThisClass, OpenAreas);
+	DOREPLIFETIME(ThisClass, DisabledCells);
 }
 
 TArray<TPair<UInventoryItem*, FHhAxialCoord>> UInventoryComponent::GetPlacedItems() const
@@ -230,6 +231,12 @@ bool UInventoryComponent::OpenArea(const int32 Area)
 	OpenAreas.Add(Area);
 	GridRadiusChangedDelegate.Broadcast();
 	return true;
+}
+
+void UInventoryComponent::SetDisabledCells(const TArray<FHhAxialCoord>& Cells)
+{
+	DisabledCells = Cells;
+	GridRadiusChangedDelegate.Broadcast();
 }
 
 FGameplayTagContainer UInventoryComponent::GetClosedRoles() const

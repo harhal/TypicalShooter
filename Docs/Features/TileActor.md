@@ -76,7 +76,7 @@
 - [x] 6. Товар магазина — объект слота: `ELevelSlotKind::ShopOffer`, предложения 5 наборов в `SlotObjects`, роли `ShopOffer`
   больше нет (часть R13) — тест: `Shop.OfferSlotObjects`
 - [x] 7. Всё на `TileClass`: выбор, спавн, валидация, окно набора, `Next Variant`, коммандлет, `Lvl_TileWorkshop`; удалить
-  `ULevelTile`, старое окно и ассеты `DA_Tile_*` (R3, R4, R6, R10, R11) — тесты: `LevelTiles.Pick`,
+  `ULevelTile`, старое окно и ассеты `DA_Tile_*` (R3, R4, R6, R10, R11) — тесты: `LevelTiles.Pick*`,
   `LevelTiles.SetRoleMismatch`, `LevelTileEditor.SetEditor`, `LevelTiles.WorkshopFlow`; `-run=ValidateLevelTiles` без ошибок
 - [x] 8. Линии превью — общая функция; вьюпорт блюпринта вместо коробки (R7, R9) — тесты: `LevelTileEditor.BlueprintPreview`,
   `BlueprintRefresh`; сделано одним коммитом с 9: превью живёт, пока живы вкладки окна
@@ -132,4 +132,4 @@
 - [ ] Общий экран магазина (сейчас E открывает каждый товар отдельно).
 
 ---
-_Сверено с кодом: 2026-12-24_
+_Сверено с кодом: 2026-12-24; имена тестов — 2026-12-31_

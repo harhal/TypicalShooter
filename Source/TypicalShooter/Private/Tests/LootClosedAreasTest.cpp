@@ -7,6 +7,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "InventoryComponent.h"
+#include "ItemBuild/CellOutage.h"
 #include "ItemBuild/InventorySlotLayout.h"
 #include "Items/ItemDefinition.h"
 #include "Loot/LootAreas.h"
@@ -166,7 +167,8 @@ bool FLootClosedAreasContentTest::RunTest(const FString& Parameters)
 	for (const FLootItemEntry& Entry : Fallback->Items)
 	{
 		const FItemBuild_ItemFragment* Build = Entry.Item ? Entry.Item->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
-		TestTrue(GetNameSafe(Entry.Item) + TEXT(" is of use with every slot closed"), Build && !SlotRoles.HasAllExact(Build->Roles));
+		const bool bFuse = Entry.Item && Entry.Item->Manifest.GetFragmentOfType<FFuse_ItemFragment>(); // works in any open cell
+		TestTrue(GetNameSafe(Entry.Item) + TEXT(" is of use with every slot closed"), bFuse || (Build && !SlotRoles.HasAllExact(Build->Roles)));
 	}
 	return true;
 }
