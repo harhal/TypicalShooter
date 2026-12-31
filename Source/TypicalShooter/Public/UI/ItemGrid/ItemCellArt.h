@@ -1,4 +1,4 @@
-// The pictures of item cells, loaded once and kept while somebody draws them: the frame, the hexagon, the icons of roles and kinds of items.
+// The pictures of item cells, loaded once and kept while somebody draws them: the frame, the hexagon, the arrow of a port, the icons of roles and kinds of items.
 
 #pragma once
 
@@ -19,6 +19,7 @@ public:
 
 	FSlateBrush Frame;
 	FSlateBrush Plate;
+	FSlateBrush Arrow;
 
 	struct FTagArt
 	{

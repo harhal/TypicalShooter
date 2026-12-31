@@ -187,7 +187,7 @@ IInventoryItem_Model                  UInventoryItem_Presenter ──▶ SInvent
 - `UItemsContainer_Presenter::CreatePresenter(Model)` → `UInventoryGridWidget::AssignPresenter`, либо
   `UInventoryGridWidget::bShowOwningPawnInventory` (сетка следует за инвентарём пешки).
 - `SInventoryGrid` рисует фоновые клетки (у открытых слабая заливка, у заблокированных только бледный контур и замок) и
-  круглую подсветку (приоритет: цель drop → выбранный → курсор → наведение мыши), сам обрабатывает мышь: hover, click, drag & drop (`FInventoryItemDragDropOp`).
+  круглую подсветку (приоритет: цель drop → выбранный → курсор → наведение мыши → сюда подойдёт предмет в руках), сам обрабатывает мышь: hover, click, drag & drop (`FInventoryItemDragDropOp`).
 - `SInventoryAreaButtons` — отладочные кнопки «Open» на закрытых областях поверх сетки, не в Shipping
   ([ItemUpgrades](ItemUpgrades.md) R28a).
 - Размеры внутри клетки (иконка, подписи, рамка, дорожки) — доли гекса, `FInventoryCellMetrics`; имени предмета в клетке

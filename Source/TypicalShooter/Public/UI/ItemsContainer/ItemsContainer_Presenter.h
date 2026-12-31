@@ -50,11 +50,14 @@ public:
 	bool HandleItemDropped(UItemsContainer_Presenter* SourcePresenter, const FGuid& SourceSlot, const FHhAxialCoord& Location);
 	/** The cursor moved onto the item in SlotGuid (invalid guid = onto no item). */
 	void HandleItemHovered(const FGuid& SlotGuid);
+	/** The mouse drags the item in SlotGuid (invalid guid = the drag is over). */
+	void HandleItemDragged(const FGuid& SlotGuid);
 	void HandleCellClicked(const FHhAxialCoord& Location);
 	/** The second click of a double click (the first one was reported by HandleCellClicked). */
 	void HandleCellDoubleClicked(const FHhAxialCoord& Location);
 
 	FContainerItemEvent OnItemHovered;
+	FContainerItemEvent OnItemDragged;
 	FContainerCellEvent OnCellClicked;
 	FContainerCellEvent OnCellDoubleClicked;
 	/** An item view was removed because the item left the container. */

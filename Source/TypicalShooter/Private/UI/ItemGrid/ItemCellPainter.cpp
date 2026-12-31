@@ -51,6 +51,23 @@ int32 FItemCellPainter::PaintPorts(const FVector2D& Center, const TConstArrayVie
 	return Layer + 1;
 }
 
+int32 FItemCellPainter::PaintArrow(const FVector2D& Center, const EHexFace Face, const FGameplayTag& Takes, const float Extension, const int32 Layer) const
+{
+	const UItemCellSettings& Settings = UItemCellSettings::Get();
+	const FItemCellArt::FTagArt* Look = Art.Find(Takes);
+	const float Seen = FMath::Lerp(Settings.ArrowFolded, 1.f, Extension);
+	// The far end comes out first: only that part of the picture is drawn.
+	FSlateBrush Part = Art.Arrow;
+	Part.SetUVRegion(FBox2f(FVector2f(1.f - Seen, 0.f), FVector2f(1.f, 1.f)));
+	const FVector2D Size = HexSize * FVector2D(Settings.ArrowSize.X * Seen, Settings.ArrowSize.Y);
+	const FVector2D Middle = Center + ItemCellGeometry::GetDirection(Face) * (HexSize * Settings.ArrowDistance + Size.X * 0.5);
+	const float Angle = FMath::DegreesToRadians(HexFaces::StepDegrees * static_cast<int32>(Face));
+	FSlateDrawElement::MakeRotatedBox(Elements, Layer, Geometry.ToPaintGeometry(Size, FSlateLayoutTransform(Middle - Size * 0.5)), &Part,
+		ESlateDrawEffect::None, Angle, TOptional<FVector2f>(), FSlateDrawElement::RelativeToElement,
+		(Look ? Look->Color : FLinearColor::White).CopyWithNewOpacity(Opacity));
+	return Layer + 1;
+}
+
 int32 FItemCellPainter::PaintIcon(const FVector2D& Center, const FSlateBrush& Icon, const float Size, const FLinearColor& Color, const int32 Layer) const
 {
 	const FVector2D Box(Size, Size);

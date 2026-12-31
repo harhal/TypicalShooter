@@ -37,6 +37,25 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Ports", meta = (ClampMin = 0))
 	float PortIconDistance = 0.f;
 
+	/** Slid out, pointing to the left: its base is at the left end, the end in the upgrade's cell at the right one. White. */
+	UPROPERTY(Config, EditAnywhere, Category = "Arrows")
+	TSoftObjectPtr<UTexture2D> Arrow;
+
+	/** Size of the picture; from the centre of the base to its near end. */
+	UPROPERTY(Config, EditAnywhere, Category = "Arrows")
+	FVector2D ArrowSize = FVector2D::ZeroVector;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Arrows", meta = (ClampMin = 0))
+	float ArrowDistance = 0.f;
+
+	/** Share of the length seen while it is folded. */
+	UPROPERTY(Config, EditAnywhere, Category = "Arrows", meta = (ClampMin = 0, ClampMax = 1))
+	float ArrowFolded = 0.f;
+
+	/** How long it slides. */
+	UPROPERTY(Config, EditAnywhere, Category = "Arrows", meta = (ClampMin = 0, Units = "s"))
+	float ArrowTime = 0.f;
+
 	/** The outline of an empty place for an upgrade and of a slot: centre to corner. */
 	UPROPERTY(Config, EditAnywhere, Category = "Places", meta = (ClampMin = 0))
 	float PlaceOutline = 0.f;

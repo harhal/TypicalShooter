@@ -34,6 +34,8 @@ struct FItemCellPainter
 	/** The frame with the hexagon in the colour of the rarity; unset = no rarity. */
 	int32 PaintFrame(const FVector2D& Center, const TOptional<FLinearColor>& Rarity, int32 Layer) const;
 	int32 PaintPorts(const FVector2D& Center, TConstArrayView<FItemPortDisplay> Ports, int32 Layer) const;
+	/** Extension: 0 = folded, 1 = out in the neighbour's cell; it points to the item at Center. */
+	int32 PaintArrow(const FVector2D& Center, EHexFace Face, const FGameplayTag& Takes, float Extension, int32 Layer) const;
 	/** Upright, Size x Size. */
 	int32 PaintIcon(const FVector2D& Center, const FSlateBrush& Icon, float Size, const FLinearColor& Color, int32 Layer) const;
 	/** Icons of what an empty cell takes, in a row. */

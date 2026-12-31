@@ -134,6 +134,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Cells", meta = (ClampMin = 0, ClampMax = 1))
 	float CursorOpacity = 0.f;
 
+	/** Cells where a carried item works. */
+	UPROPERTY(Config, EditAnywhere, Category = "Cells", meta = (ClampMin = 0, ClampMax = 1))
+	float FitsOpacity = 0.f;
+
 	/** A trace runs between these shares of the way from one cell centre to the other. */
 	UPROPERTY(Config, EditAnywhere, Category = "Power Traces", meta = (ClampMin = 0, ClampMax = 1))
 	float TraceStart = 0.f;

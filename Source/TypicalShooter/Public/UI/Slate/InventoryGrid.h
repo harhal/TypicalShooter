@@ -15,7 +15,9 @@
 
 class SHhGridPanel;
 class SInventoryGridItem;
+class SItemArrowsLayer;
 class SItemPlacesLayer;
+class UInventoryItem;
 class UItemsContainer_Presenter;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnContainerCaptionChanged, const FItemsContainerCaption&);
@@ -28,6 +30,8 @@ enum class EInventoryCellHighlight : uint8
 	DropTarget,
 	/** Gamepad / keyboard cursor. */
 	Cursor,
+	/** The item being carried works there (ItemUpgrades R38). */
+	Fits,
 };
 
 /**
@@ -84,6 +88,10 @@ public:
 	}
 
 	const FPowerGridDisplay& GetPowerGrid() const { return PowerGrid; }
+	const FItemGridDisplay& GetItemGrid() const { return ItemGrid; }
+	/** The item picked up or dragged, of any grid; null = none. */
+	void SetCarriedItem(const UInventoryItem* Item);
+	const SItemArrowsLayer& GetArrowsLayer() const { return *ArrowsLayer; }
 	const SItemPlacesLayer& GetPlacesLayer() const { return *PlacesLayer; }
 	/** The caption is drawn by whoever holds the grid (UInventoryGridWidget, over it): the grid's own geometry stays
 	 *  the cells' for hit testing. */
@@ -160,11 +168,13 @@ private:
 	TOptional<FHhAxialCoord> GetSlotLocation(const FGuid& SlotGuid) const;
 	/** Pushes the ports of the items and the power grid cells' faces (LootGeneration R11) into the item views at their locations. */
 	void ApplyCells();
-	/** The layer of the places draws in the cells of the present size. */
-	void UpdatePlaces();
+	/** The layers draw in the cells of the present size. */
+	void UpdateLayers();
+	void UpdateFits();
 
 	TSharedPtr<SHhGridPanel> CellsPanel;
 	TSharedPtr<SItemPlacesLayer> PlacesLayer;
+	TSharedPtr<SItemArrowsLayer> ArrowsLayer;
 	TSharedPtr<SHhGridPanel> ItemsPanel;
 
 	/** Slots are owned by the panel; items are tracked by their widget. */
@@ -203,5 +213,8 @@ private:
 	/** Drawn over the items in OnPaint (power grid R16). */
 	FPowerGridDisplay PowerGrid;
 	FItemGridDisplay ItemGrid;
+	TWeakObjectPtr<const UInventoryItem> CarriedItem;
+	/** Cells where it works. */
+	TArray<FHhAxialCoord> Fits;
 	FItemsContainerCaption Caption;
 };

@@ -80,7 +80,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Icons` | `T_Icon_*` (Nearest, без мипов; ставятся в предметы руками) |
 | `UI` | `Widgets` | `BP_HUD`, `BP_InteractionHint`, `BP_InteractionItem`, `BP_KeyHint` |
 | | `Fonts` | `F_VT323`, `FF_VT323_Regular` |
-| | `Textures` | `T_UI_Frame`, `T_UI_CellSeal`, `T_UI_KeyCard`, рамка и гексагон предмета `T_UI_ItemFrame` / `T_UI_ItemPlate`, белые значки 7×7 ролей `T_Role_*` и видов предметов `T_Kind_*` |
+| | `Textures` | `T_UI_Frame`, `T_UI_CellSeal`, `T_UI_KeyCard`, рамка и гексагон предмета `T_UI_ItemFrame` / `T_UI_ItemPlate`, стрелка выхода `T_UI_PortArrow` (сглаженная: её поворачивают), белые значки 7×7 ролей `T_Role_*` и видов предметов `T_Kind_*` |
 | | `Materials` | `M_PP_InteractionOutline` |
 | `Characters` | `Blueprints` | `BP_FirstPersonCharacter` |
 | | `Abilities` | абилки игрока, которые не атакуют: `GA_Dodge`, `GA_StompJump`, `GA_Rebirth`, `GA_SoulRebirth` |

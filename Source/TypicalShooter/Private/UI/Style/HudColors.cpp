@@ -23,6 +23,7 @@ FHudGridColors HudColors::ForGrid()
 	Colors.Selected = HudStyle::Color(EHudColor::Interactive).CopyWithNewOpacity(Settings.SelectedOpacity);
 	Colors.DropTarget = HudStyle::Color(EHudColor::Interactive).CopyWithNewOpacity(Settings.DropTargetOpacity);
 	Colors.Cursor = HudStyle::Color(EHudColor::Player).CopyWithNewOpacity(Settings.CursorOpacity);
+	Colors.Fits = HudStyle::Color(EHudColor::Interactive).CopyWithNewOpacity(Settings.FitsOpacity);
 	return Colors;
 }
 

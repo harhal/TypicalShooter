@@ -10,6 +10,7 @@
 #include "UI/InventoryGridFit.h"
 #include "UI/InventoryItem/InventoryItem_Presenter.h"
 #include "UI/InventoryUISettings.h"
+#include "UI/ItemGrid/ItemArrowsLayer.h"
 #include "UI/ItemGrid/ItemPlacesLayer.h"
 #include "UI/ItemsContainer/ItemsContainer_Presenter.h"
 #include "UI/Slate/InventoryGridItem.h"
@@ -53,6 +54,11 @@ void SInventoryGrid::Construct(const FArguments& InArgs)
 			SAssignNew(ItemsPanel, SHhGridPanel)
 			.HexSize(HexSize)
 		]
+
+		+ SOverlay::Slot()
+		[
+			SAssignNew(ArrowsLayer, SItemArrowsLayer)
+		]
 	];
 
 	SetGridRadius(InArgs._GridRadius, InArgs._GridRadius);
@@ -75,7 +81,7 @@ void SInventoryGrid::SetHexSize(const float InHexSize)
 	HighlightBrush = FSlateRoundedBoxBrush(FLinearColor::White, UInventoryUISettings::Get().HighlightRadius * HexSize);
 	CellsPanel->SetHexSize(HexSize);
 	ItemsPanel->SetHexSize(HexSize);
-	UpdatePlaces();
+	UpdateLayers();
 	for (const TPair<FGuid, TSharedRef<SInventoryGridItem>>& Pair : ItemWidgets)
 	{
 		Pair.Value->SetHexSize(HexSize);
@@ -321,44 +327,6 @@ void SInventoryGrid::SetSelectedSlot(const FGuid& SlotGuid)
 void SInventoryGrid::SetCursorCell(const TOptional<FHhAxialCoord>& Location)
 {
 	CursorCell = Location.IsSet() && IsInGrid(Location.GetValue()) ? Location : TOptional<FHhAxialCoord>();
-}
-
-EInventoryCellHighlight SInventoryGrid::GetCellHighlight(const FHhAxialCoord& Location) const
-{
-	if (DropTargetCell == TOptional<FHhAxialCoord>(Location))
-	{
-		return EInventoryCellHighlight::DropTarget;
-	}
-	if (SelectedSlot.IsValid() && GetSlotLocation(SelectedSlot) == TOptional<FHhAxialCoord>(Location))
-	{
-		return EInventoryCellHighlight::Selected;
-	}
-	if (CursorCell == TOptional<FHhAxialCoord>(Location))
-	{
-		return EInventoryCellHighlight::Cursor;
-	}
-	if (HoveredCell == TOptional<FHhAxialCoord>(Location))
-	{
-		return EInventoryCellHighlight::Hovered;
-	}
-	return EInventoryCellHighlight::None;
-}
-
-FLinearColor SInventoryGrid::GetCellFill(const FHhAxialCoord& Location) const
-{
-	switch (GetCellHighlight(Location))
-	{
-	case EInventoryCellHighlight::DropTarget:
-		return DropTargetCellColor;
-	case EInventoryCellHighlight::Selected:
-		return SelectedCellColor;
-	case EInventoryCellHighlight::Cursor:
-		return CursorCellColor;
-	case EInventoryCellHighlight::Hovered:
-		return HoveredCellColor;
-	default:
-		return IsInGrid(Location) ? HudColors::ForGrid().Open : FLinearColor::Transparent;
-	}
 }
 
 FReply SInventoryGrid::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)

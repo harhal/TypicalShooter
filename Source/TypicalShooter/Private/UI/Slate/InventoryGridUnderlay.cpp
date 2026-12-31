@@ -1,7 +1,10 @@
-// SInventoryGrid: what the displays of the builds (ItemUpgrades R38) and of the power grid (LootGeneration R11) say about each item.
+// SInventoryGrid: what is shown about each cell - highlights, the displays of the builds (ItemUpgrades R38) and of the power grid
+// (LootGeneration R11).
 
 #include "UI/Slate/InventoryGrid.h"
 
+#include "InventoryItem.h"
+#include "UI/ItemGrid/ItemArrowsLayer.h"
 #include "UI/ItemGrid/ItemPlacesLayer.h"
 #include "UI/Slate/InventoryGridItem.h"
 
@@ -11,13 +14,27 @@ void SInventoryGrid::SetItemGrid(const FItemGridDisplay& Display)
 	{
 		ItemGrid = Display;
 		ApplyCells();
-		UpdatePlaces();
+		UpdateLayers();
+		UpdateFits();
 	}
 }
 
-void SInventoryGrid::UpdatePlaces()
+void SInventoryGrid::UpdateLayers()
 {
 	PlacesLayer->SetDisplay(ItemGrid, HexSize);
+	ArrowsLayer->SetDisplay(ItemGrid, HexSize);
+}
+
+void SInventoryGrid::SetCarriedItem(const UInventoryItem* Item)
+{
+	CarriedItem = Item;
+	UpdateFits();
+}
+
+void SInventoryGrid::UpdateFits()
+{
+	const UInventoryItem* Item = CarriedItem.Get();
+	Fits = Item ? ItemGridDisplay::FindFits(ItemGrid, *Item) : TArray<FHhAxialCoord>();
 }
 
 void SInventoryGrid::ApplyCells()
@@ -29,5 +46,45 @@ void SInventoryGrid::ApplyCells()
 		Pair.Value->SetUnderlay(Cell ? TOptional<FItemUnderlay>(FItemUnderlay{Cell->OpenFaces, Cell->bPowered}) : TOptional<FItemUnderlay>());
 		const FItemCellDisplay* Shown = Location ? ItemGrid.FindCell(*Location) : nullptr;
 		Pair.Value->SetCell(Shown && !Shown->bBuiltIn ? TOptional<FItemCellDisplay>(*Shown) : TOptional<FItemCellDisplay>());
+	}
+}
+
+EInventoryCellHighlight SInventoryGrid::GetCellHighlight(const FHhAxialCoord& Location) const
+{
+	if (DropTargetCell == TOptional<FHhAxialCoord>(Location))
+	{
+		return EInventoryCellHighlight::DropTarget;
+	}
+	if (SelectedSlot.IsValid() && GetSlotLocation(SelectedSlot) == TOptional<FHhAxialCoord>(Location))
+	{
+		return EInventoryCellHighlight::Selected;
+	}
+	if (CursorCell == TOptional<FHhAxialCoord>(Location))
+	{
+		return EInventoryCellHighlight::Cursor;
+	}
+	if (HoveredCell == TOptional<FHhAxialCoord>(Location))
+	{
+		return EInventoryCellHighlight::Hovered;
+	}
+	return Fits.Contains(Location) ? EInventoryCellHighlight::Fits : EInventoryCellHighlight::None;
+}
+
+FLinearColor SInventoryGrid::GetCellFill(const FHhAxialCoord& Location) const
+{
+	switch (GetCellHighlight(Location))
+	{
+	case EInventoryCellHighlight::DropTarget:
+		return DropTargetCellColor;
+	case EInventoryCellHighlight::Selected:
+		return SelectedCellColor;
+	case EInventoryCellHighlight::Cursor:
+		return CursorCellColor;
+	case EInventoryCellHighlight::Hovered:
+		return HoveredCellColor;
+	case EInventoryCellHighlight::Fits:
+		return HudColors::ForGrid().Fits;
+	default:
+		return IsInGrid(Location) ? HudColors::ForGrid().Open : FLinearColor::Transparent;
 	}
 }

@@ -1,6 +1,7 @@
 #include "UI/Slate/InventoryItemDragDrop.h"
 
 #include "UI/InventoryUISettings.h"
+#include "UI/ItemsContainer/ItemsContainer_Presenter.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBox.h"
 
@@ -11,7 +12,20 @@ TSharedRef<FInventoryItemDragDropOp> FInventoryItemDragDropOp::New(const FInvent
 	Op->Icon = InIcon;
 	Op->IconSize = InIconSize;
 	Op->Construct();
+	if (UItemsContainer_Presenter* Source = InPayload.SourcePresenter.Get())
+	{
+		Source->HandleItemDragged(InPayload.SourceSlot);
+	}
 	return Op;
+}
+
+void FInventoryItemDragDropOp::OnDrop(const bool bDropWasHandled, const FPointerEvent& MouseEvent)
+{
+	if (UItemsContainer_Presenter* Source = Payload.SourcePresenter.Get())
+	{
+		Source->HandleItemDragged(FGuid());
+	}
+	FDragDropOperation::OnDrop(bDropWasHandled, MouseEvent);
 }
 
 TSharedPtr<SWidget> FInventoryItemDragDropOp::GetDefaultDecorator() const

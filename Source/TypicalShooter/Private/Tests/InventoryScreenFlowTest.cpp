@@ -1,6 +1,6 @@
 // PIE scenario of the inventory screen's look (InventoryUI R-S1 - R-S5): with and without a container, with closed areas
 // and fully opened. The grid keeps its place and size in all of them. Saves screenshots for a visual check (rendering
-// editors only): Saved/Screenshots/WindowsEditor/InventoryScreen_Locked / _Container / _Full / _Build / _FullContainer.png and the
+// editors only): Saved/Screenshots/WindowsEditor/InventoryScreen_Locked / _Container / _Full / _Build / _Carried / _FullContainer.png and the
 // same alone at full HD: ..._1080.png.
 
 #include "Misc/AutomationTest.h"
@@ -252,6 +252,15 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 	Look(TEXT("Full"), false, true);
 	Step([this, State]() { BuildGauss(*this, *State->GetInventory()); });
 	Look(TEXT("Build"), false, true);
+	Step([this, State]()
+	{
+		UInventoryItem* Radiator = State->GetInventory()->AddItem(LoadObject<UItemDefinition>(nullptr, TEXT("/Game/Items/Definitions/Common/Common/Common/DA_Item_Radiator.DA_Item_Radiator"))->Manifest, FHhAxialCoord(0, 4));
+		State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SelectItem(Radiator);
+		const SInventoryGrid& Grid = *State->GetScreen()->GetPlayerGrid()->GetSlateGrid();
+		const TArray<FHhAxialCoord> Fits = ItemGridDisplay::FindFits(Grid.GetItemGrid(), *Radiator);
+		TestTrue(TEXT("The picked up radiator lights the cells where it works"), !Fits.IsEmpty() && Grid.GetCellHighlight(Fits[0]) == EInventoryCellHighlight::Fits);
+	});
+	Look(TEXT("Carried"), false, true);
 	Step([this, State]()
 	{
 		State->Controller->CloseInventory();

@@ -21,6 +21,7 @@ FItemCellArt::FItemCellArt()
 	const UItemCellSettings& Look = UItemCellSettings::Get();
 	Frame = Load(Look.Frame);
 	Plate = Load(Look.Plate);
+	Arrow = Load(Look.Arrow);
 	const UItemBuildSettings& Described = *GetDefault<UItemBuildSettings>();
 	for (const FItemRoleInfo& Role : Described.Roles)
 	{

@@ -16,6 +16,8 @@ struct FHudGridColors
 	FLinearColor Selected;
 	FLinearColor DropTarget;
 	FLinearColor Cursor;
+	/** Where a carried item works. */
+	FLinearColor Fits;
 };
 
 namespace HudColors

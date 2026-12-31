@@ -26,6 +26,8 @@ public:
 	static TSharedRef<FInventoryItemDragDropOp> New(const FInventoryItemDragPayload& InPayload, const FSlateBrush& InIcon, const FVector2D& InIconSize);
 
 	virtual TSharedPtr<SWidget> GetDefaultDecorator() const override;
+	/** Also comes when the drag is cancelled. */
+	virtual void OnDrop(bool bDropWasHandled, const FPointerEvent& MouseEvent) override;
 
 	FInventoryItemDragPayload Payload;
 
