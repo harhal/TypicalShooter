@@ -1,0 +1,104 @@
+#include "OfficeWorkers/OfficeWorker.h"
+
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Content/ProblemText.h"
+#include "Engine/CollisionProfile.h"
+#include "Misc/DataValidation.h"
+#include "Net/UnrealNetwork.h"
+#include "OfficeWorkers/OfficeWorkerActivity.h"
+#include "OfficeWorkers/OfficeWorkerDressing.h"
+#include "OfficeWorkers/OfficeWorkerKit.h"
+#include "OfficeWorkers/OfficeWorkerLooks.h"
+
+AOfficeWorker::AOfficeWorker()
+{
+	bReplicates = true;
+	SetReplicatingMovement(true);
+
+	Obstacle = CreateDefaultSubobject<UCapsuleComponent>(TEXT("Obstacle"));
+	Obstacle->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
+	Obstacle->SetCanEverAffectNavigation(true);
+	Obstacle->CanCharacterStepUpOn = ECB_No;
+	SetRootComponent(Obstacle);
+
+	Body = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Body"));
+	Body->SetupAttachment(Obstacle);
+	Body->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+
+	const auto MakePart = [this](const FName Name)
+	{
+		USkeletalMeshComponent* Part = CreateDefaultSubobject<USkeletalMeshComponent>(Name);
+		Part->SetupAttachment(Body);
+		Part->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+		return Part;
+	};
+	Hair = MakePart(TEXT("Hair"));
+	Beard = MakePart(TEXT("Beard"));
+	Glasses = MakePart(TEXT("Glasses"));
+	Accessory = MakePart(TEXT("Accessory"));
+}
+
+void AOfficeWorker::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AOfficeWorker, Look);
+	DOREPLIFETIME(AOfficeWorker, Activity);
+}
+
+void AOfficeWorker::BeginPlay()
+{
+	Super::BeginPlay();
+	if (HasAuthority() && !Look.IsPicked())
+	{
+		PickLook(Seed != 0 ? Seed : FMath::Rand());
+	}
+}
+
+void AOfficeWorker::PickLook(int32 WithSeed)
+{
+	if (HasAuthority() && ensure(Kit))
+	{
+		Look = OfficeWorkerLooks::Pick(*Kit, HandSet, WithSeed);
+		OnRep_Look();
+	}
+}
+
+void AOfficeWorker::SetActivity(UOfficeWorkerActivity* NewActivity)
+{
+	if (HasAuthority())
+	{
+		Activity = NewActivity;
+	}
+}
+
+USkeletalMeshComponent* AOfficeWorker::GetPartMesh(EOfficeWorkerSlot Slot) const
+{
+	switch (Slot)
+	{
+	case EOfficeWorkerSlot::Hair: return Hair;
+	case EOfficeWorkerSlot::Beard: return Beard;
+	case EOfficeWorkerSlot::Glasses: return Glasses;
+	case EOfficeWorkerSlot::Accessory: return Accessory;
+	default: return Body;
+	}
+}
+
+void AOfficeWorker::OnRep_Look()
+{
+	if (Kit && Look.IsPicked())
+	{
+		OfficeWorkerDressing::Dress(*this, *Kit, Look);
+	}
+}
+
+#if WITH_EDITOR
+EDataValidationResult AOfficeWorker::IsDataValid(FDataValidationContext& Context) const
+{
+	if (!Kit)
+	{
+		Context.AddError(FText::FromString(PROBLEM_TEXT(TEXT("The office worker has no kit of parts"))));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Kit ? EDataValidationResult::Valid : EDataValidationResult::Invalid);
+}
+#endif
