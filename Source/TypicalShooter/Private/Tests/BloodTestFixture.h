@@ -43,6 +43,19 @@ namespace BloodTest
 		~FRulesScope() { GetMutableDefault<UBloodSettings>()->Rules = Before; }
 	};
 
+	/** Somebody with Asc gets 1000 health and bleeds when hurt. */
+	inline UHealthComponent* GiveBlood(AActor& Owner, UAbilitySystemComponent& Asc)
+	{
+		Asc.InitAbilityActorInfo(&Owner, &Owner);
+		Asc.AddSpawnedAttribute(NewObject<UHealthAttributeSet>(&Owner));
+		NewObject<UGasDamageReceiverComponent>(&Owner)->RegisterComponent();
+		UHealthComponent* Health = NewObject<UHealthComponent>(&Owner);
+		Health->MaxHealth = 1000.f;
+		Health->RegisterComponent();
+		NewObject<UBleedingComponent>(&Owner)->RegisterComponent();
+		return Health;
+	}
+
 	/** A playing world with a floor and somebody with 1000 health who bleeds, 100 cm over it. */
 	struct FBleeding
 	{
@@ -59,13 +72,7 @@ namespace BloodTest
 			USceneComponent* Root = NewObject<USceneComponent>(Wounded);
 			Wounded->SetRootComponent(Root);
 			Root->RegisterComponent();
-			Asc->InitAbilityActorInfo(Wounded, Wounded);
-			Asc->AddSpawnedAttribute(NewObject<UHealthAttributeSet>(Wounded));
-			NewObject<UGasDamageReceiverComponent>(Wounded)->RegisterComponent();
-			Health = NewObject<UHealthComponent>(Wounded);
-			Health->MaxHealth = 1000.f;
-			Health->RegisterComponent();
-			NewObject<UBleedingComponent>(Wounded)->RegisterComponent();
+			Health = GiveBlood(*Wounded, *Asc);
 			MoveTo(FVector::ZeroVector);
 		}
 

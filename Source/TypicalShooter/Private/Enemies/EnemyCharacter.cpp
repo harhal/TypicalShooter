@@ -158,7 +158,8 @@ void AEnemyCharacter::BeginPlay()
 		GrantAttack();
 		Abilities->Grant();
 		Health->GetDepletedDelegate().AddUObject(this, &AEnemyCharacter::Die);
-		if (UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>())
+		UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>();
+		if (Director && bFightsInGroup)
 		{
 			Director->Register(this);
 		}
@@ -219,6 +220,12 @@ void AEnemyCharacter::StopAttack()
 {
 	SetFiring(false);
 	Abilities->CancelAll();
+}
+
+AActor* AEnemyCharacter::ChooseTarget() const
+{
+	const UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>();
+	return Director ? Director->FindTargetFor(this) : nullptr;
 }
 
 bool AEnemyCharacter::CanAttack(const AActor* Target) const

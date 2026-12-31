@@ -23,6 +23,9 @@ public:
 	/** Server. */
 	void SetPortions(float InPortions);
 
+	/** Server: takes up to Wanted portions out, returns how much there was. The empty puddle is gone. */
+	float Drink(float Wanted);
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 #if WITH_EDITOR

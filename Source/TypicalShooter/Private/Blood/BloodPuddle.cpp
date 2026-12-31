@@ -24,6 +24,17 @@ void ABloodPuddle::SetPortions(const float InPortions)
 	ForceNetUpdate();
 }
 
+float ABloodPuddle::Drink(const float Wanted)
+{
+	const float Taken = FMath::Clamp(Wanted, 0.f, Portions);
+	SetPortions(Portions - Taken);
+	if (Portions <= UE_KINDA_SMALL_NUMBER)
+	{
+		Destroy();
+	}
+	return Taken;
+}
+
 void ABloodPuddle::OnRep_Portions()
 {
 	// The area grows with the blood.
