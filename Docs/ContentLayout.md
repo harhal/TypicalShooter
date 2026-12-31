@@ -96,7 +96,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Contexts` | `IMC_*` |
 | | `Blueprints` | `BPI_TouchInterface` |
 | `Framework` | `Blueprints` | `BP_FirstPersonGameMode`, `BP_FirstPersonPlayerController`, `BP_PlayerCameraManager` |
-| `NeoPlasma` | `Blueprints` / `Meshes` / `Materials` / `Textures` | ядро НеоПлазмы `BP_NeoPlasmaCore`, лужи `BP_NeoPlasmaPool` и `BP_NeoPlasmaPool_Tank`, контейнер `BP_NeoPlasmaContainer` (`SM_NeoPlasmaContainer_*`, `MI_NeoPlasmaContainer`, `T_NeoPlasmaContainer_*`), `SM_NeoPlasmaCore`, `M_NeoPlasma` / `MI_NeoPlasma`, печать `T_NeoPlasma_Seal` |
+| `NeoPlasma` | `Blueprints` / `Meshes` / `Materials` / `Textures` | ядро НеоПлазмы `BP_NeoPlasmaCore`, лужи `BP_NeoPlasmaPool` и `BP_NeoPlasmaPool_Tank`, контейнер `BP_NeoPlasmaContainer` (`SM_NeoPlasmaContainer_*`, `MI_NeoPlasmaContainer`, `T_NeoPlasmaContainer_*`), `SM_NeoPlasmaCore`, `M_NeoPlasma` / `MI_NeoPlasma`, статус `GE_Plasmed` и слой на теле `M_PlasmedOverlay`, печать `T_NeoPlasma_Seal` |
 | `Prototyping` | `Meshes` / `Materials` / `Textures` | шаблонные `SM_Cube` / `SM_Ramp`…, сетка `M_PrototypeGrid`, `MI_PrototypeGrid_*` (серые коробки) |
 | `Balance` | `Presets` | `DA_Preset_*` — сетапы лаборатории баланса, только для редактора |
 | `ThirdParty` | `PA_UrbanCity/<Materials|StaticMeshes|Textures>` | используемая часть пака (`SourceArt/PackSubset`) |

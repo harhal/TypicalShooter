@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AbilitySystemComponent.h"
 #include "BalanceLab/BalanceEnemy.h"
 #include "BalanceLab/BalanceEnemyFire.h"
 #include "Enemies/Abilities/EnemyAbilitiesComponent.h"
@@ -59,6 +60,9 @@ namespace BalanceLabEnemyTypesTest
 		USimpleDamageReceiverComponent* Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
 		Receiver->MaxDurability = 5000.f;
 		Receiver->RegisterComponent();
+		UAbilitySystemComponent* Asc = NewObject<UAbilitySystemComponent>(Target); // plasma is a status of it
+		Asc->RegisterComponent();
+		Asc->InitAbilityActorInfo(Target, Target);
 		F.Tick(0.3f);
 		Enemy->GetAbilities()->Use(EnemyTags::Ability_TakeOff, Target); // the drone, nobody else
 		F.Tick(0.5f);

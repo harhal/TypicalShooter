@@ -13,6 +13,7 @@
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemyPlasmaPool.h"
 #include "NeoPlasma/NeoPlasmaCore.h"
+#include "NeoPlasma/PlasmedEffect.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/ShootingTags.h"
 #include "Shooting/ShotExplosion.h"
@@ -82,14 +83,16 @@ namespace BalanceEnemyAttacksPrivate
 		return Cycle;
 	}
 
-	/** The player stays in the pool of plasma the blast leaves until it goes out. */
-	void AddPool(FBalanceAttackCycle& Cycle, const FNeoPlasmaBlast& Blast, const int32 Level)
+	/** The player stays in the pool of plasma the blast leaves until it goes out; the status burns on after that, the same at every level. */
+	void AddPool(FBalanceAttackCycle& Cycle, const FNeoPlasmaBlast& Blast)
 	{
-		if (const AEnemyPlasmaPool* Pool = Blast.PoolClass ? Cast<AEnemyPlasmaPool>(Blast.PoolClass->GetDefaultObject()) : nullptr)
+		const AEnemyPlasmaPool* Pool = Blast.PoolClass ? Cast<AEnemyPlasmaPool>(Blast.PoolClass->GetDefaultObject()) : nullptr;
+		if (const UPlasmedEffect* Status = Pool ? Pool->Status.GetDefaultObject() : nullptr)
 		{
-			const float Interval = FMath::Max(Pool->DamageInterval, UBalanceLabSettings::Get().MinInterval);
-			Cycle.BurnDamage = MakeCycle(Pool->DamagePerSecond * Interval, Level).Damage;
-			AddSteps(Cycle.BurnTimes, Cycle.CommitTime, Pool->PoolTime, Interval);
+			const float MinInterval = UBalanceLabSettings::Get().MinInterval;
+			const float Given = FMath::Max(Pool->DamageInterval, MinInterval);
+			Cycle.BurnDamage = Status->GetPeriodDamage();
+			AddSteps(Cycle.BurnTimes, Cycle.CommitTime + Given, Pool->PoolTime - Given + Status->GetDuration(), FMath::Max(Status->GetPeriod(), MinInterval));
 		}
 	}
 
@@ -104,7 +107,7 @@ namespace BalanceEnemyAttacksPrivate
 		Cycle.HitTimes = { Dash.DashWindUp + DashTime + Dash.FuseTime };
 		Cycle.Length = Cycle.HitTimes[0];
 		Cycle.CommitTime = Cycle.HitTimes[0];
-		AddPool(Cycle, Drone.GetBlast(), Level);
+		AddPool(Cycle, Drone.GetBlast());
 		Cycle.bOnce = true;
 		return Cycle;
 	}

@@ -23,6 +23,7 @@ class UAttackGameplayAbility;
 class UGasDamageReceiverComponent;
 class UHealthAttributeSet;
 class UHealthComponent;
+class UPlasmedLookComponent;
 class AEnemyCharacter;
 
 /** How an enemy turns while moving (locomotion R14). */
@@ -259,6 +260,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UEnemyBodyHitsComponent> BodyHits;
+
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UPlasmedLookComponent> PlasmedLook;
 
 	/** Grey box parts and accent colour of this type (enemy tactics R20); types set its Look. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))

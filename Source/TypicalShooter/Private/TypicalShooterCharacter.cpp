@@ -36,6 +36,7 @@
 #include "Stats/CharacterStatsAttributeSet.h"
 #include "Stats/CharacterStatsStatusComponent.h"
 #include "Shooting/HealthComponent.h"
+#include "NeoPlasma/PlasmedLookComponent.h"
 #include "GameLoop/PlayerLifeComponent.h"
 #include "GameLoop/GameLoopRules.h"
 #include "Shooting/ShotAim.h"
@@ -112,6 +113,7 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	WeaponSmoke = CreateDefaultSubobject<UWeaponSmokeComponent>(TEXT("Weapon Smoke"));
 	SlotAbilities = CreateDefaultSubobject<USlotAbilityComponent>(TEXT("Slot Abilities"));
 	SlotHeatStatus = CreateDefaultSubobject<USlotHeatStatusComponent>(TEXT("Slot Heat Status"));
+	PlasmedLook = CreateDefaultSubobject<UPlasmedLookComponent>(TEXT("Plasmed Look"));
 	StatsStatus = CreateDefaultSubobject<UCharacterStatsStatusComponent>(TEXT("Stats Status"));
 }
 
