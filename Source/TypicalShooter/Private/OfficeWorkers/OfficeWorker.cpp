@@ -26,17 +26,15 @@ AOfficeWorker::AOfficeWorker()
 	Body->SetupAttachment(Obstacle);
 	Body->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 
-	const auto MakePart = [this](const FName Name)
+	Hair = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Hair"));
+	Beard = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Beard"));
+	Glasses = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Glasses"));
+	Accessory = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Accessory"));
+	for (USkeletalMeshComponent* Part : {Hair.Get(), Beard.Get(), Glasses.Get(), Accessory.Get()})
 	{
-		USkeletalMeshComponent* Part = CreateDefaultSubobject<USkeletalMeshComponent>(Name);
 		Part->SetupAttachment(Body);
 		Part->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
-		return Part;
-	};
-	Hair = MakePart(TEXT("Hair"));
-	Beard = MakePart(TEXT("Beard"));
-	Glasses = MakePart(TEXT("Glasses"));
-	Accessory = MakePart(TEXT("Accessory"));
+	}
 }
 
 void AOfficeWorker::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

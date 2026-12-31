@@ -8,6 +8,7 @@
 #include "Animation/Skeleton.h"
 #include "Engine/SkeletalMesh.h"
 #include "Materials/MaterialInterface.h"
+#include "OfficeWorkers/OfficeWorkerActivity.h"
 #include "OfficeWorkers/OfficeWorkerLooks.h"
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "Tests/OfficeWorkersTestActor.h"
@@ -65,6 +66,8 @@ bool FOfficeWorkersKitContentTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
+	const UOfficeWorkerActivity* Activity = OfficeWorkersTest::LoadWorkerClass()->GetDefaultObject<AOfficeWorker>()->GetActivity();
+	TestTrue(TEXT("The blueprint has an activity with a clip"), Activity && Activity->Clip);
 	for (const FString& Problem : Kit->FindProblems())
 	{
 		AddError(Problem);
