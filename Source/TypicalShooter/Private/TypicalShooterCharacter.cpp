@@ -19,8 +19,7 @@
 #include "ItemAbilities/SlotCoolingAbility.h"
 #include "Meta/InventoryAreasComponent.h"
 #include "Meta/SlotLevelsComponent.h"
-#include "Movement/ItemJumpComponent.h"
-#include "Movement/JumpGameplayAbility.h"
+#include "ItemAbilities/JumpGameplayAbility.h"
 #include "Movement/MovementAttributeSet.h"
 #include "Movement/CameraStateEffectsComponent.h"
 #include "Movement/MovementAttributesComponent.h"
@@ -126,7 +125,6 @@ ATypicalShooterCharacter::ATypicalShooterCharacter(const FObjectInitializer& Obj
 	ReceiverCooldowns = CreateDefaultSubobject<UReceiverCooldownsComponent>(TEXT("Receiver Cooldowns"));
 	Shield = CreateDefaultSubobject<UShieldComponent>(TEXT("Shield"));
 	SlotAbilities = CreateDefaultSubobject<USlotAbilityComponent>(TEXT("Slot Abilities"));
-	ItemJump = CreateDefaultSubobject<UItemJumpComponent>(TEXT("Item Jump"));
 	SlotHeatStatus = CreateDefaultSubobject<USlotHeatStatusComponent>(TEXT("Slot Heat Status"));
 	ReceiverSlotsStatus = CreateDefaultSubobject<UReceiverSlotsStatusComponent>(TEXT("Receiver Slots Status"));
 	StatsStatus = CreateDefaultSubobject<UCharacterStatsStatusComponent>(TEXT("Stats Status"));
@@ -191,7 +189,7 @@ void ATypicalShooterCharacter::BeginPlay()
 void ATypicalShooterCharacter::GrantStartingLoadout()
 {
 	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Jump, JumpAbility, static_cast<int32>(EAttackInputID::Jump));
-	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Dodge, DodgeAbility, static_cast<int32>(EAttackInputID::Dodge), true);
+	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Dodge, nullptr, static_cast<int32>(EAttackInputID::Dodge)); // the built-in item of its slot has it
 	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Shield, nullptr, INDEX_NONE); // passive, there is no shield without an item
 	SlotAbilities->AddBasicAbility(ItemBuildTags::Item_Role_Rebirth, nullptr, INDEX_NONE); // passive too
 	if (SprintAbility)

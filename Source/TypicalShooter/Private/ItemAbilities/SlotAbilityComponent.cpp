@@ -3,7 +3,6 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
 #include "InventoryItem.h"
-#include "InventoryComponent.h"
 #include "ItemBuild/ItemBuildComponent.h"
 #include "ItemBuild/ItemBuildFragment.h"
 
@@ -42,13 +41,12 @@ void USlotAbilityComponent::OnUnregister()
 }
 
 void USlotAbilityComponent::AddBasicAbility(const FGameplayTag& Role, const TSubclassOf<UGameplayAbility> Ability,
-	const int32 InputId, const bool bRequiresOpenArea)
+	const int32 InputId)
 {
 	FSlotAbility& Slot = Slots.AddDefaulted_GetRef();
 	Slot.Role = Role;
 	Slot.Basic = Ability;
 	Slot.InputId = InputId;
-	Slot.bRequiresOpenArea = bRequiresOpenArea;
 	Update(Slot);
 }
 
@@ -72,11 +70,7 @@ void USlotAbilityComponent::Update(FSlotAbility& Slot) const
 	AActor* Owner = GetOwner();
 	UAbilitySystemComponent* Asc = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Owner);
 	UInventoryItem* Item = FindItem(Slot.Role);
-	const int32 SlotIndex = Builds.IsValid() ? Builds->FindSlot(Slot.Role) : INDEX_NONE;
-	const UInventoryComponent* Inventory = Builds.IsValid() ? Builds->GetInventory() : nullptr;
-	const bool bAreaOpen = Inventory && Inventory->IsAreaOpen(SlotIndex);
-	const bool bSame = Slot.Granted.IsValid() && Slot.Source.Get() == Item && !Slot.Source.IsStale()
-		&& (!Slot.bRequiresOpenArea || bAreaOpen);
+	const bool bSame = Slot.Granted.IsValid() && Slot.Source.Get() == Item && !Slot.Source.IsStale();
 	if (!Asc || !Owner->HasAuthority() || bSame)
 	{
 		return;
@@ -87,8 +81,7 @@ void USlotAbilityComponent::Update(FSlotAbility& Slot) const
 		Slot.Granted = FGameplayAbilitySpecHandle();
 	}
 	Slot.Source = Item;
-	const TSubclassOf<UGameplayAbility> Ability = Item ? SlotAbilityLocal::GetAbility(Item)
-		: (Slot.bRequiresOpenArea && !bAreaOpen ? nullptr : Slot.Basic);
+	const TSubclassOf<UGameplayAbility> Ability = Item ? SlotAbilityLocal::GetAbility(Item) : Slot.Basic;
 	if (Ability)
 	{
 		UObject* Source = Item ? static_cast<UObject*>(Item) : Owner;

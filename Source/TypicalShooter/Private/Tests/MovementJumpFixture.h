@@ -10,7 +10,7 @@
 #include "Components/BoxComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Movement/JumpGameplayAbility.h"
+#include "ItemAbilities/JumpGameplayAbility.h"
 #include "Movement/MovementAttributeSet.h"
 #include "Movement/MovementAttributesComponent.h"
 #include "Tests/ItemBuildSlotsFixture.h"

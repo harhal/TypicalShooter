@@ -1,39 +1,13 @@
-#include "Movement/DodgeGameplayAbility.h"
+#include "ItemAbilities/DodgeGameplayAbility.h"
 
 #include "Abilities/Tasks/AbilityTask_ApplyRootMotionConstantForce.h"
 #include "AbilitySystemComponent.h"
 #include "Content/ProblemText.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "ItemBuild/ItemBuildComponent.h"
 #include "ItemBuild/ItemBuildTags.h"
-#include "ItemBuild/SlotHeatComponent.h"
 #include "Misc/DataValidation.h"
 #include "Movement/MovementTags.h"
-
-namespace DodgeGameplayAbilityLocal
-{
-	/** The dodge slot of an avatar. */
-	struct FDodgeSlot
-	{
-		int32 Index = INDEX_NONE;
-		const FItemBuildValues* Values = nullptr;
-		USlotHeatComponent* Heat = nullptr;
-
-		explicit FDodgeSlot(const AActor* Avatar)
-		{
-			const UItemBuildComponent* Builds = Avatar ? Avatar->FindComponentByClass<UItemBuildComponent>() : nullptr;
-			Heat = Avatar ? Avatar->FindComponentByClass<USlotHeatComponent>() : nullptr;
-			Index = Builds ? Builds->FindSlot(ItemBuildTags::Item_Role_Dodge) : INDEX_NONE;
-			const FItemSlotBuild* Build = Builds ? Builds->GetSlotBuild(Index) : nullptr;
-			Values = Build ? Build->GetValues() : nullptr;
-		}
-
-		float Get(const FGameplayTag& Property) const { return Values ? Values->Get(Property) : 0.f; }
-		float GetDistance() const { return Get(ItemBuildTags::Item_Property_DodgeDistance); }
-		bool IsReady() const { return Heat && GetDistance() > 0.f && Heat->GetRoom(Index) > 0.f; }
-	};
-}
 
 UDodgeGameplayAbility::UDodgeGameplayAbility()
 {
@@ -42,11 +16,16 @@ UDodgeGameplayAbility::UDodgeGameplayAbility()
 	SetAssetTags(FGameplayTagContainer(MovementTags::Ability_Movement_Dodge));
 }
 
+bool UDodgeGameplayAbility::IsReady() const
+{
+	return GetItemProperty(ItemBuildTags::Item_Property_DodgeDistance) > 0.f && GetItemProperty(ItemBuildTags::Item_Property_MaxHeat) > 0.f && !IsJammed();
+}
+
 bool UDodgeGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
 {
 	const ACharacter* Character = ActorInfo ? Cast<ACharacter>(ActorInfo->AvatarActor.Get()) : nullptr;
-	return Character && Speed > 0.f && DodgeGameplayAbilityLocal::FDodgeSlot(Character).IsReady()
+	return Character && Speed > 0.f && IsReady()
 		&& Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
 }
 
@@ -128,11 +107,10 @@ void UDodgeGameplayAbility::HandleDirection(const FGameplayAbilityTargetDataHand
 void UDodgeGameplayAbility::Dash(const FVector& Direction)
 {
 	const ACharacter* Character = CastChecked<ACharacter>(CurrentActorInfo->AvatarActor.Get());
-	const DodgeGameplayAbilityLocal::FDodgeSlot Slot(Character);
-	const float Distance = Slot.GetDistance();
-	const float Heat = Slot.Get(ItemBuildTags::Item_Property_HeatPerUse);
+	const float Distance = GetItemProperty(ItemBuildTags::Item_Property_DodgeDistance);
+	const float Heat = GetItemProperty(ItemBuildTags::Item_Property_HeatPerUse);
 	// The slot may have changed while the server waited for the direction.
-	if (Direction.IsZero() || !Slot.IsReady() || (Character->HasAuthority() && Heat > 0.f && !Slot.Heat->AddHeat(Slot.Index, Heat)))
+	if (Direction.IsZero() || !IsReady() || (Character->HasAuthority() && Heat > 0.f && !AddHeat(Heat)))
 	{
 		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, true);
 		return;

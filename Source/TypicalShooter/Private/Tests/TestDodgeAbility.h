@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "Movement/DodgeGameplayAbility.h"
+#include "ItemAbilities/DodgeGameplayAbility.h"
 #include "TestDodgeAbility.generated.h"
 
 UCLASS(NotBlueprintable, HideDropdown)

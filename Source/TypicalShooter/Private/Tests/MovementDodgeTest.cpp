@@ -8,6 +8,7 @@
 #include "ItemAbilities/SlotAbilityComponent.h"
 #include "ItemBuild/ItemBuildTags.h"
 #include "ItemBuild/SlotHeatComponent.h"
+#include "ItemAbilities/ItemAbility.h"
 #include "Items/ItemDefinition.h"
 #include "Tests/MovementJumpFixture.h"
 #include "Tests/TestDodgeAbility.h"
@@ -50,7 +51,7 @@ namespace MovementDodgeTest
 			Heat->RegisterComponent();
 			USlotAbilityComponent* Abilities = NewObject<USlotAbilityComponent>(Character);
 			Abilities->RegisterComponent();
-			Abilities->AddBasicAbility(Role(TEXT("Dodge")), UTestDodgeAbility::StaticClass(), DodgeInputId, true);
+			Abilities->AddBasicAbility(Role(TEXT("Dodge")), nullptr, DodgeInputId);
 			F.Tick(1.f);
 		}
 
@@ -77,6 +78,7 @@ namespace MovementDodgeTest
 	FItem MakeLongDash()
 	{
 		FItem Item(TEXT("Dodge"), {});
+		Item.Build.Ability = UTestDodgeAbility::StaticClass();
 		Item.Own(TEXT("DodgeDistance"), 800.f);
 		Item.Own(TEXT("MaxHeat"), 100.f);
 		Item.Own(TEXT("Cooling"), 100.f);
@@ -87,6 +89,7 @@ namespace MovementDodgeTest
 	FItem MakeBaseDodge()
 	{
 		FItem Item(TEXT("Dodge"), {});
+		Item.Build.Ability = UTestDodgeAbility::StaticClass();
 		Item.Own(TEXT("DodgeDistance"), 400.f);
 		Item.Own(TEXT("MaxHeat"), 100.f);
 		Item.Own(TEXT("Cooling"), 50.f);
@@ -150,6 +153,9 @@ bool FMovementDodgeItemTest::RunTest(const FString& Parameters)
 	const ShootingTest::FWorldFixture F(true);
 	const FDodger D(F);
 	UInventoryItem* Item = D.Inventory->AddItem(Manifest(MakeLongDash()), FHhAxialCoord(0, 0));
+	const FGameplayAbilitySpec* Spec = D.Asc->FindAbilitySpecFromInputID(DodgeInputId);
+	const UItemAbility* Ability = Spec ? Cast<UItemAbility>(Spec->GetPrimaryInstance()) : nullptr;
+	TestTrue(TEXT("The dodge is the ability of the item"), Ability && Ability->GetItem() == Item);
 	const double Long = D.Dodge().Size2D();
 	TestTrue(FString::Printf(TEXT("The item dodges farther (%.0f)"), Long), FMath::IsNearlyEqual(Long, 800., 80.));
 	F.Tick(0.7f);
@@ -177,6 +183,7 @@ bool FMovementDodgeContentTest::RunTest(const FString& Parameters)
 			continue;
 		}
 		++Dodges;
+		TestTrue(Definition->GetName() + TEXT(" dodges"), Build->Ability && Build->Ability->IsChildOf<UItemAbility>());
 		for (const FGameplayTag& Property : { ItemBuildTags::Item_Property_DodgeDistance.GetTag(), ItemBuildTags::Item_Property_MaxHeat.GetTag(),
 			ItemBuildTags::Item_Property_Cooling.GetTag(), ItemBuildTags::Item_Property_HeatPerUse.GetTag() })
 		{

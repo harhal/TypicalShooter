@@ -1,5 +1,5 @@
-// Abilities of the slots (ItemUpgrades R24, R51): the jump and the dodge exist without an item, a basic ability on their button; the
-// item in the slot of its role replaces it with its own, if it has one. Server only.
+// Abilities of the slots (ItemUpgrades R24, R51): the item working in the slot of a role, a built-in one included, gives its own ability.
+// Without one there may be a basic ability: the jump exists always. Server only.
 
 #pragma once
 
@@ -24,7 +24,6 @@ struct FSlotAbility
 
 	FGameplayTag Role;
 	int32 InputId = INDEX_NONE;
-	bool bRequiresOpenArea = false;
 	FGameplayAbilitySpecHandle Granted;
 	/** The item the granted ability is of; null = the basic one. */
 	TWeakObjectPtr<UInventoryItem> Source;
@@ -38,8 +37,8 @@ class TYPICALSHOOTER_API USlotAbilityComponent : public UActorComponent
 public:
 	USlotAbilityComponent();
 
-	/** Server: Ability (null = none without an item) on InputId (INDEX_NONE = passive), unless the item in Role has its own. If true, neither ability is given until that area opens. */
-	void AddBasicAbility(const FGameplayTag& Role, TSubclassOf<UGameplayAbility> Ability, int32 InputId, bool bRequiresOpenArea = false);
+	/** Server: Ability (null = none without an item) on InputId (INDEX_NONE = passive), unless the item in Role has its own. */
+	void AddBasicAbility(const FGameplayTag& Role, TSubclassOf<UGameplayAbility> Ability, int32 InputId);
 
 protected:
 	virtual void OnRegister() override;

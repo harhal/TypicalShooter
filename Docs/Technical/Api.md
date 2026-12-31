@@ -47,11 +47,11 @@
   `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
 - `Shield/ItemShieldAbility.h` — щит предмета, пассивная абилка: `FindOn(ASC)`, `Absorb(урон)` на сервере возвращает то, что прошло. Урон мимо
   `IncomingDamage::Mitigate` его не касается.
-- `Movement/ItemJumpComponent.h` — прыжок предмета: скорость (база атрибута `JumpVelocity`) и `JumpMaxCount` задаёт этот
-  компонент, бонусы — эффектами поверх.
-- `ItemAbilities/SlotAbilityComponent.h` — `AddBasicAbility(Role, Ability, InputId, bRequiresOpenArea)` на сервере: абилка кнопки без
-  предмета; предмет в слоте роли заменяет её своей. С `bRequiresOpenArea` абилки нет, пока область слота закрыта.
-- `Movement/DodgeGameplayAbility.h` — додж, локально предсказанный; скорость в блюпринте, дистанция и нагрев у предмета слота.
+- `ItemAbilities/JumpGameplayAbility.h` — прыжок персонажа или предмета, локально предсказанный: скорость (база атрибута
+  `JumpVelocity`) и `JumpMaxCount` задаёт эта абилка, бонусы — эффектами поверх.
+- `ItemAbilities/SlotAbilityComponent.h` — `AddBasicAbility(Role, Ability, InputId)` на сервере: абилка кнопки без предмета (может быть
+  пустой); предмет, который работает в слоте роли, заменяет её своей.
+- `ItemAbilities/DodgeGameplayAbility.h` — додж, абилка предмета, локально предсказанный; скорость в блюпринте, дистанция и нагрев у предмета.
 - `Loot/LootGenerator.h` — `Generate(ассет предмета, {уровень, seed, редкость})`: находка из `UItemDefinition`; одинаковые
   аргументы дают одинаковый предмет. Копия `Manifest` без генератора — типичный предмет.
 - `ItemBuild/ItemBuildText.h` — `Describe(текст, предмет)`: подставляет числа предмета вместо `{ИмяСвойства}`.

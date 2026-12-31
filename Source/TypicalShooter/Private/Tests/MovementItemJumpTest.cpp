@@ -5,8 +5,9 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AssetRegistry/AssetRegistryModule.h"
 #include "ItemAbilities/SlotAbilityComponent.h"
-#include "Movement/ItemJumpComponent.h"
+#include "ItemBuild/ItemBuildTags.h"
 #include "Tests/MovementJumpFixture.h"
 #include "Tests/TestItemAbility.h"
 
@@ -20,6 +21,7 @@ namespace MovementItemJumpTest
 		FItem Item(TEXT("Jump"), { Port(EHexFace::Right, TEXT("Power")) });
 		Item.Own(TEXT("Jumps"), 2.f);
 		Item.Own(TEXT("JumpSpeed"), 600.f);
+		Item.Build.Ability = UJumpGameplayAbility::StaticClass();
 		return Item;
 	}
 
@@ -32,7 +34,6 @@ namespace MovementItemJumpTest
 		{
 			Asc->ClearAbility(Jump);
 			Inventory = MovementJumpTest::AddInventory(*Character, TEXT("Jump"));
-			NewObject<UItemJumpComponent>(Character)->RegisterComponent();
 			USlotAbilityComponent* Abilities = NewObject<USlotAbilityComponent>(Character);
 			Abilities->RegisterComponent();
 			Abilities->AddBasicAbility(Role(TEXT("Jump")), UJumpGameplayAbility::StaticClass(), MovementJumpTest::JumpInputId);
@@ -109,7 +110,16 @@ bool FMovementItemJumpAbilityTest::RunTest(const FString& Parameters)
 		const TArray<FGameplayAbilitySpec>& Specs = J.Asc->GetActivatableAbilities();
 		return Specs.Num() == 1 && Specs[0].Ability->GetClass() == Class && Specs[0].InputID == MovementJumpTest::JumpInputId;
 	};
+	const auto GetSource = [&J]
+	{
+		const UItemAbility* Ability = Cast<UItemAbility>(J.Asc->GetActivatableAbilities()[0].GetPrimaryInstance());
+		return Ability ? Ability->GetItem() : nullptr;
+	};
 	TestTrue(TEXT("The button has the basic jump"), IsOnlyAbility(UJumpGameplayAbility::StaticClass()));
+	TestNull(TEXT("... of no item"), GetSource());
+	UInventoryItem* Double = J.Put(MakeDoubleJump());
+	TestTrue(TEXT("The jump of an item is its own ability"), IsOnlyAbility(UJumpGameplayAbility::StaticClass()) && GetSource() == Double);
+	J.Inventory->DestroyItem(Double);
 	FItem Rocket(TEXT("Jump"), {});
 	Rocket.Build.Ability = UTestItemAbility::StaticClass();
 	UInventoryItem* Item = J.Put(Rocket);
@@ -117,6 +127,26 @@ bool FMovementItemJumpAbilityTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The numbers it lacks are the character's own"), J.Movement()->JumpZVelocity, GetDefault<UCharacterMovementComponent>()->JumpZVelocity);
 	J.Inventory->DestroyItem(Item);
 	TestTrue(TEXT("Taken out: the basic jump again"), IsOnlyAbility(UJumpGameplayAbility::StaticClass()));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMovementItemJumpContentTest, "TypicalShooter.Movement.ItemJump.EveryItemHasTheAbility", ItemBuildFixture::Flags)
+bool FMovementItemJumpContentTest::RunTest(const FString& Parameters)
+{
+	TArray<FAssetData> Assets;
+	IAssetRegistry::GetChecked().GetAssetsByClass(UItemDefinition::StaticClass()->GetClassPathName(), Assets);
+	int32 Jumps = 0;
+	for (const FAssetData& Asset : Assets)
+	{
+		const UItemDefinition* Definition = Cast<UItemDefinition>(Asset.GetAsset());
+		const FItemBuild_ItemFragment* Build = Definition ? Definition->Manifest.GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
+		if (Build && Build->HasRole(ItemBuildTags::Item_Role_Jump))
+		{
+			++Jumps;
+			TestTrue(Definition->GetName() + TEXT(" jumps"), Build->Ability && Build->Ability->IsChildOf<UItemAbility>());
+		}
+	}
+	TestTrue(TEXT("The game has a jump item"), Jumps > 0);
 	return true;
 }
 

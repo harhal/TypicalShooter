@@ -22,7 +22,6 @@ class UPowerSourceRefillComponent;
 class UReceiverChargeComponent;
 class UPowerSourcesStatusComponent;
 class UShieldComponent;
-class UItemJumpComponent;
 class USlotAbilityComponent;
 class UGameplayAbility;
 class UGameplayEffect;
@@ -189,10 +188,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")
 	TSubclassOf<UGameplayAbility> JumpAbility;
 
-	/** The dodge, there once the dodge area is open, unless the item in its slot has its own (EAttackInputID::Dodge). */
-	UPROPERTY(EditDefaultsOnly, Category ="Movement")
-	TSubclassOf<UGameplayAbility> DodgeAbility;
-
 	/** Sprint (locomotion R2), granted on the server at BeginPlay, bound to EAttackInputID::Sprint (Shift / L3). */
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")
 	TSubclassOf<UGameplayAbility> SprintAbility;
@@ -246,13 +241,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Shield")
 	TObjectPtr<UShieldComponent> Shield;
 
-	/** Gives JumpAbility and DodgeAbility, or those of the items in their slots. */
+	/** Gives JumpAbility and the abilities of the items in the slots. */
 	UPROPERTY(VisibleAnywhere, Category = "Movement")
 	TObjectPtr<USlotAbilityComponent> SlotAbilities;
-
-	/** The numbers of the jump of the item in the jump slot. */
-	UPROPERTY(VisibleAnywhere, Category = "Movement")
-	TObjectPtr<UItemJumpComponent> ItemJump;
 
 	/** Placed into the inventory on the server at BeginPlay. */
 	UPROPERTY(EditDefaultsOnly, Category ="Inventory")
@@ -266,7 +257,7 @@ protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 
-	/** Server: gives JumpAbility and DodgeAbility, opens the inventory's slots and places StartingItems. */
+	/** Server: gives JumpAbility, opens the inventory's slots and places StartingItems. */
 	void GrantStartingLoadout();
 	/** Server: gives the inventory the slots of the project settings; the built-in weapon is in hand from here on. */
 	void OpenInventorySlots();

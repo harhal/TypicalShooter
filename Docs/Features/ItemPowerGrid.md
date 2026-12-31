@@ -332,7 +332,7 @@
   изменившийся атрибут. `UJumpGameplayAbility` (`LocalPredicted`, `InstancedPerActor`): активируется, только если
   `ACharacter::CanJump()` (в воздухе — пока не кончились прыжки предмета, `ItemUpgrades.md`), прыгает на
   управляющей машине (`Jump()` только при `IsLocallyControlled`), отпускание кнопки → `StopJumping` и конец
-  абилки. Её выдаёт `UItemJumpComponent` с `EAttackInputID::Jump` (свойство персонажа `JumpAbility`), `JumpAction` (`IA_Jump`, пробел)
+  абилки. Её выдаёт `USlotAbilityComponent` с `EAttackInputID::Jump` (свойство персонажа `JumpAbility`), `JumpAction` (`IA_Jump`, пробел)
   идёт через `DoJumpStart/End` → `AbilityLocalInputPressed/Released`.
 
 ## Настройка контента
@@ -420,4 +420,4 @@
 - [ ] Особые эффекты, меняющие поведение абилок.
 
 ---
-_Сверено с кодом: 2026-12-28 (прыжок)_
+_Сверено с кодом: 2026-12-31 (прыжок)_

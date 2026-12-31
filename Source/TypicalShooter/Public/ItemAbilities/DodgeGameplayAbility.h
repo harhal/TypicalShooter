@@ -1,18 +1,18 @@
-// Dodge (ItemUpgrades R24): a short dash along the ground plane where the character is going, straight ahead if it stands. The item
-// working in the dodge slot, the built-in one included, says how far; each dash heats the slot, and a jammed slot has to cool down.
+// Dodge (ItemUpgrades R24, R51): the ability of the item in the dodge slot, the built-in one included: a short dash along the ground plane where
+// the character is going, straight ahead if it stands. The item says how far; each dash heats the slot, and a jammed slot has to cool down.
 // Local predicted: the owning client dashes at once and tells the server the direction.
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Abilities/GameplayAbility.h"
 #include "Abilities/GameplayAbilityTargetTypes.h"
+#include "ItemAbilities/ItemAbility.h"
 #include "DodgeGameplayAbility.generated.h"
 
 class ACharacter;
 
 UCLASS(Abstract, Blueprintable)
-class TYPICALSHOOTER_API UDodgeGameplayAbility : public UGameplayAbility
+class TYPICALSHOOTER_API UDodgeGameplayAbility : public UItemAbility
 {
 	GENERATED_BODY()
 
@@ -37,6 +37,8 @@ protected:
 	float Speed = 0.f;
 
 private:
+	/** The item dashes somewhere and its slot is not jammed. */
+	bool IsReady() const;
 	/** Where the controlling machine wants to go. */
 	static FVector FindDirection(const ACharacter& Character);
 	/** The owning client tells the server the direction; the server waits for it. */
