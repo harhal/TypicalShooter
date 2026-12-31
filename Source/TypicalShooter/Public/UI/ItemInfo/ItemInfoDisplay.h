@@ -9,7 +9,8 @@
 class UInventoryItem;
 class UItemBuildComponent;
 
-struct FItemInfoRole
+/** A tag of the item in words: a role, a kind, what an output takes. */
+struct FItemInfoTag
 {
 	FText Name;
 	FLinearColor Color = FLinearColor::White;
@@ -35,7 +36,13 @@ struct FItemInfoGain
 
 struct FItemInfoDisplay
 {
-	TArray<FItemInfoRole> Roles;
+	TArray<FItemInfoTag> Roles;
+	/** What the item is: junk, chrome, a soul. */
+	TArray<FItemInfoTag> Kinds;
+	/** What the outputs take, each once. */
+	TArray<FItemInfoTag> Ports;
+	/** What it can do besides the numbers, with the upgrades it has now. */
+	TArray<FText> Traits;
 	TArray<FItemInfoNumber> Numbers;
 	TArray<FItemInfoGain> Gains;
 	/** What the bases get while the item is carried over a cell; shown instead of its own numbers (R39a). Not filled by Build. */

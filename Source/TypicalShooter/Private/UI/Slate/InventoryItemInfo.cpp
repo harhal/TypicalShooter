@@ -13,6 +13,7 @@
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScaleBox.h"
+#include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/Text/STextBlock.h"
 
 BEGIN_SLATE_FUNCTION_BUILD_OPTIMIZATION
@@ -76,9 +77,10 @@ void SInventoryItemInfo::Construct(const FArguments& InArgs)
 				.Visibility_Lambda([this]() { return Rarity ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			]
 			+ SHorizontalBox::Slot()
-			.AutoWidth()
+			.FillWidth(1.f)
 			[
-				SAssignNew(Roles, SHorizontalBox)
+				SAssignNew(Tags, SWrapBox)
+				.UseAllottedSize(true)
 			]
 		]
 
@@ -154,17 +156,18 @@ void SInventoryItemInfo::SetBuildInfo(const FItemInfoDisplay& Info)
 {
 	BuildInfo = Info;
 	BuildLines->SetDisplay(Info);
-	Roles->ClearChildren();
-	for (const FItemInfoRole& Role : Info.Roles)
+	Tags->ClearChildren();
+	TArray<FItemInfoTag> Shown = Info.Roles;
+	Shown.Append(Info.Kinds);
+	for (const FItemInfoTag& Each : Shown)
 	{
-		Roles->AddSlot()
-		.AutoWidth()
+		Tags->AddSlot()
 		.Padding(FMargin(0.f, 0.f, HudStyle::Space(EHudSpace::Block), 0.f))
 		[
 			SNew(STextBlock)
-			.Text(Role.Name)
+			.Text(Each.Name)
 			.Font(HudStyle::Font(EHudFont::Small))
-			.ColorAndOpacity(Role.Color)
+			.ColorAndOpacity(Each.Color)
 		];
 	}
 }

@@ -39,4 +39,8 @@ public:
 	/** In place of a number or an item that is not there. */
 	UPROPERTY(Config, EditAnywhere, Category = "Texts")
 	FText NoValueText;
+
+	/** Before the names of what the outputs of the item take. */
+	UPROPERTY(Config, EditAnywhere, Category = "Texts")
+	FText PortsText;
 };

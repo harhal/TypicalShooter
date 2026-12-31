@@ -84,6 +84,19 @@ struct TYPICALSHOOTER_API FItemKindInfo : public FItemTagLook
 	FGameplayTag Kind;
 };
 
+/** What an item or its damage can do besides the numbers (R9), in words. */
+USTRUCT()
+struct TYPICALSHOOTER_API FItemTraitInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(Config, EditAnywhere, Category = "Trait", meta = (Categories = "Item.Trait,Damage.Trait"))
+	FGameplayTag Trait;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Trait")
+	FText Name;
+};
+
 /** The words for where a number comes from (R39). */
 USTRUCT()
 struct TYPICALSHOOTER_API FItemPartTexts
@@ -150,6 +163,9 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Roles", meta = (TitleProperty = "Kind"))
 	TArray<FItemKindInfo> Kinds;
 
+	UPROPERTY(Config, EditAnywhere, Category = "Traits", meta = (TitleProperty = "Trait"))
+	TArray<FItemTraitInfo> Traits;
+
 	/** Longest chain of upgrades counted from the item in a slot (R7). */
 	UPROPERTY(Config, EditAnywhere, Category = "Upgrades", meta = (ClampMin = 1))
 	int32 MaxUpgradeDepth = 1;
@@ -166,6 +182,7 @@ public:
 	const FItemRoleInfo* FindRole(const FGameplayTag& Role) const;
 	/** Of a role or a kind of items; null for a tag nobody described. */
 	const FItemTagLook* FindLook(const FGameplayTag& RoleOrKind) const;
+	const FItemTraitInfo* FindTrait(const FGameplayTag& Trait) const;
 	/** Value within the property's limits; as is for a tag nobody described. */
 	float ClampValue(const FGameplayTag& Property, float Value) const;
 };

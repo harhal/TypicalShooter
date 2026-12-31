@@ -7,13 +7,13 @@
 #include "UI/ItemInfo/ItemInfoDisplay.h"
 #include "Widgets/SCompoundWidget.h"
 
-class SHorizontalBox;
 class SImage;
 class SItemInfoLines;
 class STextBlock;
+class SWrapBox;
 
 /**
- * Item details panel, top to bottom: large icon, name, rarity and level, roles, description, numbers (ItemUpgrades R39). Empty (collapsed content) when no item is shown.
+ * Item details panel, top to bottom: large icon, name, rarity and level, roles and kinds, description, numbers (ItemUpgrades R39). Empty (collapsed content) when no item is shown.
  */
 class TYPICALSHOOTER_API SInventoryItemInfo : public SCompoundWidget, public IInventoryItem_View
 {
@@ -62,6 +62,6 @@ private:
 	void UpdateName();
 
 	FItemInfoDisplay BuildInfo;
-	TSharedPtr<SHorizontalBox> Roles;
+	TSharedPtr<SWrapBox> Tags;
 	TSharedPtr<SItemInfoLines> BuildLines;
 };

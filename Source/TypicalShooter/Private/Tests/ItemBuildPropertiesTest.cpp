@@ -5,6 +5,8 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "GameplayTagsManager.h"
+#include "Items/ItemTags.h"
+#include "Shooting/ShootingTags.h"
 #include "ItemBuild/ItemBuildSettings.h"
 #include "ItemBuild/ItemBuildTags.h"
 
@@ -77,6 +79,25 @@ bool FItemBuildRolesDescribedTest::RunTest(const FString& Parameters)
 			TestFalse(Role.ToString() + TEXT(" has a colour of its own"), Colors.Contains(Info->Color));
 			Colors.Add(Info->Color);
 		}
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemBuildTraitsDescribedTest, "TypicalShooter.ItemBuild.Properties.EveryTraitIsDescribed", ItemBuildPropertiesTest::Flags)
+bool FItemBuildTraitsDescribedTest::RunTest(const FString& Parameters)
+{
+	FGameplayTagContainer Traits = UGameplayTagsManager::Get().RequestGameplayTagChildren(ItemBuildTags::Item_Trait);
+	Traits.AppendTags(UGameplayTagsManager::Get().RequestGameplayTagChildren(ShootingTags::Damage_Trait));
+	TestFalse(TEXT("The project has traits"), Traits.IsEmpty());
+	for (const FGameplayTag& Trait : Traits)
+	{
+		const FItemTraitInfo* Info = GetDefault<UItemBuildSettings>()->FindTrait(Trait);
+		TestTrue(Trait.ToString() + TEXT(" is described in words"), Info && !Info->Name.IsEmpty());
+	}
+	for (const FGameplayTag& Kind : UGameplayTagsManager::Get().RequestGameplayTagChildren(ItemTags::Item_Kind))
+	{
+		const FItemTagLook* Look = GetDefault<UItemBuildSettings>()->FindLook(Kind);
+		TestTrue(Kind.ToString() + TEXT(" has a name"), Look && !Look->Name.IsEmpty());
 	}
 	return true;
 }

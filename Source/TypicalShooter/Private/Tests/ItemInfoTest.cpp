@@ -5,10 +5,14 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "ItemBuild/ItemBuildSettings.h"
+#include "Items/ItemTags.h"
+#include "Shooting/ShootingTags.h"
+#include "Tests/SlateTreeTestUtils.h"
 #include "UI/ItemInfo/ItemInfoDisplay.h"
 #include "UI/Slate/InventoryItemInfo.h"
 #include "UI/Widget/InventoryItemInfoWidget.h"
 #include "UObject/StrongObjectPtr.h"
+#include "Widgets/Text/STextBlock.h"
 
 namespace ItemInfoTest
 {
@@ -170,6 +174,50 @@ bool FItemInfoPanelTest::RunTest(const FString& Parameters)
 	Widget->SetItem(nullptr);
 	TestTrue(TEXT("No item: nothing"), Panel.GetBuildInfo().Numbers.IsEmpty() && Panel.GetBuildInfo().Roles.IsEmpty());
 	Widget->ReleaseSlateResources(true);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FItemInfoTagsTest, "TypicalShooter.Inventory.UI.Info.TagsInWords", ItemBuildFixture::Flags)
+bool FItemInfoTagsTest::RunTest(const FString& Parameters)
+{
+	using namespace ItemInfoTest;
+	const UItemBuildSettings& Settings = *GetDefault<UItemBuildSettings>();
+	const FText Pierces = Settings.FindTrait(ShootingTags::Damage_Trait_Piercing)->Name;
+	const FText Chrome = Settings.FindLook(ItemTags::Item_Kind_Chrome)->Name;
+	const FText Ammo = Settings.FindRole(Role(TEXT("Ammo")))->Name;
+	const FInfoFixture F;
+	FItem Gun(TEXT("Weapon"), { Port(EHexFace::Right, TEXT("Ammo")), Port(EHexFace::Left, TEXT("Ammo")) });
+	Gun.Build.Ports.AddDefaulted_GetRef().Resource = ItemTags::Item_Kind_Soul;
+	const UInventoryItem* GunItem = F.PutNamed(TEXT("Gauss"), Gun, 0, 0);
+	const FItemInfoDisplay Alone = F.Describe(GunItem);
+	TestTrue(TEXT("What the outputs take, each once"), Alone.Ports.Num() == 2 && Alone.Ports[0].Name.EqualTo(Ammo)
+		&& Alone.Ports[1].Name.EqualTo(Settings.FindLook(ItemTags::Item_Kind_Soul)->Name));
+	TestTrue(TEXT("No traits, no kinds"), Alone.Traits.IsEmpty() && Alone.Kinds.IsEmpty());
+
+	FItem Needles(TEXT("Ammo"), {});
+	Needles.Give(TEXT("Damage"), 1.f).Traits.Added.AddTag(ShootingTags::Damage_Trait_Piercing);
+	F.PutNamed(TEXT("Needles"), Needles, 1, 0);
+	const FItemInfoDisplay Built = F.Describe(GunItem);
+	TestTrue(TEXT("A trait of an upgrade, in words"), Built.Traits.Num() == 1 && Built.Traits[0].EqualTo(Pierces));
+
+	FInventoryItemManifest Junk = InventoryCoreTest::NamedManifest(TEXT("Cable"));
+	FTags_ItemFragment Tags;
+	Tags.Tags.AddTag(ItemTags::Item_Kind_Chrome);
+	Junk.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FTags_ItemFragment>(Tags));
+	const FItemInfoDisplay Cable = F.Describe(F.Inventory->AddItem(Junk, FHhAxialCoord(0, 3)));
+	TestTrue(TEXT("What an item without a build is"), Cable.Kinds.Num() == 1 && Cable.Kinds[0].Name.EqualTo(Chrome));
+
+	const TSharedRef<SInventoryItemInfo> Panel = SNew(SInventoryItemInfo).IconSize(100.f).InfoWidth(300.f);
+	const auto Shows = [&Panel](const FText& Name)
+	{
+		TArray<TSharedRef<SWidget>> Texts;
+		SlateTreeTestUtils::CollectOfType(Panel, TEXT("STextBlock"), Texts);
+		return Texts.ContainsByPredicate([&Name](const TSharedRef<SWidget>& Text) { return StaticCastSharedRef<STextBlock>(Text)->GetText().EqualTo(Name); });
+	};
+	Panel->SetBuildInfo(Built);
+	TestTrue(TEXT("The panel names the output and the trait"), Shows(Ammo) && Shows(Pierces));
+	Panel->SetBuildInfo(Cable);
+	TestTrue(TEXT("... and the kind"), Shows(Chrome));
 	return true;
 }
 

@@ -12,6 +12,21 @@ namespace ItemInfoDisplay
 {
 	namespace Private
 	{
+		/** In words, once; nothing for a tag nobody described. */
+		void AddTag(const FItemTagLook* Look, TArray<FItemInfoTag>& Out)
+		{
+			if (Look && !Out.ContainsByPredicate([Look](const FItemInfoTag& Each) { return Each.Name.EqualTo(Look->Name); }))
+			{
+				Out.Add({ Look->Name, Look->Color });
+			}
+		}
+
+		FText GetTraitName(const FGameplayTag& Trait)
+		{
+			const FItemTraitInfo* Info = GetDefault<UItemBuildSettings>()->FindTrait(Trait);
+			return Info ? Info->Name : FText::FromName(Trait.GetTagLeafName());
+		}
+
 		/** One use of the item and the build it is in. */
 		struct FUse
 		{
@@ -57,13 +72,7 @@ namespace ItemInfoDisplay
 			FItemInfoDisplay Describe() const
 			{
 				FItemInfoDisplay Display;
-				for (const FGameplayTag& Role : Build.Roles)
-				{
-					if (const FItemRoleInfo* Look = Settings.FindRole(Role))
-					{
-						Display.Roles.Add({ Look->Name, Look->Color });
-					}
-				}
+				AddTags(Display);
 				for (const FItemPropertyInfo& Info : Settings.Properties)
 				{
 					AddNumber(Info, Display.Numbers);
@@ -80,6 +89,22 @@ namespace ItemInfoDisplay
 			}
 
 		private:
+			void AddTags(FItemInfoDisplay& Out) const
+			{
+				for (const FGameplayTag& Role : Build.Roles)
+				{
+					AddTag(Settings.FindRole(Role), Out.Roles);
+				}
+				for (const FItemPort& Port : Build.Ports)
+				{
+					AddTag(Settings.FindLook(Port.Role.IsValid() ? Port.Role : Port.Resource), Out.Ports);
+				}
+				for (const FGameplayTag& Trait : Uses.IsEmpty() ? Build.Traits : Uses[0].Use->Values.Traits)
+				{
+					Out.Traits.Add(GetTraitName(Trait));
+				}
+			}
+
 			void AddNumber(const FItemPropertyInfo& Info, TArray<FItemInfoNumber>& Out) const
 			{
 				const float* Value = Numbers.Find(Info.Property);
@@ -132,11 +157,11 @@ namespace ItemInfoDisplay
 				}
 				for (const FGameplayTag& Trait : Given.Traits.Added)
 				{
-					Written.Add(FText::FromName(Trait.GetTagLeafName()));
+					Written.Add(GetTraitName(Trait));
 				}
 				for (const FGameplayTag& Trait : Given.Traits.Removed)
 				{
-					Written.Add(FText::Format(Texts.RemovedTraitFormat, FText::FromName(Trait.GetTagLeafName())));
+					Written.Add(FText::Format(Texts.RemovedTraitFormat, GetTraitName(Trait)));
 				}
 				return FText::Join(Settings.PartTexts.Separator, Written);
 			}
@@ -168,6 +193,14 @@ namespace ItemInfoDisplay
 	{
 		const FInventoryItemManifest* Manifest = Item.GetItemManifest();
 		const FItemBuild_ItemFragment* Fragment = Manifest ? Manifest->GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
-		return Fragment ? Private::FDescriber(Item, *Fragment, Builds).Describe() : FItemInfoDisplay();
+		FItemInfoDisplay Display = Fragment ? Private::FDescriber(Item, *Fragment, Builds).Describe() : FItemInfoDisplay();
+		if (const FTags_ItemFragment* Tags = Manifest ? Manifest->GetFragmentOfType<FTags_ItemFragment>() : nullptr)
+		{
+			for (const FGameplayTag& Kind : Tags->Tags)
+			{
+				Private::AddTag(GetDefault<UItemBuildSettings>()->FindLook(Kind), Display.Kinds);
+			}
+		}
+		return Display;
 	}
 }

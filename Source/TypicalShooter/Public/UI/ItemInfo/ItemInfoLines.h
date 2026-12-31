@@ -1,4 +1,4 @@
-// Part of the item panel under the description: numbers with their parts, what is given under conditions (ItemUpgrades R39).
+// Part of the item panel under the description: outputs, traits, numbers with their parts, what is given under conditions (ItemUpgrades R39).
 
 #pragma once
 
@@ -21,6 +21,8 @@ public:
 	void SetDisplay(const FItemInfoDisplay& Display);
 
 private:
+	/** One line: what the outputs take, in the colours of their marks. */
+	void AddPorts(const TArray<FItemInfoTag>& Ports);
 	/** The value at the right edge. */
 	void AddNumber(const FText& Name, const FText& Value);
 	void AddText(const FText& Text, const FLinearColor& Color, const TAttribute<EVisibility>& InVisibility = EVisibility::HitTestInvisible);

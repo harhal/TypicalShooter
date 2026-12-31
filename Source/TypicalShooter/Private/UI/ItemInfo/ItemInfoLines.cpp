@@ -1,8 +1,10 @@
 #include "UI/ItemInfo/ItemInfoLines.h"
 
+#include "UI/ItemInfo/ItemInfoSettings.h"
 #include "UI/Style/HudColors.h"
 #include "UI/Style/HudStyle.h"
 #include "Widgets/Layout/SSpacer.h"
+#include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -34,6 +36,11 @@ void SItemInfoLines::SetDisplay(const FItemInfoDisplay& Display)
 	{
 		return;
 	}
+	AddPorts(Display.Ports);
+	for (const FText& Trait : Display.Traits)
+	{
+		AddText(Trait, HudStyle::Color(EHudColor::Interactive));
+	}
 	for (const FItemInfoNumber& Number : Display.Numbers)
 	{
 		AddNumber(Number.Name, Number.Value);
@@ -48,6 +55,32 @@ void SItemInfoLines::SetDisplay(const FItemInfoDisplay& Display)
 		AddText(Gain.Needs, HudColors::ForCondition(Gain.bWorks));
 		AddText(Gain.Gives, HudColors::ForCondition(Gain.bWorks));
 	}
+}
+
+void SItemInfoLines::AddPorts(const TArray<FItemInfoTag>& Ports)
+{
+	if (Ports.IsEmpty())
+	{
+		return;
+	}
+	const TSharedRef<SWrapBox> Names = SNew(SWrapBox).UseAllottedSize(true);
+	const auto Add = [&Names](const FText& Text, const FLinearColor& Color)
+	{
+		Names->AddSlot()
+		.Padding(FMargin(0.f, 0.f, HudStyle::Space(EHudSpace::Row), 0.f))
+		[
+			SNew(STextBlock)
+			.Text(Text)
+			.Font(HudStyle::Font(EHudFont::Tiny))
+			.ColorAndOpacity(Color)
+		];
+	};
+	Add(UItemInfoSettings::Get().PortsText, HudStyle::Color(EHudColor::TextDim));
+	for (const FItemInfoTag& Port : Ports)
+	{
+		Add(Port.Name, Port.Color);
+	}
+	Lines->AddSlot().AutoHeight()[ Names ];
 }
 
 void SItemInfoLines::AddNumber(const FText& Name, const FText& Value)
