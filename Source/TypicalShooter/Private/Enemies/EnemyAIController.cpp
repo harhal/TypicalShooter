@@ -21,8 +21,8 @@ AEnemyAIController::AEnemyAIController()
 
 void AEnemyAIController::UpdateTarget()
 {
-	const UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>();
-	AActor* NewTarget = Director ? Director->FindTargetFor(GetPawn()) : nullptr;
+	const AEnemyCharacter* Chooser = GetEnemy();
+	AActor* NewTarget = Chooser ? Chooser->ChooseTarget() : nullptr;
 	if (NewTarget != Target || GetFocusActor() != NewTarget)
 	{
 		Target = NewTarget;

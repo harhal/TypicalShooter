@@ -20,6 +20,7 @@ namespace ShootingTags
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Trait_Piercing);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Trait_Sticky);
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Trait_HurtsShooter);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Damage_Trait_Burning);
 
 	/** All concrete damage types, in a fixed order. */
 	TYPICALSHOOTER_API TConstArrayView<FGameplayTag> GetDamageTypes();

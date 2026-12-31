@@ -93,6 +93,16 @@ public:
 	 */
 	bool CanAttack(const AActor* Target) const;
 
+	/** Whom it is after now: the director's choice, the nearest living player, unless a type chooses for itself. */
+	virtual AActor* ChooseTarget() const;
+
+	/** Server: there is no way to the target it chose; a type that chooses for itself may look for another one. */
+	virtual void SkipTarget(const AActor& Unreachable) {}
+
+	/** One of the group that fights the player: it has a role and waits for the attack token, a buffer may link it. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
+	bool bFightsInGroup = true;
+
 	/** Roles the coordinator may give this enemy; empty = any. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Coordination")
 	TArray<EEnemyRole> AllowedRoles = {EEnemyRole::Pressure, EEnemyRole::Flank, EEnemyRole::Cover};

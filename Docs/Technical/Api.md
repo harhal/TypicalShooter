@@ -150,6 +150,8 @@ C++ хранит состояние и правила, поведение пиш
   (общий предок `UEnemyBodyHitsComponent` есть у каждого врага, `AEnemyCharacter::GetBodyHits`; свой наследник подставляет `SetDefaultSubobjectClass("Body")`). Клип и качание выбирает анимационный блюпринт;
   качание поверх готовой позы — слой `HitLayer` этого компонента ([EnemyHitReactions.md](../Features/EnemyHitReactions.md)).
 - Призванный миньон: `AEnemyCharacter::ArriveSummoned` (сервер, сразу после появления) — тип переопределяет, если появляется не сразу готовым.
+- Своя цель вместо ближайшего игрока: `AEnemyCharacter::ChooseTarget`, недостижимую отдают в `SkipTarget`; `bFightsInGroup = false` — вне группы, без токена и ролей. Узлы дерева без ролей — `EnemyWalkTreeNodes.h`:
+  `Go To Target`, `Wander`, `Has Target`.
 - Огонь только с жетоном координатора; `SetEnemyLevel` — до BeginPlay (отложенный спавн).
 - [EnemyTactics.md](../Features/EnemyTactics.md), [EnemyCoordination.md](../Features/EnemyCoordination.md)
 
@@ -162,6 +164,13 @@ C++ хранит состояние и правила, поведение пиш
 - `UPlasmedEffect::Give(Actor, Status, Source)` — сервер: повесить или продлить статус «в неоплазме». «Есть ли он» — тег `NeoPlasmaTags::State_Plasmed` у ASC, на любой машине.
 - `FNeoPlasmaBattery` — ядра внутри хозяина (контейнер, бак босса): `Fill()` на сервере до начала игры, `TakeOut`, `PutIn`, `Spend`. Хозяин реплицирует её и показывает изменения сам.
 - `ANeoPlasmaContainer` — контейнер на уровне; вид — в блюпринте: `OnCoresChanged(CoresLeft, bInstant)`, `OnExploded(bInstant)` на каждой машине.
+
+## Кровь — `Blood/`
+- `UBloodSettings::GetRules()` — все числа крови одним ассетом; null, если проект его не задал.
+- `UBloodPuddleSubsystem::Spill(From, Portions)` — только сервер: кровь на пол под точкой; `false`, если пола нет. `GetPuddles()` — лужи, старшая первой. `ABloodPuddle::Drink(Wanted)` — выпить, пустая лужа исчезает.
+- `UBloodTankComponent` — бак: сервер `Add` / `TakeAll`, на всех машинах `GetPortions`, `IsFull`, `GetChangedDelegate`.
+- Кто должен кровоточить, получает `UBleedingComponent` (нужны ASC и `UHealthAttributeSet`). Отнять здоровье, не пролив крови, — `UHealthComponent::Lose`.
+- `UHealthAttributeSet::GetHurtDelegate()` — сервер: сколько здоровья отнял урон и теги этого урона (`Damage.Trait.*`).
 
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.

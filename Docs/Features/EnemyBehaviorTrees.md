@@ -93,6 +93,7 @@ Root                    Track Target
 | Баффер | связь параллельно движению | связь: выбор союзника, эффект |
 | Киберсобака | Lunge ↔ Position | замах, бросок, укус, пауза |
 | Имп-дрон | Stealth → Fly ↔ Dash | взлёт; рывок с запалом |
+| Клещ | Bite, Drink ← Approach ↔ Wander, без `ST_Enemy_Positioning` ([BloodAndLeech](BloodAndLeech.md)) | укус; питьё лужи |
 
 ## План итераций
 - [x] 1. Сбивание — эффект с тегом (R6) — тест: `TypicalShooter.Enemies.Abilities.StaggerTag`

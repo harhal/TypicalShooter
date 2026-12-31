@@ -16,6 +16,7 @@ class UCameraStateEffectsComponent;
 class UAttackAttributeSet;
 class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
+class UBleedingComponent;
 class UWeaponKickComponent;
 class USlotAbilityComponent;
 class UGameplayAbility;
@@ -168,6 +169,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category ="Health")
 	TObjectPtr<UGasDamageReceiverComponent> DamageReceiver;
+
+	/** Wounds leave blood on the floor (BloodAndLeech R1). */
+	UPROPERTY(VisibleAnywhere, Category ="Health")
+	TObjectPtr<UBleedingComponent> Bleeding;
 
 	/** Jump power / air control, mirrored into the movement component by MovementAttributes. */
 	UPROPERTY()

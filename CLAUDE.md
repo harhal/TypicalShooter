@@ -207,6 +207,7 @@ A map only: one or two lines per system. How it works, its status and open tasks
 | Bases and upgrades (`ItemBuild/`, `ItemAbilities/`, `Weapons/`, `Shield/`, `Curses/`, `Stats/`, editor `ItemEditor/`) | an item in a slot is a base, items at its ports upgrade it; heat instead of ammo; item abilities and their triggers | `ItemUpgrades.md` |
 | Shooting (`Shooting/`) | projectiles, damage and its receivers for everyone; the attribute attack is the enemies' | `Shooting.md` |
 | NeoPlasma cores, things in the hands (`NeoPlasma/`, `Carry/`) | one rolling, exploding core dropped by drones and carried by hand; its blast leaves a burning pool | `NeoPlasma.md` |
+| Blood, leech (`Blood/`, `Enemies/Types/EnemyLeech`) | wounds leave puddles; the leech robot drinks them and bites who shoots it | `BloodAndLeech.md` |
 | Loot (`Loot/`) | finds rolled from item definitions, modifiers, rarities, tables; seeded and deterministic | `LootGeneration.md` |
 | Movement, animation (`Movement/`, `Animation/`) | sprint ability, movement attributes, body and first person arms anim instances | `Locomotion.md` |
 | Enemies (`Enemies/`) | a StateTree per type that uses GAS abilities (`UEnemyAbility`), group director with attack tokens, tactics and five types | `Enemies.md`, `EnemyBehaviorTrees.md`, `EnemyCoordination.md`, `EnemyTactics.md`, `BufferBody.md`, `SummonerBody.md`, `CasterBody.md`, `RoboHoundBody.md`, boss of level 1: `BossCentaur.md` |
