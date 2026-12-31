@@ -169,6 +169,9 @@ bool FBalanceLabEncounterEnemyDeathsTest::RunTest(const FString& Parameters)
 	const FBalanceEncounterResult Blast = Run({ { Kamikaze } }, Rifle());
 	TestEqual(TEXT("A kamikaze hits once"), Blast.Damage, 10.f, 0.001f);
 	TestEqual(TEXT("... and is gone"), Blast.ClearTime, 1.2f, 0.001f);
+	Kamikaze.Attack.CommitTime = 1.2f;
+	Kamikaze.Attack.BurnDamage.Amounts.Add(ShootingTags::Damage_Type_Physical, 3.f);
+	Kamikaze.Attack.BurnTimes = { 1.5f, 1.8f };
 	Kamikaze.Health = 20.f;
 	TestEqual(TEXT("Killed before its blast"), Run({ { Kamikaze } }, Rifle()).Damage, 0.f, 0.001f);
 

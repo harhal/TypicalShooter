@@ -28,7 +28,7 @@ namespace LevelRoomsCoverBuiltTest
 		Builder->Seed = 7;
 		Builder->bGenerateOnBeginPlay = bGenerate;
 		// Corners often enough to see the builder place them (TileOccupancy R7).
-		Builder->Rooms.Cover.CornerWeight = 10.f;
+		Builder->Rooms.Cover.CornerWeight = 100.f;
 		Builder->FinishSpawning(FTransform::Identity);
 		return Builder;
 	}

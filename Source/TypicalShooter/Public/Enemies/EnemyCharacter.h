@@ -115,6 +115,7 @@ public:
 	/** What it can do besides shooting (enemy behaviour trees R4). */
 	UEnemyAbilitiesComponent* GetAbilities() const { return Abilities; }
 
+	/** Null for a type whose head is armoured. */
 	class UEnemyWeakSpotComponent* GetHeadWeakSpot() const { return HeadWeakSpot; }
 
 	/** Server: a summoner just brought it into play; a type may show how it arrives. */
@@ -137,14 +138,23 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Enemy|Movement")
 	EEnemyOrientationMode GetOrientationMode() const { return OrientationMode; }
 
+	/** Server: while held the body keeps facing where it does, whatever its target and its way. */
+	void HoldFacing(bool bHold);
+
+	/** The dead body stays until the level ends. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy")
+	bool bBodyStays = false;
+
 	/** Seconds the dead body stays before it is destroyed. */
-	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01))
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = 0.01, EditCondition = "!bBodyStays"))
 	float DeathLifeSpan = 0.f;
 
 #if WITH_EDITOR
 	/** Health, speed, body life time and the attack's numbers are set. */
 	virtual EDataValidationResult IsDataValid(class FDataValidationContext& Context) const override;
 #endif
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** Server: health reached zero; the enemy stopped and will disappear after DeathLifeSpan. */
 	UPROPERTY(BlueprintAssignable, Category = "Enemy")
@@ -198,6 +208,10 @@ protected:
 	/** Server: stop, leave the group and go away after DeathLifeSpan (health depleted; types may die on their own). */
 	void Die();
 
+	/** Every machine: it died, its lights go out. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy")
+	void OnBodyDied();
+
 private:
 	void GrantAttack();
 
@@ -205,9 +219,18 @@ private:
 
 	FEnemyDiedNative DiedDelegate;
 	FEnemySummonedNative SummonedDelegate;
+	/** Every machine: nobody runs into the dead body, shots pass through it. */
+	void RemoveDeadCollision();
+
+	UFUNCTION()
+	void OnRep_Dead();
+
+	UPROPERTY(ReplicatedUsing = OnRep_Dead)
 	bool bDead = false;
+
 	int32 EnemyLevel = 1;
 	EEnemyOrientationMode OrientationMode = EEnemyOrientationMode::OrientToMovement;
+	bool bFacingHeld = false;
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UAbilitySystemComponent> Gas;
@@ -245,7 +268,8 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<USceneComponent> Muzzle;
 
-	/** Head weak spot at the top of the capsule (enemy tactics R23); types move or resize it. */
+	/** Head weak spot at the top of the capsule (enemy tactics R23); types move or resize it, or do
+	 *  without it (FObjectInitializer::DoNotCreateDefaultSubobject). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<class UEnemyWeakSpotComponent> HeadWeakSpot;
 

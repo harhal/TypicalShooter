@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "LevelGen/Rooms/LevelRoomLayout.h"
+#include "LevelGen/Rooms/LevelArenaOptions.h"
 #include "LevelGen/Rooms/Puzzles/ArenaPuzzleRoll.h"
 #include "LevelRoomsParams.generated.h"
 
@@ -192,6 +193,11 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 1, ClampMax = 3))
 	int32 LayerCount = 1;
 
+	/** How far past that edge a part may stand when it finds no room inside (ArenaCores R15), cells. The entrance and the boss
+	    arena never do. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shape", meta = (ClampMin = 0))
+	int32 Overflow = 0;
+
 	/** Face of the entrance shaft its door is on (LevelGenerationRules A4): set by the builder to the previous exit door's
 	    face, so the player keeps looking the same way; INDEX_NONE = any. */
 	UPROPERTY(BlueprintReadOnly, Category = "Shape")
@@ -267,21 +273,22 @@ struct TYPICALSHOOTER_API FLevelRoomsParams
 	float SideRewardRoomShare = 0.f;
 
 	/**
-	 * The heights of the biome's big arena styles, one per entry of FLevelBiomeRooms::BigArenaStyles with its weight
-	 * (BiomeSettings R10a): the builder fills it from the biome before generating, so it travels with the build info.
-	 * Empty: every big arena one layer.
+	 * The biome's big arena styles, one per entry of FLevelBiomeRooms::BigArenaStyles (BiomeSettings R10a): the builder fills
+	 * them from the biome before generating. Empty: every big arena one layer.
 	 */
 	UPROPERTY()
-	TArray<FLevelRoomHeightOption> BigArenaHeights;
+	TArray<FLevelArenaStyleOption> BigArenaStyles;
 
-	/** The boss arena style's size and height (BossArena R6), filled by the builder like BigArenaHeights. */
-	UPROPERTY()
-	FLevelSizeRange BossArenaSize = {0, 0};
+	/** The cores of the boss arena's style: its shape is one of them (ArenaCores R1). Not sent to clients: they read the same
+	 *  assets (LevelRoomStyles::GetPlanParams). */
+	UPROPERTY(NotReplicated)
+	TArray<FLevelArenaCoreOption> BossArenaCores;
 
+	/** The boss arena style's height (BossArena R6), filled by the builder like BigArenaStyles. */
 	UPROPERTY()
 	ELevelRoomHeight BossArenaHeight = ELevelRoomHeight::OneLayer;
 
-	/** The biome's corridor style's StraightChance (BiomeSettings R14), filled by the builder like BigArenaHeights. */
+	/** The biome's corridor style's StraightChance (BiomeSettings R14), filled by the builder like BigArenaStyles. */
 	UPROPERTY()
 	float CorridorStraightChance = 0.f;
 

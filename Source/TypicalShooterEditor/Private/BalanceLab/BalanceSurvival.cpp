@@ -8,33 +8,31 @@
 namespace BalanceSurvivalPrivate
 {
 	/** Hits of the whole fight if none missed: the player does not answer, so they are the same in every one. */
-	TArray<float> CollectHits(const FBalanceEnemy& Enemy, const int32 Count, const float MaxTime)
+	TArray<FBalanceHit> CollectHits(const TArray<FBalanceEnemy>& Group, const float MaxTime)
 	{
-		TArray<FBalanceEnemy> Group;
-		Group.Init(Enemy, FMath::Max(Count, 0));
 		FBalanceEnemyFire Fire(Group);
-		TArray<float> Hits;
+		TArray<FBalanceHit> Hits;
 		while (const TOptional<FBalanceHit> Hit = Fire.Step(MaxTime))
 		{
-			Hits.Add(Hit->Time);
+			Hits.Add(*Hit);
 		}
 		return Hits;
 	}
 
 	/** Time of death in one fight, MaxTime if the player lives. */
-	float Fight(const TArray<float>& Hits, const FShotDamage& Damage, FBalanceDefence Defence, const FBalanceSurvivalParams& Params,
+	float Fight(const TArray<FBalanceHit>& Hits, FBalanceDefence Defence, const FBalanceSurvivalParams& Params,
 		FRandomStream& Random)
 	{
 		float Health = Params.PlayerHealth;
-		for (const float Time : Hits)
+		for (const FBalanceHit& Hit : Hits)
 		{
 			if (Random.FRand() < Params.EnemyAccuracy)
 			{
-				Health -= Defence.TakeHit(Time, Damage);
+				Health -= Defence.TakeHit(Hit.Time, *Hit.Damage);
 			}
 			if (Health <= UBalanceLabSettings::Get().HealthTolerance)
 			{
-				return FMath::Min(Time, Params.MaxTime);
+				return FMath::Min(Hit.Time, Params.MaxTime);
 			}
 		}
 		return Params.MaxTime;
@@ -45,7 +43,9 @@ FBalanceSurvival BalanceSurvival::GetPlayerDeath(const FBalanceEnemy& Enemy, con
 	const FBalanceSurvivalParams& Params)
 {
 	using namespace BalanceSurvivalPrivate;
-	const TArray<float> Hits = CollectHits(Enemy, Count, Params.MaxTime);
+	TArray<FBalanceEnemy> Group; // the hits point to its damage
+	Group.Init(Enemy, FMath::Max(Count, 0));
+	const TArray<FBalanceHit> Hits = CollectHits(Group, Params.MaxTime);
 	const FBalanceDefence Defence(Setup.Bonuses.Get(ECharacterStat::Armor), Params.bUseShield ? Setup.Shield : TOptional<FShieldSnapshot>());
 	const UBalanceLabSettings& Settings = UBalanceLabSettings::Get();
 	const int32 NumFights = Settings.NumSurvivalFights;
@@ -54,7 +54,7 @@ FBalanceSurvival BalanceSurvival::GetPlayerDeath(const FBalanceEnemy& Enemy, con
 	Deaths.Reserve(NumFights);
 	for (int32 Index = 0; Index < NumFights; ++Index)
 	{
-		Deaths.Add(Fight(Hits, Enemy.Attack.Damage, Defence, Params, Random));
+		Deaths.Add(Fight(Hits, Defence, Params, Random));
 	}
 	Deaths.Sort();
 	auto GetShare = [&Deaths, &Params](const float Share)

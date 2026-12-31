@@ -291,7 +291,7 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   с наградой — от коридоров, у арен — свои; балконы — только коридоры; `NormalSize`, `CorridorChance` и шанс ядра
   обычной комнаты удалены; двухслойная арена сначала ищет место, где встаёт в два слоя — 54 из 80 вместо ~40)
 - [x] 13a. Высота комнаты из стиля (R10a) — тесты: `TypicalShooter.LevelRooms.StyleHeight`, `StyleHeightPick`
-  (`FLevelRoomsParams::BigArenaHeights` строитель заполняет из `BigArenaStyles` биома (`LevelRoomStyles::GetHeightOptions`,
+  (`FLevelRoomsParams::BigArenaStyles` строитель заполняет из `BigArenaStyles` биома (`LevelRoomStyles::GetArenaOptions`,
   едет к клиентам в `BuildInfo.Rooms`); `BuildPlan` выбирает запись (`FLevelBlock::StyleEntry` / `Height`), двухслойной
   и высокой арене ищет коридор, где она встаёт (`PlaceRaisedArena`), `RaiseTallRooms` поднимает только арены высокого
   стиля; `LevelRoomStyles::Pick` берёт запись плана. Контент: Security — высокая, Ritual — два слоя, Hellfire — один
@@ -356,8 +356,8 @@ TSoftObjectPtr<ULevelTileSet> TemplateTileSet;          // parent of new tile pr
   контейнер — из набора комнаты, где лежит награда или ключ. Нет объекта триггера — головоломки нет, её награда закрыта.
 - **Данные стилей**: виды разрушаемых триггеров (`DestructibleVariants`) и волны (`Encounter`) — стиль арены, босс — ярус
   биома, цены и состав магазина — стиль магазина (предмет — из `LootTable` биома).
-- **Высота** (R10a): строитель кладёт высоты стилей `BigArenaStyles` в `FLevelRoomsParams::BigArenaHeights`
-  (`LevelRoomStyles::GetHeightOptions`), план выбирает запись и поднимает арену (подробно — [LevelRooms](LevelRooms.md),
+- **Высота** (R10a): строитель кладёт высоты стилей `BigArenaStyles` в `FLevelRoomsParams::BigArenaStyles`
+  (`LevelRoomStyles::GetArenaOptions`), план выбирает запись и поднимает арену (подробно — [LevelRooms](LevelRooms.md),
   [LevelStructures](LevelStructures.md) R11, [LevelGenerationRules](LevelGenerationRules.md) A5).
 - **Форма уровня** (R12): `StartRun` кладёт в `Rooms` строителя параметры профиля первого уровня, выходы несут параметры
   профиля следующего (`GetExitOptions`); клиентам они едут в `BuildInfo.Rooms`. Без забега — `LayoutProfile` строителя,

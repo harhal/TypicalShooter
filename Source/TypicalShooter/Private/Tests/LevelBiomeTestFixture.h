@@ -172,6 +172,16 @@ namespace LevelBiomeTest
 		}
 	}
 
+	/** The boss arena style gets a set of its own with a core, the arena's shape (ArenaCores R1), unless its set has one. */
+	inline void EnsureBossCore(const ULevelBiome& Biome)
+	{
+		const ULevelBossArenaStyle* Style = Biome.Rooms.BossArenaStyle;
+		if (Style && !(Style->TileSet && Style->TileSet->FindRole(ELevelTileRole::Core)))
+		{
+			AddToStyle(*Style, ELevelTileRole::Core, ALevelTileTestArenaCore::StaticClass());
+		}
+	}
+
 	/** One arena style in both arena lists, a style per other kind, all on Set (none = MakeSet()); the elevators' has an exit. */
 	inline ULevelBiome* MakeBiome(const ULevelTileSet* Set = nullptr)
 	{
@@ -184,10 +194,9 @@ namespace LevelBiomeTest
 		const ULevelArenaStyle* Arena = MakeStyle<ULevelArenaStyle>(Set);
 		Biome->Rooms.SmallArenaStyles = {{Arena, 1.f}};
 		Biome->Rooms.BigArenaStyles = {{Arena, 1.f}};
-		ULevelBossArenaStyle* BossArena = MakeStyle<ULevelBossArenaStyle>(Set);
-		BossArena->Size = LevelParamsTest::Rooms().BossArenaSize;
-		Biome->Rooms.BossArenaStyle = BossArena;
+		Biome->Rooms.BossArenaStyle = MakeStyle<ULevelBossArenaStyle>(Set);
 		EnsureExit(*Biome);
+		EnsureBossCore(*Biome);
 		return Biome;
 	}
 
@@ -273,6 +282,7 @@ namespace LevelBiomeTest
 			Style->TileSet = Set;
 		}
 		EnsureExit(Biome);
+		EnsureBossCore(Biome);
 	}
 
 	/** Set (with plain tiles added for the base roles it lacks) on every style of the biome: the old biome-wide tile set. */

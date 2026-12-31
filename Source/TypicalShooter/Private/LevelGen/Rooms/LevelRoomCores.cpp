@@ -85,9 +85,35 @@ namespace LevelRoomCoresImpl
 		});
 	}
 
+	FLevelCorePlacement MakePlacement(FLevelCorePlacement Placement, const TArray<FLevelPlacedTileCell>& Placed)
+	{
+		for (const FLevelPlacedTileCell& Cell : Placed)
+		{
+			Placement.Cells.Add(Cell.Cell);
+			Placement.Roles.Add(Cell.Role);
+		}
+		return Placement;
+	}
+
+	/** The core whose shape the block has, where the plan put it. */
+	TOptional<FLevelCorePlacement> PlacePlanned(const FLevelBlockCore& Planned, const int32 Block, const TArray<const ALevelCoreTileActor*>& Cores,
+		const TArray<FLevelCoreCandidate>& Candidates)
+	{
+		const FLevelCoreCandidate* Candidate = Candidates.FindByPredicate([&Planned](const FLevelCoreCandidate& Other) { return Other.Entry == Planned.Entry; });
+		if (!Candidate || !Cores.IsValidIndex(Candidate->Core))
+		{
+			return {};
+		}
+		return MakePlacement({Block, Candidate->Core, Planned.Anchor, Planned.Steps}, Cores[Candidate->Core]->GetPlacedCells(Planned.Anchor, Planned.Steps));
+	}
+
 	TOptional<FLevelCorePlacement> PlaceInBlock(const FLevelRoomLayout& Layout, const int32 Block,
 		const TArray<const ALevelCoreTileActor*>& Cores, TArray<FLevelCoreCandidate> Candidates, const float Chance, FRandomStream& Random)
 	{
+		if (Layout.Blocks[Block].Core.Entry != INDEX_NONE)
+		{
+			return PlacePlanned(Layout.Blocks[Block].Core, Block, Cores, Candidates);
+		}
 		if (Random.FRand() >= Chance || !LevelRoomCores::CanHoldCore(Layout.Blocks[Block].Kind))
 		{
 			return {};
@@ -182,11 +208,11 @@ TArray<TArray<FLevelCoreCandidate>> LevelRoomCores::GatherCandidates(const FLeve
 	{
 		const ULevelTileSet* Set = BlockSets.IsValidIndex(Block) ? BlockSets[Block] : nullptr;
 		const FLevelTileSetRole* Role = Set && CanHoldCore(Layout.Blocks[Block].Kind) ? Set->FindRole(GetTileRole(Layout.Blocks[Block].Kind)) : nullptr;
-		for (const FLevelTileSetEntry& Entry : Role ? Role->Entries : TArray<FLevelTileSetEntry>())
+		for (int32 Entry = 0; Role && Entry < Role->Entries.Num(); ++Entry)
 		{
-			if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Entry.LoadTile()))
+			if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Role->Entries[Entry].LoadTile()))
 			{
-				Result[Block].Add({Cores.AddUnique(Core), Entry.Weight});
+				Result[Block].Add({Cores.AddUnique(Core), Role->Entries[Entry].Weight, Entry});
 			}
 		}
 	}
@@ -203,12 +229,7 @@ TArray<FLevelCorePlacement> LevelRoomCores::FindFits(const FLevelRoomLayout& Lay
 			const TArray<FLevelPlacedTileCell> Placed = Core.GetPlacedCells(Anchor, Rotation);
 			if (Algo::AllOf(Placed, [&](const FLevelPlacedTileCell& Cell) { return LevelRoomCoresImpl::IsFloorFor(Layout, Block, Cell.Cell, Core.bAllowsDoorCells); }))
 			{
-				FLevelCorePlacement& Fit = Fits.Add_GetRef({Block, INDEX_NONE, Anchor, Rotation});
-				for (const FLevelPlacedTileCell& Cell : Placed)
-				{
-					Fit.Cells.Add(Cell.Cell);
-					Fit.Roles.Add(Cell.Role);
-				}
+				Fits.Add(LevelRoomCoresImpl::MakePlacement({Block, INDEX_NONE, Anchor, Rotation}, Placed));
 			}
 		}
 	}

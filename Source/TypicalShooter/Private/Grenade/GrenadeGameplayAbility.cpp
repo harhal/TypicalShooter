@@ -1,6 +1,7 @@
 #include "Grenade/GrenadeGameplayAbility.h"
 
 #include "AbilitySystemComponent.h"
+#include "Carry/CarryTags.h"
 #include "Movement/MovementTags.h"
 #include "Engine/World.h"
 #include "Grenade/GrenadeProjectile.h"
@@ -26,6 +27,7 @@ UGrenadeGameplayAbility::UGrenadeGameplayAbility()
 	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
 	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::ServerOnly;
 	CancelAbilitiesWithTag.AddTag(MovementTags::Ability_Movement_Sprint); // locomotion R2: attacking ends a sprint
+	ActivationBlockedTags.AddTag(CarryTags::State_HandsFull);
 }
 
 const FGrenadeParams* UGrenadeGameplayAbility::FindParams(const UObject* ReceiverItem)

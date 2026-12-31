@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CoreMinimal.h"
+#include "Tests/LevelTileTestCells.h"
 #include "Engine/World.h"
 #include "LevelGen/LevelKeyCard.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
@@ -73,16 +74,28 @@ namespace LevelParamsTest
 		return Power;
 	}
 
+	/** The boss arena: a floor of 19 cells. */
+	inline FLevelArenaCoreOption BossArenaCore()
+	{
+		FLevelArenaCoreOption Core;
+		Core.Entry = 0;
+		Core.Weight = 1.f;
+		Core.Cells = LevelTileTestCells::MakeFloor();
+		return Core;
+	}
+
 	/** Two zones of arenas, a few of everything. */
 	inline FLevelRoomsParams Rooms()
 	{
 		FLevelRoomsParams Rooms;
 		Rooms.Radius = 5;
+		Rooms.Overflow = 2;
 		Rooms.LayerCount = 3;
 		Rooms.ArenaCount = Rooms.SmallArenaCount = 2;
 		Rooms.ZoneBlocks = {4, 6};
 		Rooms.CorridorLength = {2, 6};
-		Rooms.BigArenaSize = Rooms.BossArenaSize = {7, 12};
+		Rooms.BigArenaSize = {7, 12};
+		Rooms.BossArenaCores = {BossArenaCore()};
 		Rooms.SmallArenaSize = {3, 6};
 		Rooms.StairsChance = Rooms.LoopChance = Rooms.BrokenDoorShare = 0.3f;
 		Rooms.UnlockedShare = Rooms.SideRewardRoomShare = 0.5f;

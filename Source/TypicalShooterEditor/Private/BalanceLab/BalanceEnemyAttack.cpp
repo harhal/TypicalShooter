@@ -11,6 +11,8 @@
 #include "Enemies/EnemyLevelSettings.h"
 #include "Enemies/Types/EnemyHazardZone.h"
 #include "Enemies/Types/EnemyImpDrone.h"
+#include "Enemies/Types/EnemyPlasmaPool.h"
+#include "NeoPlasma/NeoPlasmaCore.h"
 #include "Grenade/GrenadeTypes.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/ShootingTags.h"
@@ -62,12 +64,12 @@ namespace BalanceEnemyAttacksPrivate
 	}
 
 	/** Damage steps Interval apart from Start on, the last one no later than Start + Duration. */
-	void AddSteps(FBalanceAttackCycle& Cycle, const float Start, const float Duration, const float Interval)
+	void AddSteps(TArray<float>& Times, const float Start, const float Duration, const float Interval)
 	{
 		const int32 NumSteps = FMath::FloorToInt32(Duration / Interval + KINDA_SMALL_NUMBER);
 		for (int32 Step = 1; Step <= NumSteps; ++Step)
 		{
-			Cycle.HitTimes.Add(Start + Step * Interval);
+			Times.Add(Start + Step * Interval);
 		}
 	}
 
@@ -80,16 +82,29 @@ namespace BalanceEnemyAttacksPrivate
 		return Cycle;
 	}
 
+	/** The player stays in the pool of plasma the blast leaves until it goes out. */
+	void AddPool(FBalanceAttackCycle& Cycle, const FNeoPlasmaBlast& Blast, const int32 Level)
+	{
+		if (const AEnemyPlasmaPool* Pool = Blast.PoolClass ? Cast<AEnemyPlasmaPool>(Blast.PoolClass->GetDefaultObject()) : nullptr)
+		{
+			const float Interval = FMath::Max(Pool->DamageInterval, UBalanceLabSettings::Get().MinInterval);
+			Cycle.BurnDamage = MakeCycle(Pool->DamagePerSecond * Interval, Level).Damage;
+			AddSteps(Cycle.BurnTimes, Cycle.CommitTime, Pool->PoolTime, Interval);
+		}
+	}
+
 	/** Hover, dash from its full reach, fuse, blast at contact distance. */
 	FBalanceAttackCycle MakeBlast(const AEnemyImpDrone& Drone, const UEnemyDashAbility& Dash, const int32 Level)
 	{
 		FRadialDamageExplosion Blast;
-		Blast.EdgeDamageShare = Drone.ExplosionEdgeShare;
-		const float Share = Blast.GetShare(Dash.ContactDistance, Drone.ExplosionRadius);
+		Blast.EdgeDamageShare = Drone.GetBlast().EdgeShare;
+		const float Share = Blast.GetShare(Dash.ContactDistance, Drone.GetBlast().Radius);
 		const float DashTime = FMath::Clamp((Dash.Range - Dash.ContactDistance) / Dash.DashSpeed, 0.f, Dash.MaxDashTime);
-		FBalanceAttackCycle Cycle = MakeCycle(Drone.ExplosionDamage * Share, Level);
+		FBalanceAttackCycle Cycle = MakeCycle(Drone.GetBlast().Damage * Share, Level);
 		Cycle.HitTimes = { Dash.DashWindUp + DashTime + Dash.FuseTime };
 		Cycle.Length = Cycle.HitTimes[0];
+		Cycle.CommitTime = Cycle.HitTimes[0];
+		AddPool(Cycle, Drone.GetBlast(), Level);
 		Cycle.bOnce = true;
 		return Cycle;
 	}
@@ -100,7 +115,7 @@ namespace BalanceEnemyAttacksPrivate
 		const TSubclassOf<AEnemyHazardZone> ZoneClass = Mark.ZoneClass ? Mark.ZoneClass : TSubclassOf<AEnemyHazardZone>(AEnemyHazardZone::StaticClass());
 		const float Interval = FMath::Max(ZoneClass.GetDefaultObject()->DamageInterval, UBalanceLabSettings::Get().MinInterval);
 		FBalanceAttackCycle Cycle = MakeCycle(Mark.ZoneDamagePerSecond * Interval, Level);
-		AddSteps(Cycle, Mark.MarkDelay, Mark.ZoneTime, Interval);
+		AddSteps(Cycle.HitTimes, Mark.MarkDelay, Mark.ZoneTime, Interval);
 		Cycle.CommitTime = Mark.MarkDelay;
 		Cycle.Length = Mark.MarkDelay + Mark.Cooldown;
 		return Cycle;

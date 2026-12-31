@@ -109,11 +109,12 @@
 - **Коллайдеры на костях** (`Enemies/EnemyHitBodies.h`, общее правило для всех врагов): снаряды и трассы `Visibility` ловит не
   капсула, а физический ассет меша — его тела следуют за костями. Выстрел сквозь пустой угол капсулы пролетает мимо, выстрел в
   выступающую ногу попадает. Капсула остаётся для движения, навмеша и расстояний. `Apply` в `BeginPlay` на каждой машине настраивает
-  меш сам, что бы ни стояло в блюпринте; поза обновляется, даже если врага не видно (выделенный сервер). У врага без скелетного
-  меша (пока кастер и призыватель) попадания по-прежнему ловит капсула. Мёртвое тело снаряды не ловит.
+  меш сам, что бы ни стояло в блюпринте; поза обновляется, даже если врага не видно (выделенный сервер). Части тела вне скелета
+  (или у врага без него) — `UEnemyBodyPartComponent`, часть может быть щитом ([BossCentaur](BossCentaur.md)). Нет ни того ни другого — попадания
+  ловит капсула. Мёртвое тело снаряды не ловит.
 - Смерть врага (`Die`, сервер, по `UHealthComponent::GetDepletedDelegate`): отпускает атаку и отменяет абилки,
   останавливает движение, выключает коллизию капсулы и меша, отцепляется от контроллера, шлёт `OnDied` /
-  `GetDiedDelegate()` и падает рэгдоллом (`UDeathRagdollComponent`, см. `Locomotion.md`) и исчезает через `DeathLifeSpan` (`BP_Enemy`: 5 с,
+  `GetDiedDelegate()`, на каждой машине вызывает событие блюпринта `OnBodyDied` (погасить огни) и падает рэгдоллом (`UDeathRagdollComponent`, см. `Locomotion.md`) и исчезает через `DeathLifeSpan` или, с `Body Stays`, лежит до конца уровня (`BP_Enemy`: 5 с,
   по умолчанию 0.1 с). Мёртвый враг не стреляет (`SetFiring` игнорируется).
 - Решение стрелять — `CanShootAt(Target)`: цель в пределах конца огня основной атаки и трасса `Visibility` от дула до
   центра цели ничего не задевает (или задевает саму цель); `UpdateFiring(Target)` = `SetFiring(CanShootAt(Target))`.
@@ -128,7 +129,7 @@
   сектор (`SectorYaw`), точка строится от него и не выходит за его пределы — см. [EnemyCoordination.md](EnemyCoordination.md).
 - Директор — [`UEnemyDirectorSubsystem`](../../Source/TypicalShooter/Public/Enemies/EnemyDirectorSubsystem.h)
   (`UWorldSubsystem`): враг регистрируется на сервере в `BeginPlay` и снимается при смерти и в `EndPlay`;
-  `GetEnemies()` — живые враги, `FindTargetFor(Enemy)` — ближайшая пешка игрока (по контроллерам игроков). Он же
+  `GetEnemies()` — живые враги, `FindTargetFor(Enemy)` — пешка ближайшего живого игрока (`EnemyPrey::FindLiving`). Он же
   координирует группы врагов по цели (роли, сектора, токены атаки) — см. [EnemyCoordination.md](EnemyCoordination.md).
 - Контроллер — [`AEnemyAIController`](../../Source/TypicalShooter/Public/Enemies/EnemyAIController.h) (у врага
   `AIControllerClass`, `AutoPossessAI = PlacedInWorldOrSpawned`): `UStateTreeAIComponent` без автозапуска; при захвате
@@ -259,6 +260,8 @@ HUD: `BP_HUD` → `HealthCounter` (`UHealthCounterWidget`), левый нижн�
 - В «голом» тестовом мире нет навигационной системы: `MoveToLocation` не стартует даже по прямой. Тесты движения
   вызывают `EnemiesTest::AddNavigation` (система без навданных — прямые перемещения работают).
 - StateTree-тулсет Unreal MCP только читает деревья: они правятся руками в редакторе.
+- Капсула шире 35 см переводит врага на сетку боссов ([BossCentaur](BossCentaur.md)), где узких проходов нет: такому типу размер агента задаётся в
+  блюпринте (`Character Movement` → `Nav Agent Props`, `Update Nav Agent with Owners Collision` выключен).
 - При загрузке уровня `LogNavigation` предупреждает «Recreating dtNavMesh instance» — сохранённый `RecastNavMesh` пуст,
   навмеш пересобирается в рантайме (динамическая генерация); безвредно.
 - Враги не различают «своих»: снаряд врага ранит другого врага, если тот влезет на линию огня после выстрела

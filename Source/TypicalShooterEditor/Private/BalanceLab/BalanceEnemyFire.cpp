@@ -95,10 +95,15 @@ void FBalanceEnemyFire::StartAttack(const int32 Id)
 {
 	const FBalanceAttackCycle& Attack = Enemies[Id].Attack;
 	FMember& Member = Members[Id];
-	for (const float HitTime : Attack.HitTimes)
+	const auto AddHits = [this, &Attack, &Member, Id](const TArray<float>& Times, const FShotDamage& Damage)
 	{
-		PendingHits.Add({ { Member.ReadyTime + HitTime, &Attack.Damage }, Id, Member.ReadyTime + Attack.CommitTime });
-	}
+		for (const float Time : Times)
+		{
+			PendingHits.Add({ { Member.ReadyTime + Time, &Damage }, Id, Member.ReadyTime + Attack.CommitTime });
+		}
+	};
+	AddHits(Attack.HitTimes, Attack.Damage);
+	AddHits(Attack.BurnTimes, Attack.BurnDamage);
 	Member.ReadyTime = Attack.bOnce ? UE_BIG_NUMBER : Member.ReadyTime + FMath::Max(Attack.Length, UBalanceLabSettings::Get().GetFrameTime());
 }
 

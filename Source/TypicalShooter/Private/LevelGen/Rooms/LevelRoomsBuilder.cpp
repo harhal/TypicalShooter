@@ -139,7 +139,7 @@ void ALevelRoomsBuilder::ApplyBuildInfo(const FLevelBuildInfo& Info)
 		return;
 	}
 	FLevelRoomLayout Generated;
-	if (!LevelRooms::Generate(Info.Rooms, Info.Seed, 1, Generated))
+	if (!LevelRooms::Generate(LevelRoomStyles::GetPlanParams(Info.Biome->Rooms, Info.Rooms), Info.Seed, 1, Generated))
 	{
 		UE_LOG(LogTypicalShooter, Error, TEXT("Room level build %d: seed %d does not generate here"), Info.BuildNumber, Info.Seed);
 		return;

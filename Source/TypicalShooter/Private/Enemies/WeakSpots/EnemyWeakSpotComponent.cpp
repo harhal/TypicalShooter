@@ -3,6 +3,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/EnemyBodyBone.h"
+#include "Enemies/EnemyBodyPartComponent.h"
 #include "Enemies/EnemyCharacter.h"
 #include "Enemies/Types/EnemyLook.h"
 #include "Enemies/Types/EnemyShape.h"
@@ -30,7 +31,7 @@ float UEnemyWeakSpotComponent::GetMultiplier() const
 }
 
 UEnemyWeakSpotComponent* UEnemyWeakSpotComponent::FindHit(const AActor& Actor, const FVector& Start,
-	const FVector& Direction, const float ShotRadius)
+	const FVector& Direction, const float ShotRadius, const UPrimitiveComponent* HitPart)
 {
 	const TInlineComponentArray<UEnemyWeakSpotComponent*> Spots(&Actor);
 	if (Spots.IsEmpty())
@@ -50,7 +51,8 @@ UEnemyWeakSpotComponent* UEnemyWeakSpotComponent::FindHit(const AActor& Actor, c
 		const UEnemyWeakSpotComponent* Spot = Spots[Index];
 		const FVector Center = Spot->GetComponentLocation();
 		const double Reach = Spot->GetScaledSphereRadius() + ShotRadius;
-		if (FVector::DistSquared(FMath::ClosestPointOnSegment(Center, Start, End), Center) <= Reach * Reach)
+		const UEnemyBodyPartComponent* Part = Cast<UEnemyBodyPartComponent>(Spot->GetAttachParent());
+		if (Part ? Part == HitPart : FVector::DistSquared(FMath::ClosestPointOnSegment(Center, Start, End), Center) <= Reach * Reach)
 		{
 			Parts.Add({ Index, Spot->GetMultiplier() });
 		}

@@ -102,7 +102,22 @@ void ALevelCover::OnDepleted()
 
 bool ALevelCover::Break()
 {
-	if (!HasAuthority() || !IsDestructible() || bBroken)
+	return IsDestructible() && BreakNow();
+}
+
+bool ALevelCover::Smash()
+{
+	return CanBeSmashed() && BreakNow();
+}
+
+bool ALevelCover::CanBeSmashed() const
+{
+	return Kind != ELevelCoverKind::Pillar && !bBroken;
+}
+
+bool ALevelCover::BreakNow()
+{
+	if (!HasAuthority() || bBroken)
 	{
 		return false;
 	}

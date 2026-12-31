@@ -7,6 +7,7 @@
 #include "Misc/DataValidation.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/HitMarkerComponent.h"
+#include "Shooting/ShotBlocker.h"
 #include "Shooting/ShotCollision.h"
 #include "Shooting/ShotDamageReceiver.h"
 #include "Shooting/ShotProjectileMovementComponent.h"
@@ -59,6 +60,14 @@ AShotProjectile* AShotProjectile::SpawnShot(UWorld* World, const TSubclassOf<ASh
 
 bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 {
+	if (IShotBlocker* Blocker = Cast<IShotBlocker>(Hit.GetComponent()); Blocker && Blocker->BlocksShots())
+	{
+		if (HasAuthority())
+		{
+			Blocker->NotifyShotBlocked(Hit.ImpactPoint);
+		}
+		return false;
+	}
 	if (HasAuthority())
 	{
 		UEnemyWeakSpotComponent* Spot = FindWeakSpot(Hit);
@@ -92,7 +101,8 @@ bool AShotProjectile::HandleShotHit(const FHitResult& Hit)
 UEnemyWeakSpotComponent* AShotProjectile::FindWeakSpot(const FHitResult& Hit) const
 {
 	const AActor* Target = Hit.GetActor();
-	return Target ? UEnemyWeakSpotComponent::FindHit(*Target, Hit.TraceStart, Movement->Velocity, Collision->GetScaledSphereRadius()) : nullptr;
+	return Target ? UEnemyWeakSpotComponent::FindHit(*Target, Hit.TraceStart, Movement->Velocity, Collision->GetScaledSphereRadius(), Hit.GetComponent())
+		: nullptr;
 }
 
 void AShotProjectile::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

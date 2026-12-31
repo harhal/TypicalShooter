@@ -15,7 +15,8 @@ FBalanceEnemy BalanceEnemies::Resolve(const TSubclassOf<AEnemyCharacter>& EnemyC
 	if (const AEnemyCharacter* Defaults = EnemyClass ? EnemyClass.GetDefaultObject() : nullptr)
 	{
 		Enemy.Health = Defaults->GetHealth()->MaxHealth * GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(Level);
-		Enemy.HeadMultiplier = Defaults->GetHeadWeakSpot()->GetMultiplier();
+		// An armoured head takes what the body takes.
+		Enemy.HeadMultiplier = Defaults->GetHeadWeakSpot() ? Defaults->GetHeadWeakSpot()->GetMultiplier() : 1.f;
 		Enemy.Attack = BalanceEnemyAttacks::Resolve(*Defaults, Level);
 		Enemy.bHasUncountedEffects = Defaults->IsA<AEnemyHacker>() || Defaults->IsA<AEnemyBuffer>() || Defaults->IsA<AEnemySummoner>();
 	}

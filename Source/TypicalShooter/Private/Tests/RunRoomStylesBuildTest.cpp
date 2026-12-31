@@ -22,6 +22,7 @@ bool FRunRoomStylesBuiltTest::RunTest(const FString& Parameters)
 	const_cast<ULevelRoomStyle*>(Biome->Rooms.RewardRoomStyle.Get())->TileSet = FloorSet(ALevelTileTestPieceE::StaticClass());
 	GetElevatorStyle(*Biome).TileSet = FloorSet(ALevelTileTestPieceF::StaticClass());
 	GetBossArenaStyle(*Biome).TileSet = FloorSet(ALevelTileTestPieceG::StaticClass());
+	EnsureBossCore(*Biome);
 	const ALevelRoomsBuilder* Builder = SpawnBuilder(*Fixture.World, nullptr, Biome, 7);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 

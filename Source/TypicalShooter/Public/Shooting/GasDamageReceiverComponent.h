@@ -11,6 +11,7 @@
 class UGameplayEffect;
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FShotDamageReceived, const FShotDamage&, const FHitResult&);
+DECLARE_DELEGATE_RetVal_OneParam(float, FShotDamageScale, const FHitResult&);
 
 UCLASS(ClassGroup = (Shooting), meta = (BlueprintSpawnableComponent))
 class TYPICALSHOOTER_API UGasDamageReceiverComponent : public UActorComponent, public IShotDamageReceiver
@@ -29,6 +30,10 @@ public:
 	/** Server: a hit arrived, fired before its damage is applied (so before a depletion it causes). */
 	FShotDamageReceived& GetDamageReceivedDelegate() { return DamageReceived; }
 
+	/** Server: how much of a hit's damage the owner takes, by where it hit; unbound: all of it. */
+	FShotDamageScale& GetDamageScale() { return DamageScale; }
+
 private:
 	FShotDamageReceived DamageReceived;
+	FShotDamageScale DamageScale;
 };

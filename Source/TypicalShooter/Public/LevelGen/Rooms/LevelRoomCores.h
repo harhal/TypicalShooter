@@ -18,6 +18,8 @@ struct TYPICALSHOOTER_API FLevelCoreCandidate
 	/** Index into the cores Place is given. */
 	int32 Core = INDEX_NONE;
 	float Weight = 0.f;
+	/** Its entry in the tile set's role. */
+	int32 Entry = INDEX_NONE;
 };
 
 /** A core placed in a room. */
@@ -67,7 +69,7 @@ namespace LevelRoomCores
 		const TArray<const ULevelTileSet*>& BlockSets, TArray<const ALevelCoreTileActor*>& Cores);
 
 	/**
-	 * At most one core per room: with its kind's chance, one of the block's candidates by weight; a core
+	 * At most one core per room. A block that has a core's shape gets that core where the plan put it (ArenaCores R1); else with its kind's chance, one of the block's candidates by weight; a core
 	 * that fits nowhere is dropped and another picked (a core leaves free cells for the reward tiles of the rewards its loaded
 	 * prefab has no reward point for, and in a fight block without spawn points of its own a spawn cell,
 	 * LevelRoomPointTiles::IsSpawnCell; TileOccupancy R4; a shop's tile stands with its back, +X, at a wall away from the doors); its place at random among the fits. Each block has its own random

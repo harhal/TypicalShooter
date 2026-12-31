@@ -11,6 +11,7 @@
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
+#include "NeoPlasma/NeoPlasmaBlast.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
@@ -110,7 +111,7 @@ bool FEnemiesTypesKamikazeDashDodgeTest::RunTest(const FString& Parameters)
 	S.Attack();
 	F.Tick(Dash.DashWindUp + 0.05f);
 	// The dash goes for where the player stood; the player steps well aside.
-	S.Target->SetActorLocation(S.Target->GetActorLocation() + FVector(0.f, S.Drone->ExplosionRadius + 300.f, 0.f));
+	S.Target->SetActorLocation(S.Target->GetActorLocation() + FVector(0.f, S.Drone->GetBlast().Radius + 300.f, 0.f));
 	F.Tick(Dash.MaxDashTime + Dash.FuseTime + 0.3f);
 	TestTrue(TEXT("It blew up anyway"), !S.Drone.IsValid() || S.Drone->IsDead());
 	TestEqual(TEXT("Out of the blast"), S.TargetLost(), 0.f, 0.01f);

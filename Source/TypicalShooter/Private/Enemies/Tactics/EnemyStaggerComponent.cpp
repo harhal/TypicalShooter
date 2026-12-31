@@ -45,11 +45,11 @@ void UEnemyStaggerComponent::OnHealthChanged(const FOnAttributeChangeData& Data)
 	const float MaxHealth = Asc->GetNumericAttribute(UHealthAttributeSet::GetMaxHealthAttribute());
 	if (Meter.AddDamage(Damage, MaxHealth, GetWorld()->GetTimeSeconds(), Settings))
 	{
-		StartStagger();
+		Stagger(Settings.Duration);
 	}
 }
 
-void UEnemyStaggerComponent::StartStagger()
+void UEnemyStaggerComponent::Stagger(const float Duration)
 {
 	if (AEnemyCharacter* Enemy = Cast<AEnemyCharacter>(GetOwner()))
 	{
@@ -59,10 +59,10 @@ void UEnemyStaggerComponent::StartStagger()
 		{
 			Asc->CancelAllAbilities();
 			const FGameplayEffectSpecHandle Spec = Asc->MakeOutgoingSpec(UEnemyStaggerEffect::StaticClass(), Enemy->GetEnemyLevel(), Asc->MakeEffectContext());
-			Spec.Data->SetSetByCallerMagnitude(EnemyTags::Data_Duration, Settings.Duration);
+			Spec.Data->SetSetByCallerMagnitude(EnemyTags::Data_Duration, Duration);
 			Asc->ApplyGameplayEffectSpecToSelf(*Spec.Data);
 		}
 	}
-	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: staggered for %.2f s"), *GetNameSafe(GetOwner()), Settings.Duration);
+	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: staggered for %.2f s"), *GetNameSafe(GetOwner()), Duration);
 	StaggeredDelegate.Broadcast();
 }

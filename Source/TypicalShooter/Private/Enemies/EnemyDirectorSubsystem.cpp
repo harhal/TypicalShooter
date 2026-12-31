@@ -5,8 +5,9 @@
 #include "Enemies/Coordination/EnemyCoordinationDebug.h"
 #include "Enemies/Coordination/EnemyCoordinationSettings.h"
 #include "Enemies/EnemyCharacter.h"
+#include "Enemies/EnemyPrey.h"
 #include "Engine/World.h"
-#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 
 void UEnemyDirectorSubsystem::Register(AEnemyCharacter* Enemy)
 {
@@ -46,11 +47,10 @@ APawn* UEnemyDirectorSubsystem::FindTargetFor(const AActor* Enemy) const
 	}
 	APawn* Nearest = nullptr;
 	double NearestDistSq = TNumericLimits<double>::Max();
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	for (APawn* Pawn : EnemyPrey::FindLiving(*GetWorld()))
 	{
-		APawn* Pawn = It->IsValid() ? (*It)->GetPawn() : nullptr;
-		const double DistSq = Pawn ? FVector::DistSquared(Pawn->GetActorLocation(), Enemy->GetActorLocation()) : 0.0;
-		if (IsValid(Pawn) && DistSq < NearestDistSq)
+		const double DistSq = FVector::DistSquared(Pawn->GetActorLocation(), Enemy->GetActorLocation());
+		if (DistSq < NearestDistSq)
 		{
 			Nearest = Pawn;
 			NearestDistSq = DistSq;

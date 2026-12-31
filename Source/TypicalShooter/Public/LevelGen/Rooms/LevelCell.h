@@ -63,10 +63,12 @@ struct TYPICALSHOOTER_API FLevelCellSpace
 {
 	int32 Radius = 0;
 	int32 LayerCount = 1;
+	/** Cells past the edge that may be taken now: a part of the level found no room inside (ArenaCores R15). */
+	int32 Overflow = 0;
 
 	bool Contains(const FLevelCell& Cell) const;
 
-	/** Every cell, layer by layer, each layer in spiral order (deterministic). */
+	/** Every cell inside the edge, layer by layer, each layer in spiral order (deterministic). */
 	TArray<FLevelCell> GetCells() const;
 
 	/** Neighbours inside the space: faces in order, then up, then down. */

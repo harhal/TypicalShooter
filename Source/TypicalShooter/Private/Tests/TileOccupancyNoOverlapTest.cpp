@@ -55,7 +55,8 @@ namespace TileOccupancyNoOverlapTest
 		}
 		for (const FLevelCorePlacement& Placement : Builder.GetCorePlacements())
 		{
-			for (const FLevelCell& Cell : Placement.Cells)
+			// Its Free cells are for the other tiles (CoreEditor R2).
+			for (const FLevelCell& Cell : Placement.GetTakenCells())
 			{
 				Take(Cell, TEXT("core"));
 			}

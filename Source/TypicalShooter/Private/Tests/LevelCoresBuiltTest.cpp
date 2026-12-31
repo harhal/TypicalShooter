@@ -52,11 +52,15 @@ bool FLevelCoresBuiltTest::RunTest(const FString& Parameters)
 	Builder->FinishSpawning(FTransform::Identity);
 	const FLevelRoomLayout& Layout = Builder->GetLayout();
 
-	TestEqual(TEXT("The builder knows the styles' cores"), Builder->GetCores().Num(), 2);
+	TestEqual(TEXT("The builder knows the styles' cores, the boss arena's too"), Builder->GetCores().Num(), 3);
 	int32 Halls = 0;
 	int32 Counters = 0;
 	for (const FLevelCorePlacement& Placement : Builder->GetCorePlacements())
 	{
+		if (Builder->GetLayout().Blocks[Placement.Block].Kind == ELevelRoomKind::BossArena)
+		{
+			continue; // its core is its shape: ArenaCores.BossArena
+		}
 		UClass* Core = Builder->GetCores()[Placement.Core]->GetClass();
 		const FString What = FString::Printf(TEXT("Core in block %d"), Placement.Block);
 		const FRotator Yaw(0.f, FLevelGeometry::GetFaceYaw(HexFaces::FromIndex(Placement.Rotation)), 0.f);

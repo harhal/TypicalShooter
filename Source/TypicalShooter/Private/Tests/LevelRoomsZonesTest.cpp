@@ -137,11 +137,14 @@ bool FLevelRoomsLayersTest::RunTest(const FString& Parameters)
 		}
 		++Built;
 		TSet<int32> Layers;
+		// The edge is soft (ArenaCores R15, checked by ArenaCores.Overflow), the layers are not.
+		FLevelCellSpace Allowed = Layout.Space;
+		Allowed.Overflow = Params.Overflow;
 		for (const FLevelBlock& Block : Layout.Blocks)
 		{
 			for (const FLevelCell& Cell : Block.Cells)
 			{
-				TestTrue(FString::Printf(TEXT("Seed %d: cell inside the layers"), Seed), Layout.Space.Contains(Cell));
+				TestTrue(FString::Printf(TEXT("Seed %d: cell inside the layers"), Seed), Allowed.Contains(Cell));
 				if (!Block.IsShaft() || Layout.GetElevatorCell(&Block - Layout.Blocks.GetData()) == Cell)
 				{
 					Layers.Add(Cell.Layer); // a shaft reaches the other layers only by its cab

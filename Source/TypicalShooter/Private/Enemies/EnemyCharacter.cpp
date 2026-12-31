@@ -22,6 +22,7 @@
 #include "Shooting/AttackAttributeSet.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/GasDamageReceiverComponent.h"
+#include "Net/UnrealNetwork.h"
 #include "Shooting/HealthAttributeSet.h"
 #include "Shooting/HealthComponent.h"
 #include "Shooting/ShotAim.h"
@@ -59,8 +60,11 @@ AEnemyCharacter::AEnemyCharacter(const FObjectInitializer& ObjectInitializer)
 	Muzzle->SetupAttachment(GetCapsuleComponent());
 	Muzzle->ComponentTags.Add(FShotAim::GetMuzzleTag());
 
-	HeadWeakSpot = CreateDefaultSubobject<UEnemyWeakSpotComponent>(TEXT("Head Weak Spot"));
-	HeadWeakSpot->SetupAttachment(GetCapsuleComponent());
+	HeadWeakSpot = CreateOptionalDefaultSubobject<UEnemyWeakSpotComponent>(TEXT("Head Weak Spot"));
+	if (HeadWeakSpot)
+	{
+		HeadWeakSpot->SetupAttachment(GetCapsuleComponent());
+	}
 
 	// Steer around other enemies (RVO): path following ignores pawns, and an ally standing on the path would otherwise
 	// stop an enemy on its way to its sector for good.
@@ -89,8 +93,14 @@ void AEnemyCharacter::ApplyOrientationMode(const EEnemyOrientationMode Mode)
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	// The movement component turns the body at RotationRate in both modes: no snapping to the controller.
 	bUseControllerRotationYaw = false;
-	Movement->bUseControllerDesiredRotation = Mode == EEnemyOrientationMode::Strafe;
-	Movement->bOrientRotationToMovement = Mode == EEnemyOrientationMode::OrientToMovement;
+	Movement->bUseControllerDesiredRotation = !bFacingHeld && Mode == EEnemyOrientationMode::Strafe;
+	Movement->bOrientRotationToMovement = !bFacingHeld && Mode == EEnemyOrientationMode::OrientToMovement;
+}
+
+void AEnemyCharacter::HoldFacing(const bool bHold)
+{
+	bFacingHeld = bHold;
+	ApplyOrientationMode(OrientationMode);
 }
 
 UAbilitySystemComponent* AEnemyCharacter::GetAbilitySystemComponent() const
@@ -128,11 +138,19 @@ void AEnemyCharacter::SetFiring(const bool bFire)
 void AEnemyCharacter::BeginPlay()
 {
 	EnemyHitBodies::Apply(*this);
+	if (bDead)
+	{
+		RemoveDeadCollision(); // to who joins later
+	}
 	// Before the components' BeginPlay: the health component reads the ASC and MaxHealth there.
 	Gas->InitAbilityActorInfo(this, this);
 	Health->MaxHealth *= GetDefault<UEnemyLevelSettings>()->GetHealthMultiplier(EnemyLevel);
 	GetCharacterMovement()->MaxWalkSpeed *= GetDefault<UEnemyLevelSettings>()->GetMoveSpeedMultiplier(EnemyLevel);
 	Super::BeginPlay();
+	if (bDead)
+	{
+		OnBodyDied();
+	}
 	if (HasAuthority())
 	{
 		GrantAttack();
@@ -216,6 +234,28 @@ void AEnemyCharacter::UpdateFiring(const AActor* Target)
 	SetFiring(CanShootAt(Target));
 }
 
+void AEnemyCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AEnemyCharacter, bDead);
+}
+
+void AEnemyCharacter::OnRep_Dead()
+{
+	// Before BeginPlay: that does it.
+	if (HasActorBegunPlay())
+	{
+		RemoveDeadCollision();
+		OnBodyDied();
+	}
+}
+
+void AEnemyCharacter::RemoveDeadCollision()
+{
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	EnemyHitBodies::Disable(*this);
+}
+
 void AEnemyCharacter::Die()
 {
 	if (bDead)
@@ -229,20 +269,20 @@ void AEnemyCharacter::Die()
 
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->DisableMovement();
-	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	EnemyHitBodies::Disable(*this);
+	RemoveDeadCollision();
 	if (AController* OwnController = GetController())
 	{
 		OwnController->StopMovement();
 	}
 	DetachFromControllerPendingDestroy();
-	SetLifeSpan(DeathLifeSpan);
+	SetLifeSpan(bBodyStays ? 0.f : DeathLifeSpan);
 	if (UEnemyDirectorSubsystem* Director = GetWorld()->GetSubsystem<UEnemyDirectorSubsystem>())
 	{
 		Director->Unregister(this);
 	}
 
 	UE_LOG(LogTypicalShooter, Log, TEXT("Enemy %s died"), *GetName());
+	OnBodyDied();
 	DiedDelegate.Broadcast(this);
 	OnDied.Broadcast(this);
 }
@@ -275,9 +315,9 @@ EDataValidationResult AEnemyCharacter::IsDataValid(FDataValidationContext& Conte
 	{
 		Context.AddError(INVTEXT("The enemy cannot walk: Character Movement -> Max Walk Speed."));
 	}
-	if (DeathLifeSpan <= 0.f)
+	if (!bBodyStays && DeathLifeSpan <= 0.f)
 	{
-		Context.AddError(INVTEXT("The dead body never goes away: Death Life Span."));
+		Context.AddError(INVTEXT("The dead body never goes away: Death Life Span, or Body Stays."));
 	}
 	if (AttackAbility && AttackStats.IsEmpty())
 	{

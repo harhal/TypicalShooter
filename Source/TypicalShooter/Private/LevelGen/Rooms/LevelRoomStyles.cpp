@@ -6,7 +6,10 @@
 #include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
 #include "LevelGen/Rooms/LevelElevatorStyle.h"
+#include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelShopStyle.h"
+#include "LevelGen/Tiles/LevelCoreTileActor.h"
+#include "LevelGen/Tiles/LevelTileSet.h"
 #include "Loot/LootRandom.h"
 
 namespace LevelRoomStylesImpl
@@ -99,9 +102,9 @@ TArray<const ULevelRoomStyle*> LevelRoomStyles::Pick(const FLevelBiomeRooms& Roo
 	return Result;
 }
 
-TArray<FLevelRoomHeightOption> LevelRoomStyles::GetHeightOptions(const TArray<FLevelArenaStyleEntry>& Entries)
+TArray<FLevelArenaStyleOption> LevelRoomStyles::GetArenaOptions(const TArray<FLevelArenaStyleEntry>& Entries)
 {
-	TArray<FLevelRoomHeightOption> Options;
+	TArray<FLevelArenaStyleOption> Options;
 	for (const FLevelArenaStyleEntry& Entry : Entries)
 	{
 		Options.Add({Entry.Style ? Entry.Style->Height : ELevelRoomHeight::OneLayer, Entry.Style ? Entry.Weight : 0.f});
@@ -109,18 +112,42 @@ TArray<FLevelRoomHeightOption> LevelRoomStyles::GetHeightOptions(const TArray<FL
 	return Options;
 }
 
+TArray<FLevelArenaCoreOption> LevelRoomStyles::GetCores(const ULevelRoomStyle& Style)
+{
+	TArray<FLevelArenaCoreOption> Cores;
+	const FLevelTileSetRole* Role = Style.TileSet ? Style.TileSet->FindRole(ELevelTileRole::Core) : nullptr;
+	for (int32 Index = 0; Role && Index < Role->Entries.Num(); ++Index)
+	{
+		if (const ALevelCoreTileActor* Core = Cast<ALevelCoreTileActor>(Role->Entries[Index].LoadTile()))
+		{
+			FLevelArenaCoreOption& Added = Cores.AddDefaulted_GetRef();
+			Added.Entry = Index;
+			Added.Weight = Role->Entries[Index].Weight;
+			Added.Cells = Core->Cells;
+		}
+	}
+	return Cores;
+}
+
 void LevelRoomStyles::FillPlanParams(const FLevelBiomeRooms& Rooms, FLevelRoomsParams& Params)
 {
-	Params.BigArenaHeights = GetHeightOptions(Rooms.BigArenaStyles);
+	Params.BigArenaStyles = GetArenaOptions(Rooms.BigArenaStyles);
 	if (const ULevelBossArenaStyle* Boss = Rooms.BossArenaStyle)
 	{
-		Params.BossArenaSize = Boss->Size;
 		Params.BossArenaHeight = Boss->Height;
+		Params.BossArenaCores = GetCores(*Boss);
 	}
 	if (const ULevelCorridorStyle* Corridors = Rooms.CorridorStyle)
 	{
 		Params.CorridorStraightChance = Corridors->StraightChance;
 	}
+}
+
+FLevelRoomsParams LevelRoomStyles::GetPlanParams(const FLevelBiomeRooms& Rooms, const FLevelRoomsParams& Params)
+{
+	FLevelRoomsParams Filled = Params;
+	FillPlanParams(Rooms, Filled);
+	return Filled;
 }
 
 TArray<const ULevelTileSet*> LevelRoomStyles::GetAllTileSets(const FLevelBiomeRooms& Rooms)

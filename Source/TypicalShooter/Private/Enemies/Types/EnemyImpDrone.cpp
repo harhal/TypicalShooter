@@ -4,12 +4,13 @@
 #include "Components/CapsuleComponent.h"
 #include "Enemies/Abilities/EnemyTags.h"
 #include "Enemies/EnemyLevelSettings.h"
-#include "Enemies/Types/EnemyExplosion.h"
 #include "Enemies/Types/EnemyLookComponent.h"
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Misc/DataValidation.h"
+#include "NeoPlasma/NeoPlasmaCore.h"
 #include "Net/UnrealNetwork.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/HealthComponent.h"
@@ -34,6 +35,7 @@ void AEnemyImpDrone::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AEnemyImpDrone, Mode);
+	DOREPLIFETIME(AEnemyImpDrone, bCoreGone);
 }
 
 void AEnemyImpDrone::TakeOff(const AActor* Target)
@@ -104,12 +106,37 @@ void AEnemyImpDrone::HandleDied(AEnemyCharacter* Enemy)
 	{
 		return; // detonated: the explosion follows right away
 	}
-	// A fuse lit by the dash keeps burning; otherwise the death fuse.
-	if (Telegraph->GetKind() != EEnemyTelegraphKind::Fuse)
+	// A fuse lit by the dash keeps burning.
+	if (Telegraph->GetKind() == EEnemyTelegraphKind::Fuse)
 	{
-		Telegraph->Start(EEnemyTelegraphKind::Fuse, DeathFuseTime);
+		SetLifeSpan(Telegraph->GetRemaining() + BodyAfterExplosion);
+		return;
 	}
-	SetLifeSpan(Telegraph->GetRemaining() + BodyAfterExplosion);
+	DropCore();
+}
+
+void AEnemyImpDrone::DropCore()
+{
+	const FVector Toss = FMath::VRand().GetSafeNormal2D() * CoreToss.X + FVector(0.0, 0.0, CoreToss.Y);
+	ANeoPlasmaCore::Drop(*GetWorld(), CoreClass, FTransform(GetTankWeakSpot()->GetComponentLocation()), Toss, GetDamageScale());
+	LoseCore();
+}
+
+void AEnemyImpDrone::LoseCore()
+{
+	bCoreGone = true;
+	OnCoreGone();
+	ForceNetUpdate();
+}
+
+float AEnemyImpDrone::GetDamageScale() const
+{
+	return GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(GetEnemyLevel());
+}
+
+const FNeoPlasmaBlast& AEnemyImpDrone::GetBlast() const
+{
+	return CoreClass ? CoreClass.GetDefaultObject()->Blast : GetDefault<ANeoPlasmaCore>()->Blast;
 }
 
 void AEnemyImpDrone::HandleTelegraphFinished(const EEnemyTelegraphKind Kind)
@@ -133,8 +160,8 @@ void AEnemyImpDrone::Explode()
 		Die(); // before the blast: its own capsule must not catch it
 	}
 	SetLifeSpan(BodyAfterExplosion);
-	const float Damage = ExplosionDamage * GetDefault<UEnemyLevelSettings>()->GetDamageMultiplier(GetEnemyLevel());
-	EnemyExplosion::Explode(*GetWorld(), GetActorLocation(), ExplosionRadius, Damage, this, ExplosionEdgeShare);
+	LoseCore();
+	GetBlast().Explode(*this, GetActorLocation(), GetDamageScale(), this);
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s: imp drone exploded"), *GetName());
 }
 
@@ -142,3 +169,14 @@ bool AEnemyImpDrone::IsHurt() const
 {
 	return GetHealth() && GetHealth()->GetHealth() < GetHealth()->GetMaxHealth();
 }
+
+#if WITH_EDITOR
+EDataValidationResult AEnemyImpDrone::IsDataValid(FDataValidationContext& Context) const
+{
+	if (!CoreClass)
+	{
+		Context.AddError(INVTEXT("The drone carries nothing that goes off or falls out: Core Class."));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context), Context.GetNumErrors() > 0 ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
+}
+#endif

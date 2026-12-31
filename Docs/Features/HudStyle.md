@@ -111,6 +111,9 @@
     заливку кулдауна на `FillRate` × прошедшее время (презентеру не нужно толкать каждый кадр).
   - Ключ-карта: модель `IKeyCard_Model` — подсистема мира `UKeyCardStatusSubsystem` (карта одна на команду, не на пешке), вид `SKeyCardIcon`,
     см. [BossArena](BossArena.md).
+  - Босс: модель `IBossHealth_Model` — подсистема мира `UBossStatusSubsystem` (босс один на команду, не на пешке), вид
+    [`SBossHealthBar`](../../Source/TypicalShooter/Public/UI/Slate/BossHealthBar.h) вверху `BP_HUD` по центру (`BossHealth`): имя, полоса, засечки
+    фаз. Размеры и цвета — `UCombatHudSettings`, категория Boss. Кто сообщает о боссе — [BossCentaur](BossCentaur.md).
   - `UAmmoCounterWidget` (имя историческое) — рамка, внутри `SPowerSourceList` (строки источников) и
     `SReceiverSlotBars` (AMMO / GRENADE / SHIELD), по презентеру на каждый.
 - Под текстом здоровья — пиксельная полоса (`SProgressBar` с плоскими кистями: дорожка Panel, заливка цветом

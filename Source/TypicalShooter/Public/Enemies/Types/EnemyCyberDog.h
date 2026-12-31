@@ -41,26 +41,12 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-protected:
-	virtual void BeginPlay() override;
-
-	/** Every machine: it died, its lights go out. */
-	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy|Cyber Dog")
-	void OnBodyDied();
-
 private:
 	/** Server: when it has arrived. */
 	double ArrivedAt = 0.0;
 
 	UPROPERTY(VisibleAnywhere, Category = "Enemy|Cyber Dog")
 	TObjectPtr<UEnemyTelegraphComponent> Telegraph;
-
-	UFUNCTION()
-	void OnRep_Dying();
-
-	/** Server sets it on death; replicated, so the body goes dark on every machine. */
-	UPROPERTY(ReplicatedUsing = OnRep_Dying)
-	bool bDying = false;
 
 	/** Replicated: clients animate the attack's phases. */
 	UPROPERTY(Replicated)

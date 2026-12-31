@@ -24,7 +24,9 @@ enum EInteractionType
 	Read,
 	Review,
 	/** Pick up what is no item (the key card, BossArena R8). */
-	PickUp
+	PickUp,
+	/** Put what is in the hands into it (NeoPlasma R16). */
+	PutIn
 };
 
 UINTERFACE(Blueprintable, BlueprintType)
@@ -80,11 +82,11 @@ public:
 	/** "OPEN", "TRADE", ... for a list row; empty for None. */
 	static FText GetActionLabel(EInteractionType Type);
 
-	/** List row text: "<action> · <name>", or the name alone without an action; empty for no actor. */
+	/** List row text: "<action> · <name>", or the name alone without an action; empty for no actor. Full hands of Viewer only put in. */
 	UFUNCTION(BlueprintCallable, BlueprintPure)
-	static FText GetCandidateLabel(AActor* Actor);
+	static FText GetCandidateLabel(AActor* Actor, const AActor* Viewer = nullptr);
 
-	/** Interactive actors in reach, best first (score from the owner's view point). */
+	/** Interactive actors in reach that the owner's hands can use now, best first (score from the owner's view point). */
 	const TArray<TWeakObjectPtr<AActor>>& GetCandidates() const { return Selection.GetCandidates(); }
 
 	/** INDEX_NONE when there are no candidates. */
@@ -97,7 +99,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void StepSelection(int32 Delta);
 
-	/** Fires when the candidate order or the selection changed. */
+	/** Fires when the candidate order, the selection or what the owner's hands do to them changed. */
 	DECLARE_MULTICAST_DELEGATE(FCandidatesChanged);
 	FCandidatesChanged& GetCandidatesChangedDelegate() { return CandidatesChanged; }
 
@@ -122,6 +124,7 @@ private:
 
 	TInteractionSelection<TWeakObjectPtr<AActor>> Selection;
 	FCandidatesChanged CandidatesChanged;
+	bool bHandsFull = false;
 
 	FTraceHandle TraceHandle = FTraceHandle();
 

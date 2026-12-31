@@ -342,9 +342,21 @@ bool FRunBuildArenaStylesTest::RunTest(const FString& Parameters)
 	Plain->Rooms.BigArenaStyles.Reset();
 	Plain->Rooms.SmallArenaStyles.Reset();
 	const ALevelRoomsBuilder* WithoutStyles = SpawnBuilder(*Fixture.World, nullptr, Plain, 7);
-	const ALevelArena* Arena = WithoutStyles->GetArenas()[0];
-	TestNull(TEXT("No style"), Arena->Style.Get());
-	TestEqual(TEXT("No waves"), Arena->Waves.Num(), 0);
+	// Arena actors come in the order of their blocks; the boss arena has a style of its own.
+	int32 Index = 0;
+	for (const FLevelBlock& Block : WithoutStyles->GetLayout().Blocks)
+	{
+		if (Block.IsArena())
+		{
+			const ALevelArena* Arena = WithoutStyles->GetArenas()[Index++];
+			if (Block.Kind != ELevelRoomKind::BossArena)
+			{
+				TestNull(TEXT("No style"), Arena->Style.Get());
+				TestEqual(TEXT("No waves"), Arena->Waves.Num(), 0);
+			}
+		}
+	}
+	TestTrue(TEXT("Arenas were checked"), Index > 1);
 	return true;
 }
 

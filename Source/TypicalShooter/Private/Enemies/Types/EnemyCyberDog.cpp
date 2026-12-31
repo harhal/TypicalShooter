@@ -43,32 +43,9 @@ void AEnemyCyberDog::Tick(const float DeltaSeconds)
 	}
 }
 
-void AEnemyCyberDog::BeginPlay()
-{
-	Super::BeginPlay();
-	if (HasAuthority())
-	{
-		GetDiedDelegate().AddWeakLambda(this, [this](AEnemyCharacter*)
-		{
-			bDying = true;
-			ForceNetUpdate();
-			OnBodyDied();
-		});
-	}
-}
-
-void AEnemyCyberDog::OnRep_Dying()
-{
-	if (bDying)
-	{
-		OnBodyDied();
-	}
-}
-
 void AEnemyCyberDog::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AEnemyCyberDog, MeleeState);
 	DOREPLIFETIME(AEnemyCyberDog, MeleeStateDuration);
-	DOREPLIFETIME(AEnemyCyberDog, bDying);
 }
