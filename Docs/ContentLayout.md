@@ -12,7 +12,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 ```
 
 - **Домен** — крупная область игры: `Levels`, `Enemies`, `Items`, `UI`, `Characters`, `Weapons`, `Input`, `Framework`,
-  `Prototyping`, `Balance`, `Story`, `NeoPlasma`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
+  `Prototyping`, `Balance`, `Story`, `NeoPlasma`, `Blood`; купленные паки — `ThirdParty/<Пак>` со своей внутренней структурой (не по правилу).
 - **Тип** — вид ассета. В `Levels` его задаёт префикс имени (таблица ниже), в остальных доменах — таблицы ниже.
 - Ассет вне комнат и биомов лежит в `Common/Common/Common`; уровни
   ниже типа сохранены, чтобы ассет, который станет своим для яруса или биома (лут биома, враг яруса), просто сменил место.
@@ -97,6 +97,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | | `Blueprints` | `BPI_TouchInterface` |
 | `Framework` | `Blueprints` | `BP_FirstPersonGameMode`, `BP_FirstPersonPlayerController`, `BP_PlayerCameraManager` |
 | `NeoPlasma` | `Blueprints` / `Meshes` / `Materials` / `Textures` | ядро НеоПлазмы `BP_NeoPlasmaCore`, лужи `BP_NeoPlasmaPool` и `BP_NeoPlasmaPool_Tank`, контейнер `BP_NeoPlasmaContainer` (`SM_NeoPlasmaContainer_*`, `MI_NeoPlasmaContainer`, `T_NeoPlasmaContainer_*`), `SM_NeoPlasmaCore`, `M_NeoPlasma` / `MI_NeoPlasma`, печать `T_NeoPlasma_Seal` |
+| `Blood` | `Rules` / `Blueprints` | числа крови `DA_BloodRules`, лужа `BP_BloodPuddle` |
 | `Prototyping` | `Meshes` / `Materials` / `Textures` | шаблонные `SM_Cube` / `SM_Ramp`…, сетка `M_PrototypeGrid`, `MI_PrototypeGrid_*` (серые коробки) |
 | `Balance` | `Presets` | `DA_Preset_*` — сетапы лаборатории баланса, только для редактора |
 | `ThirdParty` | `PA_UrbanCity/<Materials|StaticMeshes|Textures>` | используемая часть пака (`SourceArt/PackSubset`) |

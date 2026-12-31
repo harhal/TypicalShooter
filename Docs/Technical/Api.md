@@ -161,6 +161,12 @@ C++ хранит состояние и правила, поведение пиш
 - `FNeoPlasmaBattery` — ядра внутри хозяина (контейнер, бак босса): `Fill()` на сервере до начала игры, `TakeOut`, `PutIn`, `Spend`. Хозяин реплицирует её и показывает изменения сам.
 - `ANeoPlasmaContainer` — контейнер на уровне; вид — в блюпринте: `OnCoresChanged(CoresLeft, bInstant)`, `OnExploded(bInstant)` на каждой машине.
 
+## Кровь — `Blood/`
+- `UBloodSettings::GetRules()` — все числа крови одним ассетом; null, если проект его не задал.
+- `UBloodPuddleSubsystem::Spill(From, Portions)` — только сервер: кровь на пол под точкой; `false`, если пола нет. `GetPuddles()` — лужи, старшая первой.
+- Кто должен кровоточить, получает `UBleedingComponent` (нужны ASC и `UHealthAttributeSet`). Отнять здоровье, не пролив крови, — `UHealthComponent::Lose`.
+- `UHealthAttributeSet::GetHurtDelegate()` — сервер: сколько здоровья отнял урон.
+
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.
   `GetStoryEvents()` — что уже случилось.
