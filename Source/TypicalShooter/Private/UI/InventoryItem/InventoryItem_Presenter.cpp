@@ -1,15 +1,13 @@
 #include "UI/InventoryItem/InventoryItem_Presenter.h"
 
 #include "InventoryItem.h"
-#include "PowerGrid/PowerGridComponent.h"
 #include "UI/InventoryItem/InventoryItem_View.h"
-#include "UI/PowerGrid/PowerGridDisplay.h"
 
 void UInventoryItem_Presenter::SetModel(const TScriptInterface<IInventoryItem_Model>& InModel)
 {
-	UnbindPowerGrid();
+	UnbindItem();
 	Model = InModel;
-	BindPowerGrid();
+	BindItem();
 	UpdateView();
 }
 
@@ -21,33 +19,27 @@ void UInventoryItem_Presenter::SetView(const TSharedPtr<IInventoryItem_View>& In
 
 void UInventoryItem_Presenter::BeginDestroy()
 {
-	UnbindPowerGrid();
+	UnbindItem();
 	Super::BeginDestroy();
 }
 
-void UInventoryItem_Presenter::BindPowerGrid()
+void UInventoryItem_Presenter::BindItem()
 {
-	const UInventoryItem* Item = Cast<UInventoryItem>(Model.GetObject());
-	UPowerGridComponent* Grid = Item ? PowerGridDisplay::FindGridOf(*Item) : nullptr;
-	if (!Grid)
+	if (UInventoryItem* Item = Cast<UInventoryItem>(Model.GetObject()))
 	{
-		return;
+		BoundItem = Item;
+		ItemChangedHandle = Item->GetStateChangedDelegate().AddWeakLambda(this, [this]() { UpdateView(); });
 	}
-	PowerGrid = Grid;
-	PowerGridChangedHandle = Grid->GetPowerGridChangedDelegate().AddWeakLambda(this, [this](UPowerGridComponent*)
-	{
-		UpdateView();
-	});
 }
 
-void UInventoryItem_Presenter::UnbindPowerGrid()
+void UInventoryItem_Presenter::UnbindItem()
 {
-	if (UPowerGridComponent* Grid = PowerGrid.Get())
+	if (UInventoryItem* Item = BoundItem.Get())
 	{
-		Grid->GetPowerGridChangedDelegate().Remove(PowerGridChangedHandle);
+		Item->GetStateChangedDelegate().Remove(ItemChangedHandle);
 	}
-	PowerGrid.Reset();
-	PowerGridChangedHandle.Reset();
+	BoundItem.Reset();
+	ItemChangedHandle.Reset();
 }
 
 void UInventoryItem_Presenter::UpdateView() const
@@ -62,7 +54,6 @@ void UInventoryItem_Presenter::UpdateView() const
 	FText Name;
 	FText Description;
 	int32 Count = 0;
-	FItemPowerInfo PowerInfo;
 	TOptional<FItemRarityDisplay> Rarity;
 
 	if (IsValid(Model.GetObject()))
@@ -73,15 +64,10 @@ void UInventoryItem_Presenter::UpdateView() const
 		Count = Model->GetItemCount();
 		Rarity = Model->GetItemRarity();
 	}
-	if (const UInventoryItem* Item = Cast<UInventoryItem>(Model.GetObject()); IsValid(Item))
-	{
-		PowerInfo = PowerGridDisplay::DescribeItem(*Item, PowerGrid.Get());
-	}
 
 	PinnedView->SetIcon(Icon);
 	PinnedView->SetName(Name);
 	PinnedView->SetDescription(Description);
 	PinnedView->SetCount(Count);
-	PinnedView->SetPowerInfo(PowerInfo);
 	PinnedView->SetRarity(Rarity);
 }

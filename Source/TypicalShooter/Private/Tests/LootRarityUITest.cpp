@@ -33,8 +33,7 @@ namespace LootRarityUITest
 			Epic.Reset(LootTestFixture::MakeRarity({}));
 			Epic->DisplayName = FText::FromString(TEXT("Epic"));
 			Epic->Color = EpicColor;
-			const ULootItemTemplate* Template = LootTestFixture::MakeTemplate(EPowerItemType::Connector, {}, false);
-			LootItem = Inventory->AddItem(LootGenerator::Generate(*Template, {1, 1, Epic.Get()}), LootCell);
+			LootItem = Inventory->AddItem(LootGenerator::Generate(*LootTestFixture::MakeItem(), {7, 1, Epic.Get()}), LootCell);
 			PlainItem = Inventory->AddItem(InventoryCoreTest::NamedManifest(TEXT("Medkit")), PlainCell);
 		}
 	};
@@ -87,7 +86,8 @@ bool FLootRarityInfoTest::RunTest(const FString& Parameters)
 
 	Presenter->SetModel(F.LootItem);
 	TestEqual(TEXT("Name is drawn in the rarity color"), Info->GetNameColor(), EpicColor);
-	TestEqual(TEXT("Rarity line shows its name"), Info->GetDisplayedRarity().ToString(), FString(TEXT("Epic")));
+	const FString Line = Info->GetDisplayedRarity().ToString();
+	TestTrue(TEXT("Rarity line shows its name and the level: ") + Line, Line.Contains(TEXT("Epic")) && Line.Contains(TEXT("7")));
 
 	Presenter->SetModel(F.PlainItem);
 	TestEqual(TEXT("Hand-made item: default name color"), Info->GetNameColor(), PlainNameColor);

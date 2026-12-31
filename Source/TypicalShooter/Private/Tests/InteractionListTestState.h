@@ -66,10 +66,19 @@ namespace InteractionListTest
 			return true;
 		}
 
-		const UInteractionComponent* Interaction() const
+		UInteractionComponent* Interaction() const
 		{
 			const ATypicalShooterCharacter* Character = Cast<ATypicalShooterCharacter>(Controller->GetPawn());
 			return Character ? Character->GetInteractionComponent() : nullptr;
+		}
+
+		/** No key does it (Interaction R3). */
+		void StepSelection(const int32 Delta) const
+		{
+			if (UInteractionComponent* Component = Interaction())
+			{
+				Component->StepSelection(Delta);
+			}
 		}
 
 		/** List row label of the candidate at Index ("<action> · <name>"), or empty. */

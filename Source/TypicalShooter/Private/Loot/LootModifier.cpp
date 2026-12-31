@@ -1,13 +1,21 @@
 #include "Loot/LootModifier.h"
 
-FPowerThresholdEffect ULootModifier::Roll(FRandomStream& Stream, const float LevelMultiplier) const
+#include "Content/ProblemText.h"
+#include "Misc/DataValidation.h"
+
+#if WITH_EDITOR
+EDataValidationResult ULootModifier::IsDataValid(FDataValidationContext& Context) const
 {
-	FPowerThresholdEffect Step;
-	Step.Threshold = Threshold.Roll(Stream, LevelMultiplier);
-	Step.CharacterEffect = CharacterEffect;
-	for (const FLootStatRange& Bonus : StatBonuses)
+	const uint32 ErrorsBefore = Context.GetNumErrors();
+	if (Addition.IsEmpty())
 	{
-		Step.StatBonuses.Add(Bonus.Roll(Stream, LevelMultiplier));
+		Context.AddError(FText::FromString(PROBLEM_TEXT(TEXT("The modifier adds nothing"))));
 	}
-	return Step;
+	if (DescriptionLine.IsEmpty())
+	{
+		Context.AddError(FText::FromString(PROBLEM_TEXT(TEXT("The modifier has no description line"))));
+	}
+	return CombineDataValidationResults(Super::IsDataValid(Context),
+		Context.GetNumErrors() > ErrorsBefore ? EDataValidationResult::Invalid : EDataValidationResult::Valid);
 }
+#endif

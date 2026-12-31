@@ -1,5 +1,5 @@
-// Character stats panel of the inventory screen (ICharacterStats_View, InventoryUI R-S5): groups of name / value rows,
-// values without a bonus dimmed.
+// Character stats panel of the inventory screen (ICharacterStats_View, InventoryUI R-S5): a title and name / value rows,
+// empty values dimmed.
 
 #pragma once
 
@@ -20,11 +20,11 @@ public:
 
 	virtual void SetCharacterSheet(const FCharacterSheet& Sheet) override;
 
-	const TArray<FCharacterSheetGroup>& GetGroups() const { return Groups; }
+	const TArray<FCharacterSheetRow>& GetRows() const { return Rows; }
 
 private:
 	void AddRow(const FCharacterSheetRow& Row) const;
 
-	TArray<FCharacterSheetGroup> Groups;
+	TArray<FCharacterSheetRow> Rows;
 	TSharedPtr<SVerticalBox> Box;
 };

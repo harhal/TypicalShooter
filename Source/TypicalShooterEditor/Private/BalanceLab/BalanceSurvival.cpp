@@ -46,7 +46,7 @@ FBalanceSurvival BalanceSurvival::GetPlayerDeath(const FBalanceEnemy& Enemy, con
 	TArray<FBalanceEnemy> Group; // the hits point to its damage
 	Group.Init(Enemy, FMath::Max(Count, 0));
 	const TArray<FBalanceHit> Hits = CollectHits(Group, Params.MaxTime);
-	const FBalanceDefence Defence(Setup.Bonuses.Get(ECharacterStat::Armor), Params.bUseShield ? Setup.Shield : TOptional<FShieldSnapshot>());
+	const FBalanceDefence Defence(Setup, Params.bUseShield);
 	const UBalanceLabSettings& Settings = UBalanceLabSettings::Get();
 	const int32 NumFights = Settings.NumSurvivalFights;
 	FRandomStream Random(Settings.Seed);

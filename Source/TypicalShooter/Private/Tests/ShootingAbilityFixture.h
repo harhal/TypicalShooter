@@ -23,6 +23,7 @@ namespace ShootingAbilityTest
 		FGameplayAbilitySpecHandle Handle;
 		/** Projectiles spawned in the world since the shooter was created. */
 		TSharedRef<int32> NumProjectiles = MakeShared<int32>(0);
+		TSharedRef<TWeakObjectPtr<AShotProjectile>> Last = MakeShared<TWeakObjectPtr<AShotProjectile>>();
 
 		FShooter(const ShootingTest::FWorldFixture& F, const EAttackSlot Slot, const FShotPattern& Pattern = FShotPattern())
 		{
@@ -36,9 +37,13 @@ namespace ShootingAbilityTest
 			Ability->Slot = Slot;
 			Ability->Pattern = Pattern;
 
-			F.World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([Counter = NumProjectiles](AActor* Spawned)
+			F.World->AddOnActorSpawnedHandler(FOnActorSpawned::FDelegate::CreateLambda([Counter = NumProjectiles, Newest = Last](AActor* Spawned)
 			{
-				*Counter += Spawned && Spawned->IsA<AShotProjectile>() ? 1 : 0;
+				if (AShotProjectile* Projectile = Cast<AShotProjectile>(Spawned))
+				{
+					++*Counter;
+					*Newest = Projectile;
+				}
 			}));
 		}
 
@@ -47,6 +52,7 @@ namespace ShootingAbilityTest
 		bool IsActive() const { return Spec()->IsActive(); }
 		void SetHeld(const bool bHeld) const { Spec()->InputPressed = bHeld; }
 		int32 Projectiles() const { return *NumProjectiles; }
+		AShotProjectile* LastProjectile() const { return Last->Get(); }
 
 		void Set(const EAttackSlot Slot, const EAttackAttribute Attribute, const float Value) const
 		{

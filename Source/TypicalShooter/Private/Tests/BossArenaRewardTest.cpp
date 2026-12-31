@@ -69,7 +69,7 @@ bool FBossArenaRewardGivenTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestTrue(TEXT("... named so"), Container->DisplayName.EqualTo(ULevelGenSettings::Get().BossRewardName));
+	TestTrue(TEXT("... in a boss's container"), Container->IsA<ALevelTileTestBossContainer>());
 	TestEqual(TEXT("... of its rarity"), Container->LootRarity, Level.Builder->GetLayout().Rewards[Index].Quality);
 	TestTrue(TEXT("The card lies there"), Card->GetCardState() == ELevelKeyCardState::Lying);
 	const double Beside = FVector::Dist2D(Card->GetActorLocation(), Container->GetActorLocation());

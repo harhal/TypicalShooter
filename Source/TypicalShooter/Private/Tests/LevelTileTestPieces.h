@@ -149,7 +149,6 @@ public:
 	{
 		bAllowsDoorCells = true;
 		ULevelRewardPointComponent* Point = CreateDefaultSubobject<ULevelRewardPointComponent>(TEXT("RewardPoint"));
-		Point->ContainerClass = AItemsContainer::StaticClass();
 		Point->SetupAttachment(RootComponent);
 		Point->SetRelativeLocation(FVector(0.0, 0.0, ALevelTileTestRewardPodium::Height));
 	}

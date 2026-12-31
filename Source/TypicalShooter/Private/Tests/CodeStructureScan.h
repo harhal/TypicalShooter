@@ -11,7 +11,7 @@ namespace CodeStructure
 {
 	struct FSourceFile
 	{
-		/** From the Source folder, with forward slashes: "TypicalShooter/Private/Loot/LootRandom.cpp". */
+		/** From the Source folder, with forward slashes: "TypicalShooter/Private/Loot/LootTable.cpp". */
 		FString Path;
 		FString Text;
 	};

@@ -14,9 +14,9 @@
 namespace TileStatesContentTest
 {
 	/** Effort of the set's (weighted) mechanisms per resource; the harder one if a resource has several. */
-	TMap<EPowerSourceRefill, int32> GetMechanismEfforts(const ULevelTileSet& Set)
+	TMap<EPowerResourceKind, int32> GetMechanismEfforts(const ULevelTileSet& Set)
 	{
-		TMap<EPowerSourceRefill, int32> Efforts;
+		TMap<EPowerResourceKind, int32> Efforts;
 		for (const FLevelSlotObjectEntry& Entry : Set.SlotObjects)
 		{
 			const UClass* Class = Entry.Object && Entry.Weight > 0.f ? Entry.Object->Prefab.LoadSynchronous() : nullptr;
@@ -51,24 +51,24 @@ bool FTileStatesContentTest::RunTest(const FString& Parameters)
 			}
 		}
 	}
-	TSet<EPowerSourceRefill> Kinds;
+	TSet<EPowerResourceKind> Kinds;
 	for (const ULevelTileSet* Set : Sets)
 	{
-		const TMap<EPowerSourceRefill, int32> Efforts = TileStatesContentTest::GetMechanismEfforts(*Set);
-		for (const TPair<EPowerSourceRefill, int32>& Each : Efforts)
+		const TMap<EPowerResourceKind, int32> Efforts = TileStatesContentTest::GetMechanismEfforts(*Set);
+		for (const TPair<EPowerResourceKind, int32>& Each : Efforts)
 		{
 			Kinds.Add(Each.Key);
 			TestTrue(Set->GetName() + TEXT(": a mechanism takes a battery or a soul"),
-				Each.Key == EPowerSourceRefill::Battery || Each.Key == EPowerSourceRefill::Soul);
+				Each.Key == EPowerResourceKind::Battery || Each.Key == EPowerResourceKind::Soul);
 			TestTrue(Set->GetName() + TEXT(": a mechanism takes effort"), Each.Value > 0);
 		}
-		if (Efforts.Contains(EPowerSourceRefill::Soul) && Efforts.Contains(EPowerSourceRefill::Battery))
+		if (Efforts.Contains(EPowerResourceKind::Soul) && Efforts.Contains(EPowerResourceKind::Battery))
 		{
-			TestTrue(Set->GetName() + TEXT(": a soul is the harder one"), Efforts[EPowerSourceRefill::Soul] > Efforts[EPowerSourceRefill::Battery]);
+			TestTrue(Set->GetName() + TEXT(": a soul is the harder one"), Efforts[EPowerResourceKind::Soul] > Efforts[EPowerResourceKind::Battery]);
 		}
 	}
-	TestTrue(TEXT("The run has mechanisms for souls"), Kinds.Contains(EPowerSourceRefill::Soul));
-	TestTrue(TEXT("The run has mechanisms for batteries"), Kinds.Contains(EPowerSourceRefill::Battery));
+	TestTrue(TEXT("The run has mechanisms for souls"), Kinds.Contains(EPowerResourceKind::Soul));
+	TestTrue(TEXT("The run has mechanisms for batteries"), Kinds.Contains(EPowerResourceKind::Battery));
 	return true;
 }
 

@@ -15,14 +15,14 @@ namespace InteractionListRow
 	}
 }
 
-void UInteractionListRowWidget::ShowEntry(const FText& Name, const bool bSelected, const float Opacity)
+void UInteractionListRowWidget::ShowEntry(const FText& Name, const TOptional<FLinearColor>& Color, const bool bSelected, const float Opacity)
 {
 	SetVisibility(ESlateVisibility::HitTestInvisible);
 	SetRenderOpacity(Opacity);
 	if (NameText)
 	{
 		NameText->SetText(Name);
-		NameText->SetColorAndOpacity(FSlateColor(HudColors::ForInteractionRow(bSelected)));
+		NameText->SetColorAndOpacity(FSlateColor(Color.Get(HudColors::ForInteractionRow(bSelected))));
 	}
 	if (KeyHint)
 	{
@@ -47,6 +47,11 @@ bool UInteractionListRowWidget::IsEntryShown() const
 FText UInteractionListRowWidget::GetShownName() const
 {
 	return NameText ? NameText->GetText() : FText::GetEmpty();
+}
+
+FLinearColor UInteractionListRowWidget::GetShownColor() const
+{
+	return NameText ? NameText->GetColorAndOpacity().GetSpecifiedColor() : FLinearColor::Transparent;
 }
 
 bool UInteractionListRowWidget::IsKeyHintShown() const

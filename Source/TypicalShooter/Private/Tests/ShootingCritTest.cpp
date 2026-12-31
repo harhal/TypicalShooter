@@ -1,5 +1,5 @@
-// Crits (receiver abilities R10): every weapon projectile rolls the crit chance on its own; a crit multiplies its damage
-// by 1.5 + Crit Damage. Rolled on the server.
+// Crits: every projectile of a shot rolls the crit chance on its own; a crit multiplies its damage by the base crit + Crit Damage.
+// Rolled on the server.
 
 #include "Misc/AutomationTest.h"
 
@@ -7,47 +7,31 @@
 
 #include "Shooting/ShootingTags.h"
 #include "Stats/CharacterStats.h"
-#include "Tests/PowerGridTestFixture.h"
+#include "Shooting/ShotProjectile.h"
+#include "Shooting/ShotVolley.h"
+#include "Tests/ShootingTestFixture.h"
 #include "Tests/TestShooting.h"
 
 namespace ShootingCritTest
 {
-	/** Character with a powered 7-pellet weapon (10 physical per pellet) and the stats set. */
-	struct FShotgunner : PowerGridTest::FArmed
+	/** The physical damage of every projectile of a shot of 7 pellets, 10 each; a crit adds 50 % to the base one. */
+	TArray<float> Shoot(const ShootingTest::FWorldFixture& F, const float CritChance)
 	{
-		explicit FShotgunner(const ShootingTest::FWorldFixture& F) : FArmed(F)
+		FShotVolley Volley;
+		Volley.Stats.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
+		Volley.Stats.ProjectileSpeed = 5000.f;
+		Volley.Stats.FireEndDistance = 10000.f;
+		Volley.Pattern = GetDefault<UTestShotgunAbility>()->Pattern;
+		Volley.ProjectileClass = ATestShotProjectile::StaticClass();
+		Volley.CritChance = CritChance;
+		Volley.CritDamage = 50.f;
+		TArray<float> Damages;
+		for (const AShotProjectile* Projectile : ShotVolley::Fire(*F.World->SpawnActor<AActor>(), Volley))
 		{
-			Asc->AddSpawnedAttribute(NewObject<UCharacterStatsAttributeSet>(Character));
-			FInventoryItemManifest Shotgun = PowerGridTest::Manifest(EPowerItemType::Receiver,
-				{ { EAttackAttribute::DamagePhysical, 10.f }, { EAttackAttribute::BurstInterval, 0.1f } });
-			Shotgun.Fragments[0].GetMutable<FPowerGrid_ItemFragment>().Receiver.Ability = UTestShotgunAbility::StaticClass();
-			Inventory->AddItem(PowerGridTest::Manifest(EPowerItemType::Source), FHhAxialCoord(0, 0));
-			Inventory->AddItem(Shotgun, ReceiverSlots::GetLocation(EReceiverSlot::Weapon));
+			Damages.Add(Projectile->GetRemainingDamage().Get(ShootingTags::Damage_Type_Physical));
 		}
-
-		void SetStat(const ECharacterStat Stat, const float Value) const
-		{
-			Asc->SetNumericAttributeBase(UCharacterStatsAttributeSet::GetAttribute(Stat), Value);
-		}
-
-		/** Fires once and returns the physical damage of every projectile of the shot. */
-		TArray<float> Shoot(const ShootingTest::FWorldFixture& F)
-		{
-			Projectiles.Reset();
-			const FGameplayAbilitySpec* Spec = FindSpec(EAttackInputID::PrimaryAttack);
-			if (Spec)
-			{
-				Asc->TryActivateAbility(Spec->Handle);
-			}
-			TArray<float> Damages;
-			for (const TWeakObjectPtr<AShotProjectile>& Projectile : Projectiles)
-			{
-				Damages.Add(Projectile.IsValid() ? Projectile->GetRemainingDamage().Get(ShootingTags::Damage_Type_Physical) : -1.f);
-			}
-			F.Tick(0.2f);
-			return Damages;
-		}
-	};
+		return Damages;
+	}
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShootingCritRollTest, "TypicalShooter.Shooting.Crit.Roll", ShootingTest::Flags)
@@ -66,21 +50,15 @@ bool FShootingCritProjectilesTest::RunTest(const FString& Parameters)
 {
 	using namespace ShootingCritTest;
 	const ShootingTest::FWorldFixture F(true);
-	FShotgunner A(F);
-	F.Tick(1.f / 60.f);
+	TestEqual(TEXT("No crit chance: every pellet deals the base"), Shoot(F, 0.f), TArray<float>({ 10.f, 10.f, 10.f, 10.f, 10.f, 10.f, 10.f }));
 
-	TestEqual(TEXT("No crit chance: every pellet deals the base"), A.Shoot(F), TArray<float>({ 10.f, 10.f, 10.f, 10.f, 10.f, 10.f, 10.f }));
-
-	A.SetStat(ECharacterStat::CritChance, 100.f);
-	A.SetStat(ECharacterStat::CritDamage, 50.f);
-	TestEqual(TEXT("Sure crit: x(1.5 + 0.5) on every pellet"), A.Shoot(F), TArray<float>({ 20.f, 20.f, 20.f, 20.f, 20.f, 20.f, 20.f }));
+	TestEqual(TEXT("Sure crit: x(1.5 + 0.5) on every pellet"), Shoot(F, 100.f), TArray<float>({ 20.f, 20.f, 20.f, 20.f, 20.f, 20.f, 20.f }));
 
 	// Half chance over three shots (21 pellets): all-equal results are a 1 in 2^20 chance if each pellet rolls alone.
-	A.SetStat(ECharacterStat::CritChance, 50.f);
 	int32 Crits = 0, Plain = 0;
 	for (int32 Shot = 0; Shot < 3; ++Shot)
 	{
-		for (const float Damage : A.Shoot(F))
+		for (const float Damage : Shoot(F, 50.f))
 		{
 			Crits += Damage == 20.f;
 			Plain += Damage == 10.f;

@@ -61,14 +61,10 @@ TArray<FBalanceKillRow> BalanceKillTable::Make(const TConstArrayView<TSubclassOf
 			const FBalanceShotHits Body = FBalanceShotHits::Make(Weapon, Hitting, 0);
 			// The pellets that miss the head hit the body.
 			const FBalanceShotHits Head = FBalanceShotHits::Make(Weapon, Weapon.NumProjectiles, Hitting);
-			Row.Body = BalanceKill::GetShots(Weapon, Setup.Bonuses, Enemy, Body);
-			Row.BodyTime = BalanceKill::GetTime(Weapon, Setup.Bonuses, Enemy, Body);
-			Row.Head = BalanceKill::GetShots(Weapon, Setup.Bonuses, Enemy, Head);
-			Row.HeadTime = BalanceKill::GetTime(Weapon, Setup.Bonuses, Enemy, Head);
-		}
-		if (Setup.Grenade.IsSet())
-		{
-			Row.Grenades = BalanceKill::GetGrenades(*Setup.Grenade, Setup.Bonuses, Enemy);
+			Row.Body = BalanceKill::GetShots(Weapon, Enemy, Body);
+			Row.BodyTime = BalanceKill::GetTime(Weapon, Enemy, Body);
+			Row.Head = BalanceKill::GetShots(Weapon, Enemy, Head);
+			Row.HeadTime = BalanceKill::GetTime(Weapon, Enemy, Head);
 		}
 	}
 	return Rows;

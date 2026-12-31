@@ -4,10 +4,9 @@
 
 #include "InventoryItem.h"
 #include "UI/InventoryItem/InventoryItem_Presenter.h"
+#include "UI/ItemGrid/ItemGridFeed.h"
 #include "UI/ItemsContainer/ItemsContainer_View.h"
 #include "InventoryComponent.h"
-#include "PowerGrid/PowerGridComponent.h"
-#include "UI/PowerGrid/PowerGridDisplay.h"
 
 UItemsContainer_Presenter* UItemsContainer_Presenter::CreatePresenter(const TScriptInterface<IItemsContainer_Model>& InModel)
 {
@@ -41,7 +40,8 @@ void UItemsContainer_Presenter::SetModel(const TScriptInterface<IItemsContainer_
 			GridRadiusChangedHandle = RadiusChanged->AddUObject(this, &UItemsContainer_Presenter::UpdateGridRadiusView);
 		}
 	}
-	BindPowerGrid();
+	ItemGrid = MakeShared<FItemGridFeed>([this]() { UpdateItemGridView(); });
+	ItemGrid->Follow(UInventoryComponent::FindInventory(Model.GetObject()));
 
 	RebuildView();
 }
@@ -91,6 +91,16 @@ void UItemsContainer_Presenter::HandleItemHovered(const FGuid& SlotGuid)
 	OnItemHovered.Broadcast(GetItemInSlot(SlotGuid));
 }
 
+void UItemsContainer_Presenter::HandleItemDragged(const FGuid& SlotGuid)
+{
+	OnItemDragged.Broadcast(GetItemInSlot(SlotGuid));
+}
+
+void UItemsContainer_Presenter::HandleCellPointed(const TOptional<FHhAxialCoord>& Location)
+{
+	OnCellPointed.Broadcast(Location);
+}
+
 void UItemsContainer_Presenter::HandleCellClicked(const FHhAxialCoord& Location)
 {
 	OnCellClicked.Broadcast(Location);
@@ -119,7 +129,7 @@ void UItemsContainer_Presenter::UnbindModel()
 	}
 	CaptionChangedHandle.Reset();
 	GridRadiusChangedHandle.Reset();
-	UnbindPowerGrid();
+	ItemGrid.Reset();
 	Model = nullptr;
 }
 
@@ -136,7 +146,7 @@ void UItemsContainer_Presenter::RebuildView()
 	}
 
 	PinnedView->ClearInventoryItems();
-	UpdatePowerGridView();
+	UpdateItemGridView();
 	UpdateCaptionView();
 
 	if (!IsValid(Model.GetObject()))
@@ -157,7 +167,17 @@ void UItemsContainer_Presenter::UpdateGridRadiusView()
 	const TSharedPtr<IItemsContainer_View> PinnedView = View.Pin();
 	if (PinnedView.IsValid() && IsValid(Model.GetObject()))
 	{
-		PinnedView->SetGridRadius(Model->GetGridRadius(), Model->GetMaxGridRadius());
+		TArray<FHhAxialCoord> Closed;
+		const int32 NumCells = UHhGridFunctions::GetHexSpiralLength(Model->GetGridRadius());
+		for (int32 N = 0; N < NumCells; ++N)
+		{
+			const FHhAxialCoord Location = UHhGridFunctions::MakeHexAxialCoordFromSpiral(N);
+			if (!Model->IsLocationInBounds(Location))
+			{
+				Closed.Add(Location);
+			}
+		}
+		PinnedView->SetGridRadius(Model->GetGridRadius(), Model->GetMaxGridRadius(), Closed);
 	}
 }
 
@@ -221,43 +241,11 @@ void UItemsContainer_Presenter::OnItemMoved(const UInventoryItem* Item, const FH
 	}
 }
 
-void UItemsContainer_Presenter::BindPowerGrid()
-{
-	const UInventoryComponent* Inventory = UInventoryComponent::FindInventory(Model.GetObject());
-	const AActor* Owner = Inventory ? Inventory->GetOwner() : nullptr;
-	TArray<UPowerGridComponent*> Grids;
-	if (Owner)
-	{
-		Owner->GetComponents(Grids);
-	}
-	UPowerGridComponent* const* Found = Grids.FindByPredicate([Inventory](const UPowerGridComponent* Grid) { return Grid->GetInventory() == Inventory; });
-	if (!Found)
-	{
-		return;
-	}
-	PowerGrid = *Found;
-	PowerGridChangedHandle = (*Found)->GetPowerGridChangedDelegate().AddWeakLambda(this, [this](UPowerGridComponent*)
-	{
-		UpdatePowerGridView();
-	});
-}
-
-void UItemsContainer_Presenter::UnbindPowerGrid()
-{
-	if (UPowerGridComponent* Grid = PowerGrid.Get())
-	{
-		Grid->GetPowerGridChangedDelegate().Remove(PowerGridChangedHandle);
-	}
-	PowerGrid.Reset();
-	PowerGridChangedHandle.Reset();
-}
-
-void UItemsContainer_Presenter::UpdatePowerGridView() const
+void UItemsContainer_Presenter::UpdateItemGridView() const
 {
 	if (const TSharedPtr<IItemsContainer_View> PinnedView = View.Pin())
 	{
-		const UPowerGridComponent* Grid = PowerGrid.Get();
-		PinnedView->SetPowerGrid(Grid ? PowerGridDisplay::Build(*Grid) : FPowerGridDisplay());
+		PinnedView->SetItemGrid(ItemGrid ? ItemGrid->Get() : FItemGridDisplay());
 	}
 }
 

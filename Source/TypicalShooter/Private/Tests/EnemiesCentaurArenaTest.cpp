@@ -5,6 +5,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "LevelGen/LevelRewardContainers.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
 #include "LevelGen/Tiles/LevelBossCoreValidation.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
@@ -75,6 +76,9 @@ bool FEnemiesCentaurArenaTierOneTest::RunTest(const FString& Parameters)
 		{
 			TestTrue(What + TEXT(": ") + Issue.Message, Issue.Severity != ELevelTileIssueSeverity::Error);
 		}
+		const ULevelRewardContainers* Containers = Entry.Biome->RewardContainers;
+		TestTrue(What + TEXT(": the reward of the beaten boss has a container"),
+			Containers && !Containers->PickContainer(ELevelRewardPlace::Boss, 1).IsNull());
 		TArray<UClass*> Cores;
 		RunContentTest::AddPrefabs(Style->TileSet, ELevelTileRole::Core, Cores);
 		TestFalse(What + TEXT(": has a core"), Cores.IsEmpty());
@@ -85,9 +89,8 @@ bool FEnemiesCentaurArenaTierOneTest::RunTest(const FString& Parameters)
 			TestFalse(FString::Printf(TEXT("%s: %s is its own"), *What, *Core->GetName()), bShared);
 			TestEqual(What + TEXT(": the core lies in its folder"), RunContentTest::GetScope(Core), RunContentTest::GetScope(Style));
 			int32 Rewards = 0;
-			AActor::ForEachComponentOfActorClassDefault<ULevelRewardPointComponent>(TSubclassOf<AActor>(const_cast<UClass*>(Core)), [&](const ULevelRewardPointComponent* Point)
+			AActor::ForEachComponentOfActorClassDefault<ULevelRewardPointComponent>(TSubclassOf<AActor>(const_cast<UClass*>(Core)), [&Rewards](const ULevelRewardPointComponent*)
 			{
-				TestFalse(What + TEXT(": the reward of the beaten boss has a container"), Point->ContainerClass.IsNull());
 				++Rewards;
 				return true;
 			});

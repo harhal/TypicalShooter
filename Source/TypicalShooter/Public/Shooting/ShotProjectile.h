@@ -5,8 +5,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "Curses/ReceiverCurse.h"
+#include "Curses/CurseBehavior.h"
 #include "Shooting/ShotDamage.h"
+#include "Shooting/ShotEvent.h"
+#include "Shooting/ShotExplosion.h"
 #include "ShotProjectile.generated.h"
 
 class UShotProjectileMovementComponent;
@@ -32,13 +34,25 @@ struct TYPICALSHOOTER_API FProjectileShotParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, Units = "cm"))
 	float MaxTravelDistance = 0.f;
 
-	/** Share of the remaining damage lost on every hit; 1 = stops at the first hit. */
+	/** Share of the remaining damage a piercing shot (Damage.Trait.Piercing) loses on every hit; 1 = stops at the first one. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, ClampMax = 1))
 	float DamageLossPerHit = 1.f;
 
-	/** Curse of the weapon receiver that fired the shot (receiver abilities R21, R22); empty = none. */
+	/** Every hit explodes; a grenade does when its fuse ends (ItemUpgrades R4, R11). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot")
+	FShotExplosion Explosion;
+
+	/** Seconds from the shot to the explosion of a grenade; other projectiles have no fuse. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ClampMin = 0, Units = "s"))
+	float FuseTime = 0.f;
+
+	/** Curse of the weapon that fired the shot; empty = none. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shot", meta = (ExcludeBaseStruct))
-	TInstancedStruct<FReceiverCurse> Curse;
+	TInstancedStruct<FCurseBehavior> Curse;
+
+	/** Never hit by this shot: a shot that starts at somebody flies away from them (ItemUpgrades R43). */
+	UPROPERTY(BlueprintReadWrite, Category = "Shot")
+	TObjectPtr<AActor> Ignored;
 
 	/** The crit rolled at the shot (already in Damage); shown on the shooter's hit marker (enemy tactics R26). */
 	UPROPERTY(BlueprintReadWrite, Category = "Shot")
@@ -61,9 +75,13 @@ public:
 	static AShotProjectile* SpawnShot(UWorld* World, TSubclassOf<AShotProjectile> Class, const FTransform& SpawnTransform,
 		const FProjectileShotParams& Params, AActor* Owner = nullptr, APawn* Instigator = nullptr);
 
-	/** Called on every blocking hit: applies damage (server) and loses a share of it. True = keep flying through. */
-	bool HandleShotHit(const FHitResult& Hit);
+	/** Called on every blocking hit: applies damage and explodes (server), loses a share of the damage. True = keep flying through. */
+	virtual bool HandleShotHit(const FHitResult& Hit);
 
+	/** Server. Of one hit: the hit itself after its damage, a kill, the explosion, its kills; only then the shot loses its share. */
+	FShotEventDelegate& GetEventDelegate() { return EventDelegate; }
+
+	const FProjectileShotParams& GetShot() const { return Params; }
 	const FShotDamage& GetRemainingDamage() const { return Params.Damage; }
 	float GetTraveledDistance() const { return TraveledDistance; }
 
@@ -78,21 +96,18 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 
-private:
-	/** The weak spot of the hit actor on the shot's path through it, or null for the body. */
-	class UEnemyWeakSpotComponent* FindWeakSpot(const FHitResult& Hit) const;
+	/** Gives the movement the shot's speed and gravity (every machine). */
+	virtual void ApplyParams();
 
-	void ApplyParams();
-	void Expire();
-
+	/** The movement came to an end at Hit. */
 	UFUNCTION()
-	void OnStopped(const FHitResult& Hit);
+	virtual void OnStopped(const FHitResult& Hit);
 
-	/** Sticky curse: attaches to Parent, stops colliding and lives StuckLifetime more seconds. */
-	void StickTo(USceneComponent& Parent);
+	/** Attached to Parent, moves with it from now on and hits nothing. */
+	void AttachTo(USceneComponent& Parent);
 
-	UFUNCTION()
-	void OnRep_Flight();
+	/** Explodes here with the weapon's curse, if the shot can (server). Normal and Target are of the hit that set it off. */
+	void ExplodeAt(const FVector& Center, const FVector& Normal = FVector::ZeroVector, AActor* Target = nullptr);
 
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<USphereComponent> Collision;
@@ -107,10 +122,35 @@ private:
 	UPROPERTY()
 	FProjectileShotParams Params;
 
+private:
+	/** The weak spot of the hit actor on the shot's path through it, or null for the body. */
+	class UEnemyWeakSpotComponent* FindWeakSpot(const FHitResult& Hit) const;
+
+	void DealHit(const FHitResult& Hit);
+	/** Of the shot as it flies now. */
+	FShotEvent MakeEvent(EShotEvent Kind, const FVector& Location) const;
+	void TellHit(const FHitResult& Hit, AActor* Target) const;
+	void TellKill(AActor& Killed, const FVector& Direction, float Damage) const;
+	void Expire();
+
+	UFUNCTION()
+	void OnRep_Flight();
+
 	/** Flight parameters replicated once, so clients simulate the same trajectory (x = speed, y = gravity scale). */
 	UPROPERTY(ReplicatedUsing = OnRep_Flight)
 	FVector2D Flight = FVector2D::ZeroVector;
 
+	UFUNCTION()
+	void OnRep_Ignored() { ApplyIgnored(); }
+	void ApplyIgnored() const;
+
+	/** Params.Ignored for the clients, who fly the same shot. */
+	UPROPERTY(ReplicatedUsing = OnRep_Ignored)
+	TObjectPtr<AActor> IgnoredActor;
+
 	FVector LastLocation = FVector::ZeroVector;
 	float TraveledDistance = 0.f;
+	/** Somebody who takes damage. */
+	bool bHitTarget = false;
+	FShotEventDelegate EventDelegate;
 };

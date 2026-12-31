@@ -38,19 +38,6 @@ FColor ULevelSpawnPointComponent::GetArrowColor() const
 	return ULevelTilePreviewSettings::Get().SpawnArrowColor;
 }
 
-#if WITH_EDITOR
-EDataValidationResult ULevelRewardPointComponent::IsDataValid(FDataValidationContext& Context) const
-{
-	const EDataValidationResult Result = Super::IsDataValid(Context);
-	if (ContainerClass.IsNull())
-	{
-		Context.AddError(INVTEXT("A reward point needs the container it gives out (ContainerClass)."));
-		return EDataValidationResult::Invalid;
-	}
-	return Result;
-}
-#endif
-
 ULevelStateComponent& ULevelRewardPointComponent::GetStates()
 {
 	if (!States)
@@ -77,7 +64,7 @@ AItemsContainer* ULevelRewardPointComponent::ActivateReward(const FLevelRewardSe
 	if (!bActivated && GetOwner())
 	{
 		bActivated = true;
-		Container = LevelRewards::SpawnContainer(*GetOwner(), ContainerClass, FTransform(GetComponentRotation(), GetComponentLocation()), Settings);
+		Container = LevelRewards::SpawnContainer(*GetOwner(), FTransform(GetComponentRotation(), GetComponentLocation()), Settings);
 		OnActivated.Broadcast(Container);
 	}
 	return Container;

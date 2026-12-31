@@ -1,6 +1,6 @@
 #include "LevelGen/Rooms/LevelArenaOptions.h"
 
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 
 int32 LevelArenaOptions::PickStyle(const TArray<FLevelArenaStyleOption>& Styles, FRandomStream& Random)
 {
@@ -9,7 +9,7 @@ int32 LevelArenaOptions::PickStyle(const TArray<FLevelArenaStyleOption>& Styles,
 	{
 		Weights.Add(Style.Weight);
 	}
-	return LootRandom::PickWeightedIndex(Random, Weights);
+	return WeightedRandom::PickIndex(Random, Weights);
 }
 
 TArray<int32> LevelArenaOptions::OrderCores(const TArray<FLevelArenaCoreOption>& Cores, FRandomStream& Random)
@@ -20,7 +20,7 @@ TArray<int32> LevelArenaOptions::OrderCores(const TArray<FLevelArenaCoreOption>&
 		Weights.Add(Core.Cells.IsEmpty() ? 0.f : Core.Weight);
 	}
 	TArray<int32> Order;
-	for (int32 Core = LootRandom::PickWeightedIndex(Random, Weights); Core != INDEX_NONE; Core = LootRandom::PickWeightedIndex(Random, Weights))
+	for (int32 Core = WeightedRandom::PickIndex(Random, Weights); Core != INDEX_NONE; Core = WeightedRandom::PickIndex(Random, Weights))
 	{
 		Order.Add(Core);
 		Weights[Core] = 0.f;

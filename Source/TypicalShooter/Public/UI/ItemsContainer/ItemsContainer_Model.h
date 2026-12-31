@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "HhAxialCoord.h"
+#include "HhGridFunctions.h"
 #include "UI/ItemsContainer/ItemsContainerCaption.h"
 #include "UObject/Interface.h"
 #include "ItemsContainer_Model.generated.h"
@@ -35,7 +36,12 @@ public:
 	virtual int32 GetGridRadius() const = 0;
 	/** The radius the grid can grow to: cells beyond GetGridRadius are shown locked (InventoryUI R-S2). */
 	virtual int32 GetMaxGridRadius() const { return GetGridRadius(); }
-	/** Fires when either radius changes (nullptr = they never do). */
+	/** Whether items can lie there; a cell within GetMaxGridRadius that is not is shown locked. */
+	virtual bool IsLocationInBounds(const FHhAxialCoord& Location) const
+	{
+		return UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0)) <= GetGridRadius();
+	}
+	/** Fires when either radius or the cells in bounds change (nullptr = they never do). */
 	virtual FSimpleMulticastDelegate* GetGridRadiusChangedDelegate() { return nullptr; }
 
 	/**

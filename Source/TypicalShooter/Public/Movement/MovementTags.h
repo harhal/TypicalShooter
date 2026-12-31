@@ -12,4 +12,5 @@ namespace MovementTags
 
 	/** Movement abilities; attacks cancel Ability.Movement.Sprint. */
 	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Movement_Sprint);
+	TYPICALSHOOTER_API UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Movement_Dodge);
 }

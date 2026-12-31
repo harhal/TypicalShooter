@@ -1,20 +1,27 @@
 #include "Loot/LootTable.h"
 
 #include "Difficulty/DifficultyLevelSettings.h"
+#include "Items/ItemDefinition.h"
 #include "Loot/LootGenerator.h"
-#include "Loot/LootItemTemplate.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 #include "Loot/LootSettings.h"
+#include "ItemBuild/ItemBuildFragment.h"
 #include "Items/GameItemSettings.h"
 
 namespace LootTablePrivate
 {
-	TArray<float> TemplateWeights(const ULootTable& Table)
+	bool IsClosed(const UItemDefinition& Item, const FGameplayTagContainer& ClosedRoles)
+	{
+		const FItemBuild_ItemFragment* Build = Item.Manifest.GetFragmentOfType<FItemBuild_ItemFragment>();
+		return Build && !Build->Roles.IsEmpty() && ClosedRoles.HasAllExact(Build->Roles);
+	}
+
+	TArray<float> ItemWeights(const ULootTable& Table, const FGameplayTagContainer& ClosedRoles)
 	{
 		TArray<float> Weights;
-		for (const FLootTemplateEntry& Entry : Table.Templates)
+		for (const FLootItemEntry& Entry : Table.Items)
 		{
-			Weights.Add(Entry.Template ? Entry.Weight : 0.f);
+			Weights.Add(Entry.Item && !IsClosed(*Entry.Item, ClosedRoles) ? Entry.Weight : 0.f);
 		}
 		return Weights;
 	}
@@ -28,6 +35,11 @@ namespace LootTablePrivate
 		}
 		return Weights;
 	}
+
+	bool HasWeight(const TArray<float>& Weights)
+	{
+		return Weights.ContainsByPredicate([](const float Weight) { return Weight > 0.f; });
+	}
 }
 
 float FLootRarityEntry::GetWeight(const int32 Level) const
@@ -36,41 +48,56 @@ float FLootRarityEntry::GetWeight(const int32 Level) const
 	return Curve && Curve->GetNumKeys() > 0 ? Curve->Eval(static_cast<float>(DifficultyLevel::Clamp(Level))) : 1.f;
 }
 
-void ULootTable::AddJunk(const int32 Seed, TArray<FInventoryItemManifest>& Items) const
+const ULootRarity* ULootTable::GetRarity(const int32 Rank) const
+{
+	return Rank == INDEX_NONE || Rarities.IsEmpty() ? nullptr : Rarities[FMath::Clamp(Rank, 0, Rarities.Num() - 1)].Rarity.Get();
+}
+
+void ULootTable::AddJunk(const int32 Seed, TArray<FInventoryItemManifest>& Rolled) const
 {
 	FRandomStream Stream(HashCombine(GetTypeHash(Seed), GetTypeHash(FStringView(GET_MEMBER_NAME_STRING_CHECKED(ULootTable, JunkCount)))));
 	const int32 Count = JunkCount.Roll(Stream, 1.f);
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		Items.Add(GameItems::PickJunk(Stream));
+		Rolled.Add(GameItems::PickJunk(Stream));
 	}
 }
 
-TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 Seed, const int32 ForcedRarity) const
+TArray<FInventoryItemManifest> ULootTable::Roll(const int32 Level, const int32 Seed, const int32 ForcedRarity,
+	const FGameplayTagContainer& ClosedRoles) const
+{
+	using namespace LootTablePrivate;
+	const bool bAllClosed = HasWeight(ItemWeights(*this, {})) && !HasWeight(ItemWeights(*this, ClosedRoles));
+	const ULootTable* Fallback = bAllClosed ? GetDefault<ULootSettings>()->FallbackTable.LoadSynchronous() : nullptr;
+	TArray<FInventoryItemManifest> Rolled = (Fallback ? Fallback : this)->RollItems(Level, Seed, ForcedRarity, ClosedRoles);
+	AddJunk(Seed, Rolled);
+	return Rolled;
+}
+
+TArray<FInventoryItemManifest> ULootTable::RollItems(const int32 Level, const int32 Seed, const int32 ForcedRarity,
+	const FGameplayTagContainer& ClosedRoles) const
 {
 	using namespace LootTablePrivate;
 	FRandomStream Stream(Seed);
 	const int32 ClampedLevel = DifficultyLevel::Clamp(Level);
-	const TArray<float> Weights = TemplateWeights(*this);
+	const TArray<float> Weights = ItemWeights(*this, ClosedRoles);
 	const TArray<float> RarityPicks = RarityWeights(*this, ClampedLevel);
 	const int32 Count = ItemCount.Roll(Stream, GetDefault<ULootSettings>()->GetLevelMultiplier(ClampedLevel));
 
-	TArray<FInventoryItemManifest> Items;
+	TArray<FInventoryItemManifest> Rolled;
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		const int32 TemplateIndex = LootRandom::PickWeightedIndex(Stream, Weights);
-		if (TemplateIndex == INDEX_NONE)
+		const int32 ItemIndex = WeightedRandom::PickIndex(Stream, Weights);
+		if (ItemIndex == INDEX_NONE)
 		{
 			break;
 		}
-		const int32 Picked = LootRandom::PickWeightedIndex(Stream, RarityPicks);
-		const int32 RarityIndex = ForcedRarity != INDEX_NONE && !Rarities.IsEmpty() ? FMath::Clamp(ForcedRarity, 0, Rarities.Num() - 1) : Picked;
+		const int32 Picked = WeightedRandom::PickIndex(Stream, RarityPicks);
 		FLootGenerationParams Params;
 		Params.Level = ClampedLevel;
 		Params.Seed = static_cast<int32>(Stream.GetUnsignedInt());
-		Params.Rarity = RarityIndex != INDEX_NONE ? Rarities[RarityIndex].Rarity.Get() : nullptr;
-		Items.Add(LootGenerator::Generate(*Templates[TemplateIndex].Template, Params));
+		Params.Rarity = GetRarity(ForcedRarity != INDEX_NONE ? ForcedRarity : Picked);
+		Rolled.Add(LootGenerator::Generate(*Items[ItemIndex].Item, Params));
 	}
-	AddJunk(Seed, Items);
-	return Items;
+	return Rolled;
 }

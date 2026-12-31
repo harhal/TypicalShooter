@@ -13,6 +13,8 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 | Лаборатория баланса | Tools → Typical Shooter → Balance Lab или консоль `TypicalShooter.BalanceLab` | прогноз боя для сетапа, кривые, таблица убийств, CSV в `Saved/BalanceLab` | [BalanceLab.md](../Features/BalanceLab.md) |
 | Окно блюпринта тайла | двойной клик по блюпринту `ALevelTileActor` | клетка, габарит роли, проблемы, у ядер — роли клеток | [TileActor.md](../Features/TileActor.md) |
 | Редактор набора / темы | двойной клик по ассету | превью, список ошибок | [LevelTiles.md](../Features/LevelTiles.md), [CoreEditor.md](../Features/CoreEditor.md) |
+| Редактор предмета | двойной клик по ассету `UItemDefinition` | гекс с выходами (клик по грани), данные, ошибки, стенд: итог сборки и источники чисел | [ItemUpgrades.md](../Features/ItemUpgrades.md) |
+| Новый предмет | Content Browser → Add → Items → Item | создаёт предмет по заготовке из настроек Item Editor | [ItemUpgrades.md](../Features/ItemUpgrades.md) |
 | Мастерская тайлов | карта `Lvl_TileWorkshop` | тайлы и темы рядом | [LevelTiles.md](../Features/LevelTiles.md) |
 
 ## Консольные команды
@@ -22,12 +24,18 @@ $UE = "C:\Program Files\Epic Games\UE_5.8\Engine"; $Project = "$PWD\TypicalShoot
 | `TypicalShooter.Enemies.Waves 0` | волны врагов не начинаются |
 | `TypicalShooter.Enemies.Debug.Coordination 1` | рисует роли, жетоны, точки, секторы |
 | `TypicalShooter.GameLoop.PlayersMortal 0` | игроки бессмертны в забеге |
+| `TypicalShooter.Inventory.CloseAreas` | закрывает открытые области инвентаря: в сохранении и в текущем забеге (не в Shipping) |
+| `TypicalShooter.Inventory.UpgradeSlot 0` | поднимает базовое питание слота на уровень, в сохранении и в забеге; 0–2 — оружие (центр, левый, правый), 3 — щит, 4 — перерождение, 5 — прыжок, 6 — додж (не в Shipping) |
+| `TypicalShooter.Inventory.ResetSlots` | сбрасывает уровни слотов, там же (не в Shipping) |
 | `TypicalShooter.BalanceLab` | открывает лабораторию баланса (редактор) |
 
 ## Настройки проекта
-Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Balance Lab, Balance Lab Look, Character Stats, Combat HUD, Curses, Difficulty Level, Editor Look, Enemy Coordination, Enemy Level,
+Project Settings → Game, хранятся в `Config/DefaultGame.ini` (все поля, это проверяет тест): Balance Lab, Balance Lab Look, Character Stats, Combat HUD, Difficulty Level, Editor Look, Enemy Coordination, Enemy Level,
 Enemy Look, Enemy Weak Spots, Game Items, Game Loop,
-Game Input, HUD Style, Interaction, Inventory UI, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Meta Progress, Power Grid, Shooting, Shop, State Indicators, Story.
+Game Input, HUD Style, Interaction, Inventory UI, Item Build, Item Cells, Item Editor, Item Info, Level Generation, Level States, Level Theme, Level Tile Editor, Level Tile Preview, Loot, Meta Progress, Shooting, Shop, State Indicators, Story, Weapon Smoke.
+
+Сеть: `NetClientTicksPerSecond=1000` в `Config/DefaultEngine.ini` — сервер обслуживает всех клиентов каждый кадр. С движковыми 200 неподвижный
+объект мог не дойти до вошедшего позже; ловит `NeoPlasma.Container.Replicates`.
 
 ## Командная строка
 Сборка (редактор закрыт):
@@ -58,4 +66,4 @@ Game Input, HUD Style, Interaction, Inventory UI, Level Generation, Level States
 3. `git add --pathspec-from-file=Saved/PackClosure.txt`.
 
 ---
-_Сверено с кодом: 2026-12-23_
+_Сверено с кодом: 2026-12-31_

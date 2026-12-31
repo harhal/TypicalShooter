@@ -64,10 +64,20 @@ void UHealthComponent::OnHealthChanged(const FOnAttributeChangeData& Data)
 	}
 
 	UE_LOG(LogTypicalShooter, Verbose, TEXT("%s took %.1f damage, health %.1f"), *GetNameSafe(GetOwner()), Lost, Data.NewValue);
-	if (Data.NewValue <= 0.f && !bDepleted)
+	if (Data.NewValue <= 0.f && !bDepleted && !TryRescue())
 	{
 		Deplete();
 	}
+}
+
+bool UHealthComponent::TryRescue() const
+{
+	const float Left = RescueDelegate.IsBound() ? RescueDelegate.Execute() : 0.f;
+	if (Left > 0.f)
+	{
+		Asc->SetNumericAttributeBase(UHealthAttributeSet::GetHealthAttribute(), Left);
+	}
+	return Left > 0.f;
 }
 
 void UHealthComponent::Deplete()

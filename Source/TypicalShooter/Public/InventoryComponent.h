@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "InventoryArray.h"
 #include "InventoryLayout.h"
 #include "Components/ActorComponent.h"
@@ -10,6 +11,7 @@
 #include "InventoryComponent.generated.h"
 
 class UInventoryComponent;
+class UInventorySlotLayout;
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FInventoryLayoutChangedDelegate, UInventoryComponent* /*Inventory*/, const FInventoryLayoutChange& /*Change*/);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnInventoryLayoutChanged, UInventoryComponent*, Inventory, const FInventoryLayoutChange&, Change);
@@ -37,18 +39,19 @@ public:
 
 	/**
 	 * Server only. Puts Item (placed in this inventory) at Location of Target, which may be this inventory.
-	 * If the target cell is occupied the two items swap places. Between inventories the item is re-created
+	 * If the target cell is occupied the two items swap places, or a stack of the same item there takes what fits
+	 * (false if it is full). Between inventories the item is re-created
 	 * in the target with UInventoryItem::CloneFor (manifest + instance state).
 	 */
 	bool TransferItem(UInventoryItem* Item, UInventoryComponent* Target, const FHhAxialCoord& Location);
 
-	/** Server only. Rotates Item (placed in this inventory) clockwise by Steps * 60 degrees (power grid R3). */
+	/** Server only. Rotates Item (placed in this inventory) clockwise by Steps * 60 degrees. */
 	bool RotateItem(UInventoryItem* Item, int32 Steps = 1);
 
 	/** Server only. Removes Item (placed in this inventory) for good; refused while locked. */
 	bool DestroyItem(UInventoryItem* Item);
 
-	/** Server only. TransferItem to Target's first free cell; false if Target is full. */
+	/** Server only. TransferItem to Target's stacks of the same item, then to its first free cell; false if something is left. */
 	bool TransferItemToFreeLocation(UInventoryItem* Item, UInventoryComponent* Target);
 
 	/**
@@ -62,9 +65,22 @@ public:
 	void SetGridRadius(int32 InGridRadius);
 	/** The radius capacity upgrades can reach; the UI shows the cells up to it, locked beyond GridRadius. */
 	void SetMaxGridRadius(int32 InMaxGridRadius);
-	bool IsLocationInBounds(const FHhAxialCoord& Location) const;
+	/** The cell takes items: within the grid and, in an inventory with slots, in an open area. */
+	virtual bool IsLocationInBounds(const FHhAxialCoord& Location) const override;
 
-	/** First free cell in spiral order from the centre, unset if the grid is full. */
+	/** Server: the inventory gets slots and areas (the character's, ItemUpgrades R1, R27), its size is the layout's from now on.
+	 *  Null = an ordinary grid. */
+	void SetSlots(const UInventorySlotLayout* InLayout, const TArray<int32>& InOpenAreas);
+	/** Null for an inventory without slots (containers). */
+	const UInventorySlotLayout* GetSlotLayout() const { return SlotLayout; }
+	/** Server. False if there is no such area or it is open already. */
+	bool OpenArea(int32 Area);
+	bool IsAreaOpen(const int32 Area) const { return OpenAreas.Contains(Area); }
+
+	/** Roles whose slots are all in closed areas; empty without slots. */
+	FGameplayTagContainer GetClosedRoles() const;
+
+	/** First free cell in spiral order from the centre, the slots after all other cells; unset if the grid is full. */
 	TOptional<FHhAxialCoord> FindFreeLocation() const;
 
 	UInventoryItem* GetItemAt(const FHhAxialCoord& Location) const { return InventoryArray.GetItemAt(Location); }
@@ -121,8 +137,9 @@ public:
 	virtual FItemAddedDelegate& GetItemAddedDelegate() override { return OnItemAddedDelegate; }
 	virtual FItemRemovedDelegate& GetItemRemovedDelegate() override { return OnItemRemovedDelegate; }
 	virtual FItemMovedDelegate& GetItemMovedDelegate() override { return OnItemMovedDelegate; }
-	virtual int32 GetGridRadius() const override { return GridRadius; }
-	virtual int32 GetMaxGridRadius() const override { return FMath::Max(GridRadius, MaxGridRadius); }
+	/** With slots: the radius of the whole layout, closed areas included. */
+	virtual int32 GetGridRadius() const override;
+	virtual int32 GetMaxGridRadius() const override { return FMath::Max(GetGridRadius(), MaxGridRadius); }
 	virtual FSimpleMulticastDelegate* GetGridRadiusChangedDelegate() override { return &GridRadiusChangedDelegate; }
 	/** Routed through the local ATypicalShooterPlayerController's server RPC; applied directly with authority and no controller. */
 	virtual void RequestTransferItem(UInventoryItem* Item, const TScriptInterface<IItemsContainer_Model>& Target, const FHhAxialCoord& Location) override;
@@ -139,6 +156,15 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Inventory", meta = (ClampMin = 0, ClampMax = 8))
 	int32 MaxGridRadius = 0;
 
+	/** Null = no slots, the grid is GridRadius big. */
+	UPROPERTY(ReplicatedUsing = OnRep_GridRadius)
+	TObjectPtr<const UInventorySlotLayout> SlotLayout;
+
+	/** Indices of SlotLayout's slots. */
+	UPROPERTY(ReplicatedUsing = OnRep_GridRadius)
+	TArray<int32> OpenAreas;
+
+	/** The cells that take items changed: the radius or the open areas. */
 	FSimpleMulticastDelegate GridRadiusChangedDelegate;
 
 	UPROPERTY(Replicated)

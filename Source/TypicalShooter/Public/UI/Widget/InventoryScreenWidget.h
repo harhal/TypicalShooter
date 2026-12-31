@@ -12,6 +12,7 @@
 class AItemsContainer;
 class ATypicalShooterPlayerController;
 class SCharacterStatsPanel;
+class SInventoryAreaButtons;
 class SInventoryKeyHintsLine;
 class SInventoryScreen;
 class UCharacterPreviewComponent;
@@ -34,6 +35,7 @@ public:
 	int32 PreviewGridRadius = 1;
 
 	const UInventoryGridWidget* GetPlayerGrid() const { return PlayerGrid; }
+	const UInventoryItemInfoWidget* GetItemInfo() const { return ItemInfo; }
 	const UInventoryGridWidget* GetContainerGrid() const { return ContainerGrid; }
 	bool IsContainerShown() const { return GetOpenedContainer() != nullptr; }
 	/** Picture of the character; exists only while the screen is open. */
@@ -41,6 +43,8 @@ public:
 	TSharedPtr<SInventoryScreen> GetSlateScreen() const { return Screen; }
 	TSharedPtr<SCharacterStatsPanel> GetStatsPanel() const { return StatsPanel; }
 	TSharedPtr<SInventoryKeyHintsLine> GetKeyHints() const { return KeyHints; }
+	/** Null in Shipping builds. */
+	TSharedPtr<SInventoryAreaButtons> GetAreaButtons() const { return AreaButtons; }
 
 	virtual void ReleaseSlateResources(bool bReleaseChildren) override;
 
@@ -53,6 +57,8 @@ protected:
 
 private:
 	void MakeParts();
+	/** The player's grid with the debug buttons of its closed areas (ItemUpgrades R28a). */
+	TSharedRef<SWidget> MakeGridPart();
 	TSharedRef<SWidget> MakeContainerPart();
 	TSharedRef<SWidget> MakeTakeAllPart();
 	TSharedRef<SWidget> MakeCharacterPart();
@@ -99,6 +105,7 @@ private:
 	TSharedPtr<SInventoryScreen> Screen;
 	TSharedPtr<SCharacterStatsPanel> StatsPanel;
 	TSharedPtr<SInventoryKeyHintsLine> KeyHints;
+	TSharedPtr<SInventoryAreaButtons> AreaButtons;
 	FDelegateHandle DeviceChangedHandle;
 	FDelegateHandle ContainerChangedHandle;
 };

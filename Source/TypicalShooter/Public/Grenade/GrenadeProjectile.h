@@ -1,34 +1,27 @@
-// Thrown grenade (receiver abilities R13-R15): bounces and rolls (projectile movement with bounce and friction), keeps
-// the snapshot it was thrown with and explodes with its explosion behavior when the fuse ends (server).
+// A grenade (ItemUpgrades R4): a shot that bounces and rolls off what it touches, deals no damage by
+// touching, and explodes when its fuse ends (server).
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
-#include "Grenade/GrenadeTypes.h"
+#include "Shooting/ShotProjectile.h"
 #include "GrenadeProjectile.generated.h"
 
-class UProjectileMovementComponent;
-class USphereComponent;
-class UStaticMeshComponent;
-
 UCLASS()
-class TYPICALSHOOTER_API AGrenadeProjectile : public AActor
+class TYPICALSHOOTER_API AGrenadeProjectile : public AShotProjectile
 {
 	GENERATED_BODY()
 
 public:
 	AGrenadeProjectile();
 
-	/** Spawns a grenade of Class at Location flying with Velocity; the fuse starts now. Owner / instigator: the thrower. */
-	static AGrenadeProjectile* Throw(UWorld* World, const FVector& Location, const FVector& Velocity,
-		const FGrenadeSnapshot& Snapshot, AActor* Thrower, TSubclassOf<AGrenadeProjectile> Class);
-
-	const FGrenadeSnapshot& GetSnapshot() const { return Snapshot; }
 	bool IsStuck() const { return bStuck; }
 
-	/** Runs the explosion behavior here and removes the grenade (server). */
+	/** Explodes here and removes the grenade (server). */
 	void Explode();
+
+	/** Bounces off whatever it hits. */
+	virtual bool HandleShotHit(const FHitResult& Hit) override { return false; }
 
 #if WITH_EDITOR
 	virtual EDataValidationResult IsDataValid(FDataValidationContext& Context) const override;
@@ -36,24 +29,14 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
-
-	UPROPERTY(VisibleAnywhere, Category = "Components")
-	TObjectPtr<USphereComponent> Collision;
-
-	UPROPERTY(VisibleAnywhere, Category = "Components")
-	TObjectPtr<UStaticMeshComponent> Mesh;
-
-	UPROPERTY(VisibleAnywhere, Category = "Components")
-	TObjectPtr<UProjectileMovementComponent> Movement;
+	virtual void ApplyParams() override;
+	/** Lies where it stopped until the fuse ends. */
+	virtual void OnStopped(const FHitResult& Hit) override {}
 
 private:
 	/** Sticky curse: the first contact attaches the grenade (server). */
 	UFUNCTION()
 	void OnBounce(const FHitResult& Hit, const FVector& ImpactVelocity);
-	void StickTo(USceneComponent& Parent);
-
-	UPROPERTY()
-	FGrenadeSnapshot Snapshot;
 
 	bool bStuck = false;
 

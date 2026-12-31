@@ -4,7 +4,6 @@
 #include "BalanceLab/BalanceLabSettings.h"
 #include "BalanceLab/BalanceSetup.h"
 #include "BalanceLab/BalanceWeaponClock.h"
-#include "Grenade/GrenadeStats.h"
 #include "Stats/CharacterStats.h"
 
 namespace BalanceKillPrivate
@@ -50,18 +49,15 @@ namespace BalanceKillPrivate
 	};
 
 	/** Unset if the shots deal no damage. */
-	TOptional<FKills> Simulate(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses, const FBalanceEnemy& Enemy,
-		const FBalanceShotHits& Hits)
+	TOptional<FKills> Simulate(const FBalanceWeapon& Weapon, const FBalanceEnemy& Enemy, const FBalanceShotHits& Hits)
 	{
-		const float BodyDamage = Weapon.Stats.Damage.GetTotal();
-		const float HeadDamage = BodyDamage * Enemy.HeadMultiplier;
+		const float BodyDamage = Weapon.GetHitDamage();
+		const float HeadDamage = Weapon.GetHitDamage(Enemy.HeadMultiplier);
 		const float ShotDamage = BodyDamage * Hits.Body + HeadDamage * Hits.Head;
 		if (ShotDamage <= 0.f)
 		{
 			return {};
 		}
-		const float Chance = Bonuses.Get(ECharacterStat::CritChance);
-		const float CritDamage = Bonuses.Get(ECharacterStat::CritDamage);
 		const UBalanceLabSettings& Settings = UBalanceLabSettings::Get();
 		FRandomStream Random(Settings.Seed);
 		auto RollShot = [&]
@@ -69,7 +65,7 @@ namespace BalanceKillPrivate
 			float Damage = 0.f;
 			for (int32 Projectile = 0; Projectile < Hits.Body + Hits.Head; ++Projectile)
 			{
-				Damage += (Projectile < Hits.Body ? BodyDamage : HeadDamage) * CharacterStats::RollCritMultiplier(Chance, CritDamage, Random.FRand());
+				Damage += (Projectile < Hits.Body ? BodyDamage : HeadDamage) * CharacterStats::RollCritMultiplier(Weapon.CritChance, Weapon.CritDamage, Random.FRand());
 			}
 			return Damage;
 		};
@@ -96,10 +92,10 @@ FBalanceShotHits FBalanceShotHits::Make(const FBalanceWeapon& Weapon, const int3
 	return Hits;
 }
 
-TOptional<FBalanceShotsToKill> BalanceKill::GetShots(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses,
-	const FBalanceEnemy& Enemy, const FBalanceShotHits& Hits)
+TOptional<FBalanceShotsToKill> BalanceKill::GetShots(const FBalanceWeapon& Weapon, const FBalanceEnemy& Enemy,
+	const FBalanceShotHits& Hits)
 {
-	const TOptional<BalanceKillPrivate::FKills> Kills = BalanceKillPrivate::Simulate(Weapon, Bonuses, Enemy, Hits);
+	const TOptional<BalanceKillPrivate::FKills> Kills = BalanceKillPrivate::Simulate(Weapon, Enemy, Hits);
 	if (!Kills.IsSet())
 	{
 		return {};
@@ -111,10 +107,10 @@ TOptional<FBalanceShotsToKill> BalanceKill::GetShots(const FBalanceWeapon& Weapo
 	return Result;
 }
 
-TOptional<FBalanceTimeToKill> BalanceKill::GetTime(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses,
-	const FBalanceEnemy& Enemy, const FBalanceShotHits& Hits)
+TOptional<FBalanceTimeToKill> BalanceKill::GetTime(const FBalanceWeapon& Weapon, const FBalanceEnemy& Enemy,
+	const FBalanceShotHits& Hits)
 {
-	const TOptional<BalanceKillPrivate::FKills> Kills = BalanceKillPrivate::Simulate(Weapon, Bonuses, Enemy, Hits);
+	const TOptional<BalanceKillPrivate::FKills> Kills = BalanceKillPrivate::Simulate(Weapon, Enemy, Hits);
 	if (!Kills.IsSet())
 	{
 		return {};
@@ -130,17 +126,10 @@ TOptional<FBalanceTimeToKill> BalanceKill::GetTime(const FBalanceWeapon& Weapon,
 	Result.WithoutCrits = Times[Kills->WithoutCrits - 1];
 	Result.Average = Kills->Average([&Times](const int32 Shots) { return Times[Shots - 1]; });
 	Result.WorstTail = Times[Kills->GetWorstTail() - 1];
-	const float MagazineSize = FMath::Max(Weapon.MagazineSize, 1);
-	Result.Magazines = Kills->Average([MagazineSize](const int32 Shots) { return Shots / MagazineSize; });
-	Result.SourceCharges = Result.Magazines * Weapon.NumChargedSources;
+	if (Weapon.ShotsToJam > 0)
+	{
+		const float ShotsToJam = Weapon.ShotsToJam;
+		Result.Jams = Kills->Average([ShotsToJam](const int32 Shots) { return Shots / ShotsToJam; });
+	}
 	return Result;
-}
-
-TOptional<int32> BalanceKill::GetGrenades(const FGrenadeParams& Grenade, const FCharacterStatValues& Bonuses, const FBalanceEnemy& Enemy)
-{
-	// Only the damage counts here: the bonus chance to crit is left out by taking it away.
-	FCharacterStatValues NoCrits = Bonuses;
-	NoCrits.Add(ECharacterStat::CritChance, -Bonuses.Get(ECharacterStat::CritChance));
-	const float Damage = GrenadeStats::MakeSnapshot(Grenade, NoCrits, 1.f).Damage.GetTotal();
-	return Damage > 0.f ? BalanceKillPrivate::CountHits(Enemy.Health, Damage) : TOptional<int32>();
 }

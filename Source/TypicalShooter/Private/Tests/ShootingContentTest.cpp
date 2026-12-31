@@ -82,7 +82,6 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FShootingContentAbilitiesTest, "TypicalShooter.
 bool FShootingContentAbilitiesTest::RunTest(const FString& Parameters)
 {
 	ShootingContentTest::CheckValid<UAttackGameplayAbility>(*this);
-	ShootingContentTest::CheckValid<UGrenadeGameplayAbility>(*this);
 	ShootingContentTest::CheckValid<ATargetDummy>(*this);
 	return true;
 }

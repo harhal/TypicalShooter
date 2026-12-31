@@ -7,7 +7,6 @@
 #include "LevelGen/Rooms/LevelDoor.h"
 #include "LevelGen/States/LevelStateComponent.h"
 #include "LevelGen/Tiles/LevelTilePointComponents.h"
-#include "Loot/LootTable.h"
 
 ALevelArena::ALevelArena()
 {
@@ -187,7 +186,7 @@ void ALevelArena::GiveWhenPowered(const FLevelArenaReward& Reward)
 
 AItemsContainer* ALevelArena::ActivateReward(const FLevelArenaReward& Reward)
 {
-	AItemsContainer* Container = Reward.Activate(LootTable, LootLevel);
+	AItemsContainer* Container = Reward.Activate(LootLevel);
 	if (Container)
 	{
 		RewardContainers.AddUnique(Container);
@@ -200,9 +199,9 @@ FVector FLevelArenaReward::GetLocation() const
 	return Point ? Point->GetComponentLocation() : FVector::ZeroVector;
 }
 
-AItemsContainer* FLevelArenaReward::Activate(const ULootTable* LootTable, const int32 Level) const
+AItemsContainer* FLevelArenaReward::Activate(const int32 Level) const
 {
-	return Point ? Point->ActivateReward({LootTable, Level, Quality, Seed, DisplayName}) : nullptr;
+	return Point ? Point->ActivateReward({ContainerClass, Level, Quality, Seed}) : nullptr;
 }
 
 void ALevelArena::EndPlay(const EEndPlayReason::Type EndPlayReason)

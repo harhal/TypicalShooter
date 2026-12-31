@@ -5,6 +5,7 @@
 #include "HhGridFunctions.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "InventoryStacks.h"
 #include "InventoryLayout.h"
 #include "UI/InventoryUISettings.h"
 #include "UI/ItemsContainer/ItemsContainer_Model.h"
@@ -75,7 +76,7 @@ namespace InventoryUISubsystemPrivate
 {
 	bool IsInBounds(const IItemsContainer_Model* Model, const FHhAxialCoord& Location)
 	{
-		return Model && UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0)) <= Model->GetGridRadius();
+		return Model && Model->IsLocationInBounds(Location);
 	}
 
 	UInventoryItem* FindItemAt(const IItemsContainer_Model& Model, const FHhAxialCoord& Location)
@@ -88,6 +89,26 @@ namespace InventoryUISubsystemPrivate
 			}
 		}
 		return nullptr;
+	}
+
+	/** The open cell on the side Step comes from, in the row nearest to Row. */
+	FHhAxialCoord FindEntryCell(const IItemsContainer_Model& Model, const int32 Row, const int32 Step)
+	{
+		TOptional<FHhAxialCoord> Best;
+		const auto GetRank = [Row, Step](const FHhAxialCoord& Cell)
+		{
+			return MakeTuple(FMath::Abs(Cell.CellCoord.Y - Row), Step * Cell.CellCoord.X);
+		};
+		const int32 NumCells = UHhGridFunctions::GetHexSpiralLength(Model.GetGridRadius());
+		for (int32 N = 0; N < NumCells; ++N)
+		{
+			const FHhAxialCoord Cell = UHhGridFunctions::MakeHexAxialCoordFromSpiral(N);
+			if (Model.IsLocationInBounds(Cell) && (!Best.IsSet() || GetRank(Cell) < GetRank(*Best)))
+			{
+				Best = Cell;
+			}
+		}
+		return Best.Get(FHhAxialCoord(0, 0));
 	}
 
 	FVector2D CellPoint(const FHhAxialCoord& Location)
@@ -243,13 +264,9 @@ bool UInventoryUISubsystem::CrossIntoNeighbor(const int32 Step)
 		return false;
 	}
 
-	// Same row, clamped to the target's rows; its rightmost cell when entered from the right (moving left) and v.v.
-	const int32 Radius = Model->GetGridRadius();
-	const int32 Row = FMath::Clamp(CursorLocation.CellCoord.Y, -Radius, Radius);
-	const int32 Column = Step < 0 ? FMath::Min(Radius, Radius - Row) : FMath::Max(-Radius, -Radius - Row);
 	RememberedCursorLocations.Add(GetCursorContainer(), CursorLocation);
 	CursorContainerIndex = Target;
-	CursorLocation = FHhAxialCoord(Column, Row);
+	CursorLocation = InventoryUISubsystemPrivate::FindEntryCell(*Model, CursorLocation.CellCoord.Y, Step);
 	CursorAnchorX = GetCellScreenX(CursorLocation);
 	bCursorActive = true;
 	NotifyChanged();
@@ -339,8 +356,8 @@ bool UInventoryUISubsystem::QuickTransfer(UInventoryItem* Item)
 		bSourceListed |= Inventory == SourceInventory;
 		Target = Inventory && Inventory != SourceInventory ? Inventory : Target;
 	}
-	const TOptional<FHhAxialCoord> FreeLocation = bSourceListed && Target ? Target->FindFreeLocation() : TOptional<FHhAxialCoord>();
-	if (!FreeLocation)
+	const TArray<FHhAxialCoord> Locations = bSourceListed && Target ? InventoryStacks::Plan(*Target, *Item).Locations : TArray<FHhAxialCoord>();
+	if (Locations.IsEmpty())
 	{
 		return false;
 	}
@@ -349,7 +366,10 @@ bool UInventoryUISubsystem::QuickTransfer(UInventoryItem* Item)
 	{
 		SelectedItem.Reset();
 	}
-	Source->RequestTransferItem(Item, TScriptInterface<IItemsContainer_Model>(Target), *FreeLocation);
+	for (const FHhAxialCoord& Location : Locations)
+	{
+		Source->RequestTransferItem(Item, TScriptInterface<IItemsContainer_Model>(Target), Location);
+	}
 	NotifyChanged();
 	return true;
 }

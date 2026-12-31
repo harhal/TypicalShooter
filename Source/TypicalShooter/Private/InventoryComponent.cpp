@@ -3,6 +3,8 @@
 #include "Engine/World.h"
 #include "HhGridFunctions.h"
 #include "InventoryItem.h"
+#include "InventoryStacks.h"
+#include "ItemBuild/InventorySlotLayout.h"
 #include "Net/UnrealNetwork.h"
 #include "TypicalShooterPlayerController.h"
 
@@ -93,6 +95,8 @@ void UInventoryComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 
 	DOREPLIFETIME(ThisClass, InventoryArray);
 	DOREPLIFETIME(ThisClass, GridRadius);
+	DOREPLIFETIME(ThisClass, SlotLayout);
+	DOREPLIFETIME(ThisClass, OpenAreas);
 }
 
 TArray<TPair<UInventoryItem*, FHhAxialCoord>> UInventoryComponent::GetPlacedItems() const
@@ -120,6 +124,11 @@ bool UInventoryComponent::TransferItem(UInventoryItem* Item, UInventoryComponent
 	// Listeners of both inventories see the whole transfer / swap as one change.
 	FScopedLayoutBatch SourceBatch(this);
 	FScopedLayoutBatch TargetBatch(Target);
+
+	if (Occupant && Occupant != Item && Occupant->CanStackWith(*Item))
+	{
+		return InventoryStacks::Merge(*this, *Item, *Occupant);
+	}
 
 	if (Target == this)
 	{
@@ -175,8 +184,21 @@ bool UInventoryComponent::DestroyItem(UInventoryItem* Item)
 
 bool UInventoryComponent::TransferItemToFreeLocation(UInventoryItem* Item, UInventoryComponent* Target)
 {
-	const TOptional<FHhAxialCoord> FreeLocation = Target ? Target->FindFreeLocation() : TOptional<FHhAxialCoord>();
-	return FreeLocation.IsSet() && TransferItem(Item, Target, FreeLocation.GetValue());
+	if (!Item || !Target)
+	{
+		return false;
+	}
+	const InventoryStacks::FPlan Plan = InventoryStacks::Plan(*Target, *Item);
+	FScopedLayoutBatch SourceBatch(this);
+	FScopedLayoutBatch TargetBatch(Target);
+	for (const FHhAxialCoord& Location : Plan.Locations)
+	{
+		if (!TransferItem(Item, Target, Location))
+		{
+			return false;
+		}
+	}
+	return Plan.Left == 0;
 }
 
 void UInventoryComponent::SetGridRadius(const int32 InGridRadius)
@@ -191,23 +213,65 @@ void UInventoryComponent::SetMaxGridRadius(const int32 InMaxGridRadius)
 	GridRadiusChangedDelegate.Broadcast();
 }
 
+void UInventoryComponent::SetSlots(const UInventorySlotLayout* InLayout, const TArray<int32>& InOpenAreas)
+{
+	SlotLayout = InLayout;
+	OpenAreas = InOpenAreas;
+	GridRadiusChangedDelegate.Broadcast();
+}
+
+bool UInventoryComponent::OpenArea(const int32 Area)
+{
+	const AActor* Owner = GetOwner();
+	if (!Owner || !Owner->HasAuthority() || !SlotLayout || !SlotLayout->Slots.IsValidIndex(Area) || IsAreaOpen(Area))
+	{
+		return false;
+	}
+	OpenAreas.Add(Area);
+	GridRadiusChangedDelegate.Broadcast();
+	return true;
+}
+
+FGameplayTagContainer UInventoryComponent::GetClosedRoles() const
+{
+	return SlotLayout ? SlotLayout->GetClosedRoles(OpenAreas) : FGameplayTagContainer();
+}
+
+int32 UInventoryComponent::GetGridRadius() const
+{
+	return SlotLayout ? SlotLayout->Radius : GridRadius;
+}
+
 bool UInventoryComponent::IsLocationInBounds(const FHhAxialCoord& Location) const
 {
-	return UHhGridFunctions::GetHexDistance(Location, FHhAxialCoord(0, 0)) <= GridRadius;
+	if (SlotLayout)
+	{
+		return IsAreaOpen(SlotLayout->GetArea(Location));
+	}
+	return IItemsContainer_Model::IsLocationInBounds(Location);
 }
 
 TOptional<FHhAxialCoord> UInventoryComponent::FindFreeLocation() const
 {
-	const int32 NumCells = UHhGridFunctions::GetHexSpiralLength(GridRadius);
+	const int32 NumCells = UHhGridFunctions::GetHexSpiralLength(GetGridRadius());
+	TOptional<FHhAxialCoord> FreeSlot;
 	for (int32 N = 0; N < NumCells; ++N)
 	{
 		const FHhAxialCoord Location = UHhGridFunctions::MakeHexAxialCoordFromSpiral(N);
-		if (!InventoryArray.IsLocationOccupied(Location))
+		if (InventoryArray.IsLocationOccupied(Location) || !IsLocationInBounds(Location))
+		{
+			continue;
+		}
+		if (!SlotLayout || !SlotLayout->FindSlot(Location))
 		{
 			return Location;
 		}
+		if (!FreeSlot.IsSet())
+		{
+			FreeSlot = Location;
+		}
 	}
-	return {};
+	return FreeSlot;
 }
 
 UInventoryComponent* UInventoryComponent::FindInventory(UObject* ModelObject)

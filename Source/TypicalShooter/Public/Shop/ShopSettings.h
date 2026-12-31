@@ -16,8 +16,8 @@ public:
 	virtual FName GetCategoryName() const override { return GetClass()->ClassConfigName; }
 
 	/** Short name of a junk kind in a price. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	TMap<EJunkKind, FText> KindNames;
+	UPROPERTY(Config, EditAnywhere, Category = "Texts", meta = (Categories = "Item.Kind"))
+	TMap<FGameplayTag, FText> KindNames;
 
 	/** Part of a price: {0} = units, {1} = kind. */
 	UPROPERTY(Config, EditAnywhere, Category = "Texts")

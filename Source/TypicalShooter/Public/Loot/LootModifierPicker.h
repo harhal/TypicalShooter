@@ -1,4 +1,4 @@
-// Picks modifiers from a template pool for the slots of a rarity (LootGeneration R4).
+// Picks modifiers from an item's pool for the slots of a rarity (LootGeneration R4).
 
 #pragma once
 

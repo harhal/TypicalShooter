@@ -84,7 +84,7 @@ bool FInteractionListWidgetTest::RunTest(const FString& Parameters)
 	}, 0.5f);
 
 	// Selecting the next target shifts the rows up.
-	Tap(EKeys::Gamepad_DPad_Down);
+	Step([State]() { State->StepSelection(1); }, 0.0f);
 	Step([this, State]()
 	{
 		const FString A = State->CandidateName(0);

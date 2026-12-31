@@ -7,41 +7,34 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "InventoryItemManifest.h"
-#include "Loot/LootItemTemplate.h"
+#include "Items/ItemDefinition.h"
 #include "Loot/LootModifier.h"
 #include "Loot/LootRarity.h"
 #include "Loot/LootOriginFragment.h"
-#include "PowerGrid/PowerGridFragment.h"
+#include "Loot/LootVarietyFragment.h"
 
 namespace LootTestFixture
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 
-	inline int32 MaskOf(std::initializer_list<EHexFace> Faces)
+	/** An item asset with an empty pool of modifiers. */
+	inline UItemDefinition* MakeItem()
 	{
-		int32 Mask = 0;
-		for (const EHexFace Face : Faces)
-		{
-			Mask |= HexFaces::Bit(Face);
-		}
-		return Mask;
+		UItemDefinition* Item = NewObject<UItemDefinition>();
+		Item->Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FLootVariety_ItemFragment>(FLootVariety_ItemFragment()));
+		return Item;
 	}
 
-	inline ULootItemTemplate* MakeTemplate(const EPowerItemType Type, std::initializer_list<FLootFaceShape> Shapes, const bool bRandomRotation)
+	inline TArray<FLootModifierEntry>& PoolOf(UItemDefinition& Item)
 	{
-		ULootItemTemplate* Template = NewObject<ULootItemTemplate>();
-		Template->ItemType = Type;
-		Template->FaceShapes = Shapes;
-		Template->bRandomRotation = bRandomRotation;
-		return Template;
+		return Item.Manifest.Fragments[0].GetMutable<FLootVariety_ItemFragment>().Modifiers;
 	}
 
-	inline ULootModifier* MakeModifier(const int32 Tier, const FGameplayTag& Tag, const int32 Threshold = 1)
+	inline ULootModifier* MakeModifier(const int32 Tier, const FGameplayTag& Tag)
 	{
 		ULootModifier* Modifier = NewObject<ULootModifier>();
 		Modifier->Tier = Tier;
 		Modifier->Tag = Tag;
-		Modifier->Threshold = FLootIntRange(Threshold, Threshold);
 		return Modifier;
 	}
 
@@ -57,33 +50,11 @@ namespace LootTestFixture
 		return Rarity;
 	}
 
-	inline void AddToPool(ULootItemTemplate& Template, const ULootModifier* Modifier, const float Weight = 1.f)
+	inline void AddToPool(UItemDefinition& Item, const ULootModifier* Modifier, const float Weight = 1.f)
 	{
-		FLootModifierEntry& Entry = Template.ModifierPool.AddDefaulted_GetRef();
+		FLootModifierEntry& Entry = PoolOf(Item).AddDefaulted_GetRef();
 		Entry.Modifier = Modifier;
 		Entry.Weight = Weight;
-	}
-
-	inline FLootFaceShape Shape(const int32 Mask, const float Weight = 1.f)
-	{
-		FLootFaceShape Result;
-		Result.OpenFaces = Mask;
-		Result.Weight = Weight;
-		return Result;
-	}
-
-	inline const FPowerGrid_ItemFragment* PowerGridOf(const FInventoryItemManifest& Manifest)
-	{
-		return Manifest.GetFragmentOfType<FPowerGrid_ItemFragment>();
-	}
-	/** A pointer into a temporary manifest would dangle: keep the manifest in a local first. */
-	const FPowerGrid_ItemFragment* PowerGridOf(FInventoryItemManifest&&) = delete;
-
-	/** Open faces of the generated item; INDEX_NONE if it has no power grid fragment. */
-	inline int32 OpenFacesOf(const FInventoryItemManifest& Manifest)
-	{
-		const FPowerGrid_ItemFragment* PowerGrid = PowerGridOf(Manifest);
-		return PowerGrid ? PowerGrid->OpenFaces : INDEX_NONE;
 	}
 
 	inline const FLootOrigin_ItemFragment* OriginOf(const FInventoryItemManifest& Manifest)

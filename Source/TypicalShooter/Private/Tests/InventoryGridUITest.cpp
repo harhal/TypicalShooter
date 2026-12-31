@@ -6,6 +6,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "Engine/LocalPlayer.h"
+#include "ItemBuild/InventorySlotLayout.h"
 #include "Tests/InventoryTestFixture.h"
 #include "Tests/StartingItemsTestContent.h"
 #include "TypicalShooterCharacter.h"
@@ -113,6 +114,38 @@ bool FInventoryGridLockedRingsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The same cells"), Bound.Grid->GetNumCells(), 91);
 	UI->ConfirmAtCell(F.Inventory, Locked);
 	TestTrue(TEXT("The held item goes there"), F.LocationOf(Medkit) == TOptional<FHhAxialCoord>(Locked));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryGridClosedAreasTest, "TypicalShooter.Inventory.UI.ClosedAreas", InventoryCoreTest::Flags)
+bool FInventoryGridClosedAreasTest::RunTest(const FString& Parameters)
+{
+	using namespace InventoryCoreTest;
+	UInventorySlotLayout* Layout = NewObject<UInventorySlotLayout>();
+	Layout->Radius = 4;
+	Layout->Slots = { { FHhAxialCoord(0, 0) }, { FHhAxialCoord(3, 0) } };
+	FFixture F;
+	F.Inventory->SetSlots(Layout, { 0 });
+	const FHhAxialCoord Open(1, 0);
+	const FHhAxialCoord Closed(2, 0);
+	InventoryGridUITest::FBoundGrid Bound(F.Inventory);
+	TestEqual(TEXT("Every area is shown"), Bound.Grid->GetNumCells(), 61);
+	TestFalse(TEXT("A cell of an open area is open"), Bound.Grid->IsLockedCell(Open));
+	TestTrue(TEXT("A cell of a closed one is locked"), Bound.Grid->IsLockedCell(Closed));
+	Bound.Grid->SetHoveredCell(Closed);
+	TestEqual(TEXT("... and takes no highlight"), Bound.Grid->GetCellHighlight(Closed), EInventoryCellHighlight::None);
+
+	UInventoryUISubsystem* UI = NewObject<UInventoryUISubsystem>(NewObject<ULocalPlayer>(GEngine));
+	UI->SetNavigableContainers({ F.Inventory, F.MakeInventory(2) });
+	UI->MoveCursor(FVector2D(1.f, 0.f));
+	TestTrue(TEXT("The cursor goes to the last open cell"), UI->GetCursorLocation() == Open);
+	UI->MoveCursor(FVector2D(1.f, 0.f));
+	TestTrue(TEXT("... from there into the next container"), UI->GetCursorLocation() == FHhAxialCoord(-2, 0));
+	UI->MoveCursor(FVector2D(-1.f, 0.f));
+	TestTrue(TEXT("... and back to the open cell of the row"), UI->GetCursorLocation() == Open);
+
+	F.Inventory->OpenArea(1);
+	TestFalse(TEXT("The opened area is shown open at once"), Bound.Grid->IsLockedCell(Closed));
 	return true;
 }
 

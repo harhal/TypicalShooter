@@ -1,8 +1,8 @@
 #include "Loot/LootModifierPicker.h"
 
-#include "Loot/LootItemTemplate.h"
+#include "Loot/LootModifierPool.h"
 #include "Loot/LootModifier.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 #include "Loot/LootRarity.h"
 #include "TypicalShooter.h"
 
@@ -31,11 +31,11 @@ TArray<const ULootModifier*> LootModifierPicker::Pick(TConstArrayView<FLootModif
 	TArray<const ULootModifier*> Picked;
 	if (!Rarity || Pool.IsEmpty())
 	{
-		return Picked; // A template without a pool never gets modifiers: not a content error.
+		return Picked; // An item without a pool never gets modifiers: not a content error.
 	}
 	for (const FLootModifierSlot& Slot : Rarity->Slots)
 	{
-		const int32 Index = LootRandom::PickWeightedIndex(Stream, LootModifierPickerPrivate::SlotWeights(Pool, Slot, Picked));
+		const int32 Index = WeightedRandom::PickIndex(Stream, LootModifierPickerPrivate::SlotWeights(Pool, Slot, Picked));
 		if (Index == INDEX_NONE)
 		{
 			UE_LOG(LogTypicalShooter, Warning, TEXT("Loot: rarity %s has no modifier for slot (tier %d, tag %s), skipped"),

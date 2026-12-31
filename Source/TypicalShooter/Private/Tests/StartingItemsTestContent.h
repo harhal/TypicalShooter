@@ -5,7 +5,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CoreMinimal.h"
-#include "PowerGrid/StartingInventoryItem.h"
+#include "Items/StartingInventoryItem.h"
 
 namespace StartingItemsTest
 {

@@ -5,38 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
 #include "Input/GameInputDefinitions.h"
-#include "PowerGrid/ReceiverSlots.h"
-#include "Stats/CharacterStatsAttributeSet.h"
 #include "InventoryUISettings.generated.h"
-
-/** A line of the character stats panel. */
-USTRUCT()
-struct FCharacterSheetStatSetup
-{
-	GENERATED_BODY()
-
-	UPROPERTY(Config, EditAnywhere, Category = "Stats")
-	ECharacterStat Stat = ECharacterStat::WeaponDamage;
-
-	UPROPERTY(Config, EditAnywhere, Category = "Stats")
-	FText Name;
-};
-
-USTRUCT()
-struct FCharacterSheetGroupSetup
-{
-	GENERATED_BODY()
-
-	UPROPERTY(Config, EditAnywhere, Category = "Stats")
-	FText Title;
-
-	/** Starts with the health row. */
-	UPROPERTY(Config, EditAnywhere, Category = "Stats")
-	bool bShowHealth = false;
-
-	UPROPERTY(Config, EditAnywhere, Category = "Stats")
-	TArray<FCharacterSheetStatSetup> Stats;
-};
 
 /** A light of the character's picture. */
 USTRUCT()
@@ -97,15 +66,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Cells", meta = (ClampMin = 0))
 	float IconSize = 0.f;
 
-	/** Icon side of a power grid item: its spokes stay visible around it. */
-	UPROPERTY(Config, EditAnywhere, Category = "Cells", meta = (ClampMin = 0))
-	float PowerIconSize = 0.f;
-
-	/** From the centre of a cell to its label, in hex sizes. */
-	UPROPERTY(Config, EditAnywhere, Category = "Cells", meta = (ClampMin = 0))
-	float LabelOffset = 0.f;
-
-	/** Power lines, in hex sizes. */
+	/** Frames of the labels, in hex sizes. */
 	UPROPERTY(Config, EditAnywhere, Category = "Cells", meta = (ClampMin = 0))
 	float LineThickness = 0.f;
 
@@ -134,16 +95,9 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Cells", meta = (ClampMin = 0, ClampMax = 1))
 	float CursorOpacity = 0.f;
 
-	/** A trace runs between these shares of the way from one cell centre to the other. */
-	UPROPERTY(Config, EditAnywhere, Category = "Power Traces", meta = (ClampMin = 0, ClampMax = 1))
-	float TraceStart = 0.f;
-
-	UPROPERTY(Config, EditAnywhere, Category = "Power Traces", meta = (ClampMin = 0, ClampMax = 1))
-	float TraceEnd = 0.f;
-
-	/** How far a trace runs beside the line between the centres, as a share of their distance. */
-	UPROPERTY(Config, EditAnywhere, Category = "Power Traces", meta = (ClampMin = 0))
-	float TraceSide = 0.f;
+	/** Cells where a carried item works. */
+	UPROPERTY(Config, EditAnywhere, Category = "Cells", meta = (ClampMin = 0, ClampMax = 1))
+	float FitsOpacity = 0.f;
 
 	/** The cursor moves to a neighbour whose direction is at least this close (cosine) to the pressed one. */
 	UPROPERTY(Config, EditAnywhere, Category = "Controls", meta = (ClampMin = 0, ClampMax = 1))
@@ -161,57 +115,14 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Texts")
 	TMap<EGameInputAction, FText> KeyHintLabels;
 
-	/** Stored charge of a weapon: {0} = rounds, {1} = magazine. */
+	/** Name of a stack in the item panel: {0} = item, {1} = count. */
 	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText RoundsFormat;
+	FText StackNameFormat;
 
-	/** Stored charge of another receiver. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText ReceiverChargedText;
-
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText ReceiverEmptyText;
-
-	/** State of a battery. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText BatteryChargedText;
-
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText BatteryDischargedText;
-
-	/** {0} = power that reaches the item. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText PowerFormat;
-
-	/** {0} = power that reaches the receiver, {1} = power it needs. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText ReceiverPowerFormat;
-
-	/** {0} = the power line, {1} = charges of the source, {2} = its capacity. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText ChargeFormat;
-
-	/** {0} = the power line, {1} = the stored charge of the receiver. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText StoredChargeFormat;
-
-	/** {0} = item type, {1} = receiver type. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText ReceiverTypeFormat;
-
-	/** {0} = threshold, {1} = effects of the step. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText PowerStepFormat;
-
-	/** Between the effects of a step. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText EffectSeparator;
-
-	/** Groups of the stats panel, top to bottom. */
+	/** Heading of the stats panel. */
 	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
-	TArray<FCharacterSheetGroupSetup> StatGroups;
+	FText StatsTitle;
 
-	/** The health row, first of its group. */
 	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
 	FText HealthName;
 
@@ -219,13 +130,12 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
 	FText HealthRowFormat;
 
+	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
+	FText ArmorName;
+
 	/** {0} = armor points, {1} = percent of damage they take off. */
 	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
 	FText ArmorRowFormat;
-
-	/** {0} = bonus with its sign. */
-	UPROPERTY(Config, EditAnywhere, Category = "Character Sheet")
-	FText PercentFormat;
 
 	/** Height the picture has to hold: a person with a margin. */
 	UPROPERTY(Config, EditAnywhere, Category = "Character Preview", meta = (ClampMin = 0, Units = "cm"))
@@ -266,6 +176,10 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Screen")
 	FText TakeAllText;
 
+	/** The debug button on a closed area of the inventory (ItemUpgrades R28a). */
+	UPROPERTY(Config, EditAnywhere, Category = "Screen")
+	FText OpenAreaText;
+
 	/** The displayed item: its icon, the width of its texts. */
 	UPROPERTY(Config, EditAnywhere, Category = "Screen", meta = (ClampMin = 0))
 	float ItemIconSize = 0.f;
@@ -293,10 +207,6 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Cells")
 	FVector2D HighlightInset = FVector2D::ZeroVector;
 
-	/** Width of the spokes of a power grid item, in hex sizes. */
-	UPROPERTY(Config, EditAnywhere, Category = "Cells", meta = (ClampMin = 0))
-	float SpokeWidth = 0.f;
-
 	/** The fill of an item being destroyed, in hex sizes: the frame of the cell stays visible. */
 	UPROPERTY(Config, EditAnywhere, Category = "Cells", meta = (ClampMin = 0))
 	float DestroyFillRadius = 0.f;
@@ -314,18 +224,6 @@ public:
 	/** Boxes of the padlock in its pixels, 0 = centre of the cell. */
 	UPROPERTY(Config, EditAnywhere, Category = "Padlock")
 	TArray<FBox2D> LockParts;
-
-	/** Marks of the receiver slots on the grid. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	TMap<EReceiverSlot, FText> SlotMarks;
-
-	/** Label of a receiver's cell: {0} = power, {1} = power it needs. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText ReceiverLabelFormat;
-
-	/** Label of a cell with charges: {0} = power, {1} = charges, {2} = capacity. */
-	UPROPERTY(Config, EditAnywhere, Category = "Texts")
-	FText SourceLabelFormat;
 
 	/** {0} = key. */
 	UPROPERTY(Config, EditAnywhere, Category = "Texts")

@@ -1,5 +1,5 @@
 // A mechanism of a layered level (LevelRooms R12): a small container that powers its targets (a door, a puzzle) while it
-// holds its resource (souls / charged batteries), whatever its own state (TileStates R1a, R8). What it looks like is its
+// holds its resource (souls / batteries), whatever its own state (TileStates R1a, R8). What it looks like is its
 // blueprint's (BP_GreyRoom_Mechanism), with queries and events on every machine (NoConstantsInCode R7d); the lock and the
 // check of what lies inside stay here.
 
@@ -8,7 +8,7 @@
 #include "CoreMinimal.h"
 #include "ItemsContainer.h"
 #include "LevelGen/States/TileState.h"
-#include "PowerGrid/PowerGridFragment.h"
+#include "Items/PowerResourceFragment.h"
 #include "LevelMechanism.generated.h"
 
 class ULevelStateComponent;
@@ -21,9 +21,9 @@ class TYPICALSHOOTER_API ALevelMechanism : public AItemsContainer
 public:
 	ALevelMechanism(const FObjectInitializer& ObjectInitializer);
 
-	/** What it takes: souls or charged batteries. */
+	/** What it takes: souls or batteries. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mechanism")
-	EPowerSourceRefill Resource = EPowerSourceRefill::Soul;
+	EPowerResourceKind Resource = EPowerResourceKind::Soul;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Mechanism", meta = (ClampMin = 1))
 	int32 ResourceCount = 1;

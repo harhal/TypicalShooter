@@ -14,6 +14,7 @@ struct FOnAttributeChangeData;
 
 DECLARE_MULTICAST_DELEGATE(FHealthDepletedNative);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FHealthDepletedDynamic);
+DECLARE_DELEGATE_RetVal(float, FHealthRescueDelegate);
 
 UCLASS(ClassGroup = (Shooting), meta = (BlueprintSpawnableComponent))
 class TYPICALSHOOTER_API UHealthComponent : public UActorComponent, public IHealth_Model
@@ -36,6 +37,9 @@ public:
 	FHealthDepletedDynamic OnDepleted;
 
 	FHealthDepletedNative& GetDepletedDelegate() { return DepletedDelegate; }
+
+	/** Server: asked when health runs out. An answer above zero is the health the owner goes on with: no depletion then. */
+	FHealthRescueDelegate& GetRescueDelegate() { return RescueDelegate; }
 
 	UFUNCTION(BlueprintPure, Category = "Health")
 	float GetHealth() const;
@@ -64,10 +68,13 @@ protected:
 private:
 	void OnHealthChanged(const FOnAttributeChangeData& Data);
 	void OnMaxHealthChanged(const FOnAttributeChangeData& Data);
+	/** True if somebody gave the owner health to go on with. */
+	bool TryRescue() const;
 	void Deplete();
 	void Refill();
 
 	FHealthDepletedNative DepletedDelegate;
+	FHealthRescueDelegate RescueDelegate;
 	FHudHealthChangedDelegate HudHealthChangedDelegate;
 
 	UPROPERTY(Transient)

@@ -9,13 +9,14 @@
 #include "Carry/HandsComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "GameLoop/PlayerLifeComponent.h"
-#include "Grenade/GrenadeGameplayAbility.h"
-#include "Movement/JumpGameplayAbility.h"
+#include "ItemAbilities/ItemAttackAbility.h"
+#include "ItemAbilities/JumpGameplayAbility.h"
 #include "Movement/SprintGameplayAbility.h"
-#include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/AttackInputComponent.h"
+#include "Shield/ShieldCoolingAbility.h"
 #include "Tests/NeoPlasmaTestFixture.h"
 #include "TypicalShooterCharacter.h"
+#include "Weapons/WeaponCoolingAbility.h"
 
 namespace NeoPlasmaCarryTest
 {
@@ -79,8 +80,9 @@ bool FNeoPlasmaCarryTakeTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("In the hands"), S.Hands->GetCarried() == S.Core.Get());
 	TestFalse(TEXT("Neither the arms nor the weapon are seen"), S.ShowsWeapon());
 	TestTrue(TEXT("The body is"), S.Player->GetMesh()->IsVisible());
-	TestFalse(TEXT("No weapon"), S.IsAllowed<UAttackGameplayAbility>());
-	TestFalse(TEXT("No grenade"), S.IsAllowed<UGrenadeGameplayAbility>());
+	TestFalse(TEXT("No weapon"), S.IsAllowed<UItemAttackAbility>());
+	TestFalse(TEXT("No cooling of the weapon put away"), S.IsAllowed<UWeaponCoolingAbility>());
+	TestTrue(TEXT("The shield is cooled"), S.IsAllowed<UShieldCoolingAbility>());
 	TestFalse(TEXT("No sprint"), S.IsAllowed<USprintGameplayAbility>());
 	TestTrue(TEXT("A jump is fine"), S.IsAllowed<UJumpGameplayAbility>());
 	const FGameplayAbilitySpec* Sprint = S.Asc->FindAbilitySpecFromClass(USprintGameplayAbility::StaticClass());
@@ -113,7 +115,7 @@ bool FNeoPlasmaCarryPutDownTest::RunTest(const FString& Parameters)
 	UAttackInputComponent* Input = S.Player->FindComponentByClass<UAttackInputComponent>();
 	Input->HandlePressed(EAttackInputID::PrimaryAttack);
 	TestFalse(TEXT("Fire empties the hands"), S.Hands->IsFull());
-	TestTrue(TEXT("The weapon is back"), S.IsAllowed<UAttackGameplayAbility>() && S.ShowsWeapon());
+	TestTrue(TEXT("The weapon is back"), S.IsAllowed<UItemAttackAbility>() && S.ShowsWeapon());
 	S.F.Tick(0.5f);
 	const double Away = S.Core.IsValid() ? FVector::Dist2D(S.Core->GetActorLocation(), S.Player->GetActorLocation()) : 0.0;
 	TestTrue(FString::Printf(TEXT("It lies in front on the floor (%.0f cm)"), Away), S.IsOnFloor() && Away > 40.0 && Away < 150.0);

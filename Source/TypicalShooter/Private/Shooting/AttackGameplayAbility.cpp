@@ -1,20 +1,13 @@
 #include "Shooting/AttackGameplayAbility.h"
 
 #include "AbilitySystemComponent.h"
-#include "Animation/CharacterActionAnimComponent.h"
-#include "Animation/CharacterActionTags.h"
 #include "Carry/CarryTags.h"
 #include "Movement/MovementTags.h"
 #include "Engine/World.h"
-#include "InventoryItem.h"
-#include "PowerGrid/PowerGridFragment.h"
-#include "PowerGrid/PowerSourceCharge.h"
-#include "PowerGrid/ReceiverCooldownsComponent.h"
-#include "Shooting/ShotAim.h"
+#include "Shooting/AttackAttributeSet.h"
 #include "Shooting/ShotProjectile.h"
-#include "Shooting/WeaponKickComponent.h"
-#include "Shooting/WeaponStats.h"
-#include "Stats/CharacterStats.h"
+#include "Shooting/ShootingTags.h"
+#include "Shooting/ShotVolley.h"
 #include "Misc/DataValidation.h"
 #include "TimerManager.h"
 
@@ -27,20 +20,6 @@ UAttackGameplayAbility::UAttackGameplayAbility()
 	ActivationBlockedTags.AddTag(CarryTags::State_HandsFull);
 }
 
-bool UAttackGameplayAbility::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
-	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, FGameplayTagContainer* OptionalRelevantTags) const
-{
-	// The weapon slot cooling down (a reload, a hacker's debuff) holds the primary attack.
-	const AActor* Avatar = ActorInfo ? ActorInfo->AvatarActor.Get() : nullptr;
-	const UReceiverCooldownsComponent* Cooldowns = Avatar ? Avatar->FindComponentByClass<UReceiverCooldownsComponent>() : nullptr;
-	if (Slot == EAttackSlot::Primary && Cooldowns && !Cooldowns->IsReady(EReceiverSlot::Weapon))
-	{
-		return false;
-	}
-	return HasRounds(PowerSourceCharge::FindSpecSourceObject(Handle, ActorInfo))
-		&& Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
-}
-
 void UAttackGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
@@ -50,7 +29,7 @@ void UAttackGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 		Finish();
 		return;
 	}
-	NextShotTime = GetWorld()->GetTimeSeconds();
+	Burst.Begin(GetWorld()->GetTimeSeconds());
 	StartBurst();
 }
 
@@ -61,50 +40,33 @@ void UAttackGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle,
 	{
 		World->GetTimerManager().ClearTimer(Timer);
 	}
-	ShotsLeftInBurst = 0;
+	Burst.Stop();
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
 void UAttackGameplayAbility::StartBurst()
 {
-	ShotsLeftInBurst = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot).ShotsPerBurst;
+	Burst.StartBurst(UAttackAttributeSet::ReadStats(*GetAbilitySystemComponentFromActorInfo(), Slot).ShotsPerBurst);
 	FireNextShot();
 }
 
 void UAttackGameplayAbility::FireNextShot()
 {
-	const FAttackStats Stats = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot);
-	// Shots are scheduled from the previous one's due time, not from the frame its timer fired in, so the fire rate does
-	// not depend on the frame rate. At most one frame of lateness is carried over: a hitch gives no volley.
+	const FAttackStats Stats = UAttackAttributeSet::ReadStats(*GetAbilitySystemComponentFromActorInfo(), Slot);
 	const UWorld& World = *GetWorld();
-	const double Now = World.GetTimeSeconds();
-	NextShotTime = FMath::Max(NextShotTime, Now - World.GetDeltaSeconds());
-	// Shots with no interval, and shots already due, go out in the same frame.
-	while (ShotsLeftInBurst > 0)
+	const TOptional<float> Delay = Burst.FireDue(World.GetTimeSeconds(), World.GetDeltaSeconds(), Stats.ShotInterval, Stats.BurstInterval, [this]
 	{
-		if (!HasRounds())
-		{
-			Finish(); // the magazine is empty: it reloads by itself (power sources R10)
-			return;
-		}
 		FireShot();
-		if (!IsActive())
-		{
-			return; // the last round of an unpowered receiver: its ability was taken away (power sources R9)
-		}
-		--ShotsLeftInBurst;
-		if (ShotsLeftInBurst > 0 && Stats.ShotInterval > 0.f)
-		{
-			NextShotTime += Stats.ShotInterval;
-			if (NextShotTime > Now)
-			{
-				SetTimer(NextShotTime - Now, &UAttackGameplayAbility::FireNextShot);
-				return;
-			}
-		}
+		return IsActive();
+	});
+	if (Delay.IsSet())
+	{
+		SetTimer(Delay.GetValue(), Burst.IsBurstOver() ? &UAttackGameplayAbility::OnBurstIntervalElapsed : &UAttackGameplayAbility::FireNextShot);
 	}
-	NextShotTime += Stats.BurstInterval;
-	SetTimer(NextShotTime - Now, &UAttackGameplayAbility::OnBurstIntervalElapsed);
+	else if (IsActive())
+	{
+		Finish();
+	}
 }
 
 void UAttackGameplayAbility::OnBurstIntervalElapsed()
@@ -122,79 +84,26 @@ void UAttackGameplayAbility::OnBurstIntervalElapsed()
 
 void UAttackGameplayAbility::FireShot()
 {
-	const FAttackStats Stats = WeaponStats::Read(*GetAbilitySystemComponentFromActorInfo(), Slot);
+	const FAttackStats Stats = UAttackAttributeSet::ReadStats(*GetAbilitySystemComponentFromActorInfo(), Slot);
 	// The shot uses the spread reached so far, then grows it and kicks the aim (R12).
 	const double Now = GetWorld()->GetTimeSeconds();
 	SpawnProjectiles(Stats, Spread.Get(Now, Stats.SpreadRecovery));
 	Spread.AddShot(Now, Stats.SpreadRecovery, Stats.SpreadPerShot, Stats.SpreadMax);
-	KickAim(Stats);
-	PlayFireAction();
-	// Last: spending the last round of an unpowered receiver takes the ability away.
-	PowerSourceCharge::SpendReceiverCharge(GetCurrentSourceObject(), 1);
-}
-
-void UAttackGameplayAbility::PlayFireAction() const
-{
-	const AActor* Avatar = GetAvatarActorFromActorInfo();
-	if (UCharacterActionAnimComponent* Actions = Avatar ? Avatar->FindComponentByClass<UCharacterActionAnimComponent>() : nullptr)
-	{
-		Actions->PlayAction(CharacterActionTags::Action_Fire);
-	}
-}
-
-void UAttackGameplayAbility::KickAim(const FAttackStats& Stats) const
-{
-	const AActor* Avatar = GetAvatarActorFromActorInfo();
-	if (UWeaponKickComponent* Kick = Avatar ? Avatar->FindComponentByClass<UWeaponKickComponent>() : nullptr)
-	{
-		Kick->Kick(Stats.RecoilPitch, Stats.RecoilYaw);
-	}
-}
-
-bool UAttackGameplayAbility::HasRounds() const
-{
-	return HasRounds(GetCurrentSourceObject());
-}
-
-bool UAttackGameplayAbility::HasRounds(const UObject* SourceObject)
-{
-	// The receiver item granting this ability is the spec's source object; its stored charge is the magazine.
-	return !Cast<UInventoryItem>(SourceObject) || PowerSourceCharge::IsReceiverCharged(SourceObject);
+	ShotVolley::PlayRecoil(*GetAvatarActorFromActorInfo(), Stats);
 }
 
 void UAttackGameplayAbility::SpawnProjectiles(const FAttackStats& Stats, const float SpreadDegrees) const
 {
-	AActor* Avatar = GetAvatarActorFromActorInfo();
-	const FShotAim Aim = FShotAim::Compute(*Avatar, Stats.FireEndDistance);
-	const FVector AimDirection = FWeaponSpread::Deviate(
-		ShotMath::AimDirection(Aim.Muzzle, Aim.AimPoint, Aim.ViewDirection), SpreadDegrees);
-
-	FProjectileShotParams Params;
-	Params.Damage = Stats.Damage;
-	Params.Damage.Instigator = Avatar;
-	Params.Speed = Stats.ProjectileSpeed;
-	Params.GravityScale = Stats.GravityScale;
-	Params.MaxTravelDistance = Stats.FireEndDistance - Stats.FireStartDistance;
-	Params.DamageLossPerHit = Stats.DamageLoss;
-	if (const FPowerReceiverParams* Receiver = FPowerReceiverParams::Find(GetCurrentSourceObject()))
+	FShotVolley Volley;
+	Volley.Stats = Stats;
+	if (Stats.DamageLoss < 1.f)
 	{
-		Params.Curse = Receiver->Curse; // R21, R22
+		Volley.Stats.Damage.Tags.AddTag(ShootingTags::Damage_Trait_Piercing); // the attributes say it with the loss alone
 	}
-
-	APawn* Instigator = Cast<APawn>(Avatar);
-	const UAbilitySystemComponent& Asc = *GetAbilitySystemComponentFromActorInfo();
-	const float CritChance = CharacterStats::Get(Asc, ECharacterStat::CritChance);
-	const float CritDamage = CharacterStats::Get(Asc, ECharacterStat::CritDamage);
-	for (const FVector& Direction : ShotMath::ProjectileDirections(AimDirection, Pattern, Stats.PatternScale))
-	{
-		// Every projectile rolls its own crit (receiver abilities R10).
-		FProjectileShotParams ProjectileParams = Params;
-		const float Crit = CharacterStats::RollCritMultiplier(CritChance, CritDamage, FMath::FRand());
-		ProjectileParams.Damage.Scale(Crit);
-		ProjectileParams.bCrit = Crit > 1.f;
-		AShotProjectile::SpawnShot(Avatar->GetWorld(), ProjectileClass,
-			ShotMath::SpawnTransform(Aim.Muzzle, Direction, Stats.FireStartDistance), ProjectileParams, Avatar, Instigator);
-	}
+	Volley.Pattern = Pattern;
+	Volley.ProjectileClass = ProjectileClass;
+	Volley.SpreadDegrees = SpreadDegrees;
+	ShotVolley::Fire(*GetAvatarActorFromActorInfo(), Volley);
 }
 
 void UAttackGameplayAbility::Finish()

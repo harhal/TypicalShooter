@@ -5,6 +5,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InventoryItemManifest.h"
 #include "ItemsContainer.h"
 #include "LevelGen/States/TileState.h"
 #include "Shop/JunkPrice.h"
@@ -78,7 +79,7 @@ public:
 	/** Awaits power until the price is paid, then ready for good (TileStates R23). */
 	ULevelStateComponent* GetStates() const { return States; }
 
-	/** "Shop · Soul for 2 Scrap + 1 Sulfur" / "Shop · Soul · sold". */
+	/** "Shop · Soul for 2 Chrome + 1 Sulfur" / "Shop · Soul · sold". */
 	virtual EInteractionType GetInteractionType_Implementation() const override { return EInteractionType::Trade; }
 	virtual FText GetInteractionName_Implementation() const override;
 

@@ -35,6 +35,7 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 | `Prefabs` | `BP_` | тайлы (в том числе ядра, структуры, двери, прилавок магазина `BP_GreyRoom_Shop_Counter`) и префабы объектов слотов; серые `BP_GreyRoom_*`, `BP_PuzzleTrigger_*`, наследие трущоб `BP_Slums_*`, станция и лифт лобби `BP_LobbyStation` / `BP_LobbyRunLift`, ключ-карта `BP_KeyCard` |
 | `Encounters` | `DA_Encounter_` | противники стилей арен |
 | `Biomes` | `DA_Biome_`, `DA_Theme_` | биомы и их темы |
+| `RewardContainers` | `DA_RewardContainers_` | какие контейнеры стоят на каких местах уровня |
 | `Materials` | `M_`, `MI_`, `MF_` | материал темы `M_LevelTheme`, `MI_LevelTheme_*`, поверхности биомов `MI_<Биом>_Surface` |
 | `Runs` | `DA_Run_`, `DA_Layout_` | забег `DA_Run_Default`, профили раскладки |
 | `Maps` | `Lvl_` | `Lvl_Lobby`, `Lvl_Rooms`, `Lvl_TileWorkshop`, `Lvl_FirstPerson` (все в `Common/Common/Common`) |
@@ -70,25 +71,27 @@ Content/<Домен>/<Тип>/<Ярус|Common>/<Биом|Common>/<Комнат�
 |-------|-----|-----|
 | `Story` | `Chapters` | `DA_Chapter_*` (главы сюжета; их порядок — в `DA_Run_Default` → `Chapters`) |
 | | `Comics` | `DA_Comic_*` (страницы и событие, на котором их показывают; список — Project Settings → Game → Story) |
-| `Items` | `Blueprints` | `BP_ItemsContainer` |
-| | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам; Project Settings → Game → Game Items) |
-| | `LootTemplates` | `DA_Loot_*` (шаблоны предметов) |
-| | `LootModifiers` | `DA_Mod_*` |
+| `Items` | `Blueprints` | `BP_ItemsContainer` и виды контейнеров `BP_Container_*` |
+| | `Materials` | `MI_Container_*` (цвета видов контейнеров) |
+| | `Definitions` | `DA_Item_*` (`UItemDefinition`: готовые предметы, которые игра выдаёт сама — батарея, душа, хлам, пистолет, гранатомёт, гаусс и его апгрейды; Project Settings → Game → Game Items) |
+| | `LootModifiers` | `DA_ItemMod_*` (что редкость добавляет предмету) |
 | | `Rarities` | `DA_Rarity_*` |
 | | `LootTables` | `DA_LootTable_*` |
+| | `SlotLayouts` | `DA_InventorySlots` (слоты инвентаря персонажа и их области; Project Settings → Game → Item Build) |
 | | `Icons` | `T_Icon_*` (Nearest, без мипов; ставятся в предметы руками) |
 | `UI` | `Widgets` | `BP_HUD`, `BP_InteractionHint`, `BP_InteractionItem`, `BP_KeyHint` |
 | | `Fonts` | `F_VT323`, `FF_VT323_Regular` |
-| | `Textures` | `T_UI_Frame`, `T_UI_CellSeal` |
+| | `Textures` | `T_UI_Frame`, `T_UI_CellSeal`, `T_UI_KeyCard`, рамка и гексагон предмета `T_UI_ItemFrame` / `T_UI_ItemPlate`, стрелка выхода `T_UI_PortArrow` (сглаженная: её поворачивают), белые значки 7×7 ролей `T_Role_*` и видов предметов `T_Kind_*` |
 | | `Materials` | `M_PP_InteractionOutline` |
 | `Characters` | `Blueprints` | `BP_FirstPersonCharacter` |
+| | `Abilities` | абилки игрока, которые не атакуют: `GA_Dodge`, `GA_StompJump`, `GA_Rebirth`, `GA_SoulRebirth` |
 | | `Meshes` | манекены `SK_Mannequin`, `SKM_Manny_Simple` / `SKM_Quinn_Simple`, `PA_Mannequin` |
 | | `Animations` | `ABP_*`, `AM_*`, `BS_*`, `AO_*`, клипы `MM_*` / `MF_*`; ходьба с винтовкой `BS_Rifle_Locomotion`, без оружия `BS_Unarmed_Locomotion` с `MF_Unarmed_*` |
 | | `AnimSets` | `DA_AnimSet_*` |
 | | `Rigs` | `CR_Mannequin_Body`, `CtrlRig_FPWarp` |
 | | `Materials` / `Textures` | манекены, `MI_FirstPersonColorway`; пряди волос для всех персонажей `M_HairStrands` (параметр `Tint`) и атлас `T_HairStrands_*` |
-| `Weapons` | `Blueprints` | `BP_ShotProjectile`, `BP_GrenadeProjectile`, `BP_TargetDummy`, `GA_PrimaryAttack`, `GA_ShotgunAttack`, `GA_ThrowGrenade` |
-| | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`) |
+| `Weapons` | `Blueprints` | `BP_ShotProjectile`, `BP_GrenadeProjectile`, `BP_TargetDummy`, `GA_PrimaryAttack`, `GA_PistolAttack`, `GA_GrenadeLauncherAttack`, `GA_GaussAttack`, `GA_SplitterAttack`, `GA_WeaponCooling`, `GA_Shield`, `GA_NovaShield`, `GA_ShieldCooling` |
+| | `Meshes` / `Materials` / `Textures` | винтовка (`SKM_Rifle`, `SK_Rifle`, `PA_Rifle`, `M_Rifle`, `T_Rifle_*`), дым заклинившего оружия `MI_WeaponSmoke` |
 | `Input` | `Actions` | `IA_*` (игры и шаблонные) |
 | | `Contexts` | `IMC_*` |
 | | `Blueprints` | `BPI_TouchInterface` |

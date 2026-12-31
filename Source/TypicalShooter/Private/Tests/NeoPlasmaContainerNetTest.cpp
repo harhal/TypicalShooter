@@ -31,7 +31,12 @@ bool FNeoPlasmaContainerNetTest::RunTest(const FString& Parameters)
 		{
 			const TActorIterator<ANeoPlasmaContainer> It(World);
 			const UHandsComponent* Hands = UHandsComponent::Find(Scene->Carrier(World));
-			Scene->Missing = FString::Printf(TEXT("%s: %d cores in it, hands full %d"), *World->GetName(), It ? It->GetCoresLeft() : INDEX_NONE, Hands && Hands->IsFull());
+			const APawn* Server = Scene->Carrier(FNetScene::Server());
+			const UHandsComponent* ServerHands = UHandsComponent::Find(Server);
+			const ANeoPlasmaCore* Core = FNetScene::CopyIn(World);
+			Scene->Missing = FString::Printf(TEXT("%s: %d cores in it, player %s, hands %d, full %d, a core %d on %s; the server's hands full %d"),
+				*ToString(World->GetNetMode()), It ? It->GetCoresLeft() : INDEX_NONE, *GetNameSafe(Scene->Carrier(World)), Hands != nullptr,
+				Hands && Hands->IsFull(), Core != nullptr, *GetNameSafe(Core ? Core->GetAttachParentActor() : nullptr), ServerHands && ServerHands->IsFull());
 			return It && Hands && It->GetCoresLeft() == Cores && Hands->IsFull() == bCarried && bool(TActorIterator<ANeoPlasmaCore>(World)) == bCarried;
 		});
 	};

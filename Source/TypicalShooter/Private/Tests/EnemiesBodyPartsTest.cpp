@@ -8,7 +8,9 @@
 #include "Enemies/EnemyBodyPartComponent.h"
 #include "Enemies/EnemyHitBodies.h"
 #include "EngineUtils.h"
+#include "Shooting/ShotEvent.h"
 #include "Tests/EnemiesWeakSpotsTestFixture.h"
+#include "Tests/TestShooting.h"
 
 namespace EnemiesBodyPartsTest
 {
@@ -86,6 +88,34 @@ bool FEnemiesBodyPartsShieldTest::RunTest(const FString& Parameters)
 	Scene.Chest->bShield = false;
 	Scene.Fire(F, 0.f);
 	TestEqual(TEXT("No longer a shield: damage"), Scene.Lost(), 10.f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesBodyPartsExplosionTest, "TypicalShooter.Enemies.BodyParts.ShieldSetsOffExplosions", ShootingTest::Flags)
+bool FEnemiesBodyPartsExplosionTest::RunTest(const FString& Parameters)
+{
+	const ShootingTest::FWorldFixture F(true);
+	const EnemiesBodyPartsTest::FScene Scene(F);
+	Scene.Chest->bShield = true;
+	const FVector Shield = Scene.Chest->GetComponentLocation();
+	const FVector Out = Scene.Chest->GetForwardVector();
+	ATestDummy* Near = F.World->SpawnActor<ATestDummy>(Shield + Out * 60.0 + Scene.Chest->GetRightVector() * 150.0, FRotator::ZeroRotator);
+
+	FProjectileShotParams Params;
+	Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 10.f);
+	Params.Speed = 3000.f;
+	Params.MaxTravelDistance = 5000.f;
+	Params.Explosion = TestShooting::GrenadeParams(20.f, 300.f, 1.f).Explosion;
+	AShotProjectile* Shot = AShotProjectile::SpawnShot(F.World, ATestShotProjectile::StaticClass(), FTransform((-Out).Rotation(), Shield + Out * 300.0),
+		Params, nullptr, nullptr);
+	TArray<EShotEvent> Events;
+	Shot->GetEventDelegate().AddLambda([&Events](const FShotEvent& Event)
+	{
+		Events.Add(Event.Kind);
+	});
+	F.Tick(0.3f);
+	TestTrue(TEXT("The explosion at the shield hurts who stands by"), Near->GetTotalDamageTaken() > 0.f);
+	TestTrue(TEXT("The weapon hears of the hit and the explosion"), Events.Contains(EShotEvent::Hit) && Events.Contains(EShotEvent::Explosion));
 	return true;
 }
 

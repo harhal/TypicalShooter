@@ -5,12 +5,11 @@
 #include "Engine/Texture2D.h"
 #include "Hex/HexFaces.h"
 #include "InventoryComponent.h"
+#include "ItemBuild/ItemBuildFragment.h"
+#include "ItemBuild/ItemBuildText.h"
 #include "Loot/LootOriginFragment.h"
 #include "Loot/LootRarity.h"
 #include "Net/UnrealNetwork.h"
-#include "PowerGrid/PowerGridFragment.h"
-#include "PowerGrid/PowerResourceFragment.h"
-#include "UI/Style/HudStyleSettings.h"
 
 void UInventoryItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -18,17 +17,13 @@ void UInventoryItem::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 
 	DOREPLIFETIME(ThisClass, ItemManifest);
 	DOREPLIFETIME(ThisClass, Rotation);
-	DOREPLIFETIME(ThisClass, Charge);
+	DOREPLIFETIME(ThisClass, Count);
+	DOREPLIFETIME(ThisClass, StateValues);
 }
 
 void UInventoryItem::SetItemManifest(const FInventoryItemManifest& NewItemManifest)
 {
 	ItemManifest = FInstancedStruct::Make(NewItemManifest);
-	// A new source starts full, a new battery charged (power sources R2, R6).
-	const FPowerGrid_ItemFragment* PowerGrid = NewItemManifest.GetFragmentOfType<FPowerGrid_ItemFragment>();
-	const FPowerResource_ItemFragment* Resource = NewItemManifest.GetFragmentOfType<FPowerResource_ItemFragment>();
-	Charge = PowerGrid && PowerGrid->ItemType == EPowerItemType::Source ? PowerGrid->Source.Capacity
-		: Resource && Resource->Kind == EPowerResourceKind::Battery ? 1 : 0;
 }
 
 void UInventoryItem::SetRotation(const int32 NewRotation)
@@ -44,19 +39,26 @@ void UInventoryItem::OnRep_Rotation()
 	}
 }
 
-void UInventoryItem::SetCharge(const int32 NewCharge)
+float UInventoryItem::GetStateValue(const FGameplayTag& Key) const
 {
-	Charge = FMath::Max(0, NewCharge);
-	NotifyStateChanged();
+	const FItemStateValue* Found = StateValues.FindByPredicate([&Key](const FItemStateValue& State) { return State.Key == Key; });
+	return Found ? Found->Value : 0.f;
 }
 
-void UInventoryItem::OnRep_Charge()
+void UInventoryItem::SetStateValue(const FGameplayTag& Key, const float Value)
 {
+	if (GetStateValue(Key) == Value)
+	{
+		return;
+	}
+	FItemStateValue* Found = StateValues.FindByPredicate([&Key](const FItemStateValue& State) { return State.Key == Key; });
+	(Found ? *Found : StateValues.Add_GetRef({ Key })).Value = Value;
 	NotifyStateChanged();
 }
 
 void UInventoryItem::NotifyStateChanged()
 {
+	StateChangedDelegate.Broadcast();
 	if (UInventoryComponent* Inventory = GetTypedOuter<UInventoryComponent>())
 	{
 		Inventory->NotifyItemStateChanged(this);
@@ -68,7 +70,8 @@ UInventoryItem* UInventoryItem::CloneFor(UObject* Outer) const
 	UInventoryItem* Clone = NewObject<UInventoryItem>(Outer);
 	Clone->ItemManifest = ItemManifest;
 	Clone->Rotation = Rotation;
-	Clone->Charge = Charge;
+	Clone->Count = Count;
+	Clone->StateValues = StateValues;
 	return Clone;
 }
 
@@ -86,13 +89,6 @@ FSlateBrush UInventoryItem::GetItemIcon() const
 		Brush.SetResourceObject(Info->Icon);
 		Brush.ImageSize = FVector2D(Info->Icon->GetSizeX(), Info->Icon->GetSizeY());
 	}
-	// A discharged battery looks spent (power sources R6).
-	const FInventoryItemManifest* Manifest = GetItemManifest();
-	const FPowerResource_ItemFragment* Resource = Manifest ? Manifest->GetFragmentOfType<FPowerResource_ItemFragment>() : nullptr;
-	if (Resource && Resource->Kind == EPowerResourceKind::Battery && Charge <= 0)
-	{
-		Brush.TintColor = GetDefault<UHudStyleSettings>()->SpentItemTint;
-	}
 	return Brush;
 }
 
@@ -105,13 +101,32 @@ FText UInventoryItem::GetItemName() const
 FText UInventoryItem::GetItemDescription() const
 {
 	const FInfo_ItemFragment* Info = GetInfoFragment();
+	const FInventoryItemManifest* Manifest = GetItemManifest();
+	const FItemBuild_ItemFragment* Build = Manifest ? Manifest->GetFragmentOfType<FItemBuild_ItemFragment>() : nullptr;
+	if (Info && Build)
+	{
+		return ItemBuildText::Describe(Info->Description, *Build);
+	}
 	return Info ? Info->Description : FText::GetEmpty();
 }
 
-int32 UInventoryItem::GetItemCount() const
+void UInventoryItem::SetItemCount(const int32 NewCount)
 {
-	// Stacking is not implemented yet: every item is a single unit.
-	return 1;
+	Count = FMath::Clamp(NewCount, 1, GetMaxItemCount());
+	NotifyStateChanged();
+}
+
+int32 UInventoryItem::GetMaxItemCount() const
+{
+	const FInventoryItemManifest* Manifest = GetItemManifest();
+	const FStack_ItemFragment* Stack = Manifest ? Manifest->GetFragmentOfType<FStack_ItemFragment>() : nullptr;
+	return Stack ? FMath::Max(1, Stack->MaxCount) : 1;
+}
+
+bool UInventoryItem::CanStackWith(const UInventoryItem& Other) const
+{
+	return GetMaxItemCount() > 1 && StateValues.IsEmpty() && Other.StateValues.IsEmpty()
+		&& ItemManifest == Other.ItemManifest;
 }
 
 TOptional<FItemRarityDisplay> UInventoryItem::GetItemRarity() const
@@ -122,5 +137,5 @@ TOptional<FItemRarityDisplay> UInventoryItem::GetItemRarity() const
 	{
 		return {};
 	}
-	return FItemRarityDisplay{Origin->Rarity->DisplayName, Origin->Rarity->Color};
+	return FItemRarityDisplay{Origin->Rarity->DisplayName, Origin->Rarity->Color, Origin->Level};
 }

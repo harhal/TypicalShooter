@@ -1,4 +1,4 @@
-// Shots, time and grenades a setup needs for every enemy class of the game (BalanceLab R8).
+// Shots and time a setup needs for every enemy class of the game (BalanceLab R8).
 
 #pragma once
 
@@ -18,7 +18,6 @@ struct FBalanceKillRow
 	TOptional<FBalanceShotsToKill> Head;
 	TOptional<FBalanceTimeToKill> BodyTime;
 	TOptional<FBalanceTimeToKill> HeadTime;
-	TOptional<int32> Grenades;
 };
 
 namespace BalanceKillTable

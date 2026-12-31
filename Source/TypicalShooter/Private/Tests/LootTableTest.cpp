@@ -1,4 +1,4 @@
-// Tests for loot tables: item count, template and rarity picks, determinism (LootGeneration R5, R6).
+// Tests for loot tables: item count, item and rarity picks, determinism (LootGeneration R5, R6).
 
 #include "Misc/AutomationTest.h"
 
@@ -11,10 +11,10 @@ namespace LootTableTest
 {
 	using namespace LootTestFixture;
 
-	void AddTemplate(ULootTable& Table, const ULootItemTemplate* Template, const float Weight = 1.f)
+	void AddItem(ULootTable& Table, const UItemDefinition* Item, const float Weight = 1.f)
 	{
-		FLootTemplateEntry& Entry = Table.Templates.AddDefaulted_GetRef();
-		Entry.Template = Template;
+		FLootItemEntry& Entry = Table.Items.AddDefaulted_GetRef();
+		Entry.Item = Item;
 		Entry.Weight = Weight;
 	}
 
@@ -39,13 +39,13 @@ namespace LootTableTest
 		return Result;
 	}
 
-	TArray<const ULootItemTemplate*> TemplatesOf(const TArray<FInventoryItemManifest>& Items)
+	TArray<const UItemDefinition*> AssetsOf(const TArray<FInventoryItemManifest>& Items)
 	{
-		TArray<const ULootItemTemplate*> Result;
+		TArray<const UItemDefinition*> Result;
 		for (const FInventoryItemManifest& Item : Items)
 		{
 			const FLootOrigin_ItemFragment* Origin = OriginOf(Item);
-			Result.Add(Origin ? Origin->Template.Get() : nullptr);
+			Result.Add(Origin ? Origin->Item.Get() : nullptr);
 		}
 		return Result;
 	}
@@ -57,7 +57,7 @@ bool FLootTableCountTest::RunTest(const FString& Parameters)
 	using namespace LootTableTest;
 	ULootTable* Table = NewObject<ULootTable>();
 	Table->ItemCount = FLootIntRange(2, 4);
-	AddTemplate(*Table, MakeTemplate(EPowerItemType::Connector, {}, true));
+	AddItem(*Table, MakeItem());
 
 	TSet<int32> Counts;
 	for (int32 Seed = 0; Seed < 40; ++Seed)
@@ -83,32 +83,32 @@ bool FLootTableCountTest::RunTest(const FString& Parameters)
 	}
 
 	ULootTable* Empty = NewObject<ULootTable>();
-	TestEqual(TEXT("A table without templates gives nothing"), Empty->Roll(5, 1).Num(), 0);
+	TestEqual(TEXT("A table without items gives nothing"), Empty->Roll(5, 1).Num(), 0);
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLootTableTemplatesTest, "TypicalShooter.Loot.Table.TemplateWeights", LootTestFixture::Flags)
-bool FLootTableTemplatesTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLootTableItemsTest, "TypicalShooter.Loot.Table.ItemWeights", LootTestFixture::Flags)
+bool FLootTableItemsTest::RunTest(const FString& Parameters)
 {
 	using namespace LootTableTest;
 	ULootTable* Table = NewObject<ULootTable>();
 	Table->ItemCount = FLootIntRange(10, 10);
-	const ULootItemTemplate* Common = MakeTemplate(EPowerItemType::Connector, {}, false);
-	const ULootItemTemplate* Never = MakeTemplate(EPowerItemType::Source, {}, false);
-	const ULootItemTemplate* Other = MakeTemplate(EPowerItemType::Receiver, {}, false);
-	AddTemplate(*Table, Common, 3.f);
-	AddTemplate(*Table, Never, 0.f);
-	AddTemplate(*Table, nullptr, 5.f);
-	AddTemplate(*Table, Other, 1.f);
+	const UItemDefinition* Common = MakeItem();
+	const UItemDefinition* Never = MakeItem();
+	const UItemDefinition* Other = MakeItem();
+	AddItem(*Table, Common, 3.f);
+	AddItem(*Table, Never, 0.f);
+	AddItem(*Table, nullptr, 5.f);
+	AddItem(*Table, Other, 1.f);
 
 	int32 CommonCount = 0;
 	int32 Total = 0;
 	for (int32 Seed = 0; Seed < 40; ++Seed)
 	{
-		for (const ULootItemTemplate* Template : TemplatesOf(Table->Roll(1, Seed)))
+		for (const UItemDefinition* Item : AssetsOf(Table->Roll(1, Seed)))
 		{
-			TestTrue(TEXT("Zero weight and empty entries never win"), Template == Common || Template == Other);
-			CommonCount += Template == Common;
+			TestTrue(TEXT("Zero weight and empty entries never win"), Item == Common || Item == Other);
+			CommonCount += Item == Common;
 			++Total;
 		}
 	}
@@ -123,7 +123,7 @@ bool FLootTableRaritiesTest::RunTest(const FString& Parameters)
 	using namespace LootTableTest;
 	ULootTable* Table = NewObject<ULootTable>();
 	Table->ItemCount = FLootIntRange(20, 20);
-	AddTemplate(*Table, MakeTemplate(EPowerItemType::Connector, {}, false));
+	AddItem(*Table, MakeItem());
 	const ULootRarity* Common = MakeRarity({});
 	const ULootRarity* Legendary = MakeRarity({});
 	AddRarity(*Table, Common, 1.f, 0.f);
@@ -141,14 +141,14 @@ bool FLootTableRaritiesTest::RunTest(const FString& Parameters)
 
 	ULootTable* NoRarities = NewObject<ULootTable>();
 	NoRarities->ItemCount = FLootIntRange(1, 1);
-	AddTemplate(*NoRarities, MakeTemplate(EPowerItemType::Connector, {}, false));
+	AddItem(*NoRarities, MakeItem());
 	TestEqual(TEXT("No rarities = item without rarity"), RaritiesOf(NoRarities->Roll(1, 1)), TArray<const ULootRarity*>{nullptr});
 	TestEqual(TEXT("No rarities: a forced rarity gives none either"), RaritiesOf(NoRarities->Roll(1, 1, 2)), TArray<const ULootRarity*>{nullptr});
 
 	const TArray<const ULootRarity*> Forced = RaritiesOf(Table->Roll(1, 3, 1));
 	TestTrue(TEXT("Forced rarity 1: every item legendary even at level 1"), !Forced.Contains(Common) && Forced.Num() == 20);
 	TestEqual(TEXT("Forced rarity past the list: the last one"), RaritiesOf(Table->Roll(100, 3, 7)), RaritiesOf(Table->Roll(100, 3, 1)));
-	TestEqual(TEXT("Forced rarity keeps the same items otherwise"), TemplatesOf(Table->Roll(1, 3, 0)), TemplatesOf(Table->Roll(1, 3)));
+	TestEqual(TEXT("Forced rarity keeps the same items otherwise"), AssetsOf(Table->Roll(1, 3, 0)), AssetsOf(Table->Roll(1, 3)));
 	return true;
 }
 

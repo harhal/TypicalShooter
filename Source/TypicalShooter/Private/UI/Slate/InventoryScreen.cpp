@@ -12,7 +12,7 @@ void SInventoryScreen::Construct(const FArguments& InArgs)
 {
 	GridRadius = InArgs._GridRadius;
 	ContainerShown = InArgs._ContainerShown;
-	Layout = FInventoryScreenLayout::Make(UInventoryUISettings::Get().DesignSize, GridRadius.Get());
+	Layout = FInventoryScreenLayout::Make(UInventoryUISettings::Get().DesignSize, GridRadius.Get(), ContainerShown.Get());
 
 	// Clicks beside the parts go on to the game viewport: the right mouse button is a game input action (R-S9).
 	SetVisibility(EVisibility::SelfHitTestInvisible);
@@ -62,7 +62,7 @@ void SInventoryScreen::Tick(const FGeometry& AllottedGeometry, const double InCu
 	const FVector2D Size = AllottedGeometry.GetLocalSize();
 	if (Size.GetMin() > 0.0)
 	{
-		Layout = FInventoryScreenLayout::Make(Size, GridRadius.Get());
+		Layout = FInventoryScreenLayout::Make(Size, GridRadius.Get(), ContainerShown.Get());
 	}
 }
 

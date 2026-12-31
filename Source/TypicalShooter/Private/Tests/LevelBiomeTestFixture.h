@@ -14,6 +14,7 @@
 #include "LevelGen/LevelBiome.h"
 #include "LevelGen/LevelExit.h"
 #include "LevelGen/LevelGenSettings.h"
+#include "LevelGen/LevelRewardContainers.h"
 #include "LevelGen/Rooms/LevelArenaStyle.h"
 #include "LevelGen/Rooms/LevelBossArenaStyle.h"
 #include "LevelGen/Rooms/LevelCorridorStyle.h"
@@ -182,6 +183,16 @@ namespace LevelBiomeTest
 		}
 	}
 
+	/** The boss gives out a container of his own, every other place the test container. */
+	inline ULevelRewardContainers* MakeRewardContainers()
+	{
+		ULevelRewardContainers* Containers = NewObject<ULevelRewardContainers>();
+		const FLevelContainerEntry Entry{TSoftClassPtr<AItemsContainer>(ALevelTileTestContainer::StaticClass()), 1.f};
+		Containers->BigArena = Containers->SmallArena = Containers->Upgraded = Containers->RewardRoom = {Entry};
+		Containers->Boss = {{TSoftClassPtr<AItemsContainer>(ALevelTileTestBossContainer::StaticClass()), 1.f}};
+		return Containers;
+	}
+
 	/** One arena style in both arena lists, a style per other kind, all on Set (none = MakeSet()); the elevators' has an exit. */
 	inline ULevelBiome* MakeBiome(const ULevelTileSet* Set = nullptr)
 	{
@@ -195,6 +206,7 @@ namespace LevelBiomeTest
 		Biome->Rooms.SmallArenaStyles = {{Arena, 1.f}};
 		Biome->Rooms.BigArenaStyles = {{Arena, 1.f}};
 		Biome->Rooms.BossArenaStyle = MakeStyle<ULevelBossArenaStyle>(Set);
+		Biome->RewardContainers = MakeRewardContainers();
 		EnsureExit(*Biome);
 		EnsureBossCore(*Biome);
 		return Biome;

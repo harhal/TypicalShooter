@@ -178,7 +178,7 @@ bool FInventoryItemModelTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Fallback name is the object name"), Plain->GetItemName().ToString(), Plain->GetName());
 	TestTrue(TEXT("Fallback description is empty"), Plain->GetItemDescription().IsEmpty());
 	TestNull(TEXT("Fallback icon has no resource"), Plain->GetItemIcon().GetResourceObject());
-	TestEqual(TEXT("Count is 1 (no stacking yet)"), Plain->GetItemCount(), 1);
+	TestEqual(TEXT("A new item is one unit"), Plain->GetItemCount(), 1);
 
 	FInventoryItemManifest Manifest;
 	FInfo_ItemFragment Info;

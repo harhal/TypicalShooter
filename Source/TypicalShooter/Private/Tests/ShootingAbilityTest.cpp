@@ -78,7 +78,7 @@ bool FAttackNoClipTest::RunTest(const FString& Parameters)
 
 	Shooter.Activate();
 	F.Tick(0.2f);
-	TestEqual(TEXT("Attacks have no clip: the whole burst is fired (power grid R9a)"), Shooter.Projectiles(), 40);
+	TestEqual(TEXT("Attacks have no clip: the whole burst is fired"), Shooter.Projectiles(), 40);
 	TestEqual(TEXT("Every shot hits"), Lost(Dummy), 40.f);
 	TestFalse(TEXT("Ability ended"), Shooter.IsActive());
 	return true;

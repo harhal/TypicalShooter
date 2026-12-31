@@ -2,6 +2,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "Math/UnitConversion.h"
+#include "Stats/CharacterStatsAttributeSet.h"
 #include "Stats/CharacterStatSettings.h"
 
 namespace CharacterStats
@@ -14,36 +15,10 @@ namespace CharacterStats
 		float ToShare(const float Percent) { return FUnitConversion::Convert(Percent, EUnit::Percentage, EUnit::Multiplier); }
 	}
 
-	float Get(const UAbilitySystemComponent& Asc, const ECharacterStat Stat)
+	float GetArmor(const UAbilitySystemComponent& Asc)
 	{
-		const FGameplayAttribute Attribute = UCharacterStatsAttributeSet::GetAttribute(Stat);
-		return Attribute.IsValid() && Asc.HasAttributeSetForAttribute(Attribute) ? Asc.GetNumericAttribute(Attribute) : 0.f;
-	}
-
-	FCharacterStatValues Read(const UAbilitySystemComponent& Asc)
-	{
-		FCharacterStatValues Values;
-		for (int32 Index = 0; Index < static_cast<int32>(ECharacterStat::Count); ++Index)
-		{
-			const ECharacterStat Stat = static_cast<ECharacterStat>(Index);
-			Values.Add(Stat, Get(Asc, Stat));
-		}
-		return Values;
-	}
-
-	float Scale(const float Base, const float BonusPercent)
-	{
-		return Base * FMath::Max(1.f + Private::ToShare(BonusPercent), 0.f);
-	}
-
-	float Divide(const float Base, const float BonusPercent)
-	{
-		return Base / FMath::Max(1.f + Private::ToShare(BonusPercent), Private::Settings().MinDivisor);
-	}
-
-	float Cooldown(const float Base, const float BonusPercent)
-	{
-		return Base * FMath::Max(1.f - Private::ToShare(BonusPercent), Private::Settings().MinCooldownShare);
+		const FGameplayAttribute Attribute = UCharacterStatsAttributeSet::GetArmorAttribute();
+		return Asc.HasAttributeSetForAttribute(Attribute) ? Asc.GetNumericAttribute(Attribute) : 0.f;
 	}
 
 	float CritChance(const float ChancePercent)

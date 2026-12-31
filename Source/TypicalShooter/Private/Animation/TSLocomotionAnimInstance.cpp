@@ -13,13 +13,18 @@ void UTSLocomotionAnimInstance::NativeUpdateAnimation(const float DeltaSeconds)
 	{
 		Inputs = LocomotionAnimState::Gather(*Character);
 	}
-	LeftHandGripAlpha = UpdateLeftHandGrip() ? 1.f : 0.f;
+	LeftHandGripAlpha = UpdateLeftHandGrip() ? GetLeftHandHold() : 0.f;
 }
 
 void UTSLocomotionAnimInstance::NativeThreadSafeUpdateAnimation(const float DeltaSeconds)
 {
 	Super::NativeThreadSafeUpdateAnimation(DeltaSeconds);
 	Locomotion = LocomotionAnimState::Compute(Inputs, Locomotion, LocomotionSettings);
+}
+
+float UTSLocomotionAnimInstance::GetLeftHandHold() const
+{
+	return LeftHandReleaseCurve.IsNone() ? 1.f : 1.f - FMath::Clamp(GetCurveValue(LeftHandReleaseCurve), 0.f, 1.f);
 }
 
 bool UTSLocomotionAnimInstance::UpdateLeftHandGrip()

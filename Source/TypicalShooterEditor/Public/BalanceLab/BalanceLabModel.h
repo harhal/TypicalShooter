@@ -22,7 +22,6 @@ struct FBalanceLabSetup
 	/** The items: rolled anew for every loot level. Its fight is not used. */
 	TStrongObjectPtr<UBalancePreset> Preset;
 	float PlayerHealth = 0.f;
-	bool bUseGrenade = true;
 	bool bUseShield = true;
 
 	/** Along the axis; the fights are run only for the damage. */
@@ -64,12 +63,11 @@ public:
 	void SetEnemyAccuracy(const float Value) { SetShare(Params.EnemyAccuracy, Value); }
 	float GetEnemyAccuracy() const { return Params.EnemyAccuracy; }
 
-	/** Enemies one grenade catches. */
-	void SetGrenadeTargets(int32 Count);
-	int32 GetGrenadeTargets() const { return Params.GrenadeTargets; }
+	/** Enemies one explosion catches. */
+	void SetExplosionTargets(int32 Count);
+	int32 GetExplosionTargets() const { return Params.ExplosionTargets; }
 
 	/** Of the edited setup. */
-	void SetUseGrenade(bool bUse);
 	void SetUseShield(bool bUse);
 
 	void SetAxis(EBalanceAxis InAxis);

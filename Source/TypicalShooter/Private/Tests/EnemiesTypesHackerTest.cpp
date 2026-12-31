@@ -1,6 +1,6 @@
 // Tests for the hacker (enemy tactics R16, Docs/Features/HackerBody.md R8, R16): with the player in sight its ability channels a
-// visible beam that, completed, hurts the player once and disables a receiver slot for HackDuration, hidden or not; enough damage
-// to it or a stop break the channel - no damage and no debuff then. A disabled weapon slot holds the player's fire.
+// visible beam that, completed, hurts the player once and jams a slot of its inventory, hidden or not; enough damage
+// to it or a stop break the channel - no damage and no jam then.
 
 #include "Misc/AutomationTest.h"
 
@@ -14,11 +14,13 @@
 #include "Enemies/Types/EnemyTelegraphComponent.h"
 #include "Enemies/WeakSpots/EnemyWeakSpotComponent.h"
 #include "GameFramework/Character.h"
-#include "PowerGrid/ReceiverCooldownsComponent.h"
+#include "Enemies/Types/EnemyHack.h"
+#include "ItemBuild/SlotHeatComponent.h"
+#include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/SimpleDamageReceiverComponent.h"
 #include "Tests/EnemiesTestFixture.h"
 #include "Tests/EnemyTypesTestContent.h"
-#include "Tests/ShootingAbilityFixture.h"
+#include "Tests/ItemBuildSlotsFixture.h"
 #include "Tests/TestEnemies.h"
 
 namespace EnemiesTypesHackerTest
@@ -28,7 +30,9 @@ namespace EnemiesTypesHackerTest
 		AEnemyHacker* Hacker = nullptr;
 		ACharacter* Target = nullptr;
 		USimpleDamageReceiverComponent* Receiver = nullptr;
-		UReceiverCooldownsComponent* Cooldowns = nullptr;
+		USlotHeatComponent* Heat = nullptr;
+		/** The weapon in the centre, the shield at (3, 0). */
+		int32 NumSlots = 0;
 
 		explicit FScene(const ShootingTest::FWorldFixture& F)
 		{
@@ -40,8 +44,7 @@ namespace EnemiesTypesHackerTest
 			Receiver = NewObject<USimpleDamageReceiverComponent>(Target);
 			Receiver->MaxDurability = 100.f;
 			Receiver->RegisterComponent();
-			Cooldowns = NewObject<UReceiverCooldownsComponent>(Target);
-			Cooldowns->RegisterComponent();
+			ArmTarget();
 			F.Tick(0.3f);
 		}
 
@@ -51,12 +54,37 @@ namespace EnemiesTypesHackerTest
 
 		float TargetLost() const { return Receiver->MaxDurability - Receiver->GetDurability(); }
 
-		int32 DisabledSlots() const
+		/** A weapon and a shield that jam at 100 and take 100 s to cool. */
+		void ArmTarget()
+		{
+			using namespace ItemBuildFixture;
+			const auto Heating = [](const TCHAR* RoleName)
+			{
+				FItem Item(RoleName, {});
+				Item.Own(TEXT("MaxHeat"), 100.f);
+				Item.Own(TEXT("Cooling"), 1.f);
+				return Item;
+			};
+			UInventorySlotLayout* Layout = NewObject<UInventorySlotLayout>();
+			Layout->Radius = 4;
+			Layout->Slots = { { FHhAxialCoord(0, 0), Role(TEXT("Weapon")) }, { FHhAxialCoord(3, 0), Role(TEXT("Shield")) } };
+			NumSlots = Layout->Slots.Num();
+			UInventoryComponent* Inventory = NewObject<UInventoryComponent>(Target);
+			Inventory->RegisterComponent();
+			Inventory->SetSlots(Layout, { 0, 1 });
+			NewObject<UItemBuildComponent>(Target)->RegisterComponent();
+			Heat = NewObject<USlotHeatComponent>(Target);
+			Heat->RegisterComponent();
+			Inventory->AddItem(Manifest(Heating(TEXT("Weapon"))), FHhAxialCoord(0, 0));
+			Inventory->AddItem(Manifest(Heating(TEXT("Shield"))), FHhAxialCoord(3, 0));
+		}
+
+		int32 JammedSlots() const
 		{
 			int32 Count = 0;
-			for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
+			for (int32 Slot = 0; Slot < NumSlots; ++Slot)
 			{
-				Count += Cooldowns->GetRemaining(Slot) > 0.f ? 1 : 0;
+				Count += Heat->IsJammed(Slot) ? 1 : 0;
 			}
 			return Count;
 		}
@@ -106,18 +134,12 @@ bool FEnemiesTypesHackerChannelTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("A beam to the player"), S.IsBeamShown());
 	F.Tick(S.Ability().ChannelTime * 0.5f);
 	TestEqual(TEXT("No damage while it channels"), S.TargetLost(), 0.f);
-	TestEqual(TEXT("No debuff yet"), S.DisabledSlots(), 0);
+	TestEqual(TEXT("No jam yet"), S.JammedSlots(), 0);
 	F.Tick(S.Ability().ChannelTime * 0.5f + 0.1f);
 	TestFalse(TEXT("Channel over"), S.Hacker->IsChanneling());
 	TestTrue(TEXT("The hack hurts"), S.Ability().HackDamage > 0.f);
 	TestEqual(TEXT("... once"), S.TargetLost(), S.Ability().HackDamage, 0.01f);
-	TestEqual(TEXT("One receiver slot disabled"), S.DisabledSlots(), 1);
-	bool bLongEnough = false;
-	for (const EReceiverSlot Slot : ReceiverSlots::GetAll())
-	{
-		bLongEnough |= S.Cooldowns->GetRemaining(Slot) >= S.Ability().HackDuration - 0.5f; // checked a few ticks after the channel ended
-	}
-	TestTrue(TEXT("For HackDuration"), bLongEnough);
+	TestEqual(TEXT("One slot jammed"), S.JammedSlots(), 1);
 	F.Tick(0.1f);
 	TestFalse(TEXT("No beam"), S.IsBeamShown());
 	S.Channel();
@@ -142,7 +164,7 @@ bool FEnemiesTypesHackerBreakTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("Enough damage: broken"), S.Hacker->IsChanneling());
 		F.Tick(S.Ability().ChannelTime);
 		TestFalse(TEXT("No sign"), S.Hacker->GetTelegraph()->IsTelegraphing());
-		TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
+		TestEqual(TEXT("No jam"), S.JammedSlots(), 0);
 		TestEqual(TEXT("No damage"), S.TargetLost(), 0.f);
 	}
 	const ShootingTest::FWorldFixture F(true);
@@ -152,7 +174,7 @@ bool FEnemiesTypesHackerBreakTest::RunTest(const FString& Parameters)
 	S.Hacker->StopAttack();
 	TestFalse(TEXT("A stop breaks it"), S.Hacker->IsChanneling());
 	F.Tick(S.Ability().ChannelTime);
-	TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
+	TestEqual(TEXT("No jam"), S.JammedSlots(), 0);
 	return true;
 }
 
@@ -167,7 +189,7 @@ bool FEnemiesTypesHackerHiddenTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The player hid: goes on"), S.Hacker->IsChanneling());
 	F.Tick(S.Ability().ChannelTime * 0.1f + 0.1f);
 	TestEqual(TEXT("Hurt behind the wall"), S.TargetLost(), S.Ability().HackDamage, 0.01f);
-	TestEqual(TEXT("... and hacked"), S.DisabledSlots(), 1);
+	TestEqual(TEXT("... and hacked"), S.JammedSlots(), 1);
 	return true;
 }
 
@@ -200,7 +222,7 @@ bool FEnemiesTypesHackerRadiusTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Out of the radius: broken"), S.Hacker->IsChanneling());
 	F.Tick(S.Ability().ChannelTime);
 	TestEqual(TEXT("No damage"), S.TargetLost(), 0.f);
-	TestEqual(TEXT("No debuff"), S.DisabledSlots(), 0);
+	TestEqual(TEXT("No jam"), S.JammedSlots(), 0);
 	return true;
 }
 
@@ -219,18 +241,25 @@ bool FEnemiesTypesHackerPlaceTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesHackerWeaponTest, "TypicalShooter.Enemies.Types.Hacker.DisabledWeaponHoldsFire", ShootingTest::Flags)
-bool FEnemiesTypesHackerWeaponTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEnemiesTypesHackerSlotTest, "TypicalShooter.Enemies.Types.Hacker.JamsAWorkingSlot", ShootingTest::Flags)
+bool FEnemiesTypesHackerSlotTest::RunTest(const FString& Parameters)
 {
 	const ShootingTest::FWorldFixture F(true);
-	const ShootingAbilityTest::FShooter Shooter(F, EAttackSlot::Primary);
-	Shooter.Setup(EAttackSlot::Primary, 1.f, 0.f, 0.5f, 1.f);
-	UReceiverCooldownsComponent* Cooldowns = NewObject<UReceiverCooldownsComponent>(Shooter.Asc->GetOwner());
-	Cooldowns->RegisterComponent();
-	Cooldowns->StartCooldown(EReceiverSlot::Weapon, 4.f);
-	TestFalse(TEXT("Weapon slot disabled: no shot"), Shooter.Activate());
-	Cooldowns->StartCooldown(EReceiverSlot::Weapon, 0.f);
-	TestTrue(TEXT("Ready again: fires"), Shooter.Activate());
+	const EnemiesTypesHackerTest::FScene S(F);
+	const auto Roles = [](std::initializer_list<const TCHAR*> Names)
+	{
+		FGameplayTagContainer Made;
+		for (const TCHAR* Name : Names)
+		{
+			Made.AddTag(ItemBuildFixture::Role(Name));
+		}
+		return Made;
+	};
+	TestFalse(TEXT("A slot the target does not have"), EnemyHack::JamRandomSlot(*S.Target, Roles({ TEXT("Rebirth") })).IsSet());
+	TestEqual(TEXT("Only a slot of the named roles"), EnemyHack::JamRandomSlot(*S.Target, Roles({ TEXT("Shield") })).Get(INDEX_NONE), 1);
+	TestTrue(TEXT("... jams"), S.Heat->IsJammed(1));
+	TestEqual(TEXT("A jammed slot is not picked again"), EnemyHack::JamRandomSlot(*S.Target, Roles({ TEXT("Weapon"), TEXT("Shield") })).Get(INDEX_NONE), 0);
+	TestFalse(TEXT("Nothing left to jam"), EnemyHack::JamRandomSlot(*S.Target, Roles({ TEXT("Weapon"), TEXT("Shield") })).IsSet());
 	return true;
 }
 

@@ -59,6 +59,7 @@ bool FLevelRoomsArenaFightTest::RunTest(const FString& Parameters)
 	const ALevelTileTestRewardPodium* Podium = World.SpawnActor<ALevelTileTestRewardPodium>(Geometry.GetCellLocation(FLevelCell(1, 0, 0)), FRotator::ZeroRotator);
 	FLevelArenaReward& Waiting = Arena->Rewards.AddDefaulted_GetRef();
 	Waiting.Point = Podium->FindComponentByClass<ULevelRewardPointComponent>();
+	Waiting.ContainerClass = ALevelTileTestContainer::StaticClass();
 	Waiting.Quality = 2;
 	Waiting.Seed = 5;
 	Arena->FirstWaveDelay = 0.5f;

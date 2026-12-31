@@ -1,4 +1,4 @@
-// The table of shots, time and grenades to kill every enemy class (BalanceLab R8).
+// The table of shots and time to kill every enemy class (BalanceLab R8).
 
 #pragma once
 

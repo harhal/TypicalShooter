@@ -1,6 +1,8 @@
 #include "LevelGen/Rooms/LevelShopOffer.h"
 
 #include "InventoryComponent.h"
+#include "InventoryItem.h"
+#include "InventoryStacks.h"
 #include "ItemFragment.h"
 #include "Components/SphereComponent.h"
 #include "LevelGen/States/LevelObjectLamps.h"
@@ -82,6 +84,15 @@ void ALevelShopOffer::BeginPlay()
 		OnSold(true);
 	}
 	States->GetStateChangedDelegate().AddWeakLambda(this, [this](const ULevelStateComponent*) { OnStateChanged(); });
+	// A stack that grew pays too.
+	InventoryComponent->GetItemStateChangedDelegate().AddWeakLambda(this, [this](UInventoryComponent*, UInventoryItem*)
+	{
+		CaptionChanged.Broadcast();
+		if (HasAuthority())
+		{
+			TrySell();
+		}
+	});
 	if (HasAuthority())
 	{
 		InventoryComponent->GetLayoutChangedDelegate().AddWeakLambda(this, [this](UInventoryComponent*, const FInventoryLayoutChange&) { TrySell(); });
@@ -102,9 +113,9 @@ void ALevelShopOffer::TrySell()
 	// Set first: the changes below fire layout events that come back here.
 	States->SetNeedsPower(false);
 	UInventoryComponent::FScopedLayoutBatch Batch(InventoryComponent);
-	for (const UInventoryItem* Item : Payment)
+	for (UInventoryItem* Item : Payment)
 	{
-		InventoryComponent->RemoveItem(Item);
+		InventoryStacks::RemoveUnit(*InventoryComponent, *Item);
 	}
 	if (const TOptional<FHhAxialCoord> Free = InventoryComponent->FindFreeLocation())
 	{

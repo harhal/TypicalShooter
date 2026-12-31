@@ -3,10 +3,10 @@
 #include "Content/ProblemText.h"
 #include "Enemies/EnemyCharacter.h"
 #include "HhGridFunctions.h"
+#include "Items/ItemDefinition.h"
 #include "LevelGen/Rooms/LevelArenaWaves.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "Loot/LootGenerator.h"
-#include "Loot/LootItemTemplate.h"
 #include "Loot/LootRarity.h"
 #include "Misc/DataValidation.h"
 #include "Shooting/HealthComponent.h"
@@ -17,7 +17,7 @@ namespace BalancePresetPrivate
 	FBalanceSetupItem MakeItem(const FBalancePresetItem& Item, const int32 LootLevel)
 	{
 		FBalanceSetupItem Result;
-		Result.Manifest = Item.Template ? LootGenerator::Generate(*Item.Template, { LootLevel, Item.Seed, Item.Rarity }) : Item.Manifest;
+		Result.Manifest = Item.Item ? LootGenerator::Generate(*Item.Item, { LootLevel, Item.Seed, Item.Rarity }) : Item.Manifest;
 		Result.Location = Item.Location;
 		Result.Rotation = Item.Rotation;
 		return Result;
@@ -51,7 +51,7 @@ TArray<FBalanceSetupItem> UBalancePreset::MakeItems(const int32 AtLootLevel) con
 
 bool UBalancePreset::DependsOnLootLevel() const
 {
-	return Items.ContainsByPredicate([](const FBalancePresetItem& Item) { return Item.Template != nullptr; });
+	return Items.ContainsByPredicate([](const FBalancePresetItem& Item) { return Item.Item != nullptr; });
 }
 
 float UBalancePreset::GetPlayerHealth() const
@@ -75,9 +75,9 @@ TArray<FString> UBalancePreset::FindProblems() const
 	for (int32 Index = 0; Index < Items.Num(); ++Index)
 	{
 		const FBalancePresetItem& Item = Items[Index];
-		if (!Item.Template && Item.Manifest.Fragments.IsEmpty())
+		if (!Item.Item && Item.Manifest.Fragments.IsEmpty())
 		{
-			Problems.Add(PROBLEM_TEXT(TEXT("Item %d has neither a template nor a manifest"), Index));
+			Problems.Add(PROBLEM_TEXT(TEXT("Item %d has neither an asset nor a manifest"), Index));
 		}
 		if (UHhGridFunctions::GetHexDistance(Item.Location, FHhAxialCoord(0, 0)) > GridRadius)
 		{

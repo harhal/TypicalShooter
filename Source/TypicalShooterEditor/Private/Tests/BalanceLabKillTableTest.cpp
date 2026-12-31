@@ -42,15 +42,16 @@ bool FBalanceLabKillTableRowsTest::RunTest(const FString& Parameters)
 	}
 	for (const FBalanceKillRow& Row : Rows)
 	{
-		TestTrue(*FString::Printf(TEXT("%s dies"), *Row.Enemy.ToString()), Row.Health > 0.f && Row.Body.IsSet() && Row.Head.IsSet() && Row.Grenades.IsSet());
+		TestTrue(*FString::Printf(TEXT("%s dies"), *Row.Enemy.ToString()), Row.Health > 0.f && Row.Body.IsSet() && Row.Head.IsSet());
 		TestTrue(*FString::Printf(TEXT("%s: the head is no harder"), *Row.Enemy.ToString()), Row.Head && Row.Body && Row.Head->Average <= Row.Body->Average);
 	}
 	Model.GetPreset().EnemyLevel = 40;
 	Model.Recalculate();
 	TestTrue(TEXT("Higher enemies take more shots"), Model.GetKills()[0].Body->Average > Rows[0].Body->Average);
 	Model.GetPreset().bUseStartingItems = false;
+	Model.GetPreset().Items.Reset();
 	Model.Recalculate();
-	TestTrue(TEXT("Nothing to kill with"), !Model.GetKills()[0].Body.IsSet() && !Model.GetKills()[0].Grenades.IsSet());
+	TestTrue(TEXT("Without items the built-in weapon still kills (ItemUpgrades R2a)"), Model.GetKills()[0].Body.IsSet());
 	return true;
 }
 

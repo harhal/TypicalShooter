@@ -84,7 +84,6 @@ public:
 		Block->SetRelativeTransform(FTransform(FQuat::Identity, FVector(0.0, 0.0, Height / 2.0), FVector(1.6, 1.6, Height / 100.0)));
 		Block->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
 		ULevelRewardPointComponent* Point = CreateDefaultSubobject<ULevelRewardPointComponent>(TEXT("RewardPoint"));
-		Point->ContainerClass = AItemsContainer::StaticClass();
 		Point->SetupAttachment(RootComponent);
 		Point->SetRelativeLocation(FVector(0.0, 0.0, Height));
 		USceneComponent* Lamps = CreateDefaultSubobject<ULevelPowerLampsComponent>(TEXT("PowerLamps"));
@@ -153,17 +152,22 @@ class ALevelTileTestContainer : public AItemsContainer
 	GENERATED_BODY()
 };
 
-/** A reward podium giving out the test container. */
 UCLASS(NotBlueprintable, HideDropdown)
-class ALevelTileTestPodium : public ALevelTileTestRewardPodium
+class ALevelTileTestSmallArenaContainer : public AItemsContainer
 {
 	GENERATED_BODY()
+};
 
-public:
-	ALevelTileTestPodium()
-	{
-		FindComponentByClass<ULevelRewardPointComponent>()->ContainerClass = ALevelTileTestContainer::StaticClass();
-	}
+UCLASS(NotBlueprintable, HideDropdown)
+class ALevelTileTestBonusContainer : public AItemsContainer
+{
+	GENERATED_BODY()
+};
+
+UCLASS(NotBlueprintable, HideDropdown)
+class ALevelTileTestBossContainer : public AItemsContainer
+{
+	GENERATED_BODY()
 };
 
 UCLASS(NotBlueprintable, HideDropdown)
@@ -175,7 +179,7 @@ public:
 	ALevelTileTestMechanism(const FObjectInitializer& ObjectInitializer)
 		: Super(ObjectInitializer)
 	{
-		Resource = EPowerSourceRefill::Battery;
+		Resource = EPowerResourceKind::Battery;
 		GetStates()->Effort = 2;
 	}
 };

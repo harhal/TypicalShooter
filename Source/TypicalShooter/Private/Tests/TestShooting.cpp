@@ -2,7 +2,8 @@
 
 #include "Components/CapsuleComponent.h"
 #include "Components/SphereComponent.h"
-#include "GameFramework/ProjectileMovementComponent.h"
+#include "Shooting/ShotProjectileMovementComponent.h"
+#include "Shooting/ShootingTags.h"
 #include "Shooting/ShotCollision.h"
 
 namespace TestShootingPrivate
@@ -16,11 +17,29 @@ namespace TestShootingPrivate
 	}
 }
 
-FProjectileShotParams TestShooting::ShotParams()
+FProjectileShotParams TestShooting::ShotParams(const float DamageLoss)
 {
 	FProjectileShotParams Params;
+	Params.DamageLossPerHit = DamageLoss;
+	if (DamageLoss < 1.f)
+	{
+		Params.Damage.Tags.AddTag(ShootingTags::Damage_Trait_Piercing);
+	}
 	Params.Speed = 5000.f;
 	Params.MaxTravelDistance = 10000.f;
+	return Params;
+}
+
+FProjectileShotParams TestShooting::GrenadeParams(const float Damage, const float Radius, const float FuseTime)
+{
+	FProjectileShotParams Params;
+	Params.Explosion.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, Damage);
+	Params.Explosion.Radius = Radius;
+	FRadialDamageExplosion Radial;
+	Radial.EdgeDamageShare = 0.25f;
+	Params.Explosion.Behavior = TInstancedStruct<FExplosionBehavior>::Make<FRadialDamageExplosion>(Radial);
+	Params.FuseTime = FuseTime;
+	Params.GravityScale = 1.f;
 	return Params;
 }
 
@@ -56,11 +75,4 @@ UTestShotgunAbility::UTestShotgunAbility()
 		FVector2D(0.f, 0.f),
 		FVector2D(3.f, 0.f), FVector2D(1.5f, 2.6f), FVector2D(-1.5f, 2.6f),
 		FVector2D(-3.f, 0.f), FVector2D(-1.5f, -2.6f), FVector2D(1.5f, -2.6f) };
-}
-
-UTestGrenadeAbility::UTestGrenadeAbility()
-{
-	GrenadeClass = ATestGrenade::StaticClass();
-	SpawnDistance = 40.f;
-	AimRange = 2000.f;
 }

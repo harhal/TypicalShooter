@@ -11,7 +11,6 @@
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "Shooting/AttackGameplayAbility.h"
-#include "PowerGrid/ReceiverChargeComponent.h"
 #include "TypicalShooterPlayerController.h"
 
 UAttackInputComponent::UAttackInputComponent()
@@ -28,12 +27,12 @@ void UAttackInputComponent::BindInput(UEnhancedInputComponent& Input)
 		Input.BindAction(Action, ETriggerEvent::Completed, this, &UAttackInputComponent::HandleReleased, Id);
 	};
 	Bind(PrimaryAction, EAttackInputID::PrimaryAttack);
-	Bind(GrenadeAction, EAttackInputID::Grenade);
 	Bind(ShieldAction, EAttackInputID::Shield);
 	Bind(SprintAction, EAttackInputID::Sprint);
+	Bind(CoolWeaponAction, EAttackInputID::Cooling);
+	Bind(DodgeAction, EAttackInputID::Dodge);
 	Input.BindAction(PrimaryAction, ETriggerEvent::Triggered, this, &UAttackInputComponent::HandlePrimaryHeld);
 	Input.BindAction(SprintToggleAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleSprintToggle);
-	Input.BindAction(ReloadAction, ETriggerEvent::Started, this, &UAttackInputComponent::HandleReload);
 	AddMappingContext();
 }
 
@@ -45,11 +44,11 @@ void UAttackInputComponent::CreateInput()
 	}
 	// The game's input assets (GameInput, InventoryUI R-I1).
 	PrimaryAction = GameInput::LoadAction(EGameInputAction::PrimaryAttack);
-	GrenadeAction = GameInput::LoadAction(EGameInputAction::Grenade);
 	ShieldAction = GameInput::LoadAction(EGameInputAction::Shield);
 	SprintAction = GameInput::LoadAction(EGameInputAction::Sprint);
 	SprintToggleAction = GameInput::LoadAction(EGameInputAction::SprintToggle);
-	ReloadAction = GameInput::LoadAction(EGameInputAction::Reload);
+	CoolWeaponAction = GameInput::LoadAction(EGameInputAction::CoolWeapon);
+	DodgeAction = GameInput::LoadAction(EGameInputAction::Dodge);
 	MappingContext = GameInput::LoadContext(EGameInputContext::Attack);
 }
 
@@ -80,6 +79,7 @@ void UAttackInputComponent::HandlePressed(const EAttackInputID Id)
 	UAbilitySystemComponent* Asc = GetAbilitySystem();
 	if (Asc && !IsGameInputBlocked())
 	{
+		PressedDelegate.Broadcast(Id);
 		Asc->AbilityLocalInputPressed(static_cast<int32>(Id));
 	}
 }
@@ -117,8 +117,7 @@ void UAttackInputComponent::HandlePrimaryHeld()
 	{
 		return;
 	}
-	// The attack ends on an empty magazine (and may be taken away while it reloads): a button still held when it can be
-	// used again presses it anew.
+	// The attack ends when the weapon jams: a button still held when it is cold again presses it anew.
 	const bool bReady = CanPressPrimary();
 	if (bReady && !bPrimaryWasReady)
 	{
@@ -138,21 +137,11 @@ bool UAttackInputComponent::CanPressPrimary() const
 	{
 		if (Spec.InputID == static_cast<int32>(EAttackInputID::PrimaryAttack))
 		{
-			// The check a client runs before it asks the server: a press it would reject is never sent. The charge can
-			// arrive before the client's estimate of the server time says the slot's cooldown is over.
+			// The check a client runs before it asks the server: a press it would reject is never sent.
 			return Spec.Ability && Spec.Ability->CanActivateAbility(Spec.Handle, Asc->AbilityActorInfo.Get());
 		}
 	}
 	return false;
-}
-
-void UAttackInputComponent::HandleReload()
-{
-	UReceiverChargeComponent* Charge = GetOwner() ? GetOwner()->FindComponentByClass<UReceiverChargeComponent>() : nullptr;
-	if (Charge && !IsGameInputBlocked())
-	{
-		Charge->RequestReloadFromOwner();
-	}
 }
 
 void UAttackInputComponent::HandleSprintToggle()

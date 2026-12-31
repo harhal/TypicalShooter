@@ -6,6 +6,7 @@
 
 #include "LevelGen/Rooms/LevelRoomCover.h"
 #include "LevelGen/Rooms/LevelRoomStyles.h"
+#include "LevelGen/Rooms/LevelRoomsParams.h"
 #include "LevelGen/Rooms/LevelRoomTemplates.h"
 #include "Tests/RunContentTestFixture.h"
 

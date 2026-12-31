@@ -1,10 +1,11 @@
 // The hacker's channel (enemy tactics R16, enemy behaviour trees R4): after ChannelTime it
-// hacks the target, in sight or not: hurts it once and applies HackEffect if set, otherwise a random working receiver slot is
-// disabled for HackDuration. Enough damage to the enemy or the target leaving HackRadius breaks it. The order of the steps is the blueprint's graph.
+// hacks the target, in sight or not: hurts it once and applies HackEffect if set, otherwise overheats
+// a random working slot of its inventory. Enough damage to the enemy or the target leaving HackRadius breaks it. The order of the steps is the blueprint's graph.
 
 #pragma once
 
 #include "Enemies/Abilities/EnemyAbility.h"
+#include "GameplayTagContainer.h"
 #include "EnemyChannelAbility.generated.h"
 
 UCLASS(Abstract)
@@ -32,13 +33,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Channel", meta = (ClampMin = "0"))
 	float BreakDamage = 0.f;
 
-	/** Applied to the target when the channel is done; none: a random working receiver slot is disabled. */
+	/** Applied to the target when the channel is done; none: a random working slot of the inventory jams. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Channel")
 	TSubclassOf<UGameplayEffect> HackEffect;
 
-	/** How long the default hack disables a slot. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Channel", meta = (ClampMin = "0", Units = "s"))
-	float HackDuration = 0.f;
+	/** Roles of the slots the default hack can jam. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Channel", meta = (Categories = "Item.Role"))
+	FGameplayTagContainer HackedRoles;
 
 	/** It channels sitting: how long it gets up after a completed channel, standing where it is; the length of the clip. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Enemy|Channel", meta = (ClampMin = "0", Units = "s"))

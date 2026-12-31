@@ -1,12 +1,13 @@
-// PIE scenario of the inventory screen's look (InventoryUI R-S1 - R-S5): with and without a container, with locked rings
+// PIE scenario of the inventory screen's look (InventoryUI R-S1 - R-S5): with and without a container, with closed areas
 // and fully opened. The grid keeps its place and size in all of them. Saves screenshots for a visual check (rendering
-// editors only): Saved/Screenshots/WindowsEditor/InventoryScreen_Locked / _Container / _Full / _FullContainer.png and the
+// editors only): Saved/Screenshots/WindowsEditor/InventoryScreen_Locked / _Container / _Full / _Build / _BuildUpgrade / _Carried / _FullContainer.png and the
 // same alone at full HD: ..._1080.png.
 
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
 
+#include "Items/ItemTags.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -19,18 +20,28 @@
 #include "InputKeyEventArgs.h"
 #include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "InventoryStacks.h"
+#include "ItemBuild/InventorySlotLayout.h"
+#include "Items/GameItemSettings.h"
+#include "Items/ItemDefinition.h"
+#include "Loot/LootGenerator.h"
+#include "Loot/LootRarity.h"
 #include "ItemsContainer.h"
 #include "Misc/App.h"
 #include "Misc/Paths.h"
+#include "Shop/JunkItems.h"
 #include "Slate/WidgetRenderer.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
 #include "TypicalShooterPlayerController.h"
 #include "UI/InventoryUISubsystem.h"
+#include "UI/ItemGrid/ItemGridFeed.h"
 #include "UI/Slate/InventoryGrid.h"
 #include "UI/Slate/InventoryScreen.h"
 #include "UI/Widget/InventoryGridWidget.h"
+#include "UI/Widget/InventoryItemInfoWidget.h"
+#include "UI/Slate/InventoryItemInfo.h"
 #include "UI/Widget/InventoryScreenWidget.h"
 #include "UnrealClient.h"
 #include "UObject/StrongObjectPtr.h"
@@ -106,6 +117,33 @@ namespace InventoryScreenFlowTest
 	}
 }
 
+namespace InventoryScreenFlowTest
+{
+	/** Game items as rare loot, each laid where the grid says that it works. */
+	void BuildGauss(FAutomationTestBase& Test, UInventoryComponent& Inventory)
+	{
+		for (const TPair<UInventoryItem*, FHhAxialCoord>& Placed : Inventory.GetPlacedItems())
+		{
+			Inventory.RemoveItem(Placed.Key);
+		}
+		const ULootRarity* Rare = LoadObject<ULootRarity>(nullptr, TEXT("/Game/Items/Rarities/Common/Common/Common/DA_Rarity_Rare.DA_Rarity_Rare"));
+		FItemGridFeed Feed([]() {});
+		Feed.Follow(&Inventory);
+		for (const TCHAR* Name : { TEXT("Gauss"), TEXT("Rockets"), TEXT("PowerCell"), TEXT("Radiator"), TEXT("Shield"), TEXT("SoulContract"), TEXT("Soul"), TEXT("Splitter") })
+		{
+			const UItemDefinition* Definition = LoadObject<UItemDefinition>(nullptr,
+				*FString::Printf(TEXT("/Game/Items/Definitions/Common/Common/Common/DA_Item_%s.DA_Item_%s"), Name, Name));
+			UInventoryItem* Item = Definition ? LootGenerator::Generate(*Definition, { 3, 1, Rare }).ManifestItem(&Inventory) : nullptr;
+			const TArray<FHhAxialCoord> Fits = Item ? ItemGridDisplay::FindFits(Feed.Get(), *Item) : TArray<FHhAxialCoord>();
+			const FHhAxialCoord* Free = Fits.FindByPredicate([&Inventory](const FHhAxialCoord& Location) { return !Inventory.GetItemAt(Location); });
+			if (Test.TestNotNull(FString::Printf(TEXT("There is a place for %s"), Name), Free))
+			{
+				Inventory.AddItem(Item, *Free);
+			}
+		}
+	}
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FInventoryScreenFlowTest, "TypicalShooter.Inventory.ScreenFlow",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
@@ -144,9 +182,9 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 
 	const TSharedRef<FVector2D> GridPosition = MakeShared<FVector2D>(FVector2D::ZeroVector);
 	// Checks that the player's grid stays where it was, then takes a picture.
-	auto Look = [this, State, GridPosition, Step](const TCHAR* Name, const bool bContainer, const int32 OpenRadius)
+	auto Look = [this, State, GridPosition, Step](const TCHAR* Name, const bool bContainer, const bool bAllOpen)
 	{
-		Step([this, State, GridPosition, Name, bContainer, OpenRadius]()
+		Step([this, State, GridPosition, Name, bContainer, bAllOpen]()
 		{
 			const UInventoryScreenWidget* Screen = State->GetScreen();
 			if (!TestNotNull(TEXT("BP_HUD holds the screen"), Screen) || !TestTrue(TEXT("The screen is open"), Screen->IsVisible()))
@@ -155,8 +193,14 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 			}
 			TestEqual(FString::Printf(TEXT("%s: container panel"), Name), Screen->IsContainerShown(), bContainer);
 			const TSharedPtr<SInventoryGrid> Grid = Screen->GetPlayerGrid()->GetSlateGrid();
-			TestEqual(FString::Printf(TEXT("%s: every ring is drawn"), Name), Grid->GetShownRadius(), 5);
-			TestEqual(FString::Printf(TEXT("%s: open rings"), Name), Grid->GetGridRadius(), OpenRadius);
+			const UInventorySlotLayout* Layout = State->GetInventory()->GetSlotLayout();
+			if (!TestNotNull(TEXT("The player's inventory has slots"), Layout))
+			{
+				return;
+			}
+			TestEqual(FString::Printf(TEXT("%s: every area is drawn"), Name), Grid->GetShownRadius(), Layout->Radius);
+			TestFalse(FString::Printf(TEXT("%s: the central area is open"), Name), Grid->IsLockedCell(FHhAxialCoord(0, 0)));
+			TestEqual(FString::Printf(TEXT("%s: the last area is open"), Name), !Grid->IsLockedCell(Layout->Slots.Last().Location), bAllOpen);
 			const FVector2D Position(Grid->GetTickSpaceGeometry().GetAbsolutePosition());
 			if (GridPosition->IsZero())
 			{
@@ -182,7 +226,7 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 			State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(Inventory->GetPlacedItems()[0].Key);
 		}
 	}, 1.f);
-	Look(TEXT("Locked"), false, 2);
+	Look(TEXT("Locked"), false, false);
 	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_InventoryDestroy")), IE_Pressed); });
 	Step([this, State]()
 	{
@@ -194,8 +238,51 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 		}
 		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_InventoryDestroy")), IE_Released);
 	}, 0.4f);
-	Step([State]() { State->GetInventory()->SetGridRadius(5); });
-	Look(TEXT("Full"), false, 5);
+	Step([State]()
+	{
+		const UInventorySlotLayout* Layout = State->GetInventory()->GetSlotLayout();
+		for (int32 Area = 0; Layout && Area < Layout->Slots.Num(); ++Area)
+		{
+			State->GetInventory()->OpenArea(Area);
+		}
+		// Stacks for the pictures: a full one, one more unit, another kind.
+		const int32 Limit = GameItems::MakeJunk(ItemTags::Item_Kind_Bone).GetFragmentOfType<FStack_ItemFragment>()->MaxCount;
+		for (int32 Index = 0; Index <= Limit; ++Index)
+		{
+			InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(ItemTags::Item_Kind_Bone));
+		}
+		InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(ItemTags::Item_Kind_Blood));
+		InventoryStacks::Add(*State->GetInventory(), GameItems::MakeJunk(ItemTags::Item_Kind_Blood));
+	});
+	Look(TEXT("Full"), false, true);
+	auto Point = [Step, State](const int32 Index)
+	{
+		Step([State, Index]()
+		{
+			const TArray<TPair<UInventoryItem*, FHhAxialCoord>> Placed = State->GetInventory()->GetPlacedItems();
+			State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SetHoveredItem(Placed.IsValidIndex(Index) ? Placed[Index].Key : nullptr);
+		});
+	};
+	Step([this, State]() { BuildGauss(*this, *State->GetInventory()); });
+	Point(0);
+	Look(TEXT("Build"), false, true);
+	Point(1);
+	Look(TEXT("BuildUpgrade"), false, true);
+	Step([this, State]()
+	{
+		UInventoryItem* Radiator = State->GetInventory()->AddItem(LoadObject<UItemDefinition>(nullptr, TEXT("/Game/Items/Definitions/Common/Common/Common/DA_Item_Radiator.DA_Item_Radiator"))->Manifest, FHhAxialCoord(0, 4));
+		State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SelectItem(Radiator);
+		SInventoryGrid& Grid = *State->GetScreen()->GetPlayerGrid()->GetSlateGrid();
+		const TArray<FHhAxialCoord> Fits = ItemGridDisplay::FindFits(Grid.GetItemGrid(), *Radiator);
+		TestTrue(TEXT("The picked up radiator lights the cells where it works"), !Fits.IsEmpty() && Grid.GetCellHighlight(Fits[0]) == EInventoryCellHighlight::Fits);
+		Grid.SetHoveredCell(Fits.IsEmpty() ? TOptional<FHhAxialCoord>() : Fits[0]);
+		TestTrue(TEXT("... and over one of them the panel tells what changes"), State->GetScreen()->GetItemInfo()->GetSlateInfo()->GetBuildInfo().Compared.Num() == 1);
+		// The cursor, unlike the mouse, stays where it is for the picture: on the item under the gun.
+		UInventoryUISubsystem* UI = State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>();
+		UI->SetCursorActive(true);
+		UI->MoveCursor(FVector2D(0.0, -1.0));
+	});
+	Look(TEXT("Carried"), false, true);
 	Step([this, State]()
 	{
 		State->Controller->CloseInventory();
@@ -208,9 +295,11 @@ bool FInventoryScreenFlowTest::RunTest(const FString& Parameters)
 	});
 	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Pressed); }, 1.f);
 	Step([State]() { State->SendKey(InputTestKeys::Keyboard(TEXT("IA_Interact")), IE_Released); }, 0.1f);
-	Look(TEXT("FullContainer"), true, 5);
-	Step([State]() { State->GetInventory()->SetGridRadius(2); });
-	Look(TEXT("Container"), true, 2);
+	Look(TEXT("FullContainer"), true, true);
+	Step([State]() { State->GetInventory()->SetSlots(State->GetInventory()->GetSlotLayout(), { 0 }); });
+	Step([State]() { State->Controller->GetLocalPlayer()->GetSubsystem<UInventoryUISubsystem>()->SelectItem(nullptr); });
+	Point(0);
+	Look(TEXT("Container"), true, false);
 
 	ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
 	EnemyWavesTestGuard::RestoreEnemyWaves();

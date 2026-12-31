@@ -25,7 +25,7 @@ enum class EHudColor : uint8
 UENUM(BlueprintType)
 enum class EHudFont : uint8
 {
-	Tiny,    // labels inside inventory cells / power grid marks
+	Tiny,    // labels inside inventory cells
 	Small,   // hints, secondary lines
 	Body,    // list rows, info text
 	Heading, // item names, panel titles
@@ -124,10 +124,6 @@ public:
 	/** Text of the health counter: {0} = health, {1} = max health. */
 	UPROPERTY(Config, EditAnywhere, Category = "Text")
 	FText HealthFormat;
-
-	/** Tint of the icon of a spent item (a discharged battery). */
-	UPROPERTY(Config, EditAnywhere, Category = "Items")
-	FLinearColor SpentItemTint = FLinearColor::White;
 
 	/** Order of the key bindings screen on the viewport, higher = on top (the other screens: Game Loop). */
 	UPROPERTY(Config, EditAnywhere, Category = "Layers")

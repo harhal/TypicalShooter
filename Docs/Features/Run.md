@@ -141,7 +141,7 @@
 - **Чистые функции** (`Run/RunLevels.h`): `Validate(Run)` — по строке на проблему: нет уровней; у уровня нет биома с
   положительным весом; уровень вне 1–100; нет профиля. `PickBiomes(Level, Count, Stream)` — `Count` биомов по весам **без
   повторов**, пока пул не опустел, затем пул наполняется заново (повторы). Записи без биома или с весом ≤ 0 не
-  выигрывают; если таких нет, результат пуст. Взвешенный выбор — `LootRandom::PickWeightedIndex`.
+  выигрывают; если таких нет, результат пуст. Взвешенный выбор — `WeightedRandom::PickIndex`.
 - **Параметры уровня** (`LevelGen/LevelParams.h`): `FLevelParams::Level` — уровень, который обещает выход;
   `FLevelBuildInfo::RunLevelNumber` (1-based, 0 = без забега) и `Level` реплицируются вместе со сборкой.
 - **Сборщик** (`ALevelRoomsBuilder::Run`, логика забега — `LevelRoomsBuilderRun.cpp`): на `BeginPlay` сервера

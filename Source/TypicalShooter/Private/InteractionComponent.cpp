@@ -154,7 +154,16 @@ FText UInteractionComponent::GetCandidateLabel(AActor* Actor, const AActor* View
 	const bool bPutsIn = Hands && Hands->IsFull();
 	const EInteractionType Type = bPutsIn ? EInteractionType::PutIn : IPlayerInteractive::Execute_GetInteractionType(Actor);
 	const FText Action = GetActionLabel(Type);
-	return Action.IsEmpty() ? Name : FText::Format(GetDefault<UInteractionSettings>()->RowFormat, Action, Name);
+	const UInteractionSettings& Texts = *GetDefault<UInteractionSettings>();
+	const FText Row = Action.IsEmpty() ? Name : FText::Format(Texts.RowFormat, Action, Name);
+	const FText Detail = IPlayerInteractive::Execute_GetInteractionDetail(Actor).Text;
+	return Detail.IsEmpty() ? Row : FText::Format(Texts.DetailFormat, Row, Detail);
+}
+
+TOptional<FLinearColor> UInteractionComponent::GetCandidateColor(AActor* Actor)
+{
+	const FInteractionDetail Detail = GetInteractionAPI(Actor) ? IPlayerInteractive::Execute_GetInteractionDetail(Actor) : FInteractionDetail();
+	return Detail.Text.IsEmpty() ? TOptional<FLinearColor>() : Detail.Color;
 }
 
 FText UInteractionComponent::GetCandidateName(AActor* Actor)

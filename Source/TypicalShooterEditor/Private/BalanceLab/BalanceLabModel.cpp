@@ -68,20 +68,11 @@ void FBalanceLabModel::SetShare(float& Share, const float Value)
 	}
 }
 
-void FBalanceLabModel::SetGrenadeTargets(const int32 Count)
+void FBalanceLabModel::SetExplosionTargets(const int32 Count)
 {
-	if (Count != Params.GrenadeTargets && Count > 0)
+	if (Count != Params.ExplosionTargets && Count > 0)
 	{
-		Params.GrenadeTargets = Count;
-		RunFights();
-	}
-}
-
-void FBalanceLabModel::SetUseGrenade(const bool bUse)
-{
-	if (bUse != Current.bUseGrenade)
-	{
-		Current.bUseGrenade = bUse;
+		Params.ExplosionTargets = Count;
 		RunFights();
 	}
 }
@@ -254,7 +245,6 @@ TOptional<float> FBalanceLabModel::MeasurePoint(const FPoint& Point, const FBala
 	{
 		FBalanceEncounterParams FightParams = Point.Params;
 		FightParams.PlayerHealth = Setup.PlayerHealth;
-		FightParams.bUseGrenade = Setup.bUseGrenade;
 		FightParams.bUseShield = Setup.bUseShield;
 		Fight = BalanceEncounters::Run(Point.Waves, Point.WaveDelay, Stats, FightParams);
 		return Fight.Damage;
@@ -278,12 +268,12 @@ TOptional<float> FBalanceLabModel::MeasurePoint(const FPoint& Point, const FBala
 		const FBalanceShotHits Hits = FBalanceShotHits::Make(*Stats.Weapon, All, Measure == EBalanceMeasure::HeadShotsToKill ? All : 0);
 		if (Measure == EBalanceMeasure::TimeToKill)
 		{
-			if (const TOptional<FBalanceTimeToKill> Time = BalanceKill::GetTime(*Stats.Weapon, Stats.Bonuses, Enemy, Hits))
+			if (const TOptional<FBalanceTimeToKill> Time = BalanceKill::GetTime(*Stats.Weapon, Enemy, Hits))
 			{
 				return Time->Average;
 			}
 		}
-		else if (const TOptional<FBalanceShotsToKill> Shots = BalanceKill::GetShots(*Stats.Weapon, Stats.Bonuses, Enemy, Hits))
+		else if (const TOptional<FBalanceShotsToKill> Shots = BalanceKill::GetShots(*Stats.Weapon, Enemy, Hits))
 		{
 			return Shots->Average;
 		}

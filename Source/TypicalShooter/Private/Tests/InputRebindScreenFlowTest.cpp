@@ -1,7 +1,7 @@
 // The key bindings screen in the game (InventoryUI R-I2, I3): F1 opens it (cursor on, attacks ignored), a key pressed on
 // a listening row rebinds the action for real, Reset restores it, F1 closes the screen and gives gameplay input back.
 // Keys go through UGameViewportClient::InputKey (Enhanced Input), the panel gets its key as Slate would deliver it.
-// A rendering editor saves Saved/Screenshots/WindowsEditor/InputRebindScreen.png (Reload on T, Grenade listening).
+// A rendering editor saves Saved/Screenshots/WindowsEditor/InputRebindScreen.png (cooling on T, dodge listening).
 
 #include "Misc/AutomationTest.h"
 
@@ -43,10 +43,10 @@ namespace InputRebindScreenFlowTest
 			ViewportClient->InputKey(FInputKeyEventArgs(ViewportClient->Viewport, Device, Key, IE_Pressed, FPlatformTime::Cycles64()));
 			ViewportClient->InputKey(FInputKeyEventArgs(ViewportClient->Viewport, Device, Key, IE_Released, FPlatformTime::Cycles64()));
 		}
-		bool IsReloadOn(const FKey& Key) const
+		bool IsCoolingOn(const FKey& Key) const
 		{
 			const UEnhancedInputLocalPlayerSubsystem* Subsystem = Controller->GetLocalPlayer()->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
-			return Subsystem->QueryKeysMappedToAction(GameInput::LoadAction(TEXT("IA_Reload"))).Contains(Key);
+			return Subsystem->QueryKeysMappedToAction(GameInput::LoadAction(TEXT("IA_CoolWeapon"))).Contains(Key);
 		}
 	};
 }
@@ -91,7 +91,7 @@ bool FInputRebindScreenFlowTest::RunTest(const FString& Parameters)
 			return;
 		}
 		TestTrue(TEXT("panel lists the mappable actions"), Panel->GetRowCount() > 0);
-		Panel->StartListening(TEXT("IA_Reload"));
+		Panel->StartListening(TEXT("IA_CoolWeapon"));
 		Panel->OnPreviewKeyDown(FGeometry(), FKeyEvent(EKeys::T, FModifierKeysState(), 0, false, 0, 0));
 	}, 0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State]()
@@ -100,9 +100,9 @@ bool FInputRebindScreenFlowTest::RunTest(const FString& Parameters)
 		{
 			return;
 		}
-		TestTrue(TEXT("Reload rebound to T"), State->IsReloadOn(EKeys::T));
-		TestEqual(TEXT("row shows T"), State->Controller->GetKeyBindingsPanel()->GetKeyText(TEXT("IA_Reload")).ToString(), EKeys::T.GetDisplayName().ToString());
-		State->Controller->GetKeyBindingsPanel()->StartListening(TEXT("IA_Grenade"));
+		TestTrue(TEXT("Cooling rebound to T"), State->IsCoolingOn(EKeys::T));
+		TestEqual(TEXT("row shows T"), State->Controller->GetKeyBindingsPanel()->GetKeyText(TEXT("IA_CoolWeapon")).ToString(), EKeys::T.GetDisplayName().ToString());
+		State->Controller->GetKeyBindingsPanel()->StartListening(TEXT("IA_Dodge"));
 		FScreenshotRequest::RequestScreenshot(TEXT("InputRebindScreen"), true, false);
 	}, 0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([State]()
@@ -118,7 +118,7 @@ bool FInputRebindScreenFlowTest::RunTest(const FString& Parameters)
 		{
 			return;
 		}
-		TestTrue(TEXT("Reset: Reload back on its default key"), State->IsReloadOn(GameInput::GetDefaultKeyboardKey(TEXT("IA_Reload"))));
+		TestTrue(TEXT("Reset: cooling back on its default key"), State->IsCoolingOn(GameInput::GetDefaultKeyboardKey(TEXT("IA_CoolWeapon"))));
 		State->SendKey(InputTestKeys::Keyboard(TEXT("IA_KeyBindings")));
 	}, 0.3f));
 	ADD_LATENT_AUTOMATION_COMMAND(FDelayedFunctionLatentCommand([this, State]()

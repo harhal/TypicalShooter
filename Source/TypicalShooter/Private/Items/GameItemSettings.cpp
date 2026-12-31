@@ -1,7 +1,7 @@
 #include "Items/GameItemSettings.h"
 
 #include "Items/ItemDefinition.h"
-#include "Shop/JunkItems.h"
+#include "Items/JunkKinds.h"
 #include "TypicalShooter.h"
 
 FInventoryItemManifest GameItems::Make(const TSoftObjectPtr<UItemDefinition>& Definition)
@@ -22,24 +22,31 @@ FInventoryItemManifest GameItems::MakeSoul()
 	return Make(GetDefault<UGameItemSettings>()->Soul);
 }
 
-FInventoryItemManifest GameItems::MakeJunk(const EJunkKind Kind)
+FInventoryItemManifest GameItems::MakeJunk(const FGameplayTag& Kind)
 {
-	for (const TSoftObjectPtr<UItemDefinition>& Definition : GetDefault<UGameItemSettings>()->Junk)
+	const FJunkEntry* Entry = GetDefault<UGameItemSettings>()->Junk.FindByPredicate([&Kind](const FJunkEntry& Each) { return Each.Kind == Kind; });
+	UE_CLOG(!Entry, LogTypicalShooter, Error, TEXT("GameItems: no junk of kind '%s' (Project Settings -> Game -> Game Items)"), *Kind.ToString());
+	return Entry ? Make(Entry->Item) : FInventoryItemManifest();
+}
+
+TArray<FJunkKindOdds> GameItems::GetJunkOdds()
+{
+	TArray<FJunkKindOdds> Odds;
+	for (const FJunkEntry& Entry : GetDefault<UGameItemSettings>()->Junk)
 	{
-		const UItemDefinition* Asset = Definition.LoadSynchronous();
-		const FJunk_ItemFragment* Junk = Asset ? Asset->Manifest.GetFragmentOfType<FJunk_ItemFragment>() : nullptr;
-		if (Junk && Junk->Kind == Kind)
-		{
-			return Asset->Manifest;
-		}
+		Odds.Add({Entry.Kind, Entry.Weight, Entry.bRare});
 	}
-	UE_LOG(LogTypicalShooter, Error, TEXT("GameItems: no junk of kind %d (Project Settings -> Game -> Game Items)"), static_cast<int32>(Kind));
-	return FInventoryItemManifest();
+	return Odds;
 }
 
 FInventoryItemManifest GameItems::PickJunk(FRandomStream& Random)
 {
-	const TArray<TSoftObjectPtr<UItemDefinition>>& Junk = GetDefault<UGameItemSettings>()->Junk;
-	const int32 Index = Random.RandRange(0, Junk.Num() - 1);
-	return Junk.IsValidIndex(Index) ? Make(Junk[Index]) : Make(TSoftObjectPtr<UItemDefinition>());
+	const TArray<FJunkKindOdds> Odds = GetJunkOdds();
+	const int32 Index = JunkKinds::PickIndex(Odds, Random, [](const FJunkKindOdds&) { return true; });
+	if (Index == INDEX_NONE)
+	{
+		UE_LOG(LogTypicalShooter, Error, TEXT("GameItems: no junk with a weight (Project Settings -> Game -> Game Items)"));
+		return FInventoryItemManifest();
+	}
+	return MakeJunk(Odds[Index].Kind);
 }

@@ -3,8 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "PowerGrid/PowerSourceStatus.h"
-#include "PowerGrid/ReceiverStatusDisplay.h"
 
 /** Inventory grid cells: background and the highlight fills (drop target > selected > cursor > hover). */
 struct FHudGridColors
@@ -16,6 +14,8 @@ struct FHudGridColors
 	FLinearColor Selected;
 	FLinearColor DropTarget;
 	FLinearColor Cursor;
+	/** Where a carried item works. */
+	FLinearColor Fits;
 };
 
 namespace HudColors
@@ -26,21 +26,15 @@ namespace HudColors
 	/** Player colour; danger at or below UHudStyleSettings::LowHealthFraction of Max; dim without a max. */
 	TYPICALSHOOTER_API FLinearColor ForHealth(float Health, float Max);
 
-	/** Effect step of an item in the info panel: reached = player colour (active, like powered links), else dim. */
-	TYPICALSHOOTER_API FLinearColor ForPowerStep(bool bReached);
-
-	/** A receiver's curse: a threat - danger colour. */
-	TYPICALSHOOTER_API FLinearColor ForCurse();
+	/** What an item gives under a condition: met = player colour, else dim. */
+	TYPICALSHOOTER_API FLinearColor ForCondition(bool bMet);
 
 	/** Name of an interaction target row: interactive when selected, plain text otherwise. */
 	TYPICALSHOOTER_API FLinearColor ForInteractionRow(bool bSelected);
 
-	/** Receiver slot bar: ready = player colour, cooling down / reloading / no power = danger, raised shield = text. */
-	TYPICALSHOOTER_API FLinearColor ForReceiverSlot(EReceiverSlotState State);
+	/** Heat bar of a weapon or the shield: player colour, danger while jammed. */
+	TYPICALSHOOTER_API FLinearColor ForSlotHeat(bool bJammed);
 
-	/** As by state, but an empty magazine (0 of a magazine > 0) is danger even while ready. */
-	TYPICALSHOOTER_API FLinearColor ForReceiverSlot(const FReceiverSlotStatus& Status);
-
-	/** Power source row: working = player colour, refilling = interactive (gold), waiting for its resource = danger. */
-	TYPICALSHOOTER_API FLinearColor ForPowerSource(EPowerSourceState State);
+	/** Mark of the overheat's window: interactive, bright text while a press hits it. */
+	TYPICALSHOOTER_API FLinearColor ForOverheatMark(bool bOpen);
 }

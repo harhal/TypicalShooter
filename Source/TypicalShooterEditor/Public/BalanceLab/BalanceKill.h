@@ -1,4 +1,4 @@
-// How many shots of a setup's weapon, or its grenades, kill an enemy and how long it takes (BalanceLab R4-R8).
+// How many shots of a setup's weapon kill an enemy and how long it takes (BalanceLab R4-R8).
 
 #pragma once
 
@@ -6,8 +6,6 @@
 
 struct FBalanceEnemy;
 struct FBalanceWeapon;
-struct FCharacterStatValues;
-struct FGrenadeParams;
 
 /** Where the projectiles of one shot land. */
 struct FBalanceShotHits
@@ -35,23 +33,18 @@ struct FBalanceTimeToKill
 	float Average = 0.f;
 	/** All but the unluckiest ones take at most this long. */
 	float WorstTail = 0.f;
-	/** Spent per kill on average: magazines, and charges of all sources feeding the weapon. */
-	float Magazines = 0.f;
-	float SourceCharges = 0.f;
+	/** Per kill on average: shots as a share of those before a jam; 0 = it never jams. */
+	float Jams = 0.f;
 };
 
 namespace BalanceKill
 {
 	/** Unset if the shots deal no damage. Crits are rolled per projectile from a fixed seed: the same input always gives
 	 *  the same answer. */
-	TYPICALSHOOTEREDITOR_API TOptional<FBalanceShotsToKill> GetShots(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses,
-		const FBalanceEnemy& Enemy, const FBalanceShotHits& Hits);
+	TYPICALSHOOTEREDITOR_API TOptional<FBalanceShotsToKill> GetShots(const FBalanceWeapon& Weapon, const FBalanceEnemy& Enemy,
+		const FBalanceShotHits& Hits);
 
-	/** The same kills as GetShots, timed by the weapon's bursts and reloads. */
-	TYPICALSHOOTEREDITOR_API TOptional<FBalanceTimeToKill> GetTime(const FBalanceWeapon& Weapon, const FCharacterStatValues& Bonuses,
-		const FBalanceEnemy& Enemy, const FBalanceShotHits& Hits);
-
-	/** Grenades exploding at the enemy until it dies, without crits; unset if they deal no damage. */
-	TYPICALSHOOTEREDITOR_API TOptional<int32> GetGrenades(const FGrenadeParams& Grenade, const FCharacterStatValues& Bonuses,
-		const FBalanceEnemy& Enemy);
+	/** The same kills as GetShots, timed by the weapon's bursts and jams. */
+	TYPICALSHOOTEREDITOR_API TOptional<FBalanceTimeToKill> GetTime(const FBalanceWeapon& Weapon, const FBalanceEnemy& Enemy,
+		const FBalanceShotHits& Hits);
 }

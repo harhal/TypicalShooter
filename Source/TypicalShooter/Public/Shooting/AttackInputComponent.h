@@ -1,5 +1,5 @@
-// Attack controls of a player pawn, built in code (no assets yet): LMB / RT weapon, RMB / LT grenade, Q / LB shield,
-// Left Shift (held) / L3 (toggle) sprint, R / B reload.
+// Attack controls of a player pawn: LMB / RT weapon, Q / LB (held) shield cooling, Left Shift (held) / L3 (toggle) sprint,
+// Left Alt / RB dodge, R / B (held) weapon cooling.
 // Presses go to the pawn's ASC as ability input ids (EAttackInputID); ignored while the inventory screen is open.
 
 #pragma once
@@ -13,6 +13,8 @@ class UAbilitySystemComponent;
 class UEnhancedInputComponent;
 class UInputAction;
 class UInputMappingContext;
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FAttackPressedDelegate, EAttackInputID);
 
 UCLASS(ClassGroup = (Shooting))
 class TYPICALSHOOTER_API UAttackInputComponent : public UActorComponent
@@ -29,9 +31,8 @@ public:
 	 * pawn is a client's). */
 	void HandlePressed(EAttackInputID Id);
 	void HandleReleased(EAttackInputID Id);
-	/** R / B: reloads a partly spent magazine (power sources R10), on the server. */
-	void HandleReload();
-
+	/** On the machine of the player, right before the abilities get the press; not while the game input is blocked. */
+	FAttackPressedDelegate& GetPressedDelegate() { return PressedDelegate; }
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	int32 MappingPriority = 0;
 
@@ -42,9 +43,10 @@ private:
 	void HandleSprintToggle();
 	/** Every frame the primary attack is held: presses it again once it can be used again (Shooting). */
 	void HandlePrimaryHeld();
-	/** The primary attack is granted and would activate: loaded, its slot not cooling down. */
+	/** The primary attack is granted and would activate: its slot is not jammed. */
 	bool CanPressPrimary() const;
 	bool bPrimaryWasReady = false;
+	FAttackPressedDelegate PressedDelegate;
 	/** This press put down what was in the hands: it does not shoot until released. */
 	bool bPutsDown = false;
 	UAbilitySystemComponent* GetAbilitySystem() const;
@@ -58,9 +60,6 @@ private:
 	TObjectPtr<UInputAction> PrimaryAction;
 
 	UPROPERTY(Transient)
-	TObjectPtr<UInputAction> GrenadeAction;
-
-	UPROPERTY(Transient)
 	TObjectPtr<UInputAction> ShieldAction;
 
 	UPROPERTY(Transient)
@@ -70,5 +69,8 @@ private:
 	TObjectPtr<UInputAction> SprintToggleAction;
 
 	UPROPERTY(Transient)
-	TObjectPtr<UInputAction> ReloadAction;
+	TObjectPtr<UInputAction> CoolWeaponAction;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UInputAction> DodgeAction;
 };

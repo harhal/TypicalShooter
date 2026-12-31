@@ -15,10 +15,10 @@ namespace CodeStructureKnown
 		return {
 			{TEXT("TypicalShooter/Private/LevelGen/Rooms/LevelRoomsBuilder.cpp"), 477},
 			{TEXT("TypicalShooter/Private/Tests/ArenaPuzzlesFlowTest.cpp"), 430},
-			{TEXT("TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp"), 511},
-			{TEXT("TypicalShooter/Private/UI/Slate/InventoryGrid.cpp"), 506},
+			{TEXT("TypicalShooter/Private/Tests/InventoryUIFlowTest.cpp"), 432},
+			{TEXT("TypicalShooter/Private/UI/Slate/InventoryGrid.cpp"), 421},
 			{TEXT("TypicalShooter/Public/LevelGen/Rooms/LevelRoomsBuilder.h"), 481},
-			{TEXT("TypicalShooter/TypicalShooterPlayerController.cpp"), 675},
+			{TEXT("TypicalShooter/TypicalShooterPlayerController.cpp"), 667},
 		};
 	}
 
@@ -34,7 +34,7 @@ namespace CodeStructureKnown
 			{TEXT("ATypicalShooterPlayerController"), 2},
 			{TEXT("FBalanceLabModel"), 2},
 			{TEXT("FLevelPieceSpawner"), 3},
-			{TEXT("SInventoryGrid"), 5},
+			{TEXT("SInventoryGrid"), 3},
 			{TEXT("ULevelRoomStyle"), 2},
 			{TEXT("ULevelTileSet"), 2},
 		};
@@ -49,12 +49,8 @@ namespace CodeStructureKnown
 			{TEXT("Enemies <-> LevelGen"), 9},
 			{TEXT("Enemies <-> Shooting"), 1},
 			{TEXT("GameLoop <-> UI"), 3},
-			{TEXT("Grenade <-> PowerGrid"), 1},
 			{TEXT("LevelGen <-> Run"), 1},
 			{TEXT("LevelGen <-> StateIndicators"), 3},
-			{TEXT("PowerGrid <-> Shield"), 4},
-			{TEXT("PowerGrid <-> Shooting"), 4},
-			{TEXT("PowerGrid <-> UI"), 2},
 			{TEXT("Shield <-> Shooting"), 1},
 			{TEXT("Shooting <-> Stats"), 1},
 			{TEXT("Shooting <-> UI"), 1},

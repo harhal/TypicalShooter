@@ -13,9 +13,9 @@
 #include "Enemies/Types/EnemyImpDrone.h"
 #include "Enemies/Types/EnemyPlasmaPool.h"
 #include "NeoPlasma/NeoPlasmaCore.h"
-#include "Grenade/GrenadeTypes.h"
 #include "Shooting/AttackGameplayAbility.h"
 #include "Shooting/ShootingTags.h"
+#include "Shooting/ShotExplosion.h"
 
 namespace BalanceEnemyAttacksPrivate
 {

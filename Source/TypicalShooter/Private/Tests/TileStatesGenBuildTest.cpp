@@ -83,7 +83,7 @@ bool FTileStatesGenBuildSourcesTest::RunTest(const FString& Parameters)
 			{
 				continue;
 			}
-			(Mechanism->Resource == EPowerSourceRefill::Soul ? Souls : Batteries) += 1;
+			(Mechanism->Resource == EPowerResourceKind::Soul ? Souls : Batteries) += 1;
 			(Spot.bHolds ? Full : Empty) += 1;
 			TestEqual(What + TEXT("its element is inside as planned"), Mechanism->IsPowering(), Spot.bHolds);
 			const bool bPuzzle = Spot.PoweredBy != INDEX_NONE;

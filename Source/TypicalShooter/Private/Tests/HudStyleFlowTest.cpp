@@ -15,17 +15,27 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "InputKeyEventArgs.h"
+#include "InventoryComponent.h"
 #include "InventoryItem.h"
+#include "ItemBuild/InventorySlotLayout.h"
+#include "ItemBuild/ItemBuildComponent.h"
+#include "ItemBuild/ItemBuildTags.h"
+#include "ItemBuild/SlotHeatComponent.h"
+#include "Items/ItemDefinition.h"
 #include "ItemsContainer.h"
 #include "Tests/AutomationEditorCommon.h"
 #include "Tests/EnemyWavesTestGuard.h"
 #include "Tests/PIETestWorld.h"
+#include "Tests/SlateTreeTestUtils.h"
 #include "TypicalShooterPlayerController.h"
 #include "UI/InventoryUISubsystem.h"
+#include "UI/Slate/SlotHeatBars.h"
+#include "UI/Widget/SlotHeatWidget.h"
 #include "UI/Widget/CrosshairWidget.h"
 #include "UI/Widget/InteractionListRowWidget.h"
 #include "UI/Widget/InteractionListWidget.h"
 #include "UnrealClient.h"
+#include "Weapons/ActiveWeaponComponent.h"
 #include "UObject/UObjectIterator.h"
 #include "Tests/InputTestKeys.h"
 #include "Tests/TestMaps.h"
@@ -123,7 +133,7 @@ bool FHudStyleFlowTest::RunTest(const FString& Parameters)
 		return false;
 	}));
 
-	// 1. Walk up to a container with hand-made test items (not the power grid one): it shows up in the interaction list.
+	// 1. Walk up to a container with hand-made test items (the one with a name and icons): it shows up in the interaction list.
 	Step([this, State]()
 	{
 		for (TActorIterator<AItemsContainer> It(State->World.Get()); It; ++It)
@@ -152,6 +162,24 @@ bool FHudStyleFlowTest::RunTest(const FString& Parameters)
 			const FVector ToContainer = State->Container->GetActorLocation() - State->Character->GetActorLocation();
 			State->Controller->SetControlRotation(ToContainer.Rotation());
 		}
+		// Every slot has its row; the contract has no soul to absorb.
+		UInventoryComponent* Inventory = State->Character->FindComponentByClass<UInventoryComponent>();
+		for (int32 Area = 0; Area < Inventory->GetSlotLayout()->Slots.Num(); ++Area)
+		{
+			Inventory->OpenArea(Area);
+		}
+		const auto Put = [Inventory](const TCHAR* Name, const FGameplayTag& Role)
+		{
+			const FString Path = FString::Printf(TEXT("/Game/Items/Definitions/Common/Common/Common/DA_Item_%s.DA_Item_%s"), Name, Name);
+			const int32 Slot = Inventory->GetOwner()->FindComponentByClass<UItemBuildComponent>()->FindSlot(Role);
+			Inventory->AddItem(LoadObject<UItemDefinition>(nullptr, *Path)->Manifest, Inventory->GetSlotLayout()->Slots[Slot].Location);
+		};
+		Put(TEXT("Shield"), ItemBuildTags::Item_Role_Shield);
+		Put(TEXT("SoulContract"), ItemBuildTags::Item_Role_Rebirth);
+		// The screenshot shows a jammed weapon with the mark of the overheat (ItemUpgrades R40).
+		const int32 Slot = State->Character->FindComponentByClass<UActiveWeaponComponent>()->GetActiveSlot();
+		USlotHeatComponent* Heat = State->Character->FindComponentByClass<USlotHeatComponent>();
+		Heat->AddHeat(Slot, Heat->GetRoom(Slot));
 	}, 0.5f);
 
 	Step([this, State]()
@@ -161,6 +189,13 @@ bool FHudStyleFlowTest::RunTest(const FString& Parameters)
 		{
 			TestTrue(TEXT("The crosshair is visible"), Crosshair->GetCachedWidget()->GetVisibility().IsVisible());
 		}
+		const USlotHeatWidget* Counter = State->FindWidget<USlotHeatWidget>();
+		TArray<TSharedRef<SWidget>> HeatBars;
+		if (TestNotNull(TEXT("The heat panel is built"), Counter))
+		{
+			SlateTreeTestUtils::CollectOfType(Counter->GetCachedWidget().ToSharedRef(), TEXT("SSlotHeatBars"), HeatBars);
+		}
+		TestTrue(TEXT("It shows the heat of the weapon"), !HeatBars.IsEmpty() && StaticCastSharedRef<SSlotHeatBars>(HeatBars[0])->GetRowCount() == 4); // weapon, shield, the built-in dodge, rebirth
 		bool bListShowsTarget = false;
 		for (TObjectIterator<UInteractionListWidget> It; It; ++It)
 		{

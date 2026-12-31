@@ -1,4 +1,4 @@
-// Rotating items in an inventory: server-only operation reported through the layout event (power grid R3).
+// Rotating items in an inventory: server-only operation reported through the layout event.
 
 #include "Misc/AutomationTest.h"
 

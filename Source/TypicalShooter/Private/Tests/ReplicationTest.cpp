@@ -144,6 +144,7 @@ bool FReplicationShotDamageTest::RunTest(const FString& Parameters)
 	FShotDamage Sent;
 	Sent.Amounts.Add(ShootingTags::Damage_Type_Physical, 30.f);
 	Sent.Amounts.Add(ShootingTags::Damage_Type_Acid, 12.5f);
+	Sent.Tags.AddTag(ShootingTags::Damage_Trait_Piercing);
 
 	// Net archives: the plain bit archives do not serialize FName (gameplay tags).
 	FNetBitWriter Writer(nullptr, 8192);
@@ -162,6 +163,7 @@ bool FReplicationShotDamageTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Same number of types"), Received.Amounts.Num(), 2);
 	TestEqual(TEXT("Physical amount"), Received.Get(ShootingTags::Damage_Type_Physical), 30.f);
 	TestEqual(TEXT("Acid amount"), Received.Get(ShootingTags::Damage_Type_Acid), 12.5f);
+	TestTrue(TEXT("The tags"), Received.Tags == Sent.Tags);
 	TestEqual(TEXT("Old types are replaced"), Received.Get(ShootingTags::Damage_Type_Ice), 0.f);
 	return true;
 }

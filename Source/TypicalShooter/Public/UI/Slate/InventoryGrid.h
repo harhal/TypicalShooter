@@ -5,43 +5,21 @@
 #include "CoreMinimal.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "HhAxialCoord.h"
-#include "Input/DragAndDrop.h"
+#include "UI/ItemGrid/ItemGridDisplay.h"
 #include "UI/ItemsContainer/ItemsContainerCaption.h"
 #include "UI/ItemsContainer/ItemsContainer_View.h"
-#include "UI/PowerGrid/PowerGridDisplay.h"
+#include "UI/Slate/InventoryItemDragDrop.h"
 #include "UI/Style/HudColors.h"
 #include "Widgets/SCompoundWidget.h"
 
 class SHhGridPanel;
 class SInventoryGridItem;
+class SItemArrowsLayer;
+class SItemPlacesLayer;
+class UInventoryItem;
 class UItemsContainer_Presenter;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnContainerCaptionChanged, const FItemsContainerCaption&);
-
-/** What is being dragged: an item slot of some grid's presenter. */
-struct FInventoryItemDragPayload
-{
-	TWeakObjectPtr<UItemsContainer_Presenter> SourcePresenter;
-	FGuid SourceSlot;
-	FHhAxialCoord SourceLocation;
-};
-
-/** Drag & drop operation carrying an inventory item between SInventoryGrids. */
-class TYPICALSHOOTER_API FInventoryItemDragDropOp : public FDragDropOperation
-{
-public:
-	DRAG_DROP_OPERATOR_TYPE(FInventoryItemDragDropOp, FDragDropOperation)
-
-	static TSharedRef<FInventoryItemDragDropOp> New(const FInventoryItemDragPayload& InPayload, const FSlateBrush& InIcon, const FVector2D& InIconSize);
-
-	virtual TSharedPtr<SWidget> GetDefaultDecorator() const override;
-
-	FInventoryItemDragPayload Payload;
-
-private:
-	FSlateBrush Icon;
-	FVector2D IconSize = FVector2D::ZeroVector;
-};
 
 enum class EInventoryCellHighlight : uint8
 {
@@ -51,6 +29,8 @@ enum class EInventoryCellHighlight : uint8
 	DropTarget,
 	/** Gamepad / keyboard cursor. */
 	Cursor,
+	/** The item being carried works there (ItemUpgrades R38). */
+	Fits,
 };
 
 /**
@@ -90,12 +70,12 @@ public:
 
 	// IItemsContainer_View
 	virtual void SetPresenter(UItemsContainer_Presenter* InPresenter) override;
-	virtual void SetGridRadius(int32 Radius, int32 MaxRadius) override;
+	virtual void SetGridRadius(int32 Radius, int32 MaxRadius, const TArray<FHhAxialCoord>& Closed = {}) override;
 	virtual FGuid AddInventoryItem(UInventoryItem_Presenter* Item, const FHhAxialCoord& Location) override;
 	virtual void MoveInventoryItem(const FGuid& SlotGuid, const FHhAxialCoord& Location) override;
 	virtual void RemoveInventoryItem(const FGuid& SlotGuid) override;
 	virtual void ClearInventoryItems() override;
-	virtual void SetPowerGrid(const FPowerGridDisplay& Display) override;
+	virtual void SetItemGrid(const FItemGridDisplay& Display) override;
 	virtual void SetCaption(const FItemsContainerCaption& InCaption) override
 	{
 		if (!(Caption == InCaption))
@@ -105,7 +85,11 @@ public:
 		}
 	}
 
-	const FPowerGridDisplay& GetPowerGrid() const { return PowerGrid; }
+	const FItemGridDisplay& GetItemGrid() const { return ItemGrid; }
+	/** The item picked up or dragged, of any grid; null = none. */
+	void SetCarriedItem(const UInventoryItem* Item);
+	const SItemArrowsLayer& GetArrowsLayer() const { return *ArrowsLayer; }
+	const SItemPlacesLayer& GetPlacesLayer() const { return *PlacesLayer; }
 	/** The caption is drawn by whoever holds the grid (UInventoryGridWidget, over it): the grid's own geometry stays
 	 *  the cells' for hit testing. */
 	const FItemsContainerCaption& GetCaption() const { return Caption; }
@@ -174,15 +158,20 @@ private:
 	void RebuildCells();
 	FSlateColor GetFillColor(FHhAxialCoord Location) const { return GetCellFill(Location); }
 	FHhAxialCoord GetCoordUnderCursor(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) const;
-	/** Power grid over the items: links, open faces, slot marks, power labels (R16). Returns the last layer used. */
-	int32 PaintPowerGrid(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	int32 PaintLocks(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	int32 PaintDestroyProgress(const FGeometry& Geometry, FSlateWindowElementList& OutDrawElements, int32 LayerId) const;
 	TOptional<FHhAxialCoord> GetSlotLocation(const FGuid& SlotGuid) const;
-	/** Pushes the power grid cells' faces into the item views at their locations (LootGeneration R11). */
-	void ApplyUnderlays();
+	/** Pushes the ports of the items into the item views at their locations. */
+	void ApplyCells();
+	/** The layers draw in the cells of the present size. */
+	void UpdateLayers();
+	void UpdateFits();
+	/** Reports a new cell under the mouse or the dragged item. */
+	void TellPointedCell();
 
 	TSharedPtr<SHhGridPanel> CellsPanel;
+	TSharedPtr<SItemPlacesLayer> PlacesLayer;
+	TSharedPtr<SItemArrowsLayer> ArrowsLayer;
 	TSharedPtr<SHhGridPanel> ItemsPanel;
 
 	/** Slots are owned by the panel; items are tracked by their widget. */
@@ -194,8 +183,9 @@ private:
 	bool bFitToSize = false;
 	float MaxHexSize = 0.f;
 	int32 GridRadius = 1;
-	/** Radius drawn; cells beyond GridRadius are locked. */
+	/** Radius drawn; cells beyond GridRadius and ClosedCells are locked. */
 	int32 ShownRadius = 1;
+	TArray<FHhAxialCoord> ClosedCells;
 	int32 NumCells = 0;
 
 	const FSlateBrush* CellBrush = nullptr;
@@ -217,7 +207,10 @@ private:
 	/** Cell the left mouse button went down on (click / drag source). */
 	TOptional<FHhAxialCoord> PressedCell;
 
-	/** Drawn over the items in OnPaint (power grid R16). */
-	FPowerGridDisplay PowerGrid;
+	FItemGridDisplay ItemGrid;
+	TWeakObjectPtr<const UInventoryItem> CarriedItem;
+	/** Cells where it works. */
+	TArray<FHhAxialCoord> Fits;
+	TOptional<FHhAxialCoord> PointedCell;
 	FItemsContainerCaption Caption;
 };

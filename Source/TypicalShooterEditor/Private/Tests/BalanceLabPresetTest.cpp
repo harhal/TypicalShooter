@@ -10,9 +10,9 @@
 #include "Enemies/EnemyCharacter.h"
 #include "LevelGen/Rooms/LevelEncounter.h"
 #include "Loot/LootGenerator.h"
-#include "PowerGrid/ReceiverSlots.h"
 #include "Shooting/HealthComponent.h"
 #include "Tests/LootTestFixture.h"
+#include "BalanceLabPresetItems.h"
 #include "Tests/StartingItemsTestContent.h"
 #include "TypicalShooterCharacter.h"
 #include "Tests/TestEnemies.h"
@@ -22,15 +22,15 @@ namespace BalanceLabPresetTest
 	FBalancePresetItem FixedItem(const FHhAxialCoord& Location)
 	{
 		FBalancePresetItem Item;
-		Item.Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FPowerGrid_ItemFragment>(FPowerGrid_ItemFragment()));
+		Item.Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FInfo_ItemFragment>(FInfo_ItemFragment()));
 		Item.Location = Location;
 		return Item;
 	}
 
-	FBalancePresetItem RolledItem(ULootItemTemplate* Template, const FHhAxialCoord& Location)
+	FBalancePresetItem RolledItem(UItemDefinition* Asset, const FHhAxialCoord& Location)
 	{
 		FBalancePresetItem Item;
-		Item.Template = Template;
+		Item.Item = Asset;
 		Item.Seed = 7;
 		Item.Location = Location;
 		return Item;
@@ -41,12 +41,18 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBalanceLabPresetLootLevelTest, "TypicalShooter
 bool FBalanceLabPresetLootLevelTest::RunTest(const FString& Parameters)
 {
 	using namespace BalanceLabPresetTest;
-	ULootItemTemplate* Template = LootTestFixture::MakeTemplate(EPowerItemType::Source,
-		{ LootTestFixture::Shape(1), LootTestFixture::Shape(3), LootTestFixture::Shape(7) }, true);
+	UItemDefinition* Asset = NewObject<UItemDefinition>();
+	Asset->Manifest = ItemBuildFixture::Manifest(ItemBuildFixture::FItem(TEXT("Weapon"), {}));
+	FLootVariety_ItemFragment Variety;
+	for (const EHexFace Face : { EHexFace::Right, EHexFace::Left, EHexFace::TopLeft })
+	{
+		Variety.PortLayouts.AddDefaulted_GetRef().Ports.Add(ItemBuildFixture::Port(Face, TEXT("Power")));
+	}
+	Asset->Manifest.Fragments.Add(TInstancedStruct<FItemFragment>::Make<FLootVariety_ItemFragment>(Variety));
 	UBalancePreset* Preset = NewObject<UBalancePreset>();
 	Preset->Items = { FixedItem(FHhAxialCoord(1, 0)) };
 	TestFalse(TEXT("Fixed items do not depend on the level"), Preset->DependsOnLootLevel());
-	Preset->Items.Add(RolledItem(Template, FHhAxialCoord(0, 0)));
+	Preset->Items.Add(RolledItem(Asset, FHhAxialCoord(0, 0)));
 	Preset->Items[1].Rotation = 2;
 	TestTrue(TEXT("Rolled ones do"), Preset->DependsOnLootLevel());
 
@@ -63,8 +69,8 @@ bool FBalanceLabPresetLootLevelTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("Rolled for the asked level"), Origin->Level, 60);
 		TestEqual(TEXT("... with the preset's seed"), Origin->Seed, 7);
 	}
-	const int32 Faces = LootTestFixture::PowerGridOf(High[1].Manifest)->OpenFaces;
-	TestEqual(TEXT("The same seed gives the same faces on every level"), Faces, LootTestFixture::PowerGridOf(Low[1].Manifest)->OpenFaces);
+	const auto FaceOf = [](const FBalanceSetupItem& Item) { return Item.Manifest.GetFragmentOfType<FItemBuild_ItemFragment>()->Ports[0].Face; };
+	TestEqual(TEXT("The same seed gives the same ports on every level"), FaceOf(High[1]), FaceOf(Low[1]));
 	return true;
 }
 
@@ -88,13 +94,14 @@ bool FBalanceLabPresetStartingItemsTest::RunTest(const FString& Parameters)
 	const TArray<FBalanceSetupItem> Items = Preset->MakeItems(1);
 	TestEqual(TEXT("Every starting item"), Items.Num(), Expected.Num());
 	const FBalanceSetupStats Stats = BalanceSetup::Resolve(Items);
-	TestTrue(TEXT("The starting set shoots, throws and shields"), Stats.Weapon.IsSet() && Stats.Grenade.IsSet() && Stats.Shield.IsSet());
+	TestTrue(TEXT("The starting set shoots"), Stats.Weapon.IsSet());
 	TestTrue(TEXT("It has a usable preset"), Preset->FindProblems().Num() == 1); // no fight yet
 
-	Preset->Items = { FixedItem(ReceiverSlots::GetLocation(EReceiverSlot::Grenade)) };
+	Preset->Items = { FixedItem(Expected.Last().Location) };
 	const TArray<FBalanceSetupItem> Replaced = Preset->MakeItems(1);
 	TestEqual(TEXT("An own item takes the place of the starting one"), Replaced.Num(), Expected.Num());
-	TestFalse(TEXT("... so there is no grenade"), BalanceSetup::Resolve(Replaced).Grenade.IsSet());
+	const FBalanceSetupItem* Own = Replaced.FindByPredicate([&Expected](const FBalanceSetupItem& Item) { return Item.Location == Expected.Last().Location; });
+	TestTrue(TEXT("... it lies there"), Own && Own->Manifest.Fragments.Num() == 1 && Own->Manifest.GetFragmentOfType<FInfo_ItemFragment>());
 	return true;
 }
 

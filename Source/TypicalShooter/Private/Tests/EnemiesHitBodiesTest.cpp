@@ -98,10 +98,9 @@ namespace EnemiesHitBodiesTest
 	/** A 1 damage shot along -X through Point; DamageLoss 0 = it pierces everything. */
 	void FireThrough(const ShootingTest::FWorldFixture& F, const FVector& Point, const float DamageLoss = 1.f)
 	{
-		FProjectileShotParams Params = TestShooting::ShotParams();
+		FProjectileShotParams Params = TestShooting::ShotParams(DamageLoss);
 		Params.Damage.Amounts.Add(ShootingTags::Damage_Type_Physical, 1.f);
 		Params.Speed = 5000.f;
-		Params.DamageLossPerHit = DamageLoss;
 		const FTransform From(FRotator(0.f, 180.f, 0.f), Point + FVector(300.f, 0.f, 0.f));
 		AShotProjectile::SpawnShot(F.World, ATestShotProjectile::StaticClass(), From, Params);
 		F.Tick(0.2f);

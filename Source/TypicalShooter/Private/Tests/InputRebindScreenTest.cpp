@@ -19,7 +19,7 @@ namespace InputRebindScreenTest
 
 		FFakeBindings()
 		{
-			Bindings.Add({TEXT("IA_Reload"), TEXT("Reload"), FText::FromString(TEXT("Reload")), FText::FromString(TEXT("Combat")), EKeys::R, EKeys::R});
+			Bindings.Add({TEXT("IA_CoolWeapon"), TEXT("CoolWeapon"), FText::FromString(TEXT("CoolWeapon")), FText::FromString(TEXT("Combat")), EKeys::R, EKeys::R});
 			Bindings.Add({TEXT("IA_InventoryTake"), TEXT("InventoryTake"), FText::FromString(TEXT("Take")), FText::FromString(TEXT("Inventory")), EKeys::R, EKeys::R});
 		}
 
@@ -62,32 +62,32 @@ bool FInputRebindScreenTest::RunTest(const FString& Parameters)
 	using namespace InputRebindScreenTest;
 	FFakeBindings Fake;
 	const TSharedRef<SKeyBindingsPanel> Panel = Fake.MakePanel();
-	const FName Reload = TEXT("IA_Reload");
+	const FName Cooling = TEXT("IA_CoolWeapon");
 
 	TestEqual(TEXT("one row per binding"), Panel->GetRowCount(), 2);
-	TestEqual(TEXT("row shows the key"), Panel->GetKeyText(Reload).ToString(), EKeys::R.GetDisplayName().ToString());
+	TestEqual(TEXT("row shows the key"), Panel->GetKeyText(Cooling).ToString(), EKeys::R.GetDisplayName().ToString());
 	TestFalse(TEXT("keys pass through while not listening"), PressKey(*Panel, EKeys::F1).IsEventHandled());
 
-	Panel->StartListening(Reload);
-	TestEqual(TEXT("listening row"), Panel->GetListeningAction(), Reload);
-	TestEqual(TEXT("listening row asks for a key"), Panel->GetKeyText(Reload).ToString(), SKeyBindingsPanel::GetListeningText().ToString());
+	Panel->StartListening(Cooling);
+	TestEqual(TEXT("listening row"), Panel->GetListeningAction(), Cooling);
+	TestEqual(TEXT("listening row asks for a key"), Panel->GetKeyText(Cooling).ToString(), SKeyBindingsPanel::GetListeningText().ToString());
 	TestTrue(TEXT("a gamepad key is swallowed"), PressKey(*Panel, EKeys::Gamepad_FaceButton_Bottom).IsEventHandled());
 	TestEqual(TEXT("a gamepad key is not bound"), Fake.Rebinds.Num(), 0);
-	TestEqual(TEXT("still listening after a gamepad key"), Panel->GetListeningAction(), Reload);
+	TestEqual(TEXT("still listening after a gamepad key"), Panel->GetListeningAction(), Cooling);
 	TestTrue(TEXT("Escape is handled"), PressKey(*Panel, EKeys::Escape).IsEventHandled());
 	TestEqual(TEXT("Escape cancels"), Panel->GetListeningAction(), FName());
 	TestEqual(TEXT("Escape binds nothing"), Fake.Rebinds.Num(), 0);
-	TestEqual(TEXT("cancelled row shows the old key"), Panel->GetKeyText(Reload).ToString(), EKeys::R.GetDisplayName().ToString());
+	TestEqual(TEXT("cancelled row shows the old key"), Panel->GetKeyText(Cooling).ToString(), EKeys::R.GetDisplayName().ToString());
 
-	Panel->StartListening(Reload);
+	Panel->StartListening(Cooling);
 	TestTrue(TEXT("T is handled"), PressKey(*Panel, EKeys::T).IsEventHandled());
 	if (TestEqual(TEXT("one rebind"), Fake.Rebinds.Num(), 1))
 	{
-		TestEqual(TEXT("rebind action"), Fake.Rebinds[0].Key, Reload);
+		TestEqual(TEXT("rebind action"), Fake.Rebinds[0].Key, Cooling);
 		TestEqual(TEXT("rebind key"), Fake.Rebinds[0].Value, EKeys::T);
 	}
 	TestEqual(TEXT("listening stops"), Panel->GetListeningAction(), FName());
-	TestEqual(TEXT("row shows the new key"), Panel->GetKeyText(Reload).ToString(), EKeys::T.GetDisplayName().ToString());
+	TestEqual(TEXT("row shows the new key"), Panel->GetKeyText(Cooling).ToString(), EKeys::T.GetDisplayName().ToString());
 
 	Panel->StartListening(TEXT("IA_InventoryTake"));
 	TestTrue(TEXT("a mouse button is handled"), PressMouse(*Panel, EKeys::ThumbMouseButton).IsEventHandled());
@@ -95,7 +95,7 @@ bool FInputRebindScreenTest::RunTest(const FString& Parameters)
 
 	Panel->Reset();
 	TestEqual(TEXT("reset called"), Fake.Resets, 1);
-	TestEqual(TEXT("reset row shows the default"), Panel->GetKeyText(Reload).ToString(), EKeys::R.GetDisplayName().ToString());
+	TestEqual(TEXT("reset row shows the default"), Panel->GetKeyText(Cooling).ToString(), EKeys::R.GetDisplayName().ToString());
 	return true;
 }
 

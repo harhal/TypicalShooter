@@ -10,7 +10,7 @@
 #include "LevelGen/Rooms/LevelShopStyle.h"
 #include "LevelGen/Tiles/LevelCoreTileActor.h"
 #include "LevelGen/Tiles/LevelTileSet.h"
-#include "Loot/LootRandom.h"
+#include "Random/WeightedRandom.h"
 
 namespace LevelRoomStylesImpl
 {
@@ -22,7 +22,7 @@ namespace LevelRoomStylesImpl
 		{
 			Weights.Add(Entry.Style ? Entry.Weight : 0.f);
 		}
-		const int32 Index = LootRandom::PickWeightedIndex(Random, Weights);
+		const int32 Index = WeightedRandom::PickIndex(Random, Weights);
 		return Index == INDEX_NONE ? nullptr : Entries[Index].Style.Get();
 	}
 

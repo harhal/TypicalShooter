@@ -5,17 +5,24 @@
 
 #include "HhGridFunctions.h"
 #include "Components/SphereComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "InventoryComponent.h"
+#include "InventoryItem.h"
+#include "InventoryStacks.h"
+#include "Loot/LootAreas.h"
+#include "Loot/LootRarity.h"
 #include "Loot/LootTable.h"
-#include "PowerGrid/PowerGridComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "PersonalContents.h"
 #include "TypicalShooter.h"
+#include "UI/ItemInfo/ItemInfoSettings.h"
 
 
 AItemsContainer::AItemsContainer(const FObjectInitializer& ObjectInitializer) : 
 	Super(ObjectInitializer)
 {
 	PrimaryActorTick.bCanEverTick = false;
+	bReplicates = true;
 	
 	SphereCollision = ObjectInitializer.CreateDefaultSubobject<USphereComponent>(this, TEXT("SphereCollision"));
 	SetRootComponent(SphereCollision);
@@ -24,7 +31,6 @@ AItemsContainer::AItemsContainer(const FObjectInitializer& ObjectInitializer) :
 	SphereCollision->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Overlap);
 	
 	InventoryComponent = ObjectInitializer.CreateDefaultSubobject<UInventoryComponent>(this, TEXT("InventoryComponent"));
-	PowerGrid = ObjectInitializer.CreateDefaultSubobject<UPowerGridComponent>(this, TEXT("PowerGrid"));
 }
 
 void AItemsContainer::BeginPlay()
@@ -35,27 +41,72 @@ void AItemsContainer::BeginPlay()
 	{
 		return;
 	}
-	PlaceManifestItems();
-	PlaceLootItems();
+	RolledSeed = LootSeed != 0 ? LootSeed : FMath::Rand();
+	if (!HasPersonalContents())
+	{
+		PlaceManifestItems(*InventoryComponent);
+	}
 }
 
-void AItemsContainer::PlaceLootItems()
+void AItemsContainer::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (!LootTable)
+	if (HasAuthority())
 	{
-		return;
+		for (APersonalContents* Contents : PersonalContents)
+		{
+			if (IsValid(Contents))
+			{
+				Contents->Destroy();
+			}
+		}
 	}
-	const int32 Seed = LootSeed != 0 ? LootSeed : FMath::Rand();
-	const TArray<FInventoryItemManifest> Loot = LootTable->Roll(LootLevel, Seed, LootRarity);
+	PersonalContents.Reset();
+	Super::EndPlay(EndPlayReason);
+}
+
+UInventoryComponent* AItemsContainer::OpenFor(APlayerController& Player)
+{
+	if (UInventoryComponent* Opened = GetInventoryFor(&Player))
+	{
+		return Opened;
+	}
+	APersonalContents* Contents = APersonalContents::Spawn(*this, Player);
+	AddPersonalContents(*Contents);
+	UInventoryComponent& Inventory = *Contents->GetInventory();
+	PlaceManifestItems(Inventory);
+
+	const APawn* Pawn = Player.GetPawn();
+	const UInventoryComponent* Carried = Pawn ? Pawn->FindComponentByClass<UInventoryComponent>() : nullptr;
+	const int32 Seed = static_cast<int32>(HashCombine(GetTypeHash(RolledSeed), GetTypeHash(LootAreas::GetPlayerNumber(Player))));
+	PlaceLootItems(Inventory, Seed, Carried ? Carried->GetClosedRoles() : LootAreas::GetClosedRoles(*GetWorld()));
+	return &Inventory;
+}
+
+UInventoryComponent* AItemsContainer::GetInventoryFor(const APlayerController* Player) const
+{
+	if (!HasPersonalContents())
+	{
+		return InventoryComponent;
+	}
+	const TObjectPtr<APersonalContents>* Own = PersonalContents.FindByPredicate([Player](const APersonalContents* Contents)
+	{
+		return IsValid(Contents) && Player && Contents->GetOwner() == Player;
+	});
+	return Own ? (*Own)->GetInventory() : nullptr;
+}
+
+void AItemsContainer::AddPersonalContents(APersonalContents& Contents)
+{
+	PersonalContents.AddUnique(&Contents);
+}
+
+void AItemsContainer::PlaceLootItems(UInventoryComponent& Inventory, const int32 Seed, const FGameplayTagContainer& ClosedRoles) const
+{
+	const TArray<FInventoryItemManifest> Loot = LootTable->Roll(LootLevel, Seed, LootRarity, ClosedRoles);
 	int32 Placed = 0;
 	for (const FInventoryItemManifest& Manifest : Loot)
 	{
-		const TOptional<FHhAxialCoord> Location = InventoryComponent->FindFreeLocation();
-		if (!Location || !InventoryComponent->AddItem(Manifest, *Location))
-		{
-			break;
-		}
-		++Placed;
+		Placed += InventoryStacks::Add(Inventory, Manifest) ? 1 : 0;
 	}
 	if (Placed < Loot.Num())
 	{
@@ -65,7 +116,7 @@ void AItemsContainer::PlaceLootItems()
 		*GetName(), Placed, *GetNameSafe(LootTable), LootLevel, Seed);
 }
 
-void AItemsContainer::PlaceManifestItems()
+void AItemsContainer::PlaceManifestItems(UInventoryComponent& Inventory) const
 {
 	int32 ItemIdx = 0;
 	for (const FInstancedStruct& ItemManifest : ItemsManifest)
@@ -78,21 +129,22 @@ void AItemsContainer::PlaceManifestItems()
 		}
 
 		const FHhAxialCoord ItemCoords = UHhGridFunctions::MakeHexAxialCoordFromSpiral(ItemIdx);
-		if (InventoryComponent->AddItem(*Manifest, ItemCoords))
+		if (Inventory.AddItem(*Manifest, ItemCoords))
 		{
 			ItemIdx++;
 		}
 	}
 
 	UE_LOG(LogTypicalShooter, Log, TEXT("%s: placed %d of %d manifest items"),
-		*GetName(), InventoryComponent->GetNumItems(), ItemsManifest.Num());
+		*GetName(), Inventory.GetNumItems(), ItemsManifest.Num());
 }
 
 void AItemsContainer::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
-	DOREPLIFETIME(ThisClass, ItemsManifest);
+	DOREPLIFETIME_CONDITION(ThisClass, LootLevel, COND_InitialOnly);
+	DOREPLIFETIME_CONDITION(ThisClass, LootRarity, COND_InitialOnly);
 }
 
 TArray<TPair<UInventoryItem*, FHhAxialCoord>> AItemsContainer::GetPlacedItems() const
@@ -154,4 +206,17 @@ bool AItemsContainer::CanBeAccessedBy(const AActor* Accessor) const
 FText AItemsContainer::GetInteractionName_Implementation() const
 {
 	return DisplayName;
+}
+
+FInteractionDetail AItemsContainer::GetInteractionDetail_Implementation() const
+{
+	const ULootRarity* Rarity = LootTable ? LootTable->GetRarity(LootRarity) : nullptr;
+	if (!Rarity)
+	{
+		return FInteractionDetail();
+	}
+	FInteractionDetail Detail;
+	Detail.Text = FText::Format(UItemInfoSettings::Get().RarityFormat, Rarity->DisplayName, FText::AsNumber(LootLevel));
+	Detail.Color = Rarity->Color;
+	return Detail;
 }

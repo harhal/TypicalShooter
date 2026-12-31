@@ -12,6 +12,7 @@ class APawn;
 class SInventoryGrid;
 class UInventoryItem;
 class UInventoryUISubsystem;
+class UItemCarrySubsystem;
 class UItemsContainer_Presenter;
 
 /**
@@ -80,6 +81,10 @@ private:
 	UInventoryUISubsystem* GetUISubsystem() const;
 	void BindPresenterEvents();
 	void UnbindPresenterEvents();
+	void SyncCarriedItem();
+	UItemCarrySubsystem* GetCarry() const;
+	void HandleItemDragged(UInventoryItem* Item);
+	void HandleCellPointed(const TOptional<FHhAxialCoord>& Cell);
 	void SyncSelection();
 	void SyncDestroyHold();
 

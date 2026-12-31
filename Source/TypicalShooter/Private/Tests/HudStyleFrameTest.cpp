@@ -8,7 +8,7 @@
 #include "Engine/Texture2D.h"
 #include "SlateTreeTestUtils.h"
 #include "UI/Style/HudStyle.h"
-#include "UI/Widget/AmmoCounterWidget.h"
+#include "UI/Widget/SlotHeatWidget.h"
 #include "UI/Widget/HealthCounterWidget.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHudStyleFrameTest, "TypicalShooter.HudStyle.Frame",
@@ -37,8 +37,8 @@ bool FHudStyleFrameTest::RunTest(const FString& Parameters)
 
 	TestTrue(TEXT("Health counter sits in a frame"),
 		SlateTreeTestUtils::FindFirst<SWidget>(NewObject<UHealthCounterWidget>()->TakeWidget(), TEXT("SBorder")).IsValid());
-	TestTrue(TEXT("Ammo counter sits in a frame"),
-		SlateTreeTestUtils::FindFirst<SWidget>(NewObject<UAmmoCounterWidget>()->TakeWidget(), TEXT("SBorder")).IsValid());
+	TestTrue(TEXT("Heat panel sits in a frame"),
+		SlateTreeTestUtils::FindFirst<SWidget>(NewObject<USlotHeatWidget>()->TakeWidget(), TEXT("SBorder")).IsValid());
 	return true;
 }
 

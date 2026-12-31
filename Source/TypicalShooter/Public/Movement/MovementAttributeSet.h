@@ -1,4 +1,4 @@
-// Character movement parameters as GAS attributes, so item effects can change them (power grid R6c, R13).
+// Character movement parameters as GAS attributes, so item effects can change them.
 // UMovementAttributesComponent mirrors them into the UCharacterMovementComponent.
 
 #pragma once

@@ -1,11 +1,11 @@
-// Rolls a concrete item manifest from a loot template (LootGeneration R1, R6, R8).
+// Rolls a concrete item manifest from an item asset (ItemUpgrades R29) (LootGeneration R1, R6, R8).
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "InventoryItemManifest.h"
 
-class ULootItemTemplate;
+class UItemDefinition;
 class ULootRarity;
 
 struct FLootGenerationParams
@@ -19,5 +19,5 @@ struct FLootGenerationParams
 
 namespace LootGenerator
 {
-	TYPICALSHOOTER_API FInventoryItemManifest Generate(const ULootItemTemplate& Template, const FLootGenerationParams& Params);
+	TYPICALSHOOTER_API FInventoryItemManifest Generate(const UItemDefinition& Item, const FLootGenerationParams& Params);
 }

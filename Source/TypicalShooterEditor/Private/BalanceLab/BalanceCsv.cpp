@@ -83,7 +83,6 @@ FString BalanceCsv::MakeKills(const TConstArrayView<FBalanceKillRow> Rows)
 		TArray<FString> Cells = { Quote(Row.Enemy.ToString()), FString::SanitizeFloat(Row.Health) };
 		AddKills(Cells, Row.Body, Row.BodyTime);
 		AddKills(Cells, Row.Head, Row.HeadTime);
-		Cells.Add(Row.Grenades ? FString::FromInt(*Row.Grenades) : FString());
 		Csv += Line(Cells);
 	}
 	return Csv;

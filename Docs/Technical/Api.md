@@ -5,29 +5,99 @@
 
 ## Инвентарь — `InventoryComponent.h`
 - **Изменения только на сервере:** `AddItem`, `RemoveItem`, `MoveItem`, `TransferItem`, `RotateItem`, `DestroyItem`.
-- Занятая клетка при `TransferItem` меняет предметы местами. Между инвентарями предмет создаётся заново: старый
+- Стопки (`InventoryStacks`): `Add`, `RemoveUnit`, `Plan`; рост стопки приходит в `GetItemStateChangedDelegate`, не в событие раскладки.
+- Занятая клетка при `TransferItem` меняет предметы местами, стопка того же предмета забирает сколько влезет. Между инвентарями предмет создаётся заново: старый
   указатель на `UInventoryItem` после переноса не использовать.
+- Слоты и области (инвентарь персонажа): `SetSlots`, `OpenArea` — на сервере; открытые на старте — `UInventorySlotLayout::GetStartingAreas()`; `GetSlotLayout()` — `nullptr` у контейнеров.
+- Открыть область навсегда — `UInventoryAreasComponent::RequestOpen(область)` на машине игрока: сервер открывает, машина игрока сохраняет. `OpenArea` сам ничего не сохраняет.
+- Поднять базовое питание слота навсегда — `USlotLevelsComponent::RequestUpgrade(слот)` на машине игрока, так же: сначала сервер, потом сохранение. На сервере только для забега — `UItemBuildComponent::UpgradeSlot`: `false` без слота или на последнем уровне.
+  Можно ли положить предмет в клетку, спрашивать у `IsLocationInBounds` (есть и в `IItemsContainer_Model`), а не сравнивать с радиусом.
 - UI и клиент просят через `RequestTransferItem`: дальше RPC контроллера, сервер проверяет доступ.
 - Реакция на изменения — `GetLayoutChangedDelegate()`: одно событие на операцию. Несколько правок подряд обернуть в
-  `FScopedLayoutBatch`. Заряд и другое состояние предмета — `GetItemStateChangedDelegate()`.
+  `FScopedLayoutBatch`. Поворот и другое состояние предмета — `GetItemStateChangedDelegate()`.
 - [Inventory.md](../Features/Inventory.md)
 
 ## Предметы — `InventoryItemManifest.h`, `ItemFragment.h`, `Items/GameItemSettings.h`
 - Свойства предмета — фрагменты: `GetFragmentOfType<T>()`. Новое свойство = новый наследник `FItemFragment`.
 - Создавать фрагмент только как `TInstancedStruct<FItemFragment>::Make<FDerived>(Value)`: без типа он обрежется до базового.
-- Предметы, которые выдаёт сама игра: `GameItems::MakeBattery`, `MakeSoul`, `MakeJunk`.
+- `Items/PowerResourceFragment.h` — батарея и душа: `PowerResource::IsOfKind(предмет, вид)`, `Count(инвентарь, вид)`; заряда у них нет.
+- `Items/ItemTags.h` — что это за предмет: `Has(предмет или манифест, тег Item.Kind.*)`; у предмета их может быть несколько.
+- Предметы, которые выдаёт сама игра: `GameItems::MakeBattery`, `MakeSoul`, `MakeJunk`; мусор по весам — `PickJunk`, веса — `GetJunkOdds`.
 - [Items.md](../Features/Items.md)
 
-## Энергосеть — `PowerGrid/`
-- `PowerGridSolver::Solve(Nodes)` — чистая функция; узлы и результат связаны индексами.
-- `UPowerGridComponent`: `GetSolution()`, `GetUsableReceiver(Slot)` (есть питание **или** заряд),
-  `GetPowerGridChangedDelegate()`. Пересчитывается сама по событиям инвентаря.
-- Трата зарядов — `PowerSourceCharge::SpendForUse`, `SpendReceiverCharge`.
-- [ItemPowerGrid.md](../Features/ItemPowerGrid.md), [PowerSources.md](../Features/PowerSources.md)
+## Базы и апгрейды — `ItemBuild/`
+- `ItemUpgradeTree::Build(Items, Root, MaxDepth)`, затем `ItemBuildSolver::Solve(Items, Nodes, Settings, Supply)` — чистые функции;
+  результат параллелен узлам, узел 0 — сама база. Фрагменты предметов должны пережить дерево: оно хранит указатели на них.
+- `Supply` — питание слота для базы: `Slot.Supply.Get(уровень)`; без него база останется без базового питания.
+  Что база отдаёт апгрейду, решает её выход: `FItemPort::Gives`.
+- Свойство, которого у базы нет, вклад не создаёт. `FItemBuildValues::Get` для такого свойства даёт 0.
+- `UItemBuildComponent` — готовые сборки слотов: `GetSlotBuild(Slot)` → `GetBase()`, `GetValues()`; индекс слота — как в раскладке.
+  `Preview(раскладка)` считает сборки для другой раскладки, ничего не меняя; раскладку после переноса даёт `FInventoryMove::GetLayoutAfter`.
+  `FindSlot(Role)` — первый слот роли. Указатели на сборку не хранить: после `GetBuildsChangedDelegate()` они недействительны.
+- `ItemBuild/SlotHeatComponent.h` — нагрев по слотам: `AddHeat(Slot, Amount)` на сервере, `GetHeat` / `IsJammed` на любой машине.
+  `GetJamDelegate` на сервере — слот заклинил или остыл после клина.
+  `SetActiveCooling(Slot, Rate)` / `StopActiveCooling()` — сервер, охлаждается один слот.
+  `GetRoom(Slot)` — сколько нагрева слот ещё примет до клина или перегрева.
+  `PressOverheat(Slot)` — оверхит заклинившего слота, зовётся на машине игрока: окно проверяет она, сервер верит (`AcceptOverheat`).
+  `CanOverheat(Slot)` — открыто ли окно, `HasOverheated(Slot)` — оверхит на этом клине уже был.
+  `GetChangedDelegate()` сообщает о скачках; само остывание событий не шлёт, экран спрашивает `GetHeat`.
+- `Shield/ItemShieldAbility.h` — щит предмета, пассивная абилка: `FindOn(ASC)`, `Absorb(урон)` на сервере возвращает то, что прошло. Урон мимо
+  `IncomingDamage::Mitigate` его не касается.
+- `ItemAbilities/JumpGameplayAbility.h` — прыжок персонажа или предмета, локально предсказанный: скорость (база атрибута
+  `JumpVelocity`) и `JumpMaxCount` задаёт эта абилка, бонусы — эффектами поверх.
+- `ItemAbilities/SlotAbilityComponent.h` — `AddBasicAbility(Role, Ability, InputId)` на сервере: абилка кнопки без предмета (может быть
+  пустой); предмет, который работает в слоте роли, заменяет её своей.
+- `ItemAbilities/DodgeGameplayAbility.h` — додж, абилка предмета, локально предсказанный; скорость в блюпринте, дистанция и нагрев у предмета.
+  Триггеры `Item.Trigger.Dodge.Collision` и `Item.Trigger.Dodge.Pass`; сквозь врагов — особенность `Item.Trait.PassesEnemies`.
+- `Loot/LootGenerator.h` — `Generate(ассет предмета, {уровень, seed, редкость})`: находка из `UItemDefinition`; одинаковые
+  аргументы дают одинаковый предмет. Копия `Manifest` без генератора — типичный предмет. Новый модификатор
+  редкости — ассет `ULootModifier` (раздел Item) и строка в `Modifiers` фрагмента `FLootVariety_ItemFragment` предмета.
+- `FItemBuildValues::Parts` — из чего сложилось каждое число сборки: источник, узел дерева, прибавка или доля (`FItemValuePart`).
+- `UItemDefinition::FindProblems()` — ошибки данных предмета текстом (только в редакторе). Новый фрагмент проверяет себя сам:
+  переопределить `FItemFragment::FindProblems(предмет, список)`.
+- `ItemBuild/ItemBuildText.h` — `Describe(текст, предмет)`: подставляет числа предмета вместо `{ИмяСвойства}`.
+- `Shooting/HealthComponent.h` — `GetRescueDelegate()` на сервере: один ответчик на вопрос «здоровье кончилось, сколько оставить?»;
+  0 — обычное опустошение. Сейчас отвечает абилка перерождения.
+- `GameLoop/ItemRebirthAbility.h` — пассивная абилка предмета перерождения: `IsReady()` — спасёт ли она от смертельного удара сейчас. Новый вид
+  платы предметом — блюпринт с другим `Resource` и выходом с этим тегом у предмета.
+- `Shooting/ShotVolley.h` — `ShotVolley::Fire(стрелок, FShotVolley)`: один выстрел любого оружия (сервер); `FireFrom` — то же из точки, `GetRoom` — сколько
+  снарядов связки стрелка ещё могут выпустить. `FBurstSchedule` — когда
+  пора стрелять, без мира и таймеров.
+- `Shooting/ShotDamage.h` — `FShotDamage`: числа по типам и теги `Damage.Trait.*` (`HasTrait`), доходят до получателя урона.
+- `Shooting/ShotExplosion.h` — `FShotExplosion::Explode(World, Center, Curse, Source)`: взрыв чего угодно (сервер); без радиуса или
+  поведения ничего не делает; `Source` (из чего взрыв) не ранит. Новый вид взрыва — наследник `FExplosionBehavior`.
+- `Weapons/ActiveWeaponComponent.h` — оружие в руках: `GetActiveSlot`, `SelectAt(место в ряду)`, `Step(±1)`; команды можно звать и на
+  клиенте, событие — `GetChangedDelegate`. Абилку оружия в руках выдаёт `UWeaponAbilityComponent`, вручную её не давать.
+- **Абилка предмета** — наследник `UItemAbility` (`ItemAbilities/ItemAbility.h`), выдавать с предметом в `SourceObject`.
+  - Чтение: `GetItemProperty`, `HasItemTrait`, `GetUpgrades(Role)`, `GetUpgradeProperty`, `GetItemState`; инвентарь —
+    `GetItemInSlot`, `GetNeighbors`, `FindItems(роль, особенность или вид)`.
+  - Событие `OnTrigger(FItemTrigger)` — что случилось со снарядом или слотом предмета: вид `Item.Trigger.*`, точка, нормаль, направление, цель, величина.
+    Только на сервере и пока предмет работает. Своё событие абилка собирает `MakeTrigger(вид, величина)` и отправляет `Tell`.
+  - `FireLinked(оружие, точка, направления, кого не задевать)` — выстрел оружием у выхода «оружие», на сервере. Отвечает, сколько снарядов
+    вылетело; 0 — не подключено, не хватает питания или исчерпан бюджет. Ничего не греет: нагрев добавляет вызвавший (`AddHeat`).
+    Событие `FireFrom` переопределяет абилка, которая стреляет не снарядами. `GetDirectionsAround(ось, сколько)` — направления по кругу.
+  - `UItemAttackAbility` — готовая атака оружия: снаряд, рисунок и вид взрыва в блюпринте, числа из сборки. `TriggerFlightTime` и
+    `TriggerEveryShots` включают триггеры времени полёта и каждого N-го выстрела.
+  - `AShotProjectile::GetEventDelegate` — попадание, взрыв, убийство и предел снаряда (`FShotEvent`), на сервере. Урон с ответом «убил ли» —
+    `IShotDamageReceiver::DealDamage`.
+  - Новый вид заменяемого поведения: наследник `FItemBehavior` (`ItemBuild/ItemBehavior.h`), в абилке —
+    `GetBuildValues()->FindReplacement<Вид>()`, `nullptr` = замены нет.
+  - `AbsorbItem(тег Item.Kind.*)` — на сервере забрать одну штуку у своего выхода с этим `FItemPort::Resource`; `nullptr` — нечего.
+    `FindResource(тег)` — что там лежит, без изменений.
+    Абилка, которая без такого предмета не работает, называет его в `GetNeededResource()` — боевой HUD покажет, что его нет.
+  - Команды сервера возвращают, вышло ли: `AddHeat`, `SetItemState`, `ConsumeItem`.
+  - События: `OnBuildChanged`, `OnItemStateChanged`, `OnRemovedFromSlot`. Числа не запоминать надолго: читать в момент действия.
+- Кто этим пользуется: [ItemUpgrades.md](../Features/ItemUpgrades.md).
 
 ## Лут — `Loot/`
-- `LootGenerator::Generate(Template, {Level, Seed, Rarity})`: один сид — один предмет.
-- Взвешенный выбор — `LootRandom::PickWeightedIndex` (`INDEX_NONE`, если весов нет).
+- `ULootTable::Roll(уровень, seed, редкость, закрытые роли)`; роли даёт `LootAreas::GetClosedRoles(World)` (закрыто для всей
+  группы) или `UInventoryComponent::GetClosedRoles()` (для одного игрока).
+- `ULevelRewardContainers::PickContainer(место, seed)` (`LevelGen/`): класс контейнера для места уровня; `LevelRewards::SpawnContainer` его
+  ставит, таблица — у самого контейнера.
+- `AItemsContainer::OpenFor(игрок)` — на сервере: что он находит внутри, первый раз бросает личное содержимое; `GetInventoryFor(игрок)` — то же без
+  броска, на любой машине (`nullptr` — ещё не открыт или не пришёл). Не брать `InventoryComponent` контейнера напрямую: с таблицей он пуст.
+- `InventoryAccess::IsAllowed(игрок, инвентарь)` — проверка сервера перед любым переносом, поворотом, забором.
+- Взвешенный выбор — `WeightedRandom::PickIndex` (`INDEX_NONE`, если весов нет).
 - [LootGeneration.md](../Features/LootGeneration.md)
 
 ## Генерация уровня — `LevelGen/`
@@ -94,6 +164,7 @@ C++ хранит состояние и правила, поведение пиш
 ## Сюжет — `Story/`, `Meta/MetaProgressSubsystem.h`
 - `UMetaProgressSubsystem::AddStoryEvent(тег)` — событие случилось: сразу в сохранение этого игрока, повтор ничего не меняет.
   `GetStoryEvents()` — что уже случилось.
+- `GetInventoryAreas()` / `AddInventoryArea` / `ClearInventoryAreas` — только сохранение; инвентарь забега меняет `UInventoryAreasComponent`. Так же `GetSlotLevels()` / `SetSlotLevel` / `ClearSlotLevels`, забег — `USlotLevelsComponent`.
 - `StoryComics::FindForEvent(тег)` — комикс события или `nullptr`; `UComicScreenComponent::Play(комикс, OnFinished)` показывает его игроку этой
   машины. `OnFinished` приходит один раз, закрывает экран (`Close`) тот, кто его открыл.
 - `URunSession::GetChapter()` — глава забега, только на сервере. Уровень забега брать через `RunLevels::ForChapter`, а не из `Levels` напрямую.
@@ -109,4 +180,4 @@ C++ хранит состояние и правила, поведение пиш
 - [Testing.md](../Testing.md)
 
 ---
-_Сверено с кодом: 2026-12-23_
+_Сверено с кодом: 2026-12-31_

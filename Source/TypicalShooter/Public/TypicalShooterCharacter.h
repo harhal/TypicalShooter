@@ -6,7 +6,7 @@
 #include "AbilitySystemInterface.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
-#include "PowerGrid/StartingInventoryItem.h"
+#include "Items/StartingInventoryItem.h"
 #include "Shooting/AttackTypes.h"
 #include "Shooting/ShotMuzzle.h"
 #include "TypicalShooterCharacter.generated.h"
@@ -17,11 +17,7 @@ class UAttackAttributeSet;
 class UCharacterStatsAttributeSet;
 class UAttackInputComponent;
 class UWeaponKickComponent;
-class UReceiverCooldownsComponent;
-class UPowerSourceRefillComponent;
-class UReceiverChargeComponent;
-class UPowerSourcesStatusComponent;
-class UShieldComponent;
+class USlotAbilityComponent;
 class UGameplayAbility;
 class UGameplayEffect;
 class UGasDamageReceiverComponent;
@@ -33,10 +29,15 @@ class UMovementAttributesComponent;
 class UInteractionComponent;
 class UHandsComponent;
 class UInventoryComponent;
-class UPowerGridComponent;
-class UPowerEffectsComponent;
-class UReceiverAbilitiesComponent;
-class UReceiverSlotsStatusComponent;
+class UItemBuildComponent;
+class UActiveWeaponComponent;
+class UInventoryAreasComponent;
+class USlotLevelsComponent;
+class UWeaponAbilityComponent;
+class USlotHeatComponent;
+class UWeaponSmokeComponent;
+class UWeaponSwitchInputComponent;
+class USlotHeatStatusComponent;
 class UCharacterStatsStatusComponent;
 class UInputComponent;
 class USkeletalMeshComponent;
@@ -98,9 +99,35 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UInventoryComponent> InventoryComponent;
 
-	/** Power grid of InventoryComponent's items. */
+	/** Areas of the inventory the player has opened for good (ItemUpgrades R27). */
+	UPROPERTY(VisibleAnywhere, Category ="Inventory")
+	TObjectPtr<UInventoryAreasComponent> InventoryAreas;
+
+	/** Upgrades of the slots' base power the player has made for good (ItemUpgrades R46). */
+	UPROPERTY(VisibleAnywhere, Category ="Inventory")
+	TObjectPtr<USlotLevelsComponent> SlotLevels;
+
+	/** What works in the inventory's slots (ItemUpgrades R3). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Inventory", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UPowerGridComponent> PowerGrid;
+	TObjectPtr<UItemBuildComponent> ItemBuilds;
+
+	/** Heat of the weapon slots (ItemUpgrades R17). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Attack", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<USlotHeatComponent> SlotHeat;
+
+	/** Which weapon is in hand (ItemUpgrades R16). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Attack", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UActiveWeaponComponent> ActiveWeapon;
+
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UWeaponAbilityComponent> WeaponAbility;
+
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UWeaponSwitchInputComponent> WeaponSwitchInput;
+
+	/** Smoke of a jammed weapon (ItemUpgrades R19). */
+	UPROPERTY(VisibleAnywhere, Category ="Attack")
+	TObjectPtr<UWeaponSmokeComponent> WeaponSmoke;
 
 	/** Projectiles start here (tagged "Muzzle") when the first person arms hold no weapon; follows the camera. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Attack", meta = (AllowPrivateAccess = "true"))
@@ -109,14 +136,14 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category ="Attack")
 	TObjectPtr<UAttackInputComponent> AttackInput;
 
-	/** Aim kick of weapon recoil on the owning client (receiver abilities R12). */
+	/** Aim kick of weapon recoil on the owning client. */
 	UPROPERTY(VisibleAnywhere, Category = "Shooting")
 	TObjectPtr<UWeaponKickComponent> WeaponKick;
 
 	UPROPERTY()
 	TObjectPtr<UAttackAttributeSet> AttackAttributes;
 
-	/** Character stats: bonuses of items (receiver abilities R6). */
+	/** Character stats: bonuses of items. */
 	UPROPERTY()
 	TObjectPtr<UCharacterStatsAttributeSet> StatsAttributes;
 
@@ -139,7 +166,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category ="Health")
 	TObjectPtr<UGasDamageReceiverComponent> DamageReceiver;
 
-	/** Jump power / air control (power grid R6c), mirrored into the movement component by MovementAttributes. */
+	/** Jump power / air control, mirrored into the movement component by MovementAttributes. */
 	UPROPERTY()
 	TObjectPtr<UMovementAttributeSet> MovementAttributeSet;
 
@@ -154,7 +181,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category ="Camera", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UCameraStateEffectsComponent> CameraEffects;
 
-	/** Ground jump, granted on the server at BeginPlay and bound to the jump button (EAttackInputID::Jump). */
+	/** The jump without an item in the jump slot, given at BeginPlay and bound to the jump button (EAttackInputID::Jump). */
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")
 	TSubclassOf<UGameplayAbility> JumpAbility;
 
@@ -162,43 +189,28 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category ="Movement")
 	TSubclassOf<UGameplayAbility> SprintAbility;
 
-	/** Grants the abilities of the receivers working in the power grid's slots (attacks come only from them). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UReceiverAbilitiesComponent> ReceiverAbilities;
+	/** Active cooling of the weapon in hand (item upgrades R20), granted on the server with the inventory's slots, bound to
+	 *  EAttackInputID::Cooling (R / B). */
+	UPROPERTY(EditDefaultsOnly, Category ="Weapons")
+	TSubclassOf<UGameplayAbility> WeaponCoolingAbility;
 
-	/** Applies the threshold effects of the inventory items (power grid R13-R14a). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UPowerEffectsComponent> PowerEffects;
+	/** The same for the shield in its slot, bound to EAttackInputID::Shield (Q / LB). */
+	UPROPERTY(EditDefaultsOnly, Category ="Shield")
+	TSubclassOf<UGameplayAbility> ShieldCoolingAbility;
 
-	/** Refills the emptied power sources in the inventory (power sources R3, R4). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UPowerSourceRefillComponent> PowerSourceRefill;
-
-	/** Charges the receivers working in their slots from the sources feeding them (power sources R7, R8). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UReceiverChargeComponent> ReceiverCharge;
-
-	/** HUD model of the power sources (power sources R13). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UPowerSourcesStatusComponent> PowerSourcesStatus;
-
-	/** HUD model of the grenade / shield slots (combat HUD MVP). */
-	UPROPERTY(VisibleAnywhere, Category ="Attack")
-	TObjectPtr<UReceiverSlotsStatusComponent> ReceiverSlotsStatus;
+	/** Heat of the weapons and the shield for the HUD. */
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<USlotHeatStatusComponent> SlotHeatStatus;
 
 	/** Inventory screen model of the health and character stats (InventoryUI R-S5). */
 	UPROPERTY(VisibleAnywhere, Category ="Stats")
 	TObjectPtr<UCharacterStatsStatusComponent> StatsStatus;
 
-	/** Cooldowns of the grenade / shield slots (receiver abilities R16). */
-	UPROPERTY(VisibleAnywhere, Category = "Power Grid")
-	TObjectPtr<UReceiverCooldownsComponent> ReceiverCooldowns;
+	/** Gives JumpAbility and the abilities of the items in the slots. */
+	UPROPERTY(VisibleAnywhere, Category = "Movement")
+	TObjectPtr<USlotAbilityComponent> SlotAbilities;
 
-	/** Raised by the shield ability, stops damage before armor (receiver abilities R17, R18). */
-	UPROPERTY(VisibleAnywhere, Category = "Shield")
-	TObjectPtr<UShieldComponent> Shield;
-
-	/** Placed into the inventory on the server at BeginPlay (power grid R6a: the base attacks come from them). */
+	/** Placed into the inventory on the server at BeginPlay. */
 	UPROPERTY(EditDefaultsOnly, Category ="Inventory")
 	TArray<FStartingInventoryItem> StartingItems;
 
@@ -210,8 +222,10 @@ protected:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 
-	/** Server: grants JumpAbility and places StartingItems. */
+	/** Server: gives JumpAbility, opens the inventory's slots and places StartingItems. */
 	void GrantStartingLoadout();
+	/** Server: gives the inventory the slots of the project settings; the built-in weapon is in hand from here on. */
+	void OpenInventorySlots();
 
 	/** Called from Input Actions for movement input */
 	void MoveInput(const FInputActionValue& Value);
@@ -238,6 +252,9 @@ protected:
 public:
 
 	const TArray<FStartingInventoryItem>& GetStartingItems() const { return StartingItems; }
+
+	/** The number of the cooling button, for the balance lab. */
+	TSubclassOf<UGameplayAbility> GetWeaponCoolingAbility() const { return WeaponCoolingAbility; }
 
 	/** Returns the first person mesh **/
 	USkeletalMeshComponent* GetFirstPersonMesh() const { return FirstPersonMesh; }

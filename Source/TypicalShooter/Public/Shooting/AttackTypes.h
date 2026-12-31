@@ -28,7 +28,7 @@ enum class EAttackAttribute : uint8
 	ProjectileSpeed,
 	GravityScale,
 	DamageLoss,
-	/** Aim kick up per shot, degrees (receiver abilities R12). Keep the recoil block before the damage block. */
+	/** Aim kick up per shot, degrees. Keep the recoil block before the damage block. */
 	RecoilPitch,
 	/** Largest random sideways aim kick per shot, degrees. */
 	RecoilYaw,
@@ -55,14 +55,16 @@ enum class EAttackInputID : uint8
 {
 	None,
 	PrimaryAttack,
-	/** Grenade throw (receiver abilities R5): RMB / LT. */
-	Grenade,
-	/** Ground jump (power grid R6c); bound to the character's JumpAction. */
+	/** Ground jump; bound to the character's JumpAction. */
 	Jump,
-	/** Shield activation (receiver abilities R5): Q / LB. */
+	/** Q / LB: active cooling of the shield, held (item upgrades R20). */
 	Shield,
 	/** Sprint (locomotion R2): Left Shift held / L3 toggles. */
 	Sprint,
+	/** Active cooling of the weapon in hand (item upgrades R20): R / B held. */
+	Cooling,
+	/** Dodge (item upgrades R24): Left Alt / RB. */
+	Dodge,
 };
 
 /** All parameters of one attack slot, resolved and clamped (R3) — what the attack ability works with. */
@@ -81,7 +83,7 @@ struct TYPICALSHOOTER_API FAttackStats
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float ProjectileSpeed = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float GravityScale = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float DamageLoss = 1.f;
-	/** Aim kick per shot: pitch up and largest random yaw, degrees (receiver abilities R12). */
+	/** Aim kick per shot: pitch up and largest random yaw, degrees. */
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float RecoilPitch = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category = "Attack") float RecoilYaw = 0.f;
 	/** Spread growth per shot, its maximum (degrees) and recovery (degrees per second). */

@@ -48,17 +48,23 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Locomotion|Weapon Grip")
 	FName GripLeftHandBone;
 
+	/** Curve of the clips that take the left hand off the weapon: 1 = it follows the clip (Locomotion R11). */
+	UPROPERTY(EditDefaultsOnly, Category = "Locomotion|Weapon Grip")
+	FName LeftHandReleaseCurve;
+
 	/** Left hand IK effector in the right hand's bone space (Two Bone IK on hand_l, Bone Space, target = hand_r). */
 	UPROPERTY(BlueprintReadOnly, Category = "Locomotion|Weapon Grip")
 	FVector LeftHandGripEffector = FVector::ZeroVector;
 
-	/** Weight of the left hand grip IK: 1 while the mesh holds a weapon with WeaponLeftGripSocket. */
+	/** Weight of the left hand grip IK: 1 while the mesh holds a weapon with WeaponLeftGripSocket and no clip takes the hand off. */
 	UPROPERTY(BlueprintReadOnly, Category = "Locomotion|Weapon Grip")
 	float LeftHandGripAlpha = 0.f;
 
 private:
 	/** From the last evaluated pose: where the left hand bone goes so the palm is on the weapon's grip. */
 	bool UpdateLeftHandGrip();
+	/** 1 = on the weapon, 0 = let go by the animation played. */
+	float GetLeftHandHold() const;
 
 	TWeakObjectPtr<const USceneComponent> GripWeapon;
 };

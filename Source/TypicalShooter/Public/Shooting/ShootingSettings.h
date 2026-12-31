@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DeveloperSettings.h"
+#include "GameplayTagContainer.h"
 #include "Shooting/AttackTypes.h"
 #include "ShootingSettings.generated.h"
 
@@ -19,7 +20,15 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Attack")
 	TMap<EAttackAttribute, float> AttackDefaults;
 
+	/** Property of a weapon item that is this attack parameter (ItemUpgrades R15). */
+	UPROPERTY(Config, EditAnywhere, Category = "Attack", meta = (Categories = "Item.Property"))
+	TMap<EAttackAttribute, FGameplayTag> ItemProperties;
+
 	/** Component tag and weapon mesh socket of the point where projectiles start. */
 	UPROPERTY(Config, EditAnywhere, Category = "Attack")
 	FName MuzzleName;
+
+	/** Projectiles of one shooter in the air at which linked weapons do not fire (ItemUpgrades R50); the weapon in hand always does. */
+	UPROPERTY(Config, EditAnywhere, Category = "Attack", meta = (ClampMin = 1))
+	int32 MaxLivingProjectiles = 0;
 };

@@ -36,18 +36,35 @@ float FInventoryScreenLayout::GetLeftSide(const float Y) const
 	return Center.X - (SideDistance - FMath::Abs(Y - Center.Y) * InventoryScreenLayout::Sin30) / InventoryScreenLayout::Cos30;
 }
 
+FVector2D FInventoryScreenLayout::GetPanelSide(const float Y) const
+{
+	return FVector2D(FMath::Max(PanelRight, GetLeftSide(Y)), Y);
+}
+
+float FInventoryScreenLayout::GetBendOffset() const
+{
+	return FMath::Max(0.f, (SideDistance - (Center.X - PanelRight) * InventoryScreenLayout::Cos30) / InventoryScreenLayout::Sin30);
+}
+
+TArray<FVector2D> FInventoryScreenLayout::MakeWholeLeftPanel(const float Top, const float Bottom) const
+{
+	const float Margin = UInventoryUISettings::Get().ScreenMargin;
+	const float Offset = GetBendOffset();
+	// Only the middle of the screen's side sees around the grid's corner.
+	return { FVector2D(Margin, Center.Y), FVector2D(Margin, Top), GetPanelSide(Top), GetPanelSide(FMath::Max(Center.Y - Offset, Top)),
+		GetPanelSide(FMath::Min(Center.Y + Offset, Bottom)), GetPanelSide(Bottom), FVector2D(Margin, Bottom) };
+}
+
 TArray<FVector2D> FInventoryScreenLayout::MakeLeftPanel(const float Top, const float Bottom) const
 {
 	const float Margin = UInventoryUISettings::Get().ScreenMargin;
 	const bool bUpper = Bottom <= Center.Y;
 	const float Outer = bUpper ? Top : Bottom;
 	const float Inner = bUpper ? Bottom : Top;
-	// Height where the slanted side comes out from behind the panel's vertical edge.
-	const float Offset = FMath::Max(0.f, (SideDistance - (Center.X - PanelRight) * InventoryScreenLayout::Cos30) / InventoryScreenLayout::Sin30);
+	const float Offset = GetBendOffset();
 	const float Bend = bUpper ? FMath::Clamp(Center.Y - Offset, Top, Bottom) : FMath::Clamp(Center.Y + Offset, Top, Bottom);
 
-	TArray<FVector2D> Points = {FVector2D(Margin, Outer), FVector2D(FMath::Max(PanelRight, GetLeftSide(Outer)), Outer),
-		FVector2D(FMath::Max(PanelRight, GetLeftSide(Bend)), Bend), FVector2D(PanelRight, Inner), FVector2D(Margin, Inner)};
+	TArray<FVector2D> Points = {FVector2D(Margin, Outer), GetPanelSide(Outer), GetPanelSide(Bend), FVector2D(PanelRight, Inner), FVector2D(Margin, Inner)};
 	if (!bUpper)
 	{
 		InventoryScreenLayout::Flip(Points); // clockwise for both
@@ -55,7 +72,7 @@ TArray<FVector2D> FInventoryScreenLayout::MakeLeftPanel(const float Top, const f
 	return Points;
 }
 
-FInventoryScreenLayout FInventoryScreenLayout::Make(const FVector2D& Size, const int32 GridRadius)
+FInventoryScreenLayout FInventoryScreenLayout::Make(const FVector2D& Size, const int32 GridRadius, const bool bContainer)
 {
 	using namespace InventoryScreenLayout;
 	const UInventoryUISettings& Settings = UInventoryUISettings::Get();
@@ -85,7 +102,8 @@ FInventoryScreenLayout FInventoryScreenLayout::Make(const FVector2D& Size, const
 		Out.Panels[static_cast<int32>(Panel)] = Outline;
 		Out.Contents[static_cast<int32>(Panel)] = Content;
 	};
-	Set(EInventoryPanel::Item, Upper, UpperContent);
+	const FSlateRect WholeContent(UpperContent.Left, UpperContent.Top, UpperContent.Right, LowerContent.Bottom);
+	Set(EInventoryPanel::Item, bContainer ? Upper : Out.MakeWholeLeftPanel(Margin, Bottom - HalfGap), bContainer ? UpperContent : WholeContent);
 	Set(EInventoryPanel::Container, Lower, LowerContent);
 	Set(EInventoryPanel::Character, MirrorX(Upper, Size.X), MirrorX(UpperContent, Size.X));
 	Set(EInventoryPanel::Stats, MirrorX(Lower, Size.X), MirrorX(LowerContent, Size.X));

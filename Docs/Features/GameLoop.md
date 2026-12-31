@@ -110,10 +110,11 @@
   `TypicalShooter.GameLoop.Lobby.Rules`, PIE `GameLoop.Flow`
 
 ## Как устроено
-- **Мета-прогресс** (`Meta/`): `UMetaProgressSaveGame` (мета-валюта) в слоте `MetaProgress` (пользователь 0, локально у
+- **Мета-прогресс** (`Meta/`): `UMetaProgressSaveGame` (мета-валюта, сюжетные события, открытые области инвентаря, уровни слотов) в слоте `MetaProgress` (пользователь 0, локально у
   каждого игрока). `UMetaProgressSubsystem` (подсистема экземпляра игры) загружает слот при запуске; `AddMetaCurrency`
   (не ниже 0) сразу сохраняет и шлёт `GetChangedDelegate()`; `AddStoryEvent` так же записывает сюжетное событие
-  ([ChapterEnding](ChapterEnding.md) R4; теги — `Config/DefaultGameplayTags.ini`), повтор ничего не меняет; `Get(WorldContext)` — подсистема текущей игры.
+  ([ChapterEnding](ChapterEnding.md) R4; теги — `Config/DefaultGameplayTags.ini`), повтор ничего не меняет;
+  `AddInventoryArea` / `ClearInventoryAreas` — области инвентаря ([ItemUpgrades](ItemUpgrades.md) R27), `SetSlotLevel` / `ClearSlotLevels` — уровни слотов (R46); `Get(WorldContext)` — подсистема текущей игры.
 - **Старт забега** (`GameLoop/RunTravel.h`; имя параметра и вид URL — `RunSeedOption` / `RunURLFormat` в Project Settings → Game → Game Loop): сид едет в URL перехода (`Lvl_Rooms?RunSeed=N`, `MakeRunURL` / `ParseRunSeed`).
   `ALevelRoomsBuilder::GetStartRunSeed`: свой `Seed`, иначе `RunSeed` из `OptionsString` режима игры, иначе случайный.
   Биом первого уровня — `RunLevels::PickFirstBiome(первая запись забега, сид)`.
@@ -121,6 +122,7 @@
   раньше (`UHealthComponent::bRefillWhenDepleted`); `SetMortal(true)` (сервер) выключает восполнение, и опустевшее
   здоровье вызывает `Die()`: реплицируемый `bDead`, рэгдолл (если есть `UDeathRagdollComponent`), на каждой машине —
   `DisableMovement`, отмена способностей, у своего игрока выключен ввод пешки; `GetDiedDelegate()`.
+  Предмет в слоте перерождения спасает от смертельного удара: греет свой слот или съедает душу ([ItemUpgrades](ItemUpgrades.md) R25, R25a).
 - **Исход забега** (`GameLoop/RunSession`, подсистема мира, сервер): `ALevelRoomsBuilder` с `Run` в `BeginPlay` зовёт
   `BeginRun` — все компоненты жизни (уже начавшие игру и новые, `RegisterLife`) становятся смертными. Все погибли →
   `ERunOutcome::Lost`; `CompleteRun` (отъезд с последнего уровня) → `WinRun` → `Won`. Исход решается один раз,
@@ -188,7 +190,7 @@
 - Тесты забега без лобби (новый забег на месте) очищают `LobbyMap` на время теста: `Tests/GameLoopNoLobbyScope.h`.
 
 ## Тесты
-- `TypicalShooter.GameLoop.MetaProgress.*` — сохранение и загрузка мета-валюты (тестовый слот, удаляется после теста).
+- `TypicalShooter.GameLoop.MetaProgress.*` — сохранение и загрузка мета-валюты, событий, областей инвентаря, уровней слотов (тестовый слот, удаляется после теста).
 - `TypicalShooter.GameLoop.Run.SeedFromOptions` (разбор сида), `.FirstLevelTierOne` (`DA_Run_Default`: 400 сидов дают
   ровно 4 биома первого яруса).
 - `TypicalShooter.GameLoop.Death.*` — смертный игрок погибает без восполнения, бессмертный восполняется, компонент есть у
@@ -230,4 +232,4 @@
 - [ ] Экран итогов забега с цифрами (сейчас `SRunEndScreen` показывает только исход).
 
 ---
-_Сверено с кодом: 2026-12-28_
+_Сверено с кодом: 2026-12-30_

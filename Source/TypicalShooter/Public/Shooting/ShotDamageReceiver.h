@@ -23,6 +23,9 @@ public:
 	/** Applies Damage from a hit. Server only. */
 	virtual void ReceiveShotDamage(const FShotDamage& Damage, const FHitResult& Hit) = 0;
 
+	/** Server: Damage to whoever Actor is. True if it ran out of health of this; what has no health component never dies. */
+	static bool DealDamage(AActor* Actor, const FShotDamage& Damage, const FHitResult& Hit);
+
 	/** First component of Actor implementing this interface, or nullptr. */
 	static IShotDamageReceiver* FindOnActor(const AActor* Actor);
 };

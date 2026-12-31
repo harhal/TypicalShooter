@@ -33,9 +33,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHudStyleItemInfoTest, "TypicalShooter.HudStyle
 bool FHudStyleItemInfoTest::RunTest(const FString& Parameters)
 {
 	using namespace HudStyleItemInfoTest;
-	TestEqual(TEXT("Reached step: player colour"), HudColors::ForPowerStep(true), HudStyle::Color(EHudColor::Player));
-	TestEqual(TEXT("Pending step: dim"), HudColors::ForPowerStep(false), HudStyle::Color(EHudColor::TextDim));
-	TestEqual(TEXT("Curse: danger"), HudColors::ForCurse(), HudStyle::Color(EHudColor::Danger));
+	TestEqual(TEXT("Condition met: player colour"), HudColors::ForCondition(true), HudStyle::Color(EHudColor::Player));
+	TestEqual(TEXT("Not met: dim"), HudColors::ForCondition(false), HudStyle::Color(EHudColor::TextDim));
 
 	const TSharedRef<SInventoryItemInfo> Info = SNew(SInventoryItemInfo);
 	TArray<TSharedRef<SWidget>> Texts;

@@ -22,4 +22,8 @@ public:
 	/** {0} = action, {1} = name of the actor. */
 	UPROPERTY(Config, EditAnywhere, Category = "Texts")
 	FText RowFormat;
+
+	/** {0} = the row as above, {1} = the actor's detail (FInteractionDetail). */
+	UPROPERTY(Config, EditAnywhere, Category = "Texts")
+	FText DetailFormat;
 };

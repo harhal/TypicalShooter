@@ -6,7 +6,6 @@
 #include "LevelReward.generated.h"
 
 class AItemsContainer;
-class ULootTable;
 
 /** What a reward point or an exit gives out when its event comes. */
 USTRUCT(BlueprintType)
@@ -15,7 +14,7 @@ struct TYPICALSHOOTER_API FLevelRewardSettings
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category = "Reward")
-	TObjectPtr<const ULootTable> LootTable;
+	TSoftClassPtr<AItemsContainer> ContainerClass;
 
 	UPROPERTY(BlueprintReadOnly, Category = "Reward")
 	int32 Level = 1;
@@ -26,14 +25,10 @@ struct TYPICALSHOOTER_API FLevelRewardSettings
 
 	UPROPERTY(BlueprintReadOnly, Category = "Reward")
 	int32 Seed = 1;
-
-	UPROPERTY(BlueprintReadOnly, Category = "Reward")
-	FText DisplayName;
 };
 
 namespace LevelRewards
 {
 	/** Server: the reward's container; nullptr without a class. */
-	TYPICALSHOOTER_API AItemsContainer* SpawnContainer(AActor& Owner, const TSoftClassPtr<AItemsContainer>& Class, const FTransform& Transform,
-		const FLevelRewardSettings& Settings);
+	TYPICALSHOOTER_API AItemsContainer* SpawnContainer(AActor& Owner, const FTransform& Transform, const FLevelRewardSettings& Settings);
 }

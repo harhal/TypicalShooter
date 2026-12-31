@@ -8,11 +8,10 @@
 #include "InventoryItem_Presenter.generated.h"
 
 class IInventoryItem_View;
-class UPowerGridComponent;
+class UInventoryItem;
 
 /**
- * Pushes item model data into an item view. For inventory items it also follows the power grid of the item's
- * inventory and refreshes the view's power info on every grid change (power grid R16).
+ * Pushes item model data into an item view. For inventory items it also follows the item's state (count, remembered numbers).
  */
 UCLASS(BlueprintType)
 class TYPICALSHOOTER_API UInventoryItem_Presenter : public UObject
@@ -24,8 +23,8 @@ class TYPICALSHOOTER_API UInventoryItem_Presenter : public UObject
 
 	TWeakPtr<IInventoryItem_View> View;
 
-	TWeakObjectPtr<UPowerGridComponent> PowerGrid;
-	FDelegateHandle PowerGridChangedHandle;
+	TWeakObjectPtr<UInventoryItem> BoundItem;
+	FDelegateHandle ItemChangedHandle;
 
 public:
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
@@ -37,6 +36,6 @@ public:
 	virtual void BeginDestroy() override;
 
 private:
-	void BindPowerGrid();
-	void UnbindPowerGrid();
+	void BindItem();
+	void UnbindItem();
 };

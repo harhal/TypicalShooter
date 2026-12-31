@@ -11,6 +11,7 @@ UENUM()
 enum class ELevelSeedStream : uint8
 {
 	LevelContainer,
+	LevelRewardContainer,
 	LevelRoomArenaStyles,
 	LevelRoomArenaWaves,
 	LevelRoomArenas,
